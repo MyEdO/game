@@ -572,13 +572,13 @@ const ritualSection = (r: EntreeDuDataset<'spells'>['ritual']): CodexSection | n
         // Un sous-en-tête SYNTHÉTISÉ (nu) par rubrique, puis le CHAMP seul — le texte rendu est
         // alors le verbatim du champ, adressable (`ritual.<champ>`). Un `**Composants :** …` inline
         // mêlait libellé fabriqué et verbatim : pas un champ, donc pas un porteur.
-        rows: [
-          { t: 'sub', label: tr('codex.fiche.type') }, { t: 'text', text: r.type, porteur: { chemin: 'ritual.type' } },
-          { t: 'sub', label: tr('codex.fiche.composants') }, { t: 'text', text: r.components, porteur: { chemin: 'ritual.components' } },
-          { t: 'sub', label: tr('codex.fiche.conditions') }, { t: 'text', text: r.conditions, porteur: { chemin: 'ritual.conditions' } },
-          { t: 'sub', label: tr('codex.fiche.sacrifices') }, { t: 'text', text: r.sacrifices, porteur: { chemin: 'ritual.sacrifices' } },
-          { t: 'sub', label: tr('codex.fiche.consequences') }, { t: 'text', text: r.consequences, porteur: { chemin: 'ritual.consequences' } },
-        ],
+        rows: ([
+          ['type', 'codex.fiche.type'], ['components', 'codex.fiche.composants'], ['conditions', 'codex.fiche.conditions'],
+          ['sacrifices', 'codex.fiche.sacrifices'], ['consequences', 'codex.fiche.consequences'],
+        ] as const).flatMap(([champ, libelle]): CodexRow[] => {
+          const text = r[champ];
+          return text === undefined ? [] : [{ t: 'sub', label: tr(libelle) }, { t: 'text', text, porteur: { chemin: `ritual.${champ}` } }];
+        }),
       }
     : null;
 
@@ -674,10 +674,10 @@ function outcomeBandsSection(bands: OutcomeBand[] | undefined, cat: Catalogue): 
 // restent en en-tête (méta), pas ici ; le tirage aléatoire (création) est ajouté PAR le créateur.
 
 /** Base d'espèce d'une Caractéristique (`null` : inexistante) et son écart à la colonne Humain, signé (`undefined` sans
- *  écart). Lue par `raceCharSection` et l'étape Race du créateur. LDB 05 l.351-369 ; LDB 77 l.108 */
+ *  écart, ou pour la variation propre d'une espèce hors de la création). Lue par `raceCharSection` et l'étape Race du créateur. LDB 05 l.351-369 ; LDB 77 l.108 */
 export function caracteristiqueDEspece(s: Pick<EntreeDuDataset<'species'>, 'baseChar'>, k: CharKey): { base: number | null; ecart: string | undefined } {
   const base = baseDEspece(s, k);
-  const diff = base === null ? 0 : base - BASE_HUMAINE;
+  const diff = base === null || typeof s.baseChar[k] === 'object' ? 0 : base - BASE_HUMAINE;
   return { base, ecart: diff !== 0 ? avecSigne(diff) : undefined };
 }
 
@@ -685,10 +685,11 @@ export function caracteristiqueDEspece(s: Pick<EntreeDuDataset<'species'>, 'base
 export function raceCharSection(s: Pick<EntreeDuDataset<'species'>, 'baseChar'>, cat: Catalogue = catalogueDuProcessus()): CodexSection {
   const rows: CodexRow[] = CHAR_KEYS.map((k) => {
     const { base, ecart } = caracteristiqueDEspece(s, k);
+    const variation = s.baseChar[k];
     return {
       t: 'kv',
       k: charAbr(k, cat),
-      v: base === null ? '–' : ecart ? `${base} (${ecart})` : String(base),
+      v: base === null ? '–' : typeof variation === 'object' && variation ? `${formatDice({ n: variation.des, sides: 10 })} ${avecSigne(variation.fixe)}` : ecart ? `${base} (${ecart})` : String(base),
       kref: { category: 'characteristics', id: k, label: CHAR_LABELS[k] },
     };
   });
@@ -723,8 +724,8 @@ export function raceCareerSection(s: EntreeDuDataset<'species'>, cat: Catalogue)
 
 /** Section « Détails » d'une race — âge, taille, yeux & cheveux (document de la race), noms. */
 export function raceDetailSection(s: EntreeDuDataset<'species'>, cat: Catalogue): CodexSection {
-  const ref = s.refChar;
-  const race = documentDeRace(ref, cat);
+  const race = documentDeRace(s.refChar, cat);
+  const ref = race.id;
   const details = cat[fichierDetails];
   const couleurs = (tableau: TableauDeCouleur) => [...new Set(race[tableau].entries.map((r) => r.label))];
   const rows: CodexRow[] = [];
@@ -750,7 +751,7 @@ export function raceFicheTabs(s: EntreeDuDataset<'species'>, cat: Catalogue): Co
   return [
     { title: tr('codex.fiche.profil'), sections: sections(raceCharSection(s, cat), raceSkillSection(s, cat), raceTalentSection(s, cat)) },
     ...(career ? [{ title: tr('codex.fiche.carrieres'), sections: [career] }] : []),
-    { title: tr('codex.fiche.details'), sections: [raceDetailSection(s, cat)] },
+    ...(s.horsDeLaCreation ? [] : [{ title: tr('codex.fiche.details'), sections: [raceDetailSection(s, cat)] }]),
   ];
 }
 
@@ -787,8 +788,9 @@ const traitItem = (t: EntreeDuDataset<'traits'>, bibliotheque: BibliothequeDuCod
     sections: sections(
       chips(tr('codex.fiche.competence'), (chasse?.specialisations ?? []).map((spec) => idRefRow('skills', 'dressage', spec, undefined, cat))),
       chips(tr('codex.fiche.manoeuvresConferees'), (t.grantsManeuvers ?? []).map((r) => idRefRow('maneuvers', r.id, undefined, undefined, cat))),
+      chips(tr('codex.fiche.especes'), (t.especes ?? []).map((id) => idRefRow('especes', id, undefined, undefined, cat))),
       chips(tr('codex.fiche.traitConfere'), t.confereTrait ? [idRefRow('traits', t.confereTrait.id, undefined, undefined, cat)] : []),
-      passiveSection(t.passive, undefined, cat), effectsSection(t.effects, ETATS_DU_CODEX, undefined, cat),
+      passiveSection(t.passive, undefined, cat), passiveSection(t.aura && [{ op: 'aura', ...t.aura }], tr('codex.fiche.aura'), cat), effectsSection(t.effects, ETATS_DU_CODEX, undefined, cat),
       ...reverseSections('traits', t.id, bibliotheque, cat), // Créatures ayant ce trait · Mutations le conférant
     ),
   }, cat);
@@ -1651,7 +1653,7 @@ const CODEX_SPECS = {
   especes: {
     label: 'codex.fiche.especes', genre: 'codex.genre.especes', group: 'personnage',
     build: (_bibliotheque, cat) => collectionDuCatalogue('species', cat).map((s) => depuisEnveloppe(s, {
-      group: documentDeRace(s.refChar, cat).groupe,
+      group: s.horsDeLaCreation ? collectionDuCatalogue('creatures', cat).find((c) => c.especeDeNaissance?.id === s.id)?.folder ?? undefined : documentDeRace(s.refChar, cat).groupe,
       meta: facts(fact(tr('codex.fiche.mouvement'), s.movement), fact(tr('codex.fiche.destin'), s.fate?.fate), fact(tr('codex.fiche.resilience'), s.fate?.resilience)),
       tabs: raceFicheTabs(s, cat),
     }, cat)),
@@ -1685,6 +1687,7 @@ const CODEX_SPECS = {
           ...(lv.characteristics.length ? [{ t: 'sub', label: tr('codex.fiche.caracteristiquesAvancees') } as CodexRow, ...charRefRows(lv.characteristics)] : []),
           ...(lv.skills.length ? [{ t: 'sub', label: tr('codex.fiche.competences') } as CodexRow, ...lv.skills.map((a) => advancementRow('skills', a, cat))] : []),
           ...(lv.talents.length ? [{ t: 'sub', label: tr('codex.fiche.talents') } as CodexRow, ...lv.talents.map((a) => advancementRow('talents', a, cat))] : []),
+          ...(lv.traits?.length ? [{ t: 'sub', label: tr('codex.fiche.traits') } as CodexRow, ...lv.traits.map((id) => idRefRow('traits', id, undefined, undefined, cat))] : []),
           ...(lv.trappings.length ? [{ t: 'sub', label: tr('codex.fiche.possessions') } as CodexRow, ...trappingRefRows(lv.trappings, cat)] : []),
         ],
       }));
@@ -1799,6 +1802,7 @@ const CODEX_SPECS = {
         careerGrantSection(e.passive, undefined, cat),
         // `talentPassiveMods` répète les ops par niveau ; celle qui n'a aucun paramètre n'a rien à cumuler.
         passiveSection(e.passive, e.max !== 1 && e.passive?.some((o) => Object.keys(o).length > 1) ? tr('codex.describe.modificateursPassifsParNiveau') : undefined, cat),
+        passiveSection(e.aura && [{ op: 'aura', ...e.aura }], tr('codex.fiche.aura'), cat),
         effectsSection(e.effects, ETATS_DU_CODEX, tr('codex.fiche.effetsDeclenches'), cat),
         surincantationSection(e.surincantation?.groupes, ETATS_DU_CODEX, cat),
         ...reverseSections('talents', e.id, bibliotheque, cat),
@@ -2330,6 +2334,7 @@ const CODEX_SPECS = {
           caracteristiques.length ? { title: tr('codex.fiche.caracteristiquesAvancees'), layout: 'chips', rows: charRefRows(caracteristiques) } : null,
           chips(tr('codex.fiche.competences'), lv.skills.map((a) => advancementRow('skills', a, cat))),
           chips(tr('codex.fiche.talents'), lv.talents.map((a) => advancementRow('talents', a, cat))),
+          chips(tr('codex.fiche.traits'), (lv.traits ?? []).map((id) => idRefRow('traits', id, undefined, undefined, cat))),
           trappingChips(tr('codex.fiche.possessions'), lv.trappings, cat),
         ),
       }, cat);

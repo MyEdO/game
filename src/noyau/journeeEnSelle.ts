@@ -168,7 +168,7 @@ export const TABLES = {
     /** EDOC 07 l.146 */
     rythmeEnSelleEpuisement: (get, set, step) => {
       if (!step.result || step.result.success) return;
-      return { applique: detruireLaPossession(get, set, garanti(step.meta?.beteLiee, step.id, 'bête effondrée'), { libelle: t('tf.mortDEpuisement') }) };
+      return { applique: detruireLaPossession(get, set, garanti(step.meta?.beteLiee, step.id, 'bête effondrée'), { libelle: t('tf.mortDEpuisement') }, { genre: 'effet', source: { kind: 'etat', id: COND.extenue } }) };
     },
   } satisfies PartDeTable<'appliers', typeof GENRES_D_ETAPE>,
   famillesTirables: [tableDesIncidents],

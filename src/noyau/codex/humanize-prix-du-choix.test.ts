@@ -17,7 +17,7 @@ describe('le Codex d’un `choix` à prix', () => {
       humanizeFlow(choix({ tire: 'rancon', de: { times: { of: { dice: { n: 2, sides: 10 } }, factor: 240 } } }, 'groupe'), []),
       humanizeFlow(choix(36, 'heros'), []),
     ]).toEqual([
-      'au choix « Payer la rançon » contre 2d10 × 240 sou(s) de cuivre (payeur : Groupe) : si oui, rien ; sinon Humeur de Manann −4d10',
+      'au choix « Payer la rançon » contre 2d10 × 240 sous de cuivre (payeur : Groupe) : si oui, rien ; sinon Humeur de Manann −4d10',
       'au choix « Payer la rançon » contre 3/– (payeur : Héros) : si oui, rien ; sinon Humeur de Manann −4d10',
     ]);
   });

@@ -3,7 +3,7 @@ import { pageDeGestion, zoneDeLaBande, type GestionDeCompagnie } from '../../hot
 import { t } from '../../src/i18n';
 import { NOM_DE_VERBE } from '../../src/hote/verbes.generated';
 import {
-  candidatsOfferts, creationDuSiege, formatMoney, gesteDuRepos, membresDeLaCompagnieDuGroupe, partieEnCours, totalDesBourses, type Jeu, humanizeRefus,
+  candidatsOfferts, compagnieParId, creationDuSiege, formatMoney, gesteDuRepos, membresDeLaCompagnieDuGroupe, partieEnCours, totalDesBourses, type Jeu, humanizeRefus,
 } from '../../src/noyau';
 import { entrerEnBataille, solderLaBataille } from './bataille';
 import { sceneDuPaquet } from './contenu';
@@ -61,17 +61,16 @@ export const gestion: GestionDeCompagnie = {
     const compagnie = o.partie.etat().compagnieDuGroupe;
     return { type: NOM_DE_VERBE.ouvrirLaCreation, args: [{ compagnie, options: optionsDuMembre(o, compagnie) }] };
   },
-  apres(o, jeu) {
-    const journal = [];
-    const candidat = 'type' in jeu && jeu.type === NOM_DE_VERBE.changerDeCompagnie ? jeu.args[0] : undefined;
-    let raison;
-    if (typeof candidat === 'string') {
-      const entree = entrerALaBande(o, candidat);
-      if ('refus' in entree) raison = entree.refus;
-      else journal.push(...entree.journal);
-    }
-    journal.push(...lierAuChef(o));
-    return { journal, refus: raison };
+  // Le dé d'un engagé tombe à sa fenêtre : il entre à la bande une fois qu'elle est fermée.
+  apres(o) {
+    const etat = o.partie.etat();
+    if (etat.pendingCascade) return { journal: [] };
+    const arrives = compagnieParId(etat, etat.compagnieDuGroupe)!.reserve.map((r) => r.heros).filter((h) => h.gages && h.patron === undefined && !h.dead);
+    const entrees = arrives.map((h) => entrerALaBande(o, h.id));
+    return {
+      journal: [...entrees.flatMap((e) => ('refus' in e ? [] : e.journal)), ...lierAuChef(o)],
+      refus: entrees.flatMap((e) => ('refus' in e ? [e.refus] : []))[0],
+    };
   },
 };
 

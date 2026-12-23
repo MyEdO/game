@@ -77,12 +77,12 @@ export function dossierDuBien(s: Jeu & Partial<CatalogueDeLaPartie>, id: string,
     const trait = entreeDe('navalTraits', id, cat);
     return trait ? [{ libelle: trait.label, desc: trait.desc, icone: trait.icon }] : [];
   });
-  /** Le porteur `uid`, possession ou navire de campagne : sa nature, le dessin de son modèle et le nom de son propriétaire. */
+  /** Le porteur `uid`, possession ou navire de campagne : lui, sa nature, le dessin de son modèle et le nom de son propriétaire. */
   const apercu = (uid: string) => {
     const x = s.possessions.find((y) => y.uid === uid);
     const coque = x ? ('vehicleId' in x ? x.vehicleId : undefined) : s.vessel?.vehicleId;
     const proprietaire = x && porteurParId(s, x.ownerId);
-    return { nature: x?.nature ?? ('campagne' as const), icone: coque === undefined ? undefined : entreeDe('vehicles', coque, cat)?.icon, de: proprietaire ? nomDe(proprietaire) : undefined };
+    return { uid, nature: x?.nature ?? ('campagne' as const), icone: coque === undefined ? undefined : entreeDe('vehicles', coque, cat)?.icon, de: proprietaire ? nomDe(proprietaire) : undefined };
   };
   /** La possession `x` ouverte (`apercu`), son modèle, sa charge sur sa capacité. */
   const ouvert = (x: Possession) => ({

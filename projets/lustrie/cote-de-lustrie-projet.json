@@ -20307,19 +20307,28 @@
           "flow": {
            "kind": "effet",
            "effet": {
-            "type": "ops",
-            "on": "heros",
-            "ops": [
-             {
-              "op": "modificateurDActivite",
-              "activites": [
-               "observer-une-cible",
-               "observer-une-cible-5e"
-              ],
-              "mod": 20,
-              "uneFois": true
+            "type": "seFaireAider",
+            "carriere": {
+             "id": "espion-5e"
+            },
+            "aide": {
+             "kind": "effet",
+             "effet": {
+              "type": "ops",
+              "on": "heros",
+              "ops": [
+               {
+                "op": "modificateurDActivite",
+                "activites": [
+                 "observer-une-cible",
+                 "observer-une-cible-5e"
+                ],
+                "mod": 20,
+                "uneFois": true
+               }
+              ]
              }
-            ]
+            }
            }
           }
          }
@@ -20342,19 +20351,28 @@
           "flow": {
            "kind": "effet",
            "effet": {
-            "type": "ops",
-            "on": "heros",
-            "ops": [
-             {
-              "op": "modificateurDActivite",
-              "activites": [
-               "dernieres-nouvelles",
-               "dernieres-nouvelles-5e"
-              ],
-              "mod": 20,
-              "uneFois": true
+            "type": "seFaireAider",
+            "carriere": {
+             "id": "espion-5e"
+            },
+            "aide": {
+             "kind": "effet",
+             "effet": {
+              "type": "ops",
+              "on": "heros",
+              "ops": [
+               {
+                "op": "modificateurDActivite",
+                "activites": [
+                 "dernieres-nouvelles",
+                 "dernieres-nouvelles-5e"
+                ],
+                "mod": 20,
+                "uneFois": true
+               }
+              ]
              }
-            ]
+            }
            }
           }
          }
@@ -20647,20 +20665,29 @@
           "flow": {
            "kind": "effet",
            "effet": {
-            "type": "ops",
-            "on": "heros",
-            "ops": [
-             {
-              "op": "modificateurDActivite",
-              "activites": [
-               "reputation",
-               "reputation-5e"
-              ],
-              "mod": 10,
-              "pctDuCout": -50,
-              "uneFois": true
+            "type": "seFaireAider",
+            "carriere": {
+             "id": "serviteur-5e"
+            },
+            "aide": {
+             "kind": "effet",
+             "effet": {
+              "type": "ops",
+              "on": "heros",
+              "ops": [
+               {
+                "op": "modificateurDActivite",
+                "activites": [
+                 "reputation",
+                 "reputation-5e"
+                ],
+                "mod": 10,
+                "pctDuCout": -50,
+                "uneFois": true
+               }
+              ]
              }
-            ]
+            }
            }
           }
          }
@@ -22174,7 +22201,17 @@
         "densite": 260
        }
       ],
-      "traces": []
+      "traces": [],
+      "milieu": {
+       "id": "jungle"
+      },
+      "provenanceDuMilieu": {
+       "source": {
+        "book": "lustria",
+        "page": 7,
+        "note": "Lustria 05 l.7"
+       }
+      }
      }
     }
    }
@@ -32644,7 +32681,17 @@
      ],
      "largeur": 0.7
     }
-   ]
+   ],
+   "milieu": {
+    "id": "jungle"
+   },
+   "provenanceDuMilieu": {
+    "source": {
+     "book": "lustria",
+     "page": 7,
+     "note": "Lustria 05 l.7"
+    }
+   }
   },
   "depart": {
    "id": "colonie-de-lustrie"

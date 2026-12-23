@@ -433,8 +433,9 @@ describe('Imparfaite/Colère — le tirage en étape à table (#942 L6)', () => 
     // séquence : c'est une disposition d'INGÉNIERIE (une étape poussée par un applier est sa suite
     // immédiate), pas une règle — aucun passage source ne prescrit l'ordre entre deux Colères.
     // Ce que le RAW tient ici est ailleurs, et reste vérifié plus bas : la 2ᵉ se tire au total EXPIÉ.
-    expect(steps().map((s) => s.kind)).toEqual(['tableDIncantationImparfaite', 'incantationImparfaite', 'tableDIncantationImparfaite']);
+    expect(steps().map((s) => s.kind)).toEqual(['tableDIncantationImparfaite', 'incantationImparfaite', 'operationsDe', 'tableDIncantationImparfaite']);
     suivant();
+    avanceEtapeCascade(banc.getState);
     // 2ᵉ étape : son modificateur est relu MAINTENANT (1 Péché), pas celui de son ouverture (2).
     poser(coleres()[1].id, 1);
     expect(coleres()[1].table!.result!.die, 'la 2ᵉ Colère a tiré au total PÉRIMÉ').toBe(11);

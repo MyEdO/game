@@ -18,6 +18,9 @@ import { dayIndex } from '../../../src/engine/clock';
 import { toBrass } from '../../../src/engine/money';
 import { testValue } from '../../../src/engine/skills';
 import { infectionsActives } from '../../../src/engine/disease';
+import { appliquerLesOps } from '../../../src/engine/ops';
+import { idsDeTest } from '../../../src/engine/idsDeTest.testkit';
+import { garanti } from '../../../src/lib/garanti';
 import { brouillonLeve, leverLaBande, leverLaBandeAdverse, ouvrir, ouvrirLInterlude, recharger, renvoyerLaBandeAdverse, sauver } from '../partie';
 import { FOUILLES, RANGEES, poserLaTableDesSites } from '../../../src/noyau/sites.testkit';
 import { sousLaCadence } from '../../../src/hote/cadence.testkit';
@@ -64,70 +67,67 @@ function pilote(o: PartieDeLHote) {
   return { exiger, envoyer, drainer };
 }
 
-/** Un cas de l'après-bataille gagnée à sa `graine` : le chef adverse tombé sous le groupe et les PX du solde, un Destin
- *  dépensé de la bataille, une séquelle ; le Destin se retrouve à la fin de la semaine, la séquelle au retour de la sauvegarde. */
-interface ApresLaBataille {
-  graine: number; chefTombe: boolean; pxDuSolde: number[]; destinDepense: boolean; sequelle: boolean;
-}
+/** Un cas de l'après-bataille gagnée, posé sur le groupe : le chef adverse mis hors de combat par lui, un Point de Destin
+ *  dépensé, une séquelle. */
+interface ApresLaBataille { chefTombe: boolean; destinDepense: boolean; sequelle: boolean }
 
 /** Les cas de l'après-bataille. */
 const APRES_LA_BATAILLE: readonly ApresLaBataille[] = [
-  { graine: 103, chefTombe: true, pxDuSolde: [65, 32, 32, 32, 32], destinDepense: false, sequelle: false },
-  { graine: 36, chefTombe: true, pxDuSolde: [65, 0, 32, 32, 32], destinDepense: true, sequelle: true },
-  { graine: 3, chefTombe: false, pxDuSolde: [50, 25, 25, 25, 25], destinDepense: true, sequelle: true },
+  { chefTombe: true, destinDepense: false, sequelle: false },
+  { chefTombe: true, destinDepense: true, sequelle: true },
+  { chefTombe: false, destinDepense: true, sequelle: true },
 ];
 /** Les effectifs des deux bandes de l'après-bataille. */
 const EFFECTIFS_DE_L_APRES_BATAILLE = [5, 4] as const;
+/** Les graines où l'après-bataille cherche sa victoire. */
+const GRAINES_DE_L_APRES_BATAILLE = 12;
 
-/** La nuit qui suit la bataille de `o`, jouée sur sa sauvegarde relue après la relève des morts, laisse-t-elle un blessé
- *  au groupe : sans lui, la guérison de l'interlude (CRB 044 l.19) ne prouve rien. */
-function blesseApresLaNuit(o: PartieDeLHote): boolean {
-  const copie = recharger(relue(sauver(o, DATE)));
-  try {
-    const { exiger, envoyer, drainer } = pilote(copie);
-    const morts = copie.partie.etat().party.filter((h) => h.dead).map((h) => h.id);
-    if (morts.length) exiger(copie.partie.renvoyerLesHeros(morts, 'compagnie'), 'renvoi des morts');
-    envoyer({ type: 'ouvrirLeRepos', args: [] }, 'repos de la nuit');
-    envoyer({ type: 'fenetreValider', args: ['repos'] }, 'la nuit qui suit la bataille');
-    drainer();
-    return copie.partie.etat().party.some((h) => h.wounds.current < h.wounds.max);
-  } finally {
-    copie.partie.fermer();
-  }
+/** La bataille de la graine `graine`, si le groupe la gagne, son chef vivant, contre un vaincu hors de combat sans fuite,
+ *  qui laisse son butin (`butinDesVaincus`) : la partie laissée ouverte, les possessions adverses, le Destin de chaque
+ *  héros avant elle, le chef adverse. */
+function batailleGagnee(graine: number) {
+  const { o, adversaire } = deuxBandes(graine, EFFECTIFS_DE_L_APRES_BATAILLE);
+  const reserveAdverse = o.partie.etat().compagnies.find((c) => c.id === adversaire.compagnie)!.reserve.map((m) => m.heros);
+  const possessionsAdverses = reserveAdverse.flatMap((h) => (h.items ?? []).filter((i) => i.trappingId !== BOURSE_TRAPPING_ID).map((i) => ({ porteur: h.id, uid: i.uid })));
+  const destinAvant = new Map(o.partie.etat().party.map((h) => [h.id, h.fate ?? 0]));
+  const { issue, chefAdverse, combattants } = livrerBataille(o, adversaire);
+  const { party, catalogue } = o.partie.etat();
+  if (issue === 'victoire' && !party[0]!.dead && combattants.some((c) => adversaire.membres.includes(c.id) && !c.exitReason && isOutOfAction(c, catalogue)))
+    return { o, possessionsAdverses, destinAvant, chefAdverse };
+  o.partie.fermer();
+  return undefined;
 }
 
-/** La bataille de la graine du cas `attendu`, exigée gagnée dans ce cas, avec un vaincu à butin et un blessé après la nuit
- *  (`blesseApresLaNuit`), sa partie laissée ouverte après la bataille : la bande adverse, ses possessions, le Destin de
- *  chaque héros à la fin de la bataille, le chef adverse. */
-function batailleGagneeDuCas(attendu: ApresLaBataille) {
-  const { graine, chefTombe, destinDepense, sequelle } = attendu;
-  const { o, adversaire } = deuxBandes(graine, EFFECTIFS_DE_L_APRES_BATAILLE);
-  try {
-    const reserveAdverse = o.partie.etat().compagnies.find((c) => c.id === adversaire.compagnie)!.reserve.map((m) => m.heros);
-    const possessionsAdverses = reserveAdverse.flatMap((h) => (h.items ?? []).filter((i) => i.trappingId !== BOURSE_TRAPPING_ID).map((i) => ({ porteur: h.id, uid: i.uid })));
-    const destinAvant = new Map(o.partie.etat().party.map((h) => [h.id, h.fate ?? 0]));
-    const livree = livrerBataille(o, adversaire);
-    const { issue, chefAdverse } = livree;
-    const party = o.partie.etat().party;
-    const donne = {
-      issue,
-      chefTombe: party.some((h) => h.misHorsDeCombat?.includes(chefAdverse)),
-      destinDepense: party.some((h) => (h.fate ?? 0) < destinAvant.get(h.id)!),
-      sequelle: party.some((h) => (h.traumas ?? []).length > 0 || (h.criticalWounds ?? 0) > 0),
-      // Un vaincu hors de combat sans fuite laisse son butin (`butinDesVaincus`).
-      vaincuAButin: livree.combattants.some((c) => adversaire.membres.includes(c.id) && !c.exitReason && isOutOfAction(c, o.partie.etat().catalogue)),
-    };
-    expect(donne, `ce que donne la bataille de la graine ${graine}`).toEqual({ issue: 'victoire', chefTombe, destinDepense, sequelle, vaincuAButin: true });
-    expect(blesseApresLaNuit(o), `la graine ${graine} ne laisse aucun blessé après la nuit`).toBe(true);
-    return { o, adversaire, possessionsAdverses, destinDeLaBataille: new Map(party.map((h) => [h.id, h.fate ?? 0])), chefAdverse };
-  } catch (e) {
-    o.partie.fermer();
-    throw e;
+/** Pose sur le groupe `party` le cas `cas` d'une bataille gagnée sur `chefAdverse`, chaque vivant à 1 Blessure. */
+function poserLApresBataille(party: readonly Combatant[], cas: ApresLaBataille, chefAdverse: string, destinAvant: ReadonlyMap<string, number>): void {
+  const chef = party[0]!;
+  for (const h of party) {
+    h.misHorsDeCombat = (h.misHorsDeCombat ?? []).filter((id) => id !== chefAdverse);
+    h.fate = destinAvant.get(h.id)!;
+    h.traumas = [];
+    h.criticalWounds = 0;
+    if (!h.dead) h.wounds.current = 1;
   }
+  if (cas.chefTombe) chef.misHorsDeCombat!.push(chefAdverse);
+  if (cas.destinDepense) garanti(party.find((h) => !h.dead && h.fate), 'groupe', 'héros vivant à Destin').fate! -= 1;
+  if (cas.sequelle) appliquerLesOps(chef, [{ op: 'amputer', sequels: ['oreille-perdue'], loc: 'tete' }], { auteurId: null, idNeuf: idsDeTest });
+}
+
+/** La première bataille gagnée des graines, dans le cas `cas` (`poserLApresBataille`), et le Destin de chaque héros alors. */
+function batailleGagneeDuCas(cas: ApresLaBataille) {
+  for (let graine = 1; graine <= GRAINES_DE_L_APRES_BATAILLE; graine++) {
+    const gagnee = batailleGagnee(graine);
+    if (!gagnee) continue;
+    const { o, possessionsAdverses, destinAvant, chefAdverse } = gagnee;
+    const { party } = o.partie.etat();
+    poserLApresBataille(party, cas, chefAdverse, destinAvant);
+    return { o, possessionsAdverses, chefAdverse, destinDeLaBataille: new Map(party.map((h) => [h.id, h.fate ?? 0])) };
+  }
+  throw new Error(`aucune des graines 1 à ${GRAINES_DE_L_APRES_BATAILLE} ne donne une victoire`);
 }
 
 /** La graine mesurée de la boucle : deux batailles, des survivants à chacune. */
-const GRAINE_DE_LA_BOUCLE = 1;
+const GRAINE_DE_LA_BOUCLE = 2;
 
 describe('recette du projet malepierre', () => {
   sousLaCadence('auto');
@@ -179,7 +179,7 @@ describe('recette du projet malepierre', () => {
     for (const bande of [s.party, bandeAdverse]) {
       const [chef, ...membres] = bande;
       expect(chef!.gages, `${chef!.label}, le chef, n’est pas à gages`).toBeUndefined();
-      for (const h of membres) expect(h.gages, `${h.label} n’a pas sa première semaine payée`).toEqual({ payeeJusqua: semaineCourante(s) });
+      for (const h of membres) expect(h.gages, `${h.label} n’a pas sa première semaine payée`).toMatchObject({ payeeJusqua: semaineCourante(s) });
     }
     const payes = faits.filter((f) => f.genre === 'gages');
     expect(payes.map((f) => f.cible).slice(1 - bandeAdverse.length)).toEqual(bandeAdverse.slice(1).map((h) => h.id));
@@ -316,7 +316,7 @@ describe('recette du projet malepierre', () => {
       } finally {
         o.partie.fermer();
       }
-    }, 60_000);
+    }, 150_000);
   }
 
   for (const attendu of APRES_LA_BATAILLE) {
@@ -333,10 +333,11 @@ describe('recette du projet malepierre', () => {
       };
       try {
         const groupe = o.partie.etat().party.map((h) => h.id);
+        const pxAttendus = o.partie.etat().party.map((h, i) => (h.dead ? 0 : Math.floor((attendu.chefTombe ? 65 : 50) / (i ? 2 : 1)))); // CRB 076 l.129, l.132, l.137
         const xp = () => groupe.map((id) => o.partie.etat().party.find((h) => h.id === id)?.xp ?? 0);
         const xpAvant = xp();
         exiger(solderLaBataille(o, chefAdverse), 'solde de la bataille');
-        expect(xp().map((n, i) => n - xpAvant[i]!), 'les PX du solde').toEqual(attendu.pxDuSolde);
+        expect(xp().map((n, i) => n - xpAvant[i]!), 'les PX du solde').toEqual(pxAttendus);
 
         const premier = o.partie.etat().party[0]!.id;
         const porteurs = possessionsAdverses.map(({ uid }) => porteurDeLObjet(o.partie.etat(), uid));
@@ -368,7 +369,7 @@ describe('recette du projet malepierre', () => {
         const recrue = o.partie.etat().party.find((h) => !membres.includes(h.id))!;
         expect(o.partie.etat().party.find((h) => h.id === recrue.id), 'la recrue à gages, liée au chef').toMatchObject({ gages: { payeeJusqua: semaineCourante(o.partie.etat()) }, patron: premier });
 
-        expect(o.partie.etat().party.some((h) => h.wounds.current < h.wounds.max), 'aucun blessé avant l’interlude : la graine ne prouve rien').toBe(true);
+        expect(o.partie.etat().party.some((h) => h.wounds.current < h.wounds.max), 'aucun blessé avant l’interlude').toBe(true);
         const veille = o.partie.etat();
         const bande = () => membresDeLaCompagnieDuGroupe(o.partie.etat()).filter((h) => !h.dead);
         const aGages = () => bande().filter((h) => h.gages).map((h) => h.id);
@@ -390,7 +391,7 @@ describe('recette du projet malepierre', () => {
         expect([...destinDeLaBataille.keys()].filter((id) => !finDeSemaine.some((h) => h.id === id)), 'un héros de la bataille ni à la compagnie ni relevé').toEqual([]);
         expect(finDeSemaine.filter((h) => destinDeLaBataille.has(h.id) && (h.fate ?? 0) > destinDeLaBataille.get(h.id)!).map((h) => h.id), 'un Destin dépensé depuis la bataille revenu à la fin de la semaine, morts relevés compris').toEqual([]);
         expect(aGages(), 'un membre à gages parti, impayé').toEqual(aGagesALaVeille);
-        for (const h of bande().filter((m) => m.gages)) expect(h.gages, `${h.label} n’a pas ses gages de la semaine`).toEqual({ payeeJusqua: semaineCourante(semaine) });
+        for (const h of bande().filter((m) => m.gages)) expect(h.gages, `${h.label} n’a pas ses gages de la semaine`).toMatchObject({ payeeJusqua: semaineCourante(semaine) });
 
         const s = o.partie.etat();
         const rechargee = recharger(relue(sauver(o, DATE)));

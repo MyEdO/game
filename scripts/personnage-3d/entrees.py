@@ -23,11 +23,14 @@ from pathlib import Path
 ICI = Path(__file__).resolve().parent
 RACINE = ICI.parents[1]
 MODELES = 'hotes/godot/projet/modeles/'
+ELEMENTS = 'scripts/personnage-3d/element/'
 TOUT = 'WFRP_3D_TOUT'
 CATEGORIES_DES_FAMILLES = {'vehicule': ('vehicule', 'amelioration'), 'decor': ('decor',), 'arete': ('arete',),
                            'escalier': ('escalier',), 'toit': ('toit',)}
 """Par famille de modèles sans base (`<famille>/<modele>/`, `construire.py`), les catégories des éléments qu'ils publient
 (`identifiant` de `construire.py`)."""
+CODE_DES_FAMILLES = tuple(f'scripts/personnage-3d/{f}/' for f in CATEGORIES_DES_FAMILLES)
+"""Les dossiers des familles, dont le code partagé (`decor/geometrie.py`) ne sert qu'aux modèles sans base."""
 
 
 def sujet(dossier, publie, lus=()):
@@ -117,6 +120,8 @@ def est_entree(chemin, sujet, sujets, racines):
     if not any((chemin.startswith(r) if r.endswith('/') else chemin == r)
                and (famille is None or sujet['dossier'].startswith(f'scripts/personnage-3d/{famille}/'))
                for r, famille in racines.items()):
+        return False
+    if sujet['dossier'].startswith(ELEMENTS) and chemin.startswith(CODE_DES_FAMILLES):
         return False
     autres = [s for s in sujets if s is not sujet]
     if any(chemin.startswith(s['dossier']) for s in autres):

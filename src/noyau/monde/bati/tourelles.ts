@@ -27,8 +27,10 @@ import type { Toiture } from './toiture';
 
 type Releve = Pick<Scene, 'metresPerTile' | 'origineDuReleve'>;
 const pas = Math.PI / 4;
+const SUIE = 0x14110f;
 const apotheme = Math.cos(pas / 2);
 const profil: Plan[] = [[0, 1.2], [0.16, 0.92], [0.58, 0.41], [0.92, 0.048]];
+const conduit: Plan[] = [[0, 1], [0.46, 0.79], [1, 0.62]];
 const secteurs = 32;
 const calotte = Array.from({ length: 13 }, (_, i): Plan => {
   const t = Math.acos(0.115) * i / 12;
@@ -41,8 +43,9 @@ const lanternon: Plan[] = [
 type Troncon = { boite: Boite; op: OpDAngle };
 
 const doublureM = 0.045;
-const courbeDeCoiffe = (t: TourelleDeToit) => t.coiffe === 'coupole' ? calotte : profil;
-const sousFaceM = (t: TourelleDeToit) => t.coiffe === 'coupole' ? t.futM : t.futM - doublureM;
+const courbes = { poivriere: profil, coupole: calotte, cheminee: conduit };
+const courbeDeCoiffe = (t: TourelleDeToit) => courbes[t.coiffe ?? 'poivriere'];
+const sousFaceM = (t: TourelleDeToit) => (t.coiffe ?? 'poivriere') === 'poivriere' ? t.futM - doublureM : t.futM;
 
 export function rayonSousCoiffe(t: TourelleDeToit, hauteurM: number): number {
   if (hauteurM <= t.futM) return t.rayonM;
@@ -131,6 +134,16 @@ function volume(e: Emprise, scene: Releve, h: number, tour: TourelleDeToit) {
   suivre(courbeDeCoiffe(tour), axesDeCoiffe(e, tour));
   if (tour.coiffe === 'coupole') suivre(lanternon, normales(8, pas / 2));
   return { x, z, axes, ops };
+}
+
+/** Les bouches des grandes cheminées rondes de `e`, au repère du relevé. */
+export function bouchesDesTourelles(e: Emprise, scene: Releve): PointDeBati[] {
+  const b = e.batisseur;
+  if (b?.type !== 'maisonMarchande') return [];
+  return (b.tourelles ?? []).filter((t) => t.coiffe === 'cheminee').map((t) => {
+    const [x, z] = centre(scene, t);
+    return [x, b.h + t.futM + t.flecheM, z];
+  });
 }
 
 /** Une souche, son solin et sa source de fumée se posent ensemble si la tourelle les laisse intacts. */
@@ -282,7 +295,7 @@ function panDuFut(a: AtelierDeBati, menuiserie: Menuiserie, h: number, hauteur: 
 
 function coupole(atelier: AtelierDeBati, angle: number, couronne: number, r: number, fleche: number) {
   const { face, cyl, rod } = atelier;
-  const cuivre = [0x897889, 0x7d7585, 0x827586, 0x887985, 0x71777e];
+  const cuivre = [0x4d6152, 0x46594c, 0x4a5d50, 0x536656, 0x5c5a43];
   const azimut = (j: number) => angle - pas / 2 + j * 2 * Math.PI / secteurs;
   const point = (a: number, [y, rayon]: Plan, relief = 0): PointDeBati => [
     r * rayon * Math.cos(a) * (1 + relief), couronne + fleche * y * (1 + relief), r * rayon * Math.sin(a) * (1 + relief),
@@ -305,7 +318,7 @@ function coupole(atelier: AtelierDeBati, angle: number, couronne: number, r: num
       for (const s of [-1, 1]) {
         const pied = (p: Plan) => point(a + s * 0.022, p, -0.003);
         const pts = [pied(bas), saillie(bas), saillie(haut), pied(haut)];
-        face('iron', s < 0 ? 0x534659 : 0xb0938b, s < 0 ? pts.reverse() : pts, 0.18, 0.44);
+        face('iron', s < 0 ? 0x33423a : 0x768a72, s < 0 ? pts.reverse() : pts, 0.18, 0.44);
       }
     }
   }
@@ -401,6 +414,34 @@ export function poserLesTourelles(scene: Scene, pieces: PieceDeBati[], atelier: 
       const passage = sol === undefined ? combles : combles.map((m): Masse => ({
         ...m, plans: [...m.plans, [0, 1, 0, sol]],
       }));
+      if (tour.coiffe === 'cheminee') {
+        const conduitM = atelier.pieces.length;
+        base(x, z);
+        const cordon = (y: number, rayon: number, haut: number, saillie: number) => {
+          const R = rayon + saillie;
+          bande(y, y, rayon, R, 'stone', pierre);
+          bande(y, y + haut, R, R, 'stone', pierre);
+          bande(y + haut, y + haut * 1.5, R, rayon - 0.01, 'stone', pierre);
+        };
+        bande(h, couronne, r, r, 'fieldstone', pierre);
+        bande(h, couronne, r * 0.93, r * 0.93, 'stone', SUIE, 0);
+        const suie = [1, 0.84, 0.6].map((k) => couleur(shade(b.pierre, k)));
+        for (let i = 1; i < conduit.length; i++) {
+          const [y, bas] = conduit[i - 1], [Y, haut] = conduit[i];
+          bande(couronne + y * flecheM, couronne + Y * flecheM, r * bas, r * haut, 'fieldstone', suie[i]);
+          bande(couronne + y * flecheM, couronne + Y * flecheM, r * bas * 0.93, r * haut * 0.93, 'stone', SUIE, 0);
+          cordon(couronne + y * flecheM - 0.12, r * bas, 0.2, 0.09);
+        }
+        const levre = r * conduit[conduit.length - 1][1], sommetM = couronne + flecheM, bord = 0.13 * r + 0.06;
+        bande(sommetM - 0.42, sommetM - 0.2, levre, levre + bord, 'stone', suie[1]);
+        bande(sommetM - 0.2, sommetM, levre + bord, levre + bord, 'stone', suie[1]);
+        bande(sommetM, sommetM, levre + bord, levre * 0.78, 'stone', suie[2]);
+        bande(sommetM - 0.5, sommetM, levre * 0.78, levre * 0.78, 'stone', SUIE, 0);
+        for (let j = 0; j < 8; j++)
+          face('stone', SUIE, [[0, sommetM - 0.5, 0], sommet(j + 1, sommetM - 0.5, levre * 0.78), sommet(j, sommetM - 0.5, levre * 0.78)]);
+        ajouts.push(...horsDuLogis(atelier.pieces.slice(conduitM), passage));
+        continue;
+      }
       const largeurPan = 2 * r * Math.sin(pas / 2);
       const retrait = Math.min(0.24, largeurPan * 0.34), ratio = 1 - retrait / (r * apotheme);
       const pans = axes.flatMap(([u, v], j) => {

@@ -197,7 +197,7 @@ const empreinteDesFaits = (etat: Jeu): string => fnv1a({ ...etat, catalogue: nul
  *  informatifs émis (`move_blocked`). */
 function ceQueDitLeJeu(refusAvant: Jeu['refus'], apres: Jeu, resultat: ResultatDeLAppel): string {
   if (apres.refus && apres.refus !== refusAvant) return ` : ${humanizeRefus(apres.refus.raison)}`;
-  const dites = resultat.journal.flatMap((l) => { const texte = l.de === 'journal' ? texteAuJournal(l.entree) : null; return texte === null ? [] : [texte]; });
+  const dites = resultat.journal.flatMap((l) => { const texte = l.de === 'journal' ? texteAuJournal(l.entree, apres) : null; return texte === null ? [] : [texte]; });
   if (dites.length) return ` : ${dites.join(' ')}`;
   const emis = resultat.evenements.flatMap((e) => (e.type === 'emis' ? [e.evt] : []));
   return emis.length ? ` : ${[...new Set(emis)].join(', ')}` : '';

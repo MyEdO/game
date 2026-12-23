@@ -108,6 +108,9 @@ func montrer(vue: Dictionary) -> void:
 		_marquer(c.id, lieu, vue.marques.get(c.id, []), vue.plateau.metresParCase)
 	_retirer_hors_de(_modeles, poses)
 	_retirer_hors_de(_marques, poses)
+	for c in dessines:
+		if poses.has(c.id):
+			_modeles[c.id].tenir_la_ligne(_modeles.get(c.lanceur), vue.plateau.metresParCase)
 	if vue.plateau != null:
 		_zones.poser(vue.zonesQuiDurent, func(case: Dictionary) -> Vector3: return _lieu([case.x, case.y, case.get("z", 0)]), vue.plateau.metresParCase)
 	_peindre()

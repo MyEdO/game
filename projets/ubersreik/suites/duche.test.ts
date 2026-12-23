@@ -23,6 +23,7 @@ import { cadreDe } from '../../../src/noyau/worldMap';
 import { bourseOf, withBourseMoney } from '../../../src/engine/bourse';
 import { catalogueDu } from '../../../src/engine/catalogueDu';
 import { createHero } from '../../../src/engine/character';
+import { nombreDHommes } from '../../../src/engine/effectifs';
 import { minCargoEnc } from '../../../src/engine/landCargo';
 import { lieuDeTest } from '../../../src/engine/lieuDeTest.testkit';
 import { toBrass } from '../../../src/engine/money';
@@ -182,13 +183,22 @@ describe('les vies du duché', () => {
     }
   }, 120_000);
 
-  /** La compagnie de la faction `assaillante` devant la tour de Hohewacht, à la graine 23 757, avec ses machines ou sans. */
+  it('chaque fief compte les hommes de sa garnison, au nombre du livre (BI, « La province d’Ubersreik », table des garnisons), et aucune compagnie de départ n’en est une (MyEdO/game#7672)', () => {
+    const garnison = (id: string) => nombreDHommes(CARTE.places.find((p) => p.id === id)!.effectif, 'garnison');
+    expect(['bastion', 'neufaljung', 'graustadt', 'graumarkschlosse', 'karstadt', 'tour-hohewacht', 'aschaffen', 'schluesselschloss', 'manoir-steirlich', 'hugeldal'].map(garnison))
+      .toEqual([1000, 1000, 1000, 400, 300, 200, 150, 150, 150, 50]);
+    expect(CARTE.places.flatMap((p) => p.compagnies ?? []).map((c) => c.profil)).not.toEqual(expect.arrayContaining([expect.stringMatching(/troupe/)]));
+  });
+
+  /** La compagnie de la faction `assaillante` devant la tour de Hohewacht, que tiennent six soldats, à la graine 2, avec ses machines ou sans. */
   const assautDeLaTour = (assaillante: string, avecSesMachines = true) => jouerUnAssaut(partie, {
     lieu: lieuDeTest('tour-hohewacht'),
-    graine: 23_757,
+    graine: 2,
     camps: ({ data }) => {
+      const defenseurs = data.compagnies!.find((c) => c.position?.lieu === 'graustadt')!;
+      Object.assign(defenseurs, { faction: 'maison-schadelfaust', reserve: defenseurs.reserve.slice(-6) });
       if (!avecSesMachines) data.possessions = data.possessions!.filter((p) => p.nature !== 'engin');
-      return [[data.compagnies!.find((c) => c.faction === assaillante)!], [data.compagnies!.find((c) => c.position?.lieu === 'tour-hohewacht')!]];
+      return [[data.compagnies!.find((c) => c.faction === assaillante)!], [defenseurs]];
     },
   });
 

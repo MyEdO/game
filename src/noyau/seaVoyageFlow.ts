@@ -183,7 +183,6 @@ import {
   crewTestModParts,
   facteursDuConstat,
   jaugeDuMoral,
-  crewTalentDR,
   UNDERCREW_DR,
   capToSuccesMinime,
   crewTestSuccess,
@@ -771,7 +770,6 @@ export function etapeDEquipage(get: Get, testTypeId: string, kind: GenreDEtape, 
   // Le flux propriétaire (naval) RÉSOUT la présentation (rôle tenu) et DÉCLARE le jet de chaque
   // contributeur au MONTEUR CANONIQUE (`rollStep`) — le séquenceur/modale génériques n'y liront QUE
   // des champs neutres (`BatchParticipant`), base NUE et composantes NOMMÉES comprises.
-  // `bonusSlOnSuccess` = +DR de Talent baké (Commandant émérite, MDG 09 l.54).
   const participants: BatchParticipant[] = contributors.map((a) => {
     const role = entreeDe('crewRoles', a.roleId, catalogue);
     const rv = role ? crewRoleValue(a.crew, role, navigation, opts.sense, catalogue) : undefined;
@@ -784,7 +782,7 @@ export function etapeDEquipage(get: Get, testTypeId: string, kind: GenreDEtape, 
       interactive: true,
       essential: a.roleId === essentialRoleId,
       difficulty,
-      bonusSlOnSuccess: role ? crewTalentDR(a.crew, role, navigation, catalogue) : 0,
+      cadreDuTest: { equipage: true }, // MDG 09 l.54
       ...(modificateurDR ? { meta: { modificateurDR } } : {}),
       result: null,
       // La Compétence RÉELLEMENT tenue par le rôle (`crewRoleValue().used`) est celle qui se décompose ;

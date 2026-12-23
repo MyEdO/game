@@ -26,6 +26,7 @@ const ligne = (id: string, texte: string): Element => ({ type: 'ligne', id, ton:
 const bouton = (id: string, libelle: string, jeu: Bouton['jeu'], presse = false, refus: string | null = null): Bouton => ({ type: 'bouton', id, libelle, jeu, presse, focus: false, detail: null, touche: null, refus });
 const fiche = (objet?: string) => ({ fiche: { porteur: 'bjorn', ...(objet ? { objet } : {}) } });
 const figure = (forme: string): Element => ({ type: 'icone', id: `figure/${forme}`, icone: 'voyage/en-selle' });
+const visage = (combattant: string): Element => ({ type: 'portrait', id: 'portrait', combattant });
 const renommer: Formulaire = { type: 'formulaire', id: 'renommer', libelle: 'Renommer', verbe: 'renommerLaPossession', focus: false, refus: null, champs: [
   { type: 'fixe', id: 'uid', nom: 'uid', optionnel: false, valeur: 'p1' },
   { type: 'saisieTexte', id: 'nom', nom: 'label', libelle: 'Nom', valeur: 'La Sterne', optionnel: false, ton: 'neutre' },
@@ -88,6 +89,26 @@ describe('le dossier d’une possession', () => {
     expect(jeuDuClic(page.querySelector('[data-piece="fermer"]'))).toEqual(fiche());
   });
 
+  it('dessine la bête que l’hôte sait dessiner, au portrait et en pied, jamais la silhouette de sa forme (#7465)', () => {
+    const portraits: DessinsDeLHote = { ...dessins, portrait: (id, taille) => `<div class="portrait" data-porteur="${id}" data-taille="${taille}"></div>` };
+    const chien = (vu: Element[], d = portraits) => {
+      const page = document.createElement('main');
+      page.innerHTML = dossier({ 'fiche.objet': [entite('dossier/rex', 'Chien', [entite('identite', 'Chien', [figure('bete'), puce('nature', 'Bête', null), puce('modele', 'Modèle', 'Chien'), puce('proprietaire', 'Propriétaire', 'Bjorn'), ...vu])])] }, d);
+      const niche = cadre(page, 'figure').querySelector('.niche')!;
+      return { portrait: { ...page.querySelector<HTMLElement>('#identite [data-porteur]')?.dataset }, pion: niche.querySelector<HTMLElement>('[data-personnage]')?.dataset.personnage, silhouette: !!niche.querySelector('path') };
+    };
+    expect(chien([visage('rex')])).toEqual({ portrait: { porteur: 'rex', taille: 'affiche' }, pion: 'rex', silhouette: false });
+    expect(chien([]), 'une bête hors de vue').toEqual({ portrait: {}, pion: undefined, silhouette: true });
+    expect(chien([visage('rex')], { ...portraits, figurine: undefined }), 'un hôte sans figurine').toMatchObject({ pion: undefined, silhouette: true });
+  });
+
+  it('n’écrit pas le modèle d’une bête qui répète son nom, garde celui d’un véhicule (#7465)', () => {
+    const lignes = (nom: string, forme: string, vu: Element[] = []) => textes(cadre(poser(entite('dossier/rex', nom, [entite('identite', nom, [figure(forme), puce('nature', 'Nature', null), puce('modele', 'Modèle', 'Chien'), puce('proprietaire', 'Propriétaire', 'Bjorn'), puce('prix', 'Prix', '2 CO'), ...vu])])), 'identite'), '.l');
+    expect(lignes('Chien', 'bete', [visage('rex')])).toEqual(['Nature de Bjorn', '2 CO']);
+    expect(lignes('Rex', 'bete', [visage('rex')])).toEqual(['Chien', 'Nature de Bjorn', '2 CO']);
+    expect(lignes('Chien', 'vehicule')).toEqual(['Chien', 'Nature de Bjorn', '2 CO']);
+  });
+
   it('écrit « – » dans la case du profil d’une Caractéristique sans valeur', () => {
     expect(textes(cadre(poser(sterne('etat', [])), 'profil'), '.c')).toEqual(['M5', 'CT–']);
   });
@@ -97,6 +118,28 @@ describe('le dossier d’une possession', () => {
       { ...puce('eau', 'Eau (L)', '2900'), couple: { rubrique: 'Eau douce', valeur: '2 900 L' } }, puce('avaries', 'Avaries', '2')]));
     expect(textes(page, '.arme.trait .texte')).toEqual(['Robuste+2 DR.']);
     expect(textes(page, '.etats .etat-n')).toEqual(['Eau douce2 900 L', 'Avaries2']);
+  });
+
+  it('rend en Markdown le texte d’un trait et celui du livre, un paragraphe chacun (#7465)', () => {
+    const texte = '*Empoisonné :* sauf d’un sort.\n\n**La maladie**\n\nAucune <ici>.';
+    const ligne = (id: string): Element => ({ type: 'ligne', id, ton: 'neutre', texte, detail: null, touche: null });
+    const page = poser(sterne('etat', [ligne('livre'), entite('traits', 'Traits', [entite('trait/0', 'Familier créé', [ligne('texte')])])]));
+    const lus = (sel: string) => [...page.querySelectorAll(sel)].map((p) => p.innerHTML);
+    const rendus = ['<i>Empoisonné :</i> sauf d’un sort.', '<b>La maladie</b>', 'Aucune &lt;ici&gt;.'];
+    expect(lus('.arme.trait .texte > .prose')).toEqual(rendus);
+    expect(lus('.defile > .prose.livre')).toEqual(rendus);
+  });
+
+  it('montre au transfert et à bord la bête que l’hôte sait dessiner, le buste de sa forme sinon (#7465)', () => {
+    const d: DessinsDeLHote = { ...dessins, portrait: (id, taille) => `<i data-porteur="${id}" data-taille="${taille}"></i>` };
+    const vers = (k: number, vu: Element[]) => { const f = transfert(0, 'Rex', [0, 6]); return { ...f, id: `transfert/0/${k}`, page: { ...f.page!, elements: [figure('bete'), ...vu] } }; };
+    const abord = (k: number, vu: Element[]) => entite(`bien/${k}`, 'Mule', [figure('bete'), ...vu, puce('modele', 'Modèle', 'Mule'), puce('proprietaire', 'Propriétaire', 'Bjorn'), puce('place', 'Place', '6')]);
+    const page = document.createElement('main');
+    page.innerHTML = dossier({ 'fiche.objet': [sterne('charge', [entite('lot/0', 'Sel', [puce('enc', 'Enc', '4'), vers(0, [visage('rex')]), vers(1, [])]), entite('abord', 'À bord', [abord(0, [visage('mule')]), abord(1, [])])])] }, d, { pressee: 'transfert/0/0' });
+    const dessinDe = (sel: string) => [...page.querySelectorAll(sel)].map((e) => { const p = e.querySelector<HTMLElement>('[data-porteur]'); return p ? [p.dataset.porteur, p.dataset.taille] : !!e.querySelector('.portrait svg'); });
+    expect(dessinDe('.cartes .carte:not(.courte)')).toEqual([['rex', 'petit'], true]);
+    expect(dessinDe('.embarquee')).toEqual([['mule', 'petit'], true]);
+    expect(textes(page, '.embarquee .sous-titre')).toEqual(['de Bjorn · 6 Enc à bord', 'Mule de Bjorn · 6 Enc à bord']);
   });
 
   it('ouvre le transfert pressé d’un lot : ses destinations, la quantité réglée dans ses bornes, le geste qui la déplace', () => {

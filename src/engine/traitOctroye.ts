@@ -11,7 +11,7 @@ import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { collectionDuCatalogue, entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { poolDeSpecs } from '../data/schemas/catalogue/ids';
 import { dataLabel } from '../data/schemas/dataLabel';
-import type { TableDeCibles } from '../data/schemas/grammaire/mecanique';
+import type { TableDeCibles } from '../data/schemas/grammaire/valeurs';
 import type { ChoixDOp } from './opAChoix';
 import type { TraitPose } from '../data/schemas/grammaire/reference';
 import { groupMatch, groupesDe } from './groups';

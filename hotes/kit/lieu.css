@@ -97,7 +97,7 @@
 }
 
 /* Sur le terrain les pions portent une ombre, le halo de sélection reste au plateau. */
-.silhouette .figurine .halo { fill:var(--ombre); transform:scale(.7,.32); }
+:is(.silhouette,.niche) .figurine .halo { fill:var(--ombre); transform:scale(.7,.32); }
 .silhouette .figurine .socle { display:none; }
 
 /* Le dossier reste lisible pendant le choix. Les boutons de validation viennent en dernier. */

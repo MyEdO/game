@@ -55,8 +55,8 @@ beforeAll(() => {
 afterAll(() => remplacerLaBibliotheque(bibliotheque));
 
 /** Le d100 de chaque Test du bras de fer : celui d'Intimidation et celui de Calme ; `'cible'` : le dé égal à la cible,
- *  une réussite à DR 0. */
-type DesDuBrasDeFer = { intimidation: number | 'cible'; calme: number | 'cible' };
+ *  une réussite à DR 0 ; `'dizaine-sous-la-cible'` : à DR 1. */
+type DesDuBrasDeFer = { intimidation: number | 'cible'; calme: number | 'cible' | 'dizaine-sous-la-cible' };
 
 /** La partie lancée sur `carteDuTour` sous le jeu `jeuOuvert`, la cadence `cadence`, le cœur `coeur` et le groupe `party`,
  *  le modulateur du jeu doublé de celui qui pose les dés `des` aux Tests d'Intimidation et de Calme, dont il relève
@@ -71,7 +71,7 @@ function partie(carteDuTour: WorldMap, des: DesDuBrasDeFer, options: { jeuOuvert
     if (competence !== 'intimidation' && competence !== 'calme') return precedent?.(jet, roll, cible);
     jets.push({ competence, porteur: jet.porteur });
     const de = des[competence];
-    return { roll: de === 'cible' ? cible.valeur : de, dr: 0, solde: 0 };
+    return { roll: de === 'cible' ? cible.valeur : de === 'dizaine-sous-la-cible' ? cible.valeur - 10 : de, dr: 0, solde: 0 };
   });
   return { o, jets, fermer: () => { poserLeModulateurDesJets(precedent); o.partie.fermer(); } };
 }
@@ -224,8 +224,8 @@ describe('le bras de fer en ville (DSLF 060 l.49 ; LDB 09 l.273 ; MyEdO/game#719
     }
   });
 
-  it('à égalité de DR et d’issue, au cœur 5e l’initiateur l’emporte (CRB 024 l.83)', () => {
-    const { o, fermer } = partie(enVilleSur(carte()), { intimidation: 'cible', calme: 'cible' }, { coeur: '5e' });
+  it('à égalité de DR et d’issue, la tenante exténuée à −1 DR, au cœur 5e l’initiateur l’emporte (CRB 024 l.83 ; CRB 042 l.13)', () => {
+    const { o, fermer } = partie(enVilleSur(carte()), { intimidation: 'cible', calme: 'dizaine-sous-la-cible' }, { coeur: '5e' });
     try {
       const { tient, arrive } = arriveeAD(o, GUILDE, LIGUE);
       expect(genre(o, 'bras-de-fer'), 'DR 0 contre DR 0, l’arrivante l’emporte').toMatchObject([{ dr: [0, 0], vainqueurs: [{ id: arrive }] }]);
