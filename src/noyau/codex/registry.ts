@@ -2592,6 +2592,7 @@ const CODEX_SPECS = {
         fact(tr('codex.fiche.enc2'), v.enc), fact(tr('codex.fiche.mouvementVoyage'), v.travel?.movement),
         fact(tr('codex.fiche.endurance'), v.hull?.char.endurance), fact(tr('codex.fiche.blessures'), v.hull?.char.B),
       ),
+      sections: sections(passiveSection(v.hull?.critique, tr('codex.fiche.effetDuCoupCritique'), cat)),
     }, cat)),
   },
   celestialHouses: {

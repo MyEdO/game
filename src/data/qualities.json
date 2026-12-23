@@ -3779,12 +3779,12 @@
     },
     "source": {
       "book": "guide-des-nains",
-      "page": 103,
+      "page": 104,
       "note": "DPG 27 l.133"
     },
     "capabilities": {
       "pointage": {
-        "skill": {
+        "competence": {
           "id": "metier",
           "spec": "ingenierie"
         },

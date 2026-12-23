@@ -72,5 +72,39 @@
     },
     "colonne": "avirons",
     "localisations": []
+  },
+  {
+    "id": "roues-a-aubes",
+    "type": "propulsions",
+    "label": "Roues à aubes",
+    "icon": "feu/flamme",
+    "source": {
+      "book": "guide-des-nains",
+      "page": 112,
+      "note": "DPG 30 l.27, l.37"
+    },
+    "maison": "DPG 30 l.27 affranchit ces bateaux du vent, et l.37 les barre à la Voile, chacun sa Spécialisation. Le livre n’imprime pas de table de Localisation : ils lisent la colonne Avirons, celle d’un bateau sans gréement.",
+    "competence": {
+      "id": "voile"
+    },
+    "colonne": "avirons",
+    "localisations": []
+  },
+  {
+    "id": "machine-a-vapeur-roulante",
+    "type": "propulsions",
+    "label": "Machine à vapeur roulante",
+    "icon": "feu/flamme",
+    "source": {
+      "book": "guide-des-nains",
+      "page": 105,
+      "note": "DPG 28 l.23, l.29-33"
+    },
+    "maison": "Aucune table de Localisation d’un véhicule terrestre à vapeur : la colonne Avirons, celle d’une coque sans gréement, tient lieu de défaut.",
+    "competence": {
+      "id": "conduite-d-attelage"
+    },
+    "colonne": "avirons",
+    "localisations": []
   }
 ]

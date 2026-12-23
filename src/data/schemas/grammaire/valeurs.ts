@@ -730,10 +730,10 @@ export const sangleDeBouclierSchema = structureDuDomaine(nommerChamps(z.strictOb
 /** Le Test que joue le tireur pour pointer l'arme avant de tirer : raté, chaque DR d'écart ajoute `parDR` au Test du tir.
  *  DPG 27 l.133 */
 export const pointageDeLArmeSchema = structureDuDomaine(nommerChamps(z.strictObject({
-  skill: refOuSpec('skill'),
+  competence: refOuSpec('skill'),
   difficulty: z.lazy(() => difficultySchema),
   parDR: z.number().int().negative(),
-}), { skill: { label: 'Compétence du pointage' }, difficulty: { label: 'Difficulté' }, parDR: { label: 'Modificateur du tir par DR d’échec' } }),
+}), { competence: { label: 'Compétence du pointage' }, difficulty: { label: 'Difficulté' }, parDR: { label: 'Modificateur du tir par DR d’échec' } }),
 { raison: 'le Test de pointage, que seule la qualité d’une arme déclare', ticket: 7493 });
 
 /** Le Distraire d'un Talent : les Compétences que le porteur teste, au choix, celle que la cible lui oppose et la portée

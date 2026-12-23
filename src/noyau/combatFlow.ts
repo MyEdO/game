@@ -3161,6 +3161,11 @@ export function applyCriticalToTarget(
     return 'subie'; // AA 10 l.127
   }
   if (porteur === 'vehicule-routier') {
+    const panne = entreeDe('vehicles', target.creatureId, cat)?.hull?.critique;
+    if (panne) {
+      log.push(...applyOps(target, panne, { idNeuf: get().forgerUnId, rng: battleRng(), auteurId: ctx?.attackerId ?? null, catalogue: cat, label: target.label }));
+      return 'subie'; // DPG 28 l.49, l.61
+    }
     log.push(entreeDeSansObjet(nomDe(target), { motif: 'critiqueEcartee', cause: 'vehiculeRoutier' })); // EDOC 07 l.334
     return 'aucune';
   }
@@ -5552,7 +5557,7 @@ function pointerLArme(get: Get, set: SetFn, tireur: Combatant, coup: Extract<Cou
   if (!test || !uid) return false;
   jouerAvantLeCoup(get, set, coup, () => monoStep({
     id: idDansLaSequence(get, 'pointage'), kind: 'pointage', label: tr('fenetre.visee', { weapon: arme.label }), actor: tireur,
-    ligne: { test: { skill: test.skill } }, difficulty: test.difficulty,
+    ligne: { test: { skill: test.competence } }, difficulty: test.difficulty,
     stake: stakeRef('flux', 'pointage-test', undefined, cat),
     meta: { source: entiteDAction('attaque'), armePointee: uid, malusParDR: test.parDR, coupRetenu: coup },
     annulable: {},

@@ -3216,7 +3216,8 @@
       {
         "book": "guide-des-nains",
         "page": 50,
-        "note": "DPG 19 l.86-92"
+        "note": "DPG 19 l.87-93",
+        "quote": "Dwarfs (Imperial)"
       }
     ]
   },
@@ -3346,7 +3347,8 @@
       {
         "book": "guide-des-nains",
         "page": 50,
-        "note": "DPG 19 l.86-92"
+        "note": "DPG 19 l.87-93",
+        "quote": "Dwarfs (Imperial)"
       }
     ]
   },
@@ -3489,8 +3491,9 @@
     "alsoIn": [
       {
         "book": "guide-des-nains",
-        "page": 49,
-        "note": "DPG 19 l.78-84"
+        "page": 50,
+        "note": "DPG 19 l.79-85",
+        "quote": "Dwarfs (Norse)"
       }
     ]
   },

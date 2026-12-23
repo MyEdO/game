@@ -7315,6 +7315,7 @@ export const fr = {
   'codex.fiche.incidentsDeMonte': 'Incidents de monte',
   'codex.fiche.problemesDeVehicule': 'Problèmes de véhicule',
   'codex.fiche.effetSurLeVehicule': 'Effet sur le véhicule',
+  'codex.fiche.effetDuCoupCritique': 'Effet d’un Coup Critique',
   'codex.fiche.effetSurLesOccupants': 'Effet sur les occupants',
   'codex.fiche.critiquesDeNavireCargaison': 'Critiques de navire — Cargaison',
   'codex.fiche.critiquesDeNavire': 'Critiques de navire',
