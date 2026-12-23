@@ -352,7 +352,7 @@ Le livre n'attache aucun prix à une rumeur juste. MSRC, dont le Test est le mê
 
 **Lecture du jeu.**
 
-- Le Test se fait pendant la recherche sous le manteau, à la suite de celle-ci (Salzenmund 71 l.100, *bustling market*).
+- Le Test se fait à la suite d'une recherche réussie sous le manteau (Salzenmund 71 l.100, *bustling market*).
 - Une rumeur demande des biens, en offre, ou les deux (la troisième, Salzenmund 71 l.106). Une demande tient lieu de jet d'acheteur et paie le prix de liste ; une offre tient lieu de jet de présence et de statut. Chacune s'éteint une fois servie.
 - Les noms du Nordland sont retirés, et chaque marchandise se rapporte au catalogue : l'argent devient du métal, les artefacts anciens des produits de luxe interdits.
 
