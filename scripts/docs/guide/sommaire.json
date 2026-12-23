@@ -207,6 +207,24 @@
     ]
   },
   {
+    "titre": "La guerre",
+    "moment": "Pendant la partie",
+    "sujets": [
+      {
+        "titre": "Les sièges",
+        "sections": [
+          "4e/combat#aa--structures-et-armes-de-siège"
+        ]
+      },
+      {
+        "titre": "Les grandes batailles",
+        "sections": [
+          "4e/combat#ade-ii--combat-de-masse-puissance-de-bataille-et-machines-de-guerre"
+        ]
+      }
+    ]
+  },
+  {
     "titre": "Les États",
     "moment": "Pendant la partie",
     "listes": [

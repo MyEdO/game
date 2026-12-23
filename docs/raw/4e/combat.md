@@ -5725,6 +5725,241 @@ Le demigriffon décrit dans le Livre de base (p.318) est un **jeune** spécimen 
 
 ## AA : Structures et armes de Siège
 
+### Règle
+
+#### Attaquer un mur › Quand s'en servir
+
+**Une Structure** est trop grande et trop solide pour céder à un Test de Force : mur, herse, bateau, chariot. Pour une porte ordinaire ou un meuble, le Test de Force suffit. (AA 10 l.11)
+
+#### Attaquer un mur › Les Structures
+
+| Structure | E | Blessures | Couvert | Enc. / Limite |
+|---|---|---|---|---|
+| Charrette | 25 | 10 | +0 | 10/30 |
+| Chariot léger | 50 | 35 | −10 | 30/30 |
+| Chariot moyen | 50 | 60 | −20 | 50/60 |
+| Chariot lourd | 50 | 95 | −20 | 75/80 |
+| Diligence | 45 | 50 | −10 | 100/80 |
+| Barge moyenne | 45 | 60 | −10 | 100/300 |
+| Bateau de patrouille | 60 | 120 | −20 | 130/50 |
+| Chaloupe | 35 | 10 | +0 | 25/60 |
+| Clôture en clayonnage† | 25 | 10 | +0 | – |
+| Herse† | 70 | 20 | – | – |
+| Mantelet de bois | 50 | 15 | −10 | 5/– |
+| Mur à ossature en bois | 40 | 20 | −10 | –/30 |
+| Mur de château† | 65 | 100 | −30 | –/150 |
+| Mur de forteresse naine† | 80 | 150 | −30 | –/200 |
+| Mur de pierre† | 60 | 50 | −20 | –/100 |
+| Mur en pierres sèches† | 60 | 20 | −10 | –/30 |
+| Palissade de pieux† | 50 | 30 | −20 | –/60 |
+| Solide porte en bois | 50 | 10 | – | 5/– |
+| Terrassement† | 50 | 30 | −10 | –/60 |
+
+(AA 10 l.28-51)
+
+- **†** : le profil vaut pour 5 mètres de mur. Le détruire laisse le reste debout. (AA 10 l.53, AA 10 l.102)
+- **Couvert** : le modificateur pour tirer sur quelqu'un qui s'abrite derrière, sauf s'il est *Surpris* ou ne se cache pas. (AA 10 l.23)
+- **Limite** : l'Encombrement que la Structure supporte, artillerie comprise. Le MJ juge si l'artillerie peut tirer de là. (AA 10 l.19)
+
+#### Attaquer un mur › Toucher et blesser
+
+- **Au corps à corps, tu touches toujours.** Si la Structure roule, ou si tu vises un endroit précis, c'est un Tir ciblé à −20. (AA 10 l.96)
+- **Attaquer le conducteur** d'un véhicule en marche : Test opposé de Corps à corps. Il peut se défendre avec Conduite d'attelage. (AA 10 l.96)
+- **Une arme ordinaire** compte le Bonus d'Endurance de la Structure une fois de plus par cran de Taille au-dessus de l'attaquant. Contre un mur de pierre Énorme, au BE de 6, un humain compte 18. (AA 10 l.98)
+- **Une arme de siège** ne le compte qu'une fois. (AA 10 l.98)
+
+**Un tir raté sur quelqu'un à couvert** touche la Structure si le DR est de 0 à −2. À −3 ou pire, il ne touche rien. (AA 10 l.105, AA 10 l.109, AA 10 l.110)
+
+#### Attaquer un mur › Coup Critique sur une Structure
+
+**Il faut un double, et** que l'attaque enlève au moins un quart des Blessures restantes. À 0 Blessure, chaque coup qui touche est Critique. (AA 10 l.114)
+
+**Une Blessure Critique qui tuerait un Personnage** fait s'effondrer la Structure. (AA 10 l.114)
+
+| 1d100 | Effet sur la Structure |
+|---|---|
+| 01–35 | **Ébréchée.** Un Personnage au hasard, dessus ou à couvert, reçoit des débris. |
+| 36–50 | **Secouée.** 1 Blessure. Dessus ou dedans : Test d'Athlétisme Facile (+40) ou *Surpris*. |
+| 51–60 | **Percée.** 1 Blessure. Son couvert baisse d'un cran : −10 devient +0. |
+| 61–70 | **Ébranlée.** 2 Blessures. Dessus ou dedans : Test d'Athlétisme Accessible (+20) ou *À Terre*. |
+| 71–80 | **Pluie d'échardes.** 2 Blessures. Tous ceux dessus ou à couvert reçoivent des débris. |
+| 81–90 | **Effondrement partiel.** 3 Blessures. Dessus ou dedans : Test d'Athlétisme Intermédiaire (+0) ou chute. La Limite d'Encombrement baisse de moitié : une pièce d'artillerie trop lourde tombe, inutilisable avant réparation. |
+| 91–95 | **Enfoncée.** 3 Blessures. Dessus ou dedans, on reçoit des débris. La Structure n'abrite plus personne. |
+| 96 et plus | **Effondrement.** Détruite. À couvert, on reçoit des débris. Dessus ou dedans : Test d'Athlétisme Intermédiaire (+0) pour ne pas tomber, puis des Dégâts comme d'une arme dont la Force vaut les Blessures restantes de la Structure. L'artillerie tombe, inutilisable avant réparation. |
+
+(AA 10 l.118-127)
+
+**Des débris** infligent des Dégâts égaux au Bonus d'Endurance de la Structure. (AA 10 l.120)
+
+#### Attaquer un mur › Réparer
+
+- **Au calme :** Test de Métier (Charpentier) Accessible (+20) pour le bois, de Métier (Maçon) Accessible (+20) pour la pierre. 1d10 heures, puis +1d10 Blessures. (AA 10 l.132)
+- **En plein combat :** le même Métier, mais Très Difficile (-30), en Test étendu jusqu'à 20 DR. Puis +1d10 Blessures. (AA 10 l.134)
+- **Guérison** n'y fait rien. Le MJ peut accepter un Sort ou un Miracle bien trouvé. (AA 10 l.134)
+
+#### Armes de siège › Qui peut s'en servir
+
+- **Baliste :** Projectiles (Arbalète). Sans cette Compétence, la Capacité de Tir suffit, mais la baliste perd ses Atouts et garde ses Défauts. (AA 10 l.142, AA 10 l.148)
+- **Catapulte :** Projectiles (Catapulte), et rien d'autre. (AA 10 l.144)
+- **Canon, mortier, pierrier :** Projectiles (Poudre noire), ou Projectiles (Ingénierie) sans pénalité. (AA 10 l.142, AA 10 l.146)
+- **Batterie tonnerre de feu, canons à répétition :** Projectiles (Ingénierie). (AA 10 l.184-187)
+
+**Chaque arme a ses munitions.** Un canon ne tire pas des balles d'arquebuse, ni une baliste des carreaux d'arbalète. (AA 10 l.150)
+
+#### Armes de siège › Les armes
+
+| Arme | Portée | Dégâts | Atouts et Défauts |
+|---|---|---|---|
+| Baliste | 150 | +12 | Pointue, Recharge 3, Arme d'équipe 2 |
+| Catapulte petite | 75 | +10 | Imprécise, Recharge 3, Arme d'équipe 2 |
+| Catapulte moyenne | 100 | +15 | Imprécise, Recharge 3, Arme d'équipe 3 |
+| Catapulte grande | 175 | +18 | Imprécise, Recharge 4, Arme d'équipe 4 |
+| Batterie tonnerre de feu | 185 | +12 | Explosion 5, Dangereuse, Imprécise, Recharge 6†, Salve 9, Arme d'équipe 3 |
+| Canon à répétition | 50 | +9 | Dangereuse, Recharge 4, Salve 7 |
+| Canon à répétition feu d'enfer | 100 | +10 | Dangereuse, Recharge 4†, Salve 9, Arme d'équipe 3 |
+| Canon petit | 50 | +10 | Dangereuse, Recharge 4, Arme d'équipe 2 |
+| Canon moyen | 75 | +14 | Dangereuse, Recharge 6, Arme d'équipe 3 |
+| Canon grand | 150 | +16 | Dangereuse, Recharge 8, Arme d'équipe 4 |
+| Mortier | 100 | selon la bombe | Recharge 4, Arme d'équipe 3 |
+| Pierrier | 30 | +14 | Dangereuse, Recharge 4 |
+
+(AA 10 l.177-193)
+
+- **†** : la Recharge ne rend qu'**un point de Salve** à la fois. Une batterie vide demande 9 fois Recharge 6 pour être pleine. (AA 10 l.195)
+- **Canon à répétition :** à chaque tir, Test de Résistance Accessible (+20), ou 1 Blessure par DR négatif. Sur un Échec Stupéfiant, un Coup Critique à l'épaule, tiré sur la table du bras. (AA 10 l.163)
+- **Un boulet de canon** rebondit : si les cibles sont en ligne, le MJ peut lui en faire toucher plusieurs. (AA 10 l.156)
+
+#### Armes de siège › Prix
+
+| Arme | Prix | Enc. | Disponibilité |
+|---|---|---|---|
+| Baliste | 30 CO | 20 | Limitée |
+| Catapulte petite | 20 CO | 25 | Limitée |
+| Catapulte moyenne | 40 CO | 40 | Limitée |
+| Catapulte grande | 60 CO | 65 | Limitée |
+| Batterie tonnerre de feu | 500 CO | 75 | Exotique |
+| Canon à répétition | 10 CO | 5 | Exotique |
+| Canon à répétition feu d'enfer | 500 CO | 85 | Exotique |
+| Canon petit | 40 CO | 30 | Limitée |
+| Canon moyen | 100 CO | 50 | Exotique |
+| Canon grand | 250 CO | 75 | Exotique |
+| Mortier | 50 CO | 50 | Exotique |
+| Pierrier | 20 CO | 5 | Rare |
+
+(AA 10 l.177-193)
+
+#### Armes de siège › Munitions
+
+| Munition | Prix et Disponibilité | Effet |
+|---|---|---|
+| Carreau de baliste | 4/–, Limitée | Perforante, Empaleuse |
+| Missile de batterie | 5 CO, Exotique | – |
+| Boulet de canon et poudre | 8/–, Limitée | Explosion 2, Percutante |
+| Mitraille de canon et poudre | 6/6, Exotique | Quart de la Portée, Dégâts −2, Tir de zone 5 |
+| 12 balles de canon à répétition et poudre | 3/3, Commune | Dégâts +1, Empaleuse, Perforante |
+| Balle de feu d'enfer et poudre | 8/–, Limitée | Explosion 2, Percutante |
+| Rocher de catapulte | 8/–, Commune | Dévastatrice, Percutante |
+| Carcasse d'animal, à la catapulte | Commune | Moitié de la Portée. Dégâts +4 en Explosion 3. En Explosion 20 : Test de Résistance Très Facile (+60) ou *Blessure purulente* |
+| Bombe incendiaire, à la catapulte ou au mortier | 1 CO, Limitée | Moitié de la Portée, Explosion 4, Dangereuse. Pas de Dégâts : DR + 1 *En flammes* |
+| Bombe de mortier | 3 CO, Rare | Dégâts +12, Explosion 5, Dangereuse, Percutante |
+| Balles de pierrier et poudre, 1 tir | 2/2, Commune | Dégâts +1, Empaleuse, Perforante, Tir de zone 3 |
+| Petites munitions de pierrier et poudre, 1 tir | 2/2, Commune | Tir de zone 6 |
+
+(AA 10 l.200-225)
+
+**Encombrement :** 1 pour un missile, un boulet, une balle de feu d'enfer ou un rocher, 0 pour le reste. (AA 10 l.200-221)
+
+#### Armes de siège › Servir à plusieurs
+
+**Arme d'équipe 3** demande 3 personnes. Chacune doit avoir la bonne Compétence de Projectiles. Une seule fait le Test. (AA 10 l.230)
+
+| Il manque | Effet |
+|---|---|
+| 1 personne | Temps de recharge doublé |
+| 2 personnes | Et l'arme devient *Imprécise* |
+| 3 personnes | Et l'arme devient *Dangereuse* |
+
+(AA 10 l.236-243)
+
+- **L'arme a déjà ce Défaut :** −10 aux Tests de Projectiles pour tirer. (AA 10 l.245)
+- **Un membre de l'équipe** peut aider aux Tests de recharge. (AA 10 l.247)
+- **Un Incident de tir** touche toute l'équipe. (AA 10 l.249)
+
+#### Armes de siège › Tirer en Salve
+
+**Une arme à Salve 9** a 9 tirs. Chaque tir en retire un, et on ne recharge qu'à 0. (AA 10 l.260)
+
+**Tu peux tirer plusieurs fois par Round**, avec −10 de plus à chaque tir après le premier. (AA 10 l.262)
+
+**Sur un Incident de tir**, applique-le, puis lance 1d10. (AA 10 l.264)
+
+| 1d10 | Effet |
+|---|---|
+| 1–4 | Toute l'équipe subit les Dégâts au bras principal. Le dé des unités sert de DR. La pièce est détruite. |
+| 5–7 | Toute l'équipe subit les Dégâts à une Localisation au hasard. Le dé des unités sert de DR. La pièce est détruite. |
+| 8–9 | Comme 5–7, mais une fois par tir restant. |
+| 10 | Chaque tir restant part au hasard, à 1d100 mètres. Qui se trouve sur son chemin doit réussir un Test d'Esquive Très Difficile (-30) ou être touché. |
+
+(AA 10 l.272-277)
+
+#### Machines de guerre d'une grande bataille › Les machines
+
+**Toutes** ont aussi les Atouts Dévastatrice et Percutante, et se servent avec Projectiles (Machine de guerre). Le bélier se sert avec la Force. (ADE II 08 l.233)
+
+| Machine | Portée | Dégâts | Équipe, Atouts et Défauts |
+|---|---|---|---|
+| Baliste | 150 | +14 | Équipe 4, Empaleuse, Perforante, Recharge 2 |
+| Bélier | Moyenne | +BF +10 | Équipe 6, Siège |
+| Batterie tonnerre de feu | 200 | +12 | Équipe 4, Dangereuse, Explosion 15, Imprécise, Recharge 5 |
+| Canon à répétition feu d'enfer | 100 | +14 | Équipe 4, À Poudre noire, À répétition 3, Dangereuse, Explosion 5, Recharge 5 |
+| Canon | 120 | +20 | Équipe 4, À Poudre noire, Dangereuse, Explosion 3, Recharge 3, Siège |
+| Canon à flammes nain | 60 | – | Équipe 4, Dangereuse, Explosion 5, Imprécise, Recharge 3. 2 + DR *En flammes* par cible |
+| Mangonneau | 60 | +10 | Équipe 6, Explosion 5, Recharge 4, Siège |
+| Onagre | 100 | +12 | Équipe 6, Explosion 5, Recharge 4, Siège |
+| Trébuchet | 150 | +14 | Équipe 8, Explosion 5, Recharge 5, Siège |
+| Mortier | 200 | +20 | Équipe 6, À Poudre noire, Dangereuse, Explosion 5, Imprécise, Recharge 2, Siège |
+
+(ADE II 08 l.235-270)
+
+- **Équipe incomplète :** −20 pour tirer. À moins de la moitié, impossible de s'en servir. (ADE II 08 l.233)
+- **À Bout portant**, aucune machine ne tire. Le trébuchet et le mortier ne tirent pas non plus à Portée Courte. (ADE II 08 l.251, ADE II 08 l.253)
+- **Le bélier** ne vaut que contre une porte. Ailleurs, c'est une Arme improvisée. (ADE II 08 l.249)
+
+#### Machines de guerre d'une grande bataille › Leur prix
+
+| Machine | Prix | Disponibilité |
+|---|---|---|
+| Baliste | 75 CO | Rare |
+| Bélier | 10 CO | Limitée |
+| Batterie tonnerre de feu | 200 CO | Exotique |
+| Canon à répétition feu d'enfer | 300 CO | Exotique |
+| Canon | 120 CO | Exotique |
+| Canon à flammes nain | 200 CO | Exotique |
+| Mangonneau | 60 CO | Rare |
+| Onagre | 80 CO | Rare |
+| Trébuchet | 40 CO | Limitée |
+| Mortier | 100 CO | Exotique |
+
+(ADE II 08 l.235-247)
+
+#### Machines de guerre d'une grande bataille › Portes et murs
+
+| Structure | BE | Blessures | Atout |
+|---|---|---|---|
+| Porte | 2 | 8 | Résistant |
+| Porte blindée | 5 | 15 | Résistant |
+| Porte de ville | 10 | 30 | Impénétrable |
+| Mur en bois | 6 | 15 | Résistant |
+| Mur en pierre | 12 | 40 | Impénétrable |
+
+(ADE II 08 l.282-288)
+
+- **Siège :** Dégâts doublés contre un mur, une tour ou une porte. (ADE II 08 l.292)
+- **Résistant :** à distance, seule une arme avec *Siège* l'abîme. (ADE II 08 l.296)
+- **Impénétrable :** seule une arme avec *Siège* l'abîme. (ADE II 08 l.300)
+
+### Preuves
+
 Règles d'*Aux Armes* pour attaquer/défendre des **Structures** (véhicules, embarcations, fortifications) et pour employer l'**artillerie** (armes de siège). Le supplément précise que les grandes manœuvres militaires sortent du cadre de WFJDR — pour un affrontement militaire à grande échelle, il renvoie aux règles de combat de masse d'*Archives de l'Empire : volume 2*. Ces règles servent quand les PJ doivent attaquer un emplacement gardé par des fortifications/de l'artillerie, ou en défendre un. `AA 10 l.3-7`
 
 ### 1. Les Structures
@@ -6794,6 +7029,141 @@ Ces 9 Miracles forment trois familles : **buffs de groupe** (Dévotion de la Vie
 ---
 
 ## ADE II : combat de masse (Puissance de Bataille) et machines de guerre
+
+### Règle
+
+#### Avant la bataille › La Puissance d'une armée
+
+**Chaque armée a une Puissance de 0 à 100**, choisie par le MJ selon sa taille et sa valeur. (ADE II 08 l.19, ADE II 08 l.24)
+
+| L'armée des Personnages est | Sa Puissance | Celle de l'ennemi |
+|---|---|---|
+| Insignifiante | 30 | 70 |
+| Désavantagée | 40 | 60 |
+| De force égale | 50 | 50 |
+| Avantagée | 60 | 40 |
+| Écrasante | 70 | 30 |
+
+(ADE II 08 l.26-32)
+
+**Ou bien compte-la :** pars de 30 pour chaque armée, puis ajoute. (ADE II 08 l.34)
+
+| L'armée | Puissance |
+|---|---|
+| Mal équipée : armure de 1 PA au plus, armes à 4 Dégâts au plus | 10 de moins |
+| Bien équipée : armure de 3 PA, armes à Poudre noire ou à 10 Dégâts et plus | 10 de plus |
+| A des sorciers, des prêtres ou des vampires | 10 de plus |
+| A des vétérans : 45 en Corps à corps ou en Projectiles | 10 de plus |
+| A une élite : 60 en Corps à corps ou en Projectiles | 20 de plus |
+| A des troupes de Taille Petite | 10 de moins |
+| A des troupes de Taille Grande, cavalerie comprise | 10 de plus |
+| A des troupes de Taille Énorme | 20 de plus |
+| A des troupes de Taille Monstrueuse | 30 de plus |
+| Chaque machine de guerre | 5 de plus |
+| Chaque machine à l'Atout Siège, pour l'assaillant d'un siège | 10 de plus au lieu de 5 |
+
+(ADE II 08 l.36-46, ADE II 08 l.304)
+
+- **Une machine sans équipe complète** compte pour moitié. (ADE II 08 l.304)
+- **Si une armée dépasse 100**, retire 10 aux deux jusqu'à ce qu'elles soient entre 0 et 100. (ADE II 08 l.34)
+- **Plus de 100 d'écart :** l'issue est déjà jouée. (ADE II 08 l.34)
+
+#### Avant la bataille › Préparer la bataille
+
+**Trois Activités au plus par Personnage**, selon le temps que donne le MJ. Une Activité ratée ne se retente que par une autre approche. (ADE II 08 l.65, ADE II 08 l.67)
+
+| Activité | Test | Réussi |
+|---|---|---|
+| Discours inspirant | Commandement. Difficulté : l'écart de Puissance | +10 au Test de Puissance du premier Round de bataille |
+| Repérage | Chevaucher et Perception Intermédiaire (+0), combinés | Tu connais l'armée ennemie et sa Puissance. +10 à la Planification |
+| Infiltration, après une Planification réussie | Discrétion et Perception, ou Divertissement (Interprétation) et Perception, combinés | Tu voles ses plans. +20 à la Planification |
+| Planification | Savoir (Guerre) | +10 à tous les Tests de Puissance, +20 avec 6 DR ou plus |
+| Rassembler des forces | Selon la méthode | Puissance 5 de plus, 10 avec 6 DR ou plus |
+| Sabotage, après un Repérage réussi | Discrétion ou Divertissement (Interprétation) | La Puissance ennemie perd 5, ou 10 avec 6 DR ou plus |
+
+(ADE II 08 l.71, ADE II 08 l.75, ADE II 08 l.81, ADE II 08 l.96, ADE II 08 l.102, ADE II 08 l.106)
+
+- **Planification :** choisissez le champ de bataille, la stratégie et un plan de secours. Qui a une Augmentation en Savoir (Guerre) peut aider. (ADE II 08 l.81, ADE II 08 l.85, ADE II 08 l.87)
+- **Repérage raté :** des informations fausses ou trop tardives. À −6 DR ou pire, des éclaireurs à semer, ou la capture. (ADE II 08 l.102)
+- **Infiltration ou Sabotage raté :** il faut fuir le camp ennemi, ou se battre pour en sortir. (ADE II 08 l.75, ADE II 08 l.106)
+- **S'infiltrer chez une autre Race** est bien plus difficile. (ADE II 08 l.77)
+- **Rassemblement raté à −6 DR ou pire :** ta Puissance perd 10. (ADE II 08 l.96)
+- **Une autre idée ?** Le MJ fixe un Test, sa Difficulté, un gain, et ce qui arrive à −6 DR ou pire. (ADE II 08 l.110)
+
+#### Avant la bataille › Payer l'armée
+
+**Règle optionnelle.** Chaque jour, une armée coûte le Statut de chacun de ses soldats : 100 chevaliers au Statut Argent 5 coûtent 500 pistoles d'argent. (ADE II 08 l.56)
+
+- **Payée à moitié :** −10 à tous ses Tests de Puissance. (ADE II 08 l.56)
+- **Pas payée :** elle se disperse après 2 jours. Un Test de Commandement Intermédiaire (+0) réussi la retient DR jours de plus, avec −20 à ses Tests de Puissance. (ADE II 08 l.56)
+
+#### La bataille › Un Round de bataille
+
+1. **Le MJ décrit le champ de bataille** et les scènes possibles. (ADE II 08 l.116)
+2. **Les Personnages jouent leurs scènes.** Chacun a la sienne ou en partage une. (ADE II 08 l.118)
+3. **Les deux armées s'attaquent en même temps.** Chacune fait un Test sur sa Puissance actuelle : l'autre perd **10 + DR** de Puissance, 5 au minimum. (ADE II 08 l.120)
+4. **Les Personnages soufflent.** Un Test de Résistance Intermédiaire (+0) réussi rend DR + Bonus d'Endurance Blessures. Un Test de Guérison Intermédiaire (+0) en soigne d'autres. (ADE II 08 l.122)
+
+**Un Round pour une escarmouche, 5 ou plus pour un siège.** À la fin, la plus forte Puissance gagne. Les vaincus fuient ou sont détruits. (ADE II 08 l.124)
+
+#### La bataille › Les scènes
+
+**Une scène** ne monte jamais ta Puissance au-dessus de sa valeur de départ. (ADE II 08 l.135)
+
+| Scène | Durée | Effet |
+|---|---|---|
+| Charge | 2 Rounds de combat. Qui charge a 1 Avantage | La Puissance ennemie perd 1 par ennemi touché, et 2 de plus s'il est hors de combat |
+| Pluie de flèches | 2 Rounds de tir, armes de siège comprises | Comme la Charge. Jamais deux fois la même cible dans une foule |
+| Motivation | Un Test, ou un Test étendu : Commandement, Charme, Intimidation… | Ta Puissance regagne DR |
+| Protection | 3 Rounds à défendre une cible. Chaque Test réussi pour l'aider en retire 1 | L'ennemi perd 5, ou tu regagnes 5 |
+| Tenez votre position | 5 Rounds au plus. Un Test opposé par Round, l'ennemi cumule ses DR | L'ennemi perd 2 par Round tenu, mais prend +10 de plus à chaque Round. À 10 DR cumulés, ou après 5 Rounds, c'est la déroute |
+| Compte à rebours | 3 Rounds pour empêcher un coup terrible | Ratée : ta Puissance perd 10, puis une scène de Motivation |
+| Percée | 3 Rounds pour prendre une position ou atteindre un but | Ta Puissance regagne 10. Ratée : retraite, ou Charge |
+
+(ADE II 08 l.139, ADE II 08 l.145, ADE II 08 l.151, ADE II 08 l.157, ADE II 08 l.163, ADE II 08 l.169, ADE II 08 l.175)
+
+#### La bataille › Des scènes uniques
+
+- **Ligne de mire :** un capitaine ennemi est isolé. Charge-le, ou attaque-le à 12 mètres. Vaincu, l'ennemi perd 5, et 5 de plus si c'est le général. Puis bats en retraite. Attaquer encore mène à une Charge au prochain Round, à 1 contre 3, où seul l'ennemi charge. (ADE II 08 l.208)
+- **Tuez la bête :** 3 Rounds pour abattre une créature gigantesque, à la moitié de ses Blessures. L'ennemi perd 10. (ADE II 08 l.213)
+- **Grimper sur une bête Monstrueuse :** elle peut te secouer par un Test opposé de Corps à corps (Bagarre) contre ton Escalade. Si elle échoue, elle est *Sans défense* contre toi. (ADE II 08 l.213)
+- **Survol,** sur une monture volante : un Test de Chevaucher Intermédiaire (+0) te mène à 15 − DR mètres du général pour une seule attaque à distance ou Action. Avec 6 DR ou plus, tu peux frapper au corps à corps. L'attaque réussie ôte 5 à l'ennemi, et 15 de plus si le général tombe. (ADE II 08 l.217)
+- **Survol à −6 DR ou pire :** une chute de 5 mètres dans la mêlée, puis une Charge au prochain Round, où seul l'ennemi charge. (ADE II 08 l.217)
+- **Intrus :** des démons sont dans ton camp. −20 aux Tests de toutes les autres scènes tant qu'ils ne sont pas vaincus. (ADE II 08 l.221)
+- **Duel des généraux :** le camp du perdant perd 20. Si un autre Personnage s'en mêle et tue le général, l'ennemi ne perd que 10, et suit une Charge. (ADE II 08 l.225)
+
+#### La bataille › Inventer une scène
+
+- **Un but clair :** un objectif, un nombre de Rounds ou un seul Test. Les joueurs savent ce qu'ils gagnent et ce qu'ils risquent. (ADE II 08 l.198)
+- **Un gain :** de la Puissance, un bonus pour la scène suivante, ou une scène mieux payée plus tard. (ADE II 08 l.200)
+- **De la place pour chacun :** pas que du combat, et des scènes à la mesure des Compétences du groupe. (ADE II 08 l.194, ADE II 08 l.196)
+
+#### La bataille › Un imprévu
+
+**Règle optionnelle.** Tire-le pour la bataille ou pour un Round de bataille, ou choisis-le. (ADE II 08 l.309)
+
+| 1d10 | Imprévu |
+|---|---|
+| 1 | **Tempête.** Sous la Taille Grande, −10 aux Tests de combat au corps à corps et Mouvement de moitié. −20 pour tirer et pour les montures volantes. +20 en Discrétion. +10 en Incantation et en Focalisation pour le Domaine des Cieux. |
+| 2 | **Pièges.** En te déplaçant, Test de Perception Intermédiaire (+0) ou tu en déclenches un. Puis Test d'Esquive Intermédiaire (+0) ou 8 Dégâts et un État, *Empêtré* ou *À Terre*. Après chaque piège, un Test de Perception Difficile (-20) réussi t'apprend à les voir. L'ingénieur ennemi a le plan. |
+| 3 | **Armes de siège.** À la fin de chaque Round de bataille, chaque Personnage doit réussir un Test d'Esquive Facile (+40) ou subir une Blessure Critique. Battez les équipes pour y mettre fin, et servez-vous des armes. |
+| 4 | **Influence corruptrice.** À la fin de chaque Round de bataille, Test de Résistance Intermédiaire (+0) ou 1 Point de Corruption. Le MJ peut faire un Test de Résistance Facile (+40) pour les troupes, sur 35 d'Endurance : raté, un allié mute et attaque tout le monde. |
+| 5 | **Nuage toxique.** Il cache comme un brouillard. Dedans, à la fin de chaque Round, Test de Résistance Intermédiaire (+0) ou 1 *Empoisonné*. S'il prend feu, 3 *En flammes*. |
+| 6 | **Broussailles.** Mouvement de moitié. Une Maladresse donne aussi 1 *Empêtré*. Une scène et un Test de Corps à corps les dégagent. |
+| 7 | **Rivière.** Sous la Taille Grande, −20 aux Tests de combat dans l'eau. Finir son tour dedans : Test de Force Intermédiaire (+0) ou être emporté. Tenir un pont force l'ennemi à passer par l'eau. |
+| 8 | **Brasier.** En te déplaçant, Test d'Athlétisme Intermédiaire (+0) ou 1 *En flammes*. Neutraliser sa source l'éteint après 1 Round de bataille. |
+| 9 | **Retour à la vie.** Chaque point de Puissance que tu perds, l'ennemi le gagne. Vaincre le nécromancien lui ôte tout ce gain. |
+| 10 | **Peur.** −10 à tous tes Tests de Puissance tant que l'idole de l'ennemi est debout. |
+
+(ADE II 08 l.311-322)
+
+#### La bataille › Les horreurs de la guerre
+
+**Règle optionnelle.** Au sortir d'une bataille perdue, un Personnage peut prendre le Trait *Animosité* envers le vainqueur. S'il l'a déjà, il peut devenir *Haine* avec l'accord du MJ. (ADE II 08 l.186)
+
+**La guerre peut aussi lui donner** la *Peur* ou la *Terreur* d'une créature. (ADE II 08 l.184)
+
+### Preuves
 
 Sous-système **facultatif** d'*Archives de l'Empire : volume 2* (chapitre « Le théâtre de la guerre ») pour mener des batailles à grande échelle tout en gardant les Personnages au centre de l'action. C'est le système RAW vers lequel *Aux Armes* (AA) renvoie explicitement pour les affrontements de grande ampleur. Ces règles ne simulent pas l'intégralité d'une bataille (« si c'est ce que vous cherchez, essayez le *Warhammer Fantasy Battle, le jeu de figurines* ») : elles offrent des **scènes de jeu de rôle** dont l'issue modifie le score abstrait de **Puissance** de chaque camp [ADE II 08 l.13-15].
 
