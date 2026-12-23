@@ -1014,7 +1014,7 @@ function jaugeItem(j: EntreeDuDataset<'jauges'>, bibliotheque: BibliothequeDuCod
     }, ...(j.paliers ?? []).map((p): CodexSection => ({
       title: tr('codex.fiche.jaugePalier', { bande: fourchette(p.min, p.max), palier: p.label }), layout: 'list',
       rows: [
-        { t: 'text', text: p.desc }, ...opRows(p.passive ?? [], undefined, cat),
+        ...(p.desc ? [{ t: 'text' as const, text: p.desc }] : []), ...opRows(p.passive ?? [], undefined, cat),
         ...(p.parAge ?? []).flatMap((a): CodexRow[] => [{ t: 'sub', label: tr('codex.fiche.jaugeAge', { bande: fourchette(a.min, a.max) }) }, ...opRows(a.passive, undefined, cat)]),
         ...(p.parRole ?? []).flatMap((r): CodexRow[] => [{ t: 'sub', label: refLabelAuCatalogue('crewRoles', r.role, undefined, cat) }, ...opRows(r.passive, undefined, cat)]),
       ],
