@@ -3569,5 +3569,65 @@
       "page": 160,
       "note": "EER 084 l.447"
     }
+  },
+  {
+    "id": "incident-sur-double-pair",
+    "type": "qualities",
+    "label": "Incident sur double pair",
+    "polarite": "atout",
+    "subType": "arme",
+    "descRef": {
+      "book": "guide-des-nains",
+      "ch": "27",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "cannon",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "32290f1e9724d9fd"
+        }
+      ]
+    },
+    "source": {
+      "book": "guide-des-nains",
+      "page": 100,
+      "note": "DPG 27 l.58"
+    },
+    "capabilities": {
+      "incidentSurDoublePair": true
+    },
+    "maison": "Le livre décrit l’effet sans le nommer (DPG 27 l.58) : le nom est maison."
+  },
+  {
+    "id": "sans-penalite-de-portee",
+    "type": "qualities",
+    "label": "Portée sans pénalité",
+    "polarite": "atout",
+    "subType": "arme",
+    "descRef": {
+      "book": "lords-of-stone-and-steel",
+      "ch": "32",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "bronzebeard-cannon",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "e254def5aa050992"
+        }
+      ]
+    },
+    "source": {
+      "book": "lords-of-stone-and-steel",
+      "page": 50,
+      "note": "LSS 32 l.43"
+    },
+    "capabilities": {
+      "sansPenaliteDePortee": true
+    },
+    "maison": "Le livre décrit l’effet sans le nommer (LSS 32 l.43) : le nom est maison."
   }
 ]

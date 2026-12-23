@@ -6,7 +6,7 @@
  */
 import { document } from '../grammaire/document';
 import { listeCle } from '../grammaire/collection-cle';
-import { relationSchema } from '../grammaire/faction';
+import { accueilSchema, relationSchema } from '../grammaire/faction';
 import { ref, refs } from '../grammaire/ref';
 import { DECLARABLE_PAR_UN_PORTEUR } from '../grammaire/sousListes';
 import { couleurHexSchema, emblemeSchema } from '../grammaire/valeurs';
@@ -22,6 +22,9 @@ const doc = document(
     /** Ids de `groups.json` accordés à tout membre de cette faction (`groupesDe`). Absent = la faction n'ouvre aucun
      *  Groupe d'appartenance. */
     grantGroups: refs('groupe', { sousListe: DECLARABLE_PAR_UN_PORTEUR }).optional(),
+    /** L'accueil des lieux que tient la faction : seuls les membres de `groupes` y entreprennent des Activités d'interlude
+     *  et y subissent un Événement (`accueilliAuLieu`). LSS 40 l.7-9 */
+    accueil: accueilSchema.optional(),
     /** La faction fait la loi (le Guet, les patrouilles, l'armée) : la table lue à 1 pour chaque criminel que ses compagnies
      *  battent (`noyau/justiceDuTour.ts`). DSLF 083 ; DSLF 085 l.5 */
     justice: ref('table', undefined, 'parValeur').optional(),
@@ -37,6 +40,7 @@ const doc = document(
   {
     relations: { label: 'Relations', inverseCodex: true, hint: 'Ce que la faction pense d’autres factions ; une faction absente est neutre' },
     grantGroups: { label: 'Groupes accordés', hint: 'Groupes d’appartenance accordés à tout membre de cette faction' },
+    accueil: { label: 'Accueil', hint: 'Les Groupes à qui les lieux de la faction laissent leurs Activités et leurs Événements d’interlude ; absent, tous' },
     justice: { label: 'Fait la loi', hint: 'La table jouée pour chaque criminel que ses compagnies battent' },
     delits: { label: 'Délits', hint: 'La table que tire sa compagnie quand elle sévit ; vide, la faction ne relève pas de la justice' },
     embleme: { label: 'Emblème', hint: 'Emblème de la garde-robe que portent les membres de la faction' },

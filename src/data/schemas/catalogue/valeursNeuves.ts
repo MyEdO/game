@@ -101,7 +101,7 @@ export function recastSousCatalogue(cond: Condition, kind: Condition['kind'], ca
     case 'tenant': {
       if (cond.kind === kind) return cond;
       const id = factionSemee(cat);
-      return id === undefined ? undefined : { kind, lieu: { lieu: { id: LIEU_NEUF } }, tenant: { faction: { id } } };
+      return id === undefined ? undefined : { kind, tenant: { faction: { id } } };
     }
     case 'presente': {
       if (cond.kind === kind) return cond;
@@ -126,7 +126,7 @@ export function recastSousCatalogue(cond: Condition, kind: Condition['kind'], ca
     }
     case 'ravitaillement': return cond.kind === kind ? cond : { kind, min: 1 };
     case 'contenanceAFlot': return cond.kind === kind ? cond : { kind, min: 1 };
-    case 'interlude': return { kind };
+    case 'interlude': return cond.kind === kind ? cond : { kind };
     case 'dirigeant': return cond.kind === kind ? cond : { kind };
     case 'mecene': return cond.kind === kind ? cond : { kind };
     case 'mouvementDuGroupe': return cond.kind === kind ? cond : { kind, op: '<=', value: 3 };
