@@ -85,7 +85,7 @@ import type { RollBreakdown } from '../engine/combat';
 import { battleRng } from './battleRng';
 import { d100 } from '../engine/dice';
 import { rollOups } from '../engine/oups';
-import { touchActors } from './combatOrParty';
+import { seaMagicContext, touchActors } from './combatOrParty';
 import { actorIn, inBattleId, porteurParId } from './monde/combatants';
 import { garanti } from '../lib/garanti';
 import { nomEnVue } from './visionDuGroupe';
@@ -1140,7 +1140,7 @@ export const FLOWS = paresseux({
       const cat = catalogueDu(s);
       const target = actorIn(s, p.targetId); const spell = effectiveSpellOf(p, cat);
       if (!actor || !target || !spell) return undefined;
-      const { mods } = previewCast(actor, spell, { missile: p.missile, ctx: { s, target, skipWard: !!p.zone && !p.zone.center } }, cat);
+      const { mods } = previewCast(s, p, actor, target, spell, false, cat);
       return { ...malusDeLaLigne({ mods }, cat), dr: 0, apresLeDe: Math.min(0, castTestDRModsInconditionnels(actor, 'incantation', { spell, sea: seaMagicContext(s) }, cat)) };
     },
     onRoll: lancerLIncantation,

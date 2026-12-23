@@ -190,7 +190,7 @@ const ligneDeVerbes = (f: NonNullable<Projection['fenetre']>): string[] => {
   }
   return [
     ...(ouverts.length ? replier(`verbes${f.pid ? ` (pid ${f.pid})` : ''} : ${ouverts.map(signatureDuGeste).join(' · ')}`) : []),
-    ...(fermes.size ? replier(`fermés : ${[...fermes].map(([raison, gestes]) => `${raison} [${gestes.join(' · ')}]`).join(' ')}`) : []),
+    ...(fermes.size ? replier(`fermés : ${[...fermes].map(([raison, gestes]) => `${raison} (${gestes.join(' · ')})`).join(' ')}`) : []),
   ];
 };
 
