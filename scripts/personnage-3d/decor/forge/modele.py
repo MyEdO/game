@@ -162,7 +162,7 @@ def presentoir(D, G, pieces, a):
     for k, (l, demi) in enumerate(L["lames"]):
         x = X * ((px - 0.22) * (k / (nombre - 1) - 0.5))
         garde = bas.lerp(haut, 0.5) + x - monte * ((l - L["manche"]) / 2) + n * L["epais"]
-        decoupee(acier, [garde + monte * (l * t) + X * (demi * e) for t, e in L["contour"]], n, (0.0, L["epais"]), L["epais"] * 0.6, "acier")
+        decoupee(acier, [garde + monte * (l * t) + X * (demi * e) for t, e in L["contour"]], n, (0.0, L["epais"]), L["epais"] * 0.4, "acier")
         fil(bois, garde - monte * L["manche"] + n * 0.006, garde + n * 0.006, L["poignee"], 8)
         saillie, r = L["garde"]
         fil(pieces["laiton"], garde - X * (demi * saillie) + n * 0.005, garde + X * (demi * saillie) + n * 0.005, r, 6, "laiton")

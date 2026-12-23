@@ -55,7 +55,7 @@ OUTILS = {"tasseaux": (0, 1), "marteaux": ((2, 3), (4, 5)), "pinces": (6, 7), "l
 # (m), leur fil (contour en parts), leur garde.
 LAMES = {"meuble": 0, "pupitre": 1, "faite": 2, "panneaux": 3, "cadre": 0.09, "champ": 0.012, "bord": 0.03,
          "lames": ((0.2, 0.016), (0.24, 0.018), (0.29, 0.022), (0.33, 0.026), (0.28, 0.02), (0.23, 0.018), (0.18, 0.015)),
-         "contour": ((0.0, 0.8), (0.55, 1.0), (0.85, 0.6), (1.0, 0.0), (0.85, -0.6), (0.55, -1.0), (0.0, -0.8)), "epais": 0.004,
+         "contour": ((0.0, -0.8), (0.55, -1.0), (0.85, -0.6), (1.0, 0.0), (0.85, 0.6), (0.55, 1.0), (0.0, 0.8)), "epais": 0.004,
          "manche": 0.1, "poignee": 0.013, "garde": (1.7, 0.007)}
 
 # Fourneau : les trois corps de la recette, chacun son appareil (`geometrie.appareil`) ; la gueule : ses bornes (parts
