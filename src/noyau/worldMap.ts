@@ -504,10 +504,18 @@ export function cadreDe(carte: WorldMap | null | undefined, ou: OuSurLaCarte | {
   return chaines[0]?.find((v) => chaines.every((c) => c.includes(v)))?.id ?? null;
 }
 
+/** Le cadre le plus large de la carte `carte` : la ville où elle tient tout entière, quand son monde, sans décor, ne
+ *  montrerait que ce symbole ; sinon le monde (`null`). PUR. MyEdO/game#7252 */
+export function cadreEntier(carte: WorldMap): IdDeRegion | null {
+  const [seul, ...autres] = new Set(noeudsDuCadre(carte, null).values());
+  const ville = !carte.decor && !autres.length ? carte.regions?.find((r) => r === seul?.porteur) : undefined;
+  return ville?.id ?? null;
+}
+
 /** Le cadre où se tient le groupe de `s` sur la carte `carte`, ou la compagnie qui l'emploie (`employeurDuGroupe`) : celui
- *  de son lieu ou de sa route (`cadreDe`). PUR. MyEdO/game#4277 ; MyEdO/game#7024 */
+ *  de son lieu ou de sa route (`cadreDe`), sinon le plus large (`cadreEntier`). PUR. MyEdO/game#4277 ; MyEdO/game#7024 */
 export const cadreDuGroupe = (s: Parameters<typeof ouSeTient>[0] & Parameters<typeof employeurDuGroupe>[0], carte: WorldMap): IdDeRegion | null =>
-  cadreDe(carte, ouSeTient(s, employeurDuGroupe(s)?.id));
+  cadreDe(carte, ouSeTient(s, employeurDuGroupe(s)?.id)) ?? cadreEntier(carte);
 
 /** Ce que montre le cadre `cadre` (`null` : le monde ; sinon l'id d'une ville) de chaque lieu et de chaque ville de la
  *  carte `carte`, par leur id : le lieu lui-même quand sa ville est `cadre` (`cadreDe`), sinon le symbole de la ville de

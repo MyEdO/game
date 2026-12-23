@@ -23,6 +23,7 @@ import {
   auCadre,
   cadreDe,
   cadreDuGroupe,
+  cadreEntier,
   lieuDuGroupe,
   noeudsDuCadre,
   otherEnd,
@@ -140,9 +141,9 @@ export const montreAuNiveau = (l: Pick<LieuMisEnPage, 'apparition'>, niveau: num
 export interface PlanMisEnPage extends PlanDeLaCarte {
   lieux: LieuMisEnPage[];
   /** La ville dont il montre le plan (`Region.plan`) : son id, son nom, et le geste qui en sort (`sortie`,
-   *  `changerDeCadre`), la carte montrée au cadre qui la contient, la ville de sa lignée ou le monde ; `null` : il montre
-   *  la carte du monde. MyEdO/game#4277 */
-  ville: { id: IdDeRegion; nom: string; sortie: GesteDuNoyau } | null;
+   *  `changerDeCadre`), la carte montrée au cadre qui la contient, la ville de sa lignée ou le monde, `null` au cadre le
+   *  plus large (`cadreEntier`) ; `null` : il montre la carte du monde. MyEdO/game#4277 */
+  ville: { id: IdDeRegion; nom: string; sortie: GesteDuNoyau | null } | null;
   compagnies: CompagnieDuPlan[];
   cadre: { w: number; h: number };
   niveaux: readonly number[];
@@ -620,8 +621,8 @@ const idDeSortie = (lieu: string, sea: boolean | undefined) => (sea ? `${lieu}/m
  *  `MapPlace.pos`, bouts compris) : sur un plan décoré, une route de mer par la mer (`traceDansLaMer`), sinon ses deux
  *  bouts ; le nœud qui montre un lieu de la carte (`auPlan`), le sien ou lui-même posé au bord, par la route `route`
  *  quand elle est dite, sinon à la sortie de sa piste avant celle de sa route de mer, `undefined` hors du plan ; la carte du cadre (`carte`) : son
- *  décor (`WorldMap.decor`, `Region.plan.decor`), les régions dont le cadre est ce plan et ses nœuds, symboles de ville
- *  compris ; ce décor composé au catalogue `cat` (`decorDuPlan`) ; la ville montrée et sa sortie (`PlanMisEnPage.ville`).
+ *  décor (`WorldMap.decor`, `Region.plan.decor`), les régions dont le cadre est ce plan, la ville montrée par son seul `contour` écrit, et ses
+ *  nœuds, symboles de ville compris ; ce décor composé au catalogue `cat` (`decorDuPlan`) ; la ville montrée et sa sortie (`PlanMisEnPage.ville`).
  *  MyEdO/game#4277 PUR. */
 export function planDuCadre(map: WorldMap, cadre: IdDeRegion | null, montres: Pick<WorldMap, 'places' | 'routes'>, taille: (p: MapPlace) => number | undefined, cat: Catalogue) {
   const ville = cadre === null ? undefined : garanti(map.regions?.find((r) => r.id === cadre), cadre, 'ville du cadre');
@@ -697,10 +698,10 @@ export function planDuCadre(map: WorldMap, cadre: IdDeRegion | null, montres: Pi
   };
   const carte = {
     ...(decor && { decor }),
-    regions: (map.regions ?? []).filter((r) => villeDe(map.regions ?? [], r)?.id === ville?.id),
+    regions: (map.regions ?? []).filter((r) => (r === ville ? r.contour : villeDe(map.regions ?? [], r)?.id === ville?.id)),
     places: [...new Set(duCadre.values())],
   };
-  const montree: PlanMisEnPage['ville'] = ville ? { id: ville.id, nom: ville.label, sortie: { verbe: 'changerDeCadre', args: [cadreDe(map, { ville: ville.id })] } } : null;
+  const montree: PlanMisEnPage['ville'] = ville ? { id: ville.id, nom: ville.label, sortie: cadreEntier(map) === ville.id ? null : { verbe: 'changerDeCadre', args: [cadreDe(map, { ville: ville.id })] } } : null;
   const sorties = [...dehors.values()];
   const auxBords = ecarterAuBord(sorties.map(({ p }) => p.pos));
   const lesNoeuds = [...[...noeuds.values()].map((n) => ('pos' in n ? lieuEnNoeud(n) : villeEnNoeud(n))), ...sorties.map((x, i) => sortieEnNoeud({ ...x, id: idAuPlan(x.id), p: { ...x.p, pos: auxBords[i] } }))];

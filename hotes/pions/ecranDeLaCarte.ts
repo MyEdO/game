@@ -141,9 +141,9 @@ function miniCarte(m: EcranDeLaCarte, vue: VueDeLaCarte, teinte: TeinteDesFactio
     + `<rect class="cadre-de-vue" x="${vx}" y="${vy}" width="${vl}" height="${vh}"/></svg>`;
 }
 
-/** Le geste qui sort du plan de la ville montrée par `monde` (`PlanMisEnPage.ville.sortie`, `data-jeu`) ; rien sur la
- *  carte du monde. MyEdO/game#4277 */
-export const sortirDeLaVille = ({ ville }: Pick<MondeAMontrer, 'ville'>) => (ville
+/** Le geste qui sort du plan de la ville montrée par `monde` (`PlanMisEnPage.ville.sortie`, `data-jeu`) ; rien sans lui,
+ *  ni sur la carte du monde. MyEdO/game#4277 */
+export const sortirDeLaVille = ({ ville }: Pick<MondeAMontrer, 'ville'>) => (ville?.sortie
   ? `<div class="gestes">${plaque(`Sortir ${esc(deElide(ville.nom))}`, joue({ type: ville.sortie.verbe, args: ville.sortie.args }), { taille: 'petite' })}</div>`
   : '');
 /** Le geste qui centre la vue sur le choix du joueur. */
