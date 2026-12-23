@@ -649,9 +649,11 @@ Les durées se lisent :
 
 ### Règle
 
-#### Le sort › Lancer
+#### Les grimoires › Lancer un sort du livre
 
-**Sort lu dans un grimoire.** Il te faut tes deux mains, il doit venir d'un Domaine que tu possèdes, et le NI est doublé. (LDB 46 l.97, LDB 47 l.21)
+- **Le sort vient d'un Domaine que tu possèdes.** (LDB 46 l.97)
+- **Garde les deux mains libres.** (LDB 47 l.21)
+- **Son NI est doublé.** (LDB 46 l.97)
 
 ### Preuves
 

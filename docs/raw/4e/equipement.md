@@ -1034,6 +1034,29 @@ Utilisé avec Corde (Enc 1, 8/4 la corde de 10 m). Test d'Athlétisme selon MJ.
 
 ## Armes magiques nommées
 
+### Règle
+
+#### Les objets célèbres › Les armes de l'Empire
+
+- **Hache-marteau de Skoll**, à deux mains : +BF+6 de Dégâts. Un disciple d'Ulric qui a le Talent *Béni* et la lève exprès fait un Test de Prière Intermédiaire (+0). Pour chaque DR, un Atout au choix : *Dévastatrice*, *Empaleuse*, *Percutante* ou *Perforante*. (EER 010 l.645, EER 010 l.651)
+- **Croc d'Horros**, épée : +BF+6 de Dégâts, Atouts *Raffiné*, *Incassable* et *Dévastatrice*. (EER 010 l.699, EER 010 l.705)
+- **Plateloup**, armure de plates : 4 PA partout, et les Traits *Immunité (Feu)*, *Résistance à la Magie (2)* et *Protection 9+*. (EER 010 l.653)
+- **Dague d'Emmanuelle** : +BF+2 de Dégâts, et 1 État *Hémorragique* à chaque coup qui blesse. (EER 010 l.483, EER 010 l.487)
+
+#### Les objets célèbres › Ghal-Maraz
+
+- **À qui a le Trait *Instable*** et se bat au contact du porteur : 3 Blessures perdues à la fin de chaque Round. (EER 084 l.448)
+- **Coup Critique à la tête** : ajoute 40 au lancer. (EER 084 l.449)
+- **Contre orcs, gobelins, snotlings et hobgobelins** : Atout *Percutante*. Pour les gobelins, le porteur a le Trait *Peur (1)*. (EER 084 l.450)
+
+**Baigné dans la Flamme éternelle, il retrouve trois runes :** (EER 084 l.445, EER 093 l.131)
+
+- **Feu** : 1 État *En flammes* à toute cible touchée. (EER 084 l.451)
+- **Courage** : +2 DR aux Tests de Calme contre la *Peur* et la *Terreur*. (EER 084 l.452)
+- **Brise-sort** : −2 DR à l'incantation de tout sort nuisible qui touche le porteur. (EER 084 l.453)
+
+### Preuves
+
 Règle-cadre des armes magiques et Atouts tirés au d100 → [`combat.md`](combat.md#atouts-darme-magiques-ade-ii-4).
 
 | Arme | Porteur imprimé | Trait Arme | Règle propre |

@@ -17,6 +17,7 @@
     { "cle": "creation", "titre": "Création de Personnage" },
     { "cle": "avancement", "titre": "Avancement (Points d'Expérience)" },
     { "cle": "magie", "titre": "Magie (règles)" },
+    { "cle": "objets-magiques", "titre": "Objets magiques, potions et runes (Archives II, Vents de Magie, Zoo Impérial, guide des nains)" },
     { "cle": "familiers", "titre": "Familiers (Vents de Magie, Archives of the Empire III)" },
     { "cle": "religion", "titre": "Religion (Prières, Bénédictions, Miracles)" },
     { "cle": "equipement", "titre": "Équipement, objets & encombrement" },

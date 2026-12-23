@@ -30,7 +30,8 @@ Le jeu n'a pas de MJ (AGENTS.md, règle 7) : chaque endroit où le texte s'en re
 - [Food, Drink, and Lodging — manger et dormir](#food-drink-and-lodging--manger-et-dormir)
 - [POISONS — prix](#poisons--prix)
 - [HERBS AND REMEDIES — remèdes en vente](#herbs-and-remedies--remèdes-en-vente)
-- [Reading Lens, prothèses et objets magiques — règles d'objet](#reading-lens-prothèses-et-objets-magiques--règles-dobjet)
+- [MAGICAL ITEMS — bâton enchanté et robes de sorcier](#magical-items--bâton-enchanté-et-robes-de-sorcier)
+- [Reading Lens et prothèses — règles d'objet](#reading-lens-et-prothèses--règles-dobjet)
 
 ---
 
@@ -568,7 +569,48 @@ Tables : HERBS AND REMEDIES `CRB 097 l.7-19`, QUACK REMEDIES `CRB 097 l.25-29`, 
 
 ---
 
-## Reading Lens, prothèses et objets magiques — règles d'objet
+## MAGICAL ITEMS — bâton enchanté et robes de sorcier
+
+### Règle
+
+#### Bâtons, robes et baguettes › Le bâton
+
+- **Un bâton lié à un Domaine** : −1 au NI de ses sorts, au moins 0. Aucun effet sur un autre Vent. (CRB 099 l.9, CRB 099 l.20)
+- **Pour un sort de contact**, il prolonge ton corps. (CRB 099 l.20)
+- **Au combat**, c'est un bâton ordinaire, sans rien de *Magique*. (CRB 099 l.20)
+- **Prix** : 15 CO, 0 Enc, Exotique. (CRB 099 l.15)
+
+#### Bâtons, robes et baguettes › La robe
+
+| Robe | Focalisation | Prix | Enc | Rareté |
+|---|---|---|---|---|
+| Fonctionnelle | +1 DR | 3 CO | 1 | Exotique |
+| Ordinaire | +2 DR | 9 CO | 2 | Exotique |
+| Élaborée | +3 DR | 27 CO | 3 | Exotique |
+
+(CRB 099 l.16-18, CRB 099 l.22)
+
+**Au marché noir**, compte beaucoup plus. En faire commerce fâche les Collèges de Magie. (CRB 099 l.5)
+
+### Preuves
+
+Le bâton enchanté compte comme un Quarterstaff non *Magical* (`CRB 099 l.20`) ; les robes de sorcier donnent +1, +2 ou +3 SL aux Tests de Channelling (`CRB 099 l.22`).
+
+> « Robes provide a bonus that can be added to any Channelling Tests. Practical Robes confer a bonus of +1 SL, Standard Robes a bonus of +2 SL, and Elaborate Robes a bonus of +3 SL. » — `CRB 099 l.22`
+
+> « The creation of even the most common magical items is arduous, dangerous, and can be undertaken only by those versed in both craftsmanship and magical enchantment. As such, they are always rare and expensive items. The prices given here are those that might be paid by a buyer on the black market. Purchasing such items will be much more expensive, and treating these items as commodities will earn the ire of the wizards of the Colleges of Magic who make them. » — `CRB 099 l.5`
+
+> « The magic items in this list are those created by the Colleges of Magic. They will be associated with the Lore of Magic taught by that college, and only provide benefits to casting or channelling the Spells and Wind associated with that college. Elven wizards may be gifted with such items too, but will have to choose which Wind the item works with. » — `CRB 099 l.7`
+
+> « Using these items with Winds other than the one they are intended to work with has no effect, and may even be dangerous. » — `CRB 099 l.9`
+
+> « **Enchanted Staff:** Staffs are symbols of power and office to spellcasters, so much so that many of them equip themselves with a mundane staff just to appear serious about their profession. If bearing an Enchanted Staff, reduce the CN of Spells from the associated Lore by 1, to a minimum of 0. An Enchanted Staff acts as an extension of your body for the purposes of touch-range Spells. **Note:** Enchanted Staffs count as non-*Magical* Quarterstaffs. » — `CRB 099 l.20`
+
+Table MAGICAL ITEMS : `CRB 099 l.13-18`.
+
+**Implémente :** [État calculé](../implemente.generated.md#5eequipementmagical-items-baton-enchante-et-robes-de-sorcier)
+
+## Reading Lens et prothèses — règles d'objet
 
 Les bésicles (« Reading Lens ») donnent +2 SL aux Tests de déchiffrage et aux Tests de Perception de détails fins (`CRB 091 l.21`).
 
@@ -576,8 +618,4 @@ Les bésicles (« Reading Lens ») donnent +2 SL aux Tests de déchiffrage et au
 
 La fausse jambe s'entraîne pour 50 PX (dernier point de *Movement*) puis 100 PX (*Dodge*) (`CRB 098 l.22`) ; le crochet rachète la pénalité à deux mains en SL (`CRB 098 l.26`), dont le rachat attend la perte de main du régime CRB (#7293).
 
-Le bâton enchanté compte comme un Quarterstaff non *Magical* (`CRB 099 l.20`) ; les robes de sorcier donnent +1, +2 ou +3 SL aux Tests de Channelling (`CRB 099 l.22`).
-
-> « Robes provide a bonus that can be added to any Channelling Tests. Practical Robes confer a bonus of +1 SL, Standard Robes a bonus of +2 SL, and Elaborate Robes a bonus of +3 SL. » — `CRB 099 l.22`
-
-**Implémente :** [État calculé](../implemente.generated.md#5eequipementreading-lens-protheses-et-objets-magiques-regles-d-objet)
+**Implémente :** [État calculé](../implemente.generated.md#5eequipementreading-lens-et-protheses-regles-d-objet)

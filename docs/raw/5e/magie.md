@@ -121,8 +121,6 @@ Chaque Collège étudie un seul Lore. La couleur est celle du chapitre 069 ; le 
 
 **Il te faut.** Pouvoir parler ou chanter, et voir ta cible, sauf si le sort dit le contraire. Si ta voix est gênée, le Test est plus difficile d'un cran. (CRB 070 l.49, CRB 070 l.53)
 
-**Sort lu dans un grimoire.** Il te faut tes deux mains, il doit venir d'un Domaine que tu possèdes, et pas de Surincantation. (CRB 070 l.123)
-
 **Projectile magique.** Dégâts du sort + Bonus de Force Mentale − Bonus d'Endurance − armure. Inverse les chiffres de ton jet pour savoir où il touche. Le DR ne compte pas : c'est la Surincantation qui augmente les Dégâts. (CRB 070 l.31, CRB 070 l.77)
 
 **Sort de contact, sur une cible qui refuse.** Puis Test opposé : ton Corps à corps (Bagarre) ou ton Escamotage contre son Corps à corps ou son Esquive. Gagné, tu la touches. Un Projectile magique frappe à l'endroit que donne ce Test, chiffres inversés. (CRB 070 l.35)
@@ -402,6 +400,17 @@ Quatre familles : Petty, Lore, Arcane, Chaos. Le prix en XP d'un Sort mémorisé
 **Implémente :** [État calculé](../implemente.generated.md#5emagiespells-quatre-familles-et-memorisation)
 
 ## Grimoires — lancer depuis le livre
+
+### Règle
+
+#### Les grimoires › Lancer un sort du livre
+
+- **Le sort vient d'un Domaine que tu possèdes.** (CRB 070 l.123)
+- **Garde les deux mains libres.** (CRB 070 l.123)
+- **Pas de Surincantation**, tant que tu ne l'as pas mémorisé. (CRB 070 l.123)
+- **Un grimoire contient** en général quatre sorts d'un même Domaine. (CRB 070 l.121)
+
+### Preuves
 
 > « Grimoires are books containing instructions on how to cast Spells. A typical grimoire contains notes of four Spells from the same Lore of Magic. » — `CRB 070 l.121`
 

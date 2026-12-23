@@ -347,6 +347,7 @@
           "4e/magie#restrictions-dincantation-parole-unicité-ligne-de-vue",
           "5e/magie#casting-test--le-test-dincantation",
           "4e/magie#grimoires-lancer-depuis-le-livre",
+          "5e/magie#grimoires--lancer-depuis-le-livre",
           "4e/magie#projectiles-magiques",
           "4e/magie#projectiles-magiques-révision-vdm",
           "4e/magie#sorts-de-contact-en-combat",
@@ -402,6 +403,114 @@
           "4e/familiers#avancement-dun-familier",
           "4e/familiers#états-maladies-soins-dun-familier-créé",
           "4e/familiers#corruption-et-mort-dun-familier"
+        ]
+      }
+    ]
+  },
+  {
+    "titre": "Objets magiques",
+    "sujets": [
+      {
+        "titre": "Trouver un objet magique",
+        "sections": [
+          "4e/objets-magiques#trouver-un-artefact-magique--ade-ii-04",
+          "4e/activites#identifier-un-artefact-magique--ade-ii-04",
+          "4e/activites#tester-des-objets-magiques-ace",
+          "4e/objets-magiques#particularités-et-malédictions--ade-ii-04",
+          "4e/objets-magiques#artefacts-nommés--ade-ii-04"
+        ]
+      },
+      {
+        "titre": "Commander ou créer un objet magique",
+        "sections": [
+          "4e/objets-magiques#commander-un-artefact-magique--ade-ii-04",
+          "4e/objets-magiques#fabriquer-soi-même--ade-ii-04-zi-13",
+          "4e/objets-magiques#le-produit-fini--ade-ii-04",
+          "4e/objets-magiques#particularités-et-malédictions--ade-ii-04",
+          "4e/objets-magiques#objets-magiques-tirés-dun-monstre--zi-13"
+        ]
+      },
+      {
+        "titre": "Armes magiques",
+        "sections": [
+          "4e/objets-magiques#armes-magiques--ade-ii-04",
+          "4e/objets-magiques#flèches-et-carreaux-magiques--ade-ii-04",
+          "4e/objets-magiques#enchantements-temporaires--ade-ii-04",
+          "4e/objets-magiques#créature-aléatoire--ade-ii-04",
+          "4e/objets-magiques#armes-et-munitions-tirées-dun-monstre--zi-13",
+          "4e/equipement#armes-magiques-nommées"
+        ]
+      },
+      {
+        "titre": "Armures et boucliers magiques",
+        "sections": [
+          "4e/objets-magiques#armures-magiques--ade-ii-04",
+          "4e/objets-magiques#boucliers-magiques--ade-ii-04"
+        ]
+      },
+      {
+        "titre": "Parchemins",
+        "sections": [
+          "4e/objets-magiques#parchemins--ade-ii-04-vdm-12"
+        ]
+      },
+      {
+        "titre": "Bâtons, robes et baguettes",
+        "sections": [
+          "4e/objets-magiques#bâtons--ade-ii-04-vdm-12",
+          "4e/objets-magiques#robes-de-sorcier--vdm-12",
+          "5e/equipement#magical-items--bâton-enchanté-et-robes-de-sorcier",
+          "4e/objets-magiques#baguettes--ade-ii-04"
+        ]
+      },
+      {
+        "titre": "Anneaux, talismans et objets insolites",
+        "sections": [
+          "4e/objets-magiques#anneaux-et-talismans--ade-ii-04",
+          "4e/objets-magiques#objets-insolites--ade-ii-04",
+          "4e/objets-magiques#créature-aléatoire--ade-ii-04"
+        ]
+      },
+      {
+        "titre": "Potions magiques",
+        "sections": [
+          "4e/objets-magiques#consommer-des-potions--vdm-12",
+          "4e/objets-magiques#catalogue-des-potions--vdm-12",
+          "4e/objets-magiques#préparer-des-potions--vdm-12",
+          "4e/objets-magiques#effets-de-détérioration--vdm-12"
+        ]
+      },
+      {
+        "titre": "Grimoires",
+        "sections": [
+          "4e/magie#grimoires-lancer-depuis-le-livre",
+          "5e/magie#grimoires--lancer-depuis-le-livre",
+          "4e/objets-magiques#utiliser-des-grimoires--vdm-12",
+          "4e/objets-magiques#exemples-de-grimoires--vdm-12"
+        ]
+      },
+      {
+        "titre": "Pierres de pouvoir",
+        "sections": [
+          "4e/objets-magiques#pierres-de-pouvoir--vdm-12"
+        ]
+      },
+      {
+        "titre": "Objets maudits",
+        "sections": [
+          "4e/objets-magiques#objets-maudits--vdm-12"
+        ]
+      },
+      {
+        "titre": "Runes naines",
+        "sections": [
+          "4e/objets-magiques#forger-une-rune--dpg-21-dpg-32-dpg-33-dpg-26",
+          "4e/objets-magiques#runes-darme--dpg-34",
+          "4e/objets-magiques#runes-darmure--dpg-34",
+          "4e/objets-magiques#talismans-runiques--dpg-34",
+          "4e/objets-magiques#runes-de-protection--dpg-34",
+          "4e/objets-magiques#runes-dingénierie--dpg-34",
+          "4e/objets-magiques#runes-du-destin--dpg-34-dpg-26"
         ]
       }
     ]

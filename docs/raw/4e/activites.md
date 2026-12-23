@@ -772,6 +772,28 @@ Requiert accès à un lieu de repos (hospice, monastère, temple). Contexte : su
 
 **Source :** ADE II 04 l.39-52.
 
+### Règle
+
+#### Trouver un objet magique › L'identifier
+
+- **Avec le Talent *Détection d'artefact*** : touche l'objet et fais un Test d'Intuition. (ADE II 04 l.41)
+- **Sinon** : une semaine par essai, en général dans un laboratoire ou une bonne bibliothèque, et un Test de Savoir (Magie) Intermédiaire (+0). (ADE II 04 l.41)
+
+| DR | Ce que tu apprends |
+|---|---|
+| +6 ou plus | Tout, Particularités comprises |
+| +4 à +5 | Ce que c'est, et s'il a des Particularités. Le MJ peut en taire les détails |
+| +2 à +3 | Ce que c'est, et ses Particularités visibles |
+| +0 à +1 | Ce que c'est, et une Particularité cachée |
+| −0 à −1 | Rien, mais tu le sais. Tu vois ses Particularités évidentes |
+| −2 à −3 | Tu le prends pour un objet du même genre. Tu vois ses Particularités évidentes |
+| −4 à −5 | Pareil, et tu lui crois une Particularité qu'il n'a pas |
+| −6 ou moins | Pareil, et tu lui en crois deux ou plus |
+
+(ADE II 04 l.43-52)
+
+### Preuves
+
 > « Pour identifier un artefact magique, un Personnage doit effectuer un Test de **Savoir (Magie) Intermédiaire (+0)** et consulter le tableau suivant. » — `ADE II 04 l.41`
 
 Table des résultats (`ADE II 04 l.43-52`) :
@@ -991,6 +1013,23 @@ Maîtriser une arme trop singulière pour un usage immédiat (ex. l'arme de Hara
 ## Tester des objets magiques (ACE)
 
 **Source :** ACE 12 l.23-42.
+
+### Règle
+
+#### Trouver un objet magique › Comprendre comment il marche
+
+**Quand il lui faut un code, un geste ou une énigme** : Test de Recherche Complexe (−10). (ACE 12 l.27, ACE 12 l.29)
+
+| DR | Ce que tu apprends |
+|---|---|
+| +4 ou plus | Tout ce qu'il peut faire, et ses dangers |
+| +0 à +3 | Sa fonction principale, et comment l'activer |
+| −0 à −3 | Rien d'utile |
+| −4 ou moins | Rien, et un Test contre une Exposition mineure à la Corruption |
+
+(ACE 12 l.33-42)
+
+### Preuves
 
 Étudier un artefact magique dont l'activation n'est pas évidente (code secret, geste, énigme), via la Compétence Recherche — risqué en cas d'échec sévère.
 
