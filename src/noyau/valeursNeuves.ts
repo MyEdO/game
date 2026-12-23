@@ -218,6 +218,7 @@ export function newOp(op: string, cat: Catalogue = catalogueDuProcessus()): Reco
     case 'prayerForAction': return { op: 'prayerForAction', durationRounds: 1 };
     case 'grantCareerSkill': return { op: 'grantCareerSkill', skill: { id: '' } };
     case 'grantCareerTalent': return { op: 'grantCareerTalent', talent: { id: '' } };
+    case 'ouvrirDesTalents': return { op: 'ouvrirDesTalents', talents: [{ id: '' }], pxParConnu: 100, inclus: 1 };
     case 'augmentWeapon': return { op: 'augmentWeapon' };
     case 'cureDisease': return { op: 'cureDisease', count: 1 };
     case 'reduceDiseaseDays': return { op: 'reduceDiseaseDays', days: 1 };

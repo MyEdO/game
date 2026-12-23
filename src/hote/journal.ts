@@ -335,7 +335,7 @@ export function texteDuJalon(j: JalonDeFlux): string {
               ? t('journal.jalon.voyage.depart.allure', { ...params, mode, allure: allureLabel(m.allure).toLowerCase() })
               : t('journal.jalon.voyage.depart', { ...params, mode });
           }
-          if (m.eaux === 'fluvial') return t('journal.jalon.voyage.depart.fleuve', { ...params, navire: m.navire.nom });
+          if (m.eaux === 'fleuve') return t('journal.jalon.voyage.depart.fleuve', { ...params, navire: m.navire.nom });
           return m.jours === undefined
             ? t('journal.jalon.voyage.depart.mer', { ...params, navire: m.navire.nom })
             : t('journal.jalon.voyage.depart.mer.rapide', { ...params, navire: m.navire.nom, jours: m.jours });
@@ -345,8 +345,8 @@ export function texteDuJalon(j: JalonDeFlux): string {
         case 'interruption': return j.rapide ? t('journal.jalon.voyage.interruption.rapide') : t('journal.jalon.voyage.interruption', { vers: j.vers.nom });
         case 'arrivee': {
           const lieu = j.lieu.nom;
-          if (j.eaux === 'maritime') return j.jours === undefined ? t('journal.jalon.voyage.arrivee.mer', { lieu }) : t('journal.jalon.voyage.arrivee.mer.rapide', { lieu, jours: j.jours });
-          return t(j.eaux === 'fluvial' ? 'journal.jalon.voyage.arrivee.fleuve' : 'journal.jalon.voyage.arrivee', { lieu });
+          if (j.eaux === 'mer') return j.jours === undefined ? t('journal.jalon.voyage.arrivee.mer', { lieu }) : t('journal.jalon.voyage.arrivee.mer.rapide', { lieu, jours: j.jours });
+          return t(j.eaux === 'fleuve' ? 'journal.jalon.voyage.arrivee.fleuve' : 'journal.jalon.voyage.arrivee', { lieu });
         }
         case 'naufrage': return t('journal.jalon.voyage.naufrage');
         default: { const jamais: never = j; return jamais; }
@@ -922,7 +922,7 @@ function texteDuCritiqueDeNavire(c: CritiqueDuNavire): string {
   return [
     ...(c.repliSansExpose ? [t('shipCrit.crewNoneExposed', { loc: shipLocationLabel(c.localisation) })] : []),
     ponctuee(c.eclats ? t('shipCrit.eclats', { phrase, n: c.eclats }) : phrase),
-    ...(c.stationsFermees ?? []).map((id) => t('shipCrit.stationFermee', { loc: refLabel('shipStations', { id }) })),
+    ...(c.stationsFermees ?? []).map((id) => t('shipCrit.stationFermee', { loc: refLabel('stations', { id }) })),
   ].join(' ');
 }
 

@@ -13,12 +13,12 @@ import type { CharKey, Combatant } from './types';
 import { pxDuBareme, type TermeDeBareme } from './modeleDeProgression';
 import type { Formula, FormuleDe, FormuleLiee, FormuleSansTirage, OpsCtx, PerSL, TermeDeJet, TermeLie } from './ops';
 
-/** Le champ du contexte où se lit chaque DR qu'une échelle ou un palier nomme. LRCC 23 l.235 ; LDB 47 l.17 */
-export const CHAMP_DU_DR = { incantation: 'drDIncantation', option: 'drDOption' } as const satisfies Record<NonNullable<PerSL['de']>, keyof OpsCtx>;
+/** Le champ du contexte où se lit chaque DR du lancer qu'une échelle ou un palier nomme. LRCC 23 l.235 ; LDB 47 l.17 */
+export const CHAMP_DU_DR = { incantation: 'drDIncantation', option: 'drDOption' } as const satisfies Record<Exclude<NonNullable<PerSL['de']>, 'auteur'>, keyof OpsCtx>;
 
-/** Les DR qu'une Formule, une échelle `PerSL` ou un palier peut lire : celui du Test courant, celui du Test d'Incantation et
- *  ceux alloués à l'option du Sort. */
-export type DrsDuCtx = Pick<OpsCtx, 'issue' | 'drDIncantation' | 'drDOption'>;
+/** Les DR qu'une Formule, une échelle `PerSL` ou un palier peut lire : celui du Test courant, celui du Test d'Incantation,
+ *  ceux alloués à l'option du Sort et celui du Test de l'auteur. */
+export type DrsDuCtx = Pick<OpsCtx, 'issue' | 'drDIncantation' | 'drDOption'> & { jetDeLAuteur?: Readonly<{ sl: number }> };
 
 /** Lecture d'une valeur par Caractéristique : le profil d'un porteur au statbloc (`traitsDuPorteur`). */
 export type LectureDeCarac = (k: CharKey) => number;
@@ -139,14 +139,20 @@ export function valeurAuxDes(
 
 /** Le terme de jet `t`, son dé résolu par `de`. */
 const valeurDuTerme = (t: TermeDeJet, de: (spec: DiceSpec) => number, rolled?: number, drs: DrsDuCtx = {}): number =>
-  ('rolled' in t ? rolled ?? 0 : 'sl' in t ? drLu(drs, t.sl === 'incantation' ? 'incantation' : undefined) ?? 0 : 'tire' in t ? valeurNonLiee(t) : de(t.dice));
+  ('rolled' in t ? rolled ?? 0 : 'sl' in t ? drLu(drs, t.sl === true ? undefined : t.sl) ?? 0 : 'tire' in t ? valeurNonLiee(t) : de(t.dice));
 
 /** Le DR que lit un terme `{ sl }`, une échelle ou un palier : celui du Test courant, ou celui que nomme `de`. LRCC 23 l.235 ;
  *  LDB 47 l.17 */
 export function drLu(drs: DrsDuCtx, de: PerSL['de']): number | undefined {
   if (de === undefined) return drs.issue?.sl;
+  if (de === 'auteur') return drs.jetDeLAuteur?.sl ?? jetDeLAuteurNonLie();
   const champ = CHAMP_DU_DR[de];
   return drs[champ] ?? drDuLancerNonLie(champ);
+}
+
+/** Le DR du Test de l'auteur lu hors de la branche de ce Test : anomalie de portée, jamais un 0 muet. */
+function jetDeLAuteurNonLie(): never {
+  throw new Error('MyEdO/game#7491 — DR du Test de l’auteur lu hors d’un Test que l’auteur jette (OpsCtx.jetDeLAuteur, FlowTest.jeteur).');
 }
 
 /** Un DR du lancer lu hors d'un contexte de lancer qui le pose : anomalie de portée, jamais un 0 muet. */

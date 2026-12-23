@@ -683,7 +683,7 @@ describe('le journal rédige un Critique de coque (#4574)', () => {
     expect(redigerLEntree({ sorte: 'critiqueDeNavire', critique: { localisation: 'equipage', marin: fixtureText('Marin') } })).toBe('Équipage touché : Marin encaisse le coup.');
     expect(redigerLEntree(critique({ repliSansExpose: true }))).toBe(`Coup à l'Équipage qui n'atteint aucun marin : il porte sur coque. ${tete}`);
     expect(redigerLEntree(critique({ stationsFermees: ['cale'] })))
-      .toBe(`${tete} Coup à l'Équipage sur ${refLabel('shipStations', { id: 'cale' })}, que ce bateau n'a pas : personne n'est touché.`);
+      .toBe(`${tete} Coup à l'Équipage sur ${refLabel('stations', { id: 'cale' })}, que ce bateau n'a pas : personne n'est touché.`);
   });
 
   it('la forme refuse une rangée sans sa table et une phrase à la place du Critique', () => {
@@ -1342,16 +1342,16 @@ describe('C21 — l’hôte rédige chaque jalon de flux (#7051)', () => {
     ['repos, trois jours', { flux: 'repos', moment: 'ouverture', jours: 3 }, '— Le groupe se repose 3 jours —'],
     ['départ à pied', { flux: 'voyage', moment: 'depart', vers: lieu('Altdorf'), distance: { valeur: 12, unite: 'km' }, moyen: { mode: 'pied' } }, '— En route vers Altdorf (12 km, à pied) —'],
     ['départ en selle, au trot', { flux: 'voyage', moment: 'depart', vers: lieu('Altdorf'), distance: { valeur: 12, unite: 'km' }, moyen: { mode: 'monture', allure: 'trot' } }, '— En route vers Altdorf (12 km, en selle, trot) —'],
-    ['départ par le fleuve', { flux: 'voyage', moment: 'depart', vers: lieu('Altdorf'), distance: { valeur: 30, unite: 'km' }, moyen: { navire, eaux: 'fluvial' } }, '— La Mouette descend le fleuve vers Altdorf (30 km, navigation fluviale) —'],
-    ['départ en mer', { flux: 'voyage', moment: 'depart', vers: lieu('Marienburg'), distance: { valeur: 80, unite: 'milles' }, moyen: { navire, eaux: 'maritime' } }, '— La Mouette appareille vers Marienburg (80 milles) —'],
-    ['départ en mer, traversée rapide', { flux: 'voyage', moment: 'depart', vers: lieu('Marienburg'), distance: { valeur: 80, unite: 'milles' }, moyen: { navire, eaux: 'maritime', jours: 2 } }, '— La Mouette appareille vers Marienburg (traversée rapide, ~2 jour(s), 80 milles) —'],
+    ['départ par le fleuve', { flux: 'voyage', moment: 'depart', vers: lieu('Altdorf'), distance: { valeur: 30, unite: 'km' }, moyen: { navire, eaux: 'fleuve' } }, '— La Mouette descend le fleuve vers Altdorf (30 km, navigation fluviale) —'],
+    ['départ en mer', { flux: 'voyage', moment: 'depart', vers: lieu('Marienburg'), distance: { valeur: 80, unite: 'milles' }, moyen: { navire, eaux: 'mer' } }, '— La Mouette appareille vers Marienburg (80 milles) —'],
+    ['départ en mer, traversée rapide', { flux: 'voyage', moment: 'depart', vers: lieu('Marienburg'), distance: { valeur: 80, unite: 'milles' }, moyen: { navire, eaux: 'mer', jours: 2 } }, '— La Mouette appareille vers Marienburg (traversée rapide, ~2 jour(s), 80 milles) —'],
     ['reprise', { flux: 'voyage', moment: 'reprise' }, '— Le voyage reprend —'],
     ['interruption', { flux: 'voyage', moment: 'interruption', vers: lieu('Altdorf') }, '(Voyage vers Altdorf interrompu — il pourra reprendre depuis la carte.)'],
     ['interruption de la traversée rapide', { flux: 'voyage', moment: 'interruption', vers: lieu('Altdorf'), rapide: true }, "La traversée rapide est rompue : une voile hostile surgit sans que la vigie l'ait vue venir (Surprise) !"],
     ['arrivée', { flux: 'voyage', moment: 'arrivee', lieu: lieu('Altdorf') }, '— Arrivée à Altdorf —'],
-    ['arrivée par le fleuve', { flux: 'voyage', moment: 'arrivee', lieu: lieu('Altdorf'), eaux: 'fluvial' }, '— Altdorf : la barge accoste —'],
-    ['arrivée par la mer', { flux: 'voyage', moment: 'arrivee', lieu: lieu('Marienburg'), eaux: 'maritime' }, '— Accostage à Marienburg —'],
-    ['arrivée par la mer, traversée rapide', { flux: 'voyage', moment: 'arrivee', lieu: lieu('Marienburg'), eaux: 'maritime', jours: 2 }, '— Accostage à Marienburg (traversée rapide, 2 jour(s)) —'],
+    ['arrivée par le fleuve', { flux: 'voyage', moment: 'arrivee', lieu: lieu('Altdorf'), eaux: 'fleuve' }, '— Altdorf : la barge accoste —'],
+    ['arrivée par la mer', { flux: 'voyage', moment: 'arrivee', lieu: lieu('Marienburg'), eaux: 'mer' }, '— Accostage à Marienburg —'],
+    ['arrivée par la mer, traversée rapide', { flux: 'voyage', moment: 'arrivee', lieu: lieu('Marienburg'), eaux: 'mer', jours: 2 }, '— Accostage à Marienburg (traversée rapide, 2 jour(s)) —'],
     ['voyage achevé par le naufrage', { flux: 'voyage', moment: 'naufrage' }, "— Le voyage fluvial s'achève dans le naufrage —"],
     ['naufrage, ouverture', { flux: 'naufrage', moment: 'ouverture' }, '— NAUFRAGE —'],
     ['naufrage, rescapés', { flux: 'naufrage', moment: 'cloture', rescapes: [lieu('Anna'), lieu('Berthold')], rivage: lieu('la grève') }, "Les rescapés (Anna, Berthold) s'échouent à la grève."],

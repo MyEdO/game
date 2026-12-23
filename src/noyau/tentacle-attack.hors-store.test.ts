@@ -95,7 +95,7 @@ describe('Attaque gratuite de Tentacule (store)', () => {
     banc.getState().armerLAttaque('tentacule');
     cliquerSurLeCombattant(banc.getState, E.id, { confirm: true });
     const pa = banc.getState().pendingAttack;
-    expect(pa?.freeKind).toBe('tentacules');
+    expect(pa?.freeManeuverId).toBe('tentacules');
     expect(pa?.weaponUid).toBe(H.weapons.find((w) => w.attackKind === 'tentacules')?.uid);
     expect(pa?.result).toBeNull(); // rien n'est tiré avant Lancer
     banc.getState().jetLancer('attaque');
@@ -123,11 +123,11 @@ describe('Attaque gratuite de Tentacule (store)', () => {
     const rencontre = { ...battle!, combatants: [H, pieuvre] };
     const options = () => availableAttacks(scene, pieuvre, rencontre).filter((o) => o.kind === 'tentacules');
     const offres = options();
-    expect(offres).toMatchObject([{ id: 'tentacules', freeKind: 'tentacules', cost: { action: false, advantage: 0 } }]);
+    expect(offres).toMatchObject([{ id: 'tentacules', freeManeuverId: 'tentacules', cost: { action: false, advantage: 0 } }]);
     const [offre] = offres;
-    expect(armeDeLaGratuite(pieuvre, offre.freeKind!, offre.weaponUid)).toBeNull();
+    expect(armeDeLaGratuite(pieuvre, offre.freeManeuverId!, offre.weaponUid)).toBeNull();
     const arme = attackWeaponOf(findTrappingById, scene, rencontre, pieuvre, H, {
-      attackerId: pieuvre.id, targetId: H.id, location: null, result: null, freeKind: offre.freeKind, weaponUid: offre.weaponUid,
+      attackerId: pieuvre.id, targetId: H.id, location: null, result: null, freeManeuverId: offre.freeManeuverId, weaponUid: offre.weaponUid,
     });
     expect(arme.damage).toEqual({ flat: 9, plusBF: false, bfInclus: true });
 
@@ -150,7 +150,7 @@ describe('Attaque gratuite de Tentacule (store)', () => {
     expect(offres.map((o) => o.id)).toEqual(['tentacules~2']);
     const [offre] = offres;
     const arme = attackWeaponOf(findTrappingById, scene, rencontre, double, H, {
-      attackerId: double.id, targetId: H.id, location: null, result: null, freeKind: offre.freeKind, weaponUid: offre.weaponUid,
+      attackerId: double.id, targetId: H.id, location: null, result: null, freeManeuverId: offre.freeManeuverId, weaponUid: offre.weaponUid,
     });
     expect(arme.uid).toBe(double.traits?.[1].uid);
     expect(arme.damage).toEqual({ flat: 9, plusBF: false, bfInclus: true });
@@ -168,7 +168,7 @@ describe('Attaque gratuite de Tentacule (store)', () => {
     cliquerSurLeCombattant(banc.getState, E.id, { confirm: true });
     banc.reprendreLesEnAttente(); // joue le glissé d'approche (charge) → ouvre la frappe
     const pa = banc.getState().pendingAttack;
-    expect(pa?.freeKind).toBe('tentacules');
+    expect(pa?.freeManeuverId).toBe('tentacules');
     expect(pa?.fromCharge).toBe(true); // s'est ruée au contact
   });
 });

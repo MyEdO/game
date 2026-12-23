@@ -48,18 +48,19 @@ describe('porteurDeCritique — classifieur TOTAL', () => {
 describe('Critique de la même Barge au fleuve et en mer', () => {
   const fiche = findVehicleById('barge-fluviale')!;
   const FLUVIAL = { locationTable: 'navire-fluvial', criticalTable: 'river-criticals' };
+  const MARITIME = { locationTable: 'navire', criticalTable: 'ship-criticals' };
 
   it('hors trajet, utilise la table de coque du catalogue', () => {
     expect(optsDeCritiqueDeCoque(vehicleCombatant(fiche)!)).toEqual(FLUVIAL);
   });
 
-  it('sans trajet actif, utilise le milieu porté par la coque de voyage', () => {
-    expect(optsDeCritiqueDeCoque(vehicleCombatant(fiche, undefined, 'maritime')!)).toEqual({});
+  it('sans trajet actif, utilise la voie portée par la coque de voyage', () => {
+    expect(optsDeCritiqueDeCoque(vehicleCombatant(fiche, undefined, 'maritime')!)).toEqual(MARITIME);
   });
 
-  it('le trajet actif l’emporte sur le milieu porté par la coque', () => {
-    expect(optsDeCritiqueDeCoque(vehicleCombatant(fiche, undefined, 'maritime')!, { river: {} })).toEqual(FLUVIAL);
-    expect(optsDeCritiqueDeCoque(vehicleCombatant(fiche, undefined, 'fluvial')!, { sea: {} })).toEqual({});
+  it('le trajet actif l’emporte sur la voie portée par la coque', () => {
+    expect(optsDeCritiqueDeCoque(vehicleCombatant(fiche, undefined, 'maritime')!, { vehicle: { voie: 'fluvial' } })).toEqual(FLUVIAL);
+    expect(optsDeCritiqueDeCoque(vehicleCombatant(fiche, undefined, 'fluvial')!, { vehicle: { voie: 'maritime' } })).toEqual(MARITIME);
   });
 });
 

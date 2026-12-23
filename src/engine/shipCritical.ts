@@ -19,7 +19,12 @@ import { projeterLesEtats } from './conditions';
 import type { FabriqueDId } from './fabriqueDId';
 import type { RNG, Tirage } from './dice';
 import { findTableEntry } from './tables';
-import { applyOps, type GameOp, type OpsCtx } from './ops';
+import {
+  applyOps,
+  type GameOp,
+  type OpPassive,
+  type OpsCtx,
+} from './ops';
 import { catalogueDu } from './catalogueDu';
 import type { ShipLocation } from './combat';
 import { demandesDeDes, type DemandeDe } from './faitsDOp';
@@ -29,14 +34,23 @@ import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { combatStakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
 import { suiteAvecPas } from '../data/schemas/grammaire/cle-d-espace';
-import { hullNavalTraits, shipHasNavalTrait } from './navalTraits';
+import { drDuTypeDeTest, hullNavalTraits, shipHasNavalTrait } from './navalTraits';
 import type { Combatant, ConditionInstance, NavalTraitRef } from './types';
-import { propulsionDuNavire, type MilieuDeNavigation, type PropulsionDuNavire } from './shipBuild';
-import type { PropulsionKind } from './propulsion';
-import { milieuNavalDeclare, postesDeLaFamille, type CoqueAvecContexteNaval, type ContexteDeTrajetNaval } from './coque';
+import { propulsionsDuNavire, type PropulsionDuNavire } from './shipBuild';
 import {
-  jeuDesCritiquesFluviales, jeuDesCritiquesMaritimes, jeuxDesCritiquesDeNavire,
-  type ShipCritSet, type ShipCritKey, type ShipCrewHit, type CrewTarget, type ShipCritEntry,
+  voieEnVigueur,
+  type CoqueEnVoie,
+  type TrajetEnVoie,
+  postesDeLaFamille,
+} from './coque';
+import {
+  jeuDesCritiquesMaritimes,
+  jeuxDesCritiquesDeNavire,
+  type ShipCritSet,
+  type ShipCritKey,
+  type ShipCrewHit,
+  type CrewTarget,
+  type ShipCritEntry,
 } from '../data/schemas/catalogue/shipCriticals';
 import { t, type MsgKey } from '../i18n';
 import { garanti } from '../lib/garanti';
@@ -61,20 +75,17 @@ export const shipLocationLabel = (loc: ShipLocation): PlayerText => t(SHIP_LOC_K
 export const localisationDeNavire = (id: string): ShipLocation =>
   garanti((Object.keys(SHIP_LOC_KEY) as ShipLocation[]).find((loc) => loc === id), id, 'Localisation de bateau tirée');
 
-/** Réfs de tables data-driven d'une coque (MDG naval par défaut / MSRC fluvial) — `hull.locationTable` (colonne
- *  de Localisation) + `hull.criticalTable` (jeu de Critiques). Absentes → jeu naval MDG (comportement historique). */
+/** Réfs de tables data-driven d'une coque (MDG naval par défaut / MSRC fluvial), celles de sa voie en vigueur : la table
+ *  de Localisation et le jeu de Critiques. Absentes → jeu naval MDG (comportement historique). */
 export interface HullCritOpts { locationTable?: string | null; criticalTable?: string | null }
 
 /** MSRC 07 l.48-58, l.72-94 ; MDG 13 l.571-582, l.656-664. */
 export function optsDeCritiqueDeCoque(
-  coque: CoqueAvecContexteNaval,
-  trajet: ContexteDeTrajetNaval | undefined = undefined, cat: Catalogue = catalogueDuProcessus(),
+  coque: CoqueEnVoie,
+  trajet: TrajetEnVoie | undefined = undefined, cat: Catalogue = catalogueDuProcessus(),
 ): HullCritOpts {
-  const milieu = milieuNavalDeclare(coque, trajet);
-  if (milieu === 'fluvial') return { locationTable: 'navire-fluvial', criticalTable: jeuDesCritiquesFluviales(cat).id };
-  if (milieu === 'maritime') return {};
-  const coqueDeCatalogue = entreeDe('vehicles', coque.creatureId, cat)?.hull;
-  return { locationTable: coqueDeCatalogue?.locationTable, criticalTable: coqueDeCatalogue?.criticalTable };
+  const voie = entreeDe('voiesDeDeplacement', voieEnVigueur(coque, trajet, cat), cat);
+  return { locationTable: voie?.locationTable, criticalTable: voie?.criticalTable };
 }
 
 /** Catégorie Codex EXACTE d'une rangée de Critique de coque, par jeu × Localisation : celle de la niche
@@ -134,12 +145,12 @@ export function cleDuCritiqueDeNavire(
   return [PREFIXE_CRITIQUE_NAVAL, jeu.id, crit.critique.localisation, crit.critique.rangee.id].join('/');
 }
 
-function entreeDuCritiqueDeNavire(cle: string, cat: Catalogue): { entree: ShipCritEntry; improvisee: boolean } | undefined {
+function entreeDuCritiqueDeNavire(cle: string, cat: Catalogue): { entree: ShipCritEntry; localisation: ShipCritKey; improvisee: boolean } | undefined {
   const [prefixe, jeuId, localisation, id, etat] = cle.split('/');
   if (prefixe !== PREFIXE_CRITIQUE_NAVAL) return undefined;
   const jeu = jeuxDesCritiquesDeNavire(cat).find((candidat) => candidat.id === jeuId);
   const entree = jeu?.tables[localisation as ShipCritKey]?.find((rangee) => rangee.id === id);
-  return entree && { entree, improvisee: etat === VOILE_IMPROVISEE };
+  return entree && { entree, localisation: localisation as ShipCritKey, improvisee: etat === VOILE_IMPROVISEE };
 }
 
 export function noteDuCritiqueDeNavire(cle: string, cat: Catalogue = catalogueDuProcessus()): string {
@@ -181,18 +192,27 @@ export function voileImproviseeDuNavire(cles: readonly string[] | undefined, cat
   return facteurDeLaVoileImprovisee(cles, cat) !== undefined;
 }
 
-/** MDG 13 l.710-718 */
-export function avarieDeVoile(cles: readonly string[] | undefined, cat: Catalogue = catalogueDuProcessus()): { bloque: boolean; mMod: number; facteur: number; facteurDeVitesse: number } {
+/** Ce que les Critiques d'un navire retirent à une propulsion. */
+interface AvarieDePropulsion { bloque: boolean; mMod: number; facteur: number; facteurDeVitesse: number }
+
+/** L'avarie de `propulsion` sous les Critiques `cles` : ceux qui frappent une de ses Localisations.
+ *  MDG 13 l.710-718, l.751-756 */
+export function avarieDeLaPropulsion(
+  propulsion: PropulsionDuNavire['propulsion'], cles: readonly string[] | undefined, cat: Catalogue = catalogueDuProcessus(),
+): AvarieDePropulsion {
+  const siennes = (cles ?? []).filter((cle) => {
+    const localisation = entreeDuCritiqueDeNavire(cle, cat)?.localisation;
+    return propulsion.localisations.some((l) => l === localisation);
+  });
   let mMod = 0;
   let facteur = 1;
-  const improvisation = facteurDeLaVoileImprovisee(cles, cat);
-  for (const cle of cles ?? []) {
-    const rangee = entreeDuCritiqueDeNavire(cle, cat);
-    if (!rangee) continue;
-    for (const op of rangee.entree.passive ?? []) {
+  const improvisation = facteurDeLaVoileImprovisee(siennes, cat);
+  for (const cle of siennes) {
+    const { entree } = entreeDuCritiqueDeNavire(cle, cat)!;
+    for (const op of entree.passive ?? []) {
       if (op.op === 'moveMod') mMod += op.mod;
       if (op.op !== 'moveScale') continue;
-      if (improvisation !== undefined && op.num === 0 && rangee.entree.reparationDeVoile) continue;
+      if (improvisation !== undefined && op.num === 0 && entree.reparationDeVoile) continue;
       facteur *= op.num / op.den;
     }
   }
@@ -200,25 +220,40 @@ export function avarieDeVoile(cles: readonly string[] | undefined, cat: Catalogu
   return { bloque: facteur === 0, mMod, facteur: facteur * facteurDeVitesse, facteurDeVitesse };
 }
 
-/** MDG 13 l.18-19, l.298, l.715-718 */
+/** Le Mouvement `m` après l'avarie de sa propulsion. MDG 13 l.710-718, l.751-756. PUR. */
+export const mApresAvarie = (m: number, { mMod, facteur }: AvarieDePropulsion): number => Math.max(0, m + mMod) * facteur;
+
+/** Une propulsion et ce que les Critiques du navire lui retirent. */
+export type PropulsionEnVigueur = PropulsionDuNavire & { avarie: AvarieDePropulsion };
+
+/** La propulsion en vigueur d'un navire sur la voie `voie` : `retenue` tant qu'elle meut, sinon la première qui meut et
+ *  n'est pas `ecartee`, sinon la première qui meut ; aucune ne meut : la première, bloquée. `null` = navire sans
+ *  propulsion. MDG 13 l.17-24, l.296-298, l.715-718, l.751-756 */
 export function propulsionAvarieeDuNavire(
-  vehicleId: string | undefined, upgrades: NavalTraitRef[] | undefined, milieu: MilieuDeNavigation,
-  critiques: readonly string[] | undefined, mode: PropulsionKind | undefined = undefined, cat: Catalogue = catalogueDuProcessus(),
-): PropulsionDuNavire | null {
-  const modeDisponible = mode ?? (avarieDeVoile(critiques, cat).bloque ? 'avirons' : undefined);
-  return propulsionDuNavire(vehicleId, upgrades, milieu, modeDisponible, cat);
+  vehicleId: string | undefined, upgrades: NavalTraitRef[] | undefined, voie: string | undefined,
+  critiques: readonly string[] | undefined, retenue: string | undefined = undefined, cat: Catalogue = catalogueDuProcessus(),
+  ecartee: ((propulsion: PropulsionDuNavire['propulsion']) => boolean) | undefined = undefined,
+): PropulsionEnVigueur | null {
+  const toutes = propulsionsDuNavire(vehicleId, upgrades, voie, cat).map((p) => ({ ...p, avarie: avarieDeLaPropulsion(p.propulsion, critiques, cat) }));
+  const mobiles = toutes.filter((p) => !p.avarie.bloque);
+  return mobiles.find((p) => p.propulsion.id === retenue)
+    ?? mobiles.find((p) => !ecartee?.(p.propulsion))
+    ?? mobiles[0] ?? toutes[0] ?? null;
 }
 
-/** MDG 13 l.710-712 */
+/** Le DR que les Critiques `cles` retirent aux Tests de la Compétence `skillId`. MDG 13 l.710-714, l.751-756 */
 export function drDuCritiqueDeNavire(cles: readonly string[] | undefined, skillId: string, cat: Catalogue = catalogueDuProcessus()): number {
-  let dr = 0;
-  for (const cle of cles ?? []) {
-    for (const op of entreeDuCritiqueDeNavire(cle, cat)?.entree.passive ?? []) {
-      if (op.op === 'skillDRBonus' && op.skill?.id === skillId && typeof op.bonus === 'number') dr += op.bonus;
-    }
-  }
-  return dr;
+  return passifsDesCritiques(cles, cat).reduce((dr, op) => (op.op === 'skillDRBonus' && typeof op.bonus === 'number' && op.skill?.id === skillId ? dr + op.bonus : dr), 0);
 }
+
+/** Le DR que les Critiques `cles` retirent au Test d'équipage `testTypeId`. MDG 13 l.754 */
+export function drDuCritiqueAuTestDEquipage(cles: readonly string[] | undefined, testTypeId: string, cat: Catalogue = catalogueDuProcessus()): number {
+  return drDuTypeDeTest(passifsDesCritiques(cles, cat), testTypeId);
+}
+
+/** Les ops passives des Critiques `cles`. */
+const passifsDesCritiques = (cles: readonly string[] | undefined, cat: Catalogue): OpPassive[] =>
+  (cles ?? []).flatMap((cle) => entreeDuCritiqueDeNavire(cle, cat)?.entree.passive ?? []);
 
 /** La rangée que le dé `de` lit dans la table de la Localisation `location` ; `null` : l'effet certain d'un jeu sans dé.
  *  MDG 13 l.664, l.696 ; MSRC 07 l.72-94 */
@@ -298,26 +333,21 @@ export interface CrewHitOutcome {
   testFlow?: FlowTestNode;
   /** Ce que la conséquence CERTAINE a fait, marin par marin (sorties d'`applyOps`) : l'appelant le journalise. */
   applique: Applique;
-  /** Stations VISÉES que cette coque n'a pas (`requiresTrait` non tenu — `MSRC 07 l.94` « Si le bateau
-   *  dispose d'une cale ») : personne n'y est touché, et l'entrée du Critique les porte (`appliquerCritiqueDeNavire`). */
+  /** Stations VISÉES que cette coque n'a pas (`stationOuverte` ; MSRC 07 l.94) : personne n'y est touché, et l'entrée du Critique les porte (`appliquerCritiqueDeNavire`). */
   stationsFermees: string[];
 }
 
 /**
- * La station `id` existe-t-elle À BORD ? La DONNÉE porte le gate (`requiresTrait` de
- * `ship-stations.json`) : `cale` exige le Trait naval `cale` (`MSRC 07 l.94` « Si le bateau dispose
- * d'une cale »), `nid-de-pie` l'Amélioration du même nom (`MDG 12 l.299`). Aucun branchement par id
- * de station ne vit ici. Station inconnue = anomalie NOMMÉE (l'authoring l'a écrite hors catalogue).
- *
- * Prend les RÉFS NAVALES, pas un porteur — même forme que `shipHasNavalTrait`, et les deux porteurs
- * du dépôt (coque en jeu `hullNavalTraits`, navire de campagne `vesselNavalTraits`) y entrent par
- * leur propre adaptateur : l'écran d'appareillage gate ses stations avec CE gate, pas une copie. PUR.
+ * La station `id` est-elle ouverte à bord du véhicule `vehicleId` aux Traits navals `traits` : il la
+ * déclare (`vehicles.json › stations`), ou un de ses Traits la donne (`requiresTrait`, MSRC 07 l.94 ;
+ * MDG 12 l.299). Une station inconnue lève. La coque en jeu (`hullNavalTraits`) et le navire de
+ * campagne (`vesselNavalTraits`) y entrent chacun par leur adaptateur. PUR.
  */
-export function shipStationOuverte(traits: NavalTraitRef[] | undefined, id: string, cat: Catalogue = catalogueDuProcessus()): boolean {
-  const station = entreeDe('shipStations', id, cat);
-  if (!station) throw new Error(`shipStationOuverte : station inconnue « ${id} » (catalogue ship-stations.json).`);
-  if (!station.requiresTrait) return true;
-  return shipHasNavalTrait(traits, station.requiresTrait.id);
+export function stationOuverte(vehicleId: string | undefined, traits: NavalTraitRef[] | undefined, id: string, cat: Catalogue = catalogueDuProcessus()): boolean {
+  const station = entreeDe('stations', id, cat);
+  if (!station) throw new Error(`stationOuverte : station inconnue « ${id} » (catalogue stations.json).`);
+  if (entreeDe('vehicles', vehicleId, cat)?.stations?.some((s) => s.station.id === id)) return true;
+  return !!station.requiresTrait && shipHasNavalTrait(traits, station.requiresTrait.id);
 }
 
 /**
@@ -325,7 +355,7 @@ export function shipStationOuverte(traits: NavalTraitRef[] | undefined, id: stri
  * sur une inférence par Compétence (le livre demande qui « se trouve » à un poste, pas qui SAIT y
  * servir) :
  *  - `{poste}` : l'équipage d'un poste d'une famille d'engins (`MDG 13 l.763`), celui que le dé `de` désigne ;
- *  - `{stations}` : `Combatant.shipStation` STRICTEMENT égal à l'une des stations OUVERTES à bord
+ *  - `{stations}` : `Combatant.station` STRICTEMENT égal à l'une des stations OUVERTES à bord
  *    (`MDG 13 l.680/l.714/l.730/l.751`, `MSRC 07 l.78/l.82/l.94`) ;
  *  - `{role}` : `Combatant.shipRole` STRICTEMENT égal (`MSRC 07 l.86` « au timonier », singulier) — une
  *    affectation déduite des Compétences en désignerait autant que de marins à Voile, là où le livre
@@ -335,9 +365,9 @@ export function shipStationOuverte(traits: NavalTraitRef[] | undefined, id: stri
 function crewHitVictims(hull: Combatant, crew: Combatant[], crewTarget: CrewTarget, de: number | undefined, cat: Catalogue): { victims: Combatant[]; fermees: string[] } {
   if ('poste' in crewTarget) return { victims: posteCrew(hull, crew, crewTarget.poste.familles, de, cat), fermees: [] };
   if ('role' in crewTarget) return { victims: marinsDuRole(exposedCrew(crew), crewTarget.role.id), fermees: [] };
-  const ouvertes: string[] = crewTarget.stations.filter((id) => shipStationOuverte(hullNavalTraits(hull, cat), id, cat));
+  const ouvertes: string[] = crewTarget.stations.filter((id) => stationOuverte(hull.creatureId, hullNavalTraits(hull, cat), id, cat));
   return {
-    victims: exposedCrew(crew).filter((c) => c.shipStation !== undefined && ouvertes.includes(c.shipStation)),
+    victims: exposedCrew(crew).filter((c) => c.station !== undefined && ouvertes.includes(c.station)),
     fermees: crewTarget.stations.filter((id) => !ouvertes.includes(id)),
   };
 }

@@ -41,9 +41,10 @@ import {
   flowDeConsommableSchema,
   mecaniqueDe,
   passifsDe,
-  portesSansDuree,
   REGIMES_DES_EFFETS_DECLENCHES,
   triggeredEffectSchema,
+  type OpPassive,
+  portesSansDuree,
   preparationDObjetSchema,
 } from '../grammaire/mecanique';
 import {
@@ -54,6 +55,7 @@ import {
   qualiteDObjetRefSchema,
   weaponSchema,
   type QualiteDObjetRef,
+  type TraitPose,
   gibierSchema,
 } from '../grammaire/reference';
 import {
@@ -211,6 +213,7 @@ type EntreeDePossessionAAffiner = QualitesDuProfil & {
   atoutsPayants?: readonly string[];
   qualitesHorsArme?: readonly unknown[];
   remplace?: readonly string[];
+  passive?: readonly OpPassive[];
   gibier?: unknown;
   milieux?: unknown;
   consumable?: unknown;
@@ -219,6 +222,9 @@ type EntreeDePossessionAAffiner = QualitesDuProfil & {
   preparations?: readonly { id: PreparationId; consumable?: unknown; consumableDuration?: unknown }[];
   variants?: readonly (Partial<QualitesDuProfil> & Partial<Pick<EntreeDePossessionAAffiner, 'categorie' | 'subType' | 'remplace' | 'consumable' | 'consumableDuration' | 'preparation' | 'preparations'>>)[];
 };
+
+/** Le Trait posé, ou l'un de ceux qu'il confère, laisse-t-il son Indice à une fourchette (`plage`) ? */
+const porteUneFourchette = (t: TraitPose): boolean => t.plage !== undefined || (t.confere ?? []).some(porteUneFourchette);
 
 function affinerLesQualites(
   { id, categorie, atoutsPayants, qualitesHorsArme }: EntreeDePossessionAAffiner,
@@ -521,6 +527,9 @@ const doc = document(
           if (e.shape === undefined && formes.some(({ categorie }) => categorie === 'armor'))
             ctx.addIssue({ code: 'custom', path: ['shape'], message: `${e.id} : une armure porte sa forme (\`shape\`, racine de apparences.json)` });
           affinerLesQualites(e, e, ctx);
+          e.passive?.forEach((o, i) => {
+            if (o.op === 'grantTrait' && porteUneFourchette(o.trait)) ctx.addIssue({ code: 'custom', path: ['passive', i, 'trait'], message: `${e.id} : le Trait d'un objet se relit à chaque lecture — un Indice, jamais une fourchette (\`plage\`)` });
+          });
           e.variants?.forEach((variante, i) => affinerLesQualites({ ...e, categorie: variante.categorie ?? e.categorie }, {
             qualities: variante.qualities ?? e.qualities,
             qualitesAuChoix: variante.qualitesAuChoix ?? e.qualitesAuChoix,

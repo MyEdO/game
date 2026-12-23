@@ -176,7 +176,7 @@ const doc = document(
     effects: { label: 'Effets déclenchés' },
     passive: {
       label: 'Effets passifs',
-      inverseCodex: { operations: { grantCareerSkill: 'skill', grantCareerTalent: 'talent' } },
+      inverseCodex: { operations: { grantCareerSkill: 'skill', grantCareerTalent: 'talent', ouvrirDesTalents: 'talent' } },
     },
     aura: { label: 'Aura', hint: 'Passifs projetés sur les autres combattants à portée, leur montant multiplié par le Niveau' },
     combat: {

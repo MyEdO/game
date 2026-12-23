@@ -126,6 +126,10 @@ const NOMMES = [
   'feu|flammeche|lueur|etoiles|sommeil|effroi|sursaut|voile|bourdonnement|liens|souffle-court|saignement|bulles|rage|mire|garde|concentration',
   // `windModifiers[].tests` (#3614) : les Tests qu'un modificateur de Vent porte (VDM 04-11).
   'incantation|focalisation|seconde-vue',
+  // `perSLSchema.de` : `drLuSchema`, et le DR du Test de l'auteur. #7491
+  'incantation|option|auteur',
+  // `flowTestAJeteurSchema.jeteur` (#7491) : qui jette le Test d'une manœuvre.
+  'auteur',
   // `drLuSchema` (#5363, #6288) : le DR que lit une échelle « par +N DR » ou un palier. LRCC 23 l.235 ; LDB 47 l.17
   'incantation|option',
   'colombage|moellons|pierres-seches|porterie|cloture|herse|terrassement|enduit',
@@ -171,7 +175,6 @@ const NOMMES = [
   // `constat` d'un facteur de Moral (`crew-morale.json`, MDG 14 l.143-179).
   'maladie|manqueDeBras|disette',
   // Gabarit des barèmes de pose (MDG 12 l.195-364 ; MSRC 12 l.21-25).
-  'maritime|fluvial',
   // `accord` d'un libellé, clé d'enveloppe des documents (#6916).
   'masculin|feminin|masculinPluriel|femininPluriel',
   // `voie` du catalogue des cargaisons (#1684) : la table du livre qui porte l'entrée (MDG 15, MSRC 13).
@@ -186,6 +189,7 @@ const NOMMES = [
   'radius|diameter|ligne-largeur|ligne-longueur',
   // `retestAt` (psychology, #1463) : le moment du re-test d'une affliction ciblée active.
   'roundStart|roundEnd',
+  'route|fleuve|mer',
   'tete|bras|corps|jambe',
   // Les trois jeux de tables et les atteintes des Critiques. LDB 18 l.57, AA 07 l.79 et CRB 038.
   'ldb|aa|crb',
@@ -232,7 +236,6 @@ const NOMMES = [
   // Lustria 79 l.126
   'immunite|accoutumance|testQuotidienAvecAvantage',
   'floor|ceil',
-  'fluvial|maritime',
   'gable|stone-entry|sign|window-band|belfry|faitage',
   'flag|param|mode',
   'fleche|carreau|balle|boulet|pierre|objet-lance|trait-magique|jet-de-flammes|jet-de-souffle|eclair|rayon',
@@ -262,6 +265,7 @@ const NOMMES = [
   'complet|sans-disponibilite|sans-marchandage|simplifie',
   // `natureDInfluenceSchema` (#2779) : la nature d'une Influence corruptrice, portée par `corruptionExposure`.
   'physique|spirituelle',
+  'pied|monture|attelage|barge|navire',
   'pied|monture|mer',
   'pietre|normale|grande',
   'prop|roof|relief|objet|couleur',
@@ -277,6 +281,8 @@ const NOMMES = [
   // `allureSchema` (#6432) : l'allure d'un corps humanoïde d'une race de rendu (`raceAppearance.json`).
   'debout|voute|brute|os',
   // `autreAllureSchema` (#6485) : l'allure autre que debout d'une coupe de pièce de la garde-robe (`allures`).
+  'voiles|autres',
+  'voile|avirons',
   'voute|brute|os',
   // `faceDuMotif` (#6457) : la face d'une case qu'habille une tuile de motif (`terrains.json`).
   'dessus|flanc|flanc-haut',
@@ -313,7 +319,7 @@ const NOMMES = [
   'seance/insuffisante|seance/bonne|seance/exceptionnelle|finDAventure/insuffisante|finDAventure/bonne|finDAventure/exceptionnelle|finDeCampagne/insuffisante|finDeCampagne/bonne|finDeCampagne/exceptionnelle|bonus|survie|pnjSauve|information|antagoniste|objectifMineur|objectifPrincipal|serieDAventures|ambition/courte|ambition/longue|ambition/progres|ambition/accomplie',
   'selfWound|weaponDamageActLast|actionPenalty|loseMovement|loseAction|trauma|hitAlly|misfire',
   'weapon|ammo|armour|inventory',
-  'arme|morsure|caudale|cornes|souffle|vomi|tentacules|etreinte|regard|langue|hurlement|pietinement',
+  'arme|morsure|caudale|cornes|souffle|vomi|tentacules|etreinte|regard|langue|hurlement|pietinement|technique',
   'ailleurs|perdu',
   'allie|ennemi',
   // `attitudeSchema` (`grammaire/faction.ts`) : le cran d'une faction envers une autre, MyEdO/game#7191.
@@ -374,7 +380,10 @@ const NOMMES = [
   // `releve.garnison.qualite` d'un lieu (#7493). LSS 15 l.140-144
   'a|b|c',
   // `grantReverseToken.sens` (#5277) : l'Avantage ou le Désavantage de Test (CRB 024 l.50-54).
+  'avant-foret|brume-haute|brume-basse|relief-montagnes|relief-collines|relief-lisiere|relief-route|relief-fleuve|relief-mer',
   'avantage|desavantage',
+  // `cout.en` d'un nœud `choix` (`grammaire/mecanique.ts`, #7491) : la réserve débitée. LDB 14 l.219 ; LDB 17
+  'avantage|fortune',
   // `objetPerdu.tirage` (#5277) : l'objet perdu d'une rangée d'événement.
   'plusPrecieux|auHasard|plusLourds',
   // `depotsRestreints.genres` (#5277) : les dépôts bancaires qu'une rangée permet seuls.
@@ -478,6 +487,8 @@ const NOMMES = [
   'simple|cale-seche',
   // `relatifSchema` (`defs/groups.ts`, #3045) : le Groupe relatif, lu par rapport au porteur du Trait psy.
   'engagesAvecPorteur|etrangersAuPorteur|autresRacesQueLePorteur',
+  // `mouvement` d'une manœuvre (`defs/maneuvers.ts`, #7491). CRB 115 l.374
+  'entier',
   // `status.carriere` (`grammaire/mecanique.ts`, #5477) : le Statut lu à l'entrée de la carrière. LDB 09 l.99
   'entree',
   // `marcheDuPort` (`grammaire/mecanique.ts`, #1652 lot 9) : les colonnes de l'Index qu'une escale bascule.
@@ -628,7 +639,6 @@ const VOCABULAIRES_SANS_LIBELLES: string[] = [
   'success|stupefying',
   'suppressExposure|gatherInfo|noSurprise|mapMade|reverseToken|countsAsRest|campCare',
   'team|thrower|pot|volley',
-  'terrestre|fluvial|maritime',
   'tete|brasG|brasD|corps|jambeG|jambeD',
   'trait|amelioration',
   'units-lowest|nul',

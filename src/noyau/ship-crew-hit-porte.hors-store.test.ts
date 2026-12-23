@@ -61,13 +61,13 @@ const seaMap: WorldMap = {
     { id: lieuDeTest('A'), label: 'Salzenmund', pos: { x: 0, y: 0 }, scene: { id: 'port-a' } },
     { id: lieuDeTest('B'), label: 'Erengrad', pos: { x: 10, y: 0 }, scene: { id: 'port-b' } },
   ],
-  routes: [{ id: 'r1', a: { id: lieuDeTest('A') }, b: { id: lieuDeTest('B') }, km: 550, modes: ['mer'], sea: true, seaHeading: 'est' }],
+  routes: [{ id: 'r1', a: { id: lieuDeTest('A') }, b: { id: lieuDeTest('B') }, km: 550, modes: ['mer'], voie: { id: 'maritime' }, seaHeading: 'est' }],
 };
 
 /** Trois PJ à bord, tenus par le siège local (cadence manuelle) — la condition de surfaçage — et
  *  ÉPINGLÉS sur le PONT : `greement-fluvial` vise la station (MSRC 07 l.78), pas « tout le monde ». */
 function equipage(): Combatant[] {
-  return tousLesHerosDeScenario(idsDeTest).slice(0, 3).map((h) => ({ ...h, shipStation: 'pont' }));
+  return tousLesHerosDeScenario(idsDeTest).slice(0, 3).map((h) => ({ ...h, station: 'pont' }));
 }
 
 function baseState(party: Combatant[]): void {

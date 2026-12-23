@@ -3,12 +3,25 @@ import { idsDeTest } from './idsDeTest.testkit';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { describe, it, expect } from 'vitest';
 import {
-  demandesDuCritique, lireCritiqueDeNavire, localisationDeNavire, shipCritEntryCodexCategory, appliquerCritiqueDeNavire, avarieDeVoile,
-  cleDuCritiqueDeNavire, drDuCritiqueDeNavire, type ShipCriticalResolved, marquerLaVoileImprovisee, noteDuCritiqueDeNavire, reparationDeVoile, voileImproviseeDuNavire, synchroniserLesEtatsNavals,
+  shipCritEntryCodexCategory,
+  appliquerCritiqueDeNavire,
+  avarieDeLaPropulsion,
+  cleDuCritiqueDeNavire,
+  drDuCritiqueDeNavire,
+  type ShipCriticalResolved,
+  marquerLaVoileImprovisee,
+  noteDuCritiqueDeNavire,
+  reparationDeVoile,
+  voileImproviseeDuNavire,
+  synchroniserLesEtatsNavals,
+  demandesDuCritique,
+  lireCritiqueDeNavire,
+  localisationDeNavire,
 } from './shipCritical';
 import { jeuDesCritiquesMaritimes, jeuDesCritiquesFluviales, type ShipCritKey, type ShipCritSet } from '../data/schemas/catalogue/shipCriticals';
 import { exposition as expositionNavale } from '../data/schemas/defs/ship-criticals';
 import { exposition as expositionFluviale } from '../data/schemas/defs/river-criticals';
+import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { suiteAvecPas } from '../data/schemas/grammaire/cle-d-espace';
 import { applyOps } from './ops';
 import { sourceDeLEtat, stacks, projeterLesEtats } from './conditions';
@@ -43,6 +56,9 @@ it('le dé et la rangée du critique maritime suivent le catalogue reçu', () =>
     expect(lireCritiqueDeNavire('coque', de, undefined, cat).label.endsWith(` ${suffixe}`)).toBe(true);
   }
 });
+
+/** L'avarie des voiles sous les Critiques `cles`. */
+const avarieDesVoiles = (cles: readonly string[] | undefined) => avarieDeLaPropulsion(entreeDe('propulsions', 'voile', catalogueDuProcessus())!, cles);
 
 describe('lireCritiqueDeNavire (MDG 13) — code générique sur ship-criticals.json', () => {
   it("Coque 8 → Voie d'eau 1 (Éclats 6) : op condition voie-d-eau, posée via applyOps", () => {
@@ -81,7 +97,7 @@ describe('lireCritiqueDeNavire (MDG 13) — code générique sur ship-criticals.
     [7, 0, 0, 0], [9, 0, 0, 0], [10, 0, 0, 0],
   ])('gréement %i : Mouvement et DR des Tests de Voile (MDG 13 l.710-718)', (jet, mMod, facteur, dr) => {
     const cle = cleDuCritiqueDeNavire(lireCritiqueDeNavire('greement', jet));
-    expect(avarieDeVoile([cle])).toMatchObject({ mMod, facteur, bloque: facteur === 0 });
+    expect(avarieDesVoiles([cle])).toMatchObject({ mMod, facteur, bloque: facteur === 0 });
     expect(drDuCritiqueDeNavire([cle], 'voile')).toBe(dr);
     expect(drDuCritiqueDeNavire([cle], 'ramer')).toBe(0);
   });
@@ -92,11 +108,11 @@ describe('lireCritiqueDeNavire (MDG 13) — code générique sur ship-criticals.
     const improvisee = marquerLaVoileImprovisee(cle);
     const note = noteDuCritiqueDeNavire(cle);
     expect(noteDuCritiqueDeNavire(note)).toBe(note);
-    expect(avarieDeVoile([note]).bloque).toBe(false);
+    expect(avarieDesVoiles([note]).bloque).toBe(false);
     expect(noteDuCritiqueDeNavire(improvisee)).toBe(note);
     expect(reparationDeVoile(cle)).toEqual({ testType: { id: 'entretien' }, difficulty: 'difficile', dr: 80, facteur: 0.25, improvisee: false });
     expect(reparationDeVoile(improvisee)?.improvisee).toBe(true);
-    expect(avarieDeVoile([improvisee])).toMatchObject({ bloque: false, facteur: 0.25 });
+    expect(avarieDesVoiles([improvisee])).toMatchObject({ bloque: false, facteur: 0.25 });
   });
 
   it('une voile improvisée couvre les deux Mâts brisés à 25 % et les Voiles détruites restent bloquantes', () => {
@@ -104,11 +120,11 @@ describe('lireCritiqueDeNavire (MDG 13) — code générique sur ship-criticals.
     const voileDetruite = cleDuCritiqueDeNavire(lireCritiqueDeNavire('greement', 7));
     const improvisee = marquerLaVoileImprovisee(mat);
     expect(voileImproviseeDuNavire([mat, mat])).toBe(false);
-    expect(avarieDeVoile([mat, mat])).toMatchObject({ bloque: true, facteur: 0 });
+    expect(avarieDesVoiles([mat, mat])).toMatchObject({ bloque: true, facteur: 0 });
     for (const mats of [[improvisee, mat], [mat, improvisee], [improvisee, improvisee]]) {
       expect(voileImproviseeDuNavire(mats)).toBe(true);
-      expect(avarieDeVoile(mats)).toMatchObject({ bloque: false, facteur: 0.25, facteurDeVitesse: 0.25 });
-      expect(avarieDeVoile([...mats, voileDetruite])).toMatchObject({ bloque: true, facteur: 0 });
+      expect(avarieDesVoiles(mats)).toMatchObject({ bloque: false, facteur: 0.25, facteurDeVitesse: 0.25 });
+      expect(avarieDesVoiles([...mats, voileDetruite])).toMatchObject({ bloque: true, facteur: 0 });
     }
   });
 
@@ -121,7 +137,7 @@ describe('lireCritiqueDeNavire (MDG 13) — code générique sur ship-criticals.
     expect(coque.critEntriesSuffered).toEqual([improvisee, improvisee]);
     coque.critEntriesSuffered = coque.critEntriesSuffered.slice(1);
     expect(voileImproviseeDuNavire(coque.critEntriesSuffered)).toBe(true);
-    expect(avarieDeVoile(coque.critEntriesSuffered)).toMatchObject({ bloque: false, facteur: 0.25 });
+    expect(avarieDesVoiles(coque.critEntriesSuffered)).toMatchObject({ bloque: false, facteur: 0.25 });
   });
 
   it('la Voie d’eau d’un Critique de coque a pour source l’attaquant : MDG 13 l.664 ; #5347', () => {

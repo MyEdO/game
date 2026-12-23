@@ -32,7 +32,7 @@ import {
   creatures,
   ACTIVITIES,
   ACTIONS,
-  domains,
+  domains, stations,
   species,
   careers,
   lieuxServices,
@@ -73,7 +73,7 @@ const PROBE_ID: Record<string, string> = {
   mutations: mutations[0].id, etats: etats[0].id, psychologies: psychologies[0].id,
   maneuvers: maneuvers[0].id, creatures: creatures[0].id, activities: ACTIVITIES[0].id,
   regles: regles[0].id, actions: ACTIONS[0].id, tavernGames: 'cerevis', domains: domains[0].id,
-  imparfaiteRows: 'colere-purifier-la-chair', reglesOptionnelles: OPTIONAL_RULES[0].id,
+  imparfaiteRows: 'colere-purifier-la-chair', reglesOptionnelles: OPTIONAL_RULES[0].id, stations: stations[0].id,
 };
 
 describe('cliquet — un enjeu porte sa RÈGLE (#1117)', () => {

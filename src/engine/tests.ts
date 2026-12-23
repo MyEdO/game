@@ -458,18 +458,18 @@ function issueAuCoeur5e(r: number, target: number, cible: Cible, policy: TestPol
  *  et ses modificateurs de DR. CRB 024 l.50-54 */
 export interface ModulationDuJet { readonly solde: number; readonly dr: number }
 
-/** La probabilité de réussir un Test de cible `cible` (avant bornage) : la part des cent jets que `evaluateTest`
- *  réussit, bandes automatiques comprises (LDB 12 l.28), chacun modulé comme `jeterLeDe` le module (`moduleParLeSolde`) :
+/** La probabilité de réussir un Test de cible `cible` (avant bornage) au DR exigé `requis` (`auDRRequis`) : la part des
+ *  cent jets que `evaluateTest` réussit, bandes automatiques comprises (LDB 12 l.28), chacun modulé comme `jeterLeDe` le module (`moduleParLeSolde`) :
  *  par `modulation`, ou par les seules sources de la cible. CRB 024 l.50-54 */
 export function probabiliteDeReussite(
   cible: Cible, policy: TestPolicy | undefined = undefined, cat: Catalogue = catalogueDuProcessus(),
-  modulation: ModulationDuJet = { solde: soldeDesSources(cible.sources), dr: 0 },
+  modulation: ModulationDuJet = { solde: soldeDesSources(cible.sources), dr: 0 }, requis = 0,
 ): number {
   const p = policy ?? getTestPolicy(cat);
   let reussis = 0;
   for (let r = 1; r <= 100; r++) {
     const m = moduleParLeSolde(r, cible, modulation.solde, p);
-    if (evaluateTest(m.roll, fabriquerCible(cible.valeur, cible.dr + m.dr + modulation.dr, cible.combat, cible.sources), undefined, p, cat).success) reussis++;
+    if (auDRRequis(evaluateTest(m.roll, fabriquerCible(cible.valeur, cible.dr + m.dr + modulation.dr, cible.combat, cible.sources), undefined, p, cat), requis)) reussis++;
   }
   return reussis / 100;
 }

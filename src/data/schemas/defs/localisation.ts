@@ -33,7 +33,7 @@ const shipLocEntry = nommerChamps(z.strictObject({
   mixte: { label: 'navire mixte' },
 });
 
-/** Une table de Localisation navale ; sa clé dans le document est son id (`hull.locationTable`). */
+/** Une table de Localisation navale ; sa clé dans le document est son id (`voies-de-deplacement.json`, `locationTable`). */
 const tableNavale = nommerChamps(z.strictObject({
   source: sourceRefSchema,
   entries: z.array(shipLocEntry),

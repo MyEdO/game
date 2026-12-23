@@ -139,7 +139,7 @@ describe('coup à l’équipage — le moteur DÉSIGNE et REND, il ne roule plus
       // Chaque marin est ÉPINGLÉ à la station/au rôle que la rangée vise : la désignation se mesure
       // sur l'épinglage RÉEL, jamais sur une inférence (MDG 13 l.680, MSRC 07 l.78/l.82/l.86/l.94).
       const cible = hit.crewTarget;
-      const epingle = 'poste' in cible ? {} : 'role' in cible ? { shipRole: cible.role.id } : { shipStation: cible.stations[0] };
+      const epingle = 'poste' in cible ? {} : 'role' in cible ? { shipRole: cible.role.id } : { station: cible.stations[0] };
       const equipage = ids.map((i) => Object.assign(sailor(i), epingle));
       const attendues = 'poste' in cible ? ['m2'] : ids;
       const out = applyCrewHit(coqueAvecPostes(ids), equipage, hit, 'poste' in cible ? 2 : undefined, hit.test ? aucunDe : desDuTest, idsDeTest, null, catalogue);

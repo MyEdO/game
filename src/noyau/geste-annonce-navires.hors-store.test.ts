@@ -6,7 +6,11 @@
  */
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
-import { catalogueDeTest, REGLES_DES_FLUX } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import {
+  catalogueDeTest,
+  NAVIGATION_DE_TEST,
+  REGLES_DES_FLUX,
+} from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { vehiculeDuLivreDeTest } from './navireDuLivreDeTest.testkit';
 import { combattantDeTest, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { elanFixe } from '../engine/elan.testkit';
@@ -31,11 +35,12 @@ const effet = { arriere: {}, cote: {}, contraire: { pourcentage: -25, risqueDeGr
 const rang = { min: 1, max: 10, note: 'Rangée de critique de la fixture.' };
 
 const catalogue = catalogueDeTest({
+  ...NAVIGATION_DE_TEST,
   'reglesOptionnelles.json': REGLES_DES_FLUX,
   'vehicles.json': [
-    { ...vehiculeDuLivreDeTest(NAVIRE), ship: { crew: 2, manoeuvre: 0, lengthM: 10, capacity: 100, oars: { m: 3, crew: 2 }, traits: [] } },
-    { ...vehiculeDuLivreDeTest(BARQUE), hull: { char: { endurance: 1, B: 1 }, bodyShape: 'vehicule', propulsion: 'fluvial', footprint: 1 },
-      ship: { crew: 1, manoeuvre: 0, lengthM: 5, capacity: 10, oars: { m: 3, crew: 1 }, traits: [] } },
+    { ...vehiculeDuLivreDeTest(NAVIRE), ship: { crew: 2, manoeuvre: 0, lengthM: 10, capacity: 100, traits: [] }, propulsions: [{ propulsion: { id: 'avirons' }, m: 3, crew: 2 }] },
+    { ...vehiculeDuLivreDeTest(BARQUE), hull: { char: { endurance: 1, B: 1 }, bodyShape: 'vehicule', footprint: 1 }, voies: [{ voie: { id: 'fluvial' } }],
+      ship: { crew: 1, manoeuvre: 0, lengthM: 5, capacity: 10, traits: [] }, propulsions: [{ propulsion: { id: 'avirons' }, m: 3, crew: 1 }] },
   ],
   'stakes.json': ['fleuve-navigation', 'fleuve-peril-detection', 'fleuve-preserver-greement'].map((id) => ({ id, type: 'stakes' as const, cascade: 'voyage' as const, label: id, template: 'Enjeu de fixture.', form: 'descripteur' as const, source: SOURCE })),
   'etats.json': [{ id: 'hors-de-controle', type: 'etats', label: 'Hors de contrôle (fixture)', marqueCouleur: '#6a6a90', source: SOURCE }],
@@ -134,7 +139,7 @@ describe('la chanson entonnée se dit par son geste, nommée par son entrée de 
 });
 
 describe('le fleuve sans barreur : les Tests non tentés se disent par leur refus (C20 ; MSRC 07 l.41, l.136 ; LDB 09 l.30)', () => {
-  const route: MapRoute = { id: 'r', a: { id: 'a' }, b: { id: 'b' }, km: 10, modes: ['barge-fluviale'], river: true, inns: true, perilDie: 0 } as never;
+  const route: MapRoute = { id: 'r', a: { id: 'a' }, b: { id: 'b' }, km: 10, modes: ['barge-fluviale'], voie: { id: 'fluvial' }, inns: true, perilDie: 0 } as never;
   /** La barque de fixture sur le trajet, au vent `windForce`/`windDir`, sans personne à bord qui tienne la barre. */
   const surLaBarque = (windForce: string, windDir: string) => {
     const b = coque('b', 'La Barque', BARQUE);

@@ -114,7 +114,7 @@ import {
   type EtatDEtape,
   type TrancheDeMarche,
 } from './voyageursDuTrajet';
-import { applyTravelFatigue, travelModeLabels, vehicleTravel, type TravelMode } from '../engine/travel';
+import { applyTravelFatigue, travelModeLabels, type TravelMode } from '../engine/travel';
 import { toBrass, type Money } from '../engine/money';
 import { walkFlow } from '../engine/flowCore';
 import { libelleDuTeste, monoStep, openSequence } from './rollSeam';
@@ -168,6 +168,7 @@ import { derivedStake } from '../data/schemas/catalogue/enjeuDeCascade';
 import { dataLabel } from '../data/schemas/dataLabel';
 import type { Applique } from '../engine/faits';
 import { entreeDe, entreeOfferteDe, regleActive, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { premiereVoie, procedureDeLaVoie } from '../engine/coque';
 import { sceneAuteurDuRegistre } from './monde/registreDesScenes';
 import type { Scene } from './monde/scene';
 import type { Ambition } from '../data/schemas/defs-scenes/narratif';
@@ -485,7 +486,7 @@ function marchesAnnoncees(s: Jeu): Record<IdDeCompagnie, MarcheDuTour | undefine
 /** La route `route` se guette-t-elle : une route de terre, hors d'une ville (`enVille`). Valeur maison du tour. PUR.
  *  DSLF 099 l.7 */
 const seGuette = (s: Jeu & Partial<CatalogueDeLaPartie>, route: MapRoute): boolean =>
-  !route.sea && !!route.modes?.some((m) => m === 'pied') && !enVille(s.worldMap, { route: route.id }, catalogueDu(s));
+  procedureDeLaVoie(route.voie?.id, catalogueDu(s)) !== 'mer' && !!route.modes?.some((m) => m === 'pied') && !enVille(s.worldMap, { route: route.id }, catalogueDu(s));
 
 /** Les ordres que la compagnie `compagnie` peut recevoir : tenir, travailler, guetter chaque route ouverte de son lieu qui
  *  se guette (`seGuette`), et voyager par chaque route ouverte de son
@@ -1108,7 +1109,7 @@ function proiesDe(s: Jeu & Partial<CatalogueDeLaPartie>, bande: Compagnie, route
   return s.compagnies.flatMap((c) => {
     const tr = marches[c.id];
     if (tr?.route !== route || c.id === bande.id || !enLice(s, c) || membresDebout(s, c.id).length > force) return [];
-    if (vehicleTravel(tr.mode, monde.cat)?.medium === 'fluvial') return [];
+    if (procedureDeLaVoie(premiereVoie(tr.mode, monde.cat), monde.cat) === 'fleuve') return [];
     if (bande.faction !== undefined && c.faction !== undefined && (bande.faction === c.faction || attitudeEnvers(monde, bande.faction, c.faction) === 'allie')) return [];
     if (estTenueParUnSiege(s, bande.id) && estTenueParUnSiege(s, c.id)) return [];
     if (partFaite(tr, tr.aConfronterDepuis) + 2 / (60 * tr.heures) >= 1 / 2) return [];

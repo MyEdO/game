@@ -20838,7 +20838,9 @@
     "modes": [
      "mer"
     ],
-    "sea": true,
+    "voie": {
+     "id": "maritime"
+    },
     "seaHeading": "nord",
     "km": 490,
     "etapes": 4,
@@ -20890,7 +20892,9 @@
     "modes": [
      "mer"
     ],
-    "sea": true,
+    "voie": {
+     "id": "maritime"
+    },
     "seaHeading": "nord",
     "km": 170,
     "etapes": 3,
@@ -20942,7 +20946,9 @@
     "modes": [
      "mer"
     ],
-    "sea": true,
+    "voie": {
+     "id": "maritime"
+    },
     "seaHeading": "nord",
     "km": 20,
     "etapes": 1,
@@ -20969,7 +20975,9 @@
     "modes": [
      "mer"
     ],
-    "sea": true,
+    "voie": {
+     "id": "maritime"
+    },
     "seaHeading": "sud",
     "km": 2310,
     "etapes": 2,
@@ -20996,7 +21004,9 @@
     "modes": [
      "mer"
     ],
-    "sea": true,
+    "voie": {
+     "id": "maritime"
+    },
     "seaHeading": "sud",
     "km": 7560,
     "etapes": 4,

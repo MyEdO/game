@@ -47,7 +47,6 @@ import {
   idDe,
   recordDIds,
   refs,
-  specDe,
   refTypee,
   type PorteeLocale,
   type RefTypee,
@@ -55,7 +54,6 @@ import {
 } from './ref';
 import { collectionDuCatalogue, entreeDe, type Catalogue } from '../catalogue/catalogue';
 import { TESTS_DE_REGLE } from '../../../engine/ruleRefs';
-import { COMPETENCE_DU_MODE } from '../../../engine/propulsion';
 import { controlerSousPortee, listeCle } from './collection-cle';
 import { INSTANCIABLE_PAR_ID, RACINE_D_APPARENCE } from './sousListes';
 import { ecartsDeCouverture } from './ecarts-de-couverture';
@@ -304,7 +302,7 @@ export type GatingDeStatut = z.output<typeof gatingDeStatutSchema>;
 /**
  * FAMILLE d'attaque d'une manœuvre et d'une arme naturelle (`AttackKind`, `src/engine/creatureAttacks.ts`) — le libellé est
  * celui de la FAMILLE, jamais l'affichage d'une manœuvre PRÉCISE (`ManeuverDef.label`, ex. « Souffle
- * (Feu) ») : plusieurs `ManeuverDef` partagent un `kind` (6 souffles, 2 étreintes, 4 hurlements).
+ * (Feu) ») : plusieurs `ManeuverDef` partagent un `kind` (les souffles, les étreintes, les techniques).
  */
 export const attackKindSchema = enumNomme({
   arme: 'Arme / griffes',
@@ -319,6 +317,7 @@ export const attackKindSchema = enumNomme({
   langue: 'Langue préhensile',
   hurlement: 'Hurlement',
   pietinement: 'Piétinement',
+  technique: 'Technique',
 });
 
 /**
@@ -1418,15 +1417,28 @@ export const shipSizeSchema = enumNomme({
   monstrueuse: 'Monstrueuse',
 });
 
-/** Profil d'un mode de propulsion, Mouvement et équipage (MDG 12 l.114-133) — déclaré ICI une fois :
- *  `ship-construction` (tableau standard) et `vehicles` (avirons d'un navire) le lisent. */
-export const profilDePropulsionSchema = nommerChamps(z.strictObject({ m: z.number(), crew: z.number() }), { m: { label: 'Mouvement' }, crew: { label: 'équipage' } });
-export type ProfilDePropulsion = z.output<typeof profilDePropulsionSchema>;
-
-/** Voile d'un navire : son profil et sa Spécialisation de Voile (MDG 13 l.18 ; LDB 09 l.571 ;
- *  issuecomment-6189471604, issuecomment-6191607539 de #1595). */
-export const profilDeVoileSchema = nommerChamps(z.strictObject({ ...profilDePropulsionSchema.shape, spec: specDe('skill', COMPETENCE_DU_MODE.voile) }), { ...metaDesChamps(profilDePropulsionSchema, { exigees: true }), spec: { label: 'Spécialisation de Voile' } });
-export type ProfilDeVoile = z.output<typeof profilDeVoileSchema>;
+/** Profil d'une propulsion : son entrée, Mouvement, équipage minimum et la Spécialisation que le bateau fixe à sa
+ *  Compétence (MDG 12 l.41, l.114-133 ; MDG 13 l.18 ; LDB 09 l.571) — déclaré ICI une fois : `ship-construction` (tableau
+ *  standard) et `vehicles` le lisent. */
+export const profilDePropulsionSchema = nommerChamps(affinerAvecCatalogues(
+  z.strictObject({ propulsion: ref('propulsion'), m: z.number(), crew: z.number(), spec: z.string().min(1).optional() }),
+  (lire) => {
+    const cat = lire.catalogueLu('propulsion');
+    const competences = lire.specialisations('skill');
+    return ({ propulsion, spec }, ctx) => {
+      const competence = entreeDe('propulsions', propulsion.id, cat())?.competence;
+      if (spec === undefined || !competence) return;
+      const refus = competences.refus(competence.id, spec);
+      if (competence.spec !== undefined) ctx.addIssue({ code: 'custom', path: ['spec'], message: `la propulsion « ${propulsion.id} » fixe déjà la Spécialisation de sa Compétence` });
+      else if (refus) ctx.addIssue({ code: 'custom', path: ['spec'], message: competences.message(competence.id, spec, refus, false) });
+    };
+  },
+), {
+  propulsion: { label: 'propulsion' },
+  m: { label: 'Mouvement' },
+  crew: { label: 'équipage' },
+  spec: { label: 'Spécialisation de sa Compétence', texte: { regime: 'technique' } },
+});
 
 /** Axes de la MÉTÉO MARINE (`SeaWeather`, `engine/seaWeather.ts`) : une rangée de sa table, ou le climat
  *  qu'un événement impose. MDG 13 l.170 */
@@ -1844,7 +1856,7 @@ const optionsDeFormule = (soi: z.ZodType<unknown>, dialecte: DialecteDeFormule):
       marquerProduit(termeDeBareme, 'optionsDeFormule', 'bareme'),
     ),
     // LDB 09 l.97 ; LRCC 23 l.197.
-    ...(dialecte === 'tirage' ? [marquerProduit(nommerChamps(z.strictObject({ sl: z.union([z.literal(true), z.literal('incantation')]) }), { sl: { label: "DR" } }), 'optionsDeFormule', 'sl')] : []),
+    ...(dialecte === 'tirage' ? [marquerProduit(nommerChamps(z.strictObject({ sl: z.union([z.literal(true), z.literal('incantation'), z.literal('auteur')]) }), { sl: { label: "DR" } }), 'optionsDeFormule', 'sl')] : []),
     // MDG 15 l.245.
     ...(dialecte === 'sansTirage' || dialecte === 'sansActeur' ? [] : [marquerProduit(nommerChamps(z.strictObject({ tire: z.string().min(1), de: dialecte === 'lie' ? formulaSchema : soi.optional() }), { tire: { label: "valeur liée", texte: { regime: "technique" } }, de: { label: "tirage" } }), 'optionsDeFormule', 'tire')]),
     // #6215 ; ISS 09 l.49.

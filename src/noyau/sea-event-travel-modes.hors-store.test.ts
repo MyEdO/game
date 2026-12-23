@@ -48,7 +48,7 @@ function monterLeTrajet(route: WorldMap['routes'][number], daysToEvent?: number)
 
 describe('le délai de l’événement de bord hors des jours de mer détaillés (#4141)', () => {
   it('5e, en rapide sans vivres en cale, le jour suivant lit la maladie contractée en route', () => {
-    const banc = monterLeTrajet({ id: 'mer', a: { id: lieuDeTest('A') }, b: { id: lieuDeTest('B') }, km: 550, modes: ['mer'], sea: true, seaHeading: 'est' });
+    const banc = monterLeTrajet({ id: 'mer', a: { id: lieuDeTest('A') }, b: { id: lieuDeTest('B') }, km: 550, modes: ['mer'], voie: { id: 'maritime' }, seaHeading: 'est' });
     banc.recomposer(catalogueDuJeu5e());
     const get = banc.getState;
     const h = get().party[0];
@@ -66,7 +66,7 @@ describe('le délai de l’événement de bord hors des jours de mer détaillés
   });
 
   it.each([undefined, 3])('sur 800 milles en rapide, une Rude épreuve et un palier couvrent 9 jours (compteur %s)', (daysToEvent) => {
-    const banc = monterLeTrajet({ id: 'mer', a: { id: lieuDeTest('A') }, b: { id: lieuDeTest('B') }, km: 800, modes: ['mer'], sea: true, seaHeading: 'est' }, daysToEvent);
+    const banc = monterLeTrajet({ id: 'mer', a: { id: lieuDeTest('A') }, b: { id: lieuDeTest('B') }, km: 800, modes: ['mer'], voie: { id: 'maritime' }, seaHeading: 'est' }, daysToEvent);
     const get = banc.getState;
     const debut = get().gameTime;
     const paliersAppliques = new Set<NonNullable<SeaVoyageState['fast']>>();
@@ -100,7 +100,7 @@ describe('le délai de l’événement de bord hors des jours de mer détaillés
 
   it('le billet de la barge débite le groupe et laisse son propre navire à quai', () => {
     const banc = monterLeTrajet({
-      id: 'fleuve', a: { id: lieuDeTest('A') }, b: { id: lieuDeTest('B') }, km: 16, modes: ['barge-fluviale'], river: true,
+      id: 'fleuve', a: { id: lieuDeTest('A') }, b: { id: lieuDeTest('B') }, km: 16, modes: ['barge-fluviale'], voie: { id: 'fluvial' },
       billets: { 'barge-fluviale': { prix: { pont: 13 }, depuis: { id: lieuDeTest('A') }, maison: 'Billet du banc' } },
     }, 3);
     const get = banc.getState;

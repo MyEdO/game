@@ -41,7 +41,7 @@ import { facesDuDe, findTableEntry } from '../engine/tables';
 import { evalCondition, lierLesTirages, poserEnjeu, reecrireFlow, tableQuiRemplace, walkFlow, type Condition, type Flow } from '../engine/flowCore';
 import { DIFFICULTY_LADDER, reverseRoll } from '../engine/tests';
 import type { Flow as FlowDeScene } from '../data/schemas/defs-scenes/effets';
-import { activityStakeRef } from '../data';
+import { activityStakeRef, type Somme } from '../data';
 import { valeurAuxDes, valeurSansActeur, valeurSansTirage } from '../engine/formule';
 import { totalDuDe } from '../engine/dice';
 import type { Prix, PrixSansTirage } from '../data/schemas/grammaire/mecanique';
@@ -123,7 +123,6 @@ import {
   type StatutDesGains,
   statutDesGains,
 } from '../engine/social';
-import { sommeTiree } from '../engine/possessionGrants';
 import { isTradable } from '../engine/disponibilite';
 import {
   fromBrass,
@@ -549,28 +548,26 @@ export function standingDesRevenus(s: EtatDInterlude, h: Combatant, sourceId?: I
   return revenusDeLaPeriode(s, h, sourceId).effets.reduce((n, e) => n + (e.standing ?? 0), 0);
 }
 
-/** Ce que les métiers illégaux de `h` ajoutent au tirage de ses Revenus, en sous de cuivre, au rang de son Niveau de
- *  carrière et par niveau de Talent, sauf là où il s'en garde (`reserveChezLesSiens`). LDB 10 l.291-298 ; DPG 20 l.53 */
-function gainIllegal(s: EtatDInterlude, h: Combatant, rng: RNG): number {
+/** Les sommes que les métiers illégaux de `h` ajoutent au tirage de ses Revenus, au rang de son Niveau de carrière et
+ *  une par niveau de Talent, sauf là où il s'en garde (`reserveChezLesSiens`). LDB 10 l.291-298 ; DPG 20 l.53 */
+function gainsIllegaux(s: EtatDInterlude, h: Combatant): Somme[] {
   const cat = catalogueDu(s);
-  return metiersIllegaux(h, cat).reduce((total, { metier, niveau }) => {
+  return metiersIllegaux(h, cat).flatMap(({ metier, niveau }) => {
     const reserve = reserveChezLesSiens(h, metier, cat);
-    if (reserve && evalCondition(reserve.quand, { ...conditionCtxDe(s), party: [h] }, cat)) return total;
-    const somme = metier.revenus[Math.min(h.careerLevel ?? 1, metier.revenus.length) - 1];
-    return Array.from({ length: niveau }).reduce<number>((n) => n + toBrass(sommeTiree(somme, rng)), total);
-  }, 0);
+    if (reserve && evalCondition(reserve.quand, { ...conditionCtxDe(s), party: [h] }, cat)) return [];
+    return Array.from({ length: niveau }, () => metier.revenus[Math.min(h.careerLevel ?? 1, metier.revenus.length) - 1]);
+  });
 }
 
 /** Le gain des Revenus de `h` à `payoutPct` pour cent du gain de son Statut, ou du Statut `statut` quand il passe le sien
  *  (`statutDesGains`), au Standing accru par la période (`standingDesRevenus`), tiré à `rng`, puis ajusté du pourcentage
- *  cumulé des modificateurs de la période (`revenusDeLaPeriode`), grossi de ses gains illégaux (`gainIllegal`) à la même
+ *  cumulé des modificateurs de la période (`revenusDeLaPeriode`), grossi de ses gains illégaux (`gainsIllegaux`) à la même
  *  part : le gain en sous de cuivre et ces modificateurs. Calcul
  *  UNIQUE des Revenus de l'interlude (`gagnerLesRevenus`) et de la paie d'une compagnie au travail (`revenusDuTravail`).
  *  PUR. LDB 08 l.110-118 ; LDB 23 l.191 ; CRB 047 l.25 ; CRB 048 l.143-155 ; Lustria 88 l.52 ; ADE3 09 l.31 */
 export function gainDesRevenus(s: EtatDInterlude, h: Combatant, payoutPct: number, rng: RNG, statut?: StatutDesGains, sourceId?: IdDeSource): { brass: number; effets: ReturnType<typeof revenusDeLaPeriode>['effets'] } {
   const { tier, standing } = statutDesGains(actorStatus(h, catalogueDu(s)), statut);
-  const brass = toBrass(statusIncome(tier, standing + standingDesRevenus(s, h, sourceId), rng, payoutPct))
-    + Math.floor((gainIllegal(s, h, rng) * payoutPct) / 100);
+  const brass = toBrass(statusIncome(tier, standing + standingDesRevenus(s, h, sourceId), rng, payoutPct, gainsIllegaux(s, h)));
   const { effets, pct } = revenusDeLaPeriode(s, h, sourceId);
   return { brass: effets.length ? Math.max(0, Math.floor((brass * (100 + pct)) / 100)) : brass, effets };
 }

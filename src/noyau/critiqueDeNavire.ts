@@ -4,9 +4,8 @@
  * bataille, la traversée et l'escale. MDG 13 l.568-584, l.656-702 ; MSRC 07 l.48-94 ; #6389
  */
 import { combatStakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
-import type { Catalogue } from '../data/schemas/catalogue/catalogue';
+import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { jeuDeCritiquesParId, jeuxDesCritiquesDeNavire, type ShipCritKey } from '../data/schemas/catalogue/shipCriticals';
-import { profilNavalDe } from '../engine/coque';
 import type { Applique } from '../engine/faits';
 import { entreeDeConsequencePerdue, entreeDeSansObjet } from '../engine/journal';
 import { nomDe } from '../engine/nom';
@@ -112,8 +111,7 @@ export function ouvrirLesCritiques(get: Get, set: Set, f: FileDeCritiques): Appl
   const { coque, equipage } = visee;
   const { cat, tables, jeu } = regleDeLaCoque(get, coque);
   if (tete === 'aTirer') {
-    const profil = garanti(profilNavalDe(coque, cat), coque.creatureId, 'profil naval du navire');
-    const greement = garanti(rigDuNavire(profil), coque.creatureId, 'gréement du navire');
+    const greement = garanti(rigDuNavire(garanti(entreeDe('vehicles', coque.creatureId, cat), coque.creatureId, 'fiche du navire'), cat), coque.creatureId, 'gréement du navire');
     pousser(set, f, (commun, index) => tableStep({
       ...commun, id: `localisation-de-navire-${index}`, kind: 'localisationDeNavire', icon: 'journal/critique',
       label: stepPrecision(t('step.critiqueNavire'), t('step.localisation')),

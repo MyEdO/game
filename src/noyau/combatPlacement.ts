@@ -26,7 +26,8 @@ import { EMPTY_FLOW } from '../engine/flowCore';
 import { testerLaTraverseeDeZone } from './combat/triggeredTest';
 import { normaliserLesAppuis } from './monde/poseDuDecor';
 import { placerLeCouple } from './monde/spawn';
-import { mountOf } from './mount';
+import { corpsQuiRecule } from './mount';
+import { vehiculeDeBord } from './monde/shipPostes';
 import { nomDe } from '../engine/nom';
 import { registreAvecLesFiches } from './monde/sceneNpc';
 import { garanti } from '../lib/garanti';
@@ -39,8 +40,7 @@ import type { Catalogue } from '../data/schemas/catalogue/catalogue';
  *  l'attaquant (cases praticables et libres seulement), sans le poser : sa case d'arrivée et les cases reculées. PUR. */
 export function reculPerturbant(etat: { scene: Scene | null; battle: BattleState | null }, attacker: Combatant, cible: Combatant, tiles: number, cat: Catalogue): { pos: Pt; moved: number } | null {
   const { scene, battle } = etat;
-  // Le couple de la cible recule sur la géométrie de sa monture (`mountOf`). LDB 14 l.179
-  const target = battle && (mountOf(battle, cible) ?? cible);
+  const target = battle && corpsQuiRecule(battle.combatants, cible);
   if (!scene || !battle || !attacker.pos || !target?.pos || tiles <= 0) return null;
   let pos: Pt = target.pos;
   const dx = Math.sign(pos.x - attacker.pos.x);
@@ -80,6 +80,7 @@ export function displaceSmaller(get: Get, mover: Combatant): boolean {
   let moved = false;
   for (const c of battle.combatants) {
     if (c.id === mover.id || c.mountId || isOutOfAction(c) || !c.pos) continue; // un cavalier suit sa monture, LDB 14 l.179
+    if (vehiculeDeBord(battle.combatants, c)) continue;
     if (sizeGap(c.size, mover.size, catalogueDu(get())) >= 0) continue; // pas strictement plus petit → non dégagé
     if ((mover.pos.z ?? 0) !== (c.pos.z ?? 0)) continue; // pas le même étage → hors d'atteinte du mover
     if (!occupiesTile(mover.pos, footprintN(mover), c.pos.x, c.pos.y)) continue; // pas sous l'empreinte du mover

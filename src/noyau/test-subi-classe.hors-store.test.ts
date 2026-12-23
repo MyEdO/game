@@ -226,7 +226,7 @@ function preparerPorte(n: Noeud): { opsCtx: OpsCtx; poses: readonly string[] } {
   if (porteDe(n) !== 'bande') return { opsCtx, poses: [] };
   const station = /^\.tables\.([A-Za-z-]+)\[/.exec(n.chemin)?.[1];
   set({
-    party: [...get().party.map((c) => (c.id === 'h3' ? { ...c, shipStation: station } : c)), coque()] as never,
+    party: [...get().party.map((c) => (c.id === 'h3' ? { ...c, station } : c)), coque()] as never,
   });
   return { opsCtx: { ...opsCtx, hull: coque() }, poses: ['coque'] };
 }

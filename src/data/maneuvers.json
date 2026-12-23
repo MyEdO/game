@@ -632,6 +632,7 @@
     "activation": "free",
     "coutEnAvantage": 3,
     "stat": "capacite-de-tir",
+    "difficulty": "facile",
     "defense": "esquive",
     "ciblage": "zone",
     "range": {
@@ -720,7 +721,16 @@
           "note": "CRB 115 l.374"
         },
         "activation": "action",
-        "coutEnAvantage": 0
+        "coutEnAvantage": 0,
+        "mouvement": "entier",
+        "delaiHeures": 12,
+        "ouverte": {
+          "kind": "engaged"
+        },
+        "ciblage": "toutAutour",
+        "range": {
+          "plus": 2
+        }
       }
     ]
   },
@@ -1102,7 +1112,7 @@
     "id": "forme-hybride-ulric",
     "type": "maneuvers",
     "label": "Prendre forme hybride",
-    "kind": "hurlement",
+    "kind": "technique",
     "activation": "action",
     "coutEnAvantage": 0,
     "ciblage": "soi",
@@ -1253,7 +1263,7 @@
     "id": "forme-humaine-ulric",
     "type": "maneuvers",
     "label": "Reprendre forme humaine",
-    "kind": "hurlement",
+    "kind": "technique",
     "activation": "action",
     "coutEnAvantage": 0,
     "ciblage": "soi",
@@ -1293,7 +1303,7 @@
     "id": "rage-haine",
     "type": "maneuvers",
     "label": "Rage : Haine",
-    "kind": "hurlement",
+    "kind": "technique",
     "activation": "free",
     "coutEnAvantage": 1,
     "ciblage": "soi",
@@ -1337,7 +1347,7 @@
     "id": "rage-frenesie",
     "type": "maneuvers",
     "label": "Rage : Frénésie",
-    "kind": "hurlement",
+    "kind": "technique",
     "activation": "free",
     "coutEnAvantage": 3,
     "ciblage": "soi",

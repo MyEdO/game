@@ -49,7 +49,7 @@ import { entreeDuCodex, refLabel as libelleDeRef } from '../data/schemas/catalog
 import type { CodexTarget } from './ruleRefs';
 import { refDeRegle } from './reglesChiffrees';
 import { pionsIgnores } from './combatFeatures/dispatch';
-import { talentPassiveMods, traitsConferes } from './talentsPossedes';
+import { talentPassiveMods, traitsPortes } from './talentsPossedes';
 import { diseasePassiveOps } from './passifsDeMaladie';
 import { sourceSuspended, effetEnPlace, effetsAgissants } from './suspension';
 import { hungerCharPenalties, penaliteDEchec, thirstCharPenalties } from './passifsDePrivation';
@@ -1022,10 +1022,9 @@ function isAmputationTrauma(t: SequelleNeuve, cat: Catalogue): boolean {
 }
 
 /** Insensible à la douleur (LDB 85 l.195) : les pénalités de Blessures Critiques NE DÉCOULANT PAS
- *  d'amputations sont ignorées (les États restent subis). Pur — lit le trait sur `c.traits` et sur les Traits que
- *  confèrent ses Talents (`traitsConferes`). CRB 021 l.274 */
+ *  d'amputations sont ignorées (les États restent subis). Pur — lit les Traits portés (`traitsPortes`). CRB 021 l.274 */
 function painlessIgnores(c: Combatant, t: Trauma, cat: Catalogue): boolean {
-  return isPainless([...(c.traits ?? []), ...traitsConferes(c, cat)], cat) && !isAmputationTrauma(t, cat);
+  return isPainless(traitsPortes(c, cat), cat) && !isAmputationTrauma(t, cat);
 }
 
 /** Quels « annulateurs » neutralisent chaque `kind` d'effet passif — TABLE de la fondation unifiée

@@ -244,7 +244,7 @@ function plan(p: Plan, d: DessinsDeLHote): string {
 /** La légende du plan de l'éditeur : le titre de la carte et la distance de ses routes. MyEdO/game#6789 */
 export interface Legende {
   titre?: string;
-  routes?: readonly { id: string; km: number; from?: { id: string }; sea?: boolean }[];
+  routes?: readonly { id: string; km: number; from?: { id: string }; mer?: boolean }[];
 }
 
 /** La rose du plan de travail. */
@@ -310,7 +310,7 @@ export function annoterLePlan(svg: SVGSVGElement, plan: Plan, routes: Legende['r
     const x = ((trace[m].x + trace[m + 1].x) / 2) * largeur, y = ((trace[m].y + trace[m + 1].y) / 2) * hauteur;
     const sens = r.from ? (r.from.id === lieuDesigne(plan.points, de) ? 1 : -1) : 0;
     const fleche = !sens ? '' : (b.x - a.x) * sens >= 0 ? ' →' : ' ←';
-    const nom = `${r.km} ${r.sea ? 'milles' : 'km'}${fleche}`;
+    const nom = `${r.km} ${r.mer ? 'milles' : 'km'}${fleche}`;
     const l = nom.length * .78 + 2;
     const p = placer(l, 2.2, [[x + 2.6, y + 1.8], [x, y - 2], [x, y + 2], [x - 3, y - 2]]);
     lignes[i].parentElement!.insertAdjacentHTML('beforeend', `<g class="distance-du-plan">${boite(p.x, p.y, l, p.h)}<text x="${p.x}" y="${p.y + .42}">${esc(nom)}</text></g>`);

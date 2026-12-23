@@ -103,9 +103,9 @@ describe('les CINQ rangées du gréement jouent leur Test (MDG 13, règle 7 : pl
 
 describe('« Mât brisé » (l.718) : les deux présences tombent, chacune de SA hauteur (l.684-688)', () => {
   it('gréement ET nid-de-pie sont visés par la MÊME épreuve', () => {
-    const gabier = marin('gabier', { shipStation: 'greement' } as Partial<Combatant>);
-    const vigie = marin('vigie', { kind: 'heros', shipStation: 'nid-de-pie' } as Partial<Combatant>);
-    const pontier = marin('pontier', { shipStation: 'pont' } as Partial<Combatant>);
+    const gabier = marin('gabier', { station: 'greement' } as Partial<Combatant>);
+    const vigie = marin('vigie', { kind: 'heros', station: 'nid-de-pie' } as Partial<Combatant>);
+    const pontier = marin('pontier', { station: 'pont' } as Partial<Combatant>);
 
     const out = applyCrewHit(MOYENNE, [gabier, vigie, pontier], rangee(10).crewHit!, undefined, makeRNG(1), idsDeTest, null);
     expect(out.victims, 'une épreuve, deux présences — le pont est épargné').toEqual(['gabier', 'vigie']);
@@ -114,8 +114,8 @@ describe('« Mât brisé » (l.718) : les deux présences tombent, chacune de SA
   });
 
   it('sans l’Amélioration « nid-de-pie », la station est FERMÉE et nommée (MDG 12 l.299)', () => {
-    const vigie = marin('vigie', { shipStation: 'nid-de-pie' } as Partial<Combatant>);
-    const gabier = marin('gabier', { shipStation: 'greement' } as Partial<Combatant>);
+    const vigie = marin('vigie', { station: 'nid-de-pie' } as Partial<Combatant>);
+    const gabier = marin('gabier', { station: 'greement' } as Partial<Combatant>);
     const out = applyCrewHit(coque('bateau-de-patrouille'), [gabier, vigie], rangee(10).crewHit!, undefined, makeRNG(1), idsDeTest, null);
     expect(out.victims).toEqual(['gabier']);
     expect(out.stationsFermees).toEqual(['nid-de-pie']);
@@ -124,8 +124,8 @@ describe('« Mât brisé » (l.718) : les deux présences tombent, chacune de SA
   it('l’ÉCHEC applique la chute : 2d10 m au gréement, 25 m au nid-de-pie (Moyenne), Dégâts LDB 15 l.80', () => {
     const ops = opsDEchec(10);
     for (let seed = 1; seed <= 40; seed++) {
-      const gabier = marin('gabier', { shipStation: 'greement' } as Partial<Combatant>);
-      const vigie = marin('vigie', { shipStation: 'nid-de-pie' } as Partial<Combatant>);
+      const gabier = marin('gabier', { station: 'greement' } as Partial<Combatant>);
+      const vigie = marin('vigie', { station: 'nid-de-pie' } as Partial<Combatant>);
       const be = 3; // Endurance 31 → BE 3
       // Le fait de la chute ouvre le journal de chaque op ; les faits de ses États le suivent.
       const chutes = [
@@ -179,7 +179,7 @@ describe('la TABLE de hauteur (MDG 13 l.684-688) est en donnée, et elle est TOT
 
 /**
  * LE SCHÉMA REFUSE ce que le moteur ne saurait lire (sonde du juge de diff promue en test, #1657) :
- * la colonne d'une bande est keyée par un ID DE STATION (`ship-stations.json`) et sa bande par une
+ * la colonne d'une bande est keyée par un ID DE STATION (`stations.json`) et sa bande par une
  * TAILLE de bateau (MDG 12 l.122-129). Une coquille d'authoring (« nid-de-pi ») rendrait la station
  * MUETTE au runtime — l'op nommerait bien son anomalie, mais au moment de la chute : le parse la
  * refuse AVANT, nominativement.
@@ -210,7 +210,7 @@ describe('la table de chute est FERMÉE au parse (stations et Tailles du catalog
 });
 
 describe('l’op `fall` NOMME ses anomalies (règle 7 : jamais un repli muet)', () => {
-  const cible = () => marin('gabier', { shipStation: 'greement' } as Partial<Combatant>);
+  const cible = () => marin('gabier', { station: 'greement' } as Partial<Combatant>);
 
   it('hors contexte de coque : anomalie nommée, jamais une chute de 0 m', () => {
     const c = cible();
@@ -232,7 +232,7 @@ describe('l’op `fall` NOMME ses anomalies (règle 7 : jamais un repli muet)', 
   });
 
   it('station sans colonne de hauteur : anomalie nommée', () => {
-    const pontier = marin('pontier', { shipStation: 'pont' } as Partial<Combatant>);
+    const pontier = marin('pontier', { station: 'pont' } as Partial<Combatant>);
     expect(() => applyOps(pontier, opsDEchec(10), { auteurId: null, idNeuf: idsDeTest, rng: makeRNG(1), hull: MOYENNE })).toThrow(/colonne de hauteur/);
     const sansStation = marin('sans-station');
     expect(() => applyOps(sansStation, opsDEchec(10), { auteurId: null, idNeuf: idsDeTest, rng: makeRNG(1), hull: MOYENNE })).toThrow(/colonne de hauteur/);
@@ -278,7 +278,7 @@ describe('« 3 × mètres + 1d10 » n’a qu’UN foyer dans `src/**`', () => {
   });
 
   it('une chute du gréement et une chute de la même hauteur connue : mêmes Blessures, même État', () => {
-    const duGreement = marin('greement', { shipStation: 'nid-de-pie' } as Partial<Combatant>);
+    const duGreement = marin('greement', { station: 'nid-de-pie' } as Partial<Combatant>);
     const connue = marin('connue');
     // 25 m = la colonne nid-de-pie d'une coque Moyenne, sans dé de hauteur : les deux chutes tirent le même 1d10.
     applyOps(duGreement, opsDEchec(10), { auteurId: null, idNeuf: idsDeTest, rng: makeRNG(7), hull: MOYENNE });

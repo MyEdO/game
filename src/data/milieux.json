@@ -230,7 +230,9 @@
       "note": "MSRC 15 l.70"
     },
     "couvert": "ouvert",
-    "voie": "fluvial"
+    "voie": {
+      "id": "fluvial"
+    }
   },
   {
     "id": "mer",
@@ -243,7 +245,9 @@
     },
     "motif": "eau/mer",
     "couvert": "ouvert",
-    "voie": "maritime"
+    "voie": {
+      "id": "maritime"
+    }
   },
   {
     "id": "souterrain",

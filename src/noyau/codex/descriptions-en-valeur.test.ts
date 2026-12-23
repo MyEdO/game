@@ -67,7 +67,7 @@ describe('descriptions du Codex sous le catalogue reçu', () => {
     const vide = catalogueDeTest({});
     const precipitation = idDeFixtureSousCatalogue('seaPrecipitation', 'pluie-de-test', undefined, vide);
     const table = idDeFixtureSousCatalogue('fallHeightTable', 'chute-de-test', undefined, vide);
-    const station = idDeFixtureSousCatalogue('shipStation', 'poste-de-test', undefined, vide);
+    const station = idDeFixtureSousCatalogue('station', 'poste-de-test', undefined, vide);
     const meteo: GameOp = { op: 'meteoImposee', jours: 1, meteo: { precipitations: { id: precipitation } } };
     const chute: GameOp = { op: 'fall', hauteur: { table: { id: table } } };
 

@@ -215,7 +215,7 @@ describe('Bénédiction de Protection, étape de la cascade (LDB 41 l.142)', () 
       ennemi('c', 5, { mountId: 'm', activeEffects: BENI }),
     );
     cliquerSurLeCombattant(banc.getState, 'm', { confirm: true, intentionId: 'charge' });
-    expect(banc.getState().pendingMountTarget).toMatchObject({ riderId: 'c', mountId: 'm' });
+    expect(banc.getState().pendingMountTarget).toMatchObject({ ids: ['c', 'm'] });
     banc.getState().fenetreChoisir('cibleDeMonture', 'cible', 'c');
     expect(etape('approche')).toMatchObject({ meta: { adversaire: 'c' } });
     jeter(5);

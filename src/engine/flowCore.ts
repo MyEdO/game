@@ -25,10 +25,11 @@
  */
 import { casierPorte, rangDeGravite } from './justice';
 import { contactPorte, contactPresent, memeContact, type Contact } from './contacts';
-import { INDICE_TEMPLATE, type IndiceTemplate } from './indiceDeLInstance';
+import { INDICE_TEMPLATE } from './indiceDeLInstance';
 import type { z } from 'zod';
 import type {
   ArbreDeFlow,
+  CoutDuChoix,
   EffetDeclencheMoteur,
   EcartDeStatut,
   JetDecidable,
@@ -199,6 +200,8 @@ export interface ActorView {
   /** Types de Dégâts dont l'acteur est immunisé (`immunityTypes` — Immunité (Type), LDB 85 l.174), lus par
    *  `has what:'immunity'`. Absent → aucune Immunité. */
   immunities?: string[];
+  /** Armes tenues, par leur identité (`weaponIdentity`), lues par `has what:'arme'`. */
+  armes?: string[];
   /** Objets dont un effet agit sur l'acteur (`effetsAgissants`), lus par `has what:'objet'`. Absent : aucun. ZI 13 l.675 */
   objetsAgissants?: string[];
   conditions: Record<string, number>;
@@ -626,6 +629,7 @@ export function evalCondition(cond: Condition, ctx: ConditionCtx, cat: Catalogue
       if (cond.what === 'talent') return a.talents.some((t) => refCouvre(cond.ref, t));
       if (cond.what === 'psych') return (a.psych ?? []).includes(cond.ref.id);
       if (cond.what === 'immunity') return (a.immunities ?? []).includes(cond.ref.id);
+      if (cond.what === 'arme') return (a.armes ?? []).includes(cond.ref.id);
       if (cond.what === 'objet') return (a.objetsAgissants ?? []).includes(cond.ref.id);
       return a.traits.includes(cond.ref.id);
     }
@@ -711,6 +715,8 @@ export interface FlowTest extends Omit<z.output<typeof flowTestSchema>, 'stake' 
   /** Les voies au choix : le Test se jette sur celle que les joueurs retiennent, la meilleure présélectionnée.
    *  EDOC 08 l.27 ; ZI 13 l.316 ; LDB 12 l.195 */
   ou?: z.output<typeof flowTestDeSceneSchema>['ou'];
+  /** L'auteur du Flow jette le Test ; sans lui, sa cible. #7491 */
+  jeteur?: 'auteur';
   /** Les cases que le Test examine à la vue, dont l'éclairage pour chaque testeur pose ses sources. CRB 024 l.31 */
   regarde?: z.output<typeof testDeSceneSchema>['regarde'];
 }
@@ -734,12 +740,15 @@ export type JetFixe<K extends 'skill' | 'difficulty' = never> = z.output<typeof 
  *  - `si`       : évalue `condition` (PUR) → `alors` / `sinon` ;
  *  - `test`     : jet ALÉATOIRE interactif → `reussite` / `echec` (forme Flow d'`Effect.test`) ;
  *  - `choix`    : DÉCISION du joueur opt-in (≠ `test` aléatoire, ≠ `si` état) → `oui` / `non`. Coût
- *    d'Avantage optionnel dépensé sur `oui`. Primitive FONDAMENTALE des réactions de combat
+ *    optionnel (`CoutDuChoix`) dépensé sur `oui`. Primitive FONDAMENTALE des réactions de combat
  *    (Frappe Réactive « vous POUVEZ tenter », Déstabilisante « vous POUVEZ dépenser 2 Av ») et, à
  *    terme, des choix de dialogue/pièges. Son exécuteur (`resolveFlowChoice`) pousse une étape-choix
  *    GÉNÉRIQUE `choixDeclenche` (`pushCombatStep` oui/non + applier unique) — il n'invente pas de mécanisme.
  */
-export type Flow<E = EffectOp, T = FlowTest, C = number | IndiceTemplate, D = Condition> = ArbreDeFlow<E, T, C, D>;
+export type Flow<E = EffectOp, T = FlowTest, C = CoutDuChoix, D = Condition> = ArbreDeFlow<E, T, C, D>;
+
+/** Un nœud `choix` à ce coût se prend-il d'office ? La Chance ne se paie que par le joueur qui la choisit. #7491 */
+export const seChoisitDOffice = (cout: CoutDuChoix | undefined): boolean => cout?.en !== 'fortune';
 
 /** TEMPLATE d'instance d'un champ d'op : l'ARGUMENT de l'entité PORTEUSE (trait Maladie « (peste) » →
  *  `exposeDisease{disease: ARG_TEMPLATE}`), substitué par `avecLArgument` (`engine/flowCore`) avant
@@ -748,7 +757,7 @@ export const ARG_TEMPLATE = '$arg';
 
 /** Le NŒUD `test` seul — la forme UNIQUE du jet en donnée (jet + conséquence des deux branches), telle
  *  qu'un porteur l'épingle hors d'un Flow complet (rangée de Critique, cycle de maladie). */
-export type FlowTestNode<E = EffectOp, T = FlowTest, C = number | IndiceTemplate, D = Condition> = Extract<Flow<E, T, C, D>, { kind: 'test' }>;
+export type FlowTestNode<E = EffectOp, T = FlowTest, C = CoutDuChoix, D = Condition> = Extract<Flow<E, T, C, D>, { kind: 'test' }>;
 
 /** Flow vide (séquence sans étape) — neutre, sûr comme valeur par défaut d'un consommateur. Partagé
  *  par la donnée comme par l'état : gelé à sa définition (#2097). */
@@ -781,7 +790,7 @@ export type TriggeredEffect = EffetDeclencheMoteur & {
 /** Enveloppe une liste d'effets-feuilles (`Effect[]`) en un Flow `sequence` de `effet` — pont de
  *  migration des consommateurs (`Trigger.effects`, `DialogueChoice.effects`) vers le Flow, sans réécrire
  *  la donnée. GÉNÉRIQUE sur la feuille (défaut `EffectOp`). */
-export function flowFromEffects<E = EffectOp, T = FlowTest, C = number | IndiceTemplate>(effects: E[] | undefined): Flow<E, T, C, never> {
+export function flowFromEffects<E = EffectOp, T = FlowTest, C = CoutDuChoix>(effects: E[] | undefined): Flow<E, T, C, never> {
   return { kind: 'sequence', etapes: (effects ?? []).map((effet) => ({ kind: 'effet', effet })) };
 }
 
@@ -950,6 +959,37 @@ export function flowLitLaCondition<E = EffectOp>(flow: Flow<E>, kind: Condition[
   return lu;
 }
 
+/** Un nœud à branches d'un Flow, et une branche qu'on en ouvre, à son poids. `defavorable` : celle qui dessert l'auteur. */
+export type NoeudABranches = Extract<Flow, { kind: 'si' | 'test' | 'choix' }>;
+export interface BrancheOuverte { flow: Flow | undefined; poids: number; defavorable?: boolean }
+/** Une issue d'un Flow : son poids et les feuilles d'ops qu'elle joue, dans l'ordre. */
+export interface IssueDeFlow { poids: number; feuilles: readonly { effet: EffectOp; defavorable: boolean }[] }
+
+/** Les issues de `flow`, chaque nœud à branches ouvrant celles que `ouvrir` lui rend (au moins une) : sans contexte, tous
+ *  ses chemins ; à la chance d'un combat, ce que l'IA en attend. PURE. #7491 */
+export function issuesDuFlow(flow: Flow | undefined, ouvrir: (noeud: NoeudABranches) => readonly BrancheOuverte[], defavorable = false): IssueDeFlow[] {
+  if (!flow) return [{ poids: 1, feuilles: [] }];
+  if (flow.kind === 'effet') return [{ poids: 1, feuilles: isEffectOp(flow.effet) ? [{ effet: flow.effet, defavorable }] : [] }];
+  if (flow.kind === 'sequence') {
+    return flow.etapes.reduce<IssueDeFlow[]>((debuts, etape) => {
+      const suites = issuesDuFlow(etape, ouvrir, defavorable);
+      return debuts.flatMap((d) => suites.map((s) => ({ poids: d.poids * s.poids, feuilles: [...d.feuilles, ...s.feuilles] })));
+    }, [{ poids: 1, feuilles: [] }]);
+  }
+  return ouvrir(flow).filter((b) => b.poids > 0)
+    .flatMap((b) => issuesDuFlow(b.flow, ouvrir, b.defavorable ?? defavorable).map((i) => ({ ...i, poids: i.poids * b.poids })));
+}
+
+/** Le premier Test de `flow` que jette son auteur (`FlowTest.jeteur`). #7491 */
+export function testDeLAuteur<E = EffectOp>(flow: Flow<E>): FlowTest | undefined {
+  let test: FlowTest | undefined;
+  walkFlow(flow, (n) => (n.kind === 'test' && n.test.jeteur ? (test = n.test, 'stop') : undefined));
+  return test;
+}
+
+/** Le Flow porte-t-il un Test que jette son auteur ? #7491 */
+export const flowJeteParLAuteur = <E = EffectOp>(flow: Flow<E>): boolean => !!testDeLAuteur(flow);
+
 /** Le Flow contient-il un nœud INTERACTIF — `test` (jet) ou `choix` (décision joueur) ? Si oui, son
  *  exécution doit passer par l'exécuteur interactif (`runFlow`/`runCombatFlow`), pas un aplatissage. */
 export function flowHasTest<E = EffectOp>(flow: Flow<E>): boolean {
@@ -994,7 +1034,7 @@ export const flowHasFreeAttack = <E = EffectOp>(flow: Flow<E>): boolean => flowP
 
 /** Constructeur d'un nœud `test` (jet → réussite/échec). Sucre pour les PRODUCTEURS de Flow (récolte,
  *  saut…) : un jet se POSE en nœud de Flow, jamais poussé dans une liste d'effets. */
-export function testFlow<E = EffectOp, T = FlowTest, C = number | IndiceTemplate, D = Condition>(
+export function testFlow<E = EffectOp, T = FlowTest, C = CoutDuChoix, D = Condition>(
   test: T, success: Flow<E, T, C, D>, fail: Flow<E, T, C, D>,
 ): FlowTestNode<E, T, C, D> {
   return { kind: 'test', test, reussite: success, echec: fail };
@@ -1185,7 +1225,7 @@ export function avecLArgument<E = EffectOp>(flow: Flow<E>, { arg, valeur, diffic
   };
   const visit = (f: Flow<E>): Flow<E> => {
     if (f.kind === 'test') return f.test.argDifficulty && difficulte ? { ...f, test: { ...f.test, difficulty: difficulte } } : f;
-    if (f.kind === 'choix') return f.coutEnAvantage === INDICE_TEMPLATE && valeur !== undefined ? { ...f, coutEnAvantage: valeur } : f;
+    if (f.kind === 'choix') return f.cout?.points === INDICE_TEMPLATE && valeur !== undefined ? { ...f, cout: { ...f.cout, points: valeur } } : f;
     return f;
   };
   return reecrireLesOps(reecrireFlow(flow, visit), substOp);
@@ -1245,7 +1285,7 @@ export function* opsRetenues(noeud: unknown, retenue: (n: Record<string, unknown
  *  `visit` reçoit aussi le CHEMIN du nœud depuis `flow`, pour qui doit nommer un nœud fautif.
  *  Le visiteur peut ignorer les enfants, arrêter tout le parcours, ou retenir une branche d'un `si`.
  *  Le résultat dit si le parcours est allé au bout. */
-export function walkFlow<E = EffectOp, T = FlowTest, C = number | IndiceTemplate, D = Condition>(
+export function walkFlow<E = EffectOp, T = FlowTest, C = CoutDuChoix, D = Condition>(
   flow: ArbreDeFlow<E, T, C, D>,
   visit: (node: ArbreDeFlow<E, T, C, D>, chemin: CheminDeFlow) => void | 'ignorer' | 'stop' | 'alors' | 'sinon',
   chemin: CheminDeFlow = [],

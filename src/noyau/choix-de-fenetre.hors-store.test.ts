@@ -81,7 +81,7 @@ describe('fenetreChoisir', () => {
     const ouvertes: readonly (readonly [Record<string, unknown>, ArgumentsDuChoix])[] = [
       [{ pendingFateSave: { heroId: b, source: 'slow', cause: { genre: 'agonie' } } }, ['destin', 'issue', 'survivre']],
       [{ pendingRenounce: { heroId: b, testRoll: 90, testTarget: 30 } }, ['renier', 'renier', false]],
-      [{ battle: { order: [b], turn: 0, combatants: [] }, pendingMountTarget: { riderId: 'r', mountId: 'm' } }, ['cibleDeMonture', 'cible', 'r']],
+      [{ battle: { order: [b], turn: 0, combatants: [] }, pendingMountTarget: { ids: ['r', 'm'] } }, ['cibleDeMonture', 'cible', 'r']],
     ];
     for (const [etat, args] of ouvertes) {
       banc.setState({ pendingFateSave: null, pendingRenounce: null, pendingMountTarget: null, battle: null, ...etat } as never);

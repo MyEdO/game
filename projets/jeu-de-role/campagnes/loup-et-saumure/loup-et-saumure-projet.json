@@ -3842,7 +3842,9 @@
     "modes": [
      "mer"
     ],
-    "sea": true,
+    "voie": {
+     "id": "maritime"
+    },
     "seaHeading": "nord",
     "ambush": {
      "scene": {
@@ -3866,7 +3868,9 @@
     "modes": [
      "mer"
     ],
-    "sea": true,
+    "voie": {
+     "id": "maritime"
+    },
     "seaHeading": "sud",
     "ambush": {
      "scene": {

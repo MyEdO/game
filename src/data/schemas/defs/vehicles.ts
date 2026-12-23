@@ -5,8 +5,11 @@ import { nommerChamps } from '../grammaire/meta';
  * clé d'ENVELOPPE, posée par la fabrique.
  */
 import { z } from 'zod';
-import { availabilitySchema, couvertDifficultySchema, enumNomme, moneySchema, profilDePropulsionSchema, profilDeVoileSchema } from '../grammaire/valeurs';
+import { availabilitySchema, couvertDifficultySchema, enumNomme, moneySchema, profilDePropulsionSchema } from '../grammaire/valeurs';
 import { document } from '../grammaire/document';
+import { stationDuVehiculeSchema, voieDuVehiculeSchema } from '../grammaire/deplacement';
+import { affinerAvecCatalogues } from '../grammaire/ref';
+import { entreeDe } from '../catalogue/catalogue';
 import { navalTraitRefSchema } from '../grammaire/reference';
 import { coqueDesPonts, defautsDesPonts, grilleDesPonts } from '../grammaire/carte-ascii';
 import { cadreDeLaCoque, refusDeSvg } from '../grammaire/svg';
@@ -16,7 +19,7 @@ import { amenagementSchema, type Amenagement } from '../grammaire/amenagementDes
 export const file = 'vehicles.json';
 export const famille = 'entite';
 
-/** Gréement d'une coque, dérivé de sa propulsion par `rigDuNavire` (MDG 13) — libellés de la fiche et du
+/** Gréement d'une coque, dérivé de ses propulsions par `rigDuNavire` (MDG 13) — libellés de la fiche et du
  *  dossier de navire. */
 export const rigSchema = enumNomme({ avirons: 'Avirons', voile: 'Voile', mixte: 'Mixte (voile et avirons)' });
 
@@ -78,7 +81,7 @@ const doc = document(
   'vehicles',
   famille,
   {
-    /** Encombrement de l'objet véhicule (LDB 61) — `null` = ne se porte pas (généralement, diligence…). */
+    /** Encombrement propre du véhicule (LDB 61 ; MSRC 07 l.172-182) — `null` = ne se porte pas (généralement, diligence…). */
     enc: z.number().nullable().optional(),
     /** Chargement (EDOC 07 l.231-243) — Points d'Enc que la section bagages contient, véhicules terrestres
      *  uniquement. Champ parallèle à `ship.capacity` (même concept, facette `ship` inadaptée : ses autres
@@ -92,28 +95,24 @@ const doc = document(
     /** Passage payant (LDB 51 l.178-189). */
     travel: nommerChamps(z.strictObject({
       movement: z.number(),
-      medium: z.enum(['terrestre', 'fluvial', 'maritime']).optional(),
       draft: nommerChamps(z.strictObject({ montureId: z.string(), count: z.number() }), { montureId: { label: "monture" }, count: { label: "nombre" } }).optional(),
       classes: z.array(vehicleTravelClassSchema),
-    }), { movement: { label: "Mouvement" }, medium: { label: "milieu" }, draft: { label: "attelage" }, classes: { label: "classes" } }).optional(),
+    }), { movement: { label: "Mouvement" }, draft: { label: "attelage" }, classes: { label: "classes" } }).optional(),
+    /** Les voies du véhicule, la première hors d'un trajet et pour son quai ; `m` et `lengthM` : le Mouvement et la
+     *  longueur que la voie lui fixe. Elles n'en interdisent aucune. MSRC 07 l.172-182 ; MDG 13 l.9 */
+    voies: z.array(voieDuVehiculeSchema).min(1),
+    /** Les propulsions de conception, de la préférée à la dernière. MDG 12 l.131-133 ; MDG 13 l.17-19 */
+    propulsions: z.array(profilDePropulsionSchema).min(1).optional(),
+    stations: z.array(stationDuVehiculeSchema).min(1).optional(),
     /** Facette COQUE (entité à PV, `bodyShape` toujours `'vehicule'` dans les 22 entrées observées). */
     hull: nommerChamps(z.strictObject({
       char: nommerChamps(z.strictObject({ endurance: z.number(), B: z.number() }), { endurance: { label: "Endurance" }, B: { label: "Blessures" } }),
       bodyShape: z.literal('vehicule'),
-      propulsion: z.enum(['terrestre', 'fluvial', 'maritime']),
       /** Côté N de l'empreinte de grille N×N (`footprintN`, `src/noyau/monde/footprint.ts`) ; absent = 1. */
       footprint: z.number().int().positive().optional(),
-      /** Table de Localisation des coups (`tableDeLocalisationDeNavire`, `src/noyau/tablesDeLocalisation.ts`) — vocabulaire
-       *  FERMÉ : une coquille d'authoring résoudrait sinon la coque fluviale sur la table maritime.
-       *  Absent/`null` = `navire` (MDG 13) ; `navire-fluvial` = MSRC 7. */
-      locationTable: z.enum(['navire', 'navire-fluvial']).nullable().optional(),
-      /** Jeu de tables de Critiques (`jeuDeCritiquesParId`, `src/data/schemas/catalogue/shipCriticals.ts`) — MÊME vocabulaire
-       *  FERMÉ que `locationTable`, et pour la même raison : les deux jeux chargés sont
-       *  `ship-criticals` (MDG 13) et `river-criticals` (MSRC 5). Absent/`null` = `ship-criticals`. */
-      criticalTable: z.enum(['ship-criticals', 'river-criticals']).nullable().optional(),
       /** AA 10 l.23 ; AA 10 l.28-39 */
       couvertPenalty: couvertDifficultySchema.optional(),
-    }), { char: { label: "caractéristiques" }, bodyShape: { label: "forme" }, propulsion: { label: "propulsion" }, footprint: { label: "emprise" }, locationTable: { label: "table de Localisation" }, criticalTable: { label: "table de Critiques" }, couvertPenalty: { label: 'Pénalité de Couvert' } }).optional(),
+    }), { char: { label: "caractéristiques" }, bodyShape: { label: "forme" }, footprint: { label: "emprise" }, couvertPenalty: { label: 'Pénalité de Couvert' } }).optional(),
     /** Facette NAVIRE (profil naval MDG 12). */
     ship: nommerChamps(z.strictObject({
       crew: z.number(),
@@ -124,15 +123,9 @@ const doc = document(
        *  Taille, et le refus se pose ICI plutôt qu'au tirage. Mesuré 2026-09-02 : les 20 navires de
        *  `vehicles.json` sont entiers, de 3 à 130 m. */
       lengthM: z.number().int().min(1),
-      /** MSRC 07 l.172-182. */
-      fluvialLengthM: z.number().int().positive().optional(),
-      fluvialMovement: z.number().positive().optional(),
-      fluvialEnc: z.number().positive().optional(),
       capacity: z.number(),
-      sail: profilDeVoileSchema.optional(),
-      oars: profilDePropulsionSchema.optional(),
       traits: z.array(navalTraitRefSchema),
-    }), { crew: { label: "équipage" }, manoeuvre: { label: "manœuvre" }, lengthM: { label: "longueur maritime en mètres" }, fluvialLengthM: { label: "Longueur fluviale en mètres" }, fluvialMovement: { label: "Mouvement fluvial" }, fluvialEnc: { label: "Encombrement fluvial de la coque" }, capacity: { label: "capacité" }, sail: { label: "voile" }, oars: { label: "avirons" }, traits: { label: "Traits" } }).optional(),
+    }), { crew: { label: "équipage" }, manoeuvre: { label: "manœuvre" }, lengthM: { label: "longueur en mètres" }, capacity: { label: "capacité" }, traits: { label: "Traits" } }).optional(),
     /** PONTS d'un navire qu'on visite (#3686), une paire : une carte box-drawing par pont, du plus bas au plus haut, en cases du
      *  plan des scènes (`sceneMetresPerTile`), la proue à gauche, tribord en haut (`MOTS_DES_PONTS`,
      *  `grammaire/carte-ascii.ts`). La seule source de la forme des ponts : le plan de jeu
@@ -153,16 +146,19 @@ const doc = document(
     ...champsDesVues,
   },
   {
-    enc: { label: 'Encombrement (objet)', hint: 'Encombrement de l’objet véhicule — vide = ne se porte pas' },
+    enc: { label: 'Encombrement (objet)', hint: 'Encombrement propre du véhicule, vide : inconnu, ou il ne se porte pas' },
     chargement: {
       label: 'Chargement',
       hint: 'Points d’Encombrement que la section bagages contient (véhicules terrestres)',
     },
     purchase: { label: 'Facette Achat', hint: 'Prix, et Disponibilité quand le livre en imprime une' },
-    travel: { label: 'Facette Voyage', hint: 'Passage payant : vitesse et milieu du trajet, classes de passage' },
+    travel: { label: 'Facette Voyage', hint: 'Passage payant : vitesse du trajet, classes de passage' },
+    voies: { label: 'Voies', hint: 'Ce que le véhicule parcourt, la première hors d’un trajet et pour son quai ; Mouvement et longueur là où le livre les fixe', inverseCodex: true },
+    propulsions: { label: 'Propulsions', hint: 'Ce qui le meut, de la préférée à la dernière : Mouvement, équipage minimum, Spécialisation', inverseCodex: true },
+    stations: { label: 'Stations', hint: 'Où l’on se tient à son bord, et combien y tiennent ; vide : sans limite', inverseCodex: true },
     hull: {
       label: 'Facette Coque',
-      hint: 'Profil à PV de la coque : Endurance et Blessures, propulsion/gréement et Traits',
+      hint: 'Profil à PV de la coque : Endurance et Blessures, emprise et couvert',
     },
     ship: { label: 'Facette Navire', hint: 'Équipage, manœuvrabilité, longueur et capacité du profil naval' },
     ponts: { label: 'Ponts', hint: 'Les cartes box-drawing des ponts, du plus bas au plus haut, puis la hauteur au-dessus de la flottaison de chaque glyphe de case' },
@@ -184,11 +180,8 @@ const doc = document(
     espace: { marqueurs: ['ship'] },
     /** MDG 12 l.131, l.195-199, l.311 */
     affinerEntree: (entree) =>
-      entree.superRefine((v, ctx) => {
-        const { id, ship: navire, ponts, dessins, vues, sommetDesVues, hull, amenagement } = v as { id: string; ship?: {
-          sail?: unknown; oars?: unknown;
-          fluvialLengthM?: number; fluvialMovement?: number; fluvialEnc?: number;
-        }; ponts?: [string[], Record<string, number>]; dessins?: Partial<Record<'S' | 'N', string>>; vues?: Partial<Record<'S' | 'N', string>>; sommetDesVues?: number; hull?: { footprint?: number }; amenagement?: Amenagement };
+      affinerAvecCatalogues(entree.superRefine((v, ctx) => {
+        const { id, ship: navire, propulsions, voies, stations, ponts, dessins, vues, sommetDesVues, hull, amenagement } = v as { id: string; ship?: unknown; propulsions?: unknown; voies: { voie: { id: string } }[]; stations?: { station: { id: string } }[]; ponts?: [string[], Record<string, number>]; dessins?: Partial<Record<'S' | 'N', string>>; vues?: Partial<Record<'S' | 'N', string>>; sommetDesVues?: number; hull?: { footprint?: number }; amenagement?: Amenagement };
         if (amenagement && !ponts) ctx.addIssue({ code: 'custom', path: ['amenagement'], message: `${id} : un aménagement sans ponts` });
         else if (amenagement && ponts)
           for (const { chemin, message } of fautesDeLAmenagement(amenagement, ponts)) ctx.addIssue({ code: 'custom', path: ['amenagement', ...chemin], message: `${id} : ${message}` });
@@ -202,19 +195,26 @@ const doc = document(
           }
         }
         refuserLesVues({ id, vues, sommetDesVues }, hull?.footprint ?? 1, ctx);
-        if (!navire) return;
-        if (!navire.sail && !navire.oars) {
-          ctx.addIssue({ code: 'custom', path: ['ship', 'sail'], message: `${id} : navire sans propulsion — Voiles ou Avirons requis` });
-        }
-        const champsFluviaux = ['fluvialLengthM', 'fluvialMovement', 'fluvialEnc'] as const;
-        const renseigne = champsFluviaux.some((champ) => navire[champ] !== undefined);
-        const manquant = champsFluviaux.find((champ) => navire[champ] === undefined);
-        if (renseigne && manquant) {
-          ctx.addIssue({
-            code: 'custom', path: ['ship', manquant],
-            message: 'Le gabarit fluvial requiert une longueur, un Mouvement et un Encombrement.',
+        if (navire && !propulsions) ctx.addIssue({ code: 'custom', path: ['propulsions'], message: `${id} : navire sans propulsion` });
+        voies.forEach(({ voie }, i) => {
+          if (voies.findIndex((w) => w.voie.id === voie.id) !== i) ctx.addIssue({ code: 'custom', path: ['voies', i, 'voie'], message: `${id} : la voie « ${voie.id} » est répétée` });
+        });
+        stations?.forEach(({ station }, i) => {
+          if (stations.findIndex((w) => w.station.id === station.id) !== i) ctx.addIssue({ code: 'custom', path: ['stations', i, 'station'], message: `${id} : la station « ${station.id} » est répétée` });
+        });
+      }), (lire) => {
+        const cat = lire.catalogueLu('propulsion');
+        const competences = lire.specialisations('skill');
+        return (v, ctx) => {
+          const { id, propulsions } = v as { id: string; propulsions?: { propulsion: { id: string }; spec?: string }[] };
+          propulsions?.forEach(({ propulsion, spec }, i) => {
+            if (propulsions.findIndex((p) => p.propulsion.id === propulsion.id) !== i) ctx.addIssue({ code: 'custom', path: ['propulsions', i, 'propulsion'], message: `${id} : la propulsion « ${propulsion.id} » est répétée` });
+            // MDG 13 l.18 ; LDB 09 l.571
+            const competence = entreeDe('propulsions', propulsion.id, cat())?.competence;
+            if (spec === undefined && competence && competence.spec === undefined && competences.estSpecialisable(competence.id))
+              ctx.addIssue({ code: 'custom', path: ['propulsions', i, 'spec'], message: `${id} : la propulsion « ${propulsion.id} » exige la Spécialisation de sa Compétence` });
           });
-        }
+        };
       }),
   },
 );

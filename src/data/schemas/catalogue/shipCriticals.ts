@@ -21,12 +21,12 @@ export type CrewTarget = ShipCrewHit['crewTarget'];
 export type ShipCritKey = Exclude<ShipLocation, 'equipage'>;
 
 /** Table de hauteur de chute (« Tomber du gréement », `MDG 13 l.684-688`) — la cible de l'op `fall`
- *  (`{ hauteur: { table } }`) ; ses bandes lisent la hauteur PAR CLÉ de station (`ship-stations.json`). */
+ *  (`{ hauteur: { table } }`) ; ses bandes lisent la hauteur PAR CLÉ de station (`stations.json`). */
 type FallHeightTable = CritiquesMaritimes['tablesDeChute'][number];
 
 export interface ShipCritSet {
   die: DeDeTable | null;
-  /** id STABLE du jeu — la valeur que porte `hull.criticalTable`. */
+  /** id STABLE du jeu — la valeur que nomme une voie (`voies-de-deplacement.json`, `criticalTable`). */
   id: string;
   /** Fichier du jeu, racine de l'espace de ses tables (`categorieDeLaNiche`), lié par le type au `file`
    *  de son def. */

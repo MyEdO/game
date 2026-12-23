@@ -224,6 +224,10 @@ function clesDesAttaques(attaques: CreatureAttack[]): CreatureAttack[] {
 export const attaqueDeCle = (traits: TraitList, cle: string, cat: Catalogue = catalogueDuProcessus()): CreatureAttack | undefined =>
   creatureAttacks(traits, cat).find((a) => a.cle === cle);
 
+/** L'Avantage que débite `def` sur `elan` dépensable : tout en mode `tout`, son prix sinon. LDB 85 l.170, l.282 */
+export const prixSurLElan = (def: Pick<ManeuverDef, 'coutEnAvantage' | 'modeDAvantage'>, elan: number): number =>
+  (def.modeDAvantage === 'tout' ? elan : def.coutEnAvantage);
+
 /** Attaque d'une manœuvre ouverte par l'écart de Taille (`ecartDeTailleMin`) : aucun trait ne la porte,
  *  aucune instance n'en module l'Indice. LDB 85 l.387 ; LDB 85 l.344 */
 function attaqueDEcart(def: ManeuverDef): CreatureAttack {
@@ -240,9 +244,9 @@ export function attaquesNaturelles(traits: TraitList, cat: Catalogue = catalogue
   return [...creatureAttacks(traits, cat), ...collectionDuCatalogue('maneuvers', cat).filter((d) => d.ecartDeTailleMin != null).map(attaqueDEcart)];
 }
 
-/** L'attaque naturelle `kind` de la liste unique (`attaquesNaturelles`). */
-export const attaqueNaturelle = (traits: TraitList, kind: string, cat: Catalogue = catalogueDuProcessus()): CreatureAttack | undefined =>
-  attaquesNaturelles(traits, cat).find((a) => a.kind === kind);
+/** L'attaque naturelle de la manœuvre `maneuverId` dans la liste unique (`attaquesNaturelles`). */
+export const attaqueNaturelle = (traits: TraitList, maneuverId: string, cat: Catalogue = catalogueDuProcessus()): CreatureAttack | undefined =>
+  attaquesNaturelles(traits, cat).find((a) => a.def.id === maneuverId);
 
 /** LDB 85 l.405 ; #1765 */
 export function armeDesTentacules(c: Pick<Combatant, 'weapons'>, a: CreatureAttack): Weapon | undefined {
@@ -255,14 +259,9 @@ export function armeDesTentacules(c: Pick<Combatant, 'weapons'>, a: CreatureAtta
 // Capacités SUR SOI (ciblage:'soi') — transformation/mue/auto-buff octroyées par un trait
 // ---------------------------------------------------------------------------
 
-/** Manœuvres SUR SOI (`ciblage:'soi'`) octroyées par les traits de `c` (Métamorphose humain↔hybride de
- *  l'Enfant d'Ulric…). SÉPARÉ de `creatureAttacks` (orienté attaque : une manœuvre par trait). PUR. */
-export function selfManeuversOf(c: Combatant, cat: Catalogue = catalogueDuProcessus()): ManeuverDef[] {
-  const out: ManeuverDef[] = [];
-  for (const tr of c.traits ?? [])
-    for (const r of entreeDe('traits', tr.id, cat)?.grantsManeuvers ?? []) {
-      const def = entreeDe('maneuvers', r.id, cat);
-      if (def?.ciblage === 'soi') out.push(def);
-    }
-  return out;
+/** Manœuvres SUR SOI (`ciblage:'soi'`) octroyées par `traits` (Métamorphose humain↔hybride de
+ *  l'Enfant d'Ulric…), chacune une fois. SÉPARÉ de `creatureAttacks` (orienté attaque : une manœuvre par trait). PUR. */
+export function selfManeuversOf(traits: TraitList, cat: Catalogue = catalogueDuProcessus()): ManeuverDef[] {
+  const ids = new Set(traits.flatMap((tr) => (entreeDe('traits', tr.id, cat)?.grantsManeuvers ?? []).map((r) => r.id)));
+  return [...ids].flatMap((id) => entreeDe('maneuvers', id, cat) ?? []).filter((def) => def.ciblage === 'soi');
 }

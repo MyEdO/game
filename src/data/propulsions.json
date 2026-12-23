@@ -1,0 +1,76 @@
+[
+  {
+    "id": "voile",
+    "type": "propulsions",
+    "label": "Voile",
+    "icon": "voyage/navire-a-voile",
+    "source": {
+      "book": "mer-des-griffes",
+      "page": 103,
+      "note": "MDG 13 l.17-18, l.62, l.99-106"
+    },
+    "competence": {
+      "id": "voile"
+    },
+    "vent": "voiles",
+    "colonne": "voile",
+    "localisations": [
+      "greement"
+    ],
+    "forcerLeRythme": [
+      {
+        "bonusM": 1,
+        "difficulty": "tresDifficile"
+      }
+    ],
+    "periodeDeTravail": 8
+  },
+  {
+    "id": "avirons",
+    "type": "propulsions",
+    "label": "Avirons",
+    "icon": "voyage/barge",
+    "source": {
+      "book": "mer-des-griffes",
+      "page": 103,
+      "note": "MDG 13 l.19, l.62, l.99-106"
+    },
+    "competence": {
+      "id": "ramer"
+    },
+    "vent": "autres",
+    "colonne": "avirons",
+    "localisations": [
+      "avirons"
+    ],
+    "forcerLeRythme": [
+      {
+        "bonusM": 1,
+        "difficulty": "difficile"
+      },
+      {
+        "bonusM": 2,
+        "difficulty": "tresDifficile"
+      }
+    ],
+    "periodeDeTravail": 2
+  },
+  {
+    "id": "vapeur",
+    "type": "propulsions",
+    "label": "Vapeur",
+    "icon": "feu/flamme",
+    "source": {
+      "book": "mer-des-griffes",
+      "page": 99,
+      "note": "MDG 12 l.311 ; MSRC 12 l.255"
+    },
+    "maison": "MDG 13 l.573-582 n'imprime que trois colonnes de Localisation (Avirons, Voile, Avirons et Voile) : un bateau que seule la vapeur meut lit la colonne Avirons, celle d'un bateau sans gréement. #7491",
+    "competence": {
+      "id": "metier",
+      "spec": "ingenieur"
+    },
+    "colonne": "avirons",
+    "localisations": []
+  }
+]

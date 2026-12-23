@@ -52,7 +52,7 @@ import type {
   RollBreakdown,
   RollMask,
 } from '../engine/combat';
-import type { AttackKind, ManoeuvreComposee } from '../engine/creatureAttacks';
+import type { ManoeuvreComposee } from '../engine/creatureAttacks';
 import type { CauseCoupCritique, CriticalResolved, OrigineCritique } from '../engine/critical';
 import type { Maladresse } from '../engine/oups';
 import type { IssueDeTest } from '../engine/issueDeTest';
@@ -72,7 +72,7 @@ import type { PlayerText } from '../i18n/playerText';
 import type { Money } from '../engine/money';
 import type { AidantPossible, SupportDetail, TestDesigne } from '../engine/skills';
 import type { Id, RefDesignee } from '../data/schemas/grammaire/ref';
-import type { Prix, SujetDuJet } from '../data/schemas/grammaire/mecanique';
+import type { CoutChiffre, Prix, SujetDuJet } from '../data/schemas/grammaire/mecanique';
 import type { TestNomme } from '../engine/reglesChiffrees';
 import type { GenreDeCascade, IssueDeTestEtendu, RegleDeSucces } from './tablesPosees';
 import type { MenaceId } from '../engine/menace';
@@ -431,10 +431,10 @@ export type PendingAttack = {
   dualMode?: boolean;
   /** Cette attaque EST la 2ᵉ frappe (off-hand) d'un Maniement de deux armes : jet imposé, pas de relance. */
   dualSecond?: boolean;
-  /** Attaque GRATUITE de créature de mêlée (Morsure/Attaque caudale/Tentacules/Piétinement — trait ou
+  /** L'id de la manœuvre que joue une attaque GRATUITE de créature de mêlée (Morsure/Attaque caudale/Tentacules/Piétinement — trait ou
    *  Taille d'une créature qu'un héros joue) : ne consomme pas l'Action ; effets onHit propres à la
    *  manœuvre appliqués à la confirmation (cf. jetValider('attaque')). Plafond par tour : `plafondParTour`. */
-  freeKind?: AttackKind;
+  freeManeuverId?: string;
   /** Réaction de Porte-Bouclier déclarée par le défenseur SURFACÉ (`AA 13 l.84`) : la fenêtre de défense
    *  la rend ici avec le résultat opposé, et la résolution du coup (`combatSlice.resoudreLeCoup`) la verse dans la
    *  `SuiteDeCoup`. */
@@ -507,7 +507,7 @@ export interface ShipManeuverParticipant extends RollParticipant {
   essential: boolean;
   /** Marin déjà engagé dans un AUTRE Test d'équipage ce Round → cumul à +2 crans de Difficulté (Manque de bras, l.53). */
   cumul?: boolean;
-  /** Compétence de Navigation du navire (`propulsionDuNavire().competence`), posée à la construction :
+  /** Compétence de Navigation du navire (`navigationDuNavire`), posée à la construction :
    *  spécialise la Compétence du rôle (`competencesDuRole`, MDG 13 l.18-19). */
   navigation: RefDesignee;
   /** Sens NARRATIVEMENT sollicité par CE Test précis (ex. Vigie du phare, MDG 13 l.337 — visuel), posé
@@ -897,9 +897,9 @@ export interface SuiteDeCoup {
   /** L'attaquant lâche la cible une fois le coup appliqué : la Langue préhensile relâche après l'Attaque gratuite du Trait
    *  Arme. LDB 85 l.213 ; CRB 115 l.328 */
   lacherLaCible?: true;
-  /** La NATURE de la gratuite (clé de `maneuverEffectsOf`) dont les effets attendent la touche — propre
+  /** L'id de la gratuite (`attaqueNaturelle`) dont les effets attendent la touche — propre
    *  au coup principal, jamais portée par un maillon. */
-  manoeuvre?: { kind: string };
+  manoeuvre?: { id: string };
   /** Les gratuites `onHit` du coup PRINCIPAL (Assaut féroce, LDB 10 l.72), jouées sur la touche RÉELLE. */
   gratuitesALaTouche?: boolean;
   /** L'enchaînement d'après CE coup — DÉCLARÉ par le site d'origine, jamais déduit à la reprise. */
@@ -1746,7 +1746,7 @@ export interface DesarmementEnSuspens {
  *  voyage dans le `meta`, exécutée par l'applier — un Flow est pur-donnée, donc sérialisable). */
 export interface CascadeStepMeta {
   [key: string]: number | string | boolean | string[] | ModLine[] | LigneDeDR[] | Flow | GameOp[] | OpsCtxPorte | Cloture[]
-    | OpposedFreeze | FreeAttackFreeze | BladeTrapFreeze | ManeuverDefenseFreeze | IdentitesDuChoix | EffectSource
+    | OpposedFreeze | CoutChiffre | FreeAttackFreeze | BladeTrapFreeze | ManeuverDefenseFreeze | IdentitesDuChoix | EffectSource
     | PendingHeal | PendingSurgery
     | import('./verdictsDInterlude').CibleDeDressage | import('./restFlow').RepriseDuRepos | import('../engine/rest').JourneeVecue | import('./recolte').EtatDeRecolte | import('./recolte').Chasse | Pick<import('./sites').EtatDuSite, 'closes' | 'vague' | 'voieLibre' | 'jour'> | ColonnesDeMutation
     | readonly import('./bourseFlow').ObjetsDuPrix[] | readonly import('./etatsDesLieux').FretDuPrix[]
@@ -1919,8 +1919,8 @@ export interface CascadeStepMeta {
   /** Le vote d'une série `volontaireDeFlux` est unanime : sa dernière étape joue `choiceYes` si tous ont dit oui,
    *  `choiceNo` sinon ; absent, la feuille `choiceYes` se joue sur chacun de ceux qui ont dit oui. ADE3 09 l.139 */
   flowUnanime?: true;
-  /** Coût d'Avantage d'une étape `choixDeclenche` (dépensé sur OUI si payable) — absent = gratuit. */
-  coutEnAvantage?: number;
+  /** Coût d'une étape `choixDeclenche` (dépensé sur OUI si payable) — absent = gratuit. */
+  cout?: CoutChiffre;
   /** Prix du OUI d'une étape `choixDeFlux` ou `choixDeclenche`, résolu à l'offre en sous de cuivre, ses objets, son fret
    *  et son payeur, le décideur de l'étape pour un payeur `heros` : débité avant sa branche (`prixDeLEtape`).
    *  MyEdO/game#5468 ; MyEdO/game#5480 */

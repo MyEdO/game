@@ -136,7 +136,7 @@ import type * as disponibiliteDef from './schemas/defs/disponibilite';
 import type * as navalPortsDef from './schemas/defs/naval-ports';
 import type * as navalTraitsDef from './schemas/defs/naval-traits';
 import type * as lieuxServicesDef from './schemas/defs/lieux-services';
-import type * as shipStationsDef from './schemas/defs/ship-stations';
+import type * as stationsDef from './schemas/defs/stations';
 import type * as crewRolesDef from './schemas/defs/crew-roles';
 import type * as groupsDef from './schemas/defs/groups';
 import type * as weaponGroupsDef from './schemas/defs/weaponGroups';
@@ -151,6 +151,8 @@ import type * as locationsDef from './schemas/defs/locations';
 import type * as factionsDef from './schemas/defs/factions';
 import type * as milieuxDef from './schemas/defs/milieux';
 import type * as lisieresDef from './schemas/defs/lisieres';
+import type * as propulsionsDef from './schemas/defs/propulsions';
+import type * as voiesDeDeplacementDef from './schemas/defs/voies-de-deplacement';
 import type * as profilsDeVoyageDef from './schemas/defs/profils-de-voyage';
 import type * as croissancesDef from './schemas/defs/croissances';
 import type * as jaugesDef from './schemas/defs/jauges';
@@ -238,7 +240,7 @@ import lieuxServicesJson from './lieux-services.json';
 import seaShantiesJson from './sea-shanties.json';
 import crewRolesJson from './crew-roles.json';
 import crewTestTypesJson from './crew-test-types.json';
-import shipStationsJson from './ship-stations.json';
+import stationsJson from './stations.json';
 import weaponGroupsJson from './weaponGroups.json';
 import qualitySubtypesJson from './qualitySubtypes.json';
 import qualityTypesJson from './qualityTypes.json';
@@ -270,6 +272,8 @@ import astrologyJson from './astrology.json';
 import locationsJson from './locations.json';
 import factionsJson from './factions.json';
 import milieuxJson from './milieux.json';
+import propulsionsJson from './propulsions.json';
+import voiesDeDeplacementJson from './voies-de-deplacement.json';
 import lisieresJson from './lisieres.json';
 import profilsDeVoyageJson from './profils-de-voyage.json';
 import croissancesJson from './croissances.json';
@@ -456,6 +460,7 @@ const STAKE_ENTRY_POOLS = {
   profilsDeVoyage: (id) => profilsDeVoyage.some((p) => p.id === id),
   // La règle optionnelle qui inflige l'effet (source `regleOptionnelle`) : sa fiche porte la règle.
   reglesOptionnelles: (id) => OPTIONAL_RULES.some((r) => r.id === id),
+  stations: (id) => !!findStation(id),
   // La sorte d'établissement dont l'offre porte le Test : le foyer de son enjeu. MyEdO/game#7472
   lieuxServices: (id) => lieuxServices.some((s) => s.id === id),
 } satisfies Record<CategorieNommeeAPool, PoolDEntrees>;
@@ -964,13 +969,12 @@ export type CrewRoleData = EntreeDe<typeof crewRolesDef>;
 /** Type de Test d'équipage — MDG 14. Sa `rule` ADRESSE le passage MDG 14 (`cibleCodex`) ; l'ENJEU AFFICHÉ
  *  est le descripteur d'EFFET du `kind` joué (`stakes.json`, cascade `voyage`, `voyageStakeRef`). */
 export type CrewTestTypeData = DatasetDe<typeof crewTestTypesDef>['types'][number];
-/** PRÉSENCE à bord que les livres NOMMENT (`ship-stations.json`) — seule cible de
- *  `ShipCrewHit.crewTarget.stations` et de l'épinglage `Combatant.shipStation`. `requiresTrait` gate
- *  la station sur un Trait naval de la coque (`cale` — MSRC 07 l.94 ; `nid-de-pie` — MDG 12 l.299). */
-export type ShipStationData = EntreeDe<typeof shipStationsDef>;
-export const shipStations = datasetDe<typeof shipStationsDef>(shipStationsJson);
-const stationParId = indexParId('shipStations', shipStations);
-export const findShipStation: (id: string) => ShipStationData | undefined = stationParId;
+/** Station à bord d'un véhicule (`stations.json`) : cible de `ShipCrewHit.crewTarget.stations`, de
+ *  `vehicles.json › stations` et de `Combatant.station`. */
+export type StationData = EntreeDe<typeof stationsDef>;
+export const stations = datasetDe<typeof stationsDef>(stationsJson);
+const stationParId = indexParId('stations', stations);
+export const findStation: (id: string) => StationData | undefined = stationParId;
 export const crewRoles = datasetDe<typeof crewRolesDef>(crewRolesJson);
 const roleEquipageParId = indexParId('crewRoles', crewRoles);
 export const findCrewRoleById: (id: string) => CrewRoleData | undefined = roleEquipageParId;
@@ -1122,6 +1126,10 @@ export const locations: LocationData[] = datasetDe<typeof locationsDef>(location
 export const factions = datasetDe<typeof factionsDef>(factionsJson);
 /** Les milieux où poussent herbes et ingrédients (`milieux.json`, MyEdO/game#5491). */
 export const milieux = datasetDe<typeof milieuxDef>(milieuxJson);
+/** Ce qui meut un véhicule (`propulsions.json`, #7491). */
+export const propulsions = datasetDe<typeof propulsionsDef>(propulsionsJson);
+/** Ce qui porte un trajet et une coque (`voies-de-deplacement.json`, #7491). */
+export const voiesDeDeplacement = datasetDe<typeof voiesDeDeplacementDef>(voiesDeDeplacementJson);
 /** Les lisières qu'une scène déclare autour de sa zone jouable (`lisieres.json`, MyEdO/game#6459). */
 export const lisieres = datasetDe<typeof lisieresDef>(lisieresJson);
 /** Les profils du voyage par Étapes (`profils-de-voyage.json`, MyEdO/game#6498). */

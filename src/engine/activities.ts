@@ -34,6 +34,8 @@ import {
 import { issueDeTest, type IssueDeTest } from './issueDeTest';
 import { getTestPolicy } from './testPolicy';
 import type { TrappingData } from '../data/schemas/trappings.types';
+import { sommeTiree } from './possessionGrants';
+import type { Somme } from '../data';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { collectionDuCatalogue, entreeDe, entreeDeLEdition, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 import { poolDeSpecs, specCatalogOf } from '../data/schemas/catalogue/ids';
@@ -52,7 +54,7 @@ import {
 } from './careerSlots';
 import { contexteDeCarriere, coutDuTalent, coutDeLAugmentation, inCareerChar, type CibleDAugmentation } from './advancement';
 import { cleDeProgression, modeleDe } from './modeleDeProgression';
-import { competenceEnCarriere, talentEnCarriere } from './talentEffects';
+import { competenceEnCarriere, talentEnCarriere, talentsVendusParListe } from './talentEffects';
 import { CHAR_KEYS, DIFFICULTE_PAR_DEFAUT } from './types';
 import { isTradable } from './disponibilite';
 import { catalogEntryOf, unitIdsOfKind } from './articles';
@@ -875,7 +877,7 @@ export interface LearnOption {
 }
 
 /** Talents apprenables par Apprentissage hors carrière : ni offerts par la Carrière jusqu'au Niveau atteint (eux
- *  s'achètent par l'Avancement), ni au Maxi (`talentMaxReached`), ni déjà pris quand le modèle n'enseigne que le premier
+ *  s'achètent par l'Avancement), ni vendus par une liste (`talentsVendusParListe`), ni au Maxi (`talentMaxReached`), ni déjà pris quand le modèle n'enseigne que le premier
  *  niveau, ni à spécialisation (`LearnOption` ne porte aucune spec, l'achat ne produirait pas l'identité
  *  `(talentId, spec)` que lit `arcaneDomainGate`). LDB 23 l.68 ; CRB 048 l.224 */
 export function learnableTalents(hero: Combatant, cat: Catalogue = catalogueDuProcessus()): LearnOption[] {
@@ -904,7 +906,9 @@ function learnOptionWith(hero: Combatant, cat: Catalogue): (t: EntreeDuDataset<'
   const slots = talentSlotsUpTo(ligneDuHeros(hero, hero.career ?? '', cat), hero.careerLevel ?? 1, cat);
   const desig = designationsFor(hero, hero.career ?? '', cat);
   const edition = cleDeProgression(hero);
+  const vendus = talentsVendusParListe(cat);
   return (t) => {
+    if (vendus.has(t.id)) return undefined;
     if (!entreeDeLEdition(t, collectionDuCatalogue('talents', cat), edition, cat)) return undefined;
     if (specCatalogOf(t, cat).length > 0) return undefined; // pas de sélecteur de spec dans ce catalogue
     if (talentEnCarriere(hero, slots, desig, t.id, undefined, undefined, cat) != null) return undefined; // de carrière → Avancement
@@ -953,9 +957,10 @@ export function orderCatalog(cat: Catalogue = catalogueDuProcessus()): { id: str
     .sort((a, b) => a.priceBrass - b.priceBrass);
 }
 
-/** Revenus d'une semaine de travail par Statut, `pct` pour cent du tirage, arrondis à l'inférieur. LDB 08 l.105-120 ;
- *  CRB 048 l.145-153 */
-export function statusIncome(tier: StatusTier, standing: number, rng: RNG, pct = 100): Money {
+/** Revenus d'une semaine de travail par Statut, `pct` pour cent du tirage, que grossissent les `sommes` des métiers
+ *  illégaux, arrondis à l'inférieur. LDB 08 l.105-120 ; LDB 10 l.291-298 ; CRB 048 l.145-153 */
+export function statusIncome(tier: StatusTier, standing: number, rng: RNG, pct = 100, sommes: readonly Somme[] = []): Money {
   const { de, unite } = gainDeStatut(tier, standing);
-  return fromBrass(Math.floor((toBrass(enPieces(unite, rollDice(de, rng))) * pct) / 100));
+  const tirage = sommes.reduce((n, s) => n + toBrass(sommeTiree(s, rng)), toBrass(enPieces(unite, rollDice(de, rng))));
+  return fromBrass(Math.floor((tirage * pct) / 100));
 }

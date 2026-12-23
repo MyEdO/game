@@ -545,7 +545,7 @@ describe('gesteDuRepos et gesteDeLaisserPasserLeTemps — la nuit et le jour qui
         { id: lieuDeTest('pa'), label: 'A', pos: { x: 20, y: 50 }, scene: { id: 'hospice' } },
         { id: lieuDeTest('pb'), label: 'B', pos: { x: 70, y: 40 }, scene: { id: 'place' } },
       ],
-      routes: [{ id: 'r1', a: { id: lieuDeTest('pa') }, b: { id: lieuDeTest('pb') }, km, modes: [mode], perilDie: 0, ...(mode === 'mer' ? { sea: true, seaHeading: 'est' as const } : {}) }],
+      routes: [{ id: 'r1', a: { id: lieuDeTest('pa') }, b: { id: lieuDeTest('pb') }, km, modes: [mode], perilDie: 0, ...(mode === 'mer' ? { voie: { id: 'maritime' as const }, seaHeading: 'est' as const } : {}) }],
     };
     banc.setState({ party });
     banc.getState().chargerLeProjet({ scenes: [place, { ...hospice, entities: [...hospice.entities, soeur(true)] }], entryId: entree, worldMap: carte, projet: null });

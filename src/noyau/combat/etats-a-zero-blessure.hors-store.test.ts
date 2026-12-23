@@ -86,7 +86,7 @@ describe('#4911 — les États posés à 0 Blessure sont dits', () => {
 
   it('chute : le fait de la chute, puis la perte réelle, puis les faits de ses États, une fois chacun (LDB 15 l.80, l.84 ; MDG 13 l.684)', () => {
     const g = gobelinSaignant();
-    g.shipStation = 'greement' as never;
+    g.station = 'greement' as never;
     const coque = combattantDeTest({ id: 'hull', bodyShape: 'vehicule', creatureId: 'bateau-de-patrouille', upgrades: [{ id: 'nid-de-pie' }] });
     const des = new Map([[cleDeDe(0, 'hauteur'), 6], [cleDeDe(0, 'degats'), 9]]);
     expect(applyOps(g, [{ op: 'fall', hauteur: { table: { id: 'tomberDuGreement' } } } as never], { auteurId: null, idNeuf: idsDeTest, rng: desDuTest, hull: coque, des }).map(donneeDe))

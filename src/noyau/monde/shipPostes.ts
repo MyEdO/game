@@ -4,11 +4,13 @@
  * (`rechargeDuTour`, `armeDeLaRecharge`, `dechargerApresUsage`). Le côté de montage est un `FireArc` (`fireArc.ts`).
  */
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
+import type { StationData } from '../../data';
 import { entreeDe, type Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { inFireArc } from './fireArc';
 import { mannedPosteWeapon, loadWeapon, lacherLArme, selectedAmmo, unloadWeapon, weaponWithAmmo, type TrappingResolver } from '../../engine/items';
 import { hasWeaponGroupSkill } from '../../engine/combat';
-import { exposedCrew } from '../../engine/shipCritical';
+import { hullNavalTraits } from '../../engine/navalTraits';
+import { exposedCrew, stationOuverte } from '../../engine/shipCritical';
 import { canTakeAction, isOutOfAction } from '../../engine/conditions';
 import { aRecharger, loadRegister } from '../../engine/weaponLoad';
 import { actionsDeRecharge } from '../../engine/combatFeatures/dispatch';
@@ -113,8 +115,26 @@ export function emettreLaFormation(deplaces: readonly { mobile: Combatant; depar
 
 /** Le Combattant-coque dont l'équipage (`crewIds`) inclut `crewId`, parmi `combatants` — le SUPPORT naval du
  *  servant. KIND-AGNOSTIQUE (ne regarde pas le `kind` : héros/allié/ennemi indifférent). PUR. */
-export function shipOfCrew(combatants: Combatant[], crewId: string): Combatant | undefined {
+export function shipOfCrew<C extends Pick<Combatant, 'crewIds'>>(combatants: readonly C[], crewId: string): C | undefined {
   return combatants.find((c) => c.crewIds?.includes(crewId));
+}
+
+/** Ce qu'un corps, combattant ou personnage de scène, dit de son bord. */
+type CorpsABord = Pick<Combatant, 'id' | 'crewIds' | 'station' | 'creatureId' | 'upgrades'>;
+
+/** La station que `c` tient parmi `combatants` : la sienne, si le véhicule à bord duquel il est (`shipOfCrew`) l'ouvre
+ *  (`stationOuverte`). #7491 */
+export function stationTenue(combatants: readonly CorpsABord[], c: CorpsABord, cat: Catalogue = catalogueDuProcessus()): StationData | undefined {
+  if (!c.station) return undefined;
+  const bord = shipOfCrew(combatants, c.id);
+  return bord && stationOuverte(bord.creatureId, hullNavalTraits(bord, cat), c.station, cat) ? entreeDe('stations', c.station, cat) : undefined;
+}
+
+/** Le véhicule sans ponts à bord duquel `c` tient une station (`stationTenue`) : il porte `c`, qui partage sa case. #7491 */
+export function vehiculeDeBord<C extends CorpsABord>(combatants: readonly C[], c: CorpsABord, cat: Catalogue = catalogueDuProcessus()): C | undefined {
+  if (!stationTenue(combatants, c, cat)) return undefined;
+  const bord = shipOfCrew(combatants, c.id);
+  return bord && !entreeDe('vehicles', bord.creatureId, cat)?.ponts ? bord : undefined;
 }
 
 /** `c` est-il un PASSAGER au combat — un membre d'ÉQUIPAGE d'une coque présente, à l'échelle MER ? Le NAVIRE agit
@@ -295,7 +315,7 @@ export function assignCrewFormation(
  * COÏNCIDE avec celle de la coque (défaut de qui ne pose pas la formation à la main — aucune position
  * PROPRE authorée) est réparti en anneau (`assignCrewFormation`, formation d'interface #210) autour de l'empreinte
  * de la coque. Un servant à une position DISTINCTE de la coque (authorée à la main) n'est JAMAIS touché —
- * le placement d'AUTEUR prime toujours. Ne lit QUE `hull.postes[].crewIds` (postes terrestres, bélier/
+ * le placement d'AUTEUR prime toujours. Un servant qui tient une station à bord (`vehiculeDeBord`) y reste. Ne lit QUE `hull.postes[].crewIds` (postes terrestres, bélier/
  * baliste) — l'équipage de COQUE navale (`Combatant.crewIds`, MDG 14) est PASSAGER hors case propre,
  * hors du champ de cette fonction. Mute en place ; appelé une fois au spawn (`combatSlice.lancerLeCombat`).
  */
@@ -306,7 +326,7 @@ export function autoFormCrews(combatants: Combatant[], scene: Scene, facingOf?: 
       const crew = (poste.crewIds ?? [])
         .map((id) => combatants.find((c) => c.id === id))
         .filter((c): c is Combatant => !!c);
-      const unplaced = crew.filter((c) => c.pos && c.pos.x === hull.pos!.x && c.pos.y === hull.pos!.y);
+      const unplaced = crew.filter((c) => c.pos && c.pos.x === hull.pos!.x && c.pos.y === hull.pos!.y && !vehiculeDeBord(combatants, c));
       if (!unplaced.length) continue;
       const occupied = (p: Pt) => combatants.some((c) => c !== hull && !unplaced.includes(c) && c.pos && c.pos.x === p.x && c.pos.y === p.y);
       const slots = assignCrewFormation(hull, { side: poste.side, crewIds: unplaced.map((c) => c.id) }, scene, occupied, { heading: facingOf?.(hull) });

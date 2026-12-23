@@ -82,13 +82,17 @@ const REFUS_DU_MOBILE = {
   engage: 'doitSeDesengager',
   mouvementEpuise: 'mouvementEpuise',
   mouvementEntrelace: 'mouvementEntrelace',
-} as const satisfies Record<Exclude<RefusDuTour, 'combatFini' | 'designation' | 'sansActeur'>, RaisonDuRefus['motif']>;
+} as const satisfies Record<Exclude<RefusDuTour, 'combatFini' | 'designation' | 'sansActeur' | 'piedATerreRequis'>, RaisonDuRefus['motif']>;
+
+/** Le geste d'arête exige d'être à pied : ni monté, ni à bord. */
+const PIED_A_TERRE = { motif: 'piedATerreRequis', action: { id: 'pied-a-terre' } } as const satisfies RaisonDuRefus;
 
 function refusDuTour({ refus, mobile }: { refus: RefusDuTour; mobile?: Combatant }): RaisonDuRefus {
   switch (refus) {
     case 'combatFini': return { motif: 'combatTermine' };
     case 'designation': return { motif: 'actionArmee' };
     case 'sansActeur': return { motif: 'aucunActif' };
+    case 'piedATerreRequis': return PIED_A_TERRE;
     default: return { motif: REFUS_DU_MOBILE[refus], qui: nomDe(garanti(mobile, refus, 'mobile du tour refusé')) };
   }
 }
@@ -125,7 +129,7 @@ export function gesteDArete(s: Jeu): GesteOuvert | { refus: RaisonDuRefus } {
     : battle ? porteurDeCombat(s, battle) : { refus: { motif: 'niExplorationNiCombat' } };
   if ('refus' in v) return v;
   // LDB 14 l.179 ; CRB 032 l.53 ; #2205
-  if (isRider(v.mobile) || isMount(v.mobile)) return { refus: { motif: 'piedATerreRequis', action: { id: 'pied-a-terre' } } };
+  if (isRider(v.mobile) || isMount(v.mobile)) return { refus: PIED_A_TERRE };
   return { ...v, scene, battle };
 }
 

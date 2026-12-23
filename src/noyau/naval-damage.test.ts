@@ -23,7 +23,7 @@ const tick = (c: any) => fireConditionEffects(GET, c, 'onRoundEnd', { rng: makeR
 
 /** La Localisation que le d100 `de` tire sur le navire `vehicleId`, dans la table `table`. MDG 13 l.573-582 ; MSRC 07 l.48-58 */
 const localisation = (vehicleId: string, de: number, table?: string) => {
-  const id = tableDeLocalisationDeNavire(table, garanti(rigDuNavire(findVehicleById(vehicleId)!.ship!), vehicleId, 'gréement'));
+  const id = tableDeLocalisationDeNavire(table, garanti(rigDuNavire(findVehicleById(vehicleId)!), vehicleId, 'gréement'));
   return findTableEntry(garanti(tablesDeLocalisationDeNavire(catalogueDuProcessus()).get(id), id, 'table de Localisation').rows, de).id;
 };
 

@@ -1,13 +1,13 @@
 /** Un motif de zone, une voie d'eau ne désignent qu'un milieu (MyEdO/game#7466). */
 import { describe, expect, it } from 'vitest';
-import { catalogueDeTest } from '../catalogue/catalogueDeTest.testkit';
+import { catalogueDeTest, NAVIGATION_DE_TEST } from '../catalogue/catalogueDeTest.testkit';
 import { parserSousCatalogue } from '../catalogue/references';
 import { schema } from './milieux';
 
 const LIVRE = 'livre-des-milieux-de-test';
-const CAT = catalogueDeTest({ 'books.json': [{ id: LIVRE, type: 'books', label: 'Livre des milieux de test', abbr: 'LMI', language: null, folder: null }] });
+const CAT = catalogueDeTest({ ...NAVIGATION_DE_TEST, 'books.json': [{ id: LIVRE, type: 'books', label: 'Livre des milieux de test', abbr: 'LMI', language: null, folder: null }] });
 
-const milieu = (id: string, motif?: string, voie?: string) => ({ type: 'milieux', id, label: id, source: { book: LIVRE, page: 1 }, ...(motif && { motif }), ...(voie && { voie }) });
+const milieu = (id: string, motif?: string, voie?: string) => ({ type: 'milieux', id, label: id, source: { book: LIVRE, page: 1 }, ...(motif && { motif }), ...(voie && { voie: { id: voie } }) });
 const fautes = (...milieux: object[]) => (parserSousCatalogue(schema, milieux, CAT).error?.issues ?? []).map((i) => i.path.join('.'));
 
 describe('le motif d’un milieu (`milieux.json`)', () => {

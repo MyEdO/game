@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { findNavalTrait, findVehicleById, vehicles } from './index';
+import { findNavalTrait, findVehicleById, vehicles, voiesDeDeplacement } from './index';
 import { schema as schemaDesVehicules } from './schemas/defs/vehicles';
 import { vehicleCombatant } from '../engine/vehicle';
 import { installCost, rigDuNavire } from '../engine/shipBuild';
@@ -21,9 +21,9 @@ describe('Navires MDG (ch.12) — profils en donnée', () => {
     for (const s of ships) {
       expect(s.hull?.char.endurance).toBeGreaterThan(0);
       expect(s.hull?.char.B).toBeGreaterThan(0);
-      expect(['fluvial', 'maritime']).toContain(s.hull?.propulsion);
+      expect(['fluvial', 'maritime']).toContain(s.voies[0].voie.id);
       expect(s.ship!.crew).toBeGreaterThan(0);
-      expect(s.ship!.sail || s.ship!.oars).toBeTruthy(); // au moins un mode de propulsion
+      expect(s.propulsions!.length).toBeGreaterThan(0);
     }
   });
 
@@ -42,16 +42,17 @@ describe('Navires MDG (ch.12) — profils en donnée', () => {
     ['barge-fluviale', 20, 15, 8, 100],
     ['grande-barge', 30, 25, 6, 180],
     ['bateau-de-patrouille', 25, 20, 9, 420],
-  ] as const)('gabarits sourcés de %s', (id, lengthM, fluvialLengthM, fluvialMovement, fluvialEnc) => {
-    expect(findVehicleById(id)?.ship).toMatchObject({ lengthM, fluvialLengthM, fluvialMovement, fluvialEnc });
+  ] as const)('gabarits sourcés de %s', (id, lengthM, longueurFluviale, m, enc) => {
+    const bateau = findVehicleById(id)!;
+    expect([bateau.ship!.lengthM, bateau.enc, bateau.voies]).toEqual([lengthM, enc, expect.arrayContaining([{ voie: { id: 'fluvial' }, m, lengthM: longueurFluviale }])]);
   });
 
-  it.each([undefined, null, 0])('le schéma refuse un Mouvement fluvial de %s dans un gabarit déclaré', (fluvialMovement) => {
+  it.each([null, 0])('le schéma refuse à une voie un Mouvement de %s', (m) => {
     const barque = findVehicleById('barque-fluviale')!;
-    expect(parserSousCatalogue(schemaDesVehicules, [{ ...barque, ship: { ...barque.ship!, fluvialMovement } }], catalogueDuProcessus()).success).toBe(false);
+    expect(parserSousCatalogue(schemaDesVehicules, [{ ...barque, voies: [{ voie: { id: 'fluvial' }, m }] }], catalogueDuProcessus()).success).toBe(false);
   });
 
-  it('le schéma accepte une coque maritime sans gabarit fluvial', () => {
+  it('le schéma accepte une coque maritime sans autre voie que la mer', () => {
     expect(parserSousCatalogue(schemaDesVehicules, [findVehicleById('cogue')], catalogueDuProcessus()).success).toBe(true);
   });
 
@@ -62,9 +63,9 @@ describe('Navires MDG (ch.12) — profils en donnée', () => {
 
   it('gréement dérivé de la propulsion (avirons/voile/mixte)', () => {
     const by = (id: string) => ships.find((s) => s.id === id)!;
-    expect(rigDuNavire(by('coracle').ship!)).toBe('avirons'); // avirons seuls
-    expect(rigDuNavire(by('caraque').ship!)).toBe('voile'); // voiles seules
-    expect(rigDuNavire(by('langskip').ship!)).toBe('mixte'); // voiles + avirons
+    expect(rigDuNavire(by('coracle'), catalogueDuProcessus())).toBe('avirons'); // avirons seuls
+    expect(rigDuNavire(by('caraque'), catalogueDuProcessus())).toBe('voile'); // voiles seules
+    expect(rigDuNavire(by('langskip'), catalogueDuProcessus())).toBe('mixte'); // voiles + avirons
   });
 
   it('valeurs verbatim (Caraque E55/B90, Croiseur B275)', () => {
@@ -76,8 +77,9 @@ describe('Navires MDG (ch.12) — profils en donnée', () => {
     const bt = ships.find((s) => s.id === 'bateau-tresor-cathayen')!;
     expect(bt.purchase!.price.gold).toBe(10000);
     expect(bt.hull!.char).toEqual({ endurance: 50, B: 400 });
-    expect(rigDuNavire(bt.ship!)).toBe('voile');
-    expect(bt.ship!).toMatchObject({ crew: 220, manoeuvre: 0, lengthM: 130, capacity: 4000, sail: { m: 9, crew: 200 } });
+    expect(rigDuNavire(bt, catalogueDuProcessus())).toBe('voile');
+    expect(bt.ship!).toMatchObject({ crew: 220, manoeuvre: 0, lengthM: 130, capacity: 4000 });
+    expect(bt.propulsions).toEqual([{ propulsion: { id: 'voile' }, m: 9, crew: 200, spec: expect.any(String) }]);
   });
 
   it("un navire devient un Combattant à coque, frappé via la localisation de son gréement", () => {
@@ -89,25 +91,16 @@ describe('Navires MDG (ch.12) — profils en donnée', () => {
   });
 });
 
-describe('Table de Localisation d’une COQUE — vocabulaire fermé, résolution fail-fast', () => {
-  const hulls = vehicles.filter((v) => v.hull);
-
-  it('les coques ne portent qu’un id de table CONNU (absent = `navire` MDG 13, seule autre valeur `navire-fluvial` MSRC 7)', () => {
-    const distinct = [...new Set(hulls.map((v) => v.hull!.locationTable).filter((t) => t != null))];
-    expect(distinct).toEqual(['navire-fluvial']);
-  });
-});
-
-describe('Jeu de Critiques d’une COQUE — vocabulaire fermé, résolution fail-fast', () => {
-  const hulls = vehicles.filter((v) => v.hull);
-
-  it('les coques ne portent qu’un id de jeu CHARGÉ (absent = `ship-criticals` MDG 13, seule autre valeur `river-criticals`)', () => {
+describe('Tables d’une COQUE — celles de sa voie, vocabulaire fermé, résolution fail-fast', () => {
+  it('chaque voie à coque nomme une table de Localisation et un jeu de Critiques connus (MDG 13 l.568-582, l.656 ; MSRC 07 l.48-94)', () => {
     expect(shipCritSetIds()).toEqual(['ship-criticals', 'river-criticals']);
-    const distinct = [...new Set(hulls.map((v) => v.hull!.criticalTable).filter((t) => t != null))];
-    expect(distinct).toEqual(['river-criticals']);
-    for (const v of hulls) expect(() => shipCritSet(v.hull!.criticalTable), v.id).not.toThrow();
+    const tables = voiesDeDeplacement.map((v) => [v.id, v.locationTable, v.criticalTable]);
+    expect(tables).toEqual([['terrestre', undefined, undefined], ['fluvial', 'navire-fluvial', 'river-criticals'], ['maritime', 'navire', 'ship-criticals']]);
+    for (const [id, localisation, critiques] of tables) {
+      expect(Object.keys(catalogueDuProcessus()['localisation.json']), id).toContain(localisation ?? 'navire');
+      expect(() => shipCritSet(critiques), id).not.toThrow();
+    }
     expect(shipCritSet(undefined).id).toBe('ship-criticals');
-    expect(shipCritSet('river-criticals').id).toBe('river-criticals');
   });
 
   it('un id de jeu INCONNU LÈVE au lieu de retomber en silence sur les tables maritimes', () => {

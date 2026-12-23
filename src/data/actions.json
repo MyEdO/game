@@ -752,7 +752,10 @@
     "label": "Manœuvre sur soi",
     "icon": "drapeau/frenesie",
     "surface": "gestes",
-    "gate": "action-libre-hors-frenesie",
+    "gate": [
+      "action-libre-hors-frenesie",
+      "manoeuvre-ouverte"
+    ],
     "run": "manoeuvrerSurSoi",
     "candidates": "manoeuvres-sur-soi",
     "coutAction": "action",
@@ -767,7 +770,8 @@
     "surface": "gestes",
     "gate": [
       "hors-verrou-d-etat",
-      "peut-agir"
+      "peut-agir",
+      "manoeuvre-ouverte"
     ],
     "run": "manoeuvrerSurSoi",
     "candidates": "manoeuvres-sur-soi-gratuites",
@@ -782,7 +786,8 @@
     "surface": "action",
     "gate": [
       "hors-verrou-d-etat",
-      "peut-agir-hors-empoignade"
+      "peut-agir-hors-empoignade",
+      "manoeuvre-ouverte"
     ],
     "run": "armerLAttaque",
     "candidates": "attaques-de-trait",
@@ -798,7 +803,8 @@
     "surface": "action",
     "gate": [
       "hors-verrou-d-etat",
-      "peut-agir"
+      "peut-agir",
+      "manoeuvre-ouverte"
     ],
     "run": "lancerLAttaqueDeZone",
     "candidates": "attaques-de-zone",
@@ -922,6 +928,31 @@
     "rule": {
       "id": "combat-monte",
       "type": "regle"
+    },
+    "rendu": null
+  },
+  {
+    "id": "prise-de-station",
+    "type": "actions",
+    "label": "Prendre une station",
+    "icon": "nautique/equipage",
+    "surface": "pastille-entite",
+    "gate": [
+      "mouvement-intact",
+      "hors-verrou-d-etat"
+    ],
+    "run": "prendreLaStation",
+    "candidates": "stations-a-prendre",
+    "coutAction": "mouvement",
+    "maison": "prendre une station n’exige aucun Test : l’imputation au Mouvement est notre arbitrage, celui de « Monter ».",
+    "rule": {
+      "id": "combat-monte",
+      "type": "regle"
+    },
+    "source": {
+      "book": "mer-des-griffes",
+      "page": 118,
+      "note": "MDG 13 l.714"
     },
     "rendu": null
   },

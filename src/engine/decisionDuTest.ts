@@ -17,6 +17,12 @@ import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { catalogueDu } from './catalogueDu';
 import { peutLancerLeTest } from './structures';
 import { dosageDe, dosesALaTaille } from './size';
+import { garanti } from '../lib/garanti';
+
+/** Qui jette le Test `ft` d'un Flow joué sur `cible` : l'auteur du Flow quand le Test le désigne (`jeteur`), sinon la cible.
+ *  #7491 */
+export const jeteurDuTest = (ft: Pick<FlowTest, 'jeteur'>, cible: Combatant, auteur: Combatant | undefined): Combatant =>
+  (ft.jeteur === 'auteur' ? garanti(auteur, cible.id, 'auteur du Test') : cible);
 
 /** Ce que la décision lit d'un Test : le jet et sa décision, son soutien, sa menace et ses doses. */
 type TestAResoudre = JetDecidable & Pick<FlowTest, 'noSupport' | 'menace' | 'doses'>;

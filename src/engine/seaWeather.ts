@@ -2,7 +2,7 @@
 import type { z } from 'zod';
 import type { SeaWeatherData } from '../data';
 import { garanti } from '../lib/garanti';
-import { regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { collectionDuCatalogue, regle, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 import type { directionDeLaRoseSchema, windAspectSchema } from '../data/schemas/defs/sea-weather';
 import type { MeteoImposee } from '../data/schemas/grammaire/valeurs';
 import { deDeLaTableTiree, findTableEntry } from './tables';
@@ -15,7 +15,6 @@ import { temperatureDef, type Season } from './travelStages';
 import { RULE_REF } from './ruleRefs';
 import type { ModLine } from './combat';
 import type { LigneDeDR } from './types';
-import { navigationMaritime } from './seaNavigation';
 import { t } from '../i18n';
 
 /** Direction du vent (rose des vents, l.250) — `dominant` = vents d'ouest sur la Mer des Griffes (l.253). */
@@ -150,12 +149,12 @@ export function windEffect(force: string, aspect: WindAspect, rigging: SailRiggi
 }
 
 /** M effectif d'un navire sous le vent (l.274 : « ajoutés au M du bateau … avant d'appliquer tout autre
- *  modificateur ») : `null` = les voiles n'avancent pas (Encalminé, ou Affaler les voiles). Un vaisseau à
- *  propulsion NON-voile applique la colonne « autres » (jamais Encalminé/Affaler). Arrondi au plus proche,
- *  plancher 0. PUR. */
-export function windAdjustedM(baseM: number, cell: WindEffectCell, sailPowered: boolean): number | null {
-  if (sailPowered && (cell.encalmine || cell.affaler)) return null;
-  const pct = sailPowered ? cell.pctSail ?? 0 : cell.pctOther ?? 0;
+ *  modificateur ») : `null` = les voiles n'avancent pas (Encalminé, ou Affaler les voiles). `vent` : la colonne de
+ *  la propulsion (`propulsions.json`), Encalminé et Affaler aux seules voiles ; sans elle, aucun effet. Arrondi au plus
+ *  proche, plancher 0. MSRC 12 l.255. PUR. */
+export function windAdjustedM(baseM: number, cell: WindEffectCell, vent: EntreeDuDataset<'propulsions'>['vent']): number | null {
+  if (vent === 'voiles' && (cell.encalmine || cell.affaler)) return null;
+  const pct = { voiles: cell.pctSail, autres: cell.pctOther, sans: 0 }[vent ?? 'sans'] ?? 0;
   return Math.max(0, Math.round(baseM * (1 + pct / 100)));
 }
 
@@ -197,6 +196,6 @@ export function dailyWaterLitres(temp: string, cat: Catalogue = catalogueDuProce
 export function seaExposureTestsPerDay(temp: string, cat: Catalogue): number {
   const def = temperatureDef(temp, cat);
   if (!def.exposure || !def.testEveryHours) return 0;
-  const navigation = navigationMaritime(cat);
-  return Math.max(1, Math.round(navigation.workPeriodHours.voile / def.testEveryHours));
+  const journee = Math.max(...collectionDuCatalogue('propulsions', cat).map((p) => p.periodeDeTravail ?? 0));
+  return Math.max(1, Math.round(journee / def.testEveryHours));
 }

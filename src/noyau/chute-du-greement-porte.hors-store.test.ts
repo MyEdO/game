@@ -78,7 +78,7 @@ describe('#1657 B3-2b-c — la chute du gréement traverse la porte avec SA coqu
   it('(i) la bande PORTE l’id de la coque, et la Taille s’en déduit (MDG 12 l.122-129)', () => {
     const coque = coqueMoyenne();
     const [gabier, vigie] = tousLesHerosDeScenario(idsDeTest).slice(0, 2);
-    const party = [{ ...gabier, shipStation: 'greement' }, { ...vigie, shipStation: 'nid-de-pie' }];
+    const party = [{ ...gabier, station: 'greement' }, { ...vigie, station: 'nid-de-pie' }];
     aBord(party, coque);
 
     const bande = bandeTriggeredTest(get, set, party, noeudMatBrise(), 'sonde-chute', { auteurId: null, idNeuf: idsDeTest, rng: desDuTest, label: 'Mât brisé', hull: coque });
@@ -92,7 +92,7 @@ describe('#1657 B3-2b-c — la chute du gréement traverse la porte avec SA coqu
   it('(ii) l’ÉCHEC fait tomber chacun de SA hauteur : 2d10 m au gréement, 25 m au nid-de-pie (l.686)', () => {
     const coque = coqueMoyenne();
     const [gabier, vigie] = tousLesHerosDeScenario(idsDeTest).slice(0, 2);
-    const party = [{ ...gabier, shipStation: 'greement' }, { ...vigie, shipStation: 'nid-de-pie' }];
+    const party = [{ ...gabier, station: 'greement' }, { ...vigie, station: 'nid-de-pie' }];
     aBord(party, coque);
     const bande = bandeTriggeredTest(get, set, party, noeudMatBrise(), 'sonde-chute', { auteurId: null, idNeuf: idsDeTest, rng: desDuTest, label: 'Mât brisé', hull: coque })!;
     const pvAvant = new Map(get().party.map((h) => [h.id, h.wounds.current]));
@@ -137,7 +137,7 @@ describe('#1657 B3-2b-c — la chute du gréement traverse la porte avec SA coqu
 
   it('(iii) la RÉUSSITE ne fait tomber personne (la branche d’échec porte seule la conséquence)', () => {
     const coque = coqueMoyenne();
-    const party = tousLesHerosDeScenario(idsDeTest).slice(0, 2).map((h) => ({ ...h, shipStation: 'greement' }));
+    const party = tousLesHerosDeScenario(idsDeTest).slice(0, 2).map((h) => ({ ...h, station: 'greement' }));
     aBord(party, coque);
     const bande = bandeTriggeredTest(get, set, party, noeudMatBrise(), 'sonde-chute', { auteurId: null, idNeuf: idsDeTest, rng: desDuTest, label: 'Mât brisé', hull: coque })!;
     const reussies: CascadeStep = {
@@ -153,7 +153,7 @@ describe('#1657 B3-2b-c — la chute du gréement traverse la porte avec SA coqu
   it('(v) voie COMBAT : la coque vit dans la FILE (arbitrage 2026-07-16 « les navires sont des combattants »)', () => {
     const coque = coqueMoyenne();
     const [gabier] = tousLesHerosDeScenario(idsDeTest).slice(0, 1);
-    const party = [{ ...gabier, shipStation: 'greement' }];
+    const party = [{ ...gabier, station: 'greement' }];
     aBord(party, coque);
     // Aucun trajet : la coque n'est atteignable QUE par la file de combat.
     banc.setState({
@@ -191,7 +191,7 @@ describe('#1657 B3-2b-c — la chute du gréement traverse la porte avec SA coqu
     // un combat s'ouvre, une scène change), et sa reprise (`resumeSuspendedCascade`) tombe après la
     // fin du voyage : `travelPlan.vehicle` n'existe plus, et la coque n'est dans aucune file.
     const coque = coqueMoyenne();
-    const party = tousLesHerosDeScenario(idsDeTest).slice(0, 1).map((h) => ({ ...h, shipStation: 'greement' }));
+    const party = tousLesHerosDeScenario(idsDeTest).slice(0, 1).map((h) => ({ ...h, station: 'greement' }));
     aBord(party, coque);
     const bande = bandeTriggeredTest(get, set, party, noeudMatBrise(), 'sonde-disparue', { auteurId: null, idNeuf: idsDeTest, rng: desDuTest, label: 'Mât brisé', hull: coque })!;
     const pvAvant = get().party[0].wounds.current;
@@ -222,7 +222,7 @@ describe('#1657 B3-2b-c — la chute du gréement traverse la porte avec SA coqu
       skills: [], talents: [], traits: [], conditions: [], activeEffects: [], liveTraits: [], weapons: [], items: [],
       armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 },
       wounds: blessuresDeBase(200), advantage: elanFixe(0), movement: 4, bodyShape: 'humanoide',
-      shipStation: 'greement',
+      station: 'greement',
     }) as unknown as Combatant;
 
     // Le PNJ est ENREGISTRÉ à la file de combat (il est en jeu), mais absent du groupe : personne ne le

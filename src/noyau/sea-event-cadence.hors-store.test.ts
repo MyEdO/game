@@ -22,8 +22,8 @@ const mer: WorldMap = {
     { id: lieuDeTest('C'), label: 'Destination', pos: { x: 20, y: 0 }, scene: { id: 'port-c' } },
   ],
   routes: [
-    { id: 'ab', a: { id: lieuDeTest('A') }, b: { id: lieuDeTest('B') }, km: 370, modes: ['mer'], sea: true, seaHeading: 'est' },
-    { id: 'bc', a: { id: lieuDeTest('B') }, b: { id: lieuDeTest('C') }, km: 5000, modes: ['mer'], sea: true, seaHeading: 'est' },
+    { id: 'ab', a: { id: lieuDeTest('A') }, b: { id: lieuDeTest('B') }, km: 370, modes: ['mer'], voie: { id: 'maritime' }, seaHeading: 'est' },
+    { id: 'bc', a: { id: lieuDeTest('B') }, b: { id: lieuDeTest('C') }, km: 5000, modes: ['mer'], voie: { id: 'maritime' }, seaHeading: 'est' },
   ],
 };
 

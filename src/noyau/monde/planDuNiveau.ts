@@ -123,6 +123,7 @@ export interface OffreDeTalent extends OffreDAchat<NonNullable<VueDAvancement['t
   cout: number;
   auMaxi: boolean;
   duNiveau: boolean;
+  horsCarriere?: true;
   refus: RaisonDuRefus | null;
 }
 
@@ -158,7 +159,7 @@ export function offresDeTalent(vue: VueDAvancement): OffreDeTalent[] {
       ref: o.geste.args[1], label: o.display, possede: o.times, cout: o.nextCost, auMaxi: o.maxReached, geste: o.geste, duNiveau: r.duNiveau, refus: o.refus,
     }))
     : [{
-      ref: r.geste.args[1], label: r.label, possede: r.times, cout: r.nextCost, auMaxi: r.maxReached, geste: r.geste, duNiveau: r.duNiveau, refus: r.refus,
+      ref: r.geste.args[1], label: r.label, possede: r.times, cout: r.nextCost, auMaxi: r.maxReached, geste: r.geste, duNiveau: r.duNiveau, ...(r.horsCarriere ? { horsCarriere: r.horsCarriere } : {}), refus: r.refus,
     }]), (r) => r.ref);
 }
 
@@ -493,7 +494,7 @@ function* etapesDuNiveau(c: Combatant, selection: SelectionDuJeu = () => true, c
   if (!exigence) return;
 
   const completion = exigence.type === 'completion' ? exigence : null;
-  const talents = offresDeTalent(vue).map((t) => ({ t, achat: { genre: 'talent', ref: t.ref } as const }))
+  const talents = offresDeTalent(vue).filter((t) => !t.horsCarriere).map((t) => ({ t, achat: { genre: 'talent', ref: t.ref } as const }))
     .sort((x, m) => Number(selection(m.achat)) - Number(selection(x.achat)) || rang(x.achat) - rang(m.achat))
     .map(({ t }) => t);
   const talentAcquis = completion ? vue.talentDuNiveauAcquis : talents.some((t) => t.possede > 0);
