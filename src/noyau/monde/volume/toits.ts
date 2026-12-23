@@ -743,6 +743,8 @@ export interface GableEnd {
   inside: { x: number; y: number }[];
   /** Cases juste au-delà, côté EXTÉRIEUR (hors de l'empreinte de cette masse). */
   outside: { x: number; y: number }[];
+  /** Ferme la marche au-dessus d'une nappe voisine, qui la porte ; sinon un bout de comble, que seul un mur porte. */
+  marche: boolean;
 }
 
 /** Retire les sommets consécutifs CONFONDUS (base et profil se rejoignent aux deux bouts d'un pignon
@@ -871,6 +873,7 @@ export function gableEnds(
           edges: run.map(edgeOf),
           inside: run.map(insideOf),
           outside: run.map(outsideOf),
+          marche: false,
         });
         continue;
       }
@@ -881,6 +884,7 @@ export function gableEnds(
         edges: run.map(edgeOf),
         inside: run.map(insideOf),
         outside: run.map(outsideOf),
+        marche: true,
       });
     }
   });
@@ -929,22 +933,16 @@ function dominantAppearance(
   return [...tally].sort((a, b) => b[1] - a[1] || parUnitesDeCode(a[0], b[0]))[0]?.[0];
 }
 
-/** MATIÈRE d'une fermeture d'architecture (pignon de comble, joint de nappes) — elle PROLONGE un mur,
- *  elle en prend donc la matière. Aucun repli sur un id en dur (#877) ; quatre lectures, de la plus
- *  précise à la plus large, toutes tirées de la DONNÉE de la scène :
- *   1. la FAÇADE authorée sur l'une des arêtes, quand elle route une feature `gable` ;
- *   2. le MUR PHYSIQUE porté par l'une de ces arêtes (du niveau haut vers le bas) ;
- *   3. à défaut, l'apparence DOMINANTE des murs du VOLUME fermé (emprise × niveaux) ;
- *   4. puis celle des murs du CORPS entier — un pignon prolonge SON bâtiment.
- *  `undefined` = ce corps ne porte AUCUN mur : il n'y a pas de bâti à fermer, et rien ne se peint. */
+/** MATIÈRE d'une fermeture d'architecture (pignon de comble, joint de nappes), lue dans la DONNÉE de la scène, aucun
+ *  repli sur un id en dur (#877) : la FAÇADE authorée sur l'une des arêtes `edges`, quand elle route une feature
+ *  `gable` ; sinon le premier MUR PHYSIQUE de ces arêtes ; sinon l'apparence DOMINANTE des murs du premier des
+ *  `volumes` (cases `x,y,z`) qui en porte. `undefined` = aucun mur ne la porte, elle ne se peint pas. */
 export function closureAppearance(
   scene: Pick<Scene, 'architecture' | 'walls'>,
   edges: readonly { x: number; y: number; side: WallSide; z: number }[],
-  space: Iterable<string>,
-  bodySpace: Iterable<string>,
+  volumes: readonly Iterable<string>[],
 ): string | undefined {
   const facades = facadeEdges(scene);
-  const index = wallCellIndexOf(scene);
   for (const edge of edges) {
     const facade = facades.get(edgeKey(edge));
     const routed = facade && facadeWallFeatureAppearance(facade.appearance, 'gable');
@@ -954,8 +952,12 @@ export function closureAppearance(
     const seg = aretesA(scene, edge.x, edge.y, edge.side, edge.z)[0];
     if (seg) return apparenceDArete(scene, seg);
   }
-  return dominantAppearance(scene, index, space)
-    ?? dominantAppearance(scene, index, bodySpace);
+  const index = wallCellIndexOf(scene);
+  for (const cells of volumes) {
+    const dominante = dominantAppearance(scene, index, cells);
+    if (dominante) return dominante;
+  }
+  return undefined;
 }
 
 /** Vérité de JEU pilotant le cutaway (PAS une caméra) : positions des ALLIÉS, ÉTAGE COMPRIS. Le `z`
@@ -1404,7 +1406,7 @@ function roofGeometry(scene: SceneDesToits, cat: Catalogue): Viewed<RoofEl, Clea
   const bodies = effectiveArchitecture(scene, cat);
   const nappes = resolveNappes(scene, cat);
   for (const body of bodies) {
-    // ESPACE du CORPS entier : dernière lecture de matière d'une fermeture (`closureAppearance`).
+    // ESPACE du CORPS entier : dernière lecture de matière d'une marche (`closureAppearance`).
     const bodySpace = new Set<string>();
     for (const mass of body.masses)
       for (const key of massSpaceCells(mass, massFootprintCells(mass.footprint))) bodySpace.add(key);
@@ -1456,11 +1458,9 @@ function roofGeometry(scene: SceneDesToits, cat: Catalogue): Viewed<RoofEl, Clea
       //    ce mur. Le traitement d'extrémité reste celui de LA MASSE (`shape`) — le champ
       //    du groupe donne les hauteurs, il ne décide pas si une extrémité se ferme.
       pignonsDesNappes(scene, cat).get(nappeKey(body.id, mass.id))!.forEach((end, i) => {
-        const edges = [];
-        for (let z = mass.z; z >= mass.z - mass.levels + 1; z--)
-          for (const edge of end.edges) edges.push({ ...edge, z });
-        const appearance = closureAppearance(scene, edges, space.cells, bodySpace);
-        if (!appearance) return; // corps sans AUCUN mur : pas de bâti, donc pas de pignon à prolonger
+        const edges = end.edges.map((edge) => ({ ...edge, z: mass.z }));
+        const appearance = closureAppearance(scene, edges, end.marche ? [space.cells, bodySpace] : []);
+        if (!appearance) return;
         const minX = Math.min(...end.inside.map((cell) => cell.x));
         const minY = Math.min(...end.inside.map((cell) => cell.y));
         out.push({
