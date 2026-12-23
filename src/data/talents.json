@@ -1015,27 +1015,46 @@
     "specs": [
       {
         "id": "littoral",
-        "label": "Littoral"
+        "label": "Littoral",
+        "milieux": [
+          "regions-cotieres"
+        ]
       },
       {
         "id": "deserts",
-        "label": "Déserts"
+        "label": "Déserts",
+        "milieux": [
+          "desert"
+        ]
       },
       {
         "id": "marecages",
-        "label": "Marécages"
+        "label": "Marécages",
+        "milieux": [
+          "marais"
+        ]
       },
       {
         "id": "rocailleux",
-        "label": "Rocailleux"
+        "label": "Rocailleux",
+        "milieux": [
+          "montagne"
+        ]
       },
       {
         "id": "toundra",
-        "label": "Toundra"
+        "label": "Toundra",
+        "milieux": [
+          "toundra"
+        ]
       },
       {
         "id": "regions-boisees",
-        "label": "Régions boisées"
+        "label": "Régions boisées",
+        "milieux": [
+          "foret",
+          "jungle"
+        ]
       },
       {
         "id": "montagnes",
@@ -1044,7 +1063,10 @@
           "book": "archives-de-l-empire-2",
           "page": 36,
           "note": "ADE II 02 l.962"
-        }
+        },
+        "milieux": [
+          "montagne"
+        ]
       },
       {
         "id": "plaine",
@@ -1053,7 +1075,10 @@
           "book": "guide-frenchy",
           "page": 184
         },
-        "pool": false
+        "pool": false,
+        "milieux": [
+          "prairie"
+        ]
       },
       {
         "id": "rural",
@@ -1070,7 +1095,43 @@
       "book": "livre-de-base",
       "page": 133
     },
-    "specsOpen": true
+    "specsOpen": true,
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "021",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "striding-gait-terrain",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "5618eb9f8ee5cb82"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 127,
+          "note": "CRB 021 l.628"
+        },
+        "max": {
+          "parSpecialisation": 1
+        },
+        "test": null,
+        "combat": {
+          "poursuite": {
+            "surSonTerrain": true,
+            "dr": 2
+          }
+        }
+      }
+    ]
   },
   {
     "id": "bonnes-jambes",
@@ -1347,6 +1408,49 @@
         },
         "combat": {
           "fearSizeAsMount": true
+        }
+      },
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "021",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "roughrider",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "4d4e9303274100f0"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 125,
+          "note": "CRB 021 l.538"
+        },
+        "max": 1,
+        "test": {
+          "matches": [
+            {
+              "skill": {
+                "id": "chevaucher"
+              },
+              "donne": "avantage"
+            }
+          ]
+        },
+        "combat": {
+          "poursuite": {
+            "mouvementPar": {
+              "id": "chevaucher"
+            },
+            "mouvement": 1
+          }
         }
       }
     ]
@@ -1708,7 +1812,52 @@
     "source": {
       "book": "livre-de-base",
       "page": 134
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "021",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "crack-the-whip",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "89163aa54ed04e42"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 117,
+          "note": "CRB 021 l.161"
+        },
+        "max": 1,
+        "test": {
+          "matches": [
+            {
+              "skill": {
+                "id": "conduite-d-attelage"
+              },
+              "donne": "avantage"
+            }
+          ]
+        },
+        "combat": {
+          "poursuite": {
+            "mouvementPar": {
+              "id": "conduite-d-attelage"
+            },
+            "mouvement": 1
+          }
+        }
+      }
+    ]
   },
   {
     "id": "coeur-vaillant",
@@ -5094,7 +5243,46 @@
         },
         "combat": {
           "fleeBonus": true,
-          "pursuitTargetBonus": true
+          "poursuite": {
+            "role": "fleeing",
+            "mouvement": 1,
+            "mouvementPar": {
+              "id": "athletisme"
+            }
+          }
+        }
+      },
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "021",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "flee",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "49bbd073da79a412"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 120,
+          "note": "CRB 021 l.278"
+        },
+        "max": 1,
+        "test": null,
+        "combat": {
+          "fuiteSansBrise": true,
+          "poursuite": {
+            "role": "fleeing",
+            "dr": 1
+          }
         }
       }
     ]
@@ -5791,7 +5979,13 @@
           "page": 124,
           "note": "CRB 021 l.510"
         },
-        "combat": {}
+        "combat": {
+          "poursuite": {
+            "role": "pursuing",
+            "dr": 1
+          }
+        },
+        "max": 1
       }
     ]
   },
@@ -7406,7 +7600,52 @@
     "source": {
       "book": "livre-de-base",
       "page": 142
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "021",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "strong-swimmer",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "e9cdb0150ed788a0"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 127,
+          "note": "CRB 021 l.656"
+        },
+        "max": 1,
+        "test": {
+          "matches": [
+            {
+              "skill": {
+                "id": "natation"
+              },
+              "donne": "avantage"
+            }
+          ]
+        },
+        "combat": {
+          "poursuite": {
+            "mouvementPar": {
+              "id": "natation"
+            },
+            "dr": 2
+          }
+        }
+      }
+    ]
   },
   {
     "id": "nanti",

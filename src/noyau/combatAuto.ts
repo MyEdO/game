@@ -18,7 +18,7 @@
 import type { Get, Set } from './flowTypes';
 import type { Jeu } from './etat';
 import { tourEnCoursDe } from './etat';
-import type { CascadeStep, SauvegardeSuite } from './pendings';
+import type { CascadeStep, PendingCascade, SauvegardeSuite } from './pendings';
 import type { Combatant } from '../engine/types';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { spellEffectOps } from '../engine/flowCore';
@@ -433,13 +433,16 @@ function driveSelf(get: Get, set: Set, siege: number, drive: readonly GesteDuJeu
   step();
 }
 
+/** Le BILAN de la cascade `pc` se ferme-t-il sans que le joueur le lise ? Celui du combat, et celui de toute séquence jouée
+ *  en plein combat (une manche de poursuite) ; en voyage, la nuit ou au Test, le RÉSUMÉ reste au joueur (« Terminer »). */
+const bilanSansLecteur = ({ battle }: Jeu, pc: PendingCascade): boolean => pc.purpose === 'combat' || (!!battle && !battle.over);
+
 /** Auto-résout la cascade active : jet de COMBAT bespoke (JET_AUTO) ou jet générique nuit/voyage. */
 function autoResolveCascade(get: Get, set: Set, siege: number): void {
   const pc = get().pendingCascade;
   if (!pc) return;
   if (pc.cursor >= pc.participants.length) {
-    // BILAN : combat → fermer ; voyage/nuit/test → laisser le RÉSUMÉ au joueur (« Terminer »).
-    if (pc.purpose === 'combat') jouerPourLeSiege(get(), siege, () => get().fenetreFermer('cascade'));
+    if (bilanSansLecteur(get(), pc)) jouerPourLeSiege(get(), siege, () => get().fenetreFermer('cascade'));
     return;
   }
   const cur = pc.participants[pc.cursor];
@@ -514,7 +517,7 @@ export function willAutoResolve(s: Jeu): boolean {
     case 'partial': {
       const pc = s.pendingCascade;
       if (!pc) return false;
-      if (pc.cursor >= pc.participants.length) return pc.purpose === 'combat'; // bilan : combat masqué ; voyage/nuit MONTRÉ
+      if (pc.cursor >= pc.participants.length) return bilanSansLecteur(s, pc);
       return stepAutoResolved(s, pc.participants[pc.cursor], siege);
     }
   }

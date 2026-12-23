@@ -186,6 +186,7 @@ import {
 } from './combatEffects';
 import { combatConditionCtx } from './combat/flowEval';
 import type { MovementBlockReason } from './combatFlow';
+import { entrerParLaPoursuite, mettreAuContactDeLaProie, offrirDeRenoncerAuCoup } from './poursuiteDuCombat';
 import { t } from '../i18n';
 import { backstabWeapon, coupAuJet, coupAApplique, type AttackResult } from '../engine/combat';
 import {
@@ -272,6 +273,7 @@ import { bandagesRepris, parametresDuSoin, patientDuSoin, soinDeLActe } from './
 import { hasWaterContainer, waterSprayCandidates } from '../engine/suffocation';
 import { suspendSource, effetsAgissants } from '../engine/suspension';
 import { compteursDeRencontreRemis, entreeEnRencontre } from '../engine/persistence';
+import { AVANCE_DE_RUPTURE } from '../engine/pursuit';
 import { placeCombatant, placerLeCouple, projeterLaBete } from './monde/spawn';
 import { ficheExigeeDuPnjDeScene } from './monde/sceneNpc';
 import {
@@ -2106,6 +2108,8 @@ export function createCombatSlice(get: Get, set: Set) {
         mountUp(enemies[i], mount, []); // partage la position/empreinte de la monture (LDB 14 l.179)
         harnacher(enemies[i], mount);
       });
+      const sortieDePoursuite = opts?.poursuite && entrerParLaPoursuite(heroes, enemies, opts.poursuite, sortieALEntree, cat);
+      const presents = heroes.filter((h) => !h.outOfRencontre);
       // Structures destructibles de siège (AA 10 l.94-127) : chaque arête portant une `structure` INTACTE devient
       // un Combattant inerte à PV (kind 'pnj' → ne fausse pas la fin de combat, cf. checkBattleOver qui ne
       // compte que les 'ennemi'). Son `structureEdge` mémorise l'arête à ABATTRE (BRÈCHE) à sa destruction ;
@@ -2127,7 +2131,7 @@ export function createCombatSlice(get: Get, set: Set) {
       // `heroesAlive` ne la compte pas (`possessionEnJeu`, checkBattleOver, combatFlow.ts).
       // #621 — Montures-possession des héros (combat monté, LDB 14 l.179), appairées au cavalier.
       const mountCombatants: Combatant[] = [];
-      for (const hero of heroes) {
+      for (const hero of presents) {
         const mp = heroCombatMount(hero, get().possessions, cat);
         if (!mp) continue;
         const mount = entreeEnRencontre(projeterLaBete(mp, hero.pos ? { ...hero.pos } : { x: 0, y: 0 }, cat), sortieALEntree, cat);
@@ -2139,7 +2143,7 @@ export function createCombatSlice(get: Get, set: Set) {
       // LDB 75 l.11 ; LDB 13 l.14
       const zones = sceneZonesToBattle(scene.effectZones, scene.dimensions);
       const compagnons: Combatant[] = [];
-      for (const hero of heroes) {
+      for (const hero of presents) {
         if (!hero.pos) continue;
         for (const { bete, montable } of compagnonsDuHeros(hero, get().possessions, cat)) {
           const compagnon = entreeEnRencontre(projeterLaBete(bete, undefined, cat), sortieALEntree, cat);
@@ -2213,6 +2217,7 @@ export function createCombatSlice(get: Get, set: Set) {
         dangereuse: enc.dangereuse,
         butinDesVaincus: enc.butinDesVaincus,
         deroute: enc.deroute,
+        ...sortieDePoursuite,
         amarrages,
         // Pièges/hasards authorés de la scène → zones de bataille PERMANENTES (même runtime que les sorts).
         zones,
@@ -2221,6 +2226,7 @@ export function createCombatSlice(get: Get, set: Set) {
         // Terrain (marqueurs éditables de la rencontre, AA 11 l.53-65).
         advantagePools: groupAdvantage(cat) ? startAdvantagePools(all, doSurprise, enc) : undefined,
       };
+      mettreAuContactDeLaProie(scene, battle, cat);
       if (battle.advantagePools) mirrorPools(battle.advantagePools, all); // projette la réserve de départ sur chaque combattant
       // Repart d'aucune modale de jet héritée d'un combat/contexte précédent.
       // Un combat MET DEBOUT ceux qu'il enrôle : un PNJ attablé qui devient combattant ne peut pas
@@ -2875,6 +2881,7 @@ export function reglagesDuCombat(get: Get, set: Set): Pick<CorpsDesReglages, 'at
             battle: {
               ...b,
               action: null, // LDB 15 l.47
+              avance: sacrifice ? -sacrifice.valeur : 0,
               reachable: moveReachFor(geom, scene, mover.pos!, mountMovement(b, mover, sceneMetresPerTile(scene)), moveEnv(b, geom, get().catalogue), get().catalogue),
               log: prolonger(get(), b.log, [sacrifice
                 ? evDAction('fuite', 'desengagement', entreeDeFait(mover, sacrifice, { entite: { kind: 'action', id: 'desengagement' } }), mover.id)
@@ -2892,6 +2899,7 @@ export function reglagesDuCombat(get: Get, set: Set): Pick<CorpsDesReglages, 'at
         if (!battle || !pd) return;
         const mover = garanti(inBattleId(battle, pd.moverId), pd.moverId, 'fuyard');
         const foe = garanti(inBattleId(battle, pd.foeId), pd.foeId, 'adversaire de la Fuite');
+        if (!pd.coupChoisi && offrirDeRenoncerAuCoup(get, set, mover, foe)) return;
         if (fuirDevant(get, set, mover, foe, (suite) => sortirDeLHote(get, set, { pendingDisengage: null }, suite))) return;
         if (!regleDElanJoue('fuiteDuLDB', get().catalogue)) return;
         // `interactive` = le slot est-il JOUÉ (héros du groupe, quel que soit le SIÈGE qui le possède) —
@@ -3018,7 +3026,7 @@ export function cloturesDuCombat(get: Get, set: Set) {
           if (gain) dits.push(ev('detail', entreeDeFait(mover, gain), mover.id));
           const geom = mountOf(b, mover) ?? mover;
           set({
-            battle: { ...b, action: null, reachable: moveReachFor(geom, scene, mover.pos!, mountMovement(b, mover, sceneMetresPerTile(scene)), moveEnv(b, geom, get().catalogue), get().catalogue), log: prolonger(get(), b.log, dits) },
+            battle: { ...b, action: null, avance: AVANCE_DE_RUPTURE.esquive, reachable: moveReachFor(geom, scene, mover.pos!, mountMovement(b, mover, sceneMetresPerTile(scene)), moveEnv(b, geom, get().catalogue), get().catalogue), log: prolonger(get(), b.log, dits) },
           });
         } else if (pd.result === 'egalite') {
           // LDB 12 l.160 ; LDB 15 l.49

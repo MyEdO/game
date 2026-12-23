@@ -289,6 +289,8 @@ function texteDuGeste(acteur: Designe | null, g: GesteJoue): string {
     case 'deblayer': return t('journal.geste.deblayer', { name, obstacle: refLabel(g.obstacle.category, { id: g.obstacle.id }) });
     case 'reparerLeCritique': return t('journal.geste.reparerLeCritique', { critique: g.critique, pieces: g.pieces, bois: g.bois });
     case 'poursuite': return t(`journal.geste.poursuite.${g.choix}.${g.camp}`, { name, retardataire: g.retardataire.nom });
+    case 'laisserLesSiens': return t('journal.geste.laisserLesSiens', { name });
+    case 'continuerSansLesSiens': return t('journal.geste.continuerSansLesSiens', { name });
     case 'annoncerLeNombre': return t('journal.geste.annoncerLeNombre', { name, nombre: g.nombre });
     case 'viserLaRangee': return t('journal.geste.viserLaRangee', { name, rangee: g.rangee });
     case 'menerLeCamp': return t('journal.geste.menerLeCamp', { name, camp: g.camp.nom });
@@ -353,6 +355,7 @@ export function texteDuJalon(j: JalonDeFlux): string {
       : phraseDesRescapes(j.rescapes.map((r) => r.nom), j.rivage.nom);
     case 'poursuite':
       if (j.moment === 'ouverture') {
+        if ('parObstacles' in j) return t('journal.jalon.poursuite.ouverture.obstacles', { camp: t(j.role === 'fleeing' ? 'pursuit.openFleeing' : 'pursuit.openPursuing') });
         const params = { distance: j.distance, evasion: j.evasion };
         return 'enMer' in j
           ? t('journal.jalon.poursuite.ouverture.mer', params)
@@ -486,6 +489,10 @@ export function texteDuCompte(c: CompteDeFlux): string {
       ? t('journal.compte.enfoncement.tient', { porte: c.porte, n: c.degats, s: pluriel(c.degats), reste: c.reste, sB: pluriel(c.reste) })
       : t('journal.compte.enfoncement.cede', { porte: c.porte, n: c.degats, s: pluriel(c.degats) });
     case 'poursuite': {
+      if (c.quoi === 'facteurs') return t(c.facteurs.length ? 'journal.compte.poursuite.facteurs' : 'journal.compte.poursuite.facteurs.aucun', {
+        facteurs: c.facteurs.map((f) => t(`pursuit.facteur.${f}`)).join(', '), requis: c.requis, coureurs: c.coureurs,
+      });
+      if (c.quoi === 'obstacles') return t('journal.compte.poursuite.obstacles', { franchis: c.franchis, requis: c.requis, coureurs: c.coureurs });
       const ecart = avecSigne(c.ecart);
       if ('enMer' in c) return t(c.ecart >= 0 ? 'journal.compte.poursuite.mer.gain' : 'journal.compte.poursuite.mer.perte', { ecart });
       const params = { ecart, distance: c.distance, evasion: c.evasion };

@@ -1049,4 +1049,5 @@ export { valeurDuCombattant } from './valeurDuCombattant';
 export { semainesDuConseil } from './shipCrew';
 
 export { taverneEnVue } from './tavernFlow';
+export { enCourse, roleDansLaPoursuite } from './coureurs';
 export { pursuitOf } from './pursuitFlow';

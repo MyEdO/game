@@ -1003,7 +1003,7 @@ describe('le journal rédige l’ouvrage par son étape, le dépôt par son issu
 });
 
 describe('le journal rédige la sortie vivante de la rencontre, raison par raison (LDB 17 l.31 ; #215 ; #237)', () => {
-  const RAISONS = { reddition: true, prise: true, destin: true, naufrage: true, firstBlood: true, repousse: true, fuite: true, finDInvocation: true, damnation: true, retourABord: true } as const satisfies Record<RaisonDuRetrait, true>;
+  const RAISONS = { reddition: true, prise: true, destin: true, naufrage: true, firstBlood: true, repousse: true, fuite: true, finDInvocation: true, damnation: true, retourABord: true, poursuite: true } as const satisfies Record<RaisonDuRetrait, true>;
   for (const raison of Object.keys(RAISONS) as RaisonDuRetrait[]) {
     it(`${raison} : \`sortirDeLaRencontre\` émet exactement son fait, que le journal dit`, () => {
       const c = heros();
@@ -1023,6 +1023,7 @@ describe('le journal rédige l’entrée dans la rencontre, raison par raison, p
     ['reconstitution', undefined, 'Cobaye se reconstitue (Effet).'],
     ['renfort', par('La Mouette'), 'Cobaye monte à l’abordage depuis La Mouette.'],
     ['assailli', par('Rats du banc'), 'Un membre de l’équipage est attaqué par Rats du banc : Cobaye.'],
+    ['rejoint', undefined, 'Cobaye est rattrapé et reprend le combat.'],
   ])('%s', (raison, source, texte) => {
     const e = entreeEnPresence(heros(), raison, source);
     expect(e).toEqual({ sorte: 'fait', fait: { genre: 'presence', cible: 'h', camp: 'groupe', raison, valeur: 1 }, nom: 'Cobaye', ...(source ? { source } : {}) });
@@ -1354,6 +1355,7 @@ describe('C21 — l’hôte rédige chaque jalon de flux (#7051)', () => {
     ['naufrage, nul rescapé', { flux: 'naufrage', moment: 'cloture', rescapes: [], rivage: lieu('la grève') }, 'Nul rescapé ne touche terre.'],
     ['poursuite, le groupe fuit', { flux: 'poursuite', moment: 'ouverture', role: 'fleeing', distance: 4, evasion: 10 }, 'Poursuite — le groupe prend la fuite (Distance 4, évasion à 10).'],
     ['poursuite, le groupe poursuit', { flux: 'poursuite', moment: 'ouverture', role: 'pursuing', distance: 4, evasion: 10 }, 'Poursuite — le groupe se lance à la poursuite (Distance 4, évasion à 10).'],
+    ['poursuite par Obstacles, le groupe fuit', { flux: 'poursuite', moment: 'ouverture', role: 'fleeing', parObstacles: true }, 'Poursuite — le groupe prend la fuite.'],
     ['poursuite en mer', { flux: 'poursuite', moment: 'ouverture', enMer: true, distance: 4, evasion: 10 }, 'Le navire prend la fuite — Poursuite (Distance de départ 4, évasion à 10).'],
     ['semés', { flux: 'poursuite', moment: 'cloture', role: 'fleeing', issue: 'escaped' }, 'Le groupe a semé ses poursuivants — fuite réussie.'],
     ['proie échappée', { flux: 'poursuite', moment: 'cloture', role: 'pursuing', issue: 'escaped' }, 'La proie s’est échappée — la poursuite est perdue.'],
@@ -1436,6 +1438,9 @@ describe('C18 — l’hôte rédige chaque compte de flux (#7064)', () => {
     ['recalcul', { flux: 'poursuite', quoi: 'recalcul', sans: nom('Alix'), ecart: 2, distance: 3, evasion: 10 }, 'Distance recalculée sans Alix : +2 → Distance 3/10.'],
     ['la porte tient', { flux: 'enfoncement', porte: fixtureText('Porte de chêne'), degats: 3, reste: 1 }, 'Porte de chêne : 3 dégâts, reste 1 Blessure.'],
     ['la porte cède', { flux: 'enfoncement', porte: fixtureText('Porte de chêne'), degats: 1, reste: 0 }, 'Porte de chêne cède ! (1 dégât)'],
+    ['Facteurs de poursuite', { flux: 'poursuite', quoi: 'facteurs', facteurs: ['oppose', 'allure'], requis: 2, coureurs: 4 }, 'En faveur du groupe : Test opposé remporté, allure supérieure. Obstacles à franchir : 2 sur 4.'],
+    ['aucun Facteur', { flux: 'poursuite', quoi: 'facteurs', facteurs: [], requis: 4, coureurs: 4 }, 'Rien ne favorise le groupe. Obstacles à franchir : 4 sur 4.'],
+    ['Obstacles franchis', { flux: 'poursuite', quoi: 'obstacles', franchis: 1, requis: 2, coureurs: 4 }, 'Obstacles franchis : 1 sur 4, il en fallait 2.'],
     ['manche en mer gagnée', { flux: 'poursuite', quoi: 'manche', enMer: true, ecart: 2 }, "Poursuite : le navire creuse l'écart (+2)."],
     ['manche en mer perdue', { flux: 'poursuite', quoi: 'manche', enMer: true, ecart: -1 }, 'Poursuite : le poursuivant gagne du terrain (−1).'],
     ['Scène résolue', { flux: 'batailleDeMasse', quoi: 'resolution', scene, effets: [{ target: 'might', side: 'ennemi', amount: -10 }, { target: 'allyTestMod', amount: 10 }], enchaine: [] },

@@ -43,8 +43,8 @@ export const ROLL_SEAM_PHASE2_STOCK = new Map([
   ['src/noyau/combatEffects.ts', 1],
   ['src/noyau/combatManeuvers.ts', 2],
   ['src/noyau/massBattleFlow.ts', 1],
-  ['src/noyau/pursuitFlow.ts', 1],
-  ['src/noyau/seaVoyageFlow.ts', 1], // le jet de l'adversaire d'une Poursuite (`rollTest` de `VOILE_DU_POURSUIVANT`)
+  ['src/noyau/coureurs.ts', 1],
+  ['src/noyau/seaVoyageFlow.ts', 1], // le jet de l'adversaire d'une Poursuite (`rollTest` de `VOILE_DU_POURSUIVANT`), #1508
   ['src/noyau/shipManeuver.ts', 1],
   ['src/noyau/triggeredEffects.ts', 1],
 ]);
@@ -201,7 +201,7 @@ export const DES_HORS_PORTE_STOCK = new Map([
   ['src/noyau/outOfCombatUpkeep.ts', { n: 2, kind: 'dette', porteurs: { '#1474': ['bleedDeathRoll', 'endOfRound'] } }],
   ['src/noyau/portFlow.ts', { n: 11, kind: 'dette', porteurs: { '#7588': ['cargoBasePrice', 'rng.int', 'rollCargoAvailability', 'rollMerchantOpposition', 'rollMerchantSkill', 'rollRandomCargo'] } }],
   ['src/noyau/possessionsFlow.ts', { n: 1, kind: 'dette', porteurs: { '#7588': ['possessionGrantsFromRefs'] } }],
-  ['src/noyau/pursuitFlow.ts', { n: 1, kind: 'dette', porteurs: { '#1474': ['rollTest'] } }],
+  ['src/noyau/coureurs.ts', { n: 1, kind: 'dette', porteurs: { '#1474': ['rollTest'] } }],
   ['src/noyau/restFlow.ts', { n: 5, kind: 'dette', porteurs: { '#1474': ['restRecovery'], '#6539': ['applyDiseaseEnd', 'differerLeTestDeFin', 'rng.int'], '#7587': ['applyOps'] } }],
   ['src/noyau/riverVoyageFlow.ts', { n: 7, kind: 'dette', porteurs: { '#7080': ['appliquerCritiqueDeNavire', 'deMonde', 'resolveRiverImpact', 'rollBarrage', 'rollRiverWind', 'tickRiverWindDay', 'tirer'] } }],
   ['src/noyau/seaVoyageFlow.ts', { n: 18, kind: 'dette', porteurs: { '#1474': ['rollTest'], '#6539': ['applyContraction'], '#7080': ['deMonde', 'resolveFastVoyage', 'rollCourseChange', 'rollDaysToNextEvent', 'rollPortEvent', 'rollSeaWeather', 'rollWindDirection', 'tickWindForceDay', 'tirer'], '#7587': ['applyOps', 'resolveFormula'] } }],

@@ -383,6 +383,11 @@ export function startSequence<P>(
     console.error(`[sequence] définition « ${init.definition} » inconnue — aucune séquence ouverte.`);
     return;
   }
+  const ouverte = get().sequence;
+  if (ouverte) {
+    console.error(`[sequence] « ${init.definition} » refusée : « ${ouverte.definition} » est en cours.`);
+    return;
+  }
   const state: SequenceState<P> = {
     definition: init.definition, manche: 0, cumuls: init.cumuls ?? {}, parametres: init.parametres ?? {}, chargeUtile: init.chargeUtile,
   };
@@ -522,7 +527,7 @@ export function sequenceAbandonEtatOf(get: Get<Jeu>): SequenceAbandon | null {
   const pc = get().pendingCascade;
   if (!seq || pc?.purpose !== SEQUENCE_PURPOSE) return null;
   const entamee = mancheEntamee(pc);
-  const abandon = sequenceDefOf(seq)?.abandon?.(seq, { participants: pc.participants, entamee });
+  const abandon = sequenceDefOf(seq)?.abandon?.(seq, { etat: get(), participants: pc.participants, entamee });
   if (!abandon) return null;
   if (seq.abandon !== undefined) return { ...abandon, refus: { motif: 'abandonDemande' } };
   if (abandon.refus !== undefined) return abandon;

@@ -88,8 +88,10 @@ const NOMMES = [
   // Portée des cotisations et de la répartition d’un marchand. MyEdO/game#5251
   'compagnie',
   // `testMod.unite` et `incomingAttackMod.unite`, `incomingAttackMod.rangee` (#6165) : l'unité d'une pénalité d'État ou d'un apport à l'attaquant, la rangée de table qu'il partage. CRB 036 l.159 ; CRB 042 l.13 ; CRB 115 l.62
+  'dense|ouvert',
   'dr|desavantage|avantage',
   // `preparationDeBatailleSchema` : ce qu'une Activité de bataille exige de déjà réussi. ADE II 8
+  'fleeing|pursuing',
   'planned|scouted',
   'dr|avantage',
   'couvert',
@@ -570,7 +572,6 @@ const VOCABULAIRES_SANS_LIBELLES: string[] = [
   'equipage|avirons|greement|coque|equipements|cargaison|gouvernail|superstructure',
   'exact|correct|derive-mineure|derive|derive-majeure',
   'etendu|terreur|simple',
-  'fleeing|pursuing',
   'froid|chaleur',
   'tirImmobile|dansLeTas',
   'heure|minute|round',
