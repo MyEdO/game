@@ -1,0 +1,185 @@
+/**
+ * #7465 — le familier créé (Trait `familier-cree`) : les États Empoisonné, Exténué et Hémorragique, les maladies et les
+ * plaies infectées ne le touchent que de source magique, seule la magie d'un Sort ou d'un objet le soigne, et le repos.
+ * VDM 13 l.514-518, l.548-550
+ */
+import { describe, expect, it } from 'vitest';
+import { collectionDuCatalogue, entreeDe } from '../data/schemas/catalogue/catalogue';
+import { createHero } from '../engine/character';
+import { basculerHorsDeCombat, loseWounds, poserLEtat, retirerLEtat, syncDerivedConditions } from '../engine/conditions';
+import { deFixe, desDuTest } from '../engine/dice.testkit';
+import { applyContraction, expositionSansObjet } from '../engine/disease';
+import { isHealable, raisonDeModeDeSoin } from '../engine/healing';
+import { idsDeTest } from '../engine/idsDeTest.testkit';
+import { itemFromTrappingById } from '../engine/items';
+import { isPrayerFamily } from '../engine/combatFeatures/types';
+import { applyOps, opSansObjet, type GameOp, type OpsCtx } from '../engine/ops';
+import { applyRecoveryDay } from '../engine/rest';
+import type { Combatant, Weapon } from '../engine/types';
+import { composerLeJeu } from '../hote/catalogue';
+import { contagionsDues } from './combatFlow';
+import { projeterLaBete } from './monde/spawn';
+
+const CAT = composerLeJeu({ regles: {}, coeur: '4e' });
+const CAT_5E = composerLeJeu({ regles: {}, coeur: '5e' });
+const FICHES = ['familier-de-combat', 'familier-de-sorts', 'familier-de-pouvoir'];
+const ETATS = ['empoisonne', 'extenue', 'hemorragique'] as const;
+const MALADIE = 'infection-mineure';
+
+const bete = (id: string, cat = CAT, uid = `pos-${id}`): Combatant =>
+  projeterLaBete({ uid, nature: 'bete', ownerId: 'h1', location: { kind: 'avec-son-proprietaire' }, items: [], ref: { id } }, undefined, cat);
+const personnage = (): Combatant => createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'Témoin', seed: 1 }, CAT);
+/** Les témoins que la règle ne touche pas : un Personnage et un familier animal. */
+const TEMOINS: [string, () => Combatant][] = [['un personnage', personnage], ['un familier animal', () => bete('chat-familier')]];
+
+const sortDeFamille = (prieres: boolean, famille?: string): string =>
+  collectionDuCatalogue('spells', CAT).find((s) => isPrayerFamily(s.family) === prieres && (!famille || s.family === famille))!.id;
+const arme = (id: string): Weapon => itemFromTrappingById(id, idsDeTest, undefined, undefined, CAT)! as unknown as Weapon;
+
+type Source = [nom: string, ctx: (cible: Combatant) => Partial<OpsCtx>];
+const SORT: Source = ['un Sort', () => ({ sourceSpellId: sortDeFamille(false) })];
+const OBJET: Source = ['un objet magique', () => ({ source: { kind: 'objet', id: 'epee-de-peste' } })];
+const MIRACLE: Source = ['un Miracle', () => ({ sourceSpellId: sortDeFamille(true, 'invocation') })];
+const BENEDICTION: Source = ['une Bénédiction', () => ({ source: { kind: 'sort', id: sortDeFamille(true, 'beni') } })];
+const REMEDE: Source = ['un objet ordinaire', () => ({ source: { kind: 'objet', id: 'bandages' } })];
+const CREATURE: Source = ['une créature magique', () => ({ caster: bete('familier-de-pouvoir', CAT, 'pos-assaillant'), source: { kind: 'trait', id: 'venin' } })];
+
+const MAGIQUES: Source[] = [SORT, OBJET, CREATURE, ['une arme magique', () => ({ weapon: arme('epee-de-peste'), source: { kind: 'qualite', id: 'taillade' } })]];
+const ORDINAIRES: Source[] = [MIRACLE, BENEDICTION, REMEDE,
+  ['rien', () => ({})],
+  ['une créature ordinaire', () => ({ caster: personnage(), source: { kind: 'trait', id: 'venin' } })],
+  ['lui-même, tout magique qu’il est', (cible) => ({ caster: cible })],
+  ['une arme ordinaire', () => ({ weapon: arme('dague'), source: { kind: 'qualite', id: 'taillade' } })]];
+
+const jouer = (c: Combatant, ops: GameOp[], [, ctx]: Source, cat = CAT) =>
+  applyOps(c, ops, { auteurId: null, idNeuf: idsDeTest, rng: deFixe(5), catalogue: cat, ...ctx(c) });
+const pions = (c: Combatant, id: string): number => c.conditions.find((e) => e.id === id)?.value ?? 0;
+const malade = (c: Combatant): string[] => (c.diseases ?? []).map((d) => d.id);
+const poser = (id: (typeof ETATS)[number]): GameOp => ({ op: 'condition', id: { id } });
+const CONTRACTER: GameOp = { op: 'contractDisease', disease: { id: MALADIE } };
+const EXPOSER: GameOp = { op: 'exposeDisease', disease: { id: MALADIE } };
+
+/** Joue l'exposition retenue par `c` comme le bilan de combat : Test dû, marqueur consommé, Test raté. */
+function denouerLExposition(c: Combatant): number {
+  const dus = contagionsDues(c, c.diseaseExposure ?? [], 0, desDuTest, CAT);
+  c.diseaseExposure = undefined;
+  for (const { disease } of dus) applyContraction(c, disease, false, desDuTest, 0, undefined, CAT);
+  return dus.length;
+}
+
+describe.each(FICHES)('%s : États et maladies de source magique seule (VDM 13 l.514-518)', (fiche) => {
+  it.each(MAGIQUES)('%s le touche', (...source) => {
+    for (const id of ETATS) { const c = bete(fiche); jouer(c, [poser(id)], source); expect([id, pions(c, id) > 0]).toEqual([id, true]); }
+    const contracte = bete(fiche);
+    jouer(contracte, [CONTRACTER], source);
+    expect(malade(contracte)).toEqual([MALADIE]);
+    const expose = bete(fiche);
+    jouer(expose, [EXPOSER], source);
+    expect([denouerLExposition(expose), malade(expose)]).toEqual([1, [MALADIE]]);
+  });
+
+  it.each(ORDINAIRES)('%s ne le touche pas, et la maladie refusée se dit', (...source) => {
+    for (const id of ETATS) { const c = bete(fiche); jouer(c, [poser(id)], source); expect([id, pions(c, id)]).toEqual([id, 0]); }
+    const c = bete(fiche);
+    expect(jouer(c, [CONTRACTER], source)).toContainEqual(expect.objectContaining({ raison: { op: 'contractDisease', maladie: MALADIE, cause: 'immunise' } }));
+    jouer(c, [EXPOSER], source);
+    expect([denouerLExposition(c), malade(c)]).toEqual([0, []]);
+  });
+
+  it('une cause sans sort ni attaquant (marche, faim, exposition) ne pose rien ; les autres États se posent', () => {
+    const c = bete(fiche);
+    for (const id of ETATS) poserLEtat(c, id, 1, CAT, { auteur: null });
+    expect(c.conditions).toEqual([]);
+    expect(expositionSansObjet(c, MALADIE, 0, CAT)).toMatchObject({ cause: 'immunise' });
+    poserLEtat(c, 'sonne', 1, CAT);
+    expect(pions(c, 'sonne')).toBe(1);
+  });
+});
+
+describe('les suites d’un mal magique en viennent aussi (VDM 13 l.514, l.518)', () => {
+  it('l’Hémorragique magique qui sort laisse Exténué ; Sonné, non', () => {
+    const c = bete(FICHES[1]);
+    jouer(c, [poser('hemorragique')], SORT);
+    retirerLEtat(c, 'hemorragique', 'tous', CAT);
+    expect(pions(c, 'extenue')).toBe(1);
+    const etourdi = bete(FICHES[1]);
+    poserLEtat(etourdi, 'sonne', 1, CAT);
+    retirerLEtat(etourdi, 'sonne', 'tous', CAT);
+    expect(pions(etourdi, 'extenue')).toBe(0);
+  });
+
+  it('le Malaise d’une maladie magique le laisse Exténué', () => {
+    const id = collectionDuCatalogue('maladies', CAT).find((m) => m.symptoms.some((s) => s.symptomId === 'malaise'))!.id;
+    const c = bete(FICHES[0]);
+    jouer(c, [{ op: 'contractDisease', disease: { id } }], SORT);
+    syncDerivedConditions(c, CAT);
+    expect(pions(c, 'extenue')).toBeGreaterThan(0);
+  });
+
+  it('sa plaie ne s’ouvre pas à l’infection ; celle d’un personnage, si (CRB 038 l.31)', () => {
+    const blesser = (c: Combatant) => { basculerHorsDeCombat(c, null, () => loseWounds(c, 1, null, [], 'sans', CAT_5E), CAT_5E); return c.plaieOuverte; };
+    expect(blesser(bete(FICHES[0], CAT_5E))).toBeUndefined();
+    expect(blesser(bete('chat-familier', CAT_5E))).toBe(true);
+  });
+});
+
+describe('seule la magie d’un Sort ou d’un objet le soigne (VDM 13 l.548-550)', () => {
+  const SOIN: GameOp = { op: 'heal', amount: 2 };
+  const blesse = (c: Combatant): Combatant => { c.wounds.current = 1; return c; };
+
+  it.each([SORT, OBJET])('%s rend des Blessures', (...source) => {
+    const c = blesse(bete(FICHES[1]));
+    jouer(c, [SOIN], source);
+    expect(c.wounds.current).toBe(3);
+  });
+
+  it.each([MIRACLE, BENEDICTION, REMEDE, CREATURE])('%s n’en rend aucune, et le refus se dit', (...source) => {
+    const c = blesse(bete(FICHES[1]));
+    jouer(c, [SOIN], source);
+    expect(c.wounds.current).toBe(1);
+    expect(opSansObjet(c, SOIN, { catalogue: CAT, ...source[1](c) })).toEqual({ op: 'heal' });
+  });
+
+  it('un Miracle ne purge pas sa maladie, un Sort si', () => {
+    const c = bete(FICHES[1]);
+    jouer(c, [CONTRACTER], SORT);
+    jouer(c, [{ op: 'cureDisease' }], MIRACLE);
+    expect(malade(c)).toEqual([MALADIE]);
+    jouer(c, [{ op: 'cureDisease' }], SORT);
+    expect(malade(c)).toEqual([]);
+  });
+
+  it('la Guérison ne le prend pas pour patient', () => {
+    const c = blesse(bete(FICHES[1]));
+    expect([isHealable(c, CAT), raisonDeModeDeSoin(c, 'blessures', CAT)?.motif]).toEqual([false, 'rienATraiter']);
+  });
+
+  it('le repos le guérit au rythme de tous', () => {
+    const c = blesse(bete(FICHES[1]));
+    applyRecoveryDay(c, { sl: 1, success: true }, [], CAT);
+    expect(c.wounds.current).toBeGreaterThan(1);
+  });
+});
+
+describe.each(TEMOINS)('%s ne change en rien', (_nom, temoin) => {
+  it('toute source le touche et tout soin le soigne', () => {
+    for (const source of [...MAGIQUES, ...ORDINAIRES]) {
+      const c = temoin();
+      jouer(c, ETATS.map(poser), source);
+      expect([source[0], ...ETATS.map((id) => pions(c, id))]).toEqual([source[0], 1, 1, 1]);
+      jouer(c, [CONTRACTER, EXPOSER], source);
+      expect([source[0], malade(c), c.diseaseExposure?.length]).toEqual([source[0], [MALADIE], 1]);
+      const blesse = temoin();
+      blesse.wounds.current = 1;
+      const patient = isHealable(blesse, CAT);
+      jouer(blesse, [{ op: 'heal', amount: 2 }], source);
+      expect([source[0], blesse.wounds.current, patient]).toEqual([source[0], 3, true]);
+    }
+  });
+});
+
+it('le Trait est porté par les trois fiches de familier créé, et elles seules', () => {
+  const porteurs = collectionDuCatalogue('creatures', CAT).filter((c) => c.traits?.some((x) => x.id === 'familier-cree')).map((c) => c.id);
+  expect(porteurs.sort()).toEqual([...FICHES].sort());
+  expect(entreeDe('traits', 'familier-cree', CAT)?.horsDeLaCreation).toBe(true);
+});

@@ -25174,6 +25174,9 @@
         "matiere": "metal"
       },
       {
+        "id": "familier-cree"
+      },
+      {
         "id": "magique"
       },
       {
@@ -25306,6 +25309,9 @@
         "arg": "dague"
       },
       {
+        "id": "familier-cree"
+      },
+      {
         "id": "magique"
       },
       {
@@ -25427,6 +25433,9 @@
         "id": "arme",
         "value": 4,
         "arg": "dague"
+      },
+      {
+        "id": "familier-cree"
       },
       {
         "id": "magique"

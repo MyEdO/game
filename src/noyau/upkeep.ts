@@ -98,6 +98,7 @@ import { incubationPendantLeVoyage } from './expositionAMaladie';
 import { t } from '../i18n';
 import { tickTraumaRecovery } from '../engine/trauma';
 import { applyOps } from '../engine/ops';
+import { traitCapability } from '../engine/traits/dispatch';
 import { fireClockTriggers } from './clockHooks';
 import { fichesGardees, veilleursDeLaScene } from './monde/sceneNpc';
 import { garderLesFichesDesPnj, hebergerLePnjGarde } from './combatPlacement';
@@ -465,14 +466,14 @@ export const testDeLaBeteNegligee = () => ({ kind: 'animal-neglige', label: t('s
 
 /** Les bêtes-animaux vivantes qui suivent le groupe (`betesHorsRencontre`, `estUnAnimal`), réparties entre ses soigneurs
  *  (`peutTenter` Soin aux animaux), au plus `animaux-par-soigneur` chacun : ses propres bêtes d'abord, puis les autres
- *  dans l'ordre du registre des possessions. Rend ce que couvre chaque soigneur et les bêtes négligées. LDB 09 l.523 ;
- *  AA 09 l.15 */
+ *  dans l'ordre du registre des possessions. Rend ce que couvre chaque soigneur et les bêtes négligées ; une bête
+ *  `sansSubsistance` ne se garde ni ne se néglige. LDB 09 l.523 ; AA 09 l.15 ; VDM 13 l.554 */
 function soinsDesBetes(get: Get, party: readonly Combatant[], cat: Catalogue): { soins: Map<Combatant, Combatant[]>; negligees: Combatant[] } {
   const etat = get();
   const proprietaire = new Map(etat.possessions.map((p) => [p.uid, p.ownerId]));
   const capacite = regle('animaux-par-soigneur', cat);
   const soins = new Map(party.filter((h) => !h.dead && peutTenter(h, { skill: { id: SOIN_AUX_ANIMAUX } }, cat)).map((h) => [h, [] as Combatant[]]));
-  let negligees = betesHorsRencontre(etat).filter((b) => !b.dead && estUnAnimal(b));
+  let negligees = betesHorsRencontre(etat).filter((b) => !b.dead && estUnAnimal(b) && !traitCapability(b.traits, 'sansSubsistance', cat));
   for (const siennes of [true, false]) {
     for (const [soigneur, couvertes] of soins) {
       const prises = negligees.filter((b) => !siennes || proprietaire.get(b.id) === soigneur.id).slice(0, capacite - couvertes.length);

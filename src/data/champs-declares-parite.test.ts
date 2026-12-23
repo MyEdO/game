@@ -36,8 +36,8 @@ describe('#1318 E4/C4-δ2 — parité « le moteur ne nomme plus d’id, l’ent
     expect(traits.filter((t) => t.nonTransferable).map((t) => t.id)).toEqual(['bestial']);
   });
 
-  it('TRAITS — `horsDeLaCreation` : exactement Arme, Armure, À distance (LDB 85 l.9, l.33, l.39 ; #6003) et Familier lié (ADE3 70 l.47)', () => {
-    expect(traits.filter((t) => t.horsDeLaCreation).map((t) => t.id).sort()).toEqual(['a-distance', 'arme', 'armure', 'familier-lie']);
+  it('TRAITS — `horsDeLaCreation` : exactement Arme, Armure, À distance (LDB 85 l.9, l.33, l.39 ; #6003) Familier lié (ADE3 70 l.47) et Familier créé (VDM 13 l.514)', () => {
+    expect(traits.filter((t) => t.horsDeLaCreation).map((t) => t.id).sort()).toEqual(['a-distance', 'arme', 'armure', 'familier-cree', 'familier-lie']);
   });
 
   it('POSSESSIONS — `unarmed` : les Mains nues, et le prédicat du moteur les lit', () => {

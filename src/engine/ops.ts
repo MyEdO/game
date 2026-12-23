@@ -26,6 +26,8 @@ import {
   type PoseDEtat,
   lierMainAuSaignement,
   poserLEtat,
+  etatReserveALaMagie,
+  suiteDUnMalMagique,
   retirerLEtat,
   retirerLesPions,
   isConditionLocked,
@@ -68,7 +70,10 @@ import type {
   senseSchema,
 } from '../data/schemas/grammaire/mecanique';
 import { bypassedAP } from './armourBypass';
-import { bouclierQuiCompte } from './qualities/dispatch';
+import { bouclierQuiCompte, isMagicWeapon } from './qualities/dispatch';
+import { traitCapability } from './traits/dispatch';
+import { isPrayerFamily } from './combatFeatures/types';
+import { qualityInstance } from '../data/schemas/catalogue/objets';
 import { dernierIndex, grantTrait, grantPsychTrait, memeTraitPsy, removeGrantedTrait, sameInstance, traitsAccordesPar } from './grantedTraits';
 import { caracDuCombattant, evaluer, referentDuLancer, resolveFormula, slBonus, valeurSansTirage } from './formule';
 import { choixDuTrait, tablesDuTirage, traitsOctroyes, type ChoixDuTrait } from './traitOctroye';
@@ -630,6 +635,23 @@ export function attackHasKeyword(c: Combatant, keyword: 'magic', cat: Catalogue 
   for (const t of c.traits ?? []) for (const op of entreeDe('traits', t.id, cat)?.passive ?? []) if (op.op === 'attackKeyword' && op.keyword === keyword) return true;
   return false;
 }
+
+/** La source des ops du contexte `ctx` est-elle un Sort (ni Bénédiction ni Miracle), le contrecoup d'un Sort, ou un objet
+ *  magique ? La créature magique se lit sur le lanceur (`attackHasKeyword`). VDM 13 l.514, l.518, l.548-550 */
+function sourceMagique(ctx: Pick<OpsCtx, 'source' | 'sourceSpellId' | 'weapon'>, cat: Catalogue): boolean {
+  if (isMagicWeapon(ctx.weapon, cat)) return true;
+  const source: EffectSource | undefined = ctx.sourceSpellId ? { kind: 'sort', id: ctx.sourceSpellId } : ctx.source;
+  switch (source?.kind) {
+    case 'sort': return !isPrayerFamily(entreeDe('spells', source.id, cat)?.family);
+    case 'domaine': case 'imparfaiteMineure': case 'imparfaiteMajeure': case 'imparfaiteMineureVdm': case 'imparfaiteMajeureVdm': return true;
+    case 'objet': return isMagicWeapon({ qualities: (entreeDe('trappings', source.id, cat)?.qualities ?? []).map(qualityInstance) }, cat);
+    default: return false;
+  }
+}
+
+/** Les ops qui soignent : Blessures, Blessures critiques, plaies, maladies. */
+const OPS_DE_SOIN = ['heal', 'aideMedicale', 'preventInfection', 'cureCriticalWound', 'cureDisease', 'reduceDiseaseDays'] as const;
+const estUnSoin = (o: GameOp): o is Extract<GameOp, { op: (typeof OPS_DE_SOIN)[number] }> => OPS_DE_SOIN.some((op) => op === o.op);
 
 /** Les Dégâts entrants sur `defender` sont-ils NULLIFIÉS (op passive `mitigateIncoming{mode:'nullify'}`,
  *  Éthéré) ? `unlessKeyword:'magic'` laisse passer l'attaque si elle est magique (l'`attacker` porte le
@@ -1393,10 +1415,11 @@ function pionVise(o: Extract<GameOp, { op: 'leverLEffetDurable' }>, c: Combatant
  *  accordé, état ou Trait psychologique, maladie, Blessure critique, Péché, Blessures, Aide Médicale, pansement), ni
  *  l'op de POSE rien à poser (état psychologique déjà subi, forme déjà prise ou déjà quittée), ni l'op qui vise une
  *  part de la fiche rien à viser (arme tenue à enchanter, cuir à user, Trait psychologique à suspendre, Compétence de
- *  la divinité), ou `null` : l'op changerait la fiche. Prédicat UNIQUE : `applyOps` saute sans un mot l'op sans objet, les gestes délibérés disent sa
+ *  la divinité), soin sans magie d'un porteur de `soinMagiqueSeul` (VDM 13 l.548), ou `null` : l'op changerait la fiche. Prédicat UNIQUE : `applyOps` saute sans un mot l'op sans objet, les gestes délibérés disent sa
  *  raison (`entreeSansObjet`) ; les ops dont seule l'application révèle l'absence la disent elles-mêmes. */
 export function opSansObjet(c: Combatant, o: GameOp, ctx: ContexteDeRetrait): RaisonSansObjet | FaitDeDureeDeMaladie | null {
   const cat = catalogueDu(ctx);
+  if (estUnSoin(o) && traitCapability(c.traits, 'soinMagiqueSeul', cat) && !sourceMagique(ctx, cat)) return { op: o.op };
   switch (o.op) {
     case 'removeCondition': {
       const id = o.id?.id ?? c.conditions[0]?.id;
@@ -1533,6 +1556,12 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
   // LA seule émission d'une op posée sur la cible (#4574) : le fait `effet` de l'op appliquée et de sa durée.
   const appliquer = (op: OpAppliquee, d?: Duration, arme?: ObjetTenu, envers?: Designe) =>
     emettre(target, { genre: 'effet', ...sur(target), op, valeur: 1, ...dureeDuFait(d), ...(arme ? { arme } : {}), ...(envers ? { envers } : {}) });
+  /** Ce que la cible subit lui vient de magie : la source (`sourceMagique`), un autre qui porte le Trait Magique, ou la suite
+   *  d'un mal magique. VDM 13 l.514, l.518 */
+  const subiDeMagie = (): boolean => sourceMagique(ctx, cat) || suiteDUnMalMagique(target, ctx.source, cat)
+    || (!!ctx.caster && ctx.caster.id !== target.id && attackHasKeyword(ctx.caster, 'magic', cat));
+  /** Une maladie ou un symptôme sans prise sur la cible (`etatsDeSourceMagique`). VDM 13 l.518 */
+  const malSansPrise = (): boolean => traitCapability(target.traits, 'etatsDeSourceMagique', cat) && !subiDeMagie();
   // Ce qu'une application imbriquée ou un socle d'États a dit : ses lignes ET ses faits.
   const absorber = (a: Applique) => sortie.push(...a);
   // `magique` : Sort ou Prière. LDB 16 l.107 ; LDB 18 l.15
@@ -1658,6 +1687,8 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
       case 'condition': {
         const id = o.id.id;
         if (!groupGate(o.onlyGroups)) break;
+        const reserve = etatReserveALaMagie(target, id, cat);
+        if (reserve && !subiDeMagie()) break;
         if (o.grapple && !peutEtreEmpoigne(target)) break; // #1595 c.6230022636
         if (o.perRound && aUneHorloge(o)) throw new Error(messageRecurrenceHorloge(id));
         // Gates d'État (Sommeil, LDB 47) : l'op ne s'applique que si la cible porte / ne porte pas
@@ -1702,7 +1733,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         const clockMin = minutesDHorloge(heures != null ? { durationHours: heures } : o, sujets, ctx);
         const rounds = clockMin == null && o.durationRounds != null ? formuleDuCtx(o.durationRounds, sujets, ctx) : undefined;
         const poseDeLOp: PoseDEtat = {
-          pionDistinct: o.pionDistinct, deverrouillerSeulement: o.deverrouillerSeulement, critiqueId: ctx.critiqueId,
+          ...(reserve && { magique: true as const }), pionDistinct: o.pionDistinct, deverrouillerSeulement: o.deverrouillerSeulement, critiqueId: ctx.critiqueId,
           escapeStrength: escape, escapeThreshold: threshold, entangleOnFail: o.entangleOnFail, struggleDamage, difficulte: o.difficulte,
           // LDB 62 l.258 ; CRB 086 l.238
           armeQuiEntrave: ctx.weapon && escape != null && ['qualite', 'objet'].includes(sourceDuCtx(ctx)?.kind ?? '') ? ctx.weapon.uid : undefined,
@@ -2062,11 +2093,13 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
       }
       case 'exposeDisease': {
         // SILENCIEUX : l'exposition se résout au bilan de fin de combat, ou hors combat par `ouvrirLesContagions`.
+        if (malSansPrise()) break;
         target.diseaseExposure = exposerALaMaladie(target.diseaseExposure, o);
         break;
       }
       case 'contractDisease': {
         // LDB 20 l.27 ; EDOC 08 l.92, l.122
+        if (malSansPrise()) { sortie.push(entreeSansObjet(target, { op: 'contractDisease', maladie: o.disease.id, cause: 'immunise' })); break; }
         absorber(contractDiseaseOnce(target, o.disease.id, rng, { ...(o.incubation ? { incubation: o.incubation } : {}), ...(o.contraction === false ? { contraction: false } : {}) }, cat));
         break;
       }
@@ -2342,6 +2375,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
           absorber(grantDiseaseSymptom(target, { ...o, disease: o.disease }, sourceDuLot(ctx)));
           break;
         }
+        if (malSansPrise()) break;
         // CRB 040 l.7 ; CRB 039 l.197
         const duree = durationFromOp(o, ctx, sujets);
         if (duree.scale === 'permanent') {

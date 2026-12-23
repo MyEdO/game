@@ -5804,6 +5804,52 @@
     ]
   },
   {
+    "id": "familier-cree",
+    "type": "traits",
+    "label": "Familier créé",
+    "source": {
+      "book": "vents-de-la-magie",
+      "page": 187,
+      "note": "VDM 13 l.514, l.518, l.548-550, l.554"
+    },
+    "descRef": {
+      "book": "vents-de-la-magie",
+      "ch": "13",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "les-familiers-et-les-etats",
+          "secOcc": 1,
+          "b0": 2,
+          "finSec": "les-familiers-et-la-maladie",
+          "finSecOcc": 1,
+          "b1": 0,
+          "sum": "5c0c8f5e0543fb0f"
+        },
+        {
+          "kind": "blocs",
+          "sec": "degats-et-soins-des-familiers",
+          "secOcc": 1,
+          "b0": 1,
+          "finSec": "l-alimentation-des-familiers",
+          "finSecOcc": 1,
+          "b1": 0,
+          "sum": "abe2a82edfe4213b"
+        }
+      ]
+    },
+    "horsDeLaCreation": true,
+    "capabilities": {
+      "etatsDeSourceMagique": [
+        "empoisonne",
+        "extenue",
+        "hemorragique"
+      ],
+      "soinMagiqueSeul": true,
+      "sansSubsistance": true
+    }
+  },
+  {
     "id": "familier-lie",
     "type": "traits",
     "label": "Familier lié",

@@ -26,6 +26,7 @@ import { t } from '../i18n';
 import type { RNG } from './dice';
 import { isStructure } from './structures';
 import { possesses } from './skills';
+import { traitCapability } from './traits/dispatch';
 import { objetDuTrapping, retirerLesUnites, unitesDeLObjet } from './items';
 import { nomDe } from './nom';
 import { groupMatch, groupesDe } from './groups';
@@ -221,8 +222,10 @@ export function actesDeSoinOfferts(cat: Catalogue): readonly HealMode[] {
   return plaiesOuvertesActives(cat) ? actes : actes.filter((mode) => mode !== 'infection' && mode !== 'bandage');
 }
 
-/** `target` porte-t-il ce que l'acte de soin `mode` traite ? */
+/** `target` porte-t-il ce que l'acte de soin `mode` traite ? Aucun acte ne traite un porteur de `soinMagiqueSeul`.
+ *  VDM 13 l.548 */
 export function besoinDuMode(target: Combatant, mode: HealMode, cat: Catalogue = catalogueDuProcessus()): boolean {
+  if (traitCapability(target.traits, 'soinMagiqueSeul', cat)) return false;
   if (!estActeDuCorps(mode)) return !!retraitParSoins(mode, cat) && pionsRetirables(target, mode, false, cat) > 0;
   switch (mode) {
     case 'blessures': return target.wounds.current < target.wounds.max;
