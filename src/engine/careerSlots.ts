@@ -21,7 +21,7 @@ import { CHAR_LABELS, type CharKey, type Combatant } from './types';
 import { bonus } from './characteristics';
 import { advancementLabel, refLabel, type AdvancementRef } from '../data/schemas/catalogue/libelles';
 import { levelsForCareer } from '../data/schemas/catalogue/porteurs';
-import { memeSpecialisation } from '../data/schemas/grammaire/ref';
+import { memeSpecialisation, refCouvre } from '../data/schemas/grammaire/ref';
 import { rangDeLEmplacement } from '../data/schemas/grammaire/avancement';
 import { entreeOuverte } from '../data/schemas/catalogue/marqueurs';
 import { entreeDe, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
@@ -192,6 +192,13 @@ export function slotCovers(slot: CareerSlot, optionId: string, spec: string | un
   });
 }
 
+/** L'espèce de `porteur` s'interdit-elle d'apprendre la Compétence ou le Talent `ref` (`SpeciesData.interdits`) ?
+ *  VDM 13 l.440, l.532 ; VDM 02 l.788 */
+export function interditALEspece(porteur: Pick<Combatant, 'species'>, quoi: 'skill' | 'talent', ref: RefDesignee, cat: Catalogue = catalogueDuProcessus()): boolean {
+  const interdits = entreeDe('species', porteur.species, cat)?.interdits;
+  return interdits?.[quoi === 'skill' ? 'skills' : 'talents'].some((r) => refCouvre(r, ref)) ?? false;
+}
+
 /** Les Compétences ou Talents concrets (`refKey`) qu'un emplacement peut désigner : chaque option à id, chaque
  *  spécialisation de son pool pour un joker (`wildcardSpecs`). */
 export function candidatsDuSlot(slot: CareerSlot, cat: Catalogue = catalogueDuProcessus()): string[] {
@@ -310,8 +317,8 @@ export function freeSlotFor(
 
 /**
  * Désigne un slot sur une (id, spec) concrète (mute le héros). Gratuit — déclare seulement ce que
- * le slot couvre. Refuse : (id, spec) non couverte par le slot, ou déjà prise par un autre slot de
- * son niveau (`prisParLesAutres`). La désignation stockée est la clé OPAQUE
+ * le slot couvre. Refuse : (id, spec) non couverte par le slot, interdite à l'espèce du héros
+ * (`interditALEspece`), ou déjà prise par un autre slot de son niveau (`prisParLesAutres`). La désignation stockée est la clé OPAQUE
  * `refKey(optionId, spec)` — jamais un libellé concret (i18n-safe).
  */
 export function designateSlot(
@@ -324,6 +331,7 @@ export function designateSlot(
   cat: Catalogue = catalogueDuProcessus(),
 ): { ok: true } | { ok: false; reason: RaisonDuRefus } {
   if (!slotCovers(slot, optionId, spec, cat)) return { ok: false, reason: { motif: 'notCovered' } };
+  if (interditALEspece(hero, slot.kind, { id: optionId, ...(spec ? { spec } : {}) }, cat)) return { ok: false, reason: { motif: 'interditALEspece' } };
   const key = refKey(optionId, spec);
   const designations = designationsFor(hero, career, cat);
   if (designations[slot.key] && designations[slot.key] !== key) {

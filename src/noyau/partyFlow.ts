@@ -595,7 +595,7 @@ function resoudreAchatDeProgression(s: EtatDAvancement, heros: Combatant, geste:
       if (offre.refus) return { refus: offre.refus };
       return { heros: { ...heros, xp: (heros.xp ?? 0) - offre.cost, traits: [...(heros.traits ?? []), { id: trait }] }, cout: offre.cost, trait };
     }
-    case 'acheterLeSort': return resoudreAchatDuSort(heros, geste.args[1], opts, catalogueDu(s));
+    case 'acheterLeSort': return resoudreAchatDuSort(s, heros, geste.args[1], opts);
     case 'changerDeCarriere': return resoudreChangementDeCarriere(s, heros, geste.args[1], geste.args[2]);
   }
 }
@@ -800,13 +800,15 @@ function resoudreAchatDeTalent(heros: Combatant, talent: RefDesignee, cat: Catal
   return { heros: clone, cout: r.cost, acquis: faitDAcquis(clone, { quoi: 'talent', talent, ...(q > 0 ? { sortsMineurs: q } : {}) }, false) };
 }
 
-/** LDB 46 l.14-20 ; LDB 10 l.704-708, l.714 ; ACE 12 l.55 */
-function resoudreAchatDuSort(heros: Combatant, spellId: string, opts: OptionsDAchat, cat: Catalogue): ResolutionDAchat {
-  const refus = refusDAchatDuSort(heros, spellId, opts, cat);
+/** LDB 46 l.14-20 ; LDB 10 l.704-708, l.714 ; ACE 12 l.55 ; VDM 13 l.284 */
+function resoudreAchatDuSort(s: EtatDAvancement, heros: Combatant, spellId: string, opts: OptionsDAchat): ResolutionDAchat {
+  const cat = catalogueDu(s);
+  const maitre = maitreDuPorteur(s, heros.id);
+  const refus = refusDAchatDuSort(heros, spellId, opts, cat, maitre);
   if (refus) return { refus };
   const sp = entreeDe('spells', spellId, cat)!;
   const clone: Combatant = structuredClone(heros);
-  const { full, cout } = prixDuSort(clone, sp, opts, cat)!;
+  const { full, cout } = prixDuSort(clone, sp, opts, cat, maitre)!;
   const talent = eligibleTalent(clone, sp, cat)!;
   const chaos = talent.kind === 'chaos';
   if (chaos && full > 0) acquerirTalent(clone, { id: talent.talentId, spec: talent.spec }, cat);
@@ -815,11 +817,11 @@ function resoudreAchatDuSort(heros: Combatant, spellId: string, opts: OptionsDAc
   return { heros: clone, cout, acquis, ...(chaos ? { corruption: 1 } : {}) };
 }
 
-/** L'offre d'apprendre le sort `spellId` au héros `heroId` (`acheterLeSort`), `null` sans lui : son refus est celui de
+/** L'offre d'apprendre le sort `spellId` au porteur `porteurId` (`acheterLeSort`), `null` sans lui : son refus est celui de
  *  toute dépense de PX (`refusDepensePx`), puis `refusDAchatDuSort`. PUR. */
-export function gesteDAchatDuSort(s: Jeu & Partial<CatalogueDeLaPartie>, heroId: string, spellId: string): GesteFermable | null {
-  const hero = membreParId(s, heroId);
-  return hero ? { geste: { verbe: 'acheterLeSort', args: [heroId, spellId] }, refus: refusDepensePx(s) ?? refusDAchatDuSort(hero, spellId, undefined, catalogueDu(s)) } : null;
+export function gesteDAchatDuSort(s: Jeu & Partial<CatalogueDeLaPartie>, porteurId: string, spellId: string): GesteFermable | null {
+  const porteur = porteurOuQuIlSoit(s, porteurId);
+  return porteur ? { geste: { verbe: 'acheterLeSort', args: [porteurId, spellId] }, refus: refusDepensePx(s) ?? refusDAchatDuSort(porteur, spellId, undefined, catalogueDu(s), maitreDuPorteur(s, porteurId)) } : null;
 }
 
 /** Achète un composant d'incantation lié à un Sort d'Arcane/Domaine CONNU du héros, payé sur sa Bourse

@@ -199,12 +199,26 @@ export function ritualReduction(c: Combatant, spell: { ritual?: { reduced?: Ritu
   return null;
 }
 
-/** Verdict d'apprentissage de `spell` par `c` (LDB 46 l.14-20, LDB 10, #2312). */
-export type VerdictApprentissage = 'dejaConnu' | 'nonEligible' | 'eligible';
+/** Ce qu'un élève lit de son maître : les sorts qu'il lui enseigne et le Niveau de Carrière qui en borne le nombre. */
+export type MaitreDesSorts = Pick<Combatant, 'spells' | 'careerLevel'>;
 
-export function verdictApprentissage(c: Combatant, spell: SpellData, cat: Catalogue = catalogueDuProcessus()): VerdictApprentissage {
+/** Verdict d'apprentissage de `spell` par `c` (LDB 46 l.14-20, LDB 10, #2312) ; l'élève d'une espèce à `sortsDuMaitre`
+ *  n'apprend que de son `maitre`, ou rien quand elle est à zéro. VDM 13 l.284, l.290 */
+export type VerdictApprentissage = 'dejaConnu' | 'nonEligible' | 'horsDuMaitre' | 'eligible';
+
+export function verdictApprentissage(c: Combatant, spell: SpellData, cat: Catalogue = catalogueDuProcessus(), maitre?: MaitreDesSorts): VerdictApprentissage {
   if ((c.spells ?? []).some((x) => x === spell.id)) return 'dejaConnu';
-  return eligibleTalent(c, spell, cat) ? 'eligible' : 'nonEligible';
+  const max = entreeDe('species', c.species, cat)?.sortsDuMaitre;
+  if (max === 0 || !eligibleTalent(c, spell, cat)) return 'nonEligible';
+  if (max !== undefined && !maitre?.spells?.includes(spell.id)) return 'horsDuMaitre';
+  return 'eligible';
+}
+
+/** Le nombre de sorts, Rituels compris, que `c` tient de son `maitre` : un par Niveau de Carrière de celui-ci, au plus
+ *  `SpeciesData.sortsDuMaitre` ; `null` pour une espèce sans cette borne. VDM 13 l.284 */
+export function plafondDesSorts(c: Pick<Combatant, 'species'>, maitre: MaitreDesSorts | undefined, cat: Catalogue = catalogueDuProcessus()): number | null {
+  const max = entreeDe('species', c.species, cat)?.sortsDuMaitre;
+  return max === undefined ? null : Math.min(max, maitre?.careerLevel ?? 1);
 }
 
 /**
@@ -223,8 +237,8 @@ export function verdictApprentissage(c: Combatant, spell: SpellData, cat: Catalo
  *  - Chaos : le Sort de chaque prise du Talent est inclus (0, `sortsDesPrises`) ; au-delà, 100 PX, une prise
  *    de plus (LDB 10 l.706-708), et +1 Point de Corruption dans les deux cas — appliqués par l'acheteur.
  */
-export function spellCost(c: Combatant, spell: SpellData, cat: Catalogue = catalogueDuProcessus()): number | null {
-  if (verdictApprentissage(c, spell, cat) !== 'eligible') return null;
+export function spellCost(c: Combatant, spell: SpellData, cat: Catalogue = catalogueDuProcessus(), maitre?: MaitreDesSorts): number | null {
+  if (verdictApprentissage(c, spell, cat, maitre) !== 'eligible') return null;
   return prixDuSort(c, spell, c.spells ?? [], cat);
 }
 

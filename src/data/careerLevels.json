@@ -55478,7 +55478,17 @@
       },
       {
         "id": "focalisation",
-        "choix": true
+        "choix": [
+          "feu",
+          "lumiere",
+          "mort",
+          "vie",
+          "cieux",
+          "metal",
+          "ombres",
+          "bete",
+          "demonologie"
+        ]
       },
       {
         "id": "intuition"

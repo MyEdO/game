@@ -1310,14 +1310,28 @@ export interface PendingCast {
 }
 
 /** Un Rituel commencé (`rituelFlow.ts`) : son lanceur, son Sort, sa cible, s'il se lit au grimoire, les modificateurs de son
- *  NI et le Domaine choisi pour l'objet qu'il lie. VDM 02 l.361-393, l.777 ; VDM 12 l.48 */
+ *  NI, l'Activité (`activities.json`) qui l'accomplit entre deux aventures, le Domaine choisi pour ce qu'il crée et le
+ *  `familier` qu'il crée. VDM 02 l.361-393, l.777 ; VDM 12 l.48 */
 export interface RituelEnCours {
   lanceurId: string;
   sort: string;
   cibleId: string;
   grimoire?: true;
   niMods: CastingNumberMod[];
-  domaine?: string;
+  activite?: string;
+  domaine?: CreationDuRituel['domaine']['id'];
+  familier?: FamilierDuRituel;
+}
+
+/** Ce qu'un Rituel écrit sur l'op qui crée son familier. VDM 02 l.507-533 */
+type CreationDuRituel = NonNullable<Extract<GameOp, { op: 'naitreLeFamilier' }>['creation']>;
+
+/** Les choix du familier que crée un Rituel : sa fiche (`creatures.json`), son `receptacle` (l'uid d'un objet du lanceur,
+ *  `null` pour une idée) et ses Traits. VDM 02 l.497-533 */
+export interface FamilierDuRituel {
+  creature?: CreationDuRituel['creature']['id'];
+  receptacle?: string | null;
+  traits: CreationDuRituel['traits'];
 }
 
 /** La naissance en cours d'une bête en Personnage (`lienDeLaBete.ts`) : la bête, les choix déjà pris, dans l'ordre de ses
@@ -1605,9 +1619,9 @@ export type Cloture =
   | { verbe: 'poursuivreLaPaie'; compagnie: string }
   /** L'opération armée après le Round de sa passe (`medicFlow.poursuivreLOperation`, LDB 12 l.172). */
   | { verbe: 'poursuivreLOperation' }
-  /** Le Rituel `rituel` à l'étape qui suit : le Domaine de son objet, un tour de sa boucle, son Test de Focalisation, ou ses
+  /** Le Rituel `rituel` à l'étape qui suit : un tour de sa boucle, son Test de Focalisation, ou ses
    *  conséquences (`rituelFlow.poursuivreLeRituel`). VDM 02 l.129-141, l.391 */
-  | { verbe: 'poursuivreLeRituel'; rituel: RituelEnCours; etape: 'domaine' | 'tour' | 'focalisation' | 'echec' }
+  | { verbe: 'poursuivreLeRituel'; rituel: RituelEnCours; etape: 'tour' | 'focalisation' | 'echec' }
   /** La Fuite du CRB poursuivie après le créneau d'un frappeur qui a tenu la main (`combatFlow.poursuivreLaFuite`). CRB 035 l.57 */
   | { verbe: 'poursuivreLaFuite'; fuite: FuiteDuCRB }
   | {

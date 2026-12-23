@@ -194,10 +194,10 @@ export function porteurParId(s: Jeu & Partial<CatalogueDeLaPartie>, id: string):
 export const porteurOuQuIlSoit = (s: Jeu & Partial<CatalogueDeLaPartie>, id: string): Combatant | undefined =>
   porteurParId(s, id) ?? placeDuHeros(s, id)?.heros;
 
-/** Le propriétaire de la possession `id`, où qu'il soit placé, pour les emplacements de carrière que sa bête tient de lui
- *  (`skillSlots`) ; sans Compétence s'il n'a plus de place, `undefined` pour un porteur qui n'est la possession de
- *  personne. ADE3 72 l.35 */
-export function maitreDuPorteur(s: Pick<Jeu, 'party' | 'compagnies' | 'possessions'>, id: string): Pick<Combatant, 'skills'> | undefined {
+/** Le propriétaire de la possession `id`, où qu'il soit placé, pour les emplacements de carrière et les sorts que sa bête
+ *  tient de lui (`skillSlots`, `verdictApprentissage`) ; sans Compétence ni sort s'il n'a plus de place, `undefined` pour un
+ *  porteur qui n'est la possession de personne. ADE3 72 l.35 ; VDM 13 l.284 */
+export function maitreDuPorteur(s: Pick<Jeu, 'party' | 'compagnies' | 'possessions'>, id: string): Pick<Combatant, 'skills' | 'spells' | 'careerLevel'> | undefined {
   const possession = possessionEnJeu(s, id);
   return possession && (placeDuHeros(s, possession.ownerId)?.heros ?? { skills: [] });
 }

@@ -42,6 +42,8 @@ const doc = document(
     naissance: naissanceDEspeceSchema.optional(),
     /** VDM 13 l.440, l.532 ; VDM 02 l.788 */
     interdits: interditsDEspeceSchema.optional(),
+    /** VDM 13 l.284, l.290 */
+    sortsDuMaitre: z.number().int().nonnegative().optional(),
     /** ADE3 70 l.47 ; LDB 19 l.76-81 */
     mutationsDeLaRace: ref('race').optional(),
     movement: z.number(),
@@ -84,6 +86,7 @@ const doc = document(
     horsDeLaCreation: { label: 'Hors de la création', hint: 'Jamais offerte à la création ni aux tirages d’espèce : un familier y naît en Personnage' },
     naissance: { label: 'Naissance', hint: 'Compétences à +5 et à +3 et Talents d’un familier à sa naissance en Personnage' },
     interdits: { label: 'Interdits', hint: 'Compétences et Talents que l’espèce n’apprend jamais' },
+    sortsDuMaitre: { label: 'Sorts tenus du maître', hint: 'L’espèce n’apprend que les sorts connus de son maître, un par Niveau de Carrière de celui-ci, et ce nombre au plus ; à zéro, aucun sort' },
     mutationsDeLaRace: { label: 'Mutations de la race', hint: 'Race dont une espèce sans race suit le tableau « corps ou esprit »' },
     movement: { label: 'Mouvement' },
     fate: { label: 'Destin / Résilience' },

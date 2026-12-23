@@ -403,13 +403,22 @@ describe('La boucle du Rituel (VDM 02 l.129-141, l.361-393)', () => {
 
   it('un lanceur à plusieurs Domaines choisit celui du bâton, son premier présélectionné (VDM 12 l.48)', () => {
     const { banc } = commencer({ domaines: ['feu', 'cieux'] });
-    payer(banc);
-    expect([etape(banc)?.kind, etape(banc)?.options?.map((x) => x.key), etape(banc)?.defaultChoice]).toEqual(['domaineDuRituel', ['feu', 'cieux'], 'feu']);
+    expect([etape(banc)?.kind, etape(banc)?.options?.map((x) => x.key), etape(banc)?.defaultChoice]).toEqual(['domaineDuRituel', ['feu', 'cieux', 'renoncer'], 'feu']);
+    expect(objets(banc, 'baton-de-combat')).toHaveLength(1);
     jouer(banc, 'cieux');
+    payer(banc);
     focaliserN(banc, ROUNDS_ACTIVITE);
     incanter(banc);
     draineCascade(banc.getState);
     expect(objets(banc, 'baton-enchante').map((i) => i.spec)).toEqual(['cieux']);
+  });
+
+  it('y renoncer au choix du Domaine ne coûte ni Activité, ni composant, ni sacrifice, et n’est pas un échec', () => {
+    const { banc } = ouvrir({ domaines: ['feu', 'cieux'] });
+    const avant = activites(banc);
+    pratiquer(banc.getState, heros(banc).id, ACTIVITE, { spellId: RITUEL });
+    jouer(banc, 'renoncer');
+    expect([etape(banc), activites(banc), objets(banc, 'baton-de-combat').length, heros(banc).fortune, rituelAuJournal(banc)]).toEqual([undefined, avant, 1, 2, 0]);
   });
 
   it('en Auto-combat, paie la première branche payable de son sacrifice, puis se joue jusqu’à son terme', () => {
@@ -477,9 +486,10 @@ describe('Les refus du Rituel, avant toute dépense', () => {
   });
 
   it('un Rituel appris que le jeu ne joue pas encore se montre, refusé avec sa raison', () => {
-    const { banc, id } = ouvrir({ sorts: ['creer-un-familier'] });
-    expect(garanti(entreeDe('spells', 'creer-un-familier', catalogueDuProcessus()), 'creer-un-familier', 'Rituel').isRitual).toBe(true);
-    expect(tenter(banc, id, 'creer-un-familier')).toEqual({ motif: 'rituelNonJouable', sort: { id: 'creer-un-familier' } });
+    const nonJoue = 'creer-une-pierre-de-pouvoir';
+    const { banc, id } = ouvrir({ sorts: [nonJoue] });
+    expect(garanti(entreeDe('spells', nonJoue, catalogueDuProcessus()), nonJoue, 'Rituel').isRitual).toBe(true);
+    expect(tenter(banc, id, nonJoue)).toEqual({ motif: 'rituelNonJouable', sort: { id: nonJoue } });
   });
 
   it('un Rituel ni appris ni lu', () => {

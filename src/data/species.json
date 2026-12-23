@@ -5066,6 +5066,7 @@
         }
       ]
     },
+    "sortsDuMaitre": 4,
     "mutationsDeLaRace": {
       "id": "humain"
     },
@@ -5266,6 +5267,7 @@
         }
       ]
     },
+    "sortsDuMaitre": 0,
     "mutationsDeLaRace": {
       "id": "humain"
     },

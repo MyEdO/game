@@ -8,8 +8,8 @@ import { entreeDe, regle, type Catalogue, type EntreeDuDataset } from '../data/s
 import { carriereOuverteA, careersForSpecies } from '../data/schemas/catalogue/carrieresAleatoires';
 import { levelsForCareer } from '../data/schemas/catalogue/porteurs';
 import { catalogueDu } from '../engine/catalogueDu';
-import { talentMaxReached, arcaneDomainGate } from '../engine/careerSlots';
-import { eligibleTalent, spellCost, verdictApprentissage } from '../engine/grimoire';
+import { interditALEspece, talentMaxReached, arcaneDomainGate } from '../engine/careerSlots';
+import { eligibleTalent, plafondDesSorts, spellCost, verdictApprentissage, type MaitreDesSorts, type VerdictApprentissage } from '../engine/grimoire';
 import { modeleDe } from '../engine/modeleDeProgression';
 import type { RaisonDuRefus } from '../engine/journal';
 import type { RefDesignee } from '../data/schemas/grammaire/ref';
@@ -42,11 +42,12 @@ function refusDeCompetenceHorsCarriere(hero: Combatant, competence: RefDesignee,
   return fermee ? { motif: 'advancedSkillOutOfCareer', qui: nomDe(hero), competence } : null;
 }
 
-/** Refus d'acquérir le Talent (id, spec) propre au Talent : Maxi atteint (LDB 10), puis Domaine
+/** Refus d'acquérir le Talent (id, spec) propre au Talent : interdit à l'espèce (`interditALEspece`), Maxi atteint (LDB 10), puis Domaine
  *  arcanique refusé (`arcaneDomainGate`, LDB 46 l.177). Verdict UNIQUE d'`acheterLeTalent` et de la vue
  *  d'avancement ; le combat et les PX se refusent à part (`refusDepensePx`). */
 export function refusDAcquerirLeTalent(hero: Combatant, talentId: string, spec: string | undefined, cat: Catalogue = catalogueDuProcessus()): RaisonDuRefus | null {
   const quoi = { talent: { id: talentId, spec } };
+  if (interditALEspece(hero, 'talent', quoi.talent, cat)) return { motif: 'progressionRefusee', qui: nomDe(hero), quoi, raison: { motif: 'interditALEspece' } };
   if (talentMaxReached(hero, talentId, spec, cat)) return { motif: 'progressionRefusee', qui: nomDe(hero), quoi, raison: { motif: 'talentMax' } };
   if (spec == null || !entreeDe('talents', talentId, cat)?.grantsArcaneDomain) return null;
   const gate = arcaneDomainGate(hero, spec, cat);
@@ -87,21 +88,27 @@ export function refusDAugmentation(
 }
 
 /** Le prix d'apprendre `sp` (`spellCost`, `full`) et le prix de CET achat (`cout`) sous la remise `discountXp`
- *  (ACE 12 l.55) ; `null` : le sort est déjà connu ou inapprenable. */
-export function prixDuSort(hero: Combatant, sp: EntreeDuDataset<'spells'>, opts: { discountXp?: number }, cat: Catalogue = catalogueDuProcessus()): { full: number; cout: number } | null {
-  const full = spellCost(hero, sp, cat);
+ *  (ACE 12 l.55) ; `null` : le sort est déjà connu, inapprenable ou ignoré du `maitre`. */
+export function prixDuSort(hero: Combatant, sp: EntreeDuDataset<'spells'>, opts: { discountXp?: number }, cat: Catalogue = catalogueDuProcessus(), maitre?: MaitreDesSorts): { full: number; cout: number } | null {
+  const full = spellCost(hero, sp, cat, maitre);
   if (full == null) return null;
   return { full, cout: opts.discountXp && full > 0 ? Math.min(full, Math.max(100, full - opts.discountXp)) : full };
 }
 
-/** Refus d'apprendre le sort `spellId` : sort introuvable, déjà connu ou inapprenable, PX (remise `opts` comprise,
+const MOTIF_DU_VERDICT = { dejaConnu: 'sortDejaConnu', nonEligible: 'sortInapprenable', horsDuMaitre: 'sortInconnuDuMaitre' } as const satisfies Record<Exclude<VerdictApprentissage, 'eligible'>, string>;
+
+/** Refus d'apprendre le sort `spellId` : sort introuvable, déjà connu, inapprenable ou ignoré du `maitre`, nombre de sorts
+ *  tenus de lui atteint (`plafondDesSorts`), PX (remise `opts` comprise,
  *  `prixDuSort`), puis Maxi du Talent de Magie du Chaos qui le paie (LDB 10 l.704-708) — ou `null`. Verdict UNIQUE
  *  d'`acheterLeSort` et de son offre (`gesteDAchatDuSort`) ; le combat se refuse à part (`refusDepensePx`). */
-export function refusDAchatDuSort(hero: Combatant, spellId: string, opts: { discountXp?: number } = {}, cat: Catalogue = catalogueDuProcessus()): RaisonDuRefus | null {
+export function refusDAchatDuSort(hero: Combatant, spellId: string, opts: { discountXp?: number } = {}, cat: Catalogue = catalogueDuProcessus(), maitre?: MaitreDesSorts): RaisonDuRefus | null {
   const sp = entreeDe('spells', spellId, cat);
   if (!sp) return { motif: 'sortAbsent', id: spellId };
-  const prix = prixDuSort(hero, sp, opts, cat);
-  if (!prix) return { motif: verdictApprentissage(hero, sp, cat) === 'dejaConnu' ? 'sortDejaConnu' : 'sortInapprenable', qui: nomDe(hero), sort: { id: sp.id } };
+  const verdict = verdictApprentissage(hero, sp, cat, maitre);
+  if (verdict !== 'eligible') return { motif: MOTIF_DU_VERDICT[verdict], qui: nomDe(hero), sort: { id: sp.id } };
+  const plafond = plafondDesSorts(hero, maitre, cat);
+  if (plafond !== null && (hero.spells ?? []).length >= plafond) return { motif: 'sortsDuMaitreAtteints', qui: nomDe(hero), n: plafond };
+  const prix = prixDuSort(hero, sp, opts, cat, maitre)!;
   const manque = refusDePx(hero, prix.cout);
   if (manque) return manque;
   const talent = eligibleTalent(hero, sp, cat)!;

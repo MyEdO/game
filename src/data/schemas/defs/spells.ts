@@ -11,6 +11,7 @@ import { document } from '../grammaire/document';
 import { castingNumberModSchema, enumNomme, formulaSchema, formuleSansTirageSchema, maisonSchema } from '../grammaire/valeurs';
 import { conditionSchema, mecaniqueDe, objetsDuPrixSchema, REGIMES_DES_EFFETS_DECLENCHES, sujetDuJetSchema } from '../grammaire/mecanique';
 import { ref, refs } from '../grammaire/ref';
+import { familierDuRituelSchema } from '../grammaire/familierDuRituel';
 import { messagePorteSansDuree } from '../../../engine/ops';
 import { isEffectOp, isFlowNode, walkFlow, type Flow } from '../../../engine/flowCore';
 
@@ -124,6 +125,7 @@ const ritualSchema = nommerChamps(z.strictObject({
   /** Le modificateur du NI, appliqué une fois par bête vivante du lanceur qui porte déjà le Trait que lie le Rituel
    *  (`lierLaBete`). ADE3 70 l.23 */
   niParBeteLiee: castingNumberModSchema.optional(),
+  familier: familierDuRituelSchema.optional(),
   /** VDM 02 l.385 */
   composants: objetsDuPrixSchema.optional(),
   /** VDM 02 l.389 */
@@ -144,6 +146,7 @@ const ritualSchema = nommerChamps(z.strictObject({
   consequences: { label: 'Conséquences' },
   beteEnHarmonie: { label: 'Bête visée, par son Trait d’harmonie' },
   niParBeteLiee: { label: 'Modificateur du NI par bête déjà liée' },
+  familier: { label: 'Familier créé', hint: 'Choix du Rituel qui crée un familier, posés avant tout paiement' },
   composants: { label: 'Composants consommés' },
   sacrifice: { label: 'Sacrifice au début' },
   chaqueRound: { label: 'Épreuve de chaque Round' },
@@ -282,6 +285,9 @@ const doc = document(
         }
         if (ritual?.niParBeteLiee && opsRetenues(e.effects, (n) => n.op === 'lierLaBete').next().done) {
           ctx.addIssue({ code: 'custom', path: ['ritual', 'niParBeteLiee'], message: 'le NI par bête déjà liée exige l’op « lierLaBete » qui nomme le Trait du lien.' });
+        }
+        if (ritual && (ritual.familier !== undefined) === opsRetenues(e.effects, (n) => n.op === 'naitreLeFamilier').next().done) {
+          ctx.addIssue({ code: 'custom', path: ['ritual', 'familier'], message: 'les choix d’un familier (« familier ») et l’op « naitreLeFamilier » vont ensemble.' });
         }
         // MyEdO/game#5868
         const s = v as { commun?: true; family?: string; domainId?: unknown; ritual?: unknown };
