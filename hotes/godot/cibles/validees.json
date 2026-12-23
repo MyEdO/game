@@ -11,7 +11,7 @@
   },
   "arrivee-arrivee-palissade": {
     "date": "2026-12-22",
-    "empreinte": "ed3e36bed79796fdc5c4714dd63b076da109fbd196dd133c2986df011e0d0a01",
+    "empreinte": "e0eaba174185649b8106a2175cf5b51c4799bd7e1b1273ab3a4b02f188de704b",
     "accord": "https://github.com/MyEdO/game/issues/7160#issuecomment-7952725376"
   },
   "arrivee-arrivee-rempart": {
@@ -806,7 +806,7 @@
   },
   "port-port": {
     "date": "2026-12-22",
-    "empreinte": "388d470e96d2d64bf2d8ac9ac1b465c0d2cc9a3413923d63c52d63e6c39115b4",
+    "empreinte": "be5090040052225ab80409f32f7f126187c7b0b749409429391530ed1bc8942b",
     "accord": "https://github.com/MyEdO/game/issues/7160#issuecomment-7945880805"
   },
   "poursuite-terrestre-poursuite-terrestre-rattrapes": {
