@@ -21,6 +21,7 @@ import {
 } from './index';
 import { enRoute, recit } from './salles.testkit';
 import { tombeDeTest } from '../../../../src/engine/combattantDeTest.testkit';
+import { poserLesDes } from '../../../../src/engine/desDesTests.testkit';
 import { bonus, effectiveChar } from '../../../../src/engine/characteristics';
 import { EVT } from '../../../../src/noyau';
 
@@ -88,6 +89,7 @@ describe('le retour et les jours passés épargnent un À Terre verrouillé (LDB
   it('la nuit à l’auberge guérit le héros resté à 0 Blessure et lui permet de se relever (LDB 18 l.296)', () => {
     const { e, resteAuHameau } = partieAvecUnResteAuHameau();
     const reprises = vi.spyOn(e.session.partie, 'reprendre');
+    poserLesDes({ resistance: 1 });
     try {
       const h = e.heros(resteAuHameau)!;
       tombeDeTest(h.c);
