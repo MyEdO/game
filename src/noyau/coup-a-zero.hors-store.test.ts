@@ -8,6 +8,7 @@ import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { spawnEnemy } from './monde/spawn';
 import { seedBattleRng } from './battleRng';
 import { applyAttackResult } from './combatFlow';
+import { jouerLaFile } from './critiqueDeNavire.testkit';
 import { emptyScene } from './monde/scene';
 import { createHero } from '../engine/character';
 import { recomputeLoadout } from '../engine/items';
@@ -77,6 +78,7 @@ describe('coup sur une coque à 0 Blessure', () => {
     expect(res.critical, 'le Coup Critique seul').toBe(false);
     const avant = nav.criticalWounds ?? 0;
     applyAttackResult(banc.getState, banc.setState, h, nav, canon, res);
+    jouerLaFile(banc.getState);
     expect(enJeu('nav'), 'la coque à 0 reste au combat').toBeTruthy();
     expect(enJeu('nav')!.criticalWounds ?? 0, 'le Critique de navire est appliqué à la coque').toBe(avant + 1);
     expect(entrees()).not.toContainEqual(critiqueEcartee(nav));

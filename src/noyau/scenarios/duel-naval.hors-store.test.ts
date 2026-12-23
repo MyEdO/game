@@ -15,7 +15,8 @@ import { sceneMetresPerTile } from '../../geometry/grid';
 import { casesDansLaPortee, chebyshev } from '../../engine/grid';
 import { runEnemyAI, checkBattleOver } from '../../noyau/combatFlow';
 import type { Combatant, ShipPoste } from '../../engine/types';
-import { draineCascade, poseSurDeNonTombe } from '../../noyau/cascade.testkit';
+import { avanceEtapeCascade, draineCascade, poseSurDeNonTombe } from '../../noyau/cascade.testkit';
+import { poseDuCritiqueDeNavire } from '../critiqueDeNavire.testkit';
 import { deDeLaLocalisation } from '../../engine/critical.testkit';
 import { faitsDuJournal } from '../combatLog.testkit';
 import { texteRedige } from '../../hote/journal.testkit';
@@ -185,8 +186,10 @@ describe('Bordée IA : le marin tenu dévie, la bordée et le tour du navire ne 
     const paAvant = ship(marin).armour.corps;
 
     runEnemyAI(banc.getState, banc.setState, 'cogue-duel');
-    const etapes = (banc.getState().pendingCascade?.participants ?? []).filter((s) => s.kind === 'localisationDuCoup');
-    expect(etapes.map((s) => s.actorId), 'la Localisation du Critique attend le marin').toContain(marin);
+    const enAttente = () => banc.getState().pendingCascade?.participants.map((s) => [s.kind, s.actorId]) ?? [];
+    expect(enAttente(), 'la Localisation du Critique attend la coque').toContainEqual(['localisationDeNavire', 'grimm-duel']);
+    avanceEtapeCascade(banc.getState, poseDuCritiqueDeNavire({ localisation: 5 }));
+    expect(enAttente(), 'la Localisation du Critique attend le marin').toContainEqual(['localisationDuCoup', marin]);
     expect(tirs(), 'le tir 2 attend la Localisation du Critique du tir 1').toBe(1);
     const cap = banc.getState().facing['cogue-duel'];
     const pos = { ...ship('cogue-duel').pos! };
