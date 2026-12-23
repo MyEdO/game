@@ -1,3 +1,4 @@
+import { auxDes, maladieAuxDes } from '../engine/maladie.testkit';
 /**
  * Modale de REPOS (noyau/restFlow) : offre par lieu/zone, choix PAR HÉROS (couchage + pitance,
  * orthogonaux), coût RAW (LDB 66), Exposition d'un campement (LDB 18 l.327-334). UNE NUIT comme
@@ -19,7 +20,6 @@ import { couchagesDeLAubergeDeScene } from './worldMap';
 import { momentDeLaRecuperation } from '../engine/regimeDesBlessures';
 import { reposEnVue } from './reposEnVue';
 import { restPlacesHere, lodgingOptions, prixDuCouchage } from './restFlow';
-import { makeRNG } from '../engine/dice';
 import type { QualiteDeRepos } from '../data/schemas/grammaire/valeurs';
 import { addRestZone } from './sceneEdit';
 import { restSchema } from '../data/schemas/defs-scenes/effets';
@@ -38,9 +38,8 @@ import { stacks, poserLEtat } from '../engine/conditions';
 import { dawnMinute, dayIndex, MINUTES_PER_DAY } from '../engine/clock';
 import type { Combatant, ItemInstance } from '../engine/types';
 import { WORLD_STEP_OWNER, type CascadeStep } from './pendings';
-import { deFixe } from '../engine/dice.testkit';
 import { setCadence } from '../engine/cadence';
-import { cascadeDeTest, draineEtapes, TESTE_DE_TEST } from './cascade.testkit';
+import { avanceEtapeCascade, cascadeDeTest, draineEtapes, exposesAuRisque, TESTE_DE_TEST } from './cascade.testkit';
 import type { WorldMap } from './worldMap';
 import { blessuresDeBase, blessuresSurLeProfil } from '../engine/combattantDeTest.testkit';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
@@ -75,14 +74,6 @@ function failCurrent(): void {
   else if (cur.de && !cur.de.result) banc.getState().jetLancer('cascadeTirage', cur.id);
 }
 
-/** Lance l'étape COURANTE au RNG — bande (chaque rangée) ou mono. */
-function rollCurrent(): void {
-  const p = banc.getState().pendingCascade!;
-  const cur = p.participants[p.cursor];
-  if (cur.participants) { for (const r of cur.participants) if (!r.result) banc.getState().jetLancer('cascadeEnBande', r.id); }
-  else if (cur.target != null && !cur.result) banc.getState().jetLancer('cascade', cur.id);
-}
-
 /** Déroule la cascade de nuit (lance + valide chaque étape) jusqu'à la fin ; renvoie les `kind` vus
  *  (les étapes INSÉRÉES en cours de route — Exposition après l'abri — y figurent). */
 function walkCascade(): string[] {
@@ -90,8 +81,7 @@ function walkCascade(): string[] {
   let guard = 0;
   while (banc.getState().pendingCascade && guard++ < 60) {
     kinds.push(banc.getState().pendingCascade!.participants[banc.getState().pendingCascade!.cursor].kind);
-    rollCurrent();
-    banc.getState().jetValider('cascade');
+    avanceEtapeCascade(banc.getState);
   }
   return kinds;
 }
@@ -193,7 +183,7 @@ describe('ouvrirLeRepos / choix par héros', () => {
     // DERNIER maillon de prod : la bande est verrouillée par `jetValider('cascade')`, l'applier `maladie-test-quotidien`
     // lit `row.meta.onFail` et le passe à `applyOps`. Aucun appel direct au moteur ici.
     const { party: [h], catalogue } = banc.getState();
-    h.diseases = [contractDisease('pneumonie', battleRngFor(), undefined, catalogue)!];
+    h.diseases = [maladieAuxDes('pneumonie', battleRngFor(), undefined, catalogue)!];
     banc.setState((s) => ({ party: [...s.party] }));
     const onFail = spellOps(diseaseDefs(catalogue)['pneumonie'].dailyTest!.test.echec, 'target');
     const bande = (id: string) => cascadeDeTest([
@@ -424,33 +414,14 @@ describe('qualité de l’hébergement — prix et Courante galopante (LDB 66 l.
   });
 
   it('seul le repas de piètre qualité expose à la Courante galopante, sur le d100 ≤ 10', () => {
-    const graine = Array.from({ length: 1000 }, (_, i) => i + 1).find((s) => makeRNG(s).int(1, 100) <= 10)!;
-    const exposes = (quality: QualiteDeRepos): string[] => {
+    const exposes = (quality: QualiteDeRepos, de: number): string[] => {
       banc.setState({ party: [hero(), hero({ id: 'h2', label: 'Bruno' })] });
       setGroupPurse({ gold: 2, silver: 0, brass: 0 });
-      seedBattleRng(graine);
       nuitALAuberge(quality);
-      const steps = banc.getState().pendingCascade!.participants;
-      const ids = steps.filter((s) => s.kind === 'contagion' && s.meta?.diseaseName === 'courante-galopante')
-        .flatMap((s) => s.participants?.map((r) => r.id) ?? (s.actorId ? [s.actorId] : []));
-      walkCascade();
-      return ids;
+      return exposesAuRisque(banc.getState, 'courante-galopante', de);
     };
-    expect(exposes('pietre')).toContain('h1');
-    expect([exposes('normale'), exposes('grande')]).toEqual([[], []]);
-  });
-
-  it('le seuil du risque est 10 % : le d100 à 11 n’expose pas le premier dormeur de piètre qualité', () => {
-    expect(makeRNG(65).int(1, 100)).toBe(11);
-    banc.setState({ party: [hero(), hero({ id: 'h2', label: 'Bruno' })] });
-    setGroupPurse({ gold: 2, silver: 0, brass: 0 });
-    seedBattleRng(65);
-    nuitALAuberge('pietre');
-    const exposes = banc.getState().pendingCascade!.participants
-      .filter((s) => s.kind === 'contagion' && s.meta?.diseaseName === 'courante-galopante')
-      .flatMap((s) => s.participants?.map((r) => r.id) ?? (s.actorId ? [s.actorId] : []));
-    walkCascade();
-    expect(exposes).not.toContain('h1');
+    expect(exposes('pietre', 10)).toEqual(['h1', 'h2']);
+    expect([exposes('pietre', 11), exposes('normale', 1), exposes('grande', 1)]).toEqual([[], [], []]);
   });
 });
 
@@ -539,10 +510,10 @@ describe('CHEMIN RÉEL — la règle d’une étape de maladie est celle du SYMP
   function malade(): Combatant {
     const { party: [h], catalogue } = banc.getState();
     seedBattleRng(7);
-    const dz = contractDisease('blessure-purulente', battleRngFor(), undefined, catalogue)!;
+    const dz = maladieAuxDes('blessure-purulente', battleRngFor(), undefined, catalogue)!;
     h.diseases = [...(h.diseases ?? []), dz];
     // Comme le helper de recette `__wfrp.disease(..., { phase:'active' })` : on AVANCE le vrai cycle.
-    if (dz.phase === 'incubation') tickDisease(h, dz.minutesLeft, battleRngFor(), () => {}, undefined, undefined, catalogue);
+    if (dz.phase === 'incubation') tickDisease(h, dz.minutesLeft, auxDes(battleRngFor(), catalogue), () => {}, undefined, undefined, catalogue);
     banc.setState((s) => ({ party: [...s.party] }));
     return h;
   }
@@ -575,7 +546,7 @@ describe('CHEMIN RÉEL — la règle d’une étape de maladie est celle du SYMP
 });
 
 describe('Contagion de proximité (LDB 20 l.206 ; MDG 14 l.208)', () => {
-  const verole = () => contractDisease('verole-urticante', deFixe(1), { incubation: 0, duration: 5 }, banc.getState().catalogue)!;
+  const verole = () => contractDisease('verole-urticante', { incubation: 0, duration: 5 }, banc.getState().catalogue)!;
 
   const aube = () => {
     const { gameTime, catalogue } = banc.getState();

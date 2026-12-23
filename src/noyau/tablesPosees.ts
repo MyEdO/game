@@ -36,6 +36,8 @@ import type * as turnHooks from './combat/turnHooks';
 import type * as combatEffects from './combatEffects';
 import type * as combatFlow from './combatFlow';
 import type * as critiqueDeNavire from './critiqueDeNavire';
+import type * as ventVariable from './ventVariable';
+import type * as maladiesALaPorte from './maladiesALaPorte';
 import type * as medicFlow from './medicFlow';
 import type * as combatManeuvers from './combatManeuvers';
 import type * as testsDeScene from './testsDeScene';
@@ -108,6 +110,8 @@ export type GenreDEtape =
   | (typeof combatEffects.GENRES_D_ETAPE)[number]
   | (typeof combatFlow.GENRES_D_ETAPE)[number]
   | (typeof critiqueDeNavire.GENRES_D_ETAPE)[number]
+  | (typeof ventVariable.GENRES_D_ETAPE)[number]
+  | (typeof maladiesALaPorte.GENRES_D_ETAPE)[number]
   | (typeof medicFlow.GENRES_D_ETAPE)[number]
   | (typeof combatManeuvers.GENRES_D_ETAPE)[number]
   | (typeof corruptionFlow.GENRES_D_ETAPE)[number]
@@ -149,7 +153,6 @@ export type GenreHote =
   | (typeof combatFlow.GENRES_HOTES)[number]
   | (typeof testsDeScene.GENRES_HOTES)[number]
   | (typeof travelPostes.GENRES_HOTES)[number]
-  | (typeof seaVoyageFlow.GENRES_HOTES)[number]
   | RevealEntry['kind'];
 
 /** `A | B`, à condition que `A` et `B` soient DISJOINTES : un genre partagé rend `B` inassignable. */

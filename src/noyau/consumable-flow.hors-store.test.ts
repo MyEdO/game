@@ -18,7 +18,7 @@ import { alcoholFailures, dessouler, porteurDIvresse } from '../engine/drunkenne
 import { testValue } from '../engine/skills';
 import { hasTrait } from '../engine/traits/dispatch';
 import { applierDe } from './cascade';
-import { avanceEtapeCascade } from './cascade.testkit';
+import { avanceEtapeCascade, draineCascade } from './cascade.testkit';
 import { enregistrerEntree } from '../data/atelierDuCodex';
 import { entreesDeLaCategorie } from '../data/schemas/catalogue/atelier';
 import { bibliothequeDe, composer } from '../data/schemas/catalogue/catalogue';
@@ -72,12 +72,11 @@ describe('belladone (LDB 72 l.18) — Test au boire RESTREINT au buveur, sommeil
 
     // Franchissement de l'échéance → Inconscient (durée d'horloge 1d10+4 h → untilTime posé).
     banc.getState().avancerLeTemps(150);
+    expect(draineCascade(banc.getState, 200, () => 6)).toEqual(['operationsDe']);
     const sleeper = banc.getState().party.find((c) => c.id === 'h2')!;
     expect(hasCondition(sleeper, 'inconscient')).toBe(true);
     const cond = sleeper.conditions.find((x) => x.id === 'inconscient')!;
-    const start = 8 * 60 + 150;
-    expect(cond.untilTime).toBeGreaterThanOrEqual(start + 5 * 60);
-    expect(cond.untilTime).toBeLessThanOrEqual(start + 14 * 60);
+    expect(cond.untilTime).toBe(8 * 60 + 150 + (6 + 4) * 60);
 
     // Après l'échéance : l'État se dissipe (purgeClockEffects).
     banc.getState().avancerLeTemps(14 * 60 + 1);
