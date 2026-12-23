@@ -109,7 +109,6 @@ import { evalCondition, lierLesTirages, tableQuiRemplace } from '../engine/flowC
 import { apportAtteint, avecLaBenediction, etablissementsBatis, marqueDeLaSorte, marquesActives, niveauEnVue, structuresVacantes } from '../engine/croissances';
 import {
   contexteDeNaissanceDObjet,
-  itemFromTrappingRef,
   itemFromTrappingById,
   objetTenu,
   recevoirLObjet,
@@ -215,7 +214,7 @@ import {
 import { resetInterruptedFavorProgress } from './favorFlow';
 import { engagerLaBataille, battlePrepEntries } from './massBattleFlow';
 import {
-  craftTarget, craftSpecOf, articleACommander, composantsACommander, composantsDeLOuvrage, creationDArtefact, prisesDesComposants, type ComposantEssentiel, ouvrageDArtisanat, statusIncomeMax, bankWithdrawOutcome, seuilDePerteBancaire, bankPayout,
+  craftTarget, craftSpecOf, articleACommander, composantsACommander, composantsDeLOuvrage, creationDArtefact, prisesDesComposants, type ComposantEssentiel, ouvrageDArtisanat, objetDeLOuvrage, statusIncomeMax, bankWithdrawOutcome, seuilDePerteBancaire, bankPayout,
   activitiesFor, activityById, activityRolls, learnOptionOf, matchOutcomes, activityAvailableAt,
   RESOLVER_OWNER,
   type ActivityDef, type ActivityResolver, type GenreDeDepot, type OutcomeBand, type ResolverOf,
@@ -1104,7 +1103,7 @@ function naitreLOuvrage(get: Get, h: Combatant, activite: EffectSource | undefin
   const t = entreeDe('trappings', trappingId, cat);
   const deForce = composant?.prisDeForce ? t?.fabrication?.composant?.prisDeForce ?? [] : [];
   const qualities = [...atouts, ...defauts, ...deForce].flatMap((id) => { const q = entreeDe('qualities', id, cat); return q ? [{ id: q.id }] : []; });
-  const objet = itemFromTrappingRef({ id: trappingId, spec, qualities }, get().forgerUnId, undefined, contexteDeNaissanceDObjet(h, cat), cat);
+  const objet = objetDeLOuvrage({ id: trappingId, spec, qualities }, h, get().forgerUnId, cat);
   h.craft = undefined;
   if (!objet) return undefined;
   if (t?.preparation && composant) objet.preparee = { le: get().gameTime, etat: composant.etat };
@@ -2282,7 +2281,8 @@ function pratiquer(get: Get, set: Set, heroId: string, c: CompositionDActivite):
         ...(finance?.entreprise && c.cibles.sourceId !== undefined ? { releve: c.cibles.sourceId } : {}),
         periode: periodeDuFlow(get(), heroId, def.id),
       }),
-      nom: undefined, libelle: def.label, clotures: [], preneur: { heroId, activite: def.id },
+      nom: undefined, libelle: def.label, clotures: [],
+      preneur: { heroId, activite: def.id, ...(def.armeAuChoix ? { objet: { uid: garanti(c.cibles.itemUid, def.id, 'arme choisie') } } : {}) },
     }, 0);
     depenserDesActivites(get, set, heroId, def);
   } else if (def.resolver === 'evasion') {

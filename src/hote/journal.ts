@@ -279,6 +279,7 @@ function texteDuGeste(acteur: Designe | null, g: GesteJoue): string {
     case 'ranger': return g.dans
       ? t('journal.geste.ranger.dans', { name, objet: g.objet.nom, dans: g.dans.nom })
       : t('journal.geste.ranger', { name, objet: g.objet.nom });
+    case 'libererLOccupant': return t('journal.geste.libererLOccupant', { name, objet: g.objet.nom });
     case 'verser': return t('journal.geste.verser', { name, objet: g.objet.nom, dans: g.dans.nom });
     case 'inscrire': return t('journal.geste.inscrire', { name, sort: refLabel('spells', g.sort), objet: g.objet.nom });
     case 'sortir': return t('journal.geste.sortir', { name, objet: g.objet.nom });

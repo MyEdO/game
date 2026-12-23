@@ -72,7 +72,7 @@ import type {
   IdDeRangeeDeSite,
   IdDeFouille,
   IdDArticle,
-  IdDePreparation,
+  IdDUsage,
   IdDAffliction,
 } from './designations';
 import type { FenetreAValider, FenetreQuiSeFerme } from './modalArbiter';
@@ -214,7 +214,7 @@ export interface ActionsDuNoyau extends VerbesDeJet, VerbeDeReglage, VerbeDeChoi
   dissiperLeSort: (lanceurId: IdDeCombattant, spellId: IdDeSort, porteurId: IdDeCombattant) => void;
   /** Le porteur du consommable `uid` (`porteurDeLObjet`) l'utilise, sous sa préparation `preparation` ou celle par défaut,
    *  Action gratuite (LDB 13 l.106). MSRC 04 l.77-93 */
-  utiliserLObjet: (uid: IdDObjet, preparation?: IdDePreparation) => void;
+  utiliserLObjet: (uid: IdDObjet, usage?: IdDUsage) => void;
   /** Ramasse UN objet d'un décor à portée, sans l'équiper (`entityPickables`). En combat : le combattant actif, au prix de
    *  son Action (`ramassage` de `actions.json`), un objet posé au sol ou une feuille donneuse d'une action authorée (`key` =
    *  `<actionId>:eff:<index>`). Hors combat : un objet posé au sol seulement (un décor authoré se fouille,
@@ -314,6 +314,8 @@ export interface ActionsDuNoyau extends VerbesDeJet, VerbeDeReglage, VerbeDeChoi
   verserLaDose: (uid: IdDObjet, doseUid: IdDObjet) => void;
   /** Nourrit chaque matin (`nourrir`), ou non, l'objet `uid` d'un héros ; rejoué, il ne change rien. ADE II 04 l.172 */
   nourrirLObjet: (uid: IdDObjet, nourrir: boolean) => void;
+  /** Libère ce que retient l'objet `uid` d'un héros : la Qualité quitte l'objet et sa table se tire. ADE II 04 l.179 */
+  libererLOccupant: (uid: IdDObjet) => void;
   /** Écrit le Sort `spellId` sur le support vierge `uid` d'un héros : ouvre son Test étendu, dont la réussite en fait un
    *  écrit à achever par le lancement du Sort (`incanterLeSort`). VDM 12 l.71-79 */
   ecrireLeParchemin: (uid: IdDObjet, spellId: IdDeSort) => void;

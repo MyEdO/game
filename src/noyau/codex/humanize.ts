@@ -967,7 +967,7 @@ export function humanizeOp(o: GameOp | OpAppliquee, cat: Catalogue = catalogueDu
     case 'retarderLOuvrage': return t('codex.op.retarderLOuvrage', { pct: o.pct });
     case 'recommencerLOuvrage': return t(o.auxFraisDeLArtisan ? 'codex.op.recommencerLOuvrage.commande' : 'codex.op.recommencerLOuvrage');
     case 'commanderUnOuvrage': return o.ouvrage
-      ? t('codex.op.commanderUnOuvrage', { objet: refLabel('trappings', { id: o.ouvrage.id }, undefined, cat), qualites: o.ouvrage.qualites.map((q) => qualityRefLabel(q, cat)).join(', '), facteur: o.facteurDeDelai })
+      ? t('codex.op.commanderUnOuvrage', { objet: refLabel('trappings', { id: o.ouvrage.id, spec: o.ouvrage.spec }, undefined, cat), qualites: o.ouvrage.qualites.map((q) => qualityRefLabel(q, cat)).join(', '), facteur: o.facteurDeDelai })
       : t('codex.op.commanderUnOuvrage.auChoix', { qualites: (o.qualites ?? []).map((q) => qualityRefLabel(q, cat)).join(', '), facteur: o.facteurDeDelai });
     case 'interetMajore': return t('codex.op.interetMajore', { facteur: o.facteur });
     case 'entrepriseSaisie': return t('codex.op.entrepriseSaisie');

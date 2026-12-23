@@ -19,11 +19,13 @@ export const coutDArtefactSchema = structureDuDomaine(nommerChamps(z.strictObjec
   facteur: z.number().int().positive(),
   parCapacite: z.literal(true).optional(),
   ni: z.number().int().positive().optional(),
+  niMin: z.number().int().positive().optional(),
 }), {
   base: { label: 'Base' },
   facteur: { label: 'Facteur' },
   parCapacite: { label: 'Par capacité', hint: 'Le coût se compte une fois par capacité magique' },
   ni: { label: 'NI sans Sort', hint: 'Le NI compté pour un objet qui ne porte aucun Sort' },
+  niMin: { label: 'NI au moins', hint: 'Le NI compté pour un Sort dont le NI est plus bas' },
 }), admission('le coût d’un genre d’artefact : seul `artefacts.json` le déclare'));
 
 /** L'ingrédient exotique d'une séance. ADE II 04 l.98 ; ZI 13 l.286 */

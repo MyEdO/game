@@ -65,7 +65,9 @@ import { isTradable } from './disponibilite';
 import { sortDeLaFiche } from './lecture';
 import { conservationSchema, type PreparationId } from '../data/schemas/grammaire/valeurs';
 import { pieceDUneDesCreatures, rareteDeLaPiece, type EtatDeRecolte } from './harvest';
-import { prisesDesObjets, unitesDeLObjet } from './items';
+import type { FabriqueDId } from './fabriqueDId';
+import { contexteDeNaissanceDObjet, itemFromTrappingRef, prisesDesObjets, unitesDeLObjet } from './items';
+import type { TrappingRef } from '../data/schemas/grammaire/reference';
 import { genreDArtefactDe, matieresEmployees, prixDeLaFiche } from './qualities/craftEconomy';
 import { catalogEntryOf, unitIdsOfKind } from './articles';
 import { facteurDePrixALaNaissance, type SizeCategory } from './size';
@@ -934,6 +936,15 @@ export const porteUnSort = (t: Pick<TrappingData, 'specsSource'> | undefined): b
 /** L'artefact `t` vise-t-il un Groupe que choisit son créateur ? ADE II 04 l.468 */
 export const viseUnGroupe = (t: Pick<TrappingData, 'specsSource' | 'artefact'> | undefined): boolean => !!t?.artefact && t.specsSource === 'groupesDAppartenance';
 
+/** L'objet que rend la création de l'ouvrage `ref` par ou pour `h` : l'objet du catalogue, et d'un artefact les unités qu'elle
+ *  produit, celles de sa fiche ou de son genre. ADE II 04 l.28, l.497 */
+export function objetDeLOuvrage(ref: Extract<TrappingRef, { id: string; type?: never }>, h: Combatant, idNeuf: FabriqueDId, cat: Catalogue): ItemInstance | null {
+  const objet = itemFromTrappingRef(ref, idNeuf, undefined, contexteDeNaissanceDObjet(h, cat), cat);
+  const t = entreeDe('trappings', ref.id, cat);
+  const unites = t && estUnArtefact(t, (ref.qualities ?? []).map((q) => q.id), cat) ? t.fabrication?.unites ?? genreDArtefactDe(t, cat)?.unites : undefined;
+  return objet && unites !== undefined ? { ...objet, qty: unites } : objet;
+}
+
 /** L'ouvrage `t` à ce qu'il vise, coté pour l'artisan de Taille `artisan` (`craftSpecOf`, `craftTarget`) ; `null` : non
  *  fabricable. D'un artefact (`estUnArtefact`), les DR sont ceux de la fiche, et le prix, celui de l'objet ou le NI du Sort
  *  en couronnes, est multiplié par le coût de son genre ; ses capacités magiques et ses matières ne comptent pas parmi les Atouts
@@ -951,7 +962,8 @@ export function ouvrageDArtisanat(
   const cout = artefact ? genre?.cout : undefined;
   const parNI = cout?.base === 'ni';
   const porte = porteUnSort(t) ? sort : sortDeLaFiche(t);
-  const ni = porteUnSort(t) || porte ? entreeDe('spells', porte, cat)?.cn ?? null : cout?.ni ?? null;
+  const niDuSort = entreeDe('spells', porte, cat)?.cn ?? null;
+  const ni = porteUnSort(t) || porte ? niDuSort === null ? null : Math.max(niDuSort, cout?.niMin ?? 0) : cout?.ni ?? null;
   const modele = entreeDe('trappings', t.fabrication?.modele?.id, cat);
   const fiche = {
     price: parNI ? { gold: ni ?? 0, silver: 0, brass: 0 } : t.price ?? modele?.price ?? null,

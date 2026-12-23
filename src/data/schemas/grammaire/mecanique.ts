@@ -1595,14 +1595,14 @@ const DECLARATIONS_D_OPS = {
   /** Le héros visé commande un artefact, en attente (`EtatDeJeu.pendingOrders`) `facteurDeDelai` fois le temps de création
    *  de son genre (`artefacts.json`, `semaines`) : les `artisans` y tiennent les Tests du produit fini, chacun le `profil`
    *  du Bestiaire porté au `niveau` de sa `carriere` (`porterAuParcours`). `qualites` : celles que la commande ajoute aux
-   *  capacités choisies ; `ouvrage` : la Possession et toutes ses Qualités, que pose la composition de l'Activité
+   *  capacités choisies ; `ouvrage` : la Possession, le Sort ou le Groupe choisi et toutes ses Qualités, que pose la composition de l'Activité
    *  (`flowDeLActivite`). ADE II 04 l.58, l.79, l.83 */
   commanderUnOuvrage: nommerChamps(z.strictObject({
     op: z.literal('commanderUnOuvrage'),
     facteurDeDelai: z.number().int().min(1),
     artisans: nommerChamps(z.strictObject({ savant: artisanDeCommandeSchema, artisan: artisanDeCommandeSchema }), { savant: { label: "qui tient le Savoir (Magie)" }, artisan: { label: "qui tient le Métier" } }),
     qualites: listeSansCle(z.array(qualityRefSchema).min(1)).optional(),
-    ouvrage: nommerChamps(z.strictObject({ id: idDe('trapping'), qualites: listeSansCle(z.array(qualityRefSchema).min(1)) }), { id: { label: "Possession", texte: { regime: "technique" } }, qualites: { label: "Qualités" } }).optional(),
+    ouvrage: refOuSpec('trapping', { qualites: nommerNoeud(listeSansCle(z.array(qualityRefSchema).min(1)), { nom: 'Qualités' }) }).optional(),
   }).refine((o) => (o.qualites === undefined) !== (o.ouvrage === undefined), { message: 'commanderUnOuvrage : exactement l’une de `qualites` (en donnée) ou `ouvrage` (posé par la composition).' }),
   { op: { label: "opération" }, facteurDeDelai: { label: "multiple du temps de création" }, artisans: { label: "artisans" }, qualites: { label: "Qualités ajoutées aux capacités" }, ouvrage: { label: "ouvrage commandé" } }),
   /** Le héros visé rembourse `montant` sous de cuivre de la dette de son Entreprise, que la composition de l'Activité pose

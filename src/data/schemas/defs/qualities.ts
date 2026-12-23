@@ -254,6 +254,8 @@ const doc = document(
     entretien: entretienDObjetSchema.optional(),
     /** Lu par `griefsDeLObjet`. ADE II 04 l.160, l.361 */
     grief: griefDeQualiteSchema.optional(),
+    /** Lu par `libererLOccupant`. ADE II 04 l.179 */
+    liberation: ref('table', undefined, 'tiree').optional(),
     matiere: matiereDOuvrageSchema.optional(),
   },
   {
@@ -277,6 +279,7 @@ const doc = document(
     magieSi: { label: 'Magie éveillée si', hint: 'Sans elle, la magie de l’objet dort' },
     entretien: { label: 'Entretien', hint: 'Ce que l’objet prend chaque matin pour que sa magie persiste' },
     grief: { label: 'Grief', hint: 'Le peuple qui tient le porteur de l’objet pour un voleur, et sa visite' },
+    liberation: { label: 'Libération', hint: 'La table tirée quand le porteur libère ce que l’objet retient ; la Qualité quitte l’objet' },
     matiere: { label: 'Matière d’ouvrage', hint: 'L’artisan peut l’employer à l’objet qu’il engage : elle ne compte pas parmi ses Atouts' },
   },
   {

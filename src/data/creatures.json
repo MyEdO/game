@@ -51911,6 +51911,9 @@
     "label": "Nuée d’Araignées Infantiles",
     "title": null,
     "folder": "Araignées Géantes",
+    "genre": {
+      "id": "araignee-geante"
+    },
     "char": {
       "M": 4,
       "capacite-de-combat": 30,
@@ -51968,21 +51971,12 @@
     "appearance": {
       "species": "araignee-geante"
     },
-    "grantGroups": [
-      "bete",
-      "predateur",
-      "araignees"
-    ],
     "milieux": [
       "foret",
       "souterrain"
     ],
     "provenanceDesMilieux": {
       "maison": "Il suit l’araignée géante du LDB (LDB 78 l.9)."
-    },
-    "harvest": {
-      "rarity": "limitee",
-      "maison": "Araignée géante des bois, comme la Mangeuse d’hommes de la Drakwald (ZI 13 l.360)."
     }
   },
   {
@@ -52485,6 +52479,9 @@
     "label": "Chasseresse des Ombres",
     "title": "Niveau 4",
     "folder": "Araignées Géantes",
+    "genre": {
+      "id": "araignee-geante"
+    },
     "char": {
       "M": 5,
       "capacite-de-combat": 65,
@@ -52671,20 +52668,12 @@
     "appearance": {
       "species": "araignee-geante"
     },
-    "grantGroups": [
-      "bete",
-      "predateur"
-    ],
     "milieux": [
       "foret",
       "souterrain"
     ],
     "provenanceDesMilieux": {
       "maison": "Il suit l’araignée géante du LDB (LDB 78 l.9)."
-    },
-    "harvest": {
-      "rarity": "limitee",
-      "maison": "Araignée géante des bois, comme la Mangeuse d’hommes de la Drakwald (ZI 13 l.360)."
     }
   },
   {
@@ -77659,6 +77648,9 @@
     "label": "Chevalier des Tombes",
     "title": "Niveau 4",
     "folder": "Squelettes",
+    "genre": {
+      "id": "squelette"
+    },
     "char": {
       "M": 4,
       "capacite-de-combat": 80,
@@ -77849,19 +77841,12 @@
     "appearance": {
       "species": "squelette"
     },
-    "grantGroups": [
-      "mort-vivant"
-    ],
     "milieux": [
       "cimetiere",
       "ruines"
     ],
     "provenanceDesMilieux": {
       "maison": "Il suit le squelette du LDB."
-    },
-    "harvest": {
-      "rarity": "limitee",
-      "maison": "Mort relevé en nombre, moins rare que le Revenant (ZI 13 l.372)."
     }
   },
   {
@@ -103172,6 +103157,9 @@
     "label": "Loup géant",
     "title": null,
     "folder": "Montures de guerre",
+    "genre": {
+      "id": "grand-loup"
+    },
     "char": {
       "M": 9,
       "capacite-de-combat": 45,
@@ -103237,15 +103225,8 @@
     "appearance": {
       "species": "loup"
     },
-    "grantGroups": [
-      "bete"
-    ],
     "provenanceDesMilieux": {
       "maison": "Monture de guerre dressée, menée par son cavalier : jamais rencontrée au hasard."
-    },
-    "harvest": {
-      "rarity": "limitee",
-      "maison": "Loup géant, à la cote du livre (ZI 13 l.356)."
     }
   },
   {
@@ -103254,6 +103235,9 @@
     "label": "Araignée géante",
     "title": null,
     "folder": "Montures de guerre",
+    "genre": {
+      "id": "araignee-geante"
+    },
     "char": {
       "M": 7,
       "capacite-de-combat": 35,
@@ -103326,17 +103310,8 @@
     "appearance": {
       "species": "araignee-geante"
     },
-    "grantGroups": [
-      "bete",
-      "araignees",
-      "araignees-geantes"
-    ],
     "provenanceDesMilieux": {
       "maison": "Monture de guerre dressée, menée par son cavalier : jamais rencontrée au hasard."
-    },
-    "harvest": {
-      "rarity": "limitee",
-      "maison": "Araignée géante des bois, comme la Mangeuse d’hommes de la Drakwald (ZI 13 l.360)."
     }
   },
   {
@@ -103345,6 +103320,9 @@
     "label": "Squig bondissant",
     "title": null,
     "folder": "Montures de guerre",
+    "genre": {
+      "id": "squig-des-cavernes"
+    },
     "char": {
       "M": 4,
       "capacite-de-combat": 45,
@@ -103399,15 +103377,8 @@
     "appearance": {
       "species": "squig-des-cavernes"
     },
-    "grantGroups": [
-      "bete"
-    ],
     "provenanceDesMilieux": {
       "maison": "Monture de guerre dressée, menée par son cavalier : jamais rencontrée au hasard."
-    },
-    "harvest": {
-      "rarity": "limitee",
-      "maison": "Squig, à la cote du livre (ZI 13 l.378)."
     }
   },
   {
@@ -103416,6 +103387,9 @@
     "label": "Squig géant",
     "title": null,
     "folder": "Montures de guerre",
+    "genre": {
+      "id": "squig-des-cavernes"
+    },
     "char": {
       "M": 4,
       "capacite-de-combat": 55,
@@ -103474,15 +103448,8 @@
     "appearance": {
       "species": "squig-des-cavernes"
     },
-    "grantGroups": [
-      "bete"
-    ],
     "provenanceDesMilieux": {
       "maison": "Monture de guerre dressée, menée par son cavalier : jamais rencontrée au hasard."
-    },
-    "harvest": {
-      "rarity": "limitee",
-      "maison": "Squig, à la cote du livre (ZI 13 l.378)."
     }
   },
   {

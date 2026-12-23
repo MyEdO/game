@@ -22,10 +22,10 @@ import {
   bakeConsumableFlow,
   pouvoirDeLObjet,
   prendreLaDose,
-  ficheDUsage,
   usageBrutDe,
   usageConsommeLObjet,
-  usageDe,
+  usageDeLObjet,
+  type UsageVise,
 } from '../engine/consumables';
 import { decharger } from '../engine/recharge';
 import type { Applique } from '../engine/faits';
@@ -39,7 +39,6 @@ import { executerFlow, type ArretDeFlow, type Flow as FlowDuMoteur } from '../en
 import { resoudreFlowTest } from '../engine/decisionDuTest';
 import type { IssueDeTest } from '../engine/issueDeTest';
 import { doseDe, drinkerCtx, sourceDeLUsage, type EtatDeConsommation } from './verdictDeConsommation';
-import type { PreparationId } from '../data/schemas/grammaire/valeurs';
 import { objetDuNarratif } from './monde/resolveursDuNarratif';
 import { runCombatFlow, withDerivedStake } from './combat/triggeredTest';
 import { utiliserLObjetPorte } from './triggeredEffects';
@@ -118,43 +117,43 @@ function runSceneConsumableFlow(get: Get, set: SetFn, buveur: Combatant, flow: F
   });
 }
 
-/** Consigne sur `hero` la dose de `item` qu'il prend sous sa préparation `preparation`, quand cet usage en porte une. LDB 72 l.22-30 */
-export function consignerLaDose(s: EtatDeConsommation, hero: Combatant, item: ItemInstance, preparation?: PreparationId): void {
-  const dose = doseDe(s, item, preparation);
+/** Consigne sur `hero` la dose de `item` qu'il prend dans son usage `vise`, quand cet usage en porte une. LDB 72 l.22-30 */
+export function consignerLaDose(s: EtatDeConsommation, hero: Combatant, item: ItemInstance, vise?: UsageVise): void {
+  const dose = doseDe(s, item, vise);
   if (dose) prendreLaDose(hero, dose.cle, dose.periode, dose.jour);
 }
 
-/** PAIE l'usage de `item` par `hero` sous sa préparation `preparation`, PORTE UNIQUE de l'usage d'un objet : l'objet à `consumable`
+/** PAIE l'usage de `item` `vise` par `hero`, PORTE UNIQUE de l'usage d'un objet : l'objet à `consumable`
  *  quitte son porteur sauf s'il lui reste (`usageConsommeLObjet`), une pièce récoltée pour les unités de son usage (`usageBrutDe`), son pouvoir entre en recharge et la dose de cet usage se
  *  consigne, puis ce que son usage déclenche joue (`utiliserLObjetPorte`). Rend ce que le porteur perd et les suites de
  *  l'usage. LDB 72 l.22-30 ; ADE II 04 l.162, l.465-468 ; ZI 13 l.459-462 */
-export function payerLUsage(get: Get, set: SetFn, hero: Combatant, item: ItemInstance, preparation?: PreparationId): { perdu: Applique; suites: EntreeDuJournal[] } {
+export function payerLUsage(get: Get, set: SetFn, hero: Combatant, item: ItemInstance, vise?: UsageVise): { perdu: Applique; suites: EntreeDuJournal[] } {
   const s = get();
   const resoudre = objetDuNarratif(s.campaignNarratif, catalogueDu(s));
   const perdu: Applique = [];
   if (usageConsommeLObjet(item, resoudre)) {
-    retirerLesUnites(hero, { [item.uid]: usageBrutDe(item, catalogueDu(s))?.unites ?? unitesDeLObjet(item) }, perdu, { entite: entiteDAction('usage-objet')! }, catalogueDu(s));
+    retirerLesUnites(hero, { [item.uid]: usageBrutDe(item, catalogueDu(s), vise)?.unites ?? unitesDeLObjet(item) }, perdu, { entite: entiteDAction('usage-objet')! }, catalogueDu(s));
   }
   const pouvoir = pouvoirDeLObjet(item, resoudre);
   if (pouvoir) decharger(item, pouvoir, s.gameTime);
-  consignerLaDose(s, hero, item, preparation);
+  consignerLaDose(s, hero, item, vise);
   return { perdu, suites: utiliserLObjetPorte(get, set, hero, item) };
 }
 
-/** Exécute le Flow d'un consommable, sous sa préparation `preparation`, sur son buveur (durée résolue + bake, puis la voie du
+/** Exécute le Flow d'un consommable, dans son usage `vise`, sur son buveur (durée résolue + bake, puis la voie du
  *  contexte) ; sous l'issue `soin` du Test de soin qui l'ouvre (`testDeSoinDe`), sa seule branche, au DR de ce Test. */
 export function runConsumable(
   get: Get, set: SetFn, hero: Combatant, item: ItemInstance,
-  { preparation, soin, flow: impose }: { preparation?: PreparationId; soin?: IssueDeTest; flow?: FlowDuMoteur } = {},
+  { vise, soin, flow: impose }: { vise?: UsageVise; soin?: IssueDeTest; flow?: FlowDuMoteur } = {},
 ): void {
-  const usage = impose ?? flowDUsage(item, objetDuNarratif(get().campaignNarratif, get().catalogue), get().catalogue, preparation);
+  const usage = impose ?? flowDUsage(item, objetDuNarratif(get().campaignNarratif, get().catalogue), get().catalogue, vise);
   const test = soin && usage && testDeSoinDe(usage);
   const flow = test ? (soin.reussi ? test.reussite : test.echec) : usage;
   if (!flow) return;
   const now = get().gameTime;
-  const fiche = ficheDUsage(item, objetDuNarratif(get().campaignNarratif, get().catalogue), get().catalogue);
-  const untilTime = consumableUntilTime(usageDe(fiche, preparation) ?? item, now, hero, battleRng(), get().catalogue);
-  jouerSurSonPorteur(get, set, hero, flow, { untilTime, label: item.label, source: sourceDeLUsage(item, preparation, get().catalogue), ...(soin ? { issue: soin } : {}) });
+  const vu = usageDeLObjet(item, objetDuNarratif(get().campaignNarratif, get().catalogue), get().catalogue, vise);
+  const untilTime = consumableUntilTime(vu?.usage ?? item, now, hero, battleRng(), get().catalogue);
+  jouerSurSonPorteur(get, set, hero, flow, { untilTime, label: item.label, source: sourceDeLUsage(item, vise, get().catalogue), ...(soin ? { issue: soin } : {}) });
 }
 
 /** Joue sur `hero`, en combat comme hors combat, le Flow `flow` du produit `source` qu'il porte ou a bu, nommé `label` : ce

@@ -386,6 +386,20 @@ describe('gesteDIncantation — incanter hors combat sur une cible désignée', 
   });
 });
 
+describe('gesteDIncantation — un lanceur hors d’état d’agir (LDB 21)', () => {
+  it('Inconscient, il n’incante pas : le refus de l’offre est celui du verbe', () => {
+    const p = { ...herosDeScenario(idsDeTest, 'pretre'), id: 'p' };
+    const sort = 'benediction-de-puissance';
+    p.talents = [...p.talents.filter((x) => x.talentId !== 'beni'), { talentId: 'beni', spec: 'sigmar', times: 1 }];
+    p.spells = [...(p.spells ?? []), sort];
+    avecGroupe([{ ...p, conditions: [{ id: 'inconscient', value: 1 }] }, { ...heros('soldat'), id: 'c' }], (partie) => {
+      const offre = gesteDIncantation(partie.etat(), 'p', sort, 'c')!;
+      expect(offre.refus).toMatchObject({ motif: 'unableToAct' });
+      refuseCommeLeVerbe(partie, offre);
+    });
+  });
+});
+
 describe('gesteDeDetermination — dépenser la Détermination hors combat pour retirer un État désigné', () => {
   const aTerre = (points: number): Combatant => {
     const h = heros('soldat');

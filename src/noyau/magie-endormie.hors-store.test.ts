@@ -322,6 +322,19 @@ it('`agit: sac` agit au sac, son absence attend que l’objet soit porté', () =
   expect([tire('pesante', false), tire('discrete', false), tire('discrete', true)]).toEqual([true, false, true]);
 });
 
+it('posé au sol puis ramassé, l’objet compte ses jours de tenue à neuf (l.159)', () => {
+  const b = partie(heros([instance('lame', 'o', [{ id: 'ardente' }, { id: 'devote', arg: 'sigmar' }], { equipped: true })]));
+  b.setState({ partyPos: { x: 1, y: 1 } });
+  avancer(b, 40 * JOUR);
+  const tenu = () => { const i = porte(b); return [Math.floor(b.getState().gameTime / JOUR) - i.tenuDepuis!.jour, i.magieEndormie]; };
+  expect(tenu()).toEqual([40, undefined]);
+  b.actions.poserLObjet('o');
+  avancer(b, 2 * JOUR);
+  const [decor] = Object.keys(b.getState().objetsAuSol);
+  b.actions.ramasserLObjet(decor, 'o', 'h');
+  expect(tenu()).toEqual([0, 'devote']);
+});
+
 it('une partie sauvée et rechargée garde le sommeil, l’échéance, l’entretien et le compte des jours', () => {
   const b = partie(heros([instance('lame', 'o', [{ id: 'ardente', jusquA: MIDI + 90 }, { id: 'lunaire' }, { id: 'devote', arg: 'sigmar' }], { equipped: true, aNourrir: true, nourriLe: 0 })], { dernierPeche: 3 }));
   const avant = structuredClone(porteur(b));

@@ -65,6 +65,7 @@ import {
   sortDeLOuvrage,
   groupesAViser,
   sortsALier,
+  sortsEnCommande,
   materiauxOfferts,
   objetASpecialiser,
   ingredientsDeLaSeance,
@@ -85,6 +86,7 @@ import {
   type CompositionDActivite,
   commandeDOuvrage,
   prixDeLArtefactCommande,
+  ouvrageCompose,
   possessionAuChoix,
   objetAComposer,
   objetCompose,
@@ -290,12 +292,12 @@ const duCatalogue: LueDeLaComposition = (d) => d.resolver !== 'craftExtended' &&
 const aEngager: LueDeLaComposition = (d, h) => d.resolver === 'craftExtended' && !h.craft;
 /** L'artefact que compose ou poursuit l'Artisanat du héros (`creeUnArtefact`). ADE II 04 l.98 */
 const enCreation: LueDeLaComposition = (d, h, cat, c) => d.resolver === 'craftExtended' && !h.craft?.etape && creeUnArtefact(h, c, cat);
-/** L'ouvrage d'Artisanat à engager qui porte un Sort (`porteUnSort`). ADE II 04 l.400 */
-const aLier: LueDeLaComposition = (d, h, cat, c) => aEngager(d, h, cat, c) && porteUnSort(entreeDe('trappings', c.ouvrage, cat));
-/** L'artefact à engager qui vise un Groupe (`viseUnGroupe`). ADE II 04 l.468 */
-const aViser: LueDeLaComposition = (d, h, cat, c) => aEngager(d, h, cat, c) && viseUnGroupe(entreeDe('trappings', c.ouvrage, cat));
 /** L'artefact à commander à des artisans (`commandeDOuvrage`). ADE II 04 l.83 */
 const aCommander: LueDeLaComposition = (d) => commandeDOuvrage(d) !== undefined;
+/** L'ouvrage à engager ou à commander qui porte un Sort (`porteUnSort`). ADE II 04 l.400 */
+const aLier: LueDeLaComposition = (d, h, cat, c) => (aEngager(d, h, cat, c) || aCommander(d, h, cat, c)) && porteUnSort(entreeDe('trappings', c.ouvrage, cat));
+/** L'artefact à engager ou à commander qui vise un Groupe (`viseUnGroupe`). ADE II 04 l.468 */
+const aViser: LueDeLaComposition = (d, h, cat, c) => (aEngager(d, h, cat, c) || aCommander(d, h, cat, c)) && viseUnGroupe(entreeDe('trappings', c.ouvrage, cat));
 /** L'artefact en cours du héros, à qui l'Artisanat donne une séance. ADE II 04 l.98 */
 const poursuitUnArtefact: LueDeLaComposition = (d, h, cat, c) => !!h.craft && enCreation(d, h, cat, c);
 /** L'invention à planifier, le héros n'ayant pas d'Artisanat en cours. CRB 048 l.163 */
@@ -340,14 +342,16 @@ const TALENT = aCout({ lue: (d) => d.resolver === 'learnTalent', liste: (h: Comb
 const ENTRAINEMENT = aCout({ lue: (d) => d.resolver === 'entrainement', liste: (h: Combatant, _activite, s, _c, cat) => enseignes(s, h, entrainementOptions(h, cat), cat), valeur: cleDEntrainement, libelle: (o) => o.label, cout: (o) => ({ px: o.xpCost }) });
 /** LDB 23 l.74-78 ; ADE3 11 l.19 */
 const OUVRAGE = aCout({ lue: aEngager, liste: (h, activite, s, c, cat) => craftCatalog(cat, h.size, { ...c, sort: sortDeLOuvrage(c, cat) }, (id) => materiauxOfferts({ ...s, catalogue: cat }, h, activite, id)).map((o) => ({ ...o, materialsBrass: o.materialsBrass && coutDesMateriaux(s, o.materialsBrass) })), valeur: (o) => o.id, libelle: (o) => o.label, cout: (o) => (o.materialsBrass === null ? null : { prix: fromBrass(o.materialsBrass) }) });
-/** Les Possessions qu'un genre d'artefact couvre, au prix de leur commande. ADE II 04 l.25-36, l.79 */
+/** Les Possessions qu'un genre d'artefact couvre, au prix de leur commande, aucun tant qu'il y manque un Sort. ADE II 04 l.25-36, l.79 */
 const COMMANDE = aCout({
   lue: aCommander,
   liste: (h, def, _s, c, cat) => craftCatalog(cat, h.size).flatMap(({ id, label }) => {
-    const prix = seCommandeEnArtefact(garanti(entreeDe('trappings', id, cat), id, 'ouvrage'), cat) ? prixDeLArtefactCommande(h, def, { id, capacites: c.atouts }, cat) : undefined;
-    return prix === undefined ? [] : [{ id, label, prix }];
+    const t = garanti(entreeDe('trappings', id, cat), id, 'ouvrage');
+    if (!seCommandeEnArtefact(t, cat)) return [];
+    const prix = prixDeLArtefactCommande(h, def, ouvrageCompose(t, c, cat), cat);
+    return prix === undefined && !porteUnSort(t) ? [] : [{ id, label, prix }];
   }),
-  valeur: (o) => o.id, libelle: (o) => o.label, cout: (o) => ({ prix: fromBrass(o.prix) }),
+  valeur: (o) => o.id, libelle: (o) => o.label, cout: (o) => (o.prix === undefined ? null : { prix: fromBrass(o.prix) }),
 });
 /** AA 12 l.53 */
 const OBJET_COMPOSE = aCout({
@@ -446,9 +450,9 @@ const entrepriseEndettee = (s: Jeu, pid: IdDeHeros | undefined) => {
   return e?.dette ? e : undefined;
 };
 const SORT = aCout({ lue: duCatalogue, liste: (h: Combatant, def: ActivityDef, _s, _c, cat) => ciblesDActivite(h, def, cat).sorts, valeur: (x) => x.spell.id, libelle: (x) => x.spell.label, cout: (x) => ({ px: x.cost }) });
-/** Les Sorts que lie l'ouvrage composé (`sortsALier`). ADE II 04 l.400 ; VDM 12 l.73 */
+/** Les Sorts que lie l'ouvrage composé (`sortsALier`), ou l'artisan qui le fait (`sortsEnCommande`). ADE II 04 l.400 ; VDM 12 l.73 */
 const SORT_LIE: CibleDeLaComposition<EntreeDuDataset<'spells'>> = {
-  lue: aLier, liste: (h, _activite, s, c, cat) => sortsALier(h, s.party.find((x) => x.id === c.associe), cat), valeur: (x) => x.id, libelle: (x) => x.label,
+  lue: aLier, liste: (h, def, s, c, cat) => (commandeDOuvrage(def) ? sortsEnCommande(cat) : sortsALier(h, s.party.find((x) => x.id === c.associe), cat)), valeur: (x) => x.id, libelle: (x) => x.label,
 };
 /** Ce que coûte chaque valeur de la cible `c`, par sa valeur, au héros `pid` qui compose l'Activité qu'elle vise. */
 const coutsDe = <T>(c: CibleACout<T>) => (

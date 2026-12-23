@@ -5633,7 +5633,7 @@
       "page": 57,
       "note": "ADE II 04 l.179"
     },
-    "maison": "« Porter » l’objet, au sac comme au fourreau, suffit à subir l’effet : le livre ne le dit que du Phare des Vents (ADE II 04 l.171). Le livre ne nomme pas les Sorts, sauf soigner un adversaire (ADE II 04 l.179) : Régénération sur un adversaire blessé, à défaut Écorce sur un adversaire, depuis la place du porteur. Un Sort par Round de combat, un Test chacun, sans Incantation Imparfaite ni Contre-sort ; une Incantation Critique sous le NI passe en Puissance totale ; hors combat, rien. Le farfadet reste piégé, sa libération n’est pas jouée.",
+    "maison": "« Porter » l’objet, au sac comme au fourreau, suffit à subir l’effet : le livre ne le dit que du Phare des Vents (ADE II 04 l.171). Le livre ne nomme pas les Sorts, sauf soigner un adversaire (ADE II 04 l.179) : Régénération sur un adversaire blessé, à défaut Écorce sur un adversaire, depuis la place du porteur. Un Sort par Round de combat, un Test chacun, sans Incantation Imparfaite ni Contre-sort ; une Incantation Critique sous le NI passe en Puissance totale ; les Sorts les plus gênants étant ceux qui aident un adversaire, il les garde pour le combat. Libéré, il quitte l’objet et tourmente ses sauveurs une fois sur deux : −10 à leurs Tests pendant 24 heures, la durée de son emprise.",
     "agit": "sac",
     "effects": [
       {
@@ -5694,7 +5694,10 @@
           }
         }
       }
-    ]
+    ],
+    "liberation": {
+      "id": "farfadet-libere"
+    }
   },
   {
     "id": "magie-faiblement-liee",
