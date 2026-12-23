@@ -20,31 +20,31 @@ Le Calendrier Impérial subdivise les 12 mois de l'année en 400 jours, plus 6 j
 
 Voici le nom des jours de la semaine et leur signification.
 
-- 0 Wellentag (VELL'n-taag) : « jour du travail »
-- 0 Aubentag (OW-ben-taag) : « jour des contributions »
-- 0 Marktag (MARK-taag) : « jour de marché »
-- 0 Backertag (BAKKER-taag) : « jour de fournée »
-- 0 Bezahltag (b'TZAAL-taag) : « jour de paie »
-- 0 Konistag (KO-nis-taag) : « jour du Roi »
-- 0 Angestag (AN-ges-taag) : « début de la semaine »
-- 0 Festag (FESS-taag) : « jour de fête »
+- Wellentag (VELL'n-taag) : « jour du travail »
+- Aubentag (OW-ben-taag) : « jour des contributions »
+- Marktag (MARK-taag) : « jour de marché »
+- Backertag (BAKKER-taag) : « jour de fournée »
+- Bezahltag (b'TZAAL-taag) : « jour de paie »
+- Konistag (KO-nis-taag) : « jour du Roi »
+- Angestag (AN-ges-taag) : « début de la semaine »
+- Festag (FESS-taag) : « jour de fête »
 
 ## **Mois**
 
 Voici le nom des mois et leur signification.
 
-- 0 Nachhexen (Nach-HEX'n) : « l'après-Sorciers »
-- 0 Jahrdrung (YAAR-drung) : « le tournant de l'année »
-- 0 Pflugzeit (pFLOOG-tsight) : « le temps des labours »
-- 0 Sigmarzeit (ZIGG-mar-tsight) : « le temps de Sigmar »
-- 0 Sommerzeit (ZOMMER-tsight) : « le temps de l'été »
-- 0 Vorgeheim (FORR-g'hime) : « l'avant-Mystères »
-- 0 Nachgeheim (NACH-g'hime) : « l'après-Mystères »
-- 0 Erntezeit (ERN-t'sight) : « le temps des récoltes »
-- 0 Brauzeit (BRAOW-tsight) : «le mois des brasseurs »
-- 0 Kaldezeit (KAL-tsight) : « le mois glacial »
-- 0 Ulriczeit (UL-rik-tsight) : « le temps d'Ulric »
-- 0 Vorhexen (FORR-hex'n) : « l'avant-Sorcières »
+- Nachhexen (Nach-HEX'n) : « l'après-Sorciers »
+- Jahrdrung (YAAR-drung) : « le tournant de l'année »
+- Pflugzeit (pFLOOG-tsight) : « le temps des labours »
+- Sigmarzeit (ZIGG-mar-tsight) : « le temps de Sigmar »
+- Sommerzeit (ZOMMER-tsight) : « le temps de l'été »
+- Vorgeheim (FORR-g'hime) : « l'avant-Mystères »
+- Nachgeheim (NACH-g'hime) : « l'après-Mystères »
+- Erntezeit (ERN-t'sight) : « le temps des récoltes »
+- Brauzeit (BRAOW-tsight) : «le mois des brasseurs »
+- Kaldezeit (KAL-tsight) : « le mois glacial »
+- Ulriczeit (UL-rik-tsight) : « le temps d'Ulric »
+- Vorhexen (FORR-hex'n) : « l'avant-Sorcières »
 
 ## L'HARMONIE DES SPHÈRES
 

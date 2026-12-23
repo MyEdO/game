@@ -59,11 +59,11 @@ Dame Nacht laisse les Personnages s'asseoir, prendre leurs repères et commencer
 
 Bien sûr, il serait absurde et injuste que dame Nacht soit informée de l'ensemble des frasques des Personnages. N'hésitez donc pas à faire un Test opposé de **Savoir (Reikland) Facile (+40) / Savoir (Reikland) de 75**, pour chaque acte incriminant dont vous pensez que dame Nacht aurait pu avoir eu vent via son vaste réseau d'espionnage, en tenant compte des modificateurs suivants :
 
-- 0 Si l'acte était particulièrement scandaleux, digne de mention, ou spectaculaire : +10.
-- 0 Si l'acte a été commis dans un lieu public, ou pendant la journée : +10.
-- 0 Si l'acte a impliqué le Guet, peu importe son degré d'implication : +40.
-- 0 Si les Personnages ont pris des mesures afin de s'assurer qu'il n'y ait pas de témoin de leur acte : −30.
-- 0 Autres modificateurs, à votre guise. Il peut être utile d'effectuer ces Tests avant le début de la partie, afin d'établir à l'avance quelles sont les informations dont dispose dame Nacht à propos des PJ.
+- Si l'acte était particulièrement scandaleux, digne de mention, ou spectaculaire : +10.
+- Si l'acte a été commis dans un lieu public, ou pendant la journée : +10.
+- Si l'acte a impliqué le Guet, peu importe son degré d'implication : +40.
+- Si les Personnages ont pris des mesures afin de s'assurer qu'il n'y ait pas de témoin de leur acte : −30.
+- Autres modificateurs, à votre guise. Il peut être utile d'effectuer ces Tests avant le début de la partie, afin d'établir à l'avance quelles sont les informations dont dispose dame Nacht à propos des PJ.
 
 
 <span id="page-52-0"></span>Si les Personnages expriment une réticence à exécuter les volontés de Nacht, elle poursuit : *« Si vous ne trouvez pas l*'*assassin, ma foi… Je suis sûre qu*'*il y a beaucoup de choses que j*'*ai découvertes à votre sujet que vous aimeriez ne pas voir ébruitées, n*'*est-ce pas ? »* Elle entreprend alors d'énumérer les différentes activités illégales auxquelles les Personnages auraient pu avoir pris part ou dont ils pourraient être responsables. La vie de tout aventurier est remplie de ce genre de choses, et même si les Personnages sont innocents, ces informations restent dangereuses. Nacht les exploite pour s'assurer de leur coopération.
@@ -82,11 +82,11 @@ Le Champ de Morr (**Guide d'Ubersreik**, page 52) est un cimetière en ruines qu
 
 Les Personnages pourraient également vouloir faire un Test de **Savoir (Reikland) Difficile (–20)** ou de **Savoir (Altdorf) Accessible (+20)** pour déterminer ce qu'ils savent déjà sur le caporal Vielfrass. Accordez une information à chaque Personnage qui réussit le Test, avec une information supplémentaire pour chaque DR obtenu.
 
-- 0 C'était un soldat de l'armée régulière d'Altdorf, qui a rejoint le Guet d'Ubersreik après la récente prise de la ville-forteresse.
-- 0 Il avait une réputation de fêtard, toujours au centre de l'attention.
-- 0 Il bénéficiait de l'attention de nombreuses jeunes demoiselles d'honneur.
-- 0 Il était apprécié des autres membres du Guet.
-- 0 Mais les nouveaux ce sont ceux des troupes d'Altdorf. Je n'ai pas ressenti de problèmes.
+- C'était un soldat de l'armée régulière d'Altdorf, qui a rejoint le Guet d'Ubersreik après la récente prise de la ville-forteresse.
+- Il avait une réputation de fêtard, toujours au centre de l'attention.
+- Il bénéficiait de l'attention de nombreuses jeunes demoiselles d'honneur.
+- Il était apprécié des autres membres du Guet.
+- Mais les nouveaux ce sont ceux des troupes d'Altdorf. Je n'ai pas ressenti de problèmes.
 
 Le père Bürke est un homme de petite taille, grincheux, dont le caractère contraste fortement avec l'ambiance austère et calme du cimetière, certainement pas quelqu'un de sociable. Après avoir lancé quelques salutations sommaires aux Personnages, il les emmène au Temple de Morr, où un escalier aux marches de pierre s'enfonce sous terre, jusqu'aux cryptes glaciales.
 
@@ -109,17 +109,17 @@ Si les Personnages souhaitent poser des questions aux individus présents, ils p
 
 Se renseigner dans Ubersreik au sujet du caporal Vielfrass en interrogeant le tout-venant nécessite un Test de **Ragot Complexe (−10)**. En cas d'échec, les Personnages apprennent l'un des faits suivants (véridique, selon les connaissances de leur interlocuteur) :
 
-0 *Le caporal louait une chambre au deuxième étage de l*'*Auberge de la Maison du Pont* (*Guide d*'*Ubersreik*, page 15), même s'il n'y était que rarement. Gunther Abend refuse que les Personnages entrent dans la chambre du caporal, sauf s'ils peuvent produire un mandat officiel. Si les Personnages choisissent d'y pénétrer illégalement, consultez l'encadré *Entrer par effraction*, page 55.
+- *Le caporal louait une chambre au deuxième étage de l*'*Auberge de la Maison du Pont* (*Guide d*'*Ubersreik*, page 15), même s'il n'y était que rarement. Gunther Abend refuse que les Personnages entrent dans la chambre du caporal, sauf s'ils peuvent produire un mandat officiel. Si les Personnages choisissent d'y pénétrer illégalement, consultez l'encadré *Entrer par effraction*, page 55.
 
-- 0 *Le caporal était fort apprécié des gens d*'*Ubersreik ; on le trouvait souvent à la Marktplatz, autour de la Sprichstumpf* (*Guide d*'*Ubersreik*, page 34). Si les Personnages décident de s'y rendre pour poursuivre leur enquête, ils bénéficieront d'un bonus de +10 aux Tests de **Ragot**.
-- 0 *Le caporal était considéré comme un homme exceptionnellement courageux, du fait de ses initiatives personnelles visant à réconcilier les soldats pro-Jungfreud tenant la Tour de Magnus avec les Altdorfers qui composent le Guet actuel.*
-- 0 *Le courage du caporal était si grand qu*'*il a même tenu tête à l*'*Ombromancien Christoph Engel, sur le Chemin du Magicien* (*Guide d*'*Ubersreik*, page 18)*, accusé de nuisance par les citadins des environs. Tous deux ont été aperçus en pleine dispute.* Cependant, d'après les sorciers attachés aux régiments de l'armée d'Altdorf stationnés au château de Roche noire, cela fait deux semaines qu'Engel est parti pour Altdorf, pour s'entretenir avec ses supérieurs à propos de la récente occupation. Les citadins qui vivent autour de la tour d'Engel s'accordent à dire que personne ne l'a vu depuis un certain temps.
+- *Le caporal était fort apprécié des gens d*'*Ubersreik ; on le trouvait souvent à la Marktplatz, autour de la Sprichstumpf* (*Guide d*'*Ubersreik*, page 34). Si les Personnages décident de s'y rendre pour poursuivre leur enquête, ils bénéficieront d'un bonus de +10 aux Tests de **Ragot**.
+- *Le caporal était considéré comme un homme exceptionnellement courageux, du fait de ses initiatives personnelles visant à réconcilier les soldats pro-Jungfreud tenant la Tour de Magnus avec les Altdorfers qui composent le Guet actuel.*
+- *Le courage du caporal était si grand qu*'*il a même tenu tête à l*'*Ombromancien Christoph Engel, sur le Chemin du Magicien* (*Guide d*'*Ubersreik*, page 18)*, accusé de nuisance par les citadins des environs. Tous deux ont été aperçus en pleine dispute.* Cependant, d'après les sorciers attachés aux régiments de l'armée d'Altdorf stationnés au château de Roche noire, cela fait deux semaines qu'Engel est parti pour Altdorf, pour s'entretenir avec ses supérieurs à propos de la récente occupation. Les citadins qui vivent autour de la tour d'Engel s'accordent à dire que personne ne l'a vu depuis un certain temps.
 
 Sur une réussite, un interlocuteur divulguera également l'un des éléments suivants, même s'il semble réticent à dire du mal des morts :
 
-- 0 Le caporal était connu pour boire plus que de raison.
-- 0 Le caporal a été réprimandé à plusieurs reprises pour ébriété et conduite inappropriée en service.
-- 0 Le caporal était réputé pour punir les voyous et autres malfrats en envoyant ses gardes les rouer de coups en pleine rue. Bien que cette pratique n'ait rien d'exceptionnel en soi, Vielfrass semblait en tirer un grand plaisir, et laissait les passages à tabac se poursuivre plus longtemps qu'il ne l'aurait dû.
+- Le caporal était connu pour boire plus que de raison.
+- Le caporal a été réprimandé à plusieurs reprises pour ébriété et conduite inappropriée en service.
+- Le caporal était réputé pour punir les voyous et autres malfrats en envoyant ses gardes les rouer de coups en pleine rue. Bien que cette pratique n'ait rien d'exceptionnel en soi, Vielfrass semblait en tirer un grand plaisir, et laissait les passages à tabac se poursuivre plus longtemps qu'il ne l'aurait dû.
 
 Pour chaque DR, accordez un autre renseignement tiré de l'une ou de l'autre de ces listes.
 
@@ -138,8 +138,8 @@ Les Personnages pourraient être réticents à collaborer avec le Guet, étant d
 
 Si les Personnages ont besoin d'encouragements supplémentaires pour accepter l'aide du sergent, il donne des exemples concrets des services qu'il peut leur rendre.
 
-- 0 Il peut convaincre Gunther Abend, le patron de l'Auberge de la Maison du Pont, de laisser les Personnages fouiller la chambre du caporal. En fait, c'est lui qui a la clé de cette chambre, découverte parmi les possessions du caporal !
-- 0 Il peut permettre aux Personnages d'accéder à la Tour de Magnus, puisqu'il connaît le capitaine Erwin Blücher ; il est certain de pouvoir organiser un entretien avec lui.
+- Il peut convaincre Gunther Abend, le patron de l'Auberge de la Maison du Pont, de laisser les Personnages fouiller la chambre du caporal. En fait, c'est lui qui a la clé de cette chambre, découverte parmi les possessions du caporal !
+- Il peut permettre aux Personnages d'accéder à la Tour de Magnus, puisqu'il connaît le capitaine Erwin Blücher ; il est certain de pouvoir organiser un entretien avec lui.
 
 Si un Personnage réussit un Test d'**Intuition Facile (+40)** sur le sergent Geldrecht, il comprend que l'homme semble de loin le plus attristé de tous les soldats endeuillés présents. Avec une réussite de 2 DR, il apparaît également que Geldrecht semble ressentir un grand regret. Un succès de 6 DR ou plus révèle toute la vérité : Geldrecht était amoureux de Vielfrass. S'il regrette quelque chose, c'est certainement de ne pas avoir avoué son secret à Vielfrass. Cependant, cela valait probablement mieux, car Vielfrass ne partageait certainement pas ces sentiments, étant donné qu'il n'aimait personne d'autre que lui-même.
 
@@ -534,10 +534,10 @@ Un télescope à proximité, pointant presque dans la même direction que l'hél
 
 Un Personnage peut faire un Test de **Perception Intermédiaire (+0)** pour révéler un fait par DR obtenu, dans l'ordre ci-dessous :
 
-- 0 Il manque un objet à l'arrière de l'appareil, relié aux cadrans, et à peu près de la taille d'un poing.
-- 0 Plusieurs cadrans semblent plus récents et avoir été ajoutés plus tard que les autres, comme si ce modèle avait été construit de façon expérimentale, à la suite d'essais répétés.
-- 0 L'appareil présente principalement le symbole de *Hysh* (celui sur le septième palier), mais on y trouve aussi de petits symboles des autres Vents, gravés à divers endroits.
-- 0 Les lentilles montrent des signes d'utilisation (des marques de brûlure) moindres que ceux visibles sur les cadres des lentilles, ce qui suggère que l'appareil a tiré plus d'une fois, et que les lentilles ont déjà été remplacées depuis qu'elles ont été montées pour la première fois.
+- Il manque un objet à l'arrière de l'appareil, relié aux cadrans, et à peu près de la taille d'un poing.
+- Plusieurs cadrans semblent plus récents et avoir été ajoutés plus tard que les autres, comme si ce modèle avait été construit de façon expérimentale, à la suite d'essais répétés.
+- L'appareil présente principalement le symbole de *Hysh* (celui sur le septième palier), mais on y trouve aussi de petits symboles des autres Vents, gravés à divers endroits.
+- Les lentilles montrent des signes d'utilisation (des marques de brûlure) moindres que ceux visibles sur les cadres des lentilles, ce qui suggère que l'appareil a tiré plus d'une fois, et que les lentilles ont déjà été remplacées depuis qu'elles ont été montées pour la première fois.
 
 #### **Test de Recherche**
 
@@ -655,24 +655,24 @@ Quoi qu'il advienne par la suite, Hagerdorn et, probablement, le sergent Orban G
 
 En plus des PX que vous attribueriez normalement pour récompenser l'interprétation de leur rôle par les joueurs et leur contribution à une bonne ambiance autour de la table, vous devriez également offrir des PX supplémentaires à la fin de chaque session pour l'atteinte des objectifs suivants :
 
-- 0 5 PX pour chaque indice découvert dans la section *Éloge funèbre*.
-- 0 10 PX pour chaque indice découvert dans la section *Éloge funèbre* sur lequel ils ont mené l'enquête.
-- 0 10 PX pour avoir découvert les mystérieuses lettres dans l'appartement de Vielfrass.
-- 0 10 PX pour avoir confronté Gustav Schtupp et appris qu'il lisait le courrier de Vielfrass.
-- 0 20 PX pour avoir vaincu les loyalistes pro-Jungfreud dans la Tour de Magnus avant d'en être chassés.
-- 0 20 PX pour avoir rejoint le Cercle de la Chair Immaculée.
-- 0 20 PX pour avoir battu le sergent Geldrecht au cours du duel de lutte.
-- 0 20 PX pour avoir découvert tous les mystères du Sanctuaire intérieur.
-- 0 30 PX pour avoir tenu tête à la foule excitée par Ursula Marbad.
-- 0 30 PX pour avoir assemblé comme il se doit les indices donnés par Glazer.
-- 0 10 PX pour chaque rencontre résolue sur la route de la Tour des Vents.
-- 0 50 PX pour avoir mis Ursula Marbad hors d'état de nuire.
-- 0 50 PX pour avoir mis le sergent Geldrecht hors d'état de nuire.
-- 0 10 PX pour chaque information découverte à propos de l'Héliobolis.
-- 0 30 PX pour avoir découvert les *Réflexions d*'*Entschlafen sur la Haute Magie*.
-- 0 50 PX pour avoir vaincu Entschlafen avant qu'il n'invoque la *Comète de Cassandora*.
-- 0 20 PX pour avoir échappé à la désintégration du glacier.
-- 0 20 PX pour avoir découvert la trahison de Hagerdorn.
+- 5 PX pour chaque indice découvert dans la section *Éloge funèbre*.
+- 10 PX pour chaque indice découvert dans la section *Éloge funèbre* sur lequel ils ont mené l'enquête.
+- 10 PX pour avoir découvert les mystérieuses lettres dans l'appartement de Vielfrass.
+- 10 PX pour avoir confronté Gustav Schtupp et appris qu'il lisait le courrier de Vielfrass.
+- 20 PX pour avoir vaincu les loyalistes pro-Jungfreud dans la Tour de Magnus avant d'en être chassés.
+- 20 PX pour avoir rejoint le Cercle de la Chair Immaculée.
+- 20 PX pour avoir battu le sergent Geldrecht au cours du duel de lutte.
+- 20 PX pour avoir découvert tous les mystères du Sanctuaire intérieur.
+- 30 PX pour avoir tenu tête à la foule excitée par Ursula Marbad.
+- 30 PX pour avoir assemblé comme il se doit les indices donnés par Glazer.
+- 10 PX pour chaque rencontre résolue sur la route de la Tour des Vents.
+- 50 PX pour avoir mis Ursula Marbad hors d'état de nuire.
+- 50 PX pour avoir mis le sergent Geldrecht hors d'état de nuire.
+- 10 PX pour chaque information découverte à propos de l'Héliobolis.
+- 30 PX pour avoir découvert les *Réflexions d*'*Entschlafen sur la Haute Magie*.
+- 50 PX pour avoir vaincu Entschlafen avant qu'il n'invoque la *Comète de Cassandora*.
+- 20 PX pour avoir échappé à la désintégration du glacier.
+- 20 PX pour avoir découvert la trahison de Hagerdorn.
 
 # **DRAMATIS PERSONAE**
 

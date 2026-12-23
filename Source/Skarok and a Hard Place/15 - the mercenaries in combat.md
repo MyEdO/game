@@ -16,7 +16,7 @@ To determine combat results for a group, simply make one Test for the group usin
 
 This Test has the following additional modifiers in close combat:
 
-- Opponents outnumber the group by 3 to 1: –40 0 Opponents outnumber the group by 2 to 1: –20
+- Opponents outnumber the group by 3 to 1: –40 • Opponents outnumber the group by 2 to 1: –20
 
 Interpret the overall outcome on that Test, for example:
 

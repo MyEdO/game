@@ -19,7 +19,20 @@
     "parent": null,
     "prefix": null,
     "suffix": null,
-    "desc": "Le Reikland est un royaume accidenté, ses forêts vallonnées sont brisées par des pics, des falaises et des crêtes, dont la plupart sont surmontés de châteaux et de tours de guet en ruine, datant d'époques lointaines et déchirées par la guerre. Au-dessus de ces chaînes secondaires s'élèvent les Hägercrybs et les collines de Skaag, deux régions montagneuses situées au centre et au nord du Reikland, dont les mines fortifiées à l'extrême sont à l'origine d'une grande partie de la prospérité récente du royaume. Plus au sud, les arbres se dispersent sur les plaines et les collines exposées du fertile Vorbergland qui s'étend entre la forêt de Reikwald et les dangereuses Montagnes Grises, des pics qui offrent des richesses et des menaces considérables. ",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "52",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "les-montagnes-les-collines-et-le-vorbergland",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "997d02772bfcdd30"
+        }
+      ]
+    },
     "source": {
       "book": "livre-de-base",
       "page": 267
@@ -172,7 +185,20 @@
     "parent": null,
     "prefix": null,
     "suffix": null,
-    "desc": "Les forêts étendues du Reikland sont considérées comme faisant partie des plus sûres de l'Empire, mais éloignez-vous des rivières animées et des routes tracées et vous oublierez bien vite un tel discours irréfléchi. Des kilomètres de chênes, de pins, d'ormes et de hêtres vertigineux non cartographiés dissimulent bien plus que des bandits désespérés et des animaux sauvages. Et plus on s'y enfonce profondément, plus le danger guette. ",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "52",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "les-sinistres-et-sombres-forets",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "cef3d97d50af3ad0"
+        }
+      ]
+    },
     "source": {
       "book": "livre-de-base",
       "page": 269
@@ -325,7 +351,20 @@
     },
     "prefix": null,
     "suffix": "La",
-    "desc": "Le peuple de Bögenhafen affirme que Bögenauer, la divinité protectrice de leur ville,est à l'origine de la prospérité commerciale de la Bögen. Rivière relativement calme aux eaux claires et douces, mais pas trop rapides, la Bögen permet facilement au trafic de s'effectuer en amont presque aussi facilement qu'en aval. Sa grande profondeur permet aux navires les plus grands de naviguer en toute sécurité depuis le Reik jusqu'à Bögenhafen. Bien qu'elle prenne sa source au plus haut des pics glacés des Montagnes Grises, la Bögen se réchauffe en traversant les collines du Vorbergland, ce qui cause fréquemment d'épais brouillards le long de ses rives. La plupart des soirs, des doigts de brume mouvante s'élèvent de la rivière, enveloppant de leurs tentacules les colonies voisines et le Reikland environnant. Ils sont souvent suffisamment denses pour bloquer la vue, et voleurs et contrebandiers les utilisent donc pour dissimuler leurs activités nocturnes. ",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "52",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "la-bogen",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "84c14f7024e4ab13"
+        }
+      ]
+    },
     "source": {
       "book": "livre-de-base",
       "page": 269
@@ -424,7 +463,20 @@
     },
     "prefix": null,
     "suffix": "Le",
-    "desc": "Reliant la Bögen et le Reik – en contournant les taxes de Carroburg du Middenland –, le canal de Weissbruck connaît un trafic régulier toute l'année grâce aux échanges commerciaux en provenance et à destination d'Altdorf. Une taxe est payée pour utiliser le canal à l'extrémité par laquelle entre le navire. Le canal mesure vingt-cinq mètres de large, et bénéficie sur toute sa longueur de points d'accostage fréquent et de nombreux endroits où séjourner.\n\nLes bateliers locaux n'en discutent pas facilement avec les étrangers, mais il circule beaucoup d'histoires insolites au sujet du canal. Il paraîtrait que les ingénieurs nains ont déterré des artefacts pré-Unberogen quand ils ont creusé la voie navigable pour la première fois, et que, depuis, les choses ne se sont plus jamais passées correctement dans la région. Certains jurent même que si Morrslieb – la plus petite des deux lunes – est pleine, on peut naviguer sur le canal vers un autre endroit que le Reik...",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "53",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "le-canal-de-weissbruck",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "caee12a67f288b47"
+        }
+      ]
+    },
     "source": {
       "book": "livre-de-base",
       "page": 270
@@ -465,7 +517,20 @@
     },
     "prefix": null,
     "suffix": "Le",
-    "desc": "Plus grand marécage du Reikland, le marais Grootscher s'étend sur les deux rives du Reik, sur une cinquantaine de kilomètres sur le Reikland et le Middenland depuis la frontière avec le Wasteland. Il est considéré par beaucoup comme un endroit maudit, car c'est le site de l'une des plus célèbres défaites militaires de l'Empire du siècle passé : la Bataille du marais Grootscher, à l'issue de laquelle le Wasteland a obtenu son indépendance de la domination impériale.\n\nDe nos jours, le marais Grootscher demeure le marais putride qu'il a toujours été, rempli d'oiseaux souffreteux et infesté de trolls des rivières. Durant les années de vaches maigres, quand la viande vient à manquer pour leur garde-manger en décomposition, les trolls crient famine et la rumeur raconte qu'ils se glissent dans le Reik pour arracher les imprudents à leurs navires de passage. Être envoyé pour nettoyer le marais Grootscher est considéré comme l'une des pires tâches punitives pour les Armées du Reikland ; même les soldats les plus endurcis hésitent quand ils y sont envoyés.\n\nCeux qui voyagent sur le Reik rapporte de temps à autre d'étranges cornes funestes résonnant à travers le brouillard qui se regroupent fréquemment dans le marais, et les habitants avisés remarquent que les trolls n'en utilisent pas. Les vétérans sur le Reik approuvent, puis changent rapidement de sujet...",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "53",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "le-marais-grootscher",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 2,
+          "sum": "48b0164b0c90d14c"
+        }
+      ]
+    },
     "source": {
       "book": "livre-de-base",
       "page": 271
@@ -562,7 +627,20 @@
     "parent": null,
     "prefix": null,
     "suffix": null,
-    "desc": "On dit que toutes les routes et rivières mènent à Altdorf, la plus grande et la plus riche cité de l'Empire, mais beaucoup d'autres endroits sont intéressants à visiter en dehors des hauts murs blancs de la cité. De nombreuses villes, petites ou grandes, dans le Reikland, tiennent, pour la plupart, le rôle de pôles de commerce ou de fabrication. Un nombre croissant de ces centres florissants ont également le statut de Freistadt, villes libres : des chartes accordées pour une autogestion, en général par l'intermédiaire d'un conseil de bourgmestres avec peu ou pas d'interférences de la part des nobles maisons locales.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "55",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "altdorf-et-les-villes-libres",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "2ebbaea0ab77d8ed"
+        }
+      ]
+    },
     "source": {
       "book": "livre-de-base",
       "page": 278
@@ -680,7 +758,28 @@
         "note": "MSRC 13 l.215"
       }
     },
-    "desc": "Comptant parmi les nombreuses villes situées le long du Reik entre Altdorf et Nuln, Diesdorf et ses villages alentour sont voués à la production de maïs, principalement commercialisé en aval de la capitale. La dépendance de la ville vis-à-vis d'une seule culture signifie que si un fléau entraîne le flétrissement du maïs, la ville elle-même pourrait suivre. Cependant, ceux qui visitent Diesdorf peuvent en conclure que la principale exportation est, en réalité, la ferveur religieuse. Par le passé, Magnus le Pieux y a prononcé un légendaire discours poignant devant des gens venus de partout pour l'entendre.\n\nDepuis, Diesdorf est devenue un lieu de pèlerinage majeur pour les dévots Sigmarites, et la population de la ville double fréquemment lors des jours sacrés. Malgré sa relative petite taille, Diesdorf possède de nombreux temples et sanctuaires dédiés à Sigmar, et la plupart des familles de la ville comptent au moins un membre servant le clergé sigmarite.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "55",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "diesdorf",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "1f133ecb6bf09062"
+        },
+        {
+          "kind": "blocs",
+          "sec": "sales-affaires",
+          "secOcc": 1,
+          "b0": 2,
+          "b1": 2,
+          "sum": "c02acf8e34ae5e33"
+        }
+      ]
+    },
     "source": {
       "book": "livre-de-base",
       "page": 280
@@ -807,7 +906,20 @@
     "provenanceDeLaTaille": {
       "maison": "carte de garde de la 5e, MyEdO/game#5620 : « ville à cartouche (écu) »"
     },
-    "desc": "Nichée le long de la rivière Schilder, Holthusen est une étape majeure sur la route commerciale entre Eilhart et Marienburg. La ville vend principalement du vin et de la bière, et les barils dans lesquels ils sont stockés. Les tonneliers d'Holthusen sont à juste titre renommés pour leurs barils robustes, dont le plus connu est une barrique, censée être assez solide pour résister à un coup de canon sans mettre en péril le précieux liquide. La majorité des vignerons et des brasseurs de l'ouest du Vorbergland utilisent des barils Holthusen ; en effet, beaucoup font vieillir leurs stocks dans des entrepôts spécialisés, profondément enfoncés dans le sol pour les garder au frais.\n\nHolthusen est ceinte de plusieurs cercles de hautes palissades et les gens de la ville sont souvent anxieux, car si peu de bandits oseraient menacer la ville, de féroces hommes-bêtes des profondeurs de la forêt de Reikwald voisine attaquent régulièrement sans prévenir avant de disparaître à nouveau dans les bois. Beaucoup de citoyens pensent que les créatures sont tenaillées par une insatiable soif de vin, même si certains craignent que le sang ne soit leur boisson de prédilection. Dans tous les cas, la ville a décidé de laisser des barils de vin bon marché à la périphérie de la forêt environnante dans l'espoir que les bêtes acceptent leurs offrandes et partent en paix. Évidemment, si des Répurgateurs venaient à apprendre un tel arrangement, il y aurait certainement des comptes à rendre...",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "55",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "holthusen",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "0550693d2c4ec794"
+        }
+      ]
+    },
     "source": {
       "book": "livre-de-base",
       "page": 281
@@ -830,7 +942,28 @@
         "note": "MSRC 13 l.227"
       }
     },
-    "desc": "Ville ancienne à l'histoire longue et complexe, la grande ville franche Kemperbad est célébrée pour sa production du meilleur brandevin du Reikland. Bien que faisant partie du Reikland, Kemperbad s'étend sur la rive est du Reik ; la ville a été conquise et dirigée par des nobles du Talabecland, du Stirland et du Reikland, changeant maintes et maintes fois de propriétaires au cours d'une série de mariages, de traités et de guerres. Depuis qu'elle a obtenu de Boris l'Avide une charte lui conférant le droit de s'autogèrer en 1066 CI, Kemperbad est devenue une Freistadt dirigée par un conseil local.\n\nSon emplacement privilégié sur la rivière, associé à la capacité d'imposer et de maintenir ses propres taxes, a rendu la ville très riche. Les marchands de Kemperbad sont réputés pour leur vanité, revêtus de tenues si criardes qu'elles feraient rougir de honte un paon, et assez coûteuses pour que les gens aux moyens plus modestes ressemblent à des mendiants. Sans surprise, la noblesse voisine envie la richesse accumulée de Kemperbad, et certains envoient des agents pour déstabiliser la ville.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "55",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "kemperbad",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "b4fb46352ecc4aa2"
+        },
+        {
+          "kind": "blocs",
+          "sec": "l-arbre-de-givre",
+          "secOcc": 1,
+          "b0": 2,
+          "b1": 2,
+          "sum": "3d9d5b1e1fc392a3"
+        }
+      ]
+    },
     "source": {
       "book": "livre-de-base",
       "page": 281
@@ -949,7 +1082,20 @@
         "note": "MSRC 13 l.237"
       }
     },
-    "desc": "La ville d'Ubersreik est située près de la passe de la Dame Grise, l'une des deux principales des Montagnes Grises menant en Bretonnie. Grâce à cela, la ville accueille régulièrement des marchands et des voyageurs venus de tout le Vieux Monde. La puissante forteresse du nom de Roche noire est attenante aux murs de la ville, au cas où des voyageurs moins désirables tenteraient d'entrer. Ubersreik est depuis longtemps associée aux clans nains voisins des Montagnes Grises et, situation n'existant qu'à Ubersreik, des représentants de la population naine de la ville siègent au conseil municipal. L'un des édifices les plus célèbres d'Ubersreik, le spectaculaire pont qui enjambe la Teufel, a été construit par les nains pendant l'ère de Magnus le Pieux. Considéré comme l'une des plus impressionnantes merveilles d'ingénierie que l'on puisse trouver au Reikland, il relie la route commerciale entre Bögenhafen et Dunkelberg, puis jusqu'à Nuln. Ubersreik traite toutes les sortes de commerce, mais est surtout connue pour le minerai et la métallurgie qualifiée des nains.\n\nPour plus de détails sur Ubersreik, voir la Boîte d'Initiation de Warhammer Fantasy.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "55",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "ubersreik",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "57ce6337a89ce83a"
+        }
+      ]
+    },
     "source": {
       "book": "livre-de-base",
       "page": 282
@@ -1534,7 +1680,20 @@
     },
     "prefix": null,
     "suffix": null,
-    "desc": "Surplombant l'une des nombreuses îles d'Essel sur le Reik, le promontoire massif, connu simplement sous le nom du Rocher, est visible à des kilomètres à la ronde. Un chemin sinueux s'enroule le long du versant abrupt et escarpé, depuis la petite jetée semblant insignifiante à sa base jusqu'aux murs sévères de la citadelle trapue couronnant le mont rocailleux. Les capitaines la contournent et les plus superstitieux d'entre eux font l'offrande de sel et d'acier au Grand-père Reik pour protéger leur passage. Aucun fanion ne flotte au sommet des sinistres remparts, bien que le reflet occasionnel du heaume d'un garde prouve que des troupes les parcourent.\n\nIgnoré par la plupart, le Rocher est une prison sûre gardant de dangereux criminels qui, pour diverses raisons politiques sensibles, ne peuvent pas être tout simplement exécutés. Certains ont des amis ou des proches puissants, ou sont eux- mêmes des nobles dont les crimes, s'ils venaient à s'ébruiter, pourraient causer scandale et honte aux puissants du Reikland. D'autres sont des otages politiques, maintenus captifs pour s'assurer la complaisance de parents entêtés. Évidemment, certains en savent trop, et leurs précieux secrets sont protégés dans le Rocher. Personne ne sait grand-chose sur ce qui se passe à l'intérieur des murs du Rocher, et personne ne veut véritablement le savoir.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "55",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "le-rocher",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "23b99f9250f5b2b9"
+        }
+      ]
+    },
     "source": {
       "book": "livre-de-base",
       "page": 285
@@ -2139,7 +2298,20 @@
     },
     "prefix": null,
     "suffix": null,
-    "desc": "Semblables à des serres tordues et déformées, les sept tours du Château Drachenfels s'agrippent au ciel en un geste malveillant et rancunier. Chacune de ces tourelles déformées est ajourée de fenêtres, comme autant d'innombrables yeux, alertant de l'arrivée de tout voyageur assez malchanceux – ou insensé –, pour tomber par hasard sur le repaire du Grand Enchanteur, Constant Drachenfels.\n\nDrachenfels – sorcier, nécromancien et démonologue puissant et mythique–, a tourmenté l'humanité depuis bien avant l'ère de l'Empire ; il était déjà ancien lorsqu'il a subi sa première grande défaite des mains de Sigmar Heldenhammer. Il est retourné maintes et maintes fois dans son antre des Montagnes Grises, comme une plaie purulente qui refuse de guérir. Des rumeurs courent selon lesquelles les ruines apparemment calmes, pour la plupart réduites à l'état de gravats et abandonnées depuis longtemps, sont moins abandonnées qu'elles n'y paraissent...",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "56",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "chateau-drachenfels",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "01d9d9c27c885ae9"
+        }
+      ]
+    },
     "source": {
       "book": "livre-de-base",
       "page": 287
@@ -2210,7 +2382,20 @@
     },
     "prefix": null,
     "suffix": "Les",
-    "desc": "À l'ouest de Schädelheim, au fond d'une vallée boisée,se dresse un ancien dolmen. Ses pierres sont vieilles au-delà de l'imaginable, disposées en spirale autour d'un arrangement d'épais piliers coiffés d'une énorme plaque, ressemblant ni plus ni moins à un autel titanesque. Depuis le sol, il est presque impossible de discerner le motif complexe des pierres, en particulier à cause des arbres et des arbustes qui ont poussé parmi les menhirs.\n\nLorsqu'un vent d'ouest souffle sur la vallée, en provenance du Wasteland, les pierres produisent une plainte étrange qui résonne à des kilomètres à la ronde. Bien que certains autochtones affirment qu'écouter le chant des pierres peut aider à résoudre les problèmes ou conférer une étrange sagesse, d'autres déclarent qu'une telle absurdité est une hérésie, sachant que rien, sauf des ennuis, ne ressort du phénomène d'un tel pouvoir impie, et sont plus que disposés à utiliser la violence pour sauver les âmes de la folie.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "56",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "les-pierres-chantantes",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "a84000b0a262daff"
+        }
+      ]
+    },
     "source": {
       "book": "livre-de-base",
       "page": 287

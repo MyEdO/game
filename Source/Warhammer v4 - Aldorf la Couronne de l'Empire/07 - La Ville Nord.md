@@ -36,8 +36,8 @@ Le cimetière abrite d'innombrables tombes et mausolées anciens, dernières dem
 
 ### ESPRITS FAMILIERS
 
-- 0 Dans un coin du cimetière se trouvent plusieurs rangées de petites tombes. C'est ici que les sorciers les plus sentimentaux font enterrer leurs familiers. Si les familiers sont de bien curieuses créatures, des êtres à peine réels, façonnés selon la volonté de leur maître, leurs fantômes sont plus étranges encore.
-- 0 Le funérarium trône au centre du cimetière : c'est un grand bâtiment rectangulaire, dépouillé et funeste comme une tombe, auquel on accède par un portail de pierre inquiétant. Malgré sa taille qui le rend difficile à ignorer, personne en dehors du Culte de Morr ne sait exactement ce qui se trouve à l'intérieur du funérarium. Les prêtres disent qu'il permet d'atténuer les énergies magiques malfaisantes susceptibles de favoriser les activités nécromantiques, mais certains citoyens méfiants suggèrent qu'il a d'autres fonctions.
+- Dans un coin du cimetière se trouvent plusieurs rangées de petites tombes. C'est ici que les sorciers les plus sentimentaux font enterrer leurs familiers. Si les familiers sont de bien curieuses créatures, des êtres à peine réels, façonnés selon la volonté de leur maître, leurs fantômes sont plus étranges encore.
+- Le funérarium trône au centre du cimetière : c'est un grand bâtiment rectangulaire, dépouillé et funeste comme une tombe, auquel on accède par un portail de pierre inquiétant. Malgré sa taille qui le rend difficile à ignorer, personne en dehors du Culte de Morr ne sait exactement ce qui se trouve à l'intérieur du funérarium. Les prêtres disent qu'il permet d'atténuer les énergies magiques malfaisantes susceptibles de favoriser les activités nécromantiques, mais certains citoyens méfiants suggèrent qu'il a d'autres fonctions.
 
 
 <span id="page-156-0" data-folio="154"></span># **Le Thaumodivinator**
@@ -50,7 +50,7 @@ Les Prophètes du Destin de Morr craignent que la machine n'empiète trop sur le
 
 ### DE MAUVAIS AUGURES
 
-0 La création de cet appareil a eu pour conséquence inattendue la formation d'une alliance de devins, de Prophètes du Destin, d'amateurs de liqueur de rêve et autres réfractaires aux progrès de la magie. Il est possible que l'un d'eux approche un Personnage Prêtre ou Mystique pour lui demander son aide afin de saboter la machine.
+- La création de cet appareil a eu pour conséquence inattendue la formation d'une alliance de devins, de Prophètes du Destin, d'amateurs de liqueur de rêve et autres réfractaires aux progrès de la magie. Il est possible que l'un d'eux approche un Personnage Prêtre ou Mystique pour lui demander son aide afin de saboter la machine.
 
 
 <span id="page-157-0" data-folio="155"></span># **Les Tours Arcaniques**
@@ -61,7 +61,7 @@ Les Personnages dotés de la *Seconde Vue* seront sans doute les premiers à com
 
 ### LES TOURS DE LA DISCORDE
 
-0 Gottra Solvegsdottir l'Assidue est une experte en Histoire des Rancunes de Karaz-a-Karak. Elle est venue à Altdorf pour en apprendre plus sur les Tours Arcaniques. Si elle parvient à prouver que les tours datent de la Guerre de la Barbe, elle demandera de lourdes réparations à la fois aux elfes (qui, d'après elle, ont fait un usage sinistre et contre nature des tours pendant la guerre contre les nains) et à l'Empire (qui a depuis profité de ces inventions elfiques malfaisantes). Certains, et ils sont nombreux, aimeraient pouvoir se débarrasser d'elle pour de bon, mais d'autres savent que son assassinat provoquerait inévitablement la fureur du Haut Roi Thorgrim.
+- Gottra Solvegsdottir l'Assidue est une experte en Histoire des Rancunes de Karaz-a-Karak. Elle est venue à Altdorf pour en apprendre plus sur les Tours Arcaniques. Si elle parvient à prouver que les tours datent de la Guerre de la Barbe, elle demandera de lourdes réparations à la fois aux elfes (qui, d'après elle, ont fait un usage sinistre et contre nature des tours pendant la guerre contre les nains) et à l'Empire (qui a depuis profité de ces inventions elfiques malfaisantes). Certains, et ils sont nombreux, aimeraient pouvoir se débarrasser d'elle pour de bon, mais d'autres savent que son assassinat provoquerait inévitablement la fureur du Haut Roi Thorgrim.
 
 # **La Tour de Volans**
 
@@ -79,13 +79,13 @@ Les visiteurs inattendus sont rares : les astromanciens ont en effet tendance à
 
 ### L'ORAGE GRONDE
 
-- 0 Un meurtre a eu lieu dans l'enceinte du collège. Les astromanciens prétendent qu'un visiteur leur voulait du mal, et la dague empoisonnée trouvée sur le cadavre semble confirmer leurs dires. Mais l'assassin présumé ne serait-il pas en vérité victime d'un piège sournois ?
-- 0 Dans la cour centrale se trouve une grande écurie abritant la flotte d'Hurricanums du Collège Céleste, des chariots magiques surmontés d'immenses planétaires. Ils servent à canaliser *Azyr*, et permettent d'invoquer de la foudre, des bourrasques et même des météores. Nombre d'ennemis de l'Empire seraient prêts à payer très cher et à risquer gros pour s'emparer de l'un de ces engins.
+- Un meurtre a eu lieu dans l'enceinte du collège. Les astromanciens prétendent qu'un visiteur leur voulait du mal, et la dague empoisonnée trouvée sur le cadavre semble confirmer leurs dires. Mais l'assassin présumé ne serait-il pas en vérité victime d'un piège sournois ?
+- Dans la cour centrale se trouve une grande écurie abritant la flotte d'Hurricanums du Collège Céleste, des chariots magiques surmontés d'immenses planétaires. Ils servent à canaliser *Azyr*, et permettent d'invoquer de la foudre, des bourrasques et même des météores. Nombre d'ennemis de l'Empire seraient prêts à payer très cher et à risquer gros pour s'emparer de l'un de ces engins.
 
 # DISPUTE AUTOUR D'UN DUEL
 
-- 0 Beaucoup de sorciers aimeraient que la pratique du duel soit abolie. Ils se plaignent que cette tradition garantit que ce soit toujours le sorcier le plus belliqueux qui remporte le titre de Patriarche Suprême, et non le plus érudit ou le plus sage. Les Personnages pourraient se voir entraînés dans une conspiration visant à discréditer la tradition du duel.
-- 0 Les partisans des duels magiques affirment quant à eux que cette pratique permet de prouver au peuple l'utilité des sorciers. Si le Patriarche Suprême était autre chose qu'un mage de combat accompli, alors la populace traiterait les sorciers avec encore plus de dédain qu'elle ne le fait actuellement. Des parties intéressées pourraient demander aux Personnages d'enquêter sur les rumeurs d'une potentielle conspiration menaçant de discréditer cette tradition ancestrale.
+- Beaucoup de sorciers aimeraient que la pratique du duel soit abolie. Ils se plaignent que cette tradition garantit que ce soit toujours le sorcier le plus belliqueux qui remporte le titre de Patriarche Suprême, et non le plus érudit ou le plus sage. Les Personnages pourraient se voir entraînés dans une conspiration visant à discréditer la tradition du duel.
+- Les partisans des duels magiques affirment quant à eux que cette pratique permet de prouver au peuple l'utilité des sorciers. Si le Patriarche Suprême était autre chose qu'un mage de combat accompli, alors la populace traiterait les sorciers avec encore plus de dédain qu'elle ne le fait actuellement. Des parties intéressées pourraient demander aux Personnages d'enquêter sur les rumeurs d'une potentielle conspiration menaçant de discréditer cette tradition ancestrale.
 
 
 <span id="page-158-0" data-folio="156"></span># **Le Collège Gris**
@@ -96,7 +96,7 @@ L'intérieur est tout aussi décrépit. Des statues grotesques décorent les cou
 
 # QUAND LA VÉRITÉ ÉCLATE
 
-0 Le Culte de Verena est hostile à l'Ordre Gris, l'accusant de se soustraire à la justice et d'entraver la diffusion des connaissances. Un étrange adepte de Verena approche les Personnages et leur remet un artefact mystique, en leur demandant de le faire rentrer en douce dans le collège. Il s'agit d'un artefact qui détruit les illusions, et qui permettrait de faire éclater au grand jour la vérité sur le Collège Gris.
+- Le Culte de Verena est hostile à l'Ordre Gris, l'accusant de se soustraire à la justice et d'entraver la diffusion des connaissances. Un étrange adepte de Verena approche les Personnages et leur remet un artefact mystique, en leur demandant de le faire rentrer en douce dans le collège. Il s'agit d'un artefact qui détruit les illusions, et qui permettrait de faire éclater au grand jour la vérité sur le Collège Gris.
 
 # **Le Collège d'Améthyste**
 
@@ -116,7 +116,7 @@ Au centre du collège se trouve une bibliothèque colossale renfermant des milli
 
 ### LA FONDERIE INTERDITE
 
-0 On raconte que dans les sous-sols les plus profonds du collège se trouvent des chambres doublées de plomb où les alchimistes chevronnés mènent des expériences dangereuses. D'après une vieille rumeur, c'est au sein de ce sanctuaire caché que les sorciers Dorés chercheraient à transformer des minerais banals en pure malepierre.
+- On raconte que dans les sous-sols les plus profonds du collège se trouvent des chambres doublées de plomb où les alchimistes chevronnés mènent des expériences dangereuses. D'après une vieille rumeur, c'est au sein de ce sanctuaire caché que les sorciers Dorés chercheraient à transformer des minerais banals en pure malepierre.
 
 # **La Guilde des alchimistes ordinaires**
 
@@ -137,7 +137,7 @@ Un bosquet dense constitue le cœur du collège : ses arbres ont été modelés 
 
 # MANUTENTIONNAIRES MARÉCAGEUX
 
-0 Le Collège de Jade possède une vingtaine de bêtes des marais chargées de réaliser diverses tâches banales, et dont la stabilité est maintenue par la focalisation incessante de douzaines d'apprentis. Si ces apprentis venaient à être distraits ou drogués, les golems élémentaires pourraient devenir hors de contrôle.
+- Le Collège de Jade possède une vingtaine de bêtes des marais chargées de réaliser diverses tâches banales, et dont la stabilité est maintenue par la focalisation incessante de douzaines d'apprentis. Si ces apprentis venaient à être distraits ou drogués, les golems élémentaires pourraient devenir hors de contrôle.
 
 # **Le grand clos du Collège Lumineux**
 
@@ -149,7 +149,7 @@ Les hiérophantes de l'ordre affirment que l'apparence étrange de leur clos est
 
 ### PATRIARCHE EN VADROUILLE
 
-0 La mauvaise réputation de l'Ordre Lumineux est en partie due à la corruption par le Chaos d'Egrimm Van Horstmann, qui était autrefois son patriarche. L'Ordre Lumineux offre une récompense importante à quiconque capable de leur fournir des informations sur la localisation, les déplacements ou les intentions du renégat.
+- La mauvaise réputation de l'Ordre Lumineux est en partie due à la corruption par le Chaos d'Egrimm Van Horstmann, qui était autrefois son patriarche. L'Ordre Lumineux offre une récompense importante à quiconque capable de leur fournir des informations sur la localisation, les déplacements ou les intentions du renégat.
 
 ## L'ÉRUDITION ELFIQUE
 
@@ -209,8 +209,8 @@ Un meister représente l'ensemble des professeurs de chaque collège auprès du 
 
 # LES CURIOSITÉS DE L'UNIVERSITÉ
 
-- 0 Les jeunes débauchés et leurs suites de flagorneurs ont pour habitude de se moquer des étudiants moins fortunés. Parmi ces derniers, ceux qui s'avèrent doués dans le domaine scolaire sont particulièrement pris pour cibles, insultés et traités de « taches d'encre » par leurs supérieurs supposés. Pour se protéger et protéger les autres, les étudiants malmenés ont formé un groupe de résistance appelé la Ligue des taches d'encre.
-- 0 Avant la fondation des Collèges de Magie en 2304, l'université d'Altdorf a brièvement abrité un collège de sorciers qui enseignaient les arcanes classiques du sud. La plupart des anciens grimoires relatifs à cette matière sont désormais interdits, mais les sorciers des huit collèges utilisent toujours la grande bibliothèque et donnent des cours de magie théoriques sur le sujet. Les érudits elfes en visite à Altdorf font l'objet d'une vénération presque religieuse. Selon la rumeur, la statue de Clio qui se trouve devant le bureau du Chancelier représentait en fait un elfe, il y a bien longtemps, avant que l'érosion n'émousse ses traits.
+- Les jeunes débauchés et leurs suites de flagorneurs ont pour habitude de se moquer des étudiants moins fortunés. Parmi ces derniers, ceux qui s'avèrent doués dans le domaine scolaire sont particulièrement pris pour cibles, insultés et traités de « taches d'encre » par leurs supérieurs supposés. Pour se protéger et protéger les autres, les étudiants malmenés ont formé un groupe de résistance appelé la Ligue des taches d'encre.
+- Avant la fondation des Collèges de Magie en 2304, l'université d'Altdorf a brièvement abrité un collège de sorciers qui enseignaient les arcanes classiques du sud. La plupart des anciens grimoires relatifs à cette matière sont désormais interdits, mais les sorciers des huit collèges utilisent toujours la grande bibliothèque et donnent des cours de magie théoriques sur le sujet. Les érudits elfes en visite à Altdorf font l'objet d'une vénération presque religieuse. Selon la rumeur, la statue de Clio qui se trouve devant le bureau du Chancelier représentait en fait un elfe, il y a bien longtemps, avant que l'érosion n'émousse ses traits.
 
 
 <span id="page-162-0" data-folio="160"></span># **La loge de la Ligue de Karl Franz**
@@ -219,7 +219,7 @@ La plus ancienne loge de l'université est financée par d'anciens élèves aris
 
 ### LE CERCLE DES ARISTOS DISSOLUS
 
-0 L'aumônier Karsten Glieboldt souhaite réformer la loge sans en compromettre les principes fondateurs, qui consistent, officiellement, en l'instruction des jeunes gens dans les vertus affichées par l'Empereur, d'après lequel la loge est nommée (et renommée, à chaque élection d'un nouveau monarque). Nombre de mécènes de la Ligue encouragent ses membres à s'opposer aux groupes révolutionnaires et autres réformateurs de la ville, notamment en détruisant leurs maisons et leurs commerces. Si de telles activités étaient dévoilées au grand jour, l'aumônier aurait alors de très bonnes raisons de réformer la loge. Il aimerait engager quelques professionnels discrets qui puissent infiltrer la loge, endurer son célèbre bizutage, et recueillir les preuves de ces activités illicites. Bien sûr, les Personnages pourraient finir frustrés de constater que les auteurs de ces méfaits ne risquent aucune sanction réelle, hormis une censure académique et une lettre à leurs parents...
+- L'aumônier Karsten Glieboldt souhaite réformer la loge sans en compromettre les principes fondateurs, qui consistent, officiellement, en l'instruction des jeunes gens dans les vertus affichées par l'Empereur, d'après lequel la loge est nommée (et renommée, à chaque élection d'un nouveau monarque). Nombre de mécènes de la Ligue encouragent ses membres à s'opposer aux groupes révolutionnaires et autres réformateurs de la ville, notamment en détruisant leurs maisons et leurs commerces. Si de telles activités étaient dévoilées au grand jour, l'aumônier aurait alors de très bonnes raisons de réformer la loge. Il aimerait engager quelques professionnels discrets qui puissent infiltrer la loge, endurer son célèbre bizutage, et recueillir les preuves de ces activités illicites. Bien sûr, les Personnages pourraient finir frustrés de constater que les auteurs de ces méfaits ne risquent aucune sanction réelle, hormis une censure académique et une lettre à leurs parents...
 
 # **École d'études religieuses Ulli von Tasseninck**
 
@@ -227,7 +227,7 @@ Le collège de théologie de l'université fonctionne grâce au financement des 
 
 ### DES FONDATIONS FRAGILES
 
-0 Von Tasseninck était lui-même professeur et chevalier de Verena. Sa famille a fondé le collège après sa mort. Les membres de la faculté d'études religieuses font l'éloge de von Tasseninck comme un champion de la liberté de conscience qui a dénoncé la corruption de ses pairs nobles. Malheureusement, l'héritage d'Ulli est entaché par la rumeur des crimes dépravés qu'il aurait commis et des mauvais traitements qu'il aurait infligés à ses serviteurs. Plusieurs membres de la faculté sont des cryptobrustellistes qui incitent les étudiants à organiser des manifestations sous la bannière de la LAPIN. La Ligue de Karl Franz affirme que l'école d'études religieuses est un véritable vivier de révolutionnaires violents.
+- Von Tasseninck était lui-même professeur et chevalier de Verena. Sa famille a fondé le collège après sa mort. Les membres de la faculté d'études religieuses font l'éloge de von Tasseninck comme un champion de la liberté de conscience qui a dénoncé la corruption de ses pairs nobles. Malheureusement, l'héritage d'Ulli est entaché par la rumeur des crimes dépravés qu'il aurait commis et des mauvais traitements qu'il aurait infligés à ses serviteurs. Plusieurs membres de la faculté sont des cryptobrustellistes qui incitent les étudiants à organiser des manifestations sous la bannière de la LAPIN. La Ligue de Karl Franz affirme que l'école d'études religieuses est un véritable vivier de révolutionnaires violents.
 
 
 <span id="page-163-0" data-folio="161"></span># **Le temple-bibliothèque de Verena**
@@ -238,11 +238,11 @@ La bibliothèque à proprement dite est la première du genre à avoir été con
 
 ## UN MYSTÈRE ANCIEN
 
-0 Les chambres fortes souterraines de la bibliothèque, qui sont interdites d'accès aux étudiants, contiennent des écrits allant du texte apocryphe au manuscrit hérétique. L'Ordre des Mystères, une organisation de Verena qui se consacre à la récupération des connaissances perdues, a trouvé plusieurs de ces livres ces dernières années. Le chef d'expédition de l'ordre, Oliver Kampf, est actuellement en voyage en mer vers Khemri ; il est accompagné par les Chevaliers du Parchemin, et l'Ordre des Mystères se retrouve donc en sous-effectif à Altdorf. Les aventuriers érudits qui parviennent à impressionner Manfred Archibald pourront se faire engager comme enquêteurs de terrain.
+- Les chambres fortes souterraines de la bibliothèque, qui sont interdites d'accès aux étudiants, contiennent des écrits allant du texte apocryphe au manuscrit hérétique. L'Ordre des Mystères, une organisation de Verena qui se consacre à la récupération des connaissances perdues, a trouvé plusieurs de ces livres ces dernières années. Le chef d'expédition de l'ordre, Oliver Kampf, est actuellement en voyage en mer vers Khemri ; il est accompagné par les Chevaliers du Parchemin, et l'Ordre des Mystères se retrouve donc en sous-effectif à Altdorf. Les aventuriers érudits qui parviennent à impressionner Manfred Archibald pourront se faire engager comme enquêteurs de terrain.
 
 ### LITTÉRATURE INTERDITE
 
-0 Dans l'égout situé sous la rue Hoffbahn se trouve une discrète porte en fer rouillée menant à la chambre forte secrète d'Estlemann. Dans la boutique, une trappe permet d'accéder à l'égout en question. À l'intérieur de la chambre forte se trouve une petite bibliothèque, avec des listes de clients et de titres épinglées sur les étagères. Certaines étagères sont vides. D'autres contiennent des piles de livres rares (et souvent hérétiques).
+- Dans l'égout situé sous la rue Hoffbahn se trouve une discrète porte en fer rouillée menant à la chambre forte secrète d'Estlemann. Dans la boutique, une trappe permet d'accéder à l'égout en question. À l'intérieur de la chambre forte se trouve une petite bibliothèque, avec des listes de clients et de titres épinglées sur les étagères. Certaines étagères sont vides. D'autres contiennent des piles de livres rares (et souvent hérétiques).
 
 # **Le Bosquet**
 
@@ -252,7 +252,7 @@ Des étudiants en philosophie de l'université organisent les évènements socia
 
 ### LA SOCIÉTÉ DES SORCIERS
 
-0 Plusieurs des sorciers les plus puissants de la ville sont membres du Bosquet, mais ils se rendent généralement au club en tenue civile. Les invités pourront être surpris de découvrir que certains des « employés de ménage » du club sont en fait des sorciers qui font simplement leur part des choses pour se comporter en membres responsables. Les invités érudits peuvent y nouer des contacts précieux avec l'université d'Altdorf et le Collège Lumineux.
+- Plusieurs des sorciers les plus puissants de la ville sont membres du Bosquet, mais ils se rendent généralement au club en tenue civile. Les invités pourront être surpris de découvrir que certains des « employés de ménage » du club sont en fait des sorciers qui font simplement leur part des choses pour se comporter en membres responsables. Les invités érudits peuvent y nouer des contacts précieux avec l'université d'Altdorf et le Collège Lumineux.
 
 # **La librairie Estlemann**
 
@@ -314,8 +314,8 @@ Dans l'intérêt de la sécurité de l'Empire, il est interdit aux citoyens de f
 
 ## INFORMATIONS SENSIBLES
 
-- 0 Des documents judiciaires politiquement sensibles détaillent la sécession de Marienburg, la déposition de l'empereur Dieter IV en 2429 et les scandales impliquant la famille von Krieglitz du Talabecland. Ces documents, s'ils étaient rendus publics, pourraient déclencher une guerre civile.
-- 0 Un coffre-fort spécial contient les rapports de la Garde sur les observations de skavens dans la cité, organisés chronologiquement par horodatage. La divulgation publique de l'étendue de ces rapports risquerait de provoquer une panique générale.
+- Des documents judiciaires politiquement sensibles détaillent la sécession de Marienburg, la déposition de l'empereur Dieter IV en 2429 et les scandales impliquant la famille von Krieglitz du Talabecland. Ces documents, s'ils étaient rendus publics, pourraient déclencher une guerre civile.
+- Un coffre-fort spécial contient les rapports de la Garde sur les observations de skavens dans la cité, organisés chronologiquement par horodatage. La divulgation publique de l'étendue de ces rapports risquerait de provoquer une panique générale.
 
 
 <span id="page-166-0" data-folio="164"></span>La population elfe d'Altdorf réside principalement dans un quartier tranquille situé près de l'université d'Altdorf et des Collèges de Magie. Moins de la moitié des habitants de Turmgarten sont des elfes, et même ces derniers résident en général à Altdorf pendant de courtes périodes seulement. Les autres habitants du quartier sont des professeurs, des docteurs et des sorciers humains exerçant dans d'autres quartiers. Les fêtes estudiantines débordent rarement dans Turmgarten, car la magie elfique peut endormir instantanément une foule d'ivrognes tapageurs. Le quartier doit son nom de « jardin de la tour » au mystérieux parc arboré d'ormes situé près de l'Hexxerbezrik.
@@ -330,8 +330,8 @@ Anurion le Vert est le Maître du savoir et Archimage taciturne du royaume de Sa
 
 # LES SECRETS DE SAPHERY
 
-- 0 Anurion souhaite rassembler dans son jardin toutes les espèces de flores existantes. Des aventuriers hauts elfes parcourent le Vieux Monde à la recherche de plantes méconnues et les ramènent à l'ambassade dans des pots soigneusement remplis avec un peu de leur terre natale. Il arrive parfois que, pour des raisons inconnues, Anurion fasse livrer à l'ambassade des semis en pot accompagnés d'instructions pour permettre leur transplantation dans un lieu lointain.
-- 0 Les Maîtres du savoir de Saphery comprennent le réseau géomantique des Anciens : un antique quadrillage de lignes magiques sur lequel repose la stabilité de la météo, de l'orbite et de la rotation de la planète. Altdorf est un des points de jonction majeurs de cette toile arcanique. Des aventuriers hauts elfes travaillent pour l'ambassade en tant qu'agents de restauration des lignes magiques dans les régions reculées de l'Empire. Leur tâche consiste généralement à relever des pierres gardiennes renversées ou à effectuer des rituels de maintenance.
+- Anurion souhaite rassembler dans son jardin toutes les espèces de flores existantes. Des aventuriers hauts elfes parcourent le Vieux Monde à la recherche de plantes méconnues et les ramènent à l'ambassade dans des pots soigneusement remplis avec un peu de leur terre natale. Il arrive parfois que, pour des raisons inconnues, Anurion fasse livrer à l'ambassade des semis en pot accompagnés d'instructions pour permettre leur transplantation dans un lieu lointain.
+- Les Maîtres du savoir de Saphery comprennent le réseau géomantique des Anciens : un antique quadrillage de lignes magiques sur lequel repose la stabilité de la météo, de l'orbite et de la rotation de la planète. Altdorf est un des points de jonction majeurs de cette toile arcanique. Des aventuriers hauts elfes travaillent pour l'ambassade en tant qu'agents de restauration des lignes magiques dans les régions reculées de l'Empire. Leur tâche consiste généralement à relever des pierres gardiennes renversées ou à effectuer des rituels de maintenance.
 
 ### **Restaurant et épicerie fine Le Nouveau Monde**
 
@@ -348,8 +348,8 @@ Politiquement parlant, les elfes de la cité ne sont pas vraiment unis. Les haut
 
 ## TRAFIC ELFIQUE
 
-- 0 Le couple connaît un contrebandier du quartier d'Elfeville, à Marienburg, qui effectue des livraisons hebdomadaires à Altdorf à bord de son élégante corvette elfique. Parce qu'il est un elfe, les autorités portuaires humaines ne lui posent jamais de question. Le capitaine remonte le Reik avec à son bord des fruits de mer exotiques de la Manannspoort Zee, ainsi que de la fleur de lune qu'il vend aux nombreux repaires d'iniquité d'Altdorf. Le contrebandier est secrètement membre du Culte du Plaisir.
-- 0 Les ambassadeurs et autres émissaires hauts elfes en mission à Altdorf sont des clients réguliers du Nouveau Monde. Réserver une table dans ce restaurant permet donc, entre autres, de rencontrer des elfes influents, voire de surprendre, à travers les rideaux, quelques conversations politiquement sensibles en eltharin. Casadora et Evandrel sont discrets sur les affaires de leurs clients, mais l'innocente Ofelia a tendance à répondre aux questions plus qu'elle ne le devrait.
+- Le couple connaît un contrebandier du quartier d'Elfeville, à Marienburg, qui effectue des livraisons hebdomadaires à Altdorf à bord de son élégante corvette elfique. Parce qu'il est un elfe, les autorités portuaires humaines ne lui posent jamais de question. Le capitaine remonte le Reik avec à son bord des fruits de mer exotiques de la Manannspoort Zee, ainsi que de la fleur de lune qu'il vend aux nombreux repaires d'iniquité d'Altdorf. Le contrebandier est secrètement membre du Culte du Plaisir.
+- Les ambassadeurs et autres émissaires hauts elfes en mission à Altdorf sont des clients réguliers du Nouveau Monde. Réserver une table dans ce restaurant permet donc, entre autres, de rencontrer des elfes influents, voire de surprendre, à travers les rideaux, quelques conversations politiquement sensibles en eltharin. Casadora et Evandrel sont discrets sur les affaires de leurs clients, mais l'innocente Ofelia a tendance à répondre aux questions plus qu'elle ne le devrait.
 
 ## LE COMMERCE ELFIQUE
 
@@ -363,7 +363,7 @@ L'asile d'Altdorf a été fondé sous le règne de Magnus le Pieux afin d'aider 
 
 ## HYPNOSE ET GUÉRISON
 
-0 Un médecin elfe, le professeur Freydion Sage-Étoile, conseille les nonnes. Le professeur est spécialisé dans le traitement des afflictions chaotiques de l'esprit. Sage-Étoile utilise l'hypnose et l'analyse des rêves pour discerner la possession démoniaque de la véritable folie. Les érudits elfes ont appris beaucoup de choses sur les Royaumes du Chaos en interrogeant des internés possédés. Lorsque les inquisiteurs sigmarites ne parviennent pas à chasser un démon par l'exorcisme ou la torture, il leur arrive, en dernier recours, de confier la victime possédée aux shallyans.
+- Un médecin elfe, le professeur Freydion Sage-Étoile, conseille les nonnes. Le professeur est spécialisé dans le traitement des afflictions chaotiques de l'esprit. Sage-Étoile utilise l'hypnose et l'analyse des rêves pour discerner la possession démoniaque de la véritable folie. Les érudits elfes ont appris beaucoup de choses sur les Royaumes du Chaos en interrogeant des internés possédés. Lorsque les inquisiteurs sigmarites ne parviennent pas à chasser un démon par l'exorcisme ou la torture, il leur arrive, en dernier recours, de confier la victime possédée aux shallyans.
 
 # **La maison de commerce Montevague**
 
@@ -373,7 +373,7 @@ Les partenaires humains de Montevague veulent contester le monopole de Marienbur
 
 # MONTEVAGUE MONTE LA GARDE
 
-0 Les partenaires cothiquiens de la société ne font pas entièrement confiance à leurs partenaires humains, mais ils n'ont guère la patience de s'occuper eux-mêmes de la paperasse de la compagnie. Ils engagent parfois des aventuriers hauts elfes comme agents commerciaux ou gardes de caravanes, avec la double mission de surveiller les Altdorfers et de les empêcher de commettre des malversations. Lorsque les Cothiquiens sont en mer, ils attendent de leurs employés elfes qu'ils assistent à des réunions aussi somptueuses que fastidieuses en tant que représentants de leur très estimée race.
+- Les partenaires cothiquiens de la société ne font pas entièrement confiance à leurs partenaires humains, mais ils n'ont guère la patience de s'occuper eux-mêmes de la paperasse de la compagnie. Ils engagent parfois des aventuriers hauts elfes comme agents commerciaux ou gardes de caravanes, avec la double mission de surveiller les Altdorfers et de les empêcher de commettre des malversations. Lorsque les Cothiquiens sont en mer, ils attendent de leurs employés elfes qu'ils assistent à des réunions aussi somptueuses que fastidieuses en tant que représentants de leur très estimée race.
 
 
 <span id="page-168-0" data-folio="166"></span>### **Melinda Grisméandre, Veilleuse des veilleurs**
@@ -410,7 +410,7 @@ Les elfes sylvains aiment prendre leur repas dans le jardin pour se reconnecter 
 
 ### UNE TOUCHE DE *SHYISH*
 
-0 Les Tours Arcaniques situées non loin de là imprègnent le jardin de magie de vie et de mort. Lorsque Mannslieb est pleine, le jardin converge vers un royaume mystique que les elfes sylvains appellent « la Toile » et que les Bretonniens appellent « l'Autre-Monde ». Ces nuits-là, le fantôme d'un elfe flotte dans les rues d'Altdorf à la recherche de sa famille et de ses proches. Il est déjà arrivé que des humains disparaissent dans le jardin pendant la pleine lune.
+- Les Tours Arcaniques situées non loin de là imprègnent le jardin de magie de vie et de mort. Lorsque Mannslieb est pleine, le jardin converge vers un royaume mystique que les elfes sylvains appellent « la Toile » et que les Bretonniens appellent « l'Autre-Monde ». Ces nuits-là, le fantôme d'un elfe flotte dans les rues d'Altdorf à la recherche de sa famille et de ses proches. Il est déjà arrivé que des humains disparaissent dans le jardin pendant la pleine lune.
 
 
 <span id="page-169-0" data-folio="167"></span>### **Chylis Portelumière, Meneur rituel de la Tour de Volans**
@@ -469,7 +469,7 @@ Sous la forteresse se trouvent des cachots labyrinthiques aux couloirs enchevêt
 
 ### PERSONNEL REQUIS
 
-0 Le groupe doit se procurer les bons papiers pour entrer dans le donjon et atteindre son objectif. Pourront-ils trouver quelqu'un à soudoyer, ou devront-ils accepter un travail de livraison de ravitaillements au donjon ? Le gouverneur est toujours à la recherche de personnel pour conduire les chariots et charrettes, car la plupart des gens craignent l'aura de folie qui règne sur le donjon.
+- Le groupe doit se procurer les bons papiers pour entrer dans le donjon et atteindre son objectif. Pourront-ils trouver quelqu'un à soudoyer, ou devront-ils accepter un travail de livraison de ravitaillements au donjon ? Le gouverneur est toujours à la recherche de personnel pour conduire les chariots et charrettes, car la plupart des gens craignent l'aura de folie qui règne sur le donjon.
 
 
 <span id="page-171-0" data-folio="169"></span>### **Le fanal de l'Empereur**
@@ -480,8 +480,8 @@ Au sommet de la tour se trouve un énorme brasero de fer, dans lequel on allume 
 
 ### MONSTRES ET LABYRINTHES
 
-- 0 Le groupe est engagé pour récupérer une cache de marchandises de contrebande. Malheureusement, la cargaison a atterri sur la Großvaters Zuhause, quelque part sous les murs du donjon. Les aventuriers peuvent essayer de récupérer la marchandise en bateau, mais ils risquent de s'écraser contre les falaises abruptes qui entourent l'île. Ou alors, ils peuvent essayer d'accéder à la forteresse en rejoignant la garnison ou en se faufilant à l'intérieur des murs.
-- 0 Quelle est la malédiction qui s'est abattue sur la Großvaters Zuhause, et comment peut-elle être levée ? Le gouverneur est à la recherche de héros qui n'ont pas peur de mourir, afin de mener l'enquête dans les cachots du donjon. Dans les ténèbres, ils trouvent des restes de créatures qu'on pensait disparues, et pire encore... Des indices suggèrent que ce donjon pourrait avoir été construit non pas pour protéger Altdorf de quelque sorte d'envahisseur, mais pour garder prisonnière une chose bien plus terrifiante encore.
+- Le groupe est engagé pour récupérer une cache de marchandises de contrebande. Malheureusement, la cargaison a atterri sur la Großvaters Zuhause, quelque part sous les murs du donjon. Les aventuriers peuvent essayer de récupérer la marchandise en bateau, mais ils risquent de s'écraser contre les falaises abruptes qui entourent l'île. Ou alors, ils peuvent essayer d'accéder à la forteresse en rejoignant la garnison ou en se faufilant à l'intérieur des murs.
+- Quelle est la malédiction qui s'est abattue sur la Großvaters Zuhause, et comment peut-elle être levée ? Le gouverneur est à la recherche de héros qui n'ont pas peur de mourir, afin de mener l'enquête dans les cachots du donjon. Dans les ténèbres, ils trouvent des restes de créatures qu'on pensait disparues, et pire encore... Des indices suggèrent que ce donjon pourrait avoir été construit non pas pour protéger Altdorf de quelque sorte d'envahisseur, mais pour garder prisonnière une chose bien plus terrifiante encore.
 
 
 <span id="page-172-0" data-folio="170"></span>
@@ -504,7 +504,7 @@ Anders Clemens est responsable de la piste de vérification et passe son temps �
 
 ### CONVOI EXCEPTIONNEL
 
-0 Les Personnages sont en train de discuter avec un fonctionnaire lorsque soudain, il se rend compte qu'il est censé faire livrer un coffre d'or à la Maison des comptes avant la nuit, et qu'il n'y a donc pas de temps à perdre. Il lui paraît évident que les Personnages sont suffisamment dignes de confiance pour qu'il leur confie cette tâche, et ils seront grassement payés s'ils acceptent de la mener à bien. Traverser la moitié de la ville avec un coffre rempli d'or à la tombée de la nuit : vraiment, qu'est-ce qui pourrait mal se passer ?
+- Les Personnages sont en train de discuter avec un fonctionnaire lorsque soudain, il se rend compte qu'il est censé faire livrer un coffre d'or à la Maison des comptes avant la nuit, et qu'il n'y a donc pas de temps à perdre. Il lui paraît évident que les Personnages sont suffisamment dignes de confiance pour qu'il leur confie cette tâche, et ils seront grassement payés s'ils acceptent de la mener à bien. Traverser la moitié de la ville avec un coffre rempli d'or à la tombée de la nuit : vraiment, qu'est-ce qui pourrait mal se passer ?
 
 cela ne pourrait signifier qu'une seule chose...
 
@@ -521,8 +521,8 @@ Klara Dunkelberg est l'administratrice en chef. Cela fait longtemps qu'elle s'es
 
 ### DEUX CHANCES DE BRILLER
 
-- 0 Berentzen Schnapps est un Chevalier du Soleil Flamboyant qui séjourne à la Maison capitulaire depuis plusieurs mois, et qui passe ses soirées à boire comme un trou. C'est un comportement indigne d'un chevalier, et il risque d'être renvoyé de l'ordre. Klara Dunkelberg demande aux Personnages de convaincre Schnapps de revenir dans le droit chemin. Cependant, Berentzen cache un sombre secret et boit pour l'oublier.
-- 0 Klara doit faire acheminer une certaine quantité d'or dans les montagnes près d'Ubersreik, rapidement et sans qu'aucune question ne lui soit posée. Elle a donc besoin d'intermédiaires pour négocier cette offre de travail avec les Poissons : des intermédiaires capables de marcher en funambules sur la fine ligne séparant les honnêtes militaires et la pègre sans scrupules. De plus, elle doit avoir la garantie que l'argent arrivera à bon port.
+- Berentzen Schnapps est un Chevalier du Soleil Flamboyant qui séjourne à la Maison capitulaire depuis plusieurs mois, et qui passe ses soirées à boire comme un trou. C'est un comportement indigne d'un chevalier, et il risque d'être renvoyé de l'ordre. Klara Dunkelberg demande aux Personnages de convaincre Schnapps de revenir dans le droit chemin. Cependant, Berentzen cache un sombre secret et boit pour l'oublier.
+- Klara doit faire acheminer une certaine quantité d'or dans les montagnes près d'Ubersreik, rapidement et sans qu'aucune question ne lui soit posée. Elle a donc besoin d'intermédiaires pour négocier cette offre de travail avec les Poissons : des intermédiaires capables de marcher en funambules sur la fine ligne séparant les honnêtes militaires et la pègre sans scrupules. De plus, elle doit avoir la garantie que l'argent arrivera à bon port.
 
 
 <span id="page-174-0" data-folio="172"></span># **Le temple de Wolftor**
@@ -535,8 +535,8 @@ Si la plupart des Ulricains sont satisfaits de leur vie tranquille dans le sud s
 
 AU LOUP !
 
-- 0 Des Personnages roublards sont engagés pour passer à tabac des innocents choisis au hasard tout en criant des slogans pro-ulricains. Leur étrange employeur prétend être un fidèle du temple de Wolftor. Si toutefois les Personnages parviennent à découvrir sa véritable identité, il s'avère être en réalité un membre de la LAPIN qui tente de semer la discorde.
-- 0 Siegfried Waltz, de la Chambre noire, a eu vent de la présence d'agitateurs anti-sigmarites au sein de la communauté du temple. Il a besoin de quelques Impériaux loyaux qui accepteraient de se faire passer pour des Ulricains afin d'infiltrer le temple et de mener l'enquête. Bien sûr, si leur couverture ulricaine venait à être compromise, les choses pourraient mal tourner pour eux.
+- Des Personnages roublards sont engagés pour passer à tabac des innocents choisis au hasard tout en criant des slogans pro-ulricains. Leur étrange employeur prétend être un fidèle du temple de Wolftor. Si toutefois les Personnages parviennent à découvrir sa véritable identité, il s'avère être en réalité un membre de la LAPIN qui tente de semer la discorde.
+- Siegfried Waltz, de la Chambre noire, a eu vent de la présence d'agitateurs anti-sigmarites au sein de la communauté du temple. Il a besoin de quelques Impériaux loyaux qui accepteraient de se faire passer pour des Ulricains afin d'infiltrer le temple et de mener l'enquête. Bien sûr, si leur couverture ulricaine venait à être compromise, les choses pourraient mal tourner pour eux.
 
 # **Le Temple de Ranald**
 
@@ -554,8 +554,8 @@ Le tripot est la zone la plus populaire du temple, et on y accède généralemen
 
 ### RUSES ET ROUBLARDISE
 
-- 0 Si les Personnages veulent être admis dans le temple, ils devront prouver qu'ils sont de véritables Ranaldiens. Petra Schneller, une prêtresse du temple, aurait bien besoin d'une nouvelle plume pour son chapeau. Elle demande aux Personnages de se procurer une plume de la queue de l'Abomination du Stirland qui se trouve dans le Zoo impérial. Les Abominations n'ont, bien entendu, pas de plumes à leur queue, et sont extrêmement dangereuses. Mais si Petra parvient à convaincre des Personnages peu méfiants d'entrer dans l'enclos de l'Abomination du Stirland, c'est elle qui les aura littéralement plumés !
-- 0 Mia Chanz a une ruse infaillible pour gagner au Whist de Nuln, très semblable au Whist d'Herzig, mais où les six sont des jokers. Tout ce dont elle a besoin, c'est de deux complices : ces derniers devront apprendre une série complexe de coups et de signes qu'ils devront méticuleusement reproduire pendant le grand match, tout en s'assurant que la maison ne se doute de rien.
+- Si les Personnages veulent être admis dans le temple, ils devront prouver qu'ils sont de véritables Ranaldiens. Petra Schneller, une prêtresse du temple, aurait bien besoin d'une nouvelle plume pour son chapeau. Elle demande aux Personnages de se procurer une plume de la queue de l'Abomination du Stirland qui se trouve dans le Zoo impérial. Les Abominations n'ont, bien entendu, pas de plumes à leur queue, et sont extrêmement dangereuses. Mais si Petra parvient à convaincre des Personnages peu méfiants d'entrer dans l'enclos de l'Abomination du Stirland, c'est elle qui les aura littéralement plumés !
+- Mia Chanz a une ruse infaillible pour gagner au Whist de Nuln, très semblable au Whist d'Herzig, mais où les six sont des jokers. Tout ce dont elle a besoin, c'est de deux complices : ces derniers devront apprendre une série complexe de coups et de signes qu'ils devront méticuleusement reproduire pendant le grand match, tout en s'assurant que la maison ne se doute de rien.
 
 
 <span id="page-175-0" data-folio="173"></span>### **Le comte Jäger**
@@ -587,8 +587,8 @@ Il est possible que les Personnages décident de partir à la recherche du Comte
 
 ### UN HOMME COMME ON N'EN VOIT PAS SOUVENT
 
-- 0 Primevère Baienoire vend des breloques et des porte-bonheur sur la place du marché. Elle serait prête à payer très cher pour un morceau de tissu arraché aux vêtements du Comte Jäger. Cependant, s'il est heureux de rencontrer le comte lorsqu'on est de bonne foi, il est tout aussi malheureux de se comporter de manière aussi cynique vis-à-vis du vieux bonhomme...
-- 0 Un aristocrate en visite a entendu parler du comte Jäger, et il veut absolument rencontrer cet étrange personnage. Mais il n'est en ville que pour quelques jours. Ses riches amis ont donc besoin d'une doublure convaincante : l'un des Personnages pourrait bien avoir l'air assez fringant pour jouer ce rôle.
+- Primevère Baienoire vend des breloques et des porte-bonheur sur la place du marché. Elle serait prête à payer très cher pour un morceau de tissu arraché aux vêtements du Comte Jäger. Cependant, s'il est heureux de rencontrer le comte lorsqu'on est de bonne foi, il est tout aussi malheureux de se comporter de manière aussi cynique vis-à-vis du vieux bonhomme...
+- Un aristocrate en visite a entendu parler du comte Jäger, et il veut absolument rencontrer cet étrange personnage. Mais il n'est en ville que pour quelques jours. Ses riches amis ont donc besoin d'une doublure convaincante : l'un des Personnages pourrait bien avoir l'air assez fringant pour jouer ce rôle.
 
 
 <span id="page-176-0" data-folio="174"></span>La grande place de la Königplatz est le cœur d'Altdorf. La place est noire de monde tout au long de la journée : beaucoup de gens viennent pour s'ébahir devant les spectacles de rue et la splendeur des statues des Empereurs. Les parades militaires, les proclamations officielles, les jours de foires et de fêtes, et même les exécutions publiques attirent toujours une foule nombreuse, et avec elle, les vendeurs de tartes, les charlatans, les pickpockets et les ivrognes.
@@ -601,7 +601,7 @@ Un prêtre d'Ulric allume également le feu de brouillard pendant le festival du
 
 ### LE FANAL ET LES FANATIQUES
 
-0 Des hérétiques complotent pour tuer le prêtre qui allume le feu de Mondstille : des cultistes de Tzeentch ont dissimulé un baril de poudre au milieu du brasero, de sorte que lorsque le prêtre allumera le feu, le sommet de la tour explosera. Ils espèrent que le blâme sera rejeté sur les Sigmarites radicaux, faisant ainsi naître de nouvelles divisions au sein de l'Empire.
+- Des hérétiques complotent pour tuer le prêtre qui allume le feu de Mondstille : des cultistes de Tzeentch ont dissimulé un baril de poudre au milieu du brasero, de sorte que lorsque le prêtre allumera le feu, le sommet de la tour explosera. Ils espèrent que le blâme sera rejeté sur les Sigmarites radicaux, faisant ainsi naître de nouvelles divisions au sein de l'Empire.
 
 ## **Auberge-relais et hangar <sup>à</sup> diligences des Quatre Saisons**
 
@@ -611,8 +611,8 @@ L'auberge haut de gamme est un vrai havre de paix pour les voyageurs fatigués. 
 
 ### QU'IL PLEUVE OU QU'IL VENTE
 
-- 0 Les Quatre Saisons ont besoin d'un nouveau scribe pour les aider avec la paperasse. C'est l'occasion idéale pour les Personnages lettrés de gagner quelques pistoles, mais il s'agit également d'un excellent moyen d'en apprendre plus sur les passagers et les cargaisons que les diligences des Quatre Saisons transportent dans tout l'Empire. Les Lignes Rochet et Cartak seraient quant à elles prêtes à payer très cher pour mettre la main sur certains manifestes de cargaisons. Enfin, ce travail pourrait permettre aux Personnages de consulter les archives afin de retrouver des documents ou des objets importants qui ont été perdus sur la route d'Altdorf.
-- 0 Les Quatre Saisons sont à la recherche de gens courageux prêts à conduire leurs diligences ou à manier le tromblon pour les protéger. Les Personnages qui acceptent cette offre de travail seront affectés à des voyages spéciaux qui sortent des itinéraires habituels ou qui font face à des dangers plus importants. Par exemple, une noble dame pourrait louer une diligence pour l'emmener, elle et sa famille, dans leur résidence d'été isolée, ou bien la Garde pourrait vouloir récupérer un bandit particulièrement violent dans un petit village à l'extérieur d'Altdorf et l'amener en ville pour qu'il soit jugé.
+- Les Quatre Saisons ont besoin d'un nouveau scribe pour les aider avec la paperasse. C'est l'occasion idéale pour les Personnages lettrés de gagner quelques pistoles, mais il s'agit également d'un excellent moyen d'en apprendre plus sur les passagers et les cargaisons que les diligences des Quatre Saisons transportent dans tout l'Empire. Les Lignes Rochet et Cartak seraient quant à elles prêtes à payer très cher pour mettre la main sur certains manifestes de cargaisons. Enfin, ce travail pourrait permettre aux Personnages de consulter les archives afin de retrouver des documents ou des objets importants qui ont été perdus sur la route d'Altdorf.
+- Les Quatre Saisons sont à la recherche de gens courageux prêts à conduire leurs diligences ou à manier le tromblon pour les protéger. Les Personnages qui acceptent cette offre de travail seront affectés à des voyages spéciaux qui sortent des itinéraires habituels ou qui font face à des dangers plus importants. Par exemple, une noble dame pourrait louer une diligence pour l'emmener, elle et sa famille, dans leur résidence d'été isolée, ou bien la Garde pourrait vouloir récupérer un bandit particulièrement violent dans un petit village à l'extérieur d'Altdorf et l'amener en ville pour qu'il soit jugé.
 
 
 <span id="page-177-0" data-folio="175"></span># **Les statues des Empereurs**
@@ -625,7 +625,7 @@ Cette imposante statue représente le fondateur de l'Empire brandissant le Ghal-
 
 # QUI VOLE UN DIEU...
 
-0 Un vieil adage dit que voler la statue de Sigmar, c'est voler le dieu lui-même. Malgré cela, les offrandes déposées au pied de la statue peuvent constituer une irrésistible tentation pour ceux qui ont faim. Si des Personnages affamés décident de se remplir l'estomac avec de la nourriture et du vin chapardés parmi les offrandes, ils ne tarderont pas à découvrir que l'adage disait bien vrai. La malchance suivra le moindre de leurs mouvements jusqu'à ce qu'ils parviennent à se racheter.
+- Un vieil adage dit que voler la statue de Sigmar, c'est voler le dieu lui-même. Malgré cela, les offrandes déposées au pied de la statue peuvent constituer une irrésistible tentation pour ceux qui ont faim. Si des Personnages affamés décident de se remplir l'estomac avec de la nourriture et du vin chapardés parmi les offrandes, ils ne tarderont pas à découvrir que l'adage disait bien vrai. La malchance suivra le moindre de leurs mouvements jusqu'à ce qu'ils parviennent à se racheter.
 
 # **Les Augustes vestiges**
 
@@ -633,7 +633,7 @@ Il s'agit des statues des premiers Empereurs, dont les noms ont été pour la pl
 
 # SOUVIENS-TOI QUE TU ES POUSSIÈRE
 
-0 Un groupe de parias, de mendiants et autres vagabonds s'est réuni pour planifier un acte de vandalisme atroce : défigurer la statue de Karl Franz. Ils espèrent ainsi faire comprendre à l'Empereur que même sa place au sommet n'est qu'un luxe temporaire. Les Personnages ont eu vent de ce plan, mais comment vont-ils réagir ?
+- Un groupe de parias, de mendiants et autres vagabonds s'est réuni pour planifier un acte de vandalisme atroce : défigurer la statue de Karl Franz. Ils espèrent ainsi faire comprendre à l'Empereur que même sa place au sommet n'est qu'un luxe temporaire. Les Personnages ont eu vent de ce plan, mais comment vont-ils réagir ?
 
 ## **Magnus le Pieux**
 
@@ -641,19 +641,19 @@ Deuxième en taille après celle de Sigmar, cette statue se dresse, solitaire, a
 
 ### UNE SAINTE ESTRADE
 
-0 Des foules de gens se rassemblent actuellement autour de la statue. Les agitateurs comptent bien profiter de cette période d'agitation civile : ils prononcent des discours enflammés et distribuent des tracts de propagande, avec comme but ultime d'allumer la mèche de la révolution. Les Personnages peuvent accepter de travailler pour les autorités, en infiltrant et en arrêtant les fauteurs de troubles, ou au contraire, décider d'aider ces derniers s'ils ont de la sympathie pour leur cause.
+- Des foules de gens se rassemblent actuellement autour de la statue. Les agitateurs comptent bien profiter de cette période d'agitation civile : ils prononcent des discours enflammés et distribuent des tracts de propagande, avec comme but ultime d'allumer la mèche de la révolution. Les Personnages peuvent accepter de travailler pour les autorités, en infiltrant et en arrêtant les fauteurs de troubles, ou au contraire, décider d'aider ces derniers s'ils ont de la sympathie pour leur cause.
 
 ### **Wilhelm III**
 
 Wilhelm le Sage est représenté tenant un livre ouvert dans une main et un burin dans l'autre. Ces attributs symbolisent sa sagesse et son dévouement à la modernisation des infrastructures de l'Empire. Les érudits ont pour habitude d'organiser des débats au pied de la statue, et il n'est donc pas rare d'y trouver des étudiants et des apprentis sorciers discutant de quelques sujet ésotérique ou notion de réforme politique devant une petite foule de leurs pairs.
 
-0 Les Personnages doivent trouver un moyen d'accéder à la bibliothèque de l'université d'Altdorf. S'ils parviennent à embarrasser Agnès Büffler, la plus futée de tous les étudiants de deuxième année, « les taches d'encre », au cours d'un débat aux pieds de Wilhelm le Sage, ils pourraient l'obliger à les faire entrer en douce dans la bibliothèque en guise de gage. Mais sur quel sujet pourraient-ils bien choisir de débattre ?
+- Les Personnages doivent trouver un moyen d'accéder à la bibliothèque de l'université d'Altdorf. S'ils parviennent à embarrasser Agnès Büffler, la plus futée de tous les étudiants de deuxième année, « les taches d'encre », au cours d'un débat aux pieds de Wilhelm le Sage, ils pourraient l'obliger à les faire entrer en douce dans la bibliothèque en guise de gage. Mais sur quel sujet pourraient-ils bien choisir de débattre ?
 
 # **Magritta du Westerland**
 
 Au cours de son règne, l'Impératrice commanda une énorme statue en bronze pour célébrer le triomphe de son ascension face à l'opposition du Culte de Sigmar. Elle ordonna la création d'une statue deux fois plus haute que celle de Sigmar lui-même, et nombre de temples du Reikland durent se séparer de leurs cloches afin de fournir tout le bronze nécessaire au moulage. Ses successeurs, de petits despotes des Âges sombres, réfléchissaient à un moyen de modérer le caractère ostentatoire de la statue quand, une nuit, le sol céda sous son poids, si bien qu'elle se retrouva enfoncée de deux tiers dans la terre. La légende dit que la nuit de la Grande Chute, même la statue de Sigmar sembla esquisser un sourire.
 
-0 La statue cache un passage peu connu vers la ville souterraine. Il s'agit d'un secret bien gardé par les criminels de la cité, mais les Personnages pourraient apprendre son existence une nuit, alors qu'ils poursuivent une voleuse qu'ils voient soudainement disparaître juste à côté de la statue de l'Impératrice. En fouillant la zone, ils découvrent une entrée dans la ville souterraine, où nombre de possibilités de nouvelles aventures les attendent.
+- La statue cache un passage peu connu vers la ville souterraine. Il s'agit d'un secret bien gardé par les criminels de la cité, mais les Personnages pourraient apprendre son existence une nuit, alors qu'ils poursuivent une voleuse qu'ils voient soudainement disparaître juste à côté de la statue de l'Impératrice. En fouillant la zone, ils découvrent une entrée dans la ville souterraine, où nombre de possibilités de nouvelles aventures les attendent.
 
 
 <span id="page-178-0" data-folio="176"></span>### **Béatrice la Sanguinaire, Parangon de cruauté**
@@ -664,11 +664,11 @@ Impératrice de l'Âge des guerres, Béatrice est tristement connue pour la mani
 
 L'Empereur actuel a commandé sa statue le jour de son ascension, et elle a été inaugurée deux ans plus tard. Comme il s'agit de la statue la plus récente, c'est aussi celle qui brille le plus. Elle représente Karl Franz vêtu d'une splendide armure de plate complète, brandissant le Croc runique du Reikland de la main droite et portant un bébé griffon de la main gauche.
 
-0 On raconte que la statue de Karl Franz versera des larmes de sang le jour où l'Empereur sera en danger de mort. Cette vision susciterait sans aucun doute l'émoi des habitants de la capitale, et des forces souhaitant déstabiliser l'Empire pourraient tirer parti de la rumeur. Les larmes sont-elles réelles, ou quelqu'un les a-t-il fait couler sur le visage de l'Empereur ?
+- On raconte que la statue de Karl Franz versera des larmes de sang le jour où l'Empereur sera en danger de mort. Cette vision susciterait sans aucun doute l'émoi des habitants de la capitale, et des forces souhaitant déstabiliser l'Empire pourraient tirer parti de la rumeur. Les larmes sont-elles réelles, ou quelqu'un les a-t-il fait couler sur le visage de l'Empereur ?
 
 # LE PRIX DU SANG
 
-0 Le groupe a entendu dire que le sac que Béatrice tient à la main contient réellement de l'or. Mais comment s'en emparer sans attirer l'attention ?
+- Le groupe a entendu dire que le sac que Béatrice tient à la main contient réellement de l'or. Mais comment s'en emparer sans attirer l'attention ?
 
 # **Les bureaux de l'Altdorf Spieler**
 
@@ -676,7 +676,7 @@ La manipulation de l'information est essentielle au contrôle de la capitale, et
 
 accordés à la presse à Altdorf (lesquels dépendent purement de la volonté de l'aristocratie, de toute manière), il est évident que certains de ses journalistes en savent plus qu'ils ne le devraient. Des potins de cour soigneusement édités se retrouvent régulièrement dans les pages du Spieler. Les autorités ont tenté en vain de retrouver la source de ces fuites ; leur échec semble suggérer que le coupable pourrait être d'un rang plus élevé qu'on ne le suppose, et qu'il jouirait peut-être même de l'approbation d'un des Électeurs. Les Personnages sont chargés de trouver le rédacteur mystère et de s'assurer qu'il cesse ses reportages, ou tout au moins de le convaincre d'ajuster son message afin de flatter davantage l'image la Maison de Wilhelm III.
 
-0 Bien que le Spieler prenne soin de respecter les droits
+- Bien que le Spieler prenne soin de respecter les droits
 
 
 
@@ -707,7 +707,7 @@ Le théâtre met en scène une vaste gamme de productions, des pièces de morali
 
 pour y rédiger son magnum opus.
 
-0 Detlef Sierck est le dramaturge le plus célèbre de son temps, mais la rumeur court, sans doute du seul fait de l'envie qu'il suscite chez les autres écrivains, selon laquelle il aurait acquis son talent par des moyens douteux. Peut-être a-t-il vendu son âme au mécène ultime des arts : le dieu Morr. Qui sait ce que le roi des morts pourrait exiger en retour ? Sans doute plus qu'un simple sonnet.
+- Detlef Sierck est le dramaturge le plus célèbre de son temps, mais la rumeur court, sans doute du seul fait de l'envie qu'il suscite chez les autres écrivains, selon laquelle il aurait acquis son talent par des moyens douteux. Peut-être a-t-il vendu son âme au mécène ultime des arts : le dieu Morr. Qui sait ce que le roi des morts pourrait exiger en retour ? Sans doute plus qu'un simple sonnet.
 
 
 <span id="page-180-0" data-folio="178"></span># **Poste de la Garde de Luitpoldstrasse**
@@ -720,8 +720,8 @@ Une chambre forte située au cœur du Poste de la Garde renferme les pièces à 
 
 Ce poste sert de base des opérations au célèbre enquêteur Harald Kleindienst, dit « L'Infâme », et à sa Kommission des Atrocités, qui a pour rôle d'enquêter sur les meurtres en série et autres crimes ultra-violents. Les autres gardes le considèrent avec un mélange de crainte et d'admiration, et s'écartent généralement de son chemin.
 
-- 0 Il existe un accord professionnel entre le poste de Luitpoldstrasse et le Collège d'Améthyste. Les gardes font souvent appel aux services des sorciers pour les aider à identifier les cadavres. En retour, les spirites ont la primeur de tous les artefacts intéressants que les gardes pourraient découvrir.
-- 0 Les Crochets se sont fait confisquer une partie d'une cargaison de fromage. Comme le veut la coutume, la Garde prend une caisse de fromage de chaque cargaison pour elle-même. Malheureusement, les gardes ont pris celle qui contenait justement plusieurs bouteilles d'eau-de-vie bretonnienne que les Crochets faisaient passer en contrebande. Les Crochets demandent donc aux Personnages de se faire passer des fromagers afin de racheter la caisse à la Garde.
+- Il existe un accord professionnel entre le poste de Luitpoldstrasse et le Collège d'Améthyste. Les gardes font souvent appel aux services des sorciers pour les aider à identifier les cadavres. En retour, les spirites ont la primeur de tous les artefacts intéressants que les gardes pourraient découvrir.
+- Les Crochets se sont fait confisquer une partie d'une cargaison de fromage. Comme le veut la coutume, la Garde prend une caisse de fromage de chaque cargaison pour elle-même. Malheureusement, les gardes ont pris celle qui contenait justement plusieurs bouteilles d'eau-de-vie bretonnienne que les Crochets faisaient passer en contrebande. Les Crochets demandent donc aux Personnages de se faire passer des fromagers afin de racheter la caisse à la Garde.
 
 ### **La Kommission des Atrocités**
 
@@ -739,8 +739,8 @@ Comme beaucoup de perruquiers, Brendago a recours à une méthode d'approvisionn
 
 ### LES CHEVEUX EN QUATRE
 
-- 0 Heinroth Schnelling, un tueur à gages appartenant à l'un des gangs d'Altdorf, vient de terminer un séjour au Donjon Mundsen. Pendant qu'il était derrière les barreaux, un gardien lui a coupé sa belle chevelure ; il est donc à présent à la recherche d'une perruque. Les Personnages, qui visitent la boutique de Brendago en même temps que Schnelling, sont témoins de la fureur de ce dernier lorsqu'il découvre ce qu'il est advenu de ses cheveux. Ils peuvent empêcher Heinroth de venger la perte de sa chevelure, au risque de s'attirer l'inimitié des Poissons, ou l'aider à prendre sa revanche sur les gardiens du Donjon Mundsen, au risque d'entrer en conflit avec les autorités.
-- 0 Brendago conserve quelques articles des plus étranges dans son bureau, à destination de clients très spéciaux. Il s'agit principalement de perruques en cheveux elfiques et de fausses barbes pour les nains. Pour les nains, la perte d'une barbe est une affaire privée et hautement sensible, et les quelques nains qui se fournissent chez Brendago pour cacher leur honte seraient très contrariés si leur secret venait à être révélé.
+- Heinroth Schnelling, un tueur à gages appartenant à l'un des gangs d'Altdorf, vient de terminer un séjour au Donjon Mundsen. Pendant qu'il était derrière les barreaux, un gardien lui a coupé sa belle chevelure ; il est donc à présent à la recherche d'une perruque. Les Personnages, qui visitent la boutique de Brendago en même temps que Schnelling, sont témoins de la fureur de ce dernier lorsqu'il découvre ce qu'il est advenu de ses cheveux. Ils peuvent empêcher Heinroth de venger la perte de sa chevelure, au risque de s'attirer l'inimitié des Poissons, ou l'aider à prendre sa revanche sur les gardiens du Donjon Mundsen, au risque d'entrer en conflit avec les autorités.
+- Brendago conserve quelques articles des plus étranges dans son bureau, à destination de clients très spéciaux. Il s'agit principalement de perruques en cheveux elfiques et de fausses barbes pour les nains. Pour les nains, la perte d'une barbe est une affaire privée et hautement sensible, et les quelques nains qui se fournissent chez Brendago pour cacher leur honte seraient très contrariés si leur secret venait à être révélé.
 
 
 <span id="page-181-0" data-folio="179"></span># **Le Gymnase de Tempelstrasse**
@@ -751,9 +751,9 @@ Arne vend également des aliments « spécial forme » à ses clients les plus a
 
 Il y a un ring de lutte dans la ruelle derrière le gymnase. Officiellement, il ne sert qu'aux entraînements, mais la nuit, il accueille souvent des combats illicites qui font l'objet de paris importants. Les combats vont de la boxe « dans le pur style de Königinburg » aux combats à mort sans merci.
 
-### rapidement, mais la seule personne pouvant les renseigner est enfermée dans le gibet du quai de la Fourche depuis quelques jours. Ils doivent trouver un moyen de parler au prisonnier sans attirer l'attention de la Garde. L'informateur, à juste titre, veut quelque chose en échange de ses renseignements. Mais ses demandes se font de plus en plus exigeantes. Avez-vous déjà essayé de donner du gâteau de Carroburg à manger à la petite cuillère à un prisonnier coincé dans un gibet ? 0 Si un Personnage qui a déjà travaillé pour la Garde se
+### rapidement, mais la seule personne pouvant les renseigner est enfermée dans le gibet du quai de la Fourche depuis quelques jours. Ils doivent trouver un moyen de parler au prisonnier sans attirer l'attention de la Garde. L'informateur, à juste titre, veut quelque chose en échange de ses renseignements. Mais ses demandes se font de plus en plus exigeantes. Avez-vous déjà essayé de donner du gâteau de Carroburg à manger à la petite cuillère à un prisonnier coincé dans un gibet ? • Si un Personnage qui a déjà travaillé pour la Garde se
 
-0 Les Personnages ont besoin d'obtenir des informations
+- Les Personnages ont besoin d'obtenir des informations
 
 retrouve un jour devant le tribunal, et qu'il dispose d'un avocat suffisamment habile, il peut réclamer le privilège de passer un simple séjour sur le quai de la Fourche plutôt que de subir le châtiment, indubitablement pire, prévu par la loi ordinaire. Bien sûr, les autres Personnages devront alors prendre soin de maintenir leur camarade en vie pendant son séjour au gibet.
 
@@ -763,8 +763,8 @@ La durée de la punition n'est généralement que de quelques jours, voire parfo
 
 ### LE CULTE DU CORPS
 
-- 0 Un combat de lutte illicite doit avoir lieu derrière le gymnase dans quelques heures. Cependant, Manfred l'Homme masqué de Mannheim a déclaré forfait à cause d'une entorse au doigt. Les Poissons gagneront beaucoup d'argent si un concurrent se présente et perd contre « le Grand » Quinn, c'est pourquoi ils proposent au Personnage le plus costaud de remplacer le lutteur absent. Mais, juste avant le combat, un Crochet s'approche du Personnage et lui fait une offre dix fois supérieure à celle des Poissons pour qu'il sorte vainqueur du combat.
-- 0 Deux des meilleurs clients d'Arne, qui achetaient très régulièrement ses aliments « spécial forme », sont morts. Il ne veut pas de mauvaise publicité et engage donc les Personnages pour qu'ils s'introduisent chez eux et fassent disparaître toute trace de ses produits. En réalité, c'est le culturiste halfling « Filou » Basseronce et le « jus magique » qu'il vend au gymnase depuis quelque temps, qui sont responsables de ces morts.
+- Un combat de lutte illicite doit avoir lieu derrière le gymnase dans quelques heures. Cependant, Manfred l'Homme masqué de Mannheim a déclaré forfait à cause d'une entorse au doigt. Les Poissons gagneront beaucoup d'argent si un concurrent se présente et perd contre « le Grand » Quinn, c'est pourquoi ils proposent au Personnage le plus costaud de remplacer le lutteur absent. Mais, juste avant le combat, un Crochet s'approche du Personnage et lui fait une offre dix fois supérieure à celle des Poissons pour qu'il sorte vainqueur du combat.
+- Deux des meilleurs clients d'Arne, qui achetaient très régulièrement ses aliments « spécial forme », sont morts. Il ne veut pas de mauvaise publicité et engage donc les Personnages pour qu'ils s'introduisent chez eux et fassent disparaître toute trace de ses produits. En réalité, c'est le culturiste halfling « Filou » Basseronce et le « jus magique » qu'il vend au gymnase depuis quelque temps, qui sont responsables de ces morts.
 
 # **Le quai de la Fourche**
 
@@ -779,8 +779,8 @@ D'après la rumeur, la vase sous le ponton cacherait un certain nombre de corps.
 
 ## UN QUAI INQUIÉTANT
 
-- 0 Des gémissements vraiment effrayants émanent de sous le quai de la Bien-aimée de Manann. Les débardeurs refusent à présent d'effectuer leur service de nuit, illicite et lucratif. Un chef de gang désespéré demande aux Personnages de retrousser leur pantalon et de descendre dans la boue pour voir ce qu'il se passe sous le ponton. En fait, il s'agit simplement d'un ivrogne qui est tombé du quai et qui est maintenant coincé dans la boue. Cependant, ses cris ont également dérangé une pieuvre des tourbières assoupie...
-- 0 Comment les Poissons font-ils pour débarquer leurs prises les plus précieuses et les garder à l'abri des regards indiscrets des gardes ? Les rumeurs disent que sous le quai de la Bien-aimée de Manann se trouve un canal secret permettant d'accéder à nombreux endroits de la ville souterraine. Il irait même jusqu'au-delà du mur nord de la cité. Les histoires de fantômes existeraient juste pour éloigner les curieux.
+- Des gémissements vraiment effrayants émanent de sous le quai de la Bien-aimée de Manann. Les débardeurs refusent à présent d'effectuer leur service de nuit, illicite et lucratif. Un chef de gang désespéré demande aux Personnages de retrousser leur pantalon et de descendre dans la boue pour voir ce qu'il se passe sous le ponton. En fait, il s'agit simplement d'un ivrogne qui est tombé du quai et qui est maintenant coincé dans la boue. Cependant, ses cris ont également dérangé une pieuvre des tourbières assoupie...
+- Comment les Poissons font-ils pour débarquer leurs prises les plus précieuses et les garder à l'abri des regards indiscrets des gardes ? Les rumeurs disent que sous le quai de la Bien-aimée de Manann se trouve un canal secret permettant d'accéder à nombreux endroits de la ville souterraine. Il irait même jusqu'au-delà du mur nord de la cité. Les histoires de fantômes existeraient juste pour éloigner les curieux.
 
 # **Beorgor Zucker**
 
@@ -796,10 +796,10 @@ Le plus haut responsable de la compagnie à Altdorf est Beorgor Zucker, un homme
 
 ### QU'EST-CE QU'IL Y A DANS CE PAQUET ?
 
-- 0 Reik et Talabec ont une caisse particulièrement gênante qu'ils doivent faire garder. La compagnie soupçonne qu'il y a quelque chose de louche avec cette caisse, et refuse par conséquent de gaspiller ses propres ressources pour la protéger. Elle engage donc les Personnages pour monter la garde près de la caisse toute la nuit. En réalité, cette caisse contient de la malepierre, et un groupe de Coureurs d'égouts skavens est bien décidé à s'en emparer.
-- 0 Un noble sans le sou a une caisse de biens stockée dans l'entrepôt de la RET, à laquelle il ne peut accéder en raison de ses nombreuses factures impayées. Il supplie les Personnages de récupérer la caisse pour lui, même s'ils doivent la voler, et il leur promet un quart du trésor qu'elle contient en échange de leur service. La caisse contient ses quatre plus beaux chapeaux.
-- 0 Zucker voudrait conclure un marché pour se débarrasser de marchandises importées d'Arabie. Une statuette en or d'une déesse à tête de chat fait partie du lot. Les Personnages sont exactement le genre de personnes dont il a besoin pour le mettre en relation avec un acheteur potentiel. Il leur donne l'icône à tête de chat comme exemple de marchandise. Problème : tous les chats du quartier semblent inexplicablement et irrésistiblement attirés par la statuette.
-- 0 Zucker a promis d'investir beaucoup d'argent dans le dernier projet que les Personnages ont élaboré pour faire fortune (ou plus simplement, pour rembourser leurs dettes). Cependant, pour lui prouver leur valeur, ils doivent démontrer leur sens des affaires et leur esprit d'entreprise en se soumettant à divers tests en lien avec le petit commerce, et ce pendant plusieurs semaines.
+- Reik et Talabec ont une caisse particulièrement gênante qu'ils doivent faire garder. La compagnie soupçonne qu'il y a quelque chose de louche avec cette caisse, et refuse par conséquent de gaspiller ses propres ressources pour la protéger. Elle engage donc les Personnages pour monter la garde près de la caisse toute la nuit. En réalité, cette caisse contient de la malepierre, et un groupe de Coureurs d'égouts skavens est bien décidé à s'en emparer.
+- Un noble sans le sou a une caisse de biens stockée dans l'entrepôt de la RET, à laquelle il ne peut accéder en raison de ses nombreuses factures impayées. Il supplie les Personnages de récupérer la caisse pour lui, même s'ils doivent la voler, et il leur promet un quart du trésor qu'elle contient en échange de leur service. La caisse contient ses quatre plus beaux chapeaux.
+- Zucker voudrait conclure un marché pour se débarrasser de marchandises importées d'Arabie. Une statuette en or d'une déesse à tête de chat fait partie du lot. Les Personnages sont exactement le genre de personnes dont il a besoin pour le mettre en relation avec un acheteur potentiel. Il leur donne l'icône à tête de chat comme exemple de marchandise. Problème : tous les chats du quartier semblent inexplicablement et irrésistiblement attirés par la statuette.
+- Zucker a promis d'investir beaucoup d'argent dans le dernier projet que les Personnages ont élaboré pour faire fortune (ou plus simplement, pour rembourser leurs dettes). Cependant, pour lui prouver leur valeur, ils doivent démontrer leur sens des affaires et leur esprit d'entreprise en se soumettant à divers tests en lien avec le petit commerce, et ce pendant plusieurs semaines.
 
 
 <span id="page-183-0" data-folio="181"></span>
@@ -822,13 +822,13 @@ La propriétaire actuelle, Hilde Flickenschildt, faisait autrefois partie du gan
 
 ## PÉNURIE DE BULBES
 
-- 0 La dernière récolte de mystracine a été mauvaise, et les trafiquants en sont réduits à vendre de vieux bulbes, que les connaisseurs appellent « crottes de serpent ». En plus de subir les effets ordinaires de la mystracine, toute personne qui consomme cette substance de mauvaise qualité doit réussir un Test de **Résistance Intermédiaire (+0)** ou gagner 1 point de Corruption.
-- 0 Malgré la récente pénurie de mystracine de qualité, la vendeuse de drogue Kathe Szaradat en a découvert un plant au cœur de la cité. Sa marchandise est toujours fraîche et d'excellente qualité, c'est pourquoi elle fait payer un supplément à ses acheteurs. Quiconque prend Kathe en filature pendant la nuit constatera qu'elle récolte ses bulbes dans un plant de mystracine qui pousse au milieu de la couronne de la statue de l'impératrice Magritta, sur la Königplatz.
+- La dernière récolte de mystracine a été mauvaise, et les trafiquants en sont réduits à vendre de vieux bulbes, que les connaisseurs appellent « crottes de serpent ». En plus de subir les effets ordinaires de la mystracine, toute personne qui consomme cette substance de mauvaise qualité doit réussir un Test de **Résistance Intermédiaire (+0)** ou gagner 1 point de Corruption.
+- Malgré la récente pénurie de mystracine de qualité, la vendeuse de drogue Kathe Szaradat en a découvert un plant au cœur de la cité. Sa marchandise est toujours fraîche et d'excellente qualité, c'est pourquoi elle fait payer un supplément à ses acheteurs. Quiconque prend Kathe en filature pendant la nuit constatera qu'elle récolte ses bulbes dans un plant de mystracine qui pousse au milieu de la couronne de la statue de l'impératrice Magritta, sur la Königplatz.
 
 ### DES HABITUÉS PEU HABITUELS
 
-- 0 Étant donné que la seule chose intéressante à propos de cette auberge, c'est qu'il ne s'y passe jamais rien, certains criminels ont compris qu'il s'agissait d'un endroit idéal pour faire profil bas pendant quelque temps. Les chasseurs de primes l'ont bien compris aussi, et il leur arrive de surveiller l'auberge, ce qui peut compliquer les choses pour les Personnages criminels.
-- 0 Les Personnages rencontrent un homme à l'auberge de la Chauve-souris noire qui prétend avoir trouvé un grand trésor alors qu'il explorait la ville souterraine. Malheureusement, il a contracté un cas tenace de Pneumonie mousseuse en parcourant les tunnels humides, et ne veut pas y retourner de crainte d'aggraver son état. Cet homme dit-il la vérité ? Ou s'agit-il d'un énième pilier de bar raconteur de bobards ?
+- Étant donné que la seule chose intéressante à propos de cette auberge, c'est qu'il ne s'y passe jamais rien, certains criminels ont compris qu'il s'agissait d'un endroit idéal pour faire profil bas pendant quelque temps. Les chasseurs de primes l'ont bien compris aussi, et il leur arrive de surveiller l'auberge, ce qui peut compliquer les choses pour les Personnages criminels.
+- Les Personnages rencontrent un homme à l'auberge de la Chauve-souris noire qui prétend avoir trouvé un grand trésor alors qu'il explorait la ville souterraine. Malheureusement, il a contracté un cas tenace de Pneumonie mousseuse en parcourant les tunnels humides, et ne veut pas y retourner de crainte d'aggraver son état. Cet homme dit-il la vérité ? Ou s'agit-il d'un énième pilier de bar raconteur de bobards ?
 
 
 <span id="page-184-0" data-folio="182"></span># **Le Croissant de lune**
@@ -839,8 +839,8 @@ L'auberge est populaire auprès des Strigany d'Altdorf, car ils peuvent venir s'
 
 # JE NE BOIS PAS... DE VIN
 
-- 0 Andreas Lestadt souffre d'une obsession étrange : il veut mourir en se tordant de douleur et en extase, tandis qu'une belle dame vampire le vide de son sang. Il est allé au Croissant de lune dans l'espoir que les clients de l'établissement puissent l'aider à réaliser son fantasme particulier, mais tous le trouvent tout bonnement risible. Il est prêt à payer cher pour gagner leurs bonnes grâces, et pourrait bien engager les Personnages pour qu'ils fassent mine d'agresser certains des clients, afin qu'il puisse ensuite se poser en sauveur et que ces derniers lui soient redevables.
-- 0 Le fait que l'auberge soit un lieu populaire auprès des Strigany en fait l'endroit idéal pour acheter de la liqueur de rêve. Cette liqueur magique et hautement illégale provient de vignobles corrompus par la malepierre cachés dans les Montagnes Grises. Lorsqu'il est consommé avec modération, ce vin est agréablement enivrant et provoque des hallucinations prophétiques. Cependant, une consommation abusive entraîne la folie ainsi que des mutations.
+- Andreas Lestadt souffre d'une obsession étrange : il veut mourir en se tordant de douleur et en extase, tandis qu'une belle dame vampire le vide de son sang. Il est allé au Croissant de lune dans l'espoir que les clients de l'établissement puissent l'aider à réaliser son fantasme particulier, mais tous le trouvent tout bonnement risible. Il est prêt à payer cher pour gagner leurs bonnes grâces, et pourrait bien engager les Personnages pour qu'ils fassent mine d'agresser certains des clients, afin qu'il puisse ensuite se poser en sauveur et que ces derniers lui soient redevables.
+- Le fait que l'auberge soit un lieu populaire auprès des Strigany en fait l'endroit idéal pour acheter de la liqueur de rêve. Cette liqueur magique et hautement illégale provient de vignobles corrompus par la malepierre cachés dans les Montagnes Grises. Lorsqu'il est consommé avec modération, ce vin est agréablement enivrant et provoque des hallucinations prophétiques. Cependant, une consommation abusive entraîne la folie ainsi que des mutations.
 
 # SORCIERS, S'ABSTENIR
 
@@ -887,8 +887,8 @@ Les clients de cet établissement sont entièrement dévoués à leur métier, e
 
 Un dandy prénommé Quex est un habitué de l'établissement. Bien que les tueurs du Saint marteau de Sigmar ne reconnaissent aucune hiérarchie en particulier, ils le considèrent comme leur principal porte-parole et courtier. Si un client fait appel à lui, Quex pourra lui présenter un catalogue de tueurs allant des durs à cuire abordables cherchant à percer dans le monde du meurtre, aux assassins expérimentés avec des dizaines de morts à leur actif.
 
-- 0 Chaque année, un concours mortel est organisé le Jour du Farceur (qui a été choisi comme date de l'évènement davantage pour railler Ranald que pour l'honorer). Le prix de cette compétition est une clef de l'auberge. Une liste de noms est mise en circulation parmi la pègre d'Altdorf, les noms des meurtriers avec lesquels Quex est en mauvais termes. Tout assassin en herbe qui parvient à arracher la clef du cadavre encore chaud de l'un de ces parias gagne le droit de fréquenter le Saint marteau de Sigmar.
-- 0 De nombreuses rumeurs circulent quant à l'identité des clients du Saint marteau de Sigmar, et on raconte que des individus surprenants en possèdent les clefs. Il s'agirait plus particulièrement de certains espions de la Chambre noire, dont la mystérieuse Emmanuelle Nacht. Découvrir qu'un individu renommé est en possession de l'une de ces clefs pourrait constituer un excellent moyen de chantage.
+- Chaque année, un concours mortel est organisé le Jour du Farceur (qui a été choisi comme date de l'évènement davantage pour railler Ranald que pour l'honorer). Le prix de cette compétition est une clef de l'auberge. Une liste de noms est mise en circulation parmi la pègre d'Altdorf, les noms des meurtriers avec lesquels Quex est en mauvais termes. Tout assassin en herbe qui parvient à arracher la clef du cadavre encore chaud de l'un de ces parias gagne le droit de fréquenter le Saint marteau de Sigmar.
+- De nombreuses rumeurs circulent quant à l'identité des clients du Saint marteau de Sigmar, et on raconte que des individus surprenants en possèdent les clefs. Il s'agirait plus particulièrement de certains espions de la Chambre noire, dont la mystérieuse Emmanuelle Nacht. Découvrir qu'un individu renommé est en possession de l'une de ces clefs pourrait constituer un excellent moyen de chantage.
 
 # **Le Temple du drame**
 
@@ -904,13 +904,13 @@ Dès qu'une bagarre éclate, la clientèle a tôt fait de se rassembler autour d
 
 # BAR À BAGARRE
 
-- 0 Pour les Personnages qui chercheraient à se faire un nom en ville, il y a pire idée que de participer à une bagarre au Chevalier renfrogné. Altdorf est un endroit plein de violence, c'est pourquoi quiconque s'en tire bien pendant un combat ou deux à la taverne peut rapidement se forger une réputation. En effet, des gardes du corps célèbres ont fait leurs premiers pas ici.
-- 0 Il existe néanmoins un inconvénient à jouir d'une telle réputation, qui est celui de réussir à la conserver. Les combattants en herbe désirent souvent se bâtir une renommée rapidement en affrontant le champion actuel. Tous ceux qui se battent à la taverne pour la gloire et les paris sont par conséquent des proies de choix pour les apprentis spadassins.
+- Pour les Personnages qui chercheraient à se faire un nom en ville, il y a pire idée que de participer à une bagarre au Chevalier renfrogné. Altdorf est un endroit plein de violence, c'est pourquoi quiconque s'en tire bien pendant un combat ou deux à la taverne peut rapidement se forger une réputation. En effet, des gardes du corps célèbres ont fait leurs premiers pas ici.
+- Il existe néanmoins un inconvénient à jouir d'une telle réputation, qui est celui de réussir à la conserver. Les combattants en herbe désirent souvent se bâtir une renommée rapidement en affrontant le champion actuel. Tous ceux qui se battent à la taverne pour la gloire et les paris sont par conséquent des proies de choix pour les apprentis spadassins.
 
 ## CABALE DANS LES COULISSES
 
-- 0 La rumeur circule selon laquelle la production actuelle du mélodrame macabre *Je veux manger tes tripes* contiendrait des rites nécromantiques. Le metteur en scène, Treyer van Larrs, est connu pour son attention méticuleuse aux détails, et on raconte que le squelette apparaissant dans le troisième acte a l'air plus vrai que nature. En réalité, cette scène n'est autre que le fruit d'un astucieux travail de marionnettiste, et c'est Treyer lui-même qui a fait courir la rumeur pour susciter la controverse. Mais encore faudraitil aller expliquer tout cela à l'authentique nécromancien dont Treyer a suscité l'intérêt professionnel...
-- 0 Le Temple du drame recouvre rarement les frais des productions qu'il met en scène, et perd ainsi du terrain face à la concurrence de théâtres plus populaires. Un délégué de la LAPIN a approché Machar pour lui proposer de renflouer son établissement en échange de « quelques faveurs ». Machar suppose, à juste titre, que cette contrepartie consiste en l'imposition d'une politique de représentation d'œuvres qui célèbrent l'idéologie radicale de la LAPIN. Il espère pouvoir trouver rapidement une autre source de financement, plutôt que d'avoir à transformer son théâtre en une machine de propagande.
+- La rumeur circule selon laquelle la production actuelle du mélodrame macabre *Je veux manger tes tripes* contiendrait des rites nécromantiques. Le metteur en scène, Treyer van Larrs, est connu pour son attention méticuleuse aux détails, et on raconte que le squelette apparaissant dans le troisième acte a l'air plus vrai que nature. En réalité, cette scène n'est autre que le fruit d'un astucieux travail de marionnettiste, et c'est Treyer lui-même qui a fait courir la rumeur pour susciter la controverse. Mais encore faudraitil aller expliquer tout cela à l'authentique nécromancien dont Treyer a suscité l'intérêt professionnel...
+- Le Temple du drame recouvre rarement les frais des productions qu'il met en scène, et perd ainsi du terrain face à la concurrence de théâtres plus populaires. Un délégué de la LAPIN a approché Machar pour lui proposer de renflouer son établissement en échange de « quelques faveurs ». Machar suppose, à juste titre, que cette contrepartie consiste en l'imposition d'une politique de représentation d'œuvres qui célèbrent l'idéologie radicale de la LAPIN. Il espère pouvoir trouver rapidement une autre source de financement, plutôt que d'avoir à transformer son théâtre en une machine de propagande.
 
 
 <span id="page-187-0" data-folio="185"></span># **La liqueur de rêve**
@@ -925,15 +925,15 @@ La liqueur de rêve est souvent associée aux nomades Strigany. Ils semblent con
 
 ### LA MARCHE DES MAMMOUTHS ROSES
 
-- 0 Un associé des Personnages « entend l'appel ». Il tente de se rendre dans les Montagnes Grises pour ne faire qu'un avec les fleurs de rêve. Les Personnages parviendront-ils à le détourner de son pèlerinage, ou même à régler le problème à la racine ?
-- 0 Un Personnage qui boit de la liqueur de rêve peut recevoir des informations utiles qu'il n'aurait pas pu obtenir autrement. Il est alors susceptible de penser que cette liqueur est bien pratique, qu'elle lui confère une forme de pouvoir. Cependant, la situation finira inévitablement par tourner au vinaigre...
+- Un associé des Personnages « entend l'appel ». Il tente de se rendre dans les Montagnes Grises pour ne faire qu'un avec les fleurs de rêve. Les Personnages parviendront-ils à le détourner de son pèlerinage, ou même à régler le problème à la racine ?
+- Un Personnage qui boit de la liqueur de rêve peut recevoir des informations utiles qu'il n'aurait pas pu obtenir autrement. Il est alors susceptible de penser que cette liqueur est bien pratique, qu'elle lui confère une forme de pouvoir. Cependant, la situation finira inévitablement par tourner au vinaigre...
 
 # BOIRE DE LA LIQUEUR DE RÊVE
 
 Consommer un verre de liqueur de rêve nécessite un Test de **Résistance à l'alcool Intermédiaire (+0)**. Si vous échouez au Test, appliquez les effets habituels ainsi que les ajouts suivants :
 
-- 0 Pendant que vous êtes sous l'influence de l'alcool, vous bénéficiez des Talents Sixième sens et Perception de la Magie. Vous recevez également un bonus de +30 à tous les Tests d'Intuition que vous effectuez.
-- 0 Le MJ peut choisir entre vous attribuer un point de Chance supplémentaire ou vous donner, en privé, un aperçu utile d'un évènement dramatique susceptible de se produire dans un futur proche.
+- Pendant que vous êtes sous l'influence de l'alcool, vous bénéficiez des Talents Sixième sens et Perception de la Magie. Vous recevez également un bonus de +30 à tous les Tests d'Intuition que vous effectuez.
+- Le MJ peut choisir entre vous attribuer un point de Chance supplémentaire ou vous donner, en privé, un aperçu utile d'un évènement dramatique susceptible de se produire dans un futur proche.
 
 Consommer un verre de liqueur de rêve expose le buveur à une Corruption mineure. Vous devez également réussir un Test de **Force Mentale Accessible (+20)** ou « entendre l'appel ». Vous pouvez entendre l'appel un nombre de fois équivalent à votre bonus de Force Mentale tout en restant maître de vous-même. Si vous l'entendez une fois de trop, vous devez choisir entre dépenser un point de Destin ou tout laisser derrière vous et prendre la route des vignobles corrompus des Montagnes Grises.
 
@@ -952,7 +952,7 @@ Chaque Festag, les étals sont remballés et la place se transforme en terrain p
 
 ### J'AI MARCHÉ SI LOIN DANS LES NAVETS
 
-0 Bert Macker vend des navets, mais sa femme pense qu'il devrait aspirer à de plus grandes ambitions. Une nuit sombre et orageuse, trois femmes ivres ont dit à Bert qu'il était destiné à diriger les étalagistes. Aujourd'hui, il prévoit de faire tomber Wohnet en engageant quelqu'un pour l'évincer, ou du moins, la dénoncer aux hommes des poids et mesures du marché pour avoir lésé ses clients.
+- Bert Macker vend des navets, mais sa femme pense qu'il devrait aspirer à de plus grandes ambitions. Une nuit sombre et orageuse, trois femmes ivres ont dit à Bert qu'il était destiné à diriger les étalagistes. Aujourd'hui, il prévoit de faire tomber Wohnet en engageant quelqu'un pour l'évincer, ou du moins, la dénoncer aux hommes des poids et mesures du marché pour avoir lésé ses clients.
 
 
 <span id="page-189-0" data-folio="187"></span># **L'asile municipal d'Altdorf**
@@ -973,10 +973,10 @@ La plupart des employés de l'entrepôt sont des adolescents qui n'ont pas eu de
 
 # ANGUILLE SOUS ROCHE
 
-0 Vogelin reçoit une livraison de morues empaquetées dans des barils remplis de glace, en provenance directe de Marienburg. Mais lorsqu'il ouvre le dernier tonneau, il trouve un homme mort entassé à l'intérieur. Le cadavre porte une bague avec l'écusson des Chevaliers Panthères.
+- Vogelin reçoit une livraison de morues empaquetées dans des barils remplis de glace, en provenance directe de Marienburg. Mais lorsqu'il ouvre le dernier tonneau, il trouve un homme mort entassé à l'intérieur. Le cadavre porte une bague avec l'écusson des Chevaliers Panthères.
 
-- 0 Un des internés les plus notables de l'asile est Hans Le Coasseur, qui passe son temps assis à même le sol, les jambes croisées, à s'occuper de ses lézards de compagnie et à essayer de gober les mouches. Dans ses moments de lucidité occasionnels, il demande aux visiteurs de tout lui raconter des affaires de l'Empire. Hans a en fait été enchanté par un Prêtre-Mage Slann de Lustrie. Ce mage ancien peut contrôler Hans lorsque les étoiles sont alignées, et depuis qu'il est sous son influence, l'homme s'est mis à adopter un certain nombre de comportements étranges. Le Prêtre-Mage aimerait en savoir plus sur les évènements qui se déroulent à l'autre bout du monde, mais il ne peut guère apprendre grand-chose depuis l'intérieur d'un asile.
-- 0 L'un des résidents les plus tristement célèbres est Valois de Simone, le « poète fou de Moussillon ». L'aristocrate bretonnien n'a pas le droit d'avoir accès à du papier, alors il grave ses poèmes sur les murs de l'asile à l'aide d'une fourchette. Ses poèmes sont hérétiques, et Valois peut se révéler une source d'informations rares sur les Puissances de la Ruine, à condition de parvenir à déchiffrer ses paroles cryptiques.
+- Un des internés les plus notables de l'asile est Hans Le Coasseur, qui passe son temps assis à même le sol, les jambes croisées, à s'occuper de ses lézards de compagnie et à essayer de gober les mouches. Dans ses moments de lucidité occasionnels, il demande aux visiteurs de tout lui raconter des affaires de l'Empire. Hans a en fait été enchanté par un Prêtre-Mage Slann de Lustrie. Ce mage ancien peut contrôler Hans lorsque les étoiles sont alignées, et depuis qu'il est sous son influence, l'homme s'est mis à adopter un certain nombre de comportements étranges. Le Prêtre-Mage aimerait en savoir plus sur les évènements qui se déroulent à l'autre bout du monde, mais il ne peut guère apprendre grand-chose depuis l'intérieur d'un asile.
+- L'un des résidents les plus tristement célèbres est Valois de Simone, le « poète fou de Moussillon ». L'aristocrate bretonnien n'a pas le droit d'avoir accès à du papier, alors il grave ses poèmes sur les murs de l'asile à l'aide d'une fourchette. Ses poèmes sont hérétiques, et Valois peut se révéler une source d'informations rares sur les Puissances de la Ruine, à condition de parvenir à déchiffrer ses paroles cryptiques.
 
 # **La Maison du phénix**
 
@@ -988,7 +988,7 @@ Le Club du phénix a connu un moment de gloire singulier lorsque le Comte de la 
 
 # MÉLODRAME AMOUREUX
 
-0 Chaque soir, la silhouette mélancolique du Seigneur Mandel attend devant l'entrée des artistes du Club du phénix. Après une brève liaison avec la danseuse Cinzia Bianchi, il en est tombé désespérément amoureux. Cependant, elle a récemment mis fin à leur liaison, et Mandel soupçonne qu'elle a trouvé un nouvel amant. Il ignore de qui il s'agit, mais il est bien déterminé à affronter son rival en duel afin de prouver sa dévotion.
+- Chaque soir, la silhouette mélancolique du Seigneur Mandel attend devant l'entrée des artistes du Club du phénix. Après une brève liaison avec la danseuse Cinzia Bianchi, il en est tombé désespérément amoureux. Cependant, elle a récemment mis fin à leur liaison, et Mandel soupçonne qu'elle a trouvé un nouvel amant. Il ignore de qui il s'agit, mais il est bien déterminé à affronter son rival en duel afin de prouver sa dévotion.
 
 
 <span id="page-190-0" data-folio="188"></span># **Le Sanglier rouge**
@@ -1009,7 +1009,7 @@ Ces derniers temps, la situation est néanmoins devenue de plus en plus tendue �
 
 # LA JUSTICE À LA DURE
 
-0 Zuzanka Eichelen travaillait comme barmaid au Sanglier rouge lorsqu'elle a fait la connaissance du Grand Prêtre Archibald du Temple de Verena. Archibald l'a instruite dans la tradition de Verena afin de prouver à ses collègues érudits les capacités des gens du peuple. Cinq ans plus tard, elle est devenue une prêtresse respectée, si ce n'est quelque peu fanatique vis-à-vis de la justice. Inconsciente du danger, elle a décidé de retourner au Sanglier rouge pour dire deux mots à Yodri et pour prendre à partie les Poissons qui règnent sur le premier étage de la taverne.
+- Zuzanka Eichelen travaillait comme barmaid au Sanglier rouge lorsqu'elle a fait la connaissance du Grand Prêtre Archibald du Temple de Verena. Archibald l'a instruite dans la tradition de Verena afin de prouver à ses collègues érudits les capacités des gens du peuple. Cinq ans plus tard, elle est devenue une prêtresse respectée, si ce n'est quelque peu fanatique vis-à-vis de la justice. Inconsciente du danger, elle a décidé de retourner au Sanglier rouge pour dire deux mots à Yodri et pour prendre à partie les Poissons qui règnent sur le premier étage de la taverne.
 
 # **Les vendeuses de fruits**
 
@@ -1019,7 +1019,7 @@ Ces femmes vendent une bonne partie de leurs produits dans les rues autour de la
 
 ### LES YEUX DES CROCHETS
 
-0 Les vendeuses de fruits travaillent pour les Crochets en tant que guetteuses. Pendant qu'elles vendent leurs fruits, elles observent les alentours et rapportent aux chefs de guerre tout ce qu'elles ont vu les Poissons faire à Fischemarkt ou sur la Königplatz.
+- Les vendeuses de fruits travaillent pour les Crochets en tant que guetteuses. Pendant qu'elles vendent leurs fruits, elles observent les alentours et rapportent aux chefs de guerre tout ce qu'elles ont vu les Poissons faire à Fischemarkt ou sur la Königplatz.
 
 
 <span id="page-191-0" data-folio="189"></span>
@@ -1036,7 +1036,7 @@ Les nobles d'Altdorf considèrent la maison Briechs comme un tailleur de la clas
 
 ### UNE HISTOIRE DE BAS DE LAINE
 
-0 L'un des premiers courtiers de l'entreprise, la société des Marchands de laine Jaeger, est désormais son principal concurrent. Usant de la corruption et de marchandages sournois, Gustav Jaeger est parvenu à obtenir le monopole de l'approvisionnement local en laine. Gerold et Anshelm sont prêts à payer grassement quiconque les aidera à obtenir des preuves de la manipulation illégale du marché par la société de Jaeger. Des agents ont été recrutés pour surveiller quotidiennement la Bourse des matières premières afin de s'assurer que Gustav ne tonde la laine sur le dos de personne.
+- L'un des premiers courtiers de l'entreprise, la société des Marchands de laine Jaeger, est désormais son principal concurrent. Usant de la corruption et de marchandages sournois, Gustav Jaeger est parvenu à obtenir le monopole de l'approvisionnement local en laine. Gerold et Anshelm sont prêts à payer grassement quiconque les aidera à obtenir des preuves de la manipulation illégale du marché par la société de Jaeger. Des agents ont été recrutés pour surveiller quotidiennement la Bourse des matières premières afin de s'assurer que Gustav ne tonde la laine sur le dos de personne.
 
 
 <span id="page-192-0" data-folio="190"></span># **Le siège de la Guilde des Marchands**
@@ -1047,12 +1047,12 @@ Les maîtres de la Guilde des Marchands d'Altdorf sont des notables puissants qu
 
 # COMMERCE DÉLOYAL
 
-- 0 Plusieurs maîtres de guilde influents craignent que l'Alliance pour la Valorisation de l'Association des Reiklanders Entrepreneurs n'entrave le succès économique d'Altdorf. Ces marchands sont en effet très protecteurs de l'estuaire du Reik, riche et débordant d'activité, et ils glorifient les anciens négociants-pionniers Unberogens qui furent à l'origine de la fondation de Reikdorf. En conséquence, les marchands qui souhaitent devenir membres de la guilde sont systématiquement interrogés par le comité des maîtres de guilde afin de vérifier leur loyauté. Les nouveaux membres peuvent aussi être pris en filature par un espion de la guilde lorsqu'ils font du commerce à Bögenhafen, Ubersreik ou Kemperbad.
-- 0 Les échanges commerciaux entre Altdorf et le freistadt de Kemperbad sont rentables, mais politiquement sensibles. L'Empereur est mécontent que les barons du commerce de Kemperbad permettent aux marchands d'Auerswald et de Grünburg d'utiliser la ville comme un paradis fiscal. « L'enclave de Kemperbad » domine le commerce entre Altdorf et Nuln grâce à des exemptions tarifaires sélectives. Un plénipotentiaire impérial pourrait proposer à des compagnons commerçants de travailler comme agents secrets à Kemperbad.
+- Plusieurs maîtres de guilde influents craignent que l'Alliance pour la Valorisation de l'Association des Reiklanders Entrepreneurs n'entrave le succès économique d'Altdorf. Ces marchands sont en effet très protecteurs de l'estuaire du Reik, riche et débordant d'activité, et ils glorifient les anciens négociants-pionniers Unberogens qui furent à l'origine de la fondation de Reikdorf. En conséquence, les marchands qui souhaitent devenir membres de la guilde sont systématiquement interrogés par le comité des maîtres de guilde afin de vérifier leur loyauté. Les nouveaux membres peuvent aussi être pris en filature par un espion de la guilde lorsqu'ils font du commerce à Bögenhafen, Ubersreik ou Kemperbad.
+- Les échanges commerciaux entre Altdorf et le freistadt de Kemperbad sont rentables, mais politiquement sensibles. L'Empereur est mécontent que les barons du commerce de Kemperbad permettent aux marchands d'Auerswald et de Grünburg d'utiliser la ville comme un paradis fiscal. « L'enclave de Kemperbad » domine le commerce entre Altdorf et Nuln grâce à des exemptions tarifaires sélectives. Un plénipotentiaire impérial pourrait proposer à des compagnons commerçants de travailler comme agents secrets à Kemperbad.
 
 # LE MOUTON NOIR
 
-0 Lorsque Félix rend visite à sa famille à Altdorf, il laisse derrière lui des poèmes décrivant ses aventures avec le nain Gotrek. Gustav ne croit pas la moitié des récits de son fils, mais Otto a signé un accord avec l'Altdorf Spieler pour publier les poèmes de Félix sous forme d'anthologies reliées. Le premier tirage a rencontré un certain succès à Altdorf. Les aventuriers en herbe étudient religieusement le volume, intitulé *Mes voyages avec Gotrek (Premiers épisodes)*. Félix, lui, n'est pas encore au courant du projet de publication de son frère...
+- Lorsque Félix rend visite à sa famille à Altdorf, il laisse derrière lui des poèmes décrivant ses aventures avec le nain Gotrek. Gustav ne croit pas la moitié des récits de son fils, mais Otto a signé un accord avec l'Altdorf Spieler pour publier les poèmes de Félix sous forme d'anthologies reliées. Le premier tirage a rencontré un certain succès à Altdorf. Les aventuriers en herbe étudient religieusement le volume, intitulé *Mes voyages avec Gotrek (Premiers épisodes)*. Félix, lui, n'est pas encore au courant du projet de publication de son frère...
 
 # **Le sanctuaire d'Handrich**
 
@@ -1062,7 +1062,7 @@ Bien que Handrich (ou Hændryk, comme l'appellent les adeptes wastelanders) soit
 
 ### INVESTISSEMENT DIVIN
 
-0 D'après certaines légendes, Handrich serait le frère de Ranald le Farceur. Techniquement, la Guilde des Marchands interdit l'adoration de Ranald ; cependant, Handrich accorderait prétendument la fortune aux négociants peu scrupuleux qui croisent les doigts lorsqu'ils lui font leurs offrandes. Nijs Rothemuur a pris connaissance de cette pratique hérétique. Les contrevenants qu'il dénonce à la Guilde des Marchands risquent de perdre leur licence commerciale. La Confrérie de Ranald, quant à elle, jauge secrètement les fidèles du sanctuaire afin de trouver des partenaires commerciaux potentiels.
+- D'après certaines légendes, Handrich serait le frère de Ranald le Farceur. Techniquement, la Guilde des Marchands interdit l'adoration de Ranald ; cependant, Handrich accorderait prétendument la fortune aux négociants peu scrupuleux qui croisent les doigts lorsqu'ils lui font leurs offrandes. Nijs Rothemuur a pris connaissance de cette pratique hérétique. Les contrevenants qu'il dénonce à la Guilde des Marchands risquent de perdre leur licence commerciale. La Confrérie de Ranald, quant à elle, jauge secrètement les fidèles du sanctuaire afin de trouver des partenaires commerciaux potentiels.
 
 # **Les Marchands de laine Jaeger**
 
@@ -1091,12 +1091,12 @@ En plus de mettre en relation les acheteurs et les vendeurs, les courtiers d'Alt
 
 ### LE LOUP DE KAUFMANSHALLE
 
-- 0 Certains marchands sont également usuriers, et accordent des prêts d'urgence aux acheteurs qui surenchérissent (intentionnellement ou par erreur). Les riches familles de marchands de Marienburg emploient parfois des agents à la Kaufmanshalle dans le seul but de garantir des dettes à fort taux d'intérêt. Les prêts et contrats de recouvrement de créances sont eux-mêmes achetés et vendus à la Bourse comme des marchandises. Le recouvrement de créances peut s'avérer une activité sordide nécessitant l'embauche de mercenaires, qu'il est possible de recruter au Grand marché.
-- 0 Les artistes et les dramaturges se rendent parfois à la Kaufmanshalle pour obtenir des financements de la part de riches mécènes. Sur les balcons qui surplombent la salle des marchés, les projets sont présentés à la hâte et les contrats sont souvent rédigés sur le champ. Les conditions de financement sont généralement plus exigeantes que les artistes ne s'en rendent compte. Il arrive en effet que les plus imprudents d'entre eux soient attirés dans le Culte de l'Illumination par des commissaires d'exposition manipulateurs.
+- Certains marchands sont également usuriers, et accordent des prêts d'urgence aux acheteurs qui surenchérissent (intentionnellement ou par erreur). Les riches familles de marchands de Marienburg emploient parfois des agents à la Kaufmanshalle dans le seul but de garantir des dettes à fort taux d'intérêt. Les prêts et contrats de recouvrement de créances sont eux-mêmes achetés et vendus à la Bourse comme des marchandises. Le recouvrement de créances peut s'avérer une activité sordide nécessitant l'embauche de mercenaires, qu'il est possible de recruter au Grand marché.
+- Les artistes et les dramaturges se rendent parfois à la Kaufmanshalle pour obtenir des financements de la part de riches mécènes. Sur les balcons qui surplombent la salle des marchés, les projets sont présentés à la hâte et les contrats sont souvent rédigés sur le champ. Les conditions de financement sont généralement plus exigeantes que les artistes ne s'en rendent compte. Il arrive en effet que les plus imprudents d'entre eux soient attirés dans le Culte de l'Illumination par des commissaires d'exposition manipulateurs.
 
 ### UN MARCHÉ D'UN AUTRE GENRE
 
-0 Les contrebandiers utilisent le canal du Handelshafen pour faire entrer clandestinement des marchandises illégales dans la ville le Marktag au matin, lorsque les douaniers sont tout simplement trop occupés à gérer le trafic pour inspecter chaque cargaison. Plusieurs des débardeurs du Handelshafen sont membres du gang des Poissons. Les contrebandiers indépendants surpris en train d'utiliser le canal du Handelshafen sans autorisation préalable des Poissons finissent généralement par être retrouvés flottants dans le canal le lendemain matin...
+- Les contrebandiers utilisent le canal du Handelshafen pour faire entrer clandestinement des marchandises illégales dans la ville le Marktag au matin, lorsque les douaniers sont tout simplement trop occupés à gérer le trafic pour inspecter chaque cargaison. Plusieurs des débardeurs du Handelshafen sont membres du gang des Poissons. Les contrebandiers indépendants surpris en train d'utiliser le canal du Handelshafen sans autorisation préalable des Poissons finissent généralement par être retrouvés flottants dans le canal le lendemain matin...
 
 
 <span id="page-194-0" data-folio="192"></span># **Le Grand marché**
@@ -1107,8 +1107,8 @@ La place du Grand marché est encadrée par la Kaufmanshalle d'un côté et le H
 
 LES NAVETS DE LA COLÈRE
 
-- 0 Le Marktag, les halflings de Haffenstadt ont la primeur des légumes qui entrent dans Altdorf par la poterne de leur quartier. Les fermiers ne voient aucun problème à vendre leurs produits avant qu'ils n'atteignent le marché ; de plus, les halflings paient généreusement. Les aubergistes humains ont essayé d'intercepter les charrettes des fermiers en dehors de la ville, avant qu'elles ne passent par le quartier halfling. Mais un groupe de rançonneurs connu sous le nom de « la mafia des légumes » les en ont systématiquement dissuadés. Plusieurs aubergistes ont donc décidé d'engager des gardes du corps afin de pouvoir aller faire leurs courses matinales en toute tranquillité.
-- 0 Sur le Grand marché, les marchands ont la possibilité d'engager des mercenaires pour leur servir de gardes de caravane ou de collecteurs de dettes. Les mercenaires ogres sont particulièrement recherchés pour leur présence intimidante, mais ils sont aussi chers à nourrir. Les gardes ogres qui sont des habitués du Grand marché se gavent des restes de nourriture que leur donnent les vendeurs mal à l'aise. Un dicton populaire parmi les marchands de Grandmarkt dit « *qui mange comme un ogre dort comme un prince* ».
+- Le Marktag, les halflings de Haffenstadt ont la primeur des légumes qui entrent dans Altdorf par la poterne de leur quartier. Les fermiers ne voient aucun problème à vendre leurs produits avant qu'ils n'atteignent le marché ; de plus, les halflings paient généreusement. Les aubergistes humains ont essayé d'intercepter les charrettes des fermiers en dehors de la ville, avant qu'elles ne passent par le quartier halfling. Mais un groupe de rançonneurs connu sous le nom de « la mafia des légumes » les en ont systématiquement dissuadés. Plusieurs aubergistes ont donc décidé d'engager des gardes du corps afin de pouvoir aller faire leurs courses matinales en toute tranquillité.
+- Sur le Grand marché, les marchands ont la possibilité d'engager des mercenaires pour leur servir de gardes de caravane ou de collecteurs de dettes. Les mercenaires ogres sont particulièrement recherchés pour leur présence intimidante, mais ils sont aussi chers à nourrir. Les gardes ogres qui sont des habitués du Grand marché se gavent des restes de nourriture que leur donnent les vendeurs mal à l'aise. Un dicton populaire parmi les marchands de Grandmarkt dit « *qui mange comme un ogre dort comme un prince* ».
 
 # **L'emporium de Palmerio**
 
@@ -1126,7 +1126,7 @@ Herr Albrecht (von) Hohenzoll est déterminé à relancer le commerce familial d
 
 # LE MOUTON QUI SE RÊVAIT LION
 
-0 En tant que marchand possédant des propriétés foncières, Herr Hohenzoll a droit à un petit bureau sous les combles au siège de la Guilde des Marchands. Il prend ce poste très au sérieux, bien que les maîtres de guilde ne l'invitent jamais aux réunions importantes. Après avoir fait affaire avec eux, Herr Hohenzoll invite souvent les négociants au siège de la guilde pour les présenter à ses collègues (qui le surnomment « von »). Ce n'est généralement qu'après quelques présentations que les invités commencent à se rendre compte qu'Albrecht est la risée de la guilde.
+- En tant que marchand possédant des propriétés foncières, Herr Hohenzoll a droit à un petit bureau sous les combles au siège de la Guilde des Marchands. Il prend ce poste très au sérieux, bien que les maîtres de guilde ne l'invitent jamais aux réunions importantes. Après avoir fait affaire avec eux, Herr Hohenzoll invite souvent les négociants au siège de la guilde pour les présenter à ses collègues (qui le surnomment « von »). Ce n'est généralement qu'après quelques présentations que les invités commencent à se rendre compte qu'Albrecht est la risée de la guilde.
 
 
 <span id="page-195-0" data-folio="193"></span>### **Riechenfeld–Kuypers, Produits exotiques importés**
@@ -1135,7 +1135,7 @@ L'une des sociétés commerciales les plus célèbres de la ville est une entrep
 
 La société importe principalement des matières premières, telles que du sel, de la sobriandre, du thé et des épices, le tout en grandes quantités. Il est possible de déguster un échantillon de ces marchandises coûteuses à un étal sur le Grand marché. La
 
-0 Ces deux familles de marchands exercent une grande influence dans leurs villes respectives, ce qui rend leur alliance commerciale assez remarquable. Les Riechenfeld sont l'une des plus anciennes familles de marchands d'Altdorf, et ils entretiennent de nombreux liens avec la noblesse locale. Grâce à leurs relations d'affaires, les van der Kuypers ont acquis un certain crédit auprès des nobles du Reikland par le biais de financements et de prêts d'argent. Plusieurs maîtres de guilde parmi les plus conservateurs d'Altdorf espèrent que l'entreprise va faire faillite, car elle est l'incarnation même de leur crainte d'une mainmise étrangère insidieuse et grandissante. Les concurrents dans le domaine du commerce de produits exotiques sont par conséquent susceptibles de se trouver des amis dans des milieux haut placés...
+- Ces deux familles de marchands exercent une grande influence dans leurs villes respectives, ce qui rend leur alliance commerciale assez remarquable. Les Riechenfeld sont l'une des plus anciennes familles de marchands d'Altdorf, et ils entretiennent de nombreux liens avec la noblesse locale. Grâce à leurs relations d'affaires, les van der Kuypers ont acquis un certain crédit auprès des nobles du Reikland par le biais de financements et de prêts d'argent. Plusieurs maîtres de guilde parmi les plus conservateurs d'Altdorf espèrent que l'entreprise va faire faillite, car elle est l'incarnation même de leur crainte d'une mainmise étrangère insidieuse et grandissante. Les concurrents dans le domaine du commerce de produits exotiques sont par conséquent susceptibles de se trouver des amis dans des milieux haut placés...
 
 vitrine de la maison de commerce n'est qu'un gadget pour attirer le chaland. Des singes et des oiseaux colorés sont en vente dans le magasin, ainsi que de l'ivoire et des fourrures d'animaux exotiques. Dans un coin de la boutique se trouve un petit homme-lézard à crête jaune enfermé dans une cage, une curiosité ayant pour unique fonction de divertir les clients du magasin.
 
@@ -1145,7 +1145,7 @@ vitrine de la maison de commerce n'est qu'un gadget pour attirer le chaland. Des
 
 ### C'EST LÀ QU'EST L'OS
 
-0 En temps de paix, le bastion a peu d'utilité, sauf pour les ogres : ils préfèrent la grotte spacieuse aux auberges exiguës de la ville. Un énorme tas d'ossements d'animaux sert d'autel à la Grande Gueule. La proximité de Grandmarkt et de Haffenstadt offre aux ogres un accès facile à la nourriture. Les mercenaires ogres qui arrivent par le Talabec sont souvent assez peu cultivés. Récemment, un Boucher ogre (c'est ainsi que sont désignés leurs chefs religieux) a élu domicile dans la grotte.
+- En temps de paix, le bastion a peu d'utilité, sauf pour les ogres : ils préfèrent la grotte spacieuse aux auberges exiguës de la ville. Un énorme tas d'ossements d'animaux sert d'autel à la Grande Gueule. La proximité de Grandmarkt et de Haffenstadt offre aux ogres un accès facile à la nourriture. Les mercenaires ogres qui arrivent par le Talabec sont souvent assez peu cultivés. Récemment, un Boucher ogre (c'est ainsi que sont désignés leurs chefs religieux) a élu domicile dans la grotte.
 
 
 <span id="page-196-0" data-folio="194"></span>Bien que l'on trouve des halflings partout dans Altdorf, se mêlant aux « grands » et travaillant dans de nombreuses industries, ils possèdent leur propre quartier dans un coin de la ville : Haffenstadt. Ce quartier n'abrite pratiquement pas de non-halflings. La plupart des bâtiments sont adaptés à la taille des halflings, et ont l'air à la fois rustiques et douillets. Les constructions récentes sont bâties dans ce style, tandis que les plus anciennes, qui appartenaient autrefois à des grands, sont simplement dotées d'étages supplémentaires en scindant les niveaux d'origine en deux. Des pots de fleurs omniprésents, des jardins petits mais florissants, des bâtiments peints de couleurs vives, des auvents colorés, des petits poneys à la place des chevaux, l'odeur des herbes aromatiques, sont autant d'éléments qui indiquent indéniablement au visiteur qu'il ne se trouve plus dans la ville des grands, mais à Haffenstadt.
@@ -1162,8 +1162,8 @@ C'est dans cette taverne que se retrouve le groupe de mercenaires halflings ratt
 
 ### PETITS POULETS
 
-- 0 Myrtille a de lourdes dettes de jeu à payer. Afin de gagner un peu de temps, elle engage les Personnages pour qu'ils cambriolent le Coq. Malheureusement, la situation ne tarde pas à tourner au vinaigre : les Personnages sont pris en flagrant délit et les halflings des environs, dont une troupe de Coqs de combat, se rassemblent avec une rapidité étonnante pour encercler les Personnages. Ces derniers doivent vite trouver un plan pour se sortir indemnes de cette situation délicate. Et bien évidemment, personne ne veut croire que Myrtille les a engagés pour cambrioler sa propre taverne !
-- 0 Pendant que les Personnages boivent un verre au Coq, un groupe de mercenaires halflings leur lance un défi comportant plusieurs épreuves. Si les Personnages gagnent trop souvent, les Coqs se montreront de plus en plus belliqueux. Les épreuves du défi consistent entre autres à faire tenir des plumes en équilibre sur son nez, jouer aux fléchettes les yeux bandés, mettre le maximum de couronnes d'or dans sa bouche, réussir à dissimuler des tourtes sur sa personne et nommer le plus de fromages possible.
+- Myrtille a de lourdes dettes de jeu à payer. Afin de gagner un peu de temps, elle engage les Personnages pour qu'ils cambriolent le Coq. Malheureusement, la situation ne tarde pas à tourner au vinaigre : les Personnages sont pris en flagrant délit et les halflings des environs, dont une troupe de Coqs de combat, se rassemblent avec une rapidité étonnante pour encercler les Personnages. Ces derniers doivent vite trouver un plan pour se sortir indemnes de cette situation délicate. Et bien évidemment, personne ne veut croire que Myrtille les a engagés pour cambrioler sa propre taverne !
+- Pendant que les Personnages boivent un verre au Coq, un groupe de mercenaires halflings leur lance un défi comportant plusieurs épreuves. Si les Personnages gagnent trop souvent, les Coqs se montreront de plus en plus belliqueux. Les épreuves du défi consistent entre autres à faire tenir des plumes en équilibre sur son nez, jouer aux fléchettes les yeux bandés, mettre le maximum de couronnes d'or dans sa bouche, réussir à dissimuler des tourtes sur sa personne et nommer le plus de fromages possible.
 
 
 <span id="page-197-0" data-folio="195"></span># **Pivoine Piedfoin**
@@ -1188,8 +1188,8 @@ Malgré son étalage modeste, Pivoine possède une propriété décente au cœur
 
 ### ESPIONNAGE ET AROMATES
 
-- 0 Pivoine s'intéresse de près à l'un des Personnages pour le compte de la Chambre noire. Elle l'interroge sur son genre d'art préféré et analyse à l'excès ses réponses. Elle invite ensuite le Personnage à une soirée spéciale, « élaborée sur mesure », au cours de laquelle elle lui inflige ce qu'elle imagine être son expérience artistique idéale. Le Personnage sortira-t-il victorieux de cette épreuve, ou finira-t-il par mourir d'ennui ?
-- 0 Pivoine doit transmettre en urgence un message à la Chambre noire. Elle engage les Personnages pour livrer un paquet d'herbes et d'épices à la cathédrale de Sigmar. Il est possible que les Personnages se demandent pourquoi elle les paie aussi grassement pour une tâche aussi simple. S'ils décident d'examiner le contenu du paquet, qui sait quels secrets ils pourraient découvrir ?
+- Pivoine s'intéresse de près à l'un des Personnages pour le compte de la Chambre noire. Elle l'interroge sur son genre d'art préféré et analyse à l'excès ses réponses. Elle invite ensuite le Personnage à une soirée spéciale, « élaborée sur mesure », au cours de laquelle elle lui inflige ce qu'elle imagine être son expérience artistique idéale. Le Personnage sortira-t-il victorieux de cette épreuve, ou finira-t-il par mourir d'ennui ?
+- Pivoine doit transmettre en urgence un message à la Chambre noire. Elle engage les Personnages pour livrer un paquet d'herbes et d'épices à la cathédrale de Sigmar. Il est possible que les Personnages se demandent pourquoi elle les paie aussi grassement pour une tâche aussi simple. S'ils décident d'examiner le contenu du paquet, qui sait quels secrets ils pourraient découvrir ?
 
 # **Manoir de Quinsberry**
 
@@ -1199,8 +1199,8 @@ Le Manoir est également le siège de la branche locale de la Loge de Quinsberry
 
 ### UN PROBLÈME DE TAILLE
 
-- 0 La Loge souhaite obtenir le soutien du conseiller de Grandmarkt, Markus Spiel. S'ils disposaient d'informations compromettantes le concernant, il n'aurait alors d'autre choix que de se positionner en faveur de l'indépendance de Haffenstadt. Spiel a la réputation de fréquenter les pires établissements de la ville. La Loge a besoin de quelques non-halflings qui accepteraient de le prendre en filature et de s'adonner à ce genre de débauche tout en prenant des notes sur ses activités... Tous frais payés, bien sûr !
-- 0 Siegfried Waltz, de la Chambre noire, a besoin de savoir si la Loge est une menace sérieuse pour l'ordre à Altdorf. Il engage des Personnages capables d'infiltrer une organisation halfling tout en restant fidèles à l'Empire.
+- La Loge souhaite obtenir le soutien du conseiller de Grandmarkt, Markus Spiel. S'ils disposaient d'informations compromettantes le concernant, il n'aurait alors d'autre choix que de se positionner en faveur de l'indépendance de Haffenstadt. Spiel a la réputation de fréquenter les pires établissements de la ville. La Loge a besoin de quelques non-halflings qui accepteraient de le prendre en filature et de s'adonner à ce genre de débauche tout en prenant des notes sur ses activités... Tous frais payés, bien sûr !
+- Siegfried Waltz, de la Chambre noire, a besoin de savoir si la Loge est une menace sérieuse pour l'ordre à Altdorf. Il engage des Personnages capables d'infiltrer une organisation halfling tout en restant fidèles à l'Empire.
 
 
 <span id="page-198-0" data-folio="196"></span># **Les Fromages de l'Empire**
@@ -1213,9 +1213,9 @@ Elle a également écrit un traité exhaustif sur le fromage, portant le même n
 
 # TOUT UN FROMAGE
 
-- 0 Un client a commandé le Légendaire bleu de Grandmaman, dont Mildred n'a jamais entendu parler. Elle est désespérément à la recherche de quelqu'un qui soit prêt à se rendre dans la région de l'Empire où est produit ce fromage pour lui en rapporter un morceau, et pour en apprendre le plus possible sur sa production.
-- 0 Les caves à fromage semblent attirer une vermine vorace. Les Lester ont fait de leur mieux pour isoler le complexe de caves et de cavernes, mais cela n'a pas arrêté les chapardeurs. Presque chaque matin, ils trouvent une nouvelle meule de fromage gâtée. Mildred souhaite engager un groupe de Personnages capables de découvrir d'où vient cette invasion de vermines et d'y mettre un terme.
-- 0 Mildred a récemment reçu une livraison d'un fromage vraiment délicieux produit par Deiter Käsegeier, un fromager de renom. Cette variété de fromage très spéciale est en réalité aromatisée à la liqueur de rêve, et quiconque en mange un morceau subit les mêmes effets qu'en ayant bu un verre de ce breuvage. Mildred ne s'est pas encore aperçue que ses clients faisaient l'expérience de visions prophétiques incontrôlables.
+- Un client a commandé le Légendaire bleu de Grandmaman, dont Mildred n'a jamais entendu parler. Elle est désespérément à la recherche de quelqu'un qui soit prêt à se rendre dans la région de l'Empire où est produit ce fromage pour lui en rapporter un morceau, et pour en apprendre le plus possible sur sa production.
+- Les caves à fromage semblent attirer une vermine vorace. Les Lester ont fait de leur mieux pour isoler le complexe de caves et de cavernes, mais cela n'a pas arrêté les chapardeurs. Presque chaque matin, ils trouvent une nouvelle meule de fromage gâtée. Mildred souhaite engager un groupe de Personnages capables de découvrir d'où vient cette invasion de vermines et d'y mettre un terme.
+- Mildred a récemment reçu une livraison d'un fromage vraiment délicieux produit par Deiter Käsegeier, un fromager de renom. Cette variété de fromage très spéciale est en réalité aromatisée à la liqueur de rêve, et quiconque en mange un morceau subit les mêmes effets qu'en ayant bu un verre de ce breuvage. Mildred ne s'est pas encore aperçue que ses clients faisaient l'expérience de visions prophétiques incontrôlables.
 
 
 <span id="page-199-0" data-folio="197"></span>### **Le bourgmestre Carde**
@@ -1257,11 +1257,11 @@ Ce jardin de Morr est entretenu par des acolytes qui effectuent leur dernier ser
 
 ### NE PAS Y ALLER DE MAIN MORTE
 
-0 Wendel Gorr, un contrebandier farouche, est mort et enterré. Les Poissons disent qu'il avait une carte importante tatouée sur la cuisse. Les Personnages pourraient gagner beaucoup d'argent s'ils parviennent à convaincre Frau Schädel de les laisser exhumer son cadavre, ou s'ils décident de le faire clandestinement.
+- Wendel Gorr, un contrebandier farouche, est mort et enterré. Les Poissons disent qu'il avait une carte importante tatouée sur la cuisse. Les Personnages pourraient gagner beaucoup d'argent s'ils parviennent à convaincre Frau Schädel de les laisser exhumer son cadavre, ou s'ils décident de le faire clandestinement.
 
 ### LA PAROLE EST D'ARGENT...
 
-0 Une amie du groupe est morte. Elle avait récemment commencé à travailler pour la Maison de l'argent. La nuit précédant sa disparition, elle a dit à ses amis qu'elle avait été témoin de rites horribles dans cette maison, et qu'elle comptait bien rassembler des preuves de ce qu'il s'y passait. Malheureusement, elle a été surprise en train d'y entrer par effraction. Si les Personnages parviennent à obtenir les preuves que cherchait leur amie et à les présenter aux autorités, ils pourraient être surpris de constater que l'affaire est déjà perdue et oubliée au milieu d'un tas de paperasse.
+- Une amie du groupe est morte. Elle avait récemment commencé à travailler pour la Maison de l'argent. La nuit précédant sa disparition, elle a dit à ses amis qu'elle avait été témoin de rites horribles dans cette maison, et qu'elle comptait bien rassembler des preuves de ce qu'il s'y passait. Malheureusement, elle a été surprise en train d'y entrer par effraction. Si les Personnages parviennent à obtenir les preuves que cherchait leur amie et à les présenter aux autorités, ils pourraient être surpris de constater que l'affaire est déjà perdue et oubliée au milieu d'un tas de paperasse.
 
 
 <span id="page-201-0" data-folio="199"></span># **Le temple de Morr**
@@ -1280,7 +1280,7 @@ La caserne de l'Ordre de la Garde noire occupe un des bâtiments adjacents au te
 
 ### COMPLOT DANS LES CATACOMBES
 
-0 Une cabale de nécromanciens s'est réunie à Altdorf et prévoit d'accomplir un rituel impie dans les catacombes secrètes situées sous le temple. Le rituel aura lieu le jour de l'Hexensnacht et créera une armée de morts-vivants qui massacrera la congrégation réunie pour la grande messe. Se faisant passer pour des clercs de Morr, la cabale cherche à engager des aventuriers pour vider les catacombes sans attirer l'attention du culte.
+- Une cabale de nécromanciens s'est réunie à Altdorf et prévoit d'accomplir un rituel impie dans les catacombes secrètes situées sous le temple. Le rituel aura lieu le jour de l'Hexensnacht et créera une armée de morts-vivants qui massacrera la congrégation réunie pour la grande messe. Se faisant passer pour des clercs de Morr, la cabale cherche à engager des aventuriers pour vider les catacombes sans attirer l'attention du culte.
 
 # **Le Corbeau et le portail**
 
@@ -1288,4 +1288,4 @@ Le Corbeau et le portail est une auberge qui a pour principale clientèle les me
 
 # IVRES MORTS
 
-0 Alors que les aventuriers profitent d'une soirée tranquille à l'auberge, une bande de débardeurs ivres venus du quartier des Quais investit le Corbeau et le portail, dans l'intention de célébrer la disparition de leur contremaître, qu'ils détestaient cordialement. Les esprits ne tardent pas à s'échauffer et Rebeka cherche quelqu'un pour l'aider à rétablir la paix et l'ordre dans son auberge.
+- Alors que les aventuriers profitent d'une soirée tranquille à l'auberge, une bande de débardeurs ivres venus du quartier des Quais investit le Corbeau et le portail, dans l'intention de célébrer la disparition de leur contremaître, qu'ils détestaient cordialement. Les esprits ne tardent pas à s'échauffer et Rebeka cherche quelqu'un pour l'aider à rétablir la paix et l'ordre dans son auberge.
