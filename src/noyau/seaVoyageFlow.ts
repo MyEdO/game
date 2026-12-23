@@ -133,7 +133,7 @@ import { MINUTES_PER_DAY, minutesUntilNext, duskMinute, dayIndex, semainesComple
 import { currentSeason, temperatureDef } from '../engine/travelStages';
 import { distanceDeRoute } from '../engine/travel';
 import {
-  rollSeaWeather, rollWindDirection, directionOpposee, VENT_DOMINANT, windAspect, tickWindForceDay, windEffect, windAdjustedM,
+  meteoDeMer, seaWeatherLabel, directionOpposee, VENT_DOMINANT, windAspect, windEffect, windAdjustedM,
   dailyWaterLitres, seaExposureTestsPerDay, affalerDe, windForces,
   axesImposes, visibilityTestDRMods, type SeaWeather, type WindDirection, type WindAspect,
 } from '../engine/seaWeather';
@@ -236,6 +236,7 @@ import {
   worldStep,
   composeRollLabel,
   openSequence,
+  ouvrirLEtape,
   rollStep,
   monoStep,
   tableStep,
@@ -254,6 +255,7 @@ import { progresDeLEtape } from './progresEtendu';
 import { ligneDeContraction } from './contraction';
 import { type BuiltCascadeStep } from './stepBrand';
 import { ouvrirLesCritiques } from './critiqueDeNavire';
+import { etapeDuVentVariable, forceDuJour } from './ventVariable';
 import { accueilDuMonde, startCascade, jouerLaJournee, pushStep, runCascadeImmediate, type CascadeApplier, type TableStepDef } from './cascade';
 import { checkPartyWiped } from './partyWipe';
 import { memoParIdentite } from '../lib/memoParIdentite';
@@ -321,8 +323,12 @@ export type SeaCrisis =
 export interface SeaVoyageState {
   /** Cap dominant du trajet (fixe le vent relatif, MDG 13 l.262-270) — d'auteur (`MapRoute.seaHeading`), requis (#416). */
   heading: WindDirection;
-  weather: SeaWeather;
-  windFrom: WindDirection;
+  /** La météo du jour et l'origine de son vent, tirées à l'aube (`etapesDeLaMeteo`) : absentes avant la première, et de
+   *  toute la traversée rapide, qui n'en tire pas (MDG 15 l.25-28). MDG 13 l.164 */
+  weather?: SeaWeather;
+  windFrom?: WindDirection;
+  /** La journée de `weather` est close : la prochaine aube tire la sienne. */
+  meteoDue?: true;
   /** Minute où la journée de mer a commencé (`runSeaDay`). */
   debutDuJour: number;
   /** Jours passés en mer (scorbut : Test par mois sans nourriture correcte, MDG 14 l.230). */
@@ -419,8 +425,12 @@ type CauseDuJourEnMer =
  *  (`ligneDeJet.rollLine`) hors combat, et la source de `Combatant.envPrecipitation` à l'ouverture d'un combat. `undefined` hors
  *  voyage maritime. */
 export function activeSeaPrecipitation(get: () => Pick<Jeu, 'travelPlan'>): string | undefined {
-  return get().travelPlan?.sea?.weather.precipitations;
+  return get().travelPlan?.sea?.weather?.precipitations;
 }
+
+/** La météo du jour de mer `sea`, que son aube a tirée. MDG 13 l.164 */
+const meteoDuJour = (sea: SeaVoyageState): { weather: SeaWeather; windFrom: WindDirection } =>
+  ({ weather: garanti(sea.weather, 'weather', 'météo du jour de mer'), windFrom: garanti(sea.windFrom, 'windFrom', 'vent du jour de mer') });
 
 const log = (get: Get, _set: Set, lines: EntreeDuJournal[]) => {
   if (lines.length) get().ecrireAuJournal(lines);
@@ -712,10 +722,11 @@ function effectiveSeaM(get: Get): { m: number | null; sail: boolean; mode: Propu
   // Modificateurs d'événement posés sur le navire (op `navireMod`) : MDG 15 l.184-185, l.187-188, l.228
   const modsM = sommeDesModificateurs(vessel?.modificateurs, get().gameTime, 'm');
   const baseM = croisiere + fouling.mMod + modsM + pace + overloadM + entangleM;
-  const aspect = windAspect(sea.heading, sea.windFrom);
+  const { weather, windFrom } = meteoDuJour(sea);
+  const aspect = windAspect(sea.heading, windFrom);
   // MSRC 12 l.137
   const rigging = shipHasNavalTrait(traits, 'greement-de-course') ? 'greement' : shipHasNavalTrait(traits, 'clinfoc') ? 'clinfoc' : 'none';
-  const cell = windEffect(sea.weather.vent, aspect, rigging, get().catalogue);
+  const cell = windEffect(weather.vent, aspect, rigging, get().catalogue);
   const mAuVent = windAdjustedM(Math.max(0, baseM), cell, sail);
   const m = avarieBloquante ? 0 : mAuVent === null ? null : mApresAvarie(mAuVent, propulsion.mode, hull.critEntriesSuffered, get().catalogue);
   const affaler = !!(cell.affaler && sail);
@@ -800,7 +811,7 @@ export function etapeDEquipage(get: Get, testTypeId: string, kind: GenreDEtape, 
   // traits + Manque de bras, et son plafond) et l'ID de son prédicat de succès (`crew-test` →
   // `crewTestSuccess`, MDG 14 l.13) : l'agrégat générique ne connaît aucun seuil naval.
   const flatDR = moraleBand(shipMoraleScore(get, ship), catalogue).crewTestDR + saboteur + traitDR + navDirDR + undercrew.dr;
-  const modsDR = [...(opts.surLeDR ?? []), ...(opts.distanceVueM === undefined ? [] : visibilityTestDRMods(plan.sea?.weather.visibilite, opts.distanceVueM, catalogue))];
+  const modsDR = [...(opts.surLeDR ?? []), ...(opts.distanceVueM === undefined ? [] : visibilityTestDRMods(plan.sea?.weather?.visibilite, opts.distanceVueM, catalogue))];
   // La POSSESSION de la bande est posée par le socle (`bandStep`) : N contributeurs ⇒ `groupOwner`, un
   // seul ⇒ son porteur. Déclarée nulle part ici — c'est ce qui laissait la fenêtre à l'hôte seul (#1268).
   const st = bandStep({
@@ -1361,7 +1372,7 @@ function poserLaDeriveSousLeVent(get: Get, set: Set): void {
   }
   const mNormal = mDeCroisiere({ vehicleId: hull.creatureId, upgrades: hull.upgrades }, get().catalogue);
   const drift = Math.round(seaMilesPerDay(mNormal, true, 0, get().catalogue) * (affalerDe(get().catalogue).driftPctOfSpeed / 100));
-  const sens = DRIFT_ALONG_ROUTE[windAspect(sea.heading, sea.windFrom)];
+  const sens = DRIFT_ALONG_ROUTE[windAspect(sea.heading, meteoDuJour(sea).windFrom)];
   const credited = Math.max(-plan.kmDone, sens * drift);
   patchSea(get, set, { milesToday: credited, causeDuJour: { cause: 'affale', derive: drift, vent: sens } });
 }
@@ -1373,19 +1384,68 @@ function seaDayAllRoutine(get: Get): boolean {
   return !sea.crisis && !get().vessel?.infestation;
 }
 
-/** La météo du jour sur la route maritime `routeId`, plus chaude sur une mer chaude (`merChaudeSurLaRoute`).
- *  MDG 13 l.164/l.166/250-272 ; MDG 15 l.189/196-197/199/219/226-227/248/257 */
-function meteoDuJour(get: Get, routeId: string, coque: Combatant, ventDeLaVeille: SeaWeather['vent'] | undefined, rng: RNG): { weather: SeaWeather; windFrom: WindDirection } {
-  const { vessel, gameTime, catalogue, worldMap } = get();
-  const verrous = meteosActives(vessel?.meteosImposees, gameTime);
-  let weather = rollSeaWeather(currentSeason(gameTime, catalogue), rng, merChaudeSurLaRoute(worldMap, routeId), catalogue);
-  if (ventDeLaVeille) weather = { ...weather, vent: tickWindForceDay(ventDeLaVeille, rng, catalogue) };
-  const windFrom = rollWindDirection(rng, verrous.some((v) => v.ventInverse) ? directionOpposee(VENT_DOMINANT) : VENT_DOMINANT, catalogue);
-  for (const v of verrous) {
-    if (v.meteo) weather = { ...weather, ...axesImposes(v.meteo) };
-    if (v.aggravation && resolveFormula(v.aggravation.de, coque, rng, undefined, undefined, undefined, undefined, undefined, undefined, catalogue) >= v.aggravation.seuil) weather = { ...weather, ...axesImposes(v.aggravation.meteo) };
+/** Les axes de la météo du jour, un dé chacun, et ceux qu'une mer chaude décale. MDG 13 l.164-182 */
+const AXES_DE_LA_METEO = ['precipitations', 'temperature', 'visibilite', 'vent'] as const satisfies readonly (keyof SeaWeather)[];
+const AXES_D_UNE_MER_CHAUDE: ReadonlySet<keyof SeaWeather> = new Set(['temperature', 'visibilite']);
+const tableDeLAxe = (axe: keyof SeaWeather) => `${METEO_EN_MER}-${axe}`;
+
+/** Les étapes de l'aube : un dé par axe qu'aucune météo imposée ne fixe, la mise à jour de la force du vent dès le deuxième
+ *  jour, le dé de chaque météo qui peut empirer, puis la direction du vent, qui ouvre la journée.
+ *  MDG 13 l.164-182, l.250-272 ; MDG 15 l.189, l.196-197, l.199, l.219, l.226-227, l.248, l.257 */
+function etapesDeLaMeteo(get: Get): BuiltCascadeStep[] {
+  const { travelPlan, vessel, gameTime, catalogue, worldMap } = get();
+  const plan = garanti(travelPlan, METEO_EN_MER, 'traversée en cours');
+  const imposees = meteosActives(vessel?.meteosImposees, gameTime);
+  const { seasonMod, warmSeaMod, windTickThreshold, windTicksPerDay } = meteoDeMer(catalogue);
+  const saison = seasonMod.saisons[currentSeason(gameTime, catalogue)];
+  const merChaude = merChaudeSurLaRoute(worldMap, plan.routeId) ? warmSeaMod : 0;
+  const stake = stakeRef('voyage', METEO_EN_MER, undefined, catalogue);
+  const commun = { worldOwner: true, icon: 'voyage/vague' } as const;
+  const steps: BuiltCascadeStep[] = [];
+  for (const axe of AXES_DE_LA_METEO) {
+    if (imposees.some((v) => v.meteo?.[axe])) continue;
+    if (axe === 'vent' && plan.sea?.weather) { steps.push(etapeDuVentVariable(windTickThreshold, windTicksPerDay)); continue; }
+    pousseSi(steps, tableStep({
+      ...commun, id: tableDeLAxe(axe), kind: METEO_EN_MER, label: t(`step.seaWeather.${axe}`), stake,
+      table: { tableId: tableDeLAxe(axe), mod: saison + (AXES_D_UNE_MER_CHAUDE.has(axe) ? merChaude : 0), clamp: 'plage' },
+    }));
   }
-  return { weather, windFrom };
+  imposees.forEach(({ aggravation }, rang) => aggravation && pousseSi(steps, dieStep({
+    ...commun, id: `${METEO_QUI_EMPIRE}-${rang}`, kind: METEO_QUI_EMPIRE, label: t('step.seaWeatherWorsens', { seuil: aggravation.seuil }),
+    spec: { ...aggravation.de.dice }, stake, meta: { rang },
+  })));
+  pousseSi(steps, tableStep({ ...commun, id: DIRECTION_DU_VENT, kind: DIRECTION_DU_VENT, icon: 'voyage/boussole', label: t('step.windDirection'), stake, table: { tableId: DIRECTION_DU_VENT } }));
+  return steps;
+}
+
+/** La météo que les dés de l'aube `steps` et les météos imposées au navire donnent à la journée. */
+function meteoTiree(get: Get, steps: readonly CascadeStep[]): { weather: SeaWeather; windFrom: WindDirection } {
+  const { travelPlan, vessel, gameTime, catalogue } = get();
+  const { table, roseDesVents } = meteoDeMer(catalogue);
+  const imposees = meteosActives(vessel?.meteosImposees, gameTime);
+  const de = (tableId: string) => steps.find((s) => s.table?.tableId === tableId)?.table?.result?.die;
+  const rangee = (axe: keyof SeaWeather) => {
+    const die = de(tableDeLAxe(axe));
+    return die === undefined ? undefined : findTableEntry(table.entries, die);
+  };
+  const veille = travelPlan?.sea?.weather?.vent;
+  const axes: Partial<SeaWeather> = {
+    precipitations: rangee('precipitations')?.precipitations.id, temperature: rangee('temperature')?.temperature.id, visibilite: rangee('visibilite')?.visibilite.id,
+    vent: rangee('vent')?.vent.id ?? (veille && !imposees.some((v) => v.meteo?.vent) ? forceDuJour(windForces(catalogue), veille, steps) : undefined),
+  };
+  imposees.forEach(({ meteo, aggravation }, rang) => {
+    if (meteo) Object.assign(axes, axesImposes(meteo));
+    const empire = steps.find((s) => s.kind === METEO_QUI_EMPIRE && s.meta?.rang === rang)?.de?.result?.total ?? 0;
+    if (aggravation && empire >= aggravation.seuil) Object.assign(axes, axesImposes(aggravation.meteo));
+  });
+  const { direction } = findTableEntry(roseDesVents.entries, garanti(de(DIRECTION_DU_VENT), DIRECTION_DU_VENT, 'direction du vent tirée'));
+  return {
+    weather: {
+      precipitations: garanti(axes.precipitations, 'precipitations', 'Précipitations du jour'), temperature: garanti(axes.temperature, 'temperature', 'Température du jour'),
+      visibilite: garanti(axes.visibilite, 'visibilite', 'Visibilité du jour'), vent: garanti(axes.vent, 'vent', 'force du vent du jour'),
+    },
+    windFrom: direction !== 'dominant' ? direction : imposees.some((v) => v.ventInverse) ? directionOpposee(VENT_DOMINANT) : VENT_DOMINANT,
+  };
 }
 
 /** Construit le TravelPlan d'une TRAVERSÉE (route `sea`) sur le navire de campagne — `null` si aucun
@@ -1399,7 +1459,6 @@ export function buildSeaPlan(
   if (!ship || refusDAppareiller(ship.vessel, chargeDuNavireDeCampagne(get(), get().catalogue), get().catalogue)) return null;
   const heading = route.seaHeading;
   if (!heading) throw new Error(`buildSeaPlan: route mer sans seaHeading — cap requis, jamais de défaut silencieux (#416, pit #408)`);
-  const rng = battleRng();
   // ORDRES permanents (couche `voyageCadence`) : `DEFAULT_VOYAGE_ORDERS` faute de cadence passée ;
   // l'écran de départ passe COMMANDÉE (son défaut d'affichage) hors traversée rapide.
   const orders: VoyageOrders = { cadence: opts.cadence ?? DEFAULT_VOYAGE_ORDERS.cadence };
@@ -1409,7 +1468,6 @@ export function buildSeaPlan(
     vehicle: ship.hull,
     sea: {
       heading,
-      ...meteoDuJour(get, routeId, ship.hull, undefined, rng), // graine du 1ᵉʳ jour (le cran de vent quotidien s'y accroche)
       debutDuJour: get().gameTime, daysAtSea: 0, lines: [], milesToday: 0, hullAtDayStart: ship.hull.wounds.current,
       ...(opts.pace ? { forcePace: opts.pace } : {}), // Forcer le rythme (MDG 13 l.95-107)
     },
@@ -1730,6 +1788,9 @@ function buildSeaBoardEventStep(get: Get): BuiltCascadeStep | undefined {
   return vessel.daysToEvent > 0 ? undefined : tirageDeLEvenementDeBord(get);
 }
 
+const METEO_EN_MER = 'mer-meteo';
+const METEO_QUI_EMPIRE = 'mer-meteo-imposee';
+const DIRECTION_DU_VENT = 'mer-vent-direction';
 const PROCHAIN_EVENEMENT = 'mer-evenement-prochain';
 const PALIER_RAPIDE = 'mer-voyage-rapide';
 const EVENEMENT_DE_PORT = 'mer-evenement-de-port';
@@ -1769,6 +1830,23 @@ const tablesDuVoyageEnMer = memoParIdentite((cat: Catalogue) => {
       lines: (die) => [dataLabel(findTableEntry(rapide, die).label)],
     });
   }
+  if (cat['sea-weather.json']) {
+    const { table, roseDesVents } = meteoDeMer(cat);
+    for (const axe of AXES_DE_LA_METEO) {
+      tables.set(tableDeLAxe(axe), {
+        label: t(`step.seaWeather.${axe}`),
+        die: deDeLaTableTiree(table),
+        rows: table.entries.map(({ min, max }) => ({ id: String(min), min, max })),
+        lines: (die) => [dataLabel(seaWeatherLabel({ [axe]: findTableEntry(table.entries, die)[axe].id }, cat))],
+      });
+    }
+    tables.set(DIRECTION_DU_VENT, {
+      label: t('step.windDirection'),
+      die: deDeLaTableTiree(roseDesVents),
+      rows: roseDesVents.entries.map(({ min, max }) => ({ id: String(min), min, max })),
+      lines: (die) => [t(`sv.vent.${findTableEntry(roseDesVents.entries, die).direction}`)],
+    });
+  }
   if (cat['sea-navigation.json']) {
     const cap = rangeesDuChangementDeCap(cat);
     tables.set(CHANGEMENT_DE_CAP, {
@@ -1787,7 +1865,7 @@ const sequenceDeMerParquee = (s: Jeu): boolean => s.suspendedCascades
 
 /**
  * Boucle maritime — appelée par `runTravelDays`/`reprendreLeVoyage` (plan `sea`) et la reprise de nuit.
- * UN JOUR = décompte du compteur d'événement de bord (`decompterLEvenementDeBord`) → la CASCADE du jour (`buildSeaDayCascade`, purpose
+ * UN JOUR = la météo de l'aube (`etapesDeLaMeteo`) → décompte du compteur d'événement de bord (`decompterLEvenementDeBord`) → la CASCADE du jour (`buildSeaDayCascade`, purpose
  * `travelDay` : périls d'auteur, événement de bord, Progression…) → `continueSeaDayAfterCascade` à sa clôture (dénouement
  * du jour + halte/arrivée). La cascade EST le point de reprise (`pendingCascade`/`suspendedCascades`,
  * noyau/cascade.ts).
@@ -1806,14 +1884,20 @@ export function runSeaDay(get: Get, set: Set): void {
     if (sea.fast.pendingFinalize) finalizeFastVoyage(get, set);
     return;
   }
-  // MDG 13 l.164
-  log(get, set, [entreeDeDonnee({ category: 'seaWeather', id: 'seaWeather' }, { nature: 'meteoEnMer', meteo: sea.weather, ventDe: sea.windFrom, cap: sea.heading })]);
-  patchSea(get, set, { debutDuJour: get().gameTime });
-  decompterLEvenementDeBord(get, set);
-  jouerLesEtapesDuJour(get, set, buildSeaDayCascade(get, set));
+  jouerLesEtapesDuJour(get, set, !sea.weather || sea.meteoDue ? etapesDeLaMeteo(get) : ouvrirLaJournee(get, set));
 }
 
-/** Joue les étapes du jour que `buildSeaDayCascade` vient de rendre. Un jour sans étape se clôt sur place ; sinon le
+/** La journée s'ouvre sous sa météo : rend les étapes de son bord. MDG 13 l.164 */
+function ouvrirLaJournee(get: Get, set: Set): BuiltCascadeStep[] {
+  const sea = garanti(get().travelPlan?.sea, METEO_EN_MER, 'traversée en cours');
+  const { weather, windFrom } = meteoDuJour(sea);
+  log(get, set, [entreeDeDonnee({ category: 'seaWeather', id: 'seaWeather' }, { nature: 'meteoEnMer', meteo: weather, ventDe: windFrom, cap: sea.heading })]);
+  patchSea(get, set, { debutDuJour: get().gameTime });
+  decompterLEvenementDeBord(get, set);
+  return buildSeaDayCascade(get, set);
+}
+
+/** Joue les étapes du jour, à partir de sa météo quand elle reste à tirer. Un jour sans étape se clôt sur place ; sinon le
  *  pilote du jour les joue. */
 function jouerLesEtapesDuJour(get: Get, set: Set, steps: BuiltCascadeStep[]): void {
   // Journée sans jet : finalisée comme la cascade le ferait à sa clôture, défaite hors combat comprise.
@@ -1892,7 +1976,7 @@ const isElfSpecies = (species: string | undefined, cat: Catalogue): boolean => g
 function buildSeasicknessSteps(get: Get, set: Set, sea: SeaVoyageState): BuiltCascadeStep[] {
   const { party, catalogue } = get();
   const forces = windForces(catalogue);
-  const badWeather = forces.indexOf(sea.weather.vent) >= forces.indexOf('vent-violent');
+  const badWeather = forces.indexOf(meteoDuJour(sea).weather.vent) >= forces.indexOf('vent-violent');
   const contexte = badWeather ? 'tempeteEnMer' as const : 'premierJourEnMer' as const;
   const bande = (id: string, label: PlayerText, diseaseId: string): BuiltCascadeStep | undefined => {
     const difficulty = difficulteDeContraction(diseaseId, catalogue);
@@ -1991,7 +2075,7 @@ export function continueSeaDayAfterCascade(get: Get, set: Set): void {
   const vessel0 = get().vessel;
   if (vessel0?.waterLitres != null) {
     const souls = shipboardSouls(get()).total;
-    const need = souls * dailyWaterLitres(sea.weather.temperature, get().catalogue);
+    const need = souls * dailyWaterLitres(meteoDuJour(sea).weather.temperature, get().catalogue);
     const left = Math.max(0, vessel0.waterLitres - need);
     set({ vessel: { ...vessel0, waterLitres: left } });
     const coque = navireVise(get())?.coque;
@@ -2039,14 +2123,15 @@ function jouerLaTemperatureDuJour(get: Get, set: Set): void {
   const { travelPlan, catalogue } = get();
   const sea = travelPlan?.sea;
   if (!sea) return;
-  const tdef = temperatureDef(sea.weather.temperature, catalogue);
-  const expCount = seaExposureTestsPerDay(sea.weather.temperature, catalogue);
+  const { temperature } = meteoDuJour(sea).weather;
+  const tdef = temperatureDef(temperature, catalogue);
+  const expCount = seaExposureTestsPerDay(temperature, catalogue);
   if (tdef.exposure && expCount > 0) {
     const { bande, applique } = exposureWaveBand(get().party.filter((h) => !h.dead), {
       route: 'merExposition', volet: tdef.exposure, difficulte: tdef.difficulty ?? DIFFICULTE_PAR_DEFAUT, vagues: expCount,
       stake: stakeRef('voyage', 'voyage-exposition', { values: { chars: exposureFirstFailChars(tdef.exposure) } }, catalogue),
       pont: activeSeaPrecipitation(get), // MDG 13 l.185
-      temperature: sea.weather.temperature, etape: null,
+      temperature, etape: null,
     }, catalogue);
     if (applique.length) tell(get, set, applique);
     if (bande.length) {
@@ -2102,7 +2187,6 @@ export function continueSeaDayAfterExhaustion(get: Get, set: Set, doneSteps?: Ca
   const plan = get().travelPlan;
   if (!plan?.sea) return;
   if (doneSteps) noteSeaLine(get, set, lignesResolues(doneSteps));
-  const rng = battleRng();
   // RELU APRÈS la reprise ci-dessus : `plan` a été capturé AVANT, et son `sea.lines` n'aurait pas
   // porté les conclusions de la fenêtre qui vient de se clore — le recap du jour les perdait.
   const sea = get().travelPlan!.sea!;
@@ -2115,8 +2199,9 @@ export function continueSeaDayAfterExhaustion(get: Get, set: Set, doneSteps?: Ca
   // trajet repart sans.
   const dayEntries = get().travelPlan!.procesVerbal ?? [];
   const hull = plan.vehicle!;
+  const { weather, windFrom } = meteoDuJour(sea);
   const chrome: SeaRecapChrome = {
-    meteo: sea.weather, windFrom: sea.windFrom, heading: sea.heading,
+    meteo: weather, windFrom, heading: sea.heading,
     hullDelta: hull.wounds.current - sea.hullAtDayStart,
     morale: shipMoraleScore(get, hull), manann: vesselManann(get().vessel, get().catalogue).score,
     waterLitres: get().vessel?.waterLitres,
@@ -2124,11 +2209,9 @@ export function continueSeaDayAfterExhaustion(get: Get, set: Set, doneSteps?: Ca
     ...(sea.causeDuJour ? { progression: sea.causeDuJour } : {}),
     ...(sea.panneDuJour ? { panne: sea.panneDuJour } : {}),
   };
-  // Météo du LENDEMAIN, sous les météos imposées au navire.
-  const { weather, windFrom } = meteoDuJour(get, plan.routeId, hull, sea.weather.vent, rng);
   patchSea(get, set, {
     daysAtSea, lines: [],
-    weather, windFrom,
+    meteoDue: true,
     milesToday: 0, effMToday: undefined, modeToday: undefined, sailsDown: false, lighthouseDR: 0, paceToday: undefined, manieursToday: undefined,
     causeDuJour: undefined, panneDuJour: undefined,
     hullAtDayStart: hull.wounds.current,
@@ -2550,7 +2633,8 @@ function voileDuPoursuivant(b: SeaBoarding, cat: Catalogue): number {
  *  d'évasion suit la visibilité du jour (l.364-370). */
 function startSeaPursuit(get: Get, set: Set, b: SeaBoarding): void {
   const sea = get().travelPlan!.sea!;
-  const escapeAt = sea.weather.visibilite === 'degage' ? 100 : sea.weather.visibilite === 'brume' ? 50 : 10;
+  const { visibilite } = meteoDuJour(sea).weather;
+  const escapeAt = visibilite === 'degage' ? 100 : visibilite === 'brume' ? 50 : 10;
   const foeM = garanti(propulsionDuNavire(b.shipRef, undefined, 'maritime', undefined, get().catalogue), b.shipRef, 'propulsion du navire hostile').m;
   patchSea(get, set, {
     crisis: { kind: 'poursuite', label: b.label, distance: Math.floor(escapeAt / 2), escapeAt, foeM, foeSkill: voileDuPoursuivant(b, get().catalogue) },
@@ -3210,12 +3294,9 @@ function trancherLaRelache(get: Get, set: Set, allow: boolean): void {
   // MDG 14 l.187-202
   const des = allow ? desDeLaDesertion(get) : undefined;
   if (des) {
-    const resolue = openSequence(get, set, {
-      title: t('sv.desertion'), purpose: 'test',
-      steps: [garanti(dieStep({
-        id: 'merDesertion', kind: 'merDesertion', worldOwner: true, label: t('sv.desertionSous', { seuil: des.chacunSous }), unite: t('sv.deserteurs'), ...des,
-      }), 'merDesertion', 'dés de la désertion')],
-    });
+    const resolue = ouvrirLEtape(get, set, garanti(dieStep({
+      id: 'merDesertion', kind: 'merDesertion', worldOwner: true, label: t('sv.desertionSous', { seuil: des.chacunSous }), unite: t('sv.deserteurs'), ...des,
+    }), 'merDesertion', 'dés de la désertion'), t('sv.desertion'));
     if (resolue) { finalizePortArrivalTo(get, set, p.to, true); return; } // résolue sur place (I) : l'applier a joué la désertion → accoster maintenant
     // Fenêtre ouverte (M/V), ou pilote arrêté sur un choix : la clôture du slot finalise l'accostage
     // (`dispatchCascadeDone` → `finalizePortArrival`). Interrompu par la défaite : aucun slot, rien à enchaîner.
@@ -3234,14 +3315,11 @@ export function finalizePortArrivalTo(get: Get, set: Set, to: MapPlace, allow: b
   if (accostage.length) log(get, set, accostage);
   const { vessel, catalogue } = get();
   if (vessel && portDuLieu(to, conditionCtxDe(get()))) {
-    const resolue = openSequence(get, set, {
-      title: t('step.seaPortEvent'), icon: 'voyage/ancre', purpose: 'test',
-      steps: [garanti(tableStep({
-        id: EVENEMENT_DE_PORT, kind: EVENEMENT_DE_PORT, worldOwner: true, icon: 'voyage/ancre', label: t('step.seaPortEvent'),
-        table: { tableId: EVENEMENT_DE_PORT, mod: modDeLEvenementDePort(vesselManann(vessel, catalogue).score, catalogue) },
-        stake: stakeRef('voyage', EVENEMENT_DE_PORT, undefined, catalogue), meta: { relache: allow },
-      }), EVENEMENT_DE_PORT, 'tirage de l’événement de port')],
-    });
+    const resolue = ouvrirLEtape(get, set, garanti(tableStep({
+      id: EVENEMENT_DE_PORT, kind: EVENEMENT_DE_PORT, worldOwner: true, icon: 'voyage/ancre', label: t('step.seaPortEvent'),
+      table: { tableId: EVENEMENT_DE_PORT, mod: modDeLEvenementDePort(vesselManann(vessel, catalogue).score, catalogue) },
+      stake: stakeRef('voyage', EVENEMENT_DE_PORT, undefined, catalogue), meta: { relache: allow },
+    }), EVENEMENT_DE_PORT, 'tirage de l’événement de port'), t('step.seaPortEvent'));
     const casc = get().pendingCascade;
     if (!resolue && casc) { set({ pendingCascade: { ...casc, portArrival: { toPlaceId: to.id, allow, evenementTire: true } } }); return; }
   }
@@ -3306,7 +3384,7 @@ export function creerActionsDuVoyageEnMer(get: Get, set: Set) {
 
 /** Les genres d'étape que ce module déclare (table `appliers`). */
 export const GENRES_D_ETAPE = [
-  SEA_BOARD_EVENT_KIND, PROCHAIN_EVENEMENT, PALIER_RAPIDE, EVENEMENT_DE_PORT, DUREE_AVANT_L_EVENEMENT_DE_PORT, CHANGEMENT_DE_CAP,
+  METEO_EN_MER, METEO_QUI_EMPIRE, DIRECTION_DU_VENT, SEA_BOARD_EVENT_KIND, PROCHAIN_EVENEMENT, PALIER_RAPIDE, EVENEMENT_DE_PORT, DUREE_AVANT_L_EVENEMENT_DE_PORT, CHANGEMENT_DE_CAP,
   DIRECTION_DE_LA_DERIVE, CHANCE_D_EMPETREMENT, CHANCE_D_ECHOUAGE, BLESSURES_DE_L_ENTRETIEN, 'equipage-extermination-duree', 'mer-forcer-le-rythme', 'mer-scorbut', 'mer-mal-de-mer',
   TEST_DE_REPARATION_FLUVIALE, DEGATS_DE_REPARATION_FLUVIALE, DUREE_DE_REPARATION_FLUVIALE,
   'mer-tonneau-expose', 'mer-tonneau-contamine', 'mer-epuisement', 'equipage-progression', PANNE_DE_VAPEUR, DUREE_DE_LA_PANNE, REDEMARRAGE, 'mer-fuite-de-vapeur', 'mer-fuite-de-vapeur-degats', 'mer-survitesse',
@@ -3354,6 +3432,13 @@ export const TABLES = {
       resolveBoardEvent(get, set, event, tiree);
       if (etapesPrepareesDavance) pushStep(set, phaseDeProgressionDuJour(), 'travelDay');
       return { applique: [entree], dejaDites: true, ...(etapesPrepareesDavance ? { stopSequence: true as const } : {}) };
+    },
+    [METEO_EN_MER]: () => {},
+    [METEO_QUI_EMPIRE]: () => {},
+    /** Le dernier dé de l'aube : la météo du jour se pose, la journée s'ouvre. MDG 13 l.164, l.250-272 */
+    [DIRECTION_DU_VENT]: (get, set, _step, _hero, ctx) => {
+      patchSea(get, set, { ...meteoTiree(get, ctx.steps), meteoDue: undefined });
+      return { insert: ouvrirLaJournee(get, set) };
     },
     /** Le délai du prochain événement de bord, ce jour compté. MDG 15 l.89 */
     [PROCHAIN_EVENEMENT]: (get, set, step) => {

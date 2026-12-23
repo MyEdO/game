@@ -21,7 +21,7 @@ import { tousLesHerosDeScenario } from '../scenes/test-scenarios/_heros';
 import { emptyScene, type Scene } from './monde/scene';
 import { campaignStart } from '../engine/clock';
 import { allumerLesEtapes } from './reglesDeLaPartie.testkit';
-import { buildSeaPlan, runSeaDay } from './seaVoyageFlow';
+import { runSeaDay } from './seaVoyageFlow';
 import type { CascadeStep } from './pendings';
 import { weatherFromRoll, weatherRef, type Weather } from '../engine/travelStages';
 import { campDuJet, entreeDeDonnee, entreeDeNarration, type EntreeDuJournal } from '../engine/journal';
@@ -54,6 +54,7 @@ import { deDeLaTableTiree } from '../engine/tables';
 import { texteRedige } from '../hote/journal.testkit';
 import { faitsDe } from '../engine/faits';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
+import { planEnMer } from './aubeDeVoyage.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -799,7 +800,7 @@ function prepareJourMaritime(seed: number): void {
     gameTime: 8 * 60, lastUpkeepDay: 0, journal: [],
     vessel: { uid: 'navire-1', vehicleId: 'cogue', morale: { score: 75, lastMoraleWeek: 0, factors: [] } },
   } as never);
-  const plan = buildSeaPlan(get, 'rmer', lieuDeTest('A'), lieuDeTest('B'), carteMer.routes[0], { cadence: 'jourParJour' })!;
+  const plan = planEnMer(get, 'rmer', lieuDeTest('A'), lieuDeTest('B'), carteMer.routes[0], { cadence: 'jourParJour' })!;
   set({ vessel: { ...get().vessel!, daysToEvent: 1 }, travelPlan: plan });
 }
 const ouvreJourMaritime = (seed: number): void => { prepareJourMaritime(seed); runSeaDay(get, set); };

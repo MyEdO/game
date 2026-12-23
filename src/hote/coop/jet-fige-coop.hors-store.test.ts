@@ -33,9 +33,10 @@ import { appliquerLInstantane, instantaneDeLaCoop } from '../../noyau/coop';
 import { etatInitialDuJeu, type BattleState, type Jeu } from '../../noyau/etat';
 import type { Combatant, Weapon } from '../../engine/types';
 import { blessuresSurLeProfil, blessuresDeBase } from '../../engine/combattantDeTest.testkit';
-import { buildSeaPlan } from '../../noyau/seaVoyageFlow';
+
 import { MINUTES_PER_DAY } from '../../engine/clock';
 import { lieuDeTest } from '../../engine/lieuDeTest.testkit';
+import { planEnMer } from '../../noyau/aubeDeVoyage.testkit';
 
 const sorcierDeTest = () => herosDeScenario(idsDeTest, 'sorcier');
 
@@ -119,7 +120,7 @@ describe('Test opposé à jet figé en coop : masqué chez l’invité avant sa 
         uid: 'navire-1', vehicleId: 'cogue', morale: { score: 75, lastMoraleWeek: 0, factors: [] },
         meteosImposees: [{ label: 'Brouillard', jusqua: MINUTES_PER_DAY, meteo: { visibilite: { id: 'brouillard' } } }],
       } });
-      const plan = buildSeaPlan(banc.getState, 'route', lieuDeTest('a'), lieuDeTest('b'), { km: 100, seaHeading: 'est' })!;
+      const plan = planEnMer(banc.getState, 'route', lieuDeTest('a'), lieuDeTest('b'), { km: 100, seaHeading: 'est' })!;
       banc.setState({ travelPlan: { ...plan, interrupted: true } });
     }
     const { guest, chezLInvite } = table(banc, 'h');

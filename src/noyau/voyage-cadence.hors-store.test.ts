@@ -5,8 +5,8 @@ import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { avecLeCalendrierDeFixture } from '../engine/profilsDeVoyageDeTest.testkit';
 import { etatInitialDuJeu } from './etat';
 import { tousLesHerosDeScenario } from '../scenes/test-scenarios/_heros';
-import { buildSeaPlan, runSeaDay } from './seaVoyageFlow';
-import { buildRiverPlan, runRiverDays } from './riverVoyageFlow';
+import { runSeaDay } from './seaVoyageFlow';
+import { runRiverDays } from './riverVoyageFlow';
 import { seedBattleRng } from './battleRng';
 import { collectionDuCatalogue } from '../data/schemas/catalogue/catalogue';
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
@@ -22,6 +22,7 @@ import type { CascadeStep } from './pendings';
 import { fixtureText } from '../i18n/fixtureText';
 import { avecLaPosition } from './compagnies';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
+import { planEnMer, planDeDescente } from './aubeDeVoyage.testkit';
 
 let banc: Banc;
 // La saison du jour de mer se lit au calendrier de fixture : l'époque y tombe au printemps.
@@ -150,7 +151,7 @@ describe('traversée COMMANDÉE (mer) — routine auto-résolue, PV du jour, auc
   });
 
   it('le rôle, la Compétence et le succès à zéro DR au PV viennent du catalogue du voyage', () => {
-    const plan = buildSeaPlan(get, 'r1', lieuDeTest('A'), lieuDeTest('B'), seaMap.routes[0])!;
+    const plan = planEnMer(get, 'r1', lieuDeTest('A'), lieuDeTest('B'), seaMap.routes[0])!;
     const catalogue = get().catalogue;
     const catalogues = [false, true, false].map((variante) => catalogueDeTest({
       ...livreDe(catalogue),
@@ -230,7 +231,7 @@ describe('interruptions (mer) — la route commandée NE muselle PAS les crises'
   beforeEach(freshSea);
 
   it('une Poursuite en cours force la cascade INTERACTIVE même en route COMMANDÉE (jamais auto-résolue)', () => {
-    const plan = buildSeaPlan(get, 'r1', lieuDeTest('A'), lieuDeTest('B'), seaMap.routes[0], { cadence: 'commande' })!;
+    const plan = planEnMer(get, 'r1', lieuDeTest('A'), lieuDeTest('B'), seaMap.routes[0], { cadence: 'commande' })!;
     plan.sea!.crisis = { kind: 'poursuite', label: 'Nef corsaire', distance: 5, escapeAt: 100, foeM: 5, foeSkill: 50 };
     set({ travelPlan: plan } as never);
     runSeaDay(get, set);
@@ -275,12 +276,12 @@ describe('descente FLUVIALE COMMANDÉE (#91) — routine sans modale par jet', (
     seedBattleRng(7);
     const g = get();
     g.fixerLeGroupe(riverCrew());
-    g.chargerLeProjet({ scenes: [quai('quai-a', 'Grünburg'), quai('quai-b', 'Altdorf')], entryId: 'quai-a', worldMap: riverMap(45), projet: null });
+    g.chargerLeProjet({ scenes: [quai('quai-a', 'Grünburg'), quai('quai-b', 'Altdorf')], entryId: 'quai-a', worldMap: riverMap(90), projet: null });
     set({ money: { gold: 500, silver: 0, brass: 0 }, travelPlan: null, pendingRest: null, pendingCascade: null, travelRecap: null, journal: [], net: { ...get().net, mode: 'local' } } as never);
   });
 
   it('une journée de routine s’auto-résout d’un bloc (aucun pendingCascade) et enchaîne la halte', () => {
-    const plan = buildRiverPlan(get, 'r-reik', lieuDeTest('A'), lieuDeTest('B'), get().worldMap!.routes[0], 'barge-fluviale', { cadence: 'commande' })!;
+    const plan = planDeDescente(get, 'r-reik', lieuDeTest('A'), lieuDeTest('B'), get().worldMap!.routes[0], 'barge-fluviale', { cadence: 'commande' })!;
     expect(plan.orders!.cadence).toBe('commande');
     set({ travelPlan: plan } as never);
     runRiverDays(get, set);
@@ -290,7 +291,7 @@ describe('descente FLUVIALE COMMANDÉE (#91) — routine sans modale par jet', (
   });
 
   it('en JOUR-PAR-JOUR la même journée ouvre la cascade influençable (comportement historique)', () => {
-    const plan = buildRiverPlan(get, 'r-reik', lieuDeTest('A'), lieuDeTest('B'), get().worldMap!.routes[0], 'barge-fluviale', { cadence: 'jourParJour' })!;
+    const plan = planDeDescente(get, 'r-reik', lieuDeTest('A'), lieuDeTest('B'), get().worldMap!.routes[0], 'barge-fluviale', { cadence: 'jourParJour' })!;
     set({ travelPlan: plan } as never);
     runRiverDays(get, set);
     expect(get().pendingCascade).toBeTruthy();
@@ -299,7 +300,7 @@ describe('descente FLUVIALE COMMANDÉE (#91) — routine sans modale par jet', (
 
   it('#351 : un péril-à-choix (Barrage) injecté en cadence COMMANDÉE bascule le jour en INTERACTIF (pas de résolution silencieuse)', () => {
     const routeWithPeril = { ...get().worldMap!.routes[0], riverPerils: [{ perilId: 'barrage', chancePct: 100 }] };
-    const plan = buildRiverPlan(get, 'r-reik', lieuDeTest('A'), lieuDeTest('B'), routeWithPeril, 'barge-fluviale', { cadence: 'commande' })!;
+    const plan = planDeDescente(get, 'r-reik', lieuDeTest('A'), lieuDeTest('B'), routeWithPeril, 'barge-fluviale', { cadence: 'commande' })!;
     set({ travelPlan: plan, worldMap: { ...get().worldMap!, routes: [routeWithPeril] } } as never);
     runRiverDays(get, set);
     // Le pilote du jour s'arrête sur le choix sans défaut (`cascade.runCascadeImmediate`) : la fenêtre
@@ -324,12 +325,12 @@ describe('DEFAULT_VOYAGE_ORDERS — source unique du défaut de cadence (mer ⇄
   });
 
   it('buildRiverPlan sans cadence → DEFAULT_VOYAGE_ORDERS (aucun littéral en dur)', () => {
-    const plan = buildRiverPlan(get, 'r-reik', lieuDeTest('A'), lieuDeTest('B'), get().worldMap!.routes[0], 'barge-fluviale')!;
+    const plan = planDeDescente(get, 'r-reik', lieuDeTest('A'), lieuDeTest('B'), get().worldMap!.routes[0], 'barge-fluviale')!;
     expect(plan.orders).toEqual(DEFAULT_VOYAGE_ORDERS);
   });
 
   it('fixerLaCadence rebâtit les ordres depuis DEFAULT_VOYAGE_ORDERS quand le plan n’en portait pas', () => {
-    const plan = buildRiverPlan(get, 'r-reik', lieuDeTest('A'), lieuDeTest('B'), get().worldMap!.routes[0], 'barge-fluviale')!;
+    const plan = planDeDescente(get, 'r-reik', lieuDeTest('A'), lieuDeTest('B'), get().worldMap!.routes[0], 'barge-fluviale')!;
     set({ travelPlan: { ...plan, orders: undefined } } as never);
     get().fixerLaCadence('commande');
     expect(get().travelPlan!.orders).toEqual({ ...DEFAULT_VOYAGE_ORDERS, cadence: 'commande' });

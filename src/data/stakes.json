@@ -1834,6 +1834,40 @@
     }
   },
   {
+    "id": "mer-meteo",
+    "type": "stakes",
+    "label": "Météo de la journée en mer",
+    "cascade": "voyage",
+    "template": "Le temps de la journée : les Précipitations pèsent sur les Tests du pont, la Température sur l'eau bue et l'Exposition, la Visibilité sur les Tests de vue, le vent sur la vitesse du navire.",
+    "form": "descripteur",
+    "rule": {
+      "id": "meteo-en-mer",
+      "type": "regle"
+    },
+    "source": {
+      "book": "mer-des-griffes",
+      "page": 106,
+      "note": "MDG 13 l.164-182 (tableau), l.246-272 (vents)"
+    }
+  },
+  {
+    "id": "fleuve-vent",
+    "type": "stakes",
+    "label": "Vent sur le fleuve",
+    "cascade": "voyage",
+    "template": "Le vent de la descente : sa force et sa direction pressent ou retardent le bateau, l'obligent à louvoyer ou le font dériver.",
+    "form": "descripteur",
+    "rule": {
+      "id": "vent-fluvial",
+      "type": "regle"
+    },
+    "source": {
+      "book": "mort-sur-le-reik-compagnon",
+      "page": 28,
+      "note": "MSRC 7 l.21-41"
+    }
+  },
+  {
     "id": "mer-evenement-de-bord",
     "type": "stakes",
     "label": "Événement de bord",

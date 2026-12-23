@@ -3012,6 +3012,32 @@
     ]
   },
   {
+    "id": "vent-fluvial",
+    "type": "regles",
+    "label": "Vent sur le fleuve",
+    "descRef": {
+      "book": "mort-sur-le-reik-compagnon",
+      "ch": "07",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "conditions-meteorologiques",
+          "secOcc": 1,
+          "b0": 0,
+          "finSec": "tableau-des-vents",
+          "finSecOcc": 1,
+          "b1": 0,
+          "sum": "ac11352b5f25ff6e"
+        }
+      ]
+    },
+    "source": {
+      "book": "mort-sur-le-reik-compagnon",
+      "page": 28,
+      "note": "MSRC 7 l.21-33"
+    }
+  },
+  {
     "id": "navigation-derive",
     "type": "regles",
     "label": "Navigation — Dérive",
@@ -5147,6 +5173,32 @@
       "book": "ennemi-dans-l-ombre-compagnon",
       "page": 35,
       "note": "EDOC 8 l.182-184"
+    }
+  },
+  {
+    "id": "meteo-en-mer",
+    "type": "regles",
+    "label": "Météo en mer",
+    "descRef": {
+      "book": "mer-des-griffes",
+      "ch": "13",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "meteo",
+          "secOcc": 1,
+          "b0": 0,
+          "finSec": "meteo-de-la-mer-des-griffes",
+          "finSecOcc": 1,
+          "b1": 0,
+          "sum": "25c98dcb10694d14"
+        }
+      ]
+    },
+    "source": {
+      "book": "mer-des-griffes",
+      "page": 106,
+      "note": "MDG 13 l.164-182"
     }
   },
   {

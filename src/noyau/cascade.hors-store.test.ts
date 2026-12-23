@@ -19,7 +19,7 @@ import {
   setClotureDeCascade,
   compteurDeSequence,
 } from './cascade';
-import { buildSeaPlan } from './seaVoyageFlow';
+
 import { monoStep, displayStep, buildBand } from './rollSeam';
 import { type BuiltCascadeStep } from './stepBrand';
 import { spyApplier, TESTE_DE_TEST } from './cascade.testkit';
@@ -39,6 +39,7 @@ import { drFixe, verdictFixe } from '../engine/tests.testkit';
 import { emptyScene } from './monde/scene';
 import { ficheDuPnjDeScene } from './monde/sceneNpc';
 import { nomDe } from '../engine/nom';
+import { planEnMer } from './aubeDeVoyage.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -739,7 +740,7 @@ describe('reprise du pilote immédiat : le contexte de lancement voyage avec la 
     g().ensemencerLeTirage(5);
     const h = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'Brawn', seed: 1 });
     s({ party: [h], vessel: { uid: 'navire-1', vehicleId: 'cogue', morale: { score: 75, lastMoraleWeek: 0, factors: [] } } });
-    s({ travelPlan: buildSeaPlan(g, 'r1', lieuDeTest('A'), lieuDeTest('B'), { km: 550, seaHeading: 'est' }, { cadence: 'commande' })! });
+    s({ travelPlan: planEnMer(g, 'r1', lieuDeTest('A'), lieuDeTest('B'), { km: 550, seaHeading: 'est' }, { cadence: 'commande' })! });
     return h;
   };
   const bande = (h: Combatant, label: string) => buildBand(g, { id: `bande-${label}`, kind: cleDeFixture('repriseNeutre'), label: fixtureText(label), difficulty: 'intermediaire', porteurs: [{ actor: h, ligne }] })!;

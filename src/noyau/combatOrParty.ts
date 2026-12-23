@@ -57,7 +57,7 @@ export function seaMagicContext(state: Jeu): { atSea: boolean; wind: string | un
   const vessel = state.vessel;
   const boarding = !!state.battle?.combatants.some((c) => estLeNavireDeCampagne(c, vessel));
   const atSea = state.travelPlan?.mode === 'mer' || boarding;
-  return { atSea, wind: atSea ? state.travelPlan?.sea?.weather.vent : undefined };
+  return { atSea, wind: atSea ? state.travelPlan?.sea?.weather?.vent : undefined };
 }
 
 /** Modificateur COURANT des Vents Tourbillonnants (LDB 46 l.179-190, option `vents-tourbillonnants`), lu par le jet

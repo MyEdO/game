@@ -1,12 +1,9 @@
 /** MSRC 07 l.11-17/21-41/72-105/119-166 */
 import type { RiverWindDirId } from '../data/schemas/defs/river-navigation';
-import { deDeLaTableTiree, findTableEntry } from './tables';
-import { basculesDeForce } from './forceDuVent';
 import { refLabel } from '../data/schemas/catalogue/libelles';
 import { memoParIdentite } from '../lib/memoParIdentite';
 import { garanti } from '../lib/garanti';
 import { entreeDe, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
-import { d10, rollDice, type RNG } from './dice';
 import { bonus } from './characteristics';
 import { hasSkillAdvance } from './skills';
 import type { Combatant, Difficulty, LigneDeDR } from './types';
@@ -43,26 +40,6 @@ export const riverForceLabel = (id: string, cat: Catalogue): string =>
   garanti(navigationFluviale(cat).windForces.entries.find((f) => f.id === id), id, 'force du vent fluvial').label;
 
 // ── Vent (l.21-41) ───────────────────────────────────────────────────────────────────────────────
-
-/** MSRC 07 l.21-33 */
-export function rollRiverWind(rng: RNG, cat: Catalogue): { force: string; dir: RiverWindDirId } {
-  const { windForces, windDirections } = navigationFluviale(cat);
-  return {
-    force: findTableEntry(windForces.entries, rollDice(deDeLaTableTiree(windForces), rng)).id,
-    dir: findTableEntry(windDirections.entries, rollDice(deDeLaTableTiree(windDirections), rng)).id,
-  };
-}
-
-/** MSRC 07 l.21 */
-export function tickRiverWind(current: string, rng: RNG, cat: Catalogue): string {
-  return basculesDeForce(riverForces(cat), current, navigationFluviale(cat).windTickThreshold, 1, () => d10(rng));
-}
-
-/** MSRC 07 l.21 */
-export function tickRiverWindDay(current: string, rng: RNG, cat: Catalogue): string {
-  const { windTickThreshold, windTicksPerDay } = navigationFluviale(cat);
-  return basculesDeForce(riverForces(cat), current, windTickThreshold, windTicksPerDay, () => d10(rng));
-}
 
 /** MSRC 07 l.29-41 */
 export function riverWindEffect(force: string, dir: RiverWindDirId, cat: Catalogue): RiverWindEffect {

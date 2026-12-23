@@ -36,10 +36,10 @@ import { createHero } from '../engine/character';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { shipSizeOfLength } from '../engine/shipBuild';
 import {
-  tickRiverWind, riverWindEffect, navBaseDifficulty, tackDifficulty, driftPctOfSpeed, navPenaltyMods,
+  riverForces, riverWindEffect, navBaseDifficulty, tackDifficulty, driftPctOfSpeed, navPenaltyMods,
   capsizeRightDifficulty, capsizeRightCumulative,
 } from '../engine/riverNavigation';
-import { tickWindForce, tickWindForceDay, windEffect } from '../engine/seaWeather';
+import { meteoDeMer, windEffect, windForces } from '../engine/seaWeather';
 import { schema as seaWeatherSchema } from '../data/schemas/defs/sea-weather';
 import { overloadMaxEnc, offerPricePct } from '../engine/seaVoyage';
 import { minCargoEnc, partialSurchargePct, rollMerchantSkill, rollWineQuality } from '../engine/landCargo';
@@ -295,7 +295,7 @@ describe('#1692 — les vues DÉRIVÉES d’un dataset suivent son édition', ()
     expect(riverWindEffect('calme', 'arriere', avantEdition)).toEqual({ derive: true });
     expect(riverWindEffect('tres-fort', 'cote', avantEdition)).toEqual({ risqueDeChavirage: true });
     expect(riverWindEffect('tres-fort', 'contraire', avantEdition)).toEqual({ pourcentage: -25, risqueDeGreement: true });
-    expect(tickRiverWind(calme.id, deFixe(1), avantEdition)).toBe(second.id);
+    expect(riverForces(avantEdition).slice(0, 2)).toEqual([calme.id, second.id]);
     setObjectDataset('riverNavigation', {
       ...fiche,
       windForces: { ...fiche.windForces, entries: fiche.windForces.entries.map((f, i) => (i === 1 ? { ...f, id: 'brise-qc' } : f)) },
@@ -304,7 +304,7 @@ describe('#1692 — les vues DÉRIVÉES d’un dataset suivent son édition', ()
     });
     banc.recomposerSurLaBase();
     const cat = catalogueDuProcessus();
-    expect(tickRiverWind(calme.id, deFixe(1), cat)).toBe('brise-qc');
+    expect(riverForces(cat).slice(0, 2)).toEqual([calme.id, 'brise-qc']);
     expect(riverWindEffect('brise-qc', 'arriere', cat)).toEqual(second.effet.arriere);
     expect(navBaseDifficulty(cat)).toBe('difficile');
     expect(tackDifficulty(cat)).toBe('difficile');
@@ -314,13 +314,13 @@ describe('#1692 — les vues DÉRIVÉES d’un dataset suivent son édition', ()
     expect(capsizeRightCumulative(cat)).toBe(-15);
   });
 
-  it('les vents de mer ÉDITÉS : `tickWindForce` passe au cran NEUF, `windEffect` lit sa rangée', () => {
+  it('les vents de mer ÉDITÉS : `windForces` sert l’échelle NEUVE, `windEffect` lit sa rangée', () => {
     const fiche = structuredClone(datasetObject('seaWeather'));
     const [calme, second] = fiche.vents;
-    expect(tickWindForce(calme.id, deFixe(1), catalogueDuProcessus())).toBe(second.id);
+    expect(windForces(catalogueDuProcessus()).slice(0, 2)).toEqual([calme.id, second.id]);
     setObjectDataset('seaWeather', { ...fiche, vents: fiche.vents.map((v, i) => (i === 1 ? { ...v, id: 'brise-mer-qc' } : v)) });
     banc.recomposerSurLaBase();
-    expect(tickWindForce(calme.id, deFixe(1), catalogueDuProcessus())).toBe('brise-mer-qc');
+    expect(windForces(catalogueDuProcessus()).slice(0, 2)).toEqual([calme.id, 'brise-mer-qc']);
     expect(windEffect('brise-mer-qc', 'arriere', 'none', catalogueDuProcessus())).toEqual(second.effet.arriere);
     expect(windEffect('brise-mer-qc', 'arriere', 'clinfoc', catalogueDuProcessus()).pctSail).toBe(second.effetClinfoc.arriere.pctSail);
   });
@@ -335,17 +335,16 @@ describe('#1692 — les vues DÉRIVÉES d’un dataset suivent son édition', ()
     expect(parserSousCatalogue(seaWeatherSchema, { ...fiche, vents }, catalogueDuProcessus()).success).toBe(true);
     setObjectDataset('seaWeather', { ...fiche, vents });
     banc.recomposerSurLaBase();
-    expect(tickWindForce(calme.id, deFixe(1), catalogueDuProcessus())).toBe('risee-qc');
+    expect(windForces(catalogueDuProcessus()).slice(0, 2)).toEqual([calme.id, 'risee-qc']);
     expect(windEffect('risee-qc', 'face', 'none', catalogueDuProcessus())).toEqual(second.effet.face);
   });
 
-  it('la mise à jour du vent de mer ÉDITÉE : `tickWindForceDay` lit le seuil et le nombre de tirages NEUFS', () => {
+  it('la mise à jour du vent de mer ÉDITÉE : `meteoDeMer` sert le seuil et le nombre de tirages NEUFS', () => {
     const fiche = structuredClone(datasetObject('seaWeather'));
-    const [calme, second] = fiche.vents;
-    expect(tickWindForceDay(calme.id, deFixe(2), catalogueDuProcessus())).toBe(calme.id);
+    expect(meteoDeMer(catalogueDuProcessus())).toMatchObject({ windTickThreshold: 1, windTicksPerDay: 4 });
     setObjectDataset('seaWeather', { ...fiche, windTickThreshold: 2, windTicksPerDay: 1 });
     banc.recomposerSurLaBase();
-    expect(tickWindForceDay(calme.id, deFixe(2), catalogueDuProcessus())).toBe(second.id);
+    expect(meteoDeMer(catalogueDuProcessus())).toMatchObject({ windTickThreshold: 2, windTicksPerDay: 1 });
   });
 
   it('la fiche Disponibilité & Troc ÉDITÉE : `rollAvailability`, `barterRatio` et `colonneDeLaTaille` la lisent', () => {

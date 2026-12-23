@@ -41,8 +41,8 @@ function monter(graine: number): Banc {
   });
 }
 
-/** Le délai de l'événement de bord à sept jours, l'événement à la « Navigation ordinaire ». */
-const POSES: Record<string, number> = { 'mer-evenement-prochain': 7, 'mer-evenement-de-bord': 60 };
+/** Un temps navigable qui dure, le délai de l'événement de bord à sept jours, l'événement à la « Navigation ordinaire ». */
+const POSES: Record<string, number> = { 'mer-meteo': 3, 'vent-variable': 0, 'mer-evenement-prochain': 7, 'mer-evenement-de-bord': 60 };
 
 function jouerLesTests(banc: Banc) {
   return draineCascade(banc.getState, 200, (etape) => POSES[etape.kind] ?? 1);
@@ -80,6 +80,7 @@ it.each([
   expect(get().pendingShoreLeave?.to.id).toBe('B');
   get().ensemencerLeTirage(3);
   get().fenetreChoisir('relacheATerre', 'accorder', false);
+  jouerLesTests(banc);
   expect(positionDuGroupe(get())?.lieu).toBe('B');
   expect(get().vessel?.escale).toBe('B');
   expect(get().vessel?.daysToEvent).toBe(3);

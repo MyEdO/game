@@ -24,6 +24,7 @@ import { fretDuLieu } from './etatsDesLieux';
 import { refusDOpDuMonde } from './opsDuMonde';
 import { runFlow } from './combatEffects';
 import { avanceEtapeCascade } from './cascade.testkit';
+import { attendreLEvenementDePort, tirerLEvenementDePort } from './evenementDePort.testkit';
 import { clore, confirmerLeTestDuFlow } from './interlude.testkit';
 import { idDeFixtureSousCatalogue } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { reglageDuChoixDeFenetre } from './choixDeFenetre';
@@ -462,6 +463,8 @@ describe('le Port vacant n’est pas un Port en mer (Lustria 86 l.30 ; MDG 15 l.
     openPortAt(banc.getState, banc.setState, ici(banc));
     const relache = banc.getState().pendingShoreLeave?.to.id ?? null;
     if (relache) banc.getState().fenetreChoisir('relacheATerre', 'accorder', false);
+    tirerLEvenementDePort(banc.getState);
+    if (banc.getState().scheduledEffects.length) attendreLEvenementDePort(banc.getState);
     return [relache, evenementDePort(banc), banc.getState().vessel?.escale];
   };
 

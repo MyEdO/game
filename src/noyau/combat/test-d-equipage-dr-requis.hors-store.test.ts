@@ -8,13 +8,14 @@ import { vehiculeDuLivreDeTest } from '../navireDuLivreDeTest.testkit';
 import { emptyScene } from '../monde/scene';
 import { seedBattleRng } from '../battleRng';
 import { ouvrirLeTestDEquipage } from '../navireOps';
-import { buildSeaPlan } from '../seaVoyageFlow';
+
 import { stakeRef } from '../../data/schemas/catalogue/enjeuDeCascade';
 import { drFixe, verdictFixe } from '../../engine/tests.testkit';
 import { lieuDeTest } from '../../engine/lieuDeTest.testkit';
 import { avecLaPosition } from '../compagnies';
 import type { Flow } from '../../data/schemas/defs-scenes/effets';
 import type { WorldMap } from '../worldMap';
+import { planEnMer } from '../aubeDeVoyage.testkit';
 
 /** Le rôle, le type de Test d'équipage, l'enjeu et le navire de la fixture. */
 const ROLE = 'role-de-l-equipage-de-test';
@@ -59,7 +60,7 @@ const drapeau = (flag: string): Flow => ({ kind: 'effet', effet: { type: 'setFla
 /** Ouvre le Test d'équipage de la fixture, DR `bonusSL` accordé, chaque rangée réussie à DR `dr`, et le valide : rend
  *  le DR exigé de l'étape et les drapeaux posés par la branche jouée. */
 function jouer(requireSL: number | undefined, dr: number, bonusSL?: number) {
-  set({ travelPlan: buildSeaPlan(get, 'r1', lieuDeTest('A'), lieuDeTest('B'), seaMap.routes[0])! } as never);
+  set({ travelPlan: planEnMer(get, 'r1', lieuDeTest('A'), lieuDeTest('B'), seaMap.routes[0])! } as never);
   const test = { crewTestType: TYPE, stake: stakeRef('voyage', ENJEU, undefined, get().catalogue), ...(requireSL ? { requireSL } : {}), ...(bonusSL ? { bonusSL } : {}) };
   expect(ouvrirLeTestDEquipage(get, set, { kind: 'test', test, reussite: drapeau('ok'), echec: drapeau('ko') } as never, 'DR exigé')).toBe(true);
   const p = get().pendingCascade!;
