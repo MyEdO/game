@@ -26,6 +26,7 @@ import {
   contourRecule,
   dansLeContour,
   enveloppeConvexe,
+  reculAuNoeud,
   seCoupent,
 } from '../../../geometry/contour';
 import { sceneMetresPerTile } from '../../../geometry/grid';
@@ -36,7 +37,6 @@ import { inMapBounds } from '../zones';
 import { partsDesCases, type PartsDesCases } from './partsDesCases';
 import { hauteurDeLApparence, structureAppearance } from './structures';
 import { gpToWorld, polyNormal } from './worldTris';
-import { reculAuNoeud } from '../piecesDeToit';
 
 type Point = { readonly x: number; readonly y: number };
 type CaseDuPlan = { x: number; y: number };

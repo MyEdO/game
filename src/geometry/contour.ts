@@ -422,3 +422,8 @@ export function cordeDuDisque(centre: Sommet, rayon: number, a: Sommet, b: Somme
   const debut = Math.max(0, milieu - Math.sqrt(demi2)), fin = Math.min(1, milieu + Math.sqrt(demi2));
   return fin > debut ? [[debut, fin]] : [];
 }
+
+/** Le recul (cases, en plan) d'une arête à un nœud, quand elle y fait l'angle `angle` (radians, en plan) avec la plus
+ *  proche des lignes de toit qui y aboutissent : ce dont sa pose, large de `demi` de chaque côté, y déborderait sur le
+ *  pan de la voisine ; nul passé l'angle droit. */
+export const reculAuNoeud = (angle: number, demi: number): number => (angle >= Math.PI / 2 - 1e-6 ? 0 : demi / Math.tan(angle));
