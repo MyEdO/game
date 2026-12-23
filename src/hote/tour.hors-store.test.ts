@@ -25,7 +25,7 @@ import { jouerLeCombat } from './combat';
 import { ouvrirLaPartieJoueur } from './joueurDeCampagne';
 import { compagniesDeLaRencontre, type PartieDeCampagne } from './partieDeCampagne';
 import { BIBLIOTHEQUE } from '../data/_racines-vivantes.generated';
-import { GUILDE, LIGUE, LIVRE_DES_FACTIONS } from '../engine/factionsDeTest.testkit';
+import { FACTIONS_DU_BANC, GUILDE, LIGUE } from '../engine/factionsDeTest.testkit';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { tenantDe } from '../engine/factions';
 import { buildScene } from '../noyau/mapSpec';
@@ -67,7 +67,7 @@ const carte = (): WorldMap => ({
 let bibliotheque: ReturnType<typeof bibliothequeDeLHote>;
 beforeAll(() => {
   bibliotheque = bibliothequeDeLHote();
-  remplacerLaBibliotheque({ ...BIBLIOTHEQUE, ...LIVRE_DES_FACTIONS });
+  remplacerLaBibliotheque({ ...BIBLIOTHEQUE, 'factions.json': FACTIONS_DU_BANC });
 });
 afterAll(() => remplacerLaBibliotheque(bibliotheque));
 
