@@ -227,7 +227,7 @@ import { ouvrirLeRepos, placesOfKind, refusDuRepos, refusDuReposClos, sceneLieu 
 import { recueillirLesRumeurs, refusDesRumeurs } from './innFlow';
 import { refusDuMarche } from './landMarketFlow';
 import { refusDuPort } from './portFlow';
-import { ouvrirLActiviteConfiee, refusDeConfier, refusDeLInterlude } from './interludeFlow';
+import { ouvrirLeTravailPaye, refusDeConfier, refusDeLInterlude } from './interludeFlow';
 import { fautesDeLActiviteConfiee } from './verdictsDInterlude';
 import { entrepriseDe, entrepriseDuHeros } from './entreprises';
 import { refusDeQuitterLaScene } from './entreeEnScene';
@@ -479,10 +479,20 @@ export function drainPendingLog(get: Get, set: SetFn): CombatEvent[] {
   return q.map((e) => ev('detail', e.entree, e.cid));
 }
 
-/** Pousse les entrées d'un émetteur profond dans la file différée : SEUL écrivain de `pendingLogQueue`, que
- *  `drainPendingLog` vide. */
+/** Pousse les entrées d'un émetteur profond dans la file différée : SEUL à y ajouter ;
+ *  `drainPendingLog` et `entreesDe` les en sortent. */
 export function enfilerAuJournal(get: Get, set: SetFn, entrees: readonly EntreeDuJournal[], cid: string): void {
   if (entrees.length) set({ pendingLogQueue: [...get().pendingLogQueue, ...entrees.map((entree) => ({ entree, cid }))] });
+}
+
+/** Joue `jouer` et rend ses entrées, celles qu'il a mises en file comprises ; les entrées déjà en file y attendent toujours
+ *  leur émetteur, à leur rang. */
+export function entreesDe(get: Get, set: SetFn, jouer: () => readonly EntreeDuJournal[]): EntreeDuJournal[] {
+  const enAttente = new Set(get().pendingLogQueue);
+  const rendues = jouer();
+  const file = get().pendingLogQueue;
+  set({ pendingLogQueue: file.filter((e) => enAttente.has(e)) });
+  return [...rendues, ...file.filter((e) => !enAttente.has(e)).map((e) => e.entree)];
 }
 
 /** Pousse une ÉTAPE de séquence de combat déjà MINTÉE (`BuiltCascadeStep` — un constructeur de la
@@ -1057,6 +1067,7 @@ function pousserUnDeDuMonde(get: Get, set: SetFn, kind: 'operationsDuMondeDe' | 
     spec: demande.spec,
     worldOwner: true,
     ...(demande.unite ? { unite: demande.unite } : {}),
+    ...(demande.auMJ ? { auMJ: demande.auMJ } : {}),
     meta: { ...(porteurId === undefined ? {} : metaDesVoyageurs(voyageursDuHeros(get(), porteurId))), ...meta, differeLaSuite: true, opsDeCle: demande.cle, ...(groupe ? { opsDeGroupe: groupe } : {}) },
   }, accueilDuMonde);
 }
@@ -3561,10 +3572,21 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
       const refus = EFFECT_HANDLERS.confierUneActivite.refusDOuverture(e, env.get(), env.porteurId);
       if (refus) return void env.get().ecrireAuJournal(entreeDeRefus(refus));
       const employeur = env.porteurId ?? garanti(meneurDuMonde(env.get()), e.type, 'meneur du groupe').id;
-      ouvrirLActiviteConfiee(env.get, env.set, e, employeur, dataLabel(env.label, t('eff.titreDeFlux')));
+      ouvrirLeTravailPaye(env.get, env.set, e, employeur, dataLabel(env.label, t('eff.titreDeFlux')));
     },
     refs: (e, { catalogue = catalogueDuProcessus() }) =>
       fautesDeLActiviteConfiee(e, catalogue).map((faute) => ({ level: 'error', message: `Activité confiée « ${e.activite.id} » : ${faute}` })),
+  },
+  seFaireAider: {
+    group: 'Temps & repos', label: libelleEffet('seFaireAider'), icon: 'temps/calendrier',
+    make: (cat) => ({ type: 'seFaireAider', carriere: { id: premierOffert(collectionDuCatalogue('careers', cat), 'Carrière semée par un effet neuf') }, aide: { kind: 'sequence', etapes: [] } }),
+    refusDOuverture: (_e, s) => (s.interlude ? null : { motif: 'horsDInterlude' }),
+    apply: (e, env) => {
+      const refus = EFFECT_HANDLERS.seFaireAider.refusDOuverture(e, env.get(), env.porteurId);
+      if (refus) return void env.get().ecrireAuJournal(entreeDeRefus(refus));
+      const employeur = env.porteurId ?? garanti(meneurDuMonde(env.get()), e.type, 'meneur du groupe').id;
+      ouvrirLeTravailPaye(env.get, env.set, e, employeur, dataLabel(env.label, t('eff.titreDeFlux')));
+    },
   },
   setTime: {
     group: 'Temps & repos', label: libelleEffet('setTime'), icon: 'temps/heure',
