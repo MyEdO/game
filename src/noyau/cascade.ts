@@ -585,7 +585,7 @@ export function clampStepAmount(q: NonNullable<CascadeStep['quantity']>, n: numb
  * (la ligne n'a alors qu'une lecture, comme avant). PURE.
  */
 export function secondReadOf(second: CascadeSecondRead | undefined, result: CascadeRoll | null | undefined):
-{ label: string; target: number; base?: number; difficulty?: Difficulty; roll: number; sl: number; success: boolean } | undefined {
+{ label: string; target: number; base?: number; difficulty?: Difficulty; roll: number; sl: number; success: boolean; sansDe?: true } | undefined {
   if (!second || !result) return undefined;
   const b = evaluateCombinedTest(result.roll, cibleBrute(result), cibleDe(second)).b;
   return {
@@ -596,6 +596,7 @@ export function secondReadOf(second: CascadeSecondRead | undefined, result: Casc
     roll: result.roll,
     sl: b.sl,
     success: b.success,
+    ...(result.sansDe && b.success ? { sansDe: true as const } : {}),
   };
 }
 

@@ -614,6 +614,8 @@ export const fr = {
   // Le palier Stupéfiant d'un Test tombé, à son verdict (LDB 12 l.104-114, l.127).
   'jet.succesStupefiant': 'Succès Stupéfiant',
   'jet.echecStupefiant': 'Échec Stupéfiant',
+  // Le verdict d'un Test réussi sans que son dé compte (`TestResult.sansDe`).
+  'jet.reussiteDOffice': "réussite d'office",
   // L'écran d'un hôte qui dessine la partie (`src/hote/ecran.ts`) : le panneau du combat.
   'ecran.round': 'Round {round}',
   'ecran.tour': 'Round {round} · tour {tour} sur {tours}',
@@ -3577,6 +3579,8 @@ export const fr = {
   'casc.autoRowMiss': 'échec',
   // Le DR d'un camp à son palier Stupéfiant (`jet.succesStupefiant|echecStupefiant`).
   'casc.drStupefiant': '{dr}, {palier}',
+  // Le DR d'un camp réussi sans que son dé compte (`TestResult.sansDe`).
+  'casc.drDOffice': "{dr}, d'office",
   // Libellé de ligne d'un Test résolu sans fenêtre : la Compétence lancée AVEC sa Difficulté.
   'casc.traceTestLabel': 'Test {sujet} {diff}',
   // Forme OPPOSÉE (#1294) : les DEUX jets d'une même opposition sur UNE ligne — `issue` vient des trois

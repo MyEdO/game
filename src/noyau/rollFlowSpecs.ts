@@ -1268,7 +1268,7 @@ export const FLOWS = paresseux({
         // Résistance (Magie), LDB 10 l.1016-1020 : le Test pour résister au Sort réussit d'office —
         // la cible RÉSISTE (interprétation : « réussir le Test pour résister » = l'opposition est
         // tenue), DR imposé = Bonus d'Endurance (nourrit la marge).
-        const oppose = forcedTR(jet, 1, cibleDuTest(oppVal), forced.sl, oppBase); // dé 01 → double=false
+        const oppose = { ...forcedTR(jet, 1, cibleDuTest(oppVal), forced.sl, oppBase), sansDe: true as const }; // dé 01 → double=false
         return { result: { oppose, resisted: true, margin: Math.max(0, castT.sl - forced.sl) } };
       }
       if (forced) {
@@ -1412,7 +1412,7 @@ export const FLOWS = paresseux({
         // Exposition à la Corruption, Venin…) — DR IMPOSÉ = Bonus d'Endurance (pas de choix du dé). Un dé lu en
         // seuil n'est pas un Test : rien n'y est jeté.
         if (st.evaluation === 'seuil') { const r = reussiteForcee(1, cibleDe(st), forced.sl); return { result: { roll: 1, target: st.target, sl: r.sl, success: r.success } }; }
-        return { result: drDuJetDeCascade(st, jeterLEtape(jetDeLEtape(st), st, 1, forced.sl)) };
+        return { result: drDuJetDeCascade(st, { ...jeterLEtape(jetDeLEtape(st), st, 1, forced.sl), sansDe: true }) };
       }
       if (forced) {
         // Résilience « Je ne faillirai pas ! » (LDB 17 l.68) : « au lieu de lancer les dés, vous
@@ -1774,7 +1774,7 @@ export const FLOWS = paresseux({
       // Résistance (Menace), LDB 10 l.1016-1020 : auto-succès de CETTE rangée à DR IMPOSÉ (aucun dé,
       // aucune ré-opposition — calque de l'étape MONO) ; les autres rangées de la bande sont intactes.
       if (forced?.sl != null) {
-        return { result: drDuJetDeCascade(r, jeterLEtape(jetDeLaRangee(r), r, 1, forced.sl)) };
+        return { result: drDuJetDeCascade(r, { ...jeterLEtape(jetDeLaRangee(r), r, 1, forced.sl), sansDe: true }) };
       }
       // Résilience : le défenseur d'une opposition RÉSISTE (binaire, `forceBatchParticipant` rend
       // `success:true`) — l'attaquant figé ne l'emporte plus, comme sur l'étape MONO.
@@ -1954,7 +1954,7 @@ export const FLOWS = paresseux({
     resolve: (_s, p, actor, get) => {
       if (!actor) return null;
       const ligne = ligneDuTestNomme(actor, p.test, get().catalogue);
-      return jetPose(jetDeLaLigne(jetDuTestNomme(actor, p.test, p.menace), ligne)) as Partial<PendingCorruption>;
+      return { sansDe: undefined, ...jetPose(jetDeLaLigne(jetDuTestNomme(actor, p.test, p.menace), ligne)) } as Partial<PendingCorruption>;
     },
     outcome: (p) => rollOutcome(p),
     // Chance « +1 DR » (`bumpSL`, success intact), Résilience (LDB 17 l.68 — dé par défaut ET dé choisi,
@@ -1962,7 +1962,7 @@ export const FLOWS = paresseux({
     // le resist force l'auto-succès à DR = Bonus d'Endurance (LDB 10 l.1016-1020), cible = valeur du Test.
     lens: {
       actorTR: (p) => p.roll != null ? hydrateTR({ roll: p.roll, ...cibleMesuree({ ...p, target: p.target ?? 0 }), success: p.success ?? ISSUE_AVANT_LE_JET.success, sl: p.sl ?? ISSUE_AVANT_LE_JET.sl }) : null,
-      applyRoll: (_s, _slot, _actor, _get, tr) => jetPose(tr),
+      applyRoll: (_s, _slot, _actor, _get, tr) => ({ sansDe: undefined, ...jetPose(tr) }),
       dieTarget: (p, actor, s) => cibleDe(ligneDuTestNomme(actor, p.test, catalogueDu(s ?? {}))),
       teste: (_s, p) => designeGaranti(p.test, p.test.label),
     },

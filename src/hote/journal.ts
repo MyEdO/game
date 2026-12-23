@@ -666,10 +666,12 @@ const STUPEFIANT = { reussite: 'jet.succesStupefiant', echec: 'jet.echecStupefia
 /** Le palier Stupéfiant d'un Test tombé, à son verdict. LDB 12 l.104-114, l.127 */
 export const libelleDuStupefiant = (verdict: VerdictDuJet): string => t(STUPEFIANT[verdict]);
 
-/** Le DR `dr` d'un camp : signé, suivi du DR accordé quand il y en a un, puis de son palier Stupéfiant. */
+/** Le DR `dr` d'un camp : signé, suivi du DR accordé quand il y en a un, puis de son palier Stupéfiant et de sa
+ *  réussite d'office. */
 function drDuCamp(c: CampDuJet, dr: number): string {
   const signe = `${avecSigne(dr)}${c.drAccorde ? `+${c.drAccorde}` : ''}`;
-  return c.stupefiant ? t('casc.drStupefiant', { dr: signe, palier: libelleDuStupefiant(c.stupefiant) }) : signe;
+  const palier = c.stupefiant ? t('casc.drStupefiant', { dr: signe, palier: libelleDuStupefiant(c.stupefiant) }) : signe;
+  return c.sansDe ? t('casc.drDOffice', { dr: palier }) : palier;
 }
 
 /** Ce que nomme un Test : sa Compétence ou sa Caractéristique, ou la Puissance d'une armée (ADE II 08 l.120). */

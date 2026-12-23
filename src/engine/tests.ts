@@ -133,6 +133,9 @@ export interface TestResult {
   forcee?: true;
   /** Réussite d'office contre une menace : elle emporte le Test opposé quel que soit le DR adverse. CRB 021 l.514 */
   dOffice?: true;
+  /** Réussite d'office, prise sans que le dé compte : celle d'un Trait (LDB 85 l.142 ; CRB 115 l.70) ou de Résistance
+   *  (Menace) (LDB 10 l.1020 ; CRB 021 l.514). Absent d'une réussite achetée ou d'un dé compté. */
+  sansDe?: true;
   /** Double réussi/raté (11,22,…,99,00) — déclenche Critique/Maladresse en combat. */
   isDouble: boolean;
   /** ÉCRÊTAGE RÉELLEMENT subi par la cible (`target − cible calculée`), quand `clamp` (bornes de
@@ -264,7 +267,7 @@ export function jeterLeDe(
   const m = modulateur?.(jet, roll, cible);
   const prise = { ...(m && m.roll !== roll ? { deNaturel: roll } : {}), ...(m?.solde ? { soldeDAvantage: m.solde } : {}) };
   const c = m?.cible ?? cible;
-  if (m?.reussite) return observer(jet, { ...reussiteForcee(1, c, m.reussite.sl, base, policy, cat), ...(m.reussite.emporte ? { dOffice: true as const } : {}) });
+  if (m?.reussite) return observer(jet, { ...reussiteForcee(1, c, m.reussite.sl, base, policy, cat), sansDe: true, ...(m.reussite.emporte ? { dOffice: true as const } : {}) });
   // CRB 038 l.284+302. Même la bande de réussite automatique ne rend pas la parole.
   if (m?.echec) {
     const t = evaluateTest(roll, c, base, policy, cat);
@@ -508,7 +511,7 @@ export function cibleDe(p: CibleMesuree): Cible {
 /** Cible d'un jet telle que son constructeur l'a MESURÉE : la cible bornée, son écrêtage et ses composantes (DR comptés,
  *  combat, issue forcée) voyagent ENSEMBLE dans toute forme RANGÉE d'un jet — aucun stockage ne garde l'une sans
  *  l'autre. */
-export type CibleMesuree = Pick<TestResult, 'target' | 'clamped' | 'drComptes' | 'drDAvantage' | 'drDeSequelle' | 'echecImpose' | 'deNaturel' | 'soldeDAvantage' | 'combat' | 'sources' | 'forcee'>;
+export type CibleMesuree = Pick<TestResult, 'target' | 'clamped' | 'drComptes' | 'drDAvantage' | 'drDeSequelle' | 'echecImpose' | 'deNaturel' | 'soldeDAvantage' | 'combat' | 'sources' | 'forcee' | 'sansDe'>;
 /** Projection UNIQUE de la cible mesurée d'un jet vers une forme rangée ou affichée ; ses composantes absentes à 0. */
 export function cibleMesuree(t: CibleMesuree): CibleMesuree {
   return {
@@ -523,6 +526,7 @@ export function cibleMesuree(t: CibleMesuree): CibleMesuree {
     ...(t.combat ? { combat: true as const } : {}),
     ...(t.sources?.length ? { sources: t.sources } : {}),
     ...(t.forcee ? { forcee: true as const } : {}),
+    ...(t.sansDe ? { sansDe: true as const } : {}),
   };
 }
 
@@ -804,7 +808,7 @@ export function reussiteForcee(
  *  Atome PARTAGÉ. */
 export function hydrateTR(d: JetPose & { base?: number; nue?: number }, cat: Catalogue = catalogueDuProcessus()): TestResult {
   const nue = d.nue ?? d.base;
-  return { roll: d.roll, success: d.success, sl: d.sl, isDouble: isDoubleRoll(d.roll), ...(nue != null ? { base: nue } : {}), ...clampTarget(cibleBrute(d), undefined, cat), ...(d.drDeSequelle ? { drDeSequelle: d.drDeSequelle } : {}), ...(d.echecImpose ? { echecImpose: true as const } : {}), ...(d.drDAvantage ? { drDAvantage: d.drDAvantage } : {}), ...(d.deNaturel ? { deNaturel: d.deNaturel } : {}), ...(d.soldeDAvantage ? { soldeDAvantage: d.soldeDAvantage } : {}), ...(d.forcee ? { forcee: true as const } : {}) };
+  return { roll: d.roll, success: d.success, sl: d.sl, isDouble: isDoubleRoll(d.roll), ...(nue != null ? { base: nue } : {}), ...clampTarget(cibleBrute(d), undefined, cat), ...(d.drDeSequelle ? { drDeSequelle: d.drDeSequelle } : {}), ...(d.echecImpose ? { echecImpose: true as const } : {}), ...(d.drDAvantage ? { drDAvantage: d.drDAvantage } : {}), ...(d.deNaturel ? { deNaturel: d.deNaturel } : {}), ...(d.soldeDAvantage ? { soldeDAvantage: d.soldeDAvantage } : {}), ...(d.forcee ? { forcee: true as const } : {}), ...(d.sansDe ? { sansDe: true as const } : {}) };
 }
 
 /** Test Soutenu (LDB 12 l.187-200) — BONUS de coopération : chaque soutien octroie +10 au Test, MAIS le

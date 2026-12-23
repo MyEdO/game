@@ -143,6 +143,9 @@ export interface RollInfluenceView {
   forcee?: boolean;
 }
 
+/** Le joueur a-t-il acheté la réussite de ce jet, dont il choisit alors le dé ? LDB 17 l.68 */
+const reussiteAchetee = (slot: PendingBase): boolean => !!slot.forcee && !slot.sansDe;
+
 /** La Compétence (id) d'un Test, ou `undefined`. */
 const competenceDuTest = (teste: CeQueTeste | undefined): string | undefined => (teste && 'skill' in teste ? teste.skill?.id : undefined);
 
@@ -238,6 +241,9 @@ export interface PendingBase {
   /** MENACE à laquelle ce Test résiste, posée par le site qui ouvre le pending ou l'étape ; lue par le verbe
    *  `resister`. LDB 10 l.1016-1020 */
   menace?: MenaceId;
+  /** Le jet qu'un pending porte à plat est pris d'office (`TestResult.sansDe`) : son `forcee` n'est pas une réussite
+   *  achetée, dont le joueur choisit le dé. LDB 10 l.1020 ; LDB 17 l.68 */
+  sansDe?: true;
   /** DÉ FIXÉ à la main (option de confort « Dés fixés », `engine/fixedDie.ts`) — PROVENANCE, pas une
    *  règle : distingue le dé saisi par le joueur (aucun coût, jet évalué au naturel) du dé CHOISI de la
    *  Résilience (`forcee`, réussite garantie). Lu par l'UI (mention « dé fixé » sur la rangée). */
@@ -980,7 +986,7 @@ export function makeRollFlow<P extends PendingBase, Slot extends PendingBase = P
         pactiser: fige(impose ? 'jetImpose' : parActeur(() => fermetureDuPacte(vue, faits))),
         forcerLaReussite: fige(fermetureDuForcage(s, get, p, slot, actor)),
         // Le dé FIXÉ se juge au siège qui le pose (`canFixDie`) ; l'op ne le rejuge pas (`VerbesDeJet.jetImposerLeResultat`).
-        imposerLeResultat: fige(fermetureDuDeChoisi(slot, actor, p, s) ?? (!slot.forcee && !spec.die?.auChoix?.(s, p) && !canFixDie(s, actor?.id) ? 'desFixesInactifs' : null)),
+        imposerLeResultat: fige(fermetureDuDeChoisi(slot, actor, p, s) ?? (!reussiteAchetee(slot) && !spec.die?.auChoix?.(s, p) && !canFixDie(s, actor?.id) ? 'desFixesInactifs' : null)),
         resister: !spec.caps?.resister ? 'nonOffert' : temoin ? 'rangeeTemoin' : parActeur((a) => fermetureDeLaResistance(a, menace, rolled, spec.outcome(slot, s), cat)),
         annuler: fige(fermetureDeLAnnulation(s, p)),
         inverser: fige(typeof voie === 'string' ? voie : null),
@@ -1089,7 +1095,7 @@ export function makeRollFlow<P extends PendingBase, Slot extends PendingBase = P
       const fermee = fermetureDuDeChoisi(loc.slot, actor, p, s);
       if (fermee) { refuserGesteDuSiege(get, set, { motif: 'jetFerme', fermeture: fermee }); return; }
       // Provenance du dé : slot `forcee`, le point déjà dépensé ; sinon dé fixé (option de confort).
-      const fixed = !loc.slot.forcee;
+      const fixed = !reussiteAchetee(loc.slot);
       // Un seul chemin pour les deux provenances : la cible vient de l'accesseur (`read`), l'issue s'y réécrit par le
       // même accesseur (`write`), sans résolveur de flux ; le dé fixé s'évalue au naturel, le dé choisi garde la réussite
       // achetée (`maxForcedRoll`, `floorSL`, `reussiteForcee`). Un dé qui n'est pas un Test (`jetDuDe` nul) se lit sans
@@ -1130,7 +1136,7 @@ export function makeRollFlow<P extends PendingBase, Slot extends PendingBase = P
       // CIBLE : `lensDieTarget` (le jet POSÉ fait foi) — `dieTarget` seul s'éteint sur un Test déjà réussi,
       // et l'auto-succès du talent, offert APRÈS une réussite, se serait forcé contre une cible 0.
       const resolveResist = L
-        ? (sl: number) => { const cur = L.actorTR(loc.slot); const tgt = lensDieTarget(loc.slot, actor, s) ?? cibleDuTest(0); return L.applyRoll(s, loc.slot, actor!, get, forcedTR(jetDuSlot(actor, L.teste(s, loc.slot, actor!, p), loc.slot, p), 1, tgt, sl, cur?.base), p); }
+        ? (sl: number) => { const cur = L.actorTR(loc.slot); const tgt = lensDieTarget(loc.slot, actor, s) ?? cibleDuTest(0); return L.applyRoll(s, loc.slot, actor!, get, { ...forcedTR(jetDuSlot(actor, L.teste(s, loc.slot, actor!, p), loc.slot, p), 1, tgt, sl, cur?.base), sansDe: true }, p); }
         : (sl: number) => spec.resolve(s, loc.slot, actor, get, { sl }, p);
       opResist(slot, actor, spec.rolled(loc.slot, s), spec.outcome(loc.slot, s), resolveResist, loc.commit, get().catalogue);
     },

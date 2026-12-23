@@ -1,7 +1,7 @@
 /**
- * La réussite d'office des Tests d'Intelligence, de Force Mentale et de Sociabilité d'un Fabriqué (LDB 85 l.142 ; CRB 115
- * l.70), sauf une Caractéristique que son profil imprime (CRB 106 l.183). Joués sur le catalogue du jeu, à la porte des
- * jets. MyEdO/game#7422
+ * La réussite d'office des Tests d'Intelligence, de Force Mentale et de Sociabilité d'un Fabriqué (LDB 85 l.142 ;
+ * CRB 115 l.70), sauf une Caractéristique que son profil imprime (CRB 106 l.183). Joués sur le catalogue du jeu, à la
+ * porte des jets. MyEdO/game#7422
  */
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { composerLeJeu } from '../hote/catalogue';

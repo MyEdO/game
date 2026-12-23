@@ -552,6 +552,7 @@ function jetDeLaLigne(etat: Jeu & { readonly catalogue?: Catalogue }, id: string
           dr: l.jet.dr === null || l.seuil ? null : t('ecran.jet.dr', { dr: avecSigne(l.jet.dr) }),
           ...verdictDuTest(l.jet.verdict === 'reussite'),
           ...(l.jet.stupefiant ? { verdict: libelleDuStupefiant(l.jet.verdict) } : {}),
+          ...(l.jet.sansDe ? { verdict: t('jet.reussiteDOffice') } : {}),
           ...(l.jet.critique ? { critique: true as const } : {}),
           ...(l.seuil ? { verdict: l.jet.verdict === 'reussite' ? l.seuil.reussite : l.seuil.echec } : {}),
         } : {}),
