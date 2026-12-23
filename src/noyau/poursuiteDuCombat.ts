@@ -6,7 +6,7 @@
  */
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { dataLabel } from '../data/schemas/dataLabel';
-import { COND, hasCondition, isOutOfAction, rentrerDansLaRencontre, sortirDeLaRencontre } from '../engine/conditions';
+import { COND, hasCondition, isActionLocked, isOutOfAction, rentrerDansLaRencontre, sortirDeLaRencontre } from '../engine/conditions';
 import { effectiveMovement } from '../engine/encumbrance';
 import { entreeEnPresence, type Applique } from '../engine/faits';
 import { AVANCE_DE_RUPTURE, DISTANCES_DE_DEPART, type VerdictDePoursuite } from '../engine/pursuit';
@@ -48,7 +48,7 @@ function ecartDuPlateau(scene: Scene, battle: BattleState, proies: Combatant[], 
 }
 
 /** Les coureurs de la poursuite du camp `camp` qui a fui le combat : ses fuyards, et les adversaires qui tiennent le
- *  leur, ont un Mouvement et ne sont pas Brisés ; `null` quand il n'en reste aucun, que chaque fuyard a semé les siens
+ *  leur, ont un Mouvement et nul État qui verrouille leur Action ; `null` quand il n'en reste aucun, que chaque fuyard a semé les siens
  *  (`BattleState.semes`), qu'aucun siège ne tient un coureur (`tenuParUnSiege`, valeur maison, #511), ou que le plateau n'a
  *  pas d'issue ou est une Scène de bataille de masse. AA 10 l.422-434 */
 function coureursDuCombat(s: ReturnType<Get>, camp: 'groupe' | 'hostile'): { battle: BattleState; scene: Scene; proies: Combatant[]; poursuivants: Combatant[] } | null {
@@ -56,7 +56,7 @@ function coureursDuCombat(s: ReturnType<Get>, camp: 'groupe' | 'hostile'): { bat
   if (!battle || s.massBattle || !plateauAQuitter(scene)) return null;
   const proies = battle.combatants.filter((c) => campOf(c) === camp && c.exitReason === 'fuite' && !c.dead && !isMount(c) && !battle.semes?.includes(c.id));
   const poursuivants = battle.combatants.filter((c) => tientSonCamp(s, c, camp === 'groupe' ? 'hostile' : 'groupe', cat)
-    && !isMount(c) && mouvementDeMarche(battle, c) > 0 && !hasCondition(c, COND.brise, cat));
+    && !isMount(c) && mouvementDeMarche(battle, c) > 0 && !isActionLocked(c, cat));
   return proies.length && poursuivants.length && tenuParUnSiege(s, [...proies, ...poursuivants]) ? { battle, scene, proies, poursuivants } : null;
 }
 

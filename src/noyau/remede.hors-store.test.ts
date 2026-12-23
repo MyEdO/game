@@ -203,7 +203,7 @@ describe.each(['4e', '5e'] as const)('le remède administré, cœur %s', (coeur)
 
   it('un objet à Test de soin ne se boit pas : sa fiche ouvre l’infirmerie, son verbe refuse', () => {
     banc.setState({ party: [{ ...medecin(porte(TROUSSE, 'k')), conditions: [{ id: 'empoisonne', value: 1 }] }] });
-    expect(gestesDeLObjet(g(), 'doc', 'k')!.utiliser).toEqual({ geste: { verbe: 'ouvrirLeMedecin', args: [] }, refus: null });
+    expect(gestesDeLObjet(g(), 'doc', 'k')!.utiliser).toEqual({ geste: { verbe: 'ouvrirLeMedecin', args: [] }, refus: null, depece: false });
     banc.actions.utiliserLObjet('k');
     expect([g().refus === null, de('doc').conditions.length]).toEqual([false, 1]);
   });
