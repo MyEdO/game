@@ -44,7 +44,8 @@ import { estNavire } from '../../engine/coque';
 import { inanimateCombatant } from '../../engine/inanimate';
 import { hullArmourBonus, hullNavalTraits } from '../../engine/navalTraits';
 import { requiredTerrains } from '../../engine/ops';
-import { type Scene, heightAt, tileAt } from './scene';
+import { type Scene, hauteurDe, layerTiles, tileAt } from './scene';
+import { espaceDeLaScene } from './espaceDeLaScene';
 import { porteParLaScene } from './footprint';
 import { corpsDuCouple } from './combatants';
 import type { BattleState } from '../etat';
@@ -100,11 +101,11 @@ import { estPoseParSesPonts } from '../planDeNavire';
 import type { GabaritApplique } from '../../data/schemas/grammaire/gabaritDeCreature';
 import { completerLaPose, deplierLeProfil, deplierLesDotations, quotasDesGabarits, sortsConnusDesGabarits } from '../../engine/gabaritsDeCreature';
 
-/** La position d'un corps posé en `p` : `h` = sol de sa case d'ancrage (`heightAt`). `z` omis quand nul, `h` à 0 m
- *  et sans scène. PUR. */
-export function positionPosee(scene: Scene | null | undefined, p: { x: number; y: number; z?: number }): NonNullable<Combatant['pos']> {
+/** La position d'un corps posé en `p` : `h` = sol de sa case d'ancrage (`hauteurDe`), au déplacement libre celui de
+ *  l'espace (`Espace.coteDe`). `z` omis quand nul, `h` à 0 m et sans scène. PUR. */
+export function positionPosee(scene: Scene | null | undefined, p: { x: number; y: number; z?: number }, cat: Catalogue = catalogueDuProcessus()): NonNullable<Combatant['pos']> {
   const z = p.z ?? 0;
-  const h = scene ? heightAt(scene, p.x, p.y, z) : 0;
+  const h = !scene ? 0 : scene.deplacement === 'libre' ? espaceDeLaScene(scene, cat).coteDe(p) ?? 0 : hauteurDe(scene, p);
   return { x: p.x, y: p.y, ...(z ? { z } : {}), ...(h ? { h } : {}) };
 }
 
@@ -120,12 +121,12 @@ export function placeCombatant(c: { id: string; pos?: Combatant['pos']; traits?:
   const ancre = entite ? { ...entite.pos, z: entite.z ?? 0 } : porte ? c.pos : undefined;
   const pose = ancre ?? p;
   const z = pose.z ?? 0;
-  c.pos = positionPosee(scene, pose);
+  c.pos = positionPosee(scene, pose, cat);
   // Drapeau POSITIONNEL « hors de son terrain » (op passive `offTerrainMod` — Créature marine MDG 16 l.17 /
   // Aquatique MSRC 15 l.139) : re-dérivé à CHAQUE placement (chokepoint UNIQUE du positionnement). Un porteur
   // dont la case n'est pas de son terrain d'élection (`eau`) subit mSet/testDR ; sans passif, no-op.
   const req = c.traits ? requiredTerrains(c as Combatant, cat) : [];
-  if (req.length) c.offTerrain = !req.includes(tileAt2(scene ?? null, pose.x, pose.y, z, cat));
+  if (req.length) c.offTerrain = !req.includes(terrainSousLeCorps(scene ?? null, pose, cat));
   else if (c.offTerrain) delete c.offTerrain;
   // Drapeau POSITIONNEL « navire sur ses ponts » (#3686) : re-dérivé au même chokepoint.
   if (scene && estPoseParSesPonts(scene, c.id, cat)) c.surSesPonts = true;
@@ -139,11 +140,12 @@ export function placerLeCouple(battle: Pick<BattleState, 'combatants'> | null, s
   return corpsDuCouple(battle, c).map((corps) => placeCombatant(corps, scene, p, cat))[0];
 }
 
-/** Terrain de la case, tolérant une scène absente : PAS de scène = pas de tuile, donc le terrain que le
+/** Terrain sous un corps posé en `p` : celui de sa case, le seul de la ville au déplacement libre. PAS de scène = pas de tuile, donc le terrain que le
  *  dataset déclare comme l'ABSENCE (`terrainAbsent`, `noyau/monde/terrain`) — aucun porteur ne l'élit, le
  *  drapeau `offTerrain` tombe donc à VRAI, comme avec le repli d'id récité qui vivait ici (#1789). */
-function tileAt2(scene: Scene | null, x: number, y: number, z: number, cat: Catalogue): string {
-  return scene ? tileAt(scene, x, y, z, cat) : terrainAbsent(cat);
+export function terrainSousLeCorps(scene: Scene | null, p: { x: number; y: number; z?: number }, cat: Catalogue): string {
+  if (!scene) return terrainAbsent(cat);
+  return scene.deplacement === 'libre' ? layerTiles(scene)[0] : tileAt(scene, p.x, p.y, p.z ?? 0, cat);
 }
 
 /** Forme du corps d'un Combattant aux Traits `traits` (Tableau de Localisation, LDB 76 l.15-29), lue de même par le spawn

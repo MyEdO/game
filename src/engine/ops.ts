@@ -272,6 +272,7 @@ import {
 } from './faitsDOp';
 import { nomDe } from './nom';
 import { varierLaReserve } from './talentEffects';
+import type { Echelle } from '../geometry/grid';
 
 export { applyActiveEffect } from './effetsActifs';
 export { resolveFormula } from './formule';
@@ -1458,7 +1459,7 @@ export type RaisonSansObjet =
   /** La zone persistante n'a nulle part où se poser. */
   | { motif: 'zoneSansPlace' }
   /** Aucune case libre pour l'invocation. */
-  | { motif: 'invocationSansCase' }
+  | { motif: 'invocationSansCase'; echelle?: Echelle }
   /** Une invocation sans rencontre où entrer. #6387 */
   | { motif: 'invocationHorsRencontre' }
   /** L'invocation de `invoque` dont le nombre tombe à zéro. DSLF 060 l.23 */

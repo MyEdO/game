@@ -4,7 +4,8 @@
  * la case (`oeilDeLaCase`, #4106) ne lit que le plancher de sa propre case.
  */
 import { describe, expect, it } from 'vitest';
-import { EYE_H, hauteurDeLOeil, MARGE_SOUS_PLAFOND_M, oeilDeLaCase } from './iso';
+import { EYE_H } from './relief';
+import { hauteurDeLOeil, MARGE_SOUS_PLAFOND_M, oeilDeLaCase } from './iso';
 import { emptyScene, tileAt, type Scene } from './scene';
 import { addLayer, paintHeight, paintTiles } from '../sceneEdit';
 import { catalogueDuBanc } from '../banc.testkit';
@@ -25,6 +26,11 @@ describe('hauteurDeLOeil', () => {
     const s = couloir(plancher);
     expect([0, 1, 2, 3].map((x) => hauteurDeLOeil(s, { x, y: 0, z: 0 }))).toEqual([EYE_H, EYE_H, sous, sous]);
     expect(hauteurDeLOeil(s, { x: 3, y: 0, z: 1 })).toBe(EYE_H);
+  });
+
+  it('au déplacement libre, aucune case voisine ne l’abaisse', () => {
+    const s: Scene = { ...couloir(plancher), deplacement: 'libre' };
+    expect([0, 1, 2, 3].map((x) => hauteurDeLOeil(s, { x, y: 0, z: 0 }))).toEqual([EYE_H, EYE_H, EYE_H, EYE_H]);
   });
 
   it('un mur entre la case d’avant et la case couverte ne l’abaisse pas', () => {

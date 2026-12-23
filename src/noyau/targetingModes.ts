@@ -39,7 +39,7 @@ import { entreeDe, type Catalogue, type EntreeDuDataset } from '../data/schemas/
 import { testSkillLabel } from '../data/schemas/catalogue/libelles';
 import { isInanimate, isStructure, structureImmune } from '../engine/structures';
 import { tileKey, type Pt } from './monde/path';
-import { sceneMetresPerTile } from '../geometry/grid';
+import { echelleDe, sceneMetresPerTile } from '../geometry/grid';
 import { distanceDeCombat, distanceDeContact } from './monde/footprint';
 import { targetArc } from './monde/fireArc';
 import { capEnCombat } from './planDeNavire';
@@ -681,7 +681,7 @@ function attackClickCommit(get: Get, set: Set, active: Combatant, id: string, op
   const mouvementAvant = get().battle!.movementUsed ?? 0;
   const avantageAvant = elanDe(active);
   if (!acheterUneAttaque(get, active, option.cost.advantage)) return; // AA 11 l.30-38 ; CRB 037 l.21
-  if (option.cost.movement) set({ battle: { ...get().battle!, movementUsed: mountMovement(get().battle!, active, sceneMetresPerTile(get().scene)) } }); // LDB 85 l.314
+  if (option.cost.movement) set({ battle: { ...get().battle!, movementUsed: mountMovement(get().battle!, active, echelleDe(get().scene)) } }); // LDB 85 l.314
   const mouvementPaye = (get().battle!.movementUsed ?? 0) - mouvementAvant;
   const avantagePaye = avantageAvant - elanDe(active);
   const coutPaye = avantagePaye || mouvementPaye ? { advantage: avantagePaye, movement: mouvementPaye } : undefined;
@@ -709,7 +709,7 @@ function attackClickCommit(get: Get, set: Set, active: Combatant, id: string, op
     applyZoneCrossings(get, set, active, approachPath); // Mur de feu & co (L11) : charger À TRAVERS coûte
     journaliserLEscalade(get, active, approachPath);
     noteApproachMove(active, chargeFrom); // LDB 21 l.27 — événement EN ATTENTE : purgé si la charge est annulée avant le jet
-    set({ battle: { ...get().battle!, movementUsed: mountMovement(battle, active, sceneMetresPerTile(get().scene)), action: null, preview: null } });
+    set({ battle: { ...get().battle!, movementUsed: mountMovement(battle, active, echelleDe(get().scene)), action: null, preview: null } });
     const elanAvantCharge = spendableAdvantage(get().battle, active);
     const repondu = declarerLaCharge(get, set, active, target, plan.adv); // LDB 10 l.500
     const advGained = spendableAdvantage(get().battle, active) - elanAvantCharge;
@@ -744,7 +744,7 @@ function attackClickCommit(get: Get, set: Set, active: Combatant, id: string, op
       // sinon un héros mixte mêlée+distance ne pourrait jamais tirer une cible éloignée (LDB Armes l.297-298).
       const battleNow = get().battle!;
       const w = pickAttackWeapon(get().scene, battleNow, active, target, option.weaponUid);
-      if (w.type === 'melee' && distanceDeContact(get().scene, attackGeomOf(battleNow, active, w), combatGeomOf(battleNow, target), cat) > reachTiles(w, sceneMetresPerTile(get().scene))) {
+      if (w.type === 'melee' && distanceDeContact(get().scene, attackGeomOf(battleNow, active, w), combatGeomOf(battleNow, target), cat) > reachTiles(w, echelleDe(get().scene))) {
         refuserGesteDuSiege(get, set, { motif: 'meleeOutOfRange' }); // aucune arme à distance dispo → mêlée hors de portée
         return;
       }

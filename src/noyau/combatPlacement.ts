@@ -8,19 +8,22 @@ import type { BattleState } from './etat';
 import type { Get, Set as SetFn } from './flowTypes';
 import type { Combatant } from '../engine/types';
 import { Scene, isWalkable, sansLesEntites } from './monde/scene';
-import { Pt, tileKey } from './monde/path';
-import { footprintTiles, footprintN, occupiesTile } from './monde/footprint';
+import { Pt, pushAway, sensDepuis, tileKey } from './monde/path';
+import { echelleDe, sceneMetresPerTile } from '../geometry/grid';
+import { distanceEntre } from '../engine/grid';
+import { EN_DECA_M, footprintTiles, footprintN, occupiesTile, rayonDuCorps } from './monde/footprint';
+import { memeNiveau } from './monde/espaceDeLaScene';
 import { actorIn, corpsDuCouple } from './monde/combatants';
 import { objetDuNarratif } from './monde/resolveursDuNarratif';
 import { sizeGap } from '../engine/size';
 import { catalogueDu } from '../engine/catalogueDu';
 import { isOutOfAction } from '../engine/conditions';
-import { crossZones, zoneCovers, zoneSansEffetSur } from './monde/zones';
+import { crossZones, zoneSansEffetSur, zoneTraversee } from './monde/zones';
 import { battleRng } from './battleRng';
 import { ev, prolonger } from './combatLog';
 import { bus, EVT } from './bus';
 import { pruneSeatAssignments } from './monde/seating';
-import { occupied, premiereCaseEnAnneaux } from './monde/combatGeometry';
+import { corpsEnPlace, moveEnv, occupied, placesEnCercles, premiereCaseEnAnneaux } from './monde/combatGeometry';
 import type { Flow as CoreFlow, EffectOp } from '../engine/flowCore';
 import { EMPTY_FLOW } from '../engine/flowCore';
 import { testerLaTraverseeDeZone } from './combat/triggeredTest';
@@ -36,17 +39,21 @@ import { sceneAuteurDuRegistre } from './monde/registreDesScenes';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 
 /** Perturbante (LDB 62 l.272-274) : le recul de `cible` et de son couple d'au plus `tiles` cases dans la direction opposée à
- *  l'attaquant (cases praticables et libres seulement), sans le poser : sa case d'arrivée et les cases reculées. PUR. */
+ *  l'attaquant (cases praticables et libres seulement ; au déplacement libre, `pushAway`), sans le poser : sa case d'arrivée et les cases reculées. PUR. */
 export function reculPerturbant(etat: { scene: Scene | null; battle: BattleState | null }, attacker: Combatant, cible: Combatant, tiles: number, cat: Catalogue): { pos: Pt; moved: number } | null {
   const { scene, battle } = etat;
   // Le couple de la cible recule sur la géométrie de sa monture (`mountOf`). LDB 14 l.179
   const target = battle && (mountOf(battle, cible) ?? cible);
   if (!scene || !battle || !attacker.pos || !target?.pos || tiles <= 0) return null;
+  if (scene.deplacement === 'libre') {
+    const { dest, pushed } = pushAway(scene, sensDepuis(attacker.pos, target.pos, echelleDe(scene)), target.pos, tiles, moveEnv(scene, battle, target, cat), cat);
+    return pushed ? { pos: dest, moved: pushed } : null;
+  }
   let pos: Pt = target.pos;
   const dx = Math.sign(pos.x - attacker.pos.x);
   const dy = Math.sign(pos.y - attacker.pos.y);
   if (!dx && !dy) return null;
-  const blocked = occupied(battle, target, cat);
+  const blocked = occupied(scene, battle, target, cat);
   let moved = 0;
   const tz = target.pos.z ?? 0; // la poussée glisse au même étage que la cible (clé z-aware ; z=0 → « x,y »)
   for (let i = 0; i < tiles; i++) {
@@ -67,6 +74,8 @@ export function poserLeRecul(battle: BattleState, scene: Scene, target: Combatan
   for (const c of corpsDuCouple(battle, target)) bus.emit(EVT.ANIM_MOVE, { id: c.id, path: [depart, { ...target.pos! }], allure: 'repousse' });
 }
 
+const rayonDe = (scene: Scene, c: Combatant, cat: Catalogue) => rayonDuCorps(c, sceneMetresPerTile(scene), cat);
+
 /**
  * Après qu'un combattant a bougé, « dégage de son chemin » les combattants de Taille STRICTEMENT
  * inférieure dont la case se retrouve SOUS son empreinte (LDB 85 l.373-374 : un plus grand « se
@@ -81,8 +90,10 @@ export function displaceSmaller(get: Get, mover: Combatant): boolean {
   for (const c of battle.combatants) {
     if (c.id === mover.id || c.mountId || isOutOfAction(c) || !c.pos) continue; // un cavalier suit sa monture, LDB 14 l.179
     if (sizeGap(c.size, mover.size, catalogueDu(get())) >= 0) continue; // pas strictement plus petit → non dégagé
-    if ((mover.pos.z ?? 0) !== (c.pos.z ?? 0)) continue; // pas le même étage → hors d'atteinte du mover
-    if (!occupiesTile(mover.pos, footprintN(mover), c.pos.x, c.pos.y)) continue; // pas sous l'empreinte du mover
+    if (!memeNiveau(scene, mover.pos, c.pos, get().catalogue)) continue; // pas le même étage → hors d'atteinte du mover
+    const dessous = scene.deplacement === 'libre' ? distanceEntre(echelleDe(scene), mover.pos, c.pos) * sceneMetresPerTile(scene) < rayonDe(scene, mover, get().catalogue) + rayonDe(scene, c, get().catalogue) - EN_DECA_M
+      : occupiesTile(mover.pos, footprintN(mover), c.pos.x, c.pos.y);
+    if (!dessous) continue; // pas sous l'empreinte du mover
     const free = nearestFreeOutside(scene, battle, c, mover, get().catalogue);
     if (free) { placerLeCouple(battle, scene, c, free); moved = true; }
   }
@@ -90,9 +101,10 @@ export function displaceSmaller(get: Get, mover: Combatant): boolean {
 }
 
 /** Case walkable la plus proche de `c`, non occupée (toutes empreintes) et HORS de l'empreinte de
- *  `mover` — anneaux croissants (rayon ≤ 6). `undefined` si rien (c reste, co-occupation tolérée). */
+ *  `mover` — anneaux croissants (rayon ≤ 6), au déplacement libre `placesEnCercles`. `undefined` si rien (c reste, co-occupation tolérée). */
 function nearestFreeOutside(scene: Scene, battle: BattleState, c: Combatant, mover: Combatant, cat: Catalogue): Pt | undefined {
-  const blocked = occupied(battle, c.id, cat); // Taille de `c` non prise en compte ici ⇒ TOUTES les empreintes bloquent (placement)
+  if (scene.deplacement === 'libre') return placesEnCercles(scene, c.pos!, [rayonDe(scene, c, cat)], corpsEnPlace(scene, battle.combatants, (o) => o.id !== c.id && o.id !== c.riderId, cat), cat)[0];
+  const blocked = occupied(scene, battle, c.id, cat); // Taille de `c` non prise en compte ici ⇒ TOUTES les empreintes bloquent (placement)
   const cz = c.pos!.z ?? 0; // le dégagement reste sur l'étage de `c` (z-aware)
   const p = premiereCaseEnAnneaux(c.pos!, 1, 6, (x, y) =>
     !occupiesTile(mover.pos!, footprintN(mover), x, y) // garder hors empreinte du mover
@@ -198,13 +210,13 @@ export function applyZoneCrossings(get: Get, set: SetFn, mover: Combatant, path:
   const battle = get().battle;
   if (!battle?.zones?.length || !path.length) return;
   const resolveCaster = (id?: string) => (id ? actorIn(get(), id) : undefined);
-  const { forgerUnId, campaignNarratif, catalogue } = get();
-  const lines = crossZones(battle.zones, mover, path, resolveCaster, battleRng(), forgerUnId, objetDuNarratif(campaignNarratif), catalogue, get().gameTime);
+  const { forgerUnId, campaignNarratif, catalogue, scene } = get();
+  const lines = crossZones(battle.zones, mover, path, resolveCaster, battleRng(), forgerUnId, objetDuNarratif(campaignNarratif), catalogue, scene, get().gameTime);
   battle.log = prolonger(get(), battle.log, lines.map((l) => ev('etat', l, mover.id)));
   if (lines.length) bus.emit(EVT.SCENE_DIRTY);
   if (mover.dead || isOutOfAction(mover, catalogue)) return;
   for (const z of battle.zones) {
-    if (!z.crossTest || !path.some((p) => zoneCovers(z, p))) continue;
+    if (!z.crossTest || !zoneTraversee(z, path, scene, catalogue)) continue;
     const sansEffet = zoneSansEffetSur(z, mover, catalogue);
     if (sansEffet) {
       const b = get().battle;

@@ -1,6 +1,9 @@
 import { sceneMetresPerTile } from '../../../geometry/grid';
-import { dansLeContour, seCoupent } from '../../../geometry/contour';
-import { enveloppeConvexe } from '../../decorDeCarte';
+import {
+  dansLeContour,
+  enveloppeConvexe,
+  seCoupent,
+} from '../../../geometry/contour';
 import type { Scene } from '../scene';
 import type { DecorsDuBati } from '../volume/partsDesCases';
 import { emprisesDuBati, normaleDehors, planAuNiveau, type Emprise3 } from './angles';

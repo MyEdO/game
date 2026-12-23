@@ -873,6 +873,7 @@ const enFile = (partie: Partie, verser: (resultat: ResultatDeLAppel) => Resultat
   envoyer: (intention) => verser(partie.envoyer(intention)),
   lancer: (lancement) => verser(partie.lancer(lancement)),
   entrer: (entree) => verser(partie.entrer(entree)),
+  poserLeGroupe: (lieu) => verser(partie.poserLeGroupe(lieu)),
   jouerLeFlowDeScene: (entree) => verser(partie.jouerLeFlowDeScene(entree)),
   installerLeReserviste: (id, logement) => verser(partie.installerLeReserviste(id, logement)),
   transfererLeReservisteSurPlace: (id, compagnie) => verser(partie.transfererLeReservisteSurPlace(id, compagnie)),

@@ -63,6 +63,7 @@ export type EntityKind = z.infer<typeof entityKindSchema>;
  *  `LivingRef` (`engine/possession.ts`) porte la même dualité bestiaire|custom que ce type. */
 import type { CustomStatblock } from '../../engine/statblock';
 import { chebyshev } from '../../engine/grid';
+import type { PorteDuBati } from './bati/portesDuBati';
 import type { SeatAssignments } from './seating';
 
 /**
@@ -336,6 +337,8 @@ export interface Scene {
    *  cuisson (`gpToWorld`, `noyau/monde/volume/worldTris.ts`), la pente des toits (`resolveMass`,
    *  `noyau/monde/volume/toits.ts`) et la portée maximale d'un pignon (`gableSpanMaxTiles`, `noyau/sceneEdit.ts`). */
   metresPerTile?: number;
+  /** Déplacement sans cases (`echelleDe`) ; absent, la scène se joue sur sa grille. LDB 15 l.12 ; CRB 035 l.7 */
+  deplacement?: 'libre';
   /** Décor : 'interieur' (éclairé en permanence, l'horloge ne l'assombrit pas) vs 'exterieur'
    *  (jour/nuit = horloge). Absent = extérieur. */
   ambiance?: z.infer<typeof ambianceSchema>;
@@ -414,6 +417,8 @@ export interface Scene {
   emprises?: Emprise[];
   /** Bâtiments habités : ce qui réunit des emprises et dit leur dedans, en mètres du relevé (`origineDuReleve`). */
   batiments?: Batiment[];
+  /** Le lit du fleuve, au plan relevé (`origineDuReleve`). */
+  fleuve?: z.output<typeof sceneSchema.shape.fleuve>;
   /** Quais et pontons libres du fleuve, au plan relevé (`origineDuReleve`). */
   quais?: z.output<typeof sceneSchema.shape.quais>;
   pontons?: z.output<typeof sceneSchema.shape.pontons>;
@@ -597,12 +602,6 @@ export function solSepare(scene: SceneDuVolume, bas: Pt, hHaut: number, cat: Cat
  */
 export function hauteurDe(scene: Scene, p: Pt): number {
   return heightAt(scene, Math.round(p.x), Math.round(p.y), p.z ?? 0);
-}
-
-/** Le GROUPE peut-il être posé en `pt`, case de SON étage ? Seule lecture de cette question : le pas du
- *  groupe (`deplacerLeGroupe`), l'atterrissage de l'Effet `fall` et la validation de ses réfs (`validateScene`). */
-export function groupePosable(scene: Scene, pt: { x: number; y: number; z?: number }, cat: Catalogue = catalogueDuProcessus()): boolean {
-  return isWalkable(scene, pt.x, pt.y, pt.z ?? 0, undefined, cat);
 }
 
 /** Le rectangle de cases où se joue la scène : sa `zoneJouable`, sinon toute la grille. Seule borne du monde jouable
@@ -941,6 +940,17 @@ export function toggleDoorIn<S extends Pick<Scene, 'walls' | 'flags'>>(scene: S,
   if (!seg) return scene;
   return setDoorOpen(scene, x, y, side, z, !doorIsOpen(scene, seg));
 }
+
+/** Clé de flag d'état d'une porte bâtie (`PorteDuBati.id`) : ce que `doorKey` est à une porte d'arête. */
+const porteBatieKey = (id: string): string => `__door_${id}`;
+
+/** La porte bâtie est-elle ouverte ? Flag runtime prioritaire, sinon son état de départ. */
+export const porteBatieOuverte = (scene: Pick<Scene, 'flags'>, porte: Pick<PorteDuBati, 'id' | 'ouverteAuDepart'>): boolean =>
+  scene.flags?.[porteBatieKey(porte.id)] ?? !!porte.ouverteAuDepart;
+
+/** Bascule une porte bâtie (ouverte ↔ fermée), comme `toggleDoorIn`. PUR (nouvelle Scène). */
+export const basculerLaPorteBatie = <S extends Pick<Scene, 'flags'>>(scene: S, porte: Pick<PorteDuBati, 'id' | 'ouverteAuDepart'>): S =>
+  ({ ...scene, flags: { ...scene.flags, [porteBatieKey(porte.id)]: !porteBatieOuverte(scene, porte) } });
 
 export const PREFIXE_STRUCTURE_ABATTUE = '__struct_down_';
 
