@@ -9289,7 +9289,8 @@
       "predateur"
     ],
     "milieux": [
-      "riviere"
+      "riviere",
+      "lac"
     ],
     "provenanceDesMilieux": {
       "source": {
@@ -9410,7 +9411,8 @@
       "id": "brochet-du-stir"
     },
     "milieux": [
-      "riviere"
+      "riviere",
+      "lac"
     ],
     "provenanceDesMilieux": {
       "source": {

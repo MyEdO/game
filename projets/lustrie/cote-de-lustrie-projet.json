@@ -21958,7 +21958,17 @@
         "densite": 260
        }
       ],
-      "traces": []
+      "traces": [],
+      "milieu": {
+       "id": "jungle"
+      },
+      "provenanceDuMilieu": {
+       "source": {
+        "book": "lustria",
+        "page": 7,
+        "note": "Lustria 05 l.7"
+       }
+      }
      }
     }
    }
@@ -32444,7 +32454,17 @@
      ],
      "largeur": 0.7
     }
-   ]
+   ],
+   "milieu": {
+    "id": "jungle"
+   },
+   "provenanceDuMilieu": {
+    "source": {
+     "book": "lustria",
+     "page": 7,
+     "note": "Lustria 05 l.7"
+    }
+   }
   },
   "depart": {
    "id": "colonie-de-lustrie"

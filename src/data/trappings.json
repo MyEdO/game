@@ -31397,6 +31397,7 @@
       "ville",
       "route",
       "riviere",
+      "lac",
       "mer"
     ],
     "gibier": {

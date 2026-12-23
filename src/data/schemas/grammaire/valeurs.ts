@@ -143,6 +143,9 @@ export const idDeMotifDeZoneSchema = enumNomme(libellesDesMotifs('seme', 'aplat'
 /** Id d'un motif de carte TRACÉ le long des points d'un tracé du décor (`Trace.motif`). */
 export const idDeMotifDeTraceSchema = enumNomme(libellesDesMotifs('trace'));
 
+/** Id d'un motif de carte qui dessine un MILIEU (`Milieu.motif`) : celui d'une zone ou d'un tracé du décor. */
+export const idDeMotifDeMilieuSchema = enumNomme(libellesDesMotifs('seme', 'aplat', 'trace'));
+
 /** Équipe d'un combattant ou d'une armée (`Equipe`, `engine/relations.ts`). */
 export const equipeSchema = enumNomme({ allie: 'Allié', ennemi: 'Ennemi' } satisfies Record<Equipe, string>);
 
