@@ -191,6 +191,7 @@ export function newOp(op: string, cat: Catalogue = catalogueDuProcessus()): Reco
     case 'grantTrait': return { op: 'grantTrait', trait: { id: '' } };
     case 'removeTrait': return { op: 'removeTrait', trait: { id: '' } };
     case 'lierLaBete': return { op: 'lierLaBete', trait: { id: '' } };
+    case 'naitreLeFamilier': return { op: 'naitreLeFamilier' };
     case 'desapprendreLeTrait': return { op: 'desapprendreLeTrait', trait: { id: '' } };
     case 'grantPsychTrait': return opPsy.octroi('');
     case 'removePsychTrait': return opPsy.retrait();

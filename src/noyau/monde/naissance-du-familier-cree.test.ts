@@ -16,12 +16,13 @@ type Bete = Possession & { nature: 'bete' };
 
 const cat = catalogueDuBanc();
 
-/** Le Vent d'un maître du Domaine du Feu. VDM 13 l.386 */
-const AQSHY = [{ id: 'focalisation', spec: 'feu' }, { id: 'empreint-d-aqshy' }];
+/** Le Domaine d'un maître du Domaine du Feu. VDM 13 l.386 */
+const FEU = { domaine: 'feu' };
+const AQSHY = { id: 'focalisation', spec: FEU.domaine };
 const beteDe = (id: string): Bete => ({ uid: 'pos-cree', nature: 'bete', ownerId: 'maitre', location: { kind: 'avec-son-proprietaire' }, items: [], ref: { id } });
 const especeDe = (id: string) => entreeDe('species', entreeDe('creatures', id, cat)!.especeDeNaissance!.id, cat)!;
 const naitre = (id: string, choix: Partial<ChoixDeNaissance> = {}, rng = desDuTest) =>
-  naitreEnPersonnage(beteDe(id), { ...choixProposes(beteDe(id), cat, AQSHY), ...choix }, rng, cat, AQSHY);
+  naitreEnPersonnage(beteDe(id), { ...choixProposes(beteDe(id), cat, FEU), ...choix }, rng, cat, FEU);
 const talentsDe = (b: Bete) => b.corps!.talents!.map((t) => refKey(t.talentId, t.spec));
 
 /** Variations du livre, dans l'ordre CC, CT, F, E, I, Ag, Dex, Int, FM, Soc : `[d10, part fixe]`. VDM 13 l.401-415 */
@@ -65,13 +66,13 @@ describe.each(Object.entries(LIVRE))('%s : naissance en Personnage', (id, livre)
   it('offre chaque « A ou B », une alternative à la fois, et naît de l’autre option (l.424)', () => {
     const pris: string[] = [];
     const offertes: string[][] = [];
-    for (let s = emplacementDeNaissance(beteDe(id), pris, cat, AQSHY); s; s = emplacementDeNaissance(beteDe(id), pris, cat, AQSHY)) {
+    for (let s = emplacementDeNaissance(beteDe(id), pris, cat, FEU); s; s = emplacementDeNaissance(beteDe(id), pris, cat, FEU)) {
       if (s.emplacement === 'talents') offertes.push(s.options);
       expect(s.options).toContain(s.defaut);
       pris.push(s.options[s.options.length - 1]);
     }
     expect(offertes).toEqual(livre.alternatives);
-    const choix = choixDesEmplacements(beteDe(id), pris, cat, AQSHY);
+    const choix = choixDesEmplacements(beteDe(id), pris, cat, FEU);
     expect([choix.plus5.length, choix.plus3.length]).toEqual([3, 3]);
     const premieres = livre.alternatives.map(([a]) => a);
     const secondes = livre.alternatives.map(([, b]) => b);
@@ -79,7 +80,7 @@ describe.each(Object.entries(LIVRE))('%s : naissance en Personnage', (id, livre)
   });
 
   it('refuse d’autres quotas, un « A ou B » laissé, tenu deux fois ou hors liste, et un Talent acquis donné pour choix', () => {
-    const d = choixProposes(beteDe(id), cat, AQSHY);
+    const d = choixProposes(beteDe(id), cat, FEU);
     const [[a, b]] = livre.alternatives;
     const autres = d.talents.slice(1);
     const refuses: [string, Partial<ChoixDeNaissance>][] = [
@@ -95,8 +96,8 @@ describe.each(Object.entries(LIVRE))('%s : naissance en Personnage', (id, livre)
   });
 
   it('n’offre que la Focalisation de son Vent (l.386)', () => {
-    const options = emplacementDeNaissance(beteDe(id), [], cat, AQSHY)!.options.map(parseRefKey);
-    expect(options.filter((r) => r.id === 'focalisation')).toEqual(especeDe(id).interdits!.skills.some((r) => r.id === 'focalisation') ? [] : [AQSHY[0]]);
+    const options = emplacementDeNaissance(beteDe(id), [], cat, FEU)!.options.map(parseRefKey);
+    expect(options.filter((r) => r.id === 'focalisation')).toEqual(especeDe(id).interdits!.skills.some((r) => r.id === 'focalisation') ? [] : [AQSHY]);
   });
 
   it('s’interdit ce que le livre lui refuse, et n’en reçoit rien à sa naissance (l.440, l.532 ; VDM 02 l.788)', () => {

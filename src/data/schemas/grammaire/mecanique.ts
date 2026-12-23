@@ -1636,6 +1636,23 @@ const DECLARATIONS_D_OPS = {
   removeTrait: nommerChamps(z.strictObject({ op: z.literal('removeTrait'), trait: ref('trait') }), { op: { label: "opération"  }, trait: { label: "Trait" , texte: { regime: "technique",usage: "référence mécanique résolue au catalogue"} } }),
   /** La bête possédée visée naît en Personnage et apprend le Trait du lien. ADE3 68 l.5-41 ; ADE3 70 l.11-23 */
   lierLaBete: nommerChamps(z.strictObject({ op: z.literal('lierLaBete'), trait: ref('trait') }), { op: { label: "opération"  }, trait: { label: "Trait" , texte: { regime: "technique",usage: "référence mécanique résolue au catalogue"} } }),
+  /** Le lanceur visé crée un familier, qui naît en Personnage : sa fiche du bestiaire, le Domaine de sa création et les Traits que lui donne
+   *  le Rituel (`creation`), que le Rituel écrit sur l'op, comme le Domaine d'un objet de `giveTrapping`. VDM 02 l.507-533 ;
+   *  VDM 13 l.384-424 */
+  naitreLeFamilier: nommerChamps(z.strictObject({
+    op: z.literal('naitreLeFamilier'),
+    creation: nommerChamps(z.strictObject({
+      creature: ref('creature'),
+      domaine: ref('domain'),
+      traits: listeSansCle(z.array(traitInstanceSchema)),
+    }).superRefine((o, ctx) => o.traits.forEach((x, i) => {
+      if (x.value !== undefined && typeof x.value !== 'number') ctx.addIssue({ code: 'custom', path: ['traits', i, 'value'], message: 'Un Trait de familier créé porte un Indice chiffré.' });
+    })), {
+      creature: { label: 'familier', hint: 'Fiche du familier créé' },
+      domaine: { label: 'Domaine', hint: 'Domaine du créateur : sa Focalisation et son Talent d’empreinte' },
+      traits: { label: 'Traits du Rituel', hint: 'Sous une Taille du Rituel, les Blessures suivent la table des Tailles du Livre de base (valeur maison)' },
+    }).optional(),
+  }), { op: { label: 'opération' }, creation: { label: 'création', hint: 'Absente : le Rituel la fixe' } }),
   /** La bête possédée visée perd un Trait appris, et l'harmonie qui le lui avait appris. ADE3 70 l.19 */
   desapprendreLeTrait: nommerChamps(z.strictObject({ op: z.literal('desapprendreLeTrait'), trait: ref('trait') }), { op: { label: "opération"  }, trait: { label: "Trait" , texte: { regime: "technique",usage: "référence mécanique résolue au catalogue"} } }),
   /** `domeWard` — le dôme OCTROIE un Trait à ceux qu'il couvre (`LDB 47 l.410`) : le Trait octroyé
@@ -3556,6 +3573,7 @@ export const OP_LABEL: Record<keyof DeclarationsDOps, string> = {
   grantTrait: 'Accorder un Trait',
   removeTrait: 'Retirer un Trait',
   lierLaBete: 'Lier la bête visée, qui naît en Personnage',
+  naitreLeFamilier: 'Créer un familier, qui naît en Personnage',
   desapprendreLeTrait: 'Faire perdre un Trait appris à la bête visée',
   grantPsychTrait: 'Accorder un Trait psychologique',
   removePsychTrait: 'Retirer un Trait psychologique',

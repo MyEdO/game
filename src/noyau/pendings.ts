@@ -60,6 +60,7 @@ import type { Prix, SujetDuJet } from '../data/schemas/grammaire/mecanique';
 import type { TestNomme } from '../engine/reglesChiffrees';
 import type { GenreDeCascade, IssueDeTestEtendu, RegleDeSucces } from './tablesPosees';
 import type { MenaceId } from '../engine/menace';
+import type { ChoixDeNaissance, CreationDuFamilier } from '../engine/naissanceDuFamilier';
 import type { CampaignVessel, RegistreDuBord } from './etat';
 import type {
   IdDActivite,
@@ -1319,9 +1320,16 @@ export interface RituelEnCours {
   domaine?: string;
 }
 
-/** La naissance en cours d'une bête en Personnage (`lienDeLaBete.ts`) : la bête, le Trait du lien qu'elle apprendra, et les choix
- *  déjà pris, dans l'ordre de ses emplacements. ADE3 68 l.33-41 */
-export interface NaissanceEnCours { bete: string; trait: string; pris: string[] }
+/** La naissance en cours d'une bête en Personnage (`lienDeLaBete.ts`) : la bête, les choix déjà pris, dans l'ordre de ses
+ *  emplacements ; pour un animal, le Trait du lien qu'il apprendra ; pour un familier créé, ce que lui impose sa `creation` et
+ *  les Points `recus` de son maître. ADE3 68 l.33-41 ; VDM 13 l.384-386, l.420 */
+export interface NaissanceEnCours {
+  bete: string;
+  pris: string[];
+  trait?: string;
+  creation?: CreationDuFamilier;
+  recus?: ChoixDeNaissance['recus'];
+}
 
 /** DÉCLARATION d'un candidat au Contre-sort : contrer SEUL, s'UNIR au Test Soutenu, ou PASSER. LDB 46 l.162 */
 export type CounterDeclaration = 'solo' | 'soutenu' | 'passer';
