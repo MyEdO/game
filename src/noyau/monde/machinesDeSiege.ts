@@ -4,7 +4,7 @@
  */
 import { entreeDe, type Catalogue } from '../../data/schemas/catalogue/catalogue';
 import type { Possession } from '../../engine/possession';
-import { hasQuality } from '../../engine/qualities/dispatch';
+import { weaponHasCap } from '../../engine/structures';
 import { warMachineCrewPenalty } from '../../engine/warMachineCrew';
 import type { Combatant } from '../../engine/types';
 import { DIR8_DELTA, type Dir8 } from '../../geometry/dir8';
@@ -35,7 +35,7 @@ export function machinesDe(possessions: readonly Possession[], effectif: readonl
 /** `servants` hommes ont-ils parmi `machines` de quoi forcer une enceinte : une machine à l'Atout Siège qu'ils servent ?
  *  PUR. ADE II 08 l.296 */
 export const forceLEnceinte = (machines: readonly MachineDeSiege[], servants: number, cat: Catalogue): boolean =>
-  machines.some((m) => hasQuality(qualitesDe(m, cat), 'siege', cat) && serviePar(m, servants, cat));
+  machines.some((m) => weaponHasCap(qualitesDe(m, cat), 'siege', cat) && serviePar(m, servants, cat));
 
 /** Une machine en batterie : sa case, ses servants, le chef en tête, et la case de ceux qui tiennent sa formation. */
 export interface MiseEnBatterie {

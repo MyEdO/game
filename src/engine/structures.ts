@@ -79,7 +79,8 @@ export function peutLancerLeTest(c: Pick<Combatant, 'bodyShape' | 'inert'>, suje
   return !isInanimate(c) || (!sujet.skill && sujet.characteristic === CARACTERISTIQUE_D_OBJET);
 }
 
-function weaponHasCap(weapon: QualityCarrier | undefined, cap: 'siege' | 'ram', cat: Catalogue): boolean {
+/** `weapon` porte-t-elle l'Atout de siège `cap` ? ADE II 08 l.296 */
+export function weaponHasCap(weapon: QualityCarrier | undefined, cap: 'siege' | 'ram', cat: Catalogue): boolean {
   return resolveQualities(weapon, cat).some((r) => !!r.caps?.[cap]);
 }
 
