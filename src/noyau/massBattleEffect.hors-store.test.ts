@@ -2,9 +2,10 @@ import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { seedBattleRng } from './battleRng';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
-import { catalogueDeTest, REGLES_DES_FLUX } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import { catalogueDeTest, idDeFixtureSousCatalogue, REGLES_DES_FLUX } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { applyEffects, EFFECT_HANDLERS } from './combatEffects';
-import type { Effect } from '../data/schemas/defs-scenes/effets';
+import { massBattleSpecSchema, type Effect } from '../data/schemas/defs-scenes/effets';
+import { parserSousCatalogue } from '../data/schemas/catalogue/references';
 import { armyMight, armyStartMight, nomDArmee } from './massBattleFlow';
 import type { MassBattleSpec } from '../engine/massBattle';
 
@@ -20,9 +21,11 @@ const catalogue = catalogueDeTest({
       ['charge', 'combat'],
       ['intrus', 'threat'],
       ['reserve', 'combat'],
-    ] as const).map(([id, sceneKind]) => ({
+      ['meneuse', 'test', ['reserve']],
+    ] as const).map(([id, sceneKind, chains]) => ({
       id, sceneKind, type: 'activities' as const, label: id, icon: 'action/attaquer' as const, source,
       contexts: ['bataille-round' as const],
+      ...(chains ? { outcomes: [{ on: 'echec' as const, chains: chains.map((c) => idDeFixtureSousCatalogue('sceneDeBataille', c, undefined, catalogueDeTest({}))) }] } : {}),
     })),
   ],
 });
@@ -118,12 +121,31 @@ describe('Effet startMassBattle — appliqué par applyEffects', () => {
 });
 
 describe('Effet startMassBattle — sans liste de scènes ni situations', () => {
-  it('utilise le catalogue complet et tire une situation de « situationSize »', () => {
+  it('offre les Scènes du catalogue, celles de combat à leur rencontre désignée, et tire une situation de « situationSize »', () => {
     apply([battleEffect({ scenes: undefined, situations: undefined, situationSize: 3 })]);
     const mb = banc.getState().massBattle!;
-    expect(mb.pool).toEqual([...scenes, 'reserve']);
+    expect(mb.pool).toEqual([...scenes]);
     expect(mb.situations).toBeUndefined();
     banc.getState().engagerLaBataille();
     expect(banc.getState().massBattle!.situation.length).toBe(3);
+  });
+});
+
+describe('Effet startMassBattle — une Scène de combat sans rencontre désignée est refusée au chargement (#6861)', () => {
+  const fautes = (spec: Partial<MassBattleSpec>): string[] => {
+    const r = parserSousCatalogue(massBattleSpecSchema, battleEffect(spec).battle, catalogue);
+    return r.success ? [] : r.error.issues.map(({ path, message }) => `${path.join('.')} ${message}`);
+  };
+  const refusee = (chemin: string, id: string) => expect.stringMatching(new RegExp(`^${chemin} La Scène de combat « ${id} »`));
+
+  it('offerte au groupe ou au Round, et désignée : admise', () => {
+    expect(fautes({})).toEqual([]);
+    expect(fautes({ scenes: undefined, situations: undefined, sceneEncounters: undefined })).toEqual([]);
+  });
+
+  it('offerte sans rencontre, ou imposée par l’issue d’une Scène offerte', () => {
+    expect(fautes({ scenes: ['motivation', 'reserve'] })).toEqual([refusee('scenes', 'reserve')]);
+    expect(fautes({ situations: [['motivation'], ['reserve']] })).toEqual([refusee('situations.1', 'reserve')]);
+    expect(fautes({ scenes: ['meneuse'] })).toEqual([refusee('scenes', 'reserve')]);
   });
 });

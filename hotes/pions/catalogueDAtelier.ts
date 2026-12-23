@@ -2,7 +2,7 @@
 import { avecSigne } from '../../src/lib/avecSigne';
 import { esc, plaque } from '../kit/kit';
 import { ligneDeListe, mention } from '../kit/listes';
-import { champ, listeAChoisir, segments } from '../kit/saisies';
+import { champ, listeAChoisir } from '../kit/saisies';
 import { glose, rubrique } from '../kit/textes';
 import { piece } from './ficheDePnj';
 import { choix, coche, COCHE, type ListeDAtelier } from './saisieDAtelier';
@@ -24,7 +24,7 @@ interface Colonne {
 /** Deux demi-grilles, une colonne par caractéristique, y compris le Mouvement et les Blessures. */
 export function grille(colonnes: Colonne[], sources: { source: string; abrege: string; valeur: number }[], calculees?: boolean): string {
   const table = (cols: Colonne[]) => {
-    const titres = cols.map((x) => `<th title="${esc(x.libelle)}${x.deCarriere ? ' (de carrière)' : ''}">${esc(x.abrege)}${x.deCarriere ? '*' : ''}</th>`);
+    const titres = cols.map((x) => `<th data-bulle="${esc(x.libelle)}${x.deCarriere ? ' (de carrière)' : ''}">${esc(x.abrege)}${x.deCarriere ? '*' : ''}</th>`);
     const ligne = (titre: string, cellule: (x: Colonne) => string) =>
       `<tr><th scope="row">${titre}</th>${cols.map((x) => `<td>${cellule(x)}</td>`).join('')}</tr>`;
     return [
@@ -44,10 +44,10 @@ export function grille(colonnes: Colonne[], sources: { source: string; abrege: s
   return section('grille', 'Caractéristiques', grilles + note + blessures, ' data-rafraichir="grille"');
 }
 
-interface Ajout { offerts: ListeDAtelier; attendu?: { id: string; options: ListeDAtelier } }
+interface Ajout { offerts: ListeDAtelier; attendu?: { id: string; options: ListeDAtelier; libre: boolean } }
 interface Entree {
   cle: string; libelle: string; deLAuteur: boolean;
-  specialisation?: { nom: string; options: ListeDAtelier; valeur: string };
+  specialisation?: { nom: string; options: ListeDAtelier; valeur: string; libre: boolean };
 }
 type Sorte = 'skills' | 'talents';
 
@@ -55,13 +55,13 @@ function ajout(sorte: Sorte, { offerts, attendu }: Ajout): string {
   const liste = sorte === 'skills'
     ? choix('', 'data-a="ajouterComp" data-codex="skills"', offerts, attendu?.id, 'Ajouter : compétences')
     : choix('', 'data-a="ajouterTalent" data-codex="talents"', offerts, attendu?.id, 'Ajouter : talents');
-  return liste + (attendu ? listeAChoisir(attendu.options, '', `data-a="specialiserLAjout" data-sorte="${sorte}"`, { coche: COCHE, attente: 'Spécialisation', libre: true }) : '');
+  return liste + (attendu ? listeAChoisir(attendu.options, '', `data-a="specialiserLAjout" data-sorte="${sorte}"`, { coche: COCHE, attente: 'Spécialisation', libre: attendu.libre }) : '');
 }
 
 /** Le nom d'une entrée et, à sa suite sur la ligne, le choix de sa spécialisation. */
 function nomEtSpecialisation(sorte: Sorte, x: Entree): [string, string] {
   const s = x.specialisation;
-  return s ? [esc(s.nom), listeAChoisir(s.options, s.valeur, `data-a="specialisation" data-sorte="${sorte}" data-ref="${esc(x.cle)}"`, { coche: COCHE, attente: 'À préciser', libre: true })] : [esc(x.libelle), ''];
+  return s ? [esc(s.nom), listeAChoisir(s.options, s.valeur, `data-a="specialisation" data-sorte="${sorte}" data-ref="${esc(x.cle)}"`, { coche: COCHE, attente: 'À préciser', libre: s.libre })] : [esc(x.libelle), ''];
 }
 /** La tête des colonnes que tiennent les bouts des lignes d'une liste. */
 const tete = (...colonnes: string[]) => `<div class="tete-de-lignes">${colonnes.map((c) => rubrique({ texte: c })).join('')}</div>`;
@@ -120,22 +120,6 @@ export function recapitulatif(fiches: string[]): string {
 }
 
 export const peuple = (offerts: ListeDAtelier, valeur?: string) => choix('Peuple', 'data-a="peuple" data-codex="especes"', offerts, valeur);
-
-interface Palier { nom: string; palier: number; fermee: boolean }
-export function competencesDEspece(liste: Palier[], compte: string, reste: string | null): string {
-  const boutons = liste.map((x, i) => plaque(esc(`${x.nom}${x.palier ? ` +${x.palier}` : ''}`), `data-a="palierDEspece" data-i="${i}"`, { taille: 'petite', fermee: x.fermee })).join('');
-  return section('competences-d-espece', `Compétences d’espèce · ${compte}`, `<div class="puces">${boutons}</div>` + (reste ? message(`${reste} La fiche suit la répartition une fois soldée.`) : ''));
-}
-
-interface ChoixDeTalent { options: { nom: string; choisie: boolean }[] }
-export function talentsDEspece(auChoix: ChoixDeTalent[], tires: { nom: string; relancer: boolean }[]): string {
-  if (!auChoix.length && !tires.length) return '';
-  return section('talents-d-espece', 'Talents d’espèce', [
-    ...auChoix.map((c, i) => `<div class="au-choix">${segments(c.options.map((o, k) => [String(k), esc(o.nom)] as const), String(c.options.findIndex((o) => o.choisie)), `data-a="talentDEspece" data-i="${i}"`)}</div>`),
-    ...tires.map((x, i) => `<div class="tire"><span>${esc(x.nom)}</span>${x.relancer ? plaque('Relancer le doublon', `data-a="doublonDEspece" data-i="${i}"`, { taille: 'petite' }) : ''}</div>`),
-    tires.length ? plaque('Relancer', 'data-a="relancerLesTalentsDEspece"', { taille: 'petite' }) : '',
-  ].join(''));
-}
 
 export function aides(offertes: ListeDAtelier, cle: string, niveau?: { choix: ListeDAtelier; valeur: number }): string {
   return section('aides', 'Aides de création', barre(

@@ -96,7 +96,7 @@ const OUVERTURE_DES_FLUX = {
   // deux armes, que joue le clic du combattant.
   mainEnsanglantee: { parInvite: ['cliquerLaCase'], interne: 'combatFlow.openAttackCascade (Test par Action)' },
   // Combat : ciblage (targetingModes). Infirmerie : le brouillon de l'ouverture et du patient choisi (`brouillonTenu`).
-  soins: { parInvite: ['cliquerLaCase', 'fenetreChoisir'], parMonde: ['ouvrirLeMedecin'] },
+  soins: { parInvite: ['cliquerLaCase', 'fenetreChoisir', 'ouvrirLeMedecin'] },
   chirurgie: { interne: 'medicFlow.lancerLActeDeSoin (jetLancer d’un acte d’opération ou de sa reprise)' },
   corruption: { interne: 'exposition/seuil : combatEffects (Effect) et corruptionFlow.gainCorruption' },
   test: { parMonde: ['tenterLeTest'], interne: 'combatEffects.openSkillTest (Effet de scène, dialogue, consommable)' },

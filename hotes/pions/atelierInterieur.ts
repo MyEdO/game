@@ -1,0 +1,338 @@
+/**
+ * L'INTÉRIEUR D'UNE MAISON dans l'Atelier des villes (MyEdO/game#7260) : le volet et le dessin des pièces, des passages et
+ * des volées du bâtiment de l'emprise choisie, niveau par niveau, et ses outils. Ce qui se dessine est le plan que la 3D
+ * et la marche lisent (`interieurDuTrace`), volées calculées comprises. Les façades ne s'y déplacent pas.
+ */
+import { carreDeLaDistanceAuSegment, contourDuNiveau } from '../../src/geometry/contour';
+import type { Jeu } from '../../src/hote/elements';
+import { refusDeValeurDit, type ElementDuFormulaire } from '../../src/hote/formulaire';
+import type { FormulaireDuTrace, OperationsDuTrace } from '../../src/hote/traceDeVille';
+import { brancherLesElements, dessinerLesElements } from '../kit/elements';
+import { esc } from '../kit/kit';
+import type { Batiment, Emprise, PointTrace as Point, RepereTrace } from './documentEmprises';
+import { elementsDuTrace, gesteDuTrace } from './formulaireDuTrace';
+
+type Passage = NonNullable<Batiment['passages']>[number];
+type Interieur = ReturnType<OperationsDuTrace['interieurDuTrace']>;
+type AuReleve = { x: number; z: number };
+
+export type OutilDInterieur = 'piece' | 'pieceDroite' | 'vide' | 'ouverture' | 'volee' | 'reunir';
+export const CONSIGNES_D_INTERIEUR: Record<OutilDInterieur, string> = {
+  piece: 'Posez les angles de la pièce, qui s’aimantent aux façades et aux autres pièces. Cliquez sur le premier point ou appuyez sur Entrée pour fermer.',
+  pieceDroite: 'Cliquez deux angles d’un côté de la pièce, puis sa profondeur : le rectangle se ferme.',
+  vide: 'Tracez le trou du plancher dans la pièce choisie.',
+  ouverture: 'Cliquez sur le mur entre deux pièces pour y poser une porte.',
+  volee: 'Cliquez le pied de l’escalier, un point à chaque coude, puis l’arrivée. Entrée pour terminer.',
+  reunir: 'Cliquez une maison voisine pour la réunir à celle-ci, ou une maison réunie pour l’en sortir.',
+};
+export const estDInterieur = (outil: string): outil is OutilDInterieur => outil in CONSIGNES_D_INTERIEUR;
+
+/** L'écart (m) à un mur sous lequel un clic y pose une porte. */
+const PORTEE_DE_LA_PORTE_M = 0.8;
+const LARGEUR_DE_PORTE_M = 0.95, HAUTEUR_DE_PORTE_M = 2.05, LARGEUR_DE_VOLEE_M = 0.9, PROFONDEUR_DE_CAVE_M = 2.4;
+
+export const VOLET_DE_L_INTERIEUR = (outil: (id: OutilDInterieur, texte: string) => string) => `<details data-interieur><summary>Intérieur</summary>
+  <label class="ae-modele">Niveau<select data-niveau-interieur></select></label>
+  <div class="ae-ligne">${outil('piece', 'Pièce')}${outil('pieceDroite', 'Pièce droite')}</div>
+  <div class="ae-ligne">${outil('ouverture', 'Porte')}${outil('volee', 'Escalier')}</div>
+  <div class="ae-ligne">${outil('vide', 'Trou du plancher')}${outil('reunir', 'Réunir')}</div>
+  <fieldset class="ae-formulaire" data-choix-de-l-escalier></fieldset>
+  <button data-fixer-les-volees>Reprendre l’escalier calculé</button>
+  <ul class="ae-signalements" data-signalements aria-live="polite"></ul>
+  <ol class="ae-ajouts" data-dedans></ol>
+  <fieldset class="ae-formulaire" data-formulaire-du-dedans></fieldset>
+  <button data-retirer-du-dedans hidden>Retirer</button>
+  <details><summary>Bâtiment : cave, cloisons, locaux</summary><fieldset class="ae-formulaire" data-formulaire-du-batiment></fieldset></details>
+</details>`;
+
+interface OptionsDInterieur {
+  cadre: HTMLElement;
+  repere: RepereTrace;
+  catalogue: Parameters<FormulaireDuTrace['formulaireDeBatiment']>[1];
+  trace: Pick<OperationsDuTrace, 'interieurDuTrace' | 'dansLeContour'>;
+  formulaire: Pick<FormulaireDuTrace, 'formulaireDeBatiment' | 'ecritureDeBatiment'>;
+  dessins: Parameters<typeof dessinerLesElements>[1];
+  emprises(): Emprise[];
+  batiments(): readonly Batiment[];
+  /** Pose `suite` à la place du bâtiment `b`, ou le retire. */
+  ecrire(b: Batiment, suite?: Batiment): void;
+  /** Le volet ou son niveau a changé : le plan se redessine. */
+  rafraichir(): void;
+  tenter(action: () => void): void;
+}
+
+const entre = (a: Point, b: Point, t: number): Point => ({ x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t });
+const distance = (a: Point, b: Point) => Math.hypot(b.x - a.x, b.y - a.y);
+const centreDe = (contour: readonly Point[]): Point => ({ x: contour.reduce((s, p) => s + p.x, 0) / contour.length, y: contour.reduce((s, p) => s + p.y, 0) / contour.length });
+const nomDuNiveau = (n: number, floors: number) => (n < 0 ? 'Cave' : n === 0 ? 'Rez-de-chaussée' : n < floors ? `Étage ${n}` : 'Comble');
+
+/** Un identifiant libre du bâtiment. */
+function idLibre(prefixe: string, { locaux = [], pieces = [], passages = [] }: Batiment) {
+  const pris = [...locaux, ...pieces, ...passages];
+  let n = 1;
+  while (pris.some((p) => p.id === `${prefixe}-${n}`)) n++;
+  return `${prefixe}-${n}`;
+}
+
+/** Le bâtiment sans liste vide ; aucun quand une seule emprise n'a plus rien à dire. */
+function allege(b: Batiment): Batiment | undefined {
+  const suite: Batiment = { ...b };
+  for (const cle of ['locaux', 'pieces', 'limites', 'passages'] as const) if (!suite[cle]?.length) delete suite[cle];
+  return suite.emprises.length > 1 || Object.keys(suite).some((cle) => cle !== 'id' && cle !== 'emprises') ? suite : undefined;
+}
+
+export function monterLInterieur(options: OptionsDInterieur) {
+  const { cadre, repere, catalogue } = options;
+  const { metresPerTile: m, origineDuReleve: o } = repere;
+  const chercher = <T extends Element = HTMLElement>(selecteur: string) => cadre.querySelector<T>(selecteur)!;
+  const volet = chercher<HTMLDetailsElement>('[data-interieur]'), choixDuNiveau = chercher<HTMLSelectElement>('[data-niveau-interieur]');
+  const liste = chercher('[data-dedans]'), signalements = chercher('[data-signalements]');
+  const formulaireOuvert = chercher<HTMLFieldSetElement>('[data-formulaire-du-dedans]'), formulaireDuBatiment = chercher<HTMLFieldSetElement>('[data-formulaire-du-batiment]');
+  const retirer = chercher<HTMLButtonElement>('[data-retirer-du-dedans]'), fixer = chercher<HTMLButtonElement>('[data-fixer-les-volees]');
+
+  const auReleve = (p: Point): AuReleve => ({ x: Math.round((p.x * m + o.x) * 1e3) / 1e3, z: Math.round((p.y * m + o.z) * 1e3) / 1e3 });
+  const enCases = ({ x, y }: Point): Point => ({ x: (x - o.x) / m, y: (y - o.z) / m });
+  const surLePlan = ({ x, z }: AuReleve): Point => enCases({ x, y: z });
+
+  let emprise: Emprise | undefined, niveau = 0;
+  /** Le rang, dans sa liste, de ce que le volet montre ouvert. */
+  let ouverte: { liste: 'pieces' | 'passages'; id: string } | undefined;
+  let elements: ElementDuFormulaire[] = [];
+
+  const floorsDe = (e?: Emprise) => (e?.batisseur?.type === 'maisonMarchande' ? e.batisseur.floors : 0);
+  const actif = () => volet.open && !!floorsDe(emprise);
+  const vierges = new WeakMap<Emprise, Batiment>();
+  function batiment(): Batiment {
+    const e = emprise!, decrit = options.batiments().find((b) => b.emprises.includes(e.id));
+    if (decrit) return decrit;
+    if (!vierges.has(e)) vierges.set(e, { id: e.id, emprises: [e.id] });
+    return vierges.get(e)!;
+  }
+  const siennes = (b: Batiment, parmi = options.emprises()) => parmi.filter((e) => b.emprises.includes(e.id));
+  const lus = new WeakMap<Batiment, { emprises: Emprise[]; dedans: Interieur }>();
+  /** Le dedans du bâtiment `b` parmi `parmi`, recalculé quand lui ou l'une de ses emprises change. */
+  function lire(b: Batiment, parmi = options.emprises()): Interieur {
+    const emprises = siennes(b, parmi), lu = lus.get(b);
+    if (lu && lu.emprises.length === emprises.length && emprises.every((e, i) => e === lu.emprises[i])) return lu.dedans;
+    const dedans = options.trace.interieurDuTrace(parmi, b, repere, catalogue);
+    lus.set(b, { emprises, dedans });
+    return dedans;
+  }
+  /** Le refus que le plan oppose au bâtiment `b` parmi les emprises `parmi`, ou rien. */
+  const refus = (b: Batiment, parmi: Emprise[]): string | undefined => lire(b, parmi).refus;
+
+  const ecrire = (b: Batiment, suite: Batiment) => options.ecrire(b, allege(suite));
+  /** Les contours du niveau, en cases : les façades, puis les pièces. */
+  function contours(): Point[][] {
+    const b = batiment();
+    return [
+      ...siennes(b).flatMap((e) => (e.batisseur?.type === 'maisonMarchande' && niveau <= e.batisseur.floors ? [contourDuNiveau(e.contour, e.batisseur.retraitsDeNiveau, Math.max(0, niveau), m)] : [])),
+      ...(b.pieces ?? []).filter((p) => p.niveau === niveau).map((p) => p.contour.map(surLePlan)),
+    ];
+  }
+
+  const pieceOuverte = (b: Batiment) => (ouverte?.liste === 'pieces' ? b.pieces?.find((p) => p.id === ouverte!.id) : undefined);
+  const passageOuvert = (b: Batiment) => (ouverte?.liste === 'passages' ? b.passages?.find((p) => p.id === ouverte!.id) : undefined);
+
+  /** Le mur du plan que vise `p` (cases), et le point de son axe. */
+  function murVise(p: Point) {
+    const ici = { x: p.x * m + o.x, y: p.y * m + o.z };
+    let limite = PORTEE_DE_LA_PORTE_M ** 2, vise: { a: Point; b: Point; point: Point } | undefined;
+    for (const c of lire(batiment()).plan?.planchers ?? []) if (c.niveau === niveau) for (const { nature, a, b } of c.parois) {
+      const d = nature === 'gardeCorps' ? Infinity : carreDeLaDistanceAuSegment(ici, a, b);
+      if (d >= limite) continue;
+      const t = ((ici.x - a.x) * (b.x - a.x) + (ici.y - a.y) * (b.y - a.y)) / distance(a, b) ** 2;
+      limite = d;
+      vise = { a, b, point: entre(a, b, Math.max(0, Math.min(1, t))) };
+    }
+    return vise;
+  }
+
+  /** Les contours où s'aimantent l'outil `outil` ou, sans lui, la poignée tirée : ceux des pièces, jamais l'axe d'une volée. */
+  const aimants = (outil?: OutilDInterieur): Point[][] =>
+    (outil ? outil === 'piece' || outil === 'pieceDroite' || outil === 'vide' : ouverte?.liste === 'pieces') ? contours() : [];
+
+  /** Pose ce que l'outil `outil` a tracé en `points` (cases). */
+  function terminer(outil: OutilDInterieur, points: readonly Point[]) {
+    const b = batiment(), trace = points.map(auReleve);
+    if (outil === 'piece' || outil === 'pieceDroite') {
+      const pieces = b.pieces ?? [], id = idLibre('piece', b);
+      const cave = niveau < 0 && b.caveM === undefined ? { caveM: PROFONDEUR_DE_CAVE_M } : {};
+      ecrire(b, { ...b, ...cave, pieces: [...pieces, { id, label: `Pièce ${pieces.length + 1}`, niveau, contour: trace }] });
+      ouverte = { liste: 'pieces', id };
+    } else if (outil === 'vide') {
+      const piece = pieceOuverte(b);
+      if (!piece) throw new Error('Choisissez d’abord la pièce dont le plancher s’ouvre.');
+      ecrire(b, { ...b, pieces: b.pieces!.map((p) => (p === piece ? { ...p, vides: [...p.vides ?? [], trace] } : p)) });
+    } else if (outil === 'volee') {
+      const passages = b.passages ?? [], id = idLibre('escalier', b);
+      ecrire(b, { ...b, passages: [...passages, { type: 'volee', id, niveau, trajet: trace, largeurM: LARGEUR_DE_VOLEE_M }] });
+      ouverte = { liste: 'passages', id };
+    }
+  }
+
+  /** Joue le clic en `p` (cases) d'un outil d'un seul point, sur l'emprise `visee`. */
+  function cliquer(outil: OutilDInterieur, p: Point, visee?: string) {
+    const b = batiment();
+    if (outil === 'reunir') {
+      const autre = options.emprises().find((e) => e.id === visee);
+      if (!autre || !floorsDe(autre)) throw new Error('Cliquez une maison.');
+      if (b.emprises.includes(autre.id)) {
+        if (b.emprises.length < 2) throw new Error('Cliquez une autre maison que celle-ci.');
+        const { label, ...reste } = b, emprises = b.emprises.filter((id) => id !== autre.id);
+        return ecrire(b, { ...reste, emprises, ...(label !== undefined && emprises.length > 1 && { label }) });
+      }
+      const deja = options.batiments().find((x) => x.emprises.includes(autre.id));
+      if (deja) throw new Error(`« ${autre.label || autre.id} » a déjà son intérieur (${deja.id}).`);
+      return ecrire(b, { ...b, emprises: [...b.emprises, autre.id] });
+    }
+    const mur = murVise(p);
+    if (!mur) throw new Error('Cliquez plus près d’un mur intérieur de ce niveau.');
+    const passages = b.passages ?? [], id = idLibre('porte', b), { x, z } = auReleve(enCases(mur.point));
+    ecrire(b, { ...b, passages: [...passages, { type: 'baie', id, niveau, x, z, largeurM: LARGEUR_DE_PORTE_M, hauteurM: HAUTEUR_DE_PORTE_M, battant: 'ferme' }] });
+    ouverte = { liste: 'passages', id };
+  }
+
+  /** Ouvre dans le volet le passage, sinon la pièce, que vise `p` (cases). */
+  function ouvrirAu(p: Point) {
+    const b = batiment(), ici = { x: p.x * m + o.x, y: p.y * m + o.z };
+    const loin = ({ x, z }: AuReleve) => Math.hypot(x - ici.x, z - ici.y);
+    const passage = (b.passages ?? []).find((q) => q.niveau === niveau && (q.type === 'baie' ? loin(q) < q.largeurM / 2
+      : q.trajet.slice(1).some((v, i) => carreDeLaDistanceAuSegment(ici, { x: q.trajet[i].x, y: q.trajet[i].z }, { x: v.x, y: v.z }) < (q.largeurM / 2) ** 2)));
+    const piece = (b.pieces ?? []).find((q) => q.niveau === niveau && options.trace.dansLeContour(ici, q.contour.map(({ x, z }) => ({ x, y: z }))));
+    ouverte = passage ? { liste: 'passages', id: passage.id } : piece && { liste: 'pieces', id: piece.id };
+  }
+  /** Les points à tirer de ce qui est ouvert, en cases. */
+  function poignees(): Point[] {
+    const b = batiment(), piece = pieceOuverte(b), passage = passageOuvert(b);
+    if (piece?.niveau === niveau) return piece.contour.map(surLePlan);
+    if (passage?.niveau === niveau) return passage.type === 'volee' ? passage.trajet.map(surLePlan) : [surLePlan(passage)];
+    return [];
+  }
+  /** Tire la poignée de rang `rang` jusqu'en `vers` (cases) ; l'angle commun de deux pièces reste commun. */
+  function tirer(rang: number, vers: Point) {
+    const b = batiment(), piece = pieceOuverte(b), passage = passageOuvert(b);
+    if (piece) {
+      const de = piece.contour[rang], but = auReleve(vers), suit = (p: AuReleve) => (Math.hypot(p.x - de.x, p.z - de.z) < 0.01 ? but : p);
+      ecrire(b, { ...b, pieces: b.pieces!.map((p) => (p.niveau === niveau ? { ...p, contour: p.contour.map(suit) } : p)) });
+    } else if (passage) {
+      const mur = passage.type === 'baie' ? murVise(vers) : undefined, but = auReleve(mur ? enCases(mur.point) : vers);
+      ecrire(b, { ...b, passages: b.passages!.map((p) => (p !== passage ? p : p.type === 'volee' ? { ...p, trajet: p.trajet.map((q, i) => (i === rang ? but : q)) } : { ...p, ...but })) });
+    }
+  }
+
+  /** Le dessin du niveau, en éléments SVG ; `ecran` projette un point en cases. */
+  function dessiner(ecran: (p: Point) => Point): string[] {
+    if (!actif()) return [];
+    const b = batiment(), { plan, batiment: complet } = lire(b), formes: string[] = [];
+    const place = (p: Point) => ecran(enCases(p)), trace = (points: Point[]) => points.map((p) => { const { x, y } = place(p); return `${x},${y}`; }).join(' ');
+    const segment = (p: Point, q: Point, classe: string) => { const u = place(p), v = place(q); formes.push(`<line x1="${u.x}" y1="${u.y}" x2="${v.x}" y2="${v.y}" class="${classe}"/>`); };
+    const enPlan = (contour: readonly AuReleve[]) => contour.map(({ x, z }) => ({ x, y: z }));
+    for (const contour of contours().slice(0, siennes(b).length)) formes.push(`<polygon class="ae-dedans" points="${contour.map((p) => { const { x, y } = ecran(p); return `${x},${y}`; }).join(' ')}"/>`);
+    for (const p of b.pieces ?? []) if (p.niveau === niveau) {
+      const contour = enPlan(p.contour), centre = place(centreDe(contour));
+      formes.push(`<polygon class="ae-piece${p.id === ouverte?.id ? ' ae-ouverte' : ''}" points="${trace(contour)}"/>`, `<text x="${centre.x}" y="${centre.y}">${esc(p.label)}</text>`);
+      for (const vide of p.vides ?? []) formes.push(`<polygon class="ae-vide" points="${trace(enPlan(vide))}"/>`);
+    }
+    for (const c of plan?.planchers ?? []) if (c.niveau === niveau) {
+      for (const trou of c.trous) formes.push(`<polygon class="ae-vide" points="${trace(trou)}"/>`);
+      for (const { nature, a, b: q, baies } of c.parois) {
+        if (nature !== 'facade') segment(a, q, nature === 'gardeCorps' ? 'ae-garde-corps' : 'ae-cloison');
+        const l = distance(a, q);
+        if (nature !== 'gardeCorps') for (const { debut, fin } of baies) segment(entre(a, q, debut / l), entre(a, q, fin / l), 'ae-seuil');
+      }
+    }
+    const dits = new Set((b.passages ?? []).map((p) => `${complet?.id}|${p.id}`));
+    const cotes = new Set(plan?.planchers.filter((c) => c.niveau === niveau).map((c) => c.sol));
+    for (const v of plan?.volees ?? []) {
+      if (!cotes.has(v.bas) && !cotes.has(v.haut)) continue;
+      const classe = `ae-volee${dits.has(v.passage) ? '' : ' ae-calculee'}${cotes.has(v.bas) ? '' : ' ae-arrivee'}`;
+      for (const { marches, contour } of v.troncons) {
+        const [g, h, i, j] = contour;
+        formes.push(`<polygon class="${classe}" points="${trace(contour)}"/>`);
+        for (let n = 1; n < marches; n++) segment(entre(g, h, n / marches), entre(j, i, n / marches), classe);
+      }
+      const { a } = v.troncons[0], fin = v.troncons[v.troncons.length - 1].b, tete = place(fin);
+      segment(a, v.troncons[0].b, 'ae-montee');
+      for (const t of v.troncons.slice(1)) segment(t.a, t.b, 'ae-montee');
+      formes.push(`<circle class="ae-haut" cx="${tete.x}" cy="${tete.y}" r="4"/>`);
+    }
+    return formes;
+  }
+
+  const branchesDe = (b: Batiment) => ['valeur/chantier', 'valeur/caveM', 'valeur/cloison', 'valeur/locaux', 'valeur/limites', ...(b.emprises.length > 1 ? ['valeur/label'] : [])];
+  const TRACE = /^valeur\/(pieces|passages)\/\d+\/(contour|trajet|vides\/\d+\/|x$|z$|id$|type$)/;
+  function montrerLesFormulaires(b: Batiment) {
+    const f = options.formulaire.formulaireDeBatiment(b, catalogue);
+    const general = elementsDuTrace(b.id, f, () => branchesDe(b));
+    const objet = pieceOuverte(b) ?? passageOuvert(b), rang = objet && (b[ouverte!.liste] as readonly { id: string }[]).indexOf(objet);
+    const ici = `valeur/${ouverte?.liste}/${rang}/`;
+    const siens = objet ? elementsDuTrace(b.id, f, () => [ici]).filter((el) => el.id.startsWith(ici) && !TRACE.test(el.id)) : [];
+    elements = [...general, ...siens];
+    formulaireDuBatiment.innerHTML = dessinerLesElements(general, options.dessins);
+    formulaireOuvert.innerHTML = dessinerLesElements(siens, options.dessins);
+    retirer.hidden = !objet;
+  }
+
+  let montre: { batiment: Batiment; emprises: Emprise[]; niveau: number; ouverte?: string } | undefined;
+  /** Montre l'intérieur de l'emprise `e` ; `fige`, ses formulaires attendent la fin d'un geste. */
+  function montrer(e: Emprise | undefined, fige: boolean) {
+    if (e?.id !== emprise?.id) { ouverte = undefined; niveau = 0; }
+    emprise = e;
+    const floors = floorsDe(e);
+    volet.hidden = !floors;
+    formulaireOuvert.disabled = formulaireDuBatiment.disabled = retirer.disabled = fige;
+    if (!actif()) { montre = undefined; return; }
+    const b = batiment(), emprises = siennes(b), hauts = Math.max(...emprises.map(floorsDe));
+    if (niveau > hauts) niveau = hauts;
+    if (ouverte && !pieceOuverte(b) && !passageOuvert(b)) ouverte = undefined;
+    if (montre?.batiment === b && montre.niveau === niveau && montre.ouverte === ouverte?.id && montre.emprises.length === emprises.length && emprises.every((x, i) => x === montre!.emprises[i])) return;
+    montre = { batiment: b, emprises, niveau, ouverte: ouverte?.id };
+    choixDuNiveau.innerHTML = Array.from({ length: hauts + 2 }, (_, i) => `<option value="${i - 1}"${i - 1 === niveau ? ' selected' : ''}>${nomDuNiveau(i - 1, hauts)}</option>`).join('');
+    const dedans = lire(b), propres = new Set((b.passages ?? []).map((p) => p.id));
+    const calculees = (dedans.batiment?.passages ?? []).filter((p) => !propres.has(p.id));
+    fixer.hidden = !calculees.length;
+    signalements.innerHTML = [...(dedans.refus ? [dedans.refus] : []), ...dedans.signalements].map((s) => `<li>${esc(s)}</li>`).join('');
+    const ligne = (cle: 'pieces' | 'passages', id: string, texte: string) => `<li><button type="button" data-dedans-liste="${cle}" data-dedans-id="${esc(id)}" aria-pressed="${ouverte?.id === id && ouverte.liste === cle}">${esc(texte)}</button></li>`;
+    const etagesAuPied = ({ x, z }: AuReleve) => floorsDe(emprises.find((e) => options.trace.dansLeContour(enCases({ x, y: z }), e.contour)) ?? emprises[0]);
+    const nomDuPassage = (p: Passage) => (p.type === 'volee' ? `Escalier vers ${nomDuNiveau(p.niveau + 1, etagesAuPied(p.trajet[0])).toLowerCase()}` : p.battant ? 'Porte' : 'Ouverture');
+    liste.innerHTML = [
+      ...(b.pieces ?? []).filter((p) => p.niveau === niveau).map((p) => ligne('pieces', p.id, p.label)),
+      ...(b.passages ?? []).filter((p) => p.niveau === niveau).map((p) => ligne('passages', p.id, `${nomDuPassage(p)} · ${p.id}`)),
+      ...calculees.filter((p) => p.niveau === niveau).map((p) => `<li class="ae-calcul">${esc(nomDuPassage(p))} · calculé</li>`),
+    ].join('');
+    montrerLesFormulaires(b);
+  }
+
+  function jouer(jeu: Jeu) {
+    const b = batiment(), geste = gesteDuTrace(jeu, elements);
+    if (!geste || geste.geste !== 'valeur' || geste.porteur !== b.id) return;
+    const ecrite = options.formulaire.ecritureDeBatiment(b, geste.chemin, geste.valeur, catalogue);
+    if (!ecrite.ok) throw new Error(refusDeValeurDit(ecrite.refus, geste.chemin));
+    ecrire(b, ecrite.valeur);
+  }
+  for (const formulaire of [formulaireOuvert, formulaireDuBatiment]) brancherLesElements(formulaire, (jeu) => options.tenter(() => jouer(jeu)));
+  volet.addEventListener('toggle', (ev) => { if (ev.target === volet) options.rafraichir(); });
+  choixDuNiveau.addEventListener('change', () => { niveau = Number(choixDuNiveau.value); ouverte = undefined; choixDuNiveau.blur(); options.rafraichir(); });
+  liste.addEventListener('click', (ev) => {
+    const ligne = ev.target instanceof Element ? ev.target.closest<HTMLElement>('[data-dedans-id]') : null;
+    if (!ligne) return;
+    const { dedansListe, dedansId } = ligne.dataset;
+    ouverte = ouverte?.id === dedansId ? undefined : { liste: dedansListe as 'pieces' | 'passages', id: dedansId! };
+    options.rafraichir();
+  });
+  retirer.addEventListener('click', () => options.tenter(() => {
+    const b = batiment(), { liste: cle, id } = ouverte!;
+    ouverte = undefined;
+    ecrire(b, cle === 'passages' ? { ...b, passages: b.passages!.filter((p) => p.id !== id) }
+      : { ...b, pieces: b.pieces!.filter((p) => p.id !== id), limites: b.limites?.filter((l) => !l.entre.includes(id)) });
+  }));
+  fixer.addEventListener('click', () => options.tenter(() => {
+    const b = batiment(), propres = new Set((b.passages ?? []).map((p) => p.id));
+    const calculees = lire(b).batiment!.passages!.filter((p) => !propres.has(p.id))
+      .map((p) => (p.type === 'volee' ? { ...p, trajet: p.trajet.map(({ x, z }) => ({ x: Math.round(x * 1e3) / 1e3, z: Math.round(z * 1e3) / 1e3 })) } : p));
+    ecrire(b, { ...b, passages: [...b.passages ?? [], ...calculees] });
+  }));
+
+  return { actif, montrer, dessiner, aimants, ouvrirAu, poignees, tirer, terminer, cliquer, refus, murVise: (p: Point) => { const v = murVise(p); return v && { a: enCases(v.a), b: enCases(v.b), point: enCases(v.point) }; } };
+}

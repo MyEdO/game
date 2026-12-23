@@ -2213,11 +2213,11 @@ describe('la rencontre de lieu se dénoue (MyEdO/game#6081)', () => {
     const o = lancerSur(carte());
     const guilde = poser(o, 'Guilde', 'g1', D, GUILDE, false);
     const ligue = poser(o, 'Ligue', 'l1', D, LIGUE, false);
-    const r = inconscients(o, ['l1']);
+    const r = rouvertAvec(inconscients(o, ['l1']), sachant('resistance', undefined, 60));
     try {
       expect(rencontresDuMonde(r.partie.etat()), 'la ligue tombée').toEqual([]);
       auSiege(r, 'resoudreLeTour');
-      expect(membre(r, 'l1').conditions.some((c) => c.id === 'inconscient'), 'revenue à elle au temps du tour').toBe(false);
+      expect(membre(r, 'l1').conditions.some((c) => c.id === 'inconscient'), 'revenue à elle par la Récupération de la nuit (LDB 18 l.15)').toBe(false);
       expect(r.partie.etat().tourDeCampagne!.rencontres, 'la ligue debout').toEqual([{ lieu: { lieu: D }, camps: [[guilde], [ligue]], fait: expect.any(Number) }]);
     } finally {
       r.partie.fermer();
@@ -2421,7 +2421,7 @@ describe('les compagnies tenues par un siège (MyEdO/game#5221, lot B1)', () => 
       expect([auSiegeN(o, 1, 'ordonner', [h, { verbe: 'tenir' }]).issue, auSiegeN(o, 0, 'ordonner', [anna, { verbe: 'tenir' }]).issue]).toEqual(['refusee', 'refusee']);
       expect(auSiegeN(o, 1, 'ordonner', [anna, marche(1, B)]).issue).toBe('appliquee');
       const [{ compagnie, offre, ordre }] = ordresDuSiege(o.partie.etat(), 1);
-      expect([compagnie, ordre, offre.map((x) => (x.verbe === 'deplacer' ? x.vers.lieu : null))]).toEqual([anna, marche(1, B), [null, B, D]]);
+      expect([compagnie, ordre, offre.map((x) => (x.verbe === 'deplacer' ? x.vers.lieu : x.verbe))]).toEqual([anna, marche(1, B), ['tenir', 'embusquer', 'embusquer', B, D]]);
       expect(siegesEnAttente(o.partie.etat())).toEqual([]);
       expect(refusAuSiege(o, 'resoudreLeTour')).toBeNull();
       expect(ou(o, anna)).toBe(B);

@@ -251,6 +251,8 @@ Les chapitres de possessions du CRB (086 à 100) donnent chaque objet en une lig
 
 Poisons : la table du CRB 096 donne le prix, et renvoie l'effet au chapitre des règles, table **SELECTION OF POISONS** (`CRB 031 l.85-98`) ; chaque poison du catalogue cite ses deux lignes, et son consommable en porte l'effet : un symptôme qu'il octroie sans maladie vit le temps de sa durée (op `grantSymptom` sans `disease`). La racine-vipère et la mystracine posent Stinking Drunk pour la durée de leur ligne (op `intoxicate` à `ivre`, `CRB 031 l.89`, `l.98`) : la rangée tirée de la table **STINKING DRUNK** (`CRB 028 l.216-224`) vit sous cet effet et part avec lui.
 
+Un poison du CRB qui est aussi une herbe de MSRC garde, sous le cœur 5e, les préparations que le CRB n'imprime pas : le juck son cataplasme (`MSRC 04 l.213`), la schlafenkraut sa potion (`MSRC 04 l.260-262`). La ligne du CRB remplace la seule préparation qu'elle décrit (`CRB 031 l.94`, `l.96`) : le juck cru y perd le Test de Force Mentale pour ignorer la démangeaison (`MSRC 04 l.211`), que cette ligne ne reprend pas.
+
 > « The effects of poisons are provided in **Chapter 5: Rules** (see page 155). » — `CRB 096 l.22`
 
 > « Trappings can be packed into backpacks, sacks, and pouches, making them easier to carry. » — `CRB 088 l.5`

@@ -10,6 +10,7 @@ import {
   verbeDeJetDe,
   type GesteDuJeu,
   estOperation,
+  soinAEngager,
   gesteDeSoins,
   brouillonTenu,
   refusDuPatient,
@@ -17,10 +18,8 @@ import {
   VERBE_DE_REGLAGE,
   VERBE_DE_SORTIE,
   type Jeu,
-  type Catalogue,
   peutTenter,
-  cibleDuTest,
-  probabiliteDeReussite,
+  viseeDuSoinDeclare,
   MINUTES_PER_DAY,
   corruptionThreshold,
   HEAL_SKILL,
@@ -76,18 +75,29 @@ export type VerdictDuSoin = { soigneur: string; patient: string; acte: HealMode;
  *  sur un refus. */
 export type IssueDuSoin = { groupe: Combatant[]; journal: string[] } & VerdictDuSoin;
 
-/** Le verdict repose sur le même brouillon que la fenêtre de l'infirmerie, sans ouvrir de partie ni tirer de dé. */
-export function verdictDuSoin(soigneur: Combatant, patient: Combatant, monde: Pick<Jeu, 'battle' | 'party' | 'compagnies' | 'detenus' | 'compagnieDuGroupe' | 'possessions'>): VerdictDuSoin {
+/** Le soin que la fenêtre de l'infirmerie tiendrait sur son brouillon, sans ouvrir de partie ni tirer de dé, ou son refus : celui
+ *  des Blessures quand il ne reste qu'un objet à engager, que le soin en route n'engage pas. */
+function soinEnVue(soigneur: Combatant, patient: Combatant, monde: Parameters<typeof refusDuPatient>[0]): NonNullable<Jeu['pendingHeal']> | { refus: string } {
   const refus = refusDuPatient(monde, patient.id);
   if (refus) return { refus: humanizeRefus(refus) };
-  const { pendingHeal: soin } = brouillonTenu({ ...monde, battle: null, medic: { patientId: patient.id }, pendingHeal: null, pendingSurgery: null });
-  if (!soin) return { refus: `${patient.label} : rien à soigner.` };
+  const infirmerie = { ...monde, battle: null, medic: { patientId: patient.id }, pendingHeal: null, pendingSurgery: null };
+  const { pendingHeal: soin } = brouillonTenu(infirmerie);
+  if (!soin || soinAEngager(soin)) {
+    const raison = soin && refusDeLActeALInfirmerie(infirmerie, 'blessures');
+    return { refus: raison ? humanizeRefus(raison) : `${patient.label} : rien à soigner.` };
+  }
   if (soin.healerId !== soigneur.id) {
     const nom = monde.party.find((c) => c.id === soin.healerId)?.label ?? soin.healerName;
     return { refus: `${nom} est meilleur·e en Guérison : à lui ou à elle de soigner.` };
   }
   if (estOperation(soin.mode)) return { refus: `Il ne reste à ${patient.label} qu’une opération, que le camp ne permet pas.` };
-  return { soigneur: soin.healerId, patient: soin.targetId, acte: soin.mode, cible: soin.target };
+  return soin;
+}
+
+/** Le verdict du soin que l'infirmerie tiendrait (`soinEnVue`). */
+export function verdictDuSoin(soigneur: Combatant, patient: Combatant, monde: Parameters<typeof soinEnVue>[2]): VerdictDuSoin {
+  const soin = soinEnVue(soigneur, patient, monde);
+  return 'refus' in soin ? soin : { soigneur: soin.healerId, patient: soin.targetId, acte: soin.mode, cible: soin.target };
 }
 
 /** Le soin en route se joue dans l'infirmerie de la partie, avec son soigneur effectivement choisi. LDB 09 l.30 */
@@ -112,17 +122,13 @@ export function soignerUnCompagnon(o: PartieAuGroupe, soigneur: Combatant, patie
   return { groupe: etat().party, journal, ...(refus ? { refus } : verdict) };
 }
 
-/** Ce que le `soigneur` vise au soin du `patient` : la Guérison, la cible du Test que l'infirmerie du noyau retient
- *  (`verdictDuSoin`) et ses chances sous le catalogue de la partie ; sinon le refus du noyau. */
-export function viseeDuSoin(
-  soigneur: Combatant, patient: Combatant, monde: Pick<Jeu, 'battle' | 'party' | 'compagnies' | 'detenus' | 'compagnieDuGroupe' | 'possessions'> & { readonly catalogue: Catalogue },
-): Visee | { refus: string } {
-  const v = verdictDuSoin(soigneur, patient, monde);
-  return 'refus' in v ? v : {
-    competence: skills.find((s) => s.id === HEAL_SKILL)?.label ?? HEAL_SKILL,
-    cible: v.cible,
-    chances: Math.round(100 * probabiliteDeReussite(cibleDuTest(v.cible), undefined, monde.catalogue)),
-  };
+/** Ce que le `soigneur` vise au soin du `patient` : la Guérison, le seuil et les chances (`viseeDuSoinDeclare`) du soin
+ *  que l'infirmerie du noyau retient (`soinEnVue`) ; sinon le refus du noyau. */
+export function viseeDuSoin(soigneur: Combatant, patient: Combatant, monde: Jeu): Visee | { refus: string } {
+  const soin = soinEnVue(soigneur, patient, monde);
+  if ('refus' in soin) return soin;
+  const { seuil, chances } = viseeDuSoinDeclare(monde, soin);
+  return { competence: skills.find((s) => s.id === HEAL_SKILL)?.label ?? HEAL_SKILL, cible: seuil, chances: Math.round(100 * chances) };
 }
 
 /** Les Blessures qu'une passe d'opération peut ôter au plus (1d10). LDB 10 l.184 */
@@ -131,7 +137,7 @@ const DEGATS_MAX_D_UNE_PASSE = 10;
  *  d'adaptation, #5485. */
 const SEUIL_DU_SOIN_DES_BLESSURES = 5;
 
-/** Joue le soin que l'infirmerie tient : son Test lancé puis validé ; une opération, passe après passe, chaque fenêtre
+/** Joue le soin que l'infirmerie tient : son Test lancé puis validé, un traitement de plusieurs Rounds jusqu'au bout ; une opération, passe après passe, chaque fenêtre
  *  qu'une passe ouvre (critique) refermée, jusqu'à son issue. Entre deux passes, le soigneur tente l'acte de chaque État
  *  qu'un Test de soin retire (`retraitParSoins`), rend des Blessures au patient affaibli, et n'abandonne que si une
  *  Blessure critique de plus pouvait le tuer ; l'opération finie, il tente ceux qui restent.
@@ -165,6 +171,8 @@ function jouerLeSoin({ partie, envoyer, pomper, jouerDansLaFenetre }: Pick<Parti
   };
   const patient = () => { const s = partie.etat(); return membresDeLaCompagnieDuGroupe(s).find((c) => c.id === s.medic?.patientId); };
   lancerLeSoin();
+  // LDB 67 l.13. Un traitement de plusieurs Rounds se mène jusqu'à son Test réussi.
+  while (membresDeLaCompagnieDuGroupe(partie.etat()).some((c) => c.traitement && c.traitement.patientId === patient()?.id) && tenter('remede'));
   const opere = Boolean(partie.etat().medic?.surgery);
   while (partie.etat().medic?.surgery) {
     if (partie.etat().pendingSurgery) {

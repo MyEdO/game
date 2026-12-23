@@ -14,5 +14,11 @@
   },
   "ouvrage": {
     "id": "ouvrage"
+  },
+  "plancherDEmprise": {
+    "id": "plancher"
+  },
+  "enversDEmprise": {
+    "id": "ombre"
   }
 }

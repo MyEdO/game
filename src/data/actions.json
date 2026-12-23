@@ -227,6 +227,32 @@
     "rendu": null
   },
   {
+    "id": "coup-bas",
+    "type": "actions",
+    "label": "Coup bas",
+    "icon": "melee/au-contact",
+    "surface": "situation",
+    "gate": [
+      "coup-bas-connu",
+      "engage",
+      "a-mains-nues"
+    ],
+    "run": "basculerLeModeDeTouche",
+    "modeDeTouche": "coupBas",
+    "coutAction": "aucun",
+    "maison": "arme un MODE d’attaque (la prochaine Melee Attack à mains nues vise le corps et inflige « Low Blow! » au lieu de ses Dégâts) — le coût est celui de l’attaque.",
+    "rule": {
+      "id": "combat-deloyal",
+      "type": "talent"
+    },
+    "source": {
+      "book": "core-rulebook-5e",
+      "page": 118,
+      "note": "CRB 021 l.191"
+    },
+    "rendu": null
+  },
+  {
     "id": "protection-du-bouclier",
     "type": "actions",
     "label": "Prêter son bouclier",
@@ -330,7 +356,7 @@
     "label": "Utiliser un objet",
     "icon": "action/consommer",
     "surface": "gestes",
-    "gate": "toujours",
+    "gate": "consommable-prenable",
     "run": "utiliserLObjet",
     "candidates": "consommables",
     "coutAction": "gratuit",
@@ -384,6 +410,38 @@
       "page": 165,
       "note": "LDB 15 l.45-49"
     },
+    "rendu": null
+  },
+  {
+    "id": "sortie-du-combat",
+    "type": "actions",
+    "label": "Quitter le combat",
+    "icon": "melee/fuir",
+    "surface": "situation",
+    "gate": [
+      "plateau-a-quitter",
+      "sortie-possible"
+    ],
+    "run": "quitterLeCombat",
+    "coutAction": "mouvement",
+    "maison": "un camp met fin au combat en fuyant, sans que le livre dise où sa fuite s’achève : au bord du plateau ou à un accès, libre de tout Engagement, pour le Mouvement du Tour. Le dernier héros sorti, le combat est fui : les alliés suivent, les héros tombés sont ramenés comme après une défaite, aucune poursuite ne s’ouvre et l’adversaire garde le terrain.",
+    "rule": {
+      "id": "fuite",
+      "type": "regle"
+    },
+    "source": {
+      "book": "livre-de-base",
+      "page": 165,
+      "note": "LDB 15 l.61"
+    },
+    "alsoIn": [
+      {
+        "book": "livre-de-base",
+        "page": 156,
+        "note": "LDB 13 l.19",
+        "quote": "jusqu'à ce que l'un des groupes fuit ou soit vaincu"
+      }
+    ],
     "rendu": null
   },
   {
@@ -543,7 +601,7 @@
       "etat-recuperable-par-test",
       "remede-atteignable"
     ],
-    "run": "seRemettreDeLEtat",
+    "run": "seRemettre",
     "coutAction": "action",
     "rule": {
       "id": "en-flammes",
@@ -563,11 +621,32 @@
       "etat-recuperable-par-test",
       "remede-atteignable"
     ],
-    "run": "seRemettreDeLEtat",
+    "run": "seRemettre",
     "coutAction": "action",
     "rule": {
       "id": "empetre",
       "type": "etat"
+    },
+    "rendu": null
+  },
+  {
+    "id": "remise-d-un-effet",
+    "type": "actions",
+    "label": "Se remettre d’un effet",
+    "icon": "journal/soin",
+    "surface": "gestes",
+    "gate": [
+      "action-libre",
+      "rachat-ouvert"
+    ],
+    "run": "seRemettre",
+    "candidates": "rachats-portes",
+    "coutAction": "action",
+    "maison": "MSRC 04 l.211 : le livre ne dit pas ce que coûte le Test en combat ; il prend l’Action, comme un État se retire (LDB 16 l.66).",
+    "source": {
+      "book": "mort-sur-le-reik-compagnon",
+      "page": 14,
+      "note": "MSRC 04 l.211"
     },
     "rendu": null
   },
@@ -757,6 +836,31 @@
     "rule": {
       "id": "determination",
       "type": "characteristic"
+    },
+    "rendu": null
+  },
+  {
+    "id": "determination-ivresse",
+    "type": "actions",
+    "label": "Ignorer l’ivresse",
+    "icon": "journal/soin",
+    "surface": "situation",
+    "gate": [
+      "depense-offerte",
+      "sous-l-ivresse",
+      "determination-en-reserve"
+    ],
+    "run": "ignorerLIvresse",
+    "coutAction": "gratuit",
+    "maison": "dépense d’un point de Détermination, hors Action/Mouvement — imputation du moteur.",
+    "rule": {
+      "id": "determination",
+      "type": "characteristic"
+    },
+    "source": {
+      "book": "livre-de-base",
+      "page": 129,
+      "note": "LDB 09 l.487"
     },
     "rendu": null
   },

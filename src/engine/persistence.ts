@@ -88,6 +88,7 @@ export const REPORT_DE_COMBATTANT = {
   castPenalties: PERSISTE,
   activeEffects: PERSISTE, // LDB 46 l.93, CRB 070 l.27
   focus: rencontre('Focalisation en cours d’une incantation de la rencontre'),
+  traitement: rencontre('estampille au Round de la rencontre'), // LDB 67 l.13 ; CRB 091 l.9
   dispel: rencontre('cumul du Test étendu de Dissipation mené pendant la rencontre'), // LDB 46 l.158-162
   craft: PERSISTE, ritual: PERSISTE, movement: PERSISTE,
   fate: PERSISTE, destinee: PERSISTE, fortune: PERSISTE, resilience: PERSISTE, resolve: PERSISTE, fortuneDeBase: PERSISTE, resistanceUsed: PERSISTE,
@@ -98,7 +99,9 @@ export const REPORT_DE_COMBATTANT = {
   woundDressed: rencontre(REGLE, false), // LDB 09 l.260
   traumas: PERSISTE, handGates: PERSISTE, corruption: PERSISTE, mutations: PERSISTE, damned: PERSISTE, nightmares: PERSISTE,
   attenteExposee: rencontre('Une rencontre interrompt la série d’attentes sous le même péril'), // CRB 037 l.55
+  blessuresDExposition: PERSISTE, // MSRC 04 l.213
   recuperationsEnAttente: PERSISTE, // CRB 038 l.13, Tests reportés (#253)
+  etapeDeRepos: PERSISTE, // EDOC 08 l.176
   plaieOuverte: PERSISTE, infectionsDePlaie: PERSISTE, // CRB 038 l.31, CRB 039 l.175
   diseases: PERSISTE, hunger: PERSISTE, thirst: PERSISTE, trainDeVie: PERSISTE, maladiesSurvecues: PERSISTE, protectionsDeMaladie: PERSISTE, finsDeSymptome: PERSISTE, residualDiseaseTestMod: PERSISTE, regimeDeBord: PERSISTE,
   diseaseExposure: rencontre(REGLE), // LDB 20 l.25

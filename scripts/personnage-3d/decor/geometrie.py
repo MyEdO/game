@@ -32,6 +32,8 @@ AXES = {"x": ("x", X), "y": ("y", Y), "h": ("z", HAUT)}
 """L'axe de `maille` (`point`, `tour`, `tore`) et le vecteur unitaire d'un axe de la recette, l'`axis` d'un cylindre."""
 MAT = "bois"
 """Le matériau d'une pièce de bois (`barre`, `planche`, `profilee`, `tournee`, `cheville`, `bordage`)."""
+PIERRE = "pierre"
+"""Le matériau d'une pièce maçonnée (`moellon`, `assise`, `appareil`, `claveau`)."""
 BRAISES = "braises"
 """Le matériau des braises et de leurs charbons (`charbons`), qui luit (`par_materiau`)."""
 
@@ -483,17 +485,17 @@ def rampe(m, G, R, arete, pommeau):
                 B["cotes"])
 
 
-def moellon(m, face, dehors, u, du, dv, queue, K, a):
+def moellon(m, face, dehors, u, du, dv, queue, K, a, mat=PIERRE):
     """Une pierre taillée dont `face` est le milieu du parement, tourné vers `dehors`, de demi-côtés `du` sur `u` et
     `dv` en travers, enfoncée de `queue`, d'après `K` (en fractions de `dv` : `joint`, demi-joint laissé sur son
     pourtour ; `arete`, chanfrein de ses arêtes ; `parement`, recul de sa face, tiré entre ces bornes)."""
     joint, arete = dv * K["joint"], dv * K["arete"]
     p = face - dehors * (dv * a.uniform(*K["parement"]))
     barre(m, [(p - dehors * queue, du - joint, dv - joint, arete), (p - dehors * arete, du - joint, dv - joint, arete),
-              (p, du - joint - arete, dv - joint - arete, arete / 2)], u, dehors.cross(u), "pierre")
+              (p, du - joint - arete, dv - joint - arete, arete / 2)], u, dehors.cross(u), mat)
 
 
-def assise(m, centre, dehors, u, bornes, nombre, ecart, dv, queue, K, a):
+def assise(m, centre, dehors, u, bornes, nombre, ecart, dv, queue, K, a, mat=PIERRE):
     """Une assise du parement tourné vers `dehors` : `nombre` moellons (`moellon`) le long de `u`, depuis `centre`, de
     `bornes[0]` à `bornes[1]`, de demi-hauteur `dv`, enfoncés de `queue`, leurs joints écartés d'au plus `ecart`
     (`partage`)."""
@@ -501,10 +503,10 @@ def assise(m, centre, dehors, u, bornes, nombre, ecart, dv, queue, K, a):
     milieu, demi = (t0 + t1) / 2, (t1 - t0) / 2
     limites = [milieu + demi * (2 * part - 1) for part in partage(a, nombre, ecart)]
     for b0, b1 in zip(limites, limites[1:]):
-        moellon(m, centre + u * ((b0 + b1) / 2), dehors, u, (b1 - b0) / 2, dv, queue, K, a)
+        moellon(m, centre + u * ((b0 + b1) / 2), dehors, u, (b1 - b0) / 2, dv, queue, K, a, mat)
 
 
-def appareil(m, c, cotes, lit, tete, P, K, a, baies):
+def appareil(m, c, cotes, lit, tete, P, K, a, baies, mat=PIERRE):
     """Le massif de pierres taillées de la boîte de centre `c` et de `cotes` (x, y, z), du `lit` à la `tete`, d'après
     `P` : par assise (`assises`), par face normale à x puis normale à y, de chaque côté, une assise (`assise`) de
     `pierres` moellons (par face normale à x, puis à y) taillés d'après `K`, enfoncés de `queue` (fraction de son plus
@@ -512,7 +514,7 @@ def appareil(m, c, cotes, lit, tete, P, K, a, baies):
     alternées d'une face à l'autre, s'arrête à `queue` de chaque bout ; devant un blocage plein dont le dessus reste
     à `retrait` (fraction d'une assise) sous la tête. `baies` {côté : (bornes sur x depuis `c`, bornes en hauteur)}
     ouvre ses faces normales à y : l'assise dont le milieu tombe entre ces hauteurs n'y garde que ses deux côtés,
-    chacun de la moitié de ses pierres. Rend le dessus du blocage et la queue."""
+    chacun de la moitié de ses pierres, aucun là où elle s'arrête avant la baie. Rend le dessus du blocage et la queue."""
     lx, ly, _ = cotes
     queue = min(lx, ly) / 2 * P["queue"]
     haut = (tete - lit) / P["assises"]
@@ -527,11 +529,27 @@ def appareil(m, c, cotes, lit, tete, P, K, a, baies):
                 if baie and baie[1][0] < milieu.z < baie[1][1]:
                     troncons = [((-courte, baie[0][0]), -(-nombre // 2)), ((baie[0][1], courte), -(-nombre // 2))]
                 for bornes, pierres in troncons:
+                    if bornes[0] >= bornes[1]:
+                        continue
                     assise(m, milieu + dehors * (cote * demi), dehors * cote, u, bornes, pierres, P["ecart"], haut / 2,
-                           queue, K, a)
+                           queue, K, a, mat)
     dessus = tete - haut * P["retrait"]
-    poutre(m, (c.x, c.y, lit), (c.x, c.y, dessus), lx - queue, ly - queue, Y, "pierre")
+    poutre(m, (c.x, c.y, lit), (c.x, c.y, dessus), lx - queue, ly - queue, Y, mat)
     return dessus, queue
+
+
+def claveau(m, centre, bornes, angles, demi, K, a, mat=PIERRE):
+    """Un claveau d'un arc du plan de x et z autour de `centre`, entre les deux `angles` (radians, de +x vers le
+    haut), de demi-épaisseur `demi` le long de y, d'après `K` (une taille de `donnees.py`, en fractions de `demi`) :
+    `bornes(angle)` rend ses rayons d'intrados et d'extrados ; son contour passe par le milieu de ses angles."""
+    joint = demi * K["joint"]
+    t0, t1 = sorted(angles)
+    ecart = joint / bornes((t0 + t1) / 2)[0]
+    rangs = [(autour(X, HAUT, t), bornes(t)) for t in (t0 + ecart, (t0 + t1) / 2, t1 - ecart)]
+    contour = [centre + rayon * (dedans + joint) for rayon, (dedans, _) in rangs]
+    contour += [centre + rayon * (dehors - joint) for rayon, (_, dehors) in reversed(rangs)]
+    face = demi - demi * a.uniform(*K["parement"])
+    decoupee(m, contour, Y, (-face, face), demi * K["arete"], mat)
 
 
 def charbons(m, dessus, du, dv, L, a, mat=BRAISES):

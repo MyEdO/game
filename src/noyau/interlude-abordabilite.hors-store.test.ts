@@ -18,7 +18,7 @@ import { conditionCtx, evalCondition } from '../engine/flowCore';
 import { horsComposition, pratiquer, tirerSansEffet } from './interlude.testkit';
 import { FIN } from '../engine/journal.testkit';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
-import type { RaisonDuRefus } from '../engine/journal';
+import type { EntreeDuJournal, RaisonDuRefus } from '../engine/journal';
 
 /** Le Talent appris : 100 PX à la première acquisition, tuteur de 2 à 20 pa. */
 const TALENT = 'chanceux';
@@ -48,7 +48,7 @@ const empreinte = (banc: Banc) => {
 
 /** Joue `geste` sur un RNG réensemencé : les lignes qu'il ajoute au journal, le refus qu'il dit, et si un dé s'est ouvert
  *  à la porte. */
-function jouer(banc: Banc, geste: () => void): { journal: string[]; refus: RaisonDuRefus | null; deOuvert: boolean } {
+function jouer(banc: Banc, geste: () => void): { journal: EntreeDuJournal[]; refus: RaisonDuRefus | null; deOuvert: boolean } {
   banc.actions.ensemencerLeTirage(GRAINE_DU_GESTE);
   return { ...ditParLeGeste(banc, geste), deOuvert: banc.getState().pendingCascade !== null };
 }

@@ -42,9 +42,10 @@ import { activitesNettes } from './verdictsDInterlude';
 import { prendreLeFret, refusDuFret, type EtatDuFret, type FretDuPrix } from './etatsDesLieux';
 import { contenanceAFlot } from './carriers';
 import type { MondeEnLecture } from '../engine/factions';
-import { lignee, regionDe } from './worldMap';
-import { villeDe } from '../data/schemas/grammaire/region';
+import { lignee, regionDe, villeDuLieu } from './worldMap';
 import { detenteursDuGrief } from './griefs';
+import { valeurDeLaBande } from './valeurDuCombattant';
+import type { Id } from '../data/schemas/grammaire/ref';
 import { entrepriseDuHeros, montantDeLEtablissement, niveauxEffectifs } from './entreprises';
 
 const ZERO_MONEY: Money = Object.freeze({ gold: 0, silver: 0, brass: 0 }); // #2097
@@ -239,7 +240,8 @@ export type EtatDesConditions = Pick<Jeu, 'flags' | 'gameTime' | 'party' | 'etat
  *  (`InterludeState.contactEnJeu`) ; les Faveurs dues de la
  *  partie, le continent d'un lieu : la région racine de sa lignée (`regionDe`, `lignee`), pour le groupe en route, son
  *  trajet (`TravelPlan.routeId`), la lignée de sa région et les Savoirs qu'elle déclare, les compagnies qui détiennent un
- *  objet grevé au profit d'une faction (`detenteursDuGrief`), et les héros que leur devoir retient (`elfDuty`), et l'Étape
+ *  objet grevé au profit d'une faction (`detenteursDuGrief`), les vivants d'une faction et la valeur de leur bande
+ *  (`valeurDeLaBande`), et les héros que leur devoir retient (`elfDuty`), et l'Étape
  *  ouverte de son voyage (`TravelPlan.stage`, `ConditionCtx.enRoute.etape`). Forme PURE,
  *  pour un verdict sur un état. MyEdO/game#5214 ; MyEdO/game#5480 ; Lustria 87 l.83 ; EDOC 08 l.27, l.50, l.163 ;
  *  LDB 23 l.54-56 */
@@ -255,6 +257,7 @@ export function conditionCtxDe(s: EtatDesConditions, compagnie: IdDeCompagnie = 
   const etape = compagnie === s.compagnieDuGroupe ? s.travelPlan?.stage : undefined;
   const cat = catalogueDu(s);
   const regionsDuTrajet = route === undefined ? undefined : lignee(s.worldMap, regionDe(s.worldMap, { route }));
+  const membresDeLaFaction = (faction: Id<'faction'>) => s.compagnies.flatMap((c) => (c.faction === faction ? effectifDeLaCompagnie(s, c.id) : []));
   const lieuEvalue = (compagnie === s.compagnieDuGroupe ? s.interlude?.bienEnJeu?.lieu : undefined) ?? position?.lieu;
   const monde: MondeEnLecture = {
     worldMap: s.worldMap ?? null, compagnies: s.compagnies, tenants: s.tenants ?? {}, attitudes: s.attitudes ?? {}, cat, compagnieDuGroupe: compagnie,
@@ -266,8 +269,10 @@ export function conditionCtxDe(s: EtatDesConditions, compagnie: IdDeCompagnie = 
     niveauxEffectifs: niveauxEffectifs({ ...s, entreprises: s.entreprises ?? {}, worldMap: s.worldMap ?? null }),
     continentDe: (lieu) => lignee(s.worldMap, regionDe(s.worldMap, { lieu })).reverse()[0]?.id,
     ...(s.interlude?.contactEnJeu ? { contactEnJeu: s.interlude.contactEnJeu } : {}),
-    villeDuLieu: (lieu) => villeDe(s.worldMap?.regions ?? [], regionDe(s.worldMap, { lieu }))?.id,
+    villeDuLieu: (lieu) => villeDuLieu(s.worldMap, lieu),
     detenteursDuGrief: (faction) => detenteursDuGrief({ ...s, battle: s.battle ?? null, possessions: s.possessions ?? [] }, faction),
+    membresVivants: (faction) => membresDeLaFaction(faction).filter((h) => !h.dead).length,
+    valeurDeLaFaction: (faction) => valeurDeLaBande(membresDeLaFaction(faction), cat),
     ...(route === undefined || regionsDuTrajet === undefined ? {} : {
       trajet: { route, regions: regionsDuTrajet.map((r) => r.id), savoirs: [...new Set(regionsDuTrajet.flatMap((r) => (r.savoir === undefined ? [] : [r.savoir])))] },
     }),

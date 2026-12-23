@@ -24,6 +24,7 @@ import type { PendingKey } from './stateFields';
 import { PORTEURS_D_ETAPE, sansCorps } from './slotsDeJet';
 import { porteurParId } from './monde/combatants';
 import type { FermetureDuJet } from '../engine/journal';
+import type { IssueDuGroupe } from '../engine/combat';
 
 /** État partiel accepté par l'arbitre (les tests passent des objets minces). */
 export type ArbiterState = Partial<Jeu>;
@@ -365,8 +366,8 @@ export interface SurfaceHorsPendingDef<K extends string = string> {
 /** La fin de séance du récap de chapitre se joue par lui (`fenetreValider('finDeChapitre')`, `fenetreFermer('finDeChapitre')`). */
 export const seanceDuChapitre = (s: ArbiterState): FermetureDuJet | null => (s.pendingChapterRecap ? 'seanceDuChapitre' : null);
 
-/** Un combat perdu tient l'écran. */
-const defaiteDuCombat = (s: ArbiterState): boolean => s.mode === 'battle' && s.battle?.over === 'defaite';
+/** Un combat fini en `issue` tient l'écran. */
+const combatFini = (s: ArbiterState, ...issues: IssueDuGroupe[]): boolean => s.mode === 'battle' && !!s.battle?.over && issues.includes(s.battle.over);
 
 export const SURFACES_HORS_PENDING = [
   // L'anéantissement du groupe hors combat (`partyWiped`) passe devant toute autre : rien d'autre ne se joue plus. MyEdO/game#7404
@@ -389,9 +390,10 @@ export const SURFACES_HORS_PENDING = [
   // La conversation (#1262) : la scène la porte, elle ne tient pas la main ; sa réponse est une décision de groupe, au
   // siège du MONDE (`ownsGroupDecision`).
   { key: 'dialogue', tientLaMain: () => false, ouverte: (s) => !!s.dialogue, owner: () => WORLD_STEP_OWNER },
-  // La défaite d'un combat, repli dans le combat d'une bataille de masse (ADE II 08), sinon défaite.
-  { key: 'repli', tientLaMain: (s) => defaiteDuCombat(s) && !!s.massBattle?.combatScene, sortie: 'monde', drive: 'sortie' },
-  { key: 'defaite', tientLaMain: (s) => defaiteDuCombat(s) && !s.massBattle?.combatScene, sortie: 'monde', drive: 'sortie' },
+  // La défaite ou la fuite d'un combat, repli dans le combat d'une bataille de masse (ADE II 08).
+  { key: 'repli', tientLaMain: (s) => combatFini(s, 'defaite', 'fuite') && !!s.massBattle?.combatScene, sortie: 'monde', drive: 'sortie' },
+  { key: 'defaite', tientLaMain: (s) => combatFini(s, 'defaite') && !s.massBattle?.combatScene, sortie: 'monde', drive: 'sortie' },
+  { key: 'fuite', tientLaMain: (s) => combatFini(s, 'fuite') && !s.massBattle?.combatScene, sortie: 'monde', drive: 'sortie' },
   // La bataille de masse tient la main sur son écran ; elle est ouverte aussi pendant sa préparation, que joue l'interlude
   // (ADE II 08 l.65), et ne s'y termine pas, ni sur une étape en cours, dont l'applier lit la bataille.
   {

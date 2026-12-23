@@ -4,7 +4,7 @@ import { refLabel } from '../data/schemas/catalogue/libelles';
 import { estSpecialisable } from '../data/schemas/catalogue/ids';
 import { refCouvre } from '../data/schemas/grammaire/ref';
 import { entreeDeDonnee, type EntreeDuJournal } from '../engine/journal';
-import { betesQuiPeuventLePorter, mountProfileForCreature } from '../engine/mountTravel';
+import { betesQuiPeuventLePorter, mountProfileForCreature, type MountInjury } from '../engine/mountTravel';
 import { catalogueDu } from '../engine/catalogueDu';
 import type { OpDeLaBete } from '../engine/ops';
 import { possessionLabel, type Possession } from '../engine/possession';
@@ -72,22 +72,27 @@ function ouvrirLIncidentDeBete(get: Get, set: Set, heros: Combatant, incident: I
   }), purposeDeLaCascadeEnCours);
 }
 
+/** La bête `p` porte la séquelle de l'Incident de monte `incident`, à la place de la précédente. EDOC 07 l.157-174 */
+export function poserLaSequelle(get: Get, set: Set, p: Bete, incident: MountInjury): EntreeDuJournal[] {
+  set({ possessions: get().possessions.map((x) => (x.uid === p.uid && x.nature === 'bete' ? { ...x, mountInjury: incident } : x)) });
+  return [entreeDeDonnee({ category: 'incidentsMonture', id: incident }, { nature: 'sequelleDeMonte', animal: dataLabel(possessionLabel(p, get().catalogue)) })];
+}
+
 /** La séquelle de monte `o` posée sur la bête liée `bete` quand son profil est celui d'une monture et qu'elle n'en
  *  porte aucune ; sinon rien. Sans bête liée, l'op n'a pas d'objet : elle crie. EDOC 07 l.157-174 */
-function poserLaSequelle(get: Get, set: Set, o: SequelleDeMonte, bete: string | undefined): EntreeDuJournal[] {
+function subirLaSequelle(get: Get, set: Set, o: SequelleDeMonte, bete: string | undefined): EntreeDuJournal[] {
   if (bete === undefined) throw new Error(t('bete.sequelleSansBete'));
   const cat = get().catalogue;
   const p = get().possessions.find((x): x is Bete => x.uid === bete && x.nature === 'bete');
   if (!p || p.mountInjury || !('id' in p.ref) || !mountProfileForCreature(p.ref.id, cat)) return [];
-  set({ possessions: get().possessions.map((x) => (x.uid === bete && x.nature === 'bete' ? { ...x, mountInjury: o.incident.id } : x)) });
-  return [entreeDeDonnee({ category: 'incidentsMonture', id: o.incident.id }, { nature: 'sequelleDeMonte', animal: dataLabel(possessionLabel(p, cat)) })];
+  return poserLaSequelle(get, set, p, o.incident.id);
 }
 
 /** Joue l'op de la bête `o` pour les héros `heroIds`, sur la bête liée `bete` quand la liste en porte une : l'incident
  *  ouvre le Test de chaque héros sous la rangée `source`, la séquelle se pose sur la bête liée. LDB 22 l.24, l.103 ;
  *  EDOC 07 l.157-174 */
 export function jouerLOpDeLaBete(get: Get, set: Set, o: OpDeLaBete, heroIds: readonly string[], source: string | undefined, bete: string | undefined): EntreeDuJournal[] {
-  if (o.op === 'sequelleDeMonte') return poserLaSequelle(get, set, o, bete);
+  if (o.op === 'sequelleDeMonte') return subirLaSequelle(get, set, o, bete);
   const rangee = garanti(source, o.op, 'rangée de l’incident');
   for (const heros of herosDeLInterlude(get()).filter((h) => !h.dead && heroIds.includes(h.id))) ouvrirLIncidentDeBete(get, set, heros, o, rangee, bete);
   return [];

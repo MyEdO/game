@@ -260,25 +260,31 @@ describe('severiteDExposition (LDB 18 l.328) — la sévérité se dérive de la
   });
 });
 
-describe('forageYield (LDB 09 l.562-564)', () => {
-  const reussi = (sl: number) => ({ success: true, sl });
-  it('Recherche de nourriture : 1 + DR personnes nourries', () => {
-    expect(forageYield(reussi(0), 'recherche')).toBe(1);
-    expect(forageYield(reussi(2), 'recherche')).toBe(3);
+/** La règle du fourrage de fixture : les rendements du livre de base, et la variante du cœur 5e. LDB 09 l.562-564 ; CRB 030 l.25 */
+const sousLeFourrage = (coeur: '4e' | '5e'): Catalogue => {
+  const fixture = { book: 'livre-du-fourrage', page: 1 };
+  const parLeCrb = { aLaReussite: 1, perSL: { every: 1, amount: 1, apresLePremier: true as const } };
+  const deuxParDr = { aLaReussite: 2, perSL: { every: 1, amount: 2 } };
+  return catalogueDeTest({
+    coeur,
+    'books.json': [{ id: fixture.book, type: 'books', label: 'Le livre du fourrage', abbr: 'TEST', language: 'VF', folder: null }],
+    'regles.json': [{
+      id: 'trouver-de-la-nourriture', type: 'regles', label: 'Fourrage de fixture', desc: 'Fourrage de fixture.', source: fixture,
+      fourrage: { recherche: { aLaReussite: 1, perSL: { every: 1, amount: 1 } }, chasse: deuxParDr, piegeage: deuxParDr },
+      variants: [{ when: { coeur: '5e' }, fourrage: { recherche: parLeCrb, chasse: parLeCrb, piegeage: parLeCrb } }],
+    }],
   });
-  it('Chasse / pêche : 2 + 2×DR', () => {
-    expect(forageYield(reussi(0), 'chasse')).toBe(2);
-    expect(forageYield(reussi(2), 'chasse')).toBe(6);
-  });
-  it('Piégeage : même rendement que la chasse', () => {
-    expect(forageYield(reussi(3), 'piegeage')).toBe(forageYield(reussi(3), 'chasse'));
-  });
-  it('un succès à DR négatif nourrit un Personnage ; un échec, personne', () => {
-    expect(forageYield(reussi(-1), 'recherche')).toBe(1);
-    expect(forageYield(reussi(-2), 'chasse')).toBe(2);
-    expect(forageYield({ success: false, sl: -1 }, 'recherche')).toBe(0);
-  });
-  it('défaut = recherche', () => {
-    expect(forageYield(reussi(1))).toBe(forageYield(reussi(1), 'recherche'));
+};
+
+describe('forageYield : les personnes nourries par méthode, sous chaque cœur (LDB 09 l.562-564 ; CRB 030 l.25)', () => {
+  const DRS = [-2, 0, 1, 2, 4];
+  const TABLEAU = {
+    '4e': { recherche: [1, 1, 2, 3, 5], chasse: [2, 2, 4, 6, 10], piegeage: [2, 2, 4, 6, 10] },
+    '5e': { recherche: [1, 1, 1, 2, 4], chasse: [1, 1, 1, 2, 4], piegeage: [1, 1, 1, 2, 4] },
+  } as const;
+  for (const coeur of ['4e', '5e'] as const) for (const methode of ['recherche', 'chasse', 'piegeage'] as const) it(`cœur ${coeur}, ${methode} : un succès à DR négatif garde la part de la réussite, un échec ne nourrit personne`, () => {
+    const cat = sousLeFourrage(coeur);
+    expect(DRS.map((sl) => forageYield({ success: true, sl }, methode, cat)), `DR ${DRS.join(', ')}`).toEqual(TABLEAU[coeur][methode]);
+    expect([-1, 3].map((sl) => forageYield({ success: false, sl }, methode, cat))).toEqual([0, 0]);
   });
 });

@@ -3,6 +3,8 @@
 /modeles/*.glb
 # Les textures du sol et les sons aussi (`hotes/godot/asset/epingles.ts`, #3476, #3771).
 /textures/*.jpg
+/textures/*.webp
+/textures/*.png
 /sons/*.ogg
 /sons/*.mp3
 # Ce que l'éditeur en dérive quand il ouvre le projet en place (`npm run godot:ouvrir`, #3945).

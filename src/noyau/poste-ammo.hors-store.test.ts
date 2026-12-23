@@ -12,7 +12,6 @@ import { seedBattleRng } from './battleRng';
 import { makeRNG } from '../engine/dice';
 import type { Combatant, ItemInstance, ShipPoste, Weapon } from '../engine/types';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
-import { texteDe } from '../engine/journal.testkit';
 import type { Applique } from '../engine/faits';
 import { fixtureText } from '../i18n/fixtureText';
 
@@ -140,7 +139,7 @@ describe('Stock de munitions du poste (MDG 12 l.410-424)', () => {
     expect(poste.loaded).toBe(false); // … mais la pièce a fait feu : déchargée
     expect(poste.reloadProgress).toBe(0);
     expect(poste.ammo![0].qty).toBe(1); // … et son boulet est parti (2 → 1)
-    expect(banc.getState().battle!.log.map((e) => texteDe(e.entree)).join('\n')).toMatch(/MANQUE/i); // aucun jet silencieux : le journal de combat le DIT
+    expect(banc.getState().battle!.log.map((e) => e.entree)).toContainEqual({ sorte: 'coup', issue: { id: 'manque', attaquant: 'chef', cible: 'Inconnu' } }); // aucun jet silencieux : le journal de combat le DIT
   });
 });
 
@@ -270,7 +269,7 @@ describe('Incident de tir d’une Arme d’équipe (MDG 12 l.464) — tous les s
     const get = () => banc.getState();
     const set = ((patch: never) => banc.setState(patch)) as never;
     const gun = chef.weapons.find((w) => w.uid === 'canon')! as Weapon;
-    applyOups(get, set, chef, gun, { roll: 42, kind: 'misfire', label: 'Incident de Tir !', explosion: { dr: 2 } });
+    applyOups(get, set, chef, gun, { id: 'incident-de-tir-l-arme-explose-dans-votre-main-degats-au-bras-principal-arme-detruite', roll: 42, kind: 'misfire', label: 'Incident de Tir !', explosion: { dr: 2 } });
     expect(chef.wounds.current).toBeLessThan(12); // le tireur encaisse (Bras principal)
     expect(aide.wounds.current).toBeLessThan(12); // « tous les membres de son équipage sont affectés » (l.464)
   });
@@ -289,7 +288,7 @@ describe('Incident de tir d’une Arme d’équipe (MDG 12 l.464) — tous les s
     const get = () => banc.getState();
     const set = ((patch: never) => banc.setState(patch)) as never;
     const gun = chef.weapons.find((w) => w.uid === 'canon')! as Weapon;
-    applyOups(get, set, chef, gun, { roll: 42, kind: 'misfire', label: 'Incident de Tir !', explosion: { dr: 2 } });
+    applyOups(get, set, chef, gun, { id: 'incident-de-tir-l-arme-explose-dans-votre-main-degats-au-bras-principal-arme-detruite', roll: 42, kind: 'misfire', label: 'Incident de Tir !', explosion: { dr: 2 } });
     expect(chef.wounds.current).toBeLessThan(12);
     expect(aide.wounds.current).toBe(12);
   });

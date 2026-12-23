@@ -36,7 +36,6 @@ import {
   nomDuPoi,
   placeServices,
   type EtatDuLieuDuGroupe,
-  refusDAcces,
   type MapPlace,
   type PlacePoi,
   type ResolvedPlaceService,
@@ -52,7 +51,7 @@ import { refusDeDecisionDeGroupe } from './netOwnership';
 import { fenetreDuJeu } from './combatAuto';
 import type { CorpsDesChoix } from './choixDesFenetres';
 import { garanti } from '../lib/garanti';
-import { reecrireFlow, walkFlow } from '../engine/flowCore';
+import { reecrireFlow, refusDAcces, walkFlow } from '../engine/flowCore';
 import type { OffreDEtablissement } from '../data/schemas/grammaire/offre';
 import { exigeLInterlude } from '../data/schemas/grammaire/mecanique';
 import type { Flow } from '../data/schemas/defs-scenes/effets';

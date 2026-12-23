@@ -22,13 +22,18 @@ import { testScene } from '../scenes/test-fixture';
 import { CLASSE_DES_ACTIONS_DU_NOYAU } from './classesDesActions';
 import { portesDuMobile } from './marcheDuGroupe';
 import { emptyScene } from './monde/scene';
-import { ligneDeTexte } from '../engine/journal';
+import { entreeDeNarration } from '../engine/journal';
 import { bus, EVT } from './bus';
 import { reglerUneRegleMaison, remettreUneRegleMaison } from '../hote/reglesMaison';
 import { unpackHouseRules } from './persistance/save';
-import { ditParLAppel, lignesDeLAppel } from './banc.testkit';
+import { ditParLAppel, entreesDeLAppel } from './banc.testkit';
 import { composerLeJeu } from '../hote/catalogue';
 import { entiteDeLaLigne } from './combatLog';
+import { fixtureText } from '../i18n/fixtureText';
+import { texteRedige } from '../hote/journal.testkit';
+
+/** Les textes que l'hôte rédige des entrées que l'appel `r` écrit au journal. */
+const textesDeLAppel = (r: ResultatDeLAppel): string[] => entreesDeLAppel(r).map(texteRedige);
 
 const ENTREES: EntreesDeLaPartie = { graine: 7, get catalogue() { return composerLeJeu({ regles: {} }); }, cadence: 'manuel', desFixes: true, persisterLeHeros: () => {} };
 
@@ -312,8 +317,8 @@ describe('creerPartie — le journal de l’appel, capté à ses écrivains', ()
     const scene = { ...testScene(), startMessage: { texte: 'Vous entrez dans la salle.' } };
     const partie = creerPartie(etatInitialDuJeu(), ENTREES);
     try {
-      expect(lignesDeLAppel(partie.lancer({ party: [heroDuDuel()], scene, projet: null }))).toEqual(['Vous entrez dans la salle.']);
-      expect(lignesDeLAppel(partie.lancer({ party: [heroDuDuel()], scene, projet: null })), 'la seconde entrée n’a rendu aucune ligne').toEqual(['Vous entrez dans la salle.']);
+      expect(textesDeLAppel(partie.lancer({ party: [heroDuDuel()], scene, projet: null }))).toEqual(['Vous entrez dans la salle.']);
+      expect(textesDeLAppel(partie.lancer({ party: [heroDuDuel()], scene, projet: null })), 'la seconde entrée n’a rendu aucune ligne').toEqual(['Vous entrez dans la salle.']);
     } finally {
       partie.fermer();
     }
@@ -322,10 +327,10 @@ describe('creerPartie — le journal de l’appel, capté à ses écrivains', ()
   it('un journal plein d’une ligne rend cette ligne, écrite de nouveau par l’appel', () => {
     const entree = 'Vous entrez dans la salle.';
     const scene = { ...testScene(), startMessage: { texte: entree } };
-    const partie = creerPartie({ ...etatInitialDuJeu(), journal: Array.from({ length: 41 }, () => ligneDeTexte(entree)) }, ENTREES);
+    const partie = creerPartie({ ...etatInitialDuJeu(), journal: Array.from({ length: 41 }, () => entreeDeNarration(fixtureText(entree))) }, ENTREES);
     try {
-      expect(lignesDeLAppel(partie.lancer({ party: [heroDuDuel()], scene, projet: null }))).toEqual([entree]);
-      expect(lignesDeLAppel(partie.lancer({ party: [heroDuDuel()], scene, projet: null }))).toEqual([entree]);
+      expect(textesDeLAppel(partie.lancer({ party: [heroDuDuel()], scene, projet: null }))).toEqual([entree]);
+      expect(textesDeLAppel(partie.lancer({ party: [heroDuDuel()], scene, projet: null }))).toEqual([entree]);
     } finally {
       partie.fermer();
     }
@@ -414,7 +419,7 @@ describe('Partie.recevoir — l’instantané de l’hôte entre par un appel (#
   it('R1 : pose l’état de l’hôte, l’invité garde son identité réseau, et ses verbes partent encore à l’hôte', () => {
     const [premier, second] = chezLHote(etatAttable(), (hote, diffuser) => {
       diffuser();
-      hote.etat().ecrireAuJournal(ligneDeTexte('Une ligne de l’hôte.'));
+      hote.etat().ecrireAuJournal(entreeDeNarration(fixtureText('Une ligne de l’hôte.')));
       diffuser();
     });
     invite((partie) => {
@@ -433,30 +438,30 @@ describe('Partie.recevoir — l’instantané de l’hôte entre par un appel (#
   it('R2 : le journal arrive une fois ; deux lignes écrites entre deux instantanés arrivent dans l’ordre', () => {
     const [zero, deux] = chezLHote(etatInitialDuJeu(), (hote, diffuser) => {
       diffuser();
-      hote.etat().ecrireAuJournal(ligneDeTexte('Première.'));
-      hote.etat().ecrireAuJournal(ligneDeTexte('Seconde.'));
+      hote.etat().ecrireAuJournal(entreeDeNarration(fixtureText('Première.')));
+      hote.etat().ecrireAuJournal(entreeDeNarration(fixtureText('Seconde.')));
       diffuser();
     });
     invite((partie) => {
-      expect(lignesDeLAppel(partie.recevoir(zero))).toEqual([]);
-      expect(lignesDeLAppel(partie.recevoir(deux))).toEqual(['Première.', 'Seconde.']);
-      expect(lignesDeLAppel(partie.recevoir(deux)), 'le même instantané redit le journal').toEqual([]);
+      expect(textesDeLAppel(partie.recevoir(zero))).toEqual([]);
+      expect(textesDeLAppel(partie.recevoir(deux))).toEqual(['Première.', 'Seconde.']);
+      expect(textesDeLAppel(partie.recevoir(deux)), 'le même instantané redit le journal').toEqual([]);
     });
   });
 
   it('R3 : une ligne que l’invité écrit chez lui ne décale pas le compte de l’hôte', () => {
     const [zero, deux] = chezLHote(etatAttable(), (hote, diffuser) => {
       diffuser();
-      hote.etat().ecrireAuJournal([ligneDeTexte('Une.'), ligneDeTexte('Deux.')]);
+      hote.etat().ecrireAuJournal([entreeDeNarration(fixtureText('Une.')), entreeDeNarration(fixtureText('Deux.'))]);
       diffuser();
     });
-    const ligneDeLInvite = (partie: Partie) => partie.etat().ecrireAuJournal(ligneDeTexte('Une ligne de l’invité.'));
+    const ligneDeLInvite = (partie: Partie) => partie.etat().ecrireAuJournal(entreeDeNarration(fixtureText('Une ligne de l’invité.')));
     invite((partie) => {
       partie.recevoir(zero);
       ligneDeLInvite(partie);
-      expect(lignesDeLAppel(partie.recevoir(deux))).toEqual(['Une ligne de l’invité.', 'Une.', 'Deux.']);
+      expect(textesDeLAppel(partie.recevoir(deux))).toEqual(['Une ligne de l’invité.', 'Une.', 'Deux.']);
       ligneDeLInvite(partie);
-      expect(lignesDeLAppel(partie.recevoir(deux))).toEqual(['Une ligne de l’invité.']);
+      expect(textesDeLAppel(partie.recevoir(deux))).toEqual(['Une ligne de l’invité.']);
     });
   });
 
@@ -464,15 +469,15 @@ describe('Partie.recevoir — l’instantané de l’hôte entre par un appel (#
     const lignes = Array.from({ length: 45 }, (_, i) => `Ligne ${i + 1}.`);
     const [zero, uneAUne, enUnAppel] = chezLHote(etatInitialDuJeu(), (hote, diffuser) => {
       diffuser();
-      for (const ligne of lignes) hote.etat().ecrireAuJournal(ligneDeTexte(ligne));
+      for (const ligne of lignes) hote.etat().ecrireAuJournal(entreeDeNarration(fixtureText(ligne)));
       diffuser();
-      hote.etat().ecrireAuJournal(lignes.map((l) => ligneDeTexte(l)));
+      hote.etat().ecrireAuJournal(lignes.map((l) => entreeDeNarration(fixtureText(l))));
       diffuser();
     });
     invite((partie) => {
       partie.recevoir(zero);
-      expect(lignesDeLAppel(partie.recevoir(uneAUne))).toEqual(lignes.slice(-41));
-      expect(lignesDeLAppel(partie.recevoir(enUnAppel))).toEqual(lignes);
+      expect(textesDeLAppel(partie.recevoir(uneAUne))).toEqual(lignes.slice(-41));
+      expect(textesDeLAppel(partie.recevoir(enUnAppel))).toEqual(lignes);
     });
   });
 
@@ -492,8 +497,8 @@ describe('Partie.recevoir — l’instantané de l’hôte entre par un appel (#
         partie.recevoir(avancee);
         const recu = partie.recevoir(relancee);
         expect(recu.neuve, 'témoin : l’instantané relancé n’est pas `neuve`').toBe(true);
-        expect(lignesDeLAppel(recu)).toEqual(scene.startMessage ? [texte] : []);
-        expect(lignesDeLAppel(partie.relever())).toEqual([]);
+        expect(textesDeLAppel(recu)).toEqual(scene.startMessage ? [texte] : []);
+        expect(textesDeLAppel(partie.relever())).toEqual([]);
       });
     }
   });
@@ -591,11 +596,11 @@ describe('Partie.recevoir — l’instantané de l’hôte entre par un appel (#
     invite((partie) => {
       const vu = vi.fn();
       const desabonner = partie.abonner(vu);
-      partie.etat().ecrireAuJournal(ligneDeTexte('Hors appel.'));
+      partie.etat().ecrireAuJournal(entreeDeNarration(fixtureText('Hors appel.')));
       bus.emit(EVT.SCENE_DIRTY);
       expect(vu).toHaveBeenCalledTimes(1);
       desabonner();
-      partie.etat().ecrireAuJournal(ligneDeTexte('Hors appel, encore.'));
+      partie.etat().ecrireAuJournal(entreeDeNarration(fixtureText('Hors appel, encore.')));
       expect(vu, 'appelée après le désabonnement').toHaveBeenCalledTimes(1);
       // L'abonné d'un hôte qui lève sur une écriture qui suit l'arrivée en scène : l'appel a déjà écrit et émis.
       let arrivee = false;
@@ -610,7 +615,7 @@ describe('Partie.recevoir — l’instantané de l’hôte entre par un appel (#
         desabonnerDuBus();
       }
       const releve = partie.relever();
-      expect(lignesDeLAppel(releve)).toEqual(['Hors appel.', 'Hors appel, encore.']);
+      expect(textesDeLAppel(releve)).toEqual(['Hors appel.', 'Hors appel, encore.']);
       expect(emis(releve), 'l’appel levé a laissé ce qu’il avait émis, ou jeté ce qui l’attendait').toEqual(['scene_dirty']);
       const vide = partie.relever();
       expect([...vide.journal, ...vide.evenements]).toEqual([]);

@@ -22,6 +22,7 @@ import { itemFromTrappingById, valeurDeLObjet } from '../engine/items';
 import { poserLesDes } from '../engine/desDesTests.testkit';
 import { skillCharacteristicById } from '../engine/character';
 import { garanti } from '../lib/garanti';
+import { tableTotale } from '../lib/tableTotale';
 import { catalogueDu } from '../engine/catalogueDu';
 import { avanceEtapeCascade, draineCascade } from './cascade.testkit';
 import { compagnieParId, placeDuHeros } from './compagnies';
@@ -189,7 +190,7 @@ describe('le repérage et le barrage', () => {
     const detroussees = (...proies: Troupe[]) => {
       let faits: unknown[] = [];
       sur(ouvrir([BANDE, ...proies]), (b) => {
-        jouerLeTour(b, Object.fromEntries(b.ids.map((id, i) => [id, i ? versX() : guet])), { perception: 99, discretion: 1, intimidation: 1, calme: 99 });
+        jouerLeTour(b, tableTotale(b.ids, (_id, i) => (i ? versX() : guet)), { perception: 99, discretion: 1, intimidation: 1, calme: 99 });
         faits = embuscades(b).map(([, proie]) => b.ids.indexOf(proie));
       });
       return faits;
@@ -201,7 +202,7 @@ describe('le repérage et le barrage', () => {
 describe('la bourse ou la vie', () => {
   const NON_REPEREE = { perception: 99, discretion: 1 };
   /** Le membre `h` à 30 partout, sans Compétence ni Talent. */
-  const egal = (h: Combatant): Combatant => ({ ...h, skills: [], talents: [], characteristics: Object.fromEntries(Object.keys(h.characteristics).map((k) => [k, 30])) as Combatant['characteristics'] });
+  const egal = (h: Combatant): Combatant => ({ ...h, skills: [], talents: [], characteristics: tableTotale(Object.keys(h.characteristics) as (keyof Combatant['characteristics'])[], () => 30) });
   const PORTE = { b1: egal, p1: (h: Combatant) => ({ ...egal(avecLaBourse(100)(h)), items: [...avecLaBourse(100)(h).items!, ...['dague', 'epee-batarde'].map((id) => ({ ...itemFromTrappingById(id, idsDeTest)!, equipped: false }))] }) };
 
   it('menacée avec succès, une compagnie de l’IA donne sa bourse, puis un objet par DR net après le premier, le plus cher d’abord ; elle poursuit sa route', () => {

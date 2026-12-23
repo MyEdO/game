@@ -614,7 +614,7 @@ Dans le périmètre des Tests :
 Hors du chapitre des Tests, d'autres règles en accordent ; chacune vit à son aire porteuse, et aucune n'est retranscrite ici :
 
 - aire `combat`, [Advantage and Disadvantage in combat — inventaire des sources](combat.md#advantage-and-disadvantage-in-combat--inventaire-des-sources) — **Momentum** (`CRB 037 l.13`), circonstances de tir et de monte (`CRB 036 l.199`, `l.203`, `l.240-244`) ;
-- aire `talents` (fiche à extraire) — Talents accordant Advantage, ainsi *Alley Cat* (`CRB 021 l.21`) ;
+- aire `talents` — [Talents qui donnent l'Avantage](#talents-qui-donnent-lavantage) (`CRB 021`) ;
 - aire `etats`, [*Besmirched*](etats.md#besmirched--souillé--disadvantage-en-fellowship), [*Blinded*](etats.md#blinded--aveuglé), [*Prone*](etats.md#prone--à-terre) (`CRB 042 l.45`, `l.59`, `l.107`) ;
 - aire `psychologie`, [Fear (Rating) — la Peur](psychologie.md#fear-rating--la-peur) — *Fear* (`CRB 041 l.25`) ;
 - aire `magie` (fiche à extraire) — *Second Sight* en zone saturée et Channelling dans un Vent accumulé (`CRB 070 l.69`, `l.71`) ;
@@ -631,6 +631,73 @@ Hors du chapitre des Tests, d'autres règles en accordent ; chacune vit à son a
 | Règle générale, illustration | — | 19 | obligatoire (« must »), 19 → 91 | résultat aggravé | `CRB 024 l.52` |
 
 L'exemple d'inversion sous *Getting Help* (Brokk aidé par Salundra, Strength 53, jet 61 inversé en 16, soit +4 SL) vit au topic [Getting Help — se faire aider sur un Test](#getting-help--se-faire-aider-sur-un-test) (`CRB 024 l.148`).
+
+### Talents qui donnent l'Avantage
+
+Chaque Talent du chapitre 021 dont le texte donne l'Advantage à un Test, avec sa phrase.
+
+| Talent | Phrase du livre | Réf |
+|---|---|---|
+| *Alley Cat* | « You gain Advantage on Stealth (Urban) Tests, and can figure out the quickest or least noticeable way to get across any town or city you are familiar with without making a Test. » | `CRB 021 l.21` |
+| *Bookish* | « You gain Advantage on any Research Test you make. » | `CRB 021 l.85` |
+| *Break and Enter* | « Additionally, you have Advantage on Pick Lock Tests, or Strength Tests made to force open doors or windows. » | `CRB 021 l.89` |
+| *Briber* | « You have Advantage on any Bribery Test you make. » | `CRB 021 l.93` |
+| *Carouser* | « You gain Advantage on any Consume Alcohol Test you make, as well as any Endurance Test you make to resist the effects of poison. » | `CRB 021 l.105` |
+| *Catfall* | « You also gain Advantage on Athletics Tests made while falling. » | `CRB 021 l.109` |
+| *Cat-tongued* | « You gain Advantage on any Charm Test you make to lie convincingly. » | `CRB 021 l.113` |
+| *Commanding Presence* | « In addition, you gain Advantage on Leadership Tests. » | `CRB 021 l.145` |
+| *Contortionist* | « You gain Advantage on any Athletics Test made to escape from bonds. » | `CRB 021 l.153` |
+| *Dealmaker* | « You gain Advantage on any Haggle Test you make, and usually have a good idea of when an offer really is final. » | `CRB 021 l.179` |
+| *Dicer* | « You gain Advantage on any Gamble Test you make. » | `CRB 021 l.187` |
+| *Fast Hands* | « You gain Advantage on Sleight of Hand Tests, as well as Melee (Brawling) Tests made to touch an opponent, such as those required by some spells. » | `CRB 021 l.250` |
+| *Field Dressing* | « You make Heal Tests with Advantage, and can easily create basic splints or bandages from ordinary materials. » | `CRB 021 l.266` |
+| *Gregarious* | « You gain Advantage on any Gossip Tests you make, and can usually tell where in a settlement gossip is likely to be exchanged. » | `CRB 021 l.298` |
+| *Impassioned Zeal (Cause)* | « You gain Advantage on Charm Tests when speaking on these matters. » | `CRB 021 l.328` |
+| *Inspiring* | « You have Advantage when you make Leadership Tests in combat. » | `CRB 021 l.340` |
+| *Iron Will* | « You gain Advantage on Cool Tests made to resist the influence of others, be it through a Fellowship Test or magical means. » | `CRB 021 l.366` |
+| *Jump Up* | « You gain Advantage when making a Perform (Acrobatics) Test to entertain or move quickly outside of combat. » | `CRB 021 l.370` |
+| *Magical Sense* | « Additionally, if you have the *Second Sight* Talent, or can otherwise perceive the Winds of Magic, you gain Advantage on any tests made to discern their whims or motions. » | `CRB 021 l.398` |
+| *Master Orator* | « You gain Advantage on Lore (Law) Tests made to argue a case before a magistrate, or similar Lore Tests made to argue an academic, theological, or political point before a crowd. » | `CRB 021 l.414` |
+| *Menacing* | « You gain Advantage on Intimidation Tests, and most sensible thieves, bandits, and pickpockets will choose another target as long as one is available. » | `CRB 021 l.422` |
+| *Mimic* | « You gain Advantage on Entertain (Acting, Comedy) and Perform (Clowning) Tests. » | `CRB 021 l.426` |
+| *Nose for Trouble* | « You gain Advantage on Intuition Tests, and can usually tell where in a town or village you can find the opportunity to gamble, fight, or get stinking drunk. » | `CRB 021 l.444` |
+| *Orientation* | « You gain Advantage on Navigation Tests. » | `CRB 021 l.456` |
+| *Perfect Pitch* | « You can learn a piece of music simply by listening to it once, and gain Advantage on Entertain (Singing) and Play (Any) Tests. » | `CRB 021 l.464` |
+| *Pilot* | « Gain Advantage on Row and Sail Tests. » | `CRB 021 l.486` |
+| *Public Speaker* | « You gain Advantage on Charm Tests made to influence groups of people. » | `CRB 021 l.490` |
+| *Rover* | « You gain Advantage on Stealth (Rural) Tests, and can usually determine the easiest route through an area, as well as where to find game, water, and shelter. » | `CRB 021 l.542` |
+| *Savant (Lore Specialisation)* | « Tests made using this Lore Specialisation are made with Advantage. » | `CRB 021 l.546` |
+| *Scale Sheer Surface* | « You gain Advantage on Climb Tests. » | `CRB 021 l.554` |
+| *Sprinter* | « You gain Advantage on Athletics Tests to run and jump. » | `CRB 021 l.612` |
+| *Super Numerate* | « You gain Advantage on Evaluate Tests, and you can keep track of the passage of time accurately so long as you are conscious. » | `CRB 021 l.668` |
+| *Trapper* | « You gain Advantage on Set Trap Tests. » | `CRB 021 l.696` |
+| *Tunnel Fighter* | « You gain Advantage on Stealth (Underground) Tests, and can easily tell how far you have travelled underground and roughly how deep beneath the surface you are. » | `CRB 021 l.704` |
+
+### Talents qui donnent le dé des unités
+
+Chaque Talent du chapitre 021 dont le texte offre, sur un Test réussi, le DR ou le dé des unités, avec sa phrase.
+
+| Talent | Phrase du livre | Réf |
+|---|---|---|
+| *Attractive* | « When you successfully use Charm to influence those attracted to you, you can choose to either use your rolled SL, or the number rolled on your units die. » | `CRB 021 l.55` |
+| *Master of Disguise* | « Furthermore, when you successfully use the Entertain (Acting) Skill, you can choose to either use your rolled SL, or the number rolled on your units die. » | `CRB 021 l.410` |
+| *Master Tradesman (Trade)* | « When you successfully use this Skill, you can choose to either use your rolled SL, or the number rolled on your units die. » | `CRB 021 l.418` |
+| *Numismatics* | « When you successfully make an Evaluate Test to determine the value of an item, you may use either the rolled SL or the value of your units die. » | `CRB 021 l.448` |
+| *Old Salt* | « When you successfully use the Row or Sail Skill on the ocean, you can choose to either use your rolled SL, or the number rolled on your units die. » | `CRB 021 l.452` |
+| *Schemer* | « When you successfully use Gossip or Lore (Politics), you can choose to either use your rolled SL, or the number rolled on your units die. » | `CRB 021 l.558` |
+| *Strong Legs* | « When you successfully use the Athletics Skill to sprint or leap, you can choose to either use your rolled SL, or the number rolled on your units die. » | `CRB 021 l.648` |
+| *Surgery* | « When you successfully use the Heal Skill outside of combat, you can choose to either use your rolled SL, or the number rolled on your units die. » | `CRB 021 l.680` |
+| *Tower of Memories* | « When you successfully use the Lore Skill, you can choose to either use your rolled SL, or the number rolled on your units die. » | `CRB 021 l.692` |
+| *Waterman* | « When you successfully use the Row or Sail Skill on a river or lake, you can choose to either use your rolled SL, or the number rolled on your units die. » | `CRB 021 l.732` |
+
+### Talents qui dispensent d'un Test
+
+Les Talents du chapitre 021 qui dispensent d'un Test selon sa Difficulté ou ses conditions, avec leur phrase.
+
+| Talent | Phrase du livre | Réf |
+|---|---|---|
+| *River Guide* | « You need not Test to navigate dangerous waters unless the Difficulty is Difficult (-1 SL) or lower. If you also have the appropriate Lore (Local) Skill, you never need to Test — you are assumed to know a safe route. » | `CRB 021 l.530` |
+| *Sea Legs* | « Under normal conditions, you need never Test to see if you become seasick, and you gain Advantage on Tests to avoid it should the GM require one. » | `CRB 021 l.562` |
 
 ### Le `lose Advantage` résiduel du livre, et la clause d'Appendix I qui le réécrit
 

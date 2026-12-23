@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="384" height="576" viewBox="0 0 384 576">
+  <defs>
+    <pattern id="trame" patternUnits="userSpaceOnUse" width="7" height="7">
+      <path d="M1 0v7M3.3 0v7M5.7 0v7" stroke="#fff1d2" stroke-opacity=".045"/>
+      <path d="M0 1h7M0 4.5h7" stroke="#180e0d" stroke-opacity=".09"/>
+    </pattern>
+    <linearGradient id="ourlet" x1="0" y1="0" x2="0" y2="1">
+      <stop stop-opacity=".06"/>
+      <stop offset=".5" stop-opacity=".068"/>
+      <stop offset=".75" stop-opacity=".12"/>
+      <stop offset=".9" stop-opacity=".208"/>
+      <stop offset="1" stop-opacity=".31"/>
+    </linearGradient>
+    <g id="joue">
+      <path fill="#2f2023" d="M22 278Q46 234 71 242C99 253 97 291 60 292Q15 297 22 278Z"/>
+      <path fill="#302327" d="M4 304L18 338 3 334Z"/>
+      <path fill="#998572" d="M91 300L78 324 52 333 46 352 99 328Z"/>
+    </g>
+    <path id="dent" fill="#f2e7cb" d="M0 381l11 1-1 31h-8Z"/>
+    <path id="pierre" d="M0 0l8-9 8 9-8 9Z"/>
+  </defs>
+  <rect width="384" height="576" fill="#313956"/>
+  <rect x="192" width="192" height="576" fill="#982e25"/>
+  <g fill="none" stroke="#be9055" stroke-width="3">
+    <rect x="7" y="8" width="370" height="558"/>
+    <rect x="13" y="14" width="358" height="546"/>
+  </g>
+  <g stroke="#382522" stroke-width="5" paint-order="stroke fill">
+    <path fill="#e5d7b6" d="M77 239Q75 155 190 149Q310 148 307 239L293 281 287 334 256 344 231 364 225 408 158 408 149 368 132 349 98 336 93 287Z"/>
+    <use href="#joue" transform="translate(192 0) scale(-1 1)"/>
+    <use href="#joue" x="192"/>
+    <use href="#dent" x="156"/>
+    <use href="#dent" x="168"/>
+    <use href="#dent" x="180"/>
+    <use href="#dent" x="192"/>
+    <use href="#dent" x="204"/>
+    <use href="#dent" x="216"/>
+    <path fill="#dcb249" d="M87 215L58 109 126 163 147 93 190 153 241 92 255 162 327 109 298 215Z"/>
+    <path fill="#f5ce66" d="M84 192Q188 164 301 192L300 212Q185 194 87 212Z"/>
+    <g fill="#796343">
+      <use href="#pierre" x="108" y="198"/>
+      <use href="#pierre" x="150" y="193.05"/>
+      <use href="#pierre" x="192" y="191" fill="#902925"/>
+      <use href="#pierre" x="234" y="193.05"/>
+      <use href="#pierre" x="276" y="198"/>
+    </g>
+  </g>
+  <rect width="384" height="576" fill="url(#trame)"/>
+  <rect width="384" height="576" fill="url(#ourlet)"/>
+</svg>

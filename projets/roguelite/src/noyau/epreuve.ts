@@ -95,5 +95,5 @@ export function partiesDuTest(flux: FluxDEpreuve, cat: Catalogue): { competence:
 export const voiesTentables = (heros: Combatant, flux: FluxDEpreuve): SujetDuJet[] =>
   voiesDuTestDeFlux(flux.test, []).filter((v) => peutTenter(heros, v));
 
-/** Ce qu'un héros vise à un Test : la Compétence testée, la cible du jet, ses chances en pour cent. */
+/** Ce qu'un héros vise à un Test : la Compétence testée, le seuil du jet (`seuilDuJet`), ses chances en pour cent. */
 export interface Visee { competence: string; cible: number; chances: number }

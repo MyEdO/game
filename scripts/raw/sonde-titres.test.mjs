@@ -3,12 +3,15 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { spawnSync } from 'node:child_process'
-import { existsSync, readFileSync } from 'node:fs'
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { classer, glypheFuite, grasDeTete, plusLongueCroissante, regenerations, sansGlyphe, sondeDuLivre } from './sonde-titres.mjs'
 import { infidelite, reparerLivre } from './reparer-titres.mjs'
 import { decoupeDe, gabaritTitreDe, livreExtraitDe, livresATitres, nomsDeLaListe } from './_lib.mjs'
 import { avecLivresForges } from './lib/livreForge.testkit.mjs'
+import { nomPdf } from '../guards/lib/pdfHorsCouture.mjs'
 import { ecartDeRegeneration, texteEnPlace } from '../guards/lib/stockDeSites.mjs'
 import { lignes } from './lib/colonnes.mjs'
 import { echapperRegex } from '../../src/lib/regex.ts'
@@ -758,6 +761,29 @@ test('#5573 : `sondeDuLivre` lit chaque fichier de la liste de découpe au lecte
   const sonde = sondeDuLivre(LIVRE_SONDE, [], lecteur)
   assert.deepEqual(sonde.fichiers.map((f) => [f.nom, f.lignes]), NOMS_SONDE.map((nom, i) => [nom, [`### **Forge ${i}**`, '', `corps ${i}`]]))
 }))
+
+test('#7482 : `sondeDuLivre` ne rend que les formes demandées, et un livre sans `gabaritTitre` que la forme T', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'sonde-titres-'))
+  try {
+    const cle = join(dir, 'livre.json')
+    writeFileSync(cle, JSON.stringify({ id: 'livre-forge', titre: 'Livre', pdf: nomPdf('livre'), marker: 'm', decoupe: 'liste.json', dir: 'livre' }))
+    writeFileSync(join(dir, 'liste.json'), JSON.stringify({ fichiers: [{ titre: 'Garde', page: 1, pageFin: 1 }] }))
+    mkdirSync(join(dir, 'livre'))
+    writeFileSync(join(dir, 'livre', '01 - Garde.md'), 'The guard waited alone sleepless and cold in the long night.\n\n*Fierce* dogs bark loudly outside.\n')
+    const boite = (y0, texte) => ({ x0: 58, y0, x1: 300, y1: y0 + 9, texte, spans: [[texte, 'Police-Regular', 9]] })
+    const italique = { ...boite(400, 'Fierce dogs bark loudly outside.'), spans: [['Fierce', 'Police-BoldItalic', 9], ['dogs bark loudly outside.', 'Police-Regular', 9]] }
+    const lues = [boite(500, 'The guard waited alone —'), boite(490, 'sleepless and cold in the long night.'), italique]
+    const boites = [{ page: 1, largeur: 600, boites: [{ x0: 58, y0: 400, x1: 300, y1: 509, lignes: lues }], cercles: [] }]
+    const sonde = sondeDuLivre(cle, boites, undefined, ['T'])
+    assert.deepEqual(sonde.sites.map((s) => [s.forme, s.site, s.avant, s.apres]), [['T', '01:1', 'alone', 'sleepless']])
+    assert.equal(sondeDuLivre(cle, boites), null)
+    assert.equal(sondeDuLivre(cle, boites, undefined, ['T', 'P']), null)
+    const { textes, refus } = reparerLivre(new Map([['01', sonde.fichiers[0].lignes.join('\n')]]), sonde.sites)
+    assert.deepEqual([refus, textes.get('01')], [[], 'The guard waited alone — sleepless and cold in the long night.\n\n*Fierce* dogs bark loudly outside.\n'])
+  } finally {
+    rmSync(dir, { recursive: true, force: true })
+  }
+})
 
 test('#5573 : un fichier de la liste de découpe absent du livre lu lève, nommé', () => avecLivresForges({ [DIR_SONDE]: forges(NOMS_SONDE.slice(1)) }, (lecteur) => {
   assert.throws(() => sondeDuLivre(LIVRE_SONDE, [], lecteur), new RegExp(`${echapperRegex(NOMS_SONDE[0])} — fichier de la liste de découpe absent du livre`))

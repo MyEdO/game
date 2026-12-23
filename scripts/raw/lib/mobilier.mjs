@@ -25,10 +25,14 @@ export const chiffresDes = (onglets, [lo, hi]) =>
 /** Abréviations de Caractéristique (`src/data/characteristics.json`, champ `abr`). */
 export const ABREVIATIONS = new Set(characteristics.map((c) => c.abr).filter(Boolean))
 
-/** La ligne `i` est-elle l'EN-TÊTE d'une table de PROFIL — portant au moins 3 abréviations de
- *  Caractéristique, et suivie de son séparateur, ou posée sous le séparateur d'un BANDEAU (le nom du
- *  profil en rangée d'en-tête) ? PURE. */
-export function estEnTeteDeProfil(lignes, i, abreviations = ABREVIATIONS) {
+/** Le mot qui commence en `debut` de la ligne `i` est-il dans l'EN-TÊTE d'un PROFIL ? En TEXTE plat : c'est
+ *  une abréviation de Caractéristique, que seuls des blancs séparent d'une autre de chaque côté (`E I Ag`).
+ *  En TABLE : sa ligne porte au moins 3 abréviations, suivie de son séparateur, ou posée sous le séparateur
+ *  d'un BANDEAU (le nom du profil en rangée d'en-tête). PURE. */
+export function estEnTeteDeProfil(lignes, i, debut, abreviations = ABREVIATIONS) {
+  const avant = /([^\s|]+)[ \t]+$/.exec(lignes[i].slice(0, debut))?.[1]
+  const [, mot, apres] = /^([^\s|]+)[ \t]+([^\s|]+)/.exec(lignes[i].slice(debut)) ?? []
+  if ([avant, mot, apres].every((m) => abreviations.has(m))) return true
   if (!estLigneDeTable(lignes[i]) || cellulesDe(lignes[i]).filter((c) => abreviations.has(c)).length < 3) return false
   return estSeparateur(lignes[i + 1] ?? '') || (estSeparateur(lignes[i - 1] ?? '') && estLigneDeTable(lignes[i - 2] ?? ''))
 }
@@ -49,8 +53,8 @@ const horsGras = (ligne) => ligne.replace(/\*\*[^*]*\*\*/g, (m) => ' '.repeat(m.
  *      paire d'une double page) : un site par nombre, à sa position `debut` — `folio-nu` si rien ne
  *      les suit, `folio-tete` s'ils précèdent du texte ;
  *  (c) un élément de O comme MOT ISOLÉ hors gras (`mot`, avec sa position `debut`) — mot = suite
- *      sans blanc, `|` ni balise `<span>` ; les cellules d'en-tête d'une table de PROFIL et le numéro qui suit le mot
- *      `CHAPITRE` sont exclus.
+ *      sans blanc, `|` ni balise `<span>` ; l'en-tête d'un PROFIL (`estEnTeteDeProfil`) et le numéro qui
+ *      suit le mot `CHAPITRE` sont exclus.
  * @returns {{ ligne: number, classe: 'romain-seul'|'folio-nu'|'folio-tete'|'mot', jeton: string, debut?: number, texte: string }[]}
  */
 export function sitesDeMobilier(texte, { O, folios, abreviations = ABREVIATIONS }) {
@@ -69,9 +73,8 @@ export function sitesDeMobilier(texte, { O, folios, abreviations = ABREVIATIONS 
       }
       if (seul) return
     }
-    if (estEnTeteDeProfil(lignes, i, abreviations)) return
     for (const m of horsGras(l).matchAll(/[^\s|]+/g)) {
-      if (O.has(m[0]) && !estNumeroDeChapitre(l, m.index)) out.push({ ...site, classe: 'mot', jeton: m[0], debut: m.index })
+      if (O.has(m[0]) && !estNumeroDeChapitre(l, m.index) && !estEnTeteDeProfil(lignes, i, m.index, abreviations)) out.push({ ...site, classe: 'mot', jeton: m[0], debut: m.index })
     }
   })
   return out

@@ -88,7 +88,7 @@ func _projet(projet: String, meuble: bool) -> Dictionary:
 	return {
 		id = projet, type = "projet", label = "Recette du surplomb", icon = "scenario/arene", versionContenu = 1,
 		maison = "Carte de recette",
-		narratif = {affaires = [], indices = [], presetsPnj = [], objets = [], documents = [], etats = [], ambitions = []},
+		narratif = {affaires = [], indices = [], presetsPnj = [], objets = [], documents = [], etats = [], ambitions = [], clotures = []},
 		scenes = [{
 			id = "surplomb-sur-decor", type = "scene", label = "Tablier", dimensions = {w = 4, h = 4},
 			reliefDefaults = {cliff = {id = "terre"}, ramp = {id = "terre"}, deck = {id = "pierre"}, pilier = {id = "pilier"}},

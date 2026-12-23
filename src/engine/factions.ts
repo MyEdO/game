@@ -41,7 +41,9 @@ interface CompagniePosee { readonly id: string; readonly position: RefDeLieu | n
  *  les mécènes, les blocus et la jungle de chaque lieu, l'interlude ouvert, l'Encombrement libre des coques au lieu du groupe
  *  (`contenanceAFlot`), les Faveurs dues avec le continent d'un lieu (`VueDesFaveurs`), le trajet du groupe en route,
  *  les investisseurs des Entreprises par clé de nœud (`entreprises`), et les compagnies qui détiennent un objet grevé au
- *  profit d'une faction (`detenteursDuGrief`), et la ville d'un lieu (`villeDuLieu`). MyEdO/game#5480 ; MyEdO/game#5481 ; MyEdO/game#7115 */
+ *  profit d'une faction (`detenteursDuGrief`), les membres vivants d'une faction (`membresVivants`) et la valeur de leur
+ *  bande (`valeurDeLaFaction`), et la ville d'un lieu (`villeDuLieu`). MyEdO/game#5480 ; MyEdO/game#5481 ;
+ *  MyEdO/game#7115 ; MyEdO/game#7430 */
 export interface MondeEnLecture extends VueDuRavitaillement, VueDesFaveurs {
   readonly worldMap: CarteTenue | null;
   readonly compagnies: readonly CompagniePosee[];
@@ -57,6 +59,10 @@ export interface MondeEnLecture extends VueDuRavitaillement, VueDesFaveurs {
   readonly contenanceAFlot: number;
   readonly entreprises: Readonly<Partial<Record<string, { readonly investi: Readonly<Record<string, number>> }>>>;
   readonly detenteursDuGrief: (faction: Id<'faction'>) => readonly string[];
+  /** Le nombre des membres vivants de toutes les compagnies de la faction, groupe engagé et réserves compris. */
+  readonly membresVivants: (faction: Id<'faction'>) => number;
+  /** La valeur de la bande que forment toutes les compagnies de la faction (`valeurDeLaBande`, noyau). */
+  readonly valeurDeLaFaction: (faction: Id<'faction'>) => number;
   /** La région à plan la plus proche du lieu (`villeDe`) ; `undefined` : il n'est dans aucune ville. */
   readonly villeDuLieu: (lieu: IdDeLieu) => string | undefined;
   /** Le Contact dont l'évolution se joue (`InterludeState.contactEnJeu`), lu par la Condition `contact`. DSLF 053 l.9 */
@@ -78,6 +84,8 @@ export function memeVille(monde: Pick<MondeEnLecture, 'villeDuLieu'>, a: IdDeLie
   return a === b || (ville !== undefined && ville === monde.villeDuLieu(b));
 }
 
+/** Ce qui dit si un tenant est la compagnie évaluée (`tenuParLeGroupe`). */
+type VueDuGroupe = Pick<MondeEnLecture, 'compagnies' | 'compagnieDuGroupe' | 'attitudes' | 'cat'>;
 type VilleEnLecture = Pick<MondeEnLecture, 'worldMap' | 'tenants' | 'cat' | 'villeDuLieu'>;
 
 /** Les établissements bâtis de l'une des `sortes`, sur toute la carte ou dans la ville du lieu `lieu` (`memeVille`). */
@@ -103,15 +111,21 @@ export const etablissementsDesSiens = (monde: VilleEnLecture, heroId: string, mo
   batisDeLaCarte(monde, collectionDuCatalogue('lieuxServices', monde.cat).filter((s) => s.niveaux).map((s) => s.id), lieu)
     .filter(({ ref, service }) => tenuParUnHeros(monde, ref, [heroId]) || !!service.membres?.some((m) => m.id === heroId && m.quota >= mois));
 
-/** Ce que l'adhésion d'un héros à un établissement lui ouvre : le rejoindre, ou y travailler pour un quota resté dû. */
-export type Adhesion = 'aRejoindre' | 'enDette';
+/** Ce que l'adhésion d'un héros à un établissement lui ouvre : le rejoindre, y travailler pour un quota resté dû, ou les
+ *  droits d'un membre. */
+export type Adhesion = 'aRejoindre' | 'enDette' | 'membre';
 
 /** Les établissements bâtis de l'une des `sortes`, dans la ville du lieu `lieu`, que le héros `heroId` peut rejoindre, sans
- *  en tenir aucun de ces sortes ni en être membre, ou dont il est membre et doit le quota au mois `mois` (`rangDuMois`).
- *  PUR. DSLF 061 l.11 ; MCLB 06 l.88 */
-export function etablissementsDeLAdhesion(monde: VilleEnLecture, heroId: string, sortes: readonly string[], lieu: IdDeLieu, adhesion: Adhesion, mois: number): RefDeLieu[] {
+ *  en tenir aucun de ces sortes ni en être membre, dont il est membre et doit le quota au mois `mois` (`rangDuMois`), ou
+ *  dont il est : des siens (`etablissementsDesSiens`), ou tenus par la faction de sa compagnie (`tenuParLeGroupe`).
+ *  PUR. DSLF 061 l.11 ; MCLB 06 l.88 ; DSLF 104 l.39 */
+export function etablissementsDeLAdhesion(monde: VilleEnLecture & VueDuGroupe, heroId: string, sortes: readonly string[], lieu: IdDeLieu, adhesion: Adhesion, mois: number): RefDeLieu[] {
   const enVille = batisDeLaCarte(monde, sortes, lieu);
   const quota = ({ membres }: EtablissementCompte) => membres?.find((m) => m.id === heroId)?.quota;
+  if (adhesion === 'membre') {
+    const siens = etablissementsDesSiens(monde, heroId, mois, lieu).map(({ ref }) => cleDuNoeud(ref));
+    return enVille.map(({ ref }) => ref).filter((ref) => siens.includes(cleDuNoeud(ref)) || tenuParLeGroupe(monde, tenantDe(monde, ref)));
+  }
   if (adhesion === 'enDette') return enVille.filter(({ service }) => (quota(service) ?? mois) < mois).map(({ ref }) => ref);
   if (batisDeLaCarte(monde, sortes).some(({ ref }) => tenuParUnHeros(monde, ref, [heroId]))) return [];
   return enVille.filter(({ service }) => quota(service) === undefined).map(({ ref }) => ref);
@@ -161,6 +175,30 @@ export function tenantDe(etat: Pick<MondeEnLecture, 'worldMap' | 'tenants'>, ref
   return cle in etat.tenants ? etat.tenants[cle] ?? null : noeudDe(etat.worldMap, ref)?.tenant ?? null;
 }
 
+/** Le nombre de lieux que tient chaque faction tenante sur la carte du monde `monde` (`tenantDe`, le lieu seul, jamais ses
+ *  établissements) ; une alliée n'y compte pas pour elle. MyEdO/game#7430 */
+export function lieuxTenusParFaction(monde: Pick<MondeEnLecture, 'worldMap' | 'tenants'>): ReadonlyMap<Id<'faction'>, number> {
+  const comptes = new Map<Id<'faction'>, number>();
+  for (const { id: lieu } of monde.worldMap?.places ?? []) {
+    const tenant = tenantDe(monde, { lieu });
+    if (tenant !== null && 'faction' in tenant) comptes.set(tenant.faction.id, (comptes.get(tenant.faction.id) ?? 0) + 1);
+  }
+  return comptes;
+}
+
+/** La faction `faction` est-elle en tête : tenante, elle tient plus de lieux que toute autre (`lieuxTenusParFaction`) ; à
+ *  égalité, sa bande a la plus haute valeur (`MondeEnLecture.valeurDeLaFaction`, lue à la seule égalité) ; à égalité de
+ *  valeur, aucune ne l'est. MyEdO/game#7430 */
+export function enTeteDesLieux(monde: Pick<MondeEnLecture, 'worldMap' | 'tenants' | 'valeurDeLaFaction'>, faction: Id<'faction'>): boolean {
+  const comptes = lieuxTenusParFaction(monde);
+  const tenus = comptes.get(faction);
+  if (tenus === undefined || [...comptes.values()].some((n) => n > tenus)) return false;
+  const egales = [...comptes].flatMap(([f, n]) => (f !== faction && n === tenus ? [f] : []));
+  if (!egales.length) return true;
+  const valeur = monde.valeurDeLaFaction(faction);
+  return egales.every((f) => monde.valeurDeLaFaction(f) < valeur);
+}
+
 /** Ce que la faction `de` pense de la faction `envers` : l'attitude posée en partie, sinon la relation que `de` déclare
  *  au catalogue, sinon `neutre`. Lue dans un seul sens. */
 export function attitudeEnvers(monde: Pick<MondeEnLecture, 'attitudes' | 'cat'>, de: Id<'faction'>, envers: Id<'faction'>): Attitude {
@@ -193,7 +231,7 @@ export function lieuDeLaFaction(monde: Pick<MondeEnLecture, 'worldMap' | 'tenant
 /** Le tenant `tenant` est-il le groupe : la compagnie du groupe (`compagnieDuGroupe`), sa faction, ou une faction qui la
  *  tient pour alliée (`attitudeEnvers`, `allie`) ? Sans faction du groupe, seule sa compagnie l'est.
  *  Lustria 86 l.100 ; Lustria 87 l.139 */
-export function tenuParLeGroupe(monde: Pick<MondeEnLecture, 'compagnies' | 'compagnieDuGroupe' | 'attitudes' | 'cat'>, tenant: Tenant | null): boolean {
+export function tenuParLeGroupe(monde: VueDuGroupe, tenant: Tenant | null): boolean {
   if (tenant !== null && 'compagnie' in tenant) return tenant.compagnie.id === monde.compagnieDuGroupe;
   const groupe = monde.compagnies.find((c) => c.id === monde.compagnieDuGroupe)?.faction;
   return groupe !== undefined && tenant !== null && 'faction' in tenant && (tenant.faction.id === groupe || attitudeEnvers(monde, tenant.faction.id, groupe) === 'allie');

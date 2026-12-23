@@ -93,11 +93,12 @@ const creatures = (n: number, ref: Extract<Recrue, { fiche: unknown }>['fiche'][
   Array.from({ length: n }, () => ({ fiche: { ref } }));
 
 /** Un profil des compagnies de départ, aux buts `buts`, de toutes ses recrues `liste` : une recrue par jour, à une portée
- *  de 120 km, huit heures de route par jour, et un repli sous la moitié de son effectif. Valeur d'adaptation
+ *  de 120 km, huit heures de route par jour, un repli sous la moitié de son effectif, et le solde `contratMin` sous lequel
+ *  elle laisse un contrat. Valeur d'adaptation
  *  MyEdO/game#5585, MyEdO/game#5803, MyEdO/game#5956, MyEdO/game#5959 */
-const profil = (buts: NonNullable<ProfilsDeCompagnie[string]['ordres']>['buts'], liste: readonly Recrue[]): ProfilsDeCompagnie<typeof LIVRE>[string] => ({
+const profil = (buts: NonNullable<ProfilsDeCompagnie[string]['ordres']>['buts'], liste: readonly Recrue[], contratMin?: number): ProfilsDeCompagnie<typeof LIVRE>[string] => ({
   effectif: liste.length, recrues: liste,
-  periode: 24 * 60, recompense: { bareme: 'seance/bonne' }, ordres: { buts, portee: 120, heuresParJour: 8, seuilDeRepli: 1 / 2 },
+  periode: 24 * 60, recompense: { bareme: 'seance/bonne' }, ordres: { buts, portee: 120, heuresParJour: 8, seuilDeRepli: 1 / 2, ...(contratMin === undefined ? {} : { contratMin }) },
 });
 
 /** Les buts par rôle : l'ordre défend et chasse, le répurgateur chasse et défend, la bande chasse, sévit et conquiert, le culte
@@ -110,10 +111,12 @@ const CULTE = { conquerir: 1 } as const;
 const BRIGAND = { ...PILLARD, detrousser: 1.5 } as const;
 /** Le but des chasseurs de primes : les avis des tableaux d'annonces. DSLF 104 l.43-65 ; valeur d'adaptation MyEdO/game#7467 */
 const LIMIER = { servir: 1 } as const;
+/** Le solde sous lequel Brunner laisse un contrat, vingt couronnes, en sous de cuivre. DSLF 105 l.43 */
+const CONTRAT_DE_BRUNNER = 20 * 240;
 
 /** Les profils, un par rôle et composition, et leurs effectifs : patrouille de 4, garnison de 5, répurgateurs de 4, harde
  *  de 6, bande de mutants de 4, bande de brigands de 5, équipage de pirates de 4, bande de gobelins de 6, cellule de culte
- *  de 4, chasseurs de primes à deux, chacun aux membres que la source de sa faction cite (`src/data/factions.json`) ; le
+ *  de 4, chasseurs de primes à deux, Brunner seul (DSLF 105 l.21), chacun aux membres que la source de sa faction cite (`src/data/factions.json`) ; le
  *  recherché, seul, se terre, sans but. Valeur d'adaptation MyEdO/game#5958, MyEdO/game#6002, MyEdO/game#7467 */
 const PROFILS: ProfilsDeCompagnie<typeof LIVRE> = {
   'patrouille-routiere': profil(GARDIEN, recrues(4, 'patrouilleur-routier')),
@@ -128,6 +131,7 @@ const PROFILS: ProfilsDeCompagnie<typeof LIVRE> = {
   'cellule-de-culte': profil(CULTE, [...recrues(1, 'magus-du-culte-de-tzeentch'), ...recrues(1, 'garde'), ...recrues(1, 'soldat'), ...recrues(1, 'eclaireur')]),
   'cercle-de-la-couronne-rouge': profil(CULTE, [...recrues(1, 'guerrier-de-tzeentch'), ...recrues(1, 'eclaireur'), ...creatures(2, 'mutant')]),
   'chasseurs-de-primes': profil(LIMIER, creatures(2, 'chasseur-de-primes-dslf')),
+  brunner: profil(LIMIER, creatures(1, 'brunner'), CONTRAT_DE_BRUNNER),
   recherche: profil({}, recrues(1, 'hors-la-loi')),
 };
 

@@ -71,7 +71,7 @@ it('le soldat choisit son bateau et le Bois à fournir depuis ses activités (Lu
   expect(port.faits.some((f) => f.valeur === 'Exporter 10 Bois')).toBe(false);
   expect(corps().some((x) => x.id === 'domaine/' + colonie.id)).toBe(true);
   choisir('activite', 'construction-navale');
-  choisir('vehicule', 'barque-fluviale');
+  choisir('possession', 'barque-fluviale');
   regler('montant', 0);
   pratiquer();
   expect(get().possessions).toContainEqual(expect.objectContaining({ ownerId: soldat, vehicleId: 'barque-fluviale' }));

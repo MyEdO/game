@@ -3,11 +3,21 @@
  *  combat dans la rue ; la partie sauvée puis rechargée par son point d'entrée rejoue le jour suivant à l'identique de la
  *  partie qui ne l'a pas été ; des gredins pris sont détenus, jugés, punis et rendus (MyEdO/game#7420). */
 import { afterAll, describe, expect, it } from 'vitest';
-import { exporterLaSauvegarde, lireSave, placeDuHeros, placeServices } from '../../../src/noyau';
+import {
+  exporterLaSauvegarde,
+  lireSave,
+  placeDuHeros,
+  placeServices,
+  paquetDuJeu,
+} from '../../../src/noyau';
 import type { ScheduledEffect } from '../../../src/noyau/pendings';
 import type { SaveGame } from '../../../src/noyau';
+import { tousLesHerosDeScenario } from '../../../src/scenes/test-scenarios/_heros';
+import { idsDeTest } from '../../../src/engine/idsDeTest.testkit';
 import type { RencontreJouee } from '../../../src/hote/tour';
 import type { PartieAuGroupe } from '../../../src/hote/partie';
+import adresses from '../adresses.json';
+import { ubersreik } from '../contenu';
 import { jouerLeTour, ouvrir, projeterLaPartie, recharger, sauver } from '../partie';
 
 const DATE = '2026-01-01T00:00:00.000Z';
@@ -38,12 +48,31 @@ describe('recette du projet ubersreik (MyEdO/game#5994)', () => {
     expect(posees).toEqual(attendues);
   });
 
-  it('chaque établissement du plan offre ses services au groupe : l’auberge de la Maison du Pont, dormir et s’informer ; les quais, y entrer (#5476)', () => {
+  it('chaque établissement du plan offre ses services au groupe : l’auberge de la Maison du Pont, dormir et s’informer (#5476)', () => {
     const { worldMap, catalogue } = o.partie.etat();
     const offres = (lieu: string, etablissement: string) =>
       placeServices(worldMap!.places.find((p) => p.id === lieu)!, undefined, catalogue).find((sv) => sv.id === etablissement)?.offres.map((x) => x.id);
     expect(offres('artisans', 'maison-du-pont')).toEqual(['dormir', 'informations']);
-    expect(offres('teubrucke', 'quais')).toEqual(['entrer']);
+  });
+
+  // MSRC 13 l.237
+  it('l’adresse « Les quais » mène au marché de Teubrücke : le groupe y entre et trouve des cargaisons à acheter (#6085)', () => {
+    const quais = adresses.find((a) => a.id === 'quais')!;
+    const { scenes, worldMap } = paquetDuJeu(ubersreik);
+    const lieu = worldMap!.places.find((p) => p.id === quais.lieu)!;
+    const { partie } = ouvrir(9);
+    try {
+      const jeu = partie.etat();
+      jeu.fixerLeGroupe(tousLesHerosDeScenario(idsDeTest).slice(0, 4));
+      jeu.chargerLeProjet({ scenes, entryId: lieu.scene!.id, worldMap, projet: null });
+      jeu.ouvrirLeLieu();
+      jeu.prendreLOffre(quais.service as Parameters<typeof jeu.prendreLOffre>[0], 'entrer' as Parameters<typeof jeu.prendreLOffre>[1]);
+      const marche = partie.etat().landMarket;
+      expect(marche).toMatchObject({ placeId: 'teubrucke', market: { taille: 3, richesse: 4, produits: ['armement', 'commerce-terre', 'metal'] } });
+      expect(marche!.offers.map((x) => x.cargoId)).toEqual(expect.arrayContaining(['armement', 'metal']));
+    } finally {
+      partie.fermer();
+    }
   });
 
   it('trois jours à la graine 1 : des marches, des délits, et personne ne se bat dans la rue (MyEdO/game#7195)', () => {

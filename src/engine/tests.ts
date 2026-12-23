@@ -18,6 +18,7 @@ import { regleActive, type Catalogue } from '../data/schemas/catalogue/catalogue
 import type { ModLine } from './combat';
 import type { TestDesigne } from './skills';
 import type { ContexteDeTest } from './types';
+import type { MenaceId } from './menace';
 
 /** Chiffre des dizaines d'un d100 (00 = 100 → 10). SOURCE UNIQUE du calcul de DR. */
 export const tens = (n: number): number => Math.floor(n / 10);
@@ -173,8 +174,15 @@ export function refusSansJet<R>(ligne: { result?: object | null; refus?: R }): R
 export type CeQueTeste = TestDesigne | { readonly puissance: true; readonly skill?: undefined; readonly characteristic?: undefined };
 
 /** Un jet de Test (#4848) : qui le jette (`null` : un porteur sans fiche), ce qu'il teste, son contexte et, sous le
- *  contexte `psych`, le Trait Psychologique résisté. LDB 09 l.126 ; CRB 028 l.220 */
-export interface JetDeTest { readonly porteur: string | null; readonly teste: CeQueTeste; readonly contexte?: ContexteDeTest; readonly psych?: string }
+ *  contexte `psych`, le Trait Psychologique résisté, et la menace à laquelle il résiste. LDB 09 l.126 ; CRB 028 l.220 ;
+ *  CRB 021 l.105 */
+export interface JetDeTest { readonly porteur: string | null; readonly teste: CeQueTeste; readonly contexte?: ContexteDeTest; readonly psych?: string; readonly menace?: MenaceId }
+
+/** Le contexte, le Trait Psychologique résisté et la menace que porte `p` (étape, rangée, Test de donnée, pending), pour
+ *  son jet. */
+export function contexteDuJet(p: Pick<JetDeTest, 'contexte' | 'psych' | 'menace'>): Pick<JetDeTest, 'contexte' | 'psych' | 'menace'> {
+  return { ...(p.contexte ? { contexte: p.contexte } : {}), ...(p.psych ? { psych: p.psych } : {}), ...(p.menace ? { menace: p.menace } : {}) };
+}
 
 /** Comment l'issue d'un jet est née : relancée (Chance, Pacte), ou forcée (Résilience, Résistance). */
 export interface OrigineDuJet { readonly relance?: true; readonly forcee?: true }
@@ -251,6 +259,10 @@ export function jeterLeDe(
   return observer(jet, { ...r, ...(m.dr ? { drDAvantage: enDR(m.dr) } : {}),
     ...(m.sequelles ? { drDeSequelle: enDR(m.sequelles) } : {}), ...prise });
 }
+
+/** Le solde des sources `sources`, Avantage et Désavantage s'annulant source pour source. CRB 024 l.54 */
+const soldeDesSources = (sources: readonly LigneDeSource[]): number =>
+  sources.reduce((n, s) => n + (s.sens === 'avantage' ? 1 : s.sens === 'desavantage' ? -1 : 0), 0);
 
 /** Rang d'une issue : la réussite d'abord, puis le DR. */
 const rangDeLIssue = (r: { success: boolean; sl: number }): number => (r.success ? 1000 : 0) + r.sl;
@@ -358,6 +370,11 @@ export function reverseRoll(r: number): number {
   return rev;
 }
 
+/** Le DR `sl` d'un dé `r` réussi contre `cible`, modificateurs de DR compris : relevé au chiffre des unités quand la
+ *  cible en porte la source (`unites`). Seul lieu qui les convertit. CRB 021 l.680 */
+const avecLesUnites = (r: number, sl: number, cible: Cible): number =>
+  (cible.sources.some((s) => s.sens === 'unites') ? Math.max(sl, (r % 10) + cible.dr) : sl);
+
 /** Évalue un jet déjà obtenu contre une cible (utile pour rejouer un jet ; `cibleBrute` d'un jet posé) : le
  *  constructeur BORNE sa valeur lui-même (`clampTarget`) et MESURE l'écrêtage (`clamped`) — aucun appelant ne borne ni
  *  ne relaie ; ses modificateurs de DR s'ajoutent au DR sans toucher le verdict (LDB 12 l.119-121).
@@ -391,28 +408,59 @@ export function evaluateTest(
   const baseSL = p.slMode === 'fast' && success ? tens(r) : tens(target) - tens(r);
   // 4) DR auto des bandes (LDB 12 l.119/l.121) : réussite forcée ≥ +1 ; échec forcé ≤ −1.
   const sl = forced === 'success' ? Math.max(1, baseSL) : forced === 'fail' ? Math.min(-1, baseSL) : baseSL;
-  return { roll: r, success: enVerdict(success), sl: enDR(sl + cible.dr), isDouble: isDoubleRoll(r), ...(base != null ? { base } : {}), ...mesure };
+  const total = sl + cible.dr;
+  return { roll: r, success: enVerdict(success), sl: enDR(success ? avecLesUnites(r, total, cible) : total), isDouble: isDoubleRoll(r), ...(base != null ? { base } : {}), ...mesure };
 }
 
 /** L'issue du dé `r` contre la valeur bornée `target` et les modificateurs de DR de `cible`, au `5e` : `−0` est
- *  `{ success: false, sl: 0 }`. CRB 024 l.14, l.24-27, l.39, l.43-48, l.58-63, l.91-93 ; CRB 036 l.72-74 */
+ *  `{ success: false, sl: 0 }`. CRB 024 l.14, l.24-27, l.39, l.43-48, l.58-63, l.91-93 ; CRB 036 l.72-74 ; CRB 021 l.680 */
 function issueAuCoeur5e(r: number, target: number, cible: Cible, policy: TestPolicy): { success: boolean; sl: number } {
   const sl = tens(target) - tens(r) + cible.dr;
   let success = sl > 0 || (sl === 0 && r <= target);
   let issue = sl;
   if (r <= policy.autoSuccessMax && !success) { success = true; issue = 0; }
   else if (r >= policy.autoFailMin && success) { success = false; issue = 0; }
+  if (success) issue = avecLesUnites(r, issue, cible);
   if (cible.combat || !isDoubleRoll(r)) return { success, sl: issue };
   return { success, sl: success ? Math.max(policy.paliers.stupefiant, issue) : Math.min(-policy.paliers.stupefiant, issue) };
 }
 
+/** Ce qu'un jet neuf reçoit de son porteur, hors de sa cible : le solde net de ses sources d'Avantage et de Désavantage,
+ *  et ses modificateurs de DR. CRB 024 l.50-54 */
+export interface ModulationDuJet { readonly solde: number; readonly dr: number }
+
 /** La probabilité de réussir un Test de cible `cible` (avant bornage) : la part des cent jets que `evaluateTest`
- *  réussit, bandes automatiques comprises (LDB 12 l.28). */
-export function probabiliteDeReussite(cible: Cible, policy: TestPolicy | undefined = undefined, cat: Catalogue = catalogueDuProcessus()): number {
+ *  réussit, bandes automatiques comprises (LDB 12 l.28), chacun modulé comme `jeterLeDe` le module (`moduleParLeSolde`) :
+ *  par `modulation`, ou par les seules sources de la cible. CRB 024 l.50-54 */
+export function probabiliteDeReussite(
+  cible: Cible, policy: TestPolicy | undefined = undefined, cat: Catalogue = catalogueDuProcessus(),
+  modulation: ModulationDuJet = { solde: soldeDesSources(cible.sources), dr: 0 },
+): number {
   const p = policy ?? getTestPolicy(cat);
   let reussis = 0;
-  for (let r = 1; r <= 100; r++) if (evaluateTest(r, cible, undefined, p, cat).success) reussis++;
+  for (let r = 1; r <= 100; r++) {
+    const m = moduleParLeSolde(r, cible, modulation.solde, p);
+    if (evaluateTest(m.roll, fabriquerCible(cible.valeur, cible.dr + m.dr + modulation.dr, cible.combat, cible.sources), undefined, p, cat).success) reussis++;
+  }
   return reussis / 100;
+}
+
+/** Le plus haut dé qui réussit contre la cible mesurée `m` : sa valeur bornée, ou, au cœur où le DR final fait le verdict,
+ *  celui que ses modificateurs de DR permettent encore. CRB 024 l.24-27, l.58-63, l.91-93 */
+export function seuilDeReussite(m: { target: number; drComptes?: number }, policy: TestPolicy | undefined = undefined, cat: Catalogue = catalogueDuProcessus()): number {
+  const p = policy ?? getTestPolicy(cat);
+  if (p.verdict !== 'dr' || !m.drComptes) return m.target;
+  const cible = fabriquerCible(m.target, m.drComptes, false, []);
+  let r = 100;
+  while (r > 1 && !issueAuCoeur5e(r, m.target, cible, p).success) r--;
+  return r;
+}
+
+/** Le plus haut dé qui réussit contre `cible` (avant bornage), modulé comme `probabiliteDeReussite` (`modulation`). CRB 024 l.50-54 */
+export function seuilModule(cible: Cible, modulation: ModulationDuJet, policy: TestPolicy | undefined = undefined, cat: Catalogue = catalogueDuProcessus()): number {
+  const p = policy ?? getTestPolicy(cat);
+  const { dr } = moduleParLeSolde(100, cible, modulation.solde, p);
+  return seuilDeReussite({ target: clampTarget(cible, p, cat).target, drComptes: cible.dr + dr + modulation.dr }, p, cat);
 }
 
 /** La `Cible` d'un jet POSÉ, telle que son constructeur l'a mesurée (`evaluateTest`, `forcedTR`), modificateurs de DR

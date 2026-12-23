@@ -20,6 +20,7 @@ import { inBattleId, porteurParId } from './monde/combatants';
 import { porteurDeLObjet } from './monde/carrier';
 import { nomDuSiege, seatOwns, jetSurfaced, siegeDeLaCompagnie, siegeDuHeros, tenuParUnHumain, worldSeat } from './sieges';
 import type { RaisonDuRefus } from '../engine/journal';
+import { testDeSortie } from './sortieDeLEtat';
 import { compagnieTenante, premiereCompagnieTenante, sujetsDuTransfert } from './compagnies';
 import { targetingHolder } from './targetingHolder';
 import { CADENCE_DEFAULT, cadence } from '../engine/cadence';
@@ -608,7 +609,7 @@ const routeDuVerbeDeJet = (verbe: RollVerb): Route => ({
  * Possession du réglage d'un jet (`jetRegler(flux, reglage, valeur, pid?)`), d'après sa déclaration (`REGLAGES_DU_JET`)
  * — un réglage que son flux ne déclare pas : personne.
  *  - le réglage du monde (`qui`, l'abandon de la séquence) : le siège du monde (`ROUTE_DU_MONDE`) ;
- *  - le réglage que le siège d'un autre combattant joue (`porteurDeLaValeur` : les Bandages, LDB 74 l.41) : ce
+ *  - le réglage que le siège d'un autre combattant joue (`porteurDeLaValeur` : l'objet engagé dans un soin, LDB 74 l.41 ; LDB 67 l.13) : ce
  *    combattant ;
  *  - un réglage de rangée (l'arme d'enfoncement, EDO 11 l.93) : le combattant de la rangée (`pid`) ; la
  *    rangée d'un flux dont elle n'est pas un combattant (l'étape de cascade) : le repli universel ;
@@ -688,10 +689,10 @@ const SUJETS_DU_MONDE: Record<ActionDeClasse<'monde'>, Route['sujets']> = {
   fixerLaDestinee: PAR_ARG0.sujets,
   entrerAuSite: null,
   quitterLeSite: null,
+  affronterLaGarde: null,
   creerLaCompagnie: null,
   changerDeCompagnie: (s, args) => sujetsDuTransfert(s, idArg(args[0]), idArg(args[1]), (args[2] ?? {}) as { aGages?: true }),
   installerLeMembre: PAR_ARG0.sujets,
-  ouvrirLeMedecin: PAR_ARG0.sujets,
   ouvrirLaBoutique: (_s, args) => [idArg(args[1])],
   ouvrirLeMarche: null,
   evaluerLeVin: null,
@@ -735,6 +736,12 @@ export const ROUTES: ReadonlyMap<string, Route> = buildRoutes(
     ['fixerLAmbition', {
       rule: (s, seat, args) => (args[1] === undefined ? ROUTE_DU_MONDE.rule(s, seat, args) : seatOwns(s, seat, idArg(args[1]))),
       sujets: (_s, args) => [idArg(args[1])],
+    }],
+    // L'infirmerie s'ouvre au siège du monde, et au Test de sortie d'un État (`testDeSortie`), à celui de son porteur
+    // (1ᵉʳ argument). MyEdO/game#7415
+    ['ouvrirLeMedecin', {
+      rule: (s, seat, args) => ROUTE_DU_MONDE.rule(s, seat, args) || (testDeSortie(s)?.porteur.id === args[0] && PAR_ARG0.rule(s, seat, args)),
+      sujets: PAR_ARG0.sujets,
     }],
     // Composition du groupe : tranchée par le geste, une fois — l'ajout par `refusDAjoutAuGroupe`, le retrait et le
     // remplacement par `refusDeComposerLeHeros`, l'engagement et la mise en réserve par `refusDEngager` et
@@ -783,6 +790,8 @@ export const ROUTES: ReadonlyMap<string, Route> = buildRoutes(
     ['incanterLeSort', PAR_ARG0],
     ['focaliserLeSort', PAR_ARG0],
     ['quitterLaFocalisation', PAR_ARG0],
+    // Celui qui se remet d'un État ou d'un effet (1ᵉʳ argument).
+    ['seRemettre', PAR_ARG0],
     ['dissiperLeSort', PAR_ARG0],
     // La Détermination dépense le point de son porteur (1ᵉʳ argument), à sa barre comme dans la fenêtre d'un jet :
     // le siège qui influence ce combattant (`seatInfluences`), jamais celui qui tient la main.

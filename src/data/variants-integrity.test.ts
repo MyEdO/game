@@ -36,6 +36,7 @@ import * as maladiesDef from './schemas/defs/maladies';
 import * as symptomsDef from './schemas/defs/symptoms';
 import * as drunkennessDef from './schemas/defs/drunkenness';
 import * as oupsDef from './schemas/defs/oups';
+import * as activitiesDef from './schemas/defs/activities';
 import { entreeEffective } from '../engine/variantes';
 import { characteristics, skills, traits, etats } from './index';
 import { parserSousCatalogue } from './schemas/catalogue/references';
@@ -85,6 +86,7 @@ const SHAPE_BY_FILE = new Map<string, string[]>([
   [symptomsDef.file, [...symptomsDef.cles]],
   [drunkennessDef.file, [...drunkennessDef.cles]],
   [oupsDef.file, [...oupsDef.cles]],
+  [activitiesDef.file, [...activitiesDef.cles]],
 ]);
 
 /** id de la Caractéristique nommée par une ligne « Maxi : Bonus d'Agilité » — DÉRIVÉ de
@@ -129,7 +131,7 @@ describe('règle 5 PAR VARIANTE — `variants[i].desc` verbatim dans `variants[i
     const entries = citedEntriesOf(data, forge.lecteur);
     // `citedEntriesOf` (`folioIntegrity.mjs`) chemine par PATH JSON, pas par id du porteur remonté :
     // même comportement que sur les 16 entrées anonymes réelles du dépôt (note l.252-253).
-    expect(entries).toEqual([{ id: 'variants[0]', book: LIVRE, page: FOLIO, desc: VERBATIM }]);
+    expect(entries).toEqual([{ id: 'variants[0]', book: LIVRE, page: FOLIO, desc: VERBATIM, folios: [] }]);
     expect(auditFolio(entries[0], forge.lecteur).verdict).toBe('folio-ok');
   });
 
@@ -307,6 +309,7 @@ const RESOLVED_BY_FILE = new Map<string, readonly string[]>([
   [symptomsDef.file, symptomsDef.VARIANT_RESOLVED_FIELDS],
   [drunkennessDef.file, drunkennessDef.VARIANT_RESOLVED_FIELDS],
   [oupsDef.file, oupsDef.VARIANT_RESOLVED_FIELDS],
+  [activitiesDef.file, activitiesDef.VARIANT_RESOLVED_FIELDS],
 ]);
 
 /** Chaque nœud `variants[]` rencontré à toute profondeur, avec les champs qu'il DÉCLARE (hors `when`). */

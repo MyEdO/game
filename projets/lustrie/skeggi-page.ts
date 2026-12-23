@@ -2,6 +2,6 @@
 import { pageDeCampagne } from '../../hotes/pions/pageDeCampagne';
 import { contenu, partie } from './skeggi';
 
-export const demarrer = pageDeCampagne({ partie, joueur: contenu, titre: 'Skeggi', adresse: import.meta.url });
+export const demarrer = pageDeCampagne({ partie, joueur: contenu, titre: 'Skeggi', depart: 'playa', adresse: import.meta.url });
 
 if (import.meta.main) demarrer();

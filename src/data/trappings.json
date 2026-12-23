@@ -2838,6 +2838,13 @@
       "book": "livre-de-base",
       "page": 295
     },
+    "alsoIn": [
+      {
+        "book": "empire-en-ruine-compagnon",
+        "page": 97,
+        "quote": "Chacun jette une bombe sifflante depuis un toit"
+      }
+    ],
     "shape": {
       "id": "bombe"
     },
@@ -8589,8 +8596,7 @@
         "skill": {
           "id": "guerison"
         },
-        "label": "Nécessaire antipoison",
-        "noSupport": false
+        "label": "Nécessaire antipoison"
       },
       "reussite": {
         "kind": "effet",
@@ -8622,9 +8628,12 @@
           "book": "core-rulebook-5e",
           "page": 310,
           "note": "CRB 091 l.9 ; CRB 091 l.35"
-        }
+        },
+        "maison": "CRB 091 l.9 : « au moins deux Rounds » est un plancher du traitement, pas de chaque essai ; lecture maison révisable : le Test se joue au dernier Round, et un Test raté se rejoue au Round suivant sans reprendre le traitement (CRB 076 l.113). Le livre ne dit rien d’un soigneur frappé ; lecture maison révisable : une perte de Blessures interrompt son traitement (CRB 067 l.296 ; CRB 070 l.65)."
       }
-    ]
+    ],
+    "roundsDeTraitement": 2,
+    "maison": "LDB 67 l.13 : « au moins deux Rounds » est un plancher du traitement, pas de chaque essai ; lecture maison révisable : le Test se joue au dernier Round, et un Test raté se rejoue au Round suivant sans reprendre le traitement (LDB 12 l.174). Le livre ne dit rien d’un soigneur frappé ; lecture maison révisable : une perte de Blessures interrompt son traitement, comme une recharge (LDB 62 l.335), une prière (LDB 43 l.97) ou une Focalisation (LDB 09 l.308)."
   },
   {
     "id": "necessaire-d-ecriture",
@@ -12690,6 +12699,13 @@
       "book": "livre-de-base",
       "page": 307
     },
+    "alsoIn": [
+      {
+        "book": "empire-en-ruine-compagnon",
+        "page": 58,
+        "quote": "une boîte contenant 6 décoctions de guérison"
+      }
+    ],
     "consumable": {
       "kind": "si",
       "condition": {
@@ -12965,44 +12981,109 @@
       "page": 13
     },
     "consumable": {
-      "kind": "test",
-      "test": {
-        "skill": {
-          "id": "resistance"
+      "kind": "si",
+      "condition": {
+        "kind": "skill",
+        "id": "metier",
+        "spec": "herboriste",
+        "who": "any"
+      },
+      "alors": {
+        "kind": "test",
+        "test": {
+          "skill": {
+            "id": "resistance"
+          },
+          "difficulty": "accessible",
+          "label": "Gesundheit"
         },
-        "difficulty": "accessible",
-        "label": "Gesundheit"
-      },
-      "reussite": {
-        "kind": "effet",
-        "effet": {
-          "type": "ops",
-          "ops": [
-            {
-              "op": "reduceDiseaseDays",
-              "days": 0,
-              "daysPerSL": {
-                "every": 1,
-                "amount": 1
-              },
-              "disease": {
-                "id": "blessure-purulente"
+        "reussite": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "ops": [
+              {
+                "op": "reduceDiseaseDays",
+                "days": 0,
+                "daysPerSL": {
+                  "every": 1,
+                  "amount": 1
+                },
+                "disease": {
+                  "id": "blessure-purulente"
+                }
               }
-            }
-          ]
+            ]
+          }
+        },
+        "echec": {
+          "kind": "sequence",
+          "etapes": []
         }
-      },
-      "echec": {
-        "kind": "sequence",
-        "etapes": []
       }
     },
+    "dose": "jour",
+    "preparation": "cataplasme",
     "milieux": [
       "foret-mixte"
     ],
     "saisons": [
       "hiver",
       "printemps"
+    ],
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "source": {
+          "book": "mort-sur-le-reik-compagnon",
+          "page": 13
+        },
+        "consumable": {
+          "kind": "si",
+          "condition": {
+            "kind": "skill",
+            "id": "metier",
+            "spec": "herboriste",
+            "who": "any"
+          },
+          "alors": {
+            "kind": "test",
+            "test": {
+              "skill": {
+                "id": "resistance"
+              },
+              "difficulty": "accessible",
+              "label": "Gesundheit"
+            },
+            "reussite": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "ops": [
+                  {
+                    "op": "cureDisease",
+                    "count": 0,
+                    "countPerSL": {
+                      "every": 2,
+                      "amount": 1
+                    },
+                    "disease": {
+                      "id": "blessure-purulente"
+                    }
+                  }
+                ]
+              }
+            },
+            "echec": {
+              "kind": "sequence",
+              "etapes": []
+            }
+          }
+        },
+        "maison": "CRB 039 l.67 : la Blessure Purulente dure jusqu’à son traitement, sans jours à retrancher (MSRC 04 l.186). Lecture maison révisable : le Test Accessible à 2 DR ou plus la guérit, une fois par jour, au rythme moyen d’une durée de 1d10 jours réduite d’un jour par DR."
+      }
     ]
   },
   {
@@ -13103,20 +13184,43 @@
                 }
               }
             ]
-          },
-          {
-            "op": "diseaseTestMod",
-            "diseases": [
-              "blessure-purulente"
-            ],
-            "amount": 20
           }
         ]
       }
     },
-    "consumableDuration": {
-      "days": 1
-    },
+    "preparation": "cru",
+    "preparations": [
+      {
+        "id": "cataplasme",
+        "consumable": {
+          "kind": "si",
+          "condition": {
+            "kind": "skill",
+            "id": "metier",
+            "spec": "herboriste",
+            "who": "any"
+          },
+          "alors": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "ops": [
+                {
+                  "op": "diseaseTestMod",
+                  "diseases": [
+                    "blessure-purulente"
+                  ],
+                  "amount": 20
+                }
+              ]
+            }
+          }
+        },
+        "consumableDuration": {
+          "days": 1
+        }
+      }
+    ],
     "milieux": [
       "clairiere",
       "cimetiere"
@@ -13188,13 +13292,6 @@
                     }
                   }
                 ]
-              },
-              {
-                "op": "diseaseTestMod",
-                "diseases": [
-                  "blessure-purulente"
-                ],
-                "amount": 20
               }
             ]
           }
@@ -13237,16 +13334,6 @@
         "type": "ops",
         "ops": [
           {
-            "op": "reduceDiseaseDays",
-            "dice": {
-              "n": 1,
-              "sides": 10
-            },
-            "disease": {
-              "id": "verole-du-tanneur"
-            }
-          },
-          {
             "op": "diseaseTestMod",
             "diseases": [
               "verole-du-tanneur"
@@ -13259,6 +13346,40 @@
     "consumableDuration": {
       "days": 1
     },
+    "dose": "jour",
+    "preparation": "cru",
+    "preparations": [
+      {
+        "id": "potion",
+        "consumable": {
+          "kind": "si",
+          "condition": {
+            "kind": "skill",
+            "id": "metier",
+            "spec": "apothicaire",
+            "who": "any"
+          },
+          "alors": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "ops": [
+                {
+                  "op": "reduceDiseaseDays",
+                  "dice": {
+                    "n": 1,
+                    "sides": 10
+                  },
+                  "disease": {
+                    "id": "verole-du-tanneur"
+                  }
+                }
+              ]
+            }
+          }
+        }
+      }
+    ],
     "milieux": [
       "colline"
     ],
@@ -13398,12 +13519,106 @@
               {
                 "op": "testMod",
                 "amount": -20
+              },
+              {
+                "op": "rachat",
+                "minutes": 10,
+                "flow": {
+                  "kind": "test",
+                  "test": {
+                    "characteristic": "force-mentale",
+                    "difficulty": "intermediaire",
+                    "label": "Juck"
+                  },
+                  "reussite": {
+                    "kind": "si",
+                    "condition": {
+                      "kind": "slThreshold",
+                      "op": ">=",
+                      "value": 2
+                    },
+                    "alors": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "ops": [
+                          {
+                            "op": "suspendreLObjet",
+                            "origine": {
+                              "id": "juck"
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "sinon": {
+                      "kind": "si",
+                      "condition": {
+                        "kind": "slThreshold",
+                        "op": ">=",
+                        "value": 1
+                      },
+                      "alors": {
+                        "kind": "effet",
+                        "effet": {
+                          "type": "ops",
+                          "ops": [
+                            {
+                              "op": "testMod",
+                              "amount": 10,
+                              "effet": "demangeaison-attenuee"
+                            }
+                          ]
+                        }
+                      }
+                    }
+                  },
+                  "echec": {
+                    "kind": "sequence",
+                    "etapes": []
+                  }
+                }
               }
             ]
           }
         ]
       }
-    }
+    },
+    "preparation": "cru",
+    "preparations": [
+      {
+        "id": "cataplasme",
+        "consumable": {
+          "kind": "si",
+          "condition": {
+            "kind": "skill",
+            "id": "metier",
+            "spec": "herboriste",
+            "who": "any"
+          },
+          "alors": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "ops": [
+                {
+                  "op": "heal",
+                  "amount": {
+                    "dice": {
+                      "n": 1,
+                      "sides": 10
+                    }
+                  },
+                  "perdues": "froid"
+                }
+              ]
+            }
+          }
+        },
+        "dose": "jour"
+      }
+    ],
+    "maison": "MSRC 04 l.211 : le Test vaut pour ses 10 minutes, réussi ou raté : il ne se retente qu'ensuite ; en combat, il prend l'Action."
   },
   {
     "id": "schlafenkraut",
@@ -13547,15 +13762,834 @@
     "consumable": {
       "kind": "si",
       "condition": {
-        "kind": "not",
-        "of": {
-          "kind": "has",
-          "who": "target",
-          "what": "immunity",
-          "ref": {
-            "id": "poison"
+        "kind": "skill",
+        "id": "metier",
+        "spec": "herboriste",
+        "who": "any"
+      },
+      "alors": {
+        "kind": "si",
+        "condition": {
+          "kind": "not",
+          "of": {
+            "kind": "has",
+            "who": "target",
+            "what": "immunity",
+            "ref": {
+              "id": "poison"
+            }
+          }
+        },
+        "alors": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "ops": [
+              {
+                "op": "delayed",
+                "afterMinutes": {
+                  "dice": {
+                    "n": 2,
+                    "sides": 10,
+                    "plus": 10
+                  }
+                },
+                "forHours": 4,
+                "ops": [
+                  {
+                    "op": "condition",
+                    "id": {
+                      "id": "inconscient"
+                    },
+                    "durationHours": 4
+                  },
+                  {
+                    "op": "effetsDeclenches",
+                    "effects": [
+                      {
+                        "trigger": "onReveilDuDormeur",
+                        "on": "soi",
+                        "flow": {
+                          "kind": "test",
+                          "test": {
+                            "characteristic": "endurance",
+                            "skill": {
+                              "id": "resistance"
+                            },
+                            "difficulty": "intermediaire",
+                            "menace": "poison",
+                            "label": "Schlafenkraut"
+                          },
+                          "reussite": {
+                            "kind": "sequence",
+                            "etapes": []
+                          },
+                          "echec": {
+                            "kind": "effet",
+                            "effet": {
+                              "type": "ops",
+                              "on": "target",
+                              "ops": [
+                                {
+                                  "op": "condition",
+                                  "id": {
+                                    "id": "extenue"
+                                  },
+                                  "value": 3
+                                }
+                              ]
+                            }
+                          }
+                        }
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
           }
         }
+      }
+    },
+    "preparation": "infusion",
+    "preparations": [
+      {
+        "id": "potion",
+        "consumable": {
+          "kind": "si",
+          "condition": {
+            "kind": "skill",
+            "id": "metier",
+            "spec": "apothicaire",
+            "who": "any"
+          },
+          "alors": {
+            "kind": "si",
+            "condition": {
+              "kind": "not",
+              "of": {
+                "kind": "has",
+                "who": "target",
+                "what": "immunity",
+                "ref": {
+                  "id": "poison"
+                }
+              }
+            },
+            "alors": {
+              "kind": "test",
+              "test": {
+                "characteristic": "force-mentale",
+                "skill": {
+                  "id": "calme"
+                },
+                "difficulty": "intermediaire",
+                "menace": "poison",
+                "label": "Schlafenkraut"
+              },
+              "reussite": {
+                "kind": "test",
+                "test": {
+                  "characteristic": "endurance",
+                  "skill": {
+                    "id": "resistance"
+                  },
+                  "difficulty": "intermediaire",
+                  "menace": "poison",
+                  "label": "Schlafenkraut"
+                },
+                "reussite": {
+                  "kind": "sequence",
+                  "etapes": []
+                },
+                "echec": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "ops": [
+                      {
+                        "op": "condition",
+                        "id": {
+                          "id": "extenue"
+                        },
+                        "value": 3
+                      }
+                    ]
+                  }
+                }
+              },
+              "echec": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "ops": [
+                    {
+                      "op": "delayed",
+                      "afterMinutes": {
+                        "dice": {
+                          "n": 1,
+                          "sides": 10
+                        }
+                      },
+                      "forHours": 2,
+                      "ops": [
+                        {
+                          "op": "condition",
+                          "id": {
+                            "id": "inconscient"
+                          },
+                          "durationHours": 2
+                        },
+                        {
+                          "op": "effetsDeclenches",
+                          "effects": [
+                            {
+                              "trigger": "onReveilDuDormeur",
+                              "on": "soi",
+                              "flow": {
+                                "kind": "test",
+                                "test": {
+                                  "characteristic": "endurance",
+                                  "skill": {
+                                    "id": "resistance"
+                                  },
+                                  "difficulty": "intermediaire",
+                                  "menace": "poison",
+                                  "label": "Schlafenkraut"
+                                },
+                                "reussite": {
+                                  "kind": "sequence",
+                                  "etapes": []
+                                },
+                                "echec": {
+                                  "kind": "effet",
+                                  "effet": {
+                                    "type": "ops",
+                                    "on": "target",
+                                    "ops": [
+                                      {
+                                        "op": "condition",
+                                        "id": {
+                                          "id": "extenue"
+                                        },
+                                        "value": 3
+                                      }
+                                    ]
+                                  }
+                                }
+                              }
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    ],
+    "maison": "MSRC 04 l.262 : le livre ne dit ni quand se joue le Test de Calme de la potion, ni combien d’États Exténué coûte le Test de Résistance de qui résiste au sommeil ; lecture maison révisable : les deux se jouent à la prise, et l’échec coûte les trois États de l’infusion (l.258)."
+  },
+  {
+    "id": "agurk",
+    "type": "trappings",
+    "label": "Agurk",
+    "accord": "masculin",
+    "shape": {
+      "id": "herbes"
+    },
+    "categorie": "trapping",
+    "subType": {
+      "id": "herbes-et-potions"
+    },
+    "enc": 0,
+    "availability": "rare",
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "price": {
+      "gold": 1,
+      "silver": 0,
+      "brass": 0
+    },
+    "source": {
+      "book": "mort-sur-le-reik-compagnon",
+      "page": 10,
+      "note": "MSRC 04 l.99"
+    },
+    "milieux": [
+      "prairie"
+    ],
+    "saisons": [
+      "automne"
+    ],
+    "consumable": {
+      "kind": "si",
+      "condition": {
+        "kind": "skill",
+        "id": "metier",
+        "spec": "herboriste",
+        "who": "any"
+      },
+      "alors": {
+        "kind": "test",
+        "test": {
+          "characteristic": "endurance",
+          "skill": {
+            "id": "resistance"
+          },
+          "difficulty": "intermediaire",
+          "gate": {
+            "kind": "not",
+            "of": {
+              "kind": "has",
+              "who": "target",
+              "what": "immunity",
+              "ref": {
+                "id": "poison"
+              }
+            }
+          },
+          "menace": "poison",
+          "label": "Agurk"
+        },
+        "reussite": {
+          "kind": "sequence",
+          "etapes": []
+        },
+        "echec": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "ops": [
+              {
+                "op": "charMod",
+                "characteristic": "dexterite",
+                "mod": -20
+              }
+            ]
+          }
+        }
+      }
+    },
+    "consumableDuration": {
+      "hours": 3
+    },
+    "preparation": "infusion",
+    "preparations": [
+      {
+        "id": "potion",
+        "consumable": {
+          "kind": "si",
+          "condition": {
+            "kind": "skill",
+            "id": "metier",
+            "spec": "apothicaire",
+            "who": "any"
+          },
+          "alors": {
+            "kind": "si",
+            "condition": {
+              "kind": "not",
+              "of": {
+                "kind": "has",
+                "who": "target",
+                "what": "immunity",
+                "ref": {
+                  "id": "poison"
+                }
+              }
+            },
+            "alors": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "ops": [
+                  {
+                    "op": "condition",
+                    "id": {
+                      "id": "empoisonne"
+                    },
+                    "value": 2,
+                    "difficulte": "complexe"
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    ],
+    "descRef": {
+      "book": "mort-sur-le-reik-compagnon",
+      "ch": "04",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "agurk",
+          "secOcc": 1,
+          "b0": 1,
+          "b1": 2,
+          "sum": "06410135bc139ea0"
+        }
+      ]
+    }
+  },
+  {
+    "id": "alfunas",
+    "type": "trappings",
+    "label": "Alfunas",
+    "accord": "masculin",
+    "shape": {
+      "id": "herbes"
+    },
+    "categorie": "trapping",
+    "subType": {
+      "id": "herbes-et-potions"
+    },
+    "enc": 0,
+    "availability": "limitee",
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "price": {
+      "gold": 1,
+      "silver": 0,
+      "brass": 0
+    },
+    "source": {
+      "book": "mort-sur-le-reik-compagnon",
+      "page": 11,
+      "note": "MSRC 04 l.112"
+    },
+    "milieux": [
+      "foret-de-coniferes"
+    ],
+    "saisons": [
+      "ete",
+      "automne"
+    ],
+    "preparation": "cataplasme",
+    "descRef": {
+      "book": "mort-sur-le-reik-compagnon",
+      "ch": "04",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "alfunas",
+          "secOcc": 1,
+          "b0": 1,
+          "b1": 1,
+          "sum": "ea4463871b4ab928"
+        }
+      ]
+    }
+  },
+  {
+    "id": "aromage",
+    "type": "trappings",
+    "label": "Aromage",
+    "accord": "masculin",
+    "shape": {
+      "id": "herbes"
+    },
+    "categorie": "trapping",
+    "subType": {
+      "id": "herbes-et-potions"
+    },
+    "enc": 0,
+    "availability": "exotique",
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "price": {
+      "gold": 3,
+      "silver": 0,
+      "brass": 0
+    },
+    "source": {
+      "book": "mort-sur-le-reik-compagnon",
+      "page": 11,
+      "note": "MSRC 04 l.124"
+    },
+    "milieux": [
+      "foret"
+    ],
+    "saisons": [
+      "ete"
+    ],
+    "preparation": "infusion",
+    "descRef": {
+      "book": "mort-sur-le-reik-compagnon",
+      "ch": "04",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "aromage",
+          "secOcc": 1,
+          "b0": 1,
+          "b1": 2,
+          "sum": "48be7e6bf7af1372"
+        }
+      ]
+    }
+  },
+  {
+    "id": "cervolent",
+    "type": "trappings",
+    "label": "Cervolent",
+    "accord": "masculin",
+    "shape": {
+      "id": "herbes"
+    },
+    "categorie": "trapping",
+    "subType": {
+      "id": "herbes-et-potions"
+    },
+    "enc": 0,
+    "availability": "rare",
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "price": {
+      "gold": 2,
+      "silver": 0,
+      "brass": 0
+    },
+    "source": {
+      "book": "mort-sur-le-reik-compagnon",
+      "page": 11,
+      "note": "MSRC 04 l.142"
+    },
+    "milieux": [
+      "marais"
+    ],
+    "saisons": [
+      "automne"
+    ],
+    "consumable": {
+      "kind": "si",
+      "condition": {
+        "kind": "skill",
+        "id": "metier",
+        "spec": "herboriste",
+        "who": "any"
+      },
+      "alors": {
+        "kind": "si",
+        "condition": {
+          "kind": "not",
+          "of": {
+            "kind": "has",
+            "who": "target",
+            "what": "objet",
+            "ref": {
+              "id": "cervolent"
+            }
+          }
+        },
+        "alors": {
+          "kind": "test",
+          "test": {
+            "characteristic": "endurance",
+            "skill": {
+              "id": "resistance"
+            },
+            "difficulty": "intermediaire",
+            "gate": {
+              "kind": "not",
+              "of": {
+                "kind": "has",
+                "who": "target",
+                "what": "immunity",
+                "ref": {
+                  "id": "poison"
+                }
+              }
+            },
+            "menace": "poison",
+            "label": "Cervolent"
+          },
+          "reussite": {
+            "kind": "sequence",
+            "etapes": []
+          },
+          "echec": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "ops": [
+                {
+                  "op": "testMod",
+                  "amount": -10,
+                  "characteristic": "intelligence"
+                },
+                {
+                  "op": "testMod",
+                  "amount": -10,
+                  "characteristic": "force-mentale"
+                }
+              ]
+            }
+          }
+        }
+      }
+    },
+    "consumableDuration": {
+      "hours": {
+        "dice": {
+          "n": 2,
+          "sides": 10,
+          "plus": 4
+        }
+      }
+    },
+    "preparation": "infusion",
+    "descRef": {
+      "book": "mort-sur-le-reik-compagnon",
+      "ch": "04",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "cervolent",
+          "secOcc": 1,
+          "b0": 1,
+          "b1": 2,
+          "sum": "84cdd117c825400c"
+        }
+      ]
+    }
+  },
+  {
+    "id": "feuille-d-araignee",
+    "type": "trappings",
+    "label": "Feuille d'araignée",
+    "accord": "feminin",
+    "shape": {
+      "id": "herbes"
+    },
+    "categorie": "trapping",
+    "subType": {
+      "id": "herbes-et-potions"
+    },
+    "enc": 0,
+    "availability": "commune",
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "price": {
+      "gold": 0,
+      "silver": 15,
+      "brass": 0
+    },
+    "source": {
+      "book": "mort-sur-le-reik-compagnon",
+      "page": 12,
+      "note": "MSRC 04 l.155"
+    },
+    "milieux": [
+      "foret-de-coniferes"
+    ],
+    "saisons": [
+      "automne"
+    ],
+    "consumable": {
+      "kind": "si",
+      "condition": {
+        "kind": "skill",
+        "id": "metier",
+        "spec": "herboriste",
+        "who": "any"
+      },
+      "alors": {
+        "kind": "test",
+        "test": {
+          "skill": {
+            "id": "guerison"
+          },
+          "label": "Feuille d'araignée"
+        },
+        "reussite": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "ops": [
+              {
+                "op": "removeCondition",
+                "id": {
+                  "id": "hemorragique"
+                },
+                "value": 0,
+                "valuePerSL": {
+                  "every": 1,
+                  "amount": 1
+                }
+              }
+            ]
+          }
+        },
+        "echec": {
+          "kind": "sequence",
+          "etapes": []
+        }
+      }
+    },
+    "preparation": "cataplasme",
+    "preparations": [
+      {
+        "id": "cru",
+        "consumable": {
+          "kind": "test",
+          "test": {
+            "skill": {
+              "id": "guerison"
+            },
+            "label": "Feuille d'araignée"
+          },
+          "reussite": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "ops": [
+                {
+                  "op": "removeCondition",
+                  "id": {
+                    "id": "hemorragique"
+                  },
+                  "value": 1
+                }
+              ]
+            }
+          },
+          "echec": {
+            "kind": "sequence",
+            "etapes": []
+          }
+        }
+      }
+    ],
+    "maison": "MSRC 04 l.159-161 : les États que retire la feuille s’ajoutent à ceux que retire le Test de Guérison lui-même ; le « bandage serré » qui la maintient est compris dans sa pose : lecture maison révisable.",
+    "descRef": {
+      "book": "mort-sur-le-reik-compagnon",
+      "ch": "04",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "feuille-d-araignee",
+          "secOcc": 1,
+          "b0": 1,
+          "b1": 2,
+          "sum": "7dece62b932762ac"
+        }
+      ]
+    }
+  },
+  {
+    "id": "feuille-de-mage",
+    "type": "trappings",
+    "label": "Feuille de mage",
+    "accord": "feminin",
+    "shape": {
+      "id": "herbes"
+    },
+    "categorie": "trapping",
+    "subType": {
+      "id": "herbes-et-potions"
+    },
+    "enc": 0,
+    "availability": "exotique",
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "price": {
+      "gold": 1,
+      "silver": 0,
+      "brass": 0
+    },
+    "source": {
+      "book": "mort-sur-le-reik-compagnon",
+      "page": 12,
+      "note": "MSRC 04 l.167"
+    },
+    "milieux": [
+      "colline"
+    ],
+    "saisons": [
+      "printemps"
+    ],
+    "preparation": "cru",
+    "descRef": {
+      "book": "mort-sur-le-reik-compagnon",
+      "ch": "04",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "feuille-de-mage",
+          "secOcc": 1,
+          "b0": 1,
+          "b1": 1,
+          "sum": "452a0ef5a103214a"
+        }
+      ]
+    }
+  },
+  {
+    "id": "herbuste",
+    "type": "trappings",
+    "label": "Herbuste",
+    "accord": "feminin",
+    "shape": {
+      "id": "herbes"
+    },
+    "categorie": "trapping",
+    "subType": {
+      "id": "herbes-et-potions"
+    },
+    "enc": 0,
+    "availability": "limitee",
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "price": {
+      "gold": 1,
+      "silver": 0,
+      "brass": 0
+    },
+    "source": {
+      "book": "mort-sur-le-reik-compagnon",
+      "page": 13,
+      "note": "MSRC 04 l.194"
+    },
+    "milieux": [
+      "prairie"
+    ],
+    "saisons": [
+      "ete"
+    ],
+    "consumable": {
+      "kind": "si",
+      "condition": {
+        "kind": "skill",
+        "id": "metier",
+        "spec": "herboriste",
+        "who": "any"
       },
       "alors": {
         "kind": "effet",
@@ -13563,69 +14597,87 @@
           "type": "ops",
           "ops": [
             {
-              "op": "delayed",
-              "afterMinutes": {
-                "dice": {
-                  "n": 2,
-                  "sides": 10,
-                  "plus": 10
-                }
-              },
-              "forHours": 4,
-              "ops": [
-                {
-                  "op": "condition",
-                  "id": {
-                    "id": "inconscient"
+              "op": "charMod",
+              "characteristic": "initiative",
+              "mod": 10
+            },
+            {
+              "op": "atExpiry",
+              "flow": {
+                "kind": "test",
+                "test": {
+                  "characteristic": "endurance",
+                  "skill": {
+                    "id": "resistance"
                   },
-                  "durationHours": 4
-                },
-                {
-                  "op": "effetsDeclenches",
-                  "effects": [
-                    {
-                      "trigger": "onReveilDuDormeur",
-                      "on": "soi",
-                      "flow": {
-                        "kind": "test",
-                        "test": {
-                          "characteristic": "endurance",
-                          "skill": {
-                            "id": "resistance"
-                          },
-                          "difficulty": "intermediaire",
-                          "menace": "poison",
-                          "label": "Schlafenkraut"
-                        },
-                        "reussite": {
-                          "kind": "sequence",
-                          "etapes": []
-                        },
-                        "echec": {
-                          "kind": "effet",
-                          "effet": {
-                            "type": "ops",
-                            "on": "target",
-                            "ops": [
-                              {
-                                "op": "condition",
-                                "id": {
-                                  "id": "extenue"
-                                },
-                                "value": 3
-                              }
-                            ]
-                          }
-                        }
+                  "difficulty": "accessible",
+                  "gate": {
+                    "kind": "not",
+                    "of": {
+                      "kind": "has",
+                      "who": "target",
+                      "what": "immunity",
+                      "ref": {
+                        "id": "poison"
                       }
                     }
-                  ]
+                  },
+                  "menace": "poison",
+                  "label": "Herbuste"
+                },
+                "reussite": {
+                  "kind": "sequence",
+                  "etapes": []
+                },
+                "echec": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "ops": [
+                      {
+                        "op": "condition",
+                        "id": {
+                          "id": "extenue"
+                        },
+                        "value": 0,
+                        "valuePerSL": {
+                          "every": 1,
+                          "amount": 1,
+                          "onFailure": true
+                        }
+                      }
+                    ]
+                  }
                 }
-              ]
+              }
             }
           ]
         }
       }
+    },
+    "consumableDuration": {
+      "minutes": {
+        "dice": {
+          "n": 1,
+          "sides": 10,
+          "plus": 4
+        }
+      }
+    },
+    "preparation": "infusion",
+    "descRef": {
+      "book": "mort-sur-le-reik-compagnon",
+      "ch": "04",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "herbuste",
+          "secOcc": 1,
+          "b0": 1,
+          "b1": 1,
+          "sum": "7ff6b3a8c3376727"
+        }
+      ]
     }
   },
   {
@@ -14087,17 +15139,6 @@
       "book": "livre-de-base",
       "page": 308
     },
-    "consumable": {
-      "kind": "effet",
-      "effet": {
-        "type": "ops",
-        "ops": [
-          {
-            "op": "aideMedicale"
-          }
-        ]
-      }
-    },
     "variants": [
       {
         "when": {
@@ -14107,21 +15148,6 @@
           "book": "core-rulebook-5e",
           "page": 316,
           "note": "CRB 100 l.44"
-        },
-        "consumable": {
-          "kind": "effet",
-          "effet": {
-            "type": "ops",
-            "ops": [
-              {
-                "op": "removeCondition",
-                "id": {
-                  "id": "hemorragique"
-                },
-                "value": 1
-              }
-            ]
-          }
         }
       }
     ]
@@ -19002,6 +20028,13 @@
       "page": 28,
       "note": "ZI 02 l.171"
     },
+    "alsoIn": [
+      {
+        "book": "empire-en-ruine",
+        "page": 143,
+        "quote": "Boulet et chaîne"
+      }
+    ],
     "shape": {
       "id": "fleau"
     },
@@ -19030,8 +20063,83 @@
       "book": "zoo-imperial",
       "page": 104
     },
-    "desc": "Puissant poison de contact extrait du dard d'une vouivre. Les personnes qui subissent une Blessure à cause d'une lame, flèche ou carreau recouvert de baiser de la vouivre doivent réussir un Test de Résistance, sous peine de recevoir immédiatement 5 Blessures supplémentaires qui ignorent l'Endurance et l'Armure. Une arme traitée doit être utilisée dans un délai de 2+1d10 Rounds avant que le poison ne s'évapore.",
-    "qualities": []
+    "desc": "Ce puissant poison, qui agit au contact, utilise du venin directement extrait du dard situé au bout de la queue d'une vouivre. Les personnes qui subissent une Blessure à cause d'une lame, d'une flèche ou d'un carreau recouvert de baiser de la vouivre doivent réussir un Test de **Résistance**, sous peine de recevoir immédiatement 5 Blessures supplémentaires qui ignorent l'Endurance et l'Armure. Le baiser de la vouivre se dissipe rapidement à l'air libre. Une arme traitée avec ce produit doit être utilisée dans un délai de 2+1d10 Rounds, avant que le poison ne s'évapore sans danger.",
+    "qualities": [],
+    "consumable": {
+      "kind": "effet",
+      "effet": {
+        "type": "ops",
+        "ops": [
+          {
+            "op": "augmentWeapon",
+            "onHitEffects": [
+              {
+                "trigger": "onHit",
+                "on": "victime",
+                "flow": {
+                  "kind": "si",
+                  "condition": {
+                    "kind": "woundsDealt",
+                    "op": ">",
+                    "value": 0
+                  },
+                  "alors": {
+                    "kind": "test",
+                    "test": {
+                      "characteristic": "endurance",
+                      "skill": {
+                        "id": "resistance"
+                      },
+                      "difficulty": "intermediaire",
+                      "gate": {
+                        "kind": "not",
+                        "of": {
+                          "kind": "has",
+                          "who": "target",
+                          "what": "immunity",
+                          "ref": {
+                            "id": "poison"
+                          }
+                        }
+                      },
+                      "menace": "poison"
+                    },
+                    "reussite": {
+                      "kind": "sequence",
+                      "etapes": []
+                    },
+                    "echec": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "target",
+                        "ops": [
+                          {
+                            "op": "wounds",
+                            "amount": 5,
+                            "ignoreTB": true,
+                            "ignoreAP": true
+                          }
+                        ]
+                      }
+                    }
+                  }
+                }
+              }
+            ],
+            "durationRounds": {
+              "dice": {
+                "n": 1,
+                "sides": 10,
+                "plus": 2
+              }
+            }
+          }
+        ]
+      }
+    },
+    "preparation": "onguent",
+    "maison": "ZI 13 l.476 : le Test de Résistance n’a pas de Difficulté imprimée ; valeur maison révisable : Intermédiaire (+0), la Difficulté par défaut. ZI 13 l.721-728 vend le poison déjà préparé : aucune Compétence de préparation (MSRC 04 l.23)."
   },
   {
     "id": "boursoufleur",
@@ -19053,8 +20161,118 @@
       "book": "zoo-imperial",
       "page": 104
     },
-    "desc": "Poison dérivé du venin d'arachnarok. Un simple contact provoque des boursouflures et fait fondre la chair. Une arme traitée doit être utilisée dans l'heure ; les lames recouvertes sont tachetées de vert, souvent de façon permanente. Quand une arme recouverte de boursoufleur inflige au moins 1 Blessure, elle applique automatiquement 1d10 Blessures supplémentaires. Quiconque en ingère doit faire un Test de Résistance Difficile (-20) ou subir immédiatement une Blessure Critique au torse.",
-    "qualities": []
+    "desc": "Contrairement à la plupart des poisons d'origine animale, qui sont concentrés par l'alchimiste pour en augmenter la puissance, les poisons dérivés du venin d'arachnarok doivent être affaiblis pour pouvoir être conservés et utilisés sans tuer l'empoisonneur. Un simple contact provoque des boursouflures et fait fondre la chair, et une seule dose suffit généralement pour donner la mort.\n\nUne arme traitée avec ce produit doit être utilisée dans l'heure, avant que le poison ne s'évapore. Les lames recouvertes de ce venin sont tachetées de vert, souvent de manière permanente. La fourberie de ceux qui emploient de telles méthodes est ainsi exposée à la vue de tous.\n\nQuand une arme recouverte de boursoufleur inflige au moins 1 Blessure, elle applique automatiquement 1d10 Blessures supplémentaires. Toute personne ayant la malchance d'ingérer du boursoufleur doit faire un Test de **Résistance Difficile (-20)** ou subir immédiatement une Blessure Critique au niveau du torse.",
+    "qualities": [],
+    "consumable": {
+      "kind": "test",
+      "test": {
+        "characteristic": "endurance",
+        "skill": {
+          "id": "resistance"
+        },
+        "difficulty": "difficile",
+        "gate": {
+          "kind": "not",
+          "of": {
+            "kind": "has",
+            "who": "target",
+            "what": "immunity",
+            "ref": {
+              "id": "poison"
+            }
+          }
+        },
+        "menace": "poison",
+        "label": "Boursoufleur"
+      },
+      "reussite": {
+        "kind": "sequence",
+        "etapes": []
+      },
+      "echec": {
+        "kind": "effet",
+        "effet": {
+          "type": "ops",
+          "ops": [
+            {
+              "op": "blessureCritique",
+              "lieu": "corps"
+            }
+          ]
+        }
+      }
+    },
+    "preparation": "potion",
+    "preparations": [
+      {
+        "id": "onguent",
+        "consumable": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "ops": [
+              {
+                "op": "augmentWeapon",
+                "onHitEffects": [
+                  {
+                    "trigger": "onHit",
+                    "on": "victime",
+                    "flow": {
+                      "kind": "si",
+                      "condition": {
+                        "kind": "all",
+                        "of": [
+                          {
+                            "kind": "woundsDealt",
+                            "op": ">",
+                            "value": 0
+                          },
+                          {
+                            "kind": "not",
+                            "of": {
+                              "kind": "has",
+                              "who": "target",
+                              "what": "immunity",
+                              "ref": {
+                                "id": "poison"
+                              }
+                            }
+                          }
+                        ]
+                      },
+                      "alors": {
+                        "kind": "effet",
+                        "effet": {
+                          "type": "ops",
+                          "on": "target",
+                          "ops": [
+                            {
+                              "op": "wounds",
+                              "amount": {
+                                "dice": {
+                                  "n": 1,
+                                  "sides": 10
+                                }
+                              },
+                              "ignoreTB": true,
+                              "ignoreAP": true
+                            }
+                          ]
+                        }
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        "consumableDuration": {
+          "hours": 1
+        }
+      }
+    ],
+    "maison": "ZI 13 l.488 : « applique automatiquement 1d10 Blessures supplémentaires » ; lecture maison révisable : des Blessures, que ni l’Endurance ni l’Armure ne réduisent, et dont l’Immunité (Poison) protège. ZI 13 l.480 nomme aussi une préparation crue, sans effet propre ni prix (l.726) : elle n’est pas offerte. ZI 13 l.721-728 vend le poison déjà préparé : aucune Compétence de préparation (MSRC 04 l.23)."
   },
   {
     "id": "long-sommeil",
@@ -19076,8 +20294,78 @@
       "book": "zoo-imperial",
       "page": 105
     },
-    "desc": "Venin distillé de mangeuse d'hommes de la Drakwald, presque impossible à détecter (-40 à toute tentative). Si une dose complète est ingérée, la victime doit réussir un Test de Résistance Difficile (-20). En cas d'échec, elle ressent juste une fatigue précoce, puis s'endort ; une fois endormie, il est presque impossible de la sauver et elle ne se réveillera jamais.",
-    "qualities": []
+    "desc": "Le venin d'une mangeuse d'hommes de la Drakwald est déjà redoutable lorsqu'il est infligé par une morsure. Toutefois, quand il est distillé correctement par un spécialiste, il devient encore plus redoutable. Ce poison est presque impossible à détecter : toute tentative dans ce sens subit une pénalité de -40. Si une dose complète est ingérée, la victime doit réussir un Test de **Résistance Difficile (-20)**. En cas de succès, il ne se passe rien. Cependant, si le Test se solde par un échec, la victime ne remarque rien d'anormal, sauf une fatigue qui arrive un peu plus rapidement que d'habitude. À ce stade, on peut encore lui sauver la vie avec un antidote puissant ou un sort. En revanche, il est presque impossible de remédier à la situation une fois qu'elle s'est endormie.\n\nLa victime doit alors faire un Test de **Résistance Difficile (-20)**. En cas d'échec, elle ne se réveillera jamais. La plupart des témoins mettront ce décès sur le compte d'un arrêt cardiaque. Nul ne sait combien de grands nobles, de généraux et d'autres dignitaires sont morts du long sommeil au fil des années, mais ce nombre est certainement plus élevé qu'on ne le pense.",
+    "qualities": [],
+    "consumable": {
+      "kind": "test",
+      "test": {
+        "characteristic": "endurance",
+        "skill": {
+          "id": "resistance"
+        },
+        "difficulty": "difficile",
+        "gate": {
+          "kind": "not",
+          "of": {
+            "kind": "has",
+            "who": "target",
+            "what": "immunity",
+            "ref": {
+              "id": "poison"
+            }
+          }
+        },
+        "menace": "poison",
+        "label": "Long Sommeil"
+      },
+      "reussite": {
+        "kind": "sequence",
+        "etapes": []
+      },
+      "echec": {
+        "kind": "effet",
+        "effet": {
+          "type": "ops",
+          "ops": [
+            {
+              "op": "atExpiry",
+              "flow": {
+                "kind": "test",
+                "test": {
+                  "characteristic": "endurance",
+                  "skill": {
+                    "id": "resistance"
+                  },
+                  "difficulty": "difficile",
+                  "menace": "poison",
+                  "label": "Long Sommeil"
+                },
+                "reussite": {
+                  "kind": "sequence",
+                  "etapes": []
+                },
+                "echec": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "ops": [
+                      {
+                        "op": "kill"
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          ]
+        }
+      }
+    },
+    "consumableDuration": {
+      "hours": 8
+    },
+    "preparation": "potion",
+    "maison": "ZI 13 l.496-505 : le livre ne dit pas quand la victime s’endort ; valeur maison révisable : 8 heures après la prise, le second Test se joue alors et l’antidote ne vaut qu’avant. ZI 13 l.721-728 vend le poison déjà préparé : aucune Compétence de préparation (MSRC 04 l.23)."
   },
   {
     "id": "sibilance",
@@ -19099,8 +20387,382 @@
       "book": "zoo-imperial",
       "page": 105
     },
-    "desc": "Poison difficile à détecter. Pendant six heures après l'ingestion, la victime se fatigue très facilement : toute tâche impliquant la moindre stimulation physique inflige l'État Exténué, et les activités qui en causent normalement un en appliquent deux. À la fin de chaque heure, un Test de Résistance Intermédiaire (+0) réussi stoppe l'aggravation.",
-    "qualities": []
+    "desc": "La sibilance est elle aussi difficile à détecter, même si elle n'est pas populaire pour autant auprès des empoisonneurs. Pendant six heures après l'ingestion d'une dose de sibilance, la victime se fatigue très facilement. Même les activités les plus ordinaires, comme grimper à une échelle ou marcher sur une courte distance, deviennent épuisantes, quel que soit l'état physique de la personne touchée. Toute tâche impliquant la moindre stimulation physique inflige l'État *Exténué*. Les activités qui causent normalement l'État *Exténué* en appliquent deux à la place.\n\nÀ la fin de chaque heure, la victime peut tenter de faire un Test de **Résistance Intermédiaire (+0)** pour annuler cet effet. En cas de succès, elle ne subit plus d'État *Exténué* supplémentaire lié au poison. Cependant, les États *Exténué* qu'elle possède déjà persistent jusqu'à son prochain repos.",
+    "qualities": [],
+    "consumable": {
+      "kind": "si",
+      "condition": {
+        "kind": "not",
+        "of": {
+          "kind": "has",
+          "who": "target",
+          "what": "immunity",
+          "ref": {
+            "id": "poison"
+          }
+        }
+      },
+      "alors": {
+        "kind": "effet",
+        "effet": {
+          "type": "ops",
+          "ops": [
+            {
+              "op": "delayed",
+              "afterMinutes": 0,
+              "forHours": 1,
+              "ops": [
+                {
+                  "op": "atExpiry",
+                  "flow": {
+                    "kind": "sequence",
+                    "etapes": [
+                      {
+                        "kind": "effet",
+                        "effet": {
+                          "type": "ops",
+                          "ops": [
+                            {
+                              "op": "condition",
+                              "id": {
+                                "id": "extenue"
+                              },
+                              "value": 1
+                            }
+                          ]
+                        }
+                      },
+                      {
+                        "kind": "test",
+                        "test": {
+                          "characteristic": "endurance",
+                          "skill": {
+                            "id": "resistance"
+                          },
+                          "difficulty": "intermediaire",
+                          "menace": "poison",
+                          "label": "Sibilance"
+                        },
+                        "reussite": {
+                          "kind": "effet",
+                          "effet": {
+                            "type": "ops",
+                            "ops": [
+                              {
+                                "op": "leverLEffetDurable",
+                                "origine": {
+                                  "id": "sibilance"
+                                },
+                                "sauf": [
+                                  {
+                                    "id": "extenue"
+                                  }
+                                ]
+                              }
+                            ]
+                          }
+                        },
+                        "echec": {
+                          "kind": "sequence",
+                          "etapes": []
+                        }
+                      }
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "op": "delayed",
+              "afterMinutes": 0,
+              "forHours": 2,
+              "ops": [
+                {
+                  "op": "atExpiry",
+                  "flow": {
+                    "kind": "sequence",
+                    "etapes": [
+                      {
+                        "kind": "effet",
+                        "effet": {
+                          "type": "ops",
+                          "ops": [
+                            {
+                              "op": "condition",
+                              "id": {
+                                "id": "extenue"
+                              },
+                              "value": 1
+                            }
+                          ]
+                        }
+                      },
+                      {
+                        "kind": "test",
+                        "test": {
+                          "characteristic": "endurance",
+                          "skill": {
+                            "id": "resistance"
+                          },
+                          "difficulty": "intermediaire",
+                          "menace": "poison",
+                          "label": "Sibilance"
+                        },
+                        "reussite": {
+                          "kind": "effet",
+                          "effet": {
+                            "type": "ops",
+                            "ops": [
+                              {
+                                "op": "leverLEffetDurable",
+                                "origine": {
+                                  "id": "sibilance"
+                                },
+                                "sauf": [
+                                  {
+                                    "id": "extenue"
+                                  }
+                                ]
+                              }
+                            ]
+                          }
+                        },
+                        "echec": {
+                          "kind": "sequence",
+                          "etapes": []
+                        }
+                      }
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "op": "delayed",
+              "afterMinutes": 0,
+              "forHours": 3,
+              "ops": [
+                {
+                  "op": "atExpiry",
+                  "flow": {
+                    "kind": "sequence",
+                    "etapes": [
+                      {
+                        "kind": "effet",
+                        "effet": {
+                          "type": "ops",
+                          "ops": [
+                            {
+                              "op": "condition",
+                              "id": {
+                                "id": "extenue"
+                              },
+                              "value": 1
+                            }
+                          ]
+                        }
+                      },
+                      {
+                        "kind": "test",
+                        "test": {
+                          "characteristic": "endurance",
+                          "skill": {
+                            "id": "resistance"
+                          },
+                          "difficulty": "intermediaire",
+                          "menace": "poison",
+                          "label": "Sibilance"
+                        },
+                        "reussite": {
+                          "kind": "effet",
+                          "effet": {
+                            "type": "ops",
+                            "ops": [
+                              {
+                                "op": "leverLEffetDurable",
+                                "origine": {
+                                  "id": "sibilance"
+                                },
+                                "sauf": [
+                                  {
+                                    "id": "extenue"
+                                  }
+                                ]
+                              }
+                            ]
+                          }
+                        },
+                        "echec": {
+                          "kind": "sequence",
+                          "etapes": []
+                        }
+                      }
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "op": "delayed",
+              "afterMinutes": 0,
+              "forHours": 4,
+              "ops": [
+                {
+                  "op": "atExpiry",
+                  "flow": {
+                    "kind": "sequence",
+                    "etapes": [
+                      {
+                        "kind": "effet",
+                        "effet": {
+                          "type": "ops",
+                          "ops": [
+                            {
+                              "op": "condition",
+                              "id": {
+                                "id": "extenue"
+                              },
+                              "value": 1
+                            }
+                          ]
+                        }
+                      },
+                      {
+                        "kind": "test",
+                        "test": {
+                          "characteristic": "endurance",
+                          "skill": {
+                            "id": "resistance"
+                          },
+                          "difficulty": "intermediaire",
+                          "menace": "poison",
+                          "label": "Sibilance"
+                        },
+                        "reussite": {
+                          "kind": "effet",
+                          "effet": {
+                            "type": "ops",
+                            "ops": [
+                              {
+                                "op": "leverLEffetDurable",
+                                "origine": {
+                                  "id": "sibilance"
+                                },
+                                "sauf": [
+                                  {
+                                    "id": "extenue"
+                                  }
+                                ]
+                              }
+                            ]
+                          }
+                        },
+                        "echec": {
+                          "kind": "sequence",
+                          "etapes": []
+                        }
+                      }
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "op": "delayed",
+              "afterMinutes": 0,
+              "forHours": 5,
+              "ops": [
+                {
+                  "op": "atExpiry",
+                  "flow": {
+                    "kind": "sequence",
+                    "etapes": [
+                      {
+                        "kind": "effet",
+                        "effet": {
+                          "type": "ops",
+                          "ops": [
+                            {
+                              "op": "condition",
+                              "id": {
+                                "id": "extenue"
+                              },
+                              "value": 1
+                            }
+                          ]
+                        }
+                      },
+                      {
+                        "kind": "test",
+                        "test": {
+                          "characteristic": "endurance",
+                          "skill": {
+                            "id": "resistance"
+                          },
+                          "difficulty": "intermediaire",
+                          "menace": "poison",
+                          "label": "Sibilance"
+                        },
+                        "reussite": {
+                          "kind": "effet",
+                          "effet": {
+                            "type": "ops",
+                            "ops": [
+                              {
+                                "op": "leverLEffetDurable",
+                                "origine": {
+                                  "id": "sibilance"
+                                },
+                                "sauf": [
+                                  {
+                                    "id": "extenue"
+                                  }
+                                ]
+                              }
+                            ]
+                          }
+                        },
+                        "echec": {
+                          "kind": "sequence",
+                          "etapes": []
+                        }
+                      }
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "op": "delayed",
+              "afterMinutes": 0,
+              "forHours": 6,
+              "ops": [
+                {
+                  "op": "atExpiry",
+                  "flow": {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "ops": [
+                        {
+                          "op": "condition",
+                          "id": {
+                            "id": "extenue"
+                          },
+                          "value": 1
+                        }
+                      ]
+                    }
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "preparation": "potion",
+    "maison": "ZI 13 l.513-515 : le livre inflige l’État Exténué à toute tâche physique ; valeur maison révisable : un par heure, six heures au plus, chaque heure en comptant au moins une, puis le Test qui y met fin. Le doublement des Exténués d’autres causes n’est pas joué. ZI 13 l.721-728 vend le poison déjà préparé : aucune Compétence de préparation (MSRC 04 l.23)."
   },
   {
     "id": "potion-a-deux-tetes",
@@ -19189,7 +20851,7 @@
         ]
       }
     },
-    "maison": "ZI 13 l.548 : l’antidote ne combat que « le même poison issu de la même préparation » ; lecture maison révisable : le même poison du catalogue, dont les objets ne portent pas de préparation.",
+    "maison": "ZI 13 l.548 : l’antidote ne combat que « le même poison issu de la même préparation » ; lecture maison révisable : le même poison du catalogue, dont les objets ne portent pas de lot de fabrication.",
     "variants": [
       {
         "when": {
@@ -19219,8 +20881,7 @@
                 "difficulty": "accessible"
               }
             ],
-            "label": "Solvant à bézoard",
-            "noSupport": false
+            "label": "Solvant à bézoard"
           },
           "reussite": {
             "kind": "effet",
@@ -19246,7 +20907,7 @@
             "etapes": []
           }
         },
-        "maison": "ZI 13 l.548 : l’antidote ne combat que « le même poison issu de la même préparation » ; lecture maison révisable : le même poison du catalogue, dont les objets ne portent pas de préparation. CRB 040 l.5 : le Test « correctly identifies the poison and the antidote required » ; lecture maison révisable : il se joue à la prise de l’antidote, que son échec gâche. CRB 042 l.95 : l’Exténué « ingesting poison requires a night's sleep » ; l’antidote le laisse au repos."
+        "maison": "ZI 13 l.548 : l’antidote ne combat que « le même poison issu de la même préparation » ; lecture maison révisable : le même poison du catalogue, dont les objets ne portent pas de lot de fabrication. CRB 040 l.5 : le Test « correctly identifies the poison and the antidote required » ; lecture maison révisable : il se joue quand l’antidote est administré, et son échec le gâche. CRB 042 l.95 : l’Exténué « ingesting poison requires a night's sleep » ; l’antidote le laisse au repos."
       }
     ]
   },
@@ -19521,10 +21182,196 @@
     },
     "source": {
       "book": "zoo-imperial",
-      "page": 109
+      "page": 109,
+      "note": "ZI 13 l.665"
     },
-    "desc": "Mélange à base de serre de noctecorbe. En onguent, étalé sur une plaie, dissipe tous les États Hémorragique sans Test de Guérison. En potion, permet d'annuler un État Hémorragique à la fin de chaque Round pendant une heure. Une seconde dose pendant l'effet exige un Test de Résistance (+0) ou 1d10 Blessures + État Exténué. Empêche aussi les vampires de se nourrir du sang de l'utilisateur.",
-    "qualities": []
+    "qualities": [],
+    "consumable": {
+      "kind": "sequence",
+      "etapes": [
+        {
+          "kind": "si",
+          "condition": {
+            "kind": "has",
+            "who": "target",
+            "what": "objet",
+            "ref": {
+              "id": "poudre-de-veine"
+            }
+          },
+          "alors": {
+            "kind": "test",
+            "test": {
+              "characteristic": "endurance",
+              "skill": {
+                "id": "resistance"
+              },
+              "difficulty": "intermediaire",
+              "label": "Poudre de veine"
+            },
+            "reussite": {
+              "kind": "sequence",
+              "etapes": []
+            },
+            "echec": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "ops": [
+                  {
+                    "op": "wounds",
+                    "amount": {
+                      "dice": {
+                        "n": 1,
+                        "sides": 10
+                      }
+                    },
+                    "ignoreTB": true,
+                    "ignoreAP": true
+                  },
+                  {
+                    "op": "condition",
+                    "id": {
+                      "id": "extenue"
+                    },
+                    "value": 1
+                  }
+                ]
+              }
+            }
+          }
+        },
+        {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "ops": [
+              {
+                "op": "removeCondition",
+                "id": {
+                  "id": "hemorragique"
+                },
+                "all": true
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "preparation": "onguent",
+    "preparations": [
+      {
+        "id": "potion",
+        "consumable": {
+          "kind": "sequence",
+          "etapes": [
+            {
+              "kind": "si",
+              "condition": {
+                "kind": "has",
+                "who": "target",
+                "what": "objet",
+                "ref": {
+                  "id": "poudre-de-veine"
+                }
+              },
+              "alors": {
+                "kind": "test",
+                "test": {
+                  "characteristic": "endurance",
+                  "skill": {
+                    "id": "resistance"
+                  },
+                  "difficulty": "intermediaire",
+                  "label": "Poudre de veine"
+                },
+                "reussite": {
+                  "kind": "sequence",
+                  "etapes": []
+                },
+                "echec": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "ops": [
+                      {
+                        "op": "wounds",
+                        "amount": {
+                          "dice": {
+                            "n": 1,
+                            "sides": 10
+                          }
+                        },
+                        "ignoreTB": true,
+                        "ignoreAP": true
+                      },
+                      {
+                        "op": "condition",
+                        "id": {
+                          "id": "extenue"
+                        },
+                        "value": 1
+                      }
+                    ]
+                  }
+                }
+              }
+            },
+            {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "ops": [
+                  {
+                    "op": "effetsDeclenches",
+                    "effects": [
+                      {
+                        "trigger": "onRoundEnd",
+                        "on": "soi",
+                        "flow": {
+                          "kind": "effet",
+                          "effet": {
+                            "type": "ops",
+                            "on": "target",
+                            "ops": [
+                              {
+                                "op": "removeCondition",
+                                "id": {
+                                  "id": "hemorragique"
+                                },
+                                "value": 1
+                              }
+                            ]
+                          }
+                        }
+                      }
+                    ],
+                    "effet": "poudre-de-veine"
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        "consumableDuration": {
+          "hours": 1
+        }
+      }
+    ],
+    "descRef": {
+      "book": "zoo-imperial",
+      "ch": "13",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "poudre-de-veine",
+          "secOcc": 1,
+          "b0": 2,
+          "b1": 5,
+          "sum": "99a7197d13ef6d28"
+        }
+      ]
+    }
   },
   {
     "id": "protection-du-cerf",
@@ -21163,7 +23010,7 @@
     "damage": null,
     "qualities": [],
     "capabilities": {
-      "sealskin": true
+      "drContreLeFroid": 1
     },
     "desc": "Un pardessus en peau de phoque garde celui qui le porte au chaud et au sec. Ils sont généralement accompagnés de mitaines, qui sont parfaites pour réchauffer les mains, mais rendent toute action impliquant une certaine dextérité impossible. Une bonne peau de phoque peut donner un bonus de +1 DR sur les Tests de Résistance effectués pour supporter l'exposition au froid.",
     "price": {
@@ -25564,15 +27411,11 @@
           {
             "op": "heal",
             "amount": {
-              "sum": [
-                {
-                  "dice": {
-                    "n": 1,
-                    "sides": 10
-                  }
-                },
-                1
-              ]
+              "dice": {
+                "n": 1,
+                "sides": 10,
+                "plus": 1
+              }
             }
           },
           {
@@ -27002,6 +28845,2518 @@
           "sum": "856570732d89414e"
         }
       ]
+    }
+  },
+  {
+    "id": "gibier-poisson",
+    "type": "trappings",
+    "label": "Poisson",
+    "accord": "masculin",
+    "categorie": "trapping",
+    "subType": {
+      "id": "nourriture-boisson-et-hebergement"
+    },
+    "enc": 1,
+    "availability": null,
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "price": {
+      "gold": 0,
+      "silver": 0,
+      "brass": 3
+    },
+    "valeurDeRevente": true,
+    "milieux": [
+      "prairie",
+      "foret",
+      "clairiere",
+      "marais",
+      "montagne",
+      "colline",
+      "regions-cotieres",
+      "village",
+      "ville",
+      "route",
+      "riviere",
+      "mer"
+    ],
+    "gibier": {
+      "jours": 1,
+      "difficulty": "intermediaire",
+      "depouille": {
+        "id": "depouille-poisson"
+      }
+    },
+    "maison": "Encombrement posé sur le repère Poulet, Enc 1 (LDB 70 l.24). Absent de la table des terrains (DSLF 124 l.30-39) : il se pêche dans tous ces milieux, à la Difficulté Intermédiaire. Valeur maison révisable.",
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 131,
+      "note": "DSLF 124 l.10"
+    }
+  },
+  {
+    "id": "gibier-rat",
+    "type": "trappings",
+    "label": "Rats (lot de quatre)",
+    "accord": "masculinPluriel",
+    "categorie": "trapping",
+    "subType": {
+      "id": "nourriture-boisson-et-hebergement"
+    },
+    "enc": 1,
+    "availability": null,
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "price": {
+      "gold": 0,
+      "silver": 0,
+      "brass": 4
+    },
+    "valeurDeRevente": true,
+    "milieux": [
+      "prairie",
+      "foret",
+      "colline"
+    ],
+    "gibier": {
+      "jours": 1,
+      "difficulty": "intermediaire"
+    },
+    "maison": "Lot d'un jour de nourriture : quatre rats, à quatre fois le prix d'un seul. Encombrement posé sur le repère Poulet, Enc 1 (LDB 70 l.24). Valeur maison révisable.",
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 131,
+      "note": "DSLF 124 l.11"
+    },
+    "alsoIn": [
+      {
+        "book": "deft-steps-light-fingers",
+        "page": 132,
+        "quote": "Badger, Chicken, Grouse, Rabbit, Rat"
+      }
+    ]
+  },
+  {
+    "id": "gibier-tetras",
+    "type": "trappings",
+    "label": "Tétras (lot de deux)",
+    "accord": "masculinPluriel",
+    "categorie": "trapping",
+    "subType": {
+      "id": "nourriture-boisson-et-hebergement"
+    },
+    "enc": 1,
+    "availability": null,
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "price": {
+      "gold": 0,
+      "silver": 0,
+      "brass": 6
+    },
+    "valeurDeRevente": true,
+    "milieux": [
+      "prairie",
+      "foret",
+      "colline"
+    ],
+    "gibier": {
+      "jours": 1,
+      "difficulty": "intermediaire",
+      "depouille": {
+        "id": "depouille-tetras"
+      }
+    },
+    "maison": "Lot d'un jour de nourriture : deux tétras, à deux fois le prix d'un seul. Encombrement posé sur le repère Poulet, Enc 1 (LDB 70 l.24). Valeur maison révisable.",
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 131,
+      "note": "DSLF 124 l.12"
+    },
+    "alsoIn": [
+      {
+        "book": "deft-steps-light-fingers",
+        "page": 132,
+        "quote": "Badger, Chicken, Grouse, Rabbit, Rat"
+      }
+    ]
+  },
+  {
+    "id": "gibier-poulet",
+    "type": "trappings",
+    "label": "Poulet",
+    "accord": "masculin",
+    "categorie": "trapping",
+    "subType": {
+      "id": "nourriture-boisson-et-hebergement"
+    },
+    "enc": 1,
+    "availability": null,
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "price": {
+      "gold": 0,
+      "silver": 0,
+      "brass": 5
+    },
+    "valeurDeRevente": true,
+    "milieux": [
+      "prairie",
+      "foret",
+      "colline"
+    ],
+    "gibier": {
+      "jours": 1,
+      "difficulty": "intermediaire",
+      "depouille": {
+        "id": "depouille-poulet"
+      }
+    },
+    "maison": "Encombrement imprimé au livre de base : Poulet, Enc 1 (LDB 70 l.24). Valeur maison révisable.",
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 131,
+      "note": "DSLF 124 l.13"
+    },
+    "alsoIn": [
+      {
+        "book": "deft-steps-light-fingers",
+        "page": 132,
+        "quote": "Badger, Chicken, Grouse, Rabbit, Rat"
+      }
+    ]
+  },
+  {
+    "id": "gibier-lapin",
+    "type": "trappings",
+    "label": "Lapin",
+    "accord": "masculin",
+    "categorie": "trapping",
+    "subType": {
+      "id": "nourriture-boisson-et-hebergement"
+    },
+    "enc": 1,
+    "availability": null,
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "price": {
+      "gold": 0,
+      "silver": 0,
+      "brass": 6
+    },
+    "valeurDeRevente": true,
+    "milieux": [
+      "prairie",
+      "foret",
+      "colline"
+    ],
+    "gibier": {
+      "jours": 1,
+      "difficulty": "intermediaire",
+      "depouille": {
+        "id": "depouille-lapin"
+      }
+    },
+    "maison": "Encombrement posé sur le repère Poulet, Enc 1 (LDB 70 l.24). Valeur maison révisable.",
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 131,
+      "note": "DSLF 124 l.14"
+    },
+    "alsoIn": [
+      {
+        "book": "deft-steps-light-fingers",
+        "page": 132,
+        "quote": "Badger, Chicken, Grouse, Rabbit, Rat"
+      }
+    ]
+  },
+  {
+    "id": "gibier-castor",
+    "type": "trappings",
+    "label": "Castor",
+    "accord": "masculin",
+    "categorie": "trapping",
+    "subType": {
+      "id": "nourriture-boisson-et-hebergement"
+    },
+    "enc": 2,
+    "availability": null,
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "price": {
+      "gold": 0,
+      "silver": 1,
+      "brass": 6
+    },
+    "valeurDeRevente": true,
+    "milieux": [
+      "foret",
+      "marais"
+    ],
+    "gibier": {
+      "jours": 1,
+      "difficulty": "intermediaire",
+      "depouille": {
+        "id": "depouille-castor"
+      }
+    },
+    "maison": "Encombrement posé sur le repère du passager de taille humaine, Enc 10 (LDB 61 l.17). Valeur maison révisable.",
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 131,
+      "note": "DSLF 124 l.15"
+    },
+    "alsoIn": [
+      {
+        "book": "deft-steps-light-fingers",
+        "page": 132,
+        "quote": "Beaver"
+      }
+    ]
+  },
+  {
+    "id": "gibier-blaireau",
+    "type": "trappings",
+    "label": "Blaireau",
+    "accord": "masculin",
+    "categorie": "trapping",
+    "subType": {
+      "id": "nourriture-boisson-et-hebergement"
+    },
+    "enc": 2,
+    "availability": null,
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "price": {
+      "gold": 0,
+      "silver": 1,
+      "brass": 2
+    },
+    "valeurDeRevente": true,
+    "milieux": [
+      "prairie",
+      "foret",
+      "colline"
+    ],
+    "gibier": {
+      "jours": 1,
+      "difficulty": "intermediaire",
+      "depouille": {
+        "id": "depouille-blaireau"
+      }
+    },
+    "maison": "Encombrement posé sur le repère du passager de taille humaine, Enc 10 (LDB 61 l.17). Valeur maison révisable.",
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 131,
+      "note": "DSLF 124 l.16"
+    },
+    "alsoIn": [
+      {
+        "book": "deft-steps-light-fingers",
+        "page": 132,
+        "quote": "Badger, Chicken, Grouse, Rabbit, Rat"
+      }
+    ]
+  },
+  {
+    "id": "gibier-chevre-des-montagnes",
+    "type": "trappings",
+    "label": "Chèvre des montagnes",
+    "accord": "feminin",
+    "categorie": "trapping",
+    "subType": {
+      "id": "nourriture-boisson-et-hebergement"
+    },
+    "enc": 6,
+    "availability": null,
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "price": {
+      "gold": 0,
+      "silver": 5,
+      "brass": 0
+    },
+    "valeurDeRevente": true,
+    "milieux": [
+      "montagne",
+      "colline"
+    ],
+    "gibier": {
+      "jours": 15,
+      "difficulty": "complexe",
+      "depouille": {
+        "id": "depouille-chevre-des-montagnes"
+      }
+    },
+    "maison": "Encombrement posé sur le repère du passager de taille humaine, Enc 10 (LDB 61 l.17). Valeur maison révisable.",
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 131,
+      "note": "DSLF 124 l.17"
+    },
+    "alsoIn": [
+      {
+        "book": "deft-steps-light-fingers",
+        "page": 132,
+        "quote": "Mountain Goat"
+      }
+    ]
+  },
+  {
+    "id": "gibier-sanglier",
+    "type": "trappings",
+    "label": "Sanglier",
+    "accord": "masculin",
+    "categorie": "trapping",
+    "subType": {
+      "id": "nourriture-boisson-et-hebergement"
+    },
+    "enc": 10,
+    "availability": null,
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "price": {
+      "gold": 0,
+      "silver": 4,
+      "brass": 0
+    },
+    "valeurDeRevente": true,
+    "milieux": [
+      "foret"
+    ],
+    "gibier": {
+      "jours": 15,
+      "difficulty": "complexe",
+      "depouille": {
+        "id": "depouille-sanglier"
+      }
+    },
+    "maison": "Encombrement posé sur le repère du passager de taille humaine, Enc 10 (LDB 61 l.17). Valeur maison révisable.",
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 131,
+      "note": "DSLF 124 l.18"
+    },
+    "alsoIn": [
+      {
+        "book": "deft-steps-light-fingers",
+        "page": 132,
+        "quote": "Wild Boar"
+      }
+    ]
+  },
+  {
+    "id": "gibier-loup",
+    "type": "trappings",
+    "label": "Loup",
+    "accord": "masculin",
+    "categorie": "trapping",
+    "subType": {
+      "id": "nourriture-boisson-et-hebergement"
+    },
+    "enc": 5,
+    "availability": null,
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "price": {
+      "gold": 0,
+      "silver": 15,
+      "brass": 0
+    },
+    "valeurDeRevente": true,
+    "milieux": [
+      "prairie",
+      "foret",
+      "colline"
+    ],
+    "gibier": {
+      "jours": 6,
+      "difficulty": "complexe",
+      "depouille": {
+        "id": "depouille-loup"
+      }
+    },
+    "maison": "Encombrement posé sur le repère du passager de taille humaine, Enc 10 (LDB 61 l.17). Valeur maison révisable.",
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 131,
+      "note": "DSLF 124 l.19"
+    },
+    "alsoIn": [
+      {
+        "book": "deft-steps-light-fingers",
+        "page": 132,
+        "quote": "Wolf"
+      }
+    ]
+  },
+  {
+    "id": "gibier-ours",
+    "type": "trappings",
+    "label": "Ours",
+    "accord": "masculin",
+    "categorie": "trapping",
+    "subType": {
+      "id": "nourriture-boisson-et-hebergement"
+    },
+    "enc": 25,
+    "availability": null,
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "price": {
+      "gold": 2,
+      "silver": 0,
+      "brass": 0
+    },
+    "valeurDeRevente": true,
+    "milieux": [
+      "prairie",
+      "foret",
+      "clairiere",
+      "marais",
+      "montagne",
+      "colline",
+      "regions-cotieres"
+    ],
+    "gibier": {
+      "jours": 20,
+      "difficulty": "difficile",
+      "depouille": {
+        "id": "depouille-ours"
+      }
+    },
+    "maison": "Encombrement posé sur le repère du passager de taille humaine, Enc 10 (LDB 61 l.17). « Any » (DSLF 124 l.37) : tous les milieux naturels terrestres de l'Empire. Valeur maison révisable.",
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 131,
+      "note": "DSLF 124 l.20"
+    },
+    "alsoIn": [
+      {
+        "book": "deft-steps-light-fingers",
+        "page": 132,
+        "quote": "Bear"
+      }
+    ]
+  },
+  {
+    "id": "gibier-petit-cerf",
+    "type": "trappings",
+    "label": "Petit cerf",
+    "accord": "masculin",
+    "categorie": "trapping",
+    "subType": {
+      "id": "nourriture-boisson-et-hebergement"
+    },
+    "enc": 6,
+    "availability": null,
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "price": {
+      "gold": 0,
+      "silver": 15,
+      "brass": 0
+    },
+    "valeurDeRevente": true,
+    "milieux": [
+      "prairie",
+      "foret",
+      "colline"
+    ],
+    "gibier": {
+      "jours": 15,
+      "difficulty": "difficile",
+      "depouille": {
+        "id": "depouille-petit-cerf"
+      }
+    },
+    "maison": "Encombrement posé sur le repère du passager de taille humaine, Enc 10 (LDB 61 l.17). Valeur maison révisable.",
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 131,
+      "note": "DSLF 124 l.21"
+    },
+    "alsoIn": [
+      {
+        "book": "deft-steps-light-fingers",
+        "page": 132,
+        "quote": "Small Deer"
+      }
+    ]
+  },
+  {
+    "id": "gibier-grand-cerf",
+    "type": "trappings",
+    "label": "Grand cerf",
+    "accord": "masculin",
+    "categorie": "trapping",
+    "subType": {
+      "id": "nourriture-boisson-et-hebergement"
+    },
+    "enc": 20,
+    "availability": null,
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "price": {
+      "gold": 1,
+      "silver": 10,
+      "brass": 0
+    },
+    "valeurDeRevente": true,
+    "milieux": [
+      "prairie",
+      "foret",
+      "colline"
+    ],
+    "gibier": {
+      "jours": 25,
+      "difficulty": "tresDifficile",
+      "depouille": {
+        "id": "depouille-grand-cerf"
+      }
+    },
+    "maison": "Encombrement posé sur le repère du passager de taille humaine, Enc 10 (LDB 61 l.17). Valeur maison révisable.",
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 131,
+      "note": "DSLF 124 l.22"
+    },
+    "alsoIn": [
+      {
+        "book": "deft-steps-light-fingers",
+        "page": 132,
+        "quote": "Large Deer"
+      }
+    ]
+  },
+  {
+    "id": "depouille-poisson",
+    "type": "trappings",
+    "label": "Huile de poisson",
+    "accord": "feminin",
+    "categorie": "trapping",
+    "subType": {
+      "id": "possessions-diverses"
+    },
+    "enc": 0,
+    "availability": null,
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "price": {
+      "gold": 0,
+      "silver": 0,
+      "brass": 1
+    },
+    "valeurDeRevente": true,
+    "maison": "Prix posé au quart de celui de la bête entière, arrondi au sou supérieur. Encombrement posé sur le repère Couverture, Enc 0 (LDB 74 l.23). Valeur maison révisable.",
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 131,
+      "note": "DSLF 124 l.10"
+    }
+  },
+  {
+    "id": "depouille-tetras",
+    "type": "trappings",
+    "label": "Duvet de tétras",
+    "accord": "masculin",
+    "categorie": "trapping",
+    "subType": {
+      "id": "possessions-diverses"
+    },
+    "enc": 0,
+    "availability": null,
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "price": {
+      "gold": 0,
+      "silver": 0,
+      "brass": 2
+    },
+    "valeurDeRevente": true,
+    "maison": "Prix posé au quart de celui de la bête entière, arrondi au sou supérieur. Encombrement posé sur le repère Couverture, Enc 0 (LDB 74 l.23). Valeur maison révisable.",
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 131,
+      "note": "DSLF 124 l.12"
+    }
+  },
+  {
+    "id": "depouille-poulet",
+    "type": "trappings",
+    "label": "Duvet de poulet",
+    "accord": "masculin",
+    "categorie": "trapping",
+    "subType": {
+      "id": "possessions-diverses"
+    },
+    "enc": 0,
+    "availability": null,
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "price": {
+      "gold": 0,
+      "silver": 0,
+      "brass": 2
+    },
+    "valeurDeRevente": true,
+    "maison": "Prix posé au quart de celui de la bête entière, arrondi au sou supérieur. Encombrement posé sur le repère Couverture, Enc 0 (LDB 74 l.23). Valeur maison révisable.",
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 131,
+      "note": "DSLF 124 l.13"
+    }
+  },
+  {
+    "id": "depouille-lapin",
+    "type": "trappings",
+    "label": "Peau et porte-bonheur de lapin",
+    "accord": "masculinPluriel",
+    "categorie": "trapping",
+    "subType": {
+      "id": "possessions-diverses"
+    },
+    "enc": 0,
+    "availability": null,
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "price": {
+      "gold": 0,
+      "silver": 0,
+      "brass": 2
+    },
+    "valeurDeRevente": true,
+    "maison": "Prix posé au quart de celui de la bête entière, arrondi au sou supérieur. Encombrement posé sur le repère Couverture, Enc 0 (LDB 74 l.23). Valeur maison révisable.",
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 131,
+      "note": "DSLF 124 l.14"
+    }
+  },
+  {
+    "id": "depouille-castor",
+    "type": "trappings",
+    "label": "Peau de castor",
+    "accord": "feminin",
+    "categorie": "trapping",
+    "subType": {
+      "id": "possessions-diverses"
+    },
+    "enc": 0,
+    "availability": null,
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "price": {
+      "gold": 0,
+      "silver": 1,
+      "brass": 6
+    },
+    "valeurDeRevente": true,
+    "maison": "Prix de la bête entière, dont la viande seule ne vaut rien (DSLF 124 l.24). Encombrement posé sur le repère Couverture, Enc 0 (LDB 74 l.23). Valeur maison révisable.",
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 131,
+      "note": "DSLF 124 l.15"
+    }
+  },
+  {
+    "id": "depouille-blaireau",
+    "type": "trappings",
+    "label": "Peau de blaireau",
+    "accord": "feminin",
+    "categorie": "trapping",
+    "subType": {
+      "id": "possessions-diverses"
+    },
+    "enc": 0,
+    "availability": null,
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "price": {
+      "gold": 0,
+      "silver": 1,
+      "brass": 2
+    },
+    "valeurDeRevente": true,
+    "maison": "Prix de la bête entière, dont la viande seule ne vaut rien (DSLF 124 l.24). Encombrement posé sur le repère Couverture, Enc 0 (LDB 74 l.23). Valeur maison révisable.",
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 131,
+      "note": "DSLF 124 l.16"
+    }
+  },
+  {
+    "id": "depouille-chevre-des-montagnes",
+    "type": "trappings",
+    "label": "Peau et cornes de chèvre des montagnes",
+    "accord": "femininPluriel",
+    "categorie": "trapping",
+    "subType": {
+      "id": "possessions-diverses"
+    },
+    "enc": 1,
+    "availability": null,
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "price": {
+      "gold": 0,
+      "silver": 1,
+      "brass": 3
+    },
+    "valeurDeRevente": true,
+    "maison": "Prix posé au quart de celui de la bête entière, arrondi au sou supérieur. Encombrement posé sur le repère Manteau, Enc 1 (LDB 65 l.22). Valeur maison révisable.",
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 131,
+      "note": "DSLF 124 l.17"
+    }
+  },
+  {
+    "id": "depouille-sanglier",
+    "type": "trappings",
+    "label": "Défenses de sanglier",
+    "accord": "femininPluriel",
+    "categorie": "trapping",
+    "subType": {
+      "id": "possessions-diverses"
+    },
+    "enc": 0,
+    "availability": null,
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "price": {
+      "gold": 0,
+      "silver": 1,
+      "brass": 0
+    },
+    "valeurDeRevente": true,
+    "maison": "Prix posé au quart de celui de la bête entière, arrondi au sou supérieur. Encombrement posé sur le repère Couverture, Enc 0 (LDB 74 l.23). Valeur maison révisable.",
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 131,
+      "note": "DSLF 124 l.18"
+    }
+  },
+  {
+    "id": "depouille-loup",
+    "type": "trappings",
+    "label": "Peau de loup",
+    "accord": "feminin",
+    "categorie": "trapping",
+    "subType": {
+      "id": "possessions-diverses"
+    },
+    "enc": 1,
+    "availability": null,
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "price": {
+      "gold": 0,
+      "silver": 15,
+      "brass": 0
+    },
+    "valeurDeRevente": true,
+    "maison": "Prix de la bête entière, dont la viande seule ne vaut rien (DSLF 124 l.24). Encombrement posé sur le repère Manteau, Enc 1 (LDB 65 l.22). Valeur maison révisable.",
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 131,
+      "note": "DSLF 124 l.19"
+    }
+  },
+  {
+    "id": "depouille-ours",
+    "type": "trappings",
+    "label": "Peau d'ours",
+    "accord": "feminin",
+    "categorie": "trapping",
+    "subType": {
+      "id": "possessions-diverses"
+    },
+    "enc": 2,
+    "availability": null,
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "price": {
+      "gold": 2,
+      "silver": 0,
+      "brass": 0
+    },
+    "valeurDeRevente": true,
+    "maison": "Prix de la bête entière, dont la viande seule ne vaut rien (DSLF 124 l.24). Encombrement posé sur le repère Fourrures de rhinox, Enc 2 (ADE II 02 l.751). Valeur maison révisable.",
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 131,
+      "note": "DSLF 124 l.20"
+    }
+  },
+  {
+    "id": "depouille-petit-cerf",
+    "type": "trappings",
+    "label": "Peau et musc de petit cerf",
+    "accord": "masculinPluriel",
+    "categorie": "trapping",
+    "subType": {
+      "id": "possessions-diverses"
+    },
+    "enc": 1,
+    "availability": null,
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "price": {
+      "gold": 0,
+      "silver": 3,
+      "brass": 9
+    },
+    "valeurDeRevente": true,
+    "maison": "Prix posé au quart de celui de la bête entière, arrondi au sou supérieur. Encombrement posé sur le repère Manteau, Enc 1 (LDB 65 l.22). Valeur maison révisable.",
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 131,
+      "note": "DSLF 124 l.21"
+    }
+  },
+  {
+    "id": "depouille-grand-cerf",
+    "type": "trappings",
+    "label": "Peau, musc et bois de grand cerf",
+    "accord": "masculinPluriel",
+    "categorie": "trapping",
+    "subType": {
+      "id": "possessions-diverses"
+    },
+    "enc": 2,
+    "availability": null,
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "price": {
+      "gold": 0,
+      "silver": 7,
+      "brass": 6
+    },
+    "valeurDeRevente": true,
+    "maison": "Prix posé au quart de celui de la bête entière, arrondi au sou supérieur. Encombrement posé sur le repère Manteau, Enc 1 (LDB 65 l.22), doublé pour les bois. Valeur maison révisable.",
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 131,
+      "note": "DSLF 124 l.22"
+    }
+  },
+  {
+    "id": "viande-de-gibier",
+    "type": "trappings",
+    "label": "Viande de gibier, 1 jour",
+    "accord": "feminin",
+    "categorie": "trapping",
+    "subType": {
+      "id": "nourriture-boisson-et-hebergement"
+    },
+    "enc": 0,
+    "availability": null,
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "capabilities": {
+      "isRations": true
+    },
+    "aliment": true,
+    "price": null,
+    "maison": "La viande tirée d'une bête se mange et ne se vend pas. Encombrement posé sur le repère Vivres, 1 jour, Enc 0 (LDB 66 l.20). Valeur maison révisable.",
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 131,
+      "note": "DSLF 124 l.7-24"
+    }
+  },
+  {
+    "id": "ghal-maraz",
+    "type": "trappings",
+    "label": "Ghal-Maraz",
+    "accord": "masculin",
+    "hands": 2,
+    "categorie": "melee",
+    "subType": {
+      "id": "deux-mains"
+    },
+    "enc": 3,
+    "availability": null,
+    "reach": "Moyenne",
+    "loc": null,
+    "pa": null,
+    "damage": {
+      "plusBF": true,
+      "flat": 7
+    },
+    "qualities": [
+      {
+        "id": "assommante"
+      },
+      {
+        "id": "devastatrice"
+      },
+      {
+        "id": "incassable"
+      },
+      {
+        "id": "raffine"
+      },
+      {
+        "id": "raffine"
+      },
+      {
+        "id": "raffine"
+      },
+      {
+        "id": "magique"
+      },
+      {
+        "id": "rune-maitresse-de-bris-de-cranes"
+      },
+      {
+        "id": "rune-de-tuegobelin"
+      }
+    ],
+    "desc": "**Arme magique :** Ghal-Maraz est magique et peut blesser les créatures immunisées contre les attaques non magiques.\n\n**Nimbe rayonnant :** le Marteau brille de pouvoir sacré. Les créatures dotées du Trait Instable Engagées contre son porteur perdent 3 Blessures à la fin de chaque Round.\n\n**Rune de Tuegobelin :** ajoutez l'Atout *Percutante* à l'arme si la cible est un orc, un gobelin, un snotling ou un hobgobelin. Les gobelins considèrent que le porteur possède le Trait de Créature Peur 1.",
+    "effects": [
+      {
+        "trigger": "onRoundEnd",
+        "on": "engages",
+        "flow": {
+          "kind": "si",
+          "condition": {
+            "kind": "has",
+            "who": "target",
+            "what": "trait",
+            "ref": {
+              "id": "instable"
+            }
+          },
+          "alors": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "target",
+              "ops": [
+                {
+                  "op": "wounds",
+                  "amount": 3,
+                  "ignoreTB": true,
+                  "ignoreAP": true
+                }
+              ]
+            }
+          }
+        }
+      }
+    ],
+    "price": null,
+    "source": {
+      "book": "empire-en-ruine",
+      "page": 160
+    },
+    "shape": {
+      "id": "marteau_guerre"
+    },
+    "rangement": {
+      "id": "dos"
+    },
+    "matiere": "metal"
+  },
+  {
+    "id": "ghal-maraz-regenere",
+    "type": "trappings",
+    "label": "Ghal-Maraz régénéré",
+    "accord": "masculin",
+    "hands": 2,
+    "categorie": "melee",
+    "subType": {
+      "id": "deux-mains"
+    },
+    "enc": 3,
+    "availability": null,
+    "reach": "Moyenne",
+    "loc": null,
+    "pa": null,
+    "damage": {
+      "plusBF": true,
+      "flat": 7
+    },
+    "qualities": [
+      {
+        "id": "assommante"
+      },
+      {
+        "id": "devastatrice"
+      },
+      {
+        "id": "incassable"
+      },
+      {
+        "id": "raffine"
+      },
+      {
+        "id": "raffine"
+      },
+      {
+        "id": "raffine"
+      },
+      {
+        "id": "magique"
+      },
+      {
+        "id": "rune-maitresse-de-bris-de-cranes"
+      },
+      {
+        "id": "rune-de-tuegobelin"
+      },
+      {
+        "id": "rune-de-feu"
+      },
+      {
+        "id": "rune-de-courage"
+      },
+      {
+        "id": "rune-de-brise-sort"
+      }
+    ],
+    "desc": "**Arme magique :** Ghal-Maraz est magique et peut blesser les créatures immunisées contre les attaques non magiques.\n\n**Nimbe rayonnant :** le Marteau brille de pouvoir sacré. Les créatures dotées du Trait Instable Engagées contre son porteur perdent 3 Blessures à la fin de chaque Round.\n\n**Rune de Tuegobelin :** ajoutez l'Atout *Percutante* à l'arme si la cible est un orc, un gobelin, un snotling ou un hobgobelin. Les gobelins considèrent que le porteur possède le Trait de Créature Peur 1.\n\nLe pouvoir de l'arme a été régénéré. Ghal-Maraz s'est réveillé.",
+    "passive": [
+      {
+        "op": "testMod",
+        "amount": 2,
+        "unite": "dr",
+        "contexte": "psych",
+        "psych": [
+          "peur",
+          "terreur"
+        ]
+      }
+    ],
+    "effects": [
+      {
+        "trigger": "onRoundEnd",
+        "on": "engages",
+        "flow": {
+          "kind": "si",
+          "condition": {
+            "kind": "has",
+            "who": "target",
+            "what": "trait",
+            "ref": {
+              "id": "instable"
+            }
+          },
+          "alors": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "target",
+              "ops": [
+                {
+                  "op": "wounds",
+                  "amount": 3,
+                  "ignoreTB": true,
+                  "ignoreAP": true
+                }
+              ]
+            }
+          }
+        }
+      }
+    ],
+    "price": null,
+    "source": {
+      "book": "empire-en-ruine",
+      "page": 160,
+      "note": "régénération : EER p.176"
+    },
+    "shape": {
+      "id": "marteau_guerre"
+    },
+    "rangement": {
+      "id": "dos"
+    },
+    "matiere": "metal"
+  },
+  {
+    "id": "imitation-de-ghal-maraz",
+    "type": "trappings",
+    "label": "Imitation de Ghal-Maraz",
+    "accord": "feminin",
+    "hands": 2,
+    "categorie": "melee",
+    "subType": {
+      "id": "deux-mains"
+    },
+    "enc": 3,
+    "availability": null,
+    "reach": "Moyenne",
+    "loc": null,
+    "pa": null,
+    "damage": {
+      "plusBF": true,
+      "flat": 6
+    },
+    "qualities": [
+      {
+        "id": "assommante"
+      },
+      {
+        "id": "devastatrice"
+      },
+      {
+        "id": "lente"
+      },
+      {
+        "id": "magique"
+      },
+      {
+        "id": "rune-de-tuegobelin"
+      },
+      {
+        "id": "rune-de-feu"
+      }
+    ],
+    "desc": "**Arme magique :** l'imitation de Ghal-Maraz est magique et peut blesser les créatures immunisées contre les attaques non magiques.\n\n**Halo radieux :** le marteau émet une faible lueur de pouvoir sacré. Les créatures dotées du Trait Instable Engagées dans un combat contre le porteur perdent 1 Blessure à la fin de chaque Round.",
+    "effects": [
+      {
+        "trigger": "onRoundEnd",
+        "on": "engages",
+        "flow": {
+          "kind": "si",
+          "condition": {
+            "kind": "has",
+            "who": "target",
+            "what": "trait",
+            "ref": {
+              "id": "instable"
+            }
+          },
+          "alors": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "target",
+              "ops": [
+                {
+                  "op": "wounds",
+                  "amount": 1,
+                  "ignoreTB": true,
+                  "ignoreAP": true
+                }
+              ]
+            }
+          }
+        }
+      }
+    ],
+    "price": null,
+    "source": {
+      "book": "empire-en-ruine",
+      "page": 27,
+      "note": "marteau de guerre : LDB 62 l.44"
+    },
+    "shape": {
+      "id": "marteau_guerre"
+    },
+    "rangement": {
+      "id": "dos"
+    },
+    "matiere": "metal"
+  },
+  {
+    "id": "elthrai-cadaith",
+    "type": "trappings",
+    "label": "Elthrai Cadaith",
+    "accord": "feminin",
+    "categorie": "melee",
+    "subType": {
+      "id": "base"
+    },
+    "enc": 1,
+    "availability": null,
+    "reach": "Longue",
+    "loc": null,
+    "pa": null,
+    "damage": {
+      "plusBF": true,
+      "flat": 4
+    },
+    "qualities": [
+      {
+        "id": "empaleuse"
+      },
+      {
+        "id": "precise"
+      },
+      {
+        "id": "rapide"
+      },
+      {
+        "id": "magique"
+      }
+    ],
+    "desc": "**Arme magique :** Elthrai Cadaith est magique et peut blesser les créatures immunisées contre les attaques non-magiques.",
+    "price": null,
+    "source": {
+      "book": "empire-en-ruine",
+      "page": 150
+    },
+    "shape": {
+      "id": "epee"
+    },
+    "rangement": {
+      "id": "ceinture_g"
+    },
+    "bladed": true,
+    "matiere": "metal"
+  },
+  {
+    "id": "feu-pur",
+    "type": "trappings",
+    "label": "Feu pur",
+    "accord": "masculin",
+    "categorie": "melee",
+    "subType": {
+      "id": "base"
+    },
+    "enc": 1,
+    "availability": null,
+    "reach": "Moyenne",
+    "loc": null,
+    "pa": null,
+    "damage": {
+      "plusBF": true,
+      "flat": 4
+    },
+    "qualities": [
+      {
+        "id": "raffine"
+      },
+      {
+        "id": "raffine"
+      },
+      {
+        "id": "raffine"
+      },
+      {
+        "id": "solide",
+        "value": 3
+      },
+      {
+        "id": "magique"
+      }
+    ],
+    "desc": "**Arme magique :** Feu pur est magique et peut blesser les créatures immunisées contre les attaques non magiques.\n\n**Fléau des corrompus :** contre les suivants du Chaos, l'arme possède des Dégâts de BF+5.",
+    "price": null,
+    "source": {
+      "book": "empire-en-ruine",
+      "page": 174
+    },
+    "shape": {
+      "id": "epee"
+    },
+    "rangement": {
+      "id": "ceinture_g"
+    },
+    "bladed": true,
+    "matiere": "metal"
+  },
+  {
+    "id": "taille-rats",
+    "type": "trappings",
+    "label": "Taille-Rats",
+    "accord": "masculin",
+    "hands": 2,
+    "categorie": "melee",
+    "subType": {
+      "id": "deux-mains"
+    },
+    "enc": 3,
+    "availability": null,
+    "reach": "Longue",
+    "loc": null,
+    "pa": null,
+    "damage": {
+      "plusBF": true,
+      "flat": 5
+    },
+    "qualities": [
+      {
+        "id": "devastatrice"
+      },
+      {
+        "id": "taille"
+      },
+      {
+        "id": "magique"
+      }
+    ],
+    "desc": "une épée à deux mains magique, Taille-Rats, qui bénéficie de l'Atout *Percutante* lorsqu'elle est utilisée contre des skavens.",
+    "price": null,
+    "source": {
+      "book": "empire-en-ruine",
+      "page": 29,
+      "note": "Zweihänder : LDB 62 l.46"
+    },
+    "shape": {
+      "id": "zweihander"
+    },
+    "rangement": {
+      "id": "dos"
+    },
+    "bladed": true,
+    "matiere": "metal"
+  },
+  {
+    "id": "hache-marteau-de-skoll",
+    "type": "trappings",
+    "label": "Hache-marteau de Skoll",
+    "accord": "feminin",
+    "hands": 2,
+    "categorie": "melee",
+    "subType": {
+      "id": "deux-mains"
+    },
+    "availability": null,
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": {
+      "plusBF": true,
+      "flat": 6
+    },
+    "qualities": [
+      {
+        "id": "magique"
+      }
+    ],
+    "desc": "une arme à deux mains légendaire qui aurait été en la possession de chaque Ar-Ulric depuis le début de l'ère de Sigmar. Cette arme est magique. De plus, quand elle est levée volontairement par un disciple d'Ulric qui a été Béni, un Test de **Prière Intermédiaire (+0)** est requis. Pour chaque DR obtenu, son détenteur peut choisir un des Atouts d'arme suivants : Dévastatrice, Empaleuse, Percutante ou Perforante.",
+    "price": null,
+    "source": {
+      "book": "empire-en-ruine",
+      "page": 30,
+      "note": "Dégâts : EER p.30, Arme +12 (BF 5, Coup puissant 1)"
+    },
+    "shape": {
+      "id": "grande_hache"
+    },
+    "rangement": {
+      "id": "dos"
+    },
+    "bladed": true,
+    "matiere": "metal"
+  },
+  {
+    "id": "plateloup",
+    "type": "trappings",
+    "label": "Plateloup",
+    "accord": "masculin",
+    "categorie": "armor",
+    "subType": {
+      "id": "plate"
+    },
+    "availability": null,
+    "reach": null,
+    "loc": "Tous",
+    "pa": 4,
+    "damage": null,
+    "qualities": [
+      {
+        "id": "magique"
+      }
+    ],
+    "desc": "quand elle est portée, cette armure de plates magique procure 4 PA à toutes les Localisations et les Traits suivants : Immunité (Feu), Résistance à la Magie (2), Protection 9+.",
+    "passive": [
+      {
+        "op": "grantTrait",
+        "trait": {
+          "id": "immunite",
+          "arg": "feu"
+        }
+      },
+      {
+        "op": "grantTrait",
+        "trait": {
+          "id": "resistance-a-la-magie",
+          "value": 2
+        }
+      },
+      {
+        "op": "grantTrait",
+        "trait": {
+          "id": "protection",
+          "value": 9
+        }
+      }
+    ],
+    "price": null,
+    "source": {
+      "book": "empire-en-ruine",
+      "page": 30
+    },
+    "shape": {
+      "id": "armure-complete"
+    }
+  },
+  {
+    "id": "croc-d-horros",
+    "type": "trappings",
+    "label": "Croc d'Horros",
+    "accord": "masculin",
+    "categorie": "melee",
+    "subType": {
+      "id": "base"
+    },
+    "enc": 1,
+    "availability": null,
+    "reach": "Moyenne",
+    "loc": null,
+    "pa": null,
+    "damage": {
+      "plusBF": true,
+      "flat": 6
+    },
+    "qualities": [
+      {
+        "id": "raffine"
+      },
+      {
+        "id": "incassable"
+      },
+      {
+        "id": "devastatrice"
+      },
+      {
+        "id": "magique"
+      }
+    ],
+    "desc": "En plus d'être considéré comme magique et d'infliger des Dégâts supplémentaires, le Croc d'Horros possède les Atouts *Raffiné, Incassable* et *Dévastatrice*.",
+    "price": null,
+    "source": {
+      "book": "empire-en-ruine",
+      "page": 31,
+      "note": "Dégâts : EER p.31, Arme +12 (BF 5, Coup puissant 1) ; épée : LDB 62 l.32"
+    },
+    "shape": {
+      "id": "epee"
+    },
+    "rangement": {
+      "id": "ceinture_g"
+    },
+    "bladed": true,
+    "matiere": "metal"
+  },
+  {
+    "id": "dague-d-emmanuelle",
+    "type": "trappings",
+    "label": "Dague d'Emmanuelle",
+    "accord": "feminin",
+    "categorie": "melee",
+    "subType": {
+      "id": "base"
+    },
+    "enc": 0,
+    "availability": null,
+    "reach": "Très courte",
+    "loc": null,
+    "pa": null,
+    "damage": {
+      "plusBF": true,
+      "flat": 2
+    },
+    "qualities": [
+      {
+        "id": "magique"
+      }
+    ],
+    "desc": "une petite dague raffinée (chaque coup qui blesse inflige 1 État *Hémorragique*).",
+    "onHitEffects": [
+      {
+        "trigger": "onHit",
+        "on": "victime",
+        "flow": {
+          "kind": "si",
+          "condition": {
+            "kind": "woundsDealt",
+            "op": ">",
+            "value": 0
+          },
+          "alors": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "target",
+              "ops": [
+                {
+                  "op": "condition",
+                  "id": {
+                    "id": "hemorragique"
+                  },
+                  "value": 1
+                }
+              ]
+            }
+          }
+        }
+      }
+    ],
+    "price": null,
+    "source": {
+      "book": "empire-en-ruine",
+      "page": 26,
+      "note": "dague magique : EER p.26"
+    },
+    "shape": {
+      "id": "dague"
+    },
+    "rangement": {
+      "id": "ceinture_d"
+    },
+    "bladed": true,
+    "matiere": "metal"
+  },
+  {
+    "id": "bombe-d-acide",
+    "type": "trappings",
+    "label": "Bombe d'acide",
+    "accord": "feminin",
+    "categorie": "distance",
+    "subType": {
+      "id": "explosifs"
+    },
+    "enc": 0,
+    "availability": null,
+    "reach": null,
+    "range": {
+      "bf": 1
+    },
+    "loc": null,
+    "pa": null,
+    "damage": {
+      "aucun": true
+    },
+    "qualities": [
+      {
+        "id": "dangereuse"
+      },
+      {
+        "id": "a-explosion",
+        "value": 2
+      },
+      {
+        "id": "perforante"
+      }
+    ],
+    "desc": "Toute cible touchée subit 1d10 Dégâts, modifiés par le BE et l'Armure",
+    "onHitEffects": [
+      {
+        "trigger": "onHit",
+        "on": "victime",
+        "flow": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "target",
+            "ops": [
+              {
+                "op": "wounds",
+                "amount": {
+                  "dice": {
+                    "n": 1,
+                    "sides": 10
+                  }
+                },
+                "ignoreTB": false,
+                "ignoreAP": false,
+                "weaponHit": true
+              }
+            ]
+          }
+        }
+      }
+    ],
+    "price": null,
+    "source": {
+      "book": "empire-en-ruine-compagnon",
+      "page": 33
+    },
+    "shape": {
+      "id": "bombe"
+    },
+    "rangement": {
+      "id": "ceinture_d"
+    },
+    "capabilities": {
+      "detruitAuLancer": true
+    }
+  },
+  {
+    "id": "perche-a-morveux",
+    "type": "trappings",
+    "label": "Perche à morveux",
+    "accord": "feminin",
+    "hands": 2,
+    "categorie": "melee",
+    "subType": {
+      "id": "armes-d-hast"
+    },
+    "enc": 2,
+    "availability": null,
+    "reach": "Longue",
+    "loc": null,
+    "pa": null,
+    "damage": {
+      "plusBF": true,
+      "flat": 4
+    },
+    "qualities": [
+      {
+        "id": "assommante"
+      },
+      {
+        "id": "defensive"
+      },
+      {
+        "id": "immobilisante"
+      }
+    ],
+    "desc": "bâton de combat doté de l'Atout *Immobilisante*",
+    "price": null,
+    "source": {
+      "book": "empire-en-ruine",
+      "page": 142,
+      "note": "bâton de combat : LDB 62 l.23"
+    },
+    "shape": {
+      "id": "baton"
+    },
+    "rangement": {
+      "id": "dos"
+    }
+  },
+  {
+    "id": "fleche-a-plumes-bleues",
+    "type": "trappings",
+    "label": "Flèche à plumes bleues",
+    "accord": "feminin",
+    "categorie": "ammunition",
+    "subType": {
+      "id": "arc"
+    },
+    "enc": 0,
+    "availability": null,
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [
+      {
+        "id": "empaleuse"
+      }
+    ],
+    "desc": "Ces objets sont tous imprégnés d'une signification rituelle pour l'invocation d'un démon et s'ils sont présents lorsque Sheerargetru est invoqué, ils affectent l'invocation des manières suivantes :\n\n| Objet présent | Puissance |\n| --- | --- |\n| Flèches empennées de plumes d’un seigneur du changement | +2 |",
+    "price": null,
+    "source": {
+      "book": "empire-en-ruine-compagnon",
+      "page": 58
+    }
+  },
+  {
+    "id": "carreau-a-plumes-bleues",
+    "type": "trappings",
+    "label": "Carreau à plumes bleues",
+    "accord": "masculin",
+    "categorie": "ammunition",
+    "subType": {
+      "id": "arbalete"
+    },
+    "enc": 0,
+    "availability": null,
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [
+      {
+        "id": "empaleuse"
+      }
+    ],
+    "desc": "Ces objets sont tous imprégnés d'une signification rituelle pour l'invocation d'un démon et s'ils sont présents lorsque Sheerargetru est invoqué, ils affectent l'invocation des manières suivantes :\n\n| Objet présent | Puissance |\n| --- | --- |\n| Flèches empennées de plumes d’un seigneur du changement | +2 |",
+    "price": null,
+    "source": {
+      "book": "empire-en-ruine-compagnon",
+      "page": 58
+    }
+  },
+  {
+    "id": "sceau-d-argent",
+    "type": "trappings",
+    "label": "Sceau d'argent",
+    "accord": "masculin",
+    "categorie": "trapping",
+    "subType": {
+      "id": "vetements-et-accessoires"
+    },
+    "availability": null,
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "desc": "Le porteur du sceau bénéficie des Traits de créature suivants : Protection 8+ et Résistance à la Magie 2.",
+    "passive": [
+      {
+        "op": "grantTrait",
+        "trait": {
+          "id": "protection",
+          "value": 8
+        }
+      },
+      {
+        "op": "grantTrait",
+        "trait": {
+          "id": "resistance-a-la-magie",
+          "value": 2
+        }
+      }
+    ],
+    "price": null,
+    "source": {
+      "book": "empire-en-ruine",
+      "page": 27
+    }
+  },
+  {
+    "id": "amulette-de-jade",
+    "type": "trappings",
+    "label": "Amulette de jade",
+    "accord": "feminin",
+    "categorie": "trapping",
+    "subType": {
+      "id": "vetements-et-accessoires"
+    },
+    "availability": null,
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "desc": "accordant le Trait de créature Régénération au porteur",
+    "passive": [
+      {
+        "op": "grantTrait",
+        "trait": {
+          "id": "regeneration"
+        }
+      }
+    ],
+    "price": null,
+    "source": {
+      "book": "empire-en-ruine",
+      "page": 23
+    },
+    "alsoIn": [
+      {
+        "book": "empire-en-ruine-compagnon",
+        "page": 53
+      }
+    ],
+    "shape": {
+      "id": "amulette"
+    },
+    "rangement": {
+      "id": "ceinture_avant"
+    }
+  },
+  {
+    "id": "griffon-de-jade",
+    "type": "trappings",
+    "label": "Griffon de jade",
+    "accord": "masculin",
+    "categorie": "trapping",
+    "subType": {
+      "id": "vetements-et-accessoires"
+    },
+    "availability": null,
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "desc": "accorde le Trait de créature Régénération à celui qui la porte.",
+    "passive": [
+      {
+        "op": "grantTrait",
+        "trait": {
+          "id": "regeneration"
+        }
+      }
+    ],
+    "price": null,
+    "source": {
+      "book": "empire-en-ruine",
+      "page": 25
+    },
+    "shape": {
+      "id": "amulette"
+    },
+    "rangement": {
+      "id": "ceinture_avant"
+    }
+  },
+  {
+    "id": "baton-de-commandement",
+    "type": "trappings",
+    "label": "Bâton de commandement",
+    "accord": "masculin",
+    "categorie": "trapping",
+    "subType": {
+      "id": "possessions-diverses"
+    },
+    "availability": null,
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "desc": "quand il porte le bâton de commandement, le Grand Théogoniste bénéficie d'une Bénédiction de Puissance permanente (ajoutez +10 à sa F).",
+    "passive": [
+      {
+        "op": "charMod",
+        "characteristic": "force",
+        "mod": 10
+      }
+    ],
+    "price": null,
+    "source": {
+      "book": "empire-en-ruine",
+      "page": 25
+    }
+  },
+  {
+    "id": "pendentif-des-todbringer",
+    "type": "trappings",
+    "label": "Pendentif des Todbringer",
+    "accord": "masculin",
+    "categorie": "trapping",
+    "subType": {
+      "id": "vetements-et-accessoires"
+    },
+    "availability": null,
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "desc": "Il lui confère l'équivalent de 3 PA à toutes les Localisations, ainsi que le Trait Résistance à la Magie 3 (aux yeux de ceux qui ignorent ses propriétés magiques, ce collier a une valeur d'au moins 25 CO, mais pour ceux qui s'en aperçoivent, sa valeur est d'au moins 250 CO).",
+    "passive": [
+      {
+        "op": "ap",
+        "amount": 3
+      },
+      {
+        "op": "grantTrait",
+        "trait": {
+          "id": "resistance-a-la-magie",
+          "value": 3
+        }
+      }
+    ],
+    "price": null,
+    "source": {
+      "book": "empire-en-ruine",
+      "page": 29
+    },
+    "shape": {
+      "id": "amulette"
+    },
+    "rangement": {
+      "id": "ceinture_avant"
+    }
+  },
+  {
+    "id": "banniere-de-carroburg",
+    "type": "trappings",
+    "label": "Bannière de Carroburg",
+    "accord": "feminin",
+    "categorie": "trapping",
+    "subType": {
+      "id": "possessions-diverses"
+    },
+    "availability": null,
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "desc": "Le porteur de cette bannière bénéficie de +1 DR sur les Tests de Commandement réussis.",
+    "passive": [
+      {
+        "op": "skillDRBonus",
+        "skill": {
+          "id": "commandement"
+        },
+        "bonus": 1
+      }
+    ],
+    "price": null,
+    "source": {
+      "book": "empire-en-ruine",
+      "page": 67
+    }
+  },
+  {
+    "id": "pendentif-predateur-proie",
+    "type": "trappings",
+    "label": "Pendentif prédateur-proie",
+    "accord": "masculin",
+    "categorie": "trapping",
+    "subType": {
+      "id": "vetements-et-accessoires"
+    },
+    "availability": null,
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "desc": "Cet objet fournit un **bonus de +20** sur les trois prochains Tests que le Personnage effectue avec l'une des Compétences suivantes : Discrétion (Rurale), Pistage, Survie en extérieur, Natation, Perception, Intuition.",
+    "price": null,
+    "source": {
+      "book": "empire-en-ruine",
+      "page": 116
+    },
+    "shape": {
+      "id": "amulette"
+    },
+    "rangement": {
+      "id": "ceinture_avant"
+    }
+  },
+  {
+    "id": "plume-du-heraut",
+    "type": "trappings",
+    "label": "Plume du héraut",
+    "accord": "feminin",
+    "categorie": "trapping",
+    "subType": {
+      "id": "possessions-diverses"
+    },
+    "availability": null,
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "desc": "La plume contient un sort *Tempête de feu de Tzeentch* à usage unique.",
+    "price": null,
+    "source": {
+      "book": "empire-en-ruine",
+      "page": 153
+    }
+  },
+  {
+    "id": "oeil-fletri-du-heraut",
+    "type": "trappings",
+    "label": "Œil flétri du héraut",
+    "accord": "masculin",
+    "categorie": "trapping",
+    "subType": {
+      "id": "possessions-diverses"
+    },
+    "availability": null,
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "desc": "L'œil flétri contient un sort *Éclair du changement* à usage unique. Si le minotaure est la cible du sort, il se dissout et se reconstitue sous la forme d'une engeance du Chaos, qui a subi le même nombre de Blessures et de Traumatismes qu'avant sa transformation.",
+    "price": null,
+    "source": {
+      "book": "empire-en-ruine",
+      "page": 153
+    }
+  },
+  {
+    "id": "griffe-du-heraut",
+    "type": "trappings",
+    "label": "Griffe du héraut",
+    "accord": "feminin",
+    "categorie": "trapping",
+    "subType": {
+      "id": "possessions-diverses"
+    },
+    "availability": null,
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "desc": "La griffe contient un sort *Feu spirituel* à usage unique. La cible rate automatiquement son Test de **Calme** et subit la Corruption mentale Colère impie (et reçoit également l'État *En flammes* comme décrit dans les effets du sort). Tant qu'elle est en *Frénésie*, elle attaque toujours la cible la plus proche, amie ou ennemie.",
+    "price": null,
+    "source": {
+      "book": "empire-en-ruine",
+      "page": 153
+    }
+  },
+  {
+    "id": "langue-du-heraut",
+    "type": "trappings",
+    "label": "Langue du héraut",
+    "accord": "feminin",
+    "categorie": "trapping",
+    "subType": {
+      "id": "possessions-diverses"
+    },
+    "availability": null,
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "desc": "La langue contient une malédiction magique. Quand elle est activée, elle produit les effets suivants :\n\n**Portée :** (Intelligence) mètres\n\n**Cible :** ZdE de 9 mètres\n\n**Durée :** Instantané\n\n**Effet :** chacune des horreurs roses présentes dans la ZdE sont instantanément tuées et remplacées par deux horreurs bleues.",
+    "price": null,
+    "source": {
+      "book": "empire-en-ruine",
+      "page": 153
+    }
+  },
+  {
+    "id": "relique-sacree",
+    "type": "trappings",
+    "label": "Relique sacrée",
+    "accord": "feminin",
+    "categorie": "trapping",
+    "subType": {
+      "id": "possessions-diverses"
+    },
+    "availability": null,
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "desc": "Un Personnage qui prend un os ou un fragment du marteau de guerre comme relique sacrée peut immédiatement restaurer toute sa Chance et toute sa Détermination, et pourra dépenser le pouvoir de sa relique pour éviter de dépenser un Point de Destin ou de Résilience. Chaque Joueur ne peut gagner ce pouvoir qu'une fois, même s'il a pris plus d'une relique. Pour bénéficier de ce bonus, les Personnages doivent agir avec toute la révérence appropriée ; s'ils manquent de respect à la dépouille ou jettent la relique plus tard, le bonus est perdu.",
+    "price": null,
+    "source": {
+      "book": "empire-en-ruine",
+      "page": 149
+    }
+  },
+  {
+    "id": "crane-d-englebrecht-le-sage",
+    "type": "trappings",
+    "label": "Crâne d'Englebrecht le Sage",
+    "accord": "masculin",
+    "categorie": "trapping",
+    "subType": {
+      "id": "possessions-diverses"
+    },
+    "availability": null,
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "desc": "Quiconque possède ce crâne est immunisé contre l'État *En flammes*.",
+    "price": null,
+    "source": {
+      "book": "empire-en-ruine-compagnon",
+      "page": 7
+    }
+  },
+  {
+    "id": "tete-de-la-hache-de-margritte",
+    "type": "trappings",
+    "label": "Tête de la hache de Margritte",
+    "accord": "feminin",
+    "categorie": "trapping",
+    "subType": {
+      "id": "possessions-diverses"
+    },
+    "availability": null,
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "desc": "Quiconque porte ne serait-ce qu'un morceau de la hache de Margritte ajoute +1 aux Dégâts de toute hache qu'il manie.",
+    "price": null,
+    "source": {
+      "book": "empire-en-ruine-compagnon",
+      "page": 7
+    }
+  },
+  {
+    "id": "fragment-de-l-illustre-pierre",
+    "type": "trappings",
+    "label": "Fragment de l'Illustre pierre",
+    "accord": "masculin",
+    "categorie": "trapping",
+    "subType": {
+      "id": "possessions-diverses"
+    },
+    "availability": null,
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "desc": "Ce morceau d'obsidienne noir n'a aucun pouvoir propre, mais s'il est rapporté au sanctuaire par un suivant de Sigmar ou d'Ulric, cette personne peut retirer tous les Points de Péché qu'elle avait accumulés à ce moment précis. Si elle n'a pas de Points de Péché, elle peut ajouter le Talent Béni à sa Carrière actuelle à la place.",
+    "price": null,
+    "source": {
+      "book": "empire-en-ruine-compagnon",
+      "page": 7
+    }
+  },
+  {
+    "id": "medaille-magique",
+    "type": "trappings",
+    "label": "Médaille magique",
+    "accord": "feminin",
+    "categorie": "trapping",
+    "subType": {
+      "id": "vetements-et-accessoires"
+    },
+    "availability": null,
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "desc": "La médaille est en fait un artefact magique qui attire les Vents de Magie et ajoute +1 DR à tous les Tests de Focalisation réussis par celui qui la porte.\n\nCes objets sont tous imprégnés d'une signification rituelle pour l'invocation d'un démon et s'ils sont présents lorsque Sheerargetru est invoqué, ils affectent l'invocation des manières suivantes :\n\n| Objet présent | Puissance |\n| --- | --- |\n| Médaillon magique | +2 |",
+    "passive": [
+      {
+        "op": "skillDRBonus",
+        "skill": {
+          "id": "focalisation"
+        },
+        "bonus": 1
+      }
+    ],
+    "price": {
+      "gold": 2,
+      "silver": 0,
+      "brass": 0
+    },
+    "valeurDeRevente": true,
+    "source": {
+      "book": "empire-en-ruine-compagnon",
+      "page": 58
+    }
+  },
+  {
+    "id": "pierre-a-spirale",
+    "type": "trappings",
+    "label": "Pierre à spirale",
+    "accord": "feminin",
+    "categorie": "trapping",
+    "subType": {
+      "id": "possessions-diverses"
+    },
+    "availability": null,
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "desc": "le Personnage qui la porte bénéficie d'un Point de Chance supplémentaire par séance de jeu jusqu'à la manifestation de Sheerargetru.\n\nCes objets sont tous imprégnés d'une signification rituelle pour l'invocation d'un démon et s'ils sont présents lorsque Sheerargetru est invoqué, ils affectent l'invocation des manières suivantes :\n\n| Objet présent | Puissance |\n| --- | --- |\n| Signe porte-bonheur de la spirale mystique | +1 |",
+    "passive": [
+      {
+        "op": "attrMod",
+        "attr": "fortune",
+        "mod": 1
+      }
+    ],
+    "price": null,
+    "source": {
+      "book": "empire-en-ruine-compagnon",
+      "page": 58
+    }
+  },
+  {
+    "id": "fiole-d-ichor-demoniaque",
+    "type": "trappings",
+    "label": "Fiole d'ichor démoniaque",
+    "accord": "feminin",
+    "categorie": "trapping",
+    "subType": {
+      "id": "drogues-et-poisons"
+    },
+    "availability": null,
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "desc": "Ces objets sont tous imprégnés d'une signification rituelle pour l'invocation d'un démon et s'ils sont présents lorsque Sheerargetru est invoqué, ils affectent l'invocation des manières suivantes :\n\n| Objet présent | Puissance |\n| --- | --- |\n| Fiole d’ichor démoniaque | +1 |",
+    "price": null,
+    "source": {
+      "book": "empire-en-ruine-compagnon",
+      "page": 58
+    },
+    "shape": {
+      "id": "fiole"
+    }
+  },
+  {
+    "id": "amulette-de-scarabee",
+    "type": "trappings",
+    "label": "Amulette de scarabée",
+    "accord": "feminin",
+    "categorie": "trapping",
+    "subType": {
+      "id": "vetements-et-accessoires"
+    },
+    "availability": null,
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "desc": "À sa mort, le scarabée libère son esprit sous forme de fantôme et tombe en poussière ce faisant",
+    "price": null,
+    "source": {
+      "book": "empire-en-ruine-compagnon",
+      "page": 115
+    },
+    "shape": {
+      "id": "amulette"
+    },
+    "rangement": {
+      "id": "ceinture_avant"
+    }
+  },
+  {
+    "id": "potion-du-don-de-shallya",
+    "type": "trappings",
+    "label": "Potion du Don de Shallya",
+    "accord": "feminin",
+    "categorie": "trapping",
+    "subType": {
+      "id": "herbes-et-potions"
+    },
+    "availability": null,
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "desc": "Boire une dose de la potion guérit 1d10 Blessures. Le flacon contient quatre doses.",
+    "consumable": {
+      "kind": "effet",
+      "effet": {
+        "type": "ops",
+        "ops": [
+          {
+            "op": "heal",
+            "amount": {
+              "dice": {
+                "n": 1,
+                "sides": 10
+              }
+            }
+          }
+        ]
+      }
+    },
+    "price": null,
+    "source": {
+      "book": "empire-en-ruine",
+      "page": 149
+    },
+    "shape": {
+      "id": "fiole"
+    }
+  },
+  {
+    "id": "huile-sainte-de-morr",
+    "type": "trappings",
+    "label": "Huile sainte de Morr",
+    "accord": "feminin",
+    "categorie": "trapping",
+    "subType": {
+      "id": "herbes-et-potions"
+    },
+    "availability": null,
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "desc": "Même si les prêtres de Morr l'appellent avec révérence l'huile sainte de Morr, la plupart des gens qui ont dû utiliser cette teinture chatoyante pour affronter les morts-vivants l'appellent l'antifantôme ou juste le « jus ». Les esprits, les spectres, les fantômes, les banshees et les autres morts-vivants éthérés qui ne pourraient normalement être blessés que par des armes magiques peuvent être touchés par une arme enduite d'antifantôme. Une application dure une heure dans des conditions idéales, mais peut se détacher de la lame plus rapidement s'il pleut beaucoup ou si la lame est plongée dans de l'eau. De plus, si l'arme est utilisée pour blesser une créature vivante alors qu'elle est enduite d'antifantôme, l'effet de l'huile se dissipe instantanément, car la mêler à du sang vivant la rend inactive.\n\nL'antifantôme n'est jamais vendu, mais seulement créé en cas de besoin par des prêtres de Morr dévots. Pour cela, ils doivent disposer d'ingrédients valant 3 couronnes d'or et passer une nuit à prier fiévreusement. L'antifantôme peut être stocké pendant un an avant de perdre son efficacité.",
+    "price": null,
+    "source": {
+      "book": "empire-en-ruine-compagnon",
+      "page": 111
+    },
+    "shape": {
+      "id": "fiole"
+    }
+  },
+  {
+    "id": "purge-de-taal",
+    "type": "trappings",
+    "label": "Purge de Taal",
+    "accord": "feminin",
+    "categorie": "trapping",
+    "subType": {
+      "id": "drogues-et-poisons"
+    },
+    "availability": null,
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "desc": "Quiconque ingère cette pâte immonde doit réussir un Test de **Résistance Difficile (–20)** sous peine de subir un État *Empoisonné*, et de devoir vider ses entrailles au moins une fois toutes les dix minutes.",
+    "consumable": {
+      "kind": "test",
+      "test": {
+        "characteristic": "endurance",
+        "skill": {
+          "id": "resistance"
+        },
+        "difficulty": "difficile",
+        "gate": {
+          "kind": "not",
+          "of": {
+            "kind": "has",
+            "who": "target",
+            "what": "immunity",
+            "ref": {
+              "id": "poison"
+            }
+          }
+        },
+        "menace": "poison",
+        "label": "Purge de Taal"
+      },
+      "reussite": {
+        "kind": "sequence",
+        "etapes": []
+      },
+      "echec": {
+        "kind": "effet",
+        "effet": {
+          "type": "ops",
+          "ops": [
+            {
+              "op": "condition",
+              "id": {
+                "id": "empoisonne"
+              },
+              "value": 1
+            }
+          ]
+        }
+      }
+    },
+    "price": null,
+    "source": {
+      "book": "empire-en-ruine-compagnon",
+      "page": 75
+    }
+  },
+  {
+    "id": "amanite-mauve",
+    "type": "trappings",
+    "label": "Amanite mauve",
+    "accord": "feminin",
+    "categorie": "trapping",
+    "subType": {
+      "id": "drogues-et-poisons"
+    },
+    "availability": null,
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "desc": "1d10 Rounds après avoir consommé une amanite mauve, le Personnage doit effectuer un Test comme s'il avait consommé un morceau de mystracine. S'il succombe à la drogue, sa vue se brouille et il voit des motifs colorés tourbillonner autour de lui, qui rappellent les peintures de Glouss'crach'. Des silhouettes vagues, ressemblant presque à des formes de vie, nagent dans l'air. Progressivement, le Personnage se met à avoir des visions vivaces.",
+    "price": null,
+    "source": {
+      "book": "empire-en-ruine-compagnon",
+      "page": 31
     }
   }
 ]

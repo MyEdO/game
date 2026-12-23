@@ -12,7 +12,8 @@
   "objets": [],
   "etats": [],
   "ambitions": [],
-  "documents": []
+  "documents": [],
+  "clotures": []
  },
  "scenes": [
   {
@@ -57236,7 +57237,7 @@
      {
       "id": "magasin-de-reiniger",
       "kind": {
-       "id": "boutique"
+       "id": "uniformes"
       },
       "label": "Le Magasin de Vêtements de Reiniger"
      },
@@ -57356,7 +57357,7 @@
      {
       "id": "charcuterie-de-satrioli",
       "kind": {
-       "id": "boutique"
+       "id": "charcuterie"
       },
       "label": "La Charcuterie de Satrioli"
      },
@@ -57387,18 +57388,27 @@
      "x": 44.3,
      "y": 42.2
     },
-    "taille": 2,
+    "taille": 3,
+    "richesse": 4,
+    "market": {
+     "produits": [
+      "armement",
+      "commerce-terre",
+      "metal"
+     ]
+    },
+    "amarrage": "cale-seche",
     "motif": "lieu/port",
     "scene": {
      "id": "rencontre-teubrucke"
     },
     "services": [
      {
-      "id": "quais",
+      "id": "pains-de-voyage",
       "kind": {
-       "id": "port"
+       "id": "boulangerie"
       },
-      "label": "Les quais"
+      "label": "Pains de voyage"
      },
      {
       "id": "guilde-des-bateliers",
@@ -57436,7 +57446,7 @@
      {
       "id": "constructeurs-de-bateaux",
       "kind": {
-       "id": "chantier"
+       "id": "boutique"
       },
       "label": "La Guilde des Constructeurs de Bateaux et des Accastilleurs"
      },
@@ -57457,7 +57467,7 @@
      {
       "id": "strohmann-markt",
       "kind": {
-       "id": "marche"
+       "id": "etals-de-marche"
       },
       "label": "Le Strohmann Markt"
      },
@@ -57614,7 +57624,7 @@
      {
       "id": "nordwander-et-fils",
       "kind": {
-       "id": "boutique"
+       "id": "fournitures-d-expedition"
       },
       "label": "Les Fournitures d’Expédition Nordwander & Fils"
      }
@@ -57637,6 +57647,13 @@
      "id": "rencontre-marktplatz"
     },
     "services": [
+     {
+      "id": "marktplatz",
+      "kind": {
+       "id": "etals-de-marche"
+      },
+      "label": "La Marktplatz"
+     },
      {
       "id": "grand-temple-de-sigmar",
       "kind": {
@@ -57775,15 +57792,7 @@
     "region": {
      "id": "ubersreik"
     },
-    "presenceDuGuet": 1,
-    "richesse": 4,
-    "market": {
-     "produits": [
-      "armement",
-      "commerce-terre",
-      "metal"
-     ]
-    }
+    "presenceDuGuet": 1
    },
    {
     "id": "marchands",
@@ -57808,7 +57817,7 @@
      {
       "id": "bourse-aux-grains",
       "kind": {
-       "id": "marche"
+       "id": "marche-couvert"
       },
       "label": "La Bourse aux Grains de Furlisdottir"
      },
@@ -57836,7 +57845,7 @@
      {
       "id": "boulangerie-des-deux-soeurs",
       "kind": {
-       "id": "boutique"
+       "id": "boulangerie"
       },
       "label": "La Boulangerie des Deux Sœurs"
      },
@@ -57942,7 +57951,7 @@
      {
       "id": "luigi-et-salvatore",
       "kind": {
-       "id": "boutique"
+       "id": "magasin-de-luxe"
       },
       "label": "Le Magasin Luigi & Salvatore"
      },
@@ -57956,7 +57965,7 @@
      {
       "id": "chez-madame-beaumarteau",
       "kind": {
-       "id": "boutique"
+       "id": "costumier"
       },
       "label": "Chez Madame Beaumarteau"
      },
@@ -58246,7 +58255,7 @@
     "id": "halheim",
     "label": "Halheim",
     "pos": {
-     "x": 60.0,
+     "x": 60,
      "y": 61.33
     },
     "taille": 1,
@@ -58709,10 +58718,10 @@
     },
     "presenceDuGuet": 0,
     "prose": "Le graf Sigismund, qui dirigeait autrefois tout le duché d’Ubersreik, est dorénavant réfugié, considérablement diminué, dans le château de Neufaljung. Il est prompt à la colère et c’est un homme difficile à apprécier, mais il est réputé diriger de façon ferme et juste.",
-    "source": {
+    "adapteDe": {
      "book": "boite-d-initiation",
      "page": 58,
-     "note": "livre d’Ubersreik, « La province d’Ubersreik »"
+     "note": "WH4_FR_BI_Livre_Ubersreik 06 l.67"
     }
    },
    {
@@ -58740,7 +58749,7 @@
     "id": "buttes-de-vongal",
     "label": "L’Enfant de l’Ambre, aux Buttes de Vongal",
     "pos": {
-     "x": 37.0,
+     "x": 37,
      "y": 45.9
     },
     "motif": "lieu/auberge",
@@ -58991,10 +59000,10 @@
      "id": "duche-de-karstadt"
     },
     "prose": "Mais il aime sa famille, et a récemment fait don du château d’Ulmeturn à sa nièce Ludmilla comme cadeau de mariage, célébrant ainsi son union avec Rickard Aschaffenberg, dans un geste que Kisaiya estime irréfléchi et dispendieux.",
-    "source": {
+    "adapteDe": {
      "book": "boite-d-initiation",
      "page": 59,
-     "note": "livre d’Ubersreik, « La province d’Ubersreik »"
+     "note": "WH4_FR_BI_Livre_Ubersreik 06 l.78"
     }
    },
    {
@@ -59223,10 +59232,10 @@
      "id": "duche-de-grauwerk"
     },
     "prose": "Le graf Steirlich dirige lui-même les deux provinces, bien qu’il ait de nombreux vassaux. Comme son manoir, il doit son nom à l’un de ses illustres ancêtres. C’est un homme volontaire et déterminé, qui chevauche régulièrement sur ses terres, y chassant les bandits, les animaux et les oiseaux sauvages avec le même enthousiasme.",
-    "source": {
+    "adapteDe": {
      "book": "boite-d-initiation",
      "page": 59,
-     "note": "livre d’Ubersreik, « La province d’Ubersreik »"
+     "note": "WH4_FR_BI_Livre_Ubersreik 06 l.78"
     }
    },
    {
@@ -59476,10 +59485,10 @@
     },
     "presenceDuGuet": 0,
     "prose": "La richesse du duché provient en très grande partie des gisements de minerai pour le commerce, et de la rivière Teufel pour la pêche. De nombreux nautoniers (guides de rivières), exercent leur métier dans la ville d’Aschaffen, et aident les péniches à naviguer dans les eaux traîtresses jusqu’à Auerswald.",
-    "source": {
+    "adapteDe": {
      "book": "boite-d-initiation",
      "page": 57,
-     "note": "livre d’Ubersreik, « La province d’Ubersreik »"
+     "note": "WH4_FR_BI_Livre_Ubersreik 06 l.52"
     }
    },
    {
@@ -59582,10 +59591,10 @@
      "id": "duche-d-aschaffenberg"
     },
     "prose": "Le monastère de la Griffe Rouge abrite un ordre de moines et de prêtres guerriers qui consacrent leurs vies à Ulric.",
-    "source": {
+    "adapteDe": {
      "book": "boite-d-initiation",
      "page": 57,
-     "note": "livre d’Ubersreik, « La province d’Ubersreik »"
+     "note": "WH4_FR_BI_Livre_Ubersreik 06 l.56"
     }
    },
    {
@@ -59622,10 +59631,10 @@
      "id": "duche-d-aschaffenberg"
     },
     "prose": "Le plus haut sommet des collines de Blitzfelsen, le Taubeberg, à la bordure nord-est du duché, est envahi de gobelins de la tribu de la Mort Rampante.",
-    "source": {
+    "adapteDe": {
      "book": "boite-d-initiation",
      "page": 57,
-     "note": "livre d’Ubersreik, « La province d’Ubersreik »"
+     "note": "WH4_FR_BI_Livre_Ubersreik 06 l.52"
     }
    },
    {
@@ -59725,10 +59734,10 @@
     },
     "presenceDuGuet": 0,
     "prose": "La baronnie de Graustadt est également dirigée par les Jungfreud, mais se retrouve aujourd’hui isolée, car elle n’est plus reliée à Roche Noire par des terres leur appartenant. Pour compenser cette situation, Rudolf Trocheim, le plus fin stratège des Jungfreud, en a été nommé intendant et trois régiments lui ont été accordés pour défendre la province.",
-    "source": {
+    "adapteDe": {
      "book": "boite-d-initiation",
      "page": 58,
-     "note": "livre d’Ubersreik, « La province d’Ubersreik »"
+     "note": "WH4_FR_BI_Livre_Ubersreik 06 l.65"
     }
    },
    {
@@ -59937,10 +59946,10 @@
      "id": "val-de-la-veuve"
     },
     "prose": "L’empereur Karl Franz a été si impressionné par sa bravoure qu’il l’a élevé au rang de noble et lui a accordé un titre, ainsi que la Tour Höhewacht pour y siéger.",
-    "source": {
+    "adapteDe": {
      "book": "boite-d-initiation",
      "page": 57,
-     "note": "livre d’Ubersreik, « La province d’Ubersreik »"
+     "note": "WH4_FR_BI_Livre_Ubersreik 06 l.45"
     }
    },
    {
@@ -60008,7 +60017,7 @@
     "label": "La Tour des Vents",
     "pos": {
      "x": 41.19,
-     "y": 75.0
+     "y": 75
     },
     "motif": "lieu/tour",
     "scene": {
@@ -60032,10 +60041,10 @@
      "id": "val-de-la-veuve"
     },
     "prose": "La Tour des Vents se dresse en haut du val de la Veuve, près de la crête de Frugelhorn. Le Collège de Magie Céleste est chargé de s’occuper de cette tour élancée. À l’heure actuelle, Sibylle Hagerdorn, un Seigneur Sorcier reconnu pour ses pouvoirs de prémonition, y vit.",
-    "source": {
+    "adapteDe": {
      "book": "boite-d-initiation",
      "page": 57,
-     "note": "livre d’Ubersreik, « La province d’Ubersreik »"
+     "note": "WH4_FR_BI_Livre_Ubersreik 06 l.49"
     }
    },
    {
@@ -60053,10 +60062,10 @@
      "id": "val-de-la-veuve"
     },
     "prose": "Les anciens dirigeants du Val, les Saal, ont été exterminés il y a des décennies, lorsque les peaux-vertes ont rasé leur château.",
-    "source": {
+    "adapteDe": {
      "book": "boite-d-initiation",
      "page": 57,
-     "note": "livre d’Ubersreik, « La province d’Ubersreik »"
+     "note": "WH4_FR_BI_Livre_Ubersreik 06 l.45"
     }
    },
    {
@@ -60104,10 +60113,10 @@
      "id": "baronnie-de-teufeltal"
     },
     "prose": "Schluesselschloss est le siège du pouvoir du baron. Ce château en ruine a été érigé au sommet d’une île rocailleuse au milieu de la Teufel. Il contrôle la Passe de la Dame grise depuis l’une des extrémités de l’île, à l’endroit où la route pénètre dans Schluesselschlossschlucht, une gorge escarpée célèbre pour ses chutes d’eau rougeâtre.",
-    "source": {
+    "adapteDe": {
      "book": "boite-d-initiation",
      "page": 56,
-     "note": "livre d’Ubersreik, « La province d’Ubersreik »"
+     "note": "WH4_FR_BI_Livre_Ubersreik 06 l.34"
     }
    },
    {
@@ -60115,7 +60124,7 @@
     "label": "Tallerhoff",
     "pos": {
      "x": 36.56,
-     "y": 71.0
+     "y": 71
     },
     "taille": 1,
     "richesse": 2,
@@ -60182,10 +60191,10 @@
      "id": "baronnie-de-teufeltal"
     },
     "prose": "Le Temple du Loup Gris héberge une secte de Chevaliers du Loup Blanc, les Templiers d’Ulric, le dieu de la Guerre, qui n’accepte que les nobles. Ils effectuent des patrouilles dans le col de la Dame grise, escortant de riches caravanes ou des nobles influents.",
-    "source": {
+    "adapteDe": {
      "book": "boite-d-initiation",
      "page": 56,
-     "note": "livre d’Ubersreik, « La province d’Ubersreik »"
+     "note": "WH4_FR_BI_Livre_Ubersreik 06 l.38"
     }
    },
    {
@@ -60208,10 +60217,10 @@
      "id": "baronnie-de-teufeltal"
     },
     "prose": "Philline et Élodie de Blanc dirigent, haut dans les montagnes, une école de jeunes filles unique en son genre. Philline est une institutrice raffinée, très préoccupée par l’étiquette et la bienséance. Sa femme, Élodie, vénère Myrmidia, et s’assure que les filles reçoivent une éducation martiale.",
-    "source": {
+    "adapteDe": {
      "book": "boite-d-initiation",
      "page": 56,
-     "note": "livre d’Ubersreik, « La province d’Ubersreik »"
+     "note": "WH4_FR_BI_Livre_Ubersreik 06 l.40"
     }
    },
    {
@@ -60262,7 +60271,7 @@
     "id": "teuquelle",
     "label": "Teuquelle",
     "pos": {
-     "x": 23.0,
+     "x": 23,
      "y": 71.09
     },
     "taille": 1,
@@ -60288,10 +60297,10 @@
      "id": "marche-de-la-dame-grise"
     },
     "prose": "Le seul autre village est Teuquelle, un village glacé lourdement défendu par des canons et des mortiers.",
-    "source": {
+    "adapteDe": {
      "book": "boite-d-initiation",
      "page": 59,
-     "note": "livre d’Ubersreik, « La province d’Ubersreik »"
+     "note": "WH4_FR_BI_Livre_Ubersreik 06 l.85"
     }
    },
    {
@@ -60339,10 +60348,10 @@
      "id": "marche-de-la-dame-grise"
     },
     "prose": "Graumarkschlosse, le plus grand château du fief, s’élève en haut des falaises au nord de la route menant au col. L’entrée se fait par l’intermédiaire d’un ascenseur complexe alimenté par de la vapeur.",
-    "source": {
+    "adapteDe": {
      "book": "boite-d-initiation",
      "page": 59,
-     "note": "livre d’Ubersreik, « La province d’Ubersreik »"
+     "note": "WH4_FR_BI_Livre_Ubersreik 06 l.85"
     }
    }
   ],
@@ -60847,7 +60856,7 @@
     ],
     "provenances": {
      "km": {
-      "maison": "mesuré le long du tracé relevé sur la carte du duché des aides de jeu de la Boîte d’initiation, à l’échelle des distances du texte (AU1 10 l.340), MyEdO/game#7553"
+      "maison": "mesuré le long du tracé relevé sur la carte du duché des aides de jeu de la Boîte d’initiation, à l’échelle des distances du texte (AU1 10 l.339), MyEdO/game#7553"
      }
     },
     "ambush": {
@@ -60874,7 +60883,7 @@
     ],
     "provenances": {
      "km": {
-      "maison": "mesuré le long du tracé relevé sur la carte du duché des aides de jeu de la Boîte d’initiation, à l’échelle des distances du texte (AU1 10 l.340), MyEdO/game#7553"
+      "maison": "mesuré le long du tracé relevé sur la carte du duché des aides de jeu de la Boîte d’initiation, à l’échelle des distances du texte (AU1 10 l.339), MyEdO/game#7553"
      }
     },
     "ambush": {
@@ -60901,7 +60910,7 @@
     ],
     "provenances": {
      "km": {
-      "maison": "mesuré le long du tracé relevé sur la carte du duché des aides de jeu de la Boîte d’initiation, à l’échelle des distances du texte (AU1 10 l.340), MyEdO/game#7553"
+      "maison": "mesuré le long du tracé relevé sur la carte du duché des aides de jeu de la Boîte d’initiation, à l’échelle des distances du texte (AU1 10 l.339), MyEdO/game#7553"
      }
     },
     "ambush": {
@@ -60922,13 +60931,13 @@
     "b": {
      "id": "pavillon-de-grunewald"
     },
-    "km": 10.0,
+    "km": 10,
     "modes": [
      "pied"
     ],
     "provenances": {
      "km": {
-      "maison": "mesuré le long du tracé relevé sur la carte du duché des aides de jeu de la Boîte d’initiation, à l’échelle des distances du texte (AU1 10 l.340), MyEdO/game#7553"
+      "maison": "mesuré le long du tracé relevé sur la carte du duché des aides de jeu de la Boîte d’initiation, à l’échelle des distances du texte (AU1 10 l.339), MyEdO/game#7553"
      }
     },
     "ambush": {
@@ -60955,7 +60964,7 @@
     ],
     "provenances": {
      "km": {
-      "maison": "mesuré le long du tracé relevé sur la carte du duché des aides de jeu de la Boîte d’initiation, à l’échelle des distances du texte (AU1 10 l.340), MyEdO/game#7553"
+      "maison": "mesuré le long du tracé relevé sur la carte du duché des aides de jeu de la Boîte d’initiation, à l’échelle des distances du texte (AU1 10 l.339), MyEdO/game#7553"
      }
     },
     "ambush": {
@@ -60982,7 +60991,7 @@
     ],
     "provenances": {
      "km": {
-      "maison": "mesuré le long du tracé relevé sur la carte du duché des aides de jeu de la Boîte d’initiation, à l’échelle des distances du texte (AU1 10 l.340), MyEdO/game#7553"
+      "maison": "mesuré le long du tracé relevé sur la carte du duché des aides de jeu de la Boîte d’initiation, à l’échelle des distances du texte (AU1 10 l.339), MyEdO/game#7553"
      }
     },
     "ambush": {
@@ -61009,7 +61018,7 @@
     ],
     "provenances": {
      "km": {
-      "maison": "mesuré le long du tracé relevé sur la carte du duché des aides de jeu de la Boîte d’initiation, à l’échelle des distances du texte (AU1 10 l.340), MyEdO/game#7553"
+      "maison": "mesuré le long du tracé relevé sur la carte du duché des aides de jeu de la Boîte d’initiation, à l’échelle des distances du texte (AU1 10 l.339), MyEdO/game#7553"
      }
     },
     "ambush": {
@@ -61036,7 +61045,7 @@
     ],
     "provenances": {
      "km": {
-      "maison": "mesuré le long du tracé relevé sur la carte du duché des aides de jeu de la Boîte d’initiation, à l’échelle des distances du texte (AU1 10 l.340), MyEdO/game#7553"
+      "maison": "mesuré le long du tracé relevé sur la carte du duché des aides de jeu de la Boîte d’initiation, à l’échelle des distances du texte (AU1 10 l.339), MyEdO/game#7553"
      }
     },
     "ambush": {
@@ -61063,7 +61072,7 @@
     ],
     "provenances": {
      "km": {
-      "maison": "mesuré le long du tracé relevé sur la carte du duché des aides de jeu de la Boîte d’initiation, à l’échelle des distances du texte (AU1 10 l.340), MyEdO/game#7553"
+      "maison": "mesuré le long du tracé relevé sur la carte du duché des aides de jeu de la Boîte d’initiation, à l’échelle des distances du texte (AU1 10 l.339), MyEdO/game#7553"
      }
     },
     "ambush": {
@@ -61090,7 +61099,7 @@
     ],
     "provenances": {
      "km": {
-      "maison": "mesuré le long du tracé relevé sur la carte du duché des aides de jeu de la Boîte d’initiation, à l’échelle des distances du texte (AU1 10 l.340), MyEdO/game#7553"
+      "maison": "mesuré le long du tracé relevé sur la carte du duché des aides de jeu de la Boîte d’initiation, à l’échelle des distances du texte (AU1 10 l.339), MyEdO/game#7553"
      }
     },
     "ambush": {
@@ -61117,7 +61126,7 @@
     ],
     "provenances": {
      "km": {
-      "maison": "mesuré le long du tracé relevé sur la carte du duché des aides de jeu de la Boîte d’initiation, à l’échelle des distances du texte (AU1 10 l.340), MyEdO/game#7553"
+      "maison": "mesuré le long du tracé relevé sur la carte du duché des aides de jeu de la Boîte d’initiation, à l’échelle des distances du texte (AU1 10 l.339), MyEdO/game#7553"
      }
     },
     "ambush": {
@@ -61144,7 +61153,7 @@
     ],
     "provenances": {
      "km": {
-      "maison": "mesuré le long du tracé relevé sur la carte du duché des aides de jeu de la Boîte d’initiation, à l’échelle des distances du texte (AU1 10 l.340), MyEdO/game#7553"
+      "maison": "mesuré le long du tracé relevé sur la carte du duché des aides de jeu de la Boîte d’initiation, à l’échelle des distances du texte (AU1 10 l.339), MyEdO/game#7553"
      }
     },
     "ambush": {
@@ -61171,7 +61180,7 @@
     ],
     "provenances": {
      "km": {
-      "maison": "mesuré le long du tracé relevé sur la carte du duché des aides de jeu de la Boîte d’initiation, à l’échelle des distances du texte (AU1 10 l.340), MyEdO/game#7553"
+      "maison": "mesuré le long du tracé relevé sur la carte du duché des aides de jeu de la Boîte d’initiation, à l’échelle des distances du texte (AU1 10 l.339), MyEdO/game#7553"
      }
     },
     "ambush": {
@@ -61198,7 +61207,7 @@
     ],
     "provenances": {
      "km": {
-      "maison": "mesuré le long du tracé relevé sur la carte du duché des aides de jeu de la Boîte d’initiation, à l’échelle des distances du texte (AU1 10 l.340), MyEdO/game#7553"
+      "maison": "mesuré le long du tracé relevé sur la carte du duché des aides de jeu de la Boîte d’initiation, à l’échelle des distances du texte (AU1 10 l.339), MyEdO/game#7553"
      }
     },
     "ambush": {
@@ -61225,7 +61234,7 @@
     ],
     "provenances": {
      "km": {
-      "maison": "mesuré le long du tracé relevé sur la carte du duché des aides de jeu de la Boîte d’initiation, à l’échelle des distances du texte (AU1 10 l.340), MyEdO/game#7553"
+      "maison": "mesuré le long du tracé relevé sur la carte du duché des aides de jeu de la Boîte d’initiation, à l’échelle des distances du texte (AU1 10 l.339), MyEdO/game#7553"
      }
     },
     "ambush": {
@@ -61252,7 +61261,7 @@
     ],
     "provenances": {
      "km": {
-      "maison": "mesuré le long du tracé relevé sur la carte du duché des aides de jeu de la Boîte d’initiation, à l’échelle des distances du texte (AU1 10 l.340), MyEdO/game#7553"
+      "maison": "mesuré le long du tracé relevé sur la carte du duché des aides de jeu de la Boîte d’initiation, à l’échelle des distances du texte (AU1 10 l.339), MyEdO/game#7553"
      }
     },
     "ambush": {
@@ -61279,7 +61288,7 @@
     ],
     "provenances": {
      "km": {
-      "maison": "mesuré le long du tracé relevé sur la carte du duché des aides de jeu de la Boîte d’initiation, à l’échelle des distances du texte (AU1 10 l.340), MyEdO/game#7553"
+      "maison": "mesuré le long du tracé relevé sur la carte du duché des aides de jeu de la Boîte d’initiation, à l’échelle des distances du texte (AU1 10 l.339), MyEdO/game#7553"
      }
     },
     "ambush": {
@@ -61306,7 +61315,7 @@
     ],
     "provenances": {
      "km": {
-      "maison": "mesuré le long du tracé relevé sur la carte du duché des aides de jeu de la Boîte d’initiation, à l’échelle des distances du texte (AU1 10 l.340), MyEdO/game#7553"
+      "maison": "mesuré le long du tracé relevé sur la carte du duché des aides de jeu de la Boîte d’initiation, à l’échelle des distances du texte (AU1 10 l.339), MyEdO/game#7553"
      }
     },
     "ambush": {
@@ -61333,7 +61342,7 @@
     ],
     "provenances": {
      "km": {
-      "maison": "mesuré le long du tracé relevé sur la carte du duché des aides de jeu de la Boîte d’initiation, à l’échelle des distances du texte (AU1 10 l.340), MyEdO/game#7553"
+      "maison": "mesuré le long du tracé relevé sur la carte du duché des aides de jeu de la Boîte d’initiation, à l’échelle des distances du texte (AU1 10 l.339), MyEdO/game#7553"
      }
     },
     "ambush": {
@@ -61360,7 +61369,7 @@
     ],
     "provenances": {
      "km": {
-      "maison": "mesuré le long du tracé relevé sur la carte du duché des aides de jeu de la Boîte d’initiation, à l’échelle des distances du texte (AU1 10 l.340), MyEdO/game#7553"
+      "maison": "mesuré le long du tracé relevé sur la carte du duché des aides de jeu de la Boîte d’initiation, à l’échelle des distances du texte (AU1 10 l.339), MyEdO/game#7553"
      }
     },
     "ambush": {
@@ -61387,7 +61396,7 @@
     ],
     "provenances": {
      "km": {
-      "maison": "mesuré le long du tracé relevé sur la carte du duché des aides de jeu de la Boîte d’initiation, à l’échelle des distances du texte (AU1 10 l.340), MyEdO/game#7553"
+      "maison": "mesuré le long du tracé relevé sur la carte du duché des aides de jeu de la Boîte d’initiation, à l’échelle des distances du texte (AU1 10 l.339), MyEdO/game#7553"
      }
     },
     "ambush": {
@@ -61414,7 +61423,7 @@
     ],
     "provenances": {
      "km": {
-      "maison": "mesuré le long du tracé relevé sur la carte du duché des aides de jeu de la Boîte d’initiation, à l’échelle des distances du texte (AU1 10 l.340), MyEdO/game#7553"
+      "maison": "mesuré le long du tracé relevé sur la carte du duché des aides de jeu de la Boîte d’initiation, à l’échelle des distances du texte (AU1 10 l.339), MyEdO/game#7553"
      }
     },
     "ambush": {
@@ -61441,7 +61450,7 @@
     ],
     "provenances": {
      "km": {
-      "maison": "mesuré le long du tracé relevé sur la carte du duché des aides de jeu de la Boîte d’initiation, à l’échelle des distances du texte (AU1 10 l.340), MyEdO/game#7553"
+      "maison": "mesuré le long du tracé relevé sur la carte du duché des aides de jeu de la Boîte d’initiation, à l’échelle des distances du texte (AU1 10 l.339), MyEdO/game#7553"
      }
     },
     "ambush": {
@@ -61468,7 +61477,7 @@
     ],
     "provenances": {
      "km": {
-      "maison": "mesuré le long du tracé relevé sur la carte du duché des aides de jeu de la Boîte d’initiation, à l’échelle des distances du texte (AU1 10 l.340), MyEdO/game#7553"
+      "maison": "mesuré le long du tracé relevé sur la carte du duché des aides de jeu de la Boîte d’initiation, à l’échelle des distances du texte (AU1 10 l.339), MyEdO/game#7553"
      }
     },
     "ambush": {
@@ -61495,7 +61504,7 @@
     ],
     "provenances": {
      "km": {
-      "maison": "mesuré le long du tracé relevé sur la carte du duché des aides de jeu de la Boîte d’initiation, à l’échelle des distances du texte (AU1 10 l.340), MyEdO/game#7553"
+      "maison": "mesuré le long du tracé relevé sur la carte du duché des aides de jeu de la Boîte d’initiation, à l’échelle des distances du texte (AU1 10 l.339), MyEdO/game#7553"
      }
     },
     "ambush": {
@@ -61522,7 +61531,7 @@
     ],
     "provenances": {
      "km": {
-      "maison": "mesuré le long du tracé relevé sur la carte du duché des aides de jeu de la Boîte d’initiation, à l’échelle des distances du texte (AU1 10 l.340), MyEdO/game#7553"
+      "maison": "mesuré le long du tracé relevé sur la carte du duché des aides de jeu de la Boîte d’initiation, à l’échelle des distances du texte (AU1 10 l.339), MyEdO/game#7553"
      }
     },
     "ambush": {
@@ -61549,7 +61558,7 @@
     ],
     "provenances": {
      "km": {
-      "maison": "mesuré le long du tracé relevé sur la carte du duché des aides de jeu de la Boîte d’initiation, à l’échelle des distances du texte (AU1 10 l.340), MyEdO/game#7553"
+      "maison": "mesuré le long du tracé relevé sur la carte du duché des aides de jeu de la Boîte d’initiation, à l’échelle des distances du texte (AU1 10 l.339), MyEdO/game#7553"
      }
     },
     "ambush": {
@@ -61576,7 +61585,7 @@
     ],
     "provenances": {
      "km": {
-      "maison": "mesuré le long du tracé relevé sur la carte du duché des aides de jeu de la Boîte d’initiation, à l’échelle des distances du texte (AU1 10 l.340), MyEdO/game#7553"
+      "maison": "mesuré le long du tracé relevé sur la carte du duché des aides de jeu de la Boîte d’initiation, à l’échelle des distances du texte (AU1 10 l.339), MyEdO/game#7553"
      }
     },
     "ambush": {
@@ -61603,7 +61612,7 @@
     ],
     "provenances": {
      "km": {
-      "maison": "mesuré le long du tracé relevé sur la carte du duché des aides de jeu de la Boîte d’initiation, à l’échelle des distances du texte (AU1 10 l.340), MyEdO/game#7553"
+      "maison": "mesuré le long du tracé relevé sur la carte du duché des aides de jeu de la Boîte d’initiation, à l’échelle des distances du texte (AU1 10 l.339), MyEdO/game#7553"
      }
     },
     "ambush": {
@@ -61630,7 +61639,7 @@
     ],
     "provenances": {
      "km": {
-      "maison": "mesuré le long du tracé relevé sur la carte du duché des aides de jeu de la Boîte d’initiation, à l’échelle des distances du texte (AU1 10 l.340), MyEdO/game#7553"
+      "maison": "mesuré le long du tracé relevé sur la carte du duché des aides de jeu de la Boîte d’initiation, à l’échelle des distances du texte (AU1 10 l.339), MyEdO/game#7553"
      }
     },
     "ambush": {
@@ -61657,7 +61666,7 @@
     ],
     "provenances": {
      "km": {
-      "maison": "mesuré le long du tracé relevé sur la carte du duché des aides de jeu de la Boîte d’initiation, à l’échelle des distances du texte (AU1 10 l.340), MyEdO/game#7553"
+      "maison": "mesuré le long du tracé relevé sur la carte du duché des aides de jeu de la Boîte d’initiation, à l’échelle des distances du texte (AU1 10 l.339), MyEdO/game#7553"
      }
     },
     "ambush": {
@@ -61684,7 +61693,7 @@
     ],
     "provenances": {
      "km": {
-      "maison": "mesuré le long du tracé relevé sur la carte du duché des aides de jeu de la Boîte d’initiation, à l’échelle des distances du texte (AU1 10 l.340), MyEdO/game#7553"
+      "maison": "mesuré le long du tracé relevé sur la carte du duché des aides de jeu de la Boîte d’initiation, à l’échelle des distances du texte (AU1 10 l.339), MyEdO/game#7553"
      }
     },
     "ambush": {
@@ -61711,7 +61720,7 @@
     ],
     "provenances": {
      "km": {
-      "maison": "mesuré le long du tracé relevé sur la carte du duché des aides de jeu de la Boîte d’initiation, à l’échelle des distances du texte (AU1 10 l.340), MyEdO/game#7553"
+      "maison": "mesuré le long du tracé relevé sur la carte du duché des aides de jeu de la Boîte d’initiation, à l’échelle des distances du texte (AU1 10 l.339), MyEdO/game#7553"
      }
     },
     "ambush": {
@@ -61738,7 +61747,7 @@
     ],
     "provenances": {
      "km": {
-      "maison": "mesuré le long du tracé relevé sur la carte du duché des aides de jeu de la Boîte d’initiation, à l’échelle des distances du texte (AU1 10 l.340), MyEdO/game#7553"
+      "maison": "mesuré le long du tracé relevé sur la carte du duché des aides de jeu de la Boîte d’initiation, à l’échelle des distances du texte (AU1 10 l.339), MyEdO/game#7553"
      }
     },
     "ambush": {
@@ -61765,7 +61774,7 @@
     ],
     "provenances": {
      "km": {
-      "maison": "mesuré le long du tracé relevé sur la carte du duché des aides de jeu de la Boîte d’initiation, à l’échelle des distances du texte (AU1 10 l.340), MyEdO/game#7553"
+      "maison": "mesuré le long du tracé relevé sur la carte du duché des aides de jeu de la Boîte d’initiation, à l’échelle des distances du texte (AU1 10 l.339), MyEdO/game#7553"
      }
     },
     "ambush": {
@@ -61792,7 +61801,7 @@
     ],
     "provenances": {
      "km": {
-      "maison": "mesuré le long du tracé relevé sur la carte du duché des aides de jeu de la Boîte d’initiation, à l’échelle des distances du texte (AU1 10 l.340), MyEdO/game#7553"
+      "maison": "mesuré le long du tracé relevé sur la carte du duché des aides de jeu de la Boîte d’initiation, à l’échelle des distances du texte (AU1 10 l.339), MyEdO/game#7553"
      }
     },
     "ambush": {
@@ -61819,7 +61828,7 @@
     ],
     "provenances": {
      "km": {
-      "maison": "mesuré le long du tracé relevé sur la carte du duché des aides de jeu de la Boîte d’initiation, à l’échelle des distances du texte (AU1 10 l.340), MyEdO/game#7553"
+      "maison": "mesuré le long du tracé relevé sur la carte du duché des aides de jeu de la Boîte d’initiation, à l’échelle des distances du texte (AU1 10 l.339), MyEdO/game#7553"
      }
     },
     "ambush": {
@@ -61846,7 +61855,7 @@
     ],
     "provenances": {
      "km": {
-      "maison": "mesuré le long du tracé relevé sur la carte du duché des aides de jeu de la Boîte d’initiation, à l’échelle des distances du texte (AU1 10 l.340), MyEdO/game#7553"
+      "maison": "mesuré le long du tracé relevé sur la carte du duché des aides de jeu de la Boîte d’initiation, à l’échelle des distances du texte (AU1 10 l.339), MyEdO/game#7553"
      }
     },
     "ambush": {
@@ -61873,7 +61882,7 @@
     ],
     "provenances": {
      "km": {
-      "maison": "mesuré le long du tracé relevé sur la carte du duché des aides de jeu de la Boîte d’initiation, à l’échelle des distances du texte (AU1 10 l.340), MyEdO/game#7553"
+      "maison": "mesuré le long du tracé relevé sur la carte du duché des aides de jeu de la Boîte d’initiation, à l’échelle des distances du texte (AU1 10 l.339), MyEdO/game#7553"
      }
     },
     "ambush": {
@@ -61900,7 +61909,7 @@
     ],
     "provenances": {
      "km": {
-      "maison": "mesuré le long du tracé relevé sur la carte du duché des aides de jeu de la Boîte d’initiation, à l’échelle des distances du texte (AU1 10 l.340), MyEdO/game#7553"
+      "maison": "mesuré le long du tracé relevé sur la carte du duché des aides de jeu de la Boîte d’initiation, à l’échelle des distances du texte (AU1 10 l.339), MyEdO/game#7553"
      }
     },
     "ambush": {
@@ -61927,7 +61936,7 @@
     ],
     "provenances": {
      "km": {
-      "maison": "mesuré le long du tracé relevé sur la carte du duché des aides de jeu de la Boîte d’initiation, à l’échelle des distances du texte (AU1 10 l.340), MyEdO/game#7553"
+      "maison": "mesuré le long du tracé relevé sur la carte du duché des aides de jeu de la Boîte d’initiation, à l’échelle des distances du texte (AU1 10 l.339), MyEdO/game#7553"
      }
     },
     "ambush": {
@@ -61954,7 +61963,7 @@
     ],
     "provenances": {
      "km": {
-      "maison": "mesuré le long du tracé relevé sur la carte du duché des aides de jeu de la Boîte d’initiation, à l’échelle des distances du texte (AU1 10 l.340), MyEdO/game#7553"
+      "maison": "mesuré le long du tracé relevé sur la carte du duché des aides de jeu de la Boîte d’initiation, à l’échelle des distances du texte (AU1 10 l.339), MyEdO/game#7553"
      }
     },
     "ambush": {
@@ -61975,13 +61984,13 @@
     "b": {
      "id": "veloren"
     },
-    "km": 22.0,
+    "km": 22,
     "modes": [
      "pied"
     ],
     "provenances": {
      "km": {
-      "maison": "mesuré le long du tracé relevé sur la carte du duché des aides de jeu de la Boîte d’initiation, à l’échelle des distances du texte (AU1 10 l.340), MyEdO/game#7553"
+      "maison": "mesuré le long du tracé relevé sur la carte du duché des aides de jeu de la Boîte d’initiation, à l’échelle des distances du texte (AU1 10 l.339), MyEdO/game#7553"
      }
     },
     "ambush": {
@@ -62002,13 +62011,13 @@
     "b": {
      "id": "neufaljung"
     },
-    "km": 4.0,
+    "km": 4,
     "modes": [
      "pied"
     ],
     "provenances": {
      "km": {
-      "maison": "mesuré le long du tracé relevé sur la carte du duché des aides de jeu de la Boîte d’initiation, à l’échelle des distances du texte (AU1 10 l.340), MyEdO/game#7553"
+      "maison": "mesuré le long du tracé relevé sur la carte du duché des aides de jeu de la Boîte d’initiation, à l’échelle des distances du texte (AU1 10 l.339), MyEdO/game#7553"
      }
     },
     "ambush": {
@@ -62035,7 +62044,7 @@
     ],
     "provenances": {
      "km": {
-      "maison": "mesuré le long du tracé relevé sur la carte du duché des aides de jeu de la Boîte d’initiation, à l’échelle des distances du texte (AU1 10 l.340), MyEdO/game#7553"
+      "maison": "mesuré le long du tracé relevé sur la carte du duché des aides de jeu de la Boîte d’initiation, à l’échelle des distances du texte (AU1 10 l.339), MyEdO/game#7553"
      }
     },
     "ambush": {
@@ -62062,7 +62071,7 @@
     ],
     "provenances": {
      "km": {
-      "maison": "mesuré le long du tracé relevé sur la carte du duché des aides de jeu de la Boîte d’initiation, à l’échelle des distances du texte (AU1 10 l.340), MyEdO/game#7553"
+      "maison": "mesuré le long du tracé relevé sur la carte du duché des aides de jeu de la Boîte d’initiation, à l’échelle des distances du texte (AU1 10 l.339), MyEdO/game#7553"
      }
     },
     "ambush": {
@@ -62089,7 +62098,7 @@
     ],
     "provenances": {
      "km": {
-      "maison": "mesuré le long du tracé relevé sur la carte du duché des aides de jeu de la Boîte d’initiation, à l’échelle des distances du texte (AU1 10 l.340), MyEdO/game#7553"
+      "maison": "mesuré le long du tracé relevé sur la carte du duché des aides de jeu de la Boîte d’initiation, à l’échelle des distances du texte (AU1 10 l.339), MyEdO/game#7553"
      }
     },
     "ambush": {
@@ -62116,7 +62125,7 @@
     ],
     "provenances": {
      "km": {
-      "maison": "mesuré le long du tracé relevé sur la carte du duché des aides de jeu de la Boîte d’initiation, à l’échelle des distances du texte (AU1 10 l.340), MyEdO/game#7553"
+      "maison": "mesuré le long du tracé relevé sur la carte du duché des aides de jeu de la Boîte d’initiation, à l’échelle des distances du texte (AU1 10 l.339), MyEdO/game#7553"
      }
     },
     "ambush": {
@@ -62143,7 +62152,7 @@
     ],
     "provenances": {
      "km": {
-      "maison": "mesuré le long du tracé relevé sur la carte du duché des aides de jeu de la Boîte d’initiation, à l’échelle des distances du texte (AU1 10 l.340), MyEdO/game#7553"
+      "maison": "mesuré le long du tracé relevé sur la carte du duché des aides de jeu de la Boîte d’initiation, à l’échelle des distances du texte (AU1 10 l.339), MyEdO/game#7553"
      }
     },
     "ambush": {
@@ -62170,7 +62179,7 @@
     ],
     "provenances": {
      "km": {
-      "maison": "mesuré le long du tracé relevé sur la carte du duché des aides de jeu de la Boîte d’initiation, à l’échelle des distances du texte (AU1 10 l.340), MyEdO/game#7553"
+      "maison": "mesuré le long du tracé relevé sur la carte du duché des aides de jeu de la Boîte d’initiation, à l’échelle des distances du texte (AU1 10 l.339), MyEdO/game#7553"
      }
     },
     "ambush": {
@@ -62197,7 +62206,7 @@
     ],
     "provenances": {
      "km": {
-      "maison": "mesuré le long du tracé relevé sur la carte du duché des aides de jeu de la Boîte d’initiation, à l’échelle des distances du texte (AU1 10 l.340), MyEdO/game#7553"
+      "maison": "mesuré le long du tracé relevé sur la carte du duché des aides de jeu de la Boîte d’initiation, à l’échelle des distances du texte (AU1 10 l.339), MyEdO/game#7553"
      }
     },
     "ambush": {
@@ -62218,13 +62227,13 @@
     "b": {
      "id": "ecole-de-blanc"
     },
-    "km": 9.0,
+    "km": 9,
     "modes": [
      "pied"
     ],
     "provenances": {
      "km": {
-      "maison": "mesuré le long du tracé relevé sur la carte du duché des aides de jeu de la Boîte d’initiation, à l’échelle des distances du texte (AU1 10 l.340), MyEdO/game#7553"
+      "maison": "mesuré le long du tracé relevé sur la carte du duché des aides de jeu de la Boîte d’initiation, à l’échelle des distances du texte (AU1 10 l.339), MyEdO/game#7553"
      }
     },
     "ambush": {
@@ -62251,7 +62260,7 @@
     ],
     "provenances": {
      "km": {
-      "maison": "mesuré le long du tracé relevé sur la carte du duché des aides de jeu de la Boîte d’initiation, à l’échelle des distances du texte (AU1 10 l.340), MyEdO/game#7553"
+      "maison": "mesuré le long du tracé relevé sur la carte du duché des aides de jeu de la Boîte d’initiation, à l’échelle des distances du texte (AU1 10 l.339), MyEdO/game#7553"
      }
     },
     "ambush": {
@@ -62278,7 +62287,7 @@
     ],
     "provenances": {
      "km": {
-      "maison": "mesuré le long du tracé relevé sur la carte du duché des aides de jeu de la Boîte d’initiation, à l’échelle des distances du texte (AU1 10 l.340), MyEdO/game#7553"
+      "maison": "mesuré le long du tracé relevé sur la carte du duché des aides de jeu de la Boîte d’initiation, à l’échelle des distances du texte (AU1 10 l.339), MyEdO/game#7553"
      }
     },
     "ambush": {
@@ -62306,7 +62315,7 @@
     "horsPiste": true,
     "provenances": {
      "km": {
-      "maison": "mesuré le long du tracé relevé sur la carte du duché des aides de jeu de la Boîte d’initiation, à l’échelle des distances du texte (AU1 10 l.340), MyEdO/game#7553"
+      "maison": "mesuré le long du tracé relevé sur la carte du duché des aides de jeu de la Boîte d’initiation, à l’échelle des distances du texte (AU1 10 l.339), MyEdO/game#7553"
      }
     },
     "ambush": {
@@ -62334,7 +62343,7 @@
     "horsPiste": true,
     "provenances": {
      "km": {
-      "maison": "mesuré le long du tracé relevé sur la carte du duché des aides de jeu de la Boîte d’initiation, à l’échelle des distances du texte (AU1 10 l.340), MyEdO/game#7553"
+      "maison": "mesuré le long du tracé relevé sur la carte du duché des aides de jeu de la Boîte d’initiation, à l’échelle des distances du texte (AU1 10 l.339), MyEdO/game#7553"
      }
     },
     "ambush": {
@@ -62362,7 +62371,7 @@
     "horsPiste": true,
     "provenances": {
      "km": {
-      "maison": "mesuré le long du tracé relevé sur la carte du duché des aides de jeu de la Boîte d’initiation, à l’échelle des distances du texte (AU1 10 l.340), MyEdO/game#7553"
+      "maison": "mesuré le long du tracé relevé sur la carte du duché des aides de jeu de la Boîte d’initiation, à l’échelle des distances du texte (AU1 10 l.339), MyEdO/game#7553"
      }
     },
     "ambush": {
@@ -62390,7 +62399,7 @@
     "horsPiste": true,
     "provenances": {
      "km": {
-      "maison": "mesuré le long du tracé relevé sur la carte du duché des aides de jeu de la Boîte d’initiation, à l’échelle des distances du texte (AU1 10 l.340), MyEdO/game#7553"
+      "maison": "mesuré le long du tracé relevé sur la carte du duché des aides de jeu de la Boîte d’initiation, à l’échelle des distances du texte (AU1 10 l.339), MyEdO/game#7553"
      }
     },
     "ambush": {
@@ -62418,7 +62427,7 @@
     "horsPiste": true,
     "provenances": {
      "km": {
-      "maison": "mesuré le long du tracé relevé sur la carte du duché des aides de jeu de la Boîte d’initiation, à l’échelle des distances du texte (AU1 10 l.340), MyEdO/game#7553"
+      "maison": "mesuré le long du tracé relevé sur la carte du duché des aides de jeu de la Boîte d’initiation, à l’échelle des distances du texte (AU1 10 l.339), MyEdO/game#7553"
      }
     },
     "ambush": {
@@ -62446,7 +62455,7 @@
     "horsPiste": true,
     "provenances": {
      "km": {
-      "maison": "mesuré le long du tracé relevé sur la carte du duché des aides de jeu de la Boîte d’initiation, à l’échelle des distances du texte (AU1 10 l.340), MyEdO/game#7553"
+      "maison": "mesuré le long du tracé relevé sur la carte du duché des aides de jeu de la Boîte d’initiation, à l’échelle des distances du texte (AU1 10 l.339), MyEdO/game#7553"
      }
     },
     "ambush": {
@@ -62474,7 +62483,7 @@
     "horsPiste": true,
     "provenances": {
      "km": {
-      "maison": "mesuré le long du tracé relevé sur la carte du duché des aides de jeu de la Boîte d’initiation, à l’échelle des distances du texte (AU1 10 l.340), MyEdO/game#7553"
+      "maison": "mesuré le long du tracé relevé sur la carte du duché des aides de jeu de la Boîte d’initiation, à l’échelle des distances du texte (AU1 10 l.339), MyEdO/game#7553"
      }
     },
     "ambush": {
@@ -62502,7 +62511,7 @@
     "horsPiste": true,
     "provenances": {
      "km": {
-      "maison": "mesuré le long du tracé relevé sur la carte du duché des aides de jeu de la Boîte d’initiation, à l’échelle des distances du texte (AU1 10 l.340), MyEdO/game#7553"
+      "maison": "mesuré le long du tracé relevé sur la carte du duché des aides de jeu de la Boîte d’initiation, à l’échelle des distances du texte (AU1 10 l.339), MyEdO/game#7553"
      }
     },
     "ambush": {
@@ -62530,7 +62539,7 @@
     "river": true,
     "provenances": {
      "km": {
-      "maison": "mesuré le long du tracé relevé sur la carte du duché des aides de jeu de la Boîte d’initiation, à l’échelle des distances du texte (AU1 10 l.340), MyEdO/game#7553"
+      "maison": "mesuré le long du tracé relevé sur la carte du duché des aides de jeu de la Boîte d’initiation, à l’échelle des distances du texte (AU1 10 l.339), MyEdO/game#7553"
      }
     },
     "ambush": {
@@ -62558,7 +62567,7 @@
     "river": true,
     "provenances": {
      "km": {
-      "maison": "mesuré le long du tracé relevé sur la carte du duché des aides de jeu de la Boîte d’initiation, à l’échelle des distances du texte (AU1 10 l.340), MyEdO/game#7553"
+      "maison": "mesuré le long du tracé relevé sur la carte du duché des aides de jeu de la Boîte d’initiation, à l’échelle des distances du texte (AU1 10 l.339), MyEdO/game#7553"
      }
     },
     "ambush": {
@@ -62586,7 +62595,7 @@
     "river": true,
     "provenances": {
      "km": {
-      "maison": "mesuré le long du tracé relevé sur la carte du duché des aides de jeu de la Boîte d’initiation, à l’échelle des distances du texte (AU1 10 l.340), MyEdO/game#7553"
+      "maison": "mesuré le long du tracé relevé sur la carte du duché des aides de jeu de la Boîte d’initiation, à l’échelle des distances du texte (AU1 10 l.339), MyEdO/game#7553"
      }
     },
     "ambush": {
@@ -62607,14 +62616,14 @@
     "b": {
      "id": "flechtben"
     },
-    "km": 22.0,
+    "km": 22,
     "modes": [
      "barge-fluviale"
     ],
     "river": true,
     "provenances": {
      "km": {
-      "maison": "mesuré le long du tracé relevé sur la carte du duché des aides de jeu de la Boîte d’initiation, à l’échelle des distances du texte (AU1 10 l.340), MyEdO/game#7553"
+      "maison": "mesuré le long du tracé relevé sur la carte du duché des aides de jeu de la Boîte d’initiation, à l’échelle des distances du texte (AU1 10 l.339), MyEdO/game#7553"
      }
     },
     "ambush": {
@@ -62642,7 +62651,7 @@
     "river": true,
     "provenances": {
      "km": {
-      "maison": "mesuré le long du tracé relevé sur la carte du duché des aides de jeu de la Boîte d’initiation, à l’échelle des distances du texte (AU1 10 l.340), MyEdO/game#7553"
+      "maison": "mesuré le long du tracé relevé sur la carte du duché des aides de jeu de la Boîte d’initiation, à l’échelle des distances du texte (AU1 10 l.339), MyEdO/game#7553"
      }
     },
     "ambush": {
@@ -62670,7 +62679,7 @@
     "river": true,
     "provenances": {
      "km": {
-      "maison": "mesuré le long du tracé relevé sur la carte du duché des aides de jeu de la Boîte d’initiation, à l’échelle des distances du texte (AU1 10 l.340), MyEdO/game#7553"
+      "maison": "mesuré le long du tracé relevé sur la carte du duché des aides de jeu de la Boîte d’initiation, à l’échelle des distances du texte (AU1 10 l.339), MyEdO/game#7553"
      }
     },
     "ambush": {
@@ -62698,7 +62707,7 @@
     "river": true,
     "provenances": {
      "km": {
-      "maison": "mesuré le long du tracé relevé sur la carte du duché des aides de jeu de la Boîte d’initiation, à l’échelle des distances du texte (AU1 10 l.340), MyEdO/game#7553"
+      "maison": "mesuré le long du tracé relevé sur la carte du duché des aides de jeu de la Boîte d’initiation, à l’échelle des distances du texte (AU1 10 l.339), MyEdO/game#7553"
      }
     },
     "ambush": {
@@ -62726,7 +62735,7 @@
     "river": true,
     "provenances": {
      "km": {
-      "maison": "mesuré le long du tracé relevé sur la carte du duché des aides de jeu de la Boîte d’initiation, à l’échelle des distances du texte (AU1 10 l.340), MyEdO/game#7553"
+      "maison": "mesuré le long du tracé relevé sur la carte du duché des aides de jeu de la Boîte d’initiation, à l’échelle des distances du texte (AU1 10 l.339), MyEdO/game#7553"
      }
     },
     "ambush": {
@@ -62747,14 +62756,14 @@
     "b": {
      "id": "graustadt"
     },
-    "km": 24.0,
+    "km": 24,
     "modes": [
      "barge-fluviale"
     ],
     "river": true,
     "provenances": {
      "km": {
-      "maison": "mesuré le long du tracé relevé sur la carte du duché des aides de jeu de la Boîte d’initiation, à l’échelle des distances du texte (AU1 10 l.340), MyEdO/game#7553"
+      "maison": "mesuré le long du tracé relevé sur la carte du duché des aides de jeu de la Boîte d’initiation, à l’échelle des distances du texte (AU1 10 l.339), MyEdO/game#7553"
      }
     },
     "ambush": {
@@ -62776,15 +62785,15 @@
      "motif": "vegetation/sapin",
      "contour": [
       {
-       "x": 40.0,
-       "y": 0.0
+       "x": 40,
+       "y": 0
       },
       {
-       "x": 100.0,
-       "y": 0.0
+       "x": 100,
+       "y": 0
       },
       {
-       "x": 100.0,
+       "x": 100,
        "y": 15.14
       },
       {
@@ -62848,7 +62857,7 @@
        "y": 37.3
       },
       {
-       "x": 57.0,
+       "x": 57,
        "y": 35.16
       },
       {
@@ -62860,7 +62869,7 @@
        "y": 28.32
       },
       {
-       "x": 55.0,
+       "x": 55,
        "y": 25.88
       },
       {
@@ -62884,7 +62893,7 @@
        "y": 18.55
       },
       {
-       "x": 50.0,
+       "x": 50,
        "y": 17.58
       },
       {
@@ -62892,7 +62901,7 @@
        "y": 15.62
       },
       {
-       "x": 45.0,
+       "x": 45,
        "y": 11.72
       },
       {
@@ -62912,7 +62921,7 @@
        "y": 42.48
       },
       {
-       "x": 55.0,
+       "x": 55,
        "y": 41.02
       },
       {
@@ -62920,7 +62929,7 @@
        "y": 40.53
       },
       {
-       "x": 60.0,
+       "x": 60,
        "y": 39.26
       },
       {
@@ -62960,7 +62969,7 @@
        "y": 47.36
       },
       {
-       "x": 55.0,
+       "x": 55,
        "y": 48.83
       },
       {
@@ -63000,7 +63009,7 @@
        "y": 43.95
       },
       {
-       "x": 70.0,
+       "x": 70,
        "y": 45.9
       },
       {
@@ -63024,7 +63033,7 @@
        "y": 38.09
       },
       {
-       "x": 80.0,
+       "x": 80,
        "y": 38.09
       },
       {
@@ -63104,7 +63113,7 @@
        "y": 72.46
       },
       {
-       "x": 70.0,
+       "x": 70,
        "y": 71.48
       },
       {
@@ -63124,7 +63133,7 @@
      "motif": "vegetation/sapin",
      "contour": [
       {
-       "x": 25.0,
+       "x": 25,
        "y": 41.99
       },
       {
@@ -63188,11 +63197,11 @@
        "y": 49.8
       },
       {
-       "x": 100.0,
+       "x": 100,
        "y": 47.85
       },
       {
-       "x": 100.0,
+       "x": 100,
        "y": 67.38
       },
       {
@@ -63268,7 +63277,7 @@
      "motif": "relief/montagne",
      "contour": [
       {
-       "x": 0.0,
+       "x": 0,
        "y": 49.8
       },
       {
@@ -63308,7 +63317,7 @@
        "y": 68.36
       },
       {
-       "x": 0.0,
+       "x": 0,
        "y": 65.43
       }
      ],
@@ -63388,11 +63397,11 @@
        "y": 68.16
       },
       {
-       "x": 35.0,
+       "x": 35,
        "y": 68.85
       },
       {
-       "x": 30.0,
+       "x": 30,
        "y": 67.87
       },
       {
@@ -63408,7 +63417,7 @@
      "motif": "relief/montagne",
      "contour": [
       {
-       "x": 0.0,
+       "x": 0,
        "y": 73.24
       },
       {
@@ -63440,20 +63449,20 @@
        "y": 92.29
       },
       {
-       "x": 40.0,
+       "x": 40,
        "y": 95.7
       },
       {
-       "x": 45.0,
+       "x": 45,
        "y": 95.7
       },
       {
        "x": 46.25,
-       "y": 100.0
+       "y": 100
       },
       {
-       "x": 0.0,
-       "y": 100.0
+       "x": 0,
+       "y": 100
       }
      ],
      "graine": 7553014,
@@ -63476,7 +63485,7 @@
        "y": 83.01
       },
       {
-       "x": 40.0,
+       "x": 40,
        "y": 74.22
       },
       {
@@ -63504,7 +63513,7 @@
        "y": 85.94
       },
       {
-       "x": 45.0,
+       "x": 45,
        "y": 90.82
       },
       {
@@ -63512,7 +63521,7 @@
        "y": 94.24
       },
       {
-       "x": 40.0,
+       "x": 40,
        "y": 94.73
       },
       {
@@ -63540,11 +63549,11 @@
        "y": 49.8
       },
       {
-       "x": 40.0,
+       "x": 40,
        "y": 54.69
       },
       {
-       "x": 35.0,
+       "x": 35,
        "y": 55.66
       },
       {
@@ -63552,7 +63561,7 @@
        "y": 54.69
       },
       {
-       "x": 30.0,
+       "x": 30,
        "y": 52.25
       }
      ],
@@ -63568,11 +63577,11 @@
        "y": 57.13
       },
       {
-       "x": 35.0,
+       "x": 35,
        "y": 61.04
       },
       {
-       "x": 40.0,
+       "x": 40,
        "y": 62.7
       },
       {
@@ -63580,7 +63589,7 @@
        "y": 64.45
       },
       {
-       "x": 35.0,
+       "x": 35,
        "y": 65.23
       },
       {
@@ -63588,7 +63597,7 @@
        "y": 63.48
       },
       {
-       "x": 30.0,
+       "x": 30,
        "y": 61.52
       }
      ],
@@ -63608,7 +63617,7 @@
        "y": 42.19
       },
       {
-       "x": 50.0,
+       "x": 50,
        "y": 45.9
       },
       {
@@ -63636,7 +63645,7 @@
        "y": 59.57
       },
       {
-       "x": 50.0,
+       "x": 50,
        "y": 59.77
       },
       {
@@ -63684,7 +63693,7 @@
        "y": 75.68
       },
       {
-       "x": 55.0,
+       "x": 55,
        "y": 80.08
       },
       {
@@ -63716,7 +63725,7 @@
        "y": 85.94
       },
       {
-       "x": 55.0,
+       "x": 55,
        "y": 93.26
       },
       {
@@ -63816,7 +63825,7 @@
        "y": 41.99
       },
       {
-       "x": 90.0,
+       "x": 90,
        "y": 45.9
       },
       {
@@ -63824,7 +63833,7 @@
        "y": 61.52
       },
       {
-       "x": 85.0,
+       "x": 85,
        "y": 62.5
       },
       {
@@ -63860,7 +63869,7 @@
        "y": 72.27
       },
       {
-       "x": 80.0,
+       "x": 80,
        "y": 72.75
       },
       {
@@ -63933,14 +63942,14 @@
       },
       {
        "x": 88.75,
-       "y": 100.0
+       "y": 100
       },
       {
-       "x": 75.0,
-       "y": 100.0
+       "x": 75,
+       "y": 100
       },
       {
-       "x": 80.0,
+       "x": 80,
        "y": 92.77
       }
      ],
@@ -64053,7 +64062,7 @@
       },
       {
        "x": 57.38,
-       "y": 75.0
+       "y": 75
       },
       {
        "x": 58.38,
@@ -64083,7 +64092,7 @@
      "motif": "eau/lac",
      "contour": [
       {
-       "x": 33.0,
+       "x": 33,
        "y": 70.31
       },
       {
@@ -64182,7 +64191,7 @@
        "y": 70.12
       },
       {
-       "x": 40.0,
+       "x": 40,
        "y": 69.53
       },
       {
@@ -64198,7 +64207,7 @@
        "y": 65.33
       },
       {
-       "x": 47.0,
+       "x": 47,
        "y": 63.48
       },
       {
@@ -64218,12 +64227,12 @@
        "y": 54.39
       },
       {
-       "x": 50.0,
+       "x": 50,
        "y": 53.81
       },
       {
        "x": 51.88,
-       "y": 54.0
+       "y": 54
       },
       {
        "x": 53.62,
@@ -64286,7 +64295,7 @@
        "y": 35.74
       },
       {
-       "x": 75.0,
+       "x": 75,
        "y": 33.79
       },
       {
@@ -64315,14 +64324,14 @@
       },
       {
        "x": 92.5,
-       "y": 21.0
+       "y": 21
       },
       {
        "x": 97.5,
        "y": 21.68
       },
       {
-       "x": 100.0,
+       "x": 100,
        "y": 22.66
       }
      ],
@@ -64411,7 +64420,7 @@
        "y": 58.4
       },
       {
-       "x": 35.0,
+       "x": 35,
        "y": 60.06
       },
       {
@@ -64458,7 +64467,7 @@
      "motif": "eau/riviere",
      "points": [
       {
-       "x": 35.0,
+       "x": 35,
        "y": 65.14
       },
       {
@@ -64520,7 +64529,7 @@
        "y": 39.55
       },
       {
-       "x": 35.0,
+       "x": 35,
        "y": 41.99
       },
       {
@@ -64548,7 +64557,7 @@
        "y": 54.2
       },
       {
-       "x": 30.0,
+       "x": 30,
        "y": 56.15
       },
       {
@@ -64567,11 +64576,11 @@
        "y": 5.86
       },
       {
-       "x": 35.0,
+       "x": 35,
        "y": 8.3
       },
       {
-       "x": 40.0,
+       "x": 40,
        "y": 15.82
       },
       {
@@ -64614,7 +64623,7 @@
      "motif": "eau/riviere",
      "points": [
       {
-       "x": 60.0,
+       "x": 60,
        "y": 61.72
       },
       {
@@ -64661,7 +64670,7 @@
        "y": 60.06
       },
       {
-       "x": 55.0,
+       "x": 55,
        "y": 64.45
       },
       {
@@ -64739,7 +64748,7 @@
      "motif": "eau/riviere",
      "points": [
       {
-       "x": 40.0,
+       "x": 40,
        "y": 88.87
       },
       {
@@ -64814,7 +64823,7 @@
        "y": 84.96
       },
       {
-       "x": 53.0,
+       "x": 53,
        "y": 86.72
       }
      ],
@@ -64825,7 +64834,7 @@
      "motif": "eau/riviere",
      "points": [
       {
-       "x": 100.0,
+       "x": 100,
        "y": 11.72
       },
       {
@@ -64841,7 +64850,7 @@
        "y": 36.13
       },
       {
-       "x": 88.0,
+       "x": 88,
        "y": 45.9
       },
       {
@@ -64857,7 +64866,7 @@
        "y": 66.89
       },
       {
-       "x": 85.0,
+       "x": 85,
        "y": 72.27
       },
       {
@@ -64865,7 +64874,7 @@
        "y": 74.22
       },
       {
-       "x": 80.0,
+       "x": 80,
        "y": 75.68
       },
       {
@@ -64905,7 +64914,7 @@
        "y": 93.75
       },
       {
-       "x": 60.0,
+       "x": 60,
        "y": 95.02
       },
       {
@@ -64926,7 +64935,7 @@
       },
       {
        "x": 47.19,
-       "y": 96.0
+       "y": 96
       }
      ],
      "largeur": 0.55
@@ -64936,7 +64945,7 @@
      "motif": "eau/riviere",
      "points": [
       {
-       "x": 67.0,
+       "x": 67,
        "y": 51.95
       },
       {
@@ -64975,7 +64984,7 @@
        "y": 46.39
       },
       {
-       "x": 75.0,
+       "x": 75,
        "y": 49.8
       },
       {
@@ -65003,7 +65012,7 @@
      "points": [
       {
        "x": 60.75,
-       "y": 0.0
+       "y": 0
       },
       {
        "x": 62.5,
@@ -65018,7 +65027,7 @@
        "y": 4.69
       },
       {
-       "x": 70.0,
+       "x": 70,
        "y": 8.11
       },
       {
@@ -65061,7 +65070,7 @@
        "y": 16.6
       },
       {
-       "x": 50.0,
+       "x": 50,
        "y": 17.58
       },
       {
@@ -65073,7 +65082,7 @@
        "y": 23.44
       },
       {
-       "x": 55.0,
+       "x": 55,
        "y": 21.97
       },
       {
@@ -65118,7 +65127,7 @@
       },
       {
        "x": 56.12,
-       "y": 0.0
+       "y": 0
       }
      ],
      "largeur": 0.28
@@ -65132,7 +65141,7 @@
        "y": 89.65
       },
       {
-       "x": 60.0,
+       "x": 60,
        "y": 88.87
       },
       {
@@ -65144,7 +65153,7 @@
        "y": 88.38
       },
       {
-       "x": 65.0,
+       "x": 65,
        "y": 89.16
       },
       {
@@ -65183,7 +65192,7 @@
        "y": 83.98
       },
       {
-       "x": 25.0,
+       "x": 25,
        "y": 85.94
       },
       {
@@ -65244,7 +65253,7 @@
       "y": 6.35
      },
      {
-      "x": 70.0,
+      "x": 70,
       "y": 8.3
      },
      {
@@ -65284,7 +65293,7 @@
       "y": 29.69
      },
      {
-      "x": 80.0,
+      "x": 80,
       "y": 29.88
      },
      {
@@ -65320,7 +65329,7 @@
       "y": 58.89
      },
      {
-      "x": 78.0,
+      "x": 78,
       "y": 62.01
      },
      {
@@ -65420,7 +65429,7 @@
       "y": 94.43
      },
      {
-      "x": 60.0,
+      "x": 60,
       "y": 95.21
      },
      {
@@ -65476,7 +65485,7 @@
       "y": 94.73
      },
      {
-      "x": 40.0,
+      "x": 40,
       "y": 95.02
      },
      {
@@ -65524,7 +65533,7 @@
       "y": 79.3
      },
      {
-      "x": 25.0,
+      "x": 25,
       "y": 77.93
      },
      {
@@ -65552,7 +65561,7 @@
       "y": 67.87
      },
      {
-      "x": 10.0,
+      "x": 10,
       "y": 66.89
      },
      {
@@ -65564,7 +65573,7 @@
       "y": 63.67
      },
      {
-      "x": 7.0,
+      "x": 7,
       "y": 62.3
      },
      {
@@ -65644,7 +65653,7 @@
       "y": 43.46
      },
      {
-      "x": 40.0,
+      "x": 40,
       "y": 42.29
      },
      {
@@ -65680,7 +65689,7 @@
       "y": 26.17
      },
      {
-      "x": 50.0,
+      "x": 50,
       "y": 23.44
      },
      {
@@ -65692,7 +65701,7 @@
       "y": 16.11
      },
      {
-      "x": 55.0,
+      "x": 55,
       "y": 11.23
      }
     ]
@@ -65720,7 +65729,7 @@
       "y": 54.69
      },
      {
-      "x": 70.0,
+      "x": 70,
       "y": 54.49
      },
      {
@@ -65732,7 +65741,7 @@
       "y": 56.15
      },
      {
-      "x": 72.0,
+      "x": 72,
       "y": 57.13
      },
      {
@@ -65752,7 +65761,7 @@
       "y": 58.89
      },
      {
-      "x": 78.0,
+      "x": 78,
       "y": 62.01
      },
      {
@@ -65804,7 +65813,7 @@
       "y": 78.81
      },
      {
-      "x": 57.0,
+      "x": 57,
       "y": 78.61
      },
      {
@@ -65832,7 +65841,7 @@
       "y": 69.14
      },
      {
-      "x": 50.0,
+      "x": 50,
       "y": 70.31
      },
      {
@@ -65936,7 +65945,7 @@
       "y": 48.83
      },
      {
-      "x": 65.0,
+      "x": 65,
       "y": 50.29
      },
      {
@@ -66004,7 +66013,7 @@
       "y": 76.17
      },
      {
-      "x": 40.0,
+      "x": 40,
       "y": 79.59
      },
      {
@@ -66056,7 +66065,7 @@
       "y": 79.3
      },
      {
-      "x": 25.0,
+      "x": 25,
       "y": 77.93
      },
      {
@@ -66120,7 +66129,7 @@
       "y": 72.75
      },
      {
-      "x": 50.0,
+      "x": 50,
       "y": 70.31
      },
      {
@@ -66148,11 +66157,11 @@
       "y": 76.66
      },
      {
-      "x": 57.0,
+      "x": 57,
       "y": 78.61
      },
      {
-      "x": 57.0,
+      "x": 57,
       "y": 81.54
      },
      {
@@ -66168,7 +66177,7 @@
       "y": 87.89
      },
      {
-      "x": 55.0,
+      "x": 55,
       "y": 89.84
      },
      {
@@ -66224,7 +66233,7 @@
       "y": 94.73
      },
      {
-      "x": 40.0,
+      "x": 40,
       "y": 95.02
      },
      {
@@ -66252,7 +66261,7 @@
       "y": 82.52
      },
      {
-      "x": 40.0,
+      "x": 40,
       "y": 79.59
      },
      {
@@ -66280,7 +66289,7 @@
     },
     "contour": [
      {
-      "x": 80.0,
+      "x": 80,
       "y": 29.88
      },
      {
@@ -66328,7 +66337,7 @@
       "y": 58.4
      },
      {
-      "x": 72.0,
+      "x": 72,
       "y": 57.13
      },
      {
@@ -66340,7 +66349,7 @@
       "y": 54.69
      },
      {
-      "x": 70.0,
+      "x": 70,
       "y": 54.49
      },
      {
@@ -66456,7 +66465,7 @@
       "y": 43.46
      },
      {
-      "x": 40.0,
+      "x": 40,
       "y": 42.29
      },
      {
@@ -66560,7 +66569,7 @@
     },
     "contour": [
      {
-      "x": 57.0,
+      "x": 57,
       "y": 78.61
      },
      {
@@ -66612,7 +66621,7 @@
       "y": 62.99
      },
      {
-      "x": 78.0,
+      "x": 78,
       "y": 62.01
      },
      {
@@ -66712,7 +66721,7 @@
       "y": 94.43
      },
      {
-      "x": 60.0,
+      "x": 60,
       "y": 95.21
      },
      {
@@ -66728,7 +66737,7 @@
       "y": 93.26
      },
      {
-      "x": 55.0,
+      "x": 55,
       "y": 89.84
      },
      {
@@ -66744,7 +66753,7 @@
       "y": 83.98
      },
      {
-      "x": 57.0,
+      "x": 57,
       "y": 81.54
      }
     ]
@@ -66796,7 +66805,7 @@
       "y": 6.35
      },
      {
-      "x": 70.0,
+      "x": 70,
       "y": 8.3
      },
      {
@@ -66836,7 +66845,7 @@
       "y": 29.69
      },
      {
-      "x": 80.0,
+      "x": 80,
       "y": 29.88
      },
      {
@@ -66960,7 +66969,7 @@
       "y": 26.17
      },
      {
-      "x": 50.0,
+      "x": 50,
       "y": 23.44
      },
      {
@@ -66972,7 +66981,7 @@
       "y": 16.11
      },
      {
-      "x": 55.0,
+      "x": 55,
       "y": 11.23
      },
      {
@@ -67052,7 +67061,7 @@
       "y": 51.27
      },
      {
-      "x": 65.0,
+      "x": 65,
       "y": 50.29
      },
      {
@@ -67160,7 +67169,7 @@
       "y": 67.87
      },
      {
-      "x": 10.0,
+      "x": 10,
       "y": 66.89
      },
      {
@@ -67172,7 +67181,7 @@
       "y": 63.67
      },
      {
-      "x": 7.0,
+      "x": 7,
       "y": 62.3
      },
      {
