@@ -164,6 +164,10 @@ export const contexteDeTestSchema = enumNomme({
   chute: 'en tombant',
   premierJourEnMer: 'au premier jour en mer',
   tempeteEnMer: 'dans la tempête en mer',
+  detailPrecis: 'pour chercher un détail précis',
+  equipage: 'envers l’équipage de son navire',
+  apaiserLEquipage: 'pour fraterniser avec l’équipage de son navire ou l’apaiser',
+  endormissement: 'contre ce qui endort',
   amateurDArt: 'face à un amateur d’art',
   amateurDeTheatre: 'face à un amateur de théâtre',
 } satisfies Record<ContexteDeTest, string>);

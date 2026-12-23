@@ -5,6 +5,7 @@ import { itemFromTrappingById } from './items';
 import { testValue } from './skills';
 import { castingValue, incantationArcane } from './magic';
 import { skillDRBonus } from './ops';
+import { drPassifs } from './conditions';
 import { combattantDeTest } from './combattantDeTest.testkit';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
@@ -16,8 +17,9 @@ const besicles = (equipped: boolean): ItemInstance =>
 const mk = (items: ItemInstance[] = []): Combatant => ({ characteristics: CHARS, skills: [], items } as unknown as Combatant);
 
 describe('#51 — Bésicles : canal passive/skillMod gaté sur le port', () => {
-  it('PORTÉE (equipped) : +20 à Perception via testValue', () => {
-    expect(testValue(mk([besicles(true)]), { skill: { id: 'perception' } }) - testValue(mk(), { skill: { id: 'perception' } })).toBe(20);
+  it('PORTÉE (equipped) : +20 à la Perception qui cherche un détail précis, rien à une autre (LDB 67 l.7)', () => {
+    const gain = (contexte?: 'detailPrecis') => testValue(mk([besicles(true)]), { skill: { id: 'perception' }, contexte }) - testValue(mk(), { skill: { id: 'perception' }, contexte });
+    expect([gain('detailPrecis'), gain()]).toEqual([20, 0]);
   });
   it('PORTÉE, 4e et 5e : aucun bonus à un Test de Langue, ni à l’Incantation (LDB 67 ; CRB 091 l.21)', () => {
     const quatrieme = catalogueDuProcessus();
@@ -28,7 +30,8 @@ describe('#51 — Bésicles : canal passive/skillMod gaté sur le port', () => {
       expect(testValue(mage([portees]), { skill: { id: 'langue' } }, undefined, cat)).toBe(testValue(mage([]), { skill: { id: 'langue' } }, undefined, cat));
       expect(castingValue(mage([portees]), incantationArcane(), cat)).toBe(castingValue(mage([]), incantationArcane(), cat));
       expect(skillDRBonus(mage([portees]), langue, undefined, cat)).toBe(0);
-      expect(skillDRBonus(mage([portees]), { id: 'perception' }, undefined, cat), 'la Perception 5e garde ses +2 DR').toBe(cat === quatrieme ? 0 : 2);
+      const dr = (contexte?: 'detailPrecis') => drPassifs(mage([portees]), { skill: 'perception', contexte }, cat).map((l) => l.dr);
+      expect([dr('detailPrecis'), dr()], 'les +2 DR 5e vont au seul détail précis').toEqual([cat === quatrieme ? [] : [2], []]);
     }
   });
   it('NON portée (equipped:false, ni tenue) : AUCUN bonus (gating RAW « tant que porté »)', () => {

@@ -1008,14 +1008,22 @@ export function isMagicallyAsleep(c: Combatant): boolean {
   return !!inc && (inc.roundsLeft != null || inc.untilTime != null) && c.wounds.current > 0;
 }
 
+/** Contexte PLUS LARGE qu'un contexte inclut (ACE 12 l.60-62 ; 2026-11-03 ; MDG 09 l.240, l.252). */
+const CONTEXTE_INCLUS_DANS: Partial<Record<ContexteDeTest, ContexteDeTest>> = { amateurDeTheatre: 'amateurDArt', apaiserLEquipage: 'equipage' };
+
+/** Le contexte `vise` d'un effet ou d'un jeton couvre-t-il celui du Test ? */
+export function contexteCouvre(vise: ContexteDeTest, test: ContexteDeTest | undefined): boolean {
+  return test != null && (vise === test || CONTEXTE_INCLUS_DANS[test] === vise);
+}
+
 /** Ce qu'un `testMod` lit du Test pour sa portée (`porteeDuTestMod`). */
-type PorteeDuTest = Pick<EtatTestCtx, 'contexte' | 'psych' | 'vsGroups'>;
+export type PorteeDuTest = Pick<EtatTestCtx, 'contexte' | 'psych' | 'vsGroups'>;
 
 /** Un `testMod` borné au contexte `contexte`, sous le contexte `psych` aux Traits Psychologiques `psych`, et aux
  *  interlocuteurs de l'un des Groupes `groupes`, porte-t-il sur le Test `ctx` : PRÉDICAT UNIQUE de sa portée, qu'il soit
  *  passif ou effet actif. LDB 09 l.126 ; CRB 028 l.220 ; DSLF 060 l.49 */
-function porteeDuTestMod(portee: { contexte?: ContexteDeTest; psych?: readonly string[]; groupes?: readonly string[] }, ctx: PorteeDuTest, cat: Catalogue): boolean {
-  return (portee.contexte == null || portee.contexte === ctx.contexte)
+export function porteeDuTestMod(portee: { contexte?: ContexteDeTest; psych?: readonly string[]; groupes?: readonly string[] }, ctx: PorteeDuTest, cat: Catalogue): boolean {
+  return (portee.contexte == null || contexteCouvre(portee.contexte, ctx.contexte))
     && (portee.groupes == null || portee.groupes.some((g) => groupMatch(g, ctx.vsGroups ?? [], cat)))
     && (portee.psych == null || (ctx.psych !== undefined && portee.psych.includes(ctx.psych)));
 }
@@ -1194,8 +1202,8 @@ export function combatTestPenaltyParts(c: Combatant, ctx: EtatTestCtx = {}, cat:
   }
   out.push(...effectGlobalTestLines(c, ctx, cat));
   for (const m of passiveGlobalTestParts(c, cat)) {
-    const { amount } = m.op as Extract<GameOp, { op: 'testMod' }>;
-    if (amount) out.push(passivePartLine(m, amount, cat)); // nommé par le SYMPTÔME émetteur (`src`), jamais « Symptôme »
+    const op = m.op as Extract<GameOp, { op: 'testMod' }>;
+    if (op.amount && etatScopeApplies(op, ctx, cat)) out.push(passivePartLine(m, op.amount, cat)); // nommé par le SYMPTÔME émetteur (`src`), jamais « Symptôme »
   }
   return out;
 }
@@ -1245,16 +1253,16 @@ function etatScopeApplies(op: Extract<GameOp, { op: 'testMod' }>, ctx: EtatTestC
 
 /** Les `testMod` actifs qualifiés par la Caractéristique `ck` (#193), lus par `testValue`, `combatValue` et
  *  `defenseValue` ; `weaponHand` et `movement` sont le contexte du Test, que filtrent `testModHand` et
- *  `testModMovementOnly` de l'effet. */
-export function activeCharTestModParts(c: Combatant, ck: import('./types').CharKey, ctx: { weaponHand?: Main; movement?: boolean } = {}): ModLine[] {
-  return effetsDuTestDeCarac(c, ck, ctx).flatMap((e) => (e.testMod ? [{ label: e.label, value: e.testMod, famille: 'jet' as const, ref: effectRef(e) }] : []));
+ *  `testModMovementOnly` de l'effet, et sa portée (`effetDuTest`). */
+export function activeCharTestModParts(c: Combatant, ck: import('./types').CharKey, ctx: { weaponHand?: Main; movement?: boolean } & PorteeDuTest = {}, cat: Catalogue = catalogueDuProcessus()): ModLine[] {
+  return effetsDuTestDeCarac(c, ck, ctx, cat).flatMap((e) => (e.testMod ? [{ label: e.label, value: e.testMod, famille: 'jet' as const, ref: effectRef(e) }] : []));
 }
 
 /** Les effets ACTIFS qualifiés par Caractéristique qui pèsent sur le Test de `ck` dans le contexte `ctx`. */
-function effetsDuTestDeCarac(c: Combatant, ck: import('./types').CharKey, ctx: { deuxMains?: boolean; weaponHand?: Main; movement?: boolean }): ActiveEffect[] {
+function effetsDuTestDeCarac(c: Combatant, ck: import('./types').CharKey, ctx: { deuxMains?: boolean; weaponHand?: Main; movement?: boolean } & PorteeDuTest, cat: Catalogue): ActiveEffect[] {
   return effetsAgissants(c).filter((e) => (e.testModChar === ck || (e.testModChar == null && e.testModHand != null && e.testModDR != null))
     && (e.testModHand == null || e.testModHand === ctx.weaponHand || (ctx.deuxMains && e.testModChar == null))
-    && (!e.testModMovementOnly || !!ctx.movement));
+    && (!e.testModMovementOnly || !!ctx.movement) && effetDuTest(e, ctx, cat));
 }
 
 /**
@@ -1277,13 +1285,13 @@ export function drDesTestsBruts(c: Combatant, q: ReverseQuery): number {
 }
 
 /** Le pendant de DR de `activeCharTestModParts` : les `testModDR` des mêmes effets. CRB 024 l.58-75 */
-export function activeCharTestDRParts(c: Combatant, ck: import('./types').CharKey, ctx: { deuxMains?: boolean; weaponHand?: Main; movement?: boolean } = {}): LigneDeDR[] {
-  return effetsDuTestDeCarac(c, ck, ctx).flatMap((e) => (e.testModDR ? [{ label: e.label, dr: e.testModDR, famille: 'jet' as const, ref: effectRef(e) }] : []));
+export function activeCharTestDRParts(c: Combatant, ck: import('./types').CharKey, ctx: { deuxMains?: boolean; weaponHand?: Main; movement?: boolean } & PorteeDuTest = {}, cat: Catalogue = catalogueDuProcessus()): LigneDeDR[] {
+  return effetsDuTestDeCarac(c, ck, ctx, cat).flatMap((e) => (e.testModDR ? [{ label: e.label, dr: e.testModDR, famille: 'jet' as const, ref: effectRef(e) }] : []));
 }
 
 /** Σ de `activeCharTestModParts` — SOURCE UNIQUE (l'affichage et le jet lisent les mêmes composantes). */
-export function activeCharTestMod(c: Combatant, ck: import('./types').CharKey, ctx: { weaponHand?: Main; movement?: boolean } = {}): number {
-  return activeCharTestModParts(c, ck, ctx).reduce((s, p) => s + p.value, 0);
+export function activeCharTestMod(c: Combatant, ck: import('./types').CharKey, ctx: { weaponHand?: Main; movement?: boolean } & PorteeDuTest = {}, cat: Catalogue = catalogueDuProcessus()): number {
+  return activeCharTestModParts(c, ck, ctx, cat).reduce((s, p) => s + p.value, 0);
 }
 /**
  * Pénalité d'États aux Tests HORS COMBAT (LDB 16), DÉCOMPOSÉE en lignes nommées — JUMELLE exacte de
@@ -1301,8 +1309,8 @@ export function testStatePenaltyParts(c: Combatant, skill: string | undefined = 
   if (best?.amount) out.push({ label: srcLabel(best.src, best.nature, cat), value: best.amount, famille: 'jet', ref: best.src });
   out.push(...effectGlobalTestLines(c, ctx, cat));
   for (const m of passiveGlobalTestParts(c, cat)) {
-    const { amount } = m.op as Extract<GameOp, { op: 'testMod' }>;
-    if (amount) out.push(passivePartLine(m, amount, cat)); // nommé par le SYMPTÔME émetteur (`src`), jamais « Symptôme »
+    const op = m.op as Extract<GameOp, { op: 'testMod' }>;
+    if (op.amount && etatScopeApplies(op, { ...ctx, skill }, cat)) out.push(passivePartLine(m, op.amount, cat)); // nommé par le SYMPTÔME émetteur (`src`), jamais « Symptôme »
   }
   return out;
 }

@@ -827,7 +827,7 @@ import { opPsy } from '../engine/psych/opsPsy';
 import { estCibleType, identiteDeCiblage, libelleDePsy, type CiblePsy } from '../engine/psych/ciblage';
 import { jourDeVoyageActif, meteoDuLieu } from './meteoDuLieu';
 import type { MagicEnvironment } from '../engine/magicEnvironment';
-import { magieDuLieu } from './magieDuLieu';
+import { magieDuLieu, sceneDuLieu } from './magieDuLieu';
 import {
   weatherRangedUseless,
   weatherPowderUseless,
@@ -8948,7 +8948,7 @@ export function castContextMods(
   const ward = wardLine?.value ?? 0;
   const sortDuDomaine = auDomaineDuLancement(caster, spell, cat); // LRCC 23 l.105
   const domain = domainCastBonus(s, caster, sortDuDomaine, cat);
-  const env = domainEnvironmentBonus(sortDuDomaine, s.scene?.environment, cat);
+  const env = domainEnvironmentBonus(sortDuDomaine, sceneDuLieu(s)?.environment, cat);
   // La ligne de Domaine (attribut ET environnement) porte SON Domaine en référence : c'est lui, pas une
   // règle générique, qui décrit le bonus (Aqshy/Ghyran — LDB 48 l.203/690).
   const dref = sortDuDomaine.domainId ? { category: 'domains', id: sortDuDomaine.domainId.id } : undefined;

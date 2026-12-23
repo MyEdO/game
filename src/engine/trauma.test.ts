@@ -339,8 +339,8 @@ describe('traumaSkillPenalty — Surdité restreinte aux Tests auditifs (LDB 18 
   it('pénalité sur les Tests d’Arme, d’Esquive, de Chevaucher et de Perception par la vue, sans toucher la Caractéristique (LDB 18 l.273)', () => {
     const c = fullCombatant({ traumas: avecSequelles([], [traumaById(visionReduite, 'tete', cat)]) });
     expect(traumaCharPenalties(c, 'capacite-de-combat', cat)).toEqual([]);
-    expect(passiveTestMod(c, 'capacite-de-combat', cat)).toBe(-11);
-    expect(passiveTestMod(c, 'capacite-de-tir', cat)).toBe(-11);
+    expect(passiveTestMod(c, 'capacite-de-combat', {}, cat)).toBe(-11);
+    expect(passiveTestMod(c, 'capacite-de-tir', {}, cat)).toBe(-11);
     expect(traumaDodgePenalty(c, cat)).toBe(-11);
     expect(traumaSkillPenalty(c, 'chevaucher', undefined, cat)).toBe(-11);
     expect(traumaSkillPenalty(c, 'perception', 'vue', cat)).toBe(-11);

@@ -83,6 +83,7 @@ import {
 } from './qualities/dispatch';
 import { rollDice, type RNG } from './dice';
 import { reverseRoll } from './tests';
+import { ecrireLeGrimoire } from './grimoire';
 import { compteDeLaDotation, sommeTiree } from './possessionGrants';
 import { resolveTrappingChoices, type ChoixDeDotation } from './trappingChoices';
 import { toBrass, type Money } from './money';
@@ -152,6 +153,8 @@ export interface ContexteDeNaissanceDObjet {
   classe?: string;
   taille?: SizeCategory;
   trajet?: { route: string; jour: number };
+  /** Le dé qui écrit le contenu d'un grimoire (`ecrireLeGrimoire`) ; absent, il naît vierge. VDM 12 l.645-653 */
+  tirage?: RNG;
 }
 
 /** Contexte du destinataire au moment de la naissance, sans lecture d’état global : sa Taille de naissance (`size`), jamais
@@ -159,12 +162,14 @@ export interface ContexteDeNaissanceDObjet {
 export function contexteDeNaissanceDObjet(
   porteur: Pick<Combatant, 'species' | 'career' | 'size'>,
   cat: Catalogue = catalogueDuProcessus(),
+  tirage: RNG | undefined = undefined,
 ): ContexteDeNaissanceDObjet {
   const [classe] = classesDeCarriere(porteur, undefined, cat);
-  return { espece: porteur.species, classe, ...(porteur.size ? { taille: porteur.size } : {}) };
+  return { espece: porteur.species, classe, ...(porteur.size ? { taille: porteur.size } : {}), ...(tirage ? { tirage } : {}) };
 }
 
-/** Ce que le contexte `contexte` fixe à la naissance de `objet` : son sujet (`sujetALaNaissance`), puis son apparence. */
+/** Ce que le contexte `contexte` fixe à la naissance de `objet` : son sujet (`sujetALaNaissance`), le contenu d'un grimoire que
+ *  son auteur n'écrit pas (`ecrireLeGrimoire`), puis son apparence. */
 function deciderALaNaissance<T extends GabaritDObjet>(
   objet: T,
   contexte: ContexteDeNaissanceDObjet | undefined,
@@ -173,7 +178,8 @@ function deciderALaNaissance<T extends GabaritDObjet>(
   cat: Catalogue,
 ): T {
   const resoudre = resolveTrapping ?? trappingDuCoeurDuCatalogue(cat);
-  const sujet = sujetALaNaissance(objet, contexte, resoudre);
+  const ne = sujetALaNaissance(objet, contexte, resoudre);
+  const sujet = contexte?.tirage ? ecrireLeGrimoire(ne, contexte.tirage, cat) : ne;
   return deciderApparenceALaNaissance(contexte ? objetALaTaille(sujet, contexte.taille, resoudre, cat) : sujet, contexte, resoudre, auteur, cat);
 }
 
@@ -846,7 +852,7 @@ export function itemFromGive(
 }
 
 /** Paramètres de construction d'une instance d'objet. */
-type DonDObjet = { trappingId?: string; spec?: string; custom?: string; teinte?: { id: string }; apparence?: { id: string }; qualities?: string[]; price?: Money };
+type DonDObjet = { trappingId?: string; spec?: string; sortsEcrits?: string[]; custom?: string; teinte?: { id: string }; apparence?: { id: string }; qualities?: string[]; price?: Money };
 
 /** Le gabarit de l'objet d'un Effet `giveTrapping` : la couture de `itemFromGive`, sans uid. */
 function gabaritDuDon(
@@ -859,6 +865,7 @@ function gabaritDuDon(
   const it = (give.trappingId ? gabaritSpecialise({ id: give.trappingId, spec: give.spec }, resolveTrapping, cat) : null) ?? gabaritCustom(give.custom ?? give.trappingId ?? 'Objet');
   if (source) it.source = source;
   if (give.teinte) it.teinte = give.teinte.id;
+  if (give.sortsEcrits) it.sortsEcrits = [...give.sortsEcrits];
   if (give.price) it.valeurDeMarche = give.price;
   it.qualities = withGiveQualities(it.qualities, give);
   return deciderALaNaissance(it, contexte, resolveTrapping, give.apparence, cat);

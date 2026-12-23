@@ -204,7 +204,8 @@ import { actorStatus } from '../engine/social';
 import { campOf } from '../engine/relations';
 import { applyOps, entreeSansObjet, gelerOpsCtx, reussiteSansObjet, type GameOp, type OpsCtx, type OpsCtxGele } from '../engine/ops';
 import { issueDeMarge, issueDeTest, type IssueDeTest } from '../engine/issueDeTest';
-import { ritualReduction } from '../engine/grimoire';
+import { canCastFromGrimoire, ecrireLesGrimoires, GRIMOIRE_NI_MODS, refusDeLireAuGrimoire, ritualReduction } from '../engine/grimoire';
+import { effectiveCastingNumber } from '../engine/castingNumber';
 import { crochetsDeCorruption } from './corruptionFlow';
 import { fireOwnTestFailed } from './triggeredEffects';
 import { appliquerLaFocalisation, applyMiscast } from './combatFlow';
@@ -646,7 +647,7 @@ export function ouvrirLInterlude(get: Get, set: Set, weeks = 1): void {
     const source = { entite: { kind: 'activite', id: activiteDeLEdition(hero, 'commande', cat).id } } as const;
     const unit = catalogEntryOf(o.articleId, cat)?.unit;
     if (unit) { unitesLivrees.push({ hero, unit, source }); continue; }
-    const it = itemFromTrappingById(o.articleId, get().forgerUnId, undefined, contexteDeNaissanceDObjet(hero, cat), cat);
+    const it = itemFromTrappingById(o.articleId, get().forgerUnId, undefined, contexteDeNaissanceDObjet(hero, cat, battleRng()), cat);
     if (it) {
       recevoirLObjet(hero, it, cat);
       lines.push(entreeDeFait(hero, faitDePossession(hero, objetPossede(it), unitesDeLObjet(it)), source));
@@ -1029,13 +1030,14 @@ export function openRitualFocus(
   const cat = get().catalogue;
   const id = spellId ?? h.ritual?.spellId;
   const sp = entreeDe('spells', id, cat);
-  if (!sp?.isRitual || !(h.spells ?? []).includes(sp.id)) { refuserGeste(get, set, id ? { motif: 'rituelNonAppris', sort: { id } } : { motif: 'rituelNoSelection', qui: nomDe(h) }); return undefined; }
+  const auLivre = !!sp && canCastFromGrimoire(h, sp, cat);
+  if (!sp?.isRitual || !(auLivre || (h.spells ?? []).includes(sp.id))) { refuserGeste(get, set, id ? { motif: 'rituelNonAppris', sort: { id } } : { motif: 'rituelNoSelection', qui: nomDe(h) }); return undefined; }
   if (sp.cn === null) { refuserGeste(get, set, { motif: 'rituelNoFormula', sort: { id: sp.id } }); return undefined; }
   if (h.ritual && h.ritual.spellId !== sp.id) { refuserGeste(get, set, { motif: 'rituelAlreadyStarted', qui: nomDe(h), sort: { id: h.ritual.spellId } }); return undefined; }
-  if (refuseSi(get, set, () => refusDeFocalisation(h, sp, cat))) return undefined;
+  if (refuseSi(get, set, () => refusDeLireAuGrimoire(h, sp, false, cat) ?? refusDeFocalisation(h, sp, cat))) return undefined;
   if (!h.ritual) {
-    const ni = ritualReduction(h, sp, cat)?.cn ?? sp.cn;
-    const drTarget = Math.ceil(ni / 2); // NI réduit de moitié en Activité (desc `accomplir-un-rituel`)
+    const ni = effectiveCastingNumber(ritualReduction(h, sp, cat)?.cn ?? sp.cn, { kind: 'rituel' }, auLivre ? GRIMOIRE_NI_MODS : []); // VDM 12 l.646-647
+    const drTarget = Math.ceil(ni / 2); // VDM 02 l.777
     h.ritual = { spellId: sp.id, drDone: 0, drTarget };
     set(touchActors(get()));
   }
@@ -1264,7 +1266,7 @@ function runActivityResolver(get: Get, set: Set, resolver: ActivityResolver, pa:
       if (!h.craft) return { lines: [] };
       const { total: drDone, done, echoue } = garanti(progresDActivite(pa, cat), h.id, 'cible d’Artisanat');
       if (done) {
-        const it = itemFromTrappingRef({ id: h.craft.trappingId, qualities: [...h.craft.atouts, ...h.craft.defauts].flatMap((id) => { const q = entreeDe('qualities', id, cat); return q ? [{ id: q.id }] : []; }) }, get().forgerUnId, undefined, contexteDeNaissanceDObjet(h, cat), cat);
+        const it = itemFromTrappingRef({ id: h.craft.trappingId, qualities: [...h.craft.atouts, ...h.craft.defauts].flatMap((id) => { const q = entreeDe('qualities', id, cat); return q ? [{ id: q.id }] : []; }) }, get().forgerUnId, undefined, contexteDeNaissanceDObjet(h, cat, battleRng()), cat);
         h.craft = undefined;
         if (!it) return { lines: [] };
         recevoirLObjet(h, it, cat);
@@ -1507,6 +1509,7 @@ function apprendreLeTalent(get: Get, set: Set, h: Combatant, talentId: string, t
     r = engineBuyTalent(appris, talentId, undefined, cat); // débite les PX + acquiert le Talent
     if (!r.ok) return lu;
     applyTalentAcquisition(appris, talentId, undefined, cat);
+    ecrireLesGrimoires(appris, cat);
     reporterLaHausseDesMaxima(appris, maximaAvant, cat);
     return appris;
   }, source);

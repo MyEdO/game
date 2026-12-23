@@ -75,6 +75,7 @@ describe('porte secrète — découverte à l’approche', () => {
     const pt = banc.getState().pendingTest!;
     expect(pt.sujet?.skill?.id).toBe('perception');
     expect(pt.difficulty).toBe('complexe');
+    expect(pt.contexte, 'la fouille d’un détail (LDB 67 l.7)').toBe('detailPrecis');
     expect(pt.label).toBe(t('eff.porteSecreteTest'));
     expect(pt.support?.bonus).toBeGreaterThan(0); // LDB 12 l.189
     expect(pt.roll).toBeNull();

@@ -2782,7 +2782,7 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
       const price = e.price && { gold: e.price.gold ?? 0, silver: e.price.silver ?? 0, brass: e.price.brass ?? 0 };
       const it = itemFromGive(
         { ...e, trappingId: e.objet?.id, price }, etat.forgerUnId, undefined, objetDuNarratif(etat.campaignNarratif, cat),
-        destinataire ? contexteDeNaissanceDObjet(destinataire, cat) : undefined, cat,
+        destinataire ? contexteDeNaissanceDObjet(destinataire, cat, battleRng()) : undefined, cat,
       );
       // Butin magique : qualités ajoutées, objet non identifié, aura connue. ADE II 04 l.43-52 ; LDB 10 l.336
       if (e.identified === false) it.identified = false;

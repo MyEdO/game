@@ -183,7 +183,7 @@ describe('Effet learnSpell (trouvaille de campagne)', () => {
 });
 
 describe('lecture au grimoire — NI doublé dans le flux', () => {
-  const GRIMOIRE = { uid: 'g1', name: 'Grimoire', trappingId: 'grimoire', kind: 'misc', enc: 1, qualities: [] } as never;
+  const GRIMOIRE = { uid: 'g1', name: 'Grimoire', trappingId: 'grimoire', kind: 'misc', capabilities: { isGrimoire: true }, sortsEcrits: ['arme-aethyrique', 'rituel-reduit-de-test', 'rituel-sans-ni-de-test'], enc: 1, qualities: [] } as never;
 
   const rituel = (id: string, champs: Pick<Sort, 'cn' | 'ritual'>): Sort => ({
     id, type: 'spells', label: `Rituel ${id}`, family: 'arcane', ecole: 'Magie des Arcanes', subType: null, isRitual: true,

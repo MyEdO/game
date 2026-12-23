@@ -114,6 +114,7 @@ import type { CascadeRoll, CascadeStep, CascadeStepMeta, ContrepartieDeMarchanda
 import { etapeDeMarchandage, oppositionDuMarchand, VAINQUEUR_DU_GROUPE } from './negoceDeCargaison';
 import { rollMerchantOpposition } from '../engine/seaVoyage';
 import { battleRng } from './battleRng';
+import { ecrireLeGrimoire } from '../engine/grimoire';
 import { objetDuNarratif } from './monde/resolveursDuNarratif';
 import {
   cleDeBillet,
@@ -1070,7 +1071,7 @@ function payerLesAchats(get: Get, set: Set): void {
       for (let i = 0; i < c.qty; i++) {
         const it = objetDeLArticle(c.id, s.forgerUnId, undefined, cat);
         const enRabais = i === 0 && devis.rabaisApplique?.articleId === c.id;
-        if (it) staged.push({ uid: get().forgerUnId('it'), item: it, prix: { facteur: enRabais ? facteur * 0.5 : facteur, ...(taille(c.id) ? { taille: taille(c.id) } : {}) }, heroId: dest });
+        if (it) staged.push({ uid: get().forgerUnId('it'), item: ecrireLeGrimoire(it, battleRng(), cat), prix: { facteur: enRabais ? facteur * 0.5 : facteur, ...(taille(c.id) ? { taille: taille(c.id) } : {}) }, heroId: dest });
       }
     }
     newStock = newStock.map((l) => (l.id === c.id ? { ...l, qty: Math.max(0, l.qty - c.qty) } : l));
@@ -1438,7 +1439,7 @@ function troquerLesObjets(get: Get, set: Set): void {
   const { getCount } = v;
   const hero = garanti(membreParId(s, opts.giveHeroId), opts.giveHeroId, 'troc — héros cédant');
   const cedes = exemplairesCedables(hero, opts.giveArticle).slice(0, quote.giveCount);
-  const contexte = contexteDeNaissanceDObjet(hero, cat);
+  const contexte = contexteDeNaissanceDObjet(hero, cat, battleRng());
   const acquis = Array.from({ length: getCount }, () => objetDeLArticle(opts.getStockId, s.forgerUnId, contexte, cat)).filter((i) => i !== null);
   const newStock = m.stock.map((l) => (l.id === opts.getStockId ? { ...l, qty: l.qty - getCount } : l));
   const source = { libelle: t('mf.troc') };

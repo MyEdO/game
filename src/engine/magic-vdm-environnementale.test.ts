@@ -462,7 +462,7 @@ describe('câblage — resolveCasting / castLandProbability / resolveFocus lisen
     const cat = catDeSorts();
     const lecteur = mk({
       talents: [{ talentId: 'magie-des-arcanes', spec: 'feu', times: 1 }] as never,
-      items: [{ uid: 'g1', label: 'Grimoire de test', kind: 'misc', capabilities: { isGrimoire: true }, qualities: [], enc: 0, equipped: false }] as never,
+      items: [{ uid: 'g1', label: 'Grimoire de test', kind: 'misc', capabilities: { isGrimoire: true }, sortsEcrits: [sortAuNi4.id], qualities: [], enc: 0, equipped: false }] as never,
     });
     const double = { ...sortAuNi4, cn: effectiveCastingNumber(sortAuNi4.cn, { id: sortAuNi4.id, kind: 'sort' }, GRIMOIRE_NI_MODS) };
     expect([niSansFocalisation(sortAuNi4, lecteur, au('ni-allege'), cat), castingNumberOf(double, au('ni-allege'), [], lecteur, cat)]).toEqual([6, 6]);

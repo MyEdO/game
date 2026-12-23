@@ -18,7 +18,7 @@ const doc = document(
   },
   {
     crewOps: { label: 'Effets sur l’équipage', hint: 'Effets mécaniques appliqués à l’équipage tant que la chanson est entonnée' },
-    captainOps: { label: 'Effets sur le capitaine', hint: 'Effets mécaniques appliqués au capitaine tant que la chanson est entonnée' },
+    captainOps: { label: 'Effets sur les figures d’autorité', hint: 'Effets mécaniques appliqués au capitaine et aux autres officiers du bord tant que la chanson est entonnée' },
   },
   {
     codex: { keys: ['seaShanties'] },

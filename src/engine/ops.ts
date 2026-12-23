@@ -2505,7 +2505,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         let unites = 0;
         for (let i = 0; i < (o.aLUnite ? 1 : n); i++) {
           const objet = itemFromGive(
-            { ...o, trappingId: o.objet?.id, spec: o.objet?.spec, price }, ctx.idNeuf, source, ctx.resolveTrapping, { ...contexteDeNaissanceDObjet(target, cat), trajet: ctx.trajet }, cat,
+            { ...o, trappingId: o.objet?.id, spec: o.objet?.spec, price }, ctx.idNeuf, source, ctx.resolveTrapping, { ...contexteDeNaissanceDObjet(target, cat, ctx.rng), trajet: ctx.trajet }, cat,
           );
           if (o.aLUnite) objet.qty = n;
           recevoirLObjet(target, objet, cat);

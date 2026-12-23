@@ -172,7 +172,7 @@ describe('la Focalisation lit le Domaine et le lieu, comme l’Incantation (LDB 
     const w = lanceur({ spells: [GRAND.id], activeEffects: [{ label: 'Aura de test', bonus: 0, duration: { scale: 'rounds', left: 9 }, castWard: { radiusMeters: 4, mod: WARD } }] });
     projeterLesEtats(w, [{ id: COND.enFlammes, value: 1 }]);
     auCombat(w, { vents });
-    banc.setState({ scene: { ...g().scene!, environment: 'rural' } as never });
+    banc.setState({ scene: { ...g().scene!, environment: 'rural' } as never, enSceneDepuis: 0 });
     return { w, sort: garanti(entreeDe('spells', GRAND.id, g().catalogue), GRAND.id, 'sort de fixture') };
   }
   const nue = 55;

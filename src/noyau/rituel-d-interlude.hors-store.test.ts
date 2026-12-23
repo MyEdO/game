@@ -18,6 +18,8 @@ import { catalogueDeTest, livreDe, type LivreDeTest } from '../data/schemas/cata
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { Combatant, ItemInstance } from '../engine/types';
 import { garanti } from '../lib/garanti';
+import { emptyScene } from './monde/scene';
+import { jetNaturelDeFocalisation } from './combatFlow';
 
 const RITUEL = {
   ...SORT_A, id: 'rituel-au-contexte-de-test', label: 'Rituel de test', ecole: 'Rituel', cn: 40, isRitual: true as const,
@@ -97,6 +99,47 @@ describe('l’aperçu et le jet du Round ont le même contexte', () => {
     expect(r.drAnnonce.map((l) => l.dr)).toEqual([-2]);
     expect([roundAu(41).sl, r.sl]).toEqual([2, 0]);
     expect([roundAu(41).heros.ritual?.drDone, r.heros.ritual?.drDone]).toEqual([2, 0]);
+  });
+});
+
+describe('le Rituel lu au grimoire (VDM 12 l.646-647 ; VDM 02 l.777)', () => {
+  /** La cible du Rituel de fixture engagé par un mage qui l'a appris ou non, et qui porte ou non le livre `sortsEcrits`. */
+  function engage(appris: boolean, sortsEcrits?: string[], domaine: string = DOMAINE_A.id) {
+    const banc = ouvrirLeBanc({ desFixes: false });
+    banc.recomposer(catalogueDuRituel(banc.getState().catalogue, {}));
+    const livre = { uid: 'g', label: 'Livre', kind: 'misc', capabilities: { isGrimoire: true }, qualities: [], enc: 0, equipped: false, sortsEcrits } as unknown as ItemInstance;
+    const h = combattantDeTest({
+      id: 'mage', label: 'Mage', kind: 'heros', characteristics: { 'force-mentale': 45 }, spells: appris ? [RITUEL.id] : [], items: sortsEcrits ? [livre] : [],
+      skills: [{ id: 'focalisation', spec: DOMAINE_A.id, characteristic: 'force-mentale', advances: 15 }] as never,
+      talents: [{ talentId: 'magie-des-arcanes', spec: domaine, times: 1 }],
+    });
+    banc.setState({ battle: null, party: [h] });
+    return { cible: openRitualFocus(banc.getState, banc.setState, h, RITUEL.id)?.drTarget, refus: banc.getState().refus?.raison };
+  }
+
+  it('non appris mais contenu : NI ×4 puis ÷2 ; appris : NI ÷2, grimoire porté ou non', () => {
+    expect([engage(false, [RITUEL.id]).cible, engage(true).cible, engage(true, [RITUEL.id]).cible]).toEqual([2 * RITUEL.cn, CIBLE, CIBLE]);
+  });
+
+  it('non appris et absent du livre : refusé', () => {
+    for (const r of [engage(false), engage(false, [SORT_A.id])]) expect(r).toEqual({ cible: undefined, refus: { motif: 'rituelNonAppris', sort: { id: RITUEL.id } } });
+  });
+});
+
+describe('le terrain du dernier lieu ne pèse pas sur l’intermède (LDB 23 l.5)', () => {
+  it('le bonus d’environnement du Domaine vaut en scène, et ni en intermède ni en route', () => {
+    const banc = ouvrirLeBanc({ desFixes: false });
+    const livre = livreDe(catalogueDuRituel(banc.getState().catalogue, {}));
+    banc.recomposer(catalogueDeTest({ ...livre, 'domains.json': livre['domains.json']!.map((d) => (d.id === DOMAINE_A.id ? { ...d, environmentBonus: { environments: ['foret'], mod: 10 } } : d)) } as never));
+    const h = combattantDeTest({ id: 'mage', label: 'Mage', kind: 'heros' });
+    const scene = { ...emptyScene('s'), environment: 'foret' } as never;
+    const extra = () => jetNaturelDeFocalisation(banc.getState(), h, SORT_A, banc.getState().catalogue).extraMod;
+    banc.setState({ battle: null, party: [h], scene, enSceneDepuis: 0, interlude: null });
+    expect(extra()).toBe(10);
+    banc.setState({ enSceneDepuis: null });
+    expect(extra()).toBe(0);
+    banc.setState({ enSceneDepuis: 0, interlude: { perHero: {} } as never });
+    expect(extra()).toBe(0);
   });
 });
 

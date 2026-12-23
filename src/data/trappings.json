@@ -8356,11 +8356,14 @@
     "qualities": [],
     "passive": [
       {
-        "op": "skillMod",
-        "skill": {
-          "id": "perception"
-        },
-        "mod": 20
+        "op": "testMod",
+        "amount": 20,
+        "skills": [
+          {
+            "id": "perception"
+          }
+        ],
+        "contexte": "detailPrecis"
       },
       {
         "op": "narrative",
@@ -8416,11 +8419,15 @@
         },
         "passive": [
           {
-            "op": "skillDRBonus",
-            "skill": {
-              "id": "perception"
-            },
-            "bonus": 2
+            "op": "testMod",
+            "amount": 2,
+            "unite": "dr",
+            "skills": [
+              {
+                "id": "perception"
+              }
+            ],
+            "contexte": "detailPrecis"
           }
         ]
       }
@@ -12645,7 +12652,8 @@
         "test": {
           "characteristic": "force-mentale",
           "difficulty": "tresDifficile",
-          "label": "Fleur de lune"
+          "label": "Fleur de lune",
+          "contexte": "endormissement"
         },
         "reussite": {
           "kind": "effet",
@@ -13323,7 +13331,8 @@
         "skill": {
           "id": "resistance"
         },
-        "label": "Belladone"
+        "label": "Belladone",
+        "contexte": "endormissement"
       },
       "reussite": {
         "kind": "sequence",
@@ -14591,7 +14600,8 @@
               }
             },
             "menace": "poison",
-            "label": "Schlafenkraut"
+            "label": "Schlafenkraut",
+            "contexte": "endormissement"
           },
           "reussite": {
             "kind": "sequence",
@@ -14786,7 +14796,8 @@
                 },
                 "difficulty": "intermediaire",
                 "menace": "poison",
-                "label": "Schlafenkraut"
+                "label": "Schlafenkraut",
+                "contexte": "endormissement"
               },
               "reussite": {
                 "kind": "test",
@@ -26662,7 +26673,8 @@
       {
         "op": "skillMod",
         "skill": {
-          "id": "projectiles"
+          "id": "projectiles",
+          "spec": "arc"
         },
         "mod": 20
       }
@@ -26838,7 +26850,8 @@
       {
         "op": "skillMod",
         "skill": {
-          "id": "corps-a-corps"
+          "id": "corps-a-corps",
+          "spec": "base"
         },
         "mod": 20
       }
@@ -26925,7 +26938,8 @@
       {
         "op": "skillMod",
         "skill": {
-          "id": "corps-a-corps"
+          "id": "corps-a-corps",
+          "spec": "base"
         },
         "mod": 30
       }
@@ -27269,7 +27283,8 @@
       {
         "op": "skillMod",
         "skill": {
-          "id": "projectiles"
+          "id": "projectiles",
+          "spec": "poudre-noire"
         },
         "mod": 20
       }

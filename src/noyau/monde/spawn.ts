@@ -73,6 +73,7 @@ import { argentDuPnj, porterAuParcours } from '../../engine/pnjDeCarriere';
 import { doterLePorteur } from '../../engine/bourse';
 import { itemCapability } from '../../engine/capabilities';
 import { lierLesComposants } from '../../engine/magic';
+import { ecrireLesGrimoires } from '../../engine/grimoire';
 import { sortsDuPnj } from '../../engine/sortsDuPnj';
 import { bonus, blessuresReconciliees, blessuresPosees, blessuresDUneCreatureType } from '../../engine/characteristics';
 import { indiceSurLeProfil } from '../../engine/formule';
@@ -804,6 +805,7 @@ export function spawnEnemy(
   if (libres.length) c.items = [...(c.items ?? []), ...objetsLibresDe(libres, id)];
   if (porteur.parcours || porteur.heros) argentDuPnj(c, cat);
   lierLesComposants(c, cat);
+  ecrireLesGrimoires(c, cat);
   deciderApparencesDesArmes(resolveTrapping, c.weapons, c.appearanceOverride, c.creatureId, c.items, cat);
   chargerLesArmesDuCombattant(resolveTrapping, c, cat);
   return structuredClone(c); // #2097
