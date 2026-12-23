@@ -900,8 +900,8 @@ describe('canevas — un décor de deux cases se désigne par chacune d’elles'
   };
 
   it('la fixture EXERCE le cas : l’empreinte couvre bien deux cases, et elle tourne', () => {
-    expect(propFootTiles(REF, { x: 3, y: 3 }, 'S', 2, CAT)).toEqual([{ x: 3, y: 3 }, { x: 4, y: 3 }]);
-    expect(propFootTiles(REF, { x: 3, y: 3 }, 'E', 2, CAT)).toEqual([{ x: 3, y: 3 }, { x: 3, y: 4 }]);
+    expect(propFootTiles(REF, { x: 3, y: 3 }, { facing: 'S' }, 2, CAT)).toEqual([{ x: 3, y: 3 }, { x: 4, y: 3 }]);
+    expect(propFootTiles(REF, { x: 3, y: 3 }, { facing: 'E' }, 2, CAT)).toEqual([{ x: 3, y: 3 }, { x: 3, y: 4 }]);
   });
 
   it.each([['S', { x: 4, y: 3 }], ['E', { x: 3, y: 4 }]] as const)(

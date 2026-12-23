@@ -39,7 +39,8 @@ import { catalogueDuBanc } from './banc.testkit';
 import { noeudsDeTest, KIND_PAR_FICHIER } from './noeudsDeTest.testkit';
 import { findTrappingById, resolveStake, findById, combatStakeRef, regles, type StakeRef, TAVERN_GAMES, breathTypes, findManeuverById } from '../data';
 import { souffleDuType } from '../engine/creatureAttacks';
-import { ACTIVITIES, profilsDeVoyage, rangeesNommees } from '../data';
+import { ACTIVITIES, lieuxServices, profilsDeVoyage, rangeesNommees } from '../data';
+import { avecLEtablissement } from './lieuFlow';
 import { consequenceDeLaRangee, flowDeLActivite } from './verdictsDInterlude';
 import { CRITIQUE_DOCS } from '../data/criticals';
 import { scanFlowTestEngineRoll, siteLabel } from '../../scripts/guards/lib/flowTestEngineRoll.mjs';
@@ -93,6 +94,8 @@ const ENJEU_AU_PRODUCTEUR: Record<string, () => { entryId: string; stake: StakeR
   // l'Activité, dont la fiche est le foyer, sauf foyer qu'elle nomme (`rule`, la table de l'Augure) ; `pratiquer` le
   // passe tel quel à `conclureLaPrise`.
   'activities.json': () => ACTIVITIES.flatMap((a) => (a.flow ? noeudsTestDe(flowDeLActivite({ ...a, flow: a.flow }, undefined)).map((n) => ({ entryId: a.rule?.id ?? a.id, stake: n.test.stake })) : [])),
+  // `flow` d'une offre d'établissement (#7472) : la prise enjeue chacun de ses Tests à la sorte (`avecLEtablissement`).
+  'lieux-services.json': () => lieuxServices.flatMap((s) => (s.offres ?? []).flatMap((o) => noeudsTestDe(avecLEtablissement(o.flow, { id: s.id, kind: s.id }, catalogueDuBanc())).map((n) => ({ entryId: s.id, stake: n.test.stake })))),
   // Tests du Tableau d'Ivresse, au cœur 4e comme à sa variante 5e : le réveil d'une rangée renvoie à la Compétence dont la
   // fiche porte le tableau, la gueule de bois au dessoûlage ; l'effet d'ivresse les joue à son échéance
   // (`jouerLesFinsDEffet`), l'enjeu authoré tel quel. LDB 09 l.483-485 ; CRB 028 l.224

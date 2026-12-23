@@ -4,7 +4,7 @@ import type { FaitApplique, FaitDeDureeDeMaladie, ObjetTenu } from './faits';
 import type { CodexTarget } from './ruleRefs';
 import type { TestDesigne } from './skills';
 import type { SeuilDeSauvegarde } from './traits/dispatch';
-import { palierDuJet, type CeQueTeste, type VainqueurOppose, type VerdictDuJet } from './tests';
+import { palierDuJet, seuilDeReussite, type CeQueTeste, type VainqueurOppose, type VerdictDuJet } from './tests';
 import type { Availability, CauseDuDeces, CharKey, ConditionUnlock, Difficulty, EffectSource, FireArc, HitLocation } from './types';
 import type { IncidentDuCoup, IssueDuCoup, IssueDuGroupe, SansPrise, ToucheDuCoup } from './combat';
 import type { TirageDeFiasco } from './miscast';
@@ -38,6 +38,8 @@ import type { HealMode } from './healing';
 import type { CibleDAugmentation } from './advancement';
 import type { RefDesignee } from '../data/schemas/grammaire/ref';
 import type { Coeur } from './modeleDeProgression';
+import type { Geole, Gravite } from '../data/schemas/grammaire/justice';
+import type { RelationDuContact, ServiceDuContact } from '../data/schemas/grammaire/contacts';
 
 /** Le TON d'une ligne (#349) : le trio de `NightEntry.tone` (noyau/restFlow.ts) et des tons d'un hôte (`Ton`,
  *  src/hote/elements.ts), jamais un second vocabulaire. */
@@ -89,6 +91,15 @@ type DetailDeDonnee =
   /** Les comptes d'un établissement réglés au tenant : ses gains, ses charges payées, impayées, la part de profit versée, en
    *  sous de cuivre. Salzenmund 65 l.74-90 */
   | { nature: 'exploitationReglee'; gains: number; charges: number; impaye: number; part: number }
+  /** Le héros `nom` gardé au lieu `lieu` : `jours`, jusqu'au paiement de son `amende` (sous de cuivre), ou sans terme ; rendu à
+   *  la liberté ; condamné ; acquitté ; mis hors la loi au lieu `lieu`. DSLF 085 l.11 ; DSLF 090 */
+  | { nature: 'detention'; nom: PlayerText; geole: Geole; lieu: string; jours?: number; amende?: number }
+  | { nature: 'liberation' | 'horsLaLoi'; nom: PlayerText; lieu: string }
+  | { nature: 'acquittement'; nom: PlayerText }
+  | { nature: 'condamnation'; nom: PlayerText; gravite: Gravite }
+  /** Un Contact du héros `nom` au lieu `lieu` : établi ou retrouvé, ses qualités changées, absent, parti s'établir à `lieu`,
+   *  ou perdu de vue. DSLF 052 ; DSLF 053 */
+  | { nature: 'contact'; fait: 'etabli' | 'change' | 'absent' | 'parti' | 'perdu'; nom: PlayerText; lieu: PlayerText; service: ServiceDuContact; relation: RelationDuContact }
   /** Le héros `nom` rejoint un établissement, ou son quota : payé ou resté dû de `montant` sous de cuivre, ou acquitté par
    *  son travail. DSLF 061 l.11 ; MCLB 06 l.88 */
   | { nature: 'adhesion'; nom: PlayerText; lieu: PlayerText; fait: 'rejoint' | 'acquitte' }
@@ -128,7 +139,7 @@ type DetailDeDonnee =
   | { nature: 'caleSurchargee'; palier: PlayerText; pct: number; m: number; dr: number };
 
 /** Les changements d'un état tenu par un lieu que dit le journal (`sorte: 'etatDuLieu'`). Lustria 87 l.15, l.75, l.91 */
-export type EtatDuLieuJournalise = 'ruineAnnoncee' | 'ruineTombee' | 'ruineLevee' | 'blocus' | 'blocusLeve' | 'jungle' | 'defriche';
+export type EtatDuLieuJournalise = 'ruineAnnoncee' | 'ruineTombee' | 'ruineLevee' | 'blocus' | 'blocusLeve' | 'guetRenforce' | 'jungle' | 'defriche';
 
 /** Ce qui fait une entrée : l'entité qui la cause (`EffectSource`), dont l'hôte compose le nom depuis la donnée sauf
  *  quand la donnée nomme la situation (`libelle`, le `label` d'un Test de donnée) ; ou le seul libellé d'une source qui
@@ -165,23 +176,22 @@ export interface CampDuJet {
 type CampOppose = CampDuJet & { nom: PlayerText; dr: number };
 
 /** Le dé d'un camp sans DR : son d100 et sa cible. */
-type DeDuCamp = { roll: number; target: number; success?: undefined; sl?: undefined };
-/** Le dé d'un camp de Test : son d100, sa cible, son verdict, et son DR quand il en porte un. */
-type DeDuTest = { roll: number; target: number; success: boolean; sl?: number };
+type DeDuCamp = { roll: number; target: number; drComptes?: undefined; success?: undefined; sl?: undefined };
+/** Le dé d'un camp de Test : son d100, sa cible et les modificateurs de DR comptés, son verdict, et son DR quand il en porte un. */
+type DeDuTest = { roll: number; target: number; drComptes?: number; success: boolean; sl?: number };
 
 /** Le camp `nom` d'un jet de `sujet` tombé `jet`, son palier Stupéfiant posé de son DR et de son dé (`palierDuJet`).
  *  LDB 12 l.104-114, l.127 */
 export function campDuJet<N extends PlayerText | null>(nom: N, sujet: SujetDuCamp, jet: DeDuTest & { sl: number }): CampDuJet & { nom: N; dr: number };
 export function campDuJet(nom: PlayerText | null, sujet: SujetDuCamp, jet: DeDuTest | DeDuCamp): CampDuJet;
-export function campDuJet(nom: PlayerText | null, sujet: SujetDuCamp, { roll, target, success, sl }: DeDuTest | DeDuCamp): CampDuJet {
+export function campDuJet(nom: PlayerText | null, sujet: SujetDuCamp, { roll, target, drComptes, success, sl }: DeDuTest | DeDuCamp): CampDuJet {
   const palier = sl == null ? {} : { dr: sl, ...(palierDuJet(sl, roll) === 'stupefiant' ? { stupefiant: success ? 'reussite' as const : 'echec' as const } : {}) };
   // eslint-disable-next-line murs/marques -- #5791 : l'unique cast de la marque, forger le camp EST le corps de métier de `campDuJet`.
-  return { nom, sujet, roll, cible: target, ...palier } as CampDuJet;
+  return { nom, sujet, roll, cible: seuilDeReussite({ target, drComptes }), ...palier } as CampDuJet;
 }
 
 /** La situation d'un jet de domaine : id fermé, charge typée. L'hôte en dérive libellé et issue selon `reussi`. */
 export type ContexteDuJet =
-  | { id: 'faim' | 'soif'; malus: number; enDR?: true }
   | { id: 'marcheForcee' | 'naufrage' | 'dansLeDos' }
   | { id: 'mainEnsanglantee' | 'ambitionAneantie' | 'calfatage' | 'detection' }
   /** Une bête de trait forcée au pas de course : ses États Exténué et ses Blessures. EDOC 07 l.229, l.253 */
@@ -237,8 +247,8 @@ export type EtapeDuSort =
 export type OuDuFait = { lieu: Designe } | { route: readonly [Designe, Designe] };
 
 /** Les buts qu'une compagnie de l'IA poursuit en campagne, dans leur ordre de départage ; `replier`, celui qu'elle prend
- *  sous son seuil de repli. MyEdO/game#5956, MyEdO/game#5959, MyEdO/game#7014, MyEdO/game#7016, MyEdO/game#7018 */
-export const BUTS_DE_CAMPAGNE = ['conquerir', 'defendre', 'chasser', 'explorer', 'commercer', 'servir', 'replier'] as const;
+ *  sous son seuil de repli. MyEdO/game#5956, MyEdO/game#5959, MyEdO/game#7014, MyEdO/game#7016, MyEdO/game#7018, MyEdO/game#7420 */
+export const BUTS_DE_CAMPAGNE = ['conquerir', 'defendre', 'chasser', 'explorer', 'commercer', 'servir', 'sevir', 'replier'] as const;
 /** Un but de campagne (`BUTS_DE_CAMPAGNE`). */
 export type ButDeCampagne = (typeof BUTS_DE_CAMPAGNE)[number];
 
@@ -259,7 +269,8 @@ export type ButDeCampagne = (typeof BUTS_DE_CAMPAGNE)[number];
  *  `etablissement` du lieu `lieu` ouvre au groupe. MyEdO/game#7018. L'oubli d'une compagnie de l'IA qui ne tient plus rien,
  *  ses membres vivants au moment du fait (`membres`) et où elle se tenait (`OuDuFait`, absent hors de la carte).
  *  MyEdO/game#7022. Le bras de fer au lieu `lieu` entre deux camps (`camps`, l'initiateur au premier), le DR du Test de
- *  chacun (`dr`, dans leur ordre) et le camp qui l'emporte (`vainqueurs`, `null` : aucun ne cède). MyEdO/game#7191.
+ *  chacun (`dr`, dans leur ordre) et le camp qui l'emporte (`vainqueurs`, `null` : aucun ne cède). MyEdO/game#7191. Le délit
+ *  `acte` (sa rangée de table) commis au lieu `lieu`, par la compagnie `auteur`, nommée s'il l'est au grand jour. MyEdO/game#7420.
  *  Le lieu `lieu` tenu qui rapporte à la compagnie `compagnie`. MyEdO/game#7431 */
 export type FaitDuTour = { numero: number } & (
   | { genre: 'ordre'; compagnie: Designe; vers: Designe | null; travail?: true; but?: ButDeCampagne; cible?: Designe }
@@ -284,6 +295,7 @@ export type FaitDuTour = { numero: number } & (
   | ({ genre: 'oubli'; compagnie: Designe; membres: readonly Designe[] } & OuDuFait)
   | { genre: 'oubli'; compagnie: Designe; membres: readonly Designe[] }
   | { genre: 'reponse-rentree'; compagnie: Designe; lieu: Designe }
+  | { genre: 'delit'; acte: Designe; lieu: Designe; auteur?: Designe }
   | { genre: 'rapport'; lieu: Designe; compagnie: Designe }
 );
 
@@ -352,6 +364,7 @@ export type RaisonDuRefus =
   | { motif: 'reparationNonTentable'; reparation: 'greement' | 'breche' }
   | { motif: 'pose'; pose: RaisonDuRefusDePose; navire: NomDeDonnee }
   | { motif: 'bourseInsuffisante'; cout: Money }
+  | { motif: 'rachatFerme'; rouvre: number }
   | { motif: 'prixSansPayeur' | 'calePleine' | 'surcharge' | 'chantierInterrompu' }
   | { motif: 'sansNavire' | 'pasAQuai' | 'gesteMaritimeIndisponible' }
   | { motif: 'sansConstructeur' | 'sansReparateur' | 'sansMateriaux' | 'aucuneBlessureARestaurer' }
@@ -438,12 +451,12 @@ export type RaisonDuRefus =
       | 'craftNoSkill' | 'craftNone' | 'inventionNonPlanifiee' | 'entrainementUnknown' | 'rituelNoSelection' | 'noSavoirMagie'
       | 'noPsychTrait' | 'psychTraitNotTarget' | 'noWeaponToMaster' | 'weaponNotTarget' | 'noArtefact' | 'artefactNotTarget'
       | 'noSpellToMemorize' | 'spellNotTarget' | 'aucunAnimalADresser' | 'depotRestreint' | 'depositPurseKo' | 'bankTierKo'
-      | 'mecenatDepotKo' | 'faveurNonDue'; qui: NomDeDonnee }
-  | { motif: 'choixAFaire'; choix: 'ouvrage' | 'batiment' | 'dieu' | 'benediction' | 'etablissement' | 'possession' | 'creancier'
+      | 'mecenatDepotKo' | 'faveurNonDue' | 'fermeAuxDetenus' | 'tuteurAbsentDeLaGeole' | 'carriereHorsDeLaGeole' | 'sansAmende'; qui: NomDeDonnee }
+  | { motif: 'choixAFaire'; choix: 'ouvrage' | 'batiment' | 'contact' | 'dieu' | 'benediction' | 'etablissement' | 'possession' | 'creancier'
       | 'sourceARelever' | 'depot' | 'talent' | 'entrainement' | 'animal' | 'discipline' }
   | { motif: 'montantAChoisir'; min: number; max: number }
   | { motif: 'specialisationDOuvrageAChoisir'; source: NomDeDonnee }
-  | { motif: 'activiteFermee' | 'activiteHorsCatalogue' | 'activiteSansCompetence' | 'activiteSansVoie' | 'activiteDUnAutreLieu'; activite: NomDeDonnee }
+  | { motif: 'activiteFermee' | 'activiteHorsCatalogue' | 'activiteSansCompetence' | 'activiteSansVoie' | 'activiteDUnAutreLieu' | 'reserveeAuxDetenus'; activite: NomDeDonnee }
   | { motif: 'changementALIntermede' | 'expertRequis'; qui: NomDeDonnee; activite: NomDeDonnee }
   | { motif: 'reussiteSansObjet'; qui: NomDeDonnee; activite: NomDeDonnee; sansObjet: RaisonSansObjet | FaitDeDureeDeMaladie }
   | { motif: 'incomeBlocked'; qui: NomDeDonnee; evenement?: CodexTarget }
@@ -492,13 +505,13 @@ export type RaisonDuRefus =
   | { motif: 'budgetDeLaRecrue'; carriere: { id: string }; raison: RaisonDuRefus }
   | { motif: 'modeNonDesservi' | 'groupeNonMonte' | 'passageSansTarif' | 'groupeTropCharge' | 'sansMembreDebout' | 'prixDesAlimentsRegionInconnue' }
   | { motif: 'adversairesPlusGrands' | 'alreadyAiming' | 'aucuneArmeADesarmer' | 'frenzyOnly' | 'localGame' | 'noBattement'
-      | 'noBattementTarget' | 'noDesarmement' | 'noDistraireTarget' | 'noEntanglingWeapon' | 'noFreeWeaponAttack' | 'noLoadedPostes'
-      | 'noMeleeSet' | 'noMoveToUndo' | 'noPushbackWeapon' | 'noRangedWeapon' | 'noShantySinger' | 'nothingToReload' | 'noTrample'
+      | 'noBattementTarget' | 'noCoupBas' | 'noDesarmement' | 'noDistraireTarget' | 'noEntanglingWeapon' | 'noFreeWeaponAttack' | 'noLoadedPostes'
+      | 'pasAMainsNues' | 'noMeleeSet' | 'noMoveToUndo' | 'noPushbackWeapon' | 'noRangedWeapon' | 'noShantySinger' | 'nothingToReload' | 'noTrample'
       | 'pushUndercrew' | 'shantyQuartSung' | 'singleLoadout' | 'sousLEtat' | 'spellNotFocusable' | 'stateNoRecoverTest'
       | 'unableToAct' | 'actionSpent' | 'movementStarted' | 'noDistraire' | 'noDressageEnCombat' | 'noDresserTarget' | 'noFrenzy'
       | 'noIntimiderTarget' | 'noMomentum' | 'noPosteManned' | 'noRank' | 'noReserveToVent' | 'noShieldsman' | 'noTeamToAid' | 'notAVehicle'
       | 'notAVessel' | 'notAtHelm' | 'notEngaged' | 'notMounted' | 'notRoundStart' | 'mainTenue' | 'personneNAgit' | 'bouclierUtilise'
-      | 'sansCandidat' | 'sansCandidatDuContexte' | 'sansEntree' | 'loadoutSwapped' | 'hullHasNoBody' | 'alreadyEngaged' | 'cannotMove'
+      | 'sansCandidat' | 'sansCandidatDuContexte' | 'sansEntree' | 'effetSansRachat' | 'sansMalusDIvresse' | 'loadoutSwapped' | 'hullHasNoBody' | 'alreadyEngaged' | 'cannotMove'
       | 'prone' | 'cannotRun' | 'encercle' | 'grappleResolved' | 'frappeEnAttente' | 'formationBloquee' | 'sansSortDissipable' | 'horsDIssue' | 'retenuAuCombat' }
   | { motif: 'mouvementEpuise' | 'mouvementEntrelace' | 'nonPilote' | 'montureEmportee' | 'approcheNonArmee'; qui: NomDeDonnee }
   | { motif: 'frenzyMustAttack' | 'engageAilleurs'; qui: NomDeDonnee; cible: NomDeDonnee }
@@ -543,6 +556,7 @@ export type RaisonDuRefus =
   | { motif: 'roleSansTitulaire'; role: { id: string } }
   | { motif: 'maladieDejaPortee'; qui: NomDeDonnee; maladie: { id: string } }
   | { motif: 'sansNiveau'; sorte: { id: string } }
+  | { motif: 'contactDejaSolide'; contact: NomDeDonnee }
   | { motif: 'accesReserve'; texte: NomDeDonnee }
   | { motif: 'marqueQuiInterdit'; marque: NomDeDonnee }
   | { motif: 'adversaireTropNombreux'; engages: number; max: number }
@@ -557,7 +571,8 @@ export type RaisonDuRefus =
   | { motif: 'sansFournitures' | 'poseSansTest' | 'bandageAEngager' | 'exigeSoinAuxAnimaux' | 'sansGuerison'
       | 'sansSoinAuxAnimaux' | 'pasUnAnimal' | 'soinAuxAnimauxHorsActe' | 'dexteriteSansFiche' | 'bandageHorsEtatPanse'
       | 'dexteriteHorsEtatPanse' | 'dexteriteSansBandages' | 'soinIncidentUtilise' | 'soinDejaRecu' | 'soinHorsCombat'
-      | 'etatVerrouille' | 'sansDetermination' | 'etatNonPorte' }
+      | 'etatVerrouille' | 'sansDetermination' | 'etatNonPorte' | 'remedeAEngager' | 'remedeSansTest' | 'testHorsDuRemede'
+      | 'sansMetierDEmpoisonneur' | 'remedeASoi' }
   | { motif: 'rienATraiter'; acte: HealMode }
   | { motif: 'verrouParActe' | 'verrouJusquALaFinDeLaRencontre'; acte: ConditionUnlock }
   | { motif: 'verrouDeLEtat'; etat: { id: string } }
@@ -581,7 +596,7 @@ export type RaisonDuRefus =
   | { motif: 'challengerAbsent' | 'adversaireAbsent' | 'equipeSansCoequipier' | 'coequipierHorsEquipe'; jeu: { id: string } }
   | { motif: 'coequipierSansProfil'; jeu: { id: string }; profil: { id: string } }
   | { motif: 'potSansMise'; qui: NomDeDonnee }
-  | { motif: 'horsDuTour' | 'consommableHorsDuTour' | 'ramasserHorsDuTour' | 'siegeSansCible' | 'patientHorsDeContact' | 'bandagesAbsents'
+  | { motif: 'horsDuTour' | 'consommableHorsDuTour' | 'ramasserHorsDuTour' | 'siegeSansCible' | 'patientHorsDeContact'
       | 'soigneurPnj' | 'consommableHorsRencontre' | 'corpsImmobile' | 'renoncementEngage' | 'castCancelLocked'; qui: NomDeDonnee }
   | { motif: 'caseHorsDAtteinte' | 'caseSansChemin' | 'courseNonArmee' | 'determinationHorsCombat' | 'determinationSansMalusPsy'
       | 'soinNonArme' | 'cannotDispel' | 'cibleRepetee' | 'cibleIneligible' | 'plusEnMain' }
@@ -589,12 +604,12 @@ export type RaisonDuRefus =
   | { motif: 'sortIndisponible'; qui: NomDeDonnee; sort: { id: string } }
   | { motif: 'navireAmarre' | 'bordeeSansNavire'; navire: NomDeDonnee }
   | { motif: 'tirArmeDeMelee'; arme: NomDeDonnee }
-  | { motif: 'objetNonConsommable'; objet: NomDeDonnee }
+  | { motif: 'objetNonConsommable' | 'remedeSansEffet'; objet: NomDeDonnee }
   | { motif: 'ciblesAuDela'; cap: number }
   | { motif: 'plafondDElan'; n: number }
   | { motif: 'sortSansDegats' | 'formeNonOfferte' | 'choixDeCiblesNonOffert' | 'capDePousseeNonOffert' | 'axeFerme' | 'aucunPasARendre'
       | 'surincantationEpuisee' | 'sortNonLance' | 'aucunJetADecliner' | 'tousLesJetsFaits' }
-  | { motif: 'bandagesConditionDeLaDexterite' | 'bandagesSansEffet' | 'bandagesHorsContact' | 'soigneurEnCombat' }
+  | { motif: 'bandagesConditionDeLaDexterite' | 'fournitureSansEffet' | 'fournitureHorsContact' | 'soigneurEnCombat' | 'depecageEnCombat' }
   | { motif: 'consommableSansEffet'; qui: NomDeDonnee; objet: NomDeDonnee }
   | { motif: 'doseDejaPrise'; qui: NomDeDonnee; objet: NomDeDonnee; periode: PeriodeDeDose }
   | { motif: 'consommableSansObjet'; qui: NomDeDonnee; objet: NomDeDonnee; sansObjet: RaisonSansObjet | FaitDeDureeDeMaladie }
@@ -732,7 +747,7 @@ export type EntreeDuJournal = HabitCommun & (
   | { sorte: 'mefiance'; marchand: PlayerText }
   | { sorte: 'recolteVide'; preneur: PlayerText }
   | { sorte: 'ravitaillementEchange'; lieu: PlayerText; n: number }
-  /** Un état tenu par un lieu qui change (`EtatDeJeu.ruinesAnnoncees`, `blocus`, `jungle`) ; `n`, les Déforestations encore
+  /** Un état tenu par un lieu qui change (`EtatDeJeu.ruinesAnnoncees`, `blocus`, `guetRenforce`, `jungle`) ; `n`, les Déforestations encore
    *  dues. Lustria 87 l.15, l.75, l.91 */
   | { sorte: 'etatDuLieu'; etat: EtatDuLieuJournalise; lieu: PlayerText; n?: number }
   /** Une Faveur du héros `nom` envers `owedTo`, de niveau `level` : contractée par lui, ou acquise et due à lui
@@ -910,6 +925,8 @@ export const entreeDeCompte = (compte: CompteDeFlux): EntreeDuJournal => ({ sort
 export type GesteJoue =
   | { verbe: 'joue'; entite: EffectSource; cible?: Designe }
   | { verbe: 'utiliser'; objet: ObjetTenu }
+  /** `traitement` : le Round joué d'un traitement qui en dure plusieurs. LDB 67 l.13 */
+  | { verbe: 'administrer'; objet: ObjetTenu; a: Designe; traitement?: { n: number; sur: number } }
   | { verbe: 'degainer'; armes: readonly ObjetTenu[] }
   | { verbe: 'servirLaPiece' | 'quitterLaPiece'; piece: ObjetTenu }
   | { verbe: 'courir'; cases: number; court?: true }

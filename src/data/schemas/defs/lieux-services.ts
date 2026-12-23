@@ -12,6 +12,7 @@ import { ref } from '../grammaire/ref';
 import { couchagesDAubergeSchema } from '../grammaire/hebergement';
 import { offresDEtablissementSchema } from '../grammaire/offre';
 import { evenementDInterludeSchema, marquesSchema, niveauxDEtablissementSchema, refuserLesMarquesEtrangeres, siegeSchema } from '../grammaire/etablissement';
+import { geoleSchema } from '../grammaire/justice';
 import { rangeeDuMonde } from './tables';
 
 export const file = 'lieux-services.json';
@@ -68,6 +69,8 @@ const doc = document(
     /** Les Événements de la sorte qui se substituent aux rangées 55-57 et 58-60 des Événements d'Entreprise, au rang de
      *  l'op `evenementDeLaSorte`. ADE3 06 l.48 ; ADE3 09 l.83, l.87 */
     evenements: z.array(rangeeDuMonde).min(1).max(2).optional(),
+    /** Ce qu'un établissement de cette sorte garde de prisonniers (op `emprisonner`). DSLF 085 l.11, l.15 */
+    geole: geoleSchema.optional(),
   },
   {
     hostLine: { label: 'Réplique d’accueil', hint: 'Phrase dite par l’interlocuteur statique du service' },
@@ -85,6 +88,7 @@ const doc = document(
     detruiteALaPlace: { label: 'Détruite à la place', hint: 'Le joueur peut la détruire à la place d’une structure qu’un événement détruit' },
     siege: { label: 'Siège', hint: 'Qui tient un établissement de cette sorte en fonction dirige le lieu, tant que la condition y est vraie' },
     creanciers: { label: 'Créanciers', hint: 'Les créanciers au choix des héros qui empruntent sur le crédit d’un niveau', texte: { regime: 'designation' } },
+    geole: { label: 'Geôle', hint: 'Les prisonniers que garde un établissement de cette sorte' },
     evenements: { label: 'Événements', hint: 'Les Événements de la sorte, joués à la place des Événements alternatifs d’une Entreprise' },
   },
   {

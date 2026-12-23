@@ -36,7 +36,6 @@ import {
   nomDuPoi,
   placeServices,
   type EtatDuLieuDuGroupe,
-  refusDAcces,
   type MapPlace,
   type PlacePoi,
   type ResolvedPlaceService,
@@ -53,7 +52,7 @@ import { refusDeDecisionDeGroupe } from './netOwnership';
 import { fenetreDuJeu } from './combatAuto';
 import type { CorpsDesChoix } from './choixDesFenetres';
 import { garanti } from '../lib/garanti';
-import { reecrireFlow, walkFlow } from '../engine/flowCore';
+import { poserEnjeu, reecrireFlow, refusDAcces, walkFlow } from '../engine/flowCore';
 import type { OffreDEtablissement } from '../data/schemas/grammaire/offre';
 import { exigeLInterlude } from '../data/schemas/grammaire/mecanique';
 import type { Flow } from '../data/schemas/defs-scenes/effets';
@@ -253,13 +252,16 @@ export function offresDInterlude(s: EtatDuLieuDuGroupe & Partial<CatalogueDeLaPa
     etablissement.offres.filter((offre) => offre.when && exigeLInterlude(offre.when)).map((offre) => ({ etablissement, offre })));
 }
 
-/** Le Flow `flow` de l'offre d'un établissement, chaque effet `ouvrirLEtablissement` tourné vers l'établissement
- *  `etablissement` qui la porte, et vers la compagnie `compagnie` qui la prend quand elle est donnée. Immuable.
+/** Le Flow `flow` de l'offre de l'établissement `etablissement`, chaque effet `ouvrirLEtablissement` tourné vers lui, et vers
+ *  la compagnie `compagnie` qui la prend quand elle est donnée ; chaque Test enjeué à la sorte de l'établissement. Immuable.
  *  `docs/plans/2026-12-01-lieu-unique.md` § 7.4 ; #5477 */
-export function avecLEtablissement(flow: Flow, etablissement: string, compagnie?: IdDeCompagnie): Flow {
-  return reecrireFlow(flow, (n) => (n.kind === 'effet' && n.effet.type === 'ouvrirLEtablissement'
-    ? { ...n, effet: { ...n.effet, etablissement: { id: idDEtablissementSchema.parse(etablissement) }, ...(compagnie === undefined ? {} : { compagnie: { id: compagnie } }) } }
-    : n));
+export function avecLEtablissement(flow: Flow, etablissement: { id: string; kind: string }, cat: Catalogue, compagnie?: IdDeCompagnie): Flow {
+  const enjeu = combatStakeRef('offre-test', { entryId: etablissement.kind }, cat);
+  return reecrireFlow(flow, (n) => {
+    if (n.kind === 'test') return { ...n, test: poserEnjeu(n.test, enjeu) };
+    if (n.kind !== 'effet' || n.effet.type !== 'ouvrirLEtablissement') return n;
+    return { ...n, effet: { ...n.effet, etablissement: { id: idDEtablissementSchema.parse(etablissement.id) }, ...(compagnie === undefined ? {} : { compagnie: { id: compagnie } }) } };
+  });
 }
 
 /** Les ids des objectifs que pose le Flow de l'offre `offre` (Effet `setObjective`) : une offre qui en pose est un
@@ -358,7 +360,7 @@ function tenantDuBien(s: Jeu & Partial<CatalogueDeLaPartie>, svc: ResolvedPlaceS
  *  référent de `conclureLaPrise`), puis le refus de l'offre (`refusDeLOffre`) ; `null` : elle se prend. MyEdO/game#7017. Le refus de
  *  l'offre que le verbe (`refusDePrendreLOffre`), les achats d'interlude, la délégation et la conclusion de son
  *  Marchandage lisent, chacun sous sa fenêtre. PUR. #5477 */
-export function refusDeLOffreDuService(s: Jeu, etablissement: string, offreId: string, compagnie?: IdDeCompagnie, pct = 0): RaisonDuRefus | null {
+export function refusDeLOffreDuService(s: Jeu & Partial<CatalogueDeLaPartie>, etablissement: string, offreId: string, compagnie?: IdDeCompagnie, pct = 0): RaisonDuRefus | null {
   const svc = servicesDuLieu(s, compagnie).find((x) => x.id === etablissement);
   if (!svc) return { motif: 'etablissementInconnu', id: etablissement };
   const ferme = refusDuService(s, svc, compagnie);
@@ -369,7 +371,7 @@ export function refusDeLOffreDuService(s: Jeu, etablissement: string, offreId: s
   if (tenant !== undefined && !vivants.some((h) => h.id === tenant)) return { motif: 'tenantAbsent', qui: dataLabel(svc.label) };
   const preneur = tenant !== undefined ? vivants.find((h) => h.id === tenant) : compagnie === undefined ? undefined : vivants[0];
   if (!offre || offreTenue(s, offre, preneur)) return { motif: 'offreAbsente', action: nomDeLOffreVisee(svc.offres, offreId) };
-  const prise = offreAuNegoce(offre, avecLEtablissement(offre.flow, svc.id, compagnie), pct);
+  const prise = offreAuNegoce(offre, avecLEtablissement(offre.flow, svc, catalogueDu(s), compagnie), pct);
   return refusDeLOffre(s, prise.offre, prise.flow, preneur);
 }
 
@@ -401,12 +403,12 @@ interface IdentiteDeLaPrise { etablissement: string; offre: string; compagnie?: 
 /** La prise de l'offre `id.offre` de l'établissement `id.etablissement` pour la compagnie `id.compagnie`, résolue sur
  *  l'état `s`, que `refusDeLOffreDuService` a laissée passer : l'offre, son Flow tourné vers l'établissement
  *  (`avecLEtablissement`), le nom de l'établissement, le libellé de l'offre et, au bien d'un héros, son tenant qui la prend. */
-function priseDuService(s: Jeu, id: IdentiteDeLaPrise): PriseDOffre & { offre: OffreDEtablissement } {
+function priseDuService(s: Jeu & Partial<CatalogueDeLaPartie>, id: IdentiteDeLaPrise): PriseDOffre & { offre: OffreDEtablissement } {
   const svc = garanti(servicesDuLieu(s, id.compagnie).find((x) => x.id === id.etablissement), id.etablissement, 'établissement du lieu');
   const offre = garanti(svc.offres.find((o) => o.id === id.offre), id.offre, 'offre de l’établissement');
   const tenant = tenantDuBien(s, svc, id.compagnie);
   return {
-    offre, flow: avecLEtablissement(offre.flow, svc.id, id.compagnie), nom: svc.label, libelle: libelleDAction(offre), clotures: [],
+    offre, flow: avecLEtablissement(offre.flow, svc, catalogueDu(s), id.compagnie), nom: svc.label, libelle: libelleDAction(offre), clotures: [],
     ...(id.compagnie === undefined ? {} : { compagnie: id.compagnie }), ...(tenant === undefined ? {} : { preneur: { heroId: tenant } }),
   };
 }

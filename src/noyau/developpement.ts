@@ -118,7 +118,7 @@ interface BienDUnHeros { ref: RefDeLieu; service: PlaceService; heroId: string }
 
 /** Les établissements bâtis que tient un héros qui n'est pas d'une autre compagnie que celle du groupe, où que soit
  *  l'établissement : ceux que concerne l'interlude du groupe. PUR. DSLF 058 l.7 ; DSLF 060 l.5 */
-export function biensDesHeros(s: Pick<Jeu, 'worldMap' | 'party' | 'compagnies' | 'compagnieDuGroupe'> & Partial<Pick<Jeu, 'tenants'>>): BienDUnHeros[] {
+export function biensDesHeros(s: Pick<Jeu, 'worldMap' | 'party' | 'compagnies' | 'detenus' | 'compagnieDuGroupe'> & Partial<Pick<Jeu, 'tenants'>>): BienDUnHeros[] {
   const horsDuGroupe = new Set(s.compagnies.filter((c) => c.id !== s.compagnieDuGroupe).flatMap((c) => effectifDeLaCompagnie(s, c.id).map((h) => h.id)));
   return biensTenus(s).filter(({ heroId }) => !horsDuGroupe.has(heroId));
 }

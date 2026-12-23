@@ -50,7 +50,7 @@ import { navireVise } from './navireOps';
 import { effectifNominal, nombreDInscrits } from './shipCrew';
 
 /** Tranche d'état lue pour dresser les porteurs — évite de dépendre du store entier (testable à plat). */
-export type CarrierStateSlice = Pick<Jeu, 'party' | 'vessel' | 'possessions' | 'compagnies' | 'compagnieDuGroupe'>;
+export type CarrierStateSlice = Pick<Jeu, 'party' | 'vessel' | 'possessions' | 'compagnies' | 'detenus' | 'compagnieDuGroupe'>;
 
 /** Le lieu d'un porteur qui suit le groupe (héros engagé, navire de campagne) : avec la compagnie du groupe. */
 const avecLeGroupe = (s: Pick<CarrierStateSlice, 'compagnieDuGroupe'>): LieuDuPorteur => ({ kind: 'avec', compagnie: s.compagnieDuGroupe });
@@ -59,7 +59,7 @@ const heroInParty = (h: Combatant): boolean => !h.dead && !h.outOfRencontre;
 
 /** Construit le porteur `CargoCarrier` d'une Possession de bât/véhicule (capacité déjà résolue), situé par
  *  `porteurLocalise`. */
-function possessionCarrier(s: Pick<CarrierStateSlice, 'party' | 'compagnies' | 'compagnieDuGroupe'>, p: Possession, capacity: number, cat: Catalogue): CargoCarrier {
+function possessionCarrier(s: Pick<CarrierStateSlice, 'party' | 'compagnies' | 'detenus' | 'compagnieDuGroupe'>, p: Possession, capacity: number, cat: Catalogue): CargoCarrier {
   return { ...porteurLocalise(s, { kind: 'possession', possession: p }), label: possessionLabel(p, cat), hull: 'jambes', capacity, discreteEnc: 0, cargo: p.cargo ?? [] };
 }
 
@@ -71,7 +71,7 @@ function partyLandPossessions(s: Pick<CarrierStateSlice, 'party' | 'possessions'
 }
 
 /** Porteurs de bât/chargement possédés par le groupe, SÉPARÉS véhicules/bêtes (pour la priorité d'achat). */
-function landCarriers(s: Pick<CarrierStateSlice, 'party' | 'possessions' | 'compagnies' | 'compagnieDuGroupe'>, cat: Catalogue): { vehicles: CargoCarrier[]; beasts: CargoCarrier[] } {
+function landCarriers(s: Pick<CarrierStateSlice, 'party' | 'possessions' | 'compagnies' | 'detenus' | 'compagnieDuGroupe'>, cat: Catalogue): { vehicles: CargoCarrier[]; beasts: CargoCarrier[] } {
   const vehicles: CargoCarrier[] = [];
   const beasts: CargoCarrier[] = [];
   for (const p of partyLandPossessions(s)) {
@@ -304,7 +304,7 @@ export function carrierById(s: CarrierStateSlice, id: string, cat: Catalogue = c
 }
 
 /** Porteurs de VRAC TERRESTRES du convoi (bêtes/véhicules — hors navire) : cible du vol terrestre. */
-export function landBulkCarriers(s: Pick<CarrierStateSlice, 'party' | 'possessions' | 'compagnies' | 'compagnieDuGroupe'>, cat: Catalogue = catalogueDuProcessus()): CargoCarrier[] {
+export function landBulkCarriers(s: Pick<CarrierStateSlice, 'party' | 'possessions' | 'compagnies' | 'detenus' | 'compagnieDuGroupe'>, cat: Catalogue = catalogueDuProcessus()): CargoCarrier[] {
   const { vehicles, beasts } = landCarriers(s, cat);
   return [...vehicles, ...beasts];
 }

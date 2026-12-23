@@ -3,6 +3,6 @@ import { pageDeCampagne } from '../../hotes/pions/pageDeCampagne';
 import { contenu } from './contenu';
 import { partie } from './partie';
 
-export const demarrer = pageDeCampagne({ partie, joueur: contenu, titre: 'Le Reikland', adresse: import.meta.url });
+export const demarrer = pageDeCampagne({ partie, joueur: contenu, titre: 'Le Reikland', depart: 'altdorf', adresse: import.meta.url });
 
 if (import.meta.main) demarrer();

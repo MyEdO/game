@@ -247,7 +247,7 @@ describe('G9 — « se libérer » d’Empêtré (`escapeStrength` FIGÉE) : nu 
       seedBattleRng(seed);
       const pris = combatant({ id: 'pris', conditions: [{ id: 'empetre', value: 1, escapeStrength: 55 }] as never });
       setBattle([pris], 'pris');
-      banc.getState().seRemettreDeLEtat('empetre');
+      banc.getState().seRemettre('pris', 'empetre');
       banc.getState().jetLancer('cascade');
     }
     expect(REPLIS_DEUX_CIBLES.count).toBe(avant);

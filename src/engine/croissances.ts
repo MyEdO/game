@@ -207,6 +207,11 @@ export function niveauPour(vue: Pick<VueDuRavitaillement, 'niveauxEffectifs' | '
   return pour === undefined ? niveau : niveauSousLesMarques(s, niveau, vue.cat, pour);
 }
 
+/** Ce que déclare de lui la sorte de l'établissement `s` du lieu `lieu`, à son niveau dans la vue (`niveauPour`) ;
+ *  `undefined` : non bâti, ou sa sorte n'a pas de niveaux. */
+export const niveauDeLEtablissement = (vue: Pick<VueDuRavitaillement, 'niveauxEffectifs' | 'cat'>, lieu: IdDeLieu, s: EtablissementCompte): NiveauDEtablissement | undefined =>
+  entreeDe('lieuxServices', s.kind.id, vue.cat)?.niveaux?.[niveauPour(vue, lieu, s) - 1];
+
 /** L'apport du niveau `niveau` (par défaut le bâti) de l'établissement `s` au ravitaillement de son lieu
  *  (`apportAtteint`) ; 0 sans. Lustria 86 l.30 */
 export const apportDuNiveau = (s: Pick<EtablissementCompte, 'kind' | 'niveau'>, cat: Catalogue, niveau = s.niveau): number =>

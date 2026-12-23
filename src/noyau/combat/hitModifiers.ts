@@ -42,6 +42,8 @@ import { canPushback, isMagicWeapon } from '../../engine/qualities/dispatch';
 import { COND, isOutOfAction, loseWounds, isMagicallyAsleep, retirerLEtat } from '../../engine/conditions';
 import type { Applique } from '../../engine/faits';
 import { bonus, effectiveChar } from '../../engine/characteristics';
+import { porteurDeCritique } from '../../engine/critical';
+import { isUnarmed } from '../../engine/items';
 import { woundsFromHit } from '../../engine/woundsCalc';
 import { distanceDeCombat } from '../monde/footprint';
 import { casesDansLaPorteeSansPlancher, porteeEnCases } from '../../engine/grid';
@@ -54,12 +56,13 @@ import { nomDe } from '../../engine/nom';
 import { objetDuNarratif } from '../monde/resolveursDuNarratif';
 import { emitCombatEvent } from '../combatEvents';
 import { battleRng } from '../battleRng';
+import { effetsAgissants } from '../../engine/suspension';
 
 // ── Helpers propres aux sauvegardes ──
 
 /** Martyr (LDB 43 l.99) : le prêtre (vivant, présent) qui encaisse à la place de `target`, ou null. */
 export function martyrGuardOf(etat: Jeu, target: Combatant): Combatant | null {
-  const id = (target.activeEffects ?? []).find((e) => e.martyrGuard)?.martyrGuard;
+  const id = effetsAgissants(target).find((e) => e.martyrGuard)?.martyrGuard;
   if (!id || id === target.id) return null;
   const priest = actorIn(etat, id);
   return priest && !isOutOfAction(priest) && !priest.dead ? priest : null;
@@ -79,7 +82,7 @@ function aurasCouvrant<T extends { radiusMeters: number }>(
   const out: T[] = [];
   for (const w of combatants) {
     if (isOutOfAction(w) || !w.pos) continue;
-    for (const e of w.activeEffects ?? []) {
+    for (const e of effetsAgissants(w)) {
       const aura = lire(e);
       if (!aura) continue;
       const r = porteeEnCases(aura.radiusMeters, sceneMetresPerTile(scene));
@@ -197,12 +200,13 @@ export function organicProjectile(w: Weapon): boolean {
 type EffetDuMode = () => { issue: AttackResult['issue']; ecrire: () => Applique; suite?: SuiteDuMode } | null;
 
 /** L'effet du mode de touche armé de l'attaquant `l.attacker` quand cette attaque le porte (elle le consomme alors),
- *  `null` sinon, comme pour une frappe passive. LDB 62 l.272-274 ; CRB 021 l.63 ; CRB 021 l.592 ; CRB 037 l.11 ; LDB 10 l.1037 */
+ *  `null` sinon, comme pour une frappe passive. LDB 62 l.272-274 ; CRB 021 l.63 ; CRB 021 l.191 ; CRB 021 l.592 ; CRB 037 l.11 ; LDB 10 l.1037 */
 function modeDeLaTouche(l: LectureDeTouche): EffetDuMode | null {
   const { attacker, weapon, attaque } = l;
   if (!attacker.modeDeTouche || attaque !== 'melee' || !weapon || l.res.frappePassive) return null;
   if (attacker.modeDeTouche === 'battement') return () => battement(l);
   if (attacker.modeDeTouche === 'desarmement') return () => desarmement(l);
+  if (attacker.modeDeTouche === 'coupBas') return isUnarmed(weapon) ? () => coupBas(l) : null;
   const cat = catalogueDu(l.etat);
   if (canPushback(weapon, cat)) return () => repoussePerturbante(l);
   return pousseeAuBouclierPayable(l.etat.battle, attacker, l.target, weapon, l.res, l.differe, cat) ? () => repousseAuBouclier(l) : null;
@@ -244,6 +248,14 @@ function desarmement({ etat, attacker, target, res }: LectureDeTouche): ReturnTy
   if (res.netSL < DR_DU_DESARMEMENT || sizeGap(target.size, attacker.size, catalogueDu(etat)) > 0) return null;
   if (!armeDeLaParadeOuDeLaMain(target, res.parryWeapon, objetDuNarratif(etat.campaignNarratif, catalogueDu(etat)))) return null;
   return { issue: { id: 'desarmement', attaquant: nomDe(attacker), cible: nomDe(target) }, ecrire: () => [], suite: 'desarmement' };
+}
+
+/** Dirty Fighting : la frappe à mains nues au corps qui inflige une Blessure renonce à ses Dégâts, et son après-coup
+ *  inflige la Blessure critique du mode ; une cible sans tableau de Critiques de Personnage garde les Dégâts.
+ *  CRB 021 l.191 */
+function coupBas({ etat, attacker, target, res }: LectureDeTouche): ReturnType<EffetDuMode> {
+  if (res.location !== 'corps' || !(res.woundsLost ?? 0) || porteurDeCritique(target, catalogueDu(etat)) !== 'personnage') return null;
+  return { issue: { id: 'coupBas', attaquant: nomDe(attacker), cible: nomDe(target) }, ecrire: () => [], suite: 'coupBas' };
 }
 
 // ── Registre ──────────────────────────────────────────────────────────────────────────────────────
@@ -483,7 +495,7 @@ export const TABLES = {
     {
       // Le mode de touche armé (`Combatant.modeDeTouche`) : la Melee Attack qui le porte (`modeDeLaTouche`) le
       // consomme, réussie ou non ; touchée, elle renonce à ses Dégâts pour l'effet du mode, le Coup Critique demeurant
-      // (#1595 c.6221792068 Q2 ; CRB 036 l.74). LDB 62 l.272-274 ; CRB 021 l.63 ; CRB 021 l.592 ; CRB 021 l.195
+      // (#1595 c.6221792068 Q2 ; CRB 036 l.74). LDB 62 l.272-274 ; CRB 021 l.63 ; CRB 021 l.592 ; CRB 021 l.191, l.195
       id: 'mode-de-touche',
       order: 50,
       toucher: (l) => {

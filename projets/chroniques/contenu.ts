@@ -100,11 +100,11 @@ const profil = (buts: NonNullable<ProfilsDeCompagnie[string]['ordres']>['buts'],
   periode: 24 * 60, recompense: { bareme: 'seance/bonne' }, ordres: { buts, portee: 120, heuresParJour: 8, seuilDeRepli: 1 / 2 },
 });
 
-/** Les buts par rôle : l'ordre défend et chasse, le répurgateur chasse et défend, la bande chasse et conquiert, le culte
+/** Les buts par rôle : l'ordre défend et chasse, le répurgateur chasse et défend, la bande chasse, sévit et conquiert, le culte
  *  conquiert. Valeur d'adaptation MyEdO/game#5958 */
 const GARDIEN = { defendre: 1, chasser: 0.8 } as const;
 const TRAQUEUR = { chasser: 1, defendre: 0.6 } as const;
-const PILLARD = { chasser: 1, conquerir: 0.6 } as const;
+const PILLARD = { chasser: 1, sevir: 1, conquerir: 0.6 } as const;
 const CULTE = { conquerir: 1 } as const;
 
 /** Les profils, un par rôle et composition, et leurs effectifs : patrouille de 4, garnison de 5, répurgateurs de 4, harde
