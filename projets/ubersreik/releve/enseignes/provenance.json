@@ -82,5 +82,11 @@
     "licence": "dessin fait pour l'utilisateur (#7142)",
     "traitement": "aucun : SVG écrit à la main",
     "sha256": "863516f8a45970bc71bfc3e2d5aa9b1eaead3aec73d30b7169d2e5d2636dac86"
+  },
+  "cor-de-poste.svg": {
+    "source": "dessin vectoriel original écrit par Claude pour l'utilisateur, 2026-12-23 ; sujet d'après le Guide d'Ubersreik, chap. 3, l. 50 (bureau de poste de l'auberge de la Maison du Pont)",
+    "licence": "dessin fait pour l'utilisateur (#7260)",
+    "traitement": "aucun : SVG écrit à la main",
+    "sha256": "6fe7fb65b3c13d6e8a6912775afd1d154d610e5138fc9c54d245de016d148051"
   }
 }
