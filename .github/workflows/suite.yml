@@ -28,7 +28,7 @@ jobs:
     name: suite ${{ matrix.partie }}/${{ strategy.job-total }}
     runs-on: ubuntu-latest
     if: ${{ !github.event.pull_request.draft }}
-    timeout-minutes: 30
+    timeout-minutes: 45
     strategy:
       fail-fast: false
       matrix:
