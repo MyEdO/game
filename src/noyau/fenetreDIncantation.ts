@@ -21,18 +21,27 @@ import { fermetureDuReglage } from './rollFlowSpecs';
 import { ancreDeLaZdE, castOvercastAxes, contreSortAttendu, effectiveSpellOf, formeDuLancer, overcastTargetCandidates, previewCast } from './combatFlow';
 import { libelleDuReglage } from './libelles';
 import { gesteDuReglage, type ChoixNomme } from './reglages';
+import { zoneNonPosee } from './targetingHolder';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { catalogueDu } from '../engine/catalogueDu';
 import { conjureFormOptions } from '../engine/conjuredWeapons';
 import { evaluateTest, cibleBrute } from '../engine/tests';
 import {
-  castAfterCrit, castInfoIsPrayer, incantationCritique, castingNumberOf, castOvercastBudget, niSansFocalisation, issueDuJetDIncantation, sortInfligeDesDegats, spellTargetCount,
-  type CritChoice, type SpellLike,
+  castAfterCrit,
+  castInfoIsPrayer,
+  incantationCritique,
+  castingNumberOf,
+  castOvercastBudget,
+  issueDuJetDIncantation,
+  sortInfligeDesDegats,
+  spellTargetCount,
+  type CritChoice,
+  type SpellLike,
+  castOvercastSurplus,
 } from '../engine/magic';
 import type { TestDesigne } from '../engine/skills';
-import { extraTargetCapacity, missileOvercastDamageBonus, overcastSourceOf, overcastStepCost, type OvercastAxis } from '../engine/overcast';
-import type { LigneDeDR, ModLine } from '../engine/types';
+import { cransDOption, extraTargetCapacity, missileOvercastDamageBonus, overcastSourceOf, overcastStepCost, type OvercastAxis } from '../engine/overcast';
 import { t } from '../i18n';
 import type { EntreeDuCoup, RaisonDuRefus } from '../engine/journal';
 import { coupDuProjectile } from '../engine/combat';
@@ -42,30 +51,28 @@ type EtatDIncantation = Jeu & Partial<CatalogueDeLaPartie>;
 /** Les effets d'Incantation Critique, dans l'ordre de la fenêtre. LDB 46 l.30-32 */
 const EFFETS_CRITIQUES: readonly CritChoice[] = ['critique', 'puissance', 'ineluctable'];
 
-/** Un pas de Surincantation sur un axe : les pas alloués et ce qui refuse d'en rendre ou d'en allouer un. */
-interface AxeDeSurincantation { axe: OvercastAxis; pas: number; refusDeRendre: RaisonDuRefus | null; refusDAllouer: RaisonDuRefus | null }
+/** Un pas de Surincantation sur un axe : les pas alloués (des DR pour l'option), les valeurs qu'il propose et ce qui refuse
+ *  d'en rendre ou d'en allouer un. */
+interface AxeDeSurincantation { axe: OvercastAxis; pas: number; valeurs: number[]; refusDeRendre: RaisonDuRefus | null; refusDAllouer: RaisonDuRefus | null }
 
 /** La Surincantation d'un jet qui lance le Sort : le budget en pas, ce qu'il en reste, le coût d'un pas en DR, les axes
  *  que le Sort ouvre, la capacité de cibles supplémentaires et celles déjà désignées (choisies sur la carte en combat,
- *  parmi `candidats` hors combat), le bonus de Dégâts alloué, et les jets sur le Tableau. LDB 47 l.15-31 ; VDM 02 l.198 ;
- *  EDOC 13 l.276 */
+ *  parmi `candidats` hors combat), le bonus de Dégâts alloué, et les jets sur le Tableau ; pour un Sort à option, le
+ *  surplus en DR et ce qu'il en reste (`option`). LDB 47 l.15-31 ; VDM 02 l.198 ; EDOC 13 l.276 */
 interface SurincantationEnVue {
   budget: number;
   restant: number;
   coutDuPas: number;
+  option: { restant: number; surplus: number } | null;
   axes: AxeDeSurincantation[];
   cibles: { capacite: number; designees: number; surLaCarte: boolean; candidats: string[] } | null;
   bonusDeDegats: number;
   jetsSurLeTableau: { choisis: number; max: number; refusDeDecliner: RaisonDuRefus | null; refusDeRefaire: RaisonDuRefus | null } | null;
 }
 
-/** La ligne du jet du lanceur : le Test, sa valeur et ses modificateurs, ses lignes de DR, la cible, et le d100 tombé (`null` avant). */
-interface LigneDIncantation {
+/** La ligne du jet du lanceur : le Test, sa valeur et ses modificateurs, la cible, et le d100 tombé (`null` avant). */
+interface LigneDIncantation extends ReturnType<typeof previewCast> {
   label: string;
-  base: number;
-  mods: ModLine[];
-  modsDR?: LigneDeDR[];
-  target: number;
   jet: { roll: number; target: number; sl: number; success: boolean } | null;
 }
 
@@ -96,7 +103,7 @@ export interface FenetreDIncantation {
   cibles: ChoixNomme | null;
   critique: ChoixNomme<CritChoice> | null;
   surincantation: SurincantationEnVue | null;
-  /** Les pas de Surincantation de chaque axe ouvert, en choix réglés (`REGLAGE_DE_L_AXE`) : de 0 au budget, chaque pas
+  /** Les pas de Surincantation de chaque axe ouvert, en choix réglés (`REGLAGE_DE_L_AXE`, `valeursDeLAxe`), chaque pas
    *  avec la raison qui le refuse ; vide quand le jet n'ouvre aucun pas. LDB 47 l.15-17 */
   crans: ChoixNomme<number>[];
   /** La pose de la zone après le jet (`jetRegler('incantation', 'carte', 'zone')`) : la raison qui la refuse ; `null` sans zone à poser. */
@@ -153,21 +160,28 @@ function etatDeLaSurincantation(s: Jeu, cat: Catalogue) {
   const lanceur = pc && actorIn(s, pc.casterId);
   if (!pc?.result || !sort || !lanceur) return null;
   const budget = castOvercastBudget(sort, pc.result, pc.critChoice, cat);
-  const oc = pc.overcast ?? { range: 0, zone: 0, duration: 0, targets: 0, damage: 0 };
-  const depense = oc.range + oc.zone + oc.duration + oc.targets + oc.damage;
-  return { pc, sort, lanceur, budget, oc, restant: budget - depense, axes: castOvercastAxes(pc, sort, cat) };
+  const surplus = castOvercastSurplus(pc.result, pc.critChoice, cat);
+  const coutDuPas = overcastStepCost(overcastSourceOf(sort), cat);
+  const oc = pc.overcast ?? { range: 0, zone: 0, duration: 0, targets: 0, damage: 0, option: 0 };
+  const drRestants = surplus - (oc.range + oc.zone + oc.duration + oc.targets + oc.damage) * coutDuPas - oc.option;
+  return { pc, sort, lanceur, budget, surplus, coutDuPas, oc, drRestants, axes: castOvercastAxes(pc, sort, cat) };
 }
 
+/** Les valeurs que `axe` propose : de 0 au budget en pas, ou les crans en DR de l'option du Sort. LDB 47 l.15-17 */
+const valeursDeLAxe = (e: NonNullable<ReturnType<typeof etatDeLaSurincantation>>, axe: OvercastAxis, cat: Catalogue): number[] =>
+  axe === 'option' ? [0, ...cransDOption(e.sort, e.surplus, cat)] : Array.from({ length: e.budget + 1 }, (_, n) => n);
+
 /** Ce qui refuse `pas` pas alloués à la Surincantation sur `axe` (la valeur de son réglage, `REGLAGE_DE_L_AXE`) : jet
- *  non lancé, lanceur d'un autre siège, axe que le Sort n'ouvre pas, aucun pas à rendre, budget dépassé.
- *  LDB 47 l.15-17 */
+ *  non lancé, lanceur d'un autre siège, axe que le Sort n'ouvre pas, aucun pas à rendre, DR hors des crans de l'option,
+ *  budget commun dépassé. LDB 47 l.15-17 */
 export function refusDuPasDeSurincantation(s: EtatDIncantation, axe: OvercastAxis, pas: number): RaisonDuRefus | null {
   const e = etatDeLaSurincantation(s, catalogueDu(s));
   if (!e) return { motif: 'jetFerme', fermeture: 'jetNonLance' };
   if (!influencesLocally(s, e.lanceur.id)) return { motif: 'jetFerme', fermeture: 'rangeeTemoin' };
   if (!e.axes.includes(axe)) return { motif: 'axeFerme' };
   if (!Number.isInteger(pas) || pas < 0) return { motif: 'aucunPasARendre' };
-  if (pas > e.oc[axe] && e.restant - (pas - e.oc[axe]) < 0) return { motif: 'surincantationEpuisee' };
+  if (axe === 'option' && pas > 0 && !cransDOption(e.sort, pas, catalogueDu(s)).includes(pas)) return { motif: 'horsCranDOption' };
+  if (pas > e.oc[axe] && e.drRestants < (pas - e.oc[axe]) * (axe === 'option' ? 1 : e.coutDuPas)) return { motif: 'surincantationEpuisee' };
   return null;
 }
 
@@ -175,7 +189,7 @@ export function refusDuPasDeSurincantation(s: EtatDIncantation, axe: OvercastAxi
  *  lancé, Sort qui ne part pas (`castAfterCrit`), lanceur d'un autre siège. LDB 47 l.15, l.28 ; LDB 46 l.31 */
 export function refusDeLaPose(s: EtatDIncantation, on: boolean): RaisonDuRefus | null {
   const pc = s.pendingCast;
-  if (!pc?.zone || pc.zone.center || !s.battle) return { motif: 'jetFerme', fermeture: 'nonOffert' };
+  if (!zoneNonPosee(pc) || !s.battle) return { motif: 'jetFerme', fermeture: 'nonOffert' };
   if (!on) return pc.zone.placing ? null : { motif: 'jetFerme', fermeture: 'nonOffert' };
   const spell = entreeDe('spells', pc.spellId, catalogueDu(s));
   if (!spell || ancreDeLaZdE(spell) !== 'point') return { motif: 'jetFerme', fermeture: 'nonOffert' };
@@ -194,7 +208,8 @@ const seMontre = (s: EtatDIncantation, reglage: ReglageDu<'incantation'>): boole
 function surincantationEnVue(s: EtatDIncantation, cat: Catalogue): SurincantationEnVue | null {
   const e = etatDeLaSurincantation(s, cat);
   // Le moteur alloue seul la Surincantation du lanceur qu'il conduit (`aiOvercastPlan`).
-  if (!e || e.budget <= 0 || !e.axes.length || aiDriven(s, e.lanceur)) return null;
+  const aOption = !!e && e.axes.includes('option') && valeursDeLAxe(e, 'option', cat).length > 1;
+  if (!e || (e.budget <= 0 && !aOption) || !e.axes.length || aiDriven(s, e.lanceur)) return null;
   const { pc, sort, lanceur, oc } = e;
   const source = overcastSourceOf(sort);
   const capacite = extraTargetCapacity(source, oc.targets, spellTargetCount(sort, lanceur, cat), cat);
@@ -203,11 +218,17 @@ function surincantationEnVue(s: EtatDIncantation, cat: Catalogue): Surincantatio
   const choisis = pc.chosenTableRolls ?? oc.duration;
   return {
     budget: e.budget,
-    restant: e.restant,
-    coutDuPas: overcastStepCost(source, cat),
-    axes: e.axes.map((axe) => ({
-      axe, pas: oc[axe], refusDeRendre: refusDuPasDeSurincantation(s, axe, oc[axe] - 1), refusDAllouer: refusDuPasDeSurincantation(s, axe, oc[axe] + 1),
-    })),
+    restant: Math.floor(e.drRestants / e.coutDuPas),
+    coutDuPas: e.coutDuPas,
+    option: e.axes.includes('option') ? { restant: e.drRestants, surplus: e.surplus } : null,
+    axes: e.axes.map((axe) => {
+      const valeurs = valeursDeLAxe(e, axe, cat);
+      const rang = valeurs.indexOf(oc[axe]);
+      return {
+        axe, pas: oc[axe], valeurs,
+        refusDeRendre: refusDuPasDeSurincantation(s, axe, valeurs[rang - 1] ?? -1), refusDAllouer: refusDuPasDeSurincantation(s, axe, valeurs[rang + 1] ?? e.surplus + 1),
+      };
+    }),
     cibles: e.axes.includes('targets') && capacite > 0
       ? {
           capacite, designees: pc.extraTargetIds?.length ?? 0, surLaCarte: !!s.battle,
@@ -239,11 +260,12 @@ export function fenetreDIncantation(s: EtatDIncantation): FenetreDIncantation | 
   const montre = (reglage: ReglageDu<'incantation'>): boolean => seMontre(s, reglage);
   const choix = <V extends string | number | boolean>(reglage: ReglageDu<'incantation'>, choisie: V | null, options: ChoixNomme<V>['options']): ChoixNomme<V> =>
     ({ geste: gesteDuReglage('incantation', reglage), libelle: libelleDuReglage('incantation', reglage, cat), choisie, options });
-  const zoneNonResolue = !!pc.zone && !pc.zone.center;
-  const forme = pc.zone ? formeDuLancer(s, pc, effectiveSpellOf(pc, cat) ?? sort, lanceur, cat) : null;
-  const zoneAPoser = zoneNonResolue && ancreDeLaZdE(sort) === 'point';
+  const effectif = effectiveSpellOf(pc, cat) ?? sort;
+  const ni = priere ? null : res?.niRequired ?? castingNumberOf(effectif, magieDuLieu(s), [], lanceur, cat);
+  const forme = pc.zone ? formeDuLancer(s, pc, effectif, lanceur, cat) : null;
+  const zoneAPoser = zoneNonPosee(pc) && ancreDeLaZdE(sort) === 'point';
   const jet = res ? { roll: res.roll, target: res.target, sl: res.sl, success: evaluateTest(res.roll, cibleBrute(res)).success } : null;
-  const apercu = previewCast(lanceur, sort, { missile: pc.missile, ...(jet ? { jete: jet } : {}), ctx: { s, target: cible, skipWard: zoneNonResolue } }, cat);
+  const apercu = previewCast(s, pc, lanceur, cible, effectif, jet, cat);
   const formes = conjureFormOptions(lanceur, cat);
   const optionsDeCibles = choixDeCiblesEnAttente(s);
   const valeurDeCibles = choixDeCiblesRetenu(optionsDeCibles, pc.choixDeCibles)?.id ?? null;
@@ -258,16 +280,13 @@ export function fenetreDIncantation(s: EtatDIncantation): FenetreDIncantation | 
     sort: sort.label,
     priere,
     intitule: t(priere ? 'incantation.titrePriere' : 'incantation.titre'),
-    ni: priere ? null : res?.niRequired ?? castingNumberOf(effectiveSpellOf(pc, cat) ?? sort, magieDuLieu(s), [], lanceur, cat),
+    ni,
     surSoi: lanceur.id === cible.id,
     zone: forme ? { forme: forme.kind === 'disque' ? { kind: 'disque', cote: forme.rayon * 2 + 1 } : forme, aPoser: zoneAPoser } : null,
     jete: !!res,
     ligne: {
-      label: priere ? t('cf.libelleDeLaPriere') : t('cf.libelleDuSort', { ni: niSansFocalisation(sort, lanceur, magieDuLieu(s), cat) }),
-      base: apercu.base,
-      mods: apercu.mods,
-      target: apercu.target,
-      ...(apercu.modsDR ? { modsDR: apercu.modsDR } : {}),
+      label: ni === null ? t('cf.libelleDeLaPriere') : t('cf.libelleDuSort', { ni }),
+      ...apercu,
       jet,
     },
     // LDB 40 l.40-42
@@ -311,8 +330,8 @@ export function fenetreDIncantation(s: EtatDIncantation): FenetreDIncantation | 
         })))
       : null,
     surincantation,
-    crans: (surincantation?.axes ?? []).map(({ axe, pas }) => choix(REGLAGE_DE_L_AXE[axe], pas, Array.from({ length: surincantation!.budget + 1 }, (_, n) => ({
-      valeur: n, libelle: String(n), refus: refusDuPasDeSurincantation(s, axe, n),
+    crans: (surincantation?.axes ?? []).map(({ axe, pas, valeurs }) => choix(REGLAGE_DE_L_AXE[axe], pas, valeurs.map((n) => ({
+      valeur: n, libelle: axe === 'option' ? t('incantation.cranDOption', { dr: n }) : String(n), refus: refusDuPasDeSurincantation(s, axe, n),
     })))),
     pose: zoneAPoser && res && s.battle ? { refus: refusDeLaPose(s, true) } : null,
     fermetures,

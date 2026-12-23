@@ -1,6 +1,6 @@
 /**
  * L'immunité à un État nommé (op `conditionWard`), jugée à la porte de pose (`poserLEtat`) et par `opSansObjet` : un
- * objet qu'on possède, une potion à durée. L'État déjà porté reste. EERC p.7 ; ZI 13 l.572, l.686 ; VDM 12 l.624
+ * objet qu'on possède, une potion à durée. L'État déjà porté reste. EERC 008 l.41 ; ZI 13 l.572, l.686 ; VDM 12 l.624
  */
 import { describe, it, expect } from 'vitest';
 import { catalogueDuBanc, ouvrirLeBanc } from './banc.testkit';
@@ -24,7 +24,7 @@ import { testScene } from '../scenes/test-fixture';
 
 const source = { book: 'livre-de-test', page: 1 };
 const objet = { type: 'trappings', accord: 'masculin', categorie: 'trapping', subType: { id: 'possessions-diverses' }, availability: null, price: null, qualities: [], source };
-/** Une relique qui immunise à En flammes qui la possède, comme le crâne d'Englebrecht. EERC p.7 */
+/** Une relique qui immunise à En flammes qui la possède, comme le crâne d'Englebrecht. EERC 008 l.41 */
 const RELIQUE = { ...objet, id: 'relique-ignifuge', label: 'Relique ignifuge', passive: [{ op: 'conditionWard', etats: ['en-flammes'] }] };
 /** Une potion d'une heure qui immunise à Exténué, puis le pose à son terme, comme le Tonifiant de lucidité. VDM 12 l.624 */
 const TONIQUE = {
@@ -62,7 +62,7 @@ const porte = (id: string) => ({ ...itemFromTrappingById(id, idsDeTest, undefine
 const porteur = (items: Combatant['items'] = []) => combattantDeTest({ id: 'p', items });
 const sousProtection = () => { const c = porteur(); applyOps(c, [PROTEGER], { ...ctx(), defaultDurationRounds: 3 }); return c; };
 
-describe('un objet possédé immunise son porteur à l’État qu’il nomme (EERC p.7)', () => {
+describe('un objet possédé immunise son porteur à l’État qu’il nomme (EERC 008 l.41)', () => {
   /** Le Projectile de feu, par le chemin du jeu, sur un ennemi qui possède `items`. */
   function projeterSur(items: Combatant['items']): Combatant {
     const heros = combattantDeTest({ id: 'h', kind: 'heros', wounds: blessuresDeBase(20) });

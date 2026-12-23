@@ -1,5 +1,5 @@
 /**
- * Magie ENVIRONNEMENTALE (`VDM 14`, folios 189-207 ; EER p.69, p.149-159) — POINT DE LECTURE UNIQUE des modificateurs de
+ * Magie ENVIRONNEMENTALE (`VDM 14`, folios 189-207 ; EER 040 l.15 ; EER 084 l.7-423) — POINT DE LECTURE UNIQUE des modificateurs de
  * Test apportés par l'état magique du LIEU : palier de Saturation environnementale et phénomènes
  * arcaniques présents (ligne de force, pierre gardienne, nexus, appui arcanique, Tempête, Corruption).
  *
@@ -102,7 +102,7 @@ function modsOf(env: MagicEnvironment, cat: Catalogue): { porteur: SaturationLev
  * Lignes de DR que l'état magique du lieu apporte au Test `test` de `spell`, au Domaine où `caster` le lance : une par
  * palier ou phénomène dont la portée tient. `part` : ce qui vaut toujours, ou ce qui ne compte que sur un Test réussi
  * (`surReussite`). Aucune pour une Prière, dont le Test n'est ni de Langue (Magick) ni de Focalisation.
- * VDM 14 l.26 ; EER p.69, p.149 ; LDB 40 l.13
+ * VDM 14 l.26 ; EER 040 l.15 ; EER 084 l.7 ; LDB 40 l.13
  */
 export function lignesDuLieu(
   spell: SpellDomainRef,

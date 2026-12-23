@@ -1,0 +1,5 @@
+*Pages PDF 6*
+
+### <span id="page-5-0" data-folio="6"></span>Fire
+
+Sooner or later, Characters will use fire to clear cobwebs or intimidate and attack spiders. It is inevitable. However, emphasise dryness in Spider Holt. Cobwebs burn easily, but in places where they are very thick (where the Characters are most likely to use fire), old branches and moss go up in flames too. (Smoke from burning branches and moss will make the Characters' eyes water, so allow more time for them to navigate the wood with blurred vision.) You don't have to stop the Characters using fire or burn down the forest, just make them feel it's a risk. Also, fire causes the viscous fluids in a spider's abdomen to boil and explode with a significant pop. It won't work with big ones, but if the Characters are faced with hundreds of little spiders and apply a flaming torch, the resulting pops as their carapaces explode are startling. The smell is nauseating and the scent of burning will linger for a long time. Remember to cover the Characters' faces with harmless but sticky spider shrapnel.

@@ -83,7 +83,7 @@ describe('Commandement et Intimidation en combat au cœur 5e', () => {
       expect([stacks(vif(A), COND.brise), stacks(vif(B), COND.brise)]).toEqual([0, Math.max(0, 5 - (total - 1))]);
     });
 
-    it('un allié seulement Paniqué se choisit, et prend un retrait comme un Brisé (EER p.151)', () => {
+    it('un allié seulement Paniqué se choisit, et prend un retrait comme un Brisé (EER 084 l.77-85)', () => {
       const { H: [M, A, B] } = combat([herosDeLElan(), herosDeLElan('A'), herosDeLElan('B')], 1);
       vif(M).characteristics.sociabilite = 70;
       poserLEtat(vif(A), 'panique', 1, banc.getState().catalogue);
@@ -258,7 +258,7 @@ describe('Commandement et Intimidation en combat au cœur 5e', () => {
       expect(stacks(vif(R), COND.brise)).toBe(0);
     });
 
-    it('l’ennemi encourage l’allié seulement Paniqué (EER p.151)', () => {
+    it('l’ennemi encourage l’allié seulement Paniqué (EER 084 l.77-85)', () => {
       const { E: [C, R] } = combat([herosDeLElan()], 2);
       poserLEtat(vif(R), 'panique', 1, banc.getState().catalogue);
       tourDeLIA(C, 1);

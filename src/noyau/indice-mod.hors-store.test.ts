@@ -26,7 +26,7 @@ import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 const CAT = catalogueDuProcessus();
 const DEMONIAQUE = { id: 'demoniaque' } as const;
 type IndiceMod = Extract<GameOp, { op: 'indiceMod' }>;
-/** Marée chaotique : −1. Recul du Chaos : +1d10, au plus 10. EERC p.19 */
+/** Marée chaotique : −1. Recul du Chaos : +1d10, au plus 10. EERC 022 l.48-60 */
 const MAREE: IndiceMod = { op: 'indiceMod', trait: DEMONIAQUE, amount: -1, durationRounds: 1 };
 const RECUL: IndiceMod = { op: 'indiceMod', trait: DEMONIAQUE, amount: { dice: { n: 1, sides: 10 } }, max: 10, durationRounds: 1 };
 

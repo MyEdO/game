@@ -168,8 +168,8 @@ describe('registre des SLOTS — déclaré × observé (#1466 L1a, volet A)', ()
     expect(slotsDuPaquet('scenes[].dialogues[].nodes[].choices[].flow.etapes[].effet.skill.id').map((s) => [s.porteur, s.type])).toEqual(competences.map((c) => [c, 'skill']));
   });
 
-  it('PAYLOAD D’OP sous un flux de dialogue : le facteur de Manann est un slot de son catalogue (`paquet-de-test.json`, joint)', () => {
-    expect(new Set(slotsAuPath('paquet-de-test.json', 'scenes[].dialogues[].nodes[].choices[].flow.etapes[].effet.ops[].facteur.id').map((s) => s.type))).toEqual(new Set(['manannFactor']));
+  it('PAYLOAD D’OP sous un flux de dialogue : la jauge est un slot de son catalogue (`paquet-de-test.json`, joint)', () => {
+    expect(new Set(slotsAuPath('paquet-de-test.json', 'scenes[].dialogues[].nodes[].choices[].flow.etapes[].effet.ops[].jauge.id').map((s) => s.type))).toEqual(new Set(['jauge']));
   });
 
   it('PAYLOAD D’OP : une référence validée par le `superRefine` de `gameOpSchema` est un slot (`tables.json › of`, joint)', () => {

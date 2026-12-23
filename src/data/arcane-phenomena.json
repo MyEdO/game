@@ -1408,10 +1408,36 @@
             "book": "empire-en-ruine",
             "page": 149
           },
-          "desc": "Toute tentative réussie de lancement d'un sort du Domaine de la Bête dans ce lieu bénéficie de +1 DR."
+          "descRef": {
+            "book": "empire-en-ruine",
+            "ch": "084",
+            "parts": [
+              {
+                "kind": "blocs",
+                "sec": "lieu-1-la-taniere-de-la-grande-bete",
+                "secOcc": 1,
+                "b0": 0,
+                "b1": 0,
+                "sum": "aa4da23dcf0e81d0"
+              }
+            ]
+          }
         }
       ],
-      "desc": "**Empreint de *Ghur* :** cette zone est baignée par le Vent de Magie d'Ambre. Toute tentative réussie de lancement d'un sort du Domaine de la Bête dans ce lieu bénéficie de +1 DR. Ce bonus ne peut être conféré qu'une fois, donc si un Personnage ou un objet dans la zone est également Empreint de *Ghur*, il ne reçoit pas de bonus supplémentaire."
+      "descRef": {
+        "book": "empire-en-ruine",
+        "ch": "084",
+        "parts": [
+          {
+            "kind": "blocs",
+            "sec": "lieu-1-la-taniere-de-la-grande-bete",
+            "secOcc": 1,
+            "b0": 0,
+            "b1": 0,
+            "sum": "aa4da23dcf0e81d0"
+          }
+        ]
+      }
     },
     {
       "id": "empreint-d-ulgu",
@@ -1437,10 +1463,36 @@
             "book": "empire-en-ruine",
             "page": 150
           },
-          "desc": "Toute tentative réussie de lancement d'un sort du Domaine des Ombres dans ce lieu bénéficie de +1 DR."
+          "descRef": {
+            "book": "empire-en-ruine",
+            "ch": "084",
+            "parts": [
+              {
+                "kind": "blocs",
+                "sec": "lieu-2-les-ombres-du-desespoir",
+                "secOcc": 1,
+                "b0": 0,
+                "b1": 0,
+                "sum": "d0cffdfb70a0451c"
+              }
+            ]
+          }
         }
       ],
-      "desc": "**Empreint d'*Ulgu* :** cette zone est baignée par le Vent de Magie gris. Toute tentative réussie de lancement d'un sort du Domaine des Ombres dans ce lieu bénéficie de +1 DR. Ce bonus ne peut être conféré qu'une fois, donc si un Personnage ou un objet dans la zone est également Empreint d'*Ulgu*, il ne reçoit pas de bonus supplémentaire."
+      "descRef": {
+        "book": "empire-en-ruine",
+        "ch": "084",
+        "parts": [
+          {
+            "kind": "blocs",
+            "sec": "lieu-2-les-ombres-du-desespoir",
+            "secOcc": 1,
+            "b0": 0,
+            "b1": 0,
+            "sum": "d0cffdfb70a0451c"
+          }
+        ]
+      }
     },
     {
       "id": "empreint-de-chamon",
@@ -1466,10 +1518,36 @@
             "book": "empire-en-ruine",
             "page": 152
           },
-          "desc": "Toute tentative réussie de lancement d'un sort du Domaine du Métal dans ce lieu bénéficie de +1 DR."
+          "descRef": {
+            "book": "empire-en-ruine",
+            "ch": "084",
+            "parts": [
+              {
+                "kind": "blocs",
+                "sec": "lieu-3-tentation",
+                "secOcc": 1,
+                "b0": 0,
+                "b1": 0,
+                "sum": "fcdd85601d56dc57"
+              }
+            ]
+          }
         }
       ],
-      "desc": "**Empreint de *Chamon* :** cette zone est baignée par le Vent de Magie doré. Toute tentative réussie de lancement d'un sort du Domaine du Métal dans ce lieu bénéficie de +1 DR. Ce bonus ne peut être conféré qu'une fois, donc si un Personnage ou un objet dans la zone est également Empreint de *Chamon*, il ne reçoit pas de bonus supplémentaire."
+      "descRef": {
+        "book": "empire-en-ruine",
+        "ch": "084",
+        "parts": [
+          {
+            "kind": "blocs",
+            "sec": "lieu-3-tentation",
+            "secOcc": 1,
+            "b0": 0,
+            "b1": 0,
+            "sum": "fcdd85601d56dc57"
+          }
+        ]
+      }
     },
     {
       "id": "empreint-d-azyr",
@@ -1495,10 +1573,36 @@
             "book": "empire-en-ruine",
             "page": 153
           },
-          "desc": "Toute tentative réussie de lancement d'un sort du Domaine des Cieux dans ce lieu bénéficie de +1 DR."
+          "descRef": {
+            "book": "empire-en-ruine",
+            "ch": "084",
+            "parts": [
+              {
+                "kind": "blocs",
+                "sec": "lieu-4-la-tempete",
+                "secOcc": 1,
+                "b0": 0,
+                "b1": 0,
+                "sum": "e0e4197299e3bbeb"
+              }
+            ]
+          }
         }
       ],
-      "desc": "**Empreint d'*Azyr* :** cette zone est baignée par le Vent de Magie bleu. Toute tentative réussie de lancement d'un sort du Domaine des Cieux dans ce lieu bénéficie de +1 DR. Ce bonus ne peut être conféré qu'une fois, donc si un Personnage ou un objet dans la zone est également Empreint d'*Azyr*, il ne reçoit pas de bonus supplémentaire."
+      "descRef": {
+        "book": "empire-en-ruine",
+        "ch": "084",
+        "parts": [
+          {
+            "kind": "blocs",
+            "sec": "lieu-4-la-tempete",
+            "secOcc": 1,
+            "b0": 0,
+            "b1": 0,
+            "sum": "e0e4197299e3bbeb"
+          }
+        ]
+      }
     },
     {
       "id": "empreint-de-shyish",
@@ -1524,10 +1628,36 @@
             "book": "empire-en-ruine",
             "page": 154
           },
-          "desc": "Toute tentative réussie de lancement d'un sort du Domaine de la Mort dans ce lieu bénéficie de +1 DR."
+          "descRef": {
+            "book": "empire-en-ruine",
+            "ch": "084",
+            "parts": [
+              {
+                "kind": "blocs",
+                "sec": "lieu-5-les-morts-furieux",
+                "secOcc": 1,
+                "b0": 0,
+                "b1": 0,
+                "sum": "4ff194ae378bddf7"
+              }
+            ]
+          }
         }
       ],
-      "desc": "**Empreint de *Shyish* :** cette zone est baignée par le Vent de Magie améthyste. Toute tentative réussie de lancement d'un sort du Domaine de la Mort dans ce lieu bénéficie de +1 DR. Ce bonus ne peut être conféré qu'une fois, donc si un Personnage ou un objet dans la zone est également Empreint de *Shyish*, il ne reçoit pas de bonus supplémentaire."
+      "descRef": {
+        "book": "empire-en-ruine",
+        "ch": "084",
+        "parts": [
+          {
+            "kind": "blocs",
+            "sec": "lieu-5-les-morts-furieux",
+            "secOcc": 1,
+            "b0": 0,
+            "b1": 0,
+            "sum": "4ff194ae378bddf7"
+          }
+        ]
+      }
     },
     {
       "id": "empreint-d-aqshy",
@@ -1553,10 +1683,36 @@
             "book": "empire-en-ruine",
             "page": 155
           },
-          "desc": "Toute tentative réussie de lancement d'un sort du Domaine du Feu dans ce lieu bénéficie de +1 DR."
+          "descRef": {
+            "book": "empire-en-ruine",
+            "ch": "084",
+            "parts": [
+              {
+                "kind": "blocs",
+                "sec": "lieu-6-feu-et-horreur",
+                "secOcc": 1,
+                "b0": 0,
+                "b1": 0,
+                "sum": "a09121601f586da3"
+              }
+            ]
+          }
         }
       ],
-      "desc": "**Empreint d'*Aqshy* :** cette zone est baignée par le Vent de Magie flamboyant. Toute tentative réussie de lancement d'un sort du Domaine du Feu dans ce lieu bénéficie de +1 DR. Ce bonus ne peut être conféré qu'une fois, donc si un Personnage ou un objet dans la zone est également Empreint d'*Aqshy*, il ne reçoit pas de bonus supplémentaire."
+      "descRef": {
+        "book": "empire-en-ruine",
+        "ch": "084",
+        "parts": [
+          {
+            "kind": "blocs",
+            "sec": "lieu-6-feu-et-horreur",
+            "secOcc": 1,
+            "b0": 0,
+            "b1": 0,
+            "sum": "a09121601f586da3"
+          }
+        ]
+      }
     },
     {
       "id": "empreint-d-hysh",
@@ -1582,10 +1738,36 @@
             "book": "empire-en-ruine",
             "page": 156
           },
-          "desc": "Toute tentative réussie de lancement d'un sort du Domaine de la Lumière dans ce lieu bénéficie de +1 DR."
+          "descRef": {
+            "book": "empire-en-ruine",
+            "ch": "084",
+            "parts": [
+              {
+                "kind": "blocs",
+                "sec": "lieu-7-la-fausse-prophetie",
+                "secOcc": 1,
+                "b0": 0,
+                "b1": 0,
+                "sum": "1593e4f6a48cc891"
+              }
+            ]
+          }
         }
       ],
-      "desc": "**Empreint d'*Hysh* :** cette zone est baignée par le Vent de Magie blanc. Toute tentative réussie de lancement d'un sort du Domaine de la Lumière dans ce lieu bénéficie de +1 DR. Ce bonus ne peut être conféré qu'une fois, donc si un Personnage ou un objet dans la zone est également Empreint d'*Hysh*, il ne reçoit pas de bonus supplémentaire."
+      "descRef": {
+        "book": "empire-en-ruine",
+        "ch": "084",
+        "parts": [
+          {
+            "kind": "blocs",
+            "sec": "lieu-7-la-fausse-prophetie",
+            "secOcc": 1,
+            "b0": 0,
+            "b1": 0,
+            "sum": "1593e4f6a48cc891"
+          }
+        ]
+      }
     },
     {
       "id": "empreint-de-ghyran",
@@ -1611,10 +1793,36 @@
             "book": "empire-en-ruine",
             "page": 158
           },
-          "desc": "Toute tentative réussie de lancement d'un sort du Domaine de la Vie dans ce lieu bénéficie de +1 DR."
+          "descRef": {
+            "book": "empire-en-ruine",
+            "ch": "084",
+            "parts": [
+              {
+                "kind": "blocs",
+                "sec": "lieu-8-le-bois-infernal",
+                "secOcc": 1,
+                "b0": 0,
+                "b1": 0,
+                "sum": "ea757035fb05957a"
+              }
+            ]
+          }
         }
       ],
-      "desc": "**Empreint de *Ghyran* :** cette zone est baignée par le Vent de Magie de Jade. Toute tentative réussie de lancement d'un sort du Domaine de la Vie dans ce lieu bénéficie de +1 DR. Ce bonus ne peut être conféré qu'une fois, donc si un Personnage ou un objet dans la zone est également Empreint de *Ghyran*, il ne reçoit pas de bonus supplémentaire."
+      "descRef": {
+        "book": "empire-en-ruine",
+        "ch": "084",
+        "parts": [
+          {
+            "kind": "blocs",
+            "sec": "lieu-8-le-bois-infernal",
+            "secOcc": 1,
+            "b0": 0,
+            "b1": 0,
+            "sum": "ea757035fb05957a"
+          }
+        ]
+      }
     },
     {
       "id": "empreint-de-dhar",
@@ -1643,10 +1851,36 @@
             "book": "empire-en-ruine",
             "page": 159
           },
-          "desc": "Toute tentative réussie de lancement d'un sort de Magie noire ou de Magie du Chaos dans ce lieu bénéficie de +1 DR."
+          "descRef": {
+            "book": "empire-en-ruine",
+            "ch": "084",
+            "parts": [
+              {
+                "kind": "blocs",
+                "sec": "lieu-9-la-prison",
+                "secOcc": 1,
+                "b0": 0,
+                "b1": 0,
+                "sum": "6c835d2e0bb24633"
+              }
+            ]
+          }
         }
       ],
-      "desc": "**Empreint de *Dhar* :** cette zone est baignée de Magie noire. Toute tentative réussie de lancement d'un sort de Magie noire ou de Magie du Chaos dans ce lieu bénéficie de +1 DR. Ce bonus ne peut être conféré qu'une fois, donc si un Personnage ou un objet dans la zone est également Empreint de *Dhar*, il ne reçoit pas de bonus supplémentaire."
+      "descRef": {
+        "book": "empire-en-ruine",
+        "ch": "084",
+        "parts": [
+          {
+            "kind": "blocs",
+            "sec": "lieu-9-la-prison",
+            "secOcc": 1,
+            "b0": 0,
+            "b1": 0,
+            "sum": "6c835d2e0bb24633"
+          }
+        ]
+      }
     },
     {
       "id": "chateau-reiksguard",
@@ -1668,7 +1902,20 @@
             "book": "empire-en-ruine",
             "page": 69
           },
-          "desc": "Entre les murs du château Reiksguard, tous les Tests de **Langue (Magick)** et de **Focalisation** subissent une pénalité de –3 DR."
+          "descRef": {
+            "book": "empire-en-ruine",
+            "ch": "040",
+            "parts": [
+              {
+                "kind": "blocs",
+                "sec": "chateau-reiksguard",
+                "secOcc": 1,
+                "b0": 5,
+                "b1": 5,
+                "sum": "7debed8482396549"
+              }
+            ]
+          }
         },
         {
           "tests": [
@@ -1688,10 +1935,36 @@
             "book": "empire-en-ruine",
             "page": 69
           },
-          "desc": "Les Tests effectués pour lancer des sorts des Domaines de la Sorcellerie, de la Nécromancie, de la Démonologie et toute forme de Magie du Chaos subissent une pénalité de –6 DR."
+          "descRef": {
+            "book": "empire-en-ruine",
+            "ch": "040",
+            "parts": [
+              {
+                "kind": "blocs",
+                "sec": "chateau-reiksguard",
+                "secOcc": 1,
+                "b0": 5,
+                "b1": 5,
+                "sum": "7debed8482396549"
+              }
+            ]
+          }
         }
       ],
-      "desc": "Entre les murs du château Reiksguard, tous les Tests de **Langue (Magick)** et de **Focalisation** subissent une pénalité de –3 DR. Les Tests effectués pour lancer des sorts des Domaines de la Sorcellerie, de la Nécromancie, de la Démonologie et toute forme de Magie du Chaos subissent une pénalité de –6 DR. Lancer un sort ici est considéré comme très maladroit politiquement."
+      "descRef": {
+        "book": "empire-en-ruine",
+        "ch": "040",
+        "parts": [
+          {
+            "kind": "blocs",
+            "sec": "chateau-reiksguard",
+            "secOcc": 1,
+            "b0": 5,
+            "b1": 5,
+            "sum": "7debed8482396549"
+          }
+        ]
+      }
     }
   ],
   "tables": [

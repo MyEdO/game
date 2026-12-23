@@ -156,10 +156,10 @@ import {
   type SeaHazardDef,
 } from '../engine/seaPerils';
 import {
-  evenementsDeBord, deDesEvenementsDeBord, rollPortEvent, rollDaysToNextEvent, manannBase, seaBoardEventById,
+  evenementsDeBord, deDesEvenementsDeBord, rollPortEvent, rollDaysToNextEvent, scoreDHumeur, seaBoardEventById,
   cargoOverload, resolveFastVoyage,
   meteosActives, modificateursAuCarenage, modificateursApresUnEvenement, evitementDuPeril, sommeDesModificateurs,
-  type SeaEventDef, type ManannMood, type PortProfile,
+  type SeaEventDef, type PortProfile,
 } from '../engine/seaVoyage';
 import {
   navalMoveMod,
@@ -406,7 +406,8 @@ export interface SeaRecapChrome {
    *  gelé sous le libellé « Coque » divergerait de la jauge vive dès la première réparation. */
   hullDelta: number;
   morale: number;
-  manann: number;
+  /** L'Humeur de Manann du navire. MDG 15 l.85 */
+  humeur: number;
   waterLitres?: number;
   daysLeft: number;
   /** Absente : le jour s'est clos avant sa Progression (péril d'auteur, scène ou combat qui le tronque). */
@@ -460,11 +461,6 @@ export function patchSea(get: Get, set: Set, patch: Partial<SeaVoyageState>): vo
  *  lieu d'un `set({ party: [...get().party] })` littéral dupliqué à chaque applier). */
 export function touchParty(get: Get, set: Set): void {
   set({ party: [...get().party] });
-}
-
-/** Humeur de Manann du navire de campagne (défaut : registre neuf). */
-export function vesselManann(vessel: CampaignVessel | null, cat: Catalogue): ManannMood {
-  return vessel?.manann ?? manannBase(cat);
 }
 
 /** Facteur de Moral de disette. MDG 14 l.171 */
@@ -1491,8 +1487,8 @@ function computeFastPalier(get: Get, set: Set, crewDR: number): void {
   const fast = get().travelPlan?.sea?.fast;
   if (!fast) return;
   const { vessel, catalogue } = get();
-  const mood = vesselManann(vessel, catalogue);
-  const { roll, manannTens, result, palier } = resolveFastVoyage(crewDR, mood.score, fast.weeks, battleRng(), catalogue);
+  const humeur = scoreDHumeur(vessel?.jauges, catalogue);
+  const { roll, manannTens, result, palier } = resolveFastVoyage(crewDR, humeur, fast.weeks, battleRng(), catalogue);
   patchSea(get, set, { fast: { ...fast, palierId: palier.id, roll, result, crewDR, manannTens, pendingFinalize: true } });
 }
 
@@ -1723,10 +1719,10 @@ function buildSeaBoardEventStep(get: Get): BuiltCascadeStep | undefined {
   if (sea.forcedEventId) return displayStep(etape);
   const { vessel, travelPlan, catalogue } = get();
   if (garanti(vessel?.daysToEvent, travelPlan?.routeId, 'délai du prochain événement de bord') > 0) return undefined;
-  const mood = vesselManann(vessel, catalogue);
+  const humeur = scoreDHumeur(vessel?.jauges, catalogue);
   return tableStep({
     ...etape,
-    table: { tableId: SEA_BOARD_EVENT_TABLE, ...(mood.score ? { mod: mood.score } : {}) },
+    table: { tableId: SEA_BOARD_EVENT_TABLE, ...(humeur ? { mod: humeur } : {}) },
     stake: stakeRef('voyage', SEA_BOARD_EVENT_KIND, undefined, catalogue),
   });
 }
@@ -2084,7 +2080,7 @@ export function continueSeaDayAfterExhaustion(get: Get, set: Set, doneSteps?: Ca
   const chrome: SeaRecapChrome = {
     meteo: sea.weather, windFrom: sea.windFrom, heading: sea.heading,
     hullDelta: hull.wounds.current - sea.hullAtDayStart,
-    morale: shipMoraleScore(get, hull), manann: vesselManann(get().vessel, get().catalogue).score,
+    morale: shipMoraleScore(get, hull), humeur: scoreDHumeur(get().vessel?.jauges, get().catalogue),
     waterLitres: get().vessel?.waterLitres,
     daysLeft: joursDeMer(plan.km - kmDone, mDeCroisiere(navireDeLaCoque(hull), get().catalogue), get().catalogue),
     ...(sea.causeDuJour ? { progression: sea.causeDuJour } : {}),
@@ -3191,8 +3187,8 @@ export function openPortAt(get: Get, set: Set, to: MapPlace): void {
 export function resolvePortArrival(get: Get, set: Set, port: PortProfile | undefined, rng: RNG, shoreLeave = true): void {
   if (!port) return; // MDG 15 l.129
   const { vessel, catalogue } = get();
-  const mood = vesselManann(vessel, catalogue);
-  const { event } = rollPortEvent(mood.score, rng, catalogue);
+  const humeur = scoreDHumeur(vessel?.jauges, catalogue);
+  const { event } = rollPortEvent(humeur, rng, catalogue);
   log(get, set, [entreeDeDonnee({ category: 'seaPortEvents', id: event.id }, { nature: 'prose' })]);
   if (event.relache && !shoreLeave) { log(get, set, [entreeDeSansObjet(dataLabel(event.label), { motif: 'evenementDePortEcarte', cause: 'relacheRefusee' })]); return; }
   // MDG 15 l.249

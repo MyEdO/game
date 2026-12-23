@@ -36,6 +36,7 @@ export const MOTIFS_DE_DEPENSE = {
   planque: false,
   interlude: false,
   trainDeVie: false,
+  amende: false,
 } as const satisfies Record<string, boolean>;
 
 export type MotifDeDepense = keyof typeof MOTIFS_DE_DEPENSE;

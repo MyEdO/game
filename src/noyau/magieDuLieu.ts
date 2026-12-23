@@ -1,7 +1,7 @@
 /**
  * LA MAGIE DU LIEU : l'état magique là où se tient le groupe, que lisent l'Incantation, la Focalisation et la
  * Dissipation. C'est celui que déclare la scène où il se tient ; la région s'y replie axe par axe, la scène l'emportant
- * (MyEdO/game#5492). VDM 14 l.7-24 ; EER p.149
+ * (MyEdO/game#5492). VDM 14 l.7-24 ; EER 084 l.7
  */
 import type { Jeu } from './etat';
 import type { MagicEnvironment } from '../engine/magicEnvironment';

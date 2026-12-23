@@ -157,7 +157,7 @@ describe('Immunité (Type) — Dégâts typés ignorés (LDB 85 l.174)', () => {
   });
 });
 
-describe('Immunité (Froid) — le bestiaire et les Sorts livrés (EERC p.61 ; LDB 85 l.174, l.324)', () => {
+describe('Immunité (Froid) — le bestiaire et les Sorts livrés (EERC 077 l.17 ; LDB 85 l.174, l.324)', () => {
   beforeEach(ouvrir);
   const livre = <E>(e: E | undefined): E => { if (!e) throw new Error('entrée absente'); return e; };
 

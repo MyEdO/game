@@ -1,0 +1,13 @@
+{
+  "model": "decor--fut-en-perce.glb",
+  "model_sha256": "92c8911cda68321c093ff429aa193e034b374d2e768ccfeac629455b796d30de",
+  "importe_le": "2026-12-22",
+  "licences": {},
+  "licences_de_pack": [
+    {
+      "fichier": "LICENSE-CC0-1.0-f6089cba01cb570a.txt",
+      "licence": "Creative Commons CC0 1.0 Universal"
+    }
+  ],
+  "packs_sources": []
+}

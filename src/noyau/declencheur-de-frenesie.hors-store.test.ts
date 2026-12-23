@@ -1,5 +1,5 @@
 /**
- * Déclencheur de Frénésie (EERC p.20) : l’offre au porteur, le toucher, le Test de la cible, l’IA. Trait, mutation et
+ * Déclencheur de Frénésie (EERC 024 l.21) : l’offre au porteur, le toucher, le Test de la cible, l’IA. Trait, mutation et
  * manœuvre sont des fixtures de même forme que la donnée, posées au seam des datasets.
  */
 import { describe, it, expect, beforeEach } from 'vitest';
@@ -45,7 +45,7 @@ const g = () => banc.getState();
 const offertes = (active: Combatant) =>
   offresDeLActif({ active, battle: g().battle!, scene: g().scene, netMode: g().net.mode, gameTime: g().gameTime, state: g() }).flatMap((o) => (o.gate.ok ? [o.args] : []));
 
-describe('Déclencheur de Frénésie (EERC p.20)', () => {
+describe('Déclencheur de Frénésie (EERC 024 l.21)', () => {
   /** Les Blessures perdues, contre le maximum : le Bonus de Force de la Frénésie relève les deux. LDB 21 l.33 */
   const perdues = (c: Combatant) => c.wounds.max - c.wounds.current;
   function duel(porteur: 'H' | 'E') {

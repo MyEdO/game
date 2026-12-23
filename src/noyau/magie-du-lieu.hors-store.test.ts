@@ -1,6 +1,6 @@
 /**
  * La magie du lieu dans tout Test de magie du noyau (`magieDuLieu`) : chaque voie du jet d'Incantation, la Focalisation, le
- * Contre-sort, la Dissipation étendue, le NI et les chances que lit l'IA. EER p.69, p.149-159 ; VDM 14 l.353 ;
+ * Contre-sort, la Dissipation étendue, le NI et les chances que lit l'IA. EER 040 l.15 ; EER 084 l.7-423 ; VDM 14 l.353 ;
  * LDB 46 l.22-24, l.130-132, l.156-162 ; LDB 17 l.23-24, l.68
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -10,7 +10,7 @@ import { composer, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import type { MagicEnvironment } from '../engine/magicEnvironment';
-import { castLandProbability, focusDRExpectation } from '../engine/magic';
+import { castLandProbability } from '../engine/magic';
 import { estJete, isDoubleRoll } from '../engine/tests';
 import { sommeDesModificateursDR, type Combatant, type LigneDeDR } from '../engine/types';
 import { garanti } from '../lib/garanti';
@@ -25,6 +25,7 @@ import type { BattleState } from './etat';
 import { fenetreDIncantation } from './fenetreDIncantation';
 import { jetsEnVue } from './jetsEnVue';
 import { magieDuLieu } from './magieDuLieu';
+import { roundsDeFocalisationAttendus } from './progresEtendu';
 import { emptyScene } from './monde/scene';
 import type { CascadeStep } from './pendings';
 import { poserLesSorts, sortDeTest } from './sortDeTest.testkit';
@@ -142,7 +143,7 @@ beforeEach(() => { banc = ouvrirLeBanc(); });
 afterEach(() => { vi.restoreAllMocks(); });
 
 describe('Incantation : chaque voie du jet lit le lieu', () => {
-  it('empreint de Ghur, un sort de la Bête réussi gagne 1 DR sur chaque voie (EER p.149)', () => {
+  it('empreint de Ghur, un sort de la Bête réussi gagne 1 DR sur chaque voie (EER 084 l.7)', () => {
     const nu = voies(NUE, BETE.id, DE).naturel.dr;
     expect(drDesVoies(voies(NUE, BETE.id, DE))).toEqual(surChaqueVoie(nu));
     expect(drDesVoies(voies(EMPREINT, BETE.id, DE))).toEqual(surChaqueVoie(nu + 1));
@@ -154,7 +155,7 @@ describe('Incantation : chaque voie du jet lit le lieu', () => {
     expect(rate(EMPREINT)).toBe(rate(NUE));
   });
 
-  it('au château, chaque voie perd 3 DR, 6 pour la Nécromancie ; une Prière n’en perd aucun (EER p.69)', () => {
+  it('au château, chaque voie perd 3 DR, 6 pour la Nécromancie ; une Prière n’en perd aucun (EER 040 l.15)', () => {
     for (const [sort, perte] of [[BETE.id, 3], [MORTS.id, 6], [PRIERE.id, 0]] as const) {
       const nu = voies(NUE, sort, DE).naturel.dr;
       expect(drDesVoies(voies(CHATEAU, sort, DE)), sort).toEqual(surChaqueVoie(nu - perte));
@@ -313,7 +314,7 @@ describe('le NI du lieu est le même partout (VDM 14 l.353)', () => {
 });
 
 describe('Focalisation', () => {
-  it.each(['4e', '5e'] as const)('%s : ses lignes de tout jet s’affichent et comptent une fois, à chaque dé (LDB 46 l.150 ; EER p.69)', (coeur) => {
+  it.each(['4e', '5e'] as const)('%s : ses lignes de tout jet s’affichent et comptent une fois, à chaque dé (LDB 46 l.150 ; EER 040 l.15)', (coeur) => {
     const focaliser = (magie: MagicEnvironment, m: Combatant, de: number) => {
       entrerAuCoeur(coeur, magie, m);
       g().focaliserLeSort('m', BETE.id);
@@ -331,7 +332,7 @@ describe('Focalisation', () => {
     }
   });
 
-  it('au château, l’étape perd 3 DR, 6 pour la Nécromancie ; empreint de Ghur, rien (EER p.69, p.149)', () => {
+  it('au château, l’étape perd 3 DR, 6 pour la Nécromancie ; empreint de Ghur, rien (EER 040 l.15 ; EER 084 l.7)', () => {
     const dr = (magie: MagicEnvironment, sort: string, domaine: string) => {
       entrer(magie, mage('m', 'heros', domaine));
       g().focaliserLeSort('m', sort);
@@ -368,7 +369,7 @@ describe('Contre-sort (LDB 46 l.156)', () => {
     return { rangee, dr: rangee.result.sl };
   }
 
-  it('au château, il perd 3 DR sur toute issue et sa ligne nomme le lieu (EER p.69)', () => {
+  it('au château, il perd 3 DR sur toute issue et sa ligne nomme le lieu (EER 040 l.15)', () => {
     for (const de of [DE, 95]) expect(contrer(CHATEAU, de).dr, `dé ${de}`).toBe(contrer(NUE, de).dr - 3);
     expect(contrer(NUE, DE).rangee.modsDR).toBeUndefined();
     expect(contrer(CHATEAU, DE).rangee.modsDR).toEqual([
@@ -412,7 +413,8 @@ describe('l’IA estime ses chances sous le lieu', () => {
     entrer(magie, h);
     combattre({ ...mage('e', 'ennemi'), ...(focus ? { focus } : {}) }, h);
     const sort = garanti(buildAiInput(vivant('e'), g).spells.find((s) => s.id === BETE.id), BETE.id, 'sort de l’IA');
-    return { landProb: sort.landProb, focusState: sort.focusState };
+    const { focusState } = sort;
+    return { landProb: sort.landProb(null), focusState: typeof focusState === 'object' ? { ...focusState, landProbNI0: focusState.landProbNI0(null) } : focusState };
   };
 
   it('la probabilité lue est la part des cent dés dont le jet part, dans la même scène', () => {
@@ -437,8 +439,8 @@ describe('l’IA estime ses chances sous le lieu', () => {
     const cat = catalogueDuLieu();
     const e = mage('e', 'ennemi');
     const plan = (magie: MagicEnvironment, ni: number) => ({
-      rounds: Math.ceil(ni / garanti(focusDRExpectation(e, BETE, magie, cat), 'e', 'espérance de Focalisation')),
-      landProbNI0: castLandProbability({ ...e, focus: { spell: BETE.id, dr: ni } }, BETE, undefined, magie, undefined, cat),
+      rounds: roundsDeFocalisationAttendus(e, BETE, { env: magie }, cat)!,
+      landProbNI0: castLandProbability({ ...e, focus: { spell: BETE.id, dr: ni } }, BETE, { env: magie }, cat),
     });
     const ni = BETE.cn ?? 0;
     expect(estimer(NUE).focusState).toEqual(plan(NUE, ni));

@@ -59,7 +59,7 @@ const armeDeBase: Weapon = { label: '', type: 'melee', damage: { plusBF: false, 
  *  structure réelle n'existe à l'affichage d'une fiche catalogue (Codex), hors combat. */
 const SIEGE_TARGET = { bodyShape: 'structure' } satisfies Pick<Combatant, 'bodyShape'>;
 
-/** ADE II 08 l.249/292 ; VDM 05 l.326 ; EER p.27 ; EER p.29 ; EER p.174 */
+/** ADE II 08 l.249/292 ; VDM 05 l.326 ; EER 010 l.539 ; EER 010 l.579 ; EER 093 l.33 */
 export function degatsConditionnels(w: PorteurDeDegats, cat: Catalogue = catalogueDuProcessus()): DegatsConditionnels[] {
   const siegeMult = siegeMultiplier(w, SIEGE_TARGET, cat);
   const conditions: DegatsConditionnels[] = [];

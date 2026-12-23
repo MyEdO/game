@@ -165,7 +165,7 @@ describe('Focalisation — Test étendu, un échec cumule son DR négatif (LDB 4
   };
   /** Focaliseur de valeur 50 (FM 40 + 10 Augmentations, Test Intermédiaire), réserve de 3 DR sur le Sort du banc. */
   const focaliseur = () => combattantDeTest({ id: 'mage-du-banc', label: 'Mage', kind: 'heros', characteristics: { 'force-mentale': 40 },
-    skills: [{ id: 'focalisation', characteristic: 'force-mentale', advances: 10 }], focus: { spell: SORT, dr: 3 } });
+    skills: [{ id: 'focalisation', characteristic: 'force-mentale', advances: 10 }], spells: [SORT], focus: { spell: SORT, dr: 3 } });
   /** Le Round de Focalisation du Sort du banc joué au dé `de` ; rend la réserve du lanceur. */
   const focaliserAuDe = (de: number) => {
     const lanceur = focaliseur();
@@ -189,7 +189,7 @@ describe('Cartographie à deux (EDOC 8 l.161) : la progression suit l’ordre du
   it('progression 1, échec DR −1 puis réussite DR 1 : la progression appliquée est 1', () => {
     const carto = (id: string): Combatant => combattantDeTest({ id, label: id, kind: 'heros', weapons: [unarmedWeapon()],
       skills: [{ id: 'metier', spec: 'cartographe', characteristic: 'dexterite', advances: 20 }] });
-    banc.setState({ party: [carto('a'), carto('b')], worldMap: { routes: [{ id: 'r' }] } as never,
+    banc.setState({ party: [carto('a'), carto('b')], worldMap: { places: [], routes: [{ id: 'r', a: { id: 'pa' }, b: { id: 'pb' } }] } as never,
       travelPlan: { routeId: 'r', km: 24, etapes: 1, postes: { a: { activityId: 'etablir-cartes' }, b: { activityId: 'etablir-cartes' } }, extendedProgress: 1 } as never });
     const steps = buildStageSteps(banc.getState, banc.setState, 'groupe', 'beau', 'ete', 0);
     const batch = steps.find((s) => s.kind === 'etapePosteEnBande')!;
@@ -205,7 +205,7 @@ describe('Cartographie à deux (EDOC 8 l.161) : la progression suit l’ordre du
   it('la bande des postes qui porte la cartographie se projette en Test étendu (LDB 12 l.174)', () => {
     const carto = combattantDeTest({ id: 'c', label: 'c', kind: 'heros', weapons: [unarmedWeapon()],
       skills: [{ id: 'metier', spec: 'cartographe', characteristic: 'dexterite', advances: 20 }] });
-    banc.setState({ party: [carto], worldMap: { routes: [{ id: 'r' }] } as never,
+    banc.setState({ party: [carto], worldMap: { places: [], routes: [{ id: 'r', a: { id: 'pa' }, b: { id: 'pb' } }] } as never,
       travelPlan: { routeId: 'r', km: 24, etapes: 1, postes: { c: { activityId: 'etablir-cartes' } }, extendedProgress: 0 } as never });
     const bande = buildStageSteps(banc.getState, banc.setState, 'groupe', 'beau', 'ete', 0).find((s) => s.kind === 'etapePosteEnBande')!;
     banc.setState({ pendingCascade: cascadeDeTest([bande]) });

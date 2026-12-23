@@ -102,7 +102,7 @@ const doc = document(
         if (!table.gravite && !table.remplace) refuser('gravite', 'sans gravité ni remplacement, elle ne se tire jamais.');
         for (const id of table.remplace?.tables ?? []) {
           const visee = tables.find((t) => t.id === id);
-          // VDM 02 l.218-263 ; EERC p.18
+          // VDM 02 l.218-263 ; EERC 021 l.65
           if (visee?.gravite === 'colere') refuser('remplace', 'la table de la Colère des dieux ne se remplace pas.');
           for (const autre of tables.slice(i + 1)) {
             if (remplace(autre.id, id) && !remplace(autre.id, table.id) && !remplace(table.id, autre.id)) {

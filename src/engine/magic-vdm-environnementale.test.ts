@@ -15,7 +15,7 @@ import {
 } from '../data/schemas/catalogue/arcanePhenomena';
 import {
   resolveCasting, resolveFocus, castLandProbability, castTestDRModsInconditionnels, castTestDRModsSurReussite, castingNumberOf,
-  focalisationAboutie, focusDRExpectation, niRestantAFocaliser, niSansFocalisation, reserveDeFocalisation, rederiveCastSL,
+  focalisationAboutie, niSansFocalisation, reserveDeFocalisation, rederiveCastSL,
 } from './magic';
 import { sommeDesModificateursDR, type Combatant } from './types';
 import { makeRNG, type RNG } from './dice';
@@ -383,7 +383,7 @@ describe('câblage — resolveCasting / castLandProbability / resolveFocus lisen
 
   it('castLandProbability reste le MIROIR de resolveCasting : elle lit le même lieu', () => {
     const spellNI = { ...feu, cn: 2 };
-    expect(castLandProbability(mk(), spellNI, {}, lieu, undefined, ON)).toBeGreaterThan(castLandProbability(mk(), spellNI, {}, {}, undefined, ON));
+    expect(castLandProbability(mk(), spellNI, { env: lieu }, ON)).toBeGreaterThan(castLandProbability(mk(), spellNI, { env: {} }, ON));
   });
 
   it('resolveFocus : le lieu entre dans le DR de Focalisation', () => {
@@ -401,14 +401,14 @@ describe('câblage — resolveCasting / castLandProbability / resolveFocus lisen
   const lance = (s: Parameters<typeof resolveCasting>[1], r: number, env = {}, c = mk(), cat = OFF) =>
     resolveCasting(c, s, de(r), 'intermediaire', 0, {}, {}, env, undefined, cat);
 
-  it('lieu « sur réussite » : +1 DR au Test réussi du Domaine visé, 0 au Test raté ; il fait partir un sort au NI manqué de 1 (EER p.149)', () => {
+  it('lieu « sur réussite » : +1 DR au Test réussi du Domaine visé, 0 au Test raté ; il fait partir un sort au NI manqué de 1 (EER 084 l.7)', () => {
     const ecart = (domaine: string, r: number) => lance(duDomaine(domaine), r, au('vent-empreint')).sl - lance(duDomaine(domaine), r).sl;
     expect([ecart('bete', 23), ecart('bete', 73), ecart('feu', 23)]).toEqual([1, 0, 0]);
     const ni = lance(duDomaine('bete'), 23).sl + 1;
     expect([lance(duDomaine('bete', ni), 23).cast, lance(duDomaine('bete', ni), 23, au('vent-empreint')).cast]).toEqual([false, true]);
   });
 
-  it('château : −3 et −6 DR en Incantation et en Focalisation, −3 en Dissipation (EER p.69)', () => {
+  it('château : −3 et −6 DR en Incantation et en Focalisation, −3 en Dissipation (EER 040 l.15)', () => {
     const env = au('chateau');
     const focalise = (s: typeof feu, e = {}) => resolveFocus(mk(), s, de(23), 'intermediaire', false, 0, {}, e, OFF).sl!;
     for (const [domaine, attendu] of [['feu', -3], ['necromancie', -6]] as const) {
@@ -429,18 +429,18 @@ describe('câblage — resolveCasting / castLandProbability / resolveFocus lisen
   it.each(['vent-empreint', 'chateau', 'ni-allege'])('%s : l’estimation compte les cent dés du jet', (id) => {
     for (const s of [duDomaine('bete', 2), duDomaine('necromancie', 2), duDomaine('feu', 3)]) {
       const partis = Array.from({ length: 100 }, (_, i) => lance(s, i + 1, au(id)).cast).filter(Boolean).length;
-      expect(castLandProbability(mk(), s, {}, au(id), undefined, OFF), s.id).toBe(partis / 100);
+      expect(castLandProbability(mk(), s, { env: au(id) }, OFF), s.id).toBe(partis / 100);
     }
-    const [visite, nue] = [au(id), {}].map((env) => castLandProbability(mk(), duDomaine('bete', 2), {}, env, undefined, OFF));
+    const [visite, nue] = [au(id), {}].map((env) => castLandProbability(mk(), duDomaine('bete', 2), { env }, OFF));
     expect(visite, 'prémisse : le lieu change la probabilité').not.toBe(nue);
   });
 
-  it('le NI du lieu vaut pour l’Incantation, la cible de Focalisation, le NI restant, l’aboutissement et la réserve', () => {
+  it('le NI du lieu vaut pour l’Incantation, la cible de Focalisation, l’aboutissement et la réserve', () => {
     const env = au('ni-allege');
     const s = duDomaine('feu', 6);
     const focalisant = (dr: number) => mk({ focus: { spell: s.id, dr } });
     expect(lance(s, 23, env).niRequired).toBe(4);
-    expect([niSansFocalisation(s, mk(), env, OFF), niRestantAFocaliser(focalisant(1), s, env, OFF)]).toEqual([4, 3]);
+    expect(niSansFocalisation(s, mk(), env, OFF)).toBe(4);
     expect([3, 4].map((dr) => focalisationAboutie(focalisant(dr), s, env, OFF))).toEqual([false, true]);
     expect([3, 4].map((dr) => reserveDeFocalisation(focalisant(dr), s, env, OFF))).toEqual([0, Infinity]);
     expect([3, 4].map((dr) => castingNumberOf(s, env, [], focalisant(dr), OFF))).toEqual([4, 0]);
@@ -451,10 +451,10 @@ describe('câblage — resolveCasting / castLandProbability / resolveFocus lisen
     ...livreDe(CAT_DE_SORTS), ...LIVRE_D_INCANTATION, 'spells.json': [sortAuNi4], 'arcane-phenomena.json': TEMOIN, regles,
   });
 
-  it('option d’incantation des Vents de Magie : le NI restant lit le lieu et la réserve (VDM 02 l.131-133)', () => {
+  it('option d’incantation des Vents de Magie : le NI réduit lit le lieu et la réserve (VDM 02 l.131-133)', () => {
     const cat = catDeSorts({ 'magie-vdm-incantation': true });
     const c = mk({ focus: { spell: sortAuNi4.id, dr: 1 } });
-    expect([niRestantAFocaliser(c, sortAuNi4, au('ni-allege'), cat), niRestantAFocaliser(c, sortAuNi4, {}, cat)]).toEqual([1, 3]);
+    expect([castingNumberOf(sortAuNi4, au('ni-allege'), [], c, cat), castingNumberOf(sortAuNi4, {}, [], c, cat)]).toEqual([1, 3]);
   });
 
   it('sort lu au grimoire : la cible de Focalisation est le NI de l’Incantation, doublé puis allégé par le lieu (LDB 47 l.21)', () => {
@@ -470,13 +470,6 @@ describe('câblage — resolveCasting / castLandProbability / resolveFocus lisen
   it('un NI allégé pour la Magie du Chaos l’est pour un sort de sa famille, sans le Talent (EDOC 13 l.264-266)', () => {
     const s = duDomaine('feu', 6);
     expect([castingNumberOf({ ...s, family: 'chaos' }, au('ni-du-chaos'), [], mk(), OFF), castingNumberOf(s, au('ni-du-chaos'), [], mk(), OFF)]).toEqual([4, 6]);
-  });
-
-  it('espérance de Focalisation : la moyenne des cent dés de resolveFocus au château', () => {
-    const env = au('chateau');
-    const total = Array.from({ length: 100 }, (_, i) => resolveFocus(mk(), feu, de(i + 1), 'intermediaire', false, 0, {}, env, OFF).dr).reduce((a, b) => a + b, 0);
-    expect(focusDRExpectation(mk(), feu, env, OFF)).toBe(total / 100);
-    expect(focusDRExpectation(mk(), feu, {}, OFF)).toBeGreaterThan(total / 100);
   });
 
   it('re-dérivation : un DR gagné garde la ligne « sur réussite » et relit le NI du lieu', () => {

@@ -81,7 +81,7 @@ const doc = document(
     aLaSortie: executeesDe().optional(),
     /** CRB 042 l.137 */
     revientSiSaCauseTient: z.literal(true).optional(),
-    /** EER p.151 */
+    /** EER 084 l.77-85 */
     retireAvec: refs('etat').optional(),
     /** EDOC 12 l.170-197 ; #3045 */
     grantGroups: refs('groupe', { sousListe: DECLARABLE_PAR_UN_PORTEUR }).optional(),

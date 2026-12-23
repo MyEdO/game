@@ -452,10 +452,10 @@ describe('Rubrique de VENT du Domaine (VDM 04 l.48-56, folio 55) — windModifie
   it("CÂBLAGE — castLandProbability suit le même DR (un Sort de NI 2 ne passe plus au jet qui le passait)", () => {
     const w = wizard('lumiere');
     const ni2 = { ...hyshSpell, cn: 2 };
-    const temoin = castLandProbability(w, { ...metalSpell, cn: 2 }, undefined, {}, undefined, CATALOGUE);
-    const hysh = castLandProbability(w, ni2, undefined, {}, undefined, CATALOGUE);
+    const temoin = castLandProbability(w, { ...metalSpell, cn: 2 }, { env: {} }, CATALOGUE);
+    const hysh = castLandProbability(w, ni2, { env: {} }, CATALOGUE);
     expect(hysh).toBeLessThan(temoin);
-    expect(castLandProbability(w, ni2, { circumstances: ['assistance-chantee'] }, {}, undefined, CATALOGUE)).toBe(temoin);
+    expect(castLandProbability(w, ni2, { env: {}, wind: { circumstances: ['assistance-chantee'] } }, CATALOGUE)).toBe(temoin);
   });
 
   it("l'annulation est de la DONNÉE : la rubrique déclare la Compétence exigée et le Test de l'assistant", () => {

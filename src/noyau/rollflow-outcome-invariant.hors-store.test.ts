@@ -165,7 +165,7 @@ const FIXTURES: Partial<Record<FlowKey, Fix>> = {
   }) },
   // ── Tests numériques « jet propre » (soin/corruption/activité/test) ──
   mainEnsanglantee: { make: (win) => ({ battle: arena(), pendingHandGate: { attackerId: 'A', hand: 'main', ligne: { base: 40, mods: [], target: 60, difficulty: 'accessible' }, roll: win ? 8 : 95, target: 60, sl: drFixe(win ? 3 : -5), success: verdictFixe(win), pa: { attackerId: 'A', targetId: 'B', location: null, result: null }, title: 'Attaque', icon: 'action/attaquer' } }) },
-  soins: { make: (win) => ({ battle: arena(), pendingHeal: { healerId: 'A', mode: 'first-aid', test: 'guerison', bandagesDe: null, skillValue: 40, difficulty: 'intermediaire', roll: win ? 8 : 95, target: 40, sl: drFixe(win ? 3 : -5), success: verdictFixe(win) } }) },
+  soins: { make: (win) => ({ battle: arena(), pendingHeal: { healerId: 'A', mode: 'first-aid', test: 'guerison', fourniture: null, skillValue: 40, difficulty: 'intermediaire', roll: win ? 8 : 95, target: 40, sl: drFixe(win ? 3 : -5), success: verdictFixe(win) } }) },
   chirurgie: { make: (win) => ({ battle: arena(), pendingSurgery: { healerId: 'A', ligne: { base: 40, mods: [], target: 40, difficulty: 'intermediaire' }, roll: win ? 8 : 95, target: 40, sl: drFixe(win ? 3 : -5), success: verdictFixe(win) } }) },
   corruption: { make: (win) => ({ battle: arena(), pendingCorruption: { heroId: 'A', nature: 'spirituelle', test: testDeRegle('influences-corruptrices', 'spirituelle'),  roll: win ? 8 : 95, target: 40, sl: drFixe(win ? 3 : -5), success: verdictFixe(win) } }) },
   test: {
@@ -402,20 +402,20 @@ describe.each([{ rapide: true, mode: 'rapide' }, { rapide: false, mode: 'standar
       });
     });
 
-    it('focalisation avant le jet : la réussite forcée prend le dé par défaut, puis le dé choisi fait le DR appliqué, sans Critique (LDB 17 l.68)', () => {
+    it('focalisation avant le jet : la réussite forcée prend le dé par défaut, puis le dé choisi fait le DR appliqué, et le Critique d’un double (LDB 17 l.68 ; LDB 46 l.136)', () => {
       // Le lanceur Focalise à la cible 40 : Force Mentale 35 + 5 (LDB 46 l.130).
-      banc.setState({ battle: null, party: [hero({ skills: [{ id: 'focalisation', characteristic: 'force-mentale', advances: 5 }] })] } as never);
+      banc.setState({ battle: null, party: [hero({ skills: [{ id: 'focalisation', characteristic: 'force-mentale', advances: 5 }], spells: [sort.id] })] } as never);
       banc.getState().focaliserLeSort('A', sort.id);
       const etape = () => banc.getState().pendingCascade?.participants.find((e) => e.kind === 'focalisation');
       const id = etape()!.id;
       banc.getState().jetForcerLaReussite('cascade', id);
       expect(etape()).toMatchObject({ forcee: true, result: { success: true, target: 40, sl: drDuDe(etape()!.result!.roll as number, 40) } });
       expect(FLOWS.cascade.fermetures(banc.getState, id).imposerLeResultat).toBeNull();
-      banc.getState().jetImposerLeResultat('cascade', 22, id); // un double réussi : Critique au dé naturel (LDB 46 l.136)
+      banc.getState().jetImposerLeResultat('cascade', 22, id); // un double réussi (LDB 46 l.136)
       expect(etape()?.result).toMatchObject({ roll: 22, sl: drDuDe(22, 40), success: true });
       banc.getState().jetValider('cascade');
       expect(banc.getState().party[0].focus?.dr, 'le DR appliqué est celui du dé choisi').toBe(drDuDe(22, 40));
-      expect(banc.getState().pendingCascade?.participants.filter((e) => e.kind === 'tableDIncantationImparfaite') ?? [], 'un jet forcé ne fait naître aucun Critique').toEqual([]);
+      expect(banc.getState().pendingCascade?.participants.filter((e) => e.kind === 'tableDIncantationImparfaite'), 'une Imparfaite Mineure est due').toMatchObject([{ incantationImparfaite: { severity: 'mineure' } }]);
     });
 
     it('activité simple : le DR du dé par défaut est acquis avant toute saisie', () => {

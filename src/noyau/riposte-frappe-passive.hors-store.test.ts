@@ -98,7 +98,7 @@ describe('frappe passive — Riposte par l’applicateur de la touche', () => {
     expect(30 - cur('a').wounds.current).toBe(attendu);
   });
 
-  it('R3 bis — l’arme de la frappe gagne ses Dégâts contre le Groupe de celui qu’elle frappe (EER p.174)', () => {
+  it('R3 bis — l’arme de la frappe gagne ses Dégâts contre le Groupe de celui qu’elle frappe (EER 093 l.33)', () => {
     const sainte: Weapon = { ...RAPIERE, contre: { onlyGroups: ['mort-vivant'], damageBonus: 1 } };
     const perte = (traitsAttaquant: { id: string }[]): number => {
       monte({ pbAttaquant: 30, armes: [sainte], traitsAttaquant });

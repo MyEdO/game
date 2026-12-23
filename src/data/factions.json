@@ -93,7 +93,10 @@
         },
         "attitude": "hostile"
       }
-    ]
+    ],
+    "justice": {
+      "id": "pris-par-la-patrouille"
+    }
   },
   {
     "id": "patrouille-fluviale-imperiale",
@@ -117,7 +120,10 @@
         },
         "attitude": "hostile"
       }
-    ]
+    ],
+    "justice": {
+      "id": "pris-par-la-patrouille"
+    }
   },
   {
     "id": "armee-reguliere-du-reikland",
@@ -147,7 +153,10 @@
         },
         "attitude": "hostile"
       }
-    ]
+    ],
+    "justice": {
+      "id": "pris-par-la-patrouille"
+    }
   },
   {
     "id": "repurgateurs",
@@ -255,7 +264,10 @@
         },
         "attitude": "hostile"
       }
-    ]
+    ],
+    "delits": {
+      "id": "delits-de-bandits"
+    }
   },
   {
     "id": "pirates-des-rivieres",
@@ -273,7 +285,10 @@
         },
         "attitude": "hostile"
       }
-    ]
+    ],
+    "delits": {
+      "id": "delits-de-bandits"
+    }
   },
   {
     "id": "gobelins-des-forets",
@@ -327,7 +342,10 @@
         },
         "attitude": "hostile"
       }
-    ]
+    ],
+    "justice": {
+      "id": "pris-par-la-patrouille"
+    }
   },
   {
     "id": "clan-havrebas",
@@ -351,7 +369,10 @@
         },
         "attitude": "hostile"
       }
-    ]
+    ],
+    "delits": {
+      "id": "delits-de-gang"
+    }
   },
   {
     "id": "gangs-du-baron",
@@ -375,7 +396,10 @@
         },
         "attitude": "hostile"
       }
-    ]
+    ],
+    "delits": {
+      "id": "delits-de-gang"
+    }
   },
   {
     "id": "doigts-crochus",
@@ -385,6 +409,9 @@
       "book": "boite-d-initiation",
       "page": 24,
       "note": "livre d’Ubersreik, « Le Marteau Tordu »"
+    },
+    "delits": {
+      "id": "delits-de-gang"
     }
   },
   {
@@ -544,7 +571,10 @@
         },
         "attitude": "hostile"
       }
-    ]
+    ],
+    "delits": {
+      "id": "delits-de-gang"
+    }
   },
   {
     "id": "crochets",
@@ -562,6 +592,50 @@
         },
         "attitude": "hostile"
       }
-    ]
+    ],
+    "delits": {
+      "id": "delits-de-gang"
+    }
+  },
+  {
+    "id": "chasseurs-de-primes",
+    "type": "factions",
+    "label": "Les chasseurs de primes",
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 108,
+      "note": "DSLF 104 l.43-65"
+    }
+  },
+  {
+    "id": "brunner",
+    "type": "factions",
+    "label": "Brunner",
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 110,
+      "note": "DSLF 105"
+    }
+  },
+  {
+    "id": "recherches",
+    "type": "factions",
+    "label": "Les recherchés",
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 109,
+      "note": "DSLF 104 l.67-90"
+    }
+  },
+  {
+    "id": "deserteurs",
+    "type": "factions",
+    "label": "Les déserteurs",
+    "source": {
+      "book": "lustria",
+      "page": 51,
+      "note": "Lustria 22 l.17"
+    },
+    "maison": "Les déserteurs d’une expédition, réfugiés au Cast Away ; valeur d’adaptation MyEdO/game#7467."
   }
 ]

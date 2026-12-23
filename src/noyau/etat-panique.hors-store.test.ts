@@ -1,4 +1,4 @@
-/** L'État Paniqué, joué depuis le catalogue réel. EER p.151 */
+/** L'État Paniqué, joué depuis le catalogue réel. EER 084 l.77-85 */
 import { describe, expect, it } from 'vitest';
 import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { hasCondition, poserLEtat, stacks, testStatePenalty } from '../engine/conditions';
@@ -19,7 +19,7 @@ function panique() {
   return { banc, c };
 }
 
-describe('Paniqué (EER p.151)', () => {
+describe('Paniqué (EER 084 l.77-85)', () => {
   it('+10 en Perception, −10 à tout autre Test, un seul pion', () => {
     const { c } = panique();
     poserLEtat(c, 'panique', 1, cat);

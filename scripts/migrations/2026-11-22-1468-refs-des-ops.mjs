@@ -22,7 +22,7 @@ const maladie = regleDe('maladies.json');
 const symptome = { ...regleDe('symptoms.json'), vers: 'symptom' };
 const creature = { ...regleDe('creatures.json'), vers: 'creature' };
 const table = { ...regleDe('tables.json'), vers: 'table' };
-const facteur = { ...regleDe('sea-events.json#manann.factors', lire('sea-events.json').manann.factors), vers: 'facteur' };
+const facteur = { ...regleDe('sea-events.json#manann.factors', lire('sea-events.json').manann?.factors ?? []), vers: 'facteur' };
 const symptomeDeMaladie = { disease: maladie, symptomId: symptome };
 
 const canoniqueDeScene = (doc) => `${JSON.stringify(doc, null, 1)}\n`;

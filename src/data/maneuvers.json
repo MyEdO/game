@@ -1451,7 +1451,8 @@
     ],
     "source": {
       "book": "empire-en-ruine-compagnon",
-      "page": 20
+      "page": 20,
+      "note": "EERC 024 l.21"
     },
     "maison": "Valeur maison : le livre ne dit pas comment on « touche quelqu’un » qui s’y refuse ; en combat, le toucher est un Test opposé de Corps à corps sans Dégâts, comme celui d’un Sort de contact (LDB 46 l.105).",
     "stake": "Test opposé — vous l’emportez : le toucher est évité. L’attaquant l’emporte : aucun Dégât, mais un Test de Force Mentale Difficile (–20) ; raté, vous entrez en Frénésie.",
@@ -1509,7 +1510,8 @@
     ],
     "source": {
       "book": "empire-en-ruine",
-      "page": 191
+      "page": 191,
+      "note": "EER 103 l.143"
     },
     "maison": "Valeur maison : le « démon mineur approprié à son dieu » que le livre ne nomme pas est une Horreur rose, démon de Tzeentch.",
     "stake": "Test de Force Mentale Intermédiaire (+0) — réussi : 1d10 Horreurs roses entrent dans le combat à ses côtés. Raté : aucun démon ne vient, l’Action est prise.",

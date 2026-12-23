@@ -11,8 +11,12 @@ import type { CharKey, Combatant } from './types';
 import { pxDuBareme, type TermeDeBareme } from './modeleDeProgression';
 import type { Formula, FormuleDe, FormuleLiee, FormuleSansTirage, OpsCtx, PerSL, TermeDeJet, TermeLie } from './ops';
 
-/** Les DR qu'une Formule ou une échelle `PerSL` peut lire : celui du Test courant et celui du Test d'Incantation. */
-export type DrsDuCtx = Pick<OpsCtx, 'issue' | 'drDIncantation'>;
+/** Le champ du contexte où se lit chaque DR qu'une échelle ou un palier nomme. LRCC 23 l.235 ; LDB 47 l.17 */
+export const CHAMP_DU_DR = { incantation: 'drDIncantation', option: 'drDOption' } as const satisfies Record<NonNullable<PerSL['de']>, keyof OpsCtx>;
+
+/** Les DR qu'une Formule, une échelle `PerSL` ou un palier peut lire : celui du Test courant, celui du Test d'Incantation et
+ *  ceux alloués à l'option du Sort. */
+export type DrsDuCtx = Pick<OpsCtx, 'issue' | 'drDIncantation' | 'drDOption'>;
 
 /** Lecture d'une valeur par Caractéristique : le profil d'un porteur au statbloc (`traitsDuPorteur`). */
 export type LectureDeCarac = (k: CharKey) => number;
@@ -131,15 +135,17 @@ export function valeurAuxDes(
 const valeurDuTerme = (t: TermeDeJet, de: (spec: DiceSpec) => number, rolled?: number, drs: DrsDuCtx = {}): number =>
   ('rolled' in t ? rolled ?? 0 : 'sl' in t ? drLu(drs, t.sl === 'incantation' ? 'incantation' : undefined) ?? 0 : 'tire' in t ? valeurNonLiee(t) : de(t.dice));
 
-/** Le DR que lit un terme `{ sl }` ou une échelle `PerSL` : celui du Test courant, ou celui du Test d'Incantation (`de`). LRCC 23 l.235 */
-function drLu(drs: DrsDuCtx, de: PerSL['de']): number | undefined {
-  if (de !== 'incantation') return drs.issue?.sl;
-  return drs.drDIncantation ?? drDIncantationNonLie();
+/** Le DR que lit un terme `{ sl }`, une échelle ou un palier : celui du Test courant, ou celui que nomme `de`. LRCC 23 l.235 ;
+ *  LDB 47 l.17 */
+export function drLu(drs: DrsDuCtx, de: PerSL['de']): number | undefined {
+  if (de === undefined) return drs.issue?.sl;
+  const champ = CHAMP_DU_DR[de];
+  return drs[champ] ?? drDuLancerNonLie(champ);
 }
 
-/** Un DR d'Incantation lu hors d'un contexte de lancer qui le pose : anomalie de portée, jamais un 0 muet. */
-export function drDIncantationNonLie(): never {
-  throw new Error(`#5363 — DR du Test d'Incantation lu hors du contexte d'un lancer qui le pose (OpsCtx.drDIncantation, ctxDuLancer).`);
+/** Un DR du lancer lu hors d'un contexte de lancer qui le pose : anomalie de portée, jamais un 0 muet. */
+function drDuLancerNonLie(champ: (typeof CHAMP_DU_DR)[keyof typeof CHAMP_DU_DR]): never {
+  throw new Error(`#5363 — DR du lancer lu hors du contexte d'un lancer qui le pose (OpsCtx.${champ}, ctxDuLancer).`);
 }
 
 /** Un terme `surLaCible` évalué sans référent de cible : anomalie de portée, jamais un 0 muet. #6215 */

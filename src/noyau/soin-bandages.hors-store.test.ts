@@ -68,9 +68,9 @@ describe('Hémorragie et Bandage en régime CRB (038 l.23 et 042 l.57, 100 l.44)
     combat([doc, al, hero({ id: 'tiers', items: [bandage('b2')], pos: { x: 6, y: 1 } })]);
     const g = banc.getState;
     g().ouvrirLaGuerison('al');
-    expect(g().pendingHeal).toMatchObject({ mode: 'blessures', difficulty: 'intermediaire', bandagesDe: null });
-    g().jetRegler('soins', 'bandages', 'tiers');
-    expect(g().pendingHeal?.bandagesDe).toBeNull();
+    expect(g().pendingHeal).toMatchObject({ mode: 'blessures', difficulty: 'intermediaire', fourniture: null });
+    g().jetRegler('soins', 'fourniture', 'b2');
+    expect(g().pendingHeal?.fourniture).toBeNull();
     jete(12, true, 1);
     g().jetValider('soins');
     expect(enCombat('al').wounds.current).toBe(12);
@@ -87,7 +87,7 @@ describe('Hémorragie et Bandage en régime CRB (038 l.23 et 042 l.57, 100 l.44)
     expect(g().pendingHeal).toBeNull();
     banc.setState({ mode: 'exploration', battle: null, party: [doc, al, tiers], medic: null });
     g().ouvrirLeMedecin('al');
-    expect(g().pendingHeal).toMatchObject({ healerId: 'doc', mode: 'blessures', bandagesDe: null });
+    expect(g().pendingHeal).toMatchObject({ healerId: 'doc', mode: 'blessures', fourniture: null });
     jete(12, true, 1);
     g().jetValider('soins');
     expect(g().party.find((c) => c.id === 'tiers')?.items).toHaveLength(1);
@@ -136,7 +136,7 @@ describe('Hémorragie et Bandage en régime CRB (038 l.23 et 042 l.57, 100 l.44)
     combat([hero({ id: 'doc', skills: GUERISON, items: [bandage('b1')] }), al]);
     banc.getState().ouvrirLaGuerison('al');
     expect(banc.getState().pendingHeal?.mode).toBe(mode);
-    if (engage) banc.getState().jetRegler('soins', 'bandages', 'doc');
+    if (engage) banc.getState().jetRegler('soins', 'fourniture', 'b1');
     jete(succes ? 10 : 80, succes, succes ? 1 : -1);
     banc.getState().jetValider('soins');
     expect(hemorragie('al')).toBe(reste);
@@ -161,7 +161,7 @@ describe('Hémorragie et Bandage en régime CRB (038 l.23 et 042 l.57, 100 l.44)
     }
     const ph = garanti(g().pendingHeal, 'al', 'soin');
     const roll = succes ? 21 : 76;
-    banc.setState({ pendingHeal: { ...ph, test: 'dexterite', bandagesDe: 'doc', skillValue: 35, target: 35,
+    banc.setState({ pendingHeal: { ...ph, test: 'dexterite', fourniture: 'b1', skillValue: 35, target: 35,
       roll, sl: drFixe(succes ? 1 : -4), success: verdictFixe(succes) } });
     expect(FLOWS.soins.fermetures(g)).toMatchObject({ lancer: 'jetLance', valider: null });
     expect(fenetreDuSoin(g())?.test.options.find((o) => o.valeur === 'dexterite')?.libelle).toBe(libelleDeTest('dexterite'));
@@ -192,17 +192,17 @@ describe('Hémorragie et Bandage en régime CRB (038 l.23 et 042 l.57, 100 l.44)
       banc.getState().ouvrirLeMedecin('al');
     }
     const g = banc.getState;
-    expect(g().pendingHeal).toMatchObject({ mode: 'hemorragique', bandagesDe: null });
+    expect(g().pendingHeal).toMatchObject({ mode: 'hemorragique', fourniture: null });
     expect(FLOWS.soins.fermetures(g)).toMatchObject({ lancer: 'nonOffert', valider: 'nonOffert', forcerLaReussite: 'nonOffert' });
     g().jetValider('soins');
-    expect(g().pendingHeal?.bandagesDe).toBeNull();
-    g().jetRegler('soins', 'bandages', 'doc');
+    expect(g().pendingHeal?.fourniture).toBeNull();
+    g().jetRegler('soins', 'fourniture', 'b1');
     expect(FLOWS.soins.fermetures(g).valider).toBeNull();
     g().jetLancer('soins');
     g().jetImposerLeResultat('soins', 5);
     g().jetForcerLaReussite('soins');
     expect(g().pendingHeal?.roll).toBeNull();
-    expect(fenetreDuSoin(g())?.bandages?.choisie).toBe('doc');
+    expect(fenetreDuSoin(g())?.fourniture?.choisie).toBe('b1');
     expect(jetsEnVue(g()).find((j) => j.flux === 'soins')?.lignes[0]).toMatchObject({ cible: null, reference: null });
     g().jetValider('soins');
     const groupe = g().battle?.combatants ?? g().party;
@@ -221,7 +221,7 @@ describe('Hémorragie sous Bandages (LDB 09 l.261 ; LDB 74 l.41)', () => {
       combat([hero({ id: 'doc', skills: GUERISON, items: [bandage('b1')] }), hero({ id: 'al', label: 'Al', conditions: [{ id: 'hemorragique', value: 4 }], pos: { x: 2, y: 1 } })]);
       banc.getState().ouvrirLaGuerison('al');
       banc.getState().jetRegler('soins', 'mode', 'hemorragique');
-      if (avec) banc.getState().jetRegler('soins', 'bandages', 'doc');
+      if (avec) banc.getState().jetRegler('soins', 'fourniture', 'b1');
       jete(10, true, 1);
       banc.getState().jetValider('soins');
       expect(hemorragie('al')).toBe(reste);
@@ -234,7 +234,7 @@ describe('Hémorragie sous Bandages (LDB 09 l.261 ; LDB 74 l.41)', () => {
     banc.getState().ouvrirLaGuerison('al');
     banc.getState().jetRegler('soins', 'mode', 'hemorragique');
     const ph = banc.getState().pendingHeal!;
-    expect([ph.test, ph.bandagesDe, ph.skillValue, ph.difficulty]).toEqual(['dexterite', 'doc', 35, 'intermediaire']);
+    expect([ph.test, ph.fourniture, ph.skillValue, ph.difficulty]).toEqual(['dexterite', 'b1', 35, 'intermediaire']);
     jete(10, true, 3);
     banc.getState().jetValider('soins');
     expect(hemorragie('al')).toBe(3);
@@ -251,8 +251,8 @@ describe('Hémorragie sous Bandages (LDB 09 l.261 ; LDB 74 l.41)', () => {
     banc.getState().ouvrirLaGuerison('al');
     banc.getState().jetRegler('soins', 'mode', 'hemorragique');
     banc.getState().jetRegler('soins', 'mode', 'blessures');
-    banc.getState().jetRegler('soins', 'bandages', null);
-    expect([banc.getState().pendingHeal!.mode, banc.getState().pendingHeal!.bandagesDe]).toEqual(['hemorragique', 'doc']);
+    banc.getState().jetRegler('soins', 'fourniture', null);
+    expect([banc.getState().pendingHeal!.mode, banc.getState().pendingHeal!.fourniture]).toEqual(['hemorragique', 'b1']);
   });
 
   it('un porteur de Guérison choisit la Dextérité, seulement Bandages engagés (réglage `soins.test`)', () => {
@@ -261,7 +261,7 @@ describe('Hémorragie sous Bandages (LDB 09 l.261 ; LDB 74 l.41)', () => {
     banc.getState().jetRegler('soins', 'mode', 'hemorragique');
     banc.getState().jetRegler('soins', 'test', 'dexterite');
     expect(banc.getState().pendingHeal!.test).toBe('guerison');
-    banc.getState().jetRegler('soins', 'bandages', 'doc');
+    banc.getState().jetRegler('soins', 'fourniture', 'b1');
     banc.getState().jetRegler('soins', 'test', 'dexterite');
     expect([banc.getState().pendingHeal!.test, banc.getState().pendingHeal!.skillValue]).toEqual(['dexterite', 35]);
   });
@@ -272,7 +272,7 @@ describe('Blessures et Aide Médicale sous Bandages (LDB 09 l.260 ; LDB 18 l.311
     for (const avec of [true, false]) {
       combat([hero({ id: 'doc', skills: GUERISON, items: [bandage('b1')] }), hero({ id: 'al', label: 'Al', wounds: blessuresDeBase(12, 3), tookCriticalThisFight: true, pos: { x: 2, y: 1 } })]);
       banc.getState().ouvrirLaGuerison('al');
-      if (avec) banc.getState().jetRegler('soins', 'bandages', 'doc');
+      if (avec) banc.getState().jetRegler('soins', 'fourniture', 'b1');
       jete(10, true, 1);
       banc.getState().jetValider('soins');
       expect(!!enCombat('al').woundDressed).toBe(avec);
@@ -282,17 +282,45 @@ describe('Blessures et Aide Médicale sous Bandages (LDB 09 l.260 ; LDB 18 l.311
   it('soin de Blessures réussi sous Bandages sans Blessure Critique : rien à panser, aucun Critique à venir n’est couvert', () => {
     combat([hero({ id: 'doc', skills: GUERISON, items: [bandage('b1')] }), hero({ id: 'al', label: 'Al', wounds: blessuresDeBase(12, 3), pos: { x: 2, y: 1 } })]);
     banc.getState().ouvrirLaGuerison('al');
-    banc.getState().jetRegler('soins', 'bandages', 'doc');
+    banc.getState().jetRegler('soins', 'fourniture', 'b1');
     jete(10, true, 1);
     banc.getState().jetValider('soins');
     expect(!!enCombat('al').woundDressed).toBe(false);
+  });
+
+  // LDB 18 l.311 ; LDB 16 l.107 ; décision de l'orchestrateur (2026-11-03, #3059) : le Bandage seul est une Aide Médicale.
+  it.each<[string, Partial<Combatant>, [boolean | undefined, number | undefined, number]]>([
+    ['une séquelle en attente est levée, l’Hémorragique sans verrou reste', { conditions: [{ id: 'hemorragique', value: 3 }], traumas: [{ traumaId: 'z', awaitingMedicalAid: true }] as never }, [false, 3, 1]],
+    ['un Hémorragique verrouillé « par Aide Médicale » est retiré', { conditions: [{ id: 'hemorragique', value: 1, unlockBy: 'medicalAid' }] }, [undefined, undefined, 1]],
+    ['sans Aide Médicale attendue, l’acte se refuse et l’unité est gardée', { conditions: [{ id: 'hemorragique', value: 3 }] }, [undefined, 3, 2]],
+  ])('à l’infirmerie, un Bandage sur soi-même : %s', (_cas, etat, attendu) => {
+    banc.setState({ mode: 'exploration', battle: null, medic: null, pendingHeal: null, party: [hero({ id: 'doc', items: [bandage('b1'), bandage('b2')], ...etat })] });
+    const g = banc.getState;
+    g().ouvrirLeMedecin('doc');
+    g().jetRegler('soins', 'mode', 'bandage');
+    g().jetRegler('soins', 'fourniture', 'b1');
+    g().jetValider('soins');
+    const [doc] = g().party;
+    expect([doc.traumas?.[0]?.awaitingMedicalAid, doc.conditions.find((c) => c.id === 'hemorragique')?.value, doc.items!.length]).toEqual(attendu);
+    expect(doc.woundDressed).toBeUndefined();
+  });
+
+  it.each([['soi-même', 'doc'], ['un autre', 'al']])('poser un Bandage sur %s porte l’Aide Médicale, sans Test ni Compétence, d’une Action (LDB 18 l.311 ; AA 11 l.98)', (_qui, id) => {
+    const blesse = { traumas: [{ traumaId: 'z', awaitingMedicalAid: true }] as never };
+    combat([hero({ id: 'doc', wounds: blessuresDeBase(12), items: [bandage('b1')], ...(id === 'doc' ? blesse : {}) }), hero({ id: 'al', label: 'Al', wounds: blessuresDeBase(12), pos: { x: 2, y: 1 }, ...(id === 'al' ? blesse : {}) })]);
+    const g = banc.getState;
+    g().ouvrirLaGuerison(id);
+    expect(g().pendingHeal).toMatchObject({ mode: 'bandage', fourniture: null });
+    g().jetRegler('soins', 'fourniture', 'b1');
+    g().jetValider('soins');
+    expect([enCombat(id).traumas![0].awaitingMedicalAid, enCombat('doc').items, g().battle!.acted]).toEqual([false, [], true]);
   });
 
   it('soin raté sous Bandages : l’unité s’use et l’Aide Médicale est reçue ; raté sans Bandages, rien', () => {
     for (const avec of [true, false]) {
       combat([hero({ id: 'doc', skills: GUERISON, items: [bandage('b1')] }), hero({ id: 'al', label: 'Al', wounds: blessuresDeBase(12, 3), traumas: [{ traumaId: 'z', awaitingMedicalAid: true }] as never, pos: { x: 2, y: 1 } })]);
       banc.getState().ouvrirLaGuerison('al');
-      if (avec) banc.getState().jetRegler('soins', 'bandages', 'doc');
+      if (avec) banc.getState().jetRegler('soins', 'fourniture', 'b1');
       jete(90, false, -5);
       const avant = banc.getState().battle!.log.length;
       banc.getState().jetValider('soins');
@@ -351,7 +379,7 @@ describe('+DR des Talents « Tests : » et inversion sur le soin (LDB 10 l.19, l
       const al = hero({ id: 'al', label: 'Al', wounds: blessuresDeBase(12, 3) });
       banc.setState({
         battle: null, party: [doc, al], medic: { patientId: 'al' },
-        pendingHeal: { healerId: 'doc', healerName: fixtureText('Doc'), targetId: 'al', mode: 'blessures', intBonus: 4, test: 'guerison', bandagesDe: null, skillValue: 40, difficulty: 'intermediaire', ligne: { base: 40, mods: [], target: 40, difficulty: 'intermediaire' }, target: 40, roll: 82, success: verdictFixe(false), sl: drFixe(-4) },
+        pendingHeal: { healerId: 'doc', healerName: fixtureText('Doc'), targetId: 'al', mode: 'blessures', intBonus: 4, test: 'guerison', fourniture: null, skillValue: 40, difficulty: 'intermediaire', ligne: { base: 40, mods: [], target: 40, difficulty: 'intermediaire' }, target: 40, roll: 82, success: verdictFixe(false), sl: drFixe(-4) },
       });
       banc.getState().jetInverser('soins');
       expect([talentId, banc.getState().pendingHeal!.sl]).toEqual([talentId, sl]);
@@ -369,7 +397,7 @@ describe('+DR des Talents « Tests : » et inversion sur le soin (LDB 10 l.19, l
       combat([hero({ id: 'doc', skills: c.skills as never, talents, items: [bandage('b1')] }), hero({ id: 'al', label: 'Al', conditions: [{ id: 'hemorragique', value: 2 }], pos: { x: 2, y: 1 } })]);
       banc.getState().ouvrirLaGuerison('al');
       banc.getState().jetRegler('soins', 'mode', 'hemorragique');
-      if (c.bandages) banc.getState().jetRegler('soins', 'bandages', 'doc');
+      if (c.bandages) banc.getState().jetRegler('soins', 'fourniture', 'b1');
       expect(banc.getState().pendingHeal!.test).toBe(c.test);
       banc.setState({ pendingHeal: { ...banc.getState().pendingHeal!, roll: 82, target: 40, success: verdictFixe(false), sl: drFixe(-4) } });
       expect(FLOWS.soins.reverseAvailable(banc.getState), JSON.stringify(c)).toBe(c.offert);
@@ -379,8 +407,8 @@ describe('+DR des Talents « Tests : » et inversion sur le soin (LDB 10 l.19, l
 
 describe('Coop : seul le siège du porteur engage ses Bandages (`user-arbitrage-coop-inventaire-par-proprietaire-bg3`)', () => {
   const net = (ownership: Record<string, number>) => ({ ...initialNet(), mode: 'hote' as const, mySeat: 0, ownership, slots: [1, 2, 0, 0], seatNames: { 0: 'Hôte', 1: 'A', 2: 'B' } });
-  const ph = (healerId: string) => ({ healerId, healerName: fixtureText('S'), targetId: 'al', mode: 'hemorragique' as const, intBonus: 4, test: 'guerison' as const, bandagesDe: null, skillValue: 50, difficulty: 'intermediaire' as const, ligne: { base: 50, mods: [], target: 50, difficulty: 'intermediaire' as const }, target: 50, roll: null, success: verdictFixe(false), sl: drFixe(0) });
-  const paire = () => [intentAllowedFor(banc.getState(), 2, 'jetRegler', ['soins', 'bandages', 'al']), intentAllowedFor(banc.getState(), 1, 'jetRegler', ['soins', 'bandages', 'al'])];
+  const ph = (healerId: string) => ({ healerId, healerName: fixtureText('S'), targetId: 'al', mode: 'hemorragique' as const, intBonus: 4, test: 'guerison' as const, fourniture: null, skillValue: 50, difficulty: 'intermediaire' as const, ligne: { base: 50, mods: [], target: 50, difficulty: 'intermediaire' as const }, target: 50, roll: null, success: verdictFixe(false), sl: drFixe(0) });
+  const paire = () => [intentAllowedFor(banc.getState(), 2, 'jetRegler', ['soins', 'fourniture', 'b1']), intentAllowedFor(banc.getState(), 1, 'jetRegler', ['soins', 'fourniture', 'b1'])];
 
   it('combat : les Bandages du patient (siège 2) — siège 2 accepté, siège du soigneur (1) refusé', () => {
     const doc = hero({ id: 'doc', skills: GUERISON });
@@ -403,6 +431,6 @@ describe('Coop : seul le siège du porteur engage ses Bandages (`user-arbitrage-
       party: [al], net: net({ al: 2 }) as never, pendingHeal: ph('pnj-soigneur'),
       medic: { patientId: 'al', npc: { id: 'medecin', label: nomDe({ id: 'medecin', label: 'Médecin' }), skill: { id: 'guerison', value: 50 }, intBonus: 4, acts: [{ act: 'hemorragique' }] } },
     });
-    expect([intentAllowedFor(banc.getState(), 2, 'jetRegler', ['soins', 'bandages', 'al']), intentAllowedFor(banc.getState(), 0, 'jetRegler', ['soins', 'bandages', 'al'])]).toEqual([true, false]);
+    expect([intentAllowedFor(banc.getState(), 2, 'jetRegler', ['soins', 'fourniture', 'b1']), intentAllowedFor(banc.getState(), 0, 'jetRegler', ['soins', 'fourniture', 'b1'])]).toEqual([true, false]);
   });
 });
