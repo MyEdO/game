@@ -104,7 +104,7 @@ import { litLaBenediction } from '../engine/croissances';
 import { creaturesDeLaRecolte, refusDeDepecer } from './combatEffects';
 import { FORMULES_DES_MARCHES, devisDeLAchat, type FenetreDuMarche } from './cargaison';
 import { bulkCarriers } from './carriers';
-import { carrierFreeEnc, findCargoById } from '../engine/cargo';
+import { carrierFreeEnc, findCargoById, type CargoLot } from '../engine/cargo';
 import { gestesAupresDesCompagnies, type GesteAupresDUneCompagnie } from './compagnieRejointe';
 import { entreesDuLieu, refusDEntrerAuPoint, refusDeJouerLaCompagnie } from './lieuFlow';
 import { valeurDeLaReserve } from '../engine/talentEffects';
@@ -439,11 +439,11 @@ const choixDuMarche = (fenetre: FenetreDuMarche) => {
   const formule = () => FORMULES_DES_MARCHES[fenetre];
   const ouvert = (s: Jeu): boolean => garanti(fenetreDuRegistre(fenetre), fenetre, 'fenêtre de marché').ouverte(s);
   const brouillon = (s: Jeu) => (ouvert(s) ? formule().brouillon(s) : undefined);
-  const lots = (s: Jeu, refus: (porteur: string, cargoId: string) => RaisonDuRefus | null, cat: Catalogue): ValeurDuReglage[] => (ouvert(s)
-    ? bulkCarriers(s, cat).flatMap((c) => c.cargo.map((l) => ouverte(l.uid, t('valeur.lot', { lot: findCargoById(l.cargoId, cat)?.label ?? l.cargoId, enc: l.enc, porteur: c.label }), refus(c.id, l.cargoId))))
+  const lots = (s: Jeu, refus: (porteur: string, lot: CargoLot) => RaisonDuRefus | null, cat: Catalogue): ValeurDuReglage[] => (ouvert(s)
+    ? bulkCarriers(s, cat).flatMap((c) => c.cargo.map((l) => ouverte(l.uid, t('valeur.lot', { lot: findCargoById(l.cargoId, cat)?.label ?? l.cargoId, enc: l.enc, porteur: c.label }), refus(c.id, l))))
     : []);
   return {
-    offre: reglage(fenetre, 'offre', (s) => (ouvert(s) ? formule().offres(s).map((o) => ouverte(o.cargoId, o.label)) : []), (s) => brouillon(s)?.offre ?? null),
+    offre: reglage(fenetre, 'offre', (s) => (ouvert(s) ? formule().offres(s).map((o) => ouverte(o.id, o.label)) : []), (s) => brouillon(s)?.offre ?? null),
     porteur: reglage(fenetre, 'porteur', (s, _pid, cat) => {
       const achat = brouillon(s);
       return achat ? bulkCarriers(s, cat).map((c) => ouverte(c.id, t('valeur.porteur', { nom: c.label, libre: carrierFreeEnc(c), capacite: c.capacity }), formule().refusDuPorteur(s, c.id))) : [];
@@ -461,8 +461,8 @@ const choixDuMarche = (fenetre: FenetreDuMarche) => {
       const achat = brouillon(s);
       return achat ? [ouverte(true, libelleDuChoix(fenetre, 'acheter'), devisDeLAchat(s, formule(), achat, cat).refus)] : [];
     }),
-    vendre: reglage(fenetre, 'vendre', (s, _pid, cat) => lots(s, (porteur, cargoId) => formule().refusDuPorteur(s, porteur) ?? formule().refusDeVente(s, cargoId, cat), cat)),
-    jeter: reglage(fenetre, 'jeter', (s, _pid, cat) => lots(s, (porteur, cargoId) => formule().refusDuPorteur(s, porteur) ?? formule().refusDeBradage(s, cargoId, cat), cat)),
+    vendre: reglage(fenetre, 'vendre', (s, _pid, cat) => lots(s, (porteur, lot) => formule().refusDuPorteur(s, porteur) ?? formule().refusDeVente(s, lot, cat), cat)),
+    jeter: reglage(fenetre, 'jeter', (s, _pid, cat) => lots(s, (porteur, lot) => formule().refusDuPorteur(s, porteur) ?? formule().refusDeBradage(s, lot, cat), cat)),
   };
 };
 
