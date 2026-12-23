@@ -3,6 +3,7 @@
  * combat (`cliquerLeCombattant`, `cliquerLaCaseDuCombat`), attaque, défense et cascade, désengagement, monture, fin de tour, pause de
  * Round, Destin, magie de combat. Le propriétaire de l'état l'étale parmi ses actions.
  */
+import { accueilDuGroupe } from './accueil';
 import type { IdDIntimidation } from './designations';
 import { ancreDeLaZdE } from '../engine/spellRange';
 import { elanDe, libelleDElan, regleDElanJoue, testDeCorpsACorpsRate } from '../engine/elan';
@@ -2085,7 +2086,8 @@ export function createCombatSlice(get: Get, set: Set) {
         .map((m) => ({ m, ent: byEntity.get(m.entityId.id) }))
         .filter((r): r is { m: typeof r.m; ent: SceneEntity } => !!r.ent);
       // La fiche du membre (`ficheExigeeDuPnjDeScene`) entre en rencontre comme un héros (`entreeEnRencontre`). #2333
-      const enemies = roster.map(({ ent }) => entreeEnRencontre(ficheExigeeDuPnjDeScene(get(), ent), sortieALEntree, get().catalogue));
+      const accueil = accueilDuGroupe(get());
+      const enemies = roster.map(({ ent }) => entreeEnRencontre(ficheExigeeDuPnjDeScene(get(), ent, accueil), sortieALEntree, get().catalogue));
       // Combat monté (LDB 14) : marquer les montures rideables, basculer les « alliés », puis appairer
       // les couples pré-montés (ridesEntityId → la monture). Le cavalier monte SUR sa monture.
       const idxByEntity = new Map(roster.map((r, i) => [r.ent.id, i]));

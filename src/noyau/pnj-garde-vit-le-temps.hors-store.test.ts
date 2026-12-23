@@ -68,7 +68,7 @@ function monte(net: Partial<NetState> = {}): void {
   banc.setState({ party: [groupeDeScenario(idsDeTest, 'soldat')[0]], battle: null, pendingCast: null, pendingCascade: null, journal: [], net: { ...initialNet(), ...net } });
   s().lancerLaScene(sceneDeLaSoeur());
 }
-const soeur = (): Combatant => ficheDuPnjDeScene(s(), 'soeur')!;
+const soeur = (): Combatant => ficheDuPnjDeScene(s(), 'soeur', null)!;
 /** La fiche gardée de la sœur sous sa scène, lue au registre. */
 const auRegistre = (): Combatant | undefined => s().fichesDesPnj.find((g) => g.sceneId === CHEZ_LA_SOEUR && g.fiche.id === 'soeur')?.fiche;
 /** La sœur, changée par `changer`, gardée au registre. */
@@ -159,7 +159,7 @@ describe('les Rounds écoulés de la sœur gardée', () => {
     expect(s().fichesDesPnj).toEqual([]);
     s().entrerDansLaScene(sceneDeLaSoeur());
     expect(s().scene?.entities.map((e) => e.id)).toEqual([depart().id, 'brute']);
-    expect(ficheDuPnjDeScene(s(), 'soeur')).toBeUndefined();
+    expect(ficheDuPnjDeScene(s(), 'soeur', null)).toBeUndefined();
   });
 
   it('un État à effet de fin de Round s’applique à chaque Round écoulé', () => {
@@ -228,6 +228,6 @@ describe('l’hébergement et ses sorties', () => {
     const lue = lireSave(exporterLaSauvegarde(snapshotSave(s(), 'x')), null);
     if (typeof lue === 'string') throw new Error(`save refusée : ${lue}`);
     const { etat } = chargerLaSave(lue);
-    expect(ficheDuPnjDeScene(etat, 'soeur')?.traumas?.map((x) => x.recoveryDays)).toEqual([4]);
+    expect(ficheDuPnjDeScene(etat, 'soeur', null)?.traumas?.map((x) => x.recoveryDays)).toEqual([4]);
   });
 });

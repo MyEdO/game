@@ -54,7 +54,7 @@ function personnesRetenues(s: EtatDesPersonnes, cible: Combatant, percevoir: Per
     if (e.kind !== 'personnage') continue;
     const enVue = entiteConnue(s, e);
     if (!retenirEntite(e, enVue)) continue;
-    const c = ficheDuPnjDeScene(s, e.id);
+    const c = ficheDuPnjDeScene(s, e.id, null);
     if (c) retenir(c, enVue);
   }
   return retenues;

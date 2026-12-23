@@ -1,5 +1,6 @@
 /** Interactions d'exploration : offres d'un décor ou d'un PNJ (`actionsDe`), leur exécuteur unique,
  *  l'assise et la fouille de pièce (#1687). */
+import { refusDInteragir } from './accueil';
 import { catalogueDu } from '../engine/catalogueDu';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { entreeDeGeste, type RaisonDuRefus } from '../engine/journal';
@@ -123,7 +124,8 @@ export function nomDeLOffreVisee(offres: readonly Pick<Offre, 'id' | 'label'>[],
 /** Pourquoi l'offre `actionId` de l'entité `entityId` ne se joue pas (`jouerAction`), dans l'ordre : une fenêtre tient
  *  la main, le combat, l'offre absente (hors des offres d'`actionsDe`, d'une entité en embuscade, ou pendant un dialogue),
  *  hors de portée (`aPorteeDe`, sauf l'assise, mesurée à l'abord de sa place), puis le refus d'ouverture du Flow que
- *  l'action authorée joue (`refusDOuvrirLeFlow`), puis son prix que les bourses ne couvrent pas (`refusDuPrix`) ;
+ *  l'action authorée joue (`refusDOuvrirLeFlow`), puis son prix que les bourses ne couvrent pas (`refusDuPrix`), ou, pour
+ *  une capacité, un personnage qui refuse d'interagir avec chaque héros présent (`refusDInteragir`, LDB 21 l.39) ;
  *  `null` : elle se joue. Verdict UNIQUE du verbe et de son offre
  *  (`offresDExploration`). PUR. */
 function refusDeJouerAction(s: JeuDExploration, entityId: string, actionId: string): RaisonDuRefus | null {
@@ -140,7 +142,8 @@ function refusDeJouerAction(s: JeuDExploration, entityId: string, actionId: stri
   if (!ent || !offre) return { motif: 'offreAbsente', action: nomDeLOffreVisee(ent?.usable?.actions ?? [], actionId) };
   if (offre.origine !== 'assise' && !aPorteeDe(s.scene, s.partyPos, ent)) return { motif: 'actionHorsDePortee', action: dataLabel(offre.label) };
   const action = offre.origine === 'authoree' ? ent.usable?.actions?.find((a) => a.id === actionId) : undefined;
-  return action ? refusDeLOffre(s, action, flowRestant(ent.id, action, s.flags)) : null;
+  if (action) return refusDeLOffre(s, action, flowRestant(ent.id, action, s.flags));
+  return offre.origine === 'capacite' ? refusDInteragir(s, ent.id) : null;
 }
 
 /** Ce que le cœur de l'offre lit d'une offre : son accès réservé, son prix, le sens de son Marchandage et son temps,
@@ -353,7 +356,7 @@ export function intentionDuClicDExploration(s: JeuDExploration, tuile: Pt, entit
     return plan ? { kind: 'rejoindre', plan, pending: { id: ent.id, ...(seule ? { actionId: seule.id } : null), at: plan.dest } } : null;
   }
   if (ent?.kind === 'personnage') {
-    if (aPorteeDe(s.scene, s.partyPos, ent)) return { kind: 'refus', raison: { motif: 'figurantMuet', qui: nomDe(ficheExigeeDuPnjDeScene(s, ent)) } };
+    if (aPorteeDe(s.scene, s.partyPos, ent)) return { kind: 'refus', raison: { motif: 'figurantMuet', qui: nomDe(ficheExigeeDuPnjDeScene(s, ent, null)) } };
     return marcherOu(sansChemin);
   }
   // DÉCOR qui OCCUPE sa case (`corpsSolideEn`) : on s'en approche, sinon on le dit. Un décor

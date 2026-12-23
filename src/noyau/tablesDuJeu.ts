@@ -76,7 +76,7 @@ import { TABLES as intrigueFlow } from './intrigueFlow';
 import { TABLES as creationEnCours } from './creation/creationEnCours';
 import { TABLES as gesteDArete } from './gesteDArete';
 
-type Fusion<T extends readonly object[]> = T extends readonly [infer A, ...infer R extends readonly object[]] ? A & Fusion<R> : unknown;
+type Fusion<T extends readonly object[], Lu = unknown> = T extends readonly [infer A, ...infer R extends readonly object[]] ? Fusion<R, Lu & A> : Lu;
 
 /** Fusionne des tables à clés DISJOINTES : une entrée déclarée deux fois lève (H3, jamais deux
  *  implémentations d'une même règle). */

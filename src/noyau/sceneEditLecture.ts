@@ -1101,6 +1101,7 @@ const champsDuLieu = (lieu: MapPlace, { catalogue }: CadreDuPorteur): CheminsOff
     ['services', i, 'presences'],
     ['services', i, 'scene'],
     ['services', i, 'echelon'],
+    ...(sv.echelon ? [['services', i, 'savoirVivre'], ['services', i, 'habitue'], ['services', i, 'accueil']] : []),
     ['services', i, 'offres'],
     ...(niveauxDeLaSorte(sv, catalogue).length ? [['services', i, 'niveau']] : []),
     ...(apportDuNiveau(sv, catalogue) > 0 ? [['services', i, 'ravitaillementEnPlus']] : []),

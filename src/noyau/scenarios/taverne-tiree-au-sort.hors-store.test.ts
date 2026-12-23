@@ -75,7 +75,7 @@ function consommer(id: string, trapping: string, d10?: number, d100?: number): {
 }
 
 it('l’aubergiste, le serviteur et le videur tiennent leur profil', () => {
-  expect(['aubergiste', 'serviteur', 'videur'].map((id) => ficheDuPnjDeScene(s(), id)?.creatureId)).toEqual(['aubergiste', 'serviteur-de-taverne', 'videur']);
+  expect(['aubergiste', 'serviteur', 'videur'].map((id) => ficheDuPnjDeScene(s(), id, null)?.creatureId)).toEqual(['aubergiste', 'serviteur-de-taverne', 'videur']);
 });
 
 describe('la taverne tirée', () => {

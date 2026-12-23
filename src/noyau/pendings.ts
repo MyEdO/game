@@ -353,10 +353,12 @@ export type ContrepartieDeMarchandage = { titre: PlayerText } & (
 );
 
 /** L'opposant d'un Marchandage, résolu à l'ouverture : son nom et sa valeur de Marchandage NUE (grandeur du départage,
- *  LDB 12 l.160). */
+ *  LDB 12 l.160), et sa fiche quand il est un personnage de la scène, dont les Psychologies pèsent sur son jet
+ *  (`modificateursSociauxPsy`). LDB 21 l.19 */
 export interface OpposantDeMarchandage {
   label: PlayerText;
   valeur: number;
+  pnj?: Combatant;
 }
 
 /** Attaque en attente : la modale affiche « Lancer », puis le résultat + Chance. */
