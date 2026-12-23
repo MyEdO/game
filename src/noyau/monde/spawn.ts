@@ -579,6 +579,7 @@ export function statblockDeLaCreature(c: CreatureData, id: string, cat: Catalogu
     ...(c.spells.length ? { spells: c.spells } : {}),
     ...(c.trappings.length ? { trappings: c.trappings } : {}),
     ...(c.followsCharacterRules ? { followsCharacterRules: true } : {}),
+    ...(isNamed(c) ? { named: true } : {}),
   };
 }
 
@@ -590,9 +591,10 @@ export function statblockToCombatant(sb: CustomStatblock, id: string, pos?: { x:
   const apportsImprimes = apportsDesTalents(talentsFromBook(sb.talents, cat), cat).caracteristiques;
   const imprimesSurLeProfil = modsDuProfilImprime(sb.traits ?? [], sb.talents, cat);
   const avecGabarits = auteurAvecLesGabarits(extras, sb.skills, sb.talents, base, imprimesSurLeProfil, id, cat);
+  const deLAuteur = isNamed(sb) ? { ...avecGabarits, randomChars: undefined } : avecGabarits; // LDB 77 l.85
   const sousLesGabarits = traitsSousLesGabarits(sb.traits ?? [], avecGabarits);
   const tailleDesGabarits = sizeFromTraits(avecGabarits?.traitsDesGabarits) !== null;
-  const auteur = profilDAuteur(base, imprimesSurLeProfil, tailleDuProfil({ size: tailleDesGabarits ? undefined : sb.size, traits: sousLesGabarits.poses, talents: talentsDAuteur(sb.talents, avecGabarits) }, cat), id, avecGabarits, cat);
+  const auteur = profilDAuteur(base, imprimesSurLeProfil, tailleDuProfil({ size: tailleDesGabarits ? undefined : sb.size, traits: sousLesGabarits.poses, talents: talentsDAuteur(sb.talents, avecGabarits) }, cat), id, deLAuteur, cat);
   const { size } = auteur;
   let { chars } = auteur;
   const poses = posesALaForceAugmentee([...sousLesGabarits.poses, ...auteur.optPoses], chars.force + (imprimesSurLeProfil.force ?? 0), auteur.augmentations.force, cat);

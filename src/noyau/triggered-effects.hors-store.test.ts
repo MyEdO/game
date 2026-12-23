@@ -38,8 +38,9 @@ const opsVers = <O extends GameOp>(on: 'target' | 'caster', op: O) => ({
   kind: 'effet' as const, effet: { type: 'ops' as const, on, ops: [op] },
 });
 const poser = (id: string) => opsVers('target', { op: 'condition', id: { id } });
-const entraver = opsVers('target', { op: 'condition', id: { id: 'empetre' }, value: 1,
-  unlessCondition: { id: 'empetre' }, escapeStrength: { charOf: 'force' } });
+/** L'Empêtré posé à la touche, sous la Force d'évasion `escapeStrength`. */
+const entraver = (escapeStrength: number | '$indice' | { charOf: 'force' }) =>
+  opsVers('target', { op: 'condition', id: { id: 'empetre' }, value: 1, escapeStrength });
 const immunite = { ...trait, id: 'immunite', label: 'Immunité', specsSource: 'damageTypes', capabilities: { damageImmunityByArg: true } } as const;
 const cat = catalogueDeTest({
   'reglesOptionnelles.json': [...REGLES_DU_COMBAT,
@@ -72,7 +73,7 @@ const cat = catalogueDeTest({
     },
   ],
   'traits.json': [
-    { ...trait, id: 'toile', label: 'Toile', effects: [{ trigger: 'onHit', on: 'victime', flow: entraver }] },
+    { ...trait, id: 'toile', label: 'Toile', effects: [{ trigger: 'onHit', on: 'victime', flow: entraver('$indice') }] },
     { ...trait, id: 'nerveux', label: 'Nerveux', effects: [{ trigger: 'onStartled', on: 'soi',
       flow: opsVers('target', { op: 'condition', id: { id: 'brise' }, value: 3 }),
     }] },
@@ -96,7 +97,7 @@ const cat = catalogueDeTest({
   ],
   'qualities.json': QUALITES_D_ARME.flatMap((qualite): (typeof QUALITES_D_ARME)[number][] => {
     switch (qualite.id) {
-      case 'immobilisante': return [{ ...qualite, effects: [{ trigger: 'onHit', on: 'victime', flow: entraver }] }];
+      case 'immobilisante': return [{ ...qualite, effects: [{ trigger: 'onHit', on: 'victime', flow: entraver({ charOf: 'force' }) }] }];
       case 'taillade': return [{ ...qualite, effects: [{ trigger: 'onCrit', on: 'victime', flow: poser('hemorragique') }] }];
       case 'empaleuse': return [{ ...qualite, effects: [{ trigger: 'onCrit', on: 'victime', attackType: 'distance', coupCritique: true, flow: poser('munition-logee') }] }];
       default: return [];
@@ -224,12 +225,12 @@ it('évalue les vues de la cible et du porteur avec le catalogue de l’effet', 
 });
 
 describe('fireTriggers — Traits et Atouts sur le même système flow+déclencheur', () => {
-  it('TRAIT Toile : à la touche, la victime gagne Empêtré (Force d’évasion = Force de l’attaquant)', () => {
-    const spider = mk({ id: 'sp', traits: [{ id: 'toile', value: 40 }] }); // l'Indice est descriptif ; l'effet est en donnée
+  it('TRAIT Toile : à la touche, la victime gagne Empêtré, d’une Force d’évasion égale à l’Indice (LDB 85 l.417 ; CRB 115 l.386)', () => {
+    const spider = mk({ id: 'sp', traits: [{ id: 'toile', value: 40 }] });
     const prey = mk({ id: 'pr' });
     fireTriggers(noBattle(), spider, 'onHit', { rng: desDuTest, victim: prey });
     expect(empetre(prey)?.value).toBe(1);
-    expect(empetre(prey)?.escapeStrength).toBe(spider.characteristics.force); // {charOf:'force'} résolu vs l’attaquant
+    expect(empetre(prey)?.escapeStrength).toBe(40);
   });
 
   it('ATOUT Immobilisante : l’arme qui touche pose Empêtré — MÊME chemin que le trait', () => {
@@ -238,6 +239,7 @@ describe('fireTriggers — Traits et Atouts sur le même système flow+déclench
     const weapon: Weapon = { label: 'Fléau à chaîne', type: 'melee', damage: { plusBF: true, flat: 4 }, qualities: [{ id: 'immobilisante' }] } as Weapon;
     fireTriggers(noBattle(), knight, 'onHit', { rng: desDuTest, victim: foe, weapon });
     expect(empetre(foe)?.value).toBe(1);
+    expect(empetre(foe)?.escapeStrength).toBe(knight.characteristics.force);
   });
 
   it('ATOUT Taillade : effet sur CRITIQUE (déclencheur onCrit générique) → Hémorragique ; PAS à la touche simple', () => {
@@ -335,11 +337,11 @@ describe('fireTriggers — Traits et Atouts sur le même système flow+déclench
     expect(etats()).toEqual(['hemorragique', 'munition-logee']);
   });
 
-  it('déjà Empêtré → pas de re-application (unlessCondition)', () => {
-    const spider = mk({ traits: [{ id: 'toile' }] });
+  it('déjà Empêtré → la touche ajoute un État (LDB 85 l.417 ; LDB 16 l.11)', () => {
+    const spider = mk({ traits: [{ id: 'toile', value: 40 }] });
     const prey = mk({ conditions: [{ id: 'empetre', value: 2 }] });
     fireTriggers(noBattle(), spider, 'onHit', { rng: desDuTest, victim: prey });
-    expect(empetre(prey)?.value).toBe(2); // inchangé
+    expect(empetre(prey)?.value).toBe(3);
   });
 
   it('TRAIT Nerveux : déclencheur onStartled (magie/bruit) → +3 Brisé sur soi', () => {

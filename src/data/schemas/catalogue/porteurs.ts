@@ -34,7 +34,7 @@ export function levelsForCareer(careerId: string, cat: Catalogue): readonly Entr
   }).get(careerId) ?? [];
 }
 
-export function isNamed(c: EntreeDuDataset<'creatures'>): boolean {
+export function isNamed(c: Pick<EntreeDuDataset<'creatures'>, 'named'>): boolean {
   return c.named === true;
 }
 

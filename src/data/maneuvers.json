@@ -166,9 +166,6 @@
                   "grapple": true,
                   "escapeStrength": {
                     "charOf": "force"
-                  },
-                  "unlessCondition": {
-                    "id": "empetre"
                   }
                 }
               ]
@@ -181,7 +178,7 @@
       "book": "livre-de-base",
       "page": 343
     },
-    "stake": "Une touche qui fait perdre des Points de Blessure pose l’État Empêtré — une empoignade dont la Force d’évasion est la Force de l’attaquant — si la cible n’y est pas déjà.",
+    "stake": "Une touche qui fait perdre des Points de Blessure pose l’État Empêtré, une empoignade dont la Force d’évasion est la Force de l’attaquant.",
     "stakeForm": "descripteur",
     "rendu": {
       "id": "tentacules"

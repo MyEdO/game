@@ -39,10 +39,10 @@ describe('Nerveux — effarouchement → +3 Brisé (effet de DONNÉE onStartled)
     startle(c, 'magic');
     expect(stacks(c, COND.brise)).toBe(3);
   });
-  it('déjà Brisé → ne re-stacke pas (unlessCondition brise)', () => {
+  it('déjà Brisé → gagne trois États Brisé de plus (LDB 85 l.249 ; CRB 115 l.276)', () => {
     const c = mk({ traits: [{ id: 'nerveux' }] as never, conditions: [{ id: 'brise', value: 1 }] as never });
     startle(c, 'noise');
-    expect(stacks(c, COND.brise)).toBe(1);
+    expect(stacks(c, COND.brise)).toBe(4);
   });
 });
 
