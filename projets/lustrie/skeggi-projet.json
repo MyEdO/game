@@ -39686,6 +39686,13 @@
         "id": "bande-du-sterk"
        }
       }
+     },
+     {
+      "id": "thralls-du-sterk",
+      "kind": {
+       "id": "maison-de-maitre"
+      },
+      "label": "Les thralls du sterk"
      }
     ],
     "compagnies": [
@@ -39841,7 +39848,16 @@
      "book": "lustria",
      "page": 49,
      "note": "Lustria 21 l.69, l.71"
-    }
+    },
+    "services": [
+     {
+      "id": "chaines-du-nes",
+      "kind": {
+       "id": "prison"
+      },
+      "label": "Les chaînes du Keðja Nes"
+     }
+    ]
    },
    {
     "id": "quartier-des-etrangers",

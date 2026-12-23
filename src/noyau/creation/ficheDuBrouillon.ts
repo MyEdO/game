@@ -5,7 +5,7 @@
 import { buildHero, draftSpecies, ID_D_APERCU, withCareerTalentSpec, type CreatorDraft } from './brouillon';
 import { poseDeLaVariante, talentDeLaTaille, type ReferenceDeVariante } from '../../engine/character';
 import { buildAdvancementView } from '../monde/advancement';
-import { divinitesDeLaCarriere, estUnTalentDePriere, HORS_COMBAT, porterAuNiveau, type SelectionDuJeu } from '../monde/planDuNiveau';
+import { divinitesDeLaCarriere, diviniteDuTalentDePriere, estUnTalentDePriere, HORS_COMBAT, porterAuNiveau, type SelectionDuJeu } from '../monde/planDuNiveau';
 import { simulerAchatsDeProgression } from '../partyFlow';
 import { prolongementManquant } from '../../engine/advancement';
 import { fabriqueLocale, type FabriqueDId } from '../../engine/fabriqueDId';
@@ -117,10 +117,12 @@ export function diviniteDuTalentDeCarriere(d: CreatorDraft, cat: Catalogue = cat
 }
 
 /** Le brouillon `d` à la divinité `dieu` de sa carrière (`divinitesDeLaCarriere`) : posée à son Talent de carrière s'il
- *  nomme un dieu (`diviniteDuTalentDeCarriere`) ; sinon rendue à part, que la fiche suit par sélection
- *  (`selectionDeLaDivinite`). Lève sur un dieu que la carrière n'offre pas. LDB 05 l.535 ; LDB 10 l.109 ; LDB 10 l.625 ;
+ *  nomme un dieu (`diviniteDuTalentDeCarriere`, `diviniteDuTalentDePriere`) ; rendue à part, que la fiche suit par
+ *  sélection (`selectionDeLaDivinite`), si ce Talent ne la nomme pas elle-même. Lève sur un dieu que la carrière n'offre pas. LDB 05 l.535 ; LDB 10 l.109 ; LDB 10 l.625 ;
  *  MyEdO/game#6622 */
 export function brouillonALaDivinite(d: CreatorDraft, dieu: string, cat: Catalogue = catalogueDuProcessus()): { brouillon: CreatorDraft; divinite?: string } {
   if (!divinitesDeLaCarriere(d.careerId, cat).includes(dieu)) throw new Error(`Fiche du brouillon : ${dieu} n'est pas une divinité de ${d.careerId}`);
-  return diviniteDuTalentDeCarriere(d, cat) === undefined ? { brouillon: d, divinite: dieu } : { brouillon: withCareerTalentSpec(d, d.careerTalent!, dieu) };
+  if (diviniteDuTalentDeCarriere(d, cat) === undefined) return { brouillon: d, divinite: dieu };
+  const nommee = diviniteDuTalentDePriere(d.careerTalent!.id, dieu, cat);
+  return { brouillon: withCareerTalentSpec(d, d.careerTalent!, nommee), ...(nommee === dieu ? {} : { divinite: dieu }) };
 }

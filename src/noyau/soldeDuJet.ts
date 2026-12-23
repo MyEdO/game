@@ -24,7 +24,7 @@ import {
 import { sommeDesModificateursDR, type Combatant, type ReverseQuery } from '../engine/types';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import type { EtatDeJeu } from './etat';
-import { drDuPorteur } from './ligneDeJet';
+import { drDeTouteIssue } from './ligneDeJet';
 import { milieuxDuTest } from './milieuxDeLaCarte';
 import { drDuChefDeGuerreEnVue } from './monde/commandTeam';
 import { porteurParId } from './monde/combatants';
@@ -45,10 +45,10 @@ export function conditionsTenues(s: Pick<EtatDeJeu, 'flags' | 'gameTime' | 'batt
  *  LDB 10 l.19), ses bonus de DR `surReussite` par Compétence (`skillDRBonus`, MDG 09 l.232) et par Caractéristique
  *  (`charDRBonusOf`), et le Niveau du Chef de guerre en vue (`drDuChefDeGuerreEnVue`, LDB 10 l.1085). Lu par la porte des
  *  jets (`lireLePorteur`). */
-export function drDeReussiteDuTest(s: PartieLue, actor: Combatant, test: SujetDeLaLigneTests, cadre?: CadreDuTest): number {
+export function drDeReussiteDuTest(s: PartieLue, actor: Combatant, test: SujetDeLaLigneTests & Pick<JetDeTest, 'domaine'>, cadre?: CadreDuTest): number {
   const cat = catalogueDu(s);
   return talentTestSLBonus(actor, test, conditionsTenues(s, cadre, actor), cat)
-    + (test.skill ? skillDRBonus(actor, test.skill, { domaine: cadre?.domaine, milieux: milieuxDuTest(s, actor.id, test, cadre?.activite), surReussite: true }, cat) : 0)
+    + (test.skill ? skillDRBonus(actor, test.skill, { domaine: test.domaine, milieux: milieuxDuTest(s, actor.id, test, cadre?.activite), surReussite: true }, cat) : 0)
     + sommeDesModificateursDR(charDRBonusOf(actor, test.characteristic ?? (test.skill ? effectiveSkillCharKey(actor, test, undefined, cat) : undefined), cat, true))
     + (s.battle ? drDuChefDeGuerreEnVue(s.battle, s.scene, actor, test, cat) : 0);
 }
@@ -72,7 +72,7 @@ const cadreDuJet = (s: EtatDeJeu, jet: JetDeTest, c: Combatant): CadreDuTest => 
 /** Ce que le porteur `c` ajoute à la cible `cible` de son jet neuf `jet` : ses sources d'Avantage et de Désavantage hors
  *  jetons, États et privations (sa monture, `sourcesDeMonture` ; ses séquelles ; ses Traits et ses Talents,
  *  `sourcesDAvantage`), le Test que lisent ses jetons (`q`, entre deux aventures tant qu'un intermède est ouvert), et les
- *  DR de toute issue que sa composition ne range pas : séquelles, bras, et ce que nomme `drDuPorteur`. Lue par le dé
+ *  DR de toute issue que sa composition ne range pas : séquelles, bras, et ce que nomme `drDeTouteIssue`. Lue par le dé
  *  (`modulerLeJet`, `lireLePorteur`) et par ses chances (`chancesDuJet`). CRB 024 l.50-54, l.140 ; CRB 032 l.55 ; CRB 042 l.13 ;
  *  CRB 087 l.85 ; CRB 021 l.5 ; `malus` : la part négative de ces DR, que la levée ôte (`drCompte`), CRB 021 l.652 */
 export function apportsDuPorteur(s: PartieLue, jet: JetDUneFiche, c: Combatant | null, cible: Cible): { cible: Cible; q: ReverseQuery; dr: number; malus: number; echec: boolean } {
@@ -89,7 +89,7 @@ export function apportsDuPorteur(s: PartieLue, jet: JetDUneFiche, c: Combatant |
   const bras = effets?.prise;
   const drs = [drDesTestsBruts(c, q), effets?.dr ?? 0,
     bras?.weaponHand || bras?.deuxMains ? activeDRDuBras(c, bras) : 0,
-    ...drDuPorteur(c, { ...jet, cadre, combat: cible.combat }, milieuxDuTest(s, c.id, teste, cadre.activite), cat).map((l) => l.dr)];
+    ...drDeTouteIssue(c, { ...jet, combat: cible.combat }, milieuxDuTest(s, c.id, teste, cadre.activite), cat).map((l) => l.dr)];
   return {
     cible: sources.reduce(avecSource, cible), q, echec: !!effets?.echec,
     dr: drs.reduce((n, dr) => n + drCompte(cible, dr), 0), malus: drs.reduce((n, dr) => n + Math.min(0, dr), 0),

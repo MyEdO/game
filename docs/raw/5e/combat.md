@@ -1115,7 +1115,7 @@ La plupart des montures étant plus grandes que les personnages, elles peuvent c
 - la Charge montée peut compter le Strength Bonus de la monture : le meilleur des deux Strength Bonus, avec la **Taille du cavalier** (`CRB 036 l.243`) ; les Dégâts de Taille au 5e sont suivis par #6741 ;
 - *Skittish* ne retire pas son Turn à la monture (`CRB 115 l.274`) : la monture chevauchée qui le porte garde son tour.
 
-**Dépendances** : toucher le cavalier (`CRB 036 l.241`) suppose le Test opposé de toucher (`CRB 070 l.35`), qui n'existe pas au code ; l'Esquive des manœuvres hors de l'environnement de défense est suivie par #6715 ; le Ride Test en Free Action (`CRB 036 l.239`) est suivi par #6790.
+**Dépendances** : toucher le cavalier (`CRB 036 l.241`) passe par le Test opposé de toucher (`CRB 070 l.35`, règle `sort-de-contact`), qui lit le même Disadvantage ; l'Esquive des manœuvres hors de l'environnement de défense est suivie par #6715 ; le Ride Test en Free Action (`CRB 036 l.239`) est suivi par #6790.
 
 **Sources RAW** :
 - `CRB 036 l.237` — le combat monté suit les règles ordinaires, plus les ajouts

@@ -54,7 +54,7 @@ describe('provenance des valeurs d’un profil du bestiaire', () => {
   });
   const profil = {
     id: idDeFixture('creature', 'profil-de-fixture'), type: 'creatures', label: 'Profil de fixture', title: null, folder: null, char: { B: 10 },
-    traits: [], optionals: [], skills: [], talents: [], trappings: [], spells: [], source: { book: 'livre-de-base', page: 1 }, appearance: { species: espece },
+    traits: [], optionals: [], skills: [], talents: [], trappings: [], spells: [], source: { book: 'livre-de-base', page: 1 }, appearance: { species: espece }, sansRecolte: 'Créature de banc.',
   };
 
   it.each([

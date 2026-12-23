@@ -44,7 +44,7 @@ const porteur = (skill: string, over: Partial<Combatant> = {}, nu = false): Comb
 });
 
 describe('chaque voie du dé d’une étape', () => {
-  interface Etape { meta?: CascadeStepMeta; cadreDuTest?: CadreDuTest; over?: Partial<Combatant> }
+  interface Etape { meta?: CascadeStepMeta; cadreDuTest?: CadreDuTest; domaine?: string; over?: Partial<Combatant> }
   interface Voie extends Etape { jouer: () => void }
   const resultat = () => g().pendingCascade!.participants[0].result as CascadeRoll;
   const relu = (r: CascadeRoll): [number, boolean] => [r.sl, r.success];
@@ -63,11 +63,11 @@ describe('chaque voie du dé d’une étape', () => {
     'Résistance (Menace)': { reussi: true, seul4e: true, over: { talents: [{ talentId: 'resistance', spec: 'maladie', times: 1 }] }, jouer: () => { g().jetResister('cascade', 'mono'); } },
     'Résistance sur un jet réussi': { reussi: true, seul4e: true, over: { talents: [{ talentId: 'resistance', spec: 'maladie', times: 1 }] }, jouer: () => { imposerLesD100(23); g().jetLancer('cascade', 'mono'); g().jetResister('cascade', 'mono'); } },
   };
-  const ouvrir = ({ over, meta, cadreDuTest }: Etape, nu: boolean): void => {
+  const ouvrir = ({ over, meta, cadreDuTest, domaine }: Etape, nu: boolean): void => {
     setDesFixes(false);
     const h = porteur('calme', over, nu);
     banc.setState({ battle: null, party: [h], pendingCascade: null });
-    const st = monoStep({ id: 'mono', kind: KIND, actor: h, label: fixtureText('Mono'), difficulty: 'intermediaire', stake: combatStakeRef('combat-fatigue'), ligne: { valeur: 50, valeurEtrangere: true }, teste: { skill: { id: 'calme' } }, menace: 'maladie', ...(cadreDuTest ? { cadreDuTest } : {}) }, g().catalogue)!;
+    const st = monoStep({ id: 'mono', kind: KIND, actor: h, label: fixtureText('Mono'), difficulty: 'intermediaire', stake: combatStakeRef('combat-fatigue'), ligne: { valeur: 50, valeurEtrangere: true }, teste: { skill: { id: 'calme' } }, menace: 'maladie', ...(cadreDuTest ? { cadreDuTest } : {}), ...(domaine ? { domaine } : {}) }, g().catalogue)!;
     startCascade(g, banc.setState, { title: 'T', purpose: 'test', steps: [meta ? { ...st, meta: { ...st.meta, ...meta } } : st] });
   };
   const issue = ({ jouer, ...etape }: Voie, nu: boolean): [number, boolean] => {
@@ -98,7 +98,7 @@ describe('chaque voie du dé d’une étape', () => {
     banc = ouvrirLeBanc({ catalogue: catalogueDuJeu5e() });
     avecLesTables({ appliers: { ...tablesDuJeu().appliers, [KIND]: spyApplier([], () => null) } });
     const drs = (domaine: string) => {
-      ouvrir({ cadreDuTest: { domaine }, over: { activeEffects: [{ label: 'Azyr', bonus: 0, duration: { scale: 'adventure' }, drBonus: [{ skill: { id: 'calme' }, domaine: 'cieux', bonus: 1 }] }] as never } }, true);
+      ouvrir({ domaine, over: { activeEffects: [{ label: 'Azyr', bonus: 0, duration: { scale: 'adventure' }, drBonus: [{ skill: { id: 'calme' }, domaine: 'cieux', bonus: 1 }] }] as never } }, true);
       return jetsEnVue(g()).flatMap((j) => j.lignes).flatMap((l) => ('modsDR' in l ? l.modsDR : undefined) ?? []).map((l) => l.dr);
     };
     expect([drs('cieux'), drs('feu')]).toEqual([[1], []]);

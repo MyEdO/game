@@ -2528,6 +2528,35 @@
         "capabilities": {
           "apIgnoredOnEvenLocation": true
         }
+      },
+      {
+        "when": {
+          "coeur": "4e",
+          "rule": "armures-ade3"
+        },
+        "descRef": {
+          "book": "archives-de-l-empire-3",
+          "ch": "25",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "partial",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "773982373e307422"
+            }
+          ]
+        },
+        "source": {
+          "book": "archives-de-l-empire-3",
+          "page": 36,
+          "note": "ADE3 25 l.42"
+        },
+        "capabilities": {
+          "apIgnoredOnEvenLocation": true,
+          "apIgnoredOnCrit": true
+        }
       }
     ]
   },
@@ -2570,6 +2599,136 @@
         }
       }
     ]
+  },
+  {
+    "id": "pardessus",
+    "type": "qualities",
+    "label": "Pardessus",
+    "polarite": "atout",
+    "subType": "armure",
+    "descRef": {
+      "book": "archives-de-l-empire-3",
+      "ch": "25",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "overcoat",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "4ca701c6efdeeed1"
+        }
+      ]
+    },
+    "source": {
+      "book": "archives-de-l-empire-3",
+      "page": 36,
+      "note": "ADE3 25 l.26"
+    },
+    "capabilities": {
+      "pardessus": true
+    }
+  },
+  {
+    "id": "renforcee",
+    "type": "qualities",
+    "label": "Renforcée",
+    "polarite": "atout",
+    "subType": "armure",
+    "descRef": {
+      "book": "archives-de-l-empire-3",
+      "ch": "25",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "reinforced",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "9baa47fba611c9d6"
+        }
+      ]
+    },
+    "source": {
+      "book": "archives-de-l-empire-3",
+      "page": 36,
+      "note": "ADE3 25 l.30"
+    },
+    "capabilities": {
+      "combleLesPointsFaibles": [
+        "plate"
+      ]
+    }
+  },
+  {
+    "id": "visiere",
+    "type": "qualities",
+    "label": "Visière",
+    "polarite": "atout",
+    "subType": "armure",
+    "descRef": {
+      "book": "archives-de-l-empire-3",
+      "ch": "25",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "visor",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "6cba6c73787b49cc"
+        }
+      ]
+    },
+    "source": {
+      "book": "archives-de-l-empire-3",
+      "page": 36,
+      "note": "ADE3 25 l.34"
+    },
+    "capabilities": {
+      "visiere": {
+        "qualites": [
+          "partielle"
+        ],
+        "penalitesDePort": [
+          {
+            "competence": {
+              "id": "perception"
+            },
+            "valeur": -10
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "doublure-requise",
+    "type": "qualities",
+    "label": "Doublure requise",
+    "polarite": "defaut",
+    "subType": "armure",
+    "descRef": {
+      "book": "archives-de-l-empire-3",
+      "ch": "25",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "requires-kit",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "8c2738ae5657d27b"
+        }
+      ]
+    },
+    "source": {
+      "book": "archives-de-l-empire-3",
+      "page": 36,
+      "note": "ADE3 25 l.46"
+    },
+    "capabilities": {
+      "dessousRequis": "souple"
+    }
   },
   {
     "id": "leger",
@@ -3570,7 +3729,7 @@
         "amount": 2
       }
     ],
-    "auFourreau": true,
+    "agit": "fourreau",
     "capabilities": {
       "objetMagique": true
     },
@@ -3700,7 +3859,7 @@
         "round": 1
       }
     ],
-    "auFourreau": true,
+    "agit": "fourreau",
     "confere": [
       {
         "id": "rapide"
@@ -5079,7 +5238,15 @@
       "page": 56,
       "note": "ADE II 04 l.159"
     },
-    "specsSource": "cultBlessings"
+    "specsSource": "cultBlessings",
+    "maison": "Un héros voué au dieu compte ses jours depuis son dernier Péché ; un autre, depuis qu’il a l’objet : le jeu ne vérifie pas les exigences d’un dieu qui n’est pas le sien (ADE II 04 l.159).",
+    "magieSi": {
+      "kind": "respectDesExigences",
+      "dieu": {
+        "id": "$arg"
+      },
+      "jours": 32
+    }
   },
   {
     "id": "runes-naines",
@@ -5105,6 +5272,61 @@
       "book": "archives-de-l-empire-2",
       "page": 56,
       "note": "ADE II 04 l.160"
+    },
+    "maison": "« Porter » l’objet, au sac comme au fourreau, suffit à subir l’effet : le livre ne le dit que du Phare des Vents (ADE II 04 l.171), les Particularités qui parlent du porteur suivent (ADE II 04 l.212). Un nain qui voit le porteur au combat le tient pour un voleur : Préjugé (ADE II 04 l.160).",
+    "agit": "sac",
+    "passive": [
+      {
+        "op": "testMod",
+        "amount": -1,
+        "unite": "cran",
+        "skills": [
+          {
+            "id": "discretion"
+          }
+        ]
+      }
+    ],
+    "effects": [
+      {
+        "trigger": "onCombatStart",
+        "on": "temoins",
+        "flow": {
+          "kind": "si",
+          "condition": {
+            "kind": "has",
+            "who": "target",
+            "what": "group",
+            "ref": {
+              "id": "nain"
+            }
+          },
+          "alors": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "target",
+              "ops": [
+                {
+                  "op": "grantPsychTrait",
+                  "psychType": {
+                    "id": "prejuge"
+                  },
+                  "envers": "porteur"
+                }
+              ]
+            }
+          }
+        }
+      }
+    ],
+    "grief": {
+      "peuple": {
+        "id": "nain"
+      },
+      "visite": {
+        "id": "reclamation-du-nain"
+      }
     }
   },
   {
@@ -5131,6 +5353,10 @@
       "book": "archives-de-l-empire-2",
       "page": 56,
       "note": "ADE II 04 l.161"
+    },
+    "maison": "Le mot se connaît dès que l’objet est identifié, et son porteur le prononce s’il peut parler (ADE II 04 l.161).",
+    "magieSi": {
+      "kind": "objetIdentifie"
     }
   },
   {
@@ -5157,7 +5383,64 @@
       "book": "archives-de-l-empire-2",
       "page": 56,
       "note": "ADE II 04 l.162"
-    }
+    },
+    "effects": [
+      {
+        "trigger": "onObjetUtilise",
+        "on": "soi",
+        "flow": {
+          "kind": "si",
+          "condition": {
+            "kind": "has",
+            "who": "target",
+            "what": "skill",
+            "ref": {
+              "id": "focalisation"
+            }
+          },
+          "alors": {
+            "kind": "test",
+            "test": {
+              "skill": {
+                "id": "focalisation"
+              },
+              "difficulty": "tresFacile"
+            },
+            "reussite": {
+              "kind": "sequence",
+              "etapes": []
+            },
+            "echec": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "target",
+                "ops": [
+                  {
+                    "op": "incantationImparfaite",
+                    "gravite": "mineure"
+                  }
+                ]
+              }
+            }
+          },
+          "sinon": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "target",
+              "ops": [
+                {
+                  "op": "incantationImparfaite",
+                  "gravite": "mineure"
+                }
+              ]
+            }
+          }
+        }
+      }
+    ],
+    "maison": "« Utiliser » une armure ou un bouclier, c’est encaisser un premier coup sous elle dans le combat, sur le modèle de la première attaque de l’arme (ADE II 04 l.212)."
   },
   {
     "id": "magie-ephemere",
@@ -5209,7 +5492,20 @@
       "book": "archives-de-l-empire-2",
       "page": 56,
       "note": "ADE II 04 l.164"
-    }
+    },
+    "maison": "« Porter » l’objet, au sac comme au fourreau, suffit à subir l’effet : le livre ne le dit que du Phare des Vents (ADE II 04 l.171), les Particularités qui parlent du porteur suivent (ADE II 04 l.212). Le jour où la part double manque, la part ordinaire nourrit sans lever l’État Exténué, qui tient dès le premier jour porté ; un repas d’auberge ou offert vaut la part double (ADE II 04 l.164).",
+    "agit": "sac",
+    "capabilities": {
+      "consumptionFactor": 2
+    },
+    "passive": [
+      {
+        "op": "condition",
+        "id": {
+          "id": "extenue"
+        }
+      }
+    ]
   },
   {
     "id": "poussiere-de-malepierre",
@@ -5235,7 +5531,31 @@
       "book": "archives-de-l-empire-2",
       "page": 56,
       "note": "ADE II 04 l.166"
-    }
+    },
+    "maison": "« Porter » l’objet, au sac comme au fourreau, suffit à subir l’effet : le livre ne le dit que du Phare des Vents (ADE II 04 l.171), les Particularités qui parlent du porteur suivent (ADE II 04 l.212). Le livre ne dit pas à quelle fréquence le porteur est exposé (ADE II 04 l.166) : une fois par jour, un seul Test au pire degré pour tout ce qu’il porte.",
+    "agit": "sac",
+    "effects": [
+      {
+        "trigger": "onHorloge",
+        "tousLes": {
+          "jours": 1
+        },
+        "on": "soi",
+        "flow": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "target",
+            "ops": [
+              {
+                "op": "corruptionExposure",
+                "level": "mineure"
+              }
+            ]
+          }
+        }
+      }
+    ]
   },
   {
     "id": "puissance-d-un-astre",
@@ -5262,7 +5582,13 @@
       "page": 56,
       "note": "ADE II 04 l.167"
     },
-    "specsSource": "astres"
+    "specsSource": "astres",
+    "magieSi": {
+      "kind": "astreVisible",
+      "astre": {
+        "id": "$arg"
+      }
+    }
   },
   {
     "id": "nature-solitaire",
@@ -5288,7 +5614,32 @@
       "book": "archives-de-l-empire-2",
       "page": 56,
       "note": "ADE II 04 l.168"
-    }
+    },
+    "passive": [
+      {
+        "op": "weaponRollMod",
+        "phase": "toutTest",
+        "drMod": -1,
+        "presence": {
+          "seul": false,
+          "hors": [
+            "animaux"
+          ]
+        }
+      },
+      {
+        "op": "weaponRollMod",
+        "phase": "toutTest",
+        "drMod": 1,
+        "presence": {
+          "seul": true,
+          "hors": [
+            "animaux"
+          ]
+        }
+      }
+    ],
+    "maison": "Le livre ne dit pas qui est « présent » (ADE II 04 l.168) : au combat, tout autre combattant en état, ennemi compris ; en exploration, le groupe et les personnages de la scène ; en interlude et en voyage, le groupe seul. Une bête ou un objet animé ne compte pas."
   },
   {
     "id": "vitalite-puisee",
@@ -5314,7 +5665,43 @@
       "book": "archives-de-l-empire-2",
       "page": 56,
       "note": "ADE II 04 l.169"
-    }
+    },
+    "effects": [
+      {
+        "trigger": "onObjetUtilise",
+        "on": "soi",
+        "flow": {
+          "kind": "test",
+          "test": {
+            "skill": {
+              "id": "resistance"
+            },
+            "difficulty": "intermediaire"
+          },
+          "reussite": {
+            "kind": "sequence",
+            "etapes": []
+          },
+          "echec": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "target",
+              "ops": [
+                {
+                  "op": "condition",
+                  "id": {
+                    "id": "extenue"
+                  },
+                  "value": 1
+                }
+              ]
+            }
+          }
+        }
+      }
+    ],
+    "maison": "« Utiliser » une armure ou un bouclier, c’est encaisser un premier coup sous elle dans le combat, sur le modèle de la première attaque de l’arme (ADE II 04 l.212)."
   },
   {
     "id": "phare-des-vents",
@@ -5340,7 +5727,14 @@
       "book": "archives-de-l-empire-2",
       "page": 56,
       "note": "ADE II 04 l.171"
-    }
+    },
+    "agit": "sac",
+    "capabilities": {
+      "vuParLeTalent": {
+        "id": "seconde-vue"
+      }
+    },
+    "maison": "Voir le porteur (ADE II 04 l.171), c’est n’être ni trompé par sa Discrétion ni surpris par le camp où il se tient."
   },
   {
     "id": "objet-vampirique",
@@ -5366,6 +5760,11 @@
       "book": "archives-de-l-empire-2",
       "page": 56,
       "note": "ADE II 04 l.172"
+    },
+    "maison": "Le matin est l’aube du jeu, nuit dormie ou non. Le porteur choisit de nourrir l’objet chaque matin ; l’objet ne prend rien qui le laisserait sous 1 Blessure, il s’endort (ADE II 04 l.172).",
+    "entretien": {
+      "blessures": 1,
+      "reprise": 3
     }
   },
   {
@@ -5392,6 +5791,71 @@
       "book": "archives-de-l-empire-2",
       "page": 57,
       "note": "ADE II 04 l.179"
+    },
+    "maison": "« Porter » l’objet, au sac comme au fourreau, suffit à subir l’effet : le livre ne le dit que du Phare des Vents (ADE II 04 l.171). Le livre ne nomme pas les Sorts, sauf soigner un adversaire (ADE II 04 l.179) : Régénération sur un adversaire blessé, à défaut Écorce sur un adversaire, depuis la place du porteur. Un Sort par Round de combat, un Test chacun, sans Incantation Imparfaite ni Contre-sort ; une Incantation Critique sous le NI passe en Puissance totale ; les Sorts les plus gênants étant ceux qui aident un adversaire, il les garde pour le combat. Libéré, il quitte l’objet et tourmente ses sauveurs une fois sur deux : −10 à leurs Tests pendant 24 heures, la durée de son emprise.",
+    "agit": "sac",
+    "effects": [
+      {
+        "trigger": "onHorloge",
+        "tousLes": {
+          "jours": 1
+        },
+        "on": "soi",
+        "flow": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "target",
+            "ops": [
+              {
+                "op": "empriseDeLOccupant",
+                "skill": {
+                  "id": "crochetage"
+                },
+                "valeur": 58,
+                "difficulty": "difficile",
+                "heures": 24,
+                "sorts": 3,
+                "bruit": "un bruit métallique"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "trigger": "onRoundEnd",
+        "on": "soi",
+        "flow": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "target",
+            "ops": [
+              {
+                "op": "sortDeLOccupant",
+                "valeur": 47,
+                "parmi": [
+                  {
+                    "sort": {
+                      "id": "regeneration"
+                    },
+                    "cible": "adversaireBlesse"
+                  },
+                  {
+                    "sort": {
+                      "id": "ecorce"
+                    },
+                    "cible": "adversaire"
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      }
+    ],
+    "liberation": {
+      "id": "farfadet-libere"
     }
   },
   {
@@ -5418,7 +5882,64 @@
       "book": "archives-de-l-empire-2",
       "page": 57,
       "note": "ADE II 04 l.180"
-    }
+    },
+    "effects": [
+      {
+        "trigger": "onObjetUtilise",
+        "on": "soi",
+        "flow": {
+          "kind": "si",
+          "condition": {
+            "kind": "has",
+            "who": "target",
+            "what": "skill",
+            "ref": {
+              "id": "focalisation"
+            }
+          },
+          "alors": {
+            "kind": "test",
+            "test": {
+              "skill": {
+                "id": "focalisation"
+              },
+              "difficulty": "accessible"
+            },
+            "reussite": {
+              "kind": "sequence",
+              "etapes": []
+            },
+            "echec": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "target",
+                "ops": [
+                  {
+                    "op": "incantationImparfaite",
+                    "gravite": "mineure"
+                  }
+                ]
+              }
+            }
+          },
+          "sinon": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "target",
+              "ops": [
+                {
+                  "op": "incantationImparfaite",
+                  "gravite": "mineure"
+                }
+              ]
+            }
+          }
+        }
+      }
+    ],
+    "maison": "« Utiliser » une armure ou un bouclier, c’est encaisser un premier coup sous elle dans le combat, sur le modèle de la première attaque de l’arme (ADE II 04 l.212)."
   },
   {
     "id": "vents-tourbillonnants",
@@ -5444,7 +5965,15 @@
       "book": "archives-de-l-empire-2",
       "page": 57,
       "note": "ADE II 04 l.181"
-    }
+    },
+    "maison": "« Porter » l’objet, au sac comme au fourreau, suffit à subir l’effet : le livre ne le dit que du Phare des Vents (ADE II 04 l.171), les Particularités qui parlent du porteur suivent (ADE II 04 l.212). Les Vents déjà tirés pour le combat valent pour ce lancement (LDB 46 l.181), et hors combat tout le groupe est à portée du porteur.",
+    "agit": "sac",
+    "passive": [
+      {
+        "op": "ventsSurLesSorts",
+        "radiusMeters": 10
+      }
+    ]
   },
   {
     "id": "magie-a-peine-liee",
@@ -5470,7 +5999,64 @@
       "book": "archives-de-l-empire-2",
       "page": 57,
       "note": "ADE II 04 l.182"
-    }
+    },
+    "effects": [
+      {
+        "trigger": "onObjetUtilise",
+        "on": "soi",
+        "flow": {
+          "kind": "si",
+          "condition": {
+            "kind": "has",
+            "who": "target",
+            "what": "skill",
+            "ref": {
+              "id": "focalisation"
+            }
+          },
+          "alors": {
+            "kind": "test",
+            "test": {
+              "skill": {
+                "id": "focalisation"
+              },
+              "difficulty": "intermediaire"
+            },
+            "reussite": {
+              "kind": "sequence",
+              "etapes": []
+            },
+            "echec": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "target",
+                "ops": [
+                  {
+                    "op": "incantationImparfaite",
+                    "gravite": "mineure"
+                  }
+                ]
+              }
+            }
+          },
+          "sinon": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "target",
+              "ops": [
+                {
+                  "op": "incantationImparfaite",
+                  "gravite": "mineure"
+                }
+              ]
+            }
+          }
+        }
+      }
+    ],
+    "maison": "« Utiliser » une armure ou un bouclier, c’est encaisser un premier coup sous elle dans le combat, sur le modèle de la première attaque de l’arme (ADE II 04 l.212)."
   },
   {
     "id": "morceau-de-malepierre",
@@ -5496,7 +6082,31 @@
       "book": "archives-de-l-empire-2",
       "page": 57,
       "note": "ADE II 04 l.183"
-    }
+    },
+    "maison": "« Porter » l’objet, au sac comme au fourreau, suffit à subir l’effet : le livre ne le dit que du Phare des Vents (ADE II 04 l.171), les Particularités qui parlent du porteur suivent (ADE II 04 l.212). Le livre ne dit pas à quelle fréquence le porteur est exposé (ADE II 04 l.183) : une fois par jour, un seul Test au pire degré pour tout ce qu’il porte.",
+    "agit": "sac",
+    "effects": [
+      {
+        "trigger": "onHorloge",
+        "tousLes": {
+          "jours": 1
+        },
+        "on": "soi",
+        "flow": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "target",
+            "ops": [
+              {
+                "op": "corruptionExposure",
+                "level": "moderee"
+              }
+            ]
+          }
+        }
+      }
+    ]
   },
   {
     "id": "armure-magique",
@@ -5584,7 +6194,52 @@
     ],
     "exclut": [
       "armure-en-ithilmar"
-    ]
+    ],
+    "maison": "Aucun nain ne réclame une armure offerte (ADE II 04 l.363). Un nain qui voit le porteur au combat le tient pour un voleur, l’armure portée : Préjugé (ADE II 04 l.361).",
+    "effects": [
+      {
+        "trigger": "onCombatStart",
+        "on": "temoins",
+        "flow": {
+          "kind": "si",
+          "condition": {
+            "kind": "has",
+            "who": "target",
+            "what": "group",
+            "ref": {
+              "id": "nain"
+            }
+          },
+          "alors": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "target",
+              "ops": [
+                {
+                  "op": "grantPsychTrait",
+                  "psychType": {
+                    "id": "prejuge"
+                  },
+                  "envers": "porteur"
+                }
+              ]
+            }
+          }
+        }
+      }
+    ],
+    "grief": {
+      "peuple": {
+        "id": "nain"
+      },
+      "visite": {
+        "id": "reclamation-du-nain"
+      },
+      "sauf": [
+        "armure-offerte"
+      ]
+    }
   },
   {
     "id": "armure-en-ithilmar",
@@ -6329,7 +6984,7 @@
         }
       }
     ],
-    "auFourreau": true
+    "agit": "fourreau"
   },
   {
     "id": "heretique",
@@ -6399,7 +7054,7 @@
       }
     ],
     "specsSource": "groupesDAppartenance",
-    "auFourreau": true
+    "agit": "fourreau"
   },
   {
     "id": "ensorcelee",
@@ -6467,7 +7122,7 @@
         }
       }
     ],
-    "auFourreau": true
+    "agit": "fourreau"
   },
   {
     "id": "source-de-corruption-mineure",
@@ -6517,7 +7172,7 @@
         }
       }
     ],
-    "auFourreau": true
+    "agit": "fourreau"
   },
   {
     "id": "prete-au-combat",
@@ -6552,7 +7207,7 @@
         "charme"
       ]
     },
-    "auFourreau": true
+    "agit": "fourreau"
   },
   {
     "id": "tristement-celebre",
@@ -6622,7 +7277,7 @@
       }
     ],
     "specsSource": "groupesDAppartenance",
-    "auFourreau": true
+    "agit": "fourreau"
   },
   {
     "id": "heritage",
@@ -6675,5 +7330,315 @@
       "page": 60,
       "note": "ADE II 04 l.272"
     }
+  },
+  {
+    "id": "trempe-au-sang-de-dragon",
+    "type": "qualities",
+    "label": "Trempe au sang de dragon",
+    "polarite": "atout",
+    "subType": null,
+    "descRef": {
+      "book": "zoo-imperial",
+      "ch": "13",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "trempe-au-sang-de-dragon",
+          "secOcc": 1,
+          "b0": 2,
+          "b1": 3,
+          "sum": "0a192007e8576a76"
+        }
+      ]
+    },
+    "source": {
+      "book": "zoo-imperial",
+      "page": 113,
+      "note": "ZI 13 l.808-818, l.855"
+    },
+    "confere": [
+      {
+        "id": "solide",
+        "value": 1
+      }
+    ],
+    "matiere": {
+      "type": "melee",
+      "matiere": "metal",
+      "creatures": [
+        "dragon"
+      ],
+      "prixParEnc": {
+        "gold": 20,
+        "silver": 0,
+        "brass": 0
+      }
+    },
+    "maison": "ZI 13 l.812, l.855 : une arme sans Encombrement se trempe dans un point de sang de dragon, à son prix."
+  },
+  {
+    "id": "ecailles-de-leviathan",
+    "type": "qualities",
+    "label": "Écailles de léviathan",
+    "polarite": "atout",
+    "subType": null,
+    "descRef": {
+      "book": "zoo-imperial",
+      "ch": "13",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "armure-de-plates-du-leviathan",
+          "secOcc": 1,
+          "b0": 3,
+          "b1": 4,
+          "sum": "cc17de4ad7153e11"
+        }
+      ]
+    },
+    "source": {
+      "book": "zoo-imperial",
+      "page": 112,
+      "note": "ZI 13 l.763-773"
+    },
+    "capabilities": {
+      "encDelta": -1
+    },
+    "matiere": {
+      "groupes": [
+        "plate"
+      ],
+      "creatures": [
+        "leviathan",
+        "leviathan-phare",
+        "leviathan-noir",
+        "tortues-dragon",
+        "crabe-prometheen"
+      ]
+    },
+    "maison": "ZI 13 l.773 : chaque pièce de plates pèse un point d’Encombrement de moins, sans descendre sous 0, et demande un point d’écailles au moins ; le livre n’imprime ni prix ni Disponibilité : ceux de la pièce ordinaire."
+  },
+  {
+    "id": "meche-prise-de-force",
+    "type": "qualities",
+    "label": "Mèche prise de force",
+    "polarite": "defaut",
+    "subType": null,
+    "descRef": {
+      "book": "zoo-imperial",
+      "ch": "13",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "silence",
+          "secOcc": 1,
+          "b0": 5,
+          "b1": 5,
+          "sum": "4fbe4fae89261bc1"
+        }
+      ]
+    },
+    "source": {
+      "book": "zoo-imperial",
+      "page": 116,
+      "note": "ZI 13 l.907"
+    },
+    "passive": [
+      {
+        "op": "suppressTalents",
+        "talents": [
+          {
+            "id": "chanceux"
+          }
+        ]
+      }
+    ],
+    "agit": "fourreau",
+    "maison": "ZI 13 l.907 : une mèche récoltée sur la dépouille d’une sirène est prise de force ; toute autre a été donnée."
+  },
+  {
+    "id": "ramure-prise-de-force",
+    "type": "qualities",
+    "label": "Ramure prise de force",
+    "polarite": "defaut",
+    "subType": null,
+    "descRef": {
+      "book": "zoo-imperial",
+      "ch": "13",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "lame-a-poignee-en-bois-de-cerf",
+          "secOcc": 1,
+          "b0": 4,
+          "b1": 4,
+          "sum": "d348916c13abc267"
+        }
+      ]
+    },
+    "source": {
+      "book": "zoo-imperial",
+      "page": 113,
+      "note": "ZI 13 l.800-804"
+    },
+    "effects": [
+      {
+        "trigger": "onCrit",
+        "on": "victime",
+        "flow": {
+          "kind": "sequence",
+          "etapes": [
+            {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "target",
+                "ops": [
+                  {
+                    "op": "condition",
+                    "id": {
+                      "id": "hemorragique"
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "caster",
+                "ops": [
+                  {
+                    "op": "condition",
+                    "id": {
+                      "id": "hemorragique"
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      }
+    ],
+    "maison": "ZI 13 l.804 : une ramure récoltée sur la dépouille d’un grand cerf est obtenue par la violence ; toute autre est une mue."
+  },
+  {
+    "id": "brise-tibias",
+    "type": "qualities",
+    "label": "Brise-tibias",
+    "polarite": "atout",
+    "subType": "arme",
+    "descRef": {
+      "book": "archives-de-l-empire-2",
+      "ch": "04",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "massue-brise-tibias",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "ff3d60f2358e495b"
+        }
+      ]
+    },
+    "source": {
+      "book": "archives-de-l-empire-2",
+      "page": 55,
+      "note": "ADE II 04 l.147"
+    },
+    "capabilities": {
+      "objetMagique": true,
+      "severiteDesCritiques": {
+        "valeur": 20,
+        "localisations": [
+          "jambe"
+        ]
+      }
+    }
+  },
+  {
+    "id": "maille-silencieuse",
+    "type": "qualities",
+    "label": "Maille silencieuse",
+    "polarite": "atout",
+    "subType": "armure",
+    "descRef": {
+      "book": "archives-de-l-empire-2",
+      "ch": "04",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "maille-silencieuse",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "726e2a1353a476a2"
+        }
+      ]
+    },
+    "source": {
+      "book": "archives-de-l-empire-2",
+      "page": 55,
+      "note": "ADE II 04 l.143"
+    },
+    "capabilities": {
+      "objetMagique": true,
+      "penalitesDePortLevees": [
+        "discretion"
+      ]
+    },
+    "confere": [
+      {
+        "id": "armure-magique"
+      }
+    ]
+  },
+  {
+    "id": "coiffe-chuchotante",
+    "type": "qualities",
+    "label": "Coiffe chuchotante",
+    "polarite": "defaut",
+    "subType": "armure",
+    "descRef": {
+      "book": "archives-de-l-empire-2",
+      "ch": "04",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "maille-silencieuse",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "726e2a1353a476a2"
+        }
+      ]
+    },
+    "source": {
+      "book": "archives-de-l-empire-2",
+      "page": 55,
+      "note": "ADE II 04 l.143"
+    },
+    "maison": "Qui ne peut que chuchoter a la voix inhibée (LDB 46 l.117) et prie à voix basse (LDB 40 l.42) : ses Tests de Langue et de Prière sont d’un cran plus durs.",
+    "capabilities": {
+      "objetMagique": true
+    },
+    "passive": [
+      {
+        "op": "testMod",
+        "amount": -1,
+        "unite": "cran",
+        "skills": [
+          {
+            "id": "langue"
+          },
+          {
+            "id": "priere"
+          }
+        ]
+      }
+    ]
   }
 ]

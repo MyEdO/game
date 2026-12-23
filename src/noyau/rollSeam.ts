@@ -1347,6 +1347,8 @@ interface MonoBase {
   menace?: MenaceId;
   /** Contexte du Test (`CascadeStepCore.contexte`). */
   contexte?: ContexteDeTest;
+  /** Le Domaine du Sort lancé ou focalisé (`CascadeStepCore.domaine`). */
+  domaine?: string;
   /** Le DR exigé du Test (`CascadeStepCore.requireSL`). */
   requireSL?: number;
   /** Le cadre du Test (`RollParticipant.cadreDuTest`). */
@@ -1468,6 +1470,7 @@ export function monoStep(spec: MonoSpec, cat: Catalogue = catalogueDuProcessus()
     result: parts.result ?? null,
     ...(menace ? { menace } : {}),
     ...(spec.contexte ? { contexte: spec.contexte } : {}),
+    ...(spec.domaine ? { domaine: spec.domaine } : {}),
     ...(spec.requireSL ? { requireSL: spec.requireSL } : {}),
     ...(spec.cadreDuTest ? { cadreDuTest: spec.cadreDuTest } : {}),
     ...(spec.extendedDrTarget != null ? { extendedDrTarget: spec.extendedDrTarget } : {}),

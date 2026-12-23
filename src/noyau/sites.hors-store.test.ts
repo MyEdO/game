@@ -159,7 +159,7 @@ describe('fouiller le site (Lustria 84 l.44-51)', () => {
     expect(b.getState().site?.closes).toEqual([FOUILLES.dePiste]);
   });
 
-  it('refus : hors site, fouille absente de la rangée, héros hors du groupe, héros mort', () => {
+  it('refus : hors site, fouille absente de la rangée, héros hors du groupe, héros mort ou Inconscient', () => {
     const b = banc();
     b.actions.fouillerLeSite(HEROS, FOUILLES.aTestRepetable);
     expect(dernierRefus(b)).toEqual({ motif: 'horsSite' });
@@ -168,9 +168,12 @@ describe('fouiller le site (Lustria 84 l.44-51)', () => {
     expect(dernierRefus(b)).toEqual({ motif: 'fouilleAbsente', rangee: 'Vivante' });
     b.actions.fouillerLeSite('inconnu', FOUILLES.defense);
     expect(dernierRefus(b)).toEqual({ motif: 'herosAbsentDuGroupe' });
-    b.setState({ party: b.getState().party.map((h) => (h.id === HEROS ? { ...h, dead: true } : h)) });
-    b.actions.fouillerLeSite(HEROS, FOUILLES.defense);
-    expect(dernierRefus(b)).toEqual({ motif: 'horsDEtat', qui: 'A' });
+    const groupe = b.getState().party;
+    for (const etat of [{ conditions: [{ id: 'inconscient', value: 1 }] }, { dead: true }]) {
+      b.setState({ party: groupe.map((h) => (h.id === HEROS ? { ...h, ...etat } : h)) });
+      b.actions.fouillerLeSite(HEROS, FOUILLES.defense);
+      expect(dernierRefus(b)).toEqual({ motif: 'horsDEtat', qui: 'A' });
+    }
     expect(siteEnVue(b.getState())?.fouilles[0].gestes.map((g) => g.refus)).toEqual([{ motif: 'horsDEtat', qui: 'A' }, null]);
   });
 

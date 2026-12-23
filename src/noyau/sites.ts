@@ -16,6 +16,7 @@ import { catalogueDu } from '../engine/catalogueDu';
 import { joursParSemaine, MINUTES_PER_DAY } from '../engine/clock';
 import { estUnGain, faitsDe, type Applique } from '../engine/faits';
 import { isOutOfAction } from '../engine/conditions';
+import { refusHorsDEtatDAgir } from './refusDuTour';
 import { entreeDeDonnee, type RaisonDuRefus } from '../engine/journal';
 import { nomDe } from '../engine/nom';
 import { findTableEntry, tableOuverte } from '../engine/tables';
@@ -35,11 +36,10 @@ import { ecrireLesPorteurs, patchDesGriefs } from './monde/carrier';
 import { touchActors } from './combatOrParty';
 import { journaliser } from './combatLog';
 import type { FlowDeScene } from '../data/schemas/defs-scenes/effets';
-import { avecRencontres } from './monde/encounterAuthoring';
+import { placeDeLAdversaire, sceneAuxAdversaires } from './bandeDeRencontre';
 import { flowFromEffects } from './monde/flow';
 import { sceneAuteurDuRegistre } from './monde/registreDesScenes';
 import type { Scene } from './monde/scene';
-import { spawnEnemy } from './monde/spawn';
 import type { IdDeLieu } from '../lib/idDeLieu';
 import { lieuDuGroupe, type EtatDuLieuDuGroupe, type MapPlace } from './worldMap';
 import type { Get, Set } from './flowTypes';
@@ -47,7 +47,6 @@ import type { GesteFermable } from './actionsDuNoyau';
 import type { CatalogueDeLaPartie, FabriqueDuNoyau } from './machinerieDuNoyau';
 import { recapDe } from './recapLine';
 import { refuserGeste } from './refusVisible';
-import { freeTilesNear } from './summonFlow';
 import { composeRollLabel, libelleDuTeste, monoStep, openSequence, tableStep } from './rollSeam';
 import type { FragmentDeTables, PartDeTable } from './tablesPosees';
 
@@ -114,7 +113,7 @@ function refusDeLaFouilleEnCours({ pendingCascade: c }: Pick<Jeu, 'pendingCascad
  *  (`refusDeLaFouilleEnCours`) ; `null` : il change. PUR. */
 const refusDeChangerDeSite = (s: Jeu): RaisonDuRefus | null => (poursuivants(s).length ? { motif: 'poursuivantsASemer' } : refusDeLaFouilleEnCours(s));
 
-type EtatDeFouille = Pick<Jeu, 'site' | 'party' | 'detenus' | 'battle' | 'possessions' | 'sitesVisites'> & EtatDuLieuDuGroupe;
+type EtatDeFouille = Pick<Jeu, 'site' | 'party' | 'detenus' | 'battle' | 'possessions' | 'sitesVisites'> & EtatDuLieuDuGroupe & Partial<CatalogueDeLaPartie>;
 
 /** Le site du lieu `ici`, par défaut celui du groupe (`lieuDuGroupe`) : sa rangée, connue par l'auteur (`MapPlace.site`)
  *  ou découverte au cours d'une visite antérieure du groupe ou d'une compagnie (`sitesVisites`), sa piste et ses fouilles
@@ -189,8 +188,8 @@ function defenses(etat: EtatDuSite, rangee: RangeeDeSite): ActivityDef[] {
 }
 
 /** Refus de la fouille `fouille` par le héros `heros` : hors de tout site, fouille que la rangée n'offre pas, fouille
- *  de piste hors piste (Lustria 84 l.44), fouille close (#5274 A11), héros hors du groupe, mort ou absent de la
- *  scène ; `null` : il fouille. PUR. */
+ *  de piste hors piste (Lustria 84 l.44), fouille close (#5274 A11), héros hors du groupe ou hors d'état
+ *  d'agir (`refusHorsDEtatDAgir`) ; `null` : il fouille. PUR. */
 export function refusDeFouillerLeSite(s: EtatDeFouille, heros: string, fouille: string): RaisonDuRefus | null {
   const poursuites = poursuivants(s);
   if (poursuites.length) {
@@ -209,7 +208,7 @@ export function refusDeFouillerLeSite(s: EtatDeFouille, heros: string, fouille: 
   }
   const h = s.party.find((x) => x.id === heros);
   if (!h) return { motif: 'herosAbsentDuGroupe' };
-  return h.dead || h.outOfRencontre ? { motif: 'horsDEtat', qui: nomDe(h) } : null;
+  return refusHorsDEtatDAgir(h, catalogueDu(s)) ? { motif: 'horsDEtat', qui: nomDe(h) } : null;
 }
 
 /** Pose le site, sa rangée et la piste déclarée ; l'entrée qui désigne la rangée. Lustria 84 l.9-11 */
@@ -434,9 +433,9 @@ function sceneDuLieu(s: Pick<Jeu, 'scene'> & EtatDuLieuDuGroupe): Scene | null |
   return !lieu || s.scene?.id === lieu.scene.id ? s.scene : sceneAuteurDuRegistre(lieu.scene.id);
 }
 
-/** La case de la scène où se tient un adversaire (`EncounterDef.adversaire`). */
+/** La case de la scène où se tient un adversaire (`placeDeLAdversaire`). */
 const placeDeLaGarde = (scene: Scene | null | undefined) =>
-  scene?.encounters.flatMap((r) => (r.adversaire && scene.entryPoints?.[r.adversaire.id]) || [])[0];
+  scene?.encounters.flatMap((r) => placeDeLAdversaire(scene, r) ?? [])[0];
 
 /** Les membres du groupe debout, qui s'engagent contre la garde. */
 const engagesDuGroupe = (s: Jeu & Partial<CatalogueDeLaPartie>) => s.party.filter((h) => !isOutOfAction(h, catalogueDu(s)));
@@ -457,22 +456,9 @@ const victoireSurLaGarde = (retour: Pick<Scene, 'id'>, def: ActivityDef): FlowDe
   { type: 'transition', scene: { id: retour.id } },
 ]);
 
-/** La scène `lieu` où les adversaires de `def` tiennent leur place (`placeDeLaGarde`), chacun sur sa case libre
- *  (`freeTilesNear`) ; ceux que la scène ne peut pas tenir n'y sont pas. */
-function sceneDeLaGarde(get: Get, lieu: Scene, def: ActivityDef): Scene {
-  const cat = get().catalogue;
-  const place = garanti(placeDeLaGarde(lieu), lieu.id, 'place de la garde');
-  const postes: Combatant[] = [];
-  for (const { id, nombre } of def.adversaires ?? []) {
-    const modele = spawnEnemy({ ref: id }, id, undefined, undefined, cat);
-    postes.push(...freeTilesNear(lieu, { combatants: postes, zones: [] }, place, nombre, modele, cat)
-      .map((pos, i) => ({ ...modele, id: `${id}-${i}`, creatureId: id, pos })));
-  }
-  return avecRencontres({ ...lieu, id: get().forgerUnId('scene') }, [{
-    id: RENCONTRE_DE_LA_GARDE,
-    enemies: postes.map((p) => ({ creature: { id: garanti(p.creatureId, p.id, 'créature de la garde') }, pos: garanti(p.pos, p.id, 'case de la garde') })),
-  }]);
-}
+/** La scène `lieu` où les adversaires de `def` tiennent leur place (`placeDeLaGarde`, `sceneAuxAdversaires`). */
+const sceneDeLaGarde = (get: Get, lieu: Scene, def: ActivityDef): Scene =>
+  sceneAuxAdversaires({ ...lieu, id: get().forgerUnId('scene') }, garanti(placeDeLaGarde(lieu), lieu.id, 'place de la garde'), def.adversaires ?? [], { id: RENCONTRE_DE_LA_GARDE }, get().catalogue);
 
 export function creerActionsDesSites(get: Get, set: Set) {
   return {

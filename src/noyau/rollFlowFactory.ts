@@ -423,6 +423,8 @@ export interface RollFlowSpec<P extends PendingBase, Slot extends PendingBase = 
     teste: (s: Jeu & Partial<CatalogueDeLaPartie>, slot: Slot, actor: Combatant | undefined, p: P) => CeQueTeste | undefined;
     /** Le jet compose les DR de son porteur (`JetDeTest.composeSonDR`). LDB 46 l.173 */
     composeSonDR?: true;
+    /** Le contexte du Test que jette le dé du slot, quand le slot ne le porte pas (`contexteDuJet`). */
+    contexte?: (s: Jeu & Partial<CatalogueDeLaPartie>, slot: Slot, actor: Combatant | undefined, p: P) => Pick<JetDeTest, 'contexte' | 'domaine'>;
     /** Le dé est au choix de l'acteur par la règle, sans l'option « Dés fixés » ni dépense : cible sans défense
      *  (`deAuChoixContre`). CRB 036 l.183 */
     auChoix?: (s: Jeu & Partial<CatalogueDeLaPartie>, p: P) => boolean;
@@ -861,15 +863,18 @@ export function makeRollFlow<P extends PendingBase, Slot extends PendingBase = P
   /** Le jet d'un slot (#4848), composé ICI pour les trois constructions de la fabrique (dé par défaut de la Résilience,
    *  dé choisi ou fixé, Résistance) : son porteur, l'acteur du slot (`spec.actor`, `null` sans acteur), ce qu'il teste, son cadre, son
    *  contexte et sa menace, celle du pending à défaut de celle du slot. */
-  const jetDuSlot = (a: Combatant | undefined, teste: CeQueTeste, slot: Slot, p2: P): JetDeTest => {
-    const { contexte, psych, menace, cadreDuTest: cadre } = slot as Slot & Pick<JetDeTest, 'contexte' | 'psych'> & Pick<RollParticipant, 'cadreDuTest'>;
-    return { porteur: a?.id ?? null, teste, ...(cadre ? { cadre } : {}), ...(spec.die?.composeSonDR ? { composeSonDR: true as const } : {}), ...contexteDuJet({ contexte, psych, menace: menace ?? p2.menace }) };
+  const jetDuSlot = (s2: Jeu, a: Combatant | undefined, teste: CeQueTeste, slot: Slot, p2: P): JetDeTest => {
+    const { contexte, psych, domaine, menace, cadreDuTest: cadre } = slot as Slot & Pick<JetDeTest, 'contexte' | 'psych' | 'domaine'> & Pick<RollParticipant, 'cadreDuTest'>;
+    return {
+      porteur: a?.id ?? null, teste, ...(cadre ? { cadre } : {}), ...(spec.die?.composeSonDR ? { composeSonDR: true as const } : {}),
+      ...contexteDuJet({ contexte, psych, domaine, menace: menace ?? p2.menace, ...spec.die?.contexte?.(s2, slot, a, p2) }),
+    };
   };
   /** Le jet du dé choisi ou fixé : ce qu'il teste vient de la source de l'écrivain (`die.teste`, sinon `lens.teste`).
    *  `null` : le dé n'est pas un Test. */
   const jetDuDe = (s2: Jeu, slot: Slot, a: Combatant | undefined, p2: P): JetDeTest | null => {
     const teste = spec.die ? spec.die.teste(s2, slot, a, p2) : a && L ? L.teste(s2, slot, a, p2) : undefined;
-    return teste ? jetDuSlot(a, teste, slot, p2) : null;
+    return teste ? jetDuSlot(s2, a, teste, slot, p2) : null;
   };
   /** Les DR que le porteur `a` ajoute à une réussite du slot (`lireLePorteur`). LDB 10 l.19 */
   const partsDuPorteur = (s2: Jeu & Partial<CatalogueDeLaPartie>, slot: Slot, a: Combatant, p2: P): number => {
@@ -979,7 +984,7 @@ export function makeRollFlow<P extends PendingBase, Slot extends PendingBase = P
           // `bestForcedRoll` : le dé DR-max selon la policy. Le plancher de DR vient du flux (`floorSL`, défaut 1 ;
           // 0 pour un Test rendu aux dés, #1000). LDB 17 l.68 ; CRB 025 l.32
           const die = bestForcedRoll(tgt.valeur);
-          return L.applyRoll(s, loc.slot, actor!, get, forcedTR(jetDuSlot(actor, L.teste(s, loc.slot, actor!, p), loc.slot, p), die, tgt, { plancher: floor }, cur?.base), p);
+          return L.applyRoll(s, loc.slot, actor!, get, forcedTR(jetDuSlot(s, actor, L.teste(s, loc.slot, actor!, p), loc.slot, p), die, tgt, { plancher: floor }, cur?.base), p);
         }
       : () => spec.resolve(s, loc.slot, actor, get, {}, p);
     const reserve = garanti(actorInfluenceView(actor, undefined, undefined, catalogueDu(s)).forcerLaReussite?.reserve, actor.id, 'réserve du forçage');
@@ -1180,7 +1185,7 @@ export function makeRollFlow<P extends PendingBase, Slot extends PendingBase = P
       // CIBLE : `lensDieTarget` (le jet POSÉ fait foi) — `dieTarget` seul s'éteint sur un Test déjà réussi,
       // et l'auto-succès du talent, offert APRÈS une réussite, se serait forcé contre une cible 0.
       const resolveResist = L
-        ? (sl: number) => { const cur = L.actorTR(loc.slot); const tgt = lensDieTarget(loc.slot, actor, s) ?? cibleDuTest(0); return L.applyRoll(s, loc.slot, actor!, get, forcedTR(jetDuSlot(actor, L.teste(s, loc.slot, actor!, p), loc.slot, p), 1, tgt, { impose: sl }, cur?.base), p); }
+        ? (sl: number) => { const cur = L.actorTR(loc.slot); const tgt = lensDieTarget(loc.slot, actor, s) ?? cibleDuTest(0); return L.applyRoll(s, loc.slot, actor!, get, forcedTR(jetDuSlot(s, actor, L.teste(s, loc.slot, actor!, p), loc.slot, p), 1, tgt, { impose: sl }, cur?.base), p); }
         : (sl: number) => spec.resolve(s, loc.slot, actor, get, { sl }, p);
       opResist(slot, actor, spec.rolled(loc.slot, s), spec.outcome(loc.slot, s), () => partsDuPorteur(s, loc.slot, actor!, p), (sl) => auChefDeGuerre(get, loc.slot, actor, () => resolveResist(sl)), loc.commit, get().catalogue);
     },
@@ -1257,6 +1262,8 @@ export interface RollParticipant extends PendingBase {
   contexte?: ContexteDeTest;
   /** Sous le contexte `psych`, le Trait Psychologique que CE jet résiste (`rollStep`). CRB 028 l.220 */
   psych?: string;
+  /** Le Domaine où CE jet lance ou focalise un Sort (`JetDeTest.domaine`). */
+  domaine?: string;
 }
 
 /** Le pending d'un flux multi (parallèle ou séquentiel) porte SES slots. Le câblage vit dans

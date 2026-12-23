@@ -63,7 +63,9 @@ import {
   accueilDeLArrivee,
   compagnieTenante,
   employeurDuGroupe,
+  detenusDuGroupe,
   herosDuGroupeEmployes,
+  libreAuTerme,
   lieuEnVue,
   type GesteDuService,
   MINUTES_PER_DAY,
@@ -1822,7 +1824,7 @@ function puceDuFait(etat: Jeu, cle: string, f: FaitVisible, i: number, ton: Ton)
     case 'designation': return puceDeDesignation(f.designe, `${cle}/designation/${f.designe.quoi}/${i}`, ton);
     case 'acquis': return puceDAcquis(f.acquis, `${cle}/acquis/${f.acquis.quoi}/${i}`, ton);
     case 'objet': return puce(`${cle}/objet/${i}`, 'armure' in f.objet ? t('ecran.objet.armure', { lieu: locationLabel(f.objet.armure, 'forme' in f ? f.forme : undefined) }) : f.objet.nom,
-      t(f.issue === 'identifiee' && f.magie ? 'ecran.objet.identifiee.magie' : `ecran.objet.${f.issue}`),
+      t(f.issue === 'identifiee' && f.magie ? 'ecran.objet.identifiee.magie' : f.issue === 'ajustee' && f.reste !== undefined ? 'ecran.objet.ajustement' : `ecran.objet.${f.issue}`),
       f.issue === 'evaluee' && f.estimation ? texteDeLEstimation(f.estimation) : f.issue === 'meprise' && f.soupcons ? texteDesSoupcons(f.soupcons) : null, ton);
   }
 }
@@ -2168,8 +2170,18 @@ function gestesDesCartes(etat: Jeu, p: Projection, gestes: (Bouton | Choix | For
   return { restants, parHeros };
 }
 
+/** Où le détenu `d` est gardé, et ce qui l'en sort : le montant à payer, ou son terme au jour impérial, qui le libère
+ *  (`libreAuTerme`) ou décide de son sort. MyEdO/game#7658 */
+function ligneDeLaGeole(etat: Jeu & { readonly catalogue?: Catalogue }, d: Jeu['detenus'][number]): Element {
+  const { lieu, terme, amende } = d;
+  const place = etat.worldMap?.places.find((p) => p.id === lieu.lieu);
+  const ou = [place?.services?.find((sv) => sv.id === lieu.etablissement)?.label, place?.label].filter(Boolean).join(', ');
+  return ligne('geole', amende !== undefined ? t('ecran.geole.amende', { ou, montant: formatMoney(fromBrass(amende)) })
+    : terme !== undefined ? t(libreAuTerme(etat, d) ? 'ecran.geole.terme' : 'ecran.geole.sort', { ou, jour: formatJourImperial(terme, catalogueDu(etat)) }) : t('ecran.geole', { ou }), 'alerte');
+}
+
 /** Chaque héros du groupe, ou le temps qu'une compagnie l'emploie, chacun de ceux qu'elle emploie (`employeurDuGroupe`),
- *  ceux que l'IA tient (`compagnieTenante`) après les autres, en carte (`heros/`) : son portrait, son nom, sa carrière en ligne s'il en a une, ses Blessures
+ *  ceux que l'IA tient (`compagnieTenante`) après les autres, puis ses détenus (`detenusDuGroupe`), en carte (`heros/`) : son portrait, son nom, sa carrière en ligne s'il en a une, ses Blessures
  *  en jauge, le bouton qui ouvre sa fiche, pressé quand elle est ouverte, qui la ferme alors, ses États en puces, ou sa mort, puis
  *  ce que la fenêtre dit de lui (`surLesCartes`) et les gestes qui le désignent (`gestesDesCartes`), `gestes` ; en `alerte` quand l'un d'eux a le
  *  focus : c'est à lui d'agir ; tant qu'aucune partie n'est en cours (`partieEnCours`), hors du repos, le bouton qui le renvoie,
@@ -2179,7 +2191,8 @@ function herosDuGroupe(etat: Jeu & { readonly catalogue?: Catalogue }, roster: R
   const employeur = employeurDuGroupe(etat);
   const heros = employeur ? herosDuGroupeEmployes(etat, employeur.id) : etat.party;
   const [auSiegeMeme, tenusParLIA] = [heros.filter((h) => !compagnieTenante(etat, h.id)), heros.filter((h) => compagnieTenante(etat, h.id))];
-  return [...auSiegeMeme, ...tenusParLIA].map((h): Entite => {
+  const captifs = new Map(detenusDuGroupe(etat).map((d) => [d.heros.id, d]));
+  return [...auSiegeMeme, ...tenusParLIA, ...[...captifs.values()].map((d) => d.heros)].map((h): Entite => {
     const f = garanti(enTeteDuPorteur(etat, h.id), h.id, 'héros du groupe');
     const presse = ouverte?.porteur === h.id;
     return {
@@ -2191,6 +2204,7 @@ function herosDuGroupe(etat: Jeu & { readonly catalogue?: Catalogue }, roster: R
         jauge('blessures', t('ecran.jauge.blessures'), f.blessures),
         boutonDeFiche(`fiche/${h.id}`, t('ecran.fiche.ouvrir'), presse ? null : { porteur: h.id }, presse),
         ...(h.dead ? [puce('mort', t('ecran.mort'), null, null, 'alerte')] : etatsEnPuces(f.etats, catalogueDu(etat))),
+        ...(captifs.has(h.id) ? [ligneDeLaGeole(etat, captifs.get(h.id)!)] : []),
         ...(parHeros.get(h.id) ?? []),
         ...(gestes.get(h.id) ?? []),
         ...(partieEnCours(etat) || etat.pendingRest ? [] : [{ type: 'bouton', id: `renvoyer/${h.id}`, libelle: t('ecran.groupe.renvoyer'), jeu: intentionDeRenvoi(h.id), presse: false, focus: false, detail: null, touche: null, refus: humanizeRefus(refusDeRenvoyer(etat, h.id), catalogueDu(etat)) } satisfies Bouton]),

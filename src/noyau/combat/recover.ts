@@ -8,6 +8,7 @@ import { DIFFICULTE_PAR_DEFAUT, type Combatant, type Difficulty, type EffectSour
 import type { TestDesigne } from '../../engine/skills';
 import { auDRRequis, type JetDeTest } from '../../engine/tests';
 import { designeGaranti } from '../ligneDeJet';
+import { issuesSelonLaTaille } from '../../engine/combat';
 import { isOutOfAction, recoveredStacks, sourceDeLEtat, stacks } from '../../engine/conditions';
 import { appliquerLesOps, type GameOp } from '../../engine/ops';
 import type { Applique } from '../../engine/faits';
@@ -118,13 +119,15 @@ export function etapeDeRecuperation(
   const cat = get().catalogue;
   const rt = garanti(resolveRecoverTest(porteur, etat, battle ?? undefined, cat), etat, 'Test de récupération admis');
   const entrave = rt.opposition;
+  const source = entrave?.jet.porteur ? garanti(inBattleId(battle, entrave.jet.porteur), entrave.jet.porteur, 'source de l’entrave') : undefined;
+  const selonLaTaille = source && issuesSelonLaTaille(source, porteur, cat);
   const aT = entrave && (entrave.value !== undefined
     ? { ...rollSansPilote(get, undefined, entrave.jet.teste, entrave.value, entrave.difficulty, battleRng()), base: entrave.base }
-    : rollFrozenOpposedAttacker(garanti(inBattleId(battle, entrave.jet.porteur), entrave.jet.porteur, 'source de l’entrave'), entrave.jet.teste, entrave.difficulty, conditionsTenues(get()), cat));
+    : rollFrozenOpposedAttacker(garanti(source, etat, 'source de l’entrave'), entrave.jet.teste, entrave.difficulty, conditionsTenues(get()), cat));
   return monoStep({
     ...carte, actor: porteur, ligne: { test: rt.teste }, difficulty: rt.difficulty, stake: derivedStake({ kind: 'etat', id: etat }, cat),
     ...(rt.requireSL ? { requireSL: rt.requireSL } : {}),
-    meta: { ...carte.meta, etat, ...(entrave && aT ? { opposed: { aT, ...(entrave.jet.porteur ? { attackerId: entrave.jet.porteur } : {}), attackerName: entrave.label, test: entrave.jet.teste, difficulty: entrave.difficulty, defenderMustWin: true } } : {}) },
+    meta: { ...carte.meta, etat, ...(entrave && aT ? { opposed: { aT, ...(entrave.jet.porteur ? { attackerId: entrave.jet.porteur } : {}), attackerName: entrave.label, test: entrave.jet.teste, difficulty: entrave.difficulty, defenderMustWin: true, ...(selonLaTaille ? { selonLaTaille } : {}) } } : {}) },
   }, cat);
 }
 

@@ -94,6 +94,13 @@ describe('écrire sur un support vierge', () => {
     banc.actions.ecrireLeParchemin(uid, CONNU);
     expect(banc.getState().pendingExtendedTest).toBeNull();
   });
+  it('Inconscient, refusé et dit (LDB 16 l.113)', () => {
+    const { h, uid } = scribe();
+    banc.setState({ party: [{ ...h, conditions: [{ id: 'inconscient', value: 1 }] }] });
+    expect(offre(uid)!.refus).toMatchObject({ motif: 'nonTentable' });
+    banc.actions.ecrireLeParchemin(uid, CONNU);
+    expect(banc.getState().pendingExtendedTest).toBeNull();
+  });
   it('le support donné pendant le Test, rien ne s’écrit', () => {
     const { uid } = scribe();
     banc.setState({ party: [...banc.getState().party, combattantDeTest({ id: 'ami', kind: 'heros' })] });

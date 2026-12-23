@@ -85,7 +85,7 @@ it('un palier franchi pèse sur les Tests du héros visé, au nom du palier ; qu
   expect(banc.getState().party[1].jauges).toBeUndefined();
   expect(lire()).toEqual([avant[0] - 20, avant[1] - 10, avant[2] - 1, avant[3] - 2]);
   expect(faitsDe(banc.getState().journal)).toEqual([expect.objectContaining({ genre: 'jauge', cible: heros().id, valeur: -1, total: -1, bande: { id: 'sombre', nom: 'Sombre' } })]);
-  expect(ficheDuPorteur(banc.getState(), heros().id)!.jauges).toEqual([{ id: HUMEUR, libelle: 'Humeur du banc', score: -1, palier: 'Sombre' }]);
+  expect(ficheDuPorteur(banc.getState(), heros().id)!.jauges).toEqual([{ id: HUMEUR, libelle: 'Humeur du banc', score: -1, palier: 'Sombre', effets: paliers[0].passive }]);
   const etat = banc.getState();
   const zones = zonesDeLEcran(etat, projeter(etat, 0, 0, { autres: 0, offres: 0, cibles: 0, gestes: 0, entites: 0 }), fenetreADessiner(etat), { fiche: { porteur: heros().id } }, null, []);
   expect(zones['fiche.porteur'][0].elements.find((e) => e.id === `jauge/${HUMEUR}`)).toMatchObject({ type: 'puce', libelle: 'Humeur du banc', valeur: '-1', detail: 'Sombre' });

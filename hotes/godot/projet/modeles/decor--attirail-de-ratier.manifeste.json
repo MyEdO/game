@@ -1,0 +1,46 @@
+{
+  "schema": 3,
+  "categorie": "decor",
+  "cle": {
+    "prop": "attirail-de-ratier"
+  },
+  "liaison": {
+    "mode": "rigide"
+  },
+  "surfaces": [
+    {
+      "nom": "bois",
+      "palette": "bois",
+      "matiere": "prop--bois-chene"
+    },
+    {
+      "nom": "fer",
+      "palette": "metal",
+      "matiere": "prop--fer-noirci"
+    },
+    {
+      "nom": "gres",
+      "palette": "corps",
+      "matiere": "prop--terre-cuite"
+    },
+    {
+      "nom": "queue",
+      "palette": "cuir",
+      "matiere": "prop--peau-morte"
+    },
+    {
+      "nom": "osier",
+      "palette": "vet1",
+      "matiere": "prop--osier"
+    },
+    {
+      "nom": "corde",
+      "palette": "accent",
+      "matiere": "prop--corde"
+    }
+  ],
+  "glb": {
+    "sha256": "8e5974ffc6758c0c0f35cd5ff4290ae6f00c0b34f0aaf1dd9df5723ff42ec93b",
+    "octets": 306708
+  }
+}

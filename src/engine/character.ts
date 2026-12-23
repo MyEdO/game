@@ -22,7 +22,14 @@ import { ELAN_NUL } from './elan';
 import { RNG, rollDice, fluxDerive, tirerUn, type DiceSpec } from './dice';
 import { findTableEntry } from './tables';
 import { garanti } from '../lib/garanti';
-import { armuresRapides, contexteDeNaissanceDObjet, rapprocherDesMutations, recomputeLoadout, emptyArmour, resoudreLesDotations } from './items';
+import {
+  armuresSousLesRegles,
+  contexteDeNaissanceDObjet,
+  recomputeLoadout,
+  emptyArmour,
+  rapprocherDesMutations,
+  resoudreLesDotations,
+} from './items';
 import { attachMutation, tablesDeCiblesDe } from './corruption';
 import { doterLePorteur } from './bourse';
 import { groupsFor } from './groups';
@@ -69,7 +76,7 @@ import { memeSpecialisation, refCouvre } from '../data/schemas/grammaire/ref';
 import { CAREER_SKILLS_ADVANCED, seuilsDAchevement, slotRef, tientUnTalentDuNiveau } from './advancement';
 import type { FabriqueDId } from './fabriqueDId';
 import { blessuresPosees, caracDeProfil } from './characteristics';
-import { cleDeProgression, modeleDe, MODELES_DE_PROGRESSION, type CleDeProgression, type EspeceDuModele } from './modeleDeProgression';
+import { cleDeProgression, modeleDe, type CleDeProgression, type EspeceDuModele } from './modeleDeProgression';
 import { variationAleatoire, variationTiree, type VariationDeCaracteristique } from './statblock';
 import { cocherLaDotationDeRang } from './casesDeCarriere';
 
@@ -448,11 +455,10 @@ export function baseDEspece(sp: Pick<SpeciesData, 'baseChar'>, k: CharKey): numb
 /** Les Caractéristiques que l'espèce `sp` a (`baseDEspece` non nulle), dans l'ordre de `CHAR_KEYS`. LDB 77 l.108 */
 export const caracteristiquesDeLEspece = (sp: Pick<SpeciesData, 'baseChar'>): CharKey[] => CHAR_KEYS.filter((k) => baseDEspece(sp, k) !== null);
 
-/** La variation de la Caractéristique d'espèce de base `base` sous l'édition `edition`, que son modèle déclare
- *  (`especes.variation`) : celle du profil que la base retranche de 10 (`variationAleatoire`), ou la base plus 2d10.
- *  LDB 05 l.337 ; LDB 77 l.108, l.110 ; CRB 014 l.5 */
+/** La variation de la Caractéristique d'espèce de base `base` sous l'édition `edition` : celle du profil que la base
+ *  retranche de 10 (`variationAleatoire`). LDB 05 l.337 ; LDB 77 l.108, l.110 ; CRB 014 l.5 ; CRB 102 l.19 */
 export function variationDEspece(base: number, edition: CleDeProgression): VariationDeCaracteristique {
-  return MODELES_DE_PROGRESSION[edition].especes.variation === 'base' ? { des: 2, fixe: base } : variationAleatoire(base + 10);
+  return variationAleatoire(base + 10, edition);
 }
 
 /** Les Caractéristiques de l'espèce `sp` tirées sous l'édition `edition` (`variationDEspece`) ; une
@@ -797,7 +803,7 @@ export function tailleDuHeros(talents: readonly { talentId: string }[], variante
 }
 
 /** Le héros des valeurs résolues `r`, sans aucun tirage : Traits d'espèce, Taille, Blessures, effets d'acquisition des
- *  Talents, Chance et Détermination, sorts, armures d'une pièce (`armuresRapides`), loadout. Une fourchette ou une Cible
+ *  Talents, Chance et Détermination, sorts, armures d'une pièce (`armuresSousLesRegles`), loadout. Une fourchette ou une Cible
  *  de mutation à tirer est refusée. #6127 */
 export function assemblerLeHeros(r: HerosResolu, cat: Catalogue = catalogueDuProcessus()): Combatant {
   const sp = r.espece;
@@ -832,7 +838,7 @@ export function assemblerLeHeros(r: HerosResolu, cat: Catalogue = catalogueDuPro
     conditions: [],
     weapons: [],
     armour: emptyArmour(),
-    items: armuresRapides(r.items, cat),
+    items: armuresSousLesRegles(r.items, cat),
     ...(r.mentions ? { mentions: r.mentions } : {}),
     skills: r.skills,
     talents,

@@ -1,6 +1,6 @@
 /** Les écrans d'aventure au socle commun. MyEdO/game#5236 */
 import { dessinDeLIcone } from '../../src/hote/icones';
-import { stockageWeb } from '../../src/hote/stockageWeb';
+import { choixGarde } from '../../src/hote/stockageWeb';
 import { CADRES, cadreA, ecran, fondDeCarton, type FondDeCarton } from '../kit/ecran';
 
 export interface CartonDAventure<V> extends Omit<FondDeCarton, 'vignette'> { ruban: string; vignette: V }
@@ -58,17 +58,6 @@ export function ecranDAventure<M, V extends { chances: number }>(o: EcranDAventu
 export const HAUTEURS_DE_VUE = { petite: 960, moyenne: 840, grande: 720 } as const;
 type Taille = keyof typeof HAUTEURS_DE_VUE;
 export function reglageDeTaille(cle: string) {
-  let taille: Taille = 'moyenne';
-  try {
-    const t = stockageWeb('localStorage')?.getItem(cle);
-    if (t && Object.keys(HAUTEURS_DE_VUE).includes(t)) taille = t as Taille;
-  } catch { /* Stockage refusé, la préférence reste celle de la session. */ }
-  return {
-    tailleChoisie: (): Taille => taille,
-    choisirLaTaille(t: Taille) {
-      taille = t;
-      try { stockageWeb('localStorage')?.setItem(cle, t); } catch { /* Stockage refusé, le réglage ne survit pas au rechargement. */ }
-    },
-    hauteurDeVue: (): number => HAUTEURS_DE_VUE[taille],
-  };
+  const taille = choixGarde(cle, Object.keys(HAUTEURS_DE_VUE) as Taille[], 'moyenne');
+  return { tailleChoisie: taille.lire, choisirLaTaille: taille.choisir, hauteurDeVue: (): number => HAUTEURS_DE_VUE[taille.lire()] };
 }

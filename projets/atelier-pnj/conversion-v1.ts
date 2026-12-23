@@ -1,5 +1,6 @@
-/** Le convertisseur des exports de l'atelier d'origine (document `atelier-des-pnj` version 1) en PNJ de l'atelier
- *  (version 2), par l'entrée « Convertir un export v1 » de la page, distincte de l'import. Un PNJ v1 devient un statbloc,
+/** Le convertisseur des exports de l'atelier d'origine (document `atelier-des-pnj` version 1) en document de la
+ *  version 2, que la chaîne des conversions mène au jour (`lireLeBrut`), par l'entrée « Convertir un export v1 » de la
+ *  page, distincte de l'import. Un PNJ v1 devient un statbloc,
  *  ses mutations, ses sorts, ses possessions (du catalogue à leur nombre, ou hors catalogue), sa bourse et son nom ; son
  *  sous-titre, sa description d'accroche et son apparence passent à l'encadré ; le reste va à ses notes, et chaque perte au
  *  rapport de conversion. Chaque entité convertie est jugée comme à l'import (`fautesDuPersonnage`).
@@ -21,7 +22,7 @@ import {
   type Statbloc,
   valeurDeLaCompetence,
 } from './atelier';
-import { FORMAT, type PnjGarde } from './mesPnj';
+import { FORMAT, lireLeBrut, type Lecture, type PnjGarde } from './mesPnj';
 
 /** Les profils v1 du guide de Frenchy dont l'id commun n'est pas celui de l'atelier sans son préfixe
  *  `guide-<page>-`, appariés par (page, libellé). */
@@ -170,8 +171,8 @@ type PnjV1 = z.infer<typeof pnjV1Schema>;
 /** Le document v1. */
 const documentV1Schema = z.looseObject({ format: z.literal(FORMAT), version: z.literal(1), pnj: z.array(z.unknown()) });
 
-/** Ce qu'une conversion garde, et son rapport, une ligne par PNJ qui perd quelque chose. */
-interface Conversion { pnj: PnjGarde[]; rapport: string[] }
+/** Un PNJ v1 converti, et la rencontre qui le range en version 2. */
+type PnjDeLaV2 = PnjGarde & { rencontre?: string };
 
 /** L'id commun de l'id v1 `id` : sa table, sinon l'id sans son préfixe `prefixe` d'atelier, s'il est au catalogue
  *  `cle`. */
@@ -232,7 +233,7 @@ function sansLesChampsRefuses(ent: SceneEntity, pertes: string[]): SceneEntity |
 }
 
 /** Le PNJ v1 `v1` en PNJ de l'atelier d'identifiant `id`, et ce qu'il perd. */
-function convertirUnPnj(v1: PnjV1, id: string): { pnj: PnjGarde; pertes: string[] } {
+function convertirUnPnj(v1: PnjV1, id: string): { pnj: PnjDeLaV2; pertes: string[] } {
   const pertes: string[] = [];
   const base = v1.base ?? v1.ch;
   const renfort = RENFORTS.find((r) => r.id === v1.hero)?.profil ?? {};
@@ -314,9 +315,10 @@ function convertirUnPnj(v1: PnjV1, id: string): { pnj: PnjGarde; pertes: string[
   return { pnj: { entite, ...(notes ? { notes } : {}), ...(v1.renc ? { rencontre: v1.renc } : {}), ...habillage }, pertes };
 }
 
-/** L'export v1 `texte` converti : ses PNJ admis, chacun jugé comme à l'import et d'un id hors de `pris`, et le rapport
- *  de ce qui s'écarte ou se perd ; un texte qui n'est pas un export v1 est refusé entier. */
-export function convertirLExportV1(texte: string, pris: ReadonlySet<string> = new Set()): Conversion | { erreur: string } {
+/** L'export v1 `texte` converti : ses PNJ admis, chacun jugé comme à l'import et d'un id hors de `pris`, leurs rencontres
+ *  remplies par la conversion de la version 2, et ce qui s'écarte ou se perd, une ligne par PNJ qui perd quelque chose ;
+ *  un texte qui n'est pas un export v1 est refusé entier. */
+export function convertirLExportV1(texte: string, pris: ReadonlySet<string> = new Set()): Lecture | { erreur: string } {
   let brut: unknown;
   try {
     brut = JSON.parse(texte);
@@ -325,7 +327,8 @@ export function convertirLExportV1(texte: string, pris: ReadonlySet<string> = ne
   }
   const doc = documentV1Schema.safeParse(brut);
   if (!doc.success) return { erreur: 'Ce fichier n’est pas un export de l’ancien atelier (version 1).' };
-  const conversion: Conversion = { pnj: [], rapport: [] };
+  const pnjDeLaV2: PnjDeLaV2[] = [];
+  const refus: string[] = [];
   const ids = new Set(pris);
   let rangLibre = 0;
   /** Un id `v1-<n>` que ni `pris` ni la conversion ne tiennent. */
@@ -336,16 +339,17 @@ export function convertirLExportV1(texte: string, pris: ReadonlySet<string> = ne
   };
   doc.data.pnj.forEach((x, i) => {
     const v1 = pnjV1Schema.safeParse(x);
-    if (!v1.success) return void conversion.rapport.push(`PNJ ${i + 1} : illisible, écarté (${v1.error.issues[0].path.join(' › ')} : ${v1.error.issues[0].message})`);
+    if (!v1.success) return void refus.push(`PNJ ${i + 1} : illisible, écarté (${v1.error.issues[0].path.join(' › ')} : ${v1.error.issues[0].message})`);
     const { pnj, pertes } = convertirUnPnj(v1.data, idLibre());
     const nom = pnj.entite.label!;
     const entite = sansLesChampsRefuses(pnj.entite, pertes);
     if (!entite) {
       const fautes = fautesDuPersonnage(pnj.entite);
-      return void conversion.rapport.push(`${nom} : écarté, ${fautes.map(fauteLisible).join(' ; ')}`);
+      return void refus.push(`${nom} : écarté, ${fautes.map(fauteLisible).join(' ; ')}`);
     }
-    conversion.pnj.push({ ...pnj, entite });
-    if (pertes.length) conversion.rapport.push(`${nom} : ${pertes.join(' ; ')}`);
+    pnjDeLaV2.push({ ...pnj, entite });
+    if (pertes.length) refus.push(`${nom} : ${pertes.join(' ; ')}`);
   });
-  return conversion;
+  const lu = lireLeBrut({ format: FORMAT, version: 2, pnj: pnjDeLaV2 });
+  return 'erreur' in lu ? lu : { ...lu, refus: [...refus, ...lu.refus] };
 }

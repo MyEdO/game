@@ -186,23 +186,24 @@ export type CeQueTeste = TestDesigne | { readonly puissance: true; readonly skil
 /** Le cadre d'un Test que l'état ne redonne pas, lu au dé par les DR de son porteur (`LectureDuPorteur`) : l'Activité dont
  *  il est le Test, l'action de combat qu'il joue, son rang de Test d'équipage, le Domaine du Sort.
  *  LDB 10 l.19, l.306 ; MDG 09 l.54 ; CRB 046 l.17 */
-export interface CadreDuTest { activite?: ActiviteDuTest; action?: string; equipage?: true; domaine?: string }
+export interface CadreDuTest { activite?: ActiviteDuTest; action?: string; equipage?: true }
 
 /** Un jet de Test (#4848) : qui le jette (`null` : un porteur sans fiche), ce qu'il teste, son contexte et, sous le
- *  contexte `psych`, le Trait Psychologique résisté, et la menace à laquelle il résiste. LDB 09 l.126 ; CRB 028 l.220 ;
- *  CRB 021 l.105 ; `malus`, les modificateurs négatifs que nomme sa ligne, quand elle est connue. CRB 021 l.652 ; `cadre`,
- *  ce qui le jette ; `composeSonDR`, un jet dont la cible porte déjà les DR nommés de son porteur. LDB 46 l.173 */
-export interface JetDeTest { readonly porteur: string | null; readonly teste: CeQueTeste; readonly contexte?: ContexteDeTest; readonly psych?: string; readonly menace?: MenaceId; readonly malus?: MalusDuJet; readonly cadre?: CadreDuTest; readonly composeSonDR?: true }
+ *  contexte `psych`, le Trait Psychologique résisté, le Domaine où un Sort se lance ou se focalise, et la menace à laquelle
+ *  il résiste. LDB 09 l.126 ; CRB 028 l.220 ; HEPG 16 l.42 ; CRB 021 l.105 ; `malus`, les modificateurs négatifs que nomme sa
+ *  ligne, quand elle est connue. CRB 021 l.652 ; `cadre`, ce qui le jette ; `composeSonDR`, un jet dont la cible porte déjà
+ *  les DR nommés de son porteur. LDB 46 l.173 */
+export interface JetDeTest { readonly porteur: string | null; readonly teste: CeQueTeste; readonly contexte?: ContexteDeTest; readonly psych?: string; readonly domaine?: string; readonly menace?: MenaceId; readonly malus?: MalusDuJet; readonly cadre?: CadreDuTest; readonly composeSonDR?: true }
 
 /** Les modificateurs négatifs d'un jet, chacun négatif ou nul : ceux de sa valeur et de son DR que sa cible porte, et les
  *  DR comptés après son dé (`drCompte`) ; `valeur` absente quand la ligne ne nomme pas ses modificateurs de valeur,
  *  `difficulte`, ce que sa Difficulté ôte à la valeur. CRB 021 l.652 ; CRB 024 l.58-63 */
 export interface MalusDuJet { readonly valeur?: number; readonly difficulte?: number; readonly dr: number; readonly apresLeDe?: number }
 
-/** Le contexte, le Trait Psychologique résisté et la menace que porte `p` (étape, rangée, Test de donnée, pending), pour
- *  son jet. */
-export function contexteDuJet(p: Pick<JetDeTest, 'contexte' | 'psych' | 'menace'>): Pick<JetDeTest, 'contexte' | 'psych' | 'menace'> {
-  return { ...(p.contexte ? { contexte: p.contexte } : {}), ...(p.psych ? { psych: p.psych } : {}), ...(p.menace ? { menace: p.menace } : {}) };
+/** Le contexte, le Trait Psychologique résisté, le Domaine du lancement et la menace que porte `p` (étape, rangée, Test de
+ *  donnée, pending), pour son jet. */
+export function contexteDuJet(p: Pick<JetDeTest, 'contexte' | 'psych' | 'domaine' | 'menace'>): Pick<JetDeTest, 'contexte' | 'psych' | 'domaine' | 'menace'> {
+  return { ...(p.contexte ? { contexte: p.contexte } : {}), ...(p.psych ? { psych: p.psych } : {}), ...(p.domaine ? { domaine: p.domaine } : {}), ...(p.menace ? { menace: p.menace } : {}) };
 }
 
 /** Comment l'issue d'un jet est née : relancée (Chance, Pacte), ou forcée (Résilience, Résistance). */

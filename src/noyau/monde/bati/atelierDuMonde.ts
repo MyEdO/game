@@ -4,8 +4,9 @@ import type { Scene } from '../scene';
 import { contoursDesDecors, departsDeFumee, type DecorsDuBati } from '../volume/partsDesCases';
 import { atelierDeBati, flush, type UsureDuBati } from './atelier';
 import { merchantHouse } from './maison';
-import { couleur, lotDe } from './lot';
+import { lotDe } from './lot';
 import { devantures } from './devantures';
+import { porteAPoser } from './modelesDePorte';
 import { house } from './maisonDeLieu';
 import { roofscape } from './toiture';
 import { emprisesDuBati, reglerLesAngles } from './angles';
@@ -65,13 +66,13 @@ export function atelierDuMonde(scene: Scene, decors: DecorsDuBati, avancer?: (pa
     if (e.batisseur?.type === 'maisonMarchande' && e.batisseur.visExterieure) {
       const { ring, repere } = lotDe(e, scene);
       for (const p of e.ajouts ?? []) {
-        if (p.type !== 'porteCintree' || p.cote === undefined) continue;
+        if (p.type !== 'porteDeFacade' || p.cote === undefined) continue;
         const [u, v] = ring[p.cote], [U, V] = ring[(p.cote + 1) % ring.length];
         atelier.rattacher(e.id, p.cote, 'habillage');
         atelier.base(repere.x, repere.z, repere.a);
         const [x, , z] = atelier.pt((u + U) / 2, 0, (v + V) / 2);
         atelier.base(x, z, repere.a + Math.atan2(v - V, u - U));
-        devanture.menuiserie.archedDoor(p.x, p.z, p.r, p.naissance, couleur(p.couleur), couleur(p.teinte));
+        devanture.menuiserie.porteDeFacade(p.modele, porteAPoser(p));
       }
       continue;
     }
