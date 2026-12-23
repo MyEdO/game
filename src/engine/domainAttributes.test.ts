@@ -19,7 +19,9 @@ import {
   domainSeaWidensCritFumble,
   domainWindDR,
 } from './domainAttributes';
-import { resolveFocus, resolveCasting, castLandProbability } from './magic';
+import { focusDROf, focusValueOf, resolveCasting, castLandProbability, type SpellLike } from './magic';
+import { evaluateTest, cibleDuTest } from './tests';
+import { getTestPolicy } from './testPolicy';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { catalogueDeTest, type LivreDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { LIVRE_D_INCANTATION } from './catalogueIncantation.testkit';
@@ -303,6 +305,9 @@ describe('Cieux — arc d’Azyr (LDB 48 l.106) : géométrie on:{near} + bypass
   });
 });
 
+/** Le jet de Focalisation de `c` pour `spell` au dé 21. LDB 46 l.130 */
+const jet21 = (c: Combatant, spell: SpellLike) => evaluateTest(21, cibleDuTest(focusValueOf(c, spell, CATALOGUE)!, undefined, 0, getTestPolicy(CATALOGUE)), undefined, undefined, CATALOGUE);
+
 describe('Magie des mers (MDG 02 l.178-186) — 4 Domaines, seaModifier (DomainData)', () => {
   const feuSpell = { label: 'Test Feu', ecole: 'Magie des Arcanes', subType: 'Feu', domainId: { id: 'feu' }, cn: 0, range: null, target: 1, duration: null, desc: '' };
   const vieSpell = { label: 'Test Vie', ecole: 'Magie des Arcanes', subType: 'Vie', domainId: { id: 'vie' }, cn: 0, range: null, target: 1, duration: null, desc: '' };
@@ -334,16 +339,16 @@ describe('Magie des mers (MDG 02 l.178-186) — 4 Domaines, seaModifier (DomainD
   it('Feu (Aqshy, l.182) : « Les Tests de Focalisation pour ce Domaine subissent -1 DR »', () => {
     expect(domainSeaFocalisationDR(feuSpell, true, CATALOGUE)).toBe(-1);
     const w = caster('feu');
-    const off = resolveFocus(w, feuSpell, seq([21]), 'intermediaire', false, undefined, undefined, undefined, CATALOGUE); // 21 : succès non-double, DR 2
-    const sea = resolveFocus(w, feuSpell, seq([21]), 'intermediaire', true, undefined, undefined, undefined, CATALOGUE);
+    const off = focusDROf(w, feuSpell, jet21(w, feuSpell), false, {}, {}, CATALOGUE); // 21 : succès non-double, DR 2
+    const sea = focusDROf(w, feuSpell, jet21(w, feuSpell), true, {}, {}, CATALOGUE);
     expect(sea.dr).toBe(Math.max(0, off.dr - 1));
   });
 
   it("Vie (Ghyran, l.186) : « Les DR des Tests de Focalisation sont doublés sur les mers »", () => {
     expect(domainSeaFocalisationDoubled(vieSpell, true, CATALOGUE)).toBe(true);
     const w = caster('vie');
-    const off = resolveFocus(w, vieSpell, seq([21]), 'intermediaire', false, undefined, undefined, undefined, CATALOGUE);
-    const sea = resolveFocus(w, vieSpell, seq([21]), 'intermediaire', true, undefined, undefined, undefined, CATALOGUE);
+    const off = focusDROf(w, vieSpell, jet21(w, vieSpell), false, {}, {}, CATALOGUE);
+    const sea = focusDROf(w, vieSpell, jet21(w, vieSpell), true, {}, {}, CATALOGUE);
     expect(sea.dr).toBe(off.dr * 2);
   });
 
@@ -438,14 +443,14 @@ describe('Rubrique de VENT du Domaine (VDM 04 l.48-56, folio 55) — windModifie
     expect(assiste.sl).toBe(temoin.sl);
   });
 
-  it("CÂBLAGE — resolveFocus : même morsure sur le DR de Focalisation", () => {
+  it("CÂBLAGE — focusDROf : même morsure sur le DR de Focalisation", () => {
     const hyshW = wizard('lumiere');
     const metalW = wizard('metal');
-    const temoin = resolveFocus(metalW, metalSpell, seq([21]), 'intermediaire', false, undefined, undefined, undefined, CATALOGUE);
-    const hysh = resolveFocus(hyshW, hyshSpell, seq([21]), 'intermediaire', false, undefined, undefined, undefined, CATALOGUE);
+    const temoin = focusDROf(metalW, metalSpell, jet21(metalW, metalSpell), false, {}, {}, CATALOGUE);
+    const hysh = focusDROf(hyshW, hyshSpell, jet21(hyshW, hyshSpell), false, {}, {}, CATALOGUE);
     expect(temoin.dr).toBeGreaterThan(0);
     expect(hysh.dr).toBe(temoin.dr - 1);
-    const assiste = resolveFocus(hyshW, hyshSpell, seq([21]), 'intermediaire', false, 0, { circumstances: ['assistance-chantee'] }, undefined, CATALOGUE);
+    const assiste = focusDROf(hyshW, hyshSpell, jet21(hyshW, hyshSpell), false, { circumstances: ['assistance-chantee'] }, {}, CATALOGUE);
     expect(assiste.dr).toBe(temoin.dr);
   });
 

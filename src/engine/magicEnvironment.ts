@@ -8,7 +8,7 @@
  * `magie-vdm-environnementale` (`policy.ts`, groupe Magie) — désactivée, `environmentTestDR` rend 0
  * et le comportement du moteur est strictement celui du Livre de base.
  *
- * Consommateurs : `resolveCasting` / `castLandProbability` / `resolveFocus` (`engine/magic.ts`).
+ * Consommateurs : `resolveCasting` / `castLandProbability` / `focusDROf` (`engine/magic.ts`).
  * Le CONTEXTE (`MagicEnvironment`) est fourni par l'appelant, comme `WindContext` : le moteur pur ne
  * connaît ni la scène ni le calendrier.
  */

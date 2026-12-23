@@ -473,8 +473,8 @@ describe('le journal rédige une incantation et une Focalisation (#4574)', () =>
 
 describe('le journal rédige le Round d’un Test étendu, par son test et sa phase (#6921 ; LDB 12 l.174 ; CRB 076 l.113)', () => {
   const porteur = fixtureText('Ada');
-  const [arbalete, gobelin, kurt, dome, dague, pierre, serrure, debris, remous, rats, cartes, mouette] = [
-    'Arbalète', 'Gobelin', 'Kurt', 'Dôme', 'Dague', 'Pierre', 'Serrure', 'Débris', 'Remous', 'Rats', 'Cartes', 'La Mouette',
+  const [arbalete, gobelin, kurt, dome, dague, serrure, debris, remous, rats, cartes, mouette] = [
+    'Arbalète', 'Gobelin', 'Kurt', 'Dôme', 'Dague', 'Serrure', 'Débris', 'Remous', 'Rats', 'Cartes', 'La Mouette',
   ].map((nom) => fixtureText(nom));
 
   it('chaque phase de chaque test a sa phrase, et la rupture est au ton de l’échec', () => {
@@ -499,9 +499,6 @@ describe('le journal rédige le Round d’un Test étendu, par son test et sa ph
       [{ sorte: 'etendu', test: 'ouvrage', porteur, objet: dague, cumul: 3, cible: 5 }, 'Ada avance son ouvrage : 3/5 DR (Dague).', 'neutre'],
       [{ sorte: 'etendu', test: 'ouvrage', porteur, objet: dague, cumul: 5, cible: 5 }, 'Ada avance son ouvrage : 5/5 DR (Dague).', 'neutre'],
       [{ sorte: 'etendu', test: 'ouvrage', porteur, objet: dague, cumul: 0, cible: 5, echoue: true }, 'Ada rate son ouvrage (Dague) : le travail repart de zéro.', 'echec'],
-      [{ sorte: 'etendu', test: 'rituel', porteur, objet: pierre, cumul: 2, cible: 4 }, 'Ada focalise Pierre : 2/4 DR.', 'neutre'],
-      [{ sorte: 'etendu', test: 'rituel', porteur, objet: pierre, cumul: 4, cible: 4 }, 'Ada achève le Rituel Pierre !', 'neutre'],
-      [{ sorte: 'etendu', test: 'rituel', porteur, objet: pierre, cumul: 0, cible: 4, echoue: true }, 'Ada rate le Rituel Pierre : la Focalisation repart de zéro.', 'echec'],
       [{ sorte: 'etendu', test: 'scene', objet: serrure, cumul: 2, cible: 6 }, 'Serrure : DR cumulé 2 / 6.', 'neutre'],
       [{ sorte: 'etendu', test: 'scene', objet: serrure, cumul: 7, cible: 6 }, 'Serrure : réussi (DR cumulé 7 / 6).', 'neutre'],
       [{ sorte: 'etendu', test: 'scene', objet: serrure, cumul: 3, cible: 6, echoue: true }, 'Serrure : échoué (DR cumulé 3 / 6).', 'echec'],

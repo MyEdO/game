@@ -375,8 +375,6 @@ const ECHANTILLON: { [M in MotifRedige]: readonly [Omit<RefusDuMotif<M>, 'motif'
   artefactSansCeGroupe: [{ objet: { id: 'anneau-de-protection' } }],
   orderInShops: [{ objet: DAGUE, disponibilite: 'commune' }],
   rituelNoFormula: [{ sort: { id: 'drain' } }],
-  rituelNonAppris: [{ sort: { id: 'drain' } }],
-  rituelAlreadyStarted: [{ qui: HILDA, sort: { id: 'drain' } }],
   composantTropCher: [{ sort: { id: 'drain' }, cout: { gold: 1, silver: 2, brass: 3 } }],
   ecartDeTailleImpayable: [{ objet: DAGUE, cout: { gold: 1, silver: 2, brass: 3 } }],
   ecartDeTailleIrremboursable: [{ objet: DAGUE, cout: { gold: 1, silver: 2, brass: 3 } }],

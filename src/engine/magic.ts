@@ -1373,43 +1373,12 @@ export function drDuJetDeFocalisation(caster: Combatant, spell: SpellLike, jet: 
 }
 
 /** Le jet naturel de Focalisation `jet` après ses modificateurs propres (`withCastTestDRMods`), dont l'issue est celle du
- *  Test, et le DR qu'il ajoute (`drDuJetDeFocalisation`). Source de `resolveFocus` et de
+ *  Test, et le DR qu'il ajoute (`drDuJetDeFocalisation`). Source de
  *  `roundsDeFocalisationAttendus` (`noyau/progresEtendu.ts`). LDB 46 l.130 ;
  *  CRB 024 l.43-46, l.63 */
 export function focusDROf(caster: Combatant, spell: SpellLike, jet: TestResult, atSea: boolean, windCtx: WindContext, env: MagicEnvironment, cat: Catalogue): { adj: TestResult; dr: number; malepierreConsumed: number } {
   const adj = withCastTestDRMods(caster, 'focalisation', jet, { spell, sea: { atSea }, wind: windCtx, env }, cat);
   return { adj, ...drDuJetDeFocalisation(caster, spell, { success: adj.success, sl: adj.sl }, atSea, cat) };
-}
-
-/** Un Round de Test étendu de Focalisation (FM + spécialisation PAR VENT — le
- *  Domaine du sort exige la Focalisation correspondante, LDB 46 l.128-132).
- *  `atSea` = Magie des mers (MDG 02 l.178-186, `DomainData.seaModifier`) : contexte navigation
- *  fourni par l'appelant (état — hors du moteur pur). */
-export function resolveFocus(
-  caster: Combatant,
-  spell: SpellLike,
-  rng: RNG,
-  difficulty: Difficulty = DIFFICULTE_PAR_DEFAUT,
-  atSea = false,
-  /** Vents Tourbillonnants (LDB 46 l.179-190, option `vents-tourbillonnants`) : modificateur de la
-   *  force des Vents CE Round, calculé par l'ÉTAT (`windsMagicModOf`, hors du moteur pur). */
-  extraMod = 0,
-  /** Rubrique de VENT du Domaine (`VDM 04 l.48-56` et ses 7 homologues) : circonstances du monde
-   *  courant, fournies par l'appelant (état). */
-  windCtx: WindContext = {},
-  /** Magie ENVIRONNEMENTALE (`VDM 14`, option `magie-vdm-environnementale`) : état magique du LIEU,
-   *  fourni par l'appelant (état). */
-  env: MagicEnvironment = {},
-  cat: Catalogue = catalogueDuProcessus(),
-): FocusResult {
-  const skill = focalisationTestee(caster, spell);
-  if (skill == null) {
-    return { dr: 0, success: false, isCritical: false, isFumble: false, roll: 0 };
-  }
-  const value = focalisationValue(caster, skill, cat) + extraMod;
-  const jet = rollTest({ porteur: caster.id, teste: { skill } }, value, difficulty, rng, 0, getTestPolicy(cat));
-  const { adj, dr, malepierreConsumed } = focusDROf(caster, spell, jet, atSea, windCtx, env, cat);
-  return { dr, success: adj.success, ...critiqueEtMaladresseDeFocalisation(adj, spell, atSea, cat), roll: jet.roll, ...cibleMesuree(jet), sl: adj.sl, ...(malepierreConsumed ? { malepierreConsumed } : {}) };
 }
 
 /** Critique et Maladresse d'un jet de Focalisation : LDB 46 l.136, l.140 ; MDG 02 l.180 ; sous
@@ -1516,7 +1485,7 @@ export function malepierreItemOf(c: Combatant): ItemInstance | undefined {
  *  objet porté, ou tous épuisés). Option `magie-vdm-incantation` ACTIVE : réserve comptée en NI
  *  (`ItemInstance.niReserve`, à défaut sa réserve initiale `ItemInstance.niPerGram` — `VDM 02 l.165`,
  *  `1 g = 20 NI`). Option INACTIVE (Livre de base seul, `LDB 46 l.173`) : `Infinity` tant qu'un
- *  objet est porté. Lue par `resolveCasting`/`resolveFocus` (point de lecture UNIQUE du bonus). */
+ *  objet est porté. Lue par `resolveCasting`/`drDuJetDeFocalisation` (point de lecture UNIQUE du bonus). */
 export function malepierreReserveOf(c: Combatant, cat: Catalogue = catalogueDuProcessus()): number {
   const it = malepierreItemOf(c);
   if (!it) return 0;

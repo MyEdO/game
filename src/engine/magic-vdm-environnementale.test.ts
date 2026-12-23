@@ -13,9 +13,11 @@ import {
   findArcanePhenomenonById, findSaturationLevelById, type ArcaneData, type ArcanePhenomenon,
   type PhenomenonTest, type PhenomenonTestMod, type SaturationLevel,
 } from '../data/schemas/catalogue/arcanePhenomena';
-import { resolveCasting, resolveFocus, castLandProbability } from './magic';
+import { resolveCasting, focusDROf, focusValueOf, castLandProbability } from './magic';
 import type { Combatant } from './types';
 import { makeRNG } from './dice';
+import { evaluateTest, cibleDuTest } from './tests';
+import { getTestPolicy } from './testPolicy';
 import { blessuresSurLeProfil, blessuresDeBase } from './combattantDeTest.testkit';
 import { catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { LIVRE_D_INCANTATION } from './catalogueIncantation.testkit';
@@ -294,10 +296,10 @@ describe('sites arcaniques nommés (folios 200-204)', () => {
 });
 
 /**
- * CÂBLAGE réel : le delta ne vaut que s'il atteint `resolveCasting` / `resolveFocus`. Le jet est
+ * CÂBLAGE réel : le delta ne vaut que s'il atteint `resolveCasting` / `focusDROf`. Le jet est
  * figé (RNG déterministe), seul le contexte de lieu change — la preuve est le DELTA de DR.
  */
-describe('câblage — resolveCasting / castLandProbability / resolveFocus lisent le lieu', () => {
+describe('câblage — resolveCasting / castLandProbability / focusDROf lisent le lieu', () => {
 
   const mk = (p: Partial<Combatant> = {}): Combatant =>
     (blessuresSurLeProfil({
@@ -331,10 +333,10 @@ describe('câblage — resolveCasting / castLandProbability / resolveFocus lisen
     expect(castLandProbability(mk(), spellNI, { env: lieu }, ON)).toBeGreaterThan(castLandProbability(mk(), spellNI, {}, ON));
   });
 
-  it('resolveFocus : le lieu entre dans le DR de Focalisation', () => {
-    const sansLieu = resolveFocus(mk(), feu, makeRNG(7), undefined, undefined, undefined, undefined, undefined, ON);
-    const avecLieu = resolveFocus(mk(), feu, makeRNG(7), 'intermediaire', false, 0, {}, lieu, ON);
-    expect(avecLieu.roll).toBe(sansLieu.roll);
+  it('focusDROf : le lieu entre dans le DR de Focalisation', () => {
+    const jet = evaluateTest(23, cibleDuTest(focusValueOf(mk(), feu, ON)!, undefined, 0, getTestPolicy(ON)), undefined, undefined, ON);
+    const sansLieu = focusDROf(mk(), feu, jet, false, {}, {}, ON);
+    const avecLieu = focusDROf(mk(), feu, jet, false, {}, lieu, ON);
     expect(avecLieu.dr - sansLieu.dr).toBe(1);
   });
 });

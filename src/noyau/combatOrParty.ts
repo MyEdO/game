@@ -53,7 +53,7 @@ export function touchActors(state: Jeu): PatchDeFlux {
 }
 
 /**
- * Contexte « Magie des mers » (MDG 02 l.178-186, `DomainData.seaModifier`) pour `resolveFocus`/
+ * Contexte « Magie des mers » (MDG 02 l.178-186, `DomainData.seaModifier`) pour `drDuJetDeFocalisation`/
  * `resolveCasting` : en mer = en VOYAGE maritime (`travelPlan.mode === 'mer'`) OU en COMBAT
  * d'abordage sur le NAVIRE DE CAMPAGNE (sa coque est un combattant du combat
  * en cours — même détection que la persistance de coque en fin de combat, `combatFlow.ts`

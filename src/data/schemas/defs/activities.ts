@@ -106,7 +106,7 @@ const activityResolverSchema = z.enum([
   // Interlude — socle (LDB 23, ACE Annexe I)
   'income', 'craftExtended', 'learnTalent', 'identify', 'entrainement', 'mecenat',
   // Interlude — bespoke
-  'ritualFocus', 'masterWeapon', 'identifyByResearch', 'memorizeDiscount', 'combatTraining',
+  'masterWeapon', 'identifyByResearch', 'memorizeDiscount', 'combatTraining',
   'punchausen', 'knowledgeResearch', 'reputation', 'wrathOfTheGods', 'dissensionScout',
   'dissensionEmeute', 'invention', 'dressageAnimal',
   // Interlude — Activités que joue un verbe hors du catalogue (CRB 048)

@@ -2,12 +2,13 @@ import { elanFixe } from '../engine/elan.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, catalogueDuJeu5e, type Banc } from './banc.testkit';
 import {
-  resolveCasting, resolveFocus, castingValue, castLandProbability,
+  resolveCasting, focusDROf, focusValueOf, castingValue, castLandProbability,
   castTestDRModsInconditionnels, castTestDRModsSurReussite, incantationArcane, drDuJetDeFocalisation,
 } from '../engine/magic';
 import type { SpellLike } from '../engine/magic';
 import { reglerLaPartie, retablirLaPartie } from './reglesDeLaPartie.testkit';
 import { evaluateTest, cibleDuTest, estJete } from '../engine/tests';
+import { getTestPolicy } from '../engine/testPolicy';
 import { setDesFixes } from '../engine/fixedDie';
 import { findSpellById } from '../data/index';
 import type { Combatant } from '../engine/types';
@@ -251,6 +252,14 @@ const focusOf = (hero: Combatant) => {
   return { roll: r.roll, success: r.success, dr: drDuJetDeFocalisation(hero, findSpellById(FOCUS_SPELL)!, r, false).dr };
 };
 
+/** L'issue du jet de Focalisation de `hero` au dé `de`, modificateurs propres compris (`focusDROf`). LDB 46 l.130 ; CRB 024 l.58-63 */
+const focusNaturel = (hero: Combatant, de: number) => {
+  const { catalogue: cat } = banc.getState();
+  const spell = findSpellById(FOCUS_SPELL)!;
+  const { adj, dr } = focusDROf(hero, spell, evaluateTest(de, cibleDuTest(focusValueOf(hero, spell, cat)!, undefined, 0, getTestPolicy(cat)), undefined, undefined, cat), false, {}, {}, cat);
+  return { success: adj.success, dr };
+};
+
 describe('Focalisation — trois voies, même DR à dé égal (#948)', () => {
   for (const pa of PAS) {
     it(`PA ${pa} : dé naturel === dé saisi === Résilience`, () => {
@@ -258,7 +267,7 @@ describe('Focalisation — trois voies, même DR à dé égal (#948)', () => {
       poser(hero);
       setDesFixes(true);
       // Voie 1 — jet NATUREL du moteur, dé 01.
-      const naturel = resolveFocus(hero, findSpellById(FOCUS_SPELL)!, RNG_DE).dr;
+      const naturel = focusNaturel(hero, DE).dr;
 
       // Voie 2 — dé SAISI (option « Dés fixés »).
       const id = openFocus(hero);
@@ -278,7 +287,7 @@ describe('Focalisation — trois voies, même DR à dé égal (#948)', () => {
   }
 
   it('l’armure fait bien BOUGER le DR de Focalisation (contrôle positif de la mesure)', () => {
-    const drDe = (pa: number) => resolveFocus(focalisateur(pa), findSpellById(FOCUS_SPELL)!, RNG_DE).dr;
+    const drDe = (pa: number) => focusNaturel(focalisateur(pa), DE).dr;
     expect(drDe(0) - drDe(2), 'armure inerte en Focalisation : les deux PA ne se distinguent pas (LDB 46 l.150)').toBe(2);
   });
 });
@@ -363,9 +372,8 @@ describe('cœur 5e — les voies rendent le même DR à dé égal (CRB 024 l.58-
 
   it('Focalisation : naturel === saisi === Résilience', () => {
     const hero = { ...(focalisateur(1) as unknown as Record<string, unknown>), talents: [{ talentId: 'harmonisation-aethyrique', times: 2 }] } as unknown as Combatant;
-    const spell = findSpellById(FOCUS_SPELL)!;
-    const naturel = resolveFocus(hero, spell, deFixe(DE_FOC));
-    expect(resolveFocus({ ...hero, items: [] }, spell, deFixe(DE_FOC)).dr, 'prémisse : le dé réussit sans armure').toBeGreaterThan(0);
+    const naturel = focusNaturel(hero, DE_FOC);
+    expect(focusNaturel({ ...hero, items: [] }, DE_FOC).dr, 'prémisse : le dé réussit sans armure').toBeGreaterThan(0);
     expect(naturel.dr, 'jet naturel : le Talent a sauvé un jet que l’armure fait échouer').toBe(0);
 
     banc.getState().jetImposerLeResultat('cascade', DE_FOC, openFocus(hero));
@@ -375,6 +383,6 @@ describe('cœur 5e — les voies rendent le même DR à dé égal (CRB 024 l.58-
 
     banc.getState().jetForcerLaReussite('cascade', openFocus(hero));
     const resil = focusOf(hero);
-    expect(resil.dr, `Résilience (dé ${resil.roll}) : DR autre que le jet naturel`).toBe(resolveFocus(hero, spell, deFixe(resil.roll)).dr);
+    expect(resil.dr, `Résilience (dé ${resil.roll}) : DR autre que le jet naturel`).toBe(focusNaturel(hero, resil.roll).dr);
   });
 });
