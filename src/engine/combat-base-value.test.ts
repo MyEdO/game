@@ -1,7 +1,8 @@
 import { describe, it, expect } from 'vitest';
 import { elanFixe } from './elan.testkit';
 import { combatBaseValue, combatValueMods, combatValue, defenseBaseValue, defenseValueMods, defenseValueModParts, defenseValue, combineMods } from './combat';
-import { traumaAvecConvalescence, dechirureFractureFicheId, avecSequelles } from './trauma';
+import { dechirureFractureFicheId, avecSequelles } from './trauma';
+import { traumaAuxDes } from './trauma.testkit';
 import { skillBaseValue } from './skills';
 import { COND } from './conditions';
 import type { Characteristics, Combatant, ItemInstance, Weapon } from './types';
@@ -119,7 +120,7 @@ describe('defenseBaseValue / defenseValueMods — Esquive, Parade, substitution 
   });
 
   it('Esquive : Déchirure musculaire majeure de jambe en ligne nommée, sommée à l’Agilité d’Encombrement (LDB 14 l.95, #1827)', () => {
-    const jambe = traumaAvecConvalescence(dechirureFractureFicheId('dechirure', 'majeur', 'jambeD'), { be: 3, d10: 5 }, 'jambeD', cat);
+    const jambe = traumaAuxDes(dechirureFractureFicheId('dechirure', 'majeur', 'jambeD'), { be: 3, d10: 5 }, 'jambeD', cat);
     const c = hero({ enc: 14, traumas: avecSequelles([], [jambe]) });
     const parts = defenseValueModParts(c, 'esquive', undefined, cat);
     expect(parts.map((l) => [l.label, l.value])).toEqual([[jambe.label, -20]]);

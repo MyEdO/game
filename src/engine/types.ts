@@ -1090,6 +1090,9 @@ export interface Trauma {
   /** Jours de convalescence restants (LDB 18 : déchirure 30−BE, fracture 30+1d10…). Décompté au repos ;
    *  à 0 le trauma (et ses pénalités) disparaît. Absent = trauma permanent (pas de décompte). */
   recoveryDays?: number;
+  /** Le dé de jours que la porte doit à la séquelle, et l'échéance qu'il écrit (`echeanceTombee`) : sa convalescence, ou la
+   *  perte de son membre. LDB 18 l.180, l.202 */
+  joursDus?: { echeance: 'convalescence' | 'perteDuMembre'; de: import('./dice').DiceSpec };
   /** Durée totale de convalescence (à la création) — seuils : mi-durée d'une déchirure majeure (downgrade
    *  −20→−10, l.231), fenêtre de pose d'une semaine d'une fracture (l.204). */
   recoveryTotal?: number;

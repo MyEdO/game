@@ -1218,14 +1218,14 @@ export function lacherLaTenue(
 }
 
 /** La retenue que `c` vient de recevoir (absente d'`avant`) dure tant que dure sa `cause`, et au moins autant que les
- *  effets en Rounds posés avec elle. AA 08 l.236 */
+ *  effets en Rounds posés avec elle (`applyOps`, `OpsCtx.causeDeRetenue`). AA 08 l.236 */
 export function lierLaRetenue(
   c: Combatant,
-  avant: readonly ActiveEffect[],
+  avant: ReadonlySet<ActiveEffect>,
   cause: NonNullable<ActiveEffect['tantQue']>,
-  cat: Catalogue = catalogueDuProcessus(),
+  cat: Catalogue,
 ): void {
-  const neufs = (c.activeEffects ?? []).filter((e) => !avant.includes(e));
+  const neufs = (c.activeEffects ?? []).filter((e) => !avant.has(e));
   const retenue = neufs.find((e) => estUneRetenue(e, cat));
   if (retenue?.duration.scale !== 'rounds') return;
   if (!('sequelles' in cause) || cause.sequelles.length) retenue.tantQue = cause;

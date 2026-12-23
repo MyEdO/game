@@ -15,12 +15,13 @@ import { jouerUnReglage } from '../hote/reglages';
 import { bourseOf } from '../engine/bourse';
 import type { Combatant } from '../engine/types';
 import { availableHealModes } from '../engine/healing';
-import { traumaAvecConvalescence, dechirureFractureFicheId, avecSequelles, type Convalescence } from '../engine/trauma';
+import { dechirureFractureFicheId, avecSequelles } from '../engine/trauma';
+import { traumaAuxDes, type Convalescence } from '../engine/trauma.testkit';
 import type { HitLocation } from '../engine/types';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
-const tk = (k: 'dechirure' | 'fracture', s: 'mineur' | 'majeur', loc: HitLocation, convalescence: Convalescence = { be: 3, d10: 5 }) => traumaAvecConvalescence(dechirureFractureFicheId(k, s, loc), convalescence, loc);
+const tk = (k: 'dechirure' | 'fracture', s: 'mineur' | 'majeur', loc: HitLocation, convalescence: Convalescence = { be: 3, d10: 5 }) => traumaAuxDes(dechirureFractureFicheId(k, s, loc), convalescence, loc);
 import { resetRule } from '../engine/policy';
 import { blessuresDeBase, blessuresSurLeProfil } from '../engine/combattantDeTest.testkit';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';

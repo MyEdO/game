@@ -97,6 +97,8 @@ import {
   contreSortAttendu,
   hoteDIncantation,
   pousserLeContreSort,
+  deDeLaDureeDu,
+  pousserLeDeDeLaDuree,
   openCastOppositionStep,
   capaciteDeCibles,
   castExtraTargets,
@@ -3184,6 +3186,16 @@ export function cloturesDuCombat(get: Get, set: Set) {
         sortirDeLHote(get, set, { pendingCast: { ...pc, counterspellRouted: true } }, () => {
           pousserLeContreSort(get, set, candidats);
           pushHost(get, set, (index) => hoteDIncantation(get, caster, `incantation-${caster.id}-${index}`));
+        });
+        return;
+      }
+      // Dé dû à la durée d'un Sort qui aboutit : l'hôte cède la main comme au Contre-sort, le jet figé. VDM 05 l.302
+      const lanceur = garanti(actorIn(get(), pc.casterId), pc.casterId, 'lanceur');
+      const joue = garanti(effectiveSpellOf(pc, lanceur, get().catalogue), pc.spellId, 'sort');
+      if (castAfterCrit(lance, pc.critChoice) && deDeLaDureeDu(joue)) {
+        sortirDeLHote(get, set, { pendingCast: { ...pc, counterspellRouted: true } }, () => {
+          pousserLeDeDeLaDuree(set, lanceur, joue);
+          pushHost(get, set, (index) => hoteDIncantation(get, lanceur, `incantation-${lanceur.id}-${index}`));
         });
         return;
       }

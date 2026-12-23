@@ -132,6 +132,7 @@ export const fr = {
   'touche.ethere': '{attaquant} touche {cible}… mais le coup passe au travers (seules les attaques magiques la blessent).',
   // La ligne du Contre-sort (contexte `contreSort`, `redigerLEntree`, `hote/journal.ts`). LDB 46 l.156.
   'contreSort.trace': 'Contre-sort de {name}',
+  'sort.dureeDuSort': 'Durée de {sort}',
   'contreSort.dissipe': 'le Sort est DISSIPÉ',
   'contreSort.insuffisant': "insuffisant — l'incantation se résout à DR {dr}",
   // La ligne d'Incantation et de Focalisation (entrées `incantation` et `focalisation`, `redigerLEntree`, `hote/journal.ts`).
@@ -2262,6 +2263,7 @@ export const fr = {
   'op.chute.deHauteur.sansTable': 'Hauteur de chute',
   'op.chute.deDegats': 'Dégâts de chute',
   'op.blessures.deLocalisation': 'Localisation touchée',
+  'op.membreVise.de': 'Bras touché (1 : principal, 2 : secondaire)',
   'op.desarmement.deMain': 'Main désarmée (1 : principale, 2 : secondaire)',
   'op.tirageDeDivinite.de': 'Dieu tiré',
   'op.parChance.de': 'Chance de {chance} %',
@@ -2281,6 +2283,7 @@ export const fr = {
   'op.poussee.de': 'Distance de la poussée',
   'op.don.deNombre': 'Nombre d’objets reçus',
   'op.argent.de': 'Somme en jeu',
+  'op.tirage.de': 'Tirage de l’effet',
   'op.quantite.de': 'Ampleur de l’effet',
   'op.invocation.deNombre': 'Nombre de créatures invoquées',
   'op.zone.deDuree': 'Durée de la zone',
@@ -2512,7 +2515,8 @@ export const fr = {
   'eff.chuteDeLaCible': '{name} — chute de {m} m.',
   'eff.titreDeMaladie': 'Maladie — {disease}',
   'eff.titreDeCritique': 'Blessure Critique',
-  'eff.deDeConvalescence': 'Durée de convalescence',
+  'eff.deDEcheance.convalescence': 'Durée de convalescence',
+  'eff.deDEcheance.perteDuMembre': 'Délai avant la perte du membre',
   'eff.psychologieSocialeEnvers': '{mods} envers {groupes}',
   'eff.titreDAmbition': 'Ambition anéantie',
   'eff.ambitionLabel': 'Ambition anéantie ({skill})',
@@ -4787,6 +4791,7 @@ export const fr = {
   // s'affiche au Compendium et sur la fiche, pas au journal.
   'spellFmt.bonusOf': '(Bonus de {char})',
   'spellFmt.charOf': '({char})',
+  'spellFmt.parPoint': '{n} × {de}',
   'spellFmt.m': 'mètre',
   'spellFmt.ms': 'mètres',
   'spellFmt.km': 'kilomètre',

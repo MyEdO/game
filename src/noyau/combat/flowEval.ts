@@ -63,7 +63,7 @@ function vueDeLaCible(vue: ActorView | undefined, blessuresRecues: number | unde
 export function runPureFlowLines(target: Combatant, caster: Combatant | undefined, flow: Flow, ctx: OpsCtx, monde?: () => ConditionCtx['monde']): EntreeDuJournal[] {
   const catalogue = catalogueDu(ctx);
   const contexte = ctx.catalogue == null ? { ...ctx, catalogue } : ctx;
-  if (flowHasOpADe(flow, catalogue)) throw new Error('runPureFlowLines: une op à DÉ ouvre sa magnitude à la porte — utiliser applyLeafOps/runCombatFlow.');
+  if (flowHasOpADe(flow)) throw new Error('runPureFlowLines: une op à DÉ ouvre sa magnitude à la porte — utiliser applyLeafOps/runCombatFlow.');
   const lines: EntreeDuJournal[] = [];
   return executerFlow<Effect, EntreeDuJournal[]>(flow, {
     // Condition `compare` : `target` = la cible du sous-Flow, `caster` = le lanceur/porteur.

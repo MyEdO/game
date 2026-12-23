@@ -39,7 +39,6 @@ import {
   WORLD_STEP_OWNER,
   type ObjetEnJeu,
   type PorteurDuFlow,
-  type TraumaInflige,
 } from './pendings';
 import { entiteInterlocutrice, ouvrirDialogue } from './dialogue';
 import { revealToStep } from './revealStep';
@@ -227,7 +226,7 @@ import { refusDOuvrirLaCarte } from './travelFlow';
 import { refusDAmorcerLaBataille } from './massBattleFlow';
 import { porteUneAura, refusDeLaBoutique, refusDuMarchand } from './merchantFlow';
 import { refusDeLaDesignation } from './campagne';
-import { deDeConvalescence, traumaAvecConvalescence, poserLesSequelles } from '../engine/trauma';
+import { echeanceTombee, traumaAvecConvalescence, poserLesSequelles } from '../engine/trauma';
 import { MINUTES_PER_DAY, ancreDePhase, dayIndex, minutesUntilNext, scheduleAt } from '../engine/clock';
 import { TIME_COST } from '../engine/timeCost';
 import { feedFromMeal, embarquerDesVivres, rationsDuVivre, retirerDuVivre, type Besoin } from '../engine/provisions';
@@ -907,9 +906,7 @@ export function applyLeafOps(get: Get, set: SetFn, visee: Combatant, feuille: Ef
   // avant que quoi que ce soit ne s'applique — une étape à dé nu par dé, appendue à la séquence en vol,
   // affichable/lançable/posable comme un Critique. La feuille s'applique à la RÉSOLUTION du dernier dé
   // (`operationsDe`), avec les valeurs tombées. Aucune demande ⇒ chemin inchangé, au même point du rng.
-  const demandes = demandesDeDes(rest, c, ctx);
-  if (demandes.length) {
-    ouvrirDesDOps(get, set, c, rest, ctx, demandes[0]);
+  if (ouvrirLesDes(get, set, c, rest, ctx)) {
     if (lignes.length) journaliser(get, set, lignes, 'etat', { actorId: c.id });
     return MAIN_RENDUE;
   }
@@ -1182,6 +1179,15 @@ export function ctxRepris(get: Get, set: SetFn, porte: OpsCtxPorte): OpsCtx | nu
   };
 }
 
+/** CANAL op → applier (#1508) : les dés que les ops DEMANDENT sur `cible` (`demandesDeDes`) passent par la porte avant que quoi que ce
+ *  soit ne s'applique — une étape à dé nu par dé, appendue à la séquence en vol. Les ops s'appliquent à la RÉSOLUTION du
+ *  dernier (`operationsDe`). Rend si un dé s'est ouvert : l'appelant confie alors sa suite (`confierLaSuite`). */
+export function ouvrirLesDes(get: Get, set: SetFn, cible: Combatant, ops: GameOp[], ctx: OpsCtx): boolean {
+  const [premiere] = demandesDeDes(ops, cible, ctx);
+  if (premiere) ouvrirDesDOps(get, set, cible, ops, ctx, premiere);
+  return !!premiere;
+}
+
 /** Joue la chute de `cible` sur `metres`, son Test joué ou sans objet, par l'op `fall`, foyer unique de la règle, `de` : le dé de Dégâts tombé. */
 function jouerLaChute(get: Get, set: SetFn, cible: Combatant, metres: number, de?: number): EntreeDuJournal[] {
   const { forgerUnId, gameTime, catalogue } = get();
@@ -1237,11 +1243,11 @@ export function ouvrirLesDegatsDeChute(get: Get, set: SetFn, cible: Combatant, m
   }, revealPurpose('sequence', false));
 }
 
-/** Pose sur `cible` la séquelle `inflige`, `d10` son dé de convalescence tombé, et compte sa Blessure critique ; rend les
- *  faits de la pose. LDB 18 l.202, l.222, l.233-286 */
-function infligerLeTrauma(get: Get, set: SetFn, cible: Combatant, { trauma, location }: TraumaInflige, d10?: number): Applique {
+/** Pose sur `cible` la séquelle que la scène inflige et compte sa Blessure critique, le dé de son échéance ouvert à la porte ;
+ *  rend les faits de la pose. LDB 18 l.202, l.222, l.233-286 */
+function infligerLeTrauma(get: Get, set: SetFn, cible: Combatant, { trauma, location }: Extract<Effect, { type: 'inflictTrauma' }>): Applique {
   const cat = get().catalogue;
-  const sequelle = traumaAvecConvalescence(trauma.id, { be: bonusDe(cible, 'endurance', undefined, cat), d10 }, location, cat);
+  const sequelle = traumaAvecConvalescence(trauma.id, bonusDe(cible, 'endurance', undefined, cat), location, cat);
   let faits: Applique = [];
   set((s: Jeu) => ecrireActeur(s, cible.id, (h) => {
     const blesse = { ...h, criticalWounds: (h.criticalWounds ?? 0) + 1 };
@@ -1249,6 +1255,23 @@ function infligerLeTrauma(get: Get, set: SetFn, cible: Combatant, { trauma, loca
     return blesse;
   }));
   return faits;
+}
+
+/** OUVRE à la porte le dé de l'échéance due à chacune des séquelles que `cible` porte depuis le rang `depuis` (`Trauma.joursDus`).
+ *  LDB 18 l.180, l.202 */
+export function ouvrirLesEcheances(set: SetFn, cible: Combatant, depuis: number): void {
+  for (const { uid, joursDus } of (cible.traumas ?? []).slice(depuis)) {
+    if (joursDus) pushDie(set, {
+      id: `echeance-${uid}`,
+      kind: 'echeanceDe',
+      label: t(`eff.deDEcheance.${joursDus.echeance}`),
+      icon: 'journal/critique',
+      spec: joursDus.de,
+      unite: 'jours',
+      actorId: cible.id,
+      meta: { differeLaSuite: true, sequelleUid: uid },
+    }, revealPurpose('sequence', false));
+  }
 }
 
 // ---------------------------------------------------------------------------
@@ -3192,22 +3215,11 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
     apply: (e, env) => {
       const cible = env.hero(e.heroId);
       if (!cible) return;
-      const inflige: TraumaInflige = { trauma: e.trauma, location: e.location };
-      const de = deDeConvalescence(e.trauma.id, env.get().catalogue);
-      if (de) {
-        return pushDie(env.set, {
-          id: `convalescence-${cible.id}`,
-          kind: 'convalescenceDe',
-          label: t('eff.deDeConvalescence'),
-          icon: 'journal/critique',
-          spec: de,
-          actorId: cible.id,
-          meta: { differeLaSuite: true, traumaInflige: inflige },
-        }, revealPurpose('sequence', false));
-      }
-      const faits = infligerLeTrauma(env.get, env.set, cible, inflige);
+      const depuis = cible.traumas?.length ?? 0;
+      const faits = infligerLeTrauma(env.get, env.set, cible, e);
       faits.forEach((f) => env.get().ecrireAuJournal(f, env.porteurId));
       env.pushReveal({ kind: 'effet', title: t('eff.titreDeCritique'), lines: faits, subjectId: cible.id });
+      ouvrirLesEcheances(env.set, garanti(actorIn(env.get(), cible.id), cible.id, 'blessé'), depuis);
     },
   },
   inflictNightmares: {
@@ -3968,7 +3980,7 @@ function ouvrirLaRecolte(get: Get, set: SetFn, porteurId: string, r: EtatDeRecol
 }
 
 /** Les genres d'étape que ce module déclare (table `appliers`). */
-export const GENRES_D_ETAPE = [...WATER_EXPOSURE_KINDS, MALADIE_DE_L_EAU, RECOLTE, CHASSE, 'operationsDe', 'operationsDuMondeDe', 'valeurLieeDe', 'possessionDe', 'choixDOp', 'chuteDe', CHUTE_RATTRAPEE, 'convalescenceDe', 'choixDeFlux', 'testDeChacun', 'testOppose', 'volontaireDeFlux', MALADIE_DE_L_EQUIPAGE] as const;
+export const GENRES_D_ETAPE = [...WATER_EXPOSURE_KINDS, MALADIE_DE_L_EAU, RECOLTE, CHASSE, 'operationsDe', 'operationsDuMondeDe', 'valeurLieeDe', 'possessionDe', 'choixDOp', 'chuteDe', CHUTE_RATTRAPEE, 'echeanceDe', 'choixDeFlux', 'testDeChacun', 'testOppose', 'volontaireDeFlux', MALADIE_DE_L_EQUIPAGE] as const;
 
 /** Les genres d'étape que ce module produit SANS applier : l'hôte ou le jet les traite (`GenreHote`). */
 export const GENRES_HOTES = ['jetDeTestDeScene'] as const;
@@ -4188,11 +4200,16 @@ export const TABLES = {
       set(touchActors(get()));
       return { applique };
     },
-    convalescenceDe: (get, set, step, hero) => {
-      const inflige = step.meta?.traumaInflige;
-      if (!inflige || !step.de?.result) return;
-      if (!hero) return { applique: [entreeDeConsequencePerdue({ libelle: dataLabel(step.label) }, 'cible')] };
-      return { applique: infligerLeTrauma(get, set, hero, inflige, step.de.result.total) };
+    /** APPLIER du dé d'une échéance de séquelle (`ouvrirLesEcheances`). LDB 18 l.180, l.202 */
+    echeanceDe: (_get, set, step, hero) => {
+      const jours = step.de?.result?.total;
+      if (!hero || jours === undefined) return;
+      set((s: Jeu) => ecrireActeur(s, hero.id, (h) => ({ ...h, traumas: h.traumas?.map((x) => {
+        if (x.uid !== step.meta?.sequelleUid || !x.joursDus) return x;
+        const echue = structuredClone(x);
+        echeanceTombee(echue, jours);
+        return echue;
+      }) })));
     },
   } satisfies PartDeTable<'appliers', typeof GENRES_D_ETAPE>,
   clotures: {

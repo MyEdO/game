@@ -22731,17 +22731,11 @@
     "duration": {
       "kind": "clock",
       "value": {
-        "times": {
-          "of": {
-            "charOf": "force-mentale"
-          },
-          "factor": {
-            "dice": {
-              "n": 1,
-              "sides": 10
-            }
-          }
-        }
+        "charOf": "force-mentale"
+      },
+      "de": {
+        "n": 1,
+        "sides": 10
       },
       "unit": "minutes"
     },
@@ -23652,11 +23646,10 @@
     },
     "duration": {
       "kind": "clock",
-      "value": {
-        "dice": {
-          "n": 1,
-          "sides": 10
-        }
+      "value": 1,
+      "de": {
+        "n": 1,
+        "sides": 10
       },
       "unit": "hours"
     },
@@ -36041,11 +36034,10 @@
     },
     "duration": {
       "kind": "clock",
-      "value": {
-        "dice": {
-          "n": 1,
-          "sides": 10
-        }
+      "value": 1,
+      "de": {
+        "n": 1,
+        "sides": 10
       },
       "unit": "hours"
     },
@@ -48335,11 +48327,10 @@
     },
     "duration": {
       "kind": "clock",
-      "value": {
-        "dice": {
-          "n": 1,
-          "sides": 10
-        }
+      "value": 1,
+      "de": {
+        "n": 1,
+        "sides": 10
       },
       "unit": "hours"
     },

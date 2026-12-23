@@ -1209,6 +1209,7 @@ describe('garde SŒUR « dés hors porte » (#1508) — un dé qui tombe hors de
     const moteur = [{ rel: 'src/engine/ops.ts', text: [
       'export function jouer(c, ctx) { return ctx.rng.int(1, 6); }',
       'export function jouerSansDe(c, ctx) { return jouer(c, { ...ctx, rng: RNG_FERME }); }',
+      'export function jouerPuisRendre(c, ctx) { const joue = { ...ctx, rng: RNG_FERME }; jouer(c, joue); ctx.lu = joue.lu; }',
       'export function composer(c, ctx) { return jouer(c, { ...ctx }); }',
     ].join('\n') }];
     expect(engineDiceRollers(moteur)['src/engine/ops.ts']).toEqual(['jouer', 'composer']);

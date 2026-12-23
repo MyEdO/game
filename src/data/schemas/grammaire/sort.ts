@@ -4,7 +4,7 @@
  */
 import { z } from 'zod';
 import { nommerChamps } from './meta';
-import { enumNomme, formulaSchema, formuleSansTirageSchema, maisonSchema } from './valeurs';
+import { diceSpecSchema, enumNomme, formuleAuDRSchema, formuleSansTirageSchema, maisonSchema } from './valeurs';
 import { conditionSchema, executeesDe, mecaniqueDe, refuserLesLecturesDuDR, type Condition } from './mecanique';
 import { listeCle } from './collection-cle';
 import { listeSansCle } from './liste-sans-cle';
@@ -64,11 +64,12 @@ export const spellTargetSchema = z.discriminatedUnion('kind', [
 
 /** Marqueur « + » de fin de Durée. LDB 47 l.311 ; LRCC 23 l.107 */
 const plusDeDuree = { schema: z.literal(true).optional(), libelle: { label: 'Ajout' } };
-/** Durée d'un Sort (`SpellDuration` en dérive, `engine/spellDuration.ts`). */
+/** Durée d'un Sort (`SpellDuration` en dérive, `engine/spellDuration.ts`). `de` : `value` par point du dé, tombé une fois
+ *  par lancer. VDM 05 l.302 */
 export const spellDurationSchema = z.discriminatedUnion('kind', [
   nommerChamps(z.strictObject({ kind: z.literal('instant') }), { kind: { label: 'Type' } }, { label: 'Instantané' }),
-  nommerChamps(z.strictObject({ kind: z.literal('rounds'), value: formulaSchema, plus: plusDeDuree.schema }), { kind: { label: 'Type' }, value: { label: 'Valeur' }, plus: plusDeDuree.libelle }, { label: 'Rounds' }),
-  nommerChamps(z.strictObject({ kind: z.literal('clock'), value: formulaSchema, unit: z.enum(['minutes', 'hours', 'days']), plus: plusDeDuree.schema }), { kind: { label: 'Type' }, value: { label: 'Valeur' }, unit: { label: 'Unité' }, plus: plusDeDuree.libelle }, { label: 'Durée chiffrée' }),
+  nommerChamps(z.strictObject({ kind: z.literal('rounds'), value: formuleAuDRSchema, plus: plusDeDuree.schema }), { kind: { label: 'Type' }, value: { label: 'Valeur' }, plus: plusDeDuree.libelle }, { label: 'Rounds' }),
+  nommerChamps(z.strictObject({ kind: z.literal('clock'), value: formuleAuDRSchema, de: diceSpecSchema.optional(), unit: z.enum(['minutes', 'hours', 'days']), plus: plusDeDuree.schema }), { kind: { label: 'Type' }, value: { label: 'Valeur' }, de: { label: 'Dé de la durée' }, unit: { label: 'Unité' }, plus: plusDeDuree.libelle }, { label: 'Durée chiffrée' }),
   nommerChamps(z.strictObject({ kind: z.literal('untilDawn') }), { kind: { label: 'Type' } }, { label: "Jusqu'au lever du soleil" }),
   nommerChamps(z.strictObject({ kind: z.literal('special'), text: z.string() }), { kind: { label: 'Type' }, text: { label: 'Texte' } }, { label: 'Spéciale' }),
 ]);

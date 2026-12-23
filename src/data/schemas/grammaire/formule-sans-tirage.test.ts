@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { formuleSansTirageSchema } from './valeurs';
+import { formuleAuDRSchema, formuleSansTirageSchema } from './valeurs';
 import { gameOpSchema } from './mecanique';
 import { versDisque } from './prose';
 import { entree as sortSchema } from '../defs/spells';
@@ -36,6 +36,25 @@ describe('formuleSansTirageSchema — aucune quantité lue avant le jet ne porte
     ['une composition sans jet', { times: { of: { bonusOf: 'force-mentale' }, factor: 2 } }],
   ])('%s passe', (_nom, formule) => {
     expect(parserSousCatalogue(formuleSansTirageSchema, formule, catalogueDuProcessus()).success).toBe(true);
+  });
+});
+
+describe('formuleAuDRSchema — la quantité lue une fois le Test joué admet le DR, jamais un dé (#7587)', () => {
+  it.each([
+    ['{dice}', DE, '{dice}'],
+    ['{rolled}', { rolled: true }, '{rolled}'],
+    ['un dé niché à côté du DR', { sum: [{ sl: true }, DE] }, '{dice}'],
+  ])('%s est refusé, et le message nomme le terme', (_nom, formule, terme) => {
+    const r = formuleAuDRSchema.safeParse(formule);
+    expect(r.success).toBe(false);
+    expect(messages(r)).toContain(terme);
+  });
+
+  it.each([
+    ['le DR', { sl: true }],
+    ['une composition du DR', { sum: [{ sl: true }, { bonusOf: 'force-mentale' }] }],
+  ])('%s passe', (_nom, formule) => {
+    expect(formuleAuDRSchema.safeParse(formule).success).toBe(true);
   });
 });
 

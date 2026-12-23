@@ -12,14 +12,14 @@
 import { elanFixe } from './elan.testkit';
 import { idsDeTest } from './idsDeTest.testkit';
 import { describe, it, expect } from 'vitest';
-import { applyOps, resolveFormula, type GameOp } from './ops';
+import { applyOps, type GameOp } from './ops';
 import { spellEffectOps } from './flowCore';
 import { effectiveArmourAt } from './characteristics';
 import { attackDRAdjust, hasQuality, resolveQualities } from './qualities/dispatch';
 import { recomputeLoadout } from './items';
 import { easeExposure, corruptionEaseSteps, type ExposureLevel } from './corruption';
 import { findSpellById } from '../data';
-import { makeRNG } from './dice';
+import { durationClockMinutes } from './magic';
 import type { Combatant, ItemInstance } from './types';
 import { desDuTest } from './dice.testkit';
 import { blessuresSurLeProfil, blessuresDeBase } from './combattantDeTest.testkit';
@@ -139,22 +139,12 @@ describe('3 — `corruptionExposure` `easeSteps` : Bouclier en acier doré (VDM 
   });
 });
 
-describe('4 — `Formula` `times` à FACTEUR formulable : Contact doré (VDM 05)', () => {
-  it('la Durée est « (Force Mentale) × 1d10 minutes », plus un `special` de repli', () => {
-    const d = findSpellById('contact-dore')!.duration;
-    expect(d).toEqual({ kind: 'clock', value: { times: { of: { charOf: 'force-mentale' }, factor: { dice: { n: 1, sides: 10 } } } }, unit: 'minutes' });
-  });
-
-  it('le produit se résout : FM 38 × 1d10 ∈ [38, 380], et pas 38 × 1', () => {
+describe('4 — le dé d’une Durée d’horloge : Contact doré (VDM 05 l.302)', () => {
+  it('la Durée vaut la Force Mentale par point du dé tombé', () => {
+    const { duration } = findSpellById('contact-dore')!;
+    expect(duration).toEqual({ kind: 'clock', value: { charOf: 'force-mentale' }, de: { n: 1, sides: 10 }, unit: 'minutes' });
     const c = dummy(); // FM 38
-    const f = { times: { of: { charOf: 'force-mentale' as const }, factor: { dice: { n: 1, sides: 10 } } } };
-    const vals = new Set<number>();
-    for (let seed = 1; seed <= 30; seed++) vals.add(resolveFormula(f, c, makeRNG(seed)));
-    for (const v of vals) {
-      expect(v % 38).toBe(0);
-      expect(v).toBeGreaterThanOrEqual(38);
-      expect(v).toBeLessThanOrEqual(380);
-    }
-    expect(vals.size).toBeGreaterThan(1); // le facteur est TIRÉ, pas figé
+    expect([1, 7, 10].map((de) => durationClockMinutes(duration, c, 0, 0, undefined, de))).toEqual([38, 266, 380]);
+    expect(() => durationClockMinutes(duration, c, 0, 0)).toThrow('dé de la durée');
   });
 });
