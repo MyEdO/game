@@ -19,7 +19,7 @@ export interface SchemaDuSource {
   /** Carrières que nomment ses légendes de schéma, hors des `titres`. */
   legendes: string[];
   /** Marqueurs par niveau, vides si la table est hors de sa forme canonique. */
-  lv: Record<1 | 2 | 3 | 4, ProgressionMark[]>;
+  lv: Record<1 | 2 | 3 | 4 | 5, ProgressionMark[]>;
   /** Défaut de forme (`defautDeSchema`), `null` pour une table canonique. */
   defaut: string | null;
 }

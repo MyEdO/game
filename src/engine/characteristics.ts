@@ -16,6 +16,7 @@ import { armourPhysiqueAt, effetsDArmureContre } from './armourBypass';
 import { encumbrancePenalties, palierAtteint } from './encumbrance';
 import { refDeRegle } from './reglesChiffrees';
 import { refLabel } from '../data/schemas/catalogue/libelles';
+import { effetsAgissants } from './suspension';
 
 /** Le malus `mod` (≤ 0) borné pour que `base + mod` ne descende pas sous `plancher`, sans relever une `base` déjà en
  *  dessous : `max(mod, min(0, plancher − base))`. EDO 11 l.190 ; LDB 61 l.38-39 ; CRB 085 l.41-42 */
@@ -76,7 +77,7 @@ function volatileCharEntries(c: Combatant, key: CharKey, retenu: (e: ActiveEffec
 /** `volatileCharEntries` sans le malus d'Encombrement. */
 function volatilesHorsCharge(c: Combatant, key: CharKey, retenu: (e: ActiveEffect) => boolean, cat: Catalogue, mods: readonly PassiveMod[]): VolatileEntry[] {
   // Effet actif : son `label` propre + son renvoi (`effectRef`) — MÊME règle que les passifs (#1153).
-  const entries: VolatileEntry[] = (c.activeEffects ?? []).filter((e) => e.characteristic === key && retenu(e))
+  const entries: VolatileEntry[] = effetsAgissants(c).filter((e) => e.characteristic === key && retenu(e))
     .map((e) => ({ label: e.label, value: e.bonus, ref: effectRef(e), pool: effectPool(e, cat) }));
   entries.push(...penalitesDeCarac(mods, key, cat).map((p) => ({ label: p.label, value: p.mod, ref: p.ref, pool: poolDeNonCumul(p.src, cat) })));
   return retenirParPool(entries);
@@ -223,7 +224,7 @@ function partsDesBlessures(c: Combatant, cat: Catalogue): { derive: number; fact
   const mods = passiveMods(c, cat);
   const lire = (k: CharKey): number => charDesBlessures(c, k, cat, mods);
   const bonusDuPorteur = (k: CharKey): number => bonusAvecPassifDeForce(k, lire(k), () => sommeSbBonus(mods));
-  const effets = (c.activeEffects ?? []).reduce((s, e) => s + (e.attrMods?.wounds ?? 0), 0);
+  const effets = effetsAgissants(c).reduce((s, e) => s + (e.attrMods?.wounds ?? 0), 0);
   return {
     derive: blessuresDesBonus(bonusDuPorteur, tailleCourante(c), c.traits, cat),
     facteur: facteurDesBlessures(c.traits, cat),

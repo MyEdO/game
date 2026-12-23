@@ -114,7 +114,7 @@ export function panoramaDeLaColonie(colonie: DomaineEnVue, selection?: string, o
     const nom = esc(e.nom);
     const etat = e.vacant ? 'Vacante' : 'En fonction';
     const action = ouvrirFiche ? ouvrirFiche(colonie.id, e.id) : `aria-pressed="${selection === e.id}"`;
-    return `<button type="button" data-batiment="${esc(e.id)}" ${action} title="${nom} · ${etat}" ${position(x, y)}>
+    return `<button type="button" data-batiment="${esc(e.id)}" ${action} data-bulle="${nom} · ${etat}" ${position(x, y)}>
       <svg viewBox="-88 -116 176 136" aria-hidden="true"><ellipse cy="-2" rx="65" ry="12" fill="#362316" opacity=".37"/>${dessin}</svg>
       <span class="bois">${nom}${e.vacant ? '<small>Vacante</small>' : ''}</span></button>`;
   };

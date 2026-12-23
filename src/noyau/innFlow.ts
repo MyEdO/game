@@ -53,9 +53,8 @@ export const TABLES = {
   appliers: {
     [INN_GOSSIP_KIND]: (get, set, step, hero) => {
       const cat = get().catalogue;
-      if (step.result?.success) {
-        generateTradeRumour(get, set, positionDuGroupe(get())?.lieu ?? null, battleRng());
-        return {};
+      if (step.result?.success && hero) {
+        return { applique: generateTradeRumour(get, set, { auteur: hero, porteur: get().compagnieDuGroupe }, positionDuGroupe(get())?.lieu ?? null, battleRng()) };
       }
       const def = activityById(ACTIVITY_ID, cat);
       // EDOC 08 l.153

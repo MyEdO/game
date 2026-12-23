@@ -5,11 +5,12 @@ import type { Disease } from './disease';
 import type { PassiveMod } from './ops';
 import type { TraitInstance } from './statEntry';
 import { diseasePassiveOps } from './passifsDeMaladie';
-import { sourceSuspended } from './suspension';
+import { sourceSuspended, effetsAgissants } from './suspension';
 import type { SujetDuJet } from '../data/schemas/grammaire/mecanique';
 import type { Condition } from './flowCore';
 import type { MenaceId } from './menace';
-import type { ActiveEffect, CharKey, Combatant, ContexteDeTest, TalentInstance } from './types';
+import { DIFFICULTY_LADDER } from './tests';
+import type { ActiveEffect, CharKey, Combatant, ContexteDeTest, Difficulty, TalentInstance } from './types';
 
 /** Le Test que juge la ligne « Tests » d'un Talent. LDB 10 l.19 ; CRB 021 l.105, l.612 */
 export type SujetDeLaLigneTests = SujetDuJet & { contexte?: ContexteDeTest; menace?: MenaceId };
@@ -85,7 +86,7 @@ export function traitGrantedTalents(c: Pick<PorteurDeTalents, 'traits'>, cat: Ca
  *  les échelles `clock`/`adventure` sont purgées par leur horloge respective. */
 function effectGrantedTalents(c: Pick<PorteurDeTalents, 'activeEffects'>): RefDesignee[] {
   const out: RefDesignee[] = [];
-  for (const e of c.activeEffects ?? []) {
+  for (const e of effetsAgissants(c)) {
     if (!e.grantedTalent) continue;
     if (e.duration.scale === 'rounds' && e.duration.left <= 0) continue;
     out.push({ id: e.grantedTalent.talentId, ...(e.grantedTalent.spec ? { spec: e.grantedTalent.spec } : {}) });
@@ -126,7 +127,7 @@ export function effectiveTalents<T extends Pick<TalentInstance, 'talentId' | 'sp
 }
 
 /** Le `match` de la ligne « Tests » d'un Talent porté à la spécialisation `spec` vise-t-il le Test `q` ? Seul juge :
- *  `talentTestSLBonus` et `sourcesDAvantage` le lisent. `whenHolds` évalue la Condition `when`, que le moteur ne résout
+ *  `talentTestSLBonus`, `sourcesDAvantage` et `talentQuiDispense` le lisent. `whenHolds` évalue la Condition `when`, que le moteur ne résout
  *  pas (règle 3 d'AGENTS.md). LDB 10 l.19 ; CRB 021 l.105, l.366, l.612 */
 export function matchApplies(
   m: NonNullable<EntreeDuDataset<'talents'>['test']>['matches'][number], spec: string | undefined, q: SujetDeLaLigneTests, whenHolds: (cond: Condition) => boolean,
@@ -142,6 +143,15 @@ export function matchApplies(
   if (m.menace && m.menace !== q.menace) return false;
   if (m.contexte && m.contexte !== q.contexte) return false;
   return m.when ? whenHolds(m.when) : true;
+}
+
+/** Le Talent de `c` qui le dispense du Test `q` de Difficulté `difficulty` (`donne: 'dispense'`, jusqu'à `jusqua`
+ *  comprise), par son id. CRB 021 l.530, l.562 */
+export function talentQuiDispense(
+  c: PorteurDeTalents, q: SujetDeLaLigneTests, difficulty: Difficulty, whenHolds: (cond: Condition) => boolean, cat: Catalogue,
+): string | undefined {
+  return effectiveTalents(c, cat).find((t) => entreeDe('talents', t.talentId, cat)?.test?.matches.some((m) => m.donne === 'dispense'
+    && (!m.jusqua || DIFFICULTY_LADDER.indexOf(difficulty) <= DIFFICULTY_LADDER.indexOf(m.jusqua)) && matchApplies(m, t.spec, q, whenHolds)))?.talentId;
 }
 
 /** Traits de créature que confèrent les Talents possédés de `c` (`TalentData.confereTrait`), la

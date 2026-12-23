@@ -21,7 +21,7 @@ import { LIBELLES_DES_ICONES } from '../icons';
 import { traitCapabilitiesSchema } from '../defs/traits';
 import { schema as schemaActivites } from '../defs/activities';
 import { ACTIVITY_RESOLVERS } from '../../../engine/activities';
-import { itemCapabilitiesSchema } from './valeurs';
+import { capaciteDObjetSchema } from './valeurs';
 import { GATES_D_ACTION, MODES_DE_CIBLAGE, PORTEES_D_INTENTION, RUNS_D_ACTION, SELECTEURS_D_ACTION } from '../defs/actions';
 
 /** Les ids AUTHORÉS des deux racines, tels que `npm run gen` les relève — la référence qui dit d'un
@@ -100,7 +100,7 @@ const NOMMES = [
   'S|N',
   'aRejoindre|enDette',
   // `effetDurableSchema` : les effets durables d'une op et d'une Condition `effetDurable`.
-  'accuse-de-sorcellerie|battue|distrait|gros-bras',
+  'accuse-de-sorcellerie|battue|demangeaison-attenuee|distrait|gros-bras|poudre-de-veine',
   // `offreDEtablissementSchema.negoce` (#5480) : le sens du Marchandage d'une offre.
   'achat|vente',
   // `incidentDeBete.cible` (#5277) : animal du héros ou monture qu'il sait monter.
@@ -130,6 +130,8 @@ const NOMMES = [
   'colonne|portion|variante',
   // `temperatureSchema.exposure` (#6498) : l'Exposition d'une température (`weather.json › temperatures[]`).
   'chaleur|froid',
+  // Méthodes de fourrage, de la règle et de l'Activité (#6955). LDB 09 l.562-564
+  'recherche|chasse|piegeage',
   // `banishNarrationSchema` (#3045) : la prose du retrait du jeu (`banish.narration`).
   'chaos|unravel',
   // `nomDePointSchema` (#6455) : le point qu'une pièce de la garde-robe offre (`points`) ou où elle se pose (`pose`).
@@ -141,6 +143,10 @@ const NOMMES = [
   'heroStart|personnage|prop',
   'hip|gable|shed|flat',
   'mineure|majeure|importante',
+  // `graviteSchema`, `issueDuDelitSchema`, `geoleSchema` (#7420) : un délit, son issue et où il se purge. DSLF 084 l.37-41 ; DSLF 085 l.11
+  'mineur|modere|grave|odieux',
+  'ignore|coupable|acquitte',
+  'poste|prison',
   'mineure|moderee|majeure',
   // `palierDeBandeSchema` (#5274) : le palier du jet qui ouvre une bande d'issue d'Activité (`activities.outcomes[].palier`).
   'minime|normal|impressionnant|stupefiant',
@@ -294,6 +300,7 @@ const NOMMES = [
   'selfWound|weaponDamageActLast|actionPenalty|loseMovement|loseAction|trauma|hitAlly|misfire',
   'weapon|ammo|armour|inventory',
   'arme|morsure|caudale|cornes|souffle|vomi|tentacules|etreinte|regard|langue|hurlement|pietinement',
+  'ailleurs|perdu',
   'allie|ennemi',
   // `attitudeSchema` (`grammaire/faction.ts`) : le cran d'une faction envers une autre, MyEdO/game#7191.
   'allie|neutre|rival|hostile|guerre',
@@ -301,7 +308,9 @@ const NOMMES = [
   // CRB 036 l.203.
   'allie|quiconque',
   'bravoure|ami|staggering|belligerent|blackout',
+  'execrable|mediocre|correct|superieur|excellent',
   'fixed|perDR|perHit|perKill',
+  'froide|incertaine|moyenne|bonne|solide',
   'generalDown|intervention|noIntervention|combatWon|combatLost',
   'gold|silver|brass',
   'groupe|individu',
@@ -315,7 +324,11 @@ const NOMMES = [
   'might|startMight|allyTestMod|firstRoundBonus|planningBonus',
   'plus2|plus1|normal|minus1|half',
   'premier|courant|extreme',
-  'psych|perilDesEaux|bandages|course|saut|amateurDArt|amateurDeTheatre',
+  // `modDuLieu` d'une table (#7420) : le trait du lieu qu'ajoute son jet. DSLF 084 l.13-22
+  'presenceDuGuet',
+  'psych|perilDesEaux|bandages|course|saut|chute|premierJourEnMer|tempeteEnMer|amateurDArt|amateurDeTheatre',
+  // `donneDuTalentSchema` : ce que la ligne « Tests » d'un Talent donne. CRB 021 l.5, l.530, l.680
+  'avantage|unites|dispense',
   // `localisationsSchema` (#5414) : la table de Localisation d'une espèce du plan de bestiaire, LDB 76 l.15-29.
   'humanoide|quadrupede|oiseau|serpent|araignee',
   // `amateurSchema` : la contrepartie d'un Test de Sociabilité qu'une fiche déclare (ACE 12 l.60-62).
@@ -330,8 +343,11 @@ const NOMMES = [
   'reussite|echec|maladresse',
   // L'écran qu'ouvre l'effet `ouvrirLEtablissement` (`defs-scenes/effets.ts`). MyEdO/game#5476
   'repos|rumeurs|boutique|marche|port',
-  // `modeDeToucheSchema` (#6163) : le mode de touche qu'une action ou un Talent arme. LDB 62 l.272-274 ; CRB 021 l.63 ; CRB 021 l.195
-  'repousse|battement|desarmement',
+  // `modeDeToucheSchema` (#6163) : le mode de touche qu'une action ou un Talent arme. LDB 62 l.272-274 ; CRB 021 l.63 ; CRB 021 l.191, l.195
+  'repousse|battement|desarmement|coupBas',
+  // `degatsEnPlusSchema.quand` et `localisationViseeSchema.sansPenaliteSi` : CRB 021 l.9, l.71, l.101, l.175, l.632
+  'charge|visee|avantage',
+  'visee|avantage',
   'test|combat|threat|hold|rally',
   'any|all',
   ...hasWhatSchema.options,
@@ -347,7 +363,7 @@ const NOMMES = [
   // `maladies.duration` (#6280) : la maladie qui dure jusqu’au traitement.
   'jusquAuTraitement',
   // `lieu` d'une Blessure critique de la chute (`chute.ts`, #7368). CRB 037 l.45
-  'jambe|corps|aleatoire',
+  'jambe|membre|corps|aleatoire',
   // `revenusInterdits.pourLaProchaineAventure`, `statutDeSource.jusqua`, `choix.unanime` (#5481) : la durée d'un effet
   // posé sur une Entreprise et le vote de ses investisseurs (ADE3 09).
   'jusquALaFin',
@@ -410,7 +426,7 @@ const NOMMES = [
   // `posteSideSchema` (#3606 M1f) : le bord d'un poste, à la fiche de navire comme au poste monté d’une scène (`authoredShipPosteSchema.side`).
   'proue|tribord|poupe|babord',
   // `typeDeFoyerSchema` (#2820) : l'espace d'ids d'un foyer de règle (`foyerDeRegleSchema`).
-  'regle|skill|talent|etat|quality|characteristic|spell|psychology|symptome|steamBreakdown',
+  'regle|skill|talent|etat|quality|characteristic|spell|psychology|symptome|steamBreakdown|navalTrait',
   // `defs/tables.ts` (#6551) : le kind d'une table de rencontre de voyage et sa catégorie. EDOC 08 l.186 ; CRB 076 l.183
   'rencontre',
   'positives|fortuites|dangereuses',
@@ -424,6 +440,7 @@ const NOMMES = [
   'principal|ornement',
   // `loseTurnCauseSchema` (#6586) : l'Action que l'op `loseTurn` retire, prise par un autre geste ou perdue.
   'prise|perdue',
+  'prixDeLObjet',
   // `mainSchema` (`grammaire/valeurs.ts`) : la main d'un objet tenu (`prises`) ou d'une arme (`weaponHand`).
   'main|secondaire',
   // `acteDeDeverrouillageSchema` (#3606 M2a2) : l'acte de soin qui lève le verrou d'un État (LDB 18).
@@ -452,7 +469,7 @@ const NOMMES = [
   // `capaciteDeTraitSchema` (#4056) : une capacité de Trait, nommée par le libellé de son champ (`traits.suppressesCapabilities`).
   Object.keys(traitCapabilitiesSchema.shape).join('|'),
   // `capaciteDObjetSchema` (#4056) : une capacité d'objet, nommée par le libellé de son champ (`skills.tool.capability`).
-  Object.keys(itemCapabilitiesSchema.shape).join('|'),
+  capaciteDObjetSchema.options.join('|'),
   // Conditions de combat (#3067) : capacités admises par CombatFeature et Domaines du Chaos du lanceur.
   capaciteDeCombatSchema.unwrap().options.join('|'),
   domaineDuChaosSchema.options.join('|'),
@@ -473,7 +490,7 @@ const NOMMES = [
   // `pourLaProchaineAventure` (`champsDuModExecute`, #5480) : pendant la prochaine aventure ou jusqu'à sa fin, LDB 23 l.124.
   'pendant|jusquALaFin',
   // `conduiteSchema` (#7020) : le but d'une étape d'Ambition que conduit une compagnie, et l'axe de groupe d'une Ambition.
-  'conquerir|defendre|chasser|explorer|commercer|servir',
+  'conquerir|defendre|chasser|explorer|commercer|servir|sevir',
   'ambitionCourte|ambitionLongue',
   // `modeles-de-batiment.json` : le palier de moyens et l'architecture régionale d'un modèle de bâtiment.
   'pauvre|colombageModeste|colombageMarchand|pierreBourgeoise|pierreNoble',

@@ -44,6 +44,8 @@ button.boite-objet:hover:not(:disabled) { box-shadow: 0 0 0 1px var(--contour), 
 .case-objet.grande .nom-objet { font-size: 12px; white-space: normal; line-height: 14px; }
 .bulle-du-jeu { position: fixed; z-index: 50; transform: none; bottom: auto; pointer-events: none; white-space: pre-line; }
 .bulle-du-jeu[hidden] { display: none; }
+/* au doigt, l'appui long montre la bulle ou l'aperçu, il ne sélectionne pas le texte (`installerLesSurvols`) */
+@media (pointer: coarse) { [data-bulle], [data-apercu] { user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; } }
 .apercu-du-jeu { position: fixed; z-index: 50; pointer-events: none; }
 .apercu-du-jeu[hidden] { display: none; }
 /* l'aperçu de bois : posé hors de la scène, il se lit à son échelle (`--echelle`, `ajusterLaScene`) ; ses mesures en em */

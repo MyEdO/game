@@ -19,17 +19,22 @@ import {
   enumNomme,
   equipeSchema,
   foyerDeRegleSchema,
+  methodeDeFourrageSchema,
   moneyPartialSchema,
   enjeuParIssueSchema,
   stakeFormSchema,
   statutSchema,
 } from '../grammaire/valeurs';
 import { executeesDe, prixDActiviteSchema, stageOutcomeSchema, testFixeSchema } from '../grammaire/mecanique';
+import { activiteEnGeoleSchema, evasionSchema } from '../grammaire/geole';
 import { refuserLAccesMuet } from '../grammaire/acces';
 import { champsDuPrixEtDeLAcces, tempsDActiviteSchema } from '../grammaire/offre';
 import { sceneFlowSchema } from '../defs-scenes/effets';
+import { walkConditionLeaves } from '../../../engine/flowCore';
 import { recordDIds, refOuSpec, refs } from '../grammaire/ref';
+import { voieDeGroupeSchema } from '../grammaire/dressage';
 import type { SLTier } from '../../../engine/tests';
+import type { ConditionCondCtx } from '../grammaire/campagne';
 
 type TestFixe = z.output<typeof testFixeSchema>;
 /** Un Test au choix d'une Activité, FIXE : sa Compétence OU sa Caractéristique (#1657 B3-3). */
@@ -42,7 +47,7 @@ const designeSaVoie = (t: TestFixe): t is TestDOption => (t.skill === undefined)
 /** Les champs propres à l'entrée d'offre. */
 const CHAMPS_D_OFFRE = ['flow', 'temps', 'prix'] as const;
 /** Les champs que l'entrée d'offre partage avec l'entrée à résolveur, hors enveloppe. */
-const CHAMPS_PARTAGES = ['contexts', 'blocked', 'consultationLibre', 'rule', 'stake', 'stakeForm', 'when', 'refus'] as const;
+const CHAMPS_PARTAGES = ['contexts', 'blocked', 'consultationLibre', 'rule', 'stake', 'stakeForm', 'when', 'refus', 'enGeole'] as const;
 const ADMIS_A_L_OFFRE: ReadonlySet<string> = new Set([...CLES_ENVELOPPE, 'variants', ...CHAMPS_PARTAGES, ...CHAMPS_D_OFFRE]);
 
 /** L'entrée à résolveur : ni Flow ni temps d'offre ; le refine refuse ses autres champs d'offre. */
@@ -103,9 +108,13 @@ const activityResolverSchema = z.enum([
   // Interlude — bespoke
   'ritualFocus', 'masterWeapon', 'identifyByResearch', 'memorizeDiscount', 'combatTraining',
   'punchausen', 'knowledgeResearch', 'reputation', 'wrathOfTheGods', 'dissensionScout',
-  'dissensionEmeute', 'contremaitre', 'invention', 'dressageAnimal',
+  'dissensionEmeute', 'invention', 'dressageAnimal',
   // Interlude — Activités que joue un verbe hors du catalogue (CRB 048)
   'passageDeNiveau', 'changementDeCarriere', 'commande', 'rachatDeFaveur',
+  // Interlude — Test étendu ouvert à part (DSLF 095)
+  'evasion',
+  // Interlude — l'amende d'un détenu, sans Test (DSLF 090)
+  'amende',
   // Voyage (EDOC 8) · Mer (MDG)
   'forage', 'seaChart', 'opportunityTrade', 'crewTraining', 'shipMaintenance',
 ]);
@@ -159,6 +168,10 @@ const doc = document(
     failExtenue: z.boolean().optional(),
     weatherMod: recordDIds('weatherCondition', z.number()).optional(),
     resolver: activityResolverSchema.optional(),
+    /** LDB 09 l.562-564 */
+    fourrage: methodeDeFourrageSchema.optional(),
+    /** Les voies de plus du Dressage, par Groupe de bêtes. ADE3 70 l.5 */
+    voiesParGroupe: z.array(voieDeGroupeSchema).min(1).optional(),
     onSuccess: executeesDe().optional(),
     outcomes: z.array(outcomeBandSchema).optional(),
     where: z.array(z.string()).optional(),
@@ -228,6 +241,8 @@ const doc = document(
     /** FOYER de la règle derrière le jet — l'entité qui la PORTE. Absent : le foyer est
      *  l'Activité elle-même (sa `desc` verbatim, catégorie Codex `activities`). */
     rule: foyerDeRegleSchema.optional(),
+    enGeole: activiteEnGeoleSchema.optional(),
+    evasion: evasionSchema.optional(),
     // ── OFFRE (`grammaire/offre.ts`) — l'entrée d'offre est jouée par son Flow, porté par le héros qui la prend.
     flow: sceneFlowSchema.optional(),
     temps: tempsDActiviteSchema.optional(),
@@ -253,6 +268,8 @@ const doc = document(
     failExtenue: { label: 'Échec inflige Exténué' },
     weatherMod: { label: 'Modificateur météo', hint: 'Modificateur au Test, par météo' },
     resolver: { label: 'Résolveur dédié', hint: 'Logique de résolution dédiée, réutilisée plutôt que dupliquée' },
+    fourrage: { label: 'Méthode de fourrage', hint: 'La méthode dont la règle donne le rendement ; exigée par le résolveur de fourrage' },
+    voiesParGroupe: { label: 'Voies par groupe de bêtes', hint: 'Compétence de plus pour apprendre une discipline aux bêtes d’un groupe' },
     onSuccess: { label: 'Effets de réussite' },
     outcomes: {
       label: 'Table d’issues',
@@ -320,6 +337,8 @@ const doc = document(
       label: 'Règle associée',
       hint: 'Entité qui porte la règle derrière le jet ; absent, c’est l’Activité elle-même',
     },
+    enGeole: { label: 'En prison', hint: 'Présente : un détenu peut entreprendre l’Activité' },
+    evasion: { label: 'Évasion', hint: 'Le Test étendu qui sort un détenu de sa geôle, et ses issues' },
     flow: { label: 'Enchaînement', hint: 'Ce que joue l’Activité, portée par le héros qui la pratique' },
     temps: { label: 'Temps', hint: 'Les Activités d’interlude que coûte l’Activité' },
     prix: { label: 'Prix', hint: 'Ce que coûte l’Activité en bourse' },
@@ -333,11 +352,15 @@ const doc = document(
   {
     exiges: ['source', 'icon'],
     espace: { marqueurs: ['sceneKind'] },
+    variantes: ['tests', 'stake', 'descRef', 'source'],
     affinerEntree: (entree) =>
       entree.superRefine((v, ctx) => {
-        const a = v as { id: string; resolver?: string; contexts: string[]; sceneKind?: string; tests?: { skill?: unknown; characteristic?: unknown }[]; difficulty?: string; freeSkill?: unknown[]; failExtenue?: boolean; stake?: string | readonly unknown[]; stakeForm?: string };
+        const a = v as { id: string; resolver?: string; fourrage?: string; contexts: string[]; sceneKind?: string; tests?: TestFixe[]; variants?: { tests?: TestFixe[]; stake?: unknown }[]; difficulty?: string; freeSkill?: unknown[]; failExtenue?: boolean; stake?: string | readonly unknown[]; stakeForm?: string };
         if (a.contexts.includes('bataille-round') !== (a.sceneKind !== undefined)) {
           ctx.addIssue({ code: 'custom', path: ['sceneKind'], message: `${a.id} : une nature de scène est requise pour le contexte bataille-round et lui est réservée.` });
+        }
+        if ((a.resolver === 'forage') !== (a.fourrage !== undefined)) {
+          ctx.addIssue({ code: 'custom', path: ['fourrage'], message: `${a.id} : la méthode de fourrage est requise par le résolveur « forage » et lui est réservée.` });
         }
         if (a.resolver === 'shipMaintenance') {
           if (!a.tests?.length) ctx.addIssue({ code: 'custom', path: ['tests'], message: `${a.id} : l’Entretien du navire exige un Test` });
@@ -346,13 +369,14 @@ const doc = document(
           }
           if (!a.stake) ctx.addIssue({ code: 'custom', path: ['stake'], message: `${a.id} : l’Entretien du navire exige un enjeu de Test` });
         }
-        if (a.tests && a.difficulty) {
+        const variantes = a.variants ?? [];
+        if ((a.tests || variantes.some((x) => x.tests)) && a.difficulty) {
           ctx.addIssue({ code: 'custom', path: ['difficulty'], message: `${a.id} : la Difficulté d’un Test au choix vit dans chacun de ses Tests (\`tests[].difficulty\`), pas à l’Activité` });
         }
-        (a.tests ?? []).forEach((o, i) => {
+        [{ tests: a.tests, chemin: [] as (string | number)[] }, ...variantes.map((x, k) => ({ tests: x.tests, chemin: ['variants', k] }))].forEach(({ tests, chemin }) => (tests ?? []).forEach((o, i) => {
           if (o.skill && o.characteristic)
-            ctx.addIssue({ code: 'custom', path: ['tests', i, 'characteristic'], message: `${a.id} : un Test au choix nomme une Compétence OU une Caractéristique, pas les deux` });
-        });
+            ctx.addIssue({ code: 'custom', path: [...chemin, 'tests', i, 'characteristic'], message: `${a.id} : un Test au choix nomme une Compétence OU une Caractéristique, pas les deux` });
+        }));
         if (a.freeSkill && a.contexts.includes('mer')) {
           ctx.addIssue({ code: 'custom', path: ['freeSkill'], message: `${a.id} : une Activité de contexte mer ne déclare pas de Compétence libre — le choix d’Activité en mer ne nomme aucune Compétence (MDG 15 l.266-300)` });
         }
@@ -363,13 +387,17 @@ const doc = document(
         if (garde.adversaires && !garde.defense && !garde.poursuite) {
           ctx.addIssue({ code: 'custom', path: ['adversaires'], message: `${a.id} : des adversaires tiennent une défense ou une poursuite de site (« defense » ou « poursuite »).` });
         }
-        if (a.stake && !a.stakeForm) {
+        if ((a.stake || variantes.some((x) => x.stake)) && !a.stakeForm) {
           ctx.addIssue({ code: 'custom', message: `${a.id} : enjeu sans forme déclarée (stakeForm)` });
         }
         if (a.stakeForm && !a.stake) {
           ctx.addIssue({ code: 'custom', message: `${a.id} : forme d’enjeu déclarée sans enjeu` });
         }
-        const offre = v as { flow?: unknown; temps?: unknown; when?: unknown; refus?: { texte: string } };
+        const offre = v as { flow?: unknown; temps?: unknown; when?: ConditionCondCtx; refus?: { texte: string } };
+        if (offre.when && a.contexts.includes('voyage')) walkConditionLeaves(offre.when, (feuille) => {
+          if (feuille.kind !== 'hasItem' || feuille.portee !== undefined || feuille.duTrajet !== undefined)
+            ctx.addIssue({ code: 'custom', path: ['when'], message: `${a.id} : l’accès d’une Activité de voyage se lit sur le héros seul — ce qu’il porte (« hasItem », sans portée ni trajet), composé par « any », « all » et « not ».` });
+        });
         if (offre.flow === undefined) {
           for (const cle of CHAMPS_D_OFFRE) if (cle in offre) ctx.addIssue({ code: 'custom', path: [cle], message: `${a.id} : « ${cle} » est un champ d’offre, réservé à l’entrée qui porte son enchaînement (« flow »).` });
           refuserLAccesMuet(offre, ctx, 'une Activité');
@@ -379,8 +407,8 @@ const doc = document(
         for (const cle of Object.keys(offre)) if (!ADMIS_A_L_OFFRE.has(cle)) ctx.addIssue({ code: 'custom', path: [cle], message: `${a.id} : « ${cle} » appartient à l’entrée à résolveur ; une entrée d’offre se joue par son enchaînement.` });
         refuserLAccesMuet(offre, ctx, 'une Activité');
       }).refine((e): e is { tests?: TestDOption[] } => {
-        const tests: unknown = Reflect.get(e, 'tests');
-        return tests === undefined || (Array.isArray(tests) && tests.every(designeSaVoie));
+        const { tests, variants = [] } = e as { tests?: TestFixe[]; variants?: { tests?: TestFixe[] }[] };
+        return [tests, ...variants.map((x) => x.tests)].every((liste) => (liste ?? []).every(designeSaVoie));
       }, { path: ['tests'], error: 'un Test au choix nomme sa Compétence ou sa Caractéristique.', when: (p) => p.issues.length === 0 })
         .refine((e): e is { tests?: TestDOption[] } & (EntreeAResolveur | EntreeDOffre) => Reflect.get(e, 'flow') === undefined || Reflect.get(e, 'temps') !== undefined, { path: ['temps'], error: 'une entrée d’offre dit les Activités qu’elle coûte.', when: (p) => p.issues.length === 0 }),
   },
@@ -390,3 +418,6 @@ export const schema = doc.schema;
 export const meta = doc.meta;
 
 export const exposition = doc.exposition;
+
+export const cles = doc.cles;
+export const VARIANT_RESOLVED_FIELDS = doc.variantes;

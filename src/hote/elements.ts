@@ -206,9 +206,9 @@ export type GesteDeLaCreation = { geste: 'ouvrir'; args: [] } | { geste: 'engage
  *  (`importer`), puis en importer le texte (`importe`, `null` si le joueur renonce). */
 export type GesteDuRoster = { recruter: string } | { retirer: string } | { exporter: string } | { importer: true } | { importe: string | null };
 
-/** Une entrée de l'accueil de l'hôte : le jeu au groupe à composer, les sauvegardes à reprendre, le salon à
+/** Une entrée de l'accueil de l'hôte : le jeu au groupe à composer, son monde à observer sans groupe, les sauvegardes à reprendre, le salon à
  *  rejoindre, le combat d'un scénario de test, l'atelier, l'éditeur de carte, le Compendium. */
-export type EntreeDeLAccueil = 'jouer' | 'reprendre' | 'salon' | 'combat' | 'atelier' | 'editeur' | 'compendium';
+export type EntreeDeLAccueil = 'jouer' | 'observer' | 'reprendre' | 'salon' | 'combat' | 'atelier' | 'editeur' | 'compendium';
 
 /** L'intention qu'un geste joue : un verbe de la partie et ses arguments, celui d'une offre de l'actif compris
  *  (`Offre.geste`), une suite de verbes
@@ -255,8 +255,9 @@ export interface Bouton {
   apercu?: ChampDuKit<Apercu>;
   /** la place de la barre de l'actif où se dessine l'offre qu'il joue : l'un de ses trois onglets, ses outils, une
    *  pastille posée sur le champ, un État de l'actif, la fin du tour ; à l'accueil, `outils` range l'entrée parmi les
-   *  outils. Le kit le rend, Godot non (`ChampDuKit`). */
-  place?: ChampDuKit<'action' | 'situation' | 'gestes' | 'outils' | 'champ' | 'etat' | 'fin'>;
+   *  outils ; à l'exploration, une chose de la scène (`champ`), un geste du groupe (`gestes`), un écran à ouvrir
+   *  (`ecrans`) ou le retour au lieu (`retour`). Le kit le rend, Godot non (`ChampDuKit`). */
+  place?: ChampDuKit<'action' | 'situation' | 'gestes' | 'outils' | 'champ' | 'etat' | 'fin' | 'ecrans' | 'retour'>;
   /** l'id de ce où s'ancre l'offre qu'il joue : l'entité du champ de sa pastille (`place` `champ`), l'État de l'actif
    *  (`place` `etat`). Le kit le rend, Godot non (`ChampDuKit`). */
   sur?: ChampDuKit<string>;

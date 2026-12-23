@@ -78,7 +78,7 @@ const FENETRES_A_JET: Partial<Record<ModalKey, Fixture>> = {
     },
     flux: ['chirurgie'],
   },
-  soins: { patch: { pendingHeal: { healerId: H.id, healerName: fixtureText(H.label), targetId: H.id, mode: 'blessures', intBonus: 3, test: 'guerison', bandagesDe: null, skillValue: 40, difficulty: 'intermediaire', ligne: { base: 40, mods: [], target: 40, difficulty: 'intermediaire' }, target: 40, roll: 33, success: verdictFixe(true), sl: drFixe(0) } }, flux: ['soins'] },
+  soins: { patch: { pendingHeal: { healerId: H.id, healerName: fixtureText(H.label), targetId: H.id, mode: 'blessures', intBonus: 3, test: 'guerison', fourniture: null, skillValue: 40, difficulty: 'intermediaire', ligne: { base: 40, mods: [], target: 40, difficulty: 'intermediaire' }, target: 40, roll: 33, success: verdictFixe(true), sl: drFixe(0) } }, flux: ['soins'] },
   mainEnsanglantee: { patch: { pendingHandGate: { attackerId: H.id, hand: 'main', ligne: { base: 40, mods: [], target: 60, difficulty: 'accessible' }, roll: 70, target: 60, sl: drFixe(-1), success: verdictFixe(false), pa: ATTAQUE, title: 'Main', icon: 'melee/au-contact' } }, flux: ['mainEnsanglantee'] },
   activite: {
     patch: {
@@ -103,7 +103,7 @@ const ETAPES_HOTES: Record<HostJet, Fixture> = {
     flux: ['defense'],
     oppose: true,
   },
-  maladresse: { patch: { pendingCascade: cascade(etapeHote('maladresse', { maladresse: { weapon: H.weapons[0], tableau: 'oups', result: { roll: 42, kind: 'selfWound', label: 'Coup à soi' } } })) }, flux: ['maladresse'] },
+  maladresse: { patch: { pendingCascade: cascade(etapeHote('maladresse', { maladresse: { weapon: H.weapons[0], tableau: 'oups', result: { id: 'vous-vous-blessez-en-attaquant-perdez-1-blessure-ignore-be-pa', roll: 42, kind: 'selfWound', label: 'Coup à soi' } } })) }, flux: ['maladresse'] },
   incantation: {
     patch: {
       pendingCascade: cascade(etapeHote('incantation')),

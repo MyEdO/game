@@ -3617,11 +3617,28 @@
       "book": "ennemi-dans-l-ombre-compagnon",
       "page": 31
      }
+    },
+    "milieux": [
+     "foret",
+     "regions-cotieres",
+     "marais-tempere"
+    ],
+    "provenanceDesMilieux": {
+     "source": {
+      "book": "archives-de-l-empire-1",
+      "page": 8
+     }
     }
    },
    {
     "id": "kislev",
-    "label": "Kislev"
+    "label": "Kislev",
+    "milieux": [
+     "regions-cotieres"
+    ],
+    "provenanceDesMilieux": {
+     "maison": "le littoral d’Erengrad, port de la mer des Griffes, valeur d’adaptation"
+    }
    }
   ],
   "places": [

@@ -41,12 +41,14 @@ import {
   flowDeConsommableSchema,
   mecaniqueDe,
   passifsDe,
-  preparationDObjetSchema,
+  portesSansDuree,
   REGIMES_DES_EFFETS_DECLENCHES,
   triggeredEffectSchema,
+  preparationDObjetSchema,
 } from '../grammaire/mecanique';
 import {
   consequenceDeManiementSchema,
+  gibierSchema,
   manieAussiSchema,
   penaliteDePortSchema,
   qualiteDObjetRefSchema,
@@ -203,10 +205,13 @@ type EntreeDePossessionAAffiner = QualitesDuProfil & {
   shape?: { id: string };
   gatedByRule?: { id: string };
   remplace?: readonly string[];
+  gibier?: unknown;
+  milieux?: unknown;
   consumable?: unknown;
+  consumableDuration?: unknown;
   preparation?: PreparationId;
-  preparations?: readonly { id: PreparationId }[];
-  variants?: readonly (Partial<QualitesDuProfil> & Partial<Pick<EntreeDePossessionAAffiner, 'categorie' | 'subType' | 'remplace' | 'consumable' | 'preparation' | 'preparations'>>)[];
+  preparations?: readonly { id: PreparationId; consumable?: unknown; consumableDuration?: unknown }[];
+  variants?: readonly (Partial<QualitesDuProfil> & Partial<Pick<EntreeDePossessionAAffiner, 'categorie' | 'subType' | 'remplace' | 'consumable' | 'consumableDuration' | 'preparation' | 'preparations'>>)[];
 };
 
 function affinerLesQualites(
@@ -304,6 +309,8 @@ const doc = document(
     preparations: listeCle(preparationDObjetSchema, 'id').optional(),
     /** LDB 67 l.13 ; MSR 08 l.70 */
     reutilisable: z.literal(true).optional(),
+    /** LDB 67 l.13 ; CRB 091 l.9 */
+    roundsDeTraitement: z.number().int().min(2).optional(),
     container: contenantSchema.optional(),
     /** VDM 02 l.165 */
     niPerGram: z.number().optional(),
@@ -328,8 +335,9 @@ const doc = document(
     valeurDeRevente: z.literal(true).optional(),
     /** Lustria 85 l.23-51 */
     consequences: refs('regle', { min: 1 }).optional(),
-    /** VDM 12 l.147 ; MSRC 04 l.17, l.30-51 */
+    /** VDM 12 l.147 ; MSRC 04 l.17, l.30-51 ; DSLF 124 l.30-39 */
     milieux: refs('milieu', { min: 1 }).optional(),
+    gibier: gibierSchema.optional(),
     /** MSRC 04 l.17, l.30-51 */
     saisons: z.array(saisonSchema).min(1).optional(),
     /** VDM 12 l.149 */
@@ -410,6 +418,7 @@ const doc = document(
     preparation: { label: 'Préparation par défaut', hint: 'La forme sous laquelle l’objet s’emploie d’ordinaire' },
     preparations: { label: 'Autres préparations', hint: 'Les autres formes sous lesquelles l’objet s’emploie, chacune avec ses effets, sa durée et sa Dose' },
     reutilisable: { label: 'Réutilisable', hint: 'L’usage ne consomme pas l’objet : il reste à son porteur (outil, nécessaire)' },
+    roundsDeTraitement: { label: 'Durée du traitement (Rounds)', hint: 'Le Test de soin se joue au dernier de ces Rounds, chacun coûtant l’Action du soigneur ; absent : un Round' },
     container: { label: 'Capacité de contenant', hint: 'Quantité que l’objet peut ranger' },
     niPerGram: {
       label: 'NI par gramme',
@@ -438,7 +447,8 @@ const doc = document(
     gatedByRule: { label: 'Règle optionnelle requise', hint: 'Présente : l’objet n’est en vente que si cette règle optionnelle est active' },
     valeurDeRevente: { label: 'Valeur de revente', hint: 'Le prix est le montant que paie le premier acheteur avant Marchandage' },
     consequences: { label: 'Conséquences du pillage', hint: 'Les règles que déclenche la prise de l’objet sur un site fouillé' },
-    milieux: { label: 'Emplacement', inverseCodex: true, hint: 'Les milieux où pousse l’herbe, ou où se récoltent les ingrédients de la potion' },
+    milieux: { label: 'Emplacement', inverseCodex: true, hint: 'Les milieux où pousse l’herbe, où se récoltent les ingrédients de la potion, ou où vit le gibier' },
+    gibier: { label: 'Gibier', hint: 'L’animal qu’un chasseur peut viser et dépecer' },
     saisons: { label: 'Saisons', hint: 'Les saisons où l’herbe se récolte ; hors saison, sa Disponibilité baisse d’un cran' },
     difficulteDesIngredients: { label: 'Difficulté des ingrédients', hint: 'Le modificateur du Test de Savoir (Herbes) qui réunit les ingrédients d’une cuvée' },
     specsSource: { label: 'Registre de spécialisations', hint: 'Les entrées que désigne la spécialisation de l’objet' },
@@ -491,7 +501,12 @@ const doc = document(
             qualities: variante.qualities ?? e.qualities,
             qualitesAuChoix: variante.qualitesAuChoix ?? e.qualitesAuChoix,
           }, ctx, ['variants', i]));
-          for (const forme of [e, ...(e.variants ?? []).map((variante) => ({ ...e, ...variante }))]) {
+          if (e.gibier && (!e.milieux || e.consumable))
+            ctx.addIssue({ code: 'custom', path: ['gibier'], message: `${e.id} : un gibier vit dans un milieu (\`milieux\`), et son seul usage est son dépeçage (sans \`consumable\`)` });
+          // #6723
+          for (const [forme, chemin] of [[e, []], ...(e.variants ?? []).map((variante, i) => [{ ...e, ...variante }, ['variants', i]] as const)] as const) {
+            for (const usage of [forme, ...(forme.preparations ?? [])]) if (usage.consumableDuration === undefined)
+              for (const message of portesSansDuree(usage.consumable)) ctx.addIssue({ code: 'custom', path: [...chemin, 'consumable'], message: `${e.id} : ${message}` });
             if (forme.preparations && (!forme.consumable || !forme.preparation || forme.preparations.some((p) => p.id === forme.preparation)))
               ctx.addIssue({ code: 'custom', path: ['preparations'], message: `${e.id} : d'autres préparations exigent un usage par défaut (\`consumable\`) et sa préparation (\`preparation\`), que la liste ne répète pas` });
           }

@@ -262,7 +262,7 @@ export function jeterLeDe(
 
 /** Le solde des sources `sources`, Avantage et Désavantage s'annulant source pour source. CRB 024 l.54 */
 const soldeDesSources = (sources: readonly LigneDeSource[]): number =>
-  sources.reduce((n, s) => n + (s.sens === 'avantage' ? 1 : -1), 0);
+  sources.reduce((n, s) => n + (s.sens === 'avantage' ? 1 : s.sens === 'desavantage' ? -1 : 0), 0);
 
 /** Rang d'une issue : la réussite d'abord, puis le DR. */
 const rangDeLIssue = (r: { success: boolean; sl: number }): number => (r.success ? 1000 : 0) + r.sl;
@@ -370,6 +370,11 @@ export function reverseRoll(r: number): number {
   return rev;
 }
 
+/** Le DR `sl` d'un dé `r` réussi contre `cible`, modificateurs de DR compris : relevé au chiffre des unités quand la
+ *  cible en porte la source (`unites`). Seul lieu qui les convertit. CRB 021 l.680 */
+const avecLesUnites = (r: number, sl: number, cible: Cible): number =>
+  (cible.sources.some((s) => s.sens === 'unites') ? Math.max(sl, (r % 10) + cible.dr) : sl);
+
 /** Évalue un jet déjà obtenu contre une cible (utile pour rejouer un jet ; `cibleBrute` d'un jet posé) : le
  *  constructeur BORNE sa valeur lui-même (`clampTarget`) et MESURE l'écrêtage (`clamped`) — aucun appelant ne borne ni
  *  ne relaie ; ses modificateurs de DR s'ajoutent au DR sans toucher le verdict (LDB 12 l.119-121).
@@ -403,17 +408,19 @@ export function evaluateTest(
   const baseSL = p.slMode === 'fast' && success ? tens(r) : tens(target) - tens(r);
   // 4) DR auto des bandes (LDB 12 l.119/l.121) : réussite forcée ≥ +1 ; échec forcé ≤ −1.
   const sl = forced === 'success' ? Math.max(1, baseSL) : forced === 'fail' ? Math.min(-1, baseSL) : baseSL;
-  return { roll: r, success: enVerdict(success), sl: enDR(sl + cible.dr), isDouble: isDoubleRoll(r), ...(base != null ? { base } : {}), ...mesure };
+  const total = sl + cible.dr;
+  return { roll: r, success: enVerdict(success), sl: enDR(success ? avecLesUnites(r, total, cible) : total), isDouble: isDoubleRoll(r), ...(base != null ? { base } : {}), ...mesure };
 }
 
 /** L'issue du dé `r` contre la valeur bornée `target` et les modificateurs de DR de `cible`, au `5e` : `−0` est
- *  `{ success: false, sl: 0 }`. CRB 024 l.14, l.24-27, l.39, l.43-48, l.58-63, l.91-93 ; CRB 036 l.72-74 */
+ *  `{ success: false, sl: 0 }`. CRB 024 l.14, l.24-27, l.39, l.43-48, l.58-63, l.91-93 ; CRB 036 l.72-74 ; CRB 021 l.680 */
 function issueAuCoeur5e(r: number, target: number, cible: Cible, policy: TestPolicy): { success: boolean; sl: number } {
   const sl = tens(target) - tens(r) + cible.dr;
   let success = sl > 0 || (sl === 0 && r <= target);
   let issue = sl;
   if (r <= policy.autoSuccessMax && !success) { success = true; issue = 0; }
   else if (r >= policy.autoFailMin && success) { success = false; issue = 0; }
+  if (success) issue = avecLesUnites(r, issue, cible);
   if (cible.combat || !isDoubleRoll(r)) return { success, sl: issue };
   return { success, sl: success ? Math.max(policy.paliers.stupefiant, issue) : Math.min(-policy.paliers.stupefiant, issue) };
 }
@@ -436,6 +443,17 @@ export function probabiliteDeReussite(
     if (evaluateTest(m.roll, fabriquerCible(cible.valeur, cible.dr + m.dr + modulation.dr, cible.combat, cible.sources), undefined, p, cat).success) reussis++;
   }
   return reussis / 100;
+}
+
+/** Le plus haut dé qui réussit contre la cible mesurée `m` : sa valeur bornée, ou, au cœur où le DR final fait le verdict,
+ *  celui que ses modificateurs de DR permettent encore. CRB 024 l.24-27, l.58-63, l.91-93 */
+export function seuilDeReussite(m: { target: number; drComptes?: number }, policy: TestPolicy | undefined = undefined, cat: Catalogue = catalogueDuProcessus()): number {
+  const p = policy ?? getTestPolicy(cat);
+  if (p.verdict !== 'dr' || !m.drComptes) return m.target;
+  const cible = fabriquerCible(m.target, m.drComptes, false, []);
+  let r = 100;
+  while (r > 1 && !issueAuCoeur5e(r, m.target, cible, p).success) r--;
+  return r;
 }
 
 /** La `Cible` d'un jet POSÉ, telle que son constructeur l'a mesurée (`evaluateTest`, `forcedTR`), modificateurs de DR

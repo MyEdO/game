@@ -153,6 +153,7 @@ import type * as milieuxDef from './schemas/defs/milieux';
 import type * as lisieresDef from './schemas/defs/lisieres';
 import type * as profilsDeVoyageDef from './schemas/defs/profils-de-voyage';
 import type * as croissancesDef from './schemas/defs/croissances';
+import type * as contactsDef from './schemas/defs/contacts';
 import type * as plansDeCarriereDef from './schemas/defs/plans-de-carriere';
 import type * as creatureTemplatesDef from './schemas/defs/creatureTemplates';
 import type * as doctrinesDef from './schemas/defs/doctrines';
@@ -271,6 +272,7 @@ import milieuxJson from './milieux.json';
 import lisieresJson from './lisieres.json';
 import profilsDeVoyageJson from './profils-de-voyage.json';
 import croissancesJson from './croissances.json';
+import contactsJson from './contacts.json';
 import plansDeCarriereJson from './plans-de-carriere.json';
 import creatureTemplatesJson from './creatureTemplates.json';
 import doctrinesJson from './doctrines.json';
@@ -1116,6 +1118,8 @@ export const lisieres = datasetDe<typeof lisieresDef>(lisieresJson);
 export const profilsDeVoyage = datasetDe<typeof profilsDeVoyageDef>(profilsDeVoyageJson);
 /** Les croissances d'un lieu (`croissances.json`, MyEdO/game#5480). */
 export const croissances = datasetDe<typeof croissancesDef>(croissancesJson);
+/** Les sortes de Contact (`contacts.json`, MyEdO/game#7420). */
+export const contacts = datasetDe<typeof contactsDef>(contactsJson);
 /** Un plan de carrière d'archétype (`plans-de-carriere.json`, #5600). */
 export type PlanDeCarriere = EntreeDe<typeof plansDeCarriereDef>;
 /** Les plans de carrière d'archétype (`plans-de-carriere.json`, #5600). */
@@ -1223,8 +1227,7 @@ export function psychologyLabel(id: string): PlayerText {
   return refLabel('psychologies', { id });
 }
 /** ids d'États du catalogue, dans l'ordre du dataset — vue VIVANTE (`memoParVersion`), reconstruite
- *  après une édition au Codex. Consommée par le scan du journal (`engine/conditions.conditionIdInText`)
- *  qui itère des ids et n'obtient le libellé que pour le chercher dans un texte FRANÇAIS. */
+ *  après une édition au Codex. */
 export const conditionIds = memoParVersion('etats', () => etats.map((e) => e.id));
 const especeParId = indexParId('species', species);
 /** Résout une Espèce par son `id` STABLE (slug du libellé) — réf runtime/données (Combatant.species,

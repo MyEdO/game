@@ -262,3 +262,19 @@ export function deDAleaDeBataille(cat: Catalogue): DeDeTable | undefined {
 
 /** Spec d'amorçage d'une bataille (scénario de test / recette `__wfrp`). */
 export type MassBattleSpec = import('zod').z.infer<typeof import('../data/schemas/defs-scenes/effets').massBattleSpecSchema>;
+
+/** Une Scène de bataille est-elle un COMBAT tactique, qui engage tout le groupe dans une rencontre ? ADE II 08 l.137-145, l.219-225 */
+export const estUneSceneDeCombat = (scene: Pick<EntreeDuDataset<'activities'>, 'sceneKind'>): boolean => scene.sceneKind === 'combat' || scene.sceneKind === 'threat';
+
+/** Les Scènes de combat que les Scènes `ids`, et celles qu'elles imposent à leur issue, engagent sans que `rencontres` leur
+ *  en désigne une. ADE II 08 l.217, l.219-225 */
+export function scenesSansRencontre(ids: readonly string[], rencontres: MassBattleSpec['sceneEncounters'], cat: Catalogue): string[] {
+  // Lue par l'id d'une Activité, une chaîne : la table des rencontres s'élargit à ses clés.
+  const designees: Partial<Record<string, { id: string }>> = rencontres ?? {};
+  const vues = new Set(ids);
+  for (const id of vues) for (const issue of entreeDe('activities', id, cat)?.outcomes ?? []) for (const imposee of issue.chains ?? []) vues.add(imposee);
+  return [...vues].filter((id) => {
+    const scene = entreeDe('activities', id, cat);
+    return scene !== undefined && estUneSceneDeCombat(scene) && !designees[id];
+  });
+}

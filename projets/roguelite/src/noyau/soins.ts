@@ -10,6 +10,7 @@ import {
   verbeDeJetDe,
   type GesteDuJeu,
   estOperation,
+  soinAEngager,
   gesteDeSoins,
   brouillonTenu,
   refusDuPatient,
@@ -74,12 +75,17 @@ export type VerdictDuSoin = { soigneur: string; patient: string; acte: HealMode;
  *  sur un refus. */
 export type IssueDuSoin = { groupe: Combatant[]; journal: string[] } & VerdictDuSoin;
 
-/** Le soin que la fenêtre de l'infirmerie tiendrait sur son brouillon, sans ouvrir de partie ni tirer de dé, ou son refus. */
-function soinEnVue(soigneur: Combatant, patient: Combatant, monde: Pick<Jeu, 'battle' | 'party' | 'compagnies' | 'compagnieDuGroupe' | 'possessions'>): NonNullable<Jeu['pendingHeal']> | { refus: string } {
+/** Le soin que la fenêtre de l'infirmerie tiendrait sur son brouillon, sans ouvrir de partie ni tirer de dé, ou son refus : celui
+ *  des Blessures quand il ne reste qu'un objet à engager, que le soin en route n'engage pas. */
+function soinEnVue(soigneur: Combatant, patient: Combatant, monde: Parameters<typeof refusDuPatient>[0]): NonNullable<Jeu['pendingHeal']> | { refus: string } {
   const refus = refusDuPatient(monde, patient.id);
   if (refus) return { refus: humanizeRefus(refus) };
-  const { pendingHeal: soin } = brouillonTenu({ ...monde, battle: null, medic: { patientId: patient.id }, pendingHeal: null, pendingSurgery: null });
-  if (!soin) return { refus: `${patient.label} : rien à soigner.` };
+  const infirmerie = { ...monde, battle: null, medic: { patientId: patient.id }, pendingHeal: null, pendingSurgery: null };
+  const { pendingHeal: soin } = brouillonTenu(infirmerie);
+  if (!soin || soinAEngager(soin)) {
+    const raison = soin && refusDeLActeALInfirmerie(infirmerie, 'blessures');
+    return { refus: raison ? humanizeRefus(raison) : `${patient.label} : rien à soigner.` };
+  }
   if (soin.healerId !== soigneur.id) {
     const nom = monde.party.find((c) => c.id === soin.healerId)?.label ?? soin.healerName;
     return { refus: `${nom} est meilleur·e en Guérison : à lui ou à elle de soigner.` };
@@ -133,7 +139,7 @@ const DEGATS_MAX_D_UNE_PASSE = 10;
  *  d'adaptation, #5485. */
 const SEUIL_DU_SOIN_DES_BLESSURES = 5;
 
-/** Joue le soin que l'infirmerie tient : son Test lancé puis validé ; une opération, passe après passe, chaque fenêtre
+/** Joue le soin que l'infirmerie tient : son Test lancé puis validé, un traitement de plusieurs Rounds jusqu'au bout ; une opération, passe après passe, chaque fenêtre
  *  qu'une passe ouvre (critique) refermée, jusqu'à son issue. Entre deux passes, le soigneur tente l'acte de chaque État
  *  qu'un Test de soin retire (`retraitParSoins`), rend des Blessures au patient affaibli, et n'abandonne que si une
  *  Blessure critique de plus pouvait le tuer ; l'opération finie, il tente ceux qui restent.
@@ -167,6 +173,8 @@ function jouerLeSoin({ partie, envoyer, pomper, jouerDansLaFenetre }: Pick<Parti
   };
   const patient = () => { const s = partie.etat(); return membresDeLaCompagnieDuGroupe(s).find((c) => c.id === s.medic?.patientId); };
   lancerLeSoin();
+  // LDB 67 l.13. Un traitement de plusieurs Rounds se mène jusqu'à son Test réussi.
+  while (membresDeLaCompagnieDuGroupe(partie.etat()).some((c) => c.traitement && c.traitement.patientId === patient()?.id) && tenter('remede'));
   const opere = Boolean(partie.etat().medic?.surgery);
   while (partie.etat().medic?.surgery) {
     if (partie.etat().pendingSurgery) {

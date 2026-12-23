@@ -5,14 +5,14 @@
  * `ConditionCtx` fabriqué par l'appelant ; sans `ctx`, la carte est intégralement ouverte.
  */
 import { describe, it, expect } from 'vitest';
-import { parseProject, refusDAcces, routesCliquables, routesFrom, routesEtat, visiblePlaces, type WorldMap } from '../noyau/worldMap';
+import { parseProject, routesCliquables, routesFrom, routesEtat, visiblePlaces, type WorldMap } from '../noyau/worldMap';
 import { emptyNarratif } from '../noyau/monde/campaignNarratif';
 import { emptyScene } from '../noyau/monde/scene';
 import { LIVRE_DE_SCENE } from '../noyau/monde/sceneCatalogue.testkit';
 import { conditionCtxDe } from '../noyau/bourseFlow';
 import { etatInitialDuJeu } from '../noyau/etat';
 import { catalogueDeTest, idDeFixtureSousCatalogue } from '../data/schemas/catalogue/catalogueDeTest.testkit';
-import type { Condition, ConditionCtx } from '../engine/flowCore';
+import { refusDAcces, type Condition, type ConditionCtx } from '../engine/flowCore';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 
 const ctx = (flags: Record<string, boolean> = {}): ConditionCtx => ({ flags, gameTime: 0 });

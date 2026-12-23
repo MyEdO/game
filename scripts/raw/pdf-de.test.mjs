@@ -9,7 +9,7 @@ import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { EXT, nomPdf } from '../guards/lib/pdfHorsCouture.mjs'
 import {
-  REGISTRE_LIVRES, copieMarkerDe, estLivreExtrait, markerDe, pdfDe, pdfDuSigle, pdfRequisDe, sortieMarkerDe,
+  REGISTRE_LIVRES, cheminDeDecoupe, copieMarkerDe, decoupeDe, estLivreExtrait, livreDuSigle, livreExtraitDe, markerDe, pdfDe, pdfDuSigle, pdfRequisDe, sortieMarkerDe,
 } from './_lib.mjs'
 
 const RACINE = fileURLToPath(new URL('../..', import.meta.url))
@@ -73,6 +73,55 @@ test('sortieMarkerDe : `_marker/full/<id>` ; un LECTEUR lève en citant les sort
   mkdirSync(attendu)
   assert.equal(sortieMarkerDe('avec', opts), attendu)
   assert.throws(() => sortieMarkerDe('inconnu', opts), /« inconnu »/)
+}))
+
+/** Pose la description d'un livre hors registre (chemins relatifs, PDF factice, liste d'une entrée) et la passe à `fn`. */
+function avecDescription(champs, fn) {
+  const racine = mkdtempSync(join(tmpdir(), 'pdf-de-'))
+  try {
+    const cle = join(racine, 'livre.json')
+    writeFileSync(join(racine, nomPdf('factice')), 'PDF factice')
+    writeFileSync(join(racine, 'liste.json'), JSON.stringify({ fichiers: [{ titre: 'Forgé', page: 1, pageFin: 2 }] }))
+    writeFileSync(cle, JSON.stringify({ id: 'hors-registre', titre: 'Forgé', pdf: nomPdf('factice'), marker: 'marker', decoupe: 'liste.json', dir: 'livre', ...champs }))
+    return fn(cle, racine)
+  } finally {
+    rmSync(racine, { recursive: true, force: true })
+  }
+}
+
+test('livre hors registre : la clé est sa description, et toute la couture résout ses chemins', () => avecDescription({}, (cle, racine) => {
+  const livre = livreExtraitDe(cle)
+  assert.equal(livre.dir, join(racine, 'livre'))
+  assert.equal(livreExtraitDe(livre.id).dir, livre.dir, 'l’`id` rendu se résout à son tour')
+  assert.equal(livreDuSigle(livre.abbr).id, cle)
+  assert.ok(estLivreExtrait(livre))
+  assert.equal(pdfRequisDe(cle), join(racine, nomPdf('factice')))
+  assert.equal(copieMarkerDe(cle), join(racine, nomPdf('factice')), 'Marker lit le PDF, sans copie')
+  assert.equal(cheminDeDecoupe(cle), join(racine, 'liste.json'))
+  assert.equal(decoupeDe(cle)[0].titre, 'Forgé')
+  assert.equal(sortieMarkerDe(cle, { exiger: false }), join(racine, 'marker'))
+  assert.throws(() => sortieMarkerDe(cle), /introuvable.*champ `marker`/)
+  mkdirSync(join(racine, 'marker'))
+  assert.equal(sortieMarkerDe(cle), join(racine, 'marker'))
+}))
+
+test('livre hors registre : refus NOMMÉS — id d’un livre extrait du registre, champ manquant, description ou sortie sous le dépôt, fichier illisible', () => {
+  avecDescription({ id: 'avec' }, (cle) => assert.throws(() => livreExtraitDe(cle, REGISTRE), /« avec » est celui d'un livre extrait du registre/))
+  avecDescription({ id: 'non-extrait' }, (cle, racine) => assert.equal(livreExtraitDe(cle, REGISTRE).dir, join(racine, 'livre'), 'au registre sans être extrait : sa description est admise'))
+  avecDescription({ dir: undefined, marker: ' ' }, (cle) => assert.throws(() => livreExtraitDe(cle), /champ\(s\) manquant\(s\) : marker, dir/))
+  for (const champ of ['marker', 'decoupe', 'dir'])
+    avecDescription({ [champ]: join(RACINE, 'Source', 'forge') }, (cle) => assert.throws(() => livreExtraitDe(cle), new RegExp(`\`${champ}\` est sous le dépôt`)))
+  assert.throws(() => livreExtraitDe(join(RACINE, 'package.json')), /champ\(s\) manquant/)
+  assert.throws(() => livreExtraitDe(join(tmpdir(), 'pdf-de-absente.json')), /illisible/)
+})
+
+test('CLI pdf-de : `--decoupe` rend le chemin de la liste, au registre comme hors registre, et refuse une clé inconnue', () => avecDescription({}, (cle, racine) => {
+  const lancer = (...cles) => spawnSync(process.execPath, [join(RACINE, 'scripts/raw/pdf-de.mjs'), '--decoupe', ...cles], { encoding: 'utf8' })
+  const { id } = REGISTRE_LIVRES.find(estLivreExtrait)
+  assert.equal(lancer(id, cle).stdout, `${join(RACINE, 'scripts/raw/decoupes', `${id}.json`)}\n${join(racine, 'liste.json')}\n`)
+  const vu = lancer('inconnu')
+  assert.equal(vu.status, 1)
+  assert.match(vu.stderr, /« inconnu »/)
 }))
 
 test('CLI pdf-de : sans argument, exit 1 sur l\'usage et RIEN sur stdout', () => {

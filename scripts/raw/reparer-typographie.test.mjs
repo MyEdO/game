@@ -1,22 +1,26 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { mkdtempSync, rmSync, writeFileSync } from 'node:fs'
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { sitesEspacePonctuation } from '../guards/lib/typographie.mjs'
+import { sitesComposeSoude, sitesEspacePonctuation, variantesDe } from '../guards/lib/typographie.mjs'
 import { nomPdf } from '../guards/lib/pdfHorsCouture.mjs'
+import { livreExtraitDe } from './_lib.mjs'
 import {
   ancreDeLigne,
   attestationsDe,
+  coupuresSansAttestation,
   ecartDuSite,
   fluxDesLignes,
   formeImprimee,
   gesteDe,
   infidelite,
+  lignesIntrouvables,
   localiser,
   pageDuSite,
   reecrire,
   refusDe,
+  sansMajoritaire,
   trancher,
   verdictCompose,
   verdictEspace,
@@ -158,14 +162,59 @@ test('ancre d’une ligne de table : les suites d’espaces s’écrivent ` {n}`
   assert.deepEqual(lignes.filter((l) => re.test(l)), [lignes[1]])
 })
 
-test('refus : un PDF déclaré dont le fichier manque refuse avant tout travail, par le message de pdfRequisDe', () => {
-  const registre = [{ id: 'livre', abbr: 'LV', dir: 'Source/Livre', pdf: nomPdf('Livre') }]
+test('refus : un PDF déclaré dont le fichier manque refuse avant tout travail, par le message de pdfRequisDe ; un livre non découpé aussi', () => {
   const racine = mkdtempSync(join(tmpdir(), 'reparer-typographie-refus-'))
+  const registre = [{ id: 'livre', abbr: 'LV', dir: join(racine, 'livre'), pdf: nomPdf('Livre') }]
   try {
     const options = { registre, source: () => racine }
     assert.match(refusDe('livre', options), /PDF du livre « livre » introuvable/)
     writeFileSync(join(racine, nomPdf('Livre')), 'PDF factice')
+    assert.match(refusDe('livre', options) ?? '(aucun refus)', /livre non découpé/)
+    mkdirSync(join(racine, 'livre'))
+    writeFileSync(join(racine, 'livre', '01 - Forge.md'), '# Forge')
     assert.equal(refusDe('livre', options), null)
+  } finally {
+    rmSync(racine, { recursive: true, force: true })
+  }
+})
+
+test('#7482 : hors du français, la graphie soudée majoritaire au `.md` est candidate, et la coupure attestée la rétablit', () => {
+  const md = '<span id="page-3-0"></span>The cartborne guard waits.\n\nA cartborne witch sleeps.\n\nOne cart-borne rider.'
+  const variantes = variantesDe([md])
+  const jetons = (v) => sitesComposeSoude(md, v).map((s) => s.jeton)
+  assert.deepEqual([jetons(variantes), jetons(sansMajoritaire(variantes))], [['cart-borne'], ['cartborne', 'cartborne', 'cart-borne']])
+  const pagesL = new Map([[3, ['The cart-', 'borne guard waits.', 'A cart-', 'borne witch sleeps.', 'One cart-borne rider.'].map((texte, i) => ({ texte, y0: 500 - 10 * i }))]])
+  const sites = sitesComposeSoude(md, sansMajoritaire(variantes)).map((s) => ({ ...s, fichier: 'x', famille: 'compose-soude', garde: false, texteFichier: md }))
+  const rapport = trancher('livre', null, { sites, pagesL })
+  assert.deepEqual(rapport.map((s) => [s.verdict, gesteDe(s)?.nouveau ?? null]), [['coupure-attestee', 'cart-borne'], ['coupure-attestee', 'cart-borne'], ['trait-milieu', null]])
+})
+
+test('#7482 : une coupure soudée au `.md` se liste si le livre n’atteste aucune de ses variantes', () => {
+  const page = (...textes) => textes.map((texte, i) => ({ texte, y0: 500 - 10 * i }))
+  const md = ['A nearsilent guard, a cartborne witch and an important rider.']
+  const coupees = page('A near-', 'silent guard, a cart-', 'borne witch and an impor-', 'tant rider, un-', 'seen.')
+  assert.deepEqual(coupuresSansAttestation(new Map([[6, coupees], [7, page('One cart-borne rider, most important.')]]), md), [{ page: 7, imprime: 'near-silent' }])
+})
+
+test('#7482 : une coupure dont une moitié porte déjà un trait d’union ou un chiffre se liste, sauf attestée', () => {
+  const page = (...textes) => new Map([[0, textes.map((texte, i) => ({ texte, y0: 500 - 10 * i }))]])
+  const md = ['The second-incommand of a 20thcentury guard, sideby-side.']
+  const coupees = ['The second-in-', 'command of a 20th-', 'century guard, side-', 'by-side.']
+  const listees = (...suite) => coupuresSansAttestation(page(...coupees, ...suite), md).map((c) => c.imprime)
+  assert.deepEqual(listees(), ['second-in-command', '20th-century', 'side-by-side'])
+  assert.deepEqual(listees('One second-in-command, one 20th-century rider.'), ['side-by-side'])
+})
+
+test('#7482 : un site introuvable au PDF est nommé à l’écran', () => {
+  const racine = mkdtempSync(join(tmpdir(), 'reparer-typographie-ecran-'))
+  try {
+    const cle = join(racine, 'livre.json')
+    mkdirSync(join(racine, 'livre'))
+    writeFileSync(join(racine, 'livre', '01 - Forge.md'), 'A cartborne guard.\n\nOne cart-borne rider.\n')
+    writeFileSync(cle, JSON.stringify({ id: 'forge', titre: 'Forge', pdf: nomPdf('factice'), marker: 'marker', decoupe: 'liste.json', dir: 'livre' }))
+    const vues = lignesIntrouvables(trancher(cle, livreExtraitDe(cle), { pagesL: new Map([[0, []]]) }))
+    assert.equal(vues.length, 2)
+    assert.match(vues.join('\n'), /introuvable au PDF : \S*01 - Forge\.md:1 « cartborne »\n.*Forge\.md:3 « cart-borne »/)
   } finally {
     rmSync(racine, { recursive: true, force: true })
   }

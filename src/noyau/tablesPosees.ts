@@ -50,8 +50,10 @@ import type * as portFlow from './portFlow';
 import type * as pursuitFlow from './pursuitFlow';
 import type * as restFlow from './restFlow';
 import type * as riverVoyageFlow from './riverVoyageFlow';
+import type * as evasionFlow from './evasionFlow';
 import type * as seaActivities from './seaActivities';
 import type * as seaVoyageFlow from './seaVoyageFlow';
+import type * as shipManeuver from './shipManeuver';
 import type * as shipwreck from './shipwreck';
 import type * as tourDeCampagne from './tourDeCampagne';
 import type * as tavernFlow from './tavernFlow';
@@ -60,6 +62,7 @@ import type * as gages from './gages';
 import type * as travailDesCompagnies from './travailDesCompagnies';
 import type * as deroute from './deroute';
 import type * as travelFlow from './travelFlow';
+import type * as journeeEnSelle from './journeeEnSelle';
 import type * as travelPostes from './travelPostes';
 import type * as rencontresDeVoyage from './rencontresDeVoyage';
 import type * as creationEnCours from './creation/creationEnCours';
@@ -116,6 +119,7 @@ export type GenreDEtape =
   | (typeof riverVoyageFlow.GENRES_D_ETAPE)[number]
   | (typeof seaActivities.GENRES_D_ETAPE)[number]
   | (typeof seaVoyageFlow.GENRES_D_ETAPE)[number]
+  | (typeof shipManeuver.GENRES_D_ETAPE)[number]
   | (typeof shipwreck.GENRES_D_ETAPE)[number]
   | (typeof tourDeCampagne.GENRES_D_ETAPE)[number]
   | (typeof tavernFlow.GENRES_D_ETAPE)[number]
@@ -124,6 +128,7 @@ export type GenreDEtape =
   | (typeof travailDesCompagnies.GENRES_D_ETAPE)[number]
   | (typeof deroute.GENRES_D_ETAPE)[number]
   | (typeof travelFlow.GENRES_D_ETAPE)[number]
+  | (typeof journeeEnSelle.GENRES_D_ETAPE)[number]
   | (typeof travelPostes.GENRES_D_ETAPE)[number]
   | (typeof rencontresDeVoyage.GENRES_D_ETAPE)[number]
   | (typeof creationEnCours.GENRES_D_ETAPE)[number]
@@ -144,7 +149,7 @@ type UnionDisjointe<A extends string, B extends string & ([A & B] extends [never
 /** Le genre d'une étape de cascade : à table (`GenreDEtape`), ou à l'hôte (`GenreHote`), jamais les deux. */
 export type GenreDeCascade = UnionDisjointe<GenreDEtape, GenreHote>;
 export type RegleDeSucces = (typeof seaVoyageFlow.REGLES_DE_SUCCES)[number];
-export type IssueDeTestEtendu = (typeof seaActivities.ISSUES_DE_TEST_ETENDU)[number];
+export type IssueDeTestEtendu = (typeof seaActivities.ISSUES_DE_TEST_ETENDU)[number] | (typeof evasionFlow.ISSUES_DE_TEST_ETENDU)[number];
 export type InterruptionDePeril =
   | (typeof seaVoyageFlow.INTERRUPTIONS_DE_PERIL)[number]
   | (typeof travelFlow.INTERRUPTIONS_DE_PERIL)[number];

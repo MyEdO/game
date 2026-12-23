@@ -6,7 +6,7 @@
  */
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
-import { catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import { catalogueDeTest, REGLES_DES_FLUX } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { vehiculeDuLivreDeTest } from './navireDuLivreDeTest.testkit';
 import { combattantDeTest, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { elanFixe } from '../engine/elan.testkit';
@@ -31,12 +31,13 @@ const effet = { arriere: {}, cote: {}, contraire: { pourcentage: -25, risqueDeGr
 const rang = { min: 1, max: 10, note: 'Rangée de critique de la fixture.' };
 
 const catalogue = catalogueDeTest({
+  'reglesOptionnelles.json': REGLES_DES_FLUX,
   'vehicles.json': [
     { ...vehiculeDuLivreDeTest(NAVIRE), ship: { crew: 2, manoeuvre: 0, lengthM: 10, capacity: 100, oars: { m: 3, crew: 2 }, traits: [] } },
     { ...vehiculeDuLivreDeTest(BARQUE), hull: { char: { endurance: 1, B: 1 }, bodyShape: 'vehicule', propulsion: 'fluvial', footprint: 1 },
       ship: { crew: 1, manoeuvre: 0, lengthM: 5, capacity: 10, oars: { m: 3, crew: 1 }, traits: [] } },
   ],
-  'stakes.json': ['fleuve-navigation', 'fleuve-preserver-greement'].map((id) => ({ id, type: 'stakes' as const, cascade: 'voyage' as const, label: id, template: 'Enjeu de fixture.', form: 'descripteur' as const, source: SOURCE })),
+  'stakes.json': ['fleuve-navigation', 'fleuve-peril-detection', 'fleuve-preserver-greement'].map((id) => ({ id, type: 'stakes' as const, cascade: 'voyage' as const, label: id, template: 'Enjeu de fixture.', form: 'descripteur' as const, source: SOURCE })),
   'etats.json': [{ id: 'hors-de-controle', type: 'etats', label: 'Hors de contrôle (fixture)', marqueCouleur: '#6a6a90', source: SOURCE }],
   'sea-shanties.json': [{ id: CHANSON, type: 'sea-shanties', label: 'Chanson (fixture)', desc: 'Chanson de fixture.', source: SOURCE }],
   'river-navigation.json': {
@@ -161,6 +162,17 @@ describe('le fleuve sans barreur : les Tests non tentés se disent par leur refu
       { sorte: 'refus', raison: { motif: 'nonTentable', qui: null, quoi: { characteristic: 'agilite' } } },
       { sorte: 'fait', fait: { genre: 'blessures', cible: 'b', camp: 'neutre', valeur: -5, mitigation: 'sans' }, nom: 'La Barque', source: { libelle: 'Rochers (fixture)' } },
     ] });
+  });
+
+  it('un péril à détecter, un barreur du groupe : son Test d’Agilité s’ouvre à la porte, la coque attend son issue (MSRC 07 l.136)', () => {
+    surLaBarque('calme', 'arriere');
+    const s = marin('s', 'Griet');
+    banc.setState({ party: [s] });
+    const barre = { id: 'barre', kind: 'fleuveNavigation' as const, actorId: s.id, label: fixtureText('Barre') };
+    const step = { id: 'river-peril-0', kind: 'fleuveTestDePeril' as const, label: fixtureText('Péril'), meta: { perilId: ROCHERS, chancePct: 100 } };
+    const issue = applierDe('fleuveTestDePeril')!(g, banc.setState, step as never, undefined, { steps: [barre as never, step as never], index: 1 });
+    expect(issue).toMatchObject({ applique: [], insert: [{ kind: 'fleuveDetectionDePeril', actorId: s.id, teste: { characteristic: 'agilite' }, meta: { perilId: ROCHERS } }] });
+    expect(g().travelPlan!.vehicle!.wounds.current).toBe(30);
   });
 
   it('le barrage sans débris à dégager, déblayé à la main : le geste du groupe, nommé par son entrée de Codex (MSRC 07 l.128)', () => {

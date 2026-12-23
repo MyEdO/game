@@ -16,7 +16,7 @@ import { ecrireLaSauvegarde } from '../../../src/hote/sauvegardes';
 import { contenu as contenuDeTest } from '../../../src/scenes/fixtures/contenuDuCommun';
 import { catalogueDuBanc, surUnBancHorsTest } from '../../../src/noyau/banc.testkit';
 import { applyEffects } from '../../../src/noyau/combatEffects';
-import { catalogEntryOf } from '../../../src/noyau/merchantFlow';
+import { catalogEntryOf } from '../../../src/engine/articles';
 import { emptyScene } from '../../../src/noyau/monde/scene';
 import { snapshotSave } from '../../../src/noyau/persistance/save';
 import { jugerSousCatalogue } from '../../../src/data/schemas/catalogue/references';

@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { t, interpolate, getLocale, compteEnLettres, enTete } from './index';
+import { t, interpolate, getLocale, compteEnLettres, contracter, deElide, enTete } from './index';
 import { fr } from './messages/fr';
 import { CHAR_LABELS, libelleDeDifficulte, DIFFICULTY_NAMES, HIT_LOCATION_LABELS, BODY_SHAPE_LOC_LABELS } from '../engine/types';
 import { DEFENSE_LABEL } from '../engine/combat';
@@ -17,6 +17,14 @@ describe('i18n — primitive t() + catalogue FR (seam, plan → #320)', () => {
     expect(interpolate('{actor} réussit (DR {sl}).', { actor: 'Bob', sl: 2 })).toBe('Bob réussit (DR 2).');
     expect(interpolate('{a} et {b}', { a: 'X' })).toBe('X et {b}');
     expect(interpolate('aucun param')).toBe('aucun param');
+  });
+
+  it('« à » et « de » se contractent avec l’article en tête du nom qu’ils introduisent (#7525)', () => {
+    expect(interpolate('Se rend à {a}. À {a}, loin de {de}.', { a: 'Le Stockade', de: 'Les Dalles' })).toBe('Se rend au Stockade. Au Stockade, loin des Dalles.');
+    expect(interpolate('à {a} de {de}', { a: 'La Playa', de: 'Lestat' })).toBe('à La Playa de Lestat');
+    expect(interpolate('delà {a}, {a}', { a: 'Le Stockade' })).toBe('delà Le Stockade, Le Stockade');
+    expect([deElide('Le Stockade'), deElide('Les Dalles'), deElide('La Playa'), deElide('Altdorf')]).toEqual(['du Stockade', 'des Dalles', 'de La Playa', 'd’Altdorf']);
+    expect([contracter('À', 'Le Stockade'), contracter('à', 'Skeggi')]).toEqual(['Au Stockade', 'à Skeggi']);
   });
 
   it('locale par défaut = fr', () => {

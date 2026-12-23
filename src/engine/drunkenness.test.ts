@@ -11,15 +11,16 @@ import type { RNG } from './dice';
 import {
   aDessouler, alcoholFailures, dessouler, drunkCharPenalties, drunkPenalty, DRUNK_CARACS, EFFET_D_IVRESSE, isDrunk, porteurDIvresse,
 } from './drunkenness';
+import { SOURCE_DE_L_IVRESSE } from './passifsDIvresse';
+import { suspendSource } from './suspension';
 import { effectiveChar } from './characteristics';
 import { echoirLesEffets, echuAHorloge, stacks } from './conditions';
-import { applyOps, messagePorteSansDuree, type GameOp, type OpsCtx } from './ops';
+import { applyOps, type GameOp, type OpsCtx } from './ops';
 import { cleDeDe, demandesDeDes, desDeclaresDe } from './faitsDOp';
 import { deFixe } from './dice.testkit';
 import { ciblePsy } from './psych/ciblage';
 import { blessuresSurLeProfil, blessuresDeBase } from './combattantDeTest.testkit';
 import { faitsDe } from './faits';
-import { ligneDeTexte } from './journal';
 import { catalogueDeTest, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 
 const source = { book: 'livre-de-base' };
@@ -107,11 +108,11 @@ describe('cœur 4e — l’échec compté jusqu’au Bonus d’Endurance (LDB 09
     expect(porteurDIvresse(c)?.ivre).toEqual({ echecs: 1 });
   });
 
-  it('Détermination (`drunkIgnore`) : les malus d’ivresse ignorés le temps de l’effet (LDB 09 l.487)', () => {
+  it('Détermination : les malus d’ivresse suspendus le temps de l’effet, l’ivresse demeure (LDB 09 l.487)', () => {
     const c = hero(50);
     boit(c, CAT_4E, deFixe(1));
-    c.activeEffects = [...(c.activeEffects ?? []), { label: 'Détermination', bonus: 0, duration: { scale: 'rounds', left: 1 }, drunkIgnore: true }];
-    expect(effectiveChar(c, 'capacite-de-combat', CAT_4E)).toBe(40);
+    suspendSource(c, SOURCE_DE_L_IVRESSE, { scale: 'rounds', left: 2 }, 'Détermination', 'determination-ivresse');
+    expect([effectiveChar(c, 'capacite-de-combat', CAT_4E), alcoholFailures(c)]).toEqual([40, 1]);
   });
 });
 
@@ -146,10 +147,9 @@ describe('Ivre d’emblée, à durée (CRB 031 l.89, l.98)', () => {
     expect([isDrunk(c), c.activeEffects]).toEqual([false, []]);
   });
 
-  it('sans durée, ni de l’op ni de son contexte : refusé au journal, rien posé', () => {
+  it('sans durée, ni de l’op ni de son contexte : erreur nommée, rien posé (#6723)', () => {
     const c = hero();
-    const a = applyOps(c, [{ op: 'intoxicate', ivre: true }], ctxDe(CAT_4E, deFixe(5)));
-    expect(a).toEqual([ligneDeTexte(messagePorteSansDuree('intoxicate', EFFET_D_IVRESSE))]);
+    expect(() => applyOps(c, [{ op: 'intoxicate', ivre: true }], ctxDe(CAT_4E, deFixe(5)))).toThrow(/durée de l’op.*intoxicate/);
     expect(c.activeEffects).toEqual([]);
   });
 

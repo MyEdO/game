@@ -17,14 +17,14 @@
  *  - abri → Exposition (l'abri décide du nombre de jets, `restFlow`) ;
  *  - vague N → vague N+1 d'Exposition (`nextExposureWave`) : la fabrique rappelée sur l'état d'après la vague N. LDB 18 l.328, l.332
  */
-import type { CascadeStep, BatchParticipant, CascadeRoll } from './pendings';
-import { easeDifficulty, type EchecSansJet } from '../engine/tests';
+import type { CascadeStep, BatchParticipant } from './pendings';
+import { easeDifficulty } from '../engine/tests';
 import type { Combatant, Difficulty } from '../engine/types';
 import type { Get, Set } from './flowTypes';
 import type { Id } from '../data/schemas/grammaire/ref';
 import { isNightTestKind } from '../engine/types';
 import { denouerLaRangee, type CascadeApplier } from './cascade';
-import { estReservisteHorsGroupe, porteurParId } from './monde/combatants';
+import { estMembreHorsGroupe, porteurParId } from './monde/combatants';
 import { touchActors } from './combatOrParty';
 import {
   bandStep,
@@ -40,7 +40,7 @@ import {
 } from './rollSeam';
 import { type BuiltCascadeStep } from './stepBrand';
 import { EXPOSURE_BAND_KINDS } from './bandesDExposition';
-import { drDExposition, exposureCoatMods, isWeatherWarded, sealskinDR, type ExposureKind } from '../engine/exposure';
+import { drDExposition, exposureCoatMods, isWeatherWarded, type ExposureKind } from '../engine/exposure';
 import { hasCapability } from '../engine/capabilities';
 import { encumbrancePenalties } from '../engine/encumbrance';
 import { ligneDeRegle } from '../engine/reglesChiffrees';
@@ -125,7 +125,7 @@ export function nightBands(steps: readonly BuiltCascadeStep[], get?: Get): Built
   return bandes.map((bande) => {
     const rangs = bande.participants;
     if (entrantes.has(bande) || !rangs?.some((r) => r.interactive && surfaceOf(get, r.id))) return bande;
-    const estTemoin = (r: BatchParticipant) => r.interactive && estReservisteHorsGroupe(etat, r.id);
+    const estTemoin = (r: BatchParticipant) => r.interactive && estMembreHorsGroupe(etat, r.id);
     if (!rangs.some(estTemoin)) return bande;
     return bandStep(bandSpecOf(bande), rangs.map((r) => (estTemoin(r) ? surfaceRow(get, r.id, r) : r))) ?? bande;
   });
@@ -219,14 +219,6 @@ export function splitBandRows(band: CascadeStep, keep: (rowId: string) => boolea
   const kept = bandStep(spec, rows.filter((r) => keep(r.id)));
   const others = bandStep({ ...spec, id: `${spec.id}#auto` }, rows.filter((r) => !keep(r.id)));
   return { ...(kept ? { kept } : {}), ...(others ? { others } : {}) };
-}
-
-/** Échec GENUINE d'Exposition : la peau de phoque (MDG 14 l.277) retient AU FROID un échec de justesse
- *  (+1 DR) — il ne compte alors ni comme conséquence ni dans l'escalade. */
-export function genuineExposureFail(hero: Combatant, kind: ExposureKind, r: CascadeRoll | EchecSansJet | null | undefined): boolean {
-  if (!r || r.success) return false;
-  const skin = kind === 'froid' ? sealskinDR(hero) : 0;
-  return !(skin > 0 && r.sl + skin >= 1);
 }
 
 /**

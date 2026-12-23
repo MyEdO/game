@@ -22,16 +22,20 @@ import { resoudreFlowTest } from '../engine/decisionDuTest';
 import { pushCombatStep } from './combatEffects';
 import { releveDeRound } from './triggeredEffects';
 import { draineCascade } from './cascade.testkit';
+import { bakeConsumableFlow, consumableUntilTime } from '../engine/consumables';
 import { itemFromTrappingById } from '../engine/items';
 import { decorHorsCombat, noeudsDeTest, porteDeMaladie, rendreMalade, nuitDuMalade, type Noeud } from './noeudsDeTest.testkit';
 import { LOCALISATIONS_DE_COUP, type ActiveEffect, type Combatant } from '../engine/types';
 import { CRITIQUE_DOCS, critTableKeyFor } from '../data/criticals';
+import { rachatsPortes } from '../engine/rachat';
+import { jouerLeRachat } from './consumableFlow';
 import { resolveCritique } from '../engine/critical';
 import { makeRNG } from '../engine/dice';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import type { GameOp, OpsCtx } from '../engine/ops';
 import type { Flow } from '../data/schemas/defs-scenes/effets';
-import { EMPTY_FLOW, walkFlow } from '../engine/flowCore';
+import { EMPTY_FLOW, walkFlow, type Condition } from '../engine/flowCore';
+import { testDeSoinDe } from '../engine/healing';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
 
 /** Le banc du balayage, ouvert à la collecte du `describe` (`surUnBancHorsTest`) : les tests ne lisent que ses relevés. */
@@ -117,31 +121,70 @@ function opsDesBranches(f: Flow | undefined, out: GameOp[] = []): GameOp[] {
  *    `porteDeMaladie`) → la porte de l'ENTRETIEN (étape `maladie-test-quotidien` de la nuit) ;
  *  - ses ops exigent une COQUE (une chute dont la hauteur se lit sur la table de la taille du navire) → la porte
  *    des bandes d'équipage (`bandeTriggeredTest`) ;
- *  - il vit dans le `flow` d'une op `atExpiry` (`sousUneFinDeDuree`) → la porte des fins d'effet
+ *  - il vit dans le `flow` d'une op `atExpiry` (`sousLeFlowDe`) → la porte des fins d'effet
  *    (`jouerLesFinsDEffet`), qui prime sur celle du consommable qui pose l'effet ;
+ *  - il vit dans le `flow` d'une op `rachat` → la porte de qui se remet d'un effet porté (`jouerLeRachat`) ;
  *  - il EST le Flow bu d'une possession (chemin `.consumable…`, hors greffe d'arme `onHitEffects` et hors effet
  *    déclenché qu'il pose, `effects[…]`) →
  *    la porte du consommable (`utiliserLObjet`) ;
  *  - sinon la porte générale des effets déclenchés (`routeTriggeredTest`).
  */
-type Porte = 'maladie' | 'bande' | 'expiration' | 'consommable' | 'generale';
+type Porte = 'maladie' | 'bande' | 'expiration' | 'rachat' | 'consommable' | 'generale';
 function porteDe(n: Noeud): Porte {
   if (porteDeMaladie(n)) return 'maladie';
   const ops = [...opsDesBranches(n.node.reussite), ...opsDesBranches(n.node.echec)];
   if (ops.some((o) => o.op === 'fall' && 'table' in o.hauteur)) return 'bande';
-  if (sousUneFinDeDuree(n)) return 'expiration';
+  if (sousLeFlowDe(n, 'atExpiry')) return 'expiration';
+  if (sousLeFlowDe(n, 'rachat')) return 'rachat';
   if (/^\.consumable/.test(n.chemin) && !/onHitEffects|\.effects\[/.test(n.chemin)) return 'consommable';
   return 'generale';
 }
 
-/** Le nœud vit-il dans le `flow` d'une op `atExpiry` ? Lu en descendant son `chemin` dans son entrée. #6043 */
-function sousUneFinDeDuree(n: Noeud): boolean {
+/** Le nœud vit-il dans le `flow` d'une op `op` ? Lu en descendant son `chemin` dans son entrée. #6043 */
+function sousLeFlowDe(n: Noeud, op: GameOp['op']): boolean {
   let o: unknown = n.entree;
   for (const [, cle, rang] of n.chemin.matchAll(/\.([^.[\]]+)|\[(\d+)]/g)) {
-    if (cle === 'flow' && (o as { op?: unknown }).op === 'atExpiry') return true;
+    if (cle === 'flow' && (o as { op?: unknown }).op === op) return true;
     o = (o as Record<string, unknown>)[cle ?? rang];
   }
   return false;
+}
+
+/** Les étages traversés en descendant le `chemin` du nœud dans son entrée : chaque objet, et la clé prise pour en sortir. */
+function* descenteVers(n: Noeud): Generator<{ o: unknown; cle: string }> {
+  let o: unknown = n.entree;
+  for (const [, nom, rang] of n.chemin.matchAll(/\.([^.[\]]+)|\[(\d+)]/g)) {
+    const cle = nom ?? rang;
+    yield { o, cle };
+    o = (o as Record<string, unknown>)[cle];
+  }
+}
+
+/** Le nœud d'un consommable, variante comprise, tel que sa prise le produit : ses effets datés de la durée lue à côté du
+ *  `consumable` qui le porte (`bakeConsumableFlow`) ; tout autre nœud, tel quel. */
+function noeudDeLaPrise(n: Noeud): Noeud {
+  for (const { o, cle } of descenteVers(n)) {
+    if (cle === 'consumable') {
+      const echeance = consumableUntilTime(o as Parameters<typeof consumableUntilTime>[0], get().gameTime, combattantDeTest({ id: 'h3' }), makeRNG(1), get().catalogue);
+      return { ...n, node: bakeConsumableFlow(n.node as Parameters<typeof bakeConsumableFlow>[0], 'h3', echeance, n.entryId) as Noeud['node'] };
+    }
+  }
+  return n;
+}
+
+/** Ce qu'exigent du sujet les `si` au-dessus du nœud, lu en descendant son `chemin` dans son entrée : la Compétence d'une
+ *  préparation, l'effet encore actif d'un objet déjà pris. */
+function exigencesDuNoeud(n: Noeud): { skills: Combatant['skills']; activeEffects: ActiveEffect[] } {
+  const conditions: Condition[] = [];
+  for (const { o, cle } of descenteVers(n)) {
+    const si = o as { kind?: unknown; condition: Condition };
+    if (cle === 'alors' && si.kind === 'si') conditions.push(si.condition);
+  }
+  return {
+    skills: conditions.flatMap((c) => (c.kind === 'skill' ? [{ id: c.id, ...(c.spec ? { spec: c.spec } : {}), characteristic: 'dexterite' as const, advances: 1 }] : [])),
+    activeEffects: conditions.flatMap((c) => (c.kind === 'has' && c.what === 'objet'
+      ? [{ label: c.ref.id, bonus: 0, duration: { scale: 'clock' as const, until: get().gameTime + 60 }, source: { kind: 'objet' as const, id: c.ref.id } }] : [])),
+  };
 }
 
 /** Ce que la porte a joué : `jouee` = la gate de la donnée était ouverte (sinon no-op légitime) ;
@@ -157,18 +200,23 @@ type Jouee = { jouee: boolean; poses: readonly string[] };
  *  `maladie` : le sujet contracte la maladie qui porte le nœud (`rendreMalade`).
  *
  *  Le SUJET reçoit ce que le nœud PRÉSUPPOSE, lu dans sa donnée : les Groupes que ses `onlyGroups`
- *  exigent (Test ou op) et les États que ses ops `removeCondition` retirent. */
+ *  exigent (Test ou op), les États que ses ops `removeCondition`, ou celles du produit bu, retirent, et ce que demandent les `si` qui le portent
+ *  (`exigencesDuNoeud`). */
 function preparerPorte(n: Noeud): { opsCtx: OpsCtx; poses: readonly string[] } {
   // Le relevé d'arène du Round que le dispatcher pose (`releveDeRound`), ici hors combat ; le nœud d'un sort reçoit le DR
   // du Test d'Incantation que son producteur pose (`ctxDuLancer`, #5363).
   const opsCtx: OpsCtx = { rng: battleRng(), idNeuf: idsDeTest, auteurId: null, label: n.entryId, sl: drFixe(-10), ...releveDeRound(get, get().party[2]), ...(n.source ? { source: n.source } : {}), ...(n.source?.kind === 'sort' ? { drDIncantation: 2 } : {}) };
   const ops = [...opsDesBranches(n.node.reussite), ...opsDesBranches(n.node.echec)];
   const groupes = [...(n.node.test.onlyGroups ?? []), ...ops.flatMap((o) => (o as { onlyGroups?: string[] }).onlyGroups ?? [])];
-  const aRetirer = ops.flatMap((o) => (o.op === 'removeCondition' ? [o.id] : []));
+  const duProduit = porteDe(n) === 'consommable' ? opsDesBranches((n.entree as { consumable?: Flow }).consumable) : [];
+  const aRetirer = [...ops, ...duProduit].flatMap((o) => (o.op === 'removeCondition' && o.id ? [o.id.id] : []));
+  const { skills, activeEffects } = exigencesDuNoeud(n);
   set({ party: get().party.map((c) => (c.id === 'h3' ? {
     ...c,
     ...(groupes.length ? { groups: [...new Set([...(c.groups ?? []), ...groupes])] } : {}),
     conditions: [...c.conditions, ...aRetirer.map((id) => ({ id, value: 1 }))],
+    skills: [...c.skills, ...skills],
+    activeEffects: [...(c.activeEffects ?? []), ...activeEffects],
   } : c)) as never });
   if (porteDe(n) === 'maladie') {
     set({ party: get().party.map((c) => (c.id === 'h3' ? rendreMalade(c, n) : c)) as never });
@@ -225,7 +273,19 @@ function jouerParSaPorte(n: Noeud, sujet: Combatant, issue: boolean, branchesVid
       draineCascade(get);
       return { jouee: true, poses };
     }
+    case 'rachat': {
+      // L'effet porteur du nœud, posé sur le sujet comme l'op `rachat` le pose, puis racheté.
+      const effet: ActiveEffect = { label: n.entryId, bonus: 0, duration: { scale: 'clock', until: get().gameTime + 60 }, rachat: { flow: n.node as NonNullable<ActiveEffect['rachat']>['flow'], minutes: 10 }, ...(n.source ? { source: n.source } : {}) };
+      set({ party: get().party.map((c) => (c.id === 'h3' ? { ...c, activeEffects: [...(c.activeEffects ?? []), effet] } : c)) as never });
+      const porteur = get().party[2];
+      const [porte] = rachatsPortes(porteur);
+      if (!porte) throw new Error('porte `rachat` sans rachat porté : l’entité porteuse manque au nœud');
+      jouerLeRachat(get, set, porteur, porte);
+      return { jouee: true, poses };
+    }
     case 'consommable': {
+      // Le Test de soin d'un remède se jette par le soigneur, jamais par le sujet : hors de la classe (`remede.hors-store.test.ts`).
+      if (testDeSoinDe(n.node as Parameters<typeof testDeSoinDe>[0])) return { jouee: false, poses };
       const it = itemFromTrappingById(n.entryId, idsDeTest);
       if (!it) return { jouee: false, poses };
       it.uid = 'sonde-1';
@@ -320,7 +380,7 @@ describe('#1874 C0 — CLASSE : aucun nœud `test` de la donnée ne déborde sur
       for (const issue of [true, false]) {
         const site = `${brut.fichier} ${brut.entryId}${brut.chemin} [${issue ? 'reussite' : 'echec'}]`;
         try {
-          const n = preparerNoeudDAmputation(brut, combattantDeTest({ id: 'h3' }));
+          const n = noeudDeLaPrise(preparerNoeudDAmputation(brut, combattantDeTest({ id: 'h3' })));
           const reel = jouerUnSite(n, issue);
           if (!reel.jouee) { gatesFermees.push(site); continue; }
           ouvertsParFichier.set(n.fichier, (ouvertsParFichier.get(n.fichier) ?? 0) + 1);

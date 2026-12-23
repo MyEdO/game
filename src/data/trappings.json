@@ -8596,8 +8596,7 @@
         "skill": {
           "id": "guerison"
         },
-        "label": "Nécessaire antipoison",
-        "noSupport": false
+        "label": "Nécessaire antipoison"
       },
       "reussite": {
         "kind": "effet",
@@ -8629,9 +8628,12 @@
           "book": "core-rulebook-5e",
           "page": 310,
           "note": "CRB 091 l.9 ; CRB 091 l.35"
-        }
+        },
+        "maison": "CRB 091 l.9 : « au moins deux Rounds » est un plancher du traitement, pas de chaque essai ; lecture maison révisable : le Test se joue au dernier Round, et un Test raté se rejoue au Round suivant sans reprendre le traitement (CRB 076 l.113). Le livre ne dit rien d’un soigneur frappé ; lecture maison révisable : une perte de Blessures interrompt son traitement (CRB 067 l.296 ; CRB 070 l.65)."
       }
-    ]
+    ],
+    "roundsDeTraitement": 2,
+    "maison": "LDB 67 l.13 : « au moins deux Rounds » est un plancher du traitement, pas de chaque essai ; lecture maison révisable : le Test se joue au dernier Round, et un Test raté se rejoue au Round suivant sans reprendre le traitement (LDB 12 l.174). Le livre ne dit rien d’un soigneur frappé ; lecture maison révisable : une perte de Blessures interrompt son traitement, comme une recharge (LDB 62 l.335), une prière (LDB 43 l.97) ou une Focalisation (LDB 09 l.308)."
   },
   {
     "id": "necessaire-d-ecriture",
@@ -13028,6 +13030,60 @@
     "saisons": [
       "hiver",
       "printemps"
+    ],
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "source": {
+          "book": "mort-sur-le-reik-compagnon",
+          "page": 13
+        },
+        "consumable": {
+          "kind": "si",
+          "condition": {
+            "kind": "skill",
+            "id": "metier",
+            "spec": "herboriste",
+            "who": "any"
+          },
+          "alors": {
+            "kind": "test",
+            "test": {
+              "skill": {
+                "id": "resistance"
+              },
+              "difficulty": "accessible",
+              "label": "Gesundheit"
+            },
+            "reussite": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "ops": [
+                  {
+                    "op": "cureDisease",
+                    "count": 0,
+                    "countPerSL": {
+                      "every": 2,
+                      "amount": 1
+                    },
+                    "disease": {
+                      "id": "blessure-purulente"
+                    }
+                  }
+                ]
+              }
+            },
+            "echec": {
+              "kind": "sequence",
+              "etapes": []
+            }
+          }
+        },
+        "maison": "CRB 039 l.67 : la Blessure Purulente dure jusqu’à son traitement, sans jours à retrancher (MSRC 04 l.186). Lecture maison révisable : le Test Accessible à 2 DR ou plus la guérit, une fois par jour, au rythme moyen d’une durée de 1d10 jours réduite d’un jour par DR."
+      }
     ]
   },
   {
@@ -13463,6 +13519,65 @@
               {
                 "op": "testMod",
                 "amount": -20
+              },
+              {
+                "op": "rachat",
+                "minutes": 10,
+                "flow": {
+                  "kind": "test",
+                  "test": {
+                    "characteristic": "force-mentale",
+                    "difficulty": "intermediaire",
+                    "label": "Juck"
+                  },
+                  "reussite": {
+                    "kind": "si",
+                    "condition": {
+                      "kind": "slThreshold",
+                      "op": ">=",
+                      "value": 2
+                    },
+                    "alors": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "ops": [
+                          {
+                            "op": "suspendreLObjet",
+                            "origine": {
+                              "id": "juck"
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "sinon": {
+                      "kind": "si",
+                      "condition": {
+                        "kind": "slThreshold",
+                        "op": ">=",
+                        "value": 1
+                      },
+                      "alors": {
+                        "kind": "effet",
+                        "effet": {
+                          "type": "ops",
+                          "ops": [
+                            {
+                              "op": "testMod",
+                              "amount": 10,
+                              "effet": "demangeaison-attenuee"
+                            }
+                          ]
+                        }
+                      }
+                    }
+                  },
+                  "echec": {
+                    "kind": "sequence",
+                    "etapes": []
+                  }
+                }
               }
             ]
           }
@@ -13502,7 +13617,8 @@
         },
         "dose": "jour"
       }
-    ]
+    ],
+    "maison": "MSRC 04 l.211 : le Test vaut pour ses 10 minutes, réussi ou raté : il ne se retente qu'ensuite ; en combat, il prend l'Action."
   },
   {
     "id": "schlafenkraut",
@@ -13876,6 +13992,693 @@
       }
     ],
     "maison": "MSRC 04 l.262 : le livre ne dit ni quand se joue le Test de Calme de la potion, ni combien d’États Exténué coûte le Test de Résistance de qui résiste au sommeil ; lecture maison révisable : les deux se jouent à la prise, et l’échec coûte les trois États de l’infusion (l.258)."
+  },
+  {
+    "id": "agurk",
+    "type": "trappings",
+    "label": "Agurk",
+    "accord": "masculin",
+    "shape": {
+      "id": "herbes"
+    },
+    "categorie": "trapping",
+    "subType": {
+      "id": "herbes-et-potions"
+    },
+    "enc": 0,
+    "availability": "rare",
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "price": {
+      "gold": 1,
+      "silver": 0,
+      "brass": 0
+    },
+    "source": {
+      "book": "mort-sur-le-reik-compagnon",
+      "page": 10,
+      "note": "MSRC 04 l.99"
+    },
+    "milieux": [
+      "prairie"
+    ],
+    "saisons": [
+      "automne"
+    ],
+    "consumable": {
+      "kind": "si",
+      "condition": {
+        "kind": "skill",
+        "id": "metier",
+        "spec": "herboriste",
+        "who": "any"
+      },
+      "alors": {
+        "kind": "test",
+        "test": {
+          "characteristic": "endurance",
+          "skill": {
+            "id": "resistance"
+          },
+          "difficulty": "intermediaire",
+          "gate": {
+            "kind": "not",
+            "of": {
+              "kind": "has",
+              "who": "target",
+              "what": "immunity",
+              "ref": {
+                "id": "poison"
+              }
+            }
+          },
+          "menace": "poison",
+          "label": "Agurk"
+        },
+        "reussite": {
+          "kind": "sequence",
+          "etapes": []
+        },
+        "echec": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "ops": [
+              {
+                "op": "charMod",
+                "characteristic": "dexterite",
+                "mod": -20
+              }
+            ]
+          }
+        }
+      }
+    },
+    "consumableDuration": {
+      "hours": 3
+    },
+    "preparation": "infusion",
+    "preparations": [
+      {
+        "id": "potion",
+        "consumable": {
+          "kind": "si",
+          "condition": {
+            "kind": "skill",
+            "id": "metier",
+            "spec": "apothicaire",
+            "who": "any"
+          },
+          "alors": {
+            "kind": "si",
+            "condition": {
+              "kind": "not",
+              "of": {
+                "kind": "has",
+                "who": "target",
+                "what": "immunity",
+                "ref": {
+                  "id": "poison"
+                }
+              }
+            },
+            "alors": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "ops": [
+                  {
+                    "op": "condition",
+                    "id": {
+                      "id": "empoisonne"
+                    },
+                    "value": 2,
+                    "difficulte": "complexe"
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    ],
+    "descRef": {
+      "book": "mort-sur-le-reik-compagnon",
+      "ch": "04",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "agurk",
+          "secOcc": 1,
+          "b0": 1,
+          "b1": 2,
+          "sum": "06410135bc139ea0"
+        }
+      ]
+    }
+  },
+  {
+    "id": "alfunas",
+    "type": "trappings",
+    "label": "Alfunas",
+    "accord": "masculin",
+    "shape": {
+      "id": "herbes"
+    },
+    "categorie": "trapping",
+    "subType": {
+      "id": "herbes-et-potions"
+    },
+    "enc": 0,
+    "availability": "limitee",
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "price": {
+      "gold": 1,
+      "silver": 0,
+      "brass": 0
+    },
+    "source": {
+      "book": "mort-sur-le-reik-compagnon",
+      "page": 11,
+      "note": "MSRC 04 l.112"
+    },
+    "milieux": [
+      "foret-de-coniferes"
+    ],
+    "saisons": [
+      "ete",
+      "automne"
+    ],
+    "preparation": "cataplasme",
+    "descRef": {
+      "book": "mort-sur-le-reik-compagnon",
+      "ch": "04",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "alfunas",
+          "secOcc": 1,
+          "b0": 1,
+          "b1": 1,
+          "sum": "ea4463871b4ab928"
+        }
+      ]
+    }
+  },
+  {
+    "id": "aromage",
+    "type": "trappings",
+    "label": "Aromage",
+    "accord": "masculin",
+    "shape": {
+      "id": "herbes"
+    },
+    "categorie": "trapping",
+    "subType": {
+      "id": "herbes-et-potions"
+    },
+    "enc": 0,
+    "availability": "exotique",
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "price": {
+      "gold": 3,
+      "silver": 0,
+      "brass": 0
+    },
+    "source": {
+      "book": "mort-sur-le-reik-compagnon",
+      "page": 11,
+      "note": "MSRC 04 l.124"
+    },
+    "milieux": [
+      "foret"
+    ],
+    "saisons": [
+      "ete"
+    ],
+    "preparation": "infusion",
+    "descRef": {
+      "book": "mort-sur-le-reik-compagnon",
+      "ch": "04",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "aromage",
+          "secOcc": 1,
+          "b0": 1,
+          "b1": 2,
+          "sum": "48be7e6bf7af1372"
+        }
+      ]
+    }
+  },
+  {
+    "id": "cervolent",
+    "type": "trappings",
+    "label": "Cervolent",
+    "accord": "masculin",
+    "shape": {
+      "id": "herbes"
+    },
+    "categorie": "trapping",
+    "subType": {
+      "id": "herbes-et-potions"
+    },
+    "enc": 0,
+    "availability": "rare",
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "price": {
+      "gold": 2,
+      "silver": 0,
+      "brass": 0
+    },
+    "source": {
+      "book": "mort-sur-le-reik-compagnon",
+      "page": 11,
+      "note": "MSRC 04 l.142"
+    },
+    "milieux": [
+      "marais"
+    ],
+    "saisons": [
+      "automne"
+    ],
+    "consumable": {
+      "kind": "si",
+      "condition": {
+        "kind": "skill",
+        "id": "metier",
+        "spec": "herboriste",
+        "who": "any"
+      },
+      "alors": {
+        "kind": "si",
+        "condition": {
+          "kind": "not",
+          "of": {
+            "kind": "has",
+            "who": "target",
+            "what": "objet",
+            "ref": {
+              "id": "cervolent"
+            }
+          }
+        },
+        "alors": {
+          "kind": "test",
+          "test": {
+            "characteristic": "endurance",
+            "skill": {
+              "id": "resistance"
+            },
+            "difficulty": "intermediaire",
+            "gate": {
+              "kind": "not",
+              "of": {
+                "kind": "has",
+                "who": "target",
+                "what": "immunity",
+                "ref": {
+                  "id": "poison"
+                }
+              }
+            },
+            "menace": "poison",
+            "label": "Cervolent"
+          },
+          "reussite": {
+            "kind": "sequence",
+            "etapes": []
+          },
+          "echec": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "ops": [
+                {
+                  "op": "testMod",
+                  "amount": -10,
+                  "characteristic": "intelligence"
+                },
+                {
+                  "op": "testMod",
+                  "amount": -10,
+                  "characteristic": "force-mentale"
+                }
+              ]
+            }
+          }
+        }
+      }
+    },
+    "consumableDuration": {
+      "hours": {
+        "dice": {
+          "n": 2,
+          "sides": 10,
+          "plus": 4
+        }
+      }
+    },
+    "preparation": "infusion",
+    "descRef": {
+      "book": "mort-sur-le-reik-compagnon",
+      "ch": "04",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "cervolent",
+          "secOcc": 1,
+          "b0": 1,
+          "b1": 2,
+          "sum": "84cdd117c825400c"
+        }
+      ]
+    }
+  },
+  {
+    "id": "feuille-d-araignee",
+    "type": "trappings",
+    "label": "Feuille d'araignée",
+    "accord": "feminin",
+    "shape": {
+      "id": "herbes"
+    },
+    "categorie": "trapping",
+    "subType": {
+      "id": "herbes-et-potions"
+    },
+    "enc": 0,
+    "availability": "commune",
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "price": {
+      "gold": 0,
+      "silver": 15,
+      "brass": 0
+    },
+    "source": {
+      "book": "mort-sur-le-reik-compagnon",
+      "page": 12,
+      "note": "MSRC 04 l.155"
+    },
+    "milieux": [
+      "foret-de-coniferes"
+    ],
+    "saisons": [
+      "automne"
+    ],
+    "consumable": {
+      "kind": "si",
+      "condition": {
+        "kind": "skill",
+        "id": "metier",
+        "spec": "herboriste",
+        "who": "any"
+      },
+      "alors": {
+        "kind": "test",
+        "test": {
+          "skill": {
+            "id": "guerison"
+          },
+          "label": "Feuille d'araignée"
+        },
+        "reussite": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "ops": [
+              {
+                "op": "removeCondition",
+                "id": {
+                  "id": "hemorragique"
+                },
+                "value": 0,
+                "valuePerSL": {
+                  "every": 1,
+                  "amount": 1
+                }
+              }
+            ]
+          }
+        },
+        "echec": {
+          "kind": "sequence",
+          "etapes": []
+        }
+      }
+    },
+    "preparation": "cataplasme",
+    "preparations": [
+      {
+        "id": "cru",
+        "consumable": {
+          "kind": "test",
+          "test": {
+            "skill": {
+              "id": "guerison"
+            },
+            "label": "Feuille d'araignée"
+          },
+          "reussite": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "ops": [
+                {
+                  "op": "removeCondition",
+                  "id": {
+                    "id": "hemorragique"
+                  },
+                  "value": 1
+                }
+              ]
+            }
+          },
+          "echec": {
+            "kind": "sequence",
+            "etapes": []
+          }
+        }
+      }
+    ],
+    "maison": "MSRC 04 l.159-161 : les États que retire la feuille s’ajoutent à ceux que retire le Test de Guérison lui-même ; le « bandage serré » qui la maintient est compris dans sa pose : lecture maison révisable.",
+    "descRef": {
+      "book": "mort-sur-le-reik-compagnon",
+      "ch": "04",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "feuille-d-araignee",
+          "secOcc": 1,
+          "b0": 1,
+          "b1": 2,
+          "sum": "7dece62b932762ac"
+        }
+      ]
+    }
+  },
+  {
+    "id": "feuille-de-mage",
+    "type": "trappings",
+    "label": "Feuille de mage",
+    "accord": "feminin",
+    "shape": {
+      "id": "herbes"
+    },
+    "categorie": "trapping",
+    "subType": {
+      "id": "herbes-et-potions"
+    },
+    "enc": 0,
+    "availability": "exotique",
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "price": {
+      "gold": 1,
+      "silver": 0,
+      "brass": 0
+    },
+    "source": {
+      "book": "mort-sur-le-reik-compagnon",
+      "page": 12,
+      "note": "MSRC 04 l.167"
+    },
+    "milieux": [
+      "colline"
+    ],
+    "saisons": [
+      "printemps"
+    ],
+    "preparation": "cru",
+    "descRef": {
+      "book": "mort-sur-le-reik-compagnon",
+      "ch": "04",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "feuille-de-mage",
+          "secOcc": 1,
+          "b0": 1,
+          "b1": 1,
+          "sum": "452a0ef5a103214a"
+        }
+      ]
+    }
+  },
+  {
+    "id": "herbuste",
+    "type": "trappings",
+    "label": "Herbuste",
+    "accord": "feminin",
+    "shape": {
+      "id": "herbes"
+    },
+    "categorie": "trapping",
+    "subType": {
+      "id": "herbes-et-potions"
+    },
+    "enc": 0,
+    "availability": "limitee",
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "price": {
+      "gold": 1,
+      "silver": 0,
+      "brass": 0
+    },
+    "source": {
+      "book": "mort-sur-le-reik-compagnon",
+      "page": 13,
+      "note": "MSRC 04 l.194"
+    },
+    "milieux": [
+      "prairie"
+    ],
+    "saisons": [
+      "ete"
+    ],
+    "consumable": {
+      "kind": "si",
+      "condition": {
+        "kind": "skill",
+        "id": "metier",
+        "spec": "herboriste",
+        "who": "any"
+      },
+      "alors": {
+        "kind": "effet",
+        "effet": {
+          "type": "ops",
+          "ops": [
+            {
+              "op": "charMod",
+              "characteristic": "initiative",
+              "mod": 10
+            },
+            {
+              "op": "atExpiry",
+              "flow": {
+                "kind": "test",
+                "test": {
+                  "characteristic": "endurance",
+                  "skill": {
+                    "id": "resistance"
+                  },
+                  "difficulty": "accessible",
+                  "gate": {
+                    "kind": "not",
+                    "of": {
+                      "kind": "has",
+                      "who": "target",
+                      "what": "immunity",
+                      "ref": {
+                        "id": "poison"
+                      }
+                    }
+                  },
+                  "menace": "poison",
+                  "label": "Herbuste"
+                },
+                "reussite": {
+                  "kind": "sequence",
+                  "etapes": []
+                },
+                "echec": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "ops": [
+                      {
+                        "op": "condition",
+                        "id": {
+                          "id": "extenue"
+                        },
+                        "value": 0,
+                        "valuePerSL": {
+                          "every": 1,
+                          "amount": 1,
+                          "onFailure": true
+                        }
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          ]
+        }
+      }
+    },
+    "consumableDuration": {
+      "minutes": {
+        "dice": {
+          "n": 1,
+          "sides": 10,
+          "plus": 4
+        }
+      }
+    },
+    "preparation": "infusion",
+    "descRef": {
+      "book": "mort-sur-le-reik-compagnon",
+      "ch": "04",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "herbuste",
+          "secOcc": 1,
+          "b0": 1,
+          "b1": 1,
+          "sum": "7ff6b3a8c3376727"
+        }
+      ]
+    }
   },
   {
     "id": "assortiment-d-herbes",
@@ -14336,17 +15139,6 @@
       "book": "livre-de-base",
       "page": 308
     },
-    "consumable": {
-      "kind": "effet",
-      "effet": {
-        "type": "ops",
-        "ops": [
-          {
-            "op": "aideMedicale"
-          }
-        ]
-      }
-    },
     "variants": [
       {
         "when": {
@@ -14356,21 +15148,6 @@
           "book": "core-rulebook-5e",
           "page": 316,
           "note": "CRB 100 l.44"
-        },
-        "consumable": {
-          "kind": "effet",
-          "effet": {
-            "type": "ops",
-            "ops": [
-              {
-                "op": "removeCondition",
-                "id": {
-                  "id": "hemorragique"
-                },
-                "value": 1
-              }
-            ]
-          }
         }
       }
     ]
@@ -20104,8 +20881,7 @@
                 "difficulty": "accessible"
               }
             ],
-            "label": "Solvant à bézoard",
-            "noSupport": false
+            "label": "Solvant à bézoard"
           },
           "reussite": {
             "kind": "effet",
@@ -20131,7 +20907,7 @@
             "etapes": []
           }
         },
-        "maison": "ZI 13 l.548 : l’antidote ne combat que « le même poison issu de la même préparation » ; lecture maison révisable : le même poison du catalogue, dont les objets ne portent pas de lot de fabrication. CRB 040 l.5 : le Test « correctly identifies the poison and the antidote required » ; lecture maison révisable : il se joue à la prise de l’antidote, que son échec gâche. CRB 042 l.95 : l’Exténué « ingesting poison requires a night's sleep » ; l’antidote le laisse au repos."
+        "maison": "ZI 13 l.548 : l’antidote ne combat que « le même poison issu de la même préparation » ; lecture maison révisable : le même poison du catalogue, dont les objets ne portent pas de lot de fabrication. CRB 040 l.5 : le Test « correctly identifies the poison and the antidote required » ; lecture maison révisable : il se joue quand l’antidote est administré, et son échec le gâche. CRB 042 l.95 : l’Exténué « ingesting poison requires a night's sleep » ; l’antidote le laisse au repos."
       }
     ]
   },
@@ -20406,10 +21182,196 @@
     },
     "source": {
       "book": "zoo-imperial",
-      "page": 109
+      "page": 109,
+      "note": "ZI 13 l.665"
     },
-    "desc": "Mélange à base de serre de noctecorbe. En onguent, étalé sur une plaie, dissipe tous les États Hémorragique sans Test de Guérison. En potion, permet d'annuler un État Hémorragique à la fin de chaque Round pendant une heure. Une seconde dose pendant l'effet exige un Test de Résistance (+0) ou 1d10 Blessures + État Exténué. Empêche aussi les vampires de se nourrir du sang de l'utilisateur.",
-    "qualities": []
+    "qualities": [],
+    "consumable": {
+      "kind": "sequence",
+      "etapes": [
+        {
+          "kind": "si",
+          "condition": {
+            "kind": "has",
+            "who": "target",
+            "what": "objet",
+            "ref": {
+              "id": "poudre-de-veine"
+            }
+          },
+          "alors": {
+            "kind": "test",
+            "test": {
+              "characteristic": "endurance",
+              "skill": {
+                "id": "resistance"
+              },
+              "difficulty": "intermediaire",
+              "label": "Poudre de veine"
+            },
+            "reussite": {
+              "kind": "sequence",
+              "etapes": []
+            },
+            "echec": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "ops": [
+                  {
+                    "op": "wounds",
+                    "amount": {
+                      "dice": {
+                        "n": 1,
+                        "sides": 10
+                      }
+                    },
+                    "ignoreTB": true,
+                    "ignoreAP": true
+                  },
+                  {
+                    "op": "condition",
+                    "id": {
+                      "id": "extenue"
+                    },
+                    "value": 1
+                  }
+                ]
+              }
+            }
+          }
+        },
+        {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "ops": [
+              {
+                "op": "removeCondition",
+                "id": {
+                  "id": "hemorragique"
+                },
+                "all": true
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "preparation": "onguent",
+    "preparations": [
+      {
+        "id": "potion",
+        "consumable": {
+          "kind": "sequence",
+          "etapes": [
+            {
+              "kind": "si",
+              "condition": {
+                "kind": "has",
+                "who": "target",
+                "what": "objet",
+                "ref": {
+                  "id": "poudre-de-veine"
+                }
+              },
+              "alors": {
+                "kind": "test",
+                "test": {
+                  "characteristic": "endurance",
+                  "skill": {
+                    "id": "resistance"
+                  },
+                  "difficulty": "intermediaire",
+                  "label": "Poudre de veine"
+                },
+                "reussite": {
+                  "kind": "sequence",
+                  "etapes": []
+                },
+                "echec": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "ops": [
+                      {
+                        "op": "wounds",
+                        "amount": {
+                          "dice": {
+                            "n": 1,
+                            "sides": 10
+                          }
+                        },
+                        "ignoreTB": true,
+                        "ignoreAP": true
+                      },
+                      {
+                        "op": "condition",
+                        "id": {
+                          "id": "extenue"
+                        },
+                        "value": 1
+                      }
+                    ]
+                  }
+                }
+              }
+            },
+            {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "ops": [
+                  {
+                    "op": "effetsDeclenches",
+                    "effects": [
+                      {
+                        "trigger": "onRoundEnd",
+                        "on": "soi",
+                        "flow": {
+                          "kind": "effet",
+                          "effet": {
+                            "type": "ops",
+                            "on": "target",
+                            "ops": [
+                              {
+                                "op": "removeCondition",
+                                "id": {
+                                  "id": "hemorragique"
+                                },
+                                "value": 1
+                              }
+                            ]
+                          }
+                        }
+                      }
+                    ],
+                    "effet": "poudre-de-veine"
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        "consumableDuration": {
+          "hours": 1
+        }
+      }
+    ],
+    "descRef": {
+      "book": "zoo-imperial",
+      "ch": "13",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "poudre-de-veine",
+          "secOcc": 1,
+          "b0": 2,
+          "b1": 5,
+          "sum": "99a7197d13ef6d28"
+        }
+      ]
+    }
   },
   {
     "id": "protection-du-cerf",
@@ -22048,7 +23010,7 @@
     "damage": null,
     "qualities": [],
     "capabilities": {
-      "sealskin": true
+      "drContreLeFroid": 1
     },
     "desc": "Un pardessus en peau de phoque garde celui qui le porte au chaud et au sec. Ils sont généralement accompagnés de mitaines, qui sont parfaites pour réchauffer les mains, mais rendent toute action impliquant une certaine dextérité impossible. Une bonne peau de phoque peut donner un bonus de +1 DR sur les Tests de Résistance effectués pour supporter l'exposition au froid.",
     "price": {
@@ -27883,6 +28845,1005 @@
           "sum": "856570732d89414e"
         }
       ]
+    }
+  },
+  {
+    "id": "gibier-poisson",
+    "type": "trappings",
+    "label": "Poisson",
+    "accord": "masculin",
+    "categorie": "trapping",
+    "subType": {
+      "id": "nourriture-boisson-et-hebergement"
+    },
+    "enc": 1,
+    "availability": null,
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "price": {
+      "gold": 0,
+      "silver": 0,
+      "brass": 3
+    },
+    "valeurDeRevente": true,
+    "milieux": [
+      "prairie",
+      "foret",
+      "clairiere",
+      "marais",
+      "montagne",
+      "colline",
+      "regions-cotieres",
+      "village",
+      "ville",
+      "route",
+      "riviere",
+      "mer"
+    ],
+    "gibier": {
+      "jours": 1,
+      "difficulty": "intermediaire",
+      "depouille": {
+        "id": "depouille-poisson"
+      }
+    },
+    "maison": "Encombrement posé sur le repère Poulet, Enc 1 (LDB 70 l.24). Absent de la table des terrains (DSLF 124 l.30-39) : il se pêche dans tous ces milieux, à la Difficulté Intermédiaire. Valeur maison révisable.",
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 131,
+      "note": "DSLF 124 l.10"
+    }
+  },
+  {
+    "id": "gibier-rat",
+    "type": "trappings",
+    "label": "Rats (lot de quatre)",
+    "accord": "masculinPluriel",
+    "categorie": "trapping",
+    "subType": {
+      "id": "nourriture-boisson-et-hebergement"
+    },
+    "enc": 1,
+    "availability": null,
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "price": {
+      "gold": 0,
+      "silver": 0,
+      "brass": 4
+    },
+    "valeurDeRevente": true,
+    "milieux": [
+      "prairie",
+      "foret",
+      "colline"
+    ],
+    "gibier": {
+      "jours": 1,
+      "difficulty": "intermediaire"
+    },
+    "maison": "Lot d'un jour de nourriture : quatre rats, à quatre fois le prix d'un seul. Encombrement posé sur le repère Poulet, Enc 1 (LDB 70 l.24). Valeur maison révisable.",
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 131,
+      "note": "DSLF 124 l.11"
+    },
+    "alsoIn": [
+      {
+        "book": "deft-steps-light-fingers",
+        "page": 132,
+        "quote": "Badger, Chicken, Grouse, Rabbit, Rat"
+      }
+    ]
+  },
+  {
+    "id": "gibier-tetras",
+    "type": "trappings",
+    "label": "Tétras (lot de deux)",
+    "accord": "masculinPluriel",
+    "categorie": "trapping",
+    "subType": {
+      "id": "nourriture-boisson-et-hebergement"
+    },
+    "enc": 1,
+    "availability": null,
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "price": {
+      "gold": 0,
+      "silver": 0,
+      "brass": 6
+    },
+    "valeurDeRevente": true,
+    "milieux": [
+      "prairie",
+      "foret",
+      "colline"
+    ],
+    "gibier": {
+      "jours": 1,
+      "difficulty": "intermediaire",
+      "depouille": {
+        "id": "depouille-tetras"
+      }
+    },
+    "maison": "Lot d'un jour de nourriture : deux tétras, à deux fois le prix d'un seul. Encombrement posé sur le repère Poulet, Enc 1 (LDB 70 l.24). Valeur maison révisable.",
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 131,
+      "note": "DSLF 124 l.12"
+    },
+    "alsoIn": [
+      {
+        "book": "deft-steps-light-fingers",
+        "page": 132,
+        "quote": "Badger, Chicken, Grouse, Rabbit, Rat"
+      }
+    ]
+  },
+  {
+    "id": "gibier-poulet",
+    "type": "trappings",
+    "label": "Poulet",
+    "accord": "masculin",
+    "categorie": "trapping",
+    "subType": {
+      "id": "nourriture-boisson-et-hebergement"
+    },
+    "enc": 1,
+    "availability": null,
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "price": {
+      "gold": 0,
+      "silver": 0,
+      "brass": 5
+    },
+    "valeurDeRevente": true,
+    "milieux": [
+      "prairie",
+      "foret",
+      "colline"
+    ],
+    "gibier": {
+      "jours": 1,
+      "difficulty": "intermediaire",
+      "depouille": {
+        "id": "depouille-poulet"
+      }
+    },
+    "maison": "Encombrement imprimé au livre de base : Poulet, Enc 1 (LDB 70 l.24). Valeur maison révisable.",
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 131,
+      "note": "DSLF 124 l.13"
+    },
+    "alsoIn": [
+      {
+        "book": "deft-steps-light-fingers",
+        "page": 132,
+        "quote": "Badger, Chicken, Grouse, Rabbit, Rat"
+      }
+    ]
+  },
+  {
+    "id": "gibier-lapin",
+    "type": "trappings",
+    "label": "Lapin",
+    "accord": "masculin",
+    "categorie": "trapping",
+    "subType": {
+      "id": "nourriture-boisson-et-hebergement"
+    },
+    "enc": 1,
+    "availability": null,
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "price": {
+      "gold": 0,
+      "silver": 0,
+      "brass": 6
+    },
+    "valeurDeRevente": true,
+    "milieux": [
+      "prairie",
+      "foret",
+      "colline"
+    ],
+    "gibier": {
+      "jours": 1,
+      "difficulty": "intermediaire",
+      "depouille": {
+        "id": "depouille-lapin"
+      }
+    },
+    "maison": "Encombrement posé sur le repère Poulet, Enc 1 (LDB 70 l.24). Valeur maison révisable.",
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 131,
+      "note": "DSLF 124 l.14"
+    },
+    "alsoIn": [
+      {
+        "book": "deft-steps-light-fingers",
+        "page": 132,
+        "quote": "Badger, Chicken, Grouse, Rabbit, Rat"
+      }
+    ]
+  },
+  {
+    "id": "gibier-castor",
+    "type": "trappings",
+    "label": "Castor",
+    "accord": "masculin",
+    "categorie": "trapping",
+    "subType": {
+      "id": "nourriture-boisson-et-hebergement"
+    },
+    "enc": 2,
+    "availability": null,
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "price": {
+      "gold": 0,
+      "silver": 1,
+      "brass": 6
+    },
+    "valeurDeRevente": true,
+    "milieux": [
+      "foret",
+      "marais"
+    ],
+    "gibier": {
+      "jours": 1,
+      "difficulty": "intermediaire",
+      "depouille": {
+        "id": "depouille-castor"
+      }
+    },
+    "maison": "Encombrement posé sur le repère du passager de taille humaine, Enc 10 (LDB 61 l.17). Valeur maison révisable.",
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 131,
+      "note": "DSLF 124 l.15"
+    },
+    "alsoIn": [
+      {
+        "book": "deft-steps-light-fingers",
+        "page": 132,
+        "quote": "Beaver"
+      }
+    ]
+  },
+  {
+    "id": "gibier-blaireau",
+    "type": "trappings",
+    "label": "Blaireau",
+    "accord": "masculin",
+    "categorie": "trapping",
+    "subType": {
+      "id": "nourriture-boisson-et-hebergement"
+    },
+    "enc": 2,
+    "availability": null,
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "price": {
+      "gold": 0,
+      "silver": 1,
+      "brass": 2
+    },
+    "valeurDeRevente": true,
+    "milieux": [
+      "prairie",
+      "foret",
+      "colline"
+    ],
+    "gibier": {
+      "jours": 1,
+      "difficulty": "intermediaire",
+      "depouille": {
+        "id": "depouille-blaireau"
+      }
+    },
+    "maison": "Encombrement posé sur le repère du passager de taille humaine, Enc 10 (LDB 61 l.17). Valeur maison révisable.",
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 131,
+      "note": "DSLF 124 l.16"
+    },
+    "alsoIn": [
+      {
+        "book": "deft-steps-light-fingers",
+        "page": 132,
+        "quote": "Badger, Chicken, Grouse, Rabbit, Rat"
+      }
+    ]
+  },
+  {
+    "id": "gibier-chevre-des-montagnes",
+    "type": "trappings",
+    "label": "Chèvre des montagnes",
+    "accord": "feminin",
+    "categorie": "trapping",
+    "subType": {
+      "id": "nourriture-boisson-et-hebergement"
+    },
+    "enc": 6,
+    "availability": null,
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "price": {
+      "gold": 0,
+      "silver": 5,
+      "brass": 0
+    },
+    "valeurDeRevente": true,
+    "milieux": [
+      "montagne",
+      "colline"
+    ],
+    "gibier": {
+      "jours": 15,
+      "difficulty": "complexe",
+      "depouille": {
+        "id": "depouille-chevre-des-montagnes"
+      }
+    },
+    "maison": "Encombrement posé sur le repère du passager de taille humaine, Enc 10 (LDB 61 l.17). Valeur maison révisable.",
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 131,
+      "note": "DSLF 124 l.17"
+    },
+    "alsoIn": [
+      {
+        "book": "deft-steps-light-fingers",
+        "page": 132,
+        "quote": "Mountain Goat"
+      }
+    ]
+  },
+  {
+    "id": "gibier-sanglier",
+    "type": "trappings",
+    "label": "Sanglier",
+    "accord": "masculin",
+    "categorie": "trapping",
+    "subType": {
+      "id": "nourriture-boisson-et-hebergement"
+    },
+    "enc": 10,
+    "availability": null,
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "price": {
+      "gold": 0,
+      "silver": 4,
+      "brass": 0
+    },
+    "valeurDeRevente": true,
+    "milieux": [
+      "foret"
+    ],
+    "gibier": {
+      "jours": 15,
+      "difficulty": "complexe",
+      "depouille": {
+        "id": "depouille-sanglier"
+      }
+    },
+    "maison": "Encombrement posé sur le repère du passager de taille humaine, Enc 10 (LDB 61 l.17). Valeur maison révisable.",
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 131,
+      "note": "DSLF 124 l.18"
+    },
+    "alsoIn": [
+      {
+        "book": "deft-steps-light-fingers",
+        "page": 132,
+        "quote": "Wild Boar"
+      }
+    ]
+  },
+  {
+    "id": "gibier-loup",
+    "type": "trappings",
+    "label": "Loup",
+    "accord": "masculin",
+    "categorie": "trapping",
+    "subType": {
+      "id": "nourriture-boisson-et-hebergement"
+    },
+    "enc": 5,
+    "availability": null,
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "price": {
+      "gold": 0,
+      "silver": 15,
+      "brass": 0
+    },
+    "valeurDeRevente": true,
+    "milieux": [
+      "prairie",
+      "foret",
+      "colline"
+    ],
+    "gibier": {
+      "jours": 6,
+      "difficulty": "complexe",
+      "depouille": {
+        "id": "depouille-loup"
+      }
+    },
+    "maison": "Encombrement posé sur le repère du passager de taille humaine, Enc 10 (LDB 61 l.17). Valeur maison révisable.",
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 131,
+      "note": "DSLF 124 l.19"
+    },
+    "alsoIn": [
+      {
+        "book": "deft-steps-light-fingers",
+        "page": 132,
+        "quote": "Wolf"
+      }
+    ]
+  },
+  {
+    "id": "gibier-ours",
+    "type": "trappings",
+    "label": "Ours",
+    "accord": "masculin",
+    "categorie": "trapping",
+    "subType": {
+      "id": "nourriture-boisson-et-hebergement"
+    },
+    "enc": 25,
+    "availability": null,
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "price": {
+      "gold": 2,
+      "silver": 0,
+      "brass": 0
+    },
+    "valeurDeRevente": true,
+    "milieux": [
+      "prairie",
+      "foret",
+      "clairiere",
+      "marais",
+      "montagne",
+      "colline",
+      "regions-cotieres"
+    ],
+    "gibier": {
+      "jours": 20,
+      "difficulty": "difficile",
+      "depouille": {
+        "id": "depouille-ours"
+      }
+    },
+    "maison": "Encombrement posé sur le repère du passager de taille humaine, Enc 10 (LDB 61 l.17). « Any » (DSLF 124 l.37) : tous les milieux naturels terrestres de l'Empire. Valeur maison révisable.",
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 131,
+      "note": "DSLF 124 l.20"
+    },
+    "alsoIn": [
+      {
+        "book": "deft-steps-light-fingers",
+        "page": 132,
+        "quote": "Bear"
+      }
+    ]
+  },
+  {
+    "id": "gibier-petit-cerf",
+    "type": "trappings",
+    "label": "Petit cerf",
+    "accord": "masculin",
+    "categorie": "trapping",
+    "subType": {
+      "id": "nourriture-boisson-et-hebergement"
+    },
+    "enc": 6,
+    "availability": null,
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "price": {
+      "gold": 0,
+      "silver": 15,
+      "brass": 0
+    },
+    "valeurDeRevente": true,
+    "milieux": [
+      "prairie",
+      "foret",
+      "colline"
+    ],
+    "gibier": {
+      "jours": 15,
+      "difficulty": "difficile",
+      "depouille": {
+        "id": "depouille-petit-cerf"
+      }
+    },
+    "maison": "Encombrement posé sur le repère du passager de taille humaine, Enc 10 (LDB 61 l.17). Valeur maison révisable.",
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 131,
+      "note": "DSLF 124 l.21"
+    },
+    "alsoIn": [
+      {
+        "book": "deft-steps-light-fingers",
+        "page": 132,
+        "quote": "Small Deer"
+      }
+    ]
+  },
+  {
+    "id": "gibier-grand-cerf",
+    "type": "trappings",
+    "label": "Grand cerf",
+    "accord": "masculin",
+    "categorie": "trapping",
+    "subType": {
+      "id": "nourriture-boisson-et-hebergement"
+    },
+    "enc": 20,
+    "availability": null,
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "price": {
+      "gold": 1,
+      "silver": 10,
+      "brass": 0
+    },
+    "valeurDeRevente": true,
+    "milieux": [
+      "prairie",
+      "foret",
+      "colline"
+    ],
+    "gibier": {
+      "jours": 25,
+      "difficulty": "tresDifficile",
+      "depouille": {
+        "id": "depouille-grand-cerf"
+      }
+    },
+    "maison": "Encombrement posé sur le repère du passager de taille humaine, Enc 10 (LDB 61 l.17). Valeur maison révisable.",
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 131,
+      "note": "DSLF 124 l.22"
+    },
+    "alsoIn": [
+      {
+        "book": "deft-steps-light-fingers",
+        "page": 132,
+        "quote": "Large Deer"
+      }
+    ]
+  },
+  {
+    "id": "depouille-poisson",
+    "type": "trappings",
+    "label": "Huile de poisson",
+    "accord": "feminin",
+    "categorie": "trapping",
+    "subType": {
+      "id": "possessions-diverses"
+    },
+    "enc": 0,
+    "availability": null,
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "price": {
+      "gold": 0,
+      "silver": 0,
+      "brass": 1
+    },
+    "valeurDeRevente": true,
+    "maison": "Prix posé au quart de celui de la bête entière, arrondi au sou supérieur. Encombrement posé sur le repère Couverture, Enc 0 (LDB 74 l.23). Valeur maison révisable.",
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 131,
+      "note": "DSLF 124 l.10"
+    }
+  },
+  {
+    "id": "depouille-tetras",
+    "type": "trappings",
+    "label": "Duvet de tétras",
+    "accord": "masculin",
+    "categorie": "trapping",
+    "subType": {
+      "id": "possessions-diverses"
+    },
+    "enc": 0,
+    "availability": null,
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "price": {
+      "gold": 0,
+      "silver": 0,
+      "brass": 2
+    },
+    "valeurDeRevente": true,
+    "maison": "Prix posé au quart de celui de la bête entière, arrondi au sou supérieur. Encombrement posé sur le repère Couverture, Enc 0 (LDB 74 l.23). Valeur maison révisable.",
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 131,
+      "note": "DSLF 124 l.12"
+    }
+  },
+  {
+    "id": "depouille-poulet",
+    "type": "trappings",
+    "label": "Duvet de poulet",
+    "accord": "masculin",
+    "categorie": "trapping",
+    "subType": {
+      "id": "possessions-diverses"
+    },
+    "enc": 0,
+    "availability": null,
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "price": {
+      "gold": 0,
+      "silver": 0,
+      "brass": 2
+    },
+    "valeurDeRevente": true,
+    "maison": "Prix posé au quart de celui de la bête entière, arrondi au sou supérieur. Encombrement posé sur le repère Couverture, Enc 0 (LDB 74 l.23). Valeur maison révisable.",
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 131,
+      "note": "DSLF 124 l.13"
+    }
+  },
+  {
+    "id": "depouille-lapin",
+    "type": "trappings",
+    "label": "Peau et porte-bonheur de lapin",
+    "accord": "masculinPluriel",
+    "categorie": "trapping",
+    "subType": {
+      "id": "possessions-diverses"
+    },
+    "enc": 0,
+    "availability": null,
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "price": {
+      "gold": 0,
+      "silver": 0,
+      "brass": 2
+    },
+    "valeurDeRevente": true,
+    "maison": "Prix posé au quart de celui de la bête entière, arrondi au sou supérieur. Encombrement posé sur le repère Couverture, Enc 0 (LDB 74 l.23). Valeur maison révisable.",
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 131,
+      "note": "DSLF 124 l.14"
+    }
+  },
+  {
+    "id": "depouille-castor",
+    "type": "trappings",
+    "label": "Peau de castor",
+    "accord": "feminin",
+    "categorie": "trapping",
+    "subType": {
+      "id": "possessions-diverses"
+    },
+    "enc": 0,
+    "availability": null,
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "price": {
+      "gold": 0,
+      "silver": 1,
+      "brass": 6
+    },
+    "valeurDeRevente": true,
+    "maison": "Prix de la bête entière, dont la viande seule ne vaut rien (DSLF 124 l.24). Encombrement posé sur le repère Couverture, Enc 0 (LDB 74 l.23). Valeur maison révisable.",
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 131,
+      "note": "DSLF 124 l.15"
+    }
+  },
+  {
+    "id": "depouille-blaireau",
+    "type": "trappings",
+    "label": "Peau de blaireau",
+    "accord": "feminin",
+    "categorie": "trapping",
+    "subType": {
+      "id": "possessions-diverses"
+    },
+    "enc": 0,
+    "availability": null,
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "price": {
+      "gold": 0,
+      "silver": 1,
+      "brass": 2
+    },
+    "valeurDeRevente": true,
+    "maison": "Prix de la bête entière, dont la viande seule ne vaut rien (DSLF 124 l.24). Encombrement posé sur le repère Couverture, Enc 0 (LDB 74 l.23). Valeur maison révisable.",
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 131,
+      "note": "DSLF 124 l.16"
+    }
+  },
+  {
+    "id": "depouille-chevre-des-montagnes",
+    "type": "trappings",
+    "label": "Peau et cornes de chèvre des montagnes",
+    "accord": "femininPluriel",
+    "categorie": "trapping",
+    "subType": {
+      "id": "possessions-diverses"
+    },
+    "enc": 1,
+    "availability": null,
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "price": {
+      "gold": 0,
+      "silver": 1,
+      "brass": 3
+    },
+    "valeurDeRevente": true,
+    "maison": "Prix posé au quart de celui de la bête entière, arrondi au sou supérieur. Encombrement posé sur le repère Manteau, Enc 1 (LDB 65 l.22). Valeur maison révisable.",
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 131,
+      "note": "DSLF 124 l.17"
+    }
+  },
+  {
+    "id": "depouille-sanglier",
+    "type": "trappings",
+    "label": "Défenses de sanglier",
+    "accord": "femininPluriel",
+    "categorie": "trapping",
+    "subType": {
+      "id": "possessions-diverses"
+    },
+    "enc": 0,
+    "availability": null,
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "price": {
+      "gold": 0,
+      "silver": 1,
+      "brass": 0
+    },
+    "valeurDeRevente": true,
+    "maison": "Prix posé au quart de celui de la bête entière, arrondi au sou supérieur. Encombrement posé sur le repère Couverture, Enc 0 (LDB 74 l.23). Valeur maison révisable.",
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 131,
+      "note": "DSLF 124 l.18"
+    }
+  },
+  {
+    "id": "depouille-loup",
+    "type": "trappings",
+    "label": "Peau de loup",
+    "accord": "feminin",
+    "categorie": "trapping",
+    "subType": {
+      "id": "possessions-diverses"
+    },
+    "enc": 1,
+    "availability": null,
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "price": {
+      "gold": 0,
+      "silver": 15,
+      "brass": 0
+    },
+    "valeurDeRevente": true,
+    "maison": "Prix de la bête entière, dont la viande seule ne vaut rien (DSLF 124 l.24). Encombrement posé sur le repère Manteau, Enc 1 (LDB 65 l.22). Valeur maison révisable.",
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 131,
+      "note": "DSLF 124 l.19"
+    }
+  },
+  {
+    "id": "depouille-ours",
+    "type": "trappings",
+    "label": "Peau d'ours",
+    "accord": "feminin",
+    "categorie": "trapping",
+    "subType": {
+      "id": "possessions-diverses"
+    },
+    "enc": 2,
+    "availability": null,
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "price": {
+      "gold": 2,
+      "silver": 0,
+      "brass": 0
+    },
+    "valeurDeRevente": true,
+    "maison": "Prix de la bête entière, dont la viande seule ne vaut rien (DSLF 124 l.24). Encombrement posé sur le repère Fourrures de rhinox, Enc 2 (ADE II 02 l.751). Valeur maison révisable.",
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 131,
+      "note": "DSLF 124 l.20"
+    }
+  },
+  {
+    "id": "depouille-petit-cerf",
+    "type": "trappings",
+    "label": "Peau et musc de petit cerf",
+    "accord": "masculinPluriel",
+    "categorie": "trapping",
+    "subType": {
+      "id": "possessions-diverses"
+    },
+    "enc": 1,
+    "availability": null,
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "price": {
+      "gold": 0,
+      "silver": 3,
+      "brass": 9
+    },
+    "valeurDeRevente": true,
+    "maison": "Prix posé au quart de celui de la bête entière, arrondi au sou supérieur. Encombrement posé sur le repère Manteau, Enc 1 (LDB 65 l.22). Valeur maison révisable.",
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 131,
+      "note": "DSLF 124 l.21"
+    }
+  },
+  {
+    "id": "depouille-grand-cerf",
+    "type": "trappings",
+    "label": "Peau, musc et bois de grand cerf",
+    "accord": "masculinPluriel",
+    "categorie": "trapping",
+    "subType": {
+      "id": "possessions-diverses"
+    },
+    "enc": 2,
+    "availability": null,
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "price": {
+      "gold": 0,
+      "silver": 7,
+      "brass": 6
+    },
+    "valeurDeRevente": true,
+    "maison": "Prix posé au quart de celui de la bête entière, arrondi au sou supérieur. Encombrement posé sur le repère Manteau, Enc 1 (LDB 65 l.22), doublé pour les bois. Valeur maison révisable.",
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 131,
+      "note": "DSLF 124 l.22"
+    }
+  },
+  {
+    "id": "viande-de-gibier",
+    "type": "trappings",
+    "label": "Viande de gibier, 1 jour",
+    "accord": "feminin",
+    "categorie": "trapping",
+    "subType": {
+      "id": "nourriture-boisson-et-hebergement"
+    },
+    "enc": 0,
+    "availability": null,
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "capabilities": {
+      "isRations": true
+    },
+    "aliment": true,
+    "price": null,
+    "maison": "La viande tirée d'une bête se mange et ne se vend pas. Encombrement posé sur le repère Vivres, 1 jour, Enc 0 (LDB 66 l.20). Valeur maison révisable.",
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 131,
+      "note": "DSLF 124 l.7-24"
     }
   },
   {

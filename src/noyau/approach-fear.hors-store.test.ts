@@ -7,7 +7,7 @@
  * sur la branche `fail`.
  */
 import { idsDeTest } from '../engine/idsDeTest.testkit';
-import { ligneDeTexte } from '../engine/journal';
+import { entreeDeNarration } from '../engine/journal';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { approachFearTrigger, advanceTurn, finishPlayerAction } from './combatFlow';
@@ -23,9 +23,11 @@ import { setCadence } from '../engine/cadence';
 import { combattantDeTest, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { actorIn } from './monde/combatants';
 import { cliquerSurLeCombattant } from './combatOrParty';
-import { texteDe, jetDe } from '../engine/journal.testkit';
+import { jetDe } from '../engine/journal.testkit';
+import { texteRedige } from '../hote/journal.testkit';
 import { faitsDe } from '../engine/faits';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
+import { fixtureText } from '../i18n/fixtureText';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -319,10 +321,10 @@ describe('Approche du HÉROS vers un ennemi qui le craint (LDB 21 l.27)', () => 
   it('scellement par une Action à journal COMPOSÉ → le Test et son issue sont JOURNALISÉS', () => {
     const { E } = field();
     banc.getState().cliquerLaCase({ x: 8, y: 10 }, undefined, { confirm: true });
-    finishPlayerAction(banc.getState, banc.setState, { auteur: null }, [ligneDeTexte('LIGNE-ACTION')]);
+    finishPlayerAction(banc.getState, banc.setState, { auteur: null }, [entreeDeNarration(fixtureText('LIGNE-ACTION'))]);
     expect(brise(E.id)).toBe(1);
     const entrees = banc.getState().battle!.log.map((l) => l.entree);
-    expect(entrees.map((e) => texteDe(e)).join('\n')).toMatch(/LIGNE-ACTION/);
+    expect(entrees.map((e) => texteRedige(e)).join('\n')).toMatch(/LIGNE-ACTION/);
     expect(entrees).toContainEqual(jetDe({ skill: testDeRegle('calme-d-approche', 'source-se-rapproche').skill.id }));
     expect(faitsDe(banc.getState().battle!.log.map((l) => l.entree))).toContainEqual(expect.objectContaining({ genre: 'etat', cible: E.id, id: COND.brise, valeur: 1 }));
   });

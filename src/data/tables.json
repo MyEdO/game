@@ -814,120 +814,140 @@
     },
     "entries": [
       {
+        "id": "une-cabane-sinistre-a-l-oree",
         "min": 1,
         "max": 5,
         "label": "Une cabane sinistre à l'orée des bois.",
         "ops": []
       },
       {
+        "id": "un-abattoir-dans-les-quartiers",
         "min": 6,
         "max": 10,
         "label": "Un abattoir dans les quartiers pauvres.",
         "ops": []
       },
       {
+        "id": "un-rucher-rempli-d-abeilles",
         "min": 11,
         "max": 15,
         "label": "Un rucher rempli d'abeilles très territoriales.",
         "ops": []
       },
       {
+        "id": "un-entrepot-qui-sent",
         "min": 16,
         "max": 20,
         "label": "Un entrepôt qui sent la poudre noire.",
         "ops": []
       },
       {
+        "id": "une-tour-de-signalisation",
         "min": 21,
         "max": 25,
         "label": "Une tour de signalisation impériale.",
         "ops": []
       },
       {
+        "id": "une-auberge-relais-ayant",
         "min": 26,
         "max": 30,
         "label": "Une auberge-relais ayant un excédent de produits porcins.",
         "ops": []
       },
       {
+        "id": "une-grande-maison-de-ville",
         "min": 31,
         "max": 35,
         "label": "Une grande maison de ville dans le style du Stirland, aux rideaux inhabituellement épais.",
         "ops": []
       },
       {
+        "id": "un-camp-militaire",
         "min": 36,
         "max": 40,
         "label": "Un camp militaire.",
         "ops": []
       },
       {
+        "id": "une-etable-luxueuse-abritant",
         "min": 41,
         "max": 45,
         "label": "Une étable luxueuse abritant deux étalons agressifs.",
         "ops": []
       },
       {
+        "id": "un-parc-a-bestiaux",
         "min": 46,
         "max": 50,
         "label": "Un parc à bestiaux abritant une meute de chiens affamés.",
         "ops": []
       },
       {
+        "id": "un-egout-a-l-odeur",
         "min": 51,
         "max": 55,
         "label": "Un égout à l'odeur épouvantable.",
         "ops": []
       },
       {
+        "id": "un-bureau-rempli-de-papiers",
         "min": 56,
         "max": 60,
         "label": "Un bureau rempli de papiers et de lampes à huile.",
         "ops": []
       },
       {
+        "id": "une-clairiere-sur-une-colline",
         "min": 61,
         "max": 65,
         "label": "Une clairière sur une colline avec une grande pierre levée.",
         "ops": []
       },
       {
+        "id": "une-fosse-de-combat",
         "min": 66,
         "max": 70,
         "label": "Une fosse de combat où des combats ont actuellement lieu.",
         "ops": []
       },
       {
+        "id": "une-caverne-jonchee-d-os",
         "min": 71,
         "max": 75,
         "label": "Une caverne jonchée d'os brisés.",
         "ops": []
       },
       {
+        "id": "un-cimetiere-dont-certaines",
         "min": 76,
         "max": 80,
         "label": "Un cimetière dont certaines tombes ont été récemment remuées.",
         "ops": []
       },
       {
+        "id": "une-tour-de-sorcier",
         "min": 81,
         "max": 85,
         "label": "Une tour de sorcier dont le rez-de-chaussée est couvert d'une substance inhabituelle.",
         "ops": []
       },
       {
+        "id": "un-temple-de-verena",
         "min": 86,
         "max": 90,
         "label": "Un temple de Verena abandonné.",
         "ops": []
       },
       {
+        "id": "une-cave-utilisee-comme",
         "min": 91,
         "max": 95,
         "label": "Une cave utilisée comme lieu de rendez-vous secret.",
         "ops": []
       },
       {
+        "id": "un-quai-pourri-a-plusieurs",
         "min": 96,
         "max": 100,
         "label": "Un quai pourri à plusieurs endroits.",
@@ -950,120 +970,140 @@
     },
     "entries": [
       {
+        "id": "un-coffre-verrouille-et-incroyablement",
         "min": 1,
         "max": 5,
         "label": "Un coffre verrouillé et incroyablement lourd.",
         "ops": []
       },
       {
+        "id": "plusieurs-sacs-d-epices",
         "min": 6,
         "max": 10,
         "label": "Plusieurs sacs d'épices rares d'Ind.",
         "ops": []
       },
       {
+        "id": "un-bocal-scelle-d-arabie",
         "min": 11,
         "max": 15,
         "label": "Un bocal scellé d'Arabie.",
         "ops": []
       },
       {
+        "id": "une-plaque-en-or",
         "min": 16,
         "max": 20,
         "label": "Une plaque en or prise dans les Terres du Sud.",
         "ops": []
       },
       {
+        "id": "une-epee-brisee-en-trois",
         "min": 21,
         "max": 25,
         "label": "Une épée brisée en trois morceaux.",
         "ops": []
       },
       {
+        "id": "un-magnifique-collier-d-obsidienne",
         "min": 26,
         "max": 30,
         "label": "Un magnifique collier d'obsidienne.",
         "ops": []
       },
       {
+        "id": "un-noble-enleve",
         "min": 31,
         "max": 35,
         "label": "Un noble enlevé.",
         "ops": []
       },
       {
+        "id": "une-sacoche-de-poudre",
         "min": 36,
         "max": 40,
         "label": "Une sacoche de poudre de malepierre.",
         "ops": []
       },
       {
+        "id": "un-titre-de-propriete",
         "min": 41,
         "max": 45,
         "label": "Un titre de propriété.",
         "ops": []
       },
       {
+        "id": "un-colis-de-decoctions",
         "min": 46,
         "max": 50,
         "label": "Un colis de décoctions d'apothicaire.",
         "ops": []
       },
       {
+        "id": "un-hors-la-loi",
         "min": 51,
         "max": 55,
         "label": "Un hors-la-loi emprisonné.",
         "ops": []
       },
       {
+        "id": "le-marteau-de-guerre",
         "min": 56,
         "max": 60,
         "label": "Le marteau de guerre ornementé d'un prêtre de Sigmar.",
         "ops": []
       },
       {
+        "id": "un-tome-interdit",
         "min": 61,
         "max": 65,
         "label": "Un tome interdit.",
         "ops": []
       },
       {
+        "id": "une-arme-a-feu",
         "min": 66,
         "max": 70,
         "label": "Une arme à feu naine.",
         "ops": []
       },
       {
+        "id": "un-enfant-disparu-en-pleurs",
         "min": 71,
         "max": 75,
         "label": "Un enfant disparu en pleurs.",
         "ops": []
       },
       {
+        "id": "un-crane-apparemment-constitue",
         "min": 76,
         "max": 80,
         "label": "Un crâne apparemment constitué de cristal.",
         "ops": []
       },
       {
+        "id": "un-talisman-de-jade",
         "min": 81,
         "max": 85,
         "label": "Un talisman de jade long comme le doigt sur lequel sont inscrites des runes étranges.",
         "ops": []
       },
       {
+        "id": "une-piece-d-armure",
         "min": 86,
         "max": 90,
         "label": "Une pièce d'armure, autrefois portée par un général célèbre.",
         "ops": []
       },
       {
+        "id": "une-carte-detaillant-certains",
         "min": 91,
         "max": 95,
         "label": "Une carte détaillant certains secrets.",
         "ops": []
       },
       {
+        "id": "un-appareil-d-ingenierie",
         "min": 96,
         "max": 100,
         "label": "Un appareil d'ingénierie naine.",
@@ -1086,120 +1126,140 @@
     },
     "entries": [
       {
+        "id": "un-incorrigible-romantique",
         "min": 1,
         "max": 5,
         "label": "Un incorrigible romantique.",
         "ops": []
       },
       {
+        "id": "un-ingenieur-nain-courrouce",
         "min": 6,
         "max": 10,
         "label": "Un ingénieur nain courroucé.",
         "ops": []
       },
       {
+        "id": "un-noble-a-la-vie",
         "min": 11,
         "max": 15,
         "label": "Un noble à la vie dissolue.",
         "ops": []
       },
       {
+        "id": "un-chef-cuisinier-halfling",
         "min": 16,
         "max": 20,
         "label": "Un chef cuisinier halfling désespéré.",
         "ops": []
       },
       {
+        "id": "un-chef-de-culte",
         "min": 21,
         "max": 25,
         "label": "Un chef de culte.",
         "ops": []
       },
       {
+        "id": "une-sentinelle-experimentee",
         "min": 26,
         "max": 30,
         "label": "Une sentinelle expérimentée.",
         "ops": []
       },
       {
+        "id": "un-diplomate-elfe",
         "min": 31,
         "max": 35,
         "label": "Un diplomate elfe.",
         "ops": []
       },
       {
+        "id": "un-ratier-paranoiaque",
         "min": 36,
         "max": 40,
         "label": "Un ratier paranoïaque.",
         "ops": []
       },
       {
+        "id": "un-orphelin-plaintif",
         "min": 41,
         "max": 45,
         "label": "Un orphelin plaintif.",
         "ops": []
       },
       {
+        "id": "un-noble-en-exil",
         "min": 46,
         "max": 50,
         "label": "Un noble en exil.",
         "ops": []
       },
       {
+        "id": "un-tueur-de-trolls",
         "min": 51,
         "max": 55,
         "label": "Un Tueur de Trolls furieux.",
         "ops": []
       },
       {
+        "id": "un-pretre-important",
         "min": 56,
         "max": 60,
         "label": "Un prêtre important.",
         "ops": []
       },
       {
+        "id": "un-enqueteur-halfling",
         "min": 61,
         "max": 65,
         "label": "Un enquêteur halfling.",
         "ops": []
       },
       {
+        "id": "un-elfe-encapuchonne-et-masque",
         "min": 66,
         "max": 70,
         "label": "Un elfe encapuchonné et masqué.",
         "ops": []
       },
       {
+        "id": "un-marchand-nerveux",
         "min": 71,
         "max": 75,
         "label": "Un marchand nerveux.",
         "ops": []
       },
       {
+        "id": "un-repurgateur-agressif",
         "min": 76,
         "max": 80,
         "label": "Un répurgateur agressif.",
         "ops": []
       },
       {
+        "id": "un-criminel-intimidant",
         "min": 81,
         "max": 85,
         "label": "Un criminel intimidant.",
         "ops": []
       },
       {
+        "id": "un-humble-enqueteur",
         "min": 86,
         "max": 90,
         "label": "Un humble enquêteur.",
         "ops": []
       },
       {
+        "id": "un-general-commandant-une-armee",
         "min": 91,
         "max": 95,
         "label": "Un général commandant une armée.",
         "ops": []
       },
       {
+        "id": "un-emissaire-imperial",
         "min": 96,
         "max": 100,
         "label": "Un émissaire impérial.",
@@ -3672,6 +3732,9 @@
             }
           }
         },
+        "enGeole": {
+          "commeDehors": true
+        },
         "maison": "Allié inculpé : aucun allié n’est modélisé ; la rangée offre la défense (Licence de la Guilde de Droit et Test, sinon trois Activités du groupe) ; la Faveur Majeure gagnée est due au héros qui a tiré la rangée, la pendaison tient en une ligne de journal"
       },
       {
@@ -3744,7 +3807,10 @@
             }
           ]
         },
-        "ops": []
+        "ops": [],
+        "enGeole": {
+          "commeDehors": true
+        }
       },
       {
         "id": "imprevu",
@@ -3776,7 +3842,10 @@
             "difficulty": "accessible",
             "issue": "perdue"
           }
-        ]
+        ],
+        "enGeole": {
+          "commeDehors": true
+        }
       },
       {
         "id": "eh-tu-as-renverse-ma-pinte",
@@ -3797,7 +3866,10 @@
             }
           ]
         },
-        "ops": []
+        "ops": [],
+        "enGeole": {
+          "commeDehors": true
+        }
       },
       {
         "id": "repression-du-crime",
@@ -3835,6 +3907,17 @@
               "roublards"
             ],
             "groupe": true
+          },
+          {
+            "op": "modificateurDActivite",
+            "activites": [
+              "evasion"
+            ],
+            "dr": -1,
+            "groupe": true
+          },
+          {
+            "op": "renforcerLeGuet"
           }
         ]
       },
@@ -3953,7 +4036,10 @@
             "mod": 1,
             "pourLaProchaineAventure": "pendant"
           }
-        ]
+        ],
+        "enGeole": {
+          "commeDehors": true
+        }
       },
       {
         "id": "festivites",
@@ -4088,7 +4174,10 @@
               "id": "flux-sanglant"
             }
           }
-        ]
+        ],
+        "enGeole": {
+          "commeDehors": true
+        }
       },
       {
         "id": "complications-monstrueuses",
@@ -4188,7 +4277,10 @@
             }
           ]
         },
-        "ops": []
+        "ops": [],
+        "enGeole": {
+          "commeDehors": true
+        }
       },
       {
         "id": "nouvelle-lune",
@@ -4217,6 +4309,14 @@
               "roublards"
             ],
             "groupe": true
+          },
+          {
+            "op": "modificateurDActivite",
+            "activites": [
+              "evasion"
+            ],
+            "dr": 1,
+            "groupe": true
           }
         ]
       },
@@ -4244,7 +4344,17 @@
             "op": "activitesDIntermede",
             "delta": -1
           }
-        ]
+        ],
+        "enGeole": {
+          "ops": [
+            {
+              "op": "faveurAcquise",
+              "level": "mineure",
+              "sens": "due"
+            }
+          ]
+        },
+        "maison": "En prison, « the favour may be called in when you are free » (DSLF 093) : la dette se garde en une Faveur mineure due."
       },
       {
         "id": "opportunite-de-passage",
@@ -4374,7 +4484,10 @@
             "difficulty": "intermediaire",
             "issue": "morte"
           }
-        ]
+        ],
+        "enGeole": {
+          "commeDehors": true
+        }
       },
       {
         "id": "mise-a-sac",
@@ -4440,6 +4553,17 @@
             ],
             "mod": 10,
             "groupe": true
+          },
+          {
+            "op": "modificateurDActivite",
+            "activites": [
+              "evasion"
+            ],
+            "dr": 2,
+            "groupe": true
+          },
+          {
+            "op": "renforcerLeGuet"
           }
         ]
       },
@@ -4539,6 +4663,14 @@
               "roublards"
             ],
             "groupe": true
+          },
+          {
+            "op": "modificateurDActivite",
+            "activites": [
+              "evasion"
+            ],
+            "dr": -1,
+            "groupe": true
           }
         ]
       },
@@ -4608,7 +4740,34 @@
             "aLaCloture": true
           }
         ],
-        "maison": "Considération inattendue : une bourse selon l’Échelon (20 sc, 10 pa, 2 CO), remise au début de la prochaine aventure ; aucune complication"
+        "enGeole": {
+          "consequence": {
+            "kind": "choix",
+            "invite": "Accepter l’aide d’un protecteur qui te fait sortir",
+            "oui": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "heros",
+                "ops": [
+                  {
+                    "op": "faveurAcquise",
+                    "level": "importante",
+                    "sens": "due"
+                  },
+                  {
+                    "op": "delitSolde",
+                    "issue": "ignore"
+                  },
+                  {
+                    "op": "liberer"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "maison": "Considération inattendue : une bourse selon l’Échelon (20 sc, 10 pa, 2 CO), remise au début de la prochaine aventure ; aucune complication ; En prison, « a new patron is willing to come to your aid » (DSLF 093) : le protecteur obtient ta libération et tu lui dois une Faveur importante, au choix du héros."
       },
       {
         "id": "mercenaires-particuliers",
@@ -5231,6 +5390,13 @@
             "classes": [
               "roublards"
             ]
+          },
+          {
+            "op": "modificateurDActivite",
+            "activites": [
+              "evasion"
+            ],
+            "dr": 1
           }
         ]
       },
@@ -5342,6 +5508,16 @@
             "classes": [
               "roublards"
             ]
+          },
+          {
+            "op": "modificateurDActivite",
+            "activites": [
+              "evasion"
+            ],
+            "dr": -1
+          },
+          {
+            "op": "renforcerLeGuet"
           }
         ]
       },
@@ -5437,7 +5613,10 @@
               "id": "flux-sanglant"
             }
           }
-        ]
+        ],
+        "enGeole": {
+          "commeDehors": true
+        }
       },
       {
         "id": "riots",
@@ -5482,6 +5661,16 @@
             "sens": "avantage",
             "illimite": true,
             "entreDeuxAventures": true
+          },
+          {
+            "op": "modificateurDActivite",
+            "activites": [
+              "evasion"
+            ],
+            "dr": 2
+          },
+          {
+            "op": "renforcerLeGuet"
           }
         ]
       },
@@ -5514,6 +5703,13 @@
             "classes": [
               "roublards"
             ]
+          },
+          {
+            "op": "modificateurDActivite",
+            "activites": [
+              "evasion"
+            ],
+            "dr": -1
           }
         ]
       }
@@ -6320,7 +6516,34 @@
             "aLaCloture": true
           }
         ],
-        "maison": "Unexpected Esteem : la bourse de Morr’s Embrace selon l’Échelon (CRB 047 l.33), remise au début de la prochaine aventure ; aucune complication"
+        "enGeole": {
+          "consequence": {
+            "kind": "choix",
+            "invite": "Accepter l’aide d’un protecteur qui te fait sortir",
+            "oui": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "heros",
+                "ops": [
+                  {
+                    "op": "faveurAcquise",
+                    "level": "importante",
+                    "sens": "due"
+                  },
+                  {
+                    "op": "delitSolde",
+                    "issue": "ignore"
+                  },
+                  {
+                    "op": "liberer"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "maison": "Unexpected Esteem : la bourse de Morr’s Embrace selon l’Échelon (CRB 047 l.33), remise au début de la prochaine aventure ; aucune complication ; En prison, « a new patron is willing to come to your aid » (DSLF 093) : le protecteur obtient ta libération et tu lui dois une Faveur importante, au choix du héros."
       },
       {
         "id": "somebody-else-s-problem",
@@ -6464,7 +6687,10 @@
               }
             ]
           }
-        ]
+        ],
+        "enGeole": {
+          "commeDehors": true
+        }
       },
       {
         "id": "forewarned-is-forearmed",
@@ -6492,7 +6718,10 @@
             "mod": 1,
             "pourLaProchaineAventure": "pendant"
           }
-        ]
+        ],
+        "enGeole": {
+          "commeDehors": true
+        }
       },
       {
         "id": "what-a-bargain",
@@ -6747,6 +6976,9 @@
           ]
         },
         "ops": [],
+        "enGeole": {
+          "commeDehors": true
+        },
         "maison": "Oi! You spilled my pint! : aucun PNJ ne porte de faction en donnée, la rangée tient en une ligne de journal"
       },
       {
@@ -6923,6 +7155,9 @@
           ]
         },
         "ops": [],
+        "enGeole": {
+          "commeDehors": true
+        },
         "maison": "Betrayed! : le traître et ses manœuvres tiennent en une ligne de journal"
       },
       {
@@ -7045,6 +7280,9 @@
               }
             }
           }
+        },
+        "enGeole": {
+          "commeDehors": true
         },
         "maison": "Accused Ally : aucun allié n’est modélisé ; la rangée offre la défense (Licence de la Guilde de Droit et Test, sinon trois Activités du groupe) ; la Faveur Majeure gagnée est due au héros qui a tiré la rangée, la punition de l’allié tient en une ligne de journal"
       },
@@ -14993,8 +15231,16 @@
             }
           ]
         },
-        "ops": [],
-        "maison": "Trouble for the Watch (DSLF 060 l.47) : la clémence du Guet demande la réaction du Guet aux délits, que porte MyEdO/game#5966 ; la rangée n’a pas d’autre effet."
+        "ops": [
+          {
+            "op": "marquer",
+            "sorte": {
+              "id": "gang"
+            },
+            "marque": "guet-dans-l-embarras"
+          }
+        ],
+        "maison": "Trouble for the Watch (DSLF 060 l.47) : « For a period of the GM's choosing, but no less than a week » vaut jusqu’à la fin de la prochaine aventure, et les « petty crimes » sont les délits Mineurs du chef du gang."
       },
       {
         "id": "crime-territoire-convoite",
@@ -15954,6 +16200,862 @@
     }
   },
   {
+    "id": "evolution-d-un-contact",
+    "type": "tables",
+    "kind": "tiree",
+    "label": "Ce que devient un Contact",
+    "maison": "Tirée à chaque interlude pour chaque Contact présent, et une fois par trimestre écoulé depuis le dernier tirage. Un Contact malade ou surveillé ne se voit que dans la ville où se tient le héros, jamais depuis une geôle. Le livre donne 34 – 39 à deux rangées : 34 – 36 pour la première, 37 – 39 pour la seconde. Une absence sans durée au livre tient 90 jours, jusqu’à la consultation suivante, et 30 jours quand le Contact est surveillé ; un mois compte trente jours, une semaine huit. Un gang, un déménagement ou une vie rangée emportent le Contact dont la relation n’est pas au moins Bonne ; les autres restent ou écrivent leur nouvelle adresse. Dix pistoles d’emprunt et la voie du client douteux se refusent au prix d’un cran de relation. Agressé, un Contact sur dix meurt.",
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 53,
+      "note": "DSLF 053 l.9-29"
+    },
+    "die": {
+      "n": 1,
+      "sides": 100
+    },
+    "entries": [
+      {
+        "id": "contact-calme",
+        "min": 1,
+        "max": 33,
+        "label": "Rien à signaler",
+        "descRef": {
+          "book": "deft-steps-light-fingers",
+          "ch": "053",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "keeping-contact",
+              "secOcc": 1,
+              "row": "01 – 33",
+              "col": "Result",
+              "sum": "b8d65cf76cdc1218"
+            }
+          ]
+        },
+        "ops": [],
+        "enGeole": {
+          "commeDehors": true
+        }
+      },
+      {
+        "id": "contact-en-retrait",
+        "min": 34,
+        "max": 36,
+        "label": "Au vert",
+        "descRef": {
+          "book": "deft-steps-light-fingers",
+          "ch": "053",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "keeping-contact",
+              "secOcc": 1,
+              "row": "Lying Low: The contact has quit their usual residence in order to escape the scrutiny of rivals or authorities. They are likely still in the same city or province, but effort must be made in order to track them down.",
+              "col": "Result",
+              "sum": "1b8be5adea77b01a"
+            }
+          ]
+        },
+        "ops": [],
+        "consequence": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "heros",
+            "ops": [
+              {
+                "op": "contactEvolue",
+                "absence": 90
+              }
+            ]
+          }
+        },
+        "enGeole": {
+          "commeDehors": true
+        }
+      },
+      {
+        "id": "contact-lasse",
+        "min": 37,
+        "max": 39,
+        "label": "Le cœur n’y est plus",
+        "descRef": {
+          "book": "deft-steps-light-fingers",
+          "ch": "053",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "keeping-contact",
+              "secOcc": 1,
+              "row": "Complacency: The contact's heart isn't in it anymore. Reduce their Quality of Service by 1 level.",
+              "col": "Result",
+              "sum": "f1950a74172fc6fd"
+            }
+          ]
+        },
+        "ops": [],
+        "consequence": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "heros",
+            "ops": [
+              {
+                "op": "contactEvolue",
+                "service": -1
+              }
+            ]
+          }
+        },
+        "enGeole": {
+          "commeDehors": true
+        }
+      },
+      {
+        "id": "contact-sous-la-coupe-d-un-gang",
+        "min": 40,
+        "max": 44,
+        "label": "Sous la coupe d’un gang",
+        "descRef": {
+          "book": "deft-steps-light-fingers",
+          "ch": "053",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "keeping-contact",
+              "secOcc": 1,
+              "row": "40 – 44",
+              "col": "Result",
+              "sum": "b9fe82dc2f245a0d"
+            }
+          ]
+        },
+        "ops": [],
+        "consequence": {
+          "kind": "si",
+          "condition": {
+            "kind": "contact",
+            "enJeu": true,
+            "relation": "bonne",
+            "partout": true
+          },
+          "alors": {
+            "kind": "sequence",
+            "etapes": []
+          },
+          "sinon": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "heros",
+              "ops": [
+                {
+                  "op": "contactEvolue",
+                  "absence": 90
+                }
+              ]
+            }
+          }
+        },
+        "enGeole": {
+          "commeDehors": true
+        }
+      },
+      {
+        "id": "contact-client-douteux",
+        "min": 45,
+        "max": 48,
+        "label": "Un client douteux",
+        "descRef": {
+          "book": "deft-steps-light-fingers",
+          "ch": "053",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "keeping-contact",
+              "secOcc": 1,
+              "row": "45 – 48",
+              "col": "Result",
+              "sum": "8094bd892f60280e"
+            }
+          ]
+        },
+        "ops": [],
+        "consequence": {
+          "kind": "choix",
+          "invite": "Fermer les yeux sur le client douteux de votre Contact ?",
+          "oui": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "heros",
+              "ops": [
+                {
+                  "op": "corruptionExposure",
+                  "level": "mineure",
+                  "nature": "spirituelle"
+                }
+              ]
+            }
+          },
+          "non": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "heros",
+              "ops": [
+                {
+                  "op": "contactEvolue",
+                  "relation": -1
+                }
+              ]
+            }
+          }
+        },
+        "enGeole": {
+          "commeDehors": true
+        }
+      },
+      {
+        "id": "contact-temps-durs",
+        "min": 49,
+        "max": 54,
+        "label": "Des temps durs",
+        "descRef": {
+          "book": "deft-steps-light-fingers",
+          "ch": "053",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "keeping-contact",
+              "secOcc": 1,
+              "row": "49 – 54",
+              "col": "Result",
+              "sum": "54b213e87f20eec7"
+            }
+          ]
+        },
+        "ops": [],
+        "consequence": {
+          "kind": "choix",
+          "invite": "Prêter 10 pistoles à votre Contact, qui manque d’argent ?",
+          "prix": {
+            "montant": {
+              "brass": 120
+            },
+            "payeur": "heros"
+          },
+          "oui": {
+            "kind": "sequence",
+            "etapes": []
+          },
+          "non": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "heros",
+              "ops": [
+                {
+                  "op": "contactEvolue",
+                  "relation": -1
+                }
+              ]
+            }
+          }
+        },
+        "enGeole": {
+          "commeDehors": true
+        }
+      },
+      {
+        "id": "contact-malade",
+        "min": 55,
+        "max": 59,
+        "label": "Malade",
+        "descRef": {
+          "book": "deft-steps-light-fingers",
+          "ch": "053",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "keeping-contact",
+              "secOcc": 1,
+              "row": "55 – 59",
+              "col": "Result",
+              "sum": "0b90232c466c9af1"
+            }
+          ]
+        },
+        "ops": [],
+        "consequence": {
+          "kind": "si",
+          "condition": {
+            "kind": "contact",
+            "enJeu": true
+          },
+          "alors": {
+            "kind": "choix",
+            "invite": "Voir quand même votre Contact, qui a la Vérole Urticante ?",
+            "oui": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "heros",
+                "ops": [
+                  {
+                    "op": "exposeDisease",
+                    "disease": {
+                      "id": "verole-urticante"
+                    }
+                  }
+                ]
+              }
+            },
+            "non": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "heros",
+                "ops": [
+                  {
+                    "op": "contactEvolue",
+                    "absence": {
+                      "times": {
+                        "of": {
+                          "dice": {
+                            "n": 1,
+                            "sides": 10
+                          }
+                        },
+                        "factor": 8
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          },
+          "sinon": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "heros",
+              "ops": [
+                {
+                  "op": "contactEvolue",
+                  "absence": {
+                    "times": {
+                      "of": {
+                        "dice": {
+                          "n": 1,
+                          "sides": 10
+                        }
+                      },
+                      "factor": 8
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        },
+        "enGeole": {
+          "consequence": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "heros",
+              "ops": [
+                {
+                  "op": "contactEvolue",
+                  "absence": {
+                    "times": {
+                      "of": {
+                        "dice": {
+                          "n": 1,
+                          "sides": 10
+                        }
+                      },
+                      "factor": 8
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        }
+      },
+      {
+        "id": "contact-influence-corruptrice",
+        "min": 60,
+        "max": 64,
+        "label": "Une influence corruptrice",
+        "descRef": {
+          "book": "deft-steps-light-fingers",
+          "ch": "053",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "keeping-contact",
+              "secOcc": 1,
+              "row": "60 – 64",
+              "col": "Result",
+              "sum": "3197a663ead3cb7c"
+            }
+          ]
+        },
+        "ops": [],
+        "enGeole": {
+          "commeDehors": true
+        }
+      },
+      {
+        "id": "contact-surveille",
+        "min": 65,
+        "max": 69,
+        "label": "Sous surveillance",
+        "descRef": {
+          "book": "deft-steps-light-fingers",
+          "ch": "053",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "keeping-contact",
+              "secOcc": 1,
+              "row": "65 – 69",
+              "col": "Result",
+              "sum": "f31074428e791b97"
+            }
+          ]
+        },
+        "ops": [],
+        "consequence": {
+          "kind": "si",
+          "condition": {
+            "kind": "contact",
+            "enJeu": true
+          },
+          "alors": {
+            "kind": "choix",
+            "invite": "Voir votre Contact, que l’on surveille ?",
+            "oui": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "heros",
+                "ops": [
+                  {
+                    "op": "parChance",
+                    "chance": 33,
+                    "ops": [
+                      {
+                        "op": "delit",
+                        "gravite": "mineur",
+                        "flagrant": true
+                      },
+                      {
+                        "op": "rangeeDeTable",
+                        "table": {
+                          "id": "interpellation"
+                        },
+                        "valeur": 1
+                      }
+                    ]
+                  }
+                ]
+              }
+            },
+            "non": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "heros",
+                "ops": [
+                  {
+                    "op": "contactEvolue",
+                    "absence": 30
+                  }
+                ]
+              }
+            }
+          },
+          "sinon": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "heros",
+              "ops": [
+                {
+                  "op": "contactEvolue",
+                  "absence": 30
+                }
+              ]
+            }
+          }
+        },
+        "enGeole": {
+          "consequence": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "heros",
+              "ops": [
+                {
+                  "op": "contactEvolue",
+                  "absence": 30
+                }
+              ]
+            }
+          }
+        }
+      },
+      {
+        "id": "contact-converti",
+        "min": 70,
+        "max": 73,
+        "label": "Une conversion",
+        "descRef": {
+          "book": "deft-steps-light-fingers",
+          "ch": "053",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "keeping-contact",
+              "secOcc": 1,
+              "row": "70 – 73",
+              "col": "Result",
+              "sum": "381cb7d596482b94"
+            }
+          ]
+        },
+        "ops": [],
+        "enGeole": {
+          "commeDehors": true
+        }
+      },
+      {
+        "id": "contact-perdu-de-vue",
+        "min": 74,
+        "max": 78,
+        "label": "Loin des yeux",
+        "descRef": {
+          "book": "deft-steps-light-fingers",
+          "ch": "053",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "keeping-contact",
+              "secOcc": 1,
+              "row": "74 – 78",
+              "col": "Result",
+              "sum": "d62a5a50c1d9d66d"
+            }
+          ]
+        },
+        "ops": [],
+        "consequence": {
+          "kind": "si",
+          "condition": {
+            "kind": "contact",
+            "enJeu": true
+          },
+          "alors": {
+            "kind": "sequence",
+            "etapes": []
+          },
+          "sinon": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "heros",
+              "ops": [
+                {
+                  "op": "contactEvolue",
+                  "relation": -1
+                }
+              ]
+            }
+          }
+        },
+        "enGeole": {
+          "commeDehors": true
+        }
+      },
+      {
+        "id": "contact-emprisonne",
+        "min": 79,
+        "max": 83,
+        "label": "En prison",
+        "descRef": {
+          "book": "deft-steps-light-fingers",
+          "ch": "053",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "keeping-contact",
+              "secOcc": 1,
+              "row": "79 – 83",
+              "col": "Result",
+              "sum": "c139007dc7d294ec"
+            }
+          ]
+        },
+        "ops": [],
+        "consequence": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "heros",
+            "ops": [
+              {
+                "op": "contactEvolue",
+                "absence": {
+                  "times": {
+                    "of": {
+                      "dice": {
+                        "n": 2,
+                        "sides": 10
+                      }
+                    },
+                    "factor": 30
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "enGeole": {
+          "commeDehors": true
+        }
+      },
+      {
+        "id": "contact-progresse",
+        "min": 84,
+        "max": 89,
+        "label": "En progrès",
+        "descRef": {
+          "book": "deft-steps-light-fingers",
+          "ch": "053",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "keeping-contact",
+              "secOcc": 1,
+              "row": "84 – 89",
+              "col": "Result",
+              "sum": "2583ecf4b40afe5b"
+            }
+          ]
+        },
+        "ops": [],
+        "consequence": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "heros",
+            "ops": [
+              {
+                "op": "contactEvolue",
+                "service": 1
+              }
+            ]
+          }
+        },
+        "enGeole": {
+          "commeDehors": true
+        }
+      },
+      {
+        "id": "contact-demenage",
+        "min": 90,
+        "max": 93,
+        "label": "Sous d’autres cieux",
+        "descRef": {
+          "book": "deft-steps-light-fingers",
+          "ch": "053",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "keeping-contact",
+              "secOcc": 1,
+              "row": "90 – 93",
+              "col": "Result",
+              "sum": "00771551bda1f2b0"
+            }
+          ]
+        },
+        "ops": [],
+        "consequence": {
+          "kind": "si",
+          "condition": {
+            "kind": "contact",
+            "enJeu": true,
+            "relation": "bonne",
+            "partout": true
+          },
+          "alors": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "heros",
+              "ops": [
+                {
+                  "op": "contactEvolue",
+                  "depart": "ailleurs"
+                }
+              ]
+            }
+          },
+          "sinon": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "heros",
+              "ops": [
+                {
+                  "op": "contactEvolue",
+                  "depart": "perdu"
+                }
+              ]
+            }
+          }
+        },
+        "enGeole": {
+          "commeDehors": true
+        }
+      },
+      {
+        "id": "contact-range",
+        "min": 94,
+        "max": 97,
+        "label": "Rangé",
+        "descRef": {
+          "book": "deft-steps-light-fingers",
+          "ch": "053",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "keeping-contact",
+              "secOcc": 1,
+              "row": "94 – 97",
+              "col": "Result",
+              "sum": "1c86a18d0f84ee4e"
+            }
+          ]
+        },
+        "ops": [],
+        "consequence": {
+          "kind": "si",
+          "condition": {
+            "kind": "contact",
+            "enJeu": true,
+            "relation": "bonne",
+            "partout": true
+          },
+          "alors": {
+            "kind": "sequence",
+            "etapes": []
+          },
+          "sinon": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "heros",
+              "ops": [
+                {
+                  "op": "contactEvolue",
+                  "depart": "perdu"
+                }
+              ]
+            }
+          }
+        },
+        "enGeole": {
+          "commeDehors": true
+        }
+      },
+      {
+        "id": "contact-agresse",
+        "min": 98,
+        "max": 100,
+        "label": "Pris dans la violence",
+        "descRef": {
+          "book": "deft-steps-light-fingers",
+          "ch": "053",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "keeping-contact",
+              "secOcc": 1,
+              "row": "98 – 00",
+              "col": "Result",
+              "sum": "e574b27fa1d17c4a"
+            }
+          ]
+        },
+        "ops": [],
+        "consequence": {
+          "kind": "sequence",
+          "etapes": [
+            {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "heros",
+                "ops": [
+                  {
+                    "op": "contactEvolue",
+                    "absence": {
+                      "times": {
+                        "of": {
+                          "dice": {
+                            "n": 1,
+                            "sides": 10
+                          }
+                        },
+                        "factor": 8
+                      }
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "heros",
+                "ops": [
+                  {
+                    "op": "parChance",
+                    "chance": 10,
+                    "ops": [
+                      {
+                        "op": "contactEvolue",
+                        "depart": "perdu"
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        "enGeole": {
+          "commeDehors": true
+        }
+      }
+    ],
+    "enjeu": {
+      "key": {
+        "dataset": "combat",
+        "kind": "interlude-evolution-de-contact"
+      }
+    }
+  },
+  {
     "id": "mecene-de-la-troupe",
     "type": "tables",
     "kind": "tiree",
@@ -16035,6 +17137,4626 @@
           }
         ],
         "maison": "Le mécène se montre généreux : la faveur que demande le mécène est une Faveur Mineure due par le tireur (M32, #5481)"
+      }
+    ]
+  },
+  {
+    "id": "delits-de-gang",
+    "type": "tables",
+    "kind": "tiree",
+    "label": "Les délits d’un gang",
+    "maison": "Ce qu’un gang tente en un tour de campagne, dressé des délits de sa carrière (DSLF 091) : la gravité est celle que le livre donne au délit et au butin, un vol de plus d’une couronne étant Odieux et le larcin d’une pistole au plus Mineur, que le Guet punit lui-même (DSLF 085 l.7) ; l’extorsion, qu’il ne classe pas, vaut les délits Modérés du racketteur. Le gain et la part de chaque rangée sont des valeurs maison du tour. Un délit violent se commet au grand jour. Un délit que rien ne signale au passant (recel, contrebande, extorsion) n’inquiète le Guet que si son sergent y reconnaît un crime : Savoir (Loi) à 40.",
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 93,
+      "note": "DSLF 084 l.35-41 ; DSLF 091 l.5-85"
+    },
+    "die": {
+      "n": 1,
+      "sides": 100
+    },
+    "entries": [
+      {
+        "id": "delit-vol-a-la-tire",
+        "min": 1,
+        "max": 20,
+        "label": "Vol à la tire",
+        "ops": [],
+        "consequence": {
+          "kind": "sequence",
+          "etapes": [
+            {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "heros",
+                "ops": [
+                  {
+                    "op": "money",
+                    "montant": {
+                      "brass": {
+                        "times": {
+                          "of": {
+                            "dice": {
+                              "n": 1,
+                              "sides": 10
+                            }
+                          },
+                          "factor": 1
+                        }
+                      }
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "heros",
+                "ops": [
+                  {
+                    "op": "delit",
+                    "gravite": "mineur"
+                  }
+                ]
+              }
+            },
+            {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "heros",
+                "ops": [
+                  {
+                    "op": "tirageCommun",
+                    "table": {
+                      "id": "presence-du-guet"
+                    },
+                    "cible": "heros"
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "delit-recel",
+        "min": 21,
+        "max": 35,
+        "label": "Recel de biens volés",
+        "ops": [],
+        "consequence": {
+          "kind": "sequence",
+          "etapes": [
+            {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "heros",
+                "ops": [
+                  {
+                    "op": "money",
+                    "montant": {
+                      "brass": {
+                        "times": {
+                          "of": {
+                            "dice": {
+                              "n": 2,
+                              "sides": 10
+                            }
+                          },
+                          "factor": 12
+                        }
+                      }
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "heros",
+                "ops": [
+                  {
+                    "op": "delit",
+                    "gravite": "modere"
+                  }
+                ]
+              }
+            },
+            {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "heros",
+                "ops": [
+                  {
+                    "op": "parChance",
+                    "chance": 60,
+                    "ops": [
+                      {
+                        "op": "delitSolde",
+                        "issue": "ignore"
+                      }
+                    ]
+                  }
+                ]
+              }
+            },
+            {
+              "kind": "si",
+              "condition": {
+                "kind": "casier",
+                "gravite": "mineur"
+              },
+              "alors": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "heros",
+                  "ops": [
+                    {
+                      "op": "tirageCommun",
+                      "table": {
+                        "id": "presence-du-guet"
+                      },
+                      "cible": "heros"
+                    }
+                  ]
+                }
+              },
+              "sinon": {
+                "kind": "sequence",
+                "etapes": []
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "delit-contrebande",
+        "min": 36,
+        "max": 50,
+        "label": "Contrebande",
+        "ops": [],
+        "consequence": {
+          "kind": "sequence",
+          "etapes": [
+            {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "heros",
+                "ops": [
+                  {
+                    "op": "money",
+                    "montant": {
+                      "brass": {
+                        "times": {
+                          "of": {
+                            "dice": {
+                              "n": 2,
+                              "sides": 10
+                            }
+                          },
+                          "factor": 12
+                        }
+                      }
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "heros",
+                "ops": [
+                  {
+                    "op": "delit",
+                    "gravite": "grave"
+                  }
+                ]
+              }
+            },
+            {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "heros",
+                "ops": [
+                  {
+                    "op": "parChance",
+                    "chance": 60,
+                    "ops": [
+                      {
+                        "op": "delitSolde",
+                        "issue": "ignore"
+                      }
+                    ]
+                  }
+                ]
+              }
+            },
+            {
+              "kind": "si",
+              "condition": {
+                "kind": "casier",
+                "gravite": "mineur"
+              },
+              "alors": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "heros",
+                  "ops": [
+                    {
+                      "op": "tirageCommun",
+                      "table": {
+                        "id": "presence-du-guet"
+                      },
+                      "cible": "heros"
+                    }
+                  ]
+                }
+              },
+              "sinon": {
+                "kind": "sequence",
+                "etapes": []
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "delit-extorsion",
+        "min": 51,
+        "max": 68,
+        "label": "Extorsion d’un commerce",
+        "ops": [],
+        "consequence": {
+          "kind": "sequence",
+          "etapes": [
+            {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "heros",
+                "ops": [
+                  {
+                    "op": "money",
+                    "montant": {
+                      "brass": {
+                        "times": {
+                          "of": {
+                            "dice": {
+                              "n": 2,
+                              "sides": 10
+                            }
+                          },
+                          "factor": 12
+                        }
+                      }
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "heros",
+                "ops": [
+                  {
+                    "op": "delit",
+                    "gravite": "modere"
+                  }
+                ]
+              }
+            },
+            {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "heros",
+                "ops": [
+                  {
+                    "op": "parChance",
+                    "chance": 60,
+                    "ops": [
+                      {
+                        "op": "delitSolde",
+                        "issue": "ignore"
+                      }
+                    ]
+                  }
+                ]
+              }
+            },
+            {
+              "kind": "si",
+              "condition": {
+                "kind": "casier",
+                "gravite": "mineur"
+              },
+              "alors": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "heros",
+                  "ops": [
+                    {
+                      "op": "tirageCommun",
+                      "table": {
+                        "id": "presence-du-guet"
+                      },
+                      "cible": "heros"
+                    }
+                  ]
+                }
+              },
+              "sinon": {
+                "kind": "sequence",
+                "etapes": []
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "delit-cambriolage",
+        "min": 69,
+        "max": 85,
+        "label": "Cambriolage",
+        "ops": [],
+        "consequence": {
+          "kind": "sequence",
+          "etapes": [
+            {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "heros",
+                "ops": [
+                  {
+                    "op": "money",
+                    "montant": {
+                      "brass": {
+                        "times": {
+                          "of": {
+                            "dice": {
+                              "n": 1,
+                              "sides": 10
+                            }
+                          },
+                          "factor": 24
+                        }
+                      }
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "heros",
+                "ops": [
+                  {
+                    "op": "delit",
+                    "gravite": "grave"
+                  }
+                ]
+              }
+            },
+            {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "heros",
+                "ops": [
+                  {
+                    "op": "tirageCommun",
+                    "table": {
+                      "id": "presence-du-guet"
+                    },
+                    "cible": "heros"
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "delit-passage-a-tabac",
+        "min": 86,
+        "max": 93,
+        "label": "Passage à tabac en pleine rue",
+        "ops": [],
+        "consequence": {
+          "kind": "sequence",
+          "etapes": [
+            {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "heros",
+                "ops": [
+                  {
+                    "op": "money",
+                    "montant": {
+                      "brass": {
+                        "times": {
+                          "of": {
+                            "dice": {
+                              "n": 2,
+                              "sides": 10
+                            }
+                          },
+                          "factor": 12
+                        }
+                      }
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "heros",
+                "ops": [
+                  {
+                    "op": "delit",
+                    "gravite": "grave",
+                    "flagrant": true
+                  }
+                ]
+              }
+            },
+            {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "heros",
+                "ops": [
+                  {
+                    "op": "tirageCommun",
+                    "table": {
+                      "id": "presence-du-guet"
+                    },
+                    "cible": "heros"
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "delit-gros-larcin",
+        "min": 94,
+        "max": 98,
+        "label": "Larcin de plus d’une couronne",
+        "ops": [],
+        "consequence": {
+          "kind": "sequence",
+          "etapes": [
+            {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "heros",
+                "ops": [
+                  {
+                    "op": "money",
+                    "montant": {
+                      "brass": {
+                        "times": {
+                          "of": {
+                            "dice": {
+                              "n": 2,
+                              "sides": 10
+                            }
+                          },
+                          "factor": 240
+                        }
+                      }
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "heros",
+                "ops": [
+                  {
+                    "op": "delit",
+                    "gravite": "odieux"
+                  }
+                ]
+              }
+            },
+            {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "heros",
+                "ops": [
+                  {
+                    "op": "tirageCommun",
+                    "table": {
+                      "id": "presence-du-guet"
+                    },
+                    "cible": "heros"
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "delit-meurtre",
+        "min": 99,
+        "max": 100,
+        "label": "Meurtre",
+        "ops": [],
+        "consequence": {
+          "kind": "sequence",
+          "etapes": [
+            {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "heros",
+                "ops": [
+                  {
+                    "op": "delit",
+                    "gravite": "odieux",
+                    "flagrant": true
+                  }
+                ]
+              }
+            },
+            {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "heros",
+                "ops": [
+                  {
+                    "op": "tirageCommun",
+                    "table": {
+                      "id": "presence-du-guet"
+                    },
+                    "cible": "heros"
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "id": "delits-de-bandits",
+    "type": "tables",
+    "kind": "tiree",
+    "label": "Les délits d’une bande de brigands",
+    "maison": "Ce qu’une bande de brigands ou de pirates tente en un tour de campagne, dressé des délits de sa carrière (DSLF 091) : la gravité est celle que le livre donne au délit et au butin, un vol de plus d’une couronne étant Odieux et le larcin d’une pistole au plus Mineur, que le Guet punit lui-même (DSLF 085 l.7) ; le gain et la part de chaque rangée sont des valeurs maison du tour. Un vol à main armée se commet au grand jour. L’épave tue n’inquiète le Guet que si son sergent y reconnaît un crime : Savoir (Loi) à 40.",
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 93,
+      "note": "DSLF 084 l.35-41 ; DSLF 091 l.47-61 ; DSLF 091 l.79-85"
+    },
+    "die": {
+      "n": 1,
+      "sides": 100
+    },
+    "entries": [
+      {
+        "id": "delit-chapardage",
+        "min": 1,
+        "max": 25,
+        "label": "Chapardage",
+        "ops": [],
+        "consequence": {
+          "kind": "sequence",
+          "etapes": [
+            {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "heros",
+                "ops": [
+                  {
+                    "op": "money",
+                    "montant": {
+                      "brass": {
+                        "times": {
+                          "of": {
+                            "dice": {
+                              "n": 1,
+                              "sides": 10
+                            }
+                          },
+                          "factor": 1
+                        }
+                      }
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "heros",
+                "ops": [
+                  {
+                    "op": "delit",
+                    "gravite": "mineur"
+                  }
+                ]
+              }
+            },
+            {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "heros",
+                "ops": [
+                  {
+                    "op": "tirageCommun",
+                    "table": {
+                      "id": "presence-du-guet"
+                    },
+                    "cible": "heros"
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "delit-epave",
+        "min": 26,
+        "max": 45,
+        "label": "Cargaison sauvée sans déclaration",
+        "ops": [],
+        "consequence": {
+          "kind": "sequence",
+          "etapes": [
+            {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "heros",
+                "ops": [
+                  {
+                    "op": "money",
+                    "montant": {
+                      "brass": {
+                        "times": {
+                          "of": {
+                            "dice": {
+                              "n": 2,
+                              "sides": 10
+                            }
+                          },
+                          "factor": 12
+                        }
+                      }
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "heros",
+                "ops": [
+                  {
+                    "op": "delit",
+                    "gravite": "modere"
+                  }
+                ]
+              }
+            },
+            {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "heros",
+                "ops": [
+                  {
+                    "op": "parChance",
+                    "chance": 60,
+                    "ops": [
+                      {
+                        "op": "delitSolde",
+                        "issue": "ignore"
+                      }
+                    ]
+                  }
+                ]
+              }
+            },
+            {
+              "kind": "si",
+              "condition": {
+                "kind": "casier",
+                "gravite": "mineur"
+              },
+              "alors": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "heros",
+                  "ops": [
+                    {
+                      "op": "tirageCommun",
+                      "table": {
+                        "id": "presence-du-guet"
+                      },
+                      "cible": "heros"
+                    }
+                  ]
+                }
+              },
+              "sinon": {
+                "kind": "sequence",
+                "etapes": []
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "delit-effraction",
+        "min": 46,
+        "max": 65,
+        "label": "Effraction d’un entrepôt",
+        "ops": [],
+        "consequence": {
+          "kind": "sequence",
+          "etapes": [
+            {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "heros",
+                "ops": [
+                  {
+                    "op": "money",
+                    "montant": {
+                      "brass": {
+                        "times": {
+                          "of": {
+                            "dice": {
+                              "n": 1,
+                              "sides": 10
+                            }
+                          },
+                          "factor": 24
+                        }
+                      }
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "heros",
+                "ops": [
+                  {
+                    "op": "delit",
+                    "gravite": "grave"
+                  }
+                ]
+              }
+            },
+            {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "heros",
+                "ops": [
+                  {
+                    "op": "tirageCommun",
+                    "table": {
+                      "id": "presence-du-guet"
+                    },
+                    "cible": "heros"
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "delit-rancon",
+        "min": 66,
+        "max": 75,
+        "label": "Enlèvement contre rançon",
+        "ops": [],
+        "consequence": {
+          "kind": "sequence",
+          "etapes": [
+            {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "heros",
+                "ops": [
+                  {
+                    "op": "money",
+                    "montant": {
+                      "brass": {
+                        "times": {
+                          "of": {
+                            "dice": {
+                              "n": 1,
+                              "sides": 10
+                            }
+                          },
+                          "factor": 240
+                        }
+                      }
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "heros",
+                "ops": [
+                  {
+                    "op": "delit",
+                    "gravite": "grave"
+                  }
+                ]
+              }
+            },
+            {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "heros",
+                "ops": [
+                  {
+                    "op": "tirageCommun",
+                    "table": {
+                      "id": "presence-du-guet"
+                    },
+                    "cible": "heros"
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "delit-vol-a-main-armee",
+        "min": 76,
+        "max": 95,
+        "label": "Vol à main armée",
+        "ops": [],
+        "consequence": {
+          "kind": "sequence",
+          "etapes": [
+            {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "heros",
+                "ops": [
+                  {
+                    "op": "money",
+                    "montant": {
+                      "brass": {
+                        "times": {
+                          "of": {
+                            "dice": {
+                              "n": 1,
+                              "sides": 10
+                            }
+                          },
+                          "factor": 24
+                        }
+                      }
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "heros",
+                "ops": [
+                  {
+                    "op": "delit",
+                    "gravite": "grave",
+                    "flagrant": true
+                  }
+                ]
+              }
+            },
+            {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "heros",
+                "ops": [
+                  {
+                    "op": "tirageCommun",
+                    "table": {
+                      "id": "presence-du-guet"
+                    },
+                    "cible": "heros"
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "delit-abordage",
+        "min": 96,
+        "max": 100,
+        "label": "Bateau pris de force",
+        "ops": [],
+        "consequence": {
+          "kind": "sequence",
+          "etapes": [
+            {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "heros",
+                "ops": [
+                  {
+                    "op": "money",
+                    "montant": {
+                      "brass": {
+                        "times": {
+                          "of": {
+                            "dice": {
+                              "n": 2,
+                              "sides": 10
+                            }
+                          },
+                          "factor": 240
+                        }
+                      }
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "heros",
+                "ops": [
+                  {
+                    "op": "delit",
+                    "gravite": "odieux",
+                    "flagrant": true
+                  }
+                ]
+              }
+            },
+            {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "heros",
+                "ops": [
+                  {
+                    "op": "tirageCommun",
+                    "table": {
+                      "id": "presence-du-guet"
+                    },
+                    "cible": "heros"
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "id": "presence-du-guet",
+    "type": "tables",
+    "kind": "tiree",
+    "label": "La présence du Guet",
+    "maison": "La table du livre, au D10 plus la présence du Guet au lieu, bornée à ses rangées. Une patrouille à plus de cent mètres ne voit rien ; un délit au grand jour est vu de toute patrouille proche, sans Test ; dans l’ombre, le Test opposé de Discrétion contre la Perception du Guet est Intermédiaire (+0) pour qui se cache, la Difficulté de la rangée portant sur le Guet. Une patrouille compte un sergent et deux à cinq hommes (DSLF 084 l.45) : trois d’entre eux soutiennent celui qui jette, la limite de son Bonus (LDB 12 l.187-200).",
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 92,
+      "note": "DSLF 084 l.9-33"
+    },
+    "die": {
+      "n": 1,
+      "sides": 10
+    },
+    "modDuLieu": "presenceDuGuet",
+    "entries": [
+      {
+        "id": "guet-ailleurs",
+        "min": 1,
+        "max": 2,
+        "label": "L’attention est ailleurs",
+        "ops": [],
+        "consequence": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "heros",
+            "ops": [
+              {
+                "op": "delitSolde",
+                "issue": "ignore"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "id": "guet-au-pate-de-maisons",
+        "min": 3,
+        "max": 5,
+        "label": "À quelques rues",
+        "ops": [],
+        "consequence": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "heros",
+            "ops": [
+              {
+                "op": "delitSolde",
+                "issue": "ignore"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "id": "guet-dans-les-parages",
+        "min": 6,
+        "max": 8,
+        "label": "Patrouille dans les parages",
+        "ops": [],
+        "consequence": {
+          "kind": "si",
+          "condition": {
+            "kind": "casier",
+            "flagrant": true
+          },
+          "alors": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "heros",
+              "ops": [
+                {
+                  "op": "rangeeDeTable",
+                  "table": {
+                    "id": "interpellation"
+                  },
+                  "valeur": 1
+                }
+              ]
+            }
+          },
+          "sinon": {
+            "kind": "test",
+            "test": {
+              "skill": {
+                "id": "discretion",
+                "spec": "urbaine"
+              },
+              "difficulty": "intermediaire",
+              "opposed": {
+                "attacker": "initiative",
+                "attackerSkill": "perception",
+                "adversaire": {
+                  "id": "homme-du-guet"
+                },
+                "modificateurs": [
+                  {
+                    "label": "Distance de la patrouille",
+                    "mod": -30
+                  },
+                  {
+                    "label": "Soutien de la patrouille",
+                    "mod": 30
+                  }
+                ]
+              }
+            },
+            "reussite": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "heros",
+                "ops": [
+                  {
+                    "op": "delitSolde",
+                    "issue": "ignore"
+                  }
+                ]
+              }
+            },
+            "echec": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "heros",
+                "ops": [
+                  {
+                    "op": "rangeeDeTable",
+                    "table": {
+                      "id": "interpellation"
+                    },
+                    "valeur": 1
+                  }
+                ]
+              }
+            }
+          }
+        }
+      },
+      {
+        "id": "guet-tout-pres",
+        "min": 9,
+        "max": 9,
+        "label": "Patrouille toute proche",
+        "ops": [],
+        "consequence": {
+          "kind": "si",
+          "condition": {
+            "kind": "casier",
+            "flagrant": true
+          },
+          "alors": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "heros",
+              "ops": [
+                {
+                  "op": "rangeeDeTable",
+                  "table": {
+                    "id": "interpellation"
+                  },
+                  "valeur": 1
+                }
+              ]
+            }
+          },
+          "sinon": {
+            "kind": "test",
+            "test": {
+              "skill": {
+                "id": "discretion",
+                "spec": "urbaine"
+              },
+              "difficulty": "intermediaire",
+              "opposed": {
+                "attacker": "initiative",
+                "attackerSkill": "perception",
+                "adversaire": {
+                  "id": "homme-du-guet"
+                },
+                "modificateurs": [
+                  {
+                    "label": "Distance de la patrouille",
+                    "mod": -10
+                  },
+                  {
+                    "label": "Soutien de la patrouille",
+                    "mod": 30
+                  }
+                ]
+              }
+            },
+            "reussite": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "heros",
+                "ops": [
+                  {
+                    "op": "delitSolde",
+                    "issue": "ignore"
+                  }
+                ]
+              }
+            },
+            "echec": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "heros",
+                "ops": [
+                  {
+                    "op": "rangeeDeTable",
+                    "table": {
+                      "id": "interpellation"
+                    },
+                    "valeur": 1
+                  }
+                ]
+              }
+            }
+          }
+        }
+      },
+      {
+        "id": "guet-present",
+        "min": 10,
+        "max": 10,
+        "label": "Patrouille présente",
+        "ops": [],
+        "consequence": {
+          "kind": "si",
+          "condition": {
+            "kind": "casier",
+            "flagrant": true
+          },
+          "alors": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "heros",
+              "ops": [
+                {
+                  "op": "rangeeDeTable",
+                  "table": {
+                    "id": "interpellation"
+                  },
+                  "valeur": 1
+                }
+              ]
+            }
+          },
+          "sinon": {
+            "kind": "test",
+            "test": {
+              "skill": {
+                "id": "discretion",
+                "spec": "urbaine"
+              },
+              "difficulty": "intermediaire",
+              "opposed": {
+                "attacker": "initiative",
+                "attackerSkill": "perception",
+                "adversaire": {
+                  "id": "homme-du-guet"
+                },
+                "modificateurs": [
+                  {
+                    "label": "Distance de la patrouille",
+                    "mod": 20
+                  },
+                  {
+                    "label": "Soutien de la patrouille",
+                    "mod": 30
+                  }
+                ]
+              }
+            },
+            "reussite": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "heros",
+                "ops": [
+                  {
+                    "op": "delitSolde",
+                    "issue": "ignore"
+                  }
+                ]
+              }
+            },
+            "echec": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "heros",
+                "ops": [
+                  {
+                    "op": "rangeeDeTable",
+                    "table": {
+                      "id": "interpellation"
+                    },
+                    "valeur": 1
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    ]
+  },
+  {
+    "id": "interpellation",
+    "type": "tables",
+    "kind": "parValeur",
+    "label": "Interpellé par le Guet",
+    "maison": "Le criminel vu par le Guet fuit d’abord : Test opposé d’Athlétisme contre un homme du Guet que trois des siens soutiennent, la limite de son Bonus d’Agilité (DSLF 084 l.45 ; LDB 12 l.187-200). Enfui mais reconnu, il est hors la loi en ce lieu ; rattrapé, il tombe sur un Guet plus ou moins honnête.",
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 94,
+      "note": "DSLF 085 l.5 ; DSLF 085 l.19 ; DSLF 097 l.5"
+    },
+    "borneHauteOuverte": true,
+    "entries": [
+      {
+        "id": "interpelle",
+        "min": 1,
+        "max": null,
+        "label": "Interpellé",
+        "ops": [],
+        "consequence": {
+          "kind": "test",
+          "test": {
+            "skill": {
+              "id": "athletisme"
+            },
+            "difficulty": "intermediaire",
+            "opposed": {
+              "attacker": "agilite",
+              "attackerSkill": "athletisme",
+              "adversaire": {
+                "id": "homme-du-guet"
+              },
+              "modificateurs": [
+                {
+                  "label": "Soutien de la patrouille",
+                  "mod": 30
+                }
+              ]
+            }
+          },
+          "reussite": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "heros",
+              "ops": [
+                {
+                  "op": "delitSolde",
+                  "issue": "ignore"
+                },
+                {
+                  "op": "horsLaLoi"
+                }
+              ]
+            }
+          },
+          "echec": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "heros",
+              "ops": [
+                {
+                  "op": "tirageCommun",
+                  "table": {
+                    "id": "integrite-du-guet"
+                  },
+                  "cible": "heros"
+                }
+              ]
+            }
+          }
+        }
+      }
+    ]
+  },
+  {
+    "id": "integrite-du-guet",
+    "type": "tables",
+    "kind": "tiree",
+    "label": "L’intégrité du Guet",
+    "maison": "La table du livre pour un homme du Guet d’Échelon Argent 1 : il refuse, ou son prix se multiplie selon la gravité du délit.",
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 98,
+      "note": "DSLF 096 l.5-20"
+    },
+    "die": {
+      "n": 1,
+      "sides": 10
+    },
+    "entries": [
+      {
+        "id": "guet-incorruptible",
+        "min": 1,
+        "max": 2,
+        "label": "Incorruptible",
+        "ops": [],
+        "consequence": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "heros",
+            "ops": [
+              {
+                "op": "rangeeDeTable",
+                "table": {
+                  "id": "sanction-du-guet"
+                },
+                "valeur": 1
+              }
+            ]
+          }
+        }
+      },
+      {
+        "id": "guet-pliable",
+        "min": 3,
+        "max": 8,
+        "label": "Pliable",
+        "ops": [],
+        "consequence": {
+          "kind": "si",
+          "condition": {
+            "kind": "casier",
+            "gravite": "odieux"
+          },
+          "alors": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "heros",
+              "ops": [
+                {
+                  "op": "rangeeDeTable",
+                  "table": {
+                    "id": "sanction-du-guet"
+                  },
+                  "valeur": 1
+                }
+              ]
+            }
+          },
+          "sinon": {
+            "kind": "si",
+            "condition": {
+              "kind": "casier",
+              "gravite": "grave"
+            },
+            "alors": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "heros",
+                "ops": [
+                  {
+                    "op": "rangeeDeTable",
+                    "table": {
+                      "id": "pot-de-vin"
+                    },
+                    "valeur": 5
+                  }
+                ]
+              }
+            },
+            "sinon": {
+              "kind": "si",
+              "condition": {
+                "kind": "casier",
+                "gravite": "modere"
+              },
+              "alors": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "heros",
+                  "ops": [
+                    {
+                      "op": "rangeeDeTable",
+                      "table": {
+                        "id": "pot-de-vin"
+                      },
+                      "valeur": 3
+                    }
+                  ]
+                }
+              },
+              "sinon": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "heros",
+                  "ops": [
+                    {
+                      "op": "rangeeDeTable",
+                      "table": {
+                        "id": "pot-de-vin"
+                      },
+                      "valeur": 1
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        }
+      },
+      {
+        "id": "guet-venal",
+        "min": 9,
+        "max": 10,
+        "label": "Vénal",
+        "ops": [],
+        "consequence": {
+          "kind": "si",
+          "condition": {
+            "kind": "casier",
+            "gravite": "odieux"
+          },
+          "alors": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "heros",
+              "ops": [
+                {
+                  "op": "rangeeDeTable",
+                  "table": {
+                    "id": "pot-de-vin"
+                  },
+                  "valeur": 6
+                }
+              ]
+            }
+          },
+          "sinon": {
+            "kind": "si",
+            "condition": {
+              "kind": "casier",
+              "gravite": "grave"
+            },
+            "alors": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "heros",
+                "ops": [
+                  {
+                    "op": "rangeeDeTable",
+                    "table": {
+                      "id": "pot-de-vin"
+                    },
+                    "valeur": 4
+                  }
+                ]
+              }
+            },
+            "sinon": {
+              "kind": "si",
+              "condition": {
+                "kind": "casier",
+                "gravite": "modere"
+              },
+              "alors": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "heros",
+                  "ops": [
+                    {
+                      "op": "rangeeDeTable",
+                      "table": {
+                        "id": "pot-de-vin"
+                      },
+                      "valeur": 2
+                    }
+                  ]
+                }
+              },
+              "sinon": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "heros",
+                  "ops": [
+                    {
+                      "op": "rangeeDeTable",
+                      "table": {
+                        "id": "pot-de-vin"
+                      },
+                      "valeur": 1
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    ]
+  },
+  {
+    "id": "pot-de-vin",
+    "type": "tables",
+    "kind": "parValeur",
+    "label": "Le pot-de-vin",
+    "maison": "Le prix d’un homme du Guet d’Échelon Argent 1, 1D10 pistoles, au multiplicateur que lui vaut son intégrité devant la gravité du délit. Payé, le délit n’a jamais existé.",
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 98,
+      "note": "DSLF 096 l.16-20"
+    },
+    "borneHauteOuverte": true,
+    "entries": [
+      {
+        "id": "pot-de-vin-1",
+        "min": 1,
+        "max": 1,
+        "label": "Pot-de-vin, le prix courant",
+        "ops": [],
+        "consequence": {
+          "kind": "choix",
+          "invite": "Glisser un pot-de-vin au Guet, plutôt que de répondre du délit ?",
+          "prix": {
+            "montant": {
+              "brass": {
+                "tire": "potDeVin",
+                "de": {
+                  "times": {
+                    "of": {
+                      "dice": {
+                        "n": 1,
+                        "sides": 10
+                      }
+                    },
+                    "factor": 12
+                  }
+                }
+              }
+            },
+            "payeur": "heros"
+          },
+          "oui": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "heros",
+              "ops": [
+                {
+                  "op": "delitSolde",
+                  "issue": "ignore"
+                }
+              ]
+            }
+          },
+          "non": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "heros",
+              "ops": [
+                {
+                  "op": "rangeeDeTable",
+                  "table": {
+                    "id": "sanction-du-guet"
+                  },
+                  "valeur": 1
+                }
+              ]
+            }
+          }
+        }
+      },
+      {
+        "id": "pot-de-vin-2",
+        "min": 2,
+        "max": 2,
+        "label": "Pot-de-vin, le double",
+        "ops": [],
+        "consequence": {
+          "kind": "choix",
+          "invite": "Glisser un pot-de-vin au Guet, plutôt que de répondre du délit ?",
+          "prix": {
+            "montant": {
+              "brass": {
+                "tire": "potDeVin",
+                "de": {
+                  "times": {
+                    "of": {
+                      "dice": {
+                        "n": 1,
+                        "sides": 10
+                      }
+                    },
+                    "factor": 24
+                  }
+                }
+              }
+            },
+            "payeur": "heros"
+          },
+          "oui": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "heros",
+              "ops": [
+                {
+                  "op": "delitSolde",
+                  "issue": "ignore"
+                }
+              ]
+            }
+          },
+          "non": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "heros",
+              "ops": [
+                {
+                  "op": "rangeeDeTable",
+                  "table": {
+                    "id": "sanction-du-guet"
+                  },
+                  "valeur": 1
+                }
+              ]
+            }
+          }
+        }
+      },
+      {
+        "id": "pot-de-vin-3",
+        "min": 3,
+        "max": 3,
+        "label": "Pot-de-vin, le triple",
+        "ops": [],
+        "consequence": {
+          "kind": "choix",
+          "invite": "Glisser un pot-de-vin au Guet, plutôt que de répondre du délit ?",
+          "prix": {
+            "montant": {
+              "brass": {
+                "tire": "potDeVin",
+                "de": {
+                  "times": {
+                    "of": {
+                      "dice": {
+                        "n": 1,
+                        "sides": 10
+                      }
+                    },
+                    "factor": 36
+                  }
+                }
+              }
+            },
+            "payeur": "heros"
+          },
+          "oui": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "heros",
+              "ops": [
+                {
+                  "op": "delitSolde",
+                  "issue": "ignore"
+                }
+              ]
+            }
+          },
+          "non": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "heros",
+              "ops": [
+                {
+                  "op": "rangeeDeTable",
+                  "table": {
+                    "id": "sanction-du-guet"
+                  },
+                  "valeur": 1
+                }
+              ]
+            }
+          }
+        }
+      },
+      {
+        "id": "pot-de-vin-4",
+        "min": 4,
+        "max": 4,
+        "label": "Pot-de-vin, quatre fois le prix",
+        "ops": [],
+        "consequence": {
+          "kind": "choix",
+          "invite": "Glisser un pot-de-vin au Guet, plutôt que de répondre du délit ?",
+          "prix": {
+            "montant": {
+              "brass": {
+                "tire": "potDeVin",
+                "de": {
+                  "times": {
+                    "of": {
+                      "dice": {
+                        "n": 1,
+                        "sides": 10
+                      }
+                    },
+                    "factor": 48
+                  }
+                }
+              }
+            },
+            "payeur": "heros"
+          },
+          "oui": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "heros",
+              "ops": [
+                {
+                  "op": "delitSolde",
+                  "issue": "ignore"
+                }
+              ]
+            }
+          },
+          "non": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "heros",
+              "ops": [
+                {
+                  "op": "rangeeDeTable",
+                  "table": {
+                    "id": "sanction-du-guet"
+                  },
+                  "valeur": 1
+                }
+              ]
+            }
+          }
+        }
+      },
+      {
+        "id": "pot-de-vin-5",
+        "min": 5,
+        "max": 5,
+        "label": "Pot-de-vin, cinq fois le prix",
+        "ops": [],
+        "consequence": {
+          "kind": "choix",
+          "invite": "Glisser un pot-de-vin au Guet, plutôt que de répondre du délit ?",
+          "prix": {
+            "montant": {
+              "brass": {
+                "tire": "potDeVin",
+                "de": {
+                  "times": {
+                    "of": {
+                      "dice": {
+                        "n": 1,
+                        "sides": 10
+                      }
+                    },
+                    "factor": 60
+                  }
+                }
+              }
+            },
+            "payeur": "heros"
+          },
+          "oui": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "heros",
+              "ops": [
+                {
+                  "op": "delitSolde",
+                  "issue": "ignore"
+                }
+              ]
+            }
+          },
+          "non": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "heros",
+              "ops": [
+                {
+                  "op": "rangeeDeTable",
+                  "table": {
+                    "id": "sanction-du-guet"
+                  },
+                  "valeur": 1
+                }
+              ]
+            }
+          }
+        }
+      },
+      {
+        "id": "pot-de-vin-10",
+        "min": 6,
+        "max": null,
+        "label": "Pot-de-vin, dix fois le prix",
+        "ops": [],
+        "consequence": {
+          "kind": "choix",
+          "invite": "Glisser un pot-de-vin au Guet, plutôt que de répondre du délit ?",
+          "prix": {
+            "montant": {
+              "brass": {
+                "tire": "potDeVin",
+                "de": {
+                  "times": {
+                    "of": {
+                      "dice": {
+                        "n": 1,
+                        "sides": 10
+                      }
+                    },
+                    "factor": 120
+                  }
+                }
+              }
+            },
+            "payeur": "heros"
+          },
+          "oui": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "heros",
+              "ops": [
+                {
+                  "op": "delitSolde",
+                  "issue": "ignore"
+                }
+              ]
+            }
+          },
+          "non": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "heros",
+              "ops": [
+                {
+                  "op": "rangeeDeTable",
+                  "table": {
+                    "id": "sanction-du-guet"
+                  },
+                  "valeur": 1
+                }
+              ]
+            }
+          }
+        }
+      }
+    ]
+  },
+  {
+    "id": "sanction-du-guet",
+    "type": "tables",
+    "kind": "parValeur",
+    "label": "La sanction du Guet",
+    "maison": "La protection d’un gang passe avant toute sanction, que son chef soit libre d’en user ou de la garder ; un délit Mineur ne lui coûte rien quand le Guet est dans l’embarras. Un noble est relâché. Un délit Modéré ou pire, ou une récidive, mène au poste pour un jour, puis en prison six jours, jusqu’au procès. Un délit Mineur, larcin ou tapage, se règle dans la rue : l’amende pour qui est d’Échelon Argent ou plus, la correction pour les autres.",
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 94,
+      "note": "DSLF 085 l.5-11 ; DSLF 086 l.7-9 ; DSLF 082 l.11 ; DSLF 059 l.47-50 ; DSLF 060 l.47"
+    },
+    "borneHauteOuverte": true,
+    "entries": [
+      {
+        "id": "sous-protection",
+        "min": 1,
+        "max": 1,
+        "label": "Sous protection",
+        "ops": [],
+        "consequence": {
+          "kind": "si",
+          "condition": {
+            "kind": "all",
+            "of": [
+              {
+                "kind": "etablissements",
+                "sortes": [
+                  "gang"
+                ],
+                "min": 1,
+                "duHeros": true,
+                "marque": {
+                  "id": "guet-dans-l-embarras"
+                }
+              },
+              {
+                "kind": "not",
+                "of": {
+                  "kind": "casier",
+                  "gravite": "modere"
+                }
+              }
+            ]
+          },
+          "alors": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "heros",
+              "ops": [
+                {
+                  "op": "delitSolde",
+                  "issue": "ignore"
+                }
+              ]
+            }
+          },
+          "sinon": {
+            "kind": "si",
+            "condition": {
+              "kind": "any",
+              "of": [
+                {
+                  "kind": "all",
+                  "of": [
+                    {
+                      "kind": "etablissements",
+                      "sortes": [
+                        "gang"
+                      ],
+                      "min": 1,
+                      "duHeros": true,
+                      "marque": {
+                        "id": "protection"
+                      }
+                    },
+                    {
+                      "kind": "not",
+                      "of": {
+                        "kind": "casier",
+                        "gravite": "grave"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "kind": "all",
+                  "of": [
+                    {
+                      "kind": "etablissements",
+                      "sortes": [
+                        "gang"
+                      ],
+                      "min": 1,
+                      "duHeros": true,
+                      "niveau": 3,
+                      "marque": {
+                        "id": "protection"
+                      }
+                    },
+                    {
+                      "kind": "not",
+                      "of": {
+                        "kind": "casier",
+                        "gravite": "odieux"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "kind": "etablissements",
+                  "sortes": [
+                    "gang"
+                  ],
+                  "min": 1,
+                  "duHeros": true,
+                  "niveau": 4,
+                  "marque": {
+                    "id": "protection"
+                  }
+                }
+              ]
+            },
+            "alors": {
+              "kind": "choix",
+              "invite": "Faire jouer la protection de votre homme ? Le Guet vous relâche, et elle est dépensée.",
+              "oui": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "heros",
+                  "ops": [
+                    {
+                      "op": "demarquer",
+                      "sorte": {
+                        "id": "gang"
+                      },
+                      "marques": [
+                        "protection"
+                      ]
+                    },
+                    {
+                      "op": "delitSolde",
+                      "issue": "ignore"
+                    }
+                  ]
+                }
+              },
+              "non": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "heros",
+                  "ops": [
+                    {
+                      "op": "rangeeDeTable",
+                      "table": {
+                        "id": "sanction-du-guet"
+                      },
+                      "valeur": 2
+                    }
+                  ]
+                }
+              }
+            },
+            "sinon": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "heros",
+                "ops": [
+                  {
+                    "op": "rangeeDeTable",
+                    "table": {
+                      "id": "sanction-du-guet"
+                    },
+                    "valeur": 2
+                  }
+                ]
+              }
+            }
+          }
+        }
+      },
+      {
+        "id": "sanctionne",
+        "min": 2,
+        "max": null,
+        "label": "Pris",
+        "ops": [],
+        "consequence": {
+          "kind": "si",
+          "condition": {
+            "kind": "talent",
+            "id": "noblesse"
+          },
+          "alors": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "heros",
+              "ops": [
+                {
+                  "op": "delitSolde",
+                  "issue": "ignore"
+                }
+              ]
+            }
+          },
+          "sinon": {
+            "kind": "si",
+            "condition": {
+              "kind": "any",
+              "of": [
+                {
+                  "kind": "casier",
+                  "gravite": "modere"
+                },
+                {
+                  "kind": "casier",
+                  "condamne": true
+                }
+              ]
+            },
+            "alors": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "heros",
+                "ops": [
+                  {
+                    "op": "emprisonner",
+                    "geole": "poste",
+                    "terme": {
+                      "jours": 1,
+                      "puis": [
+                        {
+                          "op": "emprisonner",
+                          "geole": "prison",
+                          "terme": {
+                            "jours": 6,
+                            "puis": [
+                              {
+                                "op": "rangeeDeTable",
+                                "table": {
+                                  "id": "proces"
+                                },
+                                "valeur": 1
+                              }
+                            ]
+                          }
+                        }
+                      ]
+                    }
+                  }
+                ]
+              }
+            },
+            "sinon": {
+              "kind": "si",
+              "condition": {
+                "kind": "status",
+                "atLeast": {
+                  "tier": "argent",
+                  "standing": 1
+                }
+              },
+              "alors": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "heros",
+                  "ops": [
+                    {
+                      "op": "confisquer"
+                    },
+                    {
+                      "op": "delitSolde",
+                      "issue": "coupable"
+                    }
+                  ]
+                }
+              },
+              "sinon": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "heros",
+                  "ops": [
+                    {
+                      "op": "blessureCritique",
+                      "lieu": "aleatoire"
+                    },
+                    {
+                      "op": "delitSolde",
+                      "issue": "coupable"
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    ]
+  },
+  {
+    "id": "proces",
+    "type": "tables",
+    "kind": "parValeur",
+    "label": "Le procès",
+    "maison": "L’accusé plaide par le meilleur de ses trois Tests : Charme, Divertissement (Comédie) ou Commandement, Intermédiaire (+0).",
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 95,
+      "note": "DSLF 088 l.7-11"
+    },
+    "borneHauteOuverte": true,
+    "entries": [
+      {
+        "id": "plaider",
+        "min": 1,
+        "max": null,
+        "label": "Au tribunal",
+        "ops": [],
+        "consequence": {
+          "kind": "test",
+          "test": {
+            "skill": {
+              "id": "charme"
+            },
+            "ou": [
+              {
+                "skill": {
+                  "id": "divertissement",
+                  "spec": "comedie"
+                }
+              },
+              {
+                "skill": {
+                  "id": "commandement"
+                }
+              }
+            ],
+            "difficulty": "intermediaire"
+          },
+          "reussite": {
+            "kind": "si",
+            "condition": {
+              "kind": "slThreshold",
+              "op": ">=",
+              "value": 6
+            },
+            "alors": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "heros",
+                "ops": [
+                  {
+                    "op": "rangeeDeTable",
+                    "table": {
+                      "id": "audience"
+                    },
+                    "valeur": 3
+                  }
+                ]
+              }
+            },
+            "sinon": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "heros",
+                "ops": [
+                  {
+                    "op": "rangeeDeTable",
+                    "table": {
+                      "id": "audience"
+                    },
+                    "valeur": 2
+                  }
+                ]
+              }
+            }
+          },
+          "echec": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "heros",
+              "ops": [
+                {
+                  "op": "rangeeDeTable",
+                  "table": {
+                    "id": "audience"
+                  },
+                  "valeur": 1
+                }
+              ]
+            }
+          }
+        }
+      }
+    ]
+  },
+  {
+    "id": "audience",
+    "type": "tables",
+    "kind": "parValeur",
+    "label": "L’audience",
+    "maison": "Une audience équitable s’ouvre à qui est d’Échelon Argent ou plus, ou sait lire. Le magistrat touché par la première plaidoirie y entend encore un Test de Savoir (Loi), de l’accusé ou d’un avocat à 4 CO, que son gang lui fournit sans frais si le délit reste à la portée de son niveau : la clémence veut les deux réussites, l’acquittement deux Réussites Stupéfiantes de l’accusé. Ailleurs, la première suffit à la clémence.",
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 95,
+      "note": "DSLF 088 l.13-19 ; DSLF 066 l.27-35"
+    },
+    "borneHauteOuverte": true,
+    "entries": [
+      {
+        "id": "audience-hostile",
+        "min": 1,
+        "max": 1,
+        "label": "Le magistrat reste de marbre",
+        "ops": [],
+        "consequence": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "heros",
+            "ops": [
+              {
+                "op": "rangeeDeTable",
+                "table": {
+                  "id": "verdict"
+                },
+                "valeur": 1
+              }
+            ]
+          }
+        }
+      },
+      {
+        "id": "audience-clemente",
+        "min": 2,
+        "max": 2,
+        "label": "Le magistrat s’adoucit",
+        "ops": [],
+        "consequence": {
+          "kind": "si",
+          "condition": {
+            "kind": "any",
+            "of": [
+              {
+                "kind": "status",
+                "atLeast": {
+                  "tier": "argent",
+                  "standing": 1
+                }
+              },
+              {
+                "kind": "talent",
+                "id": "lire-ecrire"
+              }
+            ]
+          },
+          "alors": {
+            "kind": "si",
+            "condition": {
+              "kind": "soutien",
+              "avocat": true
+            },
+            "alors": {
+              "kind": "choix",
+              "invite": "Laisser l’avocat de votre gang plaider ?",
+              "oui": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "heros",
+                  "ops": [
+                    {
+                      "op": "tirageCommun",
+                      "table": {
+                        "id": "plaidoirie-de-l-avocat"
+                      },
+                      "cible": "heros"
+                    }
+                  ]
+                }
+              },
+              "non": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "heros",
+                  "ops": [
+                    {
+                      "op": "rangeeDeTable",
+                      "table": {
+                        "id": "plaidoirie-de-l-accuse"
+                      },
+                      "valeur": 1
+                    }
+                  ]
+                }
+              }
+            },
+            "sinon": {
+              "kind": "choix",
+              "invite": "Payer un avocat pour plaider (4 CO) ?",
+              "prix": {
+                "montant": {
+                  "brass": 960
+                },
+                "payeur": "heros"
+              },
+              "oui": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "heros",
+                  "ops": [
+                    {
+                      "op": "tirageCommun",
+                      "table": {
+                        "id": "plaidoirie-de-l-avocat"
+                      },
+                      "cible": "heros"
+                    }
+                  ]
+                }
+              },
+              "non": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "heros",
+                  "ops": [
+                    {
+                      "op": "rangeeDeTable",
+                      "table": {
+                        "id": "plaidoirie-de-l-accuse"
+                      },
+                      "valeur": 1
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "sinon": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "heros",
+              "ops": [
+                {
+                  "op": "rangeeDeTable",
+                  "table": {
+                    "id": "verdict"
+                  },
+                  "valeur": 2
+                }
+              ]
+            }
+          }
+        }
+      },
+      {
+        "id": "audience-conquise",
+        "min": 3,
+        "max": null,
+        "label": "Le magistrat est conquis",
+        "ops": [],
+        "consequence": {
+          "kind": "si",
+          "condition": {
+            "kind": "any",
+            "of": [
+              {
+                "kind": "status",
+                "atLeast": {
+                  "tier": "argent",
+                  "standing": 1
+                }
+              },
+              {
+                "kind": "talent",
+                "id": "lire-ecrire"
+              }
+            ]
+          },
+          "alors": {
+            "kind": "si",
+            "condition": {
+              "kind": "soutien",
+              "avocat": true
+            },
+            "alors": {
+              "kind": "choix",
+              "invite": "Laisser l’avocat de votre gang plaider ?",
+              "oui": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "heros",
+                  "ops": [
+                    {
+                      "op": "tirageCommun",
+                      "table": {
+                        "id": "plaidoirie-de-l-avocat"
+                      },
+                      "cible": "heros"
+                    }
+                  ]
+                }
+              },
+              "non": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "heros",
+                  "ops": [
+                    {
+                      "op": "rangeeDeTable",
+                      "table": {
+                        "id": "plaidoirie-de-l-accuse"
+                      },
+                      "valeur": 2
+                    }
+                  ]
+                }
+              }
+            },
+            "sinon": {
+              "kind": "choix",
+              "invite": "Payer un avocat pour plaider (4 CO) ?",
+              "prix": {
+                "montant": {
+                  "brass": 960
+                },
+                "payeur": "heros"
+              },
+              "oui": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "heros",
+                  "ops": [
+                    {
+                      "op": "tirageCommun",
+                      "table": {
+                        "id": "plaidoirie-de-l-avocat"
+                      },
+                      "cible": "heros"
+                    }
+                  ]
+                }
+              },
+              "non": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "heros",
+                  "ops": [
+                    {
+                      "op": "rangeeDeTable",
+                      "table": {
+                        "id": "plaidoirie-de-l-accuse"
+                      },
+                      "valeur": 2
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "sinon": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "heros",
+              "ops": [
+                {
+                  "op": "rangeeDeTable",
+                  "table": {
+                    "id": "verdict"
+                  },
+                  "valeur": 2
+                }
+              ]
+            }
+          }
+        }
+      }
+    ]
+  },
+  {
+    "id": "plaidoirie-de-l-accuse",
+    "type": "tables",
+    "kind": "parValeur",
+    "label": "La plaidoirie de l’accusé",
+    "maison": "Le Test de Savoir (Loi) de l’accusé, sans avocat : deux Réussites Stupéfiantes l’acquittent.",
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 95,
+      "note": "DSLF 088 l.17-19"
+    },
+    "entries": [
+      {
+        "id": "plaidoirie-ordinaire",
+        "min": 1,
+        "max": 1,
+        "label": "Il plaide devant un magistrat adouci",
+        "ops": [],
+        "consequence": {
+          "kind": "si",
+          "condition": {
+            "kind": "skill",
+            "id": "savoir",
+            "spec": "loi",
+            "advances": 1
+          },
+          "alors": {
+            "kind": "test",
+            "test": {
+              "skill": {
+                "id": "savoir",
+                "spec": "loi"
+              },
+              "difficulty": "intermediaire"
+            },
+            "reussite": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "heros",
+                "ops": [
+                  {
+                    "op": "rangeeDeTable",
+                    "table": {
+                      "id": "verdict"
+                    },
+                    "valeur": 2
+                  }
+                ]
+              }
+            },
+            "echec": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "heros",
+                "ops": [
+                  {
+                    "op": "rangeeDeTable",
+                    "table": {
+                      "id": "verdict"
+                    },
+                    "valeur": 1
+                  }
+                ]
+              }
+            }
+          },
+          "sinon": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "heros",
+              "ops": [
+                {
+                  "op": "rangeeDeTable",
+                  "table": {
+                    "id": "verdict"
+                  },
+                  "valeur": 1
+                }
+              ]
+            }
+          }
+        }
+      },
+      {
+        "id": "plaidoirie-conquise",
+        "min": 2,
+        "max": 2,
+        "label": "Il plaide devant un magistrat conquis",
+        "ops": [],
+        "consequence": {
+          "kind": "si",
+          "condition": {
+            "kind": "skill",
+            "id": "savoir",
+            "spec": "loi",
+            "advances": 1
+          },
+          "alors": {
+            "kind": "test",
+            "test": {
+              "skill": {
+                "id": "savoir",
+                "spec": "loi"
+              },
+              "difficulty": "intermediaire"
+            },
+            "reussite": {
+              "kind": "si",
+              "condition": {
+                "kind": "slThreshold",
+                "op": ">=",
+                "value": 6
+              },
+              "alors": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "heros",
+                  "ops": [
+                    {
+                      "op": "rangeeDeTable",
+                      "table": {
+                        "id": "verdict"
+                      },
+                      "valeur": 3
+                    }
+                  ]
+                }
+              },
+              "sinon": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "heros",
+                  "ops": [
+                    {
+                      "op": "rangeeDeTable",
+                      "table": {
+                        "id": "verdict"
+                      },
+                      "valeur": 2
+                    }
+                  ]
+                }
+              }
+            },
+            "echec": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "heros",
+                "ops": [
+                  {
+                    "op": "rangeeDeTable",
+                    "table": {
+                      "id": "verdict"
+                    },
+                    "valeur": 1
+                  }
+                ]
+              }
+            }
+          },
+          "sinon": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "heros",
+              "ops": [
+                {
+                  "op": "rangeeDeTable",
+                  "table": {
+                    "id": "verdict"
+                  },
+                  "valeur": 1
+                }
+              ]
+            }
+          }
+        }
+      }
+    ]
+  },
+  {
+    "id": "plaidoirie-de-l-avocat",
+    "type": "tables",
+    "kind": "tiree",
+    "label": "La plaidoirie de l’avocat",
+    "maison": "Le Test de Savoir (Loi) d’un avocat ordinaire, à 55, tiré en une table.",
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 95,
+      "note": "DSLF 088 l.17"
+    },
+    "die": {
+      "n": 1,
+      "sides": 100
+    },
+    "entries": [
+      {
+        "id": "avocat-entendu",
+        "min": 1,
+        "max": 55,
+        "label": "L’avocat est entendu",
+        "ops": [],
+        "consequence": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "heros",
+            "ops": [
+              {
+                "op": "rangeeDeTable",
+                "table": {
+                  "id": "verdict"
+                },
+                "valeur": 2
+              }
+            ]
+          }
+        }
+      },
+      {
+        "id": "avocat-deboute",
+        "min": 56,
+        "max": 100,
+        "label": "L’avocat est débouté",
+        "ops": [],
+        "consequence": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "heros",
+            "ops": [
+              {
+                "op": "rangeeDeTable",
+                "table": {
+                  "id": "verdict"
+                },
+                "valeur": 1
+              }
+            ]
+          }
+        }
+      }
+    ]
+  },
+  {
+    "id": "verdict",
+    "type": "tables",
+    "kind": "parValeur",
+    "label": "Le verdict",
+    "maison": "Un coupable reçoit deux peines tirées à la gravité de son délit, une seule si le magistrat est clément ; un délit Mineur jugé en récidive se punit comme un Modéré.",
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 96,
+      "note": "DSLF 089 l.7 ; DSLF 088 l.19"
+    },
+    "borneHauteOuverte": true,
+    "entries": [
+      {
+        "id": "verdict-severe",
+        "min": 1,
+        "max": 1,
+        "label": "Coupable, deux peines",
+        "ops": [],
+        "consequence": {
+          "kind": "si",
+          "condition": {
+            "kind": "casier",
+            "gravite": "odieux"
+          },
+          "alors": {
+            "kind": "sequence",
+            "etapes": [
+              {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "heros",
+                  "ops": [
+                    {
+                      "op": "delitSolde",
+                      "issue": "coupable"
+                    }
+                  ]
+                }
+              },
+              {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "heros",
+                  "ops": [
+                    {
+                      "op": "tirageCommun",
+                      "table": {
+                        "id": "peines-odieuses"
+                      },
+                      "cible": "heros"
+                    }
+                  ]
+                }
+              },
+              {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "heros",
+                  "ops": [
+                    {
+                      "op": "tirageCommun",
+                      "table": {
+                        "id": "peines-odieuses"
+                      },
+                      "cible": "heros"
+                    }
+                  ]
+                }
+              },
+              {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "heros",
+                  "ops": [
+                    {
+                      "op": "liberer",
+                      "auTerme": true
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "sinon": {
+            "kind": "si",
+            "condition": {
+              "kind": "casier",
+              "gravite": "grave"
+            },
+            "alors": {
+              "kind": "sequence",
+              "etapes": [
+                {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "heros",
+                    "ops": [
+                      {
+                        "op": "delitSolde",
+                        "issue": "coupable"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "heros",
+                    "ops": [
+                      {
+                        "op": "tirageCommun",
+                        "table": {
+                          "id": "peines-graves"
+                        },
+                        "cible": "heros"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "heros",
+                    "ops": [
+                      {
+                        "op": "tirageCommun",
+                        "table": {
+                          "id": "peines-graves"
+                        },
+                        "cible": "heros"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "heros",
+                    "ops": [
+                      {
+                        "op": "liberer",
+                        "auTerme": true
+                      }
+                    ]
+                  }
+                }
+              ]
+            },
+            "sinon": {
+              "kind": "sequence",
+              "etapes": [
+                {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "heros",
+                    "ops": [
+                      {
+                        "op": "delitSolde",
+                        "issue": "coupable"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "heros",
+                    "ops": [
+                      {
+                        "op": "tirageCommun",
+                        "table": {
+                          "id": "peines-moderees"
+                        },
+                        "cible": "heros"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "heros",
+                    "ops": [
+                      {
+                        "op": "tirageCommun",
+                        "table": {
+                          "id": "peines-moderees"
+                        },
+                        "cible": "heros"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "heros",
+                    "ops": [
+                      {
+                        "op": "liberer",
+                        "auTerme": true
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          }
+        }
+      },
+      {
+        "id": "verdict-clement",
+        "min": 2,
+        "max": 2,
+        "label": "Coupable, une peine",
+        "ops": [],
+        "consequence": {
+          "kind": "si",
+          "condition": {
+            "kind": "casier",
+            "gravite": "odieux"
+          },
+          "alors": {
+            "kind": "sequence",
+            "etapes": [
+              {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "heros",
+                  "ops": [
+                    {
+                      "op": "delitSolde",
+                      "issue": "coupable"
+                    }
+                  ]
+                }
+              },
+              {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "heros",
+                  "ops": [
+                    {
+                      "op": "tirageCommun",
+                      "table": {
+                        "id": "peines-odieuses"
+                      },
+                      "cible": "heros"
+                    }
+                  ]
+                }
+              },
+              {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "heros",
+                  "ops": [
+                    {
+                      "op": "liberer",
+                      "auTerme": true
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "sinon": {
+            "kind": "si",
+            "condition": {
+              "kind": "casier",
+              "gravite": "grave"
+            },
+            "alors": {
+              "kind": "sequence",
+              "etapes": [
+                {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "heros",
+                    "ops": [
+                      {
+                        "op": "delitSolde",
+                        "issue": "coupable"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "heros",
+                    "ops": [
+                      {
+                        "op": "tirageCommun",
+                        "table": {
+                          "id": "peines-graves"
+                        },
+                        "cible": "heros"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "heros",
+                    "ops": [
+                      {
+                        "op": "liberer",
+                        "auTerme": true
+                      }
+                    ]
+                  }
+                }
+              ]
+            },
+            "sinon": {
+              "kind": "sequence",
+              "etapes": [
+                {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "heros",
+                    "ops": [
+                      {
+                        "op": "delitSolde",
+                        "issue": "coupable"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "heros",
+                    "ops": [
+                      {
+                        "op": "tirageCommun",
+                        "table": {
+                          "id": "peines-moderees"
+                        },
+                        "cible": "heros"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "heros",
+                    "ops": [
+                      {
+                        "op": "liberer",
+                        "auTerme": true
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          }
+        }
+      },
+      {
+        "id": "verdict-acquitte",
+        "min": 3,
+        "max": null,
+        "label": "Acquitté",
+        "ops": [],
+        "consequence": {
+          "kind": "sequence",
+          "etapes": [
+            {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "heros",
+                "ops": [
+                  {
+                    "op": "delitSolde",
+                    "issue": "acquitte"
+                  }
+                ]
+              }
+            },
+            {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "heros",
+                "ops": [
+                  {
+                    "op": "liberer",
+                    "auTerme": true
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "id": "peines-moderees",
+    "type": "tables",
+    "kind": "tiree",
+    "label": "Les peines d’un délit Modéré",
+    "maison": "Les dix peines du livre, à parts égales. Un mois compte trente jours. Le couvent et l’enrôlement forcés durent un mois, comme les travaux forcés, au lieu de changer la carrière du condamné. Le masque de fer et la parade à la pancarte coûtent un rang de Standing pendant un mois. Le pouce marqué coûte 1 Blessure ; le marteau de Sigmar inflige une Blessure critique à un bras ou une jambe.",
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 96,
+      "note": "DSLF 090 l.5-19"
+    },
+    "die": {
+      "n": 1,
+      "sides": 10
+    },
+    "entries": [
+      {
+        "id": "peine-pilori",
+        "min": 1,
+        "max": 1,
+        "label": "Au pilori",
+        "ops": [],
+        "consequence": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "heros",
+            "ops": [
+              {
+                "op": "emprisonner",
+                "geole": "poste",
+                "terme": {
+                  "jours": {
+                    "dice": {
+                      "n": 1,
+                      "sides": 7
+                    }
+                  },
+                  "puis": [
+                    {
+                      "op": "liberer",
+                      "auTerme": true
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        }
+      },
+      {
+        "id": "peine-amende",
+        "min": 2,
+        "max": 2,
+        "label": "Amende, et la prison jusqu’au paiement",
+        "ops": [],
+        "consequence": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "heros",
+            "ops": [
+              {
+                "op": "emprisonner",
+                "geole": "prison",
+                "terme": {
+                  "amende": {
+                    "brass": {
+                      "times": {
+                        "of": {
+                          "dice": {
+                            "n": 1,
+                            "sides": 50
+                          }
+                        },
+                        "factor": 240
+                      }
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        }
+      },
+      {
+        "id": "peine-pouce-marque",
+        "min": 3,
+        "max": 3,
+        "label": "Marqué au pouce",
+        "ops": [],
+        "consequence": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "heros",
+            "ops": [
+              {
+                "op": "wounds",
+                "amount": 1,
+                "ignoreTB": true,
+                "ignoreAP": true
+              }
+            ]
+          }
+        }
+      },
+      {
+        "id": "peine-fouet",
+        "min": 4,
+        "max": 4,
+        "label": "Le fouet",
+        "ops": [],
+        "consequence": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "heros",
+            "ops": [
+              {
+                "op": "wounds",
+                "amount": 5,
+                "ignoreTB": true,
+                "ignoreAP": true
+              }
+            ]
+          }
+        }
+      },
+      {
+        "id": "peine-marteau",
+        "min": 5,
+        "max": 5,
+        "label": "Le marteau de Sigmar",
+        "ops": [],
+        "consequence": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "heros",
+            "ops": [
+              {
+                "op": "blessureCritique",
+                "lieu": "membre"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "id": "peine-couvent",
+        "min": 6,
+        "max": 6,
+        "label": "Au couvent",
+        "ops": [],
+        "consequence": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "heros",
+            "ops": [
+              {
+                "op": "emprisonner",
+                "geole": "poste",
+                "terme": {
+                  "jours": 30,
+                  "puis": [
+                    {
+                      "op": "liberer",
+                      "auTerme": true
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        }
+      },
+      {
+        "id": "peine-travaux-forces",
+        "min": 7,
+        "max": 7,
+        "label": "Travaux forcés",
+        "ops": [],
+        "consequence": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "heros",
+            "ops": [
+              {
+                "op": "emprisonner",
+                "geole": "prison",
+                "terme": {
+                  "jours": 30,
+                  "puis": [
+                    {
+                      "op": "liberer",
+                      "auTerme": true
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        }
+      },
+      {
+        "id": "peine-masque-de-fer",
+        "min": 8,
+        "max": 8,
+        "label": "Le masque de fer",
+        "ops": [],
+        "consequence": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "heros",
+            "ops": [
+              {
+                "op": "statusMod",
+                "amount": -1,
+                "durationDays": 30
+              }
+            ]
+          }
+        }
+      },
+      {
+        "id": "peine-pancarte",
+        "min": 9,
+        "max": 9,
+        "label": "Promené avec une pancarte",
+        "ops": [],
+        "consequence": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "heros",
+            "ops": [
+              {
+                "op": "statusMod",
+                "amount": -1,
+                "durationDays": 30
+              }
+            ]
+          }
+        }
+      },
+      {
+        "id": "peine-enrole",
+        "min": 10,
+        "max": 10,
+        "label": "Enrôlé de force",
+        "ops": [],
+        "consequence": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "heros",
+            "ops": [
+              {
+                "op": "emprisonner",
+                "geole": "poste",
+                "terme": {
+                  "jours": 30,
+                  "puis": [
+                    {
+                      "op": "liberer",
+                      "auTerme": true
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        }
+      }
+    ]
+  },
+  {
+    "id": "peines-graves",
+    "type": "tables",
+    "kind": "tiree",
+    "label": "Les peines d’un délit Grave",
+    "maison": "Les huit peines du livre, l’amputation comptant une part pour le doigt, une pour l’oreille et une pour le nez. Le condamné mis hors la loi l’est au lieu où il est jugé. Une année compte 400 jours. Le front marqué coûte un rang de Standing pendant une année. Les membres brisés sont deux Blessures critiques à un bras ou une jambe.",
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 96,
+      "note": "DSLF 090 l.21-33"
+    },
+    "die": {
+      "n": 1,
+      "sides": 10
+    },
+    "entries": [
+      {
+        "id": "peine-doigt",
+        "min": 1,
+        "max": 1,
+        "label": "Un doigt tranché",
+        "ops": [],
+        "consequence": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "heros",
+            "ops": [
+              {
+                "op": "amputer",
+                "sequels": [
+                  "doigt-ampute"
+                ],
+                "partieDuBras": "main"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "id": "peine-oreille",
+        "min": 2,
+        "max": 2,
+        "label": "Une oreille tranchée",
+        "ops": [],
+        "consequence": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "heros",
+            "ops": [
+              {
+                "op": "amputer",
+                "sequels": [
+                  "oreille-perdue"
+                ]
+              }
+            ]
+          }
+        }
+      },
+      {
+        "id": "peine-nez",
+        "min": 3,
+        "max": 3,
+        "label": "Le nez tranché",
+        "ops": [],
+        "consequence": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "heros",
+            "ops": [
+              {
+                "op": "amputer",
+                "sequels": [
+                  "nez-ampute"
+                ]
+              }
+            ]
+          }
+        }
+      },
+      {
+        "id": "peine-front-marque",
+        "min": 4,
+        "max": 4,
+        "label": "Marqué au front",
+        "ops": [],
+        "consequence": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "heros",
+            "ops": [
+              {
+                "op": "statusMod",
+                "amount": -1,
+                "durationDays": 400
+              }
+            ]
+          }
+        }
+      },
+      {
+        "id": "peine-fouet-au-sang",
+        "min": 5,
+        "max": 5,
+        "label": "Le fouet jusqu’au sang",
+        "ops": [],
+        "consequence": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "heros",
+            "ops": [
+              {
+                "op": "blessureCritique",
+                "lieu": "aleatoire"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "id": "peine-banni",
+        "min": 6,
+        "max": 6,
+        "label": "Hors la loi et banni",
+        "ops": [],
+        "consequence": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "heros",
+            "ops": [
+              {
+                "op": "horsLaLoi"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "id": "peine-lourde-amende",
+        "min": 7,
+        "max": 7,
+        "label": "Lourde amende, et la prison jusqu’au paiement",
+        "ops": [],
+        "consequence": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "heros",
+            "ops": [
+              {
+                "op": "emprisonner",
+                "geole": "prison",
+                "terme": {
+                  "amende": {
+                    "brass": {
+                      "times": {
+                        "of": {
+                          "dice": {
+                            "n": 2,
+                            "sides": 100
+                          }
+                        },
+                        "factor": 240
+                      }
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        }
+      },
+      {
+        "id": "peine-annees-de-travaux",
+        "min": 8,
+        "max": 8,
+        "label": "Des années de travaux forcés",
+        "ops": [],
+        "consequence": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "heros",
+            "ops": [
+              {
+                "op": "emprisonner",
+                "geole": "prison",
+                "terme": {
+                  "jours": {
+                    "times": {
+                      "of": {
+                        "dice": {
+                          "n": 1,
+                          "sides": 10
+                        }
+                      },
+                      "factor": 400
+                    }
+                  },
+                  "puis": [
+                    {
+                      "op": "liberer",
+                      "auTerme": true
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        }
+      },
+      {
+        "id": "peine-membres-brises",
+        "min": 9,
+        "max": 9,
+        "label": "Membres brisés",
+        "ops": [],
+        "consequence": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "heros",
+            "ops": [
+              {
+                "op": "blessureCritique",
+                "lieu": "membre"
+              },
+              {
+                "op": "blessureCritique",
+                "lieu": "membre"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "id": "peine-confiscation",
+        "min": 10,
+        "max": 10,
+        "label": "Tous ses biens confisqués",
+        "ops": [],
+        "consequence": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "heros",
+            "ops": [
+              {
+                "op": "confisquer",
+                "tout": true
+              }
+            ]
+          }
+        }
+      }
+    ]
+  },
+  {
+    "id": "peines-odieuses",
+    "type": "tables",
+    "kind": "tiree",
+    "label": "Les peines d’un délit Odieux",
+    "maison": "Les six peines du livre, à parts égales. La mort s’exécute trente jours après le verdict, le temps d’une évasion ou d’un protecteur (DSLF 092 l.5) ; un Point de Destin y soustrait le condamné, qui s’échappe hors la loi. La roue brise trois membres.",
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 96,
+      "note": "DSLF 090 l.35-47"
+    },
+    "die": {
+      "n": 1,
+      "sides": 6
+    },
+    "entries": [
+      {
+        "id": "peine-aveugle",
+        "min": 1,
+        "max": 1,
+        "label": "Aveuglé",
+        "ops": [],
+        "consequence": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "heros",
+            "ops": [
+              {
+                "op": "amputer",
+                "sequels": [
+                  "cecite"
+                ]
+              }
+            ]
+          }
+        }
+      },
+      {
+        "id": "peine-travaux-a-vie",
+        "min": 2,
+        "max": 2,
+        "label": "Travaux forcés à vie",
+        "ops": [],
+        "consequence": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "heros",
+            "ops": [
+              {
+                "op": "emprisonner",
+                "geole": "prison"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "id": "peine-bucher",
+        "min": 3,
+        "max": 3,
+        "label": "Le bûcher",
+        "ops": [],
+        "consequence": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "heros",
+            "ops": [
+              {
+                "op": "emprisonner",
+                "geole": "prison",
+                "terme": {
+                  "jours": 30,
+                  "puis": [
+                    {
+                      "op": "kill"
+                    },
+                    {
+                      "op": "horsLaLoi"
+                    },
+                    {
+                      "op": "liberer"
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        }
+      },
+      {
+        "id": "peine-pendaison",
+        "min": 4,
+        "max": 4,
+        "label": "Pendu, éviscéré, écartelé",
+        "ops": [],
+        "consequence": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "heros",
+            "ops": [
+              {
+                "op": "emprisonner",
+                "geole": "prison",
+                "terme": {
+                  "jours": 30,
+                  "puis": [
+                    {
+                      "op": "kill"
+                    },
+                    {
+                      "op": "horsLaLoi"
+                    },
+                    {
+                      "op": "liberer"
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        }
+      },
+      {
+        "id": "peine-roue",
+        "min": 5,
+        "max": 5,
+        "label": "La roue",
+        "ops": [],
+        "consequence": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "heros",
+            "ops": [
+              {
+                "op": "blessureCritique",
+                "lieu": "membre"
+              },
+              {
+                "op": "blessureCritique",
+                "lieu": "membre"
+              },
+              {
+                "op": "blessureCritique",
+                "lieu": "membre"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "id": "peine-cage",
+        "min": 6,
+        "max": 6,
+        "label": "La cage aux portes de la ville",
+        "ops": [],
+        "consequence": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "heros",
+            "ops": [
+              {
+                "op": "emprisonner",
+                "geole": "prison",
+                "terme": {
+                  "jours": 30,
+                  "puis": [
+                    {
+                      "op": "kill"
+                    },
+                    {
+                      "op": "horsLaLoi"
+                    },
+                    {
+                      "op": "liberer"
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        }
+      }
+    ]
+  },
+  {
+    "id": "pris-par-la-patrouille",
+    "type": "tables",
+    "kind": "parValeur",
+    "label": "Pris les armes à la main",
+    "maison": "Le vaincu d’une faction de justice, à la clôture du tour : hors de combat, il est pris ; debout, il peut fuir. S’être battu contre le Guet est un délit Grave, au grand jour.",
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 94,
+      "note": "DSLF 085 l.5-11"
+    },
+    "borneHauteOuverte": true,
+    "entries": [
+      {
+        "id": "pris-a-terre",
+        "min": 1,
+        "max": 1,
+        "label": "Ramassé hors de combat",
+        "ops": [],
+        "consequence": {
+          "kind": "sequence",
+          "etapes": [
+            {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "heros",
+                "ops": [
+                  {
+                    "op": "delit",
+                    "gravite": "grave",
+                    "flagrant": true
+                  }
+                ]
+              }
+            },
+            {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "heros",
+                "ops": [
+                  {
+                    "op": "rangeeDeTable",
+                    "table": {
+                      "id": "sanction-du-guet"
+                    },
+                    "valeur": 1
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "pris-en-fuite",
+        "min": 2,
+        "max": null,
+        "label": "Poursuivi",
+        "ops": [],
+        "consequence": {
+          "kind": "sequence",
+          "etapes": [
+            {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "heros",
+                "ops": [
+                  {
+                    "op": "delit",
+                    "gravite": "grave",
+                    "flagrant": true
+                  }
+                ]
+              }
+            },
+            {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "heros",
+                "ops": [
+                  {
+                    "op": "rangeeDeTable",
+                    "table": {
+                      "id": "interpellation"
+                    },
+                    "valeur": 1
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "id": "hors-la-loi-reconnu",
+    "type": "tables",
+    "kind": "parValeur",
+    "label": "Un hors-la-loi reconnu",
+    "maison": "Le Test du livre se joue une fois par tour de campagne au lieu qui a mis le personnage hors la loi. Reconnu, il en répond comme d’un délit Grave commis au grand jour. Un Tenancier de planque de service Correct au moins le cache ; un Faussaire ou un Charlatan du même service lui rend le Test plus facile d’un cran.",
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 99,
+      "note": "DSLF 097 l.17 ; DSLF 048 l.21-27 ; DSLF 049"
+    },
+    "borneHauteOuverte": true,
+    "entries": [
+      {
+        "id": "sous-les-regards",
+        "min": 1,
+        "max": null,
+        "label": "Sous les regards",
+        "ops": [],
+        "consequence": {
+          "kind": "si",
+          "condition": {
+            "kind": "contact",
+            "sortes": [
+              "planque"
+            ],
+            "service": "correct"
+          },
+          "alors": {
+            "kind": "sequence",
+            "etapes": []
+          },
+          "sinon": {
+            "kind": "test",
+            "test": {
+              "skill": {
+                "id": "discretion",
+                "spec": "urbaine"
+              },
+              "difficulty": "intermediaire",
+              "opposed": {
+                "attacker": "initiative",
+                "attackerSkill": "perception",
+                "adversaire": {
+                  "id": "homme-du-guet"
+                }
+              },
+              "difficultyBy": [
+                {
+                  "cond": {
+                    "kind": "contact",
+                    "sortes": [
+                      "faussaire",
+                      "charlatan"
+                    ],
+                    "service": "correct"
+                  },
+                  "crans": 1
+                }
+              ]
+            },
+            "reussite": {
+              "kind": "sequence",
+              "etapes": []
+            },
+            "echec": {
+              "kind": "sequence",
+              "etapes": [
+                {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "heros",
+                    "ops": [
+                      {
+                        "op": "delit",
+                        "gravite": "grave",
+                        "flagrant": true
+                      }
+                    ]
+                  }
+                },
+                {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "heros",
+                    "ops": [
+                      {
+                        "op": "rangeeDeTable",
+                        "table": {
+                          "id": "interpellation"
+                        },
+                        "valeur": 1
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          }
+        }
+      }
+    ]
+  },
+  {
+    "id": "evasion",
+    "type": "tables",
+    "kind": "parValeur",
+    "label": "L’évasion",
+    "maison": "L’évadé est hors la loi au lieu de sa geôle. Un complice y est reconnu, et mis hors la loi avec lui, quand un Round au moins a échoué. Un complice arrêté répond d’un délit Grave commis au grand jour.",
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 98,
+      "note": "DSLF 095 l.15-17"
+    },
+    "entries": [
+      {
+        "id": "evade",
+        "min": 1,
+        "max": 1,
+        "label": "Évadé",
+        "ops": [
+          {
+            "op": "horsLaLoi"
+          },
+          {
+            "op": "liberer"
+          }
+        ]
+      },
+      {
+        "id": "complice-reconnu",
+        "min": 2,
+        "max": 2,
+        "label": "Complice reconnu",
+        "ops": [
+          {
+            "op": "horsLaLoi"
+          }
+        ]
+      },
+      {
+        "id": "complice-pris",
+        "min": 3,
+        "max": 3,
+        "label": "Complice pris",
+        "ops": [],
+        "consequence": {
+          "kind": "sequence",
+          "etapes": [
+            {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "heros",
+                "ops": [
+                  {
+                    "op": "delit",
+                    "gravite": "grave",
+                    "flagrant": true
+                  }
+                ]
+              }
+            },
+            {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "heros",
+                "ops": [
+                  {
+                    "op": "rangeeDeTable",
+                    "table": {
+                      "id": "sanction-du-guet"
+                    },
+                    "valeur": 1
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "complice-reste-dans-l-ombre",
+        "min": 4,
+        "max": 4,
+        "label": "Complice resté dans l’ombre",
+        "ops": []
+      }
+    ]
+  },
+  {
+    "id": "evasion-du-donjon-mundsen",
+    "type": "tables",
+    "kind": "parValeur",
+    "label": "L’évasion du donjon Mundsen",
+    "maison": "Le combat de chacun contre un geôlier se joue par un Test opposé de Corps à corps contre un homme du Guet. Le prisonnier qui le perd reste en cellule ; son complice est pris.",
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 98,
+      "note": "DSLF 095 l.21, l.25"
+    },
+    "entries": [
+      {
+        "id": "evade-du-donjon",
+        "min": 1,
+        "max": 1,
+        "label": "Le geôlier du prisonnier",
+        "ops": [],
+        "consequence": {
+          "kind": "test",
+          "test": {
+            "skill": {
+              "id": "corps-a-corps",
+              "spec": "base"
+            },
+            "difficulty": "intermediaire",
+            "opposed": {
+              "attacker": "capacite-de-combat",
+              "attackerSkill": "corps-a-corps",
+              "adversaire": {
+                "id": "homme-du-guet"
+              }
+            }
+          },
+          "reussite": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "heros",
+              "ops": [
+                {
+                  "op": "horsLaLoi"
+                },
+                {
+                  "op": "liberer"
+                }
+              ]
+            }
+          },
+          "echec": {
+            "kind": "sequence",
+            "etapes": []
+          }
+        }
+      },
+      {
+        "id": "complice-reconnu-au-donjon",
+        "min": 2,
+        "max": 2,
+        "label": "Le geôlier du complice reconnu",
+        "ops": [],
+        "consequence": {
+          "kind": "test",
+          "test": {
+            "skill": {
+              "id": "corps-a-corps",
+              "spec": "base"
+            },
+            "difficulty": "intermediaire",
+            "opposed": {
+              "attacker": "capacite-de-combat",
+              "attackerSkill": "corps-a-corps",
+              "adversaire": {
+                "id": "homme-du-guet"
+              }
+            }
+          },
+          "reussite": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "heros",
+              "ops": [
+                {
+                  "op": "horsLaLoi"
+                }
+              ]
+            }
+          },
+          "echec": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "heros",
+              "ops": [
+                {
+                  "op": "rangeeDeTable",
+                  "table": {
+                    "id": "evasion"
+                  },
+                  "valeur": 3
+                }
+              ]
+            }
+          }
+        }
+      },
+      {
+        "id": "complice-pris-au-donjon",
+        "min": 3,
+        "max": 3,
+        "label": "Pris dans le donjon",
+        "ops": [],
+        "consequence": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "heros",
+            "ops": [
+              {
+                "op": "rangeeDeTable",
+                "table": {
+                  "id": "evasion"
+                },
+                "valeur": 3
+              }
+            ]
+          }
+        }
+      },
+      {
+        "id": "complice-au-donjon",
+        "min": 4,
+        "max": 4,
+        "label": "Le geôlier du complice",
+        "ops": [],
+        "consequence": {
+          "kind": "test",
+          "test": {
+            "skill": {
+              "id": "corps-a-corps",
+              "spec": "base"
+            },
+            "difficulty": "intermediaire",
+            "opposed": {
+              "attacker": "capacite-de-combat",
+              "attackerSkill": "corps-a-corps",
+              "adversaire": {
+                "id": "homme-du-guet"
+              }
+            }
+          },
+          "reussite": {
+            "kind": "sequence",
+            "etapes": []
+          },
+          "echec": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "heros",
+              "ops": [
+                {
+                  "op": "rangeeDeTable",
+                  "table": {
+                    "id": "evasion"
+                  },
+                  "valeur": 3
+                }
+              ]
+            }
+          }
+        }
       }
     ]
   },

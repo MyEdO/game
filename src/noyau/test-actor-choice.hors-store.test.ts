@@ -1,6 +1,6 @@
 import { elanFixe } from '../engine/elan.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
-import { candidatsDuTest as candidatsDeLEtape, capterLeJournal, catalogueDuJeu5e, ouvrirLeBanc, type Banc } from './banc.testkit';
+import { candidatsDuTest as candidatsDeLEtape, catalogueDuJeu5e, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { fenetreDesParticipants } from './cascade';
 import {
   candidatsDuTest,
@@ -20,6 +20,7 @@ import type { ModLine } from '../engine/combat';
 import type { Combatant, LigneDeSource } from '../engine/types';
 import type { FlowDeScene } from '../data/schemas/defs-scenes/effets';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
+import { capterLeJournal } from '../hote/journal.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -227,6 +228,13 @@ describe('composerLeJet — au cœur 5e', () => {
     const jet = composerLeJet(g.candidats, ['a', 'c'], porteur);
     expect('aidants' in jet && jet.aidants?.map((a) => a.id)).toEqual(['c']);
     expect('support' in jet && jet.support).toBeFalsy();
+  });
+
+  // DSLF 093 l.15
+  it('au Test étendu, les modificateurs du Test pèsent sur le jet de chaque aidant comme sur celui du meneur', () => {
+    const surLeDR = [{ label: 'x' as never, dr: -1, famille: 'circonstance' as const }];
+    const g = candidatsDuTest({ membres: groupe, etendu: true }, { characteristic: 'force' }, { difficulty: 'intermediaire', surLeDR: () => surLeDR }, CAT_5E)!;
+    expect([g.propose, ...g.propose.aidants ?? []].map((l) => l.drComptes)).toEqual([-1, -1, -1]);
   });
 });
 

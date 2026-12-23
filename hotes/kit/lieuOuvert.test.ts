@@ -44,7 +44,7 @@ describe('lieuOuvert', () => {
     expect(fermes.textContent!.split('La herse est baissée.')).toHaveLength(2);
     expect(fermes.querySelector('[data-jeu*="partirEnVoyage"]')).toBeNull();
     const ouverts = poser([trajet('a', 'Le port', '2 km', [bouton('pied', 'À pied', 'partirEnVoyage')]), trajet('b', 'Le moulin', '4 km', [bouton('pied', 'À pied', 'partirEnVoyage', 'La herse est baissée.')])]);
-    expect([...ouverts.querySelectorAll<HTMLButtonElement>('[data-jeu*="partirEnVoyage"]')].map((b) => b.disabled)).toEqual([false, true]);
+    expect([...ouverts.querySelectorAll<HTMLButtonElement>('[data-id="pied"]')].map((b) => [b.disabled, b.hasAttribute('data-jeu')])).toEqual([[false, true], [true, false]]);
     expect([...ouverts.querySelectorAll('[data-entite] > .rang > .qui')].map((q) => q.textContent!.includes('Le port') || q.textContent!.includes('Le moulin')), 'l’entité à son rang, dont les gestes passent sous le nom (MyEdO/game#7392)').toEqual([true, true]);
   });
 
@@ -56,7 +56,7 @@ describe('lieuOuvert', () => {
     ])]);
     const role = page.querySelector<HTMLElement>('details[data-id="marche/hilda"]')!;
     expect(['Hilda', 'Au mieux : Guet'].every((x) => role.querySelector('summary')!.textContent!.includes(x))).toBe(true);
-    expect([...role.querySelectorAll<HTMLButtonElement>('[data-jeu*="affecterAuRoleDeMarche"]')].map((b) => [b.textContent!.trim(), b.disabled]))
+    expect([...role.querySelectorAll<HTMLButtonElement>('[data-element="bouton"]')].map((b) => [b.textContent!.trim(), b.disabled]))
       .toEqual([['Au mieux : Guet', false], ['Monter un camp', true], ['Calme', false]]);
     expect(role.textContent).toContain('Pratiquer une Compétence');
   });

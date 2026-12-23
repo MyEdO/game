@@ -654,22 +654,22 @@ function ecrituresDeLaFeuilleDOperations(flux: SessionDEdition, charge: string, 
   }
 }
 
-/** Une sorte d'établissement à deux niveaux qui apportent du ravitaillement et laissent au séjour la Bénédiction de
- *  l'établissement, déclarée au catalogue de son banc (`ecrituresDuNiveau`). */
+/** Une prison à deux niveaux qui apportent du ravitaillement et laissent au séjour la Bénédiction de l'établissement,
+ *  déclarée au catalogue de son banc (`ecrituresDuNiveau`). */
 const SORTE_A_NIVEAUX = 'relais-a-niveaux-de-test';
 
 /** Le niveau d'un établissement, que l'inspecteur n'offre que si sa sorte déclare ses niveaux, son ravitaillement en
- *  plus, offert si son niveau en apporte, et sa Bénédiction et sa divinité, offertes si sa sorte la lit (`litLaBenediction`) : le projet de test ouvert sous un catalogue qui déclare une sorte à deux
+ *  plus, offert si son niveau en apporte, et sa Bénédiction et sa divinité, offertes si sa sorte la lit (`litLaBenediction`), et les issues de son évasion, offertes si sa sorte est une prison : le projet de test ouvert sous un catalogue qui déclare une sorte à deux
  *  niveaux qui en apportent (`SORTE_A_NIVEAUX`), un établissement de cette sorte ajouté au premier lieu de la carte, son
- *  niveau, son ravitaillement en plus, sa Bénédiction et sa divinité joués à l'inspecteur. MyEdO/game#5479 ; MyEdO/game#5480 ; #6733 */
+ *  niveau, son ravitaillement en plus, sa Bénédiction, sa divinité et les issues de son évasion joués à l'inspecteur. MyEdO/game#5479 ; MyEdO/game#5480 ; #6733 */
 function ecrituresDuNiveau(out: EcritureJouee[]): void {
   const niveau = { cout: { montant: { brass: 0 }, payeur: 'groupe' }, apporte: { ravitaillement: 1, auSejour: { ops: [{ op: 'sortOuvert', pourLaProchaineAventure: 'pendant' }] } }, source: { book: 'livre-de-base', page: 302 } };
-  const catalogue = catalogueAvec({ 'lieux-services.json': [{ id: SORTE_A_NIVEAUX, type: 'lieux-services', label: 'Relais à niveaux', niveaux: [niveau, niveau] }] } as never);
+  const catalogue = catalogueAvec({ 'lieux-services.json': [{ id: SORTE_A_NIVEAUX, type: 'lieux-services', label: 'Relais à niveaux', niveaux: [niveau, niveau], geole: 'prison' }] } as never);
   const carte = presser(ouvrir(paquetDuJeu(campagneDeTest), catalogue), 'document/carte');
   const lieu = presser(presser(presser(carte, 'outil/select'), `logique/lieu/${projetEdite(carte).worldMap!.places[0].id}`), 'lieu/plan');
   const avecRelais = consigner(lieu, premierBouton(lieu, `lieu/etablissement/ajouter/${SORTE_A_NIVEAUX}`), ['services'], out);
   const rang = (porteurDu(avecRelais, porteurChoisi(avecRelais)!)!.donnee as { services: unknown[] }).services.length - 1;
-  jouerLInspecteur(avecRelais, out, [`valeur/services/${rang}/niveau`, `valeur/services/${rang}/ravitaillementEnPlus`, `valeur/services/${rang}/benediction`, `valeur/services/${rang}/dieu`]);
+  jouerLInspecteur(avecRelais, out, [`valeur/services/${rang}/niveau`, `valeur/services/${rang}/ravitaillementEnPlus`, `valeur/services/${rang}/benediction`, `valeur/services/${rang}/dieu`, `valeur/services/${rang}/evasion`]);
 }
 
 /** Les écritures de la carte du monde du projet de test, son narratif mis en place (`narratifMisEnPlace`) :
@@ -785,7 +785,7 @@ function glisse(s: SessionDEdition, suite: SessionDEdition, champ: Segment[], ou
 /** Les écritures du décor de la carte du monde de la session `s`, au-dessous des lieux et des routes du projet de test :
  *  une pose posée à l'outil Motif, au second motif de ses options, qui crée le décor ; une zone semée fermée sur son
  *  premier sommet à l'outil Étendue, à un motif semé de ses options, sa densité jouée avant que son motif change ; un tracé fini sur son dernier point à l'outil Tracé ; chacun joué à son inspecteur ; puis à
- *  la sélection, la pose, un sommet de la zone et un point du tracé glissés. #5630 */
+ *  la sélection, la pose, un sommet de la zone et un point du tracé glissés ; puis le terrain nu du décor, à l'inspecteur de la carte. #5630 */
 function ecrituresDuDecor(s: SessionDEdition, out: EcritureJouee[]): void {
   const aMotif = presser(s, 'outil/motif');
   const motifs = boutonsDe(aMotif, 'motif/');
@@ -800,7 +800,8 @@ function ecrituresDuDecor(s: SessionDEdition, out: EcritureJouee[]): void {
   d = presser(d, 'outil/select');
   d = glisse(d, glisserDe(d, 50, 80, 55, 85), ['pos'], out);
   d = glisse(d, glisserDe(d, 40, 65, 45, 60), ['contour'], out);
-  glisse(d, glisserDe(d, 60, 65, 65, 60), ['points'], out);
+  d = glisse(d, glisserDe(d, 60, 65, 65, 60), ['points'], out);
+  jouerLInspecteur(presser(presser(d, 'document/scene'), 'document/carte'), out, ['valeur/decor/']);
 }
 
 /** Un décalage de météo admis, au nord. EDOC 08 l.62-66 */
