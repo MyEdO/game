@@ -1,5 +1,7 @@
 # Poursuite complexe et Complications (#451)
 
+Ticket: #451
+
 Demande : laurent, 2026-12-23, « Bah faut les faire alors », en réponse aux deux options des livres que la poursuite livrée par #511
 et #7389 ne joue pas. Consigne du même jour : « En terme général, il fil ne doit laisser aucun reste ».
 

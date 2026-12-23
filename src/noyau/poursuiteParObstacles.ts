@@ -10,9 +10,8 @@ import { refLabel, testSkillLabel } from '../data/schemas/catalogue/libelles';
 import { dataLabel } from '../data/schemas/dataLabel';
 import type { RoleDansLaPoursuite } from '../data/schemas/grammaire/valeurs';
 import { catalogueDu } from '../engine/catalogueDu';
-import type { RNG } from '../engine/dice';
 import { itemLabel } from '../engine/items';
-import { entreeDeCompte, entreeDeGeste, entreeDeJalon, type EntreeDuJournal } from '../engine/journal';
+import { entreeDeCompte, entreeDeGeste, entreeDeJalon } from '../engine/journal';
 import { nomDe } from '../engine/nom';
 import { DR_DECISIFS, issueParLaVitesse, obstaclesAFranchir, type FacteurDePoursuite } from '../engine/pursuit';
 import type { VoieDuTest } from '../engine/skills';
@@ -23,7 +22,7 @@ import { t } from '../i18n';
 import { garanti } from '../lib/garanti';
 import type { CascadeApplier } from './cascade';
 import {
-  denouerLaPoursuite, DIFFICULTE_DE_LA_COURSE, drDePoursuite, enCourse, FIN_DE_POURSUITE, jetDuFigurant, milieuxDeLaCourse, mouvementPar, porteurs, rangeeDeCourse,
+  denouerLaPoursuite, DIFFICULTE_DE_LA_COURSE, drDePoursuite, enCourse, FIN_DE_POURSUITE, milieuxDeLaCourse, mouvementPar, porteurs, rangeeDeCourse,
   roleDansLaPoursuite, tenuParUnSiege, type CampsDePoursuite, type CoureurDePoursuite, type CoureurEnCourse, type JeuLu,
 } from './coureurs';
 import type { Get, Set } from './flowTypes';
@@ -67,7 +66,7 @@ export const tableDesObstacles = (cat: Catalogue): string | undefined => entreeD
 
 /** Les coureurs de chaque camp, à leur Mouvement. */
 const lesCamps = (s: JeuLu, p: CampsDePoursuite): Record<RoleDansLaPoursuite, CoureurEnCourse[]> =>
-  ({ fleeing: enCourse(s, p.fuyards, 'fleeing', p.skill), pursuing: enCourse(s, p.poursuivants, 'pursuing', p.skill) });
+  ({ fleeing: enCourse(s, p, 'fleeing'), pursuing: enCourse(s, p, 'pursuing') });
 
 /** Les Mouvements des coureurs `camp`. */
 const mouvements = (camp: readonly CoureurEnCourse[]): number[] => camp.map((c) => c.movement);
@@ -90,14 +89,11 @@ export function ouvrirLaCourseDObstacles(get: Get, set: Set, camps: CampsDePours
   startSequence(get, set, { definition: POURSUITE_PAR_OBSTACLES, parametres: {}, chargeUtile: { ...camps, phase: 'oppose', facteurs: [], franchis: [] } });
 }
 
-/** Le Test opposé de la poursuite : une rangée par duelliste que porte l'état. CRB 032 l.81 */
+/** Le Test opposé de la poursuite : une rangée par duelliste. CRB 032 l.81 */
 function etapeOpposee(get: Get, p: CourseDObstacles): BuiltCascadeStep | undefined {
   const s = get();
   const duel = duellistes(s, p);
-  const rangees = (['pursuing', 'fleeing'] as const).flatMap((role) => {
-    const { porteur, coureur } = duel[role];
-    return porteur ? [rangeeDeCourse(s, porteur, role, p.skill, coureur.teste)] : [];
-  });
+  const rangees = (['pursuing', 'fleeing'] as const).map((role) => rangeeDeCourse(s, duel[role].porteur, role, p.skill, duel[role].teste));
   return bandStep({
     id: idDansLaSequence(get, 'oppose'), kind: 'poursuiteOppose', icon: 'voyage/a-pied', label: testSkillLabel({ skill: { id: p.skill } }, catalogueDu(s)),
     stake: combatStakeRef('poursuite-oppose', undefined, catalogueDu(s)),
@@ -134,7 +130,7 @@ function etapesDuDepart(get: Get, p: CourseDObstacles): BuiltCascadeStep[] {
 }
 
 /** Les personnages du camp que tient un siège. CRB 032 l.85, l.99 */
-const campDesPersonnages = (s: JeuLu, p: CampsDePoursuite): Combatant[] => porteurs(s, roleDansLaPoursuite(s, p) === 'fleeing' ? p.fuyards : p.poursuivants);
+const campDesPersonnages = (s: JeuLu, p: CampsDePoursuite): Combatant[] => porteurs(s, p, roleDansLaPoursuite(s, p) === 'fleeing' ? p.fuyards : p.poursuivants);
 
 /** Combien de personnages doivent franchir leur Obstacle, sur combien. CRB 032 l.99-106 */
 function objectif(s: JeuLu, p: CourseDObstacles): { requis: number; coureurs: number } {
@@ -169,11 +165,11 @@ function couvertDe(id: string, cat: Catalogue): 'dense' | 'ouvert' | undefined {
 
 /** Clôt une manche : le Test opposé conclut la poursuite à six DR d'écart, ou quand un siège tient chaque camp, sinon il
  *  compte ses Facteurs ; les Obstacles la concluent, sauf le départ de qui a franchi le sien. CRB 032 l.81-126 */
-function clore({ get, seq, mancheClose: { participants }, rng }: SequenceCloseCtx<CourseDObstacles>): SequenceVerdict<CourseDObstacles> {
+function clore({ get, seq, mancheClose: { participants } }: SequenceCloseCtx<CourseDObstacles>): SequenceVerdict<CourseDObstacles> {
   const s = get();
   const p = seq.chargeUtile;
   const role = roleDansLaPoursuite(s, p);
-  if (p.phase === 'oppose') return cloreLeTestOppose(s, p, role, participants, rng);
+  if (p.phase === 'oppose') return cloreLeTestOppose(s, p, role, participants);
   if (p.phase === 'depart') return cloreLeDepart(s, p, role, participants);
   const franchis = participants.flatMap((e) => (e.kind === 'poursuiteFranchir' && e.result?.success && e.actorId ? [e.actorId] : []));
   const { requis, coureurs } = objectif(s, p);
@@ -204,21 +200,18 @@ function cloreLeDepart(s: JeuLu, p: CourseDObstacles, role: RoleDansLaPoursuite,
 }
 
 /** Clôt le Test opposé, que le poursuivant initie. CRB 032 l.81-87 */
-function cloreLeTestOppose(s: JeuLu, p: CourseDObstacles, role: RoleDansLaPoursuite, participants: readonly CascadeStep[], rng: RNG): SequenceVerdict<CourseDObstacles> {
+function cloreLeTestOppose(s: JeuLu, p: CourseDObstacles, role: RoleDansLaPoursuite, participants: readonly CascadeStep[]): SequenceVerdict<CourseDObstacles> {
   const cat = catalogueDu(s);
-  const log: EntreeDuJournal[] = [];
   const duel = duellistes(s, p);
   const rangees = participants.flatMap((e) => (e.kind === 'poursuiteOppose' ? e.participants ?? [] : []));
-  const jetDe = ({ id, coureur }: CoureurEnCourse): TestResult => {
-    if (coureur.figurant) return jetDuFigurant(coureur.id, coureur.figurant, p.skill, rng, cat, log);
+  const jetDe = ({ id }: CoureurEnCourse): TestResult => {
     const { result, base } = garanti(rangees.find((r) => r.id === id), id, 'rangée du Test opposé');
     return hydrateTR({ ...garanti(estJete(result) ? result : undefined, id, 'Test opposé jeté'), base }, cat);
   };
   const { attackerWins, netSL } = resolveOpposed(jetDe(duel.pursuing), jetDe(duel.fleeing), getTestPolicy(cat), 'attaquant');
-  if (netSL >= DR_DECISIFS || (tenuParUnSiege(s, p.fuyards) && tenuParUnSiege(s, p.poursuivants))) return { suite: 'fin', issue: attackerWins ? 'caught' : 'escaped', log };
+  if (netSL >= DR_DECISIFS || (tenuParUnSiege(s, p, p.fuyards) && tenuParUnSiege(s, p, p.poursuivants))) return { suite: 'fin', issue: attackerWins ? 'caught' : 'escaped' };
   const suivante: CourseDObstacles = { ...p, phase: 'obstacles', facteurs: facteursDe(s, p, role, attackerWins === (role === 'pursuing')) };
-  log.push(entreeDeCompte({ flux: 'poursuite', quoi: 'facteurs', facteurs: suivante.facteurs, ...objectif(s, suivante) }));
-  return { suite: 'poursuivre', chargeUtile: suivante, log };
+  return { suite: 'poursuivre', chargeUtile: suivante, log: [entreeDeCompte({ flux: 'poursuite', quoi: 'facteurs', facteurs: suivante.facteurs, ...objectif(s, suivante) })] };
 }
 
 /** Les Tests au choix de `h` à l'Obstacle tiré : ceux de son rôle et de sa Compétence de Mouvement, sinon son Test de

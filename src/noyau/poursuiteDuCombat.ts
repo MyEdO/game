@@ -9,9 +9,10 @@ import { dataLabel } from '../data/schemas/dataLabel';
 import { COND, hasCondition, isActionLocked, isOutOfAction, rentrerDansLaRencontre, sortirDeLaRencontre } from '../engine/conditions';
 import { effectiveMovement } from '../engine/encumbrance';
 import { entreeEnPresence, type Applique } from '../engine/faits';
-import { AVANCE_DE_RUPTURE, DISTANCES_DE_DEPART, type VerdictDePoursuite } from '../engine/pursuit';
+import { avanceDeRupture, DISTANCES_DE_DEPART, type CoureurSorti, type VerdictDePoursuite } from '../engine/pursuit';
 import { campOf } from '../engine/relations';
 import { nomDe } from '../engine/nom';
+import { sousLesChamps } from '../engine/persistence';
 import type { Combatant } from '../engine/types';
 import { sceneMetresPerTile } from '../geometry/grid';
 import { t } from '../i18n';
@@ -57,7 +58,7 @@ function coureursDuCombat(s: ReturnType<Get>, camp: 'groupe' | 'hostile'): { bat
   const proies = battle.combatants.filter((c) => campOf(c) === camp && c.exitReason === 'fuite' && !c.dead && !isMount(c) && !battle.semes?.includes(c.id));
   const poursuivants = battle.combatants.filter((c) => tientSonCamp(s, c, camp === 'groupe' ? 'hostile' : 'groupe', cat)
     && !isMount(c) && mouvementDeMarche(battle, c) > 0 && !isActionLocked(c, cat));
-  return proies.length && poursuivants.length && tenuParUnSiege(s, [...proies, ...poursuivants]) ? { battle, scene, proies, poursuivants } : null;
+  return proies.length && poursuivants.length && tenuParUnSiege(s, {}, [...proies, ...poursuivants]) ? { battle, scene, proies, poursuivants } : null;
 }
 
 /** Ouvre la poursuite des fuyards du camp `camp` (`coureursDuCombat`) ; `false` quand elle n'a pas ses coureurs.
@@ -68,7 +69,7 @@ export function poursuivreLesFuyards(get: Get, set: Set, camp: 'groupe' | 'hosti
   const { battle, scene, proies, poursuivants } = course;
   ouvrirLaPoursuite(get, set, {
     fuyards: proies.map(({ id }) => ({ id })), poursuivants: poursuivants.map(({ id }) => ({ id })),
-    distance: (proies.some((c) => c.id === battle.order[battle.turn]) ? battle.avance : undefined) ?? ecartDuPlateau(scene, battle, proies, poursuivants, get().catalogue),
+    distance: (proies.some((c) => c.id === battle.order[battle.turn]) && battle.rupture ? avanceDeRupture(battle.rupture) : undefined) ?? ecartDuPlateau(scene, battle, proies, poursuivants, get().catalogue),
     suite: { verbe: 'reprendreLeCombat' },
   });
   return true;
@@ -117,8 +118,8 @@ export function offrirDeRenoncerAuCoup(get: Get, set: Set, mover: Combatant, foe
     steps: [garanti(choiceStep({
       id: idDansLaSequence(get, 'frapper-le-fuyard', 'combat'), kind: 'frapperLesFuyards', icon: 'voyage/a-pied', label: t('step.poursuite.coup', { nom: nomDe(mover) }), actorId: foe.id,
       options: [
-        { key: 'frapper', label: t('opt.poursuite.frapper'), detail: t('opt.poursuite.avance', { distance: AVANCE_DE_RUPTURE.fuite }) },
-        { key: 'poursuivre', label: t('opt.poursuite.renoncerAuCoup'), detail: t('opt.poursuite.avance', { distance: AVANCE_DE_RUPTURE.fuiteSansCoup }) },
+        { key: 'frapper', label: t('opt.poursuite.frapper'), detail: t('opt.poursuite.avance', { distance: avanceDeRupture({ voie: 'fuite', sansCoup: false }) }) },
+        { key: 'poursuivre', label: t('opt.poursuite.renoncerAuCoup'), detail: t('opt.poursuite.avance', { distance: avanceDeRupture({ voie: 'fuite', sansCoup: true }) }) },
       ],
       defaultChoice: 'frapper', stakeRule: { category: 'regles', id: 'poursuite' }, meta: { choiceTargetId: mover.id },
     }), 'frapper-le-fuyard', 'choix du coup')],
@@ -135,7 +136,7 @@ function jouerLaFuite(get: Get, set: Set, { moverId, foeId, frappe }: Extract<Cl
   if (!frappe) {
     fuirDevant(get, set, mover, foe, (suite) => suite());
     journaliser(get, set, [], 'fuite', { extra: [evDuGeste('fuite', { id: mover.id, nom: nomDe(mover) }, { verbe: 'seDesengager', voie: 'fuite', cible: { id: foe.id, nom: nomDe(foe) } }, entiteDAction('desengagement'))] });
-    completeFlee(get, set, moverId, foeId, 0, AVANCE_DE_RUPTURE.fuiteSansCoup);
+    completeFlee(get, set, moverId, foeId, 0, true);
     return;
   }
   set({ pendingDisengage: { moverId, foeId, canSacrifice: false, coupChoisi: true, phase: 'choix', atk: null, def: null, result: null } });
@@ -160,9 +161,27 @@ const occasionDe = (proie: string | undefined, chasseurs: string[], cat: Catalog
 /** Les poursuivis `ids`, acculés jusqu'au Round `jusqua` compris, sous la règle aux Obstacles. CRB 032 l.122-124 */
 const acculesDe = (ids: string[], jusqua: number, cat: Catalogue): BattleState['accules'] => (tableDesObstacles(cat) ? { ids, jusqua } : undefined);
 
+/** Chaque adversaire de la rencontre `debout` que la course hébergeait parmi ses `fiches`, à l'`id` de son coureur : celui
+ *  du même profil, qui y entre dans l'état où la course l'a laissé (`CoureurSorti`), sinon le suivant, du plus
+ *  lent au plus rapide (valeur maison, #7389). LDB 15 l.94 */
+function reprendreLesCoureurs(debout: readonly Combatant[], fiches: readonly CoureurSorti[], cat: Catalogue): Map<Combatant, string> {
+  const pris = new Map<Combatant, string>();
+  const parAllure = [...fiches].sort((x, y) => x.movement - y.movement);
+  const memeProfil = (c: Combatant, f: CoureurSorti) => c.creatureId === f.creatureId && c.movement === f.movement && c.wounds.max === f.wounds.max;
+  for (const meme of [true, false]) {
+    for (const f of parAllure.filter((x) => ![...pris.values()].includes(x.id))) {
+      const c = debout.find((x) => !pris.has(x) && (!meme || memeProfil(x, f)));
+      if (!c) continue;
+      pris.set(c, f.id);
+      if (meme) Object.assign(c, sousLesChamps(c, { ...f, id: c.id, idDeRoster: c.idDeRoster, label: c.label }, cat));
+    }
+  }
+  return pris;
+}
+
 /** Ouvre une rencontre sur le verdict de la poursuite qui y mène : y entrent les coureurs rejoints et ceux qui se sont
- *  fait face ; les autres en sortent, échappés ou restés derrière. Les adversaires, figurants de la course, y sont pris
- *  du plus lent au plus rapide (valeur maison, #7389). LDB 15 l.94 ; CRB 032 l.118-126 */
+ *  fait face, et, les poursuivis rejoints, les adversaires qui ne couraient pas ; les autres en sortent, échappés ou restés
+ *  derrière. LDB 15 l.94 ; CRB 032 l.118-126 */
 export function entrerParLaPoursuite(heros: readonly Combatant[], adversaires: readonly Combatant[], v: VerdictDePoursuite, a: Applique, cat: Catalogue): Pick<BattleState, 'semes' | 'accules' | 'occasion'> {
   const arretes = v.abandonnes.filter((x) => x.face !== undefined);
   const enJeu = [...(v.rejoints ? [...v.fuyards, ...v.poursuivants] : []), ...arretes.flatMap((x) => [x.id, x.face!])];
@@ -170,7 +189,8 @@ export function entrerParLaPoursuite(heros: readonly Combatant[], adversaires: r
   const groupeFuit = heros.some((h) => proies.includes(h.id));
   const mouvement = (c: Combatant): number => effectiveMovement(adversaires.find((m) => m.id === c.mountId) ?? c, cat);
   const debout = adversaires.filter((c) => campOf(c) === 'hostile' && !c.inert && !c.mountable && !isOutOfAction(c, cat)).sort((x, y) => mouvement(x) - mouvement(y));
-  const engages = v.rejoints ? debout : debout.slice(0, enJeu.filter((id, i) => enJeu.indexOf(id) === i && !heros.some((h) => h.id === id)).length);
+  const coureurs = reprendreLesCoureurs(debout, v.fiches ?? [], cat);
+  const engages = debout.filter((c) => (coureurs.has(c) ? enJeu.includes(coureurs.get(c)!) : v.rejoints));
   const partis = [...heros.filter((h) => !enJeu.includes(h.id)), ...debout.filter((c) => !engages.includes(c))];
   const fuit = (c: Combatant): boolean => heros.includes(c) === groupeFuit;
   for (const c of partis) for (const x of [c, adversaires.find((m) => m.id === c.mountId)]) if (x) sortirDeLaRencontre(x, fuit(c) ? 'fuite' : 'poursuite', null, a, cat);
@@ -217,7 +237,7 @@ function reprendreLeCombat(get: Get, set: Set, { rejoints, fuyards, poursuivants
   for (const c of revenants) delete bandes[campOf(c)];
   const accules = rejoints ? acculesDe([...fuyards], battle.round + 1, cat) : undefined;
   const lancee = rejoints ? undefined : occasionDe(arretes[0]?.id, arretes.map((x) => x.face!), cat);
-  set({ battle: { ...battle, bandes, avance: undefined, accules, occasion: lancee && { ...lancee, aVenir: true }, semes: [...(battle.semes ?? []), ...semes], log: prolonger(get(), battle.log, evLines(a, 'fuite')) } });
+  set({ battle: { ...battle, bandes, rupture: undefined, accules, occasion: lancee && { ...lancee, aVenir: true }, semes: [...(battle.semes ?? []), ...semes], log: prolonger(get(), battle.log, evLines(a, 'fuite')) } });
   bus.emit(EVT.SCENE_DIRTY);
   if (!checkBattleOver(get, set)) advanceTurn(get, set);
 }

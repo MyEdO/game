@@ -8,13 +8,12 @@ import type { RoleDansLaPoursuite } from '../data/schemas/grammaire/valeurs';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import type { FacteurDePoursuite, VerdictDePoursuite } from '../engine/pursuit';
 import type { Combatant, LigneDeSource } from '../engine/types';
-import { fixtureText } from '../i18n/fixtureText';
 import { garanti } from '../lib/garanti';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { deAuDR, draineEtapes } from './cascade.testkit';
-import type { CoureurDePoursuite } from './coureurs';
 import { courseDObstaclesOf } from './poursuiteParObstacles';
 import { ouvrirLaPoursuite, pursuitOf } from './pursuitFlow';
+import { adversaireDeCourse } from './pursuit.testkit';
 import { LIVRE_DU_PERSONNAGE } from './monde/sceneCatalogue.testkit';
 import { ID_DE_LA_COMPAGNIE_DU_GROUPE } from './compagnies';
 import type { CascadeStep } from './pendings';
@@ -73,20 +72,20 @@ afterEach(() => { expect(banc.getState().sequence).toBeNull(); });
 
 const caracteristiques = (over: Partial<Combatant['characteristics']>): Combatant['characteristics'] => ({ ...combattantDeTest({ id: 'x' }).characteristics, ...over });
 const heros = (id: string, over: Partial<Combatant> = {}) => combattantDeTest({ id, label: id, kind: 'heros', movement: 4, characteristics: caracteristiques({ agilite: 45, force: 45 }), ...over });
-const figurant = (id: string, movement = 4, skill = 45): CoureurDePoursuite => ({ id, figurant: { label: fixtureText(id), movement, skill } });
+const adversaireDe = (id: string, movement = 4, agilite = 45) => adversaireDeCourse(id, id, movement, agilite);
 
 interface Joue { etapes: CascadeStep[]; facteurs?: readonly FacteurDePoursuite[]; requis?: number; franchis?: number; issue?: string }
 
 /** Joue la poursuite du groupe `party` au rôle `role` : `dr`, le DR visé de chaque jet ; `rangee`, le dé de l'Obstacle.
- *  Le figurant jette à la graine du banc sur une valeur `skill`. */
-function courir(role: RoleDansLaPoursuite, party: Combatant[], { adversaire = figurant('x'), dr = () => 0, rangee = 1, milieu, skill, choix }: {
-  adversaire?: CoureurDePoursuite; dr?: (etape: CascadeStep) => number; rangee?: number; milieu?: string; skill?: string; choix?: 'partir' | 'rester';
+ *  L'adversaire, que nul siège ne tient, jette à la graine du banc. */
+function courir(role: RoleDansLaPoursuite, party: Combatant[], { adversaire = adversaireDe('x'), dr = () => 0, rangee = 1, milieu, skill, choix }: {
+  adversaire?: Combatant; dr?: (etape: CascadeStep) => number; rangee?: number; milieu?: string; skill?: string; choix?: 'partir' | 'rester';
 } = {}): Joue {
   banc.setState({ party, ...(milieu ? { worldMap: carte(milieu), compagnies: banc.getState().compagnies.map((c) => (c.id === ID_DE_LA_COMPAGNIE_DU_GROUPE ? { ...c, position: { lieu: 'l' } } : c)) } : {}) } as never);
   banc.getState().ensemencerLeTirage(1);
   const groupe = party.map(({ id }) => ({ id }));
-  const [fuyards, poursuivants] = role === 'fleeing' ? [groupe, [adversaire]] : [[adversaire], groupe];
-  ouvrirLaPoursuite(banc.getState, banc.setState, { fuyards, poursuivants, distance: 4, ...(skill ? { skill } : {}), suite: { verbe: 'ouvrirLaRencontre', encounter: 'enc' } });
+  const [fuyards, poursuivants] = role === 'fleeing' ? [groupe, [{ id: adversaire.id }]] : [[{ id: adversaire.id }], groupe];
+  ouvrirLaPoursuite(banc.getState, banc.setState, { fuyards, poursuivants, fiches: [adversaire], distance: 4, ...(skill ? { skill } : {}), suite: { verbe: 'ouvrirLaRencontre', encounter: 'enc' } });
   expect(pursuitOf(banc.getState()), 'la Distance du LDB ne court pas').toBeNull();
   const etapes = draineEtapes(banc.getState, 60, (etape, rang) => (etape.table ? rangee : deAuDR(rang ?? etape, dr(etape))), choix && ((etape) => (etape.options?.some((o) => o.key === choix) ? choix : undefined) as never));
   const journal = banc.getState().journal;
@@ -101,6 +100,8 @@ function courir(role: RoleDansLaPoursuite, party: Combatant[], { adversaire = fi
 }
 
 const parGenre = (j: Joue, kind: string) => j.etapes.filter((e) => e.kind === kind);
+/** La rangée de `id` au Test opposé. */
+const rangeeDe = (j: Joue, id: string) => garanti(parGenre(j, 'poursuiteOppose')[0]?.participants?.find((r) => r.id === id), id, 'rangée du Test opposé');
 /** Le DR visé à chaque genre d'étape, 0 par défaut. */
 const auxDR = (oppose: number, franchir = 0) => (e: CascadeStep) => (e.kind === 'poursuiteOppose' ? oppose : franchir);
 
@@ -135,28 +136,27 @@ describe('qui a franchi son Obstacle quand les siens échouent choisit, hors d�
 describe('le Test opposé et la vitesse (CRB 032 l.81-87)', () => {
   it('oppose le plus rapide des poursuivants au plus lent des poursuivis', () => {
     const j = courir('fleeing', [heros('vif', { movement: 5 }), heros('lent', { movement: 4 })]);
-    expect(parGenre(j, 'poursuiteOppose')[0].participants?.map((r) => r.id)).toEqual(['lent']);
+    expect(parGenre(j, 'poursuiteOppose')[0].participants?.map((r) => r.id)).toEqual(['x', 'lent']);
     banc.setState({ journal: [] });
     const k = courir('pursuing', [heros('vif', { movement: 5 }), heros('lent', { movement: 4 })]);
-    expect(parGenre(k, 'poursuiteOppose')[0].participants?.map((r) => r.id)).toEqual(['vif']);
+    expect(parGenre(k, 'poursuiteOppose')[0].participants?.map((r) => r.id)).toEqual(['vif', 'x']);
   });
 
   it('six DR d’écart concluent la poursuite, sans Obstacle', () => {
-    const j = courir('fleeing', [heros('a', { characteristics: caracteristiques({ agilite: 95 }) })], { adversaire: figurant('x', 4, 1), dr: auxDR(9) });
+    const j = courir('fleeing', [heros('a', { characteristics: caracteristiques({ agilite: 95 }) })], { adversaire: adversaireDe('x', 4, 1), dr: auxDR(9) });
     expect([j.issue, parGenre(j, 'poursuiteObstacle')]).toEqual(['escaped', []]);
   });
 
   it.each([[5, 1], [6, 0]] as const)('le groupe qui l’emporte de %i DR : %i Obstacle', (ecart, obstacles) => {
     const agile = () => [heros('a', { characteristics: caracteristiques({ agilite: 95 }) })];
-    courir('fleeing', agile(), { adversaire: figurant('x', 4, 15) });
-    const adverse = garanti(banc.getState().journal.flatMap((e) => (e.sorte === 'jet' && e.camp.nom === 'x' ? [e.camp.dr] : []))[0], 'x', 'DR du figurant');
-    const j = courir('fleeing', agile(), { adversaire: figurant('x', 4, 15), dr: auxDR(adverse + ecart) });
+    const adverse = garanti(rangeeDe(courir('fleeing', agile(), { adversaire: adversaireDe('x', 4, 15) }), 'x').result, 'x', 'jet de l’adversaire').sl;
+    const j = courir('fleeing', agile(), { adversaire: adversaireDe('x', 4, 15), dr: auxDR(adverse + ecart) });
     expect(parGenre(j, 'poursuiteObstacle')).toHaveLength(obstacles);
   });
 
   it.each([['fleeing', 8, 4, 'escaped'], ['fleeing', 4, 10, 'caught'], ['pursuing', 8, 4, 'caught']] as const)(
     'le groupe %s de Mouvement %i contre %i : la vitesse conclut sans aucun jet, %s', (role, m, contre, issue) => {
-      const j = courir(role, [heros('a', { movement: m }), heros('b', { movement: m + 1 })], { adversaire: figurant('x', contre) });
+      const j = courir(role, [heros('a', { movement: m }), heros('b', { movement: m + 1 })], { adversaire: adversaireDe('x', contre) });
       expect([j.issue, j.etapes]).toEqual([issue, []]);
     });
 });
@@ -173,7 +173,7 @@ describe('les Facteurs (CRB 032 l.89-106)', () => {
 
   it('le Test opposé remporté en est un, et trois Facteurs ne demandent qu’un Obstacle franchi', () => {
     const j = courir('fleeing', ['a', 'b', 'c'].map((id) => heros(id, { movement: 5, characteristics: caracteristiques({ agilite: 45, force: 45 }) })), {
-      adversaire: figurant('x', 4, 5), milieu: 'foret', dr: (e) => (e.kind === 'poursuiteOppose' ? 3 : e.actorId === 'b' ? 1 : -2),
+      milieu: 'foret', dr: (e) => (e.kind === 'poursuiteOppose' ? 0 : e.actorId === 'b' ? 1 : -2),
     });
     expect(j).toMatchObject({ facteurs: ['oppose', 'terrain', 'allure'], requis: 1, franchis: 1, issue: 'escaped' });
   });
@@ -208,7 +208,7 @@ describe('les Obstacles (CRB 032 l.108-141)', () => {
 describe('les Talents (CRB 021 l.161, l.278, l.510, l.538, l.628, l.656)', () => {
   const porteur = (talentId: string, spec?: string) => heros('a', { talents: [{ talentId, times: 1, ...(spec ? { spec } : {}) }] });
   /** Le DR de Talent de la rangée du Test opposé, puis du Test d'Obstacle. */
-  const apport = (j: Joue) => [garanti(parGenre(j, 'poursuiteOppose')[0], 'oppose', 'étape').participants![0], parGenre(j, 'poursuiteFranchir')[0]]
+  const apport = (j: Joue) => [rangeeDe(j, 'a'), parGenre(j, 'poursuiteFranchir')[0]]
     .map((l) => (l.modsDR ?? []).reduce((n, m) => n + m.dr, 0));
 
   it.each([

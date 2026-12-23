@@ -22,7 +22,7 @@ import type { Get, PatchDeFlux } from './flowTypes';
 import { currentTargetingMode, type OptionsDuClic } from './targetingModes';
 import { hoverTargeting } from './targeting';
 import { isOutOfAction } from '../engine/conditions';
-import { apresLeReport, ecrireActeur, inBattleId, possessionsDesBetesTouchees } from './monde/combatants';
+import { apresLeReport, ecrireActeur, fichesDeLaCourse, inBattleId, possessionsDesBetesTouchees } from './monde/combatants';
 import { combatantAtTile } from './monde/combatGeometry';
 import { pointDeCase, type Pt } from './monde/path';
 import { champAttendSaFenetre } from './targetingHolder';
@@ -31,7 +31,7 @@ import { estLeNavireDeCampagne } from './monde/coqueDeCampagne';
 /** SEULE couture de re-rendu après mutation EN PLACE d'un acteur : notifie les ensembles que lit le jeu
  *  (`acteursEnJeu`) — la file de combat (`battle.combatants`) en combat, et après le report (`apresLeReport`, #4860) le
  *  groupe, les réserves des compagnies (#5252) et les détenus ; hors combat les mêmes (`ecrireActeur`,
- *  MyEdO/game#5251), la série d'attaques subies, l'hôte de ses combattants, les PNJ de scène hébergés (`pnjsHeberges`),
+ *  MyEdO/game#5251), la série d'attaques subies et la poursuite, hôtes de leurs combattants, les PNJ de scène hébergés (`pnjsHeberges`),
  *  et les bêtes qui suivent le groupe, dont la projection écrit son état de corps (`possessionsDesBetesTouchees`, #4804, #6143). */
 export function touchActors(state: Jeu): PatchDeFlux {
   if (state.battle && !apresLeReport(state)) {
@@ -41,7 +41,7 @@ export function touchActors(state: Jeu): PatchDeFlux {
   const horsDuGroupe = [...state.compagnies.flatMap((c) => c.reserve.map((m) => m.heros.id)), ...state.detenus.map((d) => d.heros.id)];
   if (state.battle) return ecrireActeur(state, horsDuGroupe, (h) => h);
   const possessions = possessionsDesBetesTouchees(state);
-  return { ...ecrireActeur(state, horsDuGroupe, (h) => h), ...(state.serieSubie ? { serieSubie: { ...state.serieSubie } } : {}), ...(state.pnjsHeberges.length ? { pnjsHeberges: state.pnjsHeberges.map((h) => ({ ...h })) } : {}), ...(possessions !== state.possessions ? { possessions } : {}) };
+  return { ...ecrireActeur(state, horsDuGroupe, (h) => h), ...(state.serieSubie ? { serieSubie: { ...state.serieSubie } } : {}), ...(state.sequence && fichesDeLaCourse(state).length ? { sequence: { ...state.sequence } } : {}), ...(state.pnjsHeberges.length ? { pnjsHeberges: state.pnjsHeberges.map((h) => ({ ...h })) } : {}), ...(possessions !== state.possessions ? { possessions } : {}) };
 }
 
 /**

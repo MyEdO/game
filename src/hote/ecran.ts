@@ -672,7 +672,7 @@ function ecartDePoursuite(etat: Jeu, cle: string): Element[] {
   if (!course) return [];
   const role = roleDansLaPoursuite(etat, course);
   const fuit = role === 'fleeing';
-  const noms = enCourse(etat, fuit ? course.poursuivants : course.fuyards, fuit ? 'pursuing' : 'fleeing', course.skill).map((c) => c.label);
+  const noms = enCourse(etat, course, fuit ? 'pursuing' : 'fleeing').map((c) => c.label);
   const nom = noms.flatMap((n, k) => {
     const memes = noms.filter((m) => m === n).length;
     return noms.indexOf(n) === k ? [memes > 1 ? t('ecran.arrivee.plusieurs', { nom: n, n: memes }) : n] : [];

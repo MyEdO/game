@@ -686,12 +686,12 @@ export const jetDuSecond = (porteur: string | null, second: CascadeSecondRead): 
  *  lecture sur le même dé (`jeterLeCombine`), chacune observée. `sl` : la réussite forcée à ce DR (Résilience,
  *  Résistance ; `forcedTR`), que la seconde lecture suit à son propre DR. Rend la première lecture. LDB 12 l.206 ;
  *  LDB 17 l.68 */
-export function jeterLEtape(jet: JetDeTest, p: CibleMesuree & { second?: CascadeSecondRead }, roll: number, sl?: number): TestResult {
+export function jeterLEtape(jet: JetDeTest, p: CibleMesuree & { second?: CascadeSecondRead }, roll: number, sl?: number, cat: Catalogue = catalogueDuProcessus()): TestResult {
   const cible = cibleDe(p);
   const second = p.second && { jet: jetDuSecond(jet.porteur, p.second), cible: cibleDe(p.second) };
-  if (sl == null) return second ? jeterLeCombine(jet, second.jet, roll, cible, second.cible).a : jeterLeDe(jet, roll, cible);
-  const a = forcedTR(jet, roll, cible, sl);
-  if (second) forcedTR(second.jet, roll, second.cible, evaluateTest(roll, second.cible).sl);
+  if (sl == null) return second ? jeterLeCombine(jet, second.jet, roll, cible, second.cible, undefined, cat).a : jeterLeDe(jet, roll, cible, undefined, undefined, cat);
+  const a = forcedTR(jet, roll, cible, sl, undefined, undefined, cat);
+  if (second) forcedTR(second.jet, roll, second.cible, evaluateTest(roll, second.cible, undefined, undefined, cat).sl, undefined, undefined, cat);
   return a;
 }
 
@@ -712,8 +712,8 @@ export function roulerDeEtape(st: CascadeRollStep, rng: RNG): CascadeRoll {
  *  `opposed` — jet d'adversaire FIGÉ de l'étape (`meta.opposed`) : la rangée est alors un Test OPPOSÉ
  *  et son issue vient d'`opposedCascadeRoll`, pas de `roll ≤ cible`. UNE opposition figée vaut pour
  *  TOUTES les rangées de l'étape (LDB 13 l.67) — c'est le producteur qui l'a jetée, une seule fois. */
-export function rollBatchParticipant(p: BatchParticipant, rng: RNG, opposed?: OpposedRowFreeze): CascadeRoll {
-  return drDuJetDeCascade(p, jeterLEtape(jetDeLaRangee(p), p, d100(rng)), opposed);
+export function rollBatchParticipant(p: BatchParticipant, rng: RNG, opposed?: OpposedRowFreeze, cat: Catalogue = catalogueDuProcessus()): CascadeRoll {
+  return drDuJetDeCascade(p, jeterLEtape(jetDeLaRangee(p), p, d100(rng), undefined, cat), opposed);
 }
 
 /** LE DR d'un jet de cascade `t` (dé naturel, saisi, fixé, forcé ou inversé), étape mono comme rangée de bande `p` :

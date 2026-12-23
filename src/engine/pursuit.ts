@@ -19,7 +19,8 @@
  * PUR : ne mute rien, ne roule rien — les jets se tiennent chez l'appelant (`noyau/pursuitFlow`), qui les
  * surface. Ce module est LA source des jugements de poursuite.
  */
-import type { PlayerText } from '../i18n/playerText';
+
+import type { Combatant } from './types';
 
 /** Seuil d'évasion terrestre RAW : « Si la Distance atteint 10+, les poursuivants ont perdu leur proie » (l.94). */
 export const PURSUIT_ESCAPE_DISTANCE = 10;
@@ -27,10 +28,13 @@ export const PURSUIT_ESCAPE_DISTANCE = 10;
 /** LDB 15 l.94 ; MDG 13 l.362, l.420 */
 export type IssueDePoursuite = 'caught' | 'escaped' | 'abandon';
 
-/** La Distance d'avance d'un combattant qui a rompu le combat par une Esquive ou par une Fuite ; moindre quand
- *  son adversaire renonce à le frapper pour le poursuivre ; celle qui sacrifie son Avantage vaut les points dépensés.
- *  AA 10 l.422-434 */
-export const AVANCE_DE_RUPTURE = { esquive: 1, fuite: 3, fuiteSansCoup: 1 } as const;
+/** Comment un combattant a rompu le combat : l'Avantage qu'il y a dépensé, son Esquive, ou sa Fuite, `sansCoup` quand son
+ *  adversaire renonce à le frapper pour le poursuivre. AA 10 l.422-434 */
+export type RuptureDeCombat = { voie: 'avantage'; depense: number } | { voie: 'esquive' } | { voie: 'fuite'; sansCoup: boolean };
+
+/** La Distance d'avance que vaut une rupture à la poursuite simple. AA 10 l.427-434 */
+export const avanceDeRupture = (r: RuptureDeCombat): number =>
+  (r.voie === 'avantage' ? r.depense : r.voie === 'fuite' && !r.sansCoup ? 3 : 1);
 /** Les Distances de départ d'une poursuite, de la proie presque à portée à la proie presque hors de portée. LDB 15 l.90 */
 export const DISTANCES_DE_DEPART = { min: 1, max: 8 } as const;
 
@@ -74,18 +78,14 @@ export interface PursuitRunner {
   total: number;
 }
 
-/** La fiche projetée d'un FIGURANT de la poursuite, sans porteur dans l'état : son Mouvement (bonus de DR de vitesse, l.105-108)
- *  et sa valeur de Test de Mouvement. */
-export interface PursuitFoe {
-  /** Nommé par `nomDe` sur sa fiche (#4017). */
-  label: PlayerText;
-  movement: number;
-  skill: number;
-}
+/** Ce qu'une course laisse d'un adversaire qu'elle hébergeait : son id de coureur, et les champs qui en sortent. */
+export type CoureurSorti = Partial<Combatant> & Pick<Combatant, 'id' | 'movement' | 'wounds'>;
 
 /** Le verdict d'une poursuite, pour qui l'a ouverte : les poursuivis encore en course (`fuyards`) sont-ils rejoints par les
  *  `poursuivants`, et les poursuivis abandonnés, chacun face au poursuivant qui s'est arrêté pour lui. LDB 15 l.94 */
 export interface VerdictDePoursuite {
+  /** Les adversaires que la course hébergeait, sous ce qui sort d'elle (`carryOverState`). */
+  fiches?: CoureurSorti[];
   rejoints: boolean;
   fuyards: string[];
   poursuivants: string[];

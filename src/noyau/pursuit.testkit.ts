@@ -1,24 +1,46 @@
-/** La séquence de poursuite EN COURS d'un test : le groupe d'un côté, ses figurants `foes` (`foe-1`, …) de l'autre. */
+/** La séquence de poursuite EN COURS d'un test : le groupe d'un côté, ses adversaires `foes` (`foe-1`, …) de l'autre. */
 import type { RoleDansLaPoursuite } from '../data/schemas/grammaire/valeurs';
-import type { PursuitFoe } from '../engine/pursuit';
+import { combattantDeTest } from '../engine/combattantDeTest.testkit';
+import { drFixe, verdictFixe } from '../engine/tests.testkit';
+import type { Combatant } from '../engine/types';
+import { fixtureText } from '../i18n/fixtureText';
 import type { CoureurDePoursuite } from './coureurs';
 import type { Jeu } from './etat';
+import type { CascadeStep } from './pendings';
 import { PURSUIT_POLICY_DEFAUT, type PursuitPayload } from './pursuitFlow';
-import type { EtatDeFamille } from './sequenceContract';
+import type { EtatDeFamille, MancheClose } from './sequenceContract';
 
-export function poursuiteEnCours(s: Pick<Jeu, 'party'>, { role = 'fleeing', foes, ...p }: Partial<PursuitPayload> & { role?: RoleDansLaPoursuite; foes: PursuitFoe[] }): EtatDeFamille<'pursuit'> {
+/** La fiche d'un adversaire que la course héberge. */
+export const adversaireDeCourse = (id: string, label: string, movement = 4, agilite = 40): Combatant =>
+  combattantDeTest({ id, label, kind: 'ennemi', movement, characteristics: { agilite } });
+
+export function poursuiteEnCours(s: Pick<Jeu, 'party'>, { role = 'fleeing', foes, ...p }: Partial<PursuitPayload> & { role?: RoleDansLaPoursuite; foes: { label: string; movement?: number }[] }): EtatDeFamille<'pursuit'> {
   const groupe: CoureurDePoursuite[] = s.party.map(({ id }) => ({ id }));
-  const figurants = foes.map((figurant, i) => ({ id: `foe-${i + 1}`, figurant }));
-  const [fuyards, poursuivants] = role === 'fleeing' ? [groupe, figurants] : [figurants, groupe];
+  const fiches = foes.map((f, i) => adversaireDeCourse(`foe-${i + 1}`, f.label, f.movement));
+  const adversaires = fiches.map(({ id }) => ({ id }));
+  const [fuyards, poursuivants] = role === 'fleeing' ? [groupe, adversaires] : [adversaires, groupe];
   return {
     definition: 'pursuit', manche: p.manche ?? 1, cumuls: {},
     parametres: { score: { fleeing: 'min', pursuers: 'max' } },
     chargeUtile: {
-      fuyards, poursuivants, abandonnes: [], distance: 4, escapeAt: 10, skill: 'athletisme',
+      fuyards, poursuivants, fiches, abandonnes: [], distance: 4, escapeAt: 10, skill: 'athletisme',
       policy: { ...PURSUIT_POLICY_DEFAUT }, manche: 1, phase: 'course', ...p,
     },
   };
 }
 
-/** Les figurants d'un camp de coureurs. */
-export const figurantsDe = (camp: readonly CoureurDePoursuite[]): PursuitFoe[] => camp.flatMap((c) => c.figurant ?? []);
+/** Une manche de course close : la bande, une rangée par coureur, au DR de son Test. */
+export function mancheCourue(drs: Readonly<Record<string, number>>, skill = 'athletisme'): MancheClose {
+  const participants: CascadeStep[] = [{
+    id: 'pursuit-1', kind: 'mouvementDePoursuite', label: fixtureText('Manche 1 — Athlétisme'), aggregate: 'none',
+    participants: Object.entries(drs).map(([id, dr]) => ({
+      id, label: 'Athlétisme', difficulty: 'intermediaire', teste: { skill: { id: skill } }, base: 40, target: 40, interactive: true,
+      result: { roll: 40, target: 40, sl: drFixe(dr), success: verdictFixe(dr >= 0) },
+    })),
+  }];
+  return { participants };
+}
+
+/** Les fiches que la course `p` héberge pour les coureurs `camp`. */
+export const fichesDe = (p: Pick<PursuitPayload, 'fiches'>, camp: readonly CoureurDePoursuite[]): Combatant[] =>
+  camp.flatMap((c) => p.fiches?.find((f) => f.id === c.id) ?? []);

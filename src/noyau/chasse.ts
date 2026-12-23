@@ -234,7 +234,7 @@ export function jugerLaChasse(get: Get, set: SetFn, step: CascadeStep, ctx: Para
   else if (chargeLegere(chasse)) {
     const fuyards = [{ id: chasse.vise.cible.id }];
     const poursuivants = membresDebout(s, chasseur).map((h) => ({ id: h.id, teste: testDuChasseur(h, catalogueDu(s)) }));
-    if (tenuParUnSiege(s, [...fuyards, ...poursuivants])) return void ouvrirLaPoursuite(get, set, { fuyards, poursuivants, distance: DISTANCE_DE_LA_FUITE, suite: { verbe: 'jugerLaTraque', chasseur, objectif } });
+    if (tenuParUnSiege(s, {}, [...fuyards, ...poursuivants])) return void ouvrirLaPoursuite(get, set, { fuyards, poursuivants, distance: DISTANCE_DE_LA_FUITE, suite: { verbe: 'jugerLaTraque', chasseur, objectif } });
     return { insert: paireDeLaChasse(s, chasse, chasseur, 'poursuite', ['poursuivre', 'fuir']) };
   } else refuser(get, set, chasse, chasseur);
   return undefined;

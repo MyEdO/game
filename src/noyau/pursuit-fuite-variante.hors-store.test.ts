@@ -9,19 +9,15 @@ import { catalogueDeTest, livreDe, REGLES_DES_FLUX } from '../data/schemas/catal
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { makeRNG } from '../engine/dice';
 import { brancherLeCatalogue } from '../engine/policy';
-import { fixtureText } from '../i18n/fixtureText';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { mouvementDeCourse } from './coureurs';
 import { pursuitOf, TABLES } from './pursuitFlow';
-import { poursuiteEnCours } from './pursuit.testkit';
+import { mancheCourue, poursuiteEnCours } from './pursuit.testkit';
 import { closeSequenceRound } from './sequenceCore';
-import type { MancheClose } from './sequenceContract';
 import { reglerLaPartie } from './reglesDeLaPartie.testkit';
 import type { Combatant } from '../engine/types';
 import type { RoleDansLaPoursuite } from '../data/schemas/grammaire/valeurs';
-import type { CascadeStep } from './pendings';
-import { drFixe, verdictFixe } from '../engine/tests.testkit';
 import { LIVRE_DU_PERSONNAGE } from './monde/sceneCatalogue.testkit';
 
 const RULE = 'combat-aa-avantage-groupe';
@@ -57,24 +53,10 @@ function hero(withTalent: boolean): Combatant {
   return h;
 }
 
-/** Manche FIGÉE (la BANDE de la manche, une rangée) : le héros a roulé `sl`, l'adversaire roulera au
- *  RNG semé (identique d'un run à l'autre). */
-function doneRound(h: Combatant, sl: number, skill = 'athletisme'): MancheClose {
-  const participants: CascadeStep[] = [{
-    id: 'pursuit-1', kind: 'mouvementDePoursuite', label: fixtureText('Manche 1 — Athlétisme'), aggregate: 'none',
-    participants: [{
-      id: h.id, label: 'Athlétisme', difficulty: 'intermediaire', teste: { skill: { id: skill } }, base: 40, target: 40, interactive: true,
-      result: { roll: 40, target: 40, sl: drFixe(sl), success: verdictFixe(sl >= 0) },
-    }],
-  }];
-  return { participants };
-}
-
 /** Distance obtenue au bout d'une manche, groupe POURSUIVI, héros et adversaire à Mouvement 4. */
 function distanceAfterRound(h: Combatant, role: RoleDansLaPoursuite): number {
-  banc.getState().ensemencerLeTirage(7);
-  banc.setState({ sequence: poursuiteEnCours(banc.getState(), { role, distance: 5, foes: [{ label: fixtureText('Bandit'), movement: 4, skill: 40 }] }) });
-  closeSequenceRound(banc.getState, banc.setState, doneRound(h, 0));
+  banc.setState({ sequence: poursuiteEnCours(banc.getState(), { role, distance: 5, foes: [{ label: 'Bandit' }] }) });
+  closeSequenceRound(banc.getState, banc.setState, mancheCourue({ [h.id]: 0, 'foe-1': 0 }));
   return pursuitOf(banc.getState())?.distance ?? 0;
 }
 
@@ -96,17 +78,18 @@ describe('Fuite ! — Cible d’une Poursuite (variante AA 13 l.68)', () => {
     expect(mouvementDeCourse(banc.getState(), h, 'fleeing', COURSE_DE_TEST)).toBe(4);
   });
 
-  it('la clôture lit Fuite et les bandes du jet adverse dans la partie sous une même ambiance', () => {
+  it('la manche et sa clôture lisent Fuite et les bandes du jet adverse dans la partie, sous une même ambiance', () => {
     const h = hero(true);
-    const seq = poursuiteEnCours(banc.getState(), { distance: 7, skill: COURSE_DE_TEST, foes: [{ label: fixtureText('Bandit'), movement: 4, skill: 40 }] });
-    const mancheClose = doneRound(h, 0, COURSE_DE_TEST);
+    const seq = poursuiteEnCours(banc.getState(), { distance: 7, skill: COURSE_DE_TEST, foes: [{ label: 'Bandit' }] });
     brancherLeCatalogue(() => a);
     try {
       expect([a, b, a].map((catalogue) => {
         const get = () => ({ ...banc.getState(), catalogue });
+        banc.getState().ensemencerLeTirage(35);
+        const jet = TABLES.sequences.pursuit.manche(get, seq)?.steps[0]?.participants?.find((r) => r.id === 'foe-1')?.result;
+        const mancheClose = mancheCourue({ [h.id]: 0, 'foe-1': jet?.sl ?? NaN }, COURSE_DE_TEST);
         const verdict = TABLES.sequences.pursuit.clore({ get, seq, mancheClose, rng: makeRNG(35) });
-        const jet = verdict.log?.find((ligne) => ligne.sorte === 'jet');
-        return [verdict.chargeUtile?.distance, jet?.reussi, jet?.camp.roll];
+        return [verdict.chargeUtile?.distance, jet?.success, jet?.roll];
       })).toEqual([[3, true, 1], [9, false, 1], [3, true, 1]]);
     } finally {
       brancherLeCatalogue(() => banc.getState().catalogue);

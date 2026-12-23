@@ -3,23 +3,21 @@
  * dénouement que joue la règle de l'édition, par sa Distance (`pursuitFlow.ts`) ou par ses Obstacles
  * (`poursuiteParObstacles.ts`). LDB 15 l.88-108 ; CRB 032 l.79-126 ; MyEdO/game#7389
  */
-import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { testSkillLabel } from '../data/schemas/catalogue/libelles';
 import type { RoleDansLaPoursuite } from '../data/schemas/grammaire/valeurs';
 import { catalogueDu } from '../engine/catalogueDu';
 import { cadenceAuto } from '../engine/cadence';
 import { apportsDePoursuite } from '../engine/combatFeatures/dispatch';
 import { effectiveMovement } from '../engine/encumbrance';
-import type { RNG } from '../engine/dice';
-import { campDuJet, entreeDeJalon, type EntreeDuJournal } from '../engine/journal';
+import { entreeDeJalon } from '../engine/journal';
 import { trouveDans } from '../engine/milieux';
 import { nomDe } from '../engine/nom';
 import { heroCombatMount } from '../engine/mountTravel';
-import type { IssueDePoursuite, PursuitFoe, VerdictDePoursuite } from '../engine/pursuit';
+import { carryOverState } from '../engine/persistence';
+import type { IssueDePoursuite, VerdictDePoursuite } from '../engine/pursuit';
 import { campOf } from '../engine/relations';
 import { testDeRegle } from '../engine/reglesChiffrees';
 import type { TestDesigne } from '../engine/skills';
-import { rollTest, type TestResult } from '../engine/tests';
 import { vehicleTravel } from '../engine/travel';
 import type { Combatant, Difficulty, LigneDeDR } from '../engine/types';
 import { t } from '../i18n';
@@ -45,9 +43,9 @@ import { ouSeTient } from './worldMap';
 /** La partie que lit une poursuite, à son catalogue. */
 export type JeuLu = Jeu & Partial<CatalogueDeLaPartie>;
 
-/** Un coureur : un porteur de l'état, lu par son `id` (`porteurParId`), ou le figurant que porte sa fiche projetée ; `teste`, le
- *  Test qui lui tient lieu de Test de Mouvement. */
-export interface CoureurDePoursuite { id: string; figurant?: PursuitFoe; teste?: TestDesigne }
+/** Un coureur, lu par son `id` parmi les fiches de la course ou les porteurs de l'état (`porteurs`) ; `teste`, le Test qui
+ *  lui tient lieu de Test de Mouvement. */
+export interface CoureurDePoursuite { id: string; teste?: TestDesigne }
 
 /** Ce que joue le dénouement d'une poursuite, sur son verdict (`VerdictDePoursuite`). */
 export type SuiteDePoursuite = ClotureDePoursuite extends infer C ? C extends ClotureDePoursuite ? Omit<C, 'verdict'> : never : never;
@@ -58,6 +56,9 @@ export interface CampsDePoursuite {
   /** Les coureurs encore en course de chaque camp. */
   fuyards: CoureurDePoursuite[];
   poursuivants: CoureurDePoursuite[];
+  /** Les adversaires sans porteur dans l'état, que la course héberge jusqu'à son verdict (`acteursEnJeu`,
+   *  `VerdictDePoursuite.fiches`). */
+  fiches?: Combatant[];
   /** Les poursuivis sortis de la course avant son terme : laissés derrière, chacun face au poursuivant qui s'est arrêté
    *  pour lui (LDB 15 l.94), ou échappés sans les leurs (CRB 032 l.124). */
   abandonnes: VerdictDePoursuite['abandonnes'];
@@ -69,17 +70,20 @@ export interface CampsDePoursuite {
 /** Difficulté d'un Test de Mouvement de poursuite : aucun livre n'en pose. LDB 15 l.92 ; CRB 032 l.81 */
 export const DIFFICULTE_DE_LA_COURSE: Difficulty = 'intermediaire';
 
-/** Les porteurs des coureurs `camp`, morts exclus. */
-export const porteurs = (s: JeuLu, camp: readonly CoureurDePoursuite[]): Combatant[] =>
-  camp.flatMap((c) => (c.figurant ? [] : garanti(porteurParId(s, c.id), c.id, 'coureur'))).filter((h) => !h.dead);
+/** Ce que lit d'une course la recherche de ses porteurs. */
+type Course = Pick<CampsDePoursuite, 'fiches'>;
+
+/** Les porteurs des coureurs `camp` de la course `p`, morts exclus. */
+export const porteurs = (s: JeuLu, p: Course, camp: readonly CoureurDePoursuite[]): Combatant[] =>
+  camp.map((c) => garanti(p.fiches?.find((f) => f.id === c.id) ?? porteurParId(s, c.id), c.id, 'coureur')).filter((h) => !h.dead);
 
 /** Un siège tient-il un coureur de `camp` (`jetSurfaced`) : c'est lui qui décide pour ce camp. LDB 15 l.94 */
-export const tenuParUnSiege = (s: JeuLu, camp: readonly CoureurDePoursuite[]): boolean => porteurs(s, camp).some((h) => jetSurfaced(s, h));
+export const tenuParUnSiege = (s: JeuLu, p: Course, camp: readonly CoureurDePoursuite[]): boolean => porteurs(s, p, camp).some((h) => jetSurfaced(s, h));
 
 /** Le rôle du camp que tient un siège dans la poursuite `p`, la fuite s'ils en tiennent un chacun ; sans siège, celui du
  *  camp du groupe. */
-export const roleDansLaPoursuite = (s: JeuLu, p: Pick<CampsDePoursuite, 'fuyards' | 'poursuivants'>): RoleDansLaPoursuite =>
-  (tenuParUnSiege(s, p.fuyards) || (!tenuParUnSiege(s, p.poursuivants) && porteurs(s, p.fuyards).some((h) => campOf(h) === 'groupe')) ? 'fleeing' : 'pursuing');
+export const roleDansLaPoursuite = (s: JeuLu, p: Pick<CampsDePoursuite, 'fuyards' | 'poursuivants' | 'fiches'>): RoleDansLaPoursuite =>
+  (tenuParUnSiege(s, p, p.fuyards) || (!tenuParUnSiege(s, p, p.poursuivants) && porteurs(s, p, p.fuyards).some((h) => campOf(h) === 'groupe')) ? 'fleeing' : 'pursuing');
 
 /** La Compétence du Test `cle` de la règle de la poursuite. LDB 15 l.92 */
 const competenceDe = (s: JeuLu, cle: Parameters<typeof testDeRegle<'poursuite'>>[1]): string => testDeRegle('poursuite', cle, catalogueDu(s)).skill!.id;
@@ -93,10 +97,10 @@ function monture(s: JeuLu, h: Combatant, skill: string): Combatant | undefined {
   return montee && [competenceDe(s, 'a-pied'), competenceDe(s, 'en-selle')].includes(skill) ? montee : undefined;
 }
 
-/** Le Mouvement du véhicule que mène le groupe en route, quand la course se fait par la Compétence `skill` de l'attelage.
- *  LDB 15 l.92 ; CRB 032 l.81 */
-const mouvementDuVehicule = (s: JeuLu, skill: string): number | undefined =>
-  (s.travelPlan && skill === competenceDe(s, 'a-l-attelage') ? vehicleTravel(s.travelPlan.mode, catalogueDu(s))?.movement : undefined);
+/** Le Mouvement du véhicule que mène `h`, du groupe en route, quand la course se fait par la Compétence `skill` de
+ *  l'attelage. LDB 15 l.92 ; CRB 032 l.81 */
+const mouvementDuVehicule = (s: JeuLu, h: Combatant, skill: string): number | undefined =>
+  (s.travelPlan && campOf(h) === 'groupe' && skill === competenceDe(s, 'a-l-attelage') ? vehicleTravel(s.travelPlan.mode, catalogueDu(s))?.movement : undefined);
 
 /** La Compétence dont `h` court : celle de sa monture en selle, sinon `skill`. LDB 15 l.92 ; CRB 032 l.81 */
 export const mouvementPar = (s: JeuLu, h: Combatant, skill: string): string => (monture(s, h, skill) ? competenceDe(s, 'en-selle') : skill);
@@ -117,7 +121,7 @@ export const drDePoursuite = (s: JeuLu, h: Combatant, role: RoleDansLaPoursuite,
  *  Talents apportent.
  *  LDB 14 l.179 ; LDB 15 l.104-108 ; CRB 032 l.81 */
 export const mouvementDeCourse = (s: JeuLu, h: Combatant, role: RoleDansLaPoursuite, skill: string): number =>
-  (mouvementDuVehicule(s, skill) ?? effectiveMovement(monture(s, h, skill) ?? h, catalogueDu(s))) + apportsDe(s, h, role, skill).mouvement;
+  (mouvementDuVehicule(s, h, skill) ?? effectiveMovement(monture(s, h, skill) ?? h, catalogueDu(s))) + apportsDe(s, h, role, skill).mouvement;
 
 /** La rangée du Test de Mouvement de `h`, celui de `propre` sinon de sa Compétence de Mouvement, ses Talents comptés au
  *  DR. Le coureur qu'un siège tient (`jetSurfaced`) la joue ; tout autre, et chacun en cadence automatique, naît avec son
@@ -131,25 +135,16 @@ export function rangeeDeCourse(s: JeuLu, h: Combatant, role: RoleDansLaPoursuite
     ...rollStep({ actor: h, test: teste, difficulty: DIFFICULTE_DE_LA_COURSE, ...(surLeDR.length ? { surLeDR } : {}) }, cat),
   };
   if (!cadenceAuto() && jetSurfaced(s, h)) return row;
-  return { ...row, interactive: false, result: rollBatchParticipant(row, battleRng()) };
+  return { ...row, interactive: false, result: rollBatchParticipant(row, battleRng(), undefined, cat) };
 }
 
 /** Un coureur dans la course : qui il est, son porteur s'il en a un, et son Mouvement. */
-export interface CoureurEnCourse { id: string; label: PlayerText; movement: number; coureur: CoureurDePoursuite; porteur?: Combatant }
+export interface CoureurEnCourse { id: string; label: PlayerText; movement: number; teste?: TestDesigne; porteur: Combatant }
 
-/** Les coureurs du camp `camp` dans la course, morts exclus. */
-export const enCourse = (s: JeuLu, camp: readonly CoureurDePoursuite[], role: RoleDansLaPoursuite, skill: string): CoureurEnCourse[] =>
-  camp.flatMap((coureur): CoureurEnCourse[] => (coureur.figurant
-    ? [{ id: coureur.id, label: coureur.figurant.label, movement: coureur.figurant.movement, coureur }]
-    : porteurs(s, [coureur]).map((h) => ({ id: h.id, label: nomDe(h), movement: mouvementDeCourse(s, h, role, skill), coureur, porteur: h }))));
-
-/** Le Test de Mouvement du figurant `id`, que `log` rapporte : il n'a de rangée nulle part. LDB 15 l.92 ; CRB 032 l.81 */
-export function jetDuFigurant(id: string, f: PursuitFoe, skill: string, rng: RNG, cat: Catalogue, log: EntreeDuJournal[]): TestResult {
-  const teste = { skill: { id: skill } };
-  const jet = rollTest({ porteur: id, teste }, f.skill, DIFFICULTE_DE_LA_COURSE, rng, 0, undefined, cat);
-  log.push({ sorte: 'jet', camp: campDuJet(f.label, { teste, difficulte: DIFFICULTE_DE_LA_COURSE }, jet), reussi: jet.success });
-  return { ...jet, base: f.skill };
-}
+/** Les coureurs du camp de rôle `role` dans la course `p`, morts exclus. */
+export const enCourse = (s: JeuLu, p: CampsDePoursuite, role: RoleDansLaPoursuite): CoureurEnCourse[] =>
+  p[role === 'fleeing' ? 'fuyards' : 'poursuivants'].flatMap((coureur) => porteurs(s, p, [coureur])
+    .map((h) => ({ id: h.id, label: nomDe(h), movement: mouvementDeCourse(s, h, role, p.skill), teste: coureur.teste, porteur: h })));
 
 /** Joue le dénouement `issue` de la poursuite `p` : son jalon au journal, puis sa suite, sur son verdict. Une fuite
  *  abandonnée fait face, une poursuite abandonnée laisse sa proie. LDB 15 l.94 ; CRB 032 l.118-126 */
@@ -160,7 +155,7 @@ export function denouerLaPoursuite(get: Get, set: Set, p: CampsDePoursuite, issu
   if (!p.suite) return;
   const ids = (camp: readonly CoureurDePoursuite[]) => camp.map((c) => c.id);
   const rejoints = issue === 'caught' || (issue === 'abandon' && role === 'fleeing');
-  jouerLesClotures(get, set, [{ ...p.suite, verdict: { rejoints, fuyards: ids(p.fuyards), poursuivants: ids(p.poursuivants), abandonnes: p.abandonnes } }]);
+  jouerLesClotures(get, set, [{ ...p.suite, verdict: { rejoints, fuyards: ids(p.fuyards), poursuivants: ids(p.poursuivants), abandonnes: p.abandonnes, ...(p.fiches ? { fiches: p.fiches.map((f) => ({ ...carryOverState(f, [], s.catalogue), id: f.id, movement: f.movement, wounds: f.wounds })) } : {}) } }]);
 }
 
 /** La fin de la séquence d'une poursuite : son issue jouée (`denouerLaPoursuite`), la borne de manches valant les
