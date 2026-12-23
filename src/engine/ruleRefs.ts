@@ -94,8 +94,6 @@ export type RuleId =
   | 'navigation-greement'
   | 'navigation-chavirage'
   | 'apprentissage-particulier'
-  /** Modificateur de Statut aux Tests sociaux (`LDB 08` « Charme »). */
-  | 'statut'
   /** Modificateurs d'exposition aux maladies transmises par l'eau (`MSRC 16`). */
   | 'exposition-hydrique'
   /** Précipitations de la Mer des Griffes, qui modulent les Tests en mer (`MDG 13`). */
@@ -103,6 +101,7 @@ export type RuleId =
   | 'echouer-en-mer'
   | 'navigation-echouage'
   | 'lieu-de-l-entretien-du-navire'
+  | 'statut'
   /** Métier (Charpentier) au lieu de Métier (Constructeur de navires) pour réparer un navire (`MDG 13 l.641`). */
   | 'reparer-les-navires'
   /** MSRC 7 l.109-111 */
@@ -154,6 +153,10 @@ export const RANGEES_DE_REGLE = {
   encombrement: ['resister-a-l-extenue'],
   'allure-forcee-attelage': ['par-km'],
   'lieu-de-l-entretien-du-navire': ['en-mer', 'chantier-specialise'],
+  statut: [
+    'mendicite', 'charme-au-dessus', 'charme-au-dessous', 'standing-au-dessus', 'standing-au-dessous', 'intimidation-au-dessus', 'ragot-autre-echelon',
+    'commandement-deux-echelons', 'commandement-un-echelon', 'commandement-au-dessus', 'intimidation-or', 'deux-echelons', 'un-echelon',
+  ],
 } as const satisfies Partial<Record<RuleId & IdsParEspace['regles.json'], readonly string[]>>;
 
 export type RegleChiffree = keyof typeof RANGEES_DE_REGLE;
@@ -210,7 +213,6 @@ export const RULE_REF: Record<Exclude<RuleId, RegleChiffree>, CodexTarget> = gel
   'navigation-greement': { category: 'regles', id: 'navigation-greement' },
   'navigation-chavirage': { category: 'regles', id: 'navigation-chavirage' },
   'apprentissage-particulier': { category: 'activities', id: 'learn' },
-  statut: { category: 'regles', id: 'statut' },
   'exposition-hydrique': { category: 'regles', id: 'exposition-hydrique' },
   'meteo-maritime': { category: 'seaWeather', id: 'seaWeather' },
   'echouer-en-mer': { category: 'seaPerils', id: 'seaPerils' },

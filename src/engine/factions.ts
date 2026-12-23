@@ -3,6 +3,7 @@
  * § 3.6) : le tenant et les factions présentes d'un nœud de la carte, ce qu'une faction pense d'une autre, et le tenant
  * que désigne une op du monde ou une Condition de campagne. PURES : le noyau leur passe la vue du monde (`MondeEnLecture`).
  */
+import type { EnvironnementDeScene } from '../data/schemas/grammaire/valeurs';
 import { cleDuNoeud, type RefDeLieu } from '../data/schemas/grammaire/lieu';
 import { attitudeSchema, type Attitude, type Tenant, type TenantDAuteur } from '../data/schemas/grammaire/faction';
 import type { TenantDesigne } from '../data/schemas/grammaire/mecanique';
@@ -51,6 +52,8 @@ export interface MondeEnLecture extends VueDuRavitaillement, VueDesFaveurs {
   readonly compagnieDuGroupe: string;
   readonly positionDuGroupe: RefDeLieu | null;
   readonly lieuEvalue?: IdDeLieu;
+  /** L'environnement que déclare la scène où se tient le groupe ; absent : elle n'en déclare aucun, ou aucune n'est ouverte. */
+  readonly environnement?: EnvironnementDeScene;
   readonly mecenes: Readonly<Partial<Record<IdDeLieu, MeceneDuLieu>>>;
   readonly blocus: Readonly<Partial<Record<IdDeLieu, true>>>;
   readonly jungle: Readonly<Partial<Record<IdDeLieu, number>>>;

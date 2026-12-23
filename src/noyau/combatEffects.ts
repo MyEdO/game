@@ -1,7 +1,7 @@
 import { avecSigne } from '../lib/avecSigne';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import type { IconId } from '../data/schemas/icons';
-import { collectionDuCatalogue, entreeDe, regle, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
+import { collectionDuCatalogue, entreeDe, regle, regleActive, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 import { effectTableDie, findEffectTableById, issueDeTable } from '../data/schemas/catalogue/effectTables';
 import { findTableEntry } from '../engine/tables';
 import { libelleEffet, type Effect, type Flow } from '../data/schemas/defs-scenes/effets';
@@ -75,14 +75,16 @@ import {
   possesses,
   isSocialTest,
   socialPsychLabel,
+  modificateursDeStatut,
   modificateursSociauxPsy,
+  seMesureAuStatut,
   testSocialInterdit,
   testValue,
   refusPersonneNePeutTenter,
   refusNePeutTenter,
   type TestDesigne,
 } from '../engine/skills';
-import { actorStatus, estUneCompetenceDeStatut, ligneDeStatut, tirerLeCapricieux, tirerLaReactionAuStatut, type IssueDeReaction } from '../engine/social';
+import { tirerLeCapricieux, tirerLaReactionAuStatut, type IssueDeReaction } from '../engine/social';
 import {
   cibleDe,
   cibleMesuree,
@@ -294,7 +296,6 @@ import { campAdvantageHooks, creditOpposingAdvantage } from './combat/advantageP
 import { poserLeGroupe } from './marcheDuGroupe';
 import { emporterLesObjets, normaliserLesAppuis } from './monde/poseDuDecor';
 import { nomDe } from '../engine/nom';
-import { hasActiveFlag } from '../engine/activeFlags';
 import {
   avecLaCompagnie,
   compagnieDeLaFactionAuLieu,
@@ -1512,19 +1513,9 @@ export function messageOpHorsDeSaCible(e: Omit<EffectOp, 'type' | 'ops'> & { ops
   return messageOpDesHerosHorsDesHeros(e);
 }
 
-function statutDuTest(spec: FlowTest) {
-  const competence = spec.skill?.id;
-  return spec.vsStatus && estUneCompetenceDeStatut(competence) ? {
-    competence,
-    target: spec.vsStatus,
-    begging: spec.begging,
-    avisSurLeStatut: spec.avisSurLeStatut,
-  } : undefined;
-}
-
 // LDB 08 l.40-46
-const reactionAuStatutActive = (statut: ReturnType<typeof statutDuTest>, cat: Catalogue): boolean =>
-  statut !== undefined && regle('social-reaction-au-statut', cat);
+const reactionAuStatutActive = (spec: FlowTest, cat: Catalogue): boolean =>
+  seMesureAuStatut(spec, cat) && regleActive('social-reaction-au-statut', cat) === true;
 
 /** Une voie d'un Test de flux : le sujet complet de son jet, et sa Difficulté propre s'il en a une. */
 type VoieDeFlux = SujetDuJet & Pick<FlowTest, 'difficulty'>;
@@ -1556,19 +1547,12 @@ function preparerLeTestDeScene(
   const imposed = options?.impose;
   if (imposed?.dead) return undefined;
   const groupes = isSocialTest(spec, cat) && spec.vsGroups?.length ? spec.vsGroups : undefined;
-  const statut = statutDuTest(spec);
-  // ADE3 17 l.33
-  const ligneStatut = (acteur: Combatant) => {
-    const ligne = statut && ligneDeStatut(statut.competence, actorStatus(acteur, cat), statut.target, { ...statut, reaction: options?.reaction }, cat);
-    return ligne && ligne.value < 0 && hasActiveFlag(acteur, 'penalitesDeStatutIgnorees') ? { ...ligne, value: 0 } : ligne || undefined;
-  };
+  const faceAuStatut = { ...spec, monde: cc.monde, roundDeCombat: !!s.battle, reaction: options?.reaction };
+  const duStatut = (acteur: Combatant) => modificateursDeStatut(acteur, faceAuStatut, cat);
   // LDB 21 ; LDB 08 ; CRB 041 l.17 ; CRB 115 l.15
   const sociauxPsy = (acteur: Combatant) => (groupes ? modificateursSociauxPsy(acteur, groupes, cat) : { mods: [], modsDR: [], sources: [] });
   const lignesPsy = (acteur: Combatant) => sociauxPsy(acteur).mods;
-  const lignesSociales = (acteur: Combatant): ModLine[] => {
-    const ligne = ligneStatut(acteur);
-    return ligne ? [...lignesPsy(acteur), ligne] : lignesPsy(acteur);
-  };
+  const lignesSociales = (acteur: Combatant): ModLine[] => [...lignesPsy(acteur), ...duStatut(acteur).mods];
   // LDB 21 l.39 ; CRB 041 l.37
   const interdit = (c: Combatant): boolean => !!groupes && testSocialInterdit(c, groupes, cat);
   const admis = (c: Combatant): boolean => (!parmi || parmi.includes(c.id)) && !interdit(c);
@@ -1598,8 +1582,8 @@ function preparerLeTestDeScene(
     dansLaValeur: lignesSociales,
   }, voies, {
     difficulty: (acteur) => decisionDe(acteur).difficulty,
-    sources: (acteur: Combatant) => [...(regarde ? sourcesDuRegard(s, regarde, acteur, cat) : []), ...sociauxPsy(acteur).sources],
-    surLeDR: (acteur: Combatant) => [...sociauxPsy(acteur).modsDR, ...surLeDRDuJeteur(spec).surLeDR ?? []],
+    sources: (acteur: Combatant) => [...(regarde ? sourcesDuRegard(s, regarde, acteur, cat) : []), ...sociauxPsy(acteur).sources, ...duStatut(acteur).sources],
+    surLeDR: (acteur: Combatant) => [...sociauxPsy(acteur).modsDR, ...duStatut(acteur).modsDR, ...surLeDRDuJeteur(spec).surLeDR ?? []],
     sense: spec.sense, modificateurs: spec.modificateurs, contexte: spec.contexte, menace: spec.menace, vsGroups: spec.vsGroups, vsStatus: spec.vsStatus, monde: cc.monde, pont: activeSeaPrecipitation(() => s), // MDG 13 l.185
     whenHolds: conditionsTenues(s),
   }, cat);
@@ -1635,7 +1619,7 @@ export function previsualiserLeTest(
 ): { ligne: Pick<LigneMontee, 'target' | 'clamped' | 'sources' | 'base' | 'mods'> & { difficulty: Difficulty }; chances: number; teste: TestDesigne } | undefined {
   const { test } = noeud;
   const cat = catalogueDu(s);
-  if (test.crewTestType || reactionAuStatutActive(statutDuTest(test), cat)) return undefined;
+  if (test.crewTestType || reactionAuStatutActive(test, cat)) return undefined;
   const cc = conditionCtxDe(s);
   const candidats = preparerLeTestDeScene(s, test, cc, testeursAdmis(s.party, test, cc, cat), cat);
   if (!candidats) return undefined;
@@ -1671,7 +1655,7 @@ export function openSkillTest(
   },
 ): boolean {
   const cat = get().catalogue;
-  const reaction = reactionAuStatutActive(statutDuTest(spec), cat) ? tirerLaReactionAuStatut(battleRng(), cat) : undefined;
+  const reaction = reactionAuStatutActive(spec, cat) ? tirerLaReactionAuStatut(battleRng(), cat) : undefined;
   // MSRC 15 l.149-159.
   const capricieux = isSocialTest(spec, cat) && spec.vsCapricieux ? tirerLeCapricieux(battleRng(), cat) : undefined;
   const capriciousRoll = capricieux?.roll;

@@ -43,10 +43,15 @@ import { buildActorView } from './actorView';
 import { evalCondition, type ConditionCtx, type FlowTest } from './flowCore';
 import { valeurSansTirage } from './formule';
 import type { CodexTarget } from './ruleRefs';
-import { ligneDeRegle, refDeRegle } from './reglesChiffrees';
+import { ligneDeRegle, premiereLigne, rangeesDeRegle, refDeRegle } from './reglesChiffrees';
+import { actorStatus, coteDesStatuts, type IssueDeReaction } from './social';
+import { hasActiveFlag } from './activeFlags';
 import { effectivePsychTraits, isPsychImmune, vise, type SourcePsy } from './psychology';
 import { maxBy } from './pick';
 import { nomDe } from './nom';
+import { libelleDeValeur } from '../data/schemas/grammaire/meta';
+import { issueDeReactionSchema } from '../data/schemas/defs/reaction-au-statut';
+import { t } from '../i18n';
 import { caracteristiqueSubstituee } from './traits/dispatch';
 
 /** Règles optionnelles « caractéristique alternative » (POINT UNIQUE de la famille) : la liaison
@@ -126,16 +131,22 @@ export function testValue(
   return base + (sk?.advances ?? 0) + states + traumaSkill + passive + fxChar + skillToolMod(c, skill, cat) + situation;
 }
 
+/** Le contexte où se juge la Condition d'un modificateur de Test : le testeur `c`, l'interlocuteur du Test (`vsGroups`,
+ *  `vsStatus`) et le monde du Test. LDB 08 l.57-83 */
+function contexteDuTesteur(c: Combatant, sujet: Pick<SujetContextualise, 'vsGroups' | 'vsStatus' | 'monde'>, cat: Catalogue): ConditionCtx {
+  const vue = buildActorView(c, cat);
+  return {
+    flags: {}, gameTime: 0, target: vue, caster: vue, party: [c], monde: sujet.monde,
+    interlocuteur: { groups: sujet.vsGroups ?? [], statut: sujet.vsStatus },
+  };
+}
+
 /** Les modificateurs de situation que le Test déclare (`modificateurs`, `flowTestSchema`) retenus pour le jeteur `c` : chaque
  *  `when` se juge sur lui et sur l'interlocuteur du Test (`vsGroups`, `vsStatus`), sous le monde du Test (`monde`), chaque `mod` se lit sans tirage. LDB 12 l.137 ;
  *  Lustria 83 l.17 */
 function modificateursDeSituation(c: Combatant, sujet: SujetContextualise, cat: Catalogue): ModLine[] {
   if (!sujet.modificateurs?.length) return [];
-  const vue = buildActorView(c, cat);
-  const cc: ConditionCtx = {
-    flags: {}, gameTime: 0, target: vue, caster: vue, party: [c], monde: sujet.monde,
-    interlocuteur: { groups: sujet.vsGroups ?? [], statut: sujet.vsStatus },
-  };
+  const cc = contexteDuTesteur(c, sujet, cat);
   return sujet.modificateurs
     .filter((m) => m.when === undefined || evalCondition(m.when, cc, cat))
     .map((m) => ({ label: m.label, value: valeurSansTirage(m.mod, c, cat), famille: 'jet' as const, ref: regleDuModificateur(m.mod) }));
@@ -325,6 +336,51 @@ export function modificateursSociauxPsy(tester: Combatant, targetGroups: string[
     verser(m, ...lignesSocialesDeLaPsy(p, active));
   }
   return m;
+}
+
+/** Le Test `test` se mesure-t-il au Statut de son interlocuteur : il en déclare un (`vsStatus`), et une rangée en vigueur
+ *  de la règle du Statut vise sa Compétence ? LDB 08 l.57-83 ; CRB 028 l.78-82 */
+export const seMesureAuStatut = (test: Pick<FlowTest, 'skill' | 'vsStatus'>, cat: Catalogue): boolean =>
+  test.vsStatus !== undefined && rangeesDeRegle('statut', cat).some((r) => viseLaCompetence(r.skills, test));
+
+const viseLaCompetence = (skills: readonly string[] | undefined, { skill }: Pick<FlowTest, 'skill'>): boolean =>
+  !!skill && !!skills?.includes(skill.id);
+
+/** Un Test face à un interlocuteur, dans la situation où il se joue : son monde, le combat engagé ou non, et l'issue du
+ *  tirage de Réaction au Statut. */
+type TestFaceAuStatut = Pick<FlowTest, 'skill' | 'vsStatus' | 'vsGroups' | 'begging' | 'avisSurLeStatut'>
+  & Pick<ConditionCtx, 'monde'> & { readonly roundDeCombat: boolean; readonly reaction: IssueDeReaction | undefined };
+
+/** La ligne du Statut de `testeur` face à celui de son interlocuteur, rangée par unité : la première rangée vraie de la
+ *  règle du Statut pour la Compétence du Test, sous la Réaction tirée, une pénalité que le testeur ignore ramenée à 0.
+ *  LDB 08 l.40-46, l.57-83 ; CRB 028 l.78-82 ; ADE3 17 l.33 */
+export function modificateursDeStatut(testeur: Combatant, test: TestFaceAuStatut, cat: Catalogue): ModificateursDuTest {
+  const m: ModificateursDuTest = { mods: [], modsDR: [], sources: [] };
+  if (!test.vsStatus || !seMesureAuStatut(test, cat) || test.reaction === 'braver-le-statut') return m;
+  const cc: ConditionCtx = { ...contexteDuTesteur(testeur, test, cat), roundDeCombat: test.roundDeCombat };
+  const lue = premiereLigne('statut', (r) => viseLaCompetence(r.skills, test)
+    && (!r.mendicite || !!test.begging) && (r.when === undefined || evalCondition(r.when, cc, cat)), cat);
+  const ligne = test.reaction === 'opinions-extremes' ? sousUneOpinionExtreme(lue, test, cat) : lue;
+  if (!ligne) return m;
+  const label = t('social.ligneDeStatut', { rangee: ligne.label, cote: coteDesStatuts(actorStatus(testeur, cat), test.vsStatus) });
+  verser(m, { ...(hasActiveFlag(testeur, 'penalitesDeStatutIgnorees') ? sansPenalite(ligne) : ligne), label });
+  return m;
+}
+
+/** LDB 08 l.46, l.59 */
+function sousUneOpinionExtreme(ligne: LigneDeModificateur | null, test: TestFaceAuStatut, cat: Catalogue): LigneDeModificateur | null {
+  const { opinionsExtremes } = garanti(entreeDe('regles', 'statut', cat), 'statut', 'règle du Statut');
+  if (!opinionsExtremes) return ligne;
+  const base = ligne && 'value' in ligne ? ligne.value : 0;
+  const avis = { favorable: 1, hostile: -1, 'non-renseigne': 0 }[test.avisSurLeStatut ?? regleActive('social-opinions-extremes-avis-par-defaut', cat) ?? 'non-renseigne'];
+  const value = viseLaCompetence(opinionsExtremes.inverse, test) ? -base : base + avis * opinionsExtremes.avis;
+  return value ? { label: libelleDeValeur(issueDeReactionSchema, 'opinions-extremes'), famille: 'jet', ref: refDeRegle('statut'), value } : null;
+}
+
+/** ADE3 17 l.33 */
+function sansPenalite(ligne: LigneDeModificateur): LigneDeModificateur {
+  if ('value' in ligne) return { ...ligne, value: Math.max(0, ligne.value) };
+  return 'dr' in ligne ? { ...ligne, dr: Math.max(0, ligne.dr) } : ligne;
 }
 
 /** Pénalité de Sociabilité en valeur des Traits psy ciblés de `tester` envers `targetGroups` — cumulable. */

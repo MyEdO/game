@@ -1,32 +1,17 @@
 /** L'écart de Statut entre deux acteurs, et entre le testeur et l'interlocuteur d'un Test. LDB 08 l.9-11, l.57-83 */
 import { describe, expect, it } from 'vitest';
-import { careers, levelsForCareer } from '../data';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { parserSousCatalogue } from '../data/schemas/catalogue/references';
 import { conditionSchema, conditionSurLaVue, flowTestDeSceneSchema, type EcartDeStatut } from '../data/schemas/grammaire/mecanique';
 import { buildActorView } from './actorView';
-import { combattantDeTest } from './combattantDeTest.testkit';
+import { auStatut, testeur } from './auStatut.testkit';
 import { evalCondition, type CompareOp, type Condition, type FlowTest } from './flowCore';
 import type { Status } from './money';
 import { testValue, testValueParts } from './skills';
-import { actorStatus, statutTenu } from './social';
 import type { Combatant } from './types';
 
 const cat = catalogueDuProcessus();
 const S = (tier: Status['tier'], standing: number): Status => ({ tier, standing });
-const testeur = (career?: string, careerLevel = 1): Combatant => combattantDeTest({ id: 't', label: 't', kind: 'heros', characteristics: { sociabilite: 40 } as never, conditions: [], talents: [], skills: [], ...(career ? { career, careerLevel } : {}) });
-/** Un héros d'une carrière à l'Échelon `tier`, porté au Standing `standing`. */
-function auStatut({ tier, standing }: Status): Combatant {
-  for (const { id } of careers) for (const i of levelsForCareer(id).keys()) {
-    const tenu = statutTenu({ career: id, careerLevel: i + 1 }, cat);
-    if (tenu.tier !== tier || tenu.standing > standing) continue;
-    const c = { ...testeur(id, i + 1), activeEffects: [{ label: 'banc', bonus: 0, duration: { scale: 'permanent' as const }, statusMod: standing - tenu.standing }] };
-    expect(actorStatus(c, cat)).toEqual({ tier, standing });
-    return c;
-  }
-  throw new Error(`aucune carrière à ${tier} ${standing}`);
-}
-
 /** Les valeurs de −2 à 2 qu'égale l'écart lu par la Condition que bâtit `cond`. */
 const ecartLu = (tient: (value: number) => boolean): number[] => [-2, -1, 0, 1, 2].filter(tient);
 const entreActeurs = (de: Combatant, avec: Combatant, ecart: EcartDeStatut, op: CompareOp = '=='): number[] => ecartLu((value) =>
@@ -43,13 +28,13 @@ describe('l’écart de Statut', () => {
     ['argent 5 face à argent 1', S('argent', 5), S('argent', 1), 0, 1],
     ['or 1 face à bronze 5', S('or', 1), S('bronze', 5), 2, 1],
   ])('%s, entre deux acteurs comme face à un interlocuteur', (_, de, avec, echelon, statut) => {
-    const [c, autre] = [auStatut(de), auStatut(avec)];
+    const [c, autre] = [auStatut(de, cat), auStatut(avec, cat)];
     expect([entreActeurs(c, autre, 'echelon'), entreActeurs(c, autre, 'statut')]).toEqual([[echelon], [statut]]);
     expect([faceA(c, avec, 'echelon'), faceA(c, avec, 'statut')]).toEqual([[echelon], [statut]]);
   });
 
   it('un Statut inconnu, d’un côté ou de l’autre, rend toute comparaison fausse', () => {
-    const c = auStatut(S('or', 1));
+    const c = auStatut(S('or', 1), cat);
     for (const op of ['==', '>=', '<='] as const) {
       expect(entreActeurs(testeur(), c, 'echelon', op)).toEqual([]);
       expect(entreActeurs(c, testeur(), 'echelon', op)).toEqual([]);

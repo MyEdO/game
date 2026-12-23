@@ -3220,11 +3220,12 @@ const CODEX_SPECS = {
         ...(enVigueur.length ? [{
           title: tr('codex.fiche.valeursChiffrees'), layout: 'list' as const,
           rows: enVigueur.map(({ rangee, echelle, mod }): CodexRow => {
-            if (rangee.palier !== undefined) return { t: 'kv', k: rangee.label, v: libelleDeDifficulte(rangee.palier, coeurDeLaPartie(cat)) };
+            const k = rangee.skills ? `${rangee.skills.map((s) => refLabelAuCatalogue('skills', { id: s }, undefined, cat)).join(', ')} : ${rangee.label}` : rangee.label;
+            if (rangee.palier !== undefined) return { t: 'kv', k, v: libelleDeDifficulte(rangee.palier, coeurDeLaPartie(cat)) };
             switch (echelle) {
-              case 'source': return { t: 'kv', k: rangee.label, v: montantAffiche({ sens: rangee.sens! }) };
-              case 'dr': return { t: 'kv', k: rangee.label, v: montantAffiche({ dr: mod }) };
-              case 'valeur': return { t: 'kv', k: rangee.label, v: montantAffiche({ value: mod }) };
+              case 'source': return { t: 'kv', k, v: montantAffiche({ sens: rangee.sens! }) };
+              case 'dr': return { t: 'kv', k, v: montantAffiche({ dr: mod }) };
+              case 'valeur': return { t: 'kv', k, v: montantAffiche({ value: mod }) };
             }
           }),
         }] : []),

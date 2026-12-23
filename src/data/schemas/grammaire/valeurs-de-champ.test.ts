@@ -512,6 +512,8 @@ const NOMMES = [
   'reduitesDUnNiveau|doublees',
   // `ecartDeStatutSchema` : ce que mesure un écart de Statut. LDB 08 l.9-11
   'echelon|statut',
+  // `environnementDeSceneSchema` : la classification écologique d'une scène. LDB 48 l.690 ; CRB 028 l.80
+  'rural|urbain|sauvage',
 ].sort();
 
 /**
@@ -590,7 +592,6 @@ const VOCABULAIRES_SANS_LIBELLES: string[] = [
   'reserve|choix',
   'resist|contact',
   'roll|wounds|extra|mv|points|compteur',
-  'rural|urbain|sauvage',
   'ship-criticals|river-criticals',
   'sort|rituel',
   'source|group|any',

@@ -316,6 +316,10 @@ par deux Conditions, refusées partout ailleurs :
   `echelon` va de −2 à 2, `statut` vaut 1, 0 ou −1. Un testeur sans carrière la rend fausse.
 - `{ kind: 'interlocuteur', groupes }` — l'interlocuteur est de l'un des Groupes.
 
+`vsStatus` suffit à compter les effets du Statut du livre (règle `statut` de `regles.json`) : aucun `modificateurs` ne les
+recopie. En 5e, `{ kind: 'environnement', est: 'sauvage' }`, l'environnement que déclare la scène, retire à un Échelon Or
+son Avantage à l'Intimidation.
+
 **Convention d'affichage** — un choix gaté par un `when` de ce type se PRÉFIXE dans le `text` du
 descripteur entre crochets, pour que le joueur voie POURQUOI ce choix lui est offert :
 « **[Crochetage]** Forcer la serrure », « **[Halfling]** Se glisser par le soupirail »,

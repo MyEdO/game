@@ -231,6 +231,7 @@ Le Statut est indiqué **à côté du nom de chaque Niveau de Carrière** (ex. �
 |---|---|
 | **Charme** | Échelon supérieur → +10 ; Échelon inférieur → -10 (LDB 08 l.53-58). |
 | **Intimidation** | Statut supérieur → +10 (LDB 08 l.73). |
+| **Mendicité** (option) | Auprès de l'Échelon juste au-dessus → +10 au lieu de -10 (LDB 08 l.63). |
 | **Ragot** | Échelons différents → -10 (LDB 08 l.76-77). |
 | **Commandement** | 1 Échelon au-dessus → +10 ; 2 Échelons au-dessus → +20 (LDB 08 l.81-83). |
 | **Divertissement** | Le Statut n'influe pas directement (LDB 08 l.65-69). |
@@ -242,6 +243,12 @@ Le Statut est indiqué **à côté du nom de chaque Niveau de Carrière** (ex. �
 | 1-2 | Brave le Statut : ignore les effets du Statut. |
 | 3-8 | Réactions classiques : suit les règles normales. |
 | 9-10 | Opinions extrêmes : modifier les Tests liés au Statut de ±10. |
+
+Implémenté en donnée : chaque effet est une rangée de la règle `statut` de `regles.json`, avec ses Compétences et sa Condition ; pour une Compétence, la première rangée vraie compte. L'interlocuteur est celui que le Test déclare (`vsStatus`). Face à des opinions extrêmes, le Charme s'inverse (LDB 08 l.59) et les autres Compétences gagnent ou perdent 10 selon l'avis de l'interlocuteur (LDB 08 l.46).
+
+**Preuve d’implémentation :** LDB 08 l.57
+
+**Implémente :** [État calculé](../implemente.generated.md#4ecarriereseffets-du-statut)
 
 **Sources RAW** : `LDB 08 l.5-103`
 

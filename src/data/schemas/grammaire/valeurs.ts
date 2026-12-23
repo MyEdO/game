@@ -116,6 +116,10 @@ export function enumNomme<const V extends Readonly<Record<string, string>>>(
  *  #6168 */
 export const coeurSchema = enumNomme({ '4e': '4e édition', '5e': '5e édition' });
 
+/** La classification écologique d'une scène. LDB 48 l.690 ; CRB 028 l.80 */
+export const environnementDeSceneSchema = enumNomme({ rural: 'Rural', urbain: 'Urbain', sauvage: 'Sauvage' });
+export type EnvironnementDeScene = z.output<typeof environnementDeSceneSchema>;
+
 /** La famille d'un engin qu'une règle lit (`siege-engines.json` `famille`, op `removeShipPoste`). MDG 12 l.385, l.393 */
 export const familleDEnginSchema = enumNomme({ canon: 'Canons', pierrier: 'Pierriers' });
 
