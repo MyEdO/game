@@ -47,7 +47,7 @@ import {
   type TirageDeCible,
   zoneShapeSchema,
 } from '../../data/schemas/grammaire/mecanique';
-import { type ActorRef, type CompareOp, type CompareSubject } from '../../engine/flowCore';
+import { designeLArgument, type ActorRef, type CompareOp, type CompareSubject } from '../../engine/flowCore';
 import {
   DIFFICULTE_DE_LA_GARDE_PAR_FM,
   type GameOp,
@@ -426,6 +426,13 @@ export function humanizeCondition(c: Condition, etats: readonly EtatDeclare[], n
     case 'engaged': return t(neg ? 'codex.c.engaged.non' : 'codex.c.engaged');
     case 'aBougeOuAgi': return t(neg ? 'codex.c.aBougeOuAgi.non' : 'codex.c.aBougeOuAgi');
     case 'elanEnJeu': return t(neg ? 'codex.c.elanEnJeu.non' : 'codex.c.elanEnJeu');
+    case 'astreVisible': return designeLArgument(c.astre)
+      ? t(neg ? 'codex.c.astreVisible.argument.non' : 'codex.c.astreVisible.argument')
+      : t(neg ? 'codex.c.astreVisible.non' : 'codex.c.astreVisible', { astre: refLabel('astres', c.astre, undefined, cat) });
+    case 'objetIdentifie': return t(neg ? 'codex.c.objetIdentifie.non' : 'codex.c.objetIdentifie');
+    case 'respectDesExigences': return designeLArgument(c.dieu)
+      ? t(neg ? 'codex.c.respectDesExigences.argument.non' : 'codex.c.respectDesExigences.argument', { n: c.jours })
+      : t(neg ? 'codex.c.respectDesExigences.non' : 'codex.c.respectDesExigences', { dieu: refLabel('gods', c.dieu, undefined, cat), n: c.jours });
     case 'horsDeSonTerrain': return t(neg ? 'codex.c.horsDeSonTerrain.non' : 'codex.c.horsDeSonTerrain');
     case 'etapeEnSaisonFroide': return t(neg ? 'codex.c.etapeEnSaisonFroide.non' : 'codex.c.etapeEnSaisonFroide');
     case 'allieAuContact': return t(neg ? 'codex.c.allieAuContact.non' : 'codex.c.allieAuContact', { tel: humanizeCondition(c.tel, etats, false, cat) });
@@ -792,7 +799,7 @@ export function humanizeOp(o: GameOp | OpAppliquee, cat: Catalogue = catalogueDu
       de: formatDice(o.table ? effectTableDie(o.table.id, cat) : o.die),
       negatifs: o.addNegativeSL ? t('codex.op.jetSurTable.negatifs') : '',
       extra: o.extraRollsPerStep ? t('codex.op.jetSurTable.supplement', { n: o.extraRollsPerStep }) : '',
-    }) + (o.entries ? rangeesLisibles(o, cat) : '') + (o.table && o.memoriser ? t('codex.op.jetSurTable.destinee') : '')
+    }) + (o.table && o.diviseur ? t('codex.op.jetSurTable.diviseur', { n: o.diviseur }) : '') + (o.entries ? rangeesLisibles(o, cat) : '') + (o.table && o.memoriser ? t('codex.op.jetSurTable.destinee') : '')
       + (o.table && o.relance ? t('codex.op.jetSurTable.relance', { rangees: findEffectTableById(o.table.id, cat).entries.filter((r) => r.id !== undefined && o.relance!.rangees.includes(r.id)).map((r) => r.label ?? r.id).join(', '), mod: avecSigne(o.relance.mod) }) : '');
     case 'rollMutation': return t(o.duration === 'permanent' ? 'codex.op.jetDeMutation.permanente' : 'codex.op.jetDeMutation', { table: o.table.id });
     case 'chanceInterdite': return t('codex.op.chanceInterdite') + (o.characteristic ? t('codex.op.chanceInterdite.auxTests', { car: deElide(CHAR_LABELS[o.characteristic]) }) : '') + (o.pourLaProchaineAventure ? t('codex.op.pourLaProchaineAventure') : '');
@@ -1018,7 +1025,7 @@ export function humanizeOp(o: GameOp | OpAppliquee, cat: Catalogue = catalogueDu
     case 'taillerLObjet': return t('codex.op.objetTaille', { taille: SIZE_LABEL[o.pour] });
     case 'poserDesQualites':
       if (o.auChoix) return t(o.auChoix === 'atout' ? 'codex.op.qualite.pose.atoutAuChoix' : 'codex.op.qualite.pose.defautAuChoix');
-      return o.qualites?.length ? t('codex.op.qualite.pose', { qualites: o.qualites.map((q) => qualityRefLabel(q, cat)).join(', ') + cibleLisible(o.cible) }) : t('codex.op.qualite.pose.aCacher');
+      return o.qualites?.length ? t('codex.op.qualite.pose', { qualites: o.qualites.map((q) => qualityRefLabel(q, cat)).join(', ') + cibleLisible(o.cible) }) + (o.jours === undefined ? '' : t('codex.op.qualite.pose.jours', { n: humanizeFormula(o.jours, cat) })) : t('codex.op.qualite.pose.aCacher');
     case 'objetPerdu': return t(`codex.op.objetPerdu.${o.tirage}`, { enc: o.encGarde ?? 0 });
     case 'failliteBancaire': return t('codex.op.failliteBancaire');
     case 'coutDActivite': return t('codex.op.coutDActivite', { activites: activitesVisees(o.activites, cat), n: avecSigne(o.delta) }) + porteeDIntermede(o);

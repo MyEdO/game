@@ -26,7 +26,8 @@ import type { Flow } from '../data/schemas/defs-scenes/effets';
 import { auteurDeLEffet, type OpsCtx } from '../engine/ops';
 import { nomDeSource } from '../engine/faits';
 import type { EntreeDuJournal } from '../engine/journal';
-import { resolveQualities, type ResolvedQuality } from '../engine/qualities/dispatch';
+import { magieDeFicheEndormie, resolveQualities, type ResolvedQuality } from '../engine/qualities/dispatch';
+import { qualiteAgitSur } from '../engine/passifsDObjet';
 import {
   avecLArgument,
   type EffectTrigger,
@@ -132,12 +133,12 @@ export function effectSourcesOf(
   // #4202 ; #2967 ; ADE II 04 l.216
   const qualitesLues = new Set(qualitesDeLArme.map((q) => refKey(q.id, q.instance.arg)));
   for (const it of actor.items ?? []) {
-    if (!isHeld(actor, it)) continue;
-    const d = ficheDObjetPorte(it, resolveTrapping);
+    const d = isHeld(actor, it) && !magieDeFicheEndormie(it) ? ficheDObjetPorte(it, resolveTrapping) : undefined;
     if (d?.effects?.length) out.push({ effects: withSource(d.effects, { kind: 'objet', id: d.id }), cap: 1, key: `item:${it.uid}`, label: d.label });
     if (it.kind === 'armor' && !armureUtilisable(it, cat)) continue;
     const estUneArme = it.kind === 'melee' || it.kind === 'distance';
     for (const q of qualitesEnVigueur(actor, it, cat)) {
+      if (!qualiteAgitSur(actor, it, q)) continue;
       const effects = (q.data?.effects ?? []).filter((e) => !estUneArme || !DECLENCHEURS_DU_COUP.has(e.trigger));
       const cle = refKey(q.id, q.instance.arg);
       if (!effects.length || qualitesLues.has(cle)) continue;

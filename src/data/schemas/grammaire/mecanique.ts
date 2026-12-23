@@ -1158,7 +1158,7 @@ const DECLARATIONS_D_OPS = {
    *  (`arg`) ou TIRÉ (`cible`, une pose par tirage, comme `grantTrait.cible`) ; ou, sous `auChoix`, celle de cette polarité
    *  que le porteur choisit parmi celles d'un ouvrage d'Artisanat (`qualitesDArtisanat`) qu'il n'a pas.
    *  ADE II 04 l.109, l.113, l.118-133, l.150-183 */
-  poserDesQualites: nommerChamps(affinerAvecCatalogues(z.strictObject({ op: z.literal('poserDesQualites'), qualites: listeSansCle(z.array(qualityRefSchema).min(1)).optional(), cible: tirageDeCibleSchema.optional(), auChoix: polariteSchema.optional() })
+  poserDesQualites: nommerChamps(affinerAvecCatalogues(z.strictObject({ op: z.literal('poserDesQualites'), qualites: listeSansCle(z.array(qualityRefSchema).min(1)).optional(), cible: tirageDeCibleSchema.optional(), auChoix: polariteSchema.optional(), jours: formulaSchema.optional() })
     .refine((o) => (o.qualites === undefined) !== (o.auChoix === undefined), { message: 'poserDesQualites : exactement l’une de `qualites` ou `auChoix`.' }), (lire) => {
     const { specAuCatalogue } = lire.specialisations('quality');
     const cat = lire.catalogueLu('quality', 'obsessions.json', 'tables.json');
@@ -1172,7 +1172,7 @@ const DECLARATIONS_D_OPS = {
       const refuse = groupeTirableRefuse(cible, q.id, specAuCatalogue, cat());
       if (refuse) ctx.addIssue({ code: 'custom', path: ['cible'], message: `Qualité « ${q.id} » : la table de Cibles « ${cible.table.id} » tire un Groupe absent de sa source d’arguments (« ${refuse} »…).` });
     };
-  }), { op: { label: "opération" }, qualites: { label: "Qualités posées" }, cible: { label: "Cible tirée" }, auChoix: { label: "Qualité au choix" } }),
+  }), { op: { label: "opération" }, qualites: { label: "Qualités posées" }, cible: { label: "Cible tirée" }, auChoix: { label: "Qualité au choix" }, jours: { label: "durée en jours", texte: { regime: "technique", usage: "formule mécanique résolue par la grammaire" } } }),
   /** `taillerLObjet` — la Taille pour laquelle est fait l'objet en jeu (`OpsCtx.objet`). ADE II 04 l.322-337 */
   taillerLObjet: nommerChamps(z.strictObject({ op: z.literal('taillerLObjet'), pour: sizeCategorySchema }), { op: { label: "opération" }, pour: { label: "Taille" } }),
   /** `payerEnObjets` — paiement en objets du groupe, tout ou rien : `count` unités du trapping `objet` prises dans les
@@ -2026,6 +2026,8 @@ const tableDeTirageReferencee = nommerChamps(affinerAvecCatalogues(z.strictObjec
   extraRollsPerStep: z.number().optional(),
   table: ref('table', undefined, 'tiree'),
   memoriser: enumNomme({ destinee: 'Destinée' }).optional(),
+  /** Le dé tombé se divise, arrondi au supérieur, avant le modificateur. ADE II 04 l.293 */
+  diviseur: z.number().int().min(2).optional(),
   /** Un tirage tombé sur l'une des `rangees` se rejoue une fois, son modificateur augmenté de `mod`. ADE II 04 l.112 */
   relance: nommerChamps(z.strictObject({ rangees: z.array(z.string()).min(1), mod: z.number() }), { rangees: { label: 'rangées relancées', texte: { regime: 'technique' } }, mod: { label: 'modificateur ajouté' } }).optional(),
 }), (lire) => {
@@ -2057,6 +2059,7 @@ const tableDeTirageReferencee = nommerChamps(affinerAvecCatalogues(z.strictObjec
   extraRollsPerStep: { label: 'jets supplémentaires par cran' },
   table: { label: 'table', texte: { regime: 'technique' } },
   memoriser: { label: 'Mémoriser le résultat' },
+  diviseur: { label: 'diviseur du dé' },
   relance: { label: 'relance' },
 });
 
@@ -2373,9 +2376,10 @@ export const CHAMPS_RESERVES: readonly ChampReserve[] = champsDeclares<ChampRese
  *  nommément partout ailleurs. `cibleEnVue` ne se lit qu'au contexte d'une affliction psychologique ; `allieAuContact`
  *  qu'au début du Round, dans les effets de Trait (`onRoundStart`, relevé `releveDeRound`) ; `aBougeOuAgi` qu'à la fin
  *  du tour, dans les effets de Trait (`onTurnEnd`, budget du tour lu par `aBougeOuAgiCeTour`) ; `elanEnJeu` qu'au gain
- *  d'un État, dans les effets de Talent (`onGainCondition`, faits de la pose `FaitsDeLaPose`). LDB 85 l.335 ;
- *  TT 10 l.181 ; CRB 021 l.518 */
-export const CONDITIONS_RESERVEES = ['cibleEnVue', 'allieAuContact', 'aBougeOuAgi', 'elanEnJeu'] as const;
+ *  d'un État, dans les effets de Talent (`onGainCondition`, faits de la pose `FaitsDeLaPose`) ; `astreVisible`,
+ *  `objetIdentifie` et `respectDesExigences` qu'à la magie d'un objet (`conditionDeMagieSchema`). LDB 85 l.335 ;
+ *  TT 10 l.181 ; CRB 021 l.518 ; ADE II 04 l.159-167 */
+export const CONDITIONS_RESERVEES = ['cibleEnVue', 'allieAuContact', 'aBougeOuAgi', 'elanEnJeu', 'astreVisible', 'objetIdentifie', 'respectDesExigences'] as const;
 
 /** La valeur `v` (Flow, Condition, op) porte-t-elle, à quelque profondeur que ce soit, une Condition de `kind` réservé ? */
 export function porteLaCondition(v: unknown, kind: ConditionReservee): boolean {
@@ -2667,6 +2671,21 @@ export const conditionAllieAuContactSchema = nommerChamps(z.strictObject({
 }), { kind: { label: 'type' }, tel: { label: 'tel que' } }, { typeNomme: 'ConditionAllieAuContact' });
 export type ConditionAllieAuContact = Extract<Condition, { kind: 'allieAuContact' }>;
 
+/** Condition réservée `astreVisible` : l'astre, ou celui de l'argument de la Qualité, est visible du porteur. ADE II 04 l.167 */
+export const conditionAstreVisibleSchema = nommerChamps(z.strictObject({
+  kind: z.literal('astreVisible'),
+  astre: ref(ouReserve(idDe('astre', undefined, { nue: true }), ARG_TEMPLATE)),
+}), { kind: { label: 'type' }, astre: { label: 'astre' } }, { typeNomme: 'ConditionAstreVisible' });
+export type ConditionAstreVisible = z.output<typeof conditionAstreVisibleSchema>;
+
+/** Condition réservée `respectDesExigences` : le porteur respecte les exigences du dieu depuis `jours` jours. ADE II 04 l.159 */
+export const conditionRespectDesExigencesSchema = nommerChamps(z.strictObject({
+  kind: z.literal('respectDesExigences'),
+  dieu: ref(ouReserve(idDe('god', undefined, { nue: true }), ARG_TEMPLATE)),
+  jours: z.number().int().positive(),
+}), { kind: { label: 'type' }, dieu: { label: 'dieu' }, jours: { label: 'jours consécutifs' } }, { typeNomme: 'ConditionRespectDesExigences' });
+export type ConditionRespectDesExigences = z.output<typeof conditionRespectDesExigencesSchema>;
+
 /** Les branches de Condition composent leurs opérandes et un renvoi vers la même algèbre. */
 function branchesDeCondition<R>(renvoi: z.ZodType<R>, admises: readonly ConditionReservee[]) {
   const reservee = <T extends z.ZodType>(kind: ConditionReservee, branche: T) => {
@@ -2731,6 +2750,10 @@ function branchesDeCondition<R>(renvoi: z.ZodType<R>, admises: readonly Conditio
     variante('Engagé avec un ennemi', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('engaged') }), { kind: { label: "type"  } }), 'conditionDe', 'condition.engaged')),
     variante('A bougé ou agi ce tour', reservee('aBougeOuAgi', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('aBougeOuAgi') }), { kind: { label: "type"  } }), 'conditionDe', 'condition.aBougeOuAgi'))),
     variante('Le Momentum en jeu à la pose de l’État', reservee('elanEnJeu', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('elanEnJeu') }), { kind: { label: "type"  } }), 'conditionDe', 'condition.elanEnJeu'))),
+    variante('Astre visible de l’objet', reservee('astreVisible', conditionAstreVisibleSchema)),
+    // ADE II 04 l.161
+    variante('Objet identifié par un porteur qui parle', reservee('objetIdentifie', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('objetIdentifie') }), { kind: { label: "type" } }), 'conditionDe', 'condition.objetIdentifie'))),
+    variante('Exigences d’un dieu respectées', reservee('respectDesExigences', conditionRespectDesExigencesSchema)),
     // EDOC 08 l.50, l.92
     variante('Étape de voyage en saison froide', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('etapeEnSaisonFroide') }), { kind: { label: "type"  } }), 'conditionDe', 'condition.etapeEnSaisonFroide')),
     variante('Hors de son terrain', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('horsDeSonTerrain') }), { kind: { label: "type"  } }), 'conditionDe', 'condition.horsDeSonTerrain')),
@@ -2837,6 +2860,10 @@ function conditionDe(regimes: RegimesDeCondition): z.ZodType<Condition> {
 
 /** L'algèbre `Condition` de la famille FERMÉE : aucune Condition réservée. */
 export const conditionSchema: z.ZodType<ConditionDans<never>> = conditionDe({});
+
+/** La Condition sous laquelle la magie d'un objet s'éveille (`qualities.json`, `magieSi`), jugée sur l'objet et son porteur
+ *  par `synchroniserLaMagieDesObjets`. ADE II 04 l.159-167 */
+export const conditionDeMagieSchema = conditionDe({ 'condition.astreVisible': 'admis', 'condition.objetIdentifie': 'admis', 'condition.respectDesExigences': 'admis' });
 
 /** La capacité Chef de guerre d'un Talent, sous l'une de ses deux formes : un allié qu'il a commandé résiste à la
  *  Psychologie `resiste` par la valeur de Commandement du porteur, tant que le porteur vérifie `valideSi` (CRB 021 l.720) ;

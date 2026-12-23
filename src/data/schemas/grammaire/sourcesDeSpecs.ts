@@ -64,7 +64,7 @@ export const SOURCES_DE_SPECS = {
   weaponsRanged: { univers: 'trappings.json?categorie=distance', libelle: LIBELLE_AU_LABEL },
   exposureLevels: { univers: 'vocabulaire:expositions', libelle: { vocabulaire: 'expositions' } },
   difficulties: { univers: 'vocabulaire:difficultes', libelle: { vocabulaire: 'difficultes' } },
-  astres: { univers: 'vocabulaire:astres', libelle: { vocabulaire: 'astres' } },
+  astres: { univers: 'astres.json', libelle: LIBELLE_AU_LABEL },
   potions: { univers: 'trappings.json?difficulteDesIngredients', libelle: LIBELLE_AU_LABEL },
   remedes: { univers: 'symptoms.json?groupeDeRemede', libelle: LIBELLE_AU_LABEL },
   poisons: { univers: 'trappings.json', libelle: LIBELLE_AU_LABEL },

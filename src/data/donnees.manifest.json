@@ -200,6 +200,12 @@
         },
         {
           "files": [
+            "astres.json"
+          ],
+          "desc": "Astres (`deNuit`) d'où un objet magique tire sa puissance ; désignés par `ref('astre')` et la source de spécialisations `astres`"
+        },
+        {
+          "files": [
             "weaponGroups.json"
           ],
           "desc": "Groupes d'armes (Base, Escrime, Parade…)"

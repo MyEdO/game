@@ -45,3 +45,15 @@ export const clauseDuGroupeDe = <C,>(capacites: z.ZodType<C>) => structureDuDoma
   confere: { label: 'Qualités conférées' },
   retire: { label: 'Qualités retirées' },
 }), 'clauseDuGroupeDe', 'clause', { capabilities: capacites }), admission('ce qu’une Qualité donne selon le Groupe de l’objet : seule `qualities.json` le déclare'));
+
+/** À qui un effet de la Qualité s'applique : à qui a l'objet, au fourreau ou au sac compris, ou à qui s'en sert. ADE II 04 l.212 */
+export const roleDuPorteurSchema = enumNomme({ porteur: 'Porteur', utilisateur: 'Utilisateur' });
+
+/** Ce que l'objet prend chaque matin à son porteur pour que sa magie persiste. ADE II 04 l.172 */
+export const entretienDObjetSchema = structureDuDomaine(nommerChamps(z.strictObject({
+  blessures: z.number().int().positive(),
+  reprise: z.number().int().positive(),
+}), {
+  blessures: { label: 'Blessures par matin' },
+  reprise: { label: 'Blessures pour réactiver', hint: 'Ce qu’il en coûte le matin où l’objet dormait, la veille non servie' },
+}), { raison: 'l’entretien quotidien d’un objet : seule une Qualité le déclare', ticket: 738 });

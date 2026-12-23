@@ -8,7 +8,7 @@ import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { refKey } from './careerSlots';
 import type { OpPassive } from './ops';
 import { qualitesEnVigueur } from './pieceDArmure';
-import { passifsDeLInstance } from './qualities/dispatch';
+import { passifsDeLaFiche, passifsDeLInstance, type ResolvedQuality } from './qualities/dispatch';
 import type { EffectSource, ItemInstance } from './types';
 import { isHeld } from './weaponLoad';
 
@@ -28,14 +28,21 @@ export interface PassifsDObjet {
 /** Les passifs de fiche des objets portés ou tenus de `c`, un par objet du catalogue, leurs gabarits lus sur sa
  *  spécialisation. ADE II 04 l.468 */
 export const passifsDeFicheDesObjets = (c: PorteurDObjets): PassifsDObjet[] =>
-  (c.items ?? []).flatMap((objet) => (objet.trappingId && objet.passive?.length && isHeld(c, objet)
-    ? [{ objet, src: { kind: 'objet' as const, id: objet.trappingId }, ops: objet.spec === undefined ? objet.passive : passifsDeLInstance(objet.passive, { arg: objet.spec }) }] : []));
+  (c.items ?? []).flatMap((objet) => {
+    const ops = passifsDeLaFiche(objet);
+    return objet.trappingId && ops.length && isHeld(c, objet)
+      ? [{ objet, src: { kind: 'objet' as const, id: objet.trappingId }, ops: objet.spec === undefined ? ops : passifsDeLInstance(ops, { arg: objet.spec }) }] : [];
+  });
 
-/** Les passifs des Qualités des objets portés ou tenus de `c`, chaque Qualité une fois par argument. LDB 60 l.54 ;
+/** La Qualité `q` de l'objet `it` agit-elle sur `c` : à qui l'a, au fourreau ou au sac compris (`agit: 'porteur'`), sinon
+ *  à qui le porte ou le tient (`isHeld`). ADE II 04 l.171, l.212 */
+export const qualiteAgitSur = (c: PorteurDObjets, it: ItemInstance, q: ResolvedQuality): boolean => q.data?.agit === 'porteur' || isHeld(c, it);
+
+/** Les passifs des Qualités des objets de `c` qui agissent sur lui (`qualiteAgitSur`), chaque Qualité une fois par argument. LDB 60 l.54 ;
  *  CRB 084 l.47 ; ADE II 04 l.216 */
 export function passifsDesQualitesPortees(c: PorteurDObjets, cat: Catalogue = catalogueDuProcessus()): PassifsDObjet[] {
   const vues = new Set<string>();
-  return (c.items ?? []).filter((it) => isHeld(c, it)).flatMap((objet) => qualitesEnVigueur(c, objet, cat).flatMap((q) => {
+  return (c.items ?? []).flatMap((objet) => qualitesEnVigueur(c, objet, cat).filter((q) => qualiteAgitSur(c, objet, q)).flatMap((q) => {
     const cle = refKey(q.id, q.instance.arg);
     if (vues.has(cle)) return [];
     vues.add(cle);

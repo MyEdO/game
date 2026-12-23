@@ -2014,6 +2014,8 @@ export type CascadeActorCounter = 'sinPoints';
  */
 export interface CascadeDeTirage {
   mod?: number;
+  /** Le dé tombé se divise par lui, arrondi au supérieur, avant `mod` (`deDivise`). ADE II 04 l.293 */
+  diviseur?: number;
   forcedRoll?: number;
   /** Modificateur VIVANT : `factor` × le COMPTEUR `counter` de l'ACTEUR de l'étape, lu à l'instant du
    *  TIRAGE et versé dans `mod` par `liveTableDecl` (le seul site qui compose une déclaration).

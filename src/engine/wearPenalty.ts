@@ -7,7 +7,7 @@
 import { Combatant } from './types';
 import type { OpPassive, PassiveMod } from './ops';
 import type { CodexTarget } from './ruleRefs';
-import { resolveQualities } from './qualities/dispatch';
+import { passifsDeLaFiche, resolveQualities } from './qualities/dispatch';
 import { isWearable, type GabaritDObjet } from './items';
 import { ligneDeRegle, refDeRegle } from './reglesChiffrees';
 import { possessionASaTaille } from './size';
@@ -84,7 +84,7 @@ export const porteHorsDeSaTaille = (c: Pick<Combatant, 'items' | 'size'>, cat: C
 /** Les Compétences que servent les outils tenus par `c` hors de sa Taille : celles que leur passif modifie. */
 function competencesDesOutilsHorsDeSaTaille(c: Pick<Combatant, 'items' | 'size' | 'weapons'>, cat: Catalogue): CompetenceVisee[] {
   const ids = (c.items ?? []).filter((i) => isHeld(c, i) && !possessionASaTaille(i.sizeFor, c.size))
-    .flatMap((i) => (i.passive ?? []).flatMap((op) => ((op.op === 'skillMod' || op.op === 'skillDRBonus') && 'skill' in op && op.skill ? [op.skill.id] : [])));
+    .flatMap((i) => passifsDeLaFiche(i).flatMap((op) => ((op.op === 'skillMod' || op.op === 'skillDRBonus') && 'skill' in op && op.skill ? [op.skill.id] : [])));
   return [...new Set(ids)].flatMap((id) => { const s = entreeDe('skills', id, cat); return s ? [{ id: s.id }] : []; });
 }
 

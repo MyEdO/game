@@ -1,7 +1,7 @@
 /**
  * LES GESTES D'UN OBJET (#3328) — ce qu'un porteur peut faire d'un de ses objets depuis sa fiche, chaque geste écrit en
  * verbe du noyau, et ce qui le ferme maintenant : le porter (`equiperLObjet`), le tenir dans une main du set désigné ou actif
- * (`garnirLaPanoplie`), le ranger dans un contenant ou l'en sortir (`rangerLObjet`), y verser une dose de poison (`verserLaDose`), le donner à un porteur à ses côtés
+ * (`garnirLaPanoplie`), le ranger dans un contenant ou l'en sortir (`rangerLObjet`), y verser une dose de poison (`verserLaDose`), le nourrir chaque matin (`nourrirLObjet`), le donner à un porteur à ses côtés
  * (`transmettreLObjet`), le poser au sol (`poserLObjet`), l'utiliser (`utiliserLObjet`), l'évaluer ou le détecter (`evaluerLObjet`). Chaque refus est le verdict
  * que le verbe applique. Lecteur PUR, lu par la fiche de personnage et par les
  * hôtes du noyau (`hote/ecran.ts`). Prendre un set d'armes (`prendreLaPanoplie`) s'offre par `gesteDeLaPanoplie`.
@@ -18,6 +18,7 @@ import { carriersColocated } from '../engine/cargo';
 import { resolveCarrier, porteurLocalise, type Carrier } from './monde/carrier';
 import { refusDInventaire } from './verrousDeFiche';
 import { dosesAVerser, refusDePorter, refusDeVerser, refusEmplacementDeMain } from './partyFlow';
+import { entretienDeLObjet } from '../engine/magieDesObjets';
 import { refusDeConsommer } from './consumableFlow';
 import { refusDEvaluation } from './merchantFlow';
 import { dayIndex } from '../engine/clock';
@@ -45,6 +46,8 @@ export interface GestesDeLObjet {
   ranger: GesteAChoix<ItemInstance> | null;
   /** Un solvant d'un héros qui attend son poison (`attendUnPoison`) : chacune des doses qu'il porte (`dosesAVerser`). ZI 13 l.548 */
   verser: GesteAChoix<ItemInstance> | null;
+  /** Un objet d'un héros qui prend des Blessures chaque matin (`entretienDeLObjet`) : s'il est nourri. ADE II 04 l.172 */
+  nourrir: (GesteFermable & { nourri: boolean }) | null;
   /** Un objet rangé dans un contenant. */
   sortir: GesteFermable | null;
   /** Chacun des autres porteurs à ses côtés (`carriersColocated`) : héros hors scène (`herosHorsScene`), possessions intactes. */
@@ -96,6 +99,7 @@ export function gestesDeLObjet(
     mains: set ? { set: set.id, main: main('main'), secondaire: main('secondaire') } : null,
     ranger: contenants.length ? { refus: verrou, choix: contenants.map((c) => ({ cible: c, libelle: itemLabel(c, cat), geste: { verbe: 'rangerLObjet', args: [uid, c.uid] } })) } : null,
     verser: hero && attendUnPoison(it, resoudre) ? { refus: verrou ?? refusDeVerser(hero, it, undefined, resoudre), choix: dosesAVerser(hero, it, resoudre).map((d) => ({ cible: d, libelle: itemLabel(d, cat), geste: { verbe: 'verserLaDose', args: [uid, d.uid] } })) } : null,
+    nourrir: hero && it.identified !== false && entretienDeLObjet(it, cat) ? { ...sur('nourrirLObjet', [uid, !it.aNourrir]), nourri: it.aNourrir === true } : null,
     sortir: it.inside ? sur('rangerLObjet', [uid, null]) : null,
     donner: porteurs.length ? { refus: verrou, choix: porteurs.map((c) => ({ cible: c, libelle: nomDuPorteur(c, cat), geste: { verbe: 'transmettreLObjet', args: [uid, c.kind === 'heros' ? c.hero.id : c.possession.uid] } })) } : null,
     poser: { geste: { verbe: 'poserLObjet', args: [uid] }, refus: refusDePoser(s, uid) },

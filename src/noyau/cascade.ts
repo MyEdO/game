@@ -32,7 +32,7 @@ import { testeDeLaCle } from '../engine/skills';
 import type { IdDeVoie } from './designations';
 import { sommeDesModificateursDR, type Combatant, type Difficulty } from '../engine/types';
 import { roll, d100, formatDice, totalDuDe, type RNG, type DiceSpec } from '../engine/dice';
-import { findTableEntry, type DeDeTable } from '../engine/tables';
+import { deDivise, findTableEntry, type DeDeTable } from '../engine/tables';
 import type {
   CascadeStep,
   CascadeRollStep,
@@ -395,7 +395,7 @@ export function plageNaturelle(spec: DiceSpec): { min: number; max: number } {
  * résolveur moteur), sinon `n` dés de `sides` faces sont totalisés. Deux jets dont l'un se garde passent par la
  * porte de garde (`rollSeam.gardeDeDeuxJets`), jamais par ce geste.
  *
- * Le TOTAL est `totalDuDe(spec, naturel) + mod` : c'est lui que la conséquence consomme (dé nu) ou que le
+ * Le TOTAL est `totalDuDe(spec, naturel)`, divisé (`deDivise`), `+ mod` : c'est lui que la conséquence consomme (dé nu) ou que le
  * lookup lit (table, où il est le dé EFFECTIF). `modPerActor` a déjà été versé dans `mod` par le site
  * unique de composition (`declVivante`). PUR (RNG injecté), aucun concept de domaine.
  */
@@ -407,7 +407,7 @@ export function roulerDe(decl: CascadeDeTirage, spec: DiceSpec, rng: RNG): Casca
     throw new Error(`roulerDe : dés non tirables (${spec.n}d${spec.sides}) — aucun dé à jeter.`);
   }
   const natural = decl.forcedRoll ?? roll(spec.n, spec.sides, rng);
-  return { roll: natural, total: totalDuDe(spec, natural) + (decl.mod ?? 0) };
+  return { roll: natural, total: deDivise(totalDuDe(spec, natural), decl.diviseur) + (decl.mod ?? 0) };
 }
 
 /** Ramène une SAISIE libre aux naturels que CE tirage peut sortir — borne PARTAGÉE de la pose d'un dé
@@ -1074,10 +1074,14 @@ export function tableStepNaturalRange(decl: CascadeTableDecl, cat: Catalogue = c
 export function naturalRollForTableRow(decl: CascadeTableDecl, row: TableStepRow, cat: Catalogue = catalogueDuProcessus()): number | null {
   const mod = decl.mod ?? 0;
   const plage = tableStepNaturalRange(decl, cat);
-  const lo = Math.max(plage.min, row.min - mod);
-  const hi = Math.min(plage.max, row.max - mod);
+  const { min, max } = naturelsDuTotal(decl, row.min - mod, row.max - mod);
+  const lo = Math.max(plage.min, min);
+  const hi = Math.min(plage.max, max);
   return lo <= hi ? lo : null;
 }
+
+/** Les dés qui, divisés (`deDivise`), tombent de `min` à `max`. ADE II 04 l.293 */
+const naturelsDuTotal = ({ diviseur = 1 }: CascadeDeTirage, min: number, max: number) => ({ min: (min - 1) * diviseur + 1, max: max * diviseur });
 
 /** Ramène une SAISIE libre aux naturels que CETTE table peut résoudre (faces du dé ∩ plage couverte,
  *  `mod` compris) — sans quoi une saisie extrême sous `mod` sortirait de la plage et ferait lever
@@ -1086,8 +1090,9 @@ function clampTableNatural(decl: CascadeTableDecl, roll: number, cat: Catalogue)
   const def = tableDuTirage(decl, cat);
   const mod = decl.mod ?? 0;
   const plage = plageNaturelle(def.die);
-  const lo = Math.max(plage.min, def.rows[0].min - mod);
-  const hi = Math.min(plage.max, def.rows[def.rows.length - 1].max - mod);
+  const { min, max } = naturelsDuTotal(decl, def.rows[0].min - mod, def.rows[def.rows.length - 1].max - mod);
+  const lo = Math.max(plage.min, min);
+  const hi = Math.min(plage.max, max);
   return Math.min(Math.max(Math.floor(roll), lo), hi);
 }
 

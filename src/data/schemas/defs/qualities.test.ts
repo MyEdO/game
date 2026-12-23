@@ -71,6 +71,7 @@ describe('l’argument d’une Qualité (ADE II 04 l.118-133, l.167, #738)', () 
   const avec = (...groupes: string[]) => catalogueDeTest({
     'books.json': [SUPPLEMENT],
     'groups.json': [{ id: 'nain', type: 'groups', label: 'Nain' }],
+    'astres.json': [{ id: 'lune-738', type: 'astres', label: 'Lune', source: { book: SUPPLEMENT.id, page: 1 }, deNuit: true }] as never,
     'qualities.json': [q('nue-738'), q('tueuse-738', { specsSource: 'ciblesPsy' }), q('astrale-738', { specsSource: 'astres' })] as never,
     'tables.json': [tableau(...groupes)] as never,
   });
@@ -80,9 +81,15 @@ describe('l’argument d’une Qualité (ADE II 04 l.118-133, l.167, #738)', () 
   };
   it.each([
     ['tueuse-738', 'nain', []], ['tueuse-738', 'inconnu-738', ['arg']], ['nue-738', 'nain', ['arg']],
-    ['astrale-738', 'morrslieb', []], ['astrale-738', 'nain', ['arg']],
+    ['astrale-738', 'lune-738', []], ['astrale-738', 'nain', ['arg']],
   ])('« %s (%s) » : %j', (id, arg, refus) => {
     expect(juge(qualityRefSchema, { id, arg })).toEqual(refus);
+  });
+  it('sa magie s’éveille sous l’astre de son argument, et sa Condition ne se lit nulle part ailleurs', () => {
+    const magieSi = { kind: 'astreVisible', astre: { id: '$arg' } };
+    expect(juge(schema, [q('sans-source-738', { magieSi })])).toEqual(['0.specsSource']);
+    expect(juge(schema, [q('avec-source-738', { magieSi, specsSource: 'astres' })])).toEqual([]);
+    expect(juge(schema, [q('ailleurs-738', { effects: [{ trigger: 'onHit', on: 'victime', flow: { kind: 'si', condition: { kind: 'objetIdentifie' }, alors: { kind: 'sequence', etapes: [] } } }] })])).not.toEqual([]);
   });
   it('un effet qui lit l’argument exige sa source', () => {
     const lit = { passive: [{ op: 'suppressSymptom', symptom: { id: '$arg' } }] };

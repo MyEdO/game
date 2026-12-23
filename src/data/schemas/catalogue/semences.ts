@@ -22,6 +22,10 @@ export const marqueSemee = (cat: Catalogue) =>
 export const sorteAQuotaSemee = (cat: Catalogue) => collectionDuCatalogue('lieuxServices', cat).find((s) => s.quotaParNiveau)?.id;
 /** La croissance d'une Condition `croissance` neuve. */
 export const croissanceSemee = (cat: Catalogue) => collectionDuCatalogue('croissances', cat)[0]?.id;
+/** L'astre d'une Condition `astreVisible` neuve. */
+export const astreSeme = (cat: Catalogue) => collectionDuCatalogue('astres', cat)[0]?.id;
+/** Le dieu d'une Condition `respectDesExigences` neuve. */
+export const dieuSeme = (cat: Catalogue) => collectionDuCatalogue('gods', cat)[0]?.id;
 /** La règle optionnelle d'une Condition `regle` neuve. */
 export const regleSemee = (cat: Catalogue) => collectionDuCatalogue('reglesOptionnelles', cat)[0];
 /** La marchandise d'une op `apporterDuFret` neuve. */

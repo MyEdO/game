@@ -132,6 +132,7 @@ import { compteOuvert, compterLaDepense, coutDUnJour, trainDeVieCompte } from '.
 import { garanti } from '../lib/garanti';
 import type { EntreeDuJournal } from '../engine/journal';
 import { aDessouler } from '../engine/drunkenness';
+import { nourrirLesObjets } from '../engine/magieDesObjets';
 
 /** Un membre de la réserve soumis à l'entretien et ce que lui sert chacun de ses logements ; `membre` se relit après une
  *  note impayée (`sejourClos`). */
@@ -153,7 +154,8 @@ function lignesDEntretien(entrees: readonly EntreeDuJournal[], actorId?: string)
  *  Appelée par la COUTURE du temps (`purgeSurAvanceDHorloge`, tirée par `avancerLHorloge`) ET par
  *  l'entretien quotidien ; couvre le groupe, les réservistes suivis (MyEdO/game#5302), les bêtes qui le suivent
  *  (`betesHorsRencontre`, #6159) ET les combattants d'une bataille en cours (copies de spawn).
- *  `ecoulees`, les minutes de l'avance, disent le jour franchi (`rendreLePremierDegat`).
+ *  `ecoulees`, les minutes de l'avance, disent le jour franchi (`rendreLePremierDegat`) et les matins passés
+ *  (`nourrirLesObjets`).
  *  RENVOIE les dissipations (reprises dans le rapport du jour au franchissement). */
 export function purgeClockEffects(get: Get, set: Set, ecoulees = 0): LigneDEntretien[] {
   const { gameTime: now } = get();
@@ -169,7 +171,10 @@ export function purgeClockEffects(get: Get, set: Set, ecoulees = 0): LigneDEntre
     const purge = purgerLHorlogeDuPorteur(get, set, h, now);
     expiredLog.push(...lignesDEntretien(purge.lignes, h.id));
     const rendu = nouveauJour && rendreLePremierDegat(h);
-    mute ||= purge.mute || rendu;
+    const matin: EntreeDuJournal[] = [];
+    const nourri = nourrirLesObjets(h, now - ecoulees, now, matin, get().catalogue);
+    expiredLog.push(...lignesDEntretien(matin, h.id));
+    mute ||= purge.mute || rendu || nourri;
   }
   if (expiredLog.length || mute) {
     set({ party: [...get().party], compagnies: ecrireActeur(get(), reserve.map((h) => h.id), (h) => h).compagnies, possessions: possessionsDesBetesTouchees(get()) });

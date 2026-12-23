@@ -256,6 +256,8 @@ export interface ActionsDuNoyau extends VerbesDeJet, VerbeDeReglage, VerbeDeChoi
   rangerLObjet: (uid: IdDObjet, containerUid: IdDObjet | null) => void;
   /** Verse dans le solvant `uid` d'un héros une dose de son poison `doseUid`, dont il devient l'antidote. ZI 13 l.548 */
   verserLaDose: (uid: IdDObjet, doseUid: IdDObjet) => void;
+  /** Nourrit chaque matin (`nourrir`), ou non, l'objet `uid` d'un héros ; rejoué, il ne change rien. ADE II 04 l.172 */
+  nourrirLObjet: (uid: IdDObjet, nourrir: boolean) => void;
   creerLaPanoplie: (membreId: IdDeMembre) => void;
   supprimerLaPanoplie: (membreId: IdDeMembre, loadoutId: IdDePanoplie) => void;
   garnirLaPanoplie: (membreId: IdDeMembre, loadoutId: IdDePanoplie, slot: Main, uid: IdDObjet | null) => void;

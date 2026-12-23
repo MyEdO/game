@@ -7,7 +7,7 @@ import { LIEU_NEUF } from '../grammaire/lieu';
 import { actorRefSchema, partyWhoSchema, startleCauseSchema, type Condition } from '../grammaire/mecanique';
 import { armeAdverseSchema, hitLocationSchema, marqueurDeGroupeSchema } from '../grammaire/valeurs';
 import type { Catalogue, EntreeDuDataset } from './catalogue';
-import { actionSemee, classeSemee, croissanceSemee, factionSemee, objetSeme, regleSemee, sorteSemee } from './semences';
+import { actionSemee, astreSeme, classeSemee, croissanceSemee, dieuSeme, factionSemee, objetSeme, regleSemee, sorteSemee } from './semences';
 
 /** La Condition « Toujours » : l'absence de condition d'un `when`. */
 export const CONDITION_TOUJOURS: Condition = { kind: 'always' };
@@ -50,6 +50,17 @@ export function recastSousCatalogue(cond: Condition, kind: Condition['kind'], ca
     case 'engaged': return { kind: 'engaged' };
     case 'aBougeOuAgi': return { kind: 'aBougeOuAgi' };
     case 'elanEnJeu': return { kind: 'elanEnJeu' };
+    case 'astreVisible': {
+      if (cond.kind === kind) return cond;
+      const id = astreSeme(cat);
+      return id === undefined ? undefined : { kind, astre: { id } };
+    }
+    case 'objetIdentifie': return { kind };
+    case 'respectDesExigences': {
+      if (cond.kind === kind) return cond;
+      const id = dieuSeme(cat);
+      return id === undefined ? undefined : { kind, dieu: { id }, jours: 1 };
+    }
     case 'horsDeSonTerrain': return { kind: 'horsDeSonTerrain' };
     case 'etapeEnSaisonFroide': return { kind: 'etapeEnSaisonFroide' };
     case 'allieAuContact': return cond.kind === 'allieAuContact' ? cond : { kind: 'allieAuContact', tel: CONDITION_TOUJOURS };

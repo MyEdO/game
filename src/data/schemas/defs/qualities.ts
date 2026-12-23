@@ -5,7 +5,7 @@ import { qualityRefSchema } from '../grammaire/reference';
 /** LDB 62-63 ; AA ; MDG */
 import { z } from 'zod';
 import { document } from '../grammaire/document';
-import { passifsDe, triggeredEffectSchema } from '../grammaire/mecanique';
+import { conditionDeMagieSchema, passifsDe, triggeredEffectSchema } from '../grammaire/mecanique';
 import { ARG_TEMPLATE, litLArgumentDeLInstance } from '../../../engine/flowCore';
 import {
   enumNomme,
@@ -13,7 +13,7 @@ import {
   sangleDeBouclierSchema,
   specsSourceSchema,
 } from '../grammaire/valeurs';
-import { clauseDuGroupeDe, protectriceMajoreeSchema, sauvegardeDObjetSchema } from '../grammaire/objetMagique';
+import { clauseDuGroupeDe, entretienDObjetSchema, protectriceMajoreeSchema, roleDuPorteurSchema, sauvegardeDObjetSchema } from '../grammaire/objetMagique';
 import { affinerAvecCatalogues, refs } from '../grammaire/ref';
 import { entreeDe } from '../catalogue/catalogue';
 
@@ -197,6 +197,12 @@ const doc = document(
     groupesExclus: refs('weaponGroup', { min: 1 }).optional(),
     /** ADE II 04 l.371 */
     exclut: refs('quality', { min: 1 }).optional(),
+    /** Lu par `passifsDesQualitesPortees` et `effectSourcesOf` ; absent, l'objet est porté ou tenu. ADE II 04 l.171, l.212 */
+    agit: roleDuPorteurSchema.optional(),
+    /** La magie de l'objet ne s'éveille que sous cette Condition (`synchroniserLaMagieDesObjets`). ADE II 04 l.159-161, l.167 */
+    magieSi: conditionDeMagieSchema.optional(),
+    /** ADE II 04 l.172 */
+    entretien: entretienDObjetSchema.optional(),
   },
   {
     polarite: { label: 'Polarité', hint: 'Atout ou Défaut' },
@@ -215,6 +221,9 @@ const doc = document(
     selonLeGroupe: { label: 'Selon le Groupe de l’objet', hint: 'Ce que la Qualité ajoute ou retire à un objet de ces Groupes' },
     groupesExclus: { label: 'Groupes exclus', hint: 'Un objet de ces Groupes ne peut pas recevoir la Qualité' },
     exclut: { label: 'Qualités exclues', hint: 'Un objet qui en a une ne peut pas recevoir la Qualité' },
+    agit: { label: 'Agit sur', hint: 'Porteur : l’objet au fourreau ou au sac compris ; utilisateur ou vide : l’objet porté ou tenu' },
+    magieSi: { label: 'Magie éveillée si', hint: 'Sans elle, la magie de l’objet dort' },
+    entretien: { label: 'Entretien', hint: 'Ce que l’objet prend chaque matin pour que sa magie persiste' },
   },
   {
     codex: { keys: ['qualities'] },
@@ -234,7 +243,7 @@ const doc = document(
           };
           if (!v.indice && litLIndiceDeLInstance([v.effects, variants]))
             ctx.addIssue({ code: 'custom', path: ['indice'], message: `Qualité « ${v.id} » : un effet lit l’Indice de l’instance (${INDICE_TEMPLATE}) ; la Qualité déclare son « indice ».` });
-          if (!v.specsSource && litLArgumentDeLInstance([v.effects, v.passive, variants]))
+          if (!v.specsSource && litLArgumentDeLInstance([v.effects, v.passive, v.magieSi, variants]))
             ctx.addIssue({ code: 'custom', path: ['specsSource'], message: `Qualité « ${v.id} » : un effet lit l’argument de l’instance (${ARG_TEMPLATE}) ; la Qualité déclare sa « specsSource ».` });
           if (v.artefacts && !capabilities?.objetMagique)
             ctx.addIssue({ code: 'custom', path: ['artefacts'], message: `Qualité « ${v.id} » : seule une capacité magique (« objetMagique ») nomme des genres d’artefact.` });

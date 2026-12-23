@@ -211,7 +211,7 @@ import { effectTableDie, findEffectTableById, rangeesNommees } from '../data/sch
 import { idDObjet, qualitesDArtisanat } from '../data/schemas/catalogue/objets';
 import { findTableEntry } from '../engine/tables';
 import { AVAILABILITIES, ETAPES_D_INVENTION, type Combatant, type Difficulty, type ItemInstance, type SkillInstance } from '../engine/types';
-import { resolveQualities } from '../engine/qualities/dispatch';
+import { qualitesDeLObjet } from '../engine/qualities/dispatch';
 import type { PendingBase } from './rollFlowFactory';
 import { cleDeProgression, modeleDe } from '../engine/modeleDeProgression';
 import { applyHealWounds } from '../engine/healing';
@@ -1522,7 +1522,7 @@ function runActivityResolver(get: Get, set: Set, resolver: ActivityResolver, pa:
 /** Les ids de `count` Particularités du catalogue (sous-type `particularite`) que `item` ne porte pas, tirés au hasard.
  *  ADE II 04 l.51-52 */
 function falseQualities(item: ItemInstance, count: number, cat: Catalogue): string[] {
-  const have = new Set(resolveQualities(item, cat).map((r) => r.id)); // qualités RÉELLEMENT portées (propres + de FAMILLE), par id
+  const have = new Set(qualitesDeLObjet(item, cat).map((r) => r.id)); // qualités RÉELLEMENT portées (propres + de FAMILLE), par id
   const pool = collectionDuCatalogue('qualities', cat)
     .filter((q) => q.subType === 'particularite' && !have.has(q.id))
     .map((q) => q.id);

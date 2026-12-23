@@ -406,6 +406,8 @@ const NOMMES = [
   'poussiere-de-course|elan-de-charge|glissade',
   // `deitySkillPickSchema` (#1653) : les Compétences du dieu que frappe `deitySkillMod`, dialecte miscast compris.
   'all|random',
+  // `roleDuPorteurSchema` (#738) : à qui un effet d'une Qualité s'applique (`qualities.agit`). ADE II 04 l.212
+  'porteur|utilisateur',
   // `faceDAreteSchema` (#700) : la face d'une arête d'où se découvre une porte secrète (`WallSeg.secret.face`).
   'porteuse|voisine|les-deux',
   // `specsSourceDObjetSchema` : le registre que désigne la spécialisation d'un objet (`trappings.specsSource`). VDM 12 l.364 ; ADE II 04 l.468

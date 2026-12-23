@@ -2964,7 +2964,15 @@
       "page": 56,
       "note": "ADE II 04 l.159"
     },
-    "specsSource": "cultBlessings"
+    "specsSource": "cultBlessings",
+    "maison": "Un héros voué au dieu compte ses jours depuis son dernier Péché ; un autre, depuis qu’il a l’objet : le jeu ne vérifie pas les exigences d’un dieu qui n’est pas le sien (ADE II 04 l.159).",
+    "magieSi": {
+      "kind": "respectDesExigences",
+      "dieu": {
+        "id": "$arg"
+      },
+      "jours": 32
+    }
   },
   {
     "id": "runes-naines",
@@ -2990,7 +2998,9 @@
       "book": "archives-de-l-empire-2",
       "page": 56,
       "note": "ADE II 04 l.160"
-    }
+    },
+    "maison": "« Porter » l’objet, au sac comme au fourreau, suffit à subir l’effet : le livre ne le dit que du Phare des Vents (ADE II 04 l.171), les Particularités qui parlent du porteur suivent (ADE II 04 l.212).",
+    "agit": "porteur"
   },
   {
     "id": "mot-de-commande",
@@ -3016,6 +3026,10 @@
       "book": "archives-de-l-empire-2",
       "page": 56,
       "note": "ADE II 04 l.161"
+    },
+    "maison": "Le mot se connaît dès que l’objet est identifié, et son porteur le prononce s’il peut parler (ADE II 04 l.161).",
+    "magieSi": {
+      "kind": "objetIdentifie"
     }
   },
   {
@@ -3094,7 +3108,9 @@
       "book": "archives-de-l-empire-2",
       "page": 56,
       "note": "ADE II 04 l.164"
-    }
+    },
+    "maison": "« Porter » l’objet, au sac comme au fourreau, suffit à subir l’effet : le livre ne le dit que du Phare des Vents (ADE II 04 l.171), les Particularités qui parlent du porteur suivent (ADE II 04 l.212).",
+    "agit": "porteur"
   },
   {
     "id": "poussiere-de-malepierre",
@@ -3120,7 +3136,9 @@
       "book": "archives-de-l-empire-2",
       "page": 56,
       "note": "ADE II 04 l.166"
-    }
+    },
+    "maison": "« Porter » l’objet, au sac comme au fourreau, suffit à subir l’effet : le livre ne le dit que du Phare des Vents (ADE II 04 l.171), les Particularités qui parlent du porteur suivent (ADE II 04 l.212).",
+    "agit": "porteur"
   },
   {
     "id": "puissance-d-un-astre",
@@ -3147,7 +3165,13 @@
       "page": 56,
       "note": "ADE II 04 l.167"
     },
-    "specsSource": "astres"
+    "specsSource": "astres",
+    "magieSi": {
+      "kind": "astreVisible",
+      "astre": {
+        "id": "$arg"
+      }
+    }
   },
   {
     "id": "nature-solitaire",
@@ -3225,7 +3249,8 @@
       "book": "archives-de-l-empire-2",
       "page": 56,
       "note": "ADE II 04 l.171"
-    }
+    },
+    "agit": "porteur"
   },
   {
     "id": "objet-vampirique",
@@ -3251,6 +3276,11 @@
       "book": "archives-de-l-empire-2",
       "page": 56,
       "note": "ADE II 04 l.172"
+    },
+    "maison": "Le matin est l’aube du jeu, nuit dormie ou non. Le porteur choisit de nourrir l’objet chaque matin ; l’objet ne prend rien qui le laisserait sous 1 Blessure, il s’endort (ADE II 04 l.172).",
+    "entretien": {
+      "blessures": 1,
+      "reprise": 3
     }
   },
   {
@@ -3329,7 +3359,9 @@
       "book": "archives-de-l-empire-2",
       "page": 57,
       "note": "ADE II 04 l.181"
-    }
+    },
+    "maison": "« Porter » l’objet, au sac comme au fourreau, suffit à subir l’effet : le livre ne le dit que du Phare des Vents (ADE II 04 l.171), les Particularités qui parlent du porteur suivent (ADE II 04 l.212).",
+    "agit": "porteur"
   },
   {
     "id": "magie-a-peine-liee",
@@ -3381,7 +3413,9 @@
       "book": "archives-de-l-empire-2",
       "page": 57,
       "note": "ADE II 04 l.183"
-    }
+    },
+    "maison": "« Porter » l’objet, au sac comme au fourreau, suffit à subir l’effet : le livre ne le dit que du Phare des Vents (ADE II 04 l.171), les Particularités qui parlent du porteur suivent (ADE II 04 l.212).",
+    "agit": "porteur"
   },
   {
     "id": "armure-magique",

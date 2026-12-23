@@ -55,7 +55,7 @@ const CIBLE_DE_BRUNA: Readonly<Partial<Record<VerbeDuProprietaire, string>>> = {
   prendreLaPanoplie: BRUNA.id,
   renommerLaPossession: MULE.uid, remiserLaPossession: CHIEN.uid, recupererLaPossession: MULE.uid, debarquer: MULE.uid,
   monterLaBete: CHIEN.uid, quitterLaSelle: CHIEN.uid, cederLaPossession: CHIEN.uid, embarquer: CHIEN.uid,
-  equiperLObjet: OBJET_DE_BRUNA.uid, rangerLObjet: OBJET_DE_LA_MULE.uid, poserLApparence: OBJET_DE_BRUNA.uid, designerLeComposant: OBJET_DE_BRUNA.uid,
+  equiperLObjet: OBJET_DE_BRUNA.uid, rangerLObjet: OBJET_DE_LA_MULE.uid, poserLApparence: OBJET_DE_BRUNA.uid, designerLeComposant: OBJET_DE_BRUNA.uid, nourrirLObjet: OBJET_DE_BRUNA.uid,
   entrainerLaProthese: OBJET_DE_BRUNA.uid, transmettreLObjet: OBJET_DE_LA_MULE.uid, evaluerLObjet: OBJET_DE_BRUNA.uid,
 };
 const VERBES = Object.keys(CIBLE_DE_BRUNA) as VerbeDuProprietaire[];

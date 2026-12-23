@@ -3,12 +3,12 @@ import { collectionDuCatalogue, type Catalogue, type EntreeDuDataset } from '../
 import { qualitesDArtisanat } from '../../data/schemas/catalogue/objets';
 import type { ClasseDeQualite } from '../../data/schemas/grammaire/reference';
 import type { TrappingData } from '../../data/schemas/trappings.types';
-import { resolveQualities, type QualityCarrier } from './dispatch';
+import { qualitesDeLObjet, type QualityCarrier } from './dispatch';
 import { AVAILABILITIES, type Availability, type QualityInstance } from '../types';
 import { fromBrass, priceToMoney, toBrass, type Money } from '../money';
 
 const craftDefs = (c: QualityCarrier | undefined, cat: Catalogue) =>
-  resolveQualities(c, cat).filter((r) => r.data?.subType === 'objet');
+  qualitesDeLObjet(c, cat).filter((r) => r.data?.subType === 'objet');
 
 /** LDB 60 l.11, l.30-32 */
 export function craftAtoutCount(c: QualityCarrier | undefined, cat: Catalogue = catalogueDuProcessus()): number {
@@ -64,7 +64,7 @@ export const genreDArtefactDe = (t: Pick<TrappingData, 'categorie' | 'shield' | 
  *  (`qualitesDArtisanat`) qu'il n'a pas. ADE II 04 l.109, l.113 */
 export function qualitesAuChoix(polarite: 'atout' | 'defaut', c: QualityCarrier, cat: Catalogue = catalogueDuProcessus()): string[] {
   const { atouts, defauts } = qualitesDArtisanat(cat);
-  const portees = new Set(resolveQualities(c, cat).map((r) => r.id));
+  const portees = new Set(qualitesDeLObjet(c, cat).map((r) => r.id));
   return (polarite === 'atout' ? atouts : defauts).filter((id) => !portees.has(id));
 }
 

@@ -77,6 +77,7 @@ import {
   isUnbreakable,
   qualityIndice,
   resolveQualities,
+  sansMagieEndormie,
   magazineSize,
   qualiteACapacite,
   type QualityCarrier,
@@ -288,6 +289,7 @@ export const CLES_INTRINSEQUES_D_OBJET = {
   consumableDuration: false,
   ammoRangeMod: false,
   penalitesDePort: false,
+  artefact: false,
 } as const satisfies Partial<Record<keyof TrappingData, boolean>>;
 
 type ClesIntrinsequesDArme = { [K in keyof typeof CLES_INTRINSEQUES_D_OBJET]: typeof CLES_INTRINSEQUES_D_OBJET[K] extends true ? K : never }[keyof typeof CLES_INTRINSEQUES_D_OBJET];
@@ -1489,7 +1491,7 @@ function projeterLArmeDeLObjet(
   objet: GabaritDObjet, uid: string | undefined, hand: Main | undefined,
   ctx: ContexteDeManiement | undefined, profil: ProfilDArmePorte | undefined, cat: Catalogue,
 ): Weapon {
-  const it = objetAuProfilEffectif(objet, cat);
+  const it = sansMagieEndormie(objetAuProfilEffectif(objet, cat), cat);
   const arme = construireLeProfilDArme({
     ...copierIntrinseques(it, true),
     label: itemLabel(it, cat), trappingId: it.trappingId, type: it.kind as 'melee' | 'distance',
@@ -2645,7 +2647,7 @@ export function consumeAmmo(c: Combatant, used: ItemInstance, a: Applique, sourc
  *  l'a pas) ; à Indice, il remplace celui de l'arme ; sans Indice, ajoutée si l'arme ne l'a pas. #4346 ; #4361 ;
  *  `reload` se redérive de la Recharge fusionnée. LDB 62 l.123, l.335 ; AA 08 l.496-497 */
 export function weaponWithAmmo(weapon: Weapon, munition: ItemInstance, cat: Catalogue = catalogueDuProcessus()): Weapon {
-  const ammo = objetAuProfilEffectif(munition, cat);
+  const ammo = sansMagieEndormie(objetAuProfilEffectif(munition, cat), cat);
   const w = weapon.damage;
   const a = ammo.damage;
   const qualities: QualityInstance[] = weapon.qualities.map((q) => ({ ...q }));

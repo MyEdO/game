@@ -1,7 +1,11 @@
 /** Transition du jeu (#2817 D7) : ce que le propriétaire de l'état applique après CHAQUE écriture,
  *  par sa seule observation de l'état avant/après. */
 import { blessuresReconciliees } from '../engine/characteristics';
-import { combattantsReecrits } from './combattantsDeLEtat';
+import { synchroniserLaMagieDesObjets, type CirconstancesDeLaMagie } from '../engine/magieDesObjets';
+import { combattantsReecrits, type ChampAuxCombattants } from './combattantsDeLEtat';
+import { isIndoor } from './monde/scene';
+import { catalogueDu } from '../engine/catalogueDu';
+import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import { releaseRecomposedRanks } from './monde/seating';
 import { computeStateVisible, exploreAvec } from './visionState';
 import { memoriserLesPersonnesVues } from './visionDuGroupe';
@@ -15,23 +19,51 @@ import { ecrireActeur } from './monde/combatants';
 import { siegeDuHeros } from './sieges';
 
 /**
- * Rend l'écriture que la transition de `prev` à `s` appelle, ou `null`. Elle compose huit
- * observations de la même écriture : les Blessures des combattants touchés (`blessuresSuivies`),
+ * Rend l'écriture que la transition de `prev` à `s` appelle, ou `null`. Elle compose neuf
+ * observations de la même écriture : la magie des objets portés (`magieSuivie`), les Blessures des combattants touchés
+ * (`blessuresSuivies`),
  * l'occupation des sièges (`chaisesLevees`), le meneur désigné qui a quitté le groupe (`meneurParti`), le payeur désigné
  * du panier qui l'a quitté (`payeurParti`), le patron qui a quitté sa place ou qui est mort (`patronsTombes`, sur les
  * Blessures réconciliées), les auras de combat (`aurasSuivies`), projetées sur le combat que ces écritures rendent,
- * puis la mémoire de la vue (`memoireDeLaVue`), lue sur l'état que les six premières rendent : la vision qu'elles changent est celle que le
+ * puis la mémoire de la vue (`memoireDeLaVue`), lue sur l'état que les sept premières rendent : la vision qu'elles changent est celle que le
  * propriétaire va poser ; enfin le brouillon du soin de l'infirmerie (`brouillonTenu`), sur les Blessures réconciliées.
  */
 export function transitionDuJeu(prev: EtatDeJeu, s: EtatDeJeu): Partial<EtatDeJeu> | null {
+  const magie = magieSuivie(prev, s);
   const scene = chaisesLevees(prev, s);
-  const ecriture = { ...blessuresSuivies(prev, s), ...(scene ? { scene } : {}), ...meneurParti(prev, s), ...payeurParti(prev, s) };
+  const ecriture = { ...magie, ...blessuresSuivies(prev, { ...s, ...magie }), ...(scene ? { scene } : {}), ...meneurParti(prev, s), ...payeurParti(prev, s) };
   Object.assign(ecriture, patronsTombes(prev, { ...s, ...ecriture }));
   Object.assign(ecriture, aurasSuivies(prev, { ...s, ...ecriture }));
   Object.assign(ecriture, memoireDeLaVue(prev, { ...s, ...ecriture }));
   Object.assign(ecriture, brouillonTenu({ ...s, ...ecriture }));
   return Object.keys(ecriture).length ? ecriture : null;
 }
+
+/**
+ * LA MAGIE D'UN OBJET SUIT LE LIEU, L'HEURE ET SON PORTEUR (ADE II 04 l.159-172, l.293) : une écriture qui change l'heure,
+ * la scène, le combat ou le voyage juge les objets de tout combattant de l'état ; une autre, ceux des champs qu'elle a
+ * remplacés. Objet reçu, équipé, identifié ou enchanté, Péché, repos, rechargement : aucun écrivain n'a à le dire. Le
+ * jugement (`synchroniserLaMagieDesObjets`) écrit EN PLACE, comme les auras : un flux qui tient un combattant le garde ;
+ * seul le champ qui le porte est rendu, copié en surface. Rejouée sans changement, l'observation ne rend rien.
+ */
+function magieSuivie(prev: EtatDeJeu, s: EtatDeJeu & Partial<CatalogueDeLaPartie>): Partial<EtatDeJeu> {
+  const ou = circonstancesDuGroupe(s);
+  const avant = circonstancesDuGroupe(prev);
+  const cat = catalogueDu(s);
+  const touches = new Set<ChampAuxCombattants>();
+  combattantsReecrits(s, (c, champ) => {
+    if (synchroniserLaMagieDesObjets(c, ou, cat)) touches.add(champ);
+    return c;
+  }, ou.gameTime === avant.gameTime && ou.pleinAir === avant.pleinAir ? prev : undefined);
+  return Object.fromEntries([...touches].map((champ) => {
+    const valeur = s[champ];
+    return [champ, Array.isArray(valeur) ? [...valeur] : { ...valeur }];
+  }));
+}
+
+/** L'heure, et si le groupe est en plein air : en voyage hors d'un combat, ou là où aucune scène n'est un intérieur. ADE II 04 l.167 */
+const circonstancesDuGroupe = (s: EtatDeJeu): CirconstancesDeLaMagie =>
+  ({ gameTime: s.gameTime, pleinAir: (s.travelPlan !== null && !s.battle) || !s.scene || !isIndoor(s.scene) });
 
 /**
  * L'AURA SUIT SON PORTEUR (LDB 85 l.262 ; LRCC 23 l.411) : toute écriture qui remplace le combat ou la scène reprojette

@@ -16371,7 +16371,13 @@
               {
                 "id": "magie-ephemere"
               }
-            ]
+            ],
+            "jours": {
+              "dice": {
+                "n": 1,
+                "sides": 100
+              }
+            }
           }
         ]
       },

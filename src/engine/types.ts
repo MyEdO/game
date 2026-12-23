@@ -289,6 +289,9 @@ export type QualityInstance = {
   /** L'argument de la Qualité, un id de sa source (`QualityData.specsSource`), comme `TraitInstance.arg` : ses gabarits
    *  `$arg` le lisent. ADE II 04 l.118-133, l.159, l.167 */
   arg?: string;
+  /** La minute d'horloge où s'éteint une Qualité posée pour un temps (`poserDesQualites`) ; absente, elle dure. Lue par
+   *  `synchroniserLaMagieDesObjets`. ADE II 04 l.163, l.293 */
+  jusquA?: number;
   majoration?: never;
 } | {
   id: string;
@@ -297,6 +300,7 @@ export type QualityInstance = {
   majoration: number;
   value?: never;
   arg?: never;
+  jusquA?: never;
 };
 
 /** Les côtés de montage d'une pièce d'artillerie sur un navire (`FireArc`), dans l'ordre horaire depuis la proue. */
@@ -1306,6 +1310,15 @@ export interface ItemInstance extends ProprietesIntrinsequesDObjet {
   /** Jour de campagne (`dayIndex`) où l'objet a pris son sujet de lieu (`spec`) à sa naissance (`sujetALaNaissance`) :
    *  la date du savoir qu'il porte. EDOC 08 l.163 ; MyEdO/game#7023 */
   jourDuSujet?: number;
+  /** L'id de la Particularité (`qualities.json`) qui endort la magie de l'objet, écrit par le seul
+   *  `synchroniserLaMagieDesObjets` ; absent, elle est éveillée. ADE II 04 l.159-172 */
+  magieEndormie?: string;
+  /** Qui a l'objet, et depuis quel jour de jeu, pour un objet dont l'éveil dépend de son porteur (`magieSi`). ADE II 04 l.159 */
+  tenuDepuis?: { porteur: string; jour: number };
+  /** Le porteur nourrit l'objet chaque matin (`nourrirLObjet`). ADE II 04 l.172 */
+  aNourrir?: true;
+  /** Le dernier matin où l'objet a eu son dû (`matinDe`). ADE II 04 l.172 */
+  nourriLe?: number;
   /** Ids des Particularités (`qualities.json`) que le groupe soupçonne à tort. ADE II 04 l.51-52 */
   suspectedQualities?: string[];
   /** Prothèse ENTRAÎNÉE par dépense de PX (LDB 73) : une Fausse jambe « réapprise » (200 PX, second palier
@@ -1721,6 +1734,8 @@ export interface Combatant {
    *  son dieu. Octroyés par le MJ/l'auteur (Effet `giveSin`), jamais inventés ; pas de
    *  maximum ; chaque jet de Colère des dieux en retire 1 (l.53). Persisté entre combats. */
   sinPoints?: number;
+  /** Le jour de jeu (`dayIndex`) du dernier Péché reçu (op `sinMod`). ADE II 04 l.159 */
+  dernierPeche?: number;
   /** Armes INHABITUELLES maîtrisées (ids de trapping, `TrappingData.id`) — ACE 12 l.17
    *  « Entraînement avec une arme inhabituelle ». Tant qu'une arme `requiresMastery` n'est pas
    *  maîtrisée, son porteur est traité comme SANS la Compétence du Groupe (carac brute,

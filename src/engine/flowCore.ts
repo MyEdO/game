@@ -39,7 +39,7 @@ import type {
   testDeSceneSchema,
 } from '../data/schemas/grammaire/mecanique';
 import type { MatiereDArmure } from '../data/schemas/grammaire/valeurs';
-import { rangDuMois, toDate } from './clock';
+import { isNight, rangDuMois, toDate } from './clock';
 import type { CharKey, Difficulty, EffectSource, HitLocation } from './types';
 import { relationBetween, type Camp } from './relations';
 import { classesDeCarriere, groupMatch } from './groups';
@@ -217,6 +217,18 @@ export type PartySelector = 'any' | 'all' | { etat: string };
 
 export type { Condition } from '../data/schemas/grammaire/mecanique';
 
+/** Ce que lisent d'un objet et de son porteur les Conditions de sa magie. ADE II 04 l.159-167 */
+export interface MagieEnLecture {
+  /** L'argument de la Qualité qui porte la Condition. */
+  arg?: string;
+  /** Le porteur est hors de tout intérieur. */
+  pleinAir: boolean;
+  /** L'objet est identifié et son porteur peut parler. */
+  motPrononce: boolean;
+  /** Les jours pleins de respect des exigences du dieu `dieu`. */
+  joursDeRespect: (dieu: string) => number;
+}
+
 /** Contexte d'évaluation d'une Condition (lecture seule) — ensemble CLOS : drapeaux, horloge, et état
  *  VIVANT du groupe (mort/inventaire/bourse). `party`/`money` absents → les conditions d'état sont false. */
 export interface ConditionCtx {
@@ -311,6 +323,9 @@ export interface ConditionCtx {
    *  (Commandant émérite : « à bord de votre bateau ou impliquant votre équipage », MDG 09 l.54). */
   crewTest?: boolean;
   actionDuTest?: string;
+  /** L'objet dont on juge la magie et son porteur (`synchroniserLaMagieDesObjets`) : lu par `astreVisible`,
+   *  `objetIdentifie` et `respectDesExigences`. */
+  magie?: MagieEnLecture;
   /** Le Test courant se joue-t-il pendant un Round de combat — lu par la Condition `roundDeCombat`. */
   roundDeCombat?: boolean;
 }
@@ -388,6 +403,9 @@ function valeurComparee(v: number | (CompareSubject & { factor?: number }), ctx:
   const lue = lireLeSujet(v, ctx);
   return lue == null ? lue : lue * (v.factor ?? 1);
 }
+
+/** L'id que désigne `r` : l'argument de l'objet jugé, ou le sien. */
+const designation = (r: { readonly id: string }, magie: MagieEnLecture): string | undefined => (designeLArgument(r) ? magie.arg : r.id);
 
 export function evalCondition(cond: Condition, ctx: ConditionCtx, cat: Catalogue = catalogueDuProcessus()): boolean {
   switch (cond.kind) {
@@ -538,6 +556,15 @@ export function evalCondition(cond: Condition, ctx: ConditionCtx, cat: Catalogue
     case 'engaged': return !!ctx.engaged;
     case 'aBougeOuAgi': return !!ctx.aBougeOuAgi;
     case 'elanEnJeu': return !!ctx.elanEnJeu;
+    case 'astreVisible': {
+      const astre = ctx.magie && entreeDe('astres', designation(cond.astre, ctx.magie), cat);
+      return !!astre && ctx.magie!.pleinAir && astre.deNuit === isNight(ctx.gameTime);
+    }
+    case 'objetIdentifie': return ctx.magie?.motPrononce === true;
+    case 'respectDesExigences': {
+      const dieu = ctx.magie && designation(cond.dieu, ctx.magie);
+      return dieu !== undefined && ctx.magie!.joursDeRespect(dieu) >= cond.jours;
+    }
     case 'horsDeSonTerrain': return ctx.target?.horsDeSonTerrain === true;
     case 'etapeEnSaisonFroide': {
       const saison = ctx.enRoute?.etape?.saison;
@@ -1062,7 +1089,7 @@ export interface ArgumentDInstance {
 }
 
 /** La référence `r` porte-t-elle le gabarit d'argument au lieu d'une entrée ? */
-const designeLArgument = (r: { readonly id: string }): boolean => r.id === ARG_TEMPLATE;
+export const designeLArgument = (r: { readonly id: string }): boolean => r.id === ARG_TEMPLATE;
 
 /** Le Flow `flow` paramétré par l'instance `p` : chaque gabarit d'op reçoit l'argument ou l'Indice de l'instance, chaque
  *  Test et État `argDifficulty` la Difficulté résolue ; un gabarit de champ requis sans sa valeur omet son op. Immuable.

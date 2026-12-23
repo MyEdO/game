@@ -48,6 +48,7 @@ import { file as fichierEmpoignade } from '../../data/schemas/defs/grapple';
 import { file as fichierEnjeux } from '../../data/schemas/defs/stakes';
 import { file as fichierCompetences } from '../../data/schemas/defs/skills';
 import { baseDeCoutSchema } from '../../data/schemas/grammaire/creationDArtefact';
+import { roleDuPorteurSchema } from '../../data/schemas/grammaire/objetMagique';
 import { file as fichierGroupesDArmes } from '../../data/schemas/defs/weaponGroups';
 import { file as fichierMutations } from '../../data/schemas/defs/mutations';
 import { file as fichierManoeuvres } from '../../data/schemas/defs/maneuvers';
@@ -1765,6 +1766,14 @@ const CODEX_SPECS = {
       sections: sections(...reverseSections('artefacts', a.id, bibliotheque, cat)),
     }, cat)),
   },
+  astres: {
+    label: 'codex.fiche.astres', genre: 'codex.genre.astres', group: 'equipement',
+    // ADE II 04 l.167
+    build: (bibliotheque, cat) => collectionDuCatalogue('astres', cat).map((a) => depuisEnveloppe(a, {
+      meta: facts(fact(tr('codex.fiche.astreVisible'), tr(a.deNuit ? 'codex.fiche.astreVisible.nuit' : 'codex.fiche.astreVisible.jour'))),
+      sections: sections(...reverseSections('astres', a.id, bibliotheque, cat)),
+    }, cat)),
+  },
   qualities: {
     label: 'codex.fiche.qualites', genre: 'codex.genre.qualites', group: 'equipement',
     build: (bibliotheque, cat) => collectionDuCatalogue('qualities', cat).map((q) => depuisEnveloppe(q, {
@@ -1772,6 +1781,11 @@ const CODEX_SPECS = {
         refLabelAuCatalogue('qualityTypes', { id: q.polarite }, undefined, cat),
         q.subType ? refLabelAuCatalogue('qualitySubtypes', { id: q.subType }, undefined, cat) : '',
         traitArgSkeleton({ specsSource: q.specsSource }) ?? '',
+      ),
+      meta: facts(
+        fact(tr('codex.fiche.agitSur'), q.agit ? libelleDeValeur(roleDuPorteurSchema, q.agit) : null),
+        fact(tr('codex.fiche.magieSi'), q.magieSi ? humanizeCondition(q.magieSi, [], false, cat) : null),
+        fact(tr('codex.fiche.entretien'), q.entretien ? tr('codex.fiche.entretien.blessures', { n: q.entretien.blessures, reprise: q.entretien.reprise }) : null),
       ),
       sections: sections(chips(tr('codex.fiche.qualitesConferees'), (q.confere ?? []).map((c) => idRefRow('qualities', c.id, undefined, qualityRefLabel(c, cat), cat))), passiveSection(q.passive, undefined, cat), effectsSection(q.effects, ETATS_DU_CODEX, tr('codex.fiche.effetsDeclenches'), cat), ...reverseSections('qualities', q.id, bibliotheque, cat)),
     }, cat)),

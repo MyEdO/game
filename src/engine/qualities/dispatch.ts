@@ -36,7 +36,9 @@ type ClauseDuGroupe = NonNullable<QualityData['selonLeGroupe']>[number];
  *  VDM 05 *Défaut*) — retirées APRÈS la fusion de famille ; `passive` : ops passives conférées par cette
  *  même altération, lues au MÊME point que le `passive` d'un Atout de registre (`weaponPassiveOps`). */
 export type QualityCarrier = { qualities: QualityInstance[]; weaponGroup?: string | null; subType?: string | null; noFamilyQualities?: boolean;
-  removedQualities?: string[]; removedTypes?: ('atout' | 'defaut')[]; passive?: OpPassive[]; passifDArme?: OpPassive[] };
+  removedQualities?: string[]; removedTypes?: ('atout' | 'defaut')[]; passive?: OpPassive[]; passifDArme?: OpPassive[];
+  /** La magie de l'objet dort (`ItemInstance.magieEndormie`) : ses Qualités propres d'objet magique n'agissent pas. */
+  magieEndormie?: string };
 
 /** Un objet qui nomme les lignes de DR de ses passifs : son libellé et son trapping de catalogue. */
 type ObjetALignes = QualityCarrier & { label: string; trappingId?: string };
@@ -76,12 +78,46 @@ export function weaponPassiveOps(w: QualityCarrier | undefined, cat: Catalogue =
   return [...resolveQualities(w, cat).flatMap((r) => r.data?.passive ?? []), ...(w.passive ?? []), ...(w.passifDArme ?? [])];
 }
 
-/** Qualités présentes sur l'objet, propres, de famille et conférées (`confere`), chacune une fois par argument (`refKey`) sauf
+/** Les Qualités propres de `w` qui agissent : toutes, hors celles d'objet magique quand sa magie dort. ADE II 04 l.159-172 */
+const propresEveillees = (w: QualityCarrier, cat: Catalogue): QualityInstance[] =>
+  w.magieEndormie === undefined ? w.qualities ?? [] : (w.qualities ?? []).filter((q) => !entreeDe('qualities', q.id, cat)?.capabilities?.objetMagique);
+
+/** La magie de la fiche de l'objet `it` dort-elle : un artefact du catalogue, sa magie endormie ? ADE II 04 l.25-36, l.159-172 */
+export const magieDeFicheEndormie = (it: Pick<ItemInstance, 'artefact' | 'magieEndormie'>): boolean =>
+  it.artefact !== undefined && it.magieEndormie !== undefined;
+
+/** La Particularité qui endort la magie de l'objet `it`, si le groupe la connaît. */
+export const raisonDuSommeil = (it: Pick<ItemInstance, 'identified' | 'magieEndormie'>): { id: string } | null =>
+  (it.magieEndormie === undefined || it.identified === false ? null : { id: it.magieEndormie });
+
+/** Les ops passives que la fiche de l'objet `it` donne à son porteur ; aucune d'un artefact dont la magie dort. */
+export const passifsDeLaFiche = (it: Pick<ItemInstance, 'artefact' | 'magieEndormie' | 'passive'>): readonly OpPassive[] =>
+  (magieDeFicheEndormie(it) ? [] : it.passive ?? []);
+
+/** Les Qualités de l'arme `w` et celles qui dorment en l'objet `source` dont elle se projette : ce qu'elle est. */
+export const qualitesDeLArmeEtDeSonObjet = (w: QualityCarrier, source: QualityCarrier | undefined, cat: Catalogue): ResolvedQuality[] => {
+  if (source?.magieEndormie === undefined) return resolveQualities(w, cat);
+  const eveillees = new Set(propresEveillees(source, cat));
+  return resolveQualities({ ...w, qualities: [...w.qualities, ...source.qualities.filter((q) => !eveillees.has(q))] }, cat);
+};
+
+/** L'objet `it` tel que l'arme qu'il devient le lit : sans la magie qui y dort, ses Qualités d'objet magique et, pour un
+ *  artefact, les effets d'arme de sa fiche. ADE II 04 l.159-172, l.214 */
+export function sansMagieEndormie<T extends Pick<ItemInstance, 'artefact' | 'magieEndormie' | 'onHitEffects' | 'passifDArme' | 'qualities'>>(it: T, cat: Catalogue): T {
+  if (it.magieEndormie === undefined) return it;
+  return { ...it, qualities: propresEveillees(it, cat), ...(magieDeFicheEndormie(it) ? { onHitEffects: undefined, passifDArme: undefined } : {}) };
+}
+
+/** Les Qualités que l'objet `w` A, que sa magie dorme ou non : ce qu'il est, là où `resolveQualities` dit ce qui agit. */
+export const qualitesDeLObjet = (w: QualityCarrier | undefined, cat: Catalogue = catalogueDuProcessus()): ResolvedQuality[] =>
+  resolveQualities(w?.magieEndormie === undefined ? w : { ...w, magieEndormie: undefined }, cat);
+
+/** Qualités qui agissent sur l'objet, propres, de famille et conférées (`confere`), chacune une fois par argument (`refKey`) sauf
  *  `repetable`, avec sa définition du catalogue si elle existe, dépliées au Groupe de l'objet (`selonLeGroupe`).
  *  LDB 60 l.26 ; LDB 62 l.302, l.323 ; ADE II 04 l.216, l.343, l.365 */
 export function resolveQualities(w: QualityCarrier | undefined, cat: Catalogue = catalogueDuProcessus()): ResolvedQuality[] {
   if (!w) return [];
-  const own = w.qualities ?? [];
+  const own = propresEveillees(w, cat);
   const propres = new Set(own.map((q) => refKey(q.id, q.arg)));
   const groupe = groupeDeLArme(w, cat);
   const familyQualities = w.noFamilyQualities ? [] : (entreeDe('weaponGroups', groupe, cat)?.qualities ?? []);
@@ -119,7 +155,7 @@ const clausesAuGroupe = (q: QualityData | undefined, groupe: string | undefined)
 export function qualiteRefusee(w: QualityCarrier, id: string, cat: Catalogue): boolean {
   const { groupesExclus = [], exclut = [] } = entreeDe('qualities', id, cat) ?? {};
   const groupe = groupeDeLArme(w, cat);
-  return groupesExclus.some((g) => g === groupe) || (exclut.length > 0 && resolveQualities(w, cat).some((r) => exclut.some((e) => e === r.id)));
+  return groupesExclus.some((g) => g === groupe) || (exclut.length > 0 && qualitesDeLObjet(w, cat).some((r) => exclut.some((e) => e === r.id)));
 }
 
 /** Les capacités magiques de `w` : ses Qualités propres d'objet magique qu'aucune autre des siennes ne confère.
@@ -136,7 +172,7 @@ export function capacitesDeLObjet(w: QualityCarrier, cat: Catalogue): QualityIns
 export function qualiteSuperflue(w: QualityCarrier, q: QualityInstance, cat: Catalogue): boolean {
   const capacites = entreeDe('qualities', q.id, cat)?.capabilities;
   if (qualiteRefusee(w, q.id, cat)) return true;
-  if (!capacites?.repetable && resolveQualities(w, cat).some((r) => refKey(r.id, r.instance.arg) === refKey(q.id, q.arg))) return true;
+  if (!capacites?.repetable && qualitesDeLObjet(w, cat).some((r) => refKey(r.id, r.instance.arg) === refKey(q.id, q.arg))) return true;
   if (!capacites?.objetMagique) return false;
   const { capacitesMax } = garanti(entreeDe('regles', 'creation-d-artefact', cat)?.creationDArtefact, 'creation-d-artefact', 'création d’un artefact');
   return capacitesDeLObjet({ ...w, qualities: [...w.qualities, q] }, cat).length > capacitesMax;

@@ -5,7 +5,7 @@ import { hullShipSize } from './coque';
 import { findFallTable } from '../data/schemas/catalogue/shipCriticals';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
-import { findTableEntry } from './tables';
+import { deDivise, findTableEntry } from './tables';
 import { effectTableDie, findEffectTableById, issueDeTable } from '../data/schemas/catalogue/effectTables';
 import type { CatalogStake } from '../data/schemas/catalogue/enjeuDeCascade';
 import { t } from '../i18n';
@@ -223,7 +223,7 @@ export function cleDeDe(rang: number, champ: string): string {
   return `#${rang}.${champ}`;
 }
 
-interface TableDeLOp { tableId: string; mod: number; enjeu: CatalogStake }
+interface TableDeLOp { tableId: string; mod: number; diviseur?: number; enjeu: CatalogStake }
 
 /**
  * DÉ QU'UNE OP DEMANDE À LA PORTE (#1508) — ce que le moteur FABRIQUE pour que la couche `noyau`
@@ -318,6 +318,9 @@ export function nombreDeTirages(o: OpDeTirage, ctx: ContexteDuTirage): number {
 export const modificateurDeTirage = (o: OpDeTirage, ctx: ContexteDuTirage): number =>
   (o.mod ?? 0) + (o.addNegativeSL ? Math.max(0, -(ctx.sl ?? 0)) : 0);
 
+/** Le diviseur du dé de l’op, s’il en est un (`deDivise`). ADE II 04 l.293 */
+export const diviseurDeTirage = (o: OpDeTirage): number | undefined => ('diviseur' in o ? o.diviseur : undefined);
+
 /** Clé partagée par la déclaration et la lecture du dé à l’indice `i`. */
 export const champDuTirage = (i: number): ChampsDOp['rollTable'] => `tirage${i}`;
 
@@ -373,15 +376,16 @@ const DES_DUNE_OP: { [K in keyof ChampsDOp]: (o: Extract<GameOp, { op: K }>, tar
     if (!table) return [];
     const spec = effectTableDie(table.id, cat);
     const mod = modificateurDeTirage(o, ctx);
+    const diviseur = diviseurDeTirage(o);
     const de = (champ: ChampsDOp['rollTable'], ajoute = 0) => ({
-      champ, spec, libelle: dataLabel(table.label), table: { tableId: table.id, mod: mod + ajoute, enjeu: table.enjeu },
+      champ, spec, libelle: dataLabel(table.label), table: { tableId: table.id, mod: mod + ajoute, ...(diviseur === undefined ? {} : { diviseur }), enjeu: table.enjeu },
     });
     const { relance } = 'relance' in o ? o : { relance: undefined };
     return Array.from({ length: nombreDeTirages(o, ctx) }, (_, i): DeDeclare<ChampsDOp['rollTable']>[] => [de(champDuTirage(i)), ...(relance ? [{
       ...de(champDeLaRelance(i), relance.mod),
       siTombe: (lire: (champ: ChampsDOp['rollTable']) => number | undefined) => {
         const tombe = lire(champDuTirage(i));
-        return tombe !== undefined && seRelance(o, findTableEntry(findEffectTableById(table.id, cat).entries, tombe + mod).id);
+        return tombe !== undefined && seRelance(o, findTableEntry(findEffectTableById(table.id, cat).entries, deDivise(tombe, diviseur) + mod).id);
       },
     }] : [])]).flat();
   },

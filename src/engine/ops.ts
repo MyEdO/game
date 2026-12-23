@@ -60,9 +60,9 @@ import {
 } from './disease';
 import { attenuationsSubies, blessuresInfligeesPar } from './mitigation';
 import { groupMatch, groupesDe } from './groups';
-import { findTableEntry } from './tables';
+import { deDivise, findTableEntry } from './tables';
 import { applyFall } from './movement';
-import { ALL_MAGIC, type Difficulty, type Main } from './types';
+import { ALL_MAGIC, type Difficulty, type Main, type QualityInstance } from './types';
 import type { TermeDeBareme } from './modeleDeProgression';
 import type { SujetDuJet } from '../data/schemas/grammaire/mecanique';
 import { refCouvre, type RefDesignee } from '../data/schemas/grammaire/ref';
@@ -81,7 +81,7 @@ import type {
   senseSchema,
 } from '../data/schemas/grammaire/mecanique';
 import { bypassedAP } from './armourBypass';
-import { bouclierQuiCompte, qualiteRefusee, qualiteSuperflue } from './qualities/dispatch';
+import { bouclierQuiCompte, passifsDeLaFiche, qualiteRefusee, qualiteSuperflue } from './qualities/dispatch';
 import { qualitesAuChoix } from './qualities/craftEconomy';
 import { fabricationAtoutQuality, qualityInstance } from '../data/schemas/catalogue/objets';
 import { dernierIndex, grantTrait, grantPsychTrait, memeTraitPsy, removeGrantedTrait, sameInstance, traitsAccordesPar } from './grantedTraits';
@@ -234,6 +234,7 @@ import {
   desDeclaresDe,
   hauteurDeChute,
   modificateurDeTirage,
+  diviseurDeTirage,
   nombreDeTirages,
   seRelance,
   type DeDeclare,
@@ -521,7 +522,7 @@ export function skillDRBonus(c: Combatant, skill: RefDesignee, domaine: string |
   // (l'outil se sort pour servir) ; les passifs de VALEUR d'objet (skillMod des Bésicles) restent, eux,
   // gatés porté/tenu via `passiveMods`.
   for (const it of c.items ?? []) {
-    for (const op of it.passive ?? []) if (op.op === 'skillDRBonus' && 'skill' in op && matches(op.skill, domaineDe(op))) n += valeurSansTirage(op.bonus, c, cat);
+    for (const op of passifsDeLaFiche(it)) if (op.op === 'skillDRBonus' && 'skill' in op && matches(op.skill, domaineDe(op))) n += valeurSansTirage(op.bonus, c, cat);
   }
   return n;
 }
@@ -1531,14 +1532,15 @@ export function* tirerLaTable(
   const rows = rangeesDeLaTable(o, catalogue);
   const de = o.table ? effectTableDie(o.table.id, catalogue) : deDeTirageDe(o);
   const modifier = modificateurDeTirage(o, ctx);
+  const diviseur = diviseurDeTirage(o);
   const times = nombreDeTirages(o, ctx);
   for (let i = 0; i < times; i++) {
     const refuse = (r: { ops: GameOp[] }): boolean => objet !== undefined && rangeeRefusee(r.ops, objet, catalogue);
     const relancable = rows.some((r) => !refuse(r));
     const tirer = (champ: ReturnType<typeof champDuTirage>, mod: number) => {
       let rolled = lireDe?.(champ) ?? rollDice(de, rng);
-      let rangee = findTableEntry(rows, rolled + mod);
-      if (relancable) while (refuse(rangee)) rangee = findTableEntry(rows, (rolled = rollDice(de, rng)) + mod);
+      let rangee = findTableEntry(rows, deDivise(rolled, diviseur) + mod);
+      if (relancable) while (refuse(rangee)) rangee = findTableEntry(rows, deDivise((rolled = rollDice(de, rng)), diviseur) + mod);
       const { id, ops } = rangee;
       return { ...(id !== undefined ? { id } : {}), ops, rolled };
     };
@@ -1935,6 +1937,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         // LDB 40 l.25, l.50 ; ACE Annexe I
         const before = target.sinPoints ?? 0;
         target.sinPoints = Math.max(0, before + o.amount);
+        if (target.sinPoints > before && ctx.now !== undefined) target.dernierPeche = dayIndex(ctx.now);
         emettre(target, { genre: 'peche', ...sur(target), valeur: target.sinPoints - before, total: target.sinPoints });
         break;
       }
@@ -2007,8 +2010,9 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         if (options.length && ctx.onChoixDeQualite?.(target, o, options, ctx)) break;
         const nommees = o.qualites ?? options.slice(0, 1).flatMap((id) => fabricationAtoutQuality(id, 1, cat));
         const tirees = o.cible ? tablesDuTirage(o).map((table) => ({ ...nommees[0], arg: tirerUneCible(table, rng, cat) })) : nommees;
+        const jusquA = o.jours === undefined ? ctx.defaultUntilTime : garanti(ctx.now, o.op, 'heure de jeu') + formuleDuCtx(o.jours, sujets, ctx) * MINUTES_PER_DAY;
         const posees = tirees.filter((q) => {
-          const instance = qualityInstance(q);
+          const instance: QualityInstance = Object.assign(qualityInstance(q), jusquA === undefined ? {} : { jusquA });
           if (qualiteSuperflue(objet, instance, cat)) return false;
           objet.qualities = [...objet.qualities, instance];
           return true;

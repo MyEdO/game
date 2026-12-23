@@ -49,6 +49,7 @@ import { reussiteSansObjet, type GameOp } from '../engine/ops';
 import { nomDe } from '../engine/nom';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { dayIndex } from '../engine/clock';
+import { magieDeFicheEndormie, raisonDuSommeil } from '../engine/qualities/dispatch';
 import type { Jeu } from './etat';
 import { acteursEnJeu } from './monde/combatants';
 
@@ -168,6 +169,7 @@ export function refusDeConsommer(s: EtatDeConsommation, hero: Combatant, item: I
   const pouvoir = pouvoirDeLObjet(item, objetDuNarratif(s.campaignNarratif, catalogueDu(s)));
   const prete = pouvoir && rechargeA(item, pouvoir, s.gameTime);
   if (prete != null) return { motif: 'objetEnRecharge', objet: dataLabel(item.label), heures: Math.ceil((prete - s.gameTime) / 60) };
+  if (magieDeFicheEndormie(item)) return { motif: 'magieEndormie', objet: dataLabel(item.label), raison: raisonDuSommeil(item) };
   const dose = doseDe(s, item);
   if (dose && doseDejaPrise(hero, dose.cle, dose.periode, dose.jour)) return { motif: 'doseDejaPrise', qui: nomDe(hero), objet: dataLabel(item.label), periode: dose.periode };
   const cc = drinkerCtx(s, hero);

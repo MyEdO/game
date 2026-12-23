@@ -40,6 +40,7 @@ import {
 } from '../engine/items';
 import { attendUnPoison, estUnPoison } from '../engine/consumables';
 import { bouclierSangle, maniementAvecSangle, peutSeSangler } from '../engine/qualities/dispatch';
+import { entretienDeLObjet } from '../engine/magieDesObjets';
 import type { Possession } from '../engine/possession';
 import { possessionLabel } from '../engine/possession';
 import {
@@ -873,6 +874,24 @@ export function verserLaDose(get: Get, set: Set, uid: string, doseUid: string): 
   });
   get().ecrireAuJournal(entreeDeGeste({ id: hero.id, nom: nomDe(hero) }, { verbe: 'verser', objet: objetTenu(dose), dans: objetTenu(solvant) }));
 }
+
+/** Le héros qui a l'objet `uid`, à nourrir chaque matin (`entretienDeLObjet`), le nourrit ou cesse. ADE II 04 l.172 */
+export function nourrirLObjet(get: Get, set: Set, uid: string, nourrir: boolean): void {
+  if (refuseSi(get, set, refusDInventaire)) return;
+  const heroId = herosPorteur(get, set, uid);
+  if (!heroId) return;
+  const objet = membreParId(get(), heroId)!.items!.find((i) => i.uid === uid)!;
+  if (refuseSi(get, set, () => refusDeNourrir(objet, get().catalogue))) return;
+  mutLoadout(set, heroId, (c) => {
+    const it = c.items!.find((i) => i.uid === uid)!;
+    if (nourrir) it.aNourrir = true;
+    else delete it.aNourrir;
+  });
+}
+
+/** Refus de nourrir `objet` : aucune de ses Qualités ne prend de Blessures. ADE II 04 l.172 */
+const refusDeNourrir = (objet: ItemInstance, cat: Catalogue): RaisonDuRefus | null =>
+  entretienDeLObjet(objet, cat) ? null : { motif: 'objetSansEntretien', objet: dataLabel(objet.label) };
 
 const LONGUEUR_DE_LA_DESTINEE = 300;
 const normaliserLeTexteDeLaDestinee = (texte: string): string => texte.trim().normalize('NFC');
@@ -1835,6 +1854,7 @@ export function creerActionsDuGroupe(get: Get, set: Set) {
     entrainerLaMainSecondaire: (heroId) => void jouerAchatDeProgression(get, set, { verbe: 'entrainerLaMainSecondaire', args: [heroId] }),
     acheterLeSort: (heroId, spellId) => void jouerAchatDeProgression(get, set, { verbe: 'acheterLeSort', args: [heroId, spellId] }),
     acheterLaComposante: (heroId, spellId) => acheterLaComposante(get, set, heroId, spellId),
+    nourrirLObjet: (uid, nourrir) => nourrirLObjet(get, set, uid, nourrir),
     designerLeComposant: (uid, spellId) => designerLeComposant(get, set, uid, spellId),
     ecrireLHistorique: (heroId, patch) => ecrireLHistorique(get, set, heroId, patch),
     fixerLaDestinee: (heroId, texteAttendu, accord) => fixerLaDestinee(get, set, heroId, texteAttendu, accord),
