@@ -48,6 +48,12 @@ function opsAtteintes(f: Flow, cc: ConditionCtx, issues: 'reussite' | 'toutes', 
   }
 }
 
+/** Les ops que le Flow `flow` d'un consommable poserait à `patient` (`opsAtteintes`), selon l'issue de ses Tests. */
+export function opsDeLUsage(s: EtatDeConsommation, patient: Combatant, flow: Flow, issues: 'reussite' | 'toutes'): GameOp[] | null {
+  const cc = drinkerCtx(s, patient);
+  return opsAtteintes(flow, cc, issues, (test) => resoudreFlowTest(test, { cc, sujet: patient, catalogue: catalogueDu(s) }).joue);
+}
+
 /** État que lit le verdict de consommation : les conditions du monde, l'horloge, la fiche courante de l'objet et les
  *  héros en jeu (`acteursEnJeu`). */
 export type EtatDeConsommation = EtatDesConditions & Pick<Jeu, 'campaignNarratif' | 'battle'>;
@@ -99,12 +105,10 @@ function competenceManquante(f: Flow, cc: ConditionCtx): Extract<Condition, { ki
 export function refusDUsageSur(s: EtatDeConsommation, patient: Combatant, item: ItemInstance, flow: Flow, preparation?: PreparationId): RaisonDuRefus | null {
   const dose = doseDe(s, item, preparation);
   if (dose && doseDejaPrise(patient, dose.cle, dose.periode, dose.jour)) return { motif: 'doseDejaPrise', qui: nomDe(patient), objet: dataLabel(item.label), periode: dose.periode };
-  const cc = drinkerCtx(s, patient);
-  const competence = competenceManquante(flow, cc);
+  const competence = competenceManquante(flow, drinkerCtx(s, patient));
   if (competence) return { motif: 'preparationSansCompetence', objet: dataLabel(item.label), competence: { id: competence.id, ...(competence.spec ? { spec: competence.spec } : {}) } };
-  const joue = (test: FlowTest): boolean => resoudreFlowTest(test, { cc, sujet: patient, catalogue: catalogueDu(s) }).joue;
-  if (opsAtteintes(flow, cc, 'toutes', joue)?.length === 0) return { motif: 'consommableSansEffet', qui: nomDe(patient), objet: dataLabel(item.label) };
-  const ops = opsAtteintes(flow, cc, 'reussite', joue);
+  if (opsDeLUsage(s, patient, flow, 'toutes')?.length === 0) return { motif: 'consommableSansEffet', qui: nomDe(patient), objet: dataLabel(item.label) };
+  const ops = opsDeLUsage(s, patient, flow, 'reussite');
   const source = sourceDeLUsage(item, preparation, catalogueDu(s));
   const sansObjet = ops ? reussiteSansObjet(patient, ops, { catalogue: catalogueDu(s), avantLeJet: true, ...(source ? { source } : {}) }) : null;
   return sansObjet && { motif: 'consommableSansObjet', qui: nomDe(patient), objet: dataLabel(item.label), sansObjet };
