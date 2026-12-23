@@ -37,6 +37,7 @@ import type {
   IdDeSorteDEtablissement,
   IdDeDieu,
   IdDeCreancier,
+  IdDOuvrage,
   IdDeCompetenceDAtelier,
   IdDeSourceDeRevenu,
   IdDuCoupleMonte,
@@ -188,6 +189,10 @@ export interface ChoixDesFenetres {
     entrainement: IdDEntrainement;
     /** LDB 23 l.74-78 : l'ouvrage d'Artisanat à engager ; CRB 048 l.163 : l'invention ; VDM 12 l.364 : la spécialisation de l'objet que donne l'Activité. */
     ouvrage: IdDObjetDuCatalogue;
+    /** LDB 23 l.102 : l'ouvrage en cours que l'Activité avance (`null` : en engager un autre). */
+    chantier: IdDOuvrage | null;
+    /** LDB 23 l.102 : l'ouvrage en cours auquel le héros renonce. */
+    abandonner: IdDOuvrage;
     /** LDB 23 l.95 : un Atout ou un Défaut que vise l'ouvrage. */
     ajouterLaQualite: IdDeQualiteDArtisanat;
     /** LDB 23 l.95 */
@@ -365,9 +370,9 @@ export const CHOIX_DES_FENETRES = {
   },
   // Chaque héros compose son Activité et la pratique, à son siège.
   interlude: {
-    activite: duHeros, talent: duHeros, entrainement: duHeros, ouvrage: duHeros, ajouterLaQualite: duHeros, retirerLaQualite: duHeros,
+    activite: duHeros, talent: duHeros, entrainement: duHeros, chantier: duHeros, ouvrage: duHeros, ajouterLaQualite: duHeros, retirerLaQualite: duHeros,
     objet: duHeros, sort: duHeros, groupe: duHeros, traitPsychologique: duHeros, animal: duHeros, discipline: duHeros, batiment: duHeros, contact: duHeros, dieu: duHeros, benediction: duHeros, etablissement: duHeros, possession: duHeros, montant: duHeros,
-    associe: duHeros, ingredient: duHeros, apport: duHeros, creancier: duHeros, competence: duHeros, refus: duHeros, source: duHeros, pratiquer: figeDuHeros,
+    associe: duHeros, ingredient: duHeros, apport: duHeros, creancier: duHeros, competence: duHeros, refus: duHeros, source: duHeros, abandonner: figeDuHeros, pratiquer: figeDuHeros,
   },
   batailleDeMasse: { scene: figeParLeMonde, engager: figeParLeMonde, rallier: figeParLeMonde, ajouterAuPoste: duHerosParLeMonde, retirerDuPoste: duHerosParLeMonde, alea: figeParLeMonde },
   // La bourse, la cale et les porteurs du groupe sont au siège du monde.

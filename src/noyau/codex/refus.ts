@@ -125,7 +125,7 @@ function trousDuRefus(r: RaisonDuRefus, cat: Catalogue): Parameters<typeof t>[1]
     case 'apportMinimal': return { minimum: formatMoney(r.minimum) };
     case 'mecenatMin': return { min: formatMoney(r.min) };
     case 'outilManquant': return { qui: r.qui, objet: refLabel('trappings', r.objet, undefined, cat) };
-    case 'craftBusy': return { qui: r.qui, ouvrage: refLabel('trappings', r.ouvrage, undefined, cat) };
+    case 'plansDejaTenus': return { qui: r.qui, ouvrage: refLabel('trappings', r.ouvrage, undefined, cat) };
     case 'equipementInconnu': case 'artefactSansTarif': case 'inventionSansRecette': case 'ouvrageHorsDuRegistre': case 'artefactSansCeGroupe': return { objet: refLabel('trappings', r.objet, undefined, cat) };
     case 'orderInShops': return { objet: r.objet, disponibilite: libelleDeValeur(availabilitySchema, r.disponibilite) };
     case 'rituelNoFormula': return { sort: refLabel('spells', r.sort, undefined, cat), formule: entreeDe('spells', r.sort.id, cat)?.ritual?.cnFrom ?? '?' };

@@ -183,6 +183,8 @@ export interface OuvrageEnCours {
    *  Plan que reçoit chaque Test d'Artisanat. CRB 048 l.163-170 */
   etape?: EtapeDInvention;
   drDuPlan?: number;
+  /** Le défaut qu'il a pris contre des DR. DPG 33 l.49 */
+  defaut?: true;
   /** L'état des pièces versées, et si l'une fut prise sur une dépouille. ZI 13 l.447-466, l.804 */
   composant?: { etat: Conservation; prisDeForce?: true };
 }

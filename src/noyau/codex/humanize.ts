@@ -541,6 +541,7 @@ export function humanizeCondition(c: Condition, etats: readonly EtatDeclare[], n
       : t(neg ? 'codex.c.gereUneEntreprise.non' : 'codex.c.gereUneEntreprise'))
       + (c.sorte ? t('codex.c.gereUneEntreprise.sorte', { sorte: refLabel('lieuxServices', c.sorte, undefined, cat) }) : '');
     case 'devoirDIntermede': return t(neg ? 'codex.c.devoirDIntermede.non' : 'codex.c.devoirDIntermede');
+    case 'ouvrageSansDefaut': return t(neg ? 'codex.c.ouvrageSansDefaut.non' : 'codex.c.ouvrageSansDefaut');
     case 'blocus': return t(neg ? 'codex.c.blocus.non' : 'codex.c.blocus', { lieu: lieuDeLaConditionEcrit(c.lieu) });
     case 'jungle': return t(neg ? 'codex.c.jungle.non' : 'codex.c.jungle', { lieu: lieuDeLaConditionEcrit(c.lieu) });
     case 'presenceDuGuet': return t(neg ? 'codex.c.presenceDuGuet.non' : 'codex.c.presenceDuGuet', { lieu: lieuDeLaConditionEcrit(c.lieu) });
@@ -925,6 +926,7 @@ export function humanizeOp(o: GameOp | OpAppliquee, cat: Catalogue = catalogueDu
       : t('codex.op.financerUneExpedition', { mise: o.mise });
     case 'retarderLOuvrage': return t('codex.op.retarderLOuvrage', { pct: o.pct });
     case 'recommencerLOuvrage': return t(o.auxFraisDeLArtisan ? 'codex.op.recommencerLOuvrage.commande' : 'codex.op.recommencerLOuvrage');
+    case 'avancerLOuvrage': return t(o.defaut ? 'codex.op.avancerLOuvrage.defaut' : 'codex.op.avancerLOuvrage', { dr: o.dr });
     case 'commanderUnOuvrage': return o.ouvrage
       ? t('codex.op.commanderUnOuvrage', { objet: refLabel('trappings', { id: o.ouvrage.id }, undefined, cat), qualites: o.ouvrage.qualites.map((q) => qualityRefLabel(q, cat)).join(', '), facteur: o.facteurDeDelai })
       : t('codex.op.commanderUnOuvrage.auChoix', { qualites: (o.qualites ?? []).map((q) => qualityRefLabel(q, cat)).join(', '), facteur: o.facteurDeDelai });

@@ -580,9 +580,10 @@ export interface FaitDeChute extends FaitSurUneCible {
 }
 
 /** Un ouvrage d'Artisanat : le plan de son invention achevé (`valeur` 1, `bonus` de DR à sa Construction) ou manqué
- *  (−1), ou l'ouvrage installé, `dr` à atteindre au Test étendu de son `metier`. CRB 048 l.163-169 ; LDB 23 l.76 */
+ *  (−1), ou l'ouvrage installé (1), `dr` à atteindre au Test étendu de son `metier`, ou abandonné (−1). CRB 048 l.163-169 ;
+ *  LDB 23 l.76, l.102 */
 export type FaitDOuvrage = FaitSurUneCible & { genre: 'ouvrage'; ouvrage: { id: string } }
-  & ({ etape: 'plan'; valeur: 1; bonus: number } | { etape: 'plan'; valeur: -1 } | { etape: 'engage'; valeur: 1; dr: number; metier: RefDesignee });
+  & ({ etape: 'plan'; valeur: 1; bonus: number } | { etape: 'plan'; valeur: -1 } | { etape: 'engage'; valeur: 1; dr: number; metier: RefDesignee } | { etape: 'engage'; valeur: -1 });
 
 /** Un dépôt de `montant` sous de cuivre posé (`valeur` 1), retiré (0) ou perdu (−1) ; un placement porte son `indice`
  *  d'intérêts, une planque dessinée sur une carte sa `decouverte`, le seuil où elle est trouvée. LDB 23 l.164-172 ;

@@ -1424,6 +1424,7 @@ function texteDuFait(f: FaitApplique, name: string, lot?: SourceDuFait): string 
     case 'px': return t('op.px', { name, sens: f.valeur > 0 ? t('op.argent.gagne') : t('op.argent.perd'), n: Math.abs(f.valeur), src: nomDeSource({ label: source }) });
     case 'ouvrage': {
       const label = refLabel('trappings', f.ouvrage);
+      if (f.etape === 'engage' && f.valeur === -1) return t('journal.ouvrage.abandonne', { name, label });
       if (f.etape === 'engage') return t('journal.ouvrage.engage', { name, label, dr: f.dr, skill: refLabel('skills', f.metier) });
       return f.valeur === 1 ? t('journal.ouvrage.plan.reussi', { name, label, dr: f.bonus }) : t('journal.ouvrage.plan.rate', { name, label });
     }

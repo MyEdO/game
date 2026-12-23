@@ -46,7 +46,7 @@ import { fenetreDAttaque } from './fenetreDAttaque';
 import { objetDuNarratif } from './monde/resolveursDuNarratif';
 import { FLOWS } from './rollFlowSpecs';
 import { FLOW_VERBS, type FlowKey } from './flowVerbs';
-import { articlesACommander, traitsPsyChoisissables } from './verdictsDInterlude';
+import { articlesACommander, libelleDeLOuvrage, traitsPsyChoisissables } from './verdictsDInterlude';
 import { disciplinesDeDressage } from './dressageDInterlude';
 import { actorIn, avecLaBataille, porteursDuGroupe } from './monde/combatants';
 import { capsDePousseeEnAttente, choixDeCiblesEnAttente } from './reglagesDIncantation';
@@ -170,6 +170,8 @@ export type IdDeRangeeDeSite = string;
 export type IdDeFouille = string;
 /** Un objet du catalogue (`trappings.json`). */
 export type IdDObjetDuCatalogue = string;
+/** Un ouvrage inachevé d'un héros de l'interlude (`Combatant.ouvrages`), par son `uid`. LDB 23 l.102 */
+export type IdDOuvrage = string;
 /** Une sorte d'établissement du catalogue (`lieux-services.json`). */
 export type IdDeSorteDEtablissement = string;
 export type IdDeSorteDeContact = string;
@@ -325,6 +327,7 @@ const lesObjets = (s: Jeu) => [
   ...lesPorteurs(s).flatMap((c) => [...(c.items ?? []), ...(c.postes ?? []).flatMap((p) => p.ammo ?? [])]),
   ...s.possessions.flatMap((p) => p.items),
 ];
+const lesOuvrages = (s: Jeu) => herosDeLInterlude(s).flatMap((h) => h.ouvrages ?? []);
 const lesPostes = (s: Jeu) => lesCombattants(s).flatMap((c) => c.postes ?? []);
 const lesPanoplies = (s: Jeu) => lesPorteurs(s).flatMap((c) => c.loadouts ?? []);
 const lesEntites = (s: Jeu) => s.scene?.entities ?? [];
@@ -401,6 +404,7 @@ export const DESIGNATIONS = {
     nom: (_s) => (id) => libelleDeValeur(preparationSchema, id),
   },
   IdDObjet: { mot: 'id d’objet', lire: (s) => lesObjets(s).map((i) => i.uid), nom: (s) => indexe(lesObjets(s), (i) => i.uid, itemLabel) },
+  IdDOuvrage: { mot: 'id d’ouvrage en cours', lire: (s) => lesOuvrages(s).map((o) => o.uid), nom: (s) => indexe(lesOuvrages(s), (o) => o.uid, (o) => libelleDeLOuvrage(o, catalogueDu(s))) },
   IdDEntiteDeScene: { mot: 'id d’entité de scène', lire: (s) => ids(s.scene?.entities ?? []), nom: (s) => parLabel(s.scene?.entities ?? []) },
   IdDuClic: {
     mot: 'id de combattant ou d’entité de scène',

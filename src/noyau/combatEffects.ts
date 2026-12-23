@@ -187,7 +187,7 @@ import {
   TERMINER,
   type EtatDeRecolte,
 } from './recolte';
-import { flowDeLActivite, periodeDuFlow } from './verdictsDInterlude';
+import { flowDeLActivite, ouvrageEnCours, periodeDuFlow } from './verdictsDInterlude';
 import { activityById, refusCandidatActivite, viseUnGibier } from '../engine/activities';
 import { AVAILABILITIES, DIFFICULTE_PAR_DEFAUT } from '../engine/types';
 import { maxBy } from '../engine/pick';
@@ -1518,6 +1518,7 @@ function resoudreLesOpsDuMonde(env: EffectEnv, e: EffectOp, rng: RNG): EffectOp 
     ...(cotisation !== undefined ? { cotisation } : {}),
     ...(env.source !== undefined ? { source: env.source } : {}),
     ...(env.objet !== undefined ? { objet: env.objet } : {}),
+    ...(env.ouvrage !== undefined ? { ouvrage: env.ouvrage } : {}),
     ...(env.activite !== undefined ? { activite: env.activite } : {}),
     ...(env.sl !== undefined ? { sl: env.sl } : {}),
   });
@@ -1916,7 +1917,9 @@ export function runFlow(get: Get, set: SetFn, flow: Flow, label: string = t('eff
   const ccDuFlow = (): ConditionCtx => {
     const s = get();
     const place = porteur !== undefined ? placeDuHeros(s, porteur.heroId) : undefined;
-    return !place ? condCtx(get) : porteur?.pourSaCompagnie ? conditionCtxDe(s, compagnieDeLaPlace(s, place)) : ccDuHeros(s, place);
+    const cc = !place ? condCtx(get) : porteur?.pourSaCompagnie ? conditionCtxDe(s, compagnieDeLaPlace(s, place)) : ccDuHeros(s, place);
+    const ouvrage = porteur?.ouvrage === undefined ? undefined : ouvrageEnCours(membreParId(s, porteur.heroId) ?? {}, porteur.ouvrage);
+    return ouvrage ? { ...cc, ouvrage } : cc;
   };
   /** Le groupe du Flow (`EffectEnv.targets`) : celui de la compagnie de son porteur. MyEdO/game#7105 */
   const groupeDuFlow = () => makeEffectEnv(get, set, sl, label, porteur).targets('groupe');
@@ -2198,6 +2201,8 @@ export interface EffectEnv {
   porteurId?: string;
   /** L'objet en jeu de ce lot (`PorteurDuFlow.objet`). */
   objet?: ObjetEnJeu;
+  /** L'ouvrage que ce lot avance (`PorteurDuFlow.ouvrage`). DPG 33 l.49 */
+  ouvrage?: PorteurDuFlow['ouvrage'];
   /** L'Activité d'interlude qui joue ce lot (`PorteurDuFlow.activite`). LDB 23 l.5 */
   activite?: PorteurDuFlow['activite'];
   /** Cibles d'un effet `party`/`hero` (héros vivants concernés, bon ensemble) — `effectTargets`. */
@@ -2231,6 +2236,7 @@ function makeEffectEnv(get: Get, set: SetFn, sl?: number, label?: string, porteu
     ...(porteur?.activite !== undefined ? { activite: porteur.activite } : {}),
     ...(porteur !== undefined ? { porteurId: porteur.heroId } : {}),
     ...(porteur?.objet !== undefined ? { objet: porteur.objet } : {}),
+    ...(porteur?.ouvrage !== undefined ? { ouvrage: porteur.ouvrage } : {}),
     pushReveal: (entry) => pushReveal(get, set, entry),
     targets: (on, heroId) => ciblesDuFlow(get(), porteur?.heroId, on, heroId),
     hero: (heroId, pick) => choisirHeros(get(), porteur?.heroId, heroId, pick),

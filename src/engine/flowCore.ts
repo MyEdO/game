@@ -284,6 +284,8 @@ export interface ConditionCtx {
   /** Les participants de l'intermède ouvert qui y doivent un devoir, par id de héros — lu par la Condition
    *  `devoirDIntermede`. Absent hors intermède. LDB 23 l.54-56 */
   devoirs?: Readonly<Record<string, true>>;
+  /** L'ouvrage inachevé du Flow, lu par la Condition `ouvrageSansDefaut`. DPG 33 l.49 */
+  ouvrage?: { defaut?: true };
   /** La compagnie pour les Conditions qui la déclarent. MyEdO/game#5251 */
   compagnie?: { porteurs: NonNullable<ConditionCtx['party']>; bourse: Purse };
   /** ÉTATS DE CAMPAGNE posés (`GameState.etats` : id d'état → id de héros ou de valeur) — lus par la
@@ -545,6 +547,7 @@ export function evalCondition(cond: Condition, ctx: ConditionCtx, cat: Catalogue
       return !!ref && geree !== undefined && (!cond.expansee || (niveauEnVue(ctx.monde, ref.lieu, geree) ?? 0) >= 2) && (!cond.sorte || geree.kind.id === cond.sorte.id);
     }
     case 'devoirDIntermede': return (ctx.party ?? []).some((m) => m.id !== undefined && !m.dead && ctx.devoirs?.[m.id] === true);
+    case 'ouvrageSansDefaut': return ctx.ouvrage !== undefined && !ctx.ouvrage.defaut;
     case 'blocus': {
       const lieu = lieuDeLaCondition(cond.lieu, ctx.monde);
       return !!lieu && ctx.monde!.blocus[lieu.id] === true;

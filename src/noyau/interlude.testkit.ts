@@ -52,6 +52,7 @@ export type Composee = Omit<CiblesChoisies, 'depotId'> & {
 export function pratiquer(get: () => Jeu & Pick<ActionsDuNoyau, 'fenetreChoisir'>, heroId: string, activite: string, c: Composee = {}): void {
   const choix: ArgumentsDuChoix[] = [
     ['interlude', 'activite', activite, heroId],
+    ...(c.ouvrageUid === undefined ? [] : [['interlude', 'chantier', c.ouvrageUid, heroId]] satisfies ArgumentsDuChoix[]),
     ...(c.talentId === undefined ? [] : [['interlude', 'talent', c.talentId, heroId]] satisfies ArgumentsDuChoix[]),
     ...(c.itemUid === undefined ? [] : [['interlude', 'objet', c.itemUid, heroId]] satisfies ArgumentsDuChoix[]),
     ...(c.traitPsy === undefined ? [] : [['interlude', 'traitPsychologique', c.traitPsy, heroId]] satisfies ArgumentsDuChoix[]),

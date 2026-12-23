@@ -63,7 +63,10 @@ import {
   ciblesDActivite,
   creeUnArtefact,
   activiteDOuvrage,
-  ouvrageEnCours,
+  libelleDeLOuvrage,
+  ouvragesDeLActivite,
+  ouvrageVise,
+  refusDAbandonner,
   sortDeLOuvrage,
   groupesAViser,
   sortsALier,
@@ -277,7 +280,7 @@ export const activitesComposables = (
   .filter((d) => !d.contexts.includes('bataille') && d.resolver !== 'mecenat' && ouvertureDe(d) !== 'horsCatalogue');
 
 /** Ce que lit une cible de la composition pour retenir l'Activité composée `def` : elle-même (son résolveur, son Flow),
- *  l'Artisanat en cours du héros `h`, et la composition `c`. */
+ *  l'ouvrage qu'elle vise du héros `h`, et la composition `c`. */
 type LueDeLaComposition = (def: ActivityDef, h: Combatant, cat: Catalogue, c: CompositionDActivite) => boolean;
 /** Le héros `pid` de l'interlude ouvert, l'Activité qu'il compose et sa composition, quand `lue` la retient. */
 const composee = (s: Jeu, pid: IdDeHeros | undefined, lue: LueDeLaComposition, cat: Catalogue) => {
@@ -288,10 +291,12 @@ const composee = (s: Jeu, pid: IdDeHeros | undefined, lue: LueDeLaComposition, c
 };
 /** Une Activité du catalogue, hors de ce que l'Artisanat, l'Apprentissage et l'Entraînement composent à part. */
 const duCatalogue: LueDeLaComposition = (d) => !faitUnOuvrage(d) && d.resolver !== 'learnTalent' && d.resolver !== 'entrainement';
-/** L'ouvrage d'Artisanat à engager, le héros n'en ayant pas en cours. LDB 23 l.76 */
-const aEngager: LueDeLaComposition = (d, h) => faitUnOuvrage(d) && !ouvrageEnCours(h, d);
+/** L'ouvrage à engager, la composition n'en visant pas en cours. LDB 23 l.76 */
+const aEngager: LueDeLaComposition = (d, h, _cat, c) => faitUnOuvrage(d) && !ouvrageVise(h, d, c.cibles);
+/** Les ouvrages en cours du héros par l'Activité. LDB 23 l.102 */
+const enChantier: LueDeLaComposition = (d, h) => faitUnOuvrage(d) && ouvragesDeLActivite(h, d).length > 0;
 /** L'artefact que compose ou poursuit l'Artisanat du héros (`creeUnArtefact`). ADE II 04 l.98 */
-const enCreation: LueDeLaComposition = (d, h, cat, c) => faitUnOuvrage(d) && !ouvrageEnCours(h, d)?.etape && creeUnArtefact(h, d, c, cat);
+const enCreation: LueDeLaComposition = (d, h, cat, c) => faitUnOuvrage(d) && !ouvrageVise(h, d, c.cibles)?.etape && creeUnArtefact(h, d, c, cat);
 /** L'ouvrage d'Artisanat à engager qui porte un Sort (`porteUnSort`). ADE II 04 l.400 */
 const aLier: LueDeLaComposition = (d, h, cat, c) => aEngager(d, h, cat, c) && porteUnSort(entreeDe('trappings', c.ouvrage, cat));
 /** L'artefact à engager qui vise un Groupe (`viseUnGroupe`). ADE II 04 l.468 */
@@ -299,7 +304,7 @@ const aViser: LueDeLaComposition = (d, h, cat, c) => aEngager(d, h, cat, c) && v
 /** L'artefact à commander à des artisans (`commandeDOuvrage`). ADE II 04 l.83 */
 const aCommander: LueDeLaComposition = (d) => commandeDOuvrage(d) !== undefined;
 /** L'artefact en cours du héros, à qui l'Artisanat donne une séance. ADE II 04 l.98 */
-const poursuitUnArtefact: LueDeLaComposition = (d, h, cat, c) => !!ouvrageEnCours(h, d) && enCreation(d, h, cat, c);
+const poursuitUnArtefact: LueDeLaComposition = (d, h, cat, c) => !!ouvrageVise(h, d, c.cibles) && enCreation(d, h, cat, c);
 /** L'invention à planifier (`refusDInvention`). CRB 048 l.163 */
 const aPlanifier: LueDeLaComposition = (d) => d.resolver === 'invention';
 /** L'objet que donne le Flow de l'Activité, à spécialiser (`objetASpecialiser`). VDM 12 l.364 */
@@ -692,6 +697,20 @@ export const OUVERTS_DU_CHOIX = {
     talent: reglage('interlude', 'talent', valeursDeLaCible('talent', TALENT), (s, pid, cat) => composee(s, pid, TALENT.lue, cat)?.c.cibles.talentId ?? null),
     // LDB 23 l.132-136
     entrainement: reglage('interlude', 'entrainement', valeursDeLaCible('entrainement', ENTRAINEMENT), (s, pid, cat) => composee(s, pid, ENTRAINEMENT.lue, cat)?.c.entrainement ?? null),
+    // LDB 23 l.102 ; CRB 048 l.163-170
+    chantier: reglage('interlude', 'chantier', (s, pid, cat) => {
+      const lu = composee(s, pid, enChantier, cat);
+      if (!lu) return [];
+      const etat = { ...s, catalogue: cat };
+      return [
+        ouverte(null, t('valeur.chantier.neuf'), refusDeLaComposition(etat, lu.h.id, { ...lu.c, cibles: { ...lu.c.cibles, ouvrageUid: null } }, false)),
+        ...ouvragesDeLActivite(lu.h, lu.def).map((o) => ouverte(o.uid, libelleDeLOuvrage(o, cat), refusDeLaValeur(etat, lu.h.id, lu.c, 'chantier', o.uid))),
+      ];
+    }, (s, pid, cat) => { const lu = composee(s, pid, enChantier, cat); return (lu && ouvrageVise(lu.h, lu.def, lu.c.cibles)?.uid) ?? null; }),
+    abandonner: reglage('interlude', 'abandonner', (s, pid, cat) => {
+      const lu = composee(s, pid, enChantier, cat);
+      return lu ? ouvragesDeLActivite(lu.h, lu.def).map((o) => ouverte(o.uid, libelleDeLOuvrage(o, cat), refusDAbandonner({ ...s, catalogue: cat }, lu.h.id, o.uid))) : [];
+    }),
     // LDB 23 l.74-78 ; CRB 048 l.163 ; VDM 12 l.364 ; AA 12 l.53
     ouvrage: reglage('interlude', 'ouvrage', (s, pid, cat) => [
       ...valeursDeLaCible('ouvrage', OUVRAGE)(s, pid, cat), ...valeursDeLaCible('ouvrage', COMMANDE)(s, pid, cat), ...valeursDeLaCible('ouvrage', INVENTION)(s, pid, cat), ...valeursDeLaCible('ouvrage', SPECIALISATION)(s, pid, cat),

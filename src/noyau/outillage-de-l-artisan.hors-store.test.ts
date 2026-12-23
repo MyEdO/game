@@ -147,7 +147,7 @@ describe('les outils du Métier (LDB 23 l.76 ; LDB 69 l.5-30)', () => {
     const banc = monter([heros(A, [su('metier', 'cuisinier', 50), FORGERON], [objet(OUTILS)])], { taille: BOURG });
     const journal = capterLesEntrees(banc);
     engager(banc);
-    expect(faitsDuGenre(journal, 'ouvrage').map((f) => f.etape === 'engage' && f.metier)).toEqual([{ id: 'metier', spec: 'forgeron' }]);
+    expect(faitsDuGenre(journal, 'ouvrage').map((f) => f.etape === 'engage' && f.valeur === 1 && f.metier)).toEqual([{ id: 'metier', spec: 'forgeron' }]);
     expect(seance(banc)).toEqual(['forgeron', []]);
   });
 
