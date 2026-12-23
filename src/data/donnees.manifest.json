@@ -496,6 +496,12 @@
         },
         {
           "files": [
+            "contrebande.json"
+          ],
+          "desc": "Règles de la contrebande (Salzenmund 69 et 71) : natures d’illicite et leur Difficulté, recherche d’une cargaison ou d’un acheteur, statuts tirés, Marchandage, rumeurs"
+        },
+        {
+          "files": [
             "reseau-routier.json"
           ],
           "desc": "Réseau routier impérial (EDOC 3 & 6) : classes de route du décret de 2453 et leurs largeurs, auberges relais et espacement des étapes, compagnies de diligences nommées, postes de péage (tarif par jambe, espacement) et effectifs de patrouille — données de CALIBRATION d'une `MapRoute` (`inns`/`billets`/`speed`), aucune extension du vocabulaire de route"
