@@ -2549,21 +2549,21 @@ Modificateurs (extrait) : paie généreuse / capitaine compétent → **+2d10** 
 
 ### Règle
 
-#### L'équipage › Maladies à bord
+#### Maladies en mer › Maladies à bord
 
 **Quelqu'un tousse et éternue.** Tout le monde à bord est exposé à sa maladie. (MDG 14 l.208)
 
 **Un malade boit au tonneau.** Peste noire, flux sanglant, courante galopante ou vérole urticante : il fait un Test de Résistance (+0). Raté : quiconque y boit ensuite est exposé. La petite bière ne transmet rien. (MDG 14 l.209)
 
-#### L'équipage › Mal de mer
+#### Maladies en mer › Mal de mer
 
-**À ton premier voyage.** Test de Résistance (−10). Raté : malaise et nausée. Refais un Test (+0) après chaque jour en mer. Réussi, tu en es guéri pour toujours. (MDG 14 l.217, MDG 14 l.220, MDG 14 l.222)
+**À ton premier voyage.** Test de Résistance (−10). Raté : malaise et nausée. Refais un Test (+0) après chaque jour en mer. Réussi, tu en es guéri pour toujours. (MDG 14 l.217, MDG 14 l.220, MDG 14 l.222) <!-- 4e -->
 
-**Par vent violent ou plus.** Test de Résistance (+0). Raté : les mêmes symptômes. Refais le Test à chaque heure. (MDG 14 l.218, MDG 14 l.220)
+**Par vent violent ou plus.** Test de Résistance (+0). Raté : les mêmes symptômes. Refais le Test à chaque heure. (MDG 14 l.218, MDG 14 l.220) <!-- 4e -->
 
-**Les elfes** n'ont jamais le mal de mer. (MDG 14 l.215)
+**Les elfes** n'ont jamais le mal de mer. (MDG 14 l.215) <!-- 4e -->
 
-#### L'équipage › Scorbut
+#### Maladies en mer › Scorbut
 
 **Chaque mois sans nourriture correcte.** Test de Résistance (+0), ou (+40) si tu manges souvent de la soupe de chou fermenté. Raté : tu as le scorbut. (MDG 14 l.230)
 

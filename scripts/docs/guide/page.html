@@ -138,9 +138,10 @@ function reglesEnVigueur(blocs) {
   const remplacees = new Set(prises.flat().flatMap((r) => r.x ?? []))
   return blocs.map((b, i) => ({ ...b, r: prises[i].filter((r) => !remplacees.has(r.id)) })).filter((b) => b.r.length)
 }
-/** Les pages de passages, dans une édition, sous le nom de leur livre. */
+/** Les pages de passages, dans une édition, sous le nom de leur livre : celles de l'autre édition quand elle seule porte la règle. */
 function renvoi(passages, edition) {
-  const parLivre = Map.groupBy(passages.flatMap(({ p }) => p).filter(([l]) => !/^\de$/.test(l) || l === `${edition}e`), ([l]) => l)
+  const enVigueur = (p) => p.filter(([l]) => !/^\de$/.test(l) || l === `${edition}e`)
+  const parLivre = Map.groupBy(passages.flatMap(({ p }) => enVigueur(p).length ? enVigueur(p) : p), ([l]) => l)
   return [...parLivre].map(([l, ps]) => `${/^\de$/.test(l) ? l : noms[l]} p. ${[...new Set(ps.map(([, n]) => n))].sort((a, b) => a - b).join(', ')}`).join(' · ')
 }
 /** Une table à tirer dont un passage réécrit des rangées. */

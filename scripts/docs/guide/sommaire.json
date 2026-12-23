@@ -380,6 +380,38 @@
           "4e/traumatisme#13-faim-et-soif",
           "5e/combat#exposure-thirst-and-starvation--exposition-soif-et-faim"
         ]
+      },
+      {
+        "titre": "Maladies",
+        "sections": [
+          "4e/maladies#cycle-de-vie-dune-maladie",
+          "4e/maladies#créer-une-maladie-remuer-le-chaudron-de-nurgle",
+          "4e/maladies#traits-de-créature-liés-aux-maladies",
+          "4e/maladies#guérison-et-soins-renvoi",
+          "4e/maladies#litanie-de-la-pestilence--9-maladies-ldb",
+          "4e/maladies#suppléments--edoc--maladies-de-lexposition-en-voyage-rhume-commun-pneumonie",
+          "4e/maladies#poux--msr-6",
+          "4e/forteresses-naines#maladies-du-clan-morbidus",
+          "4e/deplacement#maladies-et-provisions-en-mer-mdg",
+          "4e/maladies#maladies-de-la-lustrie--lustria-79",
+          "4e/maladies#symptômes--12-kinds-ldb-20",
+          "4e/maladies#maladies-et-parasites-aquatiques--msrc-14",
+          "4e/maladies#suppléments--edo--fièvre-cérébrale-pourpre--2-symptômes--contagieux",
+          "4e/maladies#maladies-propres-à-un-lieu--mclb-5-lrcc-17-dslf-113",
+          "4e/maladies#symptômes-de-la-lustrie--lustria-79",
+          "5e/maladies#disease-format--du-contact-à-la-guérison",
+          "5e/maladies#infected-plaies-ouvertes--tomber-malade-après-un-combat",
+          "5e/maladies#treatment-of-disease--soins-et-remèdes-du-commerce",
+          "5e/maladies#the-litany-of-pestilence--dix-maladies",
+          "5e/maladies#symptoms--onze-symptômes"
+        ],
+        "dites": [
+          "4e/maladies#utiliser-les-maladies-règle-de-table",
+          "4e/maladies#maladies-à-bord--contagion-et-tonneaux-contaminés-mdg",
+          "4e/maladies#mal-de-mer-maladie-mdg",
+          "4e/maladies#scorbut-maladie-de-privation-mdg",
+          "5e/maladies#blessure-purulente-et-cataplasme-de-gesundheit"
+        ]
       }
     ]
   },

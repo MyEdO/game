@@ -755,7 +755,7 @@ Défauts au Source : `Trade (Cartography)` (Lustria 83 l.84) quand la Carrière 
 | 38–43 | Vérole urticante |
 | 44–51 | Fièvre du rongeur |
 | 52–74 | Fièvre bilieuse |
-| 75–82 | Pourriture des yeux |
+| 75–82 | Décomposœil sanglante |
 | 83–89 | Toux étouffante |
 | 90–00 | Fièvre du crâne jaune |
 

@@ -5,7 +5,8 @@
 //   Une table, puis ses réfs seules à la ligne suivante, après un blanc ; ou « Table : AA 09 l.100-105 », lue au livre ; ou
 //   « Table : effectTables/evenements-d-entreprise », lue au Compendium ; « Liste : Races » renvoie à une liste du catalogue.
 // Balises de fin : `id` nomme un passage, `remplace` dit ceux qu'un supplément réécrit, `jet` les rangées qu'il réécrit dans la
-// table à tirer de sa partie, `4e` ou `5e` la seule édition où il vaut.
+// table à tirer de sa partie, `4e` ou `5e` la seule édition où il vaut, `4e et 5e` une règle
+// du livre 4e que les suppléments lus en 5e demandent encore.
 
 import { livreDuSigle, texteDuChapitre } from '../../raw/_lib.mjs'
 import { LECTEUR_DU_DISQUE } from '../../source/lieux.mjs'
@@ -18,7 +19,7 @@ const REF = String.raw`\p{Lu}[\p{L}\d]*(?: \p{Lu}+)? \d+ l\.\d+(?:-\d+)?`
 const FIN = new RegExp(String.raw`^(?<texte>.*?)\s*\((?<refs>${REF}(?:, ${REF})*)\)(?<balises>(?:\s*<!--[^>]*-->)*)$`, 'su')
 const TABLE_DU_LIVRE = new RegExp(String.raw`^Table : (?<ref>${REF})(?<balises>(?:\s*<!--[^>]*-->)*)$`, 'u')
 const DU_COMPENDIUM = /^(?:Table : (?<fiche>[a-zA-Z]+\/[a-zA-Z0-9-]+)|Liste : (?<liste>[\p{L} ]+?))(?<balises>(?:\s*<!--[^>]*-->)*)$/u
-const BALISE = /<!-- (?:(id|remplace|jet): ([a-z0-9 -]+)|([45]e)) -->/g
+const BALISE = /<!-- (?:(id|remplace|jet): ([a-z0-9 -]+)|([45]e|4e et 5e)) -->/g
 
 const coeurDe = (sigle) => livreDuSigle(sigle)?.coeur ?? null
 
@@ -26,7 +27,7 @@ function balisesDe(texte, ou) {
   const lues = [...texte.matchAll(BALISE)]
   if (texte.replace(BALISE, '').trim()) throw new Error(`${ou} : balise inconnue, ${texte.trim()}`)
   const de = (nom) => lues.find((m) => m[1] === nom)?.[2]
-  return { id: de('id'), remplace: de('remplace')?.split(' '), jets: de('jet')?.split(' ').map((j) => j.split('-').map(Number)), seulement: lues.find((m) => m[3])?.[3] }
+  return { id: de('id'), remplace: de('remplace')?.split(' '), jets: de('jet')?.split(' ').map((j) => j.split('-').map(Number)), seulement: lues.find((m) => m[3])?.[3]?.split(' et ') }
 }
 
 /** Où un passage s'applique : ses éditions, son supplément, ses pages. */
@@ -34,13 +35,13 @@ function provenance({ refs, seulement }, ou) {
   const lues = refsDe(refs)
   const supplements = [...new Set(lues.map((r) => r.sigle).filter((s) => !coeurDe(s)))]
   if (supplements.length > 1 || (supplements.length && lues.some((r) => coeurDe(r.sigle)))) throw new Error(`${ou} : un passage vient d'un supplément ou des livres de base, pas des deux`)
-  const editions = seulement ? [seulement] : supplements.length ? EDITIONS : EDITIONS.filter((e) => lues.some((r) => coeurDe(r.sigle) === e))
+  const editions = seulement ?? (supplements.length ? EDITIONS : EDITIONS.filter((e) => lues.some((r) => coeurDe(r.sigle) === e)))
   const pages = lues.map(({ sigle, ch, ligne }) => {
     const page = pageDe(sigle, ch, ligne)
     if (!page) throw new Error(`${ou} : la réf ${sigle} ${ch} l.${ligne} n'a pas de page`)
     return [coeurDe(sigle) ?? sigle, page]
   })
-  return { editions, livre: supplements[0] ?? 0, pages }
+  return { editions, livre: supplements[0] ?? 0, en4e: supplements.length > 0 || lues.some((r) => coeurDe(r.sigle) === '4e'), pages }
 }
 
 const cellules = (ligne) => ligne.slice(ligne.indexOf('|') + 1).replace(/\|\s*$/, '').split(/(?<!\\)\|/).map((c) => c.replace(/<br>/g, ' ').replace(/\s+/g, ' ').trim())
@@ -107,11 +108,11 @@ const GENRES = { texte: 0, puce: 1, etape: 2 }
 function passageDePage(passage, ou, phrase) {
   const marques = { ...(passage.id && { id: passage.id }), ...(passage.remplace && { x: passage.remplace }) }
   if (passage.fiche || passage.liste) {
-    return { ...(passage.fiche ? { t: passage.fiche } : { v: passage.liste }), ...marques, ...(passage.seulement && { e: Number.parseInt(passage.seulement, 10) }) }
+    return { ...(passage.fiche ? { t: passage.fiche } : { v: passage.liste }), ...marques, ...(passage.seulement && { e: Number.parseInt(passage.seulement[0], 10) }) }
   }
-  const { editions, livre, pages } = provenance(passage, ou)
+  const { editions, livre, en4e, pages } = provenance(passage, ou)
   const html = (edition) => {
-    const converti = edition === '5e' && livre
+    const converti = edition === '5e' && en4e
     if (passage.rangees) return tableHtml(converti ? rangeesEn5e(passage.rangees) : passage.rangees, phrase)
     return phrase(converti ? convertiEn5e(passage.texte) : passage.texte)
   }

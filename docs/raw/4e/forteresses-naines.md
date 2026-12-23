@@ -475,6 +475,27 @@ Le Rituel « Rouse Idol of Gork (or Mork) » s’apprend pour 0 PX (LSS 55 l.29-
 
 **Source :** LSS 61 l.95-113
 
+### Règle
+
+#### Autres maladies › Fièvre du ventre noir
+
+- **Contraction** : Test de Résistance Intermédiaire (+0), après avoir bu de l'eau infectée. (LSS 61 l.103)
+- **Incubation** : 1d10 jours. (LSS 61 l.103)
+- **Durée** : 2d10 jours. (LSS 61 l.103)
+- **Symptômes** : *Toxine* (Grave), *Persistant* (Intermédiaire), *Fièvre*, *Malaise*, *Nausée*. (LSS 61 l.103)
+- **Presque inconnue** : −3 DR aux Tests pour la reconnaître ou la soigner. La magie et les miracles la guérissent sans malus. (LSS 61 l.101)
+- **Une fiole** reste active 13 mois. Versée dans un puits, elle l'infecte pour 6 mois. (LSS 61 l.97)
+
+#### Autres maladies › Poumon écumant
+
+- **Contraction** : Test de Résistance Accessible (+20), au contact d'un malade, ou à chaque heure près de quelqu'un qui tousse. (LSS 61 l.111)
+- **Incubation** : 1d10 jours. (LSS 61 l.111)
+- **Durée** : 1d10 + 7 jours. (LSS 61 l.111)
+- **Symptômes** : *Toux et éternuements*, *Persistant* (Intermédiaire), *Malaise*, *Blessé*. Un skaven n'a pas *Blessé*. (LSS 61 l.113, LSS 61 l.109)
+- **Une seule fois** : qui l'a eu ne l'attrape plus. (LSS 61 l.113)
+
+### Preuves
+
 **Blackbelly Fever** (LSS 61 l.95-103) :
 
 > « A dangerous and debilitating disease concocted in the laboratories of Clan Morbidus and (fortunately) unknown to occur unless their secret pathogens and reagents are employed. Vials of Blackbelly Fever remain potent for 13 months before the concoction breaks down into harmless (but noisome) sludge. Added to a water source such as a pond or well, the disease flourishes briefly, making all water from the source dangerous to drink for the following 6 months. » — LSS 61 l.97
