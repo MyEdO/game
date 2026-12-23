@@ -504,10 +504,7 @@ describe('les bêtes de chasse aident au Test de la chasse (DSLF 126 l.61 ; DSLF
     expect(enRoute()?.[0]).toEqual(['h', 60, [rex]]);
     jouer(5, () => etapeEnCours()?.kind === 'choixDActiviteSupplementaire');
     const ace = banc.actions.ajouterLaPossession(beteDressee('b', 'Ace'));
-    for (const _ of ['h', 'b']) {
-      get().jetRegler('cascade', 'choix', 'chasse', garanti(etapeEnCours(), 'choix', 'choix ouvert').id);
-      get().jetValider('cascade');
-    }
+    for (const _ of ['h', 'b']) avanceEtapeCascade(get, undefined, () => 'chasse');
     expect(rangees()).toEqual([['h', 50, []], ['b', 60, [ace]]]);
   });
 });
