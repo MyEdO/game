@@ -225,7 +225,7 @@ function ouvertDu(o: Entite, d: DessinsDeLHote): string {
     ${entrainement ? `<div class="tete-l">${rubrique({ texte: esc(entrainement.nom) })}${etiquette({ texte: esc(puceDe(entrainement.elements, 'reste')?.libelle ?? ''), variante: 'compte', teinte: 'or' })}</div>${entrainement.elements.filter((e): e is Bouton => e.type === 'bouton').map((x) => ligneDeListe({
       marque: x.presse ? rond(coche, 'Fait', '', 'menu', { arme: true, marque: true }) : '<i class="trou"></i>', nom: esc(x.libelle), cle: esc(x.libelle),
       fin: x.presse ? rubrique({ texte: `${esc(x.detail ?? '')}${separateur()}${MOTS.acquis}` }) : plaque('', gesteOuRefus(x), { prix: esc(x.detail ?? ''), taille: 'petite', fermee: x.refus !== null }) })).join('')}` : ''}
-    ${nature ? `<p class="prose nature" data-texte="nature de la Faveur">${esc(nature.texte)}</p>${solde ? ligneDeListe({ nom: esc(solde.libelle), fin: `<span class="val">${solde.courant} / ${solde.max}</span>` }) : ''}
+    ${nature ? `${prose([nature.texte], 'nature de la Faveur', { classe: 'nature' })}${solde ? ligneDeListe({ nom: esc(solde.libelle), fin: `<span class="val">${solde.courant} / ${solde.max}</span>` }) : ''}
       ${rompre ? glose({ texte: esc(rompre.libelle), variante: 'avertissement' }) : ''}` : ''}
     <div class="gestes-o">${[...o.elements.filter((e) => e !== renvoi), ...(renvoi ? [renvoi] : [])].map(gesteDObjet).join('')}</div></div>`;
 }
@@ -331,7 +331,7 @@ const PAGES_PAR_PLACE: Partial<Record<keyof typeof FICHE.cadres[1]['places'], (p
 const choisieSiOuverte = (p: Puce) => (p.ton === 'reussite' ? ' class="choisie"' : '');
 
 /** La fiche du héros (`FICHE`) sur les zones `z` : l'identité (le portrait de son porteur par son id, `d.portrait`, ses
- *  réserves en jetons à côté de lui, son nom, ses lignes, ses mesures, sa bourse, ses PX et son renvoi au Compendium sur un rang, ses
+ *  réserves en jetons à côté de lui, son nom, qui porte le geste de la ligne qui le répéterait, ses lignes, ses mesures, sa bourse, ses PX et son renvoi au Compendium sur un rang, ses
  *  États, son profil en cases) ; en tête de la colonne du volet, ce que son propriétaire lui donne ;
  *  les sections, l'onglet de chacune à sa place tant que la table les prend toutes (celles qu'une place absorbe sans
  *  onglet), tous se partageant la largeur du
@@ -345,7 +345,10 @@ export function ficheDuHeros(z: Partial<ZonesDeLEcran>, d: DessinsDeLHote, o: { 
   const porteur = z['fiche.porteur']?.[0];
   if (!porteur) return '';
   const lues = { 'fiche.porteur': porteur.elements };
-  const lignes = elementsDeLaPlace(identite.places.nom, lues).flatMap((e) => (e.type === 'puce' ? [`<div class="l"><span${choisieSiOuverte(e)} ${gesteDeLaPuce(e)}>${esc(e.libelle)}</span></div>`] : []));
+  const puces = elementsDeLaPlace(identite.places.nom, lues).filter((e): e is Puce => e.type === 'puce');
+  const ouvrable = (e: Puce) => `<span${choisieSiOuverte(e)} ${gesteDeLaPuce(e)}>${esc(e.libelle)}</span>`;
+  const duNom = puces.find((e) => e.libelle === porteur.nom);
+  const lignes = puces.filter((e) => e !== duNom).map((e) => `<div class="l">${ouvrable(e)}</div>`);
   const mesures = elementsDeLaPlace(identite.places.mesures, lues).flatMap((e) => (e.type === 'jauge' ? [mesureDe(e)] : []));
   const jetons = elementsDeLaPlace(identite.places.reserves, lues).filter((e): e is Puce => e.type === 'puce');
   const placesDuPorteur = Object.values(identite.places).flatMap((p) => elementsDeLaPlace(p, lues));
@@ -364,7 +367,7 @@ export function ficheDuHeros(z: Partial<ZonesDeLEcran>, d: DessinsDeLHote, o: { 
   const tete = auxPlaces('identite-du-heros', {
     portrait: d.portrait(porteur.id, 'affiche'),
     reserves: reserves(jetonsDesReserves(jetons, d), 'grand'),
-    nom: `${nomme({ texte: esc(porteur.nom), taille: 'grand', cle: 'nom' })}${lignes.join('')}`,
+    nom: `${nomme({ texte: duNom ? ouvrable(duNom) : esc(porteur.nom), taille: 'grand', cle: 'nom' })}${lignes.join('')}`,
     mesures: mesures.join(''),
     etats: `${avoirs.length ? `<div class="avoirs">${avoirs.map((e) => (e.type === 'bouton' ? gesteDObjet(e) : reste(e))).join('')}</div>` : ''}${restes.filter((e) => !avoirs.includes(e)).map(reste).join('')}`,
     profil: cases && `${rubrique({ texte: MOTS.profil })}<div class="profil-en-cases">${cases}</div>`,

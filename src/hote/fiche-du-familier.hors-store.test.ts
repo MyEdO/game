@@ -147,6 +147,17 @@ describe('acheter avec les PX de la bête', () => {
     } finally { fermer(); }
   });
 
+  it('le volet d’un Trait porte l’icône de sa donnée, celle d’une chose de règle sans elle', () => {
+    const { etat, fermer } = partie();
+    try {
+      const traits = section(etat(), UID, 'traits').filter((e): e is Puce => e.type === 'puce');
+      const icones = traits.map((p) => volet(etat(), p.id).page!.elements.flatMap((e) => (e.type === 'icone' ? [e.icone] : [])));
+      const deLaDonnee = traits.map((p) => [collectionDuCatalogue('traits', cat).find((x) => p.libelle.startsWith(x.label))?.icon ?? 'interface/etoile']);
+      expect(icones).toEqual(deLaDonnee);
+      expect(new Set(icones.map(([i]) => i === 'interface/etoile')), 'témoin : les deux cas').toEqual(new Set([true, false]));
+    } finally { fermer(); }
+  });
+
   it('une bête qui n’est pas née en Personnage garde sa fiche : ni PX, ni achat, ni don', () => {
     const { etat, fermer } = partie({ nee: false });
     try {

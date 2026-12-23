@@ -72,6 +72,12 @@ describe('le familier d’un sorcier à la page joueur d’Ubersreik (#7465)', (
     expect($('[data-groupe="biens"]'), 'les possessions du maître, au retour').toBeTruthy();
 
     clic(`[data-groupe="biens"] [data-id="fiche/${familier}"]`);
+    const FAMILIER = 'Familier de combat';
+    const ecrit = [...$('[data-place="identite-du-heros/nom"]')!.children].map((e) => e.textContent);
+    expect(ecrit, 'le nom, dit une fois').toEqual([FAMILIER]);
+    clic('[data-piece="identite-du-heros"] [data-id="carriere"]');
+    expect($('.chose-ouverte')?.textContent, 'la carrière, ouverte par le nom').toContain('Nouvellement créé');
+
     const px = maitre().xp!;
     $('[data-id="donner-des-px"] input')!.setAttribute('value', String(DON));
     clic('[data-id="donner-des-px"] [data-a="formulaire"]');
@@ -87,6 +93,14 @@ describe('le familier d’un sorcier à la page joueur d’Ubersreik (#7465)', (
 
     clic('[data-id="proprietaire"]');
     expect($('[data-texte="nom"]')?.textContent, 'la fiche du maître').toBe(maitre().label);
+
+    ouvrirLesPossessions();
+    clic(`[data-groupe="biens"] [data-id="dossier/${familier}"]`);
+    const traits = [...document.querySelectorAll<HTMLElement>('.arme.trait')];
+    expect(traits.filter((e) => !e.querySelector('.vignette svg')?.innerHTML.trim()).map((e) => e.textContent), 'aucune vignette vide').toEqual([]);
+    const cree = traits.find((e) => e.querySelector('.nom-propre')?.textContent === 'Familier créé')!;
+    expect(cree.querySelectorAll('.prose').length, 'ses paragraphes').toBeGreaterThan(1);
+    expect([cree.querySelector('.prose i')?.textContent, cree.textContent!.includes('*')]).toEqual(['Empoisonné, Exténué, Hémorragique :', false]);
   }, 120000);
 
   it('à la rencontre de la Marktplatz, le familier est au plateau et joue son tour par les boutons de la page', () => {

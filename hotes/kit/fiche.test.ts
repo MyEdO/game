@@ -161,6 +161,24 @@ describe('les Augmentations et le volet de la fiche du héros (#7066)', () => {
     expect(['carriere', 'espece', 'etat/sonne'].map((id) => page.querySelector(`[data-id="${id}"]`)!.classList.contains('choisie'))).toEqual([true, false, true]);
   });
 
+  it('la carrière que le nom du porteur répète ne s’écrit qu’une fois : le nom l’ouvre au volet (#7465)', () => {
+    const lu = (nom: string, ton: Puce['ton'] = 'neutre') => {
+      const page = poser(ficheDuHeros({ 'fiche.porteur': [entite('rex', nom, [{ ...puce('carriere', 'Familier de combat', null, 'carriere'), ton }])] }, dessins));
+      const carriere = page.querySelectorAll<HTMLElement>('[data-id="carriere"]');
+      return { nom: page.querySelector('[data-texte="nom"]')!.textContent, lignes: [...page.querySelectorAll('.identite-du-heros .l')].map((l) => l.textContent), ouvre: [...carriere].map((c) => c.dataset.jeu), auNom: !!carriere[0].closest('[data-texte="nom"]'), choisie: carriere[0].classList.contains('choisie') };
+    };
+    const renomme = lu('Griffu');
+    expect(renomme).toMatchObject({ nom: 'Griffu', lignes: ['Familier de combat'], auNom: false });
+    expect(lu('Familier de combat')).toEqual({ nom: 'Familier de combat', lignes: [], ouvre: renomme.ouvre, auNom: true, choisie: false });
+    expect(lu('Familier de combat', 'reussite').choisie).toBe(true);
+    expect(renomme.ouvre[0]).toBeTruthy();
+  });
+
+  it('la nature d’une Faveur se rend en Markdown (#7465)', () => {
+    const faveur = { ...entite('faveur/1', 'Faveur mineure', []), page: entite('1', 'Faveur mineure', [{ type: 'ligne', id: 'nature', ton: 'neutre', texte: 'Rendre la *Bible*.\n\nAvant **Mitterfruhl**.', detail: null, touche: null }]) };
+    expect([...fiche({ 'fiche.objet': [faveur] }).querySelectorAll('.prose.nature')].map((p) => p.innerHTML)).toEqual(['Rendre la <i>Bible</i>.', 'Avant <b>Mitterfruhl</b>.']);
+  });
+
   it('le don de PX du propriétaire tient en tête de la colonne du volet, hors de l’identité ; le renvoi au Compendium sur le rang des PX (#7465)', () => {
     const page = fiche({ 'fiche.porteur': [entite('rex', 'Rex', [
       puce('experience', 'PX', '20'), bouton('renvoi', 'Compendium', null), { ...puce('proprietaire', 'Propriétaire', 'Berta'), jeu: { fiche: { porteur: 'berta' } } }, puce('proprietaire/px', 'PX du propriétaire', '300'),

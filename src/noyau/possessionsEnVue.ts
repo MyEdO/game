@@ -75,12 +75,12 @@ export function dossierDuBien(s: Jeu & Partial<CatalogueDeLaPartie>, id: string,
     const trait = entreeDe('navalTraits', id, cat);
     return trait ? [{ libelle: trait.label, desc: trait.desc, icone: trait.icon }] : [];
   });
-  /** Le porteur `uid`, possession ou navire de campagne : sa nature, le dessin de son modèle et le nom de son propriétaire. */
+  /** Le porteur `uid`, possession ou navire de campagne : lui, sa nature, le dessin de son modèle et le nom de son propriétaire. */
   const apercu = (uid: string) => {
     const x = s.possessions.find((y) => y.uid === uid);
     const coque = x ? ('vehicleId' in x ? x.vehicleId : undefined) : s.vessel?.vehicleId;
     const proprietaire = x && porteurParId(s, x.ownerId);
-    return { nature: x?.nature ?? ('campagne' as const), icone: coque === undefined ? undefined : entreeDe('vehicles', coque, cat)?.icon, de: proprietaire ? nomDe(proprietaire) : undefined };
+    return { uid, nature: x?.nature ?? ('campagne' as const), icone: coque === undefined ? undefined : entreeDe('vehicles', coque, cat)?.icon, de: proprietaire ? nomDe(proprietaire) : undefined };
   };
   const heros = v ? s.party.filter((h) => !h.dead && !h.outOfRencontre) : [];
   const faire = (verbe: GesteDuNoyau['verbe'], geste: GesteDePossession) => ({
@@ -116,6 +116,7 @@ export function dossierDuBien(s: Jeu & Partial<CatalogueDeLaPartie>, id: string,
     lots, objets: (p?.items ?? []).map((i) => i.label),
     embarques: !prive ? [] : s.possessions.filter((x) => !x.destroyed && x.location.kind === 'embarquee' && x.location.hostUid === uid)
       .map((x) => ({ nom: possessionLabel(x, cat), enc: possessionTotalEnc(x, s.possessions, cat),
+        ...apercu(x.uid), modele: possessionLabel({ ...x, label: undefined }, cat),
         geste: { verbe: 'debarquer', args: [x.uid] } satisfies GesteDuNoyau, refus: refusGestePossession(s, x.uid, { kind: 'debarquer' }),
       })),
     place: p && possessionTotalEnc(p, s.possessions, cat), encPropre: p && ownEnc(p, cat),

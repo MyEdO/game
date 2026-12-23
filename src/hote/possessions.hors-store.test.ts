@@ -210,3 +210,39 @@ it.each([
     .elements.find((e): e is Entite => e.type === 'entite' && e.id === 'contenu')!.elements;
   expect(equipage).toContainEqual(expect.objectContaining({ id: 'equipage', valeur: attendu }));
 });
+
+it('la bête porte son portrait à son dossier, au transfert et à bord, un véhicule et un navire aucun ; un Trait sans icône en donnée reçoit celle d’une chose de règle (#7465)', () => {
+  const { getState, setState, actions } = ouvrirLeBanc();
+  lancerLeScenario(getState, setState, lancementDuScenario(scenario, idsDeTest, getState().catalogue));
+  const capitaine = getState().party[0];
+  const bien = { ownerId: capitaine.id, location: { kind: 'avec-son-proprietaire' } as const, items: [] };
+  const mule = actions.ajouterLaPossession({ ...bien, nature: 'bete', ref: { id: 'mule' }, label: 'Pistache' });
+  const familier = actions.ajouterLaPossession({ ...bien, nature: 'bete', ref: { id: 'familier-de-combat' } });
+  const charrette = actions.ajouterLaPossession({ ...bien, nature: 'vehicule', vehicleId: 'charrette' });
+  const sterne = actions.ajouterLaPossession({ ...bien, nature: 'navire', vehicleId: 'cogue', label: 'La Sterne', naval: { morale: { score: 60, lastMoraleWeek: 0, factors: [] } } });
+  setState({ vessel: { ...getState().vessel!, cargo: [{ uid: 'sel', cargoId: 'laine-mer', enc: 40, basePriceGold: 1 }] } });
+  const part = (objet: string, id: string) => {
+    const s = getState();
+    const p = projeter(s, 0, 0, { autres: 0, offres: 0, cibles: 0, gestes: 0, entites: 0 });
+    return zonesDeLEcran(s, p, fenetreADessiner(s), { fiche: { porteur: capitaine.id, objet } }, null, [])['fiche.objet'][0].elements
+      .find((e): e is Entite => e.type === 'entite' && e.id === id)!.elements;
+  };
+  const portraits = (e: Pick<Entite, 'elements'>) => e.elements.flatMap((x) => (x.type === 'portrait' ? [x.combattant] : []));
+  const identite = (uid: string) => portraits({ elements: part(`bien/${uid}`, 'identite') });
+  expect([identite(mule), identite(charrette), identite(sterne)]).toEqual([[mule], [], []]);
+
+  const lot = part(`bien/${getState().vessel!.uid}/charge`, 'contenu').find((e): e is Entite => e.type === 'entite' && e.id === 'lot/0')!;
+  const destinations = Object.fromEntries(lot.elements.flatMap((e) => (e.type === 'formulaire' ? [[e.page!.nom, portraits(e.page!)]] : [])));
+  expect(destinations).toMatchObject({ Pistache: [mule], Charrette: [] });
+
+  actions.embarquer(mule, sterne);
+  actions.embarquer(charrette, sterne);
+  const abord = part(`bien/${sterne}/charge`, 'contenu').find((e): e is Entite => e.type === 'entite' && e.id === 'abord')!;
+  expect(abord.elements.map((e) => e.type === 'entite' && [e.nom, portraits(e), ...['figure/', 'modele', 'proprietaire', 'place'].map((id) => { const x = e.elements.find((y) => y.id.startsWith(id)); return x?.type === 'icone' ? x.id : x?.type === 'puce' && x.valeur; })])).toEqual([
+    ['Pistache', [mule], 'figure/bete', 'Mule', capitaine.label, expect.any(String)], ['Charrette', [], 'figure/vehicule', 'Charrette', capitaine.label, expect.any(String)],
+  ]);
+
+  const traits = part(`bien/${familier}`, 'contenu').find((e): e is Entite => e.type === 'entite' && e.id === 'traits')!.elements;
+  const icones = Object.fromEntries(traits.map((e) => (e.type === 'entite' ? [e.nom, e.icone] : [])));
+  expect(icones).toMatchObject({ 'Familier créé': 'mecanique/invocation', Magique: 'interface/etoile' });
+});
