@@ -34,7 +34,7 @@ describe('tables.json — tables d’effets référençables', () => {
     for (const t of effectTables) {
       expect(seen.has(t.id), `id dupliqué : ${t.id}`).toBe(false);
       seen.add(t.id);
-      if (t.kind === 'tiree') expect([2, 6, 10, 100].map((sides) => ({ n: 1, sides }))).toContainEqual(t.die);
+      if (t.kind === 'tiree') expect([...[2, 6, 10, 100].map((sides) => ({ n: 1, sides })), { n: 2, sides: 10 }]).toContainEqual(t.die);
       expect(t.entries.length).toBeGreaterThan(0);
       expect(t.source?.book, `${t.id} sans source`).toBeTruthy();
       for (const r of findEffectTableById(t.id).entries) expect(r.min).toBeLessThanOrEqual(r.max);

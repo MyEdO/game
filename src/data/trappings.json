@@ -7370,11 +7370,17 @@
       "silver": 0,
       "brass": 3
     },
-    "maison": "Difficulté de consommation Intermédiaire retenue comme repère pour la bière ordinaire (LDB 09 l.475).",
     "source": {
       "book": "livre-de-base",
       "page": 302
     },
+    "alsoIn": [
+      {
+        "book": "taverns-of-the-old-world",
+        "page": 16,
+        "note": "TAV 16 l.17"
+      }
+    ],
     "consumable": {
       "kind": "test",
       "test": {
@@ -7382,7 +7388,7 @@
           "id": "resistance-a-l-alcool"
         },
         "label": "Bière — Résistance à l'alcool",
-        "difficulty": "intermediaire"
+        "difficulty": "accessible"
       },
       "reussite": {
         "kind": "effet",
@@ -7673,11 +7679,17 @@
       "silver": 0,
       "brass": 4
     },
-    "maison": "Difficulté de consommation Difficile conservée pour le verre de vin ou de spiritueux (LDB 09 l.475).",
     "source": {
       "book": "livre-de-base",
       "page": 302
     },
+    "alsoIn": [
+      {
+        "book": "taverns-of-the-old-world",
+        "page": 16,
+        "note": "TAV 16 l.53, l.77"
+      }
+    ],
     "consumable": {
       "kind": "test",
       "test": {
@@ -7685,7 +7697,7 @@
           "id": "resistance-a-l-alcool"
         },
         "label": "Vin & spiritueux — Résistance à l'alcool",
-        "difficulty": "difficile"
+        "difficulty": "accessible"
       },
       "reussite": {
         "kind": "effet",
@@ -32857,5 +32869,1459 @@
       "note": "ZI 13 l.276-316"
     },
     "specsSource": "creatures"
+  },
+  {
+    "id": "petite-biere-pinte",
+    "type": "trappings",
+    "label": "Petite bière, pinte",
+    "accord": "feminin",
+    "categorie": "trapping",
+    "subType": {
+      "id": "nourriture-boisson-et-hebergement"
+    },
+    "enc": 0,
+    "availability": null,
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "descRef": {
+      "book": "taverns-of-the-old-world",
+      "ch": "16",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "small-beer-sb",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "2c2998327fd5a05d"
+        }
+      ]
+    },
+    "price": {
+      "gold": 0,
+      "silver": 0,
+      "brass": 2
+    },
+    "source": {
+      "book": "taverns-of-the-old-world",
+      "page": 16,
+      "note": "TAV 16 l.55-61"
+    },
+    "consumable": {
+      "kind": "test",
+      "test": {
+        "skill": {
+          "id": "resistance-a-l-alcool"
+        },
+        "label": "Petite bière — Résistance à l'alcool",
+        "difficulty": "facile"
+      },
+      "reussite": {
+        "kind": "effet",
+        "effet": {
+          "type": "ops",
+          "ops": [
+            {
+              "op": "intoxicate",
+              "reussi": true
+            }
+          ]
+        }
+      },
+      "echec": {
+        "kind": "effet",
+        "effet": {
+          "type": "ops",
+          "ops": [
+            {
+              "op": "intoxicate"
+            }
+          ]
+        }
+      }
+    }
+  },
+  {
+    "id": "biere-forte-pinte",
+    "type": "trappings",
+    "label": "Bière forte, pinte",
+    "accord": "feminin",
+    "categorie": "trapping",
+    "subType": {
+      "id": "nourriture-boisson-et-hebergement"
+    },
+    "enc": 0,
+    "availability": null,
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "descRef": {
+      "book": "taverns-of-the-old-world",
+      "ch": "16",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "strong-ale-sa",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "f0c15c9af4f9707d"
+        }
+      ]
+    },
+    "price": {
+      "gold": 0,
+      "silver": 0,
+      "brass": 5
+    },
+    "source": {
+      "book": "taverns-of-the-old-world",
+      "page": 16,
+      "note": "TAV 16 l.63-71"
+    },
+    "consumable": {
+      "kind": "test",
+      "test": {
+        "skill": {
+          "id": "resistance-a-l-alcool"
+        },
+        "label": "Bière forte — Résistance à l'alcool",
+        "difficulty": "intermediaire"
+      },
+      "reussite": {
+        "kind": "effet",
+        "effet": {
+          "type": "ops",
+          "ops": [
+            {
+              "op": "intoxicate",
+              "reussi": true
+            }
+          ]
+        }
+      },
+      "echec": {
+        "kind": "effet",
+        "effet": {
+          "type": "ops",
+          "ops": [
+            {
+              "op": "intoxicate"
+            }
+          ]
+        }
+      }
+    }
+  },
+  {
+    "id": "biere-naine-pinte",
+    "type": "trappings",
+    "label": "Bière naine, pinte",
+    "accord": "feminin",
+    "categorie": "trapping",
+    "subType": {
+      "id": "nourriture-boisson-et-hebergement"
+    },
+    "enc": 0,
+    "availability": null,
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "descRef": {
+      "book": "taverns-of-the-old-world",
+      "ch": "16",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "dwarf-ale-da",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "bd90b32efd5644e1"
+        }
+      ]
+    },
+    "price": {
+      "gold": 0,
+      "silver": 0,
+      "brass": 9
+    },
+    "source": {
+      "book": "taverns-of-the-old-world",
+      "page": 16,
+      "note": "TAV 16 l.19-25"
+    },
+    "consumable": {
+      "kind": "sequence",
+      "etapes": [
+        {
+          "kind": "test",
+          "test": {
+            "skill": {
+              "id": "resistance-a-l-alcool"
+            },
+            "label": "Bière naine — Résistance à l'alcool",
+            "difficulty": "accessible"
+          },
+          "reussite": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "ops": [
+                {
+                  "op": "intoxicate",
+                  "reussi": true
+                }
+              ]
+            }
+          },
+          "echec": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "ops": [
+                {
+                  "op": "intoxicate"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "kind": "test",
+          "test": {
+            "skill": {
+              "id": "resistance-a-l-alcool"
+            },
+            "label": "Bière naine — Résistance à l'alcool",
+            "difficulty": "accessible"
+          },
+          "reussite": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "ops": [
+                {
+                  "op": "intoxicate",
+                  "reussi": true
+                }
+              ]
+            }
+          },
+          "echec": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "ops": [
+                {
+                  "op": "intoxicate"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "kind": "test",
+          "test": {
+            "skill": {
+              "id": "resistance-a-l-alcool"
+            },
+            "label": "Bière naine — Résistance à l'alcool",
+            "difficulty": "accessible"
+          },
+          "reussite": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "ops": [
+                {
+                  "op": "intoxicate",
+                  "reussi": true
+                }
+              ]
+            }
+          },
+          "echec": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "ops": [
+                {
+                  "op": "intoxicate"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "alcool-rude-verre",
+    "type": "trappings",
+    "label": "Alcool rude, verre",
+    "accord": "masculin",
+    "categorie": "trapping",
+    "subType": {
+      "id": "nourriture-boisson-et-hebergement"
+    },
+    "enc": 0,
+    "availability": null,
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "descRef": {
+      "book": "taverns-of-the-old-world",
+      "ch": "16",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "rough-spirits-rs",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "3a9cc163459f9eb4"
+        }
+      ]
+    },
+    "price": {
+      "gold": 0,
+      "silver": 0,
+      "brass": 2
+    },
+    "source": {
+      "book": "taverns-of-the-old-world",
+      "page": 16,
+      "note": "TAV 16 l.43-47"
+    },
+    "consumable": {
+      "kind": "test",
+      "test": {
+        "skill": {
+          "id": "resistance-a-l-alcool"
+        },
+        "label": "Alcool rude — Résistance à l'alcool",
+        "difficulty": "accessible"
+      },
+      "reussite": {
+        "kind": "effet",
+        "effet": {
+          "type": "ops",
+          "ops": [
+            {
+              "op": "intoxicate",
+              "reussi": true
+            }
+          ]
+        }
+      },
+      "echec": {
+        "kind": "effet",
+        "effet": {
+          "type": "ops",
+          "ops": [
+            {
+              "op": "intoxicate"
+            }
+          ]
+        }
+      }
+    }
+  },
+  {
+    "id": "alcool-d-excellence-verre",
+    "type": "trappings",
+    "label": "Alcool d’excellence, verre",
+    "accord": "masculin",
+    "categorie": "trapping",
+    "subType": {
+      "id": "nourriture-boisson-et-hebergement"
+    },
+    "enc": 0,
+    "availability": null,
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "descRef": {
+      "book": "taverns-of-the-old-world",
+      "ch": "16",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "excellent-spirits-es",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "d0a4c345adb21bfe"
+        }
+      ]
+    },
+    "price": {
+      "gold": 0,
+      "silver": 0,
+      "brass": 8
+    },
+    "source": {
+      "book": "taverns-of-the-old-world",
+      "page": 16,
+      "note": "TAV 16 l.27-31"
+    },
+    "consumable": {
+      "kind": "test",
+      "test": {
+        "skill": {
+          "id": "resistance-a-l-alcool"
+        },
+        "label": "Alcool d’excellence — Résistance à l'alcool",
+        "difficulty": "accessible"
+      },
+      "reussite": {
+        "kind": "effet",
+        "effet": {
+          "type": "ops",
+          "ops": [
+            {
+              "op": "intoxicate",
+              "reussi": true
+            }
+          ]
+        }
+      },
+      "echec": {
+        "kind": "effet",
+        "effet": {
+          "type": "ops",
+          "ops": [
+            {
+              "op": "intoxicate"
+            }
+          ]
+        }
+      }
+    }
+  },
+  {
+    "id": "vin-fin-verre",
+    "type": "trappings",
+    "label": "Vin fin, verre",
+    "accord": "masculin",
+    "categorie": "trapping",
+    "subType": {
+      "id": "nourriture-boisson-et-hebergement"
+    },
+    "enc": 0,
+    "availability": null,
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "descRef": {
+      "book": "taverns-of-the-old-world",
+      "ch": "16",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "fine-wine-fw",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "da94a5dfe43c53f8"
+        }
+      ]
+    },
+    "price": {
+      "gold": 0,
+      "silver": 0,
+      "brass": 8
+    },
+    "source": {
+      "book": "taverns-of-the-old-world",
+      "page": 16,
+      "note": "TAV 16 l.33-37"
+    },
+    "consumable": {
+      "kind": "test",
+      "test": {
+        "skill": {
+          "id": "resistance-a-l-alcool"
+        },
+        "label": "Vin fin — Résistance à l'alcool",
+        "difficulty": "accessible"
+      },
+      "reussite": {
+        "kind": "effet",
+        "effet": {
+          "type": "ops",
+          "ops": [
+            {
+              "op": "intoxicate",
+              "reussi": true
+            }
+          ]
+        }
+      },
+      "echec": {
+        "kind": "effet",
+        "effet": {
+          "type": "ops",
+          "ops": [
+            {
+              "op": "intoxicate"
+            }
+          ]
+        }
+      }
+    }
+  },
+  {
+    "id": "vin-legendaire-verre",
+    "type": "trappings",
+    "label": "Vin légendaire, verre",
+    "accord": "masculin",
+    "categorie": "trapping",
+    "subType": {
+      "id": "nourriture-boisson-et-hebergement"
+    },
+    "enc": 0,
+    "availability": null,
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "descRef": {
+      "book": "taverns-of-the-old-world",
+      "ch": "16",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "legendary-wine-lw",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "85ee3fb77d48d476"
+        }
+      ]
+    },
+    "price": {
+      "gold": 0,
+      "silver": 4,
+      "brass": 0
+    },
+    "source": {
+      "book": "taverns-of-the-old-world",
+      "page": 16,
+      "note": "TAV 16 l.39-41"
+    },
+    "consumable": {
+      "kind": "test",
+      "test": {
+        "skill": {
+          "id": "resistance-a-l-alcool"
+        },
+        "label": "Vin légendaire — Résistance à l'alcool",
+        "difficulty": "accessible"
+      },
+      "reussite": {
+        "kind": "effet",
+        "effet": {
+          "type": "ops",
+          "ops": [
+            {
+              "op": "intoxicate",
+              "reussi": true
+            }
+          ]
+        }
+      },
+      "echec": {
+        "kind": "effet",
+        "effet": {
+          "type": "ops",
+          "ops": [
+            {
+              "op": "intoxicate"
+            }
+          ]
+        }
+      }
+    }
+  },
+  {
+    "id": "petite-biere-mauvaise",
+    "type": "trappings",
+    "label": "Petite bière, pinte",
+    "accord": "feminin",
+    "categorie": "trapping",
+    "subType": {
+      "id": "nourriture-boisson-et-hebergement"
+    },
+    "enc": 0,
+    "availability": null,
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "descRef": {
+      "book": "taverns-of-the-old-world",
+      "ch": "17",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "and-drink",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "e4243614612cb2f7"
+        }
+      ]
+    },
+    "price": {
+      "gold": 0,
+      "silver": 0,
+      "brass": 2
+    },
+    "source": {
+      "book": "taverns-of-the-old-world",
+      "page": 17,
+      "note": "TAV 17 l.7-11"
+    },
+    "alsoIn": [
+      {
+        "book": "taverns-of-the-old-world",
+        "page": 16,
+        "note": "TAV 16 l.55-61"
+      }
+    ],
+    "consumable": {
+      "kind": "sequence",
+      "etapes": [
+        {
+          "kind": "test",
+          "test": {
+            "skill": {
+              "id": "resistance-a-l-alcool"
+            },
+            "label": "Petite bière — Résistance à l'alcool",
+            "difficulty": "facile"
+          },
+          "reussite": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "ops": [
+                {
+                  "op": "intoxicate",
+                  "reussi": true
+                }
+              ]
+            }
+          },
+          "echec": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "ops": [
+                {
+                  "op": "intoxicate"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "ops": [
+              {
+                "op": "rollTable",
+                "die": {
+                  "n": 1,
+                  "sides": 10
+                },
+                "entries": [
+                  {
+                    "min": 1,
+                    "max": 1,
+                    "ops": [
+                      {
+                        "op": "exposeDisease",
+                        "disease": {
+                          "id": "courante-galopante"
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "min": 2,
+                    "max": 10,
+                    "ops": []
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "biere-mauvaise",
+    "type": "trappings",
+    "label": "Bière, pinte",
+    "accord": "feminin",
+    "categorie": "trapping",
+    "subType": {
+      "id": "nourriture-boisson-et-hebergement"
+    },
+    "enc": 0,
+    "availability": null,
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "descRef": {
+      "book": "taverns-of-the-old-world",
+      "ch": "17",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "and-drink",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "e4243614612cb2f7"
+        }
+      ]
+    },
+    "price": {
+      "gold": 0,
+      "silver": 0,
+      "brass": 3
+    },
+    "source": {
+      "book": "taverns-of-the-old-world",
+      "page": 17,
+      "note": "TAV 17 l.7-11"
+    },
+    "alsoIn": [
+      {
+        "book": "taverns-of-the-old-world",
+        "page": 16,
+        "note": "TAV 16 l.7-17"
+      }
+    ],
+    "consumable": {
+      "kind": "sequence",
+      "etapes": [
+        {
+          "kind": "test",
+          "test": {
+            "skill": {
+              "id": "resistance-a-l-alcool"
+            },
+            "label": "Bière — Résistance à l'alcool",
+            "difficulty": "accessible"
+          },
+          "reussite": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "ops": [
+                {
+                  "op": "intoxicate",
+                  "reussi": true
+                }
+              ]
+            }
+          },
+          "echec": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "ops": [
+                {
+                  "op": "intoxicate"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "ops": [
+              {
+                "op": "rollTable",
+                "die": {
+                  "n": 1,
+                  "sides": 10
+                },
+                "entries": [
+                  {
+                    "min": 1,
+                    "max": 1,
+                    "ops": [
+                      {
+                        "op": "exposeDisease",
+                        "disease": {
+                          "id": "courante-galopante"
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "min": 2,
+                    "max": 10,
+                    "ops": []
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "en-cas",
+    "type": "trappings",
+    "label": "En-cas",
+    "accord": "masculin",
+    "categorie": "trapping",
+    "subType": {
+      "id": "nourriture-boisson-et-hebergement"
+    },
+    "enc": 0,
+    "availability": null,
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "descRef": {
+      "book": "taverns-of-the-old-world",
+      "ch": "16",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "snacks",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 2,
+          "sum": "deefae67e58612f0"
+        }
+      ]
+    },
+    "price": {
+      "gold": 0,
+      "silver": 0,
+      "brass": 2
+    },
+    "source": {
+      "book": "taverns-of-the-old-world",
+      "page": 17,
+      "note": "TAV 16 l.87-95"
+    }
+  },
+  {
+    "id": "ragout-de-taverne",
+    "type": "trappings",
+    "label": "Ragoût",
+    "accord": "masculin",
+    "categorie": "trapping",
+    "subType": {
+      "id": "nourriture-boisson-et-hebergement"
+    },
+    "enc": 0,
+    "availability": null,
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "descRef": {
+      "book": "taverns-of-the-old-world",
+      "ch": "16",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "stew",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 2,
+          "sum": "f1e2a28c07ddc5f9"
+        }
+      ]
+    },
+    "price": {
+      "gold": 0,
+      "silver": 0,
+      "brass": 4
+    },
+    "source": {
+      "book": "taverns-of-the-old-world",
+      "page": 17,
+      "note": "TAV 16 l.97-105"
+    },
+    "aliment": true
+  },
+  {
+    "id": "plat-simple",
+    "type": "trappings",
+    "label": "Plat simple",
+    "accord": "masculin",
+    "categorie": "trapping",
+    "subType": {
+      "id": "nourriture-boisson-et-hebergement"
+    },
+    "enc": 0,
+    "availability": null,
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "descRef": {
+      "book": "taverns-of-the-old-world",
+      "ch": "16",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "simple-meal",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 2,
+          "sum": "2ab8e8d8e1f111e5"
+        }
+      ]
+    },
+    "price": {
+      "gold": 0,
+      "silver": 0,
+      "brass": 10
+    },
+    "source": {
+      "book": "taverns-of-the-old-world",
+      "page": 17,
+      "note": "TAV 16 l.107-113"
+    },
+    "aliment": true
+  },
+  {
+    "id": "en-cas-fin",
+    "type": "trappings",
+    "label": "En-cas fin",
+    "accord": "masculin",
+    "categorie": "trapping",
+    "subType": {
+      "id": "nourriture-boisson-et-hebergement"
+    },
+    "enc": 0,
+    "availability": null,
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "descRef": {
+      "book": "taverns-of-the-old-world",
+      "ch": "16",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "fine-menu",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "6760634d5b05d274"
+        }
+      ]
+    },
+    "price": {
+      "gold": 0,
+      "silver": 0,
+      "brass": 4
+    },
+    "source": {
+      "book": "taverns-of-the-old-world",
+      "page": 17,
+      "note": "TAV 16 l.131-135"
+    },
+    "maison": "TAV 16 l.133 dit les en-cas et les ragoûts d’un menu fin de bonne qualité, sans prix propre. Valeur d’adaptation (MyEdO/game#7489) : le double du prix ordinaire, comme ses repas."
+  },
+  {
+    "id": "ragout-fin",
+    "type": "trappings",
+    "label": "Ragoût fin",
+    "accord": "masculin",
+    "categorie": "trapping",
+    "subType": {
+      "id": "nourriture-boisson-et-hebergement"
+    },
+    "enc": 0,
+    "availability": null,
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "descRef": {
+      "book": "taverns-of-the-old-world",
+      "ch": "16",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "fine-menu",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "6760634d5b05d274"
+        }
+      ]
+    },
+    "price": {
+      "gold": 0,
+      "silver": 0,
+      "brass": 8
+    },
+    "source": {
+      "book": "taverns-of-the-old-world",
+      "page": 17,
+      "note": "TAV 16 l.131-135"
+    },
+    "aliment": true,
+    "maison": "TAV 16 l.133 dit les en-cas et les ragoûts d’un menu fin de bonne qualité, sans prix propre. Valeur d’adaptation (MyEdO/game#7489) : le double du prix ordinaire, comme ses repas."
+  },
+  {
+    "id": "repas-fin",
+    "type": "trappings",
+    "label": "Repas fin",
+    "accord": "masculin",
+    "categorie": "trapping",
+    "subType": {
+      "id": "nourriture-boisson-et-hebergement"
+    },
+    "enc": 0,
+    "availability": null,
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "descRef": {
+      "book": "taverns-of-the-old-world",
+      "ch": "16",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "fine-menu",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "6760634d5b05d274"
+        }
+      ]
+    },
+    "price": {
+      "gold": 0,
+      "silver": 2,
+      "brass": 0
+    },
+    "source": {
+      "book": "taverns-of-the-old-world",
+      "page": 17,
+      "note": "TAV 16 l.131-135"
+    },
+    "aliment": true
+  },
+  {
+    "id": "repas-somptueux",
+    "type": "trappings",
+    "label": "Repas somptueux",
+    "accord": "masculin",
+    "categorie": "trapping",
+    "subType": {
+      "id": "nourriture-boisson-et-hebergement"
+    },
+    "enc": 0,
+    "availability": null,
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "descRef": {
+      "book": "taverns-of-the-old-world",
+      "ch": "16",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "lavish-menu",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "04d1de8fc04695fe"
+        }
+      ]
+    },
+    "price": {
+      "gold": 0,
+      "silver": 3,
+      "brass": 0
+    },
+    "source": {
+      "book": "taverns-of-the-old-world",
+      "page": 17,
+      "note": "TAV 16 l.137-141"
+    },
+    "aliment": true
+  },
+  {
+    "id": "en-cas-mauvais",
+    "type": "trappings",
+    "label": "En-cas",
+    "accord": "masculin",
+    "categorie": "trapping",
+    "subType": {
+      "id": "nourriture-boisson-et-hebergement"
+    },
+    "enc": 0,
+    "availability": null,
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "descRef": {
+      "book": "taverns-of-the-old-world",
+      "ch": "17",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "and-drink",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "e4243614612cb2f7"
+        }
+      ]
+    },
+    "price": {
+      "gold": 0,
+      "silver": 0,
+      "brass": 1
+    },
+    "source": {
+      "book": "taverns-of-the-old-world",
+      "page": 17,
+      "note": "TAV 17 l.7-11"
+    },
+    "alsoIn": [
+      {
+        "book": "taverns-of-the-old-world",
+        "page": 17,
+        "note": "TAV 16 l.87-95"
+      }
+    ],
+    "consumable": {
+      "kind": "effet",
+      "effet": {
+        "type": "ops",
+        "ops": [
+          {
+            "op": "rollTable",
+            "die": {
+              "n": 1,
+              "sides": 10
+            },
+            "entries": [
+              {
+                "min": 1,
+                "max": 1,
+                "ops": [
+                  {
+                    "op": "exposeDisease",
+                    "disease": {
+                      "id": "courante-galopante"
+                    }
+                  }
+                ]
+              },
+              {
+                "min": 2,
+                "max": 10,
+                "ops": []
+              }
+            ]
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "ragout-mauvais",
+    "type": "trappings",
+    "label": "Ragoût",
+    "accord": "masculin",
+    "categorie": "trapping",
+    "subType": {
+      "id": "nourriture-boisson-et-hebergement"
+    },
+    "enc": 0,
+    "availability": null,
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "descRef": {
+      "book": "taverns-of-the-old-world",
+      "ch": "17",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "and-drink",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "e4243614612cb2f7"
+        }
+      ]
+    },
+    "price": {
+      "gold": 0,
+      "silver": 0,
+      "brass": 2
+    },
+    "source": {
+      "book": "taverns-of-the-old-world",
+      "page": 17,
+      "note": "TAV 17 l.7-11"
+    },
+    "alsoIn": [
+      {
+        "book": "taverns-of-the-old-world",
+        "page": 17,
+        "note": "TAV 16 l.97-105"
+      }
+    ],
+    "aliment": true,
+    "consumable": {
+      "kind": "effet",
+      "effet": {
+        "type": "ops",
+        "ops": [
+          {
+            "op": "rollTable",
+            "die": {
+              "n": 1,
+              "sides": 10
+            },
+            "entries": [
+              {
+                "min": 1,
+                "max": 1,
+                "ops": [
+                  {
+                    "op": "exposeDisease",
+                    "disease": {
+                      "id": "courante-galopante"
+                    }
+                  }
+                ]
+              },
+              {
+                "min": 2,
+                "max": 10,
+                "ops": []
+              }
+            ]
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "plat-simple-mauvais",
+    "type": "trappings",
+    "label": "Plat simple",
+    "accord": "masculin",
+    "categorie": "trapping",
+    "subType": {
+      "id": "nourriture-boisson-et-hebergement"
+    },
+    "enc": 0,
+    "availability": null,
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "descRef": {
+      "book": "taverns-of-the-old-world",
+      "ch": "17",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "and-drink",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "e4243614612cb2f7"
+        }
+      ]
+    },
+    "price": {
+      "gold": 0,
+      "silver": 0,
+      "brass": 5
+    },
+    "source": {
+      "book": "taverns-of-the-old-world",
+      "page": 17,
+      "note": "TAV 17 l.7-11"
+    },
+    "alsoIn": [
+      {
+        "book": "taverns-of-the-old-world",
+        "page": 17,
+        "note": "TAV 16 l.107-113"
+      }
+    ],
+    "aliment": true,
+    "consumable": {
+      "kind": "effet",
+      "effet": {
+        "type": "ops",
+        "ops": [
+          {
+            "op": "rollTable",
+            "die": {
+              "n": 1,
+              "sides": 10
+            },
+            "entries": [
+              {
+                "min": 1,
+                "max": 1,
+                "ops": [
+                  {
+                    "op": "exposeDisease",
+                    "disease": {
+                      "id": "courante-galopante"
+                    }
+                  }
+                ]
+              },
+              {
+                "min": 2,
+                "max": 10,
+                "ops": []
+              }
+            ]
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "repas-mauvais",
+    "type": "trappings",
+    "label": "Repas, auberge",
+    "accord": "masculin",
+    "categorie": "trapping",
+    "subType": {
+      "id": "nourriture-boisson-et-hebergement"
+    },
+    "enc": 0,
+    "availability": null,
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "descRef": {
+      "book": "taverns-of-the-old-world",
+      "ch": "17",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "and-drink",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "e4243614612cb2f7"
+        }
+      ]
+    },
+    "price": {
+      "gold": 0,
+      "silver": 0,
+      "brass": 6
+    },
+    "source": {
+      "book": "taverns-of-the-old-world",
+      "page": 17,
+      "note": "TAV 17 l.7-11"
+    },
+    "alsoIn": [
+      {
+        "book": "taverns-of-the-old-world",
+        "page": 17,
+        "note": "TAV 16 l.115-123"
+      }
+    ],
+    "aliment": true,
+    "consumable": {
+      "kind": "effet",
+      "effet": {
+        "type": "ops",
+        "ops": [
+          {
+            "op": "rollTable",
+            "die": {
+              "n": 1,
+              "sides": 10
+            },
+            "entries": [
+              {
+                "min": 1,
+                "max": 1,
+                "ops": [
+                  {
+                    "op": "exposeDisease",
+                    "disease": {
+                      "id": "courante-galopante"
+                    }
+                  }
+                ]
+              },
+              {
+                "min": 2,
+                "max": 10,
+                "ops": []
+              }
+            ]
+          }
+        ]
+      }
+    }
   }
 ]

@@ -92,8 +92,8 @@ tests et jouée dans un scénario de test, et qu'un second générateur (une bou
   de mauvaise qualité et personnel réduit (le même `remplace`), tournoi (mise doublée). Les autres, dont « rang d'au-dessus » et
   « d'en dessous », sont le texte de leur rangée : l'auteur échange les offres.
 - `creatures.json` : les douze profils de personnel (TAV 12 à 15), par le skill `integrer-des-pnj`.
-- Les cinquante événements de taverne du livret d'écran (GMB, « You Find Yourself in a Tavern ») : une table sans opération, que tire
-  l'offre « Passer la soirée » par `rollTable`. Le texte extrait perd des rangées (15 à 20, 55-56) : relu au PDF d'abord.
+- Les cinquante événements de taverne du livret d'écran (GMB 36 l.211-266) : une table sans opération, que tire l'offre
+  « Passer la soirée » par `rollTable`.
 
 ## Hors du plan
 
