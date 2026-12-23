@@ -2649,5 +2649,19 @@
     "default": true,
     "hint": "Qui a prononcé le Serment de Tueur ne porte plus ni armure ni bouclier, même passé à une autre carrière. Il peut encore en transporter, pour les vendre ou les donner. Désactivé, un Tueur s’équipe comme il l’entend.",
     "maison": "Le livre interdit de les porter ou de les emporter au combat (« wear or carry protective wargear ») : le jeu refuse de les mettre et de les tenir, pas de les transporter."
+  },
+  {
+    "id": "betes-d-ulthuan-swc",
+    "type": "reglesOptionnelles",
+    "label": "Profils des bêtes d’Ulthuan (Sea Wardens of Cothique)",
+    "ref": "SWC 06 l.13-37 ; SWC 03 l.849-857",
+    "source": {
+      "book": "sea-wardens-of-cothique",
+      "page": 81
+    },
+    "group": "Combat",
+    "kind": "flag",
+    "default": false,
+    "hint": "Donne au Lion de Guerre de Chrace, au Grand Aigle et au Roc vifplume les profils de Sea Wardens of Cothique. Désactivé, garde ceux du Zoo impérial et de Lustria."
   }
 ]

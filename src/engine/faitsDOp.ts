@@ -14,6 +14,8 @@ import { dataLabel } from '../data/schemas/dataLabel';
 import { catalogueDu } from './catalogueDu';
 import { deDuTableauDIvresse, tireLeTableau } from './drunkenness';
 import { degatsDeChute } from './movement';
+import { exposureFailureRank } from './exposure';
+import { deDExposition } from './passifsDePrivation';
 
 /** Les ops de NAVIRE : résolues sur la seule cible `navire` d'une feuille de scène (`noyau/navireOps.ts`), inertes
  *  partout ailleurs ; seule une famille mécanique au régime `opsDuNavire` les admet (`data/schemas/grammaire/mecanique.ts`).
@@ -286,6 +288,7 @@ interface ChampsDOp {
   delayed: (typeof TEMPS_DU_DIFFERE)[number]['champ'];
   wounds: 'localisation';
   removeShipPoste: 'poste';
+  echecDExposition: 'degats';
 }
 
 /** Les temps d'une op `delayed`, le délai puis la durée de ce qu'elle pose, chacun en minutes par unité. */
@@ -408,6 +411,11 @@ const DES_DUNE_OP: { [K in keyof ChampsDOp]: (o: Extract<GameOp, { op: K }>, tar
   removeShipPoste: (o, target, ctx): DeDeclare<ChampsDOp['removeShipPoste']>[] => {
     const { length } = postesDeLaFamille(target, o.familles, catalogueDu(ctx));
     return length > 1 ? [{ champ: 'poste' as const, spec: { n: 1, sides: length }, libelle: t('op.posteDeNavire.de') }] : [];
+  },
+  // LDB 18 l.330, l.334
+  echecDExposition: (o, target): DeDeclare<ChampsDOp['echecDExposition']>[] => {
+    const de = deDExposition(exposureFailureRank(target, o.volet));
+    return de ? [{ champ: 'degats' as const, spec: de, libelle: t(o.volet === 'froid' ? 'exp.labelFroid' : 'exp.labelChaleur') }] : [];
   },
   // LDB 13 l.137-145
   wounds: (o): DeDeclare<ChampsDOp['wounds']>[] => (o.localisationAuHasard ? [{ champ: 'localisation' as const, spec: { n: 1, sides: 100 }, libelle: t('op.blessures.deLocalisation') }] : []),

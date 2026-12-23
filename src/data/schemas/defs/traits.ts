@@ -15,6 +15,7 @@ import { tableTotale } from '../../../lib/tableTotale';
 
 import { idDe, ref, refs } from '../grammaire/ref';
 import { disciplineDeChasseSchema, harmonieSchema } from '../grammaire/dressage';
+import { tetesMultiplesSchema } from '../grammaire/porteursDUnTrait';
 import { DECLARABLE_PAR_UN_PORTEUR } from '../grammaire/sousListes';
 import { listeSansCle } from '../grammaire/liste-sans-cle';
 import { document, exigerLesProvenances } from '../grammaire/document';
@@ -140,6 +141,8 @@ export const traitCapabilitiesSchema = nommerChamps(z.strictObject({
   castingChar: charKeySchema.optional(),
   /** ADE II 2 l.769 */
   castingHunger: z.boolean().optional(),
+  /** TOS 15 l.251 ; CRB 115 l.154 */
+  tetesMultiples: tetesMultiplesSchema.optional(),
 }), {
   bonusWoundsBE: { label: 'Bonus de Blessures par Bonus d’Endurance' },
   mutationAtSpawn: { label: 'Mutations à l’apparition' },
@@ -196,6 +199,7 @@ export const traitCapabilitiesSchema = nommerChamps(z.strictObject({
   consumptionFactor: { label: 'Facteur de consommation' },
   castingChar: { label: 'Caractéristique d’incantation' },
   castingHunger: { label: 'Faim à l’incantation' },
+  tetesMultiples: { label: 'Têtes multiples', hint: 'L’Indice du Trait compte les têtes' },
 });
 
 /** Drapeaux de CAPACITÉ IRRÉDUCTIBLES d'un trait (LDB 85) — décisions d'IA/psychologie, règles de

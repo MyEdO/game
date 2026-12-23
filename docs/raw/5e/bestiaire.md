@@ -31,6 +31,7 @@ Cette fiche couvre, dans le **Bestiary** du CRB, la lecture des Traits optionnel
 - [Ogres et gabarits](#ogres-et-gabarits)
 - [Gabarits de Troll](#gabarits-de-troll)
 - [Trait Size en combat](#trait-size-en-combat)
+- [Montures et bêtes de guerre de Naggaroth (TOS)](#montures-et-bêtes-de-guerre-de-naggaroth-tos)
 
 ---
 
@@ -585,3 +586,52 @@ Exemples d'application : *Cragtooth*, *Old Stone Troll*, et *Grua Gribbleback*, 
 - [`combat.md`](combat.md#melee-weapon-reach) — Reach en défense (`CRB 086 l.47`)
 
 **Implémente :** [État calculé](../implemente.generated.md#5ebestiairetrait-size-en-combat)
+
+## Montures et bêtes de guerre de Naggaroth (TOS)
+
+**Règle RAW** : le supplément VO donne les profils du cœur 5e des bêtes elfes noires. Chaque profil liste ses attaques avec leur valeur et leurs Dégâts, son Armure, ses Compétences et ses Traits.
+
+> « Dark steeds are descended from the horses of Ellyrion and twisted by magic and privation, becoming something altogether more sinister. They are vicious creatures with a taste for flesh, but fine mounts, being swift and sure-footed, as dangerous as their masters. » — `TOS 15 l.9`
+
+> « Dark pegasi make their nests on the Iron Mountains' northernmost peaks. Young pegasi are stolen from these eyries and the majority are sold in Ghrond, for such steeds are favoured by the sorceresses of the Dark Convent. Supreme Sorceress Xalthea and Netathi Fellwhisper keep dark pegasi stabled in *Temple of Spite*. » — `TOS 15 l.45`
+
+> « The kharibdyss is a loathsome beast, seldom seen on land. Untold numbers churn the murky deep off Naggaroth's western coastline, sating their hunger on any creature foolish enough to cross their path. Beastmasters use magic and violence to break their will and shackle them as warbeasts. See page 144 of **Sea of Claws** for more detail. » — `TOS 15 l.145`
+
+> « Only as the dark elves would look upon a hydra's vicious glory and deem it insufficient. Ever since the Dread King's beastmasters first tamed the creatures, the Naggarothi have experimented to raise their raw ferocity and power. » — `TOS 15 l.201`
+
+> « Helldrakes are sinuous sea serpents with dragon-like heads and a maw lined with spine-like teeth. Pack hunters who overcome their marine prey through animal cunning and tenacious ferocity, helldrakes are known to devolve into feeding frenzies, churning the water into bloody froth as they fight for choice morsels. They reside in Naggaroth's shallower waters, following raiding ships to feed off the bounty of dead they leave behind. » — `TOS 15 l.307`
+
+> « Sea dragons are among the ocean's largest creatures. They hold a striking resemblance to their airborne kin, but their bodies are bloated and wingless, adapted to chill waters. Their once-mighty limbs are now claw-tipped flippers, while their long, serpentine tails churn the water into frothing foam. They are capable of tearing apart ships with their teeth or smashing them to splinters with their tail. Whether they were true dragons corrupted by dark magic or a separate species is unknown; their minds are bestial and closed to all. » — `TOS 15 l.387`
+
+**Many Heads.** Une créature à plusieurs têtes compte ses têtes pour les blessures critiques, les attaques et les états.
+
+> « The creature has more than one head. If a Critical Wound affecting the head stuns, kills, or renders the creature unconscious it will only affect the creature once all the heads are either disabled or affected to a similar degree. If the creature has the Bite, Horns, or Tongue Traits it can make a number of free attacks equal to the number of healthy heads. The creature benefits from +2 SL to Perception Tests whilst it has at least two healthy heads. » — `TOS 15 l.251`
+
+> « **Many Heads 5:** The creature has 5 heads, see page 47 for details. » — `TOS 15 l.233`
+
+> « **Breath (Fire or Poison):** See the **WFRP Core Rulebook** for details of *Breath* attacks » — `TOS 15 l.215`
+
+**Milieu et monte.**
+
+> « **Marine Creature:** The creature's profile assumes they are in an aquatic environment and they move their full M in water. If they are removed from the water, their M drops to 1 and all Tests they make suffer from −2 SL. The creature needs to be moist to breathe properly. If they are removed from the water, they must be regularly doused with water or they will begin to suffocate. » — `TOS 15 l.415`
+
+> « **Cold-blooded:** May reverse failed Cool Tests. If they gain the *Surprised* Condition, it is not lost the first time it should be. » — `TOS 15 l.127`
+
+> « Stupid (Replaces Bestial if Trained), Trained (Broken, Mount, War) » — `TOS 15 l.135`
+
+> « **Strider (Mountains, Wetlands):** Suffer no penalties for moving through mountains or wetland and +1 SL to all Athletics and Stealth Tests in mountains or wetland. » — `TOS 15 l.241`
+
+**Sources RAW** :
+- `TOS 15 l.9-41` — Dark Steed
+- `TOS 15 l.45-97` — Dark Pegasus
+- `TOS 15 l.101-135` — Naggarothi Cold One
+- `TOS 15 l.145-199` — Kharibdyss
+- `TOS 15 l.201-251` — War Hydra, *Many Heads*
+- `TOS 15 l.263-303` — Harpy
+- `TOS 15 l.307-379` — Helldrake, Juvenile Helldrake
+- `TOS 15 l.387-419` — Sea Dragon
+
+**Voir aussi** :
+- [Trait Size en combat](#trait-size-en-combat)
+
+**Implémente :** [État calculé](../implemente.generated.md#5ebestiairemontures-et-betes-de-guerre-de-naggaroth-tos)

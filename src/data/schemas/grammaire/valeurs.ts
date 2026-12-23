@@ -166,6 +166,8 @@ export const contexteDeTestSchema = enumNomme({
   amateurDArt: 'face à un amateur d’art',
   amateurDeTheatre: 'face à un amateur de théâtre',
   tourbillonADeuxArmes: 'en tourbillon à deux armes',
+  expositionFroid: 'pour résister au froid',
+  expositionChaleur: 'pour résister à la chaleur',
 } satisfies Record<ContexteDeTest, string>);
 
 /** Contrepartie d'un Test de Sociabilité déclarée par une fiche de PNJ (`Amateur`, ACE 12 l.60-62). */

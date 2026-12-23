@@ -707,7 +707,7 @@ function variantesDuSort({ rendu, couleur }: { rendu: RenduDef; couleur: string 
 }
 
 /** Les manœuvres qui posent une zone : autour du point visé (`zone`), ou autour de leur auteur. */
-const CIBLAGES_DE_ZONE = new Set<ManeuverDef['ciblage']>(['zone', 'adversairesAutour', 'toutAutour']);
+const CIBLAGES_DE_ZONE = new Set<ManeuverDef['ciblage']>(['zone', 'adversairesAutour', 'toutAutour', 'surLeTrajet']);
 
 /** La vitrine des effets (`VitrineDesEffets`). Un rendu que porte un sort (un Domaine, le hors Domaine, la Prière), une
  *  manœuvre, un Type de Souffle ou l'allure d'une action se montre parmi eux, jamais parmi les armes ; une arme montre sa parade

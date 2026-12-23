@@ -26,6 +26,7 @@
 - [L'argent des PNJ (EDO 11)](#largent-des-pnj-edo)
 - [Index des Traits de créature (renvois)](#index-des-traits-de-créature)
 - [Catalogue du bestiaire](#catalogue-du-bestiaire)
+- [Bêtes d'Ulthuan (SWC)](#bêtes-dulthuan-swc)
 - [Bilan de fidélité](#bilan-de-fidélité)
 
 - **La Mer des Griffes (MDG)** <!-- MDG-INTEGRATION -->
@@ -559,6 +560,69 @@ Les profils de l'ettin maudit, du squig colossal et du colosse nécrofex sont au
 **Voir aussi** : [Index des Traits de créature](#index-des-traits-de-créature).
 
 **Implémente :** [État calculé](../implemente.generated.md#4ebestiairetraits-de-creature-de-l-empire-en-ruine-eer-eerc)
+
+## Bêtes d'Ulthuan (SWC)
+
+**Règle RAW** : le supplément VO décrit les bêtes d'Ulthuan et les Héritiers de Mathlann ; ses profils de lion blanc, de grand aigle et de roc diffèrent de ceux déjà publiés.
+
+> « The Scions of Mathlann are a professional regiment of High Elf spearmen who assist in patrolling the city, especially the Palace District and temples on the surface. They are sponsored by Prince Dalloran and bear shields that make their allegiance clear, for their regimental heraldry is clearly designed to leave people in mind of that of the ruling house. They are not the only soldiers to patrol the city, as many of the noble families with property in the city sponsor their own militias, but they are funded by Prince Dalloran himself and are numerous and well-equipped as a result. » — `SWC 03 l.380`
+
+> « **Traits:** Animosity (Druchii), Armour 4 (8), Weapon (Spear) +7 (Impale), Weapon (Sword) +7 » — `SWC 03 l.392`
+
+> « **Traits:** Animosity (Druchii), Armour 4 (8), Weapon (Spear) +7 (Impale), Weapon (Sword) +7 » — `SWC 03 l.408`
+
+> « **Traits:** Bestial, Bite +6, Flight 100, Night Vision, Size (Large), Weapon (Talons) +8 **Optional:** Frenzy, Trained (Broken, Drive, Magic, War) » — `SWC 03 l.853`
+
+> « **Traits:** Armour 2 (6), Bestial, Bite +9 (Fast, Penetrating), Fury, Grim 2, Night Vision, Size (Large), Skittish, Stealthy, Stride, Tracker, Weapon (Claws) +10 (Fast, Penetrating) **Skills:** Melee (Brawling) 65, Stealth (Rural) 62 (+4 SL from Stealthy) **Optional:** Champion, Frenzy, Size (Average), Magical, Painless, Territorial, Trained (Broken, Drive, Guard, Magic, Mount, Shock Cavalry, War) » — `SWC 06 l.19`
+
+> « **Traits:** Bite +6, Flight 100, Size (Large), Skittish, Territorial, Weapon (Claws) +8 » — `SWC 06 l.35`
+
+> « **Traits:** Cold-blooded, Constrictor, Dark Vision, Grim 3, Hungry, Marine Creature, Size (Monstrous), Stealthy, 8 × Tentacles +9, Weapon (Beak) +12 » — `SWC 06 l.51`
+
+**Phénix.** Un profil par âge, un Trait lié aux vents tourbillonnants, une vulnérabilité à l'Exposition.
+
+> « **Traits:** Attuned to Magic, Bite +7, Flight 100, Magical, Phoenix Reborn, Size (Large), Territorial, Vulnerable to Cold, Wake of Fire, Ward 8+, Weapon (Claws) +9 **Talents:** Acute Sense (Vision) » — `SWC 06 l.65`
+
+> « **Attuned to Magic:** All Phoenixes are invigorated when the Winds of Magic blow and weakened by their absence. When using the Swirling Winds table in **Warhammer Fantasy Roleplay**, page 238, refer to the following table to determine the effect on Phoenixes. When not using the table, similar degrees of excess or insufficient magic cause a similar effect. » — `SWC 06 l.79`
+
+> « | 1 | –30 | The *Ward 8+* Trait becomes *Ward 10*. All Tests made by the Phoenix suffer a –2 SL penalty. | » — `SWC 06 l.71`
+
+> « | 2–3 | –10 | The *Ward 8+* Trait becomes *Ward 9+*. All Tests made by the Phoenix suffer a –1 SL penalty. | » — `SWC 06 l.72`
+
+> « | 4–7 | – | No effect | » — `SWC 06 l.73`
+
+> « | 8–9 | +10 | All Tests made by the Phoenix benefit from +1 SL. | » — `SWC 06 l.74`
+
+> « | 10 | +30 | The *Ward 8+* Trait becomes *Ward 7+*. All Tests made by the Phoenix benefit from +2 SL. | » — `SWC 06 l.75`
+
+> « **Vulnerable to Cold:** Endurance Tests to withstand Cold Exposure (**WFRP**, page 81) suffer a –4 SL penalty. » — `SWC 06 l.81`
+
+> « **Wake of Fire:** Any creature that comes into physical contact with a Flamespyre Phoenix, including those who are struck by them in melee, gains an *Ablaze* Condition. Furthermore, when the Phoenix makes a Move, they may also spend their Action to shed a rain of burning cinders. All creatures under the path of the Phoenix must make a **Challenging (+0) Dodge** test or receive an *Ablaze* Condition, and flammable objects will be set on fire. » — `SWC 06 l.83`
+
+> « **Phoenix Reborn:** Should a Flamespyre Phoenix be slain, they explode in a shower of flaming cinders. If the Winds of Magic are at an ebb, the creature perishes, yet if the air is suffused with magic, the fiery fragments recoalesce, with a booming inrush of air and a flash of light, the Phoenix is reborn to fight anew. When a Flamespyre Phoenix dies, they may take a special extra Action in which they attempt to cast the following spell as if they were a spellcaster with *Arcane Magic (Lore of Fire)* and *Language (Magick) 50.* The spell can only be cast using the Lore of Fire and will be affected if *Aqshy* is suffused or absent in the area at the time of the Phoenix's death. » — `SWC 06 l.85`
+
+> « If the spell is successful, record the SL scored on the Casting Test. For the next 2d10 Rounds, a blaze the equivalent of a large bonfire burns at the site of the Phoenix's death. Once this time is up, the fires coalesce into the form of a reborn Flamespyre Phoenix. This creature has 1d10 Wounds, plus a further 1d10 for every +1 SL scored on the Casting Test. » — `SWC 06 l.89`
+
+> « **Traits:** Armour 2 (8), Attuned to Magic, Bite +8, Flight 80, Freezing Aura, Magical, Size (Large), Territorial, Ward 8+, Weapon (Claws) +10 **Talents:** Acute Sense (Vision) » — `SWC 06 l.105`
+
+> « **Attuned to Magic:** See Flamespyre Phoenix on page 83. **Vulnerable to Heat:** Endurance Tests to withstand Heat Exposure (**WFRP**, page 181) suffer a –4 SL penalty. » — `SWC 06 l.107`
+
+> « **Freezing Aura:** When a creature is engaged in combat, or otherwise in close contact with a Frostheart Phoenix, they must Test every Turn for Cold Exposure (**WFRP**, page 181). » — `SWC 06 l.109`
+
+> « **Mounts:** Flamespyre and Frostheart Phoenixes are proud and intelligent creatures. Whilst they can be used as mounts, they are not given the option for *Trained* Traits, as they will only behave according to their own whim. They are known to befriend Elves and seek common cause with them in much the same way as many Dragons and Great Eagles do. Should one grant an Elf help, the Elf will require magical protection so as not to suffer from heat or cold due to proximity to the Phoenix. » — `SWC 06 l.111`
+
+**Sources RAW** :
+- `SWC 03 l.380-414` — Héritiers de Mathlann et leur Sentinelle
+- `SWC 03 l.849-857` — profil du roc
+- `SWC 06 l.13-51` — lion blanc, grand aigle, kraken
+- `SWC 06 l.55-111` — phénix, vents tourbillonnants, renaissance, aura de gel, monte
+
+**Voir aussi** :
+- [Catalogue du bestiaire](#catalogue-du-bestiaire)
+
+**Implémente :** [État calculé](../implemente.generated.md#4ebestiairebetes-d-ulthuan-swc)
+
+---
 
 ## Bilan de fidélité
 

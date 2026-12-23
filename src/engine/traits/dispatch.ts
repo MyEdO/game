@@ -149,7 +149,8 @@ export function traitPassiveMods(traits: TraitsDesignes | undefined, cat: Catalo
     // `src` = LE trait émetteur : c'est lui qui NOMME la composante d'un détail de jet (« +10 Dressé
     // pour divertir ») et ouvre sa fiche — jamais le repli de famille (`passivePartLine`).
     const src = { category: 'traits', id: t.id } as const;
-    for (const op of def?.passive ?? []) out.push({ op, kind: 'intrinseque', src });
+    const indice = 'value' in t && typeof t.value === 'number' ? t.value : 0;
+    for (const op of def?.passive ?? []) if (!('indiceMin' in op) || indice >= (op.indiceMin ?? 0)) out.push({ op, kind: 'intrinseque', src });
     const bonus = def?.bonusDeCaracteristiqueAppris;
     if (bonus && 'value' in t && typeof t.value === 'number') {
       const characteristic = CHAR_KEYS.find((key) => bonus[key] !== undefined);

@@ -3246,6 +3246,16 @@
           "note": "DPG 30 l.37"
         },
         "pool": false
+      },
+      {
+        "id": "navire-faucon",
+        "label": "Navire-faucon",
+        "source": {
+          "book": "sea-wardens-of-cothique",
+          "page": 31,
+          "note": "SWC 03 l.396"
+        },
+        "pool": false
       }
     ],
     "specsSoeursDeBase": true,

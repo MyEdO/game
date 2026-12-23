@@ -73,6 +73,8 @@ export interface CreatureAttack {
   perTentacle?: boolean;
   /** Nombre porté EN TÊTE du trait (« 8 Tentacules +9 » → 8). */
   count?: number;
+  /** Les Atouts et Défauts que l'instance donne à l'attaque (`profilDArme.qualites`). ZI 05 l.354 ; SWC 06 l.19 */
+  qualites?: NonNullable<TraitInstance['profilDArme']>['qualites'];
   /** Aspect/Type entre parenthèses (Souffle : Feu/Froid/… ; affiché au feed). */
   type?: string;
   /** La MANŒUVRE de 1ʳᵉ classe résolue (profil + effets AUTHORÉS) — source de TOUTE la résolution. */
@@ -202,6 +204,7 @@ export function creatureAttacks(traits: TraitList, cat: Catalogue = catalogueDuP
         ...(inst.count != null ? { count: inst.count } : {}),
         ...(def.ciblage === 'zone' ? { aoe: true } : {}), ...(def.magic ? { magic: true } : {}),
         ...(def.kind === 'tentacules' ? { perTentacle: true } : {}),
+        ...(inst.profilDArme?.qualites ? { qualites: inst.profilDArme.qualites } : {}),
         ...(inst.value != null && trait.bfInclus ? { bfInclus: true as const } : {}),
       });
     }

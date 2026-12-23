@@ -225,6 +225,8 @@ export interface BattleState {
   /** Du Mouvement a-t-il été parcouru AVANT l'Action ce Tour ? Si oui, une fois l'Action prise, plus aucun
    *  Mouvement (pas de « Mouvement → Action → Mouvement », règle maison). Cf. `refusDuMouvement`. */
   movedPreAction: boolean;
+  /** Les cases que l'actif a traversées par ses Mouvements de ce Tour. SWC 06 l.83 */
+  trajetDuTour?: Pt[];
   acted: boolean;
   /** Les attaquants dont une chaîne de Frappe Mortelle s'est ouverte ce Tour : il ne leur en naît pas d'autre avant
    *  le Tour suivant. LDB 14 l.9 ; LDB 85 l.362 ; arbitrage #5031 du 2026-11-25. */
