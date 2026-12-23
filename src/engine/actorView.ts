@@ -13,7 +13,7 @@ import { elanDe } from './elan';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { collectionDuCatalogue, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { tableTotale } from '../lib/tableTotale';
-import { type Combatant, CHAR_KEYS } from './types';
+import { type Combatant, CHAR_KEYS, type EffectSource } from './types';
 import { effectiveChar } from './characteristics';
 import { etatDeLaJauge, jaugesDuPorteur } from './jauges';
 import { SIZE_ORDER, cranDeTaille, effectiveSize } from './size';
@@ -41,6 +41,12 @@ function paresseux<K extends keyof ActorView>(vue: ActorView, cle: K, calcul: ()
   Object.defineProperty(vue, cle, { get: () => (memo ??= { v: calcul() }).v, enumerable: true, configurable: true });
 }
 
+/** Les États de `c` dont des pions sont dus à des sorts lancés, chacun avec ces sorts. EDOC 13 l.443 */
+export const sortsDesEtatsDe = (c: Pick<Combatant, 'conditions'>): [string, EffectSource[]][] =>
+  (c.conditions ?? []).flatMap((x): [string, EffectSource[]][] => {
+    const sorts = (x.pionsLies ?? []).flatMap((p) => (p.source?.lancer ? [p.source] : []));
+    return sorts.length ? [[x.id, sorts]] : [];
+  });
 
 /** Vue d'un combattant pour les Conditions d'acteur (`compare`/`relation`/`has`/`capability`) : PB +
  *  Taille/Avantage + camp + appartenances (Groupes/Talents/Traits) + valeur d'États par nom + niveau des
@@ -48,12 +54,14 @@ function paresseux<K extends keyof ActorView>(vue: ActorView, cle: K, calcul: ()
 export function buildActorView(c: Combatant | undefined, cat: Catalogue = catalogueDuProcessus()): ActorView | undefined {
   if (!c) return undefined;
   const chaosDomain = chaosDomainOf(c, cat);
+  const sortsDesEtats = sortsDesEtatsDe(c);
   const vue: ActorView = {
     id: c.id, woundsCurrent: c.wounds.current, woundsMax: c.wounds.max, size: SIZE_ORDER[effectiveSize(c.size)],
     cranDeTaille: cranDeTaille(c.size, cat),
     advantage: elanDe(c), camp: campOf(c),
     groups: groupesDe(c, cat), talents: effectiveTalents(c, cat).map((t) => ({ id: t.talentId, spec: t.spec })), traits: (c.traits ?? []).map((t) => t.id), immunities: immunityTypes(c.traits, cat),
     conditions: Object.fromEntries((c.conditions ?? []).map((x) => [x.id, x.value ?? 1])), capabilities: aggregateCapabilities(c, cat),
+    ...(sortsDesEtats.length ? { sortsDesEtats: Object.fromEntries(sortsDesEtats) } : {}),
     ...(chaosDomain ? { chaosDomain } : {}),
     // États psy ACTIFS : ni un trait ciblé RÉSISTÉ (`active:false`), ni une Peur surmontée. LDB 21 l.25
     psych: (c.psychState ?? []).filter((p) => (p.type === PSY.peur ? sousPeur(p) : p.active !== false)).map((p) => p.type),

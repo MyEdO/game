@@ -58,7 +58,7 @@ describe('zone d’un sort lancé par `castSpell` forcerLaReussite (#5676)', () 
     jouerFlowEntier(runFlow(banc.getState, banc.setState, garanti));
     const entrees = [...(banc.getState().battle?.log ?? []).map((e) => e.entree), ...banc.getState().journal];
     expect(entrees.filter((e) => e.sorte === 'zone'))
-      .toEqual([{ sorte: 'zone', zone: { entite: { kind: 'sort', id: mur.id }, libelle: 'Mur (fixture)' }, issue: 'posee', rounds: 3, bloqueLaVue: true }]);
+      .toEqual([{ sorte: 'zone', zone: { entite: { kind: 'sort', id: mur.id, lancer: { parId: lanceur.id, dr: 2 } }, libelle: 'Mur (fixture)' }, issue: 'posee', rounds: 3, bloqueLaVue: true }]);
   });
 
   it('la zone du sort se pose à son ancrage', () => {

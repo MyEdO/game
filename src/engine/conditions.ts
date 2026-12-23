@@ -229,18 +229,18 @@ function empileSurPionExistant(existing: ConditionInstance, value: number, cat: 
 
 /** Tous les Points de Blessure de `c` perdus d'un coup, par `auteur`, et le fait de cette perte dans `log`. LDB 16 l.113 ;
  *  LDB 18 l.44, l.46 */
-export function viderLesBlessures(c: Combatant, auteur: string | null, log: EntreeDuJournal[], cat: Catalogue): void {
+export function viderLesBlessures(c: Combatant, auteur: string | null, log: EntreeDuJournal[], cat: Catalogue, source?: EffectSource): void {
   const perdues = c.wounds.current;
-  basculerHorsDeCombat(c, auteur, () => { c.wounds.current = 0; }, cat);
+  basculerHorsDeCombat(c, auteur, () => { c.wounds.current = 0; }, cat, { source });
   if (perdues > 0) log.push(entreeDeFait(c, { genre: 'blessures', cible: c.id, camp: campOf(c), valeur: -perdues }));
 }
 
 /** Mort subite au dépassement (LDB 18 l.44 et l.46) ou dès zéro (CRB 038 l.96-98). */
-export function appliquerMortSubite(target: Combatant, auteur: string | null, log: EntreeDuJournal[], cat: Catalogue = catalogueDuProcessus()): void {
+export function appliquerMortSubite(target: Combatant, auteur: string | null, log: EntreeDuJournal[], cat: Catalogue = catalogueDuProcessus(), source?: EffectSource): void {
   if (target.dead || target.outOfRencontre) return;
-  viderLesBlessures(target, auteur, log, cat);
+  viderLesBlessures(target, auteur, log, cat, source);
   if (regimeDesBlessures(cat).regime === 'crb' && regle('combat-mort-subite-deces', cat) && !hasActiveFlag(target, 'mortSuspendue')) {
-    constaterDeces(target, auteur === null ? { genre: 'effet' } : { genre: 'coup', assaillantId: auteur }, auteur, log, cat);
+    constaterDeces(target, auteur === null ? { genre: 'effet', ...(source && { source }) } : { genre: 'coup', assaillantId: auteur, ...(source && { source }) }, auteur, log, cat);
     return;
   }
   log.push(...poserInconscientSiAbsent(target, auteur, cat));
@@ -274,7 +274,8 @@ export type PoseDEtat = Pick<ConditionInstance, 'escapeStrength' | 'escapeThresh
   enRencontre?: boolean;
   /** Origine de la pose, distincte de l'identité de son auteur. CRB 038 l.92 */
   causeDInconscience?: ActiveEffect['origineDuCoup'] | 'sort' | 'hemorragie';
-  /** L'objet qui pose, ou celui de l'État qui pose (`poserLEtat`, de la `source` du fait). CRB 040 l.5-7 ; CRB 042 l.135 */
+  /** L'objet ou le sort lancé qui pose, ou l'objet de l'État qui pose (`poserLEtat`, de la `source` du fait). CRB 040 l.5-7 ;
+   *  CRB 042 l.135 ; EDOC 13 l.443 */
   source?: EffectSource;
   /** La pose est la fatigue de la Surcharge elle-même (`applyTravelFatigue`). LDB 61 l.33 */
   deLaSurcharge?: true;
@@ -579,9 +580,9 @@ const natifs = (inst: ConditionInstance) => inst.value - (inst.derivedFrom?.stac
 /** Le pion `p` a-t-il sa propre suite (échéance, verrou, main, arme, Critique), au-delà de sa seule provenance ? */
 const aSaSuite = ({ rang: _rang, source: _source, ...suite }: PionLie): boolean => Object.keys(suite).length > 0;
 
-/** Deux provenances d'objet sont-elles la même, préparation comprise ? MSRC 04 l.77-93 */
+/** Deux provenances sont-elles la même, préparation et lanceur compris ? MSRC 04 l.77-93 ; EDOC 13 l.443 */
 const memeProvenance = (a: EffectSource | undefined, b: EffectSource | undefined): boolean =>
-  !!a && !!b && a.kind === b.kind && a.id === b.id && a.preparation === b.preparation;
+  !!a && !!b && a.kind === b.kind && a.id === b.id && a.preparation === b.preparation && a.lancer?.parId === b.lancer?.parId;
 
 /** L'objet à qui sont dus tous les pions de l'État `id` de `c`, sous une même préparation, `undefined` si l'un d'eux a une
  *  autre cause. CRB 042 l.119+135 */
@@ -596,7 +597,7 @@ function objetDeLEtat(c: Combatant, id: string): EffectSource | undefined {
     ? { kind: 'objet', id: premiere.id, ...(preparation ? { preparation } : {}) } : undefined;
 }
 
-/** Le pion d'un État non cumulable n'est dû à l'objet `source` que s'il l'a posé seul : une autre cause qui le `partage`
+/** Le pion d'un État non cumulable n'est dû à sa `source` que s'il l'a posé seul : une autre cause qui le `partage`
  *  le garde. LDB 16 l.115 ; CRB 040 l.7 */
 function lierLePionUnique(inst: ConditionInstance, source: EffectSource | undefined, partage: boolean): void {
   const lien = inst.pionsLies?.find((p) => p.rang === 1);
@@ -771,8 +772,8 @@ export function poserLEtat(c: Combatant, id: string, n: number, cat: Catalogue, 
   const suites: Applique = [];
   let perte: FaitDAvantage | null = null;
   const entite = m.source?.entite;
-  const objet = entite?.kind === 'etat' ? objetDeLEtat(c, entite.id) : entite?.kind === 'objet' ? entite : undefined;
-  const faits = faitsDesPoses(c, [id], () => { perte = poserEtat(c, id, n, m.auteur ?? null, { ...m.pose, ...(objet && { source: objet }) }, m.duree, cat, suites); });
+  const provenance = entite?.kind === 'etat' ? objetDeLEtat(c, entite.id) : entite?.kind === 'objet' || entite?.lancer ? entite : undefined;
+  const faits = faitsDesPoses(c, [id], () => { perte = poserEtat(c, id, n, m.auteur ?? null, { ...m.pose, ...(provenance && { source: provenance }) }, m.duree, cat, suites); });
   const duree = m.duree && dureeDuFait(m.duree);
   return [
     ...faits.map((f) => entreeDeFait(c, duree ? { ...f, duree } : f, m.source)),
@@ -1789,8 +1790,9 @@ export function isOutOfAction(c: Combatant, cat: Catalogue = catalogueDuProcessu
 }
 
 /** La primitive de bascule : `geste` joué sur `c` ; s'il le met hors de combat (`isOutOfAction`), `auteur` en est
- *  l'auteur (`misHorsDeCombatPar`), `null` quand le chemin n'en a pas. #5347 */
-export function basculerHorsDeCombat<T>(c: Combatant, auteur: string | null, geste: () => T, cat: Catalogue = catalogueDuProcessus(), cause?: 'maladresseDeSoin'): T {
+ *  l'auteur (`misHorsDeCombatPar`), `null` quand le chemin n'en a pas ; s'il réduit ses Blessures à 0, `source` en est la
+ *  cause (`reduitAZero`). #5347 ; EDOC 13 l.443 */
+export function basculerHorsDeCombat<T>(c: Combatant, auteur: string | null, geste: () => T, cat: Catalogue = catalogueDuProcessus(), { cause, source }: { cause?: 'maladresseDeSoin'; source?: EffectSource } = {}): T {
   const avant = isOutOfAction(c, cat);
   const pb = c.wounds?.current;
   const issue = geste();
@@ -1803,6 +1805,7 @@ export function basculerHorsDeCombat<T>(c: Combatant, auteur: string | null, ges
     if (c.perteDePBDansLaRencontre === false) c.perteDePBDansLaRencontre = true;
   }
   if (!avant && isOutOfAction(c, cat)) c.misHorsDeCombatPar = auteur;
+  if (pb != null && pb > 0 && c.wounds.current <= 0) c.reduitAZero = source ? { source } : {};
   return issue;
 }
 
@@ -1848,14 +1851,14 @@ export const causeDeLaMortLente = (c: Combatant): Extract<CauseDuDeces, { genre:
   (c.suffocationCountdown != null && c.suffocationCountdown <= 0 ? { genre: 'suffocation' } : { genre: 'agonie' });
 
 /** LDB 18 l.15 ; LDB 16 l.105 ; AA 07 l.5 ; AA 10 l.114 ; MDG 13 l.656. */
-export function applyZeroWounds(c: Combatant, auteur: string | null, a: Applique, cat: Catalogue = catalogueDuProcessus()): void {
+export function applyZeroWounds(c: Combatant, auteur: string | null, a: Applique, cat: Catalogue = catalogueDuProcessus(), source?: EffectSource): void {
   if (isInanimate(c) || c.wounds.current > 0) return;
   const { tablesDuCoeur, regime } = regimeDesBlessures(cat);
   // CRB 038 l.9 et l.96-98 ; CRB 042 l.53-55.
   if (REGIMES_DE_CRITIQUE[tablesDuCoeur].aZero === 'critiquesSeules') {
     if (regime === 'crb') {
       resoudreHemorragieImmediate(c, a, cat);
-      if (!c.dead && c.wounds.current <= 0 && usesSuddenDeath(c, cat)) appliquerMortSubite(c, auteur, a, cat);
+      if (!c.dead && c.wounds.current <= 0 && usesSuddenDeath(c, cat)) appliquerMortSubite(c, auteur, a, cat, source);
     }
     return;
   }
@@ -1901,11 +1904,11 @@ export function loseWounds(
 ): number {
   if (amount <= 0 || c.wounds.current <= 0) return 0;
   const perdues = Math.min(amount, c.wounds.current);
-  basculerHorsDeCombat(c, auteur, () => { c.wounds.current -= perdues; }, cat, cause);
+  basculerHorsDeCombat(c, auteur, () => { c.wounds.current -= perdues; }, cat, { cause, source: source?.entite });
   a.push(entreeDeFait(c, { genre: 'blessures', cible: c.id, camp: campOf(c), valeur: -perdues, ...(mitigation ? { mitigation } : {}) }, source));
   const perte = elanDe(c) !== 0 && !groupAdvantage(cat) ? perdreLElan(c, 'tout', 'degats', cat) : null; // LDB 14 l.219 ; CRB 037 l.17
   if (perte) a.push(entreeDeFait(c, perte));
-  if (c.wounds.current <= 0 && !c.dead) applyZeroWounds(c, auteur, a, cat);
+  if (c.wounds.current <= 0 && !c.dead) applyZeroWounds(c, auteur, a, cat, source?.entite);
   return perdues;
 }
 

@@ -16,7 +16,7 @@ const temoinsDeLOpAppliquee: OpAppliquee[] = [
   // @ts-expect-error — une formule non résolue
   { op: 'attrMod', attr: 'wounds', mod: { bonusOf: 'force-mentale' } },
   // @ts-expect-error — une échelle de DR
-  { op: 'castWard', radius: 4, mod: -20, perSL: { every: 2, radiusFormula: 1 } },
+  { op: 'castWard', radius: 4, mod: -20, perSL: { every: 2, formule: 1 } },
   // @ts-expect-error — l'échelle de DR d'un Indice
   { op: 'grantTrait', trait: { id: 'peur', value: 1 }, indicePerSL: { every: 2, amount: 1 } },
   // @ts-expect-error — une durée

@@ -21,7 +21,7 @@ import type {
   LigneDeModificateur,
 } from '../engine/types';
 import type { DiceSpec } from '../engine/dice';
-import type { ActiviteDuTest } from '../engine/flowCore';
+import type { ActiviteDuTest, NoeudDeRepartition } from '../engine/flowCore';
 import type { SaisonDeMeteo } from '../engine/travelStages';
 import type {
   EntreeDuJournal,
@@ -53,6 +53,7 @@ import type { CleDOption } from '../engine/optionsDuLancement';
 import type { CastResult, CritChoice, MissileResult, IncantationDuProjectile } from '../engine/magic';
 import type { HealMode, TestDeSoin } from '../engine/healing';
 import type { TypeAcquis } from '../engine/psychology';
+import type { SuiteDeCorruption } from '../engine/corruption';
 import type { CiblePsy } from '../engine/psych/ciblage';
 import type { RecapLine } from './recapLine';
 import type { FaitApplique } from '../engine/faits';
@@ -78,6 +79,10 @@ import type {
   IdDePlaieDeLOperation,
   IdDeVoie,
 } from './designations';
+
+/** Une répartition en cours de désignation : `rang` sur `total`, parmi les combattants `ids`. VDM 06 l.427 */
+export interface RepartitionEnCours { noeud: NoeudDeRepartition<Effect>; rang: number; total: number; ids: readonly string[] }
+
 /** Résultat du jet d'UN contributeur à un Test d'équipage par rôle (MDG 14). Défini ICI (neutre,
  *  avec les autres types de pending) pour que ce module ne dépende de RIEN du domaine naval —
  *  `shipManeuver.ts` le RÉ-IMPORTE (quarantaine d'import #328). */
@@ -577,8 +582,9 @@ export interface RevealEntry {
   origine?: OrigineCritique;
 }
 /** Exposition à une Influence corruptrice (LDB 19 l.23-75) ou seuil « Corrompu » (LDB 19 l.70). Lancer →
- *  Chance → Appliquer (gainCorruption). */
-export interface PendingCorruption extends Pick<CibleMesuree, 'sources'> {
+ *  Chance → Appliquer (gainCorruption). La suite que la source impose (`SuiteDeCorruption`) voyage exposition → seuil →
+ *  mutation. */
+export interface PendingCorruption extends Pick<CibleMesuree, 'sources'>, SuiteDeCorruption {
   heroId: string;
   /** 'exposition' (défaut — LDB 19 l.23-75 : Test pour ne pas GAGNER de Points) ou
    *  'seuil' (LDB 19 l.70 : Test au franchissement — échec → « Je te renie ! »/mutation). */
@@ -597,9 +603,6 @@ export interface PendingCorruption extends Pick<CibleMesuree, 'sources'> {
   /** EXPOSITION : Difficulté imprimée par la source (op `corruptionExposure.difficulty`, ZI 13 l.197), qui
    *  survit au choix de la nature ; absente, celle du Test de `influences-corruptrices`. */
   difficulteFixee?: Difficulty;
-  /** Alignement de la SOURCE (Puissance du Chaos) posé par l'éditeur de niveau → table EDOC à tirer
-   *  si une mutation survient (sinon la règle globale décide). Voyage exposition → seuil → mutation. */
-  align?: import('../engine/corruption').ChaosAlign;
   roll?: number;
   target?: number;
   /** Écrêtage de `target`, mesuré avec elle (`engine/tests.cibleMesuree`). */
@@ -628,6 +631,8 @@ export interface DeviationCtx {
   severite?: number;
   /** Le coup qui porte le Critique, pour le marin d'un Critique de coque à l'Équipage (MDG 13 l.584). */
   coup?: CoupDeTouche;
+  /** Le sort lancé qui frappe, cause de la mort que la Blessure donne. VDM 10 l.518 */
+  source?: EffectSource;
   /** Les Blessures du coup, que lit l'après d'un Critique. #316 */
   woundsDealt?: number;
 }
@@ -698,6 +703,8 @@ export interface CritiqueSansTouche {
   attackerId?: string;
   weapon?: string;
   weaponObj?: Weapon;
+  /** Le sort lancé qui frappe. VDM 10 l.518 */
+  source?: EffectSource;
   /** Le jet qui cause le Critique. LDB 63 l.78 */
   roll: number;
   cause: CauseCoupCritique;
@@ -1037,9 +1044,8 @@ export type ColonnesDeMutation = NonNullable<NonNullable<import('../data').Caree
 /** Contexte SÉRIALISABLE des tirages CHAÎNÉS d'une mutation de Corruption (#942 L5, LDB 19 l.73-83) :
  *  nature (corps ou esprit) → Tableau de Corruption → sous-table éventuelle (« Tête bestiale », EDOC 12).
  *  `tableId` = la table de CETTE étape (absent sur l'étape de nature). */
-export interface PendingMutationStep {
+export interface PendingMutationStep extends SuiteDeCorruption {
   heroId: string;
-  align?: import('../engine/corruption').ChaosAlign;
   /** La colonne de la table de chaque nature qu'elle désigne (`applyMutation`). EDOC 13 l.143 */
   colonnes?: ColonnesDeMutation;
   tableId?: string;
@@ -1073,13 +1079,11 @@ export interface PendingMiscastStep {
 /** « Je te renie ! » (LDB 17 l.67) : le héros a échoué au Test `corrompu` du seuil de Corruption —
  *  il choisit entre SUBIR la mutation et la REFUSER (1 Point de Résilience ; il ne perd alors aucun
  *  Point de Corruption). */
-export interface PendingRenounce {
+export interface PendingRenounce extends SuiteDeCorruption {
   heroId: string;
   /** Jet du Test `corrompu` raté (affichage). */
   testRoll: number;
   testTarget: number;
-  /** Alignement de la source (cf. PendingCorruption.align) — table EDOC si la mutation est subie. */
-  align?: import('../engine/corruption').ChaosAlign;
 }
 /** Le choix d'un défenseur qui a obtenu un Critique en parant avec une arme Piège-lame face à une arme à lame : le Coup
  *  Critique, ou piéger la lame. LDB 62 l.278-280 ; LDB 14 l.3 ; CRB 086 l.270-272 */
@@ -1726,7 +1730,7 @@ export interface DesarmementEnSuspens {
  *  voyage dans le `meta`, exécutée par l'applier — un Flow est pur-donnée, donc sérialisable). */
 export interface CascadeStepMeta {
   [key: string]: number | string | boolean | string[] | ModLine[] | LigneDeDR[] | Flow | GameOp[] | OpsCtxPorte | Cloture[]
-    | OpposedFreeze | FreeAttackFreeze | BladeTrapFreeze | ManeuverDefenseFreeze | IdentitesDuChoix | EffectSource
+    | OpposedFreeze | FreeAttackFreeze | BladeTrapFreeze | ManeuverDefenseFreeze | IdentitesDuChoix | RepartitionEnCours | EffectSource
     | PendingHeal | PendingSurgery
     | import('./verdictsDInterlude').CibleDeDressage | import('./restFlow').RepriseDuRepos | import('../engine/rest').JourneeVecue | import('./recolte').EtatDeRecolte | import('./recolte').Chasse | Pick<import('./sites').EtatDuSite, 'closes' | 'vague' | 'voieLibre' | 'jour'> | ColonnesDeMutation
     | readonly import('./choixDeFlow').OptionPortee[]
@@ -1738,7 +1742,7 @@ export interface CascadeStepMeta {
   /** DÉCLARE que cette étape fait ATTENDRE sa conséquence à un jet ou à un choix (#1508, #4011) : le lot, la pile,
    *  le coup ou l'étape dont l'application l'a poussée lui confie SA SUITE (`apresSuite`) au lieu de continuer
    *  par-dessus. Posé par les mints (`operationsDe`, les dés de monde de `pousserUnDeDuMonde`, `chuteDe`, `nombreDAttaquesSubies`, `ciblesDeLEffet`, `testDeclenche`,
-   *  `choixDeclenche`, `personneChoisie`, `piegeALame`) ; lu par les walkers de Flow, `combatFlow.applyAttackResult`
+   *  `choixDeclenche`, `personneChoisie`, `cibleRepartie`, `piegeALame`) ; lu par les walkers de Flow, `combatFlow.applyAttackResult`
    *  et `cascade.commitStep` (`combatEffects.comptePorteursDeSuite`), qui n'ont ainsi aucune liste de `kind` à tenir —
    *  un kind de plus déclare le même champ et il est servi. */
   differeLaSuite?: boolean;
@@ -1904,6 +1908,9 @@ export interface CascadeStepMeta {
   /** Feuille d'ops SUSPENDUE d'une étape `personneChoisie` (VDM 10 l.327) : jouée, Traits psy `envers` la
    *  personne désignée (`noyau/personneChoisie.fluxDEnvers`), quand le décideur a choisi. */
   feuilleEnvers?: Flow;
+  /** La répartition que désigne l'étape `cibleRepartie` : son nœud, la désignation en cours et ce qui reste désignable
+   *  (`combat/triggeredTest.jouerLaRepartition`). VDM 06 l.427 */
+  repartition?: RepartitionEnCours;
   /** Ids des personnes indexés par rang d'option et scène d'origine du choix (VDM 10 l.327, #4017). */
   personnesEnOption?: IdentitesDuChoix;
   /** CIBLE de la branche d'un `choixDeclenche`, ou des ops d'un `operationsDe`, quand elle DIFFÈRE du porteur de

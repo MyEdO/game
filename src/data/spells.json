@@ -3660,7 +3660,7 @@
                 },
                 "perSL": {
                   "every": 2,
-                  "metersFormula": {
+                  "formule": {
                     "bonusOf": "force-mentale"
                   },
                   "de": "option"
@@ -3900,7 +3900,7 @@
                 },
                 "perSL": {
                   "every": 2,
-                  "metersFormula": {
+                  "formule": {
                     "bonusOf": "force-mentale"
                   },
                   "de": "option"
@@ -6423,7 +6423,7 @@
                 },
                 "lengthPerSL": {
                   "every": 2,
-                  "metersFormula": {
+                  "formule": {
                     "bonusOf": "force-mentale"
                   },
                   "de": "option"
@@ -6498,7 +6498,7 @@
                     },
                     "lengthPerSL": {
                       "every": 2,
-                      "metersFormula": {
+                      "formule": {
                         "bonusOf": "force-mentale"
                       },
                       "de": "option"
@@ -10419,7 +10419,7 @@
                 },
                 "perSL": {
                   "every": 2,
-                  "metersFormula": {
+                  "formule": {
                     "charOf": "force-mentale"
                   },
                   "de": "option"
@@ -14162,10 +14162,6 @@
                 "id": {
                   "id": "en-flammes"
                 }
-              },
-              {
-                "op": "narrative",
-                "text": "Feu bleu de Tzeentch : Si un Personnage de Taille Petite ou supérieure est réduit à 0 Blessure par ce Sort, alors qu'il est sous l'effet de l'État *En flammes* dû au Feu bleu de Tzeentch, lancez 1d10. Sur un résultat de 9, deux horreurs bleues (voir page 85) se frayent un chemin à travers la chair hurlante du Personnage, le tuant au passage."
               }
             ]
           }
@@ -14178,7 +14174,91 @@
     },
     "family": "chaos",
     "missile": true,
-    "damage": 3
+    "damage": 3,
+    "maison": "Horreurs du camp du lanceur, jouées par l’IA, sans durée ; elles sortent si la Cible est réduite à 0 Blessure par ce Sort, ou sous l’État En flammes dû à ce Sort. Valeur maison révisable (#6249).",
+    "declenches": [
+      {
+        "trigger": "onZeroWounds",
+        "on": "soi",
+        "flow": {
+          "kind": "si",
+          "condition": {
+            "kind": "all",
+            "of": [
+              {
+                "kind": "compare",
+                "subject": {
+                  "who": "target",
+                  "field": "size"
+                },
+                "op": ">=",
+                "value": 2
+              },
+              {
+                "kind": "any",
+                "of": [
+                  {
+                    "kind": "parCeSort"
+                  },
+                  {
+                    "kind": "parCeSort",
+                    "etat": {
+                      "id": "en-flammes"
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          "alors": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "target",
+              "ops": [
+                {
+                  "op": "rollTable",
+                  "die": {
+                    "n": 1,
+                    "sides": 10
+                  },
+                  "entries": [
+                    {
+                      "min": 1,
+                      "max": 8,
+                      "ops": []
+                    },
+                    {
+                      "min": 9,
+                      "max": 9,
+                      "ops": [
+                        {
+                          "op": "summon",
+                          "creature": {
+                            "id": "horreur-bleue"
+                          },
+                          "count": 2,
+                          "surLaCible": true,
+                          "aiControlled": true
+                        },
+                        {
+                          "op": "kill"
+                        }
+                      ]
+                    },
+                    {
+                      "min": 10,
+                      "max": 10,
+                      "ops": []
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      }
+    ]
   },
   {
     "id": "feu-rose-de-tzeentch",
@@ -14229,10 +14309,6 @@
                 "id": {
                   "id": "en-flammes"
                 }
-              },
-              {
-                "op": "narrative",
-                "text": "Feu rose de Tzeentch : Si un Personnage de Taille petite ou plus grande est réduit à 0 Blessure par ce Sort, alors qu'il est sous l'effet de l'État *En flammes* causé par le Feu rose de Tzeentch, lancez un d10. Sur un résultat de 9, une horreur rose (voir page 85) se fraie un chemin hors du corps convulsé de la Cible, la tuant aussitôt."
               }
             ]
           }
@@ -14245,7 +14321,91 @@
     },
     "family": "chaos",
     "missile": true,
-    "damage": 6
+    "damage": 6,
+    "maison": "Horreurs du camp du lanceur, jouées par l’IA, sans durée ; elles sortent si la Cible est réduite à 0 Blessure par ce Sort, ou sous l’État En flammes dû à ce Sort. Valeur maison révisable (#6249).",
+    "declenches": [
+      {
+        "trigger": "onZeroWounds",
+        "on": "soi",
+        "flow": {
+          "kind": "si",
+          "condition": {
+            "kind": "all",
+            "of": [
+              {
+                "kind": "compare",
+                "subject": {
+                  "who": "target",
+                  "field": "size"
+                },
+                "op": ">=",
+                "value": 2
+              },
+              {
+                "kind": "any",
+                "of": [
+                  {
+                    "kind": "parCeSort"
+                  },
+                  {
+                    "kind": "parCeSort",
+                    "etat": {
+                      "id": "en-flammes"
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          "alors": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "target",
+              "ops": [
+                {
+                  "op": "rollTable",
+                  "die": {
+                    "n": 1,
+                    "sides": 10
+                  },
+                  "entries": [
+                    {
+                      "min": 1,
+                      "max": 8,
+                      "ops": []
+                    },
+                    {
+                      "min": 9,
+                      "max": 9,
+                      "ops": [
+                        {
+                          "op": "summon",
+                          "creature": {
+                            "id": "horreur-rose"
+                          },
+                          "count": 1,
+                          "surLaCible": true,
+                          "aiControlled": true
+                        },
+                        {
+                          "op": "kill"
+                        }
+                      ]
+                    },
+                    {
+                      "min": 10,
+                      "max": 10,
+                      "ops": []
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      }
+    ]
   },
   {
     "id": "feu-spirituel",
@@ -14311,23 +14471,11 @@
                     "every": 2,
                     "amount": 1,
                     "de": "option"
-                  }
+                  },
+                  "natureDeLaMutation": "mentale"
                 }
               ]
             }
-          }
-        },
-        {
-          "kind": "effet",
-          "effet": {
-            "type": "ops",
-            "on": "target",
-            "ops": [
-              {
-                "op": "narrative",
-                "text": "Feu spirituel : Si une Mutation se produit à la suite de ce Sort, la Cible effectue automatiquement un jet sur le tableau des Mutations mentales, et gagne +1 État En flammes alors que du feu surnaturel jaillit de chaque orifice de sa tête."
-              }
-            ]
           }
         }
       ]
@@ -14336,7 +14484,34 @@
       "book": "ennemi-dans-l-ombre-compagnon",
       "page": 82
     },
-    "family": "chaos"
+    "family": "chaos",
+    "declenches": [
+      {
+        "trigger": "onMutation",
+        "on": "soi",
+        "flow": {
+          "kind": "si",
+          "condition": {
+            "kind": "parCeSort"
+          },
+          "alors": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "target",
+              "ops": [
+                {
+                  "op": "condition",
+                  "id": {
+                    "id": "en-flammes"
+                  }
+                }
+              ]
+            }
+          }
+        }
+      }
+    ]
   },
   {
     "id": "flammes-vacillantes-du-capricieux-destin",
@@ -14824,10 +14999,6 @@
                 "id": {
                   "id": "en-flammes"
                 }
-              },
-              {
-                "op": "narrative",
-                "text": "Tempête de feu de Tzeentch : Si un Personnage de Taille petite ou plus grande est réduit à 0 Blessure par ce Sort, ou pendant qu'il souffre d'un État *En flammes* dû à la *Tempête de feu de Tzeentch*, lancez 1d10. Sur un résultat de 9, deux horreurs roses (voir page 85) s'extirpent du corps de la Cible, qui brûle magiquement, et tuent le pauvre malheureux."
               }
             ]
           }
@@ -14840,7 +15011,91 @@
     },
     "family": "chaos",
     "missile": true,
-    "damage": 9
+    "damage": 9,
+    "maison": "Horreurs du camp du lanceur, jouées par l’IA, sans durée ; elles sortent si la Cible est réduite à 0 Blessure par ce Sort, ou sous l’État En flammes dû à ce Sort. Valeur maison révisable (#6249).",
+    "declenches": [
+      {
+        "trigger": "onZeroWounds",
+        "on": "soi",
+        "flow": {
+          "kind": "si",
+          "condition": {
+            "kind": "all",
+            "of": [
+              {
+                "kind": "compare",
+                "subject": {
+                  "who": "target",
+                  "field": "size"
+                },
+                "op": ">=",
+                "value": 2
+              },
+              {
+                "kind": "any",
+                "of": [
+                  {
+                    "kind": "parCeSort"
+                  },
+                  {
+                    "kind": "parCeSort",
+                    "etat": {
+                      "id": "en-flammes"
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          "alors": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "target",
+              "ops": [
+                {
+                  "op": "rollTable",
+                  "die": {
+                    "n": 1,
+                    "sides": 10
+                  },
+                  "entries": [
+                    {
+                      "min": 1,
+                      "max": 8,
+                      "ops": []
+                    },
+                    {
+                      "min": 9,
+                      "max": 9,
+                      "ops": [
+                        {
+                          "op": "summon",
+                          "creature": {
+                            "id": "horreur-rose"
+                          },
+                          "count": 2,
+                          "surLaCible": true,
+                          "aiControlled": true
+                        },
+                        {
+                          "op": "kill"
+                        }
+                      ]
+                    },
+                    {
+                      "min": 10,
+                      "max": 10,
+                      "ops": []
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      }
+    ]
   },
   {
     "id": "transformation-de-tzeentch",
@@ -19048,7 +19303,7 @@
                 "mod": -20,
                 "perSL": {
                   "every": 2,
-                  "radiusFormula": {
+                  "formule": {
                     "bonusOf": "sociabilite"
                   },
                   "de": "option"
@@ -22767,7 +23022,7 @@
                 "blocksLoS": true,
                 "lengthPerSL": {
                   "every": 2,
-                  "metersFormula": 5,
+                  "formule": 5,
                   "de": "option"
                 }
               },
@@ -25870,20 +26125,31 @@
                 "id": {
                   "id": "a-terre"
                 }
-              },
-              {
-                "op": "condition",
-                "id": {
-                  "id": "sonne"
-                },
-                "value": 0,
-                "valuePerSL": {
-                  "every": 2,
-                  "amount": 1,
-                  "de": "option"
-                }
               }
             ]
+          }
+        },
+        {
+          "kind": "repartition",
+          "parDR": {
+            "every": 2,
+            "formule": 1,
+            "de": "option"
+          },
+          "effets": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "target",
+              "ops": [
+                {
+                  "op": "condition",
+                  "id": {
+                    "id": "sonne"
+                  }
+                }
+              ]
+            }
           }
         },
         {
@@ -27656,7 +27922,7 @@
                 },
                 "perSL": {
                   "every": 2,
-                  "metersFormula": {
+                  "formule": {
                     "bonusOf": "force-mentale"
                   },
                   "de": "option"
@@ -27944,7 +28210,7 @@
                     "meters": 100,
                     "perSL": {
                       "every": 2,
-                      "metersFormula": 100,
+                      "formule": 100,
                       "de": "option"
                     }
                   }
@@ -27963,7 +28229,7 @@
                   "meters": 100,
                   "perSL": {
                     "every": 2,
-                    "metersFormula": 100,
+                    "formule": 100,
                     "de": "option"
                   }
                 }
@@ -30321,68 +30587,36 @@
           }
         },
         {
-          "kind": "si",
-          "condition": {
-            "kind": "slThreshold",
-            "op": ">=",
-            "value": 2,
+          "kind": "repartition",
+          "parDR": {
+            "every": 2,
+            "formule": 1,
             "de": "option"
           },
-          "alors": {
-            "kind": "sequence",
-            "etapes": [
-              {
-                "kind": "effet",
-                "effet": {
-                  "type": "ops",
-                  "on": "caster",
-                  "ops": [
-                    {
-                      "op": "narrative",
-                      "text": "Destin de Bjuna : Si vous obtenez +2 DR vous pouvez entourer une cible dans la ZdE d'énergie violette, et une cible supplémentaire pour chaque +2 DR additionnel."
-                    }
-                  ]
-                }
-              },
-              {
-                "kind": "choix",
-                "invite": "Destin de Bjuna : entourer cette cible d'énergie violette ?",
-                "options": [
+          "distinctes": true,
+          "effets": {
+            "kind": "test",
+            "test": {
+              "characteristic": "force-mentale",
+              "difficulty": "intermediaire",
+              "menace": "magie"
+            },
+            "reussite": {
+              "kind": "sequence",
+              "etapes": []
+            },
+            "echec": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "target",
+                "ops": [
                   {
-                    "id": "oui",
-                    "label": "Oui",
-                    "flow": {
-                      "kind": "test",
-                      "test": {
-                        "characteristic": "force-mentale",
-                        "difficulty": "intermediaire",
-                        "menace": "magie"
-                      },
-                      "reussite": {
-                        "kind": "sequence",
-                        "etapes": []
-                      },
-                      "echec": {
-                        "kind": "effet",
-                        "effet": {
-                          "type": "ops",
-                          "on": "target",
-                          "ops": [
-                            {
-                              "op": "suffocate"
-                            }
-                          ]
-                        }
-                      }
-                    }
-                  },
-                  {
-                    "id": "non",
-                    "label": "Non"
+                    "op": "suffocate"
                   }
                 ]
               }
-            ]
+            }
           }
         }
       ]
@@ -32813,10 +33047,6 @@
                           }
                         }
                       ]
-                    },
-                    {
-                      "op": "narrative",
-                      "text": "Sang bouillant : Une cible tuée par ce Sort explose en un jet de sang brûlant, qui inflige un *Projectile magique* de Dégât +1 à quiconque se trouve dans un rayon de 2 mètres."
                     }
                   ]
                 }
@@ -32833,7 +33063,84 @@
     "domainId": {
       "id": "feu"
     },
-    "family": "arcane"
+    "family": "arcane",
+    "maison": "Localisation de l’explosion tirée au d100 (LDB 13 l.137-145), que le livre tait. Valeur maison révisable (#6249).",
+    "declenches": [
+      {
+        "trigger": "onDeath",
+        "on": {
+          "near": "soi",
+          "radiusMeters": 2
+        },
+        "flow": {
+          "kind": "si",
+          "condition": {
+            "kind": "parCeSort"
+          },
+          "alors": {
+            "kind": "si",
+            "condition": {
+              "kind": "regle",
+              "regle": {
+                "id": "magie-vdm-incantation"
+              },
+              "valeur": true
+            },
+            "alors": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "target",
+                "ops": [
+                  {
+                    "op": "wounds",
+                    "amount": {
+                      "sum": [
+                        1,
+                        {
+                          "bonusOf": "force-mentale"
+                        }
+                      ]
+                    },
+                    "ignoreTB": false,
+                    "ignoreAP": false,
+                    "localisationAuHasard": true
+                  }
+                ]
+              }
+            },
+            "sinon": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "target",
+                "ops": [
+                  {
+                    "op": "wounds",
+                    "amount": {
+                      "sum": [
+                        1,
+                        {
+                          "bonusOf": "force-mentale"
+                        }
+                      ]
+                    },
+                    "perSL": {
+                      "every": 1,
+                      "amount": 1,
+                      "de": "incantation"
+                    },
+                    "ignoreTB": false,
+                    "ignoreAP": false,
+                    "localisationAuHasard": true
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    ]
   },
   {
     "id": "tempete-de-flammes",
@@ -35638,13 +35945,10 @@
                         },
                         "difficulty": "accessible",
                         "gate": {
-                          "kind": "compare",
-                          "subject": {
-                            "who": "target",
-                            "condition": "empetre"
-                          },
-                          "op": ">=",
-                          "value": 1
+                          "kind": "parCeSort",
+                          "etat": {
+                            "id": "empetre"
+                          }
                         },
                         "menace": "magie"
                       },
@@ -35677,13 +35981,10 @@
                       "condition": {
                         "kind": "not",
                         "of": {
-                          "kind": "compare",
-                          "subject": {
-                            "who": "target",
-                            "condition": "empetre"
-                          },
-                          "op": ">=",
-                          "value": 1
+                          "kind": "parCeSort",
+                          "etat": {
+                            "id": "empetre"
+                          }
                         }
                       },
                       "alors": {
@@ -49561,58 +49862,43 @@
       ]
     },
     "effects": {
-      "kind": "sequence",
-      "etapes": [
-        {
-          "kind": "si",
-          "condition": {
-            "kind": "all",
-            "of": [
-              {
-                "kind": "relation",
-                "who": "target",
-                "is": "allie"
-              },
-              {
-                "kind": "has",
-                "who": "target",
-                "what": "group",
-                "ref": {
-                  "id": "peau-verte"
-                }
-              }
-            ]
+      "kind": "repartition",
+      "parDR": {
+        "every": 1,
+        "formule": 1,
+        "de": "incantation"
+      },
+      "parmi": {
+        "kind": "all",
+        "of": [
+          {
+            "kind": "relation",
+            "who": "target",
+            "is": "allie"
           },
-          "alors": {
-            "kind": "effet",
-            "effet": {
-              "type": "ops",
-              "on": "target",
-              "ops": [
-                {
-                  "op": "gainAdvantage",
-                  "amount": {
-                    "sl": true
-                  }
-                }
-              ]
+          {
+            "kind": "has",
+            "who": "target",
+            "what": "group",
+            "ref": {
+              "id": "peau-verte"
             }
           }
-        },
-        {
-          "kind": "effet",
-          "effet": {
-            "type": "ops",
-            "on": "target",
-            "ops": [
-              {
-                "op": "narrative",
-                "text": "Several points of Advantage may be granted to one target, or spread among those available to the Shaman."
-              }
-            ]
-          }
+        ]
+      },
+      "effets": {
+        "kind": "effet",
+        "effet": {
+          "type": "ops",
+          "on": "target",
+          "ops": [
+            {
+              "op": "gainAdvantage",
+              "amount": 1
+            }
+          ]
         }
-      ]
+      }
     },
     "source": {
       "book": "lustria",
@@ -49663,53 +49949,74 @@
       ]
     },
     "effects": {
-      "kind": "sequence",
-      "etapes": [
-        {
-          "kind": "si",
-          "condition": {
+      "kind": "repartition",
+      "parDR": {
+        "every": 1,
+        "formule": 1,
+        "de": "incantation"
+      },
+      "parmi": {
+        "kind": "all",
+        "of": [
+          {
             "kind": "relation",
             "who": "target",
             "is": "allie"
           },
-          "alors": {
-            "kind": "effet",
-            "effet": {
-              "type": "ops",
-              "on": "target",
-              "ops": [
-                {
-                  "op": "grantTrait",
-                  "trait": {
-                    "id": "protection",
-                    "value": 10
-                  },
-                  "onlyGroups": [
-                    "peau-verte"
-                  ]
-                }
-              ]
+          {
+            "kind": "has",
+            "who": "target",
+            "what": "group",
+            "ref": {
+              "id": "peau-verte"
             }
           }
+        ]
+      },
+      "effets": {
+        "kind": "si",
+        "condition": {
+          "kind": "has",
+          "who": "target",
+          "what": "trait",
+          "ref": {
+            "id": "protection"
+          }
         },
-        {
+        "alors": {
           "kind": "effet",
           "effet": {
             "type": "ops",
             "on": "target",
             "ops": [
               {
-                "op": "narrative",
-                "text": "For every SL scored on the casting roll, the Shaman may imbue an allied Orc or Goblin within range with the Ward 10 Creature Trait."
-              },
+                "op": "indiceMod",
+                "trait": {
+                  "id": "protection"
+                },
+                "amount": -1,
+                "min": 7
+              }
+            ]
+          }
+        },
+        "sinon": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "target",
+            "ops": [
               {
-                "op": "narrative",
-                "text": "If the target already has a Ward Trait, the rating of the Trait is improved by 1, so a Ward 10 Trait would become a Ward 9+ Trait. A Ward Trait may not be reduced below Ward 7+ in this manner."
+                "op": "grantTrait",
+                "trait": {
+                  "id": "protection",
+                  "value": 10
+                }
               }
             ]
           }
         }
-      ]
+      }
     },
     "source": {
       "book": "lustria",

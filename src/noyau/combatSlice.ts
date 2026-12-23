@@ -3227,6 +3227,7 @@ export function cloturesDuCombat(get: Get, set: Set) {
           drDOption: pc.overcast?.option ?? 0,
           overcastDamageSteps: pc.overcast?.damage ?? 0,
           overcastZoneSteps: pc.overcast?.zone ?? 0,
+          overcastRangeSteps: pc.overcast?.range ?? 0,
           optionsDeSurincantation: pc.optionsDeSurincantation,
           chosenTableRolls: pc.chosenTableRolls,
           conjureForm: pc.conjureForm,

@@ -13,7 +13,16 @@ import { buildActorView } from '../../engine/actorView';
 import { catalogueDu } from '../../engine/catalogueDu';
 import { applyOps, type ContexteDOps, type OpsCtx } from '../../engine/ops';
 import type { EntreeDuJournal } from '../../engine/journal';
-import { evalCondition, executerFlow, flowHasOpADe, leafOpsCtx, type ActorView, type ConditionCtx, type OptionDeChoix } from '../../engine/flowCore';
+import {
+  evalCondition,
+  executerFlow,
+  flowHasOpADe,
+  leafOpsCtx,
+  repartitionHorsDuLancer,
+  type ActorView,
+  type ConditionCtx,
+  type OptionDeChoix,
+} from '../../engine/flowCore';
 import { deployerLesOptions } from '../../engine/optionsDuChoix';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 import type { Effect, Flow } from '../../data/schemas/defs-scenes/effets';
@@ -31,6 +40,7 @@ export function combatConditionCtx(c: Combatant | undefined, ctx: ContexteDOps, 
     location: ctx.location, woundsDealt: ctx.woundsDealt, engagedAdvantageGap: ctx.engagedAdvantageGap, engagedAdvantageLead: ctx.engagedAdvantageLead,
     attackKind: ctx.attackKind, matiereAdverse: ctx.matiereAdverse, contactDuCorps: ctx.contactDuCorps, groupeAdverse: ctx.groupeAdverse, startleCause: ctx.startleCause,
     foeInLoS: ctx.foeInLoS, hiddenFromFoes: ctx.hiddenFromFoes, engaged: ctx.engaged, nearestFoeDist: ctx.nearestFoeDist, aBougeOuAgi: ctx.aBougeOuAgi, elanEnJeu: ctx.elanEnJeu,
+    source: ctx.source, causeDeLEvenement: ctx.causeDeLEvenement,
     alliesAuContact: ctx.alliesAuContact,
     cibleEnVue: ctx.cibleEnVue, roundDeCombat: ctx.round !== undefined,
     target: vueDeLaCible(buildActorView(c, cat), ctx.blessuresRecues), caster: buildActorView(ctx.caster, cat),
@@ -88,6 +98,7 @@ export function runPureFlowLines(target: Combatant, caster: Combatant | undefine
       throw new Error('runPureFlowLines: un nœud `test` est cadence-aware — utiliser runCombatFlow/resolveFlowTest.');
     },
     choix: () => undefined,
+    repartition: repartitionHorsDuLancer,
     fin: () => lines,
   }, catalogue);
 }

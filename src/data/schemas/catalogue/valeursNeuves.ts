@@ -60,6 +60,7 @@ export function recastSousCatalogue(cond: Condition, kind: Condition['kind'], ca
     case 'engaged': return { kind: 'engaged' };
     case 'aBougeOuAgi': return { kind: 'aBougeOuAgi' };
     case 'elanEnJeu': return { kind: 'elanEnJeu' };
+    case 'parCeSort': return cond.kind === kind ? cond : { kind };
     case 'interlocuteur': return cond.kind === kind ? cond : { kind, groupes: [] };
     case 'ecartAvecLInterlocuteur': return cond.kind === kind ? cond : { kind, ecart: 'echelon', op: '>=', value: 1 };
     case 'environnement': return cond.kind === kind ? cond : { kind, est: 'sauvage' };

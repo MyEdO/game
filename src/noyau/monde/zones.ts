@@ -11,10 +11,11 @@ import type { FabriqueDId } from '../../engine/fabriqueDId';
 import type { Pt } from './path';
 import { spellSLFor, zoneTalentSpellDRMod, type FormeDeZdE } from '../../engine/magic';
 import { chebyshev } from '../../engine/grid';
-import type { Combatant, EffectSource } from '../../engine/types';
+import type { Combatant, EffectSource, HitLocation } from '../../engine/types';
 import type { RNG } from '../../engine/dice';
-import { Formula, GameOp, resolveFormula, applyOps, type OpsCtx, type PerSL, type RaisonSansObjet } from '../../engine/ops';
-import { slBonus, type DrsDuCtx } from '../../engine/formule';
+import { Formula, GameOp, resolveFormula, applyOps, type OpsCtx, type RaisonSansObjet } from '../../engine/ops';
+import type { FormuleParDR } from '../../data/schemas/grammaire/mecanique';
+import { quantiteParDR, type DrsDuCtx } from '../../engine/formule';
 import type { Flow, FlowTest } from '../../engine/flowCore';
 import type { TrappingResolver } from '../../engine/items';
 import { isDescriptiveZone, type ZoneArea, type SceneEffectZone } from './scene';
@@ -63,6 +64,8 @@ export interface BattleZone {
   /** DR obtenu au Test d'Incantation qui a posé la zone, que `perRound` et `onCross` lisent réduit pour chaque visé (`spellSLFor`) ;
    *  absent d'une zone de scène. VDM 10 l.278 ; LDB 48 l.286 ; LDB 85 l.302 */
   drDIncantation?: DrsDuCtx['drDIncantation'];
+  /** Localisation du Test d'Incantation inversé qui a posé la zone, la même pour chaque visé. LDB 46 l.101 ; LDB 48 l.286 */
+  location?: HitLocation;
   /** ENTITÉ qui a POSÉ la zone (ids stables, `EffectSource`) — le sort/trait dont elle est l'œuvre.
    *  Le Test de traversée (`crossTest`) en DÉRIVE son enjeu et son renvoi Codex (#1262 V2 L6d) :
    *  sans elle, la fenêtre demanderait un jet sans dire ce qui barre le passage. */
@@ -245,9 +248,9 @@ export function decayZones(zones: BattleZone[] | undefined): { zones: BattleZone
 }
 
 /** Ce que la zone `z` dit d'elle à ses effets sur `vise`, l'un des `presents` : son libellé, son entité, et le DR du
- *  lancer qui l'a posée tel que `vise` le subit. LDB 85 l.302 ; LDB 10 l.1026 ; LDB 48 l.286 */
-export const ctxDuPoseur = (z: BattleZone, vise: Combatant, presents: Combatant[], cat: Catalogue): Pick<OpsCtx, 'label' | 'source' | 'drDIncantation'> => ({
-  label: z.label, ...(z.source ? { source: z.source } : {}),
+ *  lancer qui l'a posée tel que `vise` le subit, et sa Localisation. LDB 46 l.101 ; LDB 85 l.302 ; LDB 10 l.1026 ; LDB 48 l.286 */
+export const ctxDuPoseur = (z: BattleZone, vise: Combatant, presents: Combatant[], cat: Catalogue): Pick<OpsCtx, 'label' | 'source' | 'drDIncantation' | 'location'> => ({
+  label: z.label, ...(z.source ? { source: z.source } : {}), ...(z.location ? { location: z.location } : {}),
   ...(z.drDIncantation === undefined ? {} : { drDIncantation: spellSLFor(z.drDIncantation, vise, zoneTalentSpellDRMod(presents, cat), cat) }),
 });
 
@@ -283,7 +286,7 @@ export function crossZones(
 export function zonesRoundTick(
   zones: BattleZone[] | undefined,
   combatants: Combatant[],
-  jouer: (occupant: Combatant, flow: Flow, ctx: Pick<OpsCtx, 'caster' | 'auteurId' | 'label' | 'source' | 'drDIncantation'>) => EntreeDuJournal[],
+  jouer: (occupant: Combatant, flow: Flow, ctx: Pick<OpsCtx, 'caster' | 'auteurId' | 'label' | 'source' | 'drDIncantation' | 'location'>) => EntreeDuJournal[],
   cat: Catalogue = catalogueDuProcessus(),
 ): { entree: EntreeDuJournal; combatant: Combatant }[] {
   const out: { entree: EntreeDuJournal; combatant: Combatant }[] = [];
@@ -304,16 +307,11 @@ export function zonesRoundTick(
 /** Longueur d'un mur en mètres : base + extension « +X m par +N DR » (Mur de feu, LDB 47). */
 export function resolveZoneMeters(
   base: Formula,
-  perSL: { every: number; metersFormula: Formula; de?: PerSL['de'] } | undefined,
+  perSL: FormuleParDR | undefined,
   ref: Combatant,
   drs: DrsDuCtx,
   rng: RNG,
   cat: Catalogue = catalogueDuProcessus(),
 ): number {
-  let m = Math.max(0, resolveFormula(base, ref, rng, undefined, undefined, undefined, undefined, undefined, undefined, cat));
-  if (perSL) {
-    const supplement = resolveFormula(perSL.metersFormula, ref, rng, undefined, undefined, undefined, undefined, undefined, undefined, cat);
-    m += slBonus(drs, { every: perSL.every, amount: 1, de: perSL.de }) * Math.max(0, supplement);
-  }
-  return m;
+  return Math.max(0, resolveFormula(base, ref, rng, undefined, undefined, undefined, undefined, undefined, undefined, cat)) + quantiteParDR(perSL, drs, ref, cat);
 }
