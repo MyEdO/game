@@ -217,7 +217,7 @@ describe('les vies du duché', () => {
   }
 
   it('la tour de Hohewacht se prend devant son enceinte : six gobelins y sont repoussés, douze soldats en forcent la porte (MyEdO/game#7566)', () => {
-    expect(assautDeLaTour('gobelins-des-forets', 7919)).toEqual({ scene: 'plateau-enceinte', effectifs: [6, 6], porteForcee: false, issue: 'fuite' });
-    expect(assautDeLaTour('maison-jungfreud', 7919)).toEqual({ scene: 'plateau-enceinte', effectifs: [12, 6], porteForcee: true, issue: 'victoire' });
+    expect(assautDeLaTour('gobelins-des-forets', 1)).toEqual({ scene: 'plateau-enceinte', effectifs: [6, 6], porteForcee: false, issue: 'fuite' });
+    expect(assautDeLaTour('maison-jungfreud', 1)).toEqual({ scene: 'plateau-enceinte', effectifs: [12, 6], porteForcee: true, issue: 'victoire' });
   }, 240_000);
 });
