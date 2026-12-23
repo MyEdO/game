@@ -52,7 +52,13 @@ Le temps du combat se découpe en trois unités (`CRB 033 l.11-15`) :
 
 ### Combat Summary — la boucle du combat
 
-Le combat suit ces étapes **jusqu'à ce qu'un camp fuie ou soit vaincu** (`CRB 033 l.19`) — texte verbatim, numérotation de la source comprise :
+Le combat suit ces étapes **jusqu'à ce qu'un camp fuie ou soit vaincu** (`CRB 033 l.19`) :
+
+1. **Surprise** : le GM détermine si des personnages sont *Surprised* ; normalement au premier Round seulement (`CRB 033 l.21`) ;
+2. **début du Round** : ce que les règles placent au début du Round se résout ici (`CRB 033 l.22`) ;
+3. **chacun joue son Turn**, dans l'ordre de Combat Initiative, la plus haute d'abord : normalement un Move et une Action (`CRB 033 l.23`) ;
+4. **fin du Round**, quand tous ont joué : ce que les règles placent à la fin du Round se résout ici (`CRB 033 l.24`) ;
+5. on **répète les étapes 2 à 5** jusqu'à l'issue du combat (`CRB 033 l.25`).
 
 > « - 1. **Determine Surprise:** The GM determines if any Characters are *Surprised*. This normally only happens in the first Round of combat.
 > - 2. **Round Begins:** If the rules call for something to happen at the start of the Round, it happens now.
@@ -62,8 +68,8 @@ Le combat suit ces étapes **jusqu'à ce qu'un camp fuie ou soit vaincu** (`CRB 
 
 Deux points structurels :
 
-- la **Surprise** n'est déterminée qu'à l'étape 1, qui n'est pas répétée : la boucle reprend à l'étape 2 (`CRB 033 l.25`) ; la Surprise « normally only happens in the first Round » (`CRB 033 l.21`) ;
-- les étapes 2 et 4 sont des **points d'accroche** : tout ce que les règles placent « at the start of the Round » ou « at the end of the Round » s'y résout (`CRB 033 l.22`, `CRB 033 l.24`). Exemples d'effets accrochés à la fin du Round, portés par leur aire : jet de Cool contre *Broken*, jet d'Endurance contre *Stunned*, perte de *Surprised* (aire `etats`, `CRB 042 l.69`, `CRB 042 l.117`, `CRB 042 l.127`).
+- la **Surprise** n'est déterminée qu'à l'étape 1, qui n'est pas répétée : la boucle reprend à l'étape 2 (`CRB 033 l.25`) ;
+- les étapes 2 et 4 sont des **points d'accroche** : tout ce que les règles placent au début ou à la fin du Round s'y résout (`CRB 033 l.22`, `CRB 033 l.24`). Exemples d'effets accrochés à la fin du Round, portés par leur aire : jet de Cool contre *Broken*, jet d'Endurance contre *Stunned*, perte de *Surprised* (aire `etats`, `CRB 042 l.69`, `CRB 042 l.117`, `CRB 042 l.127`).
 
 ### ROUNDS OUTSIDE COMBAT — les Rounds hors combat
 
@@ -111,7 +117,7 @@ L'ordre de jeu est tiré **une fois, au début du combat** (`CRB 033 l.29`) :
 4. **égalité d'Initiative aussi** → un **Opposed Initiative Test**, dont le vainqueur choisit qui agit en premier (Opposed Tests : [`tests.md`](tests.md#opposed-tests--les-tests-opposés)) ;
 5. certains Talents modifient l'ordre d'Initiative (aire `talents`, fiche à extraire).
 
-L'ordre ainsi tiré n'est pas retiré à chaque Round : le texte le fixe « at the start of any combat » (`CRB 033 l.29`). Un effet, ailleurs dans le chapitre, le bouscule : l'entrée 3–4 de l'**OOPS! TABLE** fait agir en dernier au Round suivant « regardless of Combat Initiative order, Talents, or special rules » (`CRB 036 l.87`).
+L'ordre ainsi tiré n'est pas retiré à chaque Round : le texte le fixe au début du combat (`CRB 033 l.29`). Un effet, ailleurs dans le chapitre, le bouscule : l'entrée 3–4 de l'**OOPS! TABLE** fait agir en dernier au Round suivant, quels que soient l'ordre d'Initiative, les Talents et les règles spéciales (`CRB 036 l.87`).
 
 **L'exemple du livre** (`CRB 033 l.31-33`) déroule les deux départages : Tollich (*Initiative* 38, Initiative Bonus 3, jet 5 → 8) et Perdita (*Initiative* 43, Initiative Bonus 4, jet 6 → 10) ; les cultistes (*Initiative* 35) reçoivent un seul jet de groupe, 8. Perdita agit la première ; Tollich et les cultistes sont à égalité à 8, et Tollich passe devant grâce à sa plus haute *Initiative* (38 contre 35).
 
@@ -149,7 +155,7 @@ La Surprise se détermine à la première étape du **Combat Summary** et n'arri
 
 ### Laissé au GM — la Surprise sans chance de détection
 
-La procédure ne dit que le cas où « there is a chance the ambushers will be detected » (`CRB 033 l.39`). Le cas où cette chance n'existe pas n'est pas un silence : le livre le renvoie explicitement au GM, qui « has the final say on the possibility of Surprise » (`CRB 033 l.37`). Laissé au GM, non tranché ici.
+Le livre ne donne ce Test que si les attaquants embusqués risquent d'être repérés (`CRB 033 l.39`). Sans ce risque, le GM décide seul de la Surprise (`CRB 033 l.37`).
 
 **Sources RAW** :
 - `CRB 033 l.37` — sources de Surprise ; le GM a le dernier mot
@@ -185,11 +191,11 @@ Les descriptions vivantes sont encouragées, et le GM peut récompenser un bon r
 
 ### Move
 
-Les distances exactes sont **en général sans importance** : le **Movement Attribute** sert de guide, et le GM dit si une destination est trop lointaine pour un seul Turn (`CRB 034 l.15`). Un mouvement **difficile** (escalade, saut — aire `deplacement`, fiche à extraire, `CRB 032`) peut exiger un Skill Test ; dans ce cas il **consomme aussi l'Action** (`CRB 034 l.17`). Distances, charge, désengagement et fuite : topics [MOVING IN COMBAT — MOVEMENT TABLE et Sprinting](#moving-in-combat--movement-table-et-sprinting) et [ENGAGED — Charging, Disengaging et Fleeing](#engaged--charging-disengaging-et-fleeing) (`CRB 034 l.19`).
+Les distances exactes sont **en général sans importance** : le **Movement Attribute** sert de guide, et le GM dit si une destination est trop lointaine pour un seul Turn (`CRB 034 l.15`). Un mouvement **difficile** (escalade, saut — aire `deplacement`, fiche à extraire, `CRB 032`) peut exiger un Test de Skill ; dans ce cas il **consomme aussi l'Action** (`CRB 034 l.17`). Distances, charge, désengagement et fuite : topics [MOVING IN COMBAT — MOVEMENT TABLE et Sprinting](#moving-in-combat--movement-table-et-sprinting) et [ENGAGED — Charging, Disengaging et Fleeing](#engaged--charging-disengaging-et-fleeing) (`CRB 034 l.19`).
 
 ### Action
 
-L'Action sert à **faire quelque chose** : attaquer, sauter de toit en toit, s'arrêter pour évaluer la situation ; ce qu'on peut tenter n'est limité que par l'imagination, les capacités du personnage, l'environnement et le jugement du GM (`CRB 034 l.23`). La procédure est celle de tout Test (`CRB 034 l.25`) : tu décris, **le GM décide si un Test est requis**, puis le résultat est narré par toi et le GM, ce qui clôt l'Action — même procédure que DESCRIBE ACTION, voir [MAKING A TEST](tests.md#making-a-test--déclenchement-et-procédure-du-test). Attaques : topic [ATTACKING — les quatre étapes de l'attaque](#attacking--les-quatre-étapes-de-lattaque) ; prières et magie : aires `religion` et `magie` (fiches à extraire) ; usages de Skills et Talents en combat : aires `competences` et `talents` (fiches à extraire) (`CRB 034 l.27`).
+L'Action sert à **faire quelque chose** : attaquer, sauter de toit en toit, s'arrêter pour évaluer la situation ; ce qu'on peut tenter n'est limité que par l'imagination, les capacités du personnage, l'environnement et le jugement du GM (`CRB 034 l.23`). La procédure est celle de tout Test (`CRB 034 l.25`) : tu décris, **le GM décide si un Test est requis**, puis le résultat est narré par toi et le GM, ce qui clôt l'Action ([MAKING A TEST](tests.md#making-a-test--déclenchement-et-procédure-du-test)). Attaques : topic [ATTACKING — les quatre étapes de l'attaque](#attacking--les-quatre-étapes-de-lattaque) ; prières et magie : aires `religion` et `magie` (fiches à extraire) ; usages de Skills et Talents en combat : aires `competences` et `talents` (fiches à extraire) (`CRB 034 l.27`).
 
 **L'exemple du livre** (`CRB 034 l.29-33`) : Molli demande s'il y a un étage, le GM confirme un balcon ; elle y monte et pousse une table par-dessus la rambarde, **en utilisant son Move et son Action**. Le balcon est à portée d'un Turn ; basculer la table exige un **Average (+2 SL) Athletics** Test. Athletics 34, elle obtient 21, soit **–1 SL**, porté à **+1 SL** par le +2 SL de la Difficulty : elle réussit. Le GM décide que chacun en dessous doit réussir un **Opposed Dodge Test contre +3 SL** ou être frappé ; seule Salundra échoue. L'exemple montre qu'un effet d'Action non-attaque peut imposer aux cibles un Test opposé à un SL que fixe le GM ; ce +3 SL n'est pas le SL final de Molli (+1 SL), et l'exemple ne dit pas d'où le GM le tire.
 
@@ -248,10 +254,10 @@ Comme Action, on **choisit une Skill à employer défensivement** : jusqu'au dé
 
 **Deux modes de suivi des positions** (`CRB 035 l.5-7`) :
 
-- **theatre of the mind** : les positions relatives sont décrites et le GM arbitre le mouvement ; même en Rounds serrés, il suffit en général de narrer comment le personnage se faufile (`CRB 035 l.5`) ;
+- **sans grille** : les positions relatives sont décrites et le GM arbitre le mouvement ; même en Rounds serrés, il suffit en général de narrer comment le personnage se faufile (`CRB 035 l.5`) ;
 - **grille ou carte de bataille** : le livre recommande une grille d'**1 pouce, chaque case valant 2 yards** ; un personnage de Movement 4 peut donc marcher (Walk) de 4 cases ou courir (Run) de 8 cases. Une créature de taille humaine occupe une case, une plus grande en occupe davantage selon son Trait *Size* (aire `bestiaire`, `CRB 115`). Sans grille, on mesure : **1 Movement = 1 pouce** (`CRB 035 l.7`).
 
-**La MOVEMENT TABLE** donne la distance en yards parcourue normalement en un Turn, **en marchant (Walk) ou en courant (Run)**, **sans** Athletics Test de sprint ; ce déplacement **utilise le Move** du Turn (`CRB 035 l.9`). Walk = 2 × Movement, Run = 4 × Movement, lecture de la table.
+**La MOVEMENT TABLE** donne la distance en yards parcourue normalement en un Turn, **en marchant ou en courant**, **sans** Athletics Test de sprint ; ce déplacement **utilise le Move** du Turn (`CRB 035 l.9`). En marchant, 2 × Movement ; en courant, 4 × Movement, lecture de la table.
 
 **MOVEMENT TABLE** (`CRB 035 l.11-25`) — verbatim :
 
@@ -335,7 +341,7 @@ Engaged, tu as **deux options** pour quitter le combat (`CRB 035 l.45`) :
    - si tu es **Surrounded**, tu **ne peux pas** te désengager du tout (définitions : topic [Outnumbering — Outnumbering et Surrounded](#outnumbering--outnumbering-et-surrounded)) ;
    - **réussite** : tu n'es plus Engaged et tu te déplaces normalement ; **échec** : **tes adversaires gagnent le Momentum** et tu restes Engaged (`CRB 035 l.51`).
 
-Autres voies de sortie, renvoyées à leur aire (non retranscrites) : le Talent *Drilled* permet aux alliés de se désengager librement d'un adversaire avec qui son porteur est aussi Engaged (`CRB 021 l.228`) ; le Talent *Shieldsman* permet, une fois par Round, de perdre le Momentum pour renoncer aux dégâts d'un Opposed Melee Test gagné et repousser l'adversaire de 2 yards, qui n'est alors plus Engaged (`CRB 021 l.592`) — aire `talents` ; une créature plus grande n'a pas besoin de se désengager de combattants plus petits : « Creatures ignore the need to *Disengage* from melee combat with smaller combatants. » — `CRB 115 l.238` (aire `bestiaire`, Trait *Size*).
+Autres voies de sortie : le Talent *Drilled* permet aux alliés de se désengager librement d'un adversaire avec qui son porteur est aussi Engaged (`CRB 021 l.228`) ; le Talent *Shieldsman* permet, une fois par Round, de perdre le Momentum pour renoncer aux dégâts d'un Opposed Melee Test gagné et repousser l'adversaire de 2 yards, qui n'est alors plus Engaged (`CRB 021 l.592`) — aire `talents` ; une créature plus grande n'a pas besoin de se désengager de combattants plus petits (`CRB 115 l.238`) (aire `bestiaire`, Trait *Size*).
 
 ### Fleeing — la fuite
 
@@ -363,7 +369,7 @@ L'attaque gratuite du Fleeing se paie en perdant le Momentum (`CRB 035 l.57`), e
 **Sources RAW** :
 - `CRB 035 l.29-31` — **ENGAGED** : faire ou subir une Melee Attack engage ; un Round complet sans attaque mutuelle désengage
 - `CRB 035 l.33` — fuite d'un adversaire Engaged (Move + Action) → Pursuit possible
-- `CRB 035 l.41` — **Charging** : pas déjà Engaged, Movement = Charge, Action = Melee Test, Momentum si la cible était entre « your Movement in yards » et la Run range
+- `CRB 035 l.41` — **Charging** : pas déjà Engaged, Movement = Charge, Action = Melee Test, Momentum si la cible était au moins à son Movement en yards et dans sa Run range
 - `CRB 035 l.45-51` — **Disengaging** : perdre le Momentum pour partir sans pénalité ; sinon Action, Dodge ou Perform (Acrobatics) opposé par la plus haute Melee Skill adverse, Disadvantage si Outnumbered, impossible si Surrounded ; échec = Momentum aux adversaires
 - `CRB 035 l.55-57` — **Fleeing** : en Move, même Surrounded ; chaque adversaire Engaged gagne le Momentum et peut le perdre pour une Melee Attack gratuite ; 1 *Broken* par ennemi Engaged
 - `CRB 086 l.42-43` — Reach Very Long / Massive : 4 / 6 yards au lieu de 2 par défaut (aire `equipement`)
@@ -457,22 +463,46 @@ Chaque étape porte son **Summary** dans la source :
 
 ### Talents qui changent l'attaque ou sa défense
 
-Les Talents du chapitre 021 qui changent la pénalité d'un Called Shot, la Damage, une Quality, un Flaw ou l'issue d'une défense, avec leur phrase.
+Les Talents qui changent la pénalité d'un Called Shot, la Damage, une Quality, un Flaw ou l'issue d'une défense (chapitre `CRB 021`).
 
-| Talent | Phrase du livre | Réf |
+| Talent | Effet | Réf |
 |---|---|---|
-| *Accurate Shot* | « Your successful Ranged Attacks inflict +1 Damage, or +2 if you took the time to aim (page 167). » | `CRB 021 l.9` |
-| *Berserk Charge* | « When you Charge, add +2 Damage to your strike. » | `CRB 021 l.71` |
-| *Careful Strike* | « When making a Melee Attack, the penalty for making a Called Shot is reduced to -1 SL. If your attack is made with Advantage, you may make a Called Shot at no penalty. » | `CRB 021 l.101` |
-| *Deadeye Shot* | « When making a Ranged Attack, the penalty for making a Called Shot is reduced to -1 SL, or removed entirely if you are making an aimed shot (page 167). » | `CRB 021 l.175` |
-| *Dirty Fighting* | « If you make a Called Shot to the body with an unarmed strike and deal any Wounds, you may choose to sacrifice the normal Damage to inflict the *Low Blow!* Critical Wound (see page 175). » | `CRB 021 l.191` |
-| *Gunner* | « When using a Blackpowder, Engineering, or Explosive weapon, you ignore the *Dangerous* Flaw. » | `CRB 021 l.302` |
-| *In-fighter* | « Opponents receive no bonus for defending against you with a longer weapon (see page 300). » | `CRB 021 l.336` |
-| *Sharpshooter* | « Ranged Tests you make do not incur any penalties from your target being *Prone* or in cover. » | `CRB 021 l.588` |
-| *Step Aside* | « If you successfully use Dodge to defend against an attack, you may move up to 2 yards as you dive away, and no longer count as Engaged. Opponents do not gain a free attack when you do this. » | `CRB 021 l.616` |
-| *Strike Mighty Blow* | « You inflict +1 extra Damage with melee weapons, or +2 if your attack was made with Advantage. » | `CRB 021 l.632` |
-| *Strike to Stun* | « You count all Improvised Weapons as having the *Pummel* Quality. » | `CRB 021 l.640` |
-| *Sure Shot* | « Your Ranged Attacks inflict +1 Damage, and may ignore armour with the *Partial* Flaw. If your weapon has the *Impale* Quality, you can ignore armour with the *Weakpoints* Flaw as well. » | `CRB 021 l.676` |
+| *Accurate Shot* | Les Ranged Attacks réussies infligent +1 Damage, ou +2 si l'on a pris le temps de viser. | `CRB 021 l.9` |
+| *Berserk Charge* | En chargeant, +2 Damage au coup. | `CRB 021 l.71` |
+| *Careful Strike* | En Melee Attack, la pénalité d'un Called Shot est réduite à −1 SL ; aucune pénalité si l'attaque a Advantage. | `CRB 021 l.101` |
+| *Deadeye Shot* | En Ranged Attack, la pénalité d'un Called Shot est réduite à −1 SL, et supprimée pour un Aimed Shot. | `CRB 021 l.175` |
+| *Dirty Fighting* | Après un Called Shot au corps, à mains nues, qui inflige au moins 1 Wound, on peut renoncer aux Damage normaux pour infliger la Critical Wound *Low Blow!*. | `CRB 021 l.191` |
+| *Gunner* | Avec une arme Blackpowder, Engineering ou Explosive, on ignore le Défaut *Dangerous*. | `CRB 021 l.302` |
+| *In-fighter* | Un adversaire à l'arme plus longue ne gagne aucun bonus pour se défendre contre le porteur. | `CRB 021 l.336` |
+| *Sharpshooter* | Les Ranged Tests ne subissent aucune pénalité quand la cible est *Prone* ou à couvert. | `CRB 021 l.588` |
+| *Step Aside* | Après une défense réussie avec Dodge, on peut se déplacer de 2 yards au plus et l'on n'est plus Engaged ; les adversaires n'en tirent aucune attaque gratuite. | `CRB 021 l.616` |
+| *Strike Mighty Blow* | +1 Damage avec les armes de mêlée, ou +2 si l'attaque a eu Advantage. | `CRB 021 l.632` |
+| *Strike to Stun* | Toutes les Improvised Weapons ont l'Atout *Pummel*. | `CRB 021 l.640` |
+| *Sure Shot* | Les Ranged Attacks infligent +1 Damage et peuvent ignorer une armure au Défaut *Partial* ; avec une arme à Atout *Impale*, aussi celle au Défaut *Weakpoints*. | `CRB 021 l.676` |
+
+> « Your successful Ranged Attacks inflict +1 Damage, or +2 if you took the time to aim (page 167). » — `CRB 021 l.9`
+
+> « When you Charge, add +2 Damage to your strike. » — `CRB 021 l.71`
+
+> « When making a Melee Attack, the penalty for making a Called Shot is reduced to -1 SL. If your attack is made with Advantage, you may make a Called Shot at no penalty. » — `CRB 021 l.101`
+
+> « When making a Ranged Attack, the penalty for making a Called Shot is reduced to -1 SL, or removed entirely if you are making an aimed shot (page 167). » — `CRB 021 l.175`
+
+> « If you make a Called Shot to the body with an unarmed strike and deal any Wounds, you may choose to sacrifice the normal Damage to inflict the *Low Blow!* Critical Wound (see page 175). » — `CRB 021 l.191`
+
+> « When using a Blackpowder, Engineering, or Explosive weapon, you ignore the *Dangerous* Flaw. » — `CRB 021 l.302`
+
+> « Opponents receive no bonus for defending against you with a longer weapon (see page 300). » — `CRB 021 l.336`
+
+> « Ranged Tests you make do not incur any penalties from your target being *Prone* or in cover. » — `CRB 021 l.588`
+
+> « If you successfully use Dodge to defend against an attack, you may move up to 2 yards as you dive away, and no longer count as Engaged. Opponents do not gain a free attack when you do this. » — `CRB 021 l.616`
+
+> « You inflict +1 extra Damage with melee weapons, or +2 if your attack was made with Advantage. » — `CRB 021 l.632`
+
+> « You count all Improvised Weapons as having the *Pummel* Quality. » — `CRB 021 l.640`
+
+> « Your Ranged Attacks inflict +1 Damage, and may ignore armour with the *Partial* Flaw. If your weapon has the *Impale* Quality, you can ignore armour with the *Weakpoints* Flaw as well. » — `CRB 021 l.676`
 
 ### Silence RAW — la localisation d'un jet fait avec Disadvantage
 
@@ -539,7 +569,7 @@ Chaque fois qu'il est demandé d'endommager une pièce d'armure, on **réduit de
 
 ### Réparation — renvoi à l'aire `artisanat`
 
-Le chapitre de combat ne dit pas comment réparer (le texte de l'armure dit « possibly permanently », `CRB 036 l.62`) ; le chapitre **Cunning Crafts** le règle (aire `artisanat`, fiche à extraire, non retranscrit au-delà de ce résumé) :
+Le chapitre de combat ne dit pas comment réparer (le texte de l'armure la dit parfois irréparable, `CRB 036 l.62`) ; le chapitre **Cunning Crafts** le règle (aire `artisanat`, fiche à extraire, non retranscrit au-delà de ce résumé) :
 
 - **arme** : **Average (+2 SL) Extended Trade (Smith)** Test, avec Trade Tools (et un Workshop au-delà d'un point de dégât), **5 SL par point de Damage**, **1 heure par Test** ; ou un artisan pour **10 % du coût de l'arme par point** ; une arme réduite en Improvised Weapon **ne se répare pas** (`CRB 031 l.15-17`) ;
 - **armure** : même Test (Workshop pour la Plate Armour), 5 SL par point, 1 heure par Test ; ou **10 % du prix de base par AP perdu**, et **30 %** pour une section complètement brisée (`CRB 031 l.21-23`).
@@ -582,19 +612,29 @@ Le double hors combat (Critical Success, Fumble, bascule à ±5 SL) est porté p
 
 **Tout Melee ou Ranged Test raté qui fait un double est un Fumble** (`CRB 036 l.78`). **Par défaut**, on **lâche son arme** et on doit **dépenser sa prochaine Action pour la ramasser** ; **alternativement**, le GM peut lancer sur l'**OOPS! TABLE** (`CRB 036 l.80`).
 
-**OOPS! TABLE** (`CRB 036 l.82-92`) — verbatim :
+**OOPS! TABLE** (`CRB 036 l.82-92`) :
 
-| d10 | Result |
-|------|--------|
-| 1–2 | You catch a part of your anatomy (we recommend you play this for laughs) — lose 1 Wound, ignoring Toughness Bonus or Armour Points. |
-| 3–4 | Your melee weapon jars badly, or ranged weapon malfunctions or slightly breaks — your weapon suffers 1 Damage. Next Round, you will act last regardless of Combat Initiative order, Talents, or special rules as you recover (see page 161). |
-| 5–6 | Your manoeuvre was misjudged, leaving you out of position, or you lose grip of a ranged weapon. Next Round, your Action suffers a penalty of -1 SL. |
-| 7 | You stumble badly, finding it hard to right yourself. Lose your next Move. |
-| 8 | You mishandle your weapon, or you drop your ammunition. Miss your next Action. |
-| 9 | You overextend yourself or stumble and twist your ankle. Suffer -1 SL when using one of your legs (randomly determined) for 1d10 Rounds. This counts as a Critical Wound. |
-| 10 | You completely mess up, hitting 1 random ally in range using your rolled units die to determine the SL of the hit. If that is not possible, you somehow hit yourself in the face and gain a Stunned Condition (see page 186). |
+| d10 | Résultat |
+|---|---|
+| 1–2 | On se touche soi-même : 1 Wound perdue, sans compter Toughness Bonus ni Armour Points. |
+| 3–4 | L'arme de mêlée vibre, ou l'arme de tir s'enraye ou s'abîme : l'arme subit 1 Damage. Au Round suivant, on agit en dernier, quels que soient l'ordre d'Initiative, les Talents et les règles spéciales. |
+| 5–6 | Mauvaise position, ou prise perdue sur l'arme de tir : −1 SL à son Action du Round suivant. |
+| 7 | Faux pas : on perd son prochain Move. |
+| 8 | Arme mal maniée ou munitions lâchées : on perd sa prochaine Action. |
+| 9 | Cheville tordue : −1 SL quand on se sert d'une jambe, tirée au hasard, pendant 1d10 Rounds. Cela compte comme une Critical Wound. |
+| 10 | On touche un allié à portée, tiré au hasard ; le dé des unités du jet donne le SL du coup. Si aucun allié ne peut être touché, on se frappe au visage : 1 *Stunned*. |
 
-L'entrée 3–4 endommage l'arme (topic DAMAGING WEAPONS AND ARMOUR) ; l'entrée 9 « counts as a Critical Wound » (aire `traumatisme`) ; l'entrée 10 inflige *Stunned* (aire `etats`, `CRB 042 l.113-119`).
+> « | d10 | Result |
+> |------|--------|
+> | 1–2 | You catch a part of your anatomy (we recommend you play this for laughs) — lose 1 Wound, ignoring Toughness Bonus or Armour Points. |
+> | 3–4 | Your melee weapon jars badly, or ranged weapon malfunctions or slightly breaks — your weapon suffers 1 Damage. Next Round, you will act last regardless of Combat Initiative order, Talents, or special rules as you recover (see page 161). |
+> | 5–6 | Your manoeuvre was misjudged, leaving you out of position, or you lose grip of a ranged weapon. Next Round, your Action suffers a penalty of -1 SL. |
+> | 7 | You stumble badly, finding it hard to right yourself. Lose your next Move. |
+> | 8 | You mishandle your weapon, or you drop your ammunition. Miss your next Action. |
+> | 9 | You overextend yourself or stumble and twist your ankle. Suffer -1 SL when using one of your legs (randomly determined) for 1d10 Rounds. This counts as a Critical Wound. |
+> | 10 | You completely mess up, hitting 1 random ally in range using your rolled units die to determine the SL of the hit. If that is not possible, you somehow hit yourself in the face and gain a Stunned Condition (see page 186). | » — `CRB 036 l.82-92`
+
+L'entrée 3–4 endommage l'arme (topic DAMAGING WEAPONS AND ARMOUR) ; l'entrée 9 compte comme une Critical Wound (aire `traumatisme`) ; l'entrée 10 inflige *Stunned* (aire `etats`, `CRB 042 l.113-119`).
 
 ### Opposed Tests and Fumbles
 
@@ -602,20 +642,25 @@ Dans un Opposed Test, on peut **faire un Fumble et gagner quand même** si son S
 
 ### Misfires!
 
-Avec une arme **Blackpowder, Engineering ou Explosive**, un jet de **99 ou 00** est un **Misfire** : on lance sur la **MISFIRE TABLE** **au lieu de** l'OOPS! TABLE (`CRB 036 l.102`).
+Avec une arme **Blackpowder, Engineering ou Explosive**, un jet de **99 ou 00** est un **Misfire** : on lance sur la **MISFIRE TABLE** et non sur l'OOPS! TABLE (`CRB 036 l.102`).
 
-**MISFIRE TABLE** (`CRB 036 l.108-113`) — verbatim :
+**MISFIRE TABLE** (`CRB 036 l.108-113`) :
 
-| d10  | Result |
-|------|--------|
-| 1–8  | The weapon fails to fire. If a gun, it must be reloaded. If an explosive, it is a dud. |
-| 9–10 | Catastrophe! The weapon explodes, dealing full Damage to your primary arm with +0 SL for the hit. |
+| d10 | Résultat |
+|---|---|
+| 1–8 | Le coup ne part pas : une arme à feu doit être rechargée, un explosif est inutilisable. |
+| 9–10 | Catastrophe : l'arme explose et inflige tous ses Damage au bras principal du tireur, à +0 SL. |
 
-La table est imprimée dans la source sous l'intitulé **Ranged Combat** (`CRB 036 l.104-106`), entre la phrase d'introduction et ses puces ; elle se rattache par son nom à **Misfires!** (`CRB 036 l.102`). Donnée : `src/data/oups.json › incidentDeTir`, variante du cœur 5e.
+> « | d10  | Result |
+> |------|--------|
+> | 1–8  | The weapon fails to fire. If a gun, it must be reloaded. If an explosive, it is a dud. |
+> | 9–10 | Catastrophe! The weapon explodes, dealing full Damage to your primary arm with +0 SL for the hit. | » — `CRB 036 l.108-113`
+
+Constat : la table est imprimée dans la source sous l'intitulé **Ranged Combat** (`CRB 036 l.104-106`), entre la phrase d'introduction et ses puces ; elle se rattache par son nom à **Misfires!** (`CRB 036 l.102`). Donnée : `src/data/oups.json › incidentDeTir`, variante du cœur 5e.
 
 ### Melee et Ranged — le périmètre de la voie de combat
 
-`CRB 024 l.48` ne nomme que les « Combat Melee Tests », mais le livre étend lui-même la voie de combat au tir, en trois endroits : le renvoi du chapitre des Tests, le chapitre de combat et le chapitre des blessures. La voie de combat (pas de bascule à ±5 SL, Critical Wound sur Critical Hit) vaut donc pour les **Melee et Ranged Tests** en combat, en attaque comme en défense ; `CRB 024 l.48` en est une formulation partielle, non une règle concurrente. Même lecture côté Tests : [CRITICALS AND FUMBLES](tests.md#criticals-and-fumbles--le-double).
+Constat : `CRB 024 l.48` ne nomme que les « Combat Melee Tests », mais le livre étend lui-même la voie de combat au tir, en trois endroits : le renvoi du chapitre des Tests, le chapitre de combat et le chapitre des blessures. `CRB 024 l.48` en est une formulation partielle, non une règle concurrente. Même lecture côté Tests : [CRITICALS AND FUMBLES](tests.md#criticals-and-fumbles--le-double).
 
 > « Criticals and Fumbles work a little differently when making Melee or Ranged Tests in combat — see page 165. » — `CRB 024 l.128`
 
@@ -633,7 +678,7 @@ L'un fait de l'OOPS! TABLE l'effet du Fumble, l'autre en fait une option du GM d
 
 ### Le 00 : un double, donc Fumble ou Misfire
 
-La définition du double est celle des deux dés : « Rolling a double means both the tens and the units die roll the same number (11, 22, 33, 44 and so on). » — `CRB 076 l.99`. Un 00 est fait de deux dés à 0 (« If both dice roll 0, the result is 100 » — `CRB 004 l.33`) : il répond à cette définition, et il est toujours un échec (`CRB 024 l.39`) ; c'est donc un **Fumble**. La règle **Misfires!** le confirme : elle nomme 99 et 00 ensemble et les envoie sur la MISFIRE TABLE « instead of the **Oops! Table** » (`CRB 036 l.102`), table qui ne sert qu'aux Fumbles. Avec toute autre arme, un 00 est un Fumble ordinaire. Lecture par composition des trois passages ; même lecture côté Tests : [CRITICALS AND FUMBLES](tests.md#criticals-and-fumbles--le-double).
+La définition du double est celle des deux dés : dizaines et unités montrent le même chiffre (11, 22, 33, 44…) (`CRB 076 l.99`). Un 00 est fait de deux dés à 0 (« If both dice roll 0, the result is 100 » — `CRB 004 l.33`) : il répond à cette définition, et il est toujours un échec (`CRB 024 l.39`) ; c'est donc un **Fumble**. La règle **Misfires!** le confirme : elle nomme 99 et 00 ensemble et les envoie sur la MISFIRE TABLE au lieu de l'OOPS! TABLE (`CRB 036 l.102`), table qui ne sert qu'aux Fumbles. Avec toute autre arme, un 00 est un Fumble ordinaire. Lecture par composition des trois passages ; même lecture côté Tests : [CRITICALS AND FUMBLES](tests.md#criticals-and-fumbles--le-double).
 
 **Sources RAW** :
 - `CRB 036 l.68` — Critical Hits et Fumbles, moments d'adresse et d'erreur
@@ -811,31 +856,47 @@ Le Talent **Rapid Reload** réduit de 1 le Rating du Flaw *Reload* de l'arme emp
 
 Les Combat Tests sont **en général Challenging (+0 SL)** ; les circonstances peuvent accorder un modificateur de SL positif ou négatif aux Ranged ou Melee Tests (`CRB 036 l.149`). **Ces modificateurs ne s'appliquent qu'aux Attack Tests**, jamais aux Tests faits pour s'opposer à une attaque : le +1 SL qu'un attaquant tire de l'outnumbering n'inflige pas automatiquement –1 SL au Melee Test du défenseur qui pare le coup (`CRB 036 l.151`). Modificateurs de SL et moment d'application : [SL Modifiers](tests.md#sl-modifiers--origine-moment-dapplication-et-marge-du-gm).
 
-**RANGED ATTACK MODIFIERS - ADD ALL THAT APPLY** (`CRB 036 l.153-161`) — verbatim :
+**Modificateurs d'une Ranged Attack** : on additionne tous ceux qui s'appliquent (`CRB 036 l.153-161`).
 
-| Positive Modifiers | Negative Modifiers |
+| Bonus | Malus |
 |---|---|
-| Size is larger than you (+1 SL) or Monstrous (+2 SL) | Target is smaller than you (-1 SL), see Size (page 360) |
-| Range is Short (+1 SL) or Point Blank (+2 SL) | Range is Long (-1 SL), or Extreme (-2 SL) |
-| Target is Surprised (+1 SL) | Target is in cover or Prone (-1 SL) |
-| You spent an Action last Turn aiming at the target (+1 SL) | Fog or poor lighting (-1 SL), rain and wind (-2 SL) or extreme weather or pitch blackness (-3 SL) |
-| | Attacker moved before firing (-1 SL) |
+| Cible plus grande que soi : +1 SL ; Monstrueuse : +2 SL | Cible plus petite que soi : −1 SL (*Size*, page 360) |
+| Portée Short : +1 SL ; Point Blank : +2 SL | Portée Long : −1 SL ; Extrême : −2 SL |
+| Cible *Surprised* : +1 SL | Cible à couvert ou *Prone* : −1 SL |
+| Une Action passée à viser cette cible au Turn précédent : +1 SL | Brouillard ou faible lumière : −1 SL ; pluie et vent : −2 SL ; temps extrême ou noir complet : −3 SL |
+| | Tireur qui s'est déplacé avant de tirer : −1 SL |
 
-Les bandes de portée (Point Blank = 4 yards, Short = Range ÷ 2, Long = Range × 2, Extreme = Range × 3) sont définies à l'aire `equipement` (`CRB 086 l.120-128`).
+> « | Positive Modifiers | Negative Modifiers |
+> |---|---|
+> | Size is larger than you (+1 SL) or Monstrous (+2 SL) | Target is smaller than you (-1 SL), see Size (page 360) |
+> | Range is Short (+1 SL) or Point Blank (+2 SL) | Range is Long (-1 SL), or Extreme (-2 SL) |
+> | Target is Surprised (+1 SL) | Target is in cover or Prone (-1 SL) |
+> | You spent an Action last Turn aiming at the target (+1 SL) | Fog or poor lighting (-1 SL), rain and wind (-2 SL) or extreme weather or pitch blackness (-3 SL) |
+> | | Attacker moved before firing (-1 SL) | » — `CRB 036 l.153-161`
 
-**MELEE ATTACK MODIFIERS - ADD ALL THAT APPLY** (`CRB 036 l.163-171`) — verbatim :
+Les bandes de portée : Point Blank = 4 yards, Short = Range ÷ 2, Long = Range × 2, Extreme = Range × 3 (`CRB 086 l.120-128`, aire `equipement`).
 
-| Positive Modifiers | Negative Modifiers |
+**Modificateurs d'une Melee Attack** : on additionne tous ceux qui s'appliquent (`CRB 036 l.163-171`).
+
+| Bonus | Malus |
 |---|---|
-| Target is outnumbered (+1 SL) or surrounded (+2 SL) | Attacker is in mud, water, or difficult terrain (-1 SL) |
-| Target is Surprised (+1 SL) | Attacker is in an enclosed space with a weapon of Average (-1 SL) or greater (-2 SL) reach. |
-| Attacker has high ground (+1 SL) | Attacker is Prone (-1 SL) |
-| Target is Entangled (+1 SL) | Attacker's weapon is in the off-hand (-2 SL) |
-| | Defender has high ground (-1 SL) |
+| Cible Outnumbered : +1 SL ; Surrounded : +2 SL | Attaquant dans la boue, dans l'eau ou en terrain difficile : −1 SL |
+| Cible *Surprised* : +1 SL | Attaquant dans un espace clos avec une arme d'Allonge Moyenne : −1 SL ; plus longue : −2 SL |
+| Attaquant en hauteur : +1 SL | Attaquant *Prone* : −1 SL |
+| Cible *Entangled* : +1 SL | Arme dans la main secondaire : −2 SL |
+| | Défenseur en hauteur : −1 SL |
+
+> « | Positive Modifiers | Negative Modifiers |
+> |---|---|
+> | Target is outnumbered (+1 SL) or surrounded (+2 SL) | Attacker is in mud, water, or difficult terrain (-1 SL) |
+> | Target is Surprised (+1 SL) | Attacker is in an enclosed space with a weapon of Average (-1 SL) or greater (-2 SL) reach. |
+> | Attacker has high ground (+1 SL) | Attacker is Prone (-1 SL) |
+> | Target is Entangled (+1 SL) | Attacker's weapon is in the off-hand (-2 SL) |
+> | | Defender has high ground (-1 SL) | » — `CRB 036 l.163-171`
 
 ### Aimed Shots
 
-En dépensant une **Action à viser** sa cible, on gagne **+1 SL au prochain tir contre elle** ; il faut avoir l'arme en main, et le bonus est **perdu si l'on fait autre chose** avant de tirer, comme se déplacer ou se défendre (`CRB 036 l.175`). C'est la ligne « You spent an Action last Turn aiming at the target (+1 SL) » de la table (`CRB 036 l.160`).
+En dépensant une **Action à viser** sa cible, on gagne **+1 SL au prochain tir contre elle** ; il faut avoir l'arme en main, et le bonus est **perdu si l'on fait autre chose** avant de tirer, comme se déplacer ou se défendre (`CRB 036 l.175`). C'est aussi une ligne de la table (`CRB 036 l.160`).
 
 ### Called Shots
 
@@ -929,7 +990,7 @@ Le résultat étant **choisi**, rien n'empêche dans le texte de choisir un doub
 
 **Surrounded.** Une cible est encerclée si elle n'a **aucune voie de fuite** ; cela exige en général **au moins trois attaquants**, deux pouvant suffire dans un espace confiné comme un tunnel ou un couloir étroit (`CRB 036 l.195`).
 
-**Effets en combat** portés par d'autres topics : +1 SL / +2 SL aux Melee Attacks contre une cible outnumbered / surrounded (`CRB 036 l.167`), sans –1 SL symétrique au Melee Test du défenseur (`CRB 036 l.151`, topic Combat Modifiers) ; Disengage avec Disadvantage si Outnumbered, impossible si Surrounded (`CRB 035 l.49`) ; Flee possible même Surrounded (`CRB 035 l.55`).
+**Effets en combat** : +1 SL / +2 SL aux Melee Attacks contre une cible Outnumbered / Surrounded (`CRB 036 l.167`), sans –1 SL symétrique au Melee Test du défenseur (`CRB 036 l.151`, topic Combat Modifiers) ; Disengage avec Disadvantage si Outnumbered, impossible si Surrounded (`CRB 035 l.49`) ; Flee possible même Surrounded (`CRB 035 l.55`).
 
 **Sources RAW** :
 - `CRB 036 l.191` — **Outnumbering** : au moins deux fois plus de combattants Engaged, seuls les Engaged comptent, le GM tranche au doute
@@ -993,7 +1054,7 @@ Avec une arme dans chaque main (`CRB 036 l.211-215`) :
 
 - on peut manier **deux armes à une main quelconques** ;
 - **après avoir attaqué avec une arme**, on peut **dépenser le Momentum** pour **attaquer immédiatement avec l'arme de l'autre main** ;
-- les attaques de la **main secondaire** subissent **–2 SL** (même valeur que la ligne « Attacker's weapon is in the off-hand (-2 SL) », `CRB 036 l.170`).
+- les attaques de la **main secondaire** subissent **–2 SL** (même valeur dans la table des modificateurs, `CRB 036 l.170`).
 
 Les Talents *Ambidextrous* et *Dual Wielder* atténuent ces pénalités (`CRB 036 l.217` ; aire `talents`, `CRB 021 l.23-25`, `CRB 021 l.230-232`). Cette attaque supplémentaire tombe sous la limite **MOMENTUM AND EXTRA ATTACKS** (une par Turn, `CRB 037 l.21`).
 
@@ -1200,36 +1261,36 @@ On **a le Momentum ou on ne l'a pas** : le gagner deux fois n'a **aucun effet su
 
 ### Effet — Advantage aux Melee Tests
 
-Avec le Momentum, on gagne **Advantage** (inversion des chiffres, [`tests.md`](tests.md#advantage-and-disadvantage--inversion-des-chiffres-et-cumul)) **à tout Melee Test** que l'on fait — y compris contre un autre personnage que celui « dont » on a tiré le Momentum. **Aucun autre Test** n'en bénéficie (`CRB 037 l.13`). Le texte dit « any Melee Test you make » : attaque comme défense en Opposed Melee Test. *Lecture* (non écrite par le livre) : le Melee Test qu'un adversaire oppose à un Disengage (`CRB 035 l.49`) est lui aussi un Melee Test qu'il fait, donc couvert.
+Avec le Momentum, on gagne **Advantage** (inversion des chiffres, [`tests.md`](tests.md#advantage-and-disadvantage--inversion-des-chiffres-et-cumul)) **à tout Melee Test** que l'on fait — y compris contre un autre personnage que celui « dont » on a tiré le Momentum. **Aucun autre Test** n'en bénéficie (`CRB 037 l.13`). Il vaut pour tout Melee Test que l'on fait, en attaque comme en défense. *Lecture* (non écrite par le livre) : le Melee Test qu'un adversaire oppose à un Disengage (`CRB 035 l.49`) est lui aussi un Melee Test qu'il fait, donc couvert.
 
 ### Gagner le Momentum — inventaire
 
 | Déclencheur | Qui gagne | Réf |
 |---|---|---|
 | Réussir un **Opposed Melee Test** contre un adversaire en combat | le vainqueur | `CRB 037 l.11` |
-| **Charger** une cible située entre « your Movement in yards » et la Run range | le chargeur | `CRB 035 l.41` |
+| **Charger** une cible située au moins à son Movement en yards et dans sa Run range | le chargeur | `CRB 035 l.41` |
 | Un adversaire **rate son Disengage** | les adversaires dont il voulait se défaire | `CRB 035 l.51` |
 | Un adversaire **fuit** (Flee) | chaque adversaire Engaged, immédiatement | `CRB 035 l.57` |
 | **Leadership** : le meneur perd son Momentum, en Free Action, et réussit son Leadership Test | l'allié choisi par le meneur | `CRB 037 l.29` |
 
-Gains propres à un Talent ou à un Trait, renvoyés à leur aire (non retranscrits) : *Drilled* (transfert à des alliés au coude à coude, `CRB 021 l.228`), *Slayer* (Momentum automatique quand une créature plus grande le charge, `CRB 021 l.600`) — aire `talents` ; *Grim* (gain en fin de Turn s'il ne l'a pas, `CRB 115 l.122`) — aire `bestiaire`.
+Gains propres à un Talent ou à un Trait : *Drilled* (transfert à des alliés au coude à coude, `CRB 021 l.228`), *Slayer* (Momentum automatique quand une créature plus grande le charge, `CRB 021 l.600`) — aire `talents` ; *Grim* (gain en fin de Turn s'il ne l'a pas, `CRB 115 l.122`) — aire `bestiaire`.
 
 ### Ce qui empêche de gagner le Momentum
 
-- être sujet à ***Fear*** : « you may not gain Momentum » (aire `psychologie`, `CRB 041 l.25`) ; même blocage du gain par les Traits *Afraid (Target)* et *Fear (Rating)* (aire `bestiaire`, `CRB 115 l.7`, `CRB 115 l.104`) et le Talent *Frightening* (aire `talents`, `CRB 021 l.290`) ;
+- être sujet à ***Fear*** (aire `psychologie`, `CRB 041 l.25`) ; même blocage du gain par les Traits *Afraid (Target)* et *Fear (Rating)* (aire `bestiaire`, `CRB 115 l.7`, `CRB 115 l.104`) et le Talent *Frightening* (aire `talents`, `CRB 021 l.290`) ;
 - une Condition qui le **dit expressément** — par défaut on peut gagner le Momentum sous une Condition (aire `etats`, `CRB 042 l.7`) ;
-- le Talent *Distract* d'un adversaire : en utilisant son Move, le porteur fait un Opposed Athletics, Perform ou Sleight of Hand/Perception Test contre une cible à 2 yards ou moins ; s'il le gagne, la cible perd le Momentum et **ne peut le regagner**, ni faire aucun Test avec Advantage, jusqu'à la fin du prochain Turn du porteur (aire `talents`, `CRB 021 l.199`).
+- le Talent *Distract* d'un adversaire : en utilisant son Move, le porteur fait un Opposed Test d'Athletics, de Perform ou de Sleight of Hand contre la Perception d'une cible à 2 yards ou moins ; s'il le gagne, la cible perd le Momentum et **ne peut le regagner**, ni faire aucun Test avec Advantage, jusqu'à la fin du prochain Turn du porteur (aire `talents`, `CRB 021 l.199`).
 
 ### Perdre le Momentum — inventaire
 
 On perd le Momentum (`CRB 037 l.17`) :
 
 - en **ratant un Melee Test**, y compris en **perdant un Opposed Test** où l'on avait obtenu un SL, insuffisant pour battre l'adversaire ;
-- en **subissant des dégâts** (« suffer Damage ») ;
-- en **se voyant infliger une Condition** — redit par le chapitre des Conditions : « When you incur a Condition, you immediately lose Momentum » (aire `etats`, `CRB 042 l.7`) ;
+- en **subissant des dégâts** ;
+- en **se voyant infliger une Condition** — redit par le chapitre des Conditions (aire `etats`, `CRB 042 l.7`) ;
 - **à la fin du combat**, ou lors de toute **pause dans les combats**.
 
-Perte infligée par un Talent adverse : *Distract* — « your opponent loses Momentum and cannot regain it, or make any Test with Advantage for any other reason, until the end of your next Turn. » (aire `talents`, `CRB 021 l.199`).
+Perte infligée par un Talent adverse : *Distract* — l'adversaire perd son Momentum, ne peut le regagner ni faire aucun Test avec Advantage jusqu'à la fin du prochain Turn du porteur (aire `talents`, `CRB 021 l.199`).
 
 Le chapitre du GM le rappelle : on peut ôter le Momentum à l'ennemi autrement qu'en gagnant un Opposed Melee Test — un tir qui inflige une Wound, tout ce qui inflige une Condition (`CRB 076 l.81`).
 
@@ -1237,7 +1298,9 @@ Rétentions propres à un Talent (aire `talents`, non retranscrites) : *Resolute
 
 ### Dépenser le Momentum — chaque option
 
-La source emploie indifféremment **« lose »** (`CRB 035 l.47`, `CRB 035 l.57`, `CRB 037 l.29`) et **« spend »** (`CRB 036 l.214`, `CRB 037 l.17`, `CRB 037 l.21`) pour la dépense : dans les deux cas, le Momentum disparaît. Options portées par les chapitres de combat :
+Constat de vocabulaire : la source emploie indifféremment **« lose »** (`CRB 035 l.47`, `CRB 035 l.57`, `CRB 037 l.29`) et **« spend »** (`CRB 036 l.214`, `CRB 037 l.17`, `CRB 037 l.21`) pour la dépense : dans les deux cas, le Momentum disparaît.
+
+Ce que l'on peut faire en perdant son Momentum :
 
 | Option | Effet | Réf |
 |---|---|---|
@@ -1247,7 +1310,7 @@ La source emploie indifféremment **« lose »** (`CRB 035 l.47`, `CRB 035 l.57`
 | **Transférer à un allié** | en Free Action, perdre le Momentum pour un Leadership Test ; réussite → Momentum à un allié choisi | `CRB 037 l.29` |
 | **Talents et Creature Traits** | bénéfices nommés par l'entrée (attaque d'une arme secondaire, bile acide…) | `CRB 037 l.17` |
 
-**Inventaire des Talents et Creature Traits du CRB qui dépensent le Momentum** (renvoi, non retranscrit ; recensement par `grep -n "Momentum"` sur `Source/Warhammer Fantasy Roleplay 5e Core Rulebook/`) :
+**Talents et Creature Traits qui dépensent le Momentum** :
 
 | Entrée | Aire | Réf |
 |---|---|---|
@@ -1265,7 +1328,9 @@ La source emploie indifféremment **« lose »** (`CRB 035 l.47`, `CRB 035 l.57`
 | *Tail* (Free Attack) | `bestiaire` | `CRB 115 l.312` |
 | *Tongue* (Free Attack à distance : Dégâts SB +0, la proie plus petite entraînée est Engagée ; Portée au MJ, défaut 3 yards de Small à Large, 12 au-delà) | `bestiaire` | `CRB 115 l.328` |
 
-Le Talent *Dual Wielder* dispense de perdre le Momentum pour l'attaque de la seconde arme (`CRB 021 l.232`) ; le Trait *Belligerent* rend immunisé à *Fear* tant qu'on a le Momentum (`CRB 115 l.19`) ; le Trait *Unstable* fait perdre des Wounds à la créature qui finit un Round Engaged avec des adversaires qui ont le Momentum quand elle ne l'a pas (`CRB 115 l.362`). La Quality *Trap Blade* laisse au porteur de *Disarm* perdre le Momentum pour attraper la lame arrachée (aire `equipement`, `CRB 086 l.272`). Le Talent *Feint* exige d'avoir le Momentum quand l'adversaire ne l'a pas (`CRB 021 l.262`). Une entrée du CRB écrit encore « lose Advantage » (Miracle *Hoarfrost's Chill* `CRB 067 l.410`) : recensée et discutée au topic [ADVANTAGE AND DISADVANTAGE](tests.md#advantage-and-disadvantage--inversion-des-chiffres-et-cumul) de `tests.md`.
+Le Talent *Dual Wielder* dispense de perdre le Momentum pour l'attaque de la seconde arme (`CRB 021 l.232`) ; le Trait *Belligerent* rend immunisé à *Fear* tant qu'on a le Momentum (`CRB 115 l.19`) ; le Trait *Unstable* fait perdre des Wounds à la créature qui finit un Round Engaged avec des adversaires qui ont le Momentum quand elle ne l'a pas (`CRB 115 l.362`). La Quality *Trap Blade* laisse au porteur de *Disarm* perdre le Momentum pour attraper la lame arrachée (aire `equipement`, `CRB 086 l.272`). Le Talent *Feint* exige d'avoir le Momentum quand l'adversaire ne l'a pas (`CRB 021 l.262`). 
+
+Constat : une entrée du CRB écrit encore « lose Advantage » (Miracle *Hoarfrost's Chill* `CRB 067 l.410`) : recensée et discutée au topic [ADVANTAGE AND DISADVANTAGE](tests.md#advantage-and-disadvantage--inversion-des-chiffres-et-cumul) de `tests.md`.
 
 ### MOMENTUM AND EXTRA ATTACKS
 
@@ -1283,7 +1348,7 @@ La l.5 est l'introduction du chapitre ; la l.11 est la règle, et elle vaut pour
 
 ### Le vainqueur d'un Opposed Melee Test dont le propre jet a échoué gagne le Momentum
 
-Un Opposed Test se gagne sans réussir son propre jet, et cette victoire est une **réussite** du Test opposé : « -1 SL beats -4 SL, winning by 3 SL — an Impressive Success. » — `CRB 024 l.81`. Le « successful Opposed Melee Test » de `CRB 037 l.11` est donc l'Opposed Melee Test **gagné**, quel que soit le SL brut du vainqueur (l'orc de `CRB 024 l.140`, –2 SL contre –4 SL, le gagne) ; le chapitre du GM le dit en ces termes : « winning Opposed Melee Tests » (`CRB 076 l.81`). Symétriquement, le « fail a Melee Test » de la perte se lit, pour un Test opposé, comme le fait de **le perdre** — c'est ce que précise la parenthèse de `CRB 037 l.17` (« including losing an Opposed Test where you gained some SL »), confirmée par *Reversal* (`CRB 021 l.522`). Le vainqueur gagne le Momentum, le perdant le perd.
+Un Opposed Test se gagne sans réussir son propre jet : −1 SL bat −4 SL, et l'emporte de 3 SL (`CRB 024 l.81`). C'est cette victoire qui compte pour le Momentum, quel que soit le SL brut du vainqueur (`CRB 037 l.11`, `CRB 076 l.81`) : un orc à –2 SL contre –4 SL gagne le Test (`CRB 024 l.140`). De même, perdre un Opposed Test où l'on avait obtenu un SL fait perdre le Momentum (`CRB 037 l.17`, `CRB 021 l.522`). Le vainqueur gagne le Momentum, le perdant le perd.
 
 ### Écart RAW — perdre le Momentum par des dégâts ou par une Wound
 
@@ -1361,7 +1426,7 @@ Le chapitre ne donne **aucune** dépense générique « une attaque de plus » o
 
 ## Advantage and Disadvantage in combat — inventaire des sources
 
-La mécanique (inversion des chiffres, annulation mutuelle, sources surnuméraires converties en ±1 SL) est portée par [ADVANTAGE AND DISADVANTAGE](tests.md#advantage-and-disadvantage--inversion-des-chiffres-et-cumul) (`CRB 024 l.50-54`). Ce topic recense les sources d'Advantage et de Disadvantage que posent les chapitres de combat, et renvoie celles des aires voisines qui touchent un Test de combat. Le chapitre du GM ferme la porte à l'improvisation : « The GM should almost never grant Advantage or inflict Disadvantage when the rules do not specifically call for it. » (`CRB 076 l.95`).
+La mécanique (inversion des chiffres, annulation mutuelle, sources surnuméraires converties en ±1 SL) est portée par [ADVANTAGE AND DISADVANTAGE](tests.md#advantage-and-disadvantage--inversion-des-chiffres-et-cumul) (`CRB 024 l.50-54`). Ce topic recense les sources d'Advantage et de Disadvantage que posent les chapitres de combat, et renvoie celles des aires voisines qui touchent un Test de combat. Le chapitre du GM ferme la porte à l'improvisation : le GM ne donne presque jamais Advantage ni Disadvantage quand les règles ne le demandent pas (`CRB 076 l.95`).
 
 **Principe propre au combat** : une source d'Advantage s'attache au Test qu'elle nomme. Les chapitres de combat le disent pour un modificateur de SL : le +1 SL qu'un attaquant tire de l'outnumbering n'inflige **pas** automatiquement –1 SL au défenseur (`CRB 036 l.151`).
 
@@ -1378,13 +1443,13 @@ La mécanique (inversion des chiffres, annulation mutuelle, sources surnumérair
 | Monture **sans *Trained (War)*** | Disadvantage | tout Test qui implique la monture | `CRB 036 l.242`, `CRB 032 l.55` |
 | **Monté** sans *Trick Rider* | Disadvantage | Dodge Tests | `CRB 036 l.244` |
 
-**Sources hors combat de `CRB 037`** (Non-Combat Damage) : Exposure au froid et à la chaleur, soif et faim infligent Disadvantage à des familles de Tests (`CRB 037 l.57`, `CRB 037 l.59`, `CRB 037 l.65`, `CRB 037 l.67`) — topic [Non-Combat Damage](#non-combat-damage--falling-drowning-exposure-thirst-and-starvation).
+**Hors des attaques** (Non-Combat Damage) : Exposure au froid et à la chaleur, soif et faim infligent Disadvantage à des familles de Tests (`CRB 037 l.57`, `CRB 037 l.59`, `CRB 037 l.65`, `CRB 037 l.67`) — topic [Non-Combat Damage](#non-combat-damage--falling-drowning-exposure-thirst-and-starvation).
 
-**Sources des aires voisines qui touchent un Test de combat** (renvoi, non retranscrites) :
+**Autres sources qui touchent un Test de combat** :
 
 - obscurité : Disadvantage aux Melee, Ranged et Perception Tests fondés sur la vue contre une cible dans le noir (`CRB 024 l.31`, [`tests.md`](tests.md#darkness-and-tests--lobscurité-et-les-tests-fondés-sur-la-vue)) ;
-- ***Fear*** : les Melee Attacks **de la source** de la peur ont Advantage contre qui la subit (aire `psychologie`, `CRB 041 l.25`) ; même portée, restreinte à la source, par *Frightening* (porteur du Talent, aire `talents`, `CRB 021 l.290`) et par le Trait *Afraid (Target)* (« by the Target », `CRB 115 l.7`). Le Trait *Fear (Rating)* l'accorde au contraire à **toutes** les Melee Attacks contre l'effrayé : « melee attacks against them benefit from Advantage » (aire `bestiaire`, `CRB 115 l.104`). Écart RAW nommé par la fiche `psychologie` : [Écart RAW — qui gagne l'Advantage contre l'effrayé](psychologie.md#écart-raw--qui-gagne-ladvantage-contre-leffrayé) ;
-- Conditions : *Blinded* (Disadvantage à ses Melee Attacks, Advantage aux Melee Attacks contre soi « unless your foe is also *Blinded.* », `CRB 042 l.61`), *Prone* (Disadvantage aux Tests de mouvement, Advantage aux Melee Attacks contre soi, `CRB 042 l.109`) — aire `etats` ;
+- ***Fear*** : les Melee Attacks **de la source** de la peur ont Advantage contre qui la subit (aire `psychologie`, `CRB 041 l.25`) ; même portée, restreinte à la source, par *Frightening* (porteur du Talent, aire `talents`, `CRB 021 l.290`) et par le Trait *Afraid (Target)* (« by the Target », `CRB 115 l.7`). Le Trait *Fear (Rating)* l'accorde au contraire à **toutes** les Melee Attacks contre l'effrayé (aire `bestiaire`, `CRB 115 l.104`). Écart RAW nommé par la fiche `psychologie` : [Écart RAW — qui gagne l'Advantage contre l'effrayé](psychologie.md#écart-raw--qui-gagne-ladvantage-contre-leffrayé) ;
+- Conditions : *Blinded* (Disadvantage à ses Melee Attacks, Advantage aux Melee Attacks contre soi, sauf si l'adversaire est lui aussi *Blinded*, `CRB 042 l.61`), *Prone* (Disadvantage aux Tests de mouvement, Advantage aux Melee Attacks contre soi, `CRB 042 l.109`) — aire `etats` ;
 - dépense d'un **Fortune Point** : Advantage sur un Test avant le jet (`CRB 025 l.9`, [`tests.md`](tests.md#fortune--spend-a-fortune-point-to-et-replenishing-fortune)) ;
 - **Getting Help** : avec la permission du GM, le personnage à la plus haute Skill fait le Test avec Advantage (`CRB 024 l.144`, [`tests.md`](tests.md#getting-help--se-faire-aider-sur-un-test)) ;
 - Talents (aire `talents`, fiche à extraire) : *Beat Blade* — après une Melee Attack réussie sans Damage, les Melee Attacks contre l'adversaire ont Advantage jusqu'à la fin du prochain Turn du porteur (`CRB 021 l.63`) ; *Distract* — l'adversaire ne peut faire **aucun** Test avec Advantage jusqu'à la fin du prochain Turn du porteur (`CRB 021 l.199`) ; *Inspiring* — Advantage aux Leadership Tests en combat (`CRB 021 l.340`) ;
@@ -1428,7 +1493,7 @@ Un **Leadership** Test permet de donner des ordres clairs et avec autorité à d
 
 - ordres à des **subordonnés naturels** (un noble à ses serfs, un sergent à ses troupes) : en général **non opposés** ;
 - **sans hiérarchie naturelle**, ou ordre **particulièrement difficile** (charger une hydre de front) : Test **opposé par la Cool** des cibles ;
-- **autorité contestée** : **Opposed Leadership Test**, les ordres du vainqueur sont suivis — désaccord « usually terrible for morale », sans effet chiffré.
+- **autorité contestée** : **Opposed Leadership Test**, les ordres du vainqueur sont suivis ; ce désaccord mine le moral, sans effet chiffré.
 
 **Ralliement** : tant qu'on n'a **pas soi-même la Condition *Broken***, on peut, **en Free Action**, faire un Leadership Test pour **retirer une Condition *Broken* à un allié** choisi, **plus une** *Broken* (de cet allié ou d'un autre) **par SL après le premier** (`CRB 037 l.27` ; *Broken* : aire `etats`, `CRB 042 l.65-69`).
 
@@ -1436,7 +1501,7 @@ Un **Leadership** Test permet de donner des ordres clairs et avec autorité à d
 
 ### Laissé au GM — fréquence des Free Actions de Leadership
 
-Ralliement et transfert sont des Free Actions. Leur nombre n'est pas un silence : le livre le renvoie au GM — « There is no strict limit to the number of Free Actions you can take in a Round, but common sense applies » et « The GM is the final arbiter of such questions. » (`CRB 034 l.39`). Laissé au GM, non tranché ici. Le Talent *Inspiring* donne Advantage aux Leadership Tests en combat (aire `talents`, `CRB 021 l.340`).
+Ralliement et transfert sont des Free Actions. Leur nombre par Round n'a pas de limite stricte : le bon sens s'applique, et le GM tranche (`CRB 034 l.39`). Le Talent *Inspiring* donne Advantage aux Leadership Tests en combat (aire `talents`, `CRB 021 l.340`).
 
 **Sources RAW** :
 - `CRB 037 l.25` — ordres : non opposés aux subordonnés naturels, opposés par la Cool sinon, Opposed Leadership Test en cas d'autorité contestée
@@ -1500,7 +1565,7 @@ Le chapitre `037` se clôt sur les autres façons courantes de subir des dégât
 
 On subit **3 Damage par yard** de chute, réduits par le **Toughness Bonus** mais **pas** par l'armure. Si l'on perd **plus de Wounds que son Toughness Bonus**, on fait un **Challenging (+0 SL) Endurance** Test ; en cas d'échec, on tombe ***Prone*** et l'on subit **immédiatement une Critical Wound à la jambe** ; sur une **Astounding Failure**, on subit **en plus une Critical Wound à une localisation aléatoire**. Un saut volontaire vers le bas peut atténuer les dégâts (**Jumping Down**, [deplacement.md](deplacement.md#jumping-down--chute-volontaire), `CRB 032 l.41-43`) (`CRB 037 l.45`). Un accident de véhicule se traite comme une chute (aire `deplacement`, `CRB 032 l.63`). Donnée : `src/data/regles.json › chute`, variante du cœur 5e (champ `degatsDeChute`).
 
-Le Talent *Catfall* fait de toute chute de son porteur une chute délibérée : « Whenever you fall, it counts as a deliberate fall, allowing you to make an Athletics Test to reduce any Damage incurred. You also gain Advantage on Athletics Tests made while falling. » — `CRB 021 l.109`
+Le Talent *Catfall* fait de toute chute de son porteur une chute délibérée : il peut faire un Athletics Test pour réduire les Damage, et gagne Advantage aux Athletics Tests faits en tombant (`CRB 021 l.109`)
 
 ### Drowning and Suffocation — noyade et asphyxie
 
@@ -1518,7 +1583,7 @@ Préparé, on retient son souffle **Toughness Bonus × 10 secondes** sans Test ;
 | à 0 Wounds | pas de Critical Wound, *Unconscious* immédiat, mort en Toughness Bonus heures sauf réchauffement | pas de Critical Wound, *Unconscious* immédiat, mort en Toughness Bonus heures sauf rafraîchissement |
 | modificateurs | le manteau évite des pénalités non chiffrées (`CRB 089 l.39`), le sac de couchage accorde +2 SL au repos (`CRB 100 l.46`) | ôter toute armure : +1 SL aux Endurance Tests contre la chaleur |
 
-(Tableau de synthèse : les sources sont en prose, `CRB 037 l.57-59`, `CRB 089 l.39`, `CRB 100 l.46`.)
+Constat : tableau de synthèse, les sources sont en prose (`CRB 037 l.57-59`, `CRB 089 l.39`, `CRB 100 l.46`).
 
 ### Thirst and Starvation — soif et faim
 
@@ -1531,7 +1596,7 @@ Les Endurance Tests contre la soif et la faim deviennent **de plus en plus diffi
 | échecs suivants | Disadvantage à tous les Tests et 1d10 Damage en ignorant les Armour Points | Disadvantage à tous les Tests et 1d10 Damage en ignorant les Armour Points |
 | à 0 Wounds | pas de Critical Wound ; Movement réduit à 1, mort en Toughness Bonus jours sauf à boire | pas de Critical Wound ; Toughness réduite définitivement de 1d10 (**Characteristic Loss**, aire `traumatisme`, `CRB 038 l.208`) |
 
-(Tableau de synthèse : la source est en prose, `CRB 037 l.65-67`.)
+Constat : tableau de synthèse, la source est en prose (`CRB 037 l.65-67`).
 
 Ces règles **dérogent** à la règle d'Apply Damage selon laquelle un excédent de Wounds inflige une Critical Wound (`CRB 036 l.50`) : à 0 Wounds, l'exposition, la soif et la faim n'infligent pas de Critical Wound (`CRB 037 l.57`, `CRB 037 l.59`, `CRB 037 l.65`, `CRB 037 l.67`).
 

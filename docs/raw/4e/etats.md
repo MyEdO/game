@@ -571,18 +571,18 @@ Les tableaux de Blessures Critiques (LDB 18) génèrent des États dont le **ret
 
 ## Hémorragique — variante Aux Armes
 
-*Section optionnelle (système alternatif de blessures, AA p. 80). Remplace LDB 18 si le MJ l'adopte.*
+*Section optionnelle (système alternatif de blessures, AA p. 80). Remplace le LDB 18 si le MJ l'adopte.* <!-- réécrit en 5e -->
 
-Le chapitre « Une Approche Alternative des Blessures » d'**Aux Armes** (AA) propose une **mise à jour de l'État Hémorragique** visant à réduire la complexité du système de base :
+Le chapitre « Une Approche Alternative des Blessures » d'**Aux Armes** (AA) propose une **mise à jour de l'État Hémorragique** visant à réduire la complexité du système de base : <!-- réécrit en 5e -->
 
-**Différence clé par rapport au LDB 16** : dans la version LDB, tomber à 0 PB avec Hémorragique entraîne une **chute Inconsciente immédiate**. Dans la variante AA, à la place, à la fin de chaque Round à 0 PB :
+**Différence clé par rapport au LDB 16** : au LDB, tomber à 0 PB avec Hémorragique entraîne une **chute Inconsciente immédiate**. Dans la variante AA, à la place, à la fin de chaque Round à 0 PB : <!-- réécrit en 5e -->
 > « Vous devez réussir un Test de **Résistance Intermédiaire (+0)** sous peine de subir immédiatement l'État _Inconscient_. » — `AA 7 l.5`
 
-Cette version ajoute donc un Test de Résistance comme étape intermédiaire avant l'inconscience, laissant une chance de survie Round par Round.
+Cette version ajoute donc un Test de Résistance comme étape intermédiaire avant l'inconscience, laissant une chance de survie Round par Round. <!-- réécrit en 5e -->
 
-Les autres règles Hémorragique (dégâts périodiques 1 PB/pion, jet de mort 10%/pion si Inconscient + Hémorragique, coagulation sur double, impossibilité de reprendre conscience, transition Exténué après dernier pion) restent **identiques** à LDB 16.
+Les autres règles Hémorragique (dégâts périodiques 1 PB/pion, jet de mort 10%/pion si Inconscient + Hémorragique, coagulation sur double, impossibilité de reprendre conscience, transition Exténué après dernier pion) restent **identiques** à LDB 16. <!-- réécrit en 5e -->
 
-**Différence dans le retrait** : la difficulté du Test de Guérison passe de Intermédiaire (+0) dans le LDB à **Accessible (+20)** dans la variante AA.
+**Différence dans le retrait** : la difficulté du Test de Guérison passe de Intermédiaire (+0) dans le LDB à **Accessible (+20)** dans la variante AA. <!-- réécrit en 5e -->
 
 > « On peut retirer un État _Hémorragique_ avec un Test de **Guérison Accessible (+20)** réussi, où chaque DR retire un État _Hémorragique_ supplémentaire. » — `AA 7 l.9`
 

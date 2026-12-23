@@ -374,44 +374,6 @@ Trois précisions s'ajoutent à l'étape 1 quand on tire (`LDB 14 l.37-53`, suit
 
 Les Tests de Capacité de Combat **contre une cible endormie, inconsciente ou sans défense sont automatiquement des succès** (`LDB 14 l.134-135`).
 
-### Difficultés de Combat (modificateurs)
-
-Les Tests de Combat se modifient comme les autres Tests. Tableau des modificateurs les plus courants :
-
-| Difficulté | Mod. | Exemples |
-|---|---|---|
-| Très Facile | +60 | Tirer sur une cible monstrueuse (Taille géant) ; tirer dans une foule (13+ cibles) ; tirer sur une cible à Distance Bout Portant (p.297) ; tirer sur une cible énorme (Taille griffon) |
-| Facile | +40 | Attaquer en surnombre, 3 contre 1 ; tirer sur un groupe important (7-12 cibles) ; tirer sur une cible grande (Taille ogre) ; tirer à Distance Courte (< la moitié de la portée) ; tirer sur un petit groupe (3-6 cibles) |
-| Accessible | +20 | Tirer alors que vous avez passé votre dernière action à viser (pas de Test pour viser) ; attaquer un adversaire *Engagé* dans le dos ou sur les côtés ; attaquer en surnombre, 2 contre 1 ; attaquer une cible *À Terre* |
-| Intermédiaire | +0 | Une attaque standard ; tirer sur une cible normale (Taille humain) |
-| Complexe | -10 | Attaquer alors que vous êtes *À Terre* ou en-dessous de votre cible ; attaquer dans la boue, sous la pluie battante ou sur terrain difficile ; tirer à Distance Longue (jusqu'à 2× la portée) ; tirer pendant un Round où vous utilisez aussi votre Mouvement ; tirer sur une petite cible (Taille enfant) ; cible sous couverture imparfaite (haie) ; attaque visant une Localisation particulière (sur un succès, vous touchez l'endroit désiré) ; combat en espace clos avec une arme à l'Allonge supérieure à Moyenne ; cible dissimulée par brouillard/brume/obscurité |
-| Difficile | -20 | Attaquer sous la mousson, ouragan, blizzard ou climat extrême ; esquiver alors que vous êtes *À Terre* ou sur une monture (p.163) ; attaquer avec votre main secondaire ; combat rapproché dans le noir ; tirer sur une cible très petite (Taille chat) ; cible sous couverture moyenne (barrière en bois) ; attaquer/esquiver dans la neige profonde, l'eau ou terrain difficile ; tirer sur une cible minuscule (Taille souris) |
-| Très Difficile | -30 | Tirer à Distance Extrême (jusqu'à 3× la portée) ; tirer dans l'obscurité ; cible en couverture totale (mur de pierre) |
-
-— `LDB 14 l.65-115` (Difficulté de Combat)
-
-**Combiner les difficultés** : sommez les modificateurs **sans dépasser ±60** (et **Très Difficile -30** pour les pénalités cumulées) ; une pénalité et un bonus simultanés se somment algébriquement. Exemple : brouillard (-20) + Localisation précise (-20) = -40 → plafonné à **Très Difficile (-30)** ; neige profonde (-30) + cible *À Terre* (+20) = **Difficile (-10)** (`LDB 14 l.91-94`).
-
-### Tableau des Tailles (modificateur au toucher à distance)
-
-| Taille | Hauteur ou longueur | Exemples | Mod. |
-|---|---|---|---|
-| Minuscule | Moins de 30 cm | Papillon, souris, pigeon | -30 |
-| Très Petite | Jusqu'à 60 cm | Chat, faucon, bébé humain | -20 |
-| Petite | Jusqu'à 1,20 m | Rat géant, halfling, enfant humain | -10 |
-| Moyenne | Jusqu'à 2,10 m | Nain, elfe, humain | 0 |
-| Grande | Jusqu'à 3,65 m | Cheval, ogre, troll | +20 |
-| Énorme | Jusqu'à 6 m | Griffon, vouivre, manticore | +40 |
-| Monstrueuse | + de 6 m | Dragon, géant, Prince démon | +60 |
-
-— `LDB 14 l.118-131` (Taille). Si le bonus de taille fait toucher alors que le Test aurait échoué, vous réussissez avec **0 DR** (`LDB 14 l.120`).
-
-### Supériorité numérique
-
-À **2 contre 1** : **+20** au toucher en Corps à corps. À **3 contre 1** : **+40**. De plus, à la fin de chaque Round, tout adversaire surpassé en nombre **perd 1 Avantage** (`LDB 14 l.110`).
-
-> « La supériorité numérique est en générale déterminée par le nombre de Personnages *Engagés* avec d'autres ; s'il y a le moindre doute, le MJ décide qui des deux camps est en supériorité numérique. » — `LDB 14 l.110`
-
 ### Application aux portes / objets résistants
 
 Enfoncer une porte (ou fenêtre…) se résout par un **Test de Corps à corps (Bagarre)** ou de Corps à corps avec une **arme appropriée** (hache, marteau). **Le DR obtenu est ajouté au Bonus de Force ; le total est infligé à l'objet. Si une arme est utilisée, on n'ajoute que la moitié des dégâts de l'arme.** L'objet est défini par son **Bonus d'Endurance (BE)** et ses **Blessures (B)**. Contre les objets inanimés, la règle du **minimum 1 Blessure ne s'applique pas** (`EDO 11 l.89-95`). Notation abrégée d'une porte verrouillée : **(D −10, DR 2 ; FT 6, B 15)** = serrure Complexe (−10) demandant 2 DR à crocheter, porte de Bonus d'Endurance 6 et 15 Blessures (`EDO 11 l.86-101`).
@@ -426,10 +388,7 @@ Enfoncer une porte (ou fenêtre…) se résout par un **Test de Corps à corps (
 - `LDB 13 l.170-171` — État *Engagé* : entré en attaquant/étant attaqué en mêlée ; cesse si on n'attaque pas l'autre pendant un Round complet.
 - `LDB 13 l.174-175` — DR en combat (usage spécifique) : DR → Dégâts (pas de Tableau des Résultats), Tests de Combat génèrent Critiques/Maladresses.
 - `LDB 14 l.37-53` — Détails Combat à Distance : pas d'opposition CC sauf talent/bouclier large (p.298) ; Esquive possible si à bout portant (p.297) ; tir impossible en étant Engagé sauf trait Pistolet ; si on tire en étant Engagé avec la cible, elle s'oppose avec n'importe quelle Compétence Corps à corps.
-- `LDB 14 l.65-115` — Tableau des Difficultés de Combat (verbatim) + combinaison (l.95-96, plafond ±60 / -30).
-- `LDB 14 l.120, l.108-110` — Bonus de taille fait toucher → 0 DR ; supériorité numérique +20 / +40 et perte d'Avantage des surpassés.
 - `LDB 14 l.100-102` — Cible sans défense (endormie/inconsciente/sans défense) = touche automatique.
-- `LDB 14 l.118-131` — Tableau des Tailles (verbatim).
 - `LDB 16 l.15-17` — État *À Terre* dans la liste des États (référence d'application de l'étape 4) ; États ne se cumulent pas (pénalité la plus forte).
 - `EDO 11 l.86-101` — Portes/objets : Test CC (Bagarre) ou arme appropriée, DR + BF en dégâts (moitié des dégâts d'arme si arme), objet = (BE, B), pas de minimum 1 Blessure sur l'inanimé, notation abrégée (D, DR ; FT, B).
 
@@ -531,7 +490,7 @@ Procédure exacte :
 5. Un résultat de **00** sur un **Tableau des Critiques** = **coup mortel** (Décapitation / Éventré / Démembrement brutal / Bassin fracassé selon la zone).
 6. Pour finir, les Dégâts non critiques de l'attaque utilisent **la nouvelle localisation** déterminée par la Blessure critique (`LDB 18 l.55`).
 
-- **`ldb` — Coup Critique qui dépasse.** Un Coup Critique dont le coup dépasse aussi les PB restants inflige **deux** Blessures critiques, toutes deux à la Localisation du Coup Critique : la première au d100 nu, la seconde (le dépassement) avec le modificateur d'overkill du point 4 ; chacune se dévie séparément (`LDB 14 l.3`, `LDB 13 l.161`, `LDB 18 l.53`, `l.55`, `l.17`, `LDB 63 l.30` ; arbitrage #1595 c.6220635824). `LDB 18 l.23` n'y sert PAS d'appui. En `aa`, une seule Blessure critique par coup (`AA 07 l.36`).
+- **Coup Critique qui dépasse.** Un Coup Critique dont le coup dépasse aussi les PB restants inflige **deux** Blessures critiques, toutes deux à la Localisation du Coup Critique : la première au d100 nu, la seconde (le dépassement) avec le modificateur d'overkill du point 4 ; chacune se dévie séparément (`LDB 14 l.3`, `LDB 13 l.161`, `LDB 18 l.53`, `l.55`, `l.17`, `LDB 63 l.30` ; arbitrage #1595 c.6220635824). `LDB 18 l.23` n'y sert PAS d'appui. En `aa`, une seule Blessure critique par coup (`AA 07 l.36`).
 - **Mort subite.** Un figurant soumis à la Mort subite ne reçoit **aucune** Blessure critique : le coup qui dépasse ses PB déclenche l'issue de la Mort subite (`LDB 18 l.44` ; `AA 07 l.65` ; #1595 c.6219992594).
 
 **Tableau de Localisation (1ᵉʳ d100, forme humanoïde)** — `LDB 13 l.137-145` :
@@ -657,9 +616,9 @@ Conditions et limites :
 - **Mêlée uniquement** ; il faut **tuer la cible en un seul coup**.
 - On se déplace **sur la case** de l'adversaire tué, puis on attaque **un autre** adversaire. L’attaque suit la portée ordinaire de mêlée depuis cette case. Avec une arme prête, l’Allonge **Très longue** permet d’Engager à 4 m et l’Allonge **Considérable** à 6 m (`LDB 13 l.114`, `LDB 62 l.163-164`).
 - Nombre maximum d'enchaînements = **Bonus de Capacité de Combat (BCC)** de l'attaquant.
-- **Exception « grandes créatures »** : certaines créatures de grande Taille activent Frappe Mortelle **sans avoir à tuer** — il leur suffit de **toucher** un adversaire sans le tuer pour se déplacer dans sa zone et frapper une autre cible le même Round. Confirmé par un statbloc :
+- **Exception « grandes créatures »** : certaines créatures de grande Taille activent Frappe Mortelle **sans avoir à tuer** — il leur suffit de **toucher** un adversaire sans le tuer pour se déplacer dans sa zone et frapper une autre cible le même Round. Le basilic en donne l'exemple :
 
-> « Frappe mortelle (WFJDR, page 160). En raison de sa taille, le basilic peut se déplacer dans la zone d'un adversaire qu'il a touché, mais n'a pas réussi à tuer, puis attaquer immédiatement une autre cible dans le même Round. » — `AU1 04 l.18`
+> « Frappe mortelle (WFJDR, page 160). En raison de sa taille, le basilic peut se déplacer dans la zone d'un adversaire qu'il a touché, mais n'a pas réussi à tuer, puis attaquer immédiatement une autre cible dans le même Round. » — `AU1 04 l.18` <!-- réécrit en 5e -->
 
 ### 5. Déviation Critique par l'armure (LDB 63)
 
@@ -671,7 +630,7 @@ Une Blessure critique frappant une localisation **protégée par une armure** pe
 
 - **La Blessure supplémentaire est un recompte, pas un +1 fixe** (#1595 c.6231943159) : les Blessures normales du même coup se relisent à PA−n (« vos PA sont à présent réduits de 1 Point » — `LDB 63 l.32`). Le « probablement » tient au plancher (« Si le résultat est de 0 ou moins, votre adversaire a évité le pire de l'attaque et ne perd qu'un seul Point de Blessure. » — `LDB 13 l.159`) et aux PA que ce coup ignore déjà (Partielle, Points faibles, sort qui ignore les PA, pièce déjà à 0 PA) : retirer 1 PA n'y change alors rien.
 - **Sort qui ignore les PA, ou dont un Domaine contourne les PA** (Cieux, Métal, Ombres) : **Lecture du silence, décision d'orchestrateur révisable, non entérinée** (#1595 c.6232294713, 2026-10-17). Aucun texte ne dit si sa Blessure critique se dévie. Lecture retenue : la Déviation se lit sur la pièce, « **Emplacement :** la Localisation que l'Armure protège. » (`LDB 63 l.13`), « une attaque visant un emplacement protégé par une armure » (`LDB 63 l.30`), et une pièce qui n'absorbe rien s'endommage encore : « Si cela réduit les PA de l'emplacement en dessous de 0, l'Armure devient inutilisable. » (`LDB 63 l.21`). La lecture contraire est citable : « car le coup est absorbé par votre armure à présent endommagée » (`LDB 63 l.32`) ; « L'armure magique protège également des attaques qui ignorent les protections des armures non magiques. » (`ADE II 04 l.349`). Le livre écrit ses exclusions ailleurs : « Ce PA ne peut pas être utilisé pour la Déviation Critique. » (`EDO 11 l.196`) ; Impénétrable, « Toutes les Blessures Critiques causées par un nombre impair pour vous toucher, tel que 11 ou 33, sont ignorées. » (`LDB 63 l.78`). Blessure supplémentaire : 0, les PA ne comptant pas dans le coup ; Métal : [magie.md § Domaine du Métal](magie.md#domaine-du-métal-chamon--vent-doré).
-- **Plusieurs Déviations sur le même coup** : une Déviation par Blessure critique, une à la fois, chacune retirant 1 PA (« Chaque fois qu'une pièce d'armure est endommagée, les PA de l'emplacement endommagé sont réduits de 1. » — `LDB 63 l.19`) ; les Blessures normales se relisent à PA−n (#1595 c.6231943159). Sans objet en `aa` (« chaque coup ne peut infliger qu'une seule Blessure Critique » — `AA 07 l.42`).
+- **Plusieurs Déviations sur le même coup** : une Déviation par Blessure critique, une à la fois, chacune retirant 1 PA (« Chaque fois qu'une pièce d'armure est endommagée, les PA de l'emplacement endommagé sont réduits de 1. » — `LDB 63 l.19`) ; les Blessures normales se relisent à PA−n (#1595 c.6231943159). Sans objet avec les tables d'*Aux Armes* (« chaque coup ne peut infliger qu'une seule Blessure Critique » — `AA 07 l.42`).
 
 - **Ce que la Déviation efface** : la Blessure critique et ses effets (« dans le but d'ignorer la Blessure Critique » — `LDB 63 l.30` ; « mais vous évitez les effets de la Blessure Critique, car le coup est absorbé par votre armure à présent endommagée » — `LDB 63 l.32`). Le texte n'efface ni le Critique **obtenu** par l'attaquant (son double réussi, `LDB 13 l.183`) ni le lancer fait : la seconde frappe du *Maniement de deux armes* garde « le lancer du tableau des Critiques » (`LDB 10 l.773`, voir [Talent *Maniement de deux armes*](#talent-maniement-de-deux-armes--ldb-10-l773)).
 - **Silence du texte** : `LDB 63 l.30` ne place pas le moment du choix par rapport au d100 du Tableau des Critiques (avant ou après ce jet). Il suppose la Localisation connue (« une attaque visant un emplacement protégé par une armure » — `LDB 63 l.30`), donc la procédure du Coup Critique entamée (`LDB 18 l.53`), dont le second d100 est le lancer du tableau.
@@ -695,7 +654,7 @@ Ces tables **remplacent** celles du LDB. Les **quatre tableaux complets** (Tête
 ### 7. Interactions multi-livres (Critiques en pratique)
 
 - **Trait *Dédoublement*** (Horreur Rose de Tzeentch) : « Si la créature subit une Blessure Critique, ou perd toutes ses Blessures, elle est remplacée par **deux horreurs bleues** […] et ne sont pas blessées. » — `EDO 11 l.239-240`. Donc subir un seul Critique scinde la créature.
-- **Frappe mortelle des grandes créatures** : le **basilic** illustre l'exception « grandes créatures » du LDB 14 (se déplacer dans la zone d'une cible **touchée mais non tuée** puis frapper une autre) — `AU1 04 l.18`.
+- **Frappe mortelle des grandes créatures** : le **basilic** illustre l'exception « grandes créatures » du LDB 14 (se déplacer dans la zone d'une cible **touchée mais non tuée** puis frapper une autre) — `AU1 04 l.18`. <!-- réécrit en 5e -->
 - **Critiques multiples par explosion** (bombe de l'Opéra, *Une nuit à l'Opéra*) : « Celles réduites à 0 Blessure souffrent d'une Blessure critique à une **localisation aléatoire par tranche de 2 Blessures en dessous de 0**, en arrondissant à la hausse. Ainsi, si un Personnage est réduit à −5 Blessures […], cela occasionne **3 Blessures critiques**. » — `NADJ 08 l.263`. (Bombe : Atout *Explosion 10*, 1d10+15 Dégâts, BonusAg −1d10 États *En Flammes* ; survivants : *Athlétisme Complexe (−10)* sinon chute de 7 m.)
 
 **Sources RAW** :
@@ -745,7 +704,7 @@ En combat de Corps à corps, le « Lancer pour Toucher » est un **Test opposé*
 
 ### Tableau des Oups ! (d100)
 
-On lance 1d100 et on applique le résultat suivant — table reproduite verbatim :
+On lance 1d100 et on applique le résultat suivant :
 
 | Lancer | Résultat |
 |---|---|
@@ -911,40 +870,6 @@ La Difficulté d'un tir dépend de la **distance** rapportée à la **Portée mo
 
 — `LDB 62 l.204-215`
 
-### Taille de la cible (modificateur au tir)
-
-La Taille de la cible visée modifie le tir (il est plus facile d'atteindre une porte de grange qu'une pomme). Si le modificateur de Taille permet de toucher alors que le Test aurait dû échouer, on **obtient un succès avec 0 DR**. `LDB 14 l.131`
-
-| Taille | Hauteur ou longueur | Exemples | Mod. |
-|---|---|---|---|
-| Minuscule | Moins de 30 cm | Papillon, souris, pigeon | −30 |
-| Très Petite | Jusqu'à 60 cm | Chat, faucon, bébé humain | −20 |
-| Petite | Jusqu'à 1,20 m | Rat géant, halfling, enfant humain | −10 |
-| Moyenne | Jusqu'à 2,10 m | Nain, elfe, humain | 0 |
-| Grande | Jusqu'à 3,65 m | Cheval, ogre, troll | +20 |
-| Énorme | Jusqu'à 6 m | Griffon, vouivre, manticore | +40 |
-| Monstrueuse | + de 6 m | Dragon, géant, Prince démon | +60 |
-
-— `LDB 14 l.118-131`
-
-### Table « Difficulté de Combat » — lignes liées au tir (verbatim)
-
-La table générale des modificateurs de Combat rassemble plusieurs lignes propres au tir. Extrait des entrées **de tir** :
-
-| Difficulté | Mod. | Exemples de tir |
-|---|---|---|
-| Très Facile | +60 | Tirer sur une cible monstrueuse (Taille géant) ; Tirer dans une foule (13+ cibles) |
-| Facile | +40 | Tirer sur une cible énorme (Taille griffon) ; Tirer sur un groupe important (7-12 cibles) ; Tirer sur une cible grande (Taille ogre) ; Tirer à Distance Courte, à moins de la moitié de la portée de l'arme |
-| Accessible | +20 | Tirer sur un petit groupe (3-6 cibles) ; Tirer alors que vous avez passé votre dernière action à viser (pas de Test exigé pour viser) |
-| Intermédiaire | +0 | Tirer sur une cible normale (Taille humain) |
-| Complexe | −10 | Tirer à Distance Longue, jusqu'à deux fois la portée de l'arme ; Tirer pendant un Round où vous utilisez aussi votre Mouvement ; Tirer sur une petite cible (Taille enfant) ; un tir qui cherche à atteindre une Localisation particulière (sur un succès, vous touchez à l'endroit désiré) ; la cible du tir est dissimulée par le brouillard, la brume ou l'obscurité |
-| Difficile | −20 | Tirer sur une cible très petite (Taille chat) |
-| Très Difficile | −30 | Tirer sur une cible minuscule (Taille souris) ; Tirer à Distance Extrême, jusqu'à trois fois la portée de l'arme ; Tirer dans l'obscurité |
-
-— `LDB 14 l.68-113` *(la table mêle Taille et bandes de portée ; ces deux facteurs ont chacun leur propre table dédiée ci-dessus, qui prime en cas de besoin de la valeur exacte)*
-
-**Combiner les Difficultés** : si plusieurs pénalités s'additionnent, on plafonne à **Très Difficile −30** ; si plusieurs bonus s'additionnent, on plafonne à **Très Facile +60** ; pénalité + bonus se somment algébriquement. `LDB 14 l.120-124`
-
 ### Dispersion (armes de jet, sur échec)
 
 Sur un **échec à un Test de Projectiles (Lancer)**, l'arme dévie : lancer 1d10. Un **1 à 8** indique une direction (lancer 2d10 pour la distance en mètres, sans dépasser la moitié de la distance entre le lanceur et la cible) ; un **9** = l'arme atterrit aux pieds du lanceur ; un **10** = aux pieds de la cible. La Dispersion sert chaque fois qu'une direction aléatoire est requise. `LDB 14 l.142-151`
@@ -957,12 +882,9 @@ Sur un **échec à un Test de Projectiles (Lancer)**, l'arme dévie : lancer 1d1
 - `LDB 14 l.43` — **Tir impossible si _Engagé_**, sauf arme à Atout **Pistolet**.
 - `LDB 14 l.53` — Tireur **Engagé** utilisant Projectiles → la cible peut **s'opposer avec n'importe quelle Compétence de Corps à corps**.
 - `LDB 14 l.126-129` — Option **Tirer Dans Un Combat au Corps À Corps** : **−20** pour viser une cible Engagée avec un allié ; si le −20 fait rater un Test sinon réussi → touche un adversaire au hasard de la cible ; sinon renoncer pour +20 à +60 (Tirer dans le tas).
-- `LDB 14 l.131` — Taille de la cible : si le mod permet de toucher alors que le Test aurait raté → succès à **0 DR**.
 - `LDB 14 l.135` — **Cible Sans Défense** (endormie/inconsciente/sans défense) : Test de Capacité de Combat = **succès automatique**.
 - `LDB 14 l.137-138` — **Tirer Dans le Tas** : 3-6 → +20, 7-12 → +40, 13+ → +60 ; touche au hasard ; touche permise par le mod = **0 DR**.
-- `LDB 14 l.118-131` — Table de **Taille** (Minuscule −30 … Monstrueuse +60).
-- `LDB 14 l.68-113` — Table « Difficulté de Combat » (bandes de portée + Taille + couverture/météo).
-- `LDB 14 l.120-124` — Combinaison des Difficultés (plafonds −30 / +60).
+- `LDB 14 l.47-86` — Table « Difficulté de Combat » : bandes de portée.
 - `LDB 14 l.142-151` — Dispersion (armes de jet sur échec).
 - `LDB 62 l.198-206` / `l.208-215` — Calcul des fourchettes de portée + exemples (Arc, Arbalète lourde, Fronde, Pistolet).
 - `LDB 62 l.283-284` — Atout **Pistolet** (tirer en Combat rapproché → autorise le tir en étant Engagé).
@@ -981,7 +903,7 @@ Comme tous les Tests, les **Tests de Combat** (Corps à corps et Projectiles) pe
 
 ### Tableau des Difficultés de Combat
 
-Chaque bande de Difficulté du système de jeu (de **Très Facile +60** à **Très Difficile −30**) regroupe des exemples précis de situations de combat. La table ci-dessous est reproduite intégralement, exemple par exemple.
+Chaque bande de Difficulté du système de jeu (de **Très Facile +60** à **Très Difficile −30**) regroupe des exemples précis de situations de combat.
 
 | Difficulté | Modificateur | Exemples |
 |---|---|---|
@@ -989,9 +911,9 @@ Chaque bande de Difficulté du système de jeu (de **Très Facile +60** à **Tr�
 | **Facile** | **+40** | Tirer sur une cible à Distance Bout Portant. · Tirer sur une cible énorme (Taille griffon). · Attaquer en surnombre un adversaire, à 3 contre 1. · Tirer sur un groupe important (7-12 cibles). |
 | **Accessible** | **+20** | Tirer sur une cible grande (Taille ogre). · Tirer à Distance Courte, à moins de la moitié de la portée de l'arme. · Tirer sur un petit groupe (3-6 cibles). · Tirer alors que vous avez passé votre dernière action à viser (pas de Test exigé pour viser). · Attaquer un adversaire _Engagé_ dans le dos ou sur les côtés. · Attaquer en surnombre un adversaire, à 2 contre 1. · Attaquer une cible _À Terre_. |
 | **Intermédiaire** | **+0** | Une attaque standard. · Tirer sur une cible normale (Taille humain). |
-| **Complexe** | **−10** | Attaquer alors que vous êtes _À Terre_ ou en-dessous de votre cible. · Attaquer alors que vous êtes dans la boue, sous la pluie battante ou sur un terrain difficile. · Tirer à Distance Longue, jusqu'à deux fois la portée de l'arme. · Tirer pendant un Round où vous utilisez aussi votre Mouvement. · Tirer sur une petite cible (Taille enfant). · La cible est sous couverture imparfaite (derrière une haie, par exemple). · Une attaque ou un tir qui cherche à atteindre une Localisation particulière. Sur un succès, vous touchez à l'endroit désiré. · Combat dans un espace clos avec une arme à l'Allonge Supérieure à Moyenne. |
-| **Difficile** | **−20** | La cible du tir est dissimulée par le brouillard, la brume ou l'obscurité. · Attaquer sous la mousson, dans un ouragan, le blizzard ou toute autre condition climatique extrême. · Esquiver alors que vous êtes _À Terre_ ou sur une monture. · Attaquer avec votre main secondaire. · Combat rapproché dans le noir. · Tirer sur une cible très petite (Taille chat). · Cible protégée par une couverture moyenne (une barrière en bois, par exemple). · Attaquer ou esquiver dans une haute épaisseur de neige, dans l'eau ou sur tout autre terrain difficile. |
-| **Très Difficile** | **−30** | Tirer sur une cible minuscule (Taille souris). · Tirer à Distance Extrême, jusqu'à trois fois la portée de l'arme. · Tirer dans l'obscurité. · Cible en couverture totale (derrière un mur de pierre, par exemple). |
+| **Complexe** | **−10** | Attaquer alors que vous êtes _À Terre_ ou en-dessous de votre cible. · Attaquer alors que vous êtes dans la boue, sous la pluie battante ou sur un terrain difficile. · Tirer à Distance Longue, jusqu'à deux fois la portée de l'arme. · Tirer pendant un Round où vous utilisez aussi votre Mouvement. · Tirer sur une petite cible (Taille enfant). · La cible est sous couverture imparfaite (derrière une haie, par exemple). |
+| **Difficile** | **−20** | Une attaque ou un tir qui cherche à atteindre une Localisation particulière. Sur un succès, vous touchez à l'endroit désiré. · Combat dans un espace clos avec une arme à l'Allonge Supérieure à Moyenne. · La cible du tir est dissimulée par le brouillard, la brume ou l'obscurité. · Attaquer sous la mousson, dans un ouragan, le blizzard ou toute autre condition climatique extrême. · Esquiver alors que vous êtes _À Terre_ ou sur une monture. · Attaquer avec votre main secondaire. · Combat rapproché dans le noir. · Tirer sur une cible très petite (Taille chat). · Cible protégée par une couverture moyenne (une barrière en bois, par exemple). |
+| **Très Difficile** | **−30** | Attaquer ou esquiver dans une haute épaisseur de neige, dans l'eau ou sur tout autre terrain difficile. · Tirer sur une cible minuscule (Taille souris). · Tirer à Distance Extrême, jusqu'à trois fois la portée de l'arme. · Tirer dans l'obscurité. · Cible en couverture totale (derrière un mur de pierre, par exemple). |
 
 > « Lors d'un Combat, les Difficultés sont supposées être au niveau **Intermédiaire (+0).** Donc, si rien n'est précisé, utilisez Intermédiaire. » — `LDB 13 l.118`
 
@@ -999,9 +921,9 @@ Chaque bande de Difficulté du système de jeu (de **Très Facile +60** à **Tr�
 
 Quand plusieurs facteurs s'appliquent, on combine les modificateurs selon trois règles :
 
-- **Plusieurs pénalités** : on fait la somme des malus, **sans dépasser Très Difficile −30**. Exemple : brouillard (Difficile −20 sur la cible dissimulée) + Localisation précise (−10) donne un Test qui resterait −30 (et non −40).
+- **Plusieurs pénalités** : on fait la somme des malus, **sans dépasser Très Difficile −30**. Exemple : viser une Localisation précise (Difficile −20) dans le brouillard (Difficile −20) donne un Test Très Difficile à −30, et non à −40.
 - **Plusieurs bonus** : on fait la somme des bonus **jusqu'à un maximum de +60 (Très Facile)**.
-- **Mélange pénalité + bonus** : on les additionne pour obtenir la Difficulté nette. Exemple : attaquer dans la neige jusqu'à la taille (Très Difficile −30) un adversaire _À Terre_ (Facile +20 *— RAW dit « Facile (+20) » dans l'exemple ; la table classe « cible À Terre » en Accessible +20*) donne un Test à **−10** (« parce que **−30** plus **+20** font **−10** »).
+- **Mélange pénalité + bonus** : on les additionne pour obtenir la Difficulté nette. Exemple : attaquer dans la neige jusqu'à la taille (Très Difficile −30) un adversaire _À Terre_ (Accessible +20) donne un Test à **−10** (« parce que **−30** plus **+20** font **−10** »).
 
 > « Si la situation nécessite l'ajout de deux pénalités ou plus, contentez-vous de faire la somme des différents modificateurs sans dépasser **Très Difficile −30**. […] De la même façon, si la situation implique l'addition de deux bonus, faites la somme des modificateurs jusqu'à un maximum de **+60** ou **Très Facile**. » — `LDB 14 l.95`
 
@@ -1037,7 +959,7 @@ La **Taille** de la cible modifie le tir : « il est bien plus facile d'atteindr
 | **Énorme** | Jusqu'à 6 m | Griffon, vouivre, manticore | **+40** |
 | **Monstrueuse** | + de 6 m | Dragon, géant, Prince démon | **+60** |
 
-Ces modificateurs sont identiques à ceux listés dans le Tableau des Difficultés de Combat (cible monstrueuse +60, énorme +40, grande/ogre +20, normale/humain +0, petite/enfant −10, très petite/chat −20, minuscule/souris −30). La Taille standard implicite des espèces jouables (Nain, elfe, humain) est **Moyenne**.
+La Taille standard implicite des espèces jouables (Nain, elfe, humain) est **Moyenne**.
 
 ### Cas spéciaux
 
@@ -1443,7 +1365,7 @@ Le déplacement peut se gérer au « théâtre de l'esprit » (positions et dist
 
 > « nous vous recommandons d'utiliser une grille dont les cases font 3 cm d'arête, chaque case représentant une distance de 2 mètres dans le jeu. Si vous avez Mouvement 4, vous pouvez vous déplacer de 4 cases sur la carte. » — `LDB 15 l.12`
 
-### Tableau des Mouvements (verbatim)
+### Tableau des Mouvements
 
 Le Tableau du Mouvement indique la distance, en mètres, parcourue en un tour sans Test d'Athlétisme. **Marche** = distance du Mouvement du Tour ; **Course** = distance maximale en courant (= 2 × Marche).
 
@@ -1481,7 +1403,7 @@ On observe que **Marche = 2 × M mètres** (soit M cases) et **Course = 4 × M m
 
 **Portée de la Charge** : elle utilise le **Mouvement de Course** du Tableau (2 × M cases / 4 × M mètres) pour atteindre l'adversaire.
 
-**Bonus d'Avantage (+1)** : si l'adversaire se trouve, **avant la Charge, à une distance d'au moins votre caractéristique de Mouvement (en mètres)** — tout en restant dans la portée de Course — vous obtenez **+1 Avantage** en fonçant. Autrement dit, foncer de loin (au moins M mètres) octroie l'Avantage ; charger un ennemi quasi adjacent ne le donne pas. (Ce +1 Avantage est aussi listé parmi les sources d'Avantage : « **Charge :** charger tête la première en combat confère +1 Avantage. », `LDB 14 l.205`.)
+**Bonus d'Avantage (+1)** : si l'adversaire se trouve, **avant la Charge, à une distance d'au moins votre caractéristique de Mouvement (en mètres)** — tout en restant dans la portée de Course — vous obtenez **+1 Avantage** en fonçant. Autrement dit, foncer de loin (au moins M mètres) octroie l'Avantage ; charger un ennemi quasi adjacent ne le donne pas.
 
 > « Si votre adversaire se trouve au moins à une distance, en mètres, égale à votre caractéristique de Mouvement de votre Course avant votre Charge, mais toujours dans la portée de cette dernière […], vous obtenez également +1 Avantage en fonçant sur votre adversaire. » — `LDB 15 l.37`
 
@@ -1512,7 +1434,7 @@ On observe que **Marche = 2 × M mètres** (soit M cases) et **Course = 4 × M m
 
 ### Tenue sous un plafond plus bas que le corps (grille)
 
-Le RAW ne fixe aucune règle générale du déplacement sous un plafond plus bas que le corps : il en laisse le traitement au MJ, qui se garde d'exclure de la scène celui qui n'y tient pas debout.
+Le livre ne fixe aucune règle générale du déplacement sous un plafond plus bas que le corps : il en laisse le traitement au MJ, qui se garde d'exclure de la scène celui qui n'y tient pas debout.
 
 > « Les ogres sont grands. À vrai dire, ils sont même énormes. Si l'on considère que la taille moyenne d'un Reiklander est de 1,75 m, la majorité des bâtiments de l'Empire seront trop étroits pour les ogres, sans compter que de nombreuses aventures se déroulent dans des endroits étriqués, comme des égouts ou des tunnels. » — `ADE II 02 l.606`
 
@@ -1582,13 +1504,13 @@ La **Fuite** consiste à faire demi-tour et à utiliser son Mouvement pour fuir.
 1. **L'adversaire gagne immédiatement +1 Avantage** et **une Attaque gratuite**.
 2. Cette attaque est un **Test de Corps à corps non opposé** ; le **DR sert à infliger les Dégâts** comme d'habitude. Comme vous lui tournez le dos, **l'adversaire bénéficie de +20 au toucher**.
 3. **Si vous êtes touché** : l'adversaire gagne **+1 Avantage supplémentaire**, et vous devez effectuer un **Test de Calme Intermédiaire (+0)**. Sur un **échec**, vous obtenez l'**État Brisé**, plus **+1 Brisé par DR inférieur à 0**.
-4. **Une fois ce coup gratuit résolu**, vous pouvez vous déplacer **jusqu'à la limite de votre Mouvement de Course** (cf. Tableau des Mouvements), dans la **direction opposée** à celle de votre adversaire — en partant du principe que vous en êtes encore capable.
+4. **Une fois ce coup gratuit résolu**, vous pouvez vous déplacer **jusqu'à la limite de votre Mouvement de Course** (4 × Mouvement, en mètres), dans la **direction opposée** à celle de votre adversaire — en partant du principe que vous en êtes encore capable.
 
 > « Si vous fuyez, votre adversaire gagne immédiatement +1 Avantage et une Attaque gratuite. Cette attaque est un Test de Corps à corps non opposé, et le DR est utilisé pour vous infliger des Dégâts, comme d'habitude. […] votre adversaire bénéficie de +20 au toucher. Si vous êtes touché, votre adversaire gagne +1 Avantage, et vous devez effectuer un Test de Calme Intermédiaire (+0) : sur un échec, vous obtenez l'État Brisé, ainsi que +1 Brisé par DR inférieur à 0. » — `LDB 15 l.63-68`
 
 > « Une fois que ce coup gratuit est résolu, vous pouvez vous déplacer jusqu'à la limite de votre Mouvement de Course (voir le Tableau des Mouvements) dans la direction opposée à celle de votre adversaire, en partant du principe que vous en êtes encore capable. » — `LDB 15 l.68`
 
-**Séquence de Fuite (verbatim mécanique)** :
+**Séquence de Fuite** :
 
 | Étape | Effet |
 |---|---|
@@ -1599,24 +1521,6 @@ La **Fuite** consiste à faire demi-tour et à utiliser son Mouvement pour fuir.
 | 4. Déplacement | Jusqu'à la **Course** (Mouvement de Course), **direction opposée** à l'adversaire |
 
 *Réf. table : `LDB 15 l.63-68`.*
-
-**Tableau des Mouvements** (pour la distance de Course du repli — Marche = 2×M, Course = 4×M) :
-
-| Mouvement | Marche (mètres) | Course (mètres) |
-|---|---|---|
-| 0 | 0 | 0 |
-| 1 | 2 | 4 |
-| 2 | 4 | 8 |
-| 3 | 6 | 12 |
-| 4 | 8 | 16 |
-| 5 | 10 | 20 |
-| 6 | 12 | 24 |
-| 7 | 14 | 28 |
-| 8 | 16 | 32 |
-| 9 | 18 | 36 |
-| 10 | 20 | 40 |
-
-*Réf. table : `LDB 15 l.18-31`.*
 
 ### Notes de cohérence
 
@@ -4643,10 +4547,11 @@ Une monture possède **à la fois un Mouvement et une Action** (c'est un combatt
 - **Talent Cavalier émérite** : permet de diriger l'Action d'une monture **sans Test et sans dépenser d'Action**.
 
 ### Attaquer et se défendre monté
-- **Bonus d'attaque monté** : toute attaque au corps à corps portée par un cavalier sur une **cible plus petite que sa monture** gagne **+20 pour toucher**.
-- **Pénalité de ciblage du cavalier** : quand on fait un jet pour toucher un personnage monté, on choisit de viser le **cavalier** ou la **monture**. Au corps à corps, viser le **cavalier** d'un animal d'une catégorie de **Taille supérieure** à la sienne donne **−10** au Test de Corps à corps. Cette pénalité est **ignorée** si l'on chevauche soi-même une monture de taille similaire, **ou** si l'arme possède au minimum une **Allonge Longue**.
-- **Charge** : en Chargeant, on peut utiliser **la Force et la Taille de la monture** pour calculer les Dégâts des attaques de corps à corps.
-- **Esquive montée** : en chevauchant, **−20 à la Compétence Esquive**, sauf Talent **Acrobaties équestres** (qui annule cette pénalité).
+- **Bonus d'attaque monté** : toute attaque au corps à corps portée par un cavalier sur une **cible plus petite que sa monture** gagne **+20 pour toucher**. <!-- redite -->
+- **Pénalité de ciblage du cavalier** : quand on fait un jet pour toucher un personnage monté, on choisit de viser le **cavalier** ou la **monture**. Au corps à corps, viser le **cavalier** d'un animal d'une catégorie de **Taille supérieure** à la sienne donne **−10** au Test de Corps à corps. <!-- redite -->
+- **La pénalité de ciblage du cavalier** est **ignorée** si l'on chevauche soi-même une monture de taille similaire, **ou** si l'arme possède au minimum une **Allonge Longue**.
+- **Charge** : en Chargeant, on peut utiliser **la Force et la Taille de la monture** pour calculer les Dégâts des attaques de corps à corps. <!-- redite -->
+- **Esquive montée** : en chevauchant, **−20 à la Compétence Esquive**, sauf Talent **Acrobaties équestres** (qui annule cette pénalité). <!-- redite -->
 
 ### Restrictions de tir depuis une monture
 À cheval, avec une arme à distance :
@@ -4666,7 +4571,7 @@ Une monture **dressée pour la guerre et sans le Trait Nerveux** est un combatta
 
 ### Montures et Avantages partagés
 - Un animal chevauché **sans Dressé (Guerre)** ne peut **pas bénéficier d'un Avantage**.
-- **Avec Dressé (Guerre)** *et* un cavalier ayant au moins **une Augmentation dans la Compétence Chevaucher appropriée** : on **combine leurs réserves d'Avantages**. Si le cavalier ou la monture subit un événement néfaste (ex. une blessure) qui ferait normalement **perdre** l'Avantage, la réserve combinée est **réduite de moitié** à la place.
+- **Avec Dressé (Guerre)** *et* un cavalier ayant au moins **une Augmentation dans la Compétence Chevaucher appropriée** : on **combine leurs réserves d'Avantages**. Si le cavalier ou la monture subit un événement néfaste (ex. une blessure) qui ferait normalement **perdre** l'Avantage, la réserve combinée est **réduite de moitié** à la place. <!-- réécrit en 5e -->
 
 ### Peur / Terreur monté et État Brisé
 Beaucoup de montures infligent Peur ou Terreur (par leur taille) mais peuvent aussi les subir. Si une monture reçoit un ou plusieurs États *Brisé*, elle fuit l'ennemi à toute vitesse.
@@ -4678,10 +4583,10 @@ Beaucoup de montures infligent Peur ou Terreur (par leur taille) mais peuvent au
 - **Apprendre** : ceux qui possèdent la Compétence **Dressage** peuvent utiliser l'**Activité** correspondante pour apprendre de nouvelles compétences à une monture, ce qui lui confère de nouveaux **Traits Dressé**. La plupart des montures doivent au minimum posséder **Dressé (Monture)**.
 
 ### Trait Dressé (Guerre)
-L'animal dressé pour la guerre gagne **+10 CC** et **ignore le Trait Nerveux pour les bruits forts** (fracas d'une bataille, explosion d'un coup de feu). Une monture Nerveuse dépourvue de ce Trait ne devient généralement pas *Brisée* parce qu'un unique bandit lui crie dessus. Si la monture doit être chevauchée au combat à proximité de plus de quatre ou cinq autres combattants montés, Dressé (Guerre) devient quasiment indispensable.
+L'animal dressé pour la guerre gagne **+10 CC** et **ignore le Trait Nerveux pour les bruits forts** (fracas d'une bataille, explosion d'un coup de feu). Une monture Nerveuse dépourvue de ce Trait ne devient généralement pas *Brisée* parce qu'un unique bandit lui crie dessus. Si la monture doit être chevauchée au combat à proximité de plus de quatre ou cinq autres combattants montés, Dressé (Guerre) devient quasiment indispensable. <!-- réécrit en 5e -->
 
 ### Trait Dressé (Magie)
-La monture est habituée au fonctionnement contre nature de la magie et **ignore le Trait Nerveux pour tout ce qui concerne la magie** (nécessaire à la plupart des chevaux utilisés par les Sorciers).
+La monture est habituée au fonctionnement contre nature de la magie et **ignore le Trait Nerveux pour tout ce qui concerne la magie** (nécessaire à la plupart des chevaux utilisés par les Sorciers). <!-- réécrit en 5e -->
 
 ### Nouveau Trait : Dressé (Cavalerie de Choc)
 Ce Trait **ne peut être pris que par un animal possédant déjà Dressé (Guerre)**. La monture a été dressée pour **ignorer le péril de charger en bon ordre au milieu d'une unité ennemie bien armée** et foncer droit sur une masse d'ennemis.
@@ -4706,7 +4611,9 @@ Pour déterminer la Localisation des Dégâts sur un animal à quatre pattes :
 *Réf : `AA 09 l.97-103`.*
 
 ### Tomber d'une monture
-Dans la plupart des cas, tomber d'une monture est traité comme une **chute de 2 mètres** (LDB 15 p.166) et inflige **1d10+6 Dégâts**, réduits par le **Bonus d'Endurance** du cavalier **mais pas par les Points d'Armure**. Si la monture est de **Taille Grande ou supérieure**, on **augmente la hauteur de la chute de 1 mètre par catégorie de Taille**.
+Dans la plupart des cas, tomber d'une monture est traité comme une **chute de 2 mètres** (LDB 15 p.166). Si la monture est de **Taille Grande ou supérieure**, on **augmente la hauteur de la chute de 1 mètre par catégorie de Taille**.
+
+Cette chute inflige **1d10+6 Dégâts**, réduits par le **Bonus d'Endurance** du cavalier **mais pas par les Points d'Armure**. <!-- réécrit en 5e -->
 
 Le MJ peut autoriser l'animal à un Test de **Perception Accessible (+20)** pour remarquer que son cavalier est tombé ; le MJ décide ensuite du comportement de la bête (généralement elle s'arrête quelques minutes plus tard, ou moins si elle repère un bon endroit où brouter).
 
@@ -4748,7 +4655,7 @@ Le demigriffon décrit dans le Livre de base (p.318) est un **jeune** spécimen 
 - `AA 09 l.79-80` — Trait Dressé (Magie) : ignore Nerveux pour tout ce qui concerne la magie.
 - `AA 09 l.83-90` — Nouveau Trait Dressé (Cavalerie de Choc) : prérequis Dressé (Guerre) ; riposte à la charge (renoncer à l'esquive pour une attaque, Charge poursuivie sauf si monture tuée/incapacitée).
 - `AA 09 l.92-106` — Localisation des Dégâts sur les Quadrupèdes (table verbatim) + Charge traversante : passer outre les plus petits, Esquive Intermédiaire (+0) ou 4 + BF de la monture Dégâts, −2 m de Mouvement par créature renversée, Taille ≥ arrête la progression, résolution finale Engagement normal.
-- `AA 09 l.112-116` — Tomber d'une monture : chute de 2 m (1d10+6, réduit par BE mais pas PA), +1 m par catégorie de Taille au-delà de Grande ; Perception Accessible (+20) pour que la bête remarque la chute.
+- `AA 09 l.112-116` — Tomber d'une monture : chute de 2 m (1d10+6, réduit par BE mais pas PA), +1 m par catégorie de Taille à partir de Grande ; Perception Accessible (+20) pour que la bête remarque la chute.
 - `AA 09 l.119-136` — États d'une personne montée : Mort/Inconscient/À Terre (chute auto) ; Surpris (Chevaucher Facile +40) ; Sonné (Chevaucher Intermédiaire +0) ; Monture Surprise (Facile +40, seulement si Nerveuse) ; Empêtré cavalier/monture (Tests Chevaucher Intermédiaire +0, Force à la Taille de la monture).
 - `AA 09 l.157+167` — Acquisition/entretien du demigriffon : dompté en restant 1 jour + 1 nuit → Dressé (Dompté), monté seulement par le dompteur ; 2 CO de viande/semaine ; selle au double du prix.
 - `AA 09 l.176-188` — Profil Monture Demigriffon adulte dressé (statbloc verbatim ci-dessus).
@@ -5005,22 +4912,22 @@ Le supplément *Aux Armes* (« La Poursuite de l'Excellence ») clarifie et éte
 
 ### Rompre le Combat — les trois méthodes
 
-Un combattant peut **se désengager sans risque** de trois manières (AA résume ici les règles du LDB p. 165) :
+Un combattant peut **se désengager sans risque** de trois manières (AA résume ici les règles du LDB p. 165) : <!-- redite -->
 
-- **Utiliser l'Avantage** : si vous disposez de **plus d'Avantages que votre adversaire**, vous pouvez faire **tomber vos Avantages à 0** et vous éloigner **sans pénalité**.
-- **Utiliser Esquive** : réussissez un **Test opposé d'Esquive / Corps à corps**. En cas de **succès**, vous gagnez **+1 Avantage** et pouvez utiliser votre **Mouvement** pour vous déplacer n'importe où selon les règles normales. En cas d'**échec**, **chaque adversaire** gagne **+1 Avantage** et vous êtes **cloué sur place**.
-- **Fuir** : avec votre Mouvement, vous tournez les talons et fuyez. Votre adversaire gagne **+1 Avantage** et peut tenter une **attaque gratuite**. Cette attaque gratuite est un **Test de Corps à corps non opposé** avec l'arme que l'ennemi tient actuellement, **avec +20 pour toucher**. **Si vous êtes touché**, l'opposant gagne **+1 Avantage** et vous devez réussir un **Test de Calme Intermédiaire (+0)** sous peine de recevoir **1 État _Brisé_, plus 1 État _Brisé_ supplémentaire par DR en dessous de 0**. Une fois l'attaque gratuite résolue, vous pouvez vous déplacer jusqu'à la **limite de votre Mouvement de Course** dans la direction opposée à votre adversaire.
+- **Utiliser l'Avantage** : si vous disposez de **plus d'Avantages que votre adversaire**, vous pouvez faire **tomber vos Avantages à 0** et vous éloigner **sans pénalité**. <!-- redite -->
+- **Utiliser Esquive** : réussissez un **Test opposé d'Esquive / Corps à corps**. En cas de **succès**, vous gagnez **+1 Avantage** et pouvez utiliser votre **Mouvement** pour vous déplacer n'importe où selon les règles normales. En cas d'**échec**, **chaque adversaire** gagne **+1 Avantage** et vous êtes **cloué sur place**. <!-- redite -->
+- **Fuir** : avec votre Mouvement, vous tournez les talons et fuyez. Votre adversaire gagne **+1 Avantage** et peut tenter une **attaque gratuite**. Cette attaque gratuite est un **Test de Corps à corps non opposé** avec l'arme que l'ennemi tient actuellement, **avec +20 pour toucher**. **Si vous êtes touché**, l'opposant gagne **+1 Avantage** et vous devez réussir un **Test de Calme Intermédiaire (+0)** sous peine de recevoir **1 État _Brisé_, plus 1 État _Brisé_ supplémentaire par DR en dessous de 0**. Une fois l'attaque gratuite résolue, vous pouvez vous déplacer jusqu'à la **limite de votre Mouvement de Course** dans la direction opposée à votre adversaire. <!-- redite -->
 
 ### Poursuite simple (résumé du LDB p. 166)
 
-La **Cible** est la personne (ou le groupe) poursuivie ; le **Poursuivant** est celui qui tente de l'atteindre. Quatre étapes :
+La **Cible** est la personne (ou le groupe) poursuivie ; le **Poursuivant** est celui qui tente de l'atteindre. Quatre étapes : <!-- redite -->
 
-1. **Déterminer la Distance** : le MJ choisit un nombre représentant l'avance de la Cible sur le Poursuivant. La **Distance va de 0 (Cible attrapée) à 10 (Cible échappée)**. Repères : **1** = presque à portée ; **4** = avance confortable ; **8** = il faudra beaucoup d'efforts pour se rapprocher.
-2. **Effectuer un Test** : chaque participant effectue un Test pour son Mouvement — **Athlétisme** à pied, **Chevaucher** sur monture, **Conduite d'attelage** dans un véhicule (diligence, chariot…).
-3. **Actualiser la Distance** : on compare le **DR le plus petit de la Cible** au **DR le plus haut du Poursuivant** ; la différence est **ajoutée** à la Distance si la Cible l'emporte, **retranchée** si le Poursuivant l'emporte. Égalité → Distance inchangée.
-4. **Déterminer l'issue** : si la Distance tombe à **0 ou moins**, le Poursuivant rejoint la Cible (celle-ci peut, ce Round, sacrifier le plus lent de son groupe pour ralentir le Poursuivant, ou un membre peut se porter volontaire pour s'arrêter et l'affronter ; un Poursuivant en groupe décide qui s'arrête et qui continue). Si la Distance atteint **10 ou plus**, le Poursuivant a perdu sa Cible et la Poursuite s'achève.
+1. **Déterminer la Distance** : le MJ choisit un nombre représentant l'avance de la Cible sur le Poursuivant. La **Distance va de 0 (Cible attrapée) à 10 (Cible échappée)**. Repères : **1** = presque à portée ; **4** = avance confortable ; **8** = il faudra beaucoup d'efforts pour se rapprocher. <!-- redite -->
+2. **Effectuer un Test** : chaque participant effectue un Test pour son Mouvement — **Athlétisme** à pied, **Chevaucher** sur monture, **Conduite d'attelage** dans un véhicule (diligence, chariot…). <!-- redite -->
+3. **Actualiser la Distance** : on compare le **DR le plus petit de la Cible** au **DR le plus haut du Poursuivant** ; la différence est **ajoutée** à la Distance si la Cible l'emporte, **retranchée** si le Poursuivant l'emporte. Égalité → Distance inchangée. <!-- redite -->
+4. **Déterminer l'issue** : si la Distance tombe à **0 ou moins**, le Poursuivant rejoint la Cible (celle-ci peut, ce Round, sacrifier le plus lent de son groupe pour ralentir le Poursuivant, ou un membre peut se porter volontaire pour s'arrêter et l'affronter ; un Poursuivant en groupe décide qui s'arrête et qui continue). Si la Distance atteint **10 ou plus**, le Poursuivant a perdu sa Cible et la Poursuite s'achève. <!-- redite -->
 
-**Modificateurs de Mouvement** : un participant avec un Mouvement supérieur gagne **autant de DR bonus que la différence de Mouvement** (Mouvement 5 poursuivant un Mouvement 4 → **+1 DR**).
+**Modificateurs de Mouvement** : un participant avec un Mouvement supérieur gagne **autant de DR bonus que la différence de Mouvement** (Mouvement 5 poursuivant un Mouvement 4 → **+1 DR**). <!-- redite -->
 
 ### Poursuite complexe
 
@@ -5240,8 +5147,8 @@ Le Trait de créature **Instable** est réécrit pour ce système :
 
 Ce système modifie aussi la liste des Actions de combat :
 
-- **Attaquer** : attaque au corps à corps ou à distance, résolue selon les règles page 158 du Livre de Règles (inchangée).
-- **Courir** : à votre tour, votre Action peut être Courir. Nécessite un **Test d'Athlétisme Accessible (+20)** ; la distance parcourue **s'ajoute** à votre Mouvement pour ce Round. Vous courez sur votre **Mouvement de Course + DR en mètres** (Mouvement de Course = Tableau des Mouvements, page 165 du Livre de Règles). *Exemple :* un Personnage de Mouvement 4 qui obtient -2 DR sprinte sur **14 mètres supplémentaires** (16 - 2 = 14).
+- **Attaquer** : attaque au corps à corps ou à distance, résolue selon les règles page 158 du Livre de Règles (inchangée). <!-- redite -->
+- **Courir** : à votre tour, votre Action peut être Courir. Nécessite un **Test d'Athlétisme Accessible (+20)** ; la distance parcourue **s'ajoute** à votre Mouvement pour ce Round. Vous courez sur votre **Mouvement de Course + DR en mètres** (Mouvement de Course = Tableau des Mouvements, page 165 du Livre de Règles). *Exemple :* un Personnage de Mouvement 4 qui obtient -2 DR sprinte sur **14 mètres supplémentaires** (16 - 2 = 14). <!-- redite -->
 - **Charger** : confère désormais un bonus de **+10 sur le premier Test de Corps à Corps** déclenché après avoir terminé votre Mouvement.
 - **Évaluer** : vous utilisez une Compétence pour gagner un avantage en combat ; décrivez l'application et effectuez un **Test spectaculaire** (le MJ peut appliquer un malus/bonus selon la pertinence). **Succès → 2 Avantages** ; **Succès avec 6 DR ou plus → 3 Avantages**.
 - **Se Défendre** : choisissez une Compétence ou une Caractéristique défensive appropriée (ex. : Esquive ou Agilité). Vous gagnez **+20 sur tous vos Tests défensifs** employant cette Compétence/Caractéristique **jusqu'au début de votre prochain Tour**.

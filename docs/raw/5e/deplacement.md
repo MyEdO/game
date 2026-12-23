@@ -156,7 +156,7 @@ Un objet approprié donne aussi l'Advantage, comme une corde à un Test de Climb
 **4. L'issue** (`CRB 032 l.118-126`) :
 
 - Quarry, gagné : les personnages s'échappent ;
-- Pursuer, gagné : la proie est acculée, « the Quarry cannot immediately escape » (`l.122`) ;
+- Pursuer, gagné : la proie est acculée et ne peut pas s'échapper aussitôt (`l.122`) ;
 - Quarry, perdu : les personnages sont rattrapés ; ceux qui ont franchi leur Obstacle peuvent s'échapper en abandonnant les autres (`l.124`) ;
 - Pursuer, perdu : la proie s'échappe ; ceux qui ont franchi leur Obstacle peuvent continuer seuls, chacun avec une occasion d'attaquer ou d'entraver le plus lent des poursuivis (`l.126`).
 
