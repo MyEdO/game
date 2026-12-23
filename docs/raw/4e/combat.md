@@ -1734,6 +1734,36 @@ Un combat dure jusqu'à ce qu'un des groupes fuie ou soit vaincu (`LDB 13 l.19`)
 
 ## Escalade, Saut et Chute
 
+### Règle
+
+#### Bouger › Grimper
+
+**Une échelle ou une surface aussi facile.** Aucun Test, à la moitié de ta vitesse : 2 mètres d'échelle coûtent 4 mètres de Mouvement. (LDB 15 l.55)
+
+**Plus vite.** Avec ton Action, Test d'Escalade (+20) : Mouvement + DR mètres de plus. (LDB 15 l.55)
+
+**Une paroi avec des prises.** Il faut tes deux mains et ton Action. Test d'Escalade, à la Difficulté que fixe le MJ : tu montes ou descends de la moitié de ton Mouvement + DR, en mètres. (LDB 15 l.57)
+
+**Une paroi trop lisse.** Il faut le Talent Grimpeur. (LDB 15 l.57)
+
+#### Bouger › Sauter
+
+**Sans Test.** Un tiers de ton Mouvement, en mètres. (LDB 15 l.76)
+
+**Plus loin.** Test d'Athlétisme, +20 avec un élan d'au moins ton Mouvement en mètres, +0 sinon. Réussi : 30 cm de plus par DR, ou 15 cm avec 0 DR. (LDB 15 l.76)
+
+**Quand la distance importe peu.** Un simple Test d'Athlétisme ou de Représentation (Acrobatie) suffit. (LDB 15 l.72)
+
+#### Quand ça tourne mal › Tomber
+
+**Dégâts.** 1d10 + 3 par mètre − Bonus d'Endurance. L'armure ne protège pas. (LDB 15 l.80)
+
+**À Terre.** Si tu perds plus de Blessures que ton Bonus d'Endurance. (LDB 15 l.84)
+
+**Sauter exprès vers le bas.** Test d'Athlétisme (+20) : compte 1 mètre de chute en moins par DR. À 0 mètre, aucun Dégât. (LDB 15 l.82)
+
+### Preuves
+
 Règles de **Déplacement** (LDB 15) régissant l'escalade verticale, le saut horizontal et la chute. Toutes les distances du livre sont exprimées en **mètres** ; le livre recommande une grille à **2 m par case** (`LDB 15 l.12`), le jeu convertit en cases à l'échelle de la scène (`metresPerTile`).
 
 ### Escalade

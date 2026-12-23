@@ -308,6 +308,26 @@ Certaines entrées exigent une **Chirurgie** (indiquée dans le résultat). Les 
 
 ## 12. Exposition (chaleur et froid)
 
+### Règle
+
+#### Dormir dehors › Froid et chaleur
+
+**Test de Résistance toutes les 4 heures** dans le gel, un désert brûlant ou une tempête. Toutes les 2 heures si les conditions sont extrêmes. (LDB 18 l.328)
+
+| Échec | Froid | Chaleur |
+|---|---|---|
+| Premier | −10 en Capacité de Tir, Agilité et Dextérité | −10 en Intelligence et Force Mentale, 1 État Exténué |
+| Deuxième | −10 dans toutes les autres Caractéristiques | −10 dans toutes les autres Caractéristiques, 1 État Exténué |
+| Les suivants | 1d10 Dégâts sans compter l'armure, au moins 1 Blessure. À 0 Blessure, tu es Inconscient | 1d10 Dégâts sans compter l'armure, au moins 1 Blessure |
+
+(LDB 18 l.330, LDB 18 l.334)
+
+- **+20 contre le froid** : tu te reposes dans un sac de couchage. (LDB 74 l.60)
+- **Une pénalité contre le froid** : tu n'as pas de bon manteau. Le livre ne la chiffre pas. (LDB 65 l.44)
+- **Contre la chaleur** : te débarrasser d'un objet lourd annule un échec. (LDB 18 l.332)
+
+### Preuves
+
 Source : `LDB 18 l.327-334`.
 
 Après **4 heures** dans un environnement difficile (températures négatives, désert brûlant, tempête), un Test de **Résistance** est requis. En conditions **extrêmes** : toutes les **2 heures**.
@@ -340,6 +360,24 @@ Se débarrasser d'une Possession lourde annule 1 Test échoué.
 
 ## 13. Faim et Soif
 
+### Règle
+
+#### Dormir dehors › Faim et soif
+
+| | Sans eau | Sans nourriture |
+|---|---|---|
+| Test de Résistance | chaque jour | tous les 2 jours |
+| Premier échec | −10 en Intelligence, Force Mentale et Sociabilité | −10 en Force et Endurance |
+| Les suivants | −10 dans toutes les autres Caractéristiques, et 1d10 Dégâts sans compter l'armure, au moins 1 Blessure | −10 dans toutes les autres Caractéristiques, et 1d10 Dégâts sans compter l'armure, au moins 1 Blessure |
+
+(LDB 18 l.340, LDB 18 l.342)
+
+- **−10 de plus** à chaque nouveau Test. (LDB 18 l.338)
+
+**Sans boire ni manger.** Tu ne récupères ni Blessures ni État Exténué par le repos. (LDB 18 l.338)
+
+### Preuves
+
 Source : `LDB 18 l.337-343`.
 
 Tests de Résistance de difficulté croissante (−10 supplémentaires par Test raté). Sans provisions : **impossible de récupérer des PB** ou de se débarrasser de l'État *Exténué* naturellement.
@@ -371,6 +409,18 @@ Test de Résistance tous les **deux jours** sans nourriture.
 ---
 
 ## 14. Noyade et Suffocation
+
+### Règle
+
+#### Quand ça tourne mal › Se noyer ou étouffer
+
+**Si tu t'y es préparé.** Tu retiens ton souffle 10 secondes par point de Bonus d'Endurance. (LDB 18 l.346)
+
+**Si tu es pris de court.** Tu étouffes tout de suite. (LDB 18 l.346)
+
+**À chaque Round sans air.** Tu perds 1 Blessure. À 0, tu es Inconscient, et tu meurs après ton Bonus d'Endurance en Rounds. (LDB 18 l.346)
+
+### Preuves
 
 Source : `LDB 18 l.346`.
 

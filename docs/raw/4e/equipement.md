@@ -526,6 +526,27 @@ Règle-cadre des armes magiques et Atouts tirés au d100 → [`combat.md`](comba
 
 **Source : LDB 66 l.5-28** — prix listés au catalogue (`trappings.json`, LDB 66 l.7-20).
 
+### Règle
+
+#### La route › Manger et dormir à l'auberge
+
+| À payer | Prix |
+|---|---|
+| Repas d'auberge | 1 pistole |
+| Lit en chambre commune, la nuit ; gare aux voleurs | 10 sous |
+| Chambre privée pour 2, la nuit | 10 pistoles |
+| Chambre privée pour 4, la nuit | 20 pistoles |
+| Écurie, la nuit | 10 sous |
+| Courses pour une journée, 1 Enc | 10 sous |
+| Vivres pour 1 jour, 0 Enc | 2 pistoles |
+
+(LDB 66 l.7-20, LDB 66 l.26, LDB 66 l.28)
+
+- **De piètre qualité** : moitié prix, et 10 % de risque d'attraper la Courante galopante avec un repas ou une boisson. (LDB 66 l.5)
+- **De grande qualité** : le double. (LDB 66 l.5)
+
+### Preuves
+
 ### Qualité des chambres et des repas
 
 > LDB 66 l.5 : « Les chambres et les repas de piètre qualité coûtent la moitié des prix listés, et ceux de grande qualité coûtent le double des prix listés. Consommer des aliments et des boissons de piètre qualité comporte un risque de 10 % d'exposition à la *Courante galopante* (voir page 186). »

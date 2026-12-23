@@ -108,6 +108,13 @@ function ficheHtml(cle, e, edition, { lien, vf, titreDe }) {
   ].join('')
 }
 
+/** Le texte d'une rangée sans le titre par lequel il commence : « Voleurs ! : les Personnages… ». PURE. */
+export function sansSonTitre(html, titre) {
+  const mots = echappe(titre).replace(/[\s!?.:]+$/, '').split(/\s+/).map((m) => m.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/['’]/g, "['’]")).join('\\s+')
+  const lu = new RegExp(`^(<p>|<div class="li">)(<b>)?(?:«\\s*)?${mots}(?:\\s*[!?])?(?:\\s*»)?(</b>)?\\s*(?:[.:—]|(?<=[!?]))(</b>)?\\s*(\\S.*)$`, 'isu').exec(html)
+  if (!lu || Boolean(lu[2]) !== Boolean(lu[3] ?? lu[4])) return html
+  return `${lu[1]}${lu[5][0].toUpperCase()}${lu[5].slice(1)}`
+}
 const plat = (t) => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
 
 /** Les entrées d'une catégorie qui valent sous une édition : le livre de base de l'autre édition cède à son jumeau, ou se tait en 4e. */
@@ -140,7 +147,9 @@ export function familiesDuCatalogue(compendium, declaration, traduites = {}) {
     const nom = nomDe(cle, e, edition)
     const corps = ficheHtml(cle, { ...e, meta: (e.meta ?? []).filter((m) => m.label !== 'Jet' || !e.desc) }, edition, { lien, vf, titreDe: titreDeRangee })
     if (!corps) return [e.sub ?? '', phrase(nom)]
-    return [e.sub ?? '', `${plat(corps).includes(plat(nom).slice(0, 40)) ? '' : `<b>${phrase(nom)}</b>`}${corps}`]
+    const dit = plat(corps.replace(/<[^>]*>/g, '')).trim()
+    if (dit === plat(nom).trim() || (nom.length > 40 && dit.includes(plat(nom).slice(0, 40)))) return [e.sub ?? '', corps]
+    return [e.sub ?? '', `<b>${phrase(nom)}</b>${sansSonTitre(corps, nom)}`]
   }
 
   const tables = {

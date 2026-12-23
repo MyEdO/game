@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import SOMMAIRE from './sommaire.json' with { type: 'json' }
 import { chapitresDe, pageDuGuide, passagesDe } from './construire.mjs'
-import { familiesDuCatalogue } from './catalogue.mjs'
+import { familiesDuCatalogue, sansSonTitre } from './catalogue.mjs'
 import { blocsDeRegle, pourHumain, sectionsDe, sectionsDeLAtlas } from './fiches.mjs'
 import { jetDe, tableATirer } from './html.mjs'
 import { blocsDuSujet, chapitreDe } from './regles.mjs'
@@ -151,4 +151,10 @@ test('en 5e, la version de la 5e remplace l’entrée, et une Race se lit sans n
   assert.match(lues[1][5], /Destin/)
   assert.doesNotMatch(lues[1][6], /Destin/)
   assert.doesNotMatch(lues[0][5], /plus tard/)
+})
+
+test('une rangée de table ne redit pas son titre', () => {
+  assert.equal(sansSonTitre('<p>Voleurs ! : les Personnages perdent un bien.</p>', 'Voleurs !'), '<p>Les Personnages perdent un bien.</p>')
+  assert.equal(sansSonTitre('<p><b>Morr</b> — Mort, Rêves.</p>', 'Morr'), '<p>Mort, Rêves.</p>')
+  assert.equal(sansSonTitre('<p>Tempête sur le port.</p>', 'Tempête'), '<p>Tempête sur le port.</p>')
 })

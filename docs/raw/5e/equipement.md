@@ -27,6 +27,7 @@ Le jeu n'a pas de MJ (AGENTS.md, règle 7) : chaque endroit où le texte s'en re
 - [QUICK ARMOUR — trois bandes cumulées](#quick-armour--trois-bandes-cumulées)
 - [Armour and Size — Encumbrance et prix par cran de Taille](#armour-and-size--encumbrance-et-prix-par-cran-de-taille)
 - [TRAPPINGS — tables de prix des possessions](#trappings--tables-de-prix-des-possessions)
+- [Food, Drink, and Lodging — manger et dormir](#food-drink-and-lodging--manger-et-dormir)
 - [Reading Lens, prothèses et objets magiques — règles d'objet](#reading-lens-prothèses-et-objets-magiques--règles-dobjet)
 
 ---
@@ -91,6 +92,33 @@ Un objet **porté** (armure, vêtements) voit son Encumbrance **réduite de 1**,
 ---
 
 ## Overburdened — paliers de pénalité
+
+### Règle
+
+#### La route › Voyager trop chargé
+
+**Ta limite.** Bonus de Force + Bonus d'Endurance, en Points d'Encombrement. (CRB 085 l.5)
+
+| Ta charge | Mouvement | Agilité | À la fin de la journée |
+|---|---|---|---|
+| Jusqu'à ta limite | normal | normale | rien |
+| Jusqu'au double | −1, au moins 3 | −10 | 1 État Exténué |
+| Jusqu'au triple | −2, au moins 2 | −20, au moins 10 | 2 États Exténué |
+| Au-delà | tu ne bouges plus | – | – |
+
+(CRB 085 l.38-43, CRB 085 l.51)
+
+- **Au-delà de ta limite** : Désavantage aux Tests de Résistance contre l'État Exténué. (CRB 085 l.34)
+- **Pour perdre ces États** : un long repos. (CRB 085 l.51)
+- **Pour retrouver Mouvement et Agilité** : pose de l'équipement. (CRB 085 l.47)
+
+**Ce que tu portes sur toi.** Armure et vêtements comptent 1 Enc de moins. 200 pièces font 1 Enc. (CRB 085 l.30, CRB 085 l.18)
+
+**Un objet de 4 Enc ou plus.** Un seul à la fois, à deux mains le plus souvent. (CRB 085 l.22)
+
+**Une bête ou un véhicule.** Sa fiche dit ce qu'il porte. Un passager humain compte environ 10 Enc. (CRB 085 l.26)
+
+### Preuves
 
 Dépasser sa capacité (`CRB 085 l.5`) rend **Overburdened** : ralenti et sujet à la fatigue (`CRB 085 l.34`). Trois règles dans le même paragraphe :
 
@@ -266,6 +294,39 @@ Montures et véhicules : le prix des animaux de monte du CRB (`CRB 094 l.15-24`)
 > « Animals are used at all levels of society in the Empire. See **Chapter 12: Bestiary** for sample animal profiles. Like **Packs and Containers** (see page 308), all vehicles have an entry for the number of Encumbrance Points they can carry (Carries). » — `CRB 094 l.5`
 
 **Implémente :** [État calculé](../implemente.generated.md#5eequipementtrappings-tables-de-prix-des-possessions)
+
+## Food, Drink, and Lodging — manger et dormir
+
+### Règle
+
+#### La route › Manger et dormir à l'auberge
+
+| À payer | Prix |
+|---|---|
+| Repas d'auberge | 1 pistole |
+| Lit en chambre commune, la nuit ; gare aux voleurs | 10 sous |
+| Chambre privée pour 2, la nuit | 10 pistoles |
+| Chambre privée pour 4, la nuit | 20 pistoles |
+| Écurie, la nuit | 10 sous |
+| Courses pour une journée, 1 Enc | 10 sous |
+| Vivres pour 1 jour, 0 Enc | 2 pistoles |
+
+(CRB 090 l.9-22, CRB 090 l.28, CRB 090 l.30)
+
+- **De piètre qualité** : moitié prix, et 10 % de risque d'attraper la Courante galopante avec un repas ou une boisson. (CRB 090 l.5)
+- **De grande qualité** : le double. (CRB 090 l.5)
+
+### Preuves
+
+> « Poor quality room and board costs half the listed price, and fine quality costs double the listed price. Consuming poor quality food or drink comes with a 10% risk of exposure to the Galloping Trots (see page 180). » — `CRB 090 l.5`
+
+> « **Room, Common:** Guests sleeping in common rooms should be wary of thieves. » — `CRB 090 l.28`
+
+> « **Room, Inn:** Accommodates 2 guests. Large rooms cost double the price and accommodate 4 guests. » — `CRB 090 l.30`
+
+Table FOOD, DRINK, AND LODGING : `CRB 090 l.7-22`.
+
+---
 
 ## Reading Lens, prothèses et objets magiques — règles d'objet
 

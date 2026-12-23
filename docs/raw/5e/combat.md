@@ -34,7 +34,8 @@ Cette fiche couvre, en entier, les cinq chapitres de combat du livre de base 5e 
 - [Advantage and Disadvantage in combat — inventaire des sources](#advantage-and-disadvantage-in-combat--inventaire-des-sources)
 - [Leadership in Combat — ordres, ralliement et transfert de Momentum](#leadership-in-combat--ordres-ralliement-et-transfert-de-momentum)
 - [Intimidate in Combat — l'intimidation](#intimidate-in-combat--lintimidation)
-- [Non-Combat Damage — Falling, Drowning, Exposure, Thirst and Starvation](#non-combat-damage--falling-drowning-exposure-thirst-and-starvation)
+- [Non-Combat Damage — Falling, Drowning](#non-combat-damage--falling-drowning)
+- [Exposure, Thirst and Starvation — exposition, soif et faim](#exposure-thirst-and-starvation--exposition-soif-et-faim)
 
 ---
 
@@ -683,7 +684,9 @@ Le double hors combat (Critical Success, Fumble, bascule à ±5 SL) est porté p
 | 9 | Cheville tordue : −1 SL quand on se sert d'une jambe, tirée au hasard, pendant 1d10 Rounds. Cela compte comme une Critical Wound. |
 | 10 | On touche un allié à portée, tiré au hasard ; le dé des unités du jet donne le SL du coup. Si aucun allié ne peut être touché, on se frappe au visage : 1 *Stunned*. |
 
-> « | d10 | Result |
+> Verbatim (`CRB 036 l.82-92`) :
+>
+> | d10 | Result |
 > |------|--------|
 > | 1–2 | You catch a part of your anatomy (we recommend you play this for laughs) — lose 1 Wound, ignoring Toughness Bonus or Armour Points. |
 > | 3–4 | Your melee weapon jars badly, or ranged weapon malfunctions or slightly breaks — your weapon suffers 1 Damage. Next Round, you will act last regardless of Combat Initiative order, Talents, or special rules as you recover (see page 161). |
@@ -691,7 +694,7 @@ Le double hors combat (Critical Success, Fumble, bascule à ±5 SL) est porté p
 > | 7 | You stumble badly, finding it hard to right yourself. Lose your next Move. |
 > | 8 | You mishandle your weapon, or you drop your ammunition. Miss your next Action. |
 > | 9 | You overextend yourself or stumble and twist your ankle. Suffer -1 SL when using one of your legs (randomly determined) for 1d10 Rounds. This counts as a Critical Wound. |
-> | 10 | You completely mess up, hitting 1 random ally in range using your rolled units die to determine the SL of the hit. If that is not possible, you somehow hit yourself in the face and gain a Stunned Condition (see page 186). | » — `CRB 036 l.82-92`
+> | 10 | You completely mess up, hitting 1 random ally in range using your rolled units die to determine the SL of the hit. If that is not possible, you somehow hit yourself in the face and gain a Stunned Condition (see page 186). |
 
 L'entrée 3–4 endommage l'arme (topic DAMAGING WEAPONS AND ARMOUR) ; l'entrée 9 compte comme une Critical Wound (aire `traumatisme`) ; l'entrée 10 inflige *Stunned* (aire `etats`, `CRB 042 l.113-119`).
 
@@ -710,10 +713,12 @@ Avec une arme **Blackpowder, Engineering ou Explosive**, un jet de **99 ou 00** 
 | 1–8 | Le coup ne part pas : une arme à feu doit être rechargée, un explosif est inutilisable. |
 | 9–10 | Catastrophe : l'arme explose et inflige tous ses Damage au bras principal du tireur, à +0 SL. |
 
-> « | d10  | Result |
+> Verbatim (`CRB 036 l.108-113`) :
+>
+> | d10  | Result |
 > |------|--------|
 > | 1–8  | The weapon fails to fire. If a gun, it must be reloaded. If an explosive, it is a dud. |
-> | 9–10 | Catastrophe! The weapon explodes, dealing full Damage to your primary arm with +0 SL for the hit. | » — `CRB 036 l.108-113`
+> | 9–10 | Catastrophe! The weapon explodes, dealing full Damage to your primary arm with +0 SL for the hit. |
 
 Constat : la table est imprimée dans la source sous l'intitulé **Ranged Combat** (`CRB 036 l.104-106`), entre la phrase d'introduction et ses puces ; elle se rattache par son nom à **Misfires!** (`CRB 036 l.102`). Donnée : `src/data/oups.json › incidentDeTir`, variante du cœur 5e.
 
@@ -972,13 +977,15 @@ Les Combat Tests sont **en général Challenging (+0 SL)** ; les circonstances p
 | Une Action passée à viser cette cible au Turn précédent : +1 SL | Brouillard ou faible lumière : −1 SL ; pluie et vent : −2 SL ; temps extrême ou noir complet : −3 SL |
 | | Tireur qui s'est déplacé avant de tirer : −1 SL |
 
-> « | Positive Modifiers | Negative Modifiers |
+> Verbatim (`CRB 036 l.153-161`) :
+>
+> | Positive Modifiers | Negative Modifiers |
 > |---|---|
 > | Size is larger than you (+1 SL) or Monstrous (+2 SL) | Target is smaller than you (-1 SL), see Size (page 360) |
 > | Range is Short (+1 SL) or Point Blank (+2 SL) | Range is Long (-1 SL), or Extreme (-2 SL) |
 > | Target is Surprised (+1 SL) | Target is in cover or Prone (-1 SL) |
 > | You spent an Action last Turn aiming at the target (+1 SL) | Fog or poor lighting (-1 SL), rain and wind (-2 SL) or extreme weather or pitch blackness (-3 SL) |
-> | | Attacker moved before firing (-1 SL) | » — `CRB 036 l.153-161`
+> | | Attacker moved before firing (-1 SL) |
 
 Les bandes de portée : Point Blank = 4 yards, Short = Range ÷ 2, Long = Range × 2, Extreme = Range × 3 (`CRB 086 l.120-128`, aire `equipement`).
 
@@ -992,13 +999,15 @@ Les bandes de portée : Point Blank = 4 yards, Short = Range ÷ 2, Long = Range 
 | Cible *Entangled* : +1 SL | Arme dans la main secondaire : −2 SL |
 | | Défenseur en hauteur : −1 SL |
 
-> « | Positive Modifiers | Negative Modifiers |
+> Verbatim (`CRB 036 l.163-171`) :
+>
+> | Positive Modifiers | Negative Modifiers |
 > |---|---|
 > | Target is outnumbered (+1 SL) or surrounded (+2 SL) | Attacker is in mud, water, or difficult terrain (-1 SL) |
 > | Target is Surprised (+1 SL) | Attacker is in an enclosed space with a weapon of Average (-1 SL) or greater (-2 SL) reach. |
 > | Attacker has high ground (+1 SL) | Attacker is Prone (-1 SL) |
 > | Target is Entangled (+1 SL) | Attacker's weapon is in the off-hand (-2 SL) |
-> | | Defender has high ground (-1 SL) | » — `CRB 036 l.163-171`
+> | | Defender has high ground (-1 SL) |
 
 ### Aimed Shots
 
@@ -1637,7 +1646,7 @@ La mécanique (inversion des chiffres, annulation mutuelle, sources surnumérair
 | Monture **sans *Trained (War)*** | Disadvantage | tout Test qui implique la monture | `CRB 036 l.242`, `CRB 032 l.55` |
 | **Monté** sans *Trick Rider* | Disadvantage | Dodge Tests | `CRB 036 l.244` |
 
-**Hors des attaques** (Non-Combat Damage) : Exposure au froid et à la chaleur, soif et faim infligent Disadvantage à des familles de Tests (`CRB 037 l.57`, `CRB 037 l.59`, `CRB 037 l.65`, `CRB 037 l.67`) — topic [Non-Combat Damage](#non-combat-damage--falling-drowning-exposure-thirst-and-starvation).
+**Hors des attaques** (Non-Combat Damage) : Exposure au froid et à la chaleur, soif et faim infligent Disadvantage à des familles de Tests (`CRB 037 l.57`, `CRB 037 l.59`, `CRB 037 l.65`, `CRB 037 l.67`) — topic [Exposure, Thirst and Starvation](#exposure-thirst-and-starvation--exposition-soif-et-faim).
 
 **Autres sources qui touchent un Test de combat** :
 
@@ -1751,7 +1760,25 @@ Ralliement et transfert sont des Free Actions. Leur nombre par Round n'a pas de 
 
 ---
 
-## Non-Combat Damage — Falling, Drowning, Exposure, Thirst and Starvation
+## Non-Combat Damage — Falling, Drowning
+
+### Règle
+
+#### Quand ça tourne mal › Tomber
+
+**Dégâts.** 3 par mètre − Bonus d'Endurance. L'armure ne protège pas. (CRB 037 l.45)
+
+**Si tu perds plus de Blessures que ton Bonus d'Endurance.** Test de Résistance (+0 DR). Raté : À Terre et une Blessure Critique à la jambe. Sur un Échec Stupéfiant, une deuxième, tirée au hasard. (CRB 037 l.45)
+
+#### Quand ça tourne mal › Se noyer ou étouffer
+
+**Si tu t'y es préparé.** Tu retiens ton souffle 10 secondes par point de Bonus d'Endurance. (CRB 037 l.49)
+
+**Si tu es pris de court.** Tu étouffes tout de suite. (CRB 037 l.49)
+
+**À chaque Round sans air.** Tu perds 1 Blessure. À 0, tu es Inconscient, et tu meurs après ton Bonus d'Endurance en Rounds. (CRB 037 l.51)
+
+### Preuves
 
 Le chapitre `037` se clôt sur les autres façons courantes de subir des dégâts en jeu (`CRB 037 l.41`).
 
@@ -1764,6 +1791,69 @@ Le Talent *Catfall* fait de toute chute de son porteur une chute délibérée : 
 ### Drowning and Suffocation — noyade et asphyxie
 
 Préparé, on retient son souffle **Toughness Bonus × 10 secondes** sans Test ; ensuite on peut commencer à suffoquer ou se noyer. **Pris au dépourvu**, on suffoque **immédiatement** (`CRB 037 l.49`). **Chaque Round** d'asphyxie fait perdre **1 Wound** ; à **0 Wounds**, on reçoit **immédiatement la Condition *Unconscious***, puis l'on meurt d'asphyxie ou de noyade en **Toughness Bonus Rounds** (`CRB 037 l.51` ; mort : aire `traumatisme`).
+
+**Sources RAW** :
+- `CRB 037 l.41` — **Non-Combat Damage** : autres sources courantes de dégâts
+- `CRB 037 l.45` — **Falling** : 3 Damage/yard – TB sans armure ; Wounds perdues > TB → Challenging (+0 SL) Endurance ; échec → *Prone* et Critical Wound à la jambe ; Astounding Failure → Critical Wound aléatoire en plus ; Jumping Down
+- `CRB 037 l.49-51` — **Drowning and Suffocation** : TB × 10 secondes préparé ; 1 Wound par Round ; 0 Wounds → *Unconscious*, mort en TB Rounds
+- `CRB 032 l.41-43`, `CRB 032 l.63` — Jumping Down, accident de véhicule (aire `deplacement`)
+
+> « When you fall, you suffer 3 Damage for each yard, reduced by your Toughness Bonus, but not any Armour you may be wearing. If you lose more Wounds than your Toughness Bonus, make a **Challenging (+0 SL) Endurance** Test. If you fail, you fall *Prone* and suffer an immediate Critical Wound to your Leg. If the result is an Astounding Failure, take an additional Critical Wound to a random location as well. If you are intentionally jumping down rather than falling, you may mitigate the Damage (see **Jumping Down** page 157). » — `CRB 037 l.45`
+
+> « If prepared, you can hold your breath for Toughness Bonus x 10 seconds without a Test. After that, you may start to suffocate or drown. If you are unprepared and suddenly deprived of air, you will start to suffocate immediately. » — `CRB 037 l.49`
+
+> « Each Round you are being suffocated, you lose 1 Wound. Should you reach 0 Wounds, you immediately receive the *Unconscious* Condition. After that, you will die of suffocation or drowning in Toughness Bonus Rounds. » — `CRB 037 l.51`
+
+**Voir aussi** :
+
+- [ATTACKING — les quatre étapes de l'attaque](#attacking--les-quatre-étapes-de-lattaque) — Apply Damage, Critical Wound à l'excédent
+- [Advantage and Disadvantage in combat — inventaire des sources](#advantage-and-disadvantage-in-combat--inventaire-des-sources)
+- [Critical Wounds — les deux voies et la perte de Wounds additionnelle](traumatisme.md#critical-wounds--les-deux-voies-et-la-perte-de-wounds-additionnelle), [Death — mourir de ses blessures et Sudden Death](traumatisme.md#death--mourir-de-ses-blessures-et-sudden-death), [CHARACTERISTIC LOSS et HEALING TIMES AND DOWNTIME — encadrés](traumatisme.md#characteristic-loss-et-healing-times-and-downtime--encadrés) (`CRB 038`)
+- [Prone — à terre](etats.md#prone--à-terre), [Unconscious — inconscient, Helpless et réveil](etats.md#unconscious--inconscient-helpless-et-réveil), [Fatigued — fatigué : -1 SL et repos](etats.md#fatigued--fatigué---1-sl-et-repos) (`CRB 042`)
+- [Jumping Down — chute volontaire](deplacement.md#jumping-down--chute-volontaire) (`CRB 032`) ; véhicules : aire `deplacement`, #6977
+
+**Implémente :** _(généré — `npm run raw:implemente`)_
+
+---
+
+## Exposure, Thirst and Starvation — exposition, soif et faim
+
+### Règle
+
+#### Dormir dehors › Froid et chaleur
+
+**Test de Résistance toutes les 4 heures** dans le gel, un désert brûlant ou une tempête. Toutes les 2 heures si les conditions sont extrêmes. (CRB 037 l.55)
+
+| Échec | Froid | Chaleur |
+|---|---|---|
+| Premier | Désavantage aux Tests de Capacité de Tir, d'Agilité et de Dextérité | Désavantage aux Tests d'Intelligence et de Force Mentale, 1 État Exténué |
+| Deuxième | Désavantage à tous les Tests | Désavantage à tous les Tests, 1 État Exténué |
+| Les suivants | 1d10 Dégâts sans compter l'armure | 1d10 Dégâts sans compter l'armure |
+
+(CRB 037 l.57, CRB 037 l.59)
+
+**À 0 Blessure.** Pas de Blessure Critique, mais tu es Inconscient, et tu meurs après ton Bonus d'Endurance en heures si personne ne te réchauffe, ou ne te rafraîchit. (CRB 037 l.57, CRB 037 l.59)
+
+- **+2 DR contre le froid** : tu te reposes dans un sac de couchage. (CRB 100 l.46)
+- **Une pénalité contre le froid** : tu n'as pas de bon manteau. Le livre ne la chiffre pas. (CRB 089 l.39)
+- **+1 DR contre la chaleur** : tu as retiré toute ton armure. (CRB 037 l.59)
+
+#### Dormir dehors › Faim et soif
+
+| | Sans eau | Sans nourriture |
+|---|---|---|
+| Test de Résistance | chaque jour | tous les 2 jours |
+| Premier échec | Désavantage aux Tests d'Intelligence, de Force Mentale et de Sociabilité | Désavantage aux Tests de Force et d'Endurance |
+| Les suivants | Désavantage à tous les Tests, et 1d10 Dégâts sans compter l'armure | Désavantage à tous les Tests, et 1d10 Dégâts sans compter l'armure |
+| À 0 Blessure | Pas de Blessure Critique. Ton Mouvement tombe à 1, et tu meurs après ton Bonus d'Endurance en jours si tu ne bois pas | Pas de Blessure Critique. Tu perds 1d10 en Endurance, pour toujours |
+
+(CRB 037 l.65, CRB 037 l.67)
+
+- **−1 DR de plus** à chaque nouveau Test. (CRB 037 l.63)
+
+**Sans boire ni manger.** Tu ne récupères ni Blessures ni État Exténué par le repos. (CRB 037 l.63)
+
+### Preuves
 
 ### Exposure — l'exposition
 
@@ -1803,21 +1893,11 @@ La règle du froid renvoie aux Trappings — « Certain Trappings may provide bo
 `CRB 037 l.63` interdit la guérison naturelle aux personnages « without food and water » ; le livre ne précise pas si l'absence d'**un seul** des deux suffit. Silence RAW, non tranché ici.
 
 **Sources RAW** :
-- `CRB 037 l.41` — **Non-Combat Damage** : autres sources courantes de dégâts
-- `CRB 037 l.45` — **Falling** : 3 Damage/yard – TB sans armure ; Wounds perdues > TB → Challenging (+0 SL) Endurance ; échec → *Prone* et Critical Wound à la jambe ; Astounding Failure → Critical Wound aléatoire en plus ; Jumping Down
-- `CRB 037 l.49-51` — **Drowning and Suffocation** : TB × 10 secondes préparé ; 1 Wound par Round ; 0 Wounds → *Unconscious*, mort en TB Rounds
 - `CRB 037 l.55-59` — **Exposure** : Test toutes les 4 h (2 h en extrême) ; Cold et Heat
 - `CRB 089 l.39`, `CRB 100 l.46` — Coat et Bedroll contre le froid, aire `equipement`
 - `CRB 037 l.63-67` — **Thirst and Starvation** : –1 SL cumulatif, pas de guérison naturelle ; Water et Food
-- `CRB 032 l.41-43`, `CRB 032 l.63` — Jumping Down, accident de véhicule (aire `deplacement`)
 - `CRB 038 l.208` — **CHARACTERISTIC LOSS** (aire `traumatisme`)
 - `CRB 089 l.39` — **Coat** : pénalités sans manteau contre le froid, non chiffrées (aire `equipement`)
-
-> « When you fall, you suffer 3 Damage for each yard, reduced by your Toughness Bonus, but not any Armour you may be wearing. If you lose more Wounds than your Toughness Bonus, make a **Challenging (+0 SL) Endurance** Test. If you fail, you fall *Prone* and suffer an immediate Critical Wound to your Leg. If the result is an Astounding Failure, take an additional Critical Wound to a random location as well. If you are intentionally jumping down rather than falling, you may mitigate the Damage (see **Jumping Down** page 157). » — `CRB 037 l.45`
-
-> « If prepared, you can hold your breath for Toughness Bonus x 10 seconds without a Test. After that, you may start to suffocate or drown. If you are unprepared and suddenly deprived of air, you will start to suffocate immediately. » — `CRB 037 l.49`
-
-> « Each Round you are being suffocated, you lose 1 Wound. Should you reach 0 Wounds, you immediately receive the *Unconscious* Condition. After that, you will die of suffocation or drowning in Toughness Bonus Rounds. » — `CRB 037 l.51`
 
 > « Every 4 hours spent in a difficult environment — such as subzero temperatures, a hot desert, or a howling storm — requires you to take an Endurance Test. Extreme environments require a Test every 2 hours. » — `CRB 037 l.55`
 
@@ -1833,11 +1913,8 @@ La règle du froid renvoie aux Trappings — « Certain Trappings may provide bo
 
 **Voir aussi** :
 
-- [ATTACKING — les quatre étapes de l'attaque](#attacking--les-quatre-étapes-de-lattaque) — Apply Damage, Critical Wound à l'excédent
-- [Advantage and Disadvantage in combat — inventaire des sources](#advantage-and-disadvantage-in-combat--inventaire-des-sources)
 - [Critical Wounds — les deux voies et la perte de Wounds additionnelle](traumatisme.md#critical-wounds--les-deux-voies-et-la-perte-de-wounds-additionnelle), [Death — mourir de ses blessures et Sudden Death](traumatisme.md#death--mourir-de-ses-blessures-et-sudden-death), [CHARACTERISTIC LOSS et HEALING TIMES AND DOWNTIME — encadrés](traumatisme.md#characteristic-loss-et-healing-times-and-downtime--encadrés) (`CRB 038`)
 - [Prone — à terre](etats.md#prone--à-terre), [Unconscious — inconscient, Helpless et réveil](etats.md#unconscious--inconscient-helpless-et-réveil), [Fatigued — fatigué : -1 SL et repos](etats.md#fatigued--fatigué---1-sl-et-repos) (`CRB 042`)
-- [Jumping Down — chute volontaire](deplacement.md#jumping-down--chute-volontaire) (`CRB 032`) ; véhicules : aire `deplacement`, #6977
 - fiche [`equipement`](equipement.md) — **Coat** (`CRB 089 l.39`)
 
 **Implémente :** [État calculé](../implemente.generated.md#5ecombatsilence-raw-without-food-and-water)

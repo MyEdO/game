@@ -21,10 +21,13 @@
 - [Voyage à pied : vitesse, durée, marche forcée](#voyage-à-pied)
 - [Forêts du Reikland (couleur locale) : les essences](#forêts-du-reikland-couleur-locale)
 - [Transports payants : Diligence, Barge, Fiacre, Ferry](#transports-payants)
+- [Monter et conduire](#monter-et-conduire)
 - [Montures : allures, endurance, incidents, sellerie](#montures)
 - [Véhicules tirés : conduite, incidents, tableau](#véhicules)
 - [Dégâts infligés aux véhicules (EDOC)](#dégâts-infligés-aux-véhicules-edoc)
 - [Encombrement et fatigue de voyage](#encombrement-et-fatigue-de-voyage)
+- [Se repérer, camper et trouver à manger](#se-repérer-camper-et-trouver-à-manger)
+- [Nager](#nager)
 - [Péripéties de voyage (LdB)](#péripéties-ldb)
 - [Système par Étapes (EDOC — optionnel)](#système-par-étapes-edoc--optionnel)
 - [Poursuites](#poursuites)
@@ -111,6 +114,18 @@ Ces règles s'appliquent en et hors combat.
 
 ## Voyage à pied
 
+### Règle
+
+#### La route › Distance par jour
+
+**Ta vitesse.** Le Mouvement du plus lent du groupe, en kilomètres à l'heure. (LDB 51 l.193)
+
+**Ta journée.** 6 heures de route, pauses comprises. Avec un Mouvement de 4, cela fait 24 km. (LDB 51 l.195)
+
+**Aller plus vite ou plus loin.** Test de Résistance. Raté : 1 État Exténué, 2 si tu es trop chargé. (LDB 51 l.195)
+
+### Preuves
+
 ### Vitesse
 
 **Source :** LDB 51 l.192-193
@@ -181,6 +196,45 @@ Ces règles s'appliquent en et hors combat.
 
 ## Transports payants
 
+### Règle
+
+#### La route › Diligence et bateau
+
+| Transport | Vitesse | Prix |
+|---|---|---|
+| Diligence, à l'intérieur | 6 km/h | 2 sous par km |
+| Diligence, à l'extérieur | 6 km/h | 1 sou par km |
+| Barge, en cabine | 8 km/h | 5 sous par km |
+| Barge, sur le pont | 8 km/h | 2 sous par km |
+| Fiacre | 6 km/h | 3 sous par quartier |
+| Ferry | 4 km/h | 1 sou par 20 mètres |
+
+(LDB 51 l.180-189)
+
+- **Plus rapide** : +1 km/h, et le prix double. (LDB 51 l.178)
+- **Plus lent** : −1 km/h, et moitié prix. (LDB 51 l.178)
+- **En première classe** : dix fois le prix, ou plus. (LDB 51 l.174)
+
+**Repas, lit et fourrage.** À payer en plus. Pour un long trajet, la diligence et le bateau de voyageurs les comptent dans un forfait. Sur certains bateaux, on dort à bord. (LDB 51 l.170)
+
+**Barge.** Le prix se négocie avec le capitaine. Il baisse beaucoup, parfois jusqu'à rien, si tu travailles à bord et connais le métier. (LDB 51 l.172)
+
+**Arrêts d'une barge.** Seulement dans les villes principales. Ailleurs, il faut convaincre ou soudoyer l'équipage, ou monter sur un cargo. (LDB 51 l.166)
+
+**Courant.** Jusqu'à 30 % plus vite vers l'aval, jusqu'à 30 % moins vite vers l'amont. (LDB 51 l.197)
+
+#### La route › Auberges
+
+**Auberges relais.** Le long des routes principales, souvent une tous les 50 km : une journée à pied par beau temps, une demi-journée à cheval ou en diligence. (EDOC 06 l.65)
+
+#### La route › Péages
+
+**Où.** Sur les routes principales, tous les 30 à 60 km, là où l'on ne peut pas les contourner : pont, gué, défilé. (EDOC 10 l.30)
+
+**Prix.** 1 à 4 sous par jambe qui passe. Bien plus pour un grand pont ou une écluse, souvent moins sur une route très fréquentée. (EDOC 10 l.32)
+
+### Preuves
+
 ### Table des Coûts de Trajet
 
 **Source :** LDB 51 l.177-190 (verbatim)
@@ -229,9 +283,171 @@ Express, L'Express impérial (Nuln), Diligences du Tunnel (Talabheim).
 
 ---
 
+### Auberges relais et péages
+
+**Source :** EDOC 06 l.65 ; EDOC 10 l.30, l.32
+
+> « Elles sont souvent espacées de cinquante kilomètres, ce qui représente environ une demi-journée de voyage en diligence ou à cheval, ou, pour les plus courageux, une journée complète de voyage à pied par temps raisonnable. »
+
+> « On les trouve généralement tous les 30 à 60 kilomètres, et leur emplacement est choisi pour que les voyageurs ne puissent pas les éviter facilement : sur les ponts ou les chaussées, à proximité des gués, au bout d'un défilé étroit et rocheux, etc. »
+
+> « Le coût d'un péage est généralement de 1 à 4 sous de cuivre par jambe qui traverse, mais peut être beaucoup plus élevé le long des merveilles d'ingénierie, ponts, écluses et autres, disséminées dans l'Empire. »
+
+## Monter et conduire
+
+### Règle
+
+#### En selle › Quand faire un Test
+
+**Aucun Test** pour avancer si tu as Chevaucher pour cet animal. (LDB 09 l.112)
+
+**Test de Chevaucher** pour une course, un terrain dangereux ou un dressage. Aussi pour courir ou sauter, à la place d'Athlétisme, avec le Mouvement de la monture. (LDB 09 l.112, LDB 09 l.114)
+
+**Long trajet pressé.** Le MJ peut demander un Test étendu de Chevaucher : plus la route est longue, plus il faut de DR, et le nombre de Tests dit le temps mis. (LDB 09 l.114)
+
+#### Conduire › Quand faire un Test pour conduire
+
+**Aucun Test** par temps et sur route normaux si tu as Conduite d'attelage. Sans elle, même une manœuvre simple peut en demander un. (LDB 09 l.140)
+
+**Test de Conduite d'attelage** sur une mauvaise route ou par mauvais temps. (LDB 09 l.140)
+
+#### Conduire › Échec Stupéfiant du conducteur
+
+| 1d10 | Ce qui arrive |
+|---|---|
+| 1–2 | Harnais cassé. Un cheval se libère, et le véhicule ralentit d'autant. |
+| 3–5 | Cahots. Chaque passager perd 1 Blessure, et la marchandise fragile peut s'abîmer. |
+| 6–8 | Roue brisée. Test de Conduite d'attelage à chaque Round pour éviter l'accident. Sur deux roues, l'accident est certain. |
+| 9–10 | Essieu cassé. Le véhicule devient incontrôlable et a un accident. |
+
+(LDB 09 l.142-147) <!-- id: panne-ldb -->
+
+**Accident.** 2d10 Dégâts à chaque occupant, réduits par le Bonus d'Endurance et l'armure. Rien, en général, si le véhicule roulait doucement. (LDB 09 l.149) <!-- id: accident-ldb -->
+
+#### Conduire › Réparer un véhicule
+
+**Le remettre en état.** Il faut un Métier adapté, comme Charpentier ou Charron. (LDB 09 l.152)
+
+**Une roue de secours.** N'importe qui la pose, avec un Test de Conduite d'attelage. (LDB 09 l.152)
+
+#### Prix et charge › Animaux et véhicules
+
+| À vendre | Prix | Porte | Disponibilité |
+|---|---|---|---|
+| Mule | 5 CO | 14 Enc | Commune |
+| Poney | 10 CO | 14 Enc | Commune |
+| Cheval de trait | 4 CO | 20 Enc | Commune |
+| Cheval de selle | 15 CO | 16 Enc | Commune |
+| Cheval de guerre léger | 70 CO | 18 Enc | Commune |
+| Destrier | 230 CO | 20 Enc | Limitée |
+| Selle et harnais, 4 Enc | 6 CO | | Commune |
+| Charrette, un conducteur et une bête | 20 CO | 25 Enc | Commune |
+| Chariot, un conducteur et deux chevaux | 75 CO | 30 Enc | Commune |
+| Diligence | 150 CO | 80 Enc | Rare |
+| Chien de chasse | 2 CO | | Rare |
+| Pigeon voyageur, 1 Enc | 3 pistoles | | Limitée |
+| Poulet, 1 Enc | 5 sous | | Commune |
+
+(LDB 70 l.7-27, LDB 70 l.33, LDB 70 l.35)
+
+Liste : Montures et véhicules
+
+### Preuves
+
+> « C'est la façon dont vous maîtrisez le fait de chevaucher un groupe particulier d'animaux ; Chevaucher (Cheval), par exemple, vous permettra de monter des chevaux, des mules, des ânes et autres animaux similaires. Vous aurez besoin de faire un Test uniquement lorsque vous voudrez effectuer quelque chose d'inhabituel, comme une course, du dressage, traverser un terrain dangereux ou charger en combat. Autrement, si vous possédez la Compétence, vous êtes considéré comme capable de chevaucher sans avoir besoin de Test. » — `LDB 09 l.112`
+
+> « Si vous êtes monté sur un destrier, vous vous déplacez en utilisant les statistiques de Mouvement du destrier ; si vous voulez courir, sauter, ou bondir, vous utilisez votre Compétence Chevaucher, et pas Athlétisme. Un Test de Chevaucher étendu peut être nécessaire si vous vous rendez quelque part, le DR cible dépendant de la longueur du voyage, et le nombre de Tests indiquant combien de temps vous mettez à arriver. Un Test de Chevaucher peut être modifié par les conditions environnementales et le tempérament de la monture. Pour plus d'information sur les montures, voir le **Chapitre 12 : Bestiaire** . » — `LDB 09 l.114`
+
+> « Dans des circonstances normales, si vous possédez la Compétence Conduite d'attelage, aucun Test n'est nécessaire. Si les conditions sont moins idéales – peut-être la route est-elle en mauvais état ou si la météo est détestable –, un Test de Conduite d'attelage est nécessaire. Si vous ne possédez pas la Compétence Conduite d'attelage, un Test sera peut-être nécessaire pour effectuer des manœuvres même basiques. Un Échec Stupéfiant à un Test de Conduite d'attelage signifie que quelque chose de grave s'est produit. Faites un lancer sur le tableau suivant : » — `LDB 09 l.140`
+
+> « **Accident :** Les occupants de véhicules Accidentés subissent généralement 2d10 Points de Blessure modifiées par le Bonus d'Endurance et les PA, sauf si le véhicule roulait doucement (déterminé par le MJ). Les véhicules Accidentés doivent être » — `LDB 09 l.149`
+
+Table des ennuis de conduite : `LDB 09 l.142-147`. Prix des animaux et des véhicules : `LDB 70 l.7-41`.
+
+---
+
 ## Montures
 
 **Source :** EDOC 07 (ch.4 Montures et véhicules)
+
+### Règle
+
+#### En selle › Allures
+
+**En voyage.** Multiplie le Mouvement de la bête par 1,5 au pas, 2,5 au trot et 3 au galop : c'est sa vitesse en km/h. Compte d'abord les malus de charge. (EDOC 07 l.140)
+
+| Au combat, en mètres | Mouvement | Pas | Trot | Galop |
+|---|---|---|---|---|
+| Chien | 4 | 8 | non | 24 |
+| Poney, âne ou mule | 4 | 8 | non | 16 |
+| Cheval de trait | 5 | 10 | non | 20 |
+| Cheval de trait lourd | 4 | 8 | non | 16 |
+| Bœuf | 3 | 6 | non | 12 |
+| Cheval de monte | 7 | 14 | 21 | 42 |
+| Cheval de guerre | 7 | 14 | 21 | 42 |
+| Cheval de guerre lourd | 4 | 8 | 12 | 24 |
+
+(EDOC 07 l.119-130)
+
+#### En selle › Combien de temps elle tient
+
+- **Au pas** : 12 heures, puis son Bonus d'Endurance en heures après 1 heure de pause et de l'eau. (EDOC 07 l.142)
+- **Au trot** : son Bonus d'Endurance en heures. (EDOC 07 l.144)
+- **Au galop** : la moitié de son Bonus d'Endurance en heures. (EDOC 07 l.144)
+
+**Au-delà, à chaque heure.** Elle gagne 1 État Exténué et fait un Test de Résistance (+0). Raté : 1 État Exténué de plus, et un incident de monte. (EDOC 07 l.146)
+
+**Plus d'États Exténué que son Bonus d'Endurance.** Elle s'effondre, Sonnée et À Terre. Dernier Test de Résistance (+0), sans aucun modificateur : raté, elle meurt. (EDOC 07 l.146)
+
+#### En selle › Incidents de monte
+
+| 1d100 | Ce qui arrive |
+|---|---|
+| 01–40 | Sangle cassée. Test de Chevaucher (−10) ou tu tombes de 2 mètres. −20 à tes Tests de Chevaucher jusqu'à la réparation. |
+| 41–85 | Fer perdu. Test de Chevaucher (−10) ou tu tombes de 2 mètres. La bête va au pas jusqu'au maréchal-ferrant ; plus vite, elle devient boiteuse. |
+| 86–98 | Boiteuse. Au plus la moitié de sa vitesse au pas, sans cavalier ni charge, et le trajet prend une Étape de plus. La forcer lui coûte 1d10 Blessures, sans compter son Bonus d'Endurance ; sur 8 ou plus, Test de Résistance (+0) ou Blessure Critique à une patte. |
+| 99–00 | Patte brisée. Fracture majeure, elle ne bouge plus. Guérie, elle garde la moitié de son Mouvement. |
+
+(EDOC 07 l.150-155, EDOC 07 l.159, EDOC 07 l.163, EDOC 07 l.167, EDOC 07 l.171, EDOC 07 l.174)
+
+#### En selle › Tomber et rester accroché
+
+**Sur un Échec Stupéfiant qui te fait tomber.** Test d'Esquive (+0). Raté : ton pied reste dans l'étrier. (EDOC 07 l.180)
+
+- **La monture est arrêtée** : pour te libérer, Test étendu d'Athlétisme (+0), 3 DR en tout. (EDOC 07 l.180)
+- **La monture avance** : tu es À Terre et Empêtré. À chaque Round, 1 Dégât au pas, son Mouvement en Dégâts au trot ou au galop. Avec une lame en main, un Test de Capacité de Combat (−30) coupe la sangle. (EDOC 07 l.182)
+
+#### En selle › Sauter en marche
+
+**Sur un véhicule.** Test d'Athlétisme (+0). Raté : tu tombes de 2 mètres. (EDOC 07 l.328)
+
+**Sur une monture sans cavalier.** Même Test, puis Test de Chevaucher (+0) si elle est Nerveuse. (EDOC 07 l.328)
+
+**Sur une monture déjà montée.** Même Test, puis Test opposé de Chevaucher contre son cavalier. Le perdant tombe de 2 mètres. (EDOC 07 l.328)
+
+- **−20** : tu pars de l'arrêt, ou d'une monture qui ne va pas à la même vitesse. (EDOC 07 l.330)
+
+#### En selle › Soigner une bête
+
+**Test de Soins aux animaux.** Sorts de guérison, Miracles, herbes et potions marchent aussi sur elle. (EDOC 07 l.318, EDOC 07 l.322)
+
+**Une plante toxique pour elle.** Celui qui prépare le remède en met une par erreur sur un Échec Stupéfiant s'il a Soins aux animaux, sur tout échec sinon. La bête fait un Test de Résistance (+0), ou gagne un ou plusieurs États Empoisonné. (EDOC 07 l.322, EDOC 07 l.324)
+
+#### Prix et charge › Animaux et véhicules
+
+| Aussi à vendre | Prix | Porte | Disponibilité |
+|---|---|---|---|
+| Mouton | 3 pistoles | 2 Enc | Commune |
+| Cochon | 4 pistoles | 3 Enc | Commune |
+| Chien | 2 CO | 8 Enc | Rare |
+| Cheval de trait lourd | 8 CO | 30 Enc | Limitée |
+| Bœuf | 15 CO | 30 Enc | Commune |
+
+(EDOC 07 l.99-110)
+
+- **En temps de guerre** : le prix d'un cheval de guerre double ou triple. (EDOC 07 l.112)
+
+### Preuves
 
 ### Profils des montures courantes
 
@@ -354,6 +570,69 @@ Capitaine de la Milice — Or 1) :
 
 **Source :** EDOC 07 (ch.4 « Véhicules routiers dans l'Empire »)
 
+### Règle
+
+#### Conduire › Vitesse d'un véhicule
+
+**Tiré par des bêtes.** Au pas ou au trot. Porté ou poussé par des gens, au pas seulement. (EDOC 07 l.227)
+
+**Au galop.** Test de Conduite d'attelage (+0) à chaque kilomètre, −10 par kilomètre déjà fait au galop. Raté : les bêtes repassent au pas, et chacune fait un Test de Résistance (+0) ou gagne 1 État Exténué. (EDOC 07 l.229)
+
+**Une bête rate un Test de Résistance.** Sur un Échec Impressionnant, 1 État Exténué de plus. Sur un Échec Stupéfiant, elle perd aussi 1d10 Blessures moins son Bonus d'Endurance, au moins 1. (EDOC 07 l.253)
+
+#### Conduire › Échec Stupéfiant du conducteur
+
+| 1d100 | Ce qui arrive |
+|---|---|
+| 01–50 | Incontrôlable. Les rênes cassent. Sans personne pour l'arrêter en 1d10 Rounds, il heurte quelque chose : Endommagé s'il allait au pas, Accident s'il allait plus vite. |
+| 51–79 | Endommagé. Il ne va plus qu'au pas jusqu'à la réparation. Plus vite, il est Cassé après 1d10 Rounds. |
+| 80–95 | Cassé. Il perd 1d10 Blessures moins son Bonus d'Endurance, au moins 1, et ne roule plus. Chaque passager perd 1 Blessure. Tiré par des bêtes, le conducteur fait un Test d'Athlétisme (+0) ou il est arraché de son siège. Plus vite que le pas, c'est un Accident. |
+| 96–00 | Accident. Chaque occupant et le véhicule perdent 2d10 Blessures. Le Bonus d'Endurance et l'armure les réduisent, au moins 1. Il ne roule plus avant d'être réparé. |
+
+(EDOC 07 l.259-264, EDOC 07 l.268, EDOC 07 l.272, EDOC 07 l.274, EDOC 07 l.276, EDOC 07 l.280, EDOC 07 l.284) <!-- remplace: panne-ldb accident-ldb -->
+
+**Le conducteur est tué ou empêché.** Le véhicule devient Incontrôlable. (EDOC 07 l.286)
+
+#### Conduire › Réparer un véhicule
+
+**Test de Métier (Charpentier) ou d'un Métier proche.** 1 heure, avec matériaux, outils et atelier : il retrouve 1d10 + DR Blessures. (EDOC 07 l.351, EDOC 07 l.353)
+
+#### Prix et charge › Véhicules en détail
+
+| Véhicule | Prix | Porte | Disponibilité |
+|---|---|---|---|
+| Charrette | 20 CO | 25 | Commune |
+| Chaise à porteurs | 25 CO | 10 | Rare |
+| Diligence | 150 CO | 80 | Rare |
+| Charrette à bras | 10 CO | 50 | Commune |
+| Petite litière | 30 CO | 10 | Commune |
+| Grande litière | 45 CO | 20 | Exotique |
+| Chariot léger | 75 CO | 30 | Commune |
+| Chariot moyen | 100 CO | 60 | Commune |
+| Chariot lourd | 125 CO | 100 | Commune |
+
+(EDOC 07 l.233-243)
+
+| Véhicule | Il faut | Endurance | Blessures | Enc |
+|---|---|---|---|---|
+| Charrette | 1 bête | 25 | 10 | 10 |
+| Chaise à porteurs | 2 porteurs | 20 | 8 | 5 |
+| Diligence | 2 à 4 bêtes | 45 | 50 | 100 |
+| Charrette à bras | 1 ou 2 porteurs | 20 | 8 | 5 |
+| Petite litière | 2 porteurs | 30 | 20 | 10 |
+| Grande litière | 2 à 4 porteurs | 35 | 35 | 20 |
+| Chariot léger | 2 à 4 bêtes | 50 | 35 | 30 |
+| Chariot moyen | 2 à 6 bêtes | 50 | 60 | 50 |
+| Chariot lourd | 2 à 8 bêtes | 50 | 95 | 75 |
+
+(EDOC 07 l.233-243)
+
+**Sur des roues.** Le tirer ou le pousser compte pour un dixième de son Enc et de son contenu. Une chaise ou une litière pèse tout son poids sur ses porteurs. (EDOC 07 l.248, EDOC 07 l.249)
+
+**Une diligence décorée.** Son prix n'a pas de limite. (EDOC 07 l.250)
+
+### Preuves
+
 ### Tableau des Véhicules de l'Empire
 
 **Source :** EDOC 07 l.231-243
@@ -414,6 +693,30 @@ Blessures (−BE, min 1). Réparation obligatoire avant usage. EDOC 07 l.266-268
 
 **Source :** EDOC 07 l.332-347 ; aiguillage AA 10 l.13-14
 
+### Règle
+
+#### Conduire › Attaquer un véhicule
+
+**Au corps à corps.** Arrêté, tu le touches toujours. En marche, ou à un endroit précis, −20. (EDOC 07 l.314)
+
+**Le conducteur en marche.** Test opposé de Corps à corps, et il peut se défendre avec sa Compétence de conduite. (EDOC 07 l.314)
+
+**À distance.** +20 pour la plupart des véhicules, de Taille Grande. Flèches, carreaux et balles ne font presque rien au bois et à la toile. (EDOC 07 l.332)
+
+**Ses Blessures.** Son Bonus d'Endurance réduit les Dégâts. Il ne subit pas de Blessure Critique, sauf si tu as visé un de ces endroits. (EDOC 07 l.334)
+
+| Endroit visé | Sur une Blessure Critique |
+|---|---|
+| Harnachement | Les bêtes se détachent. Il devient Incontrôlable. |
+| Roues | Une roue tombe, et il ne repart pas sans réparation. Sur deux roues, il se renverse, et ses passagers tombent de 1 mètre. |
+| Sièges ou chargement | La moitié des Dégâts touche aussi un passager ou une marchandise au hasard. Une chaise ou une litière tombe et ne repart plus. |
+
+(EDOC 07 l.338, EDOC 07 l.343, EDOC 07 l.347)
+
+**À 0 Blessure, ou touché en marche par une Blessure Critique.** Le conducteur fait un Test de Conduite d'attelage (−20), ou lance sur la table d'un Échec Stupéfiant. (EDOC 07 l.334)
+
+### Preuves
+
 > « Les attaques à distance contre les véhicules sont résolues normalement ; la plupart des véhicules sont des cibles de Taille Grande (+20) et sont assez faciles à atteindre. Cependant, les balles, les flèches et les carreaux ne font généralement pas de Dégâts significatifs au bois et à la toile qui constituent la plupart des véhicules. À la discrétion du MJ, les tirs contre des composants fragiles tels que le harnais du véhicule peuvent déclencher l'un des effets spéciaux décrits ci-dessous. » — `EDOC 07 l.332`
 
 > « Les véhicules ont une caractéristique d'Endurance, à partir de laquelle un Bonus d'Endurance peut être déterminé, et un certain nombre de Blessures, qui fonctionnent exactement de la même manière que pour n'importe quelle autre cible en combat. Les véhicules ne peuvent pas subir de Blessures Critiques, mais si un tir ciblé vers l'un des emplacements ci-dessous obtient une Blessure Critique, l'effet décrit se produit. De plus, si le véhicule est en mouvement lorsqu'il subit une Blessure Critique, ou que ses Blessures sont réduites à 0, le conducteur doit faire un Test de **Conduite d'attelage Difficile (-20)** ou effectuer un jet sur le Tableau des Problèmes de véhicules (voir page 28). » — `EDOC 07 l.334`
@@ -437,6 +740,33 @@ Navires : MDG 13 l.656.
 ## Encombrement et Fatigue de Voyage
 
 **Source :** LDB 61 l.4-49
+
+### Règle
+
+#### La route › Voyager trop chargé
+
+**Ta limite.** Bonus de Force + Bonus d'Endurance, en Points d'Encombrement. (LDB 61 l.5)
+
+| Ta charge | Mouvement | Agilité | À la fin de la journée |
+|---|---|---|---|
+| Jusqu'à ta limite | normal | normale | rien |
+| Jusqu'au double | −1, au moins 3 | −10 | 1 État Exténué |
+| Jusqu'au triple | −2, au moins 2 | −20 | 2 États Exténué |
+| Au-delà | tu ne bouges plus | – | – |
+
+(LDB 61 l.35-40, LDB 61 l.48)
+
+- **Au-delà de ta limite** : chaque État Exténué gagné pour une autre raison en ajoute 1. (LDB 61 l.33)
+- **Pour perdre ces États** : un long repos. (LDB 61 l.48)
+- **Pour retrouver Mouvement et Agilité** : pose de l'équipement. (LDB 61 l.44)
+
+**Ce que tu portes sur toi.** Armure, vêtements et bijoux comptent 1 Enc de moins. 200 pièces font 1 Enc. (LDB 61 l.21, LDB 61 l.29)
+
+**Un objet de 4 Enc ou plus.** Un seul à la fois, à deux mains le plus souvent. (LDB 61 l.25)
+
+**Une bête ou un véhicule.** Sa fiche dit ce qu'il porte. Un passager humain compte environ 10 Enc. (LDB 61 l.17)
+
+### Preuves
 
 ### Capacité de charge
 
@@ -471,9 +801,96 @@ C'est ce que confirme LDB 51 l.195 (« État *Exténué* supplémentaire si Enco
 
 ---
 
+## Se repérer, camper et trouver à manger
+
+### Règle
+
+#### La route › Trouver son chemin
+
+**Aucun Test** près d'un chemin connu ou de repères familiers si tu as Orientation. (LDB 09 l.381)
+
+**Perdu, ou loin des sentiers battus.** Test d'Orientation : réussi, tu trouves la bonne direction ou tu évites un ennui. (LDB 09 l.381)
+
+**Long trajet.** Le MJ peut demander un Test étendu d'Orientation, selon la météo, les repères et tes cartes. Plus c'est loin, plus il faut de DR. Chaque Test prend d'une heure à une journée. (LDB 09 l.383)
+
+#### Dormir dehors › Camper
+
+**Test de Survie en extérieur.** +0 sous la pluie, −20 dans une tempête. Réussi : tu as un abri et à manger pour la nuit, et chaque DR en donne autant à un autre personnage. (LDB 09 l.554)
+
+**Raté.** Test de Résistance (+0), ou tu gagnes 1 État Exténué. (LDB 09 l.554)
+
+**Échec Stupéfiant.** Il arrive quelque chose de fâcheux, par exemple une attaque pendant la nuit. (LDB 09 l.554)
+
+#### Dormir dehors › Trouver à manger
+
+**En option.** Le groupe y passe 2 heures et fait un seul Test, avec Soutien. (LDB 09 l.560)
+
+- **Cueillir**, Test de Survie en extérieur : 1 personne nourrie, et 1 de plus par DR. (LDB 09 l.562)
+- **Chasser ou pêcher**, même Test, avec arc, lance, canne ou filet : 2 personnes, et 2 de plus par DR. (LDB 09 l.563)
+- **Piéger**, Test de Piégeage avec des pièges à animaux : comme chasser. (LDB 09 l.564)
+- **Herbes**, Test de Savoir (Herbes) : 1 dose de l'herbe cherchée, et 1 de plus par DR. −10 si elle est Limitée, −20 si elle est Rare, −30 si elle est Exotique. (LDB 09 l.565)
+
+**Talent Œil du chasseur ou Pêcheur.** Sans Test, tu te nourris, toi et autant de personnes que ton niveau du Talent. Il te faut l'équipement et du temps, en pays giboyeux pour l'un, près de l'eau pour l'autre. (LDB 10 l.864, LDB 10 l.915)
+
+### Preuves
+
+> « L'Orientation vous permet de trouver votre chemin dans la nature en utilisant des repères, des corps stellaires ou des cartes. Posséder la Compétence Orientation signifie que vous savez à peu près où vous vous trouvez, et pouvez déterminer votre chemin grâce à des repères bien connus sans effectuer de Test. Un Test est nécessaire uniquement si vous êtes désorienté ou que vous voyagez loin des sentiers battus. Une réussite vous indique alors la bonne direction ou vous permet d'éviter les mésaventures. » — `LDB 09 l.381`
+
+> « Si vous parcourez un long trajet, votre MJ peut vous demander d'effectuer un Test d'Orientation étendu, modifié par les conditions météo, les repères visibles, et l'accès à des informations géographiques fiables. Le DR nécessaire pour réussir dépend de la distance à laquelle se trouve la destination, et chaque Test représente entre une heure et une journée de voyage, en fonction de la nature du trajet. » — `LDB 09 l.383`
+
+> « Quand vous campez, faites un Test de Survie en extérieur, modifié par la rudesse des conditions – par exemple, un Test est **Intermédiaire (+0)** s'il pleut, **Difficile (-20)** lors d'une tempête. Un Test réussi indique que vous pouvez vous procurer de la nourriture et un abri pour la nuit. Chaque DR vous permet de procurer l'équivalent pour un Personnage de plus. Si le Test échoue, vous devez faire un Test de **Résistance Intermédiaire (+0)** ou recevoir l'État *Exténué*. Si vous subissez un Échec Stupéfiant, quelque chose de fâcheux est arrivé, déterminé par le MJ ; peut-être votre camp est-il attaqué pendant la nuit ? » — `LDB 09 l.554`
+
+> « Trouver de la nourriture et des herbes prend en temps normal environ 2 heures. Les équipes de chasse et de recherche de nourriture effectuent un Test de **Survie en extérieur Soutenu** pour le groupe, dont la Difficulté est déterminée par les circonstances. » — `LDB 09 l.560`
+
+> « **Recherche de nourriture :** un succès procure suffisamment de nourriture pour un Personnage. Chaque DR procure assez de nourriture pour une personne de plus. » — `LDB 09 l.562`
+
+> « **Chasser et pêcher :** si vous possédez des arcs, lances, cannes à pêche ou filets appropriés, un Test réussi permet de nourrir deux personnes, et deux personnes supplémentaires par DR. » — `LDB 09 l.563`
+
+> « **Piégeage :** utilisez la Compétence Piégeage pour placer des pièges pour Animaux (voir page 304). Permet de nourrir le même nombre de personnes que **Chasser et pêcher**. » — `LDB 09 l.564`
+
+> « **Savoir (Herbes) :** si vous préférez cueillir des herbes en utilisant Savoir (Herbes), un succès permet de ramasser une dose de l'herbe recherchée (voir page 307), et chaque DR ajoute une dose supplémentaire. Les Tests de cueillette sont modifiés en fonction de la Disponibilité des herbes : Commune (0), Limitée (-10), Rare (-20) ou Exotique (-30). » — `LDB 09 l.565`
+
+> « Quand vous voyagez à travers des régions giboyeuses, vous êtes automatiquement capable de chasser suffisamment de gibier pour vous nourrir vous et un nombre de personnes égal à votre niveau d'Œil du chasseur, tant que vous avez le temps et l'équipement approprié. Vous pouvez fournir plus de nourriture encore en utilisant les règles normales de Recherche de nourriture (voir page 131). » — `LDB 10 l.864`
+
+> « Vous êtes un pêcheur très habile et connaissez les meilleures façons d'attraper du poisson. En supposant qu'une étendue d'eau suffisamment grande soit disponible, vous êtes automatiquement considéré comme capable de pêcher suffisamment de poisson pour vous nourrir vous et un nombre de personnes égal à votre niveau de Pêcheur, en partant du principe que vous choisissez de passer au moins une heure ou deux avec une ligne et des appâts. Vous pouvez fournir plus de poisson en utilisant les règles normales pour la Recherche de nourriture (voir page 131). » — `LDB 10 l.915`
+
+---
+
+## Nager
+
+### Règle
+
+#### Bouger › Nager
+
+**Avec la Compétence Natation.** Tu nages sans Test, à la moitié de ton Mouvement. (LDB 09 l.374, LDB 09 l.376)
+
+**Test de Natation** dans un courant, une poursuite ou devant un danger. Ce que tu portes peut le rendre plus dur. (LDB 09 l.374)
+
+**Au combat dans l'eau.** Natation remplace Athlétisme pour te déplacer. (LDB 09 l.376)
+
+### Preuves
+
+> « C'est votre capacité à nager dans l'eau sans vous noyer. Si vous possédez la Compétence Natation, vous êtes automatiquement en mesure de nager librement sans effectuer de Test. Mais si vous vous trouvez dans des courants difficiles, en course-poursuite, ou que vous fuyez un requin géant envoyé par Stromfels, le dieu de la Noyade, un Test sera nécessaire. Il peut être modifié par les conditions de l'eau, ou par l'encombrement de vos vêtements, de votre armure, ou autre équipement. » — `LDB 09 l.374`
+
+> « Natation est utilisée en combat, uniquement s'il vous arrive de combattre dans l'eau. Alors, elle remplace des Compétences telles que l'Athlétisme pour déterminer le Mouvement. Si une vitesse déterminée est nécessaire, vous nagez à la moitié de votre Caractéristique de Mouvement, en utilisant les règles normales pour se déplacer qui se trouvent à la page 164. » — `LDB 09 l.376`
+
+---
+
 ## Péripéties LdB
 
 **Source :** LDB 51 l.200-225
+
+### Règle
+
+#### En chemin › Péripéties
+
+**Quand.** Lance 1d10 par jour de voyage : il se passe quelque chose sur un 8. Ou joue une seule péripétie par trajet. (LDB 51 l.208)
+
+**L'éviter.** Un Test réussi de Perception, de Survie en extérieur ou d'une autre Compétence qui s'y prête. Un transport payant peut suffire. (LDB 51 l.224)
+
+Table : effectTables/peripeties <!-- 4e -->
+
+### Preuves
 
 Mécanisme : le MJ peut lancer **1d10 par jour** de voyage ; événement si résultat **= 8** (le
 symbole à 8 pointes du Chaos). Certains MJ préfèrent 1 événement par voyage ≥ 1 jour. LDB 51 l.208.
@@ -498,6 +915,101 @@ symbole à 8 pointes du Chaos). Certains MJ préfèrent 1 événement par voyage
 ## Système par Étapes (EDOC — optionnel)
 
 **Source :** EDOC 08 (ch.5 Voyager) — règles optionnelles qui *enrichissent* LDB 51 sans le remplacer.
+
+### Règle
+
+#### Voyager par Étapes › Nombre d'Étapes
+
+**En option, en plus de la distance par jour.** Le voyage se découpe en Étapes. (EDOC 08 l.9, EDOC 08 l.33)
+
+- **1 Étape** : entre deux villages proches. (EDOC 08 l.40)
+- **2 à 4 Étapes** : entre deux grandes villes. (EDOC 08 l.40)
+- **Plus loin** : coupe le trajet en plusieurs voyages, avec une halte entre chaque. (EDOC 08 l.40)
+- **+1 ou +2** : l'un de vous a un Mouvement de 3 ou moins. (EDOC 08 l.25)
+- **Moitié moins, au moins 1** : vous avez tous une monture d'un Mouvement de 6 ou plus. (EDOC 08 l.25)
+- **−1, au moins 1** : Test réussi d'Orientation (+0) ou de Savoir de la région. +20 avec une bonne carte. (EDOC 08 l.27)
+
+#### Voyager par Étapes › Jouer une Étape
+
+1. Tire la Météo. (EDOC 08 l.16)
+2. Chacun fait une Activité de voyage. (EDOC 08 l.17, EDOC 08 l.131)
+3. Joue une Rencontre, rarement plus. (EDOC 08 l.18, EDOC 09 l.5)
+4. À la dernière Étape, joue l'Arrivée. (EDOC 08 l.19)
+
+**Manger.** Chaque personnage et chaque monture mange 1 Enc de nourriture par jour, soit 2 pistoles. (EDOC 08 l.46)
+
+#### Voyager par Étapes › Météo
+
+Table : EDOC 08 l.52-59
+
+- **+10 à +30** au jet : au nord du Reikland. (EDOC 08 l.62)
+- **−10 à −30** au jet : au sud du Reikland. (EDOC 08 l.62, EDOC 08 l.66)
+
+**Temps sec.** −10 pour s'approvisionner, l'eau est rare. (EDOC 08 l.68)
+
+**Pluie.** On voit à 25 mètres au plus. −10 au tir. (EDOC 08 l.76)
+
+**Pluie diluvienne.** On ne voit presque rien et on n'entend que les cris. −10 aux Tests physiques, −20 au tir, et la poudre à découvert est perdue. Les éclairs effraient les bêtes Nerveuses. (EDOC 08 l.82)
+
+**Neige.** On voit à 45 mètres. Impossible d'aller plus vite qu'au pas. Test de Résistance (+20), ou 1 État Exténué. (EDOC 08 l.86)
+
+**Blizzard.** On ne voit presque rien et on ne tire pas. Impossible d'aller plus vite qu'au pas. Test de Résistance (+0), ou 1 État Exténué. (EDOC 08 l.127)
+
+#### Voyager par Étapes › Attraper froid
+
+**En option, à la fin de chaque Étape sous la pluie ou la neige.** Sans un bon manteau et une tente, ou un autre abri, fais un Test contre le froid. L'effet dure jusqu'à ce que tu te réchauffes à l'abri. (EDOC 08 l.90)
+
+**Pluie diluvienne ou blizzard.** Fais le Test même avec les deux. −10 s'il manque le manteau ou la tente, −20 s'il manque les deux. (EDOC 08 l.90)
+
+**Au printemps ou en hiver.** Si le froid t'a atteint, tu attrapes aussi un Rhume commun. Il se déclare à l'arrivée. (EDOC 08 l.92)
+
+#### Voyager par Étapes › Activités de voyage
+
+**Une par personnage et par Étape.** Un Test raté te donne 1 État Exténué. (EDOC 08 l.131, EDOC 08 l.133)
+
+- **Plein air**, Test de Survie en extérieur (+0) : personne n'a de Test à faire contre le froid. −10 par cran de météo qui sépare du Beau temps. (EDOC 08 l.141)
+- **Approvisionnement**, Test de Survie en extérieur : tu trouves à manger, comme en campant. (EDOC 08 l.145)
+- **Recueillir des informations**, Test de Ragot (+0), sur une route assez fréquentée : une question au MJ par DR. Il répond comme le ferait un habitant. (EDOC 08 l.153)
+- **Rester aux aguets**, Test de Perception (+0) : vous ne pouvez pas être Surpris pendant l'Étape. (EDOC 08 l.157)
+- **Établir une carte**, Test étendu de Métier (Cartographe) ou d'Art (Dessin), avec papier, plumes et encre : il faut 2 DR par Étape du voyage. La carte donne +20 pour s'orienter sur ce trajet. Elle se vend de 1 pistole à des centaines de couronnes. (EDOC 08 l.161, EDOC 08 l.163)
+- **Pratiquer une Compétence**, Test (+0) de cette Compétence : une fois, plus tard dans le voyage ou dans la prochaine aventure, inverse les dés d'un de ses Tests. (EDOC 08 l.172)
+- **Récupérer**, sans Test : l'Étape compte comme un repos pour soigner tes Blessures. Impossible si tu as gagné un État Exténué pendant l'Étape. (EDOC 08 l.176)
+- **Monter un camp**, Test de Survie en extérieur ou de Guérison (+0) : chaque DR retire 1 État Exténué à un personnage, ou sert à le soigner. (EDOC 08 l.180)
+- **Gagner sa vie**, seulement pour un métier de la route, comme cocher, chasseur ou juge itinérant : l'Activité Revenus. (EDOC 08 l.167)
+
+**Une Activité d'entre deux aventures.** Le MJ peut l'accepter. (EDOC 08 l.135)
+
+#### Voyager par Étapes › Rencontres positives
+
+**Quand.** Sur un Succès Impressionnant pendant le voyage, ou pour récompenser une bonne préparation. (EDOC 08 l.188)
+
+Table : effectTables/rencontres-positives
+
+#### Voyager par Étapes › Rencontres fortuites
+
+**Quand.** Une Activité donne un résultat sans éclat, ou un Échec Impressionnant, ou le MJ en a envie. (EDOC 08 l.203)
+
+Table : effectTables/rencontres-fortuites
+
+#### Voyager par Étapes › Rencontres dangereuses
+
+**Quand.** L'un de vous, ou la plupart d'entre vous, rate son Activité. (EDOC 08 l.221)
+
+Table : effectTables/rencontres-dangereuses
+
+#### Voyager par Étapes › Arrivée
+
+- **−20 en Sociabilité** : tu arrives Exténué, et tu es d'Échelon Or. (EDOC 09 l.19)
+- **−10 en Sociabilité** : tu arrives Exténué, et tu es d'Échelon Argent. (EDOC 09 l.19)
+- **Aucune pénalité** : tu es d'Échelon Bronze, ou tu t'es rendu présentable. (EDOC 09 l.19)
+
+**Maladies.** Celles attrapées en route se déclarent maintenant. (EDOC 09 l.21)
+
+**Trouver le meilleur fournisseur.** Test de Savoir de la région (+20). (EDOC 09 l.23)
+
+**Savoir ce qui se dit.** Test de Ragot (+0). (EDOC 09 l.23)
+
+### Preuves
 
 ### Nombre d'Étapes
 
@@ -631,7 +1143,7 @@ l.205-216, l.223-233) ; EDOC 09 l.3-5 (usage facultatif, nombre par Étape).
 |:---:|---|---|---|
 | 01–25 | **Bonne compagnie** | EDOC 08 l.192 | Voyageurs honnêtes rencontrés ; aucun effet chiffré — au MJ. |
 | 26–45 | **Voilà qui est utile !** | EDOC 08 l.193 | Découverte utile à l'aventure (ragot, message, scène) — contenu d'aventure, au MJ. |
-| 46–60 | **Un merveilleux hébergement** | EDOC 08 l.194 | Contre « quelques pièces » (montant non chiffré), auberge-relais : corps guéri de tout État persistant. Ligne Source défectueuse (« auberge Exténué relais »). |
+| 46–60 | **Un merveilleux hébergement** | EDOC 08 l.194 | Contre « quelques pièces » (montant non chiffré), auberge-relais : corps guéri de tout État persistant. La VO dit de même « healed of any lingering Conditions ». |
 | 61–75 | **Temps libre** | EDOC 08 l.195 | Chaque Personnage peut effectuer une Activité de voyage supplémentaire (op du groupe `activiteDeVoyageSupplementaire` : un choix par héros parmi les Activités de voyage, ou renoncer, puis une bande et un bilan supplémentaires avant les Expositions de fin d'Étape ; Récupérer exclue après un Exténué de l'Étape, EDOC 08 l.176). |
 | 76–90 | **Un mot gentil** | EDOC 08 l.196 | Au moins un PNJ de la destination a une bonne opinion d'eux — au MJ. |
 | 91–95 | **Raccourci** | EDOC 08 l.197 | Ils peuvent sauter l'Étape suivante. |

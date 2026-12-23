@@ -129,13 +129,16 @@
         ]
       },
       {
-        "titre": "Chute, noyade, exposition",
+        "titre": "Grimper, sauter, nager, tomber",
         "sections": [
           "4e/combat#escalade-saut-et-chute",
-          [
-            "5e/combat#non-combat-damage--falling-drowning-exposure-thirst-and-starvation",
-            "Chute, noyade, exposition, soif et faim"
-          ]
+          "5e/deplacement#climbing--la-vitesse-sur-une-échelle",
+          "5e/deplacement#leaping--le-saut",
+          "4e/deplacement#nager",
+          "5e/deplacement#swimming--nager",
+          "5e/combat#non-combat-damage--falling-drowning",
+          "5e/deplacement#jumping-down--chute-volontaire",
+          "4e/traumatisme#14-noyade-et-suffocation"
         ]
       }
     ]
@@ -335,6 +338,45 @@
           "4e/magie#tableau-des-incantations-imparfaites-majeures--révision-vdm-d100-verbatim",
           "5e/magie#minor-miscast-table--table-d100",
           "5e/magie#major-miscast-table--table-d100"
+        ]
+      }
+    ]
+  },
+  {
+    "titre": "Voyager",
+    "moment": "Pendant la partie",
+    "sujets": [
+      {
+        "titre": "Voyager par la route",
+        "sections": [
+          "4e/deplacement#voyage-à-pied",
+          "5e/deplacement#travel-times",
+          "5e/deplacement#navigation--trouver-son-chemin",
+          "4e/deplacement#transports-payants",
+          "5e/deplacement#roads--rivers",
+          "4e/equipement#nourriture-boisson-et-hébergement",
+          "5e/equipement#food-drink-and-lodging--manger-et-dormir",
+          "4e/deplacement#encombrement-et-fatigue-de-voyage",
+          "5e/equipement#overburdened--paliers-de-pénalité",
+          "4e/deplacement#se-repérer-camper-et-trouver-à-manger",
+          "5e/deplacement#camping--dormir-dehors",
+          "5e/deplacement#foraging--se-nourrir-en-route",
+          "4e/traumatisme#12-exposition-chaleur-et-froid",
+          "4e/traumatisme#13-faim-et-soif",
+          "5e/combat#exposure-thirst-and-starvation--exposition-soif-et-faim",
+          "4e/deplacement#péripéties-ldb",
+          "5e/deplacement#sights-and-sounds-of-the-empire--quand-tirer",
+          "4e/deplacement#système-par-étapes-edoc--optionnel"
+        ]
+      },
+      {
+        "titre": "Montures et véhicules",
+        "sections": [
+          "4e/deplacement#monter-et-conduire",
+          "5e/deplacement#riding-et-drive--monter-et-conduire",
+          "4e/deplacement#montures",
+          "4e/deplacement#véhicules",
+          "4e/deplacement#dégâts-infligés-aux-véhicules-edoc"
         ]
       }
     ]
