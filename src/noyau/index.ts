@@ -834,7 +834,7 @@ export { TITRE_DE_LA_NUIT, gesteDuRepos } from './restFlow';
 export { gesteDeLaisserPasserLeTemps } from './horloge';
 export { fenetreDuButin, REGLAGES_DU_BUTIN } from './fenetreDuButin';
 export { fenetreDeDetermination } from './determinationDuJet';
-export { bandeCourante, chancesDuSoin } from './rollFlowSpecs';
+export { bandeCourante, viseeDuSoinDeclare } from './rollFlowSpecs';
 export {
   libelleDuGeste,
   libelleDuReglage,
@@ -998,6 +998,7 @@ export {
   documentDeProjet,
   lieuDuGroupe,
   nomDeLaRoute,
+  nomDuLieu,
   nomDuPoi,
   OFFRE_QUI_DEVELOPPE,
   parseSceneDeProjet,
@@ -1011,10 +1012,12 @@ export {
 export { cleDuNoeud, idDeLieuSchema, idDEtablissementSchema, idDeRegionSchema, type RefDeLieu } from '../data/schemas/grammaire/lieu';
 export { placeServiceSchema } from '../data/schemas/defs-scenes/worldmap';
 export { niveauDe } from './developpement';
-export { refusDeConsommer } from './consumableFlow';
-export { brouillonTenu, estOperation, refusDeLActeALInfirmerie, refusDuPatient } from './acteDeSoin';
+export { refusDeConsommer } from './verdictDeConsommation';
+export { brouillonTenu, estOperation, refusDeLActeALInfirmerie, refusDuPatient, soinAEngager } from './acteDeSoin';
 export type { Id } from '../data/schemas/grammaire/ref';
 export { catalogueDu } from '../engine/catalogueDu';
+export { cleDuContact } from './contacts';
+export { contactPresent, type Contact } from '../engine/contacts';
 export { tailleEcrite } from '../engine/croissances';
 export { coeurDeLaPartie, entreeDe, regleDuPanneau, regleOffertePour, type Catalogue } from '../data/schemas/catalogue/catalogue';
 export { blessuresAuxArmesOffertes, regimeDesBlessures } from '../engine/regimeDesBlessures';

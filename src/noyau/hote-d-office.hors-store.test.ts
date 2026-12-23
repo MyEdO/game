@@ -40,6 +40,7 @@ const heros = (ia: boolean): Combatant => {
 
 const sorcier = (ia: boolean): Combatant => {
   const w = herosDeScenario(idsDeTest, 'sorcier');
+  w.spells = ['armure-aethyrique'];
   const sk = w.skills.find((s) => s.id === 'langue');
   if (sk) sk.advances = Math.max(sk.advances, 10);
   else w.skills.push({ id: 'langue', spec: 'magick', advances: 10 } as never);

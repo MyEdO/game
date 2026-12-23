@@ -9,6 +9,7 @@ import {
 import { t } from '../../src/i18n';
 import { makeRNG, newDraft, parseRefKey, recrueDeLaCarriere, refKey, type CreatorDraft } from '../../src/noyau';
 import { memeJsonCanonique } from '../../src/lib/jsonCanonique.mjs';
+import { numerote } from '../../src/lib/numerote';
 import { replier } from '../../src/lib/ordre.mjs';
 import type { Aide } from './aides';
 import {
@@ -294,14 +295,6 @@ const TITRES_DES_CADENAS: Record<Cadenas, string> = { profil: 'le profil ou l’
 const CAMPS: [Equipe, string][] = [['allie', 'Alliés'], ['ennemi', 'Ennemis']];
 /** L'attente d'un champ qui nomme la rencontre d'un PNJ. MyEdO/game#6549 */
 const ATTENTE_DE_LA_RENCONTRE = 'Rencontre (un nom neuf la crée)';
-/** Le premier `<base> <n>` que `noms` ne porte pas, `n` compté depuis 1 : le nom d'un homonyme de Mes PNJ.
- *  MyEdO/game#5817 */
-function numerote(base: string, noms: ReadonlySet<string>): string {
-  let n = 1;
-  while (noms.has(`${base} ${n}`)) n += 1;
-  return `${base} ${n}`;
-}
-
 /** Ce que l'issue d'une rencontre dit pour le camp allié, et les survivants de chaque camp
  *  (`survivantsDeLaRencontre`) : nom, Blessures restantes sur leur maximum, États. */
 function suiteDeLaRencontre(issue: IssueDuCombat, libelleDEtat: (id: string, valeur: number) => string): string {

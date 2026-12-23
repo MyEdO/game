@@ -196,7 +196,7 @@ export function decidingSeat(s: Pick<Jeu, 'net'>): number {
  * Pendant l'application d'un intent, « local » = le siège AGISSANT (cf. `withActingSeat`) — c'est ce
  * qui permet aux gardes d'action de `combatSlice` de servir l'invité sans une ligne de code par flux.
  */
-export function ownsLocal(state: Pick<Jeu, 'battle' | 'net' | 'party' | 'compagnies' | 'compagnieDuGroupe' | 'possessions'>, combatantId: string | undefined): boolean {
+export function ownsLocal(state: Pick<Jeu, 'battle' | 'net' | 'party' | 'compagnies' | 'detenus' | 'compagnieDuGroupe' | 'possessions'>, combatantId: string | undefined): boolean {
   const { mode, mySeat } = state.net;
   if (mode === 'local') return true;
   return seatOwns(state, actionDuSiege?.siege ?? mySeat, combatantId);
@@ -210,13 +210,13 @@ export function ownsLocal(state: Pick<Jeu, 'battle' | 'net' | 'party' | 'compagn
  * refus local (`refusDeLIntention`) et l'intention routée (`ROUTE_DU_MONDE`) répondent par la même table de vérité.
  * SOLO : toujours vrai.
  */
-export function ownsGroupDecision(s: Pick<Jeu, 'battle' | 'net' | 'party' | 'compagnies' | 'compagnieDuGroupe' | 'possessions'>): boolean {
+export function ownsGroupDecision(s: Pick<Jeu, 'battle' | 'net' | 'party' | 'compagnies' | 'detenus' | 'compagnieDuGroupe' | 'possessions'>): boolean {
   return ownsLocal(s, WORLD_STEP_OWNER);
 }
 
 /** Le refus d'une décision de groupe que ce siège ne tient pas (`ownsGroupDecision`), nommant le siège du monde qui la
  *  tient (`worldSeat`) ; `null` s'il la tient. #4530 */
-export function refusDeDecisionDeGroupe(s: Pick<Jeu, 'battle' | 'net' | 'party' | 'compagnies' | 'compagnieDuGroupe' | 'possessions'>): RaisonDuRefus | null {
+export function refusDeDecisionDeGroupe(s: Pick<Jeu, 'battle' | 'net' | 'party' | 'compagnies' | 'detenus' | 'compagnieDuGroupe' | 'possessions'>): RaisonDuRefus | null {
   return ownsGroupDecision(s) ? null : { motif: 'decideParUnAutreSiege', siege: nomDuSiege(s.net, worldSeat(s)) };
 }
 
@@ -609,7 +609,7 @@ const routeDuVerbeDeJet = (verbe: RollVerb): Route => ({
  * Possession du réglage d'un jet (`jetRegler(flux, reglage, valeur, pid?)`), d'après sa déclaration (`REGLAGES_DU_JET`)
  * — un réglage que son flux ne déclare pas : personne.
  *  - le réglage du monde (`qui`, l'abandon de la séquence) : le siège du monde (`ROUTE_DU_MONDE`) ;
- *  - le réglage que le siège d'un autre combattant joue (`porteurDeLaValeur` : les Bandages, LDB 74 l.41) : ce
+ *  - le réglage que le siège d'un autre combattant joue (`porteurDeLaValeur` : l'objet engagé dans un soin, LDB 74 l.41 ; LDB 67 l.13) : ce
  *    combattant ;
  *  - un réglage de rangée (l'arme d'enfoncement, EDO 11 l.93) : le combattant de la rangée (`pid`) ; la
  *    rangée d'un flux dont elle n'est pas un combattant (l'étape de cascade) : le repli universel ;

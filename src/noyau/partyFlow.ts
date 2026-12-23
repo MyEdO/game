@@ -168,7 +168,7 @@ import {
   compagnieDeLaPlace,
   compagnieParId,
   effectifDeLaCompagnie,
-  herosPlaces,
+  herosDeLInterlude,
   hommesDeMainDe,
   membreParId,
   membresDeLaCompagnieDuGroupe,
@@ -177,8 +177,9 @@ import {
   refusAutreLieu,
   refusEnRoute,
   reserveDuHeros,
-  type EtatDesCompagnies,
+  type EtatDesCompagniesEtPlaces,
   type PlaceDuHeros,
+  herosPlaces,
 } from './compagnies';
 import { installerLeMembre } from './lieuDeLaReserve';
 import { poserLEntrepriseDeDepart, poserLesBiensDuHeros } from './tenueFlow';
@@ -1166,7 +1167,7 @@ export function entrainerLaProthese(get: Get, set: Set, uid: string): void {
  *  dépensée. CRB 048 l.45, l.72 */
 export function changerDeCarriere(get: Get, set: Set, heroId: string, newCareer: string, newLevel: number, alternatif?: string): void {
   const etat = get();
-  const h = etat.party.find((x) => x.id === heroId);
+  const h = herosDeLInterlude(etat).find((x) => x.id === heroId);
   const activite = h && etat.interlude?.perHero[heroId] ? activiteDuChangement(h, newCareer, newLevel, etat.catalogue) : undefined;
   if (jouerAchatDeProgression(get, set, { verbe: 'changerDeCarriere', args: [heroId, newCareer, newLevel, alternatif] }) && activite) depenserDesActivites(get, set, heroId, activite);
 }
@@ -1215,7 +1216,7 @@ export function refusDAjoutAuGroupe(s: Pick<Jeu, 'battle' | 'party' | 'net' | 't
 /** Raison du refus de placer le héros `heroId` (un héros encore à bâtir s'il manque) qui a déjà une place
  *  (`placeDuHeros`) ; `null` sinon. Verdict UNIQUE du doublon, au recrutement (`entreeDuRecrute`) et au remplacement
  *  (`remplacerLeHeros`). MyEdO/game#5251 */
-function refusDejaPlace(s: Pick<Jeu, 'party' | 'compagnies' | 'successionDeDestinee'>, heroId: string | undefined): RaisonDuRefus | null {
+function refusDejaPlace(s: Pick<Jeu, 'party' | 'compagnies' | 'detenus' | 'successionDeDestinee'>, heroId: string | undefined): RaisonDuRefus | null {
   if (heroId === undefined) return null;
   const retire = etatDuHerosRetire(s.successionDeDestinee, heroId);
   if (retire?.decede) return { motif: 'herosDecede' };
@@ -1227,13 +1228,13 @@ function refusDejaPlace(s: Pick<Jeu, 'party' | 'compagnies' | 'successionDeDesti
 /** Raison du refus de RETIRER, REMPLACER ou MODIFIER le héros `heroId` pour `seat` : composition close
  *  (`refusComposition`), héros d'un autre siège (`seatOwns`) ; `null` s'il se compose. Verdict UNIQUE de
  *  `renvoyerLeHeros`, `remplacerLeHeros`, de l'engagement en édition (`refusDEngagement`) et de l'écran d'équipe. */
-export function refusDeComposerLeHeros(s: Pick<Jeu, 'battle' | 'net' | 'party' | 'compagnies' | 'compagnieDuGroupe' | 'possessions'>, heroId: string, seat: number): RaisonDuRefus | null {
+export function refusDeComposerLeHeros(s: Pick<Jeu, 'battle' | 'net' | 'party' | 'compagnies' | 'detenus' | 'compagnieDuGroupe' | 'possessions'>, heroId: string, seat: number): RaisonDuRefus | null {
   return refusComposition(s) ?? (seatOwns(s, seat, heroId) ? null : { motif: 'heroOfAnotherSeat' });
 }
 
 /** Ce que lit l'entrée d'un héros dans une compagnie. */
 export type EtatDeLEntree = Pick<Jeu,
-  'battle' | 'party' | 'net' | 'possessions' | 'tailleDuGroupe' | 'compagnies' | 'compagnieDuGroupe' | 'tientUneReserve' | 'successionDeDestinee'
+  'battle' | 'party' | 'net' | 'possessions' | 'tailleDuGroupe' | 'compagnies' | 'detenus' | 'compagnieDuGroupe' | 'tientUneReserve' | 'successionDeDestinee'
 > & Partial<CatalogueDeLaPartie>;
 
 /** Où entre un recruté : au groupe, ou à la réserve d'une compagnie. */
@@ -1283,7 +1284,7 @@ export function refusDEntree(s: EtatDeLEntree, heroId: string | undefined, compa
 
 /** Raison du refus de RENVOYER le héros `heroId` pour le siège qui décide (`refusDeComposerLeHeros`) ; `null` s'il se
  *  renvoie. Verdict UNIQUE de `renvoyerLeHeros` et des écrans qui l'offrent. */
-export function refusDeRenvoyer(s: Pick<Jeu, 'battle' | 'net' | 'party' | 'compagnies' | 'compagnieDuGroupe' | 'possessions'>, heroId: string): RaisonDuRefus | null {
+export function refusDeRenvoyer(s: Pick<Jeu, 'battle' | 'net' | 'party' | 'compagnies' | 'detenus' | 'compagnieDuGroupe' | 'possessions'>, heroId: string): RaisonDuRefus | null {
   return refusDeComposerLeHeros(s, heroId, decidingSeat(s));
 }
 
@@ -1390,7 +1391,7 @@ interface AvanceDesGages { montant: Money; compagnie: IdDeCompagnie; refus: Rais
  *  (`cotisationQuiPaieLeHeros`) ne la couvre pas (`refusDuMontant`) ; rien sans gages, ni pour une semaine qu'il a déjà
  *  reçue (`Combatant.gages`). LDB 75 l.5 ; CRB 101 l.13 ; MyEdO/game#7018 */
 function avanceDesGages(
-  s: EtatDesCompagnies & Pick<Jeu, 'gameTime'> & Partial<CatalogueDeLaPartie>, porteur: PorteurDeStatut & Partial<Pick<Combatant, 'id' | 'gages'>>,
+  s: EtatDesCompagniesEtPlaces & Pick<Jeu, 'gameTime'> & Partial<CatalogueDeLaPartie>, porteur: PorteurDeStatut & Partial<Pick<Combatant, 'id' | 'gages'>>,
   compagnie: IdDeCompagnie, options: OptionsDeRecrutement,
 ): AvanceDesGages | undefined {
   if (!options.aGages || (porteur.gages?.payeeJusqua ?? -Infinity) >= semaineCourante(s)) return undefined;
@@ -1500,7 +1501,7 @@ function patchDuRenvoi(
 
 /** Retire les héros des `places` du groupe et des réserves de `apres`, leur possession réseau et leur rang levés, sans
  *  rien léguer : bourse et possessions restent les leurs. Le retrait commun du renvoi et du départ. MyEdO/game#5222 */
-function patchDuRetrait(s: Jeu, places: readonly PlaceDuHeros[], apres: Pick<Jeu, 'party' | 'compagnies'>) {
+function patchDuRetrait(s: Jeu, places: readonly PlaceDuHeros[], apres: Pick<Jeu, 'party' | 'compagnies' | 'detenus'>) {
   const ids = new Set(places.map((place) => place.heros.id));
   const ownership = { ...s.net.ownership };
   const rangs = rangsDuGroupe(s);
@@ -1584,7 +1585,7 @@ export function engagerLeHeros(get: Get, set: Set, heroId: string): void {
 /** Raison du refus de METTRE EN RÉSERVE le héros engagé `heroId`, pour le siège qui décide : composition close, jeu
  *  sans réserve (`tientUneReserve`), héros hors du groupe ou d'un autre siège (`refusDeComposerLeHeros`) ; `null` s'il
  *  y passe. MyEdO/game#5251 ; MyEdO/game#5474 */
-export function refusDeMettreEnReserve(s: Pick<Jeu, 'battle' | 'net' | 'party' | 'compagnies' | 'compagnieDuGroupe' | 'possessions' | 'tientUneReserve'>, heroId: string): RaisonDuRefus | null {
+export function refusDeMettreEnReserve(s: Pick<Jeu, 'battle' | 'net' | 'party' | 'compagnies' | 'detenus' | 'compagnieDuGroupe' | 'possessions' | 'tientUneReserve'>, heroId: string): RaisonDuRefus | null {
   return refusComposition(s)
     ?? (s.tientUneReserve ? null : { motif: 'sansReserve' })
     ?? (s.party.some((h) => h.id === heroId) ? null : { motif: 'herosAbsentDuGroupe' })
@@ -1626,7 +1627,7 @@ export function jouerLaCompagnie(get: Get, set: Set, compagnie: IdDeCompagnie): 
  *  l'arrivée, ou compagnies à des lieux différents (deux compagnies hors de la carte se tiennent ensemble) ; `null` s'il
  *  y passe. Le premier refus de `refusDeTransfererLeReserviste`. MyEdO/game#5303 ; MyEdO/game#5474 */
 export function refusDeChangerDeCompagnie(
-  s: Pick<Jeu, 'battle' | 'party' | 'compagnies' | 'compagnieDuGroupe' | 'tientUneReserve' | 'travelPlan'>, heroId: string, compagnie: IdDeCompagnie,
+  s: Pick<Jeu, 'battle' | 'party' | 'compagnies' | 'detenus' | 'compagnieDuGroupe' | 'tientUneReserve' | 'travelPlan'>, heroId: string, compagnie: IdDeCompagnie,
 ): RaisonDuRefus | null {
   const place = placeDuHeros(s, heroId);
   const enReserve = place?.ou === 'reserve' ? place : null;
@@ -1757,7 +1758,7 @@ export function remplacerLeHeros(get: Get, set: Set, heroId: string, heros: Hero
  *  des Hommes de main (`hommesDeMainDe`), un patron d'une autre compagnie (`compagnieDeLaPlace`) ou d'un autre siège
  *  (`siegeDuHeros`), un héros mort qu'on lierait, un lien inchangé ; `null` s'il se lie. Verdict UNIQUE de
  *  `affecterAuPatron`. LDB 75 l.11, CRB 101 l.17 */
-export function refusDAffecterAuPatron(s: Pick<Jeu, 'battle' | 'net' | 'party' | 'compagnies' | 'compagnieDuGroupe'>, heroId: string, patronId: string | null): RaisonDuRefus | null {
+export function refusDAffecterAuPatron(s: Pick<Jeu, 'battle' | 'net' | 'party' | 'compagnies' | 'detenus' | 'compagnieDuGroupe'>, heroId: string, patronId: string | null): RaisonDuRefus | null {
   const place = placeDuHeros(s, heroId);
   if (!place) return refusComposition(s) ?? { motif: 'horsDesPlaces' };
   const { heros } = place;

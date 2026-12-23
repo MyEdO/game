@@ -45,13 +45,21 @@ import { adversairesEngages } from './combat/surnombre';
 import { plateauAQuitter, refusDeQuitterLeCombat } from './combat/sortieDuCombat';
 import { isFrenzied, isFrenzyCapable } from '../engine/psychology';
 import { isVehicle, estNavire } from '../engine/coque';
-import { compatibleAmmo, activeLoadout, bouclierUtilisable, ficheDObjetPorte, itemLabel, loadoutLabel } from '../engine/items';
+import {
+  compatibleAmmo,
+  activeLoadout,
+  bouclierUtilisable,
+  isUnarmed,
+  itemLabel,
+  loadoutLabel,
+  ficheDObjetPorte,
+} from '../engine/items';
 import { canPushback } from '../engine/qualities/dispatch';
 import { armeLeModeDeTouche, hasBattement, hasDesarmer } from '../engine/combatFeatures/dispatch';
 import { consommableDe, isConsumable, preparationsDe, usageDe } from '../engine/consumables';
 import { rachatsPortes, refusDeRachat, type RachatPorte } from '../engine/rachat';
 import { subitLIvresse } from '../engine/passifsDIvresse';
-import { refusDeConsommer } from './consumableFlow';
+import { refusDeConsommer } from './verdictDeConsommation';
 import { preparationSchema, type PreparationId } from '../data/schemas/grammaire/valeurs';
 import { libelleDeValeur } from '../data/schemas/grammaire/meta';
 import {
@@ -59,7 +67,7 @@ import {
 } from './combatManeuvers';
 import { selfManeuversOf } from '../engine/creatureAttacks';
 import { possesses } from '../engine/skills';
-import { healableTargets, modesDOuverture } from '../engine/healing';
+import { estUneOuverture, ouvertureDuSoin } from './soin';
 import { campAuContact } from './monde/combatGeometry';
 import { hasWaterContainer, waterSprayCandidates } from '../engine/suffocation';
 import { alliesAPorteeDeVoix, canAidTeam } from './monde/commandTeam';
@@ -69,6 +77,7 @@ import { controlsCombatant, decidingSeat, unSiegeAgit } from './netOwnership';
 import { surfaceTientLaMain } from './modalArbiter';
 import { dispellableSpellsOn, type DispellableSpell } from '../engine/dispel';
 import { sortsDisponibles } from '../engine/sortsDuPnj';
+import { refusDeLireAuGrimoire, sortsDuGrimoire } from '../engine/grimoire';
 import { combatAdvantageSkills } from '../engine/skillCombatApps';
 import { activeCombatant, placingZoneOf, STANCE_BLOCK } from './combatFlow';
 import { refusDuMouvement, mountablesNear } from './mount';
@@ -365,6 +374,11 @@ export const ACTION_GATES: Record<GateDAction, (ctx: ActionCtx) => ActionGate> =
     const flow = usage && consommableDe(objet, resoudre, catalogueDu(state), usage.preparation);
     return flow ? verdict(refusDeConsommer(state, active, objet, flow, usage.preparation)) : ok;
   },
+  /** Les mains que prend le Sort de la case s'il se lit au grimoire (`refusDeLireAuGrimoire`). LDB 47 l.21 */
+  'mains-pour-le-grimoire': (ctx) => {
+    const spell = entreeDe('spells', ctx.args?.spellId, catalogueDu(ctx));
+    return verdict(spell ? refusDeLireAuGrimoire(ctx.active, spell, true, catalogueDu(ctx)) : null);
+  },
   coop: ({ netMode }) => (netMode && netMode !== 'local' ? ok : no({ motif: 'localGame' })),
   /** ÉQUIPAGE de poussée SUFFISANT — verdict de la source unique (`pushSlot.undercrew`, seuil
    *  ADE II 8 l.233). Le geste reste OFFERT et porte sa raison : un engin sous-servi se voit, il ne disparaît
@@ -413,6 +427,10 @@ export const ACTION_GATES: Record<GateDAction, (ctx: ActionCtx) => ActionGate> =
     (engagesDe(ctx.active, ctx.battle.combatants, catalogueDu(ctx)).some((f) => sizeGap(f.size, ctx.active.size, catalogueDu(ctx)) <= 0) ? ok : no({ motif: 'adversairesPlusGrands' })),
   /** CRB 021 l.195 */
   'desarmement-connu': (ctx) => (armeLeModeDeTouche(ctx.active, 'desarmement', catalogueDu(ctx)) ? ok : no({ motif: 'noDesarmement' })),
+  /** CRB 021 l.191 */
+  'coup-bas-connu': (ctx) => (armeLeModeDeTouche(ctx.active, 'coupBas', catalogueDu(ctx)) ? ok : no({ motif: 'noCoupBas' })),
+  /** Les Mains nues sont l'arme de sa main principale. CRB 021 l.191 */
+  'a-mains-nues': (ctx) => (isUnarmed(armeDeMainPrincipale(ctx.active, catalogueDu(ctx))) ? ok : no({ motif: 'pasAMainsNues' })),
   /** LDB 10 l.306 */
   'desarmer-connu': (ctx) => (hasDesarmer(ctx.active, catalogueDu(ctx)) ? ok : no({ motif: 'noDesarmement' })),
   /** Un adversaire à désarmer (`adversairesADesarmer`). LDB 10 l.306 ; CRB 021 l.195 ; CRB 115 l.204-215 */
@@ -466,7 +484,7 @@ export const ACTION_GATES: Record<GateDAction, (ctx: ActionCtx) => ActionGate> =
 /** Les gates de PERTINENCE (#2911) : une entrée dont l'un refuse n'a pas lieu d'être pour ce porteur, et
  *  `offresDeLActif` ne l'offre pas ; tout autre refus FERME l'offre en gardant sa raison. */
 export const GATES_DE_PERTINENCE: ReadonlySet<GateDAction> = new Set<GateDAction>([
-  'fantassin', 'set-de-melee', 'tireur', 'arme-de-repousse', 'engage', 'battement-connu', 'distraire-connu', 'battement-de-lame-connu', 'desarmement-connu', 'desarmer-connu', 'porte-bouclier-du-crb', 'rang-a-transmettre',
+  'fantassin', 'set-de-melee', 'tireur', 'arme-de-repousse', 'engage', 'battement-connu', 'distraire-connu', 'battement-de-lame-connu', 'desarmement-connu', 'coup-bas-connu', 'desarmer-connu', 'porte-bouclier-du-crb', 'rang-a-transmettre',
   'dressage-en-combat', 'frenesie-possible', 'equipe-a-aider', 'monte', 'pas-deja-en-joue', 'poste-servi', 'a-la-barre', 'navire', 'vehicule', 'pause-de-round', 'reserve-a-evacuer', GATE_ETAT_PORTE, 'depense-offerte', 'sous-l-ivresse', 'plateau-a-quitter',
 ]);
 
@@ -547,9 +565,8 @@ export const ACTION_CANDIDATES: Record<SelecteurDAction, (ctx: ActionSelectorCtx
     return sp ? [sp] : [];
   },
   'cibles-soin': (ctx) => {
-    const { active, battle, scene } = ctx;
-    const cat = catalogueDuSelecteur(ctx);
-    return healableTargets(campAuContact(scene, battle, active), cat).filter((c) => modesDOuverture(c, active, cat).length > 0);
+    const s = { ...ctx.state, battle: ctx.battle, catalogue: catalogueDuSelecteur(ctx) };
+    return campAuContact(ctx.scene, ctx.battle, ctx.active).filter((c) => estUneOuverture(ouvertureDuSoin(s, ctx.active, c)));
   },
   'cibles-aspersion': (ctx) =>
     hasWaterContainer(ctx.active) ? waterSprayCandidates(ctx.active, campAuContact(ctx.scene, ctx.battle, ctx.active), catalogueDuSelecteur(ctx)) : [],
@@ -572,7 +589,11 @@ export const ACTION_CANDIDATES: Record<SelecteurDAction, (ctx: ActionSelectorCtx
     availableAttacks(ctx.scene, ctx.active, ctx.battle, catalogueDuSelecteur(ctx)).filter((a) => a.kind !== 'arme' && !attaqueImmediate(a)),
   'attaques-de-zone': (ctx) =>
     availableAttacks(ctx.scene, ctx.active, ctx.battle, catalogueDuSelecteur(ctx)).filter((a) => a.kind !== 'arme' && attaqueImmediate(a)),
-  'sorts-du-heros': (ctx) => sortsDisponibles(ctx.active, catalogueDuSelecteur(ctx)),
+  /** Les Sorts que l'actif a (`sortsDisponibles`), puis ceux qu'il lit à son grimoire (`sortsDuGrimoire`). LDB 47 l.21 */
+  'sorts-du-heros': (ctx) => {
+    const cat = catalogueDuSelecteur(ctx);
+    return [...sortsDisponibles(ctx.active, cat), ...sortsDuGrimoire(ctx.active, cat)];
+  },
   /** Les États PORTÉS, au catalogue `etats` : un marqueur narratif (`NARRATIVE_MARKERS`) n'en est pas un. La réserve de
    *  Détermination est le verdict d'offre (`determination-en-reserve`), qui dit son refus. LDB 17 l.61 ; LDB 85 */
   'etats-retirables': (ctx) => ctx.active.conditions.filter((c) => entreeDe('etats', c.id, catalogueDuSelecteur(ctx))),
@@ -685,7 +706,7 @@ export const ACTION_PORTEURS: Partial<Record<SelecteurDAction, PorteurDeclare>> 
     const o = c as { entityId: string; key: string; label: string };
     return { porteurId: o.entityId, args: { entityId: o.entityId, pickKey: o.key }, label: o.label };
   }),
-  /** Un SORT du héros — le candidat EST son id (`sortsDisponibles`) : c'est lui que porte
+  /** Un SORT du héros — le candidat EST son id : c'est lui que porte
    *  l'alvéole du sort, et lui que le geste secondaire de Focalisation paramètre. */
   'sorts-du-heros': declarerPorteur(['spellId'], (c, cat) => {
     const id = c as string;

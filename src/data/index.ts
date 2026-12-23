@@ -153,6 +153,8 @@ import type * as milieuxDef from './schemas/defs/milieux';
 import type * as lisieresDef from './schemas/defs/lisieres';
 import type * as profilsDeVoyageDef from './schemas/defs/profils-de-voyage';
 import type * as croissancesDef from './schemas/defs/croissances';
+import type * as jaugesDef from './schemas/defs/jauges';
+import type * as contactsDef from './schemas/defs/contacts';
 import type * as plansDeCarriereDef from './schemas/defs/plans-de-carriere';
 import type * as creatureTemplatesDef from './schemas/defs/creatureTemplates';
 import type * as doctrinesDef from './schemas/defs/doctrines';
@@ -271,6 +273,8 @@ import milieuxJson from './milieux.json';
 import lisieresJson from './lisieres.json';
 import profilsDeVoyageJson from './profils-de-voyage.json';
 import croissancesJson from './croissances.json';
+import jaugesJson from './jauges.json';
+import contactsJson from './contacts.json';
 import plansDeCarriereJson from './plans-de-carriere.json';
 import creatureTemplatesJson from './creatureTemplates.json';
 import doctrinesJson from './doctrines.json';
@@ -914,7 +918,7 @@ export const seaPerils = datasetDe<typeof seaPerilsDef>(seaPerilsJson);
 export type SeaWeatherData = DatasetDe<typeof seaWeatherDef>;
 export const seaWeather = datasetDe<typeof seaWeatherDef>(seaWeatherJson);
 export const shipConstruction = datasetDe<typeof shipConstructionDef>(shipConstructionJson);
-/** Humeur de Manann, événements de bord et d'escale, Voyage rapide (MDG 15 l.32-263), lus par `engine/seaVoyage.ts`. */
+/** Événements de bord et d'escale, Voyage rapide (MDG 15 l.32-263), lus par `engine/seaVoyage.ts`. */
 export type SeaEventsData = DatasetDe<typeof seaEventsDef>;
 export const seaEvents = datasetDe<typeof seaEventsDef>(seaEventsJson);
 /** Le tableau PANNE DE VAPEUR (MDG 12 l.313-352), lu par `engine/shipBuild.ts`. */
@@ -1116,6 +1120,10 @@ export const lisieres = datasetDe<typeof lisieresDef>(lisieresJson);
 export const profilsDeVoyage = datasetDe<typeof profilsDeVoyageDef>(profilsDeVoyageJson);
 /** Les croissances d'un lieu (`croissances.json`, MyEdO/game#5480). */
 export const croissances = datasetDe<typeof croissancesDef>(croissancesJson);
+/** Les jauges nommées (`jauges.json`). */
+export const jauges = datasetDe<typeof jaugesDef>(jaugesJson);
+/** Les sortes de Contact (`contacts.json`, MyEdO/game#7420). */
+export const contacts = datasetDe<typeof contactsDef>(contactsJson);
 /** Un plan de carrière d'archétype (`plans-de-carriere.json`, #5600). */
 export type PlanDeCarriere = EntreeDe<typeof plansDeCarriereDef>;
 /** Les plans de carrière d'archétype (`plans-de-carriere.json`, #5600). */

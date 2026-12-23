@@ -65,7 +65,8 @@ import {
   SCENES_DU_PROJET,
 } from './communs';
 import { wallSideSchema } from '../grammaire/arete';
-import { idDEtablissementSchema, refDeLieuSchema } from '../grammaire/lieu';
+import { idDeLieuSchema, idDEtablissementSchema, refDeLieuSchema } from '../grammaire/lieu';
+import type { IdDeLieu } from '../../../lib/idDeLieu';
 import { tenantDeFactionSchema } from '../grammaire/faction';
 import { waterAppliesToSchema } from '../defs/water-exposure';
 import { participantsHorsDeLeurTest, type EffectOp, type Flow as CoreFlow } from '../../../engine/flowCore';
@@ -372,7 +373,7 @@ const acteDeSoinSchema = z.union([enumNomme({
   blessures: 'Soigner les Blessures',
   traumatisme: 'Soigner la déchirure', chirurgie: 'Opérer', reeducation: 'Rééduquer un membre',
   infection: 'Traiter une infection de plaie', maladie: 'Guérir une maladie', incision: 'Inciser',
-} satisfies Record<Exclude<ActeDuCorps, 'bandage'>, string>), idDe('etat')]);
+} satisfies Record<Exclude<ActeDuCorps, 'bandage' | 'remede'>, string>), idDe('etat')]);
 
 /** LDB 75 l.19 */
 export const medicalAidSchema = nommerChamps(z.strictObject({
@@ -704,6 +705,7 @@ export type SetObjective = {
   montantAuSolde?: z.output<typeof montantSansTirageSchema>;
   auSolde?: FlowDeScene;
   pendantJours?: number;
+  mandat?: { cible: string; lieu: IdDeLieu };
 } & ScheduleSpec & z.output<z.ZodObject<ReturnType<typeof champsProse> & ReturnType<typeof champAdapteDe>>>;
 
 /** Flow JOUABLE de la couche monde : feuille `Effect` complète, Test et coût du moteur (`FlowTest`, enjeu de
@@ -901,7 +903,10 @@ export const setObjectiveSchema = proseNommee(nommerChamps(z.strictObject({
   auSolde: sceneFlowSchema.optional(),
   /** Jours pendant lesquels `quand` doit rester vrai à chaque relecture avant le solde (`Objective.tenue`). MyEdO/game#7216 */
   pendantJours: z.number().positive().optional(),
-}).refine((v) => v.pendantJours === undefined || v.quand !== undefined, { path: ['pendantJours'], message: '« pendantJours » tient la condition de solde : sans « quand », rien à tenir.' }), { type: { label: "type"  }, id: { label: "identifiant" , texte: { regime: "technique"} }, titre: { label: "titre" , texte: { regime: "designation"} }, ...scheduleMeta, quand: { label: "condition de solde" }, poseur: { label: "poseur" }, montantAuSolde: { label: "montant au solde" }, auSolde: { label: "au solde" }, pendantJours: { label: "pendant (jours)" } }), 'setObjective.desc');
+  /** Le recherché `cible` et le lieu `lieu` de son mandat (`Objective.mandat`), que l'offre d'une prime pose
+   *  (`offresDesMandats`, `noyau/mandats.ts`). MyEdO/game#7467 */
+  mandat: nommerChamps(z.strictObject({ cible: z.string(), lieu: idDeLieuSchema }), { cible: { label: 'recherché', texte: { regime: 'technique' } }, lieu: { label: 'lieu du mandat', texte: { regime: 'technique' } } }).optional(),
+}).refine((v) => v.pendantJours === undefined || v.quand !== undefined, { path: ['pendantJours'], message: '« pendantJours » tient la condition de solde : sans « quand », rien à tenir.' }), { type: { label: "type"  }, id: { label: "identifiant" , texte: { regime: "technique"} }, titre: { label: "titre" , texte: { regime: "designation"} }, ...scheduleMeta, quand: { label: "condition de solde" }, poseur: { label: "poseur" }, montantAuSolde: { label: "montant au solde" }, auSolde: { label: "au solde" }, pendantJours: { label: "pendant (jours)" }, mandat: { label: "mandat" } }), 'setObjective.desc');
 
 /** Refuse, au champ `champ`, toute feuille d'une liste d'effets jouée hors de tout Test qui vise ses participants. */
 export function refuserLesParticipantsHorsDuTest(effets: readonly Effect[], ctx: z.RefinementCtx, champ: string): void {

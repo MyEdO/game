@@ -2,8 +2,8 @@ import { nommerChamps, metaDesChamps } from '../grammaire/meta';
 /** MDG 15 l.83-129 */
 import { z } from 'zod';
 import { document, tableTiree } from '../grammaire/document';
-import { deDuParse, ecartsDeCouverture, effetSigneSchema, maisonSchema, plageOuverteSchema, sourceRefSchema } from '../grammaire/valeurs';
-import { listeCle } from '../grammaire/collection-cle';
+import { deDuParse, ecartsDeCouverture, maisonSchema, plageOuverteSchema, sourceRefSchema } from '../grammaire/valeurs';
+import { humeurLueSchema } from '../grammaire/jauge';
 import { formatDice, totalDuDe, type DiceSpec } from '../../../engine/dice';
 import { facesDuDe } from '../../../engine/tables';
 import { mecaniqueDe, REGIMES_DE_SCENE } from '../grammaire/mecanique';
@@ -13,19 +13,6 @@ export const famille = 'config';
 
 /** La `consequence` d'une rangée, jouée par `runFlow` (`noyau/seaVoyageFlow.ts`) : un Flow de la famille de scène. #5650 #5663 */
 const consequenceDeRangee = mecaniqueDe(REGIMES_DE_SCENE).flow;
-
-/** `ManannFactor` (`src/engine/seaVoyage.ts`). */
-const manannFactor = nommerChamps(z.strictObject({
-  id: z.string(),
-  label: z.string(),
-  effect: effetSigneSchema,
-  source: sourceRefSchema,
-}), {
-  id: { label: 'Identifiant' },
-  label: { label: 'Libellé' },
-  effect: { label: 'Effet' },
-  source: { label: 'Source' },
-});
 
 /** `SeaEventDef` (`src/engine/seaVoyage.ts`) — `consequence` = sa suite MÉCANIQUE en grammaire (`Flow`),
  *  jouée par `runFlow` ; sans elle, la rangée est narrative. `relache` : la rangée ne se joue qu'avec la
@@ -81,17 +68,7 @@ const doc = document(
   'sea-events',
   famille,
   {
-    manann: nommerChamps(z.strictObject({
-      base: z.number(),
-      portEventMod: z.number(),
-      source: sourceRefSchema,
-      factors: listeCle(manannFactor, 'id', { espace: {} }),
-    }), {
-      base: { label: 'Base' },
-      portEventMod: { label: 'Modificateur d’événement au port' },
-      source: { label: 'Source' },
-      factors: { label: 'Facteurs' },
-    }),
+    humeur: humeurLueSchema,
     /** MDG 15 l.134 */
     boardEvents: tableTiree(seaEventDef),
     /** MDG 15 l.243 */
@@ -100,7 +77,7 @@ const doc = document(
     fastVoyage: tableTiree(fastVoyagePalier, { champs: { source: sourceRefSchema }, meta: { source: { label: 'Source' } } }),
   },
   {
-    manann: { label: 'Humeur de Manann', hint: 'Score de départ + facteurs signés qui font varier l’humeur du dieu de la mer' },
+    humeur: { label: 'Humeur de Manann', hint: 'La jauge du navire que lisent les trois tables, et ce que son signe ajoute au dé de l’événement de port' },
     boardEvents: { label: 'Événements de bord', hint: 'Table de tirage d’événements en cours de traversée' },
     portEvents: { label: 'Événements de port', hint: 'Table de tirage d’événements à l’escale' },
     fastVoyage: {
@@ -112,7 +89,7 @@ const doc = document(
     edit: {
       niche: {
         categories: {
-          seaManannFactors: 'manann.factors', seaBoardEvents: 'boardEvents.entries', seaPortEvents: 'portEvents.entries',
+          seaBoardEvents: 'boardEvents.entries', seaPortEvents: 'portEvents.entries',
           seaFastVoyage: 'fastVoyage.entries',
         },
       },
@@ -128,7 +105,7 @@ const doc = document(
         type Evenement = z.infer<typeof seaEventDef>;
         const d = v as {
           boardEvents?: Table<Evenement>; fastVoyage?: Table; portEvents?: Table<Evenement>;
-          manann?: { portEventMod?: number };
+          humeur?: { modDePort?: number };
         };
         const bord = d.boardEvents?.entries ?? [];
         // MDG 15 l.200, l.245
@@ -158,7 +135,7 @@ const doc = document(
             });
           }
         });
-        const modDePort = d.manann?.portEventMod ?? 0;
+        const modDePort = d.humeur?.modDePort ?? 0;
         const deDePort = d.portEvents ? deDuParse(d.portEvents) : null;
         const tables: [(string | number)[], string, Bande[], number | 'ouverte', number | 'ouverte'][] = [
           [['boardEvents', 'entries'], "le jet d'Événement de bord", bord, 'ouverte', 'ouverte'],

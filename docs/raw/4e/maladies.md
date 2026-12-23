@@ -761,6 +761,30 @@ Le Test se tente tant que la démangeaison agit, son malus pesant sur lui aussi 
 
 ---
 
+### Autres herbes de l'Empire (`MSRC 04 l.99-200`)
+
+| Herbe | Préparation | Effet | Réf |
+|---|---|---|---|
+| Agurk | Infusion | Résistance Intermédiaire (+0) ou Dextérité –20 pendant trois heures | `MSRC 04 l.103` |
+| Agurk | Potion | 2 États *Empoisonné*, à la Difficulté Complexe (–10) | `MSRC 04 l.105` |
+| Alfunas | Cataplasme | Temps de guérison d'un os cassé ou disloqué divisé par deux, une dose par jour | `MSRC 04 l.116` |
+| Aromage | Infusion | –10 à l'Incantation et +10 pour résister à la magie, 10 – BE heures | `MSRC 04 l.128` |
+| Aromage | Potion | Les mêmes effets une heure ; invisible à la Seconde vue | `MSRC 04 l.130` |
+| Cervolent | Infusion | Résistance Intermédiaire (+0) ou –10 en Intelligence et Force Mentale, 2d10+4 heures, une dose à la fois | `MSRC 04 l.146` |
+| Cervolent | Cataplasme | Retire 1 État *Hémorragique* ; dès la deuxième dose, le Test de l'infusion | `MSRC 04 l.148` |
+| Feuille d'araignée | Cataplasme | Retire 1 État *Hémorragique* par DR du Test de Guérison de qui pose le bandage | `MSRC 04 l.159` |
+| Feuille d'araignée | Cru | Retire 1 État *Hémorragique* si ce Test réussit | `MSRC 04 l.161` |
+| Feuille de mage | Cru | +10 au prochain Test d'Incantation ; dose suivante : 1d10, sans effet s'il ne dépasse pas les doses du jour | `MSRC 04 l.171` |
+| Herbuste | Infusion | Initiative +10 pendant 1d10+4 minutes, puis Résistance Accessible (+20) ou 1 État *Exténué* par niveau d'échec | `MSRC 04 l.198` |
+
+Les États que retire la feuille d'araignée s'ajoutent à ceux du Test de Guérison lui-même, et son bandage serré est compris dans la pose (lecture maison révisable).
+
+Non offerts, faute d'une mécanique qui les porte : l'alfunas, l'aromage, la feuille de mage et le cataplasme de cervolent.
+
+**Implémente :** [État calculé](../implemente.generated.md#4emaladiesautres-herbes-de-l-empire-msrc-04-l-99-200)
+
+---
+
 ## Guérison et soins (renvoi)
 
 **Sources RAW** : `LDB 09 l.262-269` (compétence Guérison), `LDB 10 l.178-184` (Talent Chirurgie), `LDB 41 l.?` (Bénédiction de Convalescence), `LDB 42 l.?` (Miracle Amère Catharsis)

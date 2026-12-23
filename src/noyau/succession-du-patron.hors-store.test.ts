@@ -34,7 +34,7 @@ function tuerEnPlace(banc: Banc, ids: readonly string[]): void {
   banc.setState((s) => ({ party: [...s.party] }));
 }
 
-const patrons = (s: Pick<EtatDeJeu, 'party' | 'compagnies'>) => MEMBRES.map((id) => placeDuHeros(s, id)?.heros.patron);
+const patrons = (s: Pick<EtatDeJeu, 'party' | 'compagnies' | 'detenus'>) => MEMBRES.map((id) => placeDuHeros(s, id)?.heros.patron);
 
 describe('la succession d’un patron mort', () => {
   it('sous la déclaration, le meilleur Homme de main vivant succède, Inconscient compris, l’ordre départageant, à son siège ; une mort écrite en place suffit', () => {

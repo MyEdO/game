@@ -41,8 +41,8 @@ import { remettreEtPorter } from '../remiseDObjets';
 import { gesteDAchatDuSort, simulerAchatsDeProgression, type GesteDAchatDeProgression } from '../partyFlow';
 import { buildAdvancementView, type EtatDAvancement } from './advancement';
 
-/** L'état d'un achat simulé hors de toute partie : hors combat, aucun drapeau, aucune Activité d'interlude à dépenser. */
-export const HORS_COMBAT: EtatDAvancement = { battle: null, flags: {}, interlude: null, party: [], bank: [], entreprises: {}, worldMap: null, horsPartie: true };
+/** L'état d'un achat simulé hors de toute partie : hors combat, aucun drapeau. */
+export const HORS_COMBAT: EtatDAvancement = { battle: null, flags: {}, horsPartie: true };
 
 type PlanDeCarriere = EntreeDuDataset<'plansDeCarriere'>;
 

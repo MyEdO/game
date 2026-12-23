@@ -639,7 +639,8 @@
                   "cond": {
                     "kind": "slThreshold",
                     "op": ">=",
-                    "value": 10
+                    "value": 10,
+                    "de": "option"
                   },
                   "difficulty": "impossible"
                 },
@@ -647,7 +648,8 @@
                   "cond": {
                     "kind": "slThreshold",
                     "op": ">=",
-                    "value": 8
+                    "value": 8,
+                    "de": "option"
                   },
                   "difficulty": "presqueImpossible"
                 },
@@ -655,7 +657,8 @@
                   "cond": {
                     "kind": "slThreshold",
                     "op": ">=",
-                    "value": 6
+                    "value": 6,
+                    "de": "option"
                   },
                   "difficulty": "tresDifficile"
                 },
@@ -663,7 +666,8 @@
                   "cond": {
                     "kind": "slThreshold",
                     "op": ">=",
-                    "value": 4
+                    "value": 4,
+                    "de": "option"
                   },
                   "difficulty": "difficile"
                 },
@@ -671,7 +675,8 @@
                   "cond": {
                     "kind": "slThreshold",
                     "op": ">=",
-                    "value": 2
+                    "value": 2,
+                    "de": "option"
                   },
                   "difficulty": "complexe"
                 }
@@ -1422,7 +1427,8 @@
                   "amount": 0,
                   "perSL": {
                     "every": 2,
-                    "amount": 1
+                    "amount": 1,
+                    "de": "option"
                   },
                   "temporary": true
                 }
@@ -3402,7 +3408,8 @@
                     "every": 2,
                     "metersFormula": {
                       "charOf": "force-mentale"
-                    }
+                    },
+                    "de": "option"
                   }
                 }
               ]
@@ -3722,7 +3729,8 @@
                   "count": 1,
                   "countPerSL": {
                     "every": 2,
-                    "amount": 1
+                    "amount": 1,
+                    "de": "option"
                   }
                 }
               ]
@@ -4882,21 +4890,7 @@
     "apres": {
       "effects": {
         "kind": "sequence",
-        "etapes": [
-          {
-            "kind": "effet",
-            "effet": {
-              "type": "ops",
-              "on": "target",
-              "ops": [
-                {
-                  "op": "narrative",
-                  "text": "Flot de Corruption : Pour chaque tranche de +2 DR, vous pouvez augmenter les Dégâts de +2."
-                }
-              ]
-            }
-          }
-        ]
+        "etapes": []
       }
     }
   },
@@ -5131,7 +5125,12 @@
                 "ops": [
                   {
                     "op": "corruption",
-                    "amount": 1
+                    "amount": 1,
+                    "perSL": {
+                      "every": 2,
+                      "amount": 1,
+                      "de": "option"
+                    }
                   }
                 ]
               }
@@ -5143,10 +5142,6 @@
               "type": "ops",
               "on": "target",
               "ops": [
-                {
-                  "op": "narrative",
-                  "text": "Feu spirituel : Pour chaque +2 DR, vous pouvez faire gagner un Point de Corruption supplémentaire à la Cible dont le Test de Calme est raté."
-                },
                 {
                   "op": "narrative",
                   "text": "Feu spirituel : Si une Mutation se produit à la suite de ce Sort, la Cible effectue automatiquement un jet sur le tableau des Mutations mentales, et gagne +1 État En flammes alors que du feu surnaturel jaillit de chaque orifice de sa tête."
@@ -5480,7 +5475,8 @@
                   "op": "giveTrapping",
                   "perSL": {
                     "every": 2,
-                    "amount": 1
+                    "amount": 1,
+                    "de": "option"
                   },
                   "objet": {
                     "id": "ration"
@@ -5982,7 +5978,8 @@
                   "value": 1,
                   "valuePerSL": {
                     "every": 2,
-                    "amount": 1
+                    "amount": 1,
+                    "de": "option"
                   }
                 },
                 {
@@ -6278,7 +6275,8 @@
                   "amount": 1,
                   "perSL": {
                     "every": 2,
-                    "amount": 1
+                    "amount": 1,
+                    "de": "option"
                   }
                 },
                 {
@@ -6696,7 +6694,8 @@
                   "amount": -1,
                   "perSL": {
                     "every": 2,
-                    "amount": -1
+                    "amount": -1,
+                    "de": "option"
                   }
                 },
                 {
@@ -6816,35 +6815,28 @@
             }
           },
           {
-            "kind": "si",
-            "condition": {
-              "kind": "slThreshold",
-              "op": ">=",
-              "value": 2
-            },
-            "alors": {
-              "kind": "effet",
-              "effet": {
-                "type": "ops",
-                "on": "target",
-                "ops": [
-                  {
-                    "op": "wounds",
-                    "amount": 0,
-                    "perSL": {
-                      "every": 2,
-                      "amount": 2
-                    },
-                    "onlyGroups": [
-                      "peau-verte",
-                      "mort-vivant",
-                      "chaos"
-                    ],
-                    "ignoreTB": true,
-                    "ignoreAP": true
-                  }
-                ]
-              }
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "target",
+              "ops": [
+                {
+                  "op": "wounds",
+                  "amount": 0,
+                  "perSL": {
+                    "every": 2,
+                    "amount": 2,
+                    "de": "option"
+                  },
+                  "onlyGroups": [
+                    "peau-verte",
+                    "mort-vivant",
+                    "chaos"
+                  ],
+                  "ignoreTB": true,
+                  "ignoreAP": true
+                }
+              ]
             }
           },
           {
@@ -6962,7 +6954,8 @@
                   "value": 1,
                   "valuePerSL": {
                     "every": 2,
-                    "amount": 1
+                    "amount": 1,
+                    "de": "option"
                   },
                   "escapeStrength": {
                     "charOf": "force-mentale"
@@ -7595,7 +7588,8 @@
                   "value": 1,
                   "valuePerSL": {
                     "every": 2,
-                    "amount": 1
+                    "amount": 1,
+                    "de": "option"
                   },
                   "escapeStrength": {
                     "charOf": "force-mentale"
@@ -8206,45 +8200,55 @@
             }
           },
           {
-            "kind": "choix",
-            "invite": "Chaque +1 DR : ajouter un État Empêtré à la cible (sinon, la faire léviter de 2 mètres de plus, jusqu'à 10 mètres)",
-            "oui": {
-              "kind": "effet",
-              "effet": {
-                "type": "ops",
-                "on": "target",
-                "ops": [
-                  {
-                    "op": "condition",
-                    "id": {
-                      "id": "empetre"
-                    },
-                    "value": 2,
-                    "valuePerSL": {
-                      "every": 1,
-                      "amount": 1
-                    },
-                    "escapeStrength": {
-                      "charOf": "force-mentale"
-                    },
-                    "durationRounds": {
-                      "bonusOf": "force-mentale"
-                    }
-                  }
-                ]
-              }
+            "kind": "si",
+            "condition": {
+              "kind": "slThreshold",
+              "op": ">=",
+              "value": 1,
+              "de": "option"
             },
-            "non": {
-              "kind": "effet",
-              "effet": {
-                "type": "ops",
-                "on": "caster",
-                "ops": [
-                  {
-                    "op": "narrative",
-                    "text": "Collet d'Abulla : Pour chaque +1 DR que vous obtenez, vous pouvez ajouter un État *Empêtré* à la cible ou la faire léviter de 2 mètres de plus en hauteur (jusqu'à atteindre 10 mètres)."
-                  }
-                ]
+            "alors": {
+              "kind": "choix",
+              "invite": "Chaque +1 DR : ajouter un État Empêtré à la cible (sinon, la faire léviter de 2 mètres de plus, jusqu'à 10 mètres)",
+              "oui": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "target",
+                  "ops": [
+                    {
+                      "op": "condition",
+                      "id": {
+                        "id": "empetre"
+                      },
+                      "value": 0,
+                      "valuePerSL": {
+                        "every": 1,
+                        "amount": 1,
+                        "de": "option"
+                      },
+                      "escapeStrength": {
+                        "charOf": "force-mentale"
+                      },
+                      "durationRounds": {
+                        "bonusOf": "force-mentale"
+                      }
+                    }
+                  ]
+                }
+              },
+              "non": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "caster",
+                  "ops": [
+                    {
+                      "op": "narrative",
+                      "text": "Collet d'Abulla : Pour chaque +1 DR que vous obtenez, vous pouvez ajouter un État *Empêtré* à la cible ou la faire léviter de 2 mètres de plus en hauteur (jusqu'à atteindre 10 mètres)."
+                    }
+                  ]
+                }
               }
             }
           },
@@ -8408,7 +8412,8 @@
                   "blocksLoS": true,
                   "lengthPerSL": {
                     "every": 2,
-                    "metersFormula": 5
+                    "metersFormula": 5,
+                    "de": "option"
                   }
                 },
                 {
@@ -8940,7 +8945,8 @@
             "condition": {
               "kind": "slThreshold",
               "op": ">=",
-              "value": 4
+              "value": 4,
+              "de": "option"
             },
             "alors": {
               "kind": "effet",
@@ -9235,7 +9241,8 @@
             "condition": {
               "kind": "slThreshold",
               "op": ">=",
-              "value": 2
+              "value": 2,
+              "de": "option"
             },
             "alors": {
               "kind": "effet",
@@ -9768,7 +9775,8 @@
                   "value": 0,
                   "valuePerSL": {
                     "every": 2,
-                    "amount": 1
+                    "amount": 1,
+                    "de": "option"
                   }
                 }
               ]
@@ -10181,7 +10189,8 @@
             "condition": {
               "kind": "slThreshold",
               "op": ">=",
-              "value": 6
+              "value": 6,
+              "de": "option"
             },
             "alors": {
               "kind": "choix",
@@ -10512,7 +10521,8 @@
                     "every": 2,
                     "metersFormula": {
                       "bonusOf": "force-mentale"
-                    }
+                    },
+                    "de": "option"
                   },
                   "impact": {
                     "degats": 7,
@@ -11533,7 +11543,8 @@
             "condition": {
               "kind": "slThreshold",
               "op": ">=",
-              "value": 4
+              "value": 4,
+              "de": "option"
             },
             "alors": {
               "kind": "effet",
@@ -11762,7 +11773,8 @@
             "condition": {
               "kind": "slThreshold",
               "op": ">=",
-              "value": 2
+              "value": 2,
+              "de": "option"
             },
             "alors": {
               "kind": "sequence",
@@ -12488,7 +12500,8 @@
                       "amount": 8,
                       "perSL": {
                         "every": 1,
-                        "amount": 1
+                        "amount": 1,
+                        "de": "incantation"
                       },
                       "ignoreTB": false,
                       "ignoreAP": false
@@ -12936,7 +12949,8 @@
                             "amount": 10,
                             "perSL": {
                               "every": 1,
-                              "amount": 1
+                              "amount": 1,
+                              "de": "incantation"
                             },
                             "ignoreTB": false,
                             "ignoreAP": true
@@ -13134,7 +13148,8 @@
             "condition": {
               "kind": "slThreshold",
               "op": ">=",
-              "value": 4
+              "value": 4,
+              "de": "option"
             },
             "alors": {
               "kind": "choix",
@@ -13982,7 +13997,8 @@
                   },
                   "valuePerSL": {
                     "every": 2,
-                    "amount": 1
+                    "amount": 1,
+                    "de": "option"
                   },
                   "escapeStrength": {
                     "charOf": "intelligence"

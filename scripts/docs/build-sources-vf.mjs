@@ -53,7 +53,7 @@ function rendu() {
 \`src/data/books.json\` (\`id\`/\`abbr\`/\`dir\`) : un livre renommé/déplacé casse ce script au lieu de laisser le
 \`.md\` mentir. Le compte « ${extractedCount} livres » (paragraphe Atlas) = nombre d'entrées de \`books.json\` portant
 un champ \`dir\` (livre effectivement extrait sous \`Source/\`) ; un livre \`language: "VF"\` SANS \`dir\` (ex. les
-bestiaires d'auteur ${abbr('guide-frenchy')} et ${abbr('bestiaire-non-officiel')}, ou le tome 5 ${abbr('empire-en-ruine')}/${abbr('empire-en-ruine-compagnon')}) est une édition française CONNUE mais NON
+bestiaires d'auteur ${abbr('guide-frenchy')} et ${abbr('bestiaire-non-officiel')}) est une édition française CONNUE mais NON
 EXTRAITE — ce script ne peut pas distinguer « pas de VF » de « VF pas encore sourcé », il rapporte l'un ou
 l'autre selon le champ \`dir\`, jamais une hypothèse. Le reste (chapitres, périmètres par passage, arbitrages
 datés, méthodologie d'extraction) est de l'ÉDITORIAL fixé dans ce script, non re-dérivé à chaque run — une
@@ -217,12 +217,29 @@ Au moindre doute, **lire le \`.md\` et citer**
     **gabarits de créature** (#6005 : ch.I « Introduction », fichier 03 : *How to use Templates*, Soldier à Shaman Lord,
     *Mounts* ; ch.VIII « Trolls in Several Forms », fichier 10 : *Templates for Trolls*) — Atlas \`docs/raw/5e/bestiaire.md\`.
     Le reste (ch.II-VII tribus, ch.IX magie Waaagh!, ch.X Némésis) = citable par passage. Un fichier par chapitre (#6016).
+  - **${abbr('guide-des-hauts-elfes')}** (*High Elf Player's Guide*) = \`${dir('guide-des-hauts-elfes')}\` — **yenlui, obsessions, rêves, sang d'Aenarion et elfes anciens** (fichiers 16-20), **origines** (21-23), **carrières et danse de l'épée** (25-33), **Haute Magie** (34-43), **prêtres et cultes** (44-49), **intrigue** (50-52), armurerie et navires (09, 11, 13). Le reste (histoire, société, avant-postes, dragons) = citable par passage.
+  - **${abbr('guide-des-nains')}** (*Dwarf Player's Guide*) = \`${dir('guide-des-nains')}\` — **origines, carrières, compétences et Talents** (fichiers 17-21), **Rancunes** (22), **armes, artillerie, engins à vapeur, aéronefs et engins nautiques** (23-31), **forge runique** (32-34). Le reste (royaumes, culture, dieux ancêtres) = citable par passage.
+  - **${abbr('salzenmund')}** (*Salzenmund: City of Salt & Silver*) = \`${dir('salzenmund')}\` — **mine** (fichiers 63-65), **contrebande et carrière de contrebandier** (69-72), **esprits du Laurelorn** (58-62). Le reste (ville, baronnie, personnages) = citable par passage.
+  - **${abbr('lords-of-stone-and-steel')}** (*Lords of Stone and Steel*) = \`${dir('lords-of-stone-and-steel')}\` — **exploration et combat souterrains** (ch.3, fichiers 33-38), **Activités naines** (42), Rancunes, serments et Tueurs (47-50). Le reste (forteresses, Karak Norn, Skavens) = citable par passage.
+  - **${abbr('temple-of-spite')}** (*Temple of Spite*) = \`${dir('temple-of-spite')}\` — 5e : **bestiaire elfe noir** (fichiers 12-17), **équipement et navires**, navires tirés par une bête compris (18-24), **magie noire** (25-28), **Dons de Khaine** (29). Le reste (Naggaroth, l'Arche noire, factions) = citable par passage.
+  - **${abbr('sea-wardens-of-cothique')}** (*Sea Wardens of Cothique*) = \`${dir('sea-wardens-of-cothique')}\` — **char de guerre** (fichier 05), **bestiaire** (06), **intrigue** (07). Le reste (Tor Koruali, aventure) = citable par passage.
+  - **${abbr('taverns-of-the-old-world')}** (*Taverns of the Old World*) = \`${dir('taverns-of-the-old-world')}\` — **générateur de taverne** (fichiers 04-25 : rang, nom, particularités, personnel, boissons, clientèle, jeux). Les deux tavernes d'exemple (26-27) = citables par passage.
+  - **${abbr('hirelings-of-the-old-world')}** (*Hirelings of the Old World*) = \`${dir('hirelings-of-the-old-world')}\` — **Activité confiée à un mercenaire, tarifs et profils**, livret entier par passage.
+  - **${abbr('gm-screen-booklet')}** (*GM Screen Booklet*) = \`${dir('gm-screen-booklet')}\` — **mort héroïque** (fichiers 21-23), **Motivations** (27-30), **Statut d'un lieu** (31-33). Le reste (conseils au meneur, PNJ d'exemple) = citable par passage.
+  - **${abbr('emperors-wrath')}** (*The Emperor's Wrath*) = \`${dir('emperors-wrath')}\` — **tank à vapeur** (annexe, fichiers 16-20). Le reste = scénario.
+  - **${abbr('sylvania')}** (*Sylvania: The Cursed County*) = \`${dir('sylvania')}\` — 5e, donnée seule, par passage : créatures génériques, armes, bateaux, tables de voyage, culte de Bylorak. Le reste = cadre de campagne.
+  - **${abbr('forest-of-hate')}** (*Forest of Hate*) = \`${dir('forest-of-hate')}\` — donnée seule, par passage : appendices (fichiers 48-52) et herbes (19). Le reste = scénario.
+  - **${abbr('corsairs-of-captain-flariel')}** (*The Corsairs of Captain Flariel*) = \`${dir('corsairs-of-captain-flariel')}\` — donnée seule, par passage : profils de corsaires et leur navire (fichiers 05-20), Traits et Talents (24).
+  - **${abbr('night-parade')}** (*The Night Parade*) = \`${dir('night-parade')}\` — donnée seule, par passage : gabarits et profils de morts-vivants (fichiers 05-20), charrettes à cadavres (23).
+  - **${abbr('warband-of-bayl')}** (*The Warband of Bayl of Many Eyes*) = \`${dir('warband-of-bayl')}\` — donnée seule, par passage : Guerrier du Chaos de Nurgle et Destrier du Chaos (fichiers 06-07), gabarits du Chaos (08-12, 15-16), Marque de Nurgle (17), profils de la bande (19-22), Talents et Traits (25).
+  - **${abbr('reikland-miscellanea')}** (*Reikland Miscellanea*) = \`${dir('reikland-miscellanea')}\` — **recueil** : ses chapitres reprennent des livrets parus à part. Aucune donnée ne le cite ; une réf vise le livret d'origine.
+  - Scénarios VO, donnée seule et par passage : **${abbr('aventures-a-ubersreik-3')}** \`${dir('aventures-a-ubersreik-3')}\`, **${abbr('feast-of-blood')}** \`${dir('feast-of-blood')}\`, **${abbr('skarok-and-a-hard-place')}** \`${dir('skarok-and-a-hard-place')}\`, **${abbr('skeleton-crew')}** \`${dir('skeleton-crew')}\`, **${abbr('spirit-of-mondstille')}** \`${dir('spirit-of-mondstille')}\`.
 - **Tomes de campagne (règles ponctuelles)** : **${abbr('mort-sur-le-reik')}** (T2 base) — statblocs (\`creatures.json\`) ;
   **${abbr('pouvoir-derriere-le-trone')}** (T3 base) — 1 entrée de compétence (\`skills.json\`). Admis par l'arbitrage 2026-07-10, chaque
   entrée taguée à sa \`source\`.
-- **${abbr('empire-en-ruine')}** et **${abbr('empire-en-ruine-compagnon')}** (T5, livre et Compagnon) — VF officielle, **sans extraction dans
-  \`Source/\`** (#7384) : créatures, Traits, objets et runes, sorts, navire et engins, État Paniqué, tableau Magie
-  sauvage. Chaque entrée se cite par page (\`EER p.113\`), sa prose de règle verbatim en \`desc\`.
+- **${abbr('empire-en-ruine')}** (T5, livre) = \`${dir('empire-en-ruine')}\` et **${abbr('empire-en-ruine-compagnon')}** (T5, Compagnon) =
+  \`${dir('empire-en-ruine-compagnon')}\` — par passage (#7384, #5400) : créatures, Traits, objets et runes, sorts,
+  navire et engins, État Paniqué, tableau Magie sauvage. Le reste (aventure, PNJ nommés, tables locales) = scénario.
 - **${abbr('guide-frenchy')}** (${book('guide-frenchy').label}, *Guide fan v4.5* de Frenchy) — **bestiaire d'auteur**,
   sans extraction dans \`Source/\` : **profils de créatures** (\`creatures.json\`, chaque statbloc cité par page,
   #3656, fiche \`user-arbitrage-bestiaire-frenchy\`) et **sorts propres** (\`spells.json\`, cités par page, prose
@@ -250,7 +267,7 @@ Au moindre doute, **lire le \`.md\` et citer**
 - Tome 2 : \`${dir('mort-sur-le-reik')}\` + \`${dir('mort-sur-le-reik-compagnon')}\`.
 - Tome 3 : \`${dir('pouvoir-derriere-le-trone')}\` + \`${dir('pouvoir-derriere-le-trone-compagnon')}\` (prétirés = \`${dir('pretires-du-pouvoir-derriere-le-trone')}\`).
 - Tome 4 : \`${dir('rat-cornu')}\` (${abbr('rat-cornu')}, scénario) + \`${dir('rat-cornu-compagnon')}\`.
-- Tome 5 : \`${book('empire-en-ruine').label}\` (${abbr('empire-en-ruine')}) + \`${book('empire-en-ruine-compagnon').label}\` (${abbr('empire-en-ruine-compagnon')}), sans extraction.
+- Tome 5 : \`${dir('empire-en-ruine')}\` (${abbr('empire-en-ruine')}, scénario) + \`${dir('empire-en-ruine-compagnon')}\`.
 - Suppléments VF dispo : \`${book('altdorf-couronne-de-l-empire').label}\`,
   \`${book('aventures-a-ubersreik-1').label}\` (extrait : \`${dir('aventures-a-ubersreik-1')}\`),
   \`${book('aventures-a-ubersreik-2').label}\` (${abbr('aventures-a-ubersreik-2')}, \`${dir('aventures-a-ubersreik-2')}\`),

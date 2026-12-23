@@ -4,6 +4,7 @@ import { charKeySchema, statutSchema } from '../grammaire/valeurs';
 import { trappingRefSchema } from '../grammaire/reference';
 import { avancement, rangDeLEmplacement } from '../grammaire/avancement';
 import { document } from '../grammaire/document';
+import { champsDAcces, refuserLAccesMuet } from '../grammaire/acces';
 import { raffinementDeCatalogue, ref, refOuSpec, refs, type RefASpecialisation } from '../grammaire/ref';
 
 export const file = 'careerLevels.json';
@@ -94,6 +95,8 @@ const doc = document(
     augmentationsDeCaracteristique: z.number().int().min(1).optional(),
     /** Statut du Niveau. LDB 08 l.26 */
     status: statutSchema,
+    /** L'accès réservé du Niveau, jugé sur le héros seul en partie (`refusDuNiveauReserve`). DSLF 099 l.43 ; DSLF 100 l.9 */
+    ...champsDAcces,
   },
   {
     career: { label: 'Carrière', hint: 'Carrière à laquelle appartient ce Niveau ; vide pour un alternatif' },
@@ -123,6 +126,8 @@ const doc = document(
     },
     augmentationsDeCaracteristique: { label: 'Augmentations de Caractéristique', hint: 'Augmentations que chaque Caractéristique de Carrière exige pour achever ce Niveau ; vide : 5 par rang' },
     status: { label: 'Statut social', hint: 'Échelon Bronze/Argent/Or de ce Niveau' },
+    when: { label: 'Condition', hint: 'Ce qui ouvre ce Niveau au héros qui y monte en partie' },
+    refus: { label: 'Refus', hint: 'Ce que lit le joueur quand la condition le lui ferme' },
   },
   {
     codex: { keys: ['careerLevels'] },
@@ -132,6 +137,7 @@ const doc = document(
   {
     affinerEntree: (entree) =>
       entree.superRefine((v, ctx) => {
+        refuserLAccesMuet(v as Parameters<typeof refuserLAccesMuet>[0], ctx, 'un Niveau');
         const n = v as unknown as NiveauLu & { skills: readonly object[]; races?: unknown };
         const refuser = (champ: string, message: string) => ctx.addIssue({ code: 'custom', path: [champ], message: `careerLevels.json : ${message}` });
         if (n.alternatifA) {

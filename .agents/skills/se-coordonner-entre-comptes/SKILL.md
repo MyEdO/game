@@ -44,6 +44,9 @@ ouvert sans ces champs est libre, sauf PR ouverte sur une branche `chantier/<N>�
 - **Un ticket libre bloque le tien** : prends-le sans demander à l'utilisateur et mène-le à la fusion, puis reprends
   le tien ; une chaîne de blocages se remonte jusqu'au premier ticket libre (fiche
   `user-arbitrage-ticket-libre-bloquant-se-prend`).
+- **Le lot précédent est en PR** : le suivant avance sans attendre sa fusion, sur une branche posée sur la sienne, sa
+  PR en brouillon ; elle nomme en tête de description la PR sur laquelle elle s'appuie (fiche
+  `user-arbitrage-avancer-sur-la-pr-du-lot-precedent`).
 - **Tu quittes un lot** dont le ticket reste ouvert : vide les deux champs et dis au ticket où est le travail, ce
   qui est prouvé et ce qui reste, dans l'ordre. Une PR fusionnée ne rend rien ; un ticket fermé est rendu.
 
