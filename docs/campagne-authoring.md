@@ -413,12 +413,19 @@ groupe, ou un Flow sans porteur, pose pour la partie. La vue de la partie est `o
   marche et y reste (but `defendre`).
 - `clearObjective { id? }` — solde l’objectif `id` du porteur du Flow (`porteurDuFlow`, la partie pour le groupe), ou
   tous les siens si `id` absent ; ceux d’un autre porteur restent.
-- `engendrer { generateur, entityId? }` — tire une à une, à la porte des jets, les étapes d’un générateur composé
+- `engendrer { generateur, entityId?, lieu?, des?, relance? }` — tire une à une, à la porte des jets, les étapes d’un générateur composé
   (`generateurs.json`, `noyau/engendrer.ts`, MyEdO/game#7489) ; la suite du Flow attend la dernière. Sortie « affaire » :
   un objectif d’`id` celui du générateur, `titre` son libellé, récit chaque étape et sa rangée, dés gardés
   (`Objective.tirage`) ; un nouveau tirage la remplace, `clearObjective` la solde. Sortie « PNJ » : `entityId`, exigé par elle seule,
   nomme le personnage de la scène réécrit au profil tiré (`avecLePnj`), dont la fiche gardée s’oublie ; l’Effet se refuse
-  s’il est absent, hébergé (`pnjsHeberges`) ou si une rencontre est engagée.
+  s’il est absent, hébergé (`pnjsHeberges`) ou si une rencontre est engagée. Sortie « établissement » : `lieu` désigne
+  celui qui se réécrit, ou le lieu qui en reçoit un neuf, par défaut celui du groupe. `relance`, une liste d’étapes, garde le
+  tirage de l’établissement et ne rejette que leurs dés ; l’offre d’un établissement l’écrit sans `lieu`, que sa prise remplit.
+- `engagerAGages { personne: { profil, carriere, niveau } }` — engage la personne dans la compagnie qui prend l’offre, une
+  semaine de gages d’avance (`recruterLeHeros`, MyEdO/game#7489), à la carrière de l’édition de la partie, sous un nom tiré de
+  sa race. L’offre montre ses gages et se refuse avec la raison du recrutement : groupe plein, bourse trop courte. Prise à un
+  établissement, qui remplit `lieu` et `compagnie`, elle fait partir la personne : l’étape de générateur qui l’amenait
+  n’apporte plus rien (`tirage.parties`) jusqu’à sa relance.
 
 La relecture (`relireLesConditionsDEtat`) suit chaque verbe : atteint, puis échéance passée ou porteur absent (échoué).
 La pile TRAVERSE les scènes (persistée hors `stateFields`, comme `flags`) et n'est vidée qu'en nouvelle partie

@@ -864,7 +864,7 @@ function domaineSurPlace(etat: Jeu): Entite[] {
 }
 
 /** Le geste `g` d'un service : une offre qui engage le groupe en entité `offre/<id>`, nommée par son libellé, ce qu'elle
- *  engage (le récit, le poseur, le montant et le délai de l'objectif) puis le bouton `prendre`,
+ *  engage (le récit, le poseur, le montant et le délai de l'objectif, ou les gages de la semaine) puis le bouton `prendre`,
  *  fermé par sa raison, la forme d'une annonce du carnet (`carnet`, `hotes/kit/carnet.ts`) ; tout autre geste, son
  *  bouton. MyEdO/game#7024 ; MyEdO/game#7025 */
 function gesteDuServiceEnElement(g: GesteDuService, cat: Catalogue): Element {
@@ -875,6 +875,7 @@ function gesteDuServiceEnElement(g: GesteDuService, cat: Catalogue): Element {
     ...(e.recit ? [ligne('recit', e.recit)] : []),
     ...(e.poseur ? [puce('poseur', t('carnet.poseur'), e.poseur.nom)] : []),
     ...(e.montantAuSolde === undefined ? [] : [puce('montant', t('carnet.montant'), formatMoney(fromBrass(e.montantAuSolde)))]),
+    ...(e.gages === undefined ? [] : [puce('gages', t('ecran.gages'), formatMoney(fromBrass(e.gages)))]),
     ...(e.delaiJours === undefined ? [] : [puce('delai', t('carnet.delai'), t('op.frag.jours', { n: e.delaiJours, s: pluriel(e.delaiJours) }))]),
   ];
   return { type: 'entite', id: `offre/${g.id}`, ton: 'neutre', nom: g.libelle, elements: [...engage, boutonDeGeste('prendre', t('lieu.prendre'), g.geste, refus)] };

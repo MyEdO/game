@@ -68,7 +68,7 @@ import { facesDuDe } from '../../engine/tables';
 import { dayIndex } from '../../engine/clock';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { parserSousCatalogue } from '../../data/schemas/catalogue/references';
-import { tirageDuGenerateurSchema } from '../../data/schemas/grammaire/generateur';
+import { tirageDEtablissementSchema, tirageDuGenerateurSchema } from '../../data/schemas/grammaire/generateur';
 import { EVT } from '../bus';
 import { battleRng } from '../battleRng';
 import type { Evenement } from '../partie';
@@ -793,7 +793,8 @@ function scenesRefusees(data: DonneesDeSave, cat: Catalogue): boolean {
   if (detenusRefuses(data, resolu) || contactsRefuses(data, resolu, cat)) return true;
   const tenueSchema = z.strictObject({ minutes: z.number().positive(), depuis: z.number().max(data.gameTime).optional() }).optional();
   if (!data.objectives.every((o) => tenueSchema.safeParse(o.tenue).success)) return true;
-  if (![...data.objectives, ...data.objectifsSoldes, ...services].every((o) => parserSousCatalogue(tirageDuGenerateurSchema.optional(), o.tirage, cat).success)) return true;
+  if (![...data.objectives, ...data.objectifsSoldes].every((o) => parserSousCatalogue(tirageDuGenerateurSchema.optional(), o.tirage, cat).success)
+    || !services.every((sv) => parserSousCatalogue(tirageDEtablissementSchema.optional(), sv.tirage, cat).success)) return true;
   const mandatSchema = z.strictObject({ cible: z.string(), lieu: z.string(), piste: z.literal(true).optional(), refus: z.literal(true).optional() }).optional();
   if (!data.objectives.every((o) => mandatSchema.safeParse(o.mandat).success)) return true;
   if (!z.record(z.string(), z.number().max(data.gameTime)).safeParse(data.finsTenues).success) return true;

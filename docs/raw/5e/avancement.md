@@ -197,6 +197,8 @@ Le texte reprend celui du cœur 4e ([`../4e/economie.md`](../4e/economie.md#merc
 
 La table (`CRB 101 l.21-26`) suit le barème, sauf le *Doktor* : 5/– × 24 = 6 GC, quand la table dit 5 GC. Le barème suit le texte.
 
+**Voir aussi** : où en trouver un → [Taverne engendrée](../4e/economie.md#taverne-engendrée-tav).
+
 **Sources RAW** : `CRB 101 l.5-13`, `l.21-26`.
 
 **Implémente :** [État calculé](../implemente.generated.md#5eavancementhirelings-paie)

@@ -622,6 +622,17 @@ export const openCharacterCreatorSchema = nommerChamps(z.strictObject({ type: z.
 /** LDB 22 l.5 ; LDB 23 l.5-19 */
 export const interludeSchema = nommerChamps(z.strictObject({ type: z.literal('interlude'), weeks: z.number().optional() }), { type: { label: "type"  }, weeks: { label: "semaines" } });
 
+/** Engage à gages la personne `personne` dans la compagnie `compagnie`, par défaut celle du groupe : une semaine d'avance, sa
+ *  carrière sous l'édition de la partie, un nom de son espèce ; elle quitte l'établissement que `lieu` désigne. L'offre d'un
+ *  établissement l'écrit sans `lieu` ni `compagnie`, que sa prise remplit (`avecLEtablissement`). LDB 75 l.5-7 ;
+ *  CRB 101 l.13 ; MyEdO/game#7489 */
+export const engagerAGagesSchema = nommerChamps(z.strictObject({
+  type: z.literal('engagerAGages'),
+  personne: executantSchema,
+  lieu: refDeLieuSchema.optional(),
+  compagnie: compagnieDeLaPartieSchema.optional(),
+}), { type: { label: "type" }, personne: { label: "personne" }, lieu: { label: "lieu", hint: "L’établissement que la personne quitte" }, compagnie: { label: "compagnie" } });
+
 /** Lève la ruine annoncée du lieu `lieu` (`EtatDeJeu.ruinesAnnoncees`) : l'aventure qui l'a conjurée. Lustria 87 l.15 */
 export const leverLaRuineSchema = nommerChamps(z.strictObject({ type: z.literal('leverLaRuine'), lieu: ref(LIEUX_DU_PROJET) }), { type: { label: "type" }, lieu: { label: "lieu", texte: { regime: "technique" } } });
 
@@ -633,11 +644,12 @@ export const franchirLaGardeSchema = nommerChamps(z.strictObject({ type: z.liter
 export const leverLeBlocusSchema = nommerChamps(z.strictObject({ type: z.literal('leverLeBlocus'), lieu: ref(LIEUX_DU_PROJET) }), { type: { label: "type" }, lieu: { label: "lieu", texte: { regime: "technique" } } });
 
 /** Un Effet `engendrer` désigne ce que rend son générateur, et rien d'autre : un personnage pour un PNJ, un lieu, facultatif,
- *  pour un établissement ; ses dés imposés sont ceux d'étapes du générateur, dans l'étendue de leur table.
+ *  pour un établissement ; ses dés imposés sont ceux d'étapes du générateur, dans l'étendue de leur table ; les étapes qu'il
+ *  relance (`relance`), celles d'un générateur d'établissement.
  *  MyEdO/game#7489 */
-const controleDeLaSortieEngendree = raffinementDeCatalogue<{ generateur: { id: string }; entityId?: unknown; lieu?: unknown; des?: Readonly<Record<string, number>> }>((lire) => {
+const controleDeLaSortieEngendree = raffinementDeCatalogue<{ generateur: { id: string }; entityId?: unknown; lieu?: unknown; des?: Readonly<Record<string, number>>; relance?: readonly string[] }>((lire) => {
   const cat = lire.catalogueLu('generateur', 'table', 'especesAleatoires', 'carrieresAleatoires', 'species');
-  return ({ generateur, entityId, lieu, des }, ctx) => {
+  return ({ generateur, entityId, lieu, des, relance }, ctx) => {
     const gen = entreeDe('generateurs', generateur.id, cat());
     if (!gen) return;
     const dire = (path: string[], message: string) => ctx.addIssue({ code: 'custom', path, message: `engendrer : « ${gen.id} » ${message}` });
@@ -645,6 +657,8 @@ const controleDeLaSortieEngendree = raffinementDeCatalogue<{ generateur: { id: s
     if (genre === 'pnj' && entityId === undefined) dire(['entityId'], 'rend un PNJ, « entityId » nomme le personnage qui le devient');
     if (genre !== 'pnj' && entityId !== undefined) dire(['entityId'], 'ne rend pas un PNJ, « entityId » est refusé');
     if (genre !== 'etablissement' && lieu !== undefined) dire(['lieu'], 'ne rend pas un établissement, « lieu » est refusé');
+    if (genre !== 'etablissement' && relance !== undefined) dire(['relance'], 'ne rend pas un établissement, « relance » est refusé');
+    for (const [i, id] of (relance ?? []).entries()) if (!gen.etapes.some((e) => e.id === id)) dire(['relance', String(i)], `n’a pas d’étape « ${id} »`);
     for (const { chemin, message } of fautesDesDesImposes(gen, des ?? {}, cat())) ctx.addIssue({ code: 'custom', path: ['des', ...chemin], message });
   };
 });
@@ -652,18 +666,21 @@ const controleDeLaSortieEngendree = raffinementDeCatalogue<{ generateur: { id: s
 /** Tire les étapes du générateur `generateur` (`generateurs.json`), une à une à la porte des jets, hors celles que `des`
  *  impose, et en écrit la sortie : le personnage `entityId` de la scène devient le PNJ tiré ; une affaire se pose en
  *  objectif, d'id celui du générateur ; un établissement réécrit celui que `lieu` désigne, ou s'ajoute au lieu, par défaut
- *  celui du groupe. MyEdO/game#7489 */
+ *  celui du groupe. `relance` garde le tirage de l'établissement et n'en rejette que ces étapes ; l'offre d'un établissement
+ *  l'écrit sans `lieu`, que sa prise remplit (`avecLEtablissement`). MyEdO/game#7489 */
 export const engendrerSchema = nommerChamps(z.strictObject({
   type: z.literal('engendrer'),
   generateur: ref('generateur'),
   entityId: ref(PERSONNAGES_DE_LA_SCENE).optional(),
   lieu: refDeLieuSchema.optional(),
   des: desDesEtapesSchema.optional(),
+  relance: z.array(z.string().min(1)).min(1).optional(),
 }).check(controleDeLaSortieEngendree), {
   type: { label: "type" }, generateur: { label: "générateur", texte: { regime: "technique" } },
   entityId: { label: "personnage", texte: { regime: "technique" }, hint: "Celui que le générateur réécrit, pour une sortie « PNJ »" },
   lieu: { label: "lieu", hint: "Pour une sortie « Établissement » : le lieu qui le reçoit, ou celui de ses établissements qui le devient ; absent, le lieu du groupe" },
   des: { label: "dés imposés", texte: { regime: "technique" }, hint: "Le dé naturel des étapes que l’auteur fixe ; les autres se tirent" },
+  relance: { label: "étapes relancées", texte: { regime: "technique" }, hint: "Pour un établissement déjà tiré : les seules étapes qui se tirent de nouveau, les autres gardent leur dé" },
 });
 
 /** LDB 23 l.139-153 */
@@ -881,6 +898,7 @@ export type Effect =
   | z.infer<typeof leverLeBlocusSchema>
   | z.infer<typeof franchirLaGardeSchema>
   | z.infer<typeof engendrerSchema>
+  | z.infer<typeof engagerAGagesSchema>
   | z.infer<typeof startPursuitSchema>
   | z.infer<typeof openTavernGamesSchema>
   | z.infer<typeof openWorldMapSchema>
@@ -960,6 +978,7 @@ export const effectSchema: z.ZodType<Effect> = z.lazy(() =>
     leverLeBlocusSchema,
     franchirLaGardeSchema,
     engendrerSchema,
+    engagerAGagesSchema,
     startPursuitSchema,
     openTavernGamesSchema,
     openWorldMapSchema,
@@ -1042,6 +1061,7 @@ nommerEffet(leverLaRuineSchema, "Lever la ruine d’une colonie");
 nommerEffet(leverLeBlocusSchema, "Lever le blocus d’un port");
 nommerEffet(franchirLaGardeSchema, "Franchir la garde d’un site");
 nommerEffet(engendrerSchema, "Tirer un générateur");
+nommerEffet(engagerAGagesSchema, "Engager à gages");
 nommerEffet(effectOpDeSceneSchema, "Effets mécaniques");
 nommerEffet(zoneBlastSchema, "Souffle de zone");
 nommerEffet(fallSchema, "Chute");
