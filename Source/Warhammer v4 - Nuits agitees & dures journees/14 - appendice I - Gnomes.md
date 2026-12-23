@@ -8,7 +8,7 @@
 
 Pour la majeure partie des habitants de l'Empire, les gnomes ne sont qu'un mythe, que l'on ne retrouve que dans les plus invraisemblables romances bretonniennes ou dans les feuilletons horrifiques à un sou qui se vendent dans les rues d'Altdorf. Ils y sont fréquemment décrits comme des êtres espiègles doués de magie. Cependant, toutes ces légendes ont leur part de vérité. Non seulement les gnomes existent ; mais en plus, ils vivent dans l'Empire.
 
-Les gnomes (ou « gnommi », comme ils se nomment dans leur propre langue, le ghassalli) ont quelques colonies à l'intérieur des frontières de l'Empire, mais ne se mêlent que très peu à la société humaine. Les gnomes sont si rares que les gens
+Les gnomes (ou « gnommi », comme ils se nomment dans leur propre langue, le ghassalli) ont quelques colonies à l'intérieur des frontières de l'Empire, mais ne se mêlent que très peu à la société humaine. Les gnomes sont si rares que les gens ignorants les prennent souvent pour des halflings mal nourris.
 
 Pour cette raison, les gnomes qui cherchent à passer incognito dans la société impériale se rasent souvent la barbe et les moustaches et portent des vêtements volumineux ou rembourrés afin de cacher leur relative minceur. Même si un tel « déguisement » ne tromperait jamais un halfling, cela suffit généralement à convaincre les personnes des autres races.
 
