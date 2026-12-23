@@ -16,11 +16,11 @@ import './data/overrides';
 import { jeuBranche, suspendreLeJeuBranche } from './noyau/branchement';
 import { resetSceneRegistry, scenesDuRegistre } from './noyau/monde/registreDesScenes';
 import { remettreLesSingletons } from './singletons.testkit';
-import { resetOwnTestFailedGuard } from './noyau/triggeredEffects';
+import { resetIssueDuTest } from './noyau/triggeredEffects';
 import { messagePartage, partagesDeLEtat } from './scenes/partage.testkit';
 
 beforeEach(() => {
-  resetOwnTestFailedGuard();
+  resetIssueDuTest();
 });
 
 afterEach(() => {

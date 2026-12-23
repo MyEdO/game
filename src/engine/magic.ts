@@ -40,6 +40,7 @@ import { getTestPolicy } from './testPolicy';
 import { refCouvre, type RefDesignee } from '../data/schemas/grammaire/ref';
 import { traitCapability } from './traits/dispatch';
 import { itemCapability } from './capabilities';
+import { porteeDuContact, type SortDeContact } from './sortDeContact';
 import { bonus, effectiveChar, effectiveArmourAt } from './characteristics';
 import { effectiveSkillCharKey, possesses, skillBaseValue, testValue, type TestDesigne } from './skills';
 import { sortsConnus, sortsOuverts } from './sortsDuPnj';
@@ -123,6 +124,7 @@ import { passiveMods } from './trauma';
 import { campDuJet, type EntreeDuJournal, type IssueDeLaFocalisation, type IssueDeLIncantation } from './journal';
 import { garanti } from '../lib/garanti';
 import { effetsAgissants } from './suspension';
+import { sansVoix } from './voix';
 
 /** Sous-ensemble des champs de sort nécessaires au moteur (cf. src/data/spells.json). */
 export interface SpellLike {
@@ -287,9 +289,9 @@ export function castPenaltyMod(c: Combatant, skill: 'priere' | 'langue' | 'focal
 
 /** Libellé du contrecoup/de la capacité qui INTERDIT les Tests de `skill`, ou null si rien ne bloque.
  *  (Les pénalités TEMPORISÉES expirées sont purgées par l'entretien — fin de Round / horloge ; les
- *  PASSIVES durent tant que leur porteur l'est.) */
+ *  PASSIVES durent tant que leur porteur l'est.) Un lanceur sans voix ne prononce ni Sort ni Prière. ZI 13 l.905 */
 export function castBlockedBy(c: Combatant, skill: 'priere' | 'langue' | 'focalisation', cat: Catalogue = catalogueDuProcessus()): string | null {
-  return allCastPenalties(c, cat).find((p) => penaltyMatches(p, skill) && p.blocked)?.label ?? null;
+  return allCastPenalties(c, cat).find((p) => penaltyMatches(p, skill) && p.blocked)?.label ?? (skill === 'focalisation' ? null : sansVoix(c, cat));
 }
 
 /** « Pensez à vos actes » (Colère, LDB 40) : tout Test de Prière réussi plafonné à 0 DR. */
@@ -636,19 +638,19 @@ export function formeDeLaZdE(
  *  Portée : la longueur d'une ligne, dont la visée ne donne que la direction, Portée « Vous » comprise ; sinon la Portée
  *  effective du sort (`effectiveSpellRangeTiles`). LDB 47 l.15, l.28 ; LRCC 23 l.191, l.381 */
 export function porteeDeLaVisee(
-  forme: FormeDeZdE | null, spell: { range?: SpellRange | null; family?: string } & AuxValeursInitiales, caster: Combatant, pasDePortee: number, echelle: Echelle,
+  forme: FormeDeZdE | null, spell: Pick<SortDeContact, 'range' | 'family' | 'contactALaMain'> & AuxValeursInitiales, caster: Combatant, pasDePortee: number, echelle: Echelle,
   cat: Catalogue = catalogueDuProcessus(),
 ): number | null {
   return forme?.kind === 'ligne' ? forme.longueur : effectiveSpellRangeTiles(spell, caster, pasDePortee, echelle, cat);
 }
 
 /**
- * Portée d'un sort en CASES à l'échelle `echelle` depuis la portée STRUCTURÉE : `self` → 0, `touch` → 1,
+ * Portée d'un sort en CASES à l'échelle `echelle` depuis la portée STRUCTURÉE : `self` → 0, `touch` → `porteeDuContact`,
  * `distance` → `casesDansLaPortee` (km ×1000). Null = non chiffrable (`special`/absente). Zéro parsing.
  */
-export function spellRangeTiles(spell: { range?: SpellRange | null; family?: string }, caster: Combatant, echelle: Echelle, cat: Catalogue = catalogueDuProcessus()): number | null {
+export function spellRangeTiles(spell: Pick<SortDeContact, 'range' | 'family' | 'contactALaMain'>, caster: Combatant, echelle: Echelle, cat: Catalogue = catalogueDuProcessus()): number | null {
   if (spell.range?.kind === 'self') return 0;
-  if (spell.range?.kind === 'touch') return 1;
+  if (spell.range?.kind === 'touch') return porteeDuContact(caster, spell, echelle);
   const metres = metresDeLaPortee(spell, spell.range, caster, cat);
   return metres === undefined ? null : casesDansLaPortee(metres, echelle);
 }
@@ -659,7 +661,7 @@ export function spellRangeTiles(spell: { range?: SpellRange | null; family?: str
  *  Miracle, ne s'étendent pas (LDB 47 « Contact ne peut pas être étendu » ; LDB 42 « Vous » non augmentable).
  *  `initiales.range` : la Portée imprimée quand une option la change (`valeurSurincantee`). */
 export function effectiveSpellRangeTiles(
-  spell: { range?: SpellRange | null; family?: string } & AuxValeursInitiales, caster: Combatant, steps: number, echelle: Echelle, cat: Catalogue = catalogueDuProcessus(),
+  spell: Pick<SortDeContact, 'range' | 'family' | 'contactALaMain'> & AuxValeursInitiales, caster: Combatant, steps: number, echelle: Echelle, cat: Catalogue = catalogueDuProcessus(),
 ): number | null {
   const source = overcastSourceOf(spell);
   const baseM = spell.range?.kind === 'touch' && source === 'blessing' ? 0 : metresDeLaPortee(spell, spell.range, caster, cat);

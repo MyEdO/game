@@ -108,6 +108,18 @@ describe('humanize — registre JOUEUR', () => {
     expect(humanizeOp({ op: 'charMod', characteristic: 'intelligence', mod: -40 } as GameOp, CAT)).toBe('subit −40 en Intelligence');
   });
 
+  it('humanizeOp : le cran de Difficulté dit son sens, sa Compétence et son nombre (ADE II 04 l.160)', () => {
+    const cat = catalogueDeTest({ 'skills.json': [{ id: 'discretion', type: 'skills', label: 'Discrétion', characteristic: 'agilite', acces: 'base', source }] });
+    const dire = (op: object) => humanizeOp({ op: 'testMod', unite: 'cran', ...op } as GameOp, cat);
+    expect(dire({ amount: -1, skills: [{ id: 'discretion' }] })).toBe('subit 1 cran de Difficulté de plus aux Tests de Discrétion');
+    expect(dire({ amount: 2 })).toBe('gagne 2 crans de Difficulté de moins aux Tests');
+  });
+  it('humanizeOp : le Test fait avec l’objet dit son DR et les présences qu’il lit (ADE II 04 l.168)', () => {
+    const cat = catalogueDeTest({ 'groups.json': [{ id: 'animaux', type: 'groups', label: 'Animaux' }] });
+    const dire = (seul: boolean) => humanizeOp({ op: 'weaponRollMod', phase: 'toutTest', drMod: -1, presence: { seul, hors: ['animaux'] } } as GameOp, cat);
+    expect(dire(true)).toBe('−1 DR à ses Tests faits avec l’objet quand il est seul (hors Animaux)');
+    expect(dire(false)).toBe("−1 DR à ses Tests faits avec l’objet quand d'autres personnes sont présentes (hors Animaux)");
+  });
   it('humanizeOp : État en libellé italique, jamais l’id', () => {
     const op: GameOp = { op: 'condition', id: { id: 'en-flammes' } };
     expect(humanizeOp(op, CAT)).toBe("gagne l'État *En flammes*");

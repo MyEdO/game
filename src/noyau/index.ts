@@ -139,10 +139,12 @@ export { riverForceLabel } from '../engine/riverNavigation';
 export { isEngagedWith } from '../engine/engagement';
 export {
   makeRNG,
-  roll,
+  tirerUn,
   type RNG,
   rollDice,
+  roll,
 } from '../engine/dice';
+export { chebyshev } from '../engine/grid';
 export { rangeesImposables } from './generateur';
 export {
   COND,
@@ -234,6 +236,7 @@ export {
   emplacementDArmure,
   emplacementDeCape,
   equipConflicts,
+  essaiPour,
   gabaritDObjet,
   isOffHandEligible,
   isShieldTrapping,
@@ -297,7 +300,7 @@ export {
   type ChoixDeDotation,
   type EmplacementDeDotation,
 } from '../engine/trappingChoices';
-export { fichierEnseigneSchema, PENTE_TOIT_DEG } from '../data/schemas/grammaire/bati';
+export { encombrementDePorte, fichierEnseigneSchema, MODELES_DE_PORTAIL, MODELES_DE_PORTE, PENTE_TOIT_DEG } from '../data/schemas/grammaire/bati';
 export { PARTS_RELIEF } from '../data/schemas/materials.types';
 export type { Cadence } from '../engine/cadence';
 export { fabriqueLocale, type FabriqueDId, type FabriqueDuRoster } from '../engine/fabriqueDId';
@@ -392,6 +395,7 @@ export { formesDeTeteSchema, type FormesDeTete, type Sexe } from '../data/schema
 export { estFormeDeTete } from '../lib/formesDeTete';
 export { SLOTS } from '../lib/palette';
 export { mouvementDuTour } from './mount';
+export { premiereCaseEnAnneaux, tientDebout } from './monde/combatGeometry';
 export { coteDeLEmpreinte, distanceDeCombat, entiteFootTiles, footprintN, rayonDuCorps } from './monde/footprint';
 export {
   bonusDe,
@@ -407,7 +411,8 @@ export { reservesPropres } from '../engine/talentEffects';
 export { effectiveTalents } from '../engine/talentsPossedes';
 export { fenetreDuJeu, type FenetreDuJeu, CLES_DE_FENETRE, GESTES_DE_LA_CREATION, VERBES_D_INTERACTION, VERBES_DU_JET_PSY } from './combatAuto';
 export { conversationEnVue, libelleDuTestAnnonce, type ConversationEnVue } from './dialogue';
-export { carnetEnVue, chapitreEnVue, documentEnVue, type DocumentEnVue, type GainDAmbition } from './campagne';
+export { carnetEnVue, chapitreEnVue, documentEnVue, type DocumentEnVue } from './campagne';
+export { texteDuGain, type GainDAmbition } from './paieDesAmbitions';
 export { swimTestLabel, type DocumentDeNaufrage } from './shipwreck';
 export { fenetreDesParticipants, stepInteraction } from './cascade';
 export { lanceurDeLaCorde } from './grappins';
@@ -677,12 +682,14 @@ export {
   idDuCorps,
   plancherPresent,
   porteAuteur,
-  porteBatieOuverte,
+  dansLaZoneJouable,
   rectJouable,
   reposDeScene,
   secretAuteur,
   setDoorOpen,
   setStructureDown,
+  startOf,
+  porteBatieOuverte,
 } from './monde/scene';
 export { echelleDe, estContinue, sceneMetresPerTile, type Echelle } from '../geometry/grid';
 export { portesBatiesAuContact } from './monde/roomPortals';
@@ -767,7 +774,8 @@ export { noteDesConditionnels, rangeSpecLabel, weaponStatParts } from '../engine
 export { gestesDeLObjet, gesteDeLaPanoplie, type GesteAChoix } from './gestesDeLObjet';
 export { objetsPrevusEnVue } from './objetPrevu';
 export { fenetreDesSoinsDuRound, gesteDeSoins, refusDeSoins, REGLAGES_DES_SOINS_DU_ROUND } from './medicFlow';
-export { devisDeTrajet, vehiculeAuPas } from './travelFlow';
+export { devisDeTrajet } from './travelFlow';
+export { vehiculeAuPas } from './problemeDeVehicule';
 export { gesteDeDetermination, gesteDIncantation, gestesDeRachat } from './combatSlice';
 export { autresCarrieres, buildAdvancementView, changementVers, niveauxDeLaCarriere, offresDeSort, type TalentDesigne } from './monde/advancement';
 export {
@@ -777,6 +785,7 @@ export {
   libelleDeLaCondition,
   designationsOffertes,
   divinitesDeLaCarriere,
+  diviniteDuTalentDePriere,
   equipementManquant,
   equiperDuPlan,
   exigenceDuNiveau,
@@ -843,13 +852,12 @@ export {
 export { DECOR_DU_PLAN_VIDE, decorDuPlan, surligneDeLaRegion, surligneDuDecor, type DecorDuPlan } from './decorDeCarte';
 export type { DecorDeCarte } from '../data/schemas/grammaire/decor';
 export { accueilDeLArrivee, lieuEnVue, type GesteDuService } from './lieuEnVue';
-export { marchandEnVue, type MarchandEnVue } from './marchandEnVue';
+export { marchandEnVue, renvoiDeLArticle, type MarchandEnVue } from './marchandEnVue';
 export { prixDAchat } from './merchantFlow';
 export { bourseDeLaCompagnie, orDeLaPartie, refusDuMontant, totalDesBourses } from './bourseFlow';
 export { marcheEnVue, marcheSousLaSequence, partsDuGroupe, type MarcheEnVue, type PartDuGroupe } from './marcheEnVue';
 export { escaleEnVue, type CompositionAQuai } from './escaleEnVue';
 export { bordEnVue } from './bordEnVue';
-export { seanceEnVue } from './seanceEnVue';
 export { echoppesDuLieu, objectifsDeLOffre } from './lieuFlow';
 export { refusDeLaBoutique } from './merchantFlow';
 export { refusDuPort } from './portFlow';
@@ -899,7 +907,13 @@ export { CHAR_LABELS, montantAffiche } from '../engine/types';
 export { exposureFirstFailChars, SECOND_FAIL } from '../engine/exposure';
 export { findFallTable } from '../data/shipCriticals';
 export { formatDice } from '../engine/dice';
-export { facesDuDe, findTableEntry, fourchette, type DeDeTable } from '../engine/tables';
+export {
+  facesDuDe,
+  findTierEntry,
+  fourchette,
+  type DeDeTable,
+  findTableEntry,
+} from '../engine/tables';
 export { charAbr } from '../data/schemas/catalogue/libelles';
 export { maniementDeLaForme } from './animation';
 export type { VerrouDesMots } from './fabriquesDuNoyau';
@@ -1070,7 +1084,15 @@ export { contactPresent, type Contact } from '../engine/contacts';
 export { tailleEcrite } from '../engine/croissances';
 export { coeurDeLaPartie, entreeDe, regleDuPanneau, regleOffertePour, type Catalogue } from '../data/schemas/catalogue/catalogue';
 export { blessuresAuxArmesOffertes, regimeDesBlessures } from '../engine/regimeDesBlessures';
-export { entreesDeNiveau, levelsForCareer, ligneDuHeros, niveauxDeCompetence, niveauxProlonges, premierNiveau } from '../data/schemas/catalogue/porteurs';
+export {
+  isNamed,
+  levelsForCareer,
+  entreesDeNiveau,
+  ligneDuHeros,
+  niveauxDeCompetence,
+  niveauxProlonges,
+  premierNiveau,
+} from '../data/schemas/catalogue/porteurs';
 export { libelleDeCouleur } from '../data/schemas/catalogue/creation';
 export { choixDeLaSpec } from '../data/schemas/catalogue/choix';
 export { entreeOuverte } from '../data/schemas/catalogue/marqueurs';
@@ -1080,9 +1102,11 @@ export { facultatifsOfferts } from '../engine/statEntry';
 export { parseSkillRef, parseTalentRef, parseTraitInstance } from '../data/refFormatLivre';
 export { statblockDeLaCreature } from './monde/spawn';
 export { valeurDuCombattant } from './valeurDuCombattant';
+export { candidatsDesMilieux, EFFECTIF_MAX, especesDuCorps, tirerUneBande, type Bande, type Candidat } from './bandeDeRencontre';
 
 export { semainesDuConseil } from './shipCrew';
 
 export { taverneEnVue } from './tavernFlow';
 export { enCourse, roleDansLaPoursuite } from './coureurs';
 export { pursuitOf } from './pursuitFlow';
+export { courseEnPointsOf, ecartAuPlusProche, type CourseEnPoints } from './poursuiteComplexe';

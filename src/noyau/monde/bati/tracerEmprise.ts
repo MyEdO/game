@@ -433,7 +433,7 @@ export function verifierLargeurDesPortes(e: Emprise, rep: RepereTrace, avant?: E
     return (source.ajouts ?? []).map((ajout) => {
       const decale = contours.get(niveauDePiece(source, ajout)), contour = decale ?? source.contour;
       if (ajout.cote === undefined) return { ajout, decale, debord: 0 };
-      const demi = ajout.type === 'porteCintree' ? ajout.r : ajout.type === 'enseigneSuspendue' && ajout.montage !== 'applique' ? 0
+      const demi = ajout.type === 'enseigneSuspendue' && ajout.montage !== 'applique' ? 0
         : 'w' in ajout ? ajout.w / 2 : 'largeur' in ajout ? ajout.largeur / 2 : 0;
       const longueur = rep.metresPerTile * distance(contour[ajout.cote], suivant(contour, ajout.cote));
       return { ajout, decale, debord: Math.max(0, Math.abs(ajout.x) + demi - longueur / 2) };
@@ -444,7 +444,7 @@ export function verifierLargeurDesPortes(e: Emprise, rep: RepereTrace, avant?: E
     const fenetre = ajout.type === 'fenetre' || ajout.type === 'volet';
     if (debord <= (initiaux?.[i].debord ?? 0) + EPS) return;
     if (avant && avant.contour.length !== e.contour.length) throw new Error('Ce sommet couperait une porte ou une garniture.');
-    if (ajout.type === 'porteCintree') throw new Error('Le mur est trop court pour conserver la porte.');
+    if (ajout.type === 'porteDeFacade') throw new Error('Le mur est trop court pour conserver la porte.');
     if (ajout.type === 'portail') throw new Error('Le mur est trop court pour conserver le portail.');
     if (fenetre && (avant || decale)) throw new Error('Le mur est trop court pour conserver la fenêtre ou son volet.');
     if (avant) throw new Error('Le mur est trop court pour conserver sa garniture.');

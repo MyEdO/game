@@ -113,7 +113,7 @@ export function ouvrirLeProprietaire(
     brancherLeCatalogue(() => etat.catalogue);
     signalerLesRegles(etat.catalogue.composition.regles);
   };
-  // L'équipement se projette sous les règles des entrées (`armuresRapides`).
+  // L'équipement se projette sous les règles des entrées (`armuresSousLesRegles`).
   brancherSonCatalogue();
   etat = stabiliserAvantPublication({ ...etat, ...patchDeLEquipement(etatInitial) });
 

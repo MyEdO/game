@@ -1,7 +1,9 @@
 """Données des tavernes et des auberges d'Ubersreik (#7260) : un GLB par décor `lustre-a-bougies`, `grande-tablee`,
 `vaisselier`, `table-de-cuisine`, `diable-de-debardeur`, `crochets-de-debardeur`, `tableau-des-equipes`,
 `casiers-a-lettres`, `guichet-de-poste`, `harnais-au-mur`, `table-de-jeu`, `alcove-a-banquettes`, `table-de-des`,
-`oratoire-de-ranald`, `table-de-comptable`, `butin-recele`, `jambons-pendus` et `comptoir-de-soupe` de `src/data/props.json`, bâti dans l'enveloppe convexe des primitives de sa recette (`gabarit.py`),
+`oratoire-de-ranald`, `table-de-comptable`, `butin-recele`, `jambons-pendus`, `comptoir-de-soupe`,
+`table-a-the`, `presentoir-a-gateaux`, `table-dressee`, `grande-table-dressee`, `buffet-de-mets-exotiques`,
+`pupitre-de-maitre-d-hotel`, `box-de-chenil`, `autel-de-stromfels` et `attirail-de-ratier` de `src/data/props.json`, bâti dans l'enveloppe convexe des primitives de sa recette (`gabarit.py`),
 dans son repère (x à l'est, le front de la recette vers -y, z vers le haut). Proportions d'adaptation, chacune en
 fraction de la primitive qui la porte (son rang dans la recette).
 
@@ -34,6 +36,18 @@ fraction de la primitive qui la porte (son rang dans la recette).
   roulée, un ballot, une bourse, trois bouteilles.
 - `jambons-pendus` : une barre et cinq crochets ; trois jambons, un saucisson, une flèche de lard.
 - `comptoir-de-soupe` : un plateau sur deux tréteaux ; une marmite et sa louche, cinq bols, un panier et ses trois miches.
+- `table-a-the` : un guéridon sous sa nappe froncée ; une théière, trois tasses et leurs soucoupes, un gâteau entamé.
+- `presentoir-a-gateaux` : un comptoir à trois panneaux ; deux gâteaux sur leurs compotiers, une plaque de neuf tartelettes,
+  deux bouteilles de sirop et un pichet.
+- `table-dressee`, `grande-table-dressee` : une nappe tombante, un ou deux flambeaux, les assiettes et les gobelets de deux ou
+  huit convives ; des couverts et une carafe, ou une coupe de fruits.
+- `buffet-de-mets-exotiques` : un bas à quatre portes ; un oiseau rôti remonté dans ses plumes, une cloche, un œuf géant.
+- `pupitre-de-maitre-d-hotel` : un pied, un fût, une caisse ; le registre des réservations, une clochette, une chandelle.
+- `box-de-chenil` : un plancher, sa paille, trois cloisons, une grille et sa porte ; un chien couché, sa gamelle.
+- `autel-de-stromfels` : un bloc et sa dalle ; un rocher en aileron de requin, une mâchoire, un trident, une écuelle de sang,
+  deux chandelles.
+- `attirail-de-ratier` : un râtelier à deux tablettes ; deux pièges, des queues de rat clouées, deux nasses, deux pots de
+  poison, un panier, une glène.
 
 Matières ajoutées à celles des recettes : `fer-noirci` pour les boutons des casiers et les attelles du collier, `cire` pour la craie du tableau, `cire-a-cacheter` pour le sceau des
 lettres, `braises` pour les flammes des bougies."""
@@ -45,6 +59,7 @@ GRES = {"gres": ("corps", "terre-cuite")}
 ETAIN = {"etain": ("metal2", "acier-battu")}
 JUTE = {"jute": ("vet1", "toile-de-jute"), "corde": ("accent", "corde")}
 CHANDELLE = {"laiton": ("metal2", "laiton-dore"), "cire": ("corps", "cire"), "flamme": ("accent", "braises")}
+PATISSERIE = {"pate": ("accent", "croute"), "creme": ("corne", "cire"), "fruit": ("vet2", "chapeau-rouge")}
 MATERIAUX = {
     "lustre-a-bougies": {**FER, "cire": ("corps", "cire"), "flamme": ("accent", "braises")},
     "grande-tablee": {**BOIS, **FER, **GRES},
@@ -67,6 +82,17 @@ MATERIAUX = {
                      "verre": ("vitre", "verre-bouteille-vert"), "os": ("corne", "os")},
     "jambons-pendus": {**BOIS, **FER, "jambon": ("corps", "peau-morte"), "saucisson": ("accent", "chapeau-rouge"), "corde": ("vet1", "corde")},
     "comptoir-de-soupe": {**BOIS, **FER, "gres": ("vet2", "terre-cuite"), "potage": ("accent", "croute"), "osier": ("vet1", "osier"), "pain": ("corps", "croute")},
+    "table-a-the": {**BOIS, **GRES, **ETAIN, "nappe": ("vet1", "toile-ecrue"), **PATISSERIE},
+    "presentoir-a-gateaux": {**BOIS, **GRES, **ETAIN, **PATISSERIE, "verre": ("vitre", "verre-bouteille-vert")},
+    "table-dressee": {**CHANDELLE, "etain": ("metal", "acier-battu"), "nappe": ("vet1", "toile-ecrue"), "verre": ("vitre", "verre-bouteille-vert")},
+    "grande-table-dressee": {**CHANDELLE, "etain": ("metal", "acier-battu"), "nappe": ("vet1", "toile-ecrue"), "fruit": ("vet2", "chapeau-rouge")},
+    "buffet-de-mets-exotiques": {**BOIS, "laiton": ("metal2", "laiton-dore"), "etain": ("metal", "acier-battu"), "chair": ("corps", "peau-morte"),
+                                 "plume": ("accent", "plume"), "os": ("corne", "os")},
+    "pupitre-de-maitre-d-hotel": {**BOIS, **CHANDELLE, "papier": ("vet1", "papier"), "cuir": ("cuir", "cuir-tanne")},
+    "box-de-chenil": {**BOIS, **FER, **ETAIN, "paille": ("vegetal", "paille"), "poil": ("cuir", "cuir-tanne")},
+    "autel-de-stromfels": {**FER, **CHANDELLE, "pierre": ("vet1", "pierre-atre"), "roche": ("vet2", "prop-ardoise"), "os": ("corne", "os"),
+                           "gres": ("cuir", "terre-cuite"), "sang": ("vegetal", "sang-repandu")},
+    "attirail-de-ratier": {**BOIS, **FER, **GRES, "queue": ("cuir", "peau-morte"), "osier": ("vet1", "osier"), "corde": ("accent", "corde")},
     "casiers-a-lettres": {**BOIS, **FER, "papier": ("vet1", "papier"), "sceau": ("accent", "cire-a-cacheter")},
 }
 
@@ -74,11 +100,14 @@ BUDGET_TRIANGLES = {"lustre-a-bougies": 3600, "grande-tablee": 3600, "vaisselier
                     "diable-de-debardeur": 3000, "crochets-de-debardeur": 3600, "tableau-des-equipes": 2200,
                     "casiers-a-lettres": 6600, "guichet-de-poste": 4600, "harnais-au-mur": 4600, "table-de-jeu": 3600,
                     "alcove-a-banquettes": 4600, "table-de-des": 2600, "oratoire-de-ranald": 4200, "table-de-comptable": 7800,
-                    "butin-recele": 5200, "jambons-pendus": 3000, "comptoir-de-soupe": 4200}
+                    "butin-recele": 5200, "jambons-pendus": 3000, "comptoir-de-soupe": 4200, "table-a-the": 3500, "presentoir-a-gateaux": 5100, "table-dressee": 3500,
+                    "grande-table-dressee": 8300, "buffet-de-mets-exotiques": 7700, "pupitre-de-maitre-d-hotel": 2200, "box-de-chenil": 5300,
+                    "autel-de-stromfels": 3500, "attirail-de-ratier": 8900}
 
 ANGLE_LISSE = {"bois": 30, "fer": 40, "gres": 50, "etain": 40, "osier": 40, "chou": 60, "jute": 70, "corde": 60, "cire": 50,
                "emet": 50, "ardoise": 30, "craie": 30, "papier": 30, "sceau": 40,
-               "cuir": 50, "laiton": 40, "tapis": 40, "verre": 60, "os": 30, "rideau": 70, "paille": 50, "toile": 50, "jambon": 70, "saucisson": 60, "potage": 40, "pain": 70}
+               "cuir": 50, "laiton": 40, "tapis": 40, "verre": 60, "os": 30, "rideau": 70, "paille": 50, "toile": 50, "jambon": 70, "saucisson": 60, "potage": 40, "pain": 70,
+               "nappe": 60, "pate": 50, "creme": 50, "fruit": 60, "chair": 60, "plume": 50, "poil": 70, "pierre": 40, "roche": 40, "sang": 40, "queue": 60}
 """Angle (degrés) sous lequel deux faces voisines se lissent (`maille.objet`), par nœud."""
 
 RETRAIT = 0.0005
@@ -215,3 +244,63 @@ JAMBONS = {"barre": 0, "pendus": (1, 2, 3, 4, 5), "crochets": (6, 7, 8, 9, 10),
 # Comptoir de la soupe : `miche`, profil d'un pain.
 SOUPE = {"plateau": 0, "pieds": (1, 2), "entretoise": 3, "marmite": 4, "soupe": 5, "louche": 6, "bols": (7, 8, 9, 10, 11), "panier": 12, "pains": (13, 14, 15),
          "miche": ((0.0, 0.0), (0.0, 0.7), (0.2, 0.96), (0.45, 1.0), (0.75, 0.78), (0.94, 0.4), (1.0, 0.0))}
+
+# Table à thé : `drape`, sa nappe ronde (`geometrie.froncee`), du bas en haut : hauteur, rayon (parts), creux ; `panse` de la théière ;
+# `soucoupe` et `tasse`, profils.
+THE = {"nappe": 0, "fut": 1, "pied": 2, "theiere": 3, "bec": 4, "tasses": (5, 6, 7), "plat": 8, "gateau": 9, "plis": (14, 4),
+       "drape": ((0.0, 0.98, 0.07), (0.4, 0.95, 0.06), (0.88, 0.92, 0.02), (0.97, 0.91, 0.0), (1.0, 0.89, 0.0)),
+       "panse": ((0.0, 0.0), (0.0, 0.5), (0.08, 0.62), (0.3, 0.96), (0.5, 1.0), (0.68, 0.8), (0.76, 0.5), (0.8, 0.54), (0.88, 0.34), (0.92, 0.14), (0.97, 0.18), (1.0, 0.0)),
+       "soucoupe": ((0.0, 0.0), (0.0, 0.6), (0.12, 1.0), (0.18, 1.0), (0.1, 0.5), (0.1, 0.0)),
+       "tasse": ((0.12, 0.0), (0.12, 0.34), (0.4, 0.52), (1.0, 0.62), (1.0, 0.55), (0.5, 0.42), (0.4, 0.0))}
+
+# Gâteau : `etages`, du bas en haut : bas et haut (parts), rayon (part), une crème ou une pâte ; `cerises`, leur nombre.
+GATEAU = {"etages": ((0.0, 0.36, 0.95, False), (0.34, 0.46, 0.98, True), (0.44, 0.72, 0.95, False), (0.7, 0.84, 1.0, True)), "cerises": 8}
+
+# Présentoir : `pied`, profil d'un compotier ; `rangs` de tartelettes ; `tartelette`, profil d'un fond de pâte.
+PRESENTOIR = {"corps": 0, "dessus": 1, "gateaux": ((2, 3), (4, 5)), "entame": 4, "plaque": 6, "tartelettes": 7, "sirops": (8, 9), "pot": 10,
+              "plinthe": 0.08, "panneaux": 3, "rangs": (3, 3),
+              "pied": ((0.0, 0.0), (0.0, 0.62), (0.06, 0.62), (0.14, 0.16), (0.8, 0.13), (0.88, 0.4), (0.92, 0.98), (1.0, 1.0), (1.0, 0.0)),
+              "tartelette": ((0.0, 0.0), (0.0, 0.7), (1.0, 1.0), (1.0, 0.86), (0.3, 0.6), (0.3, 0.0))}
+
+# Nappe : `pli`, largeur d'un pli (m), `pas` points par pli, `creux` d'une onde (m).
+NAPPE = {"pli": 0.17, "pas": 6, "creux": 0.013}
+
+# Tables dressées : `flambeau`, `gobelet`, `coupe_` et `fruit`, profils ; `pyramide` d'une coupe : par rang, leur nombre, leur
+# rayon et leur hauteur (parts).
+DRESSEE = {"nappe": 0, "flambeaux": ((1, 2, 3),), "assiettes": (4, 5), "gobelets": (6, 7), "couverts": (8, 9, 10, 11), "carafe": 12,
+           "flambeau": ((0.0, 0.0), (0.0, 0.95), (0.06, 1.0), (0.14, 0.4), (0.24, 0.26), (0.36, 0.46), (0.46, 0.24), (0.78, 0.2), (0.86, 0.5), (1.0, 0.56), (1.0, 0.0)),
+           "gobelet": ((0.0, 0.0), (0.0, 0.8), (0.05, 0.86), (0.12, 0.26), (0.36, 0.22), (0.46, 0.62), (0.7, 0.98), (1.0, 0.88), (1.0, 0.8), (0.6, 0.7), (0.5, 0.0)),
+           "coupe_": ((0.0, 0.0), (0.0, 0.52), (0.08, 0.56), (0.18, 0.2), (0.44, 0.18), (0.56, 0.5), (0.8, 0.9), (1.0, 1.0), (1.0, 0.92), (0.78, 0.76), (0.7, 0.0)),
+           "fruit": ((0.0, 0.2), (0.12, 0.66), (0.42, 1.0), (0.7, 0.92), (0.92, 0.5), (1.0, 0.2))}
+GRANDE_DRESSEE = {"nappe": 0, "flambeaux": ((1, 2, 3), (4, 5, 6)), "assiettes": tuple(range(7, 15)), "gobelets": tuple(range(15, 23)), "coupe": 23, "fruits": 24,
+                  "pyramide": ((6, 0.62, 0.2), (3, 0.32, 0.56), (1, 0.0, 0.76))}
+
+# Buffet : `poitrail`, profil de l'oiseau, du croupion au col ; `eventail`, rangs de plumes de sa queue : nombre, portée ; `plume`
+# (`geometrie.feuille`) ; `dome`, profil de la cloche ; `coquille`, celui de l'œuf.
+BUFFET = {"corps": 0, "dessus": 1, "plat": 2, "oiseau": 3, "queue": 4, "col": 5, "tete": 6, "assiette": 7, "cloche": 8, "coquetier": 9, "oeuf": 10,
+          "poitrail": ((0.0, 0.2), (0.06, 0.55), (0.25, 0.9), (0.5, 1.0), (0.76, 0.86), (0.93, 0.5), (1.0, 0.24)), "eventail": ((13, 1.0), (10, 0.72)),
+          "plume": {"nervure": ((0.0, 0.0), (0.5, 0.0), (1.0, 0.0)), "pas": 5, "limbe": ((0.0, 0.16), (0.4, 0.3), (0.72, 0.9), (0.88, 1.0), (1.0, 0.24)), "biseau": 0.4},
+          "dome": ((0.0, 0.0), (0.0, 1.0), (0.06, 1.0), (0.1, 0.94), (0.4, 0.9), (0.64, 0.7), (0.78, 0.36), (0.82, 0.08), (0.88, 0.08), (0.92, 0.2), (0.97, 0.18), (1.0, 0.0)),
+          "coquille": ((0.0, 0.1), (0.06, 0.5), (0.2, 0.84), (0.42, 1.0), (0.66, 0.88), (0.86, 0.56), (0.96, 0.28), (1.0, 0.06))}
+
+# Pupitre : `lignes` d'une page ; `clochette`, son profil.
+PUPITRE = {"pied": 0, "fut": 1, "caisse": 2, "registre": 3, "cloche": 4, "chandelle": (5, 6, 7), "lignes": 8,
+           "clochette": ((0.0, 0.0), (0.0, 1.0), (0.08, 0.96), (0.3, 0.66), (0.5, 0.56), (0.58, 0.3), (0.6, 0.0))}
+
+# Chenil : `ais` d'une cloison ; `barreaux` d'une grille ; `flancs`, profil du chien couché, de la croupe au poitrail.
+CHENIL = {"plancher": 0, "paille": 1, "cloisons": (2, 3, 4), "grilles": (5, 6), "gamelle": 7, "corps": 8, "tete": 9, "pattes": 10, "queue": 11,
+          "planches": {"planches": 9, "ecart": 0.08, "jour": 0.002, "bout": (0.0, 0.006)}, "ais": 6, "barreaux": 9,
+          "brins": {"nombre": 90, "longueur": (0.1, 0.24), "largeur": 0.01, "epaisseur": 0.12, "pose": (0.5, 0.95)},
+          "flancs": ((0.0, 0.3), (0.06, 0.66), (0.22, 0.94), (0.45, 0.86), (0.7, 0.96), (0.9, 0.8), (1.0, 0.5))}
+
+# Autel de Stromfels : `parement` et `taille` (`geometrie.appareil`) ; `profil` de l'aileron, son contour (parts de la largeur, de la
+# hauteur) ; `dents` d'un rang.
+STROMFELS = {"bloc": 0, "dalle": 1, "aileron": 2, "machoire": 3, "hampe": 4, "fourche": 5, "ecuelle": 6, "sang": 7, "chandelles": ((8, 9, 10), (11, 12, 13)),
+             "parement": {"assises": 3, "pierres": (2, 4), "queue": 0.4, "ecart": 0.25, "retrait": 0.02}, "taille": {"joint": 0.05, "arete": 0.12, "parement": (0.0, 0.12)},
+             "profil": ((-0.48, 0.0), (-0.36, 0.34), (-0.12, 0.72), (0.2, 0.96), (0.36, 0.98), (0.27, 0.72), (0.24, 0.4), (0.36, 0.12), (0.48, 0.0)), "dents": 9}
+
+# Attirail du ratier : `crocs` d'un piège ; `nombre` de queues par rang ; `fils` d'une nasse ; `pot`, profil ; `tresses` du panier ;
+# `tours` de la glène.
+RATIER = {"fond": 0, "montants": (1, 2), "tablettes": (3, 4), "pieges": (5, 6), "queues": 7, "nasses": (8, 9), "pots": (10, 11), "panier": 12, "glene": 13,
+          "crocs": 14, "nombre": 11, "fils": 9, "tresses": 7, "tours": 7,
+          "pot": ((0.0, 0.0), (0.0, 0.7), (0.1, 0.86), (0.45, 1.0), (0.7, 0.8), (0.78, 0.62), (0.84, 0.74), (0.96, 0.7), (1.0, 0.3), (1.0, 0.0))}

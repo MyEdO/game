@@ -38,6 +38,7 @@ import { Pt } from './path';
 import { chebyshev, distanceEntre } from '../../engine/grid';
 import { eventail, type Sommet } from '../../geometry/contour';
 import { isHeld } from '../../engine/weaponLoad';
+import { passifsDeLaFiche } from '../../engine/qualities/dispatch';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { entreeDe, regle, type Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { rotatePropLocal, type PropData } from '../../data/schemas/props.types';
@@ -305,7 +306,7 @@ export function hauteurDeLaFlamme(scene: Scene, s: Pick<LightSource, 'pos' | 'z'
 export function combatantLights(c: {
   id?: string;
   pos?: Pt;
-  items?: { uid?: string; trappingId?: string; equipped?: boolean; passive?: import('../../engine/ops').OpPassive[] }[];
+  items?: ({ uid?: string; trappingId?: string; equipped?: boolean } & Parameters<typeof passifsDeLaFiche>[0])[];
   weapons?: { uid?: string }[];
   activeEffects?: readonly (EffetSuspendable & { light?: { radiusM: number; tone?: string } })[];
 }, mpt: number): LightSource[] {
@@ -316,7 +317,7 @@ export function combatantLights(c: {
   let tone: string | undefined;
   for (const it of c.items ?? []) {
     if (!isHeld(c, it)) continue;
-    for (const op of it.passive ?? []) {
+    for (const op of passifsDeLaFiche(it)) {
       if (op.op === 'light' && op.radiusM > rM) { rM = op.radiusM; tone = op.tone?.id; }
     }
   }
