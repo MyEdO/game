@@ -2093,6 +2093,8 @@ const DECLARATIONS_D_OPS = {
   fermerLeRachat: nommerChamps(z.strictObject({ op: z.literal('fermerLeRachat') }), { op: { label: "opération" } }),
   /** La première Maladresse que le porteur subirait est ignorée, puis l'effet tombe. CRB 047 l.21 */
   maladresseIgnoree: nommerChamps(z.strictObject({ op: z.literal('maladresseIgnoree'), ...champsDuModExecute }), { op: { label: "opération" }, pourLaProchaineAventure: { label: 'pour la prochaine aventure' } }),
+  /** Le premier coup qui touche le porteur compte deux fois son Bonus d'Endurance, puis l'effet tombe. LSS 42 l.65 */
+  premierCoupAmorti: nommerChamps(z.strictObject({ op: z.literal('premierCoupAmorti'), durationHours: formulaSchema }), { op: { label: "opération" }, durationHours: { label: 'durée en heures', texte: { regime: "technique", usage: "formule mécanique résolue par la grammaire" } } }),
   /** Une ligne de Statut négative d'un Test du porteur tombe à 0 (`modificateursDeStatut`, `engine/skills.ts`). ADE3 17 l.33 */
   penalitesDeStatutIgnorees: nommerChamps(z.strictObject({ op: z.literal('penalitesDeStatutIgnorees'), ...champsDuModExecute }), { op: { label: "opération" }, pourLaProchaineAventure: { label: 'pour la prochaine aventure' } }),
   charDamage: nommerChamps(z.strictObject({ op: z.literal('charDamage'), characteristic: charKeySchema, amount: formulaSchema }), { op: { label: "opération"  }, characteristic: { label: "caractéristique" }, amount: { label: "quantité" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} } }),
@@ -2146,6 +2148,7 @@ const DECLARATIONS_D_OPS = {
     // CRB 038 l.179+181+185
     movementOnly: z.literal(true).optional(),
     durationRounds: formulaSchema.optional(),
+    durationHours: formulaSchema.optional(),
     jusquALaFinDuTourDuPorteur: z.literal(true).optional(),
     activite: ref('activity').optional(),
     entreDeuxAventures: z.literal(true).optional(),
@@ -2156,9 +2159,11 @@ const DECLARATIONS_D_OPS = {
   }).refine((o) => !(o.jusquALaFinDuTourDuPorteur && o.durationRounds != null)
     && (!(o.jusquALaFinDuTourDuPorteur || o.durationRounds != null) || (!o.entreDeuxAventures && !o.pourLaProchaineAventure && !!o.sens)), {
     path: ['durationRounds'], message: 'Un Avantage ou Désavantage temporaire porte une seule échéance.',
+  }).refine((o) => o.durationHours === undefined || !(o.durationRounds != null || o.jusquALaFinDuTourDuPorteur || o.entreDeuxAventures || o.pourLaProchaineAventure), {
+    path: ['durationHours'], message: 'Un jeton à durée en heures ne porte pas d’autre échéance.',
   }).refine((o) => !(o.sort && o.deLaBenediction), { path: ['deLaBenediction'], message: 'Le jeton vise un sort nommé ou la Bénédiction de l’établissement choisi, pas les deux.' })
     .refine((o) => !(o.skill && o.competenceDeGain), { path: ['competenceDeGain'], message: 'Le jeton vise une Compétence nommée ou la Compétence de gain, pas les deux.' }), { op: { label: "opération"  }, skill: { label: "Compétence" }, characteristic: { label: "Caractéristique du Test" }, contexte: { label: "contexte du Test" }, illimite: { label: "jamais consommé" }, sens: { label: "Avantage ou Désavantage" }, movementOnly: { label: "Déplacement uniquement" },
-    durationRounds: META_D_ECHEANCE.durationRounds, jusquALaFinDuTourDuPorteur: { label: "Jusqu’à la fin du Tour du porteur" }, activite: { label: "Activité dont les Tests sont visés" }, entreDeuxAventures: { label: "entre deux aventures seulement" }, sort: { label: "sort dont le Test de lancement est visé" }, deLaBenediction: { label: "Bénédiction de l’établissement choisi" }, competenceDeGain: { label: "Compétence de gain du porteur" }, pourLaProchaineAventure: { label: 'pour la prochaine aventure' } }),
+    durationRounds: META_D_ECHEANCE.durationRounds, durationHours: { label: 'durée en heures', texte: { regime: "technique", usage: "formule mécanique résolue par la grammaire" } }, jusquALaFinDuTourDuPorteur: { label: "Jusqu’à la fin du Tour du porteur" }, activite: { label: "Activité dont les Tests sont visés" }, entreDeuxAventures: { label: "entre deux aventures seulement" }, sort: { label: "sort dont le Test de lancement est visé" }, deLaBenediction: { label: "Bénédiction de l’établissement choisi" }, competenceDeGain: { label: "Compétence de gain du porteur" }, pourLaProchaineAventure: { label: 'pour la prochaine aventure' } }),
   exposeDisease: nommerChamps(z.strictObject({
     op: z.literal('exposeDisease'),
     disease: ref(ouReserve(idDe('maladie', undefined, { nue: true }), ARG_TEMPLATE)),
@@ -2475,16 +2480,17 @@ const declarationsDOpsRecursives = <O, V, P, F, D, FS>(liens: LiensChampsDOps<O,
     exigence: z.literal('fouille').optional(),
     tributLivre: liens.flowJoueEnScene().optional(),
   }), { op: { label: "opération"  }, navire: { label: "navire" , texte: { regime: "technique"} }, equipage: { label: "équipage" }, chef: { label: "chef" , texte: { regime: "technique"} }, grandsCanons: { label: "grands canons" }, exigence: { label: "exigence" }, tributLivre: { label: "sur le tribut livré" } }), 'declarationsDOpsRecursives', 'navireHostile'),
-  /** LDB 09 l.475 ; CRB 028 l.212 ; `ivre` : CRB 031 l.89, l.98 ; `reussi` : CRB 028 l.212-214 */
+  /** LDB 09 l.475 ; CRB 028 l.212 ; `ivre` : CRB 031 l.89, l.98 ; `reussi` : CRB 028 l.212-214 ; `boissons` : LSS 42 l.52-73 */
   intoxicate: marquerProduit(nommerChamps(z.strictObject({
     op: z.literal('intoxicate'),
     tantQuIvre: executeesDe(liens.op()).optional(),
     ivre: z.literal(true).optional(),
     reussi: z.literal(true).optional(),
+    boissons: refs('quality', { min: 1 }).optional(),
     durationMinutes: formulaSchema.optional(),
     durationHours: formulaSchema.optional(),
   }).refine((o) => o.ivre || (o.durationMinutes === undefined && o.durationHours === undefined), { message: 'une durée d’`intoxicate` borne son Ivre d’emblée (`ivre`)' })
-    .refine((o) => !(o.ivre && o.reussi), { message: 'un Ivre d’emblée (`ivre`) ne suit aucun Test d’alcool (`reussi`)', path: ['reussi'] }), { op: { label: "opération"  }, tantQuIvre: { label: "tant qu’ivre" }, ivre: { label: "Ivre d’emblée, sans Test d’alcool" }, reussi: { label: "verre bu au Test d’alcool réussi" }, durationMinutes: { label: "durée en minutes", texte: { regime: "technique", usage: "formule mécanique résolue par la grammaire" } }, durationHours: { label: "durée en heures", texte: { regime: "technique", usage: "formule mécanique résolue par la grammaire" } } }), 'declarationsDOpsRecursives', 'intoxicate'),
+    .refine((o) => !(o.ivre && o.reussi), { message: 'un Ivre d’emblée (`ivre`) ne suit aucun Test d’alcool (`reussi`)', path: ['reussi'] }), { op: { label: "opération"  }, tantQuIvre: { label: "tant qu’ivre" }, ivre: { label: "Ivre d’emblée, sans Test d’alcool" }, reussi: { label: "verre bu au Test d’alcool réussi" }, boissons: { label: "particularités de la boisson", texte: { regime: "technique", usage: "référence mécanique résolue au catalogue" } }, durationMinutes: { label: "durée en minutes", texte: { regime: "technique", usage: "formule mécanique résolue par la grammaire" } }, durationHours: { label: "durée en heures", texte: { regime: "technique", usage: "formule mécanique résolue par la grammaire" } } }), 'declarationsDOpsRecursives', 'intoxicate'),
   transform: marquerProduit(nommerChamps(z.strictObject({
     op: z.literal('transform'),
     tag: z.string(),
@@ -4074,6 +4080,7 @@ export const OP_LABEL: Record<keyof DeclarationsDOps, string> = {
   entrerEnCarriere: 'Entrer dans une Carrière sans PX',
   vivresAssures: 'Vivres et eau assurés au groupe',
   maladresseIgnoree: 'Première Maladresse ignorée',
+  premierCoupAmorti: 'Bonus d’Endurance doublé contre le premier coup',
   penalitesDeStatutIgnorees: 'Pénalités de Statut ignorées',
   rabaisDIntermede: 'Un achat d’intermède à moitié prix',
   modificateurDuMarche: 'Modifier les achats pour la prochaine aventure',

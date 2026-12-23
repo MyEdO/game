@@ -5480,7 +5480,8 @@ export const fr = {
   'journal.amelioration': '{name} : {amelioration} installée{n}{src}.',
 
   // ── #1318 V8c₅ — IVRESSE (`engine/drunkenness.ts`, `drunk.*`, LDB 09 l.471-487).
-  'drunk.failedTest': '{name} : {n} échec(s) à l’alcool, {malus} aux CC, CT, Ag, Dex et Int.',
+  'drunk.failedTest': '{name} : {n} échec(s) à l’alcool{malus}.',
+  'drunk.malus': ', {malus} aux {caracteristiques}',
   'drunk.isDrunk': '{name} est IVRE ! {desc}',
   'drunk.soberUp': '{name} dessoûle : l’ivresse se dissipera dans {duree}.',
 
@@ -6193,6 +6194,8 @@ export const fr = {
   'codex.op.statut.plancher': 'a un Statut d’au moins {statut}{duree}',
   'codex.op.statut.devant': ' devant : {groupes}',
   'codex.op.jetonDInversion': 'peut inverser {quoi}{contexte} une fois pendant sa prochaine aventure',
+  'codex.op.jetonDInversion.pendant': 'peut inverser {quoi}{contexte} une fois{duree}',
+  'codex.op.jetonDInversion.pendant.illimite': 'peut inverser {quoi}{contexte} à chaque Test{duree}',
   'codex.op.jetonDInversion.illimite': 'peut inverser {quoi}{contexte} à chaque Test pendant sa prochaine aventure',
   'codex.op.jetonDInversion.car': 'un Test {car}',
   'codex.op.jetonDInversion.gain': 'un Test de sa Compétence de gain',
@@ -6403,6 +6406,7 @@ export const fr = {
   'codex.op.bonusDeDRDeCompetence.domaine': ' (sorts du {domaine})',
   'codex.op.chanceInterdite': 'ne peut dépenser aucun Point de Chance',
   'codex.op.chanceInterdite.auxTests': ' aux Tests {car}',
+  'codex.op.premierCoupAmorti': 'compte deux fois son Bonus d’Endurance contre le premier coup qui le touche',
   'codex.op.maladresseIgnoree': 'ignore sa première Maladresse ou Incantation imparfaite mineure',
   'codex.op.competenceDeBase': 'use de {competence} comme d’une Compétence de base',
   'codex.op.sortOuvert': 'peut lancer « {sort} » sans le Talent de sa famille',
@@ -6629,6 +6633,7 @@ export const fr = {
   'codex.op.leverLEffetDurable.hors': ', hors {etats}',
   'codex.op.expertTrouve': 'connaît désormais un expert',
   'codex.op.retraitDEffetDurable': 'n’est plus sous l’effet durable « {effet} »',
+  'codex.op.retraitDePremierCoupAmorti': 'amortit ce coup de son Bonus d’Endurance doublé',
   'codex.op.retraitDeMaladresseIgnoree': 'ignore cette Maladresse ou Incantation imparfaite mineure',
   'codex.op.reparerUnObjet': 'choisit l’un de ses objets : endommagé, il est remis en état ; intact, il gagne {qualite}',
   'codex.op.argentParEchelon': 'reçoit {sommes}',
@@ -6697,6 +6702,7 @@ export const fr = {
   'codex.op.visionNocturne': 'voit clairement à {portee} m sous une lumière, et étend de {extension} m le rayon de toute lumière',
   'codex.op.ivresse': "échoue à résister à l'alcool",
   'codex.op.ivresse.effet': "{cause} ; tant qu'ivre : {ops}",
+  'codex.op.ivresse.boissons': ' ({boissons})',
   'codex.op.ivresse.ivre': 'est Ivre d’emblée (Tableau d’Ivresse)',
   'codex.op.ivresse.reussi': 'boit en résistant à l’alcool',
   'codex.op.nombreNarratif': '{text} : {n}',

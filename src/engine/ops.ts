@@ -2224,7 +2224,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         target.activeEffects = target.activeEffects ?? [];
         // CRB 038 l.179+181+185. Le Tour est celui de la victime, même pendant son propre Tour.
         const duree: Duration = o.jusquALaFinDuTourDuPorteur ? jusquALaFinDuTourDe(target.id)
-          : o.durationRounds != null ? durationFromOp(o, ctx, sujets) : { scale: 'adventure' };
+          : o.durationRounds != null || aUneHorloge(o) ? durationFromOp(o, ctx, sujets) : { scale: 'adventure' };
         target.activeEffects.push({ label: nomDeSource(ctx), bonus: 0, duration: duree, reverseToken: {
           ...(o.movementOnly ? { movementOnly: true } : {}),
           skill: o.skill ? structuredClone(o.skill) : undefined, ...(o.characteristic ? { characteristic: o.characteristic } : {}),
@@ -3244,6 +3244,14 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         target.activeEffects = target.activeEffects ?? [];
         target.activeEffects.push({ label: nomDeSource(ctx), bonus: 0, duration: duree, maladresseIgnoree: true });
         appliquer(o, duree);
+        break;
+      }
+      // LSS 42 l.65
+      case 'premierCoupAmorti': {
+        const duree = durationFromOp(o, ctx, sujets);
+        target.activeEffects = target.activeEffects ?? [];
+        target.activeEffects.push({ label: nomDeSource(ctx), bonus: 0, duration: duree, premierCoupAmorti: true });
+        appliquer(sansDuree(o), duree);
         break;
       }
       // Lustria 86 l.82

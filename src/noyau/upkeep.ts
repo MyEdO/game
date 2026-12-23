@@ -143,7 +143,7 @@ import { compteOuvert, compterLaDepense, coutDUnJour, trainDeVieCompte } from '.
 import { garanti } from '../lib/garanti';
 import type { EntreeDuJournal } from '../engine/journal';
 import { nomDe } from '../engine/nom';
-import { aDessouler } from '../engine/drunkenness';
+import { aDessouler, modificateursDuDessoulage } from '../engine/drunkenness';
 import { nourrirLesObjets } from '../engine/magieDesObjets';
 
 /** Un membre de la réserve soumis à l'entretien et ce que lui sert chacun de ses logements ; `membre` se relit après une
@@ -582,7 +582,8 @@ function journeeDuHeros(
   // LDB 09 l.485
   if (aDessouler(h)) {
     const alcool = { skill: { id: 'resistance-a-l-alcool' }, characteristic: 'endurance' } as const;
-    defer({ kind: 'dessoulage', label: t('upkeep.sobering'), base: testValue(h, alcool, undefined, cat), test: alcool, difficulty: 'intermediaire' });
+    const mods = modificateursDuDessoulage(h, cat);
+    defer({ kind: 'dessoulage', label: t('upkeep.sobering'), base: testValue(h, alcool, undefined, cat), test: alcool, difficulty: 'intermediaire', ...(mods.length ? { mods } : {}) });
   }
   lignes.push(...journeeDuCorps(h, d, defer, service.soigne, service.peutDeclarer, cat));
   return [...r.vivres.map((entree) => ({ entree, actorId: h.id, repas: true as const })), ...lignesDEntretien(lignes, h.id)];

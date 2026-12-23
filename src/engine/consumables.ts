@@ -7,7 +7,7 @@
  */
 import type { RaisonDuRefus } from './journal';
 import { Combatant, ItemInstance, type EffectSource } from './types';
-import { avecLArgument, type Flow, type EffectOp, walkFlow } from './flowCore';
+import { avecLArgument, reecrireFlow, reecrireLesOps, type Flow, type EffectOp, walkFlow } from './flowCore';
 import type { Formula, GameOp } from './ops';
 import { resolveFormula } from './formule';
 import { type OpPassive } from './ops';
@@ -143,22 +143,42 @@ export function prendreLaDose(c: PorteurDeDoses, cle: string, periode: PeriodeDe
   else c.marquesDeDose = { ...c.marquesDeDose, [cle]: marqueDeDose(periode, c, jour) };
 }
 
+/** Ce qu'un usage lit de l'objet pris. */
+type ObjetUtilisable = Pick<ItemInstance, 'trappingId' | 'spec' | 'recolte'> & Partial<Pick<ItemInstance, 'qualities'>>;
+
+/** Le Flow d'une boisson `flow` sous ses `qualites` : ce que chacune ajoute au Test réussi ou raté, et leurs particularités
+ *  sur son op `intoxicate`. LSS 42 l.52-73 */
+function avecLesParticularites(flow: Flow, qualites: ItemInstance['qualities'] | undefined, cat: Catalogue): Flow {
+  const boissons = (qualites ?? []).flatMap(({ id }) => {
+    const q = entreeDe('qualities', id, cat);
+    return q?.boisson ? [{ id: q.id, boisson: q.boisson }] : [];
+  });
+  if (!boissons.length) return flow;
+  const ids = boissons.map(({ id }) => id);
+  const branche = (f: Flow, ops: GameOp[]): Flow => (ops.length ? { kind: 'sequence', etapes: [f, { kind: 'effet', effet: { type: 'ops', ops } }] } : f);
+  return reecrireFlow(reecrireLesOps(flow, (op) => (op.op === 'intoxicate' ? { ...op, boissons: ids } : op)), (n) => (n.kind === 'test' ? {
+    ...n,
+    reussite: branche(n.reussite, boissons.flatMap(({ boisson }) => boisson.reussite ?? [])),
+    echec: branche(n.echec, boissons.flatMap(({ boisson }) => boisson.echec ?? [])),
+  } : n));
+}
+
 /** Flow jouable de l'usage `preparation` (`usageDe`), issu de la fiche courante de l'objet et paramétré par sa spécialisation
  *  (`argumentDeLObjet`) : son sujet en argument, la Difficulté que ce sujet lui fixe (`sujetDeLObjet`). #2967 ; CRB 097 l.37 ;
  *  CRB 039 l.207-215 */
 export function flowDUsage(
-  item: Pick<ItemInstance, 'trappingId' | 'spec' | 'recolte'>, resolveTrapping: TrappingResolver, cat: Catalogue = catalogueDuProcessus(), preparation?: PreparationId,
+  item: ObjetUtilisable, resolveTrapping: TrappingResolver, cat: Catalogue = catalogueDuProcessus(), preparation?: PreparationId,
 ): Flow | undefined {
   const fiche = ficheDUsage(item, resolveTrapping, cat);
   const flow = usageDe(fiche, preparation)?.consumable;
   if (!flow || (flow.kind === 'sequence' && flow.etapes.length === 0)) return undefined;
-  return avecLArgument(flow, argumentDeLObjet(item, fiche, cat));
+  return avecLesParticularites(avecLArgument(flow, argumentDeLObjet(item, fiche, cat)), item.qualities, cat);
 }
 
 /** Le Flow de l'usage `preparation` que le porteur PREND lui-même (`flowDUsage`) ; `undefined` pour un objet qui s'ouvre sur
  *  un Test de soin (`testDeSoinDe`) : l'acte de soin `remede` seul le joue. LDB 13 l.106 ; CRB 034 l.37-39 */
 export function consommableDe(
-  item: Pick<ItemInstance, 'trappingId' | 'spec' | 'recolte'>, resolveTrapping: TrappingResolver, cat: Catalogue = catalogueDuProcessus(), preparation?: PreparationId,
+  item: ObjetUtilisable, resolveTrapping: TrappingResolver, cat: Catalogue = catalogueDuProcessus(), preparation?: PreparationId,
 ): Flow | undefined {
   const flow = flowDUsage(item, resolveTrapping, cat, preparation);
   return flow && !testDeSoinDe(flow) ? flow : undefined;

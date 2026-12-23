@@ -314,7 +314,7 @@ type Appliquee<O> = O extends { op: 'constructeurDEscale' } ? O : Resolue<Omit<O
 export type OpAppliquee = GameOp extends infer O ? (O extends unknown ? Appliquee<O> : never) : never;
 
 /** Les ops dont un effet posé se consomme ou se lève (`FaitDEffet` à `valeur` −1). */
-export type OpLevable = Extract<OpAppliquee, { op: 'grantTrait' | 'effetDurable' | 'maladresseIgnoree' | 'loseTurn' | 'commission' }>;
+export type OpLevable = Extract<OpAppliquee, { op: 'grantTrait' | 'effetDurable' | 'maladresseIgnoree' | 'premierCoupAmorti' | 'loseTurn' | 'commission' }>;
 
 /** Une op posée sur la cible (`valeur` 1) ou un effet consommé, levé (`valeur` −1), dont l'entrée dit l'origine par la
  *  source de son lot (`sourceDuLot`) ; ou un effet actif qui prend fin (−1) ou est prolongé (0), nommé dans le fait. */
@@ -560,6 +560,8 @@ export type FaitDIvresse = FaitSurUneCible & { genre: 'ivresse' } & (
     valeur: 1;
     /** Les Tests ratés après le fait. */
     total: number;
+    /** Le malus d'ivresse de chaque Caractéristique après le fait. */
+    malus: Partial<Record<CharKey, number>>;
     /** Id de la rangée du Tableau d'Ivresse tirée au seuil (`drunkenness.json`). */
     ivre?: string;
   }

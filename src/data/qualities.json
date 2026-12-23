@@ -7478,5 +7478,329 @@
         ]
       }
     ]
+  },
+  {
+    "id": "brassee-exaltante",
+    "type": "qualities",
+    "label": "Exaltante",
+    "polarite": "atout",
+    "subType": "boisson",
+    "descRef": {
+      "book": "lords-of-stone-and-steel",
+      "ch": "42",
+      "parts": [
+        {
+          "kind": "cellule",
+          "sec": "batch-quirk-table",
+          "secOcc": 1,
+          "row": "Inspiring",
+          "col": "Effect",
+          "sum": "400bb72298f3590f"
+        }
+      ]
+    },
+    "source": {
+      "book": "lords-of-stone-and-steel",
+      "page": 65,
+      "note": "LSS 42 l.63"
+    },
+    "boisson": {
+      "reussite": [
+        {
+          "op": "grantReverseToken",
+          "skill": {
+            "id": "calme"
+          },
+          "illimite": true,
+          "durationHours": {
+            "sum": [
+              1,
+              {
+                "sl": true
+              }
+            ]
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "brassee-reparatrice",
+    "type": "qualities",
+    "label": "Réparatrice",
+    "polarite": "atout",
+    "subType": "boisson",
+    "descRef": {
+      "book": "lords-of-stone-and-steel",
+      "ch": "42",
+      "parts": [
+        {
+          "kind": "cellule",
+          "sec": "batch-quirk-table",
+          "secOcc": 1,
+          "row": "Restorative",
+          "col": "Effect",
+          "sum": "e136ebeacebb7993"
+        }
+      ]
+    },
+    "source": {
+      "book": "lords-of-stone-and-steel",
+      "page": 65,
+      "note": "LSS 42 l.64"
+    },
+    "boisson": {
+      "reussite": [
+        {
+          "op": "heal",
+          "amount": {
+            "times": {
+              "of": {
+                "bonusOf": "endurance"
+              },
+              "factor": 2
+            }
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "brassee-fortifiante",
+    "type": "qualities",
+    "label": "Fortifiante",
+    "polarite": "atout",
+    "subType": "boisson",
+    "descRef": {
+      "book": "lords-of-stone-and-steel",
+      "ch": "42",
+      "parts": [
+        {
+          "kind": "cellule",
+          "sec": "batch-quirk-table",
+          "secOcc": 1,
+          "row": "Buttressing",
+          "col": "Effect",
+          "sum": "68091ed013a22aa9"
+        }
+      ]
+    },
+    "source": {
+      "book": "lords-of-stone-and-steel",
+      "page": 65,
+      "note": "LSS 42 l.65"
+    },
+    "boisson": {
+      "reussite": [
+        {
+          "op": "premierCoupAmorti",
+          "durationHours": {
+            "sum": [
+              1,
+              {
+                "sl": true
+              }
+            ]
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "brassee-vivifiante",
+    "type": "qualities",
+    "label": "Vivifiante",
+    "polarite": "atout",
+    "subType": "boisson",
+    "descRef": {
+      "book": "lords-of-stone-and-steel",
+      "ch": "42",
+      "parts": [
+        {
+          "kind": "cellule",
+          "sec": "batch-quirk-table",
+          "secOcc": 1,
+          "row": "Invigorating",
+          "col": "Effect",
+          "sum": "e217526dc597041c"
+        }
+      ]
+    },
+    "source": {
+      "book": "lords-of-stone-and-steel",
+      "page": 65,
+      "note": "LSS 42 l.67"
+    },
+    "boisson": {
+      "epargne": [
+        "capacite-de-combat",
+        "agilite"
+      ],
+      "issuesIgnorees": [
+        "staggering"
+      ]
+    }
+  },
+  {
+    "id": "brassee-stabilisante",
+    "type": "qualities",
+    "label": "Stabilisante",
+    "polarite": "atout",
+    "subType": "boisson",
+    "descRef": {
+      "book": "lords-of-stone-and-steel",
+      "ch": "42",
+      "parts": [
+        {
+          "kind": "cellule",
+          "sec": "batch-quirk-table",
+          "secOcc": 1,
+          "row": "Steadying",
+          "col": "Effect",
+          "sum": "5ce72e9d3c826d8c"
+        }
+      ]
+    },
+    "source": {
+      "book": "lords-of-stone-and-steel",
+      "page": 65,
+      "note": "LSS 42 l.68"
+    },
+    "boisson": {
+      "epargne": [
+        "capacite-de-tir",
+        "dexterite"
+      ],
+      "issuesIgnorees": [
+        "belligerent"
+      ]
+    }
+  },
+  {
+    "id": "brassee-clemente",
+    "type": "qualities",
+    "label": "Clémente",
+    "polarite": "atout",
+    "subType": "boisson",
+    "descRef": {
+      "book": "lords-of-stone-and-steel",
+      "ch": "42",
+      "parts": [
+        {
+          "kind": "cellule",
+          "sec": "batch-quirk-table",
+          "secOcc": 1,
+          "row": "Merciful",
+          "col": "Effect",
+          "sum": "9872903165d053d4"
+        }
+      ]
+    },
+    "source": {
+      "book": "lords-of-stone-and-steel",
+      "page": 65,
+      "note": "LSS 42 l.69"
+    },
+    "maison": "LSS 42 donne +20 aux Tests qui fixent la durée de l’ivresse et de la gueule de bois sans dire ce qu’il en est quand d’autres boissons l’accompagnent ; valeur maison révisable : une seule pinte bue de la soirée suffit, une fois.",
+    "boisson": {
+      "auDessoulage": 20
+    }
+  },
+  {
+    "id": "brassee-punitive",
+    "type": "qualities",
+    "label": "Punitive",
+    "polarite": "defaut",
+    "subType": "boisson",
+    "descRef": {
+      "book": "lords-of-stone-and-steel",
+      "ch": "42",
+      "parts": [
+        {
+          "kind": "cellule",
+          "sec": "batch-quirk-table",
+          "secOcc": 1,
+          "row": "Punishing",
+          "col": "Effect",
+          "sum": "85d6ce00852a9201"
+        }
+      ]
+    },
+    "source": {
+      "book": "lords-of-stone-and-steel",
+      "page": 65,
+      "note": "LSS 42 l.71"
+    },
+    "maison": "LSS 42 ne dit pas comment s’arrondit la moitié du Bonus d’Endurance ; valeur maison révisable : au supérieur.",
+    "boisson": {
+      "malusDoubles": true,
+      "demiEndurance": true
+    }
+  },
+  {
+    "id": "brassee-indigeste",
+    "type": "qualities",
+    "label": "Indigeste",
+    "polarite": "defaut",
+    "subType": "boisson",
+    "descRef": {
+      "book": "lords-of-stone-and-steel",
+      "ch": "42",
+      "parts": [
+        {
+          "kind": "cellule",
+          "sec": "batch-quirk-table",
+          "secOcc": 1,
+          "row": "Indigestible",
+          "col": "Effect",
+          "sum": "4f1a616e21192bed"
+        }
+      ]
+    },
+    "source": {
+      "book": "lords-of-stone-and-steel",
+      "page": 65,
+      "note": "LSS 42 l.72"
+    },
+    "boisson": {
+      "echec": [
+        {
+          "op": "wounds",
+          "amount": 4,
+          "ignoreTB": true,
+          "ignoreAP": true
+        }
+      ]
+    }
+  },
+  {
+    "id": "brassee-ruineuse",
+    "type": "qualities",
+    "label": "Ruineuse",
+    "polarite": "defaut",
+    "subType": "boisson",
+    "descRef": {
+      "book": "lords-of-stone-and-steel",
+      "ch": "42",
+      "parts": [
+        {
+          "kind": "cellule",
+          "sec": "batch-quirk-table",
+          "secOcc": 1,
+          "row": "Ruinous",
+          "col": "Effect",
+          "sum": "a0b9e426120aea0f"
+        }
+      ]
+    },
+    "source": {
+      "book": "lords-of-stone-and-steel",
+      "page": 65,
+      "note": "LSS 42 l.73"
+    },
+    "maison": "LSS 42 ne dit pas ce que devient la gueule de bois quand d’autres boissons l’accompagnent ; valeur maison révisable : une seule pinte bue de la soirée la fait compter en jours.",
+    "boisson": {
+      "gueuleDeBoisEnJours": true
+    }
   }
 ]
