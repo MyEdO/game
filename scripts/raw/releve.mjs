@@ -15,10 +15,10 @@
 // qu'`adresseDe` n'adresse pas va sous `introuvables`, avec son code d'erreur.
 //
 // Lancer : node scripts/raw/releve.mjs <id du livre> <terme>…   (JSON sur la sortie standard)
-import { estHorsRegle, livreExtraitDe, plagesDEntites, sigleDe } from './_lib.mjs'
+import { REGISTRE_LIVRES, estHorsRegle, livreExtraitDe, plagesDEntites, sigleDe } from './_lib.mjs'
 import { LECTEUR_DU_DISQUE, chapitresDuLecteur } from '../source/lieux.mjs'
 import {
-  MOTIFS_DE_RENVOI, cle, indexerLivre, nommes, renvoisDuLivre, resoudreRenvoi, singulier,
+  MOTIFS_DE_RENVOI, cle, indexerLivre, nommes, renvoisDuLivre, resoudreRenvoi, singulier, titresCitesPar,
 } from '../../src/data/schemas/source/renvoi.ts'
 import { lireIndexImprime } from '../../src/data/schemas/source/index-imprime.ts'
 import { adresseDe, estErreur, graphieDuFichier, numeroDuFichier, ouDeLAdresse, titreDuFichier } from '../../src/data/schemas/source/decoupe.ts'
@@ -40,8 +40,8 @@ export const cleDAdresse = (ref) => `${ouDeLAdresse(ref)} ${ref.parts.map((p) =>
  * imprimé (`indexMd`, `null` sans fichier « Index »), et la NATURE de chaque section — `horsRegle`,
  * `entite` ou `regle` — par `horsRegle(numéro)` et les `plages` d'entités (`plagesDEntites`).
  */
-export function preparerLivre({ book, langue, chapitres, indexMd, horsRegle, plages }) {
-  const indexe = indexerLivre(book, langue, chapitres)
+export function preparerLivre({ book, langue, chapitres, titres = [], indexMd, horsRegle, plages }) {
+  const indexe = indexerLivre(book, langue, chapitres, titres)
   const natures = new Map()
   for (const { fichier, parse } of chapitres) {
     const n = numeroDuFichier(fichier)
@@ -68,6 +68,7 @@ export function livreDuReleve(bookId, lecteur = LECTEUR_DU_DISQUE) {
     book: bookId,
     langue: livre.language,
     chapitres,
+    titres: titresCitesPar(bookId, REGISTRE_LIVRES),
     indexMd: chapitres.find((c) => titreDuFichier(c.fichier) === TITRE_DE_L_INDEX)?.texte ?? null,
     horsRegle: (n) => estHorsRegle(abbr, n),
     plages: plagesDEntites(abbr),

@@ -2856,6 +2856,7 @@ export const fr = {
   // CRB 048 l.143
   'refus.sansCompetenceDeGain': '{qui} : sa carrière ne désigne aucune Compétence de gain.',
   'refus.sourceSansCompetenceDeGain': '{qui} : sa carrière ne désigne aucune Compétence de gain.',
+  'refus.revenusInterditsIci': '{qui} ne peut pas entreprendre Revenus dans cette ville : il lui faut les prendre dans une autre.',
   'refus.incomeBlocked': '{qui} ne peut pas entreprendre Revenus (événement : {evenement}).',
   'refus.sourceInconnue': 'L’Entreprise de {qui} n’a pas cette Source de revenu.',
   'refus.sourceEnRepos': '{source} a servi au dernier interlude : elle se repose jusqu’au prochain.',
@@ -3435,6 +3436,7 @@ export const fr = {
   'if.disciplineApprise': '{animal} apprend {discipline}.',
   'if.montureEnFuite': '{animal}, la monture de {proprietaire}, s’enfuit dans la nuit.',
   'if.eventRevenue': 'Événement ({event}) : Revenus {pct} %.',
+  'if.eventRevenueMeilleur': 'Événement ({event}) : Revenus tirés deux fois, le plus haut gardé.',
   // ACE 12 l.21
   'if.eventBankPct': "Événement : {pct} % sur l'argent placé ({event}).",
   'if.bankFailBank': 'la banque a fait faillite',
@@ -6006,6 +6008,7 @@ export const fr = {
   'codex.op.revenusObliges': 'doit prendre ses Revenus pendant la période, s’il le peut',
   'codex.op.revenusObliges.toutes': 'doit consacrer toutes ses Activités de la période aux Revenus, s’il le peut',
   'codex.op.revenusInterdits.uneFois': ' (une seule fois)',
+  'codex.op.revenusInterdits.auLieu': ' dans la ville où il se tient, jusqu’à ses Revenus dans une autre',
   'codex.op.financementInterdit': 'aucun créancier ne finance le développement d’une Entreprise',
   'codex.op.niveauProvisoire': 'son Entreprise a les avantages de son niveau suivant',
   'codex.op.interetOffert': 'son Entreprise ne paie pas d’intérêt cet interlude',
@@ -6089,6 +6092,7 @@ export const fr = {
   'codex.op.planquePillee': 'la planque est dévalisée',
   'codex.op.failliteBancaire': 'chaque placement en banque réputée vérifie sa faillite',
   'codex.op.revenusDIntermede.standing': 'Revenus calculés à Standing {n} ({classes})',
+  'codex.op.revenusDIntermede.meilleurDeDeux': 'Revenus tirés deux fois, le plus haut gardé ({classes})',
   'codex.op.coutDActivite': '{activites} : coût {n} Activité(s)',
   'codex.op.activiteOfferte': 'une Activité au choix sans en dépenser : {activites}',
   'codex.op.modificateurDActivite': '{activites} : {effets} ({classes})',

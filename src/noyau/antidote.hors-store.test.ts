@@ -192,7 +192,7 @@ describe('l’antidote à l’infirmerie', () => {
   it('l’antidote ne se boit pas sans son Test : l’objet renvoie à l’infirmerie, et le verbe le refuse', () => {
     const banc = bancDe(heros(porte(POISON, 'p'), antidoteDe(POISON)));
     empoisonner(banc, 'p');
-    expect(gestesDeLObjet(banc.getState(), 'h', 'antidote')!.utiliser).toEqual({ geste: { verbe: 'ouvrirLeMedecin', args: [] }, refus: null });
+    expect(gestesDeLObjet(banc.getState(), 'h', 'antidote')!.utiliser).toEqual({ geste: { verbe: 'ouvrirLeMedecin', args: [] }, refus: null, depece: false });
     expect(ditParLeGeste(banc, () => banc.actions.utiliserLObjet('antidote')).refus).not.toBeNull();
     expect(h(banc).items).toHaveLength(1);
   });

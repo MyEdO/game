@@ -1608,6 +1608,9 @@ export type Cloture =
   /** L'Activité `activite` du héros `heroId` reprise sur sa cible une fois le prix de son tuteur lié
    *  (`interludeFlow.prendreLeTuteur`). LDB 23 l.66-72, l.132-136 ; CRB 048 l.214-226 */
   | { verbe: 'reprendreAvecLeTuteur'; heroId: IdDeHeros; activite: IdDActivite; cible: { talent: IdDeTalent } | { entrainement: IdDEntrainement }; prix: Prix; label: string }
+  /** Les Revenus `activite` du héros `heroId` repris une fois joué ce que sa carrière place avant eux
+   *  (`interludeFlow.prendreApresLeTirage`). Salzenmund 71 l.69 */
+  | { verbe: 'reprendreLesRevenus'; heroId: IdDeHeros; activite: IdDActivite }
   /** Suite d'un événement à liaison d'équipage (`seaVoyageFlow.resolvePortArrival`), jouée après le retrait des
    *  marins : ses retours `{tire: cle}` deviennent les postes perdus depuis les registres `avant` le retrait.
    *  MDG 15 l.245 */
