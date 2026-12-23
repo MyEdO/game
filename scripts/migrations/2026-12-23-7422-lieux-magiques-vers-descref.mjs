@@ -3,7 +3,8 @@
  * projettent des Traits du livre et de son Compagnon portent la ligne de leur Trait.
  *
  *   fichier                    avant                                   après
- *   `arcane-phenomena.json`    `desc` du lieu et de ses `testMods`     `descRef`, le bloc du livre qui les contient
+ *   `arcane-phenomena.json`    `desc` du lieu et de ses `testMods`     `descRef`, le bloc du livre qui les contient ;
+ *                                                                      `source.note`, la ligne où il commence
  *   `maneuvers.json`           `source` sans `note`                    `source` du Trait qui la projette
  *
  * Entrées : les deux fichiers (écrits), `src/data/traits.json`, `Source/**`, `src/data/books.json`.
@@ -15,15 +16,18 @@
  * nominative. IDEMPOTENT : un nœud adressé n'a plus de `desc`.
  */
 import { readFileSync, writeFileSync } from 'node:fs';
-import path from 'node:path';
+import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { LECTEUR_DU_DISQUE, prouver } from '../source/lieux.mjs';
 import { serializeDataset } from '../../src/data/schemas/serialize.ts';
 import { aligner, estErreur, unitesDeLAdresse, unitesDuTexte } from '../../src/data/schemas/source/decoupe.ts';
 
-const DONNEES = fileURLToPath(new URL('../../src/data/', import.meta.url));
+const ROOT = fileURLToPath(new URL('../../', import.meta.url));
 
 const bloc = (ch, sec, b = 0) => ({ ch, sec, secOcc: 1, b0: b, b1: b });
+
+/** Lieu → la ligne du livre où commence son bloc. */
+const LIGNES = { 'empreint-de-ghur': 7, 'empreint-d-ulgu': 47, 'empreint-de-chamon': 98, 'empreint-d-azyr': 196, 'empreint-de-shyish': 222, 'empreint-d-aqshy': 269, 'empreint-d-hysh': 323, 'empreint-de-ghyran': 385, 'empreint-de-dhar': 423, 'chateau-reiksguard': 15 };
 
 export const ADRESSES = Object.freeze({
   'empreint-de-ghur': bloc('084', 'lieu-1-la-taniere-de-la-grande-bete'),
@@ -44,7 +48,9 @@ export const TRAIT_DE_LA_MANOEUVRE = Object.freeze({
   'ouvrir-le-portail': 'portail-vivant',
 });
 
-const adresser = (noeud, descRef) => Object.fromEntries(Object.entries(noeud).map(([k, v]) => (k === 'desc' ? ['descRef', descRef] : [k, v])));
+/** Le nœud dont la prose est au livre : son adresse, et la ligne citée à sa `source`. */
+const adresser = (noeud, descRef, note) => Object.fromEntries(Object.entries(noeud).map(([k, v]) => (
+  k === 'desc' ? ['descRef', descRef] : k === 'source' ? [k, { ...v, note }] : [k, v])));
 
 /** Les lieux adressés, leurs gestes et leurs échecs. */
 export function adresserLesLieux(doc) {
@@ -59,7 +65,8 @@ export function adresserLesLieux(doc) {
       if (estErreur(rendu) || !aligner(unitesDuTexte(m.desc), rendu.unites)) echecs.push(`${p.id} testMods[${i}] : hors du rendu de l'adresse`);
     }
     gestes += 1 + (p.testMods?.length ?? 0);
-    return adresser({ ...p, ...(p.testMods && { testMods: p.testMods.map((m) => adresser(m, preuve.ref)) }) }, preuve.ref);
+    const note = `EER ${preuve.ref.ch} l.${LIGNES[p.id]}`;
+    return adresser({ ...p, ...(p.testMods && { testMods: p.testMods.map((m) => adresser(m, preuve.ref, note)) }) }, preuve.ref, note);
   });
   return { doc: { ...doc, phenomena }, gestes, echecs };
 }
@@ -78,7 +85,7 @@ export function situerLesManoeuvres(doc, traits) {
 }
 
 if (import.meta.main) {
-  const lire = (fichier) => readFileSync(path.join(DONNEES, fichier), 'utf8');
+  const lire = (fichier) => readFileSync(join(ROOT, 'src/data', fichier), 'utf8');
   const traits = JSON.parse(lire('traits.json'));
   const bilans = [['arcane-phenomena.json', adresserLesLieux], ['maneuvers.json', (doc) => situerLesManoeuvres(doc, traits)]].map(([fichier, migrer]) => {
     const brut = lire(fichier);
@@ -94,7 +101,7 @@ if (import.meta.main) {
     process.exit(1);
   }
   for (const b of bilans) {
-    if (b.gestes) writeFileSync(path.join(DONNEES, b.fichier), serializeDataset(b.doc), 'utf8');
+    if (b.gestes) writeFileSync(join(ROOT, 'src/data', b.fichier), serializeDataset(b.doc), 'utf8');
     console.log(`${b.fichier} — ${b.gestes} geste(s)`);
   }
 }

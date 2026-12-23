@@ -1390,7 +1390,8 @@
       "kind": "site",
       "source": {
         "book": "empire-en-ruine",
-        "page": 149
+        "page": 149,
+        "note": "EER 084 l.7"
       },
       "testMods": [
         {
@@ -1406,7 +1407,8 @@
           },
           "source": {
             "book": "empire-en-ruine",
-            "page": 149
+            "page": 149,
+            "note": "EER 084 l.7"
           },
           "descRef": {
             "book": "empire-en-ruine",
@@ -1445,7 +1447,8 @@
       "kind": "site",
       "source": {
         "book": "empire-en-ruine",
-        "page": 150
+        "page": 150,
+        "note": "EER 084 l.47"
       },
       "testMods": [
         {
@@ -1461,7 +1464,8 @@
           },
           "source": {
             "book": "empire-en-ruine",
-            "page": 150
+            "page": 150,
+            "note": "EER 084 l.47"
           },
           "descRef": {
             "book": "empire-en-ruine",
@@ -1500,7 +1504,8 @@
       "kind": "site",
       "source": {
         "book": "empire-en-ruine",
-        "page": 152
+        "page": 152,
+        "note": "EER 084 l.98"
       },
       "testMods": [
         {
@@ -1516,7 +1521,8 @@
           },
           "source": {
             "book": "empire-en-ruine",
-            "page": 152
+            "page": 152,
+            "note": "EER 084 l.98"
           },
           "descRef": {
             "book": "empire-en-ruine",
@@ -1555,7 +1561,8 @@
       "kind": "site",
       "source": {
         "book": "empire-en-ruine",
-        "page": 153
+        "page": 153,
+        "note": "EER 084 l.196"
       },
       "testMods": [
         {
@@ -1571,7 +1578,8 @@
           },
           "source": {
             "book": "empire-en-ruine",
-            "page": 153
+            "page": 153,
+            "note": "EER 084 l.196"
           },
           "descRef": {
             "book": "empire-en-ruine",
@@ -1610,7 +1618,8 @@
       "kind": "site",
       "source": {
         "book": "empire-en-ruine",
-        "page": 154
+        "page": 154,
+        "note": "EER 084 l.222"
       },
       "testMods": [
         {
@@ -1626,7 +1635,8 @@
           },
           "source": {
             "book": "empire-en-ruine",
-            "page": 154
+            "page": 154,
+            "note": "EER 084 l.222"
           },
           "descRef": {
             "book": "empire-en-ruine",
@@ -1665,7 +1675,8 @@
       "kind": "site",
       "source": {
         "book": "empire-en-ruine",
-        "page": 155
+        "page": 155,
+        "note": "EER 084 l.269"
       },
       "testMods": [
         {
@@ -1681,7 +1692,8 @@
           },
           "source": {
             "book": "empire-en-ruine",
-            "page": 155
+            "page": 155,
+            "note": "EER 084 l.269"
           },
           "descRef": {
             "book": "empire-en-ruine",
@@ -1720,7 +1732,8 @@
       "kind": "site",
       "source": {
         "book": "empire-en-ruine",
-        "page": 156
+        "page": 156,
+        "note": "EER 084 l.323"
       },
       "testMods": [
         {
@@ -1736,7 +1749,8 @@
           },
           "source": {
             "book": "empire-en-ruine",
-            "page": 156
+            "page": 156,
+            "note": "EER 084 l.323"
           },
           "descRef": {
             "book": "empire-en-ruine",
@@ -1775,7 +1789,8 @@
       "kind": "site",
       "source": {
         "book": "empire-en-ruine",
-        "page": 158
+        "page": 158,
+        "note": "EER 084 l.385"
       },
       "testMods": [
         {
@@ -1791,7 +1806,8 @@
           },
           "source": {
             "book": "empire-en-ruine",
-            "page": 158
+            "page": 158,
+            "note": "EER 084 l.385"
           },
           "descRef": {
             "book": "empire-en-ruine",
@@ -1830,7 +1846,8 @@
       "kind": "site",
       "source": {
         "book": "empire-en-ruine",
-        "page": 159
+        "page": 159,
+        "note": "EER 084 l.423"
       },
       "testMods": [
         {
@@ -1849,7 +1866,8 @@
           },
           "source": {
             "book": "empire-en-ruine",
-            "page": 159
+            "page": 159,
+            "note": "EER 084 l.423"
           },
           "descRef": {
             "book": "empire-en-ruine",
@@ -1888,7 +1906,8 @@
       "kind": "site",
       "source": {
         "book": "empire-en-ruine",
-        "page": 69
+        "page": 69,
+        "note": "EER 040 l.15"
       },
       "testMods": [
         {
@@ -1900,7 +1919,8 @@
           "dr": -3,
           "source": {
             "book": "empire-en-ruine",
-            "page": 69
+            "page": 69,
+            "note": "EER 040 l.15"
           },
           "descRef": {
             "book": "empire-en-ruine",
@@ -1933,7 +1953,8 @@
           },
           "source": {
             "book": "empire-en-ruine",
-            "page": 69
+            "page": 69,
+            "note": "EER 040 l.15"
           },
           "descRef": {
             "book": "empire-en-ruine",
