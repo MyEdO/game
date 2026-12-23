@@ -567,9 +567,7 @@ Les profils de l'ettin maudit, du squig colossal et du colosse nécrofex sont au
 
 > « The Scions of Mathlann are a professional regiment of High Elf spearmen who assist in patrolling the city, especially the Palace District and temples on the surface. They are sponsored by Prince Dalloran and bear shields that make their allegiance clear, for their regimental heraldry is clearly designed to leave people in mind of that of the ruling house. They are not the only soldiers to patrol the city, as many of the noble families with property in the city sponsor their own militias, but they are funded by Prince Dalloran himself and are numerous and well-equipped as a result. » — `SWC 03 l.380`
 
-> « **Traits:** Animosity (Druchii), Armour 4 (8), Weapon (Spear) +7 (Impale), Weapon (Sword) +7 » — `SWC 03 l.392`
-
-> « **Traits:** Animosity (Druchii), Armour 4 (8), Weapon (Spear) +7 (Impale), Weapon (Sword) +7 » — `SWC 03 l.408`
+Les deux profils impriment la même ligne de Traits (`SWC 03 l.392`, `l.408`).
 
 > « **Traits:** Bestial, Bite +6, Flight 100, Night Vision, Size (Large), Weapon (Talons) +8 **Optional:** Frenzy, Trained (Broken, Drive, Magic, War) » — `SWC 03 l.853`
 
@@ -585,15 +583,15 @@ Les profils de l'ettin maudit, du squig colossal et du colosse nécrofex sont au
 
 > « **Attuned to Magic:** All Phoenixes are invigorated when the Winds of Magic blow and weakened by their absence. When using the Swirling Winds table in **Warhammer Fantasy Roleplay**, page 238, refer to the following table to determine the effect on Phoenixes. When not using the table, similar degrees of excess or insufficient magic cause a similar effect. » — `SWC 06 l.79`
 
-> « | 1 | –30 | The *Ward 8+* Trait becomes *Ward 10*. All Tests made by the Phoenix suffer a –2 SL penalty. | » — `SWC 06 l.71`
+**Effets des vents sur les phénix** (`SWC 06 l.69-75`) :
 
-> « | 2–3 | –10 | The *Ward 8+* Trait becomes *Ward 9+*. All Tests made by the Phoenix suffer a –1 SL penalty. | » — `SWC 06 l.72`
-
-> « | 4–7 | – | No effect | » — `SWC 06 l.73`
-
-> « | 8–9 | +10 | All Tests made by the Phoenix benefit from +1 SL. | » — `SWC 06 l.74`
-
-> « | 10 | +30 | The *Ward 8+* Trait becomes *Ward 7+*. All Tests made by the Phoenix benefit from +2 SL. | » — `SWC 06 l.75`
+| 1d10 | Modifier | Effect on Phoenixes |
+|---|---|---|
+| 1 | –30 | The *Ward 8+* Trait becomes *Ward 10*. All Tests made by the Phoenix suffer a –2 SL penalty. |
+| 2–3 | –10 | The *Ward 8+* Trait becomes *Ward 9+*. All Tests made by the Phoenix suffer a –1 SL penalty. |
+| 4–7 | – | No effect |
+| 8–9 | +10 | All Tests made by the Phoenix benefit from +1 SL. |
+| 10 | +30 | The *Ward 8+* Trait becomes *Ward 7+*. All Tests made by the Phoenix benefit from +2 SL. |
 
 > « **Vulnerable to Cold:** Endurance Tests to withstand Cold Exposure (**WFRP**, page 81) suffer a –4 SL penalty. » — `SWC 06 l.81`
 

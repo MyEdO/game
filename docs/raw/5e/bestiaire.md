@@ -607,13 +607,11 @@ Exemples d'application : *Cragtooth*, *Old Stone Troll*, et *Grua Gribbleback*, 
 
 > « The creature has more than one head. If a Critical Wound affecting the head stuns, kills, or renders the creature unconscious it will only affect the creature once all the heads are either disabled or affected to a similar degree. If the creature has the Bite, Horns, or Tongue Traits it can make a number of free attacks equal to the number of healthy heads. The creature benefits from +2 SL to Perception Tests whilst it has at least two healthy heads. » — `TOS 15 l.251`
 
-> « **Many Heads 5:** The creature has 5 heads, see page 47 for details. » — `TOS 15 l.233`
+La kharibde et l'hydre ont cinq têtes (`TOS 15 l.183`, `l.233`) ; drakes et dragon des mers partagent la même entrée *Marine Creature* (`TOS 15 l.337`, `l.371`, `l.415`).
 
 > « **Breath (Fire or Poison):** See the **WFRP Core Rulebook** for details of *Breath* attacks » — `TOS 15 l.215`
 
 **Milieu et monte.**
-
-> « **Marine Creature:** The creature's profile assumes they are in an aquatic environment and they move their full M in water. If they are removed from the water, their M drops to 1 and all Tests they make suffer from −2 SL. The creature needs to be moist to breathe properly. If they are removed from the water, they must be regularly doused with water or they will begin to suffocate. » — `TOS 15 l.415`
 
 > « **Cold-blooded:** May reverse failed Cool Tests. If they gain the *Surprised* Condition, it is not lost the first time it should be. » — `TOS 15 l.127`
 

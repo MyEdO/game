@@ -25,7 +25,7 @@ import {
   type ProlongationEnAttente,
   removeActiveEffects,
 } from '../../engine/conditions';
-import { applyOps, type OpsCtx } from '../../engine/ops';
+import type { OpsCtx } from '../../engine/ops';
 import { findTableEntry } from '../../engine/tables';
 import { suffocationTick } from '../../engine/suffocation';
 import { prendreEpreuvesDuCumul, tickTraumaEscalation } from '../../engine/trauma';
@@ -40,6 +40,7 @@ import { drainPendingLog } from '../combatEffects';
 import { emitCombatEvent } from '../combatEvents';
 import type { CombatHookCtx } from '../combatHooks';
 import { inBattleId } from '../monde/combatants';
+import { runPureFlowLines } from './flowEval';
 import { routeTriggeredTest, ancreDuDeclencheur, collectRoundEndTestSteps, jouerLesFinsDEffet } from './triggeredTest';
 import { touchActors } from '../combatOrParty';
 import { surnombreSubi } from './surnombre';
@@ -114,7 +115,7 @@ function effetsDesVents(battle: BattleState, roll: number, catalogue: Catalogue,
     const lignes: EntreeDuJournal[] = [];
     removeActiveEffects(c, (e) => e.source?.kind === 'trait' && e.source.id === id, lignes, catalogue);
     for (const { trait, ops } of tiree.effets ?? []) {
-      if (trait.id === id) lignes.push(...applyOps(c, ops, { idNeuf, rng: battleRng(), caster: c, auteurId: c.id, catalogue, source: { kind: 'trait', id } }));
+      if (trait.id === id) lignes.push(...runPureFlowLines(c, c, { kind: 'effet', effet: { type: 'ops', ops } }, { idNeuf, rng: battleRng(), auteurId: c.id, catalogue, source: { kind: 'trait', id } }));
     }
     return lignes.map((entree) => ({ entree, porteur: c }));
   }));
