@@ -12,7 +12,7 @@ import { memoByRef, memoByRefDeps } from './sceneMemo';
 import { memoParIdentite } from '../../lib/memoParIdentite';
 import { chebyshev, distanceEntre, porteeEnCases } from '../../engine/grid';
 import { espaceDeLaScene, memeNiveau, type CheminsLibres, type CorpsEnPlace, type MarcheDansLEspace } from './espaceDeLaScene';
-import { EN_DECA_M, pointDeContact, rayonDuCorps } from './footprint';
+import { type Corps, EN_DECA_M, footprintN, pointDeContact, rayonDuCorps } from './footprint';
 
 export interface Pt {
   x: number;
@@ -476,17 +476,44 @@ export interface DistancesDeMarche {
 /** `distancesDeMarcheVers` au déplacement libre : un trajet se fait dans les deux sens. */
 function distancesLibresVers(scene: Scene, buts: Pt[], env: MoveEnv, cat: Catalogue): DistancesDeMarche {
   const marche = marcheLibre(scene, env, cat), corps = corpsInterdits(env), connues = new Map<string, number | undefined>();
-  const chemins = buts.filter((b) => marche.tient(b, corps)).map((b) => marche.cheminsDepuis(b, { corps: env.corps }));
+  const metres = marche.metresVers(buts.filter((b) => marche.tient(b, corps)), env.corps);
   return {
     vers(k) {
       if (!connues.has(k)) {
-        const couts = chemins.flatMap((c) => c.cout(tileFromKey(k)) ?? []);
-        connues.set(k, couts.length ? porteeEnCases(Math.min(...couts), echelleDe(scene)) : undefined);
+        const cout = metres(tileFromKey(k));
+        connues.set(k, cout === null ? undefined : porteeEnCases(cout, echelleDe(scene)));
       }
       return connues.get(k);
     },
   };
 }
+
+/** Les places d'où un corps `mobile` prendrait `cible` à sa `portee` de mêlée, que l'appelant juge : toute case de chaque
+ *  couche autour d'elle ; au déplacement libre, seize points autour d'elle (`pointDeContact`). LDB 62 l.163-164 */
+export function placesAPortee(scene: Scene, mobile: Pick<Combatant, 'size' | 'footprint'>, cible: Corps, portee: number, cat: Catalogue = catalogueDuProcessus()): Pt[] {
+  const t = cible.pos;
+  if (scene.deplacement === 'libre') {
+    const mpt = sceneMetresPerTile(scene), corps = { p: t, rayonM: rayonDuCorps(cible, mpt, cat) }, rayonM = rayonDuCorps(mobile, mpt, cat);
+    return RAYONNEMENT.flatMap((d) => pointDeContact(scene, corps, rayonM, { x: t.x + d.x, y: t.y + d.y }, cat, portee) ?? []);
+  }
+  const de = portee + footprintN(mobile, cat) - 1, a = footprintN(cible, cat) - 1 + portee, places: Pt[] = [];
+  for (const { z } of scene.layers) for (let y = t.y - de; y <= t.y + a; y++) for (let x = t.x - de; x <= t.x + a; x++) places.push(pointDeCase(x, y, z));
+  return places;
+}
+
+/** Ce qu'il reste à un tireur ou un lanceur pour approcher `cible` : l'écart en ligne droite sur une grille ; au
+ *  déplacement libre, la route de marche jusqu'aux `places` de son contact, la ligne droite faute de route. */
+export function distancesDeTirVers(scene: Scene, cible: Pt, places: () => Pt[], env: MoveEnv, cat: Catalogue = catalogueDuProcessus()): DistancesDeMarche {
+  const droite = (k: string): number => manhattan(tileFromKey(k), cible, echelleDe(scene));
+  if (scene.deplacement !== 'libre') return { vers: droite };
+  const route = distancesLibresVers(scene, places(), env, cat);
+  return { vers: (k) => route.vers(k) ?? droite(k) };
+}
+
+/** Une approche qui laisse `reste` à fermer vaut-elle son pas, depuis un point qui en laisse `ici` : toujours sur une
+ *  grille ; sur une échelle continue, quand elle ferme plus que l'en-deçà d'un arrêt (`EN_DECA_M`). */
+export const approcheUtile = (echelle: Echelle, ici: number | undefined, reste: number): boolean =>
+  !estContinue(echelle) || ici === undefined || ici - reste > porteeEnCases(EN_DECA_M, echelle);
 
 /** Distances de marche de toute case au plus proche des `buts` sous `env` : UN parcours en largeur parti de tous les buts
  *  à la fois (l'arête marchable est symétrique, `walkComponentsUncached` : la distance d'une case OÙ L'EMPREINTE TIENT aux
@@ -719,7 +746,8 @@ export function arretSurLeChemin(
   return arret && marche.tient(arret, corpsInterdits(env)) ? { chemin: [...couru, arret], cout: cout + reste } : { chemin: couru, cout };
 }
 
-export function manhattan(a: Pt, b: Pt): number {
-  return Math.abs(a.x - b.x) + Math.abs(a.y - b.y);
+/** L'écart en ligne droite de deux points du plan : par ses côtés sur une grille, euclidien sur une échelle continue. */
+export function manhattan(a: Pt, b: Pt, echelle?: Echelle): number {
+  return estContinue(echelle) ? distanceEntre(echelle, a, b) : Math.abs(a.x - b.x) + Math.abs(a.y - b.y);
 }
 

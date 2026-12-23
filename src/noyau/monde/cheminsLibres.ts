@@ -52,6 +52,8 @@ const AUTOUR_D_UN_CORPS = 8, RECUL_AUTOUR_D_UN_CORPS = 0.8 / 0.72;
 const ARETES_PAR_PAUSE = 16;
 /** Les nœuds joints à un but au-delà desquels il n'est pas enclos. */
 const ENCLOS = 64;
+/** Les bouts de chemin et tours de corps qu'un graphe retient à la fois. */
+const PASSAGERS_RETENUS = 1024;
 
 const distance = (a: Point, b: Point) => Math.hypot(b.x - a.x, b.y - a.y);
 const cellule = (v: number) => Math.floor(v / CELLULE_M);
@@ -92,11 +94,15 @@ interface Noeud extends Pied {
   liens?: Lien[];
   /** Un milieu de cellule, que le chemin saute dès qu'il le peut. */
   relais?: true;
-  /** Un bout de chemin ou un tour de corps, propre à une recherche. */
+  /** Un bout de chemin ou un tour de corps. */
   passager?: true;
   /** Les arêtes jugées. */
   vus: Map<Noeud, boolean>;
+  /** Les nœuds du graphe qui s'en rejoignent d'un trait (`candidate`), relevés à la première demande. */
+  voisins?: readonly Voisin[];
 }
+/** `aContourner` : la même droite borde aussi le coin de ce voisin, qu'un chemin peut donc contourner. */
+interface Voisin { n: Noeud; d: number; aContourner: boolean }
 interface Etape { n: Noeud; cout: number; de?: Etape }
 
 /** Une file rendue par clé croissante. */
@@ -164,7 +170,7 @@ export interface Atteint { pied: Pied; cout: number; de?: Pied }
 export interface OptionsDesChemins { corps?: readonly CorpsPose[]; budget?: number }
 
 export function grapheDesChemins(terrain: Terrain, ebauches: EbauchesParCellule) {
-  const nes = new Map<Ebauche, Noeud | null>(), cellules = new Map<string, readonly Noeud[]>();
+  const nes = new Map<Ebauche, Noeud | null>(), cellules = new Map<string, readonly Noeud[]>(), passagers = new Map<string, Noeud>();
   const naitre = (e: Ebauche): Noeud | null => {
     if (nes.has(e)) return nes.get(e)!;
     const pied = terrain.tenir(e, e.h), n = pied && { ...pied, cotes: e.cotes, marche: e.marche, liens: e.liens, vus: new Map() };
@@ -181,30 +187,58 @@ export function grapheDesChemins(terrain: Terrain, ebauches: EbauchesParCellule)
     return nees;
   }
 
-  function cheminsDepuis(depart: Pied, { corps = [], budget = Infinity }: OptionsDesChemins = {}) {
-    const passager = (p: Pied): Noeud => ({ ...p, passager: true, vus: new Map() });
-    const racine: Etape = { n: passager(depart), cout: 0 };
+  /** La direction de `a` à `b`, à `d` mètres, borde-t-elle un plus court chemin qui part de `a`, sans juger ce qui les sépare ? */
+  function candidate(a: Noeud, b: Noeud, d: number): boolean {
+    if (a.marche || b.marche) return !!(a.passager || b.passager) && d <= PORTEE_DES_MARCHES_M && Math.abs(a.h - b.h) <= d + DENIVELE_M;
+    if (Math.abs(a.h - b.h) > DENIVELE_M) return false;
+    if (d < 1e-6) return !!(a.passager || b.passager);
+    return tangente(a.cotes, { x: (b.x - a.x) / d, y: (b.y - a.y) / d });
+  }
+  function* voisinsDe(a: Noeud): Generator<void, readonly Voisin[]> {
+    if (a.voisins) return a.voisins;
+    const voisins: Voisin[] = [];
+    for (let i = cellule(a.x - ARETE_M); i <= cellule(a.x + ARETE_M); i++) for (let j = cellule(a.y - ARETE_M); j <= cellule(a.y + ARETE_M); j++) {
+      if (!cellules.has(cleDeCellule(i, j))) yield;
+      for (const n of noeudsDe(i, j)) {
+        const d = distance(a, n);
+        if (n === a || d > ARETE_M || !candidate(a, n, d)) continue;
+        voisins.push({ n, d, aContourner: a.marche || n.marche || d < 1e-6 ? true : tangente(n.cotes, { x: (n.x - a.x) / d, y: (n.y - a.y) / d }) });
+      }
+    }
+    return a.voisins = voisins;
+  }
+
+  /** Le nœud de passage de `p`, le même d'une recherche à l'autre : ses arêtes jugées le restent. */
+  function passager({ x, y, h, marche }: Pied): Noeud {
+    const cle = `${x},${y},${h},${marche ?? ''}`, deja = passagers.get(cle);
+    if (deja) return deja;
+    if (passagers.size >= PASSAGERS_RETENUS) passagers.clear();
+    const n: Noeud = { x, y, h, marche, passager: true, vus: new Map() };
+    passagers.set(cle, n);
+    return n;
+  }
+
+  /** Les plus courts chemins du plus proche des `departs`. */
+  function cheminsDepuis(departs: readonly Pied[], { corps = [], budget = Infinity }: OptionsDesChemins = {}) {
+    const racines = [...new Set(departs.map(passager))].map((n): Etape => ({ n, cout: 0 }));
     const portees = corps.map((c) => ({ ...c, portee: c.rayonM + terrain.rayonM }));
     /** L'arête passe-t-elle à l'écart des autres corps ? Au départ, on ne s'en rapproche pas. */
-    const horsDesCorps = (a: Pied, b: Pied) => portees.every((c) => auLargeDe(c, a === racine.n ? Math.min(c.portee, distance(a, c)) : c.portee, a, b));
+    const horsDesCorps = (a: Pied, b: Pied) => {
+      const auDepart = racines.some((r) => r.n === a);
+      return portees.every((c) => auLargeDe(c, auDepart ? Math.min(c.portee, distance(a, c)) : c.portee, a, b));
+    };
     const tours = portees.flatMap((c) => Array.from({ length: AUTOUR_D_UN_CORPS }, (_, k) => {
       const angle = 2 * Math.PI * k / AUTOUR_D_UN_CORPS, r = c.portee * RECUL_AUTOUR_D_UN_CORPS;
       return terrain.tenir({ x: c.x + r * Math.cos(angle), y: c.y + r * Math.sin(angle) }, c.h);
     })).flatMap((p) => p && horsDesCorps(p, p) ? [passager(p)] : []);
 
     function franchit(a: Noeud, b: Noeud, lien = false): boolean {
-      const passagere = a.passager || b.passager, juge = a.vus.get(b);
+      const juge = a.vus.get(b) ?? b.vus.get(a);
       const libre = juge || ((lien || juge === undefined) && (lien || a.marche || b.marche ? terrain.monter(a, b) : terrain.droit(a, b)));
-      if (!passagere) { a.vus.set(b, libre); b.vus.set(a, libre); }
+      // Un nœud du graphe ne tient pas un passager : oublié (`PASSAGERS_RETENUS`), celui-ci s'en va avec ses arêtes.
+      if (a.passager || !b.passager) a.vus.set(b, libre);
+      if (b.passager || !a.passager) b.vus.set(a, libre);
       return libre && horsDesCorps(a, b);
-    }
-    /** `b` se rejoint-il d'un trait depuis `a`, à `d` mètres, sans juger ce qui les sépare ? `etape` : on le contourne, on ne s'y rend pas. */
-    function candidate(a: Noeud, b: Noeud, d: number, etape = false): boolean {
-      if (a.marche || b.marche) return !!(a.passager || b.passager) && d <= PORTEE_DES_MARCHES_M && Math.abs(a.h - b.h) <= d + DENIVELE_M;
-      if (Math.abs(a.h - b.h) > DENIVELE_M) return false;
-      if (d < 1e-6) return !!(a.passager || b.passager);
-      const u = { x: (b.x - a.x) / d, y: (b.y - a.y) / d };
-      return tangente(a.cotes, u) && (!etape || tangente(b.cotes, u));
     }
     /** Le chemin saute le relais d'où il vient quand il le peut. */
     function etape(n: Noeud, de: Etape, passageM?: number): Etape {
@@ -214,9 +248,10 @@ export function grapheDesChemins(terrain: Terrain, ebauches: EbauchesParCellule)
       return { n, de: avant, cout: avant.cout + distance(avant.n, n) };
     }
 
-    /** Étend les plus courts chemins de `racine` jusqu'à `but`, ou jusqu'au `budget` ; rend la main par à-coups. */
-    function* etendre(racine: Etape, faites: Map<Noeud, Etape>, but?: Noeud): Generator<void, Etape | undefined> {
-      const file = fileDePriorite<{ n: Noeud; de: Etape; lien?: Lien }>(), reste = (p: Point) => but ? distance(p, but) : 0;
+    /** Étend les plus courts chemins des `racines`, d'abord du côté des `caps`, jusqu'à l'un des `buts`, ou jusqu'au `budget` ;
+     *  rend la main par à-coups. */
+    function* etendre(racines: readonly Etape[], faites: Map<Noeud, Etape>, buts: readonly Noeud[] = [], caps = buts): Generator<void, Etape | undefined> {
+      const file = fileDePriorite<{ n: Noeud; de: Etape; lien?: Lien }>(), reste = (p: Point) => caps.length ? Math.min(...caps.map((c) => distance(p, c))) : 0;
       let jugees = 0;
       const poser = (n: Noeud, de: Etape, lien?: Lien) => {
         const estime = de.cout + (lien?.passageM ?? distance(de.n, n)) + reste(n);
@@ -224,31 +259,24 @@ export function grapheDesChemins(terrain: Terrain, ebauches: EbauchesParCellule)
       };
       function* ouvrir(ici: Etape): Generator<void> {
         faites.set(ici.n, ici);
-        const { x, y } = ici.n, portee = Math.min(ARETE_M, budget - ici.cout);
-        for (let i = cellule(x - portee); i <= cellule(x + portee); i++) for (let j = cellule(y - portee); j <= cellule(y + portee); j++) {
-          if (!cellules.has(cleDeCellule(i, j))) yield;
-          for (const n of noeudsDe(i, j)) proposer(n);
-        }
-        tours.forEach(proposer);
+        const portee = Math.min(ARETE_M, budget - ici.cout);
+        for (const { n, d, aContourner } of yield* voisinsDe(ici.n)) if (d <= portee && (aContourner || !caps.length)) proposer(n);
+        for (const n of tours) { const d = distance(ici.n, n); if (d <= portee && candidate(ici.n, n, d)) proposer(n); }
         for (const lien of ici.n.liens ?? []) {
           const n = naitre(lien.vers);
           if (n && !faites.has(n)) poser(n, ici, lien);
         }
-        if (but && (ici === racine || distance(ici.n, but) <= ARETE_M) && candidate(ici.n, but, distance(ici.n, but))) poser(but, ici);
-        function proposer(n: Noeud) {
-          if (faites.has(n)) return;
-          const d = distance(ici.n, n);
-          if (d <= portee && candidate(ici.n, n, d, !!but)) poser(n, ici);
-        }
+        for (const but of buts) if ((racines.includes(ici) || distance(ici.n, but) <= ARETE_M) && candidate(ici.n, but, distance(ici.n, but))) poser(but, ici);
+        function proposer(n: Noeud) { if (!faites.has(n) && ici.n.vus.get(n) !== false) poser(n, ici); }
       }
-      yield* ouvrir(racine);
+      for (const racine of racines) yield* ouvrir(racine);
       for (let essai = file.tirer(); essai; essai = file.tirer()) {
         if (faites.has(essai.n)) continue;
         if (++jugees % ARETES_PAR_PAUSE === 0) yield;
         const { n, de, lien } = essai, passageM = lien?.passageM;
         if (passageM === undefined ? !franchit(de.n, n, !!lien) : !horsDesCorps(n, n)) continue;
         const ici = etape(n, de, passageM);
-        if (ici.n === but) return ici;
+        if (buts.includes(ici.n)) return ici;
         yield* ouvrir(ici);
       }
     }
@@ -263,33 +291,65 @@ export function grapheDesChemins(terrain: Terrain, ebauches: EbauchesParCellule)
     function portee(): ReadonlyMap<Noeud, Etape> {
       if (atteintes) return atteintes;
       atteintes = new Map();
-      for (const recherche = etendre(racine, atteintes); !recherche.next().done;);
+      for (const recherche = etendre(racines, atteintes); !recherche.next().done;);
       return atteintes;
+    }
+    /** Le chemin du but `n` à un départ, `null` d'un but enclos, `undefined` d'un but qui ne l'est pas : sans quoi toute la
+     *  ville se parcourrait avant de le refuser. */
+    function* depuisLeBut(n: Noeud): Generator<void, Chemin | null | undefined> {
+      const autour = new Map<Noeud, Etape>(), retour = etendre([{ n, cout: 0 }], autour, racines.map((r) => r.n));
+      while (autour.size < ENCLOS) {
+        const { done, value } = retour.next();
+        if (done) return value ? remonter(value) : null;
+        yield;
+      }
     }
     function* vers(but: Pied): Generator<void, Chemin | null> {
       const n = passager(but);
       if (!horsDesCorps(n, n)) return null;
-      if (surPlace(depart, n)) return { pieds: [depart, but], cout: 0 };
+      const dejaLa = departs.find((p) => surPlace(p, n));
+      if (dejaLa) return { pieds: [dejaLa, but], cout: 0 };
       if (atteintes) {
         const essais = [...atteintes.values()].map((de) => ({ de, d: distance(de.n, n) }))
-          .filter(({ de, d }) => de.cout + d <= budget && (de === racine || d <= ARETE_M) && (surPlace(de.n, n) || candidate(de.n, n, d)))
+          .filter(({ de, d }) => de.cout + d <= budget && (racines.includes(de) || d <= ARETE_M) && (surPlace(de.n, n) || candidate(de.n, n, d)))
           .sort((a, b) => a.de.cout + a.d - b.de.cout - b.d);
         const essai = essais.find(({ de }) => surPlace(de.n, n) || franchit(de.n, n));
         return essai ? remonter(etape(n, essai.de)) : null;
       }
-      // Un but enclos se dit d'abord depuis le but : sans quoi toute la ville se parcourrait avant de le refuser.
-      const autour = new Map<Noeud, Etape>(), retour = etendre({ n, cout: 0 }, autour, racine.n);
-      while (autour.size < ENCLOS) {
-        const { done, value } = retour.next();
-        if (!done) { yield; continue; }
-        if (!value) return null;
-        const { pieds, cout } = remonter(value);
-        return { pieds: pieds.reverse(), cout };
-      }
-      const fin = yield* etendre(racine, new Map(), n);
+      const retour = yield* depuisLeBut(n);
+      if (retour !== undefined) return retour && { ...retour, pieds: retour.pieds.reverse() };
+      const fin = yield* etendre(racines, new Map(), [n]);
       return fin ? remonter(fin) : null;
     }
-    return { vers, portee: () => [...portee().values()].map(({ n, cout, de }): Atteint => ({ pied: n, cout, de: de?.n })) };
+    const autourDesDeparts = new Map<Noeud, Etape>();
+    /** La recherche que `coutVers` poursuit, et le premier but, hors de tout enclos, du côté duquel elle s'étend. */
+    let onde: { cap: Noeud; suite: ReturnType<typeof etendre> } | undefined;
+    /** Les mètres jusqu'à `but`, d'une recherche que chaque but poursuit juste assez loin ; `null` s'il ne s'atteint pas. */
+    function coutVers(but: Pied): number | null {
+      const n = passager(but);
+      if (!horsDesCorps(n, n)) return null;
+      if (racines.some((racine) => surPlace(racine.n, n))) return 0;
+      if (!onde) {
+        const premier = depuisLeBut(n);
+        let fin = premier.next();
+        while (!fin.done) fin = premier.next();
+        if (fin.value === null) return null;
+        onde = { cap: n, suite: etendre(racines, autourDesDeparts, [], [n]) };
+      }
+      const { cap, suite } = onde, ecart = distance(cap, n);
+      const poursuivre = (jusqua: number) => { while (autourDesDeparts.size < jusqua && !suite.next().done); };
+      poursuivre(racines.length);
+      let cout = Infinity, vues = 0;
+      for (const de of autourDesDeparts.values()) {
+        // La recherche rend ses nœuds par détour croissant vers le cap : au-delà, aucun ne raccourcit.
+        if (++vues > racines.length && de.cout + distance(de.n, cap) - ecart >= cout) break;
+        const d = distance(de.n, n);
+        if (de.cout + d < cout && (racines.includes(de) || d <= ARETE_M) && (surPlace(de.n, n) || (candidate(de.n, n, d) && franchit(de.n, n)))) cout = de.cout + d;
+        if (vues === autourDesDeparts.size) poursuivre(vues + 1);
+      }
+      return cout < Infinity && cout <= budget ? cout : null;
+    }
+    return { vers, coutVers, portee: () => [...portee().values()].map(({ n, cout, de }): Atteint => ({ pied: n, cout, de: de?.n })) };
   }
   return { cheminsDepuis };
 }

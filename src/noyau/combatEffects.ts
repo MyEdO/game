@@ -210,7 +210,7 @@ import {
   type ResteDuFlow,
 } from '../engine/flowCore';
 import { buildActorView } from '../engine/actorView';
-import { inRect, combatantsWithinRadius } from './monde/combatGeometry';
+import { entreDansLaZone, combatantsWithinRadius } from './monde/combatGeometry';
 import { hebergerLePnjGarde, removeEntity } from './combatPlacement';
 import { estEntiteDeNavire } from './planDeNavire';
 import { porterLeNavire } from './shipManeuver';
@@ -455,13 +455,12 @@ export function flowRestant(entId: string, action: { id: string; flow: Flow }, f
 }
 
 /** Joue les déclencheurs de zone (`triggersEnJeu` : authorés + dérivés des portes secrètes) où le groupe
- *  vient d'ENTRER. Seul appelant : la pose du groupe en exploration (`poserLeGroupe`) — ni le combat, ni l'entrée de scène
+ *  vient d'ENTRER, son dernier pas marché parti de `de` (`entreDansLaZone`). Seul appelant : la pose du groupe en exploration (`poserLeGroupe`) — ni le combat, ni l'entrée de scène
  *  (`quitterLaScene`/`lancerLaScene`) sans premier pas ne jouent un déclencheur. */
-export function checkTriggers(get: Get, set: SetFn) {
+export function checkTriggers(get: Get, set: SetFn, de?: Pt) {
   const { scene, partyPos, flags, catalogue } = get();
   if (!scene) return;
-  const dansLaZone = triggersEnJeu(scene, () => computeStateVisible(get()), catalogue).filter((trig) => !flags[`__trigger_${trig.id}`]
-    && inRect(partyPos, trig.rect) && (trig.rect.z ?? 0) === (partyPos.z ?? 0));
+  const dansLaZone = triggersEnJeu(scene, () => computeStateVisible(get()), catalogue).filter((trig) => !flags[`__trigger_${trig.id}`] && entreDansLaZone(scene, trig.rect, partyPos, de, catalogue));
   for (let i = 0; i < dansLaZone.length; i++) {
     const trig = dansLaZone[i];
     const etat = get();

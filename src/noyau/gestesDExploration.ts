@@ -60,7 +60,7 @@ export function gestesDuMobileDuTour(s: Jeu & Partial<CatalogueDeLaPartie>): Ges
   if (s.mode !== 'battle') return [];
   const v = gesteDArete(s);
   if ('refus' in v) return [];
-  const ctx = { scene: v.scene, visible: computeStateVisible(s), controleur: v.case, activeZ: v.case.z ?? 0, catalogue: catalogueDu(s) };
+  const ctx = { scene: v.scene, visible: computeStateVisible(s), controleur: v.case, corps: v.mobile, activeZ: v.case.z ?? 0, catalogue: catalogueDu(s) };
   return denivelesBordes(ctx).map(({ arete, geste }) => ({ libelle: arete.libelle, gestes: [geste] }));
 }
 
@@ -91,7 +91,7 @@ export function gestesDExploration(s: Jeu & Partial<CatalogueDeLaPartie>): Geste
   const chemins = cheminsDuGroupe(scene, partyPos, s.party, cat);
   const out: GesteDExploration[] = [];
   const z = partyPos.z ?? 0;
-  const duGroupe = aretesUtilisables({ scene, visible, controleur: partyPos, activeZ: z, catalogue: cat });
+  const duGroupe = aretesUtilisables({ scene, visible, controleur: partyPos, corps: meneurDuMonde(s), activeZ: z, catalogue: cat });
   for (const arete of aretesOffertes(duGroupe, gestesDeplacantsOuverts(s))) {
     const geste = gesteDeLArete(s, arete);
     if (!geste) continue;

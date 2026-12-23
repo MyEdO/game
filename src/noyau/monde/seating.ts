@@ -21,7 +21,7 @@
  * déclaré d'un meuble voisin posait deux corps sur la même case).
  *
  * ATTEIGNABLE, pas seulement marchable : l'abord d'une place est une case d'où l'on s'assoit, donc
- * une case voisine du SIÈGE qu'aucune CLOISON n'en sépare (`abordsDuSiege` — `solPraticable` pour le
+ * une case voisine du SIÈGE qu'aucune CLOISON n'en sépare (`dessertLeSiege` — `solPraticable` pour le
  * terrain, l'empreinte des décors solides et les cases effondrées ; `wallBetween` pour les arêtes
  * murées et les portes). Un abord marchable derrière un mur est dans une AUTRE pièce : personne n'y
  * prendra jamais ce siège. Une place dont AUCUNE case voisine du siège n'est atteignable est la
@@ -37,9 +37,12 @@
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { entreeDe, type Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { caseDe, cransDepuisCapIdentite, placesLocalesDuProp } from '../../data/schemas/props.types';
+import { chebyshev } from '../../engine/grid';
 import { DIR8_DELTA, DIR8_ORDER, rotateDir8, type Dir8 } from '../../geometry/dir8';
 import { solPraticable, wallBetween, type Scene, type SceneEntity } from './scene';
 import { sceneMetresPerTile } from '../../geometry/grid';
+import { espaceDeLaScene } from './espaceDeLaScene';
+import { rayonDuCorps } from './footprint';
 import { memoByRefDeps } from './sceneMemo';
 import type { Pt } from './path';
 import { piedDuDecor } from './poseDuDecor';
@@ -119,7 +122,7 @@ interface PlacePartielle {
   z: number;
   /** Abord DÉCLARÉ par le catalogue, tourné au cap de l'instance. */
   declaree: { x: number; y: number };
-  /** Case qui porte le SIÈGE — l'origine des candidats de repli. */
+  /** Case qui porte le SIÈGE, son ancre au déplacement libre — l'origine des candidats de repli. */
   siege: { x: number; y: number };
 }
 
@@ -148,6 +151,7 @@ function placesPartielles(scene: Scene, cat: Catalogue): PlacePartielle[] {
     // celle de la géométrie et du foyer d'une lampe, jamais du coin NO : au-delà d'un meuble 1×1, une
     // place ancrée sur le coin se décale d'une demi-case par axe étendu et le corps assis quitte sa chaise dessinée.
     for (const place of placesLocalesDuProp(prop, facing, mpt, ent.calage)) {
+      const siege = scene.deplacement === 'libre' ? place.ancre : place.siege;
       out.push({
         propId: ent.id,
         slotId: place.slot.id,
@@ -156,7 +160,7 @@ function placesPartielles(scene: Scene, cat: Catalogue): PlacePartielle[] {
         facing: rotateDir8(place.slot.facing, crans),
         z,
         declaree: { x: ent.pos.x + place.abord.x, y: ent.pos.y + place.abord.y },
-        siege: { x: ent.pos.x + place.siege.x, y: ent.pos.y + place.siege.y },
+        siege: { x: ent.pos.x + siege.x, y: ent.pos.y + siege.y },
       });
     }
   }
@@ -178,9 +182,10 @@ function cloisonEntre(scene: Scene, a: { x: number; y: number }, b: { x: number;
 }
 
 /**
- * PRÉDICAT UNIQUE D'ATTEIGNABILITÉ — les cases d'où l'on peut s'asseoir sur le siège porté par la
- * case `siege`, à l'étage `z` : les huit voisines (plus la case du siège elle-même quand elle est
- * marchable — banc à même le sol) qui soient MARCHABLES et qu'aucune CLOISON ne sépare du siège.
+ * PRÉDICAT UNIQUE D'ATTEIGNABILITÉ — s'assoit-on depuis `place` sur le siège porté par la case
+ * `siege`, à l'étage `z` : l'une des huit voisines (ou la case du siège elle-même quand elle est
+ * marchable — banc à même le sol) qui soit MARCHABLE et qu'aucune CLOISON ne sépare du siège. Au
+ * déplacement libre, un homme y tient et le bâti ne l'en sépare pas (`Espace.separe`).
  *
  * La règle de MUR est celle du pas, au segment près (`cloisonEntre` : les deux chemins en L en
  * diagonale, comme `path.neighborsOf`) — jamais plus permissive que lui. Ce qui tombe ici est sa
@@ -189,20 +194,13 @@ function cloisonEntre(scene: Scene, a: { x: number; y: number }, b: { x: number;
  * traverse jamais le siège, il se tient à côté et s'assoit — une chaise poussée dans l'angle d'un
  * comptoir reste une chaise où l'on s'assoit. Ce qui sépare vraiment, et que ce prédicat refuse,
  * c'est la CLOISON : un abord marchable de l'autre côté d'un mur est dans une autre pièce.
- *
- * L'usage est un ENSEMBLE de clés de case : les deux passes de `placesResolues` et
- * `seatIsOccupiable` y testent une appartenance.
  */
-function abordsDuSiege(scene: Scene, siege: { x: number; y: number }, z: number, cat: Catalogue): Set<string> {
-  const out = new Set<string>();
-  if (solPraticable(scene, siege.x, siege.y, z, undefined, cat)) out.add(cleCase(siege, z));
-  for (const dir of DIR8_ORDER) {
-    const { gx, gy } = DIR8_DELTA[dir];
-    const candidate = { x: siege.x + gx, y: siege.y + gy };
-    if (solPraticable(scene, candidate.x, candidate.y, z, undefined, cat) && !cloisonEntre(scene, siege, candidate, z))
-      out.add(cleCase(candidate, z));
+function dessertLeSiege(scene: Scene, siege: { x: number; y: number }, place: { x: number; y: number }, z: number, cat: Catalogue): boolean {
+  if (scene.deplacement === 'libre') {
+    const espace = espaceDeLaScene(scene, cat), pose = (p: { x: number; y: number }) => ({ x: p.x, y: p.y, z, h: espace.coteDe({ x: p.x, y: p.y, z }) ?? 0 });
+    return espace.pour(rayonDuCorps({}, sceneMetresPerTile(scene), cat)).tient(pose(place)) && !espace.separe(pose(siege), pose(place));
   }
-  return out;
+  return chebyshev(siege, place) <= 1 && solPraticable(scene, place.x, place.y, z, undefined, cat) && !cloisonEntre(scene, siege, place, z);
 }
 
 /**
@@ -218,12 +216,11 @@ function abordsDuSiege(scene: Scene, siege: { x: number; y: number }, z: number,
  */
 function placesResolues(scene: Scene, cat: Catalogue): Map<string, ResolvedSeatSlot[]> {
   const partiels = placesPartielles(scene, cat);
-  const joignables = partiels.map((p) => abordsDuSiege(scene, p.siege, p.z, cat));
   const reservees = new Set<string>();
   const declareeGagnee = new Set<number>();
   partiels.forEach((p, i) => {
     const cle = cleCase(p.declaree, p.z);
-    if (!joignables[i].has(cle) || reservees.has(cle)) return;
+    if (reservees.has(cle) || !dessertLeSiege(scene, p.siege, p.declaree, p.z, cat)) return;
     reservees.add(cle);
     declareeGagnee.add(i);
   });
@@ -236,7 +233,7 @@ function placesResolues(scene: Scene, cat: Catalogue): Map<string, ResolvedSeatS
         const { gx, gy } = DIR8_DELTA[dir];
         const voisine = { x: siege.x + gx, y: siege.y + gy };
         const cle = cleCase(voisine, z);
-        if (!joignables[i].has(cle) || reservees.has(cle)) continue;
+        if (reservees.has(cle) || !dessertLeSiege(scene, siege, voisine, z, cat)) continue;
         reservees.add(cle);
         approach = enCase(voisine);
         break;
@@ -307,7 +304,7 @@ export function seatPoseOf(scene: Scene, occupant: SeatOccupant, cat: Catalogue 
 
 /**
  * PRÉDICAT UNIQUE D'OCCUPABILITÉ — « ce siège se tient-il ? ». Une place n'est occupable que si son
- * abord EFFECTIF est ATTEIGNABLE DEPUIS SON SIÈGE (`abordsDuSiege`) : un abord marchable mais séparé
+ * abord EFFECTIF est ATTEIGNABLE DEPUIS SON SIÈGE (`dessertLeSiege`) : un abord marchable mais séparé
  * du siège par une arête murée est une place où personne ne s'assied jamais. Quand `placesResolues` n'a trouvé AUCUNE candidate (siège cerné), elle rend
  * l'abord déclaré tel quel — c'est ici, et ici seulement, que ce cas se traduit en refus.
  *
@@ -317,8 +314,8 @@ export function seatPoseOf(scene: Scene, occupant: SeatOccupant, cat: Catalogue 
  */
 export function seatIsOccupiable(scene: Scene, slot: ResolvedSeatSlot, cat: Catalogue = catalogueDuProcessus()): boolean {
   const z = propEntity(scene, slot.propId)?.z ?? 0;
-  const siege = caseDe(slot.anchor.x, slot.anchor.y);
-  return abordsDuSiege(scene, siege, z, cat).has(cleCase(slot.approach, z));
+  const siege = scene.deplacement === 'libre' ? slot.anchor : caseDe(slot.anchor.x, slot.anchor.y);
+  return dessertLeSiege(scene, siege, slot.approach, z, cat);
 }
 
 /** L'emplacement de groupe est-il un rang DÉCLARABLE ? Borne d'AUTHORING : elle ne dit pas qu'un

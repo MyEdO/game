@@ -37,6 +37,9 @@ export type PlanFranchissement =
   | { kind: 'fall'; metres: number; to: Pt; suspendu?: number; allege?: number }
   | { kind: 'enjamber'; to: Pt; allege: number };
 
+/** Ce dont le corps qui quitte sa place tire son rayon (`rayonDuCorps`). LDB 15 l.12 */
+export type CorpsQuiTombe = Parameters<typeof rayonDuCorps>[0];
+
 /** Défaut d'AUTEUR de la hauteur de suspension (`WallSeg.suspendu`) sur un pas : jamais offerte, lue
  *  par `planDefects`. `trop-haute` = pas sous la hauteur réelle du saut ; `plain-pied` = croisée qu'on
  *  enjambe. */
@@ -51,16 +54,16 @@ const refus = (raison: RefusFranchissement): Analyse => ({ plan: { kind: 'none',
 const estFranchissable = (w: WallSeg): w is WallSeg & { allege: number } => (!!w.window || !!w.structure) && !!w.crossable && w.allege !== undefined;
 
 /** Le plan d'un corps qui quitte sa place vers un point à une unité au plus, au déplacement libre : l'espace de la scène
- *  n'offre que la chute (`MarcheDansLEspace.tomber`), au centimètre. */
-function analyserEnLibre(scene: Scene, from: Pt, to: Pt, cat: Catalogue): Analyse {
+ *  n'offre que la chute (`MarcheDansLEspace.tomber`) de ce `corps`, au centimètre. */
+function analyserEnLibre(scene: Scene, from: Pt, to: Pt, cat: Catalogue, corps: CorpsQuiTombe): Analyse {
   const mpt = sceneMetresPerTile(scene), d = distanceEntre(echelleDe(scene), from, to);
   if (!d || d > 1 + 1e-6) return refus('non-adjacente');
-  const chute = espaceDeLaScene(scene, cat).pour(rayonDuCorps({}, mpt, cat)).tomber(from, to);
+  const chute = espaceDeLaScene(scene, cat).pour(rayonDuCorps(corps, mpt, cat)).tomber(from, to);
   return typeof chute === 'string' ? refus(chute) : { plan: { kind: 'fall', metres: Math.round(chute.metres * 100) / 100, to: chute.p } };
 }
 
-function analyser(scene: Scene, from: Pt, to: Pt, cat: Catalogue): Analyse {
-  if (scene.deplacement === 'libre') return analyserEnLibre(scene, from, to, cat);
+function analyser(scene: Scene, from: Pt, to: Pt, cat: Catalogue, corps: CorpsQuiTombe = {}): Analyse {
+  if (scene.deplacement === 'libre') return analyserEnLibre(scene, from, to, cat, corps);
   const e = edgeOf(from.x, from.y, to.x, to.y);
   if (!e) return refus('non-adjacente');
   const hDepart = heightAt(scene, from.x, from.y, from.z ?? 0);
@@ -89,9 +92,9 @@ function analyser(scene: Scene, from: Pt, to: Pt, cat: Catalogue): Analyse {
 }
 
 /** `from` = case du mobile (couche comprise), `to` = case cardinale adjacente visée — sa couche
- *  d'arrivée est celle d'ATTERRISSAGE, recalculée ici. Au déplacement libre, `to` est un point à une unité au plus. PUR. */
-export function planFranchissement(scene: Scene, from: Pt, to: Pt, cat: Catalogue = catalogueDuProcessus()): PlanFranchissement {
-  return analyser(scene, from, to, cat).plan;
+ *  d'arrivée est celle d'ATTERRISSAGE, recalculée ici. Au déplacement libre, `to` est un point à une unité au plus, et la place se juge au `corps`, un homme par défaut. PUR. */
+export function planFranchissement(scene: Scene, from: Pt, to: Pt, cat: Catalogue = catalogueDuProcessus(), corps?: CorpsQuiTombe): PlanFranchissement {
+  return analyser(scene, from, to, cat, corps).plan;
 }
 
 /** Le défaut d'auteur de la hauteur de suspension sur ce pas, s'il y en a un. PUR. */

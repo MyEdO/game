@@ -39,10 +39,9 @@ import type { PorteurDuFlow, Suite } from './pendings';
 import { EMPTY_FLOW, reecrireFlow, walkFlow, type FlowTest } from '../engine/flowCore';
 import { peutTenter, refusNePeutTenter, refusPersonneNePeutTenter } from '../engine/skills';
 import { removeEntity } from './combatPlacement';
-import { aPorteeDe, cheminsDuGroupe, exploreMovePlan, exploreSeatPlan, type ExploreMovePlan } from './monde/exploreNav';
+import { aPorteeDe, cheminsDuGroupe, corpsSolideEn, exploreMovePlan, exploreSeatPlan, type ExploreMovePlan } from './monde/exploreNav';
 import { ficheExigeeDuPnjDeScene, nomDEntite } from './monde/sceneNpc';
 import { nomDe } from '../engine/nom';
-import { entityBlockedAt } from './monde/sceneRules';
 import { presetDuNarratif } from './monde/resolveursDuNarratif';
 import { enEmbuscade, entiteConnue } from './visionDuGroupe';
 import { TIME_COST } from '../engine/timeCost';
@@ -354,9 +353,9 @@ export function intentionDuClicDExploration(s: JeuDExploration, tuile: Pt, entit
     if (aPorteeDe(s.scene, s.partyPos, ent)) return { kind: 'refus', raison: { motif: 'figurantMuet', qui: nomDe(ficheExigeeDuPnjDeScene(s, ent)) } };
     return marcherOu(sansChemin);
   }
-  // DÉCOR qui OCCUPE sa case (`entityBlockedAt`, la règle d'`isWalkable`) : on s'en approche, sinon on le dit. Un décor
+  // DÉCOR qui OCCUPE sa case (`corpsSolideEn`) : on s'en approche, sinon on le dit. Un décor
   // PASSABLE se clique comme le sol.
-  if (ent?.kind === 'prop' && entityBlockedAt(sc, ent.pos.x, ent.pos.y, ent.z ?? 0, cat)) {
+  if (ent?.kind === 'prop' && corpsSolideEn(sc, { ...ent.pos, z: ent.z }, cat)) {
     return marcherOu({ kind: 'refus', raison: { motif: 'propInerte', objet: nomAuJoueur(nomDEntite(ent, presetDe, cat)) } });
   }
   return marcherOu(sansChemin);

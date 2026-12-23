@@ -36,16 +36,18 @@ import {
   reachable,
   flyReachable,
   distancesDeMarcheVers,
+  approcheUtile,
+  distancesDeTirVers,
   manhattan,
-  pointDeCase,
+  placesAPortee,
   Pt,
   tileKey,
   tileFromKey,
   type DistancesDeMarche,
   type MoveEnv,
 } from './path';
-import { chebyshev } from '../../engine/grid';
-import { corpsDe, footprintChebyshev, footprintN, distanceDeContact } from './footprint';
+import { distanceEntre } from '../../engine/grid';
+import { corpsDe, distanceAuSol, distanceDeContact } from './footprint';
 import { attackGeomOfList, combatGeomOfList, meleeWeaponInRangeList } from '../mount';
 import { bouclierDuBinome, surnombreDeLAttaque } from '../combat/surnombre';
 import { cibleDegagee, couvertDuTir, makeLosMemo, pointVise, type LosMemo } from './lineOfSight';
@@ -388,8 +390,8 @@ function classerLaDoctrine(enemy: Combatant, heroes: Combatant[]): DoctrineDeLaS
  * - fragilité : (1 + (PBmax − PBcourant)/PBmax) → un héros entamé est ~2× plus « intéressant » (on
  *   sécurise l'élimination, LDB tactique). PUR. NaN-garde sur les dégâts (Caractéristiques absentes).
  */
-function targetThreat(resolveTrapping: TrappingResolver, enemy: Combatant, hero: Combatant, mpt: number): number {
-  const dist = chebyshev(enemy.pos!, hero.pos!);
+function targetThreat(resolveTrapping: TrappingResolver, enemy: Combatant, hero: Combatant, scene: Scene): number {
+  const mpt = sceneMetresPerTile(scene), dist = distanceEntre(echelleDe(scene), enemy.pos!, hero.pos!);
   const reachability = 1 / (1 + 0.15 * dist); // 1 au contact, décroissance douce
   const maxW = Math.max(1, hero.wounds.max);
   const fragility = 1 + Math.max(0, maxW - hero.wounds.current) / maxW; // 1 (intact) → 2 (presque mort)
@@ -414,11 +416,12 @@ const couvertureDeLaZdE = (forme: FormeDeZdE, origine: Pt, visee: Pt): ((p: Pt) 
  * Meilleure VISÉE d'un sort de ZONE (ZdE, LDB 47 l.28) couvrant le plus de héros : on essaie chaque
  * case occupée par un héros comme visée candidate (déterministe, suffisant pour « un paquet » ; une ligne y prend sa
  * direction) et on compte les héros dans les cases de la ZdE (`casesDeLaZdE`, comme `castCommitZone`). Une visée
- * VALIDE doit respecter la portée de la visée (`porteeDeLaVisee`, Chebyshev depuis le lanceur) et la Ligne de Vue
+ * VALIDE doit respecter la portée de la visée (`porteeDeLaVisee`, `distanceEntre` depuis le lanceur) et la Ligne de Vue
  * (LDB 46 l.121). Renvoie la visée couvrant le plus de héros (≥2) ou null. Tie-break déterministe : couverture ↓,
  * puis coordonnées ↑.
  */
 function bestAreaCenter(
+  scene: Scene,
   enemyPos: Pt,
   heroes: Combatant[],
   forme: FormeDeZdE,
@@ -428,7 +431,7 @@ function bestAreaCenter(
   let best: { center: Pt; covered: number } | null = null;
   for (const h of heroes) {
     const center = h.pos!;
-    if (range != null && chebyshev(enemyPos, center) > range) continue;
+    if (range != null && distanceEntre(echelleDe(scene), enemyPos, center) > range) continue;
     if (!losAt(center)) continue;
     const couvre = couvertureDeLaZdE(forme, enemyPos, center);
     const covered = heroes.filter((o) => couvre(o.pos!)).length;
@@ -566,7 +569,7 @@ export function frappeEsperee(input: EnemyTurnInput, action: EnemyAction, depuis
   const arme = attaquant.weapons.find((w) => (action.weaponUid ? w.uid === action.weaponUid : w.type === type)) ?? (type === 'melee' ? attaquant.weapons[0] : undefined);
   if (!cible?.pos || !attaquant.pos || !arme) return 0;
   const ctx = { combattants: combattantsDeLaDecision(input), scene: input.scene, resolveTrapping: input.resolveTrapping ?? findTrappingById };
-  const tir = type === 'distance' ? { dist: footprintChebyshev(attaquant.pos, footprintN(attaquant), cible.pos, footprintN(cible)) } : undefined;
+  const tir = type === 'distance' ? { dist: distanceAuSol(input.scene, corpsDe(attaquant)!, corpsDe(cible)!, input.catalogue) } : undefined;
   return degatsDeLaFrappe(ctx, attaquant, cible, arme, tir);
 }
 
@@ -580,22 +583,22 @@ function permisSousPriereImposee(a: EnemyAction, spells: readonly CastableSpell[
   return !!sp && castInfoIsPrayer(sp.data);
 }
 
-function pousseeVersStructure(scene: Scene, chef: Combatant, cible: Combatant, arme: Weapon, poussee: NonNullable<NonNullable<EnemyTurnInput['meleeDeStructure']>['poussee']>) {
+function pousseeVersStructure(scene: Scene, chef: Combatant, cible: Combatant, arme: Weapon, poussee: NonNullable<NonNullable<EnemyTurnInput['meleeDeStructure']>['poussee']>, cat?: Catalogue) {
   const coque = poussee.coque;
   if (!coque.pos || !chef.pos) return null;
   const origin = coque.pos;
   const allonge = reachTiles(arme, echelleDe(scene));
-  const distance = distanceDeContact(scene, coque, cible);
+  const distance = distanceDeContact(scene, coque, cible, cat);
   if (distance <= allonge) return null;
 
   let meilleure: { to: Pt; reste: number; cout: number; ecart: number } | null = null;
   for (const [cle, cout] of poussee.arrivees) {
     const to = tileFromKey(cle);
     const pos = positionPosee(scene, { x: origin.x + to.x - chef.pos.x, y: origin.y + to.y - chef.pos.y, z: origin.z });
-    const apres = distanceDeContact(scene, { ...coque, pos }, cible);
+    const apres = distanceDeContact(scene, { ...coque, pos }, cible, cat);
     if (apres >= distance) continue;
     const reste = Math.max(0, apres - allonge);
-    const ecart = manhattan(to, chef.pos);
+    const ecart = manhattan(to, chef.pos, echelleDe(scene));
     if (!meilleure || reste < meilleure.reste
       || (reste === meilleure.reste && (cout < meilleure.cout || (cout === meilleure.cout && ecart < meilleure.ecart)))) {
       meilleure = { to, reste, cout, ecart };
@@ -645,8 +648,7 @@ export function chooseEnemyAction(input: EnemyTurnInput): EnemyAction {
   const priereImposee = prayerForActionBy(enemy) !== null;
   if (hasCondition(enemy, 'en-flammes', cat) && !isFrenzied(enemy) && !priereImposee && !degatsDeLEtatIgnores(enemy.traits, 'en-flammes')) return forced({ kind: 'liberation', state: 'en-flammes' });
   const pos = enemy.pos!;
-  // Portée de mêlée = Allonge de l'arme (RAW-3, LDB 62 l.163/164) ; 1 case par défaut. Diagonale incluse
-  // (Chebyshev). Source unique partagée avec le héros et la résolution → symétrie héros/ennemi.
+  // Portée de mêlée = Allonge de l'arme (RAW-3, LDB 62 l.163/164) ; 1 case par défaut. Source unique partagée avec le héros et la résolution → symétrie héros/ennemi.
   const mpt = sceneMetresPerTile(scene); // LDB 15 l.12
   const mr = meleeReachTiles(enemy.weapons, echelleDe(scene));
   const memo = input.memoDeLaDecision ?? nouveauMemoDeLaDecision();
@@ -657,13 +659,13 @@ export function chooseEnemyAction(input: EnemyTurnInput): EnemyAction {
     const k = `${cleCase(a)}|${h.id}`;
     const vu = memo.contacts.get(k);
     if (vu !== undefined) return vu;
-    const v = distanceDeContact(scene, { ...corps, pos: positionPosee(scene, a) }, h) <= mr;
+    const v = distanceDeContact(scene, { ...corps, pos: positionPosee(scene, a) }, h, cat) <= mr;
     memo.contacts.set(k, v);
     return v;
   };
   // Au CONTACT par empreinte (LDB 15 l.12) : un grand ennemi touche depuis n'importe quelle de ses tuiles.
   // `distanceDeContact` plie empreinte ET Δhauteur à l'échelle de la scène → s'aligne sur la grille d'engagement de la résolution.
-  const inMelee = (h: Combatant) => distanceDeContact(scene, corps, h) <= mr;
+  const inMelee = (h: Combatant) => distanceDeContact(scene, corps, h, cat) <= mr;
 
   // Possède-t-il un sort OFFENSIF jouable (data-driven : Projectile ou op de dégât/contrôle hostile) ? Si
   // oui, il LANCE plutôt que de tirer (parité avec l'ancien `offensiveSpell == null` du gate de tir).
@@ -695,7 +697,7 @@ export function chooseEnemyAction(input: EnemyTurnInput): EnemyAction {
   // PORTÉE (parité avec le gate pré-clic du héros) : un tireur ne vise pas au-delà de la bande
   // Extrême (Portée ×3 — rangeBandId null), un lanceur pas au-delà de la portée du sort.
   // Sans portée chiffrée (arme sans `range`, sort spécial) : pas de gate (stubs/exotiques).
-  const fpDist = (h: Combatant) => footprintChebyshev(pos, footprintN(corps), h.pos!, footprintN(h));
+  const fpDist = (h: Combatant) => distanceAuSol(scene, { pos, size: corps.size, footprint: corps.footprint }, corpsDe(h)!, cat);
   // Distance `d` dans une bande de portée de l'arme `w` (sans portée chiffrée : pas de gate). LDB 62 l.101 ; CRB 086 l.198
   const dansUneBandeDe = (w: Weapon, d: number): boolean => {
     const portee = porteeDeTir(resolveTrapping, enemy, w, cat);
@@ -717,7 +719,7 @@ export function chooseEnemyAction(input: EnemyTurnInput): EnemyAction {
   const canCast = !frenzied && spells.some((sp) => !sp.active && sp.landProb > 0 && spellIsOffensive(sp.data, input.catalogue) && (
     sp.shape === 'single' ? shootableHeroes.some((h) => sp.range == null || fpDist(h) <= sp.range)
       : sp.shape === 'self' ? false
-        : !!bestAreaCenter(pos, shootableHeroes, sp.shape.area, sp.range, losAt)));
+        : !!bestAreaCenter(scene, pos, shootableHeroes, sp.shape.area, sp.range, losAt)));
   // Portée OFFENSIVE de référence (max des portées des sorts offensifs non-soi) → portée préférée du kiting.
   let castRange: number | null = 0;
   for (const sp of spells) {
@@ -747,11 +749,11 @@ export function chooseEnemyAction(input: EnemyTurnInput): EnemyAction {
       .filter((arme) => arme.type === 'melee' && !structureImmune(arme, cible));
     const combattants = meleeDeStructure?.combattants ?? [];
     const attaque = !priereImposee && !input.sansAction
-      ? meleeWeaponInRangeList(scene, combattants, enemy, cible, armes) : undefined;
+      ? meleeWeaponInRangeList(scene, combattants, enemy, cible, armes, cat) : undefined;
     const armeServie = posteUid ? armes.find((arme) => arme.uid === posteUid) : undefined;
     const poussee = meleeDeStructure?.poussee;
     const vers = !attaque && armeServie && poussee && input.movement > 0
-      ? pousseeVersStructure(scene, enemy, combatGeomOfList(combattants, cible), armeServie, poussee) : null;
+      ? pousseeVersStructure(scene, enemy, combatGeomOfList(combattants, cible), armeServie, poussee, cat) : null;
     return {
       cible, attaque,
       approche: armes.find((arme) => !posteUid || arme.uid !== posteUid),
@@ -774,7 +776,7 @@ export function chooseEnemyAction(input: EnemyTurnInput): EnemyAction {
 
   // Distance qui reste à FERMER depuis une case (clé) vers `target`, celle de l'attaque que l'approche prépare : la route
   // de marche jusqu'au contact pour qui frappera en mêlée (l'instance sur plusieurs tours de `bestAdjacentReachable`, la
-  // Charge ; vol : ligne directe, LDB 85 l.433), la distance droite pour qui tire ou lance. `null` : aucune route vers
+  // Charge ; vol : ligne directe, LDB 85 l.433), la distance de tir pour qui tire ou lance (`distancesDeTirVers`). `null` : aucune route vers
   // le contact. Une passe par cible et par décision (`distancesDeMarcheVers`).
   const aFermer = memo.approches;
   const distanceAFermer = (target: Combatant): ((k: string) => number | undefined) | null => {
@@ -782,17 +784,11 @@ export function chooseEnemyAction(input: EnemyTurnInput): EnemyAction {
     if (vue !== undefined) return vue;
     const t = target.pos!;
     let mesure: ((k: string) => number | undefined) | null;
-    if (isShooterOrCaster) mesure = (k) => manhattan(tileFromKey(k), t);
+    const places = (): Pt[] => placesAPortee(scene, corps, corpsDe(target)!, mr, cat).filter((a) => withinMelee(a, target));
+    if (isShooterOrCaster) mesure = flying ? (k) => manhattan(tileFromKey(k), t, echelleDe(scene)) : distancesDeTirVers(scene, t, places, envDeMarche, input.catalogue).vers;
     else {
-      const ne = footprintN(corps), nt = footprintN(target);
-      const contacts: Pt[] = [];
-      for (const { z } of scene.layers)
-        for (let y = t.y - mr - ne + 1; y <= t.y + nt - 1 + mr; y++)
-          for (let x = t.x - mr - ne + 1; x <= t.x + nt - 1 + mr; x++) {
-            const a = pointDeCase(x, y, z);
-            if (withinMelee(a, target)) contacts.push(a);
-          }
-      if (flying) mesure = contacts.length ? (k) => Math.min(...contacts.map((c) => chebyshev(tileFromKey(k), c))) : null;
+      const contacts = places();
+      if (flying) mesure = contacts.length ? (k) => Math.min(...contacts.map((c) => distanceEntre(echelleDe(scene), tileFromKey(k), c))) : null;
       else {
         const route = routeAvecFranchissements(scene, contacts, envDeMarche, input.catalogue);
         // Départ où l'empreinte ne tient pas (`walkReachableFrom`) : la marche en sort par ses voisins de pas (`reach` à 1).
@@ -830,7 +826,7 @@ export function chooseEnemyAction(input: EnemyTurnInput): EnemyAction {
     let bestD: number | null = null;
     for (const k of reach.keys()) {
       const d = closest.mesure(k);
-      if (k === hereKey || d === undefined) continue;
+      if (k === hereKey || d === undefined || !approcheUtile(echelleDe(scene), closest.reste, d)) continue;
       if (bestD == null || d < bestD) { bestD = d; to = tileFromKey(k); }
     }
     return forced(to ? { kind: 'deplacement', to, thenTargetId: closest.c.id } : { kind: 'fin' });
@@ -840,7 +836,7 @@ export function chooseEnemyAction(input: EnemyTurnInput): EnemyAction {
   // gagner une CACHETTE (case hors de vue de tout héros) prime sur la distance ; sinon, la plus éloignée.
   const fleeMove = (preferHidden = false): EnemyAction => {
     const tiles = [...reach.keys()].map(tileFromKey);
-    const distOf = (t: Pt) => Math.min(...heroes.map((h) => chebyshev(t, h.pos!)));
+    const distOf = (t: Pt) => Math.min(...heroes.map((h) => distanceEntre(echelleDe(scene), t, h.pos!)));
     const vuePar = (t: Pt): boolean => heroes.some((h) => h.pos && los.clear(h.pos, t));
     const hidden = preferHidden ? tiles.filter((t) => !vuePar(t)) : [];
     let best = pos;
@@ -938,7 +934,7 @@ export function chooseEnemyAction(input: EnemyTurnInput): EnemyAction {
   const threatOf = (target: Combatant): number => {
     const vu = memo.menaces.get(target.id);
     if (vu !== undefined) return vu;
-    const v = finite(targetThreat(resolveTrapping, enemy, target, mpt), 0);
+    const v = finite(targetThreat(resolveTrapping, enemy, target, scene), 0);
     memo.menaces.set(target.id, v);
     return v;
   };
@@ -986,7 +982,7 @@ export function chooseEnemyAction(input: EnemyTurnInput): EnemyAction {
     let total = 0;
     for (const { h, melee, ranged } of heroThreatWeapons) {
       if (!h.pos) continue;
-      const dist = chebyshev(to, h.pos);
+      const dist = distanceEntre(echelleDe(scene), to, h.pos);
       const dm = melee ? degatsSubis(`${h.id}|melee`, () => expectedDamage(h, enemy, melee, { kind: 'melee' })) : 0;
       const dr = ranged ? degatsSubis(`${h.id}|distance|${dist}`, () => expectedDamage(h, enemy, ranged, { kind: 'distance', distanceTiles: dist, metresPerTile: mpt, resolveTrapping })) : 0;
       total += Math.max(dm, dr); // le héros joue SON meilleur coup contre nous depuis cette case
@@ -1012,7 +1008,7 @@ export function chooseEnemyAction(input: EnemyTurnInput): EnemyAction {
     let meilleur = 0;
     for (const h of heroes) {
       const c = los.cover(h.pos!, from);
-      const rang = COVER_ORDER.indexOf(c.blocked ? c.cover : couvertDuTir(scene, c.cover, corpsDe(h)!, { pos: from, size: enemy.size, footprint: enemy.footprint }));
+      const rang = COVER_ORDER.indexOf(c.blocked ? c.cover : couvertDuTir(scene, c.cover, corpsDe(h)!, { pos: from, size: enemy.size, footprint: enemy.footprint }, cat));
       if (rang > meilleur) meilleur = rang;
     }
     memo.couverts.set(k, meilleur);
@@ -1039,7 +1035,7 @@ export function chooseEnemyAction(input: EnemyTurnInput): EnemyAction {
     if (coverDelta > 0) v += Weff.coverGain * coverDelta;
     // Portée préférée : un tireur/lanceur valorise une case d'où il TIRE (cible visible + à portée) sans
     // être au contact ; un combattant de mêlée valorise le contact. Réutilise les gates de portée/LdV.
-    const d = chebyshev(to, target.pos!);
+    const d = distanceEntre(echelleDe(scene), to, target.pos!);
     const seesFrom = cibleDegagee(scene, to, target, los.clear);
     if (isShooterOrCaster) {
       const inShootRange = canCast
@@ -1055,7 +1051,7 @@ export function chooseEnemyAction(input: EnemyTurnInput): EnemyAction {
     // COHÉSION légère (Lot 4, SOBRE) : malus si la case isole l'ennemi de TOUTE son escouade (aucun allié
     // à portée de soutien ≤ 3 cases) — préfère rester en formation, à utilité d'attaque égale. Si l'escouade
     // est vide, pas de cohésion (un solitaire ne « s'isole » de personne).
-    if (squad.length && !squad.some((c) => c.pos && chebyshev(to, c.pos) <= 3)) v -= Weff.cohesion;
+    if (squad.length && !squad.some((c) => c.pos && distanceEntre(echelleDe(scene), to, c.pos) <= 3)) v -= Weff.cohesion;
     return v;
   };
 
@@ -1065,14 +1061,14 @@ export function chooseEnemyAction(input: EnemyTurnInput): EnemyAction {
     const mesure = distanceAFermer(target);
     if (!mesure) return [];
     const out: Candidate[] = [];
+    const ici = mesure(hereKey);
     for (const k of reach.keys()) {
       const reste = mesure(k);
-      if (k === hereKey || reste === undefined) continue; // ne pas « bouger » sur place
+      if (k === hereKey || reste === undefined || !approcheUtile(echelleDe(scene), ici, reste)) continue; // ne pas « bouger » sur place
       const to = tileFromKey(k);
       out.push({ action: { kind: 'deplacement', to, thenTargetId: target.id }, kind: 'deplacement', utility: atk + positionValue(to, target) - Weff.approachDist * reste, targetId: target.id, coord: to });
     }
     // Le geste d'arête depuis sa case (`franchissementsDeLaScene`), dont l'arrivée rapproche la route, Mouvement couvert.
-    const ici = mesure(hereKey);
     for (const f of franchissementsDeLaScene(scene, input.catalogue)) {
       if (tileKey(f.de.x, f.de.y, f.de.z ?? 0) !== hereKey || f.mouvement > input.movement) continue;
       const reste = mesure(tileKey(f.arrivee.x, f.arrivee.y, f.arrivee.z ?? 0));
@@ -1151,7 +1147,7 @@ export function chooseEnemyAction(input: EnemyTurnInput): EnemyAction {
         let best: { center: Pt; net: number } | null = null;
         for (const cand of offensiveZde ? shootableHeroes : allies) {
           const center = cand.pos!;
-          if (sp.range != null && chebyshev(pos, center) > sp.range) continue;
+          if (sp.range != null && distanceEntre(echelleDe(scene), pos, center) > sp.range) continue;
           if (!losAt(center)) continue;
           const dansLaZone = couvertureDeLaZdE(forme, pos, center);
           let net: number;

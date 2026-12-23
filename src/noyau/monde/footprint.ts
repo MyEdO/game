@@ -293,12 +293,12 @@ export function porteeDuContact(scene: Scene | null): number {
 export const EN_DECA_M = 0.01;
 
 /** Au déplacement libre, le point où un corps de rayon `rayonM` prend le contact du corps `cible`, du côté de `vers` et juste
- *  en deçà de sa limite (`porteeDuContact`) ; `null` sans sol à cette place. LDB 15 l.35-37 */
-export function pointDeContact(scene: Scene, cible: CorpsEnPlace, rayonM: number, vers: Pt, cat: Catalogue): Pt | null {
+ *  en deçà de sa `portee` (`porteeDuContact`) ; `null` sans sol à cette place. LDB 15 l.35-37 */
+export function pointDeContact(scene: Scene, cible: CorpsEnPlace, rayonM: number, vers: Pt, cat: Catalogue, portee = porteeDuContact(scene)): Pt | null {
   const mpt = sceneMetresPerTile(scene), espace = espaceDeLaScene(scene, cat), cote = espace.coteDe(cible.p);
   const l = Math.hypot(vers.x - cible.p.x, vers.y - cible.p.y);
   if (cote === null || !l) return null;
-  const d = porteeDuContact(scene) + porteeEnCases(rayonM + cible.rayonM - 2 * rayonDuCorps({}, mpt, cat), echelleDe(scene)) - porteeEnCases(EN_DECA_M, echelleDe(scene));
+  const d = portee + porteeEnCases(rayonM + cible.rayonM - 2 * rayonDuCorps({}, mpt, cat), echelleDe(scene)) - porteeEnCases(EN_DECA_M, echelleDe(scene));
   const p = { x: cible.p.x + d * (vers.x - cible.p.x) / l, y: cible.p.y + d * (vers.y - cible.p.y) / l }, sol = espace.pour(rayonM).sol(p, cote);
   return sol === null ? null : { ...p, z: espace.pointA(p, sol).z };
 }

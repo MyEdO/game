@@ -7,6 +7,7 @@ import { campOf } from '../../engine/relations';
 import type { BattleState } from '../etat';
 import type { Combatant, EffectSource } from '../../engine/types';
 import { DIR8_DELTA, secteurDe, type Dir8 } from '../../geometry/dir8';
+import { croisement } from '../../geometry/contour';
 import { Scene, isWalkable, rectJouable } from './scene';
 import { Pt, MoveEnv, tileKey, tileFromKey, pointDeCase, climbTraverseFor, walkComponentsFrom, walkComponentAt } from './path';
 import { auContact, debordDuCorps, EN_DECA_M, footprintTiles, footprintN, occupiesTile, porteParLaScene, rayonDeLEntite, rayonDuCorps } from './footprint';
@@ -330,8 +331,22 @@ export function formationDeCombat(scene: Scene, groupe: Pt, effectif: number | r
   return out;
 }
 
+/** Le point `p` est-il sur une case du rectangle `r` ? */
 export function inRect(p: Pt, r: { x: number; y: number; w: number; h: number }): boolean {
-  return p.x >= r.x && p.x < r.x + r.w && p.y >= r.y && p.y < r.y + r.h;
+  return p.x >= r.x - 0.5 && p.x < r.x + r.w - 0.5 && p.y >= r.y - 0.5 && p.y < r.y + r.h - 0.5;
+}
+
+/** Le pas droit de `de` à `p` met-il un corps dans la zone `rect`, à son étage : il s'y pose, ou, au déplacement libre,
+ *  il la traverse depuis le dehors ? */
+export function entreDansLaZone(scene: Scene, rect: { x: number; y: number; z?: number; w: number; h: number }, p: Pt, de: Pt = p, cat: Catalogue = catalogueDuProcessus()): boolean {
+  const auNiveau = (q: Pt) => memeNiveau(scene, { x: q.x, y: q.y, z: rect.z ?? 0 }, q, cat);
+  if (inRect(p, rect)) return auNiveau(p);
+  if (scene.deplacement !== 'libre' || (inRect(de, rect) && auNiveau(de))) return false;
+  const coins = [[0, 0], [rect.w, 0], [rect.w, rect.h], [0, rect.h]].map(([dx, dy]) => ({ x: rect.x + dx - 0.5, y: rect.y + dy - 0.5 }));
+  return coins.some((c, i) => {
+    const t = croisement(de, p, c, coins[(i + 1) % 4]);
+    return t !== undefined && auNiveau({ x: de.x + (p.x - de.x) * t, y: de.y + (p.y - de.y) * t, z: (de.z ?? 0) + ((p.z ?? 0) - (de.z ?? 0)) * t });
+  });
 }
 
 /**

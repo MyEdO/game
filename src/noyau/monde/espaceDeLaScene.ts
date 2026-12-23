@@ -31,7 +31,8 @@ import { EYE_H, RAYON_DE_L_OEIL_M } from './relief';
 import type { CheminsDepuis, Pt } from './path';
 import { reperesDuReleve } from './reperesDuReleve';
 import { heightAt, porteBatieOuverte, type Scene } from './scene';
-import { memoByRef, memoByRefDeps } from './sceneMemo';
+import { memoByRefDeps } from './sceneMemo';
+import { aUnCorpsSolide } from './sceneRules';
 import { contourAuRez, contoursDesDecors, FROLEMENT_DE_LA_VIS_M, type HorsDuTrajet, passagesDuCorps, toucheLeBati } from './volume/partsDesCases';
 
 type Point = { x: number; y: number };
@@ -54,10 +55,12 @@ const FINESSE_D_UN_ARRET = 1e-4;
 /** La part de montée d'un point de volée ne touche ni l'un ni l'autre de ses étages. */
 const SUR_LA_VOLEE = 1e-6;
 
-const decorsDe = memoByRef((entites: Scene['entities']) => entites.filter((e) => e.kind === 'prop'));
+const decorsRetenus = memoByRefDeps<Scene['entities'], Scene['entities']>();
+/** Les décors à corps solide de `scene`. */
+const decorsDe = (scene: Scene, cat: Catalogue) => decorsRetenus(scene.entities, [cat], () => scene.entities.filter((e) => e.kind === 'prop' && aUnCorpsSolide(scene, e, cat)));
 /** Ce dont le bâti et la marche d'une scène dépendent, par identité. */
 const appuis = (scene: Scene, cat: Catalogue): readonly unknown[] => [
-  scene.batiments, scene.quais, scene.pontons, scene.fleuve, scene.layers, scene.origineDuReleve?.x, scene.origineDuReleve?.z, scene.metresPerTile, cat, ...decorsDe(scene.entities),
+  scene.batiments, scene.quais, scene.pontons, scene.fleuve, scene.layers, scene.origineDuReleve?.x, scene.origineDuReleve?.z, scene.metresPerTile, cat, ...decorsDe(scene, cat),
 ];
 const batis = memoByRefDeps<object, BatiDeLaScene>(), socles = memoByRefDeps<object, Socle>();
 const cleDe = (scene: Scene): object => scene.emprises ?? scene.layers;
@@ -138,7 +141,7 @@ function socleDeLaScene(scene: Scene, cat: Catalogue) {
     if (p.x < bornes.x0 || p.y < bornes.y0 || p.x > bornes.x1 || p.y > bornes.y1) return null;
     const ouvrage = ouvrageSous(p);
     if (ouvrage ? POURTOUR.some(({ x, y }) => { const q = { x: p.x + rayonM * x, y: p.y + rayonM * y }; return dansLeLit(q, 0) && !ouvrageSous(q); }) : dansLeLit(p, rayonM)) return null;
-    const c = enScene(p), sol = ouvrage?.hauteur ?? heightAt(scene, Math.round(c.x), Math.round(c.y));
+    const c = enScene(p), sol = ouvrage?.hauteur ?? (relief ? heightAt(scene, Math.round(c.x), Math.round(c.y)) : 0);
     return depuis === undefined || Math.abs(sol - depuis) <= FRANCHISSEMENT_MAX_M ? sol : null;
   }
 
@@ -380,7 +383,7 @@ function marcheDe({ bati, reperes: { enScene, enReleve }, accidente, dehors, com
   }
   /** Les plus courts chemins de `depart`, à l'écart des `corps` et dans le `budget` (m au sol). */
   function cheminsDepuis(depart: Pt, { corps = [], budget }: { corps?: readonly CorpsEnPlace[]; budget?: number } = {}): CheminsLibres {
-    const pied = piedDe(depart), recherche = pied && chemins().cheminsDepuis(pied, { corps: corpsPoses(corps), budget });
+    const pied = piedDe(depart), recherche = pied && chemins().cheminsDepuis([pied], { corps: corpsPoses(corps), budget });
     function* chercher(but: Pt): Generator<void, CheminLibre | null> {
       const arrivee = piedDe(but);
       if (!recherche || !arrivee || !debout(arrivee)) return null;
@@ -398,8 +401,13 @@ function marcheDe({ bati, reperes: { enScene, enReleve }, accidente, dehors, com
       portee: () => recherche?.portee().map(({ pied: p, cout, de }) => ({ p: pointAu(p), cout, ...(de && { de: pointAu(de) }) })) ?? [],
     };
   }
+  /** Les mètres au sol du plus proche des `buts` à un point, à l'écart des `corps` ; `null` s'il n'y en a pas de chemin. */
+  function metresVers(buts: readonly Pt[], corps: readonly CorpsEnPlace[] = []): (p: Pt) => number | null {
+    const recherche = chemins().cheminsDepuis(buts.flatMap((b) => piedDe(b) ?? []), { corps: corpsPoses(corps) });
+    return (p) => { const pied = piedDe(p); return pied && debout(pied) ? recherche.coutVers(pied) : null; };
+  }
   return {
-    trajet, tient, glisser, tomber, cheminsDepuis,
+    trajet, tient, glisser, tomber, cheminsDepuis, metresVers,
     /** La cote où se pose en `p` un pied quitté à la cote `y`. */
     sol: (p: Point, y: number) => libre.sol(enReleve(p), y),
     /** Le pas de `de`, quitté à la cote `y`, à `vers`, ramené dans l'axe de la volée qu'il suit ; `null` arrêté. */

@@ -22,7 +22,7 @@ import { t, type MsgKey } from '../i18n';
 import { escaladeDuPas, heightAt, edgeOf, isWalkable, type Scene, type WallSide } from './monde/scene';
 import { memoByRef, memoByRefDeps } from './monde/sceneMemo';
 import { aretesA, cleArete } from './monde/wallIndex';
-import { mouvementDeLEnjambee, mouvementDEscalade, planFranchissement } from './fallMove';
+import { mouvementDeLEnjambee, mouvementDEscalade, planFranchissement, type CorpsQuiTombe } from './fallMove';
 import { echelleDe } from '../geometry/grid';
 import { DIR8_DELTA, DIR8_ORDER } from '../geometry/dir8';
 import { portalsForParty, type RoomPortal } from './monde/roomPortals';
@@ -83,6 +83,8 @@ export interface ContexteAretes {
   /** Case du mobile qui joue les gestes (groupe hors combat, mobile du tour en combat), `null` sans mobile — le MÊME
    *  porteur pour toutes les capacités. */
   controleur: Pt | null;
+  /** Le corps de ce mobile, un homme par défaut. */
+  corps?: CorpsQuiTombe;
   activeZ: number;
 }
 
@@ -160,10 +162,10 @@ interface Denivele {
 }
 
 /** Au déplacement libre, la chute que chacun des huit caps offre du bord le plus proche, à une unité au plus. LDB 15 l.82 */
-const chutesEnLibre = (scene: Scene, de: Pt & { z: number }): Denivele[] => DIR8_ORDER.flatMap((cap) => {
+const chutesEnLibre = (scene: Scene, de: Pt & { z: number }, corps?: CorpsQuiTombe): Denivele[] => DIR8_ORDER.flatMap((cap) => {
   const { gx, gy } = DIR8_DELTA[cap], l = Math.hypot(gx, gy);
   for (const d of [0.25, 0.5, 0.75, 1]) {
-    const vers = { x: de.x + gx * d / l, y: de.y + gy * d / l, z: de.z }, plan = planFranchissement(scene, de, vers);
+    const vers = { x: de.x + gx * d / l, y: de.y + gy * d / l, z: de.z }, plan = planFranchissement(scene, de, vers, undefined, corps);
     if (plan.kind === 'fall') return [{ arete: { cle: `${de.x},${de.y},${de.z}|${cap}`, x: de.x, y: de.y, side: 'N', z: de.z, capacite: 'chute', ancrage: de, vers }, libelle: 'arete.sauterEnBas', vars: { m: Math.round(plan.metres) } }];
     if (plan.kind === 'none' && plan.raison === 'muree') return [];
   }
@@ -176,8 +178,8 @@ const chutesEnLibre = (scene: Scene, de: Pt & { z: number }): Denivele[] => DIR8
  * `enjamber` (arête franchissable de plain-pied) une ENJAMBÉE, et le pas qui s'escalade (`escaladeDuPas`) une ESCALADE,
  * le texte disant le sens du dénivelé jusqu'à son arrivée. Au déplacement libre, ses seules chutes (`chutesEnLibre`).
  */
-function denivelesDuMobile(scene: Scene, x: number, y: number, z: number): Denivele[] {
-  if (scene.deplacement === 'libre') return chutesEnLibre(scene, { x, y, z });
+function denivelesDuMobile(scene: Scene, x: number, y: number, z: number, corps?: CorpsQuiTombe): Denivele[] {
+  if (scene.deplacement === 'libre') return chutesEnLibre(scene, { x, y, z }, corps);
   const offre = (e: { x: number; y: number; side: WallSide }, capacite: CapaciteArete, libelle: MsgKey, vars?: Record<string, number>): Denivele => ({
     arete: { cle: cleArete(e.x, e.y, e.side, z), x: e.x, y: e.y, side: e.side, z, capacite, ancrage: { x, y, z } },
     libelle,
@@ -198,13 +200,13 @@ function denivelesDuMobile(scene: Scene, x: number, y: number, z: number): Deniv
 
 const denivelesParCase = memoByRef((_scene: Scene) => new Map<string, readonly Denivele[]>());
 
-/** Les dénivelés du mobile posé en (x, y, z) (`denivelesDuMobile`) : ils ne tiennent qu'à la scène et à sa case, et
- *  se calculent une fois par scène et par case. */
-function denivelesDe(scene: Scene, x: number, y: number, z: number): readonly Denivele[] {
+/** Les dénivelés du mobile posé en (x, y, z) (`denivelesDuMobile`) : ils ne tiennent qu'à la scène, à sa case et à son
+ *  `corps`, et se calculent une fois pour chacun. */
+function denivelesDe(scene: Scene, x: number, y: number, z: number, corps?: CorpsQuiTombe): readonly Denivele[] {
   const parCase = denivelesParCase(scene);
-  const k = `${x},${y},${z}`;
+  const k = `${x},${y},${z}|${corps?.size ?? ''}|${corps?.footprint ?? ''}`;
   let deniveles = parCase.get(k);
-  if (!deniveles) parCase.set(k, (deniveles = denivelesDuMobile(scene, x, y, z)));
+  if (!deniveles) parCase.set(k, (deniveles = denivelesDuMobile(scene, x, y, z, corps)));
   return deniveles;
 }
 
@@ -255,10 +257,10 @@ export function franchissementsDeLaScene(scene: Scene, cat: Catalogue = catalogu
 
 /** DÉNIVELÉS de capacité `capacite` : ceux du contrôleur posé sur la couche active (`denivelesDe`) dont une des
  *  deux cases est éclaircie. */
-const deniveles = (capacite: CapaciteArete) => ({ scene, visible, controleur, activeZ }: ContexteAretes): AreteUtilisable[] =>
+const deniveles = (capacite: CapaciteArete) => ({ scene, visible, controleur, corps, activeZ }: ContexteAretes): AreteUtilisable[] =>
   !controleur || (controleur.z ?? 0) !== activeZ
     ? []
-    : denivelesDe(scene, controleur.x, controleur.y, activeZ)
+    : denivelesDe(scene, controleur.x, controleur.y, activeZ, corps)
       .filter(({ arete }) => arete.capacite === capacite && (!!arete.vers || vue(visible, ...cotes(arete.x, arete.y, arete.side), activeZ)))
       .map(({ arete, libelle, vars }) => ({ ...arete, ancrage: { ...arete.ancrage }, libelle: t(libelle, vars) }));
 
@@ -292,9 +294,9 @@ export function aretesUtilisables(ctx: ContexteAretes, capacites: readonly Capac
 
 /** Les gestes déplaçants de l'arête que franchit le pas `de` → `vers` (case cardinale d'en face), tels que le dériveur
  *  les rend au mobile posé en `de`, à sa couche, sans brouillard, dans l'ordre de priorité ; vide sans arête qui en
- *  offre. Au déplacement libre, la chute d'un bord vers n'importe quel point (`planFranchissement`). */
-export function capacitesDuPas(scene: Scene, de: Pt, vers: Pt): GesteDeplacant[] {
-  if (scene.deplacement === 'libre') return planFranchissement(scene, de, vers).kind === 'fall' ? ['chute'] : [];
+ *  offre. Au déplacement libre, la chute de ce `corps` d'un bord vers n'importe quel point (`planFranchissement`). */
+export function capacitesDuPas(scene: Scene, de: Pt, vers: Pt, corps?: CorpsQuiTombe): GesteDeplacant[] {
+  if (scene.deplacement === 'libre') return planFranchissement(scene, de, vers, undefined, corps).kind === 'fall' ? ['chute'] : [];
   const z = de.z ?? 0;
   const ctx: ContexteAretes = { scene, visible: new Set([`${de.x},${de.y},${z}`]), controleur: { ...de, z }, activeZ: z };
   const borde = (p: Pt, q: Pt) => p.x === de.x && p.y === de.y && q.x === vers.x && q.y === vers.y;

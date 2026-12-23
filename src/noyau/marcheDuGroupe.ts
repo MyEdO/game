@@ -31,8 +31,8 @@ export const pasDuGroupe = (s: Pick<Jeu, 'scene' | 'partyPos'> & Partial<Catalog
   !!s.scene && dUnPas(s.scene, s.partyPos, pt, catalogueDu(s));
 
 /** POSE le groupe sur `pt`, sans garde de contiguïté : le pas validé (`deplacerLeGroupe`), le saut, l'escalade, la chute et
- *  les téléports d'outil. `false` : la case ne reçoit pas le groupe (`groupePosable`). */
-export function poserLeGroupe(get: Get, set: Set, pt: Pt): boolean {
+ *  les téléports d'outil. `marche` : il y va droit depuis sa place. `false` : la case ne reçoit pas le groupe (`groupePosable`). */
+export function poserLeGroupe(get: Get, set: Set, pt: Pt, marche = false): boolean {
   const { scene, mode, partyPos, catalogue } = get();
   if (!scene || mode !== 'exploration' || !groupePosable(scene, pt, catalogue)) return false;
   const from = partyPos; // case quittée → oriente le meneur le long du pas
@@ -46,7 +46,7 @@ export function poserLeGroupe(get: Get, set: Set, pt: Pt): boolean {
   // touche pas au regard ; `facingToward` y rendrait son défaut sud et claquerait la vue.
   if (from.x !== pt.x || from.y !== pt.y) set((s) => ({ facing: poserCapDuGroupe(s.facing, facingToward(from, pt, echelleDe(scene))) }));
   bus.emit(EVT.SCENE_DIRTY);
-  checkTriggers(get, set);
+  checkTriggers(get, set, marche ? from : undefined);
   // Déplacement-puis-interaction : l'interaction s'ouvre à la case D'ARRIVÉE du plan qui l'a
   // armée (`pendingInteract.at`), jamais à une adjacence croisée en chemin — le chemin vers l'abord
   // d'une place passe par des cases voisines du meuble qui ne SONT pas cet abord.
@@ -161,7 +161,7 @@ export function creerActionsDeMarche(get: Get, set: Set) {
         const etage = pasAutour(etat.scene, etat.partyPos, etat.catalogue).find((n) => n.x === pt.x && n.y === pt.y);
         return void refuserGeste(get, set, etage ? { motif: 'autreEtage', etage: etage.z ?? 0 } : { motif: 'horsDePas' });
       }
-      poserLeGroupe(get, set, pt);
+      poserLeGroupe(get, set, pt, true);
     },
     affecterAuRang: (heroId, rang) => {
       const etat = get();

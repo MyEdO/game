@@ -81,6 +81,9 @@ function entitesSous(sc: Scene, p: Pt, cat: Catalogue): { entites: readonly Scen
   return { entites, occupe: entites.some((e) => aUnCorpsSolide(sc, e, cat)) };
 }
 
+/** Un corps solide occupe-t-il `p` (`entitesSous`) ? */
+export const corpsSolideEn = (sc: Scene, p: Pt, cat: Catalogue = catalogueDuProcessus()): boolean => entitesSous(sc, p, cat).occupe;
+
 /** Case d'ARRIVÉE qu'un clic/survol sur `tile` enverrait au groupe en EXPLORATION — SOURCE UNIQUE
  *  partagée par l'aperçu de chemin (IsoStage `explorePath`) et le clic (`performClick`), pour qu'ils
  *  ne divergent jamais (la divergence = le bug « le chemin ne s'affiche pas au survol d'un objet »).
