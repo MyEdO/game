@@ -521,6 +521,8 @@ interface Candidate {
   targetId: string;
   /** coordonnées de destination/centre (départage) — null si l'action n'en a pas. */
   coord: Pt | null;
+  /** Le Mouvement qu'un pas d'approche dépense (départage) : à route restante égale, le plus court. */
+  mouvement?: number;
 }
 
 // Paliers d'action (cascade historique, du plus prioritaire au moins). Au Lot 3 ils ne servent plus de
@@ -544,7 +546,7 @@ const SANS_L_ACTION: ReadonlySet<keyof typeof TIER> = new Set(['deplacement', 's
 /**
  * argmax déterministe (Lot 3) : meilleur candidat par UTILITÉ décroissante. Tie-break STABLE à utilité
  * égale (départage lexicographique) : palier d'action (cascade historique) ↑, puis id de cible ↑, puis
- * coordonnées (x,y) ↑, puis index d'énumération (ultime garde-fou). Les égalités d'utilité sont gérées
+ * Mouvement dépensé ↑, puis coordonnées (x,y) ↑, puis index d'énumération (ultime garde-fou). Les égalités d'utilité sont gérées
  * proprement par cette chaîne — déterministe, sans dé.
  */
 function argmax(cands: Candidate[]): Candidate | null {
@@ -559,6 +561,7 @@ function argmax(cands: Candidate[]): Candidate | null {
     if (Math.abs(du) > 1e-9) better = du > 0;
     else if (TIER[c.kind] !== TIER[best.kind]) better = TIER[c.kind] < TIER[best.kind];
     else if (c.targetId !== best.targetId) better = c.targetId < best.targetId;
+    else if (Math.abs((c.mouvement ?? 0) - (best.mouvement ?? 0)) > 1e-9) better = (c.mouvement ?? 0) < (best.mouvement ?? 0);
     else if ((c.coord?.x ?? 0) !== (best.coord?.x ?? 0)) better = (c.coord?.x ?? 0) < (best.coord?.x ?? 0);
     else if ((c.coord?.y ?? 0) !== (best.coord?.y ?? 0)) better = (c.coord?.y ?? 0) < (best.coord?.y ?? 0);
     else better = i < bi; // parfaitement égaux → ordre d'énumération (ne survient pas en pratique)
@@ -892,26 +895,26 @@ export function decisionNotee(input: EnemyTurnInput): { action: EnemyAction; uti
    *  son pas (`approcheUtile`), chaque geste d'arête (`franchissementsDeLaScene`) qui la raccourcit, Mouvement couvert, et
    *  chaque saut ouvert qui la raccourcit plus que toute case où il marche. Un combattant de mêlée ne retient jamais une case
    *  d'où sa route s'allonge ; un tireur ou un lanceur, si (portée préférée). */
-  const pasVers = (target: Combatant, { vers: mesure }: Approche): { action: EnemyAction; arrivee: Pt; reste: number }[] => {
+  const pasVers = (target: Combatant, { vers: mesure }: Approche): { action: EnemyAction; arrivee: Pt; reste: number; mouvement: number }[] => {
     const ici = mesure(hereKey);
-    const pas: { action: EnemyAction; arrivee: Pt; reste: number }[] = [];
-    for (const k of reach.keys()) {
+    const pas: { action: EnemyAction; arrivee: Pt; reste: number; mouvement: number }[] = [];
+    for (const [k, mouvement] of reach) {
       const reste = mesure(k);
       if (k === hereKey || reste === undefined || !approcheUtile(echelleDe(scene), ici, reste) || (!isShooterOrCaster && ici !== undefined && reste > ici)) continue;
       const to = tileFromKey(k);
-      pas.push({ action: { kind: 'deplacement', to, thenTargetId: target.id }, arrivee: to, reste });
+      pas.push({ action: { kind: 'deplacement', to, thenTargetId: target.id }, arrivee: to, reste, mouvement });
     }
     for (const f of franchissementsDeLaScene(scene, input.catalogue, input.echelleDeMarche)) {
       if (tileKey(f.de.x, f.de.y, f.de.z ?? 0) !== hereKey || f.mouvement > input.movement) continue;
       const reste = mesure(tileKey(f.arrivee.x, f.arrivee.y, f.arrivee.z ?? 0));
       if (reste === undefined || (ici !== undefined && reste >= ici)) continue;
-      pas.push({ action: { kind: 'franchir', vers: f.vers, geste: f.geste, thenTargetId: target.id }, arrivee: f.arrivee, reste });
+      pas.push({ action: { kind: 'franchir', vers: f.vers, geste: f.geste, thenTargetId: target.id }, arrivee: f.arrivee, reste, mouvement: f.mouvement });
     }
     const ouverts = movement > 0 ? (input.sauts ?? []).filter(({ de, arrivee }) => tileKey(de.x, de.y, de.z ?? 0) === hereKey && input.sautOuvert?.(arrivee)) : [];
     const auMieux = ouverts.length ? Math.min(...[...reach.keys()].map((k) => mesure(k) ?? Infinity)) : 0;
-    for (const { arrivee } of ouverts) {
+    for (const { arrivee, cases } of ouverts) {
       const reste = mesure(tileKey(arrivee.x, arrivee.y, arrivee.z ?? 0));
-      if (reste !== undefined && reste < auMieux) pas.push({ action: { kind: 'saut', arrivee, thenTargetId: target.id }, arrivee, reste });
+      if (reste !== undefined && reste < auMieux) pas.push({ action: { kind: 'saut', arrivee, thenTargetId: target.id }, arrivee, reste, mouvement: cases });
     }
     return pas;
   };
@@ -1183,8 +1186,8 @@ export function decisionNotee(input: EnemyTurnInput): { action: EnemyAction; uti
     if (!approche) return [];
     const porte = approche.parLesPortes && gesteVersLaPorte(approche, target);
     if (porte) return [{ action: porte, kind: 'deplacement', utility: atk - Weff.approachDist * (approche.vers(hereKey) ?? 0), targetId: target.id, coord: porte.kind === 'deplacement' ? porte.to : pos }];
-    return pasVers(target, approche).map(({ action, arrivee, reste }) =>
-      ({ action, kind: 'deplacement', utility: atk + positionValue(arrivee, target) - Weff.approachDist * reste, targetId: target.id, coord: arrivee }));
+    return pasVers(target, approche).map(({ action, arrivee, reste, mouvement }) =>
+      ({ action, kind: 'deplacement', utility: atk + positionValue(arrivee, target) - Weff.approachDist * reste, targetId: target.id, coord: arrivee, mouvement }));
   };
 
   // --- ÉNUMÉRATION des candidats JOUABLES (Lot 3 : multi-cibles, multi-cases) ----------------

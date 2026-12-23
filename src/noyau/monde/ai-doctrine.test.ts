@@ -184,15 +184,15 @@ describe('Doctrines — les poids et le repli lus au catalogue changent le choix
     const h = mk('h', 'heros', { x: 10, y: 10 });
     const allie = mk('allie', 'ennemi', { x: 10, y: 9 });
     /** L'approche du contact, la proie au cap `cap` : par le flanc ou le dos ? */
-    const aRevers = (cap: 'NO' | 'SE') => {
+    const aRevers = (cap: 'SO' | 'SE') => {
       const a = chooseEnemyAction(input(e, [h], { combatants: [e, h, allie], facing: { h: cap } }));
       if (a.kind !== 'deplacement') throw new Error(`approche attendue, ${a.kind} rendu`);
       expect(chebyshev(a.to, h.pos!)).toBe(1);
       return isFlankOrRear(cap, facingToward(h.pos!, a.to));
     };
-    expect(aRevers('NO'), 'proie sans Engagement : son cap ne détourne pas l’approche, de face').toBe(false);
+    expect(aRevers('SO'), 'proie sans Engagement : son cap ne détourne pas l’approche, de face').toBe(false);
     engage(allie, h);
-    expect([aRevers('NO'), aRevers('SE')]).toEqual([true, true]);
+    expect([aRevers('SO'), aRevers('SE')]).toEqual([true, true]);
   });
 
   it('sans ÉVITEMENT DU DANGER, l’ennemi avance droit, là où les poids neutres contournent la case exposée', () => {
