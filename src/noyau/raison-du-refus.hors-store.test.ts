@@ -170,6 +170,7 @@ const ECHANTILLON: { [M in MotifRedige]: readonly [Omit<RefusDuMotif<M>, 'motif'
   talentManquant: [{ qui: HILDA, talent: { id: 'lire-ecrire' } }],
   bourseInsuffisante: [{ cout: { gold: 1, silver: 2, brass: 3 } }],
   rachatFerme: [{ rouvre: 1450 }],
+  intrigueTropTot: [{ a: 1450 }],
   charNeedsMentor: [{ qui: HILDA, quoi: { kind: 'caracteristique', char: 'capacite-de-combat' } }],
   progressionRefusee: [
     { qui: HILDA, quoi: { talent: { id: 'lire-ecrire' } }, raison: { motif: 'talentMax' } },

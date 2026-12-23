@@ -194,6 +194,7 @@ function trousDuRefus(r: RaisonDuRefus, cat: Catalogue): Parameters<typeof t>[1]
     }
     case 'determinationSansFenetre':
       return { etat: refLabel('etats', r.etat, undefined, cat), source: refLabel(r.source.category, { id: r.source.id }, undefined, cat) };
+    case 'intrigueTropTot': return { date: formatImperial(r.a, cat) };
     case 'bourseSousPlancher': return { plancher: formatMoney(r.plancher) };
     case 'venteAuLieuDAchat': case 'venteSansAcheteur':
       return { cargaison: refLabel('cargoes', r.cargaison, undefined, cat), jour: formatJourImperial(r.jour * MINUTES_PER_DAY, cat) };

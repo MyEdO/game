@@ -91,7 +91,7 @@ import { axesImposes, seaWeatherLabel } from '../../engine/seaWeather';
 import { shipLocationLabel } from '../../engine/shipCritical';
 import { findSeaHazard, findWhirlpool } from '../../engine/seaPerils';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
-import { coeurDeLaPartie, entreeDe, regle, type Catalogue, type EntreeDuDataset } from '../../data/schemas/catalogue/catalogue';
+import { coeurDeLaPartie, collectionDuCatalogue, entreeDe, regle, type Catalogue, type EntreeDuDataset } from '../../data/schemas/catalogue/catalogue';
 import { marqueDeLaSorte, sourcesDuCatalogue } from '../../engine/croissances';
 import { groupesLabel, qualityRefLabel, refLabel, testSkillLabel } from '../../data/schemas/catalogue/libelles';
 import { findFallTable } from '../../data/schemas/catalogue/shipCriticals';
@@ -392,6 +392,10 @@ const compagnieEcrite = (c: { id: string } | undefined): string =>
 /** La nature de contrebande `id` par son libellé au catalogue `cat`. */
 const natureEcrite = (id: string, cat: Catalogue): string => garanti(cat['contrebande.json'].natures.find((n) => n.id === id), id, 'nature de contrebande').label;
 
+/** La rangée `id` de la collection `collection` d'une méthode d'intrigue, par son libellé. */
+const nomDansLesMethodes = (collection: 'actes' | 'adhesions' | 'complexites', id: string, cat: Catalogue): string =>
+  garanti(collectionDuCatalogue('methodesDIntrigue', cat).flatMap((m): readonly { id: string; label: string }[] => m[collection]).find((x) => x.id === id), id, 'rangée de méthode d’intrigue').label;
+
 /** La faction `f` par son libellé au catalogue `cat`. */
 const factionEcrite = (f: { id: string }, cat: Catalogue): string => refLabel('factions', f, undefined, cat);
 
@@ -570,6 +574,13 @@ export function humanizeCondition(c: Condition, etats: readonly EtatDeclare[], n
       ? t(neg ? 'codex.c.gereUneEntreprise.expansee.non' : 'codex.c.gereUneEntreprise.expansee')
       : t(neg ? 'codex.c.gereUneEntreprise.non' : 'codex.c.gereUneEntreprise'))
       + (c.sorte ? t('codex.c.gereUneEntreprise.sorte', { sorte: refLabel('lieuxServices', c.sorte, undefined, cat) }) : '');
+    case 'intrigue': {
+      const precisions = ([['acte', 'actes'], ['adhesion', 'adhesions'], ['complexite', 'complexites']] as const).flatMap(([champ, collection]) => {
+        const id = c[champ]?.id;
+        return id === undefined ? [] : [t(`codex.c.intrigue.${champ}`, { nom: nomDansLesMethodes(collection, id, cat) })];
+      });
+      return t(neg ? 'codex.c.intrigue.non' : 'codex.c.intrigue') + precisions.join('');
+    }
     case 'devoirDIntermede': return t(neg ? 'codex.c.devoirDIntermede.non' : 'codex.c.devoirDIntermede');
     case 'blocus': return t(neg ? 'codex.c.blocus.non' : 'codex.c.blocus', { lieu: lieuDeLaConditionEcrit(c.lieu) });
     case 'jungle': return t(neg ? 'codex.c.jungle.non' : 'codex.c.jungle', { lieu: lieuDeLaConditionEcrit(c.lieu) });

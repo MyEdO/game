@@ -11,6 +11,7 @@ import {
   montantAffiche,
   verser,
   type Difficulty,
+  type LigneDeDR,
   type LigneDeModificateur,
   type ContexteDeTest,
   type LigneDeSource,
@@ -603,11 +604,13 @@ export interface OptionsDuGroupe {
 }
 
 /** Une voie d'un Test au choix : le Test, la Difficulté qui lui est propre pour chaque jeteur (sans elle, celle de tout le
- *  Test), les modificateurs qu'il pose sur la cible, et ses propres sources d'Avantage. CRB 040 l.5 ; CRB 032 l.114 */
+ *  Test), les modificateurs qu'il pose sur la cible, ses lignes de DR pour chaque jeteur, et ses propres sources
+ *  d'Avantage. CRB 040 l.5 ; CRB 032 l.114 ; HEPG 51 l.97-168 */
 export interface VoieDuTest {
   test: SujetDuJet;
   difficulty?: (actor: Combatant) => Difficulty;
   surLaCible?: readonly ModLine[];
+  surLeDR?: (actor: Combatant) => readonly LigneDeDR[];
   sources?: readonly LigneDeSource[];
 }
 

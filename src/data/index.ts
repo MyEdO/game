@@ -467,6 +467,8 @@ const STAKE_ENTRY_POOLS = {
   reglesOptionnelles: (id) => OPTIONAL_RULES.some((r) => r.id === id),
   // La sorte d'établissement dont l'offre porte le Test : le foyer de son enjeu. MyEdO/game#7472
   lieuxServices: (id) => lieuxServices.some((s) => s.id === id),
+  // La méthode d'intrigue dont un acte se joue : sa fiche porte ses issues. HEPG 51
+  methodesDIntrigue: (id) => methodesDIntrigue.some((m) => m.id === id),
 } satisfies Record<CategorieNommeeAPool, PoolDEntrees>;
 
 /** Le pool de la catégorie `categorie`, `undefined` quand elle n'en a pas (`categorieAPool`). */

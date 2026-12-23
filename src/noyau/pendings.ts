@@ -1771,6 +1771,7 @@ export interface CascadeStepMeta {
   [key: string]:
     | import('./embuscade').ActeDEmbuscade
     | import('./chasse').ActeDeTraque
+    | import('./intrigueFlow').ActeEnJeu
     | BladeTrapFreeze
     | boolean
     | import('./recolte').Chasse
@@ -2002,6 +2003,8 @@ export interface CascadeStepMeta {
   flowUnanime?: true;
   /** L'Effet dont l'étape `etapeDuTirage` tire une étape, celle que nomme `opsDeCle` (`engendrer.ts`). MyEdO/game#7489 */
   engendrer?: Extract<Effect, { type: 'engendrer' }>;
+  /** L'acte d'intrigue que l'étape joue (`intrigueFlow.ts`). MyEdO/game#7489 */
+  intrigue?: import('./intrigueFlow').ActeEnJeu;
   /** Coût d'Avantage d'une étape `choixDeclenche` (dépensé sur OUI si payable) — absent = gratuit. */
   coutEnAvantage?: number;
   /** Prix du OUI d'une étape `choixDeFlux` ou `choixDeclenche`, résolu à l'offre en sous de cuivre, ses objets, son fret

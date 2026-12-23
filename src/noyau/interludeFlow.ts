@@ -232,6 +232,7 @@ import {
   metierDeLOuvrage,
   bonusDesEchecs,
 } from './verdictsDInterlude';
+import { oublierLInterlude } from './intrigueFlow';
 import { resetInterruptedFavorProgress } from './favorFlow';
 import { engagerLaBataille, battlePrepEntries } from './massBattleFlow';
 import {
@@ -2266,6 +2267,7 @@ function cloreLInterlude(get: Get, set: Set): void {
   const devis = devisDeCloture({ ...get(), interlude: itl });
   const { lignes: lines, impayes } = appliquerLeDevis(get, set, devis);
   cloreLesEntreprises(get, set);
+  oublierLInterlude(set);
   // LDB 23 l.149 ; #509
   resetInterruptedFavorProgress(get, set);
   set({ interlude: null, screen: 'campaign', ...touchActors(get()) });

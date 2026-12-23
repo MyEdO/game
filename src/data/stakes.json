@@ -3965,6 +3965,20 @@
     }
   },
   {
+    "id": "intrigue",
+    "type": "stakes",
+    "label": "Intrigue",
+    "cascade": "flux",
+    "template": "Le DR final dit comment la cible reçoit l’acte : ce qu’elle en pense, ce que l’intrigant apprend, ou s’il est démasqué.",
+    "form": "descripteur",
+    "entryCategory": "methodesDIntrigue",
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 122,
+      "note": "HEPG 51 l.151-219"
+    }
+  },
+  {
     "id": "variante-de-carriere",
     "type": "stakes",
     "label": "Jet optionnel de la carrière",

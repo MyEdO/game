@@ -99,6 +99,7 @@ import {
   structuresVacantes,
 } from './croissances';
 import { faveursDuesDe } from './favor';
+import { intrigueRepond } from './intrigues';
 import { cleDuNoeud, refDeLieuDe, type RefDeLieuEcrite } from '../data/schemas/grammaire/lieu';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { porteLeMarqueur } from '../data/schemas/catalogue/marqueurs';
@@ -540,6 +541,7 @@ export function evalCondition(cond: Condition, ctx: ConditionCtx, cat: Catalogue
       const geree = ref && etablissementDe(ctx.monde.worldMap, ref);
       return !!ref && geree !== undefined && (!cond.expansee || (niveauEnVue(ctx.monde, ref.lieu, geree) ?? 0) >= 2) && (!cond.sorte || geree.kind.id === cond.sorte.id);
     }
+    case 'intrigue': return !!ctx.monde && intrigueRepond(ctx.monde.intrigues, cond, { maintenant: ctx.gameTime, contexte: ctx.monde.enInterlude ? 'interlude' : 'jeu' }, ctx.monde.cat);
     case 'devoirDIntermede': return (ctx.party ?? []).some((m) => m.id !== undefined && !m.dead && ctx.devoirs?.[m.id] === true);
     case 'blocus': {
       const lieu = lieuDeLaCondition(cond.lieu, ctx.monde);

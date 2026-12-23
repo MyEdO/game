@@ -236,6 +236,13 @@ describe('composerLeJet — au cœur 5e', () => {
     const g = candidatsDuTest({ membres: groupe, etendu: true }, { characteristic: 'force' }, { difficulty: 'intermediaire', surLeDR: () => surLeDR }, CAT_5E)!;
     expect([g.propose, ...g.propose.aidants ?? []].map((l) => l.drComptes)).toEqual([-1, -1, -1]);
   });
+
+  it('les lignes de DR d’une voie se prennent selon qui jette, meneur ou aidant (MyEdO/game#7489)', () => {
+    const DR = { a: 1, b: 2, c: 3 };
+    const surLeDR = (c: { id: string }) => [{ label: 'x' as never, dr: DR[c.id as keyof typeof DR], famille: 'circonstance' as const }];
+    const g = candidatsDuTest({ membres: groupe, etendu: true }, [{ test: { characteristic: 'force' }, surLeDR }], { difficulty: 'intermediaire' }, CAT_5E)!;
+    expect([g.propose, ...g.propose.aidants ?? []].map((l) => l.drComptes)).toEqual([1, 2, 3]);
+  });
 });
 
 /** Test ÉTENDU de l'Effet `extendedTest` : le réglage `testEtendu.participants` avant le premier Round. LDB 12 l.170-200 ; #6561 */

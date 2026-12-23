@@ -9,7 +9,7 @@ import {
   LOCALISATIONS_DE_COUP, ACTIONS, cleDuGeste, lieuDuGroupe, trajetsDepuis, libelleDeDistance,
   CADENCES_AU_CHOIX, DEFAULT_VOYAGE_ORDERS, cadenceAUnEffet, fenetreDesParticipants, fenetreDIncantation, fenetreDuJeu, tenueDuLieu,
   type ConsequenceEnVue, type TenantEnVue, type GesteDExploration, type GesteDuJeu, type Jeu, type JetEnVue, type LigneDeJet, type Offre, type SiteEnVue, type TrajetEnVue, type WorldMap,
-  catalogueDu, elanDe, libelleDeLaLigne, libelleDeLUnite, montantAffiche, uniteDElan, carnetEnVue, formatMoney, fromBrass, humanizeRefus, type RaisonDuRefus,
+  catalogueDu, elanDe, libelleDeLaLigne, libelleDeLUnite, montantAffiche, uniteDElan, carnetEnVue, type IntrigueEnVue, formatMoney, fromBrass, humanizeRefus, type RaisonDuRefus,
 } from '../../src/noyau/index';
 import type { LigneNumerotee } from './partieTexte';
 import { t } from '../../src/i18n';
@@ -533,6 +533,17 @@ export function rendreLaCarte(etat: Jeu, p: Projection, depuis?: number): string
   return borner([...combattants.map((c) => `${c.id === p.combat!.actif?.id ? '> ' : '  '}${ligneDeCombattant(c)}`), ...suite], 'carte');
 }
 
+/** L'intrigue d'un objectif au carnet. MyEdO/game#7489 */
+function lignesDeLIntrigue(i: IntrigueEnVue): string[] {
+  return [
+    `  intrigue · cible ${i.cible} · complexité ${i.complexite}${i.adhesion ? ` · adhésion ${i.adhesion}` : ''}${i.rivaux ? ` · rivaux ${i.rivaux}` : ''}`,
+    ...i.leviers.map((l) => `  levier ${l.nom} · ${l.tactique}${l.dr === undefined ? '' : ` · ${montantAffiche({ dr: l.dr })}`}${l.contrecoup === undefined ? '' : ` · contrecoup ${l.contrecoup} %`}${l.sourd ? ' · sans prise' : ''}`),
+    ...i.modificateurs.map((m) => `  modificateur ${[m.nom, m.tactique, m.heros].filter((x) => x !== undefined).join(' · ')} · ${montantAffiche(m)}`),
+    ...(i.reponse ? [`  réponse attendue le ${i.reponse.date}${i.reponse.devinee ? ` · ${i.reponse.devinee}` : ''}`] : []),
+    ...i.actes.map((a) => `  acte ${a.acte.nom} (${a.acte.id})${a.refus ? ` · ${humanizeRefus(a.refus)}` : ''}`),
+  ];
+}
+
 /** `carnet` (`BORNES.lignes.carnet`) : les trois parts de `carnetEnVue`, par page de `BORNES.page` lignes (`depuis`) ;
  *  chaque affaire et ses indices, chaque rumeur, chaque objectif du groupe (son poseur, son échéance, son montant, son
  *  état) et chaque Ambition, accomplie ou non, ses étapes franchies ou à faire, puis
@@ -543,7 +554,7 @@ export function rendreLeCarnet(etat: Jeu, depuis?: number): string[] {
     ...affaires.flatMap((a) => [`affaire ${a.titre} (${a.id})`, ...a.indices.map((i) => `  indice ${i.titre} (${i.id})${i.epingle ? ' · épinglé' : ''}${i.ecarte ? ' · écarté' : ''}`)]),
     ...rumeurs.map((r) => `rumeur ${r.lieu.nom} · jour ${r.jour}${r.biens.length ? ` · ${r.biens.map((b) => b.nom).join(', ')}` : ''} : ${r.texte}`),
     ...objectifs.flatMap((o) => o.nature === 'objectif'
-      ? [`objectif ${o.objectif.nom} (${o.objectif.id})${o.poseur ? ` · poseur ${o.poseur.nom}` : ''}${o.echeance === undefined ? '' : ` · échéance jour ${o.echeance}`}${o.montantAuSolde === undefined ? '' : ` · ${formatMoney(fromBrass(o.montantAuSolde))}`} · ${o.etat}`]
+      ? [`objectif ${o.objectif.nom} (${o.objectif.id})${o.poseur ? ` · poseur ${o.poseur.nom}` : ''}${o.echeance === undefined ? '' : ` · échéance jour ${o.echeance}`}${o.montantAuSolde === undefined ? '' : ` · ${formatMoney(fromBrass(o.montantAuSolde))}`} · ${o.etat}`, ...(o.intrigue ? lignesDeLIntrigue(o.intrigue) : [])]
       : [`ambition ${o.ambition.nom} (${o.ambition.id})${o.porteur ? ` · ${o.porteur.nom}` : ''}${o.accomplie ? ' · accomplie' : ''}`, ...o.etapes.map((e) => `  étape ${e.etape.nom} (${e.etape.id}) · ${e.franchie ? 'franchie' : 'à faire'}`)]),
     ...choix.flatMap((c) => [`choix d’Ambition · ${c.heros?.nom ?? 'groupe'}${c.refus ? ` · ${c.refus}` : ''}`,
       ...c.offertes.map((o) => `  ${o.ambition.nom} : ${o.etapes.map((e) => e.nom).join(' ')} · ${o.choisir.verbe}(${o.choisir.args.join(', ')})`)]),

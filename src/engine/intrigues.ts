@@ -2,10 +2,10 @@
  * L'INTRIGUE — lecture PURE d'une méthode (`methodes-d-intrigue.json`) et d'un état : l'issue d'un acte, les lignes de
  * DR d'une tactique, les effets, les refus. HEPG 51 ; HEPG 52 ; SWC 07 l.165-189 ; MyEdO/game#7489
  */
-import type { Condition, Flow } from './flowCore';
+import type { Condition } from './flowCore';
 import type { LigneDeDR } from './types';
-import type { EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
-import type { EffetsDIntrigue } from '../data/schemas/grammaire/intrigue';
+import { entreeDe, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
+import type { DefinitionDIntrigue, EffetsDIntrigue, EtatDIntrigue } from '../data/schemas/grammaire/intrigue';
 import { garanti } from '../lib/garanti';
 import { t } from '../i18n';
 import { estDansLaBande, findTableEntry } from './tables';
@@ -15,44 +15,13 @@ export type ActeDIntrigue = MethodeDIntrigue['actes'][number];
 export type IssueDIntrigue = ActeDIntrigue['issues'][number];
 export type ContexteDIntrigue = ActeDIntrigue['contextes'][number];
 
-type Ref = { readonly id: string };
 type Revelation = NonNullable<EffetsDIntrigue['revele']>;
 
 /** Un cadre social : ses DR tant que sa Condition est vraie, à ses tactiques, ou à toutes. HEPG 51 l.162-168 */
-export interface CadreDIntrigue { readonly when: Condition; readonly dr: number; readonly tactiques?: readonly string[]; readonly label: string }
-
-/** Ce que l'auteur pose d'une intrigue. HEPG 51 l.15-35, l.139-143 */
-export interface DefinitionDIntrigue {
-  readonly methode: Ref;
-  /** Le PNJ visé, d'un `presetsPnj`. */
-  readonly cible: Ref;
-  readonly complexite: Ref;
-  /** `inverse` : la rangée agace la cible, son DR se retranche. HEPG 51 l.143 */
-  readonly leviers: readonly { readonly id: string; readonly inverse?: true }[];
-  readonly cadres?: readonly CadreDIntrigue[];
-  readonly demasque?: Flow;
-}
-
-/** Une intrigue menée : sa définition, et ce que les actes y ont changé. */
-export interface EtatDIntrigue extends DefinitionDIntrigue {
-  readonly adhesion?: Ref;
-  /** Les leviers connus, par id. HEPG 51 l.151-160 */
-  readonly connus: Readonly<Record<string, Revelation>>;
-  readonly sourdes: readonly string[];
-  /** `heros` : pour les Tests de ce héros seul. */
-  readonly modificateurs: readonly { readonly dr: number; readonly tactique?: Ref; readonly heros?: string; readonly label: string }[];
-  /** La minute du dernier passage de chaque acte joué en cours de jeu. */
-  readonly faits: Readonly<Record<string, number>>;
-  /** Les passages de chaque acte à l'interlude ouvert. */
-  readonly faitsALInterlude?: Readonly<Record<string, number>>;
-  /** `issue` : le rang de l'issue dans l'acte ; `heros` : qui l'a provoquée. HEPG 51 l.210 */
-  readonly reponse?: { readonly acte: Ref; readonly issue: number; readonly sl: number; readonly heros: string; readonly tactique?: Ref; readonly devinee?: NonNullable<EffetsDIntrigue['devine']> };
-  /** `prochain` : la minute du prochain Test. HEPG 52 l.40-41 */
-  readonly rivaux: readonly { readonly tests: number; readonly prochain: number }[];
-}
+export type CadreDIntrigue = NonNullable<DefinitionDIntrigue['cadres']>[number];
 
 /** L'état neuf d'une intrigue définie. */
-export const ouvrirLIntrigue = (definition: DefinitionDIntrigue): EtatDIntrigue => ({ ...definition, connus: {}, sourdes: [], modificateurs: [], faits: {}, rivaux: [] });
+export const ouvrirLIntrigue = <D extends DefinitionDIntrigue>(definition: D): D & EtatDIntrigue => ({ ...structuredClone(definition), connus: {}, sourdes: [], modificateurs: [], faits: {}, rivaux: [] });
 
 /** Une issue ou une complication s'ouvre-t-elle à la tactique jouée ? */
 export const ouverteALaTactique = ({ tactiques }: { readonly tactiques?: readonly string[] }, tactique: string | undefined): boolean =>
@@ -69,7 +38,7 @@ export function issueDIntrigue(acte: ActeDIntrigue, complexite: string, tactique
 export type LigneDIntrigue = LigneDeDR & { readonly contrecoup?: number };
 
 /** Le nom d'un levier connu, tel que sa précision le laisse voir. HEPG 51 l.151-160 */
-function nomDuLevier({ label }: { readonly label: string }, inverse: boolean, { precision }: Revelation): string {
+export function nomDuLevier({ label }: { readonly label: string }, inverse: boolean, { precision }: Revelation): string {
   if (precision === 'indice') return t('intrigue.levierPressenti');
   return inverse ? t('intrigue.levierInverse', { label }) : label;
 }
@@ -112,8 +81,9 @@ export interface ContexteDesEffets {
   readonly tirages?: { readonly levier?: number; readonly rival?: number };
 }
 
-/** L'état après `effets` ; `conclut` se lit à l'appelant, qui solde l'objectif. HEPG 51 l.151-219 ; HEPG 52 l.21-41 */
-export function appliquerLesEffets(etat: EtatDIntrigue, methode: MethodeDIntrigue, effets: EffetsDIntrigue, { heros, maintenant, tirages }: ContexteDesEffets): EtatDIntrigue {
+/** L'état après `effets` ; `conclut` se lit à l'appelant. HEPG 51 l.151-219 ; HEPG 52 l.21-41 */
+export function appliquerLesEffets(etat: EtatDIntrigue, methode: MethodeDIntrigue, declares: EffetsDIntrigue, { heros, maintenant, tirages }: ContexteDesEffets): EtatDIntrigue {
+  const effets = structuredClone(declares);
   let suite = etat;
   if (effets.complexite) {
     const rang = (id: string) => methode.complexites.findIndex((c) => c.id === id);
@@ -124,7 +94,7 @@ export function appliquerLesEffets(etat: EtatDIntrigue, methode: MethodeDIntrigu
     const rang = (id: string | undefined) => methode.adhesions.findIndex((a) => a.id === id);
     if (rang(effets.adhesion.id) > rang(etat.adhesion?.id)) suite = { ...suite, adhesion: effets.adhesion };
   }
-  if (effets.demasque) suite = { ...suite, adhesion: undefined };
+  if (effets.demasque) suite = { ...suite, demasquee: { heros } };
   if (effets.modificateur) {
     const { lAuteur, ...modificateur } = effets.modificateur;
     suite = { ...suite, modificateurs: [...suite.modificateurs, { ...modificateur, ...(lAuteur ? { heros } : {}) }] };
@@ -132,7 +102,7 @@ export function appliquerLesEffets(etat: EtatDIntrigue, methode: MethodeDIntrigu
   if (effets.tactiqueSourde && !suite.sourdes.includes(effets.tactiqueSourde.id)) suite = { ...suite, sourdes: [...suite.sourdes, effets.tactiqueSourde.id] };
   if (effets.revele) {
     const neuve = effets.revele;
-    suite = { ...suite, connus: Object.fromEntries(suite.leviers.map(({ id }) => [id, mieuxConnu(suite.connus[id], neuve)])) };
+    suite = { ...suite, connus: Object.fromEntries(suite.leviers.map(({ id }) => [id, mieuxConnu(suite.connus[id], { ...neuve })])) };
   }
   if (effets.levierNeuf) {
     const { id } = findTableEntry(methode.leviers, garanti(tirages?.levier, 'levierNeuf', 'd100 du levier'));
@@ -145,6 +115,22 @@ export function appliquerLesEffets(etat: EtatDIntrigue, methode: MethodeDIntrigu
     suite = { ...suite, rivaux: [...suite.rivaux, { tests: typeof tests === 'number' ? tests : garanti(tirages?.rival, 'rival', 'nombre de Tests du rival'), prochain: maintenant }] };
   }
   return suite;
+}
+
+/** La réponse `reponse` est-elle favorable à l'intrigant ? HEPG 51 l.210-219 */
+export function reponseFavorable(reponse: NonNullable<EtatDIntrigue['reponse']>, methode: MethodeDIntrigue): boolean {
+  const on = methode.actes.find((a) => a.id === reponse.acte.id)?.issues[reponse.issue]?.on;
+  return on ? on === 'reussite' : reponse.sl > 0;
+}
+
+/** Les Tests que les rivaux de `etat` doivent à la minute `maintenant`, un par `semaine` en jeu, un par Activité à
+ *  l'interlude, et ce qui leur en reste ; à bout de Tests, un rival disparaît. HEPG 52 l.40-41 */
+export function rivauxEchus(etat: EtatDIntrigue, { maintenant, contexte, semaine }: { readonly maintenant: number; readonly contexte: ContexteDIntrigue; readonly semaine: number }): { dus: number; rivaux: EtatDIntrigue['rivaux'] } {
+  const comptes = etat.rivaux.map(({ tests, prochain }) => {
+    const dus = Math.min(tests, contexte === 'interlude' ? 1 : Math.max(0, Math.floor((maintenant - prochain) / semaine) + 1));
+    return { dus, reste: { tests: tests - dus, prochain: contexte === 'interlude' ? prochain : prochain + dus * semaine } };
+  });
+  return { dus: comptes.reduce((n, c) => n + c.dus, 0), rivaux: comptes.flatMap(({ reste }) => (reste.tests ? [reste] : [])) };
 }
 
 /** Pourquoi un acte ne se joue pas ; `a` : la minute où il se rouvre. HEPG 51 l.170, l.187, l.210 ; SWC 07 l.177 */
@@ -163,4 +149,23 @@ export function refusDeLActe(etat: EtatDIntrigue, acte: ActeDIntrigue, { mainten
   const fait = etat.faits[acte.id];
   const a = fait === undefined || acte.delai === undefined ? maintenant : fait + acte.delai * 60;
   return a > maintenant ? { motif: 'tropTot', a } : null;
+}
+
+/** Une intrigue ouverte de la compagnie évaluée : l'objectif qui la porte, et son état. */
+export interface IntrigueEnLecture { readonly objectif: string; readonly etat: EtatDIntrigue }
+
+/** La Condition `intrigue` est-elle vraie de l'une des intrigues `ouvertes` : `adhesion` et `complexite` au moins, dans
+ *  l'ordre de sa méthode, `acte` que rien ne refuse. HEPG 51 */
+export function intrigueRepond(ouvertes: readonly IntrigueEnLecture[], cond: Extract<Condition, { kind: 'intrigue' }>, quand: Parameters<typeof refusDeLActe>[2], cat: Catalogue): boolean {
+  return ouvertes.some(({ objectif, etat }) => {
+    const methode = entreeDe('methodesDIntrigue', etat.methode.id, cat);
+    if (!methode || (cond.objectif !== undefined && cond.objectif !== objectif)) return false;
+    const auMoins = (ordre: readonly { readonly id: string }[], lu: { readonly id: string } | undefined, voulu: { readonly id: string } | undefined): boolean => {
+      const rang = (id: string | undefined) => ordre.findIndex((x) => x.id === id);
+      return voulu === undefined || (rang(voulu.id) >= 0 && rang(lu?.id) >= rang(voulu.id));
+    };
+    const acte = cond.acte && methode.actes.find((a) => a.id === cond.acte?.id);
+    return auMoins(methode.adhesions, etat.adhesion, cond.adhesion) && auMoins(methode.complexites, etat.complexite, cond.complexite)
+      && (cond.acte === undefined || (acte !== undefined && refusDeLActe(etat, acte, quand) === null));
+  });
 }

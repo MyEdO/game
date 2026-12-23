@@ -29,6 +29,7 @@ import { ouverts } from '../grammaire/descente';
 import { controlerSousPortee, listeCle } from '../grammaire/collection-cle';
 import { estObjet } from '../../../lib/objet.mjs';
 import { listeSansCle } from '../grammaire/liste-sans-cle';
+import { champsDeLIntrigue, controleDeLaMethode, META_DE_L_INTRIGUE, type DefinitionDIntrigue } from '../grammaire/intrigue';
 import { conditionCondCtxSchema } from '../grammaire/campagne';
 import { champAdapteDe, champsProse, proseNommee } from '../grammaire/prose';
 import {
@@ -46,6 +47,8 @@ import {
 import {
   arbreDeFlow,
   conditionSchema,
+  controleDesMethodesDIntrigue,
+  rangeeDeMethodeSchema,
   controleDuVivreDeCale,
   effectOpDeSceneSchema,
   executantSchema,
@@ -666,6 +669,17 @@ export const engendrerSchema = nommerChamps(z.strictObject({
   des: { label: "dés imposés", texte: { regime: "technique" }, hint: "Le dé naturel des étapes que l’auteur fixe ; les autres se tirent" },
 });
 
+/** Joue l'acte `acte` d'une intrigue ouverte de la compagnie du porteur : celle de l'objectif `objectif`, sinon celle que le
+ *  joueur choisit parmi celles qui l'admettent (`noyau/intrigueFlow.ts`). HEPG 51 ; MyEdO/game#7489 */
+export const intriguerSchema = nommerChamps(z.strictObject({
+  type: z.literal('intriguer'),
+  acte: rangeeDeMethodeSchema,
+  objectif: z.string().min(1).optional(),
+}).check(controleDesMethodesDIntrigue), {
+  type: { label: 'type' }, acte: { label: 'acte' },
+  objectif: { label: 'objectif', texte: { regime: 'technique' }, hint: 'Celui dont l’intrigue se joue ; vide, le joueur choisit' },
+});
+
 /** LDB 23 l.139-153 */
 export const grantFavorSchema = proseNommee(nommerChamps(z.strictObject({
   type: z.literal('grantFavor'),
@@ -796,6 +810,7 @@ export type SetObjective = {
   auSolde?: FlowDeScene;
   pendantJours?: number;
   mandat?: { cible: string; lieu: IdDeLieu };
+  intrigue?: DefinitionDIntrigue & { demasque?: FlowDeScene };
 } & ScheduleSpec & z.output<z.ZodObject<ReturnType<typeof champsProse> & ReturnType<typeof champAdapteDe>>>;
 
 /** Activité confiée — quatrième variante récursive (son `revers` est un `Flow`) ; ANNOTE `confierUneActiviteSchema`. */
@@ -881,6 +896,7 @@ export type Effect =
   | z.infer<typeof leverLeBlocusSchema>
   | z.infer<typeof franchirLaGardeSchema>
   | z.infer<typeof engendrerSchema>
+  | z.infer<typeof intriguerSchema>
   | z.infer<typeof startPursuitSchema>
   | z.infer<typeof openTavernGamesSchema>
   | z.infer<typeof openWorldMapSchema>
@@ -960,6 +976,7 @@ export const effectSchema: z.ZodType<Effect> = z.lazy(() =>
     leverLeBlocusSchema,
     franchirLaGardeSchema,
     engendrerSchema,
+    intriguerSchema,
     startPursuitSchema,
     openTavernGamesSchema,
     openWorldMapSchema,
@@ -1001,7 +1018,11 @@ export const setObjectiveSchema = proseNommee(nommerChamps(z.strictObject({
   /** Le recherché `cible` et le lieu `lieu` de son mandat (`Objective.mandat`), que l'offre d'une prime pose
    *  (`offresDesMandats`, `noyau/mandats.ts`). MyEdO/game#7467 */
   mandat: nommerChamps(z.strictObject({ cible: z.string(), lieu: idDeLieuSchema }), { cible: { label: 'recherché', texte: { regime: 'technique' } }, lieu: { label: 'lieu du mandat', texte: { regime: 'technique' } } }).optional(),
-}).refine((v) => v.pendantJours === undefined || v.quand !== undefined, { path: ['pendantJours'], message: '« pendantJours » tient la condition de solde : sans « quand », rien à tenir.' }), { type: { label: "type"  }, id: { label: "identifiant" , texte: { regime: "technique"} }, titre: { label: "titre" , texte: { regime: "designation"} }, ...scheduleMeta, quand: { label: "condition de solde" }, poseur: { label: "poseur" }, montantAuSolde: { label: "montant au solde" }, auSolde: { label: "au solde" }, pendantJours: { label: "pendant (jours)" }, mandat: { label: "mandat" } }), 'setObjective.desc');
+  /** L'intrigue que l'objectif mène (`Objective.intrigue`). HEPG 51 ; MyEdO/game#7489 */
+  intrigue: nommerChamps(z.strictObject({ ...champsDeLIntrigue, demasque: sceneFlowSchema.optional() }).check(controleDeLaMethode), {
+    ...META_DE_L_INTRIGUE, demasque: { label: 'Démasqué', hint: 'Joué sur l’intrigant, l’objectif échoué' },
+  }).optional(),
+}).refine((v) => v.pendantJours === undefined || v.quand !== undefined, { path: ['pendantJours'], message: '« pendantJours » tient la condition de solde : sans « quand », rien à tenir.' }), { type: { label: "type"  }, id: { label: "identifiant" , texte: { regime: "technique"} }, titre: { label: "titre" , texte: { regime: "designation"} }, ...scheduleMeta, quand: { label: "condition de solde" }, poseur: { label: "poseur" }, montantAuSolde: { label: "montant au solde" }, auSolde: { label: "au solde" }, pendantJours: { label: "pendant (jours)" }, mandat: { label: "mandat" }, intrigue: { label: "intrigue" } }), 'setObjective.desc');
 
 /** Refuse, au champ `champ`, toute feuille d'une liste d'effets jouée hors de tout Test qui vise ses participants. */
 export function refuserLesParticipantsHorsDuTest(effets: readonly Effect[], ctx: z.RefinementCtx, champ: string): void {
@@ -1042,6 +1063,7 @@ nommerEffet(leverLaRuineSchema, "Lever la ruine d’une colonie");
 nommerEffet(leverLeBlocusSchema, "Lever le blocus d’un port");
 nommerEffet(franchirLaGardeSchema, "Franchir la garde d’un site");
 nommerEffet(engendrerSchema, "Tirer un générateur");
+nommerEffet(intriguerSchema, "Intriguer");
 nommerEffet(effectOpDeSceneSchema, "Effets mécaniques");
 nommerEffet(zoneBlastSchema, "Souffle de zone");
 nommerEffet(fallSchema, "Chute");

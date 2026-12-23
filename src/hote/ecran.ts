@@ -16,6 +16,7 @@ import {
   formatDice,
   CADRE,
   carnetEnVue,
+  type IntrigueEnVue,
   type GainDAmbition,
   LARGEUR_DU_SYMBOLE,
   DECOR_DU_PLAN_VIDE,
@@ -2186,6 +2187,35 @@ export function refaireLesZones<Z extends { [K in keyof Z]: Element[] }>(zones: 
   return Object.fromEntries(Object.entries<Element[]>(zones).map(([zone, elements]) => [zone, elements.map((e) => refaire(e, f))])) as Z;
 }
 
+/** L'intrigue `i` d'un objectif au carnet : sa cible, où elle en est, ses leviers et ses modificateurs, la réponse attendue,
+ *  et ses actes, chacun avec la raison qui le ferme. MyEdO/game#7489 */
+function intrigueEnElement(i: IntrigueEnVue, cat: Catalogue): Entite {
+  return {
+    type: 'entite', id: 'intrigue', nom: t('carnet.intrigue'), ton: 'neutre',
+    elements: [
+      puce('cible', t('carnet.intrigue.cible'), i.cible),
+      puce('complexite', t('carnet.intrigue.complexite'), i.complexite),
+      ...(i.adhesion ? [puce('adhesion', t('carnet.intrigue.adhesion'), i.adhesion)] : []),
+      ...(i.rivaux ? [puce('rivaux', t('carnet.intrigue.rivaux'), String(i.rivaux))] : []),
+      ...(i.reponse ? [puce('reponse', t('carnet.intrigue.reponse'), i.reponse.date)] : []),
+      ...(i.reponse?.devinee ? [ligne('devinee', i.reponse.devinee)] : []),
+      ...i.leviers.map((l, n): Entite => ({
+        type: 'entite', id: `levier/${n}`, nom: l.nom, ton: 'neutre',
+        elements: [
+          puce('tactique', t('carnet.intrigue.tactique'), l.tactique),
+          ...(l.dr === undefined ? [] : [puce('dr', t('carnet.intrigue.modificateur'), montantAffiche({ dr: l.dr }))]),
+          ...(l.contrecoup === undefined ? [] : [puce('contrecoup', t('carnet.intrigue.contrecoup'), t('carnet.intrigue.pct', { pct: l.contrecoup }))]),
+          ...(l.sourd ? [ligne('sourd', t('carnet.intrigue.sourd'))] : []),
+        ],
+      })),
+      ...i.modificateurs.map((m, n) => puce(`modificateur/${n}`, [m.nom, m.tactique, m.heros].filter((x) => x !== undefined).join(' · '), montantAffiche(m))),
+      ...i.actes.map((a): Entite => ({
+        type: 'entite', id: `acte/${a.acte.id}`, nom: a.acte.nom, ton: 'neutre', elements: a.refus ? [ligne('refus', humanizeRefus(a.refus, cat))] : [],
+      })),
+    ],
+  };
+}
+
 /** La dernière lecture d'abord, les indices épinglés en tête. Chaque document révélé se relit une seule fois
  * dans le volet des pièces, même quand il croise plusieurs pistes. Après les affaires, chaque objectif (`objectif/<id>`
  * nommé par son titre : son récit, son poseur, son montant, son échéance au jour impérial et les jours qui restent avant
@@ -2235,6 +2265,7 @@ function zonesDuCarnet(etat: Jeu & { readonly catalogue?: Catalogue }): Pick<Zon
         ...(o.restant === undefined ? [] : [puce('restant', t('carnet.restant'), t('op.frag.jours', { n: o.restant, s: pluriel(o.restant) }))]),
         puce('etat', t(`carnet.etat.${o.etat}`), null),
         ...(o.lieu ? [puce('lieu', t('carnet.lieu'), o.lieu.nom)] : []),
+        ...(o.intrigue ? [intrigueEnElement(o.intrigue, cat)] : []),
       ],
     }
     : {

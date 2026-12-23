@@ -6,6 +6,7 @@ import { effectSchema, sceneFlowSchema } from '../data/schemas/defs-scenes/effet
 import { mapPlaceSchema, routePerilSchema, worldMapSchema } from '../data/schemas/defs-scenes/worldmap';
 import { catalogueDeTest, idDeFixtureSousCatalogue, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { AFFAIRE, LIVRE_DU_GENERATEUR } from '../data/schemas/defs/generateurDeTest.testkit';
+import { RUMEUR } from '../engine/methodeDIntrigueDeTest.testkit';
 import { navigationDeTest } from '../data/schemas/catalogue/navigationDeTest.testkit';
 import { CONDITION_TOUJOURS, emptyStatblock, recastSousCatalogue } from '../data/schemas/catalogue/valeursNeuves';
 import { CLASSE_DE_L_ATELIER, CROISSANCE_DE_L_ATELIER, OBJET_DE_L_ATELIER, refusHorsSentinelle } from '../data/schemas/catalogue/valeursNeuves.testkit';
@@ -46,6 +47,7 @@ const CAT = catalogueDeTest({
   }],
   'classes.json': [CLASSE_DE_L_ATELIER],
   'generateurs.json': [AFFAIRE],
+  'methodes-d-intrigue.json': [RUMEUR],
   'careers.json': [{ id: 'carriere-de-l-atelier', type: 'careers', label: 'Carrière de l’atelier', desc: 'Carrière du banc.', class: { id: idDeFixtureSousCatalogue('classe', CLASSE_DE_L_ATELIER.id, undefined, VIDE) }, source }],
   'croissances.json': [CROISSANCE_DE_L_ATELIER],
   'terrains.json': [...LIVRE_DE_SCENE['terrains.json'], TERRAIN],

@@ -26,6 +26,7 @@ import type { PerilInterruptHandler } from './authorPerils';
 import type { EtalGenerateur, CibleDEtal } from './etalLotFlow';
 import type * as sites from './sites';
 import type * as engendrer from './engendrer';
+import type * as intrigueFlow from './intrigueFlow';
 import type * as ecritureDeParchemin from './ecritureDeParchemin';
 import type * as gesteDArete from './gesteDArete';
 import type * as authorPerils from './authorPerils';
@@ -100,6 +101,7 @@ export interface EntreeDEtal {
 export type GenreDEtape =
   | (typeof sites.GENRES_D_ETAPE)[number]
   | (typeof engendrer.GENRES_D_ETAPE)[number]
+  | (typeof intrigueFlow.GENRES_D_ETAPE)[number]
   | (typeof authorPerils.GENRES_D_ETAPE)[number]
   | (typeof roundHooks.GENRES_D_ETAPE)[number]
   | (typeof initiativeDeCombat.GENRES_D_ETAPE)[number]

@@ -19,7 +19,7 @@ export const RUMEUR: MethodeDIntrigue = {
     { id: 'curieuse', label: 'Curieuse', min: 1, max: 60, tactique: { id: 'murmure' }, dr: 2 },
     { id: 'craintive', label: 'Craintive', min: 61, max: 100, tactique: { id: 'fracas' }, dr: 1 },
   ],
-  rival: { valeur: 35, effets: { complexite: { crans: 1 } } },
+  rival: { test: { characteristic: 'intelligence' }, valeur: 35, effets: { complexite: { crans: 1 } } },
   actes: [
     {
       id: 'repandre', label: 'Répandre', contextes: ['jeu'], parTactique: true, difficulty: 'complexe', delai: 6, repond: true,

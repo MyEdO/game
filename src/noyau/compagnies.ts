@@ -6,7 +6,7 @@
 import type { Combatant } from '../engine/types';
 import type { Designe, RaisonDuRefus } from '../engine/journal';
 import type { Possession } from '../engine/possession';
-import type { Compagnie, Jeu, MembreDeLaReserve, PorteurDObjectif } from './etat';
+import type { Compagnie, Jeu, MembreDeLaReserve, Objective, PorteurDObjectif } from './etat';
 import type { IdDeCompagnie, IdDeHerosPlace } from './designations';
 import type { RefDeLieu } from '../data/schemas/grammaire/lieu';
 import type { Id } from '../data/schemas/grammaire/ref';
@@ -285,6 +285,10 @@ export function porteurDuFlow(s: EtatDesCompagniesEtPlaces, porteurId: string | 
   const compagnie = place && compagnieDeLaPlace(s, place);
   return compagnie === undefined || compagnie === s.compagnieDuGroupe ? undefined : { compagnie };
 }
+
+/** La compagnie qui porte l'objectif `o`, celle du groupe pour la partie. */
+export const compagnieDeLObjectif = (s: Pick<Jeu, 'compagnieDuGroupe'>, o: Pick<Objective, 'porteur'>): IdDeCompagnie =>
+  (o.porteur && 'compagnie' in o.porteur ? o.porteur.compagnie : s.compagnieDuGroupe);
 
 /** La compagnie avec laquelle voyage la possession `p` qui suit son propriétaire (`avec-son-proprietaire`) : celle de la
  *  place de son propriétaire (`placeDuHeros`), `undefined` s'il n'en a pas. MyEdO/game#5474 */

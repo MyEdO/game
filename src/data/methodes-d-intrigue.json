@@ -15,7 +15,7 @@
         "note": "Cast Aspersions, SWC 07 l.169-177"
       }
     ],
-    "maison": "Les tables et leurs Tests sont ceux du livre ; ce qu’il laisse au MJ porte ici une valeur, dite à sa rangée. Un rival joue son Test à 50 (SWC 07 l.211) ; réussi, l’intrigue monte d’un cran. Démasqué, l’intrigant perd 1 DR à ses intrigues tant que sa réputation reste entachée (HEPG 52 l.11-13).",
+    "maison": "Les tables et leurs Tests sont ceux du livre ; ce qu’il laisse au MJ porte ici une valeur, dite à sa rangée. Un rival joue son Test de Charme à 50 (SWC 07 l.211) ; réussi, l’intrigue monte d’un cran. Démasqué, l’intrigant perd 1 DR à ses intrigues tant que sa réputation reste entachée (HEPG 52 l.11-13).",
     "complexites": [
       {
         "id": "mineure",
@@ -920,6 +920,11 @@
       }
     ],
     "rival": {
+      "test": {
+        "skill": {
+          "id": "charme"
+        }
+      },
       "valeur": 50,
       "effets": {
         "complexite": {
