@@ -8558,6 +8558,7 @@
     "id": "familier-cree",
     "type": "traits",
     "label": "Familier créé",
+    "icon": "mecanique/invocation",
     "source": {
       "book": "vents-de-la-magie",
       "page": 187,
@@ -8718,6 +8719,7 @@
     "id": "familier-lie",
     "type": "traits",
     "label": "Familier lié",
+    "icon": "mecanique/enchainement",
     "source": {
       "book": "archives-de-l-empire-3",
       "page": 81,
