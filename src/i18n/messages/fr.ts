@@ -3521,7 +3521,6 @@ export const fr = {
   'incantation.dr.armure': 'Armure',
   'incantation.dr.mer': '{vent} en mer',
   'incantation.dr.vent': 'Vent : {vent}',
-  'incantation.dr.objet': 'Objet tenu contre le Projectile magique',
   'incantation.dr.saturation': 'Saturation : {palier}',
   'incantation.dr.surReussite': '{ligne}, si le Test réussit',
   'incantation.ton.aVoixHaute': 'À voix haute',

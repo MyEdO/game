@@ -78,7 +78,7 @@ import { issueDeMarge } from './issueDeTest';
 import { effectiveCastingNumber } from './castingNumber';
 import type { CastingNumberMod, CastingNumberSubject } from './castingNumber';
 import { sourceDuTraitA } from './armourBypass';
-import { paParMatiereA, wornArmourPoints, type GabaritDObjet } from './items';
+import { itemLabel, paParMatiereA, wornArmourPoints, type GabaritDObjet } from './items';
 import { hitLocationByShape } from './localisationDuCoup';
 import { LOCALISATIONS_DE_COUP } from './localisations';
 import { casesDansLaPortee, casesDansLaPorteeSansPlancher, rayonDuDisque } from './grid';
@@ -898,7 +898,7 @@ export function lignesDuTestDeMagie(
   const mer = !spell ? 0 : kind === 'focalisation'
     ? domainSeaFocalisationDR(spell, !!ctx.sea?.atSea, cat)
     : domainSeaIncantationDR(spell, !!ctx.sea?.atSea, ctx.sea?.wind, cat);
-  const objet = ctx.dissipe && isMagicMissile(ctx.dissipe) ? drContreLesProjectilesMagiques(caster, cat) : 0;
+  const objet = ctx.dissipe && isMagicMissile(ctx.dissipe) ? drContreLesProjectilesMagiques(caster, cat) : undefined;
   const vent = spell && kind !== 'dissipation' ? domainWindDR(spell, kind, ctx.wind ?? {}, cat) : 0;
   const domaine = spell?.domainId && { category: 'domains', id: spell.domainId.id };
   const nomDuVent = ventDuDomaine(spell?.domainId?.id, cat) ?? '';
@@ -906,7 +906,7 @@ export function lignesDuTestDeMagie(
     ...(armure ? [{ label: t('incantation.dr.armure'), dr: -armure, famille: 'jet' as const, ref: RULE_REF['repousser-les-vents'] }] : []),
     ...(mer ? [{ label: t('incantation.dr.mer', { vent: nomDuVent }), dr: mer, famille: 'circonstance' as const, ref: domaine }] : []),
     ...(vent ? [{ label: t('incantation.dr.vent', { vent: nomDuVent }), dr: vent, famille: 'circonstance' as const, ref: domaine }] : []),
-    ...(objet ? [{ label: t('incantation.dr.objet'), dr: objet, famille: 'jet' as const }] : []),
+    ...(objet ? [{ label: itemLabel(objet.objet, cat), dr: objet.dr, famille: 'jet' as const, ref: { category: 'qualities', id: objet.qualite } }] : []),
     ...lieu,
   ];
 }
