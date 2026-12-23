@@ -33,9 +33,9 @@ export function faitsDuRecalcul(porteur: Porteur, jauge: Jauge, avant: number, {
   return jets.flatMap((jet, i) => faitDuDeplacement(porteur, jauge, jet.delta, i === jets.length - 1 ? avant : jet.score, jet.score, { facteur: { id: jet.facteur.id, nom: jet.facteur.label } }));
 }
 
-/** Joue l'op `o` sur les jauges `portees` du `porteur`, une jauge absente naissant à `now` : les jauges d'après, ses lignes, ou
+/** Joue l'op `o` sur les jauges `portees` du `porteur`, une jauge absente naissant à `now`, s'il est donné : les jauges d'après, ses lignes, ou
  *  pourquoi son facteur reste sans objet. MDG 14 l.143 ; MDG 15 l.85 */
-export function jouerLOpDeJauge(porteur: Porteur, portees: JaugesPortees | undefined, o: Extract<GameOp, { op: 'jauge' }>, { now, rng, source, cat }: { now: number; rng: RNG; source?: SourceDuFait; cat: Catalogue }): { portees: JaugesPortees; entrees: EntreeDuJournal[]; sansObjet?: RaisonSansObjet } {
+export function jouerLOpDeJauge(porteur: Porteur, portees: JaugesPortees | undefined, o: Extract<GameOp, { op: 'jauge' }>, { now, rng, source, cat }: { now?: number; rng: RNG; source?: SourceDuFait; cat: Catalogue }): { portees: JaugesPortees; entrees: EntreeDuJournal[]; sansObjet?: RaisonSansObjet } {
   const jauge = jaugeDuCatalogue(o.jauge.id, cat);
   const avant = etatDeLaJauge(portees, jauge, now);
   const avec = (etat: typeof avant): JaugesPortees => ({ ...portees, [jauge.id]: etat });

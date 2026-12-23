@@ -39,6 +39,7 @@ const doc = document(
   },
   {
     exiges: ['source'],
+    espace: { discriminant: 'porteur' },
     affinerEntree: (entree) => entree.superRefine((v, ctx) => {
       const { id, porteur, base, uneFois, cadence, facteurs, paliers } = v as {
         id: string; porteur: 'navire' | 'personnage'; base: number; uneFois?: true; cadence?: unknown; facteurs: { groupe?: string }[];

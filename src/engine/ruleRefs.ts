@@ -159,6 +159,10 @@ export const RANGEES_DE_REGLE = {
   ],
 } as const satisfies Partial<Record<RuleId & IdsParEspace['regles.json'], readonly string[]>>;
 
+/** La règle dont les rangées se lisent face à un interlocuteur, chacune pour ses Compétences (`modificateursDeStatut`,
+ *  `engine/skills.ts`). LDB 08 l.57-83 ; CRB 028 l.78-82 */
+export const REGLE_DU_STATUT = 'statut' satisfies keyof typeof RANGEES_DE_REGLE;
+
 export type RegleChiffree = keyof typeof RANGEES_DE_REGLE;
 export type RangeeDe<R extends RegleChiffree> = (typeof RANGEES_DE_REGLE)[R][number];
 

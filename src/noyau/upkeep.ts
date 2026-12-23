@@ -491,7 +491,7 @@ function soinsDesBetes(get: Get, party: readonly Combatant[], cat: Catalogue): {
 }
 
 /** UNE journée d'entretien du héros vivant `h` (#T3 — cascade RAW), Tests différés par `defer` : nourriture, eau,
- *  dessoûlage, maladies, convalescence, recalcul de ses jauges à cadence. Rend ses lignes. */
+ *  dessoûlage, et ce que le jour fait à son corps (`journeeDuCorps`). Rend ses lignes. */
 function journeeDuHeros(
   h: Combatant, service: ServiceDuJour, d: number, defer: UpkeepDeferTest, cat: Catalogue,
 ): LigneDEntretien[] {
@@ -510,25 +510,27 @@ function journeeDuHeros(
     const alcool = { skill: { id: 'resistance-a-l-alcool' }, characteristic: 'endurance' } as const;
     defer({ kind: 'dessoulage', label: t('upkeep.sobering'), base: testValue(h, alcool, undefined, cat), test: alcool, difficulty: 'intermediaire' });
   }
-  lignes.push(...maladiesEtConvalescence(h, d, defer, service.soigne, service.peutDeclarer, cat));
-  if (h.jauges) {
-    const { portees, recalculs } = reglerLesJauges('personnage', h.jauges, d * MINUTES_PER_DAY, battleRng(), cat);
-    h.jauges = portees;
-    lignes.push(...recalculs.flatMap((r) => faitsDuRecalcul(h, r.jauge, r.avant, r)));
-  }
+  lignes.push(...journeeDuCorps(h, d, defer, service.soigne, service.peutDeclarer, cat));
   return [...r.vivres.map((entree) => ({ entree, actorId: h.id, repas: true as const })), ...lignesDEntretien(lignes, h.id)];
 }
 
-/** La journée `d` des maladies et de la convalescence de `c`, ses protections des jours passés levées. LDB 20 l.10-14 ;
+/** La journée `d` du corps de `c`, héros, bête, détenu ou PNJ gardé : ses protections des jours passés levées, ses
+ *  maladies, sa convalescence et le recalcul de ses jauges à cadence. LDB 20 l.10-14 ;
  *  LDB 18 ; CRB 039 l.29, l.201 */
-function maladiesEtConvalescence(
+function journeeDuCorps(
   c: Combatant, d: number, defer: UpkeepDeferTest, soin: boolean, peutDeclarer: CycleDeFiche['peutDeclarer'], cat: Catalogue,
 ): EntreeDuJournal[] {
   if (c.protectionsDeMaladie) c.protectionsDeMaladie = c.protectionsDeMaladie.filter((p) => p.jour >= d - 1);
-  return [
+  const lignes = [
     ...(regle('maladie-mode', cat) !== 'off' ? dailyDiseaseUpkeep(c, battleRng(), defer, soin, peutDeclarer, cat) : []),
     ...tickTraumaRecovery(c, 1, defer, cat),
   ];
+  if (c.jauges) {
+    const { portees, recalculs } = reglerLesJauges('personnage', c.jauges, d * MINUTES_PER_DAY, battleRng(), cat);
+    c.jauges = portees;
+    lignes.push(...recalculs.flatMap((r) => faitsDuRecalcul(c, r.jauge, r.avant, r)));
+  }
+  return lignes;
 }
 
 /** Traite les journées écoulées depuis le dernier entretien (rations/faim, maladies, convalescence)
@@ -775,7 +777,7 @@ export function runDailyUpkeep(
         recuperer(b, d, defer, opts.reposDepuis);
         if (etat.battle) continue;
         const peutDeclarer = incubation ? (maladieId: string) => incubation(b.id, maladieId) : undefined;
-        const lignes = maladiesEtConvalescence(b, d, differe(get, set, b, d, opts.onDeferTest, cat), soigne(b, 'groupe', reposeDepuisLAube(d - 1, opts.reposDepuis, cat)) || soignees.has(b.id), peutDeclarer, cat);
+        const lignes = journeeDuCorps(b, d, differe(get, set, b, d, opts.onDeferTest, cat), soigne(b, 'groupe', reposeDepuisLAube(d - 1, opts.reposDepuis, cat)) || soignees.has(b.id), peutDeclarer, cat);
         lines.push(...lignesDEntretien(lignes, b.id));
       }
       set({ possessions: possessionsDesBetesTouchees(get()) });
@@ -880,7 +882,7 @@ export function runDailyUpkeep(
         differe(get, set, porteurDe(fiche), d, opts.onDeferTest, cat)(spec);
       };
       if (horsBataille || quotidien) entretienDesPlaies(fiche, d, defer);
-      reposDesGardes.push(...maladiesEtConvalescence(fiche, d, defer, false, undefined, cat));
+      reposDesGardes.push(...journeeDuCorps(fiche, d, defer, false, undefined, cat));
       if (quotidien) recuperer(fiche, d, defer, undefined);
       else if (horsBataille && needsRecoveryRoll(fiche, cat)) defer({ ...testDeRecuperation(), meta: { journee: { jour: d - 1 } } });
       else applyRecoveryDay(fiche, null, reposDesGardes, cat);

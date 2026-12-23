@@ -1376,7 +1376,7 @@ export function isActionLocked(c: Combatant, cat: Catalogue): boolean {
  */
 export function endOfRound(
   c: Combatant, rng: RNG, idNeuf: FabriqueDId, resolveTrapping: TrappingResolver | undefined = undefined,
-  cat: Catalogue = catalogueDuProcessus(),
+  cat: Catalogue = catalogueDuProcessus(), now?: number,
 ): RetraitDEffets {
   const log: EntreeDuJournal[] = [];
   // CRB 038 l.92. Les effets de cette fin de Round peuvent ouvrir un nouveau délai.
@@ -1404,7 +1404,7 @@ export function endOfRound(
     // L'ancrage du re-jeu est celui MEMORISE sur l'effet a sa pose (`applyOps` l'y stampe) : il se relaie,
     // il ne se reconstruit pas.
     applyOps(c, e.opsPerRound, {
-      auteurId: null, label: e.label, rng, idNeuf, resolveTrapping, catalogue: cat, source: e.source, sourceSpellId: e.sourceSpellId, effectId: e.effectId, origineDuCoup: e.origineDuCoup, critiqueId: e.critiqueId,
+      auteurId: null, label: e.label, rng, idNeuf, resolveTrapping, catalogue: cat, now, source: e.source, sourceSpellId: e.sourceSpellId, effectId: e.effectId, origineDuCoup: e.origineDuCoup, critiqueId: e.critiqueId,
     }).forEach((l) => log.push(l));
   }
   // CRB 037 l.51 ; CRB 038 l.154. Le dernier Round de suffocation se joue avant la fin de l'effet.

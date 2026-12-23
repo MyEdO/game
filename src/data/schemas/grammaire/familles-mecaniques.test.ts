@@ -70,8 +70,8 @@ describe('champ RÉSERVÉ au porteur — `charMod.min`, plancher de mutation (ED
     expect(noeud('talents.json', 'passive').safeParse([plancher]).success).toBe(false);
     expect(noeud('traits.json', 'passive').safeParse([plancher]).success).toBe(false);
     expect(signeAstrologique.shape.ops.safeParse([plancher]).success).toBe(false);
-    expect(noeud('mutations.json', 'effects').safeParse(effetPortant(sansPlancher)).success).toBe(true);
-    expect(noeud('mutations.json', 'effects').safeParse(effetPortant(plancher)).success).toBe(false);
+    expect(parserSousCatalogue(noeud('mutations.json', 'effects'), effetPortant(sansPlancher), catalogueDuProcessus()).success).toBe(true);
+    expect(parserSousCatalogue(noeud('mutations.json', 'effects'), effetPortant(plancher), catalogueDuProcessus()).success).toBe(false);
   });
 
   it('un régime inconnu est nommé', () => {
@@ -115,7 +115,7 @@ describe('fin d’une affliction ciblée — `endPsych.instance` et Condition `c
 
   it('contrat positif : ADMISES dans les `effects` d’un Trait psychologique', () => {
     const effets = noeud('psychology.json', 'effects');
-    expect(effets.safeParse(siPlusEnVue({ kind: 'cibleEnVue' }, finDInstance)).success).toBe(true);
+    expect(parserSousCatalogue(effets, siPlusEnVue({ kind: 'cibleEnVue' }, finDInstance), catalogueDuProcessus()).success).toBe(true);
     expect(parserSousCatalogue(effets, siPlusEnVue({ kind: 'cibleEnVue', hostiles: true }), catalogueDuProcessus()).success).toBe(true);
   });
 

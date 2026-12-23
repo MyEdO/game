@@ -19,7 +19,8 @@ export interface EtatDeJauge {
   appliques?: Record<string, number>;
   /** Les facteurs (ids) que le prochain recalcul d'une jauge à `cadence` tirera. MDG 14 l.143 */
   notes?: string[];
-  /** Minute de `gameTime` du dernier recalcul d'une jauge à `cadence`, ou de sa naissance. */
+  /** Minute de `gameTime` du dernier recalcul d'une jauge à `cadence`, ou de sa naissance ; absente d'une jauge née sans
+   *  horloge, dont `reglerLesJauges` ouvre la première période. */
   depuis?: number;
 }
 
@@ -27,7 +28,12 @@ export interface EtatDeJauge {
 export type JaugesPortees = Record<string, EtatDeJauge>;
 
 /** L'état d'une `jauge` qui naît à `now` : à sa base, la première période de sa `cadence` ouverte. */
-const etatNeuf = (jauge: Jauge, now: number): EtatDeJauge => ({ score: jauge.base, ...(jauge.cadence ? { depuis: now } : {}) });
+const etatNeuf = (jauge: Jauge, now: number): EtatDeJauge => ouvrirSaPeriode({ score: jauge.base }, jauge, now);
+
+/** `etat` à la première période de la `cadence` de `jauge` ouverte à `now`, s'il n'en a pas. */
+function ouvrirSaPeriode(etat: EtatDeJauge, jauge: Jauge, now: number): EtatDeJauge {
+  return jauge.cadence && etat.depuis === undefined ? { ...etat, depuis: now } : etat;
+}
 
 /** La jauge `id` du catalogue ; lève hors de lui. */
 export const jaugeDuCatalogue = (id: string, cat: Catalogue): Jauge => garanti(entreeDe('jauges', id, cat), id, 'jauge');
@@ -81,7 +87,7 @@ export function passifsDesJaugesDuPersonnage({ jauges }: { jauges?: JaugesPortee
   if (!jauges) return [];
   return jaugesDuPorteur('personnage', cat).flatMap((jauge) => {
     const palier = jauges[jauge.id] && palierDeLaJauge(jauge, jauges[jauge.id].score);
-    return (palier?.passive ?? []).map((op) => ({ op, src: { category: 'jauges', id: jauge.id } as const, label: palier!.label }));
+    return (palier?.passive ?? []).map((op) => ({ op, kind: 'intrinseque', src: { category: 'jauges', id: jauge.id } as const, label: palier!.label }));
   });
 }
 
@@ -157,7 +163,7 @@ export const echeancesDeLaJauge = (etat: EtatDeJauge, jauge: Jauge, now: number,
 /** Recalcule à chacune de leurs échéances jusqu'à `now` les jauges à `cadence` d'un `porteur`, sauf `sauf` : les jauges
  *  d'après, et chaque recalcul. */
 export function reglerLesJauges(porteur: Jauge['porteur'], portees: JaugesPortees, now: number, rng: RNG, cat: Catalogue, sauf?: string): { portees: JaugesPortees; recalculs: (Recalcul & { jauge: Jauge; avant: number })[] } {
-  let courantes = portees;
+  let courantes: JaugesPortees = Object.fromEntries(Object.entries(portees).map(([id, etat]) => [id, ouvrirSaPeriode(etat, jaugeDuCatalogue(id, cat), now)]));
   const recalculs = jaugesDuPorteur(porteur, cat).filter((j) => j.id !== sauf).flatMap((jauge) =>
     echeancesDeLaJauge(etatDeLaJauge(courantes, jauge), jauge, now, cat).map((quand) => {
       const { score: avant } = etatDeLaJauge(courantes, jauge);

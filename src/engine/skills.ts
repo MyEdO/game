@@ -44,7 +44,7 @@ import { buildActorView } from './actorView';
 import type { MenaceId } from './menace';
 import { evalCondition, type Condition, type ConditionCtx, type FlowTest } from './flowCore';
 import { valeurSansTirage } from './formule';
-import type { CodexTarget } from './ruleRefs';
+import { REGLE_DU_STATUT, type CodexTarget } from './ruleRefs';
 import { ligneDeRegle, premiereLigne, rangeesDeRegle, refDeRegle } from './reglesChiffrees';
 import { actorStatus, coteDesStatuts, type IssueDeReaction } from './social';
 import { hasActiveFlag } from './activeFlags';
@@ -344,7 +344,7 @@ export function modificateursSociauxPsy(tester: Combatant, targetGroups: string[
 /** Le Test `test` se mesure-t-il au Statut de son interlocuteur : il en déclare un (`vsStatus`), et une rangée en vigueur
  *  de la règle du Statut vise sa Compétence ? LDB 08 l.57-83 ; CRB 028 l.78-82 */
 export const seMesureAuStatut = (test: Pick<FlowTest, 'skill' | 'vsStatus'>, cat: Catalogue): boolean =>
-  test.vsStatus !== undefined && rangeesDeRegle('statut', cat).some((r) => viseLaCompetence(r.skills, test));
+  test.vsStatus !== undefined && rangeesDeRegle(REGLE_DU_STATUT, cat).some((r) => viseLaCompetence(r.skills, test));
 
 const viseLaCompetence = (skills: readonly string[] | undefined, { skill }: Pick<FlowTest, 'skill'>): boolean =>
   !!skill && !!skills?.includes(skill.id);
@@ -361,7 +361,7 @@ export function modificateursDeStatut(testeur: Combatant, test: TestFaceAuStatut
   const m: ModificateursDuTest = { mods: [], modsDR: [], sources: [] };
   if (!test.vsStatus || !seMesureAuStatut(test, cat) || test.reaction === 'braver-le-statut') return m;
   const cc: ConditionCtx = { ...contexteDuTesteur(testeur, test, cat), roundDeCombat: test.roundDeCombat };
-  const lue = premiereLigne('statut', (r) => viseLaCompetence(r.skills, test)
+  const lue = premiereLigne(REGLE_DU_STATUT, (r) => viseLaCompetence(r.skills, test)
     && (!r.mendicite || !!test.begging) && (r.when === undefined || evalCondition(r.when, cc, cat)), cat);
   const ligne = test.reaction === 'opinions-extremes' ? sousUneOpinionExtreme(lue, test, cat) : lue;
   if (!ligne) return m;
@@ -372,12 +372,12 @@ export function modificateursDeStatut(testeur: Combatant, test: TestFaceAuStatut
 
 /** LDB 08 l.46, l.59 */
 function sousUneOpinionExtreme(ligne: LigneDeModificateur | null, test: TestFaceAuStatut, cat: Catalogue): LigneDeModificateur | null {
-  const { opinionsExtremes } = garanti(entreeDe('regles', 'statut', cat), 'statut', 'règle du Statut');
+  const { opinionsExtremes } = garanti(entreeDe('regles', REGLE_DU_STATUT, cat), REGLE_DU_STATUT, 'règle du Statut');
   if (!opinionsExtremes) return ligne;
   const base = ligne && 'value' in ligne ? ligne.value : 0;
   const avis = { favorable: 1, hostile: -1, 'non-renseigne': 0 }[test.avisSurLeStatut ?? regleActive('social-opinions-extremes-avis-par-defaut', cat) ?? 'non-renseigne'];
   const value = viseLaCompetence(opinionsExtremes.inverse, test) ? -base : base + avis * opinionsExtremes.avis;
-  return value ? { label: libelleDeValeur(issueDeReactionSchema, 'opinions-extremes'), famille: 'jet', ref: refDeRegle('statut'), value } : null;
+  return value ? { label: libelleDeValeur(issueDeReactionSchema, 'opinions-extremes'), famille: 'jet', ref: refDeRegle(REGLE_DU_STATUT), value } : null;
 }
 
 /** ADE3 17 l.33 */

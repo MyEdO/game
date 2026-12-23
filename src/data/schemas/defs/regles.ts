@@ -24,6 +24,7 @@ import {
   reachSchema,
   sourceRefSchema,
 } from '../grammaire/valeurs';
+import { REGLE_DU_STATUT } from '../../../engine/ruleRefs';
 import { ref, refs } from '../grammaire/ref';
 import { listeCle } from '../grammaire/collection-cle';
 import {
@@ -205,8 +206,14 @@ const doc = document(
     exiges: ['desc', 'source'],
     variantes: VARIANT_RESOLVED_FIELDS,
     affinerEntree: (entree) => entree.superRefine((regle, ctx) => {
-      if (regle.opinionsExtremes) for (const [i, r] of ((regle.rangees ?? []) as readonly z.output<typeof rangeeSchema>[]).entries())
-        if (r.valeur === undefined) ctx.addIssue({ code: 'custom', path: ['rangees', i, 'valeur'], message: `rangée « ${r.id} » : \`opinionsExtremes\` ne modifie qu’une \`valeur\`.` });
+      const duStatut = (regle.variantOf ?? regle.id) === REGLE_DU_STATUT;
+      if (regle.opinionsExtremes && !duStatut) ctx.addIssue({ code: 'custom', path: ['opinionsExtremes'], message: `\`opinionsExtremes\` ne se lit que sur la règle « ${REGLE_DU_STATUT} ».` });
+      for (const [i, r] of ((regle.rangees ?? []) as readonly z.output<typeof rangeeSchema>[]).entries()) {
+        if (duStatut && !r.skills) ctx.addIssue({ code: 'custom', path: ['rangees', i, 'skills'], message: `rangée « ${r.id} » : une rangée du Statut nomme ses Compétences.` });
+        for (const champ of duStatut ? [] : ['skills', 'when', 'mendicite'] as const)
+          if (r[champ] !== undefined) ctx.addIssue({ code: 'custom', path: ['rangees', i, champ], message: `rangée « ${r.id} » : \`${champ}\` ne se lit que sur la règle « ${REGLE_DU_STATUT} ».` });
+        if (regle.opinionsExtremes && r.valeur === undefined) ctx.addIssue({ code: 'custom', path: ['rangees', i, 'valeur'], message: `rangée « ${r.id} » : \`opinionsExtremes\` ne modifie qu’une \`valeur\`.` });
+      }
       if ((regle.exclusDeCorruption === undefined) === (regle.motifExclusionDeCorruption === undefined)) return;
       ctx.addIssue({
         code: 'custom',
