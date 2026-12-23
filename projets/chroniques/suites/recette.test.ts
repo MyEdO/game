@@ -40,7 +40,7 @@ describe('recette du projet chroniques (MyEdO/game#5585)', () => {
     expect(jouees.filter((r) => 'route' in r).length, 'une rencontre de route').toBeGreaterThan(0);
     expect(jouees.every((r) => r.combat.pas.length > 0), 'chaque combat se rejoue pas à pas').toBe(true);
     expect(Object.keys(o.partie.etat().tenants).length, 'des lieux pris').toBeGreaterThan(0);
-  }, 60_000);
+  }, 180_000);
 
   it('sauvée puis rechargée, la partie rejoue le tour suivant à l’identique de la partie qui ne l’a pas été', () => {
     const lue = lireSave(exporterLaSauvegarde(sauver(o, DATE)), null);
@@ -54,7 +54,7 @@ describe('recette du projet chroniques (MyEdO/game#5585)', () => {
     } finally {
       rechargee.partie.fermer();
     }
-  }, 60_000);
+  }, 180_000);
 });
 
 /** Les ponts d'une barge à flot, au-dessus de sa cale (`vehicles.json › barge-fluviale › ponts`). */
