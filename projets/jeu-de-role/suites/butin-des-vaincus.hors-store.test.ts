@@ -21,7 +21,7 @@ const ARMURES = [
 ] as const;
 
 describe('le butin des vaincus des rencontres livrées (#7468)', () => {
-  it('l’Arène : le groupe qui entre au camp de Bella ouvre une rencontre dont l’arc et l’épée des vaincus font le butin', () => {
+  it('l’Arène : le groupe qui entre au camp de Bella ouvre une rencontre dont les armes et les vestes de cuir des vaincus font le butin', () => {
     const banc = ouvrirLeBanc();
     const { getState: s } = banc;
     s().fixerLeGroupe(groupeVitrineDeScenario(idsDeTest));
@@ -29,7 +29,7 @@ describe('le butin des vaincus des rencontres livrées (#7468)', () => {
     poserLeGroupe(s, banc.setState, { x: 26, y: 10 });
     const { combatants, butinDesVaincus } = s().battle!;
     expect(butinDesVaincus).toBe(true);
-    expect(combatants.filter((c) => campOf(c) === 'hostile').flatMap((c) => (c.items ?? []).map((i) => i.trappingId))).toEqual(['arc', 'epee-batarde']);
+    expect(combatants.filter((c) => campOf(c) === 'hostile').flatMap((c) => (c.items ?? []).map((i) => i.trappingId))).toEqual(['arc', 'veste-de-cuir', 'epee-batarde', 'veste-de-cuir']);
   });
 
   it.each(ARMURES)('%s, %s : l’armure de %s s’attribue à la victoire, puis s’essaie au premier port', (campagne, sceneId, porteur, armure) => {

@@ -122,13 +122,13 @@ export function makeForet() {
         ]),
       },
       {
-        // Le camp de Bella la Noire — PNJ nommée du bestiaire (LDB 77 l.87), à la tête de ses coupe-jarrets.
+        // Le camp de Bella la Noire — PNJ nommée du bestiaire (LDB 77 l.87), à la tête de ses coupe-jarrets (LDB 08 l.3103).
         id: 'enc-foret-bande',
         butinDesVaincus: true,
         enemies: [
           { creature: { id: 'bella-la-noire' }, pos: { x: 31, y: 11 } },
-          { creature: { id: 'humain' }, pos: { x: 29, y: 9 }, inventaire: { arc: false }, randomChars: true, label: 'Coupe-jarret de Bella', appearance: { tenue: 'hors-la-loi', sex: 'F' } },
-          { creature: { id: 'humain' }, pos: { x: 33, y: 13 }, inventaire: { 'epee-batarde': false }, randomChars: true, label: 'Spadassin de Bella', appearance: { tenue: 'hors-la-loi' } },
+          { creature: { id: 'humain' }, pos: { x: 29, y: 9 }, inventaire: { arc: false, 'veste-de-cuir': true }, randomChars: true, label: 'Coupe-jarret de Bella', appearance: { tenue: 'hors-la-loi', sex: 'F' } },
+          { creature: { id: 'humain' }, pos: { x: 33, y: 13 }, inventaire: { 'epee-batarde': false, 'veste-de-cuir': true }, randomChars: true, label: 'Spadassin de Bella', appearance: { tenue: 'hors-la-loi' } },
           { creature: { id: 'chien' }, pos: { x: 28, y: 14 } },
         ],
         onVictory: flowOf([
