@@ -46,7 +46,7 @@ export function valeurDuCombattant(c: Combatant, cat: Catalogue = catalogueDuPro
   px += Math.max(0, blessures - maxWounds(chars, 'moyenne', undefined, cat)) * parBlessure;
   px += valeurDesTraits(c, bonus(chars.force), cat) + valeurDeLaTaille(c, cat) + valeurDeLEquipement(c, cat);
   const profil = p?.presetCreature ?? (p?.ref !== undefined ? entreeDe('creatures', p.ref, cat) : undefined);
-  return px * Math.min(1, blessures / maxWounds(ref, 'moyenne', undefined, cat)) + (profil?.ajustement ?? 0);
+  return px * Math.min(1, blessures / maxWounds(tableTotale(CHAR_KEYS, (k) => ref[k] ?? 0), 'moyenne', undefined, cat)) + (profil?.ajustement ?? 0);
 }
 
 /** La valeur en PX de la bande `membres` : la somme de `valeurDuCombattant` de ses vivants, ceux sans valeur à 0.
