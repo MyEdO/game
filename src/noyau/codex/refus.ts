@@ -16,7 +16,7 @@ import { libelleDeValeur } from '../../data/schemas/grammaire/meta';
 import { acteDeDeverrouillageSchema, availabilitySchema } from '../../data/schemas/grammaire/valeurs';
 import { deElide, pluriel, t, type MsgKey, type Trous } from '../../i18n';
 import type { NomDeDonnee, PlayerText } from '../../i18n/playerText';
-import { humanizeSansObjet, libelleDeLEvenement } from './humanize';
+import { humanizeCondition, humanizeSansObjet, libelleDeLEvenement } from './humanize';
 
 /** Le refus de chaque motif. */
 type RefusParMotif = { [R in RaisonDuRefus as R['motif']]: R };
@@ -90,6 +90,7 @@ function cleDuRefus(r: RaisonDuRefus, cat: Catalogue): MsgKey {
     case 'testSansAction': return `refus.testSansAction.${r.test}`;
     case 'aucunChemin': return r.etage === null ? 'refus.aucunChemin' : 'refus.aucunChemin.etage';
     case 'choixAFaire': return `refus.choixAFaire.${r.choix}`;
+    case 'poseEnDouble': return `refus.poseEnDouble.${r.pose}`;
     case 'creationInachevee': return `refus.creationInachevee.${r.reste}`;
     case 'competencesDEspece': return r.plus3 ? 'refus.competencesDEspece' : 'refus.competencesDEspece.a5';
     default: return `refus.${r.motif}`;
@@ -102,7 +103,8 @@ function trousDuRefus(r: RaisonDuRefus, cat: Catalogue): Parameters<typeof t>[1]
     case 'nonTentable': return { ...(r.qui !== null && { qui: r.qui }), quoi: quoiRefuse(r.quoi, cat) };
     case 'reparationNonTentable': return { reparation: t(CLE_DE_LA_REPARATION[r.reparation]) };
     case 'pose': return { navire: r.navire };
-    case 'jetFerme': case 'pasAvecLeGroupe': case 'defenseNonGagnee': return {};
+    case 'jetFerme': case 'pasAvecLeGroupe': case 'defenseNonGagnee': case 'poseEnDouble': return {};
+    case 'conditionDOptionNonTenue': return { condition: humanizeCondition(r.condition, [], false, cat) };
     case 'binomeAuBouclier': return { bouclier: r.bouclier };
     case 'elanInsuffisant': return { cout: r.cout, qui: r.qui, avantage: r.avantage };
     case 'bordeeNoArc': return { navire: r.navire, cote: t(`bord.${r.cote}`) };

@@ -9,12 +9,13 @@ const source = { book: 'livre-de-base', page: 1 };
 const etat = (id: string, label: string) => ({ id, type: 'etats', label, source, marqueCouleur: '#808080' });
 const poser = (id: string) => ({ op: 'condition', id: { id }, value: 1 });
 const effet = (id: string) => ({ kind: 'effet', effet: { type: 'ops', on: 'target', ops: [poser(id)] } });
-const GROUPES = [
+const groupes = (option: object) => [
   { condition: { kind: 'compare', subject: { who: 'caster', condition: 'aveugle' }, op: '>=', value: 1 }, prix: [poser('extenue')], echelle: true,
-    options: [{ id: 'a', label: 'Éblouir', dr: 3, remplace: true, sort: { range: { kind: 'touch' }, damage: 4 }, effects: effet('sonne') }] },
+    options: [{ id: 'a', label: 'Éblouir', dr: 3, remplace: true, effects: effet('sonne'), ...option }] },
 ];
-const sort = { id: 'sort-a-option', type: 'spells', family: 'arcane', ecole: 'sort', subType: null, cn: 0, label: 'Sort', source, range: null, target: null, duration: null, desc: 'Prose.' };
-const talent = { id: 'pacte', type: 'talents', label: 'Pacte', max: null, test: null, source, surincantation: { domaine: { id: 'feu' }, groupes: GROUPES } };
+const GROUPES = groupes({ sort: { range: { kind: 'touch' }, damage: 4 } });
+const sort = { id: 'sort-a-option', type: 'spells', family: 'arcane', ecole: 'sort', subType: null, cn: 0, label: 'Sort', source, range: null, target: null, duration: null, missile: true, damage: 1, desc: 'Prose.' };
+const talent = { id: 'pacte', type: 'talents', label: 'Pacte', max: null, test: null, source, surincantation: { domaine: { id: 'feu' }, groupes: groupes({}) } };
 const livre = {
   'etats.json': [etat('aveugle', 'Aveugle'), etat('extenue', 'Exténué'), etat('sonne', 'Sonné')],
   'spells.json': [{ ...sort, surincantation: GROUPES }], 'talents.json': [talent],

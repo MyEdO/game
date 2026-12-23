@@ -767,7 +767,7 @@ function referencesDIncantation(spellId: string, cat: Catalogue): { reference: R
 
 /** Le libellé de ligne de l'incantation `pc` de `lanceur` : la Prière, ou l'Incantation et son NI (`castingNumberOf`). */
 export function libelleDIncantation(pc: Parameters<typeof effectiveSpellOf>[0] & Pick<PendingCast, 'result'>, lanceur: Combatant | undefined, cat: Catalogue = catalogueDuProcessus()): string {
-  const spell = effectiveSpellOf(pc, cat);
+  const spell = effectiveSpellOf(pc, lanceur, cat);
   if (!spell) return '';
   return castInfoIsPrayer(spell) ? 'Prière' : `Incantation / NI ${pc.result?.niRequired ?? castingNumberOf(spell, {}, [], lanceur, cat)}`;
 }

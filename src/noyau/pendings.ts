@@ -45,7 +45,8 @@ import type { CauseCoupCritique, CriticalResolved, OrigineCritique } from '../en
 import type { Maladresse } from '../engine/oups';
 import type { SeuilDeSauvegarde } from '../engine/traits/dispatch';
 import type { StakeRef, SpellData } from '../data';
-import type { OvercastAxis } from '../engine/overcast';
+import type { AuxValeursInitiales, OvercastAxis } from '../engine/overcast';
+import type { CleDOption } from '../engine/optionsDuLancement';
 import type { CastResult, CritChoice, MissileResult, IncantationDuProjectile } from '../engine/magic';
 import type { HealMode, TestDeSoin } from '../engine/healing';
 import type { TypeAcquis } from '../engine/psychology';
@@ -781,7 +782,7 @@ export interface ToucheDeProjectile {
   /** D'où part la touche à l'écran : le lanceur, ou la cible précédente d'un rebond (LDB 47 l.340). */
   de: string;
   targetId: string;
-  spell: SpellData;
+  spell: SpellData & AuxValeursInitiales;
   mres: CastResult & Partial<MissileResult>;
   /** Modificateur de DR du TALENT de la zone du lancement. Une cible touchée HORS de cette zone
    *  (rebond d'« Attaques en chaîne ») est SA propre zone : elle porte alors son propre Talent. */
@@ -938,7 +939,7 @@ export type SauvegardeSuite =
 export interface SortSurLaCible {
   casterId: string;
   targetId: string;
-  spell: SpellData;
+  spell: SpellData & AuxValeursInitiales;
   /** Le d100 de l'Incantation, lu par le Coup Critique d'une Incantation critique. LDB 46 l.30 */
   roll: number;
   /** DR du Sort tel que le subit la cible (`drDuSortContre`). */
@@ -1257,6 +1258,8 @@ export interface PendingCast {
    *  absent des sources non-missile / hors option (`overcastAxes` ne l'expose alors pas). `option` compte des DR, non des pas :
    *  ceux du surplus alloués à l'option du Sort (`cransDOption`). LDB 47 l.17 */
   overcast?: Record<OvercastAxis, number>;
+  /** Les options de Surincantation prises (`optionsDuLancement`), chacune une fois. LDB 47 l.17 */
+  optionsDeSurincantation?: readonly CleDOption[];
   /** Jets sur le Tableau CHOISIS par le lanceur, borné aux pas alloués à `overcast.duration`
    *  (EDOC 13 l.276 : « vous POUVEZ » — le jet sur le Tableau est déclinable, jamais forcé). Absent = tous les pas
    *  (le paquet complet reste le geste zéro-clic) — clampé par réglage `cast.surincantation*` si la Durée redescend. */

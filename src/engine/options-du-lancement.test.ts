@@ -54,7 +54,7 @@ describe('schéma des options d’un Sort', () => {
       { prix: [EPUISE], options: [option('a'), option('b', { sort: { range: { kind: 'touch' }, damage: 4 } })] },
       { condition: AVEUGLE_AU_LANCEUR, echelle: true },
       { options: [option('c', { remplace: true, effects: ops('caster', SOIN) })] },
-    ], { effects: ops('target', ECHELLE) })).toEqual([]);
+    ], { effects: ops('target', ECHELLE), missile: true })).toEqual([]);
   });
 
   it('refuse un groupe vide, une option sans objet, un coût nul ou fractionnaire', () => {
@@ -103,6 +103,44 @@ describe('schéma des options d’un Sort', () => {
     refuse([{ options: [option('a', { sort: instant })] }], 'atExpiry', { effects: fin });
     expect(lire([{ options: [option('a', { sort: instant, remplace: true })] }], { effects: fin })).toEqual([]);
   });
+
+  describe('une option garde au lancement ce qu’il a déjà tranché', () => {
+    const change = (valeurs: object) => [{ options: [option('a', { sort: valeurs })] }];
+    const zone = (meters: number, plus: object = {}) => ({ kind: 'area', span: 'radius', meters, ...plus });
+    const VOUS = { kind: 'self' };
+
+    it('l’ancrage de la Cible : sans zone, au lanceur, à un point', () => {
+      const ANCRAGE = 'garde l’ancrage';
+      refuse(change({ target: zone(8) }), ANCRAGE);
+      refuse(change({ target: { kind: 'count', n: 2 } }), ANCRAGE, { target: zone(4) });
+      refuse(change({ target: zone(8, { anchor: 'target' }) }), ANCRAGE, { target: zone(4) });
+      refuse(change({ range: VOUS }), ANCRAGE, { target: zone(4) });
+      refuse(change({ range: { kind: 'touch' } }), ANCRAGE, { range: VOUS, target: zone(4) });
+      for (const champs of [{ target: zone(4) }, { range: VOUS, target: zone(4) }]) expect(lire(change({ target: zone(8) }), champs)).toEqual([]);
+    });
+
+    it('les Dégâts, à un Projectile magique hors Souffle', () => {
+      const PROJECTILE = 'ceux d’un Projectile magique';
+      refuse(change({ damage: 4 }), PROJECTILE);
+      refuse(change({ damage: 4 }), PROJECTILE, { missile: true, breathAttack: true });
+      expect(lire(change({ damage: 4 }), { missile: true })).toEqual([]);
+    });
+
+    it('le camp visé, choisi au lancement', () => {
+      refuse(change({ target: zone(8, { choixDeCibles: true }) }), 'retirer « choixDeCibles »', { target: zone(4, { choixDeCibles: true }) });
+      expect(lire(change({ target: zone(8) }), { target: zone(4, { choixDeCibles: true }) })).toEqual([]);
+    });
+
+    it('le « + » de la Durée, dans les deux sens, variantes comprises', () => {
+      const duree = (value: number, plus: object = {}) => ({ duration: { kind: 'rounds', value, ...plus } });
+      const PLUS = { plus: true };
+      refuse(change(duree(9, PLUS)), 'garde le « + »', duree(3));
+      refuse(change(duree(9)), 'garde le « + »', duree(3, PLUS));
+      expect(lire(change(duree(9, PLUS)), duree(3, PLUS))).toEqual([]);
+      expect(lire(change(duree(9)), duree(3))).toEqual([]);
+      refuse(change(duree(9)), 'garde le « + »', { ...duree(3), variants: [{ when: { rule: 'magie-vdm-incantation' }, ...duree(4, PLUS), source }] });
+    });
+  });
 });
 
 describe('schéma des options d’un Talent', () => {
@@ -115,6 +153,12 @@ describe('schéma des options d’un Talent', () => {
     expect(lire({ domaine: { id: 'feu' }, groupes: [{ echelle: true }] })).toEqual([expect.stringContaining('jamais au Talent')]);
     expect(lire({ domaine: { id: 'feu' }, groupes: [{ options: [pose] }] })).toEqual([expect.stringContaining('au plus une zone')]);
     expect(lire({ domaine: { id: 'feu' }, groupes: [{ options: [{ ...pose, remplace: true }] }] })).toEqual([]);
+  });
+
+  it('l’option d’un Talent joue des effets, sans valeur du Sort', () => {
+    const offre = (champs: object) => ({ domaine: { id: 'feu' }, groupes: [{ options: [option('a', champs)] }] });
+    expect(lire(offre({ effects: ops('target', SOIN), sort: { range: { kind: 'touch' } } }))).toEqual([expect.stringContaining('sort')]);
+    expect(lire(offre({}))).toHaveLength(1);
   });
 });
 
@@ -130,8 +174,8 @@ describe('optionsDuLancement', () => {
 
   it('rend chaque groupe du Sort : ses options sous leur clé stable, son prix, son échelle', () => {
     expect(optionsDuLancement(lanceur(), DEUX_GROUPES, CAT)).toEqual([
-      { ouvert: true, prix: [EPUISE], options: [{ ...option('a'), cle: 'spells:s:a' }, { ...option('b'), cle: 'spells:s:b' }] },
-      { ouvert: false, condition: AVEUGLE_AU_LANCEUR, echelle: true, options: [{ ...option('c'), cle: 'spells:s:c' }] },
+      { source: { kind: 'sort', id: 's' }, ouvert: true, prix: [EPUISE], options: [{ ...option('a'), cle: 'spells:s:a' }, { ...option('b'), cle: 'spells:s:b' }] },
+      { source: { kind: 'sort', id: 's' }, ouvert: false, condition: AVEUGLE_AU_LANCEUR, echelle: true, options: [{ ...option('c'), cle: 'spells:s:c' }] },
     ]);
   });
 

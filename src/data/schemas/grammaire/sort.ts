@@ -121,6 +121,8 @@ const valeursDOptionSchema = nommerChamps(z.strictObject({
   damage: z.number().optional(),
 }).superRefine((v, ctx) => {
   if (!Object.keys(v).length) ctx.addIssue({ code: 'custom', message: 'écrire la Portée, la Cible, la Durée ou les Dégâts que l’option change, ou retirer « sort ».' });
+  if (v.target?.kind === 'area' && v.target.choixDeCibles)
+    ctx.addIssue({ code: 'custom', path: ['target', 'choixDeCibles'], message: 'le camp visé se choisit au lancement, avant toute option : retirer « choixDeCibles » de la Cible de l’option.' });
 }), {
   range: { label: 'Portée' },
   target: { label: 'Cible' },
@@ -204,6 +206,7 @@ export const surincantationDuDomaineSchema = structureDuDomaine(nommerChamps(z.s
   groupes: surincantationSchema,
 }).superRefine((v, ctx) => {
   if (v.groupes.some((g) => g.echelle)) ctx.addIssue({ code: 'custom', path: ['groupes'], message: '« echelle » gouverne l’échelle d’un sort : elle s’écrit au sort, jamais au Talent.' });
+  if (v.groupes.some((g) => g.options?.some((o) => o.sort))) ctx.addIssue({ code: 'custom', path: ['groupes'], message: '« sort » change les valeurs d’un sort : l’écrire au sort, jamais au Talent, qui ignore le sort lancé.' });
   // Le Talent ignore ce que pose le sort lancé : une zone ou un rebond y exige toujours « remplace ».
   refuserLesPosesEnTrop(ctx, ['groupes'], [{ op: 'zone' }, { op: 'chain' }], v.groupes.flatMap((g) => g.options ?? []));
 }), {

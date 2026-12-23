@@ -808,12 +808,14 @@ const deDuTest = {
   teste: (_s: Jeu, p: PendingTest) => designeDuSujet(p.sujet),
 };
 
+/** Le Sort que lance le jet de `p`, avant toute Surincantation : un jet refait la remet à zéro (`overcastReset`). */
+const sortDuJet = (s: Jeu & Partial<CatalogueDeLaPartie>, p: PendingCast) => effectiveSpellOf({ ...p, ...overcastReset() }, porteurParId(s, p.casterId), catalogueDu(s));
+
 /** Patch d'un jet d'incantation qui remplace `result` : le budget de Surincantation a changé, l'allocation
  *  retombe (`overcastReset`) et le moteur la refait pour le lanceur qu'il conduit (`surincantationDuMoteur`). */
 function castRelance(s: Jeu & Partial<CatalogueDeLaPartie>, p: PendingCast, result: CastResult): Partial<PendingCast> {
   const caster = porteurParId(s, p.casterId);
-  const cat = catalogueDu(s);
-  const spell = effectiveSpellOf(p, cat);
+  const spell = sortDuJet(s, p);
   const plan = caster && spell ? surincantationDuMoteur(s, p, caster, spell, result, p.critChoice) : {};
   return { result, ...overcastReset(), ...plan };
 }
@@ -823,7 +825,7 @@ function castRelance(s: Jeu & Partial<CatalogueDeLaPartie>, p: PendingCast, resu
  *  LDB 46 l.173 */
 function jetDIncantationReecrit(s: Jeu & Partial<CatalogueDeLaPartie>, p: PendingCast, actor: Combatant, tr: TestResult, resilience = false): Partial<PendingCast> | null {
   const cat = catalogueDu(s);
-  const t = actorIn(s, p.targetId); const spell = effectiveSpellOf(p, cat);
+  const t = actorIn(s, p.targetId); const spell = sortDuJet(s, p);
   if (!t || !spell || !p.result) return null;
   const { sea, missile } = jetNaturelDIncantation(s, p, actor, t, spell, cat);
   const adj = withCastTestDRMods(actor, 'incantation', tr, { spell, sea }, cat);
@@ -1114,7 +1116,7 @@ export const FLOWS = paresseux({
     perdu: (p) => !!p.result && !p.result.cast,
     // L'Incantation Critique d'un Sort attend son `critChoice`, LDB 46 l.28-32
     cloture: (p, s) => {
-      const spell = effectiveSpellOf(p, catalogueDu(s));
+      const spell = sortDuJet(s, p);
       return p.result && !p.critChoice && spell && incantationCritique(p.result, spell) ? 'choixCritiqueDu' : null;
     },
     // Le Contre-sort joué fige le jet du lanceur : son influence précède l'opposition. LDB 46 l.156 ; fiche
@@ -1132,7 +1134,7 @@ export const FLOWS = paresseux({
     die: {
       read: (p, actor, _parent, s) => {
         if (!s || !actor || !p.result || p.result.target <= 0) return null;
-        const target = actorIn(s, p.targetId); const spell = effectiveSpellOf(p, catalogueDu(s));
+        const target = actorIn(s, p.targetId); const spell = sortDuJet(s, p);
         if (!target || !spell) return null;
         const { difficulty, extraMod } = jetNaturelDIncantation(s, p, actor, target, spell, catalogueDu(s));
         const cible = castTestTarget(actor, spell, difficulty, extraMod, catalogueDu(s));
@@ -1141,11 +1143,11 @@ export const FLOWS = paresseux({
       write: (s, p, actor, _g, tr) => (actor ? jetDIncantationReecrit(s, p, actor, tr) : null),
       // Voie RÉSILIENCE : le point acheté fait PARTIR le sort (DR ≥ NI, LDB 17 l.75).
       resilience: (s, p, actor, _g, tr) => (actor ? jetDIncantationReecrit(s, p, actor, tr, true) : null),
-      teste: (s, p) => { const spell = effectiveSpellOf(p, catalogueDu(s)); return spell && { skill: castInfo(spell).skill }; }, // LDB 40 l.13 ; LDB 46 l.22-24
+      teste: (s, p) => { const spell = sortDuJet(s, p); return spell && { skill: castInfo(spell).skill }; }, // LDB 40 l.13 ; LDB 46 l.22-24
     },
     resolve: (s, p, actor, _get, forced) => {
       const target = actorIn(s, p.targetId);
-      const spell = effectiveSpellOf(p, catalogueDu(s)); // NI ×2 si lecture au grimoire (LDB 47 l.21)
+      const spell = sortDuJet(s, p); // NI ×2 si lecture au grimoire (LDB 47 l.21)
       if (!actor || !target || !spell) return null;
       // La relance se rejette au contexte du jet naturel ; le dé choisi s'évalue contre sa cible, jet posé ou non.
       const { difficulty, extraMod, sea, missile } = jetNaturelDIncantation(s, p, actor, target, spell, catalogueDu(s));
@@ -1179,7 +1181,7 @@ export const FLOWS = paresseux({
     // Inversion (LDB 12 l.42) : le Test de lancement du sort, qu'un jeton peut seul viser (Lustria 88 l.27).
     reverse: {
       skillOf: (s, p) => {
-        const spell = effectiveSpellOf(p, catalogueDu(s));
+        const spell = sortDuJet(s, p);
         return spell ? { skill: castInfo(spell).skill, sort: spell.id } : null;
       },
       current: (p) => (p.result && p.result.target > 0 ? { roll: p.result.roll, cible: cibleDe(p.result) } : null),
@@ -1192,7 +1194,7 @@ export const FLOWS = paresseux({
       // Chance « +1 DR » : peut franchir le NI, cumulable.
       derive: (s, p, actor) => {
         const target = actorIn(s, p.targetId);
-        const spell = effectiveSpellOf(p, catalogueDu(s));
+        const spell = sortDuJet(s, p);
         const courant = p.result!;
         // Un refus d'incanter n'a pas de Test auquel ajouter le DR. LDB 17 l.24
         if (!target || !spell || courant.target <= 0) return null;

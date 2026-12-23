@@ -12,6 +12,7 @@ import { conditionSchema, perSLSchema, portesSansDuree, sujetDuJetSchema } from 
 import { affinerAvecCatalogues, ref, refs } from '../grammaire/ref';
 import { clausesDOption } from '../../../engine/overcast';
 import { opsRetenues } from '../../../engine/flowCore';
+import { ancreDeLaZdE } from '../../../engine/spellRange';
 import { effetsDeSortSchema, refuserLesPosesEnTrop, spellDurationSchema, spellRangeSchema, spellTargetSchema, surincantationSchema } from '../grammaire/sort';
 
 export const file = 'spells.json';
@@ -107,6 +108,9 @@ const champs = {
  *  (`findSpellById`, `entreeDe`) ; un champ n'entre dans la liste qu'une fois exercé par une donnée réelle. #729 */
 export const VARIANT_RESOLVED_FIELDS = ['desc', 'source', 'cn', 'duration', 'effects'] as const;
 
+/** La Durée porte-t-elle le « + » de fin ? LDB 47 l.311 */
+const ajoutDeDuree = (d: object | null | undefined): boolean => !!d && 'plus' in d && d.plus === true;
+
 const doc = document(
   'spells',
   famille,
@@ -169,6 +173,19 @@ const doc = document(
         const { missile, damagePerSL } = v as { missile?: boolean; damagePerSL?: z.output<typeof perSLSchema> };
         if (damagePerSL && (!missile || damagePerSL.de !== 'option')) {
           ctx.addIssue({ code: 'custom', path: ['damagePerSL'], message: 'des Dégâts par DR sont ceux de l’option (« de: option ») d’un Projectile magique (« missile »).' });
+        }
+        const { range, target, breathAttack } = v as Parameters<typeof ancreDeLaZdE>[0] & { breathAttack?: true };
+        for (const { sort, chemin } of options) {
+          if (!sort) continue;
+          if (ancreDeLaZdE({ range: sort.range ?? range, target: sort.target ?? target }) !== ancreDeLaZdE({ range, target })) {
+            ctx.addIssue({ code: 'custom', path: [...chemin, 'sort', sort.target ? 'target' : 'range'], message: 'une option garde l’ancrage de la Cible du sort : sans zone, zone au lanceur, zone à la cible ou zone à un point.' });
+          }
+          if (sort.damage !== undefined && (!missile || breathAttack)) {
+            ctx.addIssue({ code: 'custom', path: [...chemin, 'sort', 'damage'], message: 'les Dégâts d’une option sont ceux d’un Projectile magique (« missile »), hors Souffle.' });
+          }
+          if (sort.duration && [e, ...(e.variants ?? [])].some((forme) => forme.duration !== undefined && ajoutDeDuree(forme.duration) !== ajoutDeDuree(sort.duration))) {
+            ctx.addIssue({ code: 'custom', path: [...chemin, 'sort', 'duration'], message: 'la Durée d’une option garde le « + » de la Durée du sort (« plus ») : l’écrire aux deux, ou à aucune.' });
+          }
         }
         // LDB 47 l.15 ; #4202.
         if (!opsRetenues(e.effects, (n) => n.op === 'zone' && n.durationRounds !== undefined).next().done) {
