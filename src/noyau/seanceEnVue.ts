@@ -1,10 +1,9 @@
-/** La fin de séance ouverte, lue pour l'écran. LDB 05 l.793-841 ; LDB 17 l.81 ; CRB 017 l.23-25, l.70 ; MyEdO/game#5295 */
+/** La fin de séance ouverte, lue pour l'écran. LDB 05 l.793-841 ; CRB 017 l.23-25, l.70 ; MyEdO/game#5295 */
 import { careerLabelFor } from '../data/schemas/catalogue/libelles';
 import { catalogueDu } from '../engine/catalogueDu';
 import { CASE_DU_CHAMP_D_HISTORIQUE, pxDuBareme, type AxeDuGroupe, type AxeDuHerosDeLaSeance, type ChampDHistorique } from '../engine/modeleDeProgression';
 import { nomDe } from '../engine/nom';
 import { champDHistoriqueOuvert, recompenseDeLaSeance } from '../engine/session';
-import { determinationDe, resolveMax } from '../engine/talentEffects';
 import type { Combatant } from '../engine/types';
 import type { GesteDuNoyau } from './actionsDuNoyau';
 import { reglageDuChoixDeFenetre } from './choixDeFenetre';
@@ -14,15 +13,14 @@ import { gainsDeLaSeance, herosDeLaSeance } from './partyFlow';
 import { garanti } from '../lib/garanti';
 
 /** Les champs d'historique dans l'ordre où l'écran les montre. */
-const CHAMPS_DU_HEROS: readonly ChampDHistorique[] = ['motivation', 'ambitionShort', 'ambitionLong'];
+const CHAMPS_DU_HEROS: readonly ChampDHistorique[] = ['ambitionShort', 'ambitionLong'];
 const CASES_DU_GROUPE: readonly AxeDuGroupe[] = ['ambitionCourte', 'ambitionLongue'];
 
-/** Ce que la case `axe` rapporte à `h` : des PX, des Points de Destin ou de Détermination. */
-function gainDeLaCase(h: Combatant, axe: AxeDuGroupe | AxeDuHerosDeLaSeance): { genre: 'px' | 'destin' | 'determination'; n: number } | null {
+/** Ce que la case `axe` rapporte à `h` : des PX ou des Points de Destin. */
+function gainDeLaCase(h: Combatant, axe: AxeDuGroupe | AxeDuHerosDeLaSeance): { genre: 'px' | 'destin'; n: number } | null {
   const r = recompenseDeLaSeance(h, axe);
   if (!r) return null;
-  if ('bareme' in r) return { genre: 'px', n: pxDuBareme(h, r) };
-  return 'destin' in r ? { genre: 'destin', n: r.destin } : { genre: 'determination', n: r.determination };
+  return 'bareme' in r ? { genre: 'px', n: pxDuBareme(h, r) } : { genre: 'destin', n: r.destin };
 }
 
 /** La fin de séance ouverte (`null` : aucune) : chaque héros, ce qu'elle lui vaut (`gainsDeLaSeance`), chaque champ
@@ -44,12 +42,11 @@ export function seanceEnVue(s: Jeu & Partial<CatalogueDeLaPartie>) {
   return {
     heros: seance.map((h) => ({
       id: h.id, nom: nomDe(h), carriere: h.career ? careerLabelFor(h, cat) : null, gains: gainsDeLaSeance(s, h.id),
-      determination: { courant: determinationDe(h), max: resolveMax(h, cat) },
       champs: CHAMPS_DU_HEROS.filter((champ) => champDHistoriqueOuvert(h, champ)).map((champ) => {
         const cases = caseEnVue(CASE_DU_CHAMP_D_HISTORIQUE[champ], h.id);
         return {
-          champ, ecrit: (champ === 'motivation' ? h.motivation : h.details?.[champ]) || null, cases,
-          suivante: champ !== 'motivation' && cases[cases.length - 1]?.cochee ? { verbe: 'ecrireLHistorique', args: [h.id] } satisfies GesteDuNoyau : null,
+          champ, ecrit: h.details?.[champ] || null, cases,
+          suivante: cases[cases.length - 1]?.cochee ? { verbe: 'ecrireLHistorique', args: [h.id] } satisfies GesteDuNoyau : null,
         };
       }),
     })),

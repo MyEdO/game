@@ -181,14 +181,14 @@ const apFromSchema = enumNomme(
   { membreAttaquant: 'LRCC 23 l.245 : tête (morsure, cornes), bras de la main de l’arme ou des mains nues ; maison : jambe droite (piétinement), bras directeur sans main, Corps pour les autres attaques (#6026).' },
 );
 
-const LIBELLES_DES_RESSOURCES_DE_DESTIN = { fortune: 'Chance', fate: 'Destin' } as const;
+const LIBELLES_DES_RESERVES = { fortune: 'Chance', fate: 'Destin', determination: 'Détermination' } as const;
 
-/** Ressource de destin que l'op `gainResource` crédite. */
-export const ressourceDeDestinSchema = enumNomme(LIBELLES_DES_RESSOURCES_DE_DESTIN);
+/** Réserve que l'op `gainResource` fait varier ; la Détermination regagnée ne passe pas son maximum. LDB 17 l.81 */
+export const ressourceDeDestinSchema = enumNomme(LIBELLES_DES_RESERVES);
 
 /** Réserve qu'une dépense débite ou qu'un producteur fait varier (`varierLaReserve`) : la Chance et le Destin tels quels, la
  *  Détermination et la perte de Résilience par le modèle de l'édition. LDB 17 ; CRB 025 l.30 ; CRB 116 l.35 */
-export const reserveVarieeSchema = enumNomme({ ...LIBELLES_DES_RESSOURCES_DE_DESTIN, determination: 'Détermination', perteDeResilience: 'perte de Résilience' });
+export const reserveVarieeSchema = enumNomme({ ...LIBELLES_DES_RESERVES, perteDeResilience: 'perte de Résilience' });
 
 /** Moment où le Destin se dépense (`FateSaveSource`) : sous un coup mortel, à l'hémorragie mortelle, à la mort lente, ou
  *  avant les Dégâts d'une attaque qui touche. LDB 17 l.29-32 ; CRB 025 l.25-27 */
@@ -1041,6 +1041,8 @@ const DECLARATIONS_D_OPS = {
     amount: z.number(),
     perSL: perSLSchema.optional(),
     temporary: z.boolean().optional(),
+  }).superRefine((o, ctx) => {
+    if (o.temporary && o.resource === 'determination') ctx.addIssue({ code: 'custom', path: ['temporary'], message: 'Seuls des Points de Chance ou de Destin s’accordent le temps d’un effet.' });
   }), { op: { label: "opération"  }, resource: { label: "ressource" }, amount: { label: "points" }, perSL: { label: "par DR" }, temporary: { label: "le temps du Sort" } }),
   sbBonus: nommerChamps(z.strictObject({ op: z.literal('sbBonus'), amount: z.number() }), { op: { label: "opération"  }, amount: { label: "Bonus de Force (±)" } }),
   moveScale: nommerChamps(z.strictObject({ op: z.literal('moveScale'), num: z.number().min(0), den: z.number().min(1), durationRounds: formulaSchema.optional() }), { op: { label: "opération"  }, num: { label: "numérateur" }, den: { label: "dénominateur" }, durationRounds: { label: 'durée en Rounds', texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} } }),
@@ -2655,6 +2657,12 @@ const conditionDEspeceSchema = ref(idDe('species', undefined, { nue: true }), {
   who: nommerNoeud(partySelectorSchema.optional(), { nom: 'acteur' }),
 });
 
+/** `{ kind: 'motivation' }` — un héros du groupe a cette Motivation. LDB 17 l.81 */
+const conditionDeMotivationSchema = ref(idDe('motivation', undefined, { nue: true }), {
+  kind: nommerNoeud(z.literal('motivation'), { nom: 'type' }),
+  who: nommerNoeud(partySelectorSchema.optional(), { nom: 'acteur' }),
+});
+
 /** `{ kind: 'classeDeCarriere' }` — un héros du groupe est de l'une des Classes `classes` (`classesDeCarriere`) : celle de
  *  sa carrière courante, ou, `depuis: 'toujours'`, de l'une de ses carrières. LDB 23 l.197 ; AA 12 l.5 */
 const conditionDeClasseSchema = marquerProduit(nommerChamps(z.strictObject({
@@ -2735,6 +2743,7 @@ function branchesDeCondition<R>(renvoi: z.ZodType<R>, admises: readonly Conditio
     variante('Talent du groupe', conditionDeTalentSchema),
     variante('Carrière du groupe', conditionDeCarriereSchema),
     variante('Espèce du groupe', conditionDEspeceSchema),
+    variante('Motivation du groupe', conditionDeMotivationSchema),
     variante('Classe de carrière', conditionDeClasseSchema),
     variante('Expert connu', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('expertConnu') }), { kind: { label: "type"  } }), 'conditionDe', 'condition.expertConnu')),
     // DSLF 084 l.37-41 ; DSLF 085 l.11
@@ -2992,6 +3001,29 @@ export const jetSchema = nommerChamps(z.strictObject({
 /** Tag `menace` d'un Test : une spécialisation de l'entrée `resistance` de `talents.json`
  *  (`MenaceId`, `engine/menace.ts`). */
 export const menaceSchema = specFermeeDe('talent', 'resistance');
+
+/** Les champs d'un Test VISÉ : ce qu'il teste, son contexte, sa menace. `sauf` : toute spécialisation sauf celle nommée.
+ *  CRB 021 l.105, l.366, l.612 */
+export const champsDuTestVise = {
+  ...sujetDuJetSchema.shape,
+  sauf: z.literal(true).optional(),
+  contexte: contexteDeTestSchema.optional(),
+  menace: menaceSchema.optional(),
+};
+export const META_DU_TEST_VISE = {
+  ...metaDesChamps(sujetDuJetSchema, { exigees: true }),
+  sauf: { label: 'Exclure la spécialisation' },
+  contexte: { label: 'Contexte' },
+  menace: { label: 'Menace' },
+};
+export type TestVise = z.output<z.ZodObject<typeof champsDuTestVise>>;
+/** Un Test visé nomme sa Compétence, sa Caractéristique ou sa menace, et `sauf` exclut une spécialisation nommée. */
+export function controlerLeTestVise({ skill, characteristic, menace, sauf }: TestVise, ctx: z.RefinementCtx): void {
+  if (skill === undefined && characteristic === undefined && menace === undefined)
+    ctx.addIssue({ code: 'custom', path: [], message: 'Nommer le Test : sa Compétence, sa Caractéristique ou sa menace.' });
+  if (sauf && skill?.spec === undefined)
+    ctx.addIssue({ code: 'custom', path: ['sauf'], message: 'Choisir la spécialisation à exclure.' });
+}
 
 /** La décision authorée du Test de flux et du Test étendu, lue par `resoudreFlowTest`. */
 export const decisionDuTestSchema = nommerChamps(z.strictObject({
@@ -3540,9 +3572,11 @@ export const effectTriggerSchema = enumNomme({
   /** Le PORTEUR vient d'ÉCHOUER un Test (n'importe lequel : combat, scène, entretien) — `ctx.margin` = le
    *  DR de l'échec (négatif). Les paliers de gravité s'expriment en DONNÉE via la Condition `slThreshold`
    *  (jamais de bande codée en dur au moteur) : Crampes abdominales (MSRC 16 l.152-158) réagissent à
-   *  `slThreshold(≤-2)`/`(≤-4)`/`(≤-6)`. Émis par `fireOwnTestFailed` (noyau/triggeredEffects), qui garde
+   *  `slThreshold(≤-2)`/`(≤-4)`/`(≤-6)`. Émis par `jouerLIssueDuTest` (noyau/triggeredEffects), qui garde
    *  la RÉ-ENTRANCE (un Test résolu PENDANT le traitement ne ré-émet jamais). */
   onOwnTestFailed: 'En échouant à un Test',
+  /** Le PORTEUR vient de RÉUSSIR un Test ; `ctx.margin` est son DR. LDB 17 l.81 */
+  onOwnTestPassed: 'En réussissant un Test',
 });
 
 
@@ -3641,7 +3675,7 @@ export const OP_LABEL: Record<keyof DeclarationsDOps, string> = {
   ignoreStatePenalties: 'Ignore les pénalités d’État',
   freeReroll: 'Relance gratuite',
   critTwice: 'Deux lancers de Critique (meilleur)',
-  gainResource: 'Points de Chance / Destin',
+  gainResource: 'Points de Chance, de Destin ou de Détermination',
   gainAdvantage: 'Gagner de l’Avantage',
   topUpAdvantage: 'Porter l’Avantage à (min)',
   attrMod: 'Modif. d’attribut secondaire',

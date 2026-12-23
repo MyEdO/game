@@ -271,8 +271,6 @@ export interface ChoixDesFenetres {
     ambitionPersonnelleProgres: boolean;
     /** LDB 05 l.799 ; CRB 017 l.25 */
     ambitionPersonnelleLongue: boolean;
-    /** LDB 17 l.81 */
-    motivation: boolean;
   };
 }
 
@@ -367,7 +365,7 @@ export const CHOIX_DES_FENETRES = {
   marcheDeTerre: marche,
   ecranDuLieu: { entrer: clotParLeMonde, jouer: reprenableParLeMonde, rejoindre: reprenableParLeMonde, quitter: reprenableParLeMonde },
   creation: { jouer: reprenable, renommer: reprenable },
-  finDeSeance: { ambitionCourte: reprenableParLeMonde, ambitionLongue: reprenableParLeMonde, ambitionPersonnelleCourte: duHerosParLeMonde, ambitionPersonnelleProgres: duHerosParLeMonde, ambitionPersonnelleLongue: duHerosParLeMonde, motivation: duHerosParLeMonde },
+  finDeSeance: { ambitionCourte: reprenableParLeMonde, ambitionLongue: reprenableParLeMonde, ambitionPersonnelleCourte: duHerosParLeMonde, ambitionPersonnelleProgres: duHerosParLeMonde, ambitionPersonnelleLongue: duHerosParLeMonde },
 } as const satisfies { [F in FenetreAChoix]: { [A in AxeDe<F>]: DeclarationDuChoix } };
 
 /** La fenêtre `fenetre` (une donnée de frontière) a-t-elle des choix ? */

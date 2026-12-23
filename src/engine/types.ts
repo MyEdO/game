@@ -595,7 +595,7 @@ export interface CastPenalty {
 export type EffectSourceKind =
   | 'sort' | 'priere' | 'talent' | 'trait' | 'objet' | 'qualite' | 'maladie' | 'symptome'
   | 'mutation' | 'etat' | 'psychologie' | 'manoeuvre' | 'creature' | 'activite' | 'regle' | 'regleOptionnelle'
-  | 'jeuDeTaverne' | 'action' | 'domaine'
+  | 'jeuDeTaverne' | 'action' | 'domaine' | 'motivation'
   // Une RANGÉE tirée d'un tableau d'Incantation Imparfaite / de Colère des dieux (`LDB 46`, `LDB 40`) :
   // l'entité source des effets d'un contrecoup est la LIGNE, dont la fiche Codex vit dans la catégorie
   // de SA table (`categorieDeLaNiche`, `src/data`). Le `kind` porte donc le NOM de cette
@@ -610,7 +610,7 @@ export const CATEGORY_BY_SOURCE_KIND = {
   sort: 'spells', priere: 'spells', talent: 'talents', trait: 'traits', objet: 'trappings',
   qualite: 'qualities', maladie: 'maladies', symptome: 'symptoms', mutation: 'mutations',
   etat: 'etats', psychologie: 'psychologies', manoeuvre: 'maneuvers', creature: 'creatures',
-  activite: 'activities', regle: 'regles', regleOptionnelle: 'reglesOptionnelles', jeuDeTaverne: 'tavernGames', action: 'actions', domaine: 'domains',
+  activite: 'activities', regle: 'regles', regleOptionnelle: 'reglesOptionnelles', jeuDeTaverne: 'tavernGames', action: 'actions', domaine: 'domains', motivation: 'motivations',
   imparfaiteMineure: 'imparfaiteMineure', imparfaiteMajeure: 'imparfaiteMajeure', imparfaiteMineureVdm: 'imparfaiteMineureVdm', imparfaiteMajeureVdm: 'imparfaiteMajeureVdm',
   colereDesDieux: 'colereDesDieux',
 } as const satisfies Record<EffectSourceKind, string>;
@@ -1786,7 +1786,8 @@ export interface Combatant {
    *  Test pour résister à la menace » a DÉJÀ servi cette séance de jeu. Remis à zéro par la couture de
    *  début de séance (`restoreFortune`, LDB 17 l.41). Persisté (party + writeback de combat). */
   resistanceUsed?: string[];
-  motivation?: string;
+  /** Sa Motivation (`motivations.json`), aux actes de laquelle le jeu lui rend sa Détermination. LDB 05 l.431-443 */
+  motivation?: IdsParEspace['motivations.json'];
   /** Les mentions de ses dotations (`DotationDeMention`), posées par `doterLePorteur` ; absent si aucune. #4053 */
   mentions?: MentionDuPorteur[];
   /** L'Entreprise de départ choisie à sa création (`EntrepriseDeDepart`), jusqu'à ce que la carte la porte
@@ -1852,6 +1853,9 @@ export interface Combatant {
    *  premier pas d'horloge qui la voit (`releverLesCadences`, `noyau/clockHooks.ts`) ; un effet actif porte la sienne
    *  (`ActiveEffect.cadenceDepuis`). */
   cadences?: Record<string, number>;
+  /** La minute où chaque acte de sa Motivation a payé pour la dernière fois, par clé (`ActeReconnu`), tant que sa période
+   *  court (`payerLActe`, `noyau/triggeredEffects.ts`). LDB 17 l.83 */
+  actesReconnus?: Record<string, number>;
   /** Faim (LDB 18 l.337-343) : jours sans manger, Tests tentés (−10 cumulatif), échecs (malus de
    *  caracs lus par `hungerCharPenalties`). Absent = nourri. Entretien quotidien : `dailyFoodUpkeep`. */
   hunger?: import('./provisions').HungerState;

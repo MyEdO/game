@@ -1700,7 +1700,7 @@ export function openSkillTest(
   get: Get, set: SetFn, spec: FlowTest, cc: ConditionCtx, onSuccess: Flow, onFailure: Flow,
   opts?: {
     actorId?: string;
-    noOwnTestFailed?: boolean;
+    issueTue?: boolean;
     /** Action de combat « Cumuler l'Avantage » (LDB 09 l.305-308) : l'octroi porté par le pending et
      *  appliqué par `jetValider('test')` — la couture reste la même, seule la conséquence est déclarée ici. */
     combatAdvantage?: { combatantId: string; cap: number };
@@ -1743,7 +1743,7 @@ export function openSkillTest(
       capriciousRoll, capriciousDR: capDR || undefined,
       ...contexteDuJet({ contexte: contrepartie ?? spec.contexte, menace: spec.menace }),
       ...structuredClone({ onSuccess, onFailure }), // #2097
-      ...(opts?.noOwnTestFailed ? { noOwnTestFailed: true } : {}),
+      ...(opts?.issueTue ? { issueTue: true } : {}),
       ...(opts?.combatAdvantage ? { combatAdvantage: opts.combatAdvantage } : {}),
       ...(opts?.escalade ? { escalade: structuredClone(opts.escalade) } : {}),
       ...(opts?.cancellable ? { cancellable: true } : {}),

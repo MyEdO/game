@@ -40,8 +40,9 @@ import type {
   flowTestDeSceneSchema,
   testFixeSchema,
   testDeSceneSchema,
+  TestVise,
 } from '../data/schemas/grammaire/mecanique';
-import type { MatiereDArmure } from '../data/schemas/grammaire/valeurs';
+import type { MatiereDArmure, PeriodeDHorloge } from '../data/schemas/grammaire/valeurs';
 import type { Offre } from '../data/schemas/grammaire/offre';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { garanti } from '../lib/garanti';
@@ -645,6 +646,7 @@ export function evalCondition(cond: Condition, ctx: ConditionCtx, cat: Catalogue
     case 'effetDurable': return matchParty(ctx, 'any', (m) => effetAgit(m, cond.id));
     case 'talent': return matchParty(ctx, cond.who ?? 'any', (m) => (m.talents ?? []).some((t) => refCouvre({ id: cond.id, spec: cond.spec }, { id: t.talentId, spec: t.spec })));
     case 'species': return matchParty(ctx, cond.who ?? 'any', (m) => m.species === cond.id);
+    case 'motivation': return matchParty(ctx, cond.who ?? 'any', (m) => m.motivation === cond.id);
     case 'status': return matchParty(ctx, cond.who ?? 'any', (m) => statusMeets(cond.carriere === 'entree' ? statutTenu({ career: m.career, careerLevel: 1 }, cat) : actorStatus(m, cat, ctx.interlocuteur?.groups), cond.atLeast));
     case 'all': return cond.of.every((c) => evalCondition(c, ctx, cat));
     case 'any': return cond.of.some((c) => evalCondition(c, ctx, cat));
@@ -731,9 +733,12 @@ export type EffectTrigger = z.output<typeof effectTriggerSchema>;
 export const DECLENCHEURS_D_ATTAQUE_GRATUITE = ['onHit', 'onCharged'] as const satisfies readonly EffectTrigger[];
 export type DeclencheurDAttaqueGratuite = (typeof DECLENCHEURS_D_ATTAQUE_GRATUITE)[number];
 
-/** Les déclencheurs qui se tirent hors du combat : l'horloge (`noyau/clockHooks.ts`), et l'échec d'un Test
- *  (`fireOwnTestFailed`). La grammaire y refuse l'op à dé et l'op à crochet. #5676 */
-export const DECLENCHEURS_HORS_COMBAT = ['onHorloge', 'onWake', 'onOwnTestFailed'] as const satisfies readonly EffectTrigger[];
+/** Les déclencheurs de l'issue d'un Test du porteur (`jouerLIssueDuTest`), les seuls à porter le Test joué. */
+export const DECLENCHEURS_DE_L_ISSUE_D_UN_TEST = ['onOwnTestFailed', 'onOwnTestPassed'] as const satisfies readonly EffectTrigger[];
+
+/** Les déclencheurs qui se tirent hors du combat : l'horloge (`noyau/clockHooks.ts`), et l'issue d'un Test
+ *  (`jouerLIssueDuTest`). La grammaire y refuse l'op à dé et l'op à crochet. #5676 */
+export const DECLENCHEURS_HORS_COMBAT = ['onHorloge', 'onWake', ...DECLENCHEURS_DE_L_ISSUE_D_UN_TEST] as const satisfies readonly EffectTrigger[];
 
 /** CIBLE(S) d'un effet déclenché : la sortie d'`effectTargetingSchema` (`data/schemas/grammaire/mecanique.ts`). */
 export type EffectTargeting = z.output<typeof effectTargetingSchema>;
@@ -745,7 +750,13 @@ export type TriggeredEffect = EffetDeclencheMoteur & {
    *  (`src/noyau/triggeredEffects.ts`), qui seule sait de quelle entité l'effet est tiré. Voyage jusqu'à
    *  l'`OpsCtx` du dispatch → ancre les `ActiveEffect` posés sur leur fiche de règle. */
   source?: EffectSource;
+  /** L'acte où le jeu reconnaît la Motivation du porteur (`effectSourcesOf`). LDB 17 l.81-83 */
+  acte?: ActeReconnu;
 };
+
+/** Un acte reconnu : sa clé dans `Combatant.actesReconnus`, le Test qu'il exige, la période où il ne paie qu'une fois, et
+ *  s'il compte à nouveau dans un autre lieu. LDB 17 l.81-83 */
+export interface ActeReconnu { cle: string; test?: TestVise; uneFoisPar: PeriodeDHorloge; parLieu?: true }
 
 /** Enveloppe une liste d'effets-feuilles (`Effect[]`) en un Flow `sequence` de `effet` — pont de
  *  migration des consommateurs (`Trigger.effects`, `DialogueChoice.effects`) vers le Flow, sans réécrire

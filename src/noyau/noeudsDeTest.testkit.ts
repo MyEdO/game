@@ -128,7 +128,7 @@ export function noeudsDeTest(): Noeud[] {
  *  (proposé de la porte du Test de groupe) : une conséquence qui tombe sur h3 y est tombée par ROUTAGE. */
 export function groupeDeQuatre(): Combatant[] {
   return [1, 2, 3, 4].map((i) => createHero({ idNeuf: idsDeTest,
-    speciesId: 'humains-reiklander', careerId: 'soldat', label: `H${i}`, motivation: 'Sonde', seed: i, id: `h${i}`,
+    speciesId: 'humains-reiklander', careerId: 'soldat', label: `H${i}`, seed: i, id: `h${i}`,
   }));
 }
 

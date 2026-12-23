@@ -206,6 +206,7 @@ export interface CreatorDraft
    *  LDB 05 l.701-768 */
   jetsDuPhysique?: JetsDuPhysique;
   label: string;
+  /** La Motivation choisie, id de `motivations.json`, vide tant qu'aucune ne l'est. LDB 05 l.431-443 */
   motivation: string;
   ambitionShort: string;
   ambitionLong: string;
@@ -263,10 +264,11 @@ export function newDraft(seed: number, cat: Catalogue = catalogueDuProcessus()):
   };
 }
 
-/** Les champs d'historique du brouillon tirés de `hero`, vides quand son modèle ne les ouvre pas (`champDHistoriqueOuvert`). */
-export function historiqueDuHeros(hero: Combatant): Pick<CreatorDraft, ChampDHistorique> {
+/** La Motivation et les champs d'historique du brouillon tirés de `hero`, vides quand son modèle ne les ouvre pas
+ *  (`ModeleDeProgression.motivation`, `champDHistoriqueOuvert`). */
+export function historiqueDuHeros(hero: Combatant): Pick<CreatorDraft, 'motivation' | ChampDHistorique> {
   const ouvert = (champ: ChampDHistorique, texte: string | undefined) => (champDHistoriqueOuvert(hero, champ) ? texte ?? '' : '');
-  return { motivation: ouvert('motivation', hero.motivation), ambitionShort: ouvert('ambitionShort', hero.details?.ambitionShort), ambitionLong: ouvert('ambitionLong', hero.details?.ambitionLong) };
+  return { motivation: (modeleDe(hero).motivation && hero.motivation) || '', ambitionShort: ouvert('ambitionShort', hero.details?.ambitionShort), ambitionLong: ouvert('ambitionLong', hero.details?.ambitionLong) };
 }
 
 /**
@@ -1078,7 +1080,7 @@ export function withTrappingChoice(d: CreatorDraft, adresse: AdresseDeCreation, 
 }
 
 // ── 6) Détails ──
-/** Les champs d'état civil du brouillon, saisis librement par le joueur. */
+/** Les champs d'état civil du brouillon, saisis par le joueur. */
 export type EtatCivil = Pick<CreatorDraft, 'label' | 'motivation' | 'ambitionShort' | 'ambitionLong' | 'age' | 'height' | 'eyes' | 'hair'>;
 /** Pose `patch` sur l'état civil ; une clé à `undefined` efface le trait facultatif. */
 export function withEtatCivil(d: CreatorDraft, patch: Partial<EtatCivil>): CreatorDraft {
@@ -1282,7 +1284,7 @@ export function buildHero(d: CreatorDraft, idNeuf: FabriqueDId, id: string | und
       ascendant: d.ascendant,
       dwellings: d.dwellings?.length ? d.dwellings : undefined,
     },
-    motivation: ouvert('motivation', d.motivation),
+    motivation: modeleDe({ progression: proc.progression }).motivation ? entreeDe('motivations', d.motivation, cat)?.id : undefined,
     apparence: d.apparence,
     id,
     idNeuf,

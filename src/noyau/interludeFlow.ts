@@ -193,7 +193,7 @@ import { isFumble } from '../engine/oups';
 import { ritualReduction } from '../engine/grimoire';
 import { focusSkillFor, consumeMalepierre } from '../engine/magic';
 import { crochetsDeCorruption } from './corruptionFlow';
-import { fireOwnTestFailed } from './triggeredEffects';
+import { jouerLIssueDuTest } from './triggeredEffects';
 import { applyMiscast } from './combatFlow';
 import { crochetsDeBlessure } from './combat/perteHorsCoup';
 import { depenserPx, jouerAchatDeProgression, passerLaSeance, seanceEnFenetre } from './partyFlow';
@@ -1602,16 +1602,12 @@ function appliquerLActivite(get: Get, set: Set): void {
       }
     }
   }
-  // SEAM `onOwnTestFailed` (chemin JOUEUR hors combat — Activité d'interlude) : un Test d'Activité RATÉ émet
-  // le trigger (Crampes abdominales : rate l'Artisanat → Sonné, MSRC 16 l.152). AVANT l'écriture UNIQUE : les
-  // mutations Sonné (palier 1/3) sont captées par l'écriture party ci-dessous, aucun set brut de plus.
-  // CADENCE-AWARE : `set` threadé → le sous-Test de FM (palier 2) d'un héros s'ouvre en MODALE de jet scène
-  // (`routeTriggeredTest` hors combat), jamais inline (« un jet = une modale » vaut hors combat) ; la modale
-  // ouverte ici SURVIT à l'écriture interlude/party finale (clés disjointes). PNJ/auto → inline (early-out sinon).
-  if (!pa.success) {
-    lines.push(...fireOwnTestFailed(get, pa.heroId, { sl: pa.sl, rng: battleRng(), set }));
-    lines.push(...drainPendingLog(get, set).map((e) => e.entree));
-  }
+  // L'issue d'un Test d'Activité (chemin JOUEUR hors combat ; Crampes abdominales : rate l'Artisanat → Sonné, MSRC 16
+  // l.152 ; LDB 17 l.81) se joue AVANT l'écriture UNIQUE, qui capte ses mutations. CADENCE-AWARE : `set` threadé → le
+  // sous-Test de FM (palier 2) d'un héros s'ouvre en MODALE de jet scène (`routeTriggeredTest` hors combat), qui SURVIT à
+  // l'écriture interlude/party finale (clés disjointes).
+  lines.push(...jouerLIssueDuTest(get, pa.heroId, { reussi: pa.success, sl: pa.sl, jet: { porteur: pa.heroId, teste: pa.teste }, rng: battleRng(), set }));
+  lines.push(...drainPendingLog(get, set).map((e) => e.entree));
   // Écriture UNIQUE : diffère les issues de clôture, consomme l'Activité, fusionne le patch des résolveurs.
   differerALaCloture(get, set, pa.heroId, { ops: closeOps, ctx: gelerOpsCtx({ idNeuf: get().forgerUnId, rng: battleRng(), auteurId: null, label: def.label, source, sl: pa.sl }) });
   depenserDesActivites(get, set, pa.heroId, def, patch, pa.sourceId);

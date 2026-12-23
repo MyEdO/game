@@ -290,7 +290,7 @@ describe('combat naval — la Manœuvre du navire réparé est suivie du Test d�
 
 describe('fleuve — réparation temporaire d’une coque percée (MSRC 7 l.115-117)', () => {
   function batelier(): Combatant {
-    const h = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'batelier', label: 'Gunnar', motivation: 'x', seed: 11, id: 'r-gunnar' });
+    const h = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'batelier', label: 'Gunnar', seed: 11, id: 'r-gunnar' });
     for (const [id, advances, spec] of [['ramer', 50], ['voile', 45, 'chaland'], ['metier', 40, 'construction-de-bateaux']] as const) {
       h.skills.push({ id, spec, characteristic: skillCharacteristicById(id), advances } as SkillInstance);
     }
@@ -531,7 +531,7 @@ describe('fleuve — la réparation à la cale sèche se refuse par la raison du
 describe('fleuve — le Test de réparation temporaire du gréement (MSRC 7 l.115)', () => {
   /** Un batelier dont le seul Métier de réparation est `spec`. */
   function reparateur(id: string, seed: number, spec: string, advances: number): Combatant {
-    const h = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'batelier', label: id, motivation: 'x', seed, id });
+    const h = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'batelier', label: id, seed, id });
     h.skills = h.skills.filter((s) => s.id !== 'metier');
     for (const [sid, adv, sp] of [['ramer', 50], ['voile', 45, 'chaland'], ['metier', advances, spec]] as const) {
       h.skills.push({ id: sid, spec: sp, characteristic: skillCharacteristicById(sid), advances: adv } as SkillInstance);

@@ -73,6 +73,7 @@ import type {
   IdDeRangeeDeSite,
   IdDeFouille,
   IdDAffliction,
+  IdDeMotivation,
 } from './designations';
 import type { FenetreAValider, FenetreQuiSeFerme } from './modalArbiter';
 import type { RefDesignee, TexteLibre } from '../data/schemas/grammaire/ref';
@@ -339,7 +340,7 @@ export interface ActionsDuNoyau extends VerbesDeJet, VerbeDeReglage, VerbeDeChoi
   /** Lie un composant d'incantation à lier à un Sort d'Arcane/Domaine connu. LDB 46 l.113 */
   designerLeComposant: (uid: IdDObjet, spellId: IdDeSort) => void;
   /** Édite la bio mutable d'un héros hors combat (Motivation + Ambitions court/long, LDB 05) — persisté en save + roster. */
-  ecrireLHistorique: (membreId: IdDeMembre, patch: { motivation?: TexteLibre; ambitionShort?: TexteLibre; ambitionLong?: TexteLibre; destinee?: TexteLibre }) => void;
+  ecrireLHistorique: (membreId: IdDeMembre, patch: { motivation?: IdDeMotivation; ambitionShort?: TexteLibre; ambitionLong?: TexteLibre; destinee?: TexteLibre }) => void;
   /** CRB 021 l.203 */
   fixerLaDestinee: (membreId: IdDeMembre, texteAttendu: TexteLibre, accord: boolean) => void;
   /** Entraîne une prothèse portée par dépense de PX (Fausse jambe → réapprendre l'Esquive, 200 PX, LDB 73). */

@@ -1,0 +1,805 @@
+[
+  {
+    "id": "amateur-de-sensations-fortes",
+    "type": "motivations",
+    "label": "Amateur de sensations fortes",
+    "source": {
+      "book": "livre-de-base",
+      "page": 34,
+      "note": "LDB 05 l.436"
+    },
+    "reconnue": [
+      {
+        "id": "se-jeter-dans-un-combat",
+        "label": "Se jeter dans un combat",
+        "trigger": "onCombatStart"
+      },
+      {
+        "id": "voler-au-nez-des-gardes",
+        "label": "Escamoter un objet",
+        "trigger": "onOwnTestPassed",
+        "test": {
+          "skill": {
+            "id": "escamotage"
+          }
+        }
+      },
+      {
+        "id": "grimper",
+        "label": "Réussir une escalade",
+        "trigger": "onOwnTestPassed",
+        "test": {
+          "skill": {
+            "id": "escalade"
+          }
+        }
+      }
+    ],
+    "maison": "Le livre laisse au MJ de reconnaître l’acte (LDB 17 l.81) : les actes sont déduits de l’exemple du livre."
+  },
+  {
+    "id": "proteger-les-faibles",
+    "type": "motivations",
+    "label": "Protéger les faibles",
+    "source": {
+      "book": "livre-de-base",
+      "page": 34,
+      "note": "LDB 05 l.438"
+    },
+    "reconnue": [
+      {
+        "id": "preter-son-bouclier",
+        "label": "Prêter à un autre la protection de son bouclier",
+        "trigger": "onProtectionPretee"
+      },
+      {
+        "id": "faire-face-aux-brutes",
+        "label": "Intimider une brute",
+        "trigger": "onOwnTestPassed",
+        "test": {
+          "skill": {
+            "id": "intimidation"
+          }
+        }
+      },
+      {
+        "id": "soigner",
+        "label": "Soigner un blessé",
+        "trigger": "onOwnTestPassed",
+        "test": {
+          "skill": {
+            "id": "guerison"
+          }
+        }
+      }
+    ],
+    "maison": "Le livre laisse au MJ de reconnaître l’acte (LDB 17 l.81) : les actes sont déduits de l’exemple du livre."
+  },
+  {
+    "id": "rebelle",
+    "type": "motivations",
+    "label": "Rebelle",
+    "source": {
+      "book": "livre-de-base",
+      "page": 35,
+      "note": "LDB 05 l.441"
+    },
+    "reconnue": [
+      {
+        "id": "forcer-une-serrure",
+        "label": "Crocheter une serrure",
+        "trigger": "onOwnTestPassed",
+        "test": {
+          "skill": {
+            "id": "crochetage"
+          }
+        }
+      },
+      {
+        "id": "derober",
+        "label": "Escamoter un objet",
+        "trigger": "onOwnTestPassed",
+        "test": {
+          "skill": {
+            "id": "escamotage"
+          }
+        }
+      },
+      {
+        "id": "corrompre",
+        "label": "Suborner quelqu’un",
+        "trigger": "onOwnTestPassed",
+        "test": {
+          "skill": {
+            "id": "subornation"
+          }
+        }
+      }
+    ],
+    "maison": "Le livre laisse au MJ de reconnaître l’acte (LDB 17 l.81) : les actes sont déduits de l’exemple du livre."
+  },
+  {
+    "id": "perfectionniste",
+    "type": "motivations",
+    "label": "Perfectionniste",
+    "source": {
+      "book": "livre-de-base",
+      "page": 35,
+      "note": "LDB 05 l.443"
+    },
+    "reconnue": [
+      {
+        "id": "ouvrage-sans-faille",
+        "label": "Réussir un ouvrage de son métier",
+        "trigger": "onOwnTestPassed",
+        "test": {
+          "skill": {
+            "id": "metier"
+          }
+        }
+      },
+      {
+        "id": "tout-estimer",
+        "label": "Évaluer un bien au plus juste",
+        "trigger": "onOwnTestPassed",
+        "test": {
+          "skill": {
+            "id": "evaluation"
+          }
+        }
+      },
+      {
+        "id": "coup-parfait",
+        "label": "Porter un Coup critique",
+        "trigger": "onCrit"
+      }
+    ],
+    "maison": "Le livre laisse au MJ de reconnaître l’acte (LDB 17 l.81) : les actes sont déduits de la glose du livre."
+  },
+  {
+    "id": "protectrice",
+    "type": "motivations",
+    "label": "Protectrice",
+    "source": {
+      "book": "livre-de-base",
+      "page": 35,
+      "note": "LDB 05 l.443"
+    },
+    "reconnue": [
+      {
+        "id": "soigner",
+        "label": "Soigner un blessé",
+        "trigger": "onOwnTestPassed",
+        "test": {
+          "skill": {
+            "id": "guerison"
+          }
+        }
+      },
+      {
+        "id": "prendre-soin-des-betes",
+        "label": "Prendre soin d’un animal",
+        "trigger": "onOwnTestPassed",
+        "test": {
+          "skill": {
+            "id": "soin-aux-animaux"
+          }
+        }
+      },
+      {
+        "id": "preter-son-bouclier",
+        "label": "Prêter à un autre la protection de son bouclier",
+        "trigger": "onProtectionPretee"
+      }
+    ],
+    "maison": "Le livre laisse au MJ de reconnaître l’acte (LDB 17 l.81) : les actes sont déduits de la glose du livre."
+  },
+  {
+    "id": "homme-de-paix",
+    "type": "motivations",
+    "label": "Homme de paix",
+    "source": {
+      "book": "livre-de-base",
+      "page": 35,
+      "note": "LDB 05 l.443"
+    },
+    "reconnue": [
+      {
+        "id": "desamorcer",
+        "label": "Convaincre par le Charme",
+        "trigger": "onOwnTestPassed",
+        "test": {
+          "skill": {
+            "id": "charme"
+          }
+        }
+      },
+      {
+        "id": "comprendre-l-autre",
+        "label": "Lire les intentions de quelqu’un",
+        "trigger": "onOwnTestPassed",
+        "test": {
+          "skill": {
+            "id": "intuition"
+          }
+        }
+      }
+    ],
+    "maison": "Le livre laisse au MJ de reconnaître l’acte (LDB 17 l.81) : les actes sont déduits de la glose du livre."
+  },
+  {
+    "id": "martyr-penitent",
+    "type": "motivations",
+    "label": "Martyr pénitent",
+    "source": {
+      "book": "livre-de-base",
+      "page": 35,
+      "note": "LDB 05 l.443"
+    },
+    "reconnue": [
+      {
+        "id": "prier",
+        "label": "Prier",
+        "trigger": "onOwnTestPassed",
+        "test": {
+          "skill": {
+            "id": "priere"
+          }
+        },
+        "parLieu": true
+      },
+      {
+        "id": "endurer",
+        "label": "Endurer une épreuve",
+        "trigger": "onOwnTestPassed",
+        "test": {
+          "skill": {
+            "id": "resistance"
+          }
+        }
+      }
+    ],
+    "maison": "Le livre laisse au MJ de reconnaître l’acte (LDB 17 l.81) : les actes sont déduits de la glose du livre."
+  },
+  {
+    "id": "esprit-brillant",
+    "type": "motivations",
+    "label": "Esprit brillant",
+    "source": {
+      "book": "livre-de-base",
+      "page": 35,
+      "note": "LDB 05 l.443"
+    },
+    "reconnue": [
+      {
+        "id": "divertir",
+        "label": "Divertir l’assistance",
+        "trigger": "onOwnTestPassed",
+        "test": {
+          "skill": {
+            "id": "divertissement"
+          }
+        }
+      },
+      {
+        "id": "badiner",
+        "label": "Charmer par un trait d’esprit",
+        "trigger": "onOwnTestPassed",
+        "test": {
+          "skill": {
+            "id": "charme"
+          }
+        }
+      }
+    ],
+    "maison": "Le livre laisse au MJ de reconnaître l’acte (LDB 17 l.81) : les actes sont déduits de la glose du livre."
+  },
+  {
+    "id": "sigmar",
+    "type": "motivations",
+    "label": "Sigmar",
+    "source": {
+      "book": "livre-de-base",
+      "page": 172,
+      "note": "LDB 17 l.83"
+    },
+    "reconnue": [
+      {
+        "id": "prier-au-temple",
+        "label": "Prier",
+        "trigger": "onOwnTestPassed",
+        "test": {
+          "skill": {
+            "id": "priere"
+          }
+        },
+        "parLieu": true
+      }
+    ],
+    "maison": "Le livre laisse au MJ de reconnaître l’acte (LDB 17 l.81) : les actes sont déduits de l’exemple du livre."
+  },
+  {
+    "id": "curieux",
+    "type": "motivations",
+    "label": "Curieux",
+    "source": {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "page": 114,
+      "note": "EDOC 16 l.430"
+    },
+    "reconnue": [
+      {
+        "id": "ecouter-les-rumeurs",
+        "label": "Recueillir un ragot",
+        "trigger": "onOwnTestPassed",
+        "test": {
+          "skill": {
+            "id": "ragot"
+          }
+        }
+      },
+      {
+        "id": "fouiller-les-livres",
+        "label": "Mener une recherche",
+        "trigger": "onOwnTestPassed",
+        "test": {
+          "skill": {
+            "id": "recherche"
+          }
+        }
+      },
+      {
+        "id": "remarquer-un-detail",
+        "label": "Remarquer un détail",
+        "trigger": "onOwnTestPassed",
+        "test": {
+          "skill": {
+            "id": "perception"
+          }
+        }
+      }
+    ],
+    "maison": "Le livre laisse au MJ de reconnaître l’acte (LDB 17 l.81) : les actes sont déduits de ce que nomme la Motivation du prétiré."
+  },
+  {
+    "id": "dependance-a-l-adrenaline",
+    "type": "motivations",
+    "label": "Dépendance à l’adrénaline",
+    "source": {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "page": 116,
+      "note": "EDOC 16 l.588"
+    },
+    "reconnue": [
+      {
+        "id": "se-jeter-dans-un-combat",
+        "label": "Se jeter dans un combat",
+        "trigger": "onCombatStart"
+      },
+      {
+        "id": "grimper",
+        "label": "Réussir une escalade",
+        "trigger": "onOwnTestPassed",
+        "test": {
+          "skill": {
+            "id": "escalade"
+          }
+        }
+      }
+    ],
+    "maison": "Le livre laisse au MJ de reconnaître l’acte (LDB 17 l.81) : les actes sont déduits de ce que nomme la Motivation du prétiré."
+  },
+  {
+    "id": "faire-ses-preuves",
+    "type": "motivations",
+    "label": "Faire ses preuves",
+    "source": {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "page": 118,
+      "note": "EDOC 16 l.743"
+    },
+    "reconnue": [
+      {
+        "id": "vaincre",
+        "label": "Abattre un adversaire",
+        "trigger": "onKill"
+      },
+      {
+        "id": "se-faire-obeir",
+        "label": "Commander",
+        "trigger": "onOwnTestPassed",
+        "test": {
+          "skill": {
+            "id": "commandement"
+          }
+        }
+      },
+      {
+        "id": "reussir-un-sort",
+        "label": "Lancer un sort",
+        "trigger": "onOwnTestPassed",
+        "test": {
+          "skill": {
+            "id": "langue",
+            "spec": "magick"
+          }
+        }
+      }
+    ],
+    "maison": "Le livre laisse au MJ de reconnaître l’acte (LDB 17 l.81) : les actes sont déduits de ce que nomme la Motivation du prétiré."
+  },
+  {
+    "id": "s-ameliorer",
+    "type": "motivations",
+    "label": "S’améliorer",
+    "source": {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "page": 120,
+      "note": "EDOC 16 l.896"
+    },
+    "reconnue": [
+      {
+        "id": "se-depenser",
+        "label": "Réussir un exploit physique",
+        "trigger": "onOwnTestPassed",
+        "test": {
+          "skill": {
+            "id": "athletisme"
+          }
+        }
+      },
+      {
+        "id": "apprendre-son-metier",
+        "label": "Réussir un ouvrage de son métier",
+        "trigger": "onOwnTestPassed",
+        "test": {
+          "skill": {
+            "id": "metier"
+          }
+        }
+      },
+      {
+        "id": "manoeuvrer",
+        "label": "Manœuvrer une voile",
+        "trigger": "onOwnTestPassed",
+        "test": {
+          "skill": {
+            "id": "voile"
+          }
+        }
+      }
+    ],
+    "maison": "Le livre laisse au MJ de reconnaître l’acte (LDB 17 l.81) : les actes sont déduits de ce que nomme la Motivation du prétiré."
+  },
+  {
+    "id": "explorer",
+    "type": "motivations",
+    "label": "Explorer",
+    "source": {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "page": 122,
+      "note": "EDOC 16 l.1053"
+    },
+    "reconnue": [
+      {
+        "id": "trouver-son-chemin",
+        "label": "Trouver son chemin",
+        "trigger": "onOwnTestPassed",
+        "test": {
+          "skill": {
+            "id": "orientation"
+          }
+        }
+      },
+      {
+        "id": "vivre-dehors",
+        "label": "Vivre de la nature",
+        "trigger": "onOwnTestPassed",
+        "test": {
+          "skill": {
+            "id": "survie-en-exterieur"
+          }
+        }
+      }
+    ],
+    "maison": "Le livre laisse au MJ de reconnaître l’acte (LDB 17 l.81) : les actes sont déduits de ce que nomme la Motivation du prétiré."
+  },
+  {
+    "id": "plus-maline-que-les-autorites",
+    "type": "motivations",
+    "label": "Plus maline que les autorités",
+    "source": {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "page": 124,
+      "note": "EDOC 16 l.1210"
+    },
+    "reconnue": [
+      {
+        "id": "forcer-une-serrure",
+        "label": "Crocheter une serrure",
+        "trigger": "onOwnTestPassed",
+        "test": {
+          "skill": {
+            "id": "crochetage"
+          }
+        }
+      },
+      {
+        "id": "derober",
+        "label": "Escamoter un objet",
+        "trigger": "onOwnTestPassed",
+        "test": {
+          "skill": {
+            "id": "escamotage"
+          }
+        }
+      },
+      {
+        "id": "passer-inapercu",
+        "label": "Passer inaperçu",
+        "trigger": "onOwnTestPassed",
+        "test": {
+          "skill": {
+            "id": "discretion"
+          }
+        }
+      },
+      {
+        "id": "corrompre",
+        "label": "Suborner quelqu’un",
+        "trigger": "onOwnTestPassed",
+        "test": {
+          "skill": {
+            "id": "subornation"
+          }
+        }
+      }
+    ],
+    "maison": "Le livre laisse au MJ de reconnaître l’acte (LDB 17 l.81) : les actes sont déduits de ce que nomme la Motivation du prétiré."
+  },
+  {
+    "id": "vengeance",
+    "type": "motivations",
+    "label": "Vengeance",
+    "source": {
+      "book": "mort-sur-le-reik-compagnon",
+      "page": 126,
+      "note": "MSRC 19 l.509"
+    },
+    "reconnue": [
+      {
+        "id": "vaincre",
+        "label": "Abattre un adversaire",
+        "trigger": "onKill"
+      },
+      {
+        "id": "traquer",
+        "label": "Suivre une piste",
+        "trigger": "onOwnTestPassed",
+        "test": {
+          "skill": {
+            "id": "pistage"
+          }
+        }
+      },
+      {
+        "id": "menacer",
+        "label": "Intimider quelqu’un",
+        "trigger": "onOwnTestPassed",
+        "test": {
+          "skill": {
+            "id": "intimidation"
+          }
+        }
+      }
+    ],
+    "maison": "Le livre laisse au MJ de reconnaître l’acte (LDB 17 l.81) : les actes sont déduits de ce que nomme la Motivation du prétiré."
+  },
+  {
+    "id": "excellence",
+    "type": "motivations",
+    "label": "Excellence",
+    "source": {
+      "book": "pretires-du-pouvoir-derriere-le-trone",
+      "page": 1,
+      "note": "PDTP 01 l.29"
+    },
+    "reconnue": [
+      {
+        "id": "coup-parfait",
+        "label": "Porter un Coup critique",
+        "trigger": "onCrit"
+      },
+      {
+        "id": "maitriser-les-vents",
+        "label": "Focaliser",
+        "trigger": "onOwnTestPassed",
+        "test": {
+          "skill": {
+            "id": "focalisation"
+          }
+        }
+      }
+    ],
+    "maison": "Le livre laisse au MJ de reconnaître l’acte (LDB 17 l.81) : les actes sont déduits de ce que nomme la Motivation du prétiré."
+  },
+  {
+    "id": "perfectionner-mon-art",
+    "type": "motivations",
+    "label": "Perfectionner mon art",
+    "source": {
+      "book": "zoo-imperial",
+      "page": 122,
+      "note": "ZI 14 l.62"
+    },
+    "reconnue": [
+      {
+        "id": "creer",
+        "label": "Réussir une œuvre d’art",
+        "trigger": "onOwnTestPassed",
+        "test": {
+          "skill": {
+            "id": "art"
+          }
+        }
+      },
+      {
+        "id": "se-produire",
+        "label": "Se donner en représentation",
+        "trigger": "onOwnTestPassed",
+        "test": {
+          "skill": {
+            "id": "representation"
+          }
+        }
+      }
+    ],
+    "maison": "Le livre laisse au MJ de reconnaître l’acte (LDB 17 l.81) : les actes sont déduits de ce que nomme la Motivation du prétiré."
+  },
+  {
+    "id": "connaissance",
+    "type": "motivations",
+    "label": "Connaissance",
+    "source": {
+      "book": "zoo-imperial",
+      "page": 124,
+      "note": "ZI 14 l.230"
+    },
+    "reconnue": [
+      {
+        "id": "savoir",
+        "label": "Réussir un Test de Savoir",
+        "trigger": "onOwnTestPassed",
+        "test": {
+          "skill": {
+            "id": "savoir"
+          }
+        }
+      },
+      {
+        "id": "fouiller-les-livres",
+        "label": "Mener une recherche",
+        "trigger": "onOwnTestPassed",
+        "test": {
+          "skill": {
+            "id": "recherche"
+          }
+        }
+      }
+    ],
+    "maison": "Le livre laisse au MJ de reconnaître l’acte (LDB 17 l.81) : les actes sont déduits de ce que nomme la Motivation du prétiré."
+  },
+  {
+    "id": "trouver-l-espoir",
+    "type": "motivations",
+    "label": "Trouver l’espoir",
+    "source": {
+      "book": "zoo-imperial",
+      "page": 126,
+      "note": "ZI 14 l.397"
+    },
+    "reconnue": [
+      {
+        "id": "garder-son-calme",
+        "label": "Garder son calme",
+        "trigger": "onOwnTestPassed",
+        "test": {
+          "skill": {
+            "id": "calme"
+          }
+        }
+      },
+      {
+        "id": "chanter",
+        "label": "Divertir l’assistance",
+        "trigger": "onOwnTestPassed",
+        "test": {
+          "skill": {
+            "id": "divertissement"
+          }
+        }
+      }
+    ],
+    "maison": "Le livre laisse au MJ de reconnaître l’acte (LDB 17 l.81) : les actes sont déduits de ce que nomme la Motivation du prétiré."
+  },
+  {
+    "id": "eduquer-mon-prochain",
+    "type": "motivations",
+    "label": "Éduquer mon prochain",
+    "source": {
+      "book": "zoo-imperial",
+      "page": 128,
+      "note": "ZI 14 l.543"
+    },
+    "reconnue": [
+      {
+        "id": "enseigner",
+        "label": "Réussir un Test de Savoir",
+        "trigger": "onOwnTestPassed",
+        "test": {
+          "skill": {
+            "id": "savoir"
+          }
+        }
+      },
+      {
+        "id": "conter",
+        "label": "Divertir l’assistance",
+        "trigger": "onOwnTestPassed",
+        "test": {
+          "skill": {
+            "id": "divertissement"
+          }
+        }
+      }
+    ],
+    "maison": "Le livre laisse au MJ de reconnaître l’acte (LDB 17 l.81) : les actes sont déduits de ce que nomme la Motivation du prétiré."
+  },
+  {
+    "id": "un-bon-combat",
+    "type": "motivations",
+    "label": "Un bon combat",
+    "source": {
+      "book": "zoo-imperial",
+      "page": 130,
+      "note": "ZI 14 l.710"
+    },
+    "reconnue": [
+      {
+        "id": "se-jeter-dans-un-combat",
+        "label": "Se jeter dans un combat",
+        "trigger": "onCombatStart"
+      },
+      {
+        "id": "vaincre",
+        "label": "Abattre un adversaire",
+        "trigger": "onKill"
+      }
+    ],
+    "maison": "Le livre laisse au MJ de reconnaître l’acte (LDB 17 l.81) : les actes sont déduits de ce que nomme la Motivation du prétiré."
+  },
+  {
+    "id": "montrer-l-utilite-de-la-magie",
+    "type": "motivations",
+    "label": "Montrer l’utilité de la magie",
+    "source": {
+      "book": "zoo-imperial",
+      "page": 132,
+      "note": "ZI 14 l.857"
+    },
+    "reconnue": [
+      {
+        "id": "incanter",
+        "label": "Lancer un sort",
+        "trigger": "onOwnTestPassed",
+        "test": {
+          "skill": {
+            "id": "langue",
+            "spec": "magick"
+          }
+        }
+      }
+    ],
+    "maison": "Le livre laisse au MJ de reconnaître l’acte (LDB 17 l.81) : les actes sont déduits de ce que nomme la Motivation du prétiré."
+  }
+]

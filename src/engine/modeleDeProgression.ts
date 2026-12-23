@@ -85,19 +85,19 @@ export interface TermeDeBareme { bareme: PosteDeRecompense; valeur?: number }
 /** Les cases du groupe de la fin de séance (`ChoixDesFenetres.finDeSeance`, sans rangée). */
 export type AxeDuGroupe = 'ambitionCourte' | 'ambitionLongue';
 /** Les cases de chaque héros de la fin de séance (`ChoixDesFenetres.finDeSeance`, rangée du héros). */
-export type AxeDuHerosDeLaSeance = 'ambitionPersonnelleCourte' | 'ambitionPersonnelleProgres' | 'ambitionPersonnelleLongue' | 'motivation';
+export type AxeDuHerosDeLaSeance = 'ambitionPersonnelleCourte' | 'ambitionPersonnelleProgres' | 'ambitionPersonnelleLongue';
 
-/** Ce que rapporte une case cochée de la fin de séance : un poste fixe du barème, des Points de Destin, ou des Points
- *  de Détermination regagnés. LDB 05 l.795-841 ; LDB 17 l.81 ; CRB 017 l.23-25, l.70 */
-export type RecompenseDeSeance = TermeDeBareme | { destin: number } | { determination: number };
+/** Ce que rapporte une case cochée de la fin de séance : un poste fixe du barème, ou des Points de Destin.
+ *  LDB 05 l.795-841 ; CRB 017 l.23-25, l.70 */
+export type RecompenseDeSeance = TermeDeBareme | { destin: number };
 
-/** La case de la fin de séance que récompense chaque champ d'historique du héros : un champ n'est ouvert que si le
- *  modèle du héros porte sa case. LDB 05 l.795-799 ; LDB 17 l.81 ; CRB 017 l.13 ; CRB 116 l.35 */
+/** La case de la fin de séance que récompense chaque Ambition écrite du héros : elle n'est ouverte que si le modèle du
+ *  héros porte sa case. LDB 05 l.795-799 ; CRB 017 l.13 */
 export const CASE_DU_CHAMP_D_HISTORIQUE = {
-  ambitionShort: 'ambitionPersonnelleCourte', ambitionLong: 'ambitionPersonnelleLongue', motivation: 'motivation',
+  ambitionShort: 'ambitionPersonnelleCourte', ambitionLong: 'ambitionPersonnelleLongue',
 } as const satisfies Readonly<Record<string, AxeDuHerosDeLaSeance>>;
 
-/** Un champ d'historique du héros (`CASE_DU_CHAMP_D_HISTORIQUE`). */
+/** Un champ d'historique que le joueur écrit (`CASE_DU_CHAMP_D_HISTORIQUE`). */
 export type ChampDHistorique = keyof typeof CASE_DU_CHAMP_D_HISTORIQUE;
 
 /** D'où viennent les espèces : `species.json`, ou les entrées de `especesCrb.json`, chacune surchargeant l'espèce de
@@ -146,6 +146,9 @@ export interface ModeleDeProgression {
    *  édition passe alors ses séances sans fenêtre. Absent : la fin de séance la récompense, à sa fenêtre.
    *  MyEdO/game#7315 */
   accomplissement?: Readonly<{ personnelle: RecompenseDeSeance; groupe: RecompenseDeSeance }>;
+  /** Le héros a-t-il une Motivation, dont les actes lui rendent sa Détermination ? LDB 05 l.431-443 ; LDB 17 l.81 ;
+   *  CRB 116 l.35 */
+  motivation: boolean;
   /** Les cases que la fin de séance ouvre au héros, et ce que chacune lui rapporte ; une case absente est fermée. */
   finDeSeance: Readonly<Partial<Record<AxeDuGroupe | AxeDuHerosDeLaSeance, RecompenseDeSeance>>>;
   /** La case du groupe d'une Ambition de groupe, selon son terme (`Ambition.groupe`) : le groupe en porte une par case. */
@@ -171,8 +174,9 @@ export const MODELES_DE_PROGRESSION: Readonly<Record<CleDeProgression, ModeleDeP
     recompenses: RECOMPENSES_4E,
     finDeSeance: {
       ambitionPersonnelleCourte: { bareme: 'ambition/courte' }, ambitionPersonnelleLongue: { bareme: 'ambition/longue' },
-      ambitionCourte: { bareme: 'ambition/courte' }, ambitionLongue: { bareme: 'ambition/longue' }, motivation: { determination: 1 },
-    }, // LDB 05 l.795, l.799, l.837, l.841 ; LDB 17 l.81
+      ambitionCourte: { bareme: 'ambition/courte' }, ambitionLongue: { bareme: 'ambition/longue' },
+    }, // LDB 05 l.795, l.799, l.837, l.841
+    motivation: true, // LDB 05 l.431-443 ; LDB 17 l.81
     caseDuTermeDeGroupe: { ambitionCourte: 'ambitionCourte', ambitionLongue: 'ambitionLongue' }, // LDB 05 l.837, l.841
   },
   '5e': {
@@ -193,6 +197,7 @@ export const MODELES_DE_PROGRESSION: Readonly<Record<CleDeProgression, ModeleDeP
     recompenses: RECOMPENSES_5E,
     accomplissement: { personnelle: { bareme: 'ambition/accomplie' }, groupe: { destin: 1 } }, // CRB 017 l.25, l.70
     finDeSeance: { ambitionPersonnelleProgres: { bareme: 'ambition/progres' } }, // CRB 017 l.23
+    motivation: false, // CRB 116 l.35
     caseDuTermeDeGroupe: { ambitionCourte: 'ambitionLongue', ambitionLongue: 'ambitionLongue' }, // CRB 017 l.68, l.70 ; MyEdO/game#7020
   },
 };

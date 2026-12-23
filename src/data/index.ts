@@ -155,6 +155,7 @@ import type * as profilsDeVoyageDef from './schemas/defs/profils-de-voyage';
 import type * as croissancesDef from './schemas/defs/croissances';
 import type * as jaugesDef from './schemas/defs/jauges';
 import type * as contactsDef from './schemas/defs/contacts';
+import type * as motivationsDef from './schemas/defs/motivations';
 import type * as plansDeCarriereDef from './schemas/defs/plans-de-carriere';
 import type * as creatureTemplatesDef from './schemas/defs/creatureTemplates';
 import type * as doctrinesDef from './schemas/defs/doctrines';
@@ -275,6 +276,7 @@ import profilsDeVoyageJson from './profils-de-voyage.json';
 import croissancesJson from './croissances.json';
 import jaugesJson from './jauges.json';
 import contactsJson from './contacts.json';
+import motivationsJson from './motivations.json';
 import plansDeCarriereJson from './plans-de-carriere.json';
 import creatureTemplatesJson from './creatureTemplates.json';
 import doctrinesJson from './doctrines.json';
@@ -1128,6 +1130,9 @@ export const croissances = datasetDe<typeof croissancesDef>(croissancesJson);
 export const jauges = datasetDe<typeof jaugesDef>(jaugesJson);
 /** Les sortes de Contact (`contacts.json`, MyEdO/game#7420). */
 export const contacts = datasetDe<typeof contactsDef>(contactsJson);
+
+/** Les Motivations (`motivations.json`). LDB 05 l.431-443 */
+export const motivations = datasetDe<typeof motivationsDef>(motivationsJson);
 /** Un plan de carrière d'archétype (`plans-de-carriere.json`, #5600). */
 export type PlanDeCarriere = EntreeDe<typeof plansDeCarriereDef>;
 /** Les plans de carrière d'archétype (`plans-de-carriere.json`, #5600). */

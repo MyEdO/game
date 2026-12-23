@@ -2,7 +2,7 @@
  * La fin de séance, ouverte par le scénario (Effet `sessionEnd`, #5295) : chaque case est un choix du siège MJ de la
  * fenêtre `finDeSeance` (`fenetreChoisir('finDeSeance', axe, valeur[, héros])`), ouverte par le modèle de progression des
  * héros, fermée sans MJ, que `fenetreValider('finDeSeance')` applique, puis la Chance se restaure. LDB 05 l.793-841 ;
- * LDB 17 l.41, l.81 ; CRB 017 l.23-25, l.70 ; CRB 116 l.35
+ * LDB 17 l.41 ; CRB 017 l.23-25, l.70 ; CRB 116 l.35
  */
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
@@ -11,7 +11,6 @@ import { initialNet, type NetState } from './etat';
 import { applyEffects } from './combatEffects';
 import { intentAllowedFor } from './netOwnership';
 import { herosDeScenario, groupeDeScenario } from '../scenes/test-scenarios/_heros';
-import { resolveMax } from '../engine/talentEffects';
 import { reglageDuChoixDeFenetre } from './choixDeFenetre';
 import type { AxeDuGroupe, AxeDuHerosDeLaSeance } from '../engine/modeleDeProgression';
 import type { RaisonDuRefus } from '../engine/journal';
@@ -46,16 +45,6 @@ describe('fenetreValider(\'finDeSeance\') (LDB 05 / LDB 17)', () => {
     expect(st.finDeSeance).toBeNull();
   });
 
-  it('regagne 1 Point de Détermination pour un héros ayant agi selon sa Motivation (plafonné)', () => {
-    const a = herosDeScenario(idsDeTest, 'tueur'); a.resolve = 0;
-    banc.setState({ party: [a] });
-    finDeSeanceDuScenario();
-    banc.getState().fenetreChoisir('finDeSeance', 'motivation', true, a.id);
-    banc.getState().fenetreValider('finDeSeance');
-    const h = banc.getState().party.find((x) => x.id === a.id)!;
-    expect(h.resolve).toBe(Math.min(resolveMax(h), 1));
-  });
-
   it('restaure la Chance du groupe au niveau du Destin', () => {
     const a = herosDeScenario(idsDeTest, 'soldat');
     if (a.fate != null) a.fortune = 0; // dépensée
@@ -79,7 +68,7 @@ describe('fin de séance par le modèle de chaque héros (CRB 017 l.23-25, l.70 
     const b = heros5e('tueur');
     banc.setState({ party: [a, b] });
     finDeSeanceDuScenario();
-    expect([valeurs('ambitionCourte'), valeurs('ambitionLongue'), ...(['ambitionPersonnelleCourte', 'ambitionPersonnelleLongue', 'motivation'] as const).map((axe) => valeurs(axe, a.id))]).toEqual([[], [], [], [], []]);
+    expect([valeurs('ambitionCourte'), valeurs('ambitionLongue'), ...(['ambitionPersonnelleCourte', 'ambitionPersonnelleLongue'] as const).map((axe) => valeurs(axe, a.id))]).toEqual([[], [], [], []]);
     banc.getState().fenetreChoisir('finDeSeance', 'ambitionPersonnelleProgres', true, a.id);
     banc.getState().fenetreValider('finDeSeance');
     const h = (id: string) => banc.getState().party.find((x) => x.id === id)!;
@@ -112,8 +101,8 @@ describe('fin de séance par le modèle de chaque héros (CRB 017 l.23-25, l.70 
 
 describe('sans siège MJ, le scénario décide de la séance : personne ne coche (#5295)', () => {
   const coop: NetState = { ...initialNet(), mode: 'hote', mySeat: 0, seatNames: { 0: 'Hôte', 1: 'Invité' }, slots: [1, 1, 0, 0] };
-  it.each([['solo', initialNet()], ['coop', coop]] as const)('%s : chaque case se refuse et se dit ; « Terminer la séance » restaure la Chance, sans PX ni Détermination', (_regime, net) => {
-    const a = herosDeScenario(idsDeTest, 'tueur'); a.xp = 0; a.resolve = 0;
+  it.each([['solo', initialNet()], ['coop', coop]] as const)('%s : chaque case se refuse et se dit ; « Terminer la séance » restaure la Chance, sans PX', (_regime, net) => {
+    const a = herosDeScenario(idsDeTest, 'tueur'); a.xp = 0;
     if (a.fate != null) a.fortune = 0;
     banc.setState({ party: [a], journal: [], net: { ...net, ownership: { [a.id]: 0 } } });
     finDeSeanceDuScenario();
@@ -121,7 +110,7 @@ describe('sans siège MJ, le scénario décide de la séance : personne ne coche
       banc.getState().fenetreChoisir('finDeSeance', axe, true);
       expect(dernierTexte(), axe).toEqual({ motif: 'seanceSansMJ' });
     }
-    for (const axe of ['ambitionPersonnelleCourte', 'ambitionPersonnelleLongue', 'motivation'] as const) {
+    for (const axe of ['ambitionPersonnelleCourte', 'ambitionPersonnelleLongue'] as const) {
       banc.getState().fenetreChoisir('finDeSeance', axe, true, a.id);
       expect(dernierTexte(), axe).toEqual({ motif: 'seanceSansMJ' });
     }
@@ -129,7 +118,7 @@ describe('sans siège MJ, le scénario décide de la séance : personne ne coche
     banc.getState().fenetreValider('finDeSeance');
     const h = banc.getState().party.find((x) => x.id === a.id)!;
     expect(banc.getState().finDeSeance).toBeNull();
-    expect([h.xp, h.resolve]).toEqual([0, 0]);
+    expect(h.xp).toBe(0);
     if (h.fate != null) expect(h.fortune).toBe(h.fate);
   });
 });
@@ -145,7 +134,7 @@ describe('les cases de la fin de séance : celles du groupe sans héros, celles 
 
   it('une case de héros sans héros, une case du groupe sur un héros : refusées et dites', () => {
     const { a } = seance();
-    banc.getState().fenetreChoisir('finDeSeance', 'motivation', true);
+    banc.getState().fenetreChoisir('finDeSeance', 'ambitionPersonnelleCourte', true);
     expect(dernierTexte()).toEqual({ motif: 'choixHorsDeSaRangee' });
     banc.getState().fenetreChoisir('finDeSeance', 'ambitionCourte', true, a);
     expect(dernierTexte()).toEqual({ motif: 'choixHorsDeSaRangee' });
@@ -154,20 +143,20 @@ describe('les cases de la fin de séance : celles du groupe sans héros, celles 
 
   it('MJ à l’hôte : il coche pour chaque héros, celui de l’invité compris ; l’invité ne coche rien', () => {
     const { b } = seance();
-    expect([0, 1].filter((x) => intentAllowedFor(banc.getState(), x, 'fenetreChoisir', ['finDeSeance', 'motivation', true, b])), 'le héros de l’invité').toEqual([0]);
+    expect([0, 1].filter((x) => intentAllowedFor(banc.getState(), x, 'fenetreChoisir', ['finDeSeance', 'ambitionPersonnelleCourte', true, b])), 'le héros de l’invité').toEqual([0]);
     expect([0, 1].filter((x) => intentAllowedFor(banc.getState(), x, 'fenetreChoisir', ['finDeSeance', 'ambitionCourte', true])), 'le groupe').toEqual([0]);
-    banc.getState().fenetreChoisir('finDeSeance', 'motivation', true, b);
-    expect(banc.getState().finDeSeance?.heros[b]).toEqual({ motivation: true });
+    banc.getState().fenetreChoisir('finDeSeance', 'ambitionPersonnelleCourte', true, b);
+    expect(banc.getState().finDeSeance?.heros[b]).toEqual({ ambitionPersonnelleCourte: true });
     banc.setState({ net: { ...banc.getState().net, mode: 'invite', mySeat: 1 } });
-    banc.getState().fenetreChoisir('finDeSeance', 'motivation', false, b);
+    banc.getState().fenetreChoisir('finDeSeance', 'ambitionPersonnelleCourte', false, b);
     expect(dernierTexte()).toEqual(refusAuSiegeDuMonde(banc.getState()));
-    expect(banc.getState().finDeSeance?.heros[b]).toEqual({ motivation: true });
+    expect(banc.getState().finDeSeance?.heros[b]).toEqual({ ambitionPersonnelleCourte: true });
   });
 
   it('MJ invité : son siège coche, celui de l’hôte ne coche rien', () => {
     const { a } = seance(1);
     expect([0, 1].filter((x) => intentAllowedFor(banc.getState(), x, 'fenetreChoisir', ['finDeSeance', 'ambitionCourte', true])), 'le groupe').toEqual([1]);
-    expect([0, 1].filter((x) => intentAllowedFor(banc.getState(), x, 'fenetreChoisir', ['finDeSeance', 'motivation', true, a])), 'le héros de l’hôte').toEqual([1]);
+    expect([0, 1].filter((x) => intentAllowedFor(banc.getState(), x, 'fenetreChoisir', ['finDeSeance', 'ambitionPersonnelleCourte', true, a])), 'le héros de l’hôte').toEqual([1]);
     banc.getState().fenetreChoisir('finDeSeance', 'ambitionCourte', true);
     expect(dernierTexte()).toEqual(refusAuSiegeDuMonde(banc.getState()));
     banc.setState({ net: { ...banc.getState().net, mode: 'invite', mySeat: 1 } });

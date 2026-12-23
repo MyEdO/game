@@ -87,12 +87,11 @@ import {
   applyTalentAcquisition,
   competenceEnCarriere,
   talentEnCarriere,
-  determinationDe,
   maximaDesReserves,
   varierLaReserve,
   reporterLaHausseDesMaxima,
 } from '../engine/talentEffects';
-import { champDHistoriqueOuvert, recompenseDeLaSeance, regainDetermination } from '../engine/session';
+import { champDHistoriqueOuvert, recompenseDeLaSeance } from '../engine/session';
 import {
   CASE_DU_CHAMP_D_HISTORIQUE,
   MODELES_DE_PROGRESSION,
@@ -936,10 +935,11 @@ export function ecrireLHistorique(get: Get, set: Set, heroId: string, patch: Par
   const membre = membreParId(get(), heroId);
   const ferme = membre && (Object.keys(CASE_DU_CHAMP_D_HISTORIQUE) as ChampDHistorique[])
     .find((champ) => patch[champ] !== undefined && !champDHistoriqueOuvert(membre, champ));
-  if (ferme) return void refuserGeste(get, set, { motif: 'champFerme' });
+  const motivation = patch.motivation === undefined || (membre && !modeleDe(membre).motivation) ? undefined : entreeDe('motivations', patch.motivation, catalogueDu(get()))?.id;
+  if (ferme || (patch.motivation !== undefined && !motivation)) return void refuserGeste(get, set, { motif: 'champFerme' });
   set((s) => ecrireActeur(s, heroId, (h) => ({
     ...h,
-    motivation: patch.motivation ?? h.motivation,
+    motivation: motivation ?? h.motivation,
     details: { ...h.details, ambitionShort: patch.ambitionShort ?? h.details?.ambitionShort, ambitionLong: patch.ambitionLong ?? h.details?.ambitionLong },
     ...(texte === undefined ? {} : { destinee: { nature: 'proposee', texte } }),
   })));
@@ -1062,24 +1062,18 @@ export function passerLaSeance(get: Get, set: Set): void {
 /** Les PX que la récompense `r` rapporte au héros `h`. */
 const pxDeLaRecompense = (h: Combatant, r: RecompenseDeSeance | null): number => (r && 'bareme' in r ? pxDuBareme(h, r) : 0);
 
-/** Le Point de Destin que `r` rapporte à `h`, s'il reçoit en propre (`recoitEnPropre`), ou les Points de Détermination
- *  qu'elle lui rend ; `null` sans l'un ni l'autre. */
-function reserveDeLaRecompense(h: Combatant, r: RecompenseDeSeance | null): { champ: 'fate' | 'determination'; n: number } | null {
-  if (!r || 'bareme' in r) return null;
-  if ('determination' in r) return { champ: 'determination', n: regainDetermination(h, r.determination) - determinationDe(h) };
-  return recoitEnPropre(h) ? { champ: 'fate', n: r.destin } : null;
-}
+/** Les Points de Destin que `r` rapporte à `h`, s'il reçoit en propre (`recoitEnPropre`). */
+const destinDeLaRecompense = (h: Combatant, r: RecompenseDeSeance | null): number => (r && 'destin' in r && recoitEnPropre(h) ? r.destin : 0);
 
 /** Donne à chaque héros `ids` la récompense `recompense` lue sur lui : des PX par `crediterLesPx`, un Point de Destin à qui
- *  reçoit en propre (`recoitEnPropre`), ou des Points de Détermination regagnés ; une ligne au journal par héros, sous
- *  `source`. LDB 05 l.793-841 ; LDB 17 l.41, l.81 ; CRB 017 l.23-25, l.70 ; LDB 75 l.11 ; CRB 101 l.17 */
+ *  reçoit en propre (`recoitEnPropre`) ; une ligne au journal par héros, sous `source`. LDB 05 l.793-841 ; LDB 17 l.41 ; CRB 017 l.23-25, l.70 ; LDB 75 l.11 ; CRB 101 l.17 */
 function recompenser(get: Get, set: Set, ids: readonly string[], recompense: (h: Combatant) => RecompenseDeSeance | null, source: SourceDuFait): void {
   const lignes = crediterLesPx(get, set, ids, (h) => pxDeLaRecompense(h, recompense(h)), source);
   set((s) => ecrireActeur(s, [...ids], (h) => {
-    const gain = reserveDeLaRecompense(h, recompense(h));
-    if (!gain) return h;
+    const destin = destinDeLaRecompense(h, recompense(h));
+    if (!destin) return h;
     const clone: Combatant = structuredClone(h);
-    const fait = varierLaReserve(clone, gain.champ, gain.n);
+    const fait = varierLaReserve(clone, 'fate', destin);
     if (fait) lignes.push(entreeDeFait(clone, fait, source));
     return clone;
   }));
@@ -1128,13 +1122,12 @@ function casesDeLaSeance(s: Jeu): { axe: CaseDeLaSeance; constatee: boolean; qui
 }
 
 /** Ce que la fin de séance ouverte vaut au héros `pid`, ses cases tenues lues comme `terminerLaSeance` les solde. */
-export function gainsDeLaSeance(s: Jeu, pid: string): { px: number; destin: number; determination: number } {
-  const gains = { px: 0, destin: 0, determination: 0 };
+export function gainsDeLaSeance(s: Jeu, pid: string): { px: number; destin: number } {
+  const gains = { px: 0, destin: 0 };
   for (const { axe, qui } of casesDeLaSeance(s)) {
     gains.px += gainsDePx(s, qui, (h) => pxDeLaRecompense(h, recompenseDeLaSeance(h, axe))).get(pid)?.n ?? 0;
     const h = qui.includes(pid) ? membreParId(s, pid) : undefined;
-    const reserve = h ? reserveDeLaRecompense(h, recompenseDeLaSeance(h, axe)) : null;
-    if (reserve) gains[reserve.champ === 'fate' ? 'destin' : 'determination'] += reserve.n;
+    if (h) gains.destin += destinDeLaRecompense(h, recompenseDeLaSeance(h, axe));
   }
   return gains;
 }
@@ -1146,7 +1139,7 @@ export function gainsDeLaSeance(s: Jeu, pid: string): { px: number; destin: numb
  * consomme les étapes soldées que ces cases ont lues, ferme la fenêtre, puis restaure la Chance de la
  * compagnie du groupe (`restaurerLaFortune`). La fenêtre porte les héros du groupe (`herosDeLaSeance`) ; sans elle, la
  * séance passe pour la compagnie du groupe entière, réserve comprise. SOURCE UNIQUE de la validation de la fin de séance et du récap de
- * chapitre, et du moment de séance. LDB 05 l.793-841 ; LDB 17 l.41, l.81 ; CRB 017 l.23-25, l.70 ; CRB 076 l.73 ;
+ * chapitre, et du moment de séance. LDB 05 l.793-841 ; LDB 17 l.41 ; CRB 017 l.23-25, l.70 ; CRB 076 l.73 ;
  * MyEdO/game#7019 ; MyEdO/game#7020 ; MyEdO/game#7315
  */
 export function terminerLaSeance(get: Get, set: Set): void {
@@ -1836,7 +1829,6 @@ export function choixDeLaFinDeSeance(get: Get, set: Set) {
       ambitionPersonnelleCourte: duHeros('ambitionPersonnelleCourte'),
       ambitionPersonnelleProgres: duHeros('ambitionPersonnelleProgres'),
       ambitionPersonnelleLongue: duHeros('ambitionPersonnelleLongue'),
-      motivation: duHeros('motivation'),
     },
   } satisfies Partial<CorpsDesChoix>;
 }

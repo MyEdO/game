@@ -37,7 +37,8 @@ function temoinsDe(kind: Condition['kind']): Condition[] {
     case 'skill':
     case 'talent':
     case 'career':
-    case 'species': return [{ ...condition, id: [...idsDe(condition.kind, catalogueDuProcessus())][0] }];
+    case 'species':
+    case 'motivation': return [{ ...condition, id: [...idsDe(condition.kind, catalogueDuProcessus())][0] }];
     case 'has': {
       const ids = {
         group: idsDeLaSousListe('groupe', CIBLE_D_APPARTENANCE, catalogueDuProcessus()),

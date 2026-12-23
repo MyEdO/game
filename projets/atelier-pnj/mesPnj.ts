@@ -10,7 +10,7 @@ import { areneDuCombat, RENCONTRE_DE_L_ARENE } from '../../src/hote/combat';
 import { brouillonALaForme } from '../../src/hote/brouillonEcrit';
 import { stockageWeb } from '../../src/hote/stockageWeb';
 import { lireLeTexte, retirerLaCle } from '../../src/lib/stockage';
-import { etatCivilDuBrouillon, refusDeLEdition, humanizeRefus, refusDuBrouillon, toBrass } from '../../src/noyau';
+import { entreeDe, etatCivilDuBrouillon, refusDeLEdition, humanizeRefus, refusDuBrouillon, toBrass } from '../../src/noyau';
 import {
   aLaBourse,
   auNomFixe,
@@ -239,7 +239,10 @@ export function chargerLePnjEnCours(): { pnj?: PnjGarde; refus: string[] } {
 export const garderLePnjEnCours = (p: PnjGarde): boolean => garder(CLE_DU_PNJ_EN_COURS, [p], []);
 
 /** Les textes d'historique du brouillon que ses notes tiennent, chacun au début de sa ligne. MyEdO/game#7427 */
-const LIGNES_DES_NOTES = [['motivation', 'Motivation : '], ['ambitionShort', 'Ambition à court terme : '], ['ambitionLong', 'Ambition à long terme : ']] as const;
+const LIGNES_DES_NOTES: readonly (readonly [string, (d: CreatorDraft) => string])[] = [
+  ['Motivation : ', (d) => entreeDe('motivations', d.motivation, catalogue())?.label ?? ''],
+  ['Ambition à court terme : ', (d) => d.ambitionShort], ['Ambition à long terme : ', (d) => d.ambitionLong],
+];
 
 /** `notes` où la ligne qui commence par `prefixe` porte `texte` : remplacée à sa place, ajoutée à la fin si elle manque,
  *  retirée si `texte` est vide. */
@@ -276,8 +279,8 @@ export function identiteDuBrouillon(ent: SceneEntity, enveloppe: Omit<PnjGarde, 
   const segment = avant && physiqueEnUneLigne(avant);
   const suite = (v: string) => (v && apparence ? `${apparence}${/\p{P}\s*$/u.test(apparence) ? ' ' : ', '}${v}` : v || apparence);
   const ligne = physique ? (segment && apparence.includes(segment) ? apparence.replace(segment, () => physique.v) : suite(physique.v)) : apparence;
-  const notes = LIGNES_DES_NOTES.reduce((n, [champ, prefixe]) => {
-    const texte = change((d) => d[champ].trim().replace(/\s+/g, ' '));
+  const notes = LIGNES_DES_NOTES.reduce((n, [prefixe, lire]) => {
+    const texte = change((d) => lire(d).trim().replace(/\s+/g, ' '));
     return texte ? aLaLigne(n, prefixe, texte.v) : n;
   }, tenues);
   return {

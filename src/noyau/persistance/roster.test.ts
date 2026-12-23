@@ -130,16 +130,16 @@ describe('roster — Trait psychologique à Cible hors de `groups.json` (#1463 L
 
 describe('roster — mise à jour d’une entrée (`rosterAvecLeHeros`)', () => {
   it('porte le héros édité à son entrée, brouillon resynchronisé (motivation, ambitions), les autres intactes', () => {
-    const edited = { ...hero('h1'), motivation: 'Foi', details: { ambitionShort: 'Survivre', ambitionLong: 'Régner' } } as unknown as HerosDuRoster;
+    const edited = { ...hero('h1'), motivation: 'sigmar', details: { ambitionShort: 'Survivre', ambitionLong: 'Régner' } } as unknown as HerosDuRoster;
     const apres = rosterAvecLeHeros([entry('h1'), entry('h2')], edited);
     expect(apres?.map((e) => e.hero.id)).toEqual(['h1', 'h2']);
     expect(apres?.[0].hero).toEqual(edited);
-    expect(apres?.[0].draft).toMatchObject({ label: 'Brouillon', motivation: 'Foi', ambitionShort: 'Survivre', ambitionLong: 'Régner' });
+    expect(apres?.[0].draft).toMatchObject({ label: 'Brouillon', motivation: 'sigmar', ambitionShort: 'Survivre', ambitionLong: 'Régner' });
     expect(apres?.[1]).toEqual(entry('h2'));
   });
 
   it('héros 5e : le brouillon ne garde aucun champ d’historique que son modèle ferme (CRB 116 l.35 ; MyEdO/game#7315)', () => {
-    const edited = { ...hero('h1'), progression: '5e', motivation: 'Foi', details: { ambitionShort: 'Survivre', ambitionLong: 'Régner' } } as unknown as HerosDuRoster;
+    const edited = { ...hero('h1'), progression: '5e', motivation: 'sigmar', details: { ambitionShort: 'Survivre', ambitionLong: 'Régner' } } as unknown as HerosDuRoster;
     expect(rosterAvecLeHeros([entry('h1')], edited)?.[0].draft).toMatchObject({ motivation: '', ambitionShort: '', ambitionLong: '' });
   });
 

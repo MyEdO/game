@@ -1671,6 +1671,22 @@ const CODEX_SPECS = {
       }, cat);
     }),
   },
+  motivations: {
+    label: 'codex.fiche.motivations', genre: 'codex.genre.motivations', group: 'personnage',
+    // Les actes où le jeu la reconnaît et ce que chacun rend (la règle `motivation`), puis ce qui la nomme. LDB 17 l.79-83
+    build: (bibliotheque, cat) => {
+      const regle = entreeDe('regles', 'motivation', cat)?.acteReconnu;
+      return collectionDuCatalogue('motivations', cat).map((m) => depuisEnveloppe(m, {
+        sections: sections({
+          title: tr('codex.fiche.actesReconnus'),
+          rows: regle ? [
+            ...m.reconnue.map((acte) => ({ t: 'kv' as const, k: acte.label, v: tr(acte.parLieu ? 'codex.fiche.acteReconnuParLieu' : 'codex.fiche.acteReconnu', { n: regle.determination }) })),
+            idRefRow('regles', 'motivation', undefined, undefined, cat),
+          ] : [],
+        }, ...reverseSections('motivations', m.id, bibliotheque, cat)),
+      }, cat));
+    },
+  },
   skills: {
     label: 'codex.fiche.competences', genre: 'codex.genre.competences', group: 'competences',
     build: (bibliotheque, cat) => collectionDuCatalogue('skills', cat).map((s) => depuisEnveloppe(s, {
@@ -2215,7 +2231,7 @@ const CODEX_SPECS = {
       const actuelle = garanti(carriereActuelle({ carrieres: p.carrieres }), p.id, 'carrière actuelle du pré-tiré');
       return depuisEnveloppe(p, {
         sub: join(entreeDe('species', p.species.id, cat)?.label ?? p.species.id, careerLabelFor({ career: actuelle.id, appearance: { sex: p.sex } }, cat), tr('codex.fiche.niveau2', { level: actuelle.niveau })),
-        meta: facts(fact(tr('codex.fiche.motivation'), p.motivation)),
+        meta: facts(fact(tr('codex.fiche.motivation'), refLabelAuCatalogue('motivations', { id: p.motivation }, undefined, cat))),
       }, cat);
     }),
   },

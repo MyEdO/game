@@ -251,7 +251,7 @@ function riverSkill(c: Combatant, skillId: string, advances: number, spec?: stri
 }
 
 function riverCrew(): Combatant[] {
-  const gunnar = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'batelier', label: 'Gunnar', motivation: 'x', seed: 11, id: 'r-gunnar' });
+  const gunnar = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'batelier', label: 'Gunnar', seed: 11, id: 'r-gunnar' });
   riverSkill(gunnar, 'ramer', 50);
   riverSkill(gunnar, 'voile', 45);
   riverSkill(gunnar, 'metier', 40, 'Construction de bateaux');

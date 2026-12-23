@@ -1433,23 +1433,13 @@ export function startCascade(
   });
 }
 
-/** MSRC 16 l.152-158 */
-function echecsDeLEtape(step: CascadeStep): Cloture[] {
-  if (step.meta?.noOwnTestFailed) return [];
-  const interaction = stepInteraction(step);
-  const echecs: Cloture[] = [];
-  const noter = (actorId: string, result: CascadeStep['result']) => {
-    if (!result || result.success || (estJete(result) && result.statuQuo)) return;
-    echecs.push({ verbe: 'testRateDeLActeur', actorId, sl: result.sl });
-  };
-  if (interaction === 'batch') {
-    for (const part of step.participants ?? []) {
-      if (!part.meta?.noOwnTestFailed) noter(part.id, part.result);
-    }
-  } else if (interaction === 'jet' && step.actorId) {
-    noter(step.actorId, step.result);
-  }
-  return echecs;
+/** L'issue entière (`issueEntiere`) de chaque Test joué de l'étape ; un pourcentage pur (`'seuil'`) n'est pas un Test, un statu quo n'a pas d'issue. MSRC 16 l.152-158 ; LDB 17 l.81 */
+function issuesDeLEtape(step: CascadeStep): Cloture[] {
+  if (step.meta?.issueTue) return [];
+  const issueDe = (actorId: string, result: CascadeStep['result'], jet: JetDeTest): Cloture[] =>
+    (!result || (estJete(result) && result.statuQuo) ? [] : [{ verbe: 'issueDuTest', actorId, reussi: result.success, sl: result.sl, jet }]);
+  if (stepInteraction(step) === 'batch') return (step.participants ?? []).flatMap((p) => (p.meta?.issueTue ? [] : issueDe(p.id, issueEntiere(p), jetDeLaRangee(p))));
+  return step.target != null && step.evaluation !== 'seuil' && step.actorId ? issueDe(step.actorId, issueEntiere(step), jetDeLEtape(step)) : [];
 }
 
 /** LA conséquence d'une RANGÉE de bande, posée sur elle (`outcome`, `faits`) : le pendant, rangée par rangée, de ce
@@ -1551,7 +1541,7 @@ function commitStep(get: Get, set: Set, steps: CascadeStep[], i: number, pilote:
     // chute) serait faussée par ce que la suite a déjà changé. Un applier qui a poussé une étape qui attend
     // (`differeLaSuite`) la lui CONFIE (`cloturer`) : elle se joue à sa fermeture (#4011). Une suite que
     // l'applier a remise à un autre porteur (`suiteGardee`) n'est plus la sienne.
-    cloturer(get, set, differe, [...echecsDeLEtape(step), ...(out?.suiteGardee ? [] : step.meta?.apresSuite ?? [])]);
+    cloturer(get, set, differe, [...issuesDeLEtape(step), ...(out?.suiteGardee ? [] : step.meta?.apresSuite ?? [])]);
   } finally {
     insereesParLApplier = fenetreInsertion?.inseres ?? [];
     retires = fenetreInsertion?.retires ?? [];

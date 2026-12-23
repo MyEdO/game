@@ -46,6 +46,7 @@ import { estUnHeros } from '../engine/relations';
 import type { Get, PatchDeFlux, Set } from './flowTypes';
 import { PORTEURS_D_ETAPE, hoteHorsDuCurseur } from './slotsDeJet';
 import { sortirDeLHote } from './cascade';
+import type { Cloture } from './pendings';
 import {
   bumpSL,
   evaluateTest,
@@ -461,6 +462,9 @@ export interface RollFlowSpec<P extends PendingBase, Slot extends PendingBase = 
   sansJet?: (p: P, s: Jeu & Partial<CatalogueDeLaPartie>) => boolean;
   /** Test OPPOSÉ : le slot PERD l'opposition, jet propre réussi compris (`RollInfluenceView.lost`, LDB 17 l.68). */
   perdu?: (slot: Slot) => boolean;
+  /** Les slots dont l'issue du Test (`jouerLIssueDuTest`) se joue ailleurs qu'à la clôture de la fenêtre : au corps de
+   *  cette clôture, ou à une clôture passée. Absent : aucun. */
+  issueDejaJouee?: (slot: Slot, p: P) => boolean;
 }
 
 export interface RollFlowHandlers {
@@ -513,6 +517,9 @@ export interface RollFlowHandlers {
    *  peut avoir de ligne à la fois VRAIE et alignée sur le seam — d'où la garde
    *  `rollflow-outcome-invariant`. `null` si le pending est fermé ou le `pid` inconnu. */
   outcomeOf: (get: Get, pid?: string) => TestOutcome | null;
+  /** L'issue de chaque Test lancé de la fenêtre que sa clôture ne joue pas (`issueDejaJouee`) : un dé qui n'est pas un
+   *  Test n'en a pas. MSRC 16 l.152 ; LDB 17 l.81 */
+  issuesDesTests: (get: Get) => Extract<Cloture, { verbe: 'issueDuTest' }>[];
   annuler: (get: Get, set: Set) => void;
   /** Sombre Pacte (LDB 19 l.17) : +1 Point de Corruption pour RELANCER un Test déjà jeté, répétable
    *  (chaque usage corrompt). Héros only. */
@@ -968,6 +975,17 @@ export function makeRollFlow<P extends PendingBase, Slot extends PendingBase = P
     outcomeOf(get, pid) {
       const slot = handlers.slotOf(get, pid);
       return slot ? spec.outcome(slot as unknown as Slot, get()) : null;
+    },
+    issuesDesTests(get) {
+      const s = get(); const p = pendingOf(s);
+      if (!p) return [];
+      return (spec.multi ? spec.multi.slots(p, s) : [p as unknown as Slot]).flatMap((slot) => {
+        const acteur = spec.rolled(slot, s) && !spec.issueDejaJouee?.(slot, p) ? spec.actor(s, slot, p) : undefined;
+        const jet = acteur && jetDuDe(s, slot, acteur, p);
+        if (!acteur || !jet) return [];
+        const { won, sl } = spec.outcome(slot, s);
+        return [{ verbe: 'issueDuTest' as const, actorId: acteur.id, reussi: won, sl, jet }];
+      });
     },
     // OÙ vit le dé de ce slot (LDB 17 l.68 : « vous choisissez le résultat ») : l'ACCESSEUR, point.
     picker: ((slot: Slot, actor: Combatant | undefined, st?: Jeu) =>

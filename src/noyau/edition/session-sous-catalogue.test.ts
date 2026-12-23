@@ -359,7 +359,7 @@ describe('les fiches qu’un personnage nomme se lisent sous le catalogue de la 
     const PRETIRE = 'pretire-de-la-suite';
     const pretire: NonNullable<LivreDeTest['pregens.json']>[number] = {
       ...FICHE_DE_HEROS_DE_TEST, id: PRETIRE, type: 'pregens', label: PRETIRE, desc: 'Prétiré de la suite.', source: { book: 'LDB', page: 1 },
-      xp: 0, motivation: 'Curieux', age: 29, sex: 'M', richesse: { monnaie: 'brass', count: { fixed: 1 } },
+      xp: 0, motivation: 'curieux', age: 29, sex: 'M', richesse: { monnaie: 'brass', count: { fixed: 1 } },
     };
     const cat = catalogueAvec({ 'creatures.json': [fiche(FICHE)], 'pregens.json': [pretire] });
     const s = ouverteSous(cat, bassin({ ...posee, statblock: { type: 'statblock', label: 'P', char: { B: 10 } }, combat: { randomChars: true, hiddenUntilCombat: true } }), 'f');

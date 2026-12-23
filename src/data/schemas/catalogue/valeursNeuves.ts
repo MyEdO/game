@@ -71,6 +71,7 @@ export function recastSousCatalogue(cond: Condition, kind: Condition['kind'], ca
     case 'talent': return cond.kind === 'talent' ? cond : { kind: 'talent', id: '', who: HEROS };
     case 'career': return cond.kind === 'career' ? cond : { kind: 'career', id: '', who: HEROS };
     case 'species': return cond.kind === 'species' ? cond : { kind: 'species', id: '', who: HEROS };
+    case 'motivation': return cond.kind === 'motivation' ? cond : { kind: 'motivation', id: '', who: HEROS };
     case 'classeDeCarriere': {
       if (cond.kind === kind) return cond;
       const id = classeSemee(cat);

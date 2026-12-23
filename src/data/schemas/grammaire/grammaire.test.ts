@@ -734,6 +734,7 @@ describe('exigences d’enveloppe des defs ADOPTÉS — le verrou que le mesureu
     'profils-de-voyage.json · source',
     'croissances.json · source',
     'contacts.json · source',
+    'motivations.json · source',
     'doctrines.json · maison',
     'mutations.json · desc',
     'qualities.json · desc',

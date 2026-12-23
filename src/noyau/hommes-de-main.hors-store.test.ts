@@ -305,14 +305,13 @@ describe('la moitié des PX du patron (lot C)', () => {
     expect(banc.getState().pendingVictory?.xp).toEqual({ a: 30, b: 15, c: 30 });
   });
 
-  it('fin de séance : Ambitions au patron, la moitié à l’Homme de main, ses cases d’Ambition fermées, sa Motivation ouverte', () => {
+  it('fin de séance : Ambitions au patron, la moitié à l’Homme de main, ses cases d’Ambition fermées', () => {
     const banc = lie();
     banc.setState((s) => ({ net: { ...s.net, gmSeat: 0 }, finDeSeance: { heros: { a: { ambitionPersonnelleCourte: true } }, groupe: { ambitionCourte: true } } }));
     const refus = (axe: AxeDuHerosDeLaSeance, id: string) =>
       reglageDuChoixDeFenetre(banc.getState(), 'finDeSeance', axe, id).valeurs?.map((v) => v.refus);
     expect(refus('ambitionPersonnelleCourte', 'b')).toEqual([{ motif: 'hommeDeMainMoitieDesPx' }, { motif: 'hommeDeMainMoitieDesPx' }]);
     expect(refus('ambitionPersonnelleLongue', 'b')).toEqual([{ motif: 'hommeDeMainMoitieDesPx' }, { motif: 'hommeDeMainMoitieDesPx' }]);
-    expect(refus('motivation', 'b')).toEqual([null, null]);
     expect(refus('ambitionPersonnelleCourte', 'a')).toEqual([null, null]);
     const entrees = capterLesEntrees(banc);
     expect(gains(banc, () => banc.getState().fenetreValider('finDeSeance'))).toEqual({ a: 100, b: 50, c: 50, r: 0 });

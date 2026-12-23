@@ -127,8 +127,8 @@ describe('dotation', () => {
 
 describe('état civil', () => {
   it('les champs se posent, une clé à undefined efface le trait', () => {
-    const d = withEtatCivil(pret(), { label: 'Gunther', age: 30, motivation: 'Venger son frère' });
-    expect(d).toMatchObject({ label: 'Gunther', age: 30, motivation: 'Venger son frère' });
+    const d = withEtatCivil(pret(), { label: 'Gunther', age: 30, motivation: 'vengeance' });
+    expect(d).toMatchObject({ label: 'Gunther', age: 30, motivation: 'vengeance' });
     expect(withEtatCivil(d, { age: undefined }).age).toBeUndefined();
   });
 

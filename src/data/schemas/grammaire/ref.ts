@@ -193,6 +193,8 @@ export const TYPES = {
   serviceDeLieu: { espace: 'lieux-services.json', catalogue: 'services de lieu' },
   // DSLF 043-053
   contact: { espace: 'contacts.json', catalogue: 'contacts' },
+  // LDB 05 l.431-443
+  motivation: { espace: 'motivations.json', catalogue: 'motivations' },
   // Lustria 86 l.64 ; MyEdO/game#5480
   croissance: { espace: 'croissances.json', catalogue: 'croissances' },
   jauge: { espace: 'jauges.json', catalogue: 'jauges' },

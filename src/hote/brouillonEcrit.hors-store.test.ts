@@ -37,6 +37,7 @@ describe('la porte du brouillon écrit (#7426)', () => {
     ['un tableau', [d], null],
     ['une clé que le brouillon ne déclare pas', { ...d, inconnue: 1 }, null],
     ['une Motivation qui n’est pas un texte', { ...d, motivation: 3 }, null],
+    ['une Motivation d’id inconnu', { ...d, motivation: 'inconnu' }, null],
     ['une variante d’id inconnu', { ...d, variante: { facultatif: 'inconnu' } }, null],
     ['un ascendant d’id inconnu', { ...d, ascendant: 'inconnu' }, null],
     ['une Compétence d’espèce d’id inconnu', { ...d, speciesPlus5: [{ id: 'inconnu' }, ...d.speciesPlus5.slice(1)] }, null],

@@ -578,9 +578,9 @@ describe('le gabarit des sauvegardes (#4411, #7160)', () => {
 /** Les zones de la fin de séance, à la forme que `zonesDeLaSeance` (`src/hote/seance.ts`) leur donne. */
 const caseDe = (id: string, detail: string, presse = false, refus: string | null = null): Bouton => ({ ...bouton(id, `Case ${id}`, { type: 'fenetreChoisir', args: ['finDeSeance', id as never, !presse] }, refus), detail, presse });
 const herosDeSeance = (n: number): Entite => entite(`heros/h${n}`, `Héros ${n}`, [
-  { type: 'portrait', id: 'portrait', combattant: `h${n}` }, ligne('carriere', 'Tueur'), ligne('gain/px', '+50 PX'), ligne('gain/determination', '+1 Dét.'),
-  entite('motivation', 'Motivation', [{ type: 'puce', id: 'determination', ton: 'neutre', libelle: 'Détermination', valeur: '1 / 2', detail: null, jeu: null }, ligne('ecrit', 'La <gloire>'), caseDe('motivation', '+1 Dét.', true)]),
-  entite('ambitionShort', 'Ambition à court terme', [ligne('absent', 'Aucune'), caseDe('ambitionPersonnelleCourte', '+50 PX', false, 'Le scénario décide.')]),
+  { type: 'portrait', id: 'portrait', combattant: `h${n}` }, ligne('carriere', 'Tueur'), ligne('gain/px', '+50 PX'), ligne('gain/destin', '+1 Destin'),
+  entite('ambitionShort', 'Ambition à court terme', [ligne('ecrit', 'La <gloire>'), caseDe('ambitionPersonnelleCourte', '+50 PX', true)]),
+  entite('ambitionLong', 'Ambition à long terme', [ligne('absent', 'Aucune'), caseDe('ambitionPersonnelleLongue', '+500 PX', false, 'Le scénario décide.')]),
 ]);
 const SEANCE_OUVERTE = {
   'seance.heros': [herosDeSeance(1), herosDeSeance(2)],
@@ -602,12 +602,12 @@ describe('le gabarit de la fin de séance (#5295, #7160)', () => {
     const page = monter(ZONES_DE_SEANCE);
     const feuillets = page.querySelectorAll('.seance-heros');
     expect(feuillets).toHaveLength(2);
-    expect(feuillets[0].querySelector('.gain')!.textContent).toBe('+50 PX+1 Dét.');
+    expect(feuillets[0].querySelector('.gain')!.textContent).toBe('+50 PX+1 Destin');
     expect([...feuillets[0].querySelectorAll('.ecrit')].map((p) => p.textContent)).toEqual(['La <gloire>', 'Aucune']);
     const [cochee, refusee] = feuillets[0].querySelectorAll<HTMLInputElement>('input[type="checkbox"]');
     expect([cochee.checked, cochee.disabled, refusee.checked, refusee.disabled]).toEqual([true, false, false, true]);
     expect(refusee.closest<HTMLElement>('label')!.dataset.bulle).toBe('Le scénario décide.');
-    expect(jeuDuClic(cochee)).toEqual({ type: 'fenetreChoisir', args: ['finDeSeance', 'motivation', false] });
+    expect(jeuDuClic(cochee)).toEqual({ type: 'fenetreChoisir', args: ['finDeSeance', 'ambitionPersonnelleCourte', false] });
   });
 
   it('la croix referme, l’action de coin termine, une seule fois chacune ; au-dessus, l’avis de l’hôte', () => {

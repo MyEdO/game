@@ -1,5 +1,5 @@
 /** La fin de séance à l'écran : ses cases, ce qu'elles valent et ce que chaque édition ouvre. LDB 05 l.793-841 ;
- *  LDB 17 l.81 ; CRB 017 l.23-25, l.70 ; CRB 116 l.35 ; MyEdO/game#7160 */
+ *  CRB 017 l.23-25, l.70 ; CRB 116 l.35 ; MyEdO/game#7160 */
 import { describe, expect, it } from 'vitest';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import type { Combatant } from '../engine/types';
@@ -34,23 +34,21 @@ describe('la fin de séance en zones', () => {
     expect(zonesDeLaSeance(ouvrirLeBanc().getState())).toEqual({});
   });
 
-  it('4e : Motivation et deux Ambitions, chaque case à son gain ; cochées, elles s’additionnent à celles du groupe', () => {
-    const h = heros('tueur', { resolve: 0 });
+  it('4e : deux Ambitions, chaque case à son gain ; cochées, elles s’additionnent à celles du groupe', () => {
+    const h = heros('tueur');
     const b = banc([h]);
     expect(lire(b.getState(), h)).toMatchObject({
       gains: [['gain/px', t('ecran.px', { px: '+0' })]],
       cases: {
-        motivation: [['motivation', t('ecran.seance.gain.determination', { n: '+1' }), false]],
         ambitionShort: [['ambitionPersonnelleCourte', t('ecran.px', { px: '+50' }), false]],
         ambitionLong: [['ambitionPersonnelleLongue', t('ecran.px', { px: '+500' }), false]],
       },
       formulaires: [],
     });
-    b.getState().fenetreChoisir('finDeSeance', 'motivation', true, h.id);
     b.getState().fenetreChoisir('finDeSeance', 'ambitionPersonnelleCourte', true, h.id);
     b.getState().fenetreChoisir('finDeSeance', 'ambitionCourte', true);
     const v = lire(b.getState(), h);
-    expect(v.gains).toEqual([['gain/px', t('ecran.px', { px: '+100' })], ['gain/determination', t('ecran.seance.gain.determination', { n: '+1' })]]);
+    expect(v.gains).toEqual([['gain/px', t('ecran.px', { px: '+100' })]]);
     expect(v.formulaires).toEqual(['ambitionShort']);
     expect(zonesDeLaSeance(b.getState())['seance.groupe']!.map((x) => [x.id, x.presse, x.detail])).toEqual([
       ['ambitionCourte', true, t('ecran.seance.aChaqueHeros', { gain: t('ecran.px', { px: '+50' }) })],
@@ -77,14 +75,14 @@ describe('la fin de séance en zones', () => {
   });
 
   it('ce que le héros n’a pas écrit se dit ; la case se décoche par son geste', () => {
-    const h = heros('tueur', { motivation: 'La gloire', details: undefined });
+    const h = heros('tueur', { details: { ambitionLong: 'La gloire' } });
     const b = banc([h]);
-    const [motivation, court] = lire(b.getState(), h).champs;
-    expect(motivation.elements.find((x) => x.id === 'ecrit')).toMatchObject({ texte: 'La gloire' });
+    const [court, long] = lire(b.getState(), h).champs;
+    expect(long.elements.find((x) => x.id === 'ecrit')).toMatchObject({ texte: 'La gloire' });
     expect(court.elements.find((x) => x.id === 'absent')).toMatchObject({ texte: t('ecran.seance.absent.ambitionShort') });
-    b.getState().fenetreChoisir('finDeSeance', 'motivation', true, h.id);
-    const bouton = lire(b.getState(), h).champs[0].elements.find((x) => x.id === 'motivation');
-    expect(bouton).toMatchObject({ presse: true, jeu: { type: 'fenetreChoisir', args: ['finDeSeance', 'motivation', false, h.id] } });
+    b.getState().fenetreChoisir('finDeSeance', 'ambitionPersonnelleCourte', true, h.id);
+    const bouton = lire(b.getState(), h).champs[0].elements.find((x) => x.id === 'ambitionPersonnelleCourte');
+    expect(bouton).toMatchObject({ presse: true, jeu: { type: 'fenetreChoisir', args: ['finDeSeance', 'ambitionPersonnelleCourte', false, h.id] } });
   });
 
   it('sans MJ, chaque case est fermée et dit pourquoi', () => {

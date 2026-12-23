@@ -236,10 +236,10 @@ describe('un argument qui désigne une ligne se choisit parmi les lignes que sa 
       const fenetre = fenetreADessiner(seance)!;
       expect(fenetre.gestes.map((g) => g.cle)).toEqual([
         'fenetreChoisir@finDeSeance#ambitionCourte', 'fenetreChoisir@finDeSeance#ambitionLongue', 'fenetreChoisir@finDeSeance#ambitionPersonnelleCourte',
-        'fenetreChoisir@finDeSeance#ambitionPersonnelleProgres', 'fenetreChoisir@finDeSeance#ambitionPersonnelleLongue', 'fenetreChoisir@finDeSeance#motivation',
+        'fenetreChoisir@finDeSeance#ambitionPersonnelleProgres', 'fenetreChoisir@finDeSeance#ambitionPersonnelleLongue',
         'fenetreValider@finDeSeance', 'fenetreFermer@finDeSeance',
       ]);
-      expect(lignes(argumentDe(seance, 'fenetreChoisir@finDeSeance#motivation', 'pid')), 'chaque héros du groupe').toEqual(['choix', seance.party.map((h) => [h.id, h.label])]);
+      expect(lignes(argumentDe(seance, 'fenetreChoisir@finDeSeance#ambitionPersonnelleCourte', 'pid')), 'chaque héros du groupe').toEqual(['choix', seance.party.map((h) => [h.id, h.label])]);
     });
   });
 });

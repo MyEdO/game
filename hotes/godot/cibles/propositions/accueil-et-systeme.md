@@ -109,22 +109,21 @@ affiche et avis cloués ; feuillet de sauvegarde ; titre gothique en dégradé l
   `src/hote/seance.ts`) : le gain en tête du feuillet est celui que `terminerLaSeance` créditera (`gainsDeLaSeance`,
   `src/noyau/partyFlow.ts`), chaque case est celle que l'édition du héros ouvre. Au-delà de quatre héros, les feuillets se
   serrent.
-- Par-dessus le jeu assombri : un feuillet par héros avec ce qu'il a écrit (Motivation,
-  Ambitions à court et à long terme), ses trois cases et ce que chacune octroie, sa Détermination sur son maximum, et
-  en tête ce que la séance lui vaut ; le groupe en bande, ses deux cases ; « Terminer la séance » ; la croix referme
+- Par-dessus le jeu assombri : un feuillet par héros avec les Ambitions qu'il a écrites
+  (à court et à long terme), ses deux cases et ce que chacune octroie, et en tête ce que la séance lui vaut ; le groupe en bande, ses deux cases ; « Terminer la séance » ; la croix referme
   sans rien octroyer. Une Ambition cochée ouvre le champ de la suivante.
 - Règles : les cases d'un héros, et ce que chacune lui octroie, sont celles de son modèle de progression
   (`ModeleDeProgression.finDeSeance`, `src/engine/modeleDeProgression.ts`, lu par `recompenseDeLaSeance`,
-  `src/engine/session.ts`) : en 4e, Ambitions personnelles et de groupe à court et à long terme, Motivation
-  (LDB 05 l.795-799, l.837-841 ; LDB 17 l.81) ; en 5e, le progrès réel vers l'Ambition,
+  `src/engine/session.ts`) : en 4e, Ambitions personnelles et de groupe à court et à long terme
+  (LDB 05 l.795-799, l.837-841) ; en 5e, le progrès réel vers l'Ambition,
   constaté par le jeu : une partie 5e passe ses séances sans cette fenêtre (CRB 017 l.23 ; #7315). La Chance revient à la séance suivante
   (LDB 17 l.41). Libellés des cases : `verbe.finDeSeance.*`.
 - Ouverte par le scénario (Effet `sessionEnd`, récap de chapitre, #5295). Verbes : `fenetreChoisir('finDeSeance', axe, booléen, heroId?)` par case, au siège MJ,
   `fenetreValider('finDeSeance')` sur « Terminer la séance », `fenetreFermer('finDeSeance')` sur la croix,
-  `ecrireLHistorique(membreId, { ambitionShort | ambitionLong | motivation })` pour le champ que le modèle du héros ouvre
+  `ecrireLHistorique(membreId, { ambitionShort | ambitionLong })` pour le champ que le modèle du héros ouvre
   (`CASE_DU_CHAMP_D_HISTORIQUE`, `src/engine/modeleDeProgression.ts`).
-- À valider : la croix plutôt que la plaque « Continuer » du jeu (`verbe.finDeSeance.fermer`) ; Motivations et Ambitions d'exemple, celles
-  de LDB 05 l.443, l.776-778, l.786-788 ; la
+- À valider : la croix plutôt que la plaque « Continuer » du jeu (`verbe.finDeSeance.fermer`) ; Ambitions d'exemple, celles
+  de LDB 05 l.776-778, l.786-788 ; la
   retraite du héros à l'Ambition à long terme accomplie (LDB 05 l.800) n'est pas offerte, le jeu ne l'a pas.
 - Verbe qui manque : l'Ambition de groupe n'est écrite nulle part (ni champ d'état, ni verbe) : l'écran ne montre que
   ses cases ; l'écrire et la réécrire demande un verbe neuf.

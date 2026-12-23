@@ -63,13 +63,14 @@ describe('L13 — gates & redirections', () => {
     const E = foes[0];
     hero.activeEffects = [{ label: 'Bénédiction de Protection', bonus: 0, duration: { scale: 'rounds', left: 6 }, attackWardFM: true }];
     E.characteristics['force-mentale'] = 30; // cible Accessible 50
-    /** Le jet de la garde au d100 `de`, tel que le moteur le jette, et son entrée au contexte de la Protection. */
+    /** Le jet de la garde au d100 `de`, tel que le moteur le jette : son entrée au contexte de la Protection, et son issue. */
     const garde = (de: number) => {
-      const res = rollTest({ porteur: E.id, teste: FORCE_MENTALE }, testValue(E, FORCE_MENTALE), DIFFICULTE_DE_LA_GARDE_PAR_FM, seq([de]), undefined, getTestPolicy());
-      return { sorte: 'jet', camp: campDuJet(nomDe(E), { teste: FORCE_MENTALE, difficulte: DIFFICULTE_DE_LA_GARDE_PAR_FM }, res), reussi: res.success, contexte: { id: 'protection' } };
+      const jet = { porteur: E.id, teste: FORCE_MENTALE };
+      const res = rollTest(jet, testValue(E, FORCE_MENTALE), DIFFICULTE_DE_LA_GARDE_PAR_FM, seq([de]), undefined, getTestPolicy());
+      return { lines: [{ sorte: 'jet', camp: campDuJet(nomDe(E), { teste: FORCE_MENTALE, difficulte: DIFFICULTE_DE_LA_GARDE_PAR_FM }, res), reussi: res.success, contexte: { id: 'protection' } }], issue: { reussi: res.success, sl: res.sl, jet } };
     };
-    expect(attackWardGate(E, hero, seq([99])), 'retenue : le jet seul, au contexte qui dit l’issue').toEqual({ allowed: false, lines: [garde(99)] });
-    expect(attackWardGate(E, hero, seq([5])), 'franchie : le jet seul, au contexte qui dit l’issue').toEqual({ allowed: true, lines: [garde(5)] });
+    expect(attackWardGate(E, hero, seq([99])), 'retenue : le jet seul, au contexte qui dit l’issue').toEqual({ allowed: false, ...garde(99) });
+    expect(attackWardGate(E, hero, seq([5])), 'franchie : le jet seul, au contexte qui dit l’issue').toEqual({ allowed: true, ...garde(5) });
     const noWard = attackWardGate(E, foes[1] ?? hero, seq([99]));
     if (foes[1]) expect(noWard).toEqual({ allowed: true, lines: [] }); // sans bénédiction : aucun Test
   });

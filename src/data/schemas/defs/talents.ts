@@ -1,4 +1,4 @@
-import { metaDesChamps, nommerChamps, nommerNoeud } from '../grammaire/meta';
+import { nommerChamps, nommerNoeud } from '../grammaire/meta';
 /** LDB 05 l.484 */
 import { z } from 'zod';
 import {
@@ -7,7 +7,6 @@ import {
   specsSchema,
   specsSourceSchema,
   termeBonusDe,
-  contexteDeTestSchema,
   difficultySchema,
   enumNomme,
   maxiParSpecialisation,
@@ -16,15 +15,16 @@ import {
 import type { ContexteDeTest } from '../../../engine/types';
 import { document } from '../grammaire/document';
 import {
+  champsDuTestVise,
   chefDeGuerreSchema,
   conditionSchema,
+  controlerLeTestVise,
   exigerLeRenduDuGeste,
   mecaniqueDe,
-  menaceSchema,
+  META_DU_TEST_VISE,
   passifsDe,
   porteLaCondition,
   REGIMES_DES_EFFETS_DECLENCHES,
-  sujetDuJetSchema,
   type EntreeAGeste,
 } from '../grammaire/mecanique';
 import { champsDeMarqueFacultative, META_DE_LA_MARQUE } from '../grammaire/marque';
@@ -49,36 +49,22 @@ const CONTEXTES_DISPENSABLES = ['perilDesEaux', 'premierJourEnMer'] as const sat
 
 /** LDB 10 l.636-644 */
 const testMatchSchema = nommerChamps(z.strictObject({
-  ...sujetDuJetSchema.shape,
+  ...champsDuTestVise,
   specFromInstance: z.boolean().optional(),
-  sauf: z.literal(true).optional(),
   when: conditionSchema.optional(),
   manual: z.boolean().optional(),
-  /** CRB 021 l.612 */
-  contexte: contexteDeTestSchema.optional(),
-  /** CRB 021 l.105, l.366 */
-  menace: menaceSchema.optional(),
   /** CRB 024 l.50-54 ; CRB 021 l.680 ; CRB 021 l.530, l.562 ; absent : LDB 10 l.19 */
   donne: donneDuTalentSchema.optional(),
   /** CRB 021 l.530 */
   jusqua: difficultySchema.optional(),
 }).superRefine((v, ctx) => {
-  const skill = v.skill;
-  if (skill === undefined && v.characteristic === undefined && v.menace === undefined) {
-    ctx.addIssue({ code: 'custom', path: [], message: 'Nommer le Test : sa Compétence, sa Caractéristique ou sa menace.' });
-  }
+  const { skill } = v;
+  controlerLeTestVise(v, ctx);
   if (v.jusqua !== undefined && v.donne !== 'dispense') {
     ctx.addIssue({ code: 'custom', path: ['jusqua'], message: 'Une Difficulté plafond ne borne qu’une dispense.' });
   }
   if (v.donne === 'dispense' && !CONTEXTES_DISPENSABLES.some((c) => c === v.contexte)) {
     ctx.addIssue({ code: 'custom', path: ['contexte'], message: `Choisir le contexte du Test dispensé : ${CONTEXTES_DISPENSABLES.join(', ')}.` });
-  }
-  if (v.sauf && skill?.spec === undefined) {
-    ctx.addIssue({
-      code: 'custom',
-      path: ['sauf'],
-      message: 'Choisir la spécialisation à exclure.',
-    });
   }
   if (skill?.spec !== undefined && v.specFromInstance) {
     ctx.addIssue({
@@ -88,14 +74,11 @@ const testMatchSchema = nommerChamps(z.strictObject({
     });
   }
 }), {
-  ...metaDesChamps(sujetDuJetSchema, { exigees: true }),
+  ...META_DU_TEST_VISE,
   characteristic: { label: 'Caractéristique' },
   specFromInstance: { label: 'Spécialisation de l’instance' },
-  sauf: { label: 'Exclure la spécialisation' },
   when: { label: 'Condition' },
   manual: { label: 'Manuel' },
-  contexte: { label: 'Contexte' },
-  menace: { label: 'Menace' },
   donne: { label: 'Donne', hint: 'Absent : +1 DR par Niveau sur un Test réussi' },
   jusqua: { label: 'Dispense jusqu’à', hint: 'Absent : quelle que soit la Difficulté' },
 });

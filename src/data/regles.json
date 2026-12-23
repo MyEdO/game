@@ -9376,5 +9376,36 @@
       "note": "DSLF 085 « Caught by the Watch »"
     },
     "maison": "Un délit se paie : le Guet le voit ou non, interpelle, se laisse soudoyer ou non, punit dans la rue ou arrête, et le procès rend sa peine. Un détenu quitte sa compagnie jusqu’à sa libération ; il est gardé à la geôle la plus proche par les routes. Les tables de la justice (présence du Guet, interpellation, intégrité, sanction, procès, peines) portent chacune leurs valeurs maison (MyEdO/game#7420)."
+  },
+  {
+    "id": "motivation",
+    "type": "regles",
+    "label": "Récupérer de la Détermination",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "17",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "recuperer-de-la-resilience-et-de-la-determination",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "04fafd1d961e233e"
+        }
+      ]
+    },
+    "source": {
+      "book": "livre-de-base",
+      "page": 172,
+      "note": "LDB 17 l.79-83"
+    },
+    "acteReconnu": {
+      "determination": 1,
+      "uneFoisPar": {
+        "semaines": 1
+      }
+    },
+    "maison": "Le livre laisse au MJ le nombre de Points rendus et l’acte reconnu (LDB 17 l.81) : un acte rend 1 Point, une fois par semaine, comme dans l’exemple du livre (LDB 17 l.83)."
   }
 ]

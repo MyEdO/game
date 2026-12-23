@@ -746,7 +746,7 @@ export const OUVERTS_DU_CHOIX = {
     }),
     jouer: reglage('creation', 'jouer', (s, _pid, cat) => (s.creation ? gestesOfferts(s.creation.brouillon, cat).map((g) => ouverte(g.cle, g.geste.geste, g.refus)) : [])),
   },
-  // LDB 05 l.793-841, LDB 17 l.81, CRB 017 l.23-25, l.70 : chaque case que le modèle d'un héros porte se coche ou se
+  // LDB 05 l.793-841, CRB 017 l.23-25, l.70 : chaque case que le modèle d'un héros porte se coche ou se
   // décoche jusqu'à la fin de la séance, par le siège du MJ (#5295).
   finDeSeance: {
     ambitionCourte: caseDuGroupe('ambitionCourte'),
@@ -754,7 +754,6 @@ export const OUVERTS_DU_CHOIX = {
     ambitionPersonnelleCourte: caseDuHeros('ambitionPersonnelleCourte', refusDAmbitionPersonnelle),
     ambitionPersonnelleProgres: caseDuHeros('ambitionPersonnelleProgres', refusDAmbitionConstatee),
     ambitionPersonnelleLongue: caseDuHeros('ambitionPersonnelleLongue', refusDAmbitionConstatee),
-    motivation: caseDuHeros('motivation'),
   },
 } as const satisfies OuvertsDuChoix;
 
