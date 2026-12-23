@@ -32,6 +32,7 @@ import {
   type Cible,
   type DR,
   ECHEC_SANS_JET,
+  drCompte,
 } from './tests';
 import { getTestPolicy } from './testPolicy';
 import { refCouvre, type RefDesignee } from '../data/schemas/grammaire/ref';
@@ -512,7 +513,7 @@ export function talentTestSLBonus(
   let n = 0;
   for (const inst of effectiveTalents(c, cat)) {
     const matches = entreeDe('talents', inst.talentId, cat)?.test?.matches;
-    if (matches?.some((m) => !m.donne && matchApplies(m, inst.spec, q, whenHolds))) n += inst.times;
+    if (matches?.some((m) => !m.donne && matchApplies(m, c, inst, q, whenHolds))) n += inst.times;
   }
   return n;
 }
@@ -832,7 +833,7 @@ export function castTestDRModsInconditionnels(caster: Combatant, kind: CastTestK
  *  delta est nul. */
 export function withCastTestDRMods(caster: Combatant, kind: CastTestKind, t: TestResult, ctx: CastTestModsContext = {}, cat: Catalogue = catalogueDuProcessus()): TestResult {
   const toujours = castTestDRModsInconditionnels(caster, kind, ctx, cat);
-  const m = toujours ? bumpSL(t, toujours, getTestPolicy(cat)) : t;
+  const m = toujours ? bumpSL(t, drCompte(t, toujours), getTestPolicy(cat)) : t;
   const talent = m.success ? castTestDRModsSurReussite(caster, kind, ctx, cat) : 0;
   return talent ? bumpSL(m, talent, getTestPolicy(cat)) : m;
 }

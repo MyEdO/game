@@ -54,6 +54,7 @@ import { reponsesDuNoeud } from './dialogue';
 import { plaiesDeLOperation } from './acteDeSoin';
 import { seaActivitiesCatalog } from './seaActivities';
 import { catalogEntryOf } from '../engine/articles';
+import { objetsPrevus } from './objetPrevu';
 import { libelleDeLaRepartition, lignesDAchat } from './merchantFlow';
 import { bulkCarriers } from './carriers';
 import { offresDeCargaison } from './cargaison';
@@ -431,7 +432,7 @@ export const DESIGNATIONS = {
     lire: (s) => ids((catalogueDu(s)[fichierActions] ?? []).filter((a) => a.run === 'tenterDIntimider')),
     nom: (s) => parLabel(catalogueDu(s)[fichierActions] ?? []),
   },
-  IdDArticle: { mot: 'id d’article', lire: (s) => [...ids(s.merchant?.stock ?? []), ...(s.interlude ? s.party.flatMap((h) => ids(articlesACommander(h, catalogueDu(s)))) : [])], nom: (_s) => nomDArticle },
+  IdDArticle: { mot: 'id d’article', lire: (s) => [...ids(s.merchant?.stock ?? []), ...(s.interlude ? s.party.flatMap((h) => ids(articlesACommander(h, catalogueDu(s)))) : []), ...s.party.flatMap((h) => ids(objetsPrevus(h, catalogueDu(s))))], nom: (_s) => nomDArticle },
   IdDArticleAAcheter: {
     mot: 'id d’article à acheter',
     lire: (s) => s.merchant ? ids(lignesDAchat(s, s.merchant)) : [],

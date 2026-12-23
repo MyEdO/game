@@ -66,8 +66,9 @@ export const IDS_DU_TEST_DE_SOIN: Record<TestDeSoin, TestIds> = {
   guerison: { skill: { id: HEAL_SKILL } }, 'soin-aux-animaux': { skill: { id: SOIN_AUX_ANIMAUX } }, dexterite: { characteristic: 'dexterite' },
 };
 
-/** Ce que le soigneur déclare avant le jet, lu à l'identique par l'annonce et par le résolveur. */
-export interface ParametresDeSoin { test: TestDeSoin; bandages: boolean; roll?: number | null }
+/** Ce que le soigneur déclare avant le jet, lu à l'identique par l'annonce et par le résolveur ; `enPlus`, les Blessures de
+ *  plus de qui se soigne lui-même (`guerisonEnPlus`). CRB 021 l.534 */
+export interface ParametresDeSoin { test: TestDeSoin; bandages: boolean; roll?: number | null; enPlus?: number }
 
 /** `c` porte-t-il au moins une unité de Bandages ? */
 export function porteDesBandages(c: Combatant): boolean {
@@ -434,7 +435,8 @@ export function resolveWoundsHeal(
     const perte = deMaladresse === undefined ? 0 : maladresseDeSoin(target, deMaladresse, log, cat);
     return { log, healed: perte ? -perte : 0 };
   }
-  const healed = applyHealWounds(target, healWoundsDelta(intBonus, sl, success, p.test), log, {}, cat);
+  const delta = healWoundsDelta(intBonus, sl, success, p.test);
+  const healed = applyHealWounds(target, delta > 0 ? delta + (p.enPlus ?? 0) : delta, log, {}, cat);
   if (guerison && success && p.bandages && plaieAPanser(target)) target.woundDressed = true;
   // LDB 09 l.263
   if (entreeOfferteDe('maladies', 'infection-mineure', cat) && guerison && isAstoundingFailure(success, sl, getTestPolicy(cat).paliers)) log.push(...applyContraction(target, 'infection-mineure', false, rng, jour, undefined, cat));

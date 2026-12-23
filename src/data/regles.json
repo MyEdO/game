@@ -4470,6 +4470,88 @@
           "difficulty": "intermediaire"
         }
       }
+    ],
+    "gains": {
+      "mineure": {
+        "echec": 1,
+        "reussite": []
+      },
+      "moderee": {
+        "echec": 2,
+        "reussite": [
+          {
+            "drMax": 1,
+            "points": 1
+          }
+        ]
+      },
+      "majeure": {
+        "echec": 3,
+        "reussite": [
+          {
+            "drMax": 1,
+            "points": 2
+          },
+          {
+            "drMax": 3,
+            "points": 1
+          }
+        ]
+      }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "043",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "gaining-corruption-points",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 3,
+              "sum": "2d14af8fbbd5117a"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 187,
+          "note": "CRB 043 l.9-40"
+        },
+        "gains": {
+          "mineure": {
+            "echec": 1,
+            "reussite": []
+          },
+          "moderee": {
+            "echec": 2,
+            "reussite": [
+              {
+                "drMax": 0,
+                "points": 1
+              }
+            ]
+          },
+          "majeure": {
+            "echec": 3,
+            "reussite": [
+              {
+                "drMax": 0,
+                "points": 2
+              },
+              {
+                "drMax": 3,
+                "points": 1
+              }
+            ]
+          }
+        }
+      }
     ]
   },
   {

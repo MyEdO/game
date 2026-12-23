@@ -66,6 +66,7 @@ export function texteOuNomDe(e: EntreeDuJournal): string {
   switch (e.sorte) {
     case 'narration': return e.texte;
     case 'fait': return e.nom;
+    case 'usageDeSeance': return e.nom;
     case 'donnee': return e.cible.id;
     case 'jet': return campEnClair(e.camp);
     case 'opposition': return `${campEnClair(e.attaquant)} ${campEnClair(e.defenseur)}`;

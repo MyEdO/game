@@ -241,8 +241,47 @@
       "page": 132
     },
     "combat": {
-      "corruptionThreshold": true
-    }
+      "corruptionThreshold": 1
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "021",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "pure-soul",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "8fb3020e5536fa6f"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 124,
+          "note": "CRB 021 l.494"
+        },
+        "max": 1,
+        "combat": {
+          "corruptionThreshold": {
+            "sum": [
+              {
+                "bonusOf": "force-mentale"
+              },
+              {
+                "bonusOf": "endurance"
+              }
+            ]
+          }
+        }
+      }
+    ]
   },
   {
     "id": "artilleur",
@@ -6418,6 +6457,37 @@
         "attr": "resolve",
         "mod": 1
       }
+    ],
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "021",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "strong-minded",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "076ea5e3216c6118"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 127,
+          "note": "CRB 021 l.652"
+        },
+        "max": 1,
+        "combat": {
+          "sansMalusParSeance": true
+        },
+        "passive": []
+      }
     ]
   },
   {
@@ -7256,7 +7326,55 @@
     "source": {
       "book": "livre-de-base",
       "page": 144
-    }
+    },
+    "combat": {
+      "objetPrevu": {
+        "encMax": 0,
+        "parSeance": 1,
+        "disponibilites": [
+          "commune"
+        ],
+        "maison": "Ce qu'il est crédible d'avoir acheté récemment est laissé au meneur : le jeu retient les objets de Disponibilité Commune, qu'on trouve partout."
+      }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "021",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "well-prepared",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "fc59a103720279ac"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 128,
+          "note": "CRB 021 l.740"
+        },
+        "max": 1,
+        "combat": {
+          "objetPrevu": {
+            "encMax": 0,
+            "parSeance": 1,
+            "puisChance": 1,
+            "disponibilites": [
+              "commune"
+            ],
+            "maison": "Ce qu'il est crédible d'avoir acheté récemment est laissé au meneur : le jeu retient les objets de Disponibilité Commune, qu'on trouve partout."
+          }
+        }
+      }
+    ]
   },
   {
     "id": "rat-d-egout",
@@ -7570,7 +7688,58 @@
     "source": {
       "book": "livre-de-base",
       "page": 144
-    }
+    },
+    "combat": {
+      "reussiteDeMenace": {
+        "moment": "toutMoment",
+        "dr": {
+          "bonusOf": "endurance"
+        }
+      }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "021",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "resistant-threat",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "78cf089d99b96dd6"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 124,
+          "note": "CRB 021 l.514"
+        },
+        "max": {
+          "parSpecialisation": 1
+        },
+        "test": {
+          "matches": [
+            {
+              "menaceDeLInstance": true,
+              "apresLUsage": true,
+              "donne": "avantage"
+            }
+          ]
+        },
+        "combat": {
+          "reussiteDeMenace": {
+            "moment": "avantLeJet"
+          }
+        }
+      }
+    ]
   },
   {
     "id": "resistance-a-la-magie",
@@ -7670,7 +7839,37 @@
     },
     "combat": {
       "damageReduction": true
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "021",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "robust",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "bcd1858e5c0cc005"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 124,
+          "note": "CRB 021 l.534"
+        },
+        "max": 1,
+        "combat": {
+          "guerisonEnPlus": 2
+        }
+      }
+    ]
   },
   {
     "id": "sans-peur",

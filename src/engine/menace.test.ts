@@ -1,6 +1,7 @@
 import { elanFixe } from './elan.testkit';
 import { describe, it, expect } from 'vitest';
-import { availableResistance, markResistanceUsed, resistanceForcedSL, menaceIds } from './menace';
+import { availableResistance, menaceIds } from './menace';
+import { prendreLUsageDeSeance } from './usagesDeSeance';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { catalogueDuBanc } from '../noyau/banc.testkit';
@@ -31,7 +32,7 @@ describe('Résistance (Menace) — disponibilité de la spec (LDB 10 l.1016-1020
   it('spec couvrant la menace → disponible (comparaison stricte par id, plus de pont norm)', () => {
     // La spec du talent ET le tag `menace` sont TOUS DEUX des ids stables ('maladie') :
     // `availableResistance` exige une égalité stricte.
-    expect(availableResistance(hero(), 'maladie', cat)).toBe('maladie');
+    expect(availableResistance(hero(), 'maladie', cat)?.usage.spec).toBe('maladie');
   });
 
   it('menace non couverte / talent absent / spec absente → indisponible', () => {
@@ -45,23 +46,23 @@ describe('Résistance (Menace) — disponibilité de la spec (LDB 10 l.1016-1020
       { talentId: 'resistance', spec: 'maladie', times: 1 },
       { talentId: 'resistance', spec: 'poison', times: 1 },
     ] });
-    markResistanceUsed(h, 'maladie');
+    prendreLUsageDeSeance(h, { id: 'resistance', spec: 'maladie' });
     expect(availableResistance(h, 'maladie', cat)).toBeNull(); // consommée
-    expect(availableResistance(h, 'poison', cat)).toBe('poison'); // l'autre spec reste
+    expect(availableResistance(h, 'poison', cat)?.usage.spec).toBe('poison'); // l'autre spec reste
   });
 
   it('« à chaque séance de jeu » : consommé cette séance → indisponible ; la couture de début de séance ré-arme', () => {
     const h = hero();
-    markResistanceUsed(h, 'maladie');
+    prendreLUsageDeSeance(h, { id: 'resistance', spec: 'maladie' });
     expect(availableResistance(h, 'maladie', cat)).toBeNull();
     const { heros: fresh } = restoreFortune(h); // couture UNIQUE : Chance (LDB 17 l.41) + compteurs de séance
-    expect(fresh.resistanceUsed).toBeUndefined();
-    expect(availableResistance(fresh, 'maladie', cat)).toBe('maladie');
+    expect(fresh.usagesDeSeance).toBeUndefined();
+    expect(availableResistance(fresh, 'maladie', cat)?.usage.spec).toBe('maladie');
     expect(fresh.fortune).toBe(2); // la Chance est bien restaurée par la MÊME couture
   });
 
   it('DR de l’auto-succès = Bonus d’Endurance (« utilisez votre Bonus d’Endurance comme DR »)', () => {
-    expect(resistanceForcedSL(hero(), cat)).toBe(4); // E 43 → BE 4
+    expect(availableResistance(hero(), 'maladie', cat)).toEqual({ usage: { id: 'resistance', spec: 'maladie' }, avantLeJet: false, sl: 4 }); // E 43 → BE 4
   });
 
   it('les Menaces authorées SONT les specs du talent, lues au catalogue (source unique, liste OUVERTE — #1346)', () => {
@@ -75,5 +76,5 @@ it('offre la Résistance du même héros selon les menaces déclarées dans chaq
   const h = hero();
   const sansResistance = catalogueDeTest({});
 
-  expect([cat, sansResistance, cat].map((sous) => availableResistance(h, 'maladie', sous))).toEqual(['maladie', null, 'maladie']);
+  expect([cat, sansResistance, cat].map((sous) => availableResistance(h, 'maladie', sous)?.usage.spec ?? null)).toEqual(['maladie', null, 'maladie']);
 });
