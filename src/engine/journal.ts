@@ -329,6 +329,10 @@ export type FaitDuTour = { numero: number } & (
    *  combat au prix de sa bourse, ou au combat, que suit le fait `rencontre`. DSLF 099 l.3-21 */
   | { genre: 'embuscade'; bande: Designe; proie: Designe; route: readonly [Designe, Designe]; issue: 'evitee' | 'detroussement' | 'combat' }
   | { genre: 'rapport'; lieu: Designe; compagnie: Designe }
+  /** Les hommes en nombre (`Compagnie.effectif`) que la compagnie `compagnie` perd dans une rencontre. MyEdO/game#7672 */
+  | { genre: 'pertes'; compagnie: Designe; hommes: number }
+  /** La garnison du lieu `lieu` pris, ses `hommes` survivants repliés au lieu `refuge`, absent : dispersés. MyEdO/game#7672 */
+  | { genre: 'garnison-repliee'; lieu: Designe; hommes: number; refuge?: Designe }
 );
 
 /** La raison nommée d'un refus de pose d'un navire (`RefusDePose`, `noyau/planDeNavire.ts`). */

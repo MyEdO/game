@@ -84,7 +84,8 @@ export function verifierLaPartieJoueur(demarrer: Demarrer, projet: string, lieu:
       expect($('.monde')?.hidden).toBe(true);
       expect($('.joueur-de-campagne')?.textContent).toContain('partie distincte');
       expect($('[data-geste=commencer]:disabled')).toBeTruthy();
-      clic('[data-jeu*="recruterLeHeros"]:enabled');
+      // Le quatrième offert, à qui l'Événement d'interlude laisse son Activité à cette graine.
+      page.querySelectorAll<HTMLElement>('[data-jeu*="recruterLeHeros"]:enabled')[3].click();
       clic('[data-geste=commencer]:enabled');
       expect(stockage.getItem(cle)).toBeTruthy();
       clic('[data-interlude]');

@@ -13,6 +13,7 @@ import type { Id } from '../data/schemas/grammaire/ref';
 import type { IdDeLieu } from '../lib/idDeLieu';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { lieuDeLaFaction, noeudDe, tenantDe } from '../engine/factions';
+import { nombreDHommes } from '../engine/effectifs';
 import type { Tenant } from '../data/schemas/grammaire/faction';
 import { isOutOfAction } from '../engine/conditions';
 import { refusDeRecuperation } from '../engine/rest';
@@ -99,10 +100,15 @@ export function effectifDesVoyageurs(s: EtatDesCompagnies, voyageurs: VoyageursD
 export const membresDebout = (s: EtatDesCompagnies & { readonly catalogue?: Catalogue }, id: IdDeCompagnie): Combatant[] =>
   effectifDeLaCompagnie(s, id).filter((h) => !isOutOfAction(h, catalogueDu(s)));
 
-/** La compagnie `c` est-elle en lice : un membre debout (`membresDebout`), ni vaincue à son lieu (`Compagnie.vaincue`), ni
+/** Le nombre d'hommes par qui la compagnie `id` se bat : ses membres debout (`membresDebout`) et ses hommes en nombre
+ *  (`Compagnie.effectif`). MyEdO/game#7672 */
+export const hommesDebout = (s: EtatDesCompagnies & { readonly catalogue?: Catalogue }, id: IdDeCompagnie): number =>
+  membresDebout(s, id).length + nombreDHommes(compagnieParId(s, id)?.effectif);
+
+/** La compagnie `c` est-elle en lice : un homme debout (`hommesDebout`), ni vaincue à son lieu (`Compagnie.vaincue`), ni
  *  cachée (`Compagnie.cachee`) ; elle prend part aux rencontres, menace, prend un lieu. MyEdO/game#6081 ;
  *  MyEdO/game#7467 */
-export const enLice = (s: Jeu, c: Compagnie): boolean => !c.vaincue && !c.cachee && membresDebout(s, c.id).length > 0;
+export const enLice = (s: Jeu, c: Compagnie): boolean => !c.vaincue && !c.cachee && hommesDebout(s, c.id) > 0;
 
 /** La faction `faction` compte-t-elle déjà toutes les compagnies que sa levée du réglage admet
  *  (`LeveeDeFaction.plafond`). MyEdO/game#5959 */
