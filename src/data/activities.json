@@ -892,7 +892,21 @@
         "payoutPct": 0,
         "note": "LDB 08 l.110"
       }
-    ]
+    ],
+    "when": {
+      "kind": "not",
+      "of": {
+        "kind": "effetDurable",
+        "id": "camp-menace"
+      }
+    },
+    "refus": {
+      "texte": "Une troupe rôde près de votre camp : levez-le avant de reprendre vos brigandages.",
+      "adapteDe": {
+        "book": "deft-steps-light-fingers",
+        "page": 100
+      }
+    }
   },
   {
     "id": "revenus-5e",
@@ -947,7 +961,21 @@
         "effet": "la moitié, arrondie à l'inférieur. L'argent est crédité à la reprise de l'aventure."
       }
     ],
-    "stakeForm": "descripteur"
+    "stakeForm": "descripteur",
+    "when": {
+      "kind": "not",
+      "of": {
+        "kind": "effetDurable",
+        "id": "camp-menace"
+      }
+    },
+    "refus": {
+      "texte": "Une troupe rôde près de votre camp : levez-le avant de reprendre vos brigandages.",
+      "adapteDe": {
+        "book": "deft-steps-light-fingers",
+        "page": 100
+      }
+    }
   },
   {
     "id": "craft",
@@ -9299,6 +9327,613 @@
     }
   },
   {
+    "id": "rejoindre-une-bande",
+    "type": "activities",
+    "label": "Rejoindre une bande",
+    "icon": "objet/dague",
+    "contexts": [
+      "interlude"
+    ],
+    "descRef": {
+      "book": "deft-steps-light-fingers",
+      "ch": "098",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "joining-an-outlaw-band",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "44dfe76c4f49c28f"
+        }
+      ]
+    },
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 99,
+      "note": "DSLF 098 l.5-7"
+    },
+    "flow": {
+      "kind": "test",
+      "test": {
+        "skill": {
+          "id": "ragot"
+        },
+        "difficulty": "complexe"
+      },
+      "reussite": {
+        "kind": "sequence",
+        "etapes": [
+          {
+            "kind": "si",
+            "condition": {
+              "kind": "casier",
+              "gravite": "mineur"
+            },
+            "alors": {
+              "kind": "sequence",
+              "etapes": []
+            },
+            "sinon": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "heros",
+                "ops": [
+                  {
+                    "op": "delit",
+                    "gravite": "grave"
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "heros",
+              "ops": [
+                {
+                  "op": "adherer",
+                  "sorte": {
+                    "id": "bande-de-hors-la-loi"
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "echec": {
+        "kind": "sequence",
+        "etapes": []
+      }
+    },
+    "temps": {
+      "activites": 1
+    },
+    "stake": [
+      {
+        "genre": "reussite",
+        "titre": "Réussite",
+        "effet": "la bande vous admet, au prix d’un délit Grave si vous n’avez encore aucun crime à votre nom ; une pièce de votre Échelon par niveau de la bande et par mois."
+      },
+      {
+        "genre": "echec",
+        "titre": "Échec",
+        "effet": "personne ne vous mène au camp."
+      }
+    ],
+    "stakeForm": "descripteur",
+    "when": {
+      "kind": "etablissements",
+      "sortes": [
+        "bande-de-hors-la-loi"
+      ],
+      "min": 1,
+      "adhesion": "aRejoindre"
+    },
+    "refus": {
+      "texte": "Aucune bande de hors-la-loi ne peut vous accueillir ici : son chef n’en rejoint pas d’autre.",
+      "adapteDe": {
+        "book": "deft-steps-light-fingers",
+        "page": 99
+      }
+    },
+    "maison": "Ragot Complexe (−10) : trouver une bande qui en vaille la peine est « hard », sans Difficulté nommée (DSLF 098 l.5). L’initiation, « committing serious crimes », est un délit Grave ; qui répond déjà d’un délit en est dispensé (« If you aren’t particularly notorious »). Un héros est d’une seule bande."
+  },
+  {
+    "id": "former-une-bande",
+    "type": "activities",
+    "label": "Former une bande",
+    "icon": "action/commander",
+    "contexts": [
+      "interlude"
+    ],
+    "descRef": {
+      "book": "deft-steps-light-fingers",
+      "ch": "099",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "and",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "2008f952be178e51"
+        }
+      ]
+    },
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 101,
+      "note": "DSLF 099 l.43-45"
+    },
+    "flow": {
+      "kind": "effet",
+      "effet": {
+        "type": "batir",
+        "sortes": [
+          "bande-de-hors-la-loi"
+        ]
+      }
+    },
+    "temps": {
+      "activites": 1
+    },
+    "when": {
+      "kind": "all",
+      "of": [
+        {
+          "kind": "any",
+          "of": [
+            {
+              "kind": "career",
+              "id": "hors-la-loi"
+            },
+            {
+              "kind": "career",
+              "id": "hors-la-loi-5e"
+            }
+          ]
+        },
+        {
+          "kind": "not",
+          "of": {
+            "kind": "etablissements",
+            "sortes": [
+              "bande-de-hors-la-loi"
+            ],
+            "min": 1,
+            "duHeros": true,
+            "partout": true
+          }
+        }
+      ]
+    },
+    "refus": {
+      "texte": "Seul un hors-la-loi sans bande à lui peut en former une.",
+      "adapteDe": {
+        "book": "deft-steps-light-fingers",
+        "page": 101
+      }
+    },
+    "maison": "Le livre ne donne ni Test ni prix pour réunir les deux hors-la-loi d’une bande (DSLF 099 l.43) ; son niveau les représente. Elle campe dans les bois du lieu où elle se forme, et un héros n’en mène qu’une."
+  },
+  {
+    "id": "soigner-le-camp",
+    "type": "activities",
+    "label": "Soigner le camp",
+    "icon": "repos/marmite",
+    "contexts": [
+      "interlude"
+    ],
+    "descRef": {
+      "book": "deft-steps-light-fingers",
+      "ch": "099",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "and",
+          "secOcc": 1,
+          "b0": 4,
+          "b1": 4,
+          "sum": "8268566d8c0714e4"
+        }
+      ]
+    },
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 101,
+      "note": "DSLF 099 l.51"
+    },
+    "flow": {
+      "kind": "test",
+      "test": {
+        "skill": {
+          "id": "survie-en-exterieur"
+        },
+        "difficulty": "intermediaire"
+      },
+      "reussite": {
+        "kind": "effet",
+        "effet": {
+          "type": "ops",
+          "on": "heros",
+          "ops": [
+            {
+              "op": "marquer",
+              "sorte": {
+                "id": "bande-de-hors-la-loi"
+              },
+              "marque": "bon-camp"
+            }
+          ]
+        }
+      },
+      "echec": {
+        "kind": "sequence",
+        "etapes": []
+      }
+    },
+    "temps": {
+      "activites": 1
+    },
+    "stake": [
+      {
+        "genre": "reussite",
+        "titre": "Réussite",
+        "effet": "le camp et ses vivres valent +2 DR à votre Commandement au prochain interlude."
+      },
+      {
+        "genre": "echec",
+        "titre": "Échec",
+        "effet": "le camp reste ce qu’il est ; la bande, elle, a vu son chef."
+      }
+    ],
+    "stakeForm": "descripteur",
+    "when": {
+      "kind": "etablissements",
+      "sortes": [
+        "bande-de-hors-la-loi"
+      ],
+      "min": 1,
+      "duHeros": true
+    },
+    "refus": {
+      "texte": "Seul le chef d’une bande peut prendre cette Activité, à son camp.",
+      "adapteDe": {
+        "book": "deft-steps-light-fingers",
+        "page": 101
+      }
+    },
+    "maison": "Le livre donne le +2 DR, non ce qui fait « a good quality camp and stable food supply » (DSLF 099 l.51) : une Activité, Survie en extérieur Intermédiaire (+0). Il vaut au prochain interlude."
+  },
+  {
+    "id": "amenager-un-antre",
+    "type": "activities",
+    "label": "Aménager un repaire",
+    "icon": "repos/campement",
+    "contexts": [
+      "interlude"
+    ],
+    "descRef": {
+      "book": "deft-steps-light-fingers",
+      "ch": "100",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "building-an-outlaw-fiefdom",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "5a2ac34824e50543"
+        }
+      ]
+    },
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 102,
+      "note": "DSLF 100 l.5"
+    },
+    "flow": {
+      "kind": "test",
+      "test": {
+        "skill": {
+          "id": "survie-en-exterieur"
+        },
+        "difficulty": "intermediaire"
+      },
+      "reussite": {
+        "kind": "effet",
+        "effet": {
+          "type": "ops",
+          "on": "heros",
+          "ops": [
+            {
+              "op": "marquer",
+              "sorte": {
+                "id": "bande-de-hors-la-loi"
+              },
+              "marque": "antre"
+            }
+          ]
+        }
+      },
+      "echec": {
+        "kind": "sequence",
+        "etapes": []
+      }
+    },
+    "temps": {
+      "activites": 1
+    },
+    "stake": [
+      {
+        "genre": "reussite",
+        "titre": "Réussite",
+        "effet": "le camp devient un repaire, sans lequel il n’est pas de fief."
+      },
+      {
+        "genre": "echec",
+        "titre": "Échec",
+        "effet": "les lieux ne se laissent pas aménager cette fois."
+      }
+    ],
+    "stakeForm": "descripteur",
+    "when": {
+      "kind": "all",
+      "of": [
+        {
+          "kind": "etablissements",
+          "sortes": [
+            "bande-de-hors-la-loi"
+          ],
+          "min": 1,
+          "duHeros": true
+        },
+        {
+          "kind": "not",
+          "of": {
+            "kind": "etablissements",
+            "sortes": [
+              "bande-de-hors-la-loi"
+            ],
+            "min": 1,
+            "duHeros": true,
+            "marque": {
+              "id": "antre"
+            }
+          }
+        }
+      ]
+    },
+    "refus": {
+      "texte": "Seul le chef d’une bande sans repaire peut prendre cette Activité, à son camp.",
+      "adapteDe": {
+        "book": "deft-steps-light-fingers",
+        "page": 102
+      }
+    },
+    "maison": "Un repaire va du comptoir fortifié à la ruine ou à la caverne, « more permanent than a regular camp » (DSLF 100 l.5), sans prix ni Test : une Activité, Survie en extérieur Intermédiaire (+0)."
+  },
+  {
+    "id": "batir-un-fief",
+    "type": "activities",
+    "label": "Bâtir un fief",
+    "icon": "objet/couronne",
+    "contexts": [
+      "interlude"
+    ],
+    "descRef": {
+      "book": "deft-steps-light-fingers",
+      "ch": "100",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "building-an-outlaw-fiefdom",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 2,
+          "sum": "0c09fb5fd9225ce0"
+        }
+      ]
+    },
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 102,
+      "note": "DSLF 100 l.5-9 ; DSLF 099 l.51"
+    },
+    "flow": {
+      "kind": "choix",
+      "invite": "En imposer au chef voisin par votre Commandement ? Sinon, vous l’intimiderez.",
+      "oui": {
+        "kind": "test",
+        "test": {
+          "skill": {
+            "id": "commandement"
+          },
+          "difficulty": "intermediaire",
+          "opposed": {
+            "attacker": "force-mentale",
+            "attackerSkill": "calme",
+            "adversaire": {
+              "id": "chef-de-hors-la-loi-dslf"
+            },
+            "bonus": [
+              {
+                "when": {
+                  "kind": "etablissements",
+                  "sortes": [
+                    "bande-de-hors-la-loi"
+                  ],
+                  "min": 1,
+                  "duHeros": true,
+                  "marque": {
+                    "id": "bon-camp"
+                  }
+                },
+                "dr": 2,
+                "label": "Camp bien tenu"
+              }
+            ]
+          }
+        },
+        "reussite": {
+          "kind": "effet",
+          "effet": {
+            "type": "developper",
+            "sorte": {
+              "id": "bande-de-hors-la-loi"
+            }
+          }
+        },
+        "echec": {
+          "kind": "sequence",
+          "etapes": []
+        }
+      },
+      "non": {
+        "kind": "test",
+        "test": {
+          "skill": {
+            "id": "intimidation"
+          },
+          "difficulty": "intermediaire",
+          "opposed": {
+            "attacker": "force-mentale",
+            "attackerSkill": "calme",
+            "adversaire": {
+              "id": "chef-de-hors-la-loi-dslf"
+            }
+          }
+        },
+        "reussite": {
+          "kind": "effet",
+          "effet": {
+            "type": "developper",
+            "sorte": {
+              "id": "bande-de-hors-la-loi"
+            }
+          }
+        },
+        "echec": {
+          "kind": "sequence",
+          "etapes": []
+        }
+      }
+    },
+    "temps": {
+      "activites": 1
+    },
+    "stake": [
+      {
+        "genre": "reussite",
+        "titre": "Réussite",
+        "effet": "le chef voisin vous jure fidélité : votre bande devient un fief."
+      },
+      {
+        "genre": "echec",
+        "titre": "Échec",
+        "effet": "il garde ses hommes et sa liberté."
+      }
+    ],
+    "stakeForm": "descripteur",
+    "when": {
+      "kind": "all",
+      "of": [
+        {
+          "kind": "etablissements",
+          "sortes": [
+            "bande-de-hors-la-loi"
+          ],
+          "min": 1,
+          "duHeros": true,
+          "marque": {
+            "id": "antre"
+          }
+        },
+        {
+          "kind": "not",
+          "of": {
+            "kind": "etablissements",
+            "sortes": [
+              "bande-de-hors-la-loi"
+            ],
+            "min": 1,
+            "duHeros": true,
+            "niveau": 2
+          }
+        }
+      ]
+    },
+    "refus": {
+      "texte": "Seul le chef d’une bande pourvue d’un repaire peut rallier une seconde bande, à son camp.",
+      "adapteDe": {
+        "book": "deft-steps-light-fingers",
+        "page": 102
+      }
+    },
+    "maison": "« Other chiefs whose camps occupy the king’s lands must be sufficiently impressed or intimidated » (DSLF 100 l.9), sans Test : Commandement ou Intimidation, opposé au Calme du chef voisin, Intermédiaire (+0). Le bon camp ne sert que le Commandement (DSLF 099 l.51)."
+  },
+  {
+    "id": "lever-le-camp",
+    "type": "activities",
+    "label": "Lever le camp",
+    "icon": "voyage/en-selle",
+    "contexts": [
+      "interlude"
+    ],
+    "descRef": {
+      "book": "deft-steps-light-fingers",
+      "ch": "099",
+      "parts": [
+        {
+          "kind": "cellule",
+          "sec": "outlaws-in-downtime-the-income-endeavour",
+          "secOcc": 1,
+          "row": "2",
+          "col": "Result",
+          "sum": "2684abc1ae69abb8"
+        }
+      ]
+    },
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 100,
+      "note": "DSLF 099 l.34"
+    },
+    "flow": {
+      "kind": "effet",
+      "effet": {
+        "type": "ops",
+        "on": "heros",
+        "ops": [
+          {
+            "op": "leverLEffetDurable",
+            "effet": "camp-menace"
+          }
+        ]
+      }
+    },
+    "temps": {
+      "activites": 1
+    },
+    "when": {
+      "kind": "effetDurable",
+      "id": "camp-menace"
+    },
+    "refus": {
+      "texte": "Aucune menace ne pèse sur votre camp.",
+      "adapteDe": {
+        "book": "deft-steps-light-fingers",
+        "page": 100
+      }
+    },
+    "maison": "« If this group isn’t dealt with you must move on and set up somewhere new » (DSLF 099 l.34) : une Activité vaut l’une ou l’autre issue. Le camp change de clairière, non de lieu."
+  },
+  {
     "id": "reprendre-l-ancien-repaire",
     "type": "activities",
     "label": "Reprendre l’ancien repaire",
@@ -11082,6 +11717,94 @@
       }
     },
     "maison": "DSLF 061 ne donne aucun Test pour rejoindre un gang : celui de Ragot Facile est celui qui approche les Petits Rois (MCLB 06 l.80). Aucun droit d’entrée : « This might be a one-off payment » (DSLF 061 l.9) n’a pas de montant. Un héros est d’un seul gang."
+  },
+  {
+    "id": "rejoindre-la-guilde-des-chasseurs",
+    "type": "activities",
+    "label": "Rejoindre la guilde des chasseurs de primes",
+    "icon": "fichier/note",
+    "contexts": [
+      "interlude"
+    ],
+    "descRef": {
+      "book": "deft-steps-light-fingers",
+      "ch": "104",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "bounty-hunter-guilds",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 3,
+          "sum": "c498b34ce70f3069"
+        }
+      ]
+    },
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 108,
+      "note": "DSLF 104 l.31-39"
+    },
+    "flow": {
+      "kind": "test",
+      "test": {
+        "skill": {
+          "id": "ragot"
+        },
+        "difficulty": "facile"
+      },
+      "reussite": {
+        "kind": "effet",
+        "effet": {
+          "type": "ops",
+          "on": "heros",
+          "ops": [
+            {
+              "op": "adherer",
+              "sorte": {
+                "id": "guilde-de-chasseurs-de-primes"
+              }
+            }
+          ]
+        }
+      },
+      "echec": {
+        "kind": "sequence",
+        "etapes": []
+      }
+    },
+    "temps": {
+      "activites": 1
+    },
+    "stake": [
+      {
+        "genre": "reussite",
+        "titre": "Réussite",
+        "effet": "le héros est de la guilde : une pièce de son Échelon par niveau et par mois, et les avis placardés de la ville lui sont ouverts."
+      },
+      {
+        "genre": "echec",
+        "titre": "Échec",
+        "effet": "la guilde ne vous reçoit pas."
+      }
+    ],
+    "stakeForm": "descripteur",
+    "when": {
+      "kind": "etablissements",
+      "sortes": [
+        "guilde-de-chasseurs-de-primes"
+      ],
+      "min": 1,
+      "adhesion": "aRejoindre"
+    },
+    "refus": {
+      "texte": "Aucune guilde de chasseurs de primes ne peut vous accueillir ici, ou vous en êtes déjà.",
+      "adapteDe": {
+        "book": "deft-steps-light-fingers",
+        "page": 108
+      }
+    },
+    "maison": "DSLF 104 ne donne aucun Test pour entrer à la guilde, ni droit d’entrée : celui de Ragot Facile est celui qui approche un gang (MyEdO/game#7467). Un héros n’est que d’une guilde."
   },
   {
     "id": "ranconner-pour-son-gang",

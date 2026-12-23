@@ -4,6 +4,7 @@
  * Le store les ré-exporte (les imports existants `from './store'` restent valides).
  */
 import type { IdDeLieu } from '../lib/idDeLieu';
+import type { IdDeCompagnie } from './designations';
 import type { IconId } from '../data/schemas/icons';
 import type {
   CharKey,
@@ -1575,6 +1576,13 @@ export type Cloture =
   | { verbe: 'finirLeTrajet'; compagnie: string }
   /** La clôture du tour de campagne après ses bras de fer (`tourDeCampagne.ts`). MyEdO/game#7191 */
   | { verbe: 'cloreLeTour' }
+  /** `nombre` compagnies de la faction `faction` à lever, l'une après l'autre (`tourDeCampagne.ts`) ; `entour` : une levée
+   *  cachée s'y tient à l'entour de ce lieu, sans lui partout. MyEdO/game#7467 */
+  | { verbe: 'leverDesCompagnies'; faction: Id<'faction'>; nombre: number; entour?: IdDeLieu }
+  /** Le tour de campagne suivant, après ses levées (`tourDeCampagne.ts`). MyEdO/game#7467 */
+  | { verbe: 'passerAuTourSuivant' }
+  /** Les chasses du tour (`noyau/chasse.ts`), des compagnies `chasseurs`, toutes par défaut. MyEdO/game#7467 */
+  | { verbe: 'chasserLeTour'; chasseurs?: readonly IdDeCompagnie[] }
   /** Les gestes de la justice du tour (`noyau/justiceDuTour.ts`), `gestes` absent : à relever, puis la clôture du tour.
    *  MyEdO/game#7420 */
   | { verbe: 'jugerLeTour'; gestes?: readonly import('./justiceDuTour').GesteDeJustice[] }
@@ -1696,7 +1704,7 @@ export interface CascadeStepMeta {
     | PendingHeal | PendingSurgery
     | import('./verdictsDInterlude').CibleDeDressage | import('./restFlow').RepriseDuRepos | import('../engine/rest').JourneeVecue | import('./recolte').EtatDeRecolte | import('./recolte').Chasse | Pick<import('./sites').EtatDuSite, 'closes' | 'vague' | 'voieLibre' | 'jour'> | ColonnesDeMutation
     | readonly import('./bourseFlow').ObjetsDuPrix[] | readonly import('./etatsDesLieux').FretDuPrix[]
-    | DispersionDifferee | DesarmementEnSuspens | readonly DeclarationDeContreSort[] | ChuteVolontaire | PorteurDuFlow | import('../data/schemas/grammaire/lieu').RefDeLieu | import('../engine/contacts').RefDeContact | Readonly<Record<string, number>> | undefined;
+    | DispersionDifferee | DesarmementEnSuspens | readonly DeclarationDeContreSort[] | ChuteVolontaire | PorteurDuFlow | import('../data/schemas/grammaire/lieu').RefDeLieu | import('./chasse').ActeDeTraque | import('./embuscade').ActeDEmbuscade | import('../engine/contacts').RefDeContact | Readonly<Record<string, number>> | undefined;
   /** Ce que la règle qui impose la Blessure critique ajoute au jet de son tableau. AA 12 l.57 */
   severite?: number;
   /** La mise de chaque payeur du Commerce d'opportunité, sous de cuivre. MDG 15 l.276 */
@@ -1754,6 +1762,10 @@ export interface CascadeStepMeta {
   /** Les compagnies du camp dont l'étape jette le Test : un camp d'un bras de fer du tour (`tourDeCampagne.ts`).
    *  MyEdO/game#7191 */
   compagnies?: string[];
+  /** L'acte de la chasse à l'homme que juge la paire de l'étape (`noyau/chasse.ts`). MyEdO/game#7467 */
+  traque?: import('./chasse').ActeDeTraque;
+  /** L'acte de l'embuscade que juge la paire de l'étape (`noyau/embuscade.ts`). MyEdO/game#7467 */
+  embuscade?: import('./embuscade').ActeDEmbuscade;
   /** La journée dont l'étape joue la récupération (`journeeDeRepos`). CRB 038 l.13 */
   journee?: import('../engine/rest').JourneeVecue;
   repriseDuRepos?: import('./restFlow').RepriseDuRepos;

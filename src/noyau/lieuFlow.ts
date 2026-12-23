@@ -56,6 +56,7 @@ import type { OffreDEtablissement } from '../data/schemas/grammaire/offre';
 import { exigeLInterlude } from '../data/schemas/grammaire/mecanique';
 import type { Flow } from '../data/schemas/defs-scenes/effets';
 import { conclureLaPrise, nomDeLOffreVisee, offreAuNegoce, refusDeLOffre, type PriseDOffre } from './interactionsDExploration';
+import { OCCUPER_LE_TOUR, refusDOrdonner } from './tourDeCampagne';
 import { MARCHANDAGE, type SensDuPrix } from '../engine/bargain';
 import { estJete } from '../engine/tests';
 import { rollMerchantOpposition, rollMerchantSkill } from '../engine/seaVoyage';
@@ -94,6 +95,7 @@ import { nomDuSiege, siegeDeLaCompagnie, worldSeat } from './sieges';
 import { idDEtablissementSchema, refDeLieuDe } from '../data/schemas/grammaire/lieu';
 import type { OpDeDeplacement } from '../engine/ops';
 import { niveauxEffectifs } from './entreprises';
+import { lieuxDesMandats, offresDesMandats, type EtatDesMandats } from './mandats';
 
 /** Le groupe arrive au lieu `to` au bout d'un trajet ou d'un naufrage : l'état après l'op `deplacerCompagnie` qui l'y
  *  pose (`apresLeDeplacement`), et son écran tient la main. */
@@ -141,11 +143,16 @@ export function jouerLeDeplacement(get: Get, set: Set, o: OpDeDeplacement): [] {
   return [];
 }
 
+/** Ce que lisent les services du lieu : la place des compagnies, et les mandats qu'un tableau d'annonces affiche. */
+type EtatDesServices = EtatDuLieuDuGroupe & EtatDesMandats & Partial<CatalogueDeLaPartie>;
+
 /** Les services du lieu où se tient la compagnie `compagnie`, par défaut celle du groupe (`placeServices`, à l'offre de
  *  repos de la scène du lieu) ; aucun hors de tout lieu. */
-export function servicesDuLieu(s: EtatDuLieuDuGroupe & Partial<Pick<Jeu, 'entreprises'> & CatalogueDeLaPartie>, compagnie?: IdDeCompagnie): ResolvedPlaceService[] {
+export function servicesDuLieu(s: EtatDesServices & Partial<Pick<Jeu, 'entreprises'>>, compagnie?: IdDeCompagnie): ResolvedPlaceService[] {
   const ici = lieuDuGroupe(s, compagnie);
-  return ici ? placeServices(ici, sceneDuRegistre(ici.scene.id), catalogueDu(s), { niveauxEffectifs: niveauxEffectifs({ ...s, entreprises: s.entreprises ?? {} }) }) : [];
+  return ici ? placeServices(ici, sceneDuRegistre(ici.scene.id), catalogueDu(s), {
+    niveauxEffectifs: niveauxEffectifs({ ...s, entreprises: s.entreprises ?? {} }), affiches: () => offresDesMandats(s, ici.id, compagnie ?? s.compagnieDuGroupe),
+  }) : [];
 }
 
 /** La raison de la fermeture du service `svc` du lieu à la compagnie `compagnie`, par défaut celle du groupe : établissement
@@ -177,13 +184,13 @@ export type Echoppe = ResolvedPlaceService & { id: IdDEtablissement; merchantArc
 
 /** Les échoppes du lieu où se tient la compagnie `compagnie`, par défaut celle du groupe : ce qu'ouvre
  *  `ouvrirLaBoutique`. MyEdO/game#5214 */
-export function echoppesDuLieu(s: EtatDuLieuDuGroupe & Partial<CatalogueDeLaPartie>, compagnie?: IdDeCompagnie): Echoppe[] {
+export function echoppesDuLieu(s: EtatDesServices, compagnie?: IdDeCompagnie): Echoppe[] {
   return servicesDuLieu(s, compagnie).filter((svc): svc is Echoppe => svc.merchantArchetype !== undefined);
 }
 
 /** Les établissements d'hébergement du lieu où se tient le groupe : où `ouvrirLeRepos` et `recueillirLesRumeurs` (l'offre
  *  `informations`) se jouent. */
-export function hebergementsDuLieu(s: EtatDuLieuDuGroupe & Partial<CatalogueDeLaPartie>): ServiceDHebergement[] {
+export function hebergementsDuLieu(s: EtatDesServices): ServiceDHebergement[] {
   return servicesDuLieu(s).filter((svc): svc is ServiceDHebergement => svc.category === 'auberge');
 }
 
@@ -192,7 +199,7 @@ export interface EntreeDuLieu { id: string; label: string; sceneId: NonNullable<
 
 /** Les points d'intérêt du plan du lieu où se tient le groupe qui mènent à une scène : la leur (`PlacePoi.sceneId`), ou
  *  celle de l'établissement qu'ils visent (`PlaceService.scene`), nommés par `nomDuPoi`. */
-export function entreesDuLieu(s: EtatDuLieuDuGroupe & Partial<CatalogueDeLaPartie>): EntreeDuLieu[] {
+export function entreesDuLieu(s: EtatDesServices): EntreeDuLieu[] {
   const services = servicesDuLieu(s);
   return (lieuDuGroupe(s)?.poi ?? []).flatMap((poi): EntreeDuLieu[] => {
     const sceneId = poi.sceneId ?? services.find((svc) => svc.id === poi.service.id)?.scene;
@@ -234,7 +241,7 @@ export interface EchoppeAchetable { echoppe: Echoppe; offre: OffreDEtablissement
 
 /** Les échoppes du lieu où se tient la compagnie `compagnie` (`echoppesDuLieu`) qui ont une offre d'achat, et cette
  *  offre : les seules où l'on achète hors de l'écran du lieu (achats d'interlude, délégation). #5477 */
-export function echoppesAchetables(s: EtatDuLieuDuGroupe & Partial<CatalogueDeLaPartie>, compagnie?: IdDeCompagnie): EchoppeAchetable[] {
+export function echoppesAchetables(s: EtatDesServices, compagnie?: IdDeCompagnie): EchoppeAchetable[] {
   return echoppesDuLieu(s, compagnie).flatMap((echoppe) => {
     const offre = echoppe.offres.find(ouvreLaBoutique);
     return offre ? [{ echoppe, offre }] : [];
@@ -246,7 +253,7 @@ export interface OffreDInterlude { etablissement: ResolvedPlaceService; offre: O
 
 /** Les offres des établissements du lieu où se tient la compagnie `compagnie`, par défaut celle du groupe, dont l'accès
  *  exige l'interlude (`exigeLInterlude`) : elles se prennent aux achats d'interlude. Lustria 86 l.34-40 */
-export function offresDInterlude(s: EtatDuLieuDuGroupe & Partial<CatalogueDeLaPartie>, compagnie?: IdDeCompagnie): OffreDInterlude[] {
+export function offresDInterlude(s: EtatDesServices, compagnie?: IdDeCompagnie): OffreDInterlude[] {
   return servicesDuLieu(s, compagnie).flatMap((etablissement) =>
     etablissement.offres.filter((offre) => offre.when && exigeLInterlude(offre.when)).map((offre) => ({ etablissement, offre })));
 }
@@ -297,10 +304,11 @@ const lieuxDesOffres = memoParIdentite((carte: WorldMap) => memoParIdentite((cat
   return { contrats, objets };
 }));
 
-/** Les lieux de la carte de `s` où un contrat peut s'ouvrir (`lieuxDesOffres`) ; aucun sans carte. Les seuls que jugent
+/** Les lieux de la carte de `s` où un contrat peut s'ouvrir : ceux des offres déclarées (`lieuxDesOffres`), puis ceux qui
+ *  affichent une prime (`lieuxDesMandats`) ; aucun sans carte. Les seuls que jugent
  *  le fait `contrat-offert` et le but `servir`. MyEdO/game#7018 */
-export const lieuxDesContrats = (s: Pick<Jeu, 'worldMap'> & Partial<CatalogueDeLaPartie>): readonly IdDeLieu[] =>
-  (s.worldMap ? lieuxDesOffres(s.worldMap)(catalogueDu(s)).contrats : []);
+export const lieuxDesContrats = (s: Jeu & Partial<CatalogueDeLaPartie>): readonly IdDeLieu[] =>
+  (s.worldMap ? [...new Set([...lieuxDesOffres(s.worldMap)(catalogueDu(s)).contrats, ...lieuxDesMandats(s)])] : []);
 
 /** Les lieux de la carte de `s` dont une offre donne l'objet `objet` (`lieuxDesOffres`) ; aucun sans carte. Ceux que vise
  *  un objectif à l'objet détenu, au but `servir`. MyEdO/game#7312 */
@@ -342,7 +350,8 @@ export function offreTenue(s: Jeu, offre: OffreDEtablissement, preneur?: Combata
  *  celle du groupe) ne se prend pas, quelle que soit la fenêtre, à la variation `pct` de son Marchandage
  *  (`offreAuNegoce`), dans l'ordre : l'établissement absent du lieu (`servicesDuLieu`) ou fermé (`refusDuService`),
  *  l'offre absente de ses offres ou tenue (`offreTenue`, prise par son premier membre vivant, le référent de
- *  `conclureLaPrise`), puis le refus de l'offre (`refusDeLOffre`) ; `null` : elle se prend. MyEdO/game#7017. Le refus de
+ *  `conclureLaPrise`), puis, quand elle prend le tour de la compagnie, le refus de l'y occuper (`refusDOrdonner`, `OCCUPER_LE_TOUR`), et le
+ *  refus de l'offre (`refusDeLOffre`) ; `null` : elle se prend. MyEdO/game#7017 ; MyEdO/game#7467. Le refus de
  *  l'offre que le verbe (`refusDePrendreLOffre`), les achats d'interlude, la délégation et la conclusion de son
  *  Marchandage lisent, chacun sous sa fenêtre. PUR. #5477 */
 export function refusDeLOffreDuService(s: Jeu, etablissement: string, offreId: string, compagnie?: IdDeCompagnie, pct = 0): RaisonDuRefus | null {
@@ -354,7 +363,7 @@ export function refusDeLOffreDuService(s: Jeu, etablissement: string, offreId: s
   const preneur = compagnie === undefined ? undefined : porteursDeLaCotisation(s, { compagnie }).find((h) => !h.dead);
   if (!offre || offreTenue(s, offre, preneur)) return { motif: 'offreAbsente', action: nomDeLOffreVisee(svc.offres, offreId) };
   const prise = offreAuNegoce(offre, avecLEtablissement(offre.flow, svc.id, compagnie), pct);
-  return refusDeLOffre(s, prise.offre, prise.flow, preneur);
+  return (offre.prendLeTour ? refusDOrdonner(s, compagnie ?? s.compagnieDuGroupe, OCCUPER_LE_TOUR) : null) ?? refusDeLOffre(s, prise.offre, prise.flow, preneur);
 }
 
 /** L'offre `offreId` de l'établissement `etablissement` est-elle un achat d'interlude : la phase des achats tient la main

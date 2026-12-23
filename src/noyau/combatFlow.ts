@@ -11836,11 +11836,7 @@ export const TABLES = {
       const net = garanti(oppositionDeLEtape(step, step.result), step.id, 'opposition d’Intimider').netSL;
       const action = garanti(entreeDe('actions', garanti(step.meta?.source, step.id, 'action d’Intimider').id, cat), step.id, 'action d’Intimider');
       const peur = garanti(entreeDe('regles', garanti(action.rule, action.id, 'règle de l’action').id, cat)?.peurInfligee, step.id, 'Peur d’Intimider');
-      const indice = peur.indice === undefined ? undefined : peur.indice + (peur.parDRApresLePremier ?? 0) * Math.max(0, net - 1);
-      const pose = opPsy.pose(PSY.peur, {
-        sourceId: mover.id, cause: { id: action.id }, ...(indice !== undefined ? { indice, calmeDR: 0 } : {}),
-        ...(peur.jusquALaFinDuProchainTour ? { jusquALaFinDuProchainTour: true } : {}),
-      });
+      const pose = opPsy.peurInfligee(peur, mover.id, net, action.id);
       const visees = (garanti(step.meta?.cibles, step.id, 'cibles d’Intimider') as string[]).flatMap((id) => inBattleId(battle, id) ?? []);
       const cibles = !step.result.success ? [] : step.meta?.parBonusDeForce ? visees.slice(0, Math.max(0, bonusDeForce(mover, cat) + net)) : visees;
       const peurs = opsPsyDeLAction(get, battle, cibles.filter((c) => !immuniseALaPeurDe(battle, c, mover, cat)), pose, mover, action.id);

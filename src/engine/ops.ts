@@ -255,7 +255,8 @@ export {
   estOpDesLieux,
   estOpDeTirageCommun,
   estOpDeLaJustice,
-  estOpDesContacts,
+  estOpDePiste,
+  estOpDeLevee,
   estOpDeRangeeDeTable,
   estOpDuTrajet,
   differeesDeRangeeInertes,
@@ -277,6 +278,7 @@ export {
   type NomDOpDuWalkerDeCombat,
   type OpDuNavire,
   type OpDuTrajet,
+  estOpDesContacts,
 } from './faitsDOp';
 
 // ---------------------------------------------------------------------------
@@ -2707,6 +2709,9 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
       case 'horsLaLoi':
       case 'emprisonner':
       case 'liberer':
+      case 'mandat':
+      case 'pister':
+      case 'leverDesCompagnies':
       case 'etablirUnContact':
       case 'contactEvolue':
       case 'attaquesSubies':

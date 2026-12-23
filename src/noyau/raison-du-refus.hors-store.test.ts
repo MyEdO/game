@@ -251,6 +251,7 @@ const ECHANTILLON: { [M in MotifRedige]: readonly [Omit<RefusDuMotif<M>, 'motif'
   tirHorsArc: [{ arme: DAGUE, cote: 'babord' }],
   enCombat: [{ effet: 'startMassBattle' }],
   regleEteinte: [{ regle: { id: 'interlude-actif' } }],
+  leveeAuPlafond: [{ faction: { id: 'main-pourpre' } }],
   poseurAbsent: [{ faction: { id: 'main-pourpre' } }],
   roleSansTitulaire: [{ role: { id: 'timonier' } }],
   maladieDejaPortee: [{ qui: HILDA, maladie: { id: 'blessure-purulente' } }],

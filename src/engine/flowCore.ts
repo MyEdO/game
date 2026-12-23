@@ -475,12 +475,14 @@ export function evalCondition(cond: Condition, ctx: ConditionCtx, cat: Catalogue
     case 'etablissements': {
       const monde = ctx.monde;
       const lieu = lieuDeLaCondition(cond.lieu, monde);
-      if (!lieu || !monde) return false;
+      if (!monde) return false;
       const { adhesion, sortes } = cond;
       const heros = (ctx.party ?? []).flatMap((m) => (m.id === undefined || m.dead ? [] : [m.id]));
-      const siens = (cond.duHeros ? etablissementsDesHeros(monde, heros, sortes, lieu.id)
-        : adhesion && heros.flatMap((id) => etablissementsDeLAdhesion(monde, id, sortes, lieu.id, adhesion, rangDuMois(ctx.gameTime, monde.cat))))?.map(cleDuNoeud);
-      const lieux = siens ? (monde.worldMap?.places ?? []) : [lieu];
+      const siens = (cond.partout ? etablissementsDesHeros(monde, heros, sortes)
+        : !lieu ? []
+          : cond.duHeros ? etablissementsDesHeros(monde, heros, sortes, lieu.id)
+            : adhesion && heros.flatMap((id) => etablissementsDeLAdhesion(monde, id, sortes, lieu.id, adhesion, rangDuMois(ctx.gameTime, monde.cat))))?.map(cleDuNoeud);
+      const lieux = siens || !lieu ? (monde.worldMap?.places ?? []) : [lieu];
       return lieux.flatMap((l) => {
         const vacants = cond.enFonction ? structuresVacantes(l, monde) : new Set<string>();
         return etablissementsBatis(l, cond.sortes, monde.cat).filter((s) => !vacants.has(s.id)

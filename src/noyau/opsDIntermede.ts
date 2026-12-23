@@ -122,6 +122,7 @@ export function jouerLOpDIntermede(get: Get, set: Set, o: OpDIntermede, heroIds:
     return [];
   }
   if (o.op === 'rembourser') return heroIds.flatMap((id) => rembourserLaDette(get, set, o, id));
+  if (o.op === 'activitesDIntermede' && itl.phase !== 'tirage') return varierLesActivites(get, set, o, heroIds, label);
   const { groupe, ...op } = { groupe: undefined, ...o };
   const m = structuredClone({ ...op, ...(source ? { source } : {}) }) as ModificateurDIntermede; // #2097
   if (surLEntreprise(o)) {
@@ -253,6 +254,22 @@ function verserSelonLEchelon(get: Get, set: Set, heroId: string, o: Extract<OpDI
   }
   creditBourse(get, set, heroId, fromBrass(brass));
   return faitsDuMouvement(get(), { [heroId]: fromBrass(brass) }, 1, source);
+}
+
+/** Varie sur-le-champ, le tirage dénoué, le budget d'Activités des héros visés par `o`, ou de tout le groupe (`groupe`),
+ *  jamais sous zéro ; rend le fait de chaque variation. DSLF 099 l.35 */
+function varierLesActivites(get: Get, set: Set, o: Extract<OpDIntermede, { op: 'activitesDIntermede' }>, heroIds: readonly string[], label: string | undefined): EntreeDuJournal[] {
+  const perHero = { ...get().interlude?.perHero };
+  const lignes = (o.groupe ? Object.keys(perHero) : heroIds).flatMap((id): EntreeDuJournal[] => {
+    const st = perHero[id];
+    const heros = membreParId(get(), id);
+    const valeur = st && Math.max(-st.left, o.delta);
+    if (!heros || !valeur) return [];
+    perHero[id] = { ...st, left: st.left + valeur };
+    return [entreeDeFait(heros, { genre: 'activites', cible: id, camp: campOf(heros), valeur }, sourceDuLot({ label }))];
+  });
+  set((s) => (s.interlude ? { interlude: { ...s.interlude, perHero } } : {}));
+  return lignes;
 }
 
 /** Dépense `n` Activités du groupe sur les budgets nets (`activitesNettes`), celles des héros `heroIds` d'abord, puis

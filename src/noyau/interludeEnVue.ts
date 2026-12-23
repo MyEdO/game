@@ -28,6 +28,7 @@ import {
   refusDeCommande,
   refusDeRetrait,
   articlesACommander,
+  type EtatDInterlude,
 } from './verdictsDInterlude';
 import { COUTS_DE_L_INTERLUDE, reglageDuChoixDeFenetre, type CoutDeLaValeur } from './choixDeFenetre';
 import { CHOIX_DES_FENETRES, VERBE_DE_CHOIX, type AxeDe } from './choixDesFenetres';
@@ -94,8 +95,6 @@ export interface InterludeEnVue {
   entretiensManques: { sorte: string; lieu: PlayerText }[]; quotas: { nom: PlayerText; sorte: string; montant: Money; paye: boolean }[];
 }
 
-type Etat = Pick<Jeu, 'interlude' | 'party' | 'detenus' | 'bank' | 'compagnies' | 'compagnieDuGroupe' | 'massBattle' | 'favors' | 'worldMap' | 'entreprises'> & Partial<CatalogueDeLaPartie>;
-
 /** Le choix `axe` de l'Activité que compose `h`, parmi ce que l'interlude lui ouvre (`OUVERTS_DU_CHOIX`). */
 function choix(s: Jeu, h: Combatant, axe: AxeDe<'interlude'>): ChoixDInterlude {
   const r = reglageDuChoixDeFenetre(s, 'interlude', axe, h.id);
@@ -158,7 +157,7 @@ const GENRES_DE_DEPOT: readonly GenreDeDepot[] = ['investir', 'planque', 'mecena
 
 /** Le dépôt en banque de `h` : chaque genre fermé par son devis au plus que la bourse couvre (`devisDeDepot`), le
  *  dépôt fermé par le devis d'une planque, qui ne porte que les refus communs. LDB 23 l.164-170 */
-function depotDuHeros(s: Etat, h: Combatant): DepotAFaire {
+function depotDuHeros(s: EtatDInterlude, h: Combatant): DepotAFaire {
   const max = Math.floor(toBrass(bourseOf(h)) / PA_PER_SC) * PA_PER_SC;
   return {
     geste: { verbe: 'deposerALaBanque', args: [h.id] },
