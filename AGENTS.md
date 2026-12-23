@@ -29,6 +29,7 @@ script au nom différent du doc est entre parenthèses.
 | « Quelle couture fait X ? » (exports de `src/engine`) | `docs/index-moteur.md` |
 | « Par où passe CE jet ? » | `docs/registre-jets.md` |
 | Question RAW | `docs/raw/00-index.md`, puis `Source/` pour **citer** |
+| Guide des règles pour la table (page du site, tirée de l'Atlas) | `scripts/docs/guide/` (`guide:construire`) |
 | Détail d'un livre source | `docs/sources-vf.md` |
 | Valider un écran Godot | `.claude/rules/ecrans-godot.md` et `.claude/rules/hote-godot.md` |
 | Jouer le noyau sans navigateur | `docs/hote-texte.md` (`docs:hote-texte`) |

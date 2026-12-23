@@ -1,0 +1,63 @@
+[
+  {
+    "titre": "Chercher un nom",
+    "listes": [
+      { "titre": "Sorts, Miracles et Rituels", "de": ["spells"], "parSousTitre": true, "nom": "Sort" },
+      { "titre": "Créatures et PNJ", "de": ["creatures"], "nom": "Créature" },
+      { "titre": "Carrières", "de": ["careers"], "nom": "Carrière" },
+      { "titre": "Compétences", "de": ["skills"], "nom": "Compétence" },
+      { "titre": "Talents", "de": ["talents"], "nom": "Talent" },
+      { "titre": "Races", "de": ["especes", "especesCrb"], "nom": "Race" },
+      { "titre": "Armes, armures et objets", "de": ["trappings", "siegeEngines"], "parSousTitre": true, "nom": "Objet" },
+      { "titre": "Atouts et Défauts des objets", "de": ["qualities"], "nom": "Atout ou Défaut" },
+      { "titre": "États", "de": ["etats"], "nom": "État" },
+      { "titre": "Psychologie", "de": ["psychologies"], "nom": "Psychologie" },
+      { "titre": "Maladies et Symptômes", "de": ["maladies", "symptoms"], "nom": "Maladie" },
+      { "titre": "Blessures durables", "de": ["traumas"], "nom": "Blessure durable" },
+      { "titre": "Mutations", "de": ["mutations"], "nom": "Mutation" },
+      { "titre": "Traits de créature", "de": ["traits", "maneuvers"], "nom": "Trait de créature" },
+      { "titre": "Dieux", "de": ["gods"], "nom": "Dieu" },
+      { "titre": "Domaines de magie", "de": ["domains"], "nom": "Domaine de magie" },
+      { "titre": "Montures et véhicules", "de": ["montures", "vehicles"], "nom": "Transport" },
+      { "titre": "Traits de navire", "de": ["navalTraits"], "nom": "Trait de navire" },
+      { "titre": "Ports et marchandises", "de": ["navalPorts", "cargoes"], "nom": "Commerce" },
+      { "titre": "Jeux de taverne", "de": ["tavernGames"], "nom": "Jeu de taverne" },
+      { "titre": "Activités", "de": ["activities"], "parSousTitre": true, "nom": "Activité" }
+    ]
+  },
+  {
+    "titre": "Tirer sur une table",
+    "listes": [
+      {
+        "titre": "Coups critiques",
+        "nom": "Table",
+        "tables": {
+          "Critique à la tête": ["criticalsTete", "aaCriticalsTete", "crbCriticalsTete"],
+          "Critique au bras": ["criticalsBras", "aaCriticalsBras", "crbCriticalsBras"],
+          "Critique au corps": ["criticalsCorps", "aaCriticalsCorps", "crbCriticalsCorps"],
+          "Critique à la jambe": ["criticalsJambe", "aaCriticalsJambe", "crbCriticalsJambe"],
+          "Critique d’un bâtiment": ["structureCriticals"]
+        }
+      },
+      { "titre": "Maladresses et incidents", "nom": "Table", "tables": { "Oups !": ["oups"], "Raté d’une pièce d’artillerie": ["artilleryMisfire"], "Accident de conduite": ["drivingMishap"], "Panne de vapeur": ["steamBreakdowns"], "Ivresse": ["drunkenness"] } },
+      { "titre": "Corruption et mutations", "nom": "Table", "de": ["mutationTables", "mutationNature"] },
+      { "titre": "Création de personnage", "nom": "Table", "de": ["especesAleatoires", "carrieresAleatoires", "talentsAleatoires"] },
+      {
+        "titre": "En mer et sur les fleuves",
+        "nom": "Table",
+        "tables": {
+          "Événements à bord": ["seaBoardEvents"],
+          "Événements au port": ["seaPortEvents"],
+          "Voyage rapide en mer": ["seaFastVoyage"],
+          "Critique de navire, cargaison": ["shipCriticalsCargaison"],
+          "Critique de navire, gréement": ["shipCriticalsGreement"],
+          "Critique de navire, coque": ["shipCriticalsCoque"],
+          "Critique de navire, avirons": ["shipCriticalsAvirons"],
+          "Critique de navire, équipements": ["shipCriticalsEquipements"]
+        }
+      },
+      { "titre": "Sur la route", "nom": "Table", "tables": { "Incident de monture": ["incidentsMonture"], "Problème de véhicule": ["problemesVehicule"] } },
+      { "titre": "Événements et découvertes", "nom": "Table", "de": ["effectTables"], "rangees": "effectTableRows" }
+    ]
+  }
+]

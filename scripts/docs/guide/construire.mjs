@@ -1,0 +1,113 @@
+// Guide des règles pour humains : une page HTML construite depuis l'Atlas.
+//   npm run guide:construire            → dist/guide-des-regles/index.html
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { dirname } from 'node:path'
+import { livreDuSigle, REGISTRE_LIVRES } from '../../raw/_lib.mjs'
+import { parLibelle } from '../../../src/lib/ordre.mjs'
+import { alternationDe } from '../../../src/lib/regex.ts'
+import { tableTotale } from '../../../src/lib/tableTotale.ts'
+import { LIVRE_DE_COEUR, pourHumain, refsDe, sectionsDeLAtlas } from './fiches.mjs'
+import { familiesDuCatalogue } from './catalogue.mjs'
+import { compendiumParEdition } from './compendium.mjs'
+import { phrase, tableHtml } from './html.mjs'
+import { convertiEn5e, enFrancais, majuscule, titreEnFrancais } from './traduction.mjs'
+import { blocsDuSujet, presentationDe, sujetsDeRegles } from './regles.mjs'
+import CATALOGUE from './catalogue.json' with { type: 'json' }
+import VF from './vf.json' with { type: 'json' }
+import SOMMAIRE from './sommaire.json' with { type: 'json' }
+
+export const CIBLE = 'dist/guide-des-regles/index.html'
+const SQUELETTE = new URL('./page.html', import.meta.url)
+
+const SIGLE_DU_COEUR = Object.fromEntries(Object.entries(LIVRE_DE_COEUR).map(([edition, b]) => [edition, b.abbr]))
+const SIGLES_DES_COEURS = new Set(Object.values(SIGLE_DU_COEUR))
+const LIVRE_DU_TITRE = new RegExp(`^(${alternationDe(REGISTRE_LIVRES.map((b) => b.abbr).filter(Boolean))}) ?: ?`)
+
+const RENDU = {
+  titre: (md) => `<h4>${phrase(md.replace(/^#+ /, ''))}</h4>`,
+  table: tableHtml,
+  puce: (md) => md.replace(/^\s*(?:[-*]|(\d+)\.) (.*)$/s, (_, n, t) => `<div class="li"${n ? ` data-n="${n}"` : ''}>${phrase(t)}</div>`),
+  texte: (md) => `<p>${phrase(md)}</p>`,
+  citation: (md) => `<p>${phrase(md)}</p>`,
+}
+
+const lePlusCite = (refs) => {
+  const comptes = new Map()
+  for (const { sigle } of refs) comptes.set(sigle, (comptes.get(sigle) ?? 0) + 1)
+  return [...comptes].sort((a, b) => b[1] - a[1])[0]?.[0]
+}
+
+/** Les blocs d'une section prêts à lire, `{ livre, genre, texte, marque }` : le livre est celui que cite le passage, ou le précédent. */
+export function passagesDe(section) {
+  const coeur = SIGLE_DU_COEUR[section.coeur]
+  const enVO = LIVRE_DE_COEUR[section.coeur].language === 'VO'
+  const duTitre = LIVRE_DU_TITRE.exec(section.titre)?.[1]
+  const parDefaut = duTitre ?? (enVO ? coeur : lePlusCite(section.blocs.flatMap((b) => refsDe(b.md))) ?? coeur)
+  let livre = parDefaut
+  const passages = section.blocs.map(({ genre, md, marque }) => {
+    if (genre === 'titre') livre = parDefaut
+    else if (!duTitre && !enVO) livre = lePlusCite(refsDe(md)) ?? livre
+    const brut = pourHumain(md)
+    const texte = !enVO ? brut : genre === 'titre' ? `### ${titreEnFrancais(brut.replace(/^#+ /, ''))}` : enFrancais(brut)
+    return { livre, genre, texte: genre === 'texte' ? majuscule(texte) : texte, marque }
+  }).filter(({ texte }) => /\p{L}/u.test(texte.replace(/⟦[^⟧]*⟧/g, '')))
+  return passages.filter((p, i) => p.genre !== 'titre' || (passages[i + 1] && passages[i + 1].genre !== 'titre'))
+}
+
+const titreDe = (section) => {
+  const titre = pourHumain(section.titre.replace(LIVRE_DU_TITRE, ''))
+  return LIVRE_DE_COEUR[section.coeur].language === 'VO' ? titreEnFrancais(titre) : majuscule(titre)
+}
+
+const MARQUES = { redite: 1, reecrit: 2 }
+/** Une section pour la page : son titre, puis ses passages `[livre, html 4e, html 5e s'il diffère, marque]`. */
+function sectionDePage(section, titre = titreDe(section)) {
+  const passages = passagesDe(section).map(({ livre, genre, texte, marque }) => {
+    const html = RENDU[genre](texte)
+    const converti = SIGLES_DES_COEURS.has(livre) ? html : RENDU[genre](convertiEn5e(texte))
+    return [livre, html, converti === html ? 0 : converti, MARQUES[marque] ?? 0]
+  })
+  return passages.length ? [['H', titre, Number.parseInt(section.coeur, 10)], ...passages] : []
+}
+
+/** Les chapitres de la page, `[titre, sujets, où il se range]` : ceux du sommaire, puis le reste de l'Atlas par aire. PURE. */
+export function chapitresDe(sections, sommaire, regles = {}) {
+  const parId = new Map(sections.map((s) => [s.id, s]))
+  const pris = new Set()
+  const choisis = sommaire.map(({ titre, moment, listes = [], sujets }) => [titre, sujets.map((sujet) => [sujet.titre, sujet.sections.flatMap((entree) => {
+    const [id, nom] = [entree].flat()
+    const section = parId.get(id)
+    if (!section) throw new Error(`sommaire.json : « ${sujet.titre} » cite une section absente de l'Atlas, ${id}`)
+    pris.add(id)
+    return sectionDePage(section, nom)
+  }), ...(sujet.regles ? [blocsDuSujet(regles, sujet.regles, phrase), ...(regles[sujet.regles].presentation ? [presentationDe(regles[sujet.regles].presentation, phrase)] : [])] : [])]), { moment, listes }])
+  const entames = new Set(sections.filter((s) => pris.has(s.id)).map((s) => s.domaine))
+  const reste = new Map()
+  for (const section of sections.filter((s) => !pris.has(s.id))) {
+    const passages = sectionDePage(section)
+    if (!passages.length) continue
+    if (!reste.has(section.domaine)) reste.set(section.domaine, [entames.has(section.domaine) ? `${section.aire} : le reste` : section.aire, []])
+    reste.get(section.domaine)[1].push([titreDe(section), passages])
+  }
+  return [...choisis, ...[...reste.values()].sort((a, b) => parLibelle(a[0], b[0]))]
+}
+
+/** La page entière. PURE. */
+export function pageDuGuide(squelette, { chapitres, familles, jour }) {
+  const sigles = new Set(chapitres.flatMap(([, sujets]) => sujets.flatMap(([, passages, blocs = []]) => [...passages.map(([livre]) => livre), ...blocs.flatMap((b) => b.r.flatMap((r) => r.l ?? []))])))
+  for (const [, listes] of familles) for (const [, , fiches] of listes) for (const [, , , livre] of fiches) sigles.add(livre)
+  sigles.delete('H')
+  sigles.delete('')
+  const noms = tableTotale([...sigles], (sigle) => livreDuSigle(sigle)?.label ?? sigle)
+  const donnees = JSON.stringify({ chapitres, familles, noms, jour }).replaceAll('<', '\\u003c').replace(/ (?=[:;?!»%])|(?<=«) /g, '\u00a0')
+  return squelette.replace('__DONNEES__', () => donnees)
+}
+
+if (import.meta.main) {
+  const familles = familiesDuCatalogue(await compendiumParEdition(), CATALOGUE, VF)
+  const chapitres = chapitresDe(sectionsDeLAtlas(), SOMMAIRE, sujetsDeRegles())
+  mkdirSync(dirname(CIBLE), { recursive: true })
+  writeFileSync(CIBLE, pageDuGuide(readFileSync(SQUELETTE, 'utf8'), { chapitres, familles, jour: new Date().toISOString().slice(0, 10) }))
+  console.log(`${CIBLE} : ${chapitres.reduce((n, [, sujets]) => n + sujets.length, 0)} sujets, ${familles.reduce((n, [, listes]) => n + listes.reduce((m, [, , fiches]) => m + fiches.length, 0), 0)} fiches`)
+  process.exit(0) // le chargeur de Vite garde le processus ouvert
+}

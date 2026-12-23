@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Règles de Warhammer</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#eef2f1,#101716);--card:light-dark(#fff,#18211f);--ink:light-dark(#15211f,#e4ebe9);
+--soft:light-dark(#4d5d5a,#a3b2ae);--line:light-dark(#cdd8d5,#2d3a37);
+--acc:light-dark(#0b6658,#6fd0bd);--tint:light-dark(#d5ebe6,#1c3a34)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 18px/1.45 system-ui,sans-serif;overflow-x:clip}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+main{max-width:720px;margin:0 auto;padding:12px 16px 64px}
+h1{font-size:23px;font-weight:800;line-height:1.1;margin:0 0 8px}
+h3{color:var(--acc);font-size:18px;font-weight:700;line-height:1.2;margin:0 0 6px}
+h4{font-size:17px;margin:14px 0 4px}
+p{margin:7px 0}small{font-size:14px;color:var(--soft)}
+.note{font-size:15px;color:var(--soft)}
+.fiche h4{margin:12px 0 2px;font-size:16px;color:var(--acc)}.fiche p{margin:4px 0}.fiche a{color:inherit;text-decoration-color:var(--acc);text-underline-offset:3px}
+.faits{display:flex;flex-wrap:wrap;gap:4px 16px}.faits span{color:var(--soft);font-size:16px}.faits b{color:var(--ink);font-size:18px}
+.profil{table-layout:fixed;margin:8px 0;text-align:center}.profil th,.profil td{min-width:0;padding:5px 0;text-align:center}.profil th{font-size:12px}.profil td{font-weight:700;font-size:14px;white-space:nowrap}
+h2{font-size:16px;color:var(--soft);margin:22px 0 4px}
+.livres{display:flex;flex-wrap:wrap;gap:8px}.livres+.livres{margin-top:8px}
+.livre{min-height:44px;border:1px solid var(--line);border-radius:22px;background:var(--card);padding:6px 14px;font-size:16px;line-height:1.15}
+.livre[aria-pressed=true]{background:var(--tint);border-color:var(--acc);font-weight:700}
+.livre[aria-pressed=true]::before{content:"✓ "}
+#recherche{display:block;width:100%;height:46px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font:500 17px system-ui,sans-serif;padding:0 12px;margin:10px 0}
+summary{cursor:pointer;list-style:none}summary::-webkit-details-marker{display:none}
+.chapitre{margin:0 0 8px}
+.chapitre>summary{display:flex;justify-content:space-between;align-items:center;min-height:48px;font-weight:700;font-size:18px;color:var(--acc)}
+.chapitre>summary span{font-weight:400;font-size:14px;color:var(--soft)}
+.sujet{color:inherit;text-decoration:none;display:flex;justify-content:space-between;align-items:center;width:100%;min-height:46px;text-align:left;background:var(--card);border:1px solid var(--line);border-bottom:0;padding:6px 14px;gap:12px;font-size:17px;line-height:1.2}
+.sujet:first-of-type{border-radius:10px 10px 0 0}.sujet:last-of-type{border-radius:0 0 10px 10px;border-bottom:1px solid var(--line)}.sujet:only-of-type{border-radius:10px}
+.sujet span{font-size:14px;color:var(--soft);flex:none}
+.idee{display:block}.sujet.idee span{display:block;margin-top:2px;font-size:15px;line-height:1.3}.sujet.idee{padding:10px 14px}
+.retour{min-height:44px;border:0;background:none;color:var(--acc);font-weight:700;padding:0;font-size:17px;margin:4px 0}
+.bloc{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin-top:10px;overflow-wrap:anywhere}
+.li{margin:6px 0;padding-left:18px;position:relative}
+.li::before{content:"";position:absolute;left:3px;top:.6em;width:6px;height:6px;border-radius:50%;background:var(--acc)}
+.li[data-n]{padding-left:24px}.li[data-n]::before{content:attr(data-n) ".";width:auto;height:auto;background:none;left:0;top:0;color:var(--acc);font-weight:700}
+.sup{border-left:3px solid var(--acc);padding-left:10px;margin:6px 0}
+.sup h5,.origine{font-size:14px;font-weight:700;color:var(--acc);margin:0}
+.facons{display:flex;margin-top:10px;border:1px solid var(--acc);border-radius:10px;overflow:hidden}
+.facons button{flex:1;min-height:46px;border:0;background:var(--card);font-weight:600}.facons button[aria-pressed=true]{background:var(--acc);color:var(--card)}
+.geste{padding:9px 0;border-top:1px solid var(--line)}h3+.geste{border-top:0;padding-top:2px}
+.geste>b,.geste>span{display:block}
+.du{display:inline-block;font-style:normal;font-size:13px;font-weight:700;color:var(--acc);border:1px solid var(--acc);border-radius:6px;padding:0 6px;margin-top:4px}
+.etapes{counter-reset:etape}.etapes .geste{counter-increment:etape;position:relative;padding-left:38px}
+.etapes .geste::before{content:counter(etape);position:absolute;left:0;top:10px;width:27px;height:27px;border-radius:50%;background:var(--acc);color:var(--card);font-weight:700;font-size:16px;text-align:center;line-height:27px}
+summary+.geste::before{top:3px!important}
+.tirage{width:100%;height:46px;border:1px solid var(--acc);border-radius:10px;background:var(--card);color:var(--ink);font:600 18px system-ui,sans-serif;padding:0 12px;margin-top:4px}
+.bloc>summary h3{margin:0}summary+.geste{border-top:0;padding-top:2px}
+.bloc.pli{padding:2px 14px;border:1px solid var(--line)}
+.nom{color:var(--acc)}
+.jet{background:var(--tint);border-radius:8px;padding:7px 11px;margin:5px 0;font-weight:600;line-height:1.3}
+.cas{display:grid;grid-template-columns:74px 1fr;align-items:baseline;padding:7px 0;border-top:1px solid var(--line);line-height:1.35}
+.cas>b{color:var(--acc);font-size:20px;white-space:nowrap}
+.cas>b{grid-row:1/span 12}.cas>span{grid-column:2;padding:2px 0}
+.pages{font-size:13px;color:var(--soft);margin:6px 0 0}
+.tw{overflow-x:auto;margin:8px 0}
+table{border-collapse:collapse;font-size:15px;line-height:1.35;width:100%}
+th,td{border:1px solid var(--line);padding:5px 7px;text-align:left;vertical-align:top;min-width:64px;overflow-wrap:normal}
+th{background:var(--tint)}
+.tout{margin-top:14px}.tout>summary{min-height:48px;display:flex;align-items:center;font-weight:700;color:var(--acc);text-decoration:underline;text-underline-offset:4px}
+.pli{border-top:1px solid var(--line)}
+.pli>summary{min-height:46px;display:flex;justify-content:space-between;align-items:center;gap:12px;font-weight:700;font-size:17px;line-height:1.2}
+.pli>summary::after{content:"";flex:none;width:9px;height:9px;border:solid var(--acc);border-width:0 2.5px 2.5px 0;transform:translateY(-3px) rotate(45deg)}
+.pli[open]>summary::after{transform:translateY(3px) rotate(225deg)}
+.pli[open]{padding-bottom:10px}
+</style>
+</head>
+<body>
+<main id="page"></main>
+<script type="application/json" id="donnees">__DONNEES__</script>
+<script>
+{
+const { chapitres, familles, noms, jour } = JSON.parse(document.getElementById('donnees').textContent)
+const COEUR = { 4: 'LDB', 5: 'CRB' }
+const nom = (livre) => livre === 'LDB' ? 'Livre de base 4e' : livre === 'CRB' ? 'Livre de base 5e' : noms[livre]
+const estCoeur = (livre) => livre === 'LDB' || livre === 'CRB'
+const CLE = 'guide-des-regles'
+const etat = { edition: 5, sans: {}, recherche: '', ouverts: {} }
+try { const garde = JSON.parse(localStorage.getItem(CLE)); if (garde) Object.assign(etat, { edition: garde.edition, sans: garde.sans }) } catch {}
+const garder = () => { try { localStorage.setItem(CLE, JSON.stringify({ edition: etat.edition, sans: etat.sans })) } catch {} }
+const page = document.getElementById('page')
+const plat = (t) => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
+const attribut = (t) => t.replace(/&/g, '&amp;').replace(/"/g, '&quot;')
+
+/** Ce qui se lit d'un sujet avec l'édition et les livres choisis : ses sections, chacune par groupes d'un même livre. */
+function lecture([, passages]) {
+  const sections = []
+  for (const [livre, html, en5e, marque] of passages) {
+    if (livre === 'H') { sections.push({ titre: html, edition: en5e, passages: [] }); continue }
+    if (estCoeur(livre) ? livre !== COEUR[etat.edition] : etat.sans[livre]) continue
+    if (etat.edition === 4 ? marque === 1 : marque) { sections.at(-1).ecarte = livre; continue }
+    sections.at(-1).passages.push({ livre, html: etat.edition === 5 && en5e ? en5e : html })
+  }
+  return sections.map((s) => ({ ...s, passages: s.passages.filter((p, i, tous) => !p.html.startsWith('<h4>') || (tous[i + 1] && !tous[i + 1].html.startsWith('<h4>'))) }))
+    .filter((s) => s.passages.length)
+}
+
+const origine = (livre) => `${nom(livre)}${etat.edition === 5 ? ', converti en 5e' : ''}`
+
+/** Des passages en HTML, ceux d'un supplément réunis sous son nom. */
+function corps(passages, seul) {
+  let html = '', courant = null
+  const ferme = () => { if (courant) html += '</div>'; courant = null }
+  for (const { livre, html: h } of passages) {
+    if (estCoeur(livre)) { ferme(); html += h; continue }
+    if (livre !== courant) { ferme(); html += `<div class="sup">${seul ? '' : `<h5>${origine(livre)}</h5>`}`; courant = livre }
+    html += h
+  }
+  ferme()
+  return html
+}
+
+function sectionHtml(section, sujet, plie) {
+  const livres = new Set(section.passages.map((p) => p.livre))
+  const seul = livres.size === 1 && !estCoeur([...livres][0])
+  const parties = [{ titre: '', passages: [] }]
+  for (const p of section.passages) {
+    const titre = /^<h4>(.*)<\/h4>$/s.exec(p.html)
+    if (titre) parties.push({ titre: titre[1], passages: [] })
+    else parties.at(-1).passages.push(p)
+  }
+  const ecarte = section.ecarte && etat.edition === 5
+    ? `<p class="note">${nom(section.ecarte)} reprend aussi ici des règles de la 4e que la 5e a réécrites : celles de la 5e comptent, elles ne sont pas répétées.</p>` : ''
+  return `<section class="bloc">${plat(section.titre) === plat(sujet) ? '' : `<h3>${section.titre}</h3>`}${seul ? `<p class="origine">${origine([...livres][0])}</p>` : ''}${parties.filter((p) => p.passages.length).map((p) =>
+    p.titre && plie ? `<details class="pli"><summary>${p.titre}</summary>${corps(p.passages, seul)}</details>` : (p.titre ? `<h4>${p.titre}</h4>` : '') + corps(p.passages, seul)).join('')}${ecarte}</section>`
+}
+
+const signe = (v) => (v < 0 ? `−${-v}` : `+${v}`)
+const pagesDe = (regles) => {
+  const parLivre = new Map()
+  for (const { p } of regles) for (const [livre, n] of p) if (!/^\de$/.test(livre) || livre === `${etat.edition}e`) parLivre.set(livre, (parLivre.get(livre) ?? new Set()).add(n))
+  return [...parLivre].map(([l, ns]) => `${/^\de$/.test(l) ? `Livre de base ${l}` : noms[l]} p. ${[...ns].sort((a, b) => a - b).join(', ')}`).join(' · ')
+}
+/** Les règles qui comptent avec l'édition et les livres choisis : un supplément coché remplace ce qu'il réécrit. */
+function reglesEnVigueur(blocs) {
+  const prises = blocs.map((b) => b.r.filter((r) => r.h[etat.edition] && !(r.l && etat.sans[r.l])))
+  const remplacees = new Set(prises.flat().flatMap((r) => r.x ?? []))
+  return blocs.map((b, i) => ({ ...b, r: prises[i].filter((r) => !remplacees.has(r.id)) })).filter((b) => b.r.length)
+}
+const du = (l) => (l ? `<em class="du">${noms[l]}</em>` : '')
+/** Un bloc replié sous son titre ; un supplément se nomme une fois au titre s'il porte tout le bloc, sinon à chaque règle. */
+function blocHtml({ t, f, e, r }, ouvert, duSysteme) {
+  const seul = r.every((x) => x.l === r[0].l) && r[0].l
+  const marque = (x) => (seul ? '' : du(x.l))
+  const cas = Map.groupBy(r.filter((x) => x.v), (x) => x.v[etat.edition])
+  const casHtml = [...cas].sort((a, b) => b[0] - a[0]).map(([v, xs]) => `<div class="cas"><b>${signe(v)}</b>${xs.map((x) => `<span>${x.h[etat.edition]} ${marque(x)}</span>`).join('')}</div>`).join('')
+  const premier = r.find((x) => x.v)
+  return `<details class="bloc pli${e ? ' etapes' : ''}"${f ? ` data-facon="${f}"` : ''}${ouvert ? ' open' : ''}><summary><h3>${t} ${seul === duSysteme ? '' : du(seul)}</h3></summary>${
+    r.map((x) => (x.v ? (x === premier ? casHtml : '') : `<div class="geste">${x.h[etat.edition]}${marque(x)}</div>`)).join('')}<p class="pages">${pagesDe(r)}</p></details>`
+}
+
+/** À quoi sert un système et quels livres il demande, pour qui ne le connaît pas. */
+function decouverteHtml([, , blocs, { h }], ouvert) {
+  const regles = blocs.flatMap(({ r }) => r).filter((r) => r.h[etat.edition])
+  const supplements = [...new Set(regles.flatMap((r) => r.l ?? []))].map((l) => noms[l]).join(', ')
+  const deBase = blocs[0].r.some((r) => !r.l)
+  const converti = supplements && etat.edition === 5 ? ' Le guide convertit ce supplément en 5e.' : ''
+  const livres = !supplements ? 'Le livre de base suffit.' : !deBase ? `Livre à avoir : ${supplements}.` : `Le livre de base suffit pour l’essentiel. ${supplements} ajoute des règles, que tu peux décocher.`
+  return `<details class="bloc pli fiche"${ouvert ? ' open' : ''}><summary><h3>Le découvrir</h3></summary>${h[etat.edition]}<p class="note">${livres}${converti} Cette présentation est l’avis du guide ; les règles, avec leur page, sont en dessous.</p></details>`
+}
+
+const boutonsDEdition = () => [4, 5].map((e) => `<button class="livre" data-edition="${e}" aria-pressed="${etat.edition === e}">${e}e</button>`).join('')
+const tete = (titre) => `<button class="retour" data-retour>← Retour</button><h1>${titre}</h1><div class="livres">${boutonsDEdition()}</div>`
+
+/** Ne montre que les cartes de la façon choisie, et celles qui valent pour toutes. */
+function choisirLaFacon(facon) {
+  etat.facon = facon
+  for (const b of page.querySelectorAll('[data-choix]')) b.setAttribute('aria-pressed', b.dataset.choix === facon)
+  for (const c of page.querySelectorAll('[data-facon]')) c.hidden = c.dataset.facon !== facon
+}
+
+const slug = (t) => plat(t.replace(/<[^>]*>/g, '')).replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')
+/** Une adresse stable par sujet et par fiche : le lien et le retour du téléphone marchent. */
+const sujets = new Map()
+for (const [chapitre, siens] of chapitres) for (const sujet of siens) {
+  const cle = slug(sujet[0])
+  sujets.set(sujets.has(cle) ? `${slug(chapitre)}-${cle}` : cle, { chapitre, sujet })
+}
+const listes = familles.flatMap(([famille, siennes]) => siennes.map(([titre, genre, fiches]) => ({ famille, titre, genre, fiches })))
+const fiches = new Map(listes.flatMap((liste) => liste.fiches.map((f) => [f[0], { liste, f }])))
+const nomsDeFiches = new Set([...fiches.values()].map(({ f }) => slug(f[1])))
+const htmlDe = (f) => (etat.edition === 5 && f[6] !== 1 ? f[6] : f[5])
+const livreDe = (f) => (etat.edition === 5 && f[8] ? [f[8], f[9]] : [f[3], f[4]])
+const enVigueur = (f) => { const [livre] = livreDe(f); return htmlDe(f) && !(livre && !estCoeur(livre) && etat.sans[livre]) }
+
+function afficherSujet({ sujet }, ouvrir) {
+  const blocs = sujet[2] ?? []
+  const deTable = new Set(blocs.flatMap(({ r }) => r.flatMap(({ l, h }) => (l && h[etat.edition] ? [l] : []))))
+  const deDetail = new Set(sujet[1].map(([livre]) => livre).filter((l) => l !== 'H' && !estCoeur(l) && !deTable.has(l)))
+  const sections = lecture(sujet)
+  const plie = sections.reduce((n, s) => n + s.passages.reduce((m, p) => m + p.html.length, 0), 0) > 6000
+  const cartes = reglesEnVigueur(blocs)
+  const facons = [...new Set(cartes.flatMap((b) => b.f ?? []))]
+  const boutons = (livres) => (livres.size ? `<div class="livres">${[...livres].map((l) => `<button class="livre" data-livre="${l}" aria-pressed="${!etat.sans[l]}">${nom(l)}</button>`).join('')}</div>` : '')
+  const detail = sections.map((s) => sectionHtml(s, sujet[0], plie)).join('') || `<p class="note">Rien sur ce sujet en ${etat.edition}e avec ces livres.</p>`
+  const duSysteme = cartes[0]?.r.every((x) => x.l === cartes[0].r[0].l) && cartes[0].r[0].l
+  const vus = new Set()
+  const premiere = ({ f = '' }) => !vus.has(f) && vus.add(f)
+  const ouvert = (b) => (ouvrir ? slug(b.t) === ouvrir : premiere(b) && (b.f || !facons.length))
+  page.innerHTML = `${tete(sujet[0])}${boutons(deTable)}${sujet[3] ? decouverteHtml(sujet, ouvrir === 'decouvrir') : ''}${facons.length ? `<div class="facons">${facons.map((f) => `<button data-choix="${f}">${f}</button>`).join('')}</div>` : ''}
+    ${cartes.length ? `${cartes.map((b) => blocHtml(b, ouvert(b), duSysteme)).join('')}${sections.length ? `<details class="tout"><summary>Toutes les règles, en détail</summary>${boutons(deDetail)}${detail}</details>` : ''}` : `${boutons(deDetail)}${detail}`}`
+  const facon = cartes.find((b) => slug(b.t) === ouvrir)?.f ?? etat.facon
+  if (facons.length) choisirLaFacon(facons.includes(facon) ? facon : facons[0])
+}
+
+/** La fiche du même nom qui vaut avec l'édition choisie, quand les deux livres de base ont chacun la leur. */
+const selonLEdition = ({ f, liste }) => (htmlDe(f) ? f : liste.fiches.find((g) => htmlDe(g) && plat(g[1]) === plat(f[1])) ?? f)
+
+function afficherFiche({ f: demandee, liste }) {
+  const f = selonLEdition({ f: demandee, liste })
+  const [, titre, sous] = f
+  const [livre, numero] = livreDe(f)
+  const converti = etat.edition === 5 && livre && !estCoeur(livre)
+  const detail = lecture(sujets.get(slug(titre))?.sujet ?? ['', []])
+  page.innerHTML = `${tete(titre)}<p class="note">${[liste.genre, sous].filter(Boolean).join(' · ')}</p>
+    <section class="bloc fiche">${htmlDe(f) || `Cette fiche n’existe pas en ${etat.edition}e.`}${livre ? `<p class="pages">${nom(livre)}${numero ? ` p. ${numero}` : ''}${converti ? ', converti en 5e' : ''}</p>` : ''}${etat.edition === 5 && livre === 'LDB' ? '<p class="note">Fiche de la 4e : le guide n’a pas encore la version du livre de la 5e, s’il y en a une.</p>' : ''}</section>
+    ${detail.length ? `<details class="tout"><summary>Toutes les règles, en détail</summary>${detail.map((s) => sectionHtml(s, titre)).join('')}</details>` : ''}`
+}
+
+const ligne = (cle, titre, note) => `<a class="sujet" href="#${cle}">${titre}${note ? `<span>${note}</span>` : ''}</a>`
+const lignesDeFiches = (choisies) => {
+  const comptes = Map.groupBy(choisies, (f) => plat(f[1]))
+  return choisies.map((f) => ligne(f[0], f[1], comptes.get(plat(f[1])).length > 1 ? nom(livreDe(f)[0]) : '')).join('')
+}
+const pliable = (titre, nombre, corps, ouvert) => `<details class="chapitre" data-chapitre="${slug(titre)}"${ouvert || etat.ouverts[slug(titre)] ? ' open' : ''}><summary>${titre}<span>${nombre}</span></summary>${corps}</details>`
+
+function afficherLaListe(liste) {
+  page.innerHTML = `${tete(liste.titre)}<input id="recherche" type="search" placeholder="Chercher dans cette liste" aria-label="Chercher dans cette liste" value="${attribut(etat.recherche)}"><div id="sujets"></div>`
+  filtrer = () => {
+    const mots = motsCherches()
+    const choisies = liste.fiches.filter((f) => enVigueur(f) && mots.every((m) => plat(`${f[1]} ${f[2]} ${f[7]}`).includes(m))).sort((a, b) => a[1].localeCompare(b[1], 'fr'))
+    const groupes = Map.groupBy(choisies, (f) => f[7])
+    const range = !mots.length && choisies.length > 40 && groupes.size > 1
+    document.getElementById('sujets').innerHTML = !choisies.length ? '<p class="note">Rien trouvé.</p>' : range
+      ? [...groupes].sort((a, b) => a[0].localeCompare(b[0], 'fr')).map(([g, siennes]) => pliable(g || 'Autres', siennes.length, lignesDeFiches(siennes))).join('')
+      : lignesDeFiches(choisies)
+  }
+  filtrer()
+}
+
+const motsCherches = () => plat(etat.recherche).split(/\s+/).filter(Boolean)
+let filtrer = () => {}
+
+/** Où les mots cherchés se trouvent dans un nom : tout le nom, son début, le début d'un mot, ailleurs ; 0 s'il en manque un. */
+function proximite(titre, mots) {
+  const t = plat(titre)
+  if (!mots.every((m) => t.includes(m))) return 0
+  const tout = mots.join(' ')
+  return t === tout ? 200 : t.startsWith(tout) ? 150 : mots.every((m) => ` ${t.replace(/[^a-z0-9]+/g, ' ')}`.includes(` ${m}`)) ? 110 : 60
+}
+
+function trouver(mots) {
+  const trouves = [], trouvees = []
+  for (const { liste, f } of fiches.values()) {
+    const note = proximite(f[1], mots)
+    if (note && enVigueur(f)) trouvees.push([note - f[1].length / 100, f, liste.genre])
+  }
+  const homonymes = Map.groupBy(trouvees, ([, f, genre]) => `${genre} ${plat(f[1])}`)
+  for (const [note, f, genre] of trouvees) trouves.push([note, ligne(f[0], f[1], homonymes.get(`${genre} ${plat(f[1])}`).length > 1 ? `${genre}, ${nom(livreDe(f)[0])}` : genre)])
+  for (const [cle, { chapitre, sujet }] of sujets) {
+    if (nomsDeFiches.has(cle)) continue
+    const blocs = reglesEnVigueur(sujet[2] ?? [])
+    const sections = lecture(sujet)
+    if (!blocs.length && !sections.length) continue
+    const note = proximite(sujet[0], mots)
+    if (note) trouves.push([note + (blocs.length ? 60 : 5), ligne(cle, sujet[0], chapitre)])
+    for (const b of blocs) {
+      const duBloc = proximite(`${b.t} ${sujet[0]}`, mots)
+      if (duBloc && !note) trouves.push([duBloc, ligne(`${cle}~${slug(b.t)}`, b.t, sujet[0])])
+      else if (!note && b.r.some((r) => { const h = plat(r.h[etat.edition]); return mots.every((m) => h.includes(m)) })) trouves.push([45, ligne(`${cle}~${slug(b.t)}`, b.t, sujet[0])])
+    }
+    if (!note) {
+      const section = Math.max(0, ...sections.map((s) => proximite(s.titre, mots)))
+      const passages = section ? 0 : sections.flatMap((s) => s.passages).filter((p) => { const h = plat(p.html); return mots.every((m) => h.includes(m)) }).length
+      if (section || passages) trouves.push([section ? 50 : Math.min(passages, 20), ligne(cle, sujet[0], chapitre)])
+    }
+  }
+  return [...new Map(trouves.sort((a, b) => b[0] - a[0]).map(([, html]) => [html, html])).keys()].slice(0, 40)
+}
+
+/** Les tables à tirer que portent les sujets, rangées avec celles du catalogue. */
+const tablesDesSujets = () => [...sujets].flatMap(([cle, { sujet }]) => reglesEnVigueur(sujet[2] ?? []).filter((b) => b.r.some((r) => r.h[etat.edition].includes('class="tirage"'))).map((b) => ligne(`${cle}~${slug(b.t)}`, b.t, sujet[0])))
+
+function mesLivres() {
+  const tous = Object.keys(noms).filter((l) => !estCoeur(l)).sort((a, b) => nom(a).localeCompare(nom(b), 'fr'))
+  return pliable('Mes livres', `${tous.filter((l) => !etat.sans[l]).length} sur ${tous.length}`, `<div class="livres"><button class="livre" data-tous="1">Tous</button><button class="livre" data-tous="">Aucun</button></div><div class="livres">${tous.map((l) => `<button class="livre" data-livre="${l}" aria-pressed="${!etat.sans[l]}">${nom(l)}</button>`).join('')}</div>`)
+}
+
+function afficherLAccueil() {
+  page.innerHTML = `<h1>Règles de Warhammer</h1><div class="livres">${boutonsDEdition()}</div>
+    <input id="recherche" type="search" placeholder="Chercher : dragon, sonné, charge" aria-label="Chercher une règle ou un nom" value="${attribut(etat.recherche)}">
+    <div id="sujets"></div>`
+  filtrer = () => {
+    const cible = document.getElementById('sujets')
+    const mots = motsCherches()
+    if (mots.join('').length > 1) { cible.innerHTML = trouver(mots).join('') || '<p class="note">Rien trouvé.</p>'; return }
+    const parFamille = familles.map(([famille, siennes], i) => {
+      const lignes = siennes.map(([titre, , f]) => [titre, f.filter(enVigueur).length]).filter(([, n]) => n).map(([titre, n]) => ligne(`liste-${slug(titre)}`, titre, n))
+      const enPlus = i === 1 ? tablesDesSujets() : []
+      return pliable(famille, lignes.length + enPlus.length, [...lignes, ...enPlus].join(''))
+    })
+    const parChapitre = (moment) => chapitres.filter(([, , ou]) => ou?.moment === moment).map(([titre, siens, ou]) => {
+      const lisibles = [...sujets].filter(([cle, s]) => !nomsDeFiches.has(cle) && siens.includes(s.sujet) && (lecture(s.sujet).length || reglesEnVigueur(s.sujet[2] ?? []).length))
+      const enPlus = (ou?.listes ?? []).map((t) => ligne(`liste-${slug(t)}`, t, listes.find((l) => l.titre === t).fiches.filter(enVigueur).length))
+      return lisibles.length ? pliable(titre, lisibles.length + enPlus.length, [...lisibles.map(([cle, { sujet }]) => ligne(cle, sujet[0])), ...enPlus].join('')) : ''
+    }).join('')
+    const decouvrir = [...sujets].filter(([, { sujet }]) => sujet[3]).map(([cle, { sujet }]) => `<a class="sujet idee" href="#${cle}~decouvrir">${sujet[0]}<span>${sujet[3].idee}</span></a>`)
+    cible.innerHTML = `<h2>Avant de jouer</h2>${pliable('Découvrir un système', decouvrir.length, decouvrir.join(''))}${parChapitre('Avant de jouer')}${mesLivres()}
+      <h2>Pendant la partie</h2>${parChapitre('Pendant la partie')}${parFamille.join('')}
+      <h2>Entre deux aventures</h2>${parChapitre('Entre deux aventures')}
+      <h2>Le reste des règles</h2>${parChapitre()}
+      <p class="note">Mis à jour le ${new Date(`${jour}T12:00`).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' })}.</p>`
+  }
+  filtrer()
+}
+
+const adresse = () => decodeURIComponent(location.hash.slice(1))
+function afficher() {
+  const ou = adresse()
+  const [cle, bloc] = ou.split('~')
+  const liste = listes.find((l) => `liste-${slug(l.titre)}` === ou)
+  if (fiches.has(ou)) afficherFiche(fiches.get(ou))
+  else if (sujets.has(cle)) afficherSujet(sujets.get(cle), bloc)
+  else if (liste) afficherLaListe(liste)
+  else afficherLAccueil()
+}
+/** Réaffiche sans refermer ce que le lecteur a ouvert. */
+function reafficher() {
+  const titreDe = (d) => `${d.dataset.facon ?? ''}${d.querySelector('summary').textContent.trim()}`
+  const etats = new Map([...page.querySelectorAll('details')].map((d) => [titreDe(d), d.open]))
+  afficher()
+  for (const d of page.querySelectorAll('details')) d.open = etats.get(titreDe(d)) ?? d.open
+}
+/** Ce que chaque page avait à l'écran, pour la retrouver au retour. */
+const quittees = new Map()
+history.scrollRestoration = 'manual'
+let ici = adresse(), pas = 0
+const changerDePage = () => {
+  const retour = quittees.get(adresse())
+  etat.recherche = retour?.recherche ?? ''
+  ici = adresse()
+  afficher()
+  scrollTo(0, retour?.hauteur ?? 0)
+}
+const quitter = () => quittees.set(ici, { hauteur: scrollY, recherche: etat.recherche })
+addEventListener('hashchange', changerDePage)
+page.addEventListener('click', (e) => {
+  if (e.target.closest('a')) { quitter(); quittees.delete(decodeURIComponent(e.target.closest('a').hash.slice(1))); pas++; return }
+  const d = e.target.closest('button')?.dataset
+  if (!d) return
+  if (d.edition) { etat.edition = Number(d.edition); garder(); reafficher() }
+  else if (d.livre) { etat.sans[d.livre] = !etat.sans[d.livre]; garder(); reafficher() }
+  else if ('tous' in d) { etat.sans = d.tous ? {} : Object.fromEntries(Object.keys(noms).filter((l) => !estCoeur(l)).map((l) => [l, true])); garder(); reafficher() }
+  else if (d.choix) choisirLaFacon(d.choix)
+  else if ('retour' in d) { if (pas) { pas--; history.back() } else location.hash = '' }
+})
+page.addEventListener('input', (e) => {
+  if (e.target.id === 'recherche') { etat.recherche = e.target.value; filtrer(); return }
+  if (e.target.className !== 'tirage') return
+  const jet = e.target.value.trim().replace('−', '-')
+  const n = jet === '00' || (jet === '0' && e.target.placeholder !== 'Ton jet') ? 100 : Number(jet)
+  for (const l of e.target.nextElementSibling.querySelectorAll('tr')) l.hidden = jet !== '' && !(l.dataset.de <= n && n <= l.dataset.a)
+})
+page.addEventListener('toggle', (e) => { if (e.target.dataset.chapitre) etat.ouverts[e.target.dataset.chapitre] = e.target.open }, true)
+afficher()
+}
+</script>
+</body>
+</html>

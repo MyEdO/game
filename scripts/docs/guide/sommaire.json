@@ -1,0 +1,339 @@
+[
+  {
+    "titre": "Le combat",
+    "moment": "Pendant la partie",
+    "sujets": [
+      {
+        "titre": "Déroulement et Initiative",
+        "sections": [
+          "4e/combat#structure-du-round-et-ordre-dinitiative",
+          "5e/combat#combat--timing-combat-summary-et-rounds",
+          "5e/combat#combat-initiative-order--lordre-dinitiative"
+        ]
+      },
+      {
+        "titre": "Surprise",
+        "sections": [
+          "4e/combat#surprise",
+          "5e/combat#surprise--lembuscade"
+        ]
+      },
+      {
+        "titre": "Agir à son Tour",
+        "sections": [
+          "4e/combat#action-mouvement-et-options-du-tour",
+          "5e/combat#taking-your-turn--move-action-et-free-actions"
+        ]
+      },
+      {
+        "titre": "Se déplacer, charger, fuir",
+        "sections": [
+          "4e/combat#déplacement-en-combat--marche-course-charge-grille",
+          "4e/combat#désengagement-et-fuite",
+          "5e/combat#moving-in-combat--movement-table-et-sprinting",
+          "5e/combat#engaged--charging-disengaging-et-fleeing"
+        ]
+      },
+      {
+        "titre": "Poursuivre",
+        "sections": [
+          "4e/combat#poursuite-procédure-de-base",
+          [
+            "5e/deplacement#pursuits--les-poursuites",
+            "Les poursuites"
+          ],
+          "4e/combat#aa--rompre-le-combat-et-poursuites-détaillées"
+        ]
+      },
+      {
+        "titre": "Attaquer",
+        "regles": "attaquer",
+        "sections": [
+          "4e/combat#résolution-dune-attaque--les-4-étapes",
+          "5e/combat#attacking--les-quatre-étapes-de-lattaque",
+          "4e/combat#difficultés-de-combat-taille-et-supériorité-numérique",
+          "5e/combat#combat-modifiers--tables-de-modificateurs-aimed-shots-et-called-shots",
+          "5e/combat#outnumbering--outnumbering-et-surrounded",
+          "5e/combat#helpless-targets--les-cibles-sans-défense"
+        ]
+      },
+      {
+        "titre": "Tirer",
+        "sections": [
+          "4e/combat#combat-à-distance--restrictions-et-règles-de-tir",
+          [
+            "5e/combat#ranged-combat--opposition-au-tir-weapon-groups-et-reach",
+            "Combat à distance"
+          ],
+          "5e/combat#reload--le-rechargement-repeater-et-rapid-reload",
+          "5e/combat#shooting-into-a-group--tirer-dans-un-groupe-ou-dans-une-mêlée",
+          "5e/combat#scatter--la-déviation"
+        ]
+      },
+      {
+        "titre": "Avantage et Élan",
+        "sections": [
+          "4e/combat#avantage--gain-bénéfices-et-perte",
+          "5e/combat#momentum--gagner-perdre-et-dépenser-le-momentum",
+          [
+            "5e/combat#advantage-and-disadvantage-in-combat--inventaire-des-sources",
+            "Avantage et Désavantage : d'où ils viennent"
+          ],
+          "5e/combat#leadership-in-combat--ordres-ralliement-et-transfert-de-momentum",
+          "4e/combat#aa--système-davantage-de-groupe"
+        ]
+      },
+      {
+        "titre": "Critiques et Maladresses",
+        "sections": [
+          "4e/combat#critiques-et-frappe-mortelle",
+          "4e/combat#maladresses-oups--et-incident-de-tir",
+          [
+            "5e/combat#critical-hits-and-fumbles--oops-table-et-misfires",
+            "Coups critiques, Maladresses et Incidents de Tir"
+          ]
+        ]
+      },
+      {
+        "titre": "Combat monté",
+        "regles": "combat-monte",
+        "sections": [
+          "4e/combat#combat-monté-règles-de-base",
+          "5e/combat#mounted-combat--le-combat-monté",
+          "4e/combat#aa--combat-monté-étendu-et-dressage"
+        ]
+      },
+      {
+        "titre": "Deux armes, mains nues, empoignade",
+        "sections": [
+          "4e/combat#deux-armes-dispersion-et-mains-nues",
+          "4e/combat#empoignade",
+          "5e/combat#two-weapon-fighting--le-combat-à-deux-armes",
+          "5e/combat#unarmed-combat--grappling-et-attaques-undamaging"
+        ]
+      },
+      {
+        "titre": "Se battre contre plus grand",
+        "sections": [
+          "4e/combat#taille--catégories-et-modificateurs-de-combat",
+          [
+            "5e/bestiaire#trait-size-en-combat",
+            "La Taille en combat"
+          ]
+        ]
+      },
+      {
+        "titre": "Armes et armures abîmées",
+        "sections": [
+          "4e/combat#portée-allonge-et-dégradation-des-armes",
+          "4e/combat#armures--table-pa-dégâts-et-réparation",
+          "5e/combat#damaging-weapons-and-armour--armes-et-armures-endommagées"
+        ]
+      },
+      {
+        "titre": "Chute, noyade, exposition",
+        "sections": [
+          "4e/combat#escalade-saut-et-chute",
+          [
+            "5e/combat#non-combat-damage--falling-drowning-exposure-thirst-and-starvation",
+            "Chute, noyade, exposition, soif et faim"
+          ]
+        ]
+      }
+    ]
+  },
+  {
+    "titre": "Les États",
+    "moment": "Pendant la partie",
+    "sujets": [
+      {
+        "titre": "Règles communes aux États",
+        "sections": [
+          "4e/etats#principes-généraux",
+          "4e/etats#états-multiples-et-cumul",
+          "4e/etats#états-et-détermination",
+          [
+            "5e/etats#conditions--règles-générales--durée-momentum-cumul-et-liste-fermée",
+            "Durée, cumul et liste des États"
+          ]
+        ]
+      },
+      {
+        "titre": "À Terre",
+        "sections": [
+          "4e/etats#à-terre",
+          [
+            "5e/etats#prone--à-terre",
+            "À Terre"
+          ]
+        ]
+      },
+      {
+        "titre": "Assourdi",
+        "sections": [
+          "4e/etats#assourdi",
+          "5e/etats#deafened--assourdi"
+        ]
+      },
+      {
+        "titre": "Aveuglé",
+        "sections": [
+          "4e/etats#aveuglé",
+          "5e/etats#blinded--aveuglé"
+        ]
+      },
+      {
+        "titre": "Brisé",
+        "sections": [
+          "4e/etats#brisé",
+          "5e/etats#broken--brisé--fuite-et-ralliement"
+        ]
+      },
+      {
+        "titre": "Empêtré",
+        "sections": [
+          "4e/etats#empêtré",
+          [
+            "5e/etats#entangled--entravé--strength-of-materials",
+            "Empêtré"
+          ]
+        ]
+      },
+      {
+        "titre": "Empoisonné",
+        "sections": [
+          "4e/etats#empoisonné",
+          [
+            "5e/etats#poisoned--empoisonné---1-sl-wound-perdue-et-endurance",
+            "Empoisonné"
+          ]
+        ]
+      },
+      {
+        "titre": "En Flammes",
+        "sections": [
+          "4e/etats#en-flammes",
+          [
+            "5e/etats#ablaze--en-feu--damage-en-fin-de-round",
+            "En Flammes"
+          ]
+        ]
+      },
+      {
+        "titre": "Exténué",
+        "sections": [
+          "4e/etats#exténué",
+          [
+            "5e/etats#fatigued--fatigué---1-sl-et-repos",
+            "Exténué"
+          ]
+        ]
+      },
+      {
+        "titre": "Hémorragique",
+        "sections": [
+          "4e/etats#hémorragique",
+          [
+            "5e/etats#bleeding--hémorragie--wound-perdue-par-round-et-mort-à-0-wounds",
+            "Hémorragique"
+          ],
+          "4e/etats#hémorragique--variante-aux-armes"
+        ]
+      },
+      {
+        "titre": "Inconscient",
+        "sections": [
+          "4e/etats#inconscient",
+          [
+            "5e/etats#unconscious--inconscient-helpless-et-réveil",
+            "Inconscient"
+          ]
+        ]
+      },
+      {
+        "titre": "Paniqué",
+        "sections": [
+          "4e/etats#paniqué"
+        ]
+      },
+      {
+        "titre": "Sonné",
+        "sections": [
+          "4e/etats#sonné",
+          [
+            "5e/etats#stunned--étourdi--movement-réduit-et-seuil-dunconscious",
+            "Sonné"
+          ]
+        ]
+      },
+      {
+        "titre": "Souillé",
+        "sections": [
+          [
+            "5e/etats#besmirched--souillé--disadvantage-en-fellowship",
+            "Souillé"
+          ]
+        ]
+      },
+      {
+        "titre": "Surpris",
+        "sections": [
+          "4e/etats#surpris",
+          "5e/etats#surprised--surpris"
+        ]
+      }
+    ]
+  },
+  {
+    "titre": "La magie",
+    "moment": "Pendant la partie",
+    "sujets": [
+      {
+        "titre": "Lancer un sort",
+        "regles": "lancer-un-sort",
+        "sections": [
+          "4e/magie#test-dincantation",
+          "4e/magie#grimoires-lancer-depuis-le-livre",
+          "4e/magie#projectiles-magiques",
+          "4e/magie#sorts-de-contact-en-combat",
+          "4e/magie#composants--ingrédients",
+          "4e/magie#restrictions-dincantation-parole-unicité-ligne-de-vue",
+          "4e/magie#durée-des-sorts",
+          "4e/magie#avantages-et-magie",
+          "4e/magie#repousser-les-vents-armure-et-tenue",
+          "4e/magie#repousser-les-vents-ajouts-vdm",
+          "4e/magie#vortex-aléatoires-nouveau--vdm",
+          "4e/magie#malepierre",
+          "4e/magie#malepierre-révision-vdm--consommation"
+        ]
+      }
+    ]
+  },
+  {
+    "titre": "Le personnage",
+    "moment": "Avant de jouer",
+    "sujets": [
+      {
+        "titre": "Créer un personnage",
+        "regles": "creer-un-personnage",
+        "sections": [
+          "4e/creation#étape-2--classe-et-carrière",
+          "4e/creation#étape-3--attributs",
+          "4e/creation#étape-4--compétences-et-talents",
+          "4e/creation#étape-5--possessions-de-départ",
+          "4e/creation#étape-6--détails-supplémentaires",
+          "4e/creation#étape-9--progression"
+        ]
+      }
+    ]
+  },
+  {
+    "titre": "Tenir dans la durée",
+    "moment": "Entre deux aventures",
+    "listes": ["Activités"],
+    "sujets": [
+      { "titre": "Diriger un gang", "regles": "diriger-un-gang", "sections": [] },
+      { "titre": "Tenir une entreprise", "regles": "tenir-une-entreprise", "sections": [] }
+    ]
+  }
+]

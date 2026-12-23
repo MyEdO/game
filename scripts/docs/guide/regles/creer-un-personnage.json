@@ -1,0 +1,30 @@
+{
+  "blocs": [
+    {
+      "titre": "Les étapes",
+      "etapes": true,
+      "regles": [
+        { "quand": "Espèce", "jet": "Choisis, ou lance 1d100 : 01-90 Humain, 91-94 Halfling, 95-98 Nain, 99 Haut Elfe, 00 Elfe Sylvain", "effet": "Garder le premier jet donne +20 PX.", "refs": ["LDB 04 l.91", "LDB 04 l.97-101"] },
+        { "quand": "Espèce", "jet": "Choisis, ou lance 1d100 : 01-90 Humain, 91-94 Halfling, 95-98 Nain, 99 Haut Elfe, 00 Elfe Sylvain", "effet": "Garder le premier jet donne 1 Point de Chance de plus.", "refs": ["CRB 006 l.5", "CRB 006 l.7", "CRB 006 l.13-17"] },
+        { "quand": "Carrière", "jet": "Choisis, ou lance 1d100 sur la colonne de ton Espèce", "effet": "Garder le premier jet donne +50 PX. Sinon, deux jets de plus : garder l'un des trois donne +25 PX.", "refs": ["LDB 05 l.210", "LDB 05 l.211"] },
+        { "quand": "Carrière", "jet": "Choisis, ou lance 1d100 sur la colonne de ton Espèce", "effet": "Garder le premier jet donne deux Possessions du deuxième niveau de la Carrière. Sinon, deux jets de plus : garder l'un des trois en donne une.", "refs": ["CRB 013 l.7-13"] },
+        { "quand": "Caractéristiques", "jet": "2d10 pour chacune des dix, plus le bonus de ton Espèce", "effet": "Gardées dans l'ordre : +50 PX. Réparties à ta façon : +25 PX. Sinon, relance ou répartis 100 Points (de 4 à 18 chacune), sans PX. Puis 5 Augmentations entre les trois Caractéristiques de ta Carrière.", "refs": ["LDB 05 l.337", "LDB 05 l.339", "LDB 05 l.341", "LDB 05 l.459"] },
+        { "quand": "Caractéristiques", "jet": "2d10 pour chacune des dix, plus le bonus de ton Espèce", "effet": "Gardées dans l'ordre : 6 points de plus à répartir entre les trois Caractéristiques de ta Carrière. Réparties à ta façon : 3 points. Sinon, relance ou répartis 100 points (de 4 à 16 chacune), sans rien de plus.", "refs": ["CRB 014 l.5", "CRB 014 l.11", "CRB 014 l.15", "CRB 014 l.17"] },
+        { "quand": "Destin et Résilience", "effet": "Répartis entre les deux les Points supplémentaires de ton Espèce. Ta Chance vaut ton Destin, ta Détermination vaut ta Résilience.", "refs": ["LDB 05 l.426", "LDB 05 l.430"] },
+        { "quand": "Compétences", "effet": "De ton Espèce : 5 Augmentations dans trois Compétences, 3 dans trois autres. De ta Carrière : 40 Points entre les huit Compétences du premier niveau, 10 au plus chacune.", "refs": ["LDB 05 l.484", "LDB 05 l.535"] },
+        { "quand": "Compétences", "effet": "Celles de ton Espèce, puis 8 Augmentations (+5 chacune) entre les Compétences de ta Carrière. Trois au plus dans une même Compétence.", "refs": ["CRB 015 l.7", "CRB 015 l.11", "CRB 015 l.12", "CRB 015 l.29"] },
+        { "quand": "Talents", "effet": "Ceux de ton Espèce, et un seul des quatre du premier niveau de ta Carrière.", "refs": ["LDB 05 l.484", "LDB 05 l.535"] },
+        { "quand": "Talents", "effet": "Ceux de ton Espèce, et un du premier niveau de ta Carrière.", "refs": ["CRB 006 l.29", "CRB 016 l.5"] },
+        { "quand": "Possessions", "effet": "Celles de ta Classe, et toutes celles du premier niveau de ta Carrière.", "refs": ["LDB 05 l.572"] },
+        { "quand": "Possessions", "effet": "Vêtements, dague et bourse ; celles de ta Classe ; toutes celles du premier niveau de ta Carrière.", "refs": ["CRB 016 l.9-11"] },
+        { "quand": "Argent", "jet": "Par point de Standing : Bronze 2d10 sous, Argent 1d10 pistoles, Or 1 couronne", "effet": "Exemple : Argent 3 donne 3d10 pistoles.", "refs": ["LDB 05 l.574-581"] },
+        { "quand": "Argent", "jet": "Bronze : 20 sous + 2d10 par point de Standing. Argent : 10 pistoles + 1d10. Or : 2 couronnes + 1", "effet": "Exemple : Argent 3 donne 10 pistoles et 3d10 de plus.", "refs": ["CRB 016 l.19-21"] },
+        { "quand": "Blessures", "jet": "Bonus de Force + 2 × Bonus d'Endurance + Bonus de Force Mentale", "effet": "Un Halfling en a moins, à cause du Talent Petit.", "refs": ["LDB 05 l.365", "LDB 05 l.418"] },
+        { "quand": "Blessures", "jet": "Bonus de Force + 2 × Bonus d'Endurance + Bonus de Force Mentale", "effet": "Ajoute encore ton Bonus d'Endurance avec le Talent Dur à cuire.", "refs": ["CRB 016 l.33", "CRB 016 l.35"] },
+        { "quand": "Ambitions", "effet": "Une à court terme, une à long terme, et celles du groupe.", "refs": ["LDB 05 l.732", "LDB 05 l.812"] },
+        { "quand": "Ambition", "effet": "Un seul but à long terme, discuté avec le MJ. Et décidez ensemble de ce qui vous réunit.", "refs": ["CRB 017 l.11", "CRB 017 l.13", "CRB 017 l.29"] },
+        { "quand": "Dépense tes PX", "effet": "Sur les Caractéristiques, Compétences et Talents du premier niveau de ta Carrière seulement.", "refs": ["LDB 05 l.907", "LDB 05 l.909"] }
+      ]
+    }
+  ]
+}

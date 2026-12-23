@@ -1,0 +1,133 @@
+{
+  "presentation": {
+    "idee": "Se battre depuis une selle, ou contre un cavalier : on va plus vite, on frappe de plus haut, mais la monture peut paniquer ou vous jeter à terre.",
+    "pour": [
+      "Des personnages ou leurs ennemis se battent souvent à cheval : routes, batailles, chevaliers, patrouilles.",
+      "La chute, la monture qui panique et la charge dans la foule t'intéressent : c'est ce qu'ajoute *Aux Armes !*."
+    ],
+    "contre": [
+      "Vos combats se passent en ville, en sous-sol ou sur un bateau.",
+      "Un combat à cheval de temps en temps : garde le livre de base et décoche le supplément."
+    ],
+    "joueurs": "Tu gagnes la vitesse et la Force de ta monture. Tu perds en esquive, et tu as une bête à tenir : il te faut la Compétence Chevaucher, et une monture dressée pour la guerre.",
+    "mj": "Chaque monture est une créature de plus, avec son profil, sa Peur et ses propres coups. Garde sa fiche ouverte, et demande toujours si l'attaque vise le cavalier ou la bête.",
+    "commencer": [
+      "Ouvre la fiche de chaque monture, dans « Créatures et PNJ ».",
+      "Regarde si elle est Dressée (Guerre) et si elle est Nerveuse : presque tout en dépend.",
+      "Joue le premier Round avec « Tu es en selle » pour le cavalier et « Contre un cavalier » pour les autres.",
+      "N'ouvre « Tomber de selle » que quand quelqu'un est Sonné, Surpris ou À Terre."
+    ],
+    "exemple": {
+      "4e": [
+        "Elsa, à cheval, charge un bandit à pied. Corps à corps 45, **+20** car il est plus petit que son cheval. Il lui faut 65 ou moins, avant les autres bonus.",
+        "Elle touche. Elle compte les Dégâts avec la Force de son cheval, 45, donc un Bonus de 4, et son arme est *Dévastatrice* car le cheval est plus grand que lui.",
+        "Le bandit riposte et vise Elsa : **−10**, car il est plus petit que le cheval. Il pourrait viser le cheval sans ce malus.",
+        "Si Elsa tente d'esquiver, elle est à **−20**. Elle préfère parer."
+      ],
+      "5e": [
+        "Elsa, à cheval, charge un bandit à pied avec une lance de cavalerie. Il est plus petit que son cheval : elle a l'**Avantage**, et peut inverser ses dés si c'est mieux.",
+        "Elle touche. Elle compte les Dégâts avec le Bonus de Force de son cheval, 4.",
+        "Le bandit riposte et vise Elsa : **Désavantage**, car il est plus petit que le cheval. Il pourrait viser le cheval sans ce malus.",
+        "Si Elsa tente d'esquiver, elle a aussi un **Désavantage**. Elle préfère parer."
+      ]
+    }
+  },
+  "blocs": [
+    {
+      "titre": "Se déplacer",
+      "facon": "Tu es en selle",
+      "regles": [
+        { "quand": "Te déplacer", "effet": "Tu utilises le Mouvement de ta monture.", "refs": ["LDB 14 l.179", "CRB 036 l.239"] },
+        { "quand": "Courir ou sauter", "jet": "Test de Chevaucher", "effet": "Avec le Mouvement de ta monture.", "refs": ["LDB 14 l.179"] },
+        { "quand": "Sprinter, sauter ou Charger", "jet": "Test de Chevaucher, en Action gratuite", "effet": "Avec le Mouvement de ta monture, si l'action demande un Test.", "refs": ["CRB 036 l.239"] }
+      ]
+    },
+    {
+      "titre": "Attaquer",
+      "facon": "Tu es en selle",
+      "regles": [
+        { "quand": "ta cible est plus petite que ta monture", "valeur": 20, "refs": ["LDB 14 l.180"] },
+        { "quand": "Ta cible est plus petite que ta monture", "effet": "Avec une arme de Cavalerie, Avantage à ton Test de Corps à corps : tu peux inverser les dés si c'est mieux.", "refs": ["CRB 036 l.240"] },
+        { "quand": "Tu Charges", "effet": "Compte les Dégâts avec la Force et la Taille de ta monture. Si elle est plus grande que ta cible d'une catégorie, ton arme est Dévastatrice ; de deux catégories, elle est aussi Percutante et les Dégâts doublent.", "refs": ["LDB 14 l.183", "LDB 85 l.360", "LDB 85 l.361"] },
+        { "quand": "Tu Charges", "effet": "Compte les Dégâts de ton arme avec le Bonus de Force de ta monture.", "refs": ["CRB 036 l.243"] },
+        { "quand": "Tu tires", "effet": "Arme à deux mains : vers l'avant seulement. Arme à une main : vers l'avant, ou du côté où tu la tiens. Avec le Talent Acrobaties équestres, dans toutes les directions.", "refs": ["AA 09 l.40"] }
+      ]
+    },
+    {
+      "titre": "Te défendre",
+      "facon": "Tu es en selle",
+      "regles": [
+        { "quand": "tu Esquives, sauf avec le Talent Acrobaties équestres", "valeur": -20, "refs": ["LDB 14 l.184"] },
+        { "quand": "Tu Esquives", "effet": "Désavantage à ton Test, sauf avec le Talent Acrobaties équestres.", "refs": ["CRB 036 l.244"] }
+      ]
+    },
+    {
+      "titre": "Ta monture",
+      "facon": "Tu es en selle",
+      "regles": [
+        { "quand": "Elle est Dressée (Guerre)", "effet": "Elle a +10 en Capacité de Combat et ne craint pas les bruits forts.", "refs": ["LDB 85 l.110", "CRB 115 l.354"] },
+        { "quand": "Elle n'est pas Dressée (Guerre)", "effet": "Désavantage à tous les Tests qui la concernent, et elle s'enfuira très probablement, quoi que tu veuilles.", "refs": ["CRB 032 l.55", "CRB 036 l.242"] },
+        { "quand": "Elle est Nerveuse", "effet": "Au premier bruit fort, ou devant la magie, elle gagne 3 États Brisé.", "refs": ["LDB 85 l.250", "CRB 105 l.201"] },
+        { "id": "monture-sans-nerveux", "quand": "Elle attaque", "effet": "Si elle n'est pas Nerveuse, elle a sa propre Action pour attaquer un ennemi Engagé.", "refs": ["LDB 14 l.182"] },
+        { "quand": "Elle attaque, Dressée (Guerre)", "effet": "Elle frappe les ennemis que tu veux. Si elle n'est pas Nerveuse, elle le fait avec sa propre Action.", "refs": ["AA 09 l.44", "AA 09 l.52"], "remplace": ["monture-sans-nerveux"] },
+        { "quand": "Elle attaque, sans être Dressée (Guerre)", "effet": "C'est le MJ qui choisit sa cible. Nerveuse, elle ne s'en prend guère qu'à ceux qui l'ont attaquée.", "refs": ["AA 09 l.53"], "seulement": "4e" },
+        { "id": "ordre-4e", "quand": "Tu lui commandes une Action", "jet": "Test de Chevaucher", "effet": "Sans Test avec le Talent Cavalier émérite.", "refs": ["LDB 10 l.154"] },
+        { "id": "ordre-5e", "quand": "Tu lui commandes une Action", "jet": "Test de Chevaucher", "effet": "Sans Test avec le Talent Cavalier émérite.", "refs": ["CRB 021 l.538"] },
+        { "quand": "Tu lui commandes une Action", "effet": "Cela te coûte ton Action, et peut demander un Test si elle n'est pas dressée. Avec le Talent Cavalier émérite, ni Action ni Test.", "refs": ["AA 09 l.27", "AA 09 l.30"], "remplace": ["ordre-4e", "ordre-5e"] },
+        { "quand": "Vos Avantages", "effet": "Si elle est Dressée (Guerre) et que tu as une Augmentation dans la bonne Compétence Chevaucher, vous les mettez en commun. Un coup qui les ferait perdre n'en retire que la moitié. Sans Dressé (Guerre), elle n'en gagne pas.", "refs": ["AA 09 l.57", "AA 09 l.59"], "seulement": "4e" },
+        { "quand": "Elle est Brisée et s'enfuit", "jet": "À ton tour, Test de Chevaucher Intermédiaire (+0)", "effet": "Réussi, elle perd un État Brisé, et un de plus par DR supplémentaire. À son tour, elle tente aussi son Test de Calme.", "refs": ["AA 09 l.63"] }
+      ]
+    },
+    {
+      "titre": "L'attaquer",
+      "facon": "Contre un cavalier",
+      "regles": [
+        { "quand": "Choisis ta cible", "effet": "Le cavalier ou sa monture, à chaque attaque.", "refs": ["LDB 14 l.181", "CRB 036 l.241"] },
+        { "quand": "tu vises le cavalier au corps à corps, et tu es plus petit que sa monture", "valeur": -10, "refs": ["LDB 14 l.181"] },
+        { "quand": "Ton arme a une Allonge Longue ou plus, ou tu montes toi-même une bête de même taille", "effet": "Tu vises le cavalier sans ce malus.", "refs": ["AA 09 l.36"], "seulement": "4e" },
+        { "quand": "Tu vises le cavalier au corps à corps", "effet": "Désavantage si tu es plus petit que sa monture, sauf avec une arme d'Allonge Longue ou plus.", "refs": ["CRB 036 l.241"] },
+        { "quand": "Tu montes toi-même une bête de même taille", "effet": "Tu vises le cavalier sans ce Désavantage.", "refs": ["AA 09 l.36"], "seulement": "5e" }
+      ]
+    },
+    {
+      "titre": "Te défendre contre sa monture",
+      "facon": "Contre un cavalier",
+      "regles": [
+        { "quand": "Elle est plus grande que toi", "effet": "Au Corps à corps, tu te défends à −2 DR par catégorie de Taille d'écart. Mieux vaut Esquiver.", "refs": ["LDB 85 l.370"] },
+        { "quand": "Elle est plus grande que toi", "effet": "Au Corps à corps, tu te défends à −2 DR. Mieux vaut Esquiver.", "refs": ["CRB 115 l.230"] },
+        { "quand": "Elle est agressive", "effet": "Elle te fait Peur si elle est plus grande que toi d'une catégorie, Terreur à partir de deux.", "refs": ["LDB 85 l.385"] },
+        { "quand": "Elle est agressive", "effet": "Elle te fait Peur si elle est plus grande que toi.", "refs": ["CRB 115 l.234", "CRB 036 l.246"] }
+      ]
+    },
+    {
+      "titre": "Où ça touche sur la monture",
+      "facon": "Contre un cavalier",
+      "regles": [
+        { "tableDe": "AA 09 l.100-105", "refs": ["AA 09 l.100-105"] }
+      ]
+    },
+    {
+      "titre": "Tomber de selle",
+      "regles": [
+        { "quand": "Le cavalier ou la monture est À Terre, Inconscient ou mort", "effet": "Le cavalier tombe, sans jet.", "refs": ["AA 09 l.124"] },
+        { "quand": "Le cavalier est Surpris", "jet": "Test de Chevaucher Facile (+40)", "effet": "Raté, il tombe.", "refs": ["AA 09 l.128"] },
+        { "quand": "Le cavalier est Sonné", "jet": "Test de Chevaucher Intermédiaire (+0)", "effet": "Raté, il tombe.", "refs": ["AA 09 l.128"] },
+        { "quand": "La monture est Surprise, et Nerveuse", "jet": "Test de Chevaucher Facile (+40)", "effet": "Raté, le cavalier tombe.", "refs": ["AA 09 l.130"] },
+        { "quand": "La monture est Empêtrée, et Nerveuse", "jet": "Test de Chevaucher Intermédiaire (+0)", "effet": "Raté, le cavalier tombe.", "refs": ["AA 09 l.136"] },
+        { "quand": "Un lasso ou un fouet retient le cavalier", "jet": "Test de Chevaucher Intermédiaire (+0)", "effet": "Réussi, il se cramponne : au Test opposé de Force, il compte comme s'il avait la Taille de sa monture.", "refs": ["AA 09 l.134"] },
+        { "quand": "Hauteur de la chute", "effet": "2 mètres, plus 1 mètre par catégorie de Taille à partir de Grande : 3 mètres depuis un cheval.", "refs": ["AA 09 l.114"] },
+        { "quand": "Dégâts de la chute", "jet": "1d10 + 3 par mètre − Bonus d'Endurance", "effet": "L'armure ne protège pas. S'il perd plus de Blessures que son Bonus d'Endurance, il est À Terre.", "refs": ["LDB 15 l.80", "LDB 15 l.84"] },
+        { "quand": "Dégâts de la chute", "jet": "3 par mètre − Bonus d'Endurance", "effet": "L'armure ne protège pas. S'il perd plus de Blessures que son Bonus d'Endurance : Test de Résistance Intermédiaire (+0 DR) ; raté, il est À Terre avec une Blessure critique à la jambe.", "refs": ["CRB 037 l.45"] }
+      ]
+    },
+    {
+      "titre": "Charger à travers les rangs",
+      "regles": [
+        { "quand": "La monture est Dressée (Cavalerie de choc)", "effet": "En Chargeant, elle renverse les créatures plus petites qu'elle sur son chemin. Une créature aussi grande qu'elle l'arrête.", "refs": ["AA 09 l.86", "AA 09 l.88"] },
+        { "quand": "Chaque créature renversée", "jet": "Test d'Esquive Intermédiaire (+0)", "effet": "Raté, elle subit 4 + le Bonus de Force de la monture en Dégâts. Si elle est blessée, la monture perd 2 mètres de Mouvement.", "refs": ["AA 09 l.86", "AA 09 l.88"] },
+        { "quand": "Riposter au lieu d'esquiver", "effet": "Si elle n'a pas encore agi ce Round, la créature peut porter une attaque au cavalier ou à la monture. La Charge continue, sauf si la monture est tuée ou mise hors de combat.", "refs": ["AA 09 l.90"] },
+        { "quand": "Au bout de la Charge", "effet": "Tout ennemi à portée de corps à corps est Engagé, et la Charge frappe l'un d'eux.", "refs": ["AA 09 l.88"] }
+      ]
+    }
+  ]
+}

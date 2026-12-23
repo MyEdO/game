@@ -1,0 +1,38 @@
+{
+  "blocs": [
+    {
+      "titre": "À chaque intermède, dans cet ordre",
+      "etapes": true,
+      "regles": [
+        { "quand": "1d100 sur les Événements d'Entreprise", "effet": "À la place de ton événement personnel. Une seule fois par entreprise, même à plusieurs associés. La table est dans « Tirer sur une table ».", "refs": ["ADE3 09 l.5"] },
+        { "quand": "Tes Activités", "effet": "Avec *Revenus*, tu peux gagner ta vie grâce à une source de revenu de l'entreprise : lance sa Compétence, et compte son Statut au lieu du tien. Il faut encore avoir les biens qu'elle demande.", "refs": ["ADE3 06 l.40"] },
+        { "quand": "Les intérêts, s'il reste une dette", "effet": "Paie-les au créancier. Cela ne coûte pas d'Activité et ne fait pas baisser la dette.", "refs": ["ADE3 07 l.19"] },
+        { "quand": "L'argent qui te reste", "effet": "Ce que tu n'as ni placé ni dépensé est perdu, comme à chaque intermède. Tes *Revenus* arrivent après.", "refs": ["ADE3 07 l.19"] }
+      ]
+    },
+    {
+      "titre": "Rembourser, agrandir",
+      "regles": [
+        { "quand": "Rembourser", "jet": "1 Activité", "effet": "Autant que tu veux de la dette, sans date limite.", "refs": ["ADE3 07 l.15"] },
+        { "quand": "Agrandir", "jet": "1 Activité", "effet": "Un niveau à la fois, trois en tout, et jamais avec une dette. Paie au moins 10 % du coût, un créancier peut prêter le reste.", "refs": ["ADE3 08 l.5", "ADE3 08 l.7", "ADE3 08 l.9"] }
+      ]
+    },
+    {
+      "titre": "Un paiement manqué",
+      "regles": [
+        { "quand": "La première fois", "effet": "On vient te demander des comptes. Le prochain paiement est triplé, ou tu dois une Faveur Mineure.", "refs": ["ADE3 07 l.27"] },
+        { "quand": "La deuxième fois", "effet": "On saisit tes plus beaux biens, on te met des bâtons dans les roues ou on te casse les jambes. Ou tu dois une Faveur Majeure.", "refs": ["ADE3 07 l.28"] },
+        { "quand": "La troisième fois, ou si tu refuses de payer", "effet": "Prison pour dettes, vie de fugitif ou tueurs à tes trousses, et l'entreprise est saisie ou brûlée. Ou tu dois une Faveur Importante.", "refs": ["ADE3 07 l.29"] }
+      ]
+    },
+    {
+      "titre": "Fonder une entreprise",
+      "regles": [
+        { "quand": "Quand", "effet": "À la création du personnage, avec ton argent de départ ; entre deux aventures, pour 1 Activité ; ou pendant une aventure, si l'occasion se présente.", "refs": ["ADE3 06 l.20"] },
+        { "quand": "Combien", "effet": "Paie le coût de départ. S'il te manque de l'argent, un créancier prête le reste, à condition que tu en paies au moins 10 %.", "refs": ["ADE3 06 l.24"] },
+        { "quand": "À plusieurs", "effet": "Une entreprise peut avoir plusieurs associés. Un personnage n'en dirige jamais deux.", "refs": ["ADE3 06 l.22"] },
+        { "quand": "Ses biens servent en aventure", "effet": "À force d'en perdre, le MJ peut baisser le Statut de tes revenus.", "refs": ["ADE3 06 l.42"] }
+      ]
+    }
+  ]
+}
