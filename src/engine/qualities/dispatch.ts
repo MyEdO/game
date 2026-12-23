@@ -5,7 +5,7 @@
  * mutation. Accepte tout porteur de `qualities` (Weapon ou ItemInstance).
  *
  * La MÉCANIQUE de chaque qualité vit dans `qualities.json`, lue PAR ID —
- * `passive: OpPassive[]` (weaponRollMod/weaponDamageMod/armourPierce/critOnRoll/multiplieLesBlessures/testMod) pour les
+ * `passive: OpPassive[]` (weaponRollMod/weaponDamageMod/armourPierce/critOnRoll/multiplieLesBlessures/confereDesQualites/testMod) pour les
  * modificateurs, `capabilities` pour les drapeaux irréductibles.
  */
 import { partieDuBrasInutilisable } from '../bras';
@@ -19,6 +19,7 @@ import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { entreeDe, type Catalogue, type EntreeDuDataset } from '../../data/schemas/catalogue/catalogue';
 import { critTableKeyFor } from '../../data/schemas/catalogue/criticals';
 import { groupeDeLArme, qualityInstance } from '../../data/schemas/catalogue/objets';
+import type { QualityRef } from '../../data/schemas/grammaire/reference';
 import type { GameOp, OpPassive } from '../ops';
 import { loadRegister, weaponLoaded } from '../weaponLoad';
 import { versionDeLInstance, type SizeCategory } from '../size';
@@ -86,11 +87,17 @@ export function weaponPassiveOps(w: QualityCarrier | undefined, cat: Catalogue =
   return [...resolveQualities(w, cat).flatMap((r) => r.passive), ...(w.passive ?? []), ...(w.passifDArme ?? [])].filter((op) => joueSurLeCoup(op, coup, cat));
 }
 
+/** Les Qualités que gagne l'arme `w` de `attaquant` sur ce coup : par ses propres passifs, et par `recus`, ceux du porteur.
+ *  EER 010 l.539 ; DPG 21 l.91 */
+export const qualitesGagnees = (w: QualityCarrier & Pick<Weapon, 'type'>, recus: readonly { op: OpPassive }[], coup: CoupPorte, cat: Catalogue): QualityRef[] =>
+  [...weaponPassiveOps(w, cat, coup), ...recus.map(({ op }) => op).filter((op) => joueSurLeCoup(op, coup, cat))]
+    .flatMap((op) => (op.op === 'confereDesQualites' && (op.genre ?? w.type) === w.type ? op.qualites : []));
+
 /** Aucun coup n'est porté : aucun passif qui vise une cible ne joue. */
 const HORS_DU_COUP: CoupPorte = { attaquant: undefined, cible: null };
 
 const joueSurLeCoup = (op: GameOp, coup: CoupPorte, cat: Catalogue): boolean =>
-  (op.op !== 'weaponRollMod' && op.op !== 'weaponDamageMod' && op.op !== 'multiplieLesBlessures') || viseParLePassif(op, coup, cat);
+  (op.op !== 'weaponRollMod' && op.op !== 'weaponDamageMod' && op.op !== 'multiplieLesBlessures' && op.op !== 'confereDesQualites') || viseParLePassif(op, coup, cat);
 
 /** Les Qualités propres de `w` qui agissent : toutes, hors celles d'objet magique quand sa magie dort. ADE II 04 l.159-172 */
 const propresEveillees = (w: QualityCarrier, cat: Catalogue): QualityInstance[] =>

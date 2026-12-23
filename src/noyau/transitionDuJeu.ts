@@ -25,7 +25,7 @@ import { siegeDuHeros } from './sieges';
  * (`blessuresSuivies`),
  * l'occupation des sièges (`chaisesLevees`), le meneur désigné qui a quitté le groupe (`meneurParti`), le payeur désigné
  * du panier qui l'a quitté (`payeurParti`), le patron qui a quitté sa place ou qui est mort (`patronsTombes`, sur les
- * Blessures réconciliées), les auras de combat (`aurasSuivies`), projetées sur le combat que ces écritures rendent,
+ * Blessures réconciliées), les auras (`aurasSuivies`), projetées sur le combat ou le groupe que ces écritures rendent,
  * puis la mémoire de la vue (`memoireDeLaVue`), lue sur l'état que les sept premières rendent : la vision qu'elles changent est celle que le
  * propriétaire va poser ; enfin le brouillon du soin de l'infirmerie (`brouillonTenu`), sur les Blessures réconciliées.
  */
@@ -68,25 +68,29 @@ const circonstancesDuGroupe = (s: EtatDeJeu): CirconstancesDeLaMagie =>
   ({ gameTime: s.gameTime, pleinAir: (s.travelPlan !== null && !s.battle) || !s.scene || !isIndoor(s.scene) });
 
 /**
- * L'AURA SUIT SON PORTEUR (LDB 85 l.262 ; LRCC 23 l.411) : toute écriture qui remplace le combat ou la scène reprojette
- * les auras (`aurasDuCombat`) sur la position, les États et les effets qu'elle rend, sans s'accrocher à aucun écrivain
+ * L'AURA SUIT SON PORTEUR (LDB 85 l.262 ; LRCC 23 l.411 ; DPG 34 l.265) : toute écriture qui remplace le combat, la scène ou les
+ * objets au sol, et hors combat le groupe ou sa case, reprojette les auras (`aurasDuCombat`) sur les combattants, hors combat
+ * sur les héros du groupe à sa case, selon la position, les États et les effets qu'elle rend, sans s'accrocher à aucun écrivain
  * (déplacement, lancer, dissipation, fin de Round). Les `auraMods` se posent EN PLACE sur le combattant : un flux qui tient
- * un combattant le garde, l'aura changeant à chaque pas près d'une source. Le combat n'est rendu, copié en surface sans
- * copier son tableau `combatants` (à la différence de `touchActors`), que si une aura a bougé ; rejouée sans changement,
+ * un combattant le garde, l'aura changeant à chaque pas près d'une source. Le combat (copié en surface, son tableau
+ * `combatants` gardé, à la différence de `touchActors`) ou le groupe n'est rendu que si une aura a bougé ; rejouée sans changement,
  * l'observation ne rend rien (réentrance structurelle).
  */
-function aurasSuivies(prev: EtatDeJeu, s: EtatDeJeu): Partial<EtatDeJeu> {
-  const battle = s.battle;
-  if (!battle || (battle === prev.battle && s.scene === prev.scene)) return {};
-  const auras = aurasDuCombat(s.scene, battle.combatants);
+function aurasSuivies(prev: EtatDeJeu, s: EtatDeJeu & Partial<CatalogueDeLaPartie>): Partial<EtatDeJeu> {
+  const { battle, scene, party, partyPos, objetsAuSol } = s;
+  if (battle === prev.battle && scene === prev.scene && objetsAuSol === prev.objetsAuSol && (battle || (party === prev.party && partyPos === prev.partyPos))) return {};
+  const poses = (scene?.entities ?? []).flatMap(({ id, pos }) => (objetsAuSol[id] ?? []).map((objet) => ({ objet, pos })));
+  const presents = battle?.combatants ?? party;
+  const auras = aurasDuCombat(scene, battle ? presents : presents.map((h) => ({ ...h, pos: partyPos })), poses, catalogueDu(s));
   let change = false;
-  for (const c of battle.combatants) {
+  for (const c of presents) {
     const voulu = auras.get(c.id);
     if (JSON.stringify(voulu) === JSON.stringify(c.auraMods)) continue;
     c.auraMods = voulu;
     change = true;
   }
-  return change ? { battle: { ...battle } } : {};
+  if (!change) return {};
+  return battle ? { battle: { ...battle } } : { party: [...party] };
 }
 
 /**

@@ -731,6 +731,12 @@ export function effectRef(e: Pick<ActiveEffect, 'source' | 'sourceSpellId'>): Co
   return e.sourceSpellId ? { category: 'spells', id: e.sourceSpellId } : undefined;
 }
 
+/** La source d'effet que désigne la fiche `cible` du Codex, inverse de `CATEGORY_BY_SOURCE_KIND` ; un Sort pour ses deux natures. */
+export function sourceDuCodex({ category, id }: CodexTarget): EffectSource | undefined {
+  const kind = (Object.keys(CATEGORY_BY_SOURCE_KIND) as EffectSourceKind[]).find((k) => CATEGORY_BY_SOURCE_KIND[k] === category);
+  return kind && { kind, id };
+}
+
 /** IDENTITÉ de ce qui a produit un effet (#492).
  *  Portée par l'`OpsCtx` du déclencheur et stampée par `applyOps` sur tout
  *  `ActiveEffect` posé : c'est ELLE qui relie une pastille à sa règle, par id STABLE (jamais le label). */
@@ -2015,8 +2021,8 @@ export interface Combatant {
    *  à ses Dégâts pour l'effet du mode (`modificateursDeTouche`). LDB 62 l.272-274 ; CRB 021 l.63 ; CRB 021 l.592 */
   modeDeTouche?: ModeDeTouche;
   /** `passive` des AURAS de combat à portée desquelles ce combattant se trouve (LDB 85 l.262 ; LRCC 23 l.411),
-   *  projetés par `aurasDuCombat` (`noyau/monde/auras.ts`) depuis les `TraitData.aura` et `ActiveEffect.aura` voisines, lu par `combatTestPenaltyParts` (pool des auras,
-   *  LDB 85 l.262) et par `skillDRBonus`/`charDRBonusOf`. Générique (toute aura). Chaque op voyage
+   *  projetés par `aurasDuCombat` (`noyau/monde/auras.ts`), lus par `combatTestPenaltyParts` (pool des auras,
+   *  LDB 85 l.262), `skillDRBonus`/`charDRBonusOf`, et par `passiveMods` pour ceux qui ont un `kind` (Qualité, Talent). Générique (toute aura). Chaque op voyage
    *  emballée en `PassiveMod` : son `src` porte le trait ou l'effet émetteur, ce qui NOMME la chip du jet. */
   auraMods?: import('./ops').PassiveMod[];
   // Avancement par Points d'Expérience (héros uniquement, LDB Carrières)

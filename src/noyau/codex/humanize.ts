@@ -796,8 +796,9 @@ export function humanizeOp(o: GameOp | OpAppliquee, cat: Catalogue = catalogueDu
       return o.trait ? t('codex.op.protectionParFM.trait', { difficulte, trait: refLabel('traits', o.trait, undefined, cat) }) : t('codex.op.protectionParFM', { difficulte });
     }
     case 'actionSupplementaire': return t('codex.op.actionSupplementaire', { n: o.round });
-    case 'multiplieLesBlessures': return t('codex.op.multiplieLesBlessures', { n: o.facteur, envers: enversLisible(o.envers, cat) });
-    case 'avantageCompte': return t('codex.op.avantageCompte', { n: o.amount });
+    case 'multiplieLesBlessures': return t('codex.op.multiplieLesBlessures', { n: o.facteur, plus: o.plus ? t('codex.op.multiplieLesBlessures.plus', { n: o.plus }) : '', envers: enversLisible(o.envers, cat) });
+    case 'confereDesQualites': return t('codex.op.armeGagneQualite', { qualites: o.qualites.map((q) => qualityRefLabel(q, cat)).join(', '), arme: t(`codex.op.armeGagneQualite.${o.genre ?? 'arme'}`), envers: enversLisible(o.envers, cat) });
+    case 'avantageCompte': return `${t('codex.op.avantageCompte', { n: o.amount })}${o.envers ? ',' : ''}${enversLisible(o.envers, cat)}`;
     case 'martyr': return t('codex.op.martyr');
     case 'noBreath': return t('codex.op.sansSouffle');
     case 'noHunger': return t('codex.op.sansFaim');
@@ -888,7 +889,11 @@ export function humanizeOp(o: GameOp | OpAppliquee, cat: Catalogue = catalogueDu
     case 'fermerLeRachat': return t('codex.op.fermerLeRachat');
     case 'rachat': return o.minutes === undefined ? t('codex.op.rachat.aVolonte', { flow: humanizeFlow(o.flow, [], cat) }) : t('codex.op.rachat', { flow: humanizeFlow(o.flow, [], cat), n: o.minutes });
     case 'effetsDeclenches': return t('codex.op.effetsDeclenches', { effets: o.effects.map((e) => `${enteteDEffetDeclenche(e)}, ${humanizeFlowSentence(e.flow, [], cat)}`).join(' ; ') }) + (o.pourLaProchaineAventure ? t('codex.op.pourLaProchaineAventure') : '');
-    case 'aura': return t(o.affects === 'ennemis' ? 'codex.op.aura.ennemis' : o.affects === 'allies' ? 'codex.op.aura.allies' : 'codex.op.aura', { car: deElide(CHAR_LABELS[o.rangeChar]), ops: o.passive.map((op) => humanizeOp(op, cat)).join(' ; ') });
+    case 'aura': return t('codex.op.aura', {
+      si: o.siEngage ? t('codex.op.aura.siEngage') : '',
+      portee: o.rangeChar ? t('codex.op.aura.caracteristique', { car: deElide(CHAR_LABELS[o.rangeChar]) }) : t(o.rayonRunique === 1 ? 'codex.op.aura.objet' : 'codex.op.aura.objetFois', { n: o.rayonRunique ?? 1 }),
+      qui: t(`codex.op.aura.${o.affects ?? 'tous'}`), ceux: o.onlyGroups ? t('codex.op.aura.groupe', { ceux: o.onlyGroups.map((id) => refLabel('groups', { id }, undefined, cat)).join(', ') }) : '',
+      lui: o.porteurCompris ? t('codex.op.aura.porteur') : '', ops: o.passive.map((op) => humanizeOp(op, cat)).join(' ; ') });
     case 'changerDeTenant': return o.tenant === null ? t('codex.op.tenantRetire', { lieu: lieuEcrit(o.lieu) }) : t('codex.op.changerDeTenant', { lieu: lieuEcrit(o.lieu), tenant: tenantEcrit(o.tenant, (id) => id, cat) });
     case 'presenceDeFaction': return t(o.presente ? 'codex.op.presenceDeFaction' : 'codex.op.absenceDeFaction', { faction: factionEcrite(o.faction, cat), lieu: lieuEcrit(o.lieu) });
     case 'poserAttitude': return t('codex.op.poserAttitude', { faction: factionEcrite(o.faction, cat), ...relationEcrite(o.relation, cat) });
@@ -1014,7 +1019,7 @@ export function humanizeOp(o: GameOp | OpAppliquee, cat: Catalogue = catalogueDu
       : t('codex.op.modificateurDeDRDeSortSubi', { quantite: deFormule(o.amount, cat) });
     case 'sbBonus': return t('codex.op.bonusDeBF', { n: o.amount });
     case 'attackKeyword': return t('codex.op.motCleDAttaque');
-    case 'mitigateIncoming': return o.mode === 'degats' ? t('codex.op.attenuationSubie.degats', { n: o.amount })
+    case 'mitigateIncoming': return o.mode === 'degats' ? `${t('codex.op.attenuationSubie.degats', { n: o.amount })}${o.coupNulSansBlessure ? t('codex.op.attenuationSubie.coupSansDegats') : ''}`
       : o.mode === 'blessures' ? t('codex.op.attenuationSubie.blessures', { de: formatDice(o.dice) })
       : o.mode === 'diviser' ? t('codex.op.attenuationSubie.creature', { n: o.par, nom: refLabel('groups', { id: o.groupe.id }, undefined, cat) })
         : `${t('codex.op.attenuationSubie')}${o.unlessKeyword === 'magic' ? t('codex.op.attenuationSubie.magie') : ''}`;

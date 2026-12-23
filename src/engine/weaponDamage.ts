@@ -156,6 +156,8 @@ export interface WeaponContext {
   atoutsDesImprovisees?: readonly QualityRef['id'][];
   /** Les Défauts de l'arme que le porteur ignore. CRB 021 l.302 */
   defautsIgnores?: readonly string[];
+  /** Les Qualités que l'arme gagne sur ce coup (`confereDesQualites`). EER 010 l.539 ; DPG 21 l.91 */
+  qualitesConferees?: readonly QualityRef[];
 }
 
 /** AA 10 l.148 ; ZI 13 l.193 */
@@ -206,8 +208,9 @@ function sEmploieImprovisee(w: Weapon, ctx: WeaponContext | undefined, cat: Cata
 export function effectiveWeapon(arme: Weapon, ctx: WeaponContext | undefined, cat: Catalogue = catalogueDuProcessus()): Weapon {
   const employee = armeEmployee(arme, ctx, cat);
   const improvisee = !!ctx?.atoutsDesImprovisees?.length && (employee.improvisee || !!entreeDe('trappings', arme.trappingId, cat)?.improvised);
+  const gagnees = [...(ctx?.qualitesConferees ?? []), ...(improvisee ? ctx.atoutsDesImprovisees!.map((id) => ({ id })) : [])];
   return armeSousLaConsequence(employee.arme, {
-    ...(improvisee ? { qualites: ctx.atoutsDesImprovisees!.map((id) => ({ id })) } : {}),
+    ...(gagnees.length ? { qualites: gagnees } : {}),
     ...(ctx?.defautsIgnores?.length ? { removeQualities: [...ctx.defautsIgnores] } : {}),
   });
 }

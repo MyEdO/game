@@ -12246,6 +12246,26 @@
       "page": 81,
       "note": "DPG 21 l.87"
     },
+    "passive": [
+      {
+        "op": "aura",
+        "rangeChar": "force-mentale",
+        "affects": "allies",
+        "porteurCompris": true,
+        "siEngage": true,
+        "passive": [
+          {
+            "op": "confereDesQualites",
+            "qualites": [
+              {
+                "id": "perforante"
+              }
+            ],
+            "genre": "melee"
+          }
+        ]
+      }
+    ],
     "races": [
       "nain"
     ]

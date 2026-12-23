@@ -1,31 +1,34 @@
-/** Les runes naines de talisman, de protection et d'ingénierie, celles des objets nommés (LSS) et de Ghal-Maraz, une par
- *  famille d'effet joué, sur la donnée du catalogue. DPG 34 l.175-437 ; LSS 05 l.49 ; EER 084 l.449-453 ; MyEdO/game#7464 */
+/** Les runes naines de talisman et d'ingénierie, celles des objets nommés (LSS) et de Ghal-Maraz, sur la donnée du
+ *  catalogue ; les auras, `runes-naines-auras.hors-store.test.ts`. DPG 34 l.175-437 ; LSS 05 l.49 ; EER 084 l.449-453 ; MyEdO/game#7464 */
 import { describe, expect, it } from 'vitest';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { bonus } from '../engine/characteristics';
 import { resolveMelee, resolveRanged, type AttackResult } from '../engine/combat';
 import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { deDeLaPartie, deFixe, desEnSuite } from '../engine/dice.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
+import { groupsFor } from '../engine/groups';
 import { hydratePoste, itemFromTrappingById, recomputeLoadout } from '../engine/items';
+import { fearSourceFor } from '../engine/psychology';
+import { hasQuality } from '../engine/qualities/dispatch';
+import { traitSeesInDark } from '../engine/traits/dispatch';
 import { fortuneMax } from '../engine/talentEffects';
 import type { Combatant, HitLocation, ItemInstance, Weapon } from '../engine/types';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { battleRng, poserBattleRng } from './battleRng';
 import { draineEtapes } from './cascade.testkit';
 import { fireWakeTriggers } from './clockHooks';
-import { fireRoundStartTriggers } from './combat/roundHooks';
-import { emitCombatEvent } from './combatEvents';
-import { applyAttackResult } from './combatFlow';
+import { applyAttackResult, firedWeapon } from './combatFlow';
 import type { BattleState } from './etat';
 import { drDuPorteur } from './ligneDeJet';
 import { emptyScene } from './monde/scene';
 
 const cat = catalogueDuProcessus();
-/** L'objet `id` du catalogue, gravé de `rune` ; hors service sans `porte`. */
-const grave = (id: string, rune?: string, porte = true): ItemInstance => {
+/** L'objet `id` du catalogue, gravé de `n` exemplaires de `rune` ; hors service sans `porte`. */
+const grave = (id: string, rune?: string, porte = true, n = 1): ItemInstance => {
   const o = itemFromTrappingById(id, idsDeTest)!;
-  return { ...o, uid: id, equipped: porte, qualities: [...o.qualities, ...(rune ? [{ id: rune }] : [])] };
+  return { ...o, uid: id, equipped: porte, qualities: [...o.qualities, ...(rune ? Array.from({ length: n }, () => ({ id: rune })) : [])] };
 };
 const heros = (items: ItemInstance[], reste: Partial<Combatant> = {}): Combatant => {
   const arme = items.find((i) => i.kind === 'melee' || i.kind === 'distance');
@@ -63,24 +66,30 @@ function frapper(a: Combatant, c: Combatant, res: AttackResult, arme = a.weapons
 }
 
 describe('talismans : le porteur seul (DPG 34 l.175-261)', () => {
-  it('Chance : +1 au maximum de Chance tant que le talisman est porté (l.207)', () => {
-    const chance = (porte: boolean, rune?: string) => fortuneMax(heros([grave('amulette', rune, porte)], { fate: 2, fortune: 2 }), cat);
-    expect([chance(true), chance(true, 'rune-de-chance'), chance(false, 'rune-de-chance')]).toEqual([2, 3, 2]);
+  it('Chance : +1 par rune au maximum de Chance tant que le talisman est porté (l.207)', () => {
+    const chance = (porte: boolean, n: number) => fortuneMax(heros([grave('amulette', 'rune-de-chance', porte, n)], { fate: 2, fortune: 2 }), cat);
+    expect([[true, 0], [true, 1], [true, 3], [false, 3]].map(([porte, n]) => chance(!!porte, Number(n)))).toEqual([2, 3, 5, 2]);
   });
-  it('Rétablissement : le réveil rend le Bonus d’Endurance en Blessures (l.213)', () => {
-    const rendues = (porte: boolean, rune?: string) => {
+  it('Rétablissement : le réveil rend le Bonus d’Endurance en Blessures, une fois par rune (l.213)', () => {
+    const rendues = (porte: boolean, n: number) => {
       const banc = ouvrirLeBanc();
-      banc.setState({ party: [heros([grave('amulette', rune, porte)], { wounds: { ...blessuresDeBase(20), current: 5 } })] });
+      banc.setState({ party: [heros([grave('amulette', 'rune-de-retablissement', porte, n)], { wounds: { ...blessuresDeBase(20), current: 5 } })] });
       fireWakeTriggers(banc.getState, { rng: battleRng() }, banc.getState().party);
       return banc.getState().party[0].wounds.current - 5;
     };
-    expect([rendues(true), rendues(true, 'rune-de-retablissement'), rendues(false, 'rune-de-retablissement')]).toEqual([0, bonus(40), 0]);
+    expect([rendues(true, 0), rendues(true, 1), rendues(true, 3), rendues(false, 3)]).toEqual([0, bonus(40), 3 * bonus(40), 0]);
   });
-  it('Garde : −10 aux attaques qui visent le porteur, en mêlée comme au tir (l.231)', () => {
+  it('Garde : −10 par rune aux attaques qui visent le porteur, en mêlée comme au tir (l.231)', () => {
     const [epeiste, archer] = [heros([grave('epee')], { id: 'e' }), heros([grave('arc')], { id: 'e' })];
-    const cibles = (rune?: string) => { const c = heros([grave('amulette', rune)]); return [enMelee(epeiste, c, 12), auTir(archer, c, archer.weapons[0], 12)].map((r) => r.attackerDetail!.target); };
-    const [nu, garde] = [cibles(), cibles('rune-de-garde')];
-    expect(garde.map((v, i) => v - nu[i])).toEqual([-10, -10]);
+    const cibles = (n: number) => {
+      const c = heros([grave('amulette', 'rune-de-garde', true, n)]);
+      return [
+        resolveMelee(epeiste, c, epeiste.weapons[0], desEnSuite([12], { ensuite: 50 }), { defense: 'aucune' }, cat),
+        resolveRanged(() => undefined, archer, c, archer.weapons[0], desEnSuite([12], { ensuite: 50 }), 4, undefined, undefined, undefined, 2, false, undefined, undefined, cat),
+      ].map((r) => r.attackerDetail!.target);
+    };
+    const nu = cibles(0);
+    expect([1, 3].map((n) => cibles(n).map((v, i) => v - nu[i]))).toEqual([[-10, -10], [-30, -30]]);
   });
   it('Dépit : qui blesse le porteur en mêlée subit 2d10 Dégâts, réduits par son Bonus d’Endurance ; ni au tir, ni sans Blessure (l.261)', () => {
     const DEPIT = 'rune-maitresse-de-depit';
@@ -96,25 +105,10 @@ describe('talismans : le porteur seul (DPG 34 l.175-261)', () => {
   });
 });
 
-describe('runes de protection : autour du porteur (DPG 34 l.263-355)', () => {
-  /** Le porteur nain, un nain à 6 m, un à 12, un à 14, un humain et un nain adverse au contact. */
-  const ligne = (rune: string, porte = true): Combatant[] => [
-    heros([grave('etendard', rune, porte)], { id: 'porteur', groups: ['nain'] }),
-    ...([['six', 3, 'nain'], ['douze', 6, 'nain'], ['quatorze', 7, 'nain'], ['humain', 1, 'humain']] as const).map(([id, x, g]) => heros([], { id, pos: { x, y: 0 }, groups: [g] })),
-    ennemi({ pos: { x: 0, y: 1 }, groups: ['nain'] }),
-  ];
-  it.each([['rune-de-bataille', true, [1, 1, 0, 0, 0, 0]], ['rune-maitresse-de-stromni-barbe-rousse', true, [1, 1, 1, 0, 0, 0]], ['rune-de-bataille', false, [0, 0, 0, 0, 0, 0]]] as const)(
-    '%s, portée %s : 1 Avantage aux nains alliés à portée, au début du combat (l.277, l.355)', (rune, porte, attendu) => {
-      const banc = auCombat(ligne(rune, porte));
-      const battle = banc.getState().battle!;
-      emitCombatEvent('onCombatStart', { get: banc.getState, set: banc.setState, battle, audience: battle.combatants, sink: () => {}, triggerCtx: { rng: battleRng() } });
-      expect(banc.getState().battle!.combatants.map((c) => c.advantage)).toEqual(attendu);
-    });
-  it('Tuevermine : au début du Round, skavens et rats à portée perdent 2 Blessures, sans Endurance ni PA (l.331)', () => {
-    const rat = (id: string, x: number, groups: string[]) => ennemi({ id, pos: { x, y: 0 }, groups });
-    const banc = auCombat([heros([grave('etendard', 'rune-de-tuevermine')], { groups: ['nain'] }), rat('skaven', 1, ['skaven']), rat('rat', 3, ['bete', 'rats']), rat('loin', 4, ['skaven']), rat('loup', 2, ['bete'])]);
-    fireRoundStartTriggers(banc.getState, banc.setState, banc.getState().battle!, () => {});
-    expect(['skaven', 'rat', 'loin', 'loup'].map((id) => 60 - lu(banc, id).wounds.current)).toEqual([2, 2, 0, 0]);
+describe('talisman : Clairvoyance', () => {
+  it('trois runes voient dans l’obscurité, deux non (DPG 34 l.183 ; atlas runes-naines)', () => {
+    const voit = (n: number, porte = true) => traitSeesInDark(heros([grave('amulette', 'rune-de-clairvoyance', porte, n)]).traits, cat);
+    expect([voit(2), voit(3), voit(3, false)]).toEqual([false, true, false]);
   });
 });
 
@@ -123,7 +117,7 @@ describe('runes d’ingénierie : la pièce servie (DPG 34 l.363-389)', () => {
   const chef = (rune: string, n: number): Combatant => {
     const poste = hydratePoste({ engin: { id: 'baliste' }, side: 'tribord', crewIds: ['h'] }, 'poste', cat);
     const c = heros([], { mannedPoste: { ...poste, item: { ...poste.item, qualities: [...poste.item.qualities, ...Array.from({ length: n }, () => ({ id: rune }))] } } });
-    c.characteristics['capacite-de-tir'] = 20;
+    c.characteristics['capacite-de-tir'] = 10;
     return c;
   };
   const piece = (c: Combatant): Weapon => c.weapons.find((w) => w.uid === 'poste')!;
@@ -135,6 +129,10 @@ describe('runes d’ingénierie : la pièce servie (DPG 34 l.363-389)', () => {
   it('Pénétration : +2 Dégâts par rune (l.389)', () => {
     expect(ecarts('rune-de-penetration', (c) => auTir(c, loin(), piece(c), 12).damage!)).toEqual([2, 6]);
   });
+  it('Traque : +20 par rune pour toucher une cible qui vole, elle seule (l.401)', () => {
+    const [vole, marche] = [{ traits: [{ id: 'vol', value: 40 }], flying: true }, {}].map((r) => (c: Combatant) => auTir(c, ennemi({ pos: { x: 4, y: 0 }, ...r }), piece(c), 12).attackerDetail!.target);
+    expect([ecarts('rune-de-traque', vole), ecarts('rune-de-traque', marche)]).toEqual([[20, 60], [0, 0]]);
+  });
   it('Embrasement : la cible touchée prend un État En flammes par rune (l.377)', () => {
     expect(ecarts('rune-d-embrasement', (c) => {
       const e = loin();
@@ -145,15 +143,47 @@ describe('runes d’ingénierie : la pièce servie (DPG 34 l.363-389)', () => {
 });
 
 describe('runes des objets nommés', () => {
+  it('Skaldour : 4 Dégâts de moins à qui porte la pièce ; un coup à 0 Dégât ne blesse pas (LSS 05 l.53)', () => {
+    const perdues = (rune: string | undefined, force: number, endurance = 0) => enMelee(
+      heros([grave('epee')], { characteristics: { 'capacite-de-combat': 80, force } as Combatant['characteristics'] }),
+      heros([grave('plastron-en-gromril', rune)], { id: 'e', characteristics: { endurance } as Combatant['characteristics'] }), 60, 'brasD').woundsLost!;
+    const SKALDOUR = 'rune-maitresse-de-skaldour';
+    expect(perdues(undefined, 60) - perdues(SKALDOUR, 60)).toBe(4);
+    expect([perdues(undefined, 60, 99), perdues(SKALDOUR, 60, 99)]).toEqual([1, 1]);
+    expect([perdues(undefined, 0), perdues(SKALDOUR, 0)]).toEqual([4, 0]);
+  });
+  it('Écrasement : les Blessures infligées doublent, plus quatre ; rien si le coup ne blesse pas (LSS 09 l.45)', () => {
+    const perdues = (rune?: string, reste: Partial<Combatant> = {}) => enMelee(heros([grave('epee', rune)]), ennemi(reste), 12).woundsLost!;
+    const ECRASEMENT = 'rune-maitresse-d-ecrasement';
+    expect(perdues(ECRASEMENT)).toBe(2 * perdues() + 4);
+    expect(perdues(ECRASEMENT, { inert: true })).toBe(0);
+  });
   it('Préservation : sans Points faibles, un Coup Critique Empaleur n’ignore plus les PA (LSS 05 l.49)', () => {
     const perdues = (rune?: string) => enMelee(heros([grave('rapiere')]), heros([grave('plastron-en-gromril', rune)], { id: 'e' }), 11).woundsLost!;
     expect(perdues() - perdues('rune-de-preservation')).toBe(3);
   });
   const GHAL_MARAZ = 'ghal-maraz-regenere';
-  it('Courage : +2 DR au Calme contre la Peur et la Terreur, à qui tient le marteau (EER 084 l.452)', () => {
-    const dr = (psych: string, arme = GHAL_MARAZ) => drDuPorteur(heros([grave(arme)]), { teste: { skill: { id: 'calme' } }, contexte: 'psych', psych } as never, cat)
-      .filter((m) => m.ref?.id === 'rune-de-courage').map((m) => m.dr);
-    expect([dr('peur'), dr('terreur'), dr('haine'), dr('peur', 'ghal-maraz')]).toEqual([[2], [2], [], []]);
+  it('Courage : +2 DR par rune au Calme contre la Peur et la Terreur, à qui tient le marteau (EER 084 l.452)', () => {
+    const dr = (psych: string, arme = GHAL_MARAZ, rune?: string) => drDuPorteur(heros([grave(arme, rune)]), { teste: { skill: { id: 'calme' } }, contexte: 'psych', psych } as never, cat)
+      .filter((m) => m.dr).map((m) => [m.ref?.id, m.dr]);
+    const COURAGE = ['rune-de-courage', 2];
+    expect([dr('peur'), dr('terreur'), dr('haine'), dr('peur', 'ghal-maraz'), dr('peur', GHAL_MARAZ, 'rune-de-courage')]).toEqual([[COURAGE], [COURAGE], [], [], [COURAGE, COURAGE]]);
+  });
+  it('Tuegobelin : l’arme est Percutante contre orc, gobelin, snotling ou hobgobelin, et contre eux seuls (EER 010 l.539)', () => {
+    const arme = (id: string, groups: string[]) => {
+      const [a, c] = [heros([grave(id)], { skills: ['base', 'deux-mains'].map((spec) => ({ id: 'corps-a-corps', spec, advances: 5 })) as Combatant['skills'] }), ennemi({ groups })];
+      const banc = auCombat([a, c]);
+      return hasQuality(firedWeapon(() => undefined, banc.getState().scene, a, c, a.weapons[0].uid, [a, c], undefined, undefined, cat), 'percutante', cat);
+    };
+    const BESTIAIRE = ['orc', 'gobelin', 'snotling', 'hobgobelin', 'troll', 'skaven'].map((id) => groupsFor({ creature: entreeDe('creatures', id, cat) }, cat));
+    expect(BESTIAIRE.map((g) => arme('imitation-de-ghal-maraz', g))).toEqual([true, true, true, true, false, false]);
+    expect(arme('ghal-maraz', BESTIAIRE[0])).toBe(true);
+    expect(arme('epee', BESTIAIRE[0])).toBe(false);
+  });
+  it('Ghal-Maraz : les gobelins craignent son porteur, Peur 1 ; ni les orcs, ni les hobgobelins, ni l’imitation (EER 084 l.450 ; EER 010 l.539)', () => {
+    const peur = (id: string, creatureId: string) => fearSourceFor(ennemi({ creatureId }), { genre: 'combattant', c: heros([grave(id)]) }, undefined, cat);
+    expect(['gobelin', 'gobelin-de-la-nuit', 'gobelin-hcvm', 'orc', 'hobgobelin'].map((g) => peur('ghal-maraz', g)?.indice ?? 0)).toEqual([1, 1, 1, 0, 0]);
+    expect([peur(GHAL_MARAZ, 'gobelin'), peur('imitation-de-ghal-maraz', 'gobelin')]).toEqual([{ kind: 'peur', indice: 1 }, null]);
   });
   it('Bris de crânes de Smednir : +40 au Coup Critique à la tête seule (EER 084 l.449)', () => {
     const severite = (lieu: HitLocation, arme = GHAL_MARAZ) => {

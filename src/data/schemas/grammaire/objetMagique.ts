@@ -65,7 +65,7 @@ export const recuperationDeMunitionSchema = structureDuDomaine(nommerChamps(z.st
 /** Ce qu'une Qualité donne à son objet, sans condition ou selon l'objet. ADE II 04 l.216, l.224, l.239, l.266-270 ; DPG 34 l.33, l.45 */
 export const donsDeLaQualite = () => ({
   effects: z.array(mecaniqueDe({ 'grantPsychTrait.envers': 'admis', ...REGIMES_DES_EFFETS_DECLENCHES }).triggeredEffect).optional(),
-  passive: passifsDe(mecaniqueDe({ suspensionsPassives: 'admis', 'grantTrait.sAjoute': 'admis', 'grantTalent.sAjoute': 'admis' }).gameOp).optional(),
+  passive: passifsDe(mecaniqueDe({ suspensionsPassives: 'admis', 'grantTrait.sAjoute': 'admis', 'grantTalent.sAjoute': 'admis', 'aura.rayonRunique': 'admis' }).gameOp).optional(),
   confere: listeSansCle(z.array(qualityRefSchema).min(1)).optional(),
 });
 

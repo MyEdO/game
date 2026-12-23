@@ -27,6 +27,7 @@ import {
   severiteDesCritiquesSchema,
   voleeSchema,
 } from '../grammaire/objetMagique';
+import type { OpPassive } from '../grammaire/mecanique';
 import { runeSchema } from '../grammaire/fabrication';
 import { affinerAvecCatalogues, ref, refs } from '../grammaire/ref';
 import { entreeDe } from '../catalogue/catalogue';
@@ -303,6 +304,9 @@ const doc = document(
           });
           if (rune?.majeure && capabilities?.repetable)
             ctx.addIssue({ code: 'custom', path: ['capabilities', 'repetable'], message: `Qualité « ${v.id} » : une rune maîtresse ne se répète pas sur un objet.` });
+          const passifs = [v, ...(selonLObjet ?? [])].flatMap((d) => (d as { passive?: OpPassive[] }).passive ?? []);
+          if (passifs.some((op) => op.op === 'aura' && op.rayonRunique) && !artefacts?.every((id) => entreeDe('artefacts', id, genres())?.runique?.rayonMeters))
+            ctx.addIssue({ code: 'custom', path: ['passive'], message: `Qualité « ${v.id} » : une aura au rayon du genre runique exige que chacun de ses genres en ait un.` });
           const conferees = [
             { path: ['confere'], refs: confere }, ...(selonLObjet ?? []).map((c, i) => ({ path: ['selonLObjet', i, 'confere'], refs: c.confere })),
           ];

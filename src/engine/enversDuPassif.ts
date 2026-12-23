@@ -1,5 +1,5 @@
 /**
- * Ce qu'un passif d'arme exige de la cible du coup (`envers` de `weaponRollMod`, `weaponDamageMod` et `multiplieLesBlessures`) :
+ * Ce qu'un passif d'arme exige de la cible du coup (`envers` de `weaponRollMod`, `weaponDamageMod`, `multiplieLesBlessures` et `confereDesQualites`) :
  * SEULE lecture. ADE II 04 l.245 ; DPG 34 l.53, l.59, l.401
  */
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';

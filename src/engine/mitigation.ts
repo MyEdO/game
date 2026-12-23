@@ -35,6 +35,10 @@ export function attenuationsSubies<M extends Mode>(c: Combatant, mode: M, cat: C
 export const reductionDesDegats = (c: Combatant, cat: Catalogue = catalogueDuProcessus()): number =>
   attenuationsSubies(c, 'degats', cat).reduce((s, { op }) => s + op.amount, talentDamageReduction(c, cat));
 
+/** Un coup que `c` ramène à 0 Dégât ne lui inflige aucune Blessure. LSS 05 l.53 */
+export const coupNulSansBlessure = (c: Combatant, cat: Catalogue): boolean =>
+  attenuationsSubies(c, 'degats', cat).some(({ op }) => op.coupNulSansBlessure);
+
 /** Les `blessures` que `auteur` inflige à `c`, divisées par la plus forte de ses atténuations qui visent un Groupe de
  *  l'auteur, arrondies au supérieur. ADE II 04 l.468 */
 export function blessuresInfligeesPar(auteur: Combatant | undefined, c: Combatant, blessures: number, cat: Catalogue = catalogueDuProcessus()): number {
