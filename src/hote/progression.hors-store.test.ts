@@ -43,7 +43,7 @@ const heros = (xp: number, items: ItemInstance[] = []): Combatant => combattantD
 
 /** Un sorcier tiré, ses deux premiers sorts connus, à 60 PX. */
 function sorcier(): Combatant {
-  const h = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'sorcier', label: 'Sorcier', seed: 707, careerTalent: { id: 'magie-mineure' }, talentsRolled: false });
+  const h = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'sorcier', label: 'Sorcier', seed: 707, careerTalent: { id: 'magie-mineure' } });
   h.spells = ['flechette', 'choc'];
   h.characteristics['force-mentale'] = 25;
   return { ...h, id: ID, pos: { x: 1, y: 1 }, xp: 60 };

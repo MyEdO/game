@@ -32,7 +32,7 @@ describe('le NI opposé, dans la fenêtre comme dans les jets en vue', () => {
   const SORT = epreuve('sort-focalise-de-test', { cn: 7 });
 
   it.each([
-    ['un Rituel réduit lu au grimoire (VDM 02 l.398 ; VDM 12 l.647)', RITUEL, { grimoire: true }, { talents: NECROMANT }, 100],
+    ['un Rituel réduit lu au grimoire (VDM 02 l.398 ; VDM 12 l.647)', RITUEL, { support: { uid: 'g1', grimoire: true } }, { talents: NECROMANT }, 100],
     ['un Sort à réserve aboutie (LDB 46 l.132)', SORT, {}, { focus: { spell: SORT.id, dr: 7 } }, 0],
   ] as const)('%s', (_, sort, lecture, champs, ni) => {
     const catalogue = catalogueDeTest({
@@ -47,7 +47,7 @@ describe('le NI opposé, dans la fenêtre comme dans les jets en vue', () => {
       pendingCascade: cascadeDeTest([{ id: 'incantation-du-banc', kind: cleDeFixture('castJet'), jet: 'incantation', actorId: mage.id }]),
       pendingCast: { casterId: mage.id, targetId: mage.id, spellId: sort.id, ...lecture, missile: false, result: null },
     });
-    const affiche = () => [fenetreDIncantation(banc.getState())!.ligne.label, jetsEnVue(banc.getState()).find((jet) => jet.flux === 'incantation')?.lignes[0]];
+    const affiche = () => [fenetreDIncantation(banc.getState())!.ligne!.label, jetsEnVue(banc.getState()).find((jet) => jet.flux === 'incantation')?.lignes[0]];
     expect(fenetreDIncantation(banc.getState())!.ni).toBe(ni);
     expect(affiche()).toMatchObject([`Incantation / NI ${ni}`, { test: `Incantation / NI ${ni}` }]);
     banc.getState().jetLancer('incantation');
@@ -67,7 +67,7 @@ describe('le catalogue du banc sert la fenêtre d’incantation', () => {
       catalogue,
       party: [mage],
       pendingCascade: cascadeDeTest([{ id: 'incantation-du-banc', kind: cleDeFixture('castJet'), jet: 'incantation', actorId: mage.id }]),
-      pendingCast: { casterId: mage.id, targetId: mage.id, spellId: sort.id, grimoire: true, missile: false, result: null },
+      pendingCast: { casterId: mage.id, targetId: mage.id, spellId: sort.id, support: { uid: 'grimoire-du-banc', grimoire: true }, missile: false, result: null },
     });
     expect(fenetreDIncantation(banc.getState())).toMatchObject({
       sort: sort.label, ni: 14, ligne: { label: 'Incantation / NI 14' },

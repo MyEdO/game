@@ -52,7 +52,7 @@ import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { nomDe } from '../engine/nom';
 import { libelleDeValeur } from '../data/schemas/grammaire/meta';
 import { effetDurableSchema } from '../data/schemas/grammaire/valeurs';
-import { careers, regles, refLabel, species } from '../data';
+import { careers, regles, refLabel, species, talents } from '../data';
 import { fixtureText } from '../i18n/fixtureText';
 import { t } from '../i18n';
 import { humanizeRefus, jourImperial, libelleDeLEntite, riverForceLabel, seaWeatherLabel, swimTestLabel, testSkillLabel, toDate } from '../noyau/index';
@@ -134,6 +134,21 @@ describe('le journal rédige la possession et la donnée désignée', () => {
     for (const c of careers) {
       const entree = entreeDeDonnee({ category: 'careers', id: c.id }, { nature: 'carriereTiree', jet: 47 });
       expect(redigerLEntree(entree), c.id).toBe(t('crea.journal.carriereTiree', { jet: 47, carriere: refLabel('careers', { id: c.id }) }));
+    }
+  });
+
+  it('un Talent tiré se dit par son jet et le libellé du Talent qu’il désigne (LDB 05 l.484)', () => {
+    for (const { id } of talents) {
+      const entree = entreeDeDonnee({ category: 'talents', id }, { nature: 'talentTire', jet: 67 });
+      expect(redigerLEntree(entree), id).toBe(t('crea.journal.talentTire', { jet: 67, talent: refLabel('talents', { id }) }));
+    }
+  });
+
+  it('un Talent tiré à la spécialisation que fixe sa rangée la dit (CRB 006 l.31-54)', () => {
+    for (const [id, spec] of [['sens-aiguise', 'vue'], ['resistance', 'poison']] as const) {
+      const lu = redigerLEntree(entreeDeDonnee({ category: 'talents', id }, { nature: 'talentTire', jet: 1, spec }));
+      expect(lu).toBe(t('crea.journal.talentTire', { jet: 1, talent: refLabel('talents', { id, spec }) }));
+      expect(lu, 'témoin : la spécialisation se lit').not.toBe(t('crea.journal.talentTire', { jet: 1, talent: refLabel('talents', { id }) }));
     }
   });
 });
@@ -1227,17 +1242,20 @@ describe('le journal rédige l’op, l’Effet, l’événement ou l’étape re
       [{ motif: 'sansRecuperation', cause: 'prive' }, `Cobaye ne récupère aucune Blessure : ${t('rest.refus.prive')}.`],
     ],
     critiqueEcartee: [
+      [{ motif: 'critiqueEcartee', cause: 'premiereDuJour' }, 'Cobaye ignore sa première Blessure Critique du jour.'],
       [{ motif: 'critiqueEcartee', cause: 'equipageEpargne' }, "Cobaye : le Critique vise l'Équipage, que ce voyage épargne."],
       [{ motif: 'critiqueEcartee', cause: 'vehiculeRoutier' }, t('cf.coqueSansCritique', { name: 'Cobaye' })],
-      [{ motif: 'critiqueEcartee', cause: 'impenetrable', localisation: 'tete' }, t('cf.critiqueImpenetrable', { name: 'Cobaye', loc: locationLabel('tete') })],
-      [{ motif: 'critiqueEcartee', cause: 'impenetrable', localisation: 'brasG', forme: 'quadrupede' }, t('cf.critiqueImpenetrable', { name: 'Cobaye', loc: locationLabel('brasG', 'quadrupede') })],
+      [{ motif: 'critiqueEcartee', cause: 'armure', localisation: 'tete' }, t('cf.critiqueIgnoreParLArmure', { name: 'Cobaye', loc: locationLabel('tete') })],
+      [{ motif: 'critiqueEcartee', cause: 'armure', localisation: 'brasG', forme: 'quadrupede' }, t('cf.critiqueIgnoreParLArmure', { name: 'Cobaye', loc: locationLabel('brasG', 'quadrupede') })],
     ],
     imparfaiteAbsorbee: [
       [{ motif: 'imparfaiteAbsorbee' }, t('cf.composanteAbsorbe', { name: 'Cobaye' })],
-      [{ motif: 'imparfaiteAbsorbee', par: { kind: 'talent', id: 'talent-du-banc' } }, `Cobaye : ${libelleDeLEntite({ kind: 'talent', id: 'talent-du-banc' })}, aucune Incantation Imparfaite sur le double réussi.`],
+      [{ motif: 'imparfaiteAbsorbee', par: { kind: 'talent', id: 'talent-du-banc' } }, `Cobaye : ${libelleDeLEntite({ kind: 'talent', id: 'talent-du-banc' })}, aucune Incantation Imparfaite.`],
     ],
+    etatEcarte: [[{ motif: 'etatEcarte', etat: 'en-flammes', localisation: 'corps' }, t('cf.etatEcarteParLArmure', { name: 'Cobaye', loc: locationLabel('corps'), etat: 'En flammes' })]],
     immuniteAuDomaine: [[{ motif: 'immuniteAuDomaine', sort: 'sort-du-banc' }, t('cf.immuniteAuDomaine', { name: 'Cobaye', spell: sort('sort-du-banc') })]],
     priereInterdite: [[{ motif: 'priereInterdite', sort: 'sort-du-banc' }, t('cf.priereInterdite', { name: 'Cobaye', spell: sort('sort-du-banc') })]],
+    sortDejoue: [[{ motif: 'sortDejoue', sort: 'sort-du-banc' }, `${sort('sort-du-banc')} échoue contre Cobaye.`]],
     sortResiste: [[{ motif: 'sortResiste', sort: 'sort-du-banc' }, `Cobaye résiste à ${sort('sort-du-banc')} (Test opposé).`]],
     sortSousLeNi: [[{ motif: 'sortSousLeNi', sort: 'sort-du-banc', dr: 3, ni: 4 }, `${sort('sort-du-banc')} n’atteint plus le NI sur Cobaye : DR 3 < NI 4 — le Sort ne l’affecte pas.`]],
     souffleSansType: [[{ motif: 'souffleSansType' }, 'Cobaye : Souffle sans Type.']],
@@ -1250,6 +1268,7 @@ describe('le journal rédige l’op, l’Effet, l’événement ou l’étape re
     invocationHorsRencontre: [[{ motif: 'invocationHorsRencontre' }, 'Cobaye : aucune rencontre où placer son invocation, sans effet.']],
     invocationSansCase: [[{ motif: 'invocationSansCase' }, 'Cobaye ne trouve aucune case libre pour son invocation.']],
     invocationSansRenfort: [[{ motif: 'invocationSansRenfort', invoque: 'Racketteur' }, 'Cobaye appelle : Racketteur. Personne ne vient.']],
+    surpriseDejouee: [[{ motif: 'surpriseDejouee', objet: fixtureText('Crâne du banc') }, 'Cobaye n’est pas pris par surprise : Crâne du banc donne l’alerte.']],
     sansPersonneADesigner: [[{ motif: 'sansPersonneADesigner' }, 'Cobaye : aucune personne à désigner, sans effet.']],
     cibleAcquiseAbsente: [[{ motif: 'cibleAcquiseAbsente' }, 'Cobaye : aucune Cible retenue pour son Trait psychologique acquis, sans effet.']],
     roleSansTitulaire: [[{ motif: 'roleSansTitulaire', role: 'role-du-banc' }, `Cobaye : aucun marin ne tient le rôle « ${refLabel('crewRoles', { id: 'role-du-banc' })} », sans effet.`]],
@@ -1568,6 +1587,12 @@ describe('C15 — l’hôte rédige chaque rapport de calcul ou de tirage, natur
       'Changement de cap (dérive bâbord) : Le navire pique.'],
     ['Problème de véhicule (EDOC 07 l.259-264)', { nature: 'problemeDeVehicule', vehicule: fixtureText('Coche') }, { category: 'problemesVehicule', id: 'accident' },
       `Problème de véhicule (Coche) : ${refLabel('problemesVehicule', { id: 'accident' })}.`],
+    ['ouvrage commandé (ADE II 04 l.83)', { nature: 'ouvrageAuTravail', etat: 'commande', nom: fixtureText('Brawn'), semaines: 8 }, { category: 'trappings', id: 'epee' },
+      `Brawn commande ${refLabel('trappings', { id: 'epee' })} : 8 semaines de travail.`],
+    ['ouvrage recommencé (ADE II 04 l.114-115)', { nature: 'ouvrageAuTravail', etat: 'recommence', nom: fixtureText('Brawn'), semaines: 8 }, { category: 'trappings', id: 'epee' },
+      `L’artisan recommence à ses frais ${refLabel('trappings', { id: 'epee' })} de Brawn : 8 semaines de travail.`],
+    ['ouvrage en retard (ADE II 04 l.111)', { nature: 'ouvrageAuTravail', etat: 'enRetard', nom: fixtureText('Brawn'), semaines: 2 }, { category: 'trappings', id: 'epee' },
+      `${refLabel('trappings', { id: 'epee' })} de Brawn demande encore 2 semaines de travail.`],
   ])('%s', (_cas, detail, cible, texte) => {
     expect(redigerLEntree(entreeDeDonnee(cible, detail))).toEqual(texte);
   });

@@ -312,7 +312,7 @@ individuel ET la bordée :
   propagation des États par le chemin GÉNÉRIQUE `onHit` (`fireTriggers`).
 - **Tir de zone (Indice)** (`MDG 12 l.466-472`) : **Bout portant** → 1 cible, **+Indice aux Dégâts** ; **Courte à
   Longue** → la cible + les **Indice cibles visibles les plus proches** ; **Extrême** → idem mais **−Indice aux
-  Dégâts**. La bande dérive de la portée (`rangeBandName`), le rayon des mètres→cases via `sceneMetresPerTile`.
+  Dégâts**. La bande dérive de la portée (`rangeBandName`), le rayon des mètres→cases via `echelleDe`.
   « Visibles » = Ligne de Vue dégagée depuis le TIREUR (`cibleDegagee`, fumée comprise). Le rayon se mesure depuis
   la cible : la définition d'AA (`AA 08 l.93` : « si elles ne se trouvent pas à plus de (Indice) mètres de
   distance ») prime sur la reprise de MDG (`MDG 12 l.471` : « Deux cibles ne peuvent pas se trouver à plus de
@@ -329,7 +329,7 @@ n'attraperait personne (dégénéré). On compose donc, sans inventer de règle 
 → Quand la cible primaire d'une munition à aire est un **NAVIRE** (`bodyShape:'vehicule'`), les cibles secondaires
 sont l'**ÉQUIPAGE EXPOSÉ de ce navire** (`exposedCrew(crewIds)`) — **jusqu'à Indice** marins pour Tir de zone, **tous**
 pour Explosion. PAS de cas spécial « navires au contact » : un autre navire n'est touché QUE si la règle métrique
-générique (cible = personnage, distance via `sceneMetresPerTile`) l'attrape. Les Dégâts (+Indice/−Indice par bande),
+générique (cible = personnage, distance via `echelleDe`) l'attrape. Les Dégâts (+Indice/−Indice par bande),
 `woundsFromHit` et la propagation des États (`onHit`) sont COMMUNS aux deux branches.
 
 **Voir aussi.** [Critiques de navire (Éclats)](#critiques-de-navire-éclats-voie-deau-en-flammes) ·

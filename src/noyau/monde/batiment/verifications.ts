@@ -5,14 +5,12 @@ import { t } from '../../../i18n';
 import { espaceLibre, type MilieuDesBatiments } from './espaceLibre';
 import { emprisesDuBati } from '../bati/angles';
 import type { Scene } from '../scene';
-import { convexesDe, entrePoints, type PlanDuBatiment, type Point } from './plan';
+import { convexesDe, passagesDuPlan, type PlanDuBatiment, type Point } from './plan';
 
 /** Le pas (m) des nœuds d'un parcours. */
 const MAILLE_M = 0.25;
 /** Le recul (m) d'un nœud devant un passage ou un bout de volée. */
 const RECUL_M = 0.6;
-/** L'écart (m) à la tête d'une volée où se tient le nœud de sa dernière marche : au bord même, l'arrondi le perd entre marche et plancher. */
-const DERNIERE_MARCHE_M = 0.05;
 /** Le pas (m) dont se mesure la place libre d'une pièce. */
 const PAS_DE_PLACE_M = 0.1;
 /** La part de la place libre d'une pièce sous laquelle un passage n'ouvre qu'un recoin. */
@@ -30,18 +28,8 @@ function parcoursDe(plan: PlanDuBatiment, pleins?: Pleins) {
   const pres = ({ x, y }: Point) => x > x0 && x < x1 && y > y0 && y < y1;
   const libre = espaceLibre([plan], { ouverte: () => true, obstacles: pleins?.filter((o) => o.contour.some(pres)), dehors: (p, y) => (Math.abs(y) < 1 && pres(p) ? 0 : null) });
 
-  const passages: { id: string; chaine: Point[]; cotes: number[] }[] = plan.volees.map(({ passage, troncons, bas, haut }) => {
-    const pied = troncons[0], tete = troncons[troncons.length - 1];
-    const hors = (a: Point, b: Point, recul = RECUL_M) => entrePoints(a, b, -recul / Math.hypot(b.x - a.x, b.y - a.y));
-    return { id: passage, cotes: [bas, ...troncons.map((t) => t.bas), haut, haut], chaine: [hors(pied.a, pied.b), ...troncons.map((t) => (t.marches ? t.a : entrePoints(t.a, t.b, 0.5))), hors(tete.b, tete.a, -DERNIERE_MARCHE_M), hors(tete.b, tete.a)] };
-  });
-  const departs: Point[] = [];
-  for (const { niveau, sol, parois } of plan.planchers) for (const { nature, a, b, baies } of parois) for (const o of baies) {
-    const l = Math.hypot(b.x - a.x, b.y - a.y), m = entrePoints(a, b, (o.debut + o.fin) / 2 / l), n = { x: -(b.y - a.y) / l * RECUL_M, y: (b.x - a.x) / l * RECUL_M };
-    const cotes = [{ x: m.x + n.x, y: m.y + n.y }, { x: m.x - n.x, y: m.y - n.y }];
-    if (nature !== 'gardeCorps') passages.push({ id: o.passage, cotes: [sol, sol], chaine: cotes });
-    if (nature === 'facade' && niveau === 0) departs.push(...cotes.filter((p) => !libre.pieceA(p, 0)));
-  }
+  const passages = passagesDuPlan(plan, RECUL_M);
+  const departs = passages.flatMap(({ baie, chaine }) => baie?.paroi === 'facade' && baie.niveau === 0 ? chaine.filter((p) => !libre.pieceA(p, 0)) : []);
   return { libre, passages, departs };
 }
 
