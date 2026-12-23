@@ -1461,6 +1461,7 @@ export const fr = {
   'ecran.editeur.batiment.element.identifier': 'Identifier « {id} » du bâtiment « {batiment} »',
   'bati.signalement.piece': '« {piece} » ({id})',
   'bati.signalement.piece-isolee': 'La pièce « {piece} » ({id}) ne s’atteint pas depuis la rue.',
+  'bati.signalement.arrivee-bouchee': 'On ne quitte pas la dernière marche de l’escalier « {passage} » : un mur la serre.',
   'bati.signalement.escalier-bouche': 'L’escalier « {passage} » n’a pas la place d’être pris, ni au pied ni à l’arrivée.',
   'bati.signalement.passage-encombre': 'Un meuble, une porte ouverte, un conduit ou une maison voisine gêne le passage « {passage} ».',
   'bati.signalement.volee-devant-porte': 'L’escalier ou l’échelle « {volee} » gêne le passage « {passage} » : écartez l’un de l’autre.',

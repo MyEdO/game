@@ -25,6 +25,19 @@ function parement(a: AtelierDeBati, p: Point, q: Point, hauteur: number) {
   return l;
 }
 
+/** Les deux rives du fleuve, maçonnées sous le sol de la ville d'une section à l'autre, sous leur margelle. */
+function rivesMaconnees(a: AtelierDeBati, fleuve: NonNullable<Scene['fleuve']>) {
+  const sol = -0.03;
+  fleuve.slice(1).forEach((est, i) => {
+    const ouest = fleuve[i];
+    a.rattacher(`fleuve-${i}`, null, 'masse');
+    for (const [p, q] of [[{ x: est.x, y: est.nord }, { x: ouest.x, y: ouest.nord }], [{ x: ouest.x, y: ouest.sud }, { x: est.x, y: est.sud }]]) {
+      const l = parement(a, p, q, sol);
+      a.box(l / 2, sol - 0.15, 0.13, l, 0.3, 0.44, 'stone', 0xbdb3a3, 2);
+    }
+  });
+}
+
 function fondations(a: AtelierDeBati, tour: Emprise3) {
   const contour = tour.anneau.map(([x, y]) => ({ x, y }));
   if (tour.sens < 0) contour.reverse();
@@ -193,5 +206,6 @@ export function poserOuvragesFluviaux(atelier: AtelierDeBati, scene: Scene, rond
     sols.push(platelage(atelier, ponton, ponton.hauteurM ?? 0));
   }
   for (const quai of scene.quais ?? []) sols.push({ contour: quaiDePierre(atelier, quai), hauteur: 0 });
+  if (scene.fleuve) rivesMaconnees(atelier, scene.fleuve);
   return { solsFluviaux: sols, courtines: poserArchesFluviales(atelier, ronde) };
 }

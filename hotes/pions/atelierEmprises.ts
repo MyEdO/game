@@ -88,11 +88,14 @@ interface OptionsAtelier {
   voir3d(etat: Etat): void;
 }
 
+const optionsDeModele = (modeles: Readonly<Record<string, string>>) =>
+  Object.entries(modeles).map(([id, nom]) => `<option value="${id}">${esc(nom)}</option>`).join('');
+
 type Point = PointTrace;
 type Sommet = Point & { t: number };
 type Outil = 'choisir' | 'murs' | 'rectangle' | 'pignon' | 'croupes' | 'pans' | 'tourelle' | 'vis' | 'caler' | 'porte' | 'portail' | 'fenetre' | 'enseigne' | 'retrait' | 'facade' | 'decaler' | OutilDInterieur;
 type Ajout = NonNullable<Emprise['ajouts']>[number];
-type Ouverture = Extract<Ajout, { type: 'porteCintree' | 'portail' | 'fenetre' }>;
+type Ouverture = Extract<Ajout, { type: 'porteDeFacade' | 'portail' | 'fenetre' }>;
 type Enseigne = Extract<Ajout, { type: 'enseignePeinte' | 'enseigneSuspendue' }>;
 type Habillage = Ouverture | Enseigne | Extract<Ajout, { type: 'volet' }>;
 type Maison = Extract<Emprise['batisseur'], { type: 'maisonMarchande' }>;
@@ -173,7 +176,7 @@ const consignes: Record<Outil, string> = {
   tourelle: 'Cliquez sur le centre de la tourelle, puis sur son bord pour définir le rayon.',
   vis: 'Cliquez sur le mur du palier, puis sur le plan pour orienter le départ de la vis.',
   caler: 'Faites glisser le fond pour le caler. Réglez son échelle dans le volet.',
-  porte: 'Réglez les dimensions puis cliquez sur le mur au centre de la porte cintrée.',
+  porte: 'Choisissez le modèle et les dimensions, puis cliquez sur le mur au centre de la porte.',
   portail: 'Réglez les dimensions puis cliquez sur le mur au centre du portail.',
   fenetre: 'Choisissez le niveau et cliquez sur le mur au centre de la fenêtre.',
   enseigne: 'Choisissez le niveau et cliquez sur le mur au point de fixation de l’enseigne.',
@@ -203,8 +206,8 @@ function planTourelle({ x, y }: Point, rayon: number, coiffe: TourelleDeToit['co
 
 export function monterAtelierEmprises(racine: HTMLElement, options: OptionsAtelier): void {
   const {
-    axeDuPortail, batimentsDeLEmpriseRenommee, batimentsSansLEmprise, completerParallelogramme, creerEmprise, fichierEnseigneSchema, guiderPoint, hauteurAuxNiveaux, lireEmprises, modifierContour, modifierTourelle,
-    segmentsDeToit, toitAutomatique, tracerPans, tracerToit, trajetDeVis, verifierLargeurDesPortes,
+    axeDuPortail, batimentsDeLEmpriseRenommee, batimentsSansLEmprise, completerParallelogramme, creerEmprise, encombrementDePorte, fichierEnseigneSchema, guiderPoint, hauteurAuxNiveaux, lireEmprises, modifierContour, modifierTourelle,
+    MODELES_DE_PORTAIL, MODELES_DE_PORTE, segmentsDeToit, toitAutomatique, tracerPans, tracerToit, trajetDeVis, verifierLargeurDesPortes,
   } = options.trace;
   const { repere, fond } = options;
   const { fortifications } = fond;
@@ -259,13 +262,15 @@ export function monterAtelierEmprises(racine: HTMLElement, options: OptionsAteli
         <details data-valeurs open><summary>Valeurs</summary><fieldset class="ae-formulaire" data-formulaire><div data-formulaire-valeurs></div><ol class="ae-ajouts" data-ajouts></ol><div data-formulaire-ajout></div></fieldset></details>
         <details data-identite><summary>Façades</summary>
           <div class="ae-acces" data-acces-facade hidden>
-            ${outil('porte', 'Porte cintrée')}
+            ${outil('porte', 'Porte')}
             <div class="ae-dimensions" data-options-porte hidden>
-              <label>Largeur (m)<input data-largeur-porte type="number" step="any" min="0.01" value="1.56" required></label>
-              <label>Hauteur totale (m)<input data-hauteur-porte type="number" step="any" min="0.01" value="2.53" required></label>
+              <label class="ae-modele">Modèle<select data-modele-porte>${optionsDeModele(MODELES_DE_PORTE)}</select></label>
+              <label>Largeur (m)<input data-largeur-porte type="number" step="any" min="0.01" value="1.3" required></label>
+              <label>Hauteur totale (m)<input data-hauteur-porte type="number" step="any" min="0.01" value="2.2" required></label>
             </div>
             ${outil('portail', 'Portail à deux vantaux')}
             <div class="ae-dimensions" data-options-portail hidden>
+              <label class="ae-modele">Modèle<select data-modele-portail>${optionsDeModele(MODELES_DE_PORTAIL)}</select></label>
               <label>Largeur (m)<input data-largeur-portail type="number" step="any" min="0.01" value="2.6" required></label>
               <label>Hauteur (m)<input data-hauteur-portail type="number" step="any" min="0.01" value="2.8" required></label>
               <label>Treuil<input type="checkbox" data-treuil></label>
@@ -416,6 +421,7 @@ export function monterAtelierEmprises(racine: HTMLElement, options: OptionsAteli
   const hauteurCour = entree('hauteur-cour'), teinteCour = entree('teinte-cour');
   const pavesRue = entree('paves-rue'), pavesCour = entree('paves-cour');
   const niveau = chercher<HTMLSelectElement>('[data-niveau]'), facade = chercher<HTMLSelectElement>('[data-facade]');
+  const modelePorte = chercher<HTMLSelectElement>('[data-modele-porte]'), modelePortail = chercher<HTMLSelectElement>('[data-modele-portail]');
   const typeEnseigne = chercher<HTMLSelectElement>('[data-type-enseigne]'), montageEnseigne = chercher<HTMLSelectElement>('[data-montage-enseigne]');
   const enseignes = chercher<HTMLSelectElement>('[data-enseignes]');
   const imageEnseigne = entree('image-enseigne'), miniature = chercher('[data-miniature-enseigne]'), etatEnseigne = chercher('[data-etat-enseigne]');
@@ -629,10 +635,10 @@ export function monterAtelierEmprises(racine: HTMLElement, options: OptionsAteli
     });
     return [position(x - demi), position(x + demi)];
   }
-  const estOuverture = (a: Ajout): a is Ouverture => a.type === 'porteCintree' || a.type === 'portail' || a.type === 'fenetre';
+  const estOuverture = (a: Ajout): a is Ouverture => a.type === 'porteDeFacade' || a.type === 'portail' || a.type === 'fenetre';
   const estEnseigne = (a: Ajout): a is Enseigne => a.type === 'enseignePeinte' || a.type === 'enseigneSuspendue';
   const estHabillage = (a: Ajout): a is Habillage => estOuverture(a) || estEnseigne(a) || a.type === 'volet';
-  const demiOuverture = (a: Ouverture) => a.type === 'portail' ? a.largeur / 2 : a.type === 'fenetre' ? a.w / 2 : a.r;
+  const demiOuverture = (a: Ouverture) => (a.type === 'fenetre' ? a.w : a.largeur) / 2;
   const niveauDe = (a: Habillage, maison: Maison) =>
     'y' in a ? Math.max(0, Math.min(maison.floors - 1, Math.floor(a.y / maison.story))) : 0;
   const auNiveau = (a: Ajout, maison: Maison): a is Ouverture & { cote: number } =>
@@ -649,7 +655,7 @@ export function monterAtelierEmprises(racine: HTMLElement, options: OptionsAteli
         : { bas: traverse - 0.08, haut, demi: 0.0625, decalage: -0.032 };
     }
     if (a.type === 'portail') return { bas: 0, haut: a.hauteur + 0.243, demi: a.largeur / 2 + 0.29 };
-    if (a.type === 'porteCintree') return { bas: 0, haut: a.naissance + a.r + 0.36, demi: a.r + 0.32 };
+    if (a.type === 'porteDeFacade') return { bas: 0, ...encombrementDePorte(a) };
     if (a.type === 'volet') return { bas: a.y - a.h / 2, haut: a.y + a.h / 2, demi: a.w / 2 };
     const volet = a.volets ? 0.067 + Math.min(a.w / 2 + 0.05, 0.65) : 0;
     return { bas: a.y - a.h / 2 - 0.2275, haut: a.y + a.h / 2 + 0.105, demi: a.w / 2 + Math.max(0.2175, volet) };
@@ -660,7 +666,7 @@ export function monterAtelierEmprises(racine: HTMLElement, options: OptionsAteli
       : e.devantsLibres?.etroite.includes(cote) ? 'devanture étroite'
       : e.devantsLibres?.baie.includes(cote) ? e.sansAuvent?.includes(cote) ? 'baie sans auvent' : 'baie avec auvent'
       : 'façade normale';
-    const suspendue = ajouts.some((a) => a.type === 'porteCintree' || a.type === 'portail');
+    const suspendue = ajouts.some((a) => a.type === 'porteDeFacade' || a.type === 'portail');
     const info = 'Mur ' + (cote + 1) + ' · ' + actuel + (suspendue ? ' · devanture désactivée par l’accès. ' : '. ');
     const aveugle = facade.value === 'aveugle', devanture = facade.value === 'devanture';
     if (aveugle && ajouts.length) return { info, erreur: 'Retirez les ajouts de ce mur avant de le rendre aveugle.' };
@@ -769,10 +775,10 @@ export function monterAtelierEmprises(racine: HTMLElement, options: OptionsAteli
       if (!segment) return { erreur: 'Cliquez plus près d’une ouverture de ce niveau.' };
       const suite: Emprise = { ...e, ajouts: ajouts.filter((_, i) => i !== index) };
       const retire = ajouts[index];
-      if ((retire.type === 'porteCintree' || retire.type === 'portail') && retire.cote !== undefined
+      if ((retire.type === 'porteDeFacade' || retire.type === 'portail') && retire.cote !== undefined
           && (e.devantsLibres?.etroite.includes(retire.cote) || e.devantsLibres?.baie.includes(retire.cote))
           && suite.ajouts?.some((p) => p.cote === retire.cote && p.type === 'fenetre')
-          && !suite.ajouts.some((p) => p.cote === retire.cote && (p.type === 'porteCintree' || p.type === 'portail')))
+          && !suite.ajouts.some((p) => p.cote === retire.cote && (p.type === 'porteDeFacade' || p.type === 'portail')))
         return { segment, erreur: 'Passez ce mur en façade normale pour éviter de réactiver la devanture sur une fenêtre.' };
       if (!suite.ajouts?.length) delete suite.ajouts;
       return { segment, suite };
@@ -825,11 +831,11 @@ export function monterAtelierEmprises(racine: HTMLElement, options: OptionsAteli
       if (!largeur.validity.valid || !hauteur.validity.valid)
         return { erreur: 'Indiquez une largeur et une hauteur positives.' };
       if (acces === 'porte') {
-        const r = largeur.valueAsNumber / 2, naissance = Number((hauteur.valueAsNumber - r).toPrecision(15));
-        if (naissance <= 0) return { erreur: 'La hauteur totale de la porte doit dépasser la moitié de sa largeur.' };
-        ajout = { type: 'porteCintree', cote, x, z: 0.1, r, naissance, couleur: maison.pierre, teinte };
+        const modele = modelePorte.value as Extract<Ajout, { type: 'porteDeFacade' }>['modele'];
+        if (modele === 'cintree' && hauteur.valueAsNumber <= largeur.valueAsNumber / 2) return { erreur: 'La hauteur totale de la porte doit dépasser la moitié de sa largeur.' };
+        ajout = { type: 'porteDeFacade', modele, cote, x, z: 0.1, largeur: largeur.valueAsNumber, hauteur: hauteur.valueAsNumber, couleur: maison.pierre, teinte };
       } else {
-        ajout = { type: 'portail', cote, x, largeur: largeur.valueAsNumber, hauteur: hauteur.valueAsNumber, treuil: entree('treuil').checked, teinte };
+        ajout = { type: 'portail', cote, x, largeur: largeur.valueAsNumber, hauteur: hauteur.valueAsNumber, treuil: entree('treuil').checked, teinte, modele: modelePortail.value as Extract<Ajout, { type: 'portail' }>['modele'] };
       }
     }
     const { bas, haut, demi, decalage = 0 } = encombrement(ajout);
@@ -845,9 +851,9 @@ export function monterAtelierEmprises(racine: HTMLElement, options: OptionsAteli
       if (bas < etage * maison.story || haut > plafond) return { segment, erreur: 'La fenêtre et son appui doivent tenir dans le niveau.' };
       if (Math.abs(x) + demi > longueur / 2) return { segment, erreur: 'La fenêtre, ses volets ou son appui dépassent le mur.' };
       if ((e.devantsLibres?.etroite.includes(cote) || e.devantsLibres?.baie.includes(cote))
-          && !surMur.some((p) => p.type === 'porteCintree' || p.type === 'portail'))
+          && !surMur.some((p) => p.type === 'porteDeFacade' || p.type === 'portail'))
         return { segment, erreur: 'Passez d’abord ce mur en façade normale.' };
-    } else if (ajout.type === 'porteCintree' && haut > (maison.floors === 1 ? maison.h : maison.story))
+    } else if (ajout.type === 'porteDeFacade' && haut > (maison.floors === 1 ? maison.h : maison.story))
       return { segment, erreur: 'La porte et son encadrement doivent tenir sous le plafond du rez-de-chaussée.' };
     else if (Math.abs(x) + demi > longueur / 2 || haut > maison.h)
       return { segment, erreur: 'Le cadre de l’accès dépasse le bord ou le haut du mur.' };
