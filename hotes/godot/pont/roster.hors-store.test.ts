@@ -260,7 +260,7 @@ describe('un héros du groupe rouvert dans la création (#6079)', () => {
       s = suiteDe(appel('creation', { creation: null }));
     }
     appel('lancer', { lancer: campagneDeTest.id });
-    suiteDe(appel('jouer', { type: 'ecrireLHistorique', args: [id, { motivation: 'Celle du pré-tiré' }] }));
+    suiteDe(appel('jouer', { type: 'ecrireLHistorique', args: [id, { motivation: 'sigmar' }] }));
     expect(entreesDuRoster(), 'le pré-tiré persisté en partie n’écrit pas l’entrée de l’édité').toEqual(ecrites);
   });
 
