@@ -9,6 +9,8 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { ouvrirLeLancement, rouvrirLaSauvegarde, type PartieAuGroupe } from '../hote/partie';
 import { auSiege } from '../hote/geste.testkit';
+import { choisirSansJoueur, jouerLesGestesAttendus } from '../hote/rencontre';
+import { affaireEnAttente } from '../hote/tour';
 import { bibliothequeDeLHote, remplacerLaBibliotheque } from '../hote/catalogue';
 import { BIBLIOTHEQUE } from '../data/_racines-vivantes.generated';
 import { GUILDE, LIGUE, LIVRE_DES_FACTIONS } from '../engine/factionsDeTest.testkit';
@@ -21,7 +23,7 @@ import { currentSeason } from '../engine/travelStages';
 import { MINUTES_PER_DAY } from '../engine/clock';
 import { lancementDuProjet } from './lancementDeScenario';
 import { emptyNarratif } from './monde/campaignNarratif';
-import { lireSave, snapshotSave } from './persistance/save';
+import { lireSave, refusDeSauvegarde, snapshotSave } from './persistance/save';
 import { draineCascade } from './cascade.testkit';
 import { compagnieParId, effectifDeLaCompagnie, membresDebout } from './compagnies';
 import { heros } from './herosDeRencontre.testkit';
@@ -199,7 +201,7 @@ describe('la garde d’un lieu (MyEdO/game#7672)', () => {
     }
   });
 
-  it('contre un joueur, une grande garde se résout en Puissance ; ses héros vaincus vivent', () => {
+  it('contre un joueur sans armée, une grande garde se résout en Puissance ; ses héros vaincus vivent', () => {
     const o = partie({ [A]: garnison(200) }, RESUMEES, [heros('meneur', 40, [])]);
     try {
       const groupe = o.partie.etat().compagnieDuGroupe;
@@ -210,6 +212,50 @@ describe('la garde d’un lieu (MyEdO/game#7672)', () => {
       expect(o.partie.etat().tourDeCampagne!.rencontres).toEqual([]);
       expect(effectifDeLaCompagnie(o.partie.etat(), groupe).map((h) => !!h.dead)).toEqual([false]);
       expect(tenantEn(o, A)).toEqual({ faction: { id: GUILDE } });
+    } finally {
+      o.partie.fermer();
+    }
+  });
+
+  it('avec une armée, le groupe joue sa bataille : ses Scènes contre la troupe adverse, puis l’issue, les pertes et le tour', () => {
+    const posee = partie({ [A]: garnison(20) }, RESUMEES, [heros('meneur', 40, []), heros('second', 40, [])]);
+    const groupe = posee.partie.etat().compagnieDuGroupe;
+    const l = poserSous(posee, 'Ligue', noms(14, 'l'), A, LIGUE, undefined);
+    jouerLesOps(posee, { op: 'changerDeFaction', compagnie: { id: groupe }, faction: { id: LIGUE } } as never);
+    const save = snapshotSave(posee.partie.etat(), '2026-12-23T00:00:00.000Z');
+    posee.partie.fermer();
+    const o = rouvrirLaSauvegarde(save, RESUMEES, () => {}, 0, { cadence: 'auto', desFixes: false });
+    try {
+      const s = () => o.partie.etat();
+      const recus = [auSiege(o, 'ouvrirLeLieu')];
+      const scene = s().scene!.id;
+      for (const id of [groupe, l]) recus.push(auSiege(o, 'ordonner', [id, { verbe: 'tenir' }]));
+      recus.push(auSiege(o, 'resoudreLeTour'));
+      const ouverte = jouerLesGestesAttendus(o, recus, {}, () => null);
+      expect(ouverte, 'la bataille tient la main').toEqual({ fenetre: 'batailleDeMasse' });
+      expect([s().tourDeCampagne!.rencontres.length, affaireEnAttente(s()), refusDeSauvegarde(s(), 0)]).toEqual([1, undefined, 'combat']);
+      const quitter = auSiege(o, 'fenetreFermer', ['batailleDeMasse']);
+      expect(s().massBattle, 'elle ne se quitte qu’à son issue').not.toBeNull();
+      expect(s().scene!.encounters.map((e) => [e.id, e.members?.length]), 'autant de soldats que de héros').toEqual([[expect.any(String), 2]]);
+      const [melee] = s().massBattle!.situation.filter((id) => s().massBattle!.sceneEncounters![id as never]);
+      const vus: (readonly unknown[])[] = [];
+      jouerLesGestesAttendus(o, [quitter], {
+        choisir: (f, e) => {
+          const mb = e.massBattle;
+          if (f.cle !== 'batailleDeMasse' || mb!.phase === 'over' || mb!.resolvedScenes.length) return choisirSansJoueur(f, e);
+          return { type: 'fenetreChoisir', args: ['batailleDeMasse', 'scene', melee] } as never;
+        },
+      }, (e) => {
+        if (e.battle) vus[0] = e.battle.combatants.map((c) => c.kind).sort();
+        if (e.massBattle?.resolvedScenes.length) vus[1] = [...e.massBattle.resolvedScenes, e.scene!.id === scene];
+        return null;
+      });
+      expect(vus, 'le groupe s’y est battu contre la troupe, puis la bataille a repris').toEqual([['ennemi', 'ennemi', 'heros', 'heros'], [melee, false]]);
+      expect([s().massBattle, s().scene!.id, s().screen, s().tourDeCampagne!.rencontres], 'le tour a repris, le groupe à sa scène').toEqual([null, scene, 'campaign', []]);
+      expect(faits(o, 'issue')).toHaveLength(1);
+      const perdus = faits(o, 'pertes').reduce((n, f) => n + f.hommes, 0);
+      expect(perdus, 'la bataille a coûté des hommes').toBeGreaterThan(0);
+      expect(auLieu(o, A) + o.partie.etat().compagnies.filter((c) => c.id === l).flatMap((c) => c.reserve).filter((m) => !m.heros.dead).length, 'et eux seuls').toBe(20 + 14 - perdus);
     } finally {
       o.partie.fermer();
     }

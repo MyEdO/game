@@ -2688,6 +2688,7 @@ export const fr = {
   'refus.jetFerme.rienARepartir': 'Aucun achat à répartir.',
   'refus.jetFerme.choixAReprendre': 'Un choix posé n’est plus ouvert : reprenez-le.',
   'refus.jetFerme.preparationDeBataille': 'La bataille se prépare pendant l’interlude.',
+  'refus.jetFerme.batailleEnCours': 'La bataille n’est pas finie.',
   'refus.jetFerme.batailleTerminee': 'La bataille est terminée.',
   'refus.jetFerme.testSpectaculaireDu': 'Le Test spectaculaire de Puissance du Round reste à jouer.',
   'refus.jetFerme.horsSiege': 'Action refusée : elle ne revient pas au joueur qui l’a demandée.',

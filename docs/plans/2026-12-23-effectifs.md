@@ -63,7 +63,7 @@ DSLF 100 (gangs). Atlas : `docs/raw/4e/combat.md` § combat de masse.
 - **IA** : les forces mobiles et les gardes se lisent à part. `chasser`, `defendre` et `replier` ne voient que les
   premières ; `conquerir` pèse les deux ; un lieu dont la garde se bat avec elle et passe son `rapportMin` sort de sa route.
 - **Échelle, avant le réglage `rencontres`** : une rencontre où un camp a des hommes en nombre se résout en Puissance, sous
-  `jouees` comme sous `resumees`. Quand un joueur y prend part et qu'aucun camp ne passe douze hommes, la garde s'engage en
+  `jouees` comme sous `resumees`, la bataille jouée par le groupe quand il en est. Quand un joueur y prend part et qu'aucun camp ne passe douze hommes, la garde s'engage en
   fiches et se rejoue au plateau ; les survivants se recomptent. Entre camps de l'IA, toujours en Puissance. Un personnage
   que tient un joueur n'en meurt pas.
 - **Siège** : à un lieu clos, jusqu'à cinq Rounds, les machines de guerre ajoutées à la Puissance (ADE II 08 l.304), chaque
@@ -92,7 +92,11 @@ DSLF 100 (gangs). Atlas : `docs/raw/4e/combat.md` § combat de masse.
    quartier à l'autre, milice appelée au Guet (`affecterDesHommes`), un homme du Guet par ville et par tour porté où l'on sévit
    (`redeployerLesGuets`), défenses vaincues des sites de Lustrie. Données : un homme du Guet pour cent cinquante habitants
    environ à Chroniques, les quartiers et les villes du duché d'Ubersreik, les places des trois Vakts de Skeggi.
-3. **Grande bataille du groupe** : `amorcerLaBataille` sur les nombres, avec ses Scènes cinématiques et ses héros.
+3. **Grande bataille du groupe** : une rencontre en Puissance où le groupe, tenu par un joueur, prend part s'ouvre au monde en
+   bataille de masse (`ouvrirLaBataille`, `amorcerLaBataille`), aux Rounds de la rencontre (un, cinq à un siège) ; ses Scènes de
+   combat opposent autant de soldats adverses que de héros debout, sur le plateau de la rencontre (`ActivityDef.contreLaTroupe`) ;
+   elle ne se quitte ni ne se sauvegarde avant son issue, qui rend le groupe à sa scène, les pertes et le tour (clôture
+   `suivreLaBataille`). Un camp allié sans Puissance se résout sans elle. Le duel contre le chef adverse attend le chef de poste.
 4. **Entretien et chefs** : ADE II 08 l.55-56 (#5349), impayé, la garde part (#6075) ; remplacement payé, borné par la population ;
    chef de poste, vacance et nomination.
 5. **Établissements et Entreprises** : marques à compte migrées, Consciences par rangée, `indisponible jusqu'à`, manque au

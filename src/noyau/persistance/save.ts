@@ -913,15 +913,15 @@ export function chargerLaSave(lue: SaveGame, cat: Catalogue = catalogueDuProcess
  *  du groupe dans une autre scène de la partie en cours. */
 export const estUnPointDeReprise = (e: Evenement): boolean => e.type === 'emis' && e.evt === EVT.ARRIVEE_EN_SCENE && !e.payload.neuve;
 
-/** Pourquoi une save ne s'écrit pas : en combat ou pendant une série d'attaques subies (`serieSubie`) — l'état
+/** Pourquoi une save ne s'écrit pas : en combat, pendant une bataille de masse ou pendant une série d'attaques subies (`serieSubie`) — l'état
  *  tactique suspendu n'est pas un point de reprise sûr —, le groupe anéanti hors combat (`partyWiped`, que la save ne
  *  porte pas), ou demandée par un autre siège que celui de l'hôte (0,
  *  `NetState`), chez qui la save vit. */
 export type RefusDeSauvegarde = 'combat' | 'aneanti' | 'invite';
 
 /** La raison de ne pas écrire la save de `etat` à la demande du siège `siege`, `null` si elle s'écrit. */
-export function refusDeSauvegarde(etat: Pick<EtatDeJeu, 'battle' | 'serieSubie' | 'partyWiped'>, siege: number): RefusDeSauvegarde | null {
-  if (rencontreEngagee(etat)) return 'combat';
+export function refusDeSauvegarde(etat: Pick<EtatDeJeu, 'battle' | 'massBattle' | 'serieSubie' | 'partyWiped'>, siege: number): RefusDeSauvegarde | null {
+  if (rencontreEngagee(etat) || etat.massBattle) return 'combat';
   if (etat.partyWiped) return 'aneanti';
   return siege === 0 ? null : 'invite';
 }
@@ -929,6 +929,6 @@ export function refusDeSauvegarde(etat: Pick<EtatDeJeu, 'battle' | 'serieSubie' 
 /** Si le point de reprise de `etat` se garde pour le siège `siege` : la partie d'une campagne lancée
  *  (`CampaignDoc.projet`), jamais celle d'un scénario de test ni d'un essai, et que rien ne refuse d'écrire
  *  (`refusDeSauvegarde`). */
-export function pointDeRepriseAGarder(etat: Pick<EtatDeJeu, 'battle' | 'serieSubie' | 'partyWiped' | 'campaignDoc'>, siege: number): boolean {
+export function pointDeRepriseAGarder(etat: Pick<EtatDeJeu, 'battle' | 'massBattle' | 'serieSubie' | 'partyWiped' | 'campaignDoc'>, siege: number): boolean {
   return etat.campaignDoc?.projet != null && refusDeSauvegarde(etat, siege) === null;
 }
