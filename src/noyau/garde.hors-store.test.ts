@@ -15,6 +15,7 @@ import { GUILDE, LIGUE, LIVRE_DES_FACTIONS } from '../engine/factionsDeTest.test
 import { tenantDe } from '../engine/factions';
 import { poserLObservateurDesJets } from '../engine/tests';
 import { nombreDHommes } from '../engine/effectifs';
+import { tableTotale } from '../lib/tableTotale';
 import type { EffectifDuLieu } from '../data/schemas/grammaire/effectif';
 import { currentSeason } from '../engine/travelStages';
 import { MINUTES_PER_DAY } from '../engine/clock';
@@ -225,7 +226,7 @@ describe('la garde d’un lieu (MyEdO/game#7672)', () => {
   it('l’IA ne marche pas sur un lieu dont la garde la surpasse sous le rapport de son profil', () => {
     const prudents = { ...RESUMEES, profilsDeCompagnie: { ...RESUMEES.profilsDeCompagnie, conquerants: { ...CONQUERANTS, ordres: { ...CONQUERANTS.ordres!, rapportMin: 0.5 } } } };
     for (const [n, but] of [[200, null], [0, D]] as const) {
-      const o = partie(n ? Object.fromEntries([A, B, LIEUX[2], D].map((l) => [l, garnison(n)])) : {}, prudents as never, [], [], { [E]: LIGUE });
+      const o = partie(n ? tableTotale([A, B, LIEUX[2], D], () => garnison(n)) : {}, prudents as never, [], [], { [E]: LIGUE });
       try {
         const l = poser(o, 'Ligue', 'l0', E, LIGUE);
         tour(o);
