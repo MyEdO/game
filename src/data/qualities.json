@@ -621,9 +621,6 @@
                       "id": "empetre"
                     },
                     "value": 1,
-                    "unlessCondition": {
-                      "id": "empetre"
-                    },
                     "escapeStrength": {
                       "charOf": "force"
                     }
@@ -658,37 +655,7 @@
           "book": "core-rulebook-5e",
           "page": 304,
           "note": "CRB 086 l.236-238 ; LDB 62 l.256-258"
-        },
-        "effects": [
-          {
-            "trigger": "onHit",
-            "on": "victime",
-            "flow": {
-              "kind": "sequence",
-              "etapes": [
-                {
-                  "kind": "effet",
-                  "effet": {
-                    "type": "ops",
-                    "on": "target",
-                    "ops": [
-                      {
-                        "op": "condition",
-                        "id": {
-                          "id": "empetre"
-                        },
-                        "value": 1,
-                        "escapeStrength": {
-                          "charOf": "force"
-                        }
-                      }
-                    ]
-                  }
-                }
-              ]
-            }
-          }
-        ]
+        }
       }
     ]
   },
@@ -732,9 +699,6 @@
                       "id": "empetre"
                     },
                     "value": 1,
-                    "unlessCondition": {
-                      "id": "empetre"
-                    },
                     "escapeStrength": "$indice"
                   }
                 ]
@@ -767,35 +731,7 @@
           "book": "core-rulebook-5e",
           "page": 304,
           "note": "CRB 086 l.236-238 ; LDB 62 l.256-258"
-        },
-        "effects": [
-          {
-            "trigger": "onHit",
-            "on": "victime",
-            "flow": {
-              "kind": "sequence",
-              "etapes": [
-                {
-                  "kind": "effet",
-                  "effet": {
-                    "type": "ops",
-                    "on": "target",
-                    "ops": [
-                      {
-                        "op": "condition",
-                        "id": {
-                          "id": "empetre"
-                        },
-                        "value": 1,
-                        "escapeStrength": "$indice"
-                      }
-                    ]
-                  }
-                }
-              ]
-            }
-          }
-        ]
+        }
       }
     ]
   },
@@ -829,9 +765,6 @@
                       "id": "empetre"
                     },
                     "value": 1,
-                    "unlessCondition": {
-                      "id": "empetre"
-                    },
                     "escapeThreshold": 3,
                     "entangleOnFail": true
                   }
@@ -873,9 +806,6 @@
                       "id": "empetre"
                     },
                     "value": 1,
-                    "unlessCondition": {
-                      "id": "empetre"
-                    },
                     "escapeThreshold": 3,
                     "entangleOnFail": true,
                     "struggleDamage": 1

@@ -112,6 +112,10 @@ describe.each(COEURS)('un profil imprimé compte déjà ses Talents, au cœur %s
       }
     });
 
+    it('un individu nommé joue l’imprimé même tiré au sort (LDB 77 l.85)', () => {
+      expect(joue(naitre(profil({ named: true }), { randomChars: true }, 'tire-0'), cat)).toEqual(joue(naitre(profil()), cat));
+    });
+
     it('le tirage se lit sur l’imprimé, sous le seuil de 5 au stocké', () => {
       const char = { M: 5, B: 16, ...IMPRIME, force: 12 };
       expect(joue(naitre(profil({ char }), { randomChars: true }, 'tire-0'), cat).profil).toEqual(randomizeChars({ ...LU, force: 12 } as Characteristics, 'tire-0'));
