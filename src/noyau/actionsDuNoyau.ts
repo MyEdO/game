@@ -132,6 +132,8 @@ export interface VerbesDeLaBarre {
   quitterLeCombat: () => void;
   /** Se relever d'À Terre (LDB 16 l.37) : consomme le Mouvement (pas l'Action) ; impossible à 0 PB (LDB 18 l.15). */
   seRelever: () => void;
+  /** L'actif se met À Terre au bord du passage où il ne tient pas debout. LSS 38 l.15, l.25 */
+  seMettreATerre: () => void;
   /** Battement `foeId` (`startBattement`) ; absent, l'adversaire se choisit parmi les éligibles (`battementFoes`).
    *  LDB 10 l.103 ; AA 13 l.17 */
   faireUnBattement: (foeId?: IdDeCombattant) => void;

@@ -13,6 +13,7 @@ import { z } from 'zod';
 import { nommerChamps } from '../grammaire/meta';
 import { document } from '../grammaire/document';
 import { degatsDeChuteSchema } from '../grammaire/chute';
+import { passageSchema } from '../grammaire/passage';
 import {
   difficultySchema,
   enumNomme,
@@ -159,6 +160,8 @@ const doc = document(
     soinAuRepos: z.literal(true).optional(),
     /** LDB 09 l.562-564 ; CRB 030 l.25, l.27 */
     fourrage: z.record(methodeDeFourrageSchema, quantiteDuTestSchema).optional(),
+    /** LSS 38 l.13-27 */
+    passage: passageSchema.optional(),
   },
   {
     rangees: { label: 'Valeurs chiffrées', hint: 'Les rangées que le livre chiffre, lues par le moteur' },
@@ -184,6 +187,7 @@ const doc = document(
     protegesDuSoin: { label: 'Protégés du soin', hint: 'Le soignant à la réussite du Test de Guérison, et les autres personnages que ses DR protègent ce jour' },
     soinAuRepos: { label: 'Soin au repos', hint: 'Vrai : le jour veillé ne réduit la Durée que si le patient s’est reposé ce jour' },
     fourrage: { label: 'Rendement du fourrage', hint: 'Les personnes que nourrit le Test réussi, par méthode' },
+    passage: { label: 'Passage étroit', hint: 'Les Tailles qui y tiennent et ce qu’y subit chaque occupant, lus sur les cases des terrains qui désignent la règle' },
   },
   {
     codex: { keys: ['regles'] },

@@ -1077,5 +1077,45 @@
       "page": 18,
       "note": "EER 010 l.35"
     }
+  },
+  {
+    "id": "gobelins",
+    "type": "groups",
+    "label": "Gobelins",
+    "source": {
+      "book": "lords-of-stone-and-steel",
+      "page": 57,
+      "note": "LSS 38 l.15-25"
+    }
+  },
+  {
+    "id": "goules",
+    "type": "groups",
+    "label": "Goules",
+    "source": {
+      "book": "lords-of-stone-and-steel",
+      "page": 57,
+      "note": "LSS 38 l.15-25"
+    }
+  },
+  {
+    "id": "trolls",
+    "type": "groups",
+    "label": "Trolls",
+    "source": {
+      "book": "lords-of-stone-and-steel",
+      "page": 57,
+      "note": "LSS 38 l.15-25"
+    }
+  },
+  {
+    "id": "rats-ogres",
+    "type": "groups",
+    "label": "Rats-ogres",
+    "source": {
+      "book": "lords-of-stone-and-steel",
+      "page": 57,
+      "note": "LSS 38 l.15-25"
+    }
   }
 ]

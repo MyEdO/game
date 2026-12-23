@@ -3242,7 +3242,8 @@
     },
     "grantGroups": [
       "bete",
-      "monstres"
+      "monstres",
+      "trolls"
     ],
     "milieux": [
       "montagne",
@@ -3537,7 +3538,8 @@
       "armurePortee": true
     },
     "grantGroups": [
-      "peau-verte"
+      "peau-verte",
+      "gobelins"
     ],
     "milieux": [
       "montagne",
@@ -4186,7 +4188,8 @@
       "tenue": "nu"
     },
     "grantGroups": [
-      "mort-vivant"
+      "mort-vivant",
+      "goules"
     ],
     "milieux": [
       "cimetiere"
@@ -6226,7 +6229,8 @@
       "species": "rat-ogre"
     },
     "grantGroups": [
-      "skaven"
+      "skaven",
+      "rats-ogres"
     ],
     "milieux": [
       "souterrain"
@@ -7033,7 +7037,10 @@
         "page": 14,
         "note": "ZI 01 l.140"
       }
-    }
+    },
+    "grantGroups": [
+      "gobelins"
+    ]
   },
   {
     "id": "chamane-gobelin-des-forets",
@@ -7124,7 +7131,10 @@
         "page": 14,
         "note": "ZI 01 l.140"
       }
-    }
+    },
+    "grantGroups": [
+      "gobelins"
+    ]
   },
   {
     "id": "grand-loup",
@@ -7976,7 +7986,10 @@
         "page": 28,
         "note": "ZI 02 l.145"
       }
-    }
+    },
+    "grantGroups": [
+      "gobelins"
+    ]
   },
   {
     "id": "dragon-de-la-foret",
@@ -8939,7 +8952,10 @@
         "page": 337,
         "note": "LDB 84 l.88"
       }
-    }
+    },
+    "grantGroups": [
+      "rats-ogres"
+    ]
   },
   {
     "id": "rat-loup",
@@ -9663,7 +9679,10 @@
         "page": 48,
         "note": "ZI 05 l.105"
       }
-    }
+    },
+    "grantGroups": [
+      "trolls"
+    ]
   },
   {
     "id": "sorciere-troll-des-rivieres",
@@ -9795,7 +9814,10 @@
         "page": 48,
         "note": "ZI 05 l.107"
       }
-    }
+    },
+    "grantGroups": [
+      "trolls"
+    ]
   },
   {
     "id": "sangsue-cameleon",
@@ -65365,7 +65387,8 @@
       "species": "rat-ogre"
     },
     "grantGroups": [
-      "skaven"
+      "skaven",
+      "rats-ogres"
     ],
     "milieux": [
       "souterrain",
@@ -65562,7 +65585,8 @@
       "species": "rat-ogre"
     },
     "grantGroups": [
-      "skaven"
+      "skaven",
+      "rats-ogres"
     ],
     "milieux": [
       "souterrain",
@@ -66496,7 +66520,8 @@
       "species": "gobelin"
     },
     "grantGroups": [
-      "peau-verte"
+      "peau-verte",
+      "gobelins"
     ],
     "milieux": [
       "montagne",
@@ -66676,7 +66701,8 @@
       "species": "gobelin"
     },
     "grantGroups": [
-      "peau-verte"
+      "peau-verte",
+      "gobelins"
     ],
     "milieux": [
       "montagne",
@@ -66857,7 +66883,8 @@
       "species": "gobelin"
     },
     "grantGroups": [
-      "peau-verte"
+      "peau-verte",
+      "gobelins"
     ],
     "milieux": [
       "montagne",
@@ -67041,7 +67068,8 @@
       "species": "gobelin"
     },
     "grantGroups": [
-      "peau-verte"
+      "peau-verte",
+      "gobelins"
     ],
     "milieux": [
       "montagne",
@@ -67224,7 +67252,8 @@
       "species": "gobelin"
     },
     "grantGroups": [
-      "peau-verte"
+      "peau-verte",
+      "gobelins"
     ],
     "milieux": [
       "montagne",
@@ -67434,7 +67463,8 @@
       "species": "gobelin"
     },
     "grantGroups": [
-      "peau-verte"
+      "peau-verte",
+      "gobelins"
     ],
     "milieux": [
       "montagne",
@@ -67793,7 +67823,8 @@
       "species": "gobelin"
     },
     "grantGroups": [
-      "peau-verte"
+      "peau-verte",
+      "gobelins"
     ],
     "milieux": [
       "montagne",
@@ -68024,7 +68055,8 @@
       "species": "gobelin"
     },
     "grantGroups": [
-      "peau-verte"
+      "peau-verte",
+      "gobelins"
     ],
     "milieux": [
       "montagne",
@@ -68299,7 +68331,8 @@
       "species": "gobelin"
     },
     "grantGroups": [
-      "peau-verte"
+      "peau-verte",
+      "gobelins"
     ],
     "milieux": [
       "montagne",
@@ -68487,7 +68520,8 @@
       "species": "gobelin"
     },
     "grantGroups": [
-      "peau-verte"
+      "peau-verte",
+      "gobelins"
     ],
     "milieux": [
       "montagne",
@@ -68716,7 +68750,8 @@
       "species": "gobelin"
     },
     "grantGroups": [
-      "peau-verte"
+      "peau-verte",
+      "gobelins"
     ],
     "milieux": [
       "montagne",
@@ -71257,7 +71292,8 @@
     },
     "grantGroups": [
       "bete",
-      "monstres"
+      "monstres",
+      "trolls"
     ],
     "milieux": [
       "montagne",
@@ -71441,7 +71477,8 @@
     },
     "grantGroups": [
       "bete",
-      "monstres"
+      "monstres",
+      "trolls"
     ],
     "milieux": [
       "montagne",
@@ -71659,7 +71696,8 @@
     },
     "grantGroups": [
       "bete",
-      "monstres"
+      "monstres",
+      "trolls"
     ],
     "milieux": [
       "montagne",
@@ -71892,7 +71930,8 @@
     },
     "grantGroups": [
       "bete",
-      "monstres"
+      "monstres",
+      "trolls"
     ],
     "milieux": [
       "montagne",
@@ -72122,7 +72161,8 @@
     },
     "grantGroups": [
       "bete",
-      "monstres"
+      "monstres",
+      "trolls"
     ],
     "milieux": [
       "marais"
@@ -72378,7 +72418,8 @@
     },
     "grantGroups": [
       "bete",
-      "monstres"
+      "monstres",
+      "trolls"
     ],
     "milieux": [
       "marais"
@@ -72661,7 +72702,8 @@
     },
     "grantGroups": [
       "bete",
-      "monstres"
+      "monstres",
+      "trolls"
     ],
     "milieux": [
       "marais"
@@ -74094,7 +74136,8 @@
       "species": "goule"
     },
     "grantGroups": [
-      "mort-vivant"
+      "mort-vivant",
+      "goules"
     ],
     "milieux": [
       "cimetiere"
@@ -74240,7 +74283,8 @@
       "species": "goule"
     },
     "grantGroups": [
-      "mort-vivant"
+      "mort-vivant",
+      "goules"
     ],
     "milieux": [
       "cimetiere"
@@ -74415,7 +74459,8 @@
       "species": "goule"
     },
     "grantGroups": [
-      "mort-vivant"
+      "mort-vivant",
+      "goules"
     ],
     "milieux": [
       "cimetiere"
@@ -74627,7 +74672,8 @@
       "species": "goule"
     },
     "grantGroups": [
-      "mort-vivant"
+      "mort-vivant",
+      "goules"
     ],
     "milieux": [
       "cimetiere"

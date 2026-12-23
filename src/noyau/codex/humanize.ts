@@ -944,7 +944,9 @@ export function humanizeOp(o: GameOp | OpAppliquee, cat: Catalogue = catalogueDu
       return `${t(o.mod >= 0 ? 'codex.op.modificateurDeMouvement.gagne' : 'codex.op.modificateurDeMouvement.subit', { mod: avecSigne(o.mod) })}${echelle}`;
     }
     case 'offTerrainMod': return t('codex.op.malusHorsTerrain');
-    case 'etatTenace': return t('codex.op.etatTenace', { etat: refLabel('etats', o.etat, undefined, cat) });
+    case 'etatTenace': return t(o.verrou ? 'codex.op.etatRetraitInterdit' : 'codex.op.etatTenace', { etat: refLabel('etats', o.etat, undefined, cat) });
+    case 'marcheSousEtat': return t('codex.op.marcheSousEtat', { etat: refLabel('etats', o.etat, undefined, cat) });
+    case 'esquiveInterdite': return t('codex.op.esquiveInterdite');
     case 'jetDeTraitDivise': return t('codex.op.jetDeTraitReduit', { trait: refLabel('traits', o.trait, undefined, cat), n: o.parTranche });
     case 'desertionALaRelache': return t('codex.op.desertionALaRelache', { seuil: o.seuil });
     case 'attrMod': return t('codex.op.modificateurDAttribut', { n: humanizeFormula(o.mod, cat), attr: ATTR_LABEL[o.attr] }) + `${o.pourLaProchaineAventure ? t('codex.op.pourLaProchaineAventure') : ''}`;

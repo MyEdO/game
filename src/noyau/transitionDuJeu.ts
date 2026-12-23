@@ -8,6 +8,7 @@ import { memoriserLesPersonnesVues } from './visionDuGroupe';
 import type { EtatDeJeu } from './etat';
 import { brouillonTenu } from './acteDeSoin';
 import { aurasDuCombat } from './monde/auras';
+import { passifsDesPassages } from './monde/passages';
 import { herosPlaces, hommesDeMainDe, membresDeLaCompagnieDuGroupe, placeDuHeros } from './compagnies';
 import { maxBy } from '../engine/pick';
 import { testValue } from '../engine/skills';
@@ -41,7 +42,7 @@ export function transitionDuJeu(prev: EtatDeJeu, s: EtatDeJeu): Partial<EtatDeJe
  * LE PASSIF PROJETÉ SUIT SON PORTEUR : toute écriture qui remplace le combat ou la scène reprojette
  * les auras (`aurasDuCombat` ; LDB 85 l.262 ; LRCC 23 l.411) sur la position, les États et les effets qu'elle rend, sans s'accrocher à aucun écrivain
  * (déplacement, lancer, dissipation, fin de Round) ; toute écriture qui remplace le navire, le groupe, sa place ou le combat reprojette
- * les passifs des rôles à bord (`passifsDesRolesABord` ; MDG 14 l.187-202) et ceux du voyage (`passifsDuVoyage` ; LSS 35 l.55), sur le
+ * les passifs des rôles à bord (`passifsDesRolesABord` ; MDG 14 l.187-202) et ceux du voyage (`passifsDuVoyage` ; LSS 35 l.55), ceux des passages (`passifsDesPassages` ; LSS 38 l.13-27) au combat, sur le
  * groupe et la réserve des compagnies hors combat. En combat, les `passifsProjetes` se posent EN PLACE sur le combattant : un flux qui tient
  * un combattant le garde, l'aura changeant à chaque pas près d'une source. Le combat n'est rendu, copié en surface sans
  * copier son tableau `combatants` (à la différence de `touchActors`), que si une aura a bougé ; rejouée sans changement,
@@ -67,9 +68,10 @@ function passifsProjetesSuivis(prev: EtatDeJeu, s: EtatDeJeu): Partial<EtatDeJeu
     };
   }
   const auras = aurasDuCombat(s.scene, battle.combatants);
+  const desPassages = passifsDesPassages(s.scene, battle.combatants);
   let change = false;
   for (const c of battle.combatants) {
-    const voulu = vouluDe([...(auras.get(c.id) ?? []), ...portes(c.id)]);
+    const voulu = vouluDe([...(auras.get(c.id) ?? []), ...(desPassages.get(c.id) ?? []), ...portes(c.id)]);
     if (memes(c, voulu)) continue;
     c.passifsProjetes = voulu;
     change = true;

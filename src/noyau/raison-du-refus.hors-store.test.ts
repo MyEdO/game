@@ -261,6 +261,7 @@ const ECHANTILLON: { [M in MotifRedige]: readonly [Omit<RefusDuMotif<M>, 'motif'
     { acte: 'empoisonne' },
   ],
   verrouParActe: [{ acte: 'medicalAid' }],
+  verrouDUnPassif: [{ etat: { id: 'a-terre' }, par: { category: 'regles', id: 'espace-clos' } }],
   verrouJusquALaFinDeLaRencontre: [{ acte: 'surgery' }],
   verrouDeLEtat: [{ etat: { id: 'a-terre' } }, { etat: { id: 'brise' } }],
   determinationSansFenetre: [{ etat: { id: 'brise' }, source: { category: 'maladies', id: 'blessure-purulente' } }],

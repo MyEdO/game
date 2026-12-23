@@ -66,6 +66,7 @@ import type { EnveloppeDocument } from '../../data/schemas/grammaire/document';
 import type { ZodRecord } from 'zod';
 import { libelleDeValeur, metaDesChamps } from '../../data/schemas/grammaire/meta';
 import { attitudeSchema } from '../../data/schemas/grammaire/faction';
+import type { Passage } from '../../data/schemas/grammaire/passage';
 import { shipSizeSchema } from '../../data/schemas/grammaire/valeurs';
 import {
   file as fichierActivites,
@@ -3246,6 +3247,7 @@ const CODEX_SPECS = {
           title: tr('codex.fiche.testsNommes'), layout: 'list' as const,
           rows: r.tests.map(({ label, test: t }): CodexRow => ({ t: 'kv', k: label, v: `${refLabelAuCatalogue('skills', t.skill, undefined, cat)} ${libelleDeDifficulte(t.difficulty, coeurDeLaPartie(cat))}` })),
         }] : []),
+        ...(r.passage ? sectionsDuPassage(r.passage, cat) : []),
       ];
       return depuisEnveloppe(r, sections.length ? { sections } : undefined, cat);
     }),
@@ -3253,6 +3255,26 @@ const CODEX_SPECS = {
 } satisfies Record<CleCodex, CodexCategorySpec>;
 
 const specsDuCodex: Readonly<Record<CleCodex, CodexCategorySpec>> = CODEX_SPECS;
+
+/** Le passage d'une règle : ses Tailles, puis ce qu'y subit chaque occupant, sous sa Condition. LSS 38 l.13-27 */
+function sectionsDuPassage({ debout, rampant, occupants }: Passage, cat: Catalogue): CodexSection[] {
+  return [
+    {
+      title: tr('codex.fiche.taille'), layout: 'list',
+      rows: [
+        { t: 'kv', k: tr('codex.fiche.passageDebout'), v: SIZE_LABEL[debout] },
+        ...(rampant ? [{ t: 'kv' as const, k: tr('codex.fiche.passageRampant'), v: SIZE_LABEL[rampant] }] : []),
+      ],
+    },
+    ...occupants.map(({ si, passive, maladresse }): CodexSection => ({
+      title: si ? tr('codex.describe.si', { v: humanizeCondition(si, [], false, cat) }) : tr('codex.fiche.passageTous'), layout: 'list',
+      rows: [
+        ...opRows(passive ?? [], undefined, cat),
+        ...(maladresse ? [{ t: 'sub' as const, label: tr('codex.fiche.passageMaladresse') }, ...opRows(maladresse, undefined, cat)] : []),
+      ],
+    })),
+  ];
+}
 
 function categoriesDuCodex(lirePaire: () => PaireDuCodex): CodexCategory[] {
   return (Object.entries(specsDuCodex) as [CleCodex, CodexCategorySpec][])

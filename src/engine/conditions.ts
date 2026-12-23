@@ -272,7 +272,8 @@ export type PoseDEtat = Pick<ConditionInstance, 'escapeStrength' | 'escapeThresh
   enRencontre?: boolean;
   /** Origine de la pose, distincte de l'identité de son auteur. CRB 038 l.92 */
   causeDInconscience?: ActiveEffect['origineDuCoup'] | 'sort' | 'hemorragie';
-  /** L'objet qui pose, ou celui de l'État qui pose (`poserLEtat`, de la `source` du fait). CRB 040 l.5-7 ; CRB 042 l.135 */
+  /** L'objet ou la règle qui pose, ou l'objet de l'État qui pose (`poserLEtat`, de la `source` du fait). CRB 040 l.5-7 ;
+   *  CRB 042 l.135 ; LSS 38 l.15 */
   source?: EffectSource;
   /** La pose est la fatigue de la Surcharge elle-même (`applyTravelFatigue`). LDB 61 l.33 */
   deLaSurcharge?: true;
@@ -444,7 +445,8 @@ export function differerReveilDuDormeur(c: Combatant, echu: (x: ConditionInstanc
   return true;
 }
 
-/** Un État est-il VERROUILLÉ ? Trois formes, d'un même verdict :
+/** Un État est-il VERROUILLÉ ? Quatre formes, d'un même verdict :
+ *  - le passif projeté qui le verrouille (op `etatTenace { verrou }`, LSS 38 l.15) ;
  *  - `unlockBy` (acte de soin, LDB 18) : l'acte NOMMÉ le lève, via `releaseConditionLocks` ;
  *  - `lockedUntil` de l'INSTANCE (LDB 18) : prédicat posé par le Critique qui a posé l'État ;
  *  - `lockedUntil` du TYPE (`etats.json`) : prédicat vrai de TOUTE instance de cet État, quelle que soit
@@ -456,8 +458,8 @@ export function isConditionLocked(inst: ConditionInstance, c: Combatant, cat: Ca
 }
 
 /** POURQUOI cet État ne se lève pas maintenant — la raison DU VERROU QUI TIENT, `undefined` si aucun.
- *  Les trois formes sont évaluées séparément, chacune avec SA raison : l'acte de soin attendu
- *  (`unlockBy`), le prédicat posé par le Critique (`lockedUntil` d'instance), puis celui du TYPE
+ *  Les formes sont évaluées séparément, chacune avec SA raison : l'acte de soin attendu
+ *  (`unlockBy`), le passif projeté qui le verrouille (op `etatTenace`, LSS 38 l.15), le prédicat posé par le Critique (`lockedUntil` d'instance), puis celui du TYPE
  *  (`EtatData.lockedUntil`, dont la raison est la donnée `lockedReason`). `isConditionLocked` lit ce
  *  même verdict : une seule évaluation, jamais deux copies du OU. */
 export function raisonVerrouEtat(inst: ConditionInstance, c: Combatant, cat: Catalogue = catalogueDuProcessus()): RaisonDuRefus | undefined {
@@ -465,6 +467,8 @@ export function raisonVerrouEtat(inst: ConditionInstance, c: Combatant, cat: Cat
   if (inst.id === COND.inconscient && saignementRetientLeReveil(c, cat)) return { motif: 'etatVerrouille' };
   const acte = acteQuiLeve(inst);
   if (acte != null) return { motif: inst.unlockBy == null ? 'verrouJusquALaFinDeLaRencontre' : 'verrouParActe', acte };
+  const passage = c.passifsProjetes?.find((m) => m.op.op === 'etatTenace' && m.op.verrou && m.op.etat.id === inst.id)?.src;
+  if (passage) return { motif: 'verrouDUnPassif', etat: { id: inst.id }, par: passage };
   const type = entreeDe('etats', inst.id, cat);
   if (inst.pionsLies && natifs(inst) > 0 && nombreProtege(inst, c, cat) >= natifs(inst)) return { motif: 'etatVerrouille' };
   if (!inst.lockedUntil && !type?.lockedUntil) return undefined; // aucun prédicat : rien à projeter
@@ -758,7 +762,7 @@ export function poserLEtat(c: Combatant, id: string, n: number, cat: Catalogue, 
   const suites: Applique = [];
   let perte: FaitDAvantage | null = null;
   const entite = m.source?.entite;
-  const objet = entite?.kind === 'etat' ? objetDeLEtat(c, entite.id) : entite?.kind === 'objet' ? entite : undefined;
+  const objet = entite?.kind === 'etat' ? objetDeLEtat(c, entite.id) : entite?.kind === 'objet' || entite?.kind === 'regle' ? entite : undefined;
   const faits = faitsDesPoses(c, [id], () => { perte = poserEtat(c, id, n, m.auteur ?? null, { ...m.pose, ...(objet && { source: objet }) }, m.duree, cat, suites); });
   const duree = m.duree && dureeDuFait(m.duree);
   return [
@@ -1080,6 +1084,14 @@ export function drDesEtats(c: Combatant, ctx: EtatTestCtx, cat: Catalogue): Lign
   return g?.amount ? [{ label: srcLabel(g.src, g.nature, cat), dr: g.amount, famille: 'jet', ref: g.src }] : [];
 }
 
+/** Le gagnant du pool des passifs PROJETÉS (`passifsProjetes`) au Test `ctx` : ni États ni gate `ignoreStatePenalties`
+ *  (LDB 42), leur propre pool. LDB 85 l.262 ; LSS 38 l.23 */
+function gagnantDesProjetes(c: Combatant, ctx: EtatTestCtx, cat: Catalogue): PoolCandidate | undefined {
+  return poolWinner((c.passifsProjetes ?? []).flatMap((m): PoolCandidate[] =>
+    (m.op.op === 'testMod' && m.op.unite == null && m.op.characteristic == null && (!m.op.movementOnly || impliqueDeplacement(ctx, cat)) && etatScopeApplies(m.op, ctx, cat)
+      ? [{ amount: m.op.amount, nature: t('cond.natureAura'), src: m.src }] : [])));
+}
+
 /** La source de Désavantage que les États de `c` imposent au Test `ctx`, une au plus, au nom de l'État gagnant.
  *  CRB 042 l.13 ; CRB 024 l.54 */
 export function desavantageDesEtats(c: Combatant, ctx: EtatTestCtx, cat: Catalogue): LigneDeSource[] {
@@ -1146,22 +1158,19 @@ export { passivePartLine };
 export { effectRef } from './types';
 
 /**
- * Pénalité aux Tests de COMBAT (LDB 16), DÉCOMPOSÉE en lignes nommées — SOURCE UNIQUE du calcul ET
+ * Pénalité aux Tests, en combat et hors combat (LDB 16), DÉCOMPOSÉE en lignes nommées — SOURCE UNIQUE du calcul ET
  * de son affichage. Trois familles, jamais fondues sous un même intitulé :
  *  1. le POOL des États (LDB 16 l.13) — États et états psychologiques : UNE ligne, celle du gagnant,
  *     au nom de SON entité (« −30 Brisé ») avec son renvoi Codex ;
- *  2. le POOL des auras de trait (LDB 85 l.262, « une seule fois ») : UNE ligne, la pire ;
+ *  2. le POOL des passifs projetés (`gagnantDesProjetes`) : aura de trait (LDB 85 l.262, « une seule fois »), passage
+ *     étroit (LSS 38 l.23) : UNE ligne, la pire ;
  *  3. les effets ACTIFS à `testMod` global (`effectGlobalTestLines`) ;
  *  4. les `testMod` globaux de symptôme (Crampes abdominales, MSRC 16 l.152) : une ligne PAR symptôme.
  * Les familles se SOMMENT entre elles (LDB 14 l.95).
  */
 export function combatTestPenaltyParts(c: Combatant, ctx: EtatTestCtx = {}, cat: Catalogue = catalogueDuProcessus()): ModLine[] {
-  // Auras de combat (`passifsProjetes`, `aurasDuCombat`) : un trait ou un effet, pas un État — hors du gate
-  // `ignoreStatePenalties` (LDB 42) et dans leur PROPRE pool (LDB 85 l.262).
-  const auras: PoolCandidate[] = [];
-  for (const m of c.passifsProjetes ?? []) if (m.op.op === 'testMod' && m.op.unite == null && m.op.characteristic == null && etatScopeApplies(m.op, ctx, cat)) auras.push({ amount: m.op.amount, nature: t('cond.natureAura'), src: m.src });
   const out: ModLine[] = [];
-  for (const best of [gagnantsDesEtats(c, ctx, cat).pourcent, poolWinner(auras)]) {
+  for (const best of [gagnantsDesEtats(c, ctx, cat).pourcent, gagnantDesProjetes(c, ctx, cat)]) {
     if (best?.amount) out.push({ label: srcLabel(best.src, best.nature, cat), value: best.amount, famille: 'jet', ref: best.src });
   }
   out.push(...effectGlobalTestLines(c, ctx, cat));
@@ -1257,27 +1266,10 @@ export function activeCharTestDRParts(c: Combatant, ck: import('./types').CharKe
 export function activeCharTestMod(c: Combatant, ck: import('./types').CharKey, ctx: { weaponHand?: Main; movement?: boolean } = {}): number {
   return activeCharTestModParts(c, ck, ctx).reduce((s, p) => s + p.value, 0);
 }
-/**
- * Pénalité d'États aux Tests HORS COMBAT (LDB 16), DÉCOMPOSÉE en lignes nommées — JUMELLE exacte de
- * `combatTestPenaltyParts` pour les Tests « dans le monde », mêmes familles hors auras (pool des États
- * LDB 16 l.13, effets ACTIFS à `testMod` global, `testMod` globaux de symptôme) et même provenance de LIBELLÉ : le
- * `src` que le collecteur `passiveMods` porte sur chaque `PassiveMod` (donnée `etats.json` →
- * `refLabel`), JAMAIS un branchement par nom d'entité. SOURCE UNIQUE du calcul ET de son affichage :
- * `testStatePenalty` en est seulement la somme.
- * Magnitudes/portées en DONNÉES (`etats.json` passive `testMod` : `movementOnly`/`sense`/`diseases`/
- * `exceptSkills`), portées lues contre le CONTEXTE du Test (`etatScopeApplies`).
- */
-export function testStatePenaltyParts(c: Combatant, skill: string | undefined = undefined, ctx: Omit<EtatTestCtx, 'skill'> = {}, cat: Catalogue = catalogueDuProcessus()): ModLine[] {
-  const out: ModLine[] = [];
-  const best = gagnantsDesEtats(c, { ...ctx, skill }, cat).pourcent;
-  if (best?.amount) out.push({ label: srcLabel(best.src, best.nature, cat), value: best.amount, famille: 'jet', ref: best.src });
-  out.push(...effectGlobalTestLines(c, ctx, cat));
-  for (const m of passiveGlobalTestParts(c, cat)) {
-    const { amount } = m.op as Extract<GameOp, { op: 'testMod' }>;
-    if (amount) out.push(passivePartLine(m, amount, cat)); // nommé par le SYMPTÔME émetteur (`src`), jamais « Symptôme »
-  }
-  return out;
-}
+/** Pénalité aux Tests HORS COMBAT de la Compétence `skill`, en lignes nommées : celles de `combatTestPenaltyParts`, lues au
+ *  contexte de ce Test. `testStatePenalty` en est la somme. */
+export const testStatePenaltyParts = (c: Combatant, skill: string | undefined = undefined, ctx: Omit<EtatTestCtx, 'skill'> = {}, cat: Catalogue = catalogueDuProcessus()): ModLine[] =>
+  combatTestPenaltyParts(c, { ...ctx, skill }, cat);
 
 /** Σ de `testStatePenaltyParts` — la VALEUR que roule `testValue` (l'affichage et le jet ne peuvent
  *  pas diverger : ils lisent les mêmes composantes), miroir de `combatTestPenalty`. */
@@ -1305,10 +1297,10 @@ export function incomingMeleeAdvantage(target: Combatant, cat: Catalogue = catal
  *  trait psy déclare son blocage dans le JSON et le moteur l'applique. Agrégation : `action:'none'`,
  *  `cannotDefend`, `sansCouvertDeStructure` et les portées `interdit` sont des OU (un seul statut bloquant suffit) ; le Mouvement prend le PIRE
  *  (`none` > `crawl` > `half` > normal). `crawl` (LDB 16 l.35) est une moitié de Mouvement (`effectiveMovement`)
- *  qui ferme en plus la Course (`refusDeCourse`). */
+ *  qui ferme en plus la Course (`refusDeCourse`). `sauf` : les États que le lecteur écarte. */
 export type MouvementDuStatut = 'normal' | NonNullable<GatingDeStatut['movement']>;
 const RANG_DU_MOUVEMENT: Record<MouvementDuStatut, number> = { normal: 0, half: 1, crawl: 2, none: 3 };
-export function conditionGating(c: Combatant, cat: Catalogue): { noAction: boolean; cannotDefend: boolean; sansCouvertDeStructure: boolean; movement: MouvementDuStatut; interdit: Set<Exclude<PorteeDAssaut, 'all'>> } {
+export function conditionGating(c: Combatant, cat: Catalogue, sauf?: (etat: ConditionInstance) => boolean): { noAction: boolean; cannotDefend: boolean; sansCouvertDeStructure: boolean; movement: MouvementDuStatut; interdit: Set<Exclude<PorteeDAssaut, 'all'>> } {
   let noAction = false; let cannotDefend = false; let sansCouvertDeStructure = false; let movement: MouvementDuStatut = 'normal';
   const interdit = new Set<Exclude<PorteeDAssaut, 'all'>>();
   const apply = (g?: GatingDeStatut): void => {
@@ -1319,7 +1311,7 @@ export function conditionGating(c: Combatant, cat: Catalogue): { noAction: boole
     if (g.movement && RANG_DU_MOUVEMENT[g.movement] > RANG_DU_MOUVEMENT[movement]) movement = g.movement;
     for (const p of g.interdit ?? []) for (const x of p === 'all' ? ['melee', 'distance'] as const : [p]) interdit.add(x);
   };
-  for (const cond of c.conditions ?? []) apply(entreeDe('etats', cond.id, cat)?.gating);
+  for (const cond of c.conditions ?? []) if (!sauf?.(cond)) apply(entreeDe('etats', cond.id, cat)?.gating);
   for (const p of c.psychState ?? []) apply(entreeDe('psychologies', p.type, cat)?.gating);
   return { noAction, cannotDefend, sansCouvertDeStructure, movement, interdit };
 }

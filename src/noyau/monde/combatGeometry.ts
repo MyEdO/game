@@ -16,6 +16,7 @@ import { requiredTerrains } from '../../engine/ops';
 import { isOutOfAction } from '../../engine/conditions';
 import type { Designe } from '../../engine/journal';
 import { losBlockingTiles, barrierTilesFor } from './zones';
+import { terrainsFermesA } from './passages';
 import { chebyshev } from '../../engine/grid';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
@@ -86,6 +87,13 @@ export function campAuContact(scene: Scene | null, battle: BattleState, active: 
   return battle.combatants.filter((c) => campOf(c) === campOf(active) && (c.id === active.id || distanceDeContact(scene, active, c) <= 1));
 }
 
+/** Ce qui arrête `corps` déplacé malgré lui (poussée, traction) : les cases tenues (`occupied`) et les passages où il ne
+ *  tient pas dans sa posture (`terrainsFermesA`). LSS 38 l.15, l.25 */
+export function envSubi(battle: BattleState, corps: Combatant, cat: Catalogue): MoveEnv {
+  const terrainsFermes = terrainsFermesA(corps, cat);
+  return { blocked: occupied(battle, corps, cat), ...(terrainsFermes ? { terrainsFermes } : {}) };
+}
+
 /**
  * Contraintes de déplacement de `mover` assemblées en UN point (le seul) : transit (`occupied`),
  * empreinte (`footprintN`), arrêt interdit (`cannotStopOn`). Tout calcul de portée/chemin d'un
@@ -99,7 +107,7 @@ export function moveEnv(battle: BattleState, mover: Combatant, cat: Catalogue): 
   // `traverse` : Grimpant (LDB 85 l.160-162) — omis si aucune capacité (byte-identique à l'ancien env).
   const traverse = climbTraverseFor(mover.traits);
   return {
-    blocked: occupied(battle, mover, cat), foot: footprintN(mover), noStop: cannotStopOn(battle, mover, cat),
+    ...envSubi(battle, mover, cat), foot: footprintN(mover), noStop: cannotStopOn(battle, mover, cat),
     ...(swim.length ? { swim: new Set(swim) } : {}),
     ...(traverse ? { traverse } : {}),
   };

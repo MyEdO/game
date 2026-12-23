@@ -1,5 +1,6 @@
 /** Déplacement sur grille : BFS pour cases atteignables et chemins. */
-import { Scene, isWalkable, edgeOf, surfaceLink, climbEdgeBetween, wallIsOpen, heightAt, solSepare } from './scene';
+import { Scene, isWalkable, edgeOf, surfaceLink, climbEdgeBetween, wallIsOpen, heightAt, solSepare, tileAt } from './scene';
+import { terrainEntree } from './terrain';
 import { hasAutoClimb, hasClimbFullSpeed } from '../../engine/traits/dispatch';
 import { mouvementDeVol } from '../../engine/encumbrance';
 import type { Combatant } from '../../engine/types';
@@ -169,11 +170,12 @@ export function walkNeighbors(scene: Scene, p: Pt, cat: Catalogue = catalogueDuP
   return neighborsOf(scene, p, cat);
 }
 
-/** La case `p` est un espace clos : ses voisines fermées (`walkNeighbors`) atteignent le seuil maison `espace-clos-seuil`.
- *  Lu pour l'attaquant (`attackEnv`), pour le pareur (`defenseEnv`) et pour l'Encerclé (`estEncerclee`). LDB 14 l.74 ;
+/** La case `p` est un espace clos : son terrain est un passage (`terrains.json › passage`, LSS 38 l.17, l.27), ou ses
+ *  voisines fermées (`walkNeighbors`) atteignent le seuil maison `espace-clos-seuil`. Lu pour l'attaquant (`attackEnv`), pour le pareur (`defenseEnv`) et pour l'Encerclé (`estEncerclee`). LDB 14 l.74 ;
  *  CRB 036 l.168, l.195 */
 export function estUnEspaceClos(scene: Scene, p: Pt, cat: Catalogue): boolean {
-  return DIR8_ORDER.length - walkNeighbors(scene, p, cat).length >= regle('espace-clos-seuil', cat);
+  return terrainEntree(tileAt(scene, p.x, p.y, pz(p), cat), cat)?.passage !== undefined
+    || DIR8_ORDER.length - walkNeighbors(scene, p, cat).length >= regle('espace-clos-seuil', cat);
 }
 
 /** Étiquetage des COMPOSANTES CONNEXES marchables d'une scène : chaque case marchable reçoit le numéro
@@ -251,7 +253,8 @@ export function walkReachableFrom(scene: Scene, from: Pt, cat: Catalogue = catal
  *  retournés sont DÉJÀ validés (atterrissage praticable et libre). `foot>1` ne saute pas ; `jump<2`
  *  = aucun saut (un pas d'1 case n'est jamais un saut). La portée libre (M/3 m) vs avec Test se
  *  décide à la couche déplacement — ici on ne fait que l'atteignabilité géométrique. */
-function jumpNeighbors(scene: Scene, p: Pt, jump: number, blocked: Set<string>, foot: number, edges: Set<string>, cat: Catalogue, swim?: ReadonlySet<string>): Pt[] {
+function jumpNeighbors(scene: Scene, p: Pt, env: MoveEnv, edges: Set<string>, cat: Catalogue): Pt[] {
+  const { jump = 0, foot = 1, swim } = env;
   if (jump < 2 || foot > 1) return [];
   const z = pz(p);
   const out: Pt[] = [];
@@ -262,7 +265,7 @@ function jumpNeighbors(scene: Scene, p: Pt, jump: number, blocked: Set<string>, 
       for (let k = 1; k < d; k++) if (isWalkable(scene, p.x + dx * k, p.y + dy * k, z, swim, cat)) { overGap = false; break; }
       if (!overGap) break; // une case marchable interrompt : pas de saut plus loin dans cette direction
       const lx = p.x + dx * d, ly = p.y + dy * d;
-      if (footFits(scene, lx, ly, z, foot, blocked, cat, swim)) out.push(z ? { x: lx, y: ly, z } : { x: lx, y: ly });
+      if (footFits(scene, lx, ly, z, env, cat)) out.push(z ? { x: lx, y: ly, z } : { x: lx, y: ly });
     }
   }
   return out;
@@ -271,22 +274,26 @@ function jumpNeighbors(scene: Scene, p: Pt, jump: number, blocked: Set<string>, 
 /** Les atterrissages de SAUT depuis `depart` (`jumpNeighbors`), sous les mêmes contraintes que `pathTo` : la garde
  *  d'un saut demandé hors du pathfinder (`marcheDuGroupe.sauter`). */
 export function atterrissagesDeSaut(scene: Scene, depart: Pt, env: MoveEnv, cat: Catalogue = catalogueDuProcessus()): Pt[] {
-  return jumpNeighbors(scene, depart, env.jump ?? 0, env.blocked, env.foot ?? 1, wallEdges(scene), cat, env.swim);
+  return jumpNeighbors(scene, depart, env, wallEdges(scene), cat);
 }
 
 /**
  * L'empreinte N×N ancrée en (x, y, z) (coin NO) tient-elle ? Toutes ses tuiles (au même étage)
- * doivent être walkable (terrain/bâtiment) ET non bloquées. Pour `foot=1`, vérifie juste la tuile.
+ * doivent être walkable (terrain/bâtiment), non bloquées et admettre le mover (`terrainsFermes`). Pour `foot=1`, vérifie juste la tuile.
  * Permet à une grande créature de NE PAS se faufiler dans un couloir d'1 tuile (LDB 15 l.12).
  */
-function footFits(scene: Scene, x: number, y: number, z: number, foot: number, blocked: Set<string>, cat: Catalogue, swim?: ReadonlySet<string>): boolean {
-  if (foot <= 1) return isWalkable(scene, x, y, z, swim, cat) && !blocked.has(key(x, y, z));
+function footFits(scene: Scene, x: number, y: number, z: number, env: MoveEnv, cat: Catalogue): boolean {
+  const { blocked, foot = 1, swim } = env;
   for (let dy = 0; dy < foot; dy++)
     for (let dx = 0; dx < foot; dx++) {
-      if (!isWalkable(scene, x + dx, y + dy, z, swim, cat) || blocked.has(key(x + dx, y + dy, z))) return false;
+      if (!isWalkable(scene, x + dx, y + dy, z, swim, cat) || blocked.has(key(x + dx, y + dy, z)) || !admisSurLaCase(scene, x + dx, y + dy, z, env, cat)) return false;
     }
   return true;
 }
+
+/** Le terrain de la case admet-il le mover de `env` (`terrainsFermes`) ? */
+const admisSurLaCase = (scene: Scene, x: number, y: number, z: number, env: MoveEnv, cat: Catalogue): boolean =>
+  !env.terrainsFermes?.has(tileAt(scene, x, y, z, cat));
 
 /**
  * Contraintes de déplacement d'un mover sur la grille. Objet UNIQUE passé en dernier argument à
@@ -304,6 +311,8 @@ function footFits(scene: Scene, x: number, y: number, z: number, foot: number, b
  *               marine) qu'il TRAVERSE bien que `walkable:false` (RAW « pleine vitesse dans l'eau ») —
  *               toutes les fonctions de mouvement PROPRE (reachable/fly/pathTo) ; absent = terrain nu.
  *               Assemblé par `moveEnv(battle, mover)` via `requiredTerrains(mover)`.
+ * - `terrainsFermes` : terrains à `passage` où le mover ne tient pas dans sa posture (`terrainsFermesA`,
+ *               `passages.ts`) — toutes les fonctions. LSS 38 l.15, l.25
  * - `traverse`: capacités de TRAVERSÉE (`TraverseCapability` — Grimpant) — `reachable`/`pathTo` seulement.
  *               Assemblée par `moveEnv(battle, mover)` via `climbTraverseFor(mover.traits)`.
  */
@@ -313,6 +322,7 @@ export interface MoveEnv {
   noStop?: Set<string>;
   jump?: number;
   swim?: ReadonlySet<string>;
+  terrainsFermes?: ReadonlySet<string>;
   traverse?: TraverseCapability;
 }
 
@@ -346,11 +356,11 @@ export function reachable(scene: Scene, start: Pt, range: number, env: MoveEnv, 
 /** Le PAS commun des marches (`reachable`, `distancesDeMarcheVers`) : les voisins de `p` (`neighborsOf`) absents de
  *  `vus` où l'empreinte entière du mover tient (`footFits`, LDB 15 l.12), avec leur clé. */
 function pasDeMarche(scene: Scene, p: Pt, env: MoveEnv, vus: ReadonlyMap<string, number>, cat: Catalogue): [string, Pt][] {
-  const { blocked, foot = 1, swim, traverse } = env;
+  const { swim, traverse } = env;
   const out: [string, Pt][] = [];
   for (const n of neighborsOf(scene, p, cat, swim, traverse)) {
     const k = key(n.x, n.y, pz(n));
-    if (!vus.has(k) && footFits(scene, n.x, n.y, pz(n), foot, blocked, cat, swim)) out.push([k, n]);
+    if (!vus.has(k) && footFits(scene, n.x, n.y, pz(n), env, cat)) out.push([k, n]);
   }
   return out;
 }
@@ -367,12 +377,12 @@ export interface DistancesDeMarche {
  *  l'arrêt (`env.noStop`), n'en est pas un. Borné par la demande : le parcours n'avance que jusqu'à la case demandée, et une case hors de la composante des buts l'épuise.
  *  `env.noStop` : traversées, jamais rendues. PUR. */
 export function distancesDeMarcheVers(scene: Scene, buts: Pt[], env: MoveEnv, cat: Catalogue = catalogueDuProcessus()): DistancesDeMarche {
-  const { blocked, foot = 1, noStop, swim } = env;
+  const { noStop } = env;
   const dist = new Map<string, number>();
   const file: Pt[] = [];
   for (const b of buts) {
     const k = key(b.x, b.y, pz(b));
-    if (dist.has(k) || noStop?.has(k) || !footFits(scene, b.x, b.y, pz(b), foot, blocked, cat, swim)) continue;
+    if (dist.has(k) || noStop?.has(k) || !footFits(scene, b.x, b.y, pz(b), env, cat)) continue;
     dist.set(k, 0);
     file.push(b);
   }
@@ -398,7 +408,7 @@ export function distancesDeMarcheVers(scene: Scene, buts: Pt[], env: MoveEnv, ca
  * praticable et libre. Coût = distance de Tchebychev (déplacement libre dans les airs).
  */
 export function flyReachable(scene: Scene, start: Pt, range: number, env: MoveEnv, cat: Catalogue = catalogueDuProcessus()): Map<string, number> {
-  const { blocked, foot = 1, noStop, swim } = env;
+  const { noStop } = env;
   const dist = new Map<string, number>();
   const sz = pz(start); // le vol reste à l'étage du voltigeur (l'atterrissage doit y tenir)
   dist.set(key(start.x, start.y, sz), 0);
@@ -407,7 +417,7 @@ export function flyReachable(scene: Scene, start: Pt, range: number, env: MoveEn
       if (!dx && !dy) continue;
       const nx = start.x + dx;
       const ny = start.y + dy;
-      if (!footFits(scene, nx, ny, sz, foot, blocked, cat, swim)) continue; // l'atterrissage doit tenir
+      if (!footFits(scene, nx, ny, sz, env, cat)) continue; // l'atterrissage doit tenir
       if (noStop?.has(key(nx, ny, sz))) continue; // ne peut pas atterrir sur une autre créature
       dist.set(key(nx, ny, sz), chebyshev({ x: nx, y: ny }, start));
     }
@@ -444,7 +454,7 @@ export function pushAway(
   let pushed = 0;
   for (let i = 0; i < tiles; i++) {
     const next = { x: cur.x + sens.gx, y: cur.y + sens.gy };
-    const heurte = !isWalkable(scene, next.x, next.y, tz, undefined, cat) || solEntre(scene, { ...cur, z: tz }, { ...next, z: tz }, cat) ? 'obstacle' : blocked.has(key(next.x, next.y, tz)) ? 'occupant' : null;
+    const heurte = !isWalkable(scene, next.x, next.y, tz, undefined, cat) || !admisSurLaCase(scene, next.x, next.y, tz, env, cat) || solEntre(scene, { ...cur, z: tz }, { ...next, z: tz }, cat) ? 'obstacle' : blocked.has(key(next.x, next.y, tz)) ? 'occupant' : null;
     if (heurte) return { dest: pointDeCase(cur.x, cur.y, tz), pushed, heurte };
     cur = next;
     pushed++;
@@ -468,7 +478,7 @@ export function pullToward(
   let pulled = 0;
   for (let i = 0; i < tiles; i++) {
     const next = { x: cur.x + sx, y: cur.y + sy };
-    if ((next.x === anchor.x && next.y === anchor.y) || !isWalkable(scene, next.x, next.y, tz, undefined, cat)
+    if ((next.x === anchor.x && next.y === anchor.y) || !isWalkable(scene, next.x, next.y, tz, undefined, cat) || !admisSurLaCase(scene, next.x, next.y, tz, env, cat)
       || solEntre(scene, { ...cur, z: tz }, { ...next, z: tz }, cat) || blocked.has(key(next.x, next.y, tz))) break;
     cur = next;
     pulled++;
@@ -501,7 +511,7 @@ export interface CheminsDepuis {
  *  d'un ennemi. Les sauts (`jumpNeighbors`) rejoignent des atterrissages déjà validés. (`env.noStop` ignoré : le but
  *  est validé en amont.) PUR. */
 export function cheminsDepuis(scene: Scene, depart: Pt, env: MoveEnv, cat: Catalogue = catalogueDuProcessus()): CheminsDepuis {
-  const { blocked, foot = 1, jump = 0, swim, traverse } = env;
+  const { blocked, foot = 1, swim, traverse } = env;
   const edges = wallEdges(scene);
   const debut = pointDeCase(depart.x, depart.y, pz(depart));
   const came = new Map<string, string | null>([[key(debut.x, debut.y, pz(debut)), null]]);
@@ -512,11 +522,11 @@ export function cheminsDepuis(scene: Scene, depart: Pt, env: MoveEnv, cat: Catal
     for (const n of neighborsOf(scene, p, cat, swim, traverse)) {
       const k = key(n.x, n.y, pz(n));
       if (came.has(k)) continue;
-      if (foot > 1 && !footFits(scene, n.x, n.y, pz(n), foot, blocked, cat, swim)) continue;
+      if (foot > 1 ? !footFits(scene, n.x, n.y, pz(n), env, cat) : !admisSurLaCase(scene, n.x, n.y, pz(n), env, cat)) continue;
       came.set(k, de);
       if (foot > 1 || !blocked.has(k)) file.push(n);
     }
-    for (const n of jumpNeighbors(scene, p, jump, blocked, foot, edges, cat, swim)) {
+    for (const n of jumpNeighbors(scene, p, env, edges, cat)) {
       const k = key(n.x, n.y, pz(n));
       if (came.has(k)) continue;
       came.set(k, de);

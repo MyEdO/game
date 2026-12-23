@@ -9041,5 +9041,268 @@
       "note": "DSLF 085 « Caught by the Watch »"
     },
     "maison": "Un délit se paie : le Guet le voit ou non, interpelle, se laisse soudoyer ou non, punit dans la rue ou arrête, et le procès rend sa peine. Un détenu quitte sa compagnie jusqu’à sa libération ; il est gardé à la geôle la plus proche par les routes. Les tables de la justice (présence du Guet, interpellation, intégrité, sanction, procès, peines) portent chacune leurs valeurs maison (MyEdO/game#7420)."
+  },
+  {
+    "id": "boyau",
+    "type": "regles",
+    "label": "Boyau",
+    "descRef": {
+      "book": "lords-of-stone-and-steel",
+      "ch": "38",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "ratholes",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 2,
+          "sum": "7bffd21d49e1a2bc"
+        }
+      ]
+    },
+    "source": {
+      "book": "lords-of-stone-and-steel",
+      "page": 57,
+      "note": "LSS 38 l.13-17"
+    },
+    "passage": {
+      "debout": "petite",
+      "rampant": "moyenne",
+      "occupants": [
+        {
+          "si": {
+            "kind": "any",
+            "of": [
+              {
+                "kind": "has",
+                "who": "target",
+                "what": "group",
+                "ref": {
+                  "id": "skaven"
+                }
+              },
+              {
+                "kind": "has",
+                "who": "target",
+                "what": "group",
+                "ref": {
+                  "id": "gobelins"
+                }
+              },
+              {
+                "kind": "has",
+                "who": "target",
+                "what": "group",
+                "ref": {
+                  "id": "goules"
+                }
+              },
+              {
+                "kind": "has",
+                "who": "target",
+                "what": "talent",
+                "ref": {
+                  "id": "contorsionniste"
+                }
+              },
+              {
+                "kind": "has",
+                "who": "target",
+                "what": "talent",
+                "ref": {
+                  "id": "bon-marcheur",
+                  "spec": "rocailleux"
+                }
+              }
+            ]
+          },
+          "passive": [
+            {
+              "op": "marcheSousEtat",
+              "etat": {
+                "id": "a-terre"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": "passage-bas",
+    "type": "regles",
+    "label": "Passage bas",
+    "descRef": {
+      "book": "lords-of-stone-and-steel",
+      "ch": "38",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "underpass",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 3,
+          "sum": "d44a3618c059bdb5"
+        }
+      ]
+    },
+    "source": {
+      "book": "lords-of-stone-and-steel",
+      "page": 57,
+      "note": "LSS 38 l.21-27"
+    },
+    "passage": {
+      "debout": "moyenne",
+      "occupants": [
+        {
+          "si": {
+            "kind": "all",
+            "of": [
+              {
+                "kind": "compare",
+                "subject": {
+                  "who": "target",
+                  "field": "size"
+                },
+                "op": "==",
+                "value": 3
+              },
+              {
+                "kind": "not",
+                "of": {
+                  "kind": "any",
+                  "of": [
+                    {
+                      "kind": "has",
+                      "who": "target",
+                      "what": "group",
+                      "ref": {
+                        "id": "skaven"
+                      }
+                    },
+                    {
+                      "kind": "has",
+                      "who": "target",
+                      "what": "group",
+                      "ref": {
+                        "id": "gobelins"
+                      }
+                    },
+                    {
+                      "kind": "has",
+                      "who": "target",
+                      "what": "group",
+                      "ref": {
+                        "id": "goules"
+                      }
+                    },
+                    {
+                      "kind": "has",
+                      "who": "target",
+                      "what": "talent",
+                      "ref": {
+                        "id": "bon-marcheur",
+                        "spec": "rocailleux"
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "passive": [
+            {
+              "op": "testMod",
+              "amount": -10,
+              "movementOnly": true
+            }
+          ],
+          "maladresse": [
+            {
+              "op": "wounds",
+              "amount": 8,
+              "ignoreTB": false,
+              "ignoreAP": false,
+              "min": 1,
+              "localisation": "tete"
+            },
+            {
+              "op": "condition",
+              "id": {
+                "id": "sonne"
+              },
+              "value": 1
+            }
+          ]
+        },
+        {
+          "si": {
+            "kind": "any",
+            "of": [
+              {
+                "kind": "has",
+                "who": "target",
+                "what": "group",
+                "ref": {
+                  "id": "trolls"
+                }
+              },
+              {
+                "kind": "has",
+                "who": "target",
+                "what": "group",
+                "ref": {
+                  "id": "rats-ogres"
+                }
+              },
+              {
+                "kind": "all",
+                "of": [
+                  {
+                    "kind": "compare",
+                    "subject": {
+                      "who": "target",
+                      "field": "size"
+                    },
+                    "op": "==",
+                    "value": 4
+                  },
+                  {
+                    "kind": "any",
+                    "of": [
+                      {
+                        "kind": "has",
+                        "who": "target",
+                        "what": "talent",
+                        "ref": {
+                          "id": "contorsionniste"
+                        }
+                      },
+                      {
+                        "kind": "has",
+                        "who": "target",
+                        "what": "talent",
+                        "ref": {
+                          "id": "bon-marcheur",
+                          "spec": "rocailleux"
+                        }
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          "passive": [
+            {
+              "op": "marcheSousEtat",
+              "etat": {
+                "id": "a-terre"
+              }
+            }
+          ]
+        }
+      ]
+    }
   }
 ]

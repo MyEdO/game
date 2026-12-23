@@ -16,6 +16,7 @@ import { type Scene } from '../monde/scene';
 import { sceneMetresPerTile } from '../../geometry/grid';
 import { departSansDesengagement, isEngagedWith } from '../../engine/engagement';
 import { isOutOfAction } from '../../engine/conditions';
+import { esquiveInterdite } from '../../engine/jambes';
 import { groupAdvantage } from '../../engine/advantagePool';
 import { canDisengageWithLessAdvantage, couvreLeDesengagement, retreatAdvantageCost } from '../../engine/combatFeatures/dispatch';
 import { spendableAdvantage } from './advantagePool';
@@ -108,9 +109,10 @@ export const acrobatiesMeilleures = (mover: Combatant, cat: Catalogue): boolean 
   acrobatiesOffertes(mover, cat) && testValue(mover, { skill: ACROBATIES }, undefined, cat) > defenseValue(mover, 'esquive', undefined, undefined, cat);
 
 /** Option « Utiliser l'Esquive » (ou Représentation (Acrobaties)) : LDB 15 l.49 ; LDB 16 l.125 ; LDB 40 l.74 ; l'Encerclé
- *  (`estEncerclee`), CRB 035 l.49. `null` = ouverte, sinon la raison. */
+ *  (`estEncerclee`), CRB 035 l.49 ; l'Esquive fermée (`esquiveInterdite`) sans Représentation (Acrobaties) offerte, LSS 38 l.17. `null` = ouverte, sinon la raison. */
 export function refusDEsquiveDeDesengagement({ active, battle, scene }: CtxDeFuite, cat: Catalogue): RaisonDuRefus | null {
   return (estEncerclee(scene, battle.combatants, active, cat) ? { motif: 'encercle' } : null)
+    ?? (esquiveInterdite(active) && !acrobatiesOffertes(active, cat) ? { motif: 'esquiveInterdite' } : null)
     ?? refusActionDepensee(battle) ?? refusHorsDEtatDAgir(active, cat) ?? refusPriereImposee(active);
 }
 

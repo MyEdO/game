@@ -551,6 +551,7 @@ import {
   effectRef,
   COND,
   isActionLocked,
+  isConditionLocked,
   sansReactionAuxEtats,
   ecoulerLeTourDe,
   basculerHorsDeCombat,
@@ -812,7 +813,7 @@ import {
 } from '../engine/travelStages';
 import { exposureShelterFromTent, exposureTestCount, type ExposureKind, type ExposureSeverity } from '../engine/exposure';
 import { groupeAPoudre, isThrownWeapon, maniementRetenu, sansAugmentationDuGroupe } from '../engine/weaponGroup';
-import { moveReachFor, flyReachable, fleeReachable, pushAway, pullToward, pathTo, sensDepuis, tileKey, tileFromKey, estUnEspaceClos, Pt } from './monde/path';
+import { distancesDeMarcheVers, moveReachFor, flyReachable, fleeReachable, pushAway, pullToward, pathTo, sensDepuis, tileKey, tileFromKey, estUnEspaceClos, Pt } from './monde/path';
 import { terrainEntree } from './monde/terrain';
 import { casesDansLaPortee, chebyshev, porteeEnCases } from '../engine/grid';
 import {
@@ -839,9 +840,10 @@ import { balayerLesGrappins, estAmarree, tientSaLigne } from './grappins';
 import { massBattleTrackHit } from './massBattleFlow';
 // Géométrie de combat (`combatGeometry`) et gestes de placement (`combatPlacement`) — usage interne.
 import {
-  occupied, moveEnv, inRect,
+  envSubi, moveEnv, inRect,
   isFlankOrRear, smokeOf,
 } from './monde/combatGeometry';
+import { maladresseDuPassage, passageARamper, terrainsFermesA } from './monde/passages';
 import { displaceSmaller, garderLesFichesDesPnj, removeEntities, applyZoneCrossings } from './combatPlacement';
 import { releaseSeat, releaseUnavailableSeats } from './monde/seating';
 import { resolveWeaponArea, areaTargets, blastRadiusTiles, type AreaTargets } from './combatArea';
@@ -4429,7 +4431,7 @@ function ecartsDeLEsquive(get: Get, attaquant: Combatant, esquiveur: Combatant):
   const depart = corps.pos;
   if (!depart || !attaquant.pos || isOutOfAction(esquiveur, cat) || mountMovement(battle, esquiveur, sceneMetresPerTile(scene)) <= 0) return [];
   const foe = attaquant.pos;
-  const env = { blocked: occupied(battle, corps, cat), foot: footprintN(corps) };
+  const env = { ...envSubi(battle, corps, cat), foot: footprintN(corps) };
   const distance = (p: Pt) => Math.hypot(p.x - foe.x, p.y - foe.y);
   return DIR8_ORDER.flatMap((sens) => {
     const r = pushAway(scene, DIR8_DELTA[sens], depart, casesDeLaPoussee(scene), env, cat);
@@ -4539,12 +4541,26 @@ function ecrireLaMaladresse(get: Get, set: SetFn, porteur: Combatant, arme: Weap
   const ignoree = maladresseIgnoree(get, set, porteur);
   if (ignoree) { journaliser(get, set, [ignoree], 'information', { actorId: porteur.id }); return false; }
   if (incident && incident !== 'aTirer') return applyOups(get, set, porteur, arme, incident, new Map(), suivant) === MAIN_RENDUE;
+  if (!incident && maladresseAuPassage(get, set, porteur)) return false;
   const tableau: TableauDeMaladresse = incident ? 'incidentDeTir' : 'oups';
   if (jetSurfaced(get(), porteur)) {
     pushHost(get, set, (index) => ({ id: `cons-maladresse-${porteur.id}-${index}`, kind: 'jetDeMaladresse', jet: 'maladresse', actorId: porteur.id, maladresse: { weapon: arme, tableau, result: null, coup: suivant } }));
     return true;
   }
   return applyOups(get, set, porteur, arme, rollOups(battleRng(), get().catalogue, tableau), new Map(), suivant) === MAIN_RENDUE;
+}
+
+/** La Maladresse de `porteur` dans un passage qui la remplace (`maladresseDuPassage`), à la place du Tableau des Oups !.
+ *  LSS 38 l.23 */
+function maladresseAuPassage(get: Get, set: SetFn, porteur: Combatant): boolean {
+  const { scene, catalogue } = get();
+  const subie = scene && maladresseDuPassage(scene, porteur, catalogue);
+  if (!subie) return false;
+  const source: EffectSource = { kind: 'regle', id: subie.regle };
+  journaliser(get, set, applyOps(porteur, subie.ops, { idNeuf: get().forgerUnId, rng: battleRng(), auteurId: null, source, catalogue, ...crochetsDeBlessure(get, set) }), 'degats', { actorId: porteur.id });
+  set(touchActors(get()));
+  checkBattleOver(get, set);
+  return true;
 }
 
 /** CRB 047 l.21 */
@@ -5059,7 +5075,7 @@ function applyShieldReaction(get: Get, set: SetFn, defender: Combatant, attacker
     // Le couple de l'attaquant recule sur la géométrie de sa monture (`mountOf`). LDB 14 l.179
     const repousse = mountOf(battle, attacker) ?? attacker;
     if (defender.pos && repousse.pos && !isOutOfAction(attacker, get().catalogue)) {
-      const r = pushAway(get().scene!, sensDepuis(defender.pos, repousse.pos), repousse.pos, casesDeLaPoussee(get().scene), { blocked: occupied(battle, repousse, cat) }, cat);
+      const r = pushAway(get().scene!, sensDepuis(defender.pos, repousse.pos), repousse.pos, casesDeLaPoussee(get().scene), envSubi(battle, repousse, cat), cat);
       if (r.pushed > 0) {
         const from = { ...repousse.pos };
         placerLeCouple(battle, get().scene, attacker, r.dest, get().catalogue);
@@ -6146,7 +6162,7 @@ function entrainerLaProie(get: Get, set: SetFn, attacker: Combatant, tgt: Combat
   const cat = get().catalogue;
   const proie = mountOf(b, tgt) ?? tgt;
   if (!proie.pos || !attacker.pos || sizeGap(attacker.size, tgt.size, cat) <= 0) return [];
-  const r = pullToward(get().scene!, attacker.pos, proie.pos, chebyshev(attacker.pos, proie.pos), { blocked: occupied(b, proie, cat) }, cat);
+  const r = pullToward(get().scene!, attacker.pos, proie.pos, chebyshev(attacker.pos, proie.pos), envSubi(b, proie, cat), cat);
   const lignes: EntreeDuJournal[] = [];
   const from = { ...proie.pos };
   if (r.pulled > 0 && placerLeCouple(b, get().scene, tgt, r.dest, cat)) {
@@ -8609,7 +8625,7 @@ export function crochetDePoussee(get: Get, set: SetFn): Required<Pick<OpsCtx, 'o
         : ctx.caster?.pos ? sensDepuis(ctx.caster.pos, corps.pos) : null;
       if (!sens) return immobile;
       const mpt = sceneMetresPerTile(scene);
-      const r = pushAway(scene, sens, corps.pos, casesDansLaPortee(metres, mpt), { blocked: occupied(battle, corps, get().catalogue) }, get().catalogue);
+      const r = pushAway(scene, sens, corps.pos, casesDansLaPortee(metres, mpt), envSubi(battle, corps, get().catalogue), get().catalogue);
       const depart = { ...corps.pos };
       const bouge = r.pushed > 0 && placerLeCouple(battle, scene, cible, r.dest, get().catalogue);
       if (bouge) {
@@ -11289,6 +11305,26 @@ function runShipAI(get: Get, set: SetFn, ship: Combatant): void {
   endShipTurn(get, set, ship);
 }
 
+/** `c` marche-t-il jusqu'au contact d'une de `cibles`, debout ou `aTerre` (`terrainsFermesA`) ? */
+function rejointUneCible(scene: Scene, battle: BattleState, c: Combatant, cibles: readonly Combatant[], aTerre: boolean, cat: Catalogue): boolean {
+  const marche = distancesDeMarcheVers(scene, [c.pos!], { ...moveEnv(battle, c, cat), terrainsFermes: terrainsFermesA(c, cat, aTerre) }, cat);
+  return cibles.some(({ pos }) => pos && DIR8_ORDER.some((d) => marche.vers(tileKey(pos.x + DIR8_DELTA[d].gx, pos.y + DIR8_DELTA[d].gy, pos.z ?? 0)) !== undefined));
+}
+
+/** La posture que l'IA prend au passage étroit : À Terre au bord de celui qui seul mène à une cible de `cibles`, debout
+ *  dès qu'elle en est sortie, par les gestes du joueur (`seMettreATerre`, `seRelever`). LSS 38 l.15, l.25 */
+function prendreSaPosture(get: Get, c: Combatant, cibles: readonly Combatant[]): void {
+  const { scene, battle, catalogue: cat } = get();
+  if (!scene || !battle || !c.pos || !canTakeAction(c, cat)) return;
+  const aTerre = c.conditions.find((x) => x.id === COND.aTerre);
+  if (aTerre) {
+    const deLuiMeme = aTerre.pionsLies?.every((p) => p.source?.kind === 'regle');
+    if (deLuiMeme && !isConditionLocked(aTerre, c, cat) && (rejointUneCible(scene, battle, c, cibles, false, cat) || !rejointUneCible(scene, battle, c, cibles, true, cat))) jouerSousLePiloteIA(get, c, (a) => a.seRelever());
+    return;
+  }
+  if (passageARamper(scene, c, cat) && !rejointUneCible(scene, battle, c, cibles, false, cat) && rejointUneCible(scene, battle, c, cibles, true, cat)) jouerSousLePiloteIA(get, c, (a) => a.seMettreATerre());
+}
+
 export function runEnemyAI(get: Get, set: SetFn, enemyId: string) {
   const s = get();
   const { battle, scene } = s;
@@ -11332,6 +11368,7 @@ export function runEnemyAI(get: Get, set: SetFn, enemyId: string) {
     const freeMount = mountableNear(get(), battle, scene, enemy);
     if (freeMount) jouerSousLePiloteIA(get, enemy, (a) => a.monterEnSelle(freeMount.id));
   }
+  prendreSaPosture(get, inBattleId(get().battle!, enemy.id) ?? enemy, heroes);
   const moi = inBattleId(get().battle!, enemy.id) ?? enemy;
   // Sélection de loadout (avant de bâtir l'entrée IA) : dégaine l'arme à distance hors de portée de mêlée,
   // l'arme de mêlée au contact — pour que `buildAiInput` voie le bon `weapons` (le tireur tire sa fronde).

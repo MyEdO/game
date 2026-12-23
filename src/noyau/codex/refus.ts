@@ -182,6 +182,7 @@ function trousDuRefus(r: RaisonDuRefus, cat: Catalogue): Parameters<typeof t>[1]
       const raison = entreeDe('etats', r.etat.id, cat)?.lockedReason;
       return { raison: raison != null ? dataLabel(raison) : humanizeRefus({ motif: 'etatVerrouille' }, cat) };
     }
+    case 'verrouDUnPassif': return { par: refLabel(r.par.category, { id: r.par.id }, undefined, cat), etat: refLabel('etats', r.etat, undefined, cat) };
     case 'determinationSansFenetre':
       return { etat: refLabel('etats', r.etat, undefined, cat), source: refLabel(r.source.category, { id: r.source.id }, undefined, cat) };
     case 'bourseSousPlancher': return { plancher: formatMoney(r.plancher) };
