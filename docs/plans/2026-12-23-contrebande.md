@@ -19,88 +19,113 @@ et 71 (cargaison, vente, événements, rumeurs) ; MSRC 13 (règles du commerce q
 
 | Besoin | Système |
 |---|---|
-| Trouver, acheter, marchander, vendre | la halle `src/noyau/landMarketFlow.ts`, `negoceDeCargaison.ts`, `engine/landCargo.ts` |
+| Trouver, acheter, marchander, vendre | la halle `src/noyau/landMarketFlow.ts`, `negoceDeCargaison.ts`, `engine/landCargo.ts`, `engine/bargain.ts` |
 | Dés d'étal posables | `ouvrirEtal` (`etalLotFlow.ts`), cible d'étal de plus |
-| Lot en soute, transfert, save | `CargoLot` (`engine/cargo.ts`) |
+| Lot en soute, transfert, save | `CargoLot` (`engine/cargo.ts`), `bulkCarriers`, `persistCarriersCargo`, `faitsDeCargaison` (`carriers.ts`) |
 | Rumeur qui désigne un acheteur | `TradeRumour`, `generateTradeRumour` |
-| Soudoyer, plaider, payer | Flow de scène (`sceneFlowSchema`), voies au choix (`ou`), nœud `choix` à `prix` ; patron `controle-a-quai` (`sea-events.json`) |
+| Un contrôle a-t-il lieu | table tirée à `modDuLieu: presenceDuGuet` (`auTraitDuLieu`, `opsDuMonde.ts`), comme `presence-du-guet` |
+| Soudoyer | tables `integrite-du-guet` et `pot-de-vin` (#7420) |
 | Être arrêté, jugé, détenu, récidiviste | ops `delit`, `delitSolde`, table `sanction-du-guet`, Condition `casier` (#7420) |
-| Qui garde ce lieu | `MapPlace.presenceDuGuet` et `patrouilleAuLieu` |
-| Événements des Revenus | ops `revenusDIntermede`, `revenusInterdits`, `money` ; `tables.json`, `tirageCommun` |
+| Difficulté selon ce qu'on transporte | `difficultyBy` du Test |
+| Événements des Revenus | ops `revenusDIntermede`, `revenusInterdits`, `money` ; tables tirées, `tirageCommun` |
 
 Écarté : une troisième formule de `FORMULES_DES_MARCHES` (suggestion du ticket). Elle recopierait l'achat, le dé
-d'acheteur, la moitié du lot, le Marchandage et la conclusion de la halle, qui ne changent que de nombres. La contrebande
-est une OFFRE et un LOT de plus dans la halle, à termes propres.
+d'acheteur, la moitié du lot, le Marchandage et la conclusion de la halle, qui ne changent que de nombres. Écartée aussi,
+une collection de contrôles : le lieu nomme une table, et la table porte tout.
 
 ## Modèle
 
-**Le document `contrebande.json`** (forme de `land-cargo.json`, blocs sourcés) :
+**Le document `contrebande.json`** (blocs sourcés, forme de `land-cargo.json`) :
 
+- `natures`, dans l'ordre croissant (69 l.35-42) : `taxee-courante` (+0), `taxee-de-luxe` (−10), `interdite` (−20),
+  `subversive` (−30) ; chacune `id`, `label`, `difficulty`. La gravité du délit est dite par la table du contrôle ;
 - `recherche` : `multiplicateur` 10, `bonusDeCommerce` 20, `ragot` (Difficulté) ; vaut à l'achat et pour l'acheteur (71 l.43, l.57) ;
 - `generateur` : `die` d100, `entries` ; chaque rangée est un **statut** : `id`, `min`, `max`, `label`, `coutPct` (50, 60,
-  70, 80, 90), `sansMarchandage?` (Trahison), `cargaisons: [{ cargaison: ref cargoes, gravite }]` (71 l.71-81) ;
+  70, 80, 90), `sansMarchandage?` (Trahison), `cargaisons: [{ cargaison, nature }]` (71 l.71-81) ;
 - `marchandage` : achat gagné −10, perdu 0 ; vente gagnée +10, Négociateur +20, perdue −20, Négociateur −10 (71 l.59, l.81) ;
 - `charme` : Difficulté +0, DR ±1 (71 l.59) ;
-- `rumeurs` : `die` d10, `entries` : `id`, `min`, `max`, `cargaisons` (71 l.98-113), Ragot −10.
-
-La **gravité** (`graviteSchema` de la justice : mineur, modéré, grave, odieux) tient les quatre lignes du tableau de
-Subornation (69 l.35-42 : taxé courant +0, luxe −10, interdit −20, trahison ou hérésie −30). Elle se lit par cargaison du statut,
-car la rangée « Banned, Special » mêle les armes (−20) et les tracts hérétiques (−30).
+- `rumeurs` : `die` d10, `entries` : `id`, `min`, `max`, `demande?: cargaisons`, `offre?: { statut, cargaisons }` (71 l.98-113), Ragot −10.
 
 **Deux marchandises neuves** dans `cargoes.json` (voie `terre`), prix maison : `ecrits-defendus`, `ingredients-impies`.
 
-**Le lieu dit ce qui est taxé ou interdit chez lui** : `market.trafic?: [{ statut, cargaisons: [{ cargaison, gravite }] }]`
-remplace, pour ce statut, la liste du générateur.
+**Le lieu dit ce qui est taxé ou interdit chez lui** : `market.trafic?: [{ statut, cargaisons: [{ cargaison, nature }] }]`, la
+forme du générateur, dont il remplace la liste pour ce statut.
 
-**L'offre** de la halle a un `id` propre (sa cargaison, ou statut et cargaison), car un même bien se vend au grand jour et
-sous le manteau. L'offre et le **lot** portent `contrebande?: { statut, gravite }`, le lot en plus `payeGold`, le prix payé par Enc.
+**Le lot** (`CargoLot`) porte, tous facultatifs : `nature` (acheté sous le manteau), `papiers` (en règle), `achat: { lieu,
+jour, prixGold }`, `refus: { lieu, jour }`, `passe: lieu`. Sa **nature au lieu** (`natureDuLot`, pure) est la pire entre la
+sienne et celle que `trafic` du lieu donne à son bien : une cargaison légale ailleurs devient illicite là où elle est interdite.
 
-**La Condition** `contrebande` (`gravite?` au moins) : le groupe transporte un lot illicite de cette gravité ou pire.
-**L'op du monde** `saisirLaContrebande` : retire les lots illicites de tous les porteurs du groupe. **La formule**
-`valeurCargaison` admet `'contrebande'` : la valeur de ces lots au prix de base.
+**L'offre** de la halle a un `id` propre (sa cargaison, ou statut et cargaison), et, sous le manteau, `statut` et `nature`.
 
-**Le contrôle**, collection `controles.json` : `{ id, label, source, maison, quand: Condition, chance: { base, parPresence }, flow }`,
-désigné par `MapPlace.controle?: ref('controle')`. À la première ouverture du marché d'un séjour, si `quand` est vrai, un dé
-du monde (`openWorldTest`) dit s'il tombe : `base + parPresence × presenceDuGuet` %, 100 sous les yeux d'une patrouille ;
-le `flow` se joue au groupe (`runFlow`, comme `resolvePortArrival`), puis la halle s'ouvre. Le séjour contrôlé est retenu à l'état et
-s'efface quand le groupe quitte le lieu (`apresLeDeplacement`). Un autre `quand` et un autre `flow` font une quarantaine ou un péage.
+**La Condition** `lotsIllicites { nature? }` : le groupe transporte un lot sans papiers, illicite au lieu où il est, de cette
+nature ou pire. **L'op du monde** `lotsIllicites { sort: 'saisis' | 'enRegle' }` : retire ces lots de tous les porteurs du groupe,
+ou leur donne des papiers ; bâtie sur le cœur de `applyLandCargoRaid`, extrait avec un filtre de lots. **La formule**
+`valeurCargaison: 'illicite'` : leur valeur au prix de base, lue sur `bulkCarriers`.
+
+**Le casier** retient que le délit dont on répond est la seule contrebande : op `delit { contrebande }`, Condition
+`casier { contrebande }`, au patron de `flagrant` ; tout autre délit l'efface.
+
+**Le contrôle** : `MapPlace.controle?: ref('table')`, une table tirée. Il se joue à l'arrivée du groupe au lieu et à l'ouverture
+du marché, quand un lot illicite sans papiers n'y est pas passé (`passe` ≠ ce lieu). Les lots du groupe sont alors marqués passés, contrôlés
+ou non ; un lot acheté ici l'est d'emblée. Un lot remisé dehors ou confié à une autre compagnie garde donc son contrôle dû, et
+nul séjour n'est à retenir. La rangée se joue pour le groupe entier (`jouerLaRangee` sous `referent`), qui choisit qui parle ;
+le **propriétaire** du porteur du pire lot en est le référent et répond du délit. `tirageCommun` et `rangeeDeTable` gagnent la cible `compagnie`.
+
+**La table `controle-des-cargaisons`** (d10, `modDuLieu: presenceDuGuet`) : 5 et moins, on passe ; 6 et plus, une fouille,
+soit 50 % et 10 de plus par point de présence, comme DSLF 084 l.27-33. La fouille est un Test opposé de Discrétion contre la Perception du Guet
+(modificateurs des rangées de `presence-du-guet`) : réussi, on passe ; raté, la cargaison est trouvée. Alors `delit { contrebande }`, modéré, grave
+dès `interdite`, odieux dès `subversive` (DSLF 091 l.25, l.63-67, l.75), puis le choix :
+
+- **soudoyer** : Subornation à la Difficulté de la nature ; réussie, `integrite-du-guet` dit si l'homme s'achète et
+  `pot-de-vin` à quel prix ; ratée, on plaide. Son refus, ou celui de payer, mène à `sanction-du-guet` : la protection d'un gang y joue
+  d'abord, puis, si le casier est de `contrebande`, on plaide au lieu d'être arrêté ;
+- **plaider**, table `plaidoyer-de-contrebande` : Charme ou Savoir (Loi), au choix, à la Difficulté de la nature.
+  - Réussi : 10 % de la valeur en amende achètent les papiers, et le délit s'éteint ; qui ne paie pas est saisi et
+    condamné. Récidiviste ou subversif : saisi et condamné, sans amende offerte.
+  - Raté : amende, saisie, condamnation. Maladresse, récidive ou subversif : saisie et arrestation (`sanction-du-guet` 2).
+
+L'automate et le siège absent plaident, paient l'amende et ne soudoient pas.
 
 ## Le parcours
 
-1. À la halle, « Chercher sous le manteau » (`chercherLaContrebande`) : Test de Ragot (+0) du groupe ; réussi, l'étal de
+1. À la halle, « Chercher sous le manteau » (`chercherLaContrebande`, geste `monde`) : Test de Ragot (+0) du groupe ; réussi, l'étal de
    contrebande tire : présence d'une cargaison, statut, marchandise de ce statut, quantité (`rollCargoQuantity`), prix de base ;
-   puis le Ragot (−10) des rumeurs du milieu. Une recherche par ouverture de la halle.
-2. Achat : prix de base × `coutPct`, Marchandage aux termes du document ; en Trahison, aucun Marchandage.
-3. Vente : acheteur au d100 de `recherche`, moitié du lot en seconde tentative (halle). Un acheteur connu par une rumeur du
-   lieu et du bien paie le prix de liste ; un acheteur de rencontre part du prix PAYÉ. Marchandage aux termes du document,
-   précédé, au choix du joueur, d'un Test de Charme (+0) qui vaut ±1 DR.
-4. Au port, un lot illicite ne se vend ni ne se brade ; à la halle, il ne se brade pas.
-5. Contrôle (`fouille-du-guet`) : le joueur choisit de soudoyer ou de plaider.
-   - Subornation à la Difficulté de la pire gravité portée ; réussie, le garde dit son prix (1d10 pistoles × 1, 3, 5 ou 10
-     selon la gravité, DSLF 096 l.16-18) ; payé, on passe ; ratée ou refusé, on plaide.
-   - Plaider : Charme ou Savoir (Loi), au choix, à la même Difficulté. Réussi : l'amende, 10 % de la valeur des lots
-     illicites (MDG 15 l.247), et l'on passe papiers en règle ; qui ne la paie pas est saisi. Raté : amende et saisie, et
-     délit au casier ; Maladresse ou récidive : l'arrestation (`sanction-du-guet`). Un récidiviste est toujours saisi.
-   - Gravité odieuse : ni amende ni papiers. Plaidé avec succès, la cargaison est saisie ; sinon saisie et arrestation.
+   puis le Ragot (−10) des rumeurs du milieu. Une recherche par lieu et par jour (`recherchesDuMilieu` à l'état). Une
+   rumeur d'`offre` qui vise ce lieu tient lieu de dé de présence et de statut, puis s'éteint.
+2. Achat : prix de base × `coutPct`, Marchandage aux termes du document ; en Trahison, aucun Marchandage. « An additional 10% off » se
+   lit 10 % du prix demandé.
+3. Vente d'un lot illicite ici : acheteur au d100 de `recherche`, moitié du lot en seconde tentative (halle). Une rumeur de
+   `demande` du lieu et du bien tient lieu de d100, paie le prix de liste, et s'éteint à la vente ; un acheteur de rencontre part du prix PAYÉ.
+   Marchandage aux termes du document, précédé, au choix du joueur, d'un Test de Charme (+0) qui vaut ±1 DR.
+4. **Toute cargaison**, légale ou non, ne se vend pas à la halle où elle fut achetée avant une semaine (MSRC 13 l.143) ; sans acheteur
+   après la seconde tentative (l.146), ou refusée après Marchandage, elle ne s'y repropose pas avant une semaine non plus.
+5. Au port, un lot illicite ne se vend ni ne se brade ; à la halle, il ne se brade pas. Des papiers dispensent du contrôle,
+   ils ne rendent pas le lot vendable au grand jour.
 
 ## Lots
 
-- **Lot 1, le noyau** : document, collection, marchandises, Condition, op, formule, halle, contrôle, save, tests.
-- **Lot 2, la vue** : `marcheEnVue`, projection, hôtes 2D et Godot (statut de l'offre et du lot, geste de recherche), Codex, libellés.
-- **Lot 3, les événements** : `evenements-de-contrebande` (d10, 71 l.83-96) dans `tables.json`, tirés par une Activité sans coût
-  « Monter un coup de contrebande », ouverte à la carrière `contrebandier` avant ses Revenus, une fois par intermède ; ses
-  rangées sont des ops `revenusDIntermede`, `revenusInterdits` et `money`. La rangée 9 (« Roll Earnings twice and take the
-  highest ») demande que le jet de Revenus se tire deux fois, le meilleur gardé.
-- **Lot 4, la pose** : `controle` et `trafic` dans Ubersreik (deux marchés), Chroniques (marchés de villes de l'Index
-  géographique, MSRC 13 l.183-278) ; un parcours par projet ; Atlas `docs/raw/4e/contrebande.md`.
+- **1A, le socle** : document, marchandises, `trafic`, champs du lot, `natureDuLot`, Condition, op, formule, casier, save.
+- **1B, la halle** : `id` d'offre, étal du milieu, achat, vente, rumeurs, l.143 et l.146 ; vue (`marcheEnVue`, `ecran.ts`, hôtes 2D et Godot).
+- **1C, le contrôle** : `MapPlace.controle`, déclencheur, cible `compagnie`, tables `controle-des-cargaisons` et `plaidoyer-de-contrebande`, branche de `sanction-du-guet`.
+- **2, les événements** : `evenements-de-contrebande` (d10, 71 l.83-96) dans `tables.json`, tirés quand un contrebandier (4e et 5e) prend
+  l'Activité Revenus, avant son gain et sans geste séparé (71 l.69) : `avantLesRevenus`, Flow de la carrière, pendant du
+  `suiteDesRevenus` de #7530. `revenusDIntermede` gagne `meilleurDeDeux` (rangée 9 : le gain tiré deux fois, le meilleur
+  gardé, dit au journal) ; `revenusInterdits` gagne `auLieu` (rangée 10 : l'interdit tient au héros et à sa ville jusqu'à ce qu'il
+  prenne ses Revenus dans une autre).
+- **3, la pose** : `controle` et `trafic` dans Ubersreik (`teubrucke` et un marché créé) et Chroniques (deux marchés créés dans des villes de
+  l'Index géographique, MSRC 13 l.183-278) ; un parcours par projet ; Atlas `docs/raw/4e/contrebande.md`.
 
 ## Arbitrages (valeurs maison, à consigner au ticket)
 
 - C1. Prix de vente : « sell for their list price » (71 l.81) vaut pour l'acheteur connu d'avance (71 l.55), « 10% over what the
-  Character paid » (71 l.59) pour celui trouvé au hasard. Les deux phrases tiennent ainsi ensemble.
-- C2. Le contrôle a 50 % de chance, 10 de plus par point de présence du Guet : les rangées 6 à 10 du d10 de DSLF 084 l.27-33.
-- C3. Le contrôle se joue à l'entrée du marché, une fois par séjour ; ce qu'on achète sur place ne s'y contrôle pas.
-- C4. L'amende vaut 10 % de la valeur, le droit de douane de MDG 15 l.247 ; le livre ne la chiffre pas.
-- C5. « Banned normal items » se plaide comme le taxé, à −20 ; seule la gravité odieuse est « subversive » (69 l.48).
+  Character paid » (71 l.59) pour celui trouvé au hasard. Le joueur ne fixe pas son prix (71 l.57) : l'offre de l.59 le plafonne déjà.
+- C2. Le contrôle suit la table de présence du Guet, sa réussite en moins de 6 (DSLF 084 l.27-33).
+- C3. Le contrôle se joue à l'arrivée au lieu qui en a un, une fois par lot et par entrée ; ce qu'on achète sur place ne s'y contrôle pas.
+- C4. L'amende vaut 10 % de la valeur, le droit de douane de MDG 15 l.247. Le livre ne la chiffre pas ; tout saisir (DSLF 085 l.9) et
+  jusqu'à 50 CO (DSLF 090 l.9) valent pour le délinquant pris, pas pour qui achète ses papiers.
+- C5. « Banned normal items » se plaide comme le taxé, à −20 ; « swords for revolting peasants » (69 l.48) dépend de l'acheteur, que le jeu ne
+  connaît pas : seule la nature subversive l'est.
 - C6. Le prix des marchandises interdites spéciales et de Trahison, laissé au MJ (71 l.81), est écrit dans `cargoes.json`.
-- C7. Rien ne se cache : comme au port (utilisateur, 2026-09-29, #2144).
+- C7. La Discrétion cache la cargaison (69 l.31, 71 l.49, DSLF 084 l.31-33) ; le contrôle à quai de #2144, chez MDG, ne change pas.
+- C8. Le Ragot de recherche est Intermédiaire (+0) : 71 l.13 nomme le Test sans sa Difficulté.
+- C9. Le prix du garde se dit dès la Subornation réussie, sans deviner d'abord son intégrité (DSLF 096 l.25-26).
