@@ -1,4 +1,5 @@
 /** LA JOURNÉE EN SELLE : les bêtes poussées au-delà de leur endurance et leurs Incidents de monte. EDOC 07 l.142-174 ; #6408 */
+import { meteoDuLieu } from './meteoDuLieu';
 import type { Id } from '../data/schemas/grammaire/ref';
 import { stakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
 import { collectionDuCatalogue, entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
@@ -70,7 +71,7 @@ function heureDeTrop(get: Get, set: Set, uid: string, heures: number): Suite {
   pousseSi(insert, monoStep({
     id: `en-selle-${uid}-${heures}`, kind: 'rythmeEnSelle', icon: 'voyage/en-selle',
     label: stepDetail(t('step.auDelaDeLEndurance'), dataLabel(possessionLabel(possessionDeLaBete(get, uid), get().catalogue))),
-    actor: bete, difficulty: 'intermediaire', ligne: { test: RESISTANCE_DE_LA_BETE },
+    actor: bete, difficulty: 'intermediaire', ligne: { test: RESISTANCE_DE_LA_BETE, temps: meteoDuLieu(get()).subi },
     stake: stakeRef('voyage', 'route-monture-poussee', undefined, get().catalogue),
     meta: { beteLiee: uid, hours: heures - 1 },
   }, get().catalogue));
@@ -91,7 +92,7 @@ function suiteDeLHeure(get: Get, set: Set, uid: string, heures: number): Suite {
     id: `en-selle-${uid}-effondree`, kind: 'rythmeEnSelleEpuisement', icon: 'voyage/en-selle',
     label: stepDetail(t('step.effondrementDeLaMonture'), dataLabel(possessionLabel(possession, cat))),
     actor: bete, difficulty: 'intermediaire',
-    ligne: { test: RESISTANCE_DE_LA_BETE, valeur: skillBaseValue(bete, RESISTANCE_DE_LA_BETE, cat), valeurEtrangere: true },
+    ligne: { test: RESISTANCE_DE_LA_BETE, valeur: skillBaseValue(bete, RESISTANCE_DE_LA_BETE, cat), valeurEtrangere: true, temps: meteoDuLieu(get()).subi },
     stake: stakeRef('voyage', 'route-monture-effondree', undefined, cat),
     meta: { beteLiee: uid },
   }, cat));
@@ -153,7 +154,7 @@ export const TABLES = {
       pousseSi(insert, monoStep({
         id: `${step.id}-chute`, kind: 'rythmeEnSelleChute', icon: 'voyage/en-selle', label: t('step.resterEnSelle'),
         actor: cavalier, difficulty,
-        ligne: { test, surLaCible: malus.mods, surLeDR: malus.modsDR, ...(peutTenter(cavalier, test, cat) ? {} : { refus: refusNePeutTenter(cavalier, test) }) },
+        ligne: { test, temps: meteoDuLieu(get()).subi, surLaCible: malus.mods, surLeDR: malus.modsDR, ...(peutTenter(cavalier, test, cat) ? {} : { refus: refusNePeutTenter(cavalier, test) }) },
         stake: stakeRef('voyage', 'route-chute-de-selle', undefined, cat),
         meta: { beteLiee: uid, hours, chuteMetres: suites.riderTest.fallM },
       }, cat));

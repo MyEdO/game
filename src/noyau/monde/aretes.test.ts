@@ -549,7 +549,7 @@ describe('plateauDeLaScene — ce que chaque regard retire (#3476)', () => {
   });
   it('la clé du monde suit la météo du lieu que le regard montre, et elle seule : ni le regard ni la météo d’un intérieur ne la changent', () => {
     const cle = (s: Scene, r: Regard, travelPlan: unknown = null) =>
-      plateauDeLaScene(s, meteoDuLieu({ scene: s, travelPlan } as Pick<Jeu, 'scene' | 'travelPlan'>), [{ x: 1, y: 1 }], r, CAT).cleDuMonde;
+      plateauDeLaScene(s, meteoDuLieu({ scene: s, travelPlan, gameTime: 0 } as Pick<Jeu, 'scene' | 'travelPlan' | 'gameTime'>), [{ x: 1, y: 1 }], r, CAT).cleDuMonde;
     const sec = cle(maison(), 'tactique');
     expect(REGARDS.map((r) => cle(maison(), r)), 'sans météo, le regard ne la change pas').toEqual(REGARDS.map(() => sec));
     const enInterieur: Scene = { ...maison(), ambiance: 'interieur', weather: { id: 'pluie' }, visibilite: { id: 'brouillard' } };

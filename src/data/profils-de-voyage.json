@@ -203,10 +203,8 @@
       }
     },
     "saisons": [
-      "printemps",
-      "ete",
-      "automne",
-      "hiver"
+      "lustrie-seche",
+      "lustrie-inondee"
     ],
     "tablesDEtape": [
       "rencontres-de-jungle",

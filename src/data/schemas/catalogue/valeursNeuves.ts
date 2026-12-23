@@ -7,7 +7,7 @@ import { LIEU_NEUF } from '../grammaire/lieu';
 import { actorRefSchema, partyWhoSchema, startleCauseSchema, type Condition } from '../grammaire/mecanique';
 import { armeAdverseSchema, hitLocationSchema, marqueurDeGroupeSchema } from '../grammaire/valeurs';
 import type { Catalogue, EntreeDuDataset } from './catalogue';
-import { actionSemee, classeSemee, contactSeme, croissanceSemee, factionSemee, objetSeme, regleSemee, sorteSemee } from './semences';
+import { actionSemee, classeSemee, contactSeme, croissanceSemee, factionSemee, objetSeme, regleSemee, sorteSemee, traitSeme } from './semences';
 
 /** La Condition « Toujours » : l'absence de condition d'un `when`. */
 export const CONDITION_TOUJOURS: Condition = { kind: 'always' };
@@ -51,6 +51,7 @@ export function recastSousCatalogue(cond: Condition, kind: Condition['kind'], ca
     case 'elanEnJeu': return { kind: 'elanEnJeu' };
     case 'horsDeSonTerrain': return { kind: 'horsDeSonTerrain' };
     case 'etapeEnSaisonFroide': return { kind: 'etapeEnSaisonFroide' };
+    case 'issueDEtape': return cond.kind === kind ? cond : { kind, issue: 'suppressExposure' };
     case 'allieAuContact': return cond.kind === 'allieAuContact' ? cond : { kind: 'allieAuContact', tel: CONDITION_TOUJOURS };
     case 'testDAction': {
       if (cond.kind === kind) return cond;
@@ -116,6 +117,11 @@ export function recastSousCatalogue(cond: Condition, kind: Condition['kind'], ca
     case 'mecene': return cond.kind === kind ? cond : { kind };
     case 'mouvementDuGroupe': return cond.kind === kind ? cond : { kind, op: '<=', value: 3 };
     case 'groupeEnSelle': return { kind };
+    case 'beteAuTrait': {
+      if (cond.kind === kind) return cond;
+      const id = traitSeme(cat);
+      return id === undefined ? undefined : { kind, trait: { id } };
+    }
     case 'faveurDue': return cond.kind === kind ? cond : { kind, niveaux: ['majeure'] };
     case 'gereUneEntreprise': return cond.kind === kind ? cond : { kind };
     case 'devoirDIntermede': return { kind };

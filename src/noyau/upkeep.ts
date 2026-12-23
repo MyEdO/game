@@ -34,9 +34,9 @@
  */
 import { isWeatherWarded, mettreALAbri, perilDExposition } from '../engine/exposure';
 import { fateSaveOrDie } from '../engine/fortune';
-import { severiteDExposition } from '../engine/travelStages';
+import { severiteDExposition, type Weather } from '../engine/travelStages';
 import { isIndoor } from './monde/scene';
-import { meteoDuLieu } from './meteoDuLieu';
+import { meteoDuLieu, tempsSubiPar } from './meteoDuLieu';
 import { battleRng } from './battleRng';
 import { engagerLesRecueillis, porteursABord, tickCampaignVesselWeek } from './shipCrew';
 import { jugerLesTrainsDeVie } from './trainDeVie';
@@ -79,7 +79,7 @@ import {
   finDEffet,
 } from '../engine/conditions';
 import { type CastPenalty, type Combatant, type ConditionInstance, type BodyShape, type Difficulty, type UpkeepDeferTest, type TestIds } from '../engine/types';
-import type { FicheDePnjGardee } from './etat';
+import type { FicheDePnjGardee, Jeu } from './etat';
 import { entreeDe, regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { momentDeLaRecuperation } from '../engine/regimeDesBlessures';
 import { openSequence, rollStep } from './rollSeam';
@@ -392,9 +392,12 @@ const vivresGatesPour = (get: Get, heroId: string): boolean => !!trajetDEtape(ge
  *  de l'Étape éprouve (`epreuvesDeFaimDeLEtape`, `noyau/travelPostes.ts`) ; `undefined` : le rythme de la règle. Lustria 83 l.119 */
 const joursEntreLesTestsDeFaim = (get: Get, heroId: string): number | undefined => (vivresGatesPour(get, heroId) ? Infinity : undefined);
 
-/** Le Test d'entretien `spec` du héros `h` au jour `d`, prêt à devenir une étape (`deferredUpkeepSteps`), sa ligne montée
- *  par la porte (`rollStep`) au moment où il est dû. */
-export function testDEntretien(h: Combatant, d: number, spec: Parameters<UpkeepDeferTest>[0], cat: Catalogue): DeferredUpkeepTest {
+/** Le temps que subit en route le voyageur `heroId` (`tempsSubiPar`), aucun hors d'un trajet. EDOC 08 l.82 ; Lustria 83 l.56 */
+const tempsDuVoyageur = (s: Jeu, heroId: string): Weather | undefined => (trajetDEtape(s, voyageursDuHeros(s, heroId)) ? tempsSubiPar(s, heroId) : undefined);
+
+/** Le Test d'entretien `spec` du héros `h` au jour `d` sous le temps `temps` qu'il subit (`tempsDuVoyageur`), prêt à devenir
+ *  une étape (`deferredUpkeepSteps`), sa ligne montée par la porte (`rollStep`) au moment où il est dû. */
+function testDEntretien(h: Combatant, d: number, spec: Parameters<UpkeepDeferTest>[0], temps: Weather | undefined, cat: Catalogue): DeferredUpkeepTest {
   // MSRC 16 l.140 ; LDB 20 l.176
   if (spec.tirage) return { heroId: h.id, kind: spec.kind, label: spec.label, day: d, tirage: spec.tirage, meta: spec.meta };
   // Les modificateurs du producteur passent TELS QUELS : ce site ne re-classe rien (famille) et ne perd rien
@@ -412,14 +415,14 @@ export function testDEntretien(h: Combatant, d: number, spec: Parameters<UpkeepD
   return {
     heroId: h.id, kind: spec.kind, label: spec.label, difficulty: spec.difficulty, day: d,
     ...(spec.test ? { test: spec.test } : {}),
-    ...rollStep({ ...decl, surLeDR: spec.modsDR, ...(spec.sources?.length ? { sources: spec.sources } : {}) }, cat),
+    ...rollStep({ ...decl, temps, surLeDR: spec.modsDR, ...(spec.sources?.length ? { sources: spec.sources } : {}) }, cat),
     meta: spec.meta,
   };
 }
 
-/** Le Test de Faim du héros `h` hors de ses jours sans manger (`testDeFaimHorsDesJours`), dû au jour `d`. Lustria 83 l.119 */
-export const testDeFaim = (h: Combatant, d: number, cat: Catalogue): DeferredUpkeepTest =>
-  testDEntretien(h, d, testDeFaimHorsDesJours(h, testValue(h, RESISTANCE, undefined, cat), cat), cat);
+/** Le Test de Faim du voyageur `h` hors de ses jours sans manger (`testDeFaimHorsDesJours`), dû au jour de `s`. Lustria 83 l.119 */
+export const testDeFaim = (s: Jeu & { catalogue: Catalogue }, h: Combatant): DeferredUpkeepTest =>
+  testDEntretien(h, dayIndex(s.gameTime), testDeFaimHorsDesJours(h, testValue(h, RESISTANCE, undefined, s.catalogue), s.catalogue), tempsDuVoyageur(s, h.id), s.catalogue);
 
 /** Le Test d'entretien DIFFÉRÉ du héros `h` au jour `d` (`testDEntretien`), remis à `onDeferTest` (cascade de nuit, pas
  *  d'horloge) au lieu d'être roulé ici (sinon témoin pré-résolu). Le Test
@@ -427,7 +430,7 @@ export const testDeFaim = (h: Combatant, d: number, cat: Catalogue): DeferredUpk
  *  jets (`openSequence`) : ses conséquences précèdent les actes qui le suivent dans la boucle. MyEdO/game#5803 */
 export function differe(get: Get, set: Set, h: Combatant, d: number, onDeferTest: (t: DeferredUpkeepTest) => void, cat: Catalogue): UpkeepDeferTest {
   return (spec) => {
-    const test = testDEntretien(h, d, spec, cat);
+    const test = testDEntretien(h, d, spec, tempsDuVoyageur(get(), h.id), cat);
     if (!estMembreHorsGroupe(get(), h.id)) return onDeferTest(test);
     openSequence(get, set, { title: dataLabel(spec.label), purpose: 'upkeep', steps: nightBands(deferredUpkeepSteps(get(), [test], compteurDeSequence(get(), 'upkeep'), cat)) });
   };

@@ -29,6 +29,7 @@
  * l'effectif minimal → Manque de bras (MDG 14 l.55). En combat, l'équipage est réel
  * (`battle.combatants`) et le Manque de bras s'applique aussi (`shipCrew.ts`).
  */
+import { meteoDuLieu } from './meteoDuLieu';
 import { journaliser } from './combatLog';
 import type { IdDeLieu } from '../lib/idDeLieu';
 import type { IconId } from '../data/schemas/icons';
@@ -1863,7 +1864,7 @@ function buildSeasicknessSteps(get: Get, set: Set, sea: SeaVoyageState): BuiltCa
   const bande = (id: string, label: PlayerText, diseaseId: string): BuiltCascadeStep | undefined => {
     const difficulty = difficulteDeContraction(diseaseId, catalogue);
     const porteurs = party.filter((h) => !h.dead && !isElfSpecies(h.species, catalogue) && expositionDue(h, diseaseId, dayIndex(get().gameTime), catalogue)).flatMap((h) => {
-      const ligne = ligneDeContraction(h, diseaseId, catalogue);
+      const ligne = ligneDeContraction(h, diseaseId, meteoDuLieu(get()).subi, catalogue);
       const test = { ...ligne.test, contexte, menace: 'maladie' as const };
       const talent = talentQuiDispense(h, test, difficulty, conditionsTenues(get()), catalogue);
       if (!talent) return [{ actor: h, ligne: { ...ligne, test }, menace: test.menace }];

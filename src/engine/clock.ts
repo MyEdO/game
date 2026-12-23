@@ -1,8 +1,10 @@
 /** EDO 12 l.13, l.17, l.19-30, l.32-47, l.60-203 */
+import type { z } from 'zod';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { collectionDuCatalogue, entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { IconId } from '../data/schemas/icons';
 import type { DureeEnJours, JourDuCalendrier } from '../data/schemas/grammaire/valeurs';
+import type { creneauHoraireSchema } from '../data/schemas/grammaire/mecanique';
 import { findTierEntry } from './tables';
 import { garanti } from '../lib/garanti';
 import { memoParIdentite } from '../lib/memoParIdentite';
@@ -188,6 +190,16 @@ export function ancreDePhase(phases: readonly { id: string; seuil: number }[], i
 export const NIGHT_WINDOW = { start: 22 * 60, end: 5 * 60 } as const;
 
 const minuteOfDay = (minutes: number) => ((minutes % MINUTES_PER_DAY) + MINUTES_PER_DAY) % MINUTES_PER_DAY;
+
+/** Un créneau de la journée (`creneauHoraireSchema`) : depuis une heure comprise, jusqu'à une autre exclue, chacune facultative. */
+export type CreneauHoraire = z.output<ReturnType<typeof creneauHoraireSchema>>;
+
+/** La minute `minutes` tombe-t-elle dans le créneau `c` ? PUR. */
+export function dansLeCreneau(minutes: number, c: CreneauHoraire): boolean {
+  const m = minuteOfDay(minutes);
+  return !(c.afterHour !== undefined && m < c.afterHour * 60 + (c.afterMinute ?? 0))
+    && !(c.beforeHour !== undefined && m >= c.beforeHour * 60 + (c.beforeMinute ?? 0));
+}
 
 /** Obscurité ? (seul seuil mécanique). Vrai si l'heure du jour ∈ NIGHT_WINDOW (qui enjambe minuit). */
 export function isNight(minutes: number): boolean {

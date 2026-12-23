@@ -1817,6 +1817,23 @@
     }
   },
   {
+    "id": "etape-monture-nerveuse",
+    "type": "stakes",
+    "label": "Tonnerre — retenir sa bête",
+    "cascade": "voyage",
+    "template": "Réussi : la bête au Trait Nerveux tient bon. Échec : elle s’enfuit ; un volontaire la retrouve contre un État Exténué, sinon elle est perdue.",
+    "form": "descripteur",
+    "rule": {
+      "id": "meteo-etape",
+      "type": "regle"
+    },
+    "source": {
+      "book": "lustria",
+      "page": 203,
+      "note": "Lustria 83 l.56"
+    }
+  },
+  {
     "id": "etape-orientation",
     "type": "stakes",
     "label": "Orientation avant le départ",

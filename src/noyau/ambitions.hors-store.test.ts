@@ -208,6 +208,18 @@ describe('une Ambition de groupe va au porteur du Flow (MyEdO/game#7020)', () =>
       entreeDePiste({ genre: 'objectif', issue: 'pose', objectif: { id: 'monuments', nom: 'Abattre les monuments.' } }),
     ]);
   });
+
+  it('la pose et le solde d’un objectif d’une compagnie de l’IA sont marqués au journal, ceux de la partie non (MyEdO/game#7574)', () => {
+    const banc = ouvrir();
+    const b = bande(banc);
+    banc.setState((s) => ({ compagnies: s.compagnies.map((c) => (c.id === b ? { ...c, pilotage: { profil: 'explorateurs' as never, dernierTour: 0 } } : c)) }));
+    poserAuFlowDe(banc, 'huatl', 'm1');
+    poserAuFlowDe(banc, 'huatl', 'a1');
+    banc.setState((s) => ({ flags: { ...s.flags, carte: true }, compagnies: s.compagnies.map((c) => (c.id === b ? { ...c, flags: { ...c.flags, carte: true } } : c)) }));
+    relire(banc);
+    const marques = banc.getState().journal.flatMap((e) => (e.sorte === 'piste' && e.piste.genre === 'objectif' ? [[e.piste.issue, e.piste.porteur?.id ?? 'partie', !!e.ailleurs]] : []));
+    expect(marques.sort()).toEqual([['accompli', b, true], ['accompli', 'partie', false], ['pose', b, true], ['pose', 'partie', false]].sort());
+  });
 });
 
 /** Le Destin de chaque héros de `ids`. */

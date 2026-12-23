@@ -42,6 +42,7 @@ import {
   domaineDuChaosSchema,
   loseTurnWhatSchema,
   ressourceDeDestinSchema,
+  stageOutcomeSchema,
   tablesDeCiblesSchema,
   zoneShapeSchema,
 } from '../../data/schemas/grammaire/mecanique';
@@ -313,7 +314,7 @@ function comparePhrase(c: Extract<Condition, { kind: 'compare' }>, neg: boolean,
 }
 
 /** Fenêtre horaire lisible (« entre 06:00 et 18:00 »). */
-function timePhrase(w: { afterHour?: number; afterMinute?: number; beforeHour?: number; beforeMinute?: number }): string {
+export function timePhrase(w: { afterHour?: number; afterMinute?: number; beforeHour?: number; beforeMinute?: number }): string {
   const pad = (n?: number) => String(n ?? 0).padStart(2, '0');
   const a = w.afterHour != null ? `${pad(w.afterHour)}:${pad(w.afterMinute)}` : null;
   const b = w.beforeHour != null ? `${pad(w.beforeHour)}:${pad(w.beforeMinute)}` : null;
@@ -418,6 +419,7 @@ export function humanizeCondition(c: Condition, etats: readonly EtatDeclare[], n
     case 'elanEnJeu': return t(neg ? 'codex.c.elanEnJeu.non' : 'codex.c.elanEnJeu');
     case 'horsDeSonTerrain': return t(neg ? 'codex.c.horsDeSonTerrain.non' : 'codex.c.horsDeSonTerrain');
     case 'etapeEnSaisonFroide': return t(neg ? 'codex.c.etapeEnSaisonFroide.non' : 'codex.c.etapeEnSaisonFroide');
+    case 'issueDEtape': return t(neg ? 'codex.c.issueDEtape.non' : 'codex.c.issueDEtape', { issue: libelleDeValeur(stageOutcomeSchema, c.issue) });
     case 'allieAuContact': return t(neg ? 'codex.c.allieAuContact.non' : 'codex.c.allieAuContact', { tel: humanizeCondition(c.tel, etats, false, cat) });
     case 'testDAction': return t(neg ? 'codex.c.testDAction.non' : 'codex.c.testDAction', { action: refLabel('actions', c.action, undefined, cat) });
     case 'crewTest': return t(neg ? 'codex.c.crewTest.non' : 'codex.c.crewTest');
@@ -497,6 +499,7 @@ export function humanizeCondition(c: Condition, etats: readonly EtatDeclare[], n
     case 'mecene': return t(neg ? 'codex.c.mecene.non' : 'codex.c.mecene', { lieu: lieuDeLaConditionEcrit(c.lieu) });
     case 'mouvementDuGroupe': return t('codex.c.mouvementDuGroupe', { op: opWord(c.op, neg), valeur: c.value });
     case 'groupeEnSelle': return t(neg ? 'codex.c.groupeEnSelle.non' : 'codex.c.groupeEnSelle');
+    case 'beteAuTrait': return t(neg ? 'codex.c.beteAuTrait.non' : 'codex.c.beteAuTrait', { trait: refLabel('traits', c.trait, undefined, cat) });
     case 'faveurDue': {
       const niveaux = c.niveaux.map((n) => libelleDeValeur(favorLevelSchema, n)).join(t('codex.ou'));
       return c.continent
@@ -1076,7 +1079,7 @@ export function humanizeOp(o: GameOp | OpAppliquee, cat: Catalogue = catalogueDu
     case 'activiteDeVoyageSupplementaire': return t('codex.op.activiteDeVoyageSupplementaire');
     case 'embuscadeDeRoute': return t(o.surpris ? 'codex.op.embuscadeDeRoute' : 'codex.op.embuscadeDeRoute.averti');
     case 'jourDeRetard': return t('codex.op.jourDeRetard');
-    case 'montureEnFuite': return t('codex.op.montureEnFuite');
+    case 'montureEnFuite': return o.auTrait ? t('codex.op.montureEnFuite.auTrait', { trait: refLabel('traits', o.auTrait, undefined, cat) }) : t('codex.op.montureEnFuite');
     case 'montureRetrouvee': return t('codex.op.montureRetrouvee');
     case 'monturePerdue': return t('codex.op.monturePerdue');
     case 'testDExposition': return t('codex.op.testDExposition');

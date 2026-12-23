@@ -7,6 +7,7 @@ import { isWeatherWarded } from '../engine/exposure';
 import { temperatureDef, weatherCondition } from '../engine/travelStages';
 import { DIFFICULTE_PAR_DEFAUT } from '../engine/types';
 import { meteoDuLieu } from './meteoDuLieu';
+import { tenirLExpositionDesEtapes } from './voyageursDuTrajet';
 import { groupeEnJeu } from './monde/combatants';
 import type { Cloture } from './pendings';
 import { dayIndex, MINUTES_PER_DAY } from '../engine/clock';
@@ -36,6 +37,7 @@ import type { FragmentDeTables } from './tablesPosees';
 export function creerActionsDAvanceeDHorloge(get: Get, set: SetDesClesReservees) {
   return {
     avancerLHorloge: (minutes) => {
+      tenirLExpositionDesEtapes(get(), get().gameTime + minutes);
       set({ gameTime: get().gameTime + minutes });
       fireScheduledEffects(get, set);
       purgeSurAvanceDHorloge(get, set, minutes);

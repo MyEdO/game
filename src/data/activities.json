@@ -7,6 +7,9 @@
     "contexts": [
       "voyage"
     ],
+    "profils": [
+      "edoc"
+    ],
     "source": {
       "book": "ennemi-dans-l-ombre-compagnon",
       "page": 34
@@ -35,6 +38,64 @@
         "genre": "reussite",
         "titre": "Réussite",
         "effet": "aucun Test d'Exposition au mauvais temps pour le groupe cette Étape."
+      },
+      {
+        "genre": "echec",
+        "titre": "Échec",
+        "effet": "un État Exténué."
+      }
+    ],
+    "stakeForm": "descripteur"
+  },
+  {
+    "id": "trouver-un-abri",
+    "type": "activities",
+    "label": "Trouver un abri",
+    "descRef": {
+      "book": "lustria",
+      "ch": "83",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "find-shelter",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "971fce07c8ed4950"
+        }
+      ]
+    },
+    "source": {
+      "book": "lustria",
+      "page": 203,
+      "note": "Lustria 83 l.72"
+    },
+    "icon": "expedition/grand-air",
+    "contexts": [
+      "voyage"
+    ],
+    "profils": [
+      "lustrie"
+    ],
+    "tests": [
+      {
+        "skill": {
+          "id": "survie-en-exterieur"
+        },
+        "difficulty": "complexe"
+      }
+    ],
+    "failExtenue": true,
+    "weatherMod": {
+      "pluie-torrentielle": -10,
+      "tempete-tropicale": -20
+    },
+    "stageOutcome": "abri",
+    "stake": [
+      {
+        "genre": "reussite",
+        "titre": "Réussite",
+        "effet": "les pénalités de l’Exposition et de la pluie tombent pour le reste de l’Étape, et la tempête tropicale ne blesse personne."
       },
       {
         "genre": "echec",
@@ -468,6 +529,9 @@
       "voyage",
       "auberge"
     ],
+    "profils": [
+      "edoc"
+    ],
     "source": {
       "book": "ennemi-dans-l-ombre-compagnon",
       "page": 34
@@ -774,6 +838,9 @@
     "icon": "navigation/repos",
     "contexts": [
       "voyage"
+    ],
+    "profils": [
+      "edoc"
     ],
     "source": {
       "book": "ennemi-dans-l-ombre-compagnon",

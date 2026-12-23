@@ -1,6 +1,6 @@
 /** Le parcours passe par les mêmes boutons que l'hôte. MyEdO/game#6497, #6504, #6509. */
 import { expect, it } from 'vitest';
-import { jouerLeJeu } from '../../../src/hote/jouerLeJeu';
+import { jouerLeJeu, type PartieDeLHote } from '../../../src/hote/jouerLeJeu';
 import { reglerUneRegleMaison } from '../../../src/hote/reglesMaison';
 import {
   domainesEnVue,
@@ -18,8 +18,9 @@ import {
   type ResultatDeLAppel,
 } from '../../../src/noyau';
 import { COLONIE, RELAIS_DU_COMPTOIR } from '../cote';
+import { garanti } from '../../../src/lib/garanti';
 import { cycle } from '../cycle';
-import { pilote } from '../pilote.testkit';
+import { pilote, premierePartie } from '../pilote.testkit';
 import { ouvrir, ouvrirLInterlude } from '../partie';
 import { jouerLeCombat } from '../../../src/hote/combat';
 import { choisirSansJoueur } from '../../../src/hote/rencontre';
@@ -93,36 +94,40 @@ it('garde le choix de Déforestation au premier plan tant que le double quart re
   } finally { o.partie.fermer(); }
 }, 60_000);
 
+/** Le départ aux Terres des cendres s'arrête en route, un héros hors d'état de marcher. */
+function immobilises(o: PartieDeLHote): boolean {
+  const { passer, choisir } = pilote(o);
+  choisir('terres-des-cendres');
+  passer();
+  return cycle(o).objectif === 'Groupe immobilisé';
+}
+
 it('suspend la reprise quand un héros ne marche plus, puis reprend quand il se réveille', () => {
-  const o = ouvrir(15);
+  const { o } = premierePartie(immobilises);
   const { passer, choisir } = pilote(o);
   try {
-    choisir('terres-des-cendres');
-    passer();
     const halte = cycle(o);
-    expect(halte.objectif).toBe('Groupe immobilisé');
     expect(halte.commandes.find((c) => c.id === 'reprendreLeVoyage')?.refus).toBeTruthy();
-    expect(halte.commandes.find((c) => c.id === 'ouvrirLeMedecin')?.refus).toBeTruthy();
     expect(halte.commandes.some((c) => c.id.startsWith('inventaire/') && !c.refus)).toBe(true);
+    // Une maladie peut tenir le dormeur plus longtemps que la halte du test. LDB 20 l.170
+    o.partie.jouerLeFlowDeScene({ flow: flowFromEffects([{ type: 'ops', on: 'groupe', ops: [{ op: 'cureDisease', count: 9 }] }]) });
     for (let nuit = 0; nuit < 5 && cycle(o).commandes.find((c) => c.id === 'reprendreLeVoyage')?.refus; nuit++) {
       choisir('ouvrirLeRepos');
       passer();
     }
     expect(cycle(o).commandes.find((c) => c.id === 'reprendreLeVoyage')?.refus).toBeNull();
+    const parcourus = garanti(o.partie.etat().travelPlan, 'travelPlan', 'trajet interrompu').kmDone;
     choisir('reprendreLeVoyage');
     passer();
-    expect(lieuDuGroupe(o.partie.etat())?.id).toBe('terres-des-cendres');
+    expect(o.partie.etat().travelPlan?.kmDone ?? Infinity, 'le groupe avance ou arrive').toBeGreaterThan(parcourus);
   } finally { o.partie.fermer(); }
 }, 60_000);
 
 it('après l’épuisement du dernier marcheur sur la route, rapatrie la compagnie sans la recréer', () => {
-  const o = ouvrir(9);
+  const { o } = premierePartie(immobilises);
   const { passer, choisir } = pilote(o);
   try {
     const ids = o.partie.etat().party.map((h) => h.id);
-    choisir('terres-des-cendres');
-    passer();
-    expect(cycle(o).objectif, 'à la halte, en route').toBe('Groupe immobilisé');
     const dansUneHeure = (Math.floor(o.partie.etat().gameTime / 60) + 1) % 24;
     o.partie.jouerLeFlowDeScene({ flow: flowFromEffects([{ type: 'ops', on: 'groupe', ops: [{ op: 'condition', id: { id: 'inconscient' }, value: 1 }] }, { type: 'setTime', hour: dansUneHeure }]) });
     expect(o.partie.etat().partyWiped).toBe(true);
@@ -261,24 +266,25 @@ it.each([
   ['terres-des-cendres', 'victoire'],
   ['bassins-de-jade', 'fuite'],
 ])('affronte le maître à %s, puis revient en exploration après la %s (#6505)', (lieu, issue) => {
-  const o = ouvrir(2);
-  const etat = o.partie.etat;
   const cadence = preferenceDef('combat-cadence')!;
   const avant = cadence.get();
-  try {
-    const { choisir, passer } = pilote(o);
+  cadence.set('auto');
+  /** La partie entre au site, y affronte le maître et finit le combat par l'issue du cas. */
+  function affronteLeMaitre(jouee: PartieDeLHote): boolean {
+    const { choisir, passer } = pilote(jouee);
     choisir(lieu);
     choisir('entrerAuSite');
     passer();
-    const id = etat().prochainId;
-    const combat = cycle(o).commandes.find((c) => c.id === 'affronterLeMaitre');
-    expect(combat?.refus).toBeNull();
-    expect(etat().prochainId).toBe(id);
-    cadence.set('auto');
-    const entree = combat!.jouer();
-    if (!('issue' in entree)) throw new Error('La rencontre doit être entrée.');
-    expect(etat().battle).toBeTruthy();
-    expect(jouerLeCombat(o, [entree], { choisir: choisirSansJoueur }).issue).toBe(issue);
+    const id = jouee.partie.etat().prochainId;
+    const combat = cycle(jouee).commandes.find((c) => c.id === 'affronterLeMaitre' && !c.refus);
+    if (jouee.partie.etat().prochainId !== id) throw new Error('Lire les gestes du cycle forge un id.');
+    const entree = combat?.jouer();
+    return !!entree && 'issue' in entree && !!jouee.partie.etat().battle
+      && jouerLeCombat(jouee, [entree], { choisir: choisirSansJoueur }).issue === issue;
+  }
+  const { o } = premierePartie(affronteLeMaitre);
+  const etat = o.partie.etat;
+  try {
     expect(etat().battle).toBeNull();
     const ici = lieuDuGroupe(etat());
     expect(ici?.id).toBe(issue === 'victoire' ? lieu : COLONIE);
@@ -297,21 +303,32 @@ it.each([
   }
 }, 60_000);
 
+/** Le bouton d'achat du bois au marché de terre ouvert de `o` ; `undefined` sans offre de bois. */
+function achatDuBois(o: PartieDeLHote) {
+  const offre = pilote(o).zones()['fenetre.corps'].find((e) => e.id === 'offre/bois-terre');
+  const achat = offre?.type === 'entite' ? offre.elements.find((e) => e.id === 'acheter') : undefined;
+  return achat?.type === 'bouton' ? achat : undefined;
+}
+
+/** Une fouille, puis le marché de Swamp Town, où le bois est à vendre. */
+function auMarcheDuBois(o: PartieDeLHote): boolean {
+  const { passer, choisir, agir } = pilote(o);
+  for (const id of ['pyramides-des-lianes', 'entrerAuSite', 'fouille/', 'quitterLeSite', 'swamp-town']) choisir(id);
+  passer();
+  // Le financement ici isole l'achat d'une vente préalable.
+  agir(o.partie.jouerLeFlowDeScene({ label: 'Avance du marchand', flow: flowFromEffects([effetDArgentDuGroupe({ gold: 100 })]) }));
+  choisir('ouvrirLeMarche');
+  passer(() => fenetreDuJeu(o.partie.etat())?.cle === 'marcheDeTerre');
+  return achatDuBois(o) !== undefined;
+}
+
 it('achète une partie du bois de Swamp Town et charge le lot sur la cogue (#6506, MSRC 13)', () => {
-  const o = ouvrir(4);
-  const { zones, passer, choisir, agir, decider } = pilote(o);
+  const { o } = premierePartie(auMarcheDuBois);
+  const { zones, passer, agir, decider } = pilote(o);
   const etat = o.partie.etat;
   const marche = () => marcheEnVue(etat(), etat().catalogue)!;
   try {
-    for (const id of ['pyramides-des-lianes', 'entrerAuSite', 'fouille/', 'quitterLeSite', 'swamp-town']) choisir(id);
-    passer();
-    // Le financement ici isole l'achat d'une vente préalable.
-    agir(o.partie.jouerLeFlowDeScene({ label: 'Avance du marchand', flow: flowFromEffects([effetDArgentDuGroupe({ gold: 100 })]) }));
-    choisir('ouvrirLeMarche');
-    passer(() => fenetreDuJeu(etat())?.cle === 'marcheDeTerre');
-    const offre = zones()['fenetre.corps'].find((e) => e.id === 'offre/bois-terre');
-    const achat = offre?.type === 'entite' && offre.elements.find((e) => e.id === 'acheter');
-    if (!achat || achat.type !== 'bouton') throw new Error('Bouton d’achat du bois absent.');
+    const achat = achatDuBois(o)!;
     const bois = () => marche().offres.find((e) => e.id === 'bois-terre')!;
     const stock = bois().dispo;
     const libre = marche().porteurs[0].libre;

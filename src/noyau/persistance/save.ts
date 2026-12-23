@@ -532,11 +532,12 @@ const champsDeLEtatDEtape = {
   stage: z.strictObject({
     index: z.int().nonnegative(), weather: z.string(), season: z.string(), livingIds: z.array(z.string()),
     results: z.array(z.looseObject({ activityId: z.string(), actorId: z.string() })), relevesDuCamp: z.array(z.string()),
-    ravitailles: z.record(z.string(), z.array(z.string())),
+    ravitailles: z.record(z.string(), z.array(z.string())), close: z.literal(true).optional(),
   }).optional(),
   extendedProgress: z.number().nonnegative().optional(),
   diseasesAtStart: z.array(z.string()).optional(),
   vivresGates: z.literal(true).optional(),
+  montureEnFuite: z.strictObject({ possessionUid: z.string(), cause: z.looseObject({ category: z.string(), id: z.string() }) }).optional(),
 };
 
 /** L'état des Étapes `e` est-il incohérent : plus d'Étapes ouvertes que d'Étapes, une Étape en cours qui n'est pas ouverte,

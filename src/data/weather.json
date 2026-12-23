@@ -241,6 +241,142 @@
         "page": 33,
         "note": "Tableau Météo par saison, EDOC 8 l.52-59"
       }
+    },
+    {
+      "id": "lustrie-seche",
+      "label": "Saison sèche de Lustrie",
+      "debut": {
+        "month": 4,
+        "day": 17
+      },
+      "provenanceDuDebut": {
+        "source": {
+          "book": "lustria",
+          "page": 202,
+          "note": "Lustria 83 l.21"
+        }
+      },
+      "die": {
+        "n": 1,
+        "sides": 10
+      },
+      "entries": [
+        {
+          "min": 1,
+          "max": 4,
+          "weather": {
+            "id": "moiteur-etouffante"
+          }
+        },
+        {
+          "min": 5,
+          "max": 6,
+          "weather": {
+            "id": "temps-clement"
+          }
+        },
+        {
+          "min": 7,
+          "max": 7,
+          "weather": {
+            "id": "vapeurs-persistantes"
+          }
+        },
+        {
+          "min": 8,
+          "max": 8,
+          "weather": {
+            "id": "averses"
+          }
+        },
+        {
+          "min": 9,
+          "max": 9,
+          "weather": {
+            "id": "pluie-torrentielle"
+          }
+        },
+        {
+          "min": 10,
+          "max": null,
+          "weather": {
+            "id": "tempete-tropicale"
+          }
+        }
+      ],
+      "source": {
+        "book": "lustria",
+        "page": 202,
+        "note": "Lustria 83 l.27-36"
+      }
+    },
+    {
+      "id": "lustrie-inondee",
+      "label": "Saison des crues de Lustrie",
+      "debut": {
+        "month": 10,
+        "day": 17
+      },
+      "provenanceDuDebut": {
+        "source": {
+          "book": "lustria",
+          "page": 202,
+          "note": "Lustria 83 l.21"
+        }
+      },
+      "die": {
+        "n": 1,
+        "sides": 10
+      },
+      "entries": [
+        {
+          "min": 1,
+          "max": 1,
+          "weather": {
+            "id": "moiteur-etouffante"
+          }
+        },
+        {
+          "min": 2,
+          "max": 2,
+          "weather": {
+            "id": "temps-clement"
+          }
+        },
+        {
+          "min": 3,
+          "max": 4,
+          "weather": {
+            "id": "vapeurs-persistantes"
+          }
+        },
+        {
+          "min": 5,
+          "max": 6,
+          "weather": {
+            "id": "averses"
+          }
+        },
+        {
+          "min": 7,
+          "max": 8,
+          "weather": {
+            "id": "pluie-torrentielle"
+          }
+        },
+        {
+          "min": 9,
+          "max": null,
+          "weather": {
+            "id": "tempete-tropicale"
+          }
+        }
+      ],
+      "source": {
+        "book": "lustria",
+        "page": 202,
+        "note": "Lustria 83 l.27-36"
+      }
     }
   ],
   "physicalTestChars": [
@@ -350,6 +486,326 @@
         "page": 34,
         "note": "EDOC 8 « Blizzard » l.127"
       }
+    },
+    {
+      "id": "moiteur-etouffante",
+      "label": "Moiteur étouffante",
+      "desc": "The temperature is so high that Characters might abandon heavy gear to prevent heat stroke. All Characters immediately take a **Difficulty (−10) Endurance** Test to avoid heat Exposure. If the weather persists across the expedition, Characters may accumulate multiple failures, with the effects listed on **WFRP** page 181.",
+      "temperature": {
+        "id": "moiteur"
+      },
+      "source": {
+        "book": "lustria",
+        "page": 202,
+        "note": "Lustria 83 l.40"
+      }
+    },
+    {
+      "id": "temps-clement",
+      "label": "Temps clément",
+      "desc": "The weather is as tolerable as can be reasonably expected, and applies no further effects.",
+      "source": {
+        "book": "lustria",
+        "page": 203,
+        "note": "Lustria 83 l.44"
+      }
+    },
+    {
+      "id": "vapeurs-persistantes",
+      "label": "Vapeurs persistantes",
+      "desc": "A thin coating of mist persists in the early hours of the day. When forced to take action at these times, visibility is decreased to 25 yards, and shooting attacks take a −20 penalty. Jungle Encounters (page 205) and other hazards may well be timed to occur whilst the fog is still lingering.",
+      "visibiliteM": 25,
+      "attaque": {
+        "id": "tirer-dans-les-vapeurs"
+      },
+      "creneau": {
+        "afterHour": 5,
+        "beforeHour": 9
+      },
+      "source": {
+        "book": "lustria",
+        "page": 203,
+        "note": "Lustria 83 l.48"
+      },
+      "maison": "Les « early hours of the day » (Lustria 83 l.48) vont de 5 h à 9 h. Une Étape sous ces vapeurs joue sa Rencontre et ses autres périls dans la brume, à toute heure. Valeurs maison révisables."
+    },
+    {
+      "id": "averses",
+      "label": "Averses",
+      "desc": "Persistent precipitation reduces visibility to 25 yards, imposes a −10 on all attack Tests, and leaves everyone in a bad mood. The damp conditions facilitate the transmission of disease, imposing a penalty of −1 SL on any Endurance Tests to avoid contraction.",
+      "visibiliteM": 25,
+      "attaque": {
+        "id": "attaquer-sous-les-averses"
+      },
+      "contraction": {
+        "dr": -1
+      },
+      "source": {
+        "book": "lustria",
+        "page": 203,
+        "note": "Lustria 83 l.52"
+      }
+    },
+    {
+      "id": "pluie-torrentielle",
+      "label": "Pluie torrentielle",
+      "desc": "Black clouds barely glimpsed through treetops deposit a constant hail of rain. Visibility is reduced to near zero, sounds below a shout are impossible to hear, and all physical Tests suffer a −10 penalty. Ranged attacks suffer a −20 penalty, and exposed gunpowder is immediately ruined. Anything not under cover is soaked through within minutes, imposing a −10 penalty on Tests to avoid disease contraction. Characters should make **Average (+20) Charm Animal** or **Ride** Tests to prevent animals with the *Skittish* Trait from bolting at crashes of thunder.",
+      "visibiliteM": 0,
+      "physicalTestMod": -10,
+      "powderUseless": true,
+      "lightningNervous": true,
+      "attaque": {
+        "id": "tir-sous-la-pluie-diluvienne"
+      },
+      "contraction": {
+        "cible": -10
+      },
+      "consequence": {
+        "kind": "test",
+        "test": {
+          "skill": {
+            "id": "emprise-sur-les-animaux"
+          },
+          "ou": [
+            {
+              "skill": {
+                "id": "chevaucher"
+              }
+            }
+          ],
+          "difficulty": "accessible",
+          "chacun": "pourSoi",
+          "gate": {
+            "kind": "beteAuTrait",
+            "trait": {
+              "id": "nerveux"
+            }
+          },
+          "stake": {
+            "key": {
+              "dataset": "voyage",
+              "kind": "etape-monture-nerveuse"
+            }
+          }
+        },
+        "reussite": {
+          "kind": "sequence",
+          "etapes": []
+        },
+        "echec": {
+          "kind": "sequence",
+          "etapes": [
+            {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "groupe",
+                "ops": [
+                  {
+                    "op": "montureEnFuite",
+                    "auTrait": {
+                      "id": "nerveux"
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": {
+                  "volontaires": "Récupérer la bête égarée"
+                },
+                "ops": [
+                  {
+                    "op": "condition",
+                    "id": {
+                      "id": "extenue"
+                    },
+                    "value": 1
+                  },
+                  {
+                    "op": "montureRetrouvee"
+                  }
+                ]
+              }
+            },
+            {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "groupe",
+                "ops": [
+                  {
+                    "op": "monturePerdue"
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      },
+      "source": {
+        "book": "lustria",
+        "page": 203,
+        "note": "Lustria 83 l.56"
+      },
+      "maison": "Chaque voyageur suivi d’une bête nerveuse fait un seul Test, et un échec en perd une. Une bête que le Test n’a pas retenue se cherche comme celle d’EDOC 08 l.233 : un Exténué à chaque volontaire, perdue sans volontaire. Lustria 83 l.56 ne dit pas la suite. Valeur maison révisable."
+    },
+    {
+      "id": "tempete-tropicale",
+      "label": "Tempête tropicale",
+      "desc": "The lethal winds of an approaching typhoon temporarily grounds the party. Increase the number of Stages in the expedition by +1; there can be no travelling through this storm, only attempts to find cover. In addition to the effects of Torrential Downpour, the Characters forgo the opportunity to undertake any Endeavours this Stage, except to *Find Shelter*. If no Character successfully Finds Shelter, all Characters are hit on the body for 12 Damage.",
+      "visibiliteM": 0,
+      "physicalTestMod": -10,
+      "powderUseless": true,
+      "lightningNervous": true,
+      "attaque": {
+        "id": "tir-sous-la-pluie-diluvienne"
+      },
+      "contraction": {
+        "cible": -10
+      },
+      "activitesSeules": [
+        "trouver-un-abri"
+      ],
+      "consequence": {
+        "kind": "sequence",
+        "etapes": [
+          {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "groupe",
+              "ops": [
+                {
+                  "op": "etapes",
+                  "n": 1
+                }
+              ]
+            }
+          },
+          {
+            "kind": "si",
+            "condition": {
+              "kind": "not",
+              "of": {
+                "kind": "issueDEtape",
+                "issue": "abri"
+              }
+            },
+            "alors": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "groupe",
+                "ops": [
+                  {
+                    "op": "wounds",
+                    "amount": 12,
+                    "ignoreTB": false,
+                    "ignoreAP": false,
+                    "min": 1
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "kind": "test",
+            "test": {
+              "skill": {
+                "id": "emprise-sur-les-animaux"
+              },
+              "ou": [
+                {
+                  "skill": {
+                    "id": "chevaucher"
+                  }
+                }
+              ],
+              "difficulty": "accessible",
+              "chacun": "pourSoi",
+              "gate": {
+                "kind": "beteAuTrait",
+                "trait": {
+                  "id": "nerveux"
+                }
+              },
+              "stake": {
+                "key": {
+                  "dataset": "voyage",
+                  "kind": "etape-monture-nerveuse"
+                }
+              }
+            },
+            "reussite": {
+              "kind": "sequence",
+              "etapes": []
+            },
+            "echec": {
+              "kind": "sequence",
+              "etapes": [
+                {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "groupe",
+                    "ops": [
+                      {
+                        "op": "montureEnFuite",
+                        "auTrait": {
+                          "id": "nerveux"
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": {
+                      "volontaires": "Récupérer la bête égarée"
+                    },
+                    "ops": [
+                      {
+                        "op": "condition",
+                        "id": {
+                          "id": "extenue"
+                        },
+                        "value": 1
+                      },
+                      {
+                        "op": "montureRetrouvee"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "groupe",
+                    "ops": [
+                      {
+                        "op": "monturePerdue"
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "source": {
+        "book": "lustria",
+        "page": 203,
+        "note": "Lustria 83 l.60"
+      },
+      "maison": "Chaque voyageur suivi d’une bête nerveuse fait un seul Test, et un échec en perd une. Une bête que le Test n’a pas retenue se cherche comme celle d’EDOC 08 l.233 : un Exténué à chaque volontaire, perdue sans volontaire. Lustria 83 l.56 ne dit pas la suite. L’Étape de plus coûte un jour sur place, sauf sous la règle qui fait des Étapes la durée du trajet. Valeurs maison révisables."
     }
   ],
   "temperatures": [
@@ -532,6 +988,18 @@
         "book": "ennemi-dans-l-ombre-compagnon",
         "page": 33,
         "note": "EDOC 8 « Options : attraper froid » l.90"
+      }
+    },
+    {
+      "id": "moiteur",
+      "label": "Moiteur",
+      "difficulty": "complexe",
+      "exposure": "chaleur",
+      "aLOuverture": true,
+      "source": {
+        "book": "lustria",
+        "page": 202,
+        "note": "Lustria 83 l.40"
       }
     }
   ]

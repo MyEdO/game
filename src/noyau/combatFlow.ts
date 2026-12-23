@@ -802,7 +802,7 @@ import { subirLaTerreur } from './cibleAcquise';
 import { appliquerLaBrancheDePsychologie } from './encounterPsychFlow';
 import { opPsy } from '../engine/psych/opsPsy';
 import { estCibleType, identiteDeCiblage, libelleDePsy, type CiblePsy } from '../engine/psych/ciblage';
-import { jourDeVoyageActif, meteoDuLieu } from './meteoDuLieu';
+import { jourDeVoyageActif, meteoDuLieu, tempsSubiPar } from './meteoDuLieu';
 import {
   weatherRangedUseless,
   weatherPowderUseless,
@@ -1416,7 +1416,7 @@ export function expositionDeLaNuit(get: Get<JeuAvecCatalogue>): {
   };
 }
 
-/** Estampille le temps du lieu (`meteoDuLieu`) sur CHAQUE combattant à l'ouverture du combat — SOURCE de
+/** Estampille le temps que subit le lieu (`meteoDuLieu`) sur CHAQUE combattant à l'ouverture du combat — SOURCE de
  *  `Combatant.envWeather` (canal `weatherTestMods`, #341) et de
  *  `Combatant.envPrecipitation` (`activeSeaPrecipitation`, canal `precipitationTestMods`, MDG 13 l.185),
  *  lus par attack/defenseModifiers/baseTestMods et les Tests d'équipage. Un lieu sans temps laisse les
@@ -1424,7 +1424,7 @@ export function expositionDeLaNuit(get: Get<JeuAvecCatalogue>): {
 export function stampEnvWeatherAtCombatStart(get: Get, set: SetFn): void {
   const battle = get().battle;
   if (!battle) return;
-  const w = meteoDuLieu(get()).temps;
+  const w = meteoDuLieu(get()).subi;
   const p = activeSeaPrecipitation(get);
   if (!w && !p) return;
   set({ battle: { ...battle, combatants: battle.combatants.map((c) => ({ ...c, ...(w ? { envWeather: w } : {}), ...(p ? { envPrecipitation: p } : {}) })) } });
@@ -1507,7 +1507,7 @@ export function attackEnv(
   // Environnement composé sur le combat où l'attaquant est DÉJÀ à sa case d'attaque (Charge/rejoindre) ; hors
   // bataille (série d'attaques subies, `serieSubie`), aucune file de combat.
   const enBataille = s.battle && withAttackerAt(s.battle, attacker);
-  const { temps } = meteoDuLieu(s);
+  const { temps, subi } = meteoDuLieu(s);
   const canal = weapon.type === 'distance' ? 'distance' : 'melee';
   const env: LigneDeModificateur[] = [];
   const poser = (l: LigneDeModificateur | null) => { if (l) env.push(l); };
@@ -1553,8 +1553,8 @@ export function attackEnv(
     if (temps) {
       if (weatherRangedUseless(temps, cat)) return { env, blocked: 'temps', inMelee: [], crowd: [], cm: null };
       if (weatherPowderUseless(temps, cat) && groupeAPoudre(groupeDeLArme(weapon, cat), cat)) return { env, blocked: 'temps', inMelee: [], crowd: [], cm: null };
-      poser(weatherAttackLine(temps, canal, cat));
     }
+    if (subi) poser(weatherAttackLine(subi, canal, cat));
     // Commandant d'équipe (AA 13 l.29-35) : un chef de pièce dirigé tire au score de Projectiles de son
     // commandant — re-validé ICI (vivant + à portée de voix) → un delta sur la base du chef (aperçu ET résolution).
     poser(teamCommandMod(scene, attacker, weapon, battle.combatants));
@@ -1589,7 +1589,7 @@ export function attackEnv(
     poser(cm);
     return { env, blocked: null, inMelee, crowd, cm };
   }
-  if (temps) poser(weatherAttackLine(temps, canal, cat)); // LDB 14 l.76
+  if (subi) poser(weatherAttackLine(subi, canal, cat)); // LDB 14 l.76
   obscurite.forEach(poser);
   // L'espace clos de l'attaquant, au rang d'Allonge de son arme : LDB 14 l.74 ; CRB 036 l.168 ; LDB 10 « Combattant en espace clos ».
   const rang = meleeReachRank(weapon);
@@ -8954,7 +8954,7 @@ function ouvrirLaFinDeRencontre(get: Get, set: SetFn, combattants: readonly Comb
       const step = monoStep({
         id: `maladieDeFinDeCombat-${c.id}-${d.entry}-${d.disease}`, kind: 'maladieDeFinDeCombat', actor: c, icon: 'medical/infection',
         difficulty: d.difficulty,
-        ligne: { ...ligneDeContraction(c, d.disease, get().catalogue, d.sujet), combat: { kind: 'test' } },
+        ligne: { ...ligneDeContraction(c, d.disease, meteoDuLieu(get()).subi, get().catalogue, d.sujet), temps: undefined, combat: { kind: 'test' } },
         label: d.label, meta: { entry: d.entry, disease: d.disease, ...(d.instant ? { instant: true } : {}) },
         stake: combatStakeRef('combat-fin-maladie', { entryId: d.disease }, get().catalogue),
         menace: 'maladie', // Test de Contraction = « résister à la Maladie » (Résistance (Menace), LDB 10)
@@ -9064,7 +9064,7 @@ function ouvrirLaBandeDeContraction(
     label: dataLabel(title), menace: 'maladie', meta: { entry, disease, ...(instant ? { instant: true } : {}) },
     stake: combatStakeRef('combat-fin-maladie', { entryId: disease }, get().catalogue),
     difficulty,
-    porteurs: porteurs.map((p) => ({ actor: p, ligne: ligneDeContraction(p, disease, get().catalogue, sujet), menace: 'maladie' })),
+    porteurs: porteurs.map((p) => ({ actor: p, ligne: ligneDeContraction(p, disease, tempsSubiPar(get(), p.id), get().catalogue, sujet), menace: 'maladie' })),
     title, purpose: 'test',
   });
 }

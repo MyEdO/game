@@ -1,4 +1,7 @@
 /** LDB 64 l.11 */
+import { betesDuHeros } from '../engine/mountTravel';
+import { profilDeLaBete } from '../engine/possession';
+import { aggregateActivityOutcomes } from '../engine/activities';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { catalogueDu } from '../engine/catalogueDu';
@@ -231,7 +234,7 @@ export function condCtx(get: Get<Jeu>): ConditionCtx {
 
 /** Ce que lit le `ConditionCtx` de scène. */
 export type EtatDesConditions = Pick<Jeu, 'flags' | 'gameTime' | 'party' | 'etats' | 'compagnies' | 'detenus' | 'compagnieDuGroupe'>
-  & Partial<Pick<Jeu, 'battle' | 'interlude' | 'worldMap' | 'tenants' | 'attitudes' | 'ravitaillementEchange' | 'mecenes' | 'blocus' | 'jungle' | 'vessel' | 'possessions' | 'favors' | 'entreprises' | 'travelPlan'>> & Partial<CatalogueDeLaPartie>;
+  & Partial<Pick<Jeu, 'battle' | 'interlude' | 'worldMap' | 'tenants' | 'attitudes' | 'ravitaillementEchange' | 'mecenes' | 'blocus' | 'jungle' | 'vessel' | 'possessions' | 'favors' | 'entreprises' | 'travelPlan' | 'tourDeCampagne'>> & Partial<CatalogueDeLaPartie>;
 
 /** `condCtx` d'un état lu, du point de vue de la compagnie `compagnie` qui agit, par défaut celle du groupe : ses
  *  drapeaux (`Compagnie.flags`, ceux de la partie pour la compagnie du groupe), ses porteurs
@@ -239,11 +242,11 @@ export type EtatDesConditions = Pick<Jeu, 'flags' | 'gameTime' | 'party' | 'etat
  *  (`MondeEnLecture.lieuEvalue`), sauf pendant l'Événement d'un établissement (`InterludeState.bienEnJeu`), dont le lieu
  *  l'est, et celui de la contenance à flot (`contenanceAFlot`) ; le Contact dont l'évolution se joue
  *  (`InterludeState.contactEnJeu`) ; les Faveurs dues de la
- *  partie, le continent d'un lieu : la région racine de sa lignée (`regionDe`, `lignee`), pour le groupe en route, son
- *  trajet (`TravelPlan.routeId`), la lignée de sa région et les Savoirs qu'elle déclare, les compagnies qui détiennent un
+ *  partie, le continent d'un lieu : la région racine de sa lignée (`regionDe`, `lignee`), pour une compagnie en route, son
+ *  trajet (`TravelPlan.routeId`, ou celui du tour de campagne), la lignée de sa région et les Savoirs qu'elle déclare, les compagnies qui détiennent un
  *  objet grevé au profit d'une faction (`detenteursDuGrief`), les vivants d'une faction et la valeur de leur bande
  *  (`valeurDeLaBande`), et les héros que leur devoir retient (`elfDuty`), et l'Étape
- *  ouverte de son voyage (`TravelPlan.stage`, `ConditionCtx.enRoute.etape`). Forme PURE,
+ *  ouverte de son voyage (`StageContext`, `ConditionCtx.enRoute.etape`). Forme PURE,
  *  pour un verdict sur un état. MyEdO/game#5214 ; MyEdO/game#5480 ; Lustria 87 l.83 ; EDOC 08 l.27, l.50, l.163 ;
  *  LDB 23 l.54-56 */
 export function conditionCtxDe(s: EtatDesConditions, compagnie: IdDeCompagnie = s.compagnieDuGroupe): ConditionCtx {
@@ -254,8 +257,10 @@ export function conditionCtxDe(s: EtatDesConditions, compagnie: IdDeCompagnie = 
   const ctx = conditionCtx({ flags, gameTime: s.gameTime, party, money: totalDesBourses(party), etats: s.etats, activites, devoirs });
   const porteurs = effectifDeLaCompagnie(s, compagnie);
   const position = compagnieParId(s, compagnie)?.position ?? null;
-  const route = compagnie === s.compagnieDuGroupe ? s.travelPlan?.routeId : undefined;
-  const etape = compagnie === s.compagnieDuGroupe ? s.travelPlan?.stage : undefined;
+  const plan = compagnie === s.compagnieDuGroupe ? s.travelPlan : undefined;
+  const trajetDuTour = s.tourDeCampagne?.trajets[compagnie];
+  const route = plan?.routeId ?? trajetDuTour?.route;
+  const etape = plan ? plan.stage : trajetDuTour?.stage;
   const cat = catalogueDu(s);
   const regionsDuTrajet = route === undefined ? undefined : lignee(s.worldMap, regionDe(s.worldMap, { route }));
   const membresDeLaFaction = (faction: Id<'faction'>) => s.compagnies.flatMap((c) => (c.faction === faction ? effectifDeLaCompagnie(s, c.id) : []));
@@ -278,7 +283,11 @@ export function conditionCtxDe(s: EtatDesConditions, compagnie: IdDeCompagnie = 
       trajet: { route, regions: regionsDuTrajet.map((r) => r.id), savoirs: [...new Set(regionsDuTrajet.flatMap((r) => (r.savoir === undefined ? [] : [r.savoir])))] },
     }),
   };
-  return { ...ctx, compagnie: { porteurs, bourse: totalDesBourses(porteurs) }, monde, ...(etape ? { enRoute: { etape: { saison: etape.season } } } : {}) };
+  return { ...ctx, compagnie: { porteurs, bourse: totalDesBourses(porteurs) }, monde, ...(etape ? { enRoute: {
+    etape: { saison: etape.season, issues: aggregateActivityOutcomes(etape.results).gates },
+    betes: Object.fromEntries(porteurs.map((h) =>
+      [h.id, betesDuHeros(h, s.possessions ?? []).flatMap((b) => profilDeLaBete(b, cat).traits.map((tr) => tr.id))] as const)),
+  } } : {}) };
 }
 
 /** L'établissement bâti de la sorte `sorte` que tient le héros `heroId` dans la ville du lieu évalué

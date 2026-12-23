@@ -60,3 +60,8 @@ export function suspendSource(c: Combatant, src: CodexTarget, duration: Duration
   const effet: ActiveEffect = { label, bonus: 0, duration, suppressedSource: src, ...(effectId ? { effectId } : {}), ...(conditionId ? { suppressedCondition: conditionId } : {}) };
   c.activeEffects = [...garde, effet];
 }
+
+/** Lève la suspension que `suspendSource` a posée sous l'identité `effectId`. */
+export function leverLaSuspension(c: Combatant, effectId: string): void {
+  c.activeEffects = c.activeEffects?.filter((e) => e.effectId !== effectId);
+}

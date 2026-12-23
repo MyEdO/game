@@ -34,7 +34,7 @@ import { catalogueDu } from '../engine/catalogueDu';
 import { aucunDe, desEnSuite } from '../engine/dice.testkit';
 import {
   GUERISON,
-  LIVRE_DES_PROFILS,
+  livreDesProfilsAvecActivites,
   PERIPETIE_ATTAQUE,
   PERIPETIE_EREINTANTE,
   PERIPETIE_REPOSANTE,
@@ -148,7 +148,7 @@ type CategorieDEtape = Parameters<Parameters<typeof tablesDEtapeDeFixture>[1]>[0
  *  que `etape` lui donne. */
 function poserLesTablesDuVoyage(peripetie = rangeeDeFixture('peripetie-de-fixture'), etape = (c: CategorieDEtape) => rangeeDeFixture(`rencontre-${c}`)): void {
   const { regles, ...livre } = livreDe(avecLesTablesDuJour(get().catalogue, [{ id: 'peripeties', rangee: peripetie }], '4e'));
-  banc.recomposer(catalogueDeTest({ ...livre, regles, ...LIVRE_DES_PROFILS, 'tables.json': avecLesTablesDEtape(livre['tables.json'] ?? [], { n: 1, sides: 100 }, (c) => [etape(c)]) }));
+  banc.recomposer(catalogueDeTest({ ...livre, regles, ...livreDesProfilsAvecActivites(livre), 'tables.json': avecLesTablesDEtape(livre['tables.json'] ?? [], { n: 1, sides: 100 }, (c) => [etape(c)]) }));
 }
 
 /** Déroule la cascade OUVERTE (jour ou nuit) — pilote PARTAGé `cascade.testkit › draineCascade`. */
@@ -435,7 +435,7 @@ describe('Rencontre du bilan sous le catalogue du trajet', () => {
     return catalogueDeTest({
       ...bibliothequeDe(fond), regles: fond.composition.regles,
       'books.json': [...fond['books.json'], { id: source.book, type: 'books', label: 'Rencontres au moulin', abbr: 'TEST', language: 'VF', folder: null }],
-      ...LIVRE_DES_PROFILS,
+      ...livreDesProfilsAvecActivites(fond),
       'tables.json': avecLesTablesDEtape(fond['tables.json'], die, (c) => (c === 'positives' ? positives : c === 'fortuites' ? [autre] : [{ ...autre, id: 'detour' }])),
     });
   }
@@ -1452,7 +1452,7 @@ describe('Rencontre d’Étape porteuse d’une conséquence : jouée sous la jo
         id: MALADIE, type: 'maladies', label: 'Fièvre du gué', desc: 'Une fièvre.', source, contractDifficulty: 'intermediaire',
         incubation: { dice: { n: 1, sides: 10 }, unit: 'days' }, duration: { dice: { n: 1, sides: 10 }, unit: 'days' }, symptoms: [],
       }],
-      ...LIVRE_DES_PROFILS,
+      ...livreDesProfilsAvecActivites(fond),
       'tables.json': avecLesTablesDEtape(fond['tables.json'], { n: 1, sides: 6 }, (c) => (c === 'positives' ? [rangee('gue-positif')] : c === 'fortuites' ? [rangee('gue-fortuit')] : [rangee('gue-dangereux')])),
     });
   }
@@ -1587,7 +1587,7 @@ describe('Rencontre « Très mauvais temps » : +40 au prochain jet de Météo (
         conditions: fond['weather.json'].conditions.map(({ id }) => ({ id, label: `Météo ${id}` })),
         physicalTestChars: [],
       },
-      ...LIVRE_DES_PROFILS,
+      ...livreDesProfilsAvecActivites(fond),
       'tables.json': avecLesTablesDEtape(fond['tables.json'], { n: 1, sides: 6 }, (c) => (c === 'positives' ? rangees('positif') : c === 'fortuites' ? rangees('fortuit') : rangees('dangereux'))),
     });
   }
@@ -1707,7 +1707,7 @@ describe('Rencontre « Temps libre » : une Activité de voyage supplémentaire 
         temperatures: [...fond['weather.json'].temperatures, ...TEMPERATURES_DE_TEST],
         physicalTestChars: [],
       },
-      ...LIVRE_DES_PROFILS,
+      ...livreDesProfilsAvecActivites(fond),
       'tables.json': avecLesTablesDEtape(fond['tables.json'], { n: 1, sides: 6 }, (c) => (c === 'positives' ? [rangee('libre-positif')] : c === 'fortuites' ? [rangee('libre-fortuit')] : [rangee('libre-dangereux')])),
     });
   }
@@ -2232,7 +2232,7 @@ describe('Rencontre « Territoire hostile » : traverser ou contourner (#4005)',
     return catalogueDeTest({
       ...bibliothequeDe(fond), regles: fond.composition.regles,
       'books.json': [...fond['books.json'], { id: source.book, type: 'books', label: 'Rencontres de la lande', abbr: 'TEST', language: 'VF', folder: null }],
-      ...LIVRE_DES_PROFILS,
+      ...livreDesProfilsAvecActivites(fond),
       'tables.json': avecLesTablesDEtape(fond['tables.json'], { n: 1, sides: 6 }, (c) => (c === 'positives' ? [rangee('lande-positive')] : c === 'fortuites' ? [rangee('lande-fortuite')] : [rangee('lande-dangereuse')])),
     });
   }
@@ -2369,7 +2369,7 @@ describe('Rencontre « Monture en fuite » : chaque volontaire part chercher la 
         temperatures: [...fond['weather.json'].temperatures, ...TEMPERATURES_DE_TEST],
         physicalTestChars: [],
       },
-      ...LIVRE_DES_PROFILS,
+      ...livreDesProfilsAvecActivites(fond),
       'tables.json': avecLesTablesDEtape(fond['tables.json'], { n: 1, sides: 6 }, (c) => (c === 'positives' ? [rangee('fuite-positive')] : c === 'fortuites' ? [rangee('fuite-fortuite')] : [rangee('fuite-dangereuse')])),
     });
   }

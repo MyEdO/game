@@ -171,6 +171,13 @@ export const armourBypassCategorieSchema = enumNomme({
 export const armourBypassSchema = z.union([z.number(), armourBypassCategorieSchema]);
 export type ArmourBypass = z.infer<typeof armourBypassSchema>;
 
+/** `StageOutcome` (`src/engine/activities.ts`) : l'issue d'étape d'une Activité de voyage. EDOC 08 l.141-180 ;
+ *  Lustria 83 l.72 */
+export const stageOutcomeSchema = enumNomme({
+  suppressExposure: 'le groupe dispensé d’Exposition', gatherInfo: 'une rumeur recueillie', noSurprise: 'le groupe aux aguets', mapMade: 'une carte établie',
+  reverseToken: 'une Compétence pratiquée', countsAsRest: 'une Étape de repos', campCare: 'un camp monté', abri: 'un abri trouvé',
+});
+
 /** Localisation dont l'op `wounds` déduit les PA. LDB 16 l.84 ; LRCC 23 l.245 */
 const apFromSchema = enumNomme(
   { corps: 'le Corps', least: 'la Localisation la moins protégée', membreAttaquant: 'le membre qui a porté l’attaque' },
@@ -1290,8 +1297,9 @@ const DECLARATIONS_D_OPS = {
   /** Le trajet terrestre en cours prend un jour de retard : l'horloge, l'Exposition et la contagion d'un jour de route.
    *  LDB 51 l.215 */
   jourDeRetard: nommerChamps(z.strictObject({ op: z.literal('jourDeRetard') }), { op: { label: "opération" } }),
-  /** Une bête en selle d'un héros vivant, tirée au dé du monde, s'enfuit (`TravelPlan.montureEnFuite`). EDOC 08 l.233 */
-  montureEnFuite: nommerChamps(z.strictObject({ op: z.literal('montureEnFuite') }), { op: { label: "opération" } }),
+  /** Une bête en selle d'un héros vivant, tirée au dé du monde, s'enfuit (`EtatDEtape.montureEnFuite`), ou une bête au Trait
+   *  `auTrait` qui suit le héros porteur du Flow, sous le temps de l'Étape. EDOC 08 l.233 ; Lustria 83 l.56 */
+  montureEnFuite: nommerChamps(z.strictObject({ op: z.literal('montureEnFuite'), auTrait: ref('trait').optional() }), { op: { label: "opération" }, auTrait: { label: "une bête à ce Trait du héros qui a fait le Test" } }),
   /** La bête en fuite est retrouvée. EDOC 08 l.233 */
   montureRetrouvee: nommerChamps(z.strictObject({ op: z.literal('montureRetrouvee') }), { op: { label: "opération" } }),
   /** La bête en fuite est perdue. EDOC 08 l.233 */
@@ -2660,6 +2668,14 @@ export const conditionAllieAuContactSchema = nommerChamps(z.strictObject({
 }), { kind: { label: 'type' }, tel: { label: 'tel que' } }, { typeNomme: 'ConditionAllieAuContact' });
 export type ConditionAllieAuContact = Extract<Condition, { kind: 'allieAuContact' }>;
 
+/** Un créneau de la journée : depuis une heure, jusqu'à une autre, chacune facultative (`dansLeCreneau`, `engine/clock.ts`). */
+export const creneauHoraireSchema = () => marquerProduit(nommerChamps(z.strictObject({
+  afterHour: z.number().optional(),
+  afterMinute: z.number().optional(),
+  beforeHour: z.number().optional(),
+  beforeMinute: z.number().optional(),
+}), { afterHour: { label: "après cette heure" }, afterMinute: { label: "après cette minute" }, beforeHour: { label: "avant cette heure" }, beforeMinute: { label: "avant cette minute" } }), 'creneauHoraireSchema', 'creneau');
+
 /** Les branches de Condition composent leurs opérandes et un renvoi vers la même algèbre. */
 function branchesDeCondition<R>(renvoi: z.ZodType<R>, admises: readonly ConditionReservee[]) {
   const reservee = <T extends z.ZodType>(kind: ConditionReservee, branche: T) => {
@@ -2674,12 +2690,7 @@ function branchesDeCondition<R>(renvoi: z.ZodType<R>, admises: readonly Conditio
     variante('Drapeaux', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('flag'), expr: z.string().min(1, 'Condition « flag » : le drapeau (`expr`) est vide — nommez le drapeau posé par l’Effet `setFlag`, ou retirez la Condition.') }), { kind: { label: "type"  }, expr: { label: "expression" , texte: { regime: "technique"} } }), 'conditionDe', 'condition.flag')),
     variante('Créneau horaire', marquerProduit(nommerChamps(z.strictObject({
       kind: z.literal('time'),
-      window: marquerProduit(nommerChamps(z.strictObject({
-        afterHour: z.number().optional(),
-        afterMinute: z.number().optional(),
-        beforeHour: z.number().optional(),
-        beforeMinute: z.number().optional(),
-      }), { afterHour: { label: "après cette heure" }, afterMinute: { label: "après cette minute" }, beforeHour: { label: "avant cette heure" }, beforeMinute: { label: "avant cette minute" } }), 'conditionDe', 'condition.time.window'),
+      window: creneauHoraireSchema(),
     }), { kind: { label: "type"  }, window: { label: "créneau horaire" } }), 'conditionDe', 'condition.time')),
     // EDOC 08 l.163 ; MDG 15 l.290
     variante('Possède un objet', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('hasItem'), objet: objetDonneSchema, count: z.number().optional(), portee: porteeDeCotisationSchema.optional(), duTrajet: z.literal(true).optional() }), { kind: { label: "type"  }, objet: { label: "objet" }, count: { label: "nombre" }, ...metaDeLaCotisation, duTrajet: { label: "dont le sujet est le trajet en cours" } }), 'conditionDe', 'condition.hasItem')),
@@ -2733,6 +2744,8 @@ function branchesDeCondition<R>(renvoi: z.ZodType<R>, admises: readonly Conditio
     variante('Le Momentum en jeu à la pose de l’État', reservee('elanEnJeu', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('elanEnJeu') }), { kind: { label: "type"  } }), 'conditionDe', 'condition.elanEnJeu'))),
     // EDOC 08 l.50, l.92
     variante('Étape de voyage en saison froide', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('etapeEnSaisonFroide') }), { kind: { label: "type"  } }), 'conditionDe', 'condition.etapeEnSaisonFroide')),
+    // Lustria 83 l.60, l.72
+    variante('Issue d’une Activité de l’Étape', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('issueDEtape'), issue: stageOutcomeSchema }), { kind: { label: "type" }, issue: { label: "issue obtenue" } }), 'conditionDe', 'condition.issueDEtape')),
     variante('Hors de son terrain', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('horsDeSonTerrain') }), { kind: { label: "type"  } }), 'conditionDe', 'condition.horsDeSonTerrain')),
     variante('Allié au contact', reservee('allieAuContact', conditionAllieAuContactSchema)),
     variante('Test d’une action', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('testDAction'), action: ref('action') }), { kind: { label: "type" }, action: { label: "action" } }), 'conditionDe', 'condition.testDAction')),
@@ -2775,6 +2788,8 @@ function branchesDeCondition<R>(renvoi: z.ZodType<R>, admises: readonly Conditio
     variante('Mouvement du groupe en route', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('mouvementDuGroupe'), op: compareOpSchema, value: z.number() }), { kind: { label: "type" }, op: { label: "opération" }, value: { label: "valeur" } }), 'conditionDe', 'condition.mouvementDuGroupe')),
     // EDOC 08 l.25 ; MyEdO/game#6498
     variante('Groupe en route tout en selle', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('groupeEnSelle') }), { kind: { label: "type" } }), 'conditionDe', 'condition.groupeEnSelle')),
+    // Lustria 83 l.56
+    variante('Suivi d’une bête à un Trait', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('beteAuTrait'), trait: ref('trait') }), { kind: { label: "type" }, trait: { label: "Trait de la bête" } }), 'conditionDe', 'condition.beteAuTrait')),
     // Lustria 87 l.83
     variante('Faveur due par le groupe', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('faveurDue'), niveaux: z.array(favorLevelSchema).min(1), continent: z.literal(true).optional() }), { kind: { label: "type" }, niveaux: { label: "niveaux" }, continent: { label: "sur le continent du lieu" } }), 'conditionDe', 'condition.faveurDue')),
     // ADE3 09 l.5, l.11, l.79
@@ -3484,12 +3499,6 @@ export const effectTriggerSchema = enumNomme({
    *  la RÉ-ENTRANCE (un Test résolu PENDANT le traitement ne ré-émet jamais). */
   onOwnTestFailed: 'En échouant à un Test',
 });
-
-
-/** `StageOutcome` (`src/engine/activities.ts`) : l'issue d'étape d'une Activité de voyage. EDOC 08 l.141-180 */
-export const stageOutcomeSchema = z.enum([
-  'suppressExposure', 'gatherInfo', 'noSurprise', 'mapMade', 'reverseToken', 'countsAsRest', 'campCare',
-]);
 
 
 /** Le marin ÉPINGLÉ à un rôle d'équipage (`Combatant.shipRole`) : cible d'un coup d'équipage, et d'une

@@ -225,7 +225,7 @@ describe('Tests nommés — compétence et Difficulté de la fiche, posées par 
   it('Marche forcée : l’étape de nuit et le jet sans halte portent le Test de `temps-de-voyage` (LDB 51 l.195)', () => {
     const hero = heros();
     const { skill, difficulty } = testDeFiche('temps-de-voyage', 'marche-forcee');
-    const etape = etapeDeMarcheForcee(hero, g().catalogue)!;
+    const etape = etapeDeMarcheForcee(hero, undefined, g().catalogue)!;
     expect({ rollLabel: etape.rollLabel, difficulty: etape.difficulty }).toEqual({ rollLabel: refLabel('skills', skill), difficulty });
     expect(forcedMarchTest(hero, makeRNG(3), g().catalogue)!.d).toMatchObject({ label: refLabel('skills', skill), difficulty });
   });

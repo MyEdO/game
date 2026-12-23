@@ -757,8 +757,8 @@ export function poserLEtat(c: Combatant, id: string, n: number, cat: Catalogue, 
   const suites: Applique = [];
   let perte: FaitDAvantage | null = null;
   const entite = m.source?.entite;
-  const objet = entite?.kind === 'etat' ? objetDeLEtat(c, entite.id) : entite?.kind === 'objet' ? entite : undefined;
-  const faits = faitsDesPoses(c, [id], () => { perte = poserEtat(c, id, n, m.auteur ?? null, { ...m.pose, ...(objet && { source: objet }) }, m.duree, cat, suites); });
+  const cause = entite?.kind === 'etat' ? objetDeLEtat(c, entite.id) : entite?.kind === 'objet' || entite?.kind === 'regle' ? entite : undefined;
+  const faits = faitsDesPoses(c, [id], () => { perte = poserEtat(c, id, n, m.auteur ?? null, { ...m.pose, ...(cause && { source: cause }) }, m.duree, cat, suites); });
   const duree = m.duree && dureeDuFait(m.duree);
   return [
     ...faits.map((f) => entreeDeFait(c, duree ? { ...f, duree } : f, m.source)),

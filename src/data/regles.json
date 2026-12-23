@@ -2355,6 +2355,71 @@
     ]
   },
   {
+    "id": "attaquer-sous-les-averses",
+    "type": "regles",
+    "label": "Attaquer sous les averses (Lustrie)",
+    "descRef": {
+      "book": "lustria",
+      "ch": "83",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "rain-showers",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "c372cd00e5628905"
+        }
+      ]
+    },
+    "source": {
+      "book": "lustria",
+      "page": 203,
+      "note": "Lustria 83 l.52"
+    },
+    "rangees": [
+      {
+        "id": "averses",
+        "label": "Météo : Averses",
+        "valeur": -10,
+        "famille": "circonstance"
+      }
+    ]
+  },
+  {
+    "id": "tirer-dans-les-vapeurs",
+    "type": "regles",
+    "label": "Tirer dans les vapeurs persistantes (Lustrie)",
+    "descRef": {
+      "book": "lustria",
+      "ch": "83",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "lingering-vapours",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "ce71e0c2e52758f5"
+        }
+      ]
+    },
+    "source": {
+      "book": "lustria",
+      "page": 203,
+      "note": "Lustria 83 l.48"
+    },
+    "rangees": [
+      {
+        "id": "vapeurs-persistantes",
+        "label": "Météo : Vapeurs persistantes",
+        "valeur": -20,
+        "famille": "circonstance",
+        "canal": "distance"
+      }
+    ]
+  },
+  {
     "id": "neige-eau-terrain-difficile",
     "type": "regles",
     "label": "Attaquer ou esquiver dans la neige profonde, l’eau ou un terrain difficile",

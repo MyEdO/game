@@ -288,10 +288,10 @@ describe('rôle de marche persistant (travelRole) — « les mêmes au même pos
   it('defaultTravelRole : poste où la meilleure compétence du héros est la plus haute', () => {
     const guetteur = mk('G');
     guetteur.skills.push({ id: 'perception', characteristic: 'initiative', advances: 80 });
-    expect(defaultTravelRole(guetteur, cat)).toBe('guet');
+    expect(defaultTravelRole(guetteur, activitiesFor('voyage', cat), cat)).toBe('guet');
     const survivant = mk('S');
     survivant.skills.push({ id: 'survie', characteristic: 'intelligence', advances: 80 });
-    expect(defaultTravelRole(survivant, cat)).toBe('fourrage');
+    expect(defaultTravelRole(survivant, activitiesFor('voyage', cat), cat)).toBe('fourrage');
   });
 
   // EDOC 8 l.131 ; LDB 09 l.30 ; #2588.
@@ -299,23 +299,23 @@ describe('rôle de marche persistant (travelRole) — « les mêmes au même pos
     const ko = mk('K');
     ko.skills.push({ id: 'perception', characteristic: 'initiative', advances: 80 });
     projeterLesEtats(ko, [...ko.conditions, { id: 'inconscient', value: 1 }]);
-    expect(defaultTravelRole(ko, cat)).toBeNull();
-    expect(stageAssignmentFromRoles([ko], cat)).toEqual({});
+    expect(defaultTravelRole(ko, activitiesFor('voyage', cat), cat)).toBeNull();
+    expect(stageAssignmentFromRoles([ko], activitiesFor('voyage', cat), cat)).toEqual({});
   });
 
   it("l'assignation d'Étape est initialisée depuis les rôles (0 clic) ; travelRole épinglé prime", () => {
     const a = mk('A'), b = mk('B');
     a.skills.push({ id: 'perception', characteristic: 'initiative', advances: 80 });
     b.travelRole = { activityId: 'repos' }; // épinglé par le joueur → prime sur l'inférence
-    const asg = stageAssignmentFromRoles([a, b], cat);
+    const asg = stageAssignmentFromRoles([a, b], activitiesFor('voyage', cat), cat);
     expect(asg[a.id].activityId).toBe('guet'); // inféré
     expect(asg[b.id].activityId).toBe('repos'); // épinglé
   });
 
   it('le rôle persistant se répète : même assignation à chaque Étape sans ré-saisie', () => {
     const a = mk('A'); a.travelRole = { activityId: 'fourrage' };
-    const s1 = stageAssignmentFromRoles([a], cat);
-    const s2 = stageAssignmentFromRoles([a], cat); // « étape suivante » : aucun nouveau choix
+    const s1 = stageAssignmentFromRoles([a], activitiesFor('voyage', cat), cat);
+    const s2 = stageAssignmentFromRoles([a], activitiesFor('voyage', cat), cat); // « étape suivante » : aucun nouveau choix
     expect(s2).toEqual(s1);
     expect(s1[a.id].activityId).toBe('fourrage');
   });
@@ -323,7 +323,7 @@ describe('rôle de marche persistant (travelRole) — « les mêmes au même pos
   it('un poste à compétence libre sans compétence nommée n’est pas tenu (EDOC 8 l.172)', () => {
     const a = mk('A'); a.travelRole = { activityId: 'pratique' };
     a.skills.push({ id: 'perception', characteristic: 'initiative', advances: 80 });
-    expect(stageAssignmentFromRoles([a], cat)[a.id].activityId).toBe('guet');
+    expect(stageAssignmentFromRoles([a], activitiesFor('voyage', cat), cat)[a.id].activityId).toBe('guet');
   });
 });
 
@@ -506,12 +506,12 @@ describe('l’accès réservé d’une Activité de voyage, lu sur le héros seu
   it('sans l’objet : refus nommé, épinglage tombé, rôle inféré hors de l’Activité fermée', () => {
     const nu = chasseur([]);
     expect(refusCandidatActivite(nu, chasse, ferme)).toEqual({ motif: 'accesReserve', texte: 'Il faut un objet commun.' });
-    expect([posteEpingle(nu, ferme), defaultTravelRole(nu, ferme), stageAssignmentFromRoles([nu], ferme)]).toEqual([undefined, 'fourrage', { C: { activityId: 'fourrage' } }]);
+    expect([posteEpingle(nu, activitiesFor('voyage', ferme), ferme), defaultTravelRole(nu, activitiesFor('voyage', ferme), ferme), stageAssignmentFromRoles([nu], activitiesFor('voyage', ferme), ferme)]).toEqual([undefined, 'fourrage', { C: { activityId: 'fourrage' } }]);
   });
 
   it('avec l’objet : l’Activité est ouverte, épinglée et inférée', () => {
     const arme = chasseur(OUTIL);
     expect(refusCandidatActivite(arme, chasse, ferme)).toBeUndefined();
-    expect([posteEpingle(arme, ferme), defaultTravelRole(arme, ferme)]).toEqual([{ activityId: 'chasse' }, 'chasse']);
+    expect([posteEpingle(arme, activitiesFor('voyage', ferme), ferme), defaultTravelRole(arme, activitiesFor('voyage', ferme), ferme)]).toEqual([{ activityId: 'chasse' }, 'chasse']);
   });
 });

@@ -48,6 +48,7 @@ export const TEMPS_DE_TEST = [
   { id: 'pluie-diluvienne', label: 'Déluge de test', attaque: { id: 'tir-sous-la-pluie-diluvienne' }, physicalTestMod: -7, powderUseless: true, lightningNervous: true, temperature: GRAND_FROID },
   { id: 'neige', label: 'Neige de test', temperature: FROID },
   { id: 'blizzard', label: 'Blizzard de test', rangedUseless: true, attaque: { id: 'climat-extreme' }, temperature: GRAND_FROID },
+  { id: 'brume-du-matin', label: 'Brume de test', creneau: { afterHour: 5, beforeHour: 9 } },
 ] as const satisfies NonNullable<LivreDeTest['weather.json']>['conditions'];
 
 /** `cat` (le catalogue du processus par défaut) sous les temps de fixture `TEMPS_DE_TEST`, leurs températures et la maladie

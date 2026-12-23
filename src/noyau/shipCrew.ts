@@ -4,6 +4,8 @@
  * `CrewAssignment[]` que `resolveBattery`/la manœuvre attendent. Partagé par TOUS les Tests d'équipage (manœuvre,
  * batterie, perception…) — un seul endroit assigne les marins aux postes.
  */
+import { meteoDuLieu, tempsSubiPar } from './meteoDuLieu';
+import type { Weather } from '../engine/travelStages';
 import {
   entreeDeGeste,
   entreeDeRefus,
@@ -267,12 +269,12 @@ function avecLEquipage(vessel: CampaignVessel, equipage: CampaignVessel['porteur
   };
 }
 
-/** Le porteur vivant `h` à sa propre fiche (héros, bête) : sa rangée de Résistance, sa Contraction, l'écriture de son état. */
-const porteurAFiche = (h: Combatant, ecrire: () => void, cat: Catalogue): PorteurABord => ({
+/** Le porteur vivant `h` à sa propre fiche (héros, bête), sous le temps `temps` : sa rangée de Résistance, sa Contraction, l'écriture de son état. */
+const porteurAFiche = (h: Combatant, ecrire: () => void, temps: Weather | undefined, cat: Catalogue): PorteurABord => ({
   id: h.id,
   porteur: h,
   rangee: { actor: h, ligne: { test: RESISTANCE } },
-  contraction: (diseaseId, sujet) => enContraction({ actor: h, ligne: ligneDeContraction(h, diseaseId, cat, sujet) }),
+  contraction: (diseaseId, sujet) => enContraction({ actor: h, ligne: ligneDeContraction(h, diseaseId, temps, cat, sujet) }),
   ecrire,
 });
 
@@ -282,7 +284,7 @@ const porteurAFiche = (h: Combatant, ecrire: () => void, cat: Catalogue): Porteu
 export function porteursDeMaladies(get: Get, set: SetFn): PorteurABord[] {
   const s = get();
   const reserve = reserveSoumiseALEntretien(s).filter((m) => !m.heros.dead)
-    .map((m) => porteurAFiche(m.heros, () => set(ecrireActeur(get(), m.heros.id, (h) => h)), s.catalogue));
+    .map((m) => porteurAFiche(m.heros, () => set(ecrireActeur(get(), m.heros.id, (h) => h)), tempsSubiPar(s, m.heros.id), s.catalogue));
   return [...porteursABord(get, set), ...porteursDesBetes(get, set), ...reserve];
 }
 
@@ -290,7 +292,7 @@ export function porteursDeMaladies(get: Get, set: SetFn): PorteurABord[] {
  *  `touchActors`. LDB 20 l.206 ; #6306 */
 export function porteursDesBetes(get: Get, set: SetFn): PorteurABord[] {
   const s = get();
-  return betesHorsRencontre(s).map((b) => porteurAFiche(b, () => set(touchActors(get())), s.catalogue));
+  return betesHorsRencontre(s).map((b) => porteurAFiche(b, () => set(touchActors(get())), meteoDuLieu(s).subi, s.catalogue));
 }
 
 /**
@@ -305,7 +307,7 @@ export function porteursABord(get: Get, set: SetFn): PorteurABord[] {
     party: [...e.party],
     ...(equipage && e.vessel ? { vessel: avecLEquipage(e.vessel, equipage) } : {}),
   }));
-  const pjs = s.party.filter((h) => !h.dead).map((h) => porteurAFiche(h, ecrire(), s.catalogue));
+  const pjs = s.party.filter((h) => !h.dead).map((h) => porteurAFiche(h, ecrire(), meteoDuLieu(s).subi, s.catalogue));
   if (!s.vessel || !shipboardSouls(s).crew) return pjs;
   const equipage: PorteurDeMaladies = { id: WORLD_STEP_OWNER, label: t('crew.lEquipage'), kind: 'heros', ...structuredClone(s.vessel.porteurDeLEquipage ?? {}) };
   const rangee: BandPorteur = { monde: true, ligne: { test: RESISTANCE, valeur: regle('mer-resistance-de-l-equipage', s.catalogue) } };

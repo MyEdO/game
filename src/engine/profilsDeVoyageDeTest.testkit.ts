@@ -203,12 +203,18 @@ export const LIVRE_DE_LA_CARTE = {
   carte: { id: CARTE_DE_FIXTURE, type: 'trappings', label: 'Carte de fixture', accord: 'feminin', categorie: 'trapping', subType: null, availability: null, qualities: [], price: null, source, specsSource: 'lieuxDeLaCarte' },
 } as const satisfies { profil: NonNullable<LivreDeTest['profils-de-voyage.json']>[number]; carte: NonNullable<LivreDeTest['trappings.json']>[number] };
 
+/** `LIVRE_DES_PROFILS` et les Activités de `documents`, que chaque profil de la fixture offre. */
+export const livreDesProfilsAvecActivites = (documents: Pick<LivreDeTest, 'activities.json'>) => ({
+  ...LIVRE_DES_PROFILS,
+  'activities.json': (documents['activities.json'] ?? []).map(({ profils: _profils, ...activite }) => activite),
+}) satisfies LivreDeTest;
+
 /** Le catalogue `cat`, ses profils de voyage remplacés par ceux de la fixture et les tables d'Étape qu'ils tirent posées,
  *  chacune à la seule rangée `rencontre-<catégorie>`. */
 export const avecLesProfils = (cat: Catalogue): Catalogue => {
   const { regles, ...documents } = livreDe(cat);
   const tables = avecLesTablesDEtape(documents['tables.json'] ?? [], { n: 1, sides: 100 }, (c) => [rangeeDeFixture(`rencontre-${c}`)]);
-  return composer({ ...documents, ...LIVRE_DES_PROFILS, 'tables.json': tables }, { regles: regles ?? {} });
+  return composer({ ...documents, ...livreDesProfilsAvecActivites(documents), 'tables.json': tables }, { regles: regles ?? {} });
 };
 
 /** Le profil `id` de la fixture, lu sous `cat` (`avecLesProfils`). */

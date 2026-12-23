@@ -20,10 +20,15 @@ import { catalogueDeTest, idDeFixtureSousCatalogue } from '../data/schemas/catal
 import { engage } from './creation/engagement.testkit';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { objetDeTest } from '../engine/objetsDeTest.testkit';
+import { poserLeDataset } from '../data/datasetDeTest.testkit';
 import { compagnieParId, effectifDeLaCompagnie } from './compagnies';
 import { initialNet, type Jeu } from './etat';
 import { betesALEntretien, betesHorsRencontre } from './monde/combatants';
 import { ouvrirLeBanc } from './banc.testkit';
+import { evalCondition, type Condition } from '../engine/flowCore';
+import { catalogueDu } from '../engine/catalogueDu';
+import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
+import { conditionCtxDe } from './bourseFlow';
 import { draineCascade } from './cascade.testkit';
 import { fenetreDuJeu } from './combatAuto';
 import { surfaceDesEtapes } from './rollSeam';
@@ -38,6 +43,7 @@ import { REGLAGE, poserSous } from './tourDeCampagne.testkit';
 import type { WorldMap } from './worldMap';
 import type { PartieAuGroupe } from '../hote/partie';
 import { GUILDE } from '../engine/factionsDeTest.testkit';
+import { BETE_DE_FIXTURE, LIVRE_DE_LA_BETE } from './betesDeFixture.testkit';
 import {
   defricheurs,
   espionnerLesEtapes,
@@ -69,7 +75,14 @@ const tableDEtape = (id: string, ops: readonly unknown[], consequence?: object) 
   enjeu: { key: { dataset: 'voyage', kind: 'etape-rencontre' } }, entries: [{ id: `${id}-rangee`, label: id, min: 1, max: 100, ops, ...(consequence ? { consequence } : {}) }],
 });
 
+/** La suite de la Pluie : la bête en selle de chaque voyageur s'enfuit au Test de son cavalier, manqué d'avance (`requireSL`). */
+const EFFROI = {
+  kind: 'test', test: { characteristic: 'force', chacun: 'pourSoi', requireSL: 90, gate: { kind: 'beteAuTrait', trait: { id: 'dresse-monture' } } },
+  reussite: { kind: 'sequence', etapes: [] }, echec: { kind: 'effet', effet: { type: 'ops', on: 'groupe', ops: [{ op: 'montureEnFuite', auTrait: { id: 'dresse-monture' } }] } },
+};
+
 poserLeBancDeLExpedition({
+  ...LIVRE_DE_LA_BETE,
   'profils-de-voyage.json': Object.entries({ [AU_TIRAGE]: [MAL], [AU_CHOIX]: [MAL, CALME], [AU_DETOUR]: [DETOUR], [AUX_VIVRES]: [VIVRES] }).map(([id, tablesDEtape]) => ({
     type: 'profils-de-voyage', id, label: id, source, saisons: saisonSchema.options, modificateurs: [], tablesDEtape,
   })),
@@ -85,9 +98,15 @@ poserLeBancDeLExpedition({
   ],
   'maladies.json': [{ id: MALADIE, type: 'maladies', label: 'Maladie d’Étape', source, contractDifficulty: 'intermediaire', incubation: JOURS, duration: JOURS, symptoms: [] }],
 }, { changer: (documents) => {
-  const meteo = documents['weather.json'] as { seasons: readonly object[] };
-  return { ...documents, 'weather.json': { ...meteo, seasons: meteo.seasons.map((saison) => ({ ...saison, entries: [{ min: 1, max: null, weather: { id: 'pluie' } }] })) } };
+  const meteo = documents['weather.json'] as { seasons: readonly object[]; conditions: readonly { id: string }[] };
+  return { ...documents, 'weather.json': { ...meteo, conditions: meteo.conditions.map((c) => (c.id === 'pluie' ? { ...c, consequence: EFFROI } : c)), seasons: meteo.seasons.map((saison) => ({ ...saison, froide: true, entries: [{ min: 1, max: null, weather: { id: 'pluie' } }] })) } };
 } });
+
+// Les profils de fixture offrent chaque Activité de voyage.
+poserLeDataset('activities', (activites) => activites.map(({ profils: _profils, ...activite }) => activite));
+
+/** Le catalogue de la partie `o`. */
+const cat = (o: PartieAuGroupe) => catalogueDu(o.partie.etat() as Jeu & CatalogueDeLaPartie);
 
 /** Le tour d'une demi-heure : la marche d'une heure en traverse deux. */
 const JEU = jeuAccompagne({ ...REGLAGE, duree: 30 });
@@ -210,7 +229,7 @@ describe('une compagnie, tenue ou non, joue la même chaîne d’Étape ; sans s
     expect({ meteos: indexDes(relevees, 'etape-meteo'), fins: indexDes(relevees, 'etapeFinDEtape') }).toEqual({ meteos: [0, 1], fins: [0, 1] });
     expect(relevees.filter((r) => r.kind === 'operationsDuMondeDe').map((r) => r.meta.compagnie), 'le dé de monde de chaque Rencontre (`tirageCommun`) nomme ses voyageurs').toEqual([c, c]);
     const effectif = effectifDeLaCompagnie(o.partie.etat() as Jeu, c);
-    expect(effectif.map((h) => maladiesDe(h).map(([id]) => id)), 'la rangée tirée joue sur chaque voyageur').toEqual(effectif.map(() => [MALADIE]));
+    expect(effectif.map((h) => maladiesDe(h).flatMap(([id]) => (id === MALADIE ? [id] : []))), 'la rangée tirée joue sur chaque voyageur').toEqual(effectif.map(() => [MALADIE]));
     expect(leFait(o, 'arrivee'), 'une seule arrivée').toHaveLength(1);
     expect([premier, second], 'l’écran de chaque tour').toEqual(TENUE[porteur].map((tenue) => (tenue ? A_L_ECRAN : SANS_ECRAN)));
   }, 120_000);
@@ -223,7 +242,7 @@ describe('une compagnie, tenue ou non, joue la même chaîne d’Étape ; sans s
     expect({ etapes, heures, minutes: arrivee - depart }, 'deux Étapes d’une demi-heure, et une de plus par Étape ouverte')
       .toEqual({ etapes: 2 + etapesOuvertes!, heures: etapes! / 2, minutes: etapes! * 30 });
     const effectif = effectifDeLaCompagnie(o.partie.etat() as Jeu, c);
-    expect(effectif.map((h) => maladiesDe(h).map(([id]) => id)), 'la branche de chacun jouée sur lui').toEqual(effectif.map(() => [MALADIE]));
+    expect(effectif.map((h) => maladiesDe(h).flatMap(([id]) => (id === MALADIE ? [id] : []))), 'la branche de chacun jouée sur lui').toEqual(effectif.map(() => [MALADIE]));
   }, 120_000);
 
   it.each(PORTEURS)('%s : la rangée des vivres gâtés posée, chaque Étape finit par un Test de Faim de chaque voyageur au sac vide (Lustria 83 l.119)', (porteur) => {
@@ -238,6 +257,17 @@ describe('une compagnie, tenue ou non, joue la même chaîne d’Étape ; sans s
     expect(affames.length, 'prémisse : une fin par Étape').toBe(2);
     expect(affames.flat(), 'prémisse : des sacs vides').not.toHaveLength(0);
     expect(relevees.filter((r) => r.kind === 'faim').map((r) => r.participants), 'chaque Étape, la dernière comprise').toEqual(affames.filter((ids) => ids.length));
+  }, 120_000);
+
+  it.each(PORTEURS)('%s : l’Étape ouverte de son trajet se lit aux Conditions, sa saison et l’issue de ses Activités (EDOC 08 l.92 ; Lustria 83 l.72)', (porteur) => {
+    const { o, c } = enMarche(porteur);
+    resoudreLeTour(o);
+    expect(trajetDe(o, c)?.stage?.index, 'prémisse : une Étape ouverte').toBe(0);
+    const lues = () => [{ kind: 'etapeEnSaisonFroide' }, { kind: 'issueDEtape', issue: 'abri' }].map((cond) => evalCondition(cond as Condition, conditionCtxDe(o.partie.etat() as Jeu, c), cat(o)));
+    expect(lues()).toEqual([true, false]);
+    const tourDeCampagne = structuredClone(o.partie.etat().tourDeCampagne!);
+    tourDeCampagne.trajets[c]!.stage!.results.push({ activityId: 'abri', actorId: 'x', success: true, sl: 1, ops: [], extenue: false, stageOutcome: 'abri' } as never);
+    expect(evalCondition({ kind: 'issueDEtape', issue: 'abri' }, conditionCtxDe({ ...(o.partie.etat() as Jeu), tourDeCampagne }, c), cat(o))).toBe(true);
   }, 120_000);
 
   it.each(PORTEURS)('%s : la surface de la chaîne suit la tenue de sa compagnie', (porteur) => {
@@ -415,6 +445,18 @@ describe('les bêtes des voyageurs (MyEdO/game#7127)', () => {
     if (typeof relue === 'string') throw new Error(`save refusée : ${relue}`);
     const p = relue.data.possessions.find((x) => x.uid === 'mule');
     expect(maladiesDe(p?.nature === 'bete' ? p.corps : undefined), 'relue').toEqual(declaree);
+  }, 120_000);
+
+  it('sous un temps qui l’effraie, la bête en selle d’un détaché s’enfuit du trajet de sa compagnie, et la fuite se relit après sauvegarde (Lustria 83 l.56)', () => {
+    const o = defricheursEnMarche();
+    const monture = { uid: 'm1', ownerId: 'r1', nature: 'bete', ref: { id: BETE_DE_FIXTURE }, learnedTraits: ['dresse-monture'], location: { kind: 'avec-son-proprietaire' }, items: [] } as Possession;
+    const r = rouverte(o, JEU, (data) => ({ ...data, possessions: [...data.possessions, monture] }));
+    resoudreLeTour(r);
+    const enFuite = { possessionUid: 'm1', cause: { category: 'weatherConditions', id: 'pluie' } };
+    expect([trajetDe(r, 'compagnie-1')?.montureEnFuite, r.partie.etat().travelPlan]).toEqual([enFuite, null]);
+    const relue = lireSave(JSON.stringify(snapshotSave(r.partie.etat(), '2026-12-17T00:00:00.000Z')), null);
+    if (typeof relue === 'string') throw new Error(`save refusée : ${relue}`);
+    expect(relue.data.tourDeCampagne?.trajets['compagnie-1']?.montureEnFuite, 'relue').toEqual(enFuite);
   }, 120_000);
 
   it('hors tour, aucune bête d’un réserviste du groupe, logé ou non, n’entre au repos ni à l’entretien', () => {

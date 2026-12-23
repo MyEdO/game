@@ -14,6 +14,7 @@ import { placesOffertes } from '../../../src/noyau/creation/engagement';
 import { activityById, aggregateActivityOutcomes, travelActivitySpec } from '../../../src/engine/activities';
 import { bourseOf } from '../../../src/engine/bourse';
 import { faitsDe } from '../../../src/engine/faits';
+import { weatherCondition, type Weather } from '../../../src/engine/travelStages';
 import type { EntreeDuJournal } from '../../../src/engine/journal';
 import { gagesHebdo } from '../../../src/engine/gages';
 import { ouvrirLaRencontre } from '../../../src/hote/tour';
@@ -146,6 +147,12 @@ function unTourAuxGages(x: Partie, h: string, cie: string): void {
     .toEqual([heros + gages + logement((id) => id === h), employeur - gages + logement((id) => id !== h && membres.has(id))]);
 }
 
+/** Le temps `temps` d'une Étape de `x` laisse tenir l'Activité `role`. Lustria 83 l.60 */
+const tenable = (x: Partie, temps: Weather, role: string): boolean => {
+  const seules: readonly string[] | undefined = weatherCondition(temps, x.partie.etat().catalogue).activitesSeules;
+  return !seules || seules.includes(role);
+};
+
 /** Une partie où le héros du cas `cas` est aux gages d'une compagnie que sa faction pose au départ à la Playa
  *  (MyEdO/game#7007), posté au rôle de marche de son affaire, puis suit l'expédition de son employeur jusqu'à la visite de son
  *  site ; `apres` lit chaque tour. */
@@ -193,9 +200,9 @@ describe('les carrières de la tranche : la place, la paie et l’affaire', () =
     }
   }, 60_000);
 
-  it('Éclaireur : aux gages des Défricheurs, posté à établir les cartes, il jette son Test étendu à chaque Étape tant que la carte n’est pas achevée, la progression cumulée d’Étape en Étape', () => {
+  it('Éclaireur : aux gages des Défricheurs, posté à établir les cartes, il jette son Test étendu à chaque Étape dont le temps le permet, tant que la carte n’est pas achevée, la progression cumulée d’Étape en Étape', () => {
     const role = ROLE[CAS.eclaireur.affaire]!;
-    const etapes: { route: string; index: number; jets: { auteur: string; success: boolean; sl: number }[]; cible: number; progres: number }[] = [];
+    const etapes: { route: string; index: number; jets: { auteur: string; success: boolean; sl: number }[]; tenable: boolean; cible: number; progres: number }[] = [];
     let eclaireur = '';
     aLExpedition(CAS.eclaireur, (x, cie, h) => {
       eclaireur = h;
@@ -206,7 +213,7 @@ describe('les carrières de la tranche : la place, la paie et l’affaire', () =
       const heros = effectifDeLaCompagnie(s, cie).find((m) => m.id === h)!;
       const cible = travelActivitySpec(heros, activityById(role, s.catalogue)!, { stages: tr.etapes }, s.catalogue)?.drTarget;
       if (cible == null) throw new Error(`aucune cible de la carte sur ${tr.route}`);
-      etapes.push({ route: tr.route, index: tr.stage.index, jets, cible, progres: tr.extendedProgress ?? 0 });
+      etapes.push({ route: tr.route, index: tr.stage.index, jets, tenable: tenable(x, tr.stage.weather, role), cible, progres: tr.extendedProgress ?? 0 });
     });
     const trace = JSON.stringify(etapes);
     // CRB 076 l.111-113
@@ -217,7 +224,7 @@ describe('les carrières de la tranche : la place, la paie et l’affaire', () =
       return avant.progres;
     };
     const aJete = etapes.map((e) => e.jets.some((j) => j.auteur === eclaireur));
-    expect(aJete, `son jet de la carte à chaque Étape d’avant l’achèvement : ${trace}`).toEqual(etapes.map((e) => avantDe(e) < e.cible));
+    expect(aJete, `son jet de la carte à chaque Étape d’avant l’achèvement : ${trace}`).toEqual(etapes.map((e) => e.tenable && avantDe(e) < e.cible));
     expect(aJete, `au moins une Étape avec son jet de la carte : ${trace}`).toContain(true);
     // CRB 076 l.111-113 ; `solderLeBilan` (src/noyau/travelPostes.ts)
     const dr = ({ success, sl }: { success: boolean; sl: number }) => (success ? Math.max(1, sl) : Math.min(-1, sl));
@@ -246,14 +253,15 @@ describe('les carrières de la tranche : la place, la paie et l’affaire', () =
     }
   }, 60_000);
 
-  it('Médecin : aux gages des Défricheurs, posté à monter le camp, chaque Étape où il réussit ouvre au bilan son camp, dont chaque DR peut relever un compagnon', () => {
+  it('Médecin : aux gages des Défricheurs, posté à monter le camp, chaque Étape dont le temps le permet et où il réussit ouvre au bilan son camp, dont chaque DR peut relever un compagnon', () => {
     const role = ROLE[CAS.medecin.affaire]!;
-    const camps: { jets: { success: boolean; sl: number }[]; aDepenser: { actorId: string; sl: number }[]; bilan: { sl: number }[]; releves: number }[] = [];
+    const camps: { tenable: boolean; jets: { success: boolean; sl: number }[]; aDepenser: { actorId: string; sl: number }[]; bilan: { sl: number }[]; releves: number }[] = [];
     aLExpedition(CAS.medecin, (x, cie, h) => {
       const stage = x.partie.etat().tourDeCampagne!.trajets[cie]?.stage;
       if (!stage) return;
       const siens = stage.results.filter((r) => r.actorId === h && r.activityId === role);
       camps.push({
+        tenable: tenable(x, stage.weather, role),
         // CRB 024 l.26 ; `aggregateActivityOutcomes` (src/engine/activities.ts)
         jets: siens.map(({ success, sl }) => ({ success, sl })), aDepenser: siens.filter((r) => r.success && r.sl > 0).map(({ actorId, sl }) => ({ actorId, sl })),
         bilan: aggregateActivityOutcomes(stage.results).aRepartir.campCare ?? [], releves: stage.relevesDuCamp.length,
@@ -261,7 +269,8 @@ describe('les carrières de la tranche : la place, la paie et l’affaire', () =
     });
     const trace = JSON.stringify(camps);
     expect(camps.length, `des Étapes : ${trace}`).toBeGreaterThan(0);
-    expect(camps.map((c) => c.jets.length), `un jet par Étape : ${trace}`).toEqual(camps.map(() => 1));
+    expect(camps.map((c) => c.jets.length), `un jet par Étape tenable : ${trace}`).toEqual(camps.map((c) => (c.tenable ? 1 : 0)));
+    expect(camps.some((c) => c.tenable), `au moins une Étape tenable : ${trace}`).toBe(true);
     expect(camps.map((c) => c.bilan), `le bilan ouvre le camp de chaque jet réussi à DR : ${trace}`).toEqual(camps.map((c) => c.aDepenser));
     const drDuCamp = (c: (typeof camps)[number]) => c.bilan.reduce((n, { sl }) => n + sl, 0);
     expect(camps.map((c) => Math.min(c.releves, drDuCamp(c))), `les compagnons relevés, au plus un par DR du camp : ${trace}`)

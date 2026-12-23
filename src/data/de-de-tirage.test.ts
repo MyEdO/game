@@ -172,6 +172,8 @@ const TABLES_NICHEES_LIVRE: Record<string, { die: DiceSpec; ref: string }> = {
   'weather.json › seasons.ete': { die: { n: 1, sides: 100 }, ref: 'EDOC 8 l.52-59' },
   'weather.json › seasons.automne': { die: { n: 1, sides: 100 }, ref: 'EDOC 8 l.52-59' },
   'weather.json › seasons.hiver': { die: { n: 1, sides: 100 }, ref: 'EDOC 8 l.52-59' },
+  'weather.json › seasons.lustrie-seche': { die: { n: 1, sides: 10 }, ref: 'Lustria 83 l.25' },
+  'weather.json › seasons.lustrie-inondee': { die: { n: 1, sides: 10 }, ref: 'Lustria 83 l.25' },
 };
 
 /** Toute table tirée NICHÉE d'un document, lue au disque : un objet sous le document qui porte un `die` et

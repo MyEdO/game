@@ -9,7 +9,7 @@ import { RNG, rollDice } from './dice';
 import { Money, fromBrass, toBrass, priceToMoney, gainDeStatut, enPieces, PA_PER_SC, type StatusTier } from './money';
 import type { CharKey, Combatant, Difficulty, SkillInstance, Availability } from './types';
 import type { Formula, GameOp } from './ops';
-import type { Prix } from '../data/schemas/grammaire/mecanique';
+import type { Prix, stageOutcomeSchema } from '../data/schemas/grammaire/mecanique';
 import { evalCondition, reecrireFlow, refusDAcces, walkConditionLeaves, walkFlow, type FlowTest } from './flowCore';
 import { classesDeCarriere } from './groups';
 import type { ModLine } from './combat';
@@ -45,6 +45,7 @@ import { cleDeProgression, modeleDe } from './modeleDeProgression';
 import { competenceEnCarriere, talentEnCarriere } from './talentEffects';
 import { CHAR_KEYS, DIFFICULTE_PAR_DEFAUT } from './types';
 import { isTradable } from './disponibilite';
+import { weatherCondition, type ProfilDeVoyage, type Weather } from './travelStages';
 import { catalogEntryOf, unitIdsOfKind } from './articles';
 import { facteurDePrixALaNaissance, type SizeCategory } from './size';
 import type { EntreeDe, EntreeVivante } from '../data/schemas/datasets';
@@ -89,9 +90,8 @@ export type BattleOutcome = NonNullable<OutcomeBand['battle']>[number];
 
 /** Issue de portée Étape d'une Activité de voyage, interprétée par la boucle de voyage :
  *  `suppressExposure` EDOC 08 l.141, `gatherInfo` l.153, `noSurprise` l.157, `mapMade` l.161,
- *  `reverseToken` l.172, `countsAsRest` l.176, `campCare` l.180. */
-export type StageOutcome =
-  | 'suppressExposure' | 'gatherInfo' | 'noSurprise' | 'mapMade' | 'reverseToken' | 'countsAsRest' | 'campCare';
+ *  `reverseToken` l.172, `countsAsRest` l.176, `campCare` l.180, `abri` Lustria 83 l.72. */
+export type StageOutcome = (typeof stageOutcomeSchema.options)[number];
 
 /**
  * VOCABULAIRE FERMÉ des résolveurs BESPOKE d'Activité. Chaque membre a un PROPRIÉTAIRE déclaré
@@ -363,6 +363,14 @@ export function activitiesFor(context: ActivityContext, cat: Catalogue = catalog
   return collectionDuCatalogue('activities', cat).filter((a) => a.contexts.includes(context) && !a.blocked);
 }
 
+/** Les Activités de voyage qu'offre une Étape de profil `profil` sous le temps `temps`, ou de tout temps sans lui : celles
+ *  du profil (`ActivityDef.profils`), et les seules que ce temps admet (`activitesSeules`). EDOC 08 l.131 ;
+ *  Lustria 83 l.60, l.68 */
+export function activitesDEtape(profil: ProfilDeVoyage, temps: Weather | undefined, cat: Catalogue): ActivityDef[] {
+  const seules = temps && weatherCondition(temps, cat).activitesSeules;
+  return activitiesFor('voyage', cat).filter((a) => (!a.profils || a.profils.some((id) => id === profil.id)) && (!seules || seules.some((id) => id === a.id)));
+}
+
 /** Issue STRUCTURÉE d'une Activité de voyage tenue par l'acteur DÉSIGNÉ au poste (`applyTravelActivityResult`)
  *  — PURE : l'appelant applique `ops`/`stageOutcome`/`extenue` au state. EDOC 8 l.131. */
 export interface TravelActivityResult {
@@ -534,7 +542,7 @@ export function applyTravelActivityResult(
 // ── Postes d'une Étape : héros → 1 Activité (jamais deux) ; un poste a 0..N titulaires ──────────
 
 /** Agrégation d'une issue d'Activité quand 0..N héros tiennent le poste (EDOC 8 l.131) :
- *  - `gate` : un SEUL succès suffit à dispenser/protéger tout le groupe (Plein air, Aux aguets) ;
+ *  - `gate` : un SEUL succès suffit à dispenser/protéger tout le groupe (Plein air, Aux aguets, Trouver un abri) ;
  *  - `spend` : DR à répartir sur chaque succès, porteur conservé (Monter un camp) ;
  *  - `extended` : Test ÉTENDU, chaque jet compte, réussi ou non (Établir des cartes, EDOC 8 l.161 ; LDB 12 l.170-185). */
 export type StageOutcomeAgg = 'gate' | 'spend' | 'extended';
@@ -544,6 +552,7 @@ export type StageOutcomeAgg = 'gate' | 'spend' | 'extended';
 export const STAGE_OUTCOME_AGG: Record<StageOutcome, StageOutcomeAgg | null> = {
   suppressExposure: 'gate',
   noSurprise: 'gate',
+  abri: 'gate',
   campCare: 'spend',
   mapMade: 'extended',
   countsAsRest: null,
@@ -597,14 +606,17 @@ export function aggregateActivityOutcomes(results: TravelActivityResult[]): Stag
   return { gates: [...gates], aRepartir, etendus };
 }
 
+/** L'une des Activités aux issues `results` a trouvé un abri aux voyageurs de l'Étape. PUR. Lustria 83 l.72 */
+export const abriTrouve = (results: TravelActivityResult[]): boolean => aggregateActivityOutcomes(results).gates.includes('abri');
+
 // ── Rôle de marche PERSISTANT : « les mêmes tiennent toujours le même poste » ────────────────────
 
-/** Rôle de marche INFÉRÉ d'un héros : parmi les Activités de voyage à Test fixe (hors compétence libre
+/** Rôle de marche INFÉRÉ d'un héros : parmi les `activites` offertes (`activitesDEtape`) à Test fixe (hors compétence libre
  *  / sans Test), la meilleure qu'il peut TENTER (`bestSkilledOption`, first-max) et dont l'accès lui est
  *  ouvert (`refusCandidatActivite`). Défaut quand le joueur
  *  n'a pas épinglé de `travelRole`. `null` si aucune n'est tentable. EDOC 8 l.131 ; LDB 09 l.30. PUR. */
-export function defaultTravelRole(hero: Combatant, cat: Catalogue = catalogueDuProcessus()): string | null {
-  return bestSkilledOption(hero, activitiesFor('voyage', cat).filter((d) => !d.freeSkill && d.tests?.length && refusCandidatActivite(hero, d, cat)?.motif !== 'accesReserve'), testsDeLActivite, cat)?.option.id ?? null;
+export function defaultTravelRole(hero: Combatant, activites: readonly ActivityDef[], cat: Catalogue): string | null {
+  return bestSkilledOption(hero, activites.filter((d) => !d.freeSkill && d.tests?.length && refusCandidatActivite(hero, d, cat)?.motif !== 'accesReserve'), testsDeLActivite, cat)?.option.id ?? null;
 }
 
 /** Une Activité est TENUE quand, à compétence LIBRE, la Compétence pratiquée est nommée et offerte par
@@ -622,22 +634,23 @@ export function postingTenu(posting: StagePosting, cat: Catalogue = catalogueDuP
     && (posting.gibier === undefined || (viseUnGibier(def) && !!entreeDe('trappings', posting.gibier, cat)?.gibier));
 }
 
-/** Poste ÉPINGLÉ d'un héros (`Combatant.travelRole`) s'il est tenu (`postingTenu`) et ouvert au héros
- *  (`refusCandidatActivite`) : un épinglage non tenu ou à l'accès fermé n'en est pas un, ni au roster ni à l'Étape. PUR. */
-export function posteEpingle(hero: Combatant, cat: Catalogue = catalogueDuProcessus()): StagePosting | undefined {
+/** Poste ÉPINGLÉ d'un héros (`Combatant.travelRole`) s'il est tenu (`postingTenu`), parmi les `activites` offertes
+ *  (`activitesDEtape`) et ouvert au héros (`refusCandidatActivite`) : un épinglage non tenu, non offert ou à l'accès fermé
+ *  n'en est pas un, ni au roster ni à l'Étape. PUR. */
+export function posteEpingle(hero: Combatant, activites: readonly ActivityDef[], cat: Catalogue): StagePosting | undefined {
   const poste = hero.travelRole;
-  const def = poste && postingTenu(poste, cat) ? activityById(poste.activityId, cat) : undefined;
+  const def = poste && postingTenu(poste, cat) ? activites.find((a) => a.id === poste.activityId) : undefined;
   return def && refusCandidatActivite(hero, def, cat)?.motif !== 'accesReserve' ? poste : undefined;
 }
 
-/** Assignation d'Étape initialisée depuis les RÔLES persistants : chaque héros tient son `travelRole`
+/** Assignation d'Étape initialisée depuis les RÔLES persistants, parmi les `activites` offertes : chaque héros tient son `travelRole`
  *  (ou son rôle inféré). C'est la copie de départ d'un trajet (surchargeable par poste/par Étape) —
  *  un voyage normal = 0 clic d'assignation. PUR. */
-export function stageAssignmentFromRoles(party: Combatant[], cat: Catalogue = catalogueDuProcessus()): Record<string, StagePosting> {
+export function stageAssignmentFromRoles(party: Combatant[], activites: readonly ActivityDef[], cat: Catalogue): Record<string, StagePosting> {
   const out: Record<string, StagePosting> = {};
   for (const hero of party) {
-    const pin = posteEpingle(hero, cat);
-    const inferred = pin ? null : defaultTravelRole(hero, cat);
+    const pin = posteEpingle(hero, activites, cat);
+    const inferred = pin ? null : defaultTravelRole(hero, activites, cat);
     const posting = pin ?? (inferred ? { activityId: inferred } : null);
     if (posting && postingTenu(posting, cat)) out[hero.id] = posting;
   }

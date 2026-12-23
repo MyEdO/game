@@ -8,6 +8,7 @@ import { jouerLeJeu, jouerLeResultat, refusDesResultats, type PartieDeLHote } fr
 import { projeter, PROJECTION_SANS_BORNE } from '../../src/hote/projection';
 import { fenetreDuJeu, type ResultatDeLAppel } from '../../src/noyau';
 import { apres, cycle } from './cycle';
+import { ouvrir } from './partie';
 
 /** Les gestes au plus qu'une passe joue avant de déclarer la partie bloquée. */
 const BORNE = 180;
@@ -67,4 +68,19 @@ export function pilote(o: PartieDeLHote) {
     }
   }
   return { zones, agir, passer, commande, choisir, decider, pratiquer };
+}
+
+/** Les graines essayées au plus. */
+const GRAINES = 200;
+
+/** La première partie, de la graine 1 en montant, que `parcours` mène à son terme, laissée ouverte à ce point ; un geste
+ *  refusé en route écarte la graine. Tout lot qui ajoute un jet au monde décale les dés d'une graine fixe. MyEdO/game#7188 */
+export function premierePartie(parcours: (o: PartieDeLHote) => boolean): { graine: number; o: PartieDeLHote } {
+  let refus: unknown;
+  for (let graine = 1; graine <= GRAINES; graine++) {
+    const o = ouvrir(graine);
+    try { if (parcours(o)) return { graine, o }; } catch (e) { refus = e; }
+    o.partie.fermer();
+  }
+  throw new Error(`Aucune graine de 1 à ${GRAINES} ne mène « ${parcours.name} » à son terme.`, { cause: refus });
 }

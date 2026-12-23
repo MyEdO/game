@@ -196,6 +196,9 @@ const doc = document(
     /** Prix de la Construction par la Commission, en multiple du prix cumulé des composants. CRB 048 l.170 */
     commandeDeConstruction: z.number().int().min(1).optional(),
     stageOutcome: stageOutcomeSchema.optional(),
+    /** Les profils de voyage dont l'Étape offre l'Activité (`activitesDEtape`, `engine/activities.ts`) ; absent : tous.
+     *  EDOC 08 l.131 ; Lustria 83 l.68 */
+    profils: refs('profilDeVoyage', { min: 1 }).optional(),
     unavailableIfExtenue: z.boolean().optional(),
     // ── Bataille de masse (ADE II 8) ──
     assisted: z.boolean().optional(),
@@ -290,6 +293,7 @@ const doc = document(
     materiauxDeConstruction: { label: 'Matériaux de la Construction', hint: 'Multiple du prix cumulé des composants, payé par l’Artisanat' },
     commandeDeConstruction: { label: 'Commission de la Construction', hint: 'Multiple du prix cumulé des composants, payé à la Commission' },
     stageOutcome: { label: 'Issue par Étape', hint: 'Effet de portée Étape, pour les Activités de voyage' },
+    profils: { label: 'Profils de voyage', hint: 'Les profils de voyage dont l’Étape offre l’Activité ; absent = tous' },
     unavailableIfExtenue: { label: 'Indisponible si Exténué' },
     assisted: { label: 'Test à soutien', hint: 'Les assistants capables ajoutent un bonus au meneur du Test' },
     requires: { label: 'Préparations requises', hint: 'Préparations à satisfaire avant de proposer l’Activité' },

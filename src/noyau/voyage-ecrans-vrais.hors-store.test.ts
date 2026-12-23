@@ -205,7 +205,7 @@ describe('#5493 — l’embuscade de voyage s’ouvre sous LA météo du lieu, r
     draineCascade(get, 200, poseEmbuscade);
     get().fenetreFermer('recitDeVoyage');
     expect(get().battle!.combatants.map((c) => c.envWeather)).toEqual(get().battle!.combatants.map(() => 'pluie-diluvienne'));
-    expect(meteoDuLieu(get())).toEqual({ temps: 'pluie-diluvienne', visibilite: 'brouillard' });
+    expect(meteoDuLieu(get())).toEqual({ temps: 'pluie-diluvienne', subi: 'pluie-diluvienne', visibilite: 'brouillard' });
     expect(modificateursDeVisibiliteDuTir(get, 100).map((m) => m.dr)).toEqual([visibilityDRPenalty('brouillard', 100, get().catalogue)]);
   });
 

@@ -6,15 +6,18 @@ import {
   charKeySchema,
   difficultySchema,
   jourDuCalendrierSchema,
+  maisonSchema,
   plageOuverteSchema,
   saisonSchema,
   sourceRefSchema,
 } from '../grammaire/valeurs';
+import { modDeContractionSchema } from '../grammaire/maladie';
 import { temperatureSchema } from '../grammaire/temperature';
 import { ecartsDeCouvertureDeclaree } from '../grammaire/couverture-table';
 import { formatDice, type DiceSpec } from '../../../engine/dice';
 import { listeCle } from '../grammaire/collection-cle';
-import { ref } from '../grammaire/ref';
+import { ref, refs } from '../grammaire/ref';
+import { creneauHoraireSchema, mecaniqueDe, REGIMES_DE_SCENE } from '../grammaire/mecanique';
 import { provenanceDeValeurSchema } from '../grammaire/route';
 import { estRegleAUneRangee } from '../../../engine/ruleRefs';
 
@@ -83,12 +86,22 @@ const doc = document(
       /** Règle chiffrée à une rangée qui pénalise les attaques sous ce temps, sur le canal de sa rangée. LDB 14 l.76 ;
        *  EDOC 08 l.76, l.82 */
       attaque: ref('regle').optional(),
+      /** Le créneau de la journée où tiennent ses pénalités en un lieu, une Étape les subissant à toute heure ; absent :
+       *  tout le jour. Lustria 83 l.48 */
+      creneau: creneauHoraireSchema().optional(),
+      /** Ce qu'il ajoute aux Tests pour éviter une maladie : sur la cible, ou au DR. Lustria 83 l.52, l.56 */
+      contraction: modDeContractionSchema.optional(),
+      /** Les seules Activités de voyage qu'admet une Étape sous ce temps ; absent : toutes. Lustria 83 l.60 */
+      activitesSeules: refs('activity', { min: 1 }).optional(),
+      /** Ce qu'il déclenche à l'Étape, joué une fois pour les voyageurs après leurs Activités, avant la Rencontre. Lustria 83 l.56, l.60 */
+      consequence: mecaniqueDe(REGIMES_DE_SCENE).flow.optional(),
       /** Test de Résistance de traversée (ou État) — DISTINCT de l'Exposition de fin d'Étape.
        *  `enjeu` = énoncé VERBATIM de la source (ce que l'échec coûte), rendu sous le titre d'étape. */
       resistanceTest: nommerChamps(z
         .strictObject({ difficulty: difficultySchema, onFail: z.enum(['extenue']), enjeu: z.string().optional() }), { difficulty: { label: 'Difficulté' }, onFail: { label: 'À l’échec' }, enjeu: { label: 'Enjeu' } })
         .optional(),
       source: sourceRefSchema.optional(),
+      maison: maisonSchema.optional(),
     }), {
       id: { label: 'Identifiant' },
       label: { label: 'Libellé' },
@@ -101,8 +114,13 @@ const doc = document(
       lightningNervous: { label: 'Nervosité face à la foudre' },
       temperature: { label: 'Température' },
       attaque: { label: 'Règle d’attaque' },
+      creneau: { label: 'Créneau des pénalités', hint: 'Les heures où ce temps pénalise les Tests et les attaques, hors d’une Étape ; absent, tout le jour' },
+      contraction: { label: 'Tests de contraction', hint: 'Ce que ce temps ajoute aux Tests pour éviter une maladie' },
+      activitesSeules: { label: 'Seules Activités de voyage', hint: 'Les seules Activités qu’admet une Étape sous ce temps ; absent, toutes' },
+      consequence: { label: 'Suite à l’Étape', hint: 'Jouée une fois pour les voyageurs, après leurs Activités et avant la Rencontre' },
       resistanceTest: { label: 'Test de résistance' },
       source: { label: 'Source' },
+      maison: { label: 'Arbitrage maison' },
     }),
     'id',
     { espace: {} },

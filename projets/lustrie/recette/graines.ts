@@ -1,14 +1,10 @@
 /** Les graines dont les dés mènent la recette de l'expédition à la victoire et à la ruine : les premières où le parcours
- *  de la recette, joué au pilote, y arrive. Tout lot qui ajoute un jet au monde décale les dés d'une graine fixe.
+ *  de la recette, joué au pilote, y arrive (`premierePartie`).
  *  MyEdO/game#6509, MyEdO/game#7188 */
 import type { PartieDeLHote } from '../../../src/hote/jouerLeJeu';
 import { COLONIE } from '../cote';
 import { cycle } from '../cycle';
-import { ouvrir } from '../partie';
-import { pilote } from '../pilote.testkit';
-
-/** Les graines essayées au plus. */
-const GRAINES = 200;
+import { pilote, premierePartie } from '../pilote.testkit';
 
 /** Deux coupes de bois financent la fortification et le lieu de divertissement, entre deux retours de Swamp Town. */
 function victoire(o: PartieDeLHote): boolean {
@@ -41,14 +37,10 @@ function ruine(o: PartieDeLHote): boolean {
   return cycle(o).issue === 'defaite';
 }
 
-/** La première graine où `parcours` aboutit ; un geste refusé en route écarte la graine. */
 function graine(parcours: (o: PartieDeLHote) => boolean): number {
-  let refus: unknown;
-  for (let n = 1; n <= GRAINES; n++) {
-    const o = ouvrir(n);
-    try { if (parcours(o)) return n; } catch (e) { refus = e; } finally { o.partie.fermer(); }
-  }
-  throw new Error(`Aucune graine de 1 à ${GRAINES} ne mène « ${parcours.name} » à son terme.`, { cause: refus });
+  const { graine: n, o } = premierePartie(parcours);
+  o.partie.fermer();
+  return n;
 }
 
 if (import.meta.main) process.stdout.write(JSON.stringify({ victoire: graine(victoire), ruine: graine(ruine) }));

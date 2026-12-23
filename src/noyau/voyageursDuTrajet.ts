@@ -3,10 +3,12 @@
  * sur son trajet (`TourDeCampagne.trajets`) ; leur effectif, l'état de leurs Étapes, lu et écrit par une seule paire keyée
  * par eux, et leur nom au `meta` d'une étape de la chaîne d'Étape. EDOC 08 l.9 ; Lustria 83 l.9
  */
-import { stageAssignmentFromRoles } from '../engine/activities';
+import { abriTrouve, activitesDEtape, stageAssignmentFromRoles } from '../engine/activities';
 import { catalogueDu } from '../engine/catalogueDu';
 import { MINUTES_PER_DAY } from '../engine/clock';
 import { isOutOfAction } from '../engine/conditions';
+import { abriterDeLExposition, fixerLEcheanceDExposition } from '../engine/exposure';
+import { temperatureDef, weatherCondition } from '../engine/travelStages';
 import type { Combatant } from '../engine/types';
 import { garanti } from '../lib/garanti';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
@@ -14,6 +16,7 @@ import { compagnieDeLaPlace, effectifDesVoyageurs, placeDuHeros, type VoyageursD
 import { cleDeMaladieDeVoyage } from './expositionAMaladie';
 import { betesHorsRencontre } from './monde/combatants';
 import type { Jeu } from './etat';
+import { profilDeVoyageDeLaRoute } from './worldMap';
 import type { PatchDeFlux, Set } from './flowTypes';
 import type { CascadeStepMeta } from './pendings';
 
@@ -24,7 +27,7 @@ export const marcheursDe = (s: Jeu & Partial<CatalogueDeLaPartie>, voyageurs: Vo
 
 /** L'état des Étapes d'un trajet, porté par `travelPlan` hors tour et par son `TrajetDuTour` au tour. EDOC 08 l.9, l.90 ;
  *  EDOC 09 l.21 */
-export type EtatDEtape = Pick<NonNullable<Jeu['travelPlan']>, 'etapes' | 'etapesOuvertes' | 'postes' | 'stage' | 'extendedProgress' | 'diseasesAtStart' | 'vivresGates'>;
+export type EtatDEtape = Pick<NonNullable<Jeu['travelPlan']>, 'etapes' | 'etapesOuvertes' | 'postes' | 'stage' | 'extendedProgress' | 'diseasesAtStart' | 'vivresGates' | 'montureEnFuite'>;
 
 /** Le trajet d'Étapes des voyageurs : l'état de ses Étapes, sa route (`routeId`) et sa longueur (`km`), celles du plan hors
  *  tour, dérivées de la route du `TrajetDuTour` au tour. */
@@ -87,12 +90,33 @@ export function changerLesEtapes(set: Set, voyageurs: VoyageursDuTrajet, n: numb
 export const maladiesAuDepart = (s: Jeu & Partial<CatalogueDeLaPartie>, voyageurs: VoyageursDuTrajet): string[] =>
   [...effectifDesVoyageurs(s, voyageurs), ...betesHorsRencontre(s, voyageurs)].flatMap((h) => (h.diseases ?? []).map((d) => cleDeMaladieDeVoyage(h.id, d.id)));
 
-/** L'état initial des `etapes` Étapes du trajet des `voyageurs` : aucune ouverte, le poste de chaque marcheur
- *  (`stageAssignmentFromRoles`) et les maladies au départ (`maladiesAuDepart`). Le constructeur des deux départs.
+/** L'état initial des `etapes` Étapes du trajet des `voyageurs` sur la route `route` : aucune ouverte, le poste de chaque
+ *  marcheur parmi les Activités de son profil (`stageAssignmentFromRoles`, `activitesDEtape`) et les maladies au départ (`maladiesAuDepart`). Le constructeur des deux départs.
  *  EDOC 08 l.9, l.23 ; EDOC 09 l.21 */
-export const etatInitialDEtape = (s: Jeu & Partial<CatalogueDeLaPartie>, voyageurs: VoyageursDuTrajet, etapes: number): EtatDEtape => ({
-  etapes, etapesOuvertes: 0, postes: stageAssignmentFromRoles(marcheursDe(s, voyageurs), catalogueDu(s)), diseasesAtStart: maladiesAuDepart(s, voyageurs),
-});
+export const etatInitialDEtape = (s: Jeu & Partial<CatalogueDeLaPartie>, voyageurs: VoyageursDuTrajet, route: string, etapes: number): EtatDEtape => {
+  const cat = catalogueDu(s);
+  const activites = activitesDEtape(profilDeVoyageDeLaRoute(s.worldMap, route, cat), undefined, cat);
+  return { etapes, etapesOuvertes: 0, postes: stageAssignmentFromRoles(marcheursDe(s, voyageurs), activites, cat), diseasesAtStart: maladiesAuDepart(s, voyageurs) };
+};
+
+/** L'horloge arrive à la minute `minute` : l'abri trouvé à une Étape ouverte, ni close ni interrompue, y vaut encore (`abriterDeLExposition`), et les
+ *  pénalités d'une température tentée à son ouverture (`aLOuverture`) y pèsent encore (`fixerLEcheanceDExposition`).
+ *  Lustria 83 l.40, l.72 */
+export function tenirLExpositionDesEtapes(s: Jeu & CatalogueDeLaPartie, minute: number): void {
+  const { catalogue } = s;
+  const trajets: VoyageursDuTrajet[] = ['groupe', ...Object.keys(s.tourDeCampagne?.trajets ?? {}).map((compagnie) => ({ compagnie }))];
+  for (const voyageurs of trajets) {
+    const stage = trajetDEtape(s, voyageurs)?.stage;
+    if (!stage || stage.close || (voyageurs === 'groupe' && s.travelPlan?.interrupted)) continue;
+    const { temperature } = weatherCondition(stage.weather, catalogue);
+    const pese = !!temperature && !!temperatureDef(temperature.id, catalogue)?.aLOuverture;
+    const abrite = abriTrouve(stage.results);
+    for (const h of effectifDesVoyageurs(s, voyageurs)) {
+      if (pese) fixerLEcheanceDExposition(h, minute, catalogue);
+      if (abrite) abriterDeLExposition(h, minute, catalogue);
+    }
+  }
+}
 
 /** Le `meta` qui nomme les `voyageurs` d'une étape de la chaîne d'Étape : rien pour le groupe, sa compagnie sinon. */
 export const metaDesVoyageurs = (voyageurs: VoyageursDuTrajet): CascadeStepMeta => (voyageurs === 'groupe' ? {} : { compagnie: voyageurs.compagnie });

@@ -2,7 +2,8 @@
  * Le DÉLAI d'une maladie : dés et unité de son Incubation, de sa Durée et de sa prolongation à la ré-exposition ; la Durée
  * admet aussi « jusqu'au traitement » ; l'épreuve qu'elle tire au dé. LDB 20 l.10-14 ; MSR 08 l.74 ; EDOC 08 l.122.
  *
- * Structure du domaine (`structureDuDomaine`) : le document des maladies seul la compose.
+ * Structures du domaine (`structureDuDomaine`) : le document des maladies compose les siennes, la météo son poids sur les
+ * Tests de contraction (`modDeContractionSchema`).
  */
 import { z } from 'zod';
 import { metaDesChamps, nommerChamps, nommerNoeud } from './meta';
@@ -25,6 +26,15 @@ export const dureeDeMaladieSchema = z.union([
   delaiDeMaladieSchema,
   nommerNoeud(enumNomme({ jusquAuTraitement: 'jusqu’au traitement' }), { label: 'jusqu’au traitement' }),
 ]);
+
+/** Ce qu'un temps ajoute aux Tests pour éviter une maladie : sur la cible, ou au DR. Lustria 83 l.52, l.56 */
+export const modDeContractionSchema = structureDuDomaine(nommerChamps(
+  z.strictObject({ cible: z.number().int().optional(), dr: z.number().int().optional() })
+    .refine((c) => (c.cible === undefined) !== (c.dr === undefined), 'le modificateur de contraction pèse sur la cible ou au DR, exactement l’un des deux'),
+  { cible: { label: 'Sur la cible' }, dr: { label: 'Au DR' } },
+), {
+  raison: 'le poids d’un temps sur les Tests de contraction d’une maladie, que seule la météo compose', ticket: 6498,
+});
 
 /** Une phase de la suite d'une maladie : sa durée et ses symptômes. Lustria 79 l.17-19 */
 export const phaseDeMaladieSchema = structureDuDomaine(nommerChamps(z.strictObject({

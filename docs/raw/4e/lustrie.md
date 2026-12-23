@@ -559,6 +559,14 @@ Effets, recopiés verbatim (VO) :
 
 > « If no Character successfully Finds Shelter, all Characters are hit on the body for 12 Damage. » — Lustria 83 l.60
 
+Joué : les deux saisons et les six temps vivent dans `weather.json`, tirés par le profil de voyage `lustrie`.
+
+- Moiteur étouffante : le Test d'Exposition à la chaleur se fait à l'ouverture de l'Étape (`aLOuverture`), avant les Activités ; ses pénalités pèsent toute l'Étape et se cumulent d'une Étape à l'autre tant qu'elle persiste.
+- Vapeurs persistantes : leurs pénalités tiennent de 5 h à 9 h, « early hours of the day » (Lustria 83 l.48) n'ayant pas d'heure : valeur maison (`creneau`) ; une Étape joue ses périls dans la brume, à toute heure.
+- Averses : −1 DR au Test de Contraction ; Pluie torrentielle : −10 sur sa cible (`contraction`), ajouté au −10 des Tests physiques (LDB 14 l.95).
+- Pluie torrentielle et Tempête tropicale : chaque voyageur suivi d'une bête au Trait *Nerveux*, montée ou non, fait un Test ; manqué, une de ces bêtes s'enfuit et se cherche comme celle d'EDOC 08 l.233, valeur maison, Lustria 83 l.56 ne disant pas la suite.
+- Tempête tropicale : la suite se joue après l'Activité, une fois par Étape (`consequence`) ; seul *Trouver un abri* est offert (`activitesSeules`) ; l'Étape de plus coûte un jour sur place, valeur maison, ou la durée d'une Étape sous `voyage-etapes-duree`.
+
 Entrées de l'Atlas 4e qui correspondent : [Météo par Étape](deplacement.md#météo-par-étape) (EDOC) ; le renvoi `**WFRP** page 181` de Stifling Humidity tombe sur [12. Exposition (chaleur et froid)](traumatisme.md#12-exposition-chaleur-et-froid), même folio en VF (LDB 18 l.288 en ouvre l'ancre) : « **Chaleur :** sur un premier échec, vous subissez une pénalité de -10 en **Intelligence** et en **Force Mentale**, et vous gagnez un État *Exténué*. Le deuxième échec réduit toutes les autres caractéristiques de -10 % et vous gagnez un second État *Exténué*. À partir du troisième échec, vous subissez 1d10 Dégâts, qui ignore les PA, avec un minimum de 1 Blessure perdue. » (LDB 18 l.330).
 
 Défauts au Source : « **Difficulty (−10) Endurance** » (Lustria 83 l.40) pour *Difficult* ; la colonne s'intitule `Wet Season` (Lustria 83 l.29) quand le texte dit *Flood season* (Lustria 83 l.23), et `'Dry' Season` porte des guillemets (Lustria 83 l.29).
@@ -586,6 +594,8 @@ Une Activité par Personnage et par Étape, résolue avant les Rencontres (Lustr
 **Find Shelter** (Lustria 83 l.70-72) :
 
 > « Make a **Difficult (−10) Outdoor Survival** Test, with a −10 modifier in Torrential Downpour, or a −20 modifier in a Tropical Storm. If you succeed, all Characters may ignore ongoing Test penalties due to Exposure or rainfall for the rest of the Stage, and avoid suffering injuries in a Tropical Storm. » — Lustria 83 l.72
+
+Joué : l'Activité `trouver-un-abri`, offerte aux routes du profil `lustrie` (`profils`). Une réussite suspend, jusqu'à la fin de l'Étape, les pénalités aux Tests de l'Exposition, celles de ses États *Exténué* comprises, et celles du temps, et épargne la blessure de la tempête, pour tous les voyageurs ; les États pris restent.
 
 **Forage for Food** (Lustria 83 l.74-76) :
 

@@ -73,6 +73,9 @@ export type RuleId =
   | 'climat-extreme'
   | 'tir-sous-la-pluie'
   | 'tir-sous-la-pluie-diluvienne'
+  /** Lustria 83 l.48, l.52 */
+  | 'tirer-dans-les-vapeurs'
+  | 'attaquer-sous-les-averses'
   | 'neige-eau-terrain-difficile'
   | 'espace-clos'
   | 'allure-forcee-attelage'
@@ -136,6 +139,8 @@ export const RANGEES_DE_REGLE = {
   'climat-extreme': ['climat-extreme'],
   'tir-sous-la-pluie': ['pluie'],
   'tir-sous-la-pluie-diluvienne': ['pluie-diluvienne'],
+  'tirer-dans-les-vapeurs': ['vapeurs-persistantes'],
+  'attaquer-sous-les-averses': ['averses'],
   'cible-sous-couverture': ['imparfaite', 'moyenne', 'totale', 'couvert-ou-a-terre'],
   'taille-cible-au-tir': ['minuscule', 'tresPetite', 'petite', 'moyenne', 'grande', 'enorme', 'monstrueuse', 'plus-grand', 'monstrueux', 'plus-petit'],
   'neige-eau-terrain-difficile': ['profond', 'boue', 'esquive-en-terrain-profond'],

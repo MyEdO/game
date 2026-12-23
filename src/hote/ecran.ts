@@ -1217,11 +1217,13 @@ type Teinte = (typeof TEINTE_DU_MOMENT)[DayPhaseId];
 /** La couche de chaque météo du jour ; `null` : un temps qui ne se voit pas. */
 const COUCHE_DE_LA_METEO: Record<NonNullable<Voyage['meteo']>['id'], IdDeCouche | null> = {
   sec: null, beau: null, pluie: 'meteo-pluie', 'pluie-diluvienne': 'meteo-pluie-diluvienne', neige: 'meteo-neige', blizzard: 'meteo-blizzard',
+  'moiteur-etouffante': null, 'temps-clement': null, 'vapeurs-persistantes': null, averses: 'meteo-pluie', 'pluie-torrentielle': 'meteo-pluie-diluvienne', 'tempete-tropicale': 'meteo-pluie-diluvienne',
 };
 
 /** Le pictogramme de chaque météo du jour. */
 const ICONE_DE_LA_METEO: Record<NonNullable<Voyage['meteo']>['id'], IconId> = {
   sec: 'meteo/sec', beau: 'meteo/beau', pluie: 'meteo/pluie', 'pluie-diluvienne': 'meteo/pluie-diluvienne', neige: 'meteo/neige', blizzard: 'meteo/blizzard',
+  'moiteur-etouffante': 'meteo/beau', 'temps-clement': 'meteo/beau', 'vapeurs-persistantes': 'meteo/brume', averses: 'meteo/pluie', 'pluie-torrentielle': 'meteo/pluie-diluvienne', 'tempete-tropicale': 'meteo/pluie-diluvienne',
 };
 
 /** La lumière des plans de terre à la teinte `t` : leurs couleurs au jour, leurs silhouettes sinon. */
