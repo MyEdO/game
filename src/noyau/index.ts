@@ -464,7 +464,7 @@ export {
   SORTIE_DU_PALIER_M,
   type EscalierDuBati,
 } from './monde/bati/escaliersDuBati';
-export { ENJAMBEE_M } from './monde/batiment/espaceLibre';
+export { ENJAMBEE_M, pleinDe } from './monde/batiment/espaceLibre';
 export { carreDeLaDistanceAuSegment, contourDuNiveau, dansLeContour } from '../geometry/contour';
 export { RETOUR_DE_POSE_M } from '../data/schemas/piecesDArete';
 export { cransDepuisCapIdentite } from '../data/schemas/props.types';

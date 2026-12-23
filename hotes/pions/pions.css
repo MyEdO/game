@@ -57,7 +57,19 @@
 .pion.gisant .pv-fig, .pion.sorti .pv-fig { opacity: 0; }
 .pion.sans-blessures .pv-fig { display: none; }
 .pion.gisant .socle { opacity: .5; }
-.pion.sorti .figurine { opacity: .45; }
+:is(.pion.sorti, .pion.hors-plan) .figurine { opacity: .45; }
+.pion.hors-plan .pv-fig { opacity: .45; }
+/* la ville 3D d'un combat sans cases (`villeVueDeHaut`, `plateau.ts`), à la taille du champ qui la couvre : elle déborde le cadre des pions */
+.ville-du-combat { position: absolute; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; }
+.ville-du-combat + .champ-de-bataille .plateau-cadre { overflow: visible; -webkit-mask-image: none; mask-image: none; }
+/* ce qu'une ville 3D dit tant qu'elle se dresse : la visite (`pageDeCampagne.ts`), le combat (`dresserLeSol`) */
+.visite-de-campagne > [role], .combat-ecran > .avis-du-sol {
+  position: absolute; bottom: 16px; left: 50%; transform: translateX(-50%); pointer-events: none;
+  width: max-content; max-width: 90%; padding: 6px 12px; background: var(--chene-nuit); text-align: center;
+}
+.visite-de-campagne .glose, .avis-du-sol .glose { color: var(--ivoire); }
+.avis-du-sol { z-index: 5; }
+.combat-ecran > .avis-du-sol[role="alert"] { top: 64px; bottom: auto; }
 .combat-ecran .case.jouable { cursor: pointer; stroke: var(--or-eclat); stroke-width: 1.5; }
 .combat-ecran > .main, .combat-ecran > .attente-du-tour {
   position: absolute; inset: auto var(--bord) max(10px, env(safe-area-inset-bottom, 0px)); z-index: 4;

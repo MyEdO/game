@@ -31,7 +31,7 @@ import { idDuRang, poserLaMain, RANGS_A_JOUER, retirerLaMain } from './mainDuJou
 import { cleDuJeu } from '../../src/hote/fenetreDeCombat';
 import { libelleDeLaSource, redigerLEntree, texteDeLaMarque } from '../../src/hote/journal';
 import type { CombattantProjete } from '../../src/hote/projection';
-import { esc, portrait, rondsDuZoom, ruban } from '../kit/kit';
+import { esc, jauge, portrait, rondsDuZoom, ruban } from '../kit/kit';
 import { reconnaitreLesGestes, zoomDuChamp } from '../kit/gestes';
 import { TH, TW } from '../../src/geometry/iso';
 import {
@@ -49,8 +49,9 @@ import {
   type Point,
 } from '../kit/effets';
 import { poserLesMarques } from '../kit/etats';
+import { glose } from '../kit/textes';
 import { OUVRIR_LE_MENU, rondDuMenu } from '../kit/ouverture';
-import { dessinerLePlateau, ECHELLE_DES_FIGURINES, PIED_DU_PION, placeDuPion, poserALEchelle, TETE, type Plateau } from './plateau';
+import { dessinerLePlateau, ECHELLE_DES_FIGURINES, PIED_DU_PION, placeDuPion, poserALEchelle, TETE, villeVueDeHaut, type SolDuCombat } from './plateau';
 import { buste, figurine, hauteurDeLaFigurine, jeton, teteDeLaFigurine } from './figures';
 import { dessinDeLIcone } from '../../src/hote/icones';
 import { dessinsDeLaPage, gloserLeLivre, STOCKAGE_DE_LA_PAGE } from './page';
@@ -65,8 +66,8 @@ import { t } from '../../src/i18n';
 /** Le lecteur des sons de l'écran de combat, au gain que les préférences du joueur donnent à chacun (`gainDuSon`). */
 const sons = lecteurDeSons(gainDuSon);
 
-/** Le plateau dessiné dans chaque conteneur. */
-const dessines = new WeakMap<HTMLElement, Plateau>();
+/** Le sol posé dans chaque conteneur. */
+const dessines = new WeakMap<HTMLElement, SolDuCombat>();
 const sourcesDesFigurines = new WeakMap<HTMLElement, string>();
 
 /** Les pions d'un pas : chaque combattant posé, sauf la monture que son cavalier chevauche encore. */
@@ -150,7 +151,7 @@ function reconcilier(parent: Element, neufs: readonly Element[]): void {
  *  (`TerrainEnVue.coques`, son `centre`) : chacun de ses éléments (`data-navire`) reposé d'un coup à son ancienne
  *  place, puis glissé à la nouvelle (`.glisse`, `pions.css`), comme les pions ; un navire qui a viré change de dessin et
  *  se pose à son arrivée. Rien ne glisse sous `prefers-reduced-motion`. */
-function glisserLesNavires(conteneur: HTMLElement, avant: Plateau, apres: Plateau): void {
+function glisserLesNavires(conteneur: HTMLElement, avant: SolDuCombat, apres: SolDuCombat): void {
   if (globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
   for (const coque of apres.terrain.coques) {
     const ancienne = avant.terrain.coques.find((c) => c.id === coque.id);
@@ -174,24 +175,40 @@ function glisserLesNavires(conteneur: HTMLElement, avant: Plateau, apres: Platea
 const figuresDuCalque = (calque: HTMLElement): Map<string, HTMLElement> =>
   new Map([...calque.children].flatMap((el) => (el instanceof HTMLElement && el.classList.contains('pion') ? [[el.dataset.id!, el] as const] : [])));
 
+/** Pose dans `conteneur` ce qui porte les pions du `terrain`, à la place de ce que `avant` y montrait : la ville 3D vue de
+ *  haut d'un terrain libre (`villeVueDeHaut`), sinon la carte à cases (`dessinerLePlateau`). */
+function poserLeSol(conteneur: HTMLElement, terrain: Pas['terrain'], avant: SolDuCombat | undefined): SolDuCombat {
+  avant?.demonter?.();
+  if (terrain.libre) {
+    if (!avant) conteneur.innerHTML = '<div class="pions"></div>';
+    return villeVueDeHaut(terrain);
+  }
+  const plateau = dessinerLePlateau(terrain);
+  const sol = conteneur.querySelector<SVGSVGElement>(':scope > svg.plateau-sol');
+  if (sol) reposerLeSol(sol, plateau.svg);
+  else conteneur.innerHTML = `${plateau.svg}<div class="pions"></div>`;
+  if (avant) glisserLesNavires(conteneur, avant, plateau);
+  return plateau;
+}
+
+/** Ce dont un pion hors du plan montré passe derrière les autres. */
+const RANGS_DU_PLAN = 1e6;
+
 /** Pose le pas `pas` dans le conteneur `conteneur` (un `.plateau`) : son plateau, redessiné si
  *  le terrain a changé, puis chaque pion à sa case (`data-id`, `data-px`/`data-py` : son centre au sol), créé à sa
  *  première pose, retiré quand le pas ne le montre plus, réduit à son jeton (`jeton`) pour un corps que le plateau
  *  montre lui-même (`TerrainEnVue.parLeMonde`), sa corde tendue s'il est une ligne tenue (`poserLaCorde`), avec son nom en bulle, sa jauge de Blessures et sa marque
- *  d'actif, sans jauge pour un corps qui n'a pas de Blessures (`pb` à 0 au plus) ; rend le plateau posé. */
-export function poserLePas(conteneur: HTMLElement, pas: Pas): Plateau {
+ *  d'actif, sans jauge pour un corps qui n'a pas de Blessures (`pb` à 0 au plus), estompé derrière les autres à un étage que
+ *  la coupe ne montre pas (`SolDuCombat.auPlan`) ; rend le sol posé. */
+export function poserLePas(conteneur: HTMLElement, pas: Pas): SolDuCombat {
   let plateau = dessines.get(conteneur);
   if (plateau?.terrain !== pas.terrain) {
-    const avant = plateau;
-    plateau = dessinerLePlateau(pas.terrain);
+    plateau = poserLeSol(conteneur, pas.terrain, plateau);
     dessines.set(conteneur, plateau);
-    const sol = conteneur.querySelector<SVGSVGElement>(':scope > svg.plateau-sol');
-    if (sol) reposerLeSol(sol, plateau.svg);
-    else conteneur.innerHTML = `${plateau.svg}<div class="pions"></div>`;
-    if (avant) glisserLesNavires(conteneur, avant, plateau);
   }
   const calque = conteneur.querySelector<HTMLElement>(':scope > .pions')!;
   const pions = pionsDu(pas);
+  plateau.suivre?.(pions.map((c) => c.pos!), pions.find((c) => c.id === pas.actif)?.pos ?? null);
   const figures = figuresDuCalque(calque);
   for (const [id, el] of figures) if (!pions.some((c) => c.id === id)) el.remove();
   for (const c of pions) {
@@ -209,7 +226,9 @@ export function poserLePas(conteneur: HTMLElement, pas: Pas): Plateau {
     el.dataset.py = String(place.py);
     el.style.left = `${place.gauche}px`;
     el.style.top = `${place.haut}px`;
-    el.style.zIndex = String(place.rang);
+    const horsPlan = plateau.auPlan?.(z) === false;
+    el.classList.toggle('hors-plan', horsPlan);
+    el.style.zIndex = String(place.rang - (horsPlan ? RANGS_DU_PLAN : 0));
     el.style.setProperty('--s', String(c.vue ? ECHELLE_DES_FIGURINES : place.echelle));
     const tenue = pions.find((l) => l.id === c.lanceur);
     const mains = tenue && placeDuPion(plateau, tenue.pos![0], tenue.pos![1], tenue.empreinte, tenue.pos![2]);
@@ -278,17 +297,20 @@ interface Vivant extends SourceVivante {
 /** Ce que l'écran de combat a posé du pas `pas` : ses longueurs de lignes du journal, de coups et d'effets (`poserDeLaFile`). */
 interface Vus { pas: Pas | null; journal: number; coups: number; effets: number }
 
+/** Rien n'est encore posé. */
+const RIEN_DE_VU: Vus = { pas: null, journal: 0, coups: 0, effets: 0 };
+
 /** L'écran de combat ouvert : ses défauts surchargés, sa file de pas et sa source, figée ou vivante, le rang du pas posé et ce
  *  qui en est posé, le journal ouvert en entier (`journalOuvert`), la pause (`pause` : le menu de la partie, ou les options qu'il ouvre, telles qu'il les tient), le minuteur du pas suivant, tous ses minuteurs en vol (`differer`), que
- *  `arreterLesEffets` annule ensemble, le calque qui peint les effets sur le plateau, les animations des pions arrêtées
+ *  `arreterLesEffets` annule ensemble, l'avis posé tant que le sol se dresse (`attente`, `dresserLeSol`), le calque qui peint les effets sur le plateau, les animations des pions arrêtées
  *  sur image, et l'arrêt du son en boucle de chaque marque qui dure, par sa clé (`bouclerLesMarques`). */
 let enCours: (Required<Pick<CombatDuProjet, 'gloser' | 'stockage'>> & {
   scene: HTMLElement; pas: Pas[]; fige: SourceFigee | null; vivant: Vivant | null; i: number; vus: Vus; journalOuvert: boolean; pause: 'menu' | OptionsTenues | null; minuteur: number;
-  minuteurs: Set<number>; calque: CalqueDEffets | null; figees: Animation[]; boucles: Map<string, () => void>;
+  minuteurs: Set<number>; attente: HTMLElement | null; calque: CalqueDEffets | null; figees: Animation[]; boucles: Map<string, () => void>;
 }) | null = null;
 /** La scène et le plateau du dernier écran de combat, que `mettreALEchelle` cadre encore après sa fermeture. */
 let scene: HTMLElement | null = null;
-let plateau: Plateau | null = null;
+let plateau: SolDuCombat | null = null;
 /** Le zoom du champ du dernier écran de combat (`zoomDuChamp`) : son cran, gardé quand l'écran se recadre
  *  (`mettreALEchelle`), naît à 1 avec chaque combat. */
 let zoom: ReturnType<typeof zoomDuChamp> | null = null;
@@ -335,10 +357,8 @@ export function annonceDuCoupSurUnAllie(c: Coup, allie: boolean): { flash: strin
   return { flash: c.touche ? 'Touche un allié !' : null, ruban };
 }
 
-/** L'échelle la plus proche du plateau, et la plus lointaine où le joueur l'éloigne : 1,8 et 0,62 fois la taille dessinée
- *  des figurines. */
+/** L'échelle la plus proche du plateau : 1,8 fois la taille dessinée des figurines. */
 const PLUS_PRES = 1.8 / ECHELLE_DES_FIGURINES;
-const PLUS_LOIN = 0.62 / ECHELLE_DES_FIGURINES;
 /** Les dessins des ronds du zoom de l'écran de combat. */
 const DESSINS_DU_ZOOM = { zoomAvant: dessinDeLIcone('interface/zoom-avant'), zoomArriere: dessinDeLIcone('interface/zoom-arriere') };
 /** La place des ronds du zoom sur la scène fixe du kit (1280 × 720), au bord droit entre le journal (`CADRES.journal`)
@@ -371,7 +391,7 @@ function garderLActifEnVue(anime = false) {
   const actif = scene?.querySelector<HTMLElement>('.pion.actif');
   if (!actif || !plateau) return;
   const champ = $('.champ-de-bataille');
-  const k = Number($('.plateau-cadre').style.getPropertyValue('--k')) || 1;
+  const k = echelleDuCadre();
   const [px, py] = piedDe(actif);
   const cadre = $('.plateau-cadre');
   const hauteurLibre = champ.clientHeight - (scene?.querySelector<HTMLElement>(':is(.main, .attente-du-tour) :is(#barre, #jet)')?.getBoundingClientRect().height ?? 0);
@@ -386,12 +406,60 @@ function garderLActifEnVue(anime = false) {
 /** Cadre le plateau `plateau` dans son cadre `cadrePlateau` au zoom `zoom` de son champ : à l'échelle de son ouverture
  *  dans le champ (`ouvertureDuPlateau`), fois le cran du joueur, et le champ défile jusqu'au milieu de l'emprise des
  *  pions. */
-function cadrerLePlateau(cadrePlateau: HTMLElement, { cadrage: { x, y } }: Plateau, zoom: ReturnType<typeof zoomDuChamp>) {
+function cadrerLePlateau(cadrePlateau: HTMLElement, { cadrage: { x, y }, recul }: SolDuCombat, zoom: ReturnType<typeof zoomDuChamp>) {
   const champ = cadrePlateau.parentElement!;
-  const { emprise, k: ouverture } = ouvertureDuPlateau([...cadrePlateau.querySelectorAll<HTMLElement>('.pions > .pion')].map(piedDe), { largeur: champ.clientWidth, hauteur: champ.clientHeight });
+  const { emprise, k: ouverture } = ouvertureDuPlateau([...cadrePlateau.querySelectorAll<HTMLElement>('.pions > .pion')].map(piedDe), { largeur: champ.clientWidth, hauteur: champ.clientHeight }, { loin: recul.ouverture / ECHELLE_DES_FIGURINES, pres: PLUS_PRES });
   const k = zoom.cadrer(ouverture);
   champ.scrollLeft = cadrePlateau.offsetLeft + (emprise.x + emprise.largeur / 2 - x) * k - champ.clientWidth / 2;
   champ.scrollTop = cadrePlateau.offsetTop + (emprise.y + emprise.hauteur / 2 - y) * k - champ.clientHeight / 2;
+}
+
+/** L'échelle du plateau à l'écran. */
+const echelleDuCadre = () => Number($('.plateau-cadre').style.getPropertyValue('--k')) || 1;
+
+/** Dit au sol ce que le champ en montre (`SolDuCombat.montrer`). */
+function montrerLeChamp() {
+  const [champ, cadre, k] = [$('.champ-de-bataille'), $('.plateau-cadre'), echelleDuCadre()];
+  const { x, y } = plateau!.cadrage;
+  plateau!.montrer?.({ x: x + (champ.scrollLeft - cadre.offsetLeft) / k, y: y + (champ.scrollTop - cadre.offsetTop) / k, largeur: champ.clientWidth / k, hauteur: champ.clientHeight / k });
+}
+
+/** Recadre le plateau dont la fenêtre était `avant`, sans bouger ce que le champ montre ; le calque des effets renaît à la
+ *  fenêtre neuve. */
+function suivreLaFenetre(avant: Boite) {
+  const [champ, k, { x, y }] = [$('.champ-de-bataille'), echelleDuCadre(), plateau!.cadrage];
+  poserALEchelle($('.plateau-cadre'), $('.plateau'), plateau!.cadrage, k);
+  champ.scrollLeft += (avant.x - x) * k;
+  champ.scrollTop += (avant.y - y) * k;
+  enCours!.calque?.toile.remove();
+}
+
+/** Dresse le sol `sol` derrière le champ s'il ne se dessine pas d'un coup (`SolDuCombat.monter`) : la file attend sous l'avis
+ *  de la part faite, puis le pas posé joue ses effets et la file repart ; un sol qui échoue laisse le combat se jouer, et le dit. */
+function dresserLeSol(sol: SolDuCombat) {
+  const r = enCours!;
+  const avis = document.createElement('div');
+  const dressee = sol.monter?.($('.champ-de-bataille'), (part) => {
+    avis.innerHTML = glose({ texte: 'Chargement de la ville…' }) + jauge(part, { teinte: 'or', taille: 'forte' });
+  });
+  if (!dressee) return;
+  avis.className = 'avis-du-sol';
+  avis.setAttribute('role', 'status');
+  avis.innerHTML = glose({ texte: 'Chargement de la ville…' });
+  r.attente?.remove();
+  r.attente = avis;
+  $('.combat-ecran').append(avis);
+  void dressee.then(() => avis.remove(), (erreur: unknown) => {
+    console.error('Impossible de montrer la ville en 3D.', erreur);
+    avis.setAttribute('role', 'alert');
+    avis.innerHTML = glose({ texte: 'Impossible de montrer la ville en 3D. Le combat se joue sans elle.', variante: 'avertissement' });
+  }).then(() => {
+    if (enCours !== r || r.attente !== avis) return;
+    r.attente = null;
+    r.vus = RIEN_DE_VU;
+    poserDeLaFile();
+    planifier();
+  });
 }
 
 /** Pose un minuteur tenu par l'écran de combat ouvert : `f` jouée dans `ms` millisecondes, sauf si `arreterLesEffets` passe
@@ -465,17 +533,19 @@ export function ouvrirLeCombat(ecran: HTMLElement, projet: CombatDuProjet) {
   const cadrePlateau = champ.querySelector<HTMLElement>('.plateau-cadre')!;
   // Chaque pose (`poserALEchelle`, `--k`) repeint le calque des effets et les marques du pas posé à la finesse de l'échelle neuve (`finesseDuCalque`).
   zoom = zoomDuChamp(champ, {
-    bornes: { loin: PLUS_LOIN, pres: PLUS_PRES },
+    bornes: { get loin() { return plateau!.recul.auPlusLoin / ECHELLE_DES_FIGURINES; }, pres: PLUS_PRES },
     ronds: DESSINS_DU_ZOOM,
     poser: (k) => {
       cadrePlateau.style.setProperty('--k', String(k));
       poserALEchelle(cadrePlateau, cadrePlateau.querySelector<HTMLElement>('.plateau')!, plateau!.cadrage, k);
+      montrerLeChamp();
       const r = enCours;
       if (r?.scene !== scene || !r.vus.pas) return;
       if (r.calque) r.calque.finesse = finesseDuCalque();
       poserLesMarquesDuPas(r.vus.pas, pionsDuPlateau(r.vus.pas));
     },
   });
+  champ.addEventListener('scroll', montrerLeChamp);
   reconnaitreLesGestes(champ, {
     glisser: (dx, dy) => {
       champ.scrollLeft -= dx;
@@ -483,7 +553,7 @@ export function ouvrirLeCombat(ecran: HTMLElement, projet: CombatDuProjet) {
     },
     zoomer: zoom.zoomer,
   });
-  const etat = { scene: ecran, gloser, stockage, i: 0, vus: { pas: null, journal: 0, coups: 0, effets: 0 }, journalOuvert: false, pause: null, minuteur: 0, minuteurs: new Set<number>(), calque: null, figees: [], boucles: new Map() };
+  const etat = { scene: ecran, gloser, stockage, i: 0, vus: RIEN_DE_VU, journalOuvert: false, pause: null, minuteur: 0, minuteurs: new Set<number>(), attente: null, calque: null, figees: [], boucles: new Map() };
   if (!vivante) {
     enCours = { ...etat, pas: source.issue.pas, fige: source, vivant: null };
     poserLeRondDuMenu();
@@ -586,12 +656,12 @@ function dureeDuPas(p: Pas, avant: Pas | null): number {
 }
 
 /** Pose le pas suivant de la file à la fin de la durée du pas posé ; la file rattrapée, la rattrape (`rattraper`) ; rien
- *  tant que la pause est posée. */
+ *  tant que la pause est posée ou que le sol se dresse. */
 function planifier() {
   const r = enCours!;
   clearTimeout(r.minuteur);
   r.minuteurs.delete(r.minuteur);
-  if (r.pause !== null) return;
+  if (r.pause !== null || r.attente) return;
   if (r.i >= r.pas.length - 1) return rattraper();
   const p = r.pas[r.i];
   r.minuteur = differer(() => {
@@ -733,8 +803,7 @@ const aLaMesure = (s: number) => 1.8 * s;
 
 /** La finesse des calques de l'écran de combat ouvert : l'échelle du plateau à l'écran, fois la densité de l'écran. */
 function finesseDuCalque(): number {
-  const k = Number($('.plateau-cadre').style.getPropertyValue('--k')) || 1;
-  return Math.min(4096 / plateau!.cadrage.largeur, k * densiteDeLEcran(window.devicePixelRatio));
+  return Math.min(4096 / plateau!.cadrage.largeur, echelleDuCadre() * densiteDeLEcran(window.devicePixelRatio));
 }
 
 /** Le calque des effets de l'écran de combat ouvert, posé sur le plateau à la finesse de son échelle à l'écran. */
@@ -969,7 +1038,10 @@ function poserLesMarquesDuPas(p: Pas, pions: readonly PionDuPlateau[]) {
 function poserLePasALEcran(p: Pas, anime = true) {
   const r = enCours!;
   const pions = pionsDuPlateau(p);
+  const [avant, fenetre] = [plateau, plateau?.cadrage];
   plateau = poserLePas($('.plateau'), p);
+  if (plateau !== avant) dresserLeSol(plateau);
+  else if (plateau.cadrage !== fenetre) suivreLaFenetre(fenetre!);
   poserLesMarquesDuPas(p, pions);
   const actif = pions.find((q) => q.id === p.actif);
   if (actif) garderLActifEnVue(anime);
@@ -983,7 +1055,7 @@ function poserLePasALEcran(p: Pas, anime = true) {
       'combat.offres': offres.length ? offres : [choix('deroule', t('raccourci.finDeTour'), [{ ...bouton('fin-de-tour', t('raccourci.finDeTour'), { suite: [] }, false, annonce), icone: 'interface/attendre', place: 'fin' }])],
     }, dessinsDuPas(p))}</div>` : '';
   }
-  if (anime) {
+  if (anime && !r.attente) {
     bouclerLesMarques(p, pions);
     jouerLesEffets(p.effets);
     annoncerLesCoupsSurUnAllie(p.coups);
@@ -1095,9 +1167,10 @@ export function fermerLeCombat() {
   f.fin();
 }
 
-/** Le plateau reste disponible pour le recadrage. Un seul écran doit porter le menu du combat. */
+/** Le plateau reste disponible pour le recadrage, sa ville 3D démontée. Un seul écran doit porter le menu du combat. */
 function retirerLEcran() {
   arreterLesEffets();
+  plateau?.demonter?.();
   const ecran = enCours!.scene;
   ecran.querySelector('.coin-de-partie')?.remove();
   ecran.hidden = true;
