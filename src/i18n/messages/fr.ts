@@ -5480,6 +5480,7 @@ export const fr = {
   'codex.sujet.champ': '{champ} de {qui}',
   'codex.sujet.competence': 'la Compétence {competence} de {qui}',
   'codex.sujet.ecart': '{ecart} de {qui} avec {autre}',
+  'codex.sujet.ecart.lieu': '{ecart} de {qui} avec le lieu',
   'codex.sujet.jauge': 'le score « {jauge} » de {qui}',
   'codex.ecart.echelon': "l'écart d'Échelon",
   'codex.ecart.statut': "l'écart de Statut (1 au-dessus, −1 au-dessous)",

@@ -2510,7 +2510,10 @@ function sujetsNonGarantis(cond: unknown): string[] {
   const c = cond as Record<string, unknown>;
   if (c.kind === 'all' || c.kind === 'any') return (Array.isArray(c.of) ? c.of : []).flatMap(sujetsNonGarantis);
   if (c.kind === 'not') return sujetsNonGarantis(c.of);
-  if (c.kind === 'compare' && typeof c.subject === 'object' && c.subject && 'ecart' in c.subject) return ['compare › ecart'];
+  if (c.kind === 'compare' && typeof c.subject === 'object' && c.subject) {
+    const ecart = Object.keys(c.subject).find((cle) => cle === 'ecart' || cle === 'ecartAvecLeLieu');
+    if (ecart) return [`compare › ${ecart}`];
+  }
   return typeof c.kind === 'string' && !(SUJETS_DE_VERROU as ReadonlySet<string>).has(c.kind) ? [c.kind] : [];
 }
 
@@ -2607,6 +2610,7 @@ const compareSubjectSchema = z.union([
   charRefSchema,
   nommerChamps(z.strictObject({ who: actorRefSchema, skill: ref('skill') }), { who: { label: "acteur" }, skill: { label: "compétence" } }),
   nommerChamps(z.strictObject({ who: actorRefSchema, ecart: ecartDeStatutSchema }), { who: { label: "acteur" }, ecart: { label: "écart de Statut avec l’autre acteur" } }),
+  nommerChamps(z.strictObject({ who: actorRefSchema, ecartAvecLeLieu: z.literal('echelon') }), { who: { label: "acteur" }, ecartAvecLeLieu: { label: "écart d’Échelon avec l’établissement où se tient le groupe" } }),
   nommerChamps(z.strictObject({ who: actorRefSchema, jauge: ref('jauge', undefined, 'personnage') }), { who: { label: "acteur" }, jauge: { label: "score de la jauge" } }),
 ]);
 /** La valeur d'une Caractéristique (ou de son Bonus) d'un acteur, à son `factor`. */
@@ -2749,7 +2753,7 @@ function branchesDeCondition<R>(renvoi: z.ZodType<R>, admises: readonly Conditio
       const valeur = typeof o.value === 'object' ? champDe(o.value) : undefined;
       if (valeur === 'size') ctx.addIssue({ code: 'custom', path: ['value', 'field'], message: 'compare : la Taille d’un autre acteur se lit en « cranDeTaille », des deux côtés.' });
       if ((champDe(o.subject) === 'cranDeTaille') !== (valeur === 'cranDeTaille')) ctx.addIssue({ code: 'custom', path: ['value'], message: 'compare : « cranDeTaille » se compare au « cranDeTaille » d’un autre acteur, jamais à un littéral ni à un autre champ.' });
-      if ('ecart' in o.subject && typeof o.value !== 'number') ctx.addIssue({ code: 'custom', path: ['value'], message: 'compare : un écart de Statut se compare à un nombre.' });
+      if (('ecart' in o.subject || 'ecartAvecLeLieu' in o.subject) && typeof o.value !== 'number') ctx.addIssue({ code: 'custom', path: ['value'], message: 'compare : un écart de Statut se compare à un nombre.' });
     }), { kind: { label: "type"  }, subject: { label: "sujet" }, op: { label: "opération"  }, value: { label: "valeur" } }), 'conditionDe', 'condition.compare')),
     variante('Marge (DR)', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('slThreshold'), op: compareOpSchema, value: z.union([nommerNoeud(z.number(), { label: 'nombre' }), valeurDeCaracteristiqueSchema]) }), { kind: { label: "type"  }, op: { label: "opération"  }, value: { label: "valeur" } }), 'conditionDe', 'condition.slThreshold')),
     variante('Maladresse du Test', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('maladresse') }), { kind: { label: "type"  } }), 'conditionDe', 'condition.maladresse')),

@@ -182,9 +182,9 @@ export type ActorField = 'woundsCurrent' | 'woundsMax' | 'size' | 'cranDeTaille'
  *  « coule à Endurance » ⇔ `{who:'target', characteristic:'endurance'}` (MDG 13). */
 export type CharRef = { who: ActorRef; characteristic: CharKey; bonus?: boolean };
 /** SUJET d'une comparaison `compare` : `who` (cible/lanceur) × (une donnée fixe, la valeur/stacks d'un
- *  État nommé, une Caractéristique, ou la valeur d'une Compétence — 0 si absent → « la cible a l'État X » ⇔
+ *  État nommé, une Caractéristique, son écart de Statut avec l'autre acteur ou avec le lieu, ou la valeur d'une Compétence — 0 si absent → « la cible a l'État X » ⇔
  *  `{who:'target', condition:X} >= 1`). */
-export type CompareSubject = { who: ActorRef; field: ActorField } | { who: ActorRef; condition: string } | CharRef | { who: ActorRef; skill: { id: string } } | { who: ActorRef; ecart: EcartDeStatut } | { who: ActorRef; jauge: { id: string } };
+export type CompareSubject = { who: ActorRef; field: ActorField } | { who: ActorRef; condition: string } | CharRef | { who: ActorRef; skill: { id: string } } | { who: ActorRef; ecart: EcartDeStatut } | { who: ActorRef; ecartAvecLeLieu: 'echelon' } | { who: ActorRef; jauge: { id: string } };
 /** Opérateur de comparaison (Condition `compare`). */
 export type CompareOp = '>=' | '<=' | '==' | '<' | '>';
 /** Vue d'un acteur lue par les Conditions d'acteur (`compare`/`relation`/`has`) : id + PB + Taille/
@@ -399,6 +399,10 @@ function lireLeSujet(sel: CompareSubject, ctx: ConditionCtx): number | undefined
   if ('characteristic' in sel) { const v = a.chars[sel.characteristic]; return sel.bonus ? Math.floor(v / 10) : v; }
   if ('skill' in sel) return a.competences?.[sel.skill.id];
   if ('jauge' in sel) return a.jauges?.[sel.jauge.id];
+  if ('ecartAvecLeLieu' in sel) {
+    const lieu = ctx.monde?.echelonDuLieu;
+    return a.statut && lieu && ecartDeStatuts(sel.ecartAvecLeLieu, a.statut([]), { tier: lieu, standing: 0 });
+  }
   if ('ecart' in sel) {
     const autre = sel.who === 'caster' ? ctx.target : ctx.caster;
     return a.statut && autre?.statut && ecartDeStatuts(sel.ecart, a.statut(autre.groups), autre.statut(a.groups));

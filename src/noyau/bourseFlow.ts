@@ -42,7 +42,7 @@ import { activitesNettes } from './verdictsDInterlude';
 import { prendreLeFret, refusDuFret, type EtatDuFret, type FretDuPrix } from './etatsDesLieux';
 import { contenanceAFlot } from './carriers';
 import type { MondeEnLecture } from '../engine/factions';
-import { lignee, regionDe } from './worldMap';
+import { etablissementDeLaScene, lignee, regionDe } from './worldMap';
 import { villeDe } from '../data/schemas/grammaire/region';
 import { detenteursDuGrief } from './griefs';
 import { valeurDeLaBande } from './valeurDuCombattant';
@@ -259,11 +259,13 @@ export function conditionCtxDe(s: EtatDesConditions, compagnie: IdDeCompagnie = 
   const cat = catalogueDu(s);
   const regionsDuTrajet = route === undefined ? undefined : lignee(s.worldMap, regionDe(s.worldMap, { route }));
   const membresDeLaFaction = (faction: Id<'faction'>) => s.compagnies.flatMap((c) => (c.faction === faction ? effectifDeLaCompagnie(s, c.id) : []));
-  const environnement = compagnie === s.compagnieDuGroupe ? s.scene?.environment : undefined;
+  const scene = compagnie === s.compagnieDuGroupe ? s.scene : undefined;
+  const environnement = scene?.environment;
+  const echelonDuLieu = etablissementDeLaScene(s.worldMap, scene?.id)?.echelon;
   const lieuEvalue = (compagnie === s.compagnieDuGroupe ? s.interlude?.bienEnJeu?.lieu : undefined) ?? position?.lieu;
   const monde: MondeEnLecture = {
     worldMap: s.worldMap ?? null, compagnies: s.compagnies, tenants: s.tenants ?? {}, attitudes: s.attitudes ?? {}, cat, compagnieDuGroupe: compagnie,
-    positionDuGroupe: position, ...(lieuEvalue === undefined ? {} : { lieuEvalue }), ...(environnement === undefined ? {} : { environnement }),
+    positionDuGroupe: position, ...(lieuEvalue === undefined ? {} : { lieuEvalue }), ...(environnement === undefined ? {} : { environnement }), ...(echelonDuLieu === undefined ? {} : { echelonDuLieu }),
     ravitaillementEchange: s.ravitaillementEchange ?? {}, mecenes: s.mecenes ?? {}, blocus: s.blocus ?? {}, jungle: s.jungle ?? {}, enInterlude: !!s.interlude,
     contenanceAFlot: position ? contenanceAFlot({ party: s.party, compagnies: s.compagnies, detenus: s.detenus, compagnieDuGroupe: s.compagnieDuGroupe, vessel: s.vessel ?? null, possessions: s.possessions ?? [] }, position.lieu, cat) : 0,
     faveursDues: (s.favors ?? []).filter((f) => f.sens === 'due'),

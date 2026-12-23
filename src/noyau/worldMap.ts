@@ -340,6 +340,10 @@ export function lieuDeLaScene(map: WorldMap | null | undefined, sceneId: string 
     || p.services?.some((sv) => sv.scene?.id === sceneId));
 }
 
+/** L'établissement dont `sceneId` est la scène (`PlaceService.scene`). */
+export const etablissementDeLaScene = (map: WorldMap | null | undefined, sceneId: string | undefined): PlaceService | undefined =>
+  sceneId === undefined ? undefined : map?.places.flatMap((p) => p.services ?? []).find((sv) => sv.scene?.id === sceneId);
+
 /** Écrit la carte de l'état par `ecrire`, et dans la même écriture les états qu'elle entraîne (`entraine`) : seul
  *  écrivain de la carte et des Entreprises, que ses nœuds portent ; sans carte, rien. */
 export const ecrireLaCarte = (get: Get, set: Set, ecrire: (carte: WorldMap) => WorldMap, entraine: Partial<Pick<EtatDeJeu, 'tenants' | 'compagnies' | 'entreprises'>> = {}): void => {

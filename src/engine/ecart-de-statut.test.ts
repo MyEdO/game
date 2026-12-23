@@ -5,7 +5,8 @@ import { conditionSchema, conditionSurLaVue, flowTestDeSceneSchema, type EcartDe
 import { buildActorView } from './actorView';
 import { auStatut, testeur } from './auStatut.testkit';
 import { evalCondition, type CompareOp, type Condition, type FlowTest } from './flowCore';
-import type { Status } from './money';
+import type { MondeEnLecture } from './factions';
+import { ECHELONS_DE_STATUT, type Status, type StatusTier } from './money';
 import { testValue, testValueParts } from './skills';
 import type { Combatant } from './types';
 import { catalogueAvec } from '../data/catalogueAvec.testkit';
@@ -51,6 +52,17 @@ describe('l’écart de Statut', () => {
     }
   });
 
+  it('avec le lieu, à l’Échelon seul ; fausse sans Échelon au lieu ou sans carrière', () => {
+    const auLieu = (c: Combatant, echelon: StatusTier | undefined, value: number) => evalCondition(
+      { kind: 'compare', subject: { who: 'target', ecartAvecLeLieu: 'echelon' }, op: '==', value },
+      { flags: {}, gameTime: 0, target: buildActorView(c, cat), monde: { echelonDuLieu: echelon } as MondeEnLecture }, cat);
+    const ecarts = (c: Combatant, echelon: StatusTier | undefined) => [-2, -1, 0, 1, 2].filter((n) => auLieu(c, echelon, n));
+    expect(ECHELONS_DE_STATUT.map((tier) => ecarts(auStatut(S(tier, 3), cat), 'or'))).toEqual([[-2], [-1], [0]]);
+    expect(ecarts(auStatut(S('or', 1), cat), 'bronze')).toEqual([2]);
+    expect(ecarts(auStatut(S('or', 1), cat), undefined)).toEqual([]);
+    expect(ecarts(testeur(), 'or')).toEqual([]);
+  });
+
   it('« noble » se lit sur l’interlocuteur, jamais sur le testeur ; la ligne porte son nom', () => {
     const noble: Condition = { kind: 'interlocuteur', groupes: ['noble'] };
     const c = { ...testeur(), groups: ['noble'] };
@@ -84,6 +96,7 @@ describe('les refus au parse', () => {
     expect(messages(conditionSchema, { kind: 'compare', subject: sujet, op: '>=', value: 1 })).toEqual([]);
     expect(messages(conditionSchema, { kind: 'compare', subject: sujet, op: '>=', value: { who: 'caster', field: 'advantage' } })).toEqual([expect.stringContaining('écart de Statut')]);
     expect(messages(conditionSurLaVue('Verrou'), { kind: 'compare', subject: sujet, op: '>=', value: 1 })).toEqual([expect.stringContaining('ecart')]);
+    expect(messages(conditionSurLaVue('Verrou'), { kind: 'compare', subject: { who: 'target', ecartAvecLeLieu: 'echelon' }, op: '==', value: 0 })).toEqual([expect.stringContaining('ecartAvecLeLieu')]);
   });
 });
 
