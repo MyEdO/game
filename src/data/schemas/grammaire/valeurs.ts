@@ -355,8 +355,8 @@ export const availabilitySchema = enumNomme(LIBELLES_DE_DISPONIBILITE);
 /** Les Disponibilités qui se testent au d100 (`TestedAvailability`). LDB 59 l.25-30 */
 export const dispoPctAvailabilitySchema = enumNomme({ limitee: LIBELLES_DE_DISPONIBILITE.limitee, rare: LIBELLES_DE_DISPONIBILITE.rare } satisfies Record<TestedAvailability, string>);
 /** Les effets DURABLES qu'une op pose (`effetDurable`, `ActiveEffect.effectId`) et que la Condition `effetDurable` lit.
- *  CRB 047 l.89 ; DSLF 059 l.29 */
-export const effetDurableSchema = enumNomme({ 'accuse-de-sorcellerie': 'Accusé de sorcellerie', battue: 'Battu', distrait: 'Distrait', 'gros-bras': 'Gros bras à appeler' });
+ *  CRB 047 l.89 ; DSLF 059 l.29 ; Salzenmund 65 l.41-51, l.90 */
+export const effetDurableSchema = enumNomme({ 'accuse-de-sorcellerie': 'Accusé de sorcellerie', battue: 'Battu', distrait: 'Distrait', 'gros-bras': 'Gros bras à appeler', 'membre-de-guilde': 'Membre d’une guilde', 'indice-geologie': 'Indice de prospection : la roche', 'indice-savoir-local': 'Indice de prospection : le pays', 'indice-ragot': 'Indice de prospection : les ragots', 'indice-temps': 'Indice de prospection : deux semaines de plus' });
 /** Niveau d'une Faveur (`FavorLevel`, `src/engine/favor.ts`). LDB 23 l.145-151 */
 export const favorLevelSchema = enumNomme({
   mineure: 'Faveur Mineure',
@@ -1717,6 +1717,12 @@ export const formuleLieeSchema: z.ZodType<FormuleLiee> = z.lazy(() => z.union(
   optionsDeFormule(formuleLieeSchema, 'lie') as [z.ZodType<unknown>, ...z.ZodType<unknown>[]],
   { error: (iss) => messageDuPrixLie(iss.input) },
 )) as z.ZodType<FormuleLiee>;
+
+/** Une `FormuleLiee`, ou la relecture `{tire}` d'une valeur que son Flow définit ailleurs (`tiragesDuFlow`). MDG 15 l.245-247 */
+export const formuleLieeOuRelueSchema: z.ZodType<FormuleLiee> = z.union([
+  nommerNoeud(formuleLieeSchema, { label: 'quantité' }),
+  nommerNoeud(nommerChamps(z.strictObject({ tire: z.string().min(1) }), { tire: { label: 'valeur liée relue', texte: { regime: 'technique' } } }), { label: 'valeur relue' }),
+]);
 
 /** La grammaire d'une quantité (`formulaSchema`), nommée « formule » en variante d'une union qui l'admet à côté
  *  d'autres formes ; `formulaSchema` garde son nom. */

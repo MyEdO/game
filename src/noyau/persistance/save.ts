@@ -308,17 +308,22 @@ const etatDeLEtablissementSchema = z.object({
   dernierCout: z.int().nonnegative().optional(),
   membres: listeCle(z.strictObject({ id: z.string(), quota: z.int() }), 'id').optional(),
   recels: listeCle(z.strictObject({ id: z.string(), mois: z.int(), brass: z.int().min(1) }), 'id').optional(),
+  exploitation: z.array(z.strictObject({ marque: z.string(), ligne: z.string(), part: z.int().min(1).max(100).optional(), unites: z.int().min(1), brass: z.int().optional() })).min(1).optional(),
+  tiragesDus: z.int().min(1).optional(),
 });
 
 /** L'état de l'établissement `service` est-il hors de sa forme, ou porte-t-il une marque que sa sorte ne déclare pas
- *  (`marqueDeLaSorte`), un membre d'une sorte sans quota, ou un recel d'une sorte sans receleur ? DSLF 060 ; DSLF 061 l.11 ;
- *  DSLF 066 l.31-35 */
+ *  (`marqueDeLaSorte`), un membre d'une sorte sans quota, un recel d'une sorte sans receleur, le compte d'une ligne
+ *  d'exploitation que sa sorte ne déclare pas, ou des tirages dus d'une sorte sans échéance ? DSLF 060 ; DSLF 061 l.11 ;
+ *  DSLF 066 l.31-35 ; Salzenmund 65 l.74-95 */
 function etatDEtablissementRefuse(service: PlaceService, cat: Catalogue): boolean {
   if (!etatDeLEtablissementSchema.safeParse(service).success) return true;
   const sorte = entreeDe('lieuxServices', service.kind.id, cat);
   return !!service.marques?.some((m) => !marqueDeLaSorte(service.kind.id, m.id, cat))
     || (service.membres !== undefined && !sorte?.quotaParNiveau)
-    || (service.recels !== undefined && !sorte?.niveaux?.some((n) => n.recel));
+    || (service.recels !== undefined && !sorte?.niveaux?.some((n) => n.recel))
+    || !!service.exploitation?.some((c) => !marqueDeLaSorte(service.kind.id, c.marque, cat)?.exploitation?.some((l) => l.id === c.ligne))
+    || (service.tiragesDus !== undefined && !sorte?.evenementDInterlude?.tousLes);
 }
 
 /** Le travail d'une compagnie (`Compagnie.travail`) à la frontière de la save. MyEdO/game#5906 */

@@ -101,7 +101,8 @@ import { reglerLesGages } from './gages';
 import { dayIndex, joursParSemaine } from '../engine/clock';
 import { purgeAdventureEffects } from './upkeep';
 import { biensDesHeros, dechoir, noterLeCout, tomberLesRuines } from './developpement';
-import { userLesMarques } from './marques';
+import { ecrireLEtablissement, userLesMarques } from './marques';
+import { chiffrerLExploitation, deDeLExploitation, reglerLExploitation } from './exploitations';
 import { reglerLesQuotas } from './adhesions';
 import { etablissementDe } from '../engine/factions';
 import { effetActif } from '../engine/conditions';
@@ -400,7 +401,7 @@ function etapeDuBien(hero: Combatant, { ref, service }: ReturnType<typeof biensA
   const { table } = garanti(entreeDe('lieuxServices', service.kind.id, cat)?.evenementDInterlude, service.kind.id, 'Événement de la sorte');
   const suite = marquesActives(service).map((m) => marqueDeLaSorte(service.kind.id, m.id, cat)?.suite).find((x) => x !== undefined);
   return {
-    id: `interlude-bien-${cleDuNoeud(ref)}`,
+    id: ['interlude-bien', cleDuNoeud(ref), ...(service.tiragesDus ? [service.tiragesDus] : [])].join('-'),
     kind: 'evenementDuBien', actorId: hero.id, icon: 'navigation/des',
     label: t('step.evenementDuBien', { sorte: refLabel('lieuxServices', service.kind, undefined, cat) }),
     ...(suite === undefined ? { table: { tableId: table.id } } : {}),
@@ -409,13 +410,27 @@ function etapeDuBien(hero: Combatant, { ref, service }: ReturnType<typeof biensA
   };
 }
 
-/** Les établissements à Événement d'interlude que tient le héros `heroId` et dont l'Événement n'est pas tiré. DSLF 060 l.5 */
-const biensATirer = (s: Jeu & Partial<CatalogueDeLaPartie>, heroId: string) => biensDesHeros(s).filter(({ ref, service, heroId: tenant }) =>
-  tenant === heroId && entreeDe('lieuxServices', service.kind.id, catalogueDu(s))?.evenementDInterlude && !s.interlude?.biensTires?.includes(cleDuNoeud(ref)));
+/** Les établissements que tient le héros `heroId` et dont un Événement reste à tirer : celui de l'interlude, ou, à échéances
+ *  (`evenementDInterlude.tousLes`), chacun de ceux dus. DSLF 060 l.5 ; Salzenmund 65 l.95 */
+const biensATirer = (s: Jeu & Partial<CatalogueDeLaPartie>, heroId: string) => biensDesHeros(s).filter(({ ref, service, heroId: tenant }) => {
+  const evenement = tenant === heroId ? entreeDe('lieuxServices', service.kind.id, catalogueDu(s))?.evenementDInterlude : undefined;
+  return !!evenement && (evenement.tousLes ? (service.tiragesDus ?? 0) > 0 : !s.interlude?.biensTires?.includes(cleDuNoeud(ref)));
+});
 
-/** Pousse, derrière ce qu'un Événement de `hero` a poussé, l'Événement du premier de ses établissements qui n'en a pas tiré
- *  (`etapeDuBien`), sinon celui du héros suivant (`pousserLeHerosSuivant`). DSLF 060 l.5 */
+/** Pousse l'étape de l'exploitation du bien `bien` de `hero` : le dé d'un de ses comptes, sinon son règlement. Salzenmund 65 l.74-90 */
+function pousserLExploitation(set: Set, hero: Combatant, { ref, service }: ReturnType<typeof biensDesHeros>[number], cat: Catalogue): void {
+  const de = deDeLExploitation(service, cat);
+  const commun = { kind: EXPLOITATION, actorId: hero.id, icon: 'ressource/bourse', label: t('step.exploitationDuBien', { sorte: refLabel('lieuxServices', service.kind, undefined, cat) }) } as const;
+  if (!de) return pushStep(set, { ...commun, id: `interlude-exploitation-${cleDuNoeud(ref)}`, meta: { bien: ref } }, INTERLUDE_PURPOSE);
+  pushDie(set, { ...commun, id: `interlude-exploitation-${cleDuNoeud(ref)}-${de.rang}`, spec: de.spec, worldOwner: true, meta: { bien: ref, compte: de.rang, heroId: hero.id } }, INTERLUDE_PURPOSE);
+}
+
+/** Pousse, derrière ce qu'un Événement de `hero` a poussé, les comptes du premier de ses établissements qui en a à régler
+ *  (`pousserLExploitation`), sinon l'Événement du premier à qui il en reste un (`etapeDuBien`), sinon celui du héros suivant
+ *  (`pousserLeHerosSuivant`). DSLF 060 l.5 ; Salzenmund 65 l.74-95 */
 function pousserLEvenementSuivant(get: Get, set: Set, hero: Combatant): void {
+  const aRegler = biensDesHeros(get()).find((b) => b.heroId === hero.id && b.service.exploitation);
+  if (aRegler) return pousserLExploitation(set, hero, aRegler, get().catalogue);
   const [bien] = biensATirer(get(), hero.id);
   if (bien) pushStep(set, etapeDuBien(hero, bien, get().catalogue), INTERLUDE_PURPOSE);
   else pousserLeHerosSuivant(get, set, hero);
@@ -428,6 +443,7 @@ function denouerLEvenementDuBien(get: Get, set: Set, hero: Combatant, bien: RefD
   const service = etablissementDe(get().worldMap, bien);
   if (!itl) return [];
   set({ interlude: { ...itl, bienEnJeu: bien, biensTires: [...(itl.biensTires ?? []), cleDuNoeud(bien)] } });
+  if (service?.tiragesDus) ecrireLEtablissement(get, set, bien, ({ tiragesDus = 1, ...sans }) => (tiragesDus > 1 ? { ...sans, tiragesDus: tiragesDus - 1 } : sans));
   const lignes = service ? jouerLaRangee(get, set, rangee, [hero], 'chaqueHeros') : [];
   pousserLEvenementSuivant(get, set, hero);
   return service ? [entreeDeDonnee({ category: 'effectTableRows', id: rangee.id }, { nature: 'evenementDuHeros', nom: refLabel('lieuxServices', service.kind, undefined, get().catalogue) }), ...lignes] : [];
@@ -1972,11 +1988,13 @@ export function cloturesDInterlude(get: Get, set: Set) {
 }
 
 /** Les genres d'étape que ce module déclare (table `appliers`). */
-export const GENRES_D_ETAPE = ['evenementRegional', 'tableDEvenement', 'choixDeLEntreprise', 'suiteDEvenement', 'evenementDuBien', 'evenementDInterlude', 'inversionDEvenement', 'bourseDInterlude', 'deBancaire', 'interetBancaire', 'chargesDuPouvoir', 'choixDeBete', 'testDeBete', 'bonusDeDressage', 'expeditionFinancee'] as const;
+export const GENRES_D_ETAPE = ['evenementRegional', 'tableDEvenement', 'choixDeLEntreprise', 'suiteDEvenement', 'evenementDuBien', 'exploitationDuBien', 'evenementDInterlude', 'inversionDEvenement', 'bourseDInterlude', 'deBancaire', 'interetBancaire', 'chargesDuPouvoir', 'choixDeBete', 'testDeBete', 'bonusDeDressage', 'expeditionFinancee'] as const;
 /** Le d100 d'un dépôt (`etapeDuDeBancaire`). */
 const DE_BANCAIRE = 'deBancaire' satisfies (typeof GENRES_D_ETAPE)[number];
 /** Le d10 de l'Indice d'un placement (`etapeDeLIndice`). */
 const INTERET_BANCAIRE = 'interetBancaire' satisfies (typeof GENRES_D_ETAPE)[number];
+/** Les comptes d'un établissement de héros (`pousserLExploitation`). */
+const EXPLOITATION = 'exploitationDuBien' satisfies (typeof GENRES_D_ETAPE)[number];
 /** La FAMILLE des tables tirables d'intermède (`famillesTirables`) : les tables d'événements des modèles de progression et
  *  celles qui les remplacent (`tablesDIntermedeDe`), rangées et libellés lus dans la donnée à chaque lecture. LDB 22 l.5 ;
  *  CRB 046 l.5 ; CRB 047 l.5 ; Lustria 87 l.7 */
@@ -2030,6 +2048,18 @@ export const TABLES = {
       if (!hero || !bien || id === undefined) return;
       const { rangee } = garanti(rangeesNommees(get().catalogue).find((r) => r.rangee.id === id), id, 'rangée de l’Événement');
       return { applique: denouerLEvenementDuBien(get, set, hero, bien, rangee) };
+    },
+    /** Le dé tombé chiffre un compte de l'exploitation du bien, l'étape sans dé la règle (`pousserLExploitation`).
+     *  Salzenmund 65 l.74-90 */
+    exploitationDuBien: (get, set, step, acteur) => {
+      const { bien, compte, heroId } = step.meta ?? {};
+      const hero = acteur ?? get().party.find((h) => h.id === heroId);
+      const total = step.de?.result?.total;
+      if (!hero || !bien) return;
+      const applique = compte === undefined ? reglerLExploitation(get, set, bien, hero) : [];
+      if (compte !== undefined && total !== undefined) chiffrerLExploitation(get, set, bien, compte, total);
+      pousserLEvenementSuivant(get, set, hero);
+      return { applique };
     },
     /** La LIGNE tirée résout l'Événement du héros de l'étape, sauf si l'inversion de son jet lui est offerte : le choix
      *  d'inverser la suit (`inversionDEvenement`). Lustria 86 l.100 */
