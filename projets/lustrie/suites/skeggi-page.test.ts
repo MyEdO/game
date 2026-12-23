@@ -36,7 +36,7 @@ function aLaTour(jouer: (o: { page: HTMLElement; $: (sel: string) => HTMLElement
     const { catalogue, gameTime } = x.partie.etat();
     ecrireLaSauvegarde(stockage, { ...contenu, id: contenu.id + '-joueur' }, AUTO_SLOT, sauver(x));
     x.partie.fermer();
-    demarrer(page, stockage);
+    demarrer(page, stockage, () => 1);
     clic('[data-id="continuer"]');
     jouer({ page, $, clic, catalogue, gameTime });
   } finally {

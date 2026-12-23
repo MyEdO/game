@@ -9,6 +9,8 @@ try {
     const dossier = new URL(`../../dist/${projet}/`, import.meta.url)
     const page = await navigateur.newPage({ viewport: { width: 1280, height: 720 } })
     page.setDefaultTimeout(60000)
+    // Chaque partie neuve à la graine 1 (`graineDEntropie`, `src/hote/entropie.ts`).
+    await page.addInitScript(() => { Math.random = () => 1.5 / 0x10000 })
     const erreurs = []
     page.on('pageerror', (e) => erreurs.push(e.message))
     page.on('requestfailed', (r) => erreurs.push(r.url()))

@@ -18,7 +18,7 @@ export function partieJoueurA(demarrer: Demarrer, lieu: string, stockage = stock
     $(sel)!.click();
     expect($('.joueur-de-campagne .refus')?.textContent ?? null, `refus après ${sel}`).toBeNull();
   };
-  demarrer(page, stockage);
+  demarrer(page, stockage, () => 1);
   clic('[data-id=observer]');
   clic('[data-panneau=lieux]');
   Array.from(page.querySelectorAll<HTMLElement>('[data-resultats] .ligne-de-liste')).find((e) => e.textContent?.includes(lieu))!.querySelector('button')!.click();
@@ -123,7 +123,7 @@ export function verifierLaPartieJoueur(demarrer: Demarrer, projet: string, lieu:
       document.body.append(page);
       const $ = (sel: string) => page.querySelector<HTMLElement>(sel);
       const clic = (sel: string) => { expect($(sel), sel).not.toBeNull(); $(sel)!.click(); };
-      demarrer(page, stockageEnMemoire());
+      demarrer(page, stockageEnMemoire(), () => 1);
       expect($('[data-id=continuer]'), 'rien à reprendre').toBeNull();
       clic('[data-id=jouer]');
       expect($('[data-geste=commencer]')?.textContent).toContain(depart);
