@@ -30,7 +30,8 @@ const doc = document(
     delits: ref('table', undefined, 'tiree').optional(),
     /** L'emblème de la faction (`emblemeDe`), porté par ses membres et montré sur la carte. MyEdO/game#5638 */
     embleme: emblemeSchema.optional(),
-    /** La couleur d'affichage de la faction : la zone sur la carte d'une région qu'elle tient (`decorDuPlan`). MyEdO/game#5490 */
+    /** La couleur d'affichage de la faction sur la carte : la zone d'une région qu'elle tient (`decorDuPlan`), l'écu de ses
+     *  lieux et le pion de ses compagnies (`teintesDesFactions`). MyEdO/game#5490 ; MyEdO/game#7563 */
     couleur: couleurHexSchema.optional(),
   },
   {
@@ -39,7 +40,7 @@ const doc = document(
     justice: { label: 'Fait la loi', hint: 'La table jouée pour chaque criminel que ses compagnies battent' },
     delits: { label: 'Délits', hint: 'La table que tire sa compagnie quand elle sévit ; vide, la faction ne relève pas de la justice' },
     embleme: { label: 'Emblème', hint: 'Emblème de la garde-robe que portent les membres de la faction' },
-    couleur: { label: 'Couleur d’affichage', hint: 'Teinte `#rrggbb` de la zone, sur la carte, de chaque région que tient la faction' },
+    couleur: { label: 'Couleur d’affichage', hint: 'Teinte `#rrggbb` de la faction sur la carte : la zone de ses régions, l’écu de ses lieux et le pion de ses compagnies ; vide, l’écu et le pion prennent une teinte du kit' },
   },
   {
     codex: { keys: ['factions'] },

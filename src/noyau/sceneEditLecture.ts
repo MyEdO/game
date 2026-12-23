@@ -1123,6 +1123,11 @@ const CHAMPS_POSES_DE_LA_REGION = ['contour', 'plan'] as const satisfies readonl
  *  de son symbole (`plan.motif`). MyEdO/game#5490 MyEdO/game#4277 MyEdO/game#7024 */
 const CHAMPS_DE_LA_REGION = champsSauf(regionSchema, ['id', ...CHAMPS_POSES_DE_LA_REGION]);
 
+/** Les deux tenues d'une région, dont le schéma n'admet qu'une : poser l'une retire l'autre. MyEdO/game#7563 */
+const TENUES_DE_LA_REGION: readonly Segment[] = ['tenant', 'chefLieu'] as const satisfies readonly (keyof Region)[];
+const exclusDeLaRegion = ([champ]: readonly Segment[], valeur: unknown): CheminsOfferts =>
+  (valeur !== undefined && TENUES_DE_LA_REGION.includes(champ) ? TENUES_DE_LA_REGION.filter((tenue) => tenue !== champ).map((tenue) => [tenue]) : []);
+
 /** Les choix du contexte d'une région `region` au chemin `chemin` : de sa parente, chaque région de la carte qui ne la
  *  contiendrait pas par ses parentes, ni elle-même ni l'une de ses sous-régions (`dansLaRegion`), posée entière
  *  (`{ id }`) ou par son identifiant. MyEdO/game#5490 */
@@ -1441,6 +1446,7 @@ export const FORMULAIRES: { readonly [S in SorteDePorteur]: FormulaireDuPorteur<
     acces: { document: 'carte', collection: 'regions' }, sel: 'region', schema: regionSchema, portee: 'worldMap', logique: true, choix: choixDeLaRegion,
     champs: (region) => [...CHAMPS_DE_LA_REGION, ...(region.plan ? [[...(['plan'] as const satisfies readonly (keyof Region)[]), 'motif']] : [])],
     retraits: (region) => CHAMPS_POSES_DE_LA_REGION.filter((champ) => region[champ]).map((champ) => [champ]),
+    exclus: exclusDeLaRegion,
   },
   carte: { acces: { document: 'carte' }, schema: worldMapSchema, portee: 'worldMap', champs: () => [['label'], ['params'], ['depart']] },
   projet: { acces: { document: 'projet' }, schema: projetSchema, champs: () => [['activeAxes']] },

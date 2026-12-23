@@ -29,6 +29,10 @@ import { apercuDe, esc, type Apercu } from '../kit/kit';
 export type MondeAMontrer = NonNullable<Projection['monde']>;
 type LieuAMontrer = MondeAMontrer['lieux'][number];
 
+/** L'attribut `style` qui pose la teinte `teinte` d'une faction (`teintesDesFactions`), couleur `#rrggbb` ou jeton du
+ *  kit, en `--teinte` sur son écu, son trajet ou sa marque. */
+export const styleDeLaTeinte = (teinte: string): string => ` style="--teinte:${teinte.startsWith('#') ? teinte : `var(--${teinte})`}"`;
+
 /** L'ancre SVG (`text-anchor`) de chaque ancre d'étiquette. */
 const ANCRE = { debut: 'start', milieu: 'middle', fin: 'end' } as const;
 
@@ -150,7 +154,7 @@ export function dessinerLaCarte(monde: MondeAMontrer, motifs: DessinsDeLaCarte, 
     const lEcu = large * ARMES.ecu;
     const teinte = teinteDeLEcu(monde, l);
     const tenant = teinte
-      ? `<g class="tenant-du-lieu ${teinte}" data-tenant="${esc(l.tenant!.id)}" transform="translate(${x - large / 2} ${py + lEcu * ARMES.pointe})"><path class="ecu" d="${ecu(lEcu)}"/></g>`
+      ? `<g class="tenant-du-lieu"${styleDeLaTeinte(teinte)} data-tenant="${esc(l.tenant!.id)}" transform="translate(${x - large / 2} ${py + lEcu * ARMES.pointe})"><path class="ecu" d="${ecu(lEcu)}"/></g>`
       : '';
     const anneau = l.id === o.choisi ? `<circle class="anneau-du-lieu" cx="${x}" cy="${y}" r="${cote * 0.62}"/>` : '';
     return noeud(l, `${o.apercuDuLieu ? '' : `<title>${esc(l.nom)}</title>`}${anneau}${marque}${embleme}${tenant}<circle class="prise" cx="${x}" cy="${y}" r="${cote / 2}"/>`, ` role="button" tabindex="0" aria-label="${esc(l.nom)}"`);

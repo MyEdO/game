@@ -104,9 +104,13 @@ persistance — chaque combat spawn une coque fraîche.
 
 ### 3bis. Régions (`worldMap.regions`, `Region`, #5490)
 
-- Une région est un nœud de la carte au-dessus des lieux : `{ id, label, parent?, tenant?, presences?, decalageMeteo?,
+- Une région est un nœud de la carte au-dessus des lieux : `{ id, label, parent?, tenant?, chefLieu?, presences?, decalageMeteo?,
   provenanceDuDecalage?, merChaude?, nouveauMonde?, contour? }`, imbriquée par `parent` (province, domaine, fief ; EDOC 05 l.23-73). Un lieu et
   une route s'y rattachent par `region: { id }`, la plus interne ; le schéma refuse une région qui se contient.
+- Une région prend sur la carte la couleur (`Faction.couleur`) de la faction qui la tient : `tenant` la fixe ; `chefLieu: { id }`,
+  à sa place (le schéma refuse les deux), la donne à qui tient ce lieu en jeu (`factionQuiTient`, `src/noyau/carteEnVue.ts`),
+  et prendre le chef-lieu la repeint (#7563). La même couleur teint l'écu des lieux de la faction et le pion de ses
+  compagnies (`teintesDesFactions`, `src/hote/projection.ts`) ; une faction sans couleur y prend une teinte du kit, et sa région reste au trait.
 - La région où se tient le groupe se lit à sa position (`ouSeTient`, `regionDe`, `src/noyau/worldMap.ts`) : son lieu,
   ou la route de son trajet. Une sous-scène (zone, intérieur, épilogue) n'a pas de région propre : le groupe garde celle
   de son lieu. `worldMap.depart` pose le lieu du groupe à l'ouverture d'une partie sur la carte, et au lancement quand

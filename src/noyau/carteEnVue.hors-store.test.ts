@@ -1,9 +1,20 @@
 import { describe, expect, it } from 'vitest';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { catalogueDuBanc, ouvrirLeBanc } from './banc.testkit';
-import { boiteDeLaMarque, boitesAuNiveau, carteEnVue, coupe, lieuDuPlan, mondeEnVue, montreAuNiveau, motifDuLieu, trajetsDepuis } from './carteEnVue';
+import {
+  boiteDeLaMarque,
+  boitesAuNiveau,
+  carteEnVue,
+  coupe,
+  factionQuiTient,
+  lieuDuPlan,
+  mondeEnVue,
+  montreAuNiveau,
+  motifDuLieu,
+  trajetsDepuis,
+} from './carteEnVue';
 import { boutonsDuVerbe } from '../hote/ecran.testkit';
-import { initialNet, type Detenu } from './etat';
+import { initialNet, type Detenu, type Jeu } from './etat';
 import { placeById, type MapPlace, type WorldMap } from './worldMap';
 import { scenario as maritime } from '../scenes/test-scenarios/14-voyage-maritime';
 import { scenario as fluvial } from '../scenes/test-scenarios/15-commerce-fluvial';
@@ -146,6 +157,18 @@ describe('le monde de la carte, le groupe à aucun lieu (#5583) : son plan, le t
       [BOURG, { genre: 'faction', id: GUILDE, nom: 'La guilde' }], [COL, { genre: 'compagnie', id: 'bande', nom: 'La bande' }], [FERME, null],
     ]);
     expect(plan?.compagnies.map((c) => [c.id, c.nom, c.ou])).toContainEqual(['bande', 'La bande', { lieu: COL }]);
+  });
+  it('la faction qui tient un lieu en jeu (`factionQuiTient`) : son tenant posé en partie, sinon celui d’auteur, celle de la compagnie qui le tient ; aucune sans elle (MyEdO/game#7563)', () => {
+    const banc = ouvrirLeBanc({ catalogue: bibliothequeAvecLesFactions() });
+    const compagnie = (faction?: typeof GUILDE) => ({ id: 'bande' as never, label: 'La bande', reserve: [], position: { lieu: COL }, ...(faction && { faction }) });
+    const tient = (tenants: Jeu['tenants'], faction?: typeof GUILDE) => {
+      banc.setState((s) => ({ worldMap: carte(), tenants, compagnies: [...s.compagnies.filter((c) => c.id === s.compagnieDuGroupe), compagnie(faction)] }));
+      return [BOURG, COL].map((l) => factionQuiTient(banc.getState(), l));
+    };
+    expect(tient({})).toEqual([GUILDE, undefined]);
+    const parLaBande = { [cleDuNoeud({ lieu: BOURG })]: { faction: { id: LIGUE } }, [cleDuNoeud({ lieu: COL })]: { compagnie: { id: 'bande' as never } } };
+    expect(tient(parLaBande)).toEqual([LIGUE, undefined]);
+    expect(tient(parLaBande, GUILDE)).toEqual([LIGUE, GUILDE]);
   });
   it('les établissements de chaque lieu (`placeServices`), par leur nom : l’auberge et la taverne du bourg, aucun au col ni à la ferme (#5906)', () => {
     const nom = (id: 'auberge' | 'taverne') => bibliothequeAvecLesFactions()['lieux-services.json']!.find((d) => d.id === id)!.label;

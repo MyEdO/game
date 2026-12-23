@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 /** Le duché d'Ubersreik (MyEdO/game#7553) : sa page passe de la ville au duché et du duché à la ville ; chaque fief a son
- *  seigneur, qui tient ses lieux ; un colporteur y achète et y revend une cargaison d'un bourg à l'autre, dans
+ *  seigneur, qui tient ses lieux, et la couleur de qui tient son chef-lieu ; un colporteur y achète et y revend une cargaison d'un bourg à l'autre, dans
  *  une charrette du foirail ; un hors-la-loi rejoint la bande des Buttes de Vongal ; un noble fonde son domaine ; des brigands y
  *  tendent une embuscade. BI, « La province d'Ubersreik » ; Guide de Roche Noire, « Configuration du terrain » ; MSRC 13 l.127-131 ; ADE3 17 l.5-31 ; DSLF 098 l.5-7 */
 import { describe, expect, it } from 'vitest';
@@ -18,12 +18,16 @@ import { avecLaPosition } from '../../../src/noyau/compagnies';
 import { confirmerLeTestDuFlow, pratiquer, tirerSansEffet } from '../../../src/noyau/interlude.testkit';
 import { refusDeVenteALaHalle } from '../../../src/noyau/landMarketFlow';
 import { idsDeTest } from '../../../src/noyau/moteur.testkit';
+import { mondeEnVue } from '../../../src/noyau/carteEnVue';
 import { cadreDe } from '../../../src/noyau/worldMap';
 import { bourseOf, withBourseMoney } from '../../../src/engine/bourse';
+import { catalogueDu } from '../../../src/engine/catalogueDu';
 import { createHero } from '../../../src/engine/character';
 import { minCargoEnc } from '../../../src/engine/landCargo';
 import { lieuDeTest } from '../../../src/engine/lieuDeTest.testkit';
 import { toBrass } from '../../../src/engine/money';
+import { entreeDe } from '../../../src/data/schemas/catalogue/catalogue';
+import { cleDuNoeud } from '../../../src/data/schemas/grammaire/lieu';
 import { contenu, ubersreik } from '../contenu';
 import { demarrer } from '../page';
 import { jouerLeTour, ouvrir as ouvrirLaPartie, recharger, sauver } from '../partie';
@@ -80,8 +84,32 @@ describe('la carte du duché', () => {
     expect(fiefs.length).toBe(9);
     for (const fief of fiefs) {
       const tenants = DU_DUCHE.filter((p) => p.region?.id === fief.id && p.tenant).map((p) => p.tenant!.faction!.id);
-      expect(new Set(tenants), fief.label).toEqual(new Set([fief.tenant!.faction!.id]));
+      const chefLieu = CARTE.places.find((p) => p.id === fief.chefLieu?.id)!;
+      expect(new Set(tenants), fief.label).toEqual(new Set([chefLieu.tenant!.faction!.id]));
     }
+  });
+
+  it('prendre Karstadt repeint son duché, et lui seul, à la couleur du preneur ; prendre un autre de ses bourgs n’y change rien (MyEdO/game#7563)', () => {
+    const banc = ouvrir('noble');
+    banc.setState({ cadreDeLaCarte: { duGroupe: VILLE.id, cadre: null } });
+    const tenantDAuteur = (lieu: string) => CARTE.places.find((p) => p.id === lieu)!.tenant!;
+    const couleurDe = (lieu: string) => entreeDe('factions', tenantDAuteur(lieu).faction.id, catalogueDu(banc.getState()))!.couleur!;
+    const zonesTeintees = (couleur: string) => mondeEnVue(banc.getState())!.decor.fragments.filter((f) => f.includes(`fill="${couleur}"`)).length;
+    const [bruner, jungfreud] = [couleurDe('karstadt'), couleurDe('neufaljung')];
+    expect([zonesTeintees(bruner), zonesTeintees(jungfreud)], 'Karstadt et Grauwerk ; Roche Noire et Graustadt').toEqual([2, 2]);
+    const prendre = (lieu: string) => banc.setState((s) => ({ tenants: { ...s.tenants, [cleDuNoeud({ lieu: lieuDeTest(lieu) })]: tenantDAuteur('neufaljung') } }));
+    prendre('ranzig');
+    expect([zonesTeintees(bruner), zonesTeintees(jungfreud)]).toEqual([2, 2]);
+    prendre('karstadt');
+    expect([zonesTeintees(bruner), zonesTeintees(jungfreud)]).toEqual([1, 3]);
+  });
+
+  it('chaque faction du projet a sa couleur, et deux n’ont jamais la même (MyEdO/game#7563)', () => {
+    const ids = new Set([...CARTE.places.flatMap((p) => [...(p.tenant?.faction ? [p.tenant.faction.id] : []), ...(p.compagnies ?? []).map((c) => c.faction.id)])]);
+    const cat = catalogueDu(ouvrir('noble').getState());
+    const couleurs = [...ids].map((id) => entreeDe('factions', id, cat)!.couleur);
+    expect(couleurs).not.toContain(undefined);
+    expect(new Set(couleurs).size).toBe(ids.size);
   });
 });
 

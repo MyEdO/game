@@ -69,6 +69,7 @@
     "id": "service-imperial-des-patrouilleurs-routiers",
     "type": "factions",
     "label": "Le Service impérial des patrouilleurs routiers",
+    "couleur": "#4b9fc4",
     "source": {
       "book": "ennemi-dans-l-ombre-compagnon",
       "page": 39,
@@ -193,6 +194,7 @@
     "id": "hommes-betes",
     "type": "factions",
     "label": "Les hommes-bêtes",
+    "couleur": "#5c3a22",
     "source": {
       "book": "livre-de-base",
       "page": 331,
@@ -253,6 +255,7 @@
     "id": "bandits",
     "type": "factions",
     "label": "Les bandits",
+    "couleur": "#211d1f",
     "source": {
       "book": "livre-de-base",
       "page": 103,
@@ -295,6 +298,7 @@
     "id": "gobelins-des-forets",
     "type": "factions",
     "label": "Les gobelins des forêts",
+    "couleur": "#8d9b1e",
     "source": {
       "book": "zoo-imperial",
       "page": 14,
@@ -325,6 +329,7 @@
     "id": "guet-d-ubersreik",
     "type": "factions",
     "label": "Le Guet d’Ubersreik",
+    "couleur": "#1f7a75",
     "source": {
       "book": "boite-d-initiation",
       "page": 43,
@@ -352,6 +357,7 @@
     "id": "clan-havrebas",
     "type": "factions",
     "label": "Le clan Havrebas",
+    "couleur": "#8e2f63",
     "source": {
       "book": "boite-d-initiation",
       "page": 5,
@@ -379,6 +385,7 @@
     "id": "gangs-du-baron",
     "type": "factions",
     "label": "Les gangs du Baron",
+    "couleur": "#5d6673",
     "source": {
       "book": "boite-d-initiation",
       "page": 24,
@@ -406,6 +413,7 @@
     "id": "doigts-crochus",
     "type": "factions",
     "label": "Les Doigts Crochus",
+    "couleur": "#c06a86",
     "source": {
       "book": "boite-d-initiation",
       "page": 24,
@@ -784,6 +792,7 @@
     "id": "chasseurs-de-primes",
     "type": "factions",
     "label": "Les chasseurs de primes",
+    "couleur": "#33307a",
     "source": {
       "book": "deft-steps-light-fingers",
       "page": 108,
@@ -794,6 +803,7 @@
     "id": "recherches",
     "type": "factions",
     "label": "Les recherchés",
+    "couleur": "#8f7f63",
     "source": {
       "book": "deft-steps-light-fingers",
       "page": 109,

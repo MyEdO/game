@@ -355,7 +355,7 @@ export interface PointDuPlan {
   /** L'id de l'emblème du lieu (`LieuDuPlan.embleme`, une entrée `embleme` de la garde-robe), en pastille au coin de sa
    *  marque ; absent : aucun. MyEdO/game#5638 */
   embleme?: string;
-  /** La teinte de l'écu de sa marque (`teinteDeLEcu`), un jeton `carte-*` du kit, au coin de sa marque ; absente :
+  /** La teinte de l'écu de sa marque (`teinteDeLEcu`), une couleur `#rrggbb` ou un jeton `carte-*` du kit, au coin de sa marque ; absente :
    *  aucun écu. MyEdO/game#5985, MyEdO/game#7024 */
   tenant?: string;
   /** La direction unitaire où sort le bout d'une route posé au bord du plan (`LieuDuPlan.sortie`), en flèche à la
@@ -367,8 +367,8 @@ export interface PointDuPlan {
  *  (`marqueAuNiveau`, 1 sans symbole), et son nom posé (`etiquetteAuNiveau` : `null`, masqué). */
 export interface PointAuNiveau { echelle: number; etiquette: Etiquette | null }
 
-/** Le pion d'une compagnie sur le plan (`PlanMisEnPage.compagnies`) : son id et son nom, la teinte de sa faction (jeton
- *  `carte-*` du kit, `teintesDesFactions`), son effectif, l'id de l'emblème de sa faction (absent sans lui), la largeur
+/** Le pion d'une compagnie sur le plan (`PlanMisEnPage.compagnies`) : son id et son nom, la teinte de sa faction (sa
+ *  couleur `#rrggbb` ou un jeton `carte-*` du kit, `teintesDesFactions`), son effectif, l'id de l'emblème de sa faction (absent sans lui), la largeur
  *  de son écu au premier niveau en fraction de la largeur du cadre (`LARGEUR_DU_PION` symboles ; au niveau de zoom `z`,
  *  divisée par `z` comme un symbole), où se plante la pointe de son écu à chaque niveau de `Plan.niveaux`
  *  (`piedsDesPions`, en fractions du cadre), et le lieu qu'elle vise en marche (`vers`, son point en fractions du

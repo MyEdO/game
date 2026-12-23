@@ -65703,10 +65703,8 @@
     "parent": {
      "id": "duche-d-ubersreik"
     },
-    "tenant": {
-     "faction": {
-      "id": "armee-reguliere-du-reikland"
-     }
+    "chefLieu": {
+     "id": "roche-noire"
     },
     "contour": [
      {
@@ -65953,10 +65951,8 @@
     "parent": {
      "id": "duche-d-ubersreik"
     },
-    "tenant": {
-     "faction": {
-      "id": "maison-schluessel"
-     }
+    "chefLieu": {
+     "id": "schluesselschloss"
     },
     "contour": [
      {
@@ -66099,10 +66095,8 @@
     "parent": {
      "id": "duche-d-ubersreik"
     },
-    "tenant": {
-     "faction": {
-      "id": "maison-schadelfaust"
-     }
+    "chefLieu": {
+     "id": "tour-hohewacht"
     },
     "contour": [
      {
@@ -66281,10 +66275,8 @@
     "parent": {
      "id": "duche-d-ubersreik"
     },
-    "tenant": {
-     "faction": {
-      "id": "maison-aschaffenberg"
-     }
+    "chefLieu": {
+     "id": "aschaffen"
     },
     "contour": [
      {
@@ -66407,10 +66399,8 @@
     "parent": {
      "id": "duche-d-ubersreik"
     },
-    "tenant": {
-     "faction": {
-      "id": "maison-jungfreud"
-     }
+    "chefLieu": {
+     "id": "neufaljung"
     },
     "contour": [
      {
@@ -66565,10 +66555,8 @@
     "parent": {
      "id": "duche-d-ubersreik"
     },
-    "tenant": {
-     "faction": {
-      "id": "maison-jungfreud"
-     }
+    "chefLieu": {
+     "id": "graustadt"
     },
     "contour": [
      {
@@ -66767,10 +66755,8 @@
     "parent": {
      "id": "duche-d-ubersreik"
     },
-    "tenant": {
-     "faction": {
-      "id": "maison-bruner"
-     }
+    "chefLieu": {
+     "id": "manoir-steirlich"
     },
     "contour": [
      {
@@ -66941,10 +66927,8 @@
     "parent": {
      "id": "duche-d-ubersreik"
     },
-    "tenant": {
-     "faction": {
-      "id": "maison-bruner"
-     }
+    "chefLieu": {
+     "id": "karstadt"
     },
     "contour": [
      {
@@ -67147,10 +67131,8 @@
     "parent": {
      "id": "duche-d-ubersreik"
     },
-    "tenant": {
-     "faction": {
-      "id": "maison-aschaffenberg"
-     }
+    "chefLieu": {
+     "id": "graumarkschlosse"
     },
     "contour": [
      {

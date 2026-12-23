@@ -32,7 +32,7 @@ describe('le calque des compagnies (`dessinerLesCompagnies`)', () => {
     expect(pions.map((g) => [g.dataset.compagnie, g.querySelector('.effectif')!.textContent, JSON.parse(g.dataset.apercu!).nom])).toEqual([
       ['lanciers', '2', 'Les Lanciers Gris'], ['garde', '1', 'La Garde'], ['colonne', '0', 'La Colonne'],
     ]);
-    expect(pions[2].classList.contains('carte-sans-faction')).toBe(true);
+    expect(pions[2].getAttribute('style')).toBe('--teinte:var(--carte-sans-faction)');
   });
 
   it('le trajet qui reste à la compagnie en marche, de son pion au lieu visé, fléché ; aucun pour une compagnie à son lieu', () => {

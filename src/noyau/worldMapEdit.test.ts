@@ -325,4 +325,10 @@ describe('régions de la carte (MyEdO/game#5490)', () => {
     expect(supprimerLieu(avecDepart, 'a')).toEqual(carte([lieu('b', 60)]));
     expect(supprimerLieu(avecDepart, 'b')).toEqual({ ...carte([lieu('a', 10)]), depart: { id: lieuDeTest('a') } });
   });
+
+  it('supprimerLieu détache la région dont il est le chef-lieu, et garde celui d’un autre lieu (MyEdO/game#7563)', () => {
+    const avecChefLieu = { ...carte([lieu('a', 10), lieu('b', 60)]), regions: [{ ...region('fief'), chefLieu: { id: lieuDeTest('a') } }] };
+    expect(supprimerLieu(avecChefLieu, 'a')).toEqual({ ...carte([lieu('b', 60)]), regions: [region('fief')] });
+    expect(supprimerLieu(avecChefLieu, 'b')).toEqual({ ...avecChefLieu, places: [lieu('a', 10)] });
+  });
 });
