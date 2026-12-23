@@ -7,12 +7,15 @@ import {
   roofPans,
   massRoomZoneIds,
   massSpaceCells,
+  nappeDeCorps,
   nappeKey,
   resolveMass,
   pansDesNappes,
   pignonsDesNappes,
   resolveNappes,
   riseAt,
+  type NappeDeCorps,
+  type NappeDEmprise,
   type RoofShapeSpec,
 } from './toits';
 import { massFootprintCells } from '../buildings';
@@ -20,14 +23,28 @@ import type { Face, GP } from './types';
 import { WALL_H_M } from '../iso';
 import { roofMaterial } from './matieres';
 import { MISSING_ID, MISSING_TONE } from './missing';
-import { emptyScene, type BuildingMass, type Scene, type WallSeg } from '../scene';
-import { addLayer, effectiveArchitecture, fillTerrainRect, paintTiles, putLayer, rederiveRoofMasses, toitureEffective } from '../../sceneEdit';
+import { emptyScene, type BuildingMass, type Emprise, type Scene, type WallSeg } from '../scene';
+import {
+  addLayer,
+  effectiveArchitecture,
+  fillTerrainRect,
+  paintTiles,
+  putLayer,
+  rederiveRoofMasses,
+  setSceneEmprises,
+  toitureEffective,
+} from '../../sceneEdit';
+import { casesCouvertes, empriseResolue } from './emprises';
+import { rectangle } from './emprises.testkit';
 import { METRES_PER_LEVEL } from '../relief';
 import { sceneMetresPerTile } from '../../../geometry/grid';
 import { encloseRect, perimeterWallSegs } from '../../sceneEdit.testkit';
 import { RELAIS_COUVERT, relaisCouvert } from '../../../scenes/fixtures/volumes.testkit';
 import { ornementsDuBati } from './ornements';
 import { piecesDeToitDeLaScene } from '../piecesDeToit';
+
+/** Les nappes de corps de `scene` (`resolveNappes`). */
+const nappesDeCorps = (scene: Scene): NappeDeCorps[] => [...resolveNappes(scene, CAT).values()].filter((n): n is NappeDeCorps => 'mass' in n);
 import { catalogueDeTest } from '../../../data/schemas/catalogue/catalogueDeTest.testkit';
 import { decorBoiteDeTest, LIVRE_DE_SCENE, terrainDeTest } from '../sceneCatalogue.testkit';
 
@@ -1249,7 +1266,7 @@ describe('groupe de nappe — un champ de hauteur sur le domaine UNION (#1186)',
     }];
     return scene;
   };
-  const nappeOf = (scene: Scene, massId: string) => resolveNappes(scene, CAT).get(nappeKey('corps', massId))!;
+  const nappeOf = (scene: Scene, massId: string) => nappeDeCorps(resolveNappes(scene, CAT), nappeKey('corps', massId));
   /** Coins d'arête PARTAGÉS par deux masses voisines (le JOINT), avec la masse de chaque côté. */
   const jointCorners = (scene: Scene): { a: string; b: string; v: { x: number; y: number } }[] => {
     const owner = new Map<string, string>();
@@ -1395,7 +1412,7 @@ describe('nappes DÉRIVÉES — trois masses d’étage, trois pentes, UN champ 
 
   const scene = plan();
   const masses = () => effectiveArchitecture(scene, CAT).find((b) => b.id === 'corps')!.masses.filter((m) => m.z === 1);
-  const nappeOf = (massId: string) => resolveNappes(scene, CAT).get(nappeKey('corps', massId))!;
+  const nappeOf = (massId: string) => nappeDeCorps(resolveNappes(scene, CAT), nappeKey('corps', massId));
 
   it('la fixture EXERCE le cas : trois masses DÉRIVÉES à l’étage, à trois pentes distinctes', () => {
     const trois = masses();
@@ -1492,7 +1509,7 @@ describe('nappes DÉRIVÉES — trois masses d’étage, trois pentes, UN champ 
   const enveloppeDe = (sc: Scene) => {
     const m = effectiveArchitecture(sc, CAT).find((b) => b.id === 'corps')!.masses.find((x) => x.z === 1 && x.profile === 'gable')!;
     const cle = nappeKey('corps', m.id);
-    const { cells, field } = resolveNappes(sc, CAT).get(cle)!;
+    const { cells, field } = nappeDeCorps(resolveNappes(sc, CAT), cle);
     return { cells, field, pans: pansDesNappes(sc, CAT).get(cle)!, faites: piecesDeToitDeLaScene(sc, CAT).filter((f) => f.nappe === cle && f.piece === 'faitiere') };
   };
   const ENVELOPPES = [
@@ -1566,7 +1583,7 @@ describe('groupe de nappes — étanchéité de la couverture (#4471)', () => {
   type P = { x: number; y: number; h: number };
   /** Arêtes intérieures au domaine portées par UNE seule face, et arêtes portées par plus de deux. */
   const fuites = (scene: Scene, bodyId: string, groupId: string) => {
-    const nappes = [...resolveNappes(scene, CAT).values()].filter((n) => n.bodyId === bodyId && n.groupId === groupId);
+    const nappes = nappesDeCorps(scene).filter((n) => n.bodyId === bodyId && n.groupId === groupId);
     const domaine = new Set(nappes.flatMap((n) => [...n.cells]));
     const ids = new Set(nappes.map((n) => n.mass.id));
     const polys: P[][] = buildRoofs(scene, undefined, CAT).filter((el) => el.bodyId === bodyId && ids.has(el.sectionId!))
@@ -1607,7 +1624,7 @@ describe('groupe de nappes — étanchéité de la couverture (#4471)', () => {
     };
   };
   const groupeDe = (scene: Scene, bodyId: string) => {
-    const g = [...resolveNappes(scene, CAT).values()].find((n) => n.bodyId === bodyId && n.groupId.includes('+'));
+    const g = nappesDeCorps(scene).find((n) => n.bodyId === bodyId && n.groupId.includes('+'));
     expect(g, 'la fixture ne groupe aucune nappe : rien à recoudre').toBeTruthy();
     return g!.groupId;
   };
@@ -1661,15 +1678,15 @@ describe('groupe de nappes — étanchéité de la couverture (#4471)', () => {
   });
 
   it('le relais EXERCE le demi-pas : le groupe de son étage pave au demi-pas', () => {
-    const groupe = [...resolveNappes(relaisCouvert(CAT), CAT).values()].filter((n) => n.groupId === groupeDe(relaisCouvert(CAT), RELAIS_COUVERT.corps));
+    const groupe = nappesDeCorps(relaisCouvert(CAT)).filter((n) => n.groupId === groupeDe(relaisCouvert(CAT), RELAIS_COUVERT.corps));
     expect(groupe.length).toBeGreaterThan(1);
     expect(groupe.every((n) => n.field.demiPas)).toBe(true);
   });
 
   it('le bout de faîtage qui bute contre une voisine plus basse se ferme par un pignon ÉMERGENT limité à la marche', () => {
     const sc = aileDEtage();
-    const aile = [...resolveNappes(sc, CAT).values()].find((n) => n.bodyId === 'corps' && n.mass.profile === 'gable')!;
-    const corps = [...resolveNappes(sc, CAT).values()].find((n) => n.bodyId === 'corps' && n.mass.profile === 'hip')!;
+    const aile = nappesDeCorps(sc).find((n) => n.bodyId === 'corps' && n.mass.profile === 'gable')!;
+    const corps = nappesDeCorps(sc).find((n) => n.bodyId === 'corps' && n.mass.profile === 'hip')!;
     const ys = [...aile.cells].map((k) => Number(k.split(',')[1]));
     const joint = Math.min(...ys); // le bout NORD de l'aile, contre le corps
     const emergent = buildRoofs(sc, undefined, CAT).find((el) => el.sectionId === aile.mass.id && el.panId?.startsWith('pignon-')
@@ -1686,7 +1703,7 @@ describe('groupe de nappes — étanchéité de la couverture (#4471)', () => {
 
   it('deux `gable` de même faîtage lisent un champ `gable` : un seul grand pignon par bout, à la pente de leurs masses', () => {
     const sc = deuxTravees();
-    const nappes = [...resolveNappes(sc, CAT).values()];
+    const nappes = nappesDeCorps(sc);
     expect(new Set(nappes.map((n) => n.groupId)).size).toBe(1);
     expect(nappes.map((n) => [n.field.shape.profile, n.field.shape.ridge, !!n.field.propre])).toEqual([['gable', 'x', false], ['gable', 'x', false]]);
     // L'union posée SEULE en une masse : la toiture que les deux travées doivent former ensemble.
@@ -1699,7 +1716,7 @@ describe('groupe de nappes — étanchéité de la couverture (#4471)', () => {
 
   it('une masse en enveloppe porte SA forme : faîtage et pente de ses éléments, cap de son ornement de faîte', () => {
     const sc = tAuthore();
-    const corps = resolveNappes(sc, CAT).get(nappeKey('corps', 'corps'))!;
+    const corps = nappeDeCorps(resolveNappes(sc, CAT), nappeKey('corps', 'corps'));
     expect(corps.field.shape.profile).toBe('hip'); // faîtages croisés : le champ commun est une croupe
     expect(corps.field.propre).toBeTruthy();
     const els = buildRoofs(sc, undefined, CAT).filter((el) => el.sectionId === 'corps');
@@ -1733,7 +1750,7 @@ describe('toits mitoyens de deux bâtiments (MyEdO/game#6515)', () => {
 
   it('le pignon du toit le plus haut ferme la marche au-dessus du toit voisin, rien de plus', () => {
     const sc = mitoyens();
-    const [haut, bas] = ['haut', 'bas'].map((id) => [...resolveNappes(sc, CAT).values()].find((n) => n.bodyId === id)!);
+    const [haut, bas] = ['haut', 'bas'].map((id) => nappesDeCorps(sc).find((n) => n.bodyId === id)!);
     const pignons = buildRoofs(sc, undefined, CAT).filter((el) => el.bodyId === 'haut' && el.panId?.startsWith('pignon-')
       && el.faces[0].poly.every((p) => Math.abs(p.x - MUR) < 1e-9));
     expect(pignons, 'aucun pignon sur le mur mitoyen').toHaveLength(1);
@@ -1756,5 +1773,121 @@ describe('toits mitoyens de deux bâtiments (MyEdO/game#6515)', () => {
     const avantToits = avantToitsDe(mitoyens(2));
     expect(Math.max(...avantToits.filter((a) => a.corps === 'haut').flatMap((a) => a.xs))).toBeGreaterThan(MUR + 1e-9);
     expect(Math.min(...avantToits.filter((a) => a.corps === 'bas').flatMap((a) => a.xs))).toBeGreaterThanOrEqual(MUR - 1e-9);
+  });
+});
+
+// Les NAPPES D'EMPRISE (`Scene.emprises`) : une nappe par emprise dans `resolveNappes`, au faîte de son emprise résolue
+// (`empriseResolue`), pavée en deux versants coupés à la ligne de faîtage, servie par `pansDesNappes` et `buildRoofs`.
+describe('nappes d’emprise', () => {
+  /** Une scène de 40 × 40 cases portant l'emprise `id` de contour `contour`, de deux niveaux à 45°, de faîte `ridgeDeg`. */
+  const ville = (contour: readonly { x: number; y: number }[], ridgeDeg: number, champs: Partial<Emprise> = {}) =>
+    setSceneEmprises(emptyScene('ville', 40, 40, CAT), [{ id: 'maison-a', style: { id: 'maison' }, graine: 7, contour: [...contour], levels: 2, pitchDeg: 45, ridgeDeg, ...champs }]);
+  const CLE = nappeKey('emprise/maison-a', 'toit');
+  const nappeDe = (sc: Scene) => resolveNappes(sc, CAT).get(CLE) as NappeDEmprise;
+  /** La distance signée (cases, repère des cases centrées) du point `p` à la droite du faîte d'angle `deg` par (`cx`, `cy`). */
+  const auFaite = (p: { x: number; y: number }, cx: number, cy: number, deg: number) =>
+    (p.y - cy) * Math.cos((deg * Math.PI) / 180) - (p.x - cx) * Math.sin((deg * Math.PI) / 180);
+
+  it('porte une nappe par emprise : ses cases couvertes, la couverture de son type, l’égout en haut de son dernier étage, le faîte au milieu de sa portée', () => {
+    const sc = ville(rectangle(20, 20, 8, 4, 0), 0);
+    const nappe = nappeDe(sc);
+    const { etages, faite } = empriseResolue(sc, sc.emprises![0], CAT);
+    const dernier = etages[etages.length - 1];
+    expect(nappe.empriseId).toBe('maison-a');
+    expect(nappe.couverture).toBe('tuile');
+    expect([...nappe.cells].sort()).toEqual(casesCouvertes(sc).get('maison-a')!.map((c) => `${c.x},${c.y}`).sort());
+    expect(nappe.shape.eaveHeightM).toBeCloseTo(dernier.piedM + dernier.hauteurM, 9);
+    const pente = sceneMetresPerTile(sc) * Math.tan(Math.PI / 4);
+    // Le champ se lit au repère des coins de case : la case (x, y) centrée sur le point (x, y) y est en (x + 0,5, y + 0,5).
+    expect(fieldHeightAt(nappe.field, { x: 20.5, y: 20.5 })).toBeCloseTo(nappe.shape.eaveHeightM + pente * faite.demiPortee, 9);
+    expect(fieldHeightAt(nappe.field, { x: 16.5, y: 18.5 })).toBeCloseTo(nappe.shape.eaveHeightM, 9);
+    expect(fieldHeightAt(nappe.field, { x: 20.5, y: 17.5 }), 'au-delà de l’égout, la nappe ne descend pas sous lui').toBeCloseTo(nappe.shape.eaveHeightM, 9);
+  });
+
+  for (const deg of [0, 30, 90])
+    it(`pave un faîte à ${deg}° en deux versants coupés à la ligne de faîtage, chaque sommet levé par le champ`, () => {
+      const sc = ville(rectangle(20, 20, 8, 4, deg), deg);
+      const nappe = nappeDe(sc);
+      const pentes = pansDesNappes(sc, CAT).get(CLE)!;
+      expect(pentes).toHaveLength(2);
+      const cotes = pentes.map((pan) => {
+        for (const p of pan.face.poly) expect(p.h, `${pan.id} (${p.x}, ${p.y})`).toBeCloseTo(fieldHeightAt(nappe.field, { x: p.x + 0.5, y: p.y + 0.5 }), 9);
+        const ds = pan.face.poly.map((p) => auFaite(p, 20, 20, deg));
+        expect(Math.min(...ds) >= -1e-9 || Math.max(...ds) <= 1e-9, `${pan.id} reste d’un côté du faîte`).toBe(true);
+        return Math.sign(ds.reduce((a, b) => a + b, 0));
+      });
+      expect(new Set(cotes)).toEqual(new Set([1, -1]));
+      const aire = (poly: readonly GP[]) => Math.abs(poly.reduce((s, p, i) => s + p.x * poly[(i + 1) % poly.length].y - poly[(i + 1) % poly.length].x * p.y, 0)) / 2;
+      expect(pentes.reduce((s, pan) => s + aire(pan.face.poly), 0), 'les deux versants pavent tout le contour').toBeCloseTo(8 * 4, 9);
+    });
+
+  it('sert ses pans, ses deux pignons à l’apparence de son dernier étage et ses avant-toits, sous la clé de sa nappe', () => {
+    const sc = ville(rectangle(20, 20, 8, 4, 0), 0);
+    const nappe = nappeDe(sc);
+    const elements = buildRoofs(sc, undefined, CAT).filter((el) => el.bodyId === 'emprise/maison-a');
+    expect(new Set(elements.map((el) => nappeKey(el.bodyId!, el.sectionId!)))).toEqual(new Set([CLE]));
+    const pignons = elements.filter((el) => el.panId!.startsWith('pignon-'));
+    const { etages } = empriseResolue(sc, sc.emprises![0], CAT);
+    expect(pignons.map((el) => el.faces[0].material)).toEqual([0, 1].map(() => ({ domain: 'structure', id: etages[etages.length - 1].apparence, part: 'face' })));
+    for (const el of pignons) expect(Math.max(...el.faces[0].poly.map((p) => p.h))).toBeCloseTo(fieldHeightAt(nappe.field, { x: 20.5, y: 20.5 }), 9);
+    const soffites = elements.flatMap((el) => el.faces).filter((f) => f.material.part === 'soffite');
+    expect(soffites, 'deux égouts, et deux rives coupées au faîtage à chaque pignon').toHaveLength(6);
+  });
+
+  /** Les soffites de l'emprise `maison-a` de `sc` (`buildRoofs`). */
+  const soffitesDe = (sc: Scene) => buildRoofs(sc, undefined, CAT).filter((el) => el.bodyId === 'emprise/maison-a')
+    .flatMap((el) => el.faces).filter((f) => f.material.part === 'soffite');
+
+  it('ne pose aucun soffite contre un côté mitoyen, ni ne prolonge vers lui ceux de ses voisins', () => {
+    // Côtés du rectangle : 0 au nord (y = 18), 1 à l'est (x = 24), 2 au sud (y = 22), 3 à l'ouest (x = 16).
+    const soffites = soffitesDe(ville(rectangle(20, 20, 8, 4, 0), 0, { pansOuverts: [0, 1, 2] }));
+    const xs = soffites.flatMap((f) => f.poly.map((p) => p.x));
+    expect(soffites, 'deux égouts, et la rive est coupée au faîtage').toHaveLength(4);
+    expect(Math.min(...xs), 'rien à l’ouest du côté mitoyen').toBeGreaterThanOrEqual(16 - 1e-9);
+    expect(Math.max(...xs), 'prolongés à l’angle saillant').toBeGreaterThan(24 + 1e-9);
+  });
+
+  it('arrête à l’onglet les soffites d’un angle rentrant : leurs bords extérieurs s’y rejoignent sur la bissectrice', () => {
+    const coin = { x: 14, y: 14 };
+    const contour = [[10, 10], [20, 10], [20, 14], [14, 14], [14, 20], [10, 20]].map(([x, y]) => ({ x, y }));
+    const sc = ville(contour, 0);
+    const e = (roofMaterial(nappeDe(sc).couverture, CAT).eaveOverhangM ?? 0) / sceneMetresPerTile(sc);
+    const auCoin = soffitesDe(sc).filter((f) => f.poly.some((p) => Math.hypot(p.x - coin.x, p.y - coin.y) < 1e-9));
+    expect(auCoin, 'un soffite de chacun des deux côtés du coin').toHaveLength(2);
+    const exterieurs = auCoin.map((f) => f.poly.filter((p) => Math.hypot(p.x - coin.x, p.y - coin.y) > 1e-9)
+      .reduce((m, p) => (Math.hypot(p.x - coin.x, p.y - coin.y) < Math.hypot(m.x - coin.x, m.y - coin.y) ? p : m)));
+    expect(e).toBeGreaterThan(0);
+    for (const p of exterieurs) {
+      expect(p.x - coin.x, 'sur la bissectrice, vers le dehors').toBeCloseTo(e, 9);
+      expect(p.y - coin.y, 'sur la bissectrice, vers le dehors').toBeCloseTo(e, 9);
+    }
+  });
+
+  it('pose ses faîtières sur un faîte aligné, aucune sur un faîte oblique, sans exception', () => {
+    for (const [deg, attendu] of [[0, true], [90, true], [30, false]] as const) {
+      const sc = ville(rectangle(20, 20, 8, 4, deg), deg);
+      const faitieres = piecesDeToitDeLaScene(sc, CAT).filter((p) => p.nappe === CLE && p.piece === 'faitiere');
+      expect(faitieres.length > 0, `${deg}°`).toBe(attendu);
+    }
+  });
+
+  it('porte la faîtière d’un tronçon de faîte qui ne traverse aucune case couverte sur la case couverte la plus proche de son milieu', () => {
+    const contour = [[34.395, 1.265], [34.395, 3.205], [33.755, 3.845], [32.055, 3.745], [28.655, 2.545], [27.115, 3.745], [26.715, 2.015], [27.355, 2.365], [28.855, 1.265]]
+      .map(([x, y]) => ({ x: x - 10, y: y + 15 }));
+    const sc = ville(contour, 0);
+    const couvertes = casesCouvertes(sc).get('maison-a')!;
+    const faitieres = piecesDeToitDeLaScene(sc, CAT).filter((p) => p.nappe === CLE && p.piece === 'faitiere')
+      .map((p) => ({ p, de: p.milieu.x - Math.abs(p.sens.x) / 2, a: p.milieu.x + Math.abs(p.sens.x) / 2 }));
+    // Le faîte à 0° court en `y` = `milieu.y` : il traverse la case (x, y) qui le borde sur plus qu'un coin.
+    const traverse = (c: { x: number; y: number }, { p, de, a }: (typeof faitieres)[number]) =>
+      Math.abs(p.milieu.y - c.y) < 0.5 && Math.min(a, c.x + 0.5) - Math.max(de, c.x - 0.5) > 1e-9;
+    const sansCase = faitieres.filter((f) => !couvertes.some((c) => traverse(c, f)));
+    expect(sansCase.length, 'des tronçons de faîte au-dessus de cases qu’elle ne couvre pas').toBeGreaterThan(0);
+    for (const { p } of sansCase) {
+      const d2 = (c: { x: number; y: number }) => (c.x - p.milieu.x) ** 2 + (c.y - p.milieu.y) ** 2;
+      expect(p.cases, p.cle).toHaveLength(1);
+      expect(d2(p.cases[0]), p.cle).toBe(Math.min(...couvertes.map(d2)));
+    }
+    for (const { p } of faitieres) for (const c of p.cases) expect(couvertes.some((k) => k.x === c.x && k.y === c.y), p.cle).toBe(true);
   });
 });

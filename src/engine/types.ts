@@ -17,7 +17,7 @@ import type { CodexTarget, ModProvenance, RangeeDe } from './ruleRefs';
 import type { WallSide as WallSideCanon } from '../data/schemas/grammaire/arete';
 import type { ArmourBypass, SujetDuJet } from '../data/schemas/grammaire/mecanique';
 import type { Id, RefDesignee } from '../data/schemas/grammaire/ref';
-import type { CibleEtendue, ModeDeTouche, NatureDeMention } from '../data/schemas/grammaire/valeurs';
+import type { CibleEtendue, ModeDeTouche, NatureDeMention, PreparationId } from '../data/schemas/grammaire/valeurs';
 import type { GenreDeDeuxJets } from './combatFeatures/types';
 import type { DotationDeMention } from '../data/schemas/grammaire/reference';
 import type { StagePosting } from './activities';
@@ -728,6 +728,8 @@ export interface EffectSource {
   kind: EffectSourceKind;
   /** id STABLE de l'entité source, tel qu'il vit dans son catalogue (`src/data/*.json`). */
   id: string;
+  /** La préparation de l'objet qui l'a produit, absente pour son usage par défaut (`UsageDeConsommable`). MSRC 04 l.77-93 */
+  preparation?: PreparationId;
 }
 
 /**
@@ -887,9 +889,9 @@ export interface ActiveEffect {
    *  Lus par `skillDRBonus`/`charDRBonusOf` (engine/ops) sur un Test RÉUSSI, sauf `testBrut`
    *  (`drDesTestsBruts`, quelle que soit l'issue). CRB 038 l.159 */
   drBonus?: ({ skill?: RefDesignee; domaine?: string; bonus: number } | { characteristic: CharKey; bonus: number; testBrut?: true })[];
-  /** Aucun point de Chance aux Tests de cette Caractéristique, sa Compétence comprise (op `chanceInterdite`). Lu par
-   *  `chanceInterdite` (engine/skills) à la dépense de Chance de la porte des jets. CRB 047 l.77 */
-  chanceInterdite?: CharKey;
+  /** Aucun point de Chance (`toute`), ou aucun aux Tests de cette Caractéristique, sa Compétence comprise (op
+   *  `chanceInterdite`). Lu par `chanceInterdite` (engine/skills). Lustria 83 l.126 ; CRB 047 l.77 */
+  chanceInterdite?: CharKey | 'toute';
   /** La première Maladresse du porteur est ignorée, et l'effet consommé (op `maladresseIgnoree`). Consommé à la
    *  Maladresse d'arme et à l'Incantation imparfaite mineure (`maladresseIgnoree`, noyau/combatFlow). CRB 047 l.21 */
   maladresseIgnoree?: true;
@@ -1813,6 +1815,8 @@ export interface Combatant {
   infectionsDePlaie?: number;
   /** CRB 038 l.13. Blessures encore dues à chaque clôture dont le Test de récupération attend sa résolution. */
   recuperationsEnAttente?: { jour: number; manque: number }[];
+  /** Blessures relevées à chaque défaillance d'Exposition, par genre ; se lit borné (`blessuresDExposition`). MSRC 04 l.213 */
+  blessuresDExposition?: Partial<Record<import('./exposure').ExposureKind, number>>;
   /** Maladies et infections en cours (LDB 20) — incubation/durée décomptées au repos ; symptômes =
    *  donnée (`symptoms.json`) lus par `diseasePassiveOps` (fièvre…) / `rest.ts` (Malaise→Exténué, Blessé). */
   diseases?: import('./disease').Disease[];
@@ -1828,7 +1832,7 @@ export interface Combatant {
   thirst?: import('./provisions').ThirstState;
   /** Compte de la semaine du train de vie (règle `conserver-les-apparences`). Absent = aucun compte ouvert. LDB 08 l.93-101 */
   trainDeVie?: import('./trainDeVie').TrainDeVie;
-  /** Maladies guéries qui déclarent ce qui suit leur guérison (`apresGuerison`) : immunité, ou Test une fois par jour
+  /** Maladies dont le porteur est guéri ou accoutumé, et qui déclarent ce qui suit (`apresGuerison`) : immunité, ou Test une fois par jour
    *  avec Avantage. LDB 20 l.127-129 ; CRB 039 l.27-29 */
   maladiesSurvecues?: string[];
   /** Maladies dont le porteur est protégé un jour donné (`jour` = `dayIndex`) : toute exposition de ce jour est sans
@@ -2067,7 +2071,7 @@ export function modificateurDeDifficulte(id: Difficulty, coeur: Coeur): number {
 }
 
 /** VOCABULAIRE FERMÉ des étapes qui se jettent en bande par la machinerie de nuit (`nightBands`, #1117) — la cascade
- *  de NUIT et les routes qui empruntent sa bande d'Exposition (mer, Étape) ; les 26 `kind` réellement émis : 15 par les Tests d'entretien DIFFÉRÉS (`UpkeepDeferTest`, dont le tirage `localisation-de-maladie` et l'entretien des bêtes `animal-neglige` et
+ *  de NUIT et les routes qui empruntent sa bande d'Exposition (mer, Étape) ; les 27 `kind` réellement émis : 16 par les Tests d'entretien DIFFÉRÉS (`UpkeepDeferTest`, dont le tirage `localisation-de-maladie` et l'entretien des bêtes `animal-neglige` et
  *  `soin-des-animaux`, `upkeep.ts`), 7 construits par le flux de nuit (l'abri de fortune, Test de groupe, n'en est pas :
  *  LDB 12 l.187-200),
  *  2 par le camp d'une compagnie au monde (`campement`, `campement-resistance`, `upkeep.ts`), 1 par l'entretien de MER (`merExposition` — MÊME règle d'Exposition, AUTRE route, donc autre kind :
@@ -2079,7 +2083,7 @@ export const NIGHT_TEST_KINDS = [
   'faim', 'soif', 'recuperation', 'cauchemar', 'exposition-nocturne', 'merExposition', 'exposition-delestage',
   'plaie-ouverte', 'infection-plaie',
   'marche-forcee', 'convalescence-fracture', 'maladie-test-quotidien', 'maladie-perte-localisee', 'localisation-de-maladie', 'maladie-persistance',
-  'maladie-fin-de-duree', 'maladie-fin-de-symptome', 'protection-du-soignant', 'contagion', 'dessoulage', 'campement', 'campement-resistance', 'animal-neglige', 'soin-des-animaux',
+  'maladie-fin-de-duree', 'maladie-epreuve-tiree', 'maladie-fin-de-symptome', 'protection-du-soignant', 'contagion', 'dessoulage', 'campement', 'campement-resistance', 'animal-neglige', 'soin-des-animaux',
   'etapeExposition',
 ] as const;
 /** `kind` d'une étape qui se jette en bande de nuit — union FERMÉE dérivée de `NIGHT_TEST_KINDS`. */
@@ -2094,8 +2098,8 @@ export function isNightTestKind(k: string): k is NightTestKind {
 export type Amateur = 'amateurDArt' | 'amateurDeTheatre';
 
 /** CONTEXTE de Test que vise une source d'inversion (LDB 12 l.42) : `psych` ADE II 09 l.33, LDB 21 l.9 ;
- *  `perilDesEaux` LDB 10 l.966 ; `bandages` LDB 10 l.899 ; amateurs ACE 12 l.60-62. */
-export type ContexteDeTest = 'psych' | 'perilDesEaux' | 'bandages' | Amateur;
+ *  `perilDesEaux` LDB 10 l.966 ; `bandages` LDB 10 l.899 ; `course`, `saut` CRB 021 l.612 ; amateurs ACE 12 l.60-62. */
+export type ContexteDeTest = 'psych' | 'perilDesEaux' | 'bandages' | 'course' | 'saut' | Amateur;
 
 /** Le Test que lisent l'inversion et l'Avantage d'un jet : Compétence (`skill` absent = Test de Caractéristique
  *  `characteristic`, ou jeton « tout Test »), Caractéristique et contexte. `horsAventure` : Test joué entre deux

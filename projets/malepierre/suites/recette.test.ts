@@ -19,7 +19,7 @@ import { toBrass } from '../../../src/engine/money';
 import { testValue } from '../../../src/engine/skills';
 import { infectionsActives } from '../../../src/engine/disease';
 import { brouillonLeve, leverLaBande, leverLaBandeAdverse, ouvrir, ouvrirLInterlude, recharger, renvoyerLaBandeAdverse, sauver } from '../partie';
-import { FOUILLES, RANGEES, poserLaTableDesSites } from '../../../src/noyau/sites.testkit';
+import { FOUILLES, RANGEES, TABLE_DES_RUINES, poserLaTableDesSites } from '../../../src/noyau/sites.testkit';
 import { sousLaCadence } from '../../../src/hote/cadence.testkit';
 import { composerLeJeu } from '../../../src/hote/catalogue';
 import { ESPECE_DU_LIVRE, LIVRE_D_UNE_ESPECE } from '../../../src/hote/catalogue.testkit';
@@ -72,9 +72,9 @@ interface ApresLaBataille {
 
 /** Les cas de l'après-bataille. */
 const APRES_LA_BATAILLE: readonly ApresLaBataille[] = [
-  { graine: 43, chefTombe: true, pxDuSolde: [65, 32, 32, 32, 32], destinDepense: true, sequelle: false },
+  { graine: 135, chefTombe: false, pxDuSolde: [50, 25, 25, 25, 25], destinDepense: false, sequelle: false },
   { graine: 5, chefTombe: true, pxDuSolde: [65, 32, 32, 32, 32], destinDepense: true, sequelle: true },
-  { graine: 14, chefTombe: false, pxDuSolde: [50, 25, 25, 25, 25], destinDepense: false, sequelle: false },
+  { graine: 8, chefTombe: false, pxDuSolde: [50, 0, 25, 25, 25], destinDepense: true, sequelle: true },
 ];
 /** Les effectifs des deux bandes de l'après-bataille. */
 const EFFECTIFS_DE_L_APRES_BATAILLE = [5, 4] as const;
@@ -225,7 +225,7 @@ describe('recette du projet malepierre', () => {
     for (let i = 0; i < 3; i++) {
       expect(o.partie.envoyer({ type: 'recruterLeHeros', args: [{ brouillon: brouillonLeve(o, brouillonDeLaPartie(13, i)) }] }).issue, `recrue ${i}`).toBe('appliquee');
     }
-    expect(o.partie.envoyer({ type: 'entrerAuSite', args: [] }).issue).toBe('appliquee');
+    expect(o.partie.envoyer({ type: 'entrerAuSite', args: [undefined, 0, false, TABLE_DES_RUINES] }).issue).toBe('appliquee');
     const etape = o.partie.etat().pendingCascade!.participants[0];
     expect(o.partie.envoyer({ type: 'jetLancer', args: ['cascadeTirage', etape.id] }).issue).toBe('appliquee');
     expect(o.partie.envoyer({ type: 'jetValider', args: ['cascade'] }).issue).toBe('appliquee');

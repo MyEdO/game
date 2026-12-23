@@ -17,7 +17,7 @@ import { creditBourse } from './bourseFlow';
 import { persistCarriersCargo } from './carriers';
 import type { Get, Set } from './flowTypes';
 import type { Combatant } from '../engine/types';
-import type { EntreeDuJournal, RefusDuCanal } from '../engine/journal';
+import type { EntreeDuJournal, RaisonDuRefus } from '../engine/journal';
 import type { PortProfile } from '../engine/seaVoyage';
 
 /** Achète `enc` de l'offre `offre` sur le porteur `porteur` au marché `fenetre`, chaque choix joué par `jouer` (défaut :
@@ -25,7 +25,7 @@ import type { PortProfile } from '../engine/seaVoyage';
 export function acheterAuMarche(
   get: () => Jeu, fenetre: FenetreDuMarche, porteur: string, offre: string, enc: number,
   jouer: (args: ArgumentsDuChoix) => void = (args) => get().fenetreChoisir(...args),
-): RefusDuCanal | null {
+): RaisonDuRefus | null {
   const choix: ArgumentsDuChoix[] = [[fenetre, 'offre', offre], [fenetre, 'porteur', porteur], [fenetre, 'encombrement', enc], [fenetre, 'acheter', true]];
   for (const args of choix) {
     const refus = refusDuChoix(get(), args[0], args[1], args[2]);

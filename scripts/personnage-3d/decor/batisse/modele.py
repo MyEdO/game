@@ -13,7 +13,7 @@ from mathutils import Vector
 
 import geometrie
 from geometrie import (ANGLES, AXES, BRAISES, COTES, CYLINDRE, HAUT, MAT, FRONT, POTEAU, X, Y, appareil, autour,
-                       cap, chaine, charbons, cheville, clou, coque, decoupee, normales, partage, pave, planche,
+                       cap, chaine, charbons, cheville, claveau, clou, coque, decoupee, normales, partage, pave, planche,
                        profile, profilee, rampant, rond, tourne, tournee)
 from gabarit import NOEUD_EMISSIF
 from maille import poutre
@@ -32,20 +32,6 @@ def pan(m, milieu, dehors, u, du, dv, queue, assises, pierres, ecart, K, a):
         geometrie.assise(m, milieu + v * (haut * (k + 0.5) - dv), dehors, u, (-du, du), pierres, ecart, haut / 2, queue,
                          K, a)
     return haut / 2 * K["parement"][1]
-
-
-def claveau(m, centre, bornes, angles, demi, K, a):
-    """Un claveau d'un arc du plan de x et z autour de `centre`, entre les deux `angles` (radians, de +x vers le
-    haut), de demi-épaisseur `demi` le long de y, d'après `K` (une taille de `donnees.py`, en fractions de `demi`) :
-    `bornes(angle)` rend ses rayons d'intrados et d'extrados ; son contour passe par le milieu de ses angles."""
-    joint = demi * K["joint"]
-    t0, t1 = sorted(angles)
-    ecart = joint / bornes((t0 + t1) / 2)[0]
-    rangs = [(autour(X, HAUT, t), bornes(t)) for t in (t0 + ecart, (t0 + t1) / 2, t1 - ecart)]
-    contour = [centre + rayon * (dedans + joint) for rayon, (dedans, _) in rangs]
-    contour += [centre + rayon * (dehors - joint) for rayon, (_, dehors) in reversed(rangs)]
-    face = demi - demi * a.uniform(*K["parement"])
-    decoupee(m, contour, Y, (-face, face), demi * K["arete"], "pierre")
 
 
 def brins(m, pied, du, dv, epais, B, a):

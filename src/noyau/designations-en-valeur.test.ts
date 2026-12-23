@@ -3,7 +3,6 @@ import { catalogueDeTest, REGLES_DES_FLUX, type LivreDeTest } from '../data/sche
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { nomDe } from '../engine/nom';
 import { ciblePsy, identiteDeCiblage } from '../engine/psych/ciblage';
-import { t } from '../i18n';
 import { ouvrirLeBanc } from './banc.testkit';
 import { refusDuChoixNomme, reglageDuChoixDeFenetre, semaineAReprendre } from './choixDeFenetre';
 import { DESIGNATIONS } from './designations';
@@ -135,13 +134,13 @@ it('désigne chaque site et ses fouilles dans le catalogue de la partie', () => 
   const idFouille = 'restes-d-expedition';
   const etatDesSites = (site: string, fouille: string) => ({
     catalogue: catalogueDeTest({
-      'sites.json': {
+      'sites.json': [{
         id: 'table-temoin', type: 'sites', label: 'Sites témoins', die: { n: 1, sides: 10 },
         entries: [
           { id: idSite, label: site, min: 1, max: 5, fouilles: [idFouille] },
           { id: 'autre-site', label: 'Autre site', min: 6, max: 10, fouilles: [idFouille] },
         ],
-      },
+      }],
       'activities.json': [
         { id: idFouille, label: fouille, type: 'activities', icon: 'interface/rechercher', contexts: [], source: { book: 'lustria', page: 208 } },
         { id: 'autre-activite', label: 'Autre activité', type: 'activities', icon: 'navigation/activite', contexts: [], source: { book: 'lustria', page: 208 } },
@@ -226,16 +225,16 @@ it('lit les scènes de la situation et les postes proposés dans le catalogue de
     expect(nomDePoste('scene-absente')).toBeNull();
 
     const scene = reglageDuChoixDeFenetre(partie, 'batailleDeMasse', 'scene');
-    const sansPoste = postesAttendus.length ? t('mbf.aucunPoste', { action: libelle }) : null;
+    const sansPoste = postesAttendus.length ? { motif: 'aucunPoste', action: libelle } : null;
     expect(scene.valeurs).toEqual([{ valeur: id, libelle, refus: sansPoste }]);
-    expect(refusDuChoixNomme(partie, 'batailleDeMasse', 'scene', id)).toBe(sansPoste);
+    expect(refusDuChoixNomme(partie, 'batailleDeMasse', 'scene', id)).toEqual(sansPoste);
 
     banc.setState({ massBattle });
     const get = () => ({ ...banc.getState(), catalogue: partie.catalogue });
     const poste = reglageDuChoixDeFenetre(get(), 'batailleDeMasse', 'ajouterAuPoste', heros.id);
     expect(poste.valeurs).toEqual(postesAttendus.map((valeur) => ({ valeur, libelle, refus: null })));
     const refus = refusDuChoixNomme(get(), 'batailleDeMasse', 'ajouterAuPoste', id, heros.id);
-    expect(refus).toBe(postesAttendus.length ? null : t('choix.refus.valeur'));
+    expect(refus).toEqual(postesAttendus.length ? null : { motif: 'choixFerme' });
     if (refus === null) choixDeLaBataille(get, banc.setState).batailleDeMasse.ajouterAuPoste(id, heros.id);
     expect(get().massBattle?.assignment[id]).toEqual(postesAttendus.length ? [heros.id] : undefined);
   }
@@ -285,12 +284,12 @@ it('compose et confirme l’activité locale de l’interlude sous le catalogue 
         interlude: { ...interludeCompose, perHero: { ...interludeCompose.perHero, [heros.id]: { ...st, left: 1 } } },
         pendingActivity: resultat,
       });
-      const refus = t('if.noActivityLeft', { name: nomDe(heros) });
-      expect(refusDeConfirmerLActivite(get(), resultat)).toBe(refus);
+      const refus = { motif: 'noActivityLeft', qui: nomDe(heros) };
+      expect(refusDeConfirmerLActivite(get(), resultat)).toEqual(refus);
       confirmer();
       expect(get().pendingActivity).toBeNull();
       expect(get().interlude?.perHero[heros.id]?.left).toBe(1);
-      expect(get().refus?.raison).toBe(refus);
+      expect(get().refus?.raison).toEqual(refus);
     }
     banc.setState({ interlude: interludeCompose, pendingActivity: resultat });
     confirmer();

@@ -13,7 +13,6 @@ import { appliquerLIntentionDUnSiege } from './intentionsDeSiege';
 import { fermetureDeLaSortie } from './sortieDeFenetre';
 import type { FenetreAValider } from './modalArbiter';
 import { groupeDeScenario } from '../scenes/test-scenarios/_heros';
-import { t } from '../i18n';
 
 const RECAP = { titre: 'C', px: 0, objectifs: [], tombes: [], lieux: [] };
 /** La fin de séance qu'ouvre le récap de chapitre avec lui (`armChapterRecap`). */
@@ -41,9 +40,9 @@ describe('fenetreValider', () => {
   it('une fenêtre qui ne se valide pas, ou qui n’est pas ouverte, se refuse et le dit', () => {
     const banc = ouvrirLeBanc();
     banc.getState().fenetreValider('cascade' as never);
-    expect(banc.getState().refus?.raison).toBe(t('validation.refus.inconnue'));
+    expect(banc.getState().refus?.raison).toEqual({ motif: 'fenetreSansValidation' });
     banc.getState().fenetreValider('finDeChapitre');
-    expect(banc.getState().refus?.raison).toBe(t('validation.refus.fermee'));
+    expect(banc.getState().refus?.raison).toEqual({ motif: 'fenetreFermee' });
     expect(intentAllowedFor({ ...banc.getState(), net: { ...banc.getState().net, mode: 'hote' } }, 0, 'fenetreValider', ['finDeChapitre']), 'fenêtre fermée : aucun siège').toBe(false);
   });
 

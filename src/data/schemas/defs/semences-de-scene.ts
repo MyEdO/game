@@ -11,8 +11,8 @@
  * `carte` non plus : c'est le libellé d'une carte du monde neuve (`emptyWorldMap`, `noyau/worldMap.ts`).
  * `profil` non plus : c'est le libellé d'un statbloc personnalisé neuf d'une fiche sans nom (`emptyStatblock`, `data/valeursNeuves.ts`).
  *
- * Les schémas des champs sont ceux de la SCÈNE, jamais des copies (`defs-scenes/scene.ts` :
- * `ambianceSchema`, `reliefDefaultsSchema`, `sceneRoofDefaultsSchema` — ce dernier borne déjà
+ * Les schémas des champs sont ceux de la SCÈNE, jamais des copies (`ambianceSchema`, `grammaire/valeurs.ts` ;
+ * `defs-scenes/scene.ts` : `reliefDefaultsSchema`, `sceneRoofDefaultsSchema` — ce dernier borne déjà
  * `pitchDeg` à `PENTE_TOIT_DEG`). La PLAGE de pente, elle, n'est PAS de la semence : elle borne le
  * PARSE de toutes les scènes déjà écrites, une plage éditable ferait refuser au chargement des
  * projets utilisateur aujourd'hui valides.
@@ -24,7 +24,8 @@
 import { z } from 'zod';
 import { document } from '../grammaire/document';
 import { idDe, ref } from '../grammaire/ref';
-import { ambianceSchema, reliefDefaultsSchema, sceneRoofDefaultsSchema } from '../defs-scenes/scene';
+import { ambianceSchema } from '../grammaire/valeurs';
+import { reliefDefaultsSchema, sceneRoofDefaultsSchema } from '../defs-scenes/scene';
 
 export const file = 'semences-de-scene.json';
 export const famille = 'config';

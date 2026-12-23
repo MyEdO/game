@@ -16,10 +16,11 @@ const GAINS = ['px', 'fortune', 'dotations', 'bonusDeCarriere'];
 /** La création : la race (le d100 et ce qu'il vaut gardé, la table des races à leur plage et les lignées de la choisie
  *  côte à côte ; la race au détail), sa variante, la carrière (le d100 et ses tirées, la classe et ses carrières côte à
  *  côte, ce qui ouvre le choix ; la carrière au détail), les Caractéristiques (la méthode, le tirage ou ce qu'il reste
- *  des Points, les Augmentations de carrière, Destin et Résilience ; le profil au détail), le signe astral, les
+ *  des Points, les Augmentations de carrière, l'importance d'un PNJ, Destin et Résilience ; le profil au détail), le signe astral, les
  *  Compétences, les Talents, les possessions, l'identité, la présentation. LDB 04 l.87-101 ; LDB 05 l.204-212, l.337-341 */
 export const CREATION: Parcours<PageDeCreation> = {
   zones: { etapes: 'creation.titre', corps: CORPS, pas: 'creation.gestes', porteur: 'groupe.gestes', groupe: 'groupe.heros' },
+  horsGroupe: 'creation.horsGroupe',
   groupe: { titre: 'La compagnie', vide: 'Ce héros en sera le premier.' },
   gains: GAINS,
   etapes: {
@@ -52,6 +53,7 @@ export const CREATION: Parcours<PageDeCreation> = {
         'rangee-1': { zone: CORPS, ids: ['methode'], piece: 'options', rubrique: 'Méthode', classe: 'lignes methodes' },
         'rangee-2': { zone: CORPS, ids: ['tirage', 'carac/'], piece: 'tirage', rubrique: 'Les dix 2d10', note: 'tirés' },
         'rangee-3': { zone: CORPS, ids: ['augmentation/'], piece: 'repartition', rubrique: 'Augmentations de carrière', filet: true },
+        bascules: { zone: CORPS, ids: ['important'], piece: 'bascules' },
         'rangee-4': { zone: CORPS, ids: ['destin', 'resilience'], piece: 'repartition', rubrique: 'Destin et Résilience', filet: true },
       },
       detail: { ruban: 'Profil', ids: ['carac/'], piece: 'profil' },

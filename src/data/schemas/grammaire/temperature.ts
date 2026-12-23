@@ -7,7 +7,7 @@
  */
 import { z } from 'zod';
 import { nommerChamps } from './meta';
-import { capaciteDObjetSchema, difficultySchema, enumNomme, sourceRefSchema } from './valeurs';
+import { capaciteDObjetSchema, difficultySchema, genreDExpositionSchema, sourceRefSchema } from './valeurs';
 import { ref } from './ref';
 import { mecaniqueDe, REGIMES_DES_HEROS_VISES } from './mecanique';
 import { structureDuDomaine } from './interne/domaine';
@@ -41,7 +41,7 @@ export const temperatureSchema = structureDuDomaine(nommerChamps(z.strictObject(
   label: z.string(),
   testEveryHours: z.number().min(1 / 60).optional(), // L’horloge avance à la minute. CRB 037 l.55
   difficulty: difficultySchema.optional(),
-  exposure: enumNomme({ chaleur: 'Chaleur', froid: 'Froid' }).optional(),
+  exposure: genreDExpositionSchema.optional(),
   litresParJour: z.number().optional(),
   equipement: equipementSchema.optional(),
   gatedByRule: ref('regleOptionnelle').optional(),

@@ -32,14 +32,14 @@ import { parserSousCatalogue } from '../data/schemas/catalogue/references';
 import { lireSave, snapshotSave } from './persistance/save';
 import { beteDeTest } from './monde/beteDeTest.testkit';
 import type { GameOp } from '../engine/ops';
-import { FOUILLES, OBJETS, RANGEES, poserLaTableDesSites, rangeesDeFixture } from './sites.testkit';
+import { FOUILLES, OBJETS, RANGEES, poserLaTableDesSites, poserLesRangees } from './sites.testkit';
 import { COMBAT_DE_ROUTE, CONQUERANTS, ENTREES, jeu, jouerLesOps, poserSous, sceneDu } from './tourDeCampagne.testkit';
 import type { ProfilDeCompagnie } from './profilsDeCompagnie';
 import { ordreDeLIA, type ReglageDuTour } from './tourDeCampagne';
 import type { WorldMap } from './worldMap';
 
 poserLaTableDesSites(true);
-poserLeDataset('citesTemples', (livre) => rangeesDeFixture(livre.map((r) => (r.id === RANGEES.profanee ? { ...r, fouilles: r.fouilles.filter((f: string) => f !== FOUILLES.defense) } : r))));
+poserLesRangees((livre) => livre.map((r) => (r.id === RANGEES.profanee ? { ...r, fouilles: r.fouilles.filter((f: string) => f !== FOUILLES.defense) } : r)));
 /** La poursuite de l'or s'arrête au territoire, la stèle se relève. Lustria 85 l.27, l.33, l.51 */
 poserLeDataset('activities', (livre) => livre.map((a) => {
   if ((a.id as string) === FOUILLES.poursuite) return { ...a, poursuite: { ...a.poursuite!, territoire: true } };

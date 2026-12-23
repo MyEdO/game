@@ -14,8 +14,11 @@ import {
   bonusDe,
   effectiveMaxWounds,
   peutTenter,
+  chancesDuJet,
+  cibleDuJetDeCombat,
   cibleDuTest,
-  probabiliteDeReussite,
+  type EtatDeJeu,
+  type TestDesigne,
   testValue,
   weaponSkillId,
   CHAR_KEYS,
@@ -51,9 +54,9 @@ import {
   type OffreDeCarac,
   type OffreDeTalent,
   type RefDesignee,
-  type Catalogue, type RefusDuCanal,
+  type Catalogue, type RaisonDuRefus,
 } from '../../../../src/noyau';
-import { articleDuCatalogue, maniement } from './equipement';
+import { articleDuCatalogue, maniement, type Maniement } from './equipement';
 
 export {
   equipementManquant,
@@ -89,7 +92,7 @@ export interface OffreDeCompetence extends OffreDAchat<VueDAvancement['skills'][
 }
 
 export interface Progression {
-  niveau: number; titre: string; exigence: Exigence | null; complet: boolean; suivant: { niveau: number; titre: string; cout: number; refus: RefusDuCanal | null } | null;
+  niveau: number; titre: string; exigence: Exigence | null; complet: boolean; suivant: { niveau: number; titre: string; cout: number; refus: RaisonDuRefus | null } | null;
   competencesDeCompletionValidees: number;
   talentDuNiveauAcquis: boolean;
   caracs: OffreDeCarac[]; competences: OffreDeCompetence[]; talents: OffreDeTalent[];
@@ -137,10 +140,13 @@ export type AchatDeCarriere = CibleDuPas | { genre: 'talent'; ref: { id: string;
  *  d'attaque d'une arme. */
 export interface EcartDeTest extends AvantApres { label: string; attaque: boolean; chances: AvantApres }
 
+/** La Compétence `id` est-elle celle d'un Test d'attaque ? */
+const estTestDAttaque = (id: string | undefined): boolean => id === weaponSkillId('melee') || id === weaponSkillId('distance');
+
 /** Les Compétences de combat (`COMPETENCES_DU_COMBAT`) hors Test d'attaque que `c` peut tenter (`peutTenter`) : les
  *  siennes, spécialisation comprise, ou la Compétence de base qu'il n'a pas apprise. */
 function competencesDeCombat(c: Combatant): { id: string; spec?: string }[] {
-  return [...COMPETENCES_DU_COMBAT].filter((id) => id !== weaponSkillId('melee') && id !== weaponSkillId('distance')).flatMap((id) => {
+  return [...COMPETENCES_DU_COMBAT].filter((id) => !estTestDAttaque(id)).flatMap((id) => {
     const siennes = c.skills.filter((s) => s.id === id).map((s) => ({ id, ...(s.spec ? { spec: s.spec } : {}) }));
     return siennes.length ? siennes : peutTenter(c, { skill: { id } }) ? [{ id }] : [];
   });
@@ -149,11 +155,12 @@ function competencesDeCombat(c: Combatant): { id: string; spec?: string }[] {
 /** Ce que `achat` change au héros `c` en combat après simulation de l'achat : le Test d'attaque de chaque arme
  *  `armes` du catalogue entre ses mains (`maniement`), puis celui de
  *  chaque Compétence de combat qu'il tente (`competencesDeCombat`, `testValue`) ou qu'il achète, avec leurs chances
- *  (`probabiliteDeReussite`) ; le Bonus de chaque Caractéristique (`bonusDe`) et les Blessures (`effectiveMaxWounds`).
+ *  (`chancesDuJet`, le héros placé seul dans l'état `etat`) ; le Bonus de chaque Caractéristique (`bonusDe`) et les Blessures (`effectiveMaxWounds`).
  *  `null` si le noyau refuse l'achat. */
 export function effetEnCombat(
-  c: Combatant, achat: AchatDeCarriere, armes: readonly string[], cat: Catalogue,
+  c: Combatant, achat: AchatDeCarriere, armes: readonly string[], etat: EtatDeJeu & { readonly catalogue: Catalogue },
 ): { tests: EcartDeTest[]; bonus: (AvantApres & { id: CharKey })[]; blessures: AvantApres } | null {
+  const cat = etat.catalogue;
   const devis = budgetDeDevis(c);
   const vue = buildAdvancementView(HORS_COMBAT, devis);
   const talent = achat.genre === 'talent' ? talentDeLaVue(vue, achat.ref) : null;
@@ -162,20 +169,20 @@ export function effetEnCombat(
     : simulerLePas(devis, vue, achat);
   if (!r || r.refus !== null) return null;
   const copie = r.heros;
-  const ecart = (label: string, attaque: boolean, avant: number, apres: number): EcartDeTest =>
+  const chances = (heros: Combatant, teste: TestDesigne, attaque: boolean, valeur: number): number =>
+    Math.round(100 * chancesDuJet({ ...etat, party: [heros] }, { porteur: heros.id, teste }, attaque || estTestDAttaque(teste.skill?.id) ? cibleDuJetDeCombat(valeur) : cibleDuTest(valeur)));
+  const ecart = (label: string, attaque: boolean, avant: { teste: TestDesigne; valeur: number }, apres: { teste: TestDesigne; valeur: number }): EcartDeTest =>
     ({
-      label, attaque, avant, apres,
-      chances: {
-        avant: Math.round(100 * probabiliteDeReussite(cibleDuTest(avant), undefined, cat)),
-        apres: Math.round(100 * probabiliteDeReussite(cibleDuTest(apres), undefined, cat)),
-      },
+      label, attaque, avant: avant.valeur, apres: apres.valeur,
+      chances: { avant: chances(c, avant.teste, attaque, avant.valeur), apres: chances(copie, apres.teste, attaque, apres.valeur) },
     });
+  const duManiement = (m: Maniement) => ({ teste: m.designe, valeur: m.attaque });
   const tenues = armes.map((id) => ({ id, m: maniement(c, id, cat) }));
-  const attaques = tenues.map(({ id, m }) => ecart(`${articleDuCatalogue(id).label} · ${m.test}`, true, m.attaque, maniement(copie, id, cat).attaque));
+  const attaques = tenues.map(({ id, m }) => ecart(`${articleDuCatalogue(id).label} · ${m.test}`, true, duManiement(m), duManiement(maniement(copie, id, cat))));
   const achetee = achat.genre === 'competence' && !tenues.some(({ m }) => m.designe.skill?.id === achat.ref.id && memeSpecialisation(m.designe.skill.spec, achat.ref.spec)) ? [achat.ref] : [];
   const competences = [...achetee, ...competencesDeCombat(copie).filter((r) => !achetee.some((a) => a.id === r.id && memeSpecialisation(a.spec, r.spec)))];
   return {
-    tests: [...attaques, ...competences.map((ref) => ecart(refLabel('skills', ref), false, testValue(c, { skill: ref }), testValue(copie, { skill: ref })))],
+    tests: [...attaques, ...competences.map((ref) => ecart(refLabel('skills', ref), false, { teste: { skill: ref }, valeur: testValue(c, { skill: ref }) }, { teste: { skill: ref }, valeur: testValue(copie, { skill: ref }) }))],
     bonus: CHAR_KEYS.map((id) => ({ id, avant: bonusDe(c, id), apres: bonusDe(copie, id) })),
     blessures: { avant: effectiveMaxWounds(c), apres: effectiveMaxWounds(copie) },
   };

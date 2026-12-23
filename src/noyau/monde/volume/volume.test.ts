@@ -20,8 +20,9 @@ import { perimeterWallSegs } from '../../sceneEdit.testkit';
 import { canonEdge, emptyScene, parapetTilesAbove, setDoorOpen, setStructureDown, setTileCollapsed, type Scene } from '../scene';
 import { wallMatterM } from './montants';
 import { sceneMetresPerTile } from '../../../geometry/grid';
+import { LIVRE_DE_SCENE } from '../sceneCatalogue.testkit';
 import { decorDuTerrain, terrainAbsent } from '../terrain';
-import { paintTiles, setEdgeWall } from '../../sceneEdit';
+import { paintTiles, setEdgeWall, setSceneEmprises } from '../../sceneEdit';
 import { collectionDuCatalogue, type Catalogue } from '../../../data/schemas/catalogue/catalogue';
 import { idsDeTest } from '../../../engine/idsDeTest.testkit';
 import { scenario as brecheAuCanon } from '../../../scenes/test-scenarios/45-breche-au-canon';
@@ -41,6 +42,8 @@ import { capsSolid } from './floors';
 import { dessusDe, hauteurDuDessus } from './pente';
 import { parseAsciiRows } from '../asciiMap';
 import { cretesDesFacades } from './creneaux';
+import { empriseResolue, facesDeMasse } from './emprises';
+import { aretesDeLaScene } from '../aretes';
 import type { MaterialRef } from '../../../data/schemas/materials.types';
 import { catalogueDuBanc } from '../../banc.testkit';
 import { catalogueDeTest, livreDe } from '../../../data/schemas/catalogue/catalogueDeTest.testkit';
@@ -78,6 +81,16 @@ function cheminDeRonde(): Scene {
   return { ...s, architecture: [{ id: 'ouvrage', storeys: [], facades: [{ id: 'couronne', z: 1, appearance: 'mur-en-pierre', edges }], masses: [] }] };
 }
 
+/** Pour chaque côté de chaque triangle de `g`, l'écart entre sa longueur dans le monde et sa longueur dans ses UV, et la
+ *  composante verticale de la normale du triangle. */
+const ecartsDesCotes = (g: MorceauDuMonde | NappeDuMonde) => triangles(g).flatMap((t) => ([[0, 1], [1, 2], [2, 0]] as const).map(([a, b]) => ({
+  ecart: Math.abs(Math.hypot(t.xs[a] - t.xs[b], t.ys[a] - t.ys[b], t.zs[a] - t.zs[b]) - Math.hypot(t.uvs[a][0] - t.uvs[b][0], t.uvs[a][1] - t.uvs[b][1])),
+  ny: t.normale[1],
+})));
+
+/** L'écart toléré entre deux longueurs dont chaque extrémité est arrondie au millimètre. */
+const TOLERANCE_DES_UV_M = 3e-3;
+
 /** La couleur d'un sommet de la matière `matiere` (`<domaine>--<id>`) teintée à sa position `sommet`. */
 const teinteAuSommet = (matiere: string, sommet: { x: number; y: number; z: number }): string => {
   const [domain, id] = matiere.split('--');
@@ -91,6 +104,7 @@ describe('volumeDuMonde (#3476)', () => {
     const scene = marche();
     scene.entities.push({ id: 'table-du-banc', kind: 'prop', decor: { id: 'table' }, pos: { x: 0, y: 0 } });
     const catalogue = (color: string, hM: number) => catalogueDeTest({
+      'defauts-de-compilation.json': LIVRE_DE_SCENE['defauts-de-compilation.json'],
       'terrains.json': [
         ...collectionDuCatalogue('terrains', CAT).filter((t) => t.id !== 'plancher'),
         { id: 'plancher', type: 'terrains', label: 'Plancher du banc', maison: 'Sol du banc d’essai', swatch: '#111111', walkable: true, priority: 1, stops: {} },
@@ -123,10 +137,17 @@ describe('volumeDuMonde (#3476)', () => {
       expect(m.positions.length % 9).toBe(0);
       expect(m.normales.length).toBe(m.positions.length);
       expect(m.couleurs.length).toBe((m.positions.length / 3) * 4);
+      expect(m.uv.length).toBe((m.positions.length / 3) * 2);
       expect(m.couleurs.every((c) => c >= 0 && c <= 1)).toBe(true);
       expect(m.cases.length).toBe(m.positions.length / 3);
       expect(triangles(m).every((t) => t.couleur[3] === 1)).toBe(true);
     }
+  });
+
+  it('les UV d’un triangle gardent la longueur de ses côtés, ceux de la paroi verticale de la marche compris', () => {
+    const cotes = volumeDuMonde(marche(), undefined, CAT).morceaux.flatMap(ecartsDesCotes);
+    expect(cotes.filter(({ ny }) => ny === 0).length, 'des côtés de paroi verticale').toBeGreaterThan(0);
+    expect(Math.max(...cotes.map(({ ecart }) => ecart))).toBeLessThan(TOLERANCE_DES_UV_M);
   });
 
   it('la hauteur de chaque case par couche, la marche de 1,2 m en paroi verticale', () => {
@@ -524,6 +545,12 @@ describe('toitsDuMonde, toitsLeves (#3476)', () => {
     expect(Math.max(...hauteurs), 'le faîte au-dessus de l’égout').toBeGreaterThan(Math.min(...hauteurs));
   });
 
+  it('les UV d’un pan incliné gardent la longueur des côtés de ses triangles', () => {
+    const cotes = toitsDuMonde(scene(), undefined, CAT).flatMap(ecartsDesCotes);
+    expect(cotes.filter(({ ny }) => Math.abs(ny) > 0.1 && Math.abs(ny) < 0.99).length, 'des côtés de pan incliné').toBeGreaterThan(0);
+    expect(Math.max(...cotes.map(({ ecart }) => ecart))).toBeLessThan(TOLERANCE_DES_UV_M);
+  });
+
   it('le groupe sous la nappe la lève ; dehors, aucune', () => {
     expect(toitsLeves(scene(), [{ x: 3, y: 3 }], CAT)).toEqual([nappeKey('bourg', 'maison')]);
     expect(toitsLeves(scene(), [{ x: 8, y: 7 }], CAT)).toEqual([]);
@@ -823,5 +850,43 @@ describe('deux catalogues sur la même scène : volume, nappes, couronnes, couve
     const cat = sousLesTerrains((t) => t.id === 'dalle' ? { ...t, opaque: true } : t);
     expect(bloque(cat)).toBe(1);
     expect(bloque(CAT)).toBe(0);
+  });
+});
+
+describe('la masse des emprises dans le volume (#7142)', () => {
+  /** Le rectangle de cases de (`x0`, `y0`) à (`x1`, `y1`), coins aux bords des cases. */
+  const rect = (x0: number, y0: number, x1: number, y1: number) => [{ x: x0, y: y0 }, { x: x1, y: y0 }, { x: x1, y: y1 }, { x: x0, y: y1 }];
+  /** Deux maisons accolées sur une scène de 14 × 10 cases de 2 m, au sol à 1,5 m. */
+  const quartier = (): Scene => {
+    const s = { ...emptyScene('quartier', 14, 10, CAT), metresPerTile: 2 };
+    s.layers[0].height = Array(14 * 10).fill(1.5);
+    return setSceneEmprises(s, [
+      { id: 'a', style: { id: 'maison' }, graine: 3, contour: rect(1.5, 2.5, 5.5, 6.5) },
+      { id: 'b', style: { id: 'maison' }, graine: 4, contour: rect(5.5, 2.5, 9.5, 6.5) },
+    ]);
+  };
+  /** Les triangles des murs, de la coque et des planchers des emprises : aucun autre objet du quartier n'a leurs matières. */
+  const deLaMasse = (v: VolumeDuMonde) => trianglesDuVolume(v).filter((t) => t.matiere.startsWith('structure--') || ['prop--ombre', 'terrain--plancher'].includes(t.matiere));
+
+  it('chaque côté d’emprise pose ses murs et sa coque, et chaque emprise ses planchers, au morceau `pose` de sa case, à la matière de chacun, du sol de l’emprise', () => {
+    const s = quartier();
+    const masses = facesDeMasse(s, CAT);
+    const apparences = s.emprises!.flatMap((e) => empriseResolue(s, e, CAT).etages.map((etage) => `structure--${etage.apparence}`));
+    const triangles = deLaMasse(volumeDuMonde(s, undefined, CAT));
+    expect(deLaMasse(volumeDuMonde(setSceneEmprises(s, []), undefined, CAT)), 'aucune masse sans emprise').toEqual([]);
+    expect(new Set(triangles.map((t) => t.case.join(',')))).toEqual(new Set(masses.map((m) => `${m.case.x},${m.case.y},0`)));
+    expect(new Set(triangles.map((t) => t.matiere))).toEqual(new Set([...apparences, 'prop--ombre', 'terrain--plancher']));
+    expect(triangles.every((t) => t.morceau.cle.startsWith('pose/'))).toBe(true);
+    expect(Math.min(...triangles.flatMap((t) => t.ys)), 'le pied des pans').toBeCloseTo(Math.min(...aretesDeLaScene(s, CAT).map((a) => a.pied)), 6);
+  });
+
+  it('reprend à contenu égal les faces de la masse : une scène de mêmes emprises rend les mêmes morceaux', () => {
+    const s = quartier();
+    const avant = volumeDepuis(s, null, undefined, CAT);
+    const copie = setSceneEmprises(s, structuredClone(s.emprises!));
+    const apres = volumeDepuis(copie, avant.etat, undefined, CAT);
+    expect(deLaMasse(apres.volume).length, 'des faces de masse').toBeGreaterThan(0);
+    apres.volume.morceaux.forEach((m, i) => expect(m, m.cle).toBe(avant.volume.morceaux[i]));
+    for (const [cle, masse] of apres.etat.masses) expect(masse.faces, cle).toBe(avant.etat.masses.get(cle)!.faces);
   });
 });

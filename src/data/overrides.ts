@@ -61,6 +61,7 @@ import {
   materials,
   terrains,
   buildings,
+  modelesDeBatiment,
   apparences,
   gabarits,
   gardeRobe,
@@ -117,7 +118,7 @@ import {
   MERCHANT_ARCHETYPES,
   TAVERN_GAMES,
   ACTIVITIES,
-  rangeesDesSites,
+  tablesDeSites,
   doctrines,
   lieuxServices,
   croissances,
@@ -238,6 +239,8 @@ const ARRAYS = {
   // `src/noyau/monde/buildings` reconstruit son index au témoin de VERSION du dataset, si bien
   // qu'une entrée éditée au Codex se voit dans l'éditeur et au rendu sans rechargement.
   buildings,
+  // Modèles de bâtiment, que l'onglet Codex « Modèles de bâtiment » édite.
+  modelesDeBatiment,
   // Sortes d'établissement de lieu, et leurs niveaux, que l'onglet Codex « Établissements » édite (MyEdO/game#5479).
   lieuxServices,
   // Actions de combat : le geste joué nomme son action (`EffectSource` `action`), fiche Codex de sa catégorie.
@@ -312,7 +315,7 @@ const ARRAYS = {
   imparfaiteMineureVdm: rangeesDe<typeof imparfaites>(miscastRawJson, 'miscast-mineure-vdm'),
   imparfaiteMajeureVdm: rangeesDe<typeof imparfaites>(miscastRawJson, 'miscast-majeure-vdm'),
   colereDesDieux: rangeesDe<typeof imparfaites>(miscastRawJson, 'miscast-colere'),
-  citesTemples: rangeesDesSites,
+  tablesDeSites,
   // Enjeux des cascades (`stakes.json`, tableau RACINE, #1681) : le fichier disque est DÉRIVÉ de
   // l'`exposition.edit` du def.
   stakes: STAKES,

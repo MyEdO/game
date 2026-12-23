@@ -25,6 +25,7 @@ import { inBattleId, meneurDuMonde } from './monde/combatants';
 import { pontsAuContact, provenanceDesNavires } from './planDeNavire';
 import { pushMono, testeurDOffice, type RollRequest } from './rollSeam';
 import type { FragmentDeTables, PartDeTable } from './tablesPosees';
+import { conditionsTenues } from './soldeDuJet';
 
 const DEROUTE = 'deroute';
 
@@ -107,7 +108,7 @@ function peserLaBande(get: Get, set: Set, battle: BattleState, camp: Camp): Entr
   const chef = chefDe(get(), camp, debout);
   if (!chef) return [];
   pushMono(set, (index) => ({
-    id: `${DEROUTE}-${index}`, kind: DEROUTE, actor: chef, ligne: { test: COMMANDEMENT }, difficulty: abordage?.difficulte ?? morale.difficulte,
+    id: `${DEROUTE}-${index}`, kind: DEROUTE, actor: chef, ligne: { test: COMMANDEMENT, whenHolds: conditionsTenues(get()) }, difficulty: abordage?.difficulte ?? morale.difficulte,
     label: t('deroute.test'), meta: { bande: camp }, stake: combatStakeRef('combat-deroute'),
   }));
   return [];

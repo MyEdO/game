@@ -32,7 +32,7 @@ describe('révélation → étape d’affichage de cascade', () => {
   beforeEach(() => banc.setState({ pendingCascade: null, suspendedCascades: [], battle: null }));
 
   it('hors combat sans séquence en vol : la révélation OUVRE une séquence d’affichage, titrée par elle', () => {
-    pushReveal(banc.setState, { kind: 'round', title: 'Entretien quotidien', lines: [ligneDeTexte('x')] });
+    pushReveal(banc.getState, banc.setState, { kind: 'round', title: 'Entretien quotidien', lines: [ligneDeTexte('x')] });
     const c = banc.getState().pendingCascade!;
     expect(c.purpose).toBe('affichage');
     expect(c.title).toBe('Entretien quotidien');
@@ -45,16 +45,16 @@ describe('révélation → étape d’affichage de cascade', () => {
   });
 
   it('les révélations s’EMPILENT dans l’ordre d’arrivée (le mono est le cas N=1 d’une séquence)', () => {
-    pushReveal(banc.setState, { kind: 'round', title: 'A', lines: [ligneDeTexte('a')] });
-    pushReveal(banc.setState, { kind: 'effet', title: 'B', lines: [ligneDeTexte('b')] });
+    pushReveal(banc.getState, banc.setState, { kind: 'round', title: 'A', lines: [ligneDeTexte('a')] });
+    pushReveal(banc.getState, banc.setState, { kind: 'effet', title: 'B', lines: [ligneDeTexte('b')] });
     const c = banc.getState().pendingCascade!;
     expect(c.participants.map((s) => s.reveal?.title)).toEqual(['A', 'B']);
     expect(c.participants.map((s) => s.id)).toEqual(['cons-round-0', 'cons-effet-1']); // ids uniques dans la séquence
   });
 
   it('`jetValider@cascade` dépile étape par étape et ferme la séquence à la dernière', () => {
-    pushReveal(banc.setState, { kind: 'round', title: 'A', lines: [] });
-    pushReveal(banc.setState, { kind: 'round', title: 'B', lines: [] });
+    pushReveal(banc.getState, banc.setState, { kind: 'round', title: 'A', lines: [] });
+    pushReveal(banc.getState, banc.setState, { kind: 'round', title: 'B', lines: [] });
     banc.getState().jetValider('cascade');
     expect(banc.getState().pendingCascade!.cursor).toBe(1);
     banc.getState().jetValider('cascade');
@@ -62,8 +62,9 @@ describe('révélation → étape d’affichage de cascade', () => {
   });
 
   it('une étape d’affichage EN VOL traverse la sauvegarde, et la séquence restaurée se dénoue', () => {
-    const reveal = { kind: 'mutation', title: 'Mutation — Écailles', dice: 42, lines: [ligneDeTexte('a'), ligneDeTexte('b')], subjectId: 'h1' } satisfies RevealEntry;
-    pushReveal(banc.setState, reveal);
+    banc.setState({ party: [createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'H', seed: 1 })] });
+    const reveal = { kind: 'mutation', title: 'Mutation — Écailles', dice: 42, lines: [ligneDeTexte('a'), ligneDeTexte('b')], subjectId: banc.getState().party[0].id } satisfies RevealEntry;
+    pushReveal(banc.getState, banc.setState, reveal);
     const texte = sauverLeBanc(banc);
     banc.setState({ pendingCascade: null });
     chargerSurLeBanc(banc, texte);
@@ -78,7 +79,7 @@ describe('révélation → étape d’affichage de cascade', () => {
     banc.setState({
       pendingCascade: cascadeDeTest([{ id: 'x', kind: cleDeFixture('affichage-test') }], { title: 'Nuit', purpose: 'night' }),
     });
-    pushReveal(banc.setState, { kind: 'mutation', title: 'Mutation — X', lines: [] });
+    pushReveal(banc.getState, banc.setState, { kind: 'mutation', title: 'Mutation — X', lines: [] });
     const c = banc.getState().pendingCascade!;
     expect(c.purpose).toBe('night'); // la révélation rejoint l'hôte…
     expect(c.participants).toHaveLength(2);
@@ -86,7 +87,7 @@ describe('révélation → étape d’affichage de cascade', () => {
   });
 
   it('le SITE d’émission peut nommer sa séquence (entretien quotidien → purpose `upkeep`)', () => {
-    pushReveal(banc.setState, { kind: 'round', title: 'Entretien quotidien', lines: [] }, { purpose: 'upkeep' });
+    pushReveal(banc.getState, banc.setState, { kind: 'round', title: 'Entretien quotidien', lines: [] }, { purpose: 'upkeep' });
     expect(banc.getState().pendingCascade!.purpose).toBe('upkeep');
   });
 });
@@ -168,7 +169,7 @@ describe('carte d’entrée de zone — préséance et durée de vie', () => {
     registerScene(suite);
     banc.setState({ party: [createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'H', seed: 1 })], pendingCascade: null, suspendedCascades: [], battle: null });
     banc.getState().lancerLaScene(crypteCombat);
-    pushReveal(banc.setState, { kind: 'effet', title: 'Conséquence B', lines: [ligneDeTexte('b')] }); // rejoint la séquence d'affichage EN VOL, derrière la carte
+    pushReveal(banc.getState, banc.setState, { kind: 'effet', title: 'Conséquence B', lines: [ligneDeTexte('b')] }); // rejoint la séquence d'affichage EN VOL, derrière la carte
     expect(banc.getState().pendingCascade!.participants).toHaveLength(2);
     banc.getState().jetValider('cascade'); // la carte est acquittée : le curseur pointe « Conséquence B »
     expect(banc.getState().pendingCascade!.cursor).toBe(1);

@@ -47,7 +47,7 @@ import {
   type GabaritDObjet,
   type ItemInstance,
   type Jeu,
-  type TestDesigne, refusDit,
+  type TestDesigne, humanizeRefus,
 } from '../../../../src/noyau';
 export {
   equipConflicts, gabaritDObjet, isWearable, AVAILABILITIES as DISPONIBILITES,
@@ -168,7 +168,7 @@ export function qualitesDesPieces(pieces: readonly GabaritDObjet[]): Qualite[] {
 export function refusDUsage(s: Jeu & { readonly catalogue?: Catalogue }, c: Combatant, uid: string): string | null {
   const it = c.items?.find((i) => i.uid === uid);
   const flux = it && consommableDe(it, objetDuNarratif(s.campaignNarratif));
-  return !it || !flux ? 'Rien à utiliser.' : refusDit(refusDeConsommer(s, c, it, flux), s.catalogue);
+  return !it || !flux ? 'Rien à utiliser.' : humanizeRefus(refusDeConsommer(s, c, it, flux), s.catalogue);
 }
 
 /** Encombrement porté et capacité sans pénalité (BF + BE). LDB 61 */

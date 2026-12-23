@@ -25,13 +25,13 @@ import { emptyNarratif } from './noyau/monde/campaignNarratif';
 import { lireSave, snapshotSave, type SaveGame } from './noyau/persistance/save';
 import { placesOffertes } from './noyau/creation/engagement';
 import { engage } from './noyau/creation/engagement.testkit';
-import { COMPTOIR, FOUILLES, RANGEES, poserLaTableDesSites, rangeesDeFixture } from './noyau/sites.testkit';
+import { COMPTOIR, FOUILLES, RANGEES, poserLaTableDesSites, poserLesRangees } from './noyau/sites.testkit';
 import { CONQUERANTS, ENTREES, REGLAGE, jeu, poserSous, sceneDu } from './noyau/tourDeCampagne.testkit';
 import type { ProfilDeCompagnie } from './noyau/profilsDeCompagnie';
 import type { ReglageDuTour } from './noyau/tourDeCampagne';
 import type { WorldMap } from './noyau/worldMap';
 import type { Scene } from './noyau/monde/scene';
-import type { Ambition } from './data/schemas/defs-scenes/narratif';
+import type { Ambition, ClotureBlock } from './data/schemas/defs-scenes/narratif';
 
 const source = { book: 'archives-de-l-empire-2', page: 82 };
 /** ADE II 08 l.28-34 : la force égale, et la supérieure à deux contre un, que le Round ne décide pas d'avance (l.47). */
@@ -56,10 +56,10 @@ export function poserLeBancDeLExpedition(
   { gardes = true, changer = (documents) => documents }: { gardes?: boolean; changer?: (documents: Record<string, unknown>) => Record<string, unknown> } = {},
 ): void {
   poserLaTableDesSites(gardes);
-  poserLeDataset('citesTemples', (rangees) => rangeesDeFixture(rangees.map((r) => {
+  poserLesRangees((rangees) => rangees.map((r) => {
     if (r.id === RANGEES.profanee) return { ...r, fouilles: r.fouilles.filter((f: string) => f !== FOUILLES.defense) };
     return r.id === RANGEES.ensevelie ? { ...r, fouilles: [FOUILLES.defense, ...r.fouilles] } : r;
-  })));
+  }));
   poserLeDataset('activities', (activites) => activites.map((a) => ((a.id as string) === FOUILLES.sansTest ? { ...a, jours: 1 } : a)));
   let bibliotheque: ReturnType<typeof bibliothequeDeLHote>;
   beforeAll(() => {
@@ -94,13 +94,13 @@ export function defricheurs(o: PartieAuGroupe, detache = true): string {
 }
 
 /** La partie lancée sur `carteDuTour` sous le jeu `jeuOuvert` et les règles maison `regles`, le groupe vide, son narratif
- *  portant les Ambitions `ambitions`, chaque lieu à sa scène (`sceneDu`) sauf ceux que `scenes` donne. */
+ *  portant les Ambitions `ambitions` et les fins `clotures`, chaque lieu à sa scène (`sceneDu`) sauf ceux que `scenes` donne. */
 export function lancer(
   carteDuTour: WorldMap, jeuOuvert: JeuOuvert, regles: Record<string, unknown> = {},
-  { scenes = [], ambitions = [] }: { scenes?: readonly Scene[]; ambitions?: readonly Ambition[] } = {},
+  { scenes = [], ambitions = [], clotures = [] }: { scenes?: readonly Scene[]; ambitions?: readonly Ambition[]; clotures?: readonly ClotureBlock[] } = {},
 ): PartieAuGroupe {
   const toutes = [...carteDuTour.places.map((p) => p.id), 'route'].map((l) => scenes.find((x) => x.id === `scene-${l}`) ?? sceneDu(l));
-  return ouvrirLeLancement({ ...ENTREES, regles } as typeof ENTREES, jeuOuvert, () => lancementDuProjet({ scenes: toutes, worldMap: carteDuTour, narratif: { ...emptyNarratif(), ambitions: [...ambitions] } }, [], toutes[0].id, null), () => {});
+  return ouvrirLeLancement({ ...ENTREES, regles } as typeof ENTREES, jeuOuvert, () => lancementDuProjet({ scenes: toutes, worldMap: carteDuTour, narratif: { ...emptyNarratif(), ambitions: [...ambitions], clotures: [...clotures] } }, [], toutes[0].id, null), () => {});
 }
 
 /** Le siège de l'hôte résout le tour par la porte des gestes, puis la séquence ouverte se draine. */

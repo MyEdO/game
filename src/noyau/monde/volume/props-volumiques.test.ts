@@ -230,6 +230,10 @@ describe('décor volumique — chaque recette du catalogue et son corps monde', 
       'bitte-d-amarrage', 'grue-de-quai', 'statue-d-ancetre-nain', 'colonne', 'portail-de-tombeau', 'calvaire',
       'borne-milliaire', 'cairn', 'epouvantail', 'haie-vive', 'tronc-couche', 'tas-de-bois', 'bruyere',
       'oie', 'poule', 'meule-de-foin', 'tas-de-fumier', 'auge', 'linge-tendu', 'pilotis', 'filet',
+      // #7142 — l'étagère et le lampadaire d'Ubersreik.
+      'etagere-de-taverne', 'lampadaire-a-deux-lanternes',
+      // #7260 — la Boulangerie des Deux Sœurs.
+      'four-a-pain', 'comptoir-de-boutique', 'etageres-de-pains', 'sacs-de-grain',
       // MyEdO/game#5215 — ce que la malepierre fait aux ruines.
       'eclats-de-malepierre', 'fissure-de-malepierre', 'bloc-de-malepierre', 'arbre-mutant', 'ronces-noires',
       'excroissance-de-chair', 'champignons-luisants', 'mare-empoisonnee', 'charnier', 'barricade-de-fortune',
@@ -241,10 +245,12 @@ describe('décor volumique — chaque recette du catalogue et son corps monde', 
     ...tableTotale(['abreuvoir', 'barque', 'lit', 'cheval-mort', 'passerelle-d-embarquement', 'cargaison-bachee', 'arcade', 'trilithe', 'bouche-de-grotte', 'engrenage-geant',
       'pan-de-mur-gothique', 'pan-de-mur-gothique-brise', 'pan-de-mur-a-etages', 'pan-de-mur-ecroule', 'pan-de-bibliotheque',
       'maitre-autel-de-sigmar', 'portail-gothique', 'estrade', 'charpente-tombee'], () => ({ ns: [2, 1], eo: [1, 2] })),
-    ...tableTotale(['idole-chaos', 'epave-carrosse', 'tente', 'saule', 'voute-tombee', 'beffroi'], () => ({ ns: [2, 2], eo: [2, 2] })),
+    ...tableTotale(['idole-chaos', 'epave-carrosse', 'tente', 'saule', 'table-ronde-2-bancs', 'statue-de-chien', 'voute-tombee', 'beffroi'], () => ({ ns: [2, 2], eo: [2, 2] })),
     ...tableTotale(['portique-a-fronton'], () => ({ ns: [3, 2], eo: [2, 3] })),
     ...tableTotale(['tribune', 'balustrade-bois'], () => ({ ns: [3, 1], eo: [1, 3] })),
     ...tableTotale(['cadran-d-horloge'], () => ({ ns: [3, 3], eo: [3, 3] })),
+    // #7142 — le socle de la statue d'Ulric, à Ubersreik.
+    'statue-d-ulric': { ns: [3, 3], eo: [3, 3] },
   };
 
   it('la liste des empreintes attendues couvre EXACTEMENT le catalogue des recettes', () => {

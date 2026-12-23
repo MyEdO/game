@@ -29,7 +29,7 @@ import { griefsDuMonde } from './griefs';
 import { ouvrirLeBanc } from './banc.testkit';
 import { lesDesA } from './battleRng.testkit';
 import { auSiege } from '../hote/geste.testkit';
-import { COMPTOIR, FOUILLES, OBJETS, RANGEES, RUINES, carteAuSite } from './sites.testkit';
+import { COMPTOIR, FOUILLES, OBJETS, RANGEES, RUINES, TABLE_DES_RUINES, carteAuSite } from './sites.testkit';
 import { jeuAccompagne, jeuDeLExpedition, lancer, leFait, objets, poserLeBancDeLExpedition, resoudreLeTour, rouverte } from '../bancDeLExpedition.testkit';
 import { REGLAGE, jeu, jouerLesOps, poserSous } from './tourDeCampagne.testkit';
 import type { WorldMap } from './worldMap';
@@ -197,7 +197,7 @@ describe('une compagnie de l’IA en expédition (MyEdO/game#7014)', () => {
   it('trois compagnies de l’IA posées sur deux sites inconnus, au même tour, le dé de la table à 10 : une rangée tirée d’office par site, la seconde visite d’un site sur la rangée de la première, le butin jamais en double (MyEdO/game#7138 ; MyEdO/game#7201)', () => {
     const base = carteAuSite({});
     const autre = lieuDeTest('expedition-tertre');
-    const o = lancer({ ...base, places: [...base.places, { id: autre, label: 'Tertre', pos: { x: 10, y: 10 }, scene: { id: `scene-${autre}` }, site: {} }] }, jeuDeLExpedition());
+    const o = lancer({ ...base, places: [...base.places, { id: autre, label: 'Tertre', pos: { x: 10, y: 10 }, scene: { id: `scene-${autre}` }, site: { table: { id: TABLE_DES_RUINES } } }] }, jeuDeLExpedition());
     try {
       const x = poserSous(o, 'Défricheurs', ['d1'], RUINES, GUILDE, 'explorateurs');
       const y = poserSous(o, 'Arpenteurs', ['d2'], autre, GUILDE, 'explorateurs');
@@ -378,11 +378,11 @@ describe('la visite d’une compagnie, sur le banc du noyau (MyEdO/game#7014)', 
     expect(objets(compagnie.reserve[0].heros), 'le butin chez le membre').toEqual(expect.arrayContaining([OBJETS.or, OBJETS.stele]));
   });
 
-  it('le maître d’un site vaincu par le groupe ne lève pas la défense devant une compagnie de l’IA', () => {
+  it('la garde franchie par le groupe reste devant une compagnie de l’IA', () => {
     const membre = { ...createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'r1', seed: 5 }), id: 'r1' };
     const b = ouvrirLeBanc({
       etat: {
-        flags: { __maitreDuSiteVaincu: true },
+        site: { lieu: RUINES, rangee: RANGEES.ensevelie, surPiste: false, closes: [], voieLibre: true, vague: 1 },
         worldMap: carteAuSite({ rangee: RANGEES.ensevelie }),
         compagnies: [{ id: 'c-ia', label: 'Défricheurs', reserve: [{ heros: membre, lieu: null }], position: { lieu: RUINES }, pilotage: { profil: 'explorateurs', dernierTour: 0, expedition: { site: RUINES, fait: 0 } } }],
       },

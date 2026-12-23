@@ -46,8 +46,8 @@ describe('Dose — une par période et par buveur', () => {
     const banc = avecDeuxDoses('potion-de-guerison', grandBlesse);
     banc.actions.utiliserLObjet('dose-1');
     expect(porte(banc, 'dose-1'), 'la première est bue').toBe(false);
-    const refus = 'Vétéran a déjà pris sa dose de Potion de guérison dans cette rencontre : l’objet est gardé.';
-    expect(gestesDeLObjet(banc.getState(), veteran(banc).id, 'dose-2')?.utiliser?.refus).toBe(refus);
+    const refus = { motif: 'doseDejaPrise', qui: 'Vétéran', objet: 'Potion de guérison', periode: 'rencontre' };
+    expect(gestesDeLObjet(banc.getState(), veteran(banc).id, 'dose-2')?.utiliser?.refus).toEqual(refus);
     expect(ditParLeGeste(banc, () => banc.actions.utiliserLObjet('dose-2'))).toEqual({ journal: [], refus });
     expect(porte(banc, 'dose-2'), 'l’objet est gardé').toBe(true);
   });
@@ -60,7 +60,7 @@ describe('Dose — une par période et par buveur', () => {
     banc.setState({ battle: { combatants: [H, E], order: [H.id, E.id], turn: 0, round: 1, acted: false, log: [], over: null } as never });
     banc.actions.utiliserLObjet('dose-1');
     banc.actions.utiliserLObjet('dose-2');
-    expect(banc.getState().refus?.raison).toBe('Vétéran a déjà pris sa dose de Potion de guérison dans cette rencontre : l’objet est gardé.');
+    expect(banc.getState().refus?.raison).toEqual({ motif: 'doseDejaPrise', qui: 'Vétéran', objet: 'Potion de guérison', periode: 'rencontre' });
     const combattant = banc.getState().battle!.combatants.find((c) => c.id === h.id)!;
     expect(['dose-1', 'dose-2'].map((uid) => !!combattant.items?.some((i) => i.uid === uid)), 'la première bue, la seconde gardée').toEqual([false, true]);
     const sorti = sortieDeRencontre(h, combattant, []);
@@ -72,14 +72,14 @@ describe('Dose — une par période et par buveur', () => {
     const banc = avecDeuxDoses('soude-commune', (h) => poserLEtat(h, 'sonne', 2, catalogueDuProcessus()));
     banc.actions.utiliserLObjet('dose-1');
     expect(ditParLeGeste(banc, () => banc.actions.utiliserLObjet('dose-2')))
-      .toEqual({ journal: [], refus: 'Vétéran a déjà pris sa dose de Soude commune dans cette rencontre : l’objet est gardé.' });
+      .toEqual({ journal: [], refus: { motif: 'doseDejaPrise', qui: 'Vétéran', objet: 'Soude commune', periode: 'rencontre' } });
   });
 
   it('Racine de terre : une par jour, le jour suivant la rouvre', () => {
     const banc = avecDeuxDoses('racine-de-terre');
     banc.actions.utiliserLObjet('dose-1');
     expect(ditParLeGeste(banc, () => banc.actions.utiliserLObjet('dose-2')))
-      .toEqual({ journal: [], refus: 'Vétéran a déjà pris sa dose de Racine de terre aujourd’hui : l’objet est gardé.' });
+      .toEqual({ journal: [], refus: { motif: 'doseDejaPrise', qui: 'Vétéran', objet: 'Racine de terre', periode: 'jour' } });
     banc.setState({ gameTime: banc.getState().gameTime + MINUTES_PER_DAY });
     banc.actions.utiliserLObjet('dose-2');
     expect(porte(banc, 'dose-2'), 'bue le jour suivant').toBe(false);
@@ -91,7 +91,7 @@ describe('Dose — une par période et par buveur', () => {
     banc.actions.utiliserLObjet('dose-1');
     retoucher(banc, hemorragique);
     expect(ditParLeGeste(banc, () => banc.actions.utiliserLObjet('dose-2')))
-      .toEqual({ journal: [], refus: 'Vétéran a déjà pris sa dose de Faxtoryll depuis sa dernière Blessure Critique : l’objet est gardé.' });
+      .toEqual({ journal: [], refus: { motif: 'doseDejaPrise', qui: 'Vétéran', objet: 'Faxtoryll', periode: 'blessureCritique' } });
     retoucher(banc, (h) => {
       const crit = resolveCritique('ldb', h, 'brasD', desEnSuite([5], { boucle: true, borne: true }), { overkill: 0 });
       applyCriticalToTarget(h, 'brasD', 0, [], () => {}, { prerolled: crit, suppressReveal: true, get: banc.getState });

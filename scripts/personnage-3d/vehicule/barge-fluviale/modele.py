@@ -1,4 +1,4 @@
-"""La barge fluviale (fiche `barge-fluviale` de `src/data/vehicles.json`, #3790) : les nœuds `coque` et `mat`, meshes
+"""La barge fluviale (fiche `barge-fluviale` de `src/data/vehicles.json`, #3790) : coque, mât et voiles, meshes
 sans skin ni armature. Ses ponts suivent leur source unique (`ponts` de la fiche, `plan_de_jeu.py`) : cale et cabines
 creusées, cloisons, portes, écoutilles et échelles sur les cases et arêtes du plan, par les pièces communes des navires
 (`navire.py`). L'origine est le centre du plan ; z = 0 reste la flottaison. Aucune Amélioration navale
@@ -10,7 +10,8 @@ from mathutils import Vector
 import habillage
 import navire as N
 import plan_de_jeu
-from maille import Maille, boite, cylindre, objet, poutre
+from clips import animer
+from maille import Maille, boite, cylindre, objet, poutre, tore, tube
 
 
 def garde_corps(maille, segments, z, GC):
@@ -26,6 +27,35 @@ def garde_corps(maille, segments, z, GC):
         poutre(maille, (x0, y0, z + h - s / 2), (x1, y1, z + h - s / 2), s * 1.4, s, (0, 0, 1), "bois")
     for px, py in montants.values():
         poutre(maille, (px, py, z), (px, py, z + h), s, s, (1, 0, 0), "bois")
+
+
+def voile_au_tiers(maille, a, b, yp, attaches, V):
+    """La têtière suit la vergue. Les laizes se gonflent entre les coutures et le pied se cintre sous tension."""
+    amure, ecoute = (Vector((x, yp(abscisse), z)) for x, abscisse, z in (V["amure"], V["ecoute"]))
+    n = V["laizes"]
+    rangs = []
+    for j in range(13):
+        v = j / 12
+        rang = []
+        for i in range(4 * n + 1):
+            u = i / (4 * n)
+            p = a.lerp(b, u).lerp(amure.lerp(ecoute, u), v)
+            cintre = math.sin(math.pi * u)
+            souffle = math.sin(math.pi * v)
+            p.x += V["creux"] * (cintre * (souffle + 0.35 * v) + 0.08 * souffle * math.sin(math.pi * i / 4) ** 2)
+            p.z += V["rond"] * v * cintre
+            rang.append(p)
+        rangs.append(rang)
+    N.nappe(maille, rangs, "toile")
+    for i, colonne in enumerate(zip(*rangs)):
+        if i % 4 == 0:
+            tube(maille, colonne, V["ourlet"] if i in (0, 4 * n) else V["couture"], 5, "toile")
+    tube(maille, rangs[-1], V["ourlet"], 6, "toile")
+    for coin, attache in zip((amure, ecoute), attaches):
+        tore(maille, "x", coin, V["oeil"], V["filin"], 10, 5, "cordage")
+        direction = Vector(attache) - coin
+        direction.x = 0
+        tube(maille, [coin + direction.normalized() * V["oeil"], attache], V["filin"], 6, "cordage")
 
 
 def construire(D, P):
@@ -93,6 +123,7 @@ def construire(D, P):
     trappes = {P["cases"][trappe + (z,)]: (trappe, pied) for z, trappe, pied, _ in plan_de_jeu.echelles(P)}
     E = D["ECHELLE"]
     r = GC["section"] / 2 + 0.02
+    amarrages = {}
     for g, PL in D["PLATEFORMES"].items():
         h = C.hauteur(g)
         ep = D["SOUS_LES_PONTS"][g]["epaisseur"]
@@ -113,6 +144,7 @@ def construire(D, P):
         bords = [-wi] + [v for o in PL["ouvertures"] for v in o] + [wi]
         segments += [((xa, yi), (xb, yi)) for xa, xb in zip(bords[::2], bords[1::2]) if xb - xa > 0.05]
         garde_corps(coque, segments, h, GC)
+        amarrages[g] = (wi, yi, h + GC["hauteur"] - GC["section"] / 2)
         if g == GL["proue"]:
             haut = Vector((0.0, y1, h))
             N.echelle(coque, haut, Vector((0, vers, 0)), C.pont(y1), E)
@@ -163,14 +195,17 @@ def construire(D, P):
     (xa_, za), (xb_, zb) = V["de"], V["a"]
     a, b = Vector((V["x"], yp(xa_), za)), Vector((V["x"], yp(xb_), zb))
     N.vergue(mat, a, b, *V["rayons"], 6, "bois")
+    ferlee, deployee = Maille(tous), Maille(tous)
+    voile = D["VOILE"]
     r_f, r_b = V["ferlee"]
     d = (b - a).normalized()
     bas = Vector((0, 0, -(V["rayons"][0] + r_f * 0.8)))
-    N.fuseau(mat, a + d * 0.5 + bas, b - d * 0.5 + bas, [(0, 0), (0, r_b), (0.12, r_f * 0.85), (0.5, r_f), (0.88, r_f * 0.85), (1, r_b), (1, 0)], 8, "toile")
-    L = (b - a).length - 1.0
+    debut, fin = a + d * voile["retrait"], b - d * voile["retrait"]
+    voile_au_tiers(deployee, debut, fin, yp, (amarrages[GL["proue"]], amarrages[GL["poupe"]]), voile)
+    N.fuseau(ferlee, debut + bas, fin + bas, [(0, 0), (0, r_b), (0.12, r_f * 0.85), (0.5, r_f), (0.88, r_f * 0.85), (1, r_b), (1, 0)], 8, "toile")
     for i in range(1, V["rabans"] + 1):
-        c = a + d * (0.5 + L * i / (V["rabans"] + 1)) + bas
-        N.fuseau(mat, c - d * 0.03, c + d * 0.03, [(0, 0), (0, r_f + 0.02), (1, r_f + 0.02), (1, 0)], 8, "cordage")
+        c = debut.lerp(fin, i / (V["rabans"] + 1)) + bas
+        N.fuseau(ferlee, c - d * 0.03, c + d * 0.03, [(0, 0), (0, r_f + 0.02), (1, r_f + 0.02), (1, 0)], 8, "cordage")
     CO, H = D["CORDAGE"], D["HAUBANS"]
     for signe in (1, -1):
         for xp in H["cadenes"]:
@@ -214,9 +249,20 @@ def construire(D, P):
     N.reunir(objet("coque", coque, (0, 0, 0), lissage), [solide], lissage)
     objet("mat", mat, pied, lissage)
 
+    cases = N.emprises(D, P, C)
+    pivot = a.lerp(b, 0.5)
+    objet("ferlee", ferlee, pivot, lissage)
+    cachee = voile["echelle_cachee"]
+    objet("deployee", deployee, pivot, lissage).scale = (cachee,) * 3
+
+    def pose(echelle):
+        return lambda t: ((0, 0, 0), (0, 0, 0), echelle)
+
+    clips = animer([("marche", "marche", voile["duree"], {"ferlee": pose(cachee), "deployee": pose(1.0)}),
+                    ("repos", "repos", voile["duree"], {"ferlee": pose(1.0), "deployee": pose(cachee)})])
     gltf = lambda x, yy, z: [round(x, 3), round(z, 3), round(-yy, 3)]  # noqa: E731
     return {"postes": {bord: [gltf(*p) for p in positions] for bord, positions in postes.items()},
-            "cases": N.emprises(D, P, C)}
+            "cases": cases, **clips}
 
 
 def elements(D):

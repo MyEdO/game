@@ -63,34 +63,40 @@ describe('narratifSchema — cadre de campagne (#717)', () => {
   it('une clôture `flag` parse ; un kind INCONNU et un kind non évaluable hors combat sont refusés', () => {
     expect(parserSousCatalogue(narratifSchema, {
       ...vide,
-      cloture: { when: { kind: 'flag', expr: 'chapitre-accompli' }, titre: 'Chapitre 1 — accompli' },
+      clotures: [{ id: 'fin', when: { kind: 'flag', expr: 'chapitre-accompli' }, titre: 'Chapitre 1 — accompli' }],
     }, catalogueDuProcessus()).success).toBe(true);
     expect(parserSousCatalogue(narratifSchema, {
       ...vide,
-      cloture: { when: { kind: 'jamais-vu' }, titre: 'x' },
+      clotures: [{ id: 'fin', when: { kind: 'jamais-vu' }, titre: 'x' }],
     }, catalogueDuProcessus()).success).toBe(false);
     const horsContexte = parserSousCatalogue(narratifSchema, {
       ...vide,
-      cloture: { when: { kind: 'slThreshold', op: '>=', value: 2 }, titre: 'x' },
+      clotures: [{ id: 'fin', when: { kind: 'slThreshold', op: '>=', value: 2 }, titre: 'x' }],
     }, catalogueDuProcessus());
     expect(horsContexte.success).toBe(false);
     expect(JSON.stringify(horsContexte.error?.issues)).toContain('slThreshold');
   });
 
+  it('plusieurs fins parsent, chacune à sa tenue ; un id en double et une tenue nulle sont refusés', () => {
+    const fin = (id: string, over: Record<string, unknown> = {}) => ({ id, when: { kind: 'flag', expr: id }, titre: 'Fin', ...over });
+    const lit = (...clotures: unknown[]) => parserSousCatalogue(narratifSchema, { ...vide, clotures }, catalogueDuProcessus()).success;
+    expect([lit(fin('a'), fin('b', { pendantJours: 30 })), lit(fin('a'), fin('a')), lit(fin('a', { pendantJours: 0 }))]).toEqual([true, false, false]);
+  });
+
   it('une clôture SANS titre est refusée', () => {
-    const r = parserSousCatalogue(narratifSchema, { ...vide, cloture: { when: { kind: 'always' } } }, catalogueDuProcessus());
+    const r = parserSousCatalogue(narratifSchema, { ...vide, clotures: [{ id: 'fin', when: { kind: 'always' } }] }, catalogueDuProcessus());
     expect(r.success).toBe(false);
     expect(JSON.stringify(r.error?.issues)).toContain('titre');
   });
 
   /**
-   * La clôture NEUVE de l'éditeur (`NarratifEditor`, « Ajouter une clôture ») naît en
+   * La fin NEUVE de l'éditeur (`CORPS_NEUFS`, « Ajouter une fin ») naît en
    * `{kind:'flag', expr:''}` : NON satisfiable, et REFUSÉE à la sauvegarde tant que l'auteur n'a pas
    * nommé son drapeau. Le défaut d'avant (`{kind:'always'}`) était satisfiable D'EMBLÉE : le premier
    * lot d'effets de la partie fermait le chapitre.
    */
   it('la clôture NEUVE de l’éditeur ne se sauvegarde pas telle quelle : le drapeau vide est NOMMÉ', () => {
-    const r = parserSousCatalogue(narratifSchema, { ...vide, cloture: { when: { kind: 'flag', expr: '' }, titre: 'Chapitre 1' } }, catalogueDuProcessus());
+    const r = parserSousCatalogue(narratifSchema, { ...vide, clotures: [{ id: 'fin', when: { kind: 'flag', expr: '' }, titre: 'Chapitre 1' }] }, catalogueDuProcessus());
     expect(r.success).toBe(false);
     expect(JSON.stringify(r.error?.issues)).toContain('expr');
   });

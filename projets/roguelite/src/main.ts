@@ -1,6 +1,14 @@
 /** La partie de Grisefosse, ses vues et ses gestes de jeu. MyEdO/game#5236 */
 import * as J from './jeu';
-import { coeurDeLaPartie, poserLesPreferences, reprendreLePilotage, suivreLePlan, voiesTentables, type SujetDuJet } from './noyau';
+import {
+  coeurDeLaPartie,
+  humanizeRefus,
+  suivreLePlan,
+  voiesTentables,
+  type SujetDuJet,
+  poserLesPreferences,
+  reprendreLePilotage,
+} from './noyau';
 import { charger, effacer, sauver, stockage } from './sauvegarde';
 import type { Vignette } from '../../../hotes/pions/compositionDAventure';
 import { VIGNETTE_DE_SALLE } from './vignettes';
@@ -162,7 +170,7 @@ export function demarrer(): void {
           if (!h) return 'Héros introuvable.';
           const r = suivreLePlan(J.canalDAchat(etat, id), id, J.selectionDuRoguelite(etat, h));
           const pris = r.achats.map((x) => (x.genre === 'carac' || x.genre === 'competence' ? `${x.label} +${x.points}` : x.label));
-          return [pris.length ? `Pris : ${pris.join(', ')} (${r.cout} PX).` : '', r.refusDObjet ?? '', r.refus ?? ''].filter(Boolean).join(' ');
+          return [pris.length ? `Pris : ${pris.join(', ')} (${r.cout} PX).` : '', r.refusDObjet ?? '', typeof r.refus === 'string' ? r.refus : humanizeRefus(r.refus, etat.etat.catalogue) ?? ''].filter(Boolean).join(' ');
         });
       },
       sort(id, cle) { return agir(() => J.acheter(etat, id, { genre: 'sort', id: cle })); },

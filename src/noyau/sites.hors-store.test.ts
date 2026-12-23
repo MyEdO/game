@@ -4,12 +4,12 @@
  * refus, la sortie du site, le site gardé pendant le jet d'une fouille, et le site rendu par la sauvegarde.
  * Lustria 84 l.9-51 ; Lustria 85 l.27 ; #5274.
  */
+import { idDeFixture } from '../data/idDeFixture.testkit';
 import { describe, expect, it } from 'vitest';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { createHero } from '../engine/character';
 import { MINUTES_PER_DAY } from '../engine/clock';
-import type { EntreeDuJournal, RefusDuCanal } from '../engine/journal';
-import { t } from '../i18n';
+import type { EntreeDuJournal, RaisonDuRefus } from '../engine/journal';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { draineCascade, poseSurDeNonTombe } from './cascade.testkit';
 import { chargerLaSave, lireSave, snapshotSave } from './persistance/save';
@@ -17,7 +17,7 @@ import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { avecLaPosition } from './compagnies';
 import { refusDeDepart } from './travelFlow';
 import { siteDuLieuEnVue, siteEnVue } from './sites';
-import { CONSEQUENCES, FOUILLES, OBJETS, RANGEES, REGLE_DU_SITE, poserLaTableDesSites } from './sites.testkit';
+import { CONSEQUENCES, FOUILLES, OBJETS, RANGEES, REGLE_DU_SITE, TABLE_DES_RUINES, poserLaTableDesSites } from './sites.testkit';
 
 poserLaTableDesSites();
 
@@ -30,7 +30,7 @@ const journal = (b: Banc): EntreeDuJournal[] => b.getState().journal;
 const objetsRecus = (b: Banc): string[] => journal(b).flatMap((e) => (e.sorte === 'fait' && e.fait.genre === 'possession' && e.fait.valeur > 0 && 'trapping' in e.fait.objet ? [e.fait.objet.trapping] : []));
 const donnees = (b: Banc): string[] => journal(b).flatMap((e) => (e.sorte === 'donnee' ? [`${e.cible.category}:${e.cible.id}`] : []));
 /** Le refus du dernier geste, dit à l'écran (`refuserGeste`). */
-const dernierRefus = (b: Banc): RefusDuCanal | undefined => b.getState().refus?.raison;
+const dernierRefus = (b: Banc): RaisonDuRefus | undefined => b.getState().refus?.raison;
 /** Le d100 `n` posé sur le Test de la fouille ouverte, puis la séquence drainée. */
 const poser = (b: Banc, n: number) => draineCascade(b.getState, 10, () => n);
 
@@ -39,25 +39,27 @@ describe('entrer au site (Lustria 84 l.9-11)', () => {
     const b = banc();
     b.actions.entrerAuSite(RANGEES.ensevelie);
     expect(b.getState().site).toEqual({ rangee: RANGEES.ensevelie, surPiste: false, closes: [] });
-    expect(donnees(b)).toEqual([`citesTemples:${RANGEES.ensevelie}`]);
+    expect(donnees(b)).toEqual([`rangeesDeSite:${RANGEES.ensevelie}`]);
     expect(siteEnVue(b.getState())?.regles).toEqual([REGLE_DU_SITE]);
   });
 
   it('par le dé du site, plus son modificateur : la rangée ouverte prend le dé qui dépasse 100', () => {
     const b = banc();
-    b.actions.entrerAuSite(undefined, 30, true);
+    b.actions.entrerAuSite(undefined, 30, true, TABLE_DES_RUINES);
     expect(draineCascade(b.getState, 5, poseSurDeNonTombe(80))).toEqual(['entreeAuSite']);
     expect(b.getState().site).toEqual({ rangee: RANGEES.vivante, surPiste: true, closes: [] });
-    expect(donnees(b)).toEqual([`citesTemples:${RANGEES.vivante}`]);
+    expect(donnees(b)).toEqual([`rangeesDeSite:${RANGEES.vivante}`]);
   });
 
-  it.each<[[string?, number?], string]>([
-    [['inconnue'], t('site.refus.rangeeInconnue', { id: 'inconnue' })],
-    [[undefined, -5], t('site.refus.modificateur')],
+  it.each<[[string?, number?, boolean?, string?], RaisonDuRefus]>([
+    [['inconnue'], { motif: 'rangeeInconnue', id: 'inconnue' }],
+    [[undefined, -5, false, TABLE_DES_RUINES], { motif: 'modificateurDuSite' }],
+    [[], { motif: 'tableDeSitesInconnue' }],
+    [[undefined, 0, false, 'inconnue'], { motif: 'tableDeSitesInconnue' }],
   ])('refus %j', (args, refus) => {
     const b = banc();
     b.actions.entrerAuSite(...args);
-    expect(dernierRefus(b)).toBe(refus);
+    expect(dernierRefus(b)).toEqual(refus);
     expect(b.getState().site).toBeNull();
   });
 });
@@ -66,7 +68,7 @@ describe('quitter le site (#5274)', () => {
   it('le groupe quitte le site où il se tient : le site est nul ; hors de tout site, refusé', () => {
     const b = banc();
     b.actions.quitterLeSite();
-    expect(dernierRefus(b)).toBe(t('site.refus.horsSite'));
+    expect(dernierRefus(b)).toEqual({ motif: 'horsSite' });
     b.actions.entrerAuSite(RANGEES.ensevelie);
     b.actions.quitterLeSite();
     expect(b.getState().site).toBeNull();
@@ -81,7 +83,7 @@ describe('quitter le site (#5274)', () => {
     b.actions.entrerAuSite(RANGEES.ensevelie);
     b.actions.fouillerLeSite(HEROS, FOUILLES.aTest);
     changer(b);
-    expect(dernierRefus(b)).toBe(t('site.refus.fouilleEnCours'));
+    expect(dernierRefus(b)).toEqual({ motif: 'fouilleEnCours' });
     expect(poser(b, 1)[0]).toBe('fouilleDuSite');
     expect(b.getState().site).toEqual({ rangee: RANGEES.ensevelie, surPiste: false, closes: [FOUILLES.aTest] });
     expect(objetsRecus(b)).toEqual([OBJETS.or, OBJETS.stele]);
@@ -99,9 +101,9 @@ describe('fouiller le site (Lustria 84 l.44-51)', () => {
     expect(objetsRecus(b)).toEqual([OBJETS.or, OBJETS.stele, OBJETS.plaque]);
     expect(b.getState().site?.closes).toEqual([FOUILLES.sansTest]);
     expect(b.getState().gameTime).toBe(avant);
-    expect(donnees(b)).toEqual([`citesTemples:${RANGEES.profanee}`, `regles:${CONSEQUENCES.or}`, `regles:${CONSEQUENCES.stele}`, `regles:${CONSEQUENCES.plaque}`]);
+    expect(donnees(b)).toEqual([`rangeesDeSite:${RANGEES.profanee}`, `regles:${CONSEQUENCES.or}`, `regles:${CONSEQUENCES.stele}`, `regles:${CONSEQUENCES.plaque}`]);
     b.actions.fouillerLeSite(HEROS, FOUILLES.sansTest);
-    expect(dernierRefus(b)).toBe(t('site.refus.close'));
+    expect(dernierRefus(b)).toEqual({ motif: 'fouilleClose' });
   });
 
   it('à Test, non répétable : un échec coûte son jour sans clore ; le 01 donne aussi la bande `jet` ; la réussite close', () => {
@@ -138,7 +140,7 @@ describe('fouiller le site (Lustria 84 l.44-51)', () => {
     const b = banc();
     b.actions.entrerAuSite(RANGEES.piste);
     b.actions.fouillerLeSite(HEROS, FOUILLES.dePiste);
-    expect(dernierRefus(b)).toBe(t('site.refus.horsPiste'));
+    expect(dernierRefus(b)).toEqual({ motif: 'horsPiste' });
     b.actions.entrerAuSite(RANGEES.piste, 0, true);
     b.actions.fouillerLeSite(HEROS, FOUILLES.dePiste);
     poser(b, 2);
@@ -146,19 +148,30 @@ describe('fouiller le site (Lustria 84 l.44-51)', () => {
     expect(b.getState().site?.closes).toEqual([FOUILLES.dePiste]);
   });
 
+  it('à Test sans jour, non répétable : l’échec la close, sans trouvaille ni jour (MyEdO/game#5274)', () => {
+    const b = banc();
+    b.actions.entrerAuSite(RANGEES.piste, 0, true);
+    const avant = b.getState().gameTime;
+    b.actions.fouillerLeSite(HEROS, FOUILLES.dePiste);
+    poser(b, 99);
+    expect([journal(b).some((e) => e.sorte === 'fait' && e.fait.genre === 'argent'), b.getState().gameTime, b.getState().site?.closes]).toEqual([false, avant, [FOUILLES.dePiste]]);
+    b.actions.fouillerLeSite(HEROS, FOUILLES.dePiste);
+    expect(dernierRefus(b)).toEqual({ motif: 'fouilleClose' });
+  });
+
   it('refus : hors site, fouille absente de la rangée, héros hors du groupe, héros mort', () => {
     const b = banc();
     b.actions.fouillerLeSite(HEROS, FOUILLES.aTestRepetable);
-    expect(dernierRefus(b)).toBe(t('site.refus.horsSite'));
+    expect(dernierRefus(b)).toEqual({ motif: 'horsSite' });
     b.actions.entrerAuSite(RANGEES.vivante);
     b.actions.fouillerLeSite(HEROS, FOUILLES.sansTest);
-    expect(dernierRefus(b)).toBe(t('site.refus.fouilleAbsente', { rangee: 'Vivante' }));
+    expect(dernierRefus(b)).toEqual({ motif: 'fouilleAbsente', rangee: 'Vivante' });
     b.actions.fouillerLeSite('inconnu', FOUILLES.defense);
-    expect(dernierRefus(b)).toBe(t('pf.horsDuGroupe'));
+    expect(dernierRefus(b)).toEqual({ motif: 'herosAbsentDuGroupe' });
     b.setState({ party: b.getState().party.map((h) => (h.id === HEROS ? { ...h, dead: true } : h)) });
     b.actions.fouillerLeSite(HEROS, FOUILLES.defense);
-    expect(dernierRefus(b)).toBe(t('site.refus.horsDEtat', { name: 'A' }));
-    expect(siteEnVue(b.getState())?.fouilles[0].gestes.map((g) => g.refus)).toEqual([t('site.refus.horsDEtat', { name: 'A' }), null]);
+    expect(dernierRefus(b)).toEqual({ motif: 'horsDEtat', qui: 'A' });
+    expect(siteEnVue(b.getState())?.fouilles[0].gestes.map((g) => g.refus)).toEqual([{ motif: 'horsDEtat', qui: 'A' }, null]);
   });
 
   it('la sauvegarde rend le site et ses fouilles closes', () => {
@@ -177,7 +190,7 @@ describe('le site du lieu et sa mémoire (#6500, Lustria 84 l.9-11, l.44)', () =
     b.setState((s) => ({
       worldMap: {
         id: 'm', label: 'Carte', routes: [],
-        places: [ici, ailleurs].map((id) => ({ id, label: id, scene: { id }, pos: { x: 1, y: 1 }, site: { rangee } })),
+        places: [ici, ailleurs].map((id) => ({ id, label: id, scene: { id }, pos: { x: 1, y: 1 }, site: rangee === undefined ? { table: { id: TABLE_DES_RUINES } } : { rangee } })),
       },
       ...avecLaPosition(s, { lieu: ici }),
     }));
@@ -188,14 +201,14 @@ describe('le site du lieu et sa mémoire (#6500, Lustria 84 l.9-11, l.44)', () =
     const b = surPlace(RANGEES.profanee);
     expect(siteDuLieuEnVue(b.getState())?.geste).toEqual({ verbe: 'entrerAuSite', args: [] });
     b.actions.entrerAuSite();
-    expect(refusDeDepart(b.getState(), 'route', 'pied')).toBe(t('site.refus.dejaOuvert'));
+    expect(refusDeDepart(b.getState(), 'route', 'pied')).toEqual({ motif: 'siteDejaOuvert' });
     b.actions.fouillerLeSite(HEROS, FOUILLES.sansTest);
     b.actions.entrerAuSite();
-    expect(dernierRefus(b)).toBe(t('site.refus.dejaOuvert'));
+    expect(dernierRefus(b)).toEqual({ motif: 'siteDejaOuvert' });
     expect(siteDuLieuEnVue(b.getState())?.geste).toEqual({ verbe: 'quitterLeSite', args: [] });
     b.actions.quitterLeSite();
     b.actions.entrerAuSite();
-    expect(siteEnVue(b.getState())?.fouilles[0].gestes[0].refus).toBe(t('site.refus.close'));
+    expect(siteEnVue(b.getState())?.fouilles[0].gestes[0].refus).toEqual({ motif: 'fouilleClose' });
     b.actions.quitterLeSite();
     b.setState((s) => avecLaPosition(s, { lieu: ailleurs }));
     b.actions.entrerAuSite();
@@ -214,8 +227,10 @@ describe('le site du lieu et sa mémoire (#6500, Lustria 84 l.9-11, l.44)', () =
     if (typeof relue === 'string') throw new Error(relue);
     b.setState(chargerLaSave(relue, cat).etat);
     b.actions.entrerAuSite(RANGEES.vivante);
-    expect(dernierRefus(b)).toBe(t('site.refus.autreLieu'));
-    b.actions.entrerAuSite();
+    expect(dernierRefus(b)).toEqual({ motif: 'autreRangee' });
+    b.actions.entrerAuSite(undefined, 0, false, idDeFixture('tableDeSites', 'table-d-un-autre-site'));
+    expect([dernierRefus(b), b.getState().site], 'une autre table que celle du lieu').toEqual([{ motif: 'autreRangee' }, null]);
+    b.actions.entrerAuSite(undefined, 0, false, TABLE_DES_RUINES);
     expect(b.getState().site).toEqual({ lieu: ici, rangee: RANGEES.profanee, surPiste: false, closes: [FOUILLES.sansTest] });
     expect(b.getState().pendingCascade).toBeNull();
     sauvegarde.data.sitesVisites[ici].closes = [FOUILLES.dePiste];

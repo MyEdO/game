@@ -66,7 +66,7 @@ import qualitiesJson from './qualities.json';
 import mutationsJson from './mutations.json';
 import mutationTablesJson from './mutationTables.json';
 import structureCriticalsJson from './structure-criticals.json';
-import { deDeTirageDe, rangeesDe, type RangeeDe } from './schemas/rangees';
+import { rangeesDe, type RangeeDe } from './schemas/rangees';
 import { deDeLaTableTiree, type DeDeTable } from '../engine/tables';
 import { OPTIONAL_RULES } from '../engine/policy';
 import {
@@ -170,6 +170,7 @@ import type * as calendarIntercalaryDef from './schemas/defs/calendarIntercalary
 import type * as calendarPhasesDef from './schemas/defs/calendarPhases';
 import type * as merchantsDef from './schemas/defs/merchants';
 import type * as buildingsDef from './schemas/defs/buildings';
+import type * as modelesDeBatimentDef from './schemas/defs/modeles-de-batiment';
 import type * as structuresDef from './schemas/defs/structures';
 import type * as calendarWeekdaysDef from './schemas/defs/calendarWeekdays';
 import type * as qualitySubtypesDef from './schemas/defs/qualitySubtypes';
@@ -224,6 +225,7 @@ import type * as materialsDef from './schemas/defs/materials';
 import terrainsJson from './terrains.json';
 import type * as terrainsDef from './schemas/defs/terrains';
 import buildingsJson from './buildings.json';
+import modelesDeBatimentJson from './modeles-de-batiment.json';
 import ambianceJson from './ambiance.json';
 import localisationJson from './localisation.json';
 import type * as localisationDef from './schemas/defs/localisation';
@@ -844,6 +846,8 @@ export type KitDeToit = NonNullable<RoofMaterialDef['kit']>;
 
 /** Les types de bâtiment (#1715), au catalogue de donnée vivante. */
 export const buildings = datasetDe<typeof buildingsDef>(buildingsJson);
+/** Le catalogue des modèles de bâtiment, au catalogue de donnée vivante. */
+export const modelesDeBatiment = datasetDe<typeof modelesDeBatimentDef>(modelesDeBatimentJson);
 
 /**
  * Les matières d'UN domaine — vue DÉRIVÉE du document, jamais un second catalogue, et jamais un
@@ -1188,12 +1192,9 @@ export const mutationNature = datasetDe<typeof tableauDeLaNatureDeMutation>(muta
 /** Les documents du Tableau des cargaisons, un par voie et colonne saisonnière (MDG 15 l.404-418 ;
  *  MSRC 13 l.69-78) — app-owned éditable au Codex (`setDataset`), même référence. */
 export const cargaisonsAleatoires = datasetDe<typeof tableauDesCargaisons>(cargaisonsAleatoiresJson);
-/** La table des sites à fouiller (`sites.json`, Lustria 84 l.21-51), document à rangées tiré à son dé. */
-export const tableDesSites = datasetDe<typeof sitesDef>(sitesJson);
-/** Les rangées VIVANTES de la table des sites, que le Codex édite (`data/overrides.ts`). */
-export const rangeesDesSites = rangeesDe<typeof sitesDef>(tableDesSites);
-/** Le dé de tirage VIVANT de la table des sites. Lustria 84 l.11 */
-export const deDesSites = (): DeDeTable => deDeTirageDe<typeof sitesDef>(tableDesSites);
+/** Les tables de sites à fouiller (`sites.json`, Lustria 84 l.21-51), app-owned éditables au Codex (`setDataset`), même
+ *  référence. */
+export const tablesDeSites = datasetDe<typeof sitesDef>(sitesJson);
 
 /** Résout un État par son `id` STABLE (`ConditionId`). */
 export function findConditionById(id: string): EtatData | undefined {
