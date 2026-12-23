@@ -33,7 +33,6 @@ import {
   loseWounds,
   hasCondition,
   releaseConditionLocks,
-  aUnVerrouLevePar,
   syncDerivedConditions,
   removeActiveEffects,
   finDEffet,
@@ -121,7 +120,7 @@ import {
   type SequelleNeuve,
 } from './trauma';
 import { infectionsDePlaie, panserLaPlaie, traiterUneInfectionDePlaie } from './plaiesOuvertes';
-import { applyHealWounds, cappedHealAmount, plaieAPanser, soinMagiqueOperant } from './healing';
+import { aideOperante, applyHealWounds, cappedHealAmount, plaieAPanser, soinMagiqueOperant } from './healing';
 import {
   causeDuDecesDe,
   fateSaveOrDie,
@@ -169,7 +168,8 @@ import { norm } from '../lib/normalize';
 import { ConjureForm, conjureFormOptions, equipConjuredWeapon, specDArmeInvoquee } from './conjuredWeapons';
 import { polymorphOps } from './polymorph';
 import { jusquALaFinDuProchainTourDe, type Duration } from './duration';
-import { memeSource, suspendSource } from './suspension';
+import { fermerLeRachat } from './rachat';
+import { effetsAgissants, memeSource, suspendSource } from './suspension';
 import { deitySkills, priestCult } from './magic'; // cycle runtime (magic→ops) : appelé à l'application, jamais à l'init du module
 import { completerLElan, elanApresGain, elanApresPerte, elanDe, faitDElan, gagnerLElan, perdreLElan, type Elan } from './elan';
 // Type-only (effacé à la compilation) : la FORME unifiée des effets « à la touche » d'une arme
@@ -254,6 +254,9 @@ export {
   estOpDuRavitaillementDuLieu,
   estOpDesLieux,
   estOpDeTirageCommun,
+  estOpDeLaJustice,
+  estOpDesContacts,
+  estOpDeRangeeDeTable,
   estOpDuTrajet,
   differeesDeRangeeInertes,
   estTableDuNavire,
@@ -490,7 +493,7 @@ export function skillDRBonus(c: Combatant, skill: RefDesignee, domaine: string |
   // comme les passifs de trait.
   for (const m of c.auraMods ?? []) if (m.op.op === 'skillDRBonus' && matches(m.op.skill, domaineDe(m.op))) n += valeurSansTirage(m.op.bonus, c, cat);
   // Effets ACTIFS temporisés (op `skillDRBonus` exécutée — chanson de marin « Jacques Bret », MDG 09 l.228).
-  for (const e of c.activeEffects ?? []) for (const b of e.drBonus ?? []) if ('skill' in b && matches(b.skill, b.domaine)) n += b.bonus;
+  for (const e of effetsAgissants(c)) for (const b of e.drBonus ?? []) if ('skill' in b && matches(b.skill, b.domaine)) n += b.bonus;
   // Objets POSSÉDÉS : leur `passive` skillDRBonus (Boussole : « Les Tests d'Orientation bénéficient de
   // +1 DR avec l'aide d'une boussole », MDG 14 l.275) — NON gaté sur le port, comme `lockpicks`/`isRations`
   // (l'outil se sort pour servir) ; les passifs de VALEUR d'objet (skillMod des Bésicles) restent, eux,
@@ -567,7 +570,7 @@ export function charDRBonusOf(c: Combatant, char: CharKey | undefined, cat: Cata
     }
   }
   for (const m of c.auraMods ?? []) if (m.op.op === 'charDRBonus' && m.op.characteristic === char) n += valeurSansTirage(m.op.bonus, c, cat);
-  for (const e of c.activeEffects ?? []) for (const b of e.drBonus ?? []) if ('characteristic' in b && !b.testBrut && b.characteristic === char) n += b.bonus;
+  for (const e of effetsAgissants(c)) for (const b of e.drBonus ?? []) if ('characteristic' in b && !b.testBrut && b.characteristic === char) n += b.bonus;
   return n;
 }
 
@@ -579,12 +582,14 @@ export function charDRBonusOf(c: Combatant, char: CharKey | undefined, cat: Cata
  *  Psychologie, la seule source de l'affliction (`vs`) : CRB 041 l.25. */
 export function incomingAttackLines(
   cible: Combatant, mode: 'melee' | 'distance',
-  opts: { attaquant?: Combatant; flankRear?: boolean; deja?: readonly LigneDeModificateur[] } = {},
+  opts: { attaquant?: Combatant; flankRear?: boolean; deja?: readonly LigneDeModificateur[]; sansCouvert?: boolean } = {},
   cat: Catalogue = catalogueDuProcessus(),
 ): LigneDeModificateur[] {
   type Apport = Extract<GameOp, { op: 'incomingAttackMod' }>;
-  // La rangée `couvert` est celle de la règle `cible-sous-couverture`. CRB 036 l.159
-  const rangees = new Set<string>(opts.deja?.some((l) => memeSource(l.ref, { category: 'regles', id: 'cible-sous-couverture' })) ? ['couvert'] : []);
+  // La rangée `couvert` est celle de la règle `cible-sous-couverture`, que l'attaquant peut ignorer (`sansCouvert`).
+  // CRB 036 l.159 ; CRB 021 l.588
+  const couvert = opts.sansCouvert || opts.deja?.some((l) => memeSource(l.ref, { category: 'regles', id: 'cible-sous-couverture' }));
+  const rangees = new Set<string>(couvert ? ['couvert'] : []);
   const retenu = (op: Apport): boolean => {
     if (op.mode !== mode && op.mode !== 'all') return false;
     if (op.saufAttaquant && opts.attaquant && hasCondition(opts.attaquant, op.saufAttaquant.id, cat)) return false;
@@ -679,7 +684,7 @@ export type PassiveKind =
   | 'faim'         // pénalité de Faim : « Plus besoin de manger »
   | 'magique'      // effet ACTIF (ActiveEffect) : inconditionnel ; pool selon sa SOURCE (`poolDeNonCumul` : Sorts LDB 46 l.119, même Prière LDB 40 l.19), sinon sommé ; expire seul
   | 'etat'         // pénalité/effet d'un État (LDB 16) : pool NON-CUMUL, le pire seul (LDB 16 l.13) ; Exténué ×stacks
-  | 'ivresse'      // pénalité d'Ivresse (LDB 09 l.475) : sommée (LDB 14 l.95) ; ignorée 1 Round par la Détermination (flag `drunkIgnore`)
+  | 'ivresse'      // pénalité d'Ivresse (LDB 09 l.475) : sommée (LDB 14 l.95) ; écartée par la suspension de sa source (`sourceSuspended`)
   | 'intrinseque'; // trait/mutation/qualité : inconditionnel ET ADDITIF (Σ dans la base — corps/équipement permanent)
 
 /** Effet PASSIF porté par un élément (trauma/trait/mutation/qualité…) : une op + son profil d'annulation.
@@ -912,6 +917,9 @@ export interface OpsCtx {
   /** Branché par la couche state (`noyau/combat/perteHorsCoup.crochetsDeBlessure`) : OUVRE à la porte le Test que la règle
    *  `source` impose à `cible`. CRB 037 l.45 */
   onTestImpose?: (cible: Combatant, epreuve: FlowTestNode, source: EffectSource) => void;
+  /** Branché par la couche state (`noyau/combat/perteHorsCoup.crochetsDeBlessure`) : la chute de `metres` compte-t-elle comme
+   *  délibérée ? `true` : son Test est ouvert à la porte et la joue, l'op `fall` s'arrête là. CRB 021 l.109 */
+  onChute?: (cible: Combatant, metres: number) => boolean;
   /** GAIN d'Avantage de l'op `gainAdvantage`, fourni par le noyau (`noyau/combat/advantagePool.ts`
    *  `campGain` : seul point de gain en combat, AA 11 l.11-13, LDB 10 l.364). Absent : `engine/elan.gagnerLElan`. */
   onGainAdvantage?: (c: Combatant, n: number) => void;
@@ -1054,9 +1062,9 @@ function dureePortee(o: OpDuree & { op: string }, ctx: OpsCtx, sujets: SujetsDeF
 }
 
 /** Pose un effet actif PORTEUR : ops RÉCURRENTES (`opsPerRound`, re-jouées chaque fin de Round par `endOfRound`),
- *  Flow d'expiration (`flowAtExpiry`) ou effets déclenchés (`effects`). Durée : celle que l'op PORTE (`duration`), sinon celle du sort (`ctx`), Surincantation
+ *  Flow d'expiration (`flowAtExpiry`), effets déclenchés (`effects`) ou Flow à jouer pour s'en remettre (`rachat`). Durée : celle que l'op PORTE (`duration`), sinon celle du sort (`ctx`), Surincantation
  *  de Durée incluse. Les ops récurrentes doivent être round-safe (valeurs littérales) — pas de résolution de formule/`perSL` au tick. */
-function poserUnPorteur(target: Combatant, porte: Pick<ActiveEffect, 'opsPerRound' | 'flowAtExpiry' | 'effects' | 'effectId'>, ctx: OpsCtx, duration?: Duration): void {
+function poserUnPorteur(target: Combatant, porte: Pick<ActiveEffect, 'opsPerRound' | 'flowAtExpiry' | 'effects' | 'rachat' | 'effectId'>, ctx: OpsCtx, duration?: Duration): void {
   target.activeEffects = target.activeEffects ?? [];
   target.activeEffects.push({
     label: nomDeSource(ctx), bonus: 0,
@@ -1144,7 +1152,7 @@ export const OPS_CTX_PAR_REFERENCE = ['caster', 'hull', 'crew'] as const;
  *  le nom des individus, le résolveur d'objets et les hooks de Corruption (`noyau/corruptionFlow.crochetsDeCorruption`), de perte hors coup, d'Avantage
  *  et du sol, qui reçoivent leur cible en argument (`onOpposingAdvantage` sur le porteur `caster`), et les dés eux-mêmes (relus sur les étapes
  *  sœurs — jamais recopiés). */
-export const OPS_CTX_REBATIS = ['rng', 'idNeuf', 'catalogue', 'resolveTrapping', 'onCorruption', 'onCorruptionExposure', 'onPerteHorsCoup', 'onBlessureCritique', 'onTestImpose', 'onGainAdvantage', 'onSpendAdvantage', 'onOpposingAdvantage', 'onLacher', 'onZone', 'onInvocation', 'onReconstitution', 'onPoussee', 'onTeleportation', 'onChoixDeTrait', 'nomDIndividu', 'des'] as const;
+export const OPS_CTX_REBATIS = ['rng', 'idNeuf', 'catalogue', 'resolveTrapping', 'onCorruption', 'onCorruptionExposure', 'onPerteHorsCoup', 'onBlessureCritique', 'onTestImpose', 'onChute', 'onGainAdvantage', 'onSpendAdvantage', 'onOpposingAdvantage', 'onLacher', 'onZone', 'onInvocation', 'onReconstitution', 'onPoussee', 'onTeleportation', 'onChoixDeTrait', 'nomDIndividu', 'des'] as const;
 
 type CleClassee =
   | (typeof OPS_CTX_GELES)[number] | (typeof OPS_CTX_PAR_REFERENCE)[number]
@@ -1239,12 +1247,6 @@ const typeDeFin = (o: Extract<GameOp, { op: 'endPsych' }>, ctx: ContexteDeRetrai
 /** Un compte `base` + échelle de DR est-il positif sous `ctx` ? */
 function comptePositif(base: number, perSL: PerSL | undefined, ctx: ContexteDeRetrait): boolean {
   return base + slBonus(ctx, perSL) > 0 || (!!ctx.avantLeJet && !!perSL && perSL.amount > 0 && !perSL.onFailure);
-}
-
-/** L'acte de soin `act` lèverait-il quelque chose chez `c` : une séquelle qui attend l'Aide Médicale, un effet qui dure
- *  tant que ses séquelles (`tantQue`), un État qu'il déverrouille ? LDB 18 l.308-311 ; AA 08 l.240 */
-function aideOperante(c: Combatant, act: 'medicalAid' | 'magic'): boolean {
-  return (c.traumas ?? []).some((tr) => tr.awaitingMedicalAid) || (c.activeEffects ?? []).some((e) => e.tantQue && 'sequelles' in e.tantQue) || aUnVerrouLevePar(c, act);
 }
 
 /** Pourquoi l'op n'a rien à changer à sa cible : son id d'op, et ce qui manque ou ce qui l'en empêche. Rendue par
@@ -1948,11 +1950,18 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         if (perdus.length) retirerLesUnites(target, prisesEntieres(target, perdus), sortie, sourceDuLot(ctx), cat);
         break;
       }
+      case 'confisquer': {
+        const objets = o.tout ? (target.items ?? []).filter((i) => i.money === undefined) : [objetLePlusPrecieux(target, cat)].filter((i) => i !== undefined);
+        const bourse = bourseBrass(target);
+        if (bourse > 0) { setBourseBrass(target, 0, ctx.idNeuf, cat); emettre(target, faitDArgent(target, -bourse)); }
+        retirerLesUnites(target, prisesEntieres(target, objets), sortie, sourceDuLot(ctx), cat);
+        break;
+      }
       case 'statusMod': {
         const n = formuleDuCtx(o.amount, sujets, ctx);
         if (n === 0) break;
         target.activeEffects = target.activeEffects ?? [];
-        target.activeEffects.push({ label: nomDeSource(ctx), bonus: 0, duration: { scale: 'adventure' }, statusMod: n });
+        target.activeEffects.push({ label: nomDeSource(ctx), bonus: 0, duration: o.durationDays == null ? { scale: 'adventure' } : durationFromOp(o, ctx, sujets), statusMod: n });
         appliquer({ op: 'statusMod', amount: n });
         break;
       }
@@ -2272,6 +2281,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
       }
       case 'testMod': {
         const duree: Duration = o.pourLaProchaineAventure ? { scale: 'adventure' } : dureeDeclaree(o, ctx, sujets, durationFromCtx(ctx));
+        if (o.effet) removeActiveEffects(target, (e) => e.effectId === o.effet, lines, cat);
         // `characteristic` présent = modificateur QUALIFIÉ (Mystracine « +10 aux Tests d'Endurance et de FM,
         // −10 Ag/I/Int », LDB 71 l.33) → `testModChar`, lu par `testValue` pour les seuls Tests de cette
         // Caractéristique ; absent = mod GLOBAL (lu par `effectGlobalTestMod`, qui EXCLUT les qualifiés).
@@ -2280,6 +2290,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
           label: nomDeSource(ctx), bonus: 0,
           duration: duree,
           ...(o.unite === 'dr' ? { testModDR: o.amount } : { testMod: o.amount }),
+          ...(o.effet ? { effectId: o.effet } : {}),
           ...(o.characteristic ? { testModChar: o.characteristic } : {}),
           ...(o.weaponHand ? { testModHand: o.weaponHand } : {}),
           ...(o.movementOnly ? { testModMovementOnly: true } : {}),
@@ -2426,6 +2437,17 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
       }
       case 'atExpiry': {
         poserUnPorteur(target, { flowAtExpiry: o.flow }, ctx);
+        break;
+      }
+      case 'rachat': {
+        const duree = durationFromCtx(ctx);
+        poserUnPorteur(target, { rachat: { flow: o.flow, minutes: o.minutes } }, ctx, garanti(duree.scale === 'clock' ? duree : undefined, 'rachat', 'échéance d’horloge de la source'));
+        break;
+      }
+      case 'fermerLeRachat': {
+        const duree = durationFromCtx(ctx);
+        const ref = effectRef(ctx);
+        if (ref && duree.scale === 'clock') fermerLeRachat(target, ref, duree.until);
         break;
       }
       case 'effetsDeclenches': {
@@ -2595,6 +2617,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         const metres = declares.some((d) => d.champ === 'hauteur')
           ? de('hauteur')
           : formuleDuCtx(hauteur, sujets, ctx);
+        if (ctx.onChute?.(target, metres)) break;
         const pertes: Applique = [];
         const suite = applyFall(target, metres, declares.some((d) => d.champ === 'degats') ? de('degats') : 0, (blessures, mitigation) => {
           if (ctx.onPerteHorsCoup) ctx.onPerteHorsCoup(target, { blessures, lieu: 'corps', auteur: null, mitigation }, pertes);
@@ -2670,9 +2693,18 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
       case 'sinistreDesCoques':
       case 'annoncerLaRuine':
       case 'bloquerLePort':
+      case 'renforcerLeGuet':
       case 'jungleQuiAvance':
       case 'defricher':
       case 'tirageCommun':
+      case 'rangeeDeTable':
+      case 'delit':
+      case 'delitSolde':
+      case 'horsLaLoi':
+      case 'emprisonner':
+      case 'liberer':
+      case 'etablirUnContact':
+      case 'contactEvolue':
       case 'attaquesSubies':
       case 'perteDeBourse':
       case 'revenusDIntermede':
@@ -2883,6 +2915,13 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
           : finDEffet(target, e));
         retirerLesPions(target, pionVise(o, target, cat), portes, cat);
         absorber(portes);
+        break;
+      }
+      // MSRC 04 l.211
+      case 'suspendreLObjet': {
+        const duree = durationFromCtx(ctx);
+        suspendSource(target, { category: 'trappings', id: o.origine.id }, duree, nomDeSource(ctx), `suspension/${o.origine.id}`);
+        appliquer(o, duree);
         break;
       }
       // LDB 23 l.126 ; CRB 048 l.88

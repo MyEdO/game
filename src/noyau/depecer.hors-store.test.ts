@@ -7,7 +7,6 @@ import { describe, expect, it } from 'vitest';
 import { catalogueDeTest, livreDe, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { isConsumable, VIANDE_DE_GIBIER } from '../engine/consumables';
-import { makeRNG } from '../engine/dice';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { isRation, itemFromTrappingById, trappingDuCatalogue } from '../engine/items';
 import { entreeEnRencontre } from '../engine/persistence';
@@ -75,7 +74,7 @@ describe('Dépecer un gibier (DSLF 124 l.7-24)', () => {
     const banc = avecLaBete(BETE);
     banc.actions.utiliserLObjet('bete');
     const h = structuredClone(heros(banc));
-    const repas = dailyFoodUpkeep(h, rationsDuSac(h), 30, 3, makeRNG(1), undefined, catalogue);
+    const repas = dailyFoodUpkeep(h, rationsDuSac(h), 30, () => expect.unreachable('repu, aucun Test de privation'), catalogue);
     expect([repas.ate, repas.rationConsumed, h.items!.filter(isRation).length]).toEqual([true, true, 2]);
   });
 });

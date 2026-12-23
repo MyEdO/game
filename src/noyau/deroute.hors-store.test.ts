@@ -211,12 +211,12 @@ describe('la bande du groupe', () => {
     expect(etapeDeDeroute(banc)).toBeUndefined();
   });
 
-  it('Test raté : le groupe fuit et perd', () => {
+  it('Test raté : le groupe fuit', () => {
     const banc = rencontre();
     abattre(banc, 'b2');
     jouerLaDeroute(banc, 100);
     expect(fuyards(banc)).toEqual(['b1', 'b2', 'b3', 'b4']);
     draineCascade(banc.getState);
-    expect(banc.getState().battle!.over).toBe('defaite');
+    expect(banc.getState().battle!.over).toBe('fuite');
   });
 });

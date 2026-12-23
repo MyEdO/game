@@ -26,7 +26,7 @@ MATERIAUX = {
                     "fer": ("metal", "fer-noirci"), "ombre": ("accent", "ombre"), "braises": ("accent", "braises")},
     "comptoir-de-boutique": {**BOIS, "osier": ("bois", "osier"), **FOURNEE},
     "etageres-de-pains": {**BOIS, **FOURNEE},
-    "sacs-de-grain": {"toile": ("vet1", "toile-ecrue"), "corde": ("accent", "corde")},
+    "sacs-de-grain": {"toile": ("vet1", "toile-de-jute"), "corde": ("accent", "corde")},
 }
 
 BUDGET_TRIANGLES = {"four-a-pain": 10000, "comptoir-de-boutique": 4000, "etageres-de-pains": 12000, "sacs-de-grain": 4500}

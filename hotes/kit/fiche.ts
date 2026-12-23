@@ -13,6 +13,7 @@ import {
   gesteDeLaPuce,
   genreDe,
   gesteDuBouton,
+  gesteOuRefus,
   jetonsDesReserves,
   mentionDe,
   TEINTE,
@@ -120,8 +121,6 @@ const MOTS = {
   rien: 'Presser une chose de la fiche ouvre ici son détail.', caracteristique: 'Carac.', augmentations: 'Aug.',
 };
 
-/** Les attributs d'un bouton sur la pièce qui le porte, sa raison de refus en bulle. */
-const gesteDe = (b: Bouton) => `${gesteDuBouton(b)}${b.refus ? ` data-bulle="${esc(b.refus)}"` : ''}`;
 /** Le bouton `id` parmi `els`. */
 const boutonDe = (els: readonly Element[], id: string) => els.find((e): e is Bouton => e.type === 'bouton' && e.id === id);
 /** La puce `id` parmi `els`. */
@@ -164,21 +163,32 @@ const objetDu = (b: Bouton, d: DessinsDeLHote) => {
   const n = esc(b.page?.nom ?? b.libelle);
   return ligneDeListe({ marque: icone ? picto(d.icone(icone), 17, '', 1.5) : '', nom: n, cle: n, choisie: b.presse, fin: `<span class="raison">${esc(fin?.libelle ?? '')}</span>`, attrs: gesteDuBouton(b) });
 };
-/** Une Faveur due : son sceau, son créancier, son niveau et son solde ; pressée, choisie. */
+/** Une relation du porteur, son `nom` et ses `dits` derrière son sceau ; pressée, choisie. */
+const relationDu = (b: Bouton, d: DessinsDeLHote, nom: string, dits: string[]) => {
+  const icone = iconeDe(b.page);
+  const n = esc(nom);
+  return ligneDeListe({ marque: icone ? sceau(d.icone(icone), 'menu') : '', nom: n, cle: n, choisie: b.presse, attrs: gesteDuBouton(b),
+    fin: `<span class="raison">${dits.map(esc).join(separateur())}</span>` });
+};
+/** Une Faveur due : son créancier, son niveau et son solde. */
 const faveurDu = (b: Bouton, d: DessinsDeLHote) => {
   const els = b.page?.elements ?? [];
-  const icone = iconeDe(b.page);
   const solde = jaugeDe(els, 'solde');
-  const n = esc(b.page?.nom ?? b.libelle);
-  return ligneDeListe({ marque: icone ? sceau(d.icone(icone), 'menu') : '', nom: n, cle: n, choisie: b.presse, attrs: gesteDuBouton(b),
-    fin: `<span class="raison">${esc(puceDe(els, 'niveau')?.libelle ?? '')}${solde ? `${separateur()}${solde.courant} / ${solde.max}` : ''}</span>` });
+  return relationDu(b, d, b.page?.nom ?? b.libelle, [puceDe(els, 'niveau')?.libelle ?? '', ...(solde ? [`${solde.courant} / ${solde.max}`] : [])]);
+};
+/** Un Contact du porteur : sa sorte et son lieu, son service et sa relation, ou son absence. */
+const contactDu = (b: Bouton, d: DessinsDeLHote) => {
+  const els = b.page?.elements ?? [];
+  const absence = puceDe(els, 'absent');
+  const dits = absence ? [`${absence.libelle} ${absence.valeur ?? ''}`] : ['service', 'relation'].map((id) => puceDe(els, id)?.valeur ?? '');
+  return relationDu(b, d, b.libelle, dits);
 };
 /** Un geste de la chose ouverte en plaque : un bouton, armé quand il a le focus ; une liste, vers sa première valeur. */
 const gesteDObjet = (e: Element) => {
-  if (e.type === 'bouton') return plaque(esc(e.libelle), gesteDe(e), { armee: e.focus, fermee: e.refus !== null, taille: 'petite' });
+  if (e.type === 'bouton') return plaque(esc(e.libelle), gesteOuRefus(e), { armee: e.focus, fermee: e.refus !== null, taille: 'petite' });
   if (e.type !== 'choix' && e.type !== 'liste') return '';
   const [vers] = e.valeurs;
-  return plaque(esc(e.libelle), vers ? gesteDe(vers) : '', { fermee: e.refus !== null || !vers, prix: vers ? esc(vers.libelle) : '', taille: 'petite' });
+  return plaque(esc(e.libelle), vers ? gesteOuRefus(vers) : '', { fermee: e.refus !== null || !vers, prix: vers ? esc(vers.libelle) : '', taille: 'petite' });
 };
 /** Une liste de valeurs à choisir dans la chose ouverte : son intertitre, `note` à sa suite, chaque valeur en ligne,
  *  la pressée cochée, la refusée pâlie, ce qu'elle tait au bout ; les Sorts à lier, deux par rang. */
@@ -211,7 +221,7 @@ function ouvertDu(o: Entite, d: DessinsDeLHote): string {
     ${texte ? defile(`${prose([texte.texte], 'texte du livre', { table: d.table })}${source ? glose({ texte: esc(source.texte) }) : ''}${choisir}`, { classe: 'livre', cle: 'texte du livre' }) : choisir}
     ${entrainement ? `<div class="tete-l">${rubrique({ texte: esc(entrainement.nom) })}${etiquette({ texte: esc(puceDe(entrainement.elements, 'reste')?.libelle ?? ''), variante: 'compte', teinte: 'or' })}</div>${entrainement.elements.filter((e): e is Bouton => e.type === 'bouton').map((x) => ligneDeListe({
       marque: x.presse ? rond(coche, 'Fait', '', 'menu', { arme: true, marque: true }) : '<i class="trou"></i>', nom: esc(x.libelle), cle: esc(x.libelle),
-      fin: x.presse ? rubrique({ texte: `${esc(x.detail ?? '')}${separateur()}${MOTS.acquis}` }) : plaque('', gesteDe(x), { prix: esc(x.detail ?? ''), taille: 'petite', fermee: x.refus !== null }) })).join('')}` : ''}
+      fin: x.presse ? rubrique({ texte: `${esc(x.detail ?? '')}${separateur()}${MOTS.acquis}` }) : plaque('', gesteOuRefus(x), { prix: esc(x.detail ?? ''), taille: 'petite', fermee: x.refus !== null }) })).join('')}` : ''}
     ${nature ? `<p class="prose nature" data-texte="nature de la Faveur">${esc(nature.texte)}</p>${solde ? ligneDeListe({ nom: esc(solde.libelle), fin: `<span class="val">${solde.courant} / ${solde.max}</span>` }) : ''}
       ${rompre ? glose({ texte: esc(rompre.libelle), variante: 'avertissement' }) : ''}` : ''}
     <div class="gestes-o">${[...o.elements.filter((e) => e !== renvoi), ...(renvoi ? [renvoi] : [])].map(gesteDObjet).join('')}</div></div>`;
@@ -261,7 +271,7 @@ const armureDu = (e: Entite) => {
 };
 
 /** La page des possessions ouverte : l'armure portée par localisation (`armure`), sous elle la liste qui défile, ce
- *  qui est porté (`porte`), en vrac ou rangé (`vrac`), les Faveurs dues (`faveurs`) ; en tête de la colonne du volet,
+ *  qui est porté (`porte`), en vrac ou rangé (`vrac`), les Faveurs dues (`faveurs`), les Contacts (`contacts`) ; en tête de la colonne du volet,
  *  les panoplies (`panoplies`) l'une sous l'autre, ce à quoi elles servent au survol de leur titre, et le geste qui en
  *  crée une. */
 function pageDesPossessions(page: Entite, d: DessinsDeLHote): { page: string; tete: string } {
@@ -274,7 +284,8 @@ function pageDesPossessions(page: Entite, d: DessinsDeLHote): { page: string; te
     page: `<div class="inventaire">${armure ? armureDu(armure) : ''}
         ${defile(`${lignes(entiteDe(page.elements, 'porte'), objetDu)}
           ${lignes(entiteDe(page.elements, 'vrac'), objetDu)}
-          ${lignes(entiteDe(page.elements, 'faveurs'), faveurDu)}`, { classe: 'liste', liste: true })}</div>`,
+          ${lignes(entiteDe(page.elements, 'faveurs'), faveurDu)}
+          ${lignes(entiteDe(page.elements, 'contacts'), contactDu)}`, { classe: 'liste', liste: true })}</div>`,
     tete: panoplies ? `<div class="tenue"><div class="aide"${apercuDe({ nom: esc(panoplies.nom), texte: MOTS.aide })}>${rubrique({ texte: esc(panoplies.nom), note: MOTS.panoplies })}</div>
           <div class="sets">${sets.map((s) => setDu(s, d)).join('')}<div class="set neuf"${creer ? ` ${gesteDuBouton(creer)} data-bulle="${esc(creer.libelle)}"` : ''}>${picto(d.icone('interface/ajouter'), 16, '', 1.8)}</div></div></div>` : '',
   };
@@ -297,7 +308,7 @@ const pageDesTermes = (termes: readonly (Puce | Ligne)[]) => {
     const [carac, aug, acheter] = [part(t, 'caracteristique'), part(t, 'augmentations'), t.page && boutonDe(t.page.elements, 'acheter')];
     return ligneDeListe({
       nom: esc(t.libelle), cle: esc(t.libelle), choisie: t.ton === 'reussite', attrs: gesteDeLaPuce(t),
-      fin: `${colonnes(carac ? `${esc(carac.libelle)} ${esc(carac.valeur ?? '')}` : '', esc(aug?.valeur ?? ''), esc(t.valeur ?? ''))}${acheter ? plaque(esc(acheter.libelle), gesteDe(acheter), { prix: esc(acheter.detail ?? ''), taille: 'petite', fermee: acheter.refus !== null }) : achete ? '<i class="sans-achat"></i>' : ''}`,
+      fin: `${colonnes(carac ? `${esc(carac.libelle)} ${esc(carac.valeur ?? '')}` : '', esc(aug?.valeur ?? ''), esc(t.valeur ?? ''))}${acheter ? plaque(esc(acheter.libelle), gesteOuRefus(acheter), { prix: esc(acheter.detail ?? ''), taille: 'petite', fermee: acheter.refus !== null }) : achete ? '<i class="sans-achat"></i>' : ''}`,
     });
   }).join('')}</div>`, { liste: true });
 };

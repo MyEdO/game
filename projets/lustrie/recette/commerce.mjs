@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url';
 import { CAPTURES, choisirSurLaCarte, erreurs, lancer, page, polices } from './commun.mjs';
 
 const script = fileURLToPath(new URL('./halle.ts', import.meta.url));
-const parties = JSON.parse(execFileSync(process.execPath, ['--import', 'tsx', script], { encoding: 'utf8' }));
+const parties = JSON.parse(execFileSync(process.execPath, ['--import', 'tsx', script], { encoding: 'utf8', maxBuffer: Infinity }));
 const navigateur = await lancer();
 try {
   for (const cas of ['achat', 'vente', 'butin', 'port']) {
@@ -50,7 +50,7 @@ try {
         assert.ok(await p.locator('.autres-gestes [data-id="brader"]').isVisible());
         await clic('[data-negoce="achat"]');
         await clic('.ouvrir-offre');
-        await p.locator('.compte [data-id$="#acheter/true"]').waitFor();
+        await p.locator('.compte [data-id*="#porteur/"]').waitFor();
         await clic('[data-negoce="vente"]');
         await capture('halle-vente');
         await redimensionner(390, 844);

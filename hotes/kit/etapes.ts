@@ -4,7 +4,7 @@
  * faites. Chaînes HTML que dessine `etapes.css`.
  */
 import type { Bouton, Element, Entite, Puce } from '../../src/hote/elements';
-import { gesteDuBouton, type DessinsDeLHote } from './elements';
+import { gesteDuBouton, gesteOuRefus, type DessinsDeLHote } from './elements';
 import { croix, esc, picto, plaque, rond, ruban } from './kit';
 import { filet } from './listes';
 import { etiquette, ligne, nom } from './textes';
@@ -19,9 +19,9 @@ const parId = <T extends Element['type']>(els: readonly Element[] | undefined, t
 export function friseDesEtapes(etapes: readonly Bouton[], fermer: Bouton | undefined, d: DessinsDeLHote): string {
   const rang = etapes.findIndex((b) => b.presse);
   const etape = (b: Bouton, k: number) => (k < rang
-    ? `<div class="etape faite" ${gesteDuBouton(b)}>${rond(d.icone('interface/fait'), 'Fait', '', 'menu', { marque: true })}<span class="rubrique">${esc(b.libelle)}</span></div>`
-    : k === rang ? `<div class="etape en-cours" ${gesteDuBouton(b)}>${ruban(`${esc(b.libelle)}<small class="chiffres">${rang + 1}/${etapes.length}</small>`)}</div>`
-      : `<div class="etape a-venir" ${gesteDuBouton(b)}><i class="clou"></i>${k === rang + 1 ? `<span class="rubrique">${esc(b.libelle)}</span>` : ''}</div>`);
+    ? `<div class="etape faite" ${gesteOuRefus(b)}>${rond(d.icone('interface/fait'), 'Fait', '', 'menu', { marque: true })}<span class="rubrique">${esc(b.libelle)}</span></div>`
+    : k === rang ? `<div class="etape en-cours" ${gesteOuRefus(b)}>${ruban(`${esc(b.libelle)}<small class="chiffres">${rang + 1}/${etapes.length}</small>`)}</div>`
+      : `<div class="etape a-venir" ${gesteOuRefus(b)}><i class="clou"></i>${k === rang + 1 ? `<span class="rubrique">${esc(b.libelle)}</span>` : ''}</div>`);
   return `<div class="suite-d-etapes"><i class="rail"></i><i class="rail fait"></i>${etapes.map(etape).join('')}</div>${croix(d.icone('interface/fermer'), fermer ? gesteDuBouton(fermer) : '')}`;
 }
 

@@ -4,6 +4,7 @@ import { activeDRDuBras, drDesTestsBruts, sourcesDAvantage } from '../engine/con
 import { evalCondition, type ActiviteDuTest, type Condition } from '../engine/flowCore';
 import { soldeDuTest } from '../engine/reverseToken';
 import { sequellesDuTest } from '../engine/sequellesDuTest';
+import { effetsAgissants } from '../engine/suspension';
 import { effectiveSkillCharKey, type TestDesigne } from '../engine/skills';
 import { avecSource, probabiliteDeReussite, type Cible, type JetDeTest } from '../engine/tests';
 import { sommeDesModificateursDR, type Combatant, type ReverseQuery } from '../engine/types';
@@ -42,7 +43,7 @@ export function apportsDuPorteur(s: PartieLue, jet: JetDUneFiche, c: Combatant |
   if (!c) return { cible, q: { ...jet.teste }, dr: 0, echec: false };
   const { teste, contexte, psych, menace } = jet;
   const carac = effectiveSkillCharKey(c, teste, undefined, cat);
-  const atteintes = c.traumas?.some((t) => t.crb) || c.activeEffects?.some((e) => e.testModHand && e.testModDR);
+  const atteintes = c.traumas?.some((t) => t.crb) || effetsAgissants(c).some((e) => e.testModHand && e.testModDR);
   const effets = atteintes ? sequellesDuTest(c, entreeDe('skills', teste.skill?.id, cat), carac, cible.combat) : undefined;
   const sources = [...sourcesDeMonture(s, c, cat), ...(effets?.sources ?? []), ...sourcesDAvantage(c, { ...teste, contexte, psych, menace }, conditionsTenues(s), cat)];
   const activite = activiteJetee(s, c.id);
@@ -52,6 +53,13 @@ export function apportsDuPorteur(s: PartieLue, jet: JetDUneFiche, c: Combatant |
     + (bras?.weaponHand || bras?.deuxMains ? activeDRDuBras(c, bras) : 0)
     + (cible.combat ? 0 : sommeDesModificateursDR(drDuPorteur(c, { teste, contexte, psych }, cat)));
   return { cible: sources.reduce(avecSource, cible), q, dr, echec: !!effets?.echec };
+}
+
+/** Le solde net d'Avantage du jet neuf `jet` contre `cible`, avant son dé. CRB 024 l.50-54 */
+export function soldeAttendu(s: PartieLue, jet: JetDUneFiche, cible: Cible): number {
+  const c = porteurDuJet(s, jet);
+  const a = apportsDuPorteur(s, jet, c, cible);
+  return soldeDuTest(c, a.q, a.cible, catalogueDu(s)).net;
 }
 
 /** La probabilité (0 à 1) de réussite du jet neuf `jet` contre `cible`, ce que son porteur y apporte compris

@@ -56,7 +56,7 @@ import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { SujetDuJet } from '../data/schemas/grammaire/mecanique';
 import type { ActiviteDuTest } from '../engine/flowCore';
-import { bandageSeul, HEAL_SKILL, IDS_DU_TEST_DE_SOIN, type TestDeSoin } from '../engine/healing';
+import { soinSansTest, HEAL_SKILL, IDS_DU_TEST_DE_SOIN, type TestDeSoin } from '../engine/healing';
 import type { MenaceId } from '../engine/menace';
 import type { FermetureDuJet, RaisonDuRefus } from '../engine/journal';
 import type { Get, PatchDeFlux, Set } from './flowTypes';
@@ -223,7 +223,7 @@ import {
   type CastResult,
 } from '../engine/magic';
 import { refusDeDecisionDeGroupe } from './netOwnership';
-import { estOperation, soinSansAcces } from './acteDeSoin';
+import { estOperation, roundSansTest, soinAEngager, soinSansAcces } from './acteDeSoin';
 import { lancerLActeDeSoin } from './medicFlow';
 import { crewRoleValue } from '../engine/crewMorale';
 import { cibleDeLaRangee, porteurDeLaRangee } from './progresEtendu';
@@ -1960,8 +1960,9 @@ export const FLOWS = paresseux({
    *  multi-passes) a son propre flux `chirurgie` ci-dessous (une passe = une modale influençable). */
   soins: () => makeRollFlow<PendingHeal>({
     key: 'pendingHeal',
-    sansJet: (p, s) => bandageSeul(p.test, catalogueDu(s), p.roll, p.mode) || soinSansAcces(s, p), // CRB 042 l.57
-    cloture: (p, s) => soinSansAcces(s, p) || (bandageSeul(p.test, catalogueDu(s), p.roll, p.mode) && !p.bandagesDe) ? 'nonOffert' : null,
+    // CRB 042 l.57 ; LDB 67 l.13
+    sansJet: (p, s) => soinSansTest(p.test, catalogueDu(s), p.roll, p.mode) || soinAEngager(p) || soinSansAcces(s, p) || roundSansTest(s, p),
+    cloture: (p, s) => (soinAEngager(p) || soinSansAcces(s, p) ? 'nonOffert' : null),
     // Hors combat, le premier jet, quel que soit le geste qui le pose, part de l'infirmerie (`lancerLActeDeSoin` : refus
     // de l'acte, tarif du PNJ, opération armée) ; son brouillon se change d'acte (`soins.mode`) et ne s'annule pas.
     premierJet: (get, set, p) => !!get().battle || lancerLActeDeSoin(get, set, p),
@@ -1978,7 +1979,7 @@ export const FLOWS = paresseux({
     // Inversion (LDB 23 l.209/218 ; LDB 10 l.899) : le Test déclaré, sous le contexte `bandages` quand une Guérison
     // engage des Bandages ; le dé renversé s'évalue comme `resolve`.
     reverse: {
-      skillOf: (_s, p) => (p.test === 'guerison' ? { skill: { id: HEAL_SKILL }, ...(p.bandagesDe ? { contexte: 'bandages' as const } : {}) } : IDS_DU_TEST_DE_SOIN[p.test]),
+      skillOf: (_s, p) => (p.test === 'guerison' ? { skill: { id: HEAL_SKILL }, ...(p.fourniture && p.mode !== 'remede' ? { contexte: 'bandages' as const } : {}) } : IDS_DU_TEST_DE_SOIN[p.test]),
       current: (p) => (p.roll != null ? { roll: p.roll, cible: cibleDe(p) } : null),
       evaluate: (s, p, actor, _get, tr) => {
         const issue = issueDuSoin(s, actor, p.test, tr);

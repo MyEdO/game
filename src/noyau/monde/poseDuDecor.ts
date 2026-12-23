@@ -12,6 +12,7 @@
  * l'éditeur et le jeu retirent l'appui qui ne tient plus dans la mutation même (`normaliserLesAppuis`) : l'objet
  * retombe sur le sol de sa case. PUR.
  */
+import { dansLeContour } from '../../geometry/contour';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { entreeDe, type Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { calageDuDecalage, dessusSous, empreinteDuProp, offsetAncre, type Calage } from '../../data/schemas/props.types';
@@ -23,7 +24,7 @@ import { sceneMetresPerTile } from '../../geometry/grid';
 function dessusA(support: SceneEntity, p: { x: number; y: number }, mpt: number, cat: Catalogue): number | undefined {
   const a = ancreDuDecor(support, mpt, cat);
   // LE site de conversion cases → mètres de l'appui (#1507, déclaré par `noyau/monde/echelle-de-scene.test.ts`).
-  return dessusSous(entreeDe('props', support.decor?.id, cat), support.facing, (p.x - a.x) * mpt, (p.y - a.y) * mpt);
+  return dessusSous(entreeDe('props', support.decor?.id, cat), support, (p.x - a.x) * mpt, (p.y - a.y) * mpt);
 }
 
 const entite = (scene: SceneDuVolume, id: string): SceneEntity | undefined => scene.entities.find((e) => e.id === id);
@@ -58,11 +59,26 @@ export function portePar(scene: SceneDuVolume, e: SceneEntity, id: string): bool
   return false;
 }
 
+/** Le sol (m) de l'étage `ent.z` de la maison où tombe l'ancre de `ent`, quand la scène n'a pas de couche à ce rang ;
+ *  `undefined` s'il a une couche, ou si aucune maison n'a cet étage là. */
+export function solDEtage(scene: SceneDuVolume, ent: SceneEntity, cat: Catalogue = catalogueDuProcessus()): number | undefined {
+  const z = ent.z ?? 0;
+  if (z <= 0 || !scene.emprises?.length || scene.layers.some((l) => l.z === z)) return undefined;
+  const ancre = ancreDuDecor(ent, sceneMetresPerTile(scene), cat);
+  for (const { batisseur, contour } of scene.emprises)
+    if (batisseur?.type === 'maisonMarchande' && z < batisseur.floors && dansLeContour(ancre, contour)) return z * batisseur.story;
+  return undefined;
+}
+
+/** Le sol (m) sous un décor : celui de l'étage de maison où il est posé (`solDEtage`), sinon celui de sa case. */
+export const solDuDecor = (scene: SceneDuVolume, ent: SceneEntity, cat: Catalogue = catalogueDuProcessus()): number =>
+  solDEtage(scene, ent, cat) ?? heightAt(scene, ent.pos.x, ent.pos.y, ent.z ?? 0);
+
 /** Le PIED d'un décor, en mètres : le dessus de son support à l'aplomb de son ancre quand son appui tient, sinon le sol
- *  de sa case. */
+ *  sous lui (`solDuDecor`). */
 export function piedDuDecor(scene: SceneDuVolume, ent: SceneEntity, cat: Catalogue = catalogueDuProcessus()): number {
   const support = ent.sur && !fauteDAppui(scene, ent, cat) ? entite(scene, ent.sur) : undefined;
-  if (!support) return heightAt(scene, ent.pos.x, ent.pos.y, ent.z ?? 0);
+  if (!support) return solDuDecor(scene, ent, cat);
   const mpt = sceneMetresPerTile(scene);
   return piedDuDecor(scene, support, cat) + dessusA(support, ancreDuDecor(ent, mpt, cat), mpt, cat)!;
 }
@@ -99,10 +115,10 @@ function sansAppui(e: SceneEntity): SceneEntity {
 export function poseDeLAncre(scene: Scene, ent: SceneEntity, a: { x: number; y: number }, cat: Catalogue = catalogueDuProcessus()): { pos: { x: number; y: number }; calage: Calage } {
   const mpt = sceneMetresPerTile(scene);
   const prop = entreeDe('props', ent.decor?.id, cat);
-  const milieu = offsetAncre(empreinteDuProp(prop, ent.facing, mpt));
+  const milieu = offsetAncre(empreinteDuProp(prop, ent, mpt));
   const borne = (v: number, n: number) => Math.max(0, Math.min(n - 1, Math.round(v)));
   const pos = { x: borne(a.x - milieu.x, scene.dimensions.w), y: borne(a.y - milieu.y, scene.dimensions.h) };
-  return { pos, calage: calageDuDecalage(prop, ent.facing, mpt, { x: a.x - pos.x - milieu.x, y: a.y - pos.y - milieu.y }) };
+  return { pos, calage: calageDuDecalage(prop, ent, mpt, { x: a.x - pos.x - milieu.x, y: a.y - pos.y - milieu.y }) };
 }
 
 /** `apres` où chaque décor que `id` porte dans `avant`, de proche en proche, a suivi son ancre du même déplacement

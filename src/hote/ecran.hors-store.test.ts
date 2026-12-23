@@ -24,7 +24,7 @@ import { MINUTES_PER_DAY } from '../engine/clock';
 import { turnEconomyStamp } from '../noyau/endTurnGuard';
 import { choixPiegeLame, finishVictory } from '../noyau/combatFlow';
 import { bandRowOfStep, bandStep, choiceStep, monoStep } from '../noyau/rollSeam';
-import { flowStakeRef } from '../data';
+import { ACTIVITIES, flowStakeRef, offertASonEdition } from '../data';
 import { estUneCle, t } from '../i18n';
 import { avecSigne } from '../lib/avecSigne';
 import type { Bouton, Entite } from './elements';
@@ -697,6 +697,18 @@ describe('l’interlude à l’écran (`Projection.interlude`, #4574)', () => {
     const heros = corps(etat).find((e): e is Entite => e.id === `repit/${id}`)!;
     return (id: string) => heros.elements.find((e): e is Choix => e.id === id)!.valeurs.map((v) => v.libelle);
   };
+
+  it.each([['4e', undefined], ['5e', '5e']] as const)('la Commande et la Faveur d’un héros %s montrent leur fiche du Codex, sous son édition (LDB 23 l.139-151, l.178-184 ; CRB 048 l.78-84, l.196-206)', (edition, progression) => {
+    const { banc, id } = bancDeLInterlude();
+    banc.setState((s) => ({ party: s.party.map((h) => ({ ...h, progression })) }));
+    banc.getState().accorderLaFaveur(id, 'mineure', 'un aubergiste', 'Un service', 'due');
+    const elements = corps(banc.getState()).find((e): e is Entite => e.id === `repit/${id}`)!.elements;
+    for (const [choix, resolver] of [['order', 'commande'], ['faveur', 'rachatDeFaveur']] as const) {
+      const activite = ACTIVITIES.find((a) => a.resolver === resolver && offertASonEdition(a, edition))!;
+      const offre = elements.find((e): e is Choix => e.id === choix)!;
+      expect(offre.apercu, choix).toMatchObject({ nom: offre.libelle, texte: expect.any(String), pied: expect.stringMatching(new RegExp(` p\\.${activite.source.page}$`)) });
+    }
+  });
 
   it('chaque valeur dite avec son coût, en PX ou en prix, par le même composeur que l’échoppe', () => {
     const { banc, id } = bancDeLInterlude();

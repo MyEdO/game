@@ -62,52 +62,52 @@ const cat = catalogueDeTest({
 describe('calage d’un décor dans le jeu libre de son empreinte', () => {
   it('à 2 m/case, un coffre plaqué au nord recule de son jeu libre, sa serrure comprise ; centré sans calage', () => {
     // Corps du coffre au cap S : x ∈ [-0,44 ; 0,44] m, y ∈ [-0,32 ; 0,34] m dans une case de 2 m.
-    expect(decalageDuCalage(coffre, 'S', 2, undefined)).toEqual({ x: 0, y: 0 });
-    const nord = decalageDuCalage(coffre, 'S', 2, { x: 0, y: -1 });
+    expect(decalageDuCalage(coffre, { facing: 'S' }, 2, undefined)).toEqual({ x: 0, y: 0 });
+    const nord = decalageDuCalage(coffre, { facing: 'S' }, 2, { x: 0, y: -1 });
     expect(nord.y).toBeCloseTo(-0.34);
-    expect(decalageDuCalage(coffre, 'S', 2, { x: 0, y: 1 }).y).toBeCloseTo(0.33);
-    expect(decalageDuCalage(coffre, 'S', 2, { x: 1, y: 0 }).x).toBeCloseTo(0.28);
+    expect(decalageDuCalage(coffre, { facing: 'S' }, 2, { x: 0, y: 1 }).y).toBeCloseTo(0.33);
+    expect(decalageDuCalage(coffre, { facing: 'S' }, 2, { x: 1, y: 0 }).x).toBeCloseTo(0.28);
   });
 
   it('le calage suit le cap : tourné d’un quart, le même coffre a son jeu libre sur l’autre axe', () => {
-    expect(decalageDuCalage(coffre, 'E', 2, { x: 1, y: 0 }).x).toBeCloseTo(decalageDuCalage(coffre, 'S', 2, { x: 0, y: 1 }).y);
+    expect(decalageDuCalage(coffre, { facing: 'E' }, 2, { x: 1, y: 0 }).x).toBeCloseTo(decalageDuCalage(coffre, { facing: 'S' }, 2, { x: 0, y: 1 }).y);
   });
 
   it('à 1 m/case, le jeu libre se resserre et le corps reste dans sa case', () => {
-    const est = decalageDuCalage(coffre, 'S', 1, { x: 1, y: 0 });
+    const est = decalageDuCalage(coffre, { facing: 'S' }, 1, { x: 1, y: 0 });
     expect(est.x).toBeCloseTo(0.06);
   });
 
   it('le calage et le décalage sont inverses l’un de l’autre, et un décalage au-delà du jeu libre se borne au bord', () => {
     for (const mpt of [1, 2])
       for (const c of [{ x: 0.5, y: -0.25 }, { x: -1, y: 1 }]) {
-        const retour = calageDuDecalage(coffre, 'S', mpt, decalageDuCalage(coffre, 'S', mpt, c));
+        const retour = calageDuDecalage(coffre, { facing: 'S' }, mpt, decalageDuCalage(coffre, { facing: 'S' }, mpt, c));
         expect(retour.x).toBeCloseTo(c.x);
         expect(retour.y).toBeCloseTo(c.y);
       }
-    expect(calageDuDecalage(coffre, 'S', 2, { x: 3, y: -3 })).toEqual({ x: 1, y: -1 });
+    expect(calageDuDecalage(coffre, { facing: 'S' }, 2, { x: 3, y: -3 })).toEqual({ x: 1, y: -1 });
   });
 });
 
 describe('dessus d’un décor', () => {
   it('le plateau d’une table, à 0,78 m ; rien hors de la table', () => {
-    expect(dessusSous(tableHaute, 'S', 0.2, -0.1)).toBeCloseTo(0.78);
-    expect(dessusSous(tableHaute, 'S', 0.6, 0)).toBeUndefined();
+    expect(dessusSous(tableHaute, { facing: 'S' }, 0.2, -0.1)).toBeCloseTo(0.78);
+    expect(dessusSous(tableHaute, { facing: 'S' }, 0.6, 0)).toBeUndefined();
   });
 
   it('le plateau rond d’une table ronde, porté par un cylindre debout', () => {
-    const rond = dessusSous(tableRonde, 'S', 0.3, 0.3);
+    const rond = dessusSous(tableRonde, { facing: 'S' }, 0.3, 0.3);
     expect(rond).toBeGreaterThan(0.7);
     expect(rond).toBeLessThan(0.9);
   });
 
   it('le dessus d’un lit est le plus haut de ses épaisseurs à l’aplomb du point', () => {
-    expect(dessusSous(lit, 'S', 0.4, 0)).toBeCloseTo(0.62);
-    expect(dessusSous(lit, 'S', -0.8, 0)).toBeCloseTo(0.66);
+    expect(dessusSous(lit, { facing: 'S' }, 0.4, 0)).toBeCloseTo(0.62);
+    expect(dessusSous(lit, { facing: 'S' }, -0.8, 0)).toBeCloseTo(0.66);
   });
 
   it('un couvercle bombé ne porte rien', () => {
-    expect(dessusSous(coffre, 'S', 0, 0)).toBeUndefined();
+    expect(dessusSous(coffre, { facing: 'S' }, 0, 0)).toBeUndefined();
   });
 });
 

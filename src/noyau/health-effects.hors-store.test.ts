@@ -8,6 +8,7 @@ import { describe, it, expect, beforeEach } from 'vitest';
 import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { applyEffects, runFlow } from './combatEffects';
 import { applierDe } from './cascade';
+import { draineCascade } from './cascade.testkit';
 import { tousLesHerosDeScenario } from '../scenes/test-scenarios/_heros';
 import { findVehicleById } from '../data';
 import { effectiveChar } from '../engine/characteristics';
@@ -48,6 +49,7 @@ describe('Effet inflictHunger (LDB 18 l.337-343)', () => {
     const before = party.map((h) => h.wounds.current);
     banc.setState({ party });
     applyEffects(banc.getState, banc.setState, [{ type: 'inflictHunger', days: 2, target: 'groupe' }]);
+    expect(draineCascade(banc.getState, 20, () => 10), 'un dé à la porte par héros').toEqual(['privationDe', 'privationDe']);
     const after = banc.getState().party;
     expect(after[0].hunger?.failures).toBe(2);
     // 2ᵉ échec → au moins 1 Blessure sur chaque héros.
@@ -59,13 +61,14 @@ describe('Effet inflictHunger (LDB 18 l.337-343)', () => {
     const party = tousLesHerosDeScenario(idsDeTest).slice(0, 1);
     banc.setState({ party });
     applyEffects(banc.getState, banc.setState, [{ type: 'inflictHunger', days: 2, target: 'heros', heroId: party[0].id }]);
+    draineCascade(banc.getState, 20, () => 1);
     const id = party[0].id;
     expect(faitsDe(banc.getState().journal).filter((f) => f.cible === id && (f.genre === 'privation' || f.genre === 'blessures'))).toEqual([
       { genre: 'privation', cible: id, camp: 'groupe', besoin: 'faim', valeur: 1 },
       { genre: 'blessures', cible: id, camp: 'groupe', valeur: -3 }, // #6093
       { genre: 'privation', cible: id, camp: 'groupe', besoin: 'faim', valeur: 1, aggrave: true },
       { genre: 'blessures', cible: id, camp: 'groupe', valeur: -1 }, // #6093
-      { genre: 'blessures', cible: id, camp: 'groupe', valeur: -1, mitigation: { pa: 'ignores', be: 'deduit' } }, // graine 7 du banc
+      { genre: 'blessures', cible: id, camp: 'groupe', valeur: -1, mitigation: { pa: 'ignores', be: 'deduit' } }, // d10 posé à 1, au moins 1 Dégât
     ]);
   });
 
@@ -207,6 +210,7 @@ describe('Effet inflictThirst (LDB 18 l.340, miroir de la Faim)', () => {
     const before = party.map((h) => h.wounds.current);
     banc.setState({ party });
     applyEffects(banc.getState, banc.setState, [{ type: 'inflictThirst', days: 2, target: 'groupe' }]);
+    expect(draineCascade(banc.getState, 20, () => 10), 'un dé à la porte par héros').toEqual(['privationDe', 'privationDe']);
     const after = banc.getState().party;
     expect(after[0].thirst?.failures).toBe(2);
     expect(after[0].wounds.current).toBeLessThan(before[0]);

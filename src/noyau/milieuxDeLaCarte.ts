@@ -3,7 +3,8 @@
  * route, déclaré par sa région ou dessiné par le décor de son cadre, et l'eau de ses routes. PUR. VDM 12 l.147 ; MSRC 04 l.17
  */
 import { collectionDuCatalogue, type Catalogue } from '../data/schemas/catalogue/catalogue';
-import { croisement, dansLeContour, longueurHorsDe, traceDansLaMer } from './decorDeCarte';
+import { dansLeContour } from '../geometry/contour';
+import { croisement, longueurHorsDe, traceDansLaMer } from './decorDeCarte';
 import { nourrisParLesSiens, type OpDeSubsistance } from '../engine/provisions';
 import type { Combatant } from '../engine/types';
 import { milieuDuVoyage } from '../engine/shipBuild';
@@ -50,7 +51,7 @@ function terresDuSite(carte: WorldMap | null | undefined, ou: OuSurLaCarte | und
 /** Les milieux d'eau du site `ou` de la carte `carte` : celui dont la `voie` est l'eau de la route (`MapRoute.sea`,
  *  `MapRoute.river`), ou d'une route qui finit au lieu. LDB 10 l.915 */
 function eauxDuSite(carte: WorldMap | null | undefined, ou: OuSurLaCarte | undefined, cat: Catalogue): readonly string[] {
-  const routes = !ou ? [] : (carte?.routes ?? []).filter((r) => (r.sea || r.river) && ('route' in ou ? r.id === ou.route : r.a.id === ou.lieu || r.b.id === ou.lieu));
+  const routes = !ou ? [] : (carte?.routes ?? []).filter((r) => (r.sea || r.river) && ('lieu' in ou ? r.a.id === ou.lieu || r.b.id === ou.lieu : r.id === ou.route));
   const voies = new Set(routes.map(milieuDuVoyage));
   return collectionDuCatalogue('milieux', cat).filter((m) => m.voie && voies.has(m.voie)).map((m) => m.id);
 }
@@ -69,7 +70,7 @@ export function nourrisAuSite(
   { marcheForcee, partout, bouches = membres }: { marcheForcee: boolean; partout?: true; bouches?: readonly Combatant[] }, cat: Catalogue,
 ): Map<string, Combatant> {
   const permise = (op: OpDeSubsistance): boolean => sites.some((ou) => {
-    if (op.enRoute && (!('route' in ou) || marcheForcee)) return false;
+    if (op.enRoute && ('lieu' in ou || marcheForcee)) return false;
     if (!partout) return trouveDans(milieuxAuSite(carte, ou, cat), op.milieux, cat);
     const terres = terresDuSite(carte, ou, cat);
     return trouveDans(eauxDuSite(carte, ou, cat), op.milieux, cat) || (terres.length > 0 && terres.every((m) => trouveDans([m], op.milieux, cat)));

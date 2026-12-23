@@ -20,7 +20,7 @@ const heros = (() => {
 
 const partie = (net: Partial<Partie['net']>): TableDesSieges => ({
   net: { ...initialNet(), ...net }, party: [heros], tailleDuGroupe: TAILLE_DU_GROUPE_DE_TEST, participantsDeCampagne: [],
-  compagnies: [], compagnieDuGroupe: ID_DE_LA_COMPAGNIE_DU_GROUPE, possessions: [],
+  compagnies: [], compagnieDuGroupe: ID_DE_LA_COMPAGNIE_DU_GROUPE, detenus: [], possessions: [],
 });
 const hote = partie({ mode: 'hote', roomCode: 'ABC234', seatNames: { 0: 'Hôte', 1: 'Anna' }, presence: { 1: 'absent' } });
 const invite = (lien: Partial<Partie['net']>) => partie({ mode: 'invite', mySeat: 1, roomCode: 'ABC234', seatNames: { 0: 'Hôte', 1: 'Anna' }, ...lien });

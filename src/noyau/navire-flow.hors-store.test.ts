@@ -54,7 +54,8 @@ import { entreeDeCompte, entreeDeSansObjet } from '../engine/journal';
 import { entreeDeFait, faitDAmelioration, faitDArgent, faitsDe, nomDeSource, type FaitApplique } from '../engine/faits';
 import { garanti } from '../lib/garanti';
 import { mecaniqueDe, REGIMES_DE_SCENE } from '../data/schemas/grammaire/mecanique';
-import { avecLeMontant, fromBrass, toBrass } from '../engine/money';
+import { formatMoney, fromBrass, toBrass } from '../engine/money';
+import { ouiOuNon } from './rollSeam';
 import { checkBattleOver } from './combatFlow';
 import { isInanimate } from '../engine/structures';
 import { humanizeFlow } from './codex/humanize';
@@ -1117,7 +1118,7 @@ describe('Bourse du groupe et valeurs liées (#1652 lot 6, MyEdO/game#5489 — M
     finance(12);
     escale(BENEDICTION);
     valeurs(3);
-    expect(choixOuvert()!.options!.map((o) => o.label)).toEqual([avecLeMontant('Payer la bénédiction', fromBrass(3 * 240 + 25 * 12)), t('opt.renoncer')]);
+    expect(choixOuvert()!.options!.map((o) => o.label)).toEqual(ouiOuNon(formatMoney(fromBrass(3 * 240 + 25 * 12))).map((o) => o.label));
     tranche('Payer la bénédiction', true);
     expect([12 * 240 - enSous(), get().vessel!.manann?.score ?? 0]).toEqual([3 * 240 + 25 * 12, 0]);
   });
@@ -1227,7 +1228,7 @@ describe('Bourse du groupe et valeurs liées (#1652 lot 6, MyEdO/game#5489 — M
     escale(CONTROLE);
     valeurs(2);
     joueLeTest(false);
-    expect(choixOuvert()!.options!.map((o) => o.label)).toEqual([avecLeMontant('Payer les droits de douane', fromBrass(10 * 240)), t('opt.renoncer')]);
+    expect(choixOuvert()!.options!.map((o) => o.label)).toEqual(ouiOuNon(formatMoney(fromBrass(10 * 240))).map((o) => o.label));
     tranche('Payer les droits de douane', true);
     expect([enSous(), encEnCale()]).toEqual([(50 - 10) * 240, 10]);
   });

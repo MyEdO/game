@@ -312,14 +312,14 @@
     "type": "raw.manifest",
     "label": "Chiens de chasse et leurs dressages (Hounds)",
     "ticket": "#7466",
-    "bloque": "L'ordre donné à la bête, ses Tests (DSLF 126 l.49-57) et l'aide au Test de chasse (l.61) ne se jouent pas."
+    "bloque": "L'ordre donné à la bête et ses Tests (DSLF 126 l.49-57) ne se jouent pas."
   },
   {
     "id": "4e/chasse#faucons-de-chasse-et-leurs-dressages-hawks",
     "type": "raw.manifest",
     "label": "Faucons de chasse et leurs dressages (Hawks)",
     "ticket": "#7466",
-    "bloque": "L'ordre donné à la bête, ses Tests (DSLF 127 l.37-41) et l'aide au Test de chasse (l.43) ne se jouent pas."
+    "bloque": "L'ordre donné à la bête et ses Tests (DSLF 127 l.37-41) ne se jouent pas."
   },
   {
     "id": "4e/chasse#braconnage-tolerance-gangs-et-peines",
@@ -327,6 +327,37 @@
     "label": "Braconnage : tolérance, gangs et peines",
     "ticket": "#7466",
     "bloque": "La peine du braconnier (DSLF 132 l.87) n'est lue nulle part ; elle attend les crimes et l'arrestation de #7420."
+  },
+  {
+    "id": "4e/contacts#contacts-en-exemple-example-contacts",
+    "type": "raw.manifest",
+    "label": "Contacts en exemple (Example Contacts)",
+    "bloque": "topic documentaire (quatre Contacts racontés, sans qualité ni profil), aucune règle à implémenter"
+  },
+  {
+    "id": "4e/contacts#august-sternwachter-comme-contact",
+    "type": "raw.manifest",
+    "label": "August Sternwachter comme Contact",
+    "bloque": "contenu de scénario (un receleur nommé d’Altdorf, son profil au bestiaire) : il entre avec l’adaptation de sa ville, aucune règle à implémenter"
+  },
+  {
+    "id": "4e/contacts#contacts-en-aventure-contacts-and-the-gm",
+    "type": "raw.manifest",
+    "label": "Contacts en aventure (Contacts and the GM)",
+    "bloque": "topic documentaire (conseils au MJ, sans Test ni valeur), aucune règle à implémenter"
+  },
+  {
+    "id": "4e/contacts#avantages-de-gang-et-autres-emplois-des-contacts",
+    "type": "raw.manifest",
+    "label": "Avantages de gang et autres emplois des Contacts",
+    "ticket": "#5966",
+    "bloque": "Le Marché noir n’a pas d’issue en jeu (DSLF 040 l.11), et le Contact charlatan du Contrefacteur n’est pas donné par sa carrière (DSLF 041 l.51-57)."
+  },
+  {
+    "id": "4e/justice#qui-fait-la-loi-who-makes-the-law",
+    "type": "raw.manifest",
+    "label": "Qui fait la loi (Who Makes the Law)",
+    "bloque": "topic documentaire (les autorités qui font ou pèsent sur la loi, sans Test ni valeur), aucune règle à implémenter"
   },
   {
     "id": "4e/familiers#naissance-d-un-familier-cree",

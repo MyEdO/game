@@ -245,7 +245,7 @@ export function jouerLeCombat(o: PartieAuGroupe, recus: readonly ResultatDeLAppe
 /** Le récit de l'issue figée `issue` d'un combat joué sans fenêtre du noyau, sa `suite` sous la bannière : le titre
  *  seul, et le geste qui le ferme. PUR. */
 export function recitDeLIssue(issue: IssueDuCombat, suite: string | null): ZonesDuRecit {
-  const [nom, ton] = issue.issue === 'victoire' ? [t('fenetre.victoire'), 'reussite' as const] : issue.issue === 'defaite' ? [t('fenetre.defaite'), 'echec' as const] : [t('ecran.issue.impasse'), 'neutre' as const];
+  const [nom, ton] = issue.issue === 'impasse' ? [t('ecran.issue.impasse'), 'neutre' as const] : [t(`fenetre.${issue.issue}`), issue.issue === 'victoire' ? 'reussite' as const : 'echec' as const];
   return {
     'recit.titre': titre(nom, ton, suite ? [suite] : []),
     'recit.pertes': [], 'recit.vaincus': [], 'recit.butin': [],
@@ -262,14 +262,14 @@ export const offreDePasser = (): Choix => choix('deroule', t('ecran.combat.passe
 
 /** Ce qu'un camp a perdu sur N combats : ses combattants engagés, ceux mis hors de combat vivants (`isOutOfAction`), ses morts. */
 export interface PertesDuCamp { engages: number; horsDeCombat: number; morts: number }
-/** Le bilan de N combats : leurs issues comptées, et par camp (`Combatant.kind`) ses pertes, sommées sur les combats. */
+/** Le bilan de N combats : leurs issues comptées, la fuite du groupe en défaite, et par camp (`Combatant.kind`) ses pertes, sommées sur les combats. */
 export interface BilanDesCombats { combats: number; victoires: number; defaites: number; impasses: number; parCamp: Partial<Record<Combatant['kind'], PertesDuCamp>> }
 
 /** Le bilan des combats `issues`, chaque combattant lu à son dernier relevé (`IssueDuCombat.combattants`) sous le
  *  catalogue `cat`. MyEdO/game#6546 */
 export function bilanDesCombats(issues: readonly IssueDuCombat[], cat?: Catalogue): BilanDesCombats {
   const bilan: BilanDesCombats = { combats: issues.length, victoires: 0, defaites: 0, impasses: 0, parCamp: {} };
-  const compte = { victoire: 'victoires', defaite: 'defaites', impasse: 'impasses' } as const;
+  const compte = { victoire: 'victoires', defaite: 'defaites', fuite: 'defaites', impasse: 'impasses' } as const;
   for (const issue of issues) {
     bilan[compte[issue.issue]] += 1;
     for (const c of issue.combattants) {

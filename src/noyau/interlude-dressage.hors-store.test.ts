@@ -512,7 +512,7 @@ describe('Harmonie d’un animal doué (ADE3 70 l.7)', () => {
 
   it('une bête achetée domptée ne doit aucune semaine de dressage (ADE3 69 l.13)', () => {
     const { banc, h } = unMaitreEtSaBete({ talents: [SORCIER.talentId], semaines: 1 });
-    banc.setState((s) => ({ possessions: [], party: s.party.map((x) => (x.id === h.id ? withBourseMoney(x, { gold: 500, silver: 0, brass: 0 }, idsDeTest) : x)) }));
+    banc.setState((s) => ({ possessions: [], party: s.party.map((x) => (x.id === h.id ? withBourseMoney({ ...x, expertConnu: true }, { gold: 500, silver: 0, brass: 0 }, idsDeTest) : x)) }));
     banc.actions.commanderLObjet(h.id, FELIN);
     clore(banc);
     banc.actions.ouvrirLInterlude(1);

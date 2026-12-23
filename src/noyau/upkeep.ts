@@ -69,7 +69,6 @@ import {
 import { faitsDesVivres, navireVise } from './navireOps';
 import { peutTenter, testValue } from '../engine/skills';
 import { estUnAnimal, HEAL_SKILL, SOIN_AUX_ANIMAUX } from '../engine/healing';
-import { effectiveChar, bonus } from '../engine/characteristics';
 import {
   differerReveilDuDormeur,
   echoirLesEffets,
@@ -120,7 +119,7 @@ import {
   betesHorsRencontre,
   betesALEntretien,
   ecrireActeur,
-  estReservisteHorsGroupe,
+  estMembreHorsGroupe,
   porteurParId,
   possessionsDesBetesTouchees,
 } from './monde/combatants';
@@ -159,17 +158,18 @@ function lignesDEntretien(entrees: readonly EntreeDuJournal[], actorId?: string)
 /** Purge les effets à durée d'HORLOGE arrivés à échéance (`untilTime` ≤ maintenant) : contrecoups
  *  d'incantation (LDB 46/40) ET buffs de sort à durée en minutes/heures/jours (LDB 47 — cascade #T3).
  *  Appelée par la COUTURE du temps (`purgeSurAvanceDHorloge`, tirée par `avancerLHorloge`) ET par
- *  l'entretien quotidien ; couvre le groupe, les réservistes suivis (MyEdO/game#5302), les bêtes qui le suivent
+ *  l'entretien quotidien ; couvre le groupe, les réservistes suivis (MyEdO/game#5302), les détenus, les bêtes qui le suivent
  *  (`betesHorsRencontre`, #6159) ET les combattants d'une bataille en cours (copies de spawn).
  *  RENVOIE les dissipations (reprises dans le rapport du jour au franchissement). */
 export function purgeClockEffects(get: Get, set: Set): LigneDEntretien[] {
   const { gameTime: now } = get();
   const expiredLog: LigneDEntretien[] = [];
   const reserve = reserveSoumiseALEntretien(get()).map((m) => m.heros);
+  const detenus = get().detenus.map((d) => d.heros);
   const gardees = fichesGardees(get());
   // Chaque porteur une fois, sur sa copie vivante : un héros ou un PNJ de scène en bataille l'est par sa copie, que la
   // sortie de rencontre reporte sur sa fiche (`REPORT_DE_COMBATTANT`).
-  const pool = avecLaBataille(get(), [...get().party, ...reserve, ...betesHorsRencontre(get()), ...gardees.map((g) => g.fiche)]);
+  const pool = avecLaBataille(get(), [...get().party, ...reserve, ...detenus, ...betesHorsRencontre(get()), ...gardees.map((g) => g.fiche)]);
   let mute = false;
   for (const h of pool) {
     const purge = purgerLHorlogeDuPorteur(get, set, h, now);
@@ -177,7 +177,8 @@ export function purgeClockEffects(get: Get, set: Set): LigneDEntretien[] {
     mute ||= purge.mute;
   }
   if (expiredLog.length || mute) {
-    set({ party: [...get().party], compagnies: ecrireActeur(get(), reserve.map((h) => h.id), (h) => h).compagnies, possessions: possessionsDesBetesTouchees(get()) });
+    const { compagnies, detenus: gardes } = ecrireActeur(get(), [...reserve, ...detenus].map((h) => h.id), (h) => h);
+    set({ party: [...get().party], compagnies, detenus: gardes, possessions: possessionsDesBetesTouchees(get()) });
     garderSousLeursScenes(get, set, gardees);
     if (expiredLog.length) get().ecrireAuJournal(expiredLog.map(({ entree }) => entree));
   }
@@ -310,13 +311,14 @@ function jeterLesVivresPourris(get: Get, set: Set): EntreeDuJournal[] {
 
 /** Purge, sur chaque héros placé (`herosPlaces`), les effets « pour la prochaine aventure » (`ActiveEffect.duration.scale === 'adventure'` —
  *  LDB 23 l.209/218/234 : Entraînement au Combat, Observer une cible, Réputation ; l'échange de ravitaillement et le
- *  blocus des lieux, Lustria 86 l.37, Lustria 87 l.75) : la borne « fin d'aventure » n'a pas d'échéance chiffrable à la pose — elle est la PROCHAINE
+ *  blocus et le Guet renforcé des lieux, Lustria 86 l.37, Lustria 87 l.75, DSLF 084 l.18) : la borne « fin d'aventure » n'a pas d'échéance chiffrable à la pose — elle est la PROCHAINE
  *  ouverture d'interlude (`ouvrirLInterlude`, seul appelant). RENVOIE les dissipations, déjà au journal. */
 export function purgeAdventureEffects(get: Get, set: Set): EntreeDuJournal[] {
   const { catalogue: cat } = get();
   const expiredLog: EntreeDuJournal[] = [];
-  if (get().modificateursDuMarcheDIntermede.length || Object.keys(get().ravitaillementEchange).length || Object.keys(get().blocus).length) {
-    set({ modificateursDuMarcheDIntermede: [], ravitaillementEchange: {}, blocus: {} });
+  if (get().modificateursDuMarcheDIntermede.length || Object.keys(get().ravitaillementEchange).length || Object.keys(get().blocus).length
+    || Object.keys(get().guetRenforce).length) {
+    set({ modificateursDuMarcheDIntermede: [], ravitaillementEchange: {}, blocus: {}, guetRenforce: {} });
   }
   for (const h of herosPlaces(get())) {
     const porte: Applique = [];
@@ -437,21 +439,21 @@ export const testDeFaim = (h: Combatant, d: number, cat: Catalogue): DeferredUpk
 
 /** Le Test d'entretien DIFFÉRÉ du héros `h` au jour `d` (`testDEntretien`), remis à `onDeferTest` (cascade de nuit, pas
  *  d'horloge) au lieu d'être roulé ici (sinon témoin pré-résolu). Le Test
- *  d'un réserviste hors du groupe, que personne ne voit (`estReservisteHorsGroupe`), s'ouvre à son instant par la porte des
+ *  d'un membre hors du groupe, que personne ne voit (`estMembreHorsGroupe`), s'ouvre à son instant par la porte des
  *  jets (`openSequence`) : ses conséquences précèdent les actes qui le suivent dans la boucle. MyEdO/game#5803 */
 export function differe(get: Get, set: Set, h: Combatant, d: number, onDeferTest: (t: DeferredUpkeepTest) => void, cat: Catalogue): UpkeepDeferTest {
   return (spec) => {
     const test = testDEntretien(h, d, spec, cat);
-    if (!estReservisteHorsGroupe(get(), h.id)) return onDeferTest(test);
+    if (!estMembreHorsGroupe(get(), h.id)) return onDeferTest(test);
     openSequence(get, set, { title: dataLabel(spec.label), purpose: 'upkeep', steps: nightBands(deferredUpkeepSteps(get(), [test], compteurDeSequence(get(), 'upkeep'), cat)) });
   };
 }
 
-/** La Contraction `c` remise à `onContagion`, ou ouverte à son instant par la porte des jets pour un réserviste hors du
- *  groupe (`estReservisteHorsGroupe` sur `c.porteurId`), comme `differe`. MyEdO/game#5803 */
+/** La Contraction `c` remise à `onContagion`, ou ouverte à son instant par la porte des jets pour un membre hors du
+ *  groupe (`estMembreHorsGroupe` sur `c.porteurId`), comme `differe`. MyEdO/game#5803 */
 function contracte(get: Get, set: Set, onContagion: (c: ContagionSpec) => void): (c: ContagionSpec) => void {
   return (c) => {
-    if (!estReservisteHorsGroupe(get(), c.porteurId)) return onContagion(c);
+    if (!estMembreHorsGroupe(get(), c.porteurId)) return onContagion(c);
     openSequence(get, set, { title: t('step.contagion'), purpose: 'upkeep', steps: bandesDeContagion(get, set, [c]) });
   };
 }
@@ -513,13 +515,12 @@ function journeeDuHeros(
 ): LigneDEntretien[] {
   // LDB 18 l.337-343
   const r = dailyFoodUpkeep(
-    h, service.gardeManger, testValue(h, RESISTANCE, undefined, cat), bonus(effectiveChar(h, 'endurance', cat)), battleRng(), defer, cat,
-    service.joursEntreLesTestsDeFaim,
+    h, service.gardeManger, testValue(h, RESISTANCE, undefined, cat), defer, cat, service.joursEntreLesTestsDeFaim,
   );
   const lignes: EntreeDuJournal[] = [...r.log];
   // LDB 18 l.340
   const w = dailyWaterUpkeep(
-    h, service.hasWater, testValue(h, RESISTANCE, undefined, cat), bonus(effectiveChar(h, 'endurance', cat)), battleRng(), defer, cat,
+    h, service.hasWater, testValue(h, RESISTANCE, undefined, cat), defer, cat,
   );
   lignes.push(...w.log);
   // LDB 09 l.485
@@ -553,10 +554,10 @@ function maladiesEtConvalescence(
  *  compagnie au monde (`compagnieAuMonde`) dort où elle se tient (MyEdO/game#5585), le groupe engagé compris sous un tour
  *  de campagne, hors combat, sa dernière aube dormie posée en `lastNightDay` (MyEdO/game#7163) ; celui d'une compagnie autre que celle du
  *  groupe y campe, les Tests du camp joués d'office dans l'itération de l'aube, après sa nuit (`etapesDuCamp`, MyEdO/game#5803, MyEdO/game#6112). Les Tests vont à `onDeferTest`, les
- *  Contractions des couchages pris à `onContagion` ; ceux d'un réserviste hors du groupe s'ouvrent à leur instant (`differe`, `contracte`).
+ *  Contractions des couchages pris à `onContagion` ; ceux d'un membre hors du groupe s'ouvrent à leur instant (`differe`, `contracte`).
  *  RENVOIE les lignes du bilan : chaque appelant les AFFICHE (révélation témoin / bilan de nuit /
- *  recap de voyage) — le journal seul ne suffit pas (personne ne le lit). Celles d'un réserviste hors du groupe
- *  (`estReservisteHorsGroupe`) ne vont qu'au journal, comme ses Tests se jouent d'office (`jetSurfaced`) ; celles d'un repas
+ *  recap de voyage) — le journal seul ne suffit pas (personne ne le lit). Celles d'un membre hors du groupe
+ *  (`estMembreHorsGroupe`) ne vont qu'au journal, comme ses Tests se jouent d'office (`jetSurfaced`) ; celles d'un repas
  *  (`repas`) n'ouvrent aucune révélation au pas d'horloge. */
 export function runDailyUpkeep(
   get: Get, set: Set,
@@ -889,32 +890,36 @@ export function runDailyUpkeep(
     const coque = navireVise(get())?.coque;
     if (coque) lines.unshift(...faitsDesVivres(coque, provisions, cale.lots, { libelle: t('upkeep.sourceRepasALaCale') }, cat).map((entree) => ({ entree })));
   }
-  // La fiche gardée d'un PNJ de scène, chaque jour franchi, où que soit sa scène : maladies, convalescence et nuit. Hors
-  // bataille, ses Tests différés sont ceux d'un héros, joués d'office, et le premier l'héberge parmi les acteurs en jeu
+  // Un détenu, et la fiche gardée d'un PNJ de scène, chaque jour franchi, où que soit sa geôle ou sa scène : maladies, convalescence et nuit. Hors
+  // bataille, ses Tests différés sont ceux d'un héros, joués d'office, et le premier héberge le PNJ parmi les acteurs en jeu
   // (`hebergerLePnjGarde`). Sous bataille, les Tests quotidiens de 5e attendent la fin de rencontre.
   // CRB 038 l.13 ; LDB 20 ; LDB 18 l.296 ; LDB 16 l.92 ; #2333 ; #5350
   const gardees = entretienDu ? fichesGardees(get()) : [];
-  const reposDesPnj: Applique = [];
+  const detenus = entretienDu ? get().detenus.map((d) => d.heros) : [];
+  const reposDesGardes: Applique = [];
   const horsBataille = !get().battle;
-  for (const { sceneId, fiche: gardee } of gardees) {
+  const gardes = [
+    ...detenus.map((heros) => ({ gardee: heros, porteurDe: () => heros })),
+    ...gardees.map(({ sceneId, fiche }) => ({ gardee: fiche, porteurDe: (c: Combatant) => hebergerLePnjGarde(get, set, sceneId, c) })),
+  ];
+  for (const { gardee, porteurDe } of gardes) {
     const fiche = quotidien ? inBattleId(etat.battle, gardee.id) ?? gardee : gardee;
     if (fiche.dead) continue;
     for (let d = last + 1; d <= today; d++) {
       const defer: UpkeepDeferTest = (spec) => {
         if (!horsBataille && !quotidien) return;
-        const porteur = hebergerLePnjGarde(get, set, sceneId, fiche);
-        differe(get, set, porteur, d, opts.onDeferTest, cat)(spec);
+        differe(get, set, porteurDe(fiche), d, opts.onDeferTest, cat)(spec);
       };
       if (horsBataille || quotidien) entretienDesPlaies(fiche, d, defer);
-      reposDesPnj.push(...maladiesEtConvalescence(fiche, d, defer, false, undefined, cat));
+      reposDesGardes.push(...maladiesEtConvalescence(fiche, d, defer, false, undefined, cat));
       if (quotidien) recuperer(fiche, d, defer, undefined);
       else if (horsBataille && needsRecoveryRoll(fiche, cat)) defer({ ...testDeRecuperation(), meta: { journee: { jour: d - 1 } } });
-      else applyRecoveryDay(fiche, null, reposDesPnj, cat);
+      else applyRecoveryDay(fiche, null, reposDesGardes, cat);
     }
   }
   // Navire de campagne (MDG 14) : PAIE hebdomadaire de l'équipage salarié puis recalcul du Moral, pour
   // CHAQUE semaine franchie depuis `lastMoraleWeek` (`tickCampaignVesselWeek`). #216, #1652.
-  // Persiste faim/eau/maladies/convalescence du groupe, de la réserve et des PNJ gardés AVANT le débit des gages.
+  // Persiste faim/eau/maladies/convalescence du groupe, de la réserve, des détenus et des PNJ gardés AVANT le débit des gages.
   const aubeTraitee = Math.max(derniereAube, jourDeLaDerniereAube);
   const servicesParMembre = new Map(servicesDeLaReserve.map(({ membre, services }) => [membre.heros.id, services] as const));
   const clos = new Map([...expulses].map(({ membre }) => [membre.heros.id, membre] as const));
@@ -922,11 +927,13 @@ export function runDailyUpkeep(
     const lu = clos.get(m.heros.id);
     return lu ? { ...m, lieu: lu.lieu, sejoursPasses: lu.sejoursPasses } : m;
   };
-  const compagnies = ecrireActeur(get(), reserve.map((m) => m.heros.id), (h) => h).compagnies
+  const ecrits = ecrireActeur(get(), [...reserve.map((m) => m.heros.id), ...detenus.map((h) => h.id)], (h) => h);
+  const compagnies = ecrits.compagnies
     .map((compagnie) => (compagnie.reserve.some((m) => clos.has(m.heros.id)) ? { ...compagnie, reserve: compagnie.reserve.map(sejoursDuMembre) } : compagnie));
   set({
     ...(entretienDu ? { lastUpkeepDay: today, party: [...party] } : {}),
     derniereAubeDeLaReserve: aubeTraitee,
+    detenus: ecrits.detenus,
     ...(derniereNuitDuGroupe > nuitDuGroupe ? { lastNightDay: derniereNuitDuGroupe } : {}),
     compagnies: compagnies.map((compagnie) => (compagnie.reserve.some((m) => m.sejoursPasses && servicesParMembre.has(m.heros.id)) ? {
       ...compagnie,
@@ -955,7 +962,7 @@ export function runDailyUpkeep(
   if (entretienDu) {
     for (const [id, part] of Object.entries(nuitPayee ?? {})) dater(id, today, toBrass(part));
     garderSousLeursScenes(get, set, gardees);
-    if (reposDesPnj.length) get().ecrireAuJournal(reposDesPnj);
+    if (reposDesGardes.length) get().ecrireAuJournal(reposDesGardes);
     lines.push(...lignesDEntretien(tickCampaignVesselWeek(get, set, today, battleRng())));
     lines.push(...lignesDEntretien(reglerLesGages(get, set, today)));
     payerLeTravail(get, set);
@@ -965,5 +972,5 @@ export function runDailyUpkeep(
   if (lines.length) bus.emit(EVT.SCENE_DIRTY);
   const s = get();
   // les dissipations du jour font partie du bilan affiché ; MyEdO/game#5585
-  return [...purged, ...lines].filter(({ actorId }) => actorId === undefined || !estReservisteHorsGroupe(s, actorId));
+  return [...purged, ...lines].filter(({ actorId }) => actorId === undefined || !estMembreHorsGroupe(s, actorId));
 }

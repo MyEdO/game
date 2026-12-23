@@ -39,7 +39,7 @@ import { testSkillLabel } from '../data/schemas/catalogue/libelles';
 import { levelsForCareer } from '../data/schemas/catalogue/porteurs';
 import { findTrappingEnVente, trappingsEnVente } from '../data/schemas/catalogue/objets';
 import { memoParIdentite } from '../lib/memoParIdentite';
-import { talentSlotsUpTo, designationsFor, talentMaxReached, talentAcquisitions, skillSlots, availableChars, refKey } from './careerSlots';
+import { talentSlotsUpTo, designationsFor, talentMaxReached, talentAcquisitions, skillSlots, slotCovers, availableChars, refKey } from './careerSlots';
 import { coutDuTalent, coutDeLAugmentation, inCareerChar, type CibleDAugmentation } from './advancement';
 import { cleDeProgression, modeleDe } from './modeleDeProgression';
 import { competenceEnCarriere, talentEnCarriere } from './talentEffects';
@@ -111,6 +111,10 @@ export type ActivityResolver =
   | 'dissensionEmeute' | 'invention' | 'dressageAnimal'
   // Interlude — Activités que joue un verbe hors du catalogue (CRB 048)
   | 'passageDeNiveau' | 'changementDeCarriere' | 'commande' | 'rachatDeFaveur'
+  // Interlude — Test étendu ouvert à part (DSLF 095)
+  | 'evasion'
+  // Interlude — l'amende d'un détenu, sans Test (DSLF 090)
+  | 'amende'
   // Voyage (EDOC 8) · Mer (MDG)
   | 'forage' | 'seaChart' | 'opportunityTrade' | 'crewTraining' | 'shipMaintenance';
 
@@ -138,6 +142,8 @@ export const RESOLVER_OWNER = {
   wrathOfTheGods: 'interlude', dissensionScout: 'interlude', dissensionEmeute: 'interlude',
   invention: 'interlude', dressageAnimal: 'interlude',
   passageDeNiveau: 'interlude', changementDeCarriere: 'interlude', commande: 'interlude', rachatDeFaveur: 'interlude',
+  evasion: 'interlude',
+  amende: 'interlude',
   seaChart: 'mer', opportunityTrade: 'mer', crewTraining: 'mer', shipMaintenance: 'mer',
   forage: 'voyage',
 } as const satisfies Record<ActivityResolver, ResolverOwner>;
@@ -875,6 +881,17 @@ export function learnableTalents(hero: Combatant, cat: Catalogue = catalogueDuPr
 export function learnOptionOf(hero: Combatant, talentId: string, cat: Catalogue = catalogueDuProcessus()): LearnOption | undefined {
   const t = entreeDe('talents', talentId, cat);
   return t && learnOptionWith(hero, cat)(t);
+}
+
+/** Ce qu'un tuteur de la geôle enseigne : le Talent, ou la Compétence, que tient à l'un de ses niveaux une carrière qui s'y
+ *  pratique (`enGeole`) ; jamais une Caractéristique. DSLF 094 l.9, l.11 */
+export function enseignementDeLaGeole(cat: Catalogue = catalogueDuProcessus()): (cible: LearnOption | EntrainementOption) => boolean {
+  const niveaux = collectionDuCatalogue('careers', cat).filter((c) => c.enGeole).map((c) => levelsForCareer(c.id, cat));
+  const talents = niveaux.flatMap((l) => talentSlotsUpTo(l, Infinity, cat));
+  const competences = niveaux.flatMap((l) => skillSlots(l, Infinity, cat));
+  return (cible) => ('kind' in cible
+    ? cible.kind === 'competence' && competences.some((slot) => slotCovers(slot, cible.id, cible.spec, cat))
+    : talents.some((slot) => slotCovers(slot, cible.id, undefined, cat)));
 }
 
 function learnOptionWith(hero: Combatant, cat: Catalogue): (t: EntreeDuDataset<'talents'>) => LearnOption | undefined {
