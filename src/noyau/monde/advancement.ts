@@ -46,7 +46,7 @@ import { refusDepensePx } from '../verrousDeFiche';
 import { maitreDuPorteur } from './combatants';
 import type { Jeu } from '../etat';
 import type { GesteFermable } from '../actionsDuNoyau';
-import { gesteDAchatDuSort, type GesteDAchatDeProgression } from '../partyFlow';
+import { gesteDAchatDuSort, offresDeTrait, type GesteDAchatDeProgression, type OffreDeTrait } from '../partyFlow';
 import { refusDuChangementDeCarriere, type EtatDeChangement } from '../verdictsDInterlude';
 import type { RaisonDuRefus } from '../../engine/journal';
 
@@ -174,6 +174,8 @@ export interface AdvancementView {
   skills: SkillAdvanceRow[];
   skillSlotsOpen: SkillSlotRow[];
   talents: TalentSlotRow[];
+  /** Les Traits qu'ouvrent les Niveaux atteints (`offresDeTrait`). ADE3 71 l.5 */
+  traits: OffreDeTrait[];
   targets: CareerTarget[];
   /** Coût d'un changement vers une carrière donnée (id, sélecteur), Classe comprise. LDB 07 l.144 ; CRB 048 l.72 */
   changeCostFor: (careerId: string) => number;
@@ -365,6 +367,7 @@ export function buildAdvancementView(s: EtatDAvancement, hero: Combatant): Advan
     skills,
     skillSlotsOpen,
     talents,
+    traits: offresDeTrait(s, hero),
     targets,
     changeCostFor,
     refusChangementVers: (careerId: string) => refusDuChangementDeCarriere(s, hero, careerId, 1, completed),

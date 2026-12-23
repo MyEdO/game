@@ -12,6 +12,8 @@ import { createHero } from '../engine/character';
 import { desDuTest } from '../engine/dice.testkit';
 import { faitsDe } from '../engine/faits';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
+import { lieuDeTest } from '../engine/lieuDeTest.testkit';
+import { effectiveTalents } from '../engine/talentsPossedes';
 import type { Coeur } from '../engine/modeleDeProgression';
 import { choixParDefaut, naitreEnPersonnage } from '../engine/naissanceDuFamilier';
 import type { Possession } from '../engine/possession';
@@ -20,22 +22,28 @@ import type { RefDesignee } from '../data/schemas/grammaire/ref';
 import { composerLeJeu } from '../hote/catalogue';
 import { testScene } from '../scenes/test-fixture';
 import { capterLesEntrees, ouvrirLeBanc, type Banc } from './banc.testkit';
+import { applyEffects } from './combatEffects';
+import { finalizeBattle } from './combatFlow';
+import { ID_DE_LA_COMPAGNIE_DU_GROUPE } from './compagnies';
 import { DESIGNATIONS } from './designations';
 import { initialNet, type Jeu } from './etat';
 import { refusDeLIntention } from './intentionsDeSiege';
 import { autresCarrieres, buildAdvancementView } from './monde/advancement';
-import { porteurParId } from './monde/combatants';
+import { inBattleId, porteurParId } from './monde/combatants';
 import { intentAllowedFor } from './netOwnership';
+import { crediterLesPx } from './partyFlow';
 import { chargerSurLeBanc, sauverLeBanc } from './persistance/save.testkit';
 
 type Bete = Possession & { nature: 'bete' };
 
 const UID = 'pos-familier';
 const REGLE = 'interlude-avancement-par-endeavour';
-const VERBES = ['acheterLaCaracteristique', 'acheterLaCompetence', 'acheterLeTalent', 'designerLeCreneau', 'changerDeCarriere'] as const;
+const VERBES = ['acheterLaCaracteristique', 'acheterLaCompetence', 'acheterLeTalent', 'acheterLeTrait', 'donnerDesPx', 'designerLeCreneau', 'changerDeCarriere'] as const;
 /** Les langues du maître, et une qu'il ignore. */
 const SUES = ['magick', 'saurien'];
 const IGNOREE = 'khazalid';
+/** La langue de l'Empire, que tout Personnage parle en 4e. LDB 09 l.312 ; CRB 020 l.155 */
+const PARLEE = { '4e': ['reikspiel'], '5e': [] } as const;
 
 const langues = (...specs: string[]): SkillInstance[] => specs.map((spec) => ({ id: 'langue', spec, characteristic: 'intelligence', advances: 5 }));
 
@@ -142,16 +150,22 @@ describe.each([['4e', true], ['4e', false], ['5e', true], ['5e', false]] as cons
       relire(j);
     }
     const n3 = Object.entries(j.bete().careerSlotChoices![j.bete().career!]).find(([k]) => k.startsWith('3:skill:'))!;
-    expect(SUES).toContain(parseRefKey(n3[1]).spec);
+    expect([...SUES, ...PARLEE[coeur]]).toContain(parseRefKey(n3[1]).spec);
   });
 });
 
 describe('l’emplacement « langue connue du maître » (ADE3 72 l.35)', () => {
   const emplacement = (j: Joueur) => j.vue().skillSlotsOpen.find((s) => s.slotKey.startsWith('3:'))!;
 
-  it('n’offre que les langues du maître, hors du pool ordinaire comprises', () => {
+  it.each(['4e', '5e'] as const)('n’offre que les langues du maître, hors du pool ordinaire comprises, et celle de l’Empire en 4e : %s', (coeur) => {
+    const j = banc({ careerLevel: 3, coeur });
+    expect(emplacement(j).options.map((o) => o.skill.spec).sort()).toEqual([...SUES, ...PARLEE[coeur]].sort());
+  });
+
+  it('la langue de l’Empire, que le maître a aussi augmentée, ne s’offre qu’une fois (LDB 09 l.312)', () => {
     const j = banc({ careerLevel: 3 });
-    expect(emplacement(j).options.map((o) => o.skill.spec).sort()).toEqual([...SUES].sort());
+    j.b.setState({ party: j.g().party.map((h, i) => (i ? h : { ...h, skills: [...h.skills, ...langues(...PARLEE['4e'])] })) });
+    expect(emplacement(j).options.map((o) => o.skill.spec).sort()).toEqual([...SUES, ...PARLEE['4e']].sort());
   });
 
   it('refuse à la désignation comme à l’achat une langue qu’il ignore ; la lui apprendre l’ouvre', () => {
@@ -256,5 +270,178 @@ describe('qui achète pour le familier', () => {
     g().acheterLaCaracteristique(UID, 'intelligence');
     expect(g().refus?.raison).toEqual({ motif: 'xpInCombat' });
     expect([corps().xp, bete().xp]).toEqual([100_000, 100_000]);
+  });
+});
+
+/** Engage le groupe et sa bête dans une rencontre. */
+function engager({ b, g }: Joueur): void {
+  const { possessions } = g();
+  g().lancerLaScene(testScene());
+  b.setState({ possessions });
+  g().lancerLeCombat('enc-mutants');
+  b.abandonner();
+}
+
+describe('le Trait qu’ouvre un Niveau de carrière (ADE3 71 l.5, l.15 ; ADE3 72)', () => {
+  const SIEN = (j: Joueur) => collectionDuCatalogue('traits', j.cat).find((t) => t.especes?.some((e) => e === j.bete().species))!;
+  const AUTRUI = (j: Joueur) => collectionDuCatalogue('traits', j.cat).find((t) => t.especes && !t.especes.some((e) => e === j.bete().species))!;
+
+  it('l’offre suit les Niveaux atteints, sans le Trait d’une autre espèce, et dit ceux qui n’ont aucun effet en jeu', () => {
+    const lues = (careerLevel: number) => { const j = banc({ careerLevel }); return { sien: SIEN(j).id, offres: j.vue().traits.map((o) => [o.trait, o.level, o.cost, o.sansEffetEnJeu, o.refus]) }; };
+    const { sien, offres } = lues(4);
+    expect(offres).toEqual([
+      [sien, 1, 100, false, null],
+      ['telepathie-animale', 2, 100, true, null], ['messager-ade3', 2, 100, true, null],
+      ['partage-sensoriel', 3, 100, true, null],
+      ['invisibilite', 4, 100, true, null],
+    ]);
+    expect(lues(1).offres.map(([id]) => id)).toEqual([sien]);
+  });
+
+  it('s’achète 100 PX une seule fois, au journal, vaut aussitôt au maître les Talents du Trait de compagnon, et se garde à la relecture', () => {
+    const j = banc();
+    const { b, g, bete, vue } = j;
+    const trait = SIEN(j);
+    const octroyes = trait.aura!.passive!.flatMap((op) => (op.op === 'grantTalent' ? [op.talent.id] : []));
+    const possedes = () => effectiveTalents(g().party[0], g().catalogue).map((t) => t.talentId);
+    expect(octroyes.length).toBeGreaterThan(0);
+    expect(possedes()).not.toEqual(expect.arrayContaining(octroyes));
+    const entrees = capterLesEntrees(b);
+    g().acheterLeTrait(UID, trait.id);
+    expect([g().refus, bete().xp]).toEqual([null, 99_900]);
+    expect((g().possessions[0] as Bete).learnedTraits).toContain(trait.id);
+    expect(possedes()).toEqual(expect.arrayContaining(octroyes));
+    expect(faitsDe(entrees)).toMatchObject([{ genre: 'px', cible: UID, valeur: -100 }]);
+    expect(entrees.filter((e) => JSON.stringify(e).includes('disciplineApprise'))).toHaveLength(1);
+    expect(vue().traits[0]).toMatchObject({ owned: true, refus: { motif: 'rituelBeteDejaLiee', trait: { id: trait.id } } });
+    relire(j);
+    g().acheterLeTrait(UID, trait.id);
+    expect(g().refus?.raison).toEqual(vue().traits[0].refus);
+    expect(bete().xp).toBe(99_900);
+  });
+
+  it('se refuse d’une autre espèce, d’un Niveau à venir, sans les PX ; la bête ne bouge pas', () => {
+    const j = banc();
+    const { b, g, vue } = j;
+    const refuse = (trait: string, motif: string) => {
+      const avant = structuredClone(g().possessions);
+      g().acheterLeTrait(UID, trait as Parameters<Jeu['acheterLeTrait']>[1]);
+      expect(g().refus?.raison, trait).toMatchObject({ motif });
+      expect(g().possessions).toEqual(avant);
+    };
+    refuse(AUTRUI(j).id, 'offreAbsente');
+    refuse('telepathie-animale', 'offreAbsente');
+    const [nee] = g().possessions as Bete[];
+    b.setState({ possessions: [{ ...nee, corps: { ...nee.corps, xp: 99 } }] });
+    expect(vue().traits[0].refus).toMatchObject({ motif: 'pxInsuffisantsDuHeros', cout: 100 });
+    refuse(SIEN(j).id, 'pxInsuffisantsDuHeros');
+  });
+
+  it('un héros ordinaire n’a aucune offre de Trait', () => {
+    const { g, maitre } = banc();
+    expect(buildAdvancementView(g(), { ...maitre, careerLevel: 4 }).traits).toEqual([]);
+    g().acheterLeTrait(maitre.id, 'invisibilite');
+    expect(g().refus?.raison).toMatchObject({ motif: 'offreAbsente' });
+    expect(g().party[0].xp).toBe(1000);
+  });
+
+  it('aucun Trait de carrière n’attend un dé que l’achat ne tire pas (`bonusDeCaracteristiqueAppris`)', () => {
+    const { cat } = banc();
+    const tires = collectionDuCatalogue('careerLevels', cat).flatMap((l) => l.traits ?? []).filter((id) => entreeDe('traits', id, cat)!.bonusDeCaracteristiqueAppris);
+    expect(tires).toEqual([]);
+  });
+});
+
+describe('le maître donne de ses PX à sa bête (ADE3 68 l.12 ; VDM 13 l.288)', () => {
+  const solde = (j: Joueur) => [j.g().party[0].xp, (j.g().possessions[0] as Bete).corps?.xp];
+
+  it('l’un perd ce que l’autre gagne, deux faits au journal ; tout son solde se donne ; relu de la sauvegarde', () => {
+    const j = banc();
+    const entrees = capterLesEntrees(j.b);
+    j.g().donnerDesPx(UID, 250);
+    expect(solde(j)).toEqual([750, 100_250]);
+    expect(faitsDe(entrees)).toMatchObject([{ genre: 'px', cible: j.maitre.id, valeur: -250 }, { genre: 'px', cible: UID, valeur: 250 }]);
+    relire(j);
+    j.g().donnerDesPx(UID, 750);
+    expect(solde(j)).toEqual([0, 101_000]);
+  });
+
+  it.each([1001, 0, -5, 1.5, NaN])('refuse %d PX', (montant) => {
+    const j = banc();
+    j.g().donnerDesPx(UID, montant);
+    expect(j.g().refus?.raison).toEqual({ motif: 'montantAChoisir', min: 1, max: 1000 });
+    expect(solde(j)).toEqual([1000, 100_000]);
+  });
+
+  it('refuse sans PX, en combat, et à une bête morte ou qui n’est pas née en Personnage', () => {
+    const vide = banc();
+    vide.b.setState({ party: [{ ...vide.maitre, xp: 0 }, vide.autre] });
+    vide.g().donnerDesPx(UID, 1);
+    expect(vide.g().refus?.raison).toMatchObject({ motif: 'pxInsuffisantsDuHeros' });
+    const { corps: _corps, ...bestiaire } = banc().g().possessions[0] as Bete;
+    for (const plus of [{ destroyed: true as const }, null]) {
+      const j = banc();
+      j.b.setState({ possessions: [plus ? { ...(j.g().possessions[0] as Bete), ...plus } : { ...bestiaire, ownerId: j.maitre.id }] });
+      j.g().donnerDesPx(UID, 1);
+      expect(j.g().refus?.raison).toEqual({ motif: 'offreAbsente', action: null });
+      expect(j.g().party[0].xp).toBe(1000);
+    }
+    const combat = banc();
+    engager(combat);
+    combat.g().donnerDesPx(UID, 1);
+    expect(combat.g().refus?.raison).toEqual({ motif: 'xpInCombat' });
+    expect(solde(combat)).toEqual([1000, 100_000]);
+  });
+});
+
+describe('la bête reçoit la moitié des PX de son maître (LDB 75 l.11)', () => {
+  const crediter = ({ b, g }: Joueur, amount: number) => { applyEffects(g, b.setState, [{ type: 'ops', on: 'groupe', ops: [{ op: 'px', amount }] }]); };
+  const recu = (j: Joueur) => ((j.g().possessions[0] as Bete).corps?.xp ?? 0) - 100_000;
+
+  it('arrondie à l’inférieur, dite au journal, gardée à la relecture ; le maître reçoit tout', () => {
+    const j = banc();
+    const entrees = capterLesEntrees(j.b);
+    crediter(j, 25);
+    expect([j.g().party[0].xp, recu(j)]).toEqual([1025, 12]);
+    expect(faitsDe(entrees).filter((f) => 'cible' in f && f.cible === UID)).toMatchObject([{ genre: 'px', valeur: 12 }]);
+    relire(j);
+  });
+
+  it('ni remisée, ni morte, ni d’un Homme de main, ni du bestiaire', () => {
+    const { corps: _corps, ...bestiaire } = banc().g().possessions[0] as Bete;
+    const cas: [string, (j: Joueur) => Partial<Jeu>, number][] = [
+      ['témoin', () => ({}), 50],
+      ['remisée', (j) => ({ possessions: [{ ...(j.g().possessions[0] as Bete), location: { kind: 'au-lieu', ref: { lieu: lieuDeTest('ubersreik') } } }] }), 0],
+      ['détruite', (j) => ({ possessions: [{ ...(j.g().possessions[0] as Bete), destroyed: true }] }), 0],
+      ['morte au corps', (j) => ({ possessions: [{ ...(j.g().possessions[0] as Bete), corps: { ...j.corps(), dead: true } }] }), 0],
+      ['d’un Homme de main', (j) => ({ party: [{ ...j.maitre, patron: j.autre.id }, j.autre] }), 0],
+      ['du bestiaire', (j) => ({ possessions: [{ ...bestiaire, ownerId: j.maitre.id }] }), -100_000],
+    ];
+    for (const [nom, plus, attendu] of cas) {
+      const j = banc();
+      j.b.setState(plus(j));
+      const entrees = capterLesEntrees(j.b);
+      crediter(j, 100);
+      expect(recu(j), nom).toBe(attendu);
+      expect(faitsDe(entrees).some((f) => 'cible' in f && f.cible === UID), nom).toBe(attendu > 0);
+    }
+  });
+
+  it('en pleine rencontre, le gain survit au report', () => {
+    const j = banc();
+    engager(j);
+    expect(inBattleId(j.g().battle, UID)).toBeDefined();
+    crediter(j, 100);
+    expect(inBattleId(j.g().battle, UID)!.xp).toBe(100_050);
+    finalizeBattle(j.g, j.b.setState);
+    expect(recu(j)).toBe(50);
+  });
+
+  it('avec un maître en réserve, crédité lui aussi', () => {
+    const j = banc();
+    const { b, g, maitre, autre } = j;
+    b.setState({ party: [autre], compagnies: g().compagnies.map((c) => (c.id === ID_DE_LA_COMPAGNIE_DU_GROUPE ? { ...c, reserve: [{ heros: maitre }] } : c)) } as Partial<Jeu>);
+    crediterLesPx(g, b.setState, [maitre.id], () => 100);
+    expect(recu(j)).toBe(50);
   });
 });

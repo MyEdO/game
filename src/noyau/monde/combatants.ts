@@ -65,7 +65,7 @@ function acteurApresLeReport(s: Pick<Jeu, 'battle' | 'possessions'> & Partial<Ca
 }
 
 /** La bête `p` : sa copie de la file jusqu'au report (`apresLeReport`), sa projection sinon. #4860 #7465 */
-function laBeteEnJeu(s: Pick<Jeu, 'battle'> & Partial<CatalogueDeLaPartie>, p: Possession & { nature: 'bete' }): Combatant {
+export function laBeteEnJeu(s: Pick<Jeu, 'battle'> & Partial<CatalogueDeLaPartie>, p: Possession & { nature: 'bete' }): Combatant {
   return (apresLeReport(s) ? undefined : inBattleId(s.battle, p.uid)) ?? tablesPosees().projeterLaBeteHorsRencontre(p, s.catalogue);
 }
 
@@ -122,8 +122,8 @@ export function ecrireActeur(
 }
 
 /** Le patch d'état où chaque porteur `qui` est réécrit par `transformer` : un héros par `ecrireActeur`, une bête possédée
- *  dans sa possession, depuis sa projection (`laBeteEnJeu`, `ecrireLeCorpsDeLaBete`), que `transformer` ne mute pas.
- *  #6145 ; #7465 */
+ *  dans sa possession, depuis sa projection (`laBeteEnJeu`, `ecrireLeCorpsDeLaBete`), que `transformer` ne mute pas, et,
+ *  jusqu'au report (`apresLeReport`), dans sa copie de la file. #6145 ; #7465 */
 export function ecrireLePorteur(
   s: Parameters<typeof ecrireActeur>[0] & Pick<Jeu, 'possessions'> & Partial<CatalogueDeLaPartie>,
   qui: string | readonly string[],
@@ -131,9 +131,9 @@ export function ecrireLePorteur(
 ): Partial<Pick<Jeu, 'party' | 'compagnies' | 'battle' | 'possessions'>> {
   const ids = typeof qui === 'string' ? [qui] : qui;
   const betes = new Set(s.possessions.flatMap((p) => (p.nature === 'bete' && ids.includes(p.uid) ? [p.uid] : [])));
-  const heros = ids.filter((id) => !betes.has(id));
+  const acteurs = ids.filter((id) => !betes.has(id) || (!apresLeReport(s) && inBattleId(s.battle, id)));
   return {
-    ...(heros.length ? ecrireActeur(s, heros, transformer) : {}),
+    ...(acteurs.length ? ecrireActeur(s, acteurs, transformer) : {}),
     ...(betes.size ? { possessions: s.possessions.map((p) => (p.nature === 'bete' && betes.has(p.uid) ? ecrireLeCorpsDeLaBete(p, transformer(laBeteEnJeu(s, p)), catalogueDu(s)) : p)) } : {}),
   };
 }

@@ -102,14 +102,18 @@ export function parseRefKey(key: string): { id: string; spec?: string } {
 
 /** `AdvancementRef` STRUCTURÉ → `SlotOption[]` — lecture DIRECTE de la donnée (id→libellé via `refLabel`,
  *  jamais de re-parse de prose), lue par `refLueSous`. `label` reste un LIBELLÉ d'affichage. Un choix `connueDuMaitre`
- *  se borne aux spécialisations que porte `maitre` ; lu sans maître, à toutes celles de l'entrée. ADE3 72 l.35 */
+ *  se borne aux spécialisations que porte `maitre` et à celles que tout Personnage connaît (`connuesDeTous`) ; lu sans
+ *  maître, à toutes celles de l'entrée. ADE3 72 l.35 ; LDB 09 l.312 */
 export function slotOptionsFromRef(category: 'skills' | 'talents', a: AdvancementRef, cat: Catalogue = catalogueDuProcessus(), maitre?: Pick<Combatant, 'skills'>): SlotOption[] {
   if ('id' in a) {
     const label = refLabel(category, { id: a.id }, undefined, cat);
     const lue = refLueSous(category, a, cat);
     if (lue.choix == null) return [{ label, optionId: a.id, ...(lue.spec ? { spec: lue.spec } : {}), wildcard: false }];
     if (a.connueDuMaitre) {
-      const specOptions = maitre ? maitre.skills.flatMap((s) => (s.id === a.id && s.spec ? [s.spec] : [])) : specCatalogOf(entreeDe(category, a.id, cat) ?? {}, cat);
+      const communes = entreeDe('skills', a.id, cat)?.connuesDeTous ?? [];
+      const specOptions = maitre
+        ? [...new Set([...maitre.skills, ...communes].flatMap((s) => (s.id === a.id && s.spec ? [s.spec] : [])))]
+        : specCatalogOf(entreeDe(category, a.id, cat) ?? {}, cat);
       return [{ label, optionId: a.id, wildcard: true, specOptions }];
     }
     return [{ label, optionId: a.id, wildcard: true, ...(Array.isArray(lue.choix) ? { specOptions: lue.choix } : {}), ...(lue.choix === 'toutes' ? { toutes: true as const } : {}) }];

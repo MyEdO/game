@@ -97,6 +97,9 @@ export function prixDuTalent(hero: Pick<Combatant, 'progression'>, prises: numbe
   return base + parPrise * prises;
 }
 
+/** Le prix en PX d'un Trait de créature qu'ouvre un Niveau de carrière. ADE3 71 l.5 */
+export const PX_DU_TRAIT = 100;
+
 const PORTEE_DES_TALENTS = { niveau: talentSlots, cumul: talentSlotsUpTo } as const;
 
 /** Les emplacements de Talents de carrière que `hero` peut acheter au niveau `level` de `levels`. LDB 07 l.103 ;
