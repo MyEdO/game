@@ -3,6 +3,7 @@
  * `DamageTypeData`) : argument du Trait et valeur de la Condition `has … what:'immunity'`. LDB 85 l.174
  */
 import { document } from '../grammaire/document';
+import { classeDeCoupsSchema } from '../grammaire/classeDeCoups';
 import { ref } from '../grammaire/ref';
 
 export const file = 'damage-types.json';
@@ -14,9 +15,12 @@ const doc = document(
   {
     /** VDM 13 l.24, l.61 ; ZI 08 l.28 */
     domaine: ref('domain').optional(),
+    /** EERC 030 l.17 */
+    coups: classeDeCoupsSchema.optional(),
   },
   {
     domaine: { label: 'Domaine', hint: 'L’Immunité à ce Type rend le porteur insensible aux effets des Sorts de ce Domaine' },
+    coups: { label: 'Coups d’arme', hint: 'L’Immunité à ce Type annule les Blessures des coups de ces armes ; un seul critère suffit' },
   },
   {
     codex: {

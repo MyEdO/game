@@ -127,6 +127,7 @@ export const fr = {
   'touche.sortDejoue': '{attaquant} lance {sort} sur {cible}, mais le sort se dissipe.',
   'touche.horsDePortee': '{attaquant} : cible hors de portée.',
   'touche.sauvegarde': '{tete}, mais la sauvegarde ignore le coup.',
+  'touche.immunite': '{tete}, mais le coup est sans effet : Immunité ({type}).',
   'touche.ethere': '{attaquant} touche {cible}… mais le coup passe au travers (seules les attaques magiques la blessent).',
   // La ligne du Contre-sort (contexte `contreSort`, `redigerLEntree`, `hote/journal.ts`). LDB 46 l.156.
   'contreSort.trace': 'Contre-sort de {name}',
@@ -1744,6 +1745,7 @@ export const fr = {
   'attaque.immobile.noteNonArme': 'Tir mobile : -10 « Tir en bougeant » (tu gardes ton Mouvement).',
   'attaque.sansLaCorde.noteCoupee': 'Corde séparée : Portée 60, mais la cible n\'est plus Immobilisée.',
   'attaque.sansLaCorde.noteTenue': 'Corde tenue : Immobilisante, Portée 20.',
+  'attaque.sansEffet': 'Sans effet : Immunité ({type}).',
   'attaque.sansEquipe': 'Sans servant ni allié adjacent : {pertes}.',
   'attaque.retenir.noteAa': 'Non létal : Critique seulement si la cible tombe à 0 ; sans Empaleuse/Percutante/Perforante/Taille.',
   'attaque.retenir.noteCrb': 'Les Blessures critiques sont ignorées, même en cas de dépassement. Dévastatrice, Taille, Empaleuse et Perforante sont sans effet.',

@@ -3,6 +3,7 @@
  * LDB 85 l.174. Le Type se lit à la source : Type de Souffle (porte `has … what:'immunity'`), `typeDeDegats` d'un
  * État (`degatsDeLEtatIgnores`). Immunité (Magie flamboyante) : Domaine du Feu, `immuneToSpellDomain`, lu
  * aussi par les zones persistantes (`zoneSansEffetSur`). ZI 08 l.28 ; VDM 10 l.153 ; VDM 13 l.24.
+ * Classe de coups (`coups`) : `immuniteAuCoup`. EERC 030 l.17.
  */
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { poserLElan } from '../engine/elan';
@@ -11,7 +12,21 @@ import { nomDe } from '../engine/nom';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { runCombatHooks, type CombatHookCtx } from './combatHooks';
-import { applyCast } from './combatFlow';
+import { applyAttackResult, applyCast, openAttackCascade } from './combatFlow';
+import { fenetreDAttaque } from './fenetreDAttaque';
+import { heroFaceAUnEnnemi } from './combatDeTest.testkit';
+import { spawnEnemy } from './monde/spawn';
+import { composerLeJeu } from '../hote/catalogue';
+import { zonesDeLEcran } from '../hote/ecran';
+import { fenetreADessiner } from '../hote/gestes';
+import { projeter as projection } from '../hote/projection';
+import { coupSansJet, rederivePassiveAttack, resolveMelee, resolveMeleePassive, type AttackResult } from '../engine/combat';
+import { appliquerAtoutOptionnel } from '../engine/atoutsOptionnels';
+import { choisirApparenceDObjet, itemFromTrappingById, recomputeLoadout, weaponFromItem, weaponWithAmmo } from '../engine/items';
+import { deSelonLaPlage } from '../engine/dice.testkit';
+import { parserSousCatalogue } from '../data/schemas/catalogue/references';
+import { schema as schemaTypesDeDegats } from '../data/schemas/defs/damage-types';
+import { findTrappingById } from '../data';
 import { applyZoneCrossings } from './combatPlacement';
 import { crossZones, zonesRoundTick, type BattleZone } from './monde/zones';
 import type { Pt } from './monde/path';
@@ -29,7 +44,7 @@ import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.te
 import { evaluateMissile, type CastResult } from '../engine/magic';
 import { spellOps } from '../engine/flowCore';
 import { makeRNG } from '../engine/dice';
-import type { Combatant } from '../engine/types';
+import type { Combatant, Weapon } from '../engine/types';
 import { cliquerSurLeCombattant } from './combatOrParty';
 import { drFixe } from '../engine/tests.testkit';
 import { texteRedige } from '../hote/journal.testkit';
@@ -277,5 +292,164 @@ describe('Immunité (Magie flamboyante) — zones persistantes du Domaine du Feu
     applyZoneCrossings(banc.getState, banc.setState, vivant(E.id), [case_]);
     draineCascade(banc.getState);
     expect(hasCondition(vivant(E.id), COND.enFlammes)).toBe(true);
+  });
+});
+
+const COEURS = ['4e', '5e'] as const;
+type Coeur = (typeof COEURS)[number];
+const jeu = (coeur: Coeur, regles: Record<string, string | boolean> = {}) => composerLeJeu({ coeur, regles });
+type CatalogueDeCoup = ReturnType<typeof jeu>;
+
+const carcasse = (cat: CatalogueDeCoup, id = 'c', quoi = 'carcasse-de-vache'): Combatant =>
+  spawnEnemy({ presetCreature: entreeDe('creatures', quoi, cat)!, presetId: quoi }, id, { x: 11, y: 10 }, undefined, cat);
+const attaquant = () => combattantDeTest({ id: 'a', label: 'A', kind: 'heros', pos: { x: 10, y: 10 } });
+const objet = (id: string, cat: CatalogueDeCoup, forme?: string) => {
+  const o = itemFromTrappingById(id, idsDeTest, undefined, undefined, cat)!;
+  if (forme) expect(choisirApparenceDObjet(o, forme, findTrappingById, cat)).toBe(true);
+  return o;
+};
+const arme = (id: string, cat: CatalogueDeCoup, forme?: string): Weapon => weaponFromItem(objet(id, cat, forme), 'main', undefined, undefined, cat);
+const chargee = (tireur: string, munition: string, cat: CatalogueDeCoup): Weapon => weaponWithAmmo(arme(tireur, cat), objet(munition, cat), cat);
+/** Le corps de la fenêtre dessinée. */
+const corpsDeLaFenetre = (): string => {
+  const etat = banc.getState();
+  const p = projection(etat, 0, 0, { autres: 0, offres: 0, cibles: 0, gestes: 0, entites: 0 });
+  return JSON.stringify(zonesDeLEcran(etat, p, fenetreADessiner(etat), null, null, [])['fenetre.corps']);
+};
+const JET = { roll: 21, target: 90, success: true, sl: 6, isDouble: false } as never;
+/** Le coup de `w` sur `cible`, jet réussi de 21, par la couture du jeu. */
+const coup = (w: Weapon, cible: Combatant, cat: CatalogueDeCoup): AttackResult =>
+  rederivePassiveAttack(attaquant(), cible, w, JET, w.type === 'distance' ? 'distance' : 'melee', { rng: makeRNG(1), catalogue: cat }, 'corps');
+
+describe.each(COEURS)('Immunité à une classe de coups, %s (EERC 030 l.17 ; LDB 85 l.174 ; CRB 115 l.142)', (coeur) => {
+  /** L'Arme simple de forme `forme`, de la fenêtre d'attaque au journal. */
+  function jouer(forme: string) {
+    const cat = jeu(coeur);
+    banc = ouvrirLeBanc({ catalogue: cat });
+    const { H, E } = heroFaceAUnEnnemi(banc, testScene());
+    const vache = { ...carcasse(cat, E.id), pos: { ...E.pos! } };
+    const b = banc.getState().battle!;
+    banc.setState({ battle: { ...b, combatants: b.combatants.map((c) => (c.id === E.id ? vache : c)) } });
+    const simple = objet('arme-simple', cat, forme);
+    H.items = [simple];
+    H.loadouts = [{ id: 'l', main: simple.uid }] as never;
+    H.activeLoadoutId = 'l';
+    recomputeLoadout(H, cat);
+    H.characteristics['capacite-de-combat'] = 95;
+    openAttackCascade(banc.getState, banc.setState, { attackerId: H.id, targetId: E.id, location: null, result: null }, 'Attaque', 'action/attaquer');
+    const avant = { alerte: fenetreDAttaque(banc.getState())!.sansEffet, ecran: corpsDeLaFenetre(), pb: vache.wounds.current };
+    banc.getState().jetLancer('attaque');
+    for (let i = 0; i < 40 && !banc.getState().pendingAttack!.result!.hit; i++) banc.getState().jetImposerLeResultat('attaque', 21);
+    const res = banc.getState().pendingAttack!.result!;
+    const apresLeJet = fenetreDAttaque(banc.getState())!.sansEffet;
+    banc.getState().jetValider('attaque');
+    const lignes = draineEtLit(banc.getState, texteRedige);
+    return { avant, res, apresLeJet, perdus: avant.pb - vivant(E.id).wounds.current, lignes };
+  }
+
+  it('en forme de masse, l’Arme simple n’ôte rien à la carcasse de vache ; la fenêtre et le journal nomment le Type, l’Avantage va à l’attaquant', () => {
+    const { avant, res, apresLeJet, perdus, lignes } = jouer('masse');
+    expect(avant.alerte).toBe('Sans effet : Immunité (Armes contondantes).');
+    expect(avant.ecran).toContain('Sans effet : Immunité (Armes contondantes).');
+    expect(apresLeJet).toBeNull();
+    expect(res).toMatchObject({ hit: true, advantageTo: 'attaquant', woundsLost: 0, sansPrise: 'immunite', issue: { id: 'touche', immunite: 'armes-contondantes' } });
+    expect(perdus).toBe(0);
+    expect(lignes.filter((l) => l.includes('mais le coup est sans effet : Immunité (Armes contondantes).'))).not.toEqual([]);
+  });
+
+  it('en forme d’épée, la même Arme simple la blesse, sans alerte', () => {
+    const { avant, res, perdus, lignes } = jouer('epee');
+    expect(avant.alerte).toBeNull();
+    expect(avant.ecran).not.toContain('Sans effet');
+    expect(res.sansPrise).toBeUndefined();
+    expect(perdus).toBeGreaterThan(0);
+    expect(lignes.join()).not.toContain('sans effet');
+  });
+
+  it('la hache d’armes : rien avec Assommante choisie, des Blessures avec Taille, choisie ou par défaut (AA 08 l.69-77)', () => {
+    const cat = jeu(coeur);
+    const hache = arme('hache-d-armes', cat);
+    const type = (w: Weapon) => { const r = coup(w, carcasse(cat), cat); return [r.issue.id === 'touche' ? r.issue.immunite : r.issue.id, r.woundsLost! > 0]; };
+    expect(type(appliquerAtoutOptionnel(hache, 'assommante', cat))).toEqual(['armes-contondantes', false]);
+    expect(type(appliquerAtoutOptionnel(hache, 'taille', cat))).toEqual([undefined, true]);
+    expect(type(hache)).toEqual([undefined, true]);
+  });
+
+  it('la lance, la flèche, le bâton pointu et la balle n’ôtent rien (LDB 62 l.248, l.250)', () => {
+    const cat = jeu(coeur, coeur === '4e' ? { 'combat-aa-armement': true } : {});
+    const types = [arme('lance', cat), chargee('arc', 'fleche', cat), chargee('arc', 'baton-pointu', cat), chargee('pistolet', 'balle-et-poudre', cat)]
+      .map((w) => coup(w, carcasse(cat), cat)).map((r) => [r.issue.id === 'touche' ? r.issue.immunite : r.issue.id, r.woundsLost]);
+    expect(types[0]).toEqual(['empaleuse', 0]);
+    expect(types[1][1]).toBe(0);
+    expect(types[2]).toEqual(['fleches-carreaux', 0]);
+    expect(types[3]).toEqual(['empaleuse', 0]);
+  });
+
+  it('la même lance blesse une créature sans cette Immunité', () => {
+    const cat = jeu(coeur);
+    expect(coup(arme('lance', cat), combattantDeTest({ id: 'b', kind: 'ennemi' }), cat)).toMatchObject({ hit: true, issue: { id: 'touche' } });
+    expect(coup(arme('lance', cat), combattantDeTest({ id: 'b', kind: 'ennemi' }), cat).woundsLost).toBeGreaterThan(0);
+  });
+
+  it('une aire Empaleuse épargne les carcasses, le dit, et blesse leur voisin (LDB 62 l.254 ; CRB 086 l.212)', () => {
+    const cat = jeu(coeur);
+    banc = ouvrirLeBanc({ catalogue: cat });
+    const { H, E } = heroFaceAUnEnnemi(banc, testScene());
+    const [visee, prise] = [carcasse(cat, 'visee'), carcasse(cat, 'prise', 'carcasse-de-porc')];
+    visee.pos = { x: 14, y: 10 };
+    prise.pos = { x: 14, y: 11 };
+    E.pos = { x: 15, y: 10 };
+    E.wounds = blessuresDeBase(60, 60, E);
+    H.engagedWith = [];
+    const b = banc.getState().battle!;
+    banc.setState({ battle: { ...b, combatants: [H, E, visee, prise], order: [H.id, E.id, 'visee', 'prise'], turn: 0 } });
+    const canon = arme('canon-ratling', cat);
+    const ratling: Weapon = { ...canon, qualities: [...canon.qualities.filter((q) => q.id !== 'a-explosion'), { id: 'a-explosion', value: 8 }] };
+    const res = rederivePassiveAttack(H, visee, ratling, JET, 'distance', { rng: makeRNG(1), catalogue: cat }, 'corps');
+    const avant = [visee, prise, E].map((c) => c.wounds.current);
+    applyAttackResult(banc.getState, banc.setState, H, visee, ratling, res);
+    const lignes = draineEtLit(banc.getState, texteRedige);
+    const perdus = ['visee', 'prise', E.id].map((id, i) => avant[i] - vivant(id).wounds.current);
+    expect(perdus.slice(0, 2)).toEqual([0, 0]);
+    expect(perdus[2]).toBeGreaterThan(0);
+    for (const c of [visee, prise]) expect(lignes.filter((l) => l.includes(`touche ${nomDe(c)}`) && l.includes('Immunité (Empaleuse)'))).toHaveLength(1);
+  });
+
+  it('une touche sans jet n’ôte rien et nomme le Type (LDB 14 l.30, l.34)', () => {
+    const cat = jeu(coeur);
+    const { entree, blessures } = coupSansJet(arme('arme-simple', cat, 'masse'), attaquant(), carcasse(cat), 'corps', 12, cat);
+    expect(blessures).toBe(0);
+    expect(entree).toMatchObject({ sansPrise: 'immunite', issue: { immunite: 'armes-contondantes' } });
+  });
+
+  it('les trois carcasses portent les trois Immunités', () => {
+    for (const quoi of ['carcasse-de-vache', 'carcasse-de-mouton', 'carcasse-de-porc'])
+      expect(immunityTypes(carcasse(jeu(coeur), 'c', quoi).traits, jeu(coeur)), quoi).toEqual(expect.arrayContaining(['armes-contondantes', 'empaleuse', 'fleches-carreaux']));
+  });
+});
+
+describe('Immunité à une classe de coups : retenue et mise à mort d’office', () => {
+  it.each([['crb', '5e', {}], ['aa', '4e', { 'combat-aa-blessures': 'aa' }]] as const)('la lance retenue, régime %s, n’ôte rien à la carcasse (CRB 038 l.57-59 ; AA 07 l.59, l.61)', (_regime, coeur, regles) => {
+    const cat = jeu(coeur, regles);
+    const res = resolveMeleePassive(attaquant(), carcasse(cat), arme('lance', cat), JET, { rng: makeRNG(1), catalogue: cat }, 'corps', [], undefined, true);
+    expect(res).toMatchObject({ retenu: true, woundsLost: 0, sansPrise: 'immunite', issue: { immunite: 'empaleuse' } });
+  });
+
+  it('sur une carcasse Inconsciente, la masse ne tue pas d’office, l’épée si (LDB 16 l.113)', () => {
+    const cat = jeu('4e', { 'combat-cible-inconsciente': 'mort-auto' });
+    const tue = (forme: string) => {
+      const cible = carcasse(cat);
+      poserLEtat(cible, COND.inconscient, 1, cat, { auteur: null });
+      const res = resolveMelee(attaquant(), cible, arme('arme-simple', cat, forme), deSelonLaPlage((min, max) => (max === 100 ? 21 : min)), {}, cat);
+      return [res.hit, !!res.autoKill];
+    };
+    expect(tue('masse')).toEqual([true, false]);
+    expect(tue('epee')).toEqual([true, true]);
+  });
+
+  it('une classe de coups sans critère est refusée au chargement', () => {
+    const type = { id: 'vide', type: 'damage-types', label: 'Vide', source: SOURCE, coups: {} };
+    const r = parserSousCatalogue(schemaTypesDeDegats, [type], catalogueDuProcessus());
+    expect(r.success ? [] : r.error.issues.map((i) => i.path.join('.'))).toContain('0.coups');
   });
 });

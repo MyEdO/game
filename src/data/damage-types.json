@@ -74,5 +74,74 @@
     "domaine": {
       "id": "mort"
     }
+  },
+  {
+    "id": "armes-contondantes",
+    "type": "damage-types",
+    "label": "Armes contondantes",
+    "source": {
+      "book": "empire-en-ruine-compagnon",
+      "page": 25,
+      "note": "EERC 030 l.17"
+    },
+    "maison": "Aucun livre ne donne la liste des armes contondantes : est contondant le coup d’une arme à l’Atout Assommante (AA 08 l.69 ; VDM 06 l.315) ou d’une forme écrasante. Mains nues et attaques naturelles n’en sont pas.",
+    "coups": {
+      "qualites": [
+        "assommante"
+      ],
+      "formes": [
+        "baton",
+        "bec_de_corbin",
+        "broyeur_os",
+        "fleau",
+        "fleau_armes",
+        "fleau_grain",
+        "improvisee",
+        "marteau_guerre",
+        "masse",
+        "massue",
+        "rond",
+        "grand",
+        "pavois",
+        "targe",
+        "poing",
+        "gantelet_verrouille",
+        "rocher",
+        "fronde",
+        "fustibale"
+      ]
+    }
+  },
+  {
+    "id": "empaleuse",
+    "type": "damage-types",
+    "label": "Empaleuse",
+    "source": {
+      "book": "empire-en-ruine-compagnon",
+      "page": 25,
+      "note": "EERC 030 l.17"
+    },
+    "maison": "Le livre ne dit pas ce que couvre l’argument : l’Immunité annule le coup entier d’une arme Empaleuse, et non son seul Coup Critique (LDB 62 l.248 ; LDB 85 l.174).",
+    "coups": {
+      "qualites": [
+        "empaleuse"
+      ]
+    }
+  },
+  {
+    "id": "fleches-carreaux",
+    "type": "damage-types",
+    "label": "Flèches/Carreaux",
+    "source": {
+      "book": "empire-en-ruine-compagnon",
+      "page": 25,
+      "note": "EERC 030 l.17"
+    },
+    "coups": {
+      "groupes": [
+        "arc",
+        "arbalete"
+      ]
+    }
   }
 ]

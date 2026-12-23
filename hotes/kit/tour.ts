@@ -364,7 +364,7 @@ export const FENETRE_DE_COMBAT = {
         phrase: { zone: 'fenetre.corps', ids: ['phrase', 'modificateur/'] },
         rangees: { zone: 'fenetre.corps', ids: ['rangees', 'rangee/'] },
         enjeu: { zone: 'fenetre.corps', ids: ['enjeu'] },
-        notes: { zone: 'fenetre.corps', ids: ['note', 'sansEquipe', 'tirDansLeTas', 'tirImmobile', 'bloque', 'drNet', 'issue', 'attente'] },
+        notes: { zone: 'fenetre.corps', ids: ['note', 'sansEquipe', 'sansEffet', 'tirDansLeTas', 'tirImmobile', 'bloque', 'drNet', 'issue', 'attente'] },
         relance: { zone: 'fenetre.corps', ids: ['relance'] },
         consequences: { zone: 'fenetre.corps', ids: ['consequence/'] },
         drNet: { zone: 'fenetre.corps', ids: ['drNet'] },

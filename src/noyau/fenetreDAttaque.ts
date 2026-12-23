@@ -57,8 +57,9 @@ import { isInanimate } from '../engine/structures';
 import { peutEtreEmpoigne } from '../engine/grapple';
 import { itemCapability } from '../engine/capabilities';
 import { objetSourceDeLArme } from '../engine/weaponLoad';
-import { retraitsDits } from '../engine/weaponDamage';
-import { qualityRefLabel, testSkillLabel } from '../data/schemas/catalogue/libelles';
+import { effectiveWeapon, retraitsDits } from '../engine/weaponDamage';
+import { immuniteAuCoup } from '../engine/immunites';
+import { qualityRefLabel, refLabel, testSkillLabel } from '../data/schemas/catalogue/libelles';
 import { atoutsOptionnelsDe } from '../engine/atoutsOptionnels';
 import { t } from '../i18n';
 import { difficultyText } from './difficultyText';
@@ -128,6 +129,8 @@ export interface FenetreDAttaque {
   sansLaCorde: BasculeNommee | null;
   /** Ce que l'arme perd, tirée sans équipe (`tireSansEquipe`), `null` sinon. AA 10 l.148 ; ZI 13 l.193 */
   sansEquipe: string | null;
+  /** L'Immunité de la victime qui annulera le coup (`immuniteAuCoup`), `null` sinon. LDB 85 l.174 ; CRB 115 l.142 */
+  sansEffet: string | null;
   retenirSesCoups: BasculeNommee | null;
   /** La feinte, offerte avant le jet (`feinteDuCoupEnAttente`), `null` sinon. CRB 021 l.262 */
   feinte: BasculeNommee | null;
@@ -236,6 +239,7 @@ export function fenetreDAttaque(s: Jeu & Partial<CatalogueDeLaPartie>): FenetreD
   const defenseAnnoncee: DefenseAnnoncee | undefined = annonce && { ...annonce, difficulte: difficultyText(annonce.difficulty) };
   const inversion = FLOWS.attaque.reverseAvailable(get) ? { apercu: FLOWS.attaque.reversePreview(get) } : null;
   const bloque = apercu && refusDeLApercu(apercu);
+  const immunite = res ? undefined : immuniteAuCoup(victime, effectiveWeapon(arme, undefined, cat), cat);
   const defenseAttendue = !!res && surfacedDefensePending(s, attaquant, cible, arme, pa);
   const bascule = (reglage: ReglageDu<'attaque'>, active: boolean, note: string | null): BasculeNommee => ({ geste: gesteDuReglage('attaque', reglage), libelle: libelleDuReglage('attaque', reglage, cat), active, note });
   const choix = <V extends string>(reglage: ReglageDu<'attaque'>, choisie: V | null, options: ChoixNomme<V>['options']): ChoixNomme<V> => ({ geste: gesteDuReglage('attaque', reglage), libelle: libelleDuReglage('attaque', reglage, cat), choisie, options });
@@ -294,6 +298,7 @@ export function fenetreDAttaque(s: Jeu & Partial<CatalogueDeLaPartie>): FenetreD
     sansEquipe: !res && arme.perteSansEquipe && tireSansEquipe(s.scene, attaquant, arme, battle.combatants, cat)
       ? t('attaque.sansEquipe', { pertes: retraitsDits(arme.perteSansEquipe, cat).join(', ') })
       : null,
+    sansEffet: immunite ? t('attaque.sansEffet', { type: refLabel('damageTypes', { id: immunite }, undefined, cat) }) : null,
     retenirSesCoups: retenir
       ? bascule('retenirSesCoups', !!pa.withhold, pa.withhold ? t(NOTE_DE_RETENUE[regimeDesBlessures(cat).regime]) : null)
       : null,

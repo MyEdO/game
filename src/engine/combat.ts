@@ -39,6 +39,7 @@ import {
 import { EFFET_BATTU } from './effetsActifs';
 import { bonus, bonusDeForce, bonusPassifDeForce, effectiveChar, baseWithTraits, forceDuPorteur } from './characteristics';
 import { degatsDEnfoncement, woundsFromHit } from './woundsCalc';
+import { immuniteAuCoup } from './immunites';
 import { peutEtreEmpoigne } from './grapple';
 import { isInanimate, isObjet, isStructure, structureEnduranceMult, structureTaille, structureImmune, siegeMultiplier } from './structures';
 import { skillBaseValue, testValue, type TestDesigne } from './skills';
@@ -626,8 +627,8 @@ export interface RollBreakdown extends JetPose {
 }
 
 /** Ce qui ôte au coup toute prise sur sa cible : MDG 13 l.605, l.614 ; ADE II 08 l.296, l.300 ; LDB 85 l.98, l.278 ; LDB 47 l.358 ;
- *  LDB 85 l.134 ; LDB 14 l.159 ; LDB 62 l.76, AA 10 l.192, #4202 ; CRB 025 l.25, #6166. */
-export type SansPrise = 'coque-bloquee' | 'structure-immune' | 'sauvegarde' | 'bouclier-anti-fleches' | 'ethere' | 'empoignade' | 'sans-degats' | 'destin';
+ *  LDB 85 l.134 ; LDB 85 l.174, CRB 115 l.142 ; LDB 14 l.159 ; LDB 62 l.76, AA 10 l.192, #4202 ; CRB 025 l.25, #6166. */
+export type SansPrise = 'coque-bloquee' | 'structure-immune' | 'sauvegarde' | 'bouclier-anti-fleches' | 'ethere' | 'immunite' | 'empoignade' | 'sans-degats' | 'destin';
 
 /** Le RNG du tirage de la Localisation relancée, et la Localisation figée d'une re-dérivation du même jet.
  *  LDB 18 l.53, l.55 ; AA 07 l.25, l.32 ; #1595 c.6226467544. */
@@ -1656,7 +1657,7 @@ export function resolveMelee(
     const def = rollMeleeDefender(defender, defenseMode, rng, opts.defenseEnv, defaultParryWeapon(defender, cat), weapon, opts.sub, cat);
     res = finishMelee(attacker, defender, weapon, atk, def, defenseMode, { rng, catalogue: cat }, opts.location, opts.env, opts.defenseEnv, opts.dmgProxy, defaultParryWeapon(defender, cat), opts.withhold, opts.sub, compo, opts.bouclierDuBinome, cat);
   }
-  if (autoKill && res.hit) res.autoKill = true;
+  if (autoKill && toucheAvecPrise(res)) res.autoKill = true;
   return res;
 }
 
@@ -1792,7 +1793,7 @@ export function resolveRanged(
     return combineOpposed(attacker, defender, weapon, atk, def, defense.mode, atkBd, { rng, catalogue: cat }, { location, parryWeapon: defense.parryWeapon, defenseEnv: defense.defenseEnv, withhold, bouclierDuBinome: defense.bouclierDuBinome }, cat);
   }
   const res = passiveOutcome(attacker, defender, weapon, atk, atkBd, 'distance', { rng, catalogue: cat }, location, undefined, withhold);
-  if (res.hit && tueDOffice(defender, portee, cat)) res.autoKill = true;
+  if (toucheAvecPrise(res) && tueDOffice(defender, portee, cat)) res.autoKill = true;
   return res;
 }
 
@@ -2057,6 +2058,8 @@ export interface ToucheDuCoup extends CampsDuCoup {
   /** `siegeMultiplier` du coup quand il dépasse 1. ADE II 08 l.292 */
   siege?: number;
   coque?: 'petites-armes' | 'taille';
+  /** Le Type de Dégâts dont l'Immunité de la cible annule le coup (`immuniteAuCoup`). LDB 85 l.174 ; CRB 115 l.142 */
+  immunite?: string;
   /** La cible est l'attaquant : il se touche lui-même. LDB 14 l.34 */
   surSoi?: true;
 }
@@ -2082,8 +2085,9 @@ export type IncidentDuCoup =
  *  LDB 14 l.30, l.34 ; LDB 13 l.159 ; MDG 12 l.464 ; AA 10 l.264 */
 export function coupSansJet(arme: Weapon, attaquant: Combatant, cible: Combatant, lieu: HitLocation, degats: number, cat: Catalogue): { entree: EntreeDuCoup; blessures: number } {
   const blessures = woundsFromHit(arme, cible, lieu, degats, 0, 1, attaquant.size, cat);
-  const issue: ToucheDuCoup = { id: 'touche', attaquant: nomDe(attaquant), cible: nomDe(cible), forme: cible.bodyShape, mitigation: { pa: 'touches', be: 'deduit' }, ...(cible.id === attaquant.id ? { surSoi: true } : {}) };
-  return { entree: entreeDuCoup({ issue }, { lieu, relance: false, critique: false, degats, blessures }), blessures };
+  const immunite = immuniteAuCoup(cible, arme, cat);
+  const issue: ToucheDuCoup = { id: 'touche', attaquant: nomDe(attaquant), cible: nomDe(cible), forme: cible.bodyShape, mitigation: { pa: 'touches', be: 'deduit' }, ...(cible.id === attaquant.id ? { surSoi: true } : {}), ...(immunite ? { immunite } : {}) };
+  return { entree: entreeDuCoup({ issue, ...(immunite ? { sansPrise: 'immunite' as const } : {}) }, { lieu, relance: false, critique: false, degats, blessures }), blessures };
 }
 
 /** L'entrée du coup porté à une cible sans défense. LDB 16 l.113 */
@@ -2123,7 +2127,9 @@ function applyHit(
 ): AttackResult {
   const cat = catalogueDu(tirage);
   // LDB 18 l.30 ; AA 07 l.59, l.61.
-  const withholding = withhold && peutRetenirSesCoups(effectiveWeapon(weapon, undefined, cat), cat);
+  const effective = effectiveWeapon(weapon, undefined, cat);
+  const withholding = withhold && peutRetenirSesCoups(effective, cat);
+  const immunite = immuniteAuCoup(defender, effective, cat); // LDB 85 l.174 ; CRB 115 l.142
   const retenue = withholding ? regimeDesBlessures(cat).regime : undefined;
   weapon = profilDuCoup(weapon, withholding, cat);
   // Un OBJET INANIMÉ (structure/véhicule/affût) n'a PAS de Tableau de Localisation → aucune localisation
@@ -2147,6 +2153,7 @@ function applyHit(
     ...(beMult > 1 ? { structure: { be: bonus(effectiveChar(defender, 'endurance', cat)), mult: beMult, taille: effectiveSize(structureTaille(defender, cat)), tailleAttaquant: effectiveSize(attacker.size) } } : {}),
     ...(siege > 1 ? { siege } : {}),
     ...(hullBlocked ? { coque: hullAdj.blocked === 'petites-armes' ? 'petites-armes' as const : 'taille' as const } : {}),
+    ...(immunite ? { immunite } : {}),
   };
   if (incomingDamageNullified(defender, attacker, isMagicWeapon(weapon, cat), cat)) {
     return {
@@ -2185,12 +2192,13 @@ function applyHit(
   // LDB 62 l.76 ; AA 10 l.192 ; #4202.
   const sansDegats = 'aucun' in weapon.damage;
   const sansPrise: SansPrise | undefined = hullBlocked ? 'coque-bloquee'
+    : immunite ? 'immunite'
     : sansDegats ? 'sans-degats'
     : isStructure(defender) && structureImmune(weapon, defender, cat) ? 'structure-immune' : undefined;
   // EDO 11 l.91-95
   const armeDeBris = weapon.unarmed ? undefined : weapon;
   if (isObjet(defender) && !sansDegats) damage = degatsDEnfoncement(attacker, armeDeBris, dr, 0);
-  const woundsLost = hullBlocked || sansDegats ? 0
+  const woundsLost = hullBlocked || immunite || sansDegats ? 0
     : isObjet(defender) ? degatsDEnfoncement(attacker, armeDeBris, dr, bonus(effectiveChar(defender, 'endurance', cat)))
     // MDG 13 l.614, l.618-637 ; LDB 13 l.159-163.
     : woundsFromHit(weapon, defender, hullAdj ? 'corps' : loc, damage - (hullAdj && 'extraTB' in hullAdj ? hullAdj.extraTB : 0), paExterneA(paExterne, hullAdj ? 'corps' : loc) - ignoredAP, hullAdj ? 0 : 1, attacker.size, cat); // MDG 12 l.232

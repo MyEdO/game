@@ -477,7 +477,7 @@ export const TABLES = {
       order: 40,
       toucher: ({ etat, attacker, target, weapon, res }) => {
         const raw = res.damage ?? res.woundsLost;
-        const priest = res.hit && !res.degatsTransferes && raw ? martyrGuardOf(etat, target) : null;
+        const priest = toucheAvecPrise(res) && !res.degatsTransferes && raw ? martyrGuardOf(etat, target) : null;
         if (!priest || !raw) return { res };
         // LDB 13 l.159, LDB 43 l.107.
         const taken = woundsFromHit(weapon, priest, res.location ?? 'corps', raw - bonus(effectiveChar(priest, 'endurance')), 0, 1, attacker.size);

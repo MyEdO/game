@@ -103174,6 +103174,18 @@
         "id": "foulee"
       },
       {
+        "id": "immunite",
+        "arg": "armes-contondantes"
+      },
+      {
+        "id": "immunite",
+        "arg": "empaleuse"
+      },
+      {
+        "id": "immunite",
+        "arg": "fleches-carreaux"
+      },
+      {
         "id": "immunite-psychologique"
       },
       {
@@ -103246,6 +103258,18 @@
       },
       {
         "id": "foulee"
+      },
+      {
+        "id": "immunite",
+        "arg": "armes-contondantes"
+      },
+      {
+        "id": "immunite",
+        "arg": "empaleuse"
+      },
+      {
+        "id": "immunite",
+        "arg": "fleches-carreaux"
       },
       {
         "id": "immunite-psychologique"
@@ -103324,6 +103348,18 @@
       },
       {
         "id": "foulee"
+      },
+      {
+        "id": "immunite",
+        "arg": "armes-contondantes"
+      },
+      {
+        "id": "immunite",
+        "arg": "empaleuse"
+      },
+      {
+        "id": "immunite",
+        "arg": "fleches-carreaux"
       },
       {
         "id": "immunite-psychologique"

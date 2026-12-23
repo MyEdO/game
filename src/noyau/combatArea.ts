@@ -21,7 +21,8 @@ import { objetDuNarratif } from './monde/resolveursDuNarratif';
 import type { Get, Set as SetFn } from './flowTypes';
 import type { Combatant, Weapon, HitLocation } from '../engine/types';
 import { estNavire } from '../engine/coque';
-import { woundsFromHit, rangeBandId } from '../engine/combat';
+import { coupSansJet, woundsFromHit, rangeBandId } from '../engine/combat';
+import { immuniteAuCoup } from '../engine/immunites';
 import { reglesIgnorees } from '../engine/combatFeatures/dispatch';
 import { sceneMetresPerTile } from '../geometry/grid';
 import { porteeDeTir } from '../engine/items';
@@ -102,7 +103,8 @@ function hitSecondary(
 ): EntreeDuJournal[] {
   const cat = get().catalogue;
   const wl = woundsFromHit(hit.weapon, victim, hit.location, damage, 0, 0, hit.attacker.size, cat); // plancher 0 (navire/ricochet)
-  const lines: EntreeDuJournal[] = [];
+  const lines: EntreeDuJournal[] = immuniteAuCoup(victim, hit.weapon, cat) // LDB 85 l.174 ; CRB 115 l.142
+    ? [coupSansJet(hit.weapon, hit.attacker, victim, hit.location, damage, cat).entree] : [];
   loseWounds(victim, wl, hit.attacker.id, lines, null, cat, undefined, { entite: { kind: 'qualite', id: qualite } });
   // États « infligés par l'arme » via le MÊME dispatcher que le tir individuel (Empêtré, En flammes, Venin…),
   // déclenchés dès la touche, comme pour la cible PRIMAIRE (`toucheNonIgnoree`).
