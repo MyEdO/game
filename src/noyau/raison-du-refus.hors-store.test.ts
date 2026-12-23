@@ -330,6 +330,7 @@ const ECHANTILLON: { [M in MotifRedige]: readonly [Omit<RefusDuMotif<M>, 'motif'
   leveeRythmeNonEntier: [{ faction: 'main-pourpre', rythme: 1.5 }],
   paliersDeVictoireNonCroissants: [{ rapports: [0, 0] }],
   leveePlafondNonEntier: [{ faction: 'main-pourpre', plafond: 0 }],
+  scenarioPoidsNonEntier: [{ scenario: 'percee', poids: 0 }],
   reponseActiviteInconnue: [{ activite: 'absente' }],
   reponseProfilInconnu: [{ activite: 'absente', profil: 'absent' }],
   routeSansPlateau: [{ route: 'absente' }],

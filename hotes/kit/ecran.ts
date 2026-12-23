@@ -41,7 +41,7 @@ export const CADRES = {
   regard: [823, 20, 433, 58], 'gestes-du-groupe': [30, 376, 188, 180], frise: [180, 508, 920, 44],
   'carte-du-monde': [24, 136, 852, 364], 'carte-de-la-ville': [412, 20, 468, 420],
   /* le combat */
-  round: [22, 16, 214, 66], ordre: [22, 96, 134, 616], systeme: [1214, 18, 44, 44], 'fin-du-tour': [1133, 582, 104, 116],
+  round: [22, 16, 214, 66], objectif: [250, 16, 420, 66], ordre: [22, 96, 134, 616], systeme: [1214, 18, 44, 44], 'fin-du-tour': [1133, 582, 104, 116],
   'journal-entier': [856, 70, 400, 236],
   /* la fiche : l'identité, le profil, ses panneaux ; celle du héros, son identité et ses sections sous leurs onglets,
      que la croix borde ; le parcours par étapes : sa frise, le choix de l'étape ouverte, son détail, le registre des

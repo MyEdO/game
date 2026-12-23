@@ -292,7 +292,7 @@ export { fichierEnseigneSchema, PENTE_TOIT_DEG } from '../data/schemas/grammaire
 export { PARTS_RELIEF } from '../data/schemas/materials.types';
 export type { Cadence } from '../engine/cadence';
 export { fabriqueLocale, type FabriqueDId, type FabriqueDuRoster } from '../engine/fabriqueDId';
-export type { Equipe } from '../engine/relations';
+export { campOf, type Equipe } from '../engine/relations';
 export {
   OPTIONAL_RULES,
   memesRegles,
@@ -988,6 +988,9 @@ export {
   type RapportDeRencontre,
   type ReglageDuTour,
 } from './tourDeCampagne';
+export { lotDeLObjet } from './monde/carrier';
+export { butsAuSol, lieuxTenus, objetsDuScenarioPortes, type ButAuSol } from './objectifDeBataille';
+export { poseDuScenario, scenarioDeLaRencontre, sceneDuScenario } from './scenariosDeBataille';
 export { sceneAuteurDuRegistre, sceneDuRegistre } from './monde/registreDesScenes';
 export { desFixes } from '../engine/fixedDie';
 export { reglesMaisonMutables } from './reglesMaison';

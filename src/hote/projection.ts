@@ -17,6 +17,7 @@ import { depuisBase64 } from '../lib/base64';
 import { garanti } from '../lib/garanti';
 import { memoParIdentiteEtDeps } from '../lib/memoParIdentite';
 import {
+  butsAuSol,
   activeCombatant,
   idDeLaStructure,
   ambientScalar,
@@ -476,6 +477,10 @@ export interface TerrainEnVue {
   /** Le rectangle de cases où se joue la scène (`rectJouable`) ; ses cases au-delà sont du décor, sa lisière
    *  (`Scene.lisiere`, semée par `sceneEnJeu`). MyEdO/game#6441 MyEdO/game#6459 */
   zoneJouable: RectDeCases;
+  /** Les buts au sol de l'objectif de la bataille (`butsAuSol`) : leurs cases, à la couche montrée ou à la plus basse d'une
+   *  case inconnue, le camp qui en a l'avantage (celui d'une arrivée, celui qui tient un lieu, `null` à égalité) et le nom
+   *  d'un lieu. Vide sans but au sol. MyEdO/game#5215 */
+  buts: { cases: [x: number, y: number, z: number][]; camp: 'groupe' | 'ennemis' | null; nom: string | null }[];
 }
 
 /** Une offre de la vue : l'action, ses candidats ouverts comptés, son coût en mots, la part de l'économie du tour
@@ -892,7 +897,7 @@ const formesRetenues = memoParIdentiteEtDeps<Scene, ReturnType<typeof formesBati
 const formesDeLaScene = (scene: Scene, cat: Catalogue) => formesRetenues(scene, [cat], () => formesBaties(scene, cat));
 
 /** Le terrain en vue retenu par scène (`memoByRef`), rebâti quand le masque du regard, ses toits levés, celui de la
- *  vision, ses décors connus, le palier de sa lumière ou le catalogue changent. */
+ *  vision, ses décors connus, le palier de sa lumière, ses buts au sol ou le catalogue changent. */
 const terrainRetenu = memoParIdentiteEtDeps<Scene, TerrainEnVue>(memoByRef);
 
 /** Les cases des pions que l'écran pose sur le plateau : le groupe (`casesDuGroupe`), et les autres, chaque combattant
@@ -906,12 +911,19 @@ const casesDesPions = (etat: EtatPourLaProjection): { groupe: Pt[]; autres: Pt[]
   ],
 });
 
+/** Les buts au sol de la bataille de `etat` (`butsAuSol`), au camp qui en a l'avantage. */
+const butsEnVue = (etat: EtatPourLaProjection, scene: Scene, cat: Catalogue): TerrainEnVue['buts'] =>
+  (etat.battle ? butsAuSol(etat, etat.battle.victoryCondition, etat.battle, scene, cat) : []).map(({ cases, nom, debout, arrivee }) => ({
+    cases: cases.map((p) => [p.x, p.y, p.z ?? 0]), nom: nom ?? null,
+    camp: arrivee?.camp ?? (debout.groupe === debout.ennemis ? null : debout.groupe > debout.ennemis ? 'groupe' : 'ennemis'),
+  }));
+
 /** Le terrain que le groupe connaît (`TerrainEnVue`) au regard `tactique` du noyau, dégagé au-dessus de chacun de ses
  *  pions (`casesDesPions`), le groupe et les autres (`masqueDuRegard`, MyEdO/game#6953) : les cases que montre
  *  `masqueDuRegard`, les toits que ne lève pas `buildRoofs` (`roofOccupied`), puisqu'un pion se pose par-dessus le
  *  plateau. Le même objet tant que ce que le groupe en connaît ne change pas : le masque du regard, les toits levés,
  *  celui de la vision (`VisionDuMonde.masque`, 0 inconnue, 128 explorée, 255 vue), les décors connus, le palier de la
- *  lumière et le catalogue de l'état (`catalogueDu`). */
+ *  lumière, les buts au sol de la bataille (`butsEnVue`) et le catalogue de l'état (`catalogueDu`). */
 export function terrainEnVue(etat: EtatPourLaProjection): TerrainEnVue {
   const scene = garanti(etat.scene, 'scene', 'scène du terrain en vue');
   const cat = catalogueDu(etat);
@@ -922,7 +934,8 @@ export function terrainEnVue(etat: EtatPourLaProjection): TerrainEnVue {
   const { masque } = visionDuMonde({ ...etat, scene });
   const connus = entitesConnues(etat).filter((e) => e.genre === 'prop');
   const palier = ambientScalar(scene, etat.gameTime, etat.lightLevel, cat);
-  return terrainRetenu(scene, [regard, leves.join('|'), masque, JSON.stringify(connus), palier, cat], () => terrainConnu(scene, depuisBase64(regard), new Set(leves), depuisBase64(masque), connus, palier, cat));
+  const buts = butsEnVue(etat, scene, cat);
+  return terrainRetenu(scene, [regard, leves.join('|'), masque, JSON.stringify(connus), palier, JSON.stringify(buts), cat], () => terrainConnu(scene, depuisBase64(regard), new Set(leves), depuisBase64(masque), connus, palier, buts, cat));
 }
 
 /** Le terrain de `scene` tout en vue, chaque case à sa couche la plus haute (le regard `immersion` ne retire rien,
@@ -941,14 +954,14 @@ export function terrainDeLaScene(scene: Scene, cat: Catalogue = catalogueDuProce
       if (z !== couche) retire.fill(1, 2 * r * w * h, 2 * (r + 1) * w * h);
     });
   }
-  return terrainConnu(scene, retire, new Set(), vue, decors, ambientScalar(scene, campaignStart(), null, cat), cat);
+  return terrainConnu(scene, retire, new Set(), vue, decors, ambientScalar(scene, campaignStart(), null, cat), [], cat);
 }
 
 /** Le terrain de `scene` (`TerrainEnVue`) que montre le masque du regard `retire` (`RetraitDuMonde.masque`, ses octets)
  *  sans les nappes de toit `leves` (`RoofEl.key`), et que connaît le masque de la vision `vue` (ses plans `sol` puis
  *  `toit`, un octet par case de chaque couche : 0 inconnue, 128 explorée, 255 vue), avec ses décors `connus`, sous le
  *  catalogue `cat`. */
-function terrainConnu(scene: Scene, retire: Uint8Array, leves: ReadonlySet<string>, vue: Uint8Array, connus: readonly EntiteProjetee[], palier: number, cat: Catalogue): TerrainEnVue {
+function terrainConnu(scene: Scene, retire: Uint8Array, leves: ReadonlySet<string>, vue: Uint8Array, connus: readonly EntiteProjetee[], palier: number, buts: TerrainEnVue['buts'], cat: Catalogue): TerrainEnVue {
   const { w, h } = scene.dimensions;
   const { couches, appareils, cretes: couronnes, faces, dessins, pieds, duMonde, toits: nappes, aretes: toutes, dessinsDArete, lueurs, horsCarte, motifs, coques: dessinees, piedDesCases, hauteursParCouche, parLeMonde, provenance } = formesDeLaScene(scene, cat);
   const duNavire = (navire: string | undefined) => (navire ? { navire } : {});
@@ -995,6 +1008,7 @@ function terrainConnu(scene: Scene, retire: Uint8Array, leves: ReadonlySet<strin
   const cretes = couronnes.filter((c) => montree(...c.case));
   return {
     w, h, metresParCase, cases, appareils, cretes, hauteursParCouche, coques, parLeMonde, aretes, motifs, decors, lueurs: allumees, horsCarte, zoneJouable: rectJouable(scene), palier,
+    buts: buts.map((b) => ({ ...b, cases: b.cases.filter(([x, y, z]) => montree(x, y, z) || (cases[y * w + x] === null && !b.cases.some((c) => c[0] === x && c[1] === y && c[2] < z))) })),
     toits: toits.map(({ cle, couche, cases: [pied], faces: pans, tuile }) => ({ cle, faces: pans, tuile, vue: vue[((n + couche) * h + pied.y) * w + pied.x] === 255 ? 2 as const : 1 as const })),
   };
 }

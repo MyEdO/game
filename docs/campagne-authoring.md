@@ -207,8 +207,12 @@ pour les scènes de TRAVERSÉE ; réserver le modèle navire-unité au jour où 
 
 ## 8. Objectifs de victoire (`EncounterDef.victoryCondition`)
 
-Six formes (`VictoryCondition`, `src/noyau/monde/scene.ts`), défaut `allEnemiesDead` :
-`allEnemiesDead` · `destroyStructure` (arête) · `surviveRounds` · `reachZone` (rect) · `woundsThreshold`
+Sept formes (`VictoryCondition`, `src/noyau/monde/scene.ts`), défaut `allEnemiesDead` :
+`allEnemiesDead` · `destroyStructure` (arête) · `surviveRounds` · `reachZone` (`arrivees` : par camp, un rect et le
+`nombre` de ses membres debout qui le gagnent, borné à la moitié de son effectif ; sous `avecLObjet`, porteurs d'un objet
+du scénario de la rencontre, `ScenarioDeBataille.objets`) · `tenirLesZones` (`zones` : des
+`effectZones` nommées de la scène ; à la fin du Round `auRound`, le camp qui en tient le plus gagne, `egalite` à
+égalité) · `woundsThreshold`
 (une cible à `atOrBelowPercent` % de ses Blessures ou moins sort du combat ; avec `targetId`, la victoire vient à son seuil
 ou quand aucun adversaire ne reste ; sans `targetId`, chaque adversaire) · `firstBlood` (fin de rencontre au premier
 sang — la première cible neutralisée clôt le combat, `threshold?` = seuil de Blessures ; le tir est banni

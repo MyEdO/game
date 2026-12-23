@@ -109,10 +109,76 @@ const LEVEES: NonNullable<ReglageDuTour['levees']> = Object.fromEntries(paquetDu
   .flatMap((p) => p.compagnies ?? []).filter((c) => IDS_DES_BANDES.some((id) => id === c.profil))
   .map(({ profil: id, label }) => [id, { profil: id, label, rythme: { semaines: 2 }, plafond: 1 }]));
 
+/** Les scénarios de bataille, un poids égal chacun, l'escarmouche au double : elle vaut en toute situation. Valeur
+ *  d'adaptation MyEdO/game#5215 */
+const SCENARIOS: NonNullable<ReglageDuTour['scenarios']> = [
+  {
+    id: 'escarmouche', label: 'Escarmouche', situations: ['tenu', 'libre', 'chemin'], poids: 2,
+    annonce: { attaque: 'Mettez la bande adverse hors de combat, ou en fuite.', defense: 'Mettez la bande adverse hors de combat, ou en fuite.' },
+  },
+  {
+    id: 'defense-du-butin', label: 'Défense du butin', situations: ['tenu'], poids: 1, fin: { genre: 'lieux', combien: 'un', auRound: 6 },
+    annonce: {
+      attaque: 'Le butin est au lieu marqué au sol : soyez-y les plus nombreux à la fin du sixième Round.',
+      defense: 'Votre butin est au lieu marqué au sol : que l’adversaire n’y soit pas le plus nombreux à la fin du sixième Round.',
+    },
+  },
+  {
+    id: 'occupation', label: 'Occupation', situations: ['tenu', 'libre'], poids: 1, fin: { genre: 'lieux', combien: 'tous', auRound: 6 },
+    annonce: {
+      attaque: 'Tenez plus de lieux que l’adversaire à la fin du sixième Round. À égalité, il l’emporte.',
+      defense: 'Tenez autant de lieux que l’adversaire à la fin du sixième Round : à égalité, vous l’emportez.',
+    },
+  },
+  {
+    id: 'percee', label: 'Percée', situations: ['tenu'], poids: 1, fin: { genre: 'bords', pour: 'attaquant', nombre: 2 },
+    annonce: {
+      attaque: 'Amenez des vôtres au bord opposé, marqué au sol : il en faut {nombre}.',
+      defense: 'Empêchez l’adversaire d’amener des siens à votre bord, marqué au sol : il lui en faut {nombre}.',
+    },
+  },
+  {
+    id: 'combat-de-rue', label: 'Combat de rue', situations: ['chemin'], poids: 1, fin: { genre: 'bords', pour: 'tous', nombre: 2 },
+    annonce: {
+      attaque: 'Amenez des vôtres au bord opposé avant que l’adversaire n’atteigne le vôtre : il vous en faut {nombre}.',
+      defense: 'Amenez des vôtres au bord opposé avant que l’adversaire n’atteigne le vôtre : il vous en faut {nombre}.',
+    },
+  },
+  {
+    id: 'prospection', label: 'Prospection', situations: ['libre'], poids: 1, objets: { objet: 'malepierre-brute', ou: 'sol', nombre: [3, 5], exposition: 'moderee' },
+    annonce: {
+      attaque: 'Ramassez les éclats de malepierre au sol. Le vainqueur garde ceux qui restent.',
+      defense: 'Ramassez les éclats de malepierre au sol. Le vainqueur garde ceux qui restent.',
+    },
+  },
+  {
+    id: 'rencontre-fortuite', label: 'Rencontre fortuite', situations: ['chemin'], poids: 1, objets: { objet: 'malepierre-brute', ou: 'porteurs', nombre: [1, 3], exposition: 'moderee' },
+    annonce: {
+      attaque: 'Chaque bande porte des éclats de malepierre : qui tombe lâche les siens. Prenez-les.',
+      defense: 'Chaque bande porte des éclats de malepierre : qui tombe lâche les siens. Prenez-les.',
+    },
+  },
+  {
+    id: 'chasse-au-tresor', label: 'Chasse au trésor', situations: ['libre'], poids: 1, fin: { genre: 'rapporter' },
+    objets: { objet: 'coffre', ou: 'cache', nombre: [1, 1], contenu: [{ objet: 'joyau', nombre: [1, 6] }, { objet: 'malepierre-brute', nombre: [0, 2] }] },
+    annonce: {
+      attaque: 'Un coffre est caché dans un des lieux marqués au sol : trouvez-le, et ramenez-le à votre bord. Sinon, il revient au vainqueur.',
+      defense: 'Un coffre est caché dans un des lieux marqués au sol : trouvez-le, et ramenez-le à votre bord. Sinon, il revient au vainqueur.',
+    },
+  },
+  {
+    id: 'attaque-surprise', label: 'Attaque surprise', situations: ['tenu', 'chemin'], poids: 1, reserve: { auRound: 2 },
+    annonce: {
+      attaque: 'La moitié de la bande adverse est au loin. Elle se rassemble dès le deuxième Round : mettez-la en fuite avant.',
+      defense: 'La moitié de votre bande est au loin et vous rejoint au deuxième Round : tenez jusque-là, puis repoussez l’adversaire.',
+    },
+  },
+];
+
 /** Le tour d'une semaine, ses rencontres jouées, l'objectif principal au vainqueur, plus haut contre plus fort que lui
  *  (CRB 076 l.137), et la fouille du vainqueur (MyEdO/game#5274). Valeur d'adaptation MyEdO/game#5215 */
 export const REGLAGE_DU_TOUR: ReglageDuTour = {
-  duree: { semaines: 1 }, rencontre: RENCONTRE_DE_LA_BATAILLE, levees: LEVEES, rencontres: 'jouees', fouille: 'apresVictoire',
+  duree: { semaines: 1 }, rencontre: RENCONTRE_DE_LA_BATAILLE, levees: LEVEES, rencontres: 'jouees', fouille: 'apresVictoire', scenarios: SCENARIOS,
   victoire: [
     { rapport: 0, px: { bareme: 'objectifPrincipal', valeur: 50 } },
     { rapport: 1.25, px: { bareme: 'objectifPrincipal', valeur: 75 } },

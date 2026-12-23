@@ -197,7 +197,7 @@ describe('Fin de rencontre (combatFlow) — Contraction et Corruption', () => {
     setBattle([survivant, bete], 'sv');
     survivant.diseaseExposure = [{ disease: 'courante-galopante', difficulty: 'intermediaire' }] as never;
 
-    openCombatEndCascade(get, set);
+    openCombatEndCascade(get, set, 'victoire');
     const steps = get().pendingCascade?.participants ?? [];
     const penalite = combatTestPenalty(survivant);
     expect(penalite, 'l’État doit peser sur les Tests de COMBAT — sinon la fixture ne prouve rien').toBeLessThan(0);

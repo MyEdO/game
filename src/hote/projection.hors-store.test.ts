@@ -399,6 +399,24 @@ describe('le terrain en vue (`terrainEnVue`)', () => {
     }
   });
 
+  it('porte les buts au sol de l’objectif, au camp qui en a l’avantage, et change quand il change (MyEdO/game#5215)', () => {
+    const { partie } = ouvrirLaPartie(CATALOGUE, contenuDuCommun, nouvelEntete(CATALOGUE, 'salle-et-reduit', { graine: 7, cadence: 'auto' }), () => {});
+    try {
+      const etat = partie.etat();
+      expect(terrainEnVue(etat).buts).toEqual([]);
+      const scene = { ...etat.scene!, effectZones: [{ id: 'table', label: 'La table', area: { kind: 'rect' as const, x: 1, y: 1, w: 2, h: 1 } }] };
+      const lieu = (kind: 'heros' | 'ennemi') => {
+        const premier = etat.battle!.combatants.find((c) => c.kind === kind);
+        const combatants = etat.battle!.combatants.map((c) => ({ ...c, pos: { x: c === premier ? 1 : 4, y: c === premier ? 1 : 3 } }));
+        return terrainEnVue({ ...etat, scene, battle: { ...etat.battle!, combatants, victoryCondition: { type: 'tenirLesZones', zones: ['table'], auRound: 6, egalite: 'groupe' } } });
+      };
+      expect(lieu('heros').buts).toEqual([{ cases: [[1, 1, 0], [2, 1, 0]], camp: 'groupe', nom: 'La table' }]);
+      expect(lieu('ennemi').buts.map((b) => b.camp)).toEqual(['ennemis']);
+    } finally {
+      partie.fermer();
+    }
+  });
+
   it('rend le même objet tant que le groupe n’en connaît rien de neuf, un autre quand sa couche change', () => {
     const { partie } = ouvrirLaPartie(CATALOGUE, contenuDuCommun, nouvelEntete(CATALOGUE, 'fenetre-ecuries', { graine: 1 }), () => {});
     try {

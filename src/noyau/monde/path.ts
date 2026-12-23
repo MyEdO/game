@@ -366,7 +366,7 @@ export interface DistancesDeMarche {
  *  sa distance est 1 + celle du plus proche de ses voisins de pas). Un but où l'empreinte ne tient pas, ou interdit à
  *  l'arrêt (`env.noStop`), n'en est pas un. Borné par la demande : le parcours n'avance que jusqu'à la case demandée, et une case hors de la composante des buts l'épuise.
  *  `env.noStop` : traversées, jamais rendues. PUR. */
-export function distancesDeMarcheVers(scene: Scene, buts: Pt[], env: MoveEnv, cat: Catalogue = catalogueDuProcessus()): DistancesDeMarche {
+export function distancesDeMarcheVers(scene: Scene, buts: readonly Pt[], env: MoveEnv, cat: Catalogue = catalogueDuProcessus()): DistancesDeMarche {
   const { blocked, foot = 1, noStop, swim } = env;
   const dist = new Map<string, number>();
   const file: Pt[] = [];

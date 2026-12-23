@@ -275,6 +275,9 @@ function texteDuGeste(acteur: Designe | null, g: GesteJoue): string {
     case 'sAsseoir': case 'seLever': case 'fouiller': case 'monterLaTente': case 'seMenager': case 'continuerAPied': case 'repasserAuPas': case 'refuserLeTribut': case 'abandonnerLaManche': case 'effacerUneChouette': case 'refuserLeMarche': case 'renierLeMarche': case 'prendreUnRepas':
       return t(`journal.geste.${g.verbe}`, { name });
     case 'prendreLeNavire': return t('journal.geste.prendreLeNavire', { name, navire: g.navire.nom });
+    case 'fouillerLeLieu': return g.trouves.length
+      ? t('journal.geste.fouillerLeLieu', { name, lieu: g.lieu.nom, objets: listeEt(g.trouves.map((o) => o.nom)) })
+      : t('journal.geste.fouillerLeLieu.rien', { name, lieu: g.lieu.nom });
     case 'troquer': return t('journal.geste.troquer', { name, objet: g.objet.nom, contre: listeEt(g.contre.map((o) => o.nom)) });
     case 'ranger': return g.dans
       ? t('journal.geste.ranger.dans', { name, objet: g.objet.nom, dans: g.dans.nom })
@@ -315,6 +318,7 @@ export function texteDuJalon(j: JalonDeFlux): string {
         case 'ouverture': return t('journal.jalon.combat.ouverture');
         case 'round': return t('journal.jalon.combat.round', { round: j.round });
         case 'cloture': return t(`journal.jalon.combat.cloture.${j.issue}`);
+        case 'reserve': return t(`journal.jalon.combat.reserve.${j.camp}`, { noms: listeEt(j.membres.map((m) => m.nom)) });
         case 'bilan': return [
           t(`journal.jalon.combat.bilan.${j.issue}`, { adversaires: listeEt(j.adversaires.map((a) => t('site.adversaire', a))) }),
           ...(j.horsDeCombat.length ? [t('journal.jalon.combat.bilan.horsDeCombat', { noms: listeEt(j.horsDeCombat.map((h) => h.nom)) })] : []),

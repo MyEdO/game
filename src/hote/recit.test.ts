@@ -117,18 +117,22 @@ describe('recitDeLaFenetre : la victoire', () => {
 });
 
 describe('recitDeLaFenetre : la défaite', () => {
-  it('le titre et sa suite, sans pertes, vaincus ni butin ; « Reprendre » ferme la fenêtre', () => {
+  it('le titre et sa suite, les pertes du groupe, sans vaincus ni butin ; « Reprendre » ferme la fenêtre', () => {
     const groupe = [membre('kurt'), membre('berta')];
     const etat = finDuCombat(groupe, [...groupe.map((h) => ({ ...structuredClone(h), conditions: [{ id: COND.inconscient, value: 1 }] })), debout('o1', 'Orc')]).getState();
     const r = recitDeLaFenetre(etat)!;
     expect(titreDe(r)).toEqual([['Défaite', 'echec', ['Le combat est perdu, la compagnie reprend pied sur les lieux.']]]);
-    expect([r['recit.pertes'], r['recit.vaincus'], r['recit.butin']]).toEqual([[], [], []]);
+    expect(textes(r['recit.pertes'])).toEqual([['kurt', [['Hors de combat', 'echec']]], ['berta', [['Hors de combat', 'echec']]]]);
+    expect([r['recit.vaincus'], r['recit.butin']]).toEqual([[], []]);
     expect(r['recit.geste'].map((b) => [b.libelle, b.jeu])).toEqual([['Reprendre', { type: 'fenetreFermer', args: ['defaite'] }]]);
+    const battle = { ...etat.battle!, raison: { genre: 'elimination' as const } };
+    expect(titreDe(recitDeLaFenetre({ ...etat, battle })!), 'l’objectif a un but au sol : ce qui a fini la bataille d’abord (MyEdO/game#5215)')
+      .toEqual([['Défaite', 'echec', ['Vous n’avez plus personne au combat.', 'Le combat est perdu, la compagnie reprend pied sur les lieux.']]]);
   });
 });
 
 describe('recitDeLIssue : l’issue figée', () => {
-  const issue = (i: IssueDuCombat['issue']): IssueDuCombat => ({ issue: i, pas: [], groupe: [], auSol: [], morts: [], destinDepense: {}, sorties: {}, combattants: [], journal: [] });
+  const issue = (i: IssueDuCombat['issue']): IssueDuCombat => ({ issue: i, bilan: [], pas: [], groupe: [], auSol: [], morts: [], destinDepense: {}, sorties: {}, combattants: [], journal: [] });
   it.each([
     ['victoire', 'Victoire', 'reussite', 'La route est libre.'],
     ['defaite', 'Défaite', 'echec', null],
@@ -136,6 +140,7 @@ describe('recitDeLIssue : l’issue figée', () => {
   ] as const)('%s : le titre seul, sa suite, et « Reprendre »', (i, nom, ton, suite) => {
     const r = recitDeLIssue(issue(i), suite);
     expect(titreDe(r)).toEqual([[nom, ton, suite ? [suite] : []]]);
+    expect(titreDe(recitDeLIssue({ ...issue(i), bilan: ['Une raison.'] }, suite)), 'le bilan d’abord').toEqual([[nom, ton, ['Une raison.', ...(suite ? [suite] : [])]]]);
     expect([r['recit.pertes'], r['recit.vaincus'], r['recit.butin']]).toEqual([[], [], []]);
     expect(r['recit.geste'].map((b) => [b.libelle, b.jeu])).toEqual([['Reprendre', { finDuCombat: true }]]);
   });

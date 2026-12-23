@@ -189,6 +189,7 @@ import type { ContenuDUnJeu } from './contenu';
 import { zonesDeLaPartie, type ZonesDeLaPartie } from './groupe';
 import { zonesDeLaSeance, type ZonesDeLaSeance } from './seance';
 import type { RosterMontre } from './roster';
+import { ligneDeLObjectif } from './objectif';
 import {
   avecCout,
   CHOIX_EN_BOUTONS,
@@ -278,7 +279,7 @@ export interface ZonesDeLEcran extends ZonesDeLaFiche, ZonesDeLaCreation, ZonesD
   'fenetre.reglages': (Bouton | Choix | Formulaire)[];
   /** les pas de sa séquence. */
   'fenetre.gestes': (Bouton | Choix | Formulaire)[];
-  /** le round et le tour. */
+  /** le round et le tour, puis l'état de l'objectif de la bataille quand il a un but au sol. */
   'combat.tour': Ligne[];
   /**
    * l'ordre du tour en vue, de haut en bas : la tête de l'ordre du round suivant (`ordreDuRoundSuivant`), un rang
@@ -2074,7 +2075,7 @@ function ordreDuTour(etat: Jeu & { readonly catalogue?: Catalogue }, c: Pick<Com
 }
 
 /** Les zones du tour du combat `c` (`null` : hors combat), de son round, de son tour et de son actif seuls : le round
- *  et le tour en ligne, décomposés (`Ligne.tour`), l'ordre du tour (`ordreDuTour`), la fiche `ouverte` pressée à son
+ *  et le tour en ligne, décomposés (`Ligne.tour`), l'état de l'objectif (`ligneDeLObjectif`), l'ordre du tour (`ordreDuTour`), la fiche `ouverte` pressée à son
  *  rang, et le titre du journal. */
 export function zonesDuTour(
   etat: Jeu & { readonly catalogue?: Catalogue }, c: (Pick<Combat, 'round' | 'tour' | 'tours'> & { actif: Pick<NonNullable<Combat['actif']>, 'id'> | null }) | null, ouverte: FicheOuverte | null,
@@ -2083,7 +2084,7 @@ export function zonesDuTour(
     'combat.tour': c ? [{
       ...ligne('tour', c.tour === null ? t('ecran.round', { round: c.round }) : t('ecran.tour', { round: c.round, tour: c.tour, tours: c.tours })),
       tour: { round: c.round, tour: c.tour, tours: c.tours },
-    }] : [],
+    }, ...ligneDeLObjectif(etat)] : [],
     'combat.ordre': c ? ordreDuTour(etat, c, ouverte) : [],
     'journal.titre': c ? [{ type: 'entite', id: 'journal', ton: 'neutre', nom: t('ecran.journal'), elements: [{ type: 'icone', id: 'icone', icone: 'navigation/carnet' }] }] : [],
   };

@@ -3648,6 +3648,52 @@
      "y": 4
     }
    },
+   "effectZones": [
+    {
+     "id": "lieu-arche-en-ruine",
+     "label": "L’arche en ruine",
+     "area": {
+      "kind": "rect",
+      "x": 16,
+      "y": 4,
+      "w": 3,
+      "h": 3
+     }
+    },
+    {
+     "id": "lieu-carrosse-renverse",
+     "label": "Le carrosse renversé",
+     "area": {
+      "kind": "rect",
+      "x": 20,
+      "y": 9,
+      "w": 3,
+      "h": 3
+     }
+    },
+    {
+     "id": "lieu-barricade",
+     "label": "La barricade",
+     "area": {
+      "kind": "rect",
+      "x": 13,
+      "y": 7,
+      "w": 3,
+      "h": 3
+     }
+    },
+    {
+     "id": "lieu-herbe-de-la-place",
+     "label": "L’herbe de la place",
+     "area": {
+      "kind": "rect",
+      "x": 9,
+      "y": 12,
+      "w": 4,
+      "h": 3
+     }
+    }
+   ],
    "zoneJouable": {
     "x": 4,
     "y": 4,
@@ -8527,6 +8573,52 @@
      "y": 4
     }
    },
+   "effectZones": [
+    {
+     "id": "lieu-fosse-aux-eclats",
+     "label": "La fosse aux éclats",
+     "area": {
+      "kind": "rect",
+      "x": 15,
+      "y": 9,
+      "w": 3,
+      "h": 3
+     }
+    },
+    {
+     "id": "lieu-roches-fendues",
+     "label": "Les roches fendues",
+     "area": {
+      "kind": "rect",
+      "x": 11,
+      "y": 8,
+      "w": 3,
+      "h": 3
+     }
+    },
+    {
+     "id": "lieu-bord-de-la-cendre",
+     "label": "Le bord de la cendre",
+     "area": {
+      "kind": "rect",
+      "x": 19,
+      "y": 14,
+      "w": 3,
+      "h": 3
+     }
+    },
+    {
+     "id": "lieu-murs-rases",
+     "label": "Les murs rasés",
+     "area": {
+      "kind": "rect",
+      "x": 8,
+      "y": 14,
+      "w": 3,
+      "h": 3
+     }
+    }
+   ],
    "zoneJouable": {
     "x": 4,
     "y": 4,
@@ -11713,6 +11805,63 @@
      "y": 4
     }
    },
+   "effectZones": [
+    {
+     "id": "lieu-fontaine",
+     "label": "La fontaine",
+     "area": {
+      "kind": "rect",
+      "x": 14,
+      "y": 10,
+      "w": 3,
+      "h": 3
+     }
+    },
+    {
+     "id": "lieu-jardin-a-la-statue",
+     "label": "Le jardin à la statue",
+     "area": {
+      "kind": "rect",
+      "x": 11,
+      "y": 15,
+      "w": 3,
+      "h": 3
+     }
+    },
+    {
+     "id": "lieu-colosse-tombe",
+     "label": "Le colosse tombé",
+     "area": {
+      "kind": "rect",
+      "x": 21,
+      "y": 10,
+      "w": 3,
+      "h": 3
+     }
+    },
+    {
+     "id": "lieu-cour-aux-bancs",
+     "label": "La cour aux bancs",
+     "area": {
+      "kind": "rect",
+      "x": 19,
+      "y": 6,
+      "w": 3,
+      "h": 3
+     }
+    },
+    {
+     "id": "lieu-hotel-eventre",
+     "label": "L’hôtel éventré",
+     "area": {
+      "kind": "rect",
+      "x": 8,
+      "y": 5,
+      "w": 3,
+      "h": 3
+     }
+    }
+   ],
    "zoneJouable": {
     "x": 4,
     "y": 4,
@@ -16267,6 +16416,63 @@
      "y": 4
     }
    },
+   "effectZones": [
+    {
+     "id": "lieu-gueule-de-la-ruche",
+     "label": "La gueule de la ruche",
+     "area": {
+      "kind": "rect",
+      "x": 13,
+      "y": 9,
+      "w": 3,
+      "h": 3
+     }
+    },
+    {
+     "id": "lieu-galerie-du-sud",
+     "label": "La galerie du sud",
+     "area": {
+      "kind": "rect",
+      "x": 16,
+      "y": 11,
+      "w": 3,
+      "h": 3
+     }
+    },
+    {
+     "id": "lieu-egout-beant",
+     "label": "L’égout béant",
+     "area": {
+      "kind": "rect",
+      "x": 8,
+      "y": 8,
+      "w": 3,
+      "h": 3
+     }
+    },
+    {
+     "id": "lieu-cour-aux-tonneaux",
+     "label": "La cour aux tonneaux",
+     "area": {
+      "kind": "rect",
+      "x": 21,
+      "y": 14,
+      "w": 3,
+      "h": 3
+     }
+    },
+    {
+     "id": "lieu-rue-au-linge",
+     "label": "La rue au linge",
+     "area": {
+      "kind": "rect",
+      "x": 20,
+      "y": 5,
+      "w": 3,
+      "h": 3
+     }
+    }
+   ],
    "zoneJouable": {
     "x": 4,
     "y": 4,
@@ -19546,6 +19752,52 @@
      "y": 4
     }
    },
+   "effectZones": [
+    {
+     "id": "lieu-table-des-sorciers",
+     "label": "La table des sorciers",
+     "area": {
+      "kind": "rect",
+      "x": 15,
+      "y": 12,
+      "w": 3,
+      "h": 3
+     }
+    },
+    {
+     "id": "lieu-bibliotheque-du-nord",
+     "label": "La bibliothèque du nord",
+     "area": {
+      "kind": "rect",
+      "x": 20,
+      "y": 7,
+      "w": 4,
+      "h": 3
+     }
+    },
+    {
+     "id": "lieu-bibliotheque-crevee",
+     "label": "La bibliothèque crevée",
+     "area": {
+      "kind": "rect",
+      "x": 9,
+      "y": 14,
+      "w": 3,
+      "h": 3
+     }
+    },
+    {
+     "id": "lieu-terrasse",
+     "label": "La terrasse",
+     "area": {
+      "kind": "rect",
+      "x": 21,
+      "y": 12,
+      "w": 3,
+      "h": 4
+     }
+    }
+   ],
    "zoneJouable": {
     "x": 4,
     "y": 4,
@@ -22933,6 +23185,63 @@
      "y": 4
     }
    },
+   "effectZones": [
+    {
+     "id": "lieu-canon-de-la-cour",
+     "label": "Le canon de la cour",
+     "area": {
+      "kind": "rect",
+      "x": 11,
+      "y": 11,
+      "w": 3,
+      "h": 3
+     }
+    },
+    {
+     "id": "lieu-cour-d-exercice",
+     "label": "La cour d’exercice",
+     "area": {
+      "kind": "rect",
+      "x": 18,
+      "y": 12,
+      "w": 3,
+      "h": 3
+     }
+    },
+    {
+     "id": "lieu-forge-du-corbeau",
+     "label": "La forge du corbeau",
+     "area": {
+      "kind": "rect",
+      "x": 22,
+      "y": 4,
+      "w": 3,
+      "h": 4
+     }
+    },
+    {
+     "id": "lieu-vieille-forge",
+     "label": "La vieille forge",
+     "area": {
+      "kind": "rect",
+      "x": 8,
+      "y": 16,
+      "w": 3,
+      "h": 3
+     }
+    },
+    {
+     "id": "lieu-rateliers",
+     "label": "Les râteliers",
+     "area": {
+      "kind": "rect",
+      "x": 14,
+      "y": 4,
+      "w": 3,
+      "h": 3
+     }
+    }
+   ],
    "zoneJouable": {
     "x": 4,
     "y": 4,
@@ -26813,6 +27122,63 @@
      "y": 4
     }
    },
+   "effectZones": [
+    {
+     "id": "lieu-chapelle-noire",
+     "label": "La chapelle noire",
+     "area": {
+      "kind": "rect",
+      "x": 14,
+      "y": 9,
+      "w": 3,
+      "h": 3
+     }
+    },
+    {
+     "id": "lieu-calvaire",
+     "label": "Le calvaire",
+     "area": {
+      "kind": "rect",
+      "x": 9,
+      "y": 8,
+      "w": 3,
+      "h": 3
+     }
+    },
+    {
+     "id": "lieu-tombes-du-nord",
+     "label": "Les tombes du nord",
+     "area": {
+      "kind": "rect",
+      "x": 19,
+      "y": 5,
+      "w": 3,
+      "h": 3
+     }
+    },
+    {
+     "id": "lieu-tombes-du-sud",
+     "label": "Les tombes du sud",
+     "area": {
+      "kind": "rect",
+      "x": 9,
+      "y": 14,
+      "w": 3,
+      "h": 3
+     }
+    },
+    {
+     "id": "lieu-mausolee",
+     "label": "Le mausolée",
+     "area": {
+      "kind": "rect",
+      "x": 21,
+      "y": 15,
+      "w": 3,
+      "h": 3
+     }
+    }
+   ],
    "zoneJouable": {
     "x": 4,
     "y": 4,
@@ -30372,6 +30738,52 @@
      "y": 4
     }
    },
+   "effectZones": [
+    {
+     "id": "lieu-grue",
+     "label": "La grue",
+     "area": {
+      "kind": "rect",
+      "x": 13,
+      "y": 11,
+      "w": 3,
+      "h": 3
+     }
+    },
+    {
+     "id": "lieu-entrepot-a-l-idole",
+     "label": "L’entrepôt à l’idole",
+     "area": {
+      "kind": "rect",
+      "x": 19,
+      "y": 7,
+      "w": 4,
+      "h": 3
+     }
+    },
+    {
+     "id": "lieu-entrepot-aux-barils",
+     "label": "L’entrepôt aux barils",
+     "area": {
+      "kind": "rect",
+      "x": 8,
+      "y": 5,
+      "w": 3,
+      "h": 3
+     }
+    },
+    {
+     "id": "lieu-bittes-d-amarrage",
+     "label": "Les bittes d’amarrage",
+     "area": {
+      "kind": "rect",
+      "x": 20,
+      "y": 11,
+      "w": 3,
+      "h": 3
+     }
+    }
+   ],
    "zoneJouable": {
     "x": 4,
     "y": 4,
@@ -33755,6 +34167,63 @@
      "y": 4
     }
    },
+   "effectZones": [
+    {
+     "id": "lieu-milieu-de-la-halle",
+     "label": "Le milieu de la halle",
+     "area": {
+      "kind": "rect",
+      "x": 14,
+      "y": 11,
+      "w": 3,
+      "h": 3
+     }
+    },
+    {
+     "id": "lieu-etals-du-nord",
+     "label": "Les étals du nord",
+     "area": {
+      "kind": "rect",
+      "x": 16,
+      "y": 7,
+      "w": 3,
+      "h": 3
+     }
+    },
+    {
+     "id": "lieu-etals-renverses",
+     "label": "Les étals renversés",
+     "area": {
+      "kind": "rect",
+      "x": 9,
+      "y": 6,
+      "w": 3,
+      "h": 4
+     }
+    },
+    {
+     "id": "lieu-tonneaux",
+     "label": "Les tonneaux",
+     "area": {
+      "kind": "rect",
+      "x": 9,
+      "y": 14,
+      "w": 4,
+      "h": 3
+     }
+    },
+    {
+     "id": "lieu-etal-du-sud",
+     "label": "L’étal du sud",
+     "area": {
+      "kind": "rect",
+      "x": 21,
+      "y": 14,
+      "w": 3,
+      "h": 3
+     }
+    }
+   ],
    "zoneJouable": {
     "x": 4,
     "y": 4,
@@ -39511,6 +39980,52 @@
      "y": 4
     }
    },
+   "effectZones": [
+    {
+     "id": "lieu-charrette-brulee",
+     "label": "La charrette brûlée",
+     "area": {
+      "kind": "rect",
+      "x": 11,
+      "y": 7,
+      "w": 3,
+      "h": 3
+     }
+    },
+    {
+     "id": "lieu-gibet",
+     "label": "Le gibet",
+     "area": {
+      "kind": "rect",
+      "x": 8,
+      "y": 12,
+      "w": 3,
+      "h": 3
+     }
+    },
+    {
+     "id": "lieu-carrosse-echoue",
+     "label": "Le carrosse échoué",
+     "area": {
+      "kind": "rect",
+      "x": 18,
+      "y": 11,
+      "w": 3,
+      "h": 3
+     }
+    },
+    {
+     "id": "lieu-barricade-du-rempart",
+     "label": "La barricade du rempart",
+     "area": {
+      "kind": "rect",
+      "x": 18,
+      "y": 8,
+      "w": 3,
+      "h": 3
+     }
+    }
+   ],
    "zoneJouable": {
     "x": 4,
     "y": 4,
@@ -43393,6 +43908,63 @@
      "y": 4
     }
    },
+   "effectZones": [
+    {
+     "id": "lieu-puits-du-cloitre",
+     "label": "Le puits du cloître",
+     "area": {
+      "kind": "rect",
+      "x": 11,
+      "y": 12,
+      "w": 3,
+      "h": 3
+     }
+    },
+    {
+     "id": "lieu-cloche-tombee",
+     "label": "La cloche tombée",
+     "area": {
+      "kind": "rect",
+      "x": 19,
+      "y": 11,
+      "w": 3,
+      "h": 3
+     }
+    },
+    {
+     "id": "lieu-chapelle-sans-toit",
+     "label": "La chapelle sans toit",
+     "area": {
+      "kind": "rect",
+      "x": 20,
+      "y": 5,
+      "w": 3,
+      "h": 3
+     }
+    },
+    {
+     "id": "lieu-potager",
+     "label": "Le potager",
+     "area": {
+      "kind": "rect",
+      "x": 11,
+      "y": 5,
+      "w": 3,
+      "h": 3
+     }
+    },
+    {
+     "id": "lieu-refectoire",
+     "label": "Le réfectoire",
+     "area": {
+      "kind": "rect",
+      "x": 21,
+      "y": 15,
+      "w": 3,
+      "h": 3
+     }
+    }
+   ],
    "zoneJouable": {
     "x": 4,
     "y": 4,
@@ -47390,6 +47962,52 @@
      "y": 4
     }
    },
+   "effectZones": [
+    {
+     "id": "lieu-file-des-chariots",
+     "label": "La file des chariots",
+     "area": {
+      "kind": "rect",
+      "x": 19,
+      "y": 10,
+      "w": 4,
+      "h": 3
+     }
+    },
+    {
+     "id": "lieu-salle-de-garde",
+     "label": "La salle de garde",
+     "area": {
+      "kind": "rect",
+      "x": 19,
+      "y": 5,
+      "w": 3,
+      "h": 3
+     }
+    },
+    {
+     "id": "lieu-coffre-du-peage",
+     "label": "Le coffre du péage",
+     "area": {
+      "kind": "rect",
+      "x": 19,
+      "y": 15,
+      "w": 3,
+      "h": 3
+     }
+    },
+    {
+     "id": "lieu-barricade-de-la-porte",
+     "label": "La barricade de la porte",
+     "area": {
+      "kind": "rect",
+      "x": 15,
+      "y": 9,
+      "w": 3,
+      "h": 3
+     }
+    }
+   ],
    "zoneJouable": {
     "x": 4,
     "y": 4,
@@ -51152,6 +51770,52 @@
      "y": 4
     }
    },
+   "effectZones": [
+    {
+     "id": "lieu-tete-du-colosse",
+     "label": "La tête du colosse",
+     "area": {
+      "kind": "rect",
+      "x": 21,
+      "y": 10,
+      "w": 3,
+      "h": 3
+     }
+    },
+    {
+     "id": "lieu-arcades",
+     "label": "Les arcades",
+     "area": {
+      "kind": "rect",
+      "x": 13,
+      "y": 6,
+      "w": 3,
+      "h": 3
+     }
+    },
+    {
+     "id": "lieu-carrosse",
+     "label": "Le carrosse",
+     "area": {
+      "kind": "rect",
+      "x": 15,
+      "y": 15,
+      "w": 3,
+      "h": 4
+     }
+    },
+    {
+     "id": "lieu-bord-de-la-fontaine",
+     "label": "Le bord de la fontaine",
+     "area": {
+      "kind": "rect",
+      "x": 7,
+      "y": 12,
+      "w": 3,
+      "h": 3
+     }
+    }
+   ],
    "zoneJouable": {
     "x": 4,
     "y": 4,
@@ -54510,6 +55174,63 @@
      "y": 4
     }
    },
+   "effectZones": [
+    {
+     "id": "lieu-pied-du-trone",
+     "label": "Le pied du trône",
+     "area": {
+      "kind": "rect",
+      "x": 15,
+      "y": 5,
+      "w": 3,
+      "h": 3
+     }
+    },
+    {
+     "id": "lieu-table-des-courtisans",
+     "label": "La table des courtisans",
+     "area": {
+      "kind": "rect",
+      "x": 15,
+      "y": 8,
+      "w": 3,
+      "h": 3
+     }
+    },
+    {
+     "id": "lieu-fontaine-d-honneur",
+     "label": "La fontaine d’honneur",
+     "area": {
+      "kind": "rect",
+      "x": 14,
+      "y": 14,
+      "w": 3,
+      "h": 3
+     }
+    },
+    {
+     "id": "lieu-chambre-eventree",
+     "label": "La chambre éventrée",
+     "area": {
+      "kind": "rect",
+      "x": 7,
+      "y": 6,
+      "w": 3,
+      "h": 3
+     }
+    },
+    {
+     "id": "lieu-cour-au-carrosse",
+     "label": "La cour au carrosse",
+     "area": {
+      "kind": "rect",
+      "x": 20,
+      "y": 14,
+      "w": 3,
+      "h": 4
+     }
+    }
+   ],
    "zoneJouable": {
     "x": 4,
     "y": 4,
@@ -58338,6 +59059,63 @@
      "y": 4
     }
    },
+   "effectZones": [
+    {
+     "id": "lieu-bord-du-bassin",
+     "label": "Le bord du bassin",
+     "area": {
+      "kind": "rect",
+      "x": 15,
+      "y": 6,
+      "w": 3,
+      "h": 3
+     }
+    },
+    {
+     "id": "lieu-calvaire",
+     "label": "Le calvaire",
+     "area": {
+      "kind": "rect",
+      "x": 9,
+      "y": 11,
+      "w": 3,
+      "h": 3
+     }
+    },
+    {
+     "id": "lieu-sarcophage",
+     "label": "Le sarcophage",
+     "area": {
+      "kind": "rect",
+      "x": 19,
+      "y": 6,
+      "w": 3,
+      "h": 4
+     }
+    },
+    {
+     "id": "lieu-tete-du-colosse",
+     "label": "La tête du colosse",
+     "area": {
+      "kind": "rect",
+      "x": 16,
+      "y": 13,
+      "w": 3,
+      "h": 3
+     }
+    },
+    {
+     "id": "lieu-arche-aux-ronces",
+     "label": "L’arche aux ronces",
+     "area": {
+      "kind": "rect",
+      "x": 22,
+      "y": 11,
+      "w": 3,
+      "h": 3
+     }
+    }
+   ],
    "zoneJouable": {
     "x": 4,
     "y": 4,
@@ -62151,6 +62929,63 @@
      "y": 4
     }
    },
+   "effectZones": [
+    {
+     "id": "lieu-porte-des-halls",
+     "label": "La porte des halls",
+     "area": {
+      "kind": "rect",
+      "x": 15,
+      "y": 5,
+      "w": 3,
+      "h": 3
+     }
+    },
+    {
+     "id": "lieu-forges-du-nord",
+     "label": "Les forges du nord",
+     "area": {
+      "kind": "rect",
+      "x": 21,
+      "y": 5,
+      "w": 3,
+      "h": 3
+     }
+    },
+    {
+     "id": "lieu-forge-aux-ancetres",
+     "label": "La forge aux ancêtres",
+     "area": {
+      "kind": "rect",
+      "x": 15,
+      "y": 15,
+      "w": 3,
+      "h": 3
+     }
+    },
+    {
+     "id": "lieu-cour-aux-braseros",
+     "label": "La cour aux braseros",
+     "area": {
+      "kind": "rect",
+      "x": 10,
+      "y": 11,
+      "w": 3,
+      "h": 3
+     }
+    },
+    {
+     "id": "lieu-cuve",
+     "label": "La cuve",
+     "area": {
+      "kind": "rect",
+      "x": 22,
+      "y": 14,
+      "w": 3,
+      "h": 3
+     }
+    }
+   ],
    "zoneJouable": {
     "x": 4,
     "y": 4,
@@ -66803,6 +67638,63 @@
      "y": 4
     }
    },
+   "effectZones": [
+    {
+     "id": "lieu-puits-des-ateliers",
+     "label": "Le puits des ateliers",
+     "area": {
+      "kind": "rect",
+      "x": 19,
+      "y": 8,
+      "w": 3,
+      "h": 3
+     }
+    },
+    {
+     "id": "lieu-cour-de-la-scie",
+     "label": "La cour de la scie",
+     "area": {
+      "kind": "rect",
+      "x": 8,
+      "y": 11,
+      "w": 3,
+      "h": 3
+     }
+    },
+    {
+     "id": "lieu-atelier-du-couturier",
+     "label": "L’atelier du couturier",
+     "area": {
+      "kind": "rect",
+      "x": 8,
+      "y": 14,
+      "w": 3,
+      "h": 4
+     }
+    },
+    {
+     "id": "lieu-cour-au-brasero",
+     "label": "La cour au brasero",
+     "area": {
+      "kind": "rect",
+      "x": 17,
+      "y": 11,
+      "w": 3,
+      "h": 3
+     }
+    },
+    {
+     "id": "lieu-brasserie",
+     "label": "La brasserie",
+     "area": {
+      "kind": "rect",
+      "x": 21,
+      "y": 14,
+      "w": 3,
+      "h": 3
+     }
+    }
+   ],
    "zoneJouable": {
     "x": 4,
     "y": 4,
@@ -71619,6 +72511,63 @@
      "y": 4
     }
    },
+   "effectZones": [
+    {
+     "id": "lieu-bord-du-trou",
+     "label": "Le bord du trou",
+     "area": {
+      "kind": "rect",
+      "x": 15,
+      "y": 7,
+      "w": 3,
+      "h": 3
+     }
+    },
+    {
+     "id": "lieu-pilori",
+     "label": "Le pilori",
+     "area": {
+      "kind": "rect",
+      "x": 9,
+      "y": 11,
+      "w": 3,
+      "h": 3
+     }
+    },
+    {
+     "id": "lieu-corps-de-garde",
+     "label": "Le corps de garde",
+     "area": {
+      "kind": "rect",
+      "x": 18,
+      "y": 6,
+      "w": 3,
+      "h": 3
+     }
+    },
+    {
+     "id": "lieu-cellules-du-sud",
+     "label": "Les cellules du sud",
+     "area": {
+      "kind": "rect",
+      "x": 15,
+      "y": 16,
+      "w": 3,
+      "h": 3
+     }
+    },
+    {
+     "id": "lieu-pilori-de-l-est",
+     "label": "Le pilori de l’est",
+     "area": {
+      "kind": "rect",
+      "x": 20,
+      "y": 9,
+      "w": 3,
+      "h": 3
+     }
+    }
+   ],
    "zoneJouable": {
     "x": 4,
     "y": 4,
@@ -75451,6 +76400,63 @@
      "y": 4
     }
    },
+   "effectZones": [
+    {
+     "id": "lieu-echafaud",
+     "label": "L’échafaud",
+     "area": {
+      "kind": "rect",
+      "x": 14,
+      "y": 10,
+      "w": 3,
+      "h": 3
+     }
+    },
+    {
+     "id": "lieu-buchers-du-nord",
+     "label": "Les bûchers du nord",
+     "area": {
+      "kind": "rect",
+      "x": 9,
+      "y": 6,
+      "w": 3,
+      "h": 3
+     }
+    },
+    {
+     "id": "lieu-buchers-du-sud",
+     "label": "Les bûchers du sud",
+     "area": {
+      "kind": "rect",
+      "x": 21,
+      "y": 14,
+      "w": 3,
+      "h": 3
+     }
+    },
+    {
+     "id": "lieu-bucher-de-l-est",
+     "label": "Le bûcher de l’est",
+     "area": {
+      "kind": "rect",
+      "x": 22,
+      "y": 5,
+      "w": 3,
+      "h": 3
+     }
+    },
+    {
+     "id": "lieu-bucher-de-l-ouest",
+     "label": "Le bûcher de l’ouest",
+     "area": {
+      "kind": "rect",
+      "x": 9,
+      "y": 14,
+      "w": 3,
+      "h": 3
+     }
+    }
+   ],
    "zoneJouable": {
     "x": 4,
     "y": 4,
@@ -79174,6 +80180,63 @@
      "y": 4
     }
    },
+   "effectZones": [
+    {
+     "id": "lieu-nef-des-tombeaux",
+     "label": "La nef des tombeaux",
+     "area": {
+      "kind": "rect",
+      "x": 15,
+      "y": 7,
+      "w": 3,
+      "h": 3
+     }
+    },
+    {
+     "id": "lieu-ossuaire",
+     "label": "L’ossuaire",
+     "area": {
+      "kind": "rect",
+      "x": 15,
+      "y": 14,
+      "w": 3,
+      "h": 3
+     }
+    },
+    {
+     "id": "lieu-portail-de-tombeau",
+     "label": "Le portail de tombeau",
+     "area": {
+      "kind": "rect",
+      "x": 21,
+      "y": 7,
+      "w": 3,
+      "h": 3
+     }
+    },
+    {
+     "id": "lieu-portique",
+     "label": "Le portique",
+     "area": {
+      "kind": "rect",
+      "x": 10,
+      "y": 7,
+      "w": 3,
+      "h": 3
+     }
+    },
+    {
+     "id": "lieu-trophee-de-cranes",
+     "label": "Le trophée de crânes",
+     "area": {
+      "kind": "rect",
+      "x": 9,
+      "y": 13,
+      "w": 3,
+      "h": 3
+     }
+    }
+   ],
    "zoneJouable": {
     "x": 4,
     "y": 4,
@@ -84910,6 +85973,52 @@
      "y": 4
     }
    },
+   "effectZones": [
+    {
+     "id": "lieu-cabestan-de-l-ouest",
+     "label": "Le cabestan de l’ouest",
+     "area": {
+      "kind": "rect",
+      "x": 9,
+      "y": 6,
+      "w": 3,
+      "h": 3
+     }
+    },
+    {
+     "id": "lieu-cabestan-de-l-est",
+     "label": "Le cabestan de l’est",
+     "area": {
+      "kind": "rect",
+      "x": 20,
+      "y": 6,
+      "w": 3,
+      "h": 3
+     }
+    },
+    {
+     "id": "lieu-quai-aux-caisses",
+     "label": "Le quai aux caisses",
+     "area": {
+      "kind": "rect",
+      "x": 8,
+      "y": 13,
+      "w": 3,
+      "h": 3
+     }
+    },
+    {
+     "id": "lieu-quai-aux-filets",
+     "label": "Le quai aux filets",
+     "area": {
+      "kind": "rect",
+      "x": 21,
+      "y": 11,
+      "w": 3,
+      "h": 3
+     }
+    }
+   ],
    "zoneJouable": {
     "x": 4,
     "y": 4,
@@ -90317,6 +91426,52 @@
      "y": 4
     }
    },
+   "effectZones": [
+    {
+     "id": "lieu-statue-du-pont",
+     "label": "La statue du pont",
+     "area": {
+      "kind": "rect",
+      "x": 16,
+      "y": 7,
+      "w": 3,
+      "h": 3
+     }
+    },
+    {
+     "id": "lieu-barricade-du-milieu",
+     "label": "La barricade du milieu",
+     "area": {
+      "kind": "rect",
+      "x": 13,
+      "y": 8,
+      "w": 3,
+      "h": 3
+     }
+    },
+    {
+     "id": "lieu-barricade-de-l-ouest",
+     "label": "La barricade de l’ouest",
+     "area": {
+      "kind": "rect",
+      "x": 9,
+      "y": 8,
+      "w": 3,
+      "h": 3
+     }
+    },
+    {
+     "id": "lieu-tete-de-pont",
+     "label": "La tête de pont",
+     "area": {
+      "kind": "rect",
+      "x": 21,
+      "y": 8,
+      "w": 3,
+      "h": 3
+     }
+    }
+   ],
    "zoneJouable": {
     "x": 4,
     "y": 4,
@@ -93803,6 +94958,52 @@
      "y": 4
     }
    },
+   "effectZones": [
+    {
+     "id": "lieu-sable-de-l-arene",
+     "label": "Le sable de l’arène",
+     "area": {
+      "kind": "rect",
+      "x": 15,
+      "y": 10,
+      "w": 3,
+      "h": 3
+     }
+    },
+    {
+     "id": "lieu-cage-de-l-ouest",
+     "label": "La cage de l’ouest",
+     "area": {
+      "kind": "rect",
+      "x": 10,
+      "y": 11,
+      "w": 3,
+      "h": 3
+     }
+    },
+    {
+     "id": "lieu-cage-de-l-est",
+     "label": "La cage de l’est",
+     "area": {
+      "kind": "rect",
+      "x": 20,
+      "y": 11,
+      "w": 3,
+      "h": 3
+     }
+    },
+    {
+     "id": "lieu-pied-de-la-loge",
+     "label": "Le pied de la loge",
+     "area": {
+      "kind": "rect",
+      "x": 15,
+      "y": 7,
+      "w": 3,
+      "h": 3
+     }
+    }
+   ],
    "zoneJouable": {
     "x": 4,
     "y": 4,
@@ -97692,6 +98893,63 @@
      "y": 4
     }
    },
+   "effectZones": [
+    {
+     "id": "lieu-cercle-runique",
+     "label": "Le cercle runique",
+     "area": {
+      "kind": "rect",
+      "x": 15,
+      "y": 9,
+      "w": 3,
+      "h": 3
+     }
+    },
+    {
+     "id": "lieu-rayonnages-du-nord",
+     "label": "Les rayonnages du nord",
+     "area": {
+      "kind": "rect",
+      "x": 15,
+      "y": 5,
+      "w": 3,
+      "h": 3
+     }
+    },
+    {
+     "id": "lieu-parvis",
+     "label": "Le parvis",
+     "area": {
+      "kind": "rect",
+      "x": 14,
+      "y": 15,
+      "w": 3,
+      "h": 3
+     }
+    },
+    {
+     "id": "lieu-livres-de-l-est",
+     "label": "Les livres de l’est",
+     "area": {
+      "kind": "rect",
+      "x": 21,
+      "y": 8,
+      "w": 3,
+      "h": 3
+     }
+    },
+    {
+     "id": "lieu-livres-de-l-ouest",
+     "label": "Les livres de l’ouest",
+     "area": {
+      "kind": "rect",
+      "x": 8,
+      "y": 11,
+      "w": 3,
+      "h": 3
+     }
+    }
+   ],
    "zoneJouable": {
     "x": 4,
     "y": 4,
@@ -101743,6 +103001,63 @@
      "y": 4
     }
    },
+   "effectZones": [
+    {
+     "id": "lieu-puits-du-moot",
+     "label": "Le puits du Moot",
+     "area": {
+      "kind": "rect",
+      "x": 15,
+      "y": 13,
+      "w": 3,
+      "h": 3
+     }
+    },
+    {
+     "id": "lieu-butte-de-l-ouest",
+     "label": "La butte de l’ouest",
+     "area": {
+      "kind": "rect",
+      "x": 9,
+      "y": 9,
+      "w": 3,
+      "h": 3
+     }
+    },
+    {
+     "id": "lieu-butte-de-l-est",
+     "label": "La butte de l’est",
+     "area": {
+      "kind": "rect",
+      "x": 20,
+      "y": 9,
+      "w": 3,
+      "h": 3
+     }
+    },
+    {
+     "id": "lieu-epouvantail",
+     "label": "L’épouvantail",
+     "area": {
+      "kind": "rect",
+      "x": 15,
+      "y": 8,
+      "w": 3,
+      "h": 3
+     }
+    },
+    {
+     "id": "lieu-cuisine",
+     "label": "La cuisine",
+     "area": {
+      "kind": "rect",
+      "x": 19,
+      "y": 13,
+      "w": 3,
+      "h": 3
+     }
+    }
+   ],
    "zoneJouable": {
     "x": 4,
     "y": 4,
@@ -106958,6 +108273,63 @@
      "y": 4
     }
    },
+   "effectZones": [
+    {
+     "id": "lieu-etal-du-receleur",
+     "label": "L’étal du receleur",
+     "area": {
+      "kind": "rect",
+      "x": 15,
+      "y": 9,
+      "w": 3,
+      "h": 3
+     }
+    },
+    {
+     "id": "lieu-tresor-des-caves",
+     "label": "Le trésor des caves",
+     "area": {
+      "kind": "rect",
+      "x": 20,
+      "y": 14,
+      "w": 3,
+      "h": 3
+     }
+    },
+    {
+     "id": "lieu-coffre-de-l-ouest",
+     "label": "Le coffre de l’ouest",
+     "area": {
+      "kind": "rect",
+      "x": 12,
+      "y": 9,
+      "w": 3,
+      "h": 3
+     }
+    },
+    {
+     "id": "lieu-comptoir",
+     "label": "Le comptoir",
+     "area": {
+      "kind": "rect",
+      "x": 18,
+      "y": 5,
+      "w": 3,
+      "h": 3
+     }
+    },
+    {
+     "id": "lieu-bureau-du-receleur",
+     "label": "Le bureau du receleur",
+     "area": {
+      "kind": "rect",
+      "x": 13,
+      "y": 15,
+      "w": 3,
+      "h": 3
+     }
+    }
+   ],
    "zoneJouable": {
     "x": 4,
     "y": 4,
@@ -111997,6 +113369,63 @@
      "y": 4
     }
    },
+   "effectZones": [
+    {
+     "id": "lieu-croisee",
+     "label": "La croisée",
+     "area": {
+      "kind": "rect",
+      "x": 15,
+      "y": 10,
+      "w": 3,
+      "h": 3
+     }
+    },
+    {
+     "id": "lieu-pied-de-l-autel",
+     "label": "Le pied de l’autel",
+     "area": {
+      "kind": "rect",
+      "x": 15,
+      "y": 5,
+      "w": 3,
+      "h": 3
+     }
+    },
+    {
+     "id": "lieu-parvis",
+     "label": "Le parvis",
+     "area": {
+      "kind": "rect",
+      "x": 15,
+      "y": 17,
+      "w": 3,
+      "h": 2
+     }
+    },
+    {
+     "id": "lieu-sarcophage",
+     "label": "Le sarcophage",
+     "area": {
+      "kind": "rect",
+      "x": 8,
+      "y": 8,
+      "w": 3,
+      "h": 3
+     }
+    },
+    {
+     "id": "lieu-transept",
+     "label": "Le transept",
+     "area": {
+      "kind": "rect",
+      "x": 20,
+      "y": 8,
+      "w": 3,
+      "h": 3
+     }
+    }
+   ],
    "zoneJouable": {
     "x": 4,
     "y": 4,
@@ -116863,6 +118292,63 @@
      "y": 4
     }
    },
+   "effectZones": [
+    {
+     "id": "lieu-sieges-des-echevins",
+     "label": "Les sièges des échevins",
+     "area": {
+      "kind": "rect",
+      "x": 15,
+      "y": 7,
+      "w": 3,
+      "h": 4
+     }
+    },
+    {
+     "id": "lieu-tresor-de-la-ville",
+     "label": "Le trésor de la ville",
+     "area": {
+      "kind": "rect",
+      "x": 20,
+      "y": 9,
+      "w": 3,
+      "h": 3
+     }
+    },
+    {
+     "id": "lieu-estrade",
+     "label": "L’estrade",
+     "area": {
+      "kind": "rect",
+      "x": 19,
+      "y": 14,
+      "w": 3,
+      "h": 3
+     }
+    },
+    {
+     "id": "lieu-pilori",
+     "label": "Le pilori",
+     "area": {
+      "kind": "rect",
+      "x": 10,
+      "y": 15,
+      "w": 3,
+      "h": 3
+     }
+    },
+    {
+     "id": "lieu-parvis",
+     "label": "Le parvis",
+     "area": {
+      "kind": "rect",
+      "x": 15,
+      "y": 14,
+      "w": 3,
+      "h": 3
+     }
+    }
+   ],
    "zoneJouable": {
     "x": 4,
     "y": 4,
@@ -122899,6 +124385,63 @@
      "y": 4
     }
    },
+   "effectZones": [
+    {
+     "id": "lieu-brasero-de-la-cour",
+     "label": "Le brasero de la cour",
+     "area": {
+      "kind": "rect",
+      "x": 13,
+      "y": 10,
+      "w": 3,
+      "h": 3
+     }
+    },
+    {
+     "id": "lieu-feu-du-nord",
+     "label": "Le feu du nord",
+     "area": {
+      "kind": "rect",
+      "x": 22,
+      "y": 5,
+      "w": 3,
+      "h": 3
+     }
+    },
+    {
+     "id": "lieu-feu-du-sud",
+     "label": "Le feu du sud",
+     "area": {
+      "kind": "rect",
+      "x": 22,
+      "y": 15,
+      "w": 3,
+      "h": 3
+     }
+    },
+    {
+     "id": "lieu-corps-de-garde",
+     "label": "Le corps de garde",
+     "area": {
+      "kind": "rect",
+      "x": 8,
+      "y": 5,
+      "w": 3,
+      "h": 3
+     }
+    },
+    {
+     "id": "lieu-barricade-du-belier",
+     "label": "La barricade du bélier",
+     "area": {
+      "kind": "rect",
+      "x": 9,
+      "y": 13,
+      "w": 3,
+      "h": 3
+     }
+    }
+   ],
    "zoneJouable": {
     "x": 4,
     "y": 4,
@@ -130132,6 +131675,63 @@
      "y": 4
     }
    },
+   "effectZones": [
+    {
+     "id": "lieu-cadran",
+     "label": "Le cadran",
+     "area": {
+      "kind": "rect",
+      "x": 11,
+      "y": 8,
+      "w": 3,
+      "h": 3
+     }
+    },
+    {
+     "id": "lieu-cloche-tombee",
+     "label": "La cloche tombée",
+     "area": {
+      "kind": "rect",
+      "x": 17,
+      "y": 7,
+      "w": 3,
+      "h": 3
+     }
+    },
+    {
+     "id": "lieu-breche",
+     "label": "La brèche",
+     "area": {
+      "kind": "rect",
+      "x": 15,
+      "y": 11,
+      "w": 3,
+      "h": 3
+     }
+    },
+    {
+     "id": "lieu-grand-engrenage",
+     "label": "Le grand engrenage",
+     "area": {
+      "kind": "rect",
+      "x": 20,
+      "y": 11,
+      "w": 3,
+      "h": 3
+     }
+    },
+    {
+     "id": "lieu-rouages-du-sud",
+     "label": "Les rouages du sud",
+     "area": {
+      "kind": "rect",
+      "x": 10,
+      "y": 15,
+      "w": 3,
+      "h": 3
+     }
+    }
+   ],
    "zoneJouable": {
     "x": 4,
     "y": 4,
@@ -134420,6 +136020,63 @@
      "y": 4
     }
    },
+   "effectZones": [
+    {
+     "id": "lieu-taniere",
+     "label": "La tanière",
+     "area": {
+      "kind": "rect",
+      "x": 12,
+      "y": 10,
+      "w": 3,
+      "h": 3
+     }
+    },
+    {
+     "id": "lieu-etals-du-nord",
+     "label": "Les étals du nord",
+     "area": {
+      "kind": "rect",
+      "x": 16,
+      "y": 6,
+      "w": 3,
+      "h": 3
+     }
+    },
+    {
+     "id": "lieu-fontaine",
+     "label": "La fontaine",
+     "area": {
+      "kind": "rect",
+      "x": 21,
+      "y": 12,
+      "w": 3,
+      "h": 3
+     }
+    },
+    {
+     "id": "lieu-etals-de-l-ouest",
+     "label": "Les étals de l’ouest",
+     "area": {
+      "kind": "rect",
+      "x": 8,
+      "y": 6,
+      "w": 3,
+      "h": 3
+     }
+    },
+    {
+     "id": "lieu-etals-du-sud",
+     "label": "Les étals du sud",
+     "area": {
+      "kind": "rect",
+      "x": 15,
+      "y": 15,
+      "w": 3,
+      "h": 3
+     }
+    }
+   ],
    "zoneJouable": {
     "x": 4,
     "y": 4,

@@ -310,12 +310,12 @@ describe('#1675 — le Flow de la rangée passe par la porte et reprend en ordre
     draineEtapes(banc.getState);
     relireLaSauvegarde();
 
-    openCombatEndCascade(banc.getState, banc.setState);
+    openCombatEndCascade(banc.getState, banc.setState, 'victoire');
     const gate = attendreLeTestDe('coupure-a-l-orteil');
     expect(gate).toMatchObject({ actorId: 'h', rollLabel: 'Résistance', difficulty: 'intermediaire' });
     expect(resolveStake(gate.stake!).rule).toEqual({ category: 'criticalsJambe', id: 'coupure-a-l-orteil' });
     expect(porteur().traumas?.some((t) => t.pendingAmputation)).toBe(false);
-    expect(banc.getState().pendingCascade!.combatEndBoundary).toBe(true);
+    expect(banc.getState().pendingCascade!.combatEndBoundary).toBe('victoire');
 
     avanceEtapeCascade(banc.getState, () => 7);
     expect(draineEtapes(banc.getState).filter((s) => s.kind === 'testDeclenche' && s.stake
@@ -331,7 +331,7 @@ describe('#1675 — le Flow de la rangée passe par la porte et reprend en ordre
     combat(hero, mk('e', 'ennemi'));
     subirCritique(hero, 'jambeG', 48);
     draineEtapes(banc.getState);
-    openCombatEndCascade(banc.getState, banc.setState);
+    openCombatEndCascade(banc.getState, banc.setState, 'victoire');
 
     attendreLeTestDe('coupure-a-l-orteil');
     avanceEtapeCascade(banc.getState, () => 93);

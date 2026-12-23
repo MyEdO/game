@@ -72,7 +72,7 @@ describe('auditFacade — critère GÉOMÉTRIQUE (#823 défauts 1+2)', () => {
     const z0 = new Array(w * h).fill('plancher');
     const z1 = new Array(w * h).fill('plancher');
     z1[2 * w + 2] = 'vide'; // trémie centrale (2,2), encerclée de tous côtés
-    const zones: SceneEffectZone[] = [{ id: 'salle', label: 'Salle', area: { kind: 'rect', x: 0, y: 0, w, h }, z: 0 }];
+    const zones: SceneEffectZone[] = [{ id: 'salle', label: 'Salle', presentation: 'interior', area: { kind: 'rect', x: 0, y: 0, w, h }, z: 0 }];
     const scene = makeScene(w, h, z0, z1, [], zones);
     const nearHole = (d: Defect) =>
       (d.x === 1 && d.y === 2 && d.side === 'E') ||

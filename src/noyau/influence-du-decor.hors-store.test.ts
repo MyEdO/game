@@ -56,7 +56,7 @@ describe('le décor qui porte un Degré d’Exposition (LDB 19 l.40)', () => {
     const { heros } = rencontreAupresDe(BLOC);
     commenceSonTourEn(heros, pos);
     expect(expositions(), 'rien ne se joue pendant la rencontre').toEqual([]);
-    openCombatEndCascade(g, banc.setState);
+    openCombatEndCascade(g, banc.setState, 'victoire');
     expect(expositions()).toEqual([[heros.id, 'mineure']]);
     expect(combattant(heros.id).corruptionExposure, 'le marqueur est consommé').toBeUndefined();
   });
@@ -65,7 +65,7 @@ describe('le décor qui porte un Degré d’Exposition (LDB 19 l.40)', () => {
     const { heros, second, ennemi } = rencontreAupresDe(BLOC);
     ennemi.traits = [{ id: 'corruption', arg: 'moderee' }] as Combatant['traits'];
     commenceSonTourEn(heros, { x: 11, y: 10 });
-    openCombatEndCascade(g, banc.setState);
+    openCombatEndCascade(g, banc.setState, 'victoire');
     expect(expositions()).toEqual([[heros.id, 'moderee'], [second.id, 'moderee']]);
   });
 
@@ -76,7 +76,7 @@ describe('le décor qui porte un Degré d’Exposition (LDB 19 l.40)', () => {
   ])('commencer son tour %s n’expose pas', (_, decor, pos, z) => {
     const { heros } = rencontreAupresDe(decor, z);
     commenceSonTourEn(heros, pos);
-    openCombatEndCascade(g, banc.setState);
+    openCombatEndCascade(g, banc.setState, 'victoire');
     expect(expositions()).toEqual([]);
   });
 
@@ -85,7 +85,7 @@ describe('le décor qui porte un Degré d’Exposition (LDB 19 l.40)', () => {
     commenceSonTourEn(heros, { x: 8, y: 10 });
     g().cliquerLaCase({ x: 9, y: 10 }, undefined, { confirm: true });
     expect(combattant(heros.id).pos).toMatchObject({ x: 9, y: 10 });
-    openCombatEndCascade(g, banc.setState);
+    openCombatEndCascade(g, banc.setState, 'victoire');
     expect(expositions()).toEqual([]);
   });
 

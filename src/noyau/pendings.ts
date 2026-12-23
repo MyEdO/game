@@ -41,7 +41,17 @@ import type { Dialogue, Scene } from './monde/scene';
 import type { Effect, Flow } from '../data/schemas/defs-scenes/effets';
 import type { GameOp, OpsCtx, OpsCtxGele, PairedSense } from '../engine/ops';
 import type { TestResult, EchecSansJet, JetPose, CibleMesuree, DR, Verdict, CeQueTeste } from '../engine/tests';
-import type { AttackComposition, AttackResult, DefenseMode, JetDePiece, LignesDeDefense, ModLine, NouvelleLocalisation, RollMask } from '../engine/combat';
+import type {
+  AttackComposition,
+  AttackResult,
+  DefenseMode,
+  JetDePiece,
+  LignesDeDefense,
+  ModLine,
+  NouvelleLocalisation,
+  RollMask,
+  IssueDuGroupe,
+} from '../engine/combat';
 import type { AttackKind, ManoeuvreComposee } from '../engine/creatureAttacks';
 import type { CauseCoupCritique, CriticalResolved, OrigineCritique } from '../engine/critical';
 import type { Maladresse } from '../engine/oups';
@@ -155,8 +165,6 @@ export interface PendingVictory {
   onContinue?: Effect[];
   /** COOP (spec §4bis) : ✓ de chaque siège — l'écran est synchronisé, l'hôte ferme à l'unanimité. */
   readyBySeat?: Record<number, boolean>;
-  /** Les pertes du combat, par membre touché, dans l'ordre de `herosPlaces` (`pertesDuCombat`). #5742 */
-  pertes: PertesDuMembre[];
 }
 /** Une perte d'un membre au combat : sa mort, sa sortie (`exitReason`), sa mise hors de combat (`inconscient`), un
  *  critique subi (`critEntriesSuffered`), une séquelle (`traumas`). #5742 */
@@ -2520,9 +2528,9 @@ export interface PendingCascade extends MultiPending<CascadeStep> {
    *  pour enchaîner sur la pause de début de Round (la Peur est marquée testée ce Round). */
   roundBoundary?: boolean;
   /** Cascade de FIN DE COMBAT (Tests de maladie et `influences-corruptrices` des héros survivants, LDB 18/19/20)
-   *  ouverte AVANT l'écran de victoire : à sa fermeture, le store enchaîne sur `finishCombatEnd` (writeback
-   *  + écran de victoire/défaite) au lieu de reprendre l'IA. */
-  combatEndBoundary?: boolean;
+   *  ouverte AVANT l'écran de fin : à sa fermeture, le store enchaîne sur `finishCombatEnd` (writeback
+   *  + écran de victoire/défaite) au lieu de reprendre l'IA, sur l'issue qu'elle porte. */
+  combatEndBoundary?: IssueDuGroupe;
   /** Cascade de DÉFENSE à une MANŒUVRE de zone IA (Souffle/Vomi/Regard/Étreinte/Langue, LDB 85) : chaque
    *  héros ciblé y jette sa réaction INFLUENÇABLE. À la fermeture, le store REPREND le tour de la créature
    *  `attackerId` (attaques gratuites restantes puis avance) au lieu du `resumeSuspendedAI` générique. */

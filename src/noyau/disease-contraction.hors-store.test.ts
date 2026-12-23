@@ -35,7 +35,7 @@ function setBattle(combatants: Combatant[]) {
  *  jusqu'à fermeture (les conséquences mutent `c.diseases`/`c.corruption`). `finishCombatEnd` n'est pas
  *  requis hors victoire ; le writeback `party` n'est PAS testé ici (on lit les combattants du `battle`). */
 function resolveCombatEnd(): void {
-  openCombatEndCascade(banc.getState, banc.setState);
+  openCombatEndCascade(banc.getState, banc.setState, 'victoire');
   for (let guard = 0; guard < 30; guard++) {
     const p = banc.getState().pendingCascade;
     if (!p?.combatEndBoundary) break;

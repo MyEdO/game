@@ -22,6 +22,7 @@ import type { CombatHook } from './combatHooks';
 import type { Get, Set } from './flowTypes';
 import type { BattleState, Jeu } from './etat';
 import { inBattleId, meneurDuMonde } from './monde/combatants';
+import { CAMPS } from './objectifDeBataille';
 import { pontsAuContact, provenanceDesNavires } from './planDeNavire';
 import { pushMono, testeurDOffice, type RollRequest } from './rollSeam';
 import type { FragmentDeTables, PartDeTable } from './tablesPosees';
@@ -128,7 +129,7 @@ export function peserLesBandes(get: Get, set: Set, battle: BattleState): EntreeD
   });
 }
 
-/** L'effectif de chaque camp présent à l'ouverture du combat, et ses pertes d'avant. MSRC 14 l.163-165 ; AU1 10 l.387 */
+/** L'effectif de chaque camp présent à l'ouverture du combat, sa réserve comprise (`BattleState.scenario`), et ses pertes d'avant. MSRC 14 l.163-165 ; AU1 10 l.387 */
 const figerLesBandes: CombatHook = {
   id: 'deroute-bandes',
   phase: 'onCombatStart',
@@ -142,6 +143,8 @@ const figerLesBandes: CombatHook = {
       bande.effectif.push(c.id);
       if (estUnePerte(c, cat)) bande.pertes.push(c.id);
     }
+    const reserve = battle.scenario?.reserve;
+    if (reserve) (bandes[CAMPS[reserve.camp].camp] ??= { effectif: [], pertes: [] }).effectif.push(...reserve.compagnies.flatMap((c) => c.membres));
     battle.bandes = bandes;
   },
 };

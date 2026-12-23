@@ -7,8 +7,12 @@ import { checkBattleOver } from './combatFlow';
 import { createHero } from '../engine/character';
 import { testScene } from '../scenes/test-fixture';
 import { structureIsDown, structureDownKey } from './monde/scene';
-import type { Scene } from './monde/scene';
+import type { Scene, VictoryCondition } from './monde/scene';
+import type { Combatant } from '../engine/types';
+import { entreeDeJalon } from '../engine/journal';
 import { blessuresDeBase } from '../engine/combattantDeTest.testkit';
+
+type Arrivees = Extract<VictoryCondition, { type: 'reachZone' }>['arrivees'];
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -77,29 +81,106 @@ describe('checkBattleOver — objectif de victoire authorable (#197)', () => {
     expect(banc.getState().battle!.over).toBe('victoire');
   });
 
-  it("reachZone : un héros dans le rectangle déclenche la victoire, ennemis vivants", () => {
-    startFixtureCombat();
-    banc.setState({
-      battle: { ...banc.getState().battle!, victoryCondition: { type: 'reachZone', rect: { x: 6, y: 10, w: 1, h: 1 } } },
+  describe('reachZone — les arrivées de chaque camp (MyEdO/game#5215)', () => {
+    const ARRIVEE = { x: 6, y: 10, w: 1, h: 1 };
+    const LOIN = { x: 0, y: 0, w: 1, h: 1 };
+    /** Le combat de fixture sous les arrivées `arrivees`, le combattant `quel` posé au rectangle `ARRIVEE`. */
+    const aLArrivee = (arrivees: Arrivees, quel: Combatant['kind'] | null) => {
+      startFixtureCombat();
+      const b = banc.getState().battle!;
+      banc.setState({ battle: { ...b, victoryCondition: { type: 'reachZone', arrivees }, combatants: b.combatants.map((c) => (c === b.combatants.find((x) => x.kind === quel) ? { ...c, pos: { x: 6, y: 10 } } : c)) } });
+    };
+
+    it('un héros à la zone de son camp : victoire, ennemis vivants', () => {
+      aLArrivee([{ camp: 'groupe', rect: ARRIVEE, nombre: 1 }], 'heros');
+      expect(checkBattleOver(banc.getState, banc.setState)).toBe(true);
+      draineCascade(banc.getState);
+      expect(banc.getState().battle!.over).toBe('victoire');
     });
-    const b = banc.getState().battle!;
-    const hero = b.combatants.find((c) => c.kind === 'heros')!;
-    hero.pos = { x: 6, y: 10 }; // dans le rectangle
-    banc.setState({ battle: { ...b } });
-    const over = checkBattleOver(banc.getState, banc.setState);
-    draineCascade(banc.getState);
-    expect(over).toBe(true);
-    expect(banc.getState().battle!.over).toBe('victoire');
+
+    it('personne à la zone : le combat continue', () => {
+      aLArrivee([{ camp: 'groupe', rect: LOIN, nombre: 1 }], null);
+      expect(checkBattleOver(banc.getState, banc.setState)).toBe(false);
+      expect(banc.getState().battle!.over).toBeNull();
+    });
+
+    it('un ennemi à la zone de son camp, groupe debout : défaite, au journal comme à l’écran', () => {
+      aLArrivee([{ camp: 'groupe', rect: LOIN, nombre: 1 }, { camp: 'ennemis', rect: ARRIVEE, nombre: 1 }], 'ennemi');
+      expect(checkBattleOver(banc.getState, banc.setState)).toBe(true);
+      draineCascade(banc.getState);
+      const { battle, party } = banc.getState();
+      expect(battle!.over).toBe('defaite');
+      expect(party.every((h) => !h.dead)).toBe(true);
+      expect(battle!.log.map((e) => e.entree)).toContainEqual(entreeDeJalon({ flux: 'combat', moment: 'cloture', issue: 'defaite' }));
+    });
+
+    it('un ennemi à la zone de son camp, un critique au groupe : la défaite attend la cascade de fin, qui la porte', () => {
+      aLArrivee([{ camp: 'ennemis', rect: ARRIVEE, nombre: 1 }], 'ennemi');
+      const b = banc.getState().battle!;
+      banc.setState({ battle: { ...b, combatants: b.combatants.map((c) => (c.kind === 'heros' ? { ...c, tookCriticalThisFight: true } : c)) } });
+      expect(checkBattleOver(banc.getState, banc.setState)).toBe(true);
+      expect(banc.getState().battle!.over, 'la fin attend sa cascade').toBeNull();
+      expect(banc.getState().pendingCascade!.combatEndBoundary).toBe('defaite');
+      draineCascade(banc.getState);
+      expect(banc.getState().battle!.over).toBe('defaite');
+    });
+
+    it('plus un adversaire debout : victoire, la zone vide', () => {
+      aLArrivee([{ camp: 'ennemis', rect: ARRIVEE, nombre: 1 }], null);
+      const b = banc.getState().battle!;
+      banc.setState({ battle: { ...b, combatants: b.combatants.map((c) => (c.kind === 'ennemi' ? { ...c, dead: true } : c)) } });
+      checkBattleOver(banc.getState, banc.setState);
+      draineCascade(banc.getState);
+      expect(banc.getState().battle!.over).toBe('victoire');
+    });
+
+    it('le nombre demandé se borne à la moitié de l’effectif engagé, arrondie au-dessus', () => {
+      aLArrivee([{ camp: 'groupe', rect: ARRIVEE, nombre: 9 }], 'heros');
+      expect(banc.getState().battle!.combatants.filter((c) => c.kind === 'heros'), 'un seul héros engagé').toHaveLength(1);
+      expect(checkBattleOver(banc.getState, banc.setState)).toBe(true);
+    });
+
+    it('la victoire ne compte vaincus que les adversaires tombés ou sortis', () => {
+      aLArrivee([{ camp: 'groupe', rect: ARRIVEE, nombre: 1 }], 'heros');
+      checkBattleOver(banc.getState, banc.setState);
+      draineCascade(banc.getState);
+      expect(banc.getState().pendingVictory!.defeated).toEqual([]);
+    });
   });
 
-  it("reachZone : aucun héros dans le rectangle → le combat continue", () => {
-    startFixtureCombat();
-    banc.setState({
-      battle: { ...banc.getState().battle!, victoryCondition: { type: 'reachZone', rect: { x: 0, y: 0, w: 1, h: 1 } } },
+  describe('tenirLesZones — la fin du dernier Round (MyEdO/game#5215)', () => {
+    /** Le combat de fixture au Round `round`, un seul lieu, disputé jusqu'au Round 3, à l'autre camp à égalité ; le
+     *  premier combattant de `quel` s'y tient, seul. */
+    const auLieu = (quel: 'heros' | 'ennemi', round: number) => {
+      startFixtureCombat({ ...testScene(), effectZones: [{ id: 'puits', label: 'Le puits', area: { kind: 'rect', x: 6, y: 10, w: 1, h: 1 } }] });
+      const b = banc.getState().battle!;
+      const victoryCondition: VictoryCondition = { type: 'tenirLesZones', zones: ['puits'], auRound: 3, egalite: quel === 'heros' ? 'ennemis' : 'groupe' };
+      const premier = b.combatants.find((c) => c.kind === quel);
+      banc.setState({ battle: { ...b, round, victoryCondition, combatants: b.combatants.map((c) => ({ ...c, pos: c === premier ? { x: 6, y: 10 } : { x: 0, y: 0 } })) } });
+    };
+
+    it('au dernier Round, le combat continue ; passé lui, la fin va au camp qui tient le lieu, l’un ou l’autre', () => {
+      auLieu('ennemi', 3);
+      expect(checkBattleOver(banc.getState, banc.setState)).toBe(false);
+      for (const [quel, issue] of [['heros', 'victoire'], ['ennemi', 'defaite']] as const) {
+        auLieu(quel, 4);
+        expect(checkBattleOver(banc.getState, banc.setState)).toBe(true);
+        draineCascade(banc.getState);
+        const { battle, party } = banc.getState();
+        expect([battle!.over, party.some((h) => h.dead)]).toEqual([issue, false]);
+        expect(battle!.log.map((e) => e.entree)).toContainEqual(entreeDeJalon({ flux: 'combat', moment: 'cloture', issue }));
+      }
     });
-    const over = checkBattleOver(banc.getState, banc.setState);
-    expect(over).toBe(false);
-    expect(banc.getState().battle!.over).toBeNull();
+
+    it('un critique au groupe : la défaite attend la cascade de fin, qui la porte', () => {
+      auLieu('ennemi', 4);
+      const b = banc.getState().battle!;
+      banc.setState({ battle: { ...b, combatants: b.combatants.map((c) => (c.kind === 'heros' ? { ...c, tookCriticalThisFight: true } : c)) } });
+      expect(checkBattleOver(banc.getState, banc.setState)).toBe(true);
+      expect([banc.getState().battle!.over, banc.getState().pendingCascade!.combatEndBoundary]).toEqual([null, 'defaite']);
+      draineCascade(banc.getState);
+      expect(banc.getState().battle!.over).toBe('defaite');
+    });
   });
 
   describe('woundsThreshold — reddition à seuil de dommage partiel (#215)', () => {

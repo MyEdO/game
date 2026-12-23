@@ -25,6 +25,7 @@ import {
   type TerrainEnVue,
 } from '../../src/hote/projection';
 import type { Boite } from '../kit/effets';
+import { esc } from '../kit/kit';
 import { hasard, melange } from '../kit/peinture';
 
 /** Un plateau dessiné : le terrain qu'il montre, son `<svg>` (posé dans le repère du plateau), la fenêtre à montrer (la
@@ -694,6 +695,18 @@ export const cadreDuDessin = (svg: string): [number, number, number, number] => 
   return [x, y, largeur, hauteur];
 };
 
+/** Un cadre du plateau : x, y, largeur, hauteur. */
+type Cadre = [number, number, number, number];
+
+/** Où s'écrit le nom `nom` d'un but, parmi les centres de ses cases `centres` : hors des décors (`cadres`), au plus haut
+ *  de l'écran, loin du panneau du bas ; sans aucun libre, au plus haut. */
+function placeDuNom(nom: string, centres: readonly [number, number][], cadres: readonly Cadre[]): [number, number] {
+  const demi = nom.length * CORPS_DU_NOM / 4;
+  const libre = ([cx, cy]: readonly [number, number]) => !cadres.some(([x, y, l, h]) => cx + demi > x && cx - demi < x + l && cy > y && cy - CORPS_DU_NOM < y + h);
+  const [haut] = [...centres].sort((a, b) => Number(libre(b)) - Number(libre(a)) || a[1] - b[1] || a[0] - b[0]);
+  return haut;
+}
+
 /** Le renvoi (`<use>`) au dessin `svg`, que `dessins` définit une fois par plateau dans le cadre de son repère (`cadreDuDessin`). */
 function renvoiAuDessin(svg: string, dessins: Dessins): string {
   if (!dessins.has(svg)) {
@@ -911,6 +924,17 @@ function dessinDuHorsCarte(terrain: TerrainEnVue, point: (x: number, y: number) 
   return s + brins;
 }
 
+/** Les quatre côtés d'une case : la voisine de chacun, et ses deux coins, du centre de la case. */
+const COTES_DE_CASE: readonly [number, number, [number, number], [number, number]][] = [
+  [0, -1, [-0.5, -0.5], [0.5, -0.5]], [1, 0, [0.5, -0.5], [0.5, 0.5]], [0, 1, [0.5, 0.5], [-0.5, 0.5]], [-1, 0, [-0.5, 0.5], [-0.5, -0.5]],
+];
+
+/** Le corps du nom d'un but, en pixels. */
+const CORPS_DU_NOM = 19;
+
+/** La teinte d'un but au sol, à son camp (`TerrainEnVue.buts`), ou tenu par aucun. */
+const TEINTES_DES_BUTS = { groupe: '#6fa8d8', ennemis: '#d4604c', aucun: '#efe2bd' } as const;
+
 /** Le plateau du terrain `terrain`, sur son hors-carte. */
 export function dessinerLePlateau(terrain: TerrainEnVue): Plateau {
   const { w, h } = terrain;
@@ -970,6 +994,29 @@ export function dessinerLePlateau(terrain: TerrainEnVue): Plateau {
     blocs.push([depth(x, y, dims), aBord(c.navire, `${ombre}${dresse}<g class="levee" transform="translate(0,${-haut})"${voile}>${sol.sol}${relief}${sol.brins}${lueurs.map((l) => l.surLeDessus(x, y, c.hauteurM, dessus)).join('')}</g>`)]);
   };
   terrain.cases.forEach((c, i) => { if (c) dessinerLaCase(c, i % w, Math.floor(i / w)); });
+  let noms = '';
+  let buts = '';
+  const cadresDesDecors = () => terrain.decors.flatMap((e): Cadre[] => {
+    if (!e.dessin) return [];
+    const [x, y, largeur, hauteur] = cadreDuDessin(e.dessin.svg);
+    const [cx, cy] = point(...e.dessin.ancre);
+    const k = echelleDuDecor(e.id);
+    return [[cx + (e.dessin.miroir ? -x - largeur : x) * k, cy + y * k - Math.max(0, e.piedM) * pixelsParMetre, largeur * k, hauteur * k]];
+  });
+  for (const { cases, camp, nom } of terrain.buts) {
+    const du = new Set(cases.map(([x, y]) => `${x},${y}`));
+    const teinte = TEINTES_DES_BUTS[camp ?? 'aucun'];
+    for (const [x, y, z] of cases) {
+      const hautM = Math.max(0, terrain.hauteursParCouche[z][y * w + x]);
+      const bord = COTES_DE_CASE.filter(([vx, vy]) => !du.has(`${x + vx},${y + vy}`))
+        .map(([, , a, b]) => `M${pt(projete(x + a[0], y + a[1], hautM))}L${pt(projete(x + b[0], y + b[1], hautM))}`).join('');
+      buts += `<g class="but" data-camp="${camp ?? ''}" data-cle="${cleDeLaCase(x, y, z)}" pointer-events="none"><path d="${diamondPath(x, y, dims)}" transform="translate(0,${-hautM * pixelsParMetre})" fill="${teinte}" fill-opacity=".2"/>${bord && `<path d="${bord}" fill="none" stroke="${teinte}" stroke-width="4" stroke-opacity=".9"/>`}</g>`;
+    }
+    if (nom !== null && cases.length) {
+      const [mx, my] = placeDuNom(nom, cases.map(([x, y, z]) => projete(x, y, Math.max(0, terrain.hauteursParCouche[z][y * w + x]))), cadresDesDecors());
+      noms += `<text class="nom-du-but" x="${mx}" y="${my}" text-anchor="middle" font-size="${CORPS_DU_NOM}" fill="${teinte}" stroke="#120d08" stroke-width="5" paint-order="stroke" pointer-events="none">${esc(nom)}</text>`;
+    }
+  }
   const [x0, y0, x1, y1] = [zone.x - 0.5, zone.y - 0.5, zone.x + zone.w - 0.5, zone.y + zone.h - 0.5];
   const dessins: Dessins = new Map();
   s += brins
@@ -1013,6 +1060,7 @@ export function dessinerLePlateau(terrain: TerrainEnVue): Plateau {
     ...toitsDuPlateau(terrain.toits, dresses, projete, terrain.metresParCase, (x, y) => depth(x, y, dims), motifs.couverture, voileDuDresse, pans, dessins).map(([d, , dessin]): [number, string] => [d, dessin]),
   ];
   for (const [, dessin] of debout.sort((x, y) => x[0] - y[0])) s += dessin;
+  s += buts + noms;
   s += voileDeLAmbiance(terrain, point(zone.x + (zone.w - 1) / 2, zone.y + (zone.h - 1) / 2), (zone.w + zone.h) * TW * RAYON_DE_L_AMBIANCE, boite);
   const cadre = [point(x0, y0), point(x1, y0), point(x1, y1), point(x0, y1)];
   const dessus = Math.min(cadre[0][1] - TETE, ...terrain.decors.flatMap((e) => {

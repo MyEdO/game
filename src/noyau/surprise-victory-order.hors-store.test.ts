@@ -103,7 +103,7 @@ describe('F3 — Surprise (cascade de setup) vs Victoire : ordonnancement de che
     get().fenetreFermer('cascade');
     const fin = get().pendingCascade;
     expect(fin).toBeTruthy();
-    expect(fin!.combatEndBoundary).toBe(true);
+    expect(fin!.combatEndBoundary).toBe('victoire');
     expect(fin!.participants.some((s) => s.kind === 'corruptionDeFinDeCombat')).toBe(true);
     expect(get().battle!.over).toBeNull(); // victoire ENCORE différée (derrière la cascade de fin)
     expect(get().pendingVictory).toBeNull();

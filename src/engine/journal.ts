@@ -361,6 +361,7 @@ type RefusPourLAuteur =
   | { motif: 'leveeRecrueRefusee'; faction: string; raison: RaisonDuRefus }
   | { motif: 'leveeRythmeNonEntier'; faction: string; rythme: number }
   | { motif: 'leveePlafondNonEntier'; faction: string; plafond: number }
+  | { motif: 'scenarioPoidsNonEntier'; scenario: string; poids: number }
   | { motif: 'reponseActiviteInconnue'; activite: string }
   | { motif: 'reponseProfilInconnu'; activite: string; profil: string }
   | { motif: 'routeSansPlateau' | 'billetASuite'; route: string }
@@ -855,6 +856,8 @@ export type JalonDeFlux =
   | { flux: 'combat'; moment: 'ouverture' }
   | { flux: 'combat'; moment: 'round'; round: number }
   | { flux: 'combat'; moment: 'cloture'; issue: IssueDuGroupe }
+  /** L'entrée de la réserve d'un camp. MyEdO/game#5215 */
+  | { flux: 'combat'; moment: 'reserve'; camp: 'groupe' | 'ennemis'; membres: readonly Designe[] }
   /** Ce que la partie garde du combat clos, hors de son journal : ses adversaires par nom, les morts et les hors de combat
    *  du camp du groupe. MyEdO/game#7558 */
   | { flux: 'combat'; moment: 'bilan'; issue: IssueDuGroupe; adversaires: readonly { nom: string; nombre: number }[]; morts: readonly Designe[]; horsDeCombat: readonly Designe[] }
@@ -995,6 +998,8 @@ export type GesteJoue =
   | { verbe: 'avancer'; cases: number; cap: Dir8 }
   | { verbe: 'accepterLOffre'; offre: PlayerText; lieu?: PlayerText }
   | { verbe: 'sAsseoir' | 'seLever' | 'fouiller' | 'monterLaTente' | 'seMenager' | 'continuerAPied' | 'repasserAuPas' | 'refuserLeTribut' | 'abandonnerLaManche' | 'effacerUneChouette' | 'refuserLeMarche' | 'renierLeMarche' | 'prendreUnRepas' }
+  /** `trouves` : les objets que `lieu` cachait, aucun s'il est vide. MyEdO/game#5215 */
+  | { verbe: 'fouillerLeLieu'; lieu: Designe; trouves: readonly ObjetTenu[] }
   | { verbe: 'prendreLeNavire'; navire: Designe }
   | { verbe: 'troquer'; objet: ObjetTenu; contre: readonly [ObjetTenu, ...ObjetTenu[]] }
   | { verbe: 'ranger'; objet: ObjetTenu; dans?: ObjetTenu }

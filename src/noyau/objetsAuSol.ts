@@ -5,7 +5,7 @@
  * et retire le décor par le funnel des retraits (`removeEntity`), qui retire l'entrée. Le décor survit au départ de la
  * scène comme toute entité changée en jeu (`SceneMutation.entitesChangees`) ; il s'offre à ramasser par `actionsDe`.
  */
-import type { EntreeDuJournal, RaisonDuRefus } from '../engine/journal';
+import type { EntreeDuJournal, RaisonDuRefus, SourceDuFait } from '../engine/journal';
 import type { Combatant, ItemInstance } from '../engine/types';
 import type { OpsCtx } from '../engine/ops';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
@@ -83,8 +83,23 @@ export function deposerAuSol(get: Get, set: Set, lot: ItemInstance[], pos: Pt): 
 /** L'objet déséquipé et sorti de son contenant. */
 const libre = (objet: ItemInstance): ItemInstance => ({ ...objet, equipped: false, inside: undefined });
 
-/** Pose au sol l'objet `uid` et le contenu de son contenant (`lotDeLObjet`) : ils quittent leur porteur (`patchDuTransfert`,
- *  armes re-dérivées), l'objet déséquipé et libre, et se déposent (`deposerAuSol`). Hors combat, à la case du groupe ; en
+/** Sort l'objet `uid` et le contenu de son contenant (`lotDeLObjet`) des objets `objets` du porteur `porteurId`
+ *  (`patchDuTransfert`, armes re-dérivées), l'objet déséquipé et libre, et les dépose à la case `pos` (`deposerAuSol`).
+ *  Rend les faits du dépôt, sous `source`. */
+function deposerDuPorteur(get: Get, set: Set, porteurId: string, objets: readonly ItemInstance[], uid: string, pos: Pt, source?: SourceDuFait): EntreeDuJournal[] {
+  const [objet, ...contenu] = lotDeLObjet(objets, uid);
+  const lot: ItemInstance[] = [libre(objet), ...contenu.map((i) => ({ ...i, equipped: false }))];
+  const { patch, faits } = patchDuTransfert(get(), [{ de: porteurId, lot }], get().catalogue, source);
+  set(patch);
+  deposerAuSol(get, set, lot, pos);
+  return faits;
+}
+
+/** Le combattant `c` lâche à la case `pos` l'objet `uid` et le contenu de son contenant (`deposerDuPorteur`). */
+export const lacherDuPorteur = (get: Get, set: Set, c: Combatant, uid: string, pos: Pt): EntreeDuJournal[] =>
+  deposerDuPorteur(get, set, c.id, c.items ?? [], uid, pos);
+
+/** Pose au sol l'objet `uid` et le contenu de son contenant (`deposerDuPorteur`). Hors combat, à la case du groupe ; en
  *  combat, à celle de l'actif qui le porte, Action gratuite (`depot` de `actions.json`). */
 export function poserLObjet(get: Get, set: Set, uid: string): void {
   const s = get();
@@ -95,11 +110,7 @@ export function poserLObjet(get: Get, set: Set, uid: string): void {
   if (refus) return void refuserGeste(get, set, refus);
   const porteur: Carrier = actif ? { kind: 'heros', hero: actif } : resolveCarrier(s, porteurDeLObjet(s, uid)!)!;
   const porteurId = porteur.kind === 'heros' ? porteur.hero.id : porteur.possession.uid;
-  const [objet, ...contenu] = lotDeLObjet(objetsDe(porteur), uid);
-  const lot: ItemInstance[] = [libre(objet), ...contenu.map((i) => ({ ...i, equipped: false }))];
-  const { patch, faits } = patchDuTransfert(s, [{ de: porteurId, lot }], s.catalogue, { entite: entiteDAction('depot')! });
-  set(patch);
-  deposerAuSol(get, set, lot, actif?.pos ?? s.partyPos);
+  const faits = deposerDuPorteur(get, set, porteurId, objetsDe(porteur), uid, actif?.pos ?? s.partyPos, { entite: entiteDAction('depot')! });
   journaliser(get, set, faits, 'objet', { actorId: porteurId, entite: actif ? entiteDAction('depot') : undefined });
 }
 

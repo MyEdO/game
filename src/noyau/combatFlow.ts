@@ -484,7 +484,7 @@ import type { IdsParEspace } from '../data/schemas/_ids.generated';
 import type { file as fichierDesActions } from '../data/schemas/defs/actions';
 import { exposedCrew, synchroniserLesEtatsNavals } from '../engine/shipCritical';
 import { ouvrirLesCritiques } from './critiqueDeNavire';
-import { endShanty, membreDuBord, metaDuPoste, monterLesVagues, posteDeLEtape, resolveShipUnits, withCrewActed, type PosteDuBord } from './shipCrew';
+import { endShanty, membreDuBord, metaDuPoste, faireEntrerLesRenforts, posteDeLEtape, resolveShipUnits, withCrewActed, type PosteDuBord } from './shipCrew';
 import { beginShipwreck } from './shipwreck';
 import { isInanimate, isStructure, peutLancerLeTest, ramVsNonDoor } from '../engine/structures';
 import {
@@ -509,13 +509,15 @@ import {
 } from './monde/combatants';
 import { ecrireLeCorpsDeLaBete } from '../engine/possession';
 import { checkPartyWiped } from './partyWipe';
+import { auSeuilDeBlessures, butDeLIA, campAuCombat, issueDeLObjectif, sortieDuGroupe, type FinDeLObjectif } from './objectifDeBataille';
+import { remettreAuVainqueur, tenirLesObjetsDuScenario } from './objetsDuScenario';
 import { choixDeCiblesDuSort, filtreDeCiblesDuSort } from './reglagesDIncantation';
 import { ficheDuPnjDeScene, nomDIndividu } from './monde/sceneNpc';
 import { garanti } from '../lib/garanti';
 import type { QualityCapabilities } from '../data/schemas/defs/qualities';
 import { progresDeDissipation, progresDeFocalisation, progresDeRecharge, roundsDeFocalisationAttendus } from './progresEtendu';
 import { touchActors, windsMagicModOf, seaMagicContext, ventsAnnonces } from './combatOrParty';
-import { campOf, relationBetween, estUnHeros, followsCharacterRules, effectivelyHostile, tireSesMunitions, type Camp } from '../engine/relations';
+import { campOf, relationBetween, estUnHeros, followsCharacterRules, effectivelyHostile, tireSesMunitions } from '../engine/relations';
 import { loadRegister, weaponLoaded, reloadProgressOf, objetSourceDeLArme, isWeaponActive } from '../engine/weaponLoad';
 import {
   recomputeLoadout,
@@ -725,7 +727,6 @@ import {
   parapetTilesAbove,
   heightAt,
   surfaceDAtterrissage,
-  structureIsDown,
   climbEdgeBetween,
   tileAt,
   type VictoryCondition,
@@ -869,7 +870,7 @@ import { balayerLesGrappins, estAmarree, tientSaLigne } from './grappins';
 import { massBattleTrackHit } from './massBattleFlow';
 // Géométrie de combat (`combatGeometry`) et gestes de placement (`combatPlacement`) — usage interne.
 import {
-  occupied, moveEnv, inRect,
+  occupied, moveEnv,
   isFlankOrRear, smokeOf,
 } from './monde/combatGeometry';
 import { displaceSmaller, garderLesFichesDesPnj, removeEntities, applyZoneCrossings } from './combatPlacement';
@@ -2601,7 +2602,7 @@ export function displayedReach(get: Get<JeuAvecCatalogue>): Map<string, number> 
  * L'ALLURE de l'approche de l'IA (LDB 15 l.35-41), sa DÉCISION seule : la Marche si elle amène au contact ; sinon une
  * CHARGE dans la zone du joueur (`budgets.charge`) qui y amène ; sinon une COURSE dans sa zone nominale
  * (`budgets.course`), dont l'étape se joue au geste (`ouvrirLaCourse`), plus loin que la Marche. Un budget `null` :
- * l'allure que la porte du joueur refuse (`budgetsDAllure`). `auContact` : le plan finit au contact de sa cible. Pure.
+ * l'allure que la porte du joueur refuse (`budgetsDAllure`). Une marche au but (`versLeBut`) ne charge pas. `auContact` : le plan finit au contact de sa cible. Pure.
  */
 export function aiApproachPlan(
   input: EnemyTurnInput,
@@ -2615,13 +2616,13 @@ export function aiApproachPlan(
   const none = { plan: action, allure: 'marche' as const, auContact: atContact(action) };
   if (action.kind !== 'deplacement' || input.movement <= 0) return none;
   if (!enemy.weapons.some((w) => w.type === 'melee')) return none;
-  if (none.auContact) return none; // la Marche suffit déjà
+  if (none.auContact && !action.versLeBut) return none; // la Marche suffit déjà
   // Les deux ré-énumérations ci-dessous rejouent l'approche à un budget de mouvement SUPÉRIEUR sur la
   // MÊME géométrie : elles partagent les mémos de la décision, Ligne de Vue, distances à fermer et Blessures espérées (posés par
   // `buildAiInput` ; un appel PUR sans mémo en reçoit ici) — une case ou une cible n'est évaluée qu'une fois.
   const inp: EnemyTurnInput = { ...input, losMemo: input.losMemo ?? makeLosMemo(input.scene, input.smoke ?? [], cat), memoDeLaDecision: input.memoDeLaDecision ?? nouveauMemoDeLaDecision() };
-  const charge = budgets.charge != null && budgets.charge > input.movement ? chooseEnemyAction({ ...inp, movement: budgets.charge }) : null;
-  if (charge?.kind === 'deplacement' && atContact(charge)) return { plan: charge, allure: 'charge', auContact: true };
+  const charge = !action.versLeBut && budgets.charge != null && budgets.charge > input.movement ? chooseEnemyAction({ ...inp, movement: budgets.charge }) : null;
+  if (charge?.kind === 'deplacement' && !charge.versLeBut && atContact(charge)) return { plan: charge, allure: 'charge', auContact: true };
   const run = budgets.course != null && budgets.course > input.movement ? chooseEnemyAction({ ...inp, movement: budgets.course }) : action;
   if (run.kind === 'deplacement' && tileKey(run.to.x, run.to.y, run.to.z ?? 0) !== tileKey(action.to.x, action.to.y, action.to.z ?? 0))
     return { plan: run, allure: 'course', auContact: atContact(run) };
@@ -2822,7 +2823,8 @@ function notifySlain(get: Get, set: SetFn, c: Combatant): { actorId: string; lin
  *  (`acteursEnJeu`) et, hors combat, sur chaque bête qui suit le groupe (`betesHorsRencontre`, #6143), sauf le héros dont le Destin est en suspens (`pendingFateSave`, LDB 17 l.29), ses lignes au
  *  journal. Appelé par `checkBattleOver`, qui suit chaque résolution de combat, et à la fin de chaque verbe de premier
  *  niveau (`partie.ts`, `appeler`), hors bataille compris (#3984), et en tête de `fermerLaSerieSubie`, dont la sortie
- *  de rencontre retire l'assaillant d'`acteursEnJeu` et efface `misHorsDeCombatPar` dans le même geste. L'invité n'a pas l'autorité du jeu. */
+ *  de rencontre retire l'assaillant d'`acteursEnJeu` et efface `misHorsDeCombatPar` dans le même geste. L'invité n'a pas l'autorité du jeu.
+ *  Les objets du scénario suivent (`tenirLesObjetsDuScenario`, MyEdO/game#5215). */
 export function constaterLesMisesHorsDeCombat(get: Get, set: SetFn): void {
   if (get().net.mode === 'invite') return;
   let touche = false;
@@ -2840,6 +2842,7 @@ export function constaterLesMisesHorsDeCombat(get: Get, set: SetFn): void {
     touche ||= gardes[0] !== c.slainNotified || gardes[1] !== c.mortNotifiee;
   }
   if (touche) set(touchActors(get()));
+  tenirLesObjetsDuScenario(get, set);
 }
 
 /** Tables d'étape des Blessures critiques du LDB (une par table de rattachement — les six Localisations
@@ -7429,7 +7432,7 @@ export function buildAiInput(enemy: Combatant, get: Get): EnemyTurnInput & { res
   const smoke = smokeOf(battle);
   const paire = attackModesFor(enemy, get().catalogue).includes('dual-wield') ? paireDesDeuxArmes(get, enemy) : undefined; // LDB 10 l.767-773
   return {
-    enemy, heroes, resolveTrapping, catalogue: get().catalogue, ...(paire ? { paireDesDeuxArmes: paire } : {}), ...(pulsion.length ? { ciblesDePulsion: pulsion } : {}), scene, env: moveEnv(battle, geom, get().catalogue), movement, spells,
+    enemy, heroes, resolveTrapping, catalogue: get().catalogue, but: butDeLIA(get(), battle, scene, enemy, get().catalogue), ...(paire ? { paireDesDeuxArmes: paire } : {}), ...(pulsion.length ? { ciblesDePulsion: pulsion } : {}), scene, env: moveEnv(battle, geom, get().catalogue), movement, spells,
     ...(battle.action === null && battle.reachable.size > 0 ? { zonePosee: battle.reachable } : {}),
     // La case que le geste a refusée à une décision de ce tour, ou qui rapproche d'une source de Peur après l'échec
     // du Test (`retenuParLaPeur`, LDB 21 l.27).
@@ -9080,24 +9083,24 @@ function routeBandByPilot(
 
 /** La fin de rencontre de la `battle` conclue : un geste différé encore en attente ne partira plus, ses télégraphes
  *  s'effacent (#3058), puis la fin de rencontre se décide sur ses combattants (`ouvrirLaFinDeRencontre`). */
-function ouvrirLaFinDeLaBataille(get: Get, set: SetFn, battle: BattleState, borne?: 'combatEndBoundary'): void {
+function ouvrirLaFinDeLaBataille(get: Get, set: SetFn, battle: BattleState, issue?: IssueDuGroupe): void {
   for (const c of battle.combatants) effacerLesTelegraphes(get, set, c.id);
-  ouvrirLaFinDeRencontre(get, set, battle.combatants, borne);
+  ouvrirLaFinDeRencontre(get, set, battle.combatants, issue);
 }
 
 /**
  * CASCADE de fin de combat (LDB 18/19/20) : la fin de rencontre de la bataille (`ouvrirLaFinDeLaBataille`), puis la
- * séquence RÉELLEMENT ouverte porte `combatEndBoundary` : à sa fermeture, le store enchaîne sur `finishCombatEnd`
- * (writeback + écran de victoire).
+ * séquence RÉELLEMENT ouverte porte l'issue `issue` (`combatEndBoundary`) : à sa fermeture, le store enchaîne sur
+ * `finishCombatEnd` (writeback + écran de victoire ou de défaite).
  */
-export function openCombatEndCascade(get: Get, set: SetFn): void {
+export function openCombatEndCascade(get: Get, set: SetFn, issue: IssueDuGroupe): void {
   const battle = get().battle;
   if (!battle) return;
-  ouvrirLaFinDeLaBataille(get, set, battle, 'combatEndBoundary');
+  ouvrirLaFinDeLaBataille(get, set, battle, issue);
   // Un Test d'amputation surfacé peut l'avoir ouverte à lui seul (`startCascade` renonce sur `steps` vide).
   // Sans la borne, sa fermeture rappellerait `openCombatEndCascade` et rejouerait l'Exposition à la
   // Corruption, dont le Degré n'est pas un marqueur.
-  bornerLaSequenceOuverte(get, set, 'combatEndBoundary');
+  bornerLaSequenceOuverte(get, set, { combatEndBoundary: issue });
 }
 
 /**
@@ -9112,9 +9115,9 @@ export function openCombatEndCascade(get: Get, set: SetFn): void {
  * pilotées à la main dans la cascade influençable (Chance/Résilience offertes, conséquence à la
  * validation), les autres résolues d'office.
  *
- * Les marqueurs sont consommés ici. La bataille donne sa borne de dénouement à la séquence ouverte.
+ * Les marqueurs sont consommés ici. La bataille donne son issue `issue` à la séquence ouverte (`combatEndBoundary`).
  */
-function ouvrirLaFinDeRencontre(get: Get, set: SetFn, combattants: readonly Combatant[], borne?: 'combatEndBoundary'): void {
+function ouvrirLaFinDeRencontre(get: Get, set: SetFn, combattants: readonly Combatant[], issue?: IssueDuGroupe): void {
   const affrontee = worstCorruptionExposure(combattants);
   const steps: BuiltCascadeStep[] = [];
   const monos: BuiltCascadeStep[] = [];
@@ -9199,7 +9202,7 @@ function ouvrirLaFinDeRencontre(get: Get, set: SetFn, combattants: readonly Comb
   // TOUTE la séquence est MINTÉE : les jets bâtis ici (`monoStep`, `combatEndBands`/`splitBandRows` →
   // `bandStep`) comme ceux venus de la file, qui est elle-même typée à la marque (#1262 V2) — la dernière
   // ouverture de combat par littéral passe donc par la porte.
-  if (steps.length) openSequence(get, set, { title: tr('step.consequencesDuCombat'), icon: 'etat/hemorragique', purpose: 'combat', steps, borne });
+  if (steps.length) openSequence(get, set, { title: tr('step.consequencesDuCombat'), icon: 'etat/hemorragique', purpose: 'combat', steps, ...(issue ? { borne: { combatEndBoundary: issue } } : {}) });
   if (queued.length) libererLesPnjsHeberges(get, set);
 }
 
@@ -9403,47 +9406,6 @@ export function finalizeBattle(get: Get, set: SetFn): void {
   if (fallen.length) removeEntities(get, set, fallen);
 }
 
-/** `c` tient-il `camp` ouvert dans l'issue du combat (`checkBattleOver`, `finishCombatEnd`, `reachZone`) ? Un combattant
- *  de ce camp en action, ni objet inanimé (`isInanimate`), ni possession en jeu (`possessionEnJeu`, #4804).
- *  LDB 13 l.19 ; CRB 033 l.19 ; MDG 13 l.119 ; MDG 14 l.128 ; LDB 14 l.184 ; CRB 036 l.243 */
-export function tientSonCamp(s: Pick<Jeu, 'possessions'>, c: Combatant, camp: Camp, cat: Catalogue): boolean {
-  return campOf(c) === camp && !isInanimate(c) && !possessionEnJeu(s, c.id) && !isOutOfAction(c, cat);
-}
-
-/** L'OBJECTIF de victoire de la rencontre en cours est-il rempli ? (#197) Absent = `allEnemiesDead`
- *  (équivalent à `!enemiesAlive`). `enemiesAlive` est passé par l'appelant (déjà calculé par `checkBattleOver`,
- *  `tientSonCamp`). PUR (aucune écriture). */
-function victoryConditionMet(s: Pick<Jeu, 'possessions'>, vc: VictoryCondition | undefined, battle: BattleState, scene: Scene | null, enemiesAlive: boolean, cat: Catalogue): boolean {
-  switch (vc?.type) {
-    case undefined:
-    case 'allEnemiesDead':
-      return !enemiesAlive;
-    case 'destroyStructure':
-      return !!scene && structureIsDown(scene, vc.edge);
-    case 'surviveRounds':
-      return battle.round > vc.rounds;
-    case 'reachZone': {
-      const camp = (vc.camp ?? 'groupe') === 'groupe' ? 'groupe' : 'hostile';
-      return battle.combatants.some((c) => tientSonCamp(s, c, camp, cat) && c.pos && inRect(c.pos, vc.rect));
-    }
-    case 'woundsThreshold': {
-      if (vc.targetId === undefined) return !enemiesAlive;
-      // MDG 15 l.143
-      const target = inBattleId(battle, vc.targetId.id);
-      return !enemiesAlive || (!!target && auSeuilDeBlessures(target, vc.atOrBelowPercent));
-    }
-    case 'firstBlood':
-      // Les DEUX fins du RAW restent actives en parallèle (NADJ 06 l.175-177) : premier sang — marqué
-      // PAR-COUP par `resolveFirstBlood` (applyAttackResult, au moment où les Blessures d'UN coup sont
-      // connues), sweep déclaratif ici — OU incapacité standard à 0 Blessure (`!enemiesAlive`, MÊME
-      // prédicat que `allEnemiesDead`, déjà porté par `isOutOfAction`).
-      return !enemiesAlive || battle.combatants.some((c) => c.exitReason === 'firstBlood');
-  }
-}
-
-/** `c` est-il à `pct` % de ses Blessures de départ OU MOINS ? MDG 15 l.143, l.166-168 */
-const auSeuilDeBlessures = (c: Combatant, pct: number): boolean => !!c.wounds && c.wounds.max > 0 && c.wounds.current * 100 <= c.wounds.max * pct;
-
 /** SORTIE À SEUIL (#215) — sweep de `checkBattleOver` pour un objectif `woundsThreshold` : dès qu'une
  *  cible (la `targetId`, sinon chaque adversaire) atteint le seuil, elle sort du combat (`outOfRencontre`,
  *  même mécanisme que la coque PRISE de `resolveShipUnits` — aucun 2e flag de sortie de combat) : un
@@ -9498,10 +9460,10 @@ export function checkBattleOver(get: Get, set: SetFn): boolean {
   };
   // AA 09 l.124 ; #6388
   if (scene) verser(sweepDismountDeaths(battle, scene));
-  // Navires comme UNITÉS (MDG 13-14) : une coque COULÉE emporte son équipage par-dessus bord, une coque sans équipage en
+  // Les renforts, puis les navires comme UNITÉS (MDG 13-14) : une coque COULÉE emporte son équipage par-dessus bord, une coque sans équipage en
   // état est PRISE et sort du combat. La réserve d'abordage d'une coque monte AVANT qu'elle soit déclarée prise. MDG 15 l.150, l.171
   const balayerLesNavires = (b: BattleState): EntreeDuJournal[] =>
-    [...(scene ? monterLesVagues(b, scene, get().catalogue) : []), ...resolveShipUnits(b.combatants, get().catalogue)];
+    [...(scene ? faireEntrerLesRenforts(get, b, scene) : []), ...resolveShipUnits(b.combatants, get().catalogue)];
   verser(balayerLesNavires(battle));
   // Reddition à seuil de dommage (#215) : une cible sous le seuil de son objectif `woundsThreshold` sort du combat.
   verser(resolveSurrenderThreshold(battle, battle.victoryCondition, get().catalogue));
@@ -9537,7 +9499,7 @@ export function checkBattleOver(get: Get, set: SetFn): boolean {
       .map((c) => c.id);
     const anyOverboardAlive = aboardIds.some((id) => inBattleId(battle, id)?.exitReason === 'naufrage');
     if (aboardIds.length && anyOverboardAlive) {
-      openCombatEndCascade(get, set); // maladie/Corruption de fin de combat inline (aucun héros interactif)
+      openCombatEndCascade(get, set, 'defaite'); // maladie/Corruption de fin de combat inline (aucun héros interactif)
       finalizeBattle(get, set);       // writeback party (Blessures/États/morts) AVANT la nage
       set({ battle: null });
       beginShipwreck(get, set, { aboardIds });
@@ -9545,62 +9507,42 @@ export function checkBattleOver(get: Get, set: SetFn): boolean {
     }
   }
   // LDB 13 l.19 ; CRB 033 l.19 ; MDG 13 l.119 ; MDG 14 l.128
-  const rompu = campEnFuite(get(), battle, get().catalogue);
-  const heroesAlive = !rompu && battle.combatants.some((c) => tientSonCamp(get(), c, 'groupe', get().catalogue));
-  const enemiesAlive = battle.combatants.some((c) => tientSonCamp(get(), c, 'hostile', get().catalogue));
+  const sortie = sortieDuGroupe(get(), battle, get().catalogue);
+  const enemiesAlive = campAuCombat(get(), battle, 'hostile', get().catalogue);
   // LDB 15 l.88 ; CRB 032 l.79 ; #511
-  if (heroesAlive && !enemiesAlive && !get().pendingCascade && offrirLaPoursuite(get, set)) return true;
+  if (!sortie && !enemiesAlive && !get().pendingCascade && offrirLaPoursuite(get, set)) return true;
   // Objectif de victoire authorable (#197) : par défaut `allEnemiesDead` (`!enemiesAlive`) ; chaque autre type dit sa
-  // propre fin (`victoryConditionMet`).
-  if (grappins.echappee || victoryConditionMet(get(), battle.victoryCondition, battle, scene, enemiesAlive, get().catalogue)) {
-    // Tests de fin de combat des héros survivants (maladie/Corruption) AVANT l'écran de victoire (décision
+  // propre fin, son camp et sa raison (`issueDeLObjectif`).
+  const fin = grappins.echappee ? { issue: 'victoire' as const } : issueDeLObjectif(get(), battle.victoryCondition, battle, get().scene, { sortieDuGroupe: sortie, ennemis: enemiesAlive }, get().catalogue) ?? (sortie === 'fuite' ? { issue: sortie } : null);
+  if (fin) {
+    // LDB 15 l.88-108 ; CRB 032 l.79-126 ; #511
+    if (fin.issue === 'fuite' && !get().pendingCascade && poursuivreLesFuyards(get, set, 'groupe')) return true;
+    // Tests de fin de combat des héros survivants (maladie/Corruption) AVANT l'écran de fin (décision
     // utilisateur) : cadence-aware (héros manuel → cascade influençable). Si une cascade s'ouvre, on DIFFÈRE
-    // la victoire — sa fermeture (`combatEndBoundary`) enchaîne sur `finishCombatEnd`/`finishVictory`.
+    // l'issue, que sa borne porte — sa fermeture (`combatEndBoundary`) enchaîne sur `finishCombatEnd`.
     // Slot occupé par une cascade de SETUP (Surprise, purpose 'combat') : on DIFFÈRE sans ouvrir plutôt
     // que d'y APPENDRE les Tests de fin (`startCascade` appende à même `purpose`, #942 L1) —
     // l'écran de victoire ne doit pas dépendre de la résolution d'une séquence de setup. À la clôture de
     // cette cascade 'combat', `dispatchCascadeDone` (combatSlice) RE-VÉRIFIE `checkBattleOver` — slot LIBRE
     // → il OUVRE alors la cascade de fin (#345). C'est ce re-check déterministe (PAS `resumeSuspendedAI`, qui
     // est un no-op pour la Surprise hors-tour) qui porte la continuation, sans dépendre d'un clic joueur.
-    if (!get().pendingCascade) openCombatEndCascade(get, set);
-    // On DIFFÈRE la victoire tant qu'une cascade est ouverte — la cascade de fin de combat
-    // (`combatEndBoundary`, dont la fermeture enchaîne `finishCombatEnd`→`finishVictory`) MAIS aussi
+    if (!get().pendingCascade) deciderLIssue(get, set, fin);
+    // On DIFFÈRE l'issue tant qu'une cascade est ouverte — la cascade de fin de combat
+    // (`combatEndBoundary`, dont la fermeture enchaîne `finishCombatEnd`) MAIS aussi
     // toute cascade de SETUP non résolue (Surprise, purpose 'combat') : l'écran de victoire (HORS_MODAL)
     // ne doit jamais s'empiler sur une modale de cascade (doctrine suspension/reprise, cascade.ts). La
     // clôture d'une cascade 'combat' non-boundary passe par `dispatchCascadeDone`, qui re-vérifie
     // `checkBattleOver` (slot libre) puis reprend l'IA si le combat continue.
-    if (get().pendingCascade) return true; // l'écran de victoire suit la cascade
-    finishVictory(get, set);
+    if (get().pendingCascade) return true; // l'écran de fin suit la cascade
+    finishCombatEnd(get, set, fin.issue);
     return true;
   }
-  if (!heroesAlive) {
-    if (rompu && !get().pendingCascade && poursuivreLesFuyards(get, set, 'groupe')) return true;
-    if (!rompu || !get().pendingCascade) openCombatEndCascade(get, set);
-    if (rompu && get().pendingCascade) return true; // l'écran de fuite suit la cascade, comme celui de la victoire
-    cloreSansHeros(get, set);
+  if (sortie) {
+    deciderLIssue(get, set, { issue: sortie });
+    finishCombatEnd(get, set, sortie);
     return true;
   }
   return false;
-}
-
-/** Les héros engagés au camp du groupe, compagnies alliées comprises (`herosPlaces`). */
-const herosDuCamp = (s: Pick<Jeu, 'party' | 'detenus' | 'compagnies'>, battle: BattleState): Combatant[] =>
-  herosPlaces(s).flatMap((h) => inBattleId(battle, h.id) ?? []).filter((c) => campOf(c) === 'groupe');
-
-/** Le camp du groupe a-t-il rompu : un de ses héros parti debout, plus aucun qui tienne devant un adversaire debout ?
- *  Les alliés qui les suivaient gardent leur place dans la scène. MyEdO/game#7448 */
-function campEnFuite(s: Jeu, battle: BattleState, cat: Catalogue): boolean {
-  const heros = herosDuCamp(s, battle);
-  return heros.some(partiDebout) && !heros.some((c) => tientSonCamp(s, c, 'groupe', cat)) && battle.combatants.some((c) => tientSonCamp(s, c, 'hostile', cat));
-}
-
-/** Clôt le combat que plus aucun héros ne tient : la fuite si l'un d'eux est parti debout, sinon la défaite.
- *  LDB 13 l.19 ; CRB 033 l.19 */
-function cloreSansHeros(get: Get, set: SetFn): void {
-  const issue = herosDuCamp(get(), get().battle!).some(partiDebout) ? 'fuite' : 'defaite';
-  const avant = avantLesPertes(herosPlaces(get()));
-  finalizeBattle(get, set);
-  poserLIssueDuCombat(get, set, issue, pertesDuCombat(avant, herosPlaces(get()), get().battle!.combatants, get().catalogue));
 }
 
 /** Les adversaires du groupe au combat de `s`, comptés par nom : le dernier que le groupe leur a vu (`nomDejaVu`),
@@ -9614,11 +9556,19 @@ function adversairesDuCombat(s: Jeu): { nom: string; nombre: number }[] {
   return [...comptes].map(([nom, nombre]) => ({ nom, nombre }));
 }
 
+/** Décide la fin `fin` de la bataille : sa raison posée, les objets du scénario remis au vainqueur, qui y est exposé, puis
+ *  les Tests de fin de rencontre (`openCombatEndCascade`). MyEdO/game#5215 */
+function deciderLIssue(get: Get, set: SetFn, { issue, raison }: FinDeLObjectif): void {
+  if (raison) set({ battle: { ...get().battle!, raison } });
+  remettreAuVainqueur(get, set, issue);
+  openCombatEndCascade(get, set, issue);
+}
+
 /** Pose l'issue `issue` du combat, son jalon au journal du combat (`journaliser`), son bilan (adversaires, `pertes`) à
  *  celui de la partie, sauf d'une rencontre de compagnies, dont le tour écrit l'issue (`suivreLIssue`), et l'annonce au
  *  bus. MyEdO/game#7558 */
-function poserLIssueDuCombat(get: Get, set: SetFn, issue: IssueDuGroupe, pertes: readonly PertesDuMembre[]): void {
-  set({ battle: { ...get().battle!, over: issue } });
+function poserLIssueDuCombat(get: Get, set: SetFn, issue: IssueDuGroupe, pertes: PertesDuMembre[]): void {
+  set({ battle: { ...get().battle!, over: issue, pertes } });
   journaliser(get, set, [entreeDeJalon({ flux: 'combat', moment: 'cloture', issue })], 'information');
   const touches = (genre: Perte['genre']): Designe[] => pertes.filter((p) => p.pertes.some((x) => x.genre === genre))
     .map((p) => garanti(herosPlaces(get()).find((h) => h.id === p.heroId), p.heroId, 'héros touché')).map((h) => ({ id: h.id, nom: nomDe(h) }));
@@ -9634,17 +9584,13 @@ function poserLIssueDuCombat(get: Get, set: SetFn, issue: IssueDuGroupe, pertes:
 
 /**
  * Finalisation de la VICTOIRE : writeback (`finalizeBattle`) PUIS pose de `over:'victoire'` + capture des
- * récompenses dans `pendingVictory` (l'écran de victoire les lit). Appelée DIRECTEMENT par `checkBattleOver`
- * quand aucun Test de fin de combat n'est influençable, OU par `finishCombatEnd` à la fermeture de la
- * cascade de fin de combat. Idempotente vis-à-vis d'un `battle.over` déjà posé (garde en tête).
+ * récompenses dans `pendingVictory` (l'écran de victoire les lit). Appelée par `finishCombatEnd`.
+ * Idempotente vis-à-vis d'un `battle.over` déjà posé (garde en tête).
  */
 export function finishVictory(get: Get, set: SetFn): void {
   const battle = get().battle;
   if (!battle || battle.over) return;
-  const avant = avantLesPertes(herosPlaces(get()));
-  finalizeBattle(get, set);
-  const pertes = pertesDuCombat(avant, herosPlaces(get()), get().battle!.combatants, get().catalogue);
-  poserLIssueDuCombat(get, set, 'victoire', pertes);
+  poserLIssueDuCombat(get, set, 'victoire', reporterLaBataille(get, set));
   // Capture des récompenses pour l'écran de victoire : on mesure ce que onVictory octroie (PX de chaque héros/or/butin)
   // par diff avant/après sur les héros placés (`herosPlaces`), + la liste des vaincus (groupée par nom), que l'écran de victoire lit dans `pendingVictory`.
   const xpBefore = Object.fromEntries(herosPlaces(get()).map((h) => [h.id, h.xp ?? 0]));
@@ -9666,7 +9612,7 @@ export function finishVictory(get: Get, set: SetFn): void {
   const gear = battle.butinDesVaincus ? [...dons, ...butinDesVaincus(get().battle!.combatants, get().forgerUnId, get().catalogue)] : dons;
   const issue = immediate.length ? applyEffects(get, set, immediate) : undefined;
   const counts = new Map<string, PendingVictory['defeated'][number]>();
-  for (const c of battle.combatants) if (campOf(c) === 'hostile') {
+  for (const c of battle.combatants) if (campOf(c) === 'hostile' && isOutOfAction(c, get().catalogue)) {
     const enVue = porteurEnVue(get(), c.id);
     const key = `${c.creatureId ?? c.id}/${enVue}`;
     const e = counts.get(key);
@@ -9683,20 +9629,25 @@ export function finishVictory(get: Get, set: SetFn): void {
       gear: gear.length ? gear : undefined,
       defeated: [...counts.values()],
       onContinue: deferred.length ? deferred : undefined,
-      pertes,
     },
   }]);
 }
 
-/** Continuation à la FERMETURE de la cascade de fin de combat (`combatEndBoundary`) : re-dérive l'issue depuis l'état
- *  COURANT — un héros encore en action → victoire ; sinon → fuite ou défaite (`cloreSansHeros`). Les fenêtres de fin encore ouvertes (seuil de Corruption,
- *  renoncement, mutation) se résolvent après ce report, sur `party` (#4860). */
-export function finishCombatEnd(get: Get, set: SetFn): void {
+/** Reporte la bataille au monde (`finalizeBattle`) et en rend les pertes (`pertesDuCombat`). #5742 */
+function reporterLaBataille(get: Get, set: SetFn): PertesDuMembre[] {
+  const avant = avantLesPertes(herosPlaces(get()));
+  finalizeBattle(get, set);
+  return pertesDuCombat(avant, herosPlaces(get()), get().battle!.combatants, get().catalogue);
+}
+
+/** Clôt la bataille sur l'issue `issue`, sans cascade de fin ou à sa FERMETURE, qui la porte (`combatEndBoundary`). Les
+ *  fenêtres de fin encore ouvertes (seuil de Corruption, renoncement, mutation) se résolvent après ce report, sur `party`
+ *  (#4860). MyEdO/game#5215 */
+export function finishCombatEnd(get: Get, set: SetFn, issue: IssueDuGroupe): void {
   const battle = get().battle;
   if (!battle || battle.over) return;
-  const heroesAlive = !campEnFuite(get(), battle, get().catalogue) && battle.combatants.some((c) => tientSonCamp(get(), c, 'groupe', get().catalogue));
-  if (heroesAlive) { finishVictory(get, set); return; }
-  cloreSansHeros(get, set);
+  if (issue === 'victoire') return finishVictory(get, set);
+  poserLIssueDuCombat(get, set, issue, reporterLaBataille(get, set));
 }
 
 /** Clôt SANS ISSUE la bataille que le groupe quitte (`quitterLaScene`) : sa fin de rencontre, sans borne ni écran
@@ -11388,7 +11339,7 @@ export function openRoundEndCascade(get: Get, set: SetFn): void {
   // Séquence d'accueil : celle en vol, quel que soit son `purpose` (doctrine de `revealPurpose`), jamais parquée.
   if (steps.length) openSequence(get, set, { title: tr('step.finDeRound'), icon: 'temps/heure', purpose: revealPurpose('combat', false)(get()), steps, borne: 'roundBoundary' });
   // Une révélation d'entretien du franchissement a pu l'ouvrir seule : sa fermeture ouvre le Round (#2916).
-  bornerLaSequenceOuverte(get, set, 'roundBoundary');
+  bornerLaSequenceOuverte(get, set, { roundBoundary: true });
 }
 
 /**
@@ -11448,6 +11399,7 @@ function describeAiAction(a: EnemyAction): string {
     case 'franchir': return `franchir→${a.thenTargetId}@${a.vers.x},${a.vers.y}`;
     case 'rechargement': return 'rechargement';
     case 'liberation': return `liberation ${a.state}`;
+    case 'ramassage': return `ramassage ${a.entityId}`;
     case 'depenseDeRessource': return `depenseDeRessource ${a.resource}→${a.id}`;
     case 'empoignade': return `empoignade ${a.resolution}→${a.targetId}`;
     case 'servirLePoste': return `servirLePoste ${a.hullId}/${a.posteUid}`;
@@ -11926,6 +11878,14 @@ function deciderLeTour(get: Get, set: SetFn, enemy: Combatant): void {
       armerLaSuite(get, set, enemy, { kind: 'poursuivre' }, beatHold(get, 'afterMove'));
       return;
     }
+    case 'ramassage': {
+      // L'objet du scénario à portée, par le geste du joueur : il prend l'Action. MyEdO/game#5215
+      const avant = etatDuGeste(get, enemy);
+      jouerSousLePiloteIA(get, enemy, (a) => a.ramasserLObjet(action.entityId, action.key));
+      if (rienNaBouge(get, enemy, avant)) return advanceTurn(get, set);
+      armerLaSuite(get, set, enemy, { kind: 'poursuivre' }, beatHold(get, 'afterMove'));
+      return;
+    }
     case 'empoignade': {
       // L'Action d'un Empoigné : le Test opposé de Force, au geste du joueur (`empoignerParLeGeste`). LDB 14 l.161
       const foe = targetOf(action.targetId);
@@ -11948,7 +11908,7 @@ function deciderLeTour(get: Get, set: SetFn, enemy: Combatant): void {
       // Vol sont ceux du joueur.
       const cible = inBattleId(battle, mv.thenTargetId);
       const refusees = tourEnCoursDe(battle, enemy.id)?.ciblesRefusees ?? [];
-      if (approche.allure !== 'course' && approche.auContact && !action.fuite && cible && !refusees.includes(cible.id) && !refusDeCharge(scene, battle, enemy, get().catalogue)) {
+      if (approche.allure !== 'course' && approche.auContact && !action.fuite && !mv.versLeBut && cible && !refusees.includes(cible.id) && !refusDeCharge(scene, battle, enemy, get().catalogue)) {
         armerLaSuite(get, set, enemy, { kind: 'frappe', cibleId: cible.id, charge: true }, TEMPO.aimTelegraph);
         return;
       }

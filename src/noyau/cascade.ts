@@ -1116,7 +1116,7 @@ let fenetreInsertion: { apres: string; inseres: CascadeStep[]; retires: string[]
 /**
  * Ce qu'un fragment APPENDU apporte à la séquence OUTRE ses étapes (doctrine du slot) : ses bornes de
  * dénouement. SOURCE UNIQUE des règles de fusion : les bornes booléennes
- * s'ADDITIONNENT (`||`), le `restNights` déjà en place l'emporte (`??`), les suites de séquence
+ * s'ADDITIONNENT (`||`), l'issue du combat et le `restNights` déjà en place l'emportent (`??`), les suites de séquence
  * (`apresSequence`) se CONCATÈNENT, celle en place d'abord.
  */
 type BornesDuFragment = Pick<PendingCascade, 'travelHalt' | 'turnBoundary' | 'mortaliteDuRound' | 'ouvertureDuCombat' | 'roundBoundary' | 'combatEndBoundary' | 'restNights' | 'apresSequence'>;
@@ -1127,7 +1127,7 @@ function fusionnerLesBornes(cur: BornesDuFragment, f: Partial<BornesDuFragment>)
   const mortaliteDuRound = cur.mortaliteDuRound ?? f.mortaliteDuRound;
   const ouvertureDuCombat = cur.ouvertureDuCombat ?? f.ouvertureDuCombat;
   const roundBoundary = cur.roundBoundary || f.roundBoundary;
-  const combatEndBoundary = cur.combatEndBoundary || f.combatEndBoundary;
+  const combatEndBoundary = cur.combatEndBoundary ?? f.combatEndBoundary;
   const restNights = cur.restNights ?? f.restNights;
   const apresSequence = [...(cur.apresSequence ?? []), ...(f.apresSequence ?? [])];
   return {
@@ -1165,15 +1165,15 @@ export function confierLaHalte(get: Get, set: Set): boolean {
     fenetreInsertion.bornes = fusionnerLesBornes(fenetreInsertion.bornes ?? {}, { travelHalt: true });
     return true;
   }
-  return bornerLaSequenceOuverte(get, set, 'travelHalt');
+  return bornerLaSequenceOuverte(get, set, { travelHalt: true });
 }
 
 /** La BORNE de dénouement porte sur la séquence RÉELLEMENT ouverte, quels que soient son `purpose` et le site
  *  qui l'a ouverte (`startCascade` renonce sur `steps` vide, une révélation a pu l'ouvrir seule). Rend `false` quand
  *  aucune séquence n'est ouverte. */
-export function bornerLaSequenceOuverte(get: Get, set: Set, borne: 'combatEndBoundary' | 'roundBoundary' | 'travelHalt'): boolean {
+export function bornerLaSequenceOuverte(get: Get, set: Set, borne: Pick<BornesDuFragment, 'combatEndBoundary' | 'roundBoundary' | 'travelHalt'>): boolean {
   const ouverte = get().pendingCascade;
-  if (ouverte && !ouverte[borne]) set({ pendingCascade: { ...ouverte, [borne]: true } });
+  if (ouverte) set({ pendingCascade: { ...ouverte, ...fusionnerLesBornes(ouverte, borne) } });
   return !!ouverte;
 }
 

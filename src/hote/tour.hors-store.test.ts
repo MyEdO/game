@@ -42,7 +42,8 @@ import { BETE_DE_FIXTURE, LIVRE_DE_LA_BETE } from '../noyau/betesDeFixture.testk
 import { initialNet } from '../noyau/etat';
 import { preferenceDef } from '../noyau/preferences';
 import { t } from '../i18n';
-import { partieDeLaRencontre, rapportDeLaRencontre, type RapportDeRencontre } from '../noyau/tourDeCampagne';
+import { partieDeLaRencontre, rapportDeLaRencontre, type RapportDeRencontre, type ReglageDuTour } from '../noyau/tourDeCampagne';
+import { sceneAuteurDuRegistre } from '../noyau';
 import type { GameOp } from '../engine/ops';
 import { toBrass } from '../engine/money';
 import { flowFromEffects } from '../noyau/monde/flow';
@@ -560,6 +561,67 @@ describe('la rencontre du groupe, jouée par l’hôte (MyEdO/game#5221, plan du
     } finally {
       o.partie.fermer();
     }
+  });
+});
+
+describe('le scénario d’une rencontre, à l’ouverture de sa partie dérivée (MyEdO/game#5215)', () => {
+  const PERCEE: NonNullable<ReglageDuTour['scenarios']>[number] = {
+    id: 'percee', label: 'Percée de fixture', annonce: { attaque: 'Vous passez.', defense: 'Vous barrez.' }, situations: ['tenu', 'libre'], poids: 1, fin: { genre: 'bords', pour: 'attaquant', nombre: 2 },
+  };
+  /** La première rencontre du monde du tour, ouverte sous les scénarios `scenarios` : `voir` lit sa partie dérivée ;
+   *  `revenu`, le monde une fois la partie dérivée fermée. */
+  const ouverte = (scenarios: ReglageDuTour['scenarios'], voir: (derivee: PartieOuverte) => void, revenu: (scene: string) => void = () => {}) => {
+    const jeu: JeuOuvert<Livre> = { ...JEU, reglageDuTour: { ...REGLAGE, ...(scenarios ? { scenarios } : {}) } };
+    const { o } = partieDuTour(ENTREES.graine, jeu);
+    try {
+      jouerLeTourDeCampagne(o, jeu);
+      o.partie.envoyer({ type: 'resoudreLeTour', args: [] });
+      const derivee = ouvrirLaRencontre(o, jeu);
+      const plateau = derivee.partie.etat().scene!.id;
+      try { voir(derivee); } finally { derivee.partie.fermer(); }
+      o.partie.envoyer({ type: 'ouvrirLeLieu', args: [] });
+      revenu(plateau);
+    } finally {
+      o.partie.fermer();
+    }
+  };
+
+  it('le plateau porte l’objectif du scénario et son annonce, la scène du lieu reste celle de l’auteur', () => {
+    ouverte([PERCEE], (derivee) => {
+      const { battle, scene } = derivee.partie.etat();
+      const { victoryCondition: vc } = battle!;
+      if (vc?.type !== 'reachZone') throw new Error('la percée pose une arrivée');
+      expect(vc.arrivees.map((a) => a.nombre)).toEqual([2]);
+      expect(scene!.startMessage?.texte).toBe(`Percée de fixture. ${vc.arrivees[0].camp === 'groupe' ? 'Vous passez.' : 'Vous barrez.'}`);
+      const { issue, bilan, pas } = jouerLeCombat(derivee, [derivee.lancement]);
+      expect(issue).not.toBe('impasse');
+      expect(bilan, 'ce qui a fini la bataille').not.toEqual([]);
+      expect(pas[0]['combat.tour'].map((l) => l.id), 'l’état de l’objectif sous le round').toContain('objectif');
+      expect(pas[0].terrain.buts.map((b) => b.camp), 'l’arrivée au sol').toEqual([vc.arrivees[0].camp]);
+    }, (id) => {
+      const auteur = sceneAuteurDuRegistre(id)!;
+      expect([auteur.startMessage, auteur.encounters[0].victoryCondition], 'la scène de l’auteur').toEqual([undefined, undefined]);
+    });
+  });
+
+  it('la réserve de l’attaque surprise reste hors du plateau au Round 1, entre au Round 2, et le camp du groupe s’y dit', () => {
+    ouverte([{ id: 'surprise', label: 'Surprise de fixture', annonce: { attaque: 'Vous frappez.', defense: 'Vous tenez.' }, situations: ['tenu', 'libre'], poids: 1, reserve: { auRound: 2 } }], (derivee) => {
+      const { scenario, combatants, bandes } = derivee.partie.etat().battle!;
+      const { camp, compagnies: [{ membres }] } = scenario!.reserve!;
+      expect([membres.length, combatants.length, bandes![camp === 'groupe' ? 'groupe' : 'hostile']!.effectif.length]).toEqual([2, 8, 5]);
+      expect(combatants.some((c) => membres.includes(c.id))).toBe(false);
+      const { issue, pas } = jouerLeCombat(derivee, [derivee.lancement]);
+      expect(issue).not.toBe('impasse');
+      const nomme = (texte: string) => pas.some((p) => p['combat.tour'].some((l) => l.id === 'objectif' && l.texte.startsWith(texte)));
+      expect(nomme('Surprise de fixture. ')).toBe(true);
+    });
+  });
+
+  it('sans scénario au réglage, le plateau est la scène de l’auteur', () => {
+    ouverte(undefined, (derivee) => {
+      const { battle, scene } = derivee.partie.etat();
+      expect([battle!.victoryCondition, scene!.startMessage]).toEqual([undefined, undefined]);
+    });
   });
 });
 

@@ -11,8 +11,8 @@
  */
 import {
   humanizeRefus,
-  desFixes, gesteDeResoudreLeTour, membresDebout, ouDeLaRencontre, partieDeLaRencontre, plateauDeLaRencontre, rapportDeLaRencontre, refusDeLaRencontreDistante,
-  rencontreAuxDesDuMonde, sceneAuteurDuRegistre, snapshotSave,
+  desFixes, gesteDeResoudreLeTour, membresDebout, ouDeLaRencontre, partieDeLaRencontre, plateauDeLaRencontre, poseDuScenario, rapportDeLaRencontre, refusDeLaRencontreDistante,
+  rencontreAuxDesDuMonde, sceneAuteurDuRegistre, sceneDuScenario, scenarioDeLaRencontre, snapshotSave,
   type AdversaireDuCombat, type EntreeDuJournal, type Jeu, type OuDeLaRencontre, type RapportDeRencontre, type RencontreDuTour, type ResultatDeLAppel,
 } from '../noyau/index';
 import { jouerLeCombat, type IssueDuCombat } from './combat';
@@ -52,11 +52,11 @@ function jouerJusquAuRepos(o: PartieAuGroupe, recus: readonly ResultatDeLAppel[]
 const engagees = (s: Jeu, camp: readonly string[]): AdversaireDuCombat[] =>
   camp.map((compagnie) => ({ compagnie, membres: membresDebout(s, compagnie).map((h) => h.id) }));
 
-/** Ouvre dans sa partie dérivée (`partieDeLaRencontre`) la première affaire en attente du monde `o`, du jeu `jeu`, et
+/** Ouvre dans sa partie dérivée (`partieDeLaRencontre`) la première affaire qui attend au monde `o`, du jeu `jeu`, et
  *  l'y fait entrer sur son plateau (`plateauDeLaRencontre`) : une rencontre, ses camps engagés de tous leurs membres debout
- *  (`engagees`) ; une visite, à la scène de son lieu, sans combat (MyEdO/game#7015) : la partie dérivée, branchée, et le
- *  résultat de cette entrée (`PartieOuverte.lancement`). Elle porte le
- *  réseau du monde, sièges et compagnies attribuées compris, et se joue en `auto` aux dés du monde quand
+ *  (`engagees`), son plateau au scénario tiré (`scenarioDeLaRencontre`, `sceneDuScenario`, `poseDuScenario`, MyEdO/game#5215) ;
+ *  une visite, à la scène de son lieu, sans combat (MyEdO/game#7015) : la partie dérivée, branchée, et le résultat de cette
+ *  entrée (`PartieOuverte.lancement`). Elle porte le réseau du monde, sièges et compagnies attribuées compris, et se joue en `auto` aux dés du monde quand
  *  `rencontreAuxDesDuMonde`, sinon à la cadence de la table. Lève une erreur de règle quand la rencontre attend un siège
  *  distant (`refusDeLaRencontreDistante`). MyEdO/game#5221, plan du lot B § « Hôte du tour », § « Siège distant (G6) » */
 export function ouvrirLaRencontre(o: PartieAuGroupe, jeu: JeuOuvert<Livre>): PartieOuverte {
@@ -72,9 +72,10 @@ export function ouvrirLaRencontre(o: PartieAuGroupe, jeu: JeuOuvert<Livre>): Par
     const plateau = plateauDeLaRencontre(s, rencontre);
     const scene = sceneAuteurDuRegistre(plateau.scene);
     valider(scene, `aucune scène ${plateau.scene}`);
+    const tire = 'visite' in rencontre ? null : scenarioDeLaRencontre(s, rencontre, scene!);
     const lancement = derivee.partie.entrer('visite' in rencontre ? { scene: scene! } : {
-      scene: scene!,
-      combat: { rencontre: garanti(plateau.rencontre, plateau.scene, 'rencontre du plateau'), camps: { groupe: engagees(s, rencontre.camps[0]), adverses: engagees(s, rencontre.camps[1]) } },
+      scene: tire ? sceneDuScenario(scene!, plateau.rencontre!, tire) : scene!,
+      combat: { rencontre: garanti(plateau.rencontre, plateau.scene, 'rencontre du plateau'), camps: { groupe: engagees(s, rencontre.camps[0]), adverses: engagees(s, rencontre.camps[1]) }, ...(tire ? { scenario: poseDuScenario(tire) } : {}) },
     });
     return { ...derivee, lancement };
   } catch (erreur) {

@@ -53,6 +53,34 @@ describe('le plateau des pions d’une salle murée (#5200)', () => {
 /** Un hors-carte sans sol, pour qui ne regarde que les cases. */
 const SANS_SOL: TerrainEnVue['horsCarte'] = { sol: null, fonduCases: 6, penombre: '#0f1013' };
 
+describe('les buts au sol de l’objectif (MyEdO/game#5215)', () => {
+  it('le nom s’écrit hors des décors du lieu, au plus haut de l’écran ; sans case libre, au plus haut', () => {
+    const y = (decors: TerrainEnVue['decors']) => {
+      const el = document.createElement('div');
+      el.innerHTML = dessinerLePlateau(terrainDeTest({ w: 1, h: 8, metresParCase: 2, palier: 1, zoneJouable: { x: 0, y: 0, w: 1, h: 8 }, aretes: [], motifs: {}, decors, lueurs: [], horsCarte: SANS_SOL, buts: [{ cases: [[0, 0, 0], [0, 7, 0]], camp: null, nom: 'Puits' }], cases: Array.from({ length: 8 }, () => ({ terrain: 'sol', teintes: ['#888', '#777'] as [string, string], bati: false, hauteurM: 0, vue: 2 as const })) })).svg;
+      return Number(el.querySelector('.nom-du-but')!.getAttribute('y'));
+    };
+    const decor = (cy: number) => ({ id: `d${cy}`, pos: [0, cy], piedM: 0, faces: null, navire: null, dessin: { svg: '<svg viewBox="-40 -60 80 70"></svg>', miroir: false, ancre: [0, cy] } }) as unknown as TerrainEnVue['decors'][number];
+    expect(y([decor(0)]), 'la case du haut couverte').toBeGreaterThan(y([]));
+    expect(y([decor(0), decor(7)]), 'les deux couvertes').toBe(y([]));
+  });
+
+  it('chaque case du but à la teinte de son camp, son contour sans trait entre ses cases, son nom échappé une fois ; rien sans but', () => {
+    const dessine = (buts: TerrainEnVue['buts']) => {
+      const el = document.createElement('div');
+      el.innerHTML = dessinerLePlateau(terrainDeTest({ w: 4, h: 1, metresParCase: 2, palier: 1, zoneJouable: { x: 0, y: 0, w: 4, h: 1 }, aretes: [], motifs: {}, decors: [], lueurs: [], horsCarte: SANS_SOL, buts, cases: Array.from({ length: 4 }, (_, x) => ({ terrain: 'sol', teintes: ['#888', '#777'] as [string, string], bati: false, hauteurM: x === 1 ? 1 : 0, vue: 2 as const })) })).svg;
+      return el;
+    };
+    const el = dessine([{ cases: [[0, 0, 0], [1, 0, 0]], camp: 'groupe', nom: 'Le <puits>' }, { cases: [[3, 0, 0]], camp: null, nom: null }]);
+    const marques = [...el.querySelectorAll<SVGElement>('.but')];
+    expect(marques.map((m) => [m.dataset.cle, m.dataset.camp]).sort()).toEqual([['0,0', 'groupe'], ['1,0', 'groupe'], ['3,0', '']]);
+    const cotes = (cle: string) => marques.find((m) => m.dataset.cle === cle)!.lastElementChild!.getAttribute('d')!.split('M').length - 1;
+    expect([cotes('0,0'), cotes('1,0'), cotes('3,0')]).toEqual([3, 3, 4]);
+    expect([...el.querySelectorAll('.nom-du-but')].map((n) => n.textContent)).toEqual(['Le <puits>']);
+    expect(dessine([]).querySelector('.but, .nom-du-but')).toBeNull();
+  });
+});
+
 describe('le sol du plateau (#6426)', () => {
   /** Une rangée de vingt cases d'un même terrain, bâti ou non, de tons `teintes`. */
   const sol = (teintes: [string, string], bati: boolean) => {

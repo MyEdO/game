@@ -172,6 +172,7 @@ import type { Applique } from '../engine/faits';
 import { entreeDe, entreeOfferteDe, regleActive, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { sceneAuteurDuRegistre } from './monde/registreDesScenes';
 import type { Scene } from './monde/scene';
+import type { ScenarioDeBataille } from './scenariosDeBataille';
 import type { Ambition } from '../data/schemas/defs-scenes/narratif';
 
 /** L'ordre d'une compagnie pour un tour : tenir son lieu, occupée par une offre qui prend le tour (`occupee`) ou libre d'en recevoir un autre, y travailler (`seMettreAuTravail`), guetter de ce lieu les voyageurs de la route `route` (`embuscadesDuTour`, DSLF 099 l.7), ou voyager par la route
@@ -238,7 +239,9 @@ export interface ReponseAuGrief { profil: IdDeProfil; label: string }
  *  jours ou en semaines du calendrier, au bout duquel une compagnie de l'IA qui ne tient rien sort de l'état
  *  (`dissoudreLesCompagnies`) ; absent, aucune n'en sort. MyEdO/game#7022. `fouille` : `apresVictoire`, le site d'un lieu ne
  *  se fouille que par le vainqueur d'une bataille à ce lieu, chaque bataille y ouvrant une fouille neuve
- *  (`ouvrirLaFouille`) ; absent, il se fouille en tout temps. MyEdO/game#5274 */
+ *  (`ouvrirLaFouille`) ; absent, il se fouille en tout temps. MyEdO/game#5274. `scenarios` : les scénarios de bataille du
+ *  jeu, tirés à chaque rencontre `jouees` (`scenarioDeLaRencontre`) et ignorés aux rencontres `resumees`, qui se jugent
+ *  sans plateau ; absent, chaque rencontre garde l'objectif de sa scène. MyEdO/game#5215 */
 export interface ReglageDuTour {
   duree: number | { semaines: number };
   rencontre: string;
@@ -248,6 +251,7 @@ export interface ReglageDuTour {
   victoire?: readonly { rapport: number; px: TermeDeBareme }[];
   oubli?: DureeEnJours;
   fouille?: 'apresVictoire';
+  scenarios?: readonly ScenarioDeBataille[];
 }
 
 /** Les levées du réglage `r`, faction par faction, dans leur ordre de déclaration. */
@@ -280,7 +284,7 @@ export const premierTour = (debut: number, graineDeLaPartie: number): TourDeCamp
  *  (MyEdO/game#5959), une réponse d'une activité absente du catalogue ou sans poursuite, ou d'un profil que le jeu ne
  *  déclare pas (MyEdO/game#6501), un délai d'oubli non entier ou nul (MyEdO/game#7022), des paliers de victoire dont le
  *  premier rapport n'est pas 0, qui ne croissent pas ou dont le terme de barème est refusé (`refusDuTermeDeBareme`,
- *  MyEdO/game#7430) ; `null` s'il est admis. Jugé à l'ouverture d'une partie
+ *  MyEdO/game#7430), un scénario de poids non entier ou nul (MyEdO/game#5215) ; `null` s'il est admis. Jugé à l'ouverture d'une partie
  *  (`ouvrirAuGroupe`, son registre des scènes) et au lancement d'un projet (`chargerLeProjet`, ses scènes). */
 export function refusDuReglageDuTour(r: ReglageDuTour, s: Pick<Jeu, 'worldMap' | 'profilsDeCompagnie'> & { readonly catalogue?: Catalogue }, sceneDe: (id: string) => Scene | undefined): RaisonDuRefus | null {
   const entier = (n: number) => Number.isInteger(n) && n > 0;
@@ -303,6 +307,8 @@ export function refusDuReglageDuTour(r: ReglageDuTour, s: Pick<Jeu, 'worldMap' |
     const refus = r.victoire.map((p) => refusDuTermeDeBareme(p.px)).find((x) => x !== null);
     if (refus) return refus;
   }
+  const horsPoids = r.scenarios?.find(({ poids }) => !entier(poids));
+  if (horsPoids) return { motif: 'scenarioPoidsNonEntier', scenario: horsPoids.id, poids: horsPoids.poids };
   for (const [activite, { profil }] of reponsesDu(r)) {
     if (!entreeDe('activities', activite, catalogueDu(s))?.poursuite) return { motif: 'reponseActiviteInconnue', activite };
     if (!Object.keys(s.profilsDeCompagnie).includes(profil)) return { motif: 'reponseProfilInconnu', activite, profil };
@@ -1968,6 +1974,11 @@ export function plateauDeLaRencontre(s: Jeu, r: RencontreDuTour): { scene: strin
   return { scene: combat.scene.id, rencontre: combat.encounter };
 }
 
+/** Ce qui distingue la rencontre `r` aux tirages d'un tour (`partieDeLaRencontre`, `scenarioDeLaRencontre`) : son lieu, ou sa route et sa
+ *  minute. PUR. */
+export const clesDeLaRencontre = (r: Extract<RencontreDuTour, { camps: unknown }>): (string | number)[] =>
+  ('lieu' in r ? [cleDuNoeud(r.lieu)] : ['en-chemin', r.route, r.minute]);
+
 /** La partie dérivée de la première affaire en attente de la sauvegarde du monde `monde` : sans scène ni journal, ses
  *  seules compagnies de l'affaire et la compagnie du groupe ; pour une rencontre, celle-ci entière avec le groupe engagé
  *  (`party`) quand elle est d'un camp, sinon vide, sans `party` et hors carte (MyEdO/game#5221, plan du lot B
@@ -1991,8 +2002,7 @@ export function partieDeLaRencontre(monde: SaveGame): SaveGame {
   const party = visite !== undefined ? effectif.filter((h) => !h.dead) : groupeEngage ? data.party : [];
   const membres = membresDe({ party, compagnies, compagnieDuGroupe }, [...ids]);
   const deLaRencontre = <T>(par: Partial<Record<IdDeCompagnie, T>>) => Object.fromEntries(Object.entries(par).filter(([id]) => ids.has(id)));
-  const flux = visite !== undefined ? fluxDerive(tour.graine, tour.numero, 'visite', visite)
-    : 'lieu' in rencontre ? fluxDerive(tour.graine, tour.numero, cleDuNoeud(rencontre.lieu)) : fluxDerive(tour.graine, tour.numero, 'en-chemin', rencontre.route, rencontre.minute);
+  const flux = fluxDerive(tour.graine, tour.numero, ...('visite' in rencontre ? ['visite', rencontre.visite] : clesDeLaRencontre(rencontre)));
   return {
     ...monde,
     sceneLabel: nomDuLieuDe(data, rencontre),

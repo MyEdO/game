@@ -36,7 +36,7 @@ import type { ActorAim, JournalDeCombat } from './combatLog';
 import type { EntreeDuJournal, FaitDuTour } from '../engine/journal';
 import { campaignStart, dayIndex } from '../engine/clock';
 import { t } from '../i18n';
-import { ID_DE_LA_COMPAGNIE_DU_GROUPE } from './compagnies';
+import { ID_DE_LA_COMPAGNIE_DU_GROUPE, type AdversaireDuCombat } from './compagnies';
 import type { Possession } from '../engine/possession';
 import type { MerchantState, MerchantStocks } from './merchantFlow';
 import type { ModificateurDuMarcheDIntermede } from './opsDIntermede';
@@ -45,6 +45,7 @@ import type { PendingShoreLeave } from './seaVoyageFlow';
 import type * as tavernFlow from './tavernFlow';
 import type {
   PendingVictory,
+  PertesDuMembre,
   PendingLoot,
   PendingTest,
   PendingAttack,
@@ -76,6 +77,7 @@ import type { MedicState } from './acteDeSoin';
 import type { PendingRest } from './restFlow';
 import type { PendingCouncil, PosteDuBord } from './shipCrew';
 import type { Scene, VictoryCondition } from './monde/scene';
+import type { RaisonDeLIssue } from './objectifDeBataille';
 import type { DialogueTurn } from './monde/dialogueHistory';
 import type { Pt } from './monde/path';
 import type { HostJet } from './slotsDeJet';
@@ -189,6 +191,29 @@ export interface Amarrage {
   reunies: boolean;
 }
 
+/** La réserve d'un camp, hors du plateau : ses compagnies et les membres qu'elles y tiennent, le Round à partir duquel
+ *  elle entre, son départ, celui de son camp, et le point que vise sa formation. MyEdO/game#5215 */
+export interface ReserveDeScenario {
+  camp: import('./objectifDeBataille').CampDeLaRencontre;
+  compagnies: AdversaireDuCombat[];
+  auRound: number;
+  depart: Pt;
+  cible: Pt;
+}
+
+/** Le scénario de la bataille (`PoseDuScenario`) : son nom et la phrase du rôle du groupe ; ses objets, par uid, portés ou
+ *  au sol ; l'Influence à laquelle ils exposent leur porteur, et ceux qu'elle a déjà touchés ; ses objets cachés, chacun
+ *  avec son lieu, et les lieux qui restent à fouiller ; la réserve qui n'est pas entrée. MyEdO/game#5215 */
+export interface ScenarioEnBataille {
+  label: string;
+  consigne: string;
+  objets: string[];
+  exposition?: import('../engine/corruption').ExposureLevel;
+  exposes: string[];
+  cache?: { lots: { lieu: string; lot: ItemInstance[] }[]; aFouiller: string[] };
+  reserve?: ReserveDeScenario;
+}
+
 export interface BattleState {
   combatants: import('./monde/coqueDeCampagne').CombattantDeRencontreOuTrajet[];
   order: string[];
@@ -250,9 +275,15 @@ export interface BattleState {
   stances?: Record<string, ShootingStance>;
   log: JournalDeCombat;
   over: null | IssueDuGroupe;
+  /** Les pertes du combat reporté, par membre touché, dans l'ordre de `herosPlaces` (`pertesDuCombat`). #5742 */
+  pertes?: PertesDuMembre[];
+  /** Ce qui finit la bataille à but au sol (`issueDeLObjectif`), posé avec son issue décidée (`checkBattleOver`). MyEdO/game#5215 */
+  raison?: RaisonDeLIssue;
   onVictory?: Flow;
   /** Objectif de victoire authorable (#197). Absent = `allEnemiesDead` (défaut historique, `checkBattleOver`). */
   victoryCondition?: VictoryCondition;
+  /** Le scénario de la bataille (`noyau/objetsDuScenario.ts`), quand une rencontre du tour l'a tiré. MyEdO/game#5215 */
+  scenario?: ScenarioEnBataille;
   /** Restriction d'armes à distance de la rencontre (#471, `EncounterDef.banRanged`) — copiée au
    *  démarrage du combat, lue par `resolveAttack`/`firedAttackBlock`. Absent/false = autorisées. */
   banRanged?: boolean;
