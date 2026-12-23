@@ -110,9 +110,8 @@ describe('gabarits de créature à l’atelier', () => {
     choisir(racine, 'choixDuGabarit', 'avec', { rang: rang(requerante.id) });
     const gardesAvant = gardes();
     choisir(racine, 'choixDuGabarit', 'sans', { rang: rang(premiere.id) });
-    presser(racine, 'garder');
-    expect(gardes(), 'l’entité en faute n’est pas gardée').toEqual(gardesAvant);
-    expect(racine.textContent).toContain('n’est pas gardé : ');
+    expect(gardes(), 'l’entité en faute n’est pas enregistrée').toEqual(gardesAvant);
+    expect(racine.textContent).toContain('Réglage non enregistré : ');
   });
 
   it('une option de monture ne s’offre qu’aux créatures de base qu’elle admet (TT 03 l.537-565)', () => {

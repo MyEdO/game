@@ -134,7 +134,7 @@ describe('le réglage `domaine` de la Focalisation (LDB 46 l.130 ; HEPG 35 l.29)
   });
 });
 
-describe('un objet lié à un Vent se vend et se commande par Vent (VDM 12 l.23, l.48)', () => {
+describe('un objet lié à un Domaine se vend et se commande par Domaine (VDM 12 l.23, l.48)', () => {
   it('une clé par Vent, jamais l’objet nu', () => {
     const cat = g().catalogue;
     const cles = clesDeLObjet(entreeDe('trappings', ROBE.id, cat)!, cat);

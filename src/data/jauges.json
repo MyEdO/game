@@ -1174,7 +1174,20 @@
         "max": -1,
         "id": "sombre",
         "label": "Yenlui (sombre)",
-        "desc": "You have become wicked or deviant by overexposure to the darkness of the Cytharai. This can be portrayed as a tendency towards sadistic, wanton, or sociopathic behaviour.",
+        "descRef": {
+          "book": "guide-des-hauts-elfes",
+          "ch": "16",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "yenlui-dark",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "954067aab995cadd"
+            }
+          ]
+        },
         "parAge": [
           {
             "min": null,
@@ -1310,7 +1323,20 @@
         "max": 0,
         "id": "equilibre",
         "label": "Yenlui (équilibré)",
-        "desc": "If an Elf behaves with moderation or balances the light and dark sides of their nature, there is no need to note Yenlui.",
+        "descRef": {
+          "book": "guide-des-hauts-elfes",
+          "ch": "16",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "tracking-yenlui",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "42c46621e7ba76de"
+            }
+          ]
+        },
         "source": {
           "book": "guide-des-hauts-elfes",
           "page": 46,
@@ -1322,7 +1348,20 @@
         "max": 1,
         "id": "clair",
         "label": "Yenlui (clair)",
-        "desc": "You risk becoming jaded or fatalistic by overexposure to the light of the Cadai. This can be portrayed as a tendency towards indecisive, aloof, or insensitive behaviour.",
+        "descRef": {
+          "book": "guide-des-hauts-elfes",
+          "ch": "16",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "yenlui-light",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "44ea86666513f5d3"
+            }
+          ]
+        },
         "parAge": [
           {
             "min": null,

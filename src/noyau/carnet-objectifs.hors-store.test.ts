@@ -51,7 +51,7 @@ const LIVRER: OffreDEtablissement = { id: 'livrer', label: 'Livrer', flow: { kin
 /** L'Ambition `vengeance` : l'étape `premier`, une bourse d'au moins 150 sous de cuivre, puis l'étape `second`, au
  *  drapeau `second`. */
 const VENGEANCE: Ambition = {
-  id: 'vengeance', titre: 'Venger les siens.', desc: 'Le récit.',
+  id: 'vengeance', titre: 'Venger les siens.', desc: 'Le récit.', sorte: { id: 'ambition-longue' },
   etapes: [
     { id: 'premier', desc: 'Réunir la prime.', quand: { kind: 'money', atLeast: { brass: 150 } } },
     { id: 'second', desc: 'Abattre le dernier.', quand: { kind: 'flag', expr: 'second' } },
@@ -90,7 +90,7 @@ const objectifs = (banc: Banc) => carnetEnVue(banc.getState()).objectifs;
 /** L'Ambition `vengeance` de `a1` au carnet, ses étapes `premier` et `second` franchies ou non. */
 const vengeance = (premier: boolean, second: boolean) => ({
   nature: 'ambition', ambition: { id: 'vengeance', nom: 'Venger les siens.' }, porteur: { id: 'a1', nom: expect.any(String) },
-  accomplie: premier && second, recompenses: { progres: { px: 50 }, accomplissement: { px: 250 }, auSolde: true },
+  accomplie: premier && second, recompenses: { progres: [{ px: 50 }], accomplissement: [{ px: 250 }] },
   etapes: [{ etape: { id: 'premier', nom: 'Réunir la prime.' }, franchie: premier }, { etape: { id: 'second', nom: 'Abattre le dernier.' }, franchie: second }],
 });
 
@@ -127,7 +127,6 @@ describe('le carnet rend les objectifs que porte le groupe', () => {
     relire(banc);
     expect(objectifs(banc)).toEqual([vengeance(true, false)]);
     applyEffects(banc.getState, banc.setState, [{ type: 'sessionEnd' }]);
-    banc.getState().fenetreValider('finDeSeance');
     expect(banc.getState().objectifsSoldes, 'la fin de séance consomme l’étape soldée').toEqual([]);
     expect(objectifs(banc)).toEqual([vengeance(true, false)]);
     applyEffects(banc.getState, banc.setState, [{ type: 'setFlag', flag: 'second' }]);

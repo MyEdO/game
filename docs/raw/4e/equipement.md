@@ -836,3 +836,120 @@ Si un Défaut ainsi reçu est déjà présent, c'est **–10** supplémentaire �
 
 **Implémente :** [État calculé](../implemente.generated.md#4eequipementpieces-d-artillerie-navale-mdg)
 
+## Parchemins, bâtons et baguettes — ADE II 04
+
+**Source :** ADE II 04 l.398-452. Les objets qu'un lanceur lit ou tient pour incanter.
+
+> « De nombreuses autres espèces ou cultures pourraient néanmoins produire un travail de qualité similaire. » — `ADE II 04 l.15`
+
+### Tableau des parchemins
+
+> « Le premier jet indique de quel Domaine provient le sort, tandis que le second détermine le Niveau d'Incantation maximum du sort. » — `ADE II 04 l.402`
+
+> « Si les NI d'un Domaine sont trop bas, prenez le sort avec le NI le plus bas. » — `ADE II 04 l.402`
+
+| d100 | Domaine | NI max |
+|---|---|---|
+| 01–03 | Magie Mineure | 0 |
+| 04–25 | Arcane | 1 |
+| 26–33 | Bête | 2 |
+| 34–41 | Mort | 3 |
+| 42–49 | Feu | 4 |
+| 50–57 | Cieux | 5 |
+| 58–65 | Métal | 5 |
+| 66–73 | Vie | 6 |
+| 74–81 | Lumière | 7 |
+| 82–89 | Ombres | 8 |
+| 90 | Magie naturelle | 9 |
+| 91–93 | Sorcellerie | 9 |
+| 94–96 | Démonologie | 10 |
+| 97–99 | Nécromancie | 11 |
+| 00 | Chaos (n'importe quel dieu du Chaos) | 12 |
+
+### Lire un parchemin
+
+> « Utiliser un parchemin qui produit un sort du Domaine de la Magie naturelle compte comme une source de Corruption mineure. Utiliser un parchemin qui produit un sort des Domaines de la Démonologie, Nécromancie, Sorcellerie ou Chaos compte comme une source de Corruption modérée. » — `ADE II 04 l.418`
+
+> « Pour lancer le sort, l'utilisateur doit brandir le parchemin et lire les mots de commande, puis réussir un Test de **Langue (Magick) Intermédiaire (+0)**. Si le parchemin est destiné à un non-sorcier, l'utilisateur doit réussir un Test de **Langue Difficile (–20)** dans la langue employée sur le parchemin. » — `ADE II 04 l.420`
+
+> « Effectuer ce Test est une Action. Si l'utilisateur réussit le Test, il lance le sort et le parchemin est détruit. S'il échoue, rien ne se passe et il peut réessayer lors des Rounds suivants. » — `ADE II 04 l.422`
+
+> « Lancer un sort à partir d'un parchemin peut entraîner des Incantations Imparfaites, mais les parchemins sont conçus dans des conditions contrôlées de telle sorte que les sorts contenus à l'intérieur agissent toujours comme s'ils étaient lancés avec des composants » — `ADE II 04 l.424`
+
+### Bâtons
+
+> « Si un lanceur de sorts utilise un bâton fait pour attirer un Vent de Magie, les sorts du Domaine correspondant ont leur NI réduit de 1 (jusqu'à un minimum de 0). Si le lanceur de sorts a été formé par un Collège de Magie, ce bénéfice s'applique également à tous les sorts d'Arcane qu'il lance. » — `ADE II 04 l.430`
+
+> « Ces artefacts puisent de façon égale dans tous les Vents de Magie pour renforcer ces Domaines moins connus. » — `ADE II 04 l.432`
+
+> « Si les Personnages trouvent un bâton, effectuez un lancer sur le *Tableau Domaines* de la section des parchemins (page 64) pour découvrir à quelle tradition magique il est associé (en relançant les résultats Magie Mineure ou Arcane). » — `ADE II 04 l.434`
+
+> « Lancer le dé sur le *Tableau Particularités et Malédictions* uniquement si le bâton possède une affinité avec l'un des Domaines suivants : Démonologie, Chaos, Magie naturelle, Nécromancie ou Sorcellerie. Ajoutez également +40 au résultat du lancer. » — `ADE II 04 l.436`
+
+> « Relancez le dé pour tout résultat indiquant que le bâton a été fabriqué par un maître des runes nain, car ces derniers n'ont pas le temps de façonner des artefacts aussi délicats. » — `ADE II 04 l.438`
+
+### Tableau des baguettes
+
+> « Pour bénéficier des pouvoirs d'une baguette, le sorcier doit la tenir dans sa main principale lorsqu'il effectue un Test d'**Incantation** ou de **Focalisation**. » — `ADE II 04 l.442`
+
+- **01–32** — « Baguette de jade : cette baguette augmente la portée des sorts. Doublez la portée des sorts lancés en tenant la baguette de jade. » — `ADE II 04 l.448`
+- **33–52** — « Baguette de jais : cette baguette est utilisée par les lanceurs de sorts pour augmenter la durée de leurs sorts. La durée d'un sort lancé avec une baguette de jais est doublée. » — `ADE II 04 l.449`
+- **53–74** — « Baguette tellurique : cette baguette aide à contrôler la dispersion des énergies magiques. Lorsqu'un lanceur de sorts l'utilise, il peut ignorer une Incantation Imparfaite Mineure lors d'un Test d'Incantation ou de Focalisation. La magie non maîtrisée est piégée dans la baguette et lentement évacuée dans la terre au cours des 24 prochaines heures. Pendant ce temps, la baguette ne peut pas être utilisée pour ignorer une autre Incantation Imparfaite Mineure. » — `ADE II 04 l.450`
+- **75–95** — « Baguette des vents : la baguette est fabriquée de façon à compenser les moments où le souffle des Vents de Magie est faible. Si un lanceur de sorts se trouve dans une situation où les Vents Tourbillonnants lui infligent des modificateurs négatifs (WFJDR, page 238), il peut ignorer ces modificateurs pendant 1d10 Rounds. Après ce délai, la baguette est déchargée. 24 heures sont nécessaires pour qu'elle régénère ses réserves d'énergie magique. » — `ADE II 04 l.451`
+- **96–00** — « Bâton interdit : cet artefact magique dangereux aide à focaliser les Vents de Magie en aspirant la vitalité du porteur. Si un lanceur de sorts tente de lancer un sort et échoue, il peut décider de perdre jusqu'à trois Blessures, en ajoutant +1 DR au Test d'Incantation pour chaque Blessure. Après avoir utilisé cette capacité, le Bâton interdit ne peut plus être utilisé pendant 24 heures. » — `ADE II 04 l.452`
+
+**Sources RAW :** `ADE II 04 l.3-16` (cadre), `ADE II 04 l.398-452` (parchemins l.398-424, bâtons l.426-438, baguettes l.440-452).
+
+**Voir aussi :** [`magie.md`](magie.md) (Sorts de Contact — bâton enchanté) · [`activites.md`](activites.md) § Identifier un artefact magique — ADE II 04 · [`corruption.md`](corruption.md)
+
+**Implémente :** [État calculé](../implemente.generated.md#4eequipementtableau-des-baguettes)
+
+## Anneaux, talismans et objets insolites — ADE II 04
+
+**Source :** ADE II 04 l.455-505. Trois tables d100 d'artefacts qui ne sont ni des armes, ni des armures, ni des parchemins ou des bâtons.
+
+> « De nombreux anneaux permettant à leur porteur de lancer un sort, sont souvent fabriqués pour les non-sorciers et lancent le sort avec +0 DR. » — `ADE II 04 l.459`
+
+> « Les objets insolites sont des artefacts magiques plus rares fabriqués dans un but qui peut ne pas sembler utile d'emblée aux aventuriers. » — `ADE II 04 l.490`
+
+### Tableau des anneaux
+
+- **01–37** — « Anneau de sort : un anneau de sort fonctionne de la même façon qu'un parchemin et permet à son porteur de lancer un seul sort. Contrairement à un parchemin, l'anneau ne se détruit pas une fois qu'il a lancé le sort, et le porteur n'a pas besoin de réussir un Test de Langue. Déterminez le sort contenu dans un anneau de sort avec la même méthode que pour un parchemin. Lorsque le porteur lance le sort, l'anneau ne peut plus être utilisé pendant 24 heures. Les anneaux de sort sont rares dans l'Empire, et sont tous immanquablement appelés « l'Anneau de Volans » (comme s'il n'y en avait qu'un), à la grande frustration des sorciers plus avisés, car les techniques nécessaires aux sorciers humains pour fabriquer ces artefacts ont été initialement enseignées sous la supervision de Volans. » — `ADE II 04 l.465`
+- **38–64** — « Anneau de coups : le porteur de cet anneau peut utiliser un pouvoir à la fois pendant un tour, puis doit patienter 24 heures avant de le réutiliser. Chaque pouvoir consiste à conférer le bénéfice de l'un des Talents suivants : coup puissant, Frappe assommante et Frappe blessante. » — `ADE II 04 l.466`
+- **65–81** — « Anneau rubis de ruine : l'Anneau rubis de ruine est un type d'anneau de sort pouvant être utilisé pour lancer le sort Grands feux d'U'Zhul (WFJDR, page 248) du Domaine du Feu. Contrairement aux anneaux de sort ordinaires, un Anneau rubis de ruine peut être utilisé trois fois au cours d'une période de 24 heures. » — `ADE II 04 l.467`
+- **82–00** — « Anneau de protection : ces anneaux sont enchantés pour protéger le porteur d'une Créature précise. Pour déterminer de quelle Créature il s'agit, effectuez un lancer sur le Tableau Créature aléatoire de la page 55. Les Blessures infligées au porteur par cette Créature sont divisées par deux. » — `ADE II 04 l.468`
+
+**Implémente :** [État calculé](../implemente.generated.md#4eequipementtableau-des-anneaux)
+
+### Tableau des talismans
+
+- **01–30** — « Pierre d'obsidienne : ces amulettes sont enchantées pour dissiper les magies hostiles qui ciblent le porteur. Si un sort hostile cible le porteur, lancez un d100 ; si le résultat est inférieur ou égal à 30, le sort échoue. Les tentatives de dissiper la magie hostile en portant cette amulette bénéficient d'un bonus de +3 DR. » — `ADE II 04 l.479`
+- **31–45** — « Pierre de l'aube : une pierre de l'aube est souvent fixée sur une pièce d'armure pour l'imprégner d'un niveau de protection supplémentaire. Si la pièce d'armure est endommagée, la pierre de l'aube se brise et permet d'ignorer les dégâts. » — `ADE II 04 l.480`
+- **46–58** — « Amulette d'opale : l'amulette d'opale contient un enchantement de guérison puissant. Retirez 1d10 Blessures de la première attaque subie par le porteur. L'amulette peut uniquement être utilisée une fois toutes les 24 heures. » — `ADE II 04 l.481`
+- **59–65** — « Graine de renaissance : ces amulettes ressemblent à de simples gravures sur bois, mais sont de puissants artefacts. Le porteur d'une Graine de renaissance compte comme ayant le Trait de créature Régénération (WFJDR, page 341). » — `ADE II 04 l.482`
+- **66–73** — « Amulette de cuivre trois-fois-béni : cette amulette réduit les Dégâts de toutes les attaques ciblant le porteur de -1. Le porteur d'une telle amulette reçoit également un bonus de +30 aux Tests de Résistance visant à éliminer l'État Empoisonné. L'amulette devient également verte en présence de poisons. » — `ADE II 04 l.483`
+- **74–82** — « Amulette d'argent vertueux : le porteur de cette amulette ne souffre pas des effets de la Peur et bénéficie d'un bonus de +2 DR aux Tests pour résister à la Terreur. » — `ADE II 04 l.484`
+- **83–00** — « Charme du voyageur : ces amulettes sont souvent fabriquées par des sorciers de village et sont très appréciées des nomades, marchands ambulants, soldats et vagabonds. Ceux qui les transportent peuvent ignorer le premier État Exténué qu'ils reçoivent chaque jour. » — `ADE II 04 l.485`
+
+**Implémente :** [État calculé](../implemente.generated.md#4eequipementtableau-des-talismans)
+
+### Tableau des objets insolites
+
+- **01–15** — « Chaise percée auto-nettoyante : ces pièces de poterie en céramique légères sont associées à la ville de Marienburg, où la communauté elfique les offre en cadeau à leurs voisins humains. Un Personnage qui utilise régulièrement un tel dispositif obtient un bonus de +10 aux Tests de Résistance visant à éviter d'attraper une maladie. » — `ADE II 04 l.494`
+- **16–22** — « Arme illusoire : occasionnellement fabriquées pour les roublards ou les comédiens, ces armes ressemblent à des vraies, mais n'infligent aucun dégât. Les armes illusoires sont généralement des dagues, mais il en existe de plus grandes, ainsi que des carquois de flèches illusoires. » — `ADE II 04 l.495`
+- **23–27** — « Luth à accordage automatique : les puristes musicaux ont beau pinailler, un ménestrel en possession d'un de ces luths peut se concentrer sur sa performance sans s'inquiéter de jouer faux. Un musicien équipé d'un luth à accordage automatique bénéficie d'un bonus de +10 aux Test de Musicien (Luth). » — `ADE II 04 l.496`
+- **28–33** — « Sable de projection : cette substance fine, mais abrasive, aurait été fabriquée en Ind. Elle est vendue dans de petites pochettes contenant suffisamment de sable pour quatre utilisations. Ce sable peut être jeté de la même façon qu'une fléchette. Il n'inflige pas de dégât, mais si la cible est touchée à la tête, elle subit un État Aveuglé. » — `ADE II 04 l.497`
+- **34–42** — « Décret du cinquième domaine : lorsque ce petit parchemin est présenté à quelqu'un avec une explication le décrivant, qu'il s'agisse d'une licence, d'une charte ou d'une lettre de recommandation, l'interlocuteur doit effectuer un Test de Perception Très Difficile (–30). En cas d'échec, le parchemin semble correspondre exactement à la description de son propriétaire. » — `ADE II 04 l.498`
+- **43–48** — « Briquet de Dazh : on raconte que ces petits morceaux de silex ont été bénis par un dieu du feu kislévite. Lorsque cet objet est mis en contact avec une matière inflammable, celle-ci s'enflamme automatiquement. » — `ADE II 04 l.499`
+- **49–50** — « Pierre hurlante : la pierre hurlante est un artefact peu commun, même parmi les autres objets insolites, et a l'apparence d'un petit crâne taillé dans du granite blanc poli. Lorsqu'une créature vivante de Taille Petite ou plus grande entre dans le champ de vision de la pierre, celle-ci se met à hurler. Les cris prennent fin lorsque le crâne ne peut plus voir la créature vivante, par exemple si celle-ci sort de son champ de vision ou si les yeux du crâne sont couverts. Si quelqu'un tente de se faufiler sans se faire remarquer par le crâne, traitez ce dernier comme s'il avait une Perception de 75. » — `ADE II 04 l.500`
+- **51–64** — « Bottes d'anti-pistage : ces bottes ne laissent aucune trace, ce qui rend la traque d'un Personnage qui les porte particulièrement difficile. Tous les Tests de Pistage effectués contre le Personnage subissent une pénalité de –20. » — `ADE II 04 l.501`
+- **65–69** — « Miroirs d'omnivision : ces miroirs sont fabriqués par paires. Au lieu de voir sa propre réflexion dans le miroir, un Personnage voit ce qui se trouve en face du miroir associé. L'effet est annulé si les miroirs sont éloignés l'un de l'autre à plus de 800 kilomètres. Si les Personnages trouvent un miroir d'omnivision, il y a 70 % de chance que quelqu'un d'autre possède son double. » — `ADE II 04 l.502`
+- **70–75** — « Tasse belliqueuse : plusieurs sinistres récipients à boisson proviennent de Norsca, et certains arrivent jusqu'à l'Empire. Leur apparence varie : certains sont taillés dans le bois tandis que d'autres sont des crânes humains rendus étanches avec du goudron et de l'argile. Ils sont généralement utilisés au début ou à la fin des combats rituels, et nombreuses sont les malheureuses victimes à avoir fait don de leur crâne pour la création d'une nouvelle tasse. Une personne peut boire dans la tasse une fois par jour. Boire de l'eau dans la tasse permet au buveur d'ignorer le premier État Hémorragique qu'il reçoit ce jour. Boire un alcool fort lui permet d'ignorer la première Blessure Critique qu'il reçoit ce jour. Boire le sang frais d'un ennemi vaincu lui accorde 100 PX et 1 point de Corruption. » — `ADE II 04 l.503`
+- **76–89** — « Cape elfique : ces capes sont fabriquées par des mages elfes sylvains et apportent un excellent camouflage à leur porteur dans les environnements ruraux. Les Tests de Perception ou de Capacité de Tir effectués à l'encontre du porteur subissent une pénalité de –20. » — `ADE II 04 l.504`
+- **90–00** — « Couronne de commandement : ces cercles dorés ont été fabriqués par des sorciers pour aider les commandants militaires à inspirer leurs soldats. Le porteur de la couronne de commandement bénéficie d'un bonus de +20 aux Tests de Commandement. » — `ADE II 04 l.505`
+
+**Sources RAW :** `ADE II 04 l.455-505` (anneaux l.455-468, talismans l.471-485, objets insolites l.488-505).
+
+**Voir aussi :** [`activites.md`](activites.md) § Identifier un artefact magique — ADE II 04 · [`combat.md`](combat.md) (Atouts d'arme magiques, Munitions magiques) · [`maladies.md`](maladies.md) (Test de Contraction) · [`corruption.md`](corruption.md).
+
+**Implémente :** [État calculé](../implemente.generated.md#4eequipementtableau-des-objets-insolites)

@@ -587,6 +587,8 @@ Pour les sorts nécessitant de **toucher la cible** en combat (ou si la cible ne
 2. Puis effectuer un **Test opposé de Corps à corps (Bagarre)** (vs Corps à corps ou Esquive de la cible).
 3. Si le sort est un *Projectile magique*, le Test de Corps à corps (Bagarre) est utilisé pour déterminer la **Localisation** (à la place du Test de Langue Magick inversé).
 
+Le livre ne dit pas ce que devient l'allié consentant, la cible sans défense ni le contact manqué : lectures maison, au champ `maison` de la règle `sort-de-contact` (`src/data/regles.json`).
+
 **Implémente :** [État calculé](../implemente.generated.md#4emagiesorts-de-contact-en-combat)
 
 ---
@@ -1850,7 +1852,7 @@ Table de synthèse des modificateurs (Incantation / Focalisation / Saturation) e
 | Projectile magique (localisation inversée, dégâts) | LDB 46 l.99-101 | OK |
 | Composants (Majeure→Mineure, Mineure→annulée) | LDB 46 l.107-114 | OK |
 | Restrictions (parole, unicité, non-cumul, LoS) | LDB 46 l.116-121 | OK |
-| Sort de Contact en combat (Corps à corps Bagarre) | LDB 46 l.103-105 | Dette #2669 « Sort de contact (LDB 46 l.105) : Bagarre du lanceur absente, opposition inversée, Projectile localisé par l'Incantation » |
+| Sort de Contact en combat (Corps à corps Bagarre, Localisation du Projectile, bâton enchanté) | LDB 46 l.103-105 ; VDM 02 l.99-103 | OK — `engine/sortDeContact.ts`, `noyau/contactDuSort.ts` |
 | Attributs de Domaine — Bête (Peur 1 post-incantation) | LDB 48 l.7 | OK — `domainAfterCast` |
 | Attributs de Domaine — Cieux (bypass PA métal + AoE 2 m) | LDB 48 l.104-106 | OK — `domainMissileMods` / `domainOnHitEffects` |
 | Attributs de Domaine — Lumière (Aveuglé + frappe BInt vs Démons/Mort-vivants) | LDB 48 l.302 | OK — `domainOnHitEffects` |

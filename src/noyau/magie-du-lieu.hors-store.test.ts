@@ -3,6 +3,7 @@
  * Contre-sort, la Dissipation étendue, le NI et les chances que lit l'IA. EER 040 l.15 ; EER 084 l.7-423 ; VDM 14 l.353 ;
  * LDB 46 l.22-24, l.130-132, l.156-162 ; LDB 17 l.23-24, l.68
  */
+import { canauxDuDomaine } from '../engine/items';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { SpellData } from '../data';
 import { BIBLIOTHEQUE } from '../data/_racines-vivantes.generated';
@@ -75,7 +76,7 @@ const mage = (id: string, kind: Combatant['kind'] = 'heros', domaine = 'bete'): 
   id, label: id, kind, characteristics: { intelligence: 60, 'force-mentale': 60, sociabilite: 60 }, resilience: 3, fortune: 5,
   skills: [
     { id: 'langue', spec: 'magick', characteristic: 'intelligence', advances: 10 },
-    { id: 'focalisation', spec: domaine, characteristic: 'force-mentale', advances: 10 },
+    { id: 'focalisation', spec: canauxDuDomaine(domaine)[0], characteristic: 'force-mentale', advances: 10 },
     { id: 'priere', characteristic: 'sociabilite', advances: 10 },
   ],
   talents: [{ talentId: 'magie-des-arcanes', spec: domaine, times: 1 }, { talentId: 'beni', spec: 'sigmar', times: 1 }],
@@ -277,7 +278,7 @@ describe('le NI du lieu est le même partout (VDM 14 l.353)', () => {
     entrer(PUITS, mage('m'));
     g().incanterLeSort('m', BETE.id);
     const fenetre = garanti(fenetreDIncantation(g()), 'fenetre', 'fenêtre d’incantation');
-    expect([fenetre.ni, fenetre.ligne.label]).toEqual([ni, `Incantation / NI ${ni}`]);
+    expect([fenetre.ni, fenetre.ligne?.label]).toEqual([ni, `Incantation / NI ${ni}`]);
     expect(jetsEnVue(g()).find((j) => j.flux === 'incantation')?.lignes[0]).toMatchObject({ test: `Incantation / NI ${ni}` });
     const lues = voies(PUITS, BETE.id, DE);
     expect(tableTotale(DES_VOIES, (v) => lues[v].ni)).toEqual(surChaqueVoie(ni));

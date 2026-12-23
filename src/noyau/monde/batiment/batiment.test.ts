@@ -170,6 +170,25 @@ describe('signalementsDuBatiment', () => {
     expect(dits(b)).toEqual([expect.stringMatching(/« Chambre » \(chambre\)/), expect.stringMatching(/L’escalier « essai\|escalier »/)]);
   });
 
+  it('dit l’escalier dont la dernière marche bute sur un mur, même si un autre mène à l’étage, et se tait quand on en sort de côté', () => {
+    const volee = (id: string, x: number, tete: number) => ({ type: 'volee' as const, id, niveau: 0, trajet: [{ x, z: 5.6 }, { x, z: tete }], largeurM: 0.9 });
+    const chambre = { id: 'chambre', label: 'Chambre', niveau: 1, contour: releve(0, 0, 8.7, 8) };
+    const b = (tete: number) => avec({ locaux: undefined, pieces: [...MAISON.pieces!.slice(0, 2).map(({ local: _, ...p }) => p), chambre], passages: [
+      MAISON.passages![0], volee('escalier', 9.3, tete), volee('service', 1, 1.5),
+    ] });
+    expect(dits(b(0.4))[0]).toBe('On ne quitte pas la dernière marche de l’escalier « essai|escalier » : un mur la serre.');
+    expect(dits(b(1.5)).filter((d) => d.includes('marche'))).toEqual([]);
+  });
+
+  it('dit la porte devant laquelle une échelle est posée, et se tait quand l’échelle s’écarte', () => {
+    const dits = (z: number) => {
+      const b = avec({ locaux: undefined, pieces: MAISON.pieces!.map(({ local: _, ...p }) => p), passages: [MAISON.passages![0], { type: 'volee', id: 'echelle', niveau: 0, trajet: [{ x: 5.7, z }, { x: 5.7, z: z - 1.2 }], largeurM: 0.75, trappe: true }] });
+      return signalementsDuBatiment(b, batir(b, undefined, [RUE, { id: 'porte-du-logis', x: 7.5, z: 8, largeur: 1, hauteur: 2.1 }]));
+    };
+    expect(dits(6.8)).toEqual(['L’escalier ou l’échelle « essai|echelle » gêne le passage « essai|arriere-boutique » : écartez l’un de l’autre.']);
+    expect(dits(4)).toEqual([]);
+  });
+
   it('dit le niveau sans pièce, sauf un comble et un étage encore en chantier', () => {
     const b: Batiment = { id: 'essai', emprises: ['maison'], pieces: [{ id: 'salle', label: 'Salle', niveau: 0, contour: releve(0, 0, 10, 8) }] };
     const corps = (comble: boolean) => [niveau(0), { ...niveau(1), ...(comble && { comble: true as const }) }];
@@ -197,6 +216,33 @@ describe('portesDuDedans', () => {
       const [porte] = portesDuDedans(planDuBatiment(b, [niveau(0, 'maison', contour), niveau(1, 'maison', contour)]), 'maison');
       expect(porte).toMatchObject({ id: 'essai|galerie', baseM: 3, epaisseurM: 0.25, nz: -1 });
     }
+  });
+
+  it('tient la porte de deux maisons mitoyennes au milieu de leurs deux murs', () => {
+    const b: Batiment = { id: 'essai', emprises: ['maison', 'voisine'], passages: [{ type: 'baie', id: 'commune', niveau: 1, x: 5, z: 8, largeurM: 0.9, hauteurM: 2, battant: 'ferme' }] };
+    const etages = [0, 1].flatMap((n) => [niveau(n, 'maison', rectangle(0, 0, 10, 8)), niveau(n, 'voisine', rectangle(0, 8, 10, 16))]);
+    const portes = portesDuDedans(planDuBatiment(b, etages), 'maison');
+    expect(portes).toHaveLength(1);
+    expect(portes[0].x).toBeCloseTo(5);
+    expect(portes[0].z).toBeCloseTo(8);
+    expect(portes[0].epaisseurM).toBeCloseTo(0.5);
+  });
+
+  it('pose une porte d’étage sur le plancher de sa maison, le plus haut des deux entre voisines', () => {
+    const etage = (emprise: string, sol: number, y0: number) => ({ ...niveau(1, emprise, rectangle(0, y0, 10, y0 + 8)), sol, plafond: sol + 3 });
+    const b: Batiment = {
+      id: 'essai', emprises: ['maison', 'voisine', 'derniere'],
+      pieces: [
+        { id: 'ouest', label: 'Ouest', niveau: 1, contour: releve(0, 16, 5, 24) },
+        { id: 'est', label: 'Est', niveau: 1, contour: releve(5, 16, 10, 24) },
+      ],
+      passages: [
+        { type: 'baie', id: 'commune', niveau: 1, x: 5, z: 16, largeurM: 0.9, hauteurM: 2, battant: 'ferme' },
+        { type: 'baie', id: 'chambre', niveau: 1, x: 5, z: 20, largeurM: 0.9, hauteurM: 2, battant: 'ferme' },
+      ],
+    };
+    const portes = portesDuDedans(planDuBatiment(b, [etage('maison', 3.2, 0), etage('voisine', 2.9, 8), etage('derniere', 2.6, 16)]), 'maison');
+    expect(portes.map((p) => [p.id, p.baseM])).toEqual(expect.arrayContaining([['essai|commune', 2.9], ['essai|chambre', 2.6]]));
   });
 
   it('ouvre une porte de cloison dans la pièce qui a le moins de passages, de quelque côté qu’elle soit', () => {

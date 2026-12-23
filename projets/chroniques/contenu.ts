@@ -93,12 +93,12 @@ const creatures = (n: number, ref: Extract<Recrue, { fiche: unknown }>['fiche'][
   Array.from({ length: n }, () => ({ fiche: { ref } }));
 
 /** Un profil des compagnies de départ, aux buts `buts`, de toutes ses recrues `liste` : une recrue par jour, à une portée
- *  de 120 km, huit heures de route par jour, un repli sous la moitié de son effectif, et le solde `contratMin` sous lequel
- *  elle laisse un contrat. Valeur d'adaptation
- *  MyEdO/game#5585, MyEdO/game#5803, MyEdO/game#5956, MyEdO/game#5959 */
+ *  de 120 km, huit heures de route par jour, un repli sous la moitié de son effectif, deux hommes pour trois en face au moins
+ *  pour attaquer, un défenseur derrière son enceinte comptant pour deux, et le solde `contratMin` sous lequel elle laisse un
+ *  contrat. Valeur d'adaptation MyEdO/game#7594, MyEdO/game#5585, MyEdO/game#5803, MyEdO/game#5956, MyEdO/game#5959 */
 const profil = (buts: NonNullable<ProfilsDeCompagnie[string]['ordres']>['buts'], liste: readonly Recrue[], contratMin?: number): ProfilsDeCompagnie<typeof LIVRE>[string] => ({
   effectif: liste.length, recrues: liste,
-  periode: 24 * 60, recompense: { bareme: 'seance/bonne' }, ordres: { buts, portee: 120, heuresParJour: 8, seuilDeRepli: 1 / 2, ...(contratMin === undefined ? {} : { contratMin }) },
+  periode: 24 * 60, recompense: { bareme: 'seance/bonne' }, ordres: { buts, portee: 120, heuresParJour: 8, seuilDeRepli: 1 / 2, rapportMin: 2 / 3, ...(contratMin === undefined ? {} : { contratMin }) },
 });
 
 /** Les buts par rôle : l'ordre défend et chasse, le répurgateur chasse et défend, la bande chasse, sévit et conquiert, le culte

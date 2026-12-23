@@ -24,7 +24,7 @@ import { cartouche } from './figures';
 import { bascule } from './jet';
 import { apercuDe, esc, medaillon, moinsPlus, picto, plaque, rond, type Reglage } from './kit';
 import { filet, ligneDeListe, mention, puce as puceDeListe, separateur, type GenreDeChose } from './listes';
-import { champ } from './saisies';
+import { champ, listeAChoisir } from './saisies';
 import { d10, disque, rangDePas, reserves, sceau } from './marques';
 import { defile, prose } from './pages';
 import { de, etiquette, glose, ligne, nom as nomme, rubrique, sousTitre, titre } from './textes';
@@ -46,7 +46,7 @@ const MOTS = {
 };
 
 /** Le paraphe au pied de la page de l'identité. */
-const SIGNATURE = '<svg width="120" height="34" viewBox="0 0 120 34" fill="none" stroke="#2b1a3a" stroke-width="1.300" stroke-linecap="round"><path d="M4 24c8-14 14-18 16-10 2 8-6 14-8 6-1-8 14-14 20-6 4 6 8 8 12 0 3-6 8-6 10 0 2 6 6 6 10-2 3-6 8-8 12-2 3 5 10 6 28-6M10 30c30-4 60-4 96-6"/></svg>';
+const SIGNATURE = '<svg width="120" height="34" viewBox="0 0 120 34" fill="none" stroke="var(--encre-9)" stroke-width="1.300" stroke-linecap="round"><path d="M4 24c8-14 14-18 16-10 2 8-6 14-8 6-1-8 14-14 20-6 4 6 8 8 12 0 3-6 8-6 10 0 2 6 6 6 10-2 3-6 8-8 12-2 3 5 10 6 28-6M10 30c30-4 60-4 96-6"/></svg>';
 
 /** L'ornement au pied d'une page du détail. */
 const FILIGRANE = '<svg class="filigrane" width="92" height="92" viewBox="0 0 100 100" fill="none" stroke="rgba(90,58,28,.45)" stroke-width="1"><circle cx="50" cy="30" r="22"/><circle cx="50" cy="70" r="22"/><circle cx="30" cy="50" r="22"/><circle cx="70" cy="50" r="22"/><path d="M50 38l12 12-12 12-12-12z"/></svg>';
@@ -85,6 +85,11 @@ const ligneEcrite = (f: Formulaire, tete: string, d: DessinsDeLHote) =>
   `<form class="ligne-ecrite${f.focus ? ' saisi' : ''}" ${designe('formulaire', f.id)} data-verbe="${esc(f.verbe)}" data-a="ecrit">${tete}${f.champs.map((c) => (c.type === 'saisieTexte'
     ? saisieALaPlace(c, `${champ('', `aria-label="${esc(f.libelle)}" data-texte="${esc(f.libelle)}"`, { valeur: c.valeur, enSaisie: f.focus })}${picto(d.icone('interface/editer'), 16, '', 1.5)}`)
     : saisie(c))).join('')}</form>`;
+/** Un choix à la place d'une ligne écrite : sous `tete`, la valeur pressée, puis la liste à choisir (`listeAChoisir`). */
+const ligneAChoisir = (c: Choix, tete: string, d: DessinsDeLHote) =>
+  `<div class="ligne-ecrite" ${designe(c.type, c.id)}>${tete}${listeAChoisir(
+    { entrees: c.valeurs.map((v) => ({ cle: v.id, nom: v.libelle, attrs: gesteDuBouton(v) })) }, c.valeurs.find((v) => v.presse)?.id ?? '', '', { coche: d.icone('interface/fait') },
+  )}</div>`;
 /** Les dés d'un tirage : un dé par nombre de `valeur`, son chiffre dessus ; sans nombre, le dé d'avant le jet ; `grand`,
  *  jusqu'à deux dés. */
 const desDe = (valeur: string | null | undefined, taille?: 'grand') => {
@@ -201,7 +206,7 @@ export const PIECES = {
     const reparti = pages.map((x) => parId(x?.elements, 'jauge', 'reste')).find((j) => j);
     const bornes = pages.map((x) => parId(x?.elements, 'ligne', 'bornes')).find((l) => l);
     if (tirer) {
-      return `<div class="tirage-c">${desDe(null)}<div class="l">${rubrique({ texte: esc(p.rubrique ?? ''), note: esc(p.note ?? '') })}</div>${plaque(esc(tirer.page?.nom ?? tirer.libelle), gesteDuBouton(tirer), { prix: pucesDe(tirer.page?.elements, 'gain/').map((g) => esc(texteDe(g))).join(' '), taille: 'petite', fermee: tirer.refus !== null, titre: esc(tirer.refus ?? '') })}</div>`;
+      return `<div class="tirage-c">${desDe(null)}<div class="l">${rubrique({ texte: esc(p.rubrique ?? ''), note: esc(p.note ?? '') })}</div>${plaque(esc(tirer.page?.nom ?? tirer.libelle), gesteDuBouton(tirer), { prix: pucesDe(tirer.page?.elements, 'gain/').map((g) => esc(texteDe(g))).join(' '), taille: 'petite', aLaLigne: true, fermee: tirer.refus !== null, titre: esc(tirer.refus ?? '') })}</div>`;
     }
     return reparti ? `<div class="tirage-c">${reste(reparti, reparti.courant ? 'cire' : 'or')}${bornes ? glose({ texte: esc(bornes.texte) }) : ''}</div>` : '';
   },
@@ -307,7 +312,7 @@ export const PIECES = {
     if (!jet) return PIECES.tirage(els, p, d);
     const [relance, ...suites] = els.filter((e): e is Bouton => e.type === 'bouton');
     return `<div class="tirage-c">${desDe(jet.resultat)}<div class="l">${rubrique({ texte: esc(jet.libelle) })}</div></div>
-      <div class="tirees"><div class="pills">${[...els.flatMap(valeursDe), ...suites].map((b) => pastilleDe(b, 'pastille')).join('')}</div>${relance ? plaque(esc(relance.libelle), gesteDuBouton(relance), { taille: 'petite', fermee: relance.refus !== null, titre: esc(relance.refus ?? '') }) : ''}</div>`;
+      <div class="tirees"><div class="pills">${[...els.flatMap(valeursDe), ...suites].map((b) => pastilleDe(b, 'pastille')).join('')}</div>${relance ? plaque(esc(relance.libelle), gesteDuBouton(relance), { taille: 'petite', aLaLigne: true, fermee: relance.refus !== null, titre: esc(relance.refus ?? '') }) : ''}</div>`;
   },
   /** Chaque geste qui s'allume ou s'éteint, en bascule. */
   bascules: (els: readonly Element[]) =>
@@ -388,7 +393,7 @@ export const DETAILS = {
     const page = pageDe(pressee);
     const [carac, precision, test] = ['carac', 'specialisation', 'test'].map((id) => parId(page?.elements, 'puce', id));
     const specialisations = page?.elements.find((e): e is Choix => e.type === 'choix' && e.id === 'specialisations');
-    const aTrancher = avec?.type === 'choix' ? avec : undefined;
+    const aTrancher = avec?.type === 'choix' || avec?.type === 'liste' ? avec : undefined;
     const textes = (page?.elements ?? []).filter((e): e is Ligne => e.type === 'ligne' && e.id.startsWith('texte/'));
     return `${titre({ texte: esc(page?.nom ?? ''), cle: 'titre de page' })}${sousTitre({ texte: `${precision ? `${esc(precision.libelle)}${separateur()}` : ''}${esc(carac?.detail ?? '')}` })}${filet({ fondu: true, losange: true })}
         <div class="test">${disque(Number(test?.valeur), { taille: 'grand' })}<div>${rubrique({ texte: esc(test?.libelle ?? '') })}<b>${esc(parId(page?.elements, 'ligne', 'sous')?.texte ?? '')}</b></div></div>
@@ -441,7 +446,7 @@ export const DETAILS = {
     const [espece, carriere] = ['espece', 'carriere'].map((id) => parId(porteur?.elements, 'puce', id));
     return `${titre({ texte: esc(porteur?.nom ?? ''), cle: 'titre de page' })}${sousTitre({ texte: [espece, carriere].flatMap((x) => (x ? [esc(x.libelle)] : [])).join(separateur()) })}${filet({ fondu: true, losange: true })}
         <div class="faits quatre">${els.filter((e): e is Puce => e.type === 'puce').map((f) => ligne({ libelle: esc(f.libelle), valeur: esc(f.valeur ?? ''), variante: 'empilee', cle: esc(f.libelle) })).join('')}</div>
-        ${els.filter((e): e is Formulaire => e.type === 'formulaire').map((f) => ligneEcrite(f, rubrique({ texte: esc(f.libelle) }), d)).join('')}<div class="signature">${SIGNATURE}${carriere?.icone ? sceau(d.icone(carriere.icone), 'moyen') : ''}</div>`;
+        ${els.filter((e): e is Choix => e.type === 'choix' || e.type === 'liste').map((c) => ligneAChoisir(c, rubrique({ texte: esc(c.libelle) }), d)).join('')}${els.filter((e): e is Formulaire => e.type === 'formulaire').map((f) => ligneEcrite(f, rubrique({ texte: esc(f.libelle) }), d)).join('')}<div class="signature">${SIGNATURE}${carriere?.icone ? sceau(d.icone(carriere.icone), 'moyen') : ''}</div>`;
   },
   /** Le profil : chaque élément en case, qui se presse, la pressée cernée ; son nom et ce dont elle se compose ; les jets qu'il échange
    *  quand ses valeurs en ont, sinon sa prose ; ses faits au pied. */

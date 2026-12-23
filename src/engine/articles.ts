@@ -12,7 +12,7 @@ import { refLabel } from '../data/schemas/catalogue/libelles';
 import { t } from '../i18n';
 import { parseRefKey, refKey } from './careerSlots';
 import { isTradable } from './disponibilite';
-import { estLieAUnVent, prixDeFicheDeLObjet } from './items';
+import { estLieAUnDomaine, prixDeFicheDeLObjet } from './items';
 import type { Money } from './money';
 import { sujetDeLObjet } from './remedesDuCommerce';
 import type { Availability } from './types';
@@ -41,9 +41,9 @@ const JEUNE = 'jeune';
 export const cleDeLUnite = (u: UniteVendue): string => refKey(u.id, u.jeune ? JEUNE : undefined);
 
 /** Les clés d'article sous lesquelles se vend l'objet de fiche `t` : une par spécialisation quand elle fixe son prix
- *  (`sujetDeLObjet`) ou le Vent auquel il se lie (`estLieAUnVent`), sinon la sienne. CRB 097 l.15-17 ; VDM 12 l.23, l.48 */
+ *  (`sujetDeLObjet`) ou le Domaine auquel il se lie (`estLieAUnDomaine`), sinon la sienne. CRB 097 l.15-17 ; VDM 12 l.23, l.48 */
 export function clesDeLObjet(t: Pick<TrappingData, 'id' | 'specsSource'>, cat: Catalogue): string[] {
-  const lie = estLieAUnVent({ trappingId: t.id }, cat);
+  const lie = estLieAUnDomaine({ trappingId: t.id }, cat);
   const specs = poolDeSpecs(t, cat).filter((spec) => lie || sujetDeLObjet(t, spec, cat));
   return specs.length ? specs.map((spec) => refKey(t.id, spec)) : [t.id];
 }
@@ -69,6 +69,8 @@ export function catalogEntryOf(cle: string, cat: Catalogue = catalogueDuProcessu
   const achat = cre?.purchase;
   if (cre && achat?.jeune && spec === JEUNE) return { label: t('article.jeune', { nom: cre.label }), price: achat.jeune.price, availability: classOf(achat.availability), unit: { kind: 'bete', id, jeune: true } };
   if (cre && achat && !spec) return { label: cre.label, price: achat.price, availability: classOf(achat.availability), unit: { kind: 'bete', id } };
+  const engin = entreeDe('siegeEngines', id, cat);
+  if (engin) return { label: engin.label, price: moneyOf(engin.price), availability: classOf(engin.availability), qualities: engin.qualities, unit: { kind: 'engin', id } };
   return undefined;
 }
 
@@ -77,6 +79,7 @@ export function catalogEntryOf(cle: string, cat: Catalogue = catalogueDuProcessu
  *  AUTOMATIQUEMENT chez tout archétype portant sa catégorie. SOURCE UNIQUE de cette dérivation. */
 export function unitIdsOfKind(kind: UniteAchetable, cat: Catalogue): string[] {
   if (kind === 'bete') return collectionDuCatalogue('creatures', cat).filter((c) => c.purchase).flatMap((c) => [c.id, ...(c.purchase?.jeune ? [refKey(c.id, JEUNE)] : [])]);
+  if (kind === 'engin') return collectionDuCatalogue('siegeEngines', cat).map((e) => e.id);
   // `vehicule-terrestre` = sans coque (`!v.ship`, #748).
   return collectionDuCatalogue('vehicles', cat).filter((v) => v.purchase && !v.ship).map((v) => v.id);
 }

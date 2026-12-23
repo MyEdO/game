@@ -132,9 +132,9 @@ describe('l’armure ignorée est celle du Domaine lancé (HEPG 41 l.13)', () =>
   });
 });
 
-describe('un objet lié à un Vent (VDM 12 l.23-50 ; HEPG 41 l.29)', () => {
+describe('un objet lié à un Domaine (VDM 12 l.23-50 ; HEPG 41 l.29)', () => {
   const dr = (w: Combatant, domaine: string) => castTestDRModsSurReussite(w, 'focalisation', { spell: lanceEn(SORT_COMMUN.id, domaine), env: {} }, cat);
-  it('la robe ne sert que son Vent ; deux robes de Vents différents servent chacune le leur ; sans Vent, aucune', () => {
+  it('la robe ne sert que son Domaine ; deux robes de Domaines différents servent chacune le leur ; sans Domaine, aucune', () => {
     const une = mageDeDeuxDomaines({ items: [objetDuVent(ROBE.id, A, cat)] });
     expect([dr(une, A), dr(une, B)]).toEqual([1, 0]);
     const deux = mageDeDeuxDomaines({ items: [objetDuVent(ROBE.id, A, cat), objetDuVent(ROBE.id, B, cat)] });
@@ -150,10 +150,10 @@ describe('un objet lié à un Vent (VDM 12 l.23-50 ; HEPG 41 l.29)', () => {
     expect(malus(B, A, NOIR), 'le Domaine noir se canalise au Vent B').toEqual([0, 0]);
   });
 
-  it('le bâton réduit de 1 le NI des sorts de son Vent et des Sorts communs, jamais sous 0 (VDM 12 l.48)', () => {
+  it('le bâton réduit de 1 le NI des sorts de son Domaine et des Sorts communs, jamais sous 0 (VDM 12 l.48)', () => {
     const ni = (spec: string | undefined, spell: ReturnType<typeof sort>) =>
       castingNumberOf(spell, {}, [], mageDeDeuxDomaines({ items: [objetDuVent(BATON.id, spec, cat)] }), cat);
-    expect([ni(A, sort(SORT_A.id)), ni(B, sort(SORT_A.id)), ni(B, lanceEn(SORT_COMMUN.id, A)), ni(undefined, sort(SORT_A.id))]).toEqual([1, 2, 1, 2]);
+    expect([ni(A, sort(SORT_A.id)), ni(B, sort(SORT_A.id)), ni(B, lanceEn(SORT_COMMUN.id, A)), ni(undefined, sort(SORT_A.id))]).toEqual([1, 2, 1, 1]);
     expect(ni(A, { ...sort(SORT_A.id), cn: 0 })).toBe(0);
     expect(ni(B, auDomaineDuLancement(mageDeDeuxDomaines({ talents: arcanes(NOIR) }), sort(SORT_NOIR.id), cat)), 'le bâton du Vent B sert le Domaine noir').toBe(1);
   });

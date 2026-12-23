@@ -142,13 +142,14 @@ export function marcher(noeud: unknown, donnee: unknown, chemin: readonly Segmen
  *  (`marcher`) ; `undefined` sans lui. */
 export const champDuChemin = (noeud: unknown, donnee: unknown, chemin: readonly Segment[]): string | undefined => marcher(noeud, donnee, chemin)?.champ;
 
-/** Le champ qu'écrit une écriture au chemin `chemin` de la donnée `donnee` de nœud `noeud` : celui du dernier pas de
- *  clé de son chemin (`champDuChemin`), suivi d'un `#` par rang qui le suit ; `undefined` sans lui. */
+/** Le champ qu'écrit une écriture au chemin `chemin` de la donnée `donnee` de nœud `noeud` : le dernier que désigne un
+ *  de ses pas (`pasDuChemin`), suivi d'un `#` par rang et par clé de record ouverte qui le suivent ; `undefined` sans lui. */
 export function champEcrit(noeud: unknown, donnee: unknown, chemin: readonly Segment[]): string | undefined {
-  let cle = chemin.length;
-  while (cle > 0 && typeof chemin[cle - 1] === 'number') cle--;
-  const champ = champDuChemin(noeud, donnee, chemin.slice(0, cle));
-  return champ === undefined ? undefined : `${champ}${RANG.repeat(chemin.length - cle)}`;
+  const pas = pasDuChemin(noeud, donnee, chemin);
+  let fin = chemin.length;
+  while (fin > 0 && (typeof chemin[fin - 1] === 'number' || (fin <= pas.length && pas[fin - 1].champ === undefined))) fin--;
+  const champ = pas[fin - 1]?.champ;
+  return champ === undefined ? undefined : `${champ}${RANG.repeat(chemin.length - fin)}`;
 }
 
 /** Le premier rang auquel le chemin traverse un champ qu'il retrouvera plus loin. Le même champ porte la même clé

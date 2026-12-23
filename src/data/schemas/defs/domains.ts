@@ -1,7 +1,15 @@
 import { nommerChamps } from '../grammaire/meta';
 /** LDB 48. */
 import { z } from 'zod';
-import { charKeySchema, couleurHexSchema, enumNomme, matiereDArmureSchema, sourceRefSchema } from '../grammaire/valeurs';
+import {
+  charKeySchema,
+  couleurHexSchema,
+  enumNomme,
+  matiereDArmureSchema,
+  sourceRefSchema,
+  castingKindSchema,
+  environnementDeSceneSchema,
+} from '../grammaire/valeurs';
 import { document } from '../grammaire/document';
 import { effetDeclencheHorsSourcesSchema, executeesDe, flowTestSchema } from '../grammaire/mecanique';
 import { idDe, ref, refOuSpec, refs } from '../grammaire/ref';
@@ -69,6 +77,8 @@ const doc = document(
     onlyGroups: refs('groupe', { sousListe: CIBLE_D_APPARTENANCE, min: 1 }).optional(),
     /** VDM 02 l.192 ; LDB 50. */
     dark: z.boolean().optional(),
+    /** VDM 12 l.46-50 */
+    famille: castingKindSchema.optional(),
     /** LRCC 23 l.105 ; VDM 15 l.404. MyEdO/game#5868 */
     extraSpells: refs('spell', { min: 1 }).optional(),
     /** LDB 50 l.9 ; EDOC 13 l.606 */
@@ -88,7 +98,7 @@ const doc = document(
       bonus: { label: 'bonus' },
     }).optional(),
 
-    environmentBonus: nommerChamps(z.strictObject({ environments: z.array(z.string()), mod: z.number() }), { environments: { label: 'environnements' }, mod: { label: 'modificateur' } }).optional(),
+    environmentBonus: nommerChamps(z.strictObject({ environments: z.array(environnementDeSceneSchema).min(1), mod: z.number() }), { environments: { label: 'environnements' }, mod: { label: 'modificateur' } }).optional(),
     /** LDB 49. */
     sorcery: z.boolean().optional(),
     /** MDG 02 l.178-186. */
@@ -159,6 +169,7 @@ const doc = document(
     arcane: { label: 'Magie des Arcanes : Type de Souffle', hint: 'Domaine ouvert via le Talent Magie des Arcanes ; Type du sort Souffle (LDB 47 l.509)' },
     onlyGroups: { label: 'Groupes autorisés' },
     dark: { label: 'Domaine sombre', hint: 'Nécromancie/Démonologie' },
+    famille: { label: 'Famille d’incantation', hint: 'Famille dont les Sorts, sans Domaine propre, relèvent de ce Domaine pour les bâtons et les parchemins' },
     extraSpells: { label: 'Sorts supplémentaires', hint: 'Sorts sans Domaine propre que le Talent Magie des Arcanes de ce Domaine ouvre', inverseCodex: { detail: 'Sort supplémentaire' } },
     grantGroups: { label: 'Groupes accordés', hint: 'Groupes du porteur d’un Talent ou d’un Trait qui nomme ce Domaine' },
     tables: { label: 'Tables associées', hint: 'Tables de tables.json déclarées par le Domaine, par clé de rôle' },

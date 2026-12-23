@@ -12,7 +12,7 @@ import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { catalogueDu } from '../engine/catalogueDu';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
-import { itemLabel, lacherLaTenue } from '../engine/items';
+import { itemLabel, lacherLaTenue, refusDOter } from '../engine/items';
 import { entreeDeFait, type Applique } from '../engine/faits';
 import type { Get, Set } from './flowTypes';
 import type { Jeu } from './etat';
@@ -21,7 +21,7 @@ import type { Pt } from './monde/path';
 import { refusDInventaire } from './verrousDeFiche';
 import { objetDuNarratif } from './monde/resolveursDuNarratif';
 import { refuserGeste } from './refusVisible';
-import { lotDeLObjet, patchDuTransfert, porteurDeLObjet, porteurLocalise, resolveCarrier, type Carrier } from './monde/carrier';
+import { objetsDuPorteur, lotDeLObjet, patchDuTransfert, porteurDeLObjet, porteurLocalise, resolveCarrier, type Carrier } from './monde/carrier';
 import { possessionLabel } from '../engine/possession';
 import { aPorteeDe } from './monde/exploreNav';
 import { meneurDuMonde } from './monde/combatants';
@@ -37,38 +37,36 @@ import type { NomDeDonnee } from '../i18n/playerText';
 /** Le décor qui montre un objet posé au sol : le petit sac du catalogue des décors (`props.json`), non bloquant. */
 const DECOR_DE_L_OBJET_AU_SOL = 'bourse';
 
-/** Les objets du porteur `c`. */
-const objetsDe = (c: Carrier): ItemInstance[] => (c.kind === 'heros' ? (c.hero.items ?? []) : c.possession.items);
-
 /** Le nom d'un porteur. */
 export const nomDuPorteur = (c: Carrier, cat: Catalogue = catalogueDuProcessus()): NomDeDonnee => (c.kind === 'heros' ? nomDe(c.hero) : dataLabel(possessionLabel(c.possession, cat)));
 
 /** Pourquoi l'objet `uid` ne se pose pas au sol hors combat, `null` s'il se pose : en combat, l'inventaire de la fiche
  *  est fermé (`refusDInventaire`) ; personne ne le porte ; aucune scène ; son porteur n'est pas en scène : ni un héros engagé au
  *  groupe, ni une possession qui le suit (`porteurLocalise`, MyEdO/game#5251, MyEdO/game#5474) ; une arme
- *  conjurée, qui ne vit que le temps de son Sort, ne quitte pas son lanceur. */
+ *  conjurée, qui ne vit que le temps de son Sort, ne quitte pas son lanceur ; une pièce que son mécanisme retient
+ *  (`refusDOter`). */
 export function refusDePoser(s: Pick<Jeu, 'battle' | 'party' | 'compagnies' | 'detenus' | 'compagnieDuGroupe' | 'possessions' | 'scene'> & Partial<CatalogueDeLaPartie>, uid: string): RaisonDuRefus | null {
   const verrou = refusDInventaire(s);
   if (verrou) return verrou;
   const porteurId = porteurDeLObjet(s, uid);
   const porteur = porteurId ? resolveCarrier(s, porteurId) : undefined;
   if (!porteur) return { motif: 'objetSansPorteur' };
-  const objet = objetsDe(porteur).find((i) => i.uid === uid)!;
+  const objet = objetsDuPorteur(porteur).find((i) => i.uid === uid)!;
   const cat = catalogueDu(s);
   if (!s.scene) return { motif: 'poserSansScene', objet: dataLabel(itemLabel(objet, cat)) };
   const engage = s.party.some((h) => h.id === (porteur.kind === 'heros' ? porteur.hero.id : porteur.possession.ownerId));
   if (porteurLocalise(s, porteur).location?.kind !== 'avec' || !engage) return { motif: 'poserHorsDuGroupe', porteur: nomDuPorteur(porteur, cat), objet: dataLabel(itemLabel(objet, cat)) };
   if (objet.conjured) return { motif: 'poserConjure', objet: dataLabel(itemLabel(objet, cat)) };
-  return null;
+  return refusDOter(objet, cat);
 }
 
 /** Pourquoi l'objet `uid` ne se pose pas au sol en combat, la barre ouverte à l'actif `actif`, `null` s'il se pose : il
- *  n'est pas à l'actif ; une arme conjurée. */
+ *  n'est pas à l'actif ; une arme conjurée ; une pièce que son mécanisme retient (`refusDOter`). */
 function refusDePoserEnCombat(actif: Combatant, uid: string, cat: Catalogue): RaisonDuRefus | null {
   const objet = (actif.items ?? []).find((i) => i.uid === uid);
   if (!objet) return { motif: 'poserHorsDuTour', qui: nomDe(actif) };
   if (objet.conjured) return { motif: 'poserConjure', objet: dataLabel(itemLabel(objet, cat)) };
-  return null;
+  return refusDOter(objet, cat);
 }
 
 /** Fait naître à la case `pos` le décor qui montre le lot `lot` (son objet en tête, nommé par lui) et l'y range dans
@@ -95,11 +93,11 @@ export function poserLObjet(get: Get, set: Set, uid: string): void {
   if (refus) return void refuserGeste(get, set, refus);
   const porteur: Carrier = actif ? { kind: 'heros', hero: actif } : resolveCarrier(s, porteurDeLObjet(s, uid)!)!;
   const porteurId = porteur.kind === 'heros' ? porteur.hero.id : porteur.possession.uid;
-  const [objet, ...contenu] = lotDeLObjet(objetsDe(porteur), uid);
+  const [objet, ...contenu] = lotDeLObjet(objetsDuPorteur(porteur), uid);
   const lot: ItemInstance[] = [libre(objet), ...contenu.map((i) => ({ ...i, equipped: false }))];
-  const { patch, faits } = patchDuTransfert(s, [{ de: porteurId, lot }], s.catalogue, { entite: entiteDAction('depot')! });
+  const { patch, faits, lots: [quitte] } = patchDuTransfert(s, [{ de: porteurId, lot }], s.catalogue, { entite: entiteDAction('depot')! });
   set(patch);
-  deposerAuSol(get, set, lot, actif?.pos ?? s.partyPos);
+  deposerAuSol(get, set, quitte, actif?.pos ?? s.partyPos);
   journaliser(get, set, faits, 'objet', { actorId: porteurId, entite: actif ? entiteDAction('depot') : undefined });
 }
 
@@ -147,7 +145,7 @@ export function ramasserDuSol(get: Get, set: Set, entityId: string, receveurId: 
 export function refusDeRamasserHorsCombat(s: Pick<Jeu, 'scene' | 'objetsAuSol' | 'partyPos' | 'party'> & CatalogueDeLaPartie, entityId: string, key: string, receveurId: string | undefined): RaisonDuRefus | null {
   const ent = s.scene?.entities.find((e) => e.id === entityId);
   if (!ent || s.objetsAuSol[entityId]?.[0]?.uid !== key) return { motif: 'ramasserInconnu' };
-  if (!aPorteeDe(s.partyPos, ent)) return { motif: 'ramasserHorsDePortee', objet: dataLabel(itemLabel(s.objetsAuSol[entityId][0], s.catalogue)) };
+  if (!aPorteeDe(s.scene, s.partyPos, ent, s.catalogue)) return { motif: 'ramasserHorsDePortee', objet: dataLabel(itemLabel(s.objetsAuSol[entityId][0], s.catalogue)) };
   if (!s.party.some((h) => h.id === receveurId)) return { motif: 'ramasserSansHeros' };
   return null;
 }

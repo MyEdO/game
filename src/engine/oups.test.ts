@@ -125,12 +125,12 @@ describe('desDOups — la grappe d’une Maladresse, dans l’ordre', () => {
   const porteur = { id: 'p', label: 'p', kind: 'heros', items: [], weapons: [] } as unknown as Combatant;
 
   it('la table se tire d’abord, seule ; tirée, la Maladresse est sa rangée', () => {
-    const d = desDOups(porteur, sword, 'oups', new Map(), CAT);
+    const d = desDOups(porteur, sword, { tableau: 'oups', jetDuTest: 33 }, new Map(), CAT);
     expect(d.map(({ cle, lecture }) => ({ cle, lecture }))).toEqual([{ cle: CLE_TIRAGE, lecture: { kind: 'table', tableId: 'oups' } }]);
-    expect(oupsTire('oups', new Map(), CAT)).toBeNull();
+    expect(oupsTire({ tableau: 'oups', jetDuTest: 33 }, new Map(), CAT)).toBeNull();
     const des = new Map([[CLE_TIRAGE, 5]]);
-    expect(oupsTire('oups', des, CAT)).toEqual(lireLesOups(5, 'oups', CAT));
-    expect(desDOups(porteur, sword, 'oups', des, CAT), 'arme ni Bâclée ni Solide : plus aucun dé').toEqual([]);
+    expect(oupsTire({ tableau: 'oups', jetDuTest: 33 }, des, CAT)).toEqual({ ...lireLesOups(5, 'oups', CAT), jetDuTest: 33 });
+    expect(desDOups(porteur, sword, { tableau: 'oups', jetDuTest: 33 }, des, CAT), 'arme ni Bâclée ni Solide : plus aucun dé').toEqual([]);
   });
 
   it('une demande lue en TABLE ne porte aucun dé : sa table est le seul porteur du sien (#1667)', () => {

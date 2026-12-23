@@ -11,7 +11,7 @@ import { marquerCollection, marqueDeRecord } from './collection-cle';
 import { adresseLue } from '../../../engine/adresseDeCreation';
 
 /** Choix par adresse d'emplacement : chaque clé est lue par la grammaire de `adresseDeCreation` (`adresseLue`). */
-const parAdresse = <T extends z.ZodType>(valeur: T) =>
+export const parAdresse = <T extends z.ZodType>(valeur: T) =>
   marquerCollection(
     z.record(z.string(), valeur).superRefine((choix, ctx) => {
       for (const cle of Object.keys(choix)) {
@@ -29,8 +29,6 @@ export const champsDeChoix = {
   /** Option retenue d'une entrée « A ou B » : une option de `of`, même forme que les Talents d'espèce. */
   speciesTalentChoices: parAdresse(talentDEspece),
   randomSpecPicks: parAdresse(z.string()),
-  talentRerolls: parAdresse(z.number().int().nonnegative()),
-  talentsRolled: z.boolean().optional(),
   skillAdvances: z.record(z.string(), z.number().int().nonnegative()).optional(),
   speciesSkillAdvances: z.strictObject({ plus5: z.array(refOuSpec('skill')), plus3: z.array(refOuSpec('skill')) }).optional(),
   /** Branche retenue d'un `{pick, of}` (son index), objet ou Atout sinon (id), par adresse (`emplacementsDeDotation`). */

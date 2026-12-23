@@ -7,15 +7,16 @@ import { nomDe } from '../engine/nom';
 import type { Jeu } from './etat';
 import { Combatant, ItemInstance, type TestIds } from '../engine/types';
 import {
-  recomputeLoadout, contexteDeNaissanceDObjet, itemFromTrappingRef, objetALaTaille, prixDeFicheDeLObjet, trappingDuCatalogue, objetTenu, revelerLObjet, avecObjet, ficheDObjetPorte, objetDuTrapping, prixListeDeLObjet, retirerLesUnites, unitesDeLObjet, type TrappingResolver,
+  essaiPour, recomputeLoadout, contexteDeNaissanceDObjet, itemFromTrappingRef, objetALaTaille, prixDeFicheDeLObjet, trappingDuCatalogue, objetTenu, revelerLObjet, avecObjet, ficheDObjetPorte, objetDuTrapping, prixListeDeLObjet, retirerLesUnites, unitesDeLObjet, type TrappingResolver,
+  refusDOter,
 } from '../engine/items';
 import { effetActif, finDEffet, removeActiveEffects } from '../engine/conditions';
 import { EFFET_DU_RABAIS_D_INTERMEDE } from '../engine/effetsActifs';
-import { degatsSubis, isRepairable, itemRepairCostBrass, remettreEnEtat } from '../engine/repair';
+import { cleDuTravail, degatsSubis, isRepairable, itemRepairCostBrass, remettreEnEtat } from '../engine/repair';
 import { facteurDePrixALaNaissance, facteurDePrixDeLObjet, tailleALaNaissance, versionDeLObjet, versionnable, type SizeCategory } from '../engine/size';
 import { isHeld } from '../engine/weaponLoad';
 import {
-  bargainBuyFactor, bargainSellFactor, bargainPct, FACTEUR_DE_VENTE_SANS_MARCHANDAGE, issueDuMarchandage, variationDuMarchandage, type BargainOutcome,
+  bargainBuyFactor, bargainSellFactor, FACTEUR_DE_VENTE_SANS_MARCHANDAGE, issueDuMarchandage, variationDuMarchandage, variationDuNegoce, type BargainOutcome, type TermesDuNegoce,
 } from '../engine/bargain';
 import { estJete } from '../engine/tests';
 import { getTestPolicy } from '../engine/testPolicy';
@@ -32,7 +33,7 @@ import {
   type ObjetPossede,
   type ObjetTenu,
 } from '../engine/faits';
-import { prixDeLaFiche, shiftAvailability } from '../engine/qualities/craftEconomy';
+import { matieresEmployees, prixDeLaFiche, shiftAvailability } from '../engine/qualities/craftEconomy';
 import type { RuleValue } from '../engine/policy';
 import type { SceneEntity } from './monde/scene';
 import { peutTenter, refusPersonneNePeutTenter } from '../engine/skills';
@@ -61,6 +62,7 @@ import { difficultySchema, settlementSchema, type Settlement } from '../data/sch
 import { AVAILABILITIES, type Availability } from '../engine/types';
 import { t, t as msg } from '../i18n';
  // `msg` : alias local — `t` est aussi le nom d'un trapping résolu dans ce flux
+import { valeurDInstance } from '../engine/harvest';
 import { priceToMoney, add as moneyAdd, fromBrass, toBrass, statusBudgetBrass, type Money } from '../engine/money';
 import {
   payWithAllocation,
@@ -129,6 +131,7 @@ import {
 import { echoppesAchetables, echoppesDuLieu, refusDuService, type Echoppe } from './lieuFlow';
 import { coutDesMateriaux, facteurDuPrixDesAliments, modificateursDuMarche, refusDuPrixDesAliments, type EtatDuMarche } from './opsDIntermede';
 import { ajouterLaPossession } from './possessionsFlow';
+import type { PossessionInput } from '../engine/possession';
 import { resoudreLeDressage } from './dressageDInterlude';
 import { refuserGeste } from './refusVisible';
 import { fenetreDuJeu } from './combatAuto';
@@ -138,7 +141,17 @@ import type { CatalogueDeLaPartie, FabriqueDuNoyau } from './machinerieDuNoyau';
 import type { SortiesDeFenetre } from './sortieDeFenetre';
 import type { ValidationsDeFenetre } from './validationDeFenetre';
 import type { CorpsDesChoix } from './choixDesFenetres';
-import type { IdDArticle, IdDArticleAAcheter, IdDeCompagnie, IdDeHeros, IdDeLigneDeButin, IdDeLigneDeRepartition, IdDeMembre, IdDObjet } from './designations';
+import type {
+  IdDArticle,
+  IdDArticleAAcheter,
+  IdDeCompagnie,
+  IdDeHeros,
+  IdDeLigneDeButin,
+  IdDeLigneDeRepartition,
+  IdDeMembre,
+  IdDeTravail,
+  IdDObjet,
+} from './designations';
 import type { SelectionDuJeu } from './monde/planDuNiveau';
 import type { IdDeLieu } from '../lib/idDeLieu';
 import type { FragmentDeTables, PartDeTable } from './tablesPosees';
@@ -401,11 +414,11 @@ const refusDeLaBourseDAchat = ({ payeur, party }: ContexteDAchat, montant: Money
   payeur ? refusDuPayeur(payeur, montant) : refusDesPorteurs(party, montant);
 
 /** Remise MAXIMALE qu'un Marchandage d'achat peut obtenir au négociateur du groupe le mieux doté, en % :
- *  Succès Stupéfiant et Négociateur compris (LDB 59 l.43 ; LDB 10 l.818 ; `bargainPct`). 0 sans
- *  négociateur. Plancher des devis de cargaison avant le jet (MSRC 13 l.127 ; MDG 15 l.335). */
-export function remiseMaximaleDeMarchandage(party: Combatant[], cat: Catalogue = catalogueDuProcessus()): number {
-  const stupefiant = getTestPolicy(cat).paliers.stupefiant;
-  return Math.max(0, ...party.filter((h) => peutTenter(h, { skill: { id: 'marchandage' } }, cat)).map((h) => bargainPct(true, stupefiant, hasBargainBonus(h, cat))));
+ *  Succès Stupéfiant et Négociateur compris (LDB 59 l.43 ; LDB 10 l.818). 0 sans
+ *  négociateur ; `termes` : ceux du négoce, à défaut ceux du commerce (`variationDuNegoce`). Plancher des devis de cargaison avant le jet (MSRC 13 l.127 ; MDG 15 l.335). */
+export function remiseMaximaleDeMarchandage(party: Combatant[], cat: Catalogue = catalogueDuProcessus(), termes?: TermesDuNegoce): number {
+  const gagne = { winner: 'attaquant', netSL: getTestPolicy(cat).paliers.stupefiant } as const;
+  return Math.max(0, ...party.filter((h) => peutTenter(h, { skill: { id: 'marchandage' } }, cat)).map((h) => -variationDuNegoce(gagne, 'achat', { joueur: hasBargainBonus(h, cat), marchand: false }, termes)));
 }
 
 /** Prix d'achat UNITAIRE de l'article `id` du catalogue (`catalogEntryOf`) au facteur `facteur` (la majoration d'achat
@@ -1011,9 +1024,14 @@ function quitterLeMarchand(get: Get, set: Set): void {
  *  appris sans dé. ADE3 69 l.13 */
 export function livrerLUnite(get: Get, set: Set, unit: UniteVendue, ownerId: string, purpose: Parameters<typeof resoudreLeDressage>[4]): { uid: string; appris: EntreeDuJournal[] } {
   const commun = { ownerId, location: { kind: 'avec-son-proprietaire' } as const, items: [] };
-  const uid = ajouterLaPossession(get, set, unit.kind === 'bete'
-    ? { nature: 'bete', ref: { id: unit.id }, ...(unit.jeune ? { jeune: true as const } : {}), ...commun }
-    : { nature: 'vehicule', vehicleId: unit.id, ...commun });
+  const livree = ((): PossessionInput => {
+    switch (unit.kind) {
+      case 'bete': return { nature: 'bete', ref: { id: unit.id }, ...(unit.jeune ? { jeune: true } : {}), ...commun };
+      case 'vehicule-terrestre': return { nature: 'vehicule', vehicleId: unit.id, ...commun };
+      case 'engin': return { nature: 'engin', trappingId: unit.id, ...commun };
+    }
+  })();
+  const uid = ajouterLaPossession(get, set, livree);
   const proprietaire = garanti(membreParId(get(), ownerId), ownerId, 'propriétaire de l’unité livrée');
   const dresse = unit.kind === 'bete' ? entreeDe('creatures', unit.id, get().catalogue)?.purchase?.dresse ?? [] : [];
   return { uid, appris: dresse.flatMap((disciplineId) => resoudreLeDressage(get, set, proprietaire, { animalUid: uid, disciplineId }, purpose)) };
@@ -1181,10 +1199,10 @@ function repartirLesAchats(get: Get, set: Set): boolean {
   const lecons: EntreeDuJournal[] = [];
   for (const d of dist) {
     if ('item' in d) {
-      const cle = JSON.stringify([d.heroId, d.item.trappingId ?? d.item.label]);
+      const cle = JSON.stringify([d.heroId, d.item.trappingId ?? d.item.label, d.item.spec]);
       const recu = recus.get(cle);
       if (recu) recu.n += unitesDeLObjet(d.item);
-      else recus.set(cle, { heroId: d.heroId, objet: objetPossede(d.item), n: unitesDeLObjet(d.item) });
+      else recus.set(cle, { heroId: d.heroId, objet: objetPossede(d.item, cat), n: unitesDeLObjet(d.item) });
       continue;
     }
     const { uid, appris } = livrerLUnite(get, set, d.unit, d.heroId, 'sequence');
@@ -1211,14 +1229,16 @@ function refusDeLaCotationAlimentaire(trapping: TrappingData | undefined, prix: 
  * Lustria 85 l.7, l.15-21 — le butin est coté au prix que paie le premier acheteur.
  * Une estimation propre à l'instance prime sur cette cote.
  */
-function valeurNette(item: ItemInstance, fiche: TrappingData | undefined): Money | null {
-  return item.valeurDeMarche ?? (fiche?.valeurDeRevente && typeof fiche.price === 'object' ? fiche.price : null);
+function valeurNette(item: ItemInstance, fiche: TrappingData | undefined, cat: Catalogue): Money | null {
+  const propre = valeurDInstance(item, cat);
+  if (propre) return toBrass(propre) > 0 ? propre : null;
+  return (fiche?.valeurDeRevente && typeof fiche.price === 'object' ? fiche.price : null);
 }
 
 /** Le prix d'un objet du catalogue à sa qualité et à sa version de Taille, au facteur `facteur`, en sous de cuivre. */
 const prixDeLObjetPorte = (item: ItemInstance, fiche: TrappingData | undefined, facteur: number, cat: Catalogue): number => {
   const prix = fiche && prixDeLaFiche({ price: prixDeFicheDeLObjet(item, fiche, cat), qualities: item.qualities }, facteur * facteurDePrixDeLObjet(item, cat), cat);
-  return prix ? toBrass(prix) : 0;
+  return prix ? toBrass(prix) + Math.round(matieresEmployees(item, cat).reduce((n, m) => n + m.prix, 0) * facteur) : 0;
 };
 
 /** Ce que le receleur du héros `heroId` (`receleurDuHeros`) écoule de ses objets `objets`, dans leur ordre, à l'étal de la
@@ -1234,7 +1254,7 @@ function recelDuHeros(s: Jeu, m: MerchantState, heroId: string, objets: readonly
   let { reste } = trouve;
   for (const item of objets) {
     const fiche = ficheDObjetPorte(item, resolveTrapping);
-    if (!fiche || valeurNette(item, fiche) || sellRefusal(item, resolveTrapping, { s, m }, cat)) continue;
+    if (!fiche || valeurNette(item, fiche, cat) || sellRefusal(item, resolveTrapping, { s, m }, cat)) continue;
     const valeur = prixDeLObjetPorte(item, fiche, facteurDuBien(fiche, { s, m }), cat);
     if (valeur <= 0 || valeur > reste) continue;
     valeurs.set(item.uid, valeur);
@@ -1270,9 +1290,9 @@ export function sellGain(item: ItemInstance, m: MerchantState, resolveTrapping: 
   // LDB 59 l.60
   const halve = (b: number) => priceAfterHalvings(b, m.sellHalvings?.[item.uid] ?? 0);
   // Objet PRÉ-VALUÉ (pièces de monstre récoltées, ZI Précieuses Entrailles) : sa valeur de marché est
-  // déjà nette (rareté × dangerosité × Taille × Conservation) → revendu en DIRECT, sans le taux de revente
+  // déjà nette (rareté × dangerosité × Taille, à l'état de la pièce) → revendu en DIRECT, sans le taux de revente
   // catalogue. Le Marchandage de vente joue quand même (×1 sans Marchandage, ×plus si gagné).
-  const valeur = valeurNette(item, t);
+  const valeur = valeurNette(item, t, cat);
   if (valeur) return fromBrass(halve(Math.round(toBrass(valeur) * facteurRegional * (sellFactor / FACTEUR_DE_VENTE_SANS_MARCHANDAGE))));
   return fromBrass(halve(prixDeLObjetPorte(item, t, facteurRegional * m.resaleRate * sellFactor, cat)));
 }
@@ -1281,12 +1301,15 @@ export function sellGain(item: ItemInstance, m: MerchantState, resolveTrapping: 
  *  d'abord la Disponibilité pour un acheteur de la même façon que vous vérifiez un stock » — sans
  *  Disponibilité au catalogue, cette vérification n'a pas d'entrée et l'objet est hors commerce
  *  (`isTradable`). Deux cas restent vendables : l'objet CUSTOM (hors catalogue, il n'a pas de ligne à
- *  consulter) et l'objet PRÉ-VALUÉ (cote de la fiche ou `item.valeurDeMarche` : pièces de monstre récoltées ZI, Carte marine
- *  MDG 15 l.290 « une carte qui peut être reproduite et vendue ») — elle porte sa propre valeur. */
+ *  consulter) et l'objet PRÉ-VALUÉ (cote de la fiche ou `item.valeurDeMarche` : pièces de créature récoltées ZI, Carte marine
+ *  MDG 15 l.290 « une carte qui peut être reproduite et vendue ») — elle porte sa propre valeur. Une pièce que son
+ *  mécanisme retient ne se vend pas (`refusDOter`). */
 export function sellRefusal(item: ItemInstance, resolveTrapping: TrappingResolver, visite?: CotationDeLaVisite, cat: Catalogue = catalogueDuProcessus()): RaisonDuRefus | null {
+  const retenu = refusDOter(item, cat);
+  if (retenu) return retenu;
   const t = ficheDObjetPorte(item, resolveTrapping);
   if (!t) return null;
-  if (!valeurNette(item, t) && !isTradable(t.availability)) return outOfTradeReason(t.label);
+  if (!valeurNette(item, t, cat) && !isTradable(t.availability)) return outOfTradeReason(t.label);
   if (!visite || !t.aliment) return null;
   const prix = prixListeDeLObjet(item, t, cat);
   return refusDeLaCotationAlimentaire(t, prix, visite);
@@ -1445,7 +1468,7 @@ function troquerLesObjets(get: Get, set: Set): void {
   const cedant: Combatant = structuredClone(garanti(membreParId(get(), hero.id), hero.id, 'troc — héros cédant'));
   if (!transfert) retirerLesUnites(cedant, Object.fromEntries(cedes.map((i) => [i.uid, unitesDeLObjet(i)])), faits, source, cat); // biens cédés
   const preneur = acquis.reduce((porteur, objet) => avecObjet(porteur, objet, cat), cedant); // biens acquis
-  if (acquis.length) faits.push(entreeDeFait(preneur, faitDePossession(preneur, objetPossede(acquis[0]), acquis.reduce((u, i) => u + unitesDeLObjet(i), 0)), source));
+  if (acquis.length) faits.push(entreeDeFait(preneur, faitDePossession(preneur, objetPossede(acquis[0], cat), acquis.reduce((u, i) => u + unitesDeLObjet(i), 0)), source));
   set((s) => {
     const eid = s.merchant!.entityId;
     const persisted = s.merchantStocks[eid];
@@ -1565,52 +1588,57 @@ function vendreLeLot(get: Get, set: Set): void {
   get().ecrireAuJournal(faits);
 }
 
-/** Coût de réparation d'un objet endommagé, au prix des matériaux du lieu (LDB 63 l.64 ; LDB 62 l.135 ; LSS 41 l.101) — SOURCE UNIQUE lue par
- *  `reparerLObjet` et l'écran du marchand. */
-export function coutDeReparation(s: EtatDuMarche, item: ItemInstance, resolveTrapping: TrappingResolver, cat: Catalogue = catalogueDuProcessus()): Money {
+/** Coût de réparation d'un objet endommagé (LDB 63 l.64 ; LDB 62 l.135), ou de l'ajustement d'une armure au héros `pour`
+ *  (ADE3 22 l.27), au prix des matériaux du lieu (LSS 41 l.101) — SOURCE UNIQUE lue par `reparerLObjet` et l'écran du
+ *  marchand. */
+export function coutDeReparation(s: EtatDuMarche, item: ItemInstance, resolveTrapping: TrappingResolver, cat: Catalogue = catalogueDuProcessus(), pour?: Combatant): Money {
   const trapping = ficheDObjetPorte(item, resolveTrapping);
-  return fromBrass(coutDesMateriaux(s, itemRepairCostBrass(item, trapping ? toBrass(priceToMoney(trapping.price)) * facteurDePrixDeLObjet(item, cat) : 0)));
+  return fromBrass(coutDesMateriaux(s, itemRepairCostBrass(item, trapping ? toBrass(priceToMoney(trapping.price)) * facteurDePrixDeLObjet(item, cat) : 0, cat, pour)));
 }
 
-/** Refus de réparer `item` aux frais de son porteur `hero` : la raison affichée, ou `null`. Tombe dans
+/** Refus de réparer `item`, ou de l'ajuster au héros `pour`, aux frais de son porteur `hero` : la raison affichée, ou `null`. Tombe dans
  *  `reparerLObjet`, lu par l'écran. */
-export function refusDeReparation(s: EtatDuMarche, hero: Combatant, item: ItemInstance, resolveTrapping: TrappingResolver, cat: Catalogue = catalogueDuProcessus()): RaisonDuRefus | null {
-  return refusDeBourse(hero, coutDeReparation(s, item, resolveTrapping, cat), () => ({ motif: 'bourseInsuffisantePourLaReparation', objet: dataLabel(item.label) }));
+export function refusDeReparation(s: EtatDuMarche, hero: Combatant, item: ItemInstance, resolveTrapping: TrappingResolver, cat: Catalogue = catalogueDuProcessus(), pour?: Combatant): RaisonDuRefus | null {
+  return refusDeBourse(hero, coutDeReparation(s, item, resolveTrapping, cat, pour), () => ({ motif: pour ? 'bourseInsuffisantePourLAjustement' : 'bourseInsuffisantePourLaReparation', objet: dataLabel(item.label) }));
 }
 
-/** Chaque objet abîmé d'un membre de la compagnie de la visite `m` (MyEdO/game#5251 ; MyEdO/game#5214), avec ce qui
- *  refuse de le réparer : une arme réduite à l'état improvisé (`isRepairable`), puis la bourse de son porteur
- *  (`refusDeReparation`). */
-export function objetsAReparer(s: Jeu, m: MerchantState, resolveTrapping: TrappingResolver, cat: Catalogue = catalogueDuProcessus()): { hero: Combatant; item: ItemInstance; refus: RaisonDuRefus | null }[] {
+/** Chaque travail d'un artisan pour un membre de la compagnie de la visite `m` (MyEdO/game#5251 ; MyEdO/game#5214), sous sa
+ *  clé `cle` (`cleDuTravail`) : un objet abîmé à réparer, une armure qui va mal à son porteur à lui ajuster (`pour`, `essaiPour`) ; avec ce
+ *  qui le refuse : une arme réduite à l'état improvisé (`isRepairable`), puis la bourse de son porteur
+ *  (`refusDeReparation`). ADE3 22 l.27 */
+export function objetsAReparer(s: Jeu, m: MerchantState, resolveTrapping: TrappingResolver, cat: Catalogue = catalogueDuProcessus()): { cle: string; hero: Combatant; item: ItemInstance; pour?: Combatant; refus: RaisonDuRefus | null }[] {
   const contrepartie = contrepartieDeLEtal(s, m);
-  return effectifDeLaCompagnie(s, m.compagnie).flatMap((hero) => (hero.items ?? []).filter((item) => degatsSubis(item) > 0).map((item) => ({
-    hero, item, refus: isRepairable(item)
-      ? refusDeReparation(s, hero, item, resolveTrapping, cat) ?? refusDeLaContrepartie(contrepartie, coutDeReparation(s, item, resolveTrapping, cat))
-      : { motif: 'irreparable', objet: dataLabel(item.label) },
-  })));
+  const refusDuPrix = (hero: Combatant, item: ItemInstance, pour?: Combatant) =>
+    refusDeReparation(s, hero, item, resolveTrapping, cat, pour) ?? refusDeLaContrepartie(contrepartie, coutDeReparation(s, item, resolveTrapping, cat, pour));
+  return effectifDeLaCompagnie(s, m.compagnie).flatMap((hero) => (hero.items ?? []).flatMap((item) => [
+    ...(degatsSubis(item) > 0 ? [{ cle: cleDuTravail(item.uid, false), hero, item, refus: isRepairable(item) ? refusDuPrix(hero, item) : { motif: 'irreparable' as const, objet: dataLabel(item.label) } }] : []),
+    ...(essaiPour(item, hero, cat) === 'mal' ? [{ cle: cleDuTravail(item.uid, true), hero, item, pour: hero, refus: refusDuPrix(hero, item, hero) }] : []),
+  ]));
 }
 
-/** Réparation d'un objet chez un artisan — armure (LDB 63 l.64) OU arme (LDB 62 l.135), au coût
- *  `coutDeReparation`, aux frais de son porteur (`porteurDeLObjet`). Le choix `marchand.reparer` ne l'admet que parmi
- *  `objetsAReparer`, sans refus. */
-function reparerLObjet(get: Get, set: Set, uid: string): void {
+/** Le travail `cle` d'un artisan (`objetsAReparer`) — armure (LDB 63 l.64 ; ADE3 22 l.27) OU arme (LDB 62 l.135), au coût
+ *  `coutDeReparation`, aux frais de son porteur. Le choix `marchand.reparer` ne l'admet que sans refus. */
+function reparerLObjet(get: Get, set: Set, cle: IdDeTravail): void {
   const s = get();
   const cat = s.catalogue;
-  const { heros, item } = garanti(objetDUnMembre(s, uid), uid, 'objet réparé');
-  const cout = coutDeReparation(s, item, objetDuNarratif(s.campaignNarratif, cat), cat);
-  const debits = soloPayer(heros.id, cout);
+  const etal = garanti(s.merchant, 'marchand', 'échoppe ouverte');
+  const resolveTrapping = objetDuNarratif(s.campaignNarratif, cat);
+  const { hero, item, pour } = garanti(objetsAReparer(s, etal, resolveTrapping, cat).find((o) => o.cle === cle), cle, 'travail de l’artisan');
+  const cout = coutDeReparation(s, item, resolveTrapping, cat, pour);
+  const debits = soloPayer(hero.id, cout);
   payWithAllocation(get, set, { debits, motif: 'reparation' });
-  const receveur = contrepartieDeLEtal(s, garanti(s.merchant, 'marchand', 'échoppe ouverte'))?.receveur;
+  const receveur = contrepartieDeLEtal(s, etal)?.receveur;
   if (receveur) creditBourse(get, set, receveur.id, cout);
-  set((s) => ecrireActeur(s, heros.id, (h) => {
+  set((s) => ecrireActeur(s, hero.id, (h) => {
     const clone: Combatant = structuredClone(h);
-    const it = clone.items?.find((i) => i.uid === uid); if (it) remettreEnEtat(it);
+    const it = clone.items?.find((i) => i.uid === item.uid); if (it) remettreEnEtat(it, cat, undefined, pour);
     recomputeLoadout(clone, cat);
     return clone;
   }));
+  const source = { libelle: t(pour ? 'mf.ajustement' : 'mf.reparation') };
   get().ecrireAuJournal([
-    ...faitsDuMouvement(get(), debits, -1, { libelle: t('mf.reparation') }), entreeDeFait(heros, faitDObjet(heros, objetTenu(item), 'reparee')),
-    ...(receveur ? faitsDuMouvement(get(), { [receveur.id]: cout }, 1, { libelle: t('mf.reparation') }) : []),
+    ...faitsDuMouvement(get(), debits, -1, source), entreeDeFait(hero, pour ? faitDObjet(hero, objetTenu(item), 'ajustee') : faitDObjet(hero, objetTenu(item), 'reparee')),
+    ...(receveur ? faitsDuMouvement(get(), { [receveur.id]: cout }, 1, source) : []),
   ]);
 }
 
@@ -1929,7 +1957,7 @@ export function choixDuMarchand(get: Get, set: Set) {
       refuser: (mode) => refuserLeMarche(get, set, mode),
       marchander: (mode) => marchanderLePrix(get, set, mode),
       chercher: () => chercherLaDisponibilite(get, set),
-      reparer: (uid) => reparerLObjet(get, set, uid),
+      reparer: (cle) => reparerLObjet(get, set, cle),
       trocCeder: (uid) => {
         const { heros: { id: heroId }, item } = garanti(objetDUnMembre(get(), uid), uid, 'bien cédé');
         const article = garanti(articleDeLObjet(item), uid, 'bien cédé du catalogue');

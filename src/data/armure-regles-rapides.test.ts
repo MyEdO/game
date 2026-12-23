@@ -1,6 +1,6 @@
 /**
  * #4208 ; #6986 — option « Armure, règles rapides » sur un catalogue de fixture : l'offre au joueur (`trappingsEnVente`,
- * `bandesDe`), les couches de port lues dans la donnée, la fonte des possessions (`armuresRapides`), l'Encombrement porté
+ * `bandesDe`), les couches de port lues dans la donnée, la fonte des possessions (`armuresSousLesRegles`), l'Encombrement porté
  * et les dotations de carrière couvertes. Au cœur 4e chaque armure d'une pièce remplace son type et se superpose
  * (LDB 63 l.74, l.95-103) ; au cœur 5e chacune remplace les types des plus légères (CRB 087 l.89-95).
  */
@@ -10,7 +10,7 @@ import { bandesDe, findTrappingEnVente, trappingsEnVente } from './schemas/catal
 import { trappingsInstanciables } from './schemas/catalogue/trappingsInstanciables';
 import type { Catalogue } from './schemas/catalogue/catalogue';
 import {
-  armuresRapides,
+  armuresSousLesRegles,
   cocherLesDotationsRecues,
   equipConflicts,
   itemFromTrappingById,
@@ -68,11 +68,11 @@ const CUIRS: Type[] = ['cuir-souple', 'cuir-bouilli'];
 const FLEXIBLE: Armure['qualities'] = [{ id: 'flexible' }];
 const livre: LivreDeTest = {
   'reglesOptionnelles.json': [{ type: 'reglesOptionnelles', id: REGLE, label: 'Armure, règles rapides', ref: 'LDB 63 l.95-103', group: 'Possessions', kind: 'flag', default: false }],
-  'weaponGroups.json': [typeDArmure('cuir-souple', 0, { sousToute: true }), typeDArmure('cuir-bouilli', 1), typeDArmure('mailles', 2), typeDArmure('plate', 3)],
+  'weaponGroups.json': [typeDArmure('cuir-souple', 0, { rangDePort: 'souple' }), typeDArmure('cuir-bouilli', 1), typeDArmure('mailles', 2), typeDArmure('plate', 3)],
   'qualities.json': [
     { id: 'flexible', type: 'qualities', label: 'Flexible', polarite: 'atout', subType: 'armure', source: LDB, capabilities: { layerable: true } },
     { id: 'partielle', type: 'qualities', label: 'Partielle', polarite: 'defaut', subType: 'armure', source: LDB },
-    { id: 'impenetrable', type: 'qualities', label: 'Impénétrable', polarite: 'atout', subType: 'armure', source: LDB },
+    { id: 'impenetrable', type: 'qualities', label: 'Impénétrable', polarite: 'atout', subType: 'armure', source: LDB, capabilities: { critiquesIgnores: 'jetImpair' } },
     { id: 'maudit', type: 'qualities', label: 'Maudit', polarite: 'atout', subType: 'objet', source: LDB },
   ],
   'trappings.json': [
@@ -147,8 +147,8 @@ describe('couches de port lues dans la donnée (LDB 63 l.60, l.74 ; CRB 087 l.26
     expect(enConflit(sansRegle, HEAUME, HEAUME)).toBe(true);
   });
 
-  it('un type sans `sousToute` ne se glisse plus sous l’armure rigide', () => {
-    const types = livre['weaponGroups.json']!.map((t) => (t.id === 'cuir-souple' ? { ...t, sousToute: undefined } : t));
+  it('un type sans `rangDePort` ne se glisse plus sous l’armure rigide', () => {
+    const types = livre['weaponGroups.json']!.map((t) => (t.id === 'cuir-souple' ? { ...t, rangDePort: undefined } : t));
     expect(enConflit(catalogueDeTest({ ...livreDe(sansRegle), 'weaponGroups.json': types }), HEAUME, CALOTTE)).toBe(true);
   });
 });
@@ -192,68 +192,68 @@ describe('matières d’une armure d’une pièce (CRB 070 l.143 ; CRB 087 l.89)
   });
 });
 
-describe('fonte des possessions (`armuresRapides`)', () => {
+describe('fonte des possessions (`armuresSousLesRegles`)', () => {
   const PLATE = [HEAUME, PLASTRON];
   const MAILLES = [COIFFE, COTTE];
   const CUIR = [CALOTTE, JAQUE];
 
   it('règle inactive : la même référence', () => {
     const items = porte(sous('5e', false), ...PLATE);
-    expect(armuresRapides(items, sous('5e', false))).toBe(items);
+    expect(armuresSousLesRegles(items, sous('5e', false))).toBe(items);
   });
 
   it('au cœur 4e, plate, mailles et cuir font trois armures d’une pièce, la légère ôtée : 5 PA partout (LDB 63 l.97)', () => {
-    const items = armuresRapides(porte(C4, ...PLATE, ...MAILLES, ...CUIR), C4);
+    const items = armuresSousLesRegles(porte(C4, ...PLATE, ...MAILLES, ...CUIR), C4);
     expect(armures(items)).toEqual([[LOURDE, true], [MOYENNE, true], [LEGERE, false]]);
     expect(wornArmourPoints(items, undefined, C4)).toEqual(partout(5));
   });
 
   it('au cœur 5e, les mêmes pièces font une seule armure lourde, sous l’uid de la première : 5 PA partout (CRB 087 l.89)', () => {
     const pieces = porte(C5, ...PLATE, ...MAILLES, ...CUIR);
-    const items = armuresRapides(pieces, C5);
+    const items = armuresSousLesRegles(pieces, C5);
     expect(armures(items)).toEqual([[LOURDE, true]]);
     expect(items[0].uid).toBe(pieces[0].uid);
     expect(wornArmourPoints(items, undefined, C5)).toEqual(partout(5));
   });
 
   it('au cœur 5e, mailles et cuir font une armure moyenne : 3 PA partout', () => {
-    const items = armuresRapides(porte(C5, COIFFE, CALOTTE), C5);
+    const items = armuresSousLesRegles(porte(C5, COIFFE, CALOTTE), C5);
     expect(armures(items)).toEqual([[MOYENNE, true]]);
     expect(wornArmourPoints(items, undefined, C5)).toEqual(partout(3));
   });
 
   it('au cœur 5e, l’armure moyenne possédée fond avec un plastron dans une armure lourde', () => {
     const [moyenne, plastron] = porte(C5, MOYENNE, PLASTRON);
-    expect(armures(armuresRapides([moyenne, plastron], C5))).toEqual([[LOURDE, true]]);
+    expect(armures(armuresSousLesRegles([moyenne, plastron], C5))).toEqual([[LOURDE, true]]);
   });
 
   it('au cœur 5e, une armure d’une pièce en double reste à part, non portée', () => {
     const [legere, rechange, calotte] = porte(C5, LEGERE, LEGERE, CALOTTE);
-    const items = armuresRapides([legere, { ...rechange, equipped: false }, calotte], C5);
+    const items = armuresSousLesRegles([legere, { ...rechange, equipped: false }, calotte], C5);
     expect(items.map((i) => [i.uid, i.trappingId, i.equipped])).toEqual([[legere.uid, LEGERE, true], [rechange.uid, LEGERE, false]]);
   });
 
   it('une armure d’une pièce déjà possédée absorbe la pièce et garde son uid', () => {
     const [lourde, heaume] = porte(C4, LOURDE, HEAUME);
-    expect(armuresRapides([{ ...lourde, equipped: false }, heaume], C4).map((i) => [i.uid, i.trappingId, i.equipped])).toEqual([[lourde.uid, LOURDE, true]]);
+    expect(armuresSousLesRegles([{ ...lourde, equipped: false }, heaume], C4).map((i) => [i.uid, i.trappingId, i.equipped])).toEqual([[lourde.uid, LOURDE, true]]);
   });
 
   it('la qualité propre d’une pièce passe une fois à l’armure d’une pièce, pas celles que les pièces de son livre portent à leur type', () => {
-    const [moyenne] = armuresRapides(porte(C4, COTTE_MAUDITE, COTTE_MAUDITE, COIFFE), C4);
+    const [moyenne] = armuresSousLesRegles(porte(C4, COTTE_MAUDITE, COTTE_MAUDITE, COIFFE), C4);
     expect(moyenne.qualities.map((q) => q.id)).toEqual(['flexible', 'maudit']);
-    const [legere] = armuresRapides(porte(C4, CALOTTE), C4);
+    const [legere] = armuresSousLesRegles(porte(C4, CALOTTE), C4);
     expect(legere.qualities.map((q) => q.id)).toEqual(['flexible']);
   });
 
   it('une pièce à la taille d’un autre porteur garde sa taille, sans doubler une qualité commune', () => {
-    const [lourde] = armuresRapides(porte(C4, PANSIERE), C4);
+    const [lourde] = armuresSousLesRegles(porte(C4, PANSIERE), C4);
     expect(lourde.sizeFor).toBe('grande');
     expect(lourde.qualities.filter((q) => q.id === 'impenetrable')).toHaveLength(1);
   });
 
   it('une pièce brisée laisse l’armure brisée à ses Localisations, les PA perdus de la plus abîmée ailleurs', () => {
     const [heaume, plastron] = porte(C4, HEAUME, PLASTRON);
-    const [lourde] = armuresRapides([{ ...heaume, usure: { tete: 3 } }, { ...plastron, usure: { corps: 1 } }], C4);
+    const [lourde] = armuresSousLesRegles([{ ...heaume, usure: { tete: 3 } }, { ...plastron, usure: { corps: 1 } }], C4);
     expect(lourde.usure).toEqual({ tete: 4, corps: 1 });
     expect(wornArmourPoints([lourde], undefined, C4)).toEqual({ ...partout(3), tete: 0, corps: 2 });
   });

@@ -6,7 +6,7 @@ import { describe, it, expect } from 'vitest';
 import { catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { listesDeSorts, refusDesSortsChoisis, sortsDisponibles, sortsDuPnj } from './sortsDuPnj';
 import { applyOps } from './ops';
-import { resoudreLeChoixDuTrait } from './traitOctroye';
+import { resoudreLeChoixDOp } from './opAChoix';
 import { makeRNG } from './dice';
 import { endOfRound } from './conditions';
 import { idsDeTest } from './idsDeTest.testkit';
@@ -151,7 +151,7 @@ describe('les sorts temporaires d’un Trait octroyé', () => {
     const c = pnj([]);
     c.spells = ['choc', 'cauteriser'];
     const ctx = { rng: makeRNG(73), idNeuf: idsDeTest, auteurId: null, defaultDurationRounds: 1, catalogue: CAT };
-    applyOps(c, [resoudreLeChoixDuTrait(choix, 'feu')], ctx);
+    applyOps(c, [resoudreLeChoixDOp(choix, 'feu')], ctx);
     expect(sortsDisponibles(c, CAT)).toEqual(expect.arrayContaining(['choc', 'cauteriser', 'couronne-de-flammes']));
     expect(sortsDisponibles(c, CAT).filter((id) => id === 'cauteriser')).toHaveLength(1);
     expect(sortsDisponibles(c, CAT)).not.toContain('arme-aethyrique');
@@ -170,7 +170,7 @@ describe('les sorts temporaires d’un Trait octroyé', () => {
       source: { kind: 'sort', id: 'allure-demoniaque' },
       catalogue: CAT,
     } as const;
-    applyOps(c, [resoudreLeChoixDuTrait(choix, 'feu')], ctx);
+    applyOps(c, [resoudreLeChoixDOp(choix, 'feu')], ctx);
     const relu = JSON.parse(JSON.stringify(c)) as Combatant;
 
     const listes = listesDeSorts(relu, CAT);
@@ -189,7 +189,7 @@ describe('les sorts temporaires d’un Trait octroyé', () => {
   it('un Domaine du Chaos désigne les sorts de son Dieu', () => {
     const c = pnj([{ talentId: 'magie-du-chaos', spec: 'tzeentch', times: 1 }]);
     const ctx = { rng: makeRNG(73), idNeuf: idsDeTest, auteurId: null, defaultDurationRounds: 1, catalogue: CAT };
-    applyOps(c, [resoudreLeChoixDuTrait(choix, 'slaanesh')], ctx);
+    applyOps(c, [resoudreLeChoixDOp(choix, 'slaanesh')], ctx);
     expect(sortsDisponibles(c, CAT)).toEqual(chaosSpellsOf('slaanesh').filter((id) => !sortDeTest(id)?.ritual));
     expect(sortsDisponibles(c, CAT)).toEqual(expect.arrayContaining(['consentement', 'cacophonie-scabreuse', 'langue-aceree']));
     expect(sortsDisponibles(c, CAT)).not.toContain('aspect-sublime');

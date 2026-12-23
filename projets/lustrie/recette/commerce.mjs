@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { join } from 'node:path';
 import { CAPTURES, choisirSurLaCarte, erreurs, joueAuPilote, lancer, page, polices } from './commun.mjs';
 
-const parties = joueAuPilote('halle');
+const parties = await joueAuPilote('halle');
 const navigateur = await lancer();
 try {
   for (const cas of ['achat', 'vente', 'butin', 'port']) {
@@ -59,9 +59,9 @@ try {
         const ornements = p.getByRole('button', { name: /Ajouter.*Ornements d’or/ });
         await ornements.click();
         const compte = p.locator('.compte');
-        const couronnes = async () => Number((await compte.innerText()).match(/Bourse\s+(?:(\d+) CO)?/)[1] ?? 0);
+        const couronnes = async () => Number((await compte.innerText()).match(/Bourse\s+(?:(\d+) CO)?/i)[1] ?? 0);
         const avant = await couronnes();
-        assert.match(await compte.innerText(), /Vendre le lot · 7 CO/);
+        assert.match(await compte.innerText(), /Vendre le lot · 7 CO/i);
         await capture('vente-butin');
         await clic('[data-id="vendre"]:enabled');
         assert.equal(await couronnes(), avant + 7);

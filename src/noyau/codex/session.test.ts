@@ -100,8 +100,8 @@ describe('atelier', () => {
   });
 
   it('refuse une catégorie en lecture, une modification sans entrée montrée, une configuration à créer', () => {
-    const regle = categoryByKey('regles')!.items[0].id;
-    expect(jouer(ouvert('regles', regle), { geste: 'modifier' }).refus).toBe('La catégorie « regles » se lit, elle ne s’édite pas.');
+    const action = categoryByKey('actions')!.items[0].id;
+    expect(jouer(ouvert('actions', action), { geste: 'modifier' }).refus).toBe('La catégorie « actions » se lit, elle ne s’édite pas.');
     expect(jouer(ouvert(), { geste: 'categorie', categorie: 'talents' }, { geste: 'modifier' }).refus).toBe('Montrez d’abord l’entrée à modifier.');
     expect(jouer(ouvert(), { geste: 'categorie', categorie: 'details' }, { geste: 'creer' }).refus).toBe('Cette catégorie est une configuration unique : modifiez-la, elle ne reçoit pas d’entrée neuve.');
     expect(jouer(ouvert(), { geste: 'valeur', chemin: ['label'], valeur: 'x' }).refus).toBe('Aucune entrée n’est ouverte à l’atelier.');

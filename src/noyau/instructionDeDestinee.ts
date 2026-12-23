@@ -2,7 +2,7 @@ import { libelleOuAbsence, rangeesNommees } from '../data';
 import { talentAcquisitions } from '../engine/acquisitionTalents';
 import { entiteDeLaCause } from '../engine/fortune';
 import { entreeDeDonnee } from '../engine/journal';
-import { campOf, estUnHeros } from '../engine/relations';
+import { campOf, estPersonnageJoueur } from '../engine/relations';
 import { fortuneMax } from '../engine/talentEffects';
 import {
   CATEGORY_BY_SOURCE_KIND,
@@ -21,6 +21,7 @@ import type { IdParticipantDeCampagne } from './participantsDeCampagne';
 import { WORLD_STEP_OWNER, type CascadeStep } from './pendings';
 import { recapDe } from './recapLine';
 import { choiceStep } from './rollSeam';
+import { joueurDe, ouvrirLeDroit } from './succession';
 import type { FragmentDeTables, PartDeTable } from './tablesPosees';
 import { nomDuMembre, nomEnVue } from './visionDuGroupe';
 
@@ -35,9 +36,6 @@ export interface DossierDeDestinee {
   participantId?: IdParticipantDeCampagne;
   issue: 'attente' | 'conforme' | 'ecartee';
 }
-
-const estPersonnageJoueur = (h: Combatant): boolean =>
-  h.kind === 'heros' && estUnHeros(h) && !h.aiControlled && h.patron === undefined;
 
 function prophetieEnVigueur(p: Destinee | undefined): Prophetie | undefined {
   if (p?.nature === 'convenue') return { nature: p.nature, texte: p.texte };
@@ -55,22 +53,27 @@ function alliesDuDefunt(s: Jeu, defunt: Combatant, compagnie: ReturnType<typeof 
   });
 }
 
+/** Les personnages joueurs morts pour de bon, à leur copie en jeu : le mort d'une bataille de masse attend sa victoire. */
+export function defuntsDesJoueurs(s: Jeu): Combatant[] {
+  const combatDeMasseProvisoire = !!s.massBattle?.combatScene && s.battle?.over !== 'victoire';
+  return herosPlaces(s).flatMap((h) => {
+    if (!estPersonnageJoueur(h) || (combatDeMasseProvisoire && inBattleId(s.battle, h.id))) return [];
+    const defunt = porteurParId(s, h.id) ?? h;
+    return defunt.dead && defunt.deces ? [defunt] : [];
+  });
+}
+
 /** CRB 021 l.203 ; CRB 004 l.21 */
 export function nouveauxDossiersDeDestinee(s: Jeu): Record<string, DossierDeDestinee> {
   if (s.net.mode === 'invite') return {};
   const places = herosPlaces(s);
   const nouveautes: [string, DossierDeDestinee][] = [];
-  const { titulaireParHeros } = s.successionDeDestinee;
-  const combatDeMasseProvisoire = !!s.massBattle?.combatScene && s.battle?.over !== 'victoire';
-  for (const personnage of places) {
-    if (!estPersonnageJoueur(personnage) || Object.prototype.hasOwnProperty.call(s.dossiersDeDestinee, personnage.id)) continue;
-    if (combatDeMasseProvisoire && inBattleId(s.battle, personnage.id)) continue;
-    const defunt = porteurParId(s, personnage.id) ?? personnage;
-    if (!defunt.dead || !defunt.deces || !talentAcquisitions(defunt, 'destinee-5e')) continue;
+  for (const defunt of defuntsDesJoueurs(s)) {
+    if (!defunt.deces || Object.prototype.hasOwnProperty.call(s.dossiersDeDestinee, defunt.id) || !talentAcquisitions(defunt, 'destinee-5e')) continue;
     const prophetie = prophetieEnVigueur(defunt.destinee);
     const place = placeDuHeros(s, defunt.id);
     if (!prophetie || !place) continue;
-    const participantId = Object.prototype.hasOwnProperty.call(titulaireParHeros, defunt.id) ? titulaireParHeros[defunt.id] : undefined;
+    const participantId = joueurDe(s.succession, defunt.id);
     nouveautes.push([defunt.id, {
       nom: nomDuMembre(s, defunt),
       prophetie,
@@ -150,11 +153,7 @@ function effetsDeLaConcordance(s: Jeu, d: DossierDeDestinee, defuntId: string) {
     if (h && !h.dead) plafonds.set(allieId, fortuneMax(h));
   }
   const acteurs = plafonds.size ? ecrireActeur(s, [...plafonds.keys()], (h) => ({ ...h, fortune: plafonds.get(h.id) })) : {};
-  const succession = s.successionDeDestinee;
-  const droits = d.participantId === undefined || succession.droits.some((droit) => droit.defuntId === defuntId)
-    ? succession.droits
-    : [...succession.droits, { defuntId, participantId: d.participantId }];
-  return { ...acteurs, successionDeDestinee: { ...succession, droits } };
+  return { ...acteurs, succession: ouvrirLeDroit(s.succession, defuntId, { don: 'destin' }) };
 }
 
 export const TABLES = {

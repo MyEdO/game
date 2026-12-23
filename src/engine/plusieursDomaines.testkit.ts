@@ -1,6 +1,6 @@
 /**
  * PLUSIEURS DOMAINES DE FIXTURE : aux deux Vents de `ventsDeTest.testkit.ts` s'ajoutent un Domaine qui ignore l'armure de
- * métal, un Domaine sans Vent que canalise celui d'un autre, un Sort à deux Vents, des objets liés à un Vent et une immunité
+ * métal, un Domaine sans Vent que canalise celui d'un autre, un Sort à deux Vents, des objets liés à un Domaine et une immunité
  * à un Domaine. HEPG 35 l.23-35 ; HEPG 37 l.5-11 ; HEPG 41 l.13 ; VDM 12 l.7-50 ; VDM 13 l.24 ; LDB 50 l.43
  */
 import { catalogueDeTest, livreDe, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
@@ -25,14 +25,14 @@ export const SORT_NOIR = { ...SORT_A, id: 'sort-noir-de-test', label: 'Sort noir
 
 const objet = (id: string, champs: Partial<Objet>) => ({
   id, type: 'trappings', label: id, accord: 'feminin', categorie: 'trapping', subType: { id: 'vetements-et-accessoires' as never }, enc: 1,
-  availability: 'commune', qualities: [], price: { gold: 1, silver: 0, brass: 0 }, desc: 'Objet de test.', source: SOURCE, specsSource: 'winds', ...champs,
+  availability: 'commune', qualities: [], price: { gold: 1, silver: 0, brass: 0 }, desc: 'Objet de test.', source: SOURCE, specsSource: 'arcaneDomains', ...champs,
 }) as Objet;
-/** Une robe liée à un Vent : +1 DR à la Focalisation. */
+/** Une robe liée à un Domaine : +1 DR à la Focalisation. */
 export const ROBE = objet('robe-de-test', { passive: [{ op: 'skillDRBonus', skill: { id: 'focalisation' }, bonus: 1 }] as never });
-/** Un bâton lié à un Vent, sur commande : −1 au NI des Sorts de son Vent et des Sorts communs. */
+/** Un bâton lié à un Domaine, sur commande : −1 au NI des Sorts de son Domaine et des Sorts communs. */
 export const BATON = objet('baton-de-test', {
   categorie: 'melee', subType: { id: 'armes-d-hast' as never }, hands: 2, reach: 'Longue', damage: { plusBF: true, flat: 4 }, availability: 'exotique',
-  niMods: [{ delta: -1, min: 0, scope: { communs: true, ventDeLObjet: true }, source: SOURCE, desc: 'Bâton de test.' }],
+  passive: [{ op: 'castingNumberMod', modificateur: { delta: -1, min: 0, scope: { domains: ['$arg'], commun: true }, source: SOURCE } }] as never,
 });
 export const IMMUNISE_AU_DOMAINE_A = { id: 'immunise-au-domaine-a-de-test' };
 
@@ -43,7 +43,7 @@ export function catalogueAPlusieursDomaines(fond: Catalogue, regles: Record<stri
   const enMer: Record<string, number> = { [DOMAINE_A.id]: 1, [DOMAINE_B.id]: -1 };
   return catalogueDeTest({
     ...livre,
-    'domains.json': [...livre['domains.json']!.map((d) => (d.id in enMer ? { ...d, seaModifier: { focalisationDR: enMer[d.id] } } : d)), DOMAINE_DE_METAL, DOMAINE_NOIR],
+    'domains.json': [...livre['domains.json']!.map((d) => (d.id in enMer ? { ...d, arcane: { id: 'feu' as const }, seaModifier: { focalisationDR: enMer[d.id] } } : d)), DOMAINE_DE_METAL, DOMAINE_NOIR],
     'spells.json': [...livre['spells.json']!, SORT_A_B, SORT_A_C, SORT_NOIR],
     'trappings.json': [...livre['trappings.json']!, ROBE, BATON],
     'traits.json': [...livre['traits.json']!, { id: IMMUNISE_AU_DOMAINE_A.id, type: 'traits', label: 'Immunisé', desc: 'Trait de test.', source: SOURCE, capabilities: { spellDomainImmunity: { id: DOMAINE_A.id as never } } }],

@@ -13,6 +13,7 @@
 - [Organisations criminelles nommées et leur Niveau](#organisations-criminelles-nommées-et-leur-niveau)
 - [Fonder et agrandir un gang (Assemble the Gang, Build Gang)](#fonder-et-agrandir-un-gang-assemble-the-gang-build-gang)
 - [Activités du gang : Organising Crime et Maintain Influence](#activités-du-gang--organising-crime-et-maintain-influence)
+- [Activités criminelles (Criminal Endeavours)](#activités-criminelles-criminal-endeavours)
 - [Événements criminels (table d100)](#événements-criminels-table-d100)
 - [Guerre des gangs (Gang War)](#guerre-des-gangs-gang-war)
 - [Obligations des membres (cotisations, territoire)](#obligations-des-membres-cotisations-territoire)
@@ -235,6 +236,53 @@ Le chapitre IV de DSLF ne dit pas si ses Activités de gang entrent dans ce plaf
 Ambiguïtés : DSLF 059 l.25 annonce *one of the following actions* mais seules deux options suivent (DSLF 059 l.27-33). Les Événements criminels emploient d'autres noms pour ces options, Get Muscle (DSLF 060 l.49) et Get Resource (DSLF 060 l.23), au lieu des titres Call on Muscle et Get Resources (DSLF 059 l.27, l.31).
 
 **Implémente :** [État calculé](../implemente.generated.md#4ecrime-organiseactivites-du-gang-organising-crime-et-maintain-influence)
+
+---
+
+## Activités criminelles (Criminal Endeavours)
+
+**Source :** DSLF 040 l.5-37
+
+Quatre Activités d'entre deux aventures, ouvertes à tout Personnage (DSLF 040 l.5). Les lectures ci-dessous sont retenues au plus juste (#7628), révisables.
+
+**Marché noir (Black Market)** — Marchandage Intermédiaire (+0).
+
+> « On a success, their contacts find the item for them with its price increased by twice its usual value. » — DSLF 040 l.11
+
+> « Alternatively, Fences and Bawds may use this Endeavour to sell illicit items, making a **Challenging (+0) Haggle** Test to sell something for half the item's standard value. This is increased by 10% for every additional 2 SL. » — DSLF 040 l.11
+
+- Achat : *increased by twice* se lit « augmenté du double », donc trois fois le prix, dû seulement si l'objet est trouvé. Les objets offerts sont ceux qu'aucun marchand ne tient en stock.
+- Vente : réservée aux Carrières de receleur et d'entremetteur ; les 10 % sont des points de la valeur de l'objet, par tranche entière de 2 DR.
+
+**Tripot (Gambling Den)** — Pari Difficile (-20), sur une mise choisie.
+
+> « This Endeavour cannot be carried out after the Banking Endeavour. » — DSLF 040 l.17
+
+> « On a success, the character earns back their stake plus the same amount for each +SL. If they fail they lose the stake, and owe the house a debt equal to the stake for every -SL. » — DSLF 040 l.19
+
+- La mise est versée d'avance. La dette se paie aussitôt sur la bourse ; le livre ne dit pas comment se règle le reste, qui demeure dû et se réclame à la fin de chaque interlude (valeur maison).
+- L'interdit vaut pour toute Opération bancaire de l'interlude en cours.
+
+**Identité d'emprunt (Plant Identities)** — Divertissement (Comédie) Complexe (-10).
+
+> « If their chosen identity is of a higher Status than their own, they must spend money equal to their entire *Income* Endeavour per Status level. » — DSLF 040 l.29
+
+> « Should they succeed, any Charm and Performance Tests made as their chosen identity in their next adventure benefit from +2 SL. In addition, any Character who would not normally have the *Secret Identity* Talent counts as having it for their next adventure provided that adventure takes place in the same region as the one in which they established their false identity. » — DSLF 040 l.29
+
+- *Per Status level* se lit par Standing : le maximum des Revenus du Personnage pour chaque Standing qui sépare son Statut de celui de l'identité (cinq par Échelon, LDB 08 l.9).
+- Sous le Talent, le Personnage compte aux Tests sociaux le Statut de l'identité quand il vaut mieux que le sien (LDB 10 l.564-570). Qui a le Talent en propre garde ses identités dans toute région, et prête à chaque Niveau du Talent le Statut d'une Carrière choisie, au Niveau qu'il tient dans la sienne : le livre ne dit pas lequel (valeur maison). L'identité d'une personne célèbre, plus difficile au gré du MJ, n'est pas offerte.
+
+**Campagne de rumeurs (Whisper Campaign)** — Charme Difficile (-20).
+
+> « On a success, the rumour spreads through the town, raising or lowering a target's Status by one level for a week. » — DSLF 040 l.37
+
+> « However, for each -2 SL the Test is failed by, people assume the opposite of whatever the rumours suggest, meaning if a Character tries to lower someone's Status, it is raised instead. On an Impressive Failure or worse, the Character gains a reputation for spreading gossip. » — DSLF 040 l.37
+
+- *One level* se lit d'un Standing. Le livre compte la semaine depuis la rumeur ; elle se compte ici depuis le début de l'aventure suivante, seul temps où un Statut se lit (valeur maison).
+- Chaque tranche de 2 DR négatifs produit un Standing d'effet inverse. La réputation de colporteur n'est pas chiffrée : -10 en Charme et en Ragot pendant l'aventure suivante, à -4 DR ou pire (valeur maison).
+- Les cibles sont les Personnages de l'interlude : aucun PNJ nommé ne porte un Statut qu'un Test lirait. Les détails ajoutés par 2 DR de réussite sont narratifs.
+
+**Implémente :** [État calculé](../implemente.generated.md#4ecrime-organiseactivites-criminelles-criminal-endeavours)
 
 ---
 

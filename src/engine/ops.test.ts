@@ -232,7 +232,7 @@ describe('resolveFormula', () => {
   });
 });
 
-describe('`{minimum, of}` — la borne basse est un terme de la formule (AA 07 l.113, LDB 18 l.88)', () => {
+describe('`{minimum, of}` — la borne basse est un terme de la formule (AA 07 l.113, LDB 18 l.110)', () => {
   /** « inutilisable pour 1d10 – (Bonus d'Endurance) Rounds (minimum de 1) ». */
   const CHOC_AU_BRAS: Formula = { minimum: 1, of: { sum: [{ dice: { n: 1, sides: 10 } }, { times: { of: { bonusOf: 'endurance' }, factor: -1 } }] } };
   const de = deFixe;
@@ -677,9 +677,9 @@ describe('applyOps — opérations unitaires', () => {
       expect(lines).toEqual([{ sorte: 'sansObjet', nom: 'Cobaye', raison: { op: 'disarm' } }]);
     });
 
-    it("localisation 'corps' (« au hasard l'un de vos deux bras ») → tirage aléatoire via ctx.rng", () => {
+    it("localisation 'corps' (« au hasard l'un de vos deux bras ») → la main du dé tiré", () => {
       const c = withWeapon();
-      const rngMain: RNG = deFixe(0); // pioche 'main'
+      const rngMain: RNG = deFixe(1);
       applyOps(c, [{ op: 'disarm' }], { catalogue: cat, auteurId: null, idNeuf: idsDeTest, location: 'corps', rng: rngMain });
       expect(c.loadouts![0].main).toBeUndefined();
     });
@@ -1150,5 +1150,25 @@ describe('op `narrative` : une entrée `narration`, la prose de la donnée telle
       const { nombre } = e as { nombre: number };
       expect(Number.isInteger(nombre) && nombre >= 1 && nombre <= 10, String(nombre)).toBe(true);
     }
+  });
+});
+
+describe('op `wounds` à une jambe au hasard, `testMod` en jours (AA 10 l.392 ; DSLF 030 l.38)', () => {
+  it('les PA déduits sont ceux de la jambe tirée', () => {
+    const c = combattantDeTest();
+    const pertes = [...Array(12).keys()].map((graine) => {
+      const cible = combattantDeTest({ armour: { ...c.armour, corps: 9, jambeG: 2, jambeD: 5 } });
+      const avant = cible.wounds.current;
+      applyOps(cible, [{ op: 'wounds', amount: 8, ignoreTB: true, ignoreAP: false, apFrom: 'jambe' }], { auteurId: null, idNeuf: idsDeTest, rng: makeRNG(graine + 1) });
+      return avant - cible.wounds.current;
+    });
+    expect([...new Set(pertes)].sort()).toEqual([3, 6]);
+  });
+
+  it('le modificateur dure ses jours et ne garde pas sa durée en passif', () => {
+    const c = combattantDeTest();
+    applyOps(c, [{ op: 'testMod', amount: -2, unite: 'dr', characteristic: 'sociabilite', durationDays: 3 }], { auteurId: null, idNeuf: idsDeTest, rng: desDuTest, now: 0 });
+    expect(c.activeEffects![0].duration).toEqual({ scale: 'clock', until: 3 * 24 * 60 });
+    expect(JSON.stringify(c.activeEffects![0])).not.toContain('durationDays');
   });
 });

@@ -9,16 +9,16 @@ import { elanFixe } from '../engine/elan.testkit';
 import { describe, expect, it } from 'vitest';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { opPoseeDe } from '../engine/journal.testkit';
-import { itemFromTrappingById } from '../engine/items';
+import { attacherLaMutation, itemFromTrappingById } from '../engine/items';
 import { isRation } from '../engine/items';
 import { contractDisease } from '../engine/disease';
 import { aubeApresNuits, dawnMinute, dayIndex, MINUTES_PER_DAY } from '../engine/clock';
-import { deDeLaPartie, deFixe, deSelonLaPlage, desEnSuite } from '../engine/dice.testkit';
+import { deDeLaPartie, deSelonLaPlage, desEnSuite } from '../engine/dice.testkit';
 import { blessuresDeBase, blessuresSurLeProfil } from '../engine/combattantDeTest.testkit';
 import type { Combatant } from '../engine/types';
 import { ENTREES_DU_BANC, capterLesEntrees, catalogueDuBanc, catalogueDuJeu5e, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { entreeDeFait, faitDePossession, objetPossede } from '../engine/faits';
-import { draineCascade } from './cascade.testkit';
+import { draineCascade, exposesAuRisque, risquesDeContagion } from './cascade.testkit';
 import { arena } from './mapSpec';
 import { registerScene, resetSceneRegistry } from './monde/registreDesScenes';
 import type { Scene, SceneEntity } from './monde/scene';
@@ -40,7 +40,6 @@ import { creerPartie } from './partie';
 import type { Jeu } from './etat';
 import { DESIGNATIONS } from './designations';
 import type { MapPlace, CouchageDAuberge, PlaceService, ReposDAuberge, WorldMap } from './worldMap';
-import { attachMutation } from '../engine/corruption';
 import { makeRNG } from '../engine/dice';
 import { poserBattleRng, seedBattleRng } from './battleRng';
 import { findMutationById } from '../data';
@@ -102,7 +101,7 @@ const hero = (id: string, p: Partial<Combatant> = {}): Combatant =>
     ...p,
   }) as Combatant);
 
-const malade = (id: string, p: Partial<Combatant> = {}) => hero(id, { diseases: [contractDisease('infection-mineure', deFixe(1), { incubation: 0, duration: 6 })!], ...p });
+const malade = (id: string, p: Partial<Combatant> = {}) => hero(id, { diseases: [contractDisease('infection-mineure', { incubation: 0, duration: 6 })!], ...p });
 /** Un blessé dont le Test de récupération réussit : la nuit au logis ne lui rend rien d'autre. LDB 18 l.296 */
 const blesse = (id: string) => hero(id, { wounds: blessuresDeBase(12, 3), skills: [{ id: 'resistance', advances: 60, characteristic: 'endurance' }] });
 const rations = (h: Combatant) => (h.items ?? []).filter(isRation).length;
@@ -597,37 +596,35 @@ describe('le logement de la réserve', () => {
     const banc = bancALaReserve([hero('temoin')], [hero('dormeur')], carteDeTest([asile]));
     banc.getState().installerLeMembre('dormeur', a('asile'));
     banc.getState().avancerLeTemps(MINUTES_PER_DAY);
-    const contagion = banc.getState().pendingCascade?.participants.find((e) => e.kind === 'contagion');
-    expect((contagion?.participants ?? []).map((p) => p.id)).toEqual(['dormeur']);
-    draineCascade(banc.getState);
+    expect(exposesAuRisque(banc.getState, 'courante-galopante', 100)).toEqual(['dormeur']);
   });
 
   it('le risque du repas est tiré à minuit et celui du couchage à l’aube, chacun une fois', () => {
     const risque = { maladie: { id: 'courante-galopante' }, pourcent: 100 } as const;
     const asile = etablissement('asile', { couchages: [couchage('commune', 0, risque), couchage('repas', 0, risque)] });
     const banc = bancALaReserve([hero('temoin')], [hero('dormeur')], carteDeTest([asile]));
-    const contagions = () => banc.getState().pendingCascade?.participants.find((s) => s.kind === 'contagion')?.participants ?? [];
+    const risques = () => risquesDeContagion(banc.getState);
     const arrivee = MINUTES_PER_DAY - 1;
     banc.getState().avancerLeTemps(arrivee);
     banc.getState().installerLeMembre('dormeur', a('asile'));
 
     banc.getState().avancerLeTemps(1);
-    expect(contagions().map((r) => [r.id, r.meta?.contagionRestante])).toEqual([['dormeur', 0]]);
+    expect(risques()).toEqual([['dormeur', 'courante-galopante']]);
     draineCascade(banc.getState, 200, () => 1);
 
     const aube = aubeApresNuits(arrivee, 1);
     banc.getState().avancerLeTemps(aube - MINUTES_PER_DAY);
-    expect(contagions().map((r) => [r.id, r.meta?.contagionRestante])).toEqual([['dormeur', 0]]);
+    expect(risques()).toEqual([['dormeur', 'courante-galopante']]);
     draineCascade(banc.getState, 200, () => 1);
 
     banc.getState().avancerLeTemps(1);
-    expect(contagions()).toEqual([]);
+    expect(risques()).toEqual([]);
   });
 
   it('le temps émet pour le membre le début du jour, et le réveil à celui qui a dormi sous un toit seulement', () => {
     const desespere = (id: string) => hero(id, { traits: [{ id: 'desespoir' }] });
     const sporadique = hero('sporadique');
-    attachMutation(sporadique, { ...findMutationById('haine-sporadique')!, roll: 1 }, makeRNG(7));
+    attacherLaMutation(sporadique, { ...findMutationById('haine-sporadique')!, roll: 1 }, makeRNG(7), []);
     const banc = bancALaReserve([hero('temoin')], [desespere('aLAbri'), hero('temoinAbri'), desespere('auVillage'), hero('temoinVillage'), sporadique]);
     for (const id of ['aLAbri', 'temoinAbri']) banc.getState().installerLeMembre(id, a('relais'));
     for (const id of ['auVillage', 'temoinVillage']) banc.getState().installerLeMembre(id, a('village'));
@@ -777,7 +774,7 @@ describe('le temps passe sur les compagnies au monde (plan 2026-12-03-tour-de-ca
     ['logé à la chambre', a('chambre')],
   ] as const)('le membre %s d’une compagnie de l’IA posée déclare les symptômes de sa maladie : la ligne va au journal, aucune fenêtre ne tient la main (MyEdO/game#5585)', (_cas, logement) => {
     const banc = bancAuLieu([], []);
-    compagnieDeLIA(banc, [hero('malade', { diseases: [contractDisease('infection-mineure', deFixe(1), { incubation: 1, duration: 6 })!] })]);
+    compagnieDeLIA(banc, [hero('malade', { diseases: [contractDisease('infection-mineure', { incubation: 1, duration: 6 })!] })]);
     if (logement) {
       installerLeReserviste(banc.getState, banc.setState, ['malade'], logement, 'toutes');
       expect(reserveDuHeros(banc.getState(), 'malade')!.membre.lieu?.noeud).toEqual(logement);
@@ -952,7 +949,7 @@ describe('le camp d’une compagnie au monde (plan 2026-12-03-tour-de-campagne �
   it('les deux Tests quotidiens du même jour d’un héros du groupe détaché à deux maladies sont deux étapes, jouées chacune (MyEdO/game#7218)', () => {
     const banc = bancAuLieu([hero('temoin')], []);
     seedBattleRng(3);
-    const maladie = (id: string) => contractDisease(id, deFixe(1), { incubation: 0, duration: 6 }, CATALOGUE)!;
+    const maladie = (id: string) => contractDisease(id, { incubation: 0, duration: 6 }, CATALOGUE)!;
     const gages = { payeeJusqua: 10 * MINUTES_PER_DAY, detacheDe: banc.getState().compagnieDuGroupe };
     compagnieDeLIA(banc, [hero('malade', { gages, diseases: [maladie('maladie-difficile-de-test'), maladie('maladie-tres-difficile-de-test')] })]);
     banc.getState().laisserPasserLeTemps(MINUTES_PER_DAY);
@@ -998,8 +995,7 @@ describe('la note d’un établissement payant (LDB 66 l.12-16, MyEdO/game#5906)
     banc.setState({ worldMap: carteDeTest([etablissement('auberge', { couchages: [couchage('commune', 8, risque), couchage('repas', 3)] })]) });
     banc.getState().installerLeMembre('fauche', a('auberge'));
     banc.getState().avancerLeTemps(aubeApresNuits(0, 1));
-    const etapes = banc.getState().pendingCascade?.participants ?? [];
-    expect(etapes.some((e) => e.kind === 'contagion'), 'aucun risque du couchage impayé').toBe(false);
+    expect(risquesDeContagion(banc.getState), 'aucun risque du couchage impayé').toEqual([]);
     expect(recuperationsDe(banc, 'fauche'), 'il dort dehors, sa récupération se joue').toBe(1);
     draineCascade(banc.getState);
     expect(notesDe(banc)).toEqual([['fauche', 'couchage', 0, true]]);

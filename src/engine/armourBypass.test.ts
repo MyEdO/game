@@ -1,7 +1,7 @@
 /**
  * Matière de l'Armure du Trait (#1463) : les règles qui contournent une matière la lisent sur le Trait comme sur
  * une pièce portée. LDB 62 l.270 (Perforante) ; LDB 48 l.106 (Cieux) ; LDB 46 l.150-152 (Repousser les Vents) ;
- * LDB 85 l.39. Profils de fixture : MCLB 04 l.29 (Armure (Peau) 2), EDO 02 l.284 (Armure (Chemise de mailles) 2).
+ * LDB 85 l.39. Profils de fixture : MCLB 04 l.40 (Armure (Peau) 2), EDO 02 l.284 (Armure (Chemise de mailles) 2).
  */
 import { describe, it, expect } from 'vitest';
 import type { Combatant, Weapon } from './types';
@@ -13,12 +13,11 @@ import type { TraitInstance } from './statEntry';
 import { creatureToCombatant, spawnEnemy } from '../noyau/monde/spawn';
 import { bypassedAP, sourcesDArmureA } from './armourBypass';
 import { combattantDeTest } from './combattantDeTest.testkit';
-import { attachMutation } from './corruption';
 import { idsDeTest } from './idsDeTest.testkit';
 import { makeRNG } from './dice';
 import { endOfRound } from './conditions';
 import { spellOps } from './flowCore';
-import { damageArmour, deviatableArmourAt, itemFromTrappingById, recomputeLoadout } from './items';
+import { attacherLaMutation, damageArmour, deviatableArmourAt, itemFromTrappingById, recomputeLoadout } from './items';
 import { applyOps } from './ops';
 import { woundsFromHit } from './woundsCalc';
 import { domainMissileMods } from './domainAttributes';
@@ -171,7 +170,7 @@ describe('usure de l’Armure de Trait (LDB 63 l.19, LDB 85 l.39)', () => {
 
   it('la Déviation sacrifie le PA du Trait avant les Écailles épineuses hors Déviation', () => {
     const c = profil();
-    attachMutation(c, mutationById('ecailles-epineuses', cat)!, makeRNG(1), cat);
+    attacherLaMutation(c, mutationById('ecailles-epineuses', cat)!, makeRNG(1), [], cat);
     recomputeLoadout(c);
     applyOps(c, [{ op: 'grantTrait', trait: { id: 'armure', value: 1, matiere: 'peau' } }], ctx());
     expect(effectiveArmourAt(c, 'corps')).toBe(2);

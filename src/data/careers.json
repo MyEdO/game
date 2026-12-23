@@ -21,6 +21,9 @@
         }
       ]
     },
+    "grantGroups": [
+      "agitateur"
+    ],
     "source": {
       "book": "livre-de-base",
       "page": 53
@@ -143,7 +146,28 @@
     "class": {
       "id": "citadins"
     },
-    "desc": "*Vous vivez dans la rue et vous subsistez grâce à la charité des autres, vous servant de votre charisme et de votre force de persuasion.*\n\nLa rumeur, que l'on entend principalement dans les campagnes, prétendant que les rues d'Altdorf sont pavées d'or n'est qu'une moquerie cruelle envers ses Mendiants. Ils ne peuvent que se reposer sur la générosité des étrangers, et récupèrent les détritus issus de la fange de la ville, alors que certains dandys fanfarons n'hésitent pas à leur donner, sourire aux lèvres, quelques piécettes pour les faire déguerpir. Les lois ne leur accordent que peu de protection, et la garde n'a pas beaucoup de sympathie pour les vagabonds.\n\nLes Mendiants, pour la plupart orphelins, échouent dans les rues après avoir effectué de nombreux allers-retours dans des Maisons de Miséricorde une bonne partie de leur vie. Une fois qu'ils ont appris les rudiments du quémandage et qu'ils savent à peu près faire la manche, les Mendiants améliorent leurs techniques à l'aide de déguisements et autres stratagèmes pour attirer la compassion d'autrui. Certains Mendiants ne sont cependant pas des démunis, mais des employés des échelons les plus bas de l'échelle sociale, comme les vidangeurs, les chiffonniers et les collecteurs d'os.\n\n« S'il-vous-plaît, madame, je vous en supplie, donnez-moi juste quelques pièces de cuivre pour ce soir. Même un simple sou fera l'affaire – Gutbäcker vend du pain rassis. »\n\n– Elsie, Clocharde halfling\n\n« J'ai perdu ma jambe au cours de la Bataille de Bögenwasser. J'ai eu les deux mains dévorées par un squig lorsque les gobelins nous ont tendu une embuscade pendant notre patrouille près de Bögenauser. Tout ça pour protéger le Reikland et notre Empereur. »\n\n– Klaas, Soldat vétéran\n\n« Tu pourras aller sur Königsplatz la semaine prochaine – j'ai besoin que tu fiches du bordel sur Luitpoldstrasse aujourd'hui. Pourquoi ? Mieux vaut ne pas demander, tout ce que t'as à savoir c'est que les Cutters ont besoin que la Garde soit distraite. Et, pour le bien de mes affaires, je fais en sorte de ne pas offenser les Cutters, et si tu veux devenir prospère, je te conseille de suivre mon exemple. »\n\n– « Le Kaiser », Roi des Mendiants d'Altdorf\n\nCeux qui vivent dans la rue ne peuvent changer qu'en la quittant. Certains Mendiants n'hésiteront pas à abandonner les caniveaux derrière eux dès qu'une opportunité de partir à l'aventure se présentera à eux, tant qu'ils ne sont pas utilisés comme chair à canon. Ceux qui n'ont pas les moyens d'engager un porteur peuvent employer un autre mendiant, sachant que la débrouillardise de ces derniers est d'un grand secours lorsqu'on se retrouve affamé et sans le sou. Et, si jamais les choses tournent mal, il n'est pas bien compliqué de retourner à une vie de mendicité.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "08",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "prince-marchand-or-3",
+          "secOcc": 1,
+          "b0": 3,
+          "b1": 5,
+          "sum": "4a91be54595d2181"
+        },
+        {
+          "kind": "blocs",
+          "sec": "roi-des-mendiants-argent-2",
+          "secOcc": 1,
+          "b0": 3,
+          "b1": 9,
+          "sum": "c4eb20e90fa1251a"
+        }
+      ]
+    },
     "source": {
       "book": "livre-de-base",
       "page": 58
@@ -169,8 +193,8 @@
           "kind": "blocs",
           "sec": "roi-des-mendiants-argent-2",
           "secOcc": 1,
-          "b0": 8,
-          "b1": 15,
+          "b0": 10,
+          "b1": 17,
           "sum": "d26b1c0575ce309a"
         }
       ]
@@ -326,7 +350,20 @@
     "class": {
       "id": "courtisans"
     },
-    "desc": "*Vous êtes les yeux et les oreilles d'un autre, révélant secrets et mensonges.*\n\nLes Espions sont des personnes courageuses (ou imprudentes) qui, en secret, partent à la pêche aux informations pour leurs clients. Un espion bien infiltré devient un atout considérable pour quiconque cherche à obtenir des informations sur les activités d'un adversaire. Ils passent des mois, voire des années, à se façonner une identité des plus banales et à établir des liens avec un ou plusieurs groupes d'individus. Chacune de leurs actions est risquée. Même s'ils sont capturés, il est rare que les Espions soient immédiatement exécutés ; le plus souvent, ils sont longuement torturés. De nombreux Informateurs sont contraints, par chantage ou autre forme de menace, à pratiquer l'espionnage. Un espion talentueux va bien gagner sa vie, mais il s'avère encore plus difficile de mettre fin à ce genre d'activités que d'en poursuivre la pratique. Du fait que les Espions vont tout faire pour éviter d'attirer l'attention, ils sont très rarement précédés par leur réputation, à moins que cette dernière ne se révèle aussi anonyme qu'eux-mêmes.\n\n« Trahison ? C'est tout ? Pour l'amour de... ne suis-je pas inculpé de haute trahison ? J'ai accompli tout un tas de choses terribles. Dois- je vous en faire une liste ? Ça n'a rien de personnel ? Eh bien ça l'est maintenant, espèce de crétin moralisateur »\n\n– Sieben Dietmund, accusé de trahison et de mépris.\n\nOn trouve, un peu partout dans le Vieux Monde, des Espions au service d'organisations connues. Au cours de leurs enquêtes, les Espions se retrouvent impliqués dans des intrigues qui peuvent être sans risques, ou beaucoup plus sinistres. Ils sont souvent contraints à la fuite lorsque leur identité, ou leurs allégeances sont mises au jour. Ces individus utilisent leurs talents de déguisement pour cacher leur vraie nature et éviter de se faire capturer. Plus d'un Espion s'est retrouvé à partir à l'aventure après avoir rejoint un groupe de héros qui l'auront pris dans leur groupe bien malgré eux lors d'une tentative d'évasion.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "08",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "ambassadeur-or-5",
+          "secOcc": 1,
+          "b0": 3,
+          "b1": 7,
+          "sum": "1f5ac2269498aabf"
+        }
+      ]
+    },
     "source": {
       "book": "livre-de-base",
       "page": 65
@@ -773,7 +810,28 @@
     "aLaPlaceDe": {
       "id": "chasseur-de-primes"
     },
-    "desc": "Les forêts antiques et mortelles du Vieux Monde sont un véritable refuge pour bandits et autres dangereux parias. Elles regorgent de prédateurs naturels comme des ours, des loups et des araignées géantes. Et si ces dangers ne sont pas suffisants pour pousser les voyageurs à y écourter leur séjour, alors les créatures contre nature qui y résident aussi, comme les infâmes trolls, les hardes d'hommes-bêtes ou même les morts-vivants, le seront peut-être. Mais les Rôdeurs fantômes sont sans doute la plus mortelle de toutes ces menaces. Si les hauts elfes d'Ulthuan admirent et respectent la beauté de la nature, les elfes sylvains, eux, sont renommés pour la férocité dont ils peuvent faire preuve pour défendre leurs terres. Les Rôdeurs fantômes l'illustrent parfaitement. La détermination et le savoir-faire avec lesquels ces maîtres archers traquent tout ce qui menace la nature terrifieraient n'importe qui, si leur vitesse et leur silence presque surnaturels ne les rendaient pas pratiquement indécelables. L'harmonie des Rôdeurs fantômes avec la nature est telle que celle-ci semble presque cacher les traces de leur passage aux yeux indiscrets. Ils sont tellement dévoués à leur tâche que même les autres elfes sylvains les trouvent intimidants: leur dévotion confine à l'obsession malsaine pour un peuple si émotif.\n\n« Y avait une harde d'hommes-bêtes qui rôdait pas loin de Drachenhöhle, du coup on a dû sortir les chevaux et partir à leur recherche. C'était facile de suivre leur trace, ils piétinaient tout sur leur passage et en plus, ils puaient comme des latrines d'orcs. On les a retrouvés morts dans leur camp, chacun percé d'une flèche en plein cœur. Bon le truc, c'est que les gars et moi, on s'est déjà frottés aux elfes de la forêt une ou deux fois. Ils fabriquent eux-mêmes leur équipement, du coup l'empennage de leurs flèches, c'est un peu un genre de signature. Là, c'étaient toutes les mêmes. Donc toute la harde a été butée par un seul archer. Les gars et moi, on a enterré les cadavres et semé quelques graines par-dessus, mais je peux te dire, on s'est barré TRÈS prudemment. »\n\n– Gunther Rosch, Soldat impérial\n\nPour les Rôdeurs fantômes, la forêt est sacrée par-dessus tout. Ils ne tolèrent aucune transgression, et qu'il s'agisse d'une bête du Chaos qui erre sans but ou d'un simple paysan qui coupe du petit bois, tout intrus subira le même châtiment. Même si c'est dans les forêts que l'on croise le plus de Rôdeurs fantômes, ils sont à l'aise dans n'importe quelle étendue naturelle, considérant la protection d'une montagne vierge isolée avec autant au sérieux que celle d'une clairière en forêt (ce qui ne manque pas de leur attirer les foudres de nombreux mineurs nains). Les Rôdeurs fantômes aiment la solitude, et préfèrent arpenter la nature seuls plutôt que vivre au sein des royaumes elfiques qu'ils protègent. Cependant, ils sont pragmatiques, et tout à fait capables de travailler en groupe.",
+    "descRef": {
+      "book": "archives-de-l-empire-1",
+      "ch": "07",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "arpenteur-des-karak-argent-4",
+          "secOcc": 1,
+          "b0": 3,
+          "b1": 3,
+          "sum": "3006472cb50f98e9"
+        },
+        {
+          "kind": "blocs",
+          "sec": "courroux-de-la-foret-argent-3",
+          "secOcc": 1,
+          "b0": 3,
+          "b1": 6,
+          "sum": "9ed65363cd4e2db8"
+        }
+      ]
+    },
     "source": {
       "book": "archives-de-l-empire-1",
       "page": 91
@@ -1451,6 +1509,22 @@
       "book": "livre-de-base",
       "page": 94
     },
+    "avantLesRevenus": {
+      "kind": "effet",
+      "effet": {
+        "type": "ops",
+        "on": "heros",
+        "ops": [
+          {
+            "op": "tirageCommun",
+            "table": {
+              "id": "evenements-de-contrebande"
+            },
+            "cible": "heros"
+          }
+        ]
+      }
+    },
     "enGeole": true
   },
   {
@@ -1960,7 +2034,28 @@
     "class": {
       "id": "ruraux"
     },
-    "desc": "Les gardiens de troupeaux de rhinox sont les rares ogres qui parviennent à penser à leur avenir, tout en se remplissant la panse sur le moment. Lorsqu'ils sont en possession de quelques rhinox, la plupart des ogres estiment qu'ils doivent immédiatement se mettre quelque chose sous la dent. Les gardiens de troupeaux, quant à eux, préfèrent préserver une partie de leurs rhinox au lieu de les dévorer sur place. Leurs tâches comprennent l'élevage et le soin aux animaux, ainsi que la lutte contre les autres ogres s'approchant un peu trop près des enclos ou des pâturages en quête de leur prochain repas. Ils négocient de beaux mâles pour la reproduction et sont toujours à la recherche de nouvelles bêtes à intégrer à leur troupeau.\n\nDans les Montagnes des Larmes, leurs talents rendent les gardiens de troupeau indispensables, car les bêtes qu'ils élèvent sont utilisées pour le travail et la guerre, en plus de servir de nourriture. Ce poste est extrêmement convoité, car il est accordé uniquement aux ogres se montrant capables de capturer, d'élever et d'entretenir ces bêtes, en plus de maîtriser leur propre appétit.\n\n« Oh, ce sont de belles bêtes. Certes, ils empestent jusqu'aux cieux, leurs poils sont semblables à des ronces, et ne me lancez pas sur leurs déjections. Mais ce sont tout de même de beaux spécimens. Argruk s'est occupée de son dernier rhinox jour et nuit, surtout quand il y avait d'autres ogres dans les parages. Je l'ai vue jeter un type imposant, un de ces mercenaires de Nuln, du haut d'une falaise pour avoir essayé de voler la bête. Pauvre Argruk, c'est la première fois que j'ai vu une ogresse pleurer, elle a fini par dévorer son fidèle compagnon pendant un siège. Elle n'a plus jamais été la même après ça. Depuis, elle arbore son crâne sur sa massue. »\n\n— Morris Piedmarteau, « Mocheté », cuisinier halfling\n\nTrès peu de gardiens de rhinox parviennent jusqu'à l'Empire. Quand c'est le cas, c'est toujours après avoir perdu leur troupeau à cause de la gloutonnerie des tribus qu'ils croisent en cours de route. Certains changent de carrière pour se tourner vers une activité plus recherchée (ils deviennent généralement mercenaires), mais d'autres parviennent à trouver du travail en s'occupant de bêtes moins imposantes. Pourtant, tous se languissent des créatures qu'ils ont autrefois élevées, à la fois par nostalgie de leur foyer et pour le respect que leur conférait leur ancien statut. Ceux qui arrivent à conserver quelques rhinox dans les plaines de l'Empire sont respectés par leurs pairs et très prisés en tant que cavalerie lourde. Par conséquent, ils dorment rarement sur leurs deux oreilles en compagnie d'autres ogres.",
+    "descRef": {
+      "book": "archives-de-l-empire-2",
+      "ch": "02",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "capitaine-mangeur-d-hommes-argent-5",
+          "secOcc": 1,
+          "b0": 2,
+          "b1": 3,
+          "sum": "712325fa21486e63"
+        },
+        {
+          "kind": "blocs",
+          "sec": "maitre-des-rhinox-or-1",
+          "secOcc": 1,
+          "b0": 2,
+          "b1": 4,
+          "sum": "7232ff973812ef6a"
+        }
+      ]
+    },
     "source": {
       "book": "archives-de-l-empire-2",
       "page": 36
@@ -2218,8 +2313,8 @@
           "kind": "blocs",
           "sec": "chevalier-commandant-or-3",
           "secOcc": 1,
-          "b0": 2,
-          "b1": 3,
+          "b0": 3,
+          "b1": 4,
           "sum": "c955dff29bff266f"
         }
       ]
@@ -2494,7 +2589,20 @@
     "especesALaPlaceDe": [
       "humains-tileens"
     ],
-    "desc": "*La discipline et l'entraînement. Si vous gardez votre sang-froid et faites face à l'ennemi, aucune force sur un champ de bataille, pas même les chevaliers impériaux les plus lourds, ne peut arrêter une phalange de piquiers.*\n\nToutes les villes et villages du Vieux Monde ont leur milice, un effectif d'habitants armés qui peut être rassemblé rapidement pour défendre les maisons et les champs ou se battre au service de son seigneur pendant quelques semaines. Cependant, leur manque de discipline et leur désir de rentrer chez eux, où ils ont une famille et un métier civil, limite l'utilité de ces hommes lors des longues campagnes ou face à des cavaliers avec armes et armure lourdes.\n\n« Non, ils n'avaient pas l'air dangereux, on aurait plutôt dit un groupe de gosses de riches sortis parader dans leurs nouvelles armures. Ils étaient très tape-à-l'œil avec leurs joyaux et leur soie. On s'est dit qu'on allait s'amuser un peu, que c'était des cibles faciles. Oui ben, tout le monde peut faire une erreur. Pauvre capitaine Malvino, c'est la dernière qu'il a faite. »\n\n– Entendu au Vieux Cochon flûtier, à Marienburg",
+    "descRef": {
+      "book": "aux-armes",
+      "ch": "04",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "un-conte-au-coin-du-feu",
+          "secOcc": 1,
+          "b0": 5,
+          "b1": 8,
+          "sum": "6b63b53f56507a34"
+        }
+      ]
+    },
     "source": {
       "book": "aux-armes",
       "page": 46
@@ -2744,7 +2852,28 @@
     "class": {
       "id": "cotiers"
     },
-    "desc": "*Vous guidez les navires sur les eaux les plus traîtresses des nombreuses mers du monde.*\n\nLes Nautoniers sont connus pour travailler sur les fleuves de l'Empire, mais évidemment, les pilotes et les timoniers sont encore plus précieux pour un capitaine de vaisseau de haute-mer. Les Nautoniers marins doivent non seulement connaître les zones de rochers, de récifs ou de bancs de sable, mais aussi savoir déterminer où ils se trouvent à partir de la position du soleil et des étoiles, car les navires naviguent souvent loin de tous les autres repères géographiques connus.\n\n*« Celui-là, on l'appelle Snorri Dur comme Fer, parce qu'en l'an 2849 de notre calendrier, il a fendu le grubark de Buri Barbedemousse de la proue à la poupe et c'est vraiment par la grâce de Valaya que tout le monde s'en est sorti vivant. Derrière, c'est Norn le Traître, qui a broyé le crâne de Thuri Thingolsson quand il est passé par-dessus bord pendant les ouragans de 82. Celui là-bas, et que Grungni le préserve de la moindre fêlure, c'est l'Ami Olaf, parce que le naviredragon d'Haftur Aesling le honni a été pulvérisé par ses flancs constellés de berniques. »*\n\n– Grum Grumsson de Kraka Ravnsvake identifiant les rochers à l'embouchure de la Dypvann\n\nLa Mer des Griffes est un endroit traître. Les côtes du Nordland et de l'Ostland sont connues pour leurs rivages rocailleux et celle de Norsca est un labyrinthe de criques et d'îles. Un capitaine digne de ce nom sait qu'il n'arrivera pas au bout de son voyage sans l'aide d'un pilote local capable de lui montrer comment accoster sur le littoral sans toucher de récif.\n\nPlus à l'ouest, les pilotes travaillant autour du littoral de L'Anguille sont particulièrement renommés, car les nombreux rochers de la Gueule du dragon forment le péril le plus dangereux de cette mer, une vaste bande d'océan percée par des centaines et des centaines de flèches de roche dépassant de l'eau.\n\nLa plupart des villes et villages proches de la mer abritent quelques individus qui peuvent aider à guider les navires jusqu'au port sans danger. Ils peuvent travailler contre rémunération versée par chaque capitaine de bateau en visite ou, dans certains cas, recevoir un salaire versé par la communauté où ils vivent, qui reconnaît qu'en fournissant ce service, ils peuvent aider à stimuler le commerce.",
+    "descRef": {
+      "book": "mer-des-griffes",
+      "ch": "09",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "nautonier",
+          "secOcc": 1,
+          "b0": 1,
+          "b1": 4,
+          "sum": "afef1708cd63811d"
+        },
+        {
+          "kind": "blocs",
+          "sec": "maitre-pilote-argent-5",
+          "secOcc": 1,
+          "b0": 3,
+          "b1": 5,
+          "sum": "d58958028ea6108f"
+        }
+      ]
+    },
     "source": {
       "book": "mer-des-griffes",
       "page": 72
@@ -2762,7 +2891,28 @@
       "figures-symboles-de-guerre",
       "figures-symboles-d-autorite"
     ],
-    "desc": "*Vous commandez un navire et vous devez convaincre les membres de votre équipage de vous confier leurs vies.*\n\nLes Officiers de navire, surtout les capitaines, sont l'autorité suprême à bord de leur vaisseau. Manann leur confère le pouvoir de vie et de mort sur les marins à leur service, mais c'est une épée à double tranchant. L'officier doit aussi persuader l'équipage de faire confiance à son jugement et à ses compétences, sans quoi il risque la mutinerie.\n\n*« C'était quelqu'un de brutal, elle m'a fait fouetter deux ou trois fois, mais j'étais bien content de l'avoir comme capitaine quand le navire a touché le Croc. On ne s'en serait jamais sortis sinon. Qu'elle repose en paix. »*\n\n– Marian Zelman, marin\n\n*« C'était vraiment un capitaine qui en imposait, avec l'uniforme le plus luxueux que j'ai jamais vu, du fil d'or partout. Ses bottes étaient les plus reluisantes et son chapeau le plus noir avec la plus grosse plume que vous ayez jamais vue. Mais bon, il gérait son bateau comme un orphelinat shallyen. »*\n\n– Marian Zelman, marin\n\nLes officiers de la marine impériale viennent souvent de familles de marins. Ce sont généralement des maisons nobles mineures ou des lignées qui aspirent à la noblesse et qui ont pour tradition de servir en mer. L'officier potentiel est fréquemment préparé dès son plus jeune âge avec le projet de l'envoyer chercher fortune en mer. Le népotisme fait rage au sein de la Première Flotte impériale, mais dans beaucoup d'autres marines, un officier doit grimper les échelons par lui-même et n'est au départ qu'un humble enseigne. La vie à bord d'un bateau exige la compétence et le respect, et l'équipage doit savoir que son officier a acquis de l'expérience et appris son métier.\n\nÀ bord d'un vaisseau, la discipline est essentielle et le capitaine cruel et arbitraire est un stéréotype courant parmi les marins de la Mer des Griffes. Cependant, la plupart des matelots savent que leur sécurité est intrinsèquement liée à celle de leur capitaine, ne serait-ce que parce que si le pire se produit, le capitaine doit être prêt à couler avec son bateau.",
+    "descRef": {
+      "book": "mer-des-griffes",
+      "ch": "09",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "officier",
+          "secOcc": 1,
+          "b0": 1,
+          "b1": 6,
+          "sum": "1e720d05ffa12aec"
+        },
+        {
+          "kind": "blocs",
+          "sec": "amiral-or-5",
+          "secOcc": 1,
+          "b0": 4,
+          "b1": 5,
+          "sum": "fef5d3a4ecd18d61"
+        }
+      ]
+    },
     "source": {
       "book": "mer-des-griffes",
       "page": 74
@@ -2780,7 +2930,30 @@
       "figures-symboles-religieux",
       "religion"
     ],
-    "desc": "*Vous apportez la volonté de Manann à ses suivants et vous intercédez pour obtenir sa faveur et éviter sa colère.*\n\nLes prêtres de Manann travaillent et prêchent à bord des navires aussi souvent que dans ses temples et ses sanctuaires. Manann est une divinité capricieuse et lunatique, mais il semble respecter un certain degré de compétences pratiques et d'expérience de la mer chez ses prêtres, et la plupart d'entre eux passent une partie de leur carrière en mer.\n\n*« Oui, ces prêtres forment un équipage rude, avec du sel dans la barbe et des brûlures de cordages sur les mains. Mais ils sont toujours là quand vous avez besoin d'eux pour faire face aux vagues et hurler des prières aux vents. »*\n\n– Baron Wolder, noble de l'Ostland\n\n*« Le père Tanghart est vraiment pas facile à supporter. Toujours à nous sauter dessus pour des petites choses comme siffler ou se gratter le cul le mauvais jour. Mais on s'en accommode parce qu'on veut tous rentrer avec des filets pleins et sans personne de noyé. »*\n\n– Edla Weiss, pêcheuse\n\nCeux qui prêchent pour Manann sont attirés vers ce sacerdoce par une profonde affinité avec ce dieu et un grand respect pour la mer. Les gens dont la vie dépend des caprices des vagues et des tempêtes se tournent vers leurs prêtres pour qu'ils implorent la clémence du lunatique Seigneur des océans et qu'ils les protègent contre ses humeurs.\n\nLa plupart des Prêtres marins viennent de communautés côtières ou fluviales où le culte fait partie de la vie quotidienne. Quelques-uns sont nés à l'intérieur des terres et se sentent attirés vers la mer par une étrange pulsion, comme si leur destinée avait toujours été de vénérer Manann. Les prêtres sédentaires prêchent auprès des marins dans les ports ainsi qu'aux congrégations locales comptant beaucoup de leurs suivants. D'autres prennent la mer avec des flottes marchandes, des explorateurs et des vaisseaux militaires en tant que membre éminemment utile de l'équipage.\n\nLes Grands Prêtres et les Seigneurs des vagues supervisent les grands centres de culte ou les flottes militaires ou commerciales majeures. Au sein de la sphère nautique, ils sont tous de puissants individus, relativement indépendants les uns des autres.",
+    "descRef": {
+      "book": "mer-des-griffes",
+      "ch": "09",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "pretre-marin-de-manann-humain",
+          "secOcc": 1,
+          "b0": 0,
+          "finSec": "baron-wolder-noble-de-l-ostland",
+          "finSecOcc": 1,
+          "b1": 1,
+          "sum": "4b45769e152228c9"
+        },
+        {
+          "kind": "blocs",
+          "sec": "seigneur-des-vagues-or-2",
+          "secOcc": 1,
+          "b0": 2,
+          "b1": 4,
+          "sum": "36276b5e3dcb80ed"
+        }
+      ]
+    },
     "source": {
       "book": "mer-des-griffes",
       "page": 76
@@ -3327,6 +3500,9 @@
     "class": {
       "id": "citadins"
     },
+    "grantGroups": [
+      "agitateur"
+    ],
     "races": [
       "nain",
       "halfling",
@@ -3578,9 +3754,9 @@
           "kind": "blocs",
           "sec": "roi-des-mendiants-argent-2",
           "secOcc": 1,
-          "b0": 1,
-          "b1": 7,
-          "sum": "50c93188d2c10581"
+          "b0": 3,
+          "b1": 9,
+          "sum": "c4eb20e90fa1251a"
         }
       ]
     },
@@ -5632,6 +5808,22 @@
       }
     ],
     "coeur": "5e",
+    "avantLesRevenus": {
+      "kind": "effet",
+      "effet": {
+        "type": "ops",
+        "on": "heros",
+        "ops": [
+          {
+            "op": "tirageCommun",
+            "table": {
+              "id": "evenements-de-contrebande"
+            },
+            "cible": "heros"
+          }
+        ]
+      }
+    },
     "enGeole": true
   },
   {
@@ -5710,9 +5902,9 @@
           "kind": "blocs",
           "sec": "ambassadeur-or-5",
           "secOcc": 1,
-          "b0": 2,
-          "b1": 6,
-          "sum": "518fe1f59482452e"
+          "b0": 3,
+          "b1": 7,
+          "sum": "1f5ac2269498aabf"
         }
       ]
     },
@@ -6033,8 +6225,8 @@
           "kind": "blocs",
           "sec": "roi-des-mendiants-argent-2",
           "secOcc": 1,
-          "b0": 8,
-          "b1": 15,
+          "b0": 10,
+          "b1": 17,
           "sum": "d26b1c0575ce309a"
         }
       ]

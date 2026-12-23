@@ -207,6 +207,17 @@ def planche(m, a, b, u, v, du, dv, chanfrein, mat=MAT):
               (b - d, du, dv, chanfrein), (b, du - chanfrein, dv - chanfrein, chanfrein / 2)], u, v, mat)
 
 
+def piece(m, primitive, arete, mat=MAT):
+    """La pièce équarrie dans la boîte `primitive`, le long de son plus grand côté, ses arêtes abattues d'`arete` (m)."""
+    c, cotes = pave(primitive)
+    demi = [cote / 2 for cote in cotes]
+    long = max(range(3), key=lambda i: demi[i])
+    axes = (X, Y, HAUT)
+    u, v = (axes[i] for i in range(3) if i != long)
+    du, dv = (demi[i] for i in range(3) if i != long)
+    planche(m, c - axes[long] * demi[long], c + axes[long] * demi[long], u, v, du, dv, min(arete, du * 0.4, dv * 0.4), mat)
+
+
 def rampante(m, a, b, du, dv, chanfrein, mat=MAT):
     """Une planche de `a` à `b` (`planche`), de demi-côtés `du` en travers, horizontal, et `dv` dans son plan
     vertical."""
@@ -389,13 +400,13 @@ def chaine(m, x, y, z0, z1, nombre, grand, petit, segments, mat):
         tore(m, "xy"[k % 2], (x, y, z0 + (z1 - z0) * k / (nombre - 1)), grand, petit, *segments, mat)
 
 
-def bougie(bobeche, cire, flamme, pied, demi, haut, sommet, B):
+def bougie(bobeche, cire, flamme, pied, demi, haut, sommet, B, metal="laiton"):
     """Une bougie d'après `B`, ses rayons et la hauteur de sa flamme en fractions de `demi` : sa bobèche et son binet,
-    tournés dans `bobeche`, leur profil en parts de `haut` au-dessus de `pied` ; sa cire dans `cire`, de `haut`
+    tournés de `metal` dans `bobeche`, leur profil en parts de `haut` au-dessus de `pied` ; sa cire dans `cire`, de `haut`
     au-dessus de `pied` à la hauteur `sommet` ; sa flamme dans `flamme`, sur la cire."""
     axe = (pied.x, pied.y, 0)
     segments, pans = B["segments"]
-    tour(bobeche, [(pied.z + part * haut, f * demi) for part, f in B["bobeche"]], "z", axe, segments, "laiton")
+    tour(bobeche, [(pied.z + part * haut, f * demi) for part, f in B["bobeche"]], "z", axe, segments, metal)
     cylindre(cire, pied.z + haut, sommet, B["cire"] * demi, "z", axe, segments, "cire")
     hauteur, profil = B["flamme"]
     tour(flamme, [(sommet + part * hauteur * demi, f * demi) for part, f in profil], "z", axe, pans, "flamme")
@@ -589,6 +600,19 @@ def bordage(m, centre, fil, travers, long, large, epais, P, D, a, mat=MAT):
         planche(m, axe - fil * (long / 2), axe + fil * (long / 2 - long * a.uniform(*P["bout"])), travers,
                 fil.cross(travers), (g1 - g0) / 2 - large * P["jour"], epais / 2, epais * D["ARETE"], mat)
     return axes
+
+
+def brins(m, pied, du, dv, epais, B, a):
+    """Des brins de paille couchés sur la couche de milieu de dessous `pied`, de demi-côtés `du` (x) et `dv` (y) et
+    d'épaisseur `epais`, d'après `B` : leur `nombre` ; demi-`longueur` (fractions du plus petit demi-côté, tirée) ;
+    `largeur` (fraction de ce demi-côté) ; `epaisseur` et hauteur de leur milieu (`pose`, tirée), en parts d'`epais`."""
+    court = min(du, dv)
+    for _ in range(B["nombre"]):
+        demi = court * a.uniform(*B["longueur"])
+        fil = cap(a.uniform(0, 360)) * demi
+        p = (pied + X * (a.uniform(-1, 1) * (du - demi)) + Y * (a.uniform(-1, 1) * (dv - demi))
+             + HAUT * (epais * a.uniform(*B["pose"])))
+        poutre(m, p - fil, p + fil, court * B["largeur"], epais * B["epaisseur"], HAUT, "paille")
 
 
 def decoupee(m, contour, n, faces, arete, mat):

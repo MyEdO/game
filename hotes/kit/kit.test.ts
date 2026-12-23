@@ -283,7 +283,13 @@ describe('les primitives du kit', () => {
   it('les onglets font de l’actif le ruban, des autres des plaques qui portent leur clé', () => {
     const o = poser(onglets([['talents', 'Talents'], ['sorts', 'Sorts']], 'talents')).querySelector('.onglets')!;
     expect(o.querySelector(':scope > .ruban')?.textContent).toBe('Talents');
-    expect([...o.querySelectorAll<HTMLButtonElement>(':scope > button.plaque')].map((b) => b.dataset.k)).toEqual(['sorts']);
+    expect([...o.querySelectorAll<HTMLButtonElement>(':scope > button.plaque')].map((b) => [b.dataset.a, b.dataset.k])).toEqual([['onglet', 'sorts']]);
+  });
+
+  it('un onglet dit son compte, zéro compris, et joue le geste que `geste` nomme', () => {
+    const o = poser(onglets([['pj', 'Joueurs', 4], ['pnj', 'PNJ', 0], ['autres', 'Autres']], 'pj', { geste: 'lieu' })).querySelector('.onglets')!;
+    expect([...o.children].map((x) => x.querySelector('em.chiffres')?.textContent)).toEqual(['4', '0', undefined]);
+    expect([...o.querySelectorAll<HTMLButtonElement>('button.plaque')].map((b) => [b.dataset.a, b.dataset.k])).toEqual([['lieu', 'pnj'], ['lieu', 'autres']]);
   });
 
   it('les onglets et la colonne posent chaque part dans la place que `place` nomme, par son id', () => {

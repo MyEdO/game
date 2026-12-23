@@ -11,7 +11,7 @@ import { pilote } from '../pilote.testkit';
 const GRAINES = 200;
 
 /** Deux coupes de bois financent la fortification et le lieu de divertissement, entre deux retours de Swamp Town. */
-function victoire(o: PartieDeLHote): boolean {
+function victoire(o: PartieDeLHote): true | undefined {
   const { passer, choisir, pratiquer } = pilote(o);
   const activites = () => passer(() => o.partie.etat().interlude?.phase === 'activities' && !o.partie.etat().pendingActivity && !o.partie.etat().pendingCascade);
   const travailler = (rang: number, activite: string, batiment?: string) => {
@@ -27,28 +27,31 @@ function victoire(o: PartieDeLHote): boolean {
   travailler(2, 'deforestation');
   travailler(0, 'construction', 'fortification');
   travailler(1, 'construction', 'lieu-de-divertissement');
-  return cycle(o).issue === 'victoire';
+  return cycle(o).issue === 'victoire' || undefined;
 }
 
 /** La ruine s'annonce à la première semaine et frappe au retour de Swamp Town. Lustria 87 l.15 */
-function ruine(o: PartieDeLHote): boolean {
+function ruine(o: PartieDeLHote): true | undefined {
   const { passer, choisir } = pilote(o);
   passer();
-  if (!o.partie.etat().ruinesAnnoncees[COLONIE]) return false;
+  if (!o.partie.etat().ruinesAnnoncees[COLONIE]) return undefined;
   choisir('swamp-town');
   choisir(COLONIE);
   passer(() => cycle(o).issue === 'defaite');
-  return cycle(o).issue === 'defaite';
+  return cycle(o).issue === 'defaite' || undefined;
 }
 
-/** La première graine où `parcours` aboutit ; un geste refusé en route écarte la graine. */
-function graine(parcours: (o: PartieDeLHote) => boolean): number {
+/** La première graine où `parcours` aboutit, et ce qu'il y rend ; `undefined` ou un geste refusé en route écarte la graine. */
+export function premiere<T>(parcours: (o: PartieDeLHote) => T | undefined): { graine: number; rendu: T } {
   let refus: unknown;
-  for (let n = 1; n <= GRAINES; n++) {
-    const o = ouvrir(n);
-    try { if (parcours(o)) return n; } catch (e) { refus = e; } finally { o.partie.fermer(); }
+  for (let graine = 1; graine <= GRAINES; graine++) {
+    const o = ouvrir(graine);
+    try {
+      const rendu = parcours(o);
+      if (rendu !== undefined) return { graine, rendu };
+    } catch (e) { refus = e; } finally { o.partie.fermer(); }
   }
   throw new Error(`Aucune graine de 1 à ${GRAINES} ne mène « ${parcours.name} » à son terme.`, { cause: refus });
 }
 
-if (import.meta.main) process.stdout.write(JSON.stringify({ victoire: graine(victoire), ruine: graine(ruine) }));
+export const parties = () => ({ victoire: premiere(victoire).graine, ruine: premiere(ruine).graine });

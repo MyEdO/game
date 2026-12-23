@@ -6,10 +6,11 @@
  */
 import type { RaisonDuRefus } from '../engine/journal';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { refLabel } from '../data/schemas/catalogue/libelles';
 import { catalogueDu } from '../engine/catalogueDu';
 import { garanti } from '../lib/garanti';
 import { offreArmee, offreDeId, offresDeLActif, type Offre } from './actionRegistry';
-import { CLE_DE_SORT, CLE_D_OBJET, RANGS_RAPIDES } from './dispositionConsole';
+import { CLE_DE_PARCHEMIN, CLE_DE_SORT, CLE_D_OBJET, modeleDeParchemin, parcheminDuModele, RANGS_RAPIDES } from './dispositionConsole';
 import type { IconId } from '../data/schemas/icons';
 import type { SelecteurDAction } from '../data/schemas/defs/actions';
 import type { Combatant, EntreeBarre } from '../engine/types';
@@ -20,7 +21,7 @@ import type { TrappingResolver } from '../engine/items';
 import { nomDuSort } from '../engine/grimoire';
 import { objetDuNarratif } from './monde/resolveursDuNarratif';
 
-/** Une case pleine : son entrée, le nom de ce qu'elle porte (le sort, l'objet, l'action), le sort qu'elle porte
+/** Une case pleine : son entrée, le nom de ce qu'elle porte (le sort, l'objet, l'action), le sort qu'elle lance
  *  (`null` : un objet ou une action), le dessin de son action, le geste de son offre (`null` sans offre), son refus
  *  (`null` : elle se joue) et son état armé (`offreArmee`). */
 export interface EmplacementRapide {
@@ -34,16 +35,33 @@ export interface EmplacementRapide {
 }
 
 /** Le MODÈLE qu'une case désigne, par le genre de candidat que son action déclare (`ActionDef.candidates`) : le préfixe
- *  de sa clé, le nom du modèle, et le modèle que désigne une offre de cette action. */
+ *  de sa clé, le nom du modèle, le sort qu'il lance, et le modèle que désigne une offre de cette action. */
 interface Modele {
   prefixe: string;
   libelle: (id: string, resolveTrapping: TrappingResolver, cat: Catalogue, heros: Combatant) => string | undefined;
+  sort?: (id: string) => string;
   deLOffre: (o: Offre, heros: Combatant) => string | undefined;
 }
 
+/** L'objet du porteur `heros` que l'offre `o` désigne, au catalogue. */
+const trappingDeLOffre = (o: Offre, heros: Combatant): string | undefined => heros.items?.find((i) => i.uid === o.args.itemUid)?.trappingId;
+
 const MODELES: Partial<Record<SelecteurDAction, Modele>> = {
-  'sorts-du-heros': { prefixe: CLE_DE_SORT, libelle: (id, _resolveTrapping, cat, heros) => entreeDe('spells', id, cat) && nomDuSort(heros, id, cat), deLOffre: (o) => o.args.spellId },
-  consommables: { prefixe: CLE_D_OBJET, libelle: (id, resolveTrapping) => resolveTrapping(id)?.label, deLOffre: (o, heros) => heros.items?.find((i) => i.uid === o.args.itemUid)?.trappingId },
+  'sorts-du-heros': { prefixe: CLE_DE_SORT, libelle: (id, _resolveTrapping, cat, heros) => entreeDe('spells', id, cat) && nomDuSort(heros, id, cat), sort: (id) => id, deLOffre: (o) => o.args.spellId },
+  consommables: { prefixe: CLE_D_OBJET, libelle: (id, resolveTrapping) => resolveTrapping(id)?.label, deLOffre: trappingDeLOffre },
+  parchemins: {
+    prefixe: CLE_DE_PARCHEMIN,
+    libelle: (id, resolveTrapping, cat) => {
+      const { trappingId, sort } = parcheminDuModele(id);
+      const fiche = resolveTrapping(trappingId);
+      return fiche && refLabel('trappings', { id: trappingId, spec: sort }, fiche.label, cat);
+    },
+    sort: (id) => parcheminDuModele(id).sort,
+    deLOffre: (o, heros) => {
+      const trappingId = trappingDeLOffre(o, heros);
+      return trappingId && o.args.spellId && modeleDeParchemin(trappingId, o.args.spellId);
+    },
+  },
 };
 
 /** L'offre que la case désigne : celle de son action dont le modèle fait sa clé, sinon l'offre de son action. */
@@ -65,11 +83,12 @@ export function emplacementsRapides(etat: Jeu & Partial<CatalogueDeLaPartie>, he
     const action = offreDeId(e.actionId, catalogue);
     if (!action) return { entree: e, label: e.actionId, sort: null, icon: 'interface/interdit', geste: null, refus: { motif: 'plusEnMain' }, armee: false };
     const modele = action.candidates ? MODELES[action.candidates] : undefined;
+    const modeleDeLaCase = e.cle.slice(modele?.prefixe.length);
     const o = offreDe(heros, offres, e, modele);
     return {
       entree: e,
-      label: modele?.libelle(e.cle.slice(modele.prefixe.length), resolveTrapping, catalogue, heros) ?? action.label,
-      sort: e.cle.startsWith(CLE_DE_SORT) ? e.cle.slice(CLE_DE_SORT.length) : null,
+      label: modele?.libelle(modeleDeLaCase, resolveTrapping, catalogue, heros) ?? action.label,
+      sort: modele?.sort?.(modeleDeLaCase) ?? null,
       icon: action.icon,
       geste: o?.geste ?? null,
       refus: o ? (o.gate.ok ? null : garanti(o.gate.reason, o.actionId, 'raison du refus de l’offre')) : { motif: 'plusEnMain' },

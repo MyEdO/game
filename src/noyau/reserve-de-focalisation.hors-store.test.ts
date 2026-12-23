@@ -237,7 +237,7 @@ describe('Sort lu au grimoire (LDB 46 l.132 ; LDB 47 l.21 ; VDM 12 l.650)', () =
     const w = focaliserPuisLire(lectrice(), GRAND.id, 2 * GRAND.cn);
     expect(focalisationAboutie(w, grand(), {}, cat())).toBe(true);
     banc.getState().incanterLeSort(w.id, GRAND.id, w.id);
-    expect(banc.getState().pendingCast?.grimoire).toBe(true);
+    expect(banc.getState().pendingCast?.support).toEqual({ uid: 'g1', grimoire: true });
     banc.getState().jetLancer('incantation');
     expect(banc.getState().pendingCast!.result!.niRequired).toBe(0);
   });
@@ -287,7 +287,7 @@ describe('Sort lu au grimoire (LDB 46 l.132 ; LDB 47 l.21 ; VDM 12 l.650)', () =
     viderLesMains(lanceur.id);
     expect(offre('incantation', DE_ZONE.id)?.gate).toEqual({ ok: true });
     banc.getState().incanterLeSort(lanceur.id, DE_ZONE.id);
-    expect(banc.getState().pendingCast).toMatchObject({ spellId: DE_ZONE.id, grimoire: true, zone: { center: null } });
+    expect(banc.getState().pendingCast).toMatchObject({ spellId: DE_ZONE.id, support: { uid: 'g1', grimoire: true }, zone: { center: null } });
     banc.getState().jetLancer('incantation');
     expect(banc.getState().pendingCast!.result!.niRequired).toBe(2 * DE_ZONE.cn);
   });
@@ -320,7 +320,7 @@ describe('Sort lu au grimoire (LDB 46 l.132 ; LDB 47 l.21 ; VDM 12 l.650)', () =
     donnerUnTourNeuf(banc, lanceur.id);
     banc.getState().incanterLeSort(lanceur.id, DE_ZONE.id);
     banc.getState().jetLancer('incantation');
-    expect(banc.getState().pendingCast).toMatchObject({ grimoire: true, result: { niRequired: 0 } });
+    expect(banc.getState().pendingCast).toMatchObject({ support: { uid: 'g1', grimoire: true }, result: { niRequired: 0 } });
   });
 
   it('une main perdue ferme la lecture hors combat aussi, armes rangées ou non (LDB 18 l.263)', () => {

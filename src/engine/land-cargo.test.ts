@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest';
 import {
   availabilityPct, rollFindMerchant, rollCargoQuantity, rollRandomLandCargo,
   rollWineQuality, landCargoBasePrice, wineEvalDifficulty, wineEvalReveal, rollMerchantSkill, sellDemandTarget,
-  sellOfferPct, landDumpingPct, rollTradeRumour, rumourMatches, minCargoEnc, partialSurchargePct, gossipRule,
+  sellOfferPct, landDumpingPct, rollTradeRumour, biensDeLaRumeur, minCargoEnc, partialSurchargePct, gossipRule,
   tradeRumourApplies, tradeRumourMult, type LandMarketProfile, type TradeRumour,
 } from './landCargo';
 import { cargoTotalEnc, findCargoById, removeCargo } from './cargo';
@@ -248,7 +248,7 @@ describe('Commerce terrestre MSRC 13 — dé des tables (l.97, l.283 ; #1667)', 
       },
     });
     expect(rollWineQuality(deMax, 0, autre), 'd1 → Médiocre').toMatchObject({ roll: 1, label: 'Médiocre' });
-    expect(rollTradeRumour(deMax, autre), 'd5 au max → 01-05').toMatchObject({ min: 1, max: 5 });
+    expect(rollTradeRumour('land-cargo.json', deMax, autre), 'd5 au max → 01-05').toMatchObject({ min: 1, max: 5 });
   });
 });
 
@@ -260,22 +260,22 @@ describe('Commerce terrestre MSRC 13 — RUMEURS (l.176-303)', () => {
     expect([avec([rangee]), avec([{ ...rangee, biens: [] }]), avec([sansId]), avec([rangee, { ...rangee, min: 6, max: 10 }])]).toEqual([true, false, false, false]);
   });
 
-  it('tire une rumeur au d100 et signale les biens demandés → prix doublé sur correspondance', () => {
-    const rum = rollTradeRumour(seq(3), cat); // 01-05
+  it('tire une rumeur au d100 : ses biens sont demandés, jamais offerts', () => {
+    const rum = rollTradeRumour('land-cargo.json', seq(3), cat); // 01-05
     expect(rum.biens).toEqual(['produits-de-luxe-terre', 'vin-eau-de-vie', 'vivres']);
-    expect(rumourMatches(rum, 'vin-eau-de-vie')).toBe(true);
-    expect(rumourMatches(rum, 'metal')).toBe(false);
+    expect([biensDeLaRumeur(rum, 'demande'), biensDeLaRumeur(rum, 'offre')]).toEqual([rum.biens, undefined]);
   });
 
   it('board CROSS-LIEU (l.180) : le prix double UNIQUEMENT au Lieu désigné, pour le bien visé et la compagnie qui l’a entendue', () => {
     const [porteur, autre] = ['compagnie-a', 'compagnie-b'];
     const board: TradeRumour[] = [
-      { porteur, placeId: lieuDeTest('altdorf'), biens: ['vin-eau-de-vie', 'vivres'], mult: 2, rangee: 'rangee-de-test', heardDay: 3 },
+      { porteur, placeId: lieuDeTest('altdorf'), biens: ['vin-eau-de-vie', 'vivres'], mult: 2, table: 'land-cargo.json', sens: 'demande', rangee: 'rangee-de-test', heardDay: 3 },
     ];
-    expect(tradeRumourApplies(board[0], porteur, lieuDeTest('altdorf'), 'vin-eau-de-vie')).toBe(true);
-    expect(tradeRumourApplies(board[0], porteur, lieuDeTest('altdorf'), 'metal')).toBe(false); // bien hors rumeur
-    expect(tradeRumourApplies(board[0], porteur, lieuDeTest('kemperbad'), 'vin-eau-de-vie')).toBe(false); // autre Lieu
-    expect(tradeRumourApplies(board[0], autre, lieuDeTest('altdorf'), 'vin-eau-de-vie')).toBe(false); // autre compagnie
+    expect(tradeRumourApplies(board[0], porteur, lieuDeTest('altdorf'), 'vin-eau-de-vie', 'land-cargo.json')).toBe(true);
+    expect(tradeRumourApplies(board[0], porteur, lieuDeTest('altdorf'), 'metal', 'land-cargo.json')).toBe(false); // bien hors rumeur
+    expect(tradeRumourApplies(board[0], porteur, lieuDeTest('kemperbad'), 'vin-eau-de-vie', 'land-cargo.json')).toBe(false); // autre Lieu
+    expect(tradeRumourApplies(board[0], autre, lieuDeTest('altdorf'), 'vin-eau-de-vie', 'land-cargo.json')).toBe(false); // autre compagnie
+    expect(tradeRumourApplies(board[0], porteur, lieuDeTest('altdorf'), 'vin-eau-de-vie', 'contrebande.json')).toBe(false); // autre table
     expect(tradeRumourMult(board, porteur, lieuDeTest('altdorf'), 'vin-eau-de-vie')).toBe(2);
     expect(tradeRumourMult(board, porteur, lieuDeTest('altdorf'), 'metal')).toBe(1);
     expect(tradeRumourMult(board, porteur, lieuDeTest('kemperbad'), 'vin-eau-de-vie')).toBe(1);

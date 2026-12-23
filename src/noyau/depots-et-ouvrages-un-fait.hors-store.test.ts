@@ -17,7 +17,7 @@ import { entreeDeDonnee } from '../engine/journal';
 import { RULE_REF } from '../engine/ruleRefs';
 import { redigerLEntree } from '../hote/journal';
 import { t } from '../i18n';
-import { tirerSansEffet, pratiquer } from './interlude.testkit';
+import { outiller, tirerSansEffet, pratiquer } from './interlude.testkit';
 import { draineCascade } from './cascade.testkit';
 import { jouerLOpDIntermede } from './opsDIntermede';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
@@ -65,7 +65,7 @@ function interlude(): { banc: Banc; h: Combatant } {
   const h0 = withBourseMoney(combattantDeTest({
     id: 'h1', label: 'Hardi', kind: 'heros', career: CARRIERE, careerLevel: 1, skills: [{ id: 'metier', spec: 'forgeron', characteristic: 'dexterite', advances: 10 }, { id: 'ragot', characteristic: 'sociabilite', advances: 0 }],
   }), { gold: 10, silver: 0, brass: 0 }, idsDeTest);
-  const banc = ouvrirLeBanc({ catalogue: CATALOGUE, graine: 7, desFixes: false, etat: { party: [h0], screen: 'interlude' } });
+  const banc = ouvrirLeBanc({ catalogue: CATALOGUE, graine: 7, desFixes: false, etat: { party: [outiller(h0)], screen: 'interlude' } });
   banc.actions.ouvrirLInterlude(1);
   tirerSansEffet(banc.getState);
   const itl = banc.getState().interlude!;

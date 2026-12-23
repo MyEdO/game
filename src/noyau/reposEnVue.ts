@@ -96,7 +96,7 @@ export function reposEnVue(s: Jeu & Partial<CatalogueDeLaPartie>): ReposEnVue | 
         pitance: choix(s, h, 'pitance'),
         alertes: [
           ...(motif ? [{ genre: 'refusDeRecuperation', motif } as const] : []),
-          ...(food === 'rien' ? [{ genre: 'ventreVide' } as const] : []),
+          ...(food === 'rien' && !(p.days === 1 && h.hunger?.coveredDay) ? [{ genre: 'ventreVide' } as const] : []),
           ...(lodging === 'dehors' && expositions > 0 ? [{ genre: 'expositions', n: expositions } as const] : []),
         ],
       };

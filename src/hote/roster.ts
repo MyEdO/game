@@ -9,7 +9,7 @@
  */
 import {
   humanizeRefus,
-  cumulerLesRetraits, ecrireLeRoster, engagement, idDeRosterDuHeros, lireLesRetraits, lireLeRoster,
+  cumulerLesRetraits, ecrireLeRoster, engagement, lireLesRetraits, lireLeRoster,
   nommerLesRetraits, refusDEngagement, rosterAvecLeHeros, rosterExport, rosterImport, type Combatant, type CreatorDraft,
   FORMAT_EXPORT_HEROS, type EntreeDeLEngagement, type FabriqueDuRoster, type RetraitsDElagage, type RosterEntry,
 } from '../noyau/index';
@@ -103,9 +103,10 @@ export function ajouterAuRoster(r: RosterDuJeu | null, cat: Catalogue, entry: Ro
 /** ENGAGE le brouillon `d` dans le groupe de `etat` (#3059) : refusé par `refusDEngagement`, rendu `{ refus }` sans
  *  rien écrire ; sinon son entrée (`engagement`) entre au roster `r`, lu sous le catalogue de `etat`, sous l'id
  *  `idDeLEntree` et aux ids de `idDuRoster`, l'entropie de la plateforme (#2907) : le roster traverse parties, sessions et
- *  sièges. L'`entree` rendue (`EntreeDeLEngagement`, surface du noyau) est celle où le noyau fait entrer le brouillon
+ *  sièges. En édition, `idDeLEntree` est l'id que l'ouverture a pris au héros (`idDeRosterDuHeros`) ou forgé. L'`entree`
+ *  rendue (`EntreeDeLEngagement`, surface du noyau) est celle où le noyau fait entrer le brouillon
  *  (`intentionDEngagement`) : ajouté avec sa Richesse sous l'id de son entrée, ou, en édition, en place du héros
- *  `heroId`, qui garde son id. Le héros édité garde son entrée de roster (`idDeRosterDuHeros`), ou reçoit `idDeLEntree`. */
+ *  `heroId`, qui garde son id et désigne cette entrée. */
 export function engagerLeHeros(
   r: RosterDuJeu | null,
   etat: Parameters<typeof refusDEngagement>[0] & { catalogue: Catalogue },
@@ -116,8 +117,7 @@ export function engagerLeHeros(
 ): { refus: string } | { entree: Extract<EntreeDeLEngagement, { idDeLEntree: unknown }> } {
   const refus = refusDEngagement(etat, d, { heroId });
   if (refus) return { refus: humanizeRefus(refus, etat.catalogue) };
-  const edite = heroId === undefined ? undefined : etat.party.find((h) => h.id === heroId);
-  const entree = engagement(d, idDuRoster, (edite && idDeRosterDuHeros(chargerLeRoster(r, etat.catalogue), edite, etat.catalogue)) ?? idDeLEntree, etat.catalogue);
+  const entree = engagement(d, idDuRoster, idDeLEntree, etat.catalogue);
   ajouterAuRoster(r, etat.catalogue, entree);
   return { entree: { idDeLEntree: entree.hero.id, heroId } };
 }

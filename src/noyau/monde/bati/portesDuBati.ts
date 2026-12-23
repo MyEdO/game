@@ -3,7 +3,8 @@ import { porteeEnCases } from '../../../engine/grid';
 import { carreDeLaDistanceAuSegment, dansLeContour, seCoupent } from '../../../geometry/contour';
 import { sceneMetresPerTile } from '../../../geometry/grid';
 import type { Emprise, Scene } from '../scene';
-import { contourAuRez, partsDesCases, RAYON_DE_L_OEIL_M, type ContourDeDecor } from '../volume/partsDesCases';
+import { RAYON_DE_L_OEIL_M } from '../relief';
+import { contourAuRez, partsDesCases, type DecorsDuBati } from '../volume/partsDesCases';
 import { emprisesDuBati, normaleDehors, planAuNiveau, type Emprise3 } from './angles';
 import { atelierDeBati, flush, type LotDeBati, type PieceDeBati, type PointDeBati } from './atelier';
 import { battantDePorte, distanceAuDebattement, NB_PANS_CINTRE, vantauxDePorte } from './charniere';
@@ -125,8 +126,8 @@ function seuilDe(piece: PieceDeBati): PieceDeBati['seuil'] {
   return { centre: [(x + u) / 2, 0, (z + v) / 2], largeur: Math.hypot(u - x, v - z), hauteur: Math.min(2.35, face.pts[2][1]) };
 }
 
-/** Le chant ferme le panneau derrière les onze planches. La ferrure se retrouve sur les deux parements. */
-function vantailCintre(p: PorteDuBati, naissance: number, pieces: PieceDeBati[], ornements: PieceDeBati[]) {
+/** Le chant ferme le panneau derrière les planches. La ferrure se retrouve sur les deux parements. */
+function vantailDeLaPorte(p: PorteDuBati, naissance: number, pieces: PieceDeBati[], ornements: PieceDeBati[]) {
   const [x0, , z0] = p.seuil!.centre;
   const u = (x: number, z: number) => (x - x0) * p.nz - (z - z0) * p.nx;
   const rayon = p.largeur / 2;
@@ -146,7 +147,7 @@ function vantailCintre(p: PorteDuBati, naissance: number, pieces: PieceDeBati[],
   const contour = [[-rayon, 0], [rayon, 0]];
   for (let i = 0; i <= NB_PANS_CINTRE; i++) {
     const a = i * Math.PI / NB_PANS_CINTRE;
-    contour.push([rayon * Math.cos(a), naissance + rayon * Math.sin(a)]);
+    contour.push([rayon * Math.cos(a), naissance + (p.hauteur - naissance) * Math.sin(a)]);
   }
   contour.forEach(([x, y], i) => {
     const [v, h] = contour[(i + 1) % contour.length];
@@ -228,7 +229,7 @@ function choisirLesGonds(portes: PorteDuBati[]) {
 }
 
 /** Les huisseries relevées, complétées d'un accès sur rue ou, pour une maison enclavée, d'une communication mitoyenne. */
-export function portesDuBati(scene: Scene, pieces: readonly PieceDeBati[], decors: readonly ContourDeDecor[]): PorteDuBati[] {
+export function portesDuBati(scene: Scene, pieces: readonly PieceDeBati[], decors: DecorsDuBati['auSol']): PorteDuBati[] {
   const emprises = emprisesDuBati({ ...scene, emprises: scene.emprises?.filter((e) => e.batisseur?.type === 'maisonMarchande') });
   if (!emprises.size) return [];
   const origine = scene.origineDuReleve ?? { x: 0, z: 0 }, mpc = sceneMetresPerTile(scene);
@@ -242,7 +243,7 @@ export function portesDuBati(scene: Scene, pieces: readonly PieceDeBati[], decor
   const vantaux = new Map<PieceDeBati['seuil'], PieceDeBati[]>();
   const ornements: PieceDeBati[] = [];
   const entreesTracees = new Set(scene.emprises!.filter((e) => e.ajouts?.some((a) =>
-    a.cote !== undefined && (a.type === 'porteCintree' || a.type === 'portail'))).map((e) => e.id));
+    a.cote !== undefined && (a.type === 'porteDeFacade' || a.type === 'portail'))).map((e) => e.id));
   for (const piece of pieces) {
     if (piece.cote === null) continue;
     if (piece.ornement) ornements.push(piece);
@@ -316,8 +317,8 @@ export function portesDuBati(scene: Scene, pieces: readonly PieceDeBati[], decor
   }
   choisirLesGonds(portes);
   for (const p of portes) {
-    if (p.seuil?.deuxVantaux) p.vantail = vantailDuPortail(p.largeur / 2, p.hauteur, p.seuil.teinte!);
-    else if (p.seuil?.naissance !== undefined) p.vantail = vantailCintre(p, p.seuil.naissance, vantaux.get(p.seuil)!, ornements);
+    if (p.seuil?.deuxVantaux) p.vantail = vantailDuPortail(p.largeur / 2, p.hauteur, p.seuil.teinte!, p.seuil.modele);
+    else if (p.seuil?.naissance !== undefined) p.vantail = vantailDeLaPorte(p, p.seuil.naissance, vantaux.get(p.seuil)!, ornements);
   }
   return portes;
 }

@@ -197,7 +197,7 @@ it('admet et bâtit un prétiré du seul catalogue transmis à l’engagement', 
       id: pretire, type: 'pregens', label: 'Prétiré privé', source: SOURCE, desc: 'Fiche de test.',
       species: { id: espece }, carrieres: { [CARRIERE]: 1 }, initiales: caracteristiques,
       charAdvances: {}, skills: [], talents: [], trappings: [{ id: CUIRASSE }], spells: [],
-      fate: 2, resilience: 1, xp: 0, motivation: 'Curiosité', age: 30, sex: 'M',
+      fate: 2, resilience: 1, xp: 0, motivation: 'curieux', age: 30, sex: 'M',
       richesse: { monnaie: 'brass', count: { fixed: 1 } },
     }],
   });
@@ -318,6 +318,6 @@ it('rend et joue les tirages de création sous le catalogue de la même partie',
     expect(tire.speciesRoll?.ids).toEqual([espece]);
     const nom = rubriquesDeLaPage(tire, 'details', undefined, cat).find((r) => r.genre === 'geste' && r.geste.geste === 'tirerUnNom');
     if (nom?.genre !== 'geste') throw new Error('Tirage de nom absent');
-    expect(apresLeGeste(tire, nom.geste, cat).label).toBe(`${prenom} Test`);
+    expect(apresLeGeste(tire, nom.geste, cat).label, 'une banque à un seul nom se lit sans dé').toBe(`${prenom} Test`);
   }
 });

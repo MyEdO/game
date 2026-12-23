@@ -14,6 +14,8 @@ import { collectionDuCatalogue } from '../data/schemas/catalogue/catalogue';
 import { profilsStandardDe } from '../data/schemas/catalogue/porteurs';
 import { ficheDeHerosDuPretire } from '../data/schemas/catalogue/valeursNeuves';
 import { OBJET_DE_L_ATELIER } from '../data/schemas/catalogue/valeursNeuves.testkit';
+import { catalogueAvec } from '../data/catalogueAvec.testkit';
+import { AFFAIRE, LIVRE_DU_GENERATEUR, TAVERNE } from '../data/schemas/defs/generateurDeTest.testkit';
 import type { FicheDeHerosEcrite } from '../data/schemas/grammaire/ficheDeHeros';
 
 const VIDE = catalogueDeTest({});
@@ -40,7 +42,7 @@ const FICHE = {
 } satisfies FicheDeHerosEcrite;
 const PRETIRE = {
   ...FICHE, id: 'pretire-du-banc-de-lecture', type: 'pregens', label: 'Passeur du banc',
-  desc: 'Prétiré de test.', xp: 7, motivation: 'Tenir le passage.', age: 31, sex: 'M', richesse: { monnaie: 'brass', count: { fixed: 3 } }, source: SOURCE,
+  desc: 'Prétiré de test.', xp: 7, motivation: 'curieux', age: 31, sex: 'M', richesse: { monnaie: 'brass', count: { fixed: 3 } }, source: SOURCE,
 } satisfies NonNullable<LivreDeTest['pregens.json']>[number];
 const CAT = catalogueDeTest({
   'semences-de-scene.json': LIVRE_DE_SCENE['semences-de-scene.json'],
@@ -69,6 +71,7 @@ const CAT = catalogueDeTest({
   }],
   'trappings.json': [OBJET_DE_L_ATELIER],
   'pregens.json': [PRETIRE],
+  'motivations.json': [{ id: 'curieux', type: 'motivations', label: 'Curieux', reconnue: [], source: SOURCE }],
 });
 
 describe('les lectures de l’édition', () => {
@@ -92,7 +95,7 @@ describe('les lectures de l’édition', () => {
   it('copie uniquement la part mécanique du prétiré sans reconstruire ses références', () => {
     const [pretire] = collectionDuCatalogue('pregens', CAT);
     const fiche = ficheDeHerosDuPretire(pretire);
-    expect(fiche).toStrictEqual({ ...FICHE, variante: undefined });
+    expect(fiche).toStrictEqual({ ...FICHE, sortsParDomaine: undefined, variante: undefined });
     expect(fiche).not.toBe(pretire);
     expect(fiche.species).toBe(pretire.species);
     expect(fiche.carrieres).toBe(pretire.carrieres);
@@ -113,6 +116,16 @@ describe('les lectures de l’édition', () => {
     expect(choixDuChamp('entite', personnage, ['statblock'], cadre)?.[0]).toMatchObject({
       valeur: { type: 'statblock', label: LIVRE_DE_SCENE['semences-de-scene.json'].profil, char: { M: 4 } }, refus: null,
     });
+  });
+
+  it('les dés imposés d’un Effet `engendrer` se choisissent parmi les étapes de son générateur, sous leur libellé', () => {
+    const catalogue = catalogueAvec({ ...LIVRE_DU_GENERATEUR, 'generateurs.json': [TAVERNE, AFFAIRE] });
+    const cadre = { scene: emptyScene('atelier-de-lecture', 4, 4, CAT), projet: { scenes: [], narratif: emptyNarratif() }, source: sourceServie(null), catalogue };
+    const choix = ({ id }: typeof TAVERNE | typeof AFFAIRE) => choixDuChamp('entite', {
+      id: 'comptoir', kind: 'prop', pos: { x: 1, y: 1 },
+      usable: { actions: [{ id: 'tirer', label: 'Tirer', flow: { kind: 'effet', effet: { type: 'engendrer', generateur: { id }, des: {} } } }] },
+    }, ['usable', 'actions', 0, 'flow', 'effet', 'des'], cadre);
+    for (const gen of [TAVERNE, AFFAIRE]) expect(choix(gen)).toEqual(gen.etapes.map((e) => ({ valeur: e.id, libelle: e.label, refus: null })));
   });
 
   it('projette dans les réglages du projet ses seuls axes actifs, et les y réécrit', () => {
