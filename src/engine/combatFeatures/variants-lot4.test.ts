@@ -24,7 +24,7 @@ import {
   talentCritExtraWounds, fleeMovementBonus, pursuitTargetMovementBonus,
 } from './dispatch';
 import type { CombatFeature } from './types';
-import { talentMaxById, talentMaxReached } from '../careerSlots';
+import { talentMaxById, talentFerme } from '../careerSlots';
 import { talentTestSLBonus } from '../magic';
 import { bonus } from '../characteristics';
 import type { CharKey, Combatant, Weapon } from '../types';
@@ -219,13 +219,13 @@ describe('provenance 5 — le Maxi EFFECTIF suit la variante (talentMaxById, AA 
       expect(talentMaxById(c, id)).not.toBe(expectedMax(c, base.max)); // morsure : le Maxi CHANGE réellement
     });
 
-    it(`${id} — talentMaxReached (le consommateur d'achat) applique le Maxi de la variante`, () => {
+    it(`${id} — talentFerme (le consommateur d'achat) applique le Maxi de la variante`, () => {
       const c = mkById(id);
       const n = expectedMax(c, findTalentById(id)!.variants!.find((v) => v.when.rule !== undefined && 'max' in v)!.max)!;
       c.talents = [{ talentId: id, times: n }];
-      expect(talentMaxReached(c, id)).toBe(false); // sous la base, le Maxi (Bonus de carac) est plus haut
+      expect(talentFerme(c, id)).toBeNull(); // sous la base, le Maxi (Bonus de carac) est plus haut
       setRule(ruleOf(id), true);
-      expect(talentMaxReached(c, id)).toBe(true);
+      expect(talentFerme(c, id)).toBe('talentMax');
     });
   }
 });

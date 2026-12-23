@@ -9,12 +9,14 @@ import {
   slotCovers,
   parseRefKey,
   talentAcquisitions,
+  talentFerme,
   talentSlots,
   talentSlotsUpTo,
   type EmplacementsDuNiveau,
 } from './careerSlots';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
-import { collectionDuCatalogue, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
+import { fermeeALaRace } from '../data/schemas/catalogue/carrieresAleatoires';
+import { collectionDuCatalogue, entreeDe, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 import { findTableEntryIndex, tableOuverte } from './tables';
 import { memoParIdentite } from '../lib/memoParIdentite';
 import type { RaisonDuRefus } from './journal';
@@ -67,10 +69,11 @@ export type Chiffrage = { ok: true; cout: number } | { ok: false; raison: Raison
 
 /** SEUL chiffrage public de la PROCHAINE Augmentation de `cible` pour `hero`, sur la table de son modèle. Hors carrière,
  *  le coût est multiplié par le coefficient du modèle ; `discount` : remise de Talent en carrière (LDB 10). Au-delà
- *  d'une table fermée, ou d'une Caractéristique inexistante (`caracteristiqueInexistante`), l'Augmentation est refusée.
+ *  d'une table fermée, ou d'une Caractéristique inexistante (`caracteristiqueInexistante`), ou d'une Compétence réservée à une autre race (`fermeeALaRace`), l'Augmentation est refusée.
  *  LDB 07 l.51-70, l.91 ; CRB 045 l.33-52 ; CRB 018 l.69 ; LDB 77 l.108 */
 export function coutDeLAugmentation(hero: Combatant, cible: CibleDAugmentation, inCareer = true, discount = 0, cat: Catalogue = catalogueDuProcessus()): Chiffrage {
   if (cible.kind === 'caracteristique' && caracteristiqueInexistante(hero, cible.char, cat)) return { ok: false, raison: { motif: 'caracteristiqueInexistante' } };
+  if (cible.kind === 'competence' && fermeeALaRace(entreeDe('skills', cible.competence.id, cat), hero.species, cat)) return { ok: false, raison: { motif: 'raceFermee' } };
   const base = prixDeLAugmentation(hero, cible.kind, augmentationsAchetees(hero, cible), cat);
   if (base === undefined) return { ok: false, raison: { motif: 'tableEpuisee' } };
   return { ok: true, cout: inCareer ? Math.max(1, base - discount) : base * modeleDe(hero).horsCarriere.coefficient };
@@ -138,11 +141,13 @@ export function buySkillAdvance(hero: Combatant, ref: RefDesignee, inCareer = tr
 }
 
 /** Achète UNE prise du Talent (`talentId`, `spec`), identité stable résolue par l'appelant, si les PX suffisent ; le
- *  hors-carrière est jugé par l'appelant, le Maxi par `acquerirTalent`. LDB 07 l.93, l.105 ; LDB 10 l.18 */
+ *  hors-carrière est jugé par l'appelant, la race et le Maxi par `talentFerme`. LDB 07 l.93, l.105 ; LDB 10 l.18 */
 export function buyTalent(hero: Combatant, talentId: string, spec: string | undefined = undefined, cat: Catalogue = catalogueDuProcessus()): AdvanceResult {
   const cost = coutDuTalent(hero, talentId, spec, cat);
   if ((hero.xp ?? 0) < cost) return { ok: false, cost, reason: { motif: 'pxInsuffisants' } };
-  if (!acquerirTalent(hero, { id: talentId, spec }, cat)) return { ok: false, cost, reason: { motif: 'talentMax' } };
+  const ferme = talentFerme(hero, talentId, spec, cat);
+  if (ferme) return { ok: false, cost, reason: { motif: ferme } };
+  acquerirTalent(hero, { id: talentId, spec }, cat);
   hero.xp = (hero.xp ?? 0) - cost;
   return { ok: true, cost };
 }

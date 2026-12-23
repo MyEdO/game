@@ -5680,5 +5680,36 @@
       "note": "MSRC 17 l.320"
     },
     "maison": "Classe non imprimée (MSRC 17 l.309-320) : Guerriers, d’après le nom de la Carrière et LRCC 70 l.9 ; valeur d’adaptation du ticket MyEdO/game#6002"
+  },
+  {
+    "id": "forgeron-des-runes",
+    "type": "careers",
+    "label": "Forgeron des runes",
+    "labelF": "Forgeronne des runes",
+    "class": {
+      "id": "lettres"
+    },
+    "races": [
+      "nain"
+    ],
+    "descRef": {
+      "book": "guide-des-nains",
+      "ch": "20",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "runelord-gold-4",
+          "secOcc": 1,
+          "b0": 2,
+          "b1": 4,
+          "sum": "7b67a94a306a69f7"
+        }
+      ]
+    },
+    "source": {
+      "book": "guide-des-nains",
+      "page": 76,
+      "note": "DPG 20 l.741"
+    }
   }
 ]

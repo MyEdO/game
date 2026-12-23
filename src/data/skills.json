@@ -2400,6 +2400,15 @@
           "note": "DSLF 062 l.23"
         },
         "pool": false
+      },
+      {
+        "id": "runes",
+        "label": "Runes",
+        "source": {
+          "book": "guide-des-nains",
+          "page": 80,
+          "note": "DPG 21 l.11"
+        }
       }
     ],
     "descRef": {
@@ -2890,5 +2899,35 @@
       "page": 47,
       "note": "VDM 03 « PSYCHOMÉTRIE (INT) »"
     }
+  },
+  {
+    "id": "forgeage-de-runes",
+    "type": "skills",
+    "label": "Forgeage de runes",
+    "characteristic": "dexterite",
+    "acces": "avancee",
+    "specs": [],
+    "descRef": {
+      "book": "guide-des-nains",
+      "ch": "21",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "dex-advanced",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "966485d2a69760ad"
+        }
+      ]
+    },
+    "source": {
+      "book": "guide-des-nains",
+      "page": 80,
+      "note": "DPG 21 l.19-25"
+    },
+    "races": [
+      "nain"
+    ]
   }
 ]

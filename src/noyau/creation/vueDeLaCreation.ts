@@ -12,7 +12,7 @@ import {
   dotationsDuNiveauSuivantOffertes, dotationsParSource, especesOffertes, gainDEspece, languesDEspece, ohFickleFate, pasDuCompteur, plafondDeLaCompetence,
   withDotationDuNiveauSuivant,
   rerollDraftChars, rerollDraftTalent, rollDraftDetails, rollDraftName,
-  rollDraftTalents, rollDraftWealth, refusDuSousEcran, speciesSkillPick, speciesSkillRefs, speciesSkillTier,
+  rollDraftTalents, rollDraftWealth, refusDuSousEcran, refusDuTalentFerme, speciesSkillPick, speciesSkillRefs, speciesSkillTier,
   speciesTalentChoiceEntries, speciesTalentFixedEntries, speciesTalentRandomTables, speciesTalentRandomDrawn, starXp, stepIds, varianteDuJet, astrologieTiree,
   valeurDuCompteur, bornesDuCompteur, validateStep, withAssignment, withCareer, withCareerSkillSpec, withCareerTalent, withCharMode,
   withClasse, withCoastalSwap, withCompteur, withCouleurDesYeux, withEvenCareerSkillAdvances, withIgnoreRestrictions, withImportance, withPettySpellToggled,
@@ -57,7 +57,7 @@ import {
   variantesDuSigneAuJet,
   type BornesDesPoints,
 } from '../../engine/creation';
-import { refKey, talentMaxLabel, talentMaxReached } from '../../engine/careerSlots';
+import { refKey, talentMaxLabel } from '../../engine/careerSlots';
 import { effectiveChar, effectiveMaxWounds } from '../../engine/characteristics';
 import { effectiveSkillCharKey, skillBaseValue } from '../../engine/skills';
 import { BLESSURES_PAR_TAILLE, tailleCourante, type SizeCategory } from '../../engine/size';
@@ -853,7 +853,7 @@ function pageDesTalents(d: CreatorDraft, cat: Catalogue): RubriqueDeCreation[] {
     }),
     choix('talentDeCarriere', null, careerTalentOptions(d, cat).flatMap((o) => o.choices ?? [o.selected!]).map((r): OptionDeCreation => {
       const nom = refLabel('talents', r, undefined, cat);
-      return { genre: 'talent', nom, talent: talentEnVue(r, duNiveau, cat), geste: geste('talentDeCarriere', r), choisie: memeRef(d.careerTalent, r), refus: talentMaxReached(probe, r.id, r.spec, cat) ? { motif: 'maxiAtteint', talent: r } : null };
+      return { genre: 'talent', nom, talent: talentEnVue(r, duNiveau, cat), geste: geste('talentDeCarriere', r), choisie: memeRef(d.careerTalent, r), refus: refusDuTalentFerme(probe, r, cat) };
     })),
     ...(quota
       ? [choix('sorts', { genre: 'sorts', quota }, magieMineureOuverte(probe, cat).map((id) => {

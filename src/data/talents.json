@@ -11812,7 +11812,12 @@
     "type": "talents",
     "label": "Chanson de marin",
     "max": {
-      "bonusOf": "intelligence"
+      "parSpecialisation": 1,
+      "sum": [
+        {
+          "bonusOf": "intelligence"
+        }
+      ]
     },
     "test": {
       "raw": "Divertissement (Chant)",
@@ -12119,5 +12124,279 @@
         "mutation"
       ]
     }
+  },
+  {
+    "id": "magie-des-runes",
+    "type": "talents",
+    "label": "Magie des runes",
+    "max": {
+      "parSpecialisation": 1,
+      "sum": [
+        {
+          "bonusOf": "intelligence"
+        },
+        {
+          "bonusOf": "force-mentale"
+        }
+      ]
+    },
+    "test": {
+      "raw": "Runesmithing",
+      "matches": [
+        {
+          "skill": {
+            "id": "forgeage-de-runes"
+          }
+        }
+      ]
+    },
+    "descRef": {
+      "book": "guide-des-nains",
+      "ch": "21",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "tests-runesmithing",
+          "secOcc": 2,
+          "b0": 0,
+          "b1": 2,
+          "sum": "25bc119f1d085e66"
+        }
+      ]
+    },
+    "specsSource": "runes",
+    "source": {
+      "book": "guide-des-nains",
+      "page": 82,
+      "note": "DPG 21 l.163"
+    },
+    "races": [
+      "nain"
+    ]
+  },
+  {
+    "id": "magie-des-runes-maitresses",
+    "type": "talents",
+    "label": "Magie des runes maîtresses",
+    "max": {
+      "parSpecialisation": 1,
+      "sum": [
+        {
+          "bonusOf": "force-mentale"
+        }
+      ]
+    },
+    "test": {
+      "raw": "Runesmithing",
+      "matches": [
+        {
+          "skill": {
+            "id": "forgeage-de-runes"
+          }
+        }
+      ]
+    },
+    "descRef": {
+      "book": "guide-des-nains",
+      "ch": "21",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "tests-runesmithing",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "92f1a522ac5cde59"
+        }
+      ]
+    },
+    "specsSource": "runesMajeures",
+    "source": {
+      "book": "guide-des-nains",
+      "page": 82,
+      "note": "DPG 21 l.147"
+    },
+    "races": [
+      "nain"
+    ]
+  },
+  {
+    "id": "feu-de-la-forge",
+    "type": "talents",
+    "label": "Feu de la forge",
+    "max": 1,
+    "test": null,
+    "descRef": {
+      "book": "guide-des-nains",
+      "ch": "21",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "max-1",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "275a96391b65001c"
+        }
+      ]
+    },
+    "specs": [],
+    "source": {
+      "book": "guide-des-nains",
+      "page": 81,
+      "note": "DPG 21 l.87"
+    },
+    "races": [
+      "nain"
+    ]
+  },
+  {
+    "id": "defi-a-la-magie",
+    "type": "talents",
+    "label": "Défi à la magie",
+    "max": {
+      "bonusOf": "force-mentale"
+    },
+    "test": {
+      "raw": "Willpower Tests to use Magic Resistance",
+      "matches": [
+        {
+          "characteristic": "force-mentale",
+          "contexte": "dissipation"
+        }
+      ]
+    },
+    "descRef": {
+      "book": "guide-des-nains",
+      "ch": "21",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "core-rulebook",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "c494ec5bbec5333e"
+        }
+      ]
+    },
+    "specs": [],
+    "source": {
+      "book": "guide-des-nains",
+      "page": 82,
+      "note": "DPG 21 l.139"
+    },
+    "races": [
+      "nain"
+    ]
+  },
+  {
+    "id": "longue-memoire",
+    "type": "talents",
+    "label": "Longue mémoire",
+    "max": {
+      "bonusOf": "intelligence"
+    },
+    "test": {
+      "raw": "Intelligence Tests to remember",
+      "matches": [
+        {
+          "characteristic": "intelligence",
+          "manual": true
+        }
+      ]
+    },
+    "descRef": {
+      "book": "guide-des-nains",
+      "ch": "21",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "tests-intelligence-tests-to-remember",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "3c27bdc27ff145e7"
+        }
+      ]
+    },
+    "specs": [],
+    "source": {
+      "book": "guide-des-nains",
+      "page": 82,
+      "note": "DPG 21 l.129"
+    },
+    "races": [
+      "nain"
+    ]
+  },
+  {
+    "id": "rancune-ancestrale",
+    "type": "talents",
+    "label": "Rancune ancestrale",
+    "max": {
+      "parSpecialisation": 1,
+      "sum": [
+        {
+          "bonusOf": "force-mentale"
+        }
+      ]
+    },
+    "test": null,
+    "descRef": {
+      "book": "guide-des-nains",
+      "ch": "21",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "max-willpower-bonus",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 3,
+          "sum": "dddc82e23c43ef49"
+        }
+      ]
+    },
+    "specsSource": "ciblesPsy",
+    "source": {
+      "book": "guide-des-nains",
+      "page": 80,
+      "note": "DPG 21 l.39"
+    },
+    "races": [
+      "nain"
+    ]
+  },
+  {
+    "id": "inlassable",
+    "type": "talents",
+    "label": "Inlassable",
+    "max": {
+      "bonusOf": "endurance"
+    },
+    "test": null,
+    "descRef": {
+      "book": "guide-des-nains",
+      "ch": "21",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "max-toughness-bonus",
+          "secOcc": 2,
+          "b0": 0,
+          "b1": 1,
+          "sum": "8c86f625b5546e94"
+        }
+      ]
+    },
+    "specs": [],
+    "source": {
+      "book": "guide-des-nains",
+      "page": 83,
+      "note": "DPG 21 l.181"
+    },
+    "races": [
+      "nain"
+    ]
   }
 ]

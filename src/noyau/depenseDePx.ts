@@ -8,7 +8,7 @@ import { entreeDe, regle, type Catalogue, type EntreeDuDataset } from '../data/s
 import { carriereOuverteA } from '../data/schemas/catalogue/carrieresAleatoires';
 import { levelsForCareer } from '../data/schemas/catalogue/porteurs';
 import { catalogueDu } from '../engine/catalogueDu';
-import { talentMaxReached, arcaneDomainGate } from '../engine/careerSlots';
+import { talentFerme, arcaneDomainGate } from '../engine/careerSlots';
 import { eligibleTalent, spellCost, verdictApprentissage } from '../engine/grimoire';
 import { modeleDe } from '../engine/modeleDeProgression';
 import type { RaisonDuRefus } from '../engine/journal';
@@ -42,12 +42,13 @@ function refusDeCompetenceHorsCarriere(hero: Combatant, competence: RefDesignee,
   return fermee ? { motif: 'advancedSkillOutOfCareer', qui: nomDe(hero), competence } : null;
 }
 
-/** Refus d'acquérir le Talent (id, spec) propre au Talent : Maxi atteint (LDB 10), puis Domaine
+/** Refus d'acquérir le Talent (id, spec) propre au Talent : race ou Maxi (`talentFerme`), puis Domaine
  *  arcanique refusé (`arcaneDomainGate`, LDB 46 l.177). Verdict UNIQUE d'`acheterLeTalent` et de la vue
  *  d'avancement ; le combat et les PX se refusent à part (`refusDepensePx`). */
 export function refusDAcquerirLeTalent(hero: Combatant, talentId: string, spec: string | undefined, cat: Catalogue = catalogueDuProcessus()): RaisonDuRefus | null {
   const quoi = { talent: { id: talentId, spec } };
-  if (talentMaxReached(hero, talentId, spec, cat)) return { motif: 'progressionRefusee', qui: nomDe(hero), quoi, raison: { motif: 'talentMax' } };
+  const ferme = talentFerme(hero, talentId, spec, cat);
+  if (ferme) return { motif: 'progressionRefusee', qui: nomDe(hero), quoi, raison: { motif: ferme } };
   if (spec == null || !entreeDe('talents', talentId, cat)?.grantsArcaneDomain) return null;
   const gate = arcaneDomainGate(hero, spec, cat);
   return gate.ok ? null : { motif: 'progressionRefusee', qui: nomDe(hero), quoi, raison: gate.reason };
@@ -105,7 +106,7 @@ export function refusDAchatDuSort(hero: Combatant, spellId: string, opts: { disc
   const manque = refusDePx(hero, prix.cout);
   if (manque) return manque;
   const talent = eligibleTalent(hero, sp, cat)!;
-  return talent.kind === 'chaos' && prix.full > 0 && talentMaxReached(hero, talent.talentId, talent.spec, cat) ? { motif: 'talentMax' } : null;
+  return talent.kind === 'chaos' && prix.full > 0 && talentFerme(hero, talent.talentId, talent.spec, cat) ? { motif: 'talentMax' } : null;
 }
 
 /** La Carrière `careerId` est-elle fermée à l'Espèce de `hero` (`carriereOuverteA`) ? LDB 05 l.275, l.310 ; CRB 048 l.72 */

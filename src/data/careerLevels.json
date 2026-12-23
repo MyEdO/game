@@ -55160,5 +55160,302 @@
       "book": "mort-sur-le-reik-compagnon",
       "page": 101
     }
+  },
+  {
+    "id": "forgeron-des-runes-1",
+    "type": "careerLevels",
+    "label": "Apprenti forgeron des runes",
+    "labelF": "Apprentie forgeronne des runes",
+    "career": {
+      "id": "forgeron-des-runes"
+    },
+    "level": 1,
+    "skills": [
+      {
+        "id": "art",
+        "choix": [
+          "sculpture",
+          "gravure"
+        ]
+      },
+      {
+        "id": "calme"
+      },
+      {
+        "id": "resistance-a-l-alcool"
+      },
+      {
+        "id": "resistance"
+      },
+      {
+        "id": "evaluation"
+      },
+      {
+        "id": "intuition"
+      },
+      {
+        "id": "savoir",
+        "spec": "runes"
+      },
+      {
+        "id": "forgeage-de-runes"
+      },
+      {
+        "id": "corps-a-corps",
+        "choix": [
+          "base",
+          "deux-mains"
+        ]
+      },
+      {
+        "id": "metier",
+        "spec": "forgeron"
+      }
+    ],
+    "gain": {
+      "id": "forgeage-de-runes"
+    },
+    "talents": [
+      {
+        "id": "detection-d-artefact"
+      },
+      {
+        "id": "resistance",
+        "spec": "magie"
+      },
+      {
+        "id": "magie-des-runes",
+        "spec": "rune-de-pierre"
+      },
+      {
+        "id": "costaud"
+      }
+    ],
+    "trappings": [
+      {
+        "id": "outils-professionnels-forgeron"
+      },
+      {
+        "pick": 1,
+        "of": [
+          {
+            "id": "marteau-nain"
+          },
+          {
+            "id": "grand-marteau-nain"
+          }
+        ]
+      },
+      {
+        "id": "plastron"
+      },
+      {
+        "id": "jupe-de-mailles"
+      },
+      {
+        "id": "heaume-ouvert"
+      }
+    ],
+    "characteristics": [
+      "dexterite",
+      "intelligence",
+      "force-mentale"
+    ],
+    "status": {
+      "tier": "argent",
+      "standing": 2
+    },
+    "source": {
+      "book": "guide-des-nains",
+      "page": 76,
+      "note": "DPG 20 l.753"
+    }
+  },
+  {
+    "id": "forgeron-des-runes-2",
+    "type": "careerLevels",
+    "label": "Forgeron des runes",
+    "labelF": "Forgeronne des runes",
+    "career": {
+      "id": "forgeron-des-runes"
+    },
+    "level": 2,
+    "skills": [
+      {
+        "id": "athletisme"
+      },
+      {
+        "id": "esquive"
+      },
+      {
+        "id": "intimidation"
+      },
+      {
+        "id": "savoir",
+        "choix": [
+          "geologie",
+          "metallurgie"
+        ]
+      },
+      {
+        "id": "perception"
+      },
+      {
+        "id": "discretion",
+        "choix": true
+      }
+    ],
+    "talents": [
+      {
+        "id": "feu-de-la-forge"
+      },
+      {
+        "id": "defi-a-la-magie"
+      },
+      {
+        "id": "perception-de-la-magie"
+      },
+      {
+        "id": "magie-des-runes",
+        "choix": "toutes"
+      }
+    ],
+    "trappings": [
+      {
+        "id": "plastron-en-gromril"
+      },
+      {
+        "id": "brassards-en-gromril"
+      },
+      {
+        "id": "jambieres-en-gromril"
+      },
+      {
+        "id": "heaume-ouvert-en-gromril"
+      }
+    ],
+    "characteristics": [
+      "capacite-de-combat"
+    ],
+    "status": {
+      "tier": "argent",
+      "standing": 5
+    },
+    "source": {
+      "book": "guide-des-nains",
+      "page": 76,
+      "note": "DPG 20 l.757"
+    }
+  },
+  {
+    "id": "forgeron-des-runes-3",
+    "type": "careerLevels",
+    "label": "Maître des runes",
+    "labelF": "Maîtresse des runes",
+    "career": {
+      "id": "forgeron-des-runes"
+    },
+    "level": 3,
+    "skills": [
+      {
+        "id": "escalade"
+      },
+      {
+        "id": "orientation"
+      },
+      {
+        "id": "crochetage"
+      },
+      {
+        "id": "piegeage"
+      }
+    ],
+    "talents": [
+      {
+        "id": "sens-aiguise",
+        "spec": "toucher"
+      },
+      {
+        "id": "longue-memoire"
+      },
+      {
+        "id": "magie-des-runes-maitresses",
+        "choix": "toutes"
+      },
+      {
+        "id": "inlassable"
+      }
+    ],
+    "trappings": [
+      {
+        "id": "bouclier"
+      },
+      {
+        "id": "atelier"
+      },
+      {
+        "label": "Jeune apprenti nain",
+        "nature": "personne"
+      }
+    ],
+    "characteristics": [
+      "endurance"
+    ],
+    "status": {
+      "tier": "or",
+      "standing": 2
+    },
+    "source": {
+      "book": "guide-des-nains",
+      "page": 76,
+      "note": "DPG 20 l.761"
+    }
+  },
+  {
+    "id": "forgeron-des-runes-4",
+    "type": "careerLevels",
+    "label": "Seigneur des runes",
+    "labelF": "Dame des runes",
+    "career": {
+      "id": "forgeron-des-runes"
+    },
+    "level": 4,
+    "skills": [
+      {
+        "id": "commandement"
+      },
+      {
+        "id": "savoir",
+        "choix": true
+      }
+    ],
+    "talents": [
+      {
+        "id": "rancune-ancestrale",
+        "choix": "toutes"
+      },
+      {
+        "id": "volonte-de-fer"
+      },
+      {
+        "id": "menacant"
+      },
+      {
+        "id": "ame-pure"
+      }
+    ],
+    "trappings": [],
+    "characteristics": [
+      "force"
+    ],
+    "status": {
+      "tier": "or",
+      "standing": 4
+    },
+    "source": {
+      "book": "guide-des-nains",
+      "page": 76,
+      "note": "DPG 20 l.765"
+    }
   }
 ]

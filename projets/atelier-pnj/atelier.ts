@@ -905,14 +905,15 @@ export function talentsDuPersonnage(ent: SceneEntity): TalentDuPersonnage[] {
 }
 
 /** `ent`, hors statbloc, où le Talent `ref` est pris `demande` fois, au plus son Maxi (LDB 10 l.18), que les
- *  spécialisations d'un Talent se partagent sur une fiche de héros, sauf celles d'un Domaine (`grantsArcaneDomain`) : écrit
+ *  spécialisations d'un Talent se partagent sur une fiche de héros, sauf celles d'un Domaine (`grantsArcaneDomain`) ou d'un Maxi par spécialisation, que `talentMaxById` déduit : écrit
  *  à sa fiche de héros ou en Talent d'auteur par-dessus son profil (LDB 10 l.9) ; à 0, retiré de ce que l'auteur écrit. MyEdO/game#5815 */
 export function auRangDuTalent(ent: SceneEntity, ref: { id: string; spec?: string }, demande: number): SceneEntity {
   const ecrits = talentsEcrits(ent);
   const c = ficheEditee(ent, NARRATIF, catalogue());
   const max = c && talentMaxById(c, ref.id, ref.spec, catalogue());
-  const parDomaine = entreeDe('talents', ref.id, catalogue())?.grantsArcaneDomain;
-  const autres = ent.heros && !parDomaine ? ecrits.filter((t) => t.id === ref.id && !memeRef(t, ref)).reduce((n, t) => n + (t.times ?? 1), 0) : 0;
+  const talent = entreeDe('talents', ref.id, catalogue());
+  const parSpec = talent?.grantsArcaneDomain || (talent?.max != null && typeof talent.max === 'object' && 'parSpecialisation' in talent.max);
+  const autres = ent.heros && !parSpec ? ecrits.filter((t) => t.id === ref.id && !memeRef(t, ref)).reduce((n, t) => n + (t.times ?? 1), 0) : 0;
   const rang = max == null ? demande : Math.min(demande, max - autres);
   if (rang <= 0) return auxTalentsEcrits(ent, ecrits.filter((t) => !memeRef(t, ref)));
   return auxTalentsEcrits(ent, ecrits.some((t) => memeRef(t, ref)) ? ecrits.map((t) => (memeRef(t, ref) ? { ...ref, times: rang } : t)) : [...ecrits, { ...ref, times: rang }]);

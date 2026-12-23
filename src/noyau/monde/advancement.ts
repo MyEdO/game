@@ -26,7 +26,7 @@ import {
   refKey,
   parseRefKey,
   candidatsDuSlot,
-  talentMaxReached,
+  talentFerme,
 } from '../../engine/careerSlots';
 import { modeleDe } from '../../engine/modeleDeProgression';
 import { spellCost } from '../../engine/grimoire';
@@ -288,7 +288,7 @@ export function buildAdvancementView(s: EtatDAvancement, hero: Combatant): Advan
       const label = refLabel('talents', ref, undefined, cat);
       const times = hero.talents.find((t) => t.talentId === ref!.id && memeSpecialisation(t.spec, ref!.spec))?.times ?? 0;
       const nextCost = coutDuTalent(hero, ref.id, ref.spec, cat);
-      return { slotKey: slot.key, entry: slot.entry, duNiveau, talentId: ref.id, spec: ref.spec, label, times, nextCost, maxReached: talentMaxReached(hero, ref.id, ref.spec, cat), geste: talentRef(ref.id, ref.spec), refus: refusDeTalent(ref.id, ref.spec, nextCost) };
+      return { slotKey: slot.key, entry: slot.entry, duNiveau, talentId: ref.id, spec: ref.spec, label, times, nextCost, maxReached: talentFerme(hero, ref.id, ref.spec, cat) === 'talentMax', geste: talentRef(ref.id, ref.spec), refus: refusDeTalent(ref.id, ref.spec, nextCost) };
     }
     const pris = slot.needsChoice ? prisParLesAutres(slot, [...sSlots, ...tSlots], designations) : undefined;
     const options = candidatsDuSlot(slot, cat).filter((rk) => !pris?.has(rk)).map((rk): OptionDeTalent => {
@@ -301,7 +301,7 @@ export function buildAdvancementView(s: EtatDAvancement, hero: Combatant): Advan
         owned: times > 0,
         times,
         nextCost,
-        maxReached: talentMaxReached(hero, id, spec, cat),
+        maxReached: talentFerme(hero, id, spec, cat) === 'talentMax',
         geste: talentRef(id, spec),
         refus: refusDeTalent(id, spec, nextCost),
       };
@@ -321,7 +321,7 @@ export function buildAdvancementView(s: EtatDAvancement, hero: Combatant): Advan
     const label = refLabel('talents', add, undefined, cat);
     const times = hero.talents.find((t) => t.talentId === add.id && memeSpecialisation(t.spec, add.spec))?.times ?? 0;
     const nextCost = coutDuTalent(hero, add.id, add.spec, cat);
-    talents.push({ slotKey: `add:${rk}`, entry: label, duNiveau: false, talentId: add.id, spec: add.spec, label, times, nextCost, maxReached: talentMaxReached(hero, add.id, add.spec, cat), geste: talentRef(add.id, add.spec), refus: refusDeTalent(add.id, add.spec, nextCost) });
+    talents.push({ slotKey: `add:${rk}`, entry: label, duNiveau: false, talentId: add.id, spec: add.spec, label, times, nextCost, maxReached: talentFerme(hero, add.id, add.spec, cat) === 'talentMax', geste: talentRef(add.id, add.spec), refus: refusDeTalent(add.id, add.spec, nextCost) });
   }
 
   const completed = cur

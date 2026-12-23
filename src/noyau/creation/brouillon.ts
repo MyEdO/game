@@ -81,7 +81,7 @@ import {
 } from '../../engine/trappingChoices';
 import {
   refKey,
-  talentMaxReached,
+  talentFerme,
   acquerirTalent,
   type PorteurDeTalents,
   availableChars,
@@ -798,7 +798,7 @@ export function speciesTalentRandomDrawn(d: CreatorDraft, cat: Catalogue = catal
   if (!sp || !d.talentsRolled) return [];
   const partiel: Combatant = { ...probeHero(d, false, true, cat), talents: [] };
   return resolveSpeciesTalentsDetail(sp, d, cat).flatMap(({ ref, tirage }) => {
-    const auMaxi = !!tirage?.doublon && talentMaxReached(partiel, ref.id, ref.spec, cat);
+    const auMaxi = !!tirage?.doublon && talentFerme(partiel, ref.id, ref.spec, cat) === 'talentMax';
     acquerirTalent(partiel, ref, cat);
     if (!tirage) return [];
     const choisie = d.randomSpecPicks[tirage.adresse];
@@ -816,7 +816,7 @@ export function tiragesSansUtilisation(d: CreatorDraft, cat: Catalogue = catalog
  *  (Maxi de talent, additions de carrière). ADE II 03 l.38 */
 export function probeHero(d: CreatorDraft, withCareerTalent = true, charsAlloc = false, cat: Catalogue = catalogueDuProcessus()): Combatant {
   const characteristics = draftChars(d, cat);
-  const acquis: PorteurDeTalents = { characteristics, talents: [] };
+  const acquis: PorteurDeTalents = { characteristics, species: d.speciesId, talents: [] };
   const add = (ref: RefDesignee) => {
     acquerirTalent(acquis, ref, cat);
   };
@@ -828,7 +828,7 @@ export function probeHero(d: CreatorDraft, withCareerTalent = true, charsAlloc =
     if (ref.choix == null || spec) add(designer('talent', ref, spec, undefined, undefined, cat));
   }, cat);
   if (charsAlloc) for (const k of CHAR_KEYS) characteristics[k] += d.charAdvancesAlloc[k] ?? 0;
-  return { characteristics, talents: acquis.talents ?? [], skills: [], movement: sp?.movement ?? 0 } as unknown as Combatant;
+  return { characteristics, species: d.speciesId, talents: acquis.talents ?? [], skills: [], movement: sp?.movement ?? 0 } as unknown as Combatant;
 }
 
 /** Compétences de carrière allouables : un emplacement par entrée du Niveau 1 (LDB 05 l.535) — `cle`
@@ -940,6 +940,12 @@ export function withPettySpellToggled(d: CreatorDraft, id: string, cat: Catalogu
   return d.pettySpells.length < pettySpellQuota(d, cat) ? { ...d, pettySpells: [...d.pettySpells, id] } : d;
 }
 
+/** Refus du Talent de carrière `talent` fermé à `probe` (`talentFerme`), ou `null`. */
+export function refusDuTalentFerme(probe: Combatant, talent: RefDesignee, cat: Catalogue): RaisonDuRefus | null {
+  const ferme = talentFerme(probe, talent.id, talent.spec, cat);
+  return ferme && (ferme === 'talentMax' ? { motif: 'maxiAtteint', talent } : { motif: ferme });
+}
+
 /** Refus du Talent de carrière du brouillon, ou `null` : même lecture des emplacements du Niveau 1
  *  que `createHero` (`statutOuRefus`), puis le Maxi. Un brouillon restauré passe par ici avant
  *  toute construction. */
@@ -953,8 +959,7 @@ export function refusDuTalentDeCarriere(d: CreatorDraft, cat: Catalogue = catalo
     case 'sansSpec': return { motif: 'talentCarriereSansSpec', talent: d.careerTalent };
     case 'nonCouvert': return { motif: 'talentCarriereNonCouvert', talent: d.careerTalent };
   }
-  if (talentMaxReached(probeHero(d, false, undefined, cat), id, spec, cat)) return { motif: 'maxiAtteint', talent: d.careerTalent };
-  return null;
+  return refusDuTalentFerme(probeHero(d, false, undefined, cat), d.careerTalent, cat);
 }
 
 /** Options du Talent de carrière (emplacements du Niveau 1) : les désignations proposées par un joker
@@ -967,7 +972,7 @@ export function careerTalentOptions(d: CreatorDraft, cat: Catalogue = catalogueD
     const choices = ref.choix == null ? null : poolDuJoker('talent', ref, cat).map((spec) => ({ id: ref.id, spec }));
     const t = d.careerTalent;
     const selected = !choices ? designer('talent', ref, undefined, undefined, undefined, cat) : t && choices.some((c) => refKey(c.id, c.spec) === refKey(t.id, t.spec)) ? t : null;
-    return [{ ref, choices, selected, maxed: !!selected && talentMaxReached(probe, selected.id, selected.spec, cat) }];
+    return [{ ref, choices, selected, maxed: !!selected && talentFerme(probe, selected.id, selected.spec, cat) !== null }];
   });
 }
 
@@ -992,7 +997,7 @@ export const specialisationAuDe = (d: CreatorDraft, adresse: string) => auDe(flu
 export function withDefaultCareerTalent(d: CreatorDraft, cat: Catalogue = catalogueDuProcessus()): CreatorDraft {
   if (d.careerTalent?.spec) return d;
   const probe = probeHero(d, false, false, cat);
-  const libre = (id: string) => (spec: string | undefined) => !talentMaxReached(probe, id, spec, cat);
+  const libre = (id: string) => (spec: string | undefined) => !talentFerme(probe, id, spec, cat);
   const prendre = specialisationAuDe(d, 'talent-de-carriere');
   for (const o of careerTalentOptions(d, cat)) {
     if (d.careerTalent && o.ref.id !== d.careerTalent.id) continue;
