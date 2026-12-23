@@ -814,120 +814,140 @@
     },
     "entries": [
       {
+        "id": "une-cabane-sinistre-a-l-oree",
         "min": 1,
         "max": 5,
         "label": "Une cabane sinistre à l'orée des bois.",
         "ops": []
       },
       {
+        "id": "un-abattoir-dans-les-quartiers",
         "min": 6,
         "max": 10,
         "label": "Un abattoir dans les quartiers pauvres.",
         "ops": []
       },
       {
+        "id": "un-rucher-rempli-d-abeilles",
         "min": 11,
         "max": 15,
         "label": "Un rucher rempli d'abeilles très territoriales.",
         "ops": []
       },
       {
+        "id": "un-entrepot-qui-sent",
         "min": 16,
         "max": 20,
         "label": "Un entrepôt qui sent la poudre noire.",
         "ops": []
       },
       {
+        "id": "une-tour-de-signalisation",
         "min": 21,
         "max": 25,
         "label": "Une tour de signalisation impériale.",
         "ops": []
       },
       {
+        "id": "une-auberge-relais-ayant",
         "min": 26,
         "max": 30,
         "label": "Une auberge-relais ayant un excédent de produits porcins.",
         "ops": []
       },
       {
+        "id": "une-grande-maison-de-ville",
         "min": 31,
         "max": 35,
         "label": "Une grande maison de ville dans le style du Stirland, aux rideaux inhabituellement épais.",
         "ops": []
       },
       {
+        "id": "un-camp-militaire",
         "min": 36,
         "max": 40,
         "label": "Un camp militaire.",
         "ops": []
       },
       {
+        "id": "une-etable-luxueuse-abritant",
         "min": 41,
         "max": 45,
         "label": "Une étable luxueuse abritant deux étalons agressifs.",
         "ops": []
       },
       {
+        "id": "un-parc-a-bestiaux",
         "min": 46,
         "max": 50,
         "label": "Un parc à bestiaux abritant une meute de chiens affamés.",
         "ops": []
       },
       {
+        "id": "un-egout-a-l-odeur",
         "min": 51,
         "max": 55,
         "label": "Un égout à l'odeur épouvantable.",
         "ops": []
       },
       {
+        "id": "un-bureau-rempli-de-papiers",
         "min": 56,
         "max": 60,
         "label": "Un bureau rempli de papiers et de lampes à huile.",
         "ops": []
       },
       {
+        "id": "une-clairiere-sur-une-colline",
         "min": 61,
         "max": 65,
         "label": "Une clairière sur une colline avec une grande pierre levée.",
         "ops": []
       },
       {
+        "id": "une-fosse-de-combat",
         "min": 66,
         "max": 70,
         "label": "Une fosse de combat où des combats ont actuellement lieu.",
         "ops": []
       },
       {
+        "id": "une-caverne-jonchee-d-os",
         "min": 71,
         "max": 75,
         "label": "Une caverne jonchée d'os brisés.",
         "ops": []
       },
       {
+        "id": "un-cimetiere-dont-certaines",
         "min": 76,
         "max": 80,
         "label": "Un cimetière dont certaines tombes ont été récemment remuées.",
         "ops": []
       },
       {
+        "id": "une-tour-de-sorcier",
         "min": 81,
         "max": 85,
         "label": "Une tour de sorcier dont le rez-de-chaussée est couvert d'une substance inhabituelle.",
         "ops": []
       },
       {
+        "id": "un-temple-de-verena",
         "min": 86,
         "max": 90,
         "label": "Un temple de Verena abandonné.",
         "ops": []
       },
       {
+        "id": "une-cave-utilisee-comme",
         "min": 91,
         "max": 95,
         "label": "Une cave utilisée comme lieu de rendez-vous secret.",
         "ops": []
       },
       {
+        "id": "un-quai-pourri-a-plusieurs",
         "min": 96,
         "max": 100,
         "label": "Un quai pourri à plusieurs endroits.",
@@ -950,120 +970,140 @@
     },
     "entries": [
       {
+        "id": "un-coffre-verrouille-et-incroyablement",
         "min": 1,
         "max": 5,
         "label": "Un coffre verrouillé et incroyablement lourd.",
         "ops": []
       },
       {
+        "id": "plusieurs-sacs-d-epices",
         "min": 6,
         "max": 10,
         "label": "Plusieurs sacs d'épices rares d'Ind.",
         "ops": []
       },
       {
+        "id": "un-bocal-scelle-d-arabie",
         "min": 11,
         "max": 15,
         "label": "Un bocal scellé d'Arabie.",
         "ops": []
       },
       {
+        "id": "une-plaque-en-or",
         "min": 16,
         "max": 20,
         "label": "Une plaque en or prise dans les Terres du Sud.",
         "ops": []
       },
       {
+        "id": "une-epee-brisee-en-trois",
         "min": 21,
         "max": 25,
         "label": "Une épée brisée en trois morceaux.",
         "ops": []
       },
       {
+        "id": "un-magnifique-collier-d-obsidienne",
         "min": 26,
         "max": 30,
         "label": "Un magnifique collier d'obsidienne.",
         "ops": []
       },
       {
+        "id": "un-noble-enleve",
         "min": 31,
         "max": 35,
         "label": "Un noble enlevé.",
         "ops": []
       },
       {
+        "id": "une-sacoche-de-poudre",
         "min": 36,
         "max": 40,
         "label": "Une sacoche de poudre de malepierre.",
         "ops": []
       },
       {
+        "id": "un-titre-de-propriete",
         "min": 41,
         "max": 45,
         "label": "Un titre de propriété.",
         "ops": []
       },
       {
+        "id": "un-colis-de-decoctions",
         "min": 46,
         "max": 50,
         "label": "Un colis de décoctions d'apothicaire.",
         "ops": []
       },
       {
+        "id": "un-hors-la-loi",
         "min": 51,
         "max": 55,
         "label": "Un hors-la-loi emprisonné.",
         "ops": []
       },
       {
+        "id": "le-marteau-de-guerre",
         "min": 56,
         "max": 60,
         "label": "Le marteau de guerre ornementé d'un prêtre de Sigmar.",
         "ops": []
       },
       {
+        "id": "un-tome-interdit",
         "min": 61,
         "max": 65,
         "label": "Un tome interdit.",
         "ops": []
       },
       {
+        "id": "une-arme-a-feu",
         "min": 66,
         "max": 70,
         "label": "Une arme à feu naine.",
         "ops": []
       },
       {
+        "id": "un-enfant-disparu-en-pleurs",
         "min": 71,
         "max": 75,
         "label": "Un enfant disparu en pleurs.",
         "ops": []
       },
       {
+        "id": "un-crane-apparemment-constitue",
         "min": 76,
         "max": 80,
         "label": "Un crâne apparemment constitué de cristal.",
         "ops": []
       },
       {
+        "id": "un-talisman-de-jade",
         "min": 81,
         "max": 85,
         "label": "Un talisman de jade long comme le doigt sur lequel sont inscrites des runes étranges.",
         "ops": []
       },
       {
+        "id": "une-piece-d-armure",
         "min": 86,
         "max": 90,
         "label": "Une pièce d'armure, autrefois portée par un général célèbre.",
         "ops": []
       },
       {
+        "id": "une-carte-detaillant-certains",
         "min": 91,
         "max": 95,
         "label": "Une carte détaillant certains secrets.",
         "ops": []
       },
       {
+        "id": "un-appareil-d-ingenierie",
         "min": 96,
         "max": 100,
         "label": "Un appareil d'ingénierie naine.",
@@ -1086,120 +1126,140 @@
     },
     "entries": [
       {
+        "id": "un-incorrigible-romantique",
         "min": 1,
         "max": 5,
         "label": "Un incorrigible romantique.",
         "ops": []
       },
       {
+        "id": "un-ingenieur-nain-courrouce",
         "min": 6,
         "max": 10,
         "label": "Un ingénieur nain courroucé.",
         "ops": []
       },
       {
+        "id": "un-noble-a-la-vie",
         "min": 11,
         "max": 15,
         "label": "Un noble à la vie dissolue.",
         "ops": []
       },
       {
+        "id": "un-chef-cuisinier-halfling",
         "min": 16,
         "max": 20,
         "label": "Un chef cuisinier halfling désespéré.",
         "ops": []
       },
       {
+        "id": "un-chef-de-culte",
         "min": 21,
         "max": 25,
         "label": "Un chef de culte.",
         "ops": []
       },
       {
+        "id": "une-sentinelle-experimentee",
         "min": 26,
         "max": 30,
         "label": "Une sentinelle expérimentée.",
         "ops": []
       },
       {
+        "id": "un-diplomate-elfe",
         "min": 31,
         "max": 35,
         "label": "Un diplomate elfe.",
         "ops": []
       },
       {
+        "id": "un-ratier-paranoiaque",
         "min": 36,
         "max": 40,
         "label": "Un ratier paranoïaque.",
         "ops": []
       },
       {
+        "id": "un-orphelin-plaintif",
         "min": 41,
         "max": 45,
         "label": "Un orphelin plaintif.",
         "ops": []
       },
       {
+        "id": "un-noble-en-exil",
         "min": 46,
         "max": 50,
         "label": "Un noble en exil.",
         "ops": []
       },
       {
+        "id": "un-tueur-de-trolls",
         "min": 51,
         "max": 55,
         "label": "Un Tueur de Trolls furieux.",
         "ops": []
       },
       {
+        "id": "un-pretre-important",
         "min": 56,
         "max": 60,
         "label": "Un prêtre important.",
         "ops": []
       },
       {
+        "id": "un-enqueteur-halfling",
         "min": 61,
         "max": 65,
         "label": "Un enquêteur halfling.",
         "ops": []
       },
       {
+        "id": "un-elfe-encapuchonne-et-masque",
         "min": 66,
         "max": 70,
         "label": "Un elfe encapuchonné et masqué.",
         "ops": []
       },
       {
+        "id": "un-marchand-nerveux",
         "min": 71,
         "max": 75,
         "label": "Un marchand nerveux.",
         "ops": []
       },
       {
+        "id": "un-repurgateur-agressif",
         "min": 76,
         "max": 80,
         "label": "Un répurgateur agressif.",
         "ops": []
       },
       {
+        "id": "un-criminel-intimidant",
         "min": 81,
         "max": 85,
         "label": "Un criminel intimidant.",
         "ops": []
       },
       {
+        "id": "un-humble-enqueteur",
         "min": 86,
         "max": 90,
         "label": "Un humble enquêteur.",
         "ops": []
       },
       {
+        "id": "un-general-commandant-une-armee",
         "min": 91,
         "max": 95,
         "label": "Un général commandant une armée.",
         "ops": []
       },
       {
+        "id": "un-emissaire-imperial",
         "min": 96,
         "max": 100,
         "label": "Un émissaire impérial.",
@@ -16035,6 +16095,272 @@
           }
         ],
         "maison": "Le mécène se montre généreux : la faveur que demande le mécène est une Faveur Mineure due par le tireur (M32, #5481)"
+      }
+    ]
+  },
+  {
+    "id": "magie-sauvage-eerc",
+    "type": "tables",
+    "kind": "tiree",
+    "label": "Magie sauvage",
+    "die": {
+      "n": 1,
+      "sides": 100
+    },
+    "desc": "Quoi qu'il en soit, la Magie peut se comporter de manière inattendue quand un lanceur de Sorts se trouve tout près d'une puissante source de Chaos. Quand les Personnages sont à Altdorf ou dans un autre des neuf lieux tombant sous l'œil de Tzeentch après la récupération de Ghal-Maraz, vous pouvez remplacer les tableaux des Incantations Imparfaites du Livre de Règles **WFJDR** par le *Tableau Magie sauvage* en page 19 en page 18 du présent ouvrage.",
+    "source": {
+      "book": "empire-en-ruine-compagnon",
+      "page": 19,
+      "note": "EERC p.18"
+    },
+    "entries": [
+      {
+        "min": 1,
+        "max": 20,
+        "label": "Les Vents se calment",
+        "ops": [
+          {
+            "op": "narrative",
+            "text": "Les Vents se calment : les Vents de Magie meurent autour de vous, cessant de nourrir les créatures démoniaques. Toutes les créatures situées à 2d10 mètres ou moins et possédant à la fois les Traits Démoniaque et Instable doivent effectuer un Test de Commandement Intermédiaire (+0). Celles qui échouent se dissolvent immédiatement et retournent dans le royaume du Chaos."
+          }
+        ]
+      },
+      {
+        "min": 21,
+        "max": 35,
+        "label": "Caprice de Tzeentch",
+        "ops": [
+          {
+            "op": "narrative",
+            "text": "Caprice de Tzeentch : choisissez au hasard un PNJ ou un monstre situé à 1d10 mètres ou moins du lanceur. Cette créature doit effectuer un Test de Commandement Complexe (–10). Si elle échoue, elle subit un Dégât par Degré d’Échec. En cas de Maladresse Critique, la créature reçoit 1d10 Dégâts par Degré d’Échec. Rien ne peut réduire ces Dégâts, y compris l’Armure, les Talents et les Sorts."
+          }
+        ]
+      },
+      {
+        "min": 36,
+        "max": 45,
+        "label": "Recul du Chaos",
+        "ops": [
+          {
+            "op": "narrative",
+            "text": "Recul du Chaos : toutes les créatures situées à 2d10 mètres ou moins et possédant le Trait Démoniaque voient leur nombre d’Indice réduit d’1d10 (max. 10) pour ce Round uniquement."
+          }
+        ]
+      },
+      {
+        "min": 46,
+        "max": 55,
+        "label": "Tempête de feu rose",
+        "ops": [
+          {
+            "op": "narrative",
+            "text": "Tempête de feu rose : quiconque tente de lancer un Sort à 2d10 mètres ou moins produit automatiquement une langue de flammes roses au lieu de l’effet du Sort voulu. Il s’agit d’un Projectile magique qui inflige +6 Dégâts ignorant l’Armure."
+          }
+        ]
+      },
+      {
+        "min": 56,
+        "max": 65,
+        "label": "Équilibre précaire",
+        "ops": [
+          {
+            "op": "narrative",
+            "text": "Équilibre précaire : les Vents de Magie sont temporairement en équilibre avec la puissance du Chaos. Faites un jet dans les tableaux des Incantations Imparfaites normalement."
+          }
+        ]
+      },
+      {
+        "min": 66,
+        "max": 75,
+        "label": "L’œil du cyclone",
+        "ops": [
+          {
+            "op": "narrative",
+            "text": "L’œil du cyclone : les Vents de Magie ne sont pas troublés et rien ne se passe… pour cette fois."
+          }
+        ]
+      },
+      {
+        "min": 76,
+        "max": 85,
+        "label": "Déferlement de Magie",
+        "ops": [
+          {
+            "op": "narrative",
+            "text": "Déferlement de Magie : les Vents de Magie connaissent une montée brutale et inattendue. Faites deux jets dans les tableaux des Incantations Imparfaites."
+          }
+        ]
+      },
+      {
+        "min": 86,
+        "max": 90,
+        "label": "Vague rose",
+        "ops": [
+          {
+            "op": "narrative",
+            "text": "Vague rose : toutes les créatures situées à 1d10 mètres ou moins et possédant le Trait Démoniaque ne peuvent effectuer ni Mouvement ni Action lors de ce Round. Au lieu de cela, leur chair bout et tremble, et une horreur rose sort de leur peau à la fin du Round, atterrissant à côté d’elles. Les créatures elles mêmes ne sont pas blessées par ce phénomène."
+          }
+        ]
+      },
+      {
+        "min": 91,
+        "max": 94,
+        "label": "Marée chaotique",
+        "ops": [
+          {
+            "op": "narrative",
+            "text": "Marée chaotique : toutes les créatures situées à 1d10 mètres ou moins et possédant le Trait Démoniaque diminuent leur Indice de 1 pour ce Round uniquement."
+          }
+        ]
+      },
+      {
+        "min": 95,
+        "max": 99,
+        "label": "Possession démoniaque",
+        "ops": [
+          {
+            "op": "narrative",
+            "text": "Possession démoniaque : choisissez au hasard un lanceur de Sorts ennemi situé à 2d10 mètres ou moins. Le PNJ ou le monstre choisi doit réussir un Test de Force Mentale Complexe (–10) sous peine de passer le Round à se tordre de douleur tandis que son corps se déforme et se métamorphose. À la fin du Round, la peau du lanceur de Sorts tombe comme une mue et un démon sort des vestiges du cadavre. Si aucun lanceur de Sorts ennemi n’est à portée, considérez ce résultat comme 66-75 : L’œil du cyclone."
+          }
+        ]
+      },
+      {
+        "min": 100,
+        "max": 100,
+        "label": "Invoqué d’au-delà du monde",
+        "ops": [
+          {
+            "op": "narrative",
+            "text": "Invoqué d’au-delà du monde : de nouveaux démons apparaissent dans le royaume des mortels aux côtés du lanceur de Sorts. 1d10 entités démoniaques appropriées surgissent."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "visions-amanite-mauve-eerc",
+    "type": "tables",
+    "kind": "tiree",
+    "label": "Visions de l'amanite mauve",
+    "die": {
+      "n": 1,
+      "sides": 100
+    },
+    "desc": "Ces champignons sont souillés par la magie émanant de la caverne et les manger suscite des visions intenses du passé et du futur. 1d10 Rounds après avoir consommé une amanite mauve, le Personnage doit effectuer un Test comme s'il avait consommé un morceau de mystracine. S'il succombe à la drogue, sa vue se brouille et il voit des motifs colorés tourbillonner autour de lui, qui rappellent les peintures de Glouss'crach'. Des silhouettes vagues, ressemblant presque à des formes de vie, nagent dans l'air. Progressivement, le Personnage se met à avoir des visions vivaces.",
+    "source": {
+      "book": "empire-en-ruine-compagnon",
+      "page": 31
+    },
+    "entries": [
+      {
+        "min": 1,
+        "max": 10,
+        "label": "Les premiers",
+        "ops": [
+          {
+            "op": "narrative",
+            "text": "Les premiers. Le monde est couvert de glace. Des silhouettes de lumière brillantes descendent dans la gorge et tout commence à fondre."
+          }
+        ]
+      },
+      {
+        "min": 11,
+        "max": 20,
+        "label": "Les voyageurs épuisés",
+        "ops": [
+          {
+            "op": "narrative",
+            "text": "Les voyageurs épuisés. Une interminable file de nains vêtus d’une armure dorée traverse la gorge en avançant vers le Personnage. Ils sont fatigués et au fur et à mesure qu’ils marchent, ils s’enfoncent lentement dans le sol. L’atmosphère est étouffante de mélancolie."
+          }
+        ]
+      },
+      {
+        "min": 21,
+        "max": 30,
+        "label": "La bataille finale commence",
+        "ops": [
+          {
+            "op": "narrative",
+            "text": "La bataille finale commence. Sigmar traverse la gorge inférieure d’un pas fatigué, accompagné d’un loup et d’un sanglier. Une silhouette ailée plane au-dessus de lui et il lève son marteau. Le Personnage a trop chaud et se sent perturbé."
+          }
+        ]
+      },
+      {
+        "min": 31,
+        "max": 40,
+        "label": "Les ombres reviennent",
+        "ops": [
+          {
+            "op": "narrative",
+            "text": "Les ombres reviennent. Le Personnage est de retour à Bögenhafen, et fait partie du rituel de Teugen. Il sait ce qui va se passer, mais ne peut pas l’empêcher. Tout se déroule comme cela s’est déjà produit, mais le rituel est arrêté par le Personnage qui chante une prière à Sigmar. Teugen meurt dans une lumière sacrée. (À noter que si le Personnage n’a pas participé à L’Ennemi dans l’Ombre, vous devez refaire un jet pour obtenir une autre vision.)"
+          }
+        ]
+      },
+      {
+        "min": 41,
+        "max": 50,
+        "label": "Le grand vert",
+        "ops": [
+          {
+            "op": "narrative",
+            "text": "Le grand vert. Le Personnage se retrouve transporté dans une plaine rocailleuse qui s’étend à l’infini, remplie d’orcs et de gobelins en train de s’affronter. Au-dessus de ces peaux-vertes, deux énormes orcs se dressent dans le ciel et se battent l’un contre l’autre à mains nues. L’un des deux (Mork… ou peut être Gork) remarque le Personnage, se baisse et l’envoie valser avec son doigt énorme. « DÉGAGE, HUMAIN. C’EST PAS POUR TOI » beugle-t-il."
+          }
+        ]
+      },
+      {
+        "min": 51,
+        "max": 60,
+        "label": "L’envol",
+        "ops": [
+          {
+            "op": "narrative",
+            "text": "L’envol. Des hordes de gobelins du clan Jabo’fou surgissent de la gorge telle une marée verte qui submerge le Personnage. En passant, chacun d’entre eux se fait pousser une paire d’ailes noires graisseuses et s’envole vers le sud."
+          }
+        ]
+      },
+      {
+        "min": 61,
+        "max": 70,
+        "label": "Le retour",
+        "ops": [
+          {
+            "op": "narrative",
+            "text": "Le retour. Le Personnage regarde vers le haut de la gorge, vers la chute d’eau et se voit avec le reste du groupe en train de revenir des cavernes. Tout le monde semble hanté et légèrement hystérique."
+          }
+        ]
+      },
+      {
+        "min": 71,
+        "max": 80,
+        "label": "Les observateurs",
+        "ops": [
+          {
+            "op": "narrative",
+            "text": "Les observateurs. Neuf yeux inhumains brûlants apparaissent dans le ciel, chacun distinct des autres. Ils tournent en cercle et le Personnage est pris d’un vertige extatique."
+          }
+        ]
+      },
+      {
+        "min": 81,
+        "max": 90,
+        "label": "Le monde plié",
+        "ops": [
+          {
+            "op": "narrative",
+            "text": "Le monde plié. Le Personnage est immobile tandis que ses camarades se replient sur eux-mêmes comme du papier. La gorge se replie, le ciel se replie et il se retrouve seul dans le néant. Une voix lui parle depuis le vide : « Tout est en équilibre. »"
+          }
+        ]
+      },
+      {
+        "min": 91,
+        "max": 100,
+        "label": "Altdorf en flammes",
+        "ops": [
+          {
+            "op": "narrative",
+            "text": "Altdorf en flammes. Le Personnage sent qu’il s’envole dans les airs et lévite au-dessus d’Altdorf. Des tentacules violets et roses se répandent dans la ville depuis la Grande Cathédrale de Sigmar."
+          }
+        ]
       }
     ]
   },

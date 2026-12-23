@@ -29,6 +29,9 @@ export type DefZod = {
   checks?: readonly unknown[];
   /** Champ discriminant d'une `z.discriminatedUnion`. */
   discriminator?: string;
+  /** D'un contrôle de `checks` : son genre (`greater_than`, `less_than`…) et, d'une borne, si elle est incluse. */
+  check?: string;
+  inclusive?: boolean;
 };
 
 type Noeud = {

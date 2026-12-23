@@ -1,5 +1,6 @@
 import { elanFixe } from '../engine/elan.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
+import { faitsDe } from '../engine/faits';
 import { ouvrirLeBanc } from './banc.testkit';
 import { draineCascade } from './cascade.testkit';
 import { constaterLesMisesHorsDeCombat } from './combatFlow';
@@ -59,7 +60,7 @@ describe('Trait Gardien éternel — reconstitution différée (op scheduleRespa
   beforeEach(() => seedBattleRng(20260627));
 
   it('à la mort, PROGRAMME une reconstitution à gameTime + d10 jours (entrée scheduledEffects)', () => {
-    const { se, executeAt } = slayAndSchedule(500);
+    const { h, se, executeAt } = slayAndSchedule(500);
     expect(se).toHaveLength(1);
     const days = (executeAt - 500) / MINUTES_PER_DAY;
     expect(Number.isInteger(days)).toBe(true); // un multiple exact de jours
@@ -67,6 +68,8 @@ describe('Trait Gardien éternel — reconstitution différée (op scheduleRespa
     expect(days).toBeLessThanOrEqual(10); // d10
     expect(se[0].respawn?.summon.porteur).toEqual({ ref: GUARD_CREATURE }); // « self » → la fiche du défunt (son porteur)
     expect(se[0].cancelFlag).toBe(CANCEL_FLAG); // précautions désamorçables
+    const fait = { genre: 'presence', cible: 'gardien', camp: 'hostile', raison: 'reconstitution', valeur: 1 };
+    expect(h.state().battle.log, 'la reconstitution à venir, dite').toContainEqual(expect.objectContaining({ entree: { sorte: 'differe', echeance: { jours: days }, fait, nom: 'Prédateur sanglant' } }));
   });
 
   it('un défunt sans porteur de fiche est REFUSÉ, nommé : aucune reconstitution programmée', () => {
@@ -106,6 +109,8 @@ describe('Trait Gardien éternel — reconstitution différée (op scheduleRespa
     expect(respawned).toHaveLength(1);
     expect(respawned[0].id).not.toBe('gardien'); // une nouvelle incarnation, pas le cadavre
     expect(respawned[0].kind).toBe('ennemi'); // même camp que le défunt → hostile au groupe
+    expect(faitsDe(h.state().journal), 'l’incarnation nouvelle entre, nommée par elle-même (#6867)')
+      .toEqual([{ genre: 'presence', cible: respawned[0].id, camp: 'hostile', raison: 'reconstitution', valeur: 1 }]);
     expect(h.state().scheduledEffects).toHaveLength(0);
   });
 

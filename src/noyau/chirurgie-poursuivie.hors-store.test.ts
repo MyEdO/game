@@ -14,7 +14,7 @@ import { campDuJet } from '../engine/journal';
 import type { Combatant } from '../engine/types';
 import { createHero } from '../engine/character';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
-import { texteDe } from '../engine/journal.testkit';
+import { texteRedige } from '../hote/journal.testkit';
 import { faitsDe } from '../engine/faits';
 import { nomDe } from '../engine/nom';
 import { testScene } from '../scenes/test-fixture';
@@ -318,7 +318,7 @@ describe('#5693 — « Meurs un autre jour » sort du danger : LDB 17 l.31 ; LDB
     seedBattleRng(15);
     jouerLEntretienDesRoundsEcoules(banc.getState, banc.setState, 60, s().gameTime + 60);
     expect(etatDe(auGroupe())).toMatchObject({ dead: false, fate: 4, hemo: false });
-    expect(s().journal.map((e) => texteDe(e)).filter((l) => l.includes(nomDe(auGroupe())))).toEqual([]);
+    expect(s().journal.map((e) => texteRedige(e)).filter((l) => l.includes(nomDe(auGroupe())))).toEqual([]);
   });
 
   describe('en bataille, l’op `kill` d’un sort (`ctxDuLancer`)', () => {

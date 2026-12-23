@@ -8,7 +8,7 @@ import { nommerChamps } from './meta';
 import { ref, refs, specDe } from './ref';
 import { enumNomme } from './valeurs';
 
-/** ZI 13 l.443-468 */
+/** Ce que fabrique l'alchimiste, l'apothicaire, l'herboriste ou l'empoisonneur. ZI 13 l.443-468 */
 export const formeDePreparationSchema = enumNomme({ potion: 'Potion', onguent: 'Onguent', poison: 'Poison' });
 
 /** Le composant essentiel : des unités de pièces d'une des créatures, ou d'une créature de leur genre. ZI 13 l.761 */

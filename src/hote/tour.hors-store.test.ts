@@ -113,7 +113,7 @@ describe('le tour de campagne joué par l’hôte à zéro siège (MyEdO/game#57
       expect(genres[genres.length - 1], 'la clôture en dernier').toBe('cloture');
       expect(jouees.map((r) => ['lieu' in r && r.lieu, r.rapport.compagnies.map((c) => c.id)]), 'tour 2').toEqual([[{ lieu: D }, [g1, l1]]]);
       const [{ combat: { issue, pas }, rapport }] = jouees;
-      expect(['victoire', 'defaite'], `issue ${issue}`).toContain(issue);
+      expect(issue, `issue ${issue}`).not.toBe('impasse');
       expect(pas.length, 'le combat se rejoue pas à pas').toBeGreaterThan(0);
       const apres = reserves([g1, l1]);
       expect(apres, 'les réserves du monde sont celles du rapport').toEqual(rapport.compagnies.map((c) => c.reserve));

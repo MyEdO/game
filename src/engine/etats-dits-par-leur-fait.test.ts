@@ -16,7 +16,7 @@ const extenue = (c: Combatant) => entreeDeFait(c, { genre: 'etat', cible: c.id, 
 describe('un État échu ou soigné se dit par son fait', () => {
   it('un État de sort à son dernier Round sort tout entier, dit par son fait, puis sa suite de sortie (LDB 47 l.311 ; LDB 16 l.129)', () => {
     const c = combattantDeTest({ label: 'X', conditions: [{ id: 'sonne', value: 2, roundsLeft: 1 }] });
-    const dits = tickDurations(c, cat).journal.filter((e) => e.sorte === 'fait' || e.sorte === 'ligne');
+    const dits = tickDurations(c, cat).journal.filter((e) => e.sorte === 'fait');
     expect(dits).toEqual([
       entreeDeFait(c, { genre: 'etat', cible: c.id, camp: campOf(c), id: 'sonne', valeur: -2, tous: true }),
       extenue(c),

@@ -16,7 +16,7 @@ import type {
   IdDeHeros,
   IdDeSort,
   IdDeSorteDEtablissement,
-  IdDeVehicule,
+  IdDePossessionDuCatalogue,
   IdDeCompetenceDAtelier,
 } from './designations';
 import { refusDuChoix } from './choixDeFenetre';
@@ -45,7 +45,7 @@ import { drFixe, verdictFixe } from '../engine/tests.testkit';
  *  chaque associé à l'Entreprise financée (héros, sous de cuivre), son créancier, la Compétence de son atelier et sa Source de revenu ; `tuteur`, la valeur posée sur chaque
  *  dé du prix de son tuteur qui s'ouvre à la porte. */
 export type Composee = Omit<CiblesChoisies, 'depotId'> & {
-  entrainement?: string; ouvrage?: string; batiment?: IdDeSorteDEtablissement; dieu?: IdDeDieu; benediction?: IdDeSort; etablissement?: CleDEtablissement; vehicule?: IdDeVehicule; montant?: number;
+  entrainement?: string; ouvrage?: string; batiment?: IdDeSorteDEtablissement; dieu?: IdDeDieu; benediction?: IdDeSort; etablissement?: CleDEtablissement; possession?: IdDePossessionDuCatalogue; montant?: number;
   apports?: readonly (readonly [IdDeHeros, number])[]; creancier?: IdDeCreancier; competence?: IdDeCompetenceDAtelier; qualites?: readonly string[]; associe?: IdDeHeros; ingredient?: IdDObjet; tuteur?: number;
 };
 
@@ -63,7 +63,7 @@ export function pratiquer(get: () => Jeu & Pick<ActionsDuNoyau, 'fenetreChoisir'
     ...(c.dieu === undefined ? [] : [['interlude', 'dieu', c.dieu, heroId]] satisfies ArgumentsDuChoix[]),
     ...(c.benediction === undefined ? [] : [['interlude', 'benediction', c.benediction, heroId]] satisfies ArgumentsDuChoix[]),
     ...(c.etablissement === undefined ? [] : [['interlude', 'etablissement', c.etablissement, heroId]] satisfies ArgumentsDuChoix[]),
-    ...(c.vehicule === undefined ? [] : [['interlude', 'vehicule', c.vehicule, heroId]] satisfies ArgumentsDuChoix[]),
+    ...(c.possession === undefined ? [] : [['interlude', 'possession', c.possession, heroId]] satisfies ArgumentsDuChoix[]),
     ...(c.montant === undefined ? [] : [['interlude', 'montant', c.montant, heroId]] satisfies ArgumentsDuChoix[]),
     ...(c.apports ?? []).flatMap(([associe, apport]): ArgumentsDuChoix[] => [['interlude', 'associe', associe, heroId], ['interlude', 'apport', apport, heroId]]),
     ...(c.creancier === undefined ? [] : [['interlude', 'creancier', c.creancier, heroId]] satisfies ArgumentsDuChoix[]),
@@ -100,7 +100,7 @@ export function horsComposition(i: InterludeState | null | undefined): Interlude
   })) };
 }
 
-/** Donne à `h` les outils (`role`) qui servent tout Métier, à la spécialisation `spec` s'il en est, et le rend. LDB 69 l.5-34 */
+/** Donne à `h` les outils (`role`) qui servent tout Métier, à la spécialisation `spec` s'il en est, et le rend. LDB 69 l.5-30 */
 export function outiller<T extends Combatant>(h: T, role: 'outils' | 'atelier' = 'outils', spec?: string): T {
   const { id } = garanti(trappingsInstanciables(catalogueDuProcessus()).find((x) => x.outillage?.role === role && !x.outillage.metiers), role, 'outillage générique');
   h.items = [...(h.items ?? []), { ...garanti(itemFromTrappingById(id, idsDeTest, undefined, contexteDeNaissanceDObjet(h)), id, 'objet d’outillage'), ...(spec === undefined ? {} : { spec }) }];

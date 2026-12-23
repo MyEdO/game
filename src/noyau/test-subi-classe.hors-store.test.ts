@@ -22,6 +22,7 @@ import { resoudreFlowTest } from '../engine/decisionDuTest';
 import { pushCombatStep } from './combatEffects';
 import { releveDeRound } from './triggeredEffects';
 import { draineCascade } from './cascade.testkit';
+import { bakeConsumableFlow, consumableUntilTime } from '../engine/consumables';
 import { runConsumable } from './consumableFlow';
 import { itemFromTrappingById } from '../engine/items';
 import { decorHorsCombat, noeudsDeTest, porteDeMaladie, rendreMalade, nuitDuMalade, type Noeud } from './noeudsDeTest.testkit';
@@ -147,6 +148,19 @@ function sousUneFinDeDuree(n: Noeud): boolean {
   return false;
 }
 
+/** Le nœud d'un consommable, variante comprise, tel que sa prise le produit : ses effets datés de la durée lue à côté du
+ *  `consumable` qui le porte (`bakeConsumableFlow`) ; tout autre nœud, tel quel. */
+function noeudDeLaPrise(n: Noeud): Noeud {
+  let o: unknown = n.entree;
+  for (const [, cle, rang] of n.chemin.matchAll(/\.([^.[\]]+)|\[(\d+)]/g)) {
+    if (cle === 'consumable') {
+      const echeance = consumableUntilTime(o as Parameters<typeof consumableUntilTime>[0], get().gameTime, combattantDeTest({ id: 'h3' }), makeRNG(1), get().catalogue);
+      return { ...n, node: bakeConsumableFlow(n.node as Parameters<typeof bakeConsumableFlow>[0], 'h3', echeance, n.entryId) as Noeud['node'] };
+    }
+    o = (o as Record<string, unknown>)[cle ?? rang];
+  }
+  return n;
+}
 /** Le nœud vit-il dans la branche d'un `choix` ? */
 const sousUnChoix = (n: Noeud): boolean => /\.(oui|non)\b/.test(n.chemin);
 
@@ -238,7 +252,7 @@ function jouerParSaPorte(n: Noeud, sujet: Combatant, issue: boolean, branchesVid
       if (!it) return { jouee: false, poses };
       it.uid = 'sonde-1';
       set({ party: get().party.map((c) => (c.id === 'h3' ? { ...c, items: [...(c.items ?? []), it] } : c)) as never });
-      if (sousUnChoix(n)) runConsumable(get, set, get().party[2], it, n.node as Parameters<typeof runConsumable>[4]);
+      if (sousUnChoix(n)) runConsumable(get, set, get().party[2], it, { flow: n.node as Parameters<typeof bakeConsumableFlow>[0] });
       else get().utiliserLObjet('sonde-1');
       return { jouee: true, poses };
     }
@@ -333,7 +347,7 @@ describe('#1874 C0 — CLASSE : aucun nœud `test` de la donnée ne déborde sur
       for (const issue of [true, false]) {
         const site = `${brut.fichier} ${brut.entryId}${brut.chemin} [${issue ? 'reussite' : 'echec'}]`;
         try {
-          const n = composerLAdhesion(preparerNoeudDAmputation(brut, combattantDeTest({ id: 'h3' })));
+          const n = noeudDeLaPrise(composerLAdhesion(preparerNoeudDAmputation(brut, combattantDeTest({ id: 'h3' }))));
           const reel = jouerUnSite(n, issue);
           if (!reel.jouee) { gatesFermees.push(site); continue; }
           ouvertsParFichier.set(n.fichier, (ouvertsParFichier.get(n.fichier) ?? 0) + 1);

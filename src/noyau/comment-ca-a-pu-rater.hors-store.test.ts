@@ -111,7 +111,7 @@ describe('« Comment ça a pu rater ? » rend au porteur son état d’avant le 
     expect(conditions.some((c) => c.id === COND.hemorragique)).toBe(false);
     expect(H.fate).toBe(avant.fate - 1);
     expect(H.outOfRencontre).toBe(true);
-    expect(faitsDuJournal(banc.getState().battle!.log, 'retrait'), 'la sortie de la rencontre, dite').toEqual([{ kind: 'information', fait: { genre: 'retrait', cible: H.id, camp: 'groupe', raison: 'destin', valeur: -1 } }]);
+    expect(faitsDuJournal(banc.getState().battle!.log, 'presence'), 'la sortie de la rencontre, dite').toEqual([{ kind: 'information', fait: { genre: 'presence', cible: H.id, camp: 'groupe', raison: 'destin', valeur: -1 } }]);
   });
 });
 

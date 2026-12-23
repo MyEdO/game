@@ -34,7 +34,7 @@ import { armeDeLaParadeOuDeLaMain, toucheAvecPrise, type AttackResult, type Camp
 import { fateSaveOptions } from '../../engine/fortune';
 import { sizeGap } from '../../engine/size';
 import { pousseeAuBouclierPayable } from './porteBouclier';
-import type { SeuilDeSauvegarde } from '../pendings';
+import type { SeuilDeSauvegarde } from '../../engine/traits/dispatch';
 import { D10_AU_MOINS, D100_AU_PLUS, wardSaves, traitCapability } from '../../engine/traits/dispatch';
 import { sauvegardesDesObjets } from '../../engine/pieceDArmure';
 import { attackHasKeyword } from '../../engine/ops';
@@ -464,7 +464,7 @@ export const TABLES = {
       toucher: ({ etat, attacker, target, weapon, attaque, res, seuilsDuSort = [] }) => {
         if (!toucheAvecPrise(res)) return { res }; // LDB 85 l.98, l.278 : « après chaque coup reçu »
         // Sauvegarde déjà tombée : on APPLIQUE son issue. « le coup est ignoré, même s'il s'agit d'un
-        // critique » (LDB 85 l.98) — la ligne du dé, elle, est écrite par la porte (`cascade.lireEnSeuil`).
+        // critique » (LDB 85 l.98) — le dé, lui, se lit à sa rangée ou à sa trace (`unwitnessedTraceLines`).
         if (res.sauvegarde) return { res: res.sauvegarde.sauve ? toucheSauvee(res) : res };
         const cat = catalogueDu(etat);
         const coupMagique = attaque === 'magique' || estMagique(weapon, cat) || attackHasKeyword(attacker, 'magic', cat);

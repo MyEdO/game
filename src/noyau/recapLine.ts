@@ -50,10 +50,10 @@ export interface RecapLine {
   phase?: string;
 }
 
-/** Les lignes de récap des entrées `entrees` (#349, #4574) : une par entrée, l'entrée `ligne` vide écartée ; l'hôte
+/** Les lignes de récap des entrées `entrees` (#349, #4574) : une par entrée ; l'hôte
  *  rédige chacune et en lit le ton (`tonDeLEntree`). */
 export function recapDe(entrees: readonly EntreeDuJournal[]): RecapLine[] {
-  return entrees.filter((e) => e.sorte !== 'ligne' || e.texte.length > 0).map((entree) => ({ entree }));
+  return entrees.map((entree) => ({ entree }));
 }
 
 /** Un ÉVÉNEMENT RACONTÉ du jour (#371, #4574) : un récit (titre et texte verbatim de l'entrée tirée, règle 5
@@ -79,7 +79,7 @@ interface DayPhaseDef {
 const DAY_PHASE_CATALOG: DayPhaseDef[] = [
   { key: 'activites', match: (k) => k.startsWith('etapePoste') || k.startsWith('etapeBilan') || k === 'choixDActiviteSupplementaire' || k === 'etapeFinDEtape' || k === 'etapeExposition' },
   { key: 'rencontre', match: (k) => k.startsWith('rencontreDeVoyage') },
-  { key: 'route', match: (k) => k.startsWith('rythmeForceATerre') },
+  { key: 'route', match: (k) => k.startsWith('rythmeForceATerre') || k.startsWith('rythmeEnSelle') },
 ];
 
 /** Clé de phase d'un `kind` d'étape de cascade — `undefined` si aucune phase du catalogue ne

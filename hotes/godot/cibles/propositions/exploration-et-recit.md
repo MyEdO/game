@@ -8,8 +8,9 @@ format de `sources/maquettes/maquette.ts`, dessinés par `sources/rendu.html`
 `butin`, `designation-d-un-heros`, `document` (`document`, `document-relu`), `carnet`, `carte-du-monde`
 (`carte-du-monde`, `carte-du-monde-depart-de-nuit`) ; les soins entre héros sont un état de `soins`
 (`soins-entre-heros`). Les décors peints vivent dans `sources/exploration-et-recit/` : la salle de La Diligence sous
-ses trois regards et la route d'Altdorf (`scene.js`), le Reikland (`carte.js`) ; les pièces propres à la famille dans
-`recit.css` et `carte.css`. Les valeurs affichées sont des exemples non relus au livre. Premières maquettes : rien
+ses trois regards et la route d'Altdorf (`scene.js`), le Reikland (`carte.js`) ; le reste vient du gabarit
+`exploration` du kit (`hotes/kit/exploration.ts`, `hotes/kit/scene.ts`) sur les zones `exploration.*`, `dialogue.*` et
+`fenetre.*`, et `carte.css` garde ce qui est propre à la carte. Les valeurs affichées sont des exemples non relus au livre. Premières maquettes : rien
 n'est validé.
 
 Pièces : la fenêtre du bas du kit pour le dialogue, le jet, le butin, la désignation et le départ de nuit ; le

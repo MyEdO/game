@@ -27,7 +27,11 @@ import { collectionDuCatalogue, entreeDe, entreeDeLEdition, type Catalogue, type
 import { poolDeSpecs, specCatalogOf } from '../data/schemas/catalogue/ids';
 import { testSkillLabel } from '../data/schemas/catalogue/libelles';
 import { levelsForCareer } from '../data/schemas/catalogue/porteurs';
-import { capacitesMagiques, trappingsEnVente } from '../data/schemas/catalogue/objets';
+import {
+  capacitesMagiques,
+  trappingsEnVente,
+  findTrappingEnVente,
+} from '../data/schemas/catalogue/objets';
 import { talentSlotsUpTo, designationsFor, talentMaxReached, talentAcquisitions, skillSlots, availableChars, refKey } from './careerSlots';
 import { coutDuTalent, coutDeLAugmentation, inCareerChar, type CibleDAugmentation } from './advancement';
 import { cleDeProgression, modeleDe } from './modeleDeProgression';
@@ -39,6 +43,7 @@ import { pieceDUneDesCreatures, rareteDeLaPiece } from './harvest';
 import { prisesDesObjets, unitesDeLObjet } from './items';
 import { genreDArtefactDe, prixDeLaFiche } from './qualities/craftEconomy';
 import { garanti } from '../lib/garanti';
+import { catalogEntryOf, unitIdsOfKind } from './articles';
 import { facteurDePrixALaNaissance, type SizeCategory } from './size';
 import type { EntreeDe, EntreeVivante } from '../data/schemas/datasets';
 import type * as activitiesDef from '../data/schemas/defs/activities';
@@ -100,7 +105,7 @@ export type ActivityResolver =
   // Interlude — bespoke
   | 'ritualFocus' | 'masterWeapon' | 'identifyByResearch' | 'memorizeDiscount' | 'combatTraining'
   | 'punchausen' | 'knowledgeResearch' | 'reputation' | 'wrathOfTheGods' | 'dissensionScout'
-  | 'dissensionEmeute' | 'contremaitre' | 'invention' | 'dressageAnimal'
+  | 'dissensionEmeute' | 'invention' | 'dressageAnimal'
   // Interlude — Activités que joue un verbe hors du catalogue (CRB 048)
   | 'passageDeNiveau' | 'changementDeCarriere' | 'commande' | 'rachatDeFaveur'
   // Voyage (EDOC 8) · Mer (MDG)
@@ -128,7 +133,7 @@ export const RESOLVER_OWNER = {
   identifyByResearch: 'interlude', memorizeDiscount: 'interlude', combatTraining: 'interlude',
   punchausen: 'interlude', knowledgeResearch: 'interlude', reputation: 'interlude',
   wrathOfTheGods: 'interlude', dissensionScout: 'interlude', dissensionEmeute: 'interlude',
-  contremaitre: 'interlude', invention: 'interlude', dressageAnimal: 'interlude',
+  invention: 'interlude', dressageAnimal: 'interlude',
   passageDeNiveau: 'interlude', changementDeCarriere: 'interlude', commande: 'interlude', rachatDeFaveur: 'interlude',
   seaChart: 'mer', opportunityTrade: 'mer', crewTraining: 'mer', shipMaintenance: 'mer',
   forage: 'voyage',
@@ -508,19 +513,19 @@ export function applyTravelActivityResult(
 /** Agrégation d'une issue d'Activité quand 0..N héros tiennent le poste (EDOC 8 l.131) :
  *  - `gate` : un SEUL succès suffit à dispenser/protéger tout le groupe (Plein air, Aux aguets) ;
  *  - `spend` : DR à répartir sur chaque succès, porteur conservé (Monter un camp) ;
- *  - `self` : l'effet revient à CHAQUE titulaire qui réussit (Récupérer, Pratiquer, Recueillir infos) ;
  *  - `extended` : Test ÉTENDU, chaque jet compte, réussi ou non (Établir des cartes, EDOC 8 l.161 ; LDB 12 l.170-185). */
-export type StageOutcomeAgg = 'gate' | 'spend' | 'self' | 'extended';
+export type StageOutcomeAgg = 'gate' | 'spend' | 'extended';
 
-/** Mode d'agrégation de chaque issue d'Activité. */
-export const STAGE_OUTCOME_AGG: Record<StageOutcome, StageOutcomeAgg> = {
+/** Mode d'agrégation de chaque issue d'Activité ; `null` : l'issue revient à chaque titulaire, à la résolution de son
+ *  poste. EDOC 08 l.153, l.172, l.176 */
+export const STAGE_OUTCOME_AGG: Record<StageOutcome, StageOutcomeAgg | null> = {
   suppressExposure: 'gate',
   noSurprise: 'gate',
   campCare: 'spend',
   mapMade: 'extended',
-  countsAsRest: 'self',
-  reverseToken: 'self',
-  gatherInfo: 'self',
+  countsAsRest: null,
+  reverseToken: null,
+  gatherInfo: null,
 };
 
 /** Poste tenu par un héros : l'Activité + (pour Pratiquer une Compétence) la compétence choisie. Rôle de
@@ -530,7 +535,7 @@ export interface StagePosting { activityId: string; freeSkill?: RefDesignee }
 /** Un jet d'un Test ÉTENDU d'Étape : son auteur, son Activité et son issue. */
 export type JetDEtendu = Pick<TravelActivityResult, 'actorId' | 'activityId' | 'success' | 'sl'> & Required<Pick<TravelActivityResult, 'roll'>>;
 
-/** Issues d'Étape agrégées pour l'appelant : portes de groupe, DR à répartir et issues individuelles. */
+/** Issues d'Étape agrégées pour l'appelant : portes de groupe, DR à répartir et jets d'un Test étendu. */
 export interface StageAggregation {
   /** Portes OUVERTES (≥ 1 succès) — ex. `suppressExposure`, `noSurprise`. */
   gates: StageOutcome[];
@@ -539,8 +544,6 @@ export interface StageAggregation {
   /** Jets d'un Test ÉTENDU par issue, dans l'ordre, réussis ou non, chacun avec son auteur et son Activité — ex.
    *  `mapMade` ; cumulés par `extendedTestSteps` (LDB 12 l.170-185). */
   etendus: Partial<Record<StageOutcome, JetDEtendu[]>>;
-  /** Issues INDIVIDUELLES par héros (succès) — ex. `countsAsRest`, `reverseToken`. */
-  selfByHero: Record<string, StageOutcome[]>;
 }
 
 /** Agrège les issues des Activités d'une Étape selon `STAGE_OUTCOME_AGG`. Hors Test étendu, un échec
@@ -548,7 +551,6 @@ export interface StageAggregation {
 export function aggregateActivityOutcomes(results: TravelActivityResult[]): StageAggregation {
   const gates = new Set<StageOutcome>();
   const aRepartir: StageAggregation['aRepartir'] = {};
-  const selfByHero: Record<string, StageOutcome[]> = {};
   const etendus: StageAggregation['etendus'] = {};
   for (const r of results) {
     if (!r.stageOutcome) continue;
@@ -563,10 +565,9 @@ export function aggregateActivityOutcomes(results: TravelActivityResult[]): Stag
       case 'spend':
         if (r.sl > 0) (aRepartir[r.stageOutcome] ??= []).push({ actorId: r.actorId, sl: r.sl });
         break;
-      case 'self': (selfByHero[r.actorId] ??= []).push(r.stageOutcome); break;
     }
   }
-  return { gates: [...gates], aRepartir, etendus, selfByHero };
+  return { gates: [...gates], aRepartir, etendus };
 }
 
 // ── Rôle de marche PERSISTANT : « les mêmes tiennent toujours le même poste » ────────────────────
@@ -756,7 +757,7 @@ export function metiersAppris(c: Combatant, def: Pick<ActivityDef, 'tests'>): Sk
 
 /** L'objet du trapping `id`, à la spécialisation `spec`, tient-il le rôle `role` pour la Compétence `metier` : son
  *  `outillage` le déclare, pour le seul Métier que nomme `spec` quand elle est du registre du trapping (`specsSource`),
- *  sinon pour ceux qu'il liste, tous sans liste. LDB 23 l.76 ; LDB 69 l.5-34 ; CRB 093 l.5-41 */
+ *  sinon pour ceux qu'il liste, tous sans liste. LDB 23 l.76 ; LDB 69 l.5-30 ; CRB 093 l.5-34 */
 export function sertLeMetier(
   { id, spec }: { id: string | undefined; spec?: string }, role: NonNullable<TrappingData['outillage']>['role'], metier: RefDesignee, cat: Catalogue = catalogueDuProcessus(),
 ): boolean {
@@ -965,12 +966,23 @@ export function orderBlockOf(t: Pick<TrappingData, 'price' | 'availability' | 'f
   return null;
 }
 
-/** Catalogue de « Passer commande » (LDB 23 l.178-184), payé à la commande — porte d'entrée
- *  `orderBlockOf` (partagée avec `orderItem`), sur `trappingsEnVente`. */
-export function orderCatalog(cat: Catalogue = catalogueDuProcessus()): { id: string; label: string; categorie: string; priceBrass: number }[] {
-  return trappingsEnVente(cat)
-    .filter((t) => orderBlockOf(t) === null)
-    .map((t) => ({ id: t.id, label: t.label, categorie: t.categorie, priceBrass: listedBrass(t.price) }))
+/** L'article `cle` (`refKey`) que « Passer commande » juge : un objet en vente (`trappingsEnVente`) ou une unité vendue,
+ *  bête ou véhicule (`catalogEntryOf`) ; `undefined` hors du commerce. LDB 23 l.178-184 ; ADE3 69 l.13 */
+export function articleACommander(cle: string, cat: Catalogue = catalogueDuProcessus()): Pick<TrappingData, 'label' | 'price' | 'availability' | 'fabrication'> | undefined {
+  const objet = findTrappingEnVente(cle, cat);
+  if (objet) return objet;
+  const entree = catalogEntryOf(cle, cat);
+  return entree?.unit && { label: entree.label, price: priceToMoney(entree.price), availability: entree.availability };
+}
+
+/** Catalogue de « Passer commande » (LDB 23 l.178-184), payé à la commande — porte d'entrée `orderBlockOf` (partagée avec
+ *  `orderItem`), sur les objets en vente et les unités vendues (`articleACommander`). */
+export function orderCatalog(cat: Catalogue = catalogueDuProcessus()): { id: string; label: string; priceBrass: number }[] {
+  return [...trappingsEnVente(cat).map((t) => t.id), ...unitIdsOfKind('bete', cat), ...unitIdsOfKind('vehicule-terrestre', cat)]
+    .flatMap((id) => {
+      const a = articleACommander(id, cat);
+      return a && orderBlockOf(a) === null ? [{ id, label: a.label, priceBrass: listedBrass(a.price) }] : [];
+    })
     .sort((a, b) => a.priceBrass - b.priceBrass);
 }
 

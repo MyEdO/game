@@ -155,7 +155,12 @@
     "ateliers": [
       "atelier-forgeron"
     ],
-    "maison": "LDB 23 l.76 exige un atelier adéquat sans dire où le trouver : la forge ouvre le sien à l’artisan de passage, sans prix, valeur maison révisable."
+    "maison": "LDB 23 l.76 exige un atelier adéquat sans dire où le trouver : la forge ouvre le sien à l’artisan de passage, sans prix, valeur maison révisable.",
+    "source": {
+      "book": "livre-de-base",
+      "page": 196,
+      "note": "LDB 23 l.76"
+    }
   },
   {
     "id": "taverne",
@@ -210,7 +215,12 @@
     "ateliers": [
       "atelier-charpentier"
     ],
-    "maison": "LDB 23 l.76 exige un atelier adéquat sans dire où le trouver : le chantier naval ouvre le sien à l’artisan de passage, sans prix, valeur maison révisable."
+    "maison": "LDB 23 l.76 exige un atelier adéquat sans dire où le trouver : le chantier naval ouvre le sien à l’artisan de passage, sans prix, valeur maison révisable.",
+    "source": {
+      "book": "livre-de-base",
+      "page": 196,
+      "note": "LDB 23 l.76"
+    }
   },
   {
     "id": "boutique",
@@ -219,6 +229,225 @@
     "icon": "marchand/ballot",
     "merchantArchetype": {
       "id": "avitailleur"
+    },
+    "offres": [
+      {
+        "id": "entrer",
+        "flow": {
+          "kind": "effet",
+          "effet": {
+            "type": "ouvrirLEtablissement",
+            "ecran": "boutique"
+          }
+        },
+        "temps": {
+          "minutes": 0
+        }
+      }
+    ]
+  },
+  {
+    "id": "boulangerie",
+    "type": "lieux-services",
+    "label": "Boulangerie",
+    "icon": "marchand/panier",
+    "merchantArchetype": {
+      "id": "commerce-de-vivres"
+    },
+    "offres": [
+      {
+        "id": "entrer",
+        "flow": {
+          "kind": "effet",
+          "effet": {
+            "type": "ouvrirLEtablissement",
+            "ecran": "boutique"
+          }
+        },
+        "temps": {
+          "minutes": 0
+        }
+      }
+    ]
+  },
+  {
+    "id": "charcuterie",
+    "type": "lieux-services",
+    "label": "Charcuterie",
+    "icon": "marchand/panier",
+    "merchantArchetype": {
+      "id": "commerce-de-vivres"
+    },
+    "offres": [
+      {
+        "id": "entrer",
+        "flow": {
+          "kind": "effet",
+          "effet": {
+            "type": "ouvrirLEtablissement",
+            "ecran": "boutique"
+          }
+        },
+        "temps": {
+          "minutes": 0
+        }
+      }
+    ]
+  },
+  {
+    "id": "costumier",
+    "type": "lieux-services",
+    "label": "Costumier",
+    "icon": "marchand/ballot",
+    "merchantArchetype": {
+      "id": "costumier"
+    },
+    "offres": [
+      {
+        "id": "entrer",
+        "flow": {
+          "kind": "effet",
+          "effet": {
+            "type": "ouvrirLEtablissement",
+            "ecran": "boutique"
+          }
+        },
+        "temps": {
+          "minutes": 0
+        }
+      }
+    ]
+  },
+  {
+    "id": "fournitures-d-expedition",
+    "type": "lieux-services",
+    "label": "Fournitures d’expédition",
+    "icon": "marchand/ballot",
+    "merchantArchetype": {
+      "id": "fournitures-d-expedition"
+    },
+    "offres": [
+      {
+        "id": "entrer",
+        "flow": {
+          "kind": "effet",
+          "effet": {
+            "type": "ouvrirLEtablissement",
+            "ecran": "boutique"
+          }
+        },
+        "temps": {
+          "minutes": 0
+        }
+      }
+    ]
+  },
+  {
+    "id": "magasin-de-luxe",
+    "type": "lieux-services",
+    "label": "Magasin de luxe",
+    "icon": "marchand/ballot",
+    "merchantArchetype": {
+      "id": "magasin-de-luxe"
+    },
+    "offres": [
+      {
+        "id": "entrer",
+        "flow": {
+          "kind": "effet",
+          "effet": {
+            "type": "ouvrirLEtablissement",
+            "ecran": "boutique"
+          }
+        },
+        "temps": {
+          "minutes": 0
+        }
+      }
+    ]
+  },
+  {
+    "id": "uniformes",
+    "type": "lieux-services",
+    "label": "Uniformes",
+    "icon": "marchand/ballot",
+    "merchantArchetype": {
+      "id": "uniformes"
+    },
+    "offres": [
+      {
+        "id": "entrer",
+        "flow": {
+          "kind": "effet",
+          "effet": {
+            "type": "ouvrirLEtablissement",
+            "ecran": "boutique"
+          }
+        },
+        "temps": {
+          "minutes": 0
+        }
+      }
+    ]
+  },
+  {
+    "id": "marche-aux-bestiaux",
+    "type": "lieux-services",
+    "label": "Marché aux bestiaux",
+    "icon": "marchand/ballot",
+    "merchantArchetype": {
+      "id": "maquignon"
+    },
+    "offres": [
+      {
+        "id": "entrer",
+        "flow": {
+          "kind": "effet",
+          "effet": {
+            "type": "ouvrirLEtablissement",
+            "ecran": "boutique"
+          }
+        },
+        "temps": {
+          "minutes": 0
+        }
+      }
+    ]
+  },
+  {
+    "id": "etals-de-marche",
+    "type": "lieux-services",
+    "label": "Étals de marché",
+    "icon": "marchand/panier",
+    "merchantArchetype": {
+      "id": "marche-couvert"
+    },
+    "offres": [
+      {
+        "id": "entrer",
+        "flow": {
+          "kind": "effet",
+          "effet": {
+            "type": "ouvrirLEtablissement",
+            "ecran": "boutique"
+          }
+        },
+        "temps": {
+          "minutes": 0
+        }
+      }
+    ]
+  },
+  {
+    "id": "marche-couvert",
+    "type": "lieux-services",
+    "label": "Marché couvert",
+    "icon": "marchand/panier",
+    "backdrop": {
+      "id": "halle-marchande"
+    },
+    "merchantArchetype": {
+      "id": "marche-couvert"
     },
     "offres": [
       {
@@ -262,7 +491,12 @@
     "ateliers": [
       "atelier-apothicaire"
     ],
-    "maison": "LDB 23 l.76 exige un atelier adéquat sans dire où le trouver : l’apothicairerie ouvre le sien à l’artisan de passage, sans prix, valeur maison révisable."
+    "maison": "LDB 23 l.76 exige un atelier adéquat sans dire où le trouver : l’apothicairerie ouvre le sien à l’artisan de passage, sans prix, valeur maison révisable.",
+    "source": {
+      "book": "livre-de-base",
+      "page": 196,
+      "note": "LDB 23 l.76"
+    }
   },
   {
     "id": "administration",

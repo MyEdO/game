@@ -185,7 +185,7 @@ describe('commander un ouvrage à composant (ZI 13 l.761)', () => {
     const avant = [unites(banc), bourse(banc)];
     banc.actions.commanderLObjet('A', LAME);
     expect([avant[0] - unites(banc), avant[1] - bourse(banc)]).toEqual([1, prixDe(LAME)]);
-    expect(banc.getState().pendingOrders).toMatchObject([{ genre: COMMANDE, heroId: 'A', trappingId: LAME }]);
+    expect(banc.getState().pendingOrders).toMatchObject([{ genre: COMMANDE, heroId: 'A', articleId: LAME }]);
   });
 
   it('sans la pièce, la commande est refusée et rien ne se paie', () => {
@@ -199,7 +199,7 @@ describe('commander un ouvrage à composant (ZI 13 l.761)', () => {
     const banc = interludeApres([artisan('A', ['forgeron'])], [['vouivre', 'A']]);
     const avant = unites(banc);
     banc.actions.commanderLObjet('A', 'baiser-de-la-vouivre');
-    expect([unites(banc), banc.getState().pendingOrders]).toEqual([avant, [expect.objectContaining({ trappingId: 'baiser-de-la-vouivre' })]]);
+    expect([unites(banc), banc.getState().pendingOrders]).toEqual([avant, [expect.objectContaining({ articleId: 'baiser-de-la-vouivre' })]]);
   });
 
   it('une arme magique du Zoo impérial se commande sans capacité ajoutée, ses pièces fournies', () => {

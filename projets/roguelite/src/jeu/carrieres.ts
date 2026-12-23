@@ -163,7 +163,7 @@ export type Avancement = CibleDuPas | { genre: 'talent'; ref: { id: string; spec
 export function effetDeLAvancement(e: PartieDuRoguelite, h: Heros, a: Avancement) {
   const { main, tir } = panoplie(h);
   const armes = [main?.id, tir?.id].filter((id) => id !== undefined);
-  return effetEnCombat(h.c, a, armes, e.etat.catalogue);
+  return effetEnCombat(h.c, a, armes, e.etat);
 }
 
 /** Les Compétences que la Salle d'armes montre : les utiles de la carrière, puis les autres que le plan conseillé

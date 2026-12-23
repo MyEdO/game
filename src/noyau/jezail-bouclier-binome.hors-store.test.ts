@@ -25,6 +25,8 @@ import { buildScene } from './mapSpec';
 import { groupeDeScenario } from '../scenes/test-scenarios/_heros';
 import { budgetsDAllure, refusDeCourse, refusDuBinome } from './refusDuTour';
 import { peutFuir, refusDEsquiveDeDesengagement } from './combat/desengagement';
+import { refusDeQuitterLeCombat } from './combat/sortieDuCombat';
+import { emptyScene } from './monde/scene';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import type { BattleState } from './etat';
 
@@ -101,6 +103,15 @@ describe.each([
       expect([bouclierDuBinome(null, [T, P], T), bouclierDuBinome(null, [T, P], P)]).toEqual([undefined, undefined]);
       expect([refusDeCourse(null, battle, T), refusDeCourse(null, battle, P)]).toEqual([null, null]);
     }
+  });
+
+  it('ne quitte pas le combat, au bord du plateau, tant qu’il tient (MyEdO/game#7448)', () => {
+    const T = tireur({ x: 0, y: 5 });
+    const P = porteur('partenaire', kind, { x: 0, y: 6 }, [BOUCLIER]);
+    const quitter = (active: Combatant) => refusDeQuitterLeCombat({ scene: emptyScene('plateau', 12, 12), battle: combat([T, P]), active }, catalogueDuProcessus());
+    expect([quitter(T), quitter(P)]).toMatchObject([{ motif: 'binomeAuBouclier' }, { motif: 'binomeAuBouclier' }]);
+    laisserTomber(P, tenu(P, BOUCLIER), idsDeTest, []);
+    expect([quitter(T), quitter(P)]).toEqual([null, null]);
   });
 
   it('sa propre monture n’est pas son partenaire : seul un autre allié au contact l’est — arbitrage du 2026-11-16, #4202', () => {

@@ -14,11 +14,11 @@ function devantLeCombat(graine: number, ennemis: readonly string[]) {
 
 describe('une rencontre se joue jusqu’à son issue (#5590)', () => {
   // Graine 127 : la défense d'un maillon de balayage s'ouvre derrière la Déroute que le coup primaire a poussée.
-  it('graine 127, le Loup funeste : victoire ou défaite, jamais l’impasse ; aucune fenêtre ne tient la main ensuite', () => {
+  it('graine 127, le Loup funeste : un combat mené à son issue, jamais l’impasse ; aucune fenêtre ne tient la main ensuite', () => {
     const e = devantLeCombat(127, LOUP_FUNESTE);
     try {
       const recit = avancerEnAuto(e)!;
-      expect(['victoire', 'defaite'], recit.titre).toContain(recit.combat?.issue);
+      expect([undefined, 'impasse'], recit.titre).not.toContain(recit.combat?.issue);
       expect(recit.franchie, 'la salle franchie par la seule victoire').toBe(recit.combat?.issue === 'victoire' ? true : undefined);
       expect([e.etat.pendingCascade, e.etat.suspendedCascades], 'aucune séquence ne survit au combat').toEqual([null, []]);
     } finally { e.session.partie.fermer(); }

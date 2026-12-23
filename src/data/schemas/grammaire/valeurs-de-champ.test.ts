@@ -21,7 +21,7 @@ import { LIBELLES_DES_ICONES } from '../icons';
 import { traitCapabilitiesSchema } from '../defs/traits';
 import { schema as schemaActivites } from '../defs/activities';
 import { ACTIVITY_RESOLVERS } from '../../../engine/activities';
-import { itemCapabilitiesSchema } from './valeurs';
+import { capaciteDObjetSchema } from './valeurs';
 import { GATES_D_ACTION, MODES_DE_CIBLAGE, PORTEES_D_INTENTION, RUNS_D_ACTION, SELECTEURS_D_ACTION } from '../defs/actions';
 
 /** Les ids AUTHORÉS des deux racines, tels que `npm run gen` les relève — la référence qui dit d'un
@@ -188,6 +188,7 @@ const NOMMES = [
   // `regles.penaliteDEchec` : ce qu'inflige un Test de privation échoué (LDB 18 l.329-342 ; CRB 037 l.57-67).
   'caracteristiques|desavantage',
   'vue|ouie|odorat',
+  'tournante|vis',
   'toute|khorne|nurgle|slaanesh|tzeentch',
   'vue|ouie',
   'action|free|charge',
@@ -259,6 +260,7 @@ const NOMMES = [
   'creature|vehicle',
   // `typeDeDotationDePossessionSchema` (#4143) : le `type` d'une dotation de POSSESSION, bête, véhicule ou engin de siège.
   'creature|vehicle|engin',
+  'cru|infusion|cataplasme|potion|onguent',
   // `grandeurSchema` (#5599) : les grandeurs du cœur discrétionnaire de l'IA de combat, clés des poids d'une doctrine.
   'damageDealt|threat|killSecure|overkill|flankRear|coverGain|preferredRange|approachDist|dangerAvoid|cohesion',
   // `allureSchema` (#6432) : l'allure d'un corps humanoïde d'une race de rendu (`raceAppearance.json`).
@@ -319,9 +321,11 @@ const NOMMES = [
   'might|startMight|allyTestMod|firstRoundBonus|planningBonus',
   'plus2|plus1|normal|minus1|half',
   'premier|courant|extreme',
-  'psych|perilDesEaux|bandages|amateurDArt|amateurDeTheatre|dissipation|poison|contraction|document',
+  'psych|perilDesEaux|bandages|course|saut|premierJourEnMer|tempeteEnMer|amateurDArt|amateurDeTheatre|dissipation|poison|contraction|document',
   // `environnementSchema` : l'environnement d'une Scène, qui borne un passif ou un attribut de Domaine. LDB 48 l.690 ; ADE II 04 l.504
   'rural|urbain|sauvage',
+  // `donneDuTalentSchema` : ce que la ligne « Tests » d'un Talent donne. CRB 021 l.5, l.530, l.680
+  'avantage|unites|dispense',
   // `localisationsSchema` (#5414) : la table de Localisation d'une espèce du plan de bestiaire, LDB 76 l.15-29.
   'humanoide|quadrupede|oiseau|serpent|araignee',
   // `amateurSchema` : la contrepartie d'un Test de Sociabilité qu'une fiche déclare (ACE 12 l.60-62).
@@ -358,7 +362,7 @@ const NOMMES = [
   // `maladies.duration` (#6280) : la maladie qui dure jusqu’au traitement.
   'jusquAuTraitement',
   // `lieu` d'une Blessure critique de la chute (`chute.ts`, #7368). CRB 037 l.45
-  'jambe|aleatoire',
+  'jambe|corps|aleatoire',
   // `revenusInterdits.pourLaProchaineAventure`, `statutDeSource.jusqua`, `choix.unanime` (#5481) : la durée d'un effet
   // posé sur une Entreprise et le vote de ses investisseurs (ADE3 09).
   'jusquALaFin',
@@ -414,7 +418,7 @@ const NOMMES = [
   // `faceDAreteSchema` (#700) : la face d'une arête d'où se découvre une porte secrète (`WallSeg.secret.face`).
   'portee|duree',
   'porteuse|voisine|les-deux',
-  // `specsSourceDObjetSchema` : le registre que désigne la spécialisation d'un objet (`trappings.specsSource`). VDM 12 l.364 ; LDB 69 l.5-34 ; ADE II 04 l.468 ; ZI 13 l.276
+  // `specsSourceDObjetSchema` : le registre que désigne la spécialisation d'un objet (`trappings.specsSource`). VDM 12 l.364 ; LDB 69 l.5-30 ; ADE II 04 l.468 ; ZI 13 l.276
   'arcaneDomains|sorts|potions|remedes|poisons|metiers|lieuxDeLaCarte|groupesDAppartenance|creatures',
   // `outillageSchema` : le rôle d'une possession au Métier (`trappings.outillage.role`). LDB 23 l.76
   'outils|atelier',
@@ -425,7 +429,7 @@ const NOMMES = [
   // `posteSideSchema` (#3606 M1f) : le bord d'un poste, à la fiche de navire comme au poste monté d’une scène (`authoredShipPosteSchema.side`).
   'proue|tribord|poupe|babord',
   // `typeDeFoyerSchema` (#2820) : l'espace d'ids d'un foyer de règle (`foyerDeRegleSchema`).
-  'regle|skill|talent|etat|quality|characteristic|spell|psychology|symptome|steamBreakdown',
+  'regle|skill|talent|etat|quality|characteristic|spell|psychology|symptome|steamBreakdown|navalTrait',
   // `defs/tables.ts` (#6551) : le kind d'une table de rencontre de voyage et sa catégorie. EDOC 08 l.186 ; CRB 076 l.183
   'rencontre',
   'rencontre|jour',
@@ -442,6 +446,7 @@ const NOMMES = [
   'prix|ni',
   // `loseTurnCauseSchema` (#6586) : l'Action que l'op `loseTurn` retire, prise par un autre geste ou perdue.
   'prise|perdue',
+  'prixDeLObjet',
   // `mainSchema` (`grammaire/valeurs.ts`) : la main d'un objet tenu (`prises`) ou d'une arme (`weaponHand`).
   'main|secondaire',
   // `acteDeDeverrouillageSchema` (#3606 M2a2) : l'acte de soin qui lève le verrou d'un État (LDB 18).
@@ -470,7 +475,7 @@ const NOMMES = [
   // `capaciteDeTraitSchema` (#4056) : une capacité de Trait, nommée par le libellé de son champ (`traits.suppressesCapabilities`).
   Object.keys(traitCapabilitiesSchema.shape).join('|'),
   // `capaciteDObjetSchema` (#4056) : une capacité d'objet, nommée par le libellé de son champ (`skills.tool.capability`).
-  Object.keys(itemCapabilitiesSchema.shape).join('|'),
+  capaciteDObjetSchema.options.join('|'),
   // Conditions de combat (#3067) : capacités admises par CombatFeature et Domaines du Chaos du lanceur.
   capaciteDeCombatSchema.unwrap().options.join('|'),
   domaineDuChaosSchema.options.join('|'),
@@ -493,6 +498,29 @@ const NOMMES = [
   // `conduiteSchema` (#7020) : le but d'une étape d'Ambition que conduit une compagnie, et l'axe de groupe d'une Ambition.
   'conquerir|defendre|chasser|explorer|commercer|servir',
   'ambitionCourte|ambitionLongue',
+  // `modeles-de-batiment.json` : le palier de moyens et l'architecture régionale d'un modèle de bâtiment.
+  'pauvre|colombageModeste|colombageMarchand|pierreBourgeoise|pierreNoble',
+  'naine|nordique',
+  // `champsDesValeursDeMaison` : le genre, la couverture, la girouette et le remplissage d'ossature d'une maison marchande.
+  'roc|bastion|taudis|quais|artisan|dawi|villas|place|marchand',
+  'planchesARecouvrement|tuiles',
+  'cometeDoree|cometeBrunie',
+  'fieldstone|clay|worn',
+  // `batimentSchema` (#7260) : la matière d'une cloison, et le battant d'une porte au départ.
+  'mortar|worn|stone',
+  'ferme|ouvert',
+  // `tourelleDeToitSchema.coiffe` : la forme de la coiffe d'une tourelle de toit.
+  'poivriere|coupole',
+  // `batisseurSchema` : la nature d'une clôture.
+  'mur|muret|pilierDeCloture',
+  // `variantesDAjout` : la matière d'une boîte et l'escalier de son accès, l'expression d'un mascaron, le montage d'une
+  // enseigne suspendue, la découpe et l'orle d'une bannière murale, les parties d'un chantier.
+  'stone',
+  'comedie|tragedie',
+  'potence|applique',
+  'pointe|queueDAronde|effrangee',
+  'complet|bas',
+  'etude|accesGauche|accesDroit|etageNeuf|echafaudage',
   // Capacité `penalitesDePort` d'une qualité (#6816) : l'artisanat qui module les pénalités de port, LDB 60 l.22, l.58 ; CRB 084 l.27, l.51.
   'reduitesDUnNiveau|doublees',
 ].sort();

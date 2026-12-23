@@ -61,8 +61,8 @@ export const rangee = nommerChamps(z.strictObject({
 const doc = document(
   'steam-breakdown',
   famille,
-  {},
-  {},
+  { roundsDeRedemarrageMax: z.number().int().positive() },
+  { roundsDeRedemarrageMax: { label: 'Rounds de redémarrage au plus', hint: 'Au-delà de ce nombre de Tests dans la journée, le moteur reste arrêté jusqu’au lendemain' } },
   {
     edit: { niche: { categories: { steamBreakdowns: 'entries' } } },
   },

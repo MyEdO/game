@@ -9,7 +9,7 @@ import { tableTotale } from '../../../lib/tableTotale';
  */
 import { z } from 'zod';
 import { document } from '../grammaire/document';
-import { restreindreSousPortee } from '../grammaire/collection-cle';
+import { listeCle, restreindreSousPortee } from '../grammaire/collection-cle';
 import { listeSansCle } from '../grammaire/liste-sans-cle';
 import {
   ammoRangeModSchema,
@@ -30,6 +30,8 @@ import {
   specsSourceDObjetSchema,
   weaponDamageSpecSchema,
   weaponRangeSpecSchema,
+  preparationSchema,
+  type PreparationId,
 } from '../grammaire/valeurs';
 import { RANGEES_DE_REGLE } from '../../../engine/ruleRefs';
 import { ARG_TEMPLATE, DECLENCHEURS_DE_L_HORLOGE, flowHasFreeAttack, flowHasTest, litLArgumentDeLInstance } from '../../../engine/flowCore';
@@ -38,12 +40,14 @@ import { estObjet } from '../../../lib/objet.mjs';
 import {
   effetsDArmeDe,
   flowDeConsommableSchema,
-  ecritureDeSortSchema,
-  lectureDeSortSchema,
   mecaniqueDe,
   passifsDe,
+  portesSansDuree,
   REGIMES_DES_EFFETS_DECLENCHES,
   triggeredEffectSchema,
+  preparationDObjetSchema,
+  ecritureDeSortSchema,
+  lectureDeSortSchema,
 } from '../grammaire/mecanique';
 import {
   consequenceDeManiementSchema,
@@ -68,7 +72,7 @@ import { DECLARABLE_PAR_UN_PORTEUR, INSTANCIABLE_PAR_ID, RACINE_D_APPARENCE } fr
 
 export const file = 'trappings.json';
 export const famille = 'entite';
-export const VARIANT_RESOLVED_FIELDS = ['source', 'alsoIn', 'descRef', 'qualities', 'availability', 'damage', 'price', 'reach', 'manieAussi', 'qualitesAuChoix', 'dose', 'consumableDuration', 'consumable', 'enc', 'range', 'ammoRangeMod', 'hands', 'subType', 'categorie', 'pa', 'penalitesDePort', 'reglesIgnorees', 'onHitEffects', 'remplace', 'maison', 'passive', 'prosthesisTraining'] as const;
+export const VARIANT_RESOLVED_FIELDS = ['source', 'alsoIn', 'descRef', 'qualities', 'availability', 'damage', 'price', 'reach', 'manieAussi', 'qualitesAuChoix', 'dose', 'consumableDuration', 'consumable', 'preparation', 'preparations', 'enc', 'range', 'ammoRangeMod', 'hands', 'subType', 'categorie', 'pa', 'penalitesDePort', 'reglesIgnorees', 'onHitEffects', 'remplace', 'maison', 'passive', 'prosthesisTraining'] as const;
 
 export const apparenceDObjetSchema = nommerChamps(z.strictObject({
   shape: ref('apparence', undefined, RACINE_D_APPARENCE).optional(),
@@ -199,10 +203,14 @@ type EntreeDePossessionAAffiner = QualitesDuProfil & {
   shape?: { id: string };
   gatedByRule?: { id: string };
   specsSource?: string;
+  consumable?: unknown;
+  consumableDuration?: unknown;
+  preparation?: PreparationId;
+  preparations?: readonly { id: PreparationId; consumable?: unknown; consumableDuration?: unknown }[];
   lecture?: object;
   ecriture?: object;
   remplace?: readonly string[];
-  variants?: readonly (Partial<QualitesDuProfil> & Partial<Pick<EntreeDePossessionAAffiner, 'categorie' | 'subType' | 'remplace'>>)[];
+  variants?: readonly (Partial<QualitesDuProfil> & Partial<Pick<EntreeDePossessionAAffiner, 'categorie' | 'subType' | 'remplace' | 'consumable' | 'consumableDuration' | 'preparation' | 'preparations'>>)[];
 };
 
 function affinerLesQualites(
@@ -296,6 +304,8 @@ const doc = document(
     consumableDuration: consumableDurationSchema.optional(),
     /** LDB 72 l.22-30 ; #4839 */
     dose: periodeDeDoseSchema.optional(),
+    preparation: preparationSchema.optional(),
+    preparations: listeCle(preparationDObjetSchema, 'id').optional(),
     /** LDB 67 l.13 ; MSR 08 l.70 */
     reutilisable: z.literal(true).optional(),
     /** ADE II 04 l.465-468 */
@@ -334,12 +344,12 @@ const doc = document(
     saisons: z.array(saisonSchema).min(1).optional(),
     /** VDM 12 l.149 */
     difficulteDesIngredients: z.int().multipleOf(10).optional(),
-    /** VDM 12 l.364 ; LDB 69 l.5-34 */
+    /** VDM 12 l.364 ; LDB 69 l.5-30 */
     specsSource: specsSourceDObjetSchema.optional(),
     /** ADE II 04 l.420-422 ; VDM 12 l.63-67 */
     lecture: lectureDeSortSchema.optional(),
     ecriture: ecritureDeSortSchema.optional(),
-    /** LDB 23 l.76 ; LDB 69 l.5-34 ; CRB 093 l.5-41 */
+    /** LDB 23 l.76 ; LDB 69 l.5-30 ; CRB 093 l.5-34 */
     outillage: outillageSchema.optional(),
     fabrication: fabricationSchema.optional(),
   },
@@ -413,6 +423,8 @@ const doc = document(
       hint: 'Durée (minutes/heures/jours) de l’effet une fois l’objet consommé',
     },
     dose: { label: 'Dose', hint: 'Période au cours de laquelle un même buveur ne prend qu’une dose de l’objet' },
+    preparation: { label: 'Préparation par défaut', hint: 'La forme sous laquelle l’objet s’emploie d’ordinaire' },
+    preparations: { label: 'Autres préparations', hint: 'Les autres formes sous lesquelles l’objet s’emploie, chacune avec ses effets, sa durée et sa Dose' },
     reutilisable: { label: 'Réutilisable', hint: 'L’usage ne consomme pas l’objet : il reste à son porteur (outil, nécessaire)' },
     enMainPrincipale: { label: 'Tenu en main principale', hint: 'L’objet n’agit que tenu en main principale' },
     recharge: { label: 'Recharge', hint: 'Usages de l’objet par période, comptés sur chaque exemplaire : l’usage ne le consomme pas' },
@@ -508,6 +520,13 @@ const doc = document(
             qualities: variante.qualities ?? e.qualities,
             qualitesAuChoix: variante.qualitesAuChoix ?? e.qualitesAuChoix,
           }, ctx, ['variants', i]));
+          // #6723
+          for (const [forme, chemin] of [[e, []], ...(e.variants ?? []).map((variante, i) => [{ ...e, ...variante }, ['variants', i]] as const)] as const) {
+            for (const usage of [forme, ...(forme.preparations ?? [])]) if (usage.consumableDuration === undefined)
+              for (const message of portesSansDuree(usage.consumable)) ctx.addIssue({ code: 'custom', path: [...chemin, 'consumable'], message: `${e.id} : ${message}` });
+            if (forme.preparations && (!forme.consumable || !forme.preparation || forme.preparations.some((p) => p.id === forme.preparation)))
+              ctx.addIssue({ code: 'custom', path: ['preparations'], message: `${e.id} : d'autres préparations exigent un usage par défaut (\`consumable\`) et sa préparation (\`preparation\`), que la liste ne répète pas` });
+          }
           const remplaceHorsDArmure = (r: unknown, categorie: string | undefined) => r !== undefined && (e.gatedByRule === undefined || categorie !== 'armor');
           if (remplaceHorsDArmure(e.remplace, e.categorie) || e.variants?.some((v) => remplaceHorsDArmure(v.remplace, v.categorie ?? e.categorie)))
             ctx.addIssue({ code: 'custom', path: ['remplace'], message: `${e.id} : seule une armure gardée par une règle optionnelle (\`gatedByRule\`) remplace des types d'armure` });

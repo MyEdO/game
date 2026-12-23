@@ -1398,7 +1398,7 @@
   {
     "id": "waaagh-mineure",
     "type": "domains",
-    "label": "Waaagh mineure",
+    "label": "Petite Waaagh !",
     "couleur": "#5aa02c",
     "rendu": {
       "id": "sort-de-la-bete"
@@ -1410,10 +1410,16 @@
       "peau-verte"
     ],
     "source": {
-      "book": "guide-frenchy",
-      "page": 449
+      "book": "empire-en-ruine",
+      "page": 140
     },
-    "maison": "Type de Souffle, lecture révisable de LDB 47 l.509 (#3060) : aucun texte au dépôt n’appuie de Type ; le Froid, premier Type de la liste (LDB 85 l.324). Couleur et rendu (#5929) : aucun texte au dépôt ; le vert des peaux-vertes et le rendu de la Bête, pour la force brute de la Waaagh."
+    "maison": "Type de Souffle, lecture révisable de LDB 47 l.509 (#3060) : aucun texte au dépôt n’appuie de Type ; le Froid, premier Type de la liste (LDB 85 l.324). Couleur et rendu (#5929) : aucun texte au dépôt ; le vert des peaux-vertes et le rendu de la Bête, pour la force brute de la Waaagh.",
+    "alsoIn": [
+      {
+        "book": "guide-frenchy",
+        "page": 449
+      }
+    ]
   },
   {
     "id": "waaagh-majeure",

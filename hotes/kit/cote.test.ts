@@ -17,5 +17,5 @@ it('les deux fermes homonymes ont chacune leur enseigne et seule la seconde est 
   const boutons = page.querySelectorAll('button[data-batiment]');
   expect([...boutons].map((b) => [b.getAttribute('data-batiment'), b.getAttribute('aria-pressed'), b.textContent?.trim()]))
     .toEqual([['premiere', 'false', 'Ferme'], ['seconde', 'true', 'FermeVacante']]);
-  expect(boutons[1].getAttribute('title')).toBe('Ferme · Vacante');
+  expect(boutons[1].getAttribute('data-bulle')).toBe('Ferme · Vacante');
 });

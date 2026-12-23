@@ -28,6 +28,7 @@ export const FILE_CONCEPTS = new Map([
   ['src/engine/appraisal.ts', "Expertise, évaluation d'objets"],
   ['src/engine/armourBypass.ts', "Armure : contournement, Points d'Armure ignorés"],
   ['src/engine/argumentDeLObjet.ts', "Argument d'instance d'un objet : ce que désigne sa spécialisation (Sort, Domaine)"],
+  ['src/engine/articles.ts', 'Articles du commerce : objets, bêtes et véhicules vendus'],
   ['src/engine/artilleryMisfire.ts', "Enrayage d'artillerie"],
   ['src/engine/atoutsOptionnels.ts', 'Atouts optionnels des armes : choix et application au jet'],
   ['src/engine/authoringAppearance.ts', "Apparence : authoring, résolution"],
