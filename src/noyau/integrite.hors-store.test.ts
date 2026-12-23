@@ -130,6 +130,11 @@ describe('ce qu’un geste fait du lieu (LSS 38 l.96-98)', () => {
     const mutation = captureMutation(banc.getState().scene!, egout(0));
     expect(applyMutation(egout(0), mutation, undefined, CAT).integrite).toEqual({ regle: VOUTE, score: 10 });
   });
+
+  it('la scène quittée garde son plafond tombé, le score inchangé', () => {
+    const tombee = { ...egout(0), integrite: { regle: VOUTE, score: 0, effondre: true as const } };
+    expect(applyMutation(egout(0), captureMutation(tombee, egout(0)), undefined, CAT).integrite).toEqual(tombee.integrite);
+  });
 });
 
 describe('les gestes du combat qui risquent le lieu (LSS 38 l.106-114)', () => {

@@ -2150,6 +2150,14 @@ const PAS_DE_GRILLE: Pas = { pas: 1, unite: '', min: 5, max: Infinity };
 const PAS_D_ECHELLE: Pas = { pas: 1, unite: ' m', min: 1, max: Infinity };
 const PAS_DU_NORD: Pas = { pas: 15, unite: '°', min: 0, max: 345 };
 
+/** Le plafond de la scène `scene`, si elle dit son Intégrité : déjà tombé ou non. LSS 38 l.102-104 */
+const effondrementDeLaScene = ({ integrite }: Scene): Bouton[] => {
+  if (!integrite) return [];
+  const { effondre, ...debout } = integrite;
+  const sur: PatchDeScene = { scalaires: { integrite: effondre ? debout : { ...debout, effondre: true } } };
+  return [boutonDEdition('scene/effondre', t('ecran.editeur.scene.effondre'), { geste: 'scene', patch: sur }, !!effondre)];
+};
+
 /** Les pistes de la musique de la scène `scene`, chacune en liste : automatique, le silence ou chaque piste du
  *  registre (`allMusicDefs`), la courante pressée. */
 const musiqueDeLaScene = (scene: Scene): Choix[] => (['ambient', 'combat'] as const).map((piste) => {
@@ -2188,7 +2196,7 @@ function ancresDeBataille(s: SessionDEdition): (Choix | Ligne | Bouton)[] {
 
 /** L'inspecteur de la scène éditée de la session `s`, sans sélection : le formulaire qui la nomme, celui qui la décrit ;
  *  sa grille, largeur et hauteur à la réglette ; les entrées de fiche qu'elle couvre ; les groupes du lieu
- *  (`groupesDuLieu`) ; son ambiance, son échelle, son déplacement (par cases ou libre), sa lumière ambiante, son nord, son environnement, son temps et sa visibilité ; sa
+ *  (`groupesDuLieu`) ; son ambiance, son échelle, son déplacement (par cases ou libre), sa lumière ambiante, son nord, son environnement, son temps, sa visibilité et son Intégrité ; sa
  *  musique ; le formulaire tiré du schéma de son porteur singulier (`formulaireDe`), son message de départ et ses emprises ; de
  *  chacune de ses emprises, le formulaire qui change son identifiant (`identifiantsDesElements`) et le bouton qui la retire ; de
  *  chacun de ses bâtiments, de ses quais et de ses pontons, celui qui change son identifiant ; la matière de chaque partie de son relief ; sa toiture par
@@ -2241,6 +2249,7 @@ function inspecteurDeScene(s: SessionDEdition, branches?: readonly string[]): (C
       boutonDEdition('scene/integrite/aucune', nonDit, scalaire({ integrite: null }), scene.integrite === undefined),
       ...integritesDeLieu(s.catalogue, scene.integrite).map(({ integrite, palier, tenu }) => boutonDEdition(`scene/integrite/${integrite.regle.id}/${palier.id}`, palier.label, scalaire({ integrite }), tenu)),
     ], 'liste'),
+    ...effondrementDeLaScene(scene),
     ...musiqueDeLaScene(scene),
     ...formulaireDuPorteur(s, { sorte: 'scene', id: scene.id }, scene, branches),
     ...(scene.emprises ?? []).flatMap(({ id }) => [

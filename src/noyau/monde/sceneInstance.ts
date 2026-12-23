@@ -60,7 +60,7 @@ export function captureMutation(current: Scene, authored: Scene): SceneMutation 
     if (current.flags[k] !== authored.flags?.[k]) flags[k] = current.flags[k];
   }
   const assiseChangee = seatShape(current.seatAssignments) !== seatShape(authored.seatAssignments);
-  const integriteChangee = current.integrite?.score !== authored.integrite?.score;
+  const integriteChangee = !memeJsonCanonique(authored.integrite, current.integrite);
   if (!removedEntityIds.length && !entitesChangees.length && !Object.keys(flags).length && !assiseChangee && !integriteChangee) return undefined;
   return {
     removedEntityIds, flags,

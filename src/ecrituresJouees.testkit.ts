@@ -433,7 +433,9 @@ export function ecrituresJouees(): EcritureJouee[] {
   identifierChaque(jouer(meuble, gesteDuChoix(meuble, 'valeur/batiments/0/passages/0/type', (v) => estObjet(v) && v.type === 'volee')), out);
   const aubergiste = consigner(consigner(presser(s, 'scene/repos/auberge'), 'scene/repos/couchage/repas/retirer', ['rest'], out), 'scene/repos/couchage/ajouter/repas', ['rest'], out);
   consigner(jouerLInspecteur(aubergiste, out, ['valeur/rest/']), 'scene/repos/couchages/retirer', ['rest'], out);
-  for (const champ of [['integrite'], ['integrite', 'regle', 'id'], ['integrite', 'score']]) consigner(s, premierBouton(s, 'scene/integrite/', '/aucune'), champ, out);
+  const palier = premierBouton(s, 'scene/integrite/', '/aucune');
+  for (const champ of [['integrite'], ['integrite', 'regle', 'id'], ['integrite', 'score']]) consigner(s, palier, champ, out);
+  consigner(presser(s, palier), 'scene/effondre', ['integrite', 'effondre'], out);
   for (const [sorte, de, a, boutons] of ZONES) {
     s = presser(presser(s, 'outil/zone'), `zone/${sorte}`);
     const zone = boutons.reduce(presser, jouer(jouer(s, { geste: 'appui', point: point(de, de) }), { geste: 'relache', point: point(a, a) }));
