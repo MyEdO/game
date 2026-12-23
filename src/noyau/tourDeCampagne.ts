@@ -172,7 +172,7 @@ import { creerLaCompagnie, objectifsEnCours, poserLOffrande, sorteDe, type Optio
 import { engagerLEffectifDeDepart, recompenserLaCompagnie } from './piloteDesCompagnies';
 import { delitsDe, impunite, lieuxAPatrouiller, jugerLeTour } from './justiceDuTour';
 import { appliquerLesOpsDuTour, jouerLesOpsDuTour } from './opsDuTour';
-import { reprendreLesDetenus, tableauLePlusProche } from './justiceFlow';
+import { remettreALaCompagnie, reprendreLesDetenus, tableauLePlusProche } from './justiceFlow';
 import { chasserLeTour, jugerLaChasse, jugerLaTraque, remplirAuCombat } from './chasse';
 import { detrousser, jugerLEmbuscade, prendreLaCargaison, tendreLEmbuscade } from './embuscade';
 import { chassesDe, compagniesQuiRefusent, lieuxDeLaCible, mandatsOuverts } from './mandats';
@@ -248,8 +248,9 @@ export interface TourDeCampagne {
 
 /** La levée d'une faction : le profil (`profil`) et le libellé (`label`) de la compagnie qu'elle lève, son rythme, en jours ou
  *  en semaines du calendrier (`rythme`, `DureeEnJours`), et le plafond des compagnies de la faction (`plafond`) ; `puis`, les ops jouées sur son premier
- *  membre ; `cachee`, elle se cache (`Compagnie.cachee`), là où le sort la pose. MyEdO/game#5959 ; MyEdO/game#7467 */
-export interface LeveeDeFaction { profil: IdDeProfil; label: string; rythme: DureeEnJours; plafond: number; puis?: readonly GameOp[]; cachee?: true }
+ *  membre ; `cachee`, elle se cache (`Compagnie.cachee`), là où le sort la pose ; `transfugeDe`, elle n'engage personne :
+ *  un membre d'une compagnie de cette faction la forme (`transfuge`). MyEdO/game#5959 ; MyEdO/game#7467 */
+export interface LeveeDeFaction { profil: IdDeProfil; label: string; rythme: DureeEnJours; plafond: number; puis?: readonly GameOp[]; cachee?: true; transfugeDe?: Id<'faction'> }
 
 /** La réponse à un grief : le profil (`profil`) et le libellé (`label`) de la compagnie que lève sa puissance lésée.
  *  MyEdO/game#6501 */
@@ -313,9 +314,10 @@ export function refusDuReglageDuTour(r: ReglageDuTour, s: Pick<Jeu, 'worldMap' |
   const entier = (n: number) => Number.isInteger(n) && n > 0;
   const duree = dureeDuTour(r, catalogueDu(s));
   if (!entier(duree)) return { motif: 'dureeDuTourNonEntiere', duree };
-  for (const [faction, { profil, rythme: declare, plafond }] of leveesDu(r)) {
+  for (const [faction, { profil, rythme: declare, plafond, transfugeDe = faction }] of leveesDu(r)) {
     const rythme = dureeEnJours(declare, catalogueDu(s));
-    if (!entreeDe('factions', faction, catalogueDu(s))) return { motif: 'leveeFactionInconnue', faction };
+    const inconnue = [faction, transfugeDe].find((f) => !entreeDe('factions', f, catalogueDu(s)));
+    if (inconnue !== undefined) return { motif: 'leveeFactionInconnue', faction: inconnue };
     if (!Object.keys(s.profilsDeCompagnie).includes(profil)) return { motif: 'leveeProfilInconnu', faction, profil };
     if (!entier(rythme)) return { motif: 'leveeRythmeNonEntier', faction, rythme };
     if (!entier(plafond)) return { motif: 'leveePlafondNonEntier', faction, plafond };
@@ -380,16 +382,18 @@ const jouerAuMonde = (get: Get, set: Set, ops: readonly GameOp[]): void =>
 /** Pose au lieu `lieu` la compagnie `label` du profil `profil`, ralliée à la faction `faction`, et rend son id : numérotée
  *  quand une autre porte son nom (`numerote`, MyEdO/game#7576), créée sous son profil et selon `o` (`creerLaCompagnie`,
  *  `OptionsDeCreationDeCompagnie`), posée à son lieu et ralliée à sa faction
- *  par les ops du monde `deplacerCompagnie` et `changerDeFaction`, engagée à son effectif (`engagerLEffectifDeDepart`), les
+ *  par les ops du monde `deplacerCompagnie` et `changerDeFaction`, engagée à son effectif (`engagerLEffectifDeDepart`) ou
+ *  formée du seul héros `transfuge`, pris où il est (`remettreALaCompagnie`), les
  *  engins et les véhicules de son profil à son premier membre (`ProfilDeCompagnie.engins`, MyEdO/game#7632 ; `vehicules`, MyEdO/game#7625),
  *  puis logée à son lieu (`logerLaCompagnieASonLieu`). Geste UNIQUE de la pose de départ et de la levée. MyEdO/game#5959 */
-function poserUneCompagnie(get: Get, set: Set, label: string, profil: IdDeProfil, faction: Id<'faction'>, lieu: IdDeLieu, o: OptionsDeCreationDeCompagnie = {}): IdDeCompagnie {
+function poserUneCompagnie(get: Get, set: Set, label: string, profil: IdDeProfil, faction: Id<'faction'>, lieu: IdDeLieu, o: OptionsDeCreationDeCompagnie = {}, transfuge?: string): IdDeCompagnie {
   const noms = new Set(get().compagnies.map((c) => c.label));
   creerLaCompagnie(get, set, noms.has(label) ? numerote(label, noms, 2) : label, profil, o);
   const { compagnies } = get();
   const { id } = compagnies[compagnies.length - 1];
   jouerAuMonde(get, set, [{ op: 'deplacerCompagnie', compagnie: { id }, vers: { lieu: { id: lieu } } }, { op: 'changerDeFaction', compagnie: { id }, faction: { id: faction } }]);
-  engagerLEffectifDeDepart(get, id, get().profilsDeCompagnie[profil]);
+  if (transfuge === undefined) engagerLEffectifDeDepart(get, id, get().profilsDeCompagnie[profil]);
+  else remettreALaCompagnie(get, set, transfuge, id);
   const [chef] = effectifDeLaCompagnie(get(), id);
   if (chef) {
     const { engins = [], vehicules = [] } = get().profilsDeCompagnie[profil];
@@ -2001,19 +2005,27 @@ function leveesEchues({ gameTime, tourDeCampagne, reglageDuTour, catalogue }: Je
   });
 }
 
+/** Qui quitte les rangs de la faction `faction` : hors des engagés à gages, le dernier venu de sa compagnie en lice
+ *  (`enLice`), à un lieu, qui compte le plus de membres debout, jamais son seul ; `undefined` sans telle compagnie. PUR. MyEdO/game#7467 (maison) */
+function transfuge(s: Jeu, faction: Id<'faction'>): string | undefined {
+  const rangs = maxBy(s.compagnies.filter((c) => c.faction === faction && c.position && enLice(s, c)).map((c) => membresDebout(s, c.id).filter((h) => !h.gages)), (m) => m.length)?.item ?? [];
+  return rangs.length > 1 ? rangs[rangs.length - 1].id : undefined;
+}
+
 /** Lève `nombre` compagnies de la faction `faction` à sa levée du réglage (`ReglageDuTour.levees`), l'une après l'autre,
  *  chacune sous son plafond (les compagnies de la faction) et à son lieu (`lieuDeLaLevee`, `poserUneCompagnie`), son fait
  *  `levee` au journal ; cachée (`LeveeDeFaction.cachee`), à une cachette (`cachette`, à l'entour de `entour`), sans fait. Les
  *  ops `puis` de la levée se jouent sur son premier membre (`jouerLesOpsDuTour`), et les suivantes sont confiées à leur suite.
- *  Rien sans levée ni lieu. Ses recrues se tirent par la porte (`engagerLEffectifDeDepart`). MyEdO/game#5959 ; #6118 ; #7009 ;
+ *  Rien sans levée, ni lieu, ni transfuge (`LeveeDeFaction.transfugeDe`). Ses recrues se tirent par la porte (`engagerLEffectifDeDepart`). MyEdO/game#5959 ; #6118 ; #7009 ;
  *  MyEdO/game#7467 */
 function leverDesCompagnies(get: Get, set: Set, { faction, nombre, entour }: Omit<Extract<Cloture, { verbe: 'leverDesCompagnies' }>, 'verbe'>): void {
   const s = get();
   const levee = s.reglageDuTour?.levees?.[faction];
   if (nombre <= 0 || !levee || leveeAuPlafond(s, faction)) return;
   const lieu = levee.cachee ? cachette(s, entour) : lieuDeLaLevee(s, faction);
-  if (lieu === undefined) return;
-  const id = poserUneCompagnie(get, set, levee.label, levee.profil, faction, lieu);
+  const deserteur = levee.transfugeDe && transfuge(s, levee.transfugeDe);
+  if (lieu === undefined || (levee.transfugeDe && deserteur === undefined)) return;
+  const id = poserUneCompagnie(get, set, levee.label, levee.profil, faction, lieu, {}, deserteur);
   if (levee.cachee) set((etat: Jeu) => ({ compagnies: avecLaCompagnie(etat.compagnies, id, (c) => ({ ...c, cachee: true })) }));
   else journaliser(get, { genre: 'levee', numero: s.tourDeCampagne!.numero, compagnie: designeLaCompagnie(get(), id), lieu: designeLeLieu(get().worldMap, lieu) });
   const [premier] = effectifDeLaCompagnie(get(), id);

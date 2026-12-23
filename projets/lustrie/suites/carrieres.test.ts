@@ -8,7 +8,6 @@ import {
   siteEnVue, toBrass, withCareer, withSpecies,
 } from '../../../src/noyau';
 import { draineCascade, poseSansEffet } from '../../../src/noyau/cascade.testkit';
-import { t } from '../../../src/i18n';
 import { bus, EVT } from '../../../src/noyau/bus';
 import { compagnieParId, effectifDeLaCompagnie, placeDuHeros, positionDuGroupe } from '../../../src/noyau/compagnies';
 import { placesOffertes } from '../../../src/noyau/creation/engagement';
@@ -134,7 +133,7 @@ function bourses(x: Partie, h: string, cie: string): [number, number] {
 
 /** Un tour de `x` qui paie au héros `h` ses gages de la semaine (`gagesHebdo`), débités de la compagnie `cie` ; chaque
  *  bourse ne bouge en outre que des notes de logement que le journal du tour dit (`faitDeLogement`), chacune payée par
- *  son logé, et de ce que la compagnie paie à l'étal avant sa route (`mf.achat`). LDB 75 l.5 ; LDB 66 l.12-16 */
+ *  son logé, et de ce que la compagnie paie avant sa route, à l'étal ou en caution d'un contrat, chacun à la source de son fait. LDB 75 l.5 ; LDB 66 l.12-16 */
 function unTourAuxGages(x: Partie, h: string, cie: string): void {
   const gages = toBrass(gagesHebdo(actorStatus(placeDuHeros(x.partie.etat(), h)!.heros, x.partie.etat().catalogue), x.partie.etat().catalogue));
   const [heros, employeur] = bourses(x, h, cie);
@@ -147,8 +146,8 @@ function unTourAuxGages(x: Partie, h: string, cie: string): void {
   }
   const membres = new Set(effectifDeLaCompagnie(x.partie.etat(), cie).map((m) => m.id));
   const depenses = (de: (id: string) => boolean) => entrees.reduce((n, e) =>
-    n + (e.sorte === 'fait' && (e.fait.genre === 'logement' || (e.fait.genre === 'argent' && e.source?.libelle === t('mf.achat'))) && de(e.fait.cible) ? e.fait.valeur : 0), 0);
-  expect(bourses(x, h, cie), 'les gages de la semaine, payés par l’employeur, les notes de logement et les achats du tour')
+    n + (e.sorte === 'fait' && (e.fait.genre === 'logement' || (e.fait.genre === 'argent' && e.source)) && de(e.fait.cible) ? e.fait.valeur : 0), 0);
+  expect(bourses(x, h, cie), 'les gages de la semaine, payés par l’employeur, les notes de logement et les dépenses du tour')
     .toEqual([heros + gages + depenses((id) => id === h), employeur - gages + depenses((id) => id !== h && membres.has(id))]);
 }
 
