@@ -846,9 +846,8 @@ export interface IssueDuTest { reussi: boolean; sl: number; jet: JetDeTest }
 /**
  * ÉMETTEUR UNIQUE de l'issue d'un Test du porteur (`DECLENCHEURS_DE_L_ISSUE_D_UN_TEST`) : `onOwnTestPassed` s'il est
  * réussi, `onOwnTestFailed` sinon ; un statu quo n'est ni l'un ni l'autre, et n'appelle pas. `sl`, le DR du Test, alimente
- * `ctx.margin`→`ctx.issue` des paliers `slThreshold` ; `jet`, le Test joué. Les jets que `rollSansPilote` ou le moteur pur
- * (repos, marche forcée) résolvent sans fenêtre ne l'appellent pas : MyEdO/game#7606. Garde-fous : (a) EARLY-OUT si
- * l'acteur ne porte aucune source de ce déclencheur ; (b) RÉ-ENTRANCE : inerte si déjà en cours d'émission. `actor` : le Combatant ou son id. CADENCE-AWARE : `set` fourni ⇒ un
+ * `ctx.margin`→`ctx.issue` des paliers `slThreshold` ; `jet`, le Test joué. Garde-fous : (a) EARLY-OUT si
+ * l'acteur est mort ou ne porte aucune source de ce déclencheur ; (b) RÉ-ENTRANCE : inerte si déjà en cours d'émission. `actor` : le Combatant ou son id. CADENCE-AWARE : `set` fourni ⇒ un
  * sous-Test est routé (héros → modale influençable ; PNJ → inline) ; absent ⇒ inline. La ré-entrance tient dans les deux
  * cadences (drapeau module pour l'inline synchrone, tampon `issueTue` sur l'étape de cascade).
  */
@@ -857,7 +856,7 @@ export function jouerLIssueDuTest(
 ): EntreeDuJournal[] {
   if (issueEnCours) return [];
   const a = typeof actor === 'string' ? porteurParId(get(), actor) : actor;
-  if (!a) return [];
+  if (!a || a.dead) return [];
   const etat = get();
   const cat = catalogueDu(etat);
   const trigger = opts.reussi ? 'onOwnTestPassed' : 'onOwnTestFailed';

@@ -66,7 +66,8 @@ import { checkPartyWiped } from './partyWipe';
 import { journaliser } from './combatLog';
 import { membreParId } from './compagnies';
 import { tenuParUnHumain } from './sieges';
-import { gardeDeDeuxJets, plusHaut, tableStep, rollSansPilote, stepDetail, worldStep, type DeuxJets, type TableSpec } from './rollSeam';
+import { gardeDeDeuxJets, plusHaut, tableStep, stepDetail, worldStep, type DeuxJets, type TableSpec } from './rollSeam';
+import { rollSansPilote } from './testSansFenetre';
 import { lanceDeuxFois } from '../engine/combatFeatures/dispatch';
 import type { CareerData } from '../data';
 import { type BuiltCascadeStep } from './stepBrand';
@@ -130,11 +131,10 @@ export function crochetsDeCorruption(get: Get, set: Set): Required<Pick<OpsCtx, 
         return [entreeDeJalon({ flux: 'corruption', moment: 'ouverture', porteur: { id: cible.id, nom: nomDe(cible) }, test: 'exposition', niveau: level })];
       }
       const { test } = testDExposition(nature ?? NATURES_D_INFLUENCE[0], difficulty, cat);
-      const tst = rollSansPilote(get, cible, { skill: test.skill }, testValue(cible, test, undefined, cat), test.difficulty, battleRng());
-      return [
+      return rollSansPilote(get, cible, { skill: test.skill }, testValue(cible, test, undefined, cat), test.difficulty, battleRng(), (tst) => [
         { sorte: 'jet', camp: campDuJet(nomDe(cible), { teste: { skill: test.skill }, difficulte: test.difficulty }, tst), reussi: tst.success },
         ...denouementDExposition(get, set, cible, corruptionGain(level, tst.success, tst.sl, cat)),
-      ];
+      ]);
     },
   };
 }
@@ -205,10 +205,10 @@ export function gainCorruption(get: Get, set: Set, hero: Combatant, n: number, a
   // REPLI AUTO-RÉSOLU — atteint SEULEMENT quand AUCUN siège humain ne tient le porteur (le `return`
   // ci-dessus a déjà emporté tous les autres) : l'automate ne tient aucune modale, ni de seuil, ni de
   // renoncement. Le Test est donc jeté ici et la mutation appliquée d'office.
-  const tst = rollSansPilote(get, hero, { skill: test.skill }, testValue(hero, test, undefined, cat), test.difficulty, rng);
-  lines.push({ sorte: 'jet', camp: campDuJet(nomDe(hero), sujet, tst), reussi: tst.success });
-  if (tst.success) return sortie;
-  lines.push(...applyMutation(get, set, hero, align));
+  lines.push(...rollSansPilote(get, hero, { skill: test.skill }, testValue(hero, test, undefined, cat), test.difficulty, rng, (tst) => [
+    { sorte: 'jet', camp: campDuJet(nomDe(hero), sujet, tst), reussi: tst.success },
+    ...(tst.success ? [] : applyMutation(get, set, hero, align)),
+  ]));
   return sortie;
 }
 

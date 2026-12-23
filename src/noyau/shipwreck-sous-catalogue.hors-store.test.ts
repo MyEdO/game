@@ -102,7 +102,7 @@ function denouerLesTestsDeNatation() {
 }
 
 describe('naufrage sous le catalogue de la partie', () => {
-  it('monte le Test du pilote et préroule celui du marin sous A/B/A', () => {
+  it('monte le Test du pilote et celui du marin, que le socle tire à son tour, sous A/B/A', () => {
     for (const { cat, temoin } of allerRetour) {
       const { version, diff, mod, cible, issue } = temoin;
       embarquer(cat, [nageur('Pilote'), nageur('Mousse', true), inconscient()]);
@@ -118,7 +118,7 @@ describe('naufrage sous le catalogue de la partie', () => {
         });
       }
       expect(pilote).toMatchObject({ actorId: 'Pilote', result: null });
-      expect(mousse).toMatchObject({ actorId: 'Mousse', result: { roll: 27, target: cible, success: issue === 'nage' } });
+      expect(mousse).toMatchObject({ actorId: 'Mousse', result: null });
       denouerLesTestsDeNatation();
       expect(banc.getState().document).toMatchObject({
         genre: 'naufrage', navire: { nom: 'Alouette' }, rivage: null,

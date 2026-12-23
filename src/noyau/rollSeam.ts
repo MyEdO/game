@@ -105,7 +105,6 @@ import {
   cibleDe,
   cibleDuTest,
   cibleMesuree,
-  rollTest,
   ligneSansJet,
   probabiliteDeReussite,
   refusSansJet,
@@ -114,9 +113,8 @@ import {
   type CibleMesuree,
   type EchecSansJet,
 } from '../engine/tests';
-import { getTestPolicy, type TestPolicy } from '../engine/testPolicy';
-import { type RNG, type DiceSpec } from '../engine/dice';
-import type { TestResult } from '../engine/tests';
+import { getTestPolicy } from '../engine/testPolicy';
+import type { DiceSpec } from '../engine/dice';
 import { battleRng } from './battleRng';
 import { PSY, sansPeurLabel } from '../engine/psychology';
 import type { MenaceId } from '../engine/menace';
@@ -2137,42 +2135,4 @@ export function pushDisplay(set: Set, spec: Declaree<DisplaySpec>): void {
 /** APPEND d'une étape HÔTE à la séquence de combat. */
 export function pushHost(get: Get, set: Set, spec: Declaree<HostSpec>): void {
   pushStep(set, (index) => hostStep(get, declare(spec, index)), 'combat');
-}
-
-/**
- * PORTE DE REPLI SANS-PILOTE (#918 phase 2a) — l'autre sortie du seam, jumelle d'`openRoll` : quand
- * AUCUN siège humain ne tient l'acteur, il n'y a rien à surfacer, le Test se roule et se rend BRUT.
- * Les flux bricolaient chacun le même invariant au call-site, donc rien n'empêchait qu'un chemin
- * voisin y amène un acteur piloté. L'invariant vit ICI, une fois.
- *
- * Prédicat : `surfaceOf` — LA définition de surface, la MÊME que `surfaceDeLEtape` (surface M), donc
- * SEAT-AGNOSTIQUE (le héros d'un AUTRE siège a un pilote : son jet n'a rien à faire ici) et
- * CADENCE-AWARE (en Rapide/Auto les jets se lancent sans influence, ce repli est alors la voie
- * normale d'un héros). `actor` absent (côté monde, conducteur sans acteur joueur) : aucun pilote
- * possible, invariant vide.
- *
- * DEV : la violation THROW (le jet silencieux se voit au premier passage) ; en PROD elle se journalise
- * en `console.error` et le jet est rendu quand même — jamais casser une partie en cours.
- *
- * `teste` : ce que le Test teste, dont `actor` est le porteur (#4848) ; `value`/`difficulty`/`rng`/`modifier` : la
- * forme de `rollTest` (`engine/tests.ts`), passés tels quels ; `support` : le soutien de `value`, son aide au `5e`
- * (`SupportDetail.avantage`).
- */
-export function rollSansPilote(
-  get: Get,
-  actor: Combatant | undefined,
-  teste: CeQueTeste,
-  value: number,
-  difficulty: Difficulty,
-  rng: RNG,
-  modifier = 0,
-  policy?: TestPolicy,
-  support?: SupportDetail,
-): TestResult {
-  if (actor && surfaceOf(get, actor.id)) {
-    const msg = `[seam] jet silencieux d'un acteur piloté (« ${actor.label} ») — router par openRoll/flow.`;
-    console.error(msg);
-    if (import.meta.env?.DEV) throw new Error(msg);
-  }
-  return rollTest({ porteur: actor?.id ?? null, teste }, value, difficulty, rng, modifier, policy, catalogueDu(get()), support?.avantage);
 }

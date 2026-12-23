@@ -22,6 +22,7 @@ import { fatigueDuJourEnSelle } from './journeeEnSelle';
 import { poursuitesEnVue } from './sites';
 import type { IdDeLieu } from '../lib/idDeLieu';
 import { battleRng } from './battleRng';
+import { issueSansFenetre } from './testSansFenetre';
 import { garanti } from '../lib/garanti';
 import { buildAuthorPerilSteps } from './authorPerils';
 import { preparerLEntretienQuotidien } from './horloge';
@@ -1082,8 +1083,8 @@ export function continueTravelDayAfterCascade(get: Get, set: Set, done?: Pending
     for (const id of ctx?.marchHeroes ?? []) {
       const h = get().party.find((x) => x.id === id);
       if (!h) continue;
-      const r = forcedMarchTest(h, battleRng(), get().catalogue);
-      if (r) { log(get, set, [r.entree, ...r.applique]); recapDay?.entries?.push({ actorId: id, icon: 'voyage/a-pied', label: t('step.marcheForcee'), d: r.d, issue: r.applique, tone: r.applique.length ? 'echec' : 'reussite' }); }
+      const r = forcedMarchTest(h, battleRng(), issueSansFenetre(get), get().catalogue);
+      if (r) { log(get, set, [r.entree, ...r.applique, ...r.issue]); recapDay?.entries?.push({ actorId: id, icon: 'voyage/a-pied', label: t('step.marcheForcee'), d: r.d, issue: [...r.applique, ...r.issue], tone: r.applique.length ? 'echec' : 'reussite' }); }
     }
     set({ party: [...get().party] });
   };

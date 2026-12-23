@@ -23,6 +23,7 @@ import {
 import {
   RACINE_DU_SEAM,
   rollSeamExcluded,
+  ROLL_SEAM_CORE,
   ROLL_SEAM_PHASE2_STOCK,
   WORLD_DIE_SUBTRACTED_STOCK,
   PENDING_JET_FABRICATION_STOCK,
@@ -163,9 +164,9 @@ describe('garde-fou « seam de jet » — exclusivité de rollTest/d100/TestOutc
     expect(battleRngEngineLeakExcluded('scripts/ops/table-des.mts')).toBe(true);
   });
 
-  it('le noyau du seam (rollSeam.ts, hors scan) porte bien TestOutcome.seal( — sinon le foyer a bougé', () => {
-    const src = readFileSync(join(ROOT, 'src/noyau/rollSeam.ts'), 'utf8');
-    expect(scanRollSeamExclusivity('src/noyau/rollSeam.ts', src).length).toBeGreaterThan(0);
+  it('la porte sans fenêtre (testSansFenetre.ts, hors scan) porte bien rollTest( — sinon le foyer a bougé', () => {
+    const src = readFileSync(join(ROOT, 'src/noyau/testSansFenetre.ts'), 'utf8');
+    expect(scanRollSeamExclusivity('src/noyau/testSansFenetre.ts', src).length).toBeGreaterThan(0);
   });
 
   it('lignes EXACTES : un JSDoc de 10 lignes avant le site ne décale pas la ligne rapportée', () => {
@@ -497,7 +498,7 @@ describe('garde-fou « rng vivant → résolveur moteur » — un flux state/** 
   });
 });
 
-/**
+/*
  * REGISTRE DES CHEMINS DE JET (#1066) — deux familles de plus, MÊME module de gardes (mécanique dans
  * `rollSeamExclusivity.mjs`, policy dans `rollSeamWhitelist.mjs`), jamais un scanner parallèle : deux
  * comptes divergents du même stock sont le défaut classique. Les deux populations que les gardes
@@ -508,10 +509,6 @@ describe('garde-fou « rng vivant → résolveur moteur » — un flux state/** 
  * Ce lot FIGE la population avant que #1064 la fasse bouger : une entrée sans justification, un site
  * de plus, ou une entrée devenue vide sont rouges.
  */
-const SEAM_CORE = new Set([
-  'src/noyau/rollSeam.ts', 'src/noyau/rollFlowFactory.ts', 'src/noyau/cascade.ts',
-  'src/noyau/rollFlowSpecs.ts', 'src/noyau/combat/triggeredTest.ts',
-]);
 
 /** Fichiers de PRODUCTION scannables (hors tests), en chemin relatif POSIX — vue du `corpus()`. */
 function prodFiles(...dirs: string[]): Pick<CorpusFile, 'rel' | 'text'>[] {
@@ -629,7 +626,7 @@ describe('REGISTRE des chemins de jet (#1657) — la section « NON routés » s
 describe('REGISTRE des chemins de jet (#1066) — (F) fabrication d’un pending de jet', () => {
   const mesure = () => {
     const m = new Map<string, string[]>();
-    for (const { fichier: { rel, text }, sourceFile } of analyserCorpus(prodFiles('src').filter(({ rel }) => !SEAM_CORE.has(rel)))) {
+    for (const { fichier: { rel, text }, sourceFile } of analyserCorpus(prodFiles('src').filter(({ rel }) => !ROLL_SEAM_CORE.has(rel)))) {
       const sites = scanPendingJetFabrication(rel, text, sourceFile!);
       if (sites.length) m.set(rel, sites.map(({ line }) => `l.${line}`));
     }
@@ -678,7 +675,7 @@ describe('REGISTRE des chemins de jet (#1066) — (D) roulage délégué à un e
 
   const mesure = (table: Readonly<Record<string, readonly string[]>>) => {
     const m = new Map<string, string[]>();
-    for (const { fichier: { rel, text }, sourceFile, checker } of analyserCorpus(prodFiles('src/state', 'src/noyau', 'src/ui').filter(({ rel }) => !SEAM_CORE.has(rel)))) {
+    for (const { fichier: { rel, text }, sourceFile, checker } of analyserCorpus(prodFiles('src/state', 'src/noyau', 'src/ui').filter(({ rel }) => !ROLL_SEAM_CORE.has(rel)))) {
       const noms = scanEngineDelegatedRoll(rel, text, table, sourceFile!, checker).map(({ name }) => name);
       if (noms.length) m.set(rel, noms);
     }
@@ -1118,7 +1115,7 @@ describe('garde SŒUR « dés hors porte » (#1508) — un dé qui tombe hors de
   /** Mesure du corpus de PRODUCTION hors moteur et hors noyau du seam. */
   const mesureDesHorsPorte = detenteur((): Map<string, string[]> => {
     const m = new Map<string, string[]>();
-    for (const { fichier: { rel, text }, sourceFile, checker } of analyserCorpus(prodFiles('src').filter(({ rel }) => !rel.startsWith('src/engine/') && !SEAM_CORE.has(rel)))) {
+    for (const { fichier: { rel, text }, sourceFile, checker } of analyserCorpus(prodFiles('src').filter(({ rel }) => !rel.startsWith('src/engine/') && !ROLL_SEAM_CORE.has(rel)))) {
       const noms = scanDesHorsPorte(rel, text, desRollers(), sourceFile!, checker).map(({ name }) => name);
       if (noms.length) m.set(rel, noms);
     }

@@ -15,7 +15,8 @@ import type { Combatant, Difficulty } from '../../engine/types';
 import { battleRng } from '../battleRng';
 import { resoudreOppositionDeCascade } from '../cascade';
 import type { Get } from '../flowTypes';
-import { entreeDOppositionFigee, rollSansPilote } from '../rollSeam';
+import { entreeDOppositionFigee } from '../rollSeam';
+import { jetSansPorteur } from '../testSansFenetre';
 
 /** Les entrées de l'alerte qu'une sentinelle de `gardes` donne contre `rodeur`, dont la Discrétion `aT` est figée ;
  *  `alerte` dit si l'une l'a repéré, et empêche alors la Surprise. ADE II 04 l.500 ; LDB 13 l.77 */
@@ -28,7 +29,7 @@ export function sentinelleQuiAlerte(
     const { op } = m;
     if (op.op !== 'sentinelle' || SIZE_ORDER[effectiveSize(rodeur.size)] < SIZE_ORDER[op.tailleMin]) continue;
     const teste = { skill: { id: op.skill.id } };
-    const jet = rollSansPilote(get, undefined, teste, op.valeur, difficulty, battleRng());
+    const jet = jetSansPorteur(get, teste, op.valeur, difficulty, battleRng());
     const o = resoudreOppositionDeCascade(jet, { aT: discretion.aT }, op.valeur);
     const objet = dataLabel(passivePartLine(m, op.valeur, cat).label);
     entrees.push(entreeDOppositionFigee({ aT: discretion.aT, attackerName: nomDe(rodeur), test: discretion.test }, campDuJet(objet, { teste, difficulte: difficulty }, jet), o.winner, cat));

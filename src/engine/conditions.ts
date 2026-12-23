@@ -33,7 +33,7 @@ import {
   type CauseDuDeces,
   type EffectSource,
 } from './types';
-import { evalCondition, flowLitLaCondition, walkFlow, type Condition } from './flowCore';
+import { evalCondition, flowLitLaCondition, flowPorteUneOp, walkFlow, type Condition } from './flowCore';
 import { conditionLockCtx } from './actorView';
 import { tickRound, tickTurn, type Duration } from './duration';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
@@ -1170,7 +1170,7 @@ import { passivePartLine } from './trauma';
 import { nomDe } from './nom';
 import { determinationDe, effectiveTalents } from './talentEffects';
 import { matchApplies, type SujetDeLaLigneTests } from './talentsPossedes';
-import { campDuJet, entreeDeSansObjet, type EntreeDuJournal, type RaisonDuRefus, type SourceDuFait } from './journal';
+import { campDuJet, entreeDeSansObjet, type EntreeDuJournal, type IssueSansFenetre, type RaisonDuRefus, type SourceDuFait } from './journal';
 export { passivePartLine };
 
 // `effectRef` (couture UNIQUE effet→fiche Codex) vit dans `types.ts`, à côté de la table
@@ -1698,18 +1698,26 @@ export function tickDurations(c: Combatant, cat: Catalogue = catalogueDuProcessu
   return { journal: log, echus };
 }
 
+/** Retire de `c` les États que chaque Round passé hors combat lui ôte sans Test, comme au bout d'une journée. #6156 */
+export function epuiserLesRoundsHorsCombat(c: Combatant, cat: Catalogue): Applique {
+  const passe = ({ id }: ConditionInstance): boolean => (entreeDe('etats', id, cat)?.effects ?? []).some(({ trigger, flow }) =>
+    trigger === 'onRoundEnd' && flow.kind === 'si' && flowLitLaCondition(flow, 'roundDeCombat') && evalCondition(flow.condition, { flags: {}, gameTime: 0, roundDeCombat: false }, cat)
+    && flowPorteUneOp(flow.alors, (op) => op.op === 'removeCondition' && op.id?.id === id));
+  return c.conditions.filter(passe).flatMap(({ id }) => retirerLEtat(c, id, 'tous', cat));
+}
+
 /** Ce que teste la nuit d'un Personnage aux Cauchemars. LDB 21 l.95 */
 export const TEST_DES_CAUCHEMARS: TestDesigne = { skill: { id: 'calme' } };
 
 /** LDB 21 l.95 */
 export function nightmareCheck(
-  c: Combatant, calme: number, rng: RNG,
+  c: Combatant, calme: number, rng: RNG, issueDe: IssueSansFenetre,
   out: { base: number; result: TestResult }[] | undefined = undefined,
   cat: Catalogue = catalogueDuProcessus(),
 ): Applique {
   const res = rollTest({ porteur: c.id, teste: TEST_DES_CAUCHEMARS }, calme, 'facile', rng, undefined, undefined, cat);
   out?.push({ base: calme, result: res });
-  return res.success ? [] : poserLEtat(c, COND.extenue, 1, cat);
+  return [...(res.success ? [] : poserLEtat(c, COND.extenue, 1, cat)), ...issueDe(c, TEST_DES_CAUCHEMARS, res)];
 }
 
 const seuilHemorragique = 10;
