@@ -29149,6 +29149,13 @@
         }
       ]
     },
+    "shape": {
+      "id": "epee"
+    },
+    "rangement": {
+      "id": "ceinture_g"
+    },
+    "bladed": true,
     "matiere": "metal"
   },
   {
