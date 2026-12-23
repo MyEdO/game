@@ -3,7 +3,7 @@
  * Source : LDB 09 l.254-269 (skills.json), LDB 16 l.103-109, LDB 18 l.298.
  * Pur + testé ; ne dépend que de types/conditions (déjà purs).
  */
-import { Combatant, type Difficulty, type TestIds } from './types';
+import { Combatant, DIFFICULTE_PAR_DEFAUT, type Difficulty, type TestIds } from './types';
 import type { Flow, FlowTest, FlowTestNode } from './flowCore';
 import { infectionsDePlaie, panserLaPlaie, plaiesOuvertesActives } from './plaiesOuvertes';
 import { hasSurgery } from './combatFeatures/dispatch';
@@ -77,6 +77,7 @@ function voiesDeSoin(test: FlowTest): { test: TestDeSoin; difficulty?: Difficult
       const visee = IDS_DU_TEST_DE_SOIN[x].skill;
       return visee?.id === voie.skill!.id && visee.spec === voie.skill!.spec;
     });
+    // lecture déclarée : la Difficulté que l'objet écrit à chacune de ses voies, offerte au choix avant la décision du Test
     return connu ? { test: connu, ...(voie.difficulty ? { difficulty: voie.difficulty } : {}) } : null;
   });
   return voies.includes(null) ? null : voies.filter((v) => v !== null);
@@ -98,7 +99,7 @@ export function voiesDuRemede(remede: Flow, patient: Combatant, cat: Catalogue):
   const animal = soinDesAnimauxParSoinAuxAnimaux(cat) && estUnAnimal(patient, cat);
   return ((noeud && voiesDeSoin(noeud.test)) ?? []).map((v) => ({
     test: animal && v.test === 'guerison' ? 'soin-aux-animaux' : v.test,
-    difficulty: v.difficulty ?? (etat ? healDifficulty(etat, cat, patient) : 'intermediaire'),
+    difficulty: v.difficulty ?? (etat ? healDifficulty(etat, cat, patient) : DIFFICULTE_PAR_DEFAUT),
   }));
 }
 
@@ -217,7 +218,7 @@ export function soinDOuverture(soigneur: Combatant, mode: HealMode, patient: Com
 /** La Difficulté d'un remède : celle que l'objet écrit à sa voie, sinon celle de l'État qu'il retire. MyEdO/game#4804 ;
  *  MyEdO/game#3059 ; CRB 040 l.5 ; LDB 16 l.70 ; CRB 042 l.105 */
 export function difficulteDuSoin(test: TestDeSoin, mode: HealMode, cat: Catalogue = catalogueDuProcessus(), patient?: Combatant, remede?: Flow): Difficulty {
-  if (remede && patient) return voiesDuRemede(remede, patient, cat).find((v) => v.test === test)?.difficulty ?? 'intermediaire';
+  if (remede && patient) return voiesDuRemede(remede, patient, cat).find((v) => v.test === test)?.difficulty ?? DIFFICULTE_PAR_DEFAUT;
   if (test !== 'dexterite' && mode === 'traumatisme' && patient) {
     const t = traumaATraiter(patient, cat);
     if (t?.crb && t.kind === 'fracture') return fractureEndDifficulty(t.severity ?? 'mineur');
