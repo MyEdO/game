@@ -1738,18 +1738,18 @@ Convention : `neuf` = absent des livres intégrés ; `republie` = déjà couvert
 - `TAV 11 l.19-30` **[règle·neuf]** Composition des personnels : sans personnel qualifié, réduit, adéquat, de qualité, excellent ; relais : palefreniers — donnee-vo
 
 #### 12-15 Personnel (profils M CC CT F E I Ag Dex Int FM Soc B)
-- `TAV 12 l.8-20` **[PNJ·neuf]** Aubergiste médiocre (Argent 1) : 4 30 30 30 30 30 35 30 35 30 40 12 ; Dague +5 — donnee-vo (sonde `creatures.json` « tavernier|aubergiste » : rien)
+- `TAV 12 l.7-19` **[PNJ·neuf]** Aubergiste médiocre (Argent 1) : 4 30 30 30 30 30 35 30 35 30 40 12 ; Dague +5 — donnee-vo (sonde `creatures.json` « tavernier|aubergiste » : rien)
 - `TAV 12 l.21-33` **[PNJ·neuf]** Aubergiste (Argent 1) : 4 30 30 35 35 30 35 35 35 30 40 12 ; Dague +5 — donnee-vo
-- `TAV 12 l.64-75` **[PNJ·neuf]** Aubergiste de qualité (Argent 5) : 4 30 30 40 40 40 40 40 40 30 50 15 ; Coup-de-poing +6, Dague +6 — donnee-vo (p. 14)
-- `TAV 12 l.35-47` **[PNJ·neuf]** Aubergiste excellent (Or 1) : 4 30 30 45 45 45 45 45 45 45 55 16 — donnee-vo
-- `TAV 12 l.51-62` **[PNJ·neuf]** Factotum (Bronze 1) : 4 30 30 35 35 30 35 30 30 30 35 12 — donnee-vo (sonde « serviteur|serveur » : rien)
-- `TAV 12 l.76-87` **[PNJ·neuf]** Serveur (Bronze 3) : 4 30 30 40 40 35 40 30 30 30 35 15 ; Dague +6 — donnee-vo
-- `TAV 14 l.8-23` **[PNJ·neuf]** Cuisinier (Bronze 2) : 4 30 30 35 35 30 30 35 30 30 30 12 ; Métier (Cuisinier) 40 — donnee-vo
-- `TAV 14 l.24-28` **[PNJ·neuf]** Cuisinier de qualité (Argent 1) : 4 30 30 40 40 30 30 45 30 30 40 15 ; Métier 55 — donnee-vo
-- `TAV 14 l.50-62` **[PNJ·neuf]** Cuisinier excellent (Argent 3) : 4 30 30 45 45 30 30 50 30 45 45 16 ; Métier 65 — donnee-vo
-- `TAV 14 l.29-49` **[PNJ·neuf]** Videur (Argent 1) : 4 40 30 30 35 30 35 30 30 30 35 12 ; Armure 1, Épée +7 — donnee-vo (sonde « videur|portier » : rien)
-- `TAV 14 l.63-75` **[PNJ·neuf]** Videur de qualité (Argent 2) : 4 50 30 40 40 35 40 30 30 30 35 15 ; Épée +8 — donnee-vo
-- `TAV 14 l.76-87` **[PNJ·neuf]** Videur excellent (Argent 4) : 4 55 30 45 45 45 45 30 30 30 35 15 ; Désarmement, Menaçant — donnee-vo
+- `TAV 12 l.35-47` **[PNJ·neuf]** Aubergiste de qualité (Argent 5) : 4 30 30 40 40 40 40 40 40 30 50 15 ; Coup-de-poing +6, Dague +6 — donnee-vo (p. 14)
+- `TAV 12 l.49-61` **[PNJ·neuf]** Aubergiste excellent (Or 1) : 4 30 30 45 45 45 45 45 45 45 55 16 — donnee-vo
+- `TAV 13 l.7-19` **[PNJ·neuf]** Domestique (Bronze 1) : 4 30 30 35 35 30 35 30 30 30 35 12 — donnee-vo (sonde « serviteur|serveur » : rien)
+- `TAV 13 l.21-33` **[PNJ·neuf]** Serviteur (Bronze 3) : 4 30 30 40 40 35 40 30 30 30 35 15 ; Dague +6 — donnee-vo
+- `TAV 14 l.7-19` **[PNJ·neuf]** Cuisinier (Bronze 2) : 4 30 30 35 35 30 30 35 30 30 30 12 ; Métier (Cuisinier) 40 — donnee-vo
+- `TAV 14 l.21-33` **[PNJ·neuf]** Cuisinier de qualité (Argent 1) : 4 30 30 40 40 30 30 45 30 30 40 15 ; Métier 55 — donnee-vo
+- `TAV 14 l.35-47` **[PNJ·neuf]** Cuisinier excellent (Argent 3) : 4 30 30 45 45 30 30 50 30 45 45 16 ; Métier 65 — donnee-vo
+- `TAV 15 l.7-19` **[PNJ·neuf]** Videur (Argent 1) : 4 40 30 30 35 30 35 30 30 30 35 12 ; Armure 1, Épée +7 — donnee-vo (sonde « videur|portier » : rien)
+- `TAV 15 l.21-33` **[PNJ·neuf]** Videur de qualité (Argent 2) : 4 50 30 40 40 35 40 30 30 30 35 15 ; Épée +8 — donnee-vo
+- `TAV 15 l.35-47` **[PNJ·neuf]** Videur excellent (Argent 4) : 4 55 30 45 45 45 45 30 30 30 35 15 ; Désarmement, Menaçant — donnee-vo
 
 #### 16 Boissons
 - `TAV 16 l.8-15` **[objet·republie]** Ale : 3 s la pinte, Résistance à l'alcool Accessible (+20) — variante:src/data/trappings.json#biere-pinte (même prix ; difficulté maison Intermédiaire)

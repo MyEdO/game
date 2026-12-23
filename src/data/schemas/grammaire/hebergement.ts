@@ -16,9 +16,9 @@ export const risqueDExpositionSchema = nommerChamps(
 );
 
 /** `CouchageDAuberge` — un couchage d'auberge : `prix` absolu, jamais multiplié par la qualité ; `risque` d'exposition à une
- *  maladie de qui le prend. LDB 66 l.12-16, l.28 ; ACE 04 l.247 */
+ *  maladie de qui le prend. LDB 66 l.12-16, l.28 ; ACE 04 l.247 ; TAV 18 l.29-31 */
 export const couchageDAubergeSchema = nommerChamps(z.strictObject({
-  id: enumNomme({ commune: 'Chambre commune', chambre: 'Chambre', grande: 'Grande chambre', repas: 'Repas' }),
+  id: enumNomme({ commune: 'Chambre commune', chambre: 'Chambre', grande: 'Grande chambre', belle: 'Belle chambre', repas: 'Repas' }),
   prix: moneyPartialSchema.optional(),
   risque: risqueDExpositionSchema.optional(),
   source: sourceRefSchema,

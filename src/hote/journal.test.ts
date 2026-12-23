@@ -1191,6 +1191,10 @@ describe('le journal rédige l’op, l’Effet, l’événement ou l’étape re
       [{ op: 'reduceDiseaseDays', ciblee: true, benie: true }, t('rest.noDiseaseToBless', { name: 'Cobaye', ciblee: t('rest.fragTargeted'), benie: t('rest.fragAlreadyBlessed') })],
     ],
     aideMedicale: [[{ op: 'aideMedicale' }, t('op.sansAideMedicaleAttendue', { name: 'Cobaye' })]],
+    nourrir: [
+      [{ op: 'nourrir', cause: 'journeeCouverte' }, 'Cobaye a déjà mangé à sa faim aujourd’hui.'],
+      [{ op: 'nourrir', cause: 'enCasDeSuite' }, 'Les en-cas ne suffisent plus à Cobaye : il lui faut un vrai repas.'],
+    ],
     heal: [[{ op: 'heal' }, t('op.sansSoinAApporter', { name: 'Cobaye' })]],
     preventInfection: [[{ op: 'preventInfection' }, t('op.sansCritiqueAPanser', { name: 'Cobaye' })]],
     suppressSymptom: [[{ op: 'suppressSymptom' }, t('op.sansInfectionATraiter', { name: 'Cobaye' })]],

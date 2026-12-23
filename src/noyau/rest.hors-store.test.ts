@@ -3,7 +3,7 @@ import { elanFixe } from '../engine/elan.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { capterLesEntrees, catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { applyEffects, nePeutPasDifferer } from './combatEffects';
-import { entreeDeGeste, type EntreeDuJournal } from '../engine/journal';
+import { type EntreeDuJournal } from '../engine/journal';
 import { sleepParty } from './restFlow';
 import type { CouvertDuJour } from './upkeep';
 import { coutDUnJour } from '../engine/trainDeVie';
@@ -27,6 +27,8 @@ import { blessuresDeBase, blessuresSurLeProfil, combattantDeTest } from '../engi
 import { FIN } from '../engine/journal.testkit';
 import { entreeDeFait, faitDePossession, faitDePrivation, faitsDe, objetPossede } from '../engine/faits';
 import { isDeepStrictEqual } from 'node:util';
+import { garanti } from '../lib/garanti';
+import { scenario as scenarioDeVoyage } from '../scenes/test-scenarios/voyage';
 import { catalogueDeTest, idDeFixtureSousCatalogue, livreDe, REGLES_DE_GUERISON, REGLES_DES_FLUX } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 
 let banc: Banc;
@@ -346,11 +348,20 @@ describe('la faim qu’un repas lève se dit par son fait (LDB 18 l.337-343)', (
   };
   const privations = (journal: readonly EntreeDuJournal[]) => journal.filter((e) => e.sorte === 'fait' && e.fait.genre === 'privation');
 
-  it('le repas du groupe : son geste, puis la faim levée du seul affamé', () => {
+  it('le repas du groupe : la faim levée du seul affamé', () => {
     banc.setState({ party: [affame(), repu()], battle: null });
     const journal = capterLesEntrees(banc);
-    nePeutPasDifferer(applyEffects(banc.getState, banc.setState, [{ type: 'mealParty' }]), 'rest.hors-store.test');
-    expect(journal).toEqual([entreeDeGeste(null, { verbe: 'prendreUnRepas' }), faimLevee('a')]);
+    nePeutPasDifferer(applyEffects(banc.getState, banc.setState, [{ type: 'ops', on: 'groupe', ops: [{ op: 'nourrir' }] }]), 'rest.hors-store.test');
+    expect(journal).toEqual([faimLevee('a')]);
+  });
+
+  it('le repas de la scène de voyage nourrit un ogre entier : deux portions, dont la seconde ne sert qu’à lui (ADE II 02 l.751)', () => {
+    const ogre = hero({ id: 'o', label: 'Ogre', traits: [{ id: 'ogre' }] });
+    banc.setState({ party: [ogre, repu()], battle: null });
+    const { scene } = scenarioDeVoyage.construire(idsDeTest, banc.getState().catalogue);
+    const repas = scene?.dialogues?.flatMap((d) => d.nodes).flatMap((n) => n.choices ?? []).find((c) => c.id === 'juste-repas');
+    nePeutPasDifferer(applyEffects(banc.getState, banc.setState, [garanti(repas?.flow?.kind === 'sequence' ? repas.flow.etapes[0] : undefined, 'juste-repas', 'effet du repas')].flatMap((f) => (f.kind === 'effet' ? [f.effet] : []))), 'rest.hors-store.test');
+    expect(banc.getState().party.map((h) => h.hunger?.coveredDay)).toEqual([true, true]);
   });
 
   it('la pitance d’une nuit au logis : la faim levée du seul affamé', () => {

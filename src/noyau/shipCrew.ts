@@ -85,7 +85,7 @@ import { estCompetenceDePropulsion } from '../engine/propulsion';
 import { choisirLaMunition } from '../engine/items';
 import type { CatalogueDeLaPartie, FabriqueDuNoyau, JeuDuNoyau } from './machinerieDuNoyau';
 import type { Scene } from './monde/scene';
-import { spawnEnemy } from './monde/spawn';
+import { pnjSansCase, spawnEnemy } from './monde/spawn';
 import { dechargerApresUsage, posteDeLaBataille } from './monde/shipPostes';
 import { freeTilesNear, inscrireEnBataille } from './summonFlow';
 import { provenanceDesNavires } from './planDeNavire';
@@ -940,7 +940,7 @@ export function engagerLesRecueillis(get: Get, set: SetFn, echu: (jusqua: number
  *  rôle, en camp `pnj`, sans case. MDG 14 l.305-380 */
 export function membreDuBord(poste: PosteDuBord, id: string, cat: Catalogue = catalogueDuProcessus()): Combatant {
   const role = garanti(entreeDe('crewRoles', poste.roleId, cat), poste.roleId, 'rôle d’équipage');
-  return { ...spawnEnemy({ ref: role.profil.id }, id, undefined, undefined, cat), kind: 'pnj', label: dataLabel(role.label) };
+  return pnjSansCase({ ref: role.profil.id }, id, role.label, cat);
 }
 
 /** Un membre de l'équipage au `poste` meurt : l'effectif perd une personne (`applyVesselCrewLoss`), et son registre une
