@@ -7,7 +7,8 @@
  */
 import { CADRES, ecran, menuDeGestes, place } from './ecran';
 import { cadre, esc, onglets, plaque, type DessinDIcone } from './kit';
-import { glose, nom, titre } from './textes';
+import { segments } from './saisies';
+import { glose, nom, rubrique, titre } from './textes';
 
 export interface DessinsDeLAtelier { icone: (id: string) => DessinDIcone }
 
@@ -16,8 +17,13 @@ export interface DessinsDeLAtelier { icone: (id: string) => DessinDIcone }
 export interface GesteDeLAtelier { a: string; k?: string; libelle: string; armee?: boolean; fermee?: boolean; titre?: string }
 /** Un onglet, son compte s'il en a un, `ouvert` pour un seul du rang. */
 export interface OngletDeLAtelier { id: string; nom: string; compte?: number; ouvert?: boolean }
-/** Un menu ⋮ : son nom et ses gestes. */
-export interface MenuDeLAtelier { nom: string; gestes: readonly GesteDeLAtelier[] }
+/** Un menu ⋮ : son nom et ses gestes ; `choix`, une valeur à régler sous eux, dont chaque clic joue le geste `a`, sa clé en
+ *  `data-k`. */
+export interface MenuDeLAtelier {
+  nom: string;
+  gestes: readonly GesteDeLAtelier[];
+  choix?: { nom: string; a: string; valeurs: readonly (readonly [string, string])[]; tenue: string };
+}
 
 /** Un corps, HTML déjà rendu par le kit ; `cle`, l'identité de ce qu'il montre : son défilement repart du haut quand elle change. */
 export interface CorpsDeLAtelier { cle: string; html: string }
@@ -62,7 +68,9 @@ export type ZoneDeLAtelier = ZonesDe<(typeof ATELIER)['cadres'][number]>;
 const geste = ({ a, k, libelle, armee, fermee, titre: bulle }: GesteDeLAtelier, icone?: DessinDIcone): string =>
   plaque(esc(libelle), `data-a="${esc(a)}"${k === undefined ? '' : ` data-k="${esc(k)}"`}`, { armee, fermee, titre: esc(bulle ?? ''), icone });
 const gestes = (liste: readonly GesteDeLAtelier[] = []): string => liste.map((g) => geste(g)).join('');
-const menu = (m?: MenuDeLAtelier): string => (m ? menuDeGestes(esc(m.nom), gestes(m.gestes)) : '');
+const choix = ({ nom: n, a, valeurs, tenue }: NonNullable<MenuDeLAtelier['choix']>): string =>
+  `${rubrique({ texte: esc(n) })}${segments(valeurs.map(([k, v]) => [k, esc(v)] as const), tenue, `data-a="${esc(a)}"`)}`;
+const menu = (m?: MenuDeLAtelier): string => (m ? menuDeGestes(esc(m.nom), gestes(m.gestes) + (m.choix ? choix(m.choix) : '')) : '');
 const rang = (liste: readonly OngletDeLAtelier[], joue: string): string =>
   onglets(liste.map(({ id, nom: n, compte }) => [esc(id), esc(n), compte]), esc(liste.find((o) => o.ouvert)?.id ?? ''), { geste: joue });
 

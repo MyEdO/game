@@ -52,6 +52,18 @@ describe('l’ouverture', () => {
   });
 });
 
+describe('le thème', () => {
+  it('clair d’office ; le choix s’applique aussitôt et revient au rechargement', () => {
+    const racine = pageSansPersonnage();
+    const pose = () => document.documentElement.dataset.themeDuKit;
+    expect(pose()).toBe('clair');
+    presser(racine, 'theme', 'bois');
+    expect(pose()).toBe('bois');
+    const relue = recharger();
+    expect([pose(), $(relue, '[data-a="theme"][aria-pressed="true"]')?.dataset.k]).toEqual(['bois', 'bois']);
+  });
+});
+
 describe('neuf, puis gardé', () => {
   it('un neuf se lit en tête de la liste, « pas encore gardé », revient au rechargement et cède la place au suivant', () => {
     let racine = pageSansPersonnage(ecrireLeDocument(tenus(1), []));
@@ -202,7 +214,7 @@ describe('chaque geste à sa seule place', () => {
       tete: zone('.barre-d-outils'), fichiers: zone('.fichiers'), liste: zone('.atelier-gauche .zone-corps'), fiche: zone('.zone-gestes'), options: zone('.options-de-la-fiche'),
     };
     expect(zones).toEqual({
-      tete: ['lieu', 'importerFichier', 'exporterTout', 'convertirFichier'],
+      tete: ['lieu', 'importerFichier', 'exporterTout', 'convertirFichier', 'theme'],
       fichiers: ['importer', 'convertir'],
       liste: ['auHasard', 'creer pnj', 'creer pj', 'partirDeRien', 'choisirPlusieurs', 'ouvrir', 'quelPnj'],
       fiche: ['liste', 'modifier', 'dansUneRencontre', 'imprimer', 'copierTexte', 'copierMarkdown', 'copierPourWord', 'troupe', 'supprimer'],

@@ -10,7 +10,7 @@ import { apparenceDuCombattant, combattantDeLEcran, dessinDuPaysage } from '../.
 import { motifsDesPlans } from '../../src/hote/elements';
 import { dessinDeLIcone } from '../../src/hote/icones';
 import { chargerLesPreferences } from '../../src/hote/preferences';
-import { stockageWeb } from '../../src/hote/stockageWeb';
+import { choixGarde, stockageWeb } from '../../src/hote/stockageWeb';
 import { tableDuLivre } from '../../src/hote/texteDuLivre';
 import { garanti } from '../../src/lib/garanti';
 import { ajusterLaScene } from '../kit/ecran';
@@ -18,6 +18,7 @@ import type { DessinsDeLHote } from '../kit/elements';
 import { defilerAuBesoin, defilerAuPied, montrerLesCochees, plierLesLignes } from '../kit/listes';
 import { portrait, poserLesTextures } from '../kit/kit';
 import { gloserAvec, installerLesSurvols } from '../kit/survols';
+import { poserLeTheme, THEMES_DU_KIT, type ThemeDuKit } from '../kit/themes';
 import { texteDuLivre } from './bulles';
 import { pionDeCarriere } from '../../src/hote/galerieDesPions';
 import { buste, DEGRADES_DES_FIGURINES, figurine } from './figures';
@@ -64,6 +65,20 @@ export const dessinsDeLaPage = (etat: () => Parameters<typeof combattantDeLEcran
 
 /** Le stockage d'une page : le stockage local du navigateur, où persistent ses préférences (#6000). */
 export const STOCKAGE_DE_LA_PAGE = stockageWeb('localStorage');
+
+/** Le thème du kit que le joueur a choisi, le même pour toutes les pages du site, `defaut` s'il n'a rien choisi : posé à la
+ *  page, et à chaque choix. */
+export function themeDeLaPage(defaut: ThemeDuKit) {
+  const theme = choixGarde('wfrp4.theme', Object.keys(THEMES_DU_KIT) as ThemeDuKit[], defaut);
+  poserLeTheme(theme.lire());
+  return {
+    lire: theme.lire,
+    choisir(t: ThemeDuKit): void {
+      theme.choisir(t);
+      poserLeTheme(t);
+    },
+  };
+}
 
 /** Le sens des abréviations du livre que l'interface affiche, en bulle au survol. */
 const GLOSSAIRE: Record<string, string> = {
