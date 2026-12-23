@@ -19,7 +19,7 @@ import { siteDuLieuSchema } from '../grammaire/sites';
 import { ligneeDeRegion, regionSchema, villeDe, villesParentesDe } from '../grammaire/region';
 import { reposDAubergeSchema } from '../grammaire/hebergement';
 import { offresDEtablissementSchema } from '../grammaire/offre';
-import { tirageDuGenerateurSchema } from '../grammaire/generateur';
+import { tirageDEtablissementSchema } from '../grammaire/generateur';
 import { compagnieDeDepartSchema, tenantDeFactionSchema } from '../grammaire/faction';
 import {
   LIEUX_DE_LA_CARTE,
@@ -145,7 +145,7 @@ export const placeServiceSchema = nommerChamps(affinerAvecCatalogues(z.strictObj
   bienDeHeros: z.literal(true).optional(),
   presences: refs('faction').optional(),
   offres: offresDEtablissementSchema.optional(),
-  tirage: tirageDuGenerateurSchema.optional(),
+  tirage: tirageDEtablissementSchema.optional(),
   /** Une prison notoire : la table des issues de l'évasion (`ActivityDef.evasion.table`) qui y remplace celle de l'Activité.
    *  DSLF 095 l.19-27 */
   evasion: ref('table', undefined, 'parValeur').optional(),

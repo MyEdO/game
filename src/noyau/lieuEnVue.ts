@@ -43,6 +43,10 @@ import { nomEnVue } from './visionDuGroupe';
 import { catalogueDu } from '../engine/catalogueDu';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import { montantAuSoldeDeLObjectif } from './combatEffects';
+import { carriereDeLEngagement, engagementDeLaPersonne } from './creation/engagement';
+import { gagesHebdo } from '../engine/gages';
+import { toBrass } from '../engine/money';
+import { statutTenu } from '../engine/social';
 import { referentDeScene } from './navireOps';
 import { walkFlow } from '../engine/flowCore';
 import { garanti } from '../lib/garanti';
@@ -55,12 +59,12 @@ import type { RaisonDuRefus } from '../engine/journal';
 import type { Flow } from '../data/schemas/defs-scenes/effets';
 
 /** Ce qu'une offre engage, lu sur l'effet de son Flow : l'objectif que pose `setObjective`, son récit (`desc`), la faction de son poseur
- *  désignée, son délai en jours (`afterDays`) et son montant au solde en sous (`montantAuSoldeDeLObjectif`).
- *  MyEdO/game#7024 */
-export interface EngagementDeLOffre { recit?: string; poseur?: Designe; delaiJours?: number; montantAuSolde?: number }
+ *  désignée, son délai en jours (`afterDays`) et son montant au solde en sous (`montantAuSoldeDeLObjectif`) ; les gages
+ *  hebdomadaires, en sous, de la personne qu'engage `engagerAGages`. MyEdO/game#7024 ; MyEdO/game#7489 */
+export interface EngagementDeLOffre { recit?: string; poseur?: Designe; delaiJours?: number; montantAuSolde?: number; gages?: number }
 
 /** Ce qu'on fait à un service : son nom, son verbe, pourquoi il ne se joue pas maintenant (`null` : il se joue), et ce
- *  qu'il engage le groupe à tenir quand c'est une offre qui pose un objectif. */
+ *  qu'il engage le groupe à tenir quand c'est une offre qui pose un objectif ou engage à gages. */
 export interface GesteDuService { id: string; libelle: string; geste: GesteDuNoyau; refus: RaisonDuRefus | null; engage?: EngagementDeLOffre }
 
 /** La rangée tirée d'une étape que le générateur d'un établissement montre (`vues`) : l'étape, son libellé, celui de la
@@ -124,8 +128,8 @@ export function accueilDeLArrivee(s: Jeu & Partial<CatalogueDeLaPartie>, r: Reci
   };
 }
 
-/** Ce qu'engage le Flow `flow` d'une offre prise par le groupe : le premier objectif (`setObjective`) qu'il pose ;
- *  `undefined` : il n'en pose aucun. Le montant se lit comme le lit l'Effet pris
+/** Ce qu'engage le Flow `flow` d'une offre prise par le groupe : le premier objectif (`setObjective`) qu'il pose, ou les
+ *  gages de la première personne qu'il engage (`engagerAGages`), ceux de son avance ; `undefined` : ni l'un ni l'autre. Le montant se lit comme le lit l'Effet pris
  *  sans preneur (`conclureLaPrise`), sur le référent de la scène : sans personne pour le lire, l'offre le tait. PUR.
  *  MyEdO/game#7024 */
 function engagementDuFlow(s: Jeu & Partial<CatalogueDeLaPartie>, flow: Flow): EngagementDeLOffre | undefined {
@@ -133,6 +137,10 @@ function engagementDuFlow(s: Jeu & Partial<CatalogueDeLaPartie>, flow: Flow): En
   walkFlow(flow, (n) => {
     if (engage || n.kind !== 'effet') return;
     const e = n.effet;
+    if (e.type === 'engagerAGages') {
+      const cat = catalogueDu(s);
+      engage = { gages: toBrass(gagesHebdo(statutTenu(carriereDeLEngagement(engagementDeLaPersonne(e.personne, cat), cat), cat), cat)) };
+    }
     if (e.type === 'setObjective') {
       const montantAuSolde = referentDeScene(s) && montantAuSoldeDeLObjectif(s, e, undefined);
       engage = {

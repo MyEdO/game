@@ -3,6 +3,7 @@
  * désigné par son id ou une fiche de créature de la donnée), le héros que le noyau en bâtit, son verdict, lu par le geste
  * ET par l'écran, et ce que l'engagement d'un brouillon écrit au roster. La procédure sur le roster d'un hôte : `engagerLeHeros` (`hote/roster.ts`).
  */
+import type { z } from 'zod';
 import { fabriqueLocale, type FabriqueDId, type FabriqueDuRoster } from '../../engine/fabriqueDId';
 import { GENRE_DU_HEROS, idDuPretire, type IdDeHerosDuRoster } from '../../lib/idDeHerosDuRoster';
 import { catalogueDu } from '../../engine/catalogueDu';
@@ -38,8 +39,13 @@ import { carriereActuelle, refusDuParcours } from '../../engine/pnjDeCarriere';
 import type { PorteurDeFiche } from '../../engine/statblock';
 import { porteurDuProfil } from '../../engine/trappingChoices';
 import { spawnEnemy } from '../monde/spawn';
+import { individuDeRace } from '../monde/sceneNpc';
+import { generateName } from '../../engine/names';
 import { armuresRapides, recomputeLoadout, type DotationResolue } from '../../engine/items';
 import type { RefDesignee } from '../../data/schemas/grammaire/ref';
+import type { executantSchema } from '../../data/schemas/grammaire/mecanique';
+import type { Sexe } from '../../data/schemas/grammaire/valeurs';
+import { dataLabel } from '../../data/schemas/dataLabel';
 import { careerLabelFor as carriereDansLeCatalogue } from '../../data/schemas/catalogue/libelles';
 import { coeurDeLaPartie, collectionDuCatalogue, entreeDe, regleOffertePour, type Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
@@ -83,8 +89,27 @@ interface EngagementDuBrouillon {
 }
 
 /** Une fiche de créature de la donnée, portée à un parcours de carrière s'il en a un : les champs de la branche `ref` de
- *  `PorteurDeFiche`. MyEdO/game#5958 */
-export type FicheDeCreature = Pick<Extract<PorteurDeFiche, { ref: string }>, 'ref' | 'parcours'>;
+ *  `PorteurDeFiche`, et le nom et le sexe de la personne qu'elle est, absents : ceux de la créature. MyEdO/game#5958 ;
+ *  MyEdO/game#7489 */
+export interface FicheDeCreature extends Pick<Extract<PorteurDeFiche, { ref: string }>, 'ref' | 'parcours'> { nom?: string; sexe?: Sexe }
+
+/** La personne qu'une offre propose d'engager : son profil, sa carrière et le Niveau qu'elle y a atteint. */
+export type PersonneAEngager = z.output<typeof executantSchema>;
+
+/** L'engagement de la personne `p`, à sa carrière sous l'édition de `cat` (`carriereSousLEdition`), à défaut la sienne, que
+ *  refuse `refusDeLaFiche`. PUR. LDB 75 l.5-7 ; CRB 101 l.13 ; MyEdO/game#7489 */
+export const engagementDeLaPersonne = (p: PersonneAEngager, cat: Catalogue): { fiche: HorsDesignation<FicheDeCreature> } =>
+  ({ fiche: { ref: p.profil.id, parcours: { carrieres: { [carriereSousLEdition(p.carriere.id, cat) ?? p.carriere.id]: p.niveau } } } });
+
+/** L'engagement de la personne `p` (`engagementDeLaPersonne`) sous le sexe de l'individu de race qu'est son profil
+ *  (`individuDeRace`) et un nom que `rng` tire à la banque de sa race (`generateName`). MyEdO/game#7489 */
+export function engagementNomme(p: PersonneAEngager, rng: RNG, cat: Catalogue): HerosEngage {
+  const { fiche } = engagementDeLaPersonne(p, cat);
+  const individu = individuDeRace({ kind: 'personnage', creature: p.profil }, cat);
+  if (!individu) return { fiche };
+  const nom = generateName(individu.race, individu.sexe, rng, cat);
+  return { fiche: { ...fiche, sexe: individu.sexe, ...(nom === null ? {} : { nom }) } };
+}
 
 /** Ce qu'un siège engage au groupe : un brouillon de création, un pré-tiré par son id, ou une fiche de créature de la
  *  donnée (`fiche`), que le geste bâtit comme le brouillon. Le noyau en bâtit le héros (`herosDeLEngagement`).
@@ -144,8 +169,8 @@ function verdictDeLaForme(s: Pick<Jeu, 'battle' | 'net' | 'party' | 'compagnies'
 
 /** Le héros que le noyau bâtit de `h`, que `verdictDEngagement` admet : le pré-tiré de la donnée (`pretire`), augmenté de
  *  ses possessions imprimées à quantité aux dés, tirées à `rng` (`possessionsTireesDuPretire`), ses armures fondues
- *  (`armuresRapides`), le combattant de la fiche (`spawnEnemy`) sous l'édition de son engagement
- *  (`editionDeLEngagement`), ou le héros du brouillon (`herosDuBrouillon`). #4208 ; MyEdO/game#5303 ; MyEdO/game#5601 ;
+ *  (`armuresRapides`), le combattant de la fiche (`spawnEnemy`), membre du groupe sous son nom et son sexe, à l'édition de
+ *  son engagement (`editionDeLEngagement`), ou le héros du brouillon (`herosDuBrouillon`). #4208 ; MyEdO/game#5303 ; MyEdO/game#5601 ;
  *  MyEdO/game#5958 ; #7129 */
 export function herosDeLEngagement(h: HerosEngage, idNeuf: FabriqueDId, rng: RNG, cat: Catalogue = catalogueDuProcessus()): Combatant {
   if ('pretire' in h) {
@@ -156,7 +181,11 @@ export function herosDeLEngagement(h: HerosEngage, idNeuf: FabriqueDId, rng: RNG
   }
   if ('fiche' in h) {
     const edition = editionDeLEngagement(h, cat);
-    return { ...spawnEnemy(h.fiche, idNeuf(GENRE_DU_HEROS), undefined, undefined, cat), ...(edition === '5e' ? { progression: edition } : {}) };
+    const { nom, sexe, ...porteur } = h.fiche;
+    return {
+      ...spawnEnemy(porteur, idNeuf(GENRE_DU_HEROS), undefined, sexe && { appearance: { sex: sexe } }, cat), kind: 'heros',
+      ...(nom === undefined ? {} : { label: dataLabel(nom) }), ...(edition === '5e' ? { progression: edition } : {}),
+    };
   }
   return herosDuBrouillon(h, idNeuf, cat);
 }

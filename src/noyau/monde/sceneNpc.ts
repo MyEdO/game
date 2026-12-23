@@ -65,7 +65,7 @@ export function ficheNommee(ent: SceneEntity, presetDe: ResolveurDePreset, cat: 
  *  sous un statbloc comme sans (#5766), qui n'est pas un individu nommé (`isNamed`) ou d'une fiche de héros (#5704), et dont l'espèce, celle de
  *  l'auteur sinon celle de la fiche, est d'une race du catalogue ; son sexe (`sexeDuPorteur`, sinon `M`, #3253). Son nom d'auteur
  *  (`label`) n'y change rien : il ne prime que sur le nom tiré (`nomDEntite`), jamais sur les détails tirés (`fiche`, MyEdO/game#5746). */
-function individuDeRace(ent: SceneEntity, cat: Catalogue): { race: string; sexe: Sexe } | undefined {
+export function individuDeRace(ent: Pick<SceneEntity, 'kind' | 'creature' | 'heros' | 'appearance'>, cat: Catalogue): { race: string; sexe: Sexe } | undefined {
   if (ent.kind !== 'personnage') return undefined;
   const creature = ent.creature && entreeDe('creatures', ent.creature.id, cat);
   if (!ent.heros && (!creature || isNamed(creature))) return undefined;

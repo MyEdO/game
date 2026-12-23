@@ -16,6 +16,10 @@ import { deDeLaTableTiree } from '../engine/tables';
 import { carriereSousLEdition, tableDeCarrieres } from '../data/schemas/catalogue/carrieresAleatoires';
 import { CLES_DU_CORPS, PROFILS_D_AUTEUR, refusDeLEntite, type FauteDEntite } from '../data/schemas/defs-scenes/scene';
 import type { TirageDuGenerateur } from '../data/schemas/grammaire/generateur';
+import type { OffreDEtablissement } from '../data/schemas/grammaire/offre';
+import { walkFlow } from '../engine/flowCore';
+import { memeJsonCanonique } from '../lib/jsonCanonique.mjs';
+import type { PersonneAEngager } from './creation/engagement';
 
 type Generateur = EntreeDuDataset<'generateurs'>;
 type Etape = Generateur['etapes'][number];
@@ -69,11 +73,13 @@ export function tirer(gen: Generateur, rng: RNG, cat: Catalogue, des: Des = {}):
   return { des: tires, rangees };
 }
 
+/** Les dés `des` sans ceux des étapes `etapes`, qui se rejettent. */
+export const desGardes = (des: Des, etapes: readonly string[]): Des =>
+  Object.fromEntries(Object.entries(des).filter(([id]) => !etapes.includes(id)));
+
 /** Le tirage `des` de `gen` où la seule étape `etape` rejette son dé ; les autres gardent le leur, relu. */
-export function relancer(gen: Generateur, des: Des, etape: string, rng: RNG, cat: Catalogue): ReturnType<typeof tirer> {
-  const { [etape]: _, ...gardes } = des;
-  return tirer(gen, rng, cat, gardes);
-}
+export const relancer = (gen: Generateur, des: Des, etape: string, rng: RNG, cat: Catalogue): ReturnType<typeof tirer> =>
+  tirer(gen, rng, cat, desGardes(des, [etape]));
 
 /** Les étapes de `gen` que les dés `des` font tirer sans porter leur dé, dans l'ordre ; seule la première est sûre, les
  *  suivantes pouvant dépendre de sa rangée. */
@@ -134,8 +140,9 @@ export function avecLePnj(ent: SceneEntity, gen: GenerateurDePnj, tirage: Tirage
 }
 
 /** L'établissement `service` devenu celui que `tirage` tire de `gen` sous `cat`, ou ses fautes : son nom, son repos et ses
- *  offres, composés dans l'ordre des apports de la sortie. Ce que l'auteur a écrit d'autre reste. MyEdO/game#7489 */
-export function etablissementTire(service: PlaceService, gen: GenerateurDEtablissement, tirage: TirageDuGenerateur, cat: Catalogue): { service: PlaceService } | { fautes: FauteDEntite[] } {
+ *  offres, composés dans l'ordre des apports de la sortie, hors ceux des étapes parties. Ce que l'auteur a écrit d'autre
+ *  reste. MyEdO/game#7489 */
+export function etablissementTire(service: PlaceService, gen: GenerateurDEtablissement, tirage: NonNullable<PlaceService['tirage']>, cat: Catalogue): { service: PlaceService } | { fautes: FauteDEntite[] } {
   const { sorte, nom, offres: repertoire, apports } = gen.sortie;
   if (service.kind.id !== sorte.id) return { fautes: [{ chemin: ['kind'], message: `« ${gen.label} » tire un établissement de la sorte « ${sorte.id} », pas « ${service.kind.id} »` }] };
   const lu = relire(gen, tirage, cat);
@@ -146,7 +153,7 @@ export function etablissementTire(service: PlaceService, gen: GenerateurDEtablis
   let rest: ReposDAuberge | undefined;
   for (const { etape, parRangee } of apports) {
     const apport = parRangee[rangees[etape.id]];
-    if (!apport) continue;
+    if (!apport || tirage.parties?.includes(etape.id)) continue;
     const echangees = posees.flatMap((id) => {
       const vers = apport.remplace?.[id];
       return vers === undefined ? [id] : vers === null ? [] : [vers];
@@ -169,7 +176,29 @@ export function etablissementTire(service: PlaceService, gen: GenerateurDEtablis
       label: garanti(enseigne, rangees[nom.id], 'rangée du nom').label,
       ...(rest ? { rest } : {}),
       ...(offres.length ? { offres } : {}),
-      tirage: { generateur: tirage.generateur, des },
+      tirage: { generateur: tirage.generateur, des, ...(tirage.parties ? { parties: tirage.parties } : {}) },
     },
   };
+}
+
+/** L'offre `offre` engage-t-elle la personne `personne` (Effet `engagerAGages`) ? */
+const engageLaPersonne = (offre: Pick<OffreDEtablissement, 'flow'>, personne: PersonneAEngager): boolean =>
+  !walkFlow(offre.flow, (n) => (n.kind === 'effet' && n.effet.type === 'engagerAGages' && memeJsonCanonique(n.effet.personne, personne) ? 'stop' : undefined));
+
+/** L'établissement `service` au départ de la personne `personne` : la première étape de son tirage qui pose une offre de
+ *  l'engager est partie, et il se recompose (`etablissementTire`) ; sans une telle étape, ses offres sans celles de
+ *  l'engager. PUR. MyEdO/game#7489 */
+export function avecLeDepart(service: PlaceService, personne: PersonneAEngager, cat: Catalogue): PlaceService {
+  const { tirage } = service;
+  const gen = tirage && entreeDe('generateurs', tirage.generateur.id, cat);
+  if (gen?.sortie.genre === 'etablissement') {
+    const { rangees } = tirer(gen, makeRNG(0), cat, tirage!.des);
+    const { apports, offres } = gen.sortie;
+    const engageantes = new Set(offres.filter((o) => engageLaPersonne(o, personne)).map((o) => o.id));
+    const parties = tirage!.parties ?? [];
+    const partie = apports.find(({ etape, parRangee }) => !parties.includes(etape.id) && parRangee[rangees[etape.id]]?.offres?.some((id) => engageantes.has(id)));
+    const recompose = partie && etablissementTire(service, { ...gen, sortie: gen.sortie }, { ...tirage!, parties: [...parties, partie.etape.id] }, cat);
+    if (recompose && 'service' in recompose) return recompose.service;
+  }
+  return service.offres ? { ...service, offres: service.offres.filter((o) => !engageLaPersonne(o, personne)) } : service;
 }
