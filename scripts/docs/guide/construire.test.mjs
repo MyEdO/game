@@ -5,7 +5,7 @@ import { chapitresDe, pageDuGuide, passagesDe } from './construire.mjs'
 import { familiesDuCatalogue } from './catalogue.mjs'
 import { blocsDeRegle, pourHumain, sectionsDe, sectionsDeLAtlas } from './fiches.mjs'
 import { jetDe } from './html.mjs'
-import { blocsDuSujet, FICHIER, presentationDe, sujetsDeRegles } from './regles.mjs'
+import { blocsDuSujet, FICHIER, sujetsDeRegles } from './regles.mjs'
 import { convertiEn5e, enFrancais, motsAnglais } from './traduction.mjs'
 
 test("un bloc de l'agent ne passe pas, une citation annoncée passe", () => {
@@ -86,13 +86,6 @@ test("un sujet reprend les blocs d'un autre ; un fichier absent arrête la const
   const commun = unBloc({ effet: 'B', refs: ['LDB 14 l.180'] }).x
   assert.equal(blocsDuSujet({ x: { blocs: [{ de: 'commun' }] }, commun }, 'x', telle)[0].t, 'Bloc')
   assert.throws(() => blocsDuSujet({ x: { blocs: [{ de: 'commun' }] } }, 'x', telle), /commun\.json n'existe pas/)
-})
-
-test("la présentation joue l'exemple de chaque édition", () => {
-  const { h } = presentationDe({ idee: 'I', joueurs: 'J', mj: 'M', commencer: ['C'], exemple: { '4e': ['+10'], '5e': ['+1 DR'] } }, telle)
-  assert.match(h[4], /\+10/)
-  assert.match(h[5], /\+1 DR/)
-  assert.doesNotMatch(h[4], /Prends-le si/)
 })
 
 test('une cellule de jet donne sa fourchette, une cellule de texte aucune', () => {

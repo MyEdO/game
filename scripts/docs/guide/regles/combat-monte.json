@@ -1,37 +1,4 @@
 {
-  "presentation": {
-    "idee": "Se battre depuis une selle, ou contre un cavalier : on va plus vite, on frappe de plus haut, mais la monture peut paniquer ou vous jeter à terre.",
-    "pour": [
-      "Des personnages ou leurs ennemis se battent souvent à cheval : routes, batailles, chevaliers, patrouilles.",
-      "La chute, la monture qui panique et la charge dans la foule t'intéressent : c'est ce qu'ajoute *Aux Armes !*."
-    ],
-    "contre": [
-      "Vos combats se passent en ville, en sous-sol ou sur un bateau.",
-      "Un combat à cheval de temps en temps : garde le livre de base et décoche le supplément."
-    ],
-    "joueurs": "Tu gagnes la vitesse et la Force de ta monture. Tu perds en esquive, et tu as une bête à tenir : il te faut la Compétence Chevaucher, et une monture dressée pour la guerre.",
-    "mj": "Chaque monture est une créature de plus, avec son profil, sa Peur et ses propres coups. Garde sa fiche ouverte, et demande toujours si l'attaque vise le cavalier ou la bête.",
-    "commencer": [
-      "Ouvre la fiche de chaque monture, dans « Créatures et PNJ ».",
-      "Regarde si elle est Dressée (Guerre) et si elle est Nerveuse : presque tout en dépend.",
-      "Joue le premier Round avec « Tu es en selle » pour le cavalier et « Contre un cavalier » pour les autres.",
-      "N'ouvre « Tomber de selle » que quand quelqu'un est Sonné, Surpris ou À Terre."
-    ],
-    "exemple": {
-      "4e": [
-        "Elsa, à cheval, charge un bandit à pied. Corps à corps 45, **+20** car il est plus petit que son cheval. Il lui faut 65 ou moins, avant les autres bonus.",
-        "Elle touche. Elle compte les Dégâts avec la Force de son cheval, 45, donc un Bonus de 4, et son arme est *Dévastatrice* car le cheval est plus grand que lui.",
-        "Le bandit riposte et vise Elsa : **−10**, car il est plus petit que le cheval. Il pourrait viser le cheval sans ce malus.",
-        "Si Elsa tente d'esquiver, elle est à **−20**. Elle préfère parer."
-      ],
-      "5e": [
-        "Elsa, à cheval, charge un bandit à pied avec une lance de cavalerie. Il est plus petit que son cheval : elle a l'**Avantage**, et peut inverser ses dés si c'est mieux.",
-        "Elle touche. Elle compte les Dégâts avec le Bonus de Force de son cheval, 4.",
-        "Le bandit riposte et vise Elsa : **Désavantage**, car il est plus petit que le cheval. Il pourrait viser le cheval sans ce malus.",
-        "Si Elsa tente d'esquiver, elle a aussi un **Désavantage**. Elle préfère parer."
-      ]
-    }
-  },
   "blocs": [
     {
       "titre": "Se déplacer",
@@ -93,8 +60,8 @@
       "titre": "Te défendre contre sa monture",
       "facon": "Contre un cavalier",
       "regles": [
-        { "quand": "Elle est plus grande que toi", "effet": "Au Corps à corps, tu te défends à −2 DR par catégorie de Taille d'écart. Mieux vaut Esquiver.", "refs": ["LDB 85 l.370"] },
-        { "quand": "Elle est plus grande que toi", "effet": "Au Corps à corps, tu te défends à −2 DR. Mieux vaut Esquiver.", "refs": ["CRB 115 l.230"] },
+        { "quand": "Elle est plus grande que toi", "effet": "Au Corps à corps, tu te défends à −2 DR par catégorie de Taille d'écart. L'Esquive n'a pas ce malus.", "refs": ["LDB 85 l.370"] },
+        { "quand": "Elle est plus grande que toi", "effet": "Au Corps à corps, tu te défends à −2 DR. L'Esquive n'a pas ce malus.", "refs": ["CRB 115 l.230"] },
         { "quand": "Elle est agressive", "effet": "Elle te fait Peur si elle est plus grande que toi d'une catégorie, Terreur à partir de deux.", "refs": ["LDB 85 l.385"] },
         { "quand": "Elle est agressive", "effet": "Elle te fait Peur si elle est plus grande que toi.", "refs": ["CRB 115 l.234", "CRB 036 l.246"] }
       ]

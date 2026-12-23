@@ -38,19 +38,7 @@ const BLOC = z.union([
   /** Les blocs d'un autre fichier, quand ses règles valent aussi pour ce sujet. */
   z.strictObject({ de: TEXTE }),
 ])
-const POINTS = z.array(TEXTE).min(1)
-/** Le système raconté à qui le découvre : à quoi il sert, à quelle table il va, ce qu'il demande, un exemple joué. */
-const PRESENTATION = z.strictObject({
-  idee: TEXTE,
-  /** À quelle table il va ou non, pour un système dont on peut se passer. */
-  pour: POINTS.optional(),
-  contre: POINTS.optional(),
-  joueurs: TEXTE,
-  mj: TEXTE,
-  commencer: POINTS,
-  exemple: z.union([POINTS, z.strictObject({ '4e': POINTS, '5e': POINTS })]),
-})
-export const FICHIER = z.strictObject({ presentation: PRESENTATION.optional(), blocs: z.array(BLOC).min(1) })
+export const FICHIER = z.strictObject({ blocs: z.array(BLOC).min(1) })
 
 const coeurDe = (sigle) => livreDuSigle(sigle)?.coeur ?? null
 
@@ -115,23 +103,6 @@ const blocsDeFichier = (sujets, nom, phrase) => {
     t: bloc.titre, ...(bloc.facon && { f: bloc.facon }), ...(bloc.etapes && { e: 1 }),
     r: bloc.regles.map((r, i) => regleDePage(r, `${nom} › ${bloc.titre} › ${i + 1}`, phrase)),
   }]))
-}
-
-/** @param {string[]} points @param {Phrase} phrase */
-const pointsHtml = (points, phrase, numerotes = false) => points.map((p, i) => `<div class="li"${numerotes ? ` data-n="${i + 1}"` : ''}>${phrase(p)}</div>`).join('')
-
-/** La présentation d'un système pour la page : son idée, puis son html par édition. PURE. @param {z.infer<typeof PRESENTATION>} p @param {Phrase} phrase */
-export function presentationDe(p, phrase) {
-  const { exemple } = p
-  const html = (edition) => [
-    `<p>${phrase(p.idee)}</p>`,
-    p.pour ? `<h4>Prends-le si</h4>${pointsHtml(p.pour, phrase)}` : '',
-    p.contre ? `<h4>Laisse-le si</h4>${pointsHtml(p.contre, phrase)}` : '',
-    `<h4>Côté joueurs</h4><p>${phrase(p.joueurs)}</p><h4>Côté MJ</h4><p>${phrase(p.mj)}</p>`,
-    `<h4>Pour commencer</h4>${pointsHtml(p.commencer, phrase, true)}`,
-    `<h4>Un exemple</h4>${pointsHtml(Array.isArray(exemple) ? exemple : exemple[edition], phrase, true)}`,
-  ].join('')
-  return { idee: phrase(p.idee), h: Object.fromEntries(EDITIONS.map((e) => [Number.parseInt(e, 10), html(e)])) }
 }
 
 /** Les blocs d'un sujet pour la page. PURE. @param {Record<string, z.infer<typeof FICHIER>>} sujets @param {string} nom @param {Phrase} phrase */

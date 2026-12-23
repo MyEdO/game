@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<title>Règles de Warhammer</title>
+<title>Guide des règles de Warhammer</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <style>
 :root{color-scheme:light dark;
@@ -36,7 +36,6 @@ summary{cursor:pointer;list-style:none}summary::-webkit-details-marker{display:n
 .sujet{color:inherit;text-decoration:none;display:flex;justify-content:space-between;align-items:center;width:100%;min-height:46px;text-align:left;background:var(--card);border:1px solid var(--line);border-bottom:0;padding:6px 14px;gap:12px;font-size:17px;line-height:1.2}
 .sujet:first-of-type{border-radius:10px 10px 0 0}.sujet:last-of-type{border-radius:0 0 10px 10px;border-bottom:1px solid var(--line)}.sujet:only-of-type{border-radius:10px}
 .sujet span{font-size:14px;color:var(--soft);flex:none}
-.idee{display:block}.sujet.idee span{display:block;margin-top:2px;font-size:15px;line-height:1.3}.sujet.idee{padding:10px 14px}
 .retour{min-height:44px;border:0;background:none;color:var(--acc);font-weight:700;padding:0;font-size:17px;margin:4px 0}
 .bloc{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin-top:10px;overflow-wrap:anywhere}
 .li{margin:6px 0;padding-left:18px;position:relative}
@@ -157,16 +156,6 @@ function blocHtml({ t, f, e, r }, ouvert, duSysteme) {
     r.map((x) => (x.v ? (x === premier ? casHtml : '') : `<div class="geste">${x.h[etat.edition]}${marque(x)}</div>`)).join('')}<p class="pages">${pagesDe(r)}</p></details>`
 }
 
-/** À quoi sert un système et quels livres il demande, pour qui ne le connaît pas. */
-function decouverteHtml([, , blocs, { h }], ouvert) {
-  const regles = blocs.flatMap(({ r }) => r).filter((r) => r.h[etat.edition])
-  const supplements = [...new Set(regles.flatMap((r) => r.l ?? []))].map((l) => noms[l]).join(', ')
-  const deBase = blocs[0].r.some((r) => !r.l)
-  const converti = supplements && etat.edition === 5 ? ' Le guide convertit ce supplément en 5e.' : ''
-  const livres = !supplements ? 'Le livre de base suffit.' : !deBase ? `Livre à avoir : ${supplements}.` : `Le livre de base suffit pour l’essentiel. ${supplements} ajoute des règles, que tu peux décocher.`
-  return `<details class="bloc pli fiche"${ouvert ? ' open' : ''}><summary><h3>Le découvrir</h3></summary>${h[etat.edition]}<p class="note">${livres}${converti} Cette présentation est l’avis du guide ; les règles, avec leur page, sont en dessous.</p></details>`
-}
-
 const boutonsDEdition = () => [4, 5].map((e) => `<button class="livre" data-edition="${e}" aria-pressed="${etat.edition === e}">${e}e</button>`).join('')
 const tete = (titre) => `<button class="retour" data-retour>← Retour</button><h1>${titre}</h1><div class="livres">${boutonsDEdition()}</div>`
 
@@ -205,7 +194,7 @@ function afficherSujet({ sujet }, ouvrir) {
   const vus = new Set()
   const premiere = ({ f = '' }) => !vus.has(f) && vus.add(f)
   const ouvert = (b) => (ouvrir ? slug(b.t) === ouvrir : premiere(b) && (b.f || !facons.length))
-  page.innerHTML = `${tete(sujet[0])}${boutons(deTable)}${sujet[3] ? decouverteHtml(sujet, ouvrir === 'decouvrir') : ''}${facons.length ? `<div class="facons">${facons.map((f) => `<button data-choix="${f}">${f}</button>`).join('')}</div>` : ''}
+  page.innerHTML = `${tete(sujet[0])}${boutons(deTable)}${facons.length ? `<div class="facons">${facons.map((f) => `<button data-choix="${f}">${f}</button>`).join('')}</div>` : ''}
     ${cartes.length ? `${cartes.map((b) => blocHtml(b, ouvert(b), duSysteme)).join('')}${sections.length ? `<details class="tout"><summary>Toutes les règles, en détail</summary>${boutons(deDetail)}${detail}</details>` : ''}` : `${boutons(deDetail)}${detail}`}`
   const facon = cartes.find((b) => slug(b.t) === ouvrir)?.f ?? etat.facon
   if (facons.length) choisirLaFacon(facons.includes(facon) ? facon : facons[0])
@@ -295,7 +284,7 @@ function mesLivres() {
 }
 
 function afficherLAccueil() {
-  page.innerHTML = `<h1>Règles de Warhammer</h1><div class="livres">${boutonsDEdition()}</div>
+  page.innerHTML = `<h1>Guide des règles de Warhammer</h1><div class="livres">${boutonsDEdition()}</div>
     <input id="recherche" type="search" placeholder="Chercher : dragon, sonné, charge" aria-label="Chercher une règle ou un nom" value="${attribut(etat.recherche)}">
     <div id="sujets"></div>`
   filtrer = () => {
@@ -312,8 +301,7 @@ function afficherLAccueil() {
       const enPlus = (ou?.listes ?? []).map((t) => ligne(`liste-${slug(t)}`, t, listes.find((l) => l.titre === t).fiches.filter(enVigueur).length))
       return lisibles.length ? pliable(titre, lisibles.length + enPlus.length, [...lisibles.map(([cle, { sujet }]) => ligne(cle, sujet[0])), ...enPlus].join('')) : ''
     }).join('')
-    const decouvrir = [...sujets].filter(([, { sujet }]) => sujet[3]).map(([cle, { sujet }]) => `<a class="sujet idee" href="#${cle}~decouvrir">${sujet[0]}<span>${sujet[3].idee}</span></a>`)
-    cible.innerHTML = `<h2>Avant de jouer</h2>${pliable('Découvrir un système', decouvrir.length, decouvrir.join(''))}${parChapitre('Avant de jouer')}${mesLivres()}
+    cible.innerHTML = `<h2>Avant de jouer</h2>${parChapitre('Avant de jouer')}${mesLivres()}
       <h2>Pendant la partie</h2>${parChapitre('Pendant la partie')}${parFamille.join('')}
       <h2>Entre deux aventures</h2>${parChapitre('Entre deux aventures')}
       <h2>Le reste des règles</h2>${parChapitre()}

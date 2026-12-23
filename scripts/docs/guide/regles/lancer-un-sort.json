@@ -1,27 +1,4 @@
 {
-  "presentation": {
-    "idee": "Un sort part si ton jet atteint son Niveau d'Incantation (NI). Les plus puissants demandent de rassembler la magie avant, et la magie se retourne parfois contre toi.",
-    "joueurs": "Deux Compétences comptent : Langue (Magick) pour lancer, Focalisation pour rassembler la magie. Un sort facile part tout de suite, un grand sort prend plusieurs Rounds.",
-    "mj": "Garde les tables d'Incantations Imparfaites sous la main, dans « Tirer sur une table ». Blesser ou gêner un sorcier qui focalise peut lui faire tout perdre : tes ennemis le savent.",
-    "commencer": [
-      "Notez Langue (Magick), Focalisation et le Bonus de Force Mentale.",
-      "Ouvrez la fiche de chaque sort connu, et regardez son NI.",
-      "NI bas : lancez directement. NI haut : focalisez d'abord.",
-      "Surveillez les doubles : c'est là que la magie dérape."
-    ],
-    "exemple": {
-      "4e": [
-        "Isolde a Langue (Magick) 48. Son sort a un NI de **4**. Elle lance **21** : 4 − 2 = +2 DR. Ce n'est pas assez, rien ne se passe.",
-        "Au Round suivant, elle focalise. Focalisation 45, elle lance **05** : 4 − 0 = **+4 DR**. Le NI est atteint, il tombe à 0.",
-        "Au Round d'après, elle lance **36** : 4 − 3 = +1 DR. C'est au moins 0, le sort part."
-      ],
-      "5e": [
-        "Isolde a Langue (Magick) 48. Son sort a un NI de **4**. Elle lance **21** : 4 − 2 = +2 DR. Ce n'est pas assez, rien ne se passe.",
-        "Au Round suivant, elle focalise. Focalisation 45, elle lance **05** : 4 − 0 = **+4 DR**, qu'elle met de côté.",
-        "Au Round d'après, elle lance **36** : 4 − 3 = +1, plus les 4 mis de côté, **+5 DR**. Le sort part, et le DR en trop paie une Surincantation, par exemple une cible de plus."
-      ]
-    }
-  },
   "blocs": [
     {
       "titre": "Lancer",

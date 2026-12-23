@@ -11,7 +11,7 @@ import { familiesDuCatalogue } from './catalogue.mjs'
 import { compendiumParEdition } from './compendium.mjs'
 import { phrase, tableHtml } from './html.mjs'
 import { convertiEn5e, enFrancais, majuscule, titreEnFrancais } from './traduction.mjs'
-import { blocsDuSujet, presentationDe, sujetsDeRegles } from './regles.mjs'
+import { blocsDuSujet, sujetsDeRegles } from './regles.mjs'
 import CATALOGUE from './catalogue.json' with { type: 'json' }
 import VF from './vf.json' with { type: 'json' }
 import SOMMAIRE from './sommaire.json' with { type: 'json' }
@@ -80,7 +80,7 @@ export function chapitresDe(sections, sommaire, regles = {}) {
     if (!section) throw new Error(`sommaire.json : « ${sujet.titre} » cite une section absente de l'Atlas, ${id}`)
     pris.add(id)
     return sectionDePage(section, nom)
-  }), ...(sujet.regles ? [blocsDuSujet(regles, sujet.regles, phrase), ...(regles[sujet.regles].presentation ? [presentationDe(regles[sujet.regles].presentation, phrase)] : [])] : [])]), { moment, listes }])
+  }), ...(sujet.regles ? [blocsDuSujet(regles, sujet.regles, phrase)] : [])]), { moment, listes }])
   const entames = new Set(sections.filter((s) => pris.has(s.id)).map((s) => s.domaine))
   const reste = new Map()
   for (const section of sections.filter((s) => !pris.has(s.id))) {

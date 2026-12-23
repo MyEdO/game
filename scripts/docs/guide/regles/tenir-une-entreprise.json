@@ -1,32 +1,4 @@
 {
-  "presentation": {
-    "idee": "Vos personnages investissent dans une affaire, taverne, atelier, temple ou messagerie, et la font vivre entre deux aventures.",
-    "pour": [
-      "Vos personnages ont un port d'attache et un métier qui compte pour eux.",
-      "Vous jouez le temps qui passe entre deux aventures, avec ses Activités.",
-      "Tu veux des raisons de partir à l'aventure qui viennent des personnages eux-mêmes."
-    ],
-    "contre": [
-      "Vous voyagez sans cesse, ou vous enchaînez les aventures sans pause.",
-      "Compter des sous et des dettes vous ennuie.",
-      "Vous cherchez surtout à vous enrichir : avec une dette, les intérêts mangent souvent le gain."
-    ],
-    "joueurs": "On choisit une affaire parmi dix, seul ou à plusieurs. Entre deux aventures, un jet dit ce qui lui arrive, puis on peut travailler, rembourser ou agrandir. En aventure, on profite de ses locaux, de ses employés et de son avantage.",
-    "mj": "Prépare le créancier, avec un nom et un caractère, et un concurrent. Les événements et les dettes te donnent ensuite des débuts d'aventure.",
-    "commencer": [
-      "Choisissez l'affaire dans « Les dix entreprises », et le lieu.",
-      "Payez au moins la part demandée. Le créancier avance le reste, c'est votre dette.",
-      "Notez la dette, les intérêts, les paiements manqués, les biens, et le Statut de chaque revenu.",
-      "À la fin de l'aventure, suivez « À chaque intermède, dans cet ordre »."
-    ],
-    "exemple": [
-      "Grete ouvre une taverne. Elle paie 1 CO sur 5. Dette : **4 CO**. Intérêts : **5 pistoles** à chaque intermède.",
-      "L'aventure finie, elle lance 1d100 pour la taverne : **74**, un client pressé paie bien. Elle choisit la cuisine, qui passe de Bronze 4 à **Bronze 5** jusqu'à la prochaine aventure.",
-      "Elle prend *Revenus* : Test de Métier (Cuisinier), réussi. 10d10 donnent **57 sous**, presque 5 pistoles.",
-      "Avec une deuxième Activité, elle rembourse 1 CO pris sur son butin. Dette : **3 CO**.",
-      "Elle paie ses 5 pistoles d'intérêts, toujours sur son butin. La taverne se paie donc surtout avec l'aventure, tant que la dette court."
-    ]
-  },
   "blocs": [
     {
       "titre": "Les dix entreprises",

@@ -1,33 +1,4 @@
 {
-  "presentation": {
-    "idee": "Vos personnages montent une bande et la font grandir d'une aventure à l'autre : un repaire, un territoire, des hommes, des revenus, des dettes et des rivaux.",
-    "pour": [
-      "Vos personnages sont du mauvais côté de la loi, ou prêts à y passer, et restent dans la même région.",
-      "Vous jouez le temps qui passe entre deux aventures, avec ses Activités.",
-      "La table a envie d'un but à long terme et d'ennuis qui reviennent."
-    ],
-    "contre": [
-      "Vous voyagez sans cesse, ou vous enchaînez les aventures sans pause.",
-      "Un ou deux personnages seulement veulent d'une vie de criminel.",
-      "Vous cherchez de l'argent facile : endetté, le gang en coûte longtemps plus qu'il n'en rapporte."
-    ],
-    "joueurs": "Une feuille de neuf lignes à tenir pour tout le groupe. Entre deux aventures, un jet pour savoir ce qui arrive au gang, puis vous choisissez : gagner de l'argent, rembourser ou grandir. En aventure, vous avez un refuge, un territoire et bientôt des hommes de main.",
-    "mj": "Prépare un créancier, un gang rival, et ce que fait le Guet. La table des événements et les paiements manqués te donnent ensuite des débuts d'aventure. Une grande ville a déjà ses gangs, qui n'aimeront pas les nouveaux.",
-    "commencer": [
-      "Choisissez la ville ou la région, le repaire, le territoire et le signe du gang.",
-      "Le MJ présente le créancier.",
-      "Décidez ce que vous payez sur les 5 CO de départ. Le reste est votre dette.",
-      "Recopiez « Ce que tu notes » sur une feuille.",
-      "À la fin de l'aventure, suivez « À chaque intermède, dans cet ordre »."
-    ],
-    "exemple": [
-      "Vous êtes trois et vous payez 2 CO. Dette : **3 CO**. Intérêts : **10 pistoles** à chaque intermède.",
-      "L'aventure finie, l'un de vous lance 1d100 pour le gang : **47**, le créancier vient aux nouvelles. Il vous laisse rembourser sans dépenser d'Activité. Vous payez 1 CO : dette, **2 CO**.",
-      "Chacun prend *Revenus* avec le racket : un Test d'Intimidation, Bronze 5, donc 10d10 sous. Deux réussissent, 54 et 61 sous. Le troisième rate : 48, réduit à 24. En tout **139 sous**, un peu plus de 11 pistoles.",
-      "Vous payez les 10 pistoles d'intérêts avec l'argent de l'aventure. Sans elles, ce serait un premier paiement manqué.",
-      "À retenir : il faut environ trois rackets pour couvrir les intérêts, qui restent les mêmes tant qu'il reste un sou de dette. Remboursez vite, et n'agrandissez qu'en payant tout : au niveau 2, une dette coûte **20 CO** par intermède."
-    ]
-  },
   "blocs": [
     {
       "titre": "Ce que tu notes",
