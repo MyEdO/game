@@ -2065,6 +2065,7 @@ export const fr = {
   'op.blessures.deLocalisation': 'Localisation touchée',
   'op.tirageDeDivinite.de': 'Dieu tiré',
   'op.parChance.de': 'Chance de {chance} %',
+  'op.posteDeNavire.de': 'Pièce touchée',
   'eff.possession.chance': 'Obtenu à {chance} % ou moins',
   'eff.possession.espece': 'Animal trouvé',
   'eff.possession.jeune': 'Jeune à {chance} % ou moins',
@@ -3276,6 +3277,7 @@ export const fr = {
   // ── Phase C : narration du flux de combat (noyau/combatFlow). ──
   'cf.libelleDuSort': 'Incantation / NI {ni}',
   'cf.libelleDeLaPriere': 'Prière',
+  'cf.equipageEpargne': "{name} : le Critique vise l'Équipage, que ce voyage épargne.",
   'cf.coqueSansCritique': '{name} est un véhicule, pas un navire : il ne subit pas de Blessure Critique.',
   'cf.critiqueImpenetrable': "L'armure Impénétrable de {name} ({loc}) ignore la Blessure critique du coup impair.",
   'cf.titreDuCritiqueDevie': 'Blessure Critique déviée',
@@ -4332,9 +4334,10 @@ export const fr = {
   // ── #1318 V8c₄ — CRITIQUES DE NAVIRE (`engine/shipCritical.ts`, `shipCrit.*`, MDG 13). La ligne d'un
   // Critique de coque (entrée `critiqueDeNavire`, `redigerLEntree`, `hote/journal.ts`) dit sa Localisation
   // par `shipLocationLabel`.
+  'shipCrit.critiquesDeCoque': 'Critiques de Coque supplémentaires',
   'shipCrit.line': 'Critique navire ({loc}) : {label}',
   'shipCrit.eclats': '{phrase} — Éclats {n}',
-  'shipCrit.crewNoneExposed': "Coup à l'Équipage, aucun marin exposé : le coup porte sur {loc}.",
+  'shipCrit.crewNoneExposed': "Coup à l'Équipage qui n'atteint aucun marin : il porte sur {loc}.",
   'shipCrit.stationFermee': "Coup à l'Équipage sur {loc}, que ce bateau n'a pas : personne n'est touché.",
   'shipCrit.crewExpose': 'Équipage touché : {name} encaisse le coup.',
   'cascade.coqueDisparue': 'Conséquence de « {label} » non appliquée : le bateau concerné n’est pas en jeu.',
@@ -6107,7 +6110,7 @@ export const fr = {
   'codex.tech.choix': 'choix{cout} « {invite} » → oui : {oui}{non}',
   'codex.tech.choix.cout': ' ({cout})',
   'codex.tech.choix.non': ' / non : {non}',
-  'codex.crewTarget.poste': 'Équipage du poste tiré au sort',
+  'codex.crewTarget.poste': "Équipage d'une pièce tirée au sort ({familles})",
   'codex.miscast.sinPoints': 'Points de Péché',
   'codex.riviere.vitesse': '{pct} % vitesse',
   'codex.riviere.derive': 'Dérive (Navigation −10)',

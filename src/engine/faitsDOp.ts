@@ -1,7 +1,7 @@
 import type { Combatant } from './types';
 import type { DiceSpec } from './dice';
 import type { Formula, GameOp, OpsCtx } from './ops';
-import { hullShipSize } from './coque';
+import { hullShipSize, postesDeLaFamille } from './coque';
 import { findFallTable } from '../data/schemas/catalogue/shipCriticals';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
@@ -263,6 +263,7 @@ interface ChampsDOp {
   reduceDiseaseDays: 'jours';
   augmentWeapon: 'duree';
   wounds: 'localisation';
+  removeShipPoste: 'poste';
 }
 
 /** UN dé DÉCLARÉ par une op, avant que son rang ne lui donne sa clé — la forme AUTEUR de `DemandeDe`. */
@@ -367,6 +368,11 @@ const DES_DUNE_OP: { [K in keyof ChampsDOp]: (o: Extract<GameOp, { op: K }>, tar
     ...(enDes(o.count) ? [{ champ: 'nombre' as const, spec: o.count.dice, libelle: t('op.reconstitution.deNombre'), posee: true as const }] : []),
   ],
   rollThreshold: (o): DeDeclare<ChampsDOp['rollThreshold']>[] => [{ champ: 'jet', spec: { n: 1, sides: o.sides }, libelle: t('op.rollThreshold.de', { faces: o.sides }) }],
+  // MDG 13 l.765
+  removeShipPoste: (o, target, ctx): DeDeclare<ChampsDOp['removeShipPoste']>[] => {
+    const { length } = postesDeLaFamille(target, o.familles, catalogueDu(ctx));
+    return length > 1 ? [{ champ: 'poste' as const, spec: { n: 1, sides: length }, libelle: t('op.posteDeNavire.de') }] : [];
+  },
   // LDB 13 l.137-145
   wounds: (o): DeDeclare<ChampsDOp['wounds']>[] => (o.localisationAuHasard ? [{ champ: 'localisation' as const, spec: { n: 1, sides: 100 }, libelle: t('op.blessures.deLocalisation') }] : []),
   // LDB 09 l.475 ; CRB 028 l.212

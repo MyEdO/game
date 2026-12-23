@@ -27,6 +27,7 @@ import {
 import { modeleDe } from '../engine/modeleDeProgression';
 import { formatMoney, fromBrass } from '../engine/money';
 import { perdreUnPointDeResilience, varierLaReserve } from '../engine/talentEffects';
+import { faitsDe } from '../engine/faits';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { desDuTest } from '../engine/dice.testkit';
 import { rollMiscast, type TirageDeFiasco } from '../engine/miscast';
@@ -35,7 +36,7 @@ import { critEntryCodexCategory, critTableRows, resolveCritique, type CritiqueDu
 import { critiqueDoc } from '../data/schemas/catalogue/criticals';
 import { makeRNG } from '../engine/dice';
 import {
-  appliquerCritiqueDeNavire, rollShipCritical, shipCritEntryCodexCategory, shipLocationLabel, type CritiqueDeCoque, type CritiqueDuNavire,
+  appliquerCritiqueDeNavire, lireCritiqueDeNavire, shipCritEntryCodexCategory, shipLocationLabel, type CritiqueDeCoque, type CritiqueDuNavire,
 } from '../engine/shipCritical';
 import { jeuDesCritiquesFluviales, jeuDesCritiquesMaritimes, type ShipCritKey, type ShipCritTable } from '../data/schemas/catalogue/shipCriticals';
 import { critiquesDeNavireDe } from '../engine/journal.testkit';
@@ -657,29 +658,13 @@ describe('le journal rédige un Critique de coque (#4574)', () => {
     expect(tonDeLEntree(critique())).toBe('neutre');
   });
 
-  it('chaque Critique de coque en plus est nommé par sa rangée, au premier rang, sans les Éclats qui ne s’appliquent pas à lui (MDG 13 l.696)', () => {
-    const { loc, rangee: provoque } = garanti(rangeesMaritimes.find((r) => r.rangee.hullCrits), 'maritime', 'rangée à Critiques de coque en plus');
-    const livre = livreDe(catalogueDuProcessus());
-    const doc = garanti(livre['ship-criticals.json'], 'ship-criticals.json', 'jeu maritime du livre');
-    /** Toute rangée de coque porte des Éclats : aucun Critique en plus ne peut les taire par hasard. */
-    const cat = catalogueDeTest({ ...livre, 'ship-criticals.json': { ...doc, tables: { ...doc.tables, coque: doc.tables.coque.map((r) => ({ ...r, shrapnel: r.shrapnel || 3 })) } } });
-    const jeu = jeuDesCritiquesMaritimes(cat);
-    const rng = makeRNG(1);
-    const tire = rollShipCritical(loc, rng, provoque.min, jeu, cat);
-    const out = appliquerCritiqueDeNavire(coque(), [], tire, rng, idsDeTest, null, { set: jeu }, cat);
-    expect(out.extraHullCrits.length, 'prémisse : la rangée provoque des Critiques en plus').toBeGreaterThan(0);
-    expect(critiquesDeNavireDe(out.lines)).toEqual([{ ...tire.critique, ...(tire.shrapnel ? { eclats: tire.shrapnel } : {}) }, ...out.extraHullCrits.map((e) => e.critique)]);
-    expect(out.lines.filter((e) => e.sorte === 'critiqueDeNavire' && e.rattache), 'chaque Critique est une entrée de premier rang').toEqual([]);
-    expect(lignes(out.lines).filter((l) => /Éclats/.test(l ?? '')), 'seul le Critique principal dit ses Éclats').toEqual(tire.shrapnel ? [redigerLEntree(out.lines[0])] : []);
-  });
-
   it('l’Indice d’Éclats du Critique principal est dit même sans marin exposé (MDG 13 l.664)', () => {
     const { loc, rangee } = garanti(rangeesMaritimes.find((r) => r.rangee.shrapnel), 'maritime', 'rangée à Éclats');
     const marin = combattantDeTest({ id: 'marin', label: 'Marin' });
     for (const [cas, equipage, equipageEpargne] of [['équipage vide', [], undefined], ['équipage épargné', [marin], true]] as const) {
-      const tire = rollShipCritical(loc, makeRNG(1), rangee.min);
+      const tire = lireCritiqueDeNavire(loc, rangee.min);
       const out = appliquerCritiqueDeNavire(coque(), [...equipage], tire, makeRNG(1), idsDeTest, null, { ...(equipageEpargne ? { equipageEpargne } : {}) });
-      expect(out.shrapnel, `${cas} : personne n’est touché`).toEqual([]);
+      expect(faitsDe(out.lines).filter((f) => f.genre === 'blessures'), `${cas} : personne n’est touché`).toEqual([]);
       expect(critiquesDeNavireDe(out.lines), cas).toEqual([{ ...tire.critique, eclats: rangee.shrapnel }]);
       expect(lignes(out.lines), cas).toContain(`Critique navire (${shipLocationLabel(loc)}) : ${rangee.label} — Éclats ${rangee.shrapnel}.`);
     }
@@ -688,7 +673,7 @@ describe('le journal rédige un Critique de coque (#4574)', () => {
   it('une seule source : la rangée dite est celle du jeu de la coque au tirage', () => {
     const fluvial = jeuDesCritiquesFluviales(catalogueDuProcessus());
     const premiere = garanti(fluvial.tables.coque?.[0], fluvial.id, 'rangée de coque du jeu fluvial');
-    const tire = rollShipCritical('coque', makeRNG(1), undefined, fluvial);
+    const tire = lireCritiqueDeNavire('coque', null, fluvial);
     expect(tire.critique.rangee).toEqual({ category: shipCritEntryCodexCategory(fluvial, 'coque'), id: premiere.id });
     expect(tire.critique.rangee.category).not.toBe(coqueMaritime);
     expect(redigerLEntree({ sorte: 'critiqueDeNavire', critique: tire.critique })).toContain(`(${shipLocationLabel('coque')}) : ${premiere.label}`);
@@ -697,7 +682,7 @@ describe('le journal rédige un Critique de coque (#4574)', () => {
   it('le coup à l’Équipage se dit sur l’entrée du Critique : marin exposé, repli, station fermée (MDG 13 l.584 ; MSRC 07 l.70, l.94)', () => {
     const tete = redigerLEntree(critique());
     expect(redigerLEntree({ sorte: 'critiqueDeNavire', critique: { localisation: 'equipage', marin: fixtureText('Marin') } })).toBe('Équipage touché : Marin encaisse le coup.');
-    expect(redigerLEntree(critique({ repliSansExpose: true }))).toBe(`Coup à l'Équipage, aucun marin exposé : le coup porte sur coque. ${tete}`);
+    expect(redigerLEntree(critique({ repliSansExpose: true }))).toBe(`Coup à l'Équipage qui n'atteint aucun marin : il porte sur coque. ${tete}`);
     expect(redigerLEntree(critique({ stationsFermees: ['cale'] })))
       .toBe(`${tete} Coup à l'Équipage sur ${refLabel('shipStations', { id: 'cale' })}, que ce bateau n'a pas : personne n'est touché.`);
   });
@@ -1226,6 +1211,7 @@ describe('le journal rédige l’op, l’Effet, l’événement ou l’étape re
       [{ motif: 'sansRecuperation', cause: 'prive' }, `Cobaye ne récupère aucune Blessure : ${t('rest.refus.prive')}.`],
     ],
     critiqueEcartee: [
+      [{ motif: 'critiqueEcartee', cause: 'equipageEpargne' }, "Cobaye : le Critique vise l'Équipage, que ce voyage épargne."],
       [{ motif: 'critiqueEcartee', cause: 'vehiculeRoutier' }, t('cf.coqueSansCritique', { name: 'Cobaye' })],
       [{ motif: 'critiqueEcartee', cause: 'impenetrable', localisation: 'tete' }, t('cf.critiqueImpenetrable', { name: 'Cobaye', loc: locationLabel('tete') })],
       [{ motif: 'critiqueEcartee', cause: 'impenetrable', localisation: 'brasG', forme: 'quadrupede' }, t('cf.critiqueImpenetrable', { name: 'Cobaye', loc: locationLabel('brasG', 'quadrupede') })],

@@ -454,7 +454,8 @@ import { libelleDeSpecSource, refLabel } from '../data/schemas/catalogue/libelle
 import { dataLabel } from '../data/schemas/dataLabel';
 import type { IdsParEspace } from '../data/schemas/_ids.generated';
 import type { file as fichierDesActions } from '../data/schemas/defs/actions';
-import { applyHullCritical, exposedCrew, optsDeCritiqueDeCoque, synchroniserLesEtatsNavals } from '../engine/shipCritical';
+import { exposedCrew, synchroniserLesEtatsNavals } from '../engine/shipCritical';
+import { ouvrirLesCritiques } from './critiqueDeNavire';
 import { endShanty, membreDuBord, metaDuPoste, monterLesVagues, posteDeLEtape, resolveShipUnits, withCrewActed, type PosteDuBord } from './shipCrew';
 import { beginShipwreck } from './shipwreck';
 import { isInanimate, isStructure, peutLancerLeTest, ramVsNonDoor } from '../engine/structures';
@@ -487,8 +488,6 @@ import type { QualityCapabilities } from '../data/schemas/defs/qualities';
 import { progresDeDissipation, progresDeFocalisation, progresDeRecharge } from './progresEtendu';
 import { touchActors, windsMagicModOf, seaMagicContext, ventsAnnonces } from './combatOrParty';
 import { campOf, relationBetween, estUnHeros, followsCharacterRules, effectivelyHostile, tireSesMunitions, type Camp } from '../engine/relations';
-import type { ShipRig } from '../engine/combat';
-import { rigDuNavire } from '../engine/shipBuild';
 import { loadRegister, weaponLoaded, reloadProgressOf, objetSourceDeLArme, isWeaponActive } from '../engine/weaponLoad';
 import {
   recomputeLoadout,
@@ -752,7 +751,7 @@ import {
   dechargerApresUsage,
   seuilDeRecharge,
 } from './monde/shipPostes';
-import { isVehicle, profilNavalDe, estNavire } from '../engine/coque';
+import { isVehicle, estNavire } from '../engine/coque';
 import { ETATS_HORS_DE_COMBAT } from '../engine/etatsHorsDeCombat';
 import { targetArc, headingToBear } from './monde/fireArc';
 import { avecLesCapsDuGeste } from './orientation';
@@ -901,7 +900,6 @@ import {
 import {
   runCombatFlow,
   routeTriggeredTest,
-  bandeTriggeredTest,
   rollFrozenOpposedAttacker,
   sujetDeLOpposition,
   frozenOpposedBatchStep,
@@ -2866,7 +2864,7 @@ export function resolveCritSeverity(
 }
 
 /** Issue d'une Blessure critique appliquée : `letale` (le caller finalise via `finalizeHeroDeath`),
- *  `subie`, `reportee` — un autre corps l'encaisse à la place du porteur (MDG 13 l.584) —, ou `aucune` —
+ *  `subie`, `reportee` — sa file s'ouvre à la porte, et joue son après (`critiqueDeNavire.ts`) —, ou `aucune` —
  *  personne n'encaisse de Blessure critique (EDOC 07 l.334 ; #4202). */
 export type IssueDuCritique = 'letale' | 'subie' | 'reportee' | 'aucune';
 
@@ -3070,9 +3068,11 @@ export function applyCriticalToTarget(
     return 'aucune';
   }
   if (porteur === 'navire') {
-    const profil = garanti(profilNavalDe(target, cat), target.creatureId, 'profil naval du navire (MDG 12 l.131)');
-    const rig = garanti(rigDuNavire(profil), target.creatureId, 'gréement du navire (schéma `vehicles`, MDG 12 l.131)');
-    return applyHullCriticalToTarget(target, rig, log, set, { ctx, suppressReveal, get });
+    log.push(...ouvrirLesCritiques(get, set, {
+      coqueId: target.id, ...(ctx?.attackerId === undefined ? {} : { auteurId: ctx.attackerId }), file: ['aTirer'],
+      ...(ctx ? { coup: { ctx, lieu: location, origine: garanti(origine, target.id, 'origine du Critique de navire') } } : {}),
+    }));
+    return 'reportee';
   }
   if (porteur === 'inerte') throw new Error(`applyCriticalToTarget : « ${target.label} » est inerte, REGIMES_DE_PORTEUR ne lui compte aucune Blessure critique.`);
   const severity = prerolled ? undefined : resolveCritSeverity(target, location, overkill, ctx?.critTwice, undefined, { get, choisit: ctx?.attackerId, severite: ctx?.severite });
@@ -3150,68 +3150,6 @@ export function applyCriticalToTarget(
     if (!opts.finsDuCoup) finirLesCritiques(get, set, target, lot, log);
   }
   return crit.critique.mortelle ? 'letale' : 'subie'; // LDB 17 l.29
-}
-
-/**
- * Critique encaissé par un NAVIRE (`profilNavalDe`) — MDG 13-14. Le gréement `rig` (`rigDuNavire`, résolu à
- * l'aiguillage d'`applyCriticalToTarget`) donne la colonne de Localisation, puis on DÉLÈGUE au résolveur engine
- * PUR `applyHullCritical`, qui pose les États NAVALS sur la coque (`GameOp`) ET répercute sur l'ÉQUIPAGE : à
- * l'« Équipage », le marin exposé encaisse le coup par le pipeline des Critiques (`encaisserLeCoupDuMarin`,
- * MDG 13 l.584) ; les Éclats infligent 9 Dégâts à autant de marins. L'équipage est résolu depuis `target.crewIds` via la bataille (`get`) ; absent → effets de coque seuls.
- * La destruction de la coque NE passe PAS par un « Mort » de Critique mais par ses Blessures / l'État Naufrage —
- * l'issue n'est jamais `letale` ; `reportee` quand le marin encaisse (MDG 13 l.584).
- */
-export function applyHullCriticalToTarget(
-  target: Combatant,
-  rig: ShipRig,
-  log: EntreeDuJournal[],
-  set: SetFn,
-  opts: { ctx?: DeviationCtx; suppressReveal?: boolean; get: Get; forcedLocRoll?: number; forcedCritRoll?: number },
-): IssueDuCritique {
-  const { ctx, suppressReveal, get, forcedLocRoll, forcedCritRoll } = opts;
-  const etat = get();
-  const crew = target.crewIds
-    ? (target.crewIds.map((id) => actorIn(etat, id)).filter(Boolean) as Combatant[])
-    : [];
-  const tables = optsDeCritiqueDeCoque(target, etat.travelPlan, get().catalogue);
-  const ancienNombreDeCritiques = target.critEntriesSuffered?.length ?? 0;
-  const outcome = applyHullCritical(target, crew, rig, battleRng(), etat.forgerUnId, ctx?.attackerId ?? null, forcedLocRoll, forcedCritRoll, tables, get().catalogue);
-  if (etat.vessel && estLeNavireDeCampagne(target, etat.vessel)) {
-    const nouveaux = target.critEntriesSuffered?.slice(ancienNombreDeCritiques);
-    if (nouveaux?.length) set({ vessel: { ...etat.vessel, criticals: [...(etat.vessel.criticals ?? []), ...nouveaux] } });
-  }
-  if (!outcome.marinId) target.criticalWounds = (target.criticalWounds ?? 0) + 1; // MDG 13 l.584
-  const lignesDuCritique = outcome.lines;
-  log.push(...lignesDuCritique);
-  const heroConcerned = target.kind === 'heros' || ctx?.attackerKind === 'heros'
-    || crew.some((c) => c.kind === 'heros');
-  if (!suppressReveal && heroConcerned) {
-    pushReveal(get, set, {
-      kind: 'critique', title: tr('step.critiqueNavire'), dice: 0, lines: lignesDuCritique.filter((l) => l.sorte !== 'fait'),
-      subjectId: target.id, actorId: ctx?.attackerId, weapon: ctx?.weapon,
-    }, { faits: faitsDe(lignesDuCritique) });
-  }
-  if (outcome.marinId) {
-    const lire = garanti(get, target.id, "lecture de la bataille d'un Critique d'Équipage (MDG 13 l.584)");
-    const coup = garanti(ctx?.coup, target.id, "coup qui porte le Critique d'Équipage (MDG 13 l.584)");
-    const attaquant = garanti(inBattleId(lire().battle, ctx?.attackerId), ctx?.attackerId, "auteur du coup qui porte le Critique d'Équipage");
-    const marin = garanti(crew.find((c) => c.id === outcome.marinId), outcome.marinId, "marin d'un Critique d'Équipage");
-    for (const l of encaisserLeCoupDuMarin(lire, set, naissanceDuCoupDuMarin(coup, attaquant, marin, lire().catalogue), []) ?? []) log.push(l);
-    return 'reportee';
-  }
-  // Le coup à l'équipage de la rangée (MSRC 07 l.78/l.94, MDG 13 l.763) sur N marins passe par la PORTE
-  // canonique, APRÈS la révélation : UNE bande de N rangées pour ceux que des sièges tiennent, voie inline
-  // pour les autres.
-  if (get) {
-    const coup = outcome.crewHit;
-    if (coup?.testFlow) {
-      const victimes = coup.victims.map((id) => crew.find((c) => c.id === id)).filter(Boolean) as Combatant[];
-      pushCombatStep(set, (index) => bandeTriggeredTest(
-        get, set, victimes, coup.testFlow!, `ship-crew-hit-${target.id}-${index}`, { idNeuf: get().forgerUnId, rng: battleRng(), auteurId: ctx?.attackerId ?? null, label: coup.label, hull: target },
-      ));
-    }
-  }
-  return 'subie';
 }
 
 /** AA 10 l.116-127 */
@@ -3450,7 +3388,7 @@ export function weaponHasBlade(w: Weapon | undefined): boolean {
 }
 
 /** Blessure critique « sèche » de cause `cause` : le double d'un Test opposé (LDB 14 l.3), l'Incantation Critique
- *  d'un Sort à Dégâts hors Projectile (LDB 46 l.30). Sa Localisation se tire à la porte
+ *  d'un Sort à Dégâts hors Projectile (LDB 46 l.30). Sa Localisation, quand le compte la relance, se tire à la porte
  *  (`localisationDuCritiqueSansTouche`, LDB 18 l.53), puis `infligerLeCritiqueSansTouche`. Critique « sec » → aucune composante de Dégâts de base (overkill=0). La
  *  Déviation Critique (LDB 63 l.30) est offerte sur les TROIS chemins via les atomes partagés, sous le
  *  MÊME prédicat (#1426, `tenuParUnHumain`) : un porteur blindé TENU par un siège humain CHOISIT (étape
@@ -3468,10 +3406,11 @@ export function applyCoupCritiqueSec(
   avantLeCoup: Combatant,
 ): void {
   const cat = get().catalogue;
-  if (!compteDuCritiqueSansTouche(victim, cause, cat).critiques.length) return;
+  const compte = compteDuCritiqueSansTouche(victim, cause, cat);
+  if (!compte.critiques.length) return;
   const sec: CritiqueSansTouche = { ...ctx, roll, cause };
-  // CRB 070 l.15
-  if (cause === 'incantation-critique' && jeuDeCritique(false, cat) === 'crb') {
+  // CRB 070 l.15 ; MDG 13 l.571 ; AA 10 l.105
+  if (!compte.relance) {
     jouerFlowEntier(infligerLeCritiqueSansTouche(get, set, victim, sec, null, log, auteur, avantLeCoup));
     return;
   }
@@ -3506,7 +3445,7 @@ function infligerLeCritiqueSansTouche(
   // LDB 41 l.170 ; AA 13 l.57 ; CRB 086 l.304
   const heroConcerned = victim.kind === 'heros' || auteur?.kind === 'heros';
   const c2: DeviationCtx = { ...ctx, attackerKind: auteur?.kind, critTwice: gardeDuCritique(auteur, ctx.weaponObj, cat) };
-  const deviable = regleActive('combat-deviation-critique', cat) && deviatableArmourAt(victim, loc, cat);
+  const deviable = regimeDePorteur(victim, cat).fenetre && regleActive('combat-deviation-critique', cat) && deviatableArmourAt(victim, loc, cat);
   if (deviable && !tenuParUnHumain(get(), victim.id)) {
     if (autoDeviate(get, set, victim, loc, ctx, roll, log, heroConcerned)) { breakBacleArmour(victim, loc, log, cat); return; }
   } else if (deviable) {
@@ -3522,7 +3461,7 @@ function infligerLeCritiqueSansTouche(
   }
   const issue = applyCritAndFinalize(get, set, victim, loc, 0, entree.origine, log, c2, auteur, avantLeCoup);
   breakBacleArmour(victim, loc, log, cat); // LDB 60 l.50
-  apresLeCritiqueDe({ get, set, auteur, cible: victim, lieu: loc, log, arme: ctx.weaponObj })(issue, entree.origine); // #316
+  apresLeCritiqueDe({ get, set, auteur, cible: victim, lieu: loc, log, ctx })(issue, entree.origine); // #316
 }
 
 /** Ce que lit l'après d'un Critique. */
@@ -3533,17 +3472,16 @@ interface ApresLeCritique {
   cible: Combatant;
   lieu: HitLocation;
   log: EntreeDuJournal[];
-  arme?: Weapon;
-  woundsDealt?: number;
+  ctx: Pick<DeviationCtx, 'weaponObj' | 'woundsDealt'>;
 }
 
 /** Après un Critique (`issue` = rendu d'`applyCritAndFinalize`) : Frappe blessante sur une Blessure `subie`
  *  (LDB 10 ; LDB 18 l.15), puis `onCrit` (`TriggeredEffect.coupCritique` ; #316 ; #1595 c.6221792068 Q4,
- *  c.6226467544, c.6228496170 Q3, Q4b). Une Blessure `reportee` n'est pas celle de `cible` : MDG 13 l.584 ;
+ *  c.6226467544, c.6228496170 Q3, Q4b). Une Blessure `reportee` joue son après à son application (`critiqueDeNavire.ts`) :
  *  #4202. Sur une issue `aucune`, seuls les effets `coupCritique` jouent : EDOC 07 l.334 ; #4202. */
-function apresLeCritiqueDe(a: ApresLeCritique): (issue: IssueDuCritique, origine: OrigineCritique, lieu?: HitLocation) => void {
+export function apresLeCritiqueDe(a: ApresLeCritique): (issue: IssueDuCritique, origine: OrigineCritique, lieu?: HitLocation) => void {
   return (issue, origine, lieu = a.lieu) => {
-    const { get, set, auteur, cible, log } = a;
+    const { get, set, auteur, cible, log, ctx: { weaponObj: arme, woundsDealt } } = a;
     if (!auteur || issue === 'letale' || issue === 'reportee') return;
     if (issue === 'subie') {
       const consequences: Applique = [];
@@ -3555,7 +3493,7 @@ function apresLeCritiqueDe(a: ApresLeCritique): (issue: IssueDuCritique, origine
     if (!battle) return;
     emitCombatEvent('onCrit', {
       get, set, battle, self: auteur, sink: (entree) => log.push(entree),
-      triggerCtx: { victim: cible, weapon: a.arme, location: lieu, woundsDealt: a.woundsDealt, ...(a.arme && faitsDeLArmeAdverse(a.arme, get().catalogue)), origine, sansBlessureCritique: issue === 'aucune', rng: battleRng() },
+      triggerCtx: { victim: cible, weapon: arme, location: lieu, woundsDealt, ...(arme && faitsDeLArmeAdverse(arme, get().catalogue)), origine, sansBlessureCritique: issue === 'aucune', rng: battleRng() },
     });
   };
 }
@@ -3879,9 +3817,10 @@ function encaisserLeCoup(e: EncaissementDuCoup): { lancerDuTableau?: number; inf
   const { lieu, compte: { blessures } } = e.compte;
   const currentBefore = cible.wounds.current;
   log.push(...preEncaisser(cible, lieu, blessures, e.coup, e.auteur.id, get().catalogue));
+  const ctx: DeviationCtx = { ...e.ctx, ...(e.arme ? { weaponObj: e.arme } : {}), woundsDealt: blessures };
   const applique = appliquerLesCritiques({
-    get, set, target: cible, compte: e.compte, plan: e.plan, log, ctx: e.ctx, auteur: e.auteur, avantLeCoup, roll: e.roll,
-    apres: apresLeCritiqueDe({ get, set, auteur: e.auteur, cible, lieu, log, arme: e.arme, woundsDealt: blessures }),
+    get, set, target: cible, compte: e.compte, plan: e.plan, log, ctx, auteur: e.auteur, avantLeCoup, roll: e.roll,
+    apres: apresLeCritiqueDe({ get, set, auteur: e.auteur, cible, lieu, log, ctx }),
   });
   if (regimeDePorteur(cible, get().catalogue).clore) cloreLeCoup(get, cible, e.auteur.id, currentBefore, log);
   return applique;
@@ -3987,6 +3926,14 @@ function encaisserLeCoupDuMarin(get: Get, set: SetFn, coup: CoupDuMarin, decides
     ctx: { attackerId: attaquant.id, attackerKind: attaquant.kind, weapon: touche.libelle, ...(touche.arme ? { weaponObj: touche.arme } : {}), critTwice: twice },
   });
   return lignes;
+}
+
+/** Le coup du contexte `ctx`, porté sur le navire, frappe `marin`, exposé : rend les lignes du journal, aucune quand une
+ *  fenêtre de Blessure critique du marin le suspend. MDG 13 l.584 */
+export function frapperLeMarin(get: Get, set: SetFn, ctx: DeviationCtx, marin: Combatant): EntreeDuJournal[] {
+  const coup = garanti(ctx.coup, marin.id, "coup qui porte le Critique d'Équipage");
+  const attaquant = garanti(inBattleId(get().battle, ctx.attackerId), ctx.attackerId, "auteur du coup qui porte le Critique d'Équipage");
+  return encaisserLeCoupDuMarin(get, set, naissanceDuCoupDuMarin(coup, attaquant, marin, get().catalogue), []) ?? [];
 }
 
 /**
@@ -6262,7 +6209,7 @@ export function resolveDeviation(get: Get, set: SetFn, etapeId: string, dev: Pen
   else {
     const auteur = dev.ctx.attackerId ? porteurParId(get(), dev.ctx.attackerId) : undefined;
     const issue = applyCritAndFinalize(get, set, target, dev.location, dev.overkill, dev.origine, log, dev.ctx, auteur, avantLeCoup, dev.crit, true); // Subir : Critique pré-tiré
-    apresLeCritiqueDe({ get, set, auteur, cible: target, lieu: dev.location, log, arme: dev.ctx.weaponObj })(issue, dev.origine); // #316
+    apresLeCritiqueDe({ get, set, auteur, cible: target, lieu: dev.location, log, ctx: dev.ctx })(issue, dev.origine); // #316
   }
   if (estUnCoupCritique(dev.origine)) breakBacleArmour(target, dev.location, log, cat); // LDB 60 l.50
   const consequences: Applique = [];
@@ -7856,10 +7803,10 @@ function appliquerToucheDeProjectile(get: Get, set: SetFn, ch: ToucheDeProjectil
     loc = compte.lieu;
     blessures = compte.compte.blessures;
     lignes.push(...preEncaisser(cible, loc, blessures, suspendu, caster.id, get().catalogue));
+    const ctx: DeviationCtx = { attackerId: caster.id, attackerKind: caster.kind, weapon: spell.label, critTwice: twice, coup: suspendu, woundsDealt: blessures };
     infligees = appliquerLesCritiques({
-      get, set, target: cible, compte, plan, log: lignes, auteur: caster, avantLeCoup, roll: mres.roll ?? 0,
-      ctx: { attackerId: caster.id, attackerKind: caster.kind, weapon: spell.label, critTwice: twice, coup: suspendu },
-      apres: apresLeCritiqueDe({ get, set, auteur: caster, cible, lieu: loc, log: lignes, woundsDealt: blessures }),
+      get, set, target: cible, compte, plan, log: lignes, auteur: caster, avantLeCoup, roll: mres.roll ?? 0, ctx,
+      apres: apresLeCritiqueDe({ get, set, auteur: caster, cible, lieu: loc, log: lignes, ctx }),
     }).infligees;
     const consequences: Applique = [];
     if (cible.wounds.current <= 0 && !cible.dead) applyZeroWounds(cible, caster.id, consequences, get().catalogue); // LDB 18 l.15

@@ -9,7 +9,6 @@ import { emptyScene } from './monde/scene';
 import { portDuLieu, type WorldMap } from './worldMap';
 import { applyEffects, jouerFlowEntier, runFlow } from './combatEffects';
 import {
-  applyVesselCritical,
   buildSeaPlan,
   continueSeaDayAfterCascade,
   devisDAmelioration,
@@ -24,7 +23,9 @@ import {
 import { quitterLeLieu } from './lieuFlow';
 import { navireVise, opsDeRetourDEquipage } from './navireOps';
 import { reparationMaritime } from '../engine/seaNavigation';
-import { rollShipCritical } from '../engine/shipCritical';
+import { jouerLaFile, subirLesCritiques } from './critiqueDeNavire.testkit';
+import { setDesFixes } from '../engine/fixedDie';
+import { lireCritiqueDeNavire } from '../engine/shipCritical';
 import { makeRNG } from '../engine/dice';
 import { imposerLesD100, lesDesA } from './battleRng.testkit';
 import { WORLD_STEP_OWNER } from './pendings';
@@ -71,6 +72,7 @@ import { parserSousCatalogue } from '../data/schemas/catalogue/references';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { entreeDe, livreAugmente, regle } from '../data/schemas/catalogue/catalogue';
 import { texteRedige } from '../hote/journal.testkit';
+import { critiquesDeNavireDe } from '../engine/journal.testkit';
 import { lieuDeTest, regionDeTest } from '../engine/lieuDeTest.testkit';
 import { avecLaPosition, positionDuGroupe } from './compagnies';
 
@@ -159,6 +161,18 @@ describe('cible `navire` d’un EffectOp (#1652 G2 — MDG 15 l.83-125, l.152-15
 
   const surLeNavire = (ops: unknown[]): Effect => ({ type: 'ops', on: 'navire', ops } as never);
 
+  it('l’op qui suit un Coup critique attend le dernier dé de sa file (#6389)', () => {
+    applyEffects(get, set, [surLeNavire([
+      { op: 'shipCritical', location: 'coque', count: 2 },
+      { op: 'shipMorale', delta: { sign: -1, dice: { n: 0, sides: 10, plus: 3 } } },
+    ])]);
+    const moral = (): number => get().vessel!.morale.score;
+    const vus = [moral()];
+    while (get().pendingCascade) { avanceEtapeCascade(get, () => 3); vus.push(moral()); }
+    expect(vus).toEqual([75, 75, 72]);
+    expect(get().vessel!.criticals).toHaveLength(2);
+  });
+
   it('à quai : Blessures, Moral et Coup critique sur le navire de campagne, persistés sur `vessel`', () => {
     applyEffects(get, set, [surLeNavire([
       { op: 'wounds', amount: 5 },
@@ -166,6 +180,7 @@ describe('cible `navire` d’un EffectOp (#1652 G2 — MDG 15 l.83-125, l.152-15
       { op: 'manann', delta: { sign: 1, dice: { n: 0, sides: 10, plus: 4 } } },
       { op: 'shipCritical', location: 'coque', count: 1 },
     ])]);
+    expect(jouerLaFile(get)).toEqual(['critiqueDeNavire']);
     const v = get().vessel!;
     expect(v.wounds!.max - v.wounds!.current).toBe(5);
     expect(v.morale.score).toBe(72);
@@ -273,7 +288,10 @@ describe('Navire et climat en grammaire (#1652 lot 2 — MDG 15)', () => {
     jour('ouragan');
     expect(etape('testDEquipage')?.label).toBe('Affaler les voiles');
     avanceEtapeCascade(get, () => 99);
+    setDesFixes(true);
+    expect(jouerLaFile(get, { critique: 2 })).toEqual(['critiqueDeNavire', 'critiqueDeNavire', 'critiqueDeNavire']);
     expect(get().vessel!.criticals).toHaveLength(3);
+    expect(critiquesDeNavireDe(get().travelPlan!.sea!.lines), 'le relevé du jour les dit').toHaveLength(3);
   });
 
   it('Ouragan : chaque membre jette son Test individuel Difficile (–20), aucun DR plat sur le total (l.144 ; MDG 14 l.13)', () => {
@@ -1008,13 +1026,12 @@ describe('Voyage rapide en grammaire (#1652 lot 5 — MDG 15 l.33-37, l.49-51)',
 
   it('`shipCritical.equipageEpargne` : le Critique tombe sans Dégâts à l’équipage exposé (l.49-51)', () => {
     set({ travelPlan: buildSeaPlan(get, 'r1', lieuDeTest('A'), lieuDeTest('B'), carte.routes[0])!, party: get().party.map((h, i) => (i === 0 ? { ...h, shipStation: 'pont' } : h)) });
-    const crit = () => rollShipCritical('coque', makeRNG(1), 3);
-    expect(crit().crewHit, 'prémisse : « Coque dégradée » frappe le pont').toBeDefined();
-    applyVesselCritical(get, set, crit(), true);
+    expect(lireCritiqueDeNavire('coque', 3).crewHit, 'prémisse : « Coque dégradée » frappe le pont').toBeDefined();
+    subirLesCritiques({ getState: get, setState: set }, { file: ['coque'], equipageEpargne: true }, { critique: 3 });
     expect(get().pendingCascade).toBeNull();
     expect(get().vessel!.criticals).toHaveLength(1);
-    applyVesselCritical(get, set, crit());
-    expect(get().pendingCascade).not.toBeNull();
+    subirLesCritiques({ getState: get, setState: set }, { file: ['coque'] }, { critique: 3 });
+    expect(get().pendingCascade?.participants[get().pendingCascade!.cursor]?.kind, 'le pont passe son Test').toBe('testDeclencheEnBande');
   });
 });
 

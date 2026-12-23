@@ -1,6 +1,7 @@
 import { elanFixe } from '../engine/elan.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
+import { jouerLaFile } from './critiqueDeNavire.testkit';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { seedBattleRng } from './battleRng';
 import { applyAttackResult, jouerLesTirsDeBordee } from './combatFlow';
@@ -49,6 +50,7 @@ function bordeeSur(cible: Combatant, graine: number) {
     party: [gunnerPJ()], facing: { ship: 'N' }, pendingShipBattery: null, pendingCascade: null, suspendedCascades: [], scene: mer() as never });
   const tirs = resolveVolley(ship, ship.postes!, 1, true, [gunnerPJ()], fixe(44));
   jouerLesTirsDeBordee(banc.getState, banc.setState, { targetId: 'target', actedAvant: false, tirs: tirs.map((s) => ({ tireurId: s.tireur.id, weapon: s.weapon, jet: s.jet })) });
+  jouerLaFile(banc.getState);
   return { apres: banc.getState().battle!.combatants.find((c) => c.id === 'target')! };
 }
 

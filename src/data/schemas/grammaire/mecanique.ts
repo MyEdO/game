@@ -177,6 +177,10 @@ const apFromSchema = enumNomme(
 
 const LIBELLES_DES_RESSOURCES_DE_DESTIN = { fortune: 'Chance', fate: 'Destin' } as const;
 
+/** Les familles d'engin d'une désignation de poste, dans l'ordre du repli. MDG 13 l.763, l.765 */
+const famillesDEnginSchema = z.array(familleDEnginSchema).min(1);
+const FAMILLES_DENGIN = { label: "familles d'engin, dans l'ordre du repli" };
+
 /** Ressource de destin que l'op `gainResource` crédite. */
 export const ressourceDeDestinSchema = enumNomme(LIBELLES_DES_RESSOURCES_DE_DESTIN);
 
@@ -767,7 +771,7 @@ const DECLARATIONS_D_OPS = {
   martyr: nommerChamps(z.strictObject({ op: z.literal('martyr') }), { op: { label: "opération" } }),
   reduceToZero: nommerChamps(z.strictObject({ op: z.literal('reduceToZero') }), { op: { label: "opération" } }),
   /** La première des `familles` que la coque porte, tirée parmi ses postes. MDG 13 l.765 */
-  removeShipPoste: nommerChamps(z.strictObject({ op: z.literal('removeShipPoste'), familles: z.array(familleDEnginSchema).min(1) }), { op: { label: "opération" }, familles: { label: "familles d'engin, dans l'ordre du repli" } }),
+  removeShipPoste: nommerChamps(z.strictObject({ op: z.literal('removeShipPoste'), familles: famillesDEnginSchema }), { op: { label: "opération" }, familles: FAMILLES_DENGIN }),
   suppressPsych: nommerChamps(z.strictObject({ op: z.literal('suppressPsych') }), { op: { label: "opération" } }),
   weatherWard: nommerChamps(z.strictObject({ op: z.literal('weatherWard') }), { op: { label: "opération" } }),
   deathWard: nommerChamps(z.strictObject({ op: z.literal('deathWard') }), { op: { label: "opération" } }),
@@ -3413,7 +3417,7 @@ export const cibleDeVolontairesSchema = nommerChamps(z.strictObject({ volontaire
 /**
  * QUI encaisse un coup à l'ÉQUIPAGE — les trois désignations que les livres impriment, et rien
  * d'autre :
- *  - `{ poste: true }` : l'appartenance à une pièce d'artillerie (`MDG 13 l.763`) ;
+ *  - `{ poste }` : l'équipage d'une pièce de la première des `familles` que la coque porte (`MDG 13 l.763`) ;
  *  - `{ stations }` : la ou les PRÉSENCES nommées (`ship-stations.json`) — `MDG 13 l.680/l.714/
  *    l.730/l.751`, `MSRC 07 l.78/l.82/l.94`. Une rangée qui frappe deux présences d'une même
  *    épreuve les liste (`MDG 13 l.680`), elle ne se dédouble pas en deux coups ;
@@ -3422,7 +3426,7 @@ export const cibleDeVolontairesSchema = nommerChamps(z.strictObject({ volontaire
  * (`Combatant.shipStation` / `Combatant.shipRole`) — jamais une inférence par Compétence.
  */
 export const crewTargetSchema = z.union([
-  nommerChamps(z.strictObject({ poste: z.literal(true) }), { poste: { label: "poste" } }),
+  nommerChamps(z.strictObject({ poste: nommerChamps(z.strictObject({ familles: famillesDEnginSchema }), { familles: FAMILLES_DENGIN }) }), { poste: { label: "poste" } }),
   nommerChamps(z.strictObject({ stations: refs('shipStation', { min: 1 }) }), { stations: { label: "présences" , texte: { regime: "technique"} } }),
   cibleDeRoleSchema,
 ]);

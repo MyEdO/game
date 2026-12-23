@@ -8,7 +8,7 @@ import { toucheAuJetPose } from '../engine/combat';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { spawnEnemy } from './monde/spawn';
 import { seedBattleRng } from './battleRng';
-import { applyHullCriticalToTarget } from './combatFlow';
+import { subirLesCritiques } from './critiqueDeNavire.testkit';
 import type { CoupDeTouche } from './pendings';
 import { emptyScene } from './monde/scene';
 import { createHero } from '../engine/character';
@@ -54,16 +54,13 @@ const poser = (combatants: Combatant[]): void => {
 };
 const enJeu = (id: string): Combatant => banc.getState().battle!.combatants.find((c) => c.id === id)!;
 
-/** Le Critique de coque à l'Équipage (d100 de Localisation imposé à 5, MDG 13), porté par `coup`. */
+/** Le Critique de coque à l'Équipage (d100 de Localisation posé à 5, MDG 13 l.576), porté par `coup` ; rend le journal du combat. */
 const critiqueDEquipage = (seed: number, attaquant: Combatant, nav: Combatant, marin: Combatant, coup: CoupDeTouche): EntreeDuJournal[] => {
   poser([attaquant, nav, marin]);
   seedBattleRng(seed);
-  const log: EntreeDuJournal[] = [];
-  applyHullCriticalToTarget(nav, 'voile', log, banc.setState, {
-    get: banc.getState, forcedLocRoll: 5, suppressReveal: true,
-    ctx: { attackerId: attaquant.id, attackerKind: attaquant.kind, weapon: 'Hache', coup },
-  });
-  return log;
+  const ctx = { attackerId: attaquant.id, attackerKind: attaquant.kind, weapon: 'Hache', coup };
+  subirLesCritiques(banc, { coqueId: nav.id, auteurId: attaquant.id, file: ['aTirer'], coup: { ctx, lieu: 'corps', origine: 'coup-critique' } }, { localisation: 5 });
+  return banc.getState().battle!.log.map((l) => l.entree);
 };
 const enMelee = (attaquant: Combatant, nav: Combatant, roll: number, dmgProxy?: { sb: number; size: Combatant['size'] }): CoupDeTouche =>
   ({ mode: 'melee', weapon: hache, res: toucheAuJetPose(attaquant, nav, hache, jet(roll), 2, {}, false, dmgProxy) });

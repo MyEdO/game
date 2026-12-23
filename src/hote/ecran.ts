@@ -1342,7 +1342,8 @@ function incidentDeNavigation(etat: Jeu, cle: string): Element[] {
   return [];
 }
 
-/** Un seul enjeu pour toute la bande, sauf si ses postes le détaillent déjà. Le choix sans jet a lui
+/** Un seul enjeu pour toute la bande, sauf si ses postes le détaillent déjà ; une fois tirée, la rangée du Critique d'un
+ *  navire dit sa prose (AGENTS.md règle 5). Le choix sans jet a lui
  *  aussi un porteur dont il faut respecter la visibilité avant de lire les valeurs du catalogue. */
 function annoncesDeLEtape(etat: Jeu & { readonly catalogue?: Catalogue }, cle: string, jets: Projection['jets']): Element[] {
   const pc = etat.pendingCascade;
@@ -1362,6 +1363,10 @@ function annoncesDeLEtape(etat: Jeu & { readonly catalogue?: Catalogue }, cle: s
       ...(enjeu ? [ligne('voyage/enjeu', enjeu, 'alerte')] : []),
       ...(e.options ?? []).flatMap((o) => o.detail ? [ligne(`peril/${o.key}`, [o.label, o.detail].join(t('ecran.separateur')))] : []),
     ];
+  }
+  const tiree = e.kind === 'critiqueDeNavire' && e.table?.result && (!e.actorId || porteurEnVue(etat, e.actorId)) ? ref?.key : undefined;
+  if (tiree?.entryCategory && tiree.entryId) {
+    return [ligne('critique/rangee', garanti(codexLookupById(tiree.entryCategory, tiree.entryId)?.desc, tiree.entryId, 'prose de la rangée de Critique au Codex'))];
   }
   return enjeu ? [ligne('cascade/enjeu', enjeu, 'alerte')] : [];
 }

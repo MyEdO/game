@@ -29,7 +29,7 @@ import { faitsDeCargaison, nomDuNavire } from './carriers';
 import { isRation, retirerLesUnites, unitesDeLObjet } from '../engine/items';
 import { ecrireLesPorteurs } from './monde/carrier';
 import { membreParId } from './compagnies';
-import { reecrireLesOps, tiragesDuFlow, type EffectOp } from '../engine/flowCore';
+import { flowFromEffects, reecrireLesOps, tiragesDuFlow, type EffectOp } from '../engine/flowCore';
 import type { Combatant } from '../engine/types';
 import { surLeDRDuJeteur } from './combat/triggeredTest';
 import { caracDuCombattant, type Referent } from '../engine/formule';
@@ -52,7 +52,7 @@ import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { catalogueDu } from '../engine/catalogueDu';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 
-import { rollShipCritical } from '../engine/shipCritical';
+import { ouvrirLesCritiques } from './critiqueDeNavire';
 import { resoudreFlowTest } from '../engine/decisionDuTest';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { refLabel } from '../data/schemas/catalogue/libelles';
@@ -60,13 +60,11 @@ import type { Flow } from '../data/schemas/defs-scenes/effets';
 import { applyShipMoraleDelta, applyVesselCrewLoss, nombreDInscrits, roleParDefaut, shipboardSouls } from './shipCrew';
 import { REGISTRES_DU_BORD, type CampaignVessel, type Jeu, type RegistreDuBord } from './etat';
 import {
-  applyVesselCritical,
   combattreEnMer,
   coqueDuNavireDeCampagne,
   entrerDansLeTourbillon,
   etapeDEquipage,
   heurterLePeril,
-  localisationAleatoire,
   navireHostileEnVue,
   noteSeaLine,
   persistHullWounds,
@@ -75,7 +73,7 @@ import {
   vesselManann,
   voyageShip,
 } from './seaVoyageFlow';
-import { applyLeafOps, indiceDeMembreDuBord, MAIN_RENDUE, scheduleDelayedOps } from './combatEffects';
+import { applyLeafOps, comptePorteursDeSuite, confierLaSuite, indiceDeMembreDuBord, MAIN_RENDUE, scheduleDelayedOps } from './combatEffects';
 import { startCascade } from './cascade';
 import { condCtx, porteursDeLaCotisation } from './bourseFlow';
 import { autrePortAuHasard } from './portFlow';
@@ -154,11 +152,8 @@ function appliquerOpDuNavire(get: Get, set: Set, coque: Combatant, o: OpDuNavire
     }
     case 'shipCritical': {
       const n = Math.max(0, Math.round(quantite(o.count)));
-      for (let i = 0; i < n; i++) {
-        const localisation = o.location === 'aleatoire' ? localisationAleatoire(ctx.rng) : o.location;
-        applyVesselCritical(get, set, rollShipCritical(localisation, ctx.rng, undefined, undefined, cat), o.equipageEpargne, coque, ctx.rng);
-      }
-      return [];
+      const localisation = o.location === 'aleatoire' ? 'aTirer' as const : o.location;
+      return ouvrirLesCritiques(get, set, { file: Array.from({ length: n }, () => localisation), ...(o.equipageEpargne ? { equipageEpargne: true } : {}) });
     }
     case 'navireMod': {
       const vessel = garanti(get().vessel, o.op, 'navire de campagne de la coque visée');
@@ -437,7 +432,11 @@ export function appliquerAuNavire(get: Get, set: Set, e: EffectOp, base: OpsCtx)
     if (o.op === 'delayed') { scheduleDelayedOps(get, set, coque, o, { now: get().gameTime, label: nomDeSource(ctx), source: ctx.source }, { on: 'navire' }); continue; }
     if (!estOpDuNavire(o)) { pures.push(o); continue; }
     viderLesPures();
+    const avant = comptePorteursDeSuite(get());
     lignes.push(...appliquerOpDuNavire(get, set, coque, o, ctx));
+    if (comptePorteursDeSuite(get()) > avant && file.length) {
+      confierLaSuite(set, [{ verbe: 'reprendreFlow', flow: flowFromEffects([{ ...e, ops: file.splice(0) }]), label: nomDeSource(ctx), ...(ctx.sl === undefined ? {} : { sl: ctx.sl }) }]);
+    }
   }
   viderLesPures();
   noteSeaLine(get, set, lignes);

@@ -118,6 +118,7 @@ export const coeurSchema = enumNomme({ '4e': '4e édition', '5e': '5e édition' 
 
 /** La famille d'un engin qu'une règle lit (`siege-engines.json` `famille`, op `removeShipPoste`). MDG 12 l.385, l.393 */
 export const familleDEnginSchema = enumNomme({ canon: 'Canons', pierrier: 'Pierriers' });
+export type FamilleDEngin = z.infer<typeof familleDEnginSchema>;
 
 /** Id d'icône du registre `src/data/schemas/icons/` (`npm run gen`) : un id hors registre se refuse au parse. */
 export const idDIconeSchema = enumNomme(LIBELLES_DES_ICONES);

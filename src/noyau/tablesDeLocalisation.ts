@@ -1,5 +1,6 @@
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
-import { locationLabel } from '../engine/combat';
+import { locationLabel, type ShipRig } from '../engine/combat';
+import { shipLocationLabel } from '../engine/shipCritical';
 import { deDeLaTableTiree, findTableEntry } from '../engine/tables';
 import { LOCALISATIONS_DE_COUP } from '../engine/localisations';
 import type { BodyShape, HitLocation } from '../engine/types';
@@ -31,6 +32,30 @@ export const tablesDeLocalisation = memoParIdentite((cat: Catalogue) => new Map<
     }];
   }),
 ]));
+
+const GREEMENTS: readonly ShipRig[] = ['avirons', 'voile', 'mixte'];
+const TABLE_NAVALE_PAR_DEFAUT = 'navire';
+
+/** L'id de la table de Localisation d'un bateau : sa table (`hull.locationTable`, la maritime à défaut) lue à la colonne
+ *  de son gréement. MDG 13 l.573-582 ; MSRC 07 l.48-58 */
+export const tableDeLocalisationDeNavire = (table: string | null | undefined, greement: ShipRig): string =>
+  `localisation-${table ?? TABLE_NAVALE_PAR_DEFAUT}-${greement}`;
+
+/** Les Localisations de bateau, une table tirable par livre et par gréement. MDG 13 l.573-582 ; MSRC 07 l.48-58 */
+export const tablesDeLocalisationDeNavire = memoParIdentite((cat: Catalogue) => new Map<string, TableStepDef>(
+  ([TABLE_NAVALE_PAR_DEFAUT, 'navire-fluvial'] as const).flatMap((id) => {
+    const entries = cat['localisation.json']?.[id]?.entries;
+    return entries ? GREEMENTS.map((greement): [string, TableStepDef] => {
+      const rows = entries.map((r) => ({ min: r.min, max: r.max, id: r[greement], label: shipLocationLabel(r[greement]) }));
+      return [tableDeLocalisationDeNavire(id, greement), {
+        label: t('step.localisation'),
+        die: deDeLaTableTiree({ die: { n: 1, sides: 100 } }),
+        rows,
+        lines: (die) => [garanti(findTableEntry(rows, die).label, id, 'Localisation de navire')],
+      }];
+    }) : [];
+  }),
+));
 
 /** La table de Localisation de la forme `forme`, celle de l'humanoïde à défaut, comme `hitLocationByShape`. LDB 76 l.25 */
 export const tableDeLocalisation = (forme: BodyShape, cat: Catalogue): string =>

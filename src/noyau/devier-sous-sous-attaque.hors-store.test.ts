@@ -1,12 +1,12 @@
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { elanFixe } from '../engine/elan.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
-import { type EntreeDuJournal } from '../engine/journal';
 import { degatsSubis } from '../engine/repair';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import type { BattleState } from './etat';
 import { seedBattleRng } from './battleRng';
-import { applyHullCriticalToTarget, jouerLesTirsDeBordee } from './combatFlow';
+import { jouerLesTirsDeBordee } from './combatFlow';
+import { subirLesCritiques } from './critiqueDeNavire.testkit';
 import { draineCascade, draineEtapes, tirerLesLocalisations } from './cascade.testkit';
 import { deDeLaLocalisation } from '../engine/critical.testkit';
 import { spawnEnemy } from './monde/spawn';
@@ -161,6 +161,9 @@ const jet = { label: 'CC', base: 60, modifier: 0, target: 60, roll: 44, success:
 const marinHeros = (pb = 20): Combatant => mk('heros', 'marin', { pos: { x: 6, y: 5 }, armour: { ...PA3 }, items: [piece()], wounds: blessuresDeBase(20, pb) });
 const contre = (att: Combatant, marin: Combatant): AttackResult => toucheAuJetPose(att, structuredClone(marin), hache, jet, 2, {}, false);
 
+/** La Localisation du Critique de `nav` tombe sur l'Équipage (d100 5, MDG 13 l.576), sous le coup `coup` de `auteur`. */
+const critiqueALEquipage = (auteur: Combatant, nav: Combatant, weapon: string, coup: CoupDeTouche): void =>
+  subirLesCritiques(banc, { coqueId: nav.id, auteurId: auteur.id, file: ['aTirer'], coup: { ctx: { attackerId: auteur.id, attackerKind: auteur.kind, weapon, coup }, lieu: 'corps', origine: 'coup-critique' } }, { localisation: 5 });
 /** Le Critique de coque à l'Équipage, porté par un coup de hache sur le navire du marin. */
 function critiqueDEquipage(marin: Combatant): { att: Combatant; nav: Combatant } {
   const att = mk('ennemi', 'att', { pos: { x: 8, y: 5 } });
@@ -169,11 +172,7 @@ function critiqueDEquipage(marin: Combatant): { att: Combatant; nav: Combatant }
   poser([att, nav, marin]);
   seedBattleRng(1);
   const coup: CoupDeTouche = { mode: 'melee', weapon: hache, res: toucheAuJetPose(att, nav, hache, jet, 2, {}, false) };
-  const log: EntreeDuJournal[] = [];
-  applyHullCriticalToTarget(nav, 'voile', log, banc.setState, {
-    get: banc.getState, forcedLocRoll: 5, suppressReveal: true,
-    ctx: { attackerId: att.id, attackerKind: att.kind, weapon: hache.label, coup },
-  });
+  critiqueALEquipage(att, nav, hache.label, coup);
   return { att, nav };
 }
 
@@ -240,10 +239,7 @@ function critiqueDEquipageAuProjectile(marin: Combatant): { lieuDeTouche: HitLoc
   const sort = findSpellById('carreau')!;
   const mres = evaluateMissile(mage, nav, sort, { cast: true, roll: 21, target: 90, sl: drFixe(4), isCritical: true, isFumble: false });
   const coup: CoupDeTouche = { mode: 'projectile', touche: { casterId: mage.id, de: mage.id, targetId: nav.id, spell: sort, mres, zoneTalentMod: 0, critWound: true, overcastDamageSteps: 0, overcastDurationSteps: 0 } };
-  applyHullCriticalToTarget(nav, 'voile', [], banc.setState, {
-    get: banc.getState, forcedLocRoll: 5, suppressReveal: true,
-    ctx: { attackerId: mage.id, attackerKind: mage.kind, weapon: sort.label, coup },
-  });
+  critiqueALEquipage(mage, nav, sort.label, coup);
   return { lieuDeTouche: mres.location };
 }
 

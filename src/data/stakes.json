@@ -2943,6 +2943,40 @@
     }
   },
   {
+    "id": "navire-localisation",
+    "type": "stakes",
+    "label": "Localisation d’un Critique de navire",
+    "cascade": "combat",
+    "template": "Un d100 tire la Localisation du navire que le Critique endommage, dans la colonne de son gréement.",
+    "form": "descripteur",
+    "rule": {
+      "id": "critiques-de-bateau",
+      "type": "regle"
+    },
+    "source": {
+      "book": "mer-des-griffes",
+      "page": 115,
+      "note": "MDG 13 l.573-582"
+    }
+  },
+  {
+    "id": "navire-critique",
+    "type": "stakes",
+    "label": "Critique de navire",
+    "cascade": "combat",
+    "template": "Un d10 sur le tableau des Critiques de la Localisation : la ligne tirée dit l’avarie du navire et ce qu’elle fait subir à son équipage.",
+    "form": "descripteur",
+    "rule": {
+      "id": "critiques-de-bateau",
+      "type": "regle"
+    },
+    "source": {
+      "book": "mer-des-griffes",
+      "page": 117,
+      "note": "MDG 13 l.664"
+    }
+  },
+  {
     "id": "maladresse",
     "type": "stakes",
     "label": "Maladresse",

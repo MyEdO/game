@@ -11,7 +11,6 @@ import { d100, RNG } from './dice';
 import { t } from '../i18n';
 import type { PlayerText } from '../i18n/playerText';
 import { nomDe } from './nom';
-import { garanti } from '../lib/garanti';
 import {
   rollTest,
   jeterLeDe,
@@ -76,7 +75,6 @@ import {
 import { weatherTestMods } from './weatherTestMod';
 import { precipitationTestMods } from './seaWeather';
 import { hitLocationByShape } from './localisationDuCoup';
-import { findTableEntry } from './tables';
 import { maxBy } from './pick';
 import {
   combatTestPenaltyParts,
@@ -207,25 +205,9 @@ export type ShipRig = 'avirons' | 'voile' | 'mixte';
  *  aussi les « Rames » du bateau fluvial (mêmes avirons). */
 export type ShipLocation = Catalogue['localisation.json']['navire']['entries'][number]['avirons'];
 
-/** Id de table de Localisation navale — union FERMÉE : `navire` (MDG 13) / `navire-fluvial` (MSRC 7).
- *  Miroir du schéma de la coque (`hull.locationTable`, `data/schemas/defs/vehicles.ts`). */
-const TABLES_NAVALES = { navire: true, 'navire-fluvial': true } as const;
-type ShipLocTableId = keyof typeof TABLES_NAVALES;
-const isShipLocTableId = (id: string): id is ShipLocTableId => id in TABLES_NAVALES;
-
 /** Tableau de Localisation humanoïde (LDB 13 l.137-145) — un dé déjà INVERSÉ (1..100). */
 export function hitLocation(reversed: number, cat: Catalogue = catalogueDuProcessus()): HitLocation {
   return hitLocationByShape(reversed, 'humanoide', cat);
-}
-
-/** Localisation d'un coup (d100) sur un BATEAU du gréement donné — `ShipLocation`. `tableId` choisit la
- *  table : `navire` (MDG 13, défaut) ou `navire-fluvial` (MSRC 7). Un id inconnu LÈVE : une coque
- *  fluviale mal orthographiée se résoudrait sinon sur la table maritime, sans un mot. */
-export function shipHitLocation(rig: ShipRig, roll: number, tableId: string = 'navire', cat: Catalogue = catalogueDuProcessus()): ShipLocation {
-  if (!isShipLocTableId(tableId))
-    throw new Error(`shipHitLocation : table de Localisation inconnue « ${tableId} » (attendu : ${Object.keys(TABLES_NAVALES).join(' | ')}).`);
-  const table = garanti(cat['localisation.json']?.[tableId], tableId, 'table de localisation navale');
-  return findTableEntry(table.entries, roll)[rig];
 }
 
 export { locationLabel } from './types';

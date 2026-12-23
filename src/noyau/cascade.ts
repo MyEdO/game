@@ -1201,6 +1201,10 @@ export function ancreDeLaCascade(s: Pick<Jeu, 'pendingCascade'>): PendingCascade
   return fenetreInsertion?.purpose ?? s.pendingCascade?.purpose;
 }
 
+/** L'accueil d'une étape du monde : la séquence en cours, sinon celle de l'arène en bataille, sinon une séquence neuve. MyEdO/game#7138 */
+export const accueilDuMonde = (s: Pick<Jeu, 'pendingCascade' | 'battle'>): PendingCascade['purpose'] =>
+  ancreDeLaCascade(s) ?? (s.battle ? 'combat' : 'sequence');
+
 /**
  * La FENÊTRE qui accueille une poussée, ou `null` si elle doit aller au STORE (#1508). DEUX formes
  * d'ancrage, parce que le tableau en cours de validation n'est pas toujours dans le slot :
