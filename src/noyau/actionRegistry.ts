@@ -79,7 +79,7 @@ import { parcheminsDe, type ParcheminPorte } from '../engine/lecture';
 import { refusDeLireAuGrimoire, sortsDuGrimoire } from '../engine/grimoire';
 import { combatAdvantageSkills } from '../engine/skillCombatApps';
 import { activeCombatant, placingZoneOf, STANCE_BLOCK } from './combatFlow';
-import { refusDuMouvement, mountablesNear } from './mount';
+import { refusDuMouvement, mountablesNear, mountOf } from './mount';
 import {
   hasFreeWeaponAttack,
   refusActionDepensee,
@@ -456,6 +456,8 @@ export const ACTION_GATES: Record<GateDAction, (ctx: ActionCtx) => ActionGate> =
   'frenesie-possible': (ctx) => (isFrenzyCapable(ctx.active, catalogueDu(ctx)) && !isFrenzied(ctx.active) ? ok : no({ motif: 'noFrenzy' })),
   'equipe-a-aider': ({ active, battle, scene }) => (canAidTeam(scene, active, battle.combatants) ? ok : no({ motif: 'noTeamToAid' })),
   monte: ({ active }) => (active.mountId ? ok : no({ motif: 'notMounted' })),
+  /** La monture du porteur a l'État que l'entrée déclare. AA 09 l.62 */
+  'monture-dans-l-etat': ({ active, battle, def }) => (mountOf(battle, active)?.conditions.some((c) => c.id === etatDeclare(def)) ? ok : no({ motif: 'etatNonPorte' })),
   'poste-servi': ({ active }) => (active.mannedPoste ? ok : no({ motif: 'noPosteManned' })),
   /** La barre : le BARREUR la tient (`shipOfCrew`), et la COQUE elle-même (`manoeuvrerLeNavire` accepte l'un ou l'autre). */
   'a-la-barre': (ctx) => {
@@ -487,7 +489,7 @@ export const ACTION_GATES: Record<GateDAction, (ctx: ActionCtx) => ActionGate> =
  *  `offresDeLActif` ne l'offre pas ; tout autre refus FERME l'offre en gardant sa raison. */
 export const GATES_DE_PERTINENCE: ReadonlySet<GateDAction> = new Set<GateDAction>([
   'fantassin', 'set-de-melee', 'tireur', 'casque-a-visiere', 'arme-de-repousse', 'engage', 'battement-connu', 'distraire-connu', 'battement-de-lame-connu', 'desarmement-connu', 'coup-bas-connu', 'desarmer-connu', 'porte-bouclier-du-crb', 'rang-a-transmettre',
-  'dressage-en-combat', 'frenesie-possible', 'equipe-a-aider', 'monte', 'pas-deja-en-joue', 'poste-servi', 'a-la-barre', 'navire', 'vehicule', 'pause-de-round', 'reserve-a-evacuer', GATE_ETAT_PORTE, 'depense-offerte', 'sous-l-ivresse', 'plateau-a-quitter',
+  'dressage-en-combat', 'frenesie-possible', 'equipe-a-aider', 'monte', 'monture-dans-l-etat', 'pas-deja-en-joue', 'poste-servi', 'a-la-barre', 'navire', 'vehicule', 'pause-de-round', 'reserve-a-evacuer', GATE_ETAT_PORTE, 'depense-offerte', 'sous-l-ivresse', 'plateau-a-quitter',
 ]);
 
 /** L'arme à distance que prend `approvisionnerLArme` sans arme désignée : la première du porteur. */
@@ -924,6 +926,7 @@ const ARGUMENTS_DE_LA_BARRE: { readonly [V in keyof VerbesDeLaBarre]: LectureDuV
   manoeuvrerSurSoi: { args: [{ cle: 'maneuverId' }], requis: ['maneuverId'] },
   monterEnSelle: { args: [{ cle: 'targetId', defaut: ({ active, battle, scene, state }) => mountablesNear(state, battle, scene, active)[0]?.id, omissible: true }] },
   mettrePiedATerre: {},
+  calmerLaMonture: { args: [{ entree: etatDeclare }] },
   servirLePoste: { args: [{ cle: 'posteUid', defaut: ({ active, battle, scene }) => servablePostes(scene, active, battle.combatants)[0]?.poste.item.uid, omissible: true }] },
   quitterLePoste: {},
   pousserLEngin: {},

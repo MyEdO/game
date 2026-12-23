@@ -88,7 +88,7 @@ const COUVERT_AILLEURS = new Map<string, string>([
   // Porteurs de Groupe (#3045) : le Trait octroie son Groupe, le reste de la discipline reste narratif.
   ['beni', 'Groupe `religion` (capabilities.grantGroups, lu par groupesDe) ; Bénédictions de PNJ sans liste de prières dans la donnée'],
   ['dresse-monture', 'Groupe `animaux-domestiques` (groupesDe) ; capacité `monture` (LDB 85 l.112 ; AA 09 l.23), lue par `accepteUnCavalier` : possession, `canMount`, `ridesEntityId`'],
-  ['dresse-cavalerie-de-choc', 'Groupe `animaux-domestiques` (groupesDe) ; charge en bon ordre (Aux Armes, formations) non modélisée'],
+  ['dresse-cavalerie-de-choc', 'Groupe `animaux-domestiques` (groupesDe) ; capacité `chargeDeChoc` (AA 09 l.86-90), lue par `ouvrirLaChargeDeChoc` : renverse les plus petits sur le passage de la Charge'],
   ['dresse-rapporteur', 'Groupe `animaux-domestiques` (groupesDe) ; discipline narrative (rapport)'],
   ['dresse-revenir-a-la-maison', 'Groupe `animaux-domestiques` (groupesDe) ; discipline narrative (retour au bercail)'],
   ['dresse-trait', 'Groupe `animaux-domestiques` (groupesDe) ; discipline narrative (animal de trait, LDB 85 l.118)'],

@@ -513,6 +513,10 @@ const NOMMES = [
   'penurie|saturation',
   // `navireMod.jusqua` (#3606 M2e) : l'échéance de bord d'un modificateur de navire.
   'carenage|evenementDeBord',
+  // `tirEnSelleSchema` : les côtés où tire un cavalier. AA 09 l.40
+  'avant|main',
+  'cavalier-surpris|cavalier-sonne|monture-surprise|monture-empetree',
+  'cavalier|monture',
   // `cibleDeFeuilleSchema` (#3606 M2e) : la cible d'une feuille `ops` nommée par une chaîne ; `porteurs`, Lustria 87 l.51.
   'groupe|porteurs|heros|navire|membreAuHasard|participants|compagnonsTemoins|target|caster',
   // `payeurSchema` (`grammaire/mecanique.ts`, #5468) : qui paie un prix.
@@ -579,6 +583,7 @@ const NOMMES = [
   'echelon|statut',
   // `environnementDeSceneSchema` : la classification écologique d'une scène, qui borne un passif ou un attribut de Domaine. LDB 48 l.690 ; CRB 028 l.80 ; ADE II 04 l.504
   'rural|urbain|sauvage',
+  's-accrocher',
   // `modeleDePorteSchema`, `modeleDePortailSchema` (#7260) : les dessins des portes et des grandes portes du bâti.
   'cintree|linteau|coupee|vitree|panneaux|cloutee|naine|fortune',
   'lames|croix|panneaux|ferree',

@@ -149,7 +149,7 @@ import type { sequenceCumulsDeLaManche } from './sequenceCore';
 /** Les actions du lexique des verbes (#3371 §3.1) : un verbe manuscrit se nomme `<action>` ou `<action><Complément>`, ou
  *  à la forme pronominale (`seRelever`). */
 type ActionDuLexique = 'acheter' | 'actionner' | 'affecter' | 'affronter' | 'aider' | 'annuler' | 'approvisionner'
-  | 'armer' | 'asperger' | 'avancer' | 'avitailler' | 'basculer' | 'carener' | 'ceder' | 'changer' | 'chanter' | 'chercher'
+  | 'armer' | 'asperger' | 'avancer' | 'avitailler' | 'basculer' | 'calmer' | 'carener' | 'ceder' | 'changer' | 'chanter' | 'chercher'
   | 'cliquer' | 'commander' | 'creer' | 'debarquer' | 'depenser' | 'deplacer' | 'deposer' | 'desarmer' | 'designer'
   | 'dissiper' | 'ecrire' | 'effacer' | 'embarquer' | 'encourager' | 'engager' | 'entrainer' | 'entrer' | 'epingler' | 'equiper'
   | 'evaluer' | 'faire' | 'fixer' | 'focaliser' | 'forcer' | 'fouiller' | 'franchir' | 'gagner' | 'garnir'
@@ -331,6 +331,7 @@ type MotDuLexique = ActionDuLexique | ActionDeLaMachinerie | ActionDeFenetre | A
   | 'cacher'
   | 'cadre'
   | 'calme'
+  | 'calmer'
   | 'camera'
   | 'camp'
   | 'campagne'
@@ -365,6 +366,7 @@ type MotDuLexique = ActionDuLexique | ActionDeLaMachinerie | ActionDeFenetre | A
   | 'chemin'
   | 'chercher'
   | 'chirurgie'
+  | 'choc'
   | 'choisie'
   | 'choix'
   | 'chute'
@@ -477,6 +479,7 @@ type MotDuLexique = ActionDuLexique | ActionDeLaMachinerie | ActionDeFenetre | A
   | 'deroute'
   | 'derriere'
   | 'des'
+  | 'desarconner'
   | 'desarmement'
   | 'desavantage'
   | 'desengagement'

@@ -227,6 +227,11 @@ export function resserrerLEtreinte(c: Combatant, etat: string, force: number): v
   if (prise) prise.escapeStrength = (prise.escapeStrength ?? 0) + force;
 }
 
+/** Le cavalier `c`, que l'État `etat` retient, s'est accroché à sa monture. AA 09 l.134 */
+export function tenirEnSelle(c: Combatant, etat: string): void {
+  for (const e of inscriptible(c).conditions) if (e.id === etat) e.tenuEnSelle = true;
+}
+
 /** Pions retirés par un Test réussi au DR `dr`, un plus l'échelle `parDR` (`slBonus`), bornés aux `stacks` présents ; aucun sur
  *  un échec. LDB 16 l.66, l.76, l.84, l.107, l.127 ; CRB 042 l.43 */
 export function recoveredStacks(dr: number, stacks: number, success: boolean, parDR: PerSL = UN_PAR_DR): number {

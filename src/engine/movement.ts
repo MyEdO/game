@@ -5,7 +5,6 @@ import { RNG } from './dice';
 import { effectiveChar } from './characteristics';
 import type { MitigationDesBlessures } from './faits';
 import { DIFFICULTE_PAR_DEFAUT, type Combatant, type Difficulty } from './types';
-import type { RefDesignee } from '../data/schemas/grammaire/ref';
 import { rollTest, cibleMesuree, type CibleMesuree, type JetDeTest, type JetPose } from './tests';
 import { effectiveMovement } from './encumbrance';
 import { casesDansLaPortee, casesDansLaPorteeSansPlancher, enUnites } from './grid';
@@ -16,6 +15,7 @@ import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { garanti } from '../lib/garanti';
 import { issueDeMarge } from './issueDeTest';
 import { slBonus } from './formule';
+import { sizeGap, type SizeCategory } from './size';
 
 /**
  * Le plus PETIT Mouvement effectif (`effectiveMovement`) des membres fournis ; liste vide → 0, plancher
@@ -24,13 +24,6 @@ import { slBonus } from './formule';
  */
 export function slowestMovement(membres: readonly Combatant[]): number {
   return membres.length ? Math.max(0, Math.min(...membres.map((c) => effectiveMovement(c)))) : 0;
-}
-
-/** Le Test de fiche que jette un cavalier (LDB 14 l.179), posé UNE fois par l'étape de la Course,
- *  `etapeDeCourse`, que l'IA joue aussi par le geste du joueur. Le saut et la chute volontaire ne se jouent pas montés : refus
- *  `piedATerreRequis` (`gesteDArete`, `noyau/gesteDArete.ts`), saut du groupe hors combat (`noyau/monde/jumpMove.ts`). */
-export function testDuCavalier<T extends { readonly skill: RefDesignee }>(actor: Pick<Combatant, 'mountId'>, test: T): T {
-  return actor.mountId ? { ...test, skill: { id: 'chevaucher' } } : test;
 }
 
 /** Distance du Tour de Course en cases : la Marche `2·marche` mètres plus la Course `4·course + DR` mètres, en portée
@@ -121,6 +114,12 @@ export function fallFromTest(t: JetPose, metres: number, cat: Catalogue): IssueD
 
 /** La règle des Dégâts de chute du cœur de `cat` (fiche `chute`). LDB 15 l.80, l.84 ; CRB 037 l.45 */
 export const degatsDeChute = (cat: Catalogue) => garanti(entreeDe('regles', 'chute', cat)?.degatsDeChute, 'chute', 'Dégâts de chute');
+
+/** La hauteur dont tombe le cavalier d'une monture de Taille `taille`, en mètres. AA 09 l.114 */
+export function hauteurDeSelle(taille: SizeCategory | undefined, cat: Catalogue): number {
+  const { metres, auDelaDe, metresParCran } = garanti(entreeDe('regles', 'tomber-d-une-monture', cat)?.desarconnement, 'tomber-d-une-monture', 'hauteur de la chute');
+  return metres + metresParCran * Math.max(0, sizeGap(taille, auDelaDe, cat));
+}
 
 /** Tolérance flottante d'une hauteur mesurée, en mètres. */
 const EPSILON_M = 1e-9;

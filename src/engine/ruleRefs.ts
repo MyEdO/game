@@ -176,12 +176,15 @@ export const estRegleAUneRangee = (id: string): id is RegleChiffree =>
  * Les règles qui NOMMENT un Test et ses clés, que le moteur lit de leur fiche (`regles.json`, champ
  * `tests`) par `testDeRegle` (`src/engine/reglesChiffrees.ts`) : aucun site n'écrit sa compétence, sa
  * Difficulté ni son libellé — ni l'ouvreur, ni le jet, ni l'écran qui l'annonce ou le propose. Seule
- * substitution de site : la compétence du cavalier (`testDuCavalier`, `src/engine/movement.ts`,
+ * substitution de site : la compétence du cavalier (`chevaucher`, `src/noyau/mount.ts`,
  * LDB 14 l.179). Clés = ids des fiches : la SITUATION que le Test tranche, jamais sa compétence. #1173
  */
 export const TESTS_DE_REGLE = {
   course: ['courir'],
   chute: ['tenter'],
+  'tomber-d-une-monture': ['cavalier-surpris', 'cavalier-sonne', 'monture-surprise', 'monture-empetree', 's-accrocher', 'remarquer-la-chute'],
+  'calmer-la-monture': ['calmer'],
+  'cavalerie-de-choc': ['esquiver'],
   saut: ['avec-elan', 'sans-elan'],
   fuite: ['touche-en-fuyant'],
   'calme-d-approche': ['se-rapprocher', 'source-se-rapproche'],

@@ -102,6 +102,13 @@ export function refusDeLaMontureEmportee(battle: Pick<BattleState, 'combatants'>
   return monture && !isControlledMount(monture, cat) && isActionLocked(monture, cat) ? { motif: 'montureEmportee', qui: nomDe(c) } : null;
 }
 
+/** `c`, ou la monture qui partage son tour (`isControlledMount`), est sous un État qui lui impose de fuir (`isActionLocked`).
+ *  LDB 16 l.52 ; AA 09 l.62 */
+export function doitFuir(battle: Pick<BattleState, 'combatants'>, c: Combatant, cat: Catalogue): boolean {
+  const monture = inBattleId(battle, c.mountId);
+  return isActionLocked(c, cat) || (!!monture && isControlledMount(monture, cat) && isActionLocked(monture, cat));
+}
+
 /** Un effet actif retient le porteur au combat (`fleeForbidden`). VDM 09 l.354 */
 export function refusDeFuirSousEffet(c: Combatant): RaisonDuRefus | null {
   return effetsAgissants(c).some((effect) => effect.fleeForbidden) ? { motif: 'retenuAuCombat' } : null;
@@ -142,7 +149,8 @@ export function refusDeCourse(scene: Scene | null, battle: BattleState, c: Comba
 
 /** Verdict de la Charge (LDB 15 l.35-37), lu par le gate `charge-possible`, `computeChargeReach` et `attackPlan`. */
 export function refusDeCharge(scene: Scene | null, battle: BattleState, c: Combatant, cat: Catalogue = catalogueDuProcessus()): RaisonDuRefus | null {
-  return refusEngage(battle.combatants, c) ?? refusRampe(c, cat) ?? refusHorsDEtatDAgir(c, cat) ?? refusSansFrappeDArme(battle, c, cat) ?? refusPriereImposee(c) ?? refusSansMouvement(scene, battle, c) ?? refusMouvementEntame(battle);
+  return refusEngage(battle.combatants, c) ?? refusRampe(c, cat) ?? refusHorsDEtatDAgir(c, cat) ?? refusSansFrappeDArme(battle, c, cat) ?? refusPriereImposee(c) ?? refusSansMouvement(scene, battle, c)
+    ?? (doitFuir(battle, c, cat) ? { motif: 'montureEmportee', qui: nomDe(c) } : null) ?? refusMouvementEntame(battle);
 }
 
 /** Les budgets d'allure `budgets` que la porte du joueur laisse à `c` : la Charge et la Course, `null` quand elle les

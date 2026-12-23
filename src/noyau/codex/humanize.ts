@@ -937,6 +937,9 @@ export function humanizeOp(o: GameOp | OpAppliquee, cat: Catalogue = catalogueDu
     case 'interruptFocus': return t('codex.op.focalisationInterrompue');
     case 'incantationImparfaite': return t('codex.op.incantationImparfaite');
     case 'breakBlade': return t('codex.op.lameBrisee');
+    case 'desarconner': return t('codex.op.desarconner');
+    case 'tenirEnSelle': return t('codex.op.tenirEnSelle');
+    case 'quitterLaRencontre': return t('codex.op.quitterLaRencontre');
     case 'push': {
       const { impact } = o;
       const collision = impact

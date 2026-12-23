@@ -157,6 +157,8 @@ export interface VerbesDeLaBarre {
    *  plus proche. */
   monterEnSelle: (mountId?: IdDeCombattant) => void;
   mettrePiedATerre: () => void;
+  /** Tente de retirer l'État `etat` (`rule` de l'entrée) à sa monture. AA 09 l.62 */
+  calmerLaMonture: (etat: IdDeCondition) => void;
   /** « Servir cette pièce » (MDG 12) : le héros actif sert le poste servable `posteUid` (chef s'il est libre, renfort
    *  sinon) ; omis, le 1ᵉʳ servable. Action gratuite (LDB 13 l.106, #3595). KIND-AGNOSTIQUE. */
   servirLePoste: (posteUid?: IdDePoste) => void;

@@ -572,6 +572,7 @@ export type RaisonDuRefus =
   | { motif: 'tirHorsArc'; arme: NomDeDonnee; cote: FireArc }
   | { motif: 'armesADistanceBannies'; arme: NomDeDonnee }
   | { motif: 'tirEmpecheParLeTemps'; arme: NomDeDonnee }
+  | { motif: 'horsDuTirEnSelle'; arme: NomDeDonnee }
   | { motif: 'sansMunition'; arme: NomDeDonnee; munition: NomDeDonnee }
   | { motif: 'fearNoApproach'; qui: NomDeDonnee; source: NomDeDonnee }
   | { motif: 'actionInconnue'; id: string }

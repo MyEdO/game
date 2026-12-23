@@ -16,7 +16,7 @@ import type { CatalogueDeLaPartie, MachinerieDuNoyau } from './machinerieDuNoyau
 import { catalogueDu } from '../engine/catalogueDu';
 import { tickCombatAuto } from './combatAuto';
 import type { ModeDeTouche } from '../data/schemas/grammaire/valeurs';
-import { pointeurDeplace, type Jeu, type BattleState, type ShootingStanceKey } from './etat';
+import { type Jeu, type BattleState, type ShootingStanceKey } from './etat';
 import {
   ACTION_GATES,
   actionGate,
@@ -102,6 +102,7 @@ import {
   capaciteDeCibles,
   surincantationRejugee,
   applySurprise,
+  rentrerDansLOrdre,
   sortirDeLOrdre,
   resolveMovement,
   retenuParLaPeur,
@@ -160,8 +161,8 @@ import {
   mountOf,
   mountablesNear,
   isControlledMount,
-  insertByInitiative,
   desengagerLeCouple,
+  chevaucher,
 } from './mount';
 import { compagnonsDuHeros, heroCombatMount } from '../engine/mountTravel';
 import { freeTilesNear } from './summonFlow';
@@ -328,7 +329,7 @@ import { drDuCritiqueDeNavire, synchroniserLesEtatsNavals } from '../engine/ship
 import { resolveCrewTestByRoles, crewTestSuccess, capToSuccesMinime, crewRoleValue } from '../engine/crewMorale';
 import { knownShanties } from '../engine/combatFeatures/dispatch';
 import { acquerirLeTrait } from './cibleAcquise';
-import { combatStakeRef} from '../data/schemas/catalogue/enjeuDeCascade';
+import { combatStakeRef, derivedStake } from '../data/schemas/catalogue/enjeuDeCascade';
 import {
   actionDuVerbe,
   coeurDeLaPartie,
@@ -1166,17 +1167,26 @@ export function createCombatSlice(get: Get, set: Set) {
       const active = activeCombatant(battle);
       if (!active || !active.mountId) return;
       const mount = mountOf(battle, active);
-      const wasControlled = !!mount && isControlledMount(mount, get().catalogue);
       const lien: Applique = [];
       dismount(battle, scene, active, lien);
-      // Monture sans tour propre (`isControlledMount`) : réintègre l'ordre à son rang d'Initiative.
-      const orderPatch: Partial<BattleState> = {};
-      if (wasControlled && mount) {
-        orderPatch.order = insertByInitiative(battle.order, battle.combatants, mount.id);
-        orderPatch.baseOrder = insertByInitiative(battle.baseOrder ?? battle.order, battle.combatants, mount.id);
-        Object.assign(orderPatch, pointeurDeplace(battle, active.id, orderPatch.order.indexOf(active.id))); // garder le pointeur sur le cavalier qui descend
-      }
-      set({ battle: { ...battle, ...orderPatch, movementUsed: mountMovement(battle, active, echelleDe(get().scene)), action: null, reachable: new Map(), log: prolonger(get(), battle.log, lien.map((e) => evDAction('deplacement', 'pied-a-terre', e, active.id))) } });
+      if (mount) rentrerDansLOrdre(battle, mount.id);
+      set({ battle: { ...battle, movementUsed: mountMovement(battle, active, echelleDe(get().scene)), action: null, reachable: new Map(), log: prolonger(get(), battle.log, lien.map((e) => evDAction('deplacement', 'pied-a-terre', e, active.id))) } });
+      bus.emit(EVT.SCENE_DIRTY);
+    },
+
+    // AA 09 l.62
+    calmerLaMonture: (etat: string) => {
+      const barre = barreDuGeste(get());
+      if (barre.forme !== 'ouverte') return void refuserGesteDuSiege(get, set, barre.raison);
+      const { active, battle } = barre;
+      const cat = get().catalogue;
+      if (refuseParSonEntree(get, set, 'calmer-la-monture', active, battle)) return;
+      const monture = garanti(mountOf(battle, active), active.id, 'monture à calmer');
+      const { aLaReussite, perSL } = garanti(entreeDe('regles', 'calmer-la-monture', cat)?.calmeDeLaMonture, 'calmer-la-monture', 'calme de la monture');
+      set({ battle: { ...markActed(get, set), action: null } });
+      journaliser(get, set, [], 'information', { extra: [evDuGeste('information', { id: active.id, nom: nomDe(active) }, { verbe: 'joue', entite: { kind: 'action', id: 'calmer-la-monture' } })] });
+      openSkillTest(get, set, { ...testDeRegle('calmer-la-monture', 'calmer', cat), skill: chevaucher(monture, cat), stake: derivedStake({ kind: 'regle', id: 'calmer-la-monture' }, cat) },
+        combatConditionCtx(active, {}), { kind: 'effet', effet: { type: 'ops', on: 'heros', heroId: monture.id, ops: [{ op: 'removeCondition', id: { id: etat }, value: aLaReussite, valuePerSL: perSL }] } }, EMPTY_FLOW, { actorId: active.id });
       bus.emit(EVT.SCENE_DIRTY);
     },
 

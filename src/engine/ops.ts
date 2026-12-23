@@ -487,7 +487,7 @@ export function avantageDeCampSansFiche(avant: Elan, ops: readonly GameOp[], pla
       if (typeof o.amount !== 'number' && !ref) throw new Error(`[avantage de camp] formule d'Avantage sans fiche où la résoudre (#2333)`);
       return elanApresGain(n, Math.max(0, typeof o.amount === 'number' ? o.amount : resolveFormula(o.amount, ref!, rng, undefined, undefined, undefined, undefined, undefined, undefined, cat)), plafond, 'contenu', undefined, cat);
     }
-    if (o.op === 'spendAdvantage') return elanApresPerte(n, o.amount ?? 'tout', 'contenu', cat);
+    if (o.op === 'spendAdvantage') return elanApresPerte(n, o.amount ?? 'tout', 'contenu', undefined, cat);
     throw new Error(`[avantage de camp] op « ${o.op} » hors du vocabulaire d'Avantage d'un camp sans fiche (#2333)`);
   }, avant);
 }
@@ -3025,6 +3025,9 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
       case 'grantFreeAttack':
       case 'interruptFocus':
       case 'breakBlade':
+      case 'desarconner':
+      case 'tenirEnSelle':
+      case 'quitterLaRencontre':
       case 'chain':
       case 'delayed':
       case 'shipCritical':

@@ -1761,6 +1761,7 @@
       "page": 107
     },
     "capabilities": {
+      "chargeDeChoc": true,
       "grantGroups": [
         "animaux-domestiques"
       ]

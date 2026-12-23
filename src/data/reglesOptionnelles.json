@@ -714,6 +714,17 @@
     "hint": "Une monture non dressée pour la guerre, Engagée, fuit à son tour avec son cavalier."
   },
   {
+    "id": "monture-sans-cavalier-s-eloigne",
+    "type": "reglesOptionnelles",
+    "label": "La monture sans cavalier s’éloigne",
+    "ref": "AA 09 l.116",
+    "maison": "Le livre laisse au MJ d’autoriser l’animal à remarquer que son cavalier est tombé, et de dire ce qu’il fait ensuite : « Généralement, elle va s’arrêter quelques minutes plus tard » (AA 09 l.116). Par défaut, une monture debout dont le cavalier tombe fait le Test de Perception Accessible (+20) : réussi, elle s’arrête et reste en jeu ; raté, elle s’éloigne et sort de la rencontre.",
+    "group": "Combat",
+    "kind": "flag",
+    "default": true,
+    "hint": "La monture dont le cavalier vient de tomber le remarque et reste, ou s’éloigne du combat."
+  },
+  {
     "id": "encercle-seuil-espace-clos",
     "type": "reglesOptionnelles",
     "label": "Seuil de l’Encerclé en espace clos",

@@ -19,6 +19,7 @@ import { oppositionDeLEtape } from '../cascade';
 import type { Get } from '../flowTypes';
 import { inBattleId } from '../monde/combatants';
 import type { CascadeRoll, CascadeStep } from '../pendings';
+import { corpsQuiForce } from '../mount';
 import { monoStep, rollSansPilote } from '../rollSeam';
 import { conditionsTenues } from '../soldeDuJet';
 import type { BuiltCascadeStep } from '../stepBrand';
@@ -120,7 +121,7 @@ export function etapeDeRecuperation(
   const rt = garanti(resolveRecoverTest(porteur, etat, battle ?? undefined, cat), etat, 'Test de récupération admis');
   const entrave = rt.opposition;
   const source = entrave?.jet.porteur ? garanti(inBattleId(battle, entrave.jet.porteur), entrave.jet.porteur, 'source de l’entrave') : undefined;
-  const selonLaTaille = source && issuesSelonLaTaille(source, porteur, cat);
+  const selonLaTaille = source && issuesSelonLaTaille(source, corpsQuiForce(battle, porteur), cat);
   const aT = entrave && (entrave.value !== undefined
     ? { ...rollSansPilote(get, undefined, entrave.jet.teste, entrave.value, entrave.difficulty, battleRng()), base: entrave.base }
     : rollFrozenOpposedAttacker(garanti(source, etat, 'source de l’entrave'), entrave.jet.teste, entrave.difficulty, conditionsTenues(get()), 0, cat));

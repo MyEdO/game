@@ -57,7 +57,8 @@
     },
     "combat": {
       "reglesIgnorees": [
-        "esquive-montee"
+        "esquive-montee",
+        "tir-en-selle"
       ]
     },
     "variants": [

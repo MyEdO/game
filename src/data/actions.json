@@ -984,6 +984,31 @@
     "rendu": null
   },
   {
+    "id": "calmer-la-monture",
+    "type": "actions",
+    "label": "Calmer sa monture",
+    "icon": "action/monter-en-selle",
+    "surface": "gestes",
+    "gate": [
+      "monte",
+      "monture-dans-l-etat",
+      "action-libre"
+    ],
+    "run": "calmerLaMonture",
+    "coutAction": "action",
+    "maison": "Le livre ne dit pas ce que coûte le Test ; il prend l’Action, comme un État se retire (LDB 16 l.66).",
+    "rule": {
+      "id": "brise",
+      "type": "etat"
+    },
+    "source": {
+      "book": "aux-armes",
+      "page": 106,
+      "note": "AA 09 l.62"
+    },
+    "rendu": null
+  },
+  {
     "id": "service-poste",
     "type": "actions",
     "label": "Servir cette pièce",

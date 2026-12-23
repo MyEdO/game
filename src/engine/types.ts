@@ -507,6 +507,8 @@ export interface ConditionInstance {
    *  l'op `condition.escapeStrength` (ex. Force Mentale du lanceur d'un Enchevêtrement). Si présente, le
    *  flux de récupération l'oppose AU LIEU de la Force de la source vivante — vaut même lanceur absent. */
   escapeStrength?: number;
+  /** Le cavalier que cet État retient s'est accroché à sa monture (`corpsQuiForce`). AA 09 l.134 */
+  tenuEnSelle?: true;
   /** Seuil de DR FIGÉ d'un État à Test NON opposé (Empêtré « se libérer » — Filets, Zoo Impérial p.29 :
    *  « Test de Force Intermédiaire (+0) et obtenir un nombre de DR égal à l'Indice du filet ») : posé par
    *  l'op `condition.escapeThreshold`. Si présent, le flux de récupération exige DR ≥ ce seuil (au lieu

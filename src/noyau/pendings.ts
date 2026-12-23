@@ -1252,6 +1252,20 @@ export interface FleeToucheSlot extends RollParticipant {
 }
 export type FleeSlot = FleeBackstabSlot | FleeToucheSlot;
 
+/** Une Charge de cavalerie de choc en cours (`combat/chargeDeChoc.ts`) : d'où le couple s'est élancé, ce qu'il lui reste de
+ *  chemin et de Mouvement (`portee`, celui de l'élan), les créatures qu'il a passées, et celle qui lui répond, `riposte` si elle
+ *  frappe avant d'encaisser. `offre` : l'attaque de l'approche et ce qu'elle a coûté. AA 09 l.86-90 */
+export interface ChargeDeChoc {
+  chargeurId: string;
+  cibleId: string;
+  depart: Pt;
+  chemin: Pt[];
+  portee: number;
+  budget: number;
+  passees: string[];
+  offre: Pick<PendingAttack, 'freeKind' | 'weaponUid' | 'coutPaye'> & { reach?: number; forceMelee?: boolean };
+  enCours?: { id: string; blessures: number; riposte?: true };
+}
 /** Une Fuite du CRB en cours : le fuyard, l'adversaire de référence de sa course (`PendingDisengage.foeId`), les
  *  frappeurs dont le créneau reste à jouer, dans l'ordre, et le nombre d'États Brisés à poser. JSON-sérialisable : elle
  *  voyage dans sa clôture. CRB 035 l.57 */
@@ -1816,6 +1830,7 @@ export interface CascadeStepMeta {
     | import('./chasse').ActeDeTraque
     | BladeTrapFreeze
     | boolean
+    | ChargeDeChoc
     | import('./recolte').Chasse
     | ChuteVolontaire
     | import('./verdictsDInterlude').CibleDeDressage
@@ -1902,6 +1917,8 @@ export interface CascadeStepMeta {
   desarmement?: DesarmementEnSuspens;
   /** La queue du coup dont l'étape tire le nombre de projectiles de la volée, ou choisit la cible du suivant. ADE II 04 l.287 */
   volee?: QueueDuCoup;
+  /** La Charge que l'étape fait attendre : renverser ou écarter, la réponse d'une créature, la cible au bout. AA 09 l.86-90 */
+  chargeDeChoc?: ChargeDeChoc;
   /** La munition magique qui a manqué sa cible, et la case où elle tombe si l'étape la retrouve. ADE II 04 l.278 */
   munitionPerdue?: MunitionPerdue;
   /** LDB 18 l.53 ; AA 07 l.32 */

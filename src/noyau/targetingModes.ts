@@ -22,7 +22,7 @@ import { memeSource } from '../engine/suspension';
 import { refDeRegle } from '../engine/reglesChiffrees';
 import type { DifficultyShown } from '../engine/combat';
 import { ciblesBasculees } from './reglagesDuJet';
-import { attackTestLabel, attackTestOf, isHelplessTarget, rangeBandId } from '../engine/combat';
+import { attackTestLabel, attackTestOf, rangeBandId } from '../engine/combat';
 import { castInfo, incantationArcane, isMagicMissile, missileDamage, toucheParLIncantation } from '../engine/magic';
 import { bonus, bonusDeForce, effectiveChar } from '../engine/characteristics';
 import { effectiveRange } from '../engine/weaponDamage';
@@ -50,7 +50,6 @@ import { spellOps, spellOpsVisees, walkFlow } from '../engine/flowCore';
 import { opIsBeneficial, opIsDamage, opIsHostileControl } from '../engine/polariteDesOps';
 import { campOf, type Relation } from '../engine/relations';
 import { mountOf, mountMovement, attackGeomOf, combatGeomOf, pickAttackWeapon } from './mount';
-import { pilotedByHuman } from './netOwnership';
 import { acteursEnJeu, actorIn, corpsDuCouple, inBattleId } from './monde/combatants';
 import { detenteurDuCiblage } from './targetingHolder';
 import { idDansLaSequence, monoStep, ouvrirLEtape } from './rollSeam';
@@ -93,10 +92,7 @@ import {
   activeCombatant,
   castTargetBlock,
   effectiveSpellOf,
-  armerLaSuite,
   declarerLaCharge,
-  emettreLApproche,
-  journaliserLEscalade,
   frappePiloteeEnAttente,
   teleportationEnTete,
   type AttackPreview,
@@ -112,7 +108,9 @@ import {
   type AttackOption,
 } from './combatManeuvers';
 import { captureMoveSnapshot, campAuContact } from './monde/combatGeometry';
-import { displaceSmaller, applyZoneCrossings } from './combatPlacement';
+import { displaceSmaller } from './combatPlacement';
+import { frapperAuBout, menerAuBout } from './combat/approche';
+import { ouvrirLaChargeDeChoc } from './combat/chargeDeChoc';
 import { placerLeCouple } from './monde/spawn';
 import type { IdDIntention } from './designations';
 import { nomDe } from '../engine/nom';
@@ -424,7 +422,7 @@ export function refusDAttaque(get: Get, active: Combatant, target: Combatant, op
   }
   if (plan.kind === 'bloque') {
     const p = previewAttack(get, active, target, undefined, { weaponUid: option.weaponUid });
-    return { reason: p.blocked === 'temps' ? 'tirEmpecheParLeTemps' : p.blocked ? 'los' : p.kind === 'melee' && isEngaged(active, battle.combatants, cat) ? 'engaged' : 'range', raison: plan.reason };
+    return { reason: p.blocked === 'temps' ? 'tirEmpecheParLeTemps' : p.blocked === 'horsDuTirEnSelle' ? 'arc' : p.blocked ? 'los' : p.kind === 'melee' && isEngaged(active, battle.combatants, cat) ? 'engaged' : 'range', raison: plan.reason };
   }
   if (plan.kind === 'attaque' && !option.freeKind && !ft && !isInanimate(target) && !cibleDeMeleeOuverte(active, target, battle.combatants, cat)
     && previewAttack(get, active, target, undefined, { weaponUid: option.weaponUid }).kind === 'melee') {
@@ -689,6 +687,7 @@ function attackClickCommit(get: Get, set: Set, active: Combatant, id: string, op
   let apresDeplacement: readonly string[] | undefined;
   let pa: Jeu['pendingAttack'];
   if (plan.kind === 'charge') {
+    if (ouvrirLaChargeDeChoc(get, set, active, target, plan.path, { ...option, coutPaye })) return; // AA 09 l.86
     // Charge (LDB 15 l.35-37) : se ruer au contact (portée de Course) puis attaquer — manœuvre
     // PLEINE (consomme tout le Mouvement). Combat monté : empreinte/Course de la MONTURE.
     // Undo PRÉ-JET (retour playtest) : capture l'état d'AVANT la charge pour pouvoir Annuler un misclic
@@ -699,15 +698,8 @@ function attackClickCommit(get: Get, set: Set, active: Combatant, id: string, op
       facing: { ...get().facing }, movedPreAction: battle.movedPreAction, movementUsed: battle.movementUsed ?? 0,
       gainedAdvBefore: active.gainedAdvThisRound ?? false, chargedBefore: active.chargedThisTurn ?? false, avecAvantageBefore: active.chargeAvecAvantage ?? false,
     };
-    const geom = mountOf(battle, active) ?? active;
-    const approachPath = plan.path;
     const chargeFrom = { ...active.pos! };
-    placerLeCouple(battle, get().scene, active, plan.dest, cat);
-    displaceSmaller(get, geom); // charge d'un grand : idem dégage les plus petits (85 l.373-374)
-    for (const c of corpsDuCouple(battle, active)) get().orienterSelonLeChemin(c.id, approachPath);
-    apresDeplacement = emettreLApproche(battle, active, approachPath, 'charge');
-    applyZoneCrossings(get, set, active, approachPath); // Mur de feu & co (L11) : charger À TRAVERS coûte
-    journaliserLEscalade(get, active, approachPath);
+    apresDeplacement = menerAuBout(get, set, active, plan.dest, plan.path, 'charge');
     noteApproachMove(active, chargeFrom); // LDB 21 l.27 — événement EN ATTENTE : purgé si la charge est annulée avant le jet
     set({ battle: { ...get().battle!, movementUsed: mountMovement(battle, active, echelleDe(get().scene)), action: null, preview: null } });
     const elanAvantCharge = spendableAdvantage(get().battle, active);
@@ -720,15 +712,8 @@ function attackClickCommit(get: Get, set: Set, active: Combatant, id: string, op
       // MÊMES mutations qu'un segment de cliquerLaCaseDuCombat (snapshot d'annulation compris).
       const b = get().battle!;
       const snapshot = (b.movementUsed ?? 0) === 0 ? captureMoveSnapshot(b, get().facing) : b.moveSnapshot ?? null;
-      const geom = mountOf(b, active) ?? active;
-      const approachPath = plan.path;
       const moveFrom = { ...active.pos! };
-      placerLeCouple(b, get().scene, active, plan.dest, cat);
-      displaceSmaller(get, geom);
-      for (const c of corpsDuCouple(b, active)) get().orienterSelonLeChemin(c.id, approachPath);
-      apresDeplacement = emettreLApproche(b, active, approachPath);
-      applyZoneCrossings(get, set, active, approachPath); // Mur de feu & co (L11)
-      journaliserLEscalade(get, active, approachPath);
+      apresDeplacement = menerAuBout(get, set, active, plan.dest, plan.path);
       noteApproachMove(active, moveFrom); // LDB 21 l.27 — événement EN ATTENTE, scellé par l'attaque qui suit
       set({ battle: { ...b, moveSnapshot: snapshot, movementUsed: (b.movementUsed ?? 0) + plan.cost, movedPreAction: b.movedPreAction || !b.acted, action: null, reachable: new Map(), preview: null } });
       bus.emit(EVT.SCENE_DIRTY);
@@ -751,14 +736,9 @@ function attackClickCommit(get: Get, set: Set, active: Combatant, id: string, op
       pa = { attackerId: active.id, targetId: target.id, location: null, result: null, ...(option.weaponUid ? { weaponUid: option.weaponUid } : {}) };
     }
   }
-  // Cible sans défense : le picker de Localisation du Critique forcé (`pa.forcee`, LDB 17 l.68), au seul
-  // joueur humain qui pilote (`pilotedByHuman`). LDB 16 l.113 ; CRB 036 l.183
-  if (isHelplessTarget(target, cat) && pilotedByHuman(get(), active)) pa = { ...pa, forcee: true };
-  if (coutPaye) pa = { ...pa, coutPaye };
-  if (active.chargedThisTurn) pa = { ...pa, fromCharge: true }; // LDB 15 l.35
   // (2) FRAPPE — après le glissé d'approche (sur-le-champ au contact) : la suite du tour du joueur, armée par l'armeur
   // unique (`armerLaSuite`), ouvre la SÉQUENCE de combat (jet d'attaque = ÉTAPE 0).
-  armerLaSuite(get, set, active, { kind: 'frappePilotee', pa }, 0, apresDeplacement);
+  frapperAuBout(get, set, active, target, pa, coutPaye, apresDeplacement);
 }
 
 /** CAST : un token n'est pas une cible de ZONE (la zone se pose après le jet) → modale ; sinon

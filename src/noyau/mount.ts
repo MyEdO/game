@@ -4,11 +4,13 @@
  * la position et l'empreinte de la MONTURE (souvent Grande → 2×2). Module-feuille pur (aucun import de
  * combatFlow) : mute les combattants, l'appelant (store) re-set la bataille + émet SCENE_DIRTY.
  */
-import type { EntreeDuJournal } from '../engine/journal';
 import { entreeDeFait, type Applique } from '../engine/faits';
 import { campOf } from '../engine/relations';
 import type { Combatant, Weapon } from '../engine/types';
 import { armeTientUnPion, isOutOfAction } from '../engine/conditions';
+import { combinerLElan, partenaireDElan, priveDElan, quitterLaReserve, type ElanEnSelle } from '../engine/elan';
+import { groupAdvantage, mirrorPools } from '../engine/advantagePool';
+import { hasSkillAdvance } from '../engine/skills';
 import { effectiveMovement, mouvementDeVol } from '../engine/encumbrance';
 import { sizeGap, type SizeCategory } from '../engine/size';
 import { fearSizeAsMount, reglesIgnorees, runMovementBonus } from '../engine/combatFeatures/dispatch';
@@ -23,7 +25,9 @@ import { disengageFrom, reachTiles, meleeReachTiles, meleeReachRank } from '../e
 import { Scene, isWalkable } from './monde/scene';
 import { echelleDe, sceneMetresPerTile, type Echelle } from '../geometry/grid';
 import { auContact, EN_DECA_M, occupiesTile, footprintN, distanceDeContact, rayonDuCorps } from './monde/footprint';
-import { corpsEnPlace, placesEnCercles } from './monde/combatGeometry';
+import { corpsEnPlace, isFlankOrRear, placesEnCercles } from './monde/combatGeometry';
+import { capEnCombat } from './planDeNavire';
+import { directionVers, rotateDir8 } from '../geometry/dir8';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { placeCombatant } from './monde/spawn';
 import { accepteUnCavalier, isSkittishMount } from '../engine/traits/dispatch';
@@ -37,6 +41,8 @@ import { distanceDeCourse } from '../engine/movement';
 import { hasCapability, itemCapability } from '../engine/capabilities';
 import { equipConflicts, reachRankOf, recomputeLoadout } from '../engine/items';
 import { nomDe } from '../engine/nom';
+import { profilDuPorteur } from '../engine/statblock';
+import type { RefDesignee } from '../data/schemas/grammaire/ref';
 
 /** Ce combattant chevauche-t-il une monture (= cavalier) ? */
 export const isRider = (c: Combatant): boolean => !!c.mountId;
@@ -184,6 +190,13 @@ export function riderFearSize(battle: BattleState, self: Combatant): SizeCategor
   return mountOf(battle, self)?.size;
 }
 
+/** Le Test que fait le cavalier de `monture` : Chevaucher, à la Spécialisation de cette monture quand son profil en porte une que
+ *  la Compétence connaît. LDB 14 l.179 ; LDB 09 l.112 ; AA 09 l.58 */
+export function chevaucher(monture: Combatant | undefined, cat: Catalogue): RefDesignee {
+  const spec = profilDuPorteur(monture?.porteurDeFiche, cat)?.specialisationDeDressage;
+  return { id: 'chevaucher', ...(spec && entreeDe('skills', 'chevaucher', cat)?.specs?.some((s) => s.id === spec) ? { spec } : {}) };
+}
+
 /** Le cavalier porté par `mount` (ou undefined). */
 export const riderOf = (battle: BattleState, mount: Combatant): Combatant | undefined =>
   mount.riderId ? inBattleId(battle, mount.riderId) : undefined;
@@ -214,10 +227,11 @@ export function canMount(scene: Scene | null, rider: Combatant, mount: Combatant
 
 /** `rider` enfourche `mount` : appairage + le cavalier monte SUR la monture (partage sa position) ; le lien posé, émis dans
  *  `a`. LDB 14 l.179 */
-export function mountUp(rider: Combatant, mount: Combatant, a: Applique): void {
+export function mountUp(rider: Combatant, mount: Combatant, a: Applique, cat: Catalogue = catalogueDuProcessus()): void {
   rider.mountId = mount.id;
   mount.riderId = rider.id;
   if (mount.pos) rider.pos = { ...mount.pos };
+  if (!groupAdvantage(cat) || priveDElan(mount)) combinerLElan(rider, mount, cat);
   a.push(entreeDeFait(rider, { genre: 'monture', cible: rider.id, camp: campOf(rider), monture: { id: mount.id, nom: nomDe(mount) }, valeur: 1 }));
 }
 
@@ -259,9 +273,12 @@ function nearestFreeFoot(battle: BattleState, scene: Scene, mount: Combatant, ri
  *  dans `a`. */
 export function dismount(battle: BattleState, scene: Scene, rider: Combatant, a: Applique): boolean {
   const mount = mountOf(battle, rider);
+  const partage = partenaireDElan(rider);
   rider.mountId = undefined;
   if (mount) {
     mount.riderId = undefined;
+    if (battle.advantagePools && groupAdvantage()) mirrorPools(battle.advantagePools, battle.combatants);
+    else if (partage) quitterLaReserve(mount);
     const free = nearestFreeFoot(battle, scene, mount, rider);
     if (free) placeCombatant(rider, scene, free);
     a.push(entreeDeFait(rider, { genre: 'monture', cible: rider.id, camp: campOf(rider), monture: { id: mount.id, nom: nomDe(mount) }, valeur: -1 }));
@@ -269,22 +286,11 @@ export function dismount(battle: BattleState, scene: Scene, rider: Combatant, a:
   return true;
 }
 
-/** Mort/retrait de la monture : son cavalier descend (`dismount`), émis dans `a`. LDB 14 l.182 ; AA 09 l.124 ; #6388 */
-export function handleMountDeath(battle: BattleState, scene: Scene, mount: Combatant, a: Applique): Combatant | undefined {
-  const rider = riderOf(battle, mount);
-  if (rider) dismount(battle, scene, rider, a);
-  return rider;
-}
-
-/** Balayage post-résolution : toute monture mise hors de combat désarçonne son cavalier (à pied). Rend les faits des
- *  désarçonnements (vide si rien). Appelé depuis checkBattleOver, donc déclenché quelle que soit la cause de mise hors
- *  de combat (touche, sort de zone, mort lente, Nuée). */
-export function sweepDismountDeaths(battle: BattleState, scene: Scene): EntreeDuJournal[] {
-  const a: Applique = [];
-  for (const mount of battle.combatants) {
-    if (mount.riderId && isOutOfAction(mount)) handleMountDeath(battle, scene, mount, a);
-  }
-  return a;
+/** Le corps qui compte à un Test opposé de Force : `c`, à la Taille de sa monture quand il s'y est accroché
+ *  (`ConditionInstance.tenuEnSelle`). AA 09 l.134 */
+export function corpsQuiForce(battle: BattleState | null | undefined, c: Combatant): Combatant {
+  const monture = battle && c.conditions.some((e) => e.tenuEnSelle) ? mountOf(battle, c) : undefined;
+  return monture ? { ...c, size: monture.size } : c;
 }
 
 // ── Combat monté : Mouvement & modificateurs de combat (LDB 14 l.179-184) ──────────────────────────
@@ -347,6 +353,11 @@ export function refusDuMouvement(battle: BattleState, c: Combatant, echelle: Ech
   return movementRemaining(battle, c, echelle) > 0 ? null : 'mouvementEpuise';
 }
 
+/** Le cavalier `c` peut-il encore tourner sa monture ? À son tour, tant qu'il lui reste du Mouvement qu'il n'a pas cédé
+ *  (`immobile`). AA 09 l.28, l.40 */
+export const peutTournerSaMonture = (battle: BattleState, c: Combatant, echelle: Echelle, immobile: boolean): boolean =>
+  !immobile && battle.order[battle.turn] === c.id && refusDuMouvement(battle, c, echelle) === null;
+
 /** Les lignes de Combat monté de l'attaque de `attacker` sur `target` avec `weapon`, sur le canal de l'arme : la cible plus
  *  petite que la monture du cavalier, bornée au Groupe `armeDuGroupe` de sa rangée ; le cavalier ciblé par plus petit que
  *  sa monture, sauf l'arme d'Allonge `exempteDesLAllonge` ou plus longue. LDB 14 l.180-181 ; CRB 036 l.240-241 */
@@ -379,8 +390,32 @@ export function mountedDodgeMods(defender: Combatant, cat: Catalogue): LigneDeMo
   return l ? [l] : [];
 }
 
+/** Le cavalier `tireur` à l'arme `arme` tire-t-il hors des côtés que sa monture lui laisse (`tirEnSelle`), au cap de celle-ci ?
+ *  Faux à pied, sans cap, et à qui ignore la règle. AA 09 l.40 */
+export function horsDuTirEnSelle(etat: Parameters<typeof capEnCombat>[0], battle: BattleState, tireur: Combatant, cible: Combatant, arme: Weapon, cat: Catalogue): boolean {
+  const monture = mountOf(battle, tireur);
+  const cotes = entreeDe('regles', 'tir-en-selle', cat)?.tirEnSelle?.[arme.hands === 2 ? 'deuxMains' : 'uneMain'];
+  const cap = monture && capEnCombat(etat, monture.id);
+  if (!cotes || !cap || !tireur.pos || !cible.pos || reglesIgnorees(tireur, arme, cat).has('tir-en-selle')) return false;
+  const vers = directionVers(tireur.pos, cible.pos, echelleDe(etat.scene as Scene | null));
+  return cotes.every((c) => isFlankOrRear(c === 'avant' ? cap : rotateDir8(cap, arme.hand === 'secondaire' ? -2 : 2), vers));
+}
+
 /** `monture` n'a pas la capacité `montureDeGuerre`. CRB 032 l.55 ; CRB 115 l.354 */
 export const montureNonDressee = (monture: Combatant, cat: Catalogue): boolean => !hasCapability(monture, 'montureDeGuerre', cat);
+
+/** Ce que la selle fait de l'élan de `c` dans `battle` (`elanEnSelle`, `src/engine/elan.ts`), d'après la fiche `avantages-de-la-monture` ;
+ *  `undefined` à pied, et au couple qui garde deux réserves. AA 09 l.56-59 */
+export function elanEnSelle(battle: BattleState | null | undefined, c: Combatant, cat: Catalogue): ElanEnSelle | undefined {
+  const regle = battle && entreeDe('regles', 'avantages-de-la-monture', cat)?.elanEnSelle;
+  if (!regle) return undefined;
+  const autre = c.riderId ? riderOf(battle, c) : mountOf(battle, c);
+  if (!autre) return undefined;
+  const [monture, cavalier] = c.riderId ? [c, autre] : [autre, c];
+  if (montureNonDressee(monture, cat)) return c === monture ? 'prive' : undefined;
+  if (!hasSkillAdvance(cavalier, chevaucher(monture, cat), regle.augmentations)) return undefined;
+  return { partage: true, ...(inBattleId(battle, c.id) === c ? { autre } : {}) };
+}
 
 /** Les sources du Test que fait `c` en bataille sous `s`, monture chevauchée ou cavalier, quand cette monture n'a pas la
  *  capacité `montureDeGuerre` : la rangée `monture-non-dressee` de `combat-monte` en vigueur sous `cat` ; aucune hors
