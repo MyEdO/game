@@ -80,6 +80,7 @@ export function chapitreDe(md, ou) {
     const la = parties.at(-1)
     if (!la) throw new Error(`${ou} : la règle commence par un titre « #### », pas par « ${morceau.slice(0, 60)} »`)
     const lieu = `${ou} › ${la.titre} › ${la.passages.length + 1}`
+    if (table && morceau.startsWith('|')) throw new Error(`${lieu} : une table suit une autre sans ses réfs`)
     if (morceau.startsWith('|')) { table = rangeesDe(morceau.split('\n')); continue }
     const duCompendium = DU_COMPENDIUM.exec(morceau)?.groups
     if (duCompendium) { la.passages.push({ fiche: duCompendium.fiche, liste: duCompendium.liste, ...balisesDe(duCompendium.balises, lieu) }); continue }
@@ -138,6 +139,8 @@ export function blocsDuSujet(sections, phrase) {
     }
   }
   const blocs = [...Map.groupBy(parTitre.values(), ({ g }) => g).values()].flat()
+  const sansTable = blocs.find((b) => b.r.some((r) => r.j) && !b.r.some((r) => r.t))
+  if (sansTable) throw new Error(`${sections[0].id} : « ${sansTable.t} » donne un jet sans la table qu'il remplace`)
   const ids = new Set(blocs.flatMap((b) => b.r.map((r) => r.id)))
   const perdues = blocs.flatMap((b) => b.r.flatMap((r) => r.x ?? [])).filter((id) => !ids.has(id))
   if (perdues.length) throw new Error(`${sections[0].id} : remplace un passage absent, ${perdues.join(', ')}`)

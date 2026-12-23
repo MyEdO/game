@@ -339,6 +339,22 @@
           "5e/magie#minor-miscast-table--table-d100",
           "5e/magie#major-miscast-table--table-d100"
         ]
+      },
+      {
+        "titre": "Avoir un familier",
+        "sections": [
+          "4e/familiers#deux-sortes-de-familiers",
+          "4e/familiers#trouver-un-animal-doué",
+          "4e/familiers#apprivoiser-sharmoniser-se-lier",
+          "4e/magie#créer-un-familier--traits-de-familier-vdm",
+          "4e/familiers#naissance-dun-familier-animal",
+          "4e/familiers#naissance-dun-familier-créé",
+          "4e/familiers#ce-quun-familier-apporte-à-son-maître",
+          "4e/familiers#comportement-et-communication",
+          "4e/familiers#avancement-dun-familier",
+          "4e/familiers#états-maladies-soins-dun-familier-créé",
+          "4e/familiers#corruption-et-mort-dun-familier"
+        ]
       }
     ]
   },
@@ -467,6 +483,18 @@
         "titre": "Commerce maritime",
         "sections": [
           "4e/deplacement#commerce-maritime-mdg"
+        ]
+      },
+      {
+        "titre": "Expédition dans la jungle",
+        "sections": [
+          "4e/lustrie#expédition-dans-la-jungle--étapes",
+          "4e/lustrie#expédition-dans-la-jungle--météo",
+          "4e/lustrie#expédition-dans-la-jungle--activités-de-voyage-endeavours",
+          "4e/lustrie#expédition-dans-la-jungle--rencontres",
+          "4e/lustrie#expédition-dans-la-jungle--voyage-fluvial-et-bateaux",
+          "4e/lustrie#cités-temples--découverte-et-défenses",
+          "4e/lustrie#cités-temples--butin-et-conséquences"
         ]
       }
     ]
@@ -682,6 +710,26 @@
           "4e/entreprises#paiements-dintérêts-manqués",
           "4e/entreprises#événements-dentreprise-table-d100",
           "4e/entreprises#type--troupe-de-spectacle-performance-troupe"
+        ]
+      },
+      {
+        "titre": "Chercher un filon, tenir une mine",
+        "sections": [
+          "4e/mine#mine--droit-de-lexploiter-legitimate-or-illegal",
+          "4e/mine#prospecter-un-filon-how-large-a-strike",
+          "4e/mine#personnel-de-la-mine-staff",
+          "4e/mine#équipement-de-la-mine-mining-equipment",
+          "4e/mine#événements-de-la-mine-mine-events"
+        ]
+      },
+      {
+        "titre": "Bâtir une colonie",
+        "sections": [
+          "4e/lustrie#bâtir-une-colonie-building-a-colony",
+          "4e/lustrie#colonie--fortifications-ports-monuments-venues-capitols",
+          "4e/lustrie#colonie--importations-exportations-et-commerce-colonial",
+          "4e/lustrie#activités-lustriennes-new-endeavours",
+          "4e/lustrie#événements-lustriens-lustrian-events"
         ]
       }
     ]

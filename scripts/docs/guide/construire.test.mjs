@@ -33,6 +33,7 @@ test('une règle de supplément convertie en 5e compte en DR', () => {
   for (const compte of ['+10 Dégâts', "+10 d'Endurance", 'gagne +10 en Capacité de Combat', '+20 au lancer sur le Tableau']) assert.equal(convertiEn5e(compte), compte)
   assert.equal(convertiEn5e('Vu.\n\n| Arme | Dégâts | Modificateur |\n|---|---|---|\n| Canon | +10 | +10 |'), 'Vu.\n\n| Arme | Dégâts | Modificateur |\n|---|---|---|\n| Canon | +10 | +1 DR |')
   assert.equal(convertiEn5e('| Encombrement | Barque |\n|---|---|\n| Allégement | −10 |'), '| Encombrement | Barque |\n|---|---|\n| Allégement | −10 |')
+  assert.equal(convertiEn5e('Sacrifie 1 Point de Blessure, de Destin ou de Résilience. Dépense un Point de Détermination.'), 'Sacrifie 1 Point de Blessure, de Destin. Dépense un Point de Chance.')
 })
 
 test('une section citée au sommaire et absente de l’Atlas arrête la construction', () => {
@@ -91,9 +92,10 @@ Test de Chevaucher Facile (+40). (AA 09 l.128) <!-- 5e -->`)], telle)
 })
 
 test('les parties de même titre se réunissent, et un passage dit les rangées de table qu’il réécrit', () => {
-  const blocs = blocsDuSujet([section('A. (LDB 14 l.179)'), section('B. (AA 09 l.34) <!-- jet: 21-23 98-100 -->', '4e/x#z')], telle)
+  const blocs = blocsDuSujet([section('Table : effectTables/oups'), section('B. (AA 09 l.34) <!-- jet: 21-23 98-100 -->', '4e/x#z')], telle)
   assert.equal(blocs.length, 1)
   assert.deepEqual(blocs[0].r[1].j, [[21, 23], [98, 100]])
+  assert.throws(() => blocsDuSujet([section('B. (AA 09 l.34) <!-- jet: 21-23 -->')], telle), /donne un jet sans la table/)
 })
 
 test('une section qui a sa partie « Règle » ne donne qu’elle', () => {

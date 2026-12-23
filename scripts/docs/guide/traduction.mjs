@@ -107,6 +107,12 @@ const AVANTAGE = [
   [/\b(?:[Dd]es|[Ll]es) Avantages?\b/g, 'l’Élan'],
   [/(?<!\d ?\**|\bpar )\bAvantages?\b/g, 'Élan'],
 ]
+/** Ce que la 5e n'a plus : la Résilience se lit Destin, la Détermination se lit Chance. CRB 116 l.33-35. */
+const RESERVES = [
+  [/(Destin|Chance) ou (?:de |la |sa |ta )?(?:Résilience|Détermination)(?!\p{L})/gu, '$1'],
+  [/(Points? de )Résilience(?!\p{L})/gu, '$1Destin'],
+  [/(Points? de )Détermination(?!\p{L})/gu, '$1Chance'],
+]
 const CARACTERISTIQUE = "(?:Capacité de (?:Combat|Tir)|Force(?: Mentale)?|Endurance|Initiative|Agilité|Dextérité|Intelligence|Sociabilité|Mouvement)(?!\\p{L})"
 /** Ce qu'un ±10 change sans être la Difficulté d'un Test : une Caractéristique, des Dégâts, un compte, le jet d'une table. */
 const HORS_TEST = new RegExp(`^ ?(?:(?:à l'|à la|au|aux|en|de|d['’]) ?)?(?:${CARACTERISTIQUE}|Dégâts?|Blessures?|Points?|Moral|Humeur|mètres|m(?!\\p{L})|CO|DR|%|(?:lancer|jet)(?: sur l| :| de Blessure)|résultat)`, 'u')
@@ -119,7 +125,8 @@ const enDR = (texte, difficulteSeule) => {
   const difficulte = texte.replace(/\(([+−–-])(\d)0\)/g, '($1$2 DR)').replace(/\(\+0\)/g, '(+0 DR)')
   const dr = difficulteSeule ? difficulte
     : difficulte.replace(MODIFICATEUR, (lu, signe, n, place) => (HORS_TEST.test(difficulte.slice(place + lu.length)) ? lu : `${signe}${n} DR`))
-  return /groupe/i.test(dr) ? dr : AVANTAGE.reduce((t, [motif, par]) => t.replace(motif, par), dr)
+  const reserves = RESERVES.reduce((t, [motif, par]) => t.replace(motif, par), dr)
+  return /groupe/i.test(reserves) ? reserves : AVANTAGE.reduce((t, [motif, par]) => t.replace(motif, par), reserves)
 }
 /** La table entière compte un poids, dit par sa première colonne. */
 const TABLE_HORS_TEST = /^\W*Enc(?:ombrement)?\b/
@@ -129,7 +136,7 @@ export const rangeesEn5e = (rangees) => {
   return rangees.map((r) => r.map((c, i) => enDR(c, entiere || /1?d100/i.test(c) || COLONNE_HORS_TEST.test(rangees[0][i] ?? ''))))
 }
 /** Une règle 4e lue en 5e : la Difficulté d'un Test compte en DR, ±10 devient ±1 DR ; l'Avantage devient l'Élan, sauf celui de
- *  groupe ou compté en points. CRB 116 l.3-36. PURE. */
+ *  groupe ou compté en points ; Résilience et Détermination deviennent Destin et Chance. CRB 116 l.3-36. PURE. */
 export const convertiEn5e = (md) => {
   const tirage = /1?d100/i.test(md)
   return md.split(/((?:^\|.*(?:\n|$))+)/m).map((bloc) => (bloc.startsWith('|') && !tirage

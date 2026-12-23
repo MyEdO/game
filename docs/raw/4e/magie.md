@@ -1674,6 +1674,37 @@ Les élémentaires mineurs et esprits de la nature stupides sont considérés co
 
 **Sources RAW :** `VDM 02 l.501`, `l.505`, `l.513`, `l.515`, `l.520` (titre), `l.522-533` (table) · `VDM 13 l.189`, `VDM 13 l.201`, `VDM 13 l.203-210` (table), `VDM 13 l.292-359` (apparences)
 
+### Règle
+
+#### En avoir un › Créer un familier
+
+1. **Prépare un réceptacle** : marionnette, chat, petit squelette, grimoire. Une simple idée peut servir, mais le NI double. (VDM 02 l.501)
+2. **Accomplis le Rituel** : NI 45, tout Domaine, 250 PX pour l'apprendre. (VDM 02 l.497, VDM 02 l.499)
+3. **Sacrifie pour toujours** 1 Point de Blessure, de Destin ou de Résilience, au choix. (VDM 02 l.505) <!-- 4e -->
+3. **Sacrifie pour toujours** 1 Point de Blessure ou de Destin, au choix. (VDM 02 l.505) <!-- 5e -->
+4. **Raté** : le réceptacle est détruit. (VDM 02 l.507)
+
+**Un second familier** : NI 80, et 2 Points à sacrifier. (VDM 02 l.513)
+
+**Sa forme change le NI.** Sans précision, il est humanoïde. (VDM 02 l.515, VDM 02 l.517)
+
+| Il est, ou il a | NI |
+|---|---|
+| Protection (10+) | +30 |
+| Amphibie | +20 |
+| Vol (20) | +20 |
+| Foulée | +10 |
+| Infravision | +5 |
+| Sans odorat | −5 |
+| Taille (Très petite) | −5 |
+| Sans bras | −10 |
+| Sans parole | −10 |
+| Taille (Minuscule) | −10 |
+
+(VDM 02 l.522-533)
+
+### Preuves
+
 Le Rituel *Créer un familier* (NI 45) imprègne un **réceptacle** (marionnette, chat, petit squelette, grimoire… ou une idée/concept — dans ce cas **NI doublé**) d'une part de l'essence du sorcier. On obtient un familier de **pouvoir**, de **sorts** ou de **combat** — ce sont des Personnages à part entière, obligés de protéger et obéir. **Sacrifice définitif** : au choix 1 Point de Blessure, de Destin ou de Résilience. Un **second familier** porte le NI à **80** et exige **2** de ces points.
 
 > **Verbatim** (l.505) : « Durant le Rituel, le lanceur de sorts doit définitivement abandonner au choix 1 Point de Blessure, de Destin ou de Résilience. »

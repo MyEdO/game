@@ -21,6 +21,18 @@
 
 **Source :** Salzenmund 65 l.23-29
 
+### Règle
+
+#### Trouver un filon › À qui est la terre
+
+**Le droit de creuser** appartient à l'Électeur, à l'autorité du coin, ou au premier qui se déclare, selon la province. Au Nordland, l'Électeur le délègue à la Guilde des Orfèvres. (Salzenmund 65 l.25)
+
+**Sans licence**, là où il en faut une : une forte amende et tous tes biens saisis, au mieux. (Salzenmund 65 l.27)
+
+**Sur une terre naine**, un tribunal ou une commission commune règle les litiges, comme la Court of Equity d'Altdorf pour les Montagnes Grises. Pour qui creuse en cachette, la justice des Nains est rapide et définitive. (Salzenmund 65 l.29)
+
+### Preuves
+
 Le droit minier change d'une province à l'autre (Salzenmund 65 l.25) :
 
 > « In some Grand Provinces, mining rights are the property of the elector, who licences them to others. This is the case in Nordland, although the elector historically delegates mining and licensing rights to the Silversmiths' Guild. » — Salzenmund 65 l.25
@@ -40,6 +52,46 @@ Les litiges avec une forteresse naine se tranchent devant des cours ou des commi
 ## Prospecter un filon (How Large a Strike)
 
 **Source :** Salzenmund 65 l.35-66
+
+### Règle
+
+#### Trouver un filon › Prospecter
+
+1. **Cherche une semaine au moins**, là où le MJ juge qu'il peut y avoir quelque chose. (Salzenmund 65 l.37)
+2. **Test de Perception (−30)**, avec ces DR en plus ou en moins : (Salzenmund 65 l.37)
+
+| Ce qui joue | DR |
+|---|---|
+| Test de Savoir (Géologie) (+0) réussi | +1 |
+| Test de Savoir (Local) (−10) réussi | +1 |
+| Test de Ragot (−20) réussi | +1 |
+| Seconde vue, et reconnaître Chamon | +1 |
+| 2 semaines de plus, ou davantage | +1 |
+| L'entité appelée Gnistre est passée par là | +2 |
+| D'autres prospecteurs cherchent dans le coin | −1 |
+| Des prospecteurs ont déjà fouillé | −2 |
+| Des prospecteurs nains ont déjà fouillé | −4 |
+
+(Salzenmund 65 l.41-51)
+
+Un compagnon peut faire les Tests de Savoir et de Ragot, ou prêter sa Seconde vue. (Salzenmund 65 l.43, Salzenmund 65 l.44, Salzenmund 65 l.45, Salzenmund 65 l.46)
+
+#### Trouver un filon › Ce que tu trouves
+
+| DR | Le filon | Mineurs |
+|---|---|---|
+| +6 ou plus | Filon mère | 20 au plus |
+| +4 ou +5 | Riche veine | 10 au plus |
+| +2 ou +3 | Coup de chance | 5 au plus |
+| +0 ou +1 | Maigre filon | 2 au plus |
+| −0 ou −1 | rien | |
+| −2 ou −3 | rien, et un outil cassé | |
+| −4 ou −5 | rien, un outil cassé, et une chute de 1d10 mètres | |
+| −6 ou moins | rien, et te voilà chez des Hommes-bêtes, des Gobelins ou des Nains | |
+
+(Salzenmund 65 l.57-66)
+
+### Preuves
 
 Une semaine au moins passée à explorer un terrain susceptible d'être riche ouvre un Test de Perception (Salzenmund 65 l.37) :
 
@@ -84,6 +136,38 @@ Le livre ne chiffre ni l'outil brisé ni la rencontre hostile (Salzenmund 65 l.6
 
 **Source :** Salzenmund 65 l.68-80, Salzenmund 63 l.73-85
 
+### Règle
+
+#### Faire tourner la mine › Ce qu'elle rapporte
+
+**Chaque mineur sort 1d10 − 1 CO de minerai d'argent par semaine.** Tu le paies là-dessus. (Salzenmund 65 l.76)
+
+**Un maigre filon** se creuse seul, sans employé. (Salzenmund 65 l.70)
+
+**Tu creuses seul, ou pour un patron ?** Prends plutôt l'Activité *Revenus*. (Salzenmund 65 l.33)
+
+#### Faire tourner la mine › Le personnel
+
+| | Par semaine | Ce qu'il apporte |
+|---|---|---|
+| Mineur | 1 CO 10 pistoles | son minerai |
+| Contremaître | 12 CO | 70 en Commandement pour les Événements |
+| Ingénieur | 6 CO | plus d'entretien à payer, et 65 en Métier (Ingénieur) pour les Événements |
+| Alchimiste | 6 CO | 10 pistoles de minerai en plus par mineur et par semaine, et 65 en Savoir (Géologie) pour un nouveau filon |
+| Juriste | 3 CO 12 pistoles | plus de Procès, et l'entretien de la guilde divisé par deux |
+
+(Salzenmund 65 l.74-80)
+
+**Chacun ne travaille que dans une mine.** (Salzenmund 65 l.70)
+
+**Remplacer un mineur** blessé, corrompu ou paresseux : 3 CO la première semaine. (Salzenmund 65 l.76)
+
+**Avec les employés d'*Aux Armes !***, le contremaître veille à ce que tous les mineurs travaillent bien. (Salzenmund 65 l.77)
+
+**Quand un mineur fait un Test** : Escalade 40, Natation 50, Résistance 45, Perception 40, Calme 45. (Salzenmund 63 l.81)
+
+### Preuves
+
 Le revenu d'un mineur seul, ou salarié, relève de l'Activité *Income* ; les règles qui suivent valent pour la mine d'un Personnage (Salzenmund 65 l.33) :
 
 > « The *Income* Endeavour (**WFRP,** page 198) suffices to determine the income of a single miner operating on their own or working as an employee. » — Salzenmund 65 l.33
@@ -114,6 +198,25 @@ Le profil du mineur, qui porte les Tests des Événements, est au même livre (S
 
 **Source :** Salzenmund 65 l.82-91
 
+### Règle
+
+#### Faire tourner la mine › L'équipement
+
+| | Prix | Par mois | Ce qu'il apporte |
+|---|---|---|---|
+| Soufflets | 20 CO | 1 CO | plus d'Air épuisé |
+| Canaris en cage | 1 CO | – | aide contre le Mauvais air |
+| Monte-charge | 20 CO | 1 CO | 10 pistoles de minerai en plus par mineur et par semaine |
+| Fortifications | 40 CO | – | plus d'Attaque |
+| Pompes | 40 CO | 2 CO | plus d'Inondation |
+| Guilde | 20 CO | 20 % des profits | aide contre plusieurs Événements |
+
+(Salzenmund 65 l.84-91)
+
+**Membre de la guilde**, ton Statut monte d'un Échelon pour les Tests de Charme et de Ragot. Tu peux apprendre Langue (Guilde), Signes secrets (Guilde) et *Étiquette (Guildes)* comme si ta Carrière les donnait. (Salzenmund 65 l.90)
+
+### Preuves
+
 **Équipement** (Salzenmund 65 l.84-91), reproduit tel quel :
 
 | Item | Cost | Maintenance | Benefit |
@@ -134,6 +237,33 @@ L'adhésion à la guilde figure dans la même table ; elle prend une part des pr
 ## Événements de la mine (Mine Events)
 
 **Source :** Salzenmund 65 l.93-151
+
+### Règle
+
+#### Faire tourner la mine › Événements
+
+**Lance 1d100 à la fin de chaque mois**, ou à chaque intermède. (Salzenmund 65 l.95)
+
+| 1d100 | Ce qui arrive |
+|---|---|
+| 01–50 | **Mois calme.** Rien. |
+| 51–53 | **Le filon s'épuise.** Il baisse d'un cran. Un maigre filon ne donne plus rien. |
+| 54–55 | **Une découverte.** Si tu diriges la mine toi-même, Test de Perception (+0) pour trouver un nouveau filon. Sinon, un de tes employés le prend et devient ton concurrent. |
+| 56–65 | **Inondation.** Sans pompes, 1d10 mineurs font un Test de Natation (+0) ou se noient, et la mine ferme deux semaines. |
+| 66–68 | **Du cœur à l'ouvrage.** Chaque mineur sort 1 CO de minerai en plus ce mois-ci. |
+| 69–74 | **Attaque !** Des voleurs de concession, des barons pillards ou des Peaux-Vertes. Sans fortifications, tu perds 2d10 employés. S'il n'en reste aucun, la mine est prise. La guilde aide à lever une troupe pour la reprendre, si tu es à jour. |
+| 75–78 | **Procès.** On conteste ta mine. Rien si tu as un juriste ou la guilde. Sinon, 1d10 mois sans rien sortir, et il te faut engager un juriste dans ce délai, ou réussir un Test de Charme (−30), pour garder la mine. |
+| 79–83 | **Grève.** Avec la guilde, les meneurs sont vite remplacés. Sinon, Test de Commandement (+0), par toi ou le contremaître. Raté : plus de travail sans 6 sous de plus par semaine et par mineur. |
+| 84–87 | **Un voleur.** Un employé au hasard te prend 2d10 pistoles de minerai par semaine. À la fin du mois suivant, Test de Ragot (−20) pour savoir qui. Raté : il l'apprend et file avec 1d10 CO de minerai. |
+| 88–90 | **Mauvais air.** Chaque mineur fait un Test de Résistance (−10), ou (+20) avec des canaris. Raté : le gaz l'emporte. |
+| 91–94 | **Air épuisé.** Sans soufflets, tu perds 1d10 mineurs. |
+| 95–97 | **Éboulement.** Test de Métier (Ingénieur) (−10), par toi ou l'ingénieur. Réussi : une semaine de travail perdue à étayer. Raté : 2d10 mineurs sont coincés, et font un Test d'Escalade (−10) ou meurent. |
+| 98–99 | **Une panne.** Un équipement au hasard. Test de Métier (Ingénieur) (−20), par toi ou l'ingénieur. Raté : il faut le racheter. |
+| 00 | **Nouvelle veine.** Cinq mineurs de plus peuvent y travailler. |
+
+(Salzenmund 65 l.99, Salzenmund 65 l.103, Salzenmund 65 l.107, Salzenmund 65 l.111, Salzenmund 65 l.115, Salzenmund 65 l.119, Salzenmund 65 l.123, Salzenmund 65 l.127, Salzenmund 65 l.131, Salzenmund 65 l.135, Salzenmund 65 l.139, Salzenmund 65 l.143, Salzenmund 65 l.147, Salzenmund 65 l.151)
+
+### Preuves
 
 À la fin de chaque mois, ou à chaque intermède, le propriétaire tire un Événement (Salzenmund 65 l.95) :
 
