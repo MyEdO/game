@@ -22,11 +22,11 @@
 // Entrées PROPRES à ce garde (au-delà de la whitelist sœur), portant leur dette #370 en propre :
 //  - `combatSlice.ts` (cf. ci-dessus).
 //  - `combatFlow.ts` : les confrontations et les Critiques du coup, l'incantation et les magnitudes d'un sort, comptés à
-//    `ENGINE_DELEGATED_ROLL_STOCK` et à `DES_HORS_PORTE_STOCK` -> #1508 T2/T3. Il ne jette plus de Test en direct (#6275).
+//    `ENGINE_DELEGATED_ROLL_STOCK` et à `DES_HORS_PORTE_STOCK`, qui nomment leurs porteurs. Il ne jette plus de Test en direct (#6275).
 //  - `riverVoyageFlow.ts` : `resolveRiverImpact` de `heurterLePeril`, la percée et l'échouage d'un péril tirés dans
-//    l'applier, comptés à `ENGINE_DELEGATED_ROLL_STOCK` -> #1508 T5.
+//    l'applier, comptés à `ENGINE_DELEGATED_ROLL_STOCK`, qui nomme leur porteur.
 //  - `medicFlow.ts` : la clôture du soin `appliquerLeSoin`, venue de `combatSlice.ts` avec son
-//    `resolveWoundsHeal` (#7415) ; dette C -> #1508 T5.
+//    `resolveWoundsHeal` (#7415), compté à `DES_HORS_PORTE_STOCK`.
 
 import { RACINE_DU_SEAM, ROLL_SEAM_FILE_WHITELIST } from './rollSeamWhitelist.mjs';
 
