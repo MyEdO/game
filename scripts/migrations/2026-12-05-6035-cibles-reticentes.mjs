@@ -38,6 +38,12 @@ const OPPOSITION_GARDEE = { kind: 'resist', characteristic: 'force-mentale', gar
 const teleportAiles = [{ op: 'teleport', meters: 100, perSL: { every: 2, metersFormula: 100, de: 'option' } }];
 const charmeDe = (mod) => opsSur('target', [{ op: 'charMod', characteristic: 'sociabilite', mod, durationHours: { bonusOf: 'force-mentale' } }]);
 
+/** Les bêtes citées, par id. VDM 11 l.461-462 */
+const BETES_DE_KADON = {
+  demigriffon: 'Demigriffon', dragon: 'Dragon', hyppogriffe: 'Hippogriffe', 'grand-aigle': 'Grand aigle', griffon: 'Griffon',
+  manticore: 'Manticore', hydre: 'Hydre', jabberslythe: 'Jabberslythe', vouivre: 'Vouivre',
+};
+
 /** Champs que la migration réécrit, par Sort : la forme d'APRÈS. Tout autre champ reste tel quel. */
 const APRES = {
   'rage-meurtriere-hcvm': {
@@ -78,10 +84,10 @@ const APRES = {
     }] },
   },
   'transformation-de-kadon': {
-    maison: `${RETICENT} Type de la bête déterminé par le MJ : la donnée retient le Griffon, éditable au Compendium.`,
+    maison: `${RETICENT} Type de la bête déterminé par le MJ : le lanceur choisit parmi les neuf que le livre cite.`,
     opposed: OPPOSITION_GARDEE,
-    effects: { kind: 'sequence', etapes: [opsSur('target', [
-      { op: 'polymorph', creature: { id: 'griffon' } },
+    effects: { kind: 'sequence', etapes: [{ kind: 'choix', invite: 'En quelle bête monstrueuse ?', options: Object.entries(BETES_DE_KADON)
+      .map(([id, label]) => ({ id, label, flow: opsSur('target', [{ op: 'polymorph', creature: { id } }]) })) }, opsSur('target', [
       { op: 'castPenalty', skill: { id: 'langue' }, blocked: true },
       narratif('Transformation de Kadon : Vous conservez vos scores d\'Intelligence et de Force Mentale, mais toutes les autres Caractéristiques sont remplacées par celles du monstre. Tous vos Talents et Compétences sont remplacés par les Traits de créature et Compétences du monstre. Lors de votre Test d\'Incantation, pour chaque +4 DR ou plus, vous pouvez :'),
       narratif('Transformation de Kadon : Choisir 1 Trait de créature optionnel ;'),

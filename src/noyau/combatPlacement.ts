@@ -15,7 +15,7 @@ import { objetDuNarratif } from './monde/resolveursDuNarratif';
 import { sizeGap } from '../engine/size';
 import { catalogueDu } from '../engine/catalogueDu';
 import { isOutOfAction } from '../engine/conditions';
-import { crossZones, zoneCovers, zoneSansEffetSur } from './monde/zones';
+import { crossZones, ctxDuPoseur, zoneCovers, zoneSansEffetSur } from './monde/zones';
 import { battleRng } from './battleRng';
 import { ev, prolonger } from './combatLog';
 import { bus, EVT } from './bus';
@@ -218,6 +218,6 @@ export function applyZoneCrossings(get: Get, set: SetFn, mover: Combatant, path:
       echec: z.onCross?.length ? { kind: 'effet', effet: { type: 'ops', ops: z.onCross, on: 'target' } } : EMPTY_FLOW,
     };
     // L'ENTITÉ qui a posé la zone voyage avec le Test : la fenêtre dit ce qui barre le passage (#1262 V2 L6d).
-    testerLaTraverseeDeZone(get, set, mover, caster, z.casterId ?? null, flow, z.label, z.source);
+    testerLaTraverseeDeZone(get, set, mover, caster, z.casterId ?? null, flow, ctxDuPoseur(z, mover, [mover], catalogue));
   }
 }

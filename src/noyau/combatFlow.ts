@@ -400,6 +400,7 @@ import {
   extraTargetCapacity,
 } from '../engine/overcast';
 import { groupesPris, optionsDuLancement, optionsPrises, type GroupeDuLancement, type OptionDuLancement } from '../engine/optionsDuLancement';
+import { optionDesignee } from '../engine/optionsDuChoix';
 import { slBonus, type DrsDuCtx } from '../engine/formule';
 import {
   certainFlowOps,
@@ -7673,8 +7674,8 @@ export function overcastTargetCandidates(
  *  choix (`directionDePoussee`, à l'opposé du lanceur par défaut ; VDM 06 l.427). */
 function choixDuLanceur<S extends SpellData>(spell: S, choix: Pick<PendingCast, 'effetAuChoix' | 'directionDePoussee'> = {}, options: readonly OptionDuLancement[] = []): S & AuxValeursInitiales {
   const e = spell.effects;
-  const retenu = e?.kind === 'choix' ? (e.options.find((o) => o.id === choix.effetAuChoix) ?? e.options[0]).flow : e;
   type Effets = NonNullable<SpellData['effects']>;
+  const retenu = e?.kind === 'choix' ? (optionDesignee(e.options, choix.effetAuChoix) ?? e.options[0]).flow as Effets | undefined : e;
   const joues: Effets[] = [options.some((o) => o.remplace) ? undefined : retenu, ...options.map((o) => o.effects)].flatMap((f) => f ?? []);
   const compose: Effets | undefined = joues.length > 1 ? { kind: 'sequence', etapes: joues.flatMap((f) => (f.kind === 'sequence' ? f.etapes : [f])) } : joues[0];
   const cap = choix.directionDePoussee !== 'loin' ? choix.directionDePoussee : undefined;
@@ -7931,7 +7932,7 @@ function filtreHorsPoseDuSort(spell: SortJoue) {
 function lancerLeSortGaranti(get: Get, set: SetFn, caster: Combatant, target: Combatant, spellId: string): EntreeDuJournal[] {
   const lu = resolveSpell(spellId, get().catalogue);
   if (!lu) return [];
-  const spell = choixDuLanceur(lu);
+  const spell = choixDuLanceur(lu, optionDeDepart(get(), caster, target, lu));
   const ni = niSansFocalisation(spell, caster, magieDuLieu(get()), get().catalogue);
   if (ni === undefined && !castInfoIsPrayer(spell)) {
     castRefused(get, set, caster, { motif: 'rituelNoFormula', sort: { id: spell.id } });
@@ -8126,7 +8127,7 @@ function appliquerToucheDeProjectile(get: Get, set: SetFn, ch: ToucheDeProjectil
   }
   // Interruption de Focalisation : un Projectile magique blesse aussi un focaliseur (LDB 46 l.144).
   checkFocusInterruption(get, set, cible);
-  lignes.push(...riderDuDomaine(get, set, caster, spell, cible));
+  lignes.push(...riderDuDomaine(get, set, caster, spell, cible, { drDIncantation: mres.sl, location: loc }));
   return clore(get, ch, avecLaLigne({ ...coup, location: loc, woundsLost: blessures, critiques: infligees }), { ...mres, location: loc, woundsLost: blessures }, infligees);
 }
 
@@ -8181,9 +8182,9 @@ function atteinteDuSort(
 }
 
 /** Les riders « à la touche » du Domaine du lancement sur `cible` (`domains.json`), un effet du Sort : joués par
- *  l'application par cible, une fois sa touche non ignorée. LDB 48 ; LRCC 23 l.105 ; LDB 85 l.98 ; CRB 025 l.25 */
-function riderDuDomaine(get: Get, set: SetFn, caster: Combatant, spell: SpellData, cible: Combatant): EntreeDuJournal[] {
-  return applyTriggeredEffects(get, caster, domainOnHitEffects(auDomaineDuLancement(caster, spell, get().catalogue), get().catalogue), 'onHit', { victim: cible, rng: battleRng(), set });
+ *  l'application par cible, une fois sa touche non ignorée, au DR et à la Localisation du lancer. LDB 48 l.106 ; LRCC 23 l.105 ; LDB 85 l.98 ; CRB 025 l.25 */
+function riderDuDomaine(get: Get, set: SetFn, caster: Combatant, spell: SpellData, cible: Combatant, lancer: Pick<OpsCtx, 'drDIncantation' | 'location'>): EntreeDuJournal[] {
+  return applyTriggeredEffects(get, caster, domainOnHitEffects(auDomaineDuLancement(caster, spell, get().catalogue), get().catalogue), 'onHit', { victim: cible, rng: battleRng(), set, ...lancer });
 }
 
 /**
@@ -8210,7 +8211,7 @@ function appliquerLeSortSurCible(get: Get, set: SetFn, caster: Combatant, cible:
   }));
   // LDB 46 l.30 ; LDB 18 l.21
   if (avantLeCoup && cible.wounds.current < avantLeCoup.wounds.current) applyCoupCritiqueSec(get, set, cible, s.roll, 'incantation-critique', { attackerId: caster.id, weapon: spell.label }, lignes, caster, avantLeCoup);
-  return [...lignes, ...riderDuDomaine(get, set, caster, spell, cible)];
+  return [...lignes, ...riderDuDomaine(get, set, caster, spell, cible, { drDIncantation: s.sl, location: hitLocationByShape(reverseRoll(s.roll), cible.bodyShape, get().catalogue) })];
 }
 
 /**

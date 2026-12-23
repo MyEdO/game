@@ -1429,7 +1429,7 @@ export type RaisonSansObjet =
 
 /** L'arme tenue du set actif de `c` que l'enchantement `o` admet (`requiresWeapon`), ou `undefined`. LDB 42 l.145 ;
  *  LDB 43 l.252, l.281 */
-function armeAEnchanter(c: Combatant, o: Extract<GameOp, { op: 'augmentWeapon' }>, cat: Catalogue): ItemInstance | undefined {
+export function armeAEnchanter(c: Combatant, o: Extract<GameOp, { op: 'augmentWeapon' }>, cat: Catalogue): ItemInstance | undefined {
   const lo = activeLoadout(c);
   return [lo?.main, lo?.secondaire]
     .map((u) => objetDeSlot(c, u, cat))
@@ -1673,9 +1673,10 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         // Défaut : ignore BE+PA. `ignoreTB:false` → déduit le Bonus d'Endurance ; `ignoreAP:false` → déduit les PA.
         const tb = o.ignoreTB === false ? bonus(effectiveChar(target, 'endurance', cat)) : 0;
         // `apFrom:'least'` → PA de la Localisation la moins protégée (En Flammes) ; `membreAttaquant` → le membre qui a
-        // porté l'attaque (LRCC 23 l.245) ; la Localisation tirée (LDB 13 l.137-145) ; sinon le Corps.
+        // porté l'attaque (LRCC 23 l.245) ; la Localisation tirée (LDB 13 l.137-145) ; sinon celle de la touche (LDB 46 l.101).
         const tiree = o.localisationAuHasard ? hitLocationByShape(lecteurDe(iOp, desDeclaresDe(o, target, ctx))('localisation'), target.bodyShape, cat) : undefined;
-        const locDesPA = tiree ?? (o.apFrom === 'least'
+        const locDesPA = tiree ?? (o.apFrom === undefined ? ctx.location ?? 'corps'
+          : o.apFrom === 'least'
           ? LOCALISATIONS_DE_COUP.reduce((m, l) => (effectiveArmourAt(target, l, cat) < effectiveArmourAt(target, m, cat) ? l : m))
           : o.apFrom === 'membreAttaquant' ? membreDeLAttaque(ctx.attackKind, ctx.mainAdverse) : 'corps');
         const totalAP = effectiveArmourAt(target, locDesPA, cat);
@@ -2560,7 +2561,9 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         if (o.effet) removeActiveEffects(target, (e) => e.effectId === o.effet, lines, cat);
         poserUnPorteur(target, {
           effects: stampSource(o.effects, source ?? sourceDuCtx(ctx)), ...(o.effet ? { effectId: o.effet } : {}),
-        }, ctx, o.pourLaProchaineAventure ? { scale: 'adventure' } : undefined);
+        }, ctx, o.pourLaProchaineAventure ? { scale: 'adventure' }
+          : o.jusquADissipation ? { scale: 'permanent' }
+            : o.jusquALaFinDuTourDuPorteur ? jusquALaFinDuProchainTourDe(target.id, false) : undefined);
         break;
       }
       case 'rollThreshold': {

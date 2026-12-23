@@ -3,8 +3,7 @@
  *  - `blocksLoS`   : bloque la Ligne de Vue (fumée du Souffle (Fumée), RAW LDB 85) ;
  *  - `onCross`     : appliqué à quiconque TRAVERSE une case de la zone en se déplaçant
  *                    (Mur de feu, LDB 47 : « Quiconque traverse le mur de feu ») ;
- *  - `perRound`    : appliqué à quiconque est DANS la zone au franchissement de Round
- *                    (Grands feux d'U'Zhul, LDB 47 : « au début d'un Round »).
+ *  - `perRound`    : Flow joué sur quiconque est DANS la zone au franchissement de Round (VDM 10 l.278).
  * Le TTL est décrémenté à chaque frontière de Round (dissipation à 0). La TÉLÉPORTATION ne « traverse » pas
  * (apparition — exempte d'onCross).
  */
@@ -14,9 +13,9 @@ import { spellSLFor, zoneTalentSpellDRMod, type FormeDeZdE } from '../../engine/
 import { chebyshev } from '../../engine/grid';
 import type { Combatant, EffectSource } from '../../engine/types';
 import type { RNG } from '../../engine/dice';
-import { Formula, GameOp, resolveFormula, applyOps, type PerSL, type RaisonSansObjet } from '../../engine/ops';
+import { Formula, GameOp, resolveFormula, applyOps, type OpsCtx, type PerSL, type RaisonSansObjet } from '../../engine/ops';
 import { slBonus, type DrsDuCtx } from '../../engine/formule';
-import type { FlowTest } from '../../engine/flowCore';
+import type { Flow, FlowTest } from '../../engine/flowCore';
 import type { TrappingResolver } from '../../engine/items';
 import { isDescriptiveZone, type ZoneArea, type SceneEffectZone } from './scene';
 import { isOutOfAction } from '../../engine/conditions';
@@ -41,10 +40,10 @@ export interface BattleZone {
   /** Zone PERMANENTE (piège/hasard authoré dans la scène) : ignore le TTL — ne se dissipe jamais. */
   permanent?: boolean;
   blocksLoS?: boolean;
-  /** Effets appliqués par `applyOps` (vocabulaire unique) : `onCross` à la traversée, `perRound` au
-   *  franchissement de Round pour les occupants. Mitigation/État/soin = des `GameOp` (cf. `op:'zone'`). */
+  /** `onCross` : ops appliquées à la traversée ; `perRound` : Flow joué sur chaque occupant à chaque fin de Round
+   *  (cf. `op:'zone'`). VDM 10 l.278 */
   onCross?: GameOp[];
-  perRound?: GameOp[];
+  perRound?: Flow;
   /** GATE de Test à la TRAVERSÉE (Forêt d'épines, LDB 48 l.749 : « quiconque tente de traverser… sans
    *  posséder le Talent Magie des Arcanes (Vie) doit réussir un Test d'Agilité Difficile »). Résolu
    *  CADENCE-AWARE (`applyZoneCrossings`/`routeTriggeredTest`) AVANT `onCross` : succès → `onCross`
@@ -61,8 +60,8 @@ export interface BattleZone {
   noCorruption?: boolean;
   /** Référent des formules de l'effet (« votre BFM » = le lanceur) — résolu à l'application. */
   casterId?: string;
-  /** DR obtenu au Test d'Incantation qui a posé la zone, que son `perRound` lit réduit pour chaque occupant (`spellSLFor`) ;
-   *  absent d'une zone de scène. VDM 10 l.278 ; LDB 85 l.302 */
+  /** DR obtenu au Test d'Incantation qui a posé la zone, que `perRound` et `onCross` lisent réduit pour chaque visé (`spellSLFor`) ;
+   *  absent d'une zone de scène. VDM 10 l.278 ; LDB 48 l.286 ; LDB 85 l.302 */
   drDIncantation?: DrsDuCtx['drDIncantation'];
   /** ENTITÉ qui a POSÉ la zone (ids stables, `EffectSource`) — le sort/trait dont elle est l'œuvre.
    *  Le Test de traversée (`crossTest`) en DÉRIVE son enjeu et son renvoi Codex (#1262 V2 L6d) :
@@ -190,7 +189,7 @@ export function sceneZonesToBattle(zones: SceneEffectZone[] | undefined, dims?: 
     permanent: true,
     blocksLoS: z.blocksLoS,
     onCross: z.onCross,
-    perRound: z.perRound,
+    perRound: z.perRound && { kind: 'effet' as const, effet: { type: 'ops' as const, on: 'target' as const, ops: z.perRound } },
     barrier: z.barrier,
     crossTest: z.crossTest,
     rendu: z.rendu,
@@ -245,6 +244,13 @@ export function decayZones(zones: BattleZone[] | undefined): { zones: BattleZone
   return { zones: next.filter((z) => z.permanent || z.rounds > 0), journal };
 }
 
+/** Ce que la zone `z` dit d'elle à ses effets sur `vise`, l'un des `presents` : son libellé, son entité, et le DR du
+ *  lancer qui l'a posée tel que `vise` le subit. LDB 85 l.302 ; LDB 10 l.1026 ; LDB 48 l.286 */
+export const ctxDuPoseur = (z: BattleZone, vise: Combatant, presents: Combatant[], cat: Catalogue): Pick<OpsCtx, 'label' | 'source' | 'drDIncantation'> => ({
+  label: z.label, ...(z.source ? { source: z.source } : {}),
+  ...(z.drDIncantation === undefined ? {} : { drDIncantation: spellSLFor(z.drDIncantation, vise, zoneTalentSpellDRMod(presents, cat), cat) }),
+});
+
 /** Traversée : applique l'`onCross` de chaque zone dont une case du CHEMIN fait partie —
  *  UNE application par zone et par déplacement (« quiconque traverse le mur »). Zones GATÉES par
  *  un `crossTest` (Forêt d'épines) sont SAUTÉES ici (fonction PURE, sans accès get/set) — résolues
@@ -267,35 +273,30 @@ export function crossZones(
     if (!path.some((p) => zoneCovers(z, p))) continue;
     const sansEffet = zoneSansEffetSur(z, mover, cat);
     if (sansEffet) { lines.push(entreeDeSansObjet(nomDe(mover), sansEffet)); continue; }
-    lines.push(...applyOps(mover, z.onCross, { idNeuf, caster: resolveCaster(z.casterId), auteurId: z.casterId ?? null, rng, label: z.label, source: z.source, resolveTrapping, catalogue: cat, now }));
+    lines.push(...applyOps(mover, z.onCross, { idNeuf, caster: resolveCaster(z.casterId), auteurId: z.casterId ?? null, rng, ...ctxDuPoseur(z, mover, [mover], cat), resolveTrapping, catalogue: cat, now }));
   }
   return lines;
 }
 
-/** Franchissement de Round : applique le `perRound` de chaque zone à chaque combattant DANS la
- *  zone (« Quiconque se trouve dans la Zone d'Effet au début d'un Round »). Chaque entrée porte
- *  son COMBATTANT — l'entretien de Round partitionne héros (modale) / ennemis (journal seul).
- *  LDB 85 l.302 ; LDB 10 l.1026 */
+/** Franchissement de Round : `jouer` joue le `perRound` de chaque zone sur chaque combattant DANS la zone, dans le contexte
+ *  de son poseur. Chaque entrée porte son COMBATTANT. LDB 85 l.302 ; LDB 10 l.1026 ; VDM 10 l.278 */
 export function zonesRoundTick(
   zones: BattleZone[] | undefined,
   combatants: Combatant[],
-  rng: RNG,
-  idNeuf: FabriqueDId,
-  resolveTrapping: TrappingResolver | undefined = undefined,
+  jouer: (occupant: Combatant, flow: Flow, ctx: Pick<OpsCtx, 'caster' | 'auteurId' | 'label' | 'source' | 'drDIncantation'>) => EntreeDuJournal[],
   cat: Catalogue = catalogueDuProcessus(),
-  now?: number,
 ): { entree: EntreeDuJournal; combatant: Combatant }[] {
   const out: { entree: EntreeDuJournal; combatant: Combatant }[] = [];
   for (const z of zones ?? []) {
-    if (!z.perRound?.length) continue;
+    const { perRound } = z;
+    if (!perRound) continue;
     const caster = z.casterId ? combatants.find((c) => c.id === z.casterId) : undefined;
     const occupants = combatants.filter((c) =>
       c.pos && !c.dead && !isOutOfAction(c) && zoneCovers(z, c.pos) && zoneTargets(z, c, cat) && !zoneSansEffetSur(z, c, cat));
-    const zoneTalentMod = zoneTalentSpellDRMod(occupants, cat);
-    for (const c of occupants) {
-      const drDIncantation = z.drDIncantation === undefined ? undefined : spellSLFor(z.drDIncantation, c, zoneTalentMod, cat);
-      for (const entree of applyOps(c, z.perRound, { idNeuf, caster, auteurId: z.casterId ?? null, drDIncantation, rng, label: z.label, source: z.source, resolveTrapping, catalogue: cat, now })) out.push({ entree, combatant: c });
-    }
+    const contextes = occupants.map((c) => ({ ...(caster ? { caster } : {}), auteurId: z.casterId ?? null, ...ctxDuPoseur(z, c, occupants, cat) }));
+    occupants.forEach((combatant, i) => {
+      for (const entree of jouer(combatant, perRound, contextes[i])) out.push({ entree, combatant });
+    });
   }
   return out;
 }

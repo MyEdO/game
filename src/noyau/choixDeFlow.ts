@@ -4,10 +4,13 @@
  */
 import { t } from '../i18n';
 import { dataLabel } from '../data/schemas/dataLabel';
+import { refLabel } from '../data/schemas/catalogue/libelles';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { Flow } from '../data/schemas/defs-scenes/effets';
 import { libelleDElan } from '../engine/elan';
-import { formatMoney } from '../engine/money';
+import { formatMoney, toBrass } from '../engine/money';
+import { deployerLesOptions } from '../engine/optionsDuChoix';
+import type { Combatant } from '../engine/types';
 import { metaDuPrix, refusDuPrix, resoudreLePrix, type MetaDuPrix, type PrixResolu } from './bourseFlow';
 import type { CascadeStep } from './pendings';
 
@@ -27,6 +30,16 @@ export const ouiOuNon = (flow: Flow | undefined, sinon?: Flow): OptionDuNoeud[] 
   { id: 'non', label: t('valeur.non'), ...(sinon ? { flow: sinon } : {}) },
 ];
 
+/** Le nœud `noeud`, ses sources d'options lues sur `cible` (`deployerLesOptions`). */
+export const choixDeploye = (noeud: NoeudDeChoix, cible: Combatant | undefined, cat: Catalogue): NoeudDeChoix =>
+  (noeud.options.some((o) => o.parmi) ? { ...noeud, options: deployerLesOptions(noeud.options, cible, cat) } : noeud);
+
+/** Le prix `prix` en mots : son montant, s'il en a un ou ne prend rien d'autre, puis ses objets. */
+const prixDit = ({ montant, objets }: PrixResolu, cat: Catalogue): string[] => [
+  ...(toBrass(montant) || !objets.length ? [formatMoney(montant)] : []),
+  ...objets.map(({ objet, nombre }) => t('opt.auCout.objet', { nombre, objet: refLabel('trappings', { id: objet }, undefined, cat) })),
+];
+
 /** Les options de `noeud` qui s'ouvrent au décideur : celles que retient `ouverte`, dont les payeurs couvrent le `prix`
  *  (`refusDuPrix`, le décideur payant un prix `heros`). MyEdO/game#5468 */
 export const optionsOuvertes = (s: Parameters<typeof resoudreLePrix>[0] & Parameters<typeof refusDuPrix>[0], noeud: NoeudDeChoix, decideurId: string | undefined, ouverte: (o: OptionDuNoeud) => boolean): OptionOuverte[] =>
@@ -40,7 +53,7 @@ export const optionsOuvertes = (s: Parameters<typeof resoudreLePrix>[0] & Parame
 export function offreDesOptions(ouvertes: readonly OptionOuverte[], cat: Catalogue) {
   return {
     options: ouvertes.map(({ option: { id, label, coutEnAvantage: cout }, prix }) => {
-      const couts = [cout != null ? libelleDElan('cout', { cout }, cat) : undefined, prix && formatMoney(prix.montant)].filter(Boolean).join(t('opt.auCout.separateur'));
+      const couts = [cout != null ? libelleDElan('cout', { cout }, cat) : undefined, ...(prix ? prixDit(prix, cat) : [])].filter(Boolean).join(t('opt.auCout.separateur'));
       return { key: id, label: couts ? t('opt.auCout', { reponse: label, cout: couts }) : dataLabel(label) };
     }),
     optionsDuChoix: ouvertes.map(({ option: { id, flow, coutEnAvantage }, prix }): OptionPortee => ({
