@@ -401,7 +401,7 @@ const carteDesDefricheurs = (profil: string, ambitionId: string): WorldMap => {
   return { ...base, places: base.places.map((p) => (p.id === COMPTOIR ? { ...p, compagnies: [{ label: 'Défricheurs', profil, faction: { id: GUILDE as never }, ambitionId }] } : p)) };
 };
 /** L'Ambition de groupe `id`, à court terme, à ses étapes `etapes`. */
-const deGroupe = (id: string, etapes: Ambition['etapes']): Ambition => ({ id, titre: `Ambition ${id}`, desc: `Ambition ${id}.`, groupe: 'ambitionCourte', etapes });
+const deGroupe = (id: string, etapes: Ambition['etapes']): Ambition => ({ id, titre: `Ambition ${id}`, desc: `Ambition ${id}.`, sorte: { id: 'ambition-de-groupe-courte' }, etapes });
 /** L'étape « une carte en main » : la plaque des fouilles chez un membre, le but `explorer`. */
 const CARTE_EN_MAIN: Ambition['etapes'][number] = { id: 'carte-en-main', desc: 'Tenir la carte.', quand: { kind: 'hasItem', objet: { id: OBJETS.plaque } }, conduite: { but: 'explorer' } };
 /** Le jeu du tour, ses conquérants et ses explorateurs. */

@@ -84,7 +84,7 @@ export function jouerLEcheance(get: Get, set: SetFn, h: Combatant, { cle, rang }
 /**
  * Déclenche `onWake` sur chaque héros VIVANT de `porteurs`, dans leur ordre (ordre FIGÉ →
  * déroulé RNG déterministe). EARLY-OUT par porteur quand aucune de ses sources ne porte ce
- * déclencheur (coût nul pour la quasi-totalité des héros — patron `fireOwnTestFailed`).
+ * déclencheur (coût nul pour la quasi-totalité des héros — patron `jouerLIssueDuTest`).
  * Renvoie les lignes produites, que l'appelant range dans le bilan du jour.
  */
 export function fireWakeTriggers(get: Get, ctx: { rng: RNG }, porteurs: readonly Combatant[]): { entree: EntreeDuJournal; actorId: string }[] {

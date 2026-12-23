@@ -2287,7 +2287,7 @@ export function resoudreLesDotations(refs: readonly TrappingRef[], jet: (de: Dic
     ...(valeur === undefined ? {} : { valeur: sommeTiree(valeur, jet) }),
   }));
   const sommes = refs.filter(estDotationDArgent).map((s) => sommeTiree(s, jet));
-  const mentions = refs.filter(estMention).map((m): MentionDuPorteur => ({ nature: m.nature, label: m.label, ...(m.sorte ? { sorte: { id: m.sorte.id } } : {}), nombre: compteDeLaDotation(m, jet) }));
+  const mentions = refs.filter(estMention).map((m): MentionDuPorteur => ({ nature: m.nature, label: m.label, ...(m.sorte ? { sorte: { id: m.sorte.id } } : {}), ...(m.contact ? { contact: { id: m.contact.id } } : {}), nombre: compteDeLaDotation(m, jet) }));
   return { objets, sommes, mentions };
 }
 

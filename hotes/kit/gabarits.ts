@@ -54,7 +54,6 @@ import { NUIT, nuit, type TenueDeLaNuit } from './nuit';
 import { BORD, bord, type TenueDuBord } from './bord';
 import { BATAILLE, bataille, type TenueDeLaBataille } from './bataille';
 import { SOINS, soins } from './soins';
-import { SEANCE, finDeSeance } from './seance';
 import { CHAPITRE, chapitre } from './chapitre';
 import { EXPLORATION, exploration, type RegardSurLaScene } from './exploration';
 import { ACCUEIL, MENU, ecranTitre, menuDeLaPartie } from './ouverture';
@@ -106,7 +105,7 @@ export interface Gabarit {
  *  `recit` : la fin d'un combat (`fin-du-combat`), l'issue en bannière, ce que la victoire rend dans la fenêtre du bas.
  *  `compendium` : le Compendium (`compendiumDuKit`), sa barre, sa liste, sa fiche et son Index. `carnet` : le carnet
  *  d'enquête (`carnet`), ses affaires, ses documents remis et l'affaire ouverte. `sauvegardes` : les emplacements de
- *  sauvegarde (`sauvegardes`), un feuillet chacun. `salon` : le salon de la partie en ligne (`salon`), la tablée entre ses deux volets. `seance` : la fin de séance (`finDeSeance`), un feuillet par héros. `chapitre` : le chapitre qui s'ouvre ou se clôt (`chapitre`), sur son carton.
+ *  sauvegarde (`sauvegardes`), un feuillet chacun. `salon` : le salon de la partie en ligne (`salon`), la tablée entre ses deux volets. `chapitre` : le chapitre qui s'ouvre ou se clôt (`chapitre`), sur son carton.
  *  `soins` : les soins hors combat (`soins`), le praticien, la page du patient et, le soin demandé (`auJet`), son jet.
  *  `commerce` : la halle, le port et ses services (`commerce`), la scène du service ouvert et la page de ce que l'on y compose ou traite.
  *  `echoppe` : l'étal d'un marchand (`echoppe`), ses rayons, ses porteurs et le compte. `lieuOuvert` : le lieu où le groupe se tient, sur sa carte (`lieuOuvert`). `decision` : la fenêtre qui tient la main hors de tout lieu (`decisionEnScene`).
@@ -124,7 +123,6 @@ const GABARITS_PAR_ZONES = {
   carnet: CARNET,
   sauvegardes: SAUVEGARDES,
   salon: SALON,
-  seance: SEANCE,
   chapitre: CHAPITRE,
   exploration: EXPLORATION,
   soins: SOINS,
@@ -348,7 +346,6 @@ function parZones(nom: keyof typeof GABARITS_PAR_ZONES, lues: Partial<Zones>, d:
   if (nom === 'carnet') return carnet(lues, d, o);
   if (nom === 'sauvegardes') return sauvegardes(lues, d, o.avis);
   if (nom === 'salon') return salon(lues, d, o.enSaisie);
-  if (nom === 'seance') return finDeSeance(lues, d, o);
   if (nom === 'chapitre') return chapitre(lues, d, o);
   if (nom === 'exploration') return exploration(lues, d, o);
   if (nom === 'soins') return soins(lues, d, o);

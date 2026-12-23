@@ -38,7 +38,7 @@ const set: Banc['setState'] = (e) => banc.setState(e);
 const reprendre = () => banc.reprendreLesEnAttente();
 
 function marchand(): Combatant {
-  const h = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'marchand', label: 'Artur', motivation: 'x', seed: 11, id: 't-artur' });
+  const h = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'marchand', label: 'Artur', seed: 11, id: 't-artur' });
   const skills = ['ragot', 'marchandage', 'charme'].map((id) => ({ id, characteristic: skillCharacteristicById(id), advances: 40 }));
   return { ...h, talents: [], skills: [...h.skills.filter((x) => !skills.some((y) => y.id === x.id)), ...skills] as Combatant['skills'] };
 }

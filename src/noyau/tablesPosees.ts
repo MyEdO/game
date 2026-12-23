@@ -51,9 +51,11 @@ import type * as landMarketFlow from './landMarketFlow';
 import type * as lieuFlow from './lieuFlow';
 import type * as merchantFlow from './merchantFlow';
 import type * as massBattleFlow from './massBattleFlow';
+import type * as paieDesAmbitions from './paieDesAmbitions';
 import type * as portFlow from './portFlow';
 import type * as pursuitFlow from './pursuitFlow';
 import type * as poursuiteDuCombat from './poursuiteDuCombat';
+import type * as poursuiteComplexe from './poursuiteComplexe';
 import type * as poursuiteParObstacles from './poursuiteParObstacles';
 import type * as restFlow from './restFlow';
 import type * as riverVoyageFlow from './riverVoyageFlow';
@@ -120,6 +122,7 @@ export type GenreDEtape =
   | (typeof innFlow.GENRES_D_ETAPE)[number]
   | (typeof interludeFlow.GENRES_D_ETAPE)[number]
   | (typeof instructionDeDestinee.GENRES_D_ETAPE)[number]
+  | (typeof paieDesAmbitions.GENRES_D_ETAPE)[number]
   | (typeof landMarketFlow.GENRES_D_ETAPE)[number]
   | (typeof lieuFlow.GENRES_D_ETAPE)[number]
   | (typeof merchantFlow.GENRES_D_ETAPE)[number]
@@ -127,6 +130,7 @@ export type GenreDEtape =
   | (typeof portFlow.GENRES_D_ETAPE)[number]
   | (typeof pursuitFlow.GENRES_D_ETAPE)[number]
   | (typeof poursuiteDuCombat.GENRES_D_ETAPE)[number]
+  | (typeof poursuiteComplexe.GENRES_D_ETAPE)[number]
   | (typeof poursuiteParObstacles.GENRES_D_ETAPE)[number]
   | (typeof restFlow.GENRES_D_ETAPE)[number]
   | (typeof riverVoyageFlow.GENRES_D_ETAPE)[number]

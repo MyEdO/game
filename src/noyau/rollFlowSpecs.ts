@@ -47,6 +47,7 @@ import type {
   BatchParticipant,
 } from './pendings';
 import { fleeBackstab, fleeTouche, fleeToucheDu } from './pendings';
+import { cloturer, comptePorteursDeSuite, MAIN_RENDUE } from './combatEffects';
 import type { PendingActivity } from './interludeFlow';
 import type { Combatant, ReverseQuery, Weapon } from '../engine/types';
 import { catalogueDu } from '../engine/catalogueDu';
@@ -234,7 +235,7 @@ import { blessuresContreDREnAttente } from './reglagesDIncantation';
 import { estOperation, roundSansTest, soinAEngager, soinSansAcces } from './acteDeSoin';
 import { lancerLActeDeSoin } from './medicFlow';
 import { crewRoleValue } from '../engine/crewMorale';
-import { cibleDeLaRangee, porteurDeLaRangee } from './progresEtendu';
+import { cibleDeLaRangee, porteurDeLaRangee, rangeesDuRoundCourant } from './progresEtendu';
 import { nomOuAbsence } from '../engine/nom';
 import { entreeDeFait } from '../engine/faits';
 import { ev, journaliser, prolonger } from './combatLog';
@@ -502,6 +503,15 @@ function refusDuGesteDeJet(verbe: RollVerb, flux: unknown, pid: unknown): Raison
   return !viseUneRangee(flux, verbe) || rangeeFacultative(flux, verbe) ? null : { motif: 'gesteHorsDeSaRangee' };
 }
 
+/** Joue `corps`, qui clôt la fenêtre de `h`, puis l'issue des Tests qu'elle portait (`issuesDesTests`) ; une fenêtre
+ *  qui porte encore ses jets les garde pour sa prochaine clôture. MSRC 16 l.152 ; LDB 17 l.81 */
+export function cloreLesJets(h: RollFlowHandlers, get: Get, set: Set, corps: () => void): void {
+  const issues = h.issuesDesTests(get);
+  const avant = comptePorteursDeSuite(get());
+  corps();
+  if (issues.length && !h.issuesDesTests(get).length) cloturer(get, set, comptePorteursDeSuite(get()) > avant ? MAIN_RENDUE : undefined, issues);
+}
+
 /** Les verbes de jet du noyau sur `get`/`set` : chacun refuse, et le dit, le geste que son flux n'accepte pas
  *  (`refusDuGesteDeJet`), sinon joue le handler de son flux (`FLOWS`) ; la clôture joue le corps de son flux
  *  (`clotures`) tant que le flux l'ouvre, et dit la fermeture qui attend une décision (`FERMETURES_DITES`). */
@@ -530,7 +540,7 @@ export function creerVerbesDeJet(get: Get, set: Set, clotures: CloturesDuJet): V
     [NOM_DU_VERBE_DE_JET.annuler]: (flux) => jouer('annuler', flux, undefined, (h) => h.annuler(get, set)),
     [NOM_DU_VERBE_DE_JET.valider]: (flux) => jouer('valider', flux, undefined, (h) => {
       const fermeture = h.fermetures(get).valider;
-      if (!fermeture) clotures[flux]();
+      if (!fermeture) cloreLesJets(h, get, set, clotures[flux]);
       else if (FERMETURES_DITES.has(fermeture)) refuserGeste(get, set, { motif: 'jetFerme', fermeture });
     }),
   };
@@ -948,6 +958,7 @@ export const FLOWS = paresseux({
    */
   attaque: () => makeRollFlow<PendingAttack>({
     key: 'pendingAttack',
+    issueDejaJouee: () => true,
     malus: (s, p, actor, _p, get) => {
       const cible = actor && actorIn(s, p.targetId);
       return cible && s.battle ? malusDeLaLigneDeCombat(previewAttack(get, actor, cible, p.location ?? undefined, {
@@ -1094,6 +1105,7 @@ export const FLOWS = paresseux({
    */
   defense: () => makeRollFlow<PendingDefense>({
     key: 'pendingDefense',
+    issueDejaJouee: () => true,
     malus: (s, p, actor) => {
       const cat = catalogueDu(s);
       return actor && malusDeLaLigneDeCombat(ligneDeDefense(actor, {
@@ -1225,7 +1237,12 @@ export const FLOWS = paresseux({
       write: (s, p, actor, _g, tr) => (actor ? jetDIncantationReecrit(s, p, actor, tr) : null),
       // Voie RÉSILIENCE : le point acheté fait PARTIR le sort (DR ≥ NI, LDB 17 l.75).
       resilience: (s, p, actor, _g, tr) => (actor ? jetDIncantationReecrit(s, p, actor, tr, true) : null),
-      teste: (s, p) => { const spell = sortDuJet(s, p); return spell && { skill: castInfo(spell).skill }; }, // LDB 40 l.13 ; LDB 46 l.22-24
+      // LDB 40 l.13 ; LDB 46 l.22-24 ; ADE II 04 l.465
+      teste: (s, p) => {
+        const spell = sortDuJet(s, p);
+        const info = spell && castInfo(spell);
+        return info && !info.sansTest ? { skill: info.skill } : undefined;
+      },
     },
     resolve: (s, p, actor, _get, forced) => {
       const target = actorIn(s, p.targetId);
@@ -1379,6 +1396,8 @@ export const FLOWS = paresseux({
       teste: (_s, _r, _a, p) => testeDuTestEtendu(p),
     },
     multi: { slots: (p) => p.rounds, idOf: (r) => r.id, replace: (p, rounds) => ({ ...p, rounds }) },
+    // Un Round clos a joué l'issue de ses jets à sa propre clôture. LDB 12 l.174
+    issueDejaJouee: (r, p) => !rangeesDuRoundCourant(p).includes(r),
     clotures: { annuler: 'toujours' },
     rolled: (r) => !!r.result,
     actor: (s, r, p) => (p ? porteurParId(s, porteurDeLaRangee(p, r)) : undefined),
@@ -1419,6 +1438,7 @@ export const FLOWS = paresseux({
    */
   cascade: () => makeRollFlow<PendingCascade, CascadeStep>({
     key: 'pendingCascade',
+    issueDejaJouee: () => true,
     clotures: { valider: 'toujours', annuler: 'toujours' },
     cloture: fermetureDeLEtape,
     annulation: (p) => { const e = p.participants[p.cursor]; return !e?.annulable ? 'nonOffert' : e.result ? 'jetLance' : null; },
@@ -1671,6 +1691,7 @@ export const FLOWS = paresseux({
    */
   fuite: () => makeRollFlow<PendingDisengage, FleeSlot>({
     key: 'pendingDisengage',
+    issueDejaJouee: (slot) => slot.kind === 'backstab',
     multi: {
       slots: (p) => p.fuir?.participants ?? [],
       idOf: (slot) => slot.id,
@@ -1869,6 +1890,7 @@ export const FLOWS = paresseux({
    *  `jetValider('activite')` — un jet vs une cible. Le cycle Chance/Pacte/Résilience vit ICI ; l'application vit dans
    *  `jetValider('activite')`. */
   activite: () => makeRollFlow<PendingActivity>({
+    issueDejaJouee: () => true,
     die: {
       read: (p) => (p.roll == null ? null : deDuJet({ roll: p.roll, ...cibleMesuree(p) })),
       write: (_s, _p, _a, _g, tr) => lireDeDActivite(tr),
@@ -1936,6 +1958,7 @@ export const FLOWS = paresseux({
   /** Test de compétence interactif (Effet de scène `test`). `requireSL` = seuil de DR exigé. */
   test: () => makeRollFlow<PendingTest>({
     key: 'pendingTest',
+    issueDejaJouee: () => true,
     annulation: (p) => (p.cancellable ? null : 'nonOffert'),
     die: deDuTest,
     rolled: (p) => p.roll != null,

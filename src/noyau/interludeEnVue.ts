@@ -93,6 +93,8 @@ export interface InterludeEnVue {
   semaines: number; regional: { id: string; nom: string } | null;
   achats: (GesteDInterlude & { id: string })[] | null; heros: HerosDInterlude[]; depots: DepotEnVue[]; gaspille: Money | null;
   entretiensManques: { sorte: string; lieu: PlayerText }[]; quotas: { nom: PlayerText; sorte: string; montant: Money; paye: boolean }[];
+  /** Ce que chaque héros endetté y paierait de ses dettes, et ce qu'il devrait encore (`null` : plus rien). DSLF 040 l.19 */
+  dettes: { nom: PlayerText; payee: Money | null; reste: Money | null }[];
 }
 
 /** Le choix `axe` de l'Activité que compose `h`, parmi ce que l'interlude lui ouvre (`OUVERTS_DU_CHOIX`). */
@@ -249,6 +251,9 @@ export function interludeEnVue(s: Jeu & Partial<CatalogueDeLaPartie>): Interlude
       nom: garanti(nomEnVue(s, q.heroId), q.heroId, 'membre qui doit son quota'),
       sorte: refLabel('lieuxServices', garanti(etablissementDe(s.worldMap, q.etablissement), q.etablissement.lieu, 'établissement du membre').kind, undefined, cat),
       montant: fromBrass(q.montant), paye: q.paye,
+    })),
+    dettes: (devis?.dettes ?? []).map((d) => ({
+      nom: garanti(nomEnVue(s, d.heroId), d.heroId, 'héros endetté'), payee: d.payee > 0 ? fromBrass(d.payee) : null, reste: d.due > d.payee ? fromBrass(d.due - d.payee) : null,
     })),
     regional: itl.regional?.roll == null ? null : evenementDe(itl.regional.tableId, itl.regional.roll, cat),
     achats: itl.phase === 'achats' ? echoppesDInterlude(s).map((echoppe) => ({

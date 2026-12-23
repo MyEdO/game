@@ -16,7 +16,9 @@ import { ouvrirLeBanc, partieDuBanc, type Banc } from './banc.testkit';
 import { applyEffects } from './combatEffects';
 import { herosDeLEngagement } from './creation/engagement';
 import { PRETIRE_DE_TEST, poserLesPretires } from './creation/pretireDeTest.testkit';
+import { fichesDeLaCourse } from './monde/combatants';
 import { spawnEnemy } from './monde/spawn';
+import { ouvrirLaPoursuite } from './pursuitFlow';
 import { jugerSousCatalogue } from '../data/schemas/catalogue/references';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { composerLeJeu } from '../hote/catalogue';
@@ -69,6 +71,14 @@ describe('les possessions se convertissent aux coutures du noyau', () => {
     expect(armures(banc.getState().possessions[0].items)).toEqual(['armure-moyenne']);
     expect(remettreUneRegleMaison(null, reglees!, partieDuBanc(banc), REGLE)).toEqual({});
     expect(armures(herosDe(banc, 'a').items)).toEqual(['armure-lourde']);
+  });
+
+  it('la bascule convertit l’adversaire que la poursuite en cours héberge (`fichesDeLaCourse`)', () => {
+    const banc = ouvrirLeBanc();
+    banc.setState({ party: [heros('a')] });
+    ouvrirLaPoursuite(banc.getState, banc.setState, { fuyards: [{ id: 'a' }], poursuivants: [{ id: 'x' }], fiches: [heros('x', [objet('heaume'), objet('plastron')])], distance: 5 });
+    reglerUneRegleMaison(null, {}, partieDuBanc(banc), REGLE, true);
+    expect(fichesDeLaCourse(banc.getState()).map((f) => armures(f.items))).toEqual([['armure-lourde']]);
   });
 
   it('le chargement convertit le groupe et les possessions', () => {
