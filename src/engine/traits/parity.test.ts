@@ -105,7 +105,6 @@ const COUVERT_AILLEURS = new Map<string, string>([
 // Journal/MJ EN CONSCIENCE : pas d'effet moteur câblable sans système support — la desc (verbatim)
 // est affichée à l'inspecteur ; rien d'inventé.
 const JOURNAL_MJ = new Map<string, string>([
-  ['arboricole', 'bonus Escalade/Discrétion en forêt — pas de biome forêt mécanisé'],
   ['limicole', 'pas de terrain marécageux à pénalité de Mouvement'],
   ['increvable', 'recousue/ressuscitée post-combat — arbitrage MJ'],
   // Traits des Horreurs de Tzeentch (EDO) — flavor de statbloc sans système support, desc verbatim.
@@ -148,7 +147,8 @@ const JOURNAL_MJ = new Map<string, string>([
 // grantsManeuvers de la donnée). Tout trait de traits.json qui n'est NI ici NI dans les maps ci-dessus
 // échoue le test de couverture — on n'oublie aucun trait dans un trou.
 const DISPATCH = new Set<string>([
-  'a-sang-froid', 'affame', 'armure', 'belliqueux', 'bestial', 'bond', 'brutal', 'champion', 'coriace',
+  // Arboricole (LDB 85 l.29) : `passive` = `skillDRBonus{escalade, discretion}` borné à ses `milieux`. DISPATCH.
+  'a-sang-froid', 'affame', 'arboricole', 'armure', 'belliqueux', 'bestial', 'bond', 'brutal', 'champion', 'coriace',
   // Dressé (Guerre) : passive +10 CC (charMod) + marqueur du gate Nerveux (bruits). Dompté : suppression
   // GÉNÉRIQUE du Trait Bestial (suppressesCapabilities, lue par traitCapability ; +2d10 Soc = profil cuit
   // à l'authoring). Garde : confère Territorial (`confereTrait`, `idsDesTraitsGagnes`). Tous DISPATCH (LDB 85 l.106/108/110).

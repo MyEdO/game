@@ -2,14 +2,22 @@
  * LES MILIEUX D'UN SITE DE LA CARTE (MyEdO/game#7466) : ce que lisent les règles du terrain où se tient un lieu ou une
  * route, déclaré par sa région ou dessiné par le décor de son cadre, et l'eau de ses routes. PUR. VDM 12 l.147 ; MSRC 04 l.17
  */
-import { collectionDuCatalogue, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { collectionDuCatalogue, entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { dansLeContour } from '../geometry/contour';
 import { croisement, longueurHorsDe, traceDansLaMer } from './decorDeCarte';
 import { nourrisParLesSiens, type OpDeSubsistance } from '../engine/provisions';
+import type { SujetDuJet } from '../data/schemas/grammaire/mecanique';
 import type { Combatant } from '../engine/types';
 import { milieuDuVoyage } from '../engine/shipBuild';
-import { auCadre, cadreDe, milieuxDe, noeudsDuCadre, regionDe, type OuSurLaCarte, type WorldMap } from './worldMap';
+import { auCadre, cadreDe, milieuxDe, noeudsDuCadre, ouSeTient, placeById, regionDe, type OuSurLaCarte, type WorldMap } from './worldMap';
 import { trouveDans } from '../engine/milieux';
+import type { ActiviteDuTest } from '../engine/flowCore';
+import { catalogueDu } from '../engine/catalogueDu';
+import { estUneAgglomeration } from '../engine/croissances';
+import { porteurDuFlow } from './compagnies';
+import { isIndoor } from './monde/scene';
+import type { Jeu } from './etat';
+import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 
 type Point = { x: number; y: number };
 
@@ -60,6 +68,25 @@ function eauxDuSite(carte: WorldMap | null | undefined, ou: OuSurLaCarte | undef
  *  VDM 12 l.147 ; MSRC 04 l.61 ; LDB 10 l.915 */
 export const milieuxAuSite = (carte: WorldMap | null | undefined, ou: OuSurLaCarte | undefined, cat: Catalogue): readonly string[] =>
   [...new Set([...terresDuSite(carte, ou, cat), ...eauxDuSite(carte, ou, cat)])];
+
+/** Les milieux où `acteur` fait le Test `test` sous l'état `s` : ceux de l'Activité `activite` dont il est le Test, sinon
+ *  ceux du site où se tient sa compagnie, celle du groupe sans place (`porteurDuFlow`, `ouSeTient`). Aucun dans une
+ *  agglomération (`estUneAgglomeration`), sauf à la Spécialisation qui se joue hors d'elle (`horsDesMurs`) ; aucun dans la
+ *  scène d'intérieur (`isIndoor`) où le groupe se bat ou séjourne. LDB 85 l.29 ; DSLF 125 l.16 */
+export function milieuxDuTest(
+  s: Pick<Jeu, 'scene' | 'worldMap' | 'interlude' | 'battle'> & Parameters<typeof ouSeTient>[0] & Parameters<typeof porteurDuFlow>[0] & Partial<CatalogueDeLaPartie>,
+  acteur: string, test: SujetDuJet, activite?: ActiviteDuTest,
+): readonly string[] {
+  if (activite) return activite.milieux;
+  const cat = catalogueDu(s);
+  const ailleurs = porteurDuFlow(s, acteur)?.compagnie;
+  const ou = ouSeTient(s, ailleurs);
+  const lieu = ou && 'lieu' in ou ? s.worldMap && placeById(s.worldMap, ou.lieu) : undefined;
+  const dansLaScene = !ailleurs && !s.interlude && (s.battle || lieu);
+  if (dansLaScene && s.scene && isIndoor(s.scene)) return [];
+  const horsDesMurs = test.skill && entreeDe('skills', test.skill.id, cat)?.specs?.find((x) => x.id === test.skill?.spec)?.horsDesMurs;
+  return lieu && estUneAgglomeration(lieu) && !horsDesMurs ? [] : milieuxAuSite(s.worldMap, ou, cat);
+}
 
 /** Ceux de `bouches`, tous les `membres` par défaut, que nourrit le Talent d'un des `membres` (`nourrisParLesSiens`) à l'un
  *  des `sites`, dont un milieu est de ceux de l'op ; sous `partout`, l'eau du site (`eauxDuSite`) ou chacune de ses terres.

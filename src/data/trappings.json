@@ -28845,7 +28845,25 @@
           "sum": "856570732d89414e"
         }
       ]
-    }
+    },
+    "passive": [
+      {
+        "op": "skillDRBonus",
+        "skill": {
+          "id": "discretion"
+        },
+        "milieux": [
+          "prairie",
+          "foret",
+          "colline",
+          "marais",
+          "clairiere",
+          "jungle"
+        ],
+        "bonus": 2
+      }
+    ],
+    "maison": "Le terrain approprié à une tenue de feuillage est la prairie, la forêt, la colline, le marais, la clairière et la jungle. Valeur maison révisable."
   },
   {
     "id": "gibier-poisson",

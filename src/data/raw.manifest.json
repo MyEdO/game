@@ -297,29 +297,19 @@
     "id": "4e/chasse#chasser-comme-activite-hunting-as-endeavour",
     "type": "raw.manifest",
     "label": "Chasser comme Activité (Hunting as Endeavour)",
-    "ticket": "#7466",
-    "bloque": "Le rendement suit LDB 09 l.563 par EDOC 08 l.145, pas le rendement de DSLF 118 l.15."
-  },
-  {
-    "id": "4e/chasse#tenue-de-chasseur-et-prix-des-betes-animals-and-equipment",
-    "type": "raw.manifest",
-    "label": "Tenue de chasseur et prix des bêtes (Animals and Equipment)",
-    "ticket": "#7466",
-    "bloque": "`tenue-de-chasseur` ne porte pas son +2 DR de Discrétion en terrain approprié (DSLF 125 l.16)."
+    "bloque": "Le rendement suit LDB 09 l.563 par EDOC 08 l.145 : la VF prime sur DSLF 118 l.15."
   },
   {
     "id": "4e/chasse#chiens-de-chasse-et-leurs-dressages-hounds",
     "type": "raw.manifest",
     "label": "Chiens de chasse et leurs dressages (Hounds)",
-    "ticket": "#7466",
-    "bloque": "L'ordre donné à la bête et ses Tests (DSLF 126 l.49-57) ne se jouent pas."
+    "bloque": "Dressage, poursuite, pistage et aide se jouent (DSLF 126 l.45, l.53, l.59, l.61) ; Dig, Halt, Point et Round n'ont aucun effet chiffré au livre (l.49, l.51, l.55, l.57), et le joueur conduit la bête lui-même."
   },
   {
     "id": "4e/chasse#faucons-de-chasse-et-leurs-dressages-hawks",
     "type": "raw.manifest",
     "label": "Faucons de chasse et leurs dressages (Hawks)",
-    "ticket": "#7466",
-    "bloque": "L'ordre donné à la bête et ses Tests (DSLF 127 l.37-41) ne se jouent pas."
+    "bloque": "Dressage, poursuite et aide se jouent (DSLF 127 l.33, l.37, l.43) ; Circle et Return n'ont aucun effet chiffré au livre (l.39, l.41), et le joueur conduit la bête lui-même."
   },
   {
     "id": "4e/contacts#contacts-en-exemple-example-contacts",

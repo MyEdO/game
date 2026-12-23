@@ -11,7 +11,7 @@ import { capterLesEntrees, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { chargerSurLeBanc, sauverLeBanc } from './persistance/save.testkit';
 import { catalogueAvec } from '../data/catalogueAvec.testkit';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
-import { CONIFERES, LIVRE_DES_MILIEUX, PRAIRIE } from '../engine/milieuxDeTest.testkit';
+import { CONIFERES, FORET, LIVRE_DES_MILIEUX, PRAIRIE, VILLE } from '../engine/milieuxDeTest.testkit';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
@@ -20,6 +20,7 @@ import { garanti } from '../lib/garanti';
 import type { Casier } from '../engine/justice';
 import { avecLaPosition, placeDuHeros } from './compagnies';
 import { carteEcrite } from './worldMap';
+import { emptyScene } from './monde/scene';
 import { refusDuChoix } from './choixDeFenetre';
 import { confirmerLeTestDuFlow, pratiquer, tirerSansEffet } from './interlude.testkit';
 import { avanceEtapeCascade, draineCascade, poseSurDeNonTombe } from './cascade.testkit';
@@ -28,7 +29,7 @@ import type { EntreeDuJournal } from '../engine/journal';
 
 const source = { book: 'deft-steps-light-fingers', page: 141 };
 const [CHASSE_DE_VOYAGE, CHASSER, BRACONNER] = ['chasse-de-voyage-de-fixture', 'chasser-de-fixture', 'braconner-de-fixture'];
-const [ARC, CERF, LAPIN] = ['arc-de-fixture', 'cerf-de-fixture', 'lapin-de-fixture'];
+const [ARC, CERF, LAPIN, TENUE] = ['arc-de-fixture', 'cerf-de-fixture', 'lapin-de-fixture', 'tenue-de-fixture'];
 const [RONDE, PEINE] = ['ronde-de-fixture', 'peine-de-fixture'];
 const [GARDE, CHIEN, NOBLE] = ['garde-de-fixture', 'chien-de-fixture', 'noble-de-fixture'];
 const REFUS = 'Aucun Guet de fixture.';
@@ -76,6 +77,7 @@ const CATALOGUE = catalogueAvec({
   'regles.json': [{ ...fourrage, fourrage: { recherche: rendement, chasse: rendement, piegeage: rendement } }],
   'trappings.json': [
     objet(ARC),
+    objet(TENUE, { subType: { id: 'vetements-et-accessoires' }, passive: [{ op: 'skillDRBonus', skill: { id: 'discretion' }, milieux: [FORET], bonus: 2 }] }),
     objet(CERF, { gibier: { jours: 3, difficulty: 'difficile', noble: true }, milieux: [CONIFERES] }),
     objet(LAPIN, { gibier: { jours: 1, difficulty: 'intermediaire' }, milieux: [PRAIRIE] }),
   ],
@@ -91,19 +93,20 @@ const CATALOGUE = catalogueAvec({
 } as never, composition);
 
 const [H, AMI] = ['braconnier', 'compagnon'];
-interface Montage { guet?: boolean; carte?: boolean; noble?: boolean; second?: boolean; casier?: Casier }
+interface Montage { guet?: boolean; carte?: boolean; noble?: boolean; second?: boolean; casier?: Casier; milieu?: typeof FORET; tenues?: number; auberge?: boolean }
 /** Un interlude ouvert au Hameau, où le Guet veille sauf `guet` faux, pour le chasseur et son compagnon sans arc, qui le
- *  précède au groupe si `second`. */
-function interlude({ guet = true, carte = true, noble, second, casier }: Montage = {}): Banc {
+ *  précède au groupe si `second` ; le Hameau est au terrain `milieu`, le chasseur porte `tenues` tenues de
+ *  feuillage, et la dernière scène du groupe est une auberge si `auberge`. */
+function interlude({ guet = true, carte = true, noble, second, casier, milieu = PRAIRIE, tenues = 0, auberge }: Montage = {}): Banc {
   const h = combattantDeTest({
     id: H, label: 'Braconnier', kind: 'heros', talents: noble ? [{ talentId: NOBLE, times: 1 }] : [], ...(casier ? { casier } : {}),
-    items: [garanti(itemFromTrappingById(ARC, idsDeTest, undefined, undefined, CATALOGUE), ARC, 'arc de fixture')],
+    items: [ARC, ...Array<string>(tenues).fill(TENUE)].map((id) => ({ ...garanti(itemFromTrappingById(id, idsDeTest, undefined, undefined, CATALOGUE), id, 'objet de fixture'), ...(id === TENUE ? { equipped: true } : {}) })),
   });
   const ami = combattantDeTest({ id: AMI, label: 'Compagnon', kind: 'heros' });
-  const banc = ouvrirLeBanc({ catalogue: CATALOGUE, desFixes: true, etat: { party: second ? [ami, h] : [h, ami], screen: 'interlude' } });
+  const banc = ouvrirLeBanc({ catalogue: CATALOGUE, desFixes: true, etat: { party: second ? [ami, h] : [h, ami], screen: 'interlude', ...(auberge ? { scene: { ...emptyScene('auberge', 5, 5), ambiance: 'interieur' } } : {}) } });
   if (carte) banc.setState((s) => ({ ...avecLaPosition(s, { lieu: lieuDeTest('hameau') }), worldMap: carteEcrite({
     id: 'carte', label: 'Carte', params: { hoursPerDay: 6 }, routes: [],
-    regions: [{ id: 'pres', label: 'pres', milieux: [PRAIRIE], provenanceDesMilieux: { maison: 'fixture' } }],
+    regions: [{ id: 'pres', label: 'pres', milieux: [milieu], provenanceDesMilieux: { maison: 'fixture' } }],
     places: [{ id: 'hameau', label: 'hameau', pos: { x: 0, y: 0 }, scene: { id: 'hameau' }, region: { id: 'pres' }, ...(guet ? { presenceDuGuet: 0 } : {}) }],
   }) }));
   banc.actions.ouvrirLInterlude(1);
@@ -183,6 +186,13 @@ describe('le domaine et ses prises', () => {
 });
 
 describe('la ronde du garde-chasse', () => {
+  it('l’interlude ne se clôt pas sur une chasse en cours', () => {
+    const banc = braconne();
+    banc.actions.fenetreValider('interlude');
+    expect(banc.getState().refus?.raison).toEqual({ motif: 'jetFerme', fermeture: 'actionEngagee' });
+    expect(banc.getState().interlude).not.toBeNull();
+  });
+
   it('sans personne, ou le chasseur caché, il chasse encore ; après le dernier Test le délit s’éteint', () => {
     const banc = braconne();
     tenter(banc, CERF);
@@ -232,6 +242,29 @@ describe('la ronde du garde-chasse', () => {
     expect([reste(banc), casier(banc)]).toEqual([2, { gravite: 'grave' }]);
     choisir(banc, 'rentrer');
     expect(casier(banc)).toEqual({});
+  });
+});
+
+describe('le terrain où la tenue de feuillage cache', () => {
+  /** Le +DR de réussite du chasseur au Test de la ronde, après un cerf pris. */
+  const ronde = (m: Montage) => {
+    const banc = braconne(m);
+    tenter(banc, CERF);
+    poserLeDe(banc, UN_GARDE);
+    expect(etape(banc)).toMatchObject({ kind: 'testOppose', teste: { skill: DISCRETION } });
+    return etape(banc)?.bonusSlOnSuccess;
+  };
+
+  it('en forêt, un milieu qu’elle contient compris, +2 DR au Test de la ronde ; en ville ou en prairie, rien', () => {
+    expect([FORET, CONIFERES, VILLE, PRAIRIE].map((milieu) => ronde({ milieu, tenues: 1 }))).toEqual([2, 2, undefined, undefined]);
+  });
+
+  it('l’interlude ouvert depuis une auberge ne l’enferme pas', () => {
+    expect(ronde({ milieu: FORET, tenues: 1, auberge: true })).toBe(2);
+  });
+
+  it('sans tenue, rien ; deux tenues portées valent une seule', () => {
+    expect([0, 2].map((tenues) => ronde({ milieu: FORET, tenues }))).toEqual([undefined, 2]);
   });
 });
 

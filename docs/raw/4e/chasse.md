@@ -224,6 +224,8 @@ Le terrain approprié est celui dont la tenue imite la flore :
 
 Les lignes 18 à 28 sont un récit, la légende de Markus Wulfhart, sans règle ni profil ; l'*Amber Bow* y est nommé sans valeur de jeu (DSLF 125 l.18-28).
 
+**Lecture du jeu**, maison et révisable (#7466). La tenue portée donne ses +2 DR à la Discrétion en prairie, forêt, colline, marais, clairière ou jungle, là où se tient la compagnie de son porteur, et jamais dans une scène d'intérieur ni dans une agglomération, sauf à la Discrétion rurale, qui se joue hors d'elle (`horsDesMurs`, `src/data/skills.json`) (`skillDRBonus.milieux`, `src/data/trappings.json` ; `milieuxDuTest`, `src/noyau/milieuxDeLaCarte.ts`) ; deux tenues n'en valent qu'une.
+
 **Implémente :** [État calculé](../implemente.generated.md#4echassetenue-de-chasseur-et-prix-des-betes-animals-and-equipment)
 
 ---
@@ -290,7 +292,7 @@ Entertain, Fetch, Guard, Magic et War figurent aux options des profils (DSLF 126
 
 **Ambiguïtés.** (1) Les Tests de DSLF 126 l.49-53 et l.57 s'ajoutent au Test d'apprentissage de l.45, et le texte ne dit pas s'ils se font une fois pour toutes ou à chaque ordre donné. (2) *Should* (DSLF 126 l.45) conseille Broken en premier sans en faire une condition. (3) Le Test de *Melee* de *Hunt* ne dit pas qui le passe, du chien ou d'un Personnage (DSLF 126 l.53). (4) *Track* donne *Tracker* (DSLF 126 l.59), que les trois profils ont déjà. (5) L'aide est accordée à qui possède *any of these traits* (DSLF 126 l.61) ; le texte ne dit pas si Broken, nommé avant la liste, compte.
 
-**Lecture du jeu**, maison et révisable (#7466). L'Activité [Dressage](activites.md#dressage) apprend aussi ces dressages, un par Test réussi, aux bêtes de la Spécialisation *Chien* et à la Difficulté de DSLF 126 l.45 (`disciplineDeChasse`, `src/data/traits.json` ; `ciblesDeDressage`, `src/noyau/dressageDInterlude.ts`) ; l'heure de leçon et le jour de repos tiennent dans la semaine. Sur (1) : les Tests nommés par dressage sont ceux de l'ordre donné, qui ne se joue pas. Sur (2) : Dompté se propose en tête, sans être exigé. Sur (4) : *Track* donne Pisteur au chien qui ne l'a pas (`idsDesTraitsGagnes`, `src/engine/possession.ts`). Sur (5) : Dompté seul ne compte pas ; toute bête dressée à la chasse, présente et en état d'agir, soutient un chasseur au Test de chasse, en voyage un seul par Étape, son maître d'abord (`betesDeChasse`, `src/noyau/recolte.ts` ; `soutienDesBetes`, `src/noyau/travelPostes.ts`), ni au poisson ni au piégeage.
+**Lecture du jeu**, maison et révisable (#7466). L'Activité [Dressage](activites.md#dressage) apprend aussi ces dressages, un par Test réussi, aux bêtes de la Spécialisation *Chien* et à la Difficulté de DSLF 126 l.45 (`disciplineDeChasse`, `src/data/traits.json` ; `ciblesDeDressage`, `src/noyau/dressageDInterlude.ts`) ; l'heure de leçon et le jour de repos tiennent dans la semaine. Sur (1) : les Tests nommés par dressage sont ceux de l'ordre donné, qui ne se tirent pas. En rencontre, la bête possédée est membre du groupe, jouée à son tour (arbitrage du 2026-11-23, #4804) ; sa poursuite est donc son attaque, ce qui tranche (3) : le Test de *Melee* est le sien. *Dig*, *Halt*, *Point* et *Round* n'ont pas d'effet propre hors de l'aide à la chasse. Sur (2) : Dompté se propose en tête, sans être exigé. Sur (4) : *Track* donne Pisteur au chien qui ne l'a pas (`idsDesTraitsGagnes`, `src/engine/possession.ts`). Sur (5) : Dompté seul ne compte pas ; toute bête dressée à la chasse, présente et en état d'agir, soutient un chasseur au Test de chasse, en voyage un seul par Étape, son maître d'abord (`betesDeChasse`, `src/noyau/recolte.ts` ; `soutienDesBetes`, `src/noyau/travelPostes.ts`), ni au poisson ni au piégeage.
 
 **Implémente :** [État calculé](../implemente.generated.md#4echassechiens-de-chasse-et-leurs-dressages-hounds)
 
@@ -346,7 +348,7 @@ La phrase parallèle des chiens se poursuit par le succès ou l'échec de la cha
 
 **Ambiguïtés.** (1) Le texte ne dit pas ce qui arrive à un faucon sans *Return* qui ne revient pas, ni après un Test raté (DSLF 127 l.41). (2) Comme pour les chiens, le Test de *Melee* de *Hunt* ne dit pas qui le passe (DSLF 127 l.37).
 
-**Lecture du jeu**, maison et révisable (#7466) : la même que pour les [chiens](#chiens-de-chasse-et-leurs-dressages-hounds), aide à la chasse comprise, à la Spécialisation *Faucon* et à la Difficulté de DSLF 127 l.33.
+**Lecture du jeu**, maison et révisable (#7466) : la même que pour les [chiens](#chiens-de-chasse-et-leurs-dressages-hounds), aide à la chasse comprise, à la Spécialisation *Faucon* et à la Difficulté de DSLF 127 l.33. *Circle* et *Return* n'ont pas d'effet propre hors de cette aide : le joueur conduit son faucon à son tour, retour compris, et sur (1) aucun faucon ne se perd.
 
 La mode altdorfeuse de la fauconnerie et le meurtrier *the Warhawk* sont du récit, sans règle (DSLF 127 l.7).
 

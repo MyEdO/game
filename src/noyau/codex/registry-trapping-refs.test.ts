@@ -1,5 +1,8 @@
 import { describe, it, expect } from 'vitest';
-import { categoryByKey, type CodexItem, type CodexRow } from './registry';
+import { categoryByKey, codexLookupById, type CodexItem, type CodexRow } from './registry';
+import { catalogueAvec } from '../../data/catalogueAvec.testkit';
+import { bibliothequeDe } from '../../data/schemas/catalogue/catalogue';
+import { FORET, LIVRE_DES_MILIEUX, PRAIRIE } from '../../engine/milieuxDeTest.testkit';
 import { avecDotations } from '../../data/dotations.fixture';
 
 /** Lignes de la section « Niveau N : … » de l'onglet Progression d'une Carrière. */
@@ -42,5 +45,22 @@ describe('Codex registry — Possessions de Niveau de Carrière : réf STRUCTUR�
     const rows = avecDotations('artilleur', { niveau: [{ id: 'canon-petit', type: 'engin' }] }, () =>
       levelRows(categoryByKey('careers')!.items.find((i) => i.id === 'artilleur')!, 'Niveau 1'));
     expect(rows.find((r) => r.t === 'ref' && r.category === 'siegeEngines')).toMatchObject({ t: 'ref', category: 'siegeEngines', id: 'canon-petit', label: 'Canon (petit) (AA)', show: 'Canon (petit)' });
+  });
+});
+
+// DSLF 125 l.16
+describe('Codex registry — la fiche d’une Possession dit ses modificateurs passifs, et leur terrain', () => {
+  it('le bonus de DR d’une tenue de fixture, borné à deux milieux', () => {
+    const cat = catalogueAvec({
+      ...LIVRE_DES_MILIEUX,
+      'trappings.json': [{
+        type: 'trappings', id: 'tenue-de-fixture', label: 'Tenue', accord: 'feminin', categorie: 'trapping', subType: { id: 'vetements-et-accessoires' },
+        qualities: [], availability: null, price: null, source: { book: 'deft-steps-light-fingers', page: 132 },
+        passive: [{ op: 'skillDRBonus', skill: { id: 'discretion' }, milieux: [FORET, PRAIRIE], bonus: 2 }],
+      }],
+    });
+    expect(codexLookupById('trappings', 'tenue-de-fixture', bibliothequeDe(cat), cat)?.sections).toContainEqual(expect.objectContaining({
+      title: 'Modificateurs passifs', rows: [expect.objectContaining({ category: 'skills', id: 'discretion', badge: '+2 DR (terrains : Forêt ou Prairie)' })],
+    }));
   });
 });

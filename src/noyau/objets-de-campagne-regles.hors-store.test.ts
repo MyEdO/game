@@ -62,8 +62,8 @@ describe('règles intrinsèques des objets d’une campagne jouée', () => {
     expect(orienter(banc) - drATerre).toBe(0);
   });
 
-  /** MDG 14 l.275 ; LDB 74 l.58 */
-  it('éclaire la scène quand la lampe est portée et bonifie l’Orientation même lorsqu’elle est rangée, après sauvegarde', () => {
+  /** DSLF 125 l.16 ; LDB 74 l.58 */
+  it('une lampe qui se porte éclaire la scène et bonifie l’Orientation tant qu’elle est portée, après sauvegarde, plus une fois rangée', () => {
     const lampe = objetDeCampagne({
       id: 'lampe-de-navigation', label: 'Lampe de navigation',
       categorie: 'trapping', subType: { id: 'vetements-et-accessoires' }, enc: 1,
@@ -94,7 +94,7 @@ describe('règles intrinsèques des objets d’une campagne jouée', () => {
     banc.getState().rangerLObjet(uid, sac.uid);
     expect(porteur(banc).items?.find((it) => it.uid === uid)).toMatchObject({ inside: sac.uid, equipped: false });
     expect(lumieresPortees()).toEqual([]);
-    expect(orienter(banc)).toBe(sansLampe + 1);
+    expect(orienter(banc)).toBe(sansLampe);
   });
 
   /** LDB 09 l.168 ; LDB 67 l.66 */
