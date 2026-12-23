@@ -9,7 +9,7 @@
 #maison .l{display:flex;align-items:center;gap:8px;font-size:12.5px;color:#eadfc4;white-space:nowrap}
 #maison .avis{display:flex;align-items:center;gap:8px;font-size:11.5px;color:#d98a6a}
 /* un prix se lit, celui de l'offre prise en or */
-#maison .prix-de-la-maison{height:26px;line-height:26px;text-align:center;white-space:nowrap;border-radius:3px;font-weight:400;font-size:12.5px;color:var(--or);box-shadow:inset 0 0 0 1px rgba(226,192,106,.22)}
+#maison .prix-de-la-maison{height:26px;display:grid;grid-auto-flow:column;place-content:center;align-items:baseline;column-gap:.25em;white-space:nowrap;border-radius:3px;font-weight:400;font-size:12.5px;color:var(--or);box-shadow:inset 0 0 0 1px rgba(226,192,106,.22)}
 #maison .prix-de-la-maison.prise{background:linear-gradient(180deg,var(--or-eclat),var(--or-moyen) 55%,var(--or-sombre));color:var(--encre);box-shadow:inset 0 0 0 1px var(--trait-encre),inset 0 1px 0 var(--reflet-vif)}
 
 /* qui dort où : une rangée par couchage, ses places ; le temps, ce que la nuit jouera, la note */

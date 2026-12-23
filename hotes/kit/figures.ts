@@ -7,7 +7,7 @@ import { disque } from './marques';
 import { de, etiquette, nom, releve, rubrique, sousTitre } from './textes';
 
 /** Au-delà de ces lettres, le nom du cartouche de titre se resserre. */
-const NOM_LONG = 22;
+const NOM_LONG = 23;
 /** Le cartouche : le médaillon de ce dont on parle (`icone`, son dessin), son nom, son étiquette (`marque`) et ce qu'il est
  *  (`sous`, une ligne ou plusieurs) ; `taille` `ligne` (médaillon moyen ; `ferme` : ce qu'il nomme est fermé), ou
  *  `titre` : celui de l'écran, dans son cadre de chêne (`attrs`, ceux du cadre), médaillon de fer inerte ; `cle` : le rôle

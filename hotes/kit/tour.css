@@ -154,7 +154,10 @@
     position: static !important; width: auto !important; height: auto !important;
   }
   #barre #gestes, #barre #rapides { display: flex; flex-wrap: wrap; gap: 6px; }
-  #barre #rapides { margin-top: 10px; row-gap: 12px; }
+  #barre > .onglets { top: -6px; }
+  #barre:has(> .onglets) > .fond { padding-top: 30px; }
+  #barre #rapides { margin-top: 10px; gap: 12px 0; justify-content: space-between; }
+  #barre #rapides .case-r { width: 49px; }
   #barre #gestes > .defile { display: contents; }
   .scene-fixe:has(> #barre) { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; column-gap: 10px; }
   .scene-fixe:has(> #barre) > * { grid-column: 1 / -1; }

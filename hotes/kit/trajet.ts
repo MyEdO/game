@@ -303,7 +303,8 @@ const FENETRES_DE_LA_ROUTE = ['recitDeVoyage', 'conseil', 'relacheATerre'];
 /** Le trajet que raconte le panneau `disposition` de l'hôte : la journée, l'arrêt, la poursuite, le récit, et à l'arrivée
  *  l'escale où il mène ; vide pour tout autre. */
 export function trajetDuPanneau(z: Zones, d: DessinsDeLHote, disposition: string, avis: string, duJet?: Zones | null): string {
-  const corps = z['fenetre.corps'] ?? [];
+  // Un événement raconté se dit de son titre ; son dé reste au journal.
+  const corps = (z['fenetre.corps'] ?? []).map((e) => (e.type === 'entite' && e.id.startsWith('recit/jour/') ? { ...e, elements: e.elements.map((l) => (l.type === 'ligne' && l.evenement ? { ...l, texte: l.evenement.titre } : l)) } : e));
   const arrivee = disposition === 'recitDeVoyage' ? de(corps, 'entite').find((e) => e.id.startsWith('arrivee/')) : undefined;
   if (arrivee) {
     const plan = de(corps, 'plan').find((e) => e.id === 'arrivee/plan'), bouts = plan?.points.filter((p) => p.nom) ?? [];
@@ -311,9 +312,7 @@ export function trajetDuPanneau(z: Zones, d: DessinsDeLHote, disposition: string
     const jours = de(corps, 'entite').filter((e) => e.id.startsWith('recit/jour/'));
     const par = (voie: string) => jours.some((j) => j.elements.some((e) => e.id.startsWith(voie)));
     const eau = par('mer/') ? 'mer' : par('fleuve/') ? 'fleuve-voie' : 'fleuve';
-    // Un événement raconté se dit de son titre ; son dé reste au journal.
-    const racontes = jours.map((j) => ({ ...j, elements: j.elements.map((e) => (e.type === 'ligne' && e.evenement ? { ...e, texte: e.evenement.titre } : e)) }));
-    return escale({ ...z, 'fenetre.corps': [...racontes, ...corps.filter((e) => e.id === 'recit/suite')] }, d, {
+    return escale({ ...z, 'fenetre.corps': [...jours, ...corps.filter((e) => e.id === 'recit/suite')] }, d, {
       avis, decor: eau === 'fleuve' ? decorDeLArrivee(arrivee.id.slice('arrivee/'.length) as Enceinte) : decorDuMarche(true),
       ...(plan ? { carte: { dessin: depart ? dessinDuTrajet({ de: depart.nom, vers: arrivee.nom, part: 1, eau }) : dessinerLesElements([plan], d), ruban: 'Trajet parcouru' } } : {}),
     });
@@ -322,5 +321,5 @@ export function trajetDuPanneau(z: Zones, d: DessinsDeLHote, disposition: string
   const enRoute = SEQUENCES_DE_LA_ROUTE.includes(sequence) && corps.some((e) => e.id === 'scene/paysage');
   const incident = !!courseDe(corps) || corps.some((e) => e.id === 'voyage/peril' || e.id === 'voyage/fuite');
   if (!enRoute && !incident && !FENETRES_DE_LA_ROUTE.includes(disposition)) return '';
-  return trajet(z, d, { avis, duJet, postes: corps.some((e) => e.id === 'bord/navire'), ...(SORTS.includes(sequence) ? { sort: disposition } : {}) });
+  return trajet({ ...z, 'fenetre.corps': corps }, d, { avis, duJet, postes: corps.some((e) => e.id === 'bord/navire'), ...(SORTS.includes(sequence) ? { sort: disposition } : {}) });
 }
