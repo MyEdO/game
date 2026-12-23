@@ -2790,9 +2790,22 @@ function notifySlain(get: Get, set: SetFn, c: Combatant): { actorId: string; lin
  *  (`acteursEnJeu`) et, hors combat, sur chaque bête qui suit le groupe (`betesHorsRencontre`, #6143), sauf le héros dont le Destin est en suspens (`pendingFateSave`, LDB 17 l.29), ses lignes au
  *  journal. Appelé par `checkBattleOver`, qui suit chaque résolution de combat, et à la fin de chaque verbe de premier
  *  niveau (`partie.ts`, `appeler`), hors bataille compris (#3984), et en tête de `fermerLaSerieSubie`, dont la sortie
- *  de rencontre retire l'assaillant d'`acteursEnJeu` et efface `misHorsDeCombatPar` dans le même geste. L'invité n'a pas l'autorité du jeu. */
+ *  de rencontre retire l'assaillant d'`acteursEnJeu` et efface `misHorsDeCombatPar` dans le même geste. Même couture : l'actif
+ *  qui perd ce Round (`loseNext*.ceRound`) y perd ce qui reste du budget de son tour. L'invité n'a pas l'autorité du jeu. */
 export function constaterLesMisesHorsDeCombat(get: Get, set: SetFn): void {
   if (get().net.mode === 'invite') return;
+  const enCours = get().battle;
+  const actif = enCours && !enCours.over ? activeCombatant(enCours) : undefined;
+  if (actif?.loseNextAction?.ceRound && !enCours!.acted) {
+    // VDM 02 l.139
+    const tenue = actif.loseNextAction.cause === 'perdue' ? true : enCours!.reserveTenue;
+    set({ battle: { ...markActed(get, set), reserveTenue: tenue } });
+  }
+  if (actif?.loseNextMovement?.ceRound) {
+    const b = get().battle!;
+    const reste = movementRemaining(b, actif, sceneMetresPerTile(get().scene));
+    if (reste > 0) set({ battle: { ...b, movementUsed: b.movementUsed + reste, reachable: new Map() } });
+  }
   let touche = false;
   for (const c of [...acteursEnJeu(get()), ...betesHorsRencontre(get())]) {
     if ([get().pendingFateSave, ...get().fateSaveQueue].some((p) => p?.heroId === c.id)) continue;
@@ -5478,7 +5491,7 @@ export function poursuivreLaSerie(get: Get, set: SetFn): SignalDeSuite {
     return undefined;
   }
   const { assaillant } = serie;
-  if (assaillant.loseNextAction) {
+  if (assaillant.loseNextAction && assaillant.loseNextAction.ceRound !== 'seule') {
     set({ serieSubie: { ...serie, restantes, assaillant: { ...assaillant, loseNextAction: undefined } } });
     return poursuivreLaSerie(get, set);
   }

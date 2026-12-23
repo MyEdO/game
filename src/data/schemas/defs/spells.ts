@@ -274,7 +274,7 @@ const doc = document(
           if (forme.duration != null && forme.duration.kind !== 'instant' && forme.duration.kind !== 'special') continue;
           const refuser = (message: string) => ctx.addIssue({ code: 'custom', path: [...forme.chemin, 'effects'], message });
           // #6043
-          if (!opsRetenues(forme.effects, (n) => n.op === 'atExpiry').next().done) refuser('op « atExpiry » : un sort sans durée ne s’achève pas, sa fin ne se jouerait jamais.');
+          if (!opsRetenues(forme.effects, (n) => n.op === 'atExpiry' && n.durationRounds == null).next().done) refuser('op « atExpiry » : un sort sans durée ne s’achève pas, sa fin ne se jouerait jamais.');
           // LRCC 23 l.245
           if (!opsRetenues(forme.effects, (n) => n.op === 'effetsDeclenches').next().done) refuser('op « effetsDeclenches » : un sort sans durée ne porte ses effets déclenchés à aucun moment.');
           // #1695 ; #6723

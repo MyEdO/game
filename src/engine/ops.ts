@@ -2477,7 +2477,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         break;
       }
       case 'atExpiry': {
-        poserUnPorteur(target, { flowAtExpiry: o.flow }, ctx);
+        poserUnPorteur(target, { flowAtExpiry: o.flow }, ctx, dureeDeclaree(o, ctx, sujets, durationFromCtx(ctx)));
         break;
       }
       case 'effetsDeclenches': {
@@ -3094,8 +3094,13 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
       case 'loseTurn': {
         // `what` cible UNE des deux ressources (issue du choix du gate de Mandragore) ; absent = les deux.
         const cause = garanti(structuredClone(sourceDuCtx(ctx)), o.op, 'cause du tour perdu'); // #2097
-        if (o.what !== 'movement') target.loseNextAction = { ...cause, cause: o.cause ?? 'perdue' };
-        if (o.what !== 'action') target.loseNextMovement = cause;
+        // La dette du prochain tour et celle de ce Round coexistent (`Combatant.loseNextMovement`) : aucune n'efface l'autre.
+        const endetter = <D extends NonNullable<Combatant['loseNextMovement']>>(due: D | undefined, neuve: D): D => {
+          if (o.ceRound) return due && due.ceRound !== 'seule' ? { ...due, ceRound: 'aussi' } : { ...neuve, ceRound: 'seule' };
+          return due?.ceRound ? { ...neuve, ceRound: 'aussi' } : neuve;
+        };
+        if (o.what !== 'movement') target.loseNextAction = endetter(target.loseNextAction, { ...cause, cause: o.cause ?? 'perdue' });
+        if (o.what !== 'action') target.loseNextMovement = endetter(target.loseNextMovement, cause);
         appliquer(o);
         break;
       }

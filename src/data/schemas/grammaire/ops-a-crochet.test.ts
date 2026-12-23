@@ -347,10 +347,10 @@ describe('#5698 — le rebond d’un sort est celui que `applyCast` déclare à 
 });
 
 describe('#6043 — la fin d’un sort (`atExpiry`) ne s’écrit que dans un sort qui dure', () => {
-  const sort = (duration: unknown) => ({
+  const sort = (duration: unknown, propre: object = {}) => ({
     id: 'sort-de-la-fixture-6043', type: 'spells', label: 'Sort', family: 'arcane', ecole: 'Magie des Arcanes', subType: null, cn: 4,
     range: { kind: 'self' }, target: { kind: 'count', n: 1 }, duration, desc: 'Texte.', source: { book: 'livre-de-base', page: 1 },
-    effects: effet([{ op: 'atExpiry', flow: effet([JOUEE], 'target') }], 'target'),
+    effects: effet([{ op: 'atExpiry', flow: effet([JOUEE], 'target'), ...propre }], 'target'),
   });
 
   it('un sort à durée en Rounds : admis', () => {
@@ -359,6 +359,10 @@ describe('#6043 — la fin d’un sort (`atExpiry`) ne s’écrit que dans un so
 
   it('un sort instantané : refusé', () => {
     expect(fautes(sortEntree, sort({ kind: 'instant' }))).toEqual(['effects op « atExpiry » : un sort sans durée ne s’achève pas, sa fin ne se jouerait jamais.']);
+  });
+
+  it('un sort instantané dont l’op déclare sa durée (`durationRounds`) : admis', () => {
+    expect(fautes(sortEntree, sort({ kind: 'instant' }, { durationRounds: 1 }))).toEqual([]);
   });
 });
 

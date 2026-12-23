@@ -1242,7 +1242,7 @@ export function createCombatSlice(get: Get, set: Set) {
         clearApproachMoves(c); // position d'avant restaurée : le déplacement n'a jamais eu lieu (LDB 21 l.27)
         // Défait le `loseNextMovement` posé par une poussée d'engin annulée (#199), et lève son fait.
         const pose = c.loseNextMovement;
-        c.loseNextMovement = snap.loseNextMovement?.[c.id] ?? undefined;
+        c.loseNextMovement = snap.loseNextMovement?.[c.id] ?? (pose?.ceRound ? { ...pose, ceRound: 'seule' } : undefined);
         if (pose && !c.loseNextMovement) {
           rendus.push(ev('detail', entreeDeFait(c, { genre: 'effet', cible: c.id, camp: campOf(c), op: { op: 'loseTurn', what: 'movement' }, valeur: -1 }, { entite: pose }), c.id));
         }
