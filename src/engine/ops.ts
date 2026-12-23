@@ -436,7 +436,7 @@ export type FormuleDe<J> =
   | { rule: RegleOptionnelleId }
   /** BORNE BASSE d'un terme (`max(minimum, of)`) — clause d'ENTRÉE du livre, portée par la formule
    *  qui la reçoit : « inutilisable pour 1d10 – (Bonus d'Endurance) Rounds (minimum de 1) »
-   *  (`AA 07 l.113`, `LDB 18 l.88`) s'écrit `{minimum:1, of:{sum:[…]}}`. Récursif. `minimum` nomme CE
+   *  (`AA 07 l.113`, `LDB 18 l.110`) s'écrit `{minimum:1, of:{sum:[…]}}`. Récursif. `minimum` nomme CE
    *  concept seul — `atLeast` est déjà le seuil d'un palier (`rollThreshold`) et d'une Condition. */
   | { minimum: number; of: FormuleDe<J> }
   /** NOMBRE DE TRANCHES ENTIÈRES de `parTranche` dans `of` (`⌊of / parTranche⌋`) — « l'État Sonné pour
