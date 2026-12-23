@@ -41,8 +41,7 @@ import {
   testValue,
   rawCombatTestBase,
   skillBaseValue,
-  porteeDuSujet,
-  effectiveSkillCharKey,
+  contexteDesEtats,
   type SujetContextualise,
   type TestDesigne,
 } from '../../engine/skills';
@@ -765,7 +764,7 @@ export function resolveFlowTest(ctx: ExecCtx, node: Extract<Flow, { kind: 'test'
   // l'adversaire (`incomingTestLines`), `testValue` portant déjà la pénalité d'État.
   const milieu = ctx.get().scene?.environment;
   const contreLePorteur = opp && ctx.caster ? incomingTestLines(ctx.caster, decision.sujet, milieu, cat) : [];
-  const penalty = opp ? contreLePorteur.reduce((n, l) => n + l.value, 0) : combatTestPenalty(c, { ...porteeDuSujet(ft), skill: ft.skill?.id, characteristic: effectiveSkillCharKey(c, ft, undefined, cat) }, cat);
+  const penalty = opp ? contreLePorteur.reduce((n, l) => n + l.value, 0) : combatTestPenalty(c, { ...contexteDesEtats(c, ft, undefined, cat), skill: ft.skill?.id }, cat);
   // Test OPPOSÉ : PRÉ-JET de l'attaquant (porteur), FIGÉ, AVANT le jet du défenseur — même ordre RNG que
   // `opposedTest()` (attaquant puis défenseur). Référent = `ctx.caster` (Force du porteur).
   const attacker = opp ? ctx.caster : undefined;

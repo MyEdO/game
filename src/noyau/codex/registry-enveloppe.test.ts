@@ -114,7 +114,7 @@ const CLES: Record<string, string> = {
   "modelesDeBatiment": '7ec365878940bd8f',
   "motivations": '752abe9d64b8ec06',
   "sortesDAmbition": 'f784a6f1114b0564',
-  "profilsDeVoyage": 'be7be9a901f0f010',
+  "profilsDeVoyage": '9a54068cd3479026',
   "generateurs": '752abe9d64b8ec06',
   "lisieres": '8617635e65741ec9',
   "croissances": 'be7be9a901f0f010',

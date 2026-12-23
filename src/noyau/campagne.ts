@@ -4,7 +4,6 @@ import { ambitionDuNarratif, documentDuNarratif } from './monde/resolveursDuNarr
 import type { GesteDuNoyau } from './actionsDuNoyau';
 import { decidingSeat } from './netOwnership';
 import { coupleDIdentite } from './monde/identites';
-import { ecrireActeur } from './monde/combatants';
 import { contexteDuPorteur, designeLePorteur, jouerLesClotures, poserLesEtapes, refuserUnSecondGeste } from './combatEffects';
 import { fenetreDuJeu, type FenetreDuJeu } from './combatAuto';
 import type { Get, Set } from './flowTypes';
@@ -47,9 +46,8 @@ export const refusDeLaDesignation = (s: Pick<Jeu, 'party'>): RaisonDuRefus | nul
 /** Un emplacement d'Ambition de la compagnie du groupe, d'un héros ou du groupe : la sorte dont il est la place
  *  (`placeDe`) et si son porteur n'en a pas d'autre (`seule`), les Ambitions qu'il tient, si l'une a avancé depuis la
  *  dernière séance (`entamee`), et celles qu'il offre. Un emplacement qui en tient plusieurs (`places`) les garde toutes :
- *  `prochaine`, ce que la suivante coûte de Points de Chance (0 : rien), et si elle prend une place reçue en jeu (`recue`).
- *  `enPlus` : l'emplacement libre qui s'ajoute à ceux que le héros tient (`Combatant.ambitionsDePlus`). LDB 22 l.60 ;
- *  MyEdO/game#7315 ; MyEdO/game#7318 */
+ *  `prochaine`, ce que la suivante coûte de Points de Chance (0 : rien). `recue` : la place reçue en jeu que prend l'Ambition
+ *  choisie, de plus que celles de l'emplacement. LDB 22 l.60 ; LSS 41 l.73 ; MyEdO/game#7315 ; MyEdO/game#7318 */
 interface EmplacementDAmbition {
   place: EntreeDuDataset<'sortesDAmbition'>;
   seule: boolean;
@@ -60,7 +58,6 @@ interface EmplacementDAmbition {
   offertes: Ambition[];
   prochaine?: number;
   recue?: Jeu['placesDAmbition'][number];
-  enPlus: boolean;
 }
 
 /** Combien d'Ambitions une place en tient (`places`, `ambitionDUnCoeurSchema`). */
@@ -85,7 +82,7 @@ function coutDeLaProchaine(places: PlacesDAmbition, auDepart: boolean, prises: J
  *  (`indiceSchema.ambitionId`), et dont aucune étape à franchir n'est déjà vraie à son porteur (`contexteDuPorteur`) ;
  *  aucune tant que court une Ambition d'une place qui exclut la sienne (`exclusiveDe`), ni quand ses `places` sont prises
  *  (`coutDeLaProchaine`), ni, au départ, au-delà des `places` propres à sa sorte. Sans `places`, chaque Ambition tenue a son
- *  emplacement, et une de plus (`enPlus`) s'ouvre à côté d'une Ambition en cours. Accomplie, une Ambition garde sa place
+ *  emplacement, et une de plus (`recue`) s'ouvre à côté d'une Ambition en cours. Accomplie, une Ambition garde sa place
  *  jusqu'à la fin de la séance si son cœur le veut (`suivanteALaSeance`). PUR.
  *  LDB 05 l.732, l.795-799, l.812, l.837-841 ; LDB 22 l.60 ; CRB 017 l.13, l.23, l.68 ; CRB 101 l.17 ; DPG 22 l.7, l.33, l.41, l.59 ;
  *  MyEdO/game#7312 ; MyEdO/game#7315 ; MyEdO/game#7318 */
@@ -118,20 +115,21 @@ export function emplacementsDAmbition(s: Jeu & Partial<CatalogueDeLaPartie>): Em
       const exclue = placesOuvertes.some((q) => enCours.has(q.id) && placesExclusives(p, q, coeur));
       const auDepart = !prisesDe((a) => place(a) === p.id).some((x) => x.fin !== undefined);
       const prisesIci = prisesDe((a) => place(a) === p.id).filter((x) => x.fin === undefined);
-      const cout = places && coutDeLaProchaine(places, auDepart, prisesIci, s.placesDAmbition.find((x) => duPorteur(porteur)(x) && ouvertes.some((o) => placeDe(o, coeur) === p.id && x.sortes.includes(o.id))), heros);
+      const reste = s.placesDAmbition.find((x) => duPorteur(porteur)(x) && ouvertes.some((o) => placeDe(o, coeur) === p.id && x.sortes.includes(o.id)));
+      const cout = places && coutDeLaProchaine(places, auDepart, prisesIci, reste, heros);
       const resteDeLaSorte = (a: Ambition) => {
         const propres = auDepart && a.sorte.id !== p.id ? sorteDe(a, cat).coeurs[coeur]?.places : undefined;
         return !propres || prisesDe((x) => x.sorte.id === a.sorte.id).length < propres.auDepart;
       };
       const offertes = exclue || (places && !cout) ? [] : ambitions.filter((a) => ouvertes.some((x) => x.id === a.sorte.id) && place(a) === p.id
-        && (!cout?.recue || cout.recue.sortes.includes(a.sorte.id)) && connue(a) && !perdue(a) && !portees.some(({ ambition }) => ambition.id === a.id) && resteDeLaSorte(a) && a.etapes.every((e) => franchie(e) || !vraie(e.quand)));
-      const emplacement = (siennes: typeof tenues, enPlus = false): EmplacementDAmbition => ({
-        place: p, seule: placesOuvertes.length === 1, porteur, tenues: siennes, entamee: !places && !!siennes[0]?.soldees.length, enPlus, offertes,
-        ...(heros ? { heros } : {}), ...(cout ? { prochaine: cout.chance, ...(cout.recue ? { recue: cout.recue } : {}) } : {}),
+        && connue(a) && !perdue(a) && !portees.some(({ ambition }) => ambition.id === a.id) && resteDeLaSorte(a) && a.etapes.every((e) => franchie(e) || !vraie(e.quand)));
+      const emplacement = (siennes: typeof tenues, recue = cout?.recue): EmplacementDAmbition => ({
+        place: p, seule: placesOuvertes.length === 1, porteur, tenues: siennes, entamee: !places && !!siennes[0]?.soldees.length,
+        offertes: recue ? offertes.filter((a) => recue.sortes.includes(a.sorte.id)) : offertes,
+        ...(heros ? { heros } : {}), ...(cout ? { prochaine: cout.chance } : {}), ...(recue ? { recue } : {}),
       });
       if (places || !tenues.length) return [emplacement(tenues)];
-      const enPlus = !!heros?.ambitionsDePlus && tenues.some(({ enPile }) => enPile.length > 0);
-      return [...tenues.map((tenue) => emplacement([tenue])), ...(enPlus ? [emplacement([], true)] : [])];
+      return [...tenues.map((tenue) => emplacement([tenue])), ...(reste && tenues.some(({ enPile }) => enPile.length > 0) ? [emplacement([], reste)] : [])];
     });
   };
   return [
@@ -179,12 +177,11 @@ export function creerActionsDeCampagne(get: Get, set: Set) {
     fixerLAmbition: (ambitionId, heroId, quittee) => {
       const avant = get();
       if (refuseSi(get, set, () => refusDuBackground(avant) ?? refusDeChoisirLAmbition(avant, ambitionId, heroId, quittee))) return;
-      const { porteur, tenues, prochaine, recue, enPlus } = garanti(emplacementDe(avant, ambitionId, heroId, quittee), ambitionId, 'emplacement de l’Ambition choisie');
+      const { porteur, tenues, prochaine, recue } = garanti(emplacementDe(avant, ambitionId, heroId, quittee), ambitionId, 'emplacement de l’Ambition choisie');
       const quittees = prochaine !== undefined ? [] : tenues.flatMap(({ enPile }) => enPile.map((e) => ({ id: e.id, porteur })));
       set((s) => ({
         ...(recue ? { placesDAmbition: s.placesDAmbition.filter((x) => x !== recue) } : {}),
         objectives: s.objectives.filter((o) => !quittees.some((q) => memeCleDObjectif(o, q))),
-        ...(enPlus && heroId ? ecrireActeur(s, heroId, ({ ambitionsDePlus = 0, ...h }) => ({ ...h, ...(ambitionsDePlus > 1 ? { ambitionsDePlus: ambitionsDePlus - 1 } : {}) })) : {}),
         ...(prochaine === undefined ? {} : { ambitionsPrises: [...s.ambitionsPrises, { ambition: ambitionId, ...(porteur ? { porteur } : {}), ...(prochaine ? { chance: prochaine } : {}) }] }),
       }));
       poserLesEtapes(get, set, garanti(ambitionDuNarratif(avant.campaignNarratif)(ambitionId), ambitionId, 'Ambition du narratif'), porteur);

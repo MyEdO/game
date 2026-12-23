@@ -680,7 +680,6 @@ const ECHEANCE_UNIQUE = { path: ['jusquALaFinDuProchainTour'], message: 'Une op 
 const verifierLeModDeTest = z.superRefine<Record<string, unknown>>((o, ctx) => {
   const refuser = (champ: string, message: string) => ctx.addIssue({ code: 'custom', path: [champ], message });
   if (o.groupes && o.groupesAdverses) refuser('groupesAdverses', '`groupes` nomme les Groupes visés, `groupesAdverses` les lit à l’événement : l’un ou l’autre');
-  for (const champ of ['groupes', 'groupesAdverses']) if (o[champ] && o.unite !== 'dr' && o.contexte !== 'psych') refuser(champ, `\`${champ}\` borne un \`testMod\` en DR ou de contexte \`psych\``);
   if (!uneSeuleEcheance(o as Parameters<typeof uneSeuleEcheance>[0])) ctx.addIssue({ code: 'custom', ...ECHEANCE_UNIQUE });
   if (o.durationDays !== undefined && (o.durationRounds !== undefined || o.jusquALaFinDuProchainTour)) refuser('durationDays', ECHEANCE_UNIQUE.message);
   if (o.psych && o.contexte !== 'psych') refuser('psych', '`psych` borne un `testMod` de contexte `psych`');
@@ -2152,8 +2151,6 @@ const DECLARATIONS_D_OPS = {
     durationDays: { label: 'durée en jours', texte: { regime: 'technique', usage: 'formule mécanique résolue par la grammaire' } },
     pourLaProchaineAventure: { label: 'pour la prochaine aventure' },
   }),
-  /** Le porteur peut tenir une Ambition de plus (`Combatant.ambitionsDePlus`). LDB 22 l.60 */
-  ambitionDePlus: nommerChamps(z.strictObject({ op: z.literal('ambitionDePlus') }), { op: { label: "opération" } }),
   /** Le porteur connaît un expert (`Combatant.expertConnu`). LDB 23 l.126 ; CRB 048 l.88 */
   expertTrouve: nommerChamps(z.strictObject({ op: z.literal('expertTrouve') }), { op: { label: "opération" } }),
   /** Lève du porteur l'effet durable `effet`, ou tout effet et tout État que l'objet `origine` lui a posés, hors les États
@@ -4251,7 +4248,6 @@ export const OP_LABEL: Record<keyof DeclarationsDOps, string> = {
   effetDurable: 'Effet durable (jusqu’à ce qu’il soit levé)',
   leverLEffetDurable: 'Lever un effet durable',
   suspendreLObjet: 'Suspendre les effets d’un objet',
-  ambitionDePlus: 'Une Ambition de plus',
   expertTrouve: 'Connaître un expert',
   offTerrainMod: 'Hors de son terrain (M imposé, ±DR)',
   statutAuxTests: 'Échelons de Statut en plus à des Tests sociaux',

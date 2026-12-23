@@ -6003,7 +6003,8 @@
     "type": "talents",
     "label": "Identité secrète",
     "max": {
-      "bonusOf": "intelligence"
+      "bonusOf": "intelligence",
+      "parSpecialisation": 1
     },
     "test": {
       "raw": "Tests de Divertissement (Interprétation) pour appuyer vos identités secrètes",

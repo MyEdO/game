@@ -15,8 +15,7 @@ export function talentMaxById(
   if (max == null) return null;
   if (typeof max === 'number') return max;
   if (max === 'sortsDuDomaine') return spec ? (entreeDe('gods', spec, cat)?.chaosSpells?.length ?? 0) : null;
-  if ('parSpecialisation' in max) return max.parSpecialisation;
-  return bonus(caracDeProfil(hero, max.bonusOf, cat));
+  return 'bonusOf' in max ? bonus(caracDeProfil(hero, max.bonusOf, cat)) : max.parSpecialisation;
 }
 
 /** LDB 07 l.105, l.156 ; LDB 10 l.17-18, l.548 ; LDB 46 l.177 ; CRB 021 l.13 */
@@ -33,8 +32,8 @@ export function talentAcquisitions(
     .reduce((n, t) => n + t.times, 0);
 }
 
-/** Le héros a-t-il atteint le Maxi de ce Talent (`talentAcquisitions`), pris cette spécialisation autant qu'il l'admet
- *  (`parSpecialisation`), ou déjà pris l'identité d'emprunt `spec` que chaque Niveau désigne autre (`TalentData.identite`).
+/** Le héros a-t-il atteint le Maxi de ce Talent (`talentAcquisitions`), ou pris cette spécialisation autant qu'il l'admet
+ *  (`parSpecialisation`).
  *  LDB 10 l.570 ; DPG 21 l.49 */
 export function talentMaxReached(
   hero: PorteurDeTalents,
@@ -42,7 +41,6 @@ export function talentMaxReached(
   spec: string | undefined = undefined,
   cat: Catalogue = catalogueDuProcessus(),
 ): boolean {
-  if (entreeDe('talents', talentId, cat)?.identite && hero.talents?.some(estLInstanceDe({ id: talentId, spec }))) return true;
   const max = talentMaxById(hero, talentId, spec, cat);
   const borne = entreeDe('talents', talentId, cat)?.max;
   const parSpec = borne && typeof borne === 'object' && 'parSpecialisation' in borne ? borne.parSpecialisation : Infinity;

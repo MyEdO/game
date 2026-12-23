@@ -4237,10 +4237,15 @@
         },
         "ops": [
           {
-            "op": "ambitionDePlus"
+            "op": "accorderUneAmbition",
+            "sortes": [
+              "ambition-courte",
+              "ambition-longue",
+              "rancune"
+            ]
           }
         ],
-        "maison": "Météo radieuse : l’Ambition s’ajoute à celle que le héros a en cours, à court ou à long terme, quand il veut ; une fois l’une des deux accomplie, la place n’en tient de nouveau qu’une"
+        "maison": "Météo radieuse : l’Ambition s’ajoute à celle que le héros a en cours, à court ou à long terme, quand il veut ; une fois l’une des deux accomplie, la place n’en tient de nouveau qu’une ; à un Nain qui tient ses Rancunes, une Rancune de plus"
       },
       {
         "id": "mauvaise-recolte",

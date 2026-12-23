@@ -229,7 +229,7 @@ const GESTES_DU_TRAJET: { [N in NomDOpDuTrajet]: GesteDuTrajet<N> } = {
         distance: o.distance + slBonus(ctx, o.perSL), skill: o.competence.id,
         foes: Array.from({ length: o.poursuivants.nombre }, () => ({ id: o.poursuivants.id })),
         suite: route && route.ambush?.scene.id && route.ambush.encounter
-          ? { verbe: 'rejoindreLEmbuscade', route: route.id }
+          ? { verbe: 'rejoindreLEmbuscade', route: route.id, bande: [{ profil: o.poursuivants.id, effectif: o.poursuivants.nombre }] }
           : { verbe: 'subirLeRattrapage', flow: o.rattrape, label: refLabel('creatures', { id: o.poursuivants.id }, undefined, cat) },
       }, fuyards);
       return [];

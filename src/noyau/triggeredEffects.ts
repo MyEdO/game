@@ -105,7 +105,7 @@ import { attaqueNaturelle } from '../engine/creatureAttacks';
 import { activeSymptoms } from '../engine/disease';
 import type { TraitInstance } from '../engine/statEntry';
 import { contexteDuJet, difficulteDeLArg, rollTest, type JetDeTest } from '../engine/tests';
-import { porteeDuSujet, rawCombatTestBase } from '../engine/skills';
+import { contexteDesEtats, rawCombatTestBase } from '../engine/skills';
 import { designeGaranti } from './ligneDeJet';
 import { combatConditionCtx, runPureFlowLines } from './combat/flowEval';
 import { cibleEnVue, isAfflictionActive, type CibleEnVue, type PsychAffliction } from '../engine/psychology';
@@ -556,7 +556,7 @@ function resolveInlineFlowTest(c: Combatant, porteur: Combatant, flow: Flow, ctx
   const teste = designeGaranti(ft, skillLabel);
   const crans = cransDuJetBrut(c, ft, difficulty, cat);
   const jet: JetDeTest = { porteur: c.id, teste, ...contexteDuJet(ft) };
-  const res = rollTest(jet, base, difficulty, rng, combatTestPenalty(c, { ...porteeDuSujet(ft), skill: ft.skill?.id, characteristic: ft.characteristic }, cat) + crans.value, getTestPolicy(cat), cat, [], sommeDesModificateursDR(surLeDRDuJeteur(ft).surLeDR) + crans.dr);
+  const res = rollTest(jet, base, difficulty, rng, combatTestPenalty(c, { ...contexteDesEtats(c, ft, undefined, cat), skill: ft.skill?.id }, cat) + crans.value, getTestPolicy(cat), cat, [], sommeDesModificateursDR(surLeDRDuJeteur(ft).surLeDR) + crans.dr);
   // La branche suit le verdict au DR exigé (`issueDeTest`). LDB 12 l.92-94
   const issue = issueDeTest(res, { requis: ft.requireSL ?? 0 }, cat);
   const branch = issue.reussi ? flow.reussite : flow.echec;

@@ -95,8 +95,8 @@ const heros = (id: string, activityId: string = VEILLER): Combatant => combattan
 } as never);
 
 /** Pose une route de `KM` km dans le milieu `m`, sous la `variante`, et le groupe `party` à son départ ; `embuscade`,
- *  l'effectif de la rencontre qui l'y attend. */
-function poser(m: Milieu, variante: Variante = {}, party: Combatant[] = [heros('h')], embuscade?: number): void {
+ *  l'effectif de la rencontre qui l'y attend, ou `adversaire` si elle n'en nomme pas les participants. */
+function poser(m: Milieu, variante: Variante = {}, party: Combatant[] = [heros('h')], embuscade?: number | 'adversaire'): void {
   banc.recomposer(livre(variante));
   seedBattleRng(7);
   const region = regionDeTest('region-fermee');
@@ -113,7 +113,7 @@ function poser(m: Milieu, variante: Variante = {}, party: Combatant[] = [heros('
       ...(embuscade ? { ambush: { scene: { id: 'lieu-a' }, encounter: 'enc-route' } } : {}) }],
   };
   banc.setState({ party, gameTime: campaignStart(), travelPlan: null, pendingRest: null, pendingCascade: null, travelRecap: null, journal: [] });
-  get().chargerLeProjet({ scenes: [embuscade ? avecRencontres(scene('lieu-a'), [{ id: 'enc-route', enemies: Array.from({ length: embuscade }, (_, i) => ({ statblock: BRIGAND, pos: { x: 5, y: 3 + i } })) }]) : scene('lieu-a'), scene('lieu-b')], entryId: 'lieu-a', worldMap, projet: null });
+  get().chargerLeProjet({ scenes: [embuscade === 'adversaire' ? { ...scene('lieu-a'), entryPoints: { adverse: { x: 5, y: 3 } }, encounters: [{ id: 'enc-route', members: [], adversaire: { id: 'adverse' } }] } : embuscade ? avecRencontres(scene('lieu-a'), [{ id: 'enc-route', enemies: Array.from({ length: embuscade }, (_, i) => ({ statblock: BRIGAND, pos: { x: 5, y: 3 + i } })) }]) : scene('lieu-a'), scene('lieu-b')], entryId: 'lieu-a', worldMap, projet: null });
   banc.setState({ gameTime: campaignStart() });
 }
 
@@ -239,7 +239,7 @@ describe('le Test de chacun compte les réussites, et la poursuite de la route s
   }
 
   /** Mène la course où `a` traîne et où les siens tranchent `choix`, jusqu'à sa clôture, et au récit de l'`embuscade` qui s'ensuit. */
-  const courir = (choix: string, embuscade?: number): void => {
+  const courir = (choix: string, embuscade?: number | 'adversaire'): void => {
     poser(galerie, { epreuve: passer }, TROIS.map((id) => heros(id)), embuscade);
     let tests = 0;
     const des: PoseDe = (etape, rangee) => (!rangee ? undefined : etape.kind === 'testDeChacun' && tests++ < 3 ? 98 : rangee.id === 'a' ? 98 : 5);
@@ -260,6 +260,13 @@ describe('le Test de chacun compte les réussites, et la poursuite de la route s
     const enJeu = garanti(get().battle, 'embuscade', 'combat').combatants.filter((c) => !c.outOfRencontre);
     expect([enJeu.filter((c) => c.kind === 'heros').map((c) => c.id), enJeu.filter((c) => c.kind !== 'heros').length]).toEqual([pris, adversaires]);
     expect(get().party.map((h) => stacks(h, 'extenue')), 'l’embuscade remplace la conséquence de l’op').toEqual([0, 0, 0]);
+  });
+
+  it('la rencontre attend un adversaire : ceux qui ont rattrapé le groupe l’y affrontent', () => {
+    courir('affronter', 'adversaire');
+    get().fenetreFermer('recitDeVoyage');
+    const enJeu = garanti(get().battle, 'embuscade', 'combat').combatants.filter((c) => c.kind !== 'heros');
+    expect(enJeu.map((c) => c.creatureId)).toEqual([POURSUIVANT, POURSUIVANT, POURSUIVANT]);
   });
 
   it('rattrapé, chacun joue ce que l’op porte, et le trajet reprend jusqu’à l’arrivée', () => {

@@ -1156,20 +1156,21 @@ function markLandInterrupt(get: Get, set: Set, then: TravelThen): EntreeDuJourna
 }
 
 /** Le groupe tombe dans l'embuscade de la route `route`, `surpris` ou non : l'interruption du jour (`markLandInterrupt`),
- *  dont la garde du groupe relève la surprise, sur le verdict de la `poursuite` qui y mène. Une rencontre à adversaire
- *  oppose une bande tirée des dangers de la route (`dangersDeLaRoute`) ; une route sans embuscade, ou sans danger, le dit.
+ *  dont la garde du groupe relève la surprise. Une rencontre à adversaire oppose la bande de la `poursuite` qui y mène,
+ *  sinon une bande tirée des dangers de la route (`dangersDeLaRoute`) ; une route sans embuscade, ou sans danger, le dit.
  *  LDB 51 l.221 ; EDOC 08 l.227 ; LSS 35 l.77 ; MyEdO/game#7502 */
-export function tomberDansLEmbuscade(get: Get, set: Set, route: MapRoute, surpris: boolean, poursuite?: VerdictDePoursuite): EntreeDuJournal[] {
+export function tomberDansLEmbuscade(get: Get, set: Set, route: MapRoute, surpris: boolean, poursuite?: { verdict: VerdictDePoursuite; bande: Bande }): EntreeDuJournal[] {
   const { worldMap, catalogue } = get();
   const ambush = route.ambush;
   const plateau = ambush && sceneAuteurDuRegistre(ambush.scene.id);
   const attendUnAdversaire = !!plateau?.encounters.some((e) => e.id === ambush!.encounter && placeDeLAdversaire(plateau, e));
-  const dangers = attendUnAdversaire && worldMap ? dangersDeLaRoute(worldMap, route, catalogue) : undefined;
-  const bande = dangers && tirerUneBande(battleRng(), dangers.candidats, { valeur: dangers.valeur, effectifMax: EFFECTIF_MAX });
+  const dangers = attendUnAdversaire && !poursuite && worldMap ? dangersDeLaRoute(worldMap, route, catalogue) : undefined;
+  const tiree = dangers && tirerUneBande(battleRng(), dangers.candidats, { valeur: dangers.valeur, effectifMax: EFFECTIF_MAX });
+  const bande = attendUnAdversaire ? poursuite?.bande ?? tiree : undefined;
   if (!ambush || (attendUnAdversaire && !bande?.length)) {
     return [entreeDeSansObjet(nomDuLieu(get().worldMap, garanti(get().travelPlan, route.id, 'trajet de l’embuscade').toPlaceId), { op: 'embuscadeDeRoute' })];
   }
-  return markLandInterrupt(get, set, { kind: 'ambush', scene: ambush.scene.id, entry: ambush.entry, encounter: ambush.encounter, noSurprise: !surpris, ...(bande && { bande }), ...(poursuite && { poursuite }) });
+  return markLandInterrupt(get, set, { kind: 'ambush', scene: ambush.scene.id, entry: ambush.entry, encounter: ambush.encounter, noSurprise: !surpris, ...(bande && { bande }), ...(poursuite && { poursuite: poursuite.verdict }) });
 }
 
 
@@ -1532,9 +1533,9 @@ export const TABLES = {
   } satisfies PartDeTable<'appliers', typeof GENRES_D_ETAPE>,
   famillesTirables: [tablesDeMeteo, tableDesProblemes],
   clotures: {
-    rejoindreLEmbuscade: (get, set, { route, verdict }) => {
+    rejoindreLEmbuscade: (get, set, { route, bande, verdict }) => {
       if (!poursuivisRejoints(verdict).length) return;
-      get().ecrireAuJournal(tomberDansLEmbuscade(get, set, garanti(get().worldMap?.routes.find((r) => r.id === route), route, 'route du trajet'), false, verdict));
+      get().ecrireAuJournal(tomberDansLEmbuscade(get, set, garanti(get().worldMap?.routes.find((r) => r.id === route), route, 'route du trajet'), false, { verdict, bande }));
     },
   },
   interruptionsDePeril: {

@@ -84,6 +84,15 @@ describe('les Événements de karak', () => {
     expect(typeof lue === 'string' ? lue : lue.data.placesDAmbition).toHaveLength(1);
   });
 
+  it('Météo radieuse, à un Nain qui tient ses Rancunes : une Rancune de plus, gratuite (LDB 22 l.60)', () => {
+    const banc = ouvrir([nain('A')]);
+    banc.getState().fixerLAmbition('r1', 'A');
+    applyEffects(banc.getState, banc.setState, [{ type: 'ops', on: 'heros', heroId: 'A', ops: [{ op: 'accorderUneAmbition', sortes: ['ambition-courte', 'ambition-longue', 'rancune'] }] }]);
+    expect(banc.getState().placesDAmbition).toEqual([{ sortes: ['rancune'], porteur: { heros: 'A' } }]);
+    for (const id of ['r2', 'r3', 'r4']) banc.getState().fixerLAmbition(id, 'A');
+    expect([enCours(banc), banc.getState().placesDAmbition]).toEqual([['A:r1', 'A:r2', 'A:r3', 'A:r4'], []]);
+  });
+
   it('à qui poursuit une Ambition ordinaire, aucune', () => {
     const banc = ouvrir([nain('A')]);
     poser(banc, 'A', 'gloire');

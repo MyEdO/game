@@ -6958,7 +6958,6 @@ export const fr = {
   'codex.op.leverLEffetDurable': 'lève l’effet durable « {effet} »',
   'codex.op.leverLEffetDurable.objet': 'lève tout effet et tout État posés par « {objet} »',
   'codex.op.leverLEffetDurable.hors': ', hors {etats}',
-  'codex.op.ambitionDePlus': 'peut ajouter une Ambition sans quitter celle qu’il tient',
   'codex.op.expertTrouve': 'connaît désormais un expert',
   'codex.op.retraitDEffetDurable': 'n’est plus sous l’effet durable « {effet} »',
   'codex.op.retraitDePremierCoupAmorti': 'amortit ce coup de son Bonus d’Endurance doublé',

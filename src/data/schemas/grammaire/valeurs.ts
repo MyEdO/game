@@ -1775,7 +1775,7 @@ export const termeBonusDe = nommerChamps(z.strictObject({ bonusOf: charKeySchema
 export const maxiParSpecialisation = structureDuDomaine(nommerChamps(z.strictObject({ parSpecialisation: z.literal(1) }), { parSpecialisation: { label: 'Prises par spécialisation' } }), {
   raison: 'le Maxi « Specialisations only once each » n’appartient qu’à la fiche de Talent', ticket: 7376,
 });
-/** Le Maxi d'un Talent borné par un bonus, chaque prise sur une spécialisation différente. DPG 21 l.39, l.49 */
+/** Le Maxi d'un Talent borné par un bonus, chaque prise sur une spécialisation différente. LDB 10 l.570 ; DPG 21 l.39, l.49 */
 export const maxiDuBonusParSpecialisation = structureDuDomaine(nommerChamps(z.strictObject({ ...termeBonusDe.shape, ...maxiParSpecialisation.shape }), { bonusOf: { label: 'bonus de caractéristique' }, parSpecialisation: { label: 'Prises par spécialisation' } }), {
   raison: 'le Maxi « a different faction each time » n’appartient qu’à la fiche de Talent', ticket: 7490,
 });
