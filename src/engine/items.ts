@@ -120,6 +120,7 @@ import {
 import { dataLabel } from '../data/schemas/dataLabel';
 import { campOf } from './relations';
 import { classesDeCarriere } from './groups';
+import { carriereSansProtection } from './advancement';
 import { cocherLaDotation } from './casesDeCarriere';
 import type { InventaireDAuteur } from '../data/schemas/defs-scenes/scene';
 
@@ -1503,8 +1504,12 @@ function projeterLArmeDeLObjet(
  *  (`requiresCrewedPoste`, ADE II 8 l.233). Lu par l'amorce des sets (`ensureDefaultLoadout`), leur auto-élagage,
  *  les mains du set actif (`recomputeLoadout`) et les armes RANGÉES d'un combattant (`armesRangees`). */
 export function objetDeSlot(c: Combatant, uid: string | undefined = undefined, cat: Catalogue = catalogueDuProcessus()): ItemInstance | undefined {
-  return uid == null ? undefined : (c.items ?? []).find((i) => i.uid === uid && peutEtreTenu(i, cat));
+  return uid == null ? undefined : (c.items ?? []).find((i) => i.uid === uid && peutEtreTenu(i, cat) && !protectionInterdite(c, i, cat));
 }
+
+/** La Carrière qui interdit à `c` de porter ou de tenir `it`, armure ou bouclier (`carriereSansProtection`). DPG 20 l.231-237 */
+export const protectionInterdite = (c: Combatant, it: ItemInstance, cat: Catalogue): string | undefined =>
+  (estUneArmureDuPorteur(it) || isShieldItem(it) ? carriereSansProtection(c, cat) : undefined);
 
 /** Les armes RANGÉES de `c` : les objets de ses sets (`objetDeSlot`) qu'il ne tient pas (`isWeaponActive`). Un objet
  *  porté au fourreau n'est pas manié : aucun veto de maniement. */
@@ -1652,6 +1657,7 @@ export function recomputeLoadout(c: Combatant, cat: Catalogue = catalogueDuProce
       return !uid || portees.has(uid);
     });
   }
+  for (const i of items) if (i.equipped && protectionInterdite(c, i, cat)) i.equipped = false;
   const armesDeFiche = armesDeFicheDe(c);
   const profilDe = (it: ItemInstance): ProfilDArmePorte | undefined => {
     const t = armesDeFiche.get(it.uid);

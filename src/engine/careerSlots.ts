@@ -20,7 +20,7 @@
 import { CHAR_LABELS, type CharKey, type Combatant } from './types';
 import { bonus, caracDeProfil } from './characteristics';
 import { advancementLabel, refLabel, type AdvancementRef } from '../data/schemas/catalogue/libelles';
-import { entreesDeNiveau, niveauxProlonges, premierNiveau, type NiveauDeCarriere } from '../data/schemas/catalogue/porteurs';
+import { entreesDeNiveau, niveauDuPorteur, niveauxProlonges, premierNiveau, type NiveauDeCarriere } from '../data/schemas/catalogue/porteurs';
 import { memeSpecialisation } from '../data/schemas/grammaire/ref';
 import { rangDeLEmplacement } from '../data/schemas/grammaire/avancement';
 import { entreeOuverte } from '../data/schemas/catalogue/marqueurs';
@@ -146,9 +146,9 @@ export function skillSlots(levels: readonly EmplacementsDuNiveau[], level: numbe
 }
 
 /** L'emplacement de la Compétence de gain du héros : celui que désigne le `gain` du premier Niveau de sa carrière. LDB 07 l.82 ; CRB 018 l.65 */
-export function competenceDeGain(hero: Pick<Combatant, 'career'>, cat: Catalogue = catalogueDuProcessus()): CareerSlot | undefined {
+export function competenceDeGain(hero: Pick<Combatant, 'career' | 'species'>, cat: Catalogue = catalogueDuProcessus()): CareerSlot | undefined {
   const niveau = hero.career ? premierNiveau(hero.career, cat) : undefined;
-  return niveau?.gain ? slotsOfLevel(niveau, 'skill', cat)[rangDeLEmplacement(niveau.skills, niveau.gain)] : undefined;
+  return niveau?.gain ? slotsOfLevel(niveauDuPorteur(niveau, hero, cat), 'skill', cat)[rangDeLEmplacement(niveau.skills, niveau.gain)] : undefined;
 }
 
 /** Slots de TALENTS achetables : niveau courant UNIQUEMENT (LDB 07 l.103). */
@@ -209,7 +209,7 @@ export function designationsFor(hero: Combatant, career: string, cat: Catalogue 
  *  n'est pas lue : l'emplacement redevient à désigner. */
 function designationsPropres(hero: Combatant, career: string, cat: Catalogue): Record<string, string> {
   const stored = hero.careerSlotChoices?.[career] ?? {};
-  const levels = entreesDeNiveau(career, cat);
+  const levels = entreesDeNiveau(career, cat).map((n) => niveauDuPorteur(n, hero, cat));
   const slots = new Map([...skillSlots([...niveauxProlonges(hero, career, cat), ...levels], Infinity, cat), ...talentSlotsUpTo(levels, Infinity, cat)].map((s) => [s.key, s]));
   return Object.fromEntries(Object.entries(stored).filter(([slotKey, key]) => {
     const slot = slots.get(slotKey);

@@ -29,7 +29,9 @@ import {
   type EntreeAGeste,
 } from '../grammaire/mecanique';
 import { champsDeMarqueFacultative, META_DE_LA_MARQUE } from '../grammaire/marque';
+import { structureDuDomaine } from '../grammaire/interne/domaine';
 import { ref, refs } from '../grammaire/ref';
+import { sommeSchema } from '../grammaire/reference';
 import { surincantationDuDomaineSchema } from '../grammaire/sort';
 import { DECLARABLE_PAR_UN_PORTEUR } from '../grammaire/sousListes';
 
@@ -118,6 +120,26 @@ const talentTestSchema = nommerChamps(z.strictObject({
 // ── CombatFeature (src/engine/combatFeatures/types.ts) — PROMU dans `grammaire/valeurs.ts` (#563, SOURCE
 // UNIQUE) : `combatFeatureSchema` importé ci-dessus ; `variantOf` est composé par la fabrique.
 
+/** Le métier illégal que donne un Talent. LDB 10 l.287-300 ; DPG 20 l.53 */
+const metierIllegalSchema = structureDuDomaine(nommerChamps(z.strictObject({
+  revenus: z.array(sommeSchema).min(1),
+  entreSoi: refs('groupe', { min: 1 }),
+  levePar: ref('talent'),
+  auChoixChezLesSiens: structureDuDomaine(nommerChamps(z.strictObject({
+    regle: ref('regleOptionnelle'),
+    race: ref('race'),
+    quand: conditionSchema,
+    aupresDe: refs('groupe', { min: 1 }),
+  }), {
+    regle: { label: 'règle optionnelle requise' }, race: { label: 'race du porteur' }, quand: { label: 'lieu où il s’en garde' }, aupresDe: { label: 'public devant qui il s’en garde' },
+  }), { raison: 'la réserve d’une race chez les siens, que seul ce métier déclare', ticket: 7493 }),
+}), {
+  revenus: { label: 'Revenus en plus', hint: 'Par Niveau de carrière et par fois où le Talent est pris ; au-delà du dernier, le dernier' },
+  entreSoi: { label: 'Entre soi', hint: 'Devant ces groupes, le Statut du porteur se compte sans perte' },
+  levePar: { label: 'Talent qui rend le Statut perdu' },
+  auChoixChezLesSiens: { label: 'Sans effet chez les siens' },
+}), { raison: 'le métier illégal d’un Talent : ses Revenus en plus et le Statut qu’il coûte', ticket: 7493 });
+
 /** Champs qu'une variante de `talents.json` peut republier (`variantOf`), lus sur l'entrée effective du catalogue composé
  *  (`entreeDe`, `collectionDuCatalogue`). #563 #1816 */
 export const VARIANT_RESOLVED_FIELDS = ['desc', 'descRef', 'source', 'maison', 'test', 'max', 'combat', 'chefDeGuerre', 'effects', 'passive', 'aura', 'confereTrait'] as const;
@@ -150,6 +172,7 @@ const doc = document(
     /** CRB 021 l.720 */
     chefDeGuerre: chefDeGuerreSchema.optional(),
     surincantation: surincantationDuDomaineSchema.optional(),
+    metierIllegal: metierIllegalSchema.optional(),
     // Contenu de RÉFÉRENCE (PNJ/campagne, RAW cité par entrée) : hors graphe d'obtenabilité (#326).
     codexOnly: z.literal(true).optional(),
     /** Exigé, nullable, d'un talent à `effects` (`affinerEntree`). */
@@ -183,6 +206,7 @@ const doc = document(
     },
     chefDeGuerre: { label: 'Chef de guerre', hint: 'Forme `resiste` : les alliés commandés résistent à une Psychologie par le Commandement du porteur ; forme `niveauAuDR` : les alliés en vue ajoutent son Niveau au DR d’un Test de la Caractéristique nommée' },
     surincantation: { label: 'Options de Surincantation', hint: 'Options que le Talent ouvre aux sorts d’un Domaine' },
+    metierIllegal: { label: 'Métier illégal', hint: 'Présent : le Talent ajoute aux Revenus et coûte un Échelon de Statut devant qui n’est pas du milieu' },
     codexOnly: { label: 'Codex seulement', hint: 'Jamais proposé à l’achat/création (PNJ/campagne)' },
     rendu: { label: 'Rendu du geste', hint: 'Rendu dont l’impact joue sous la vignette du geste (`rendus.json`) ; vide : la vignette seule' },
     ...META_DE_LA_MARQUE,

@@ -2835,7 +2835,77 @@
     "source": {
       "book": "livre-de-base",
       "page": 135
-    }
+    },
+    "metierIllegal": {
+      "revenus": [
+        {
+          "monnaie": "brass",
+          "count": {
+            "roll": {
+              "n": 2,
+              "sides": 10
+            }
+          }
+        },
+        {
+          "monnaie": "silver",
+          "count": {
+            "roll": {
+              "n": 1,
+              "sides": 10
+            }
+          }
+        },
+        {
+          "monnaie": "silver",
+          "count": {
+            "roll": {
+              "n": 2,
+              "sides": 10
+            }
+          }
+        },
+        {
+          "monnaie": "gold",
+          "count": {
+            "fixed": 1
+          }
+        }
+      ],
+      "entreSoi": [
+        "criminel"
+      ],
+      "levePar": {
+        "id": "caid"
+      },
+      "auChoixChezLesSiens": {
+        "regle": {
+          "id": "criminel-nain-chez-les-siens"
+        },
+        "race": {
+          "id": "nain"
+        },
+        "quand": {
+          "kind": "tenant",
+          "tenant": {
+            "faction": {
+              "id": "royaumes-nains"
+            }
+          }
+        },
+        "aupresDe": [
+          "nain"
+        ]
+      }
+    },
+    "maison": "Le livre dit le Statut « inférieur » sans dire de combien : un Échelon, et au plus bas aucun Standing. Le milieu (« à moins qu’ils ne possèdent également le Talent Criminel ») est le groupe Criminel.",
+    "alsoIn": [
+      {
+        "book": "guide-des-nains",
+        "page": 55,
+        "note": "DPG 20 l.53"
+      }
+    ]
   },
   {
     "id": "desarmer",
@@ -13867,12 +13937,15 @@
         }
       ]
     },
+    "specsSource": "ciblesPsy",
+    "confereTrait": {
+      "id": "haine"
+    },
     "source": {
       "book": "guide-des-nains",
       "page": 80,
       "note": "DPG 21 l.39-49"
-    },
-    "specsSource": "ciblesPsy"
+    }
   },
   {
     "id": "cogneur",

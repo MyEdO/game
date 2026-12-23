@@ -41,7 +41,17 @@ import type { Dialogue, Scene } from './monde/scene';
 import type { Effect, Flow } from '../data/schemas/defs-scenes/effets';
 import type { GameOp, OpsCtx, OpsCtxGele, PairedSense } from '../engine/ops';
 import type { TestResult, EchecSansJet, JetPose, CibleMesuree, DR, Verdict, CeQueTeste } from '../engine/tests';
-import type { AttackComposition, AttackResult, DefenseMode, JetDePiece, LignesDeDefense, ModLine, NouvelleLocalisation, RollBreakdown, RollMask } from '../engine/combat';
+import type {
+  AttackComposition,
+  AttackResult,
+  DefenseMode,
+  JetDePiece,
+  LignesDeDefense,
+  ModLine,
+  NouvelleLocalisation,
+  RollBreakdown,
+  RollMask,
+} from '../engine/combat';
 import type { AttackKind, ManoeuvreComposee } from '../engine/creatureAttacks';
 import type { CauseCoupCritique, CriticalResolved, OrigineCritique } from '../engine/critical';
 import type { Maladresse } from '../engine/oups';

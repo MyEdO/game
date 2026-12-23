@@ -11487,7 +11487,116 @@
         "page": 39,
         "quote": "Alaric"
       }
-    ]
+    ],
+    "echanges": {
+      "gatedByRule": {
+        "id": "carrieres-naines-dpg"
+      },
+      "source": {
+        "book": "guide-des-nains",
+        "page": 55,
+        "note": "DPG 20 l.31-45"
+      },
+      "maison": "Le livre ne donne ni la quantité de munitions ni les pièces de l’armure de plates : douze munitions, le compte des balles du Duelliste et du Cavalier léger, et le plastron, les brassards et les jambières avec le heaume.",
+      "lignes": [
+        {
+          "objets": [
+            "arme-simple"
+          ],
+          "contre": [
+            {
+              "id": "hache-naine"
+            },
+            {
+              "id": "marteau-nain"
+            }
+          ]
+        },
+        {
+          "groupes": [
+            "cavalerie",
+            "escrime",
+            "parade"
+          ],
+          "contre": [
+            {
+              "id": "bouclier"
+            },
+            {
+              "lot": [
+                {
+                  "id": "pistolet"
+                },
+                {
+                  "id": "balle-et-poudre",
+                  "count": {
+                    "fixed": 12
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "groupes": [
+            "arc"
+          ],
+          "contre": [
+            {
+              "lot": [
+                {
+                  "id": "arbalete-naine"
+                },
+                {
+                  "id": "carreau",
+                  "count": {
+                    "fixed": 12
+                  }
+                }
+              ]
+            },
+            {
+              "lot": [
+                {
+                  "id": "arquebuse-naine"
+                },
+                {
+                  "id": "balle-et-poudre",
+                  "count": {
+                    "fixed": 12
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "betes": [
+            "cheval-de-monte",
+            "cheval-de-guerre-leger",
+            "destrier-cheval-de-guerre-lourd"
+          ],
+          "contre": [
+            {
+              "lot": [
+                {
+                  "id": "plastron"
+                },
+                {
+                  "id": "brassards"
+                },
+                {
+                  "id": "jambieres-d-acier"
+                },
+                {
+                  "id": "heaume"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
   },
   {
     "id": "gnome",

@@ -2666,6 +2666,7 @@ export const fr = {
   'refus.mainInutilisable': 'La main nécessaire à cette prise est inutilisable.',
   'refus.offHandIneligible': 'Inéligible : seules une arme de mêlée à une main ou un pistolet vont en seconde main.',
   'refus.offHandTwoHanded': 'Arme à deux mains — pas de seconde main.',
+  'refus.protectionInterdite': '{qui} a suivi la carrière {carriere}, qui interdit armure et bouclier.',
   'refus.sangleIncompatible': 'Ce bouclier sanglé est incompatible avec les armes de cette panoplie.',
   'refus.ramasserInconnu': 'Rien à ramasser ici.',
   'refus.ramasserSansHeros': 'Seul un héros du groupe ramasse un objet.',

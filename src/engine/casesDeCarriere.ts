@@ -8,6 +8,7 @@ import { modeleDe } from './modeleDeProgression';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { entreeDe, regleActive, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { armesChoisissables, bandesDe, type BrancheDeDotation } from '../data/schemas/catalogue/objets';
+import { dotationsEchangeables } from '../data/schemas/catalogue/echanges';
 import { ligneDuHeros } from '../data/schemas/catalogue/porteurs';
 import type { DotationDePossession, ObjetDeCatalogue, TrappingRef } from '../data/schemas/grammaire/reference';
 
@@ -64,7 +65,7 @@ const dotationsDuNiveauSuivant = (hero: Combatant, cat: Catalogue): readonly Tra
  *  pièce (`remplace`). Rend vrai si une case est cochée. Mute `hero`. CRB 018 l.25 ; CRB 048 l.45 ; #4208 */
 export function cocherLaDotation(hero: Combatant, id: string | undefined, cat: Catalogue = catalogueDuProcessus()): boolean {
   if (!id) return false;
-  const dotations = dotationsDuNiveauSuivant(hero, cat);
+  const dotations = dotationsEchangeables(dotationsDuNiveauSuivant(hero, cat), hero, cat);
   if (!entreeDe('trappings', id, cat)?.remplace) return cocherLaDotationDeRang(hero, dotations.findIndex((r) => couvre(r, id, cat)), cat);
   return dotations.reduce((cochee, r, i) => (couvre(r, id, cat) && cocherLaDotationDeRang(hero, i, cat)) || cochee, false);
 }

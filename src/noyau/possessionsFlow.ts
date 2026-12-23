@@ -5,6 +5,7 @@
  * navires/engins) : aucun mirroir, aucune copie par kind.
  */
 import { membreParId, possessionLaOuEstLeGroupe, positionDuGroupe } from './compagnies';
+import { dotationsEchangeables } from '../data/schemas/catalogue/echanges';
 import { ligneDuHeros } from '../data/schemas/catalogue/porteurs';
 import { dataLabel } from '../data/schemas/dataLabel';
 import type { Possession, PossessionLocation, PossessionInput } from '../engine/possession';
@@ -43,9 +44,8 @@ export function seedStartingPossessions(get: Get, set: Set): void {
   for (const hero of party) {
     if (!hero.career) continue;
     if (get().possessions.some((p) => p.ownerId === hero.id)) continue;
-    // #2089 « Semis des Possessions : les choix de dotation du créateur sont ignorés »
     const niveaux = ligneDuHeros(hero, hero.career, catalogue).filter((l) => l.level <= (hero.careerLevel ?? 1));
-    const refs = resolveTrappingChoices([...dotationsDeLaClasse(hero.career, catalogue), ...niveaux.flatMap((l) => l.trappings)], {}, catalogue);
+    const refs = resolveTrappingChoices(dotationsEchangeables([...dotationsDeLaClasse(hero.career, catalogue), ...niveaux.flatMap((l) => l.trappings)], hero, catalogue), hero.choixDeDotation ?? {}, catalogue);
     // RNG dédié au semis (déterministe par héros, `hashSeed`, patron `spawn.ts` mutations) — JAMAIS
     // `battleRng()` : le semis n'est pas du combat (#370 exclusivité seam ; #663, duel-naval — un
     // tirage de semis ne doit PAS consommer le RNG de combat partagé).

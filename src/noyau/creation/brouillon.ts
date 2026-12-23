@@ -109,7 +109,8 @@ import { procedureDe, type CharMode, type Gain, type MethodeTenue } from './proc
 import { type RefDesignee, type RefASpecialisation, memeSpecialisation } from '../../data/schemas/grammaire/ref';
 import { dataLabel } from '../../data/schemas/dataLabel';
 import { advancementLabel, refLabel, trappingRefLabel, type AdvancementRef } from '../../data/schemas/catalogue/libelles';
-import { levelsForCareer, type NiveauDeCarriere } from '../../data/schemas/catalogue/porteurs';
+import { dotationsEchangeables } from '../../data/schemas/catalogue/echanges';
+import { ligneDuHeros, type NiveauDeCarriere } from '../../data/schemas/catalogue/porteurs';
 import { estSpecialisable } from '../../data/schemas/catalogue/ids';
 import {
   coeurDeLaPartie,
@@ -357,9 +358,11 @@ export const draftPorteur = (d: CreatorDraft, cat: Catalogue = catalogueDuProces
   const sp = draftSpecies(d, cat);
   return sp ? porteurDeLEspece(sp, cat) : {};
 };
+/** Les Niveaux de la carrière du brouillon, tels que les offre son espèce (`ligneDuHeros`). */
+const ligneDuBrouillon = (d: CreatorDraft, cat: Catalogue): readonly NiveauDeCarriere[] => ligneDuHeros({ species: d.speciesId }, d.careerId, cat);
 /** Le niveau `niveau` de la carrière du brouillon, le premier par défaut. */
 export const draftLevel = (d: CreatorDraft, niveau = 1, cat: Catalogue = catalogueDuProcessus()): NiveauDeCarriere | undefined =>
-  levelsForCareer(d.careerId, cat).find((l) => l.level === niveau);
+  ligneDuBrouillon(d, cat).find((l) => l.level === niveau);
 /** Caractéristiques de carrière du Niveau 1 (clés `CharKey` stables) sur lesquelles se répartissent
  *  les 5 Augmentations gratuites de création (LDB 05 l.459). La donnée EST déjà en `CharKey`
  *  (« CT », « F »… ; cf. le champ characteristics de NiveauDeCarriere). SOURCE UNIQUE
@@ -552,7 +555,7 @@ export function gainDuProchainJet(d: CreatorDraft): Gain {
 
 /** Les dotations du Niveau 2 de la carrière du brouillon, au choix d'un jet de carrière gardé. CRB 013 l.11-13 */
 export const dotationsDuNiveauSuivantOffertes = (d: CreatorDraft, cat: Catalogue = catalogueDuProcessus()): readonly TrappingRef[] =>
-  levelsForCareer(d.careerId, cat).find((l) => l.level === 2)?.trappings ?? [];
+  ligneDuBrouillon(d, cat).find((l) => l.level === 2)?.trappings ?? [];
 /** Retient ou rend la dotation du Niveau 2 de rang `i` : retenue, elle se rend ; sinon elle se retient tant que le gain du
  *  jet de carrière gardé a de la place — au-delà, le brouillon est INCHANGÉ. CRB 013 l.11-15 */
 export function withDotationDuNiveauSuivant(d: CreatorDraft, i: number, cat: Catalogue = catalogueDuProcessus()): CreatorDraft {
@@ -945,7 +948,7 @@ export function withPettySpellToggled(d: CreatorDraft, id: string, cat: Catalogu
 export function refusDuTalentDeCarriere(d: CreatorDraft, cat: Catalogue = catalogueDuProcessus()): RaisonDuRefus | null {
   if (!d.careerTalent) return { motif: 'creationInachevee', reste: 'talentDeCarriere' };
   const { id, spec } = d.careerTalent;
-  const levels = levelsForCareer(d.careerId, cat);
+  const levels = ligneDuBrouillon(d, cat);
   const tSlots = talentSlots(levels, 1, cat);
   switch (statutOuRefus(tSlots, {}, id, spec, [...skillSlots(levels, 1, cat), ...tSlots], cat)) {
     case 'absent': return { motif: 'talentCarriereAbsent', talent: d.careerTalent };
@@ -1049,13 +1052,14 @@ function refusDeLEntrepriseDuBrouillon(d: CreatorDraft, e: EntrepriseDeDepart, c
 }
 
 /** Les dotations du brouillon par leur source : celles de sa classe, de son Niveau 1, puis celles du Niveau 2 retenues
- *  (`dotationsDuNiveauSuivant`). LDB 05 l.552 ; CRB 013 l.11-13 ; CRB 016 l.9-11 */
+ *  (`dotationsDuNiveauSuivant`), échangeables selon sa race. DPG 20 l.31-43 ; LDB 05 l.552 ; CRB 013 l.11-13 ; CRB 016 l.9-11 */
 export function dotationsParSource(d: CreatorDraft, cat: Catalogue = catalogueDuProcessus()): { source: 'classe' | 'niveau' | 'niveauSuivant'; refs: TrappingRef[] }[] {
   const offertes = dotationsDuNiveauSuivantOffertes(d, cat);
+  const echangeables = (refs: readonly TrappingRef[]) => dotationsEchangeables(refs, { species: d.speciesId }, cat);
   return [
-    { source: 'classe', refs: dotationsDeLaClasse(d.careerId, cat) },
-    { source: 'niveau', refs: dotationsDuPnj(d.careerId, 1, cat) },
-    { source: 'niveauSuivant', refs: d.dotationsDuNiveauSuivant.flatMap((i) => offertes[i] ?? []) },
+    { source: 'classe', refs: echangeables(dotationsDeLaClasse(d.careerId, cat)) },
+    { source: 'niveau', refs: echangeables(dotationsDuPnj(d.careerId, 1, cat)) },
+    { source: 'niveauSuivant', refs: echangeables(d.dotationsDuNiveauSuivant.flatMap((i) => offertes[i] ?? [])) },
   ];
 }
 

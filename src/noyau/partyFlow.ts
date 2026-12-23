@@ -36,6 +36,7 @@ import {
   setCompatibleAvecSangle,
   objetTenu,
   unitesDeLObjet,
+  protectionInterdite,
 } from '../engine/items';
 import { attendUnPoison, estUnPoison } from '../engine/consumables';
 import { bouclierSangle, maniementAvecSangle, peutSeSangler } from '../engine/qualities/dispatch';
@@ -71,6 +72,7 @@ import {
   contexteDeCarriere,
   inCareerChar,
   coutDuTalent,
+  carriereSansProtection,
   poserLaCarriere,
 } from '../engine/advancement';
 import { entreeSansObjet, type GameOp } from '../engine/ops';
@@ -239,10 +241,18 @@ function herosPorteur(get: Get, set: Set, uid: string): string | undefined {
   return refuseSi(get, set, (s) => refusDuHerosPorteur(s, uid)) ? undefined : porteurDeLObjet(get(), uid);
 }
 
-/** Pourquoi le héros `c` ne peut pas porter son objet `uid` : un gantelet verrouillé quand l'un de ses sets tient déjà
+/** Le refus que la carrière de `c` oppose à la protection `it` (`protectionInterdite`), ou `null`. DPG 20 l.231-237 */
+function refusDeProtection(c: Combatant, it: ItemInstance, cat: Catalogue): RaisonDuRefus | null {
+  const carriere = protectionInterdite(c, it, cat);
+  return carriere ? { motif: 'protectionInterdite', qui: nomDe(c), carriere: { id: carriere } } : null;
+}
+
+/** Pourquoi le héros `c` ne peut pas porter son objet `uid` : une protection que sa carrière lui interdit (`refusDeProtection`), un gantelet verrouillé quand l'un de ses sets tient déjà
  *  un gantelet dans chaque main (`ganteletsAuxMains`). AA 08 l.234 */
 export function refusDePorter(c: Combatant, uid: string, cat: Catalogue = catalogueDuProcessus()): RaisonDuRefus | null {
   const it = c.items?.find((i) => i.uid === uid);
+  const interdite = it && refusDeProtection(c, it, cat);
+  if (interdite) return interdite;
   if (it && peutSeSangler(it, cat) && !maniementAvecSangle(c, it, cat)) return { motif: 'sangleIncompatible' };
   return it && estUnGanteletVerrouille(it) && ganteletsAuxMains(c, it, cat).tenus >= MAINS.length
     ? { motif: 'mainsGantelees', qui: nomDe(c) } : null;
@@ -394,6 +404,8 @@ export function refusEmplacementDeMain(
   if (uid == null) return null;
   const it = (hero.items ?? []).find((i) => i.uid === uid);
   if (!it) return { motif: 'loadoutItemNotFound' };
+  const interdite = refusDeProtection(hero, it, cat);
+  if (interdite) return interdite;
   if (it.equipped && isWearable(it, cat)) return { motif: 'loadoutWorn' };
   const cases = casesDeMain(hero);
   if ((partieDuBrasInutilisable(hero, 'main') || partieDuBrasInutilisable(hero, 'secondaire'))
@@ -1195,6 +1207,7 @@ export function entrerEnCarriere(get: Get, set: Set, heroId: string, o: Extract<
   const entre = (h: Combatant): Combatant => {
     const clone = structuredClone(h);
     poserLaCarriere(clone, carriere.id, niveau, cat);
+    if (carriereSansProtection(clone, cat)) recomputeLoadout(clone, cat);
     return clone;
   };
   if (niveau > 1) {
@@ -1215,6 +1228,7 @@ function resoudreChangementDeCarriere(s: EtatDAvancement, heros: Combatant, newC
   const risque = niveauNeuf(clone, newCareer, newLevel) ? entreeDe('careers', newCareer, cat)?.mutationALEntreeDeNiveau : undefined;
   const r = engineChangeCareer(clone, newCareer, newLevel, contexteDeChangement(clone, newCareer, newLevel, completed, cat, alternatif), cat, alternatif);
   if (!r.ok) return { refus: { motif: 'careerRefused', qui: nomDe(clone), raison: r.reason } };
+  if (carriereSansProtection(clone, cat)) recomputeLoadout(clone, cat);
   const carriere = { id: newCareer, nom: careerLabelFor({ career: newCareer, appearance: clone.appearance }, cat) };
   return { heros: clone, cout: r.cost, ...(risque ? { mutation: { carriere: newCareer, niveau: newLevel, risque } } : {}), acquis: faitDAcquis(clone, { quoi: 'carriere', carriere, niveau: newLevel }, false) };
 }

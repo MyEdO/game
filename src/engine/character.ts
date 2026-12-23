@@ -35,7 +35,8 @@ import { mutationsAtSpawn } from './traits/dispatch';
 import { tableDeTalents } from '../data/schemas/catalogue/creation';
 import { poolDeSpecs, refLueSous } from '../data/schemas/catalogue/ids';
 import type { AdvancementRef } from '../data/schemas/catalogue/libelles';
-import { levelsForCareer, tailleDuTalent, type NiveauDeCarriere } from '../data/schemas/catalogue/porteurs';
+import { dotationsEchangeables } from '../data/schemas/catalogue/echanges';
+import { ligneDuHeros, tailleDuTalent, type NiveauDeCarriere } from '../data/schemas/catalogue/porteurs';
 import { especeDApparence } from './authoringAppearance';
 import type { RefDesignee, RefASpecialisation } from '../data/schemas/grammaire/ref';
 import {
@@ -545,7 +546,7 @@ export function createHero(opts: CreateHeroOptions, cat: Catalogue = catalogueDu
   const trouvee = opts.espece ?? entreeDe('species', opts.speciesId, cat);
   if (!trouvee) throw new Error(`Espèce inconnue : ${opts.speciesId}`);
   const sp = structuredClone(trouvee); // #2097
-  const levels = levelsForCareer(opts.careerId, cat);
+  const levels = ligneDuHeros({ species: opts.speciesId }, opts.careerId, cat);
   const level = levels.find((l) => l.level === 1);
   const specChoices = opts.specChoices ?? {};
   const niveau = opts.careerLevel ?? 1;
@@ -663,7 +664,7 @@ export function createHero(opts: CreateHeroOptions, cat: Catalogue = catalogueDu
   const variante = opts.variante && garanti(poseDeLaVariante(garanti(opts.espece, opts.speciesId, 'espèce du modèle'), opts.variante, cat), opts.variante.facultatif, 'variante offerte');
   const suivant = levels.find((l) => l.level === niveau + 1)?.trappings ?? [];
   const enSus = (opts.dotationsDuNiveauSuivant ?? []).map((i) => garanti(suivant[i], i, `dotation du Niveau ${niveau + 1} de « ${opts.careerId} »`));
-  const rawTrappings = resolveTrappingChoices([...dotationsDuHeros(opts.careerId, niveau, cat), ...enSus], opts.trappingChoices ?? {}, cat);
+  const rawTrappings = resolveTrappingChoices([...dotationsDuHeros({ species: opts.speciesId }, opts.careerId, niveau, cat), ...dotationsEchangeables(enSus, { species: opts.speciesId }, cat)], opts.trappingChoices ?? {}, cat);
   const porteur = { species: opts.speciesId, career: opts.careerId, size: tailleDuHeros(heroSoFar.talents ?? [], variante, cat) };
   const { items, mentions } = doterLePorteur(rawTrappings, fluxDeCreation(opts.seed, 'possessions'), opts.idNeuf, contexteDeNaissanceDObjet(porteur, cat), undefined, cat);
 
@@ -682,6 +683,7 @@ export function createHero(opts: CreateHeroOptions, cat: Catalogue = catalogueDu
     items,
     mentions,
     careerSlotChoices: heroSoFar.careerSlotChoices,
+    choixDeDotation: opts.trappingChoices,
     reserves,
     spells: quota ? (opts.pettySpells ?? []).slice(0, quota) : [],
     // Les 5 Augmentations gratuites de la création (LDB 05 l.459) sont comptées dans charAdvances ; les PX
@@ -717,6 +719,7 @@ export interface HerosResolu {
   items: ItemInstance[];
   mentions?: Combatant['mentions'];
   careerSlotChoices?: Combatant['careerSlotChoices'];
+  choixDeDotation?: Combatant['choixDeDotation'];
   reserves: ReservesDeDepart;
   /** Sorts appris en plus des Bénédictions qu'octroient les Talents (`appliquerAcquisitions`). */
   spells: readonly string[];
@@ -790,6 +793,7 @@ export function assemblerLeHeros(r: HerosResolu, cat: Catalogue = catalogueDuPro
     careerLevel: r.careerLevel,
     careerHistory: r.careerHistory,
     ...(r.careerSlotChoices ? { careerSlotChoices: r.careerSlotChoices } : {}),
+    ...(r.choixDeDotation && Object.keys(r.choixDeDotation).length ? { choixDeDotation: r.choixDeDotation } : {}),
     ...(r.apparence ? { appearance: { ...r.apparence, species: especeDApparence(sp.id) } } : {}),
   };
 

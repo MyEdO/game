@@ -730,6 +730,9 @@
     },
     "sansDevoirsDuPouvoir": {
       "id": "interlude-tueur-sans-devoirs"
+    },
+    "sansProtection": {
+      "id": "tueur-sans-protection"
     }
   },
   {
@@ -5620,7 +5623,10 @@
         "quote": "Slayer"
       }
     ],
-    "coeur": "5e"
+    "coeur": "5e",
+    "sansProtection": {
+      "id": "tueur-sans-protection"
+    }
   },
   {
     "id": "contrebandier-5e",

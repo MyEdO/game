@@ -21,6 +21,7 @@ import type { CibleEtendue, ModeDeTouche, NatureDeMention, PreparationId } from 
 import type { GenreDeDeuxJets } from './combatFeatures/types';
 import type { DotationDeMention } from '../data/schemas/grammaire/reference';
 import type { StagePosting } from './activities';
+import type { ChoixDeDotation } from './trappingChoices';
 import type { RegimeDeBord } from './disease';
 import type { ActionId, NightStakeId } from '../data/index';
 import type { IdsParEspace } from '../data/schemas/_ids.generated';
@@ -2005,6 +2006,8 @@ export interface Combatant {
    *  Deux slots d'une même carrière ne désignent jamais le même libellé ; les désignations sont
    *  PAR carrière (un changement de carrière rouvre les choix). Cf. engine/careerSlots.ts. */
   careerSlotChoices?: Record<string, Record<string, string>>;
+  /** Les choix de dotation de sa création (`ChoixDeCreation.trappingChoices`), que lit le semis de ses Possessions. #2089 */
+  choixDeDotation?: ChoixDeDotation;
   // Combat tactique (grille)
   /** Case occupée. `z` = étage (cf. `SceneEntity.z` / `path.ts:Pt`) ; ABSENT = sol (z=0). `h` = hauteur
    *  RÉELLE de la surface sous le combattant, en MÈTRES (relief, `scene.heightAt`) — STAMPÉE au spawn et

@@ -94,7 +94,7 @@ const catAtouts = construireCatalogue({
   ],
 });
 
-const dotations = (catalogue: Catalogue) => dotationsDuHeros(CARRIERE_FIXTURE, 1, catalogue);
+const dotations = (catalogue: Catalogue) => dotationsDuHeros({}, CARRIERE_FIXTURE, 1, catalogue);
 const resoudre = (choices: ChoixDeDotation, catalogue: Catalogue = cat): TrappingRef[] =>
   resolveTrappingChoices(dotations(catalogue), choices, catalogue);
 

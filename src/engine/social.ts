@@ -6,7 +6,7 @@ import type { RangeeDe } from '../data/schemas/rangees';
 import type * as reactionAuStatut from '../data/schemas/defs/reaction-au-statut';
 import { deDeReactionAuStatut, deDuCapricieux } from '../data/schemas/catalogue/social';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
-import { collectionDuCatalogue, entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { collectionDuCatalogue, entreeDe, regleActive, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 import { ligneDuHeros, premierNiveau, type PorteurDeNiveaux } from '../data/schemas/catalogue/porteurs';
 import type { EcartDeStatut } from '../data/schemas/grammaire/mecanique';
 import type { ActiveEffect, Combatant, EffectSource } from './types';
@@ -14,6 +14,7 @@ import { valeurSansTirage } from './formule';
 import { groupMatch } from './groups';
 import { effetsAgissants } from './suspension';
 import { passiveMods } from './trauma';
+import { effectiveTalents } from './talentsPossedes';
 
 /** Ce que lit le Statut tenu d'un personnage, bâti ou non : sa carrière, son niveau et ses entrées de Niveau prises. */
 export interface PorteurDeStatut extends PorteurDeNiveaux {
@@ -48,20 +49,41 @@ export function decalerLeStatut(statut: Status, delta: number): Status {
   return { tier, standing };
 }
 
+type MetierIllegal = NonNullable<EntreeDuDataset<'talents'>['metierIllegal']>;
+
+/** Les métiers illégaux que donnent les Talents de `c`, et le niveau de chacun. LDB 10 l.287 */
+export const metiersIllegaux = (c: Combatant, cat: Catalogue): { metier: MetierIllegal; niveau: number }[] =>
+  effectiveTalents(c, cat).flatMap((t) => { const metier = entreeDe('talents', t.talentId, cat)?.metierIllegal; return metier ? [{ metier, niveau: t.times ?? 1 }] : []; });
+
+/** La réserve que `metier` laisse à `c` chez les siens, sous sa règle ; `undefined` pour une autre race. DPG 20 l.53 */
+export const reserveChezLesSiens = (c: Pick<Combatant, 'species'>, metier: MetierIllegal, cat: Catalogue): MetierIllegal['auChoixChezLesSiens'] | undefined =>
+  (regleActive(metier.auChoixChezLesSiens.regle.id, cat) && entreeDe('species', c.species, cat)?.refChar === metier.auChoixChezLesSiens.race.id ? metier.auChoixChezLesSiens : undefined);
+
+/** Le public `devant` tient-il `c` pour un criminel, d'un Statut inférieur au sien ? LDB 10 l.146, l.300 ; DPG 20 l.53 */
+const malVuDe = (c: Combatant, devant: readonly string[], cat: Catalogue): boolean => {
+  const enEst = (groupes: readonly string[]) => groupes.some((g) => groupMatch(g, devant, cat));
+  return metiersIllegaux(c, cat).some(({ metier }) => !enEst(metier.entreSoi) && !enEst(reserveChezLesSiens(c, metier, cat)?.aupresDe ?? [])
+    && !effectiveTalents(c, cat).some((t) => t.talentId === metier.levePar.id));
+};
+
 /** Statut EFFECTIF : le Statut de carrière décalé de la SOMME des passifs `statusMod`, puis des Échelons perdus
  *  (`echelonMod`), jusqu'au plus bas, relevé au plus haut `plancher`. Un passif à `groupes` ne compte que devant un public
- *  `devant` (les ids de ses Groupes) qui en est. SEUL lecteur du Statut d'un personnage. LDB 08 l.101, LDB 23 l.234 ;
- *  CRB 048 l.206 ; DPG 19 l.101 */
-export function actorStatus(c: Combatant, cat: Catalogue = catalogueDuProcessus(), devant: readonly string[] = []): Status {
-  const mods = passiveMods(c, cat).flatMap(({ op }) => (op.op === 'statusMod' && (!op.groupes || op.groupes.some((g) => groupMatch(g, devant, cat))) ? [op] : []));
+ *  `devant` (les ids de ses Groupes) qui en est ; un public qui le tient pour un criminel (`malVuDe`) lui compte un
+ *  Échelon de moins, et au plus bas aucun Standing. SEUL lecteur du Statut d'un personnage. LDB 08 l.101, LDB 23 l.234 ;
+ *  CRB 048 l.206 ; DPG 19 l.101 ; LDB 10 l.300 */
+export function actorStatus(c: Combatant, cat: Catalogue = catalogueDuProcessus(), devant?: readonly string[]): Status {
+  const mods = passiveMods(c, cat).flatMap(({ op }) => (op.op === 'statusMod' && (!op.groupes || op.groupes.some((g) => groupMatch(g, devant ?? [], cat))) ? [op] : []));
   const { tier, standing } = decalerLeStatut(statutTenu(c, cat), mods.reduce((s, op) => s + valeurSansTirage(op.amount, c, cat), 0));
   const rang = Math.max(0, ECHELONS_DE_STATUT.indexOf(tier) + effetsAgissants(c).reduce((s, e) => s + (e.echelonMod ?? 0), 0));
-  return mods.reduce<Status>((statut, op) => statutAuMoins(statut, op.plancher), { tier: ECHELONS_DE_STATUT[rang], standing });
+  const statut = mods.reduce<Status>((s, op) => statutAuMoins(s, op.plancher), { tier: ECHELONS_DE_STATUT[rang], standing });
+  if (!devant || !malVuDe(c, devant, cat)) return statut;
+  const vu = ECHELONS_DE_STATUT.indexOf(statut.tier) - 1;
+  return vu < 0 ? { tier: statut.tier, standing: 0 } : { tier: ECHELONS_DE_STATUT[vu], standing: statut.standing };
 }
 
 /** Le Statut effectif de `c` à un Test social de la Compétence `competence` : `actorStatus`, relevé des Échelons que ses
  *  effets lui comptent à ce Test (op passive `statutAuxTests`), au plus haut, devant le public `devant`. Salzenmund 65 l.90 */
-export function statutAuTest(c: Combatant, competence: string, cat: Catalogue = catalogueDuProcessus(), devant: readonly string[] = []): Status {
+export function statutAuTest(c: Combatant, competence: string, cat: Catalogue = catalogueDuProcessus(), devant?: readonly string[]): Status {
   const { tier, standing } = actorStatus(c, cat, devant);
   const releve = effetsAgissants(c).flatMap((e) => e.passive ?? []).reduce((n, o) => (o.op === 'statutAuxTests' && o.competences.some((x) => x === competence) ? n + o.echelons : n), 0);
   return { tier: ECHELONS_DE_STATUT[Math.min(ECHELONS_DE_STATUT.length - 1, ECHELONS_DE_STATUT.indexOf(tier) + releve)], standing };

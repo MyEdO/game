@@ -1,6 +1,9 @@
 /** LDB 05 ; LDB 05 l.594-699, l.705-768 ; NADJ 15 l.63-72, l.80-112 ; ADE II 02 l.278-382 */
 import { z } from 'zod';
 import { document } from '../grammaire/document';
+import { structureDuDomaine } from '../grammaire/interne/domaine';
+import { nommerChamps } from '../grammaire/meta';
+import { echangeDeDotationSchema } from '../grammaire/reference';
 import {
   jetDeRaceSchema,
   suffixesPatronymiquesSchema,
@@ -9,7 +12,7 @@ import {
   type TableauDeCouleurDeRace,
 } from '../grammaire/documentDeRace';
 import { raffinementDeCatalogue, ref } from '../grammaire/ref';
-import { ecartsDuDeDeLaTable } from '../grammaire/valeurs';
+import { ecartsDuDeDeLaTable, sourceRefSchema } from '../grammaire/valeurs';
 import { file as fichierDesYeux } from './eyes';
 import { file as fichierDesCheveux } from './hairs';
 
@@ -40,6 +43,16 @@ const verifierLesTableauxDeCouleur = raffinementDeCatalogue((lire) => {
   };
 });
 
+/** DPG 20 l.31-45 */
+const echangesSchema = structureDuDomaine(nommerChamps(z.strictObject({
+  gatedByRule: ref('regleOptionnelle').optional(),
+  source: sourceRefSchema,
+  maison: z.string().min(1).optional(),
+  lignes: z.array(echangeDeDotationSchema).min(1),
+}), {
+  gatedByRule: { label: 'règle optionnelle requise' }, source: { label: 'source' }, maison: { label: 'maison' }, lignes: { label: 'échanges' },
+}), { raison: 'les échanges de dotations d’une race, sous une seule règle et une seule source', ticket: 7493 });
+
 const champs = {
   individu: z.string().min(1),
   groupe: z.string().min(1),
@@ -55,6 +68,7 @@ const champs = {
   taille: jetDeRaceSchema,
   eyes: tableauDesYeuxSchema,
   hairs: tableauDeCouleurSchema,
+  echanges: echangesSchema.optional(),
 };
 
 const doc = document(
@@ -80,6 +94,7 @@ const doc = document(
     age: { label: 'Jet d’Âge', hint: 'Dés de l’Âge de départ de cette race' },
     taille: { label: 'Jet de Taille', hint: 'Dés de la Taille de départ de cette race, en cm' },
     eyes: { label: 'Couleur des yeux', hint: 'Tableau de couleur des yeux de cette race' },
+    echanges: { label: 'Échanges de dotations', hint: 'Dotations et Compétences d’armes de carrière que cette race peut échanger' },
     hairs: { label: 'Couleur des cheveux', hint: 'Tableau de couleur des cheveux de cette race' },
   },
   {

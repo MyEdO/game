@@ -2586,7 +2586,7 @@
     "group": "Création",
     "kind": "flag",
     "default": true,
-    "hint": "Les Nains tirent leur carrière au tableau de leur forteresse d’origine, et le Brise-fer et le Patrouilleur des karak prennent les niveaux du Dwarf Player’s Guide, qui remplacent ceux du Compagnon du Rat Cornu et des Archives de l’Empire I. Désactivé, les Nains tirent au tableau du Livre de base et ces deux carrières gardent leurs premiers niveaux. Activé par défaut, comme le demande le livre."
+    "hint": "Les Nains tirent leur carrière au tableau de leur forteresse d’origine, et le Brise-fer et le Patrouilleur des karak prennent les niveaux du Dwarf Player’s Guide, qui remplacent ceux du Compagnon du Rat Cornu et des Archives de l’Empire I. Un Nain peut aussi échanger les armes, la munition et la monture de ses dotations, et les Compétences d’armes de sa carrière, contre celles du livre. Désactivé, les Nains tirent au tableau du Livre de base et ces deux carrières gardent leurs premiers niveaux. Activé par défaut, comme le demande le livre."
   },
   {
     "id": "possessions-requises",
@@ -2601,5 +2601,27 @@
     "kind": "flag",
     "default": true,
     "hint": "Un niveau de carrière qui exige des possessions ferme les Revenus au héros qui ne les a plus, jusqu’à ce qu’il les retrouve, les répare ou les rachète. Le livre laisse au MJ de rétrograder ce héros : le jeu ne le fait jamais. Désactivé, un héros prend ses Revenus sans elles."
+  },
+  {
+    "id": "criminel-nain-chez-les-siens",
+    "type": "reglesOptionnelles",
+    "label": "Criminel nain rangé chez les siens",
+    "ref": "DPG 20 l.53",
+    "group": "Activités",
+    "kind": "flag",
+    "default": false,
+    "hint": "Le Talent Criminel d’un Nain reste sans effet chez les Nains : pas d’argent en plus dans leurs forteresses, pas de Statut perdu devant eux. Désactivé, le Talent joue partout.",
+    "maison": "Le livre laisse ce choix à chaque Nain quand il prend le Talent (« they can choose ») : la table le fait une fois pour tous."
+  },
+  {
+    "id": "tueur-sans-protection",
+    "type": "reglesOptionnelles",
+    "label": "Tueur sans armure ni bouclier",
+    "ref": "DPG 20 l.231-237",
+    "group": "Activités",
+    "kind": "flag",
+    "default": true,
+    "hint": "Qui a prononcé le Serment de Tueur ne porte plus ni armure ni bouclier, même passé à une autre carrière. Il peut encore en transporter, pour les vendre ou les donner. Désactivé, un Tueur s’équipe comme il l’entend.",
+    "maison": "Le livre interdit de les porter ou de les emporter au combat (« wear or carry protective wargear ») : le jeu refuse de les mettre et de les tenir, pas de les transporter."
   }
 ]

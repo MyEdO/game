@@ -629,6 +629,18 @@ export const dotationSansTexteSchema: z.ZodType<DotationSansTexte> = formesDeDot
  *  objet, que le pool de son trapping (`specsSource`) ne juge pas ; seul l'objet donné (`objetDonneSpecialisableSchema`)
  *  y désigne une entrée de ce pool. */
 export type TrappingRef = FormeDeDotation | Parmi<1, FormeDeDotation | LotDeDotation>;
+/** Un échange de dotations : ce qu'il vise (des objets, les armes de Groupes, des bêtes), et ce que le joueur peut
+ *  recevoir à la place, une arme et sa munition en lot. DPG 20 l.31-43 */
+export const echangeDeDotationSchema = structureDuDomaine(nommerChamps(z.strictObject({
+  objets: refs('trapping', { min: 1 }).optional(),
+  groupes: refs('weaponGroup', { min: 1 }).optional(),
+  betes: refs('creature', { min: 1 }).optional(),
+  contre: listeSansCle(z.array(z.union([objetDeCatalogueSansApparence, lotDeDotationSchema], { error: messageDeFormes })).min(1)),
+}).refine((e) => e.objets || e.groupes || e.betes, { message: 'un échange vise des objets, des Groupes d’armes ou des bêtes.' }), {
+  objets: { label: 'objets échangés' }, groupes: { label: 'Groupes d’armes échangés' }, betes: { label: 'bêtes échangées' }, contre: { label: 'contre' },
+}, { label: 'échange de dotation' }), { raison: 'l’échange qu’une race offre sur les dotations d’une carrière, que seule la race déclare', ticket: 7493 });
+export type EchangeDeDotation = z.infer<typeof echangeDeDotationSchema>;
+
 const autresFormesDesPossessions = [
   dotationDeTexteSchema, dotationDeMentionSchema, dotationDePossessionSchema, sommeSchema, jokerDeDotationSchema,
 ];
