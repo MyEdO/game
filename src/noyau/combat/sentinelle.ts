@@ -40,7 +40,7 @@ export function sentinelleQuiAlerte(
   if (!groupMatch('vivant', groupesDe(rodeur, cat), cat)) return { alerte: false, entrees };
   for (const garde of gardes) for (const m of passiveMods(garde, cat)) {
     const { op } = m;
-    if (op.op !== 'sentinelle' || SIZE_ORDER[effectiveSize(rodeur.size)] < SIZE_ORDER[op.tailleMin]) continue;
+    if (op.op !== 'sentinelle' || !op.skill || op.valeur === undefined || SIZE_ORDER[effectiveSize(rodeur.size)] < SIZE_ORDER[op.tailleMin]) continue;
     const teste = { skill: { id: op.skill.id } };
     const jet = rollSansPilote(get, undefined, teste, op.valeur, difficulty, battleRng());
     const o = resoudreOppositionDeCascade(jet, { aT: discretion.aT }, op.valeur);

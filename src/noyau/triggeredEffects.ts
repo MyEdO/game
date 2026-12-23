@@ -33,7 +33,7 @@ import type { MatiereDArmure } from '../data/schemas/grammaire/valeurs';
 import type { Get, Set as SetFn } from './flowTypes';
 import type { BattleState } from './etat';
 import type { Flow } from '../data/schemas/defs-scenes/effets';
-import { auteurDeLEffet, type OpsCtx } from '../engine/ops';
+import { auteurDeLEffet, type OpsCtx, type PassiveMod } from '../engine/ops';
 import { nomDeSource } from '../engine/faits';
 import type { EntreeDuJournal } from '../engine/journal';
 import { magieDeFicheEndormie, resolveQualities, type ResolvedQuality } from '../engine/qualities/dispatch';
@@ -119,6 +119,12 @@ function withSource(effects: TriggeredEffect[], source: EffectSource): Triggered
   return structuredClone(effects.map((e) => (e.source ? e : { ...e, source }))); // #2097
 }
 
+/** Les effets déclenchés que porte le passif `m`, au nom de sa source. DPG 34 l.277, l.331, l.355 */
+export function effetsDuPassif({ op, src }: PassiveMod): TriggeredEffect[] {
+  const source = op.op === 'effetsDeclenches' && src && sourceDuCodex(src);
+  return source ? withSource(op.effects, source) : [];
+}
+
 /** PARAMÈTRE un effet de Trait ou de Qualité par l'ARGUMENT d'instance du porteur (`avecLArgument`), la Difficulté de ses Tests et
  *  États `argDifficulty` étant celle que désigne l'arg (`difficulteDeLArg`). Immuable. LDB 85 l.423-425 */
 function withArg(effects: TriggeredEffect[], arg?: string, value?: number): TriggeredEffect[] {
@@ -195,9 +201,9 @@ export function effectSourcesOf(
   // Effets actifs qu'une op `effetsDeclenches` a posés pour la durée d'un sort, leur provenance tamponnée à la pose. LRCC 23 l.245
   for (const [i, e] of (actor.activeEffects ?? []).entries()) if (e.effects?.length && effetsAgissants(actor).includes(e)) out.push({ effects: structuredClone(e.effects), cap: 1, key: `actif:${i}`, label: e.label, actif: e });
   // DPG 34 l.277, l.331, l.355
-  for (const [i, { op, src }] of passiveMods(actor, cat).entries()) {
-    const source = op.op === 'effetsDeclenches' && src && sourceDuCodex(src);
-    if (source) out.push({ effects: withSource(op.effects, source), cap: 1, key: `passif:${i}:${refKey(src.category, src.id)}`, label: libelleDeRef(src.category, { id: src.id }, undefined, cat) });
+  for (const [i, m] of passiveMods(actor, cat).entries()) {
+    const effects = effetsDuPassif(m);
+    if (m.src && effects.length) out.push({ effects, cap: 1, key: `passif:${i}:${refKey(m.src.category, m.src.id)}`, label: libelleDeRef(m.src.category, { id: m.src.id }, undefined, cat) });
   }
   out.push(...sourcesDEtats(actor, cat), ...sourcesPsychologiques(actor, cat));
   return out;

@@ -2,7 +2,7 @@
  * AURAS : les `passive` d'une aura (Trait, effet actif, passif, Qualité d'un objet porté ou posé au sol) projetés sur chaque
  * combattant à portée, géométrie de combat (`distanceDeCombat`, relief compris, #805). Sauf `porteurCompris`, le porteur
  * n'est pas touché ; l'émetteur voyage avec chaque op projetée (`PassiveMod.src`, #2097). LDB 85 l.262 ; LRCC 23 l.411 ;
- * DPG 21 l.91 ; DPG 34 l.265
+ * DPG 21 l.91 ; DPG 34 l.265, l.407
  */
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { entreeDe, type Catalogue } from '../../data/schemas/catalogue/catalogue';
@@ -26,10 +26,14 @@ import type { Scene } from './scene';
 import { sceneMetresPerTile } from '../../geometry/grid';
 
 type AuraPortee = NonNullable<NonNullable<Combatant['activeEffects']>[number]['aura']>;
-type AuraEmise = Pick<PassiveMod, 'src' | 'kind'> & { aura: AuraPortee; porteeM: number };
+type AuraEmise = Pick<PassiveMod, 'src' | 'kind'> & { aura: AuraPortee; porteeM: number; servants?: readonly string[] };
 
 /** Un objet posé dans la scène, à la case de son décor. */
 export interface ObjetPose { objet: ItemInstance; pos: Pt }
+
+/** Les objets de `objetsAuSol` posés dans `scene`. */
+export const objetsPoses = (scene: Scene | null, objetsAuSol: Readonly<Record<string, readonly ItemInstance[]>>): ObjetPose[] =>
+  (scene?.entities ?? []).flatMap(({ id, pos }) => (objetsAuSol[id] ?? []).map((objet) => ({ objet, pos })));
 
 const PORTEE_D_UN_ACTEUR = (c: Combatant, { rangeChar }: AuraPortee): number => (rangeChar ? bonusDe(c, rangeChar) : 0);
 
@@ -58,6 +62,11 @@ const aurasDeLObjet = (it: ItemInstance, qualites: readonly ResolvedQuality[], p
     porteeM: op.rayonRunique ? op.rayonRunique * rayonDuGenre(q, it, cat) : porteur ? PORTEE_D_UN_ACTEUR(porteur, op) : 0,
   }])));
 
+/** Les auras de la pièce que `c` sert en chef, pour ceux qui la servent. DPG 34 l.407, l.413, l.419 */
+const aurasDeLaPiece = (c: Combatant, cat: Catalogue): (AuraEmise & { cle: unknown })[][] =>
+  (c.mannedPoste && c.mannedPoste.crewIds?.[0] === c.id && !isOutOfAction(c, cat)
+    ? [aurasDeLObjet(c.mannedPoste.item, resolveQualities(c.mannedPoste.item, cat), c, cat).map((a) => ({ ...a, servants: c.mannedPoste!.crewIds }))] : []);
+
 /** Les `auraMods` de chaque combattant (par id), recalculés intégralement ; absent = aucune aura. Une rune que plusieurs objets
  *  à portée portent joue pour le seul qui en a le plus d'exemplaires (`donsRetenus`) ; un objet de `poses` émet pour le camp
  *  des héros. DPG 33 l.19 ; DPG 34 l.265 */
@@ -66,7 +75,7 @@ export function aurasDuCombat(scene: Scene | null, combatants: readonly Combatan
   const sources: { de: Pick<Combatant, 'pos' | 'kind' | 'size' | 'footprint'>; porteur?: Combatant; auras: AuraEmise[]; objets: (AuraEmise & { cle: unknown })[][] }[] = [
     ...combatants.filter((c) => c.pos).map((c) => ({
       de: c, porteur: c, auras: isOutOfAction(c, cat) ? [] : aurasDeLActeur(c, cat),
-      objets: (c.items ?? []).filter((it) => !it.destroyed).map((it) => aurasDeLObjet(it, qualitesQuiServent(c, it, cat), c, cat)),
+      objets: [...(c.items ?? []).filter((it) => !it.destroyed).map((it) => aurasDeLObjet(it, qualitesQuiServent(c, it, cat), c, cat)), ...aurasDeLaPiece(c, cat)],
     })),
     ...poses.map(({ objet, pos }) => ({ de: { pos, kind: 'heros' as const, footprint: 1 }, auras: [], objets: [aurasDeLObjet(objet, resolveQualities(objet, cat), undefined, cat)] })),
   ].filter((s) => s.auras.length || s.objets.some((o) => o.length));
@@ -75,11 +84,11 @@ export function aurasDuCombat(scene: Scene | null, combatants: readonly Combatan
     if (isOutOfAction(c, cat) || !c.pos) continue;
     const touche = ({ de, porteur }: (typeof sources)[number]) => {
       let distance: number | undefined;
-      return ({ aura, porteeM }: AuraEmise): boolean => {
-        if (porteur?.id === c.id ? !aura.porteurCompris : aura.affects === 'ennemis' ? campOf(c) === campOf(de) : aura.affects === 'allies' && campOf(c) !== campOf(de)) return false;
+      return ({ aura, porteeM, servants }: AuraEmise): boolean => {
+        if (aura.affects === 'servants' ? !servants?.includes(c.id) : porteur?.id === c.id ? !aura.porteurCompris : aura.affects === 'ennemis' ? campOf(c) === campOf(de) : aura.affects === 'allies' && campOf(c) !== campOf(de)) return false;
         if (aura.onlyGroups && !aura.onlyGroups.some((g) => groupMatch(g, groupesDe(c, cat), cat))) return false;
         if (aura.siEngage && !(porteur && engagesDe(porteur, combatants, cat).length)) return false;
-        return (distance ??= distanceDeCombat(scene, de, c, cat) * mpt) <= porteeM;
+        return aura.affects === 'servants' || (distance ??= distanceDeCombat(scene, de, c, cat) * mpt) <= porteeM;
       };
     };
     const recues = [

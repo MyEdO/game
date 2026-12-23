@@ -12,7 +12,7 @@ import { computeStateVisible, exploreAvec } from './visionState';
 import { memoriserLesPersonnesVues } from './visionDuGroupe';
 import type { EtatDeJeu } from './etat';
 import { brouillonTenu } from './acteDeSoin';
-import { aurasDuCombat } from './monde/auras';
+import { aurasDuCombat, objetsPoses } from './monde/auras';
 import { herosPlaces, hommesDeMainDe, membresDeLaCompagnieDuGroupe, placeDuHeros } from './compagnies';
 import { maxBy } from '../engine/pick';
 import { testValue } from '../engine/skills';
@@ -79,9 +79,8 @@ const circonstancesDuGroupe = (s: EtatDeJeu): CirconstancesDeLaMagie =>
 function aurasSuivies(prev: EtatDeJeu, s: EtatDeJeu & Partial<CatalogueDeLaPartie>): Partial<EtatDeJeu> {
   const { battle, scene, party, partyPos, objetsAuSol } = s;
   if (battle === prev.battle && scene === prev.scene && objetsAuSol === prev.objetsAuSol && (battle || (party === prev.party && partyPos === prev.partyPos))) return {};
-  const poses = (scene?.entities ?? []).flatMap(({ id, pos }) => (objetsAuSol[id] ?? []).map((objet) => ({ objet, pos })));
   const presents = battle?.combatants ?? party;
-  const auras = aurasDuCombat(scene, battle ? presents : presents.map((h) => ({ ...h, pos: partyPos })), poses, catalogueDu(s));
+  const auras = aurasDuCombat(scene, battle ? presents : presents.map((h) => ({ ...h, pos: partyPos })), objetsPoses(scene, objetsAuSol), catalogueDu(s));
   let change = false;
   for (const c of presents) {
     const voulu = auras.get(c.id);

@@ -121,7 +121,7 @@ describe('dispatch des qualités par id', () => {
   });
 
   it('Précise ajoute +10 au Test d’attaque (LDB 62 l.292)', () => {
-    expect(lignesDAttaqueDeLObjet(w([{ id: 'precise' }]), SANS_CIBLE, cat)).toEqual([{ label: 'Précise', value: 10, ref: { category: 'qualities', id: 'precise' } }]);
+    expect(lignesDAttaqueDeLObjet(w([{ id: 'precise' }]), SANS_CIBLE, cat)).toEqual([{ label: 'Précise', value: 10, famille: 'jet', ref: { category: 'qualities', id: 'precise' } }]);
     expect(lignesDAttaqueDeLObjet(w([]), SANS_CIBLE, cat)).toEqual([]);
   });
 

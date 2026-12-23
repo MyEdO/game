@@ -11,6 +11,7 @@ import { REACH_IDS, reachIdOf, reachRankOf } from './items';
 import { casesDansLaPortee, porteeEnCases } from './grid';
 import { isOutOfAction } from './conditions';
 import { sizeGap } from './size';
+import { perdreLElanDePoste } from './elan';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 
@@ -90,11 +91,12 @@ export function engage(a: Combatant, b: Combatant): void {
   }
 }
 
-/** Pose le lien Engagé symétriquement, sans marquer de coup échangé (LDB 13 l.169-171). Idempotent. */
+/** Pose le lien Engagé symétriquement, sans marquer de coup échangé (LDB 13 l.169-171 ; DPG 34 l.407). Idempotent. */
 export function setEngaged(a: Combatant, b: Combatant): void {
   for (const [x, y] of [[a, b], [b, a]] as const) {
     x.engagedWith ??= [];
     if (!x.engagedWith.includes(y.id)) x.engagedWith.push(y.id);
+    perdreLElanDePoste(x);
   }
 }
 

@@ -8,14 +8,15 @@ import { deDeLaPartie, deFixe } from '../engine/dice.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { itemFromTrappingById, recomputeLoadout } from '../engine/items';
 import { hasQuality } from '../engine/qualities/dispatch';
-import { combatTestPenalty } from '../engine/conditions';
+import { combatTestPenalty, COND, hasCondition } from '../engine/conditions';
 import { testValue, type SujetContextualise } from '../engine/skills';
 import type { Combatant, ItemInstance } from '../engine/types';
 import { woundsFromHit } from '../engine/woundsCalc';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { battleRng, poserBattleRng } from './battleRng';
 import { emitCombatEvent } from './combatEvents';
-import { firedWeapon } from './combatFlow';
+import { applySurprise, firedWeapon } from './combatFlow';
+import { applyZoneCrossings } from './combatPlacement';
 import type { BattleState } from './etat';
 import { emptyScene, type Scene } from './monde/scene';
 
@@ -29,8 +30,8 @@ const corps = (id: string, x: number, group = 'nain', reste: Partial<Combatant> 
 };
 const adverse = (id: string, x: number, group: string, reste: Partial<Combatant> = {}) => corps(id, x, group, { kind: 'ennemi', ...reste });
 
-function auCombat(combatants: Combatant[], auSol?: { objet: ItemInstance; x: number }): Banc {
-  const banc = ouvrirLeBanc();
+function auCombat(combatants: Combatant[], auSol?: { objet: ItemInstance; x: number }, catalogue = cat): Banc {
+  const banc = ouvrirLeBanc({ catalogue });
   const order = combatants.map((c) => c.id);
   const scene: Scene = { ...emptyScene('forge', 20, 4), entities: auSol ? [{ id: 'sol-1', kind: 'prop', pos: { x: auSol.x, y: 0 } } as unknown as Scene['entities'][number]] : [] };
   banc.setState({
@@ -124,6 +125,63 @@ describe('ce que l’aura prête (DPG 34 l.283-337)', () => {
     const TUEVERMINE = 'rune-de-tuevermine';
     const perdues = (...runes: string[]) => lus(emettre(auCombat([corps('porteur', 0, 'nain', { items: [grave('relique', ...runes)] }), adverse('skaven', 1, 'skaven'), adverse('rat', 3, 'rats'), adverse('loin', 4, 'skaven'), adverse('loup', 2, 'bete')]), 'onTurnStart')).map((c) => 30 - c.wounds.current);
     expect([perdues(TUEVERMINE), perdues(TUEVERMINE, TUEVERMINE)]).toEqual([[0, 2, 2, 0, 0], [0, 4, 4, 0, 0]]);
+  });
+});
+
+describe.each(['4e', '5e'] as const)('l’entrée dans l’aura d’une relique, à 6 m, cœur %s', (coeur) => {
+  const sous = catalogueAvec({}, { regles: {}, coeur });
+  const [ALARME, DETECTION, TUEVERMINE] = ['rune-d-alarme', 'rune-de-detection-des-ennemis', 'rune-de-tuevermine'];
+  const relique = (rune: string, ...args: (string | undefined)[]): ItemInstance => ({ ...grave('relique'), qualities: args.map((arg) => ({ id: rune, ...(arg ? { arg } : {}) })) });
+  /** `id` va de sa case à `x`, pas à pas ; les signaux que le journal en dit. */
+  const marche = (banc: Banc, id: string, x: number): number => {
+    const c = lus(banc).find((y) => y.id === id)!;
+    const depart = { ...c.pos! };
+    const sens = Math.sign(x - depart.x);
+    const path = Array.from({ length: Math.abs(x - depart.x) }, (_, i) => ({ x: depart.x + sens * (i + 1), y: 0 }));
+    const n = banc.getState().battle!.log.length;
+    c.pos = path[path.length - 1];
+    applyZoneCrossings(banc.getState, banc.setState, c, depart, path);
+    return banc.getState().battle!.log.slice(n).filter(({ entree: e }) => e.sorte === 'sansObjet' && 'motif' in e.raison && e.raison.motif === 'intrusSignale').length;
+  };
+  const scene = (objet: ItemInstance, intrus: Combatant, ...autres: Combatant[]) => auCombat([corps('porteur', 0, 'nain', { items: [objet] }), intrus, ...autres], undefined, sous);
+  it('Alarme : signale l’ennemi qui y entre, une fois ; ni dehors, ni déjà dedans, ni plus petit que Petit (DPG 34 l.271)', () => {
+    const banc = scene(relique(ALARME, undefined), adverse('e', 8, 'skaven'));
+    expect([marche(banc, 'e', 4), marche(banc, 'e', 1), marche(banc, 'e', 2), marche(banc, 'e', 6), marche(banc, 'e', 3)]).toEqual([0, 1, 0, 0, 1]);
+    const taille = (size: Combatant['size'], ...runes: undefined[]) => marche(scene(relique(ALARME, ...runes), adverse('e', 8, 'rats', { size })), 'e', 1);
+    expect([taille('petite', undefined), taille('minuscule', undefined), taille('moyenne', undefined, undefined, undefined)]).toEqual([1, 0, 1]);
+    expect(marche(scene(relique(ALARME, undefined), corps('ami', 8)), 'ami', 1)).toBe(0);
+  });
+  it('Alarme : la zone avance avec son porteur, et traverser suffit (DPG 34 l.271)', () => {
+    expect(marche(scene(relique(ALARME, undefined), adverse('e', 8, 'skaven')), 'porteur', 6)).toBe(1);
+    expect(marche(scene(relique(ALARME, undefined), adverse('e', 8, 'skaven')), 'porteur', 16)).toBe(1);
+  });
+  it('Alarme : son bruit effraie une bête nerveuse, la lueur de Détection non (DPG 34 l.271, l.295)', () => {
+    const affolee = (objet: ItemInstance) => {
+      const banc = scene(objet, adverse('e', 8, 'skaven'), corps('mule', 15, 'bete', { traits: [{ id: 'nerveux' }] }));
+      marche(banc, 'e', 1);
+      return hasCondition(lus(banc)[2], COND.brise);
+    };
+    expect([affolee(relique(ALARME, undefined)), affolee(relique(DETECTION, 'skaven'))]).toEqual([true, false]);
+  });
+  it('Détection : ne signale que les peuples décrits, un par rune, de toute Taille (DPG 34 l.295)', () => {
+    const signale = (group: string, ...args: string[]) => marche(scene(relique(DETECTION, ...args), adverse('e', 8, group, { size: 'minuscule' })), 'e', 1);
+    expect([signale('skaven', 'skaven'), signale('peau-verte', 'skaven'), signale('peau-verte', 'skaven', 'peau-verte'), signale('demon', 'skaven', 'peau-verte', 'demon')]).toEqual([1, 0, 1, 1]);
+  });
+  it.each([['Alarme', relique(ALARME, undefined)], ['Détection', relique(DETECTION, 'skaven')]])('%s : un rôdeur déjà dans la zone ne surprend personne, au-delà si (DPG 34 l.271, l.295)', (_nom, objet) => {
+    const surpris = (x: number) => {
+      const banc = scene(objet, adverse('e', x, 'skaven', { characteristics: { agilite: 90 } as Combatant['characteristics'] }));
+      applySurprise(banc.getState, banc.setState, 'groupe');
+      return !!banc.getState().pendingCascade || hasCondition(lus(banc)[0], COND.surpris);
+    };
+    expect([surpris(2), surpris(9)]).toEqual([false, true]);
+  });
+  it('Tuevermine : 2 Blessures par rune au skaven qui entre, ou que l’aura rejoint, une fois par déplacement (DPG 34 l.331)', () => {
+    const perdues = (n: number, id: string, x: number, group = 'skaven') => {
+      const banc = scene(relique(TUEVERMINE, ...Array.from({ length: n }, () => undefined)), adverse('e', 8, group));
+      marche(banc, id, x);
+      return 30 - lus(banc)[1].wounds.current;
+    };
+    expect([perdues(1, 'e', 1), perdues(3, 'e', 1), perdues(2, 'porteur', 6), perdues(1, 'e', 4), perdues(1, 'e', 1, 'bete')]).toEqual([2, 6, 4, 0, 0]);
   });
 });
 

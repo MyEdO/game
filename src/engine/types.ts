@@ -1043,8 +1043,8 @@ export interface ActiveEffect {
   /** Immunité à l'EXPOSITION météo (froid/pluie/neige/tempête — Peau de loup d'hiver d'Ulric,
    *  Protection contre la pluie) : aucun Test d'Exposition tant que l'effet dure (`isWeatherWarded`). */
   weatherImmune?: boolean;
-  /** CRB 037 l.57-59. L'abri lève cette échéance mortelle, indépendamment des pénalités. */
-  perilDExposition?: true;
+  /** Le volet de l'Exposition qui menace de mort. L'abri lève cette échéance, indépendamment des pénalités. CRB 037 l.57-59 */
+  perilDExposition?: import('./exposure').ExposureKind;
   /** Mort suspendue (op `deathWard`, drapeau `mortSuspendue` de `activeFlags`). ISS 14 l.31 */
   mortSuspendue?: true;
   /** Bouclier anti-flèches (LDB 47 — L11) : les projectiles ORGANIQUES (flèches, carreaux,
@@ -1752,6 +1752,8 @@ export interface Combatant {
   wounds: { current: number; readonly max: MaximumDesBlessures; ecart: number; perduesSousZero?: number };
   /** L'élan : `src/engine/elan.ts`, sa seule porte. */
   readonly advantage: Elan;
+  /** Ce que `c` garde de l'élan que lui donne la pièce qu'il sert (`gainAdvantage.tantQuAuPoste`). DPG 34 l.407 */
+  elanDePoste?: number;
   /** Les États : `src/engine/conditions.ts`, leurs seules portes. */
   readonly conditions: readonly Readonly<ConditionInstance>[];
   /** Armes actives du porteur. */
@@ -2185,7 +2187,7 @@ export type Amateur = 'amateurDArt' | 'amateurDeTheatre';
  *  `perilDesEaux` LDB 10 l.966 ; `bandages` LDB 10 l.899 ; `course`, `saut` CRB 021 l.612 ; `premierJourEnMer`,
  *  `tempeteEnMer` CRB 021 l.562 ; amateurs ACE 12 l.60-62 ; `dissipation` ADE II 04 l.479 ;
  *  `poison` ADE II 04 l.483 ; `contraction` ADE II 04 l.494 ; `document` ADE II 04 l.498. */
-export type ContexteDeTest = 'psych' | 'perilDesEaux' | 'bandages' | 'course' | 'saut' | 'chute' | 'premierJourEnMer' | 'tempeteEnMer' | 'dissipation' | 'poison' | 'contraction' | 'document' | Amateur;
+export type ContexteDeTest = 'psych' | 'perilDesEaux' | 'bandages' | 'course' | 'saut' | 'chute' | 'premierJourEnMer' | 'tempeteEnMer' | 'dissipation' | 'poison' | 'contraction' | 'document' | 'oppositionDeMelee' | Amateur;
 
 /** Le Test que lisent l'inversion et l'Avantage d'un jet : Compétence (`skill` absent = Test de Caractéristique
  *  `characteristic`, ou jeton « tout Test »), Caractéristique et contexte. `horsAventure` : Test joué entre deux

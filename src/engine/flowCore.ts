@@ -1199,6 +1199,9 @@ export function opAvecLArgument(op: GameOp, instance: ArgumentDInstance): GameOp
     if (arg === undefined) return null;
     return { ...op, modificateur: { ...op.modificateur, scope: { ...op.modificateur.scope, domains: op.modificateur.scope.domains.map((d) => (d === ARG_TEMPLATE ? arg : d)) } } };
   }
+  if (op.op === 'aura' && op.onlyGroups?.includes(ARG_TEMPLATE)) {
+    return arg === undefined ? null : { ...op, onlyGroups: op.onlyGroups.map((g) => (g === ARG_TEMPLATE ? arg as Id<'groupe'> : g)) };
+  }
   if (op.op === 'topUpAdvantage' && Object.is(op.amount, INDICE_TEMPLATE)) {
     return valeur === undefined ? null : { ...op, amount: valeur };
   }

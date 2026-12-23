@@ -135,6 +135,8 @@ export const qualityCapabilitiesSchema = nommerChamps(z.strictObject({
   ram: z.boolean().optional(),
   /** Incassable : insensible aux dégâts et à la destruction. */
   unbreakable: z.boolean().optional(),
+  /** DPG 34 l.167 */
+  paIrreductibles: z.boolean().optional(),
   /** Attaques magiques, lues par `estMagique`. LRCC 21 l.19 ; LDB 85 l.134 */
   magic: z.boolean().optional(),
   /** Objet magique, lu par `estQualiteMagique` ; ses attaques sont magiques. ADE II 04 l.214 ; VDM 12 l.788 */
@@ -194,6 +196,7 @@ export const qualityCapabilitiesSchema = nommerChamps(z.strictObject({
   siege: { label: 'Siège' },
   ram: { label: 'Éperonnage' },
   unbreakable: { label: 'Incassable' },
+  paIrreductibles: { label: 'PA irréductibles', hint: 'Ni un Talent ni un Atout de l’attaquant ne réduisent les PA de la pièce ; ce qui ignore toute l’armure les ignore' },
   magic: { label: 'Attaques magiques' },
   objetMagique: { label: 'Objet magique' },
   repetable: { label: 'Peut être pris plusieurs fois' },

@@ -10,7 +10,7 @@
  */
 import { partieDuBrasInutilisable } from '../bras';
 import { brasDeLaMain, type HitLocation } from '../localisations';
-import type { Combatant, ItemInstance, Weapon, QualityInstance, ArmourBypass, LigneDeDR, LigneDeSource } from '../types';
+import type { Combatant, ItemInstance, Weapon, QualityInstance, ArmourBypass, LigneDeDR, LigneDeSource, ModLine } from '../types';
 import type { DefenseMode } from '../combat';
 import type { QualityId } from './ids';
 import type { QualityDef } from './types';
@@ -256,16 +256,15 @@ export function qualityArmourBypasses(w: QualityCarrier | undefined, cat: Catalo
 
 /** Les modificateurs au jet d'attaque que l'arme `w` donne sur le coup `coup` (`weaponRollMod` de phase `attaque`), une ligne par
  *  Qualité, ses exemplaires sommés, puis celle de l'arme pour ses propres passifs. LDB 62 l.292 ; DPG 34 l.53, l.71 */
-export function lignesDAttaqueDeLObjet(w: ObjetALignes, coup: CoupPorte, cat: Catalogue = catalogueDuProcessus()): { label: string; value: number; ref?: LigneDeDR['ref'] }[] {
+export function lignesDAttaqueDeLObjet(w: ObjetALignes, coup: CoupPorte, cat: Catalogue = catalogueDuProcessus()): ModLine[] {
   const plat = (ops: readonly GameOp[]): number =>
     ops.reduce((n, op) => (op.op === 'weaponRollMod' && op.phase === 'attaque' && joueSurLeCoup(op, coup, cat) ? n + (op.flatMod ?? 0) : n), 0);
-  const parQualite = new Map<string, { label: string; value: number; ref: LigneDeDR['ref'] }>();
-  for (const r of resolveQualities(w, cat)) {
-    const ligne = parQualite.get(r.id) ?? { label: r.def.key, value: 0, ref: { category: 'qualities', id: r.id } };
-    parQualite.set(r.id, { ...ligne, value: ligne.value + plat(r.passive) });
-  }
-  const objet = w.trappingId ? { ref: { category: 'trappings', id: w.trappingId } } : {};
-  return [...parQualite.values(), { label: w.label, value: plat([...(w.passive ?? []), ...(w.passifDArme ?? [])]), ...objet }].filter((l) => l.value !== 0);
+  const parQualite = new Map<string, { nom: string; total: number }>();
+  for (const r of resolveQualities(w, cat)) parQualite.set(r.id, { nom: r.def.key, total: (parQualite.get(r.id)?.total ?? 0) + plat(r.passive) });
+  return [
+    ...[...parQualite].map(([id, { nom, total }]): ModLine => ({ label: nom, value: total, famille: 'jet', ref: { category: 'qualities', id } })),
+    { label: w.label, value: plat([...(w.passive ?? []), ...(w.passifDArme ?? [])]), famille: 'jet' as const, ref: w.trappingId ? { category: 'trappings' as const, id: w.trappingId } : undefined },
+  ].filter((l) => l.value !== 0);
 }
 
 /** Une qualité de l'arme déclenche-t-elle un Critique pour ce jet ? (Empaleuse `critOnRoll` multiple de 10). */
@@ -327,6 +326,10 @@ export function canFireWhileEngaged(w: Weapon | undefined, cat: Catalogue = cata
   return !!w && w.type === 'distance' && resolveQualities(w, cat).some((r) => r.caps?.canFireWhileEngaged);
 }
 
+/** Un Test de Corps à corps raté avec l'arme `w` compte-t-il comme réussi à 0 DR ? DPG 34 l.109 */
+export const compteLEchecReussi = (w: QualityCarrier | undefined, cat: Catalogue): boolean =>
+  weaponPassiveOps(w, cat).some((op) => op.op === 'weaponRollMod' && !!op.reussiteANul);
+
 /** L'objet est-il insensible aux dégâts/destruction (Incassable) ? (remplace les regex /incassable/i). */
 export function isUnbreakable(w: QualityCarrier | undefined, cat: Catalogue = catalogueDuProcessus()): boolean {
   return resolveQualities(w, cat).some((r) => r.caps?.unbreakable);
@@ -381,15 +384,15 @@ export function reloadDRTarget(w: (QualityCarrier & { reload?: number }) | undef
   return (w?.reload ?? 0) * (crewedTeamIndice(w, cat) >= 2 ? 2 : 1);
 }
 
-/** Rapide (LDB 62 l.302) : −10 à la PARADE contre une arme Rapide si l'arme de parade n'est
- *  pas Rapide elle-même. 0 sinon (l'Esquive et les autres Compétences défendent normalement). */
+/** Ce que perd la PARADE contre l'arme de l'attaquant : −10 contre une arme Rapide si l'arme de parade ne l'est pas, ou ce
+ *  que ses propres passifs en retirent, le plus fort des deux. LDB 62 l.302 ; DPG 34 l.115 */
 export function rapideParryMod(
   attackerWeapon: QualityCarrier | undefined,
   parryWeapon: QualityCarrier | undefined,
   cat: Catalogue = catalogueDuProcessus(),
 ): number {
-  if (!resolveQualities(attackerWeapon, cat).some((r) => r.caps?.fastStrike)) return 0;
-  return resolveQualities(parryWeapon, cat).some((r) => r.caps?.fastStrike) ? 0 : -10;
+  const rapide = (w: QualityCarrier | undefined): boolean => resolveQualities(w, cat).some((r) => r.caps?.fastStrike);
+  return Math.min(rapide(attackerWeapon) && !rapide(parryWeapon) ? -10 : 0, rollModSum(attackerWeapon, 'paradeAdverse', cat, 'flatMod'));
 }
 
 /** Lente (LDB 62 l.331) : le porteur d'une arme Lente (active) frappe en dernier dans le Round. */

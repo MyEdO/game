@@ -280,7 +280,7 @@ export function exposureWaveBand(
   const applique: Applique = [];
   const steps: BuiltCascadeStep[] = [];
   for (const h of heros) {
-    if (isWeatherWarded(h)) {
+    if (isWeatherWarded(h, volet, cat)) {
       applique.push(entreeDeSansObjet(nomDe(h), { motif: 'meteoConjuree', volet }));
       continue;
     }
