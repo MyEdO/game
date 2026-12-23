@@ -107,6 +107,13 @@ const magicAPOf = (c: Combatant, attaque: Weapon['type'] | undefined): number =>
 const paDesPieces = (c: Combatant, loc: HitLocation, garde: (i: ItemInstance) => boolean, cat: Catalogue): number =>
   wornArmourPoints(c.items ?? [], (i, l) => (garde(i) ? paNette(i, l, cat) : 0), cat)[loc];
 
+/** Les PA à `loc` des pièces dont rien de l'attaquant ne réduit les PA (`paIrreductibles`). DPG 34 l.167 */
+export const paIrreductiblesA = (c: Combatant, loc: HitLocation, cat: Catalogue): number =>
+  paDesPieces(c, loc, (i) => qualitesEnVigueur(c, i, cat).some((q) => q.caps?.paIrreductibles), cat);
+
+/** `bypass` ignore-t-il toute l'armure de sa matière, au lieu d'en réduire les PA ? DPG 34 l.167 */
+export const ignoreLArmure = (bypass: ArmourBypass | undefined): boolean => bypass === 'all' || bypass === 'metal' || bypass === 'nonMagic';
+
 /** Points de PA IGNORÉS par `bypass` à la Localisation `loc`, bornés à `totalAP` (jamais négatif) ; `paMagiquesDuCoup`, ceux
  *  d'un bouclier magique que le coup oppose. ADE II 04 l.139, l.349, l.385 */
 export function bypassedAP(

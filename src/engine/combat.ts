@@ -25,8 +25,10 @@ import {
   isDoubleRoll,
   opposedReasons,
   exactDifficultyFromModifier,
+  cibleBrute,
   cibleMesuree,
   hydrateTR,
+  reussiteForcee,
   TestResult,
   type JetDeTest,
   type JetPose,
@@ -36,7 +38,7 @@ import {
   avecSource,
 } from './tests';
 import { EFFET_BATTU } from './effetsActifs';
-import { bonus, bonusDeForce, bonusPassifDeForce, effectiveChar, baseWithTraits, forceDuPorteur } from './characteristics';
+import { bonus, bonusDeForce, bonusPassifDeForce, effectiveArmourAt, effectiveChar, baseWithTraits, forceDuPorteur } from './characteristics';
 import { degatsDEnfoncement, woundsFromHit } from './woundsCalc';
 import { peutEtreEmpoigne } from './grapple';
 import { isInanimate, isObjet, isStructure, structureEnduranceMult, structureTaille, structureImmune, siegeMultiplier } from './structures';
@@ -75,6 +77,8 @@ import {
 import { weatherTestMods } from './weatherTestMod';
 import { precipitationTestMods } from './seaWeather';
 import { hitLocationByShape } from './localisationDuCoup';
+import { LOCALISATIONS_DE_COUP } from './localisations';
+import { passifsDesObjetsPortes } from './passifsDObjet';
 import { maxBy } from './pick';
 import {
   combatTestPenaltyParts,
@@ -142,6 +146,7 @@ import {
   attackDRAdjust,
   vsDefenseDRAdjust,
   rapideParryMod,
+  compteLEchecReussi,
   pareLesTirs,
   protectriceQuiCompte,
   bouclierQuiCompte,
@@ -878,7 +883,7 @@ export function defenseTargetMods(
   vsWeapon: Weapon | undefined = undefined,
   cat: Catalogue = catalogueDuProcessus(),
 ): ModificateursDuTest {
-  const mods = defenseModifiers(defender, mode, defenseEnv, parryWeapon, cat);
+  const mods = defenseModifiers(defender, mode, defenseEnv, parryWeapon, cat, vsWeapon);
   if (mode === 'parade' && avantageParInversion(cat)) verser(mods, ...inversionsALaParade(parryWeapon, vsWeapon, cat));
   const rapide = mode === 'parade' ? rapideParryMod(vsWeapon, parryWeapon, cat) : 0;
   if (rapide) mods.mods.push({ label: 'Rapide', value: rapide, famille: 'jet', ref: RULE_REF.rapide });
@@ -1158,10 +1163,12 @@ export function defenseModifiers(
   defenseEnv: LignesDeDefense | undefined = undefined,
   weapon: Weapon | undefined = undefined,
   cat: Catalogue = catalogueDuProcessus(),
+  vsWeapon: Weapon | undefined = undefined, // DPG 34 l.143
 ): ModificateursDuTest {
   const out: ModificateursDuTest = { mods: [], modsDR: [], sources: [] };
   verser(out, advantageModLine(defender, cat));
-  const etat: EtatTestCtx = { skill: mode === 'parade' ? weaponSkillId('melee') : mode === 'esquive' ? 'esquive' : undefined, characteristic: defenseTestChar(mode) ?? undefined };
+  const etat: EtatTestCtx = { skill: mode === 'parade' ? weaponSkillId('melee') : mode === 'esquive' ? 'esquive' : undefined, characteristic: defenseTestChar(mode) ?? undefined,
+    ...(vsWeapon?.type === 'melee' ? { contexte: 'oppositionDeMelee' as const } : {}) };
   out.mods.push(...conditionModLines(defender, etat, cat));
   if (mode === 'parade') verser(out, ...drDesEtats(defender, etat, cat), ...drPassifs(defender, etat, cat), ...desavantageDesEtats(defender, etat, cat));
   if (mode !== 'social') verser(out, ...sourcesDAvantage(defender, testDeDefenseArmee(defender, mode, weapon, cat), SANS_ETAT_DE_PARTIE, cat));
@@ -1504,11 +1511,13 @@ function combineOpposed(
 ): AttackResult {
   const { location, dmgProxy } = opts;
   const parryWeapon = opts.parryWeapon ?? defaultParryWeapon(defender, cat);
+  if (weapon.type === 'melee') [atk, atkBd] = sansEchecDeLArme(weapon, atk, atkBd, cat);
   const defLabel = defenseMode === 'social' ? (opts.sub?.label ?? DEFENSE_LABEL.parade) : DEFENSE_LABEL[defenseMode];
   // Difficulté de la DÉFENSE : mêmes modificateurs que le jet réellement roulé (`defenseTargetMods`,
   // Rapide compris) — sans lui, la ligne résolue annoncerait une Difficulté que la cible contredit. Son DR compté
   // (`modsDR`) est celui qu'oppose la défense. CRB 024 l.58-75
-  const defBd = { ...bd(defLabel, defenseValue(defender, defenseMode, parryWeapon, opts.sub?.base, cat), def, composeAttack(defenseTargetMods(defender, defenseMode, opts.defenseEnv, parryWeapon, weapon, cat), cat), cat, defenseMode), ...(opts.sub ? { substituteSkillId: opts.sub.skillId } : {}) };
+  let defBd = { ...bd(defLabel, defenseValue(defender, defenseMode, parryWeapon, opts.sub?.base, cat), def, composeAttack(defenseTargetMods(defender, defenseMode, opts.defenseEnv, parryWeapon, weapon, cat), cat), cat, defenseMode), ...(opts.sub ? { substituteSkillId: opts.sub.skillId } : {}) };
+  if (defenseMode === 'parade') [def, defBd] = sansEchecDeLArme(parryWeapon, def, defBd, cat);
   const atkSL = attackTestDR(attacker, defender, weapon, atkBd, weapon.type === 'distance' ? 'distance' : 'melee', cat);
   const defSL = defBd.sl + vsDefenseDRAdjust(weapon, cat) + bonusDOpposition(defender, defenseMode, opts.bouclierDuBinome, weapon.type, cat)
     + (defenseMode === 'parade' ? parryDRAdjust(parryWeapon, weapon, cat) + craftTestDRAdjust(parryWeapon, defBd.success, cat) : 0)
@@ -1615,6 +1624,7 @@ function passiveOutcome(
   withhold = false,
 ): AttackResult {
   const cat = catalogueDu(derivation);
+  if (kind === 'melee') [atk, atkBd] = sansEchecDeLArme(weapon, atk, atkBd, cat);
   const dr = attackTestDR(attacker, defender, weapon, atkBd, kind, cat);
   // LDB 13 l.125 ; LDB 15 l.63 ; arbitrage A6 du 2026-10-13 (#1765, commentaire 6142721431).
   if (!atkBd.success) return {
@@ -2159,6 +2169,23 @@ export function coupApplique(res: AttackResult): EntreeDuCoup {
   });
 }
 
+/** Les Dégâts que les objets portés de `c` ajoutent au coup de `w` : les PA de sa Localisation la mieux protégée, une fois
+ *  par op (`weaponDamageMod.plusPA`). DPG 34 l.125 */
+function degatsDesPAPortes(c: Combatant, w: Weapon, cat: Catalogue): number {
+  const n = passifsDesObjetsPortes(c, cat).flatMap((p) => p.ops)
+    .filter((op) => op.op === 'weaponDamageMod' && op.plusPA === w.type && (!op.chargeGated || !!c.chargedThisTurn)).length;
+  return n && n * Math.max(...LOCALISATIONS_DE_COUP.map((l) => effectiveArmourAt(c, l, cat)));
+}
+
+/** Le jet `jet` de Corps à corps fait avec l'arme `w` et sa ligne `ligne` : raté, il compte comme réussi à 0 DR quand elle
+ *  le veut (`compteLEchecReussi`). DPG 34 l.109 */
+function sansEchecDeLArme<L extends RollBreakdown>(w: Weapon | undefined, jet: TestResult, ligne: L, cat: Catalogue): [TestResult, L] {
+  if (ligne.success || !compteLEchecReussi(w, cat)) return [jet, ligne];
+  const { drComptes: _dr, ...reste } = ligne;
+  const reussi = reussiteForcee(ligne.roll, cibleBrute(ligne), 0, jet.base, undefined, cat);
+  return [reussi, { ...reste, ...cibleMesuree(reussi), success: reussi.success, sl: reussi.sl } as L];
+}
+
 function applyHit(
   attacker: Combatant,
   defender: Combatant,
@@ -2221,6 +2248,7 @@ function applyHit(
   const { dmgDR, bonus: dmgBonus } = qualityDamageStep(weapon, { effDR: dr, units, charged: !!attacker.chargedThisTurn, coup: { attaquant: attacker, cible: defender } }, noSize || retenue === 'crb' ? [] : sizeGrantedQualities(dmgSize, defender.size, cat), cat);
   let damage = weaponDmg + Math.max(0, dmgDR) + dmgBonus;
   damage += talentDamageBonus(attacker, weapon, circonstancesDe(attacker, atkBd.soldeDAvantage), cat);
+  damage += degatsDesPAPortes(attacker, weapon, cat);
   // LDB 85 l.361 ; ordre vis-à-vis de l'encaisse : séquence LDB 13 l.149-163 (étape 3 Dégâts, étape 4 encaisse).
   if (!noSize) damage *= sizeDamageMultiplier(dmgSize, defender.size, cat);
   // LDB 63 l.86, l.90 ; LDB 63 l.78 ; CRB 021 l.676 ; #1595 c.6225326419 R2.

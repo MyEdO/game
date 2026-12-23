@@ -403,7 +403,7 @@
     "type": "raw.manifest",
     "label": "Compétences et Talents du graveur de runes",
     "ticket": "#7464",
-    "bloque": "Le Test de Force Mentale que `defi-a-la-magie` inverse pour dissiper (l.145) ne se joue pas (A10). Sans mécanique : les trois Doom Runes de la première prise de `magie-des-runes-maitresses` (l.155), `rancune-ancestrale` (l.45-49 : la rancune de sang vit au chantier des Rancunes, #7490, socle PR #7613), `inlassable` (l.187, États Exténué ignorés par Niveau). La réserve aux nains (l.5) ne ferme pas la spécialisation Savoir (Runes)."
+    "bloque": "Sans mécanique : les trois Doom Runes de la première prise de `magie-des-runes-maitresses` (l.155), `rancune-ancestrale` (l.45-49 : la rancune de sang vit au chantier des Rancunes, #7490, socle PR #7613). La réserve aux nains (l.5) ne ferme pas la spécialisation Savoir (Runes)."
   },
   {
     "id": "4e/runes-naines#carriere-de-maitre-des-runes-runesmith",
@@ -423,35 +423,28 @@
     "type": "raw.manifest",
     "label": "Runes d'armes (Weapon Runes)",
     "ticket": "#7464",
-    "bloque": "Sans effet dans `qualities.json` : `rune-maitresse-de-celerite` (Rapide à -30, A13), `rune-maitresse-de-snorri-spangelhelm` (0 DR au Test raté, A13), `rune-maitresse-de-bris` et `rune-maitresse-de-vol` (A14). En partie : l’arme de `rune-de-fureur` ne compte pas pour deux (A14), `rune-de-feu` n’éclaire ni ne tire (A14), `rune-maitresse-d-alaric-le-fou` laisse le Bonus d’Endurance (A14)."
-  },
-  {
-    "id": "4e/runes-naines#runes-d-armures-armour-runes",
-    "type": "raw.manifest",
-    "label": "Runes d'armures (Armour Runes)",
-    "ticket": "#7464",
-    "bloque": "Sans effet : `rune-de-force`, `rune-de-resistance`, `rune-de-rempart` et `rune-maitresse-d-acier` (A13). En partie : `rune-maitresse-de-gromril` n’ôte que Points faibles, la pièce s’endommage et ses PA se percent (A13)."
+    "bloque": "Sans effet dans `qualities.json` : `rune-maitresse-de-bris` et `rune-maitresse-de-vol` (A14). En partie : l’arme de `rune-de-fureur` ne compte pas pour deux (A14), `rune-de-feu` n’éclaire ni ne tire (A14), `rune-maitresse-d-alaric-le-fou` laisse le Bonus d’Endurance (A14)."
   },
   {
     "id": "4e/runes-naines#talismans-runiques-runic-talismans",
     "type": "raw.manifest",
     "label": "Talismans runiques (Runic Talismans)",
     "ticket": "#7464",
-    "bloque": "Sans effet dans `qualities.json` : `rune-de-verite` (A16), `rune-de-vision-lointaine` et `rune-maitresse-de-passage` (A17), `rune-de-la-fournaise` (Dégâts du feu et En flammes, A13), `rune-maitresse-d-industrie` (A15). En partie : `rune-de-clairvoyance` ne perce pas le brouillard (A15) ; la Chance de `rune-de-chance` ne se gagne ni ne se perd au port (A15) ; `rune-de-garde` ne gêne pas l’incantation (A14)."
+    "bloque": "Sans effet dans `qualities.json` : `rune-de-verite` (A16), `rune-de-vision-lointaine` et `rune-maitresse-de-passage` (A17), `rune-maitresse-d-industrie` (A15). En partie : `rune-de-clairvoyance` ne perce pas le brouillard (A15) ; la Chance de `rune-de-chance` ne se gagne ni ne se perd au port (A15) ; `rune-de-garde` ne gêne pas l’incantation (A14)."
   },
   {
     "id": "4e/runes-naines#runes-de-protection-protection-runes",
     "type": "raw.manifest",
     "label": "Runes de protection (Protection Runes)",
     "ticket": "#7464",
-    "bloque": "Sans effet dans `qualities.json` : `rune-de-purification` (toxines, A15), `rune-d-alarme`, `rune-de-decouverte` et `rune-de-detection-des-ennemis` (veille, A11), `rune-de-verrouillage` (A16), `rune-de-chatiment` et `rune-de-lenteur` (A17). En partie : `rune-de-tuevermine` frappe au début du Tour, pas à l’entrée dans sa zone (A11)."
+    "bloque": "Sans effet dans `qualities.json` : `rune-de-purification` (toxines, A15), `rune-de-decouverte` (aucun objet ne déclare le métal ni la gemme qu’elle cherche, et le graveur les choisit : lot gravure), `rune-de-verrouillage` (A16), `rune-de-chatiment` et `rune-de-lenteur` (A17). En partie : `rune-d-alarme` sonne toujours, sans la phrase enregistrée de deux runes ni le message télépathique de trois, que le graveur choisit (lot gravure)."
   },
   {
     "id": "4e/runes-naines#runes-d-ingenierie-engineering-runes",
     "type": "raw.manifest",
     "label": "Runes d'ingénierie (Engineering Runes)",
     "ticket": "#7464",
-    "bloque": "Sans effet dans `qualities.json` : `rune-de-l-inebranlable`, `rune-du-vaillant` et `rune-maitresse-de-defense` (équipage, A12), `rune-de-rechargement` et `rune-maitresse-d-immolation` (A14), `rune-maitresse-de-dissimulation` (A17). En partie : la charge par aventure d’une pièce servie (`rune-de-forge`, `rune-maitresse-d-embrochement`) attend l’engin possédé, un poste d’auteur ne nommant que l’engin du catalogue (C2)."
+    "bloque": "Sans effet dans `qualities.json` : `rune-de-rechargement` et `rune-maitresse-d-immolation` (A14), `rune-maitresse-de-dissimulation` (A17). En partie : la charge par aventure d’une pièce servie (`rune-de-forge`, `rune-maitresse-d-embrochement`) attend l’engin possédé, un poste d’auteur ne nommant que l’engin du catalogue (C2)."
   },
   {
     "id": "4e/runes-naines#enclume-du-destin-et-ses-trois-runes-anvil-of-doom",

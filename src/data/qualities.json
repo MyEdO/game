@@ -8004,7 +8004,14 @@
     "rune": {
       "dr": 22,
       "majeure": true
-    }
+    },
+    "passive": [
+      {
+        "op": "weaponRollMod",
+        "phase": "testRate",
+        "reussiteANul": true
+      }
+    ]
   },
   {
     "id": "rune-maitresse-de-celerite",
@@ -8040,7 +8047,19 @@
     "rune": {
       "dr": 20,
       "majeure": true
-    }
+    },
+    "confere": [
+      {
+        "id": "rapide"
+      }
+    ],
+    "passive": [
+      {
+        "op": "weaponRollMod",
+        "phase": "paradeAdverse",
+        "flatMod": -30
+      }
+    ]
   },
   {
     "id": "rune-de-force",
@@ -8076,7 +8095,14 @@
     ],
     "rune": {
       "dr": 14
-    }
+    },
+    "passive": [
+      {
+        "op": "weaponDamageMod",
+        "plusPA": "melee",
+        "chargeGated": true
+      }
+    ]
   },
   {
     "id": "rune-de-robustesse",
@@ -8198,7 +8224,14 @@
     ],
     "rune": {
       "dr": 12
-    }
+    },
+    "passive": [
+      {
+        "op": "testMod",
+        "amount": 10,
+        "contexte": "oppositionDeMelee"
+      }
+    ]
   },
   {
     "id": "rune-de-rempart",
@@ -8234,7 +8267,16 @@
     ],
     "rune": {
       "dr": 12
-    }
+    },
+    "passive": [
+      {
+        "op": "mitigateIncoming",
+        "mode": "degats",
+        "amount": 2,
+        "coupNulSansBlessure": true,
+        "contre": "distanceOuSort"
+      }
+    ]
   },
   {
     "id": "rune-maitresse-d-inflexibilite",
@@ -8317,7 +8359,9 @@
       "objetMagique": true,
       "beats": [
         "points-faibles"
-      ]
+      ],
+      "unbreakable": true,
+      "paIrreductibles": true
     },
     "artefacts": [
       "rune-d-armure"
@@ -8361,7 +8405,14 @@
     "rune": {
       "dr": 20,
       "majeure": true
-    }
+    },
+    "passive": [
+      {
+        "op": "mitigateIncoming",
+        "mode": "plafond",
+        "blessures": 10
+      }
+    ]
   },
   {
     "id": "rune-de-pierre",
@@ -8572,7 +8623,29 @@
     ],
     "rune": {
       "dr": 10
-    }
+    },
+    "passive": [
+      {
+        "op": "premierEvite",
+        "quoi": "etat",
+        "etat": {
+          "id": "en-flammes"
+        },
+        "periode": "toujours"
+      },
+      {
+        "op": "weatherWard",
+        "volet": "chaleur"
+      },
+      {
+        "op": "mitigateIncoming",
+        "mode": "degats",
+        "amount": 4,
+        "typeDeDegats": {
+          "id": "feu"
+        }
+      }
+    ]
   },
   {
     "id": "rune-de-chance",
@@ -9166,7 +9239,21 @@
     ],
     "rune": {
       "dr": 8
-    }
+    },
+    "passive": [
+      {
+        "op": "aura",
+        "rayonRunique": 1,
+        "affects": "ennemis",
+        "passive": [
+          {
+            "op": "sentinelle",
+            "tailleMin": "petite",
+            "bruyante": true
+          }
+        ]
+      }
+    ]
   },
   {
     "id": "rune-de-bataille",
@@ -9377,7 +9464,24 @@
     ],
     "rune": {
       "dr": 8
-    }
+    },
+    "passive": [
+      {
+        "op": "aura",
+        "rayonRunique": 1,
+        "affects": "ennemis",
+        "onlyGroups": [
+          "$arg"
+        ],
+        "passive": [
+          {
+            "op": "sentinelle",
+            "tailleMin": "minuscule"
+          }
+        ]
+      }
+    ],
+    "specsSource": "groupesDAppartenance"
   },
   {
     "id": "rune-de-verrouillage",
@@ -9643,6 +9747,25 @@
             "effects": [
               {
                 "trigger": "onTurnStart",
+                "on": "soi",
+                "flow": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "target",
+                    "ops": [
+                      {
+                        "op": "wounds",
+                        "amount": 2,
+                        "ignoreTB": true,
+                        "ignoreAP": true
+                      }
+                    ]
+                  }
+                }
+              },
+              {
+                "trigger": "onEntreeDansLAura",
                 "on": "soi",
                 "flow": {
                   "kind": "effet",
@@ -10281,7 +10404,41 @@
     ],
     "rune": {
       "dr": 14
-    }
+    },
+    "passive": [
+      {
+        "op": "aura",
+        "affects": "servants",
+        "onlyGroups": [
+          "nain"
+        ],
+        "passive": [
+          {
+            "op": "effetsDeclenches",
+            "effects": [
+              {
+                "trigger": "onCombatStart",
+                "on": "soi",
+                "flow": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "target",
+                    "ops": [
+                      {
+                        "op": "gainAdvantage",
+                        "amount": 1,
+                        "tantQuAuPoste": true
+                      }
+                    ]
+                  }
+                }
+              }
+            ]
+          }
+        ]
+      }
+    ]
   },
   {
     "id": "rune-du-vaillant",
@@ -10317,7 +10474,23 @@
     ],
     "rune": {
       "dr": 10
-    }
+    },
+    "passive": [
+      {
+        "op": "aura",
+        "affects": "servants",
+        "onlyGroups": [
+          "nain"
+        ],
+        "passive": [
+          {
+            "op": "charMod",
+            "characteristic": "force-mentale",
+            "mod": 10
+          }
+        ]
+      }
+    ]
   },
   {
     "id": "rune-maitresse-de-defense",
@@ -10353,7 +10526,21 @@
     "rune": {
       "dr": 20,
       "majeure": true
-    }
+    },
+    "passive": [
+      {
+        "op": "aura",
+        "affects": "servants",
+        "passive": [
+          {
+            "op": "incomingAttackMod",
+            "mode": "distance",
+            "amount": -30,
+            "rangee": "couvert"
+          }
+        ]
+      }
+    ]
   },
   {
     "id": "rune-maitresse-de-dissimulation",

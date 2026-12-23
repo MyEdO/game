@@ -604,10 +604,18 @@ const attenuationSubieSchema = z.discriminatedUnion('mode', [
   }), { ...metaDeLAttenuation, unlessKeyword: { label: 'sauf mot-clé' } })),
   variante('Dégâts en moins', nommerChamps(z.strictObject({
     ...champsDeLAttenuation, mode: z.literal('degats'), amount: z.int().min(1), coupNulSansBlessure: z.literal(true).optional(),
-  }), { ...metaDeLAttenuation, amount: { label: 'Dégâts en moins' }, coupNulSansBlessure: { label: 'un coup à 0 Dégât ne blesse pas' } })),
+    /** DPG 34 l.149 */
+    contre: enumNomme({ distanceOuSort: 'à distance ou par un Sort' }).optional(),
+    /** DPG 34 l.201 */
+    typeDeDegats: ref('damageType').optional(),
+  }), { ...metaDeLAttenuation, amount: { label: 'Dégâts en moins' }, coupNulSansBlessure: { label: 'un coup à 0 Dégât ne blesse pas' }, contre: { label: 'contre ce qui blesse', hint: 'Absent : toute attaque' }, typeDeDegats: { label: 'Type de Dégâts', hint: 'Absent : tout Type' } })),
   variante('Blessures en moins', nommerChamps(z.strictObject({
     ...champsDeLAttenuation, mode: z.literal('blessures'), dice: diceSpecSchema,
   }), { ...metaDeLAttenuation, dice: { label: 'Blessures en moins' } })),
+  /** DPG 34 l.173 */
+  variante('Blessures plafonnées', nommerChamps(z.strictObject({
+    ...champsDeLAttenuation, mode: z.literal('plafond'), blessures: z.int().min(1),
+  }), { ...metaDeLAttenuation, blessures: { label: 'Blessures au plus, à chaque fois' } })),
   variante('Blessures divisées', nommerChamps(z.strictObject({
     ...champsDeLAttenuation, mode: z.literal('diviser'), par: z.int().min(2), groupe: ref(ouReserve(idDe('groupe', CIBLE_D_APPARTENANCE, { nue: true }), ARG_TEMPLATE)),
   }), { ...metaDeLAttenuation, par: { label: 'Blessures divisées par' }, groupe: { label: 'infligées par' } })),
@@ -893,7 +901,8 @@ const DECLARATIONS_D_OPS = {
   /** La première des `familles` que la coque porte, tirée parmi ses postes. MDG 13 l.765 */
   removeShipPoste: nommerChamps(z.strictObject({ op: z.literal('removeShipPoste'), familles: famillesDEnginSchema }), { op: { label: "opération" }, familles: FAMILLES_DENGIN }),
   suppressPsych: nommerChamps(z.strictObject({ op: z.literal('suppressPsych') }), { op: { label: "opération" } }),
-  weatherWard: nommerChamps(z.strictObject({ op: z.literal('weatherWard') }), { op: { label: "opération" } }),
+  /** DPG 34 l.201 */
+  weatherWard: nommerChamps(z.strictObject({ op: z.literal('weatherWard'), volet: genreDExpositionSchema.optional() }), { op: { label: "opération" }, volet: { label: 'exposition', hint: 'Absente : au froid comme à la chaleur' } }),
   deathWard: nommerChamps(z.strictObject({ op: z.literal('deathWard') }), { op: { label: "opération" } }),
 
   attackKeyword: nommerChamps(z.strictObject({
@@ -918,7 +927,11 @@ const DECLARATIONS_D_OPS = {
     /** ADE II 04 l.226 */
     etats: refs('etat', { min: 1 }).optional(),
     enCombat: z.literal(true).optional(),
-  }), { op: { label: "opération" }, count: { label: "nombre d’États" }, etats: { label: 'États ignorés', texte: { regime: 'technique' } }, enCombat: { label: 'pendant un combat seulement' } }),
+    /** DPG 21 l.187 */
+    pions: z.int().min(1).optional(),
+    pionsEnPlus: z.int().min(1).optional(),
+  }).refine((o) => o.pions === undefined || !!o.etats, { message: '`pions` compte ceux des `etats` nommés', path: ['pions'] })
+    .refine((o) => o.pionsEnPlus === undefined || o.pions !== undefined, { message: '`pionsEnPlus` s’ajoute à `pions`', path: ['pionsEnPlus'] }), { op: { label: "opération" }, pions: { label: 'pions ignorés', hint: 'Par Niveau du Talent ; absent : tous' }, pionsEnPlus: { label: 'pions ignorés en plus', hint: 'Une seule fois, quel que soit le Niveau' }, count: { label: "nombre d’États" }, etats: { label: 'États ignorés', texte: { regime: 'technique' } }, enCombat: { label: 'pendant un combat seulement' } }),
   senseLoss: nommerChamps(z.strictObject({
     op: z.literal('senseLoss'),
     sense: enumNomme(sensPairs),
@@ -979,13 +992,16 @@ const DECLARATIONS_D_OPS = {
   /** L'objet se brise à la place de la pièce d'armure portée qui allait être endommagée. ADE II 04 l.480 */
   briseALaPlaceDeLArmure: nommerChamps(z.strictObject({ op: z.literal('briseALaPlaceDeLArmure') }), { op: { label: "opération" } }),
   /** L'objet veille : un Test de sa Compétence `skill`, à `valeur`, contre qui se faufile, et l'alerte qu'il donne empêche
-   *  la Surprise de son camp ; il ne voit que les créatures vivantes de Taille `tailleMin` ou plus. ADE II 04 l.500 */
+   *  la Surprise de son camp ; il ne voit que les créatures vivantes de Taille `tailleMin` ou plus. Sans Test, projetée par une
+   *  aura, elle signale quiconque y entre. ADE II 04 l.500 ; DPG 34 l.271, l.295 */
   sentinelle: nommerChamps(z.strictObject({
     op: z.literal('sentinelle'),
-    skill: ref('skill'),
-    valeur: z.number().int().min(1),
+    skill: ref('skill').optional(),
+    valeur: z.number().int().min(1).optional(),
     tailleMin: sizeCategorySchema,
-  }), { op: { label: "opération" }, skill: { label: "Compétence de veille" }, valeur: { label: "valeur" }, tailleMin: { label: "Taille vue, au moins" } }),
+    bruyante: z.literal(true).optional(),
+  }).refine((o) => (o.skill === undefined) === (o.valeur === undefined), { message: '`skill` et `valeur` font ensemble le Test de veille', path: ['valeur'] })
+    .refine((o) => !o.bruyante || !o.skill, { message: '`bruyante` : la veille sans Test, elle seule', path: ['bruyante'] }), { op: { label: "opération" }, bruyante: { label: 'à grand bruit' }, skill: { label: "Compétence de veille", hint: 'Absente : aucun Test' }, valeur: { label: "valeur" }, tailleMin: { label: "Taille vue, au moins" } }),
   /** L'occupant de l'objet tente de prendre la main : un Test de sa Compétence `skill`, à `valeur` ; réussi, il l'a pendant `heures`,
    *  pour `sorts` Sorts au plus (`ItemInstance.emprise`, `noyau/combat/occupant.ts`). ADE II 04 l.179 */
   empriseDeLOccupant: nommerChamps(z.strictObject({
@@ -1051,6 +1067,8 @@ const DECLARATIONS_D_OPS = {
     op: z.literal('weaponDamageMod'),
     mode: enumNomme({ maxUnits: 'maximum avec le dé des unités' }).optional(),
     plusUnits: z.boolean().optional(),
+    /** DPG 34 l.125 */
+    plusPA: genreDArmeSchema.optional(),
     negateAtouts: z.boolean().optional(),
     chargeGated: z.boolean().optional(),
     /** CRB 086 l.304 ; LDB 62 l.327 */
@@ -1067,6 +1085,7 @@ const DECLARATIONS_D_OPS = {
     op: { label: "opération" },
     mode: { label: "mode" },
     plusUnits: { label: "ajouter le dé des unités" },
+    plusPA: { label: 'ajouter les PA du porteur', hint: 'Ceux de sa Localisation la mieux protégée, à ses attaques de ce type' },
     negateAtouts: { label: "annuler les Atouts de Dégâts" },
     chargeGated: { label: "exiger une Charge" },
     armureDoublee: { label: "PA doublés contre l’arme" },
@@ -1094,6 +1113,8 @@ const DECLARATIONS_D_OPS = {
     }),
     /** DPG 34 l.103 ; LSS 10 l.55 */
     inversion: z.literal(true).optional(),
+    /** DPG 34 l.109 */
+    reussiteANul: z.literal(true).optional(),
     drMod: z.number().optional(),
     flatMod: z.number().optional(),
     /** ADE II 04 l.168 */
@@ -1110,8 +1131,9 @@ const DECLARATIONS_D_OPS = {
     .refine((o) => o.phase !== 'toutTest' || o.flatMod === undefined, { message: 'la phase `toutTest` se compte en DR', path: ['flatMod'] })
     .refine((o) => o.envers === undefined || ((o.phase === 'attaque' || o.phase === 'critique') && o.drMod === undefined), { message: '`envers` borne le jet des seules phases `attaque` et `critique`', path: ['envers'] })
     .refine((o) => !o.inversion || (['attaque', 'paradeDuDefenseur', 'critique'].includes(o.phase) && o.drMod === undefined && o.flatMod === undefined), { message: '`inversion` vaut seule, sur le jet d’attaque, de parade ou de Blessure critique', path: ['inversion'] })
+    .refine((o) => !o.reussiteANul || (o.phase === 'testRate' && o.drMod === undefined && o.flatMod === undefined), { message: '`reussiteANul` vaut seul, à la phase `testRate`', path: ['reussiteANul'] })
     .refine((o) => o.phase !== 'critique' || o.inversion, { message: 'la phase `critique` ne connaît que l’`inversion`', path: ['phase'] }),
-  { op: { label: "opération" }, phase: { label: "phase" }, inversion: { label: "chiffres du jet inversés" }, drMod: { label: "modificateur de DR" }, flatMod: { label: "modificateur au jet" }, presence: { label: "personnes présentes", hint: "Lues quand le porteur fait le Test" }, envers: { label: "cible visée", hint: "Vide : toute cible" } }),
+  { op: { label: "opération" }, phase: { label: "phase" }, inversion: { label: "chiffres du jet inversés" }, reussiteANul: { label: 'réussite à 0 DR', hint: 'Le Test de Corps à corps raté avec l’arme compte comme réussi' }, drMod: { label: "modificateur de DR" }, flatMod: { label: "modificateur au jet" }, presence: { label: "personnes présentes", hint: "Lues quand le porteur fait le Test" }, envers: { label: "cible visée", hint: "Vide : toute cible" } }),
 
   narrative: proseNommee(nommerChamps(z.strictObject({ op: z.literal('narrative'), nombre: formulaSchema.optional() }), { op: { label: 'opération'  }, nombre: { label: 'nombre tiré', texte: { regime: 'technique', usage: 'formule mécanique résolue par la grammaire' } } }), 'narrative.text'),
   banish: nommerChamps(z.strictObject({ op: z.literal('banish'), narration: banishNarrationSchema.optional(), onlyGroups: refs('groupe', { sousListe: CIBLE_D_APPARTENANCE }).optional() }), { op: { label: "opération"  }, narration: { label: "narration"  }, onlyGroups: { label: "groupes autorisés" , texte: { regime: "technique"} } }),
@@ -1861,7 +1883,7 @@ const DECLARATIONS_D_OPS = {
     },
   }),
   healCaster: nommerChamps(z.strictObject({ op: z.literal('healCaster'), amount: formulaSchema }), { op: { label: "opération"  }, amount: { label: "quantité" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} } }),
-  gainAdvantage: nommerChamps(z.strictObject({ op: z.literal('gainAdvantage'), amount: formulaSchema }), { op: { label: "opération"  }, amount: { label: "quantité" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} } }),
+  gainAdvantage: nommerChamps(z.strictObject({ op: z.literal('gainAdvantage'), amount: formulaSchema, /** DPG 34 l.407 */ tantQuAuPoste: z.literal(true).optional() }), { op: { label: "opération"  }, tantQuAuPoste: { label: 'perdu en quittant la pièce', hint: 'Ou en devenant Engagé' }, amount: { label: "quantité" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} } }),
   topUpAdvantage: nommerChamps(z.strictObject({ op: z.literal('topUpAdvantage'), amount: formuleOuIndice, feedOpposingPool: z.boolean().optional() }), { op: { label: "opération"  }, amount: { label: "quantité" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} }, feedOpposingPool: { label: "réserve adverse" } }),
   spendAdvantage: nommerChamps(z.strictObject({ op: z.literal('spendAdvantage'), amount: z.number().optional() }), { op: { label: "opération"  }, amount: { label: "quantité" } }),
   kill: nommerChamps(z.strictObject({ op: z.literal('kill') }), { op: { label: "opération"  } }),
@@ -2494,16 +2516,18 @@ const declarationsDOpsRecursives = <O, V, P, F, D, FS>(liens: LiensChampsDOps<O,
    *  LRCC 23 l.411 ; DPG 21 l.91 ; DPG 34 l.265, l.355 */
   aura: declarerPayload({
     op: z.literal('aura'), ...champsDAura(liens.passifs()), rangeChar: charKeySchema.optional(),
+    /** DPG 34 l.407, l.413, l.419 */
+    affects: enumNomme({ ennemis: 'les ennemis', allies: 'les alliés', tous: 'tous', servants: 'les servants de la pièce' }).optional(),
     rayonRunique: reserve(z.number().int().positive().optional()),
-    onlyGroups: refs('groupe', { sousListe: CIBLE_D_APPARTENANCE }).optional(),
+    onlyGroups: listeSansCle(z.array(ouReserve(idDe('groupe', CIBLE_D_APPARTENANCE), ARG_TEMPLATE))).optional(),
     porteurCompris: z.literal(true).optional(),
     siEngage: z.literal(true).optional(),
   }, {
     op: { label: 'opération' }, ...metaDAura, rayonRunique: { label: 'fois le rayon du genre runique' },
     onlyGroups: { label: 'groupes affectés', texte: { regime: 'technique' } }, porteurCompris: { label: 'porteur compris' }, siEngage: { label: 'si le porteur est Engagé' },
   }, z.superRefine((o: Record<string, unknown>, ctx) => {
-    if ((o.rangeChar === undefined) === (o.rayonRunique === undefined))
-      ctx.addIssue({ code: 'custom', path: ['rangeChar'], message: 'Une aura a une seule portée : une Caractéristique, ou le rayon du genre runique de sa Qualité.' });
+    if ([o.rangeChar !== undefined, o.rayonRunique !== undefined, o.affects === 'servants'].filter(Boolean).length !== 1)
+      ctx.addIssue({ code: 'custom', path: ['rangeChar'], message: 'Une aura a une seule portée : une Caractéristique, le rayon du genre runique de sa Qualité, ou les servants de sa pièce.' });
   })),
   /** `tirageDeDivinite` — op du MONDE : un dieu tiré UNE fois parmi `dieux` (dé demandé à la porte, `DES_DUNE_OP_DU_MONDE`,
    *  `engine/faitsDOp.ts`), puis `ops` jouées sur chaque héros visé voué à ce dieu (`priestCult`). CRB 046 l.9 */
@@ -3906,6 +3930,8 @@ export const effectTriggerSchema = enumNomme({
   onRoundEnd: 'À la fin du Round',
   onTurnStart: 'Au début de son tour',
   onTurnEnd: 'À la fin de son tour',
+  /** Le PORTEUR entre, de lui-même ou parce qu'elle avance, dans l'aura qui projette l'effet (`franchirLesAuras`). DPG 34 l.331 */
+  onEntreeDansLAura: 'En entrant dans l’aura',
   onHorloge: 'À intervalle régulier',
   onWake: 'Au réveil',
   /** Le PORTEUR, endormi d'un Inconscient à durée, vient d'être réveillé par une attaque (`wake-sleeper`). MSRC 04 l.258 */

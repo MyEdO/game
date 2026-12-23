@@ -288,6 +288,18 @@ describe('humanizeOp — la rédaction d’une op posée, que le journal et la p
     expect(dit({ op: 'multiplieLesBlessures', facteur: 2, plus: 4 })).toBe('inflige 2 fois les Blessures, plus 4');
     expect(dit({ op: 'avantageCompte', amount: 2, envers: { id: 'demon' } })).toBe('compte 2 Avantage de plus face à une créature Instable, contre une cible du Groupe Démon');
     expect(dit({ op: 'mitigateIncoming', mode: 'degats', amount: 4, coupNulSansBlessure: true })).toBe('réduit de 4 les Dégâts de toute attaque subie ; un coup à 0 Dégât ne blesse pas');
+    expect(dit({ op: 'mitigateIncoming', mode: 'degats', amount: 2, coupNulSansBlessure: true, contre: 'distanceOuSort' })).toBe('réduit de 2 les Dégâts des attaques à distance et des Sorts subis ; un coup à 0 Dégât ne blesse pas');
+    expect(dit({ op: 'mitigateIncoming', mode: 'degats', amount: 4, typeDeDegats: { id: 'feu' } })).toBe('réduit de 4 les Dégâts subis de ce Type : feu');
+    expect(dit({ op: 'mitigateIncoming', mode: 'plafond', blessures: 10 })).toBe('ne perd jamais plus de 10 Blessures à la fois');
+    expect(dit({ op: 'premierEvite', quoi: 'etat', etat: { id: 'en-flammes' }, periode: 'toujours' })).toBe('ne gagne jamais : en-flammes');
+    expect(dit({ op: 'weatherWard', volet: 'chaleur' })).toBe('est immunisé à la chaleur');
+    expect(dit({ op: 'weaponRollMod', phase: 'testRate', reussiteANul: true })).toBe('un Test de Corps à corps raté avec l’arme compte comme réussi à 0 DR');
+    expect(dit({ op: 'weaponRollMod', phase: 'paradeAdverse', flatMod: -30 })).toBe('−30 aux parades contre l’arme');
+    expect(dit({ op: 'weaponDamageMod', plusPA: 'melee', chargeGated: true })).toBe('en Charge, ajoute à ses Dégâts (Corps à corps) les PA de sa Localisation la mieux protégée');
+    expect(dit({ op: 'ignoreStatePenalties', etats: ['extenue'], pions: 1, pionsEnPlus: 1 })).toBe('ignore par Niveau 1 pion(s), et 1 de plus : extenue');
+    expect(dit({ op: 'aura', affects: 'servants', onlyGroups: ['nain'], passive: [{ op: 'testMod', amount: 10 }] })).toBe('donne à qui sert la pièce (Nain) : gagne +10 aux Tests');
+    expect(dit({ op: 'aura', rayonRunique: 1, affects: 'ennemis', onlyGroups: ['$arg'], passive: [{ op: 'sentinelle', tailleMin: 'minuscule' }] }))
+      .toBe('projette une aura de rayon égal à celui de sa rune sur les ennemis (le type gravé) : est signalé dès la Taille Minuscule, sans surprise possible');
     expect(dit({ op: 'effetDurable', effet: 'accuse-de-sorcellerie' })).toBe('est sous l’effet durable « Accusé de sorcellerie », jusqu’à ce qu’il soit levé');
     expect(dit({ op: 'freeReroll', competences: ['calme', 'athletisme'], pourLaProchaineAventure: 'pendant' })).toBe('peut relancer un Test (Calme, Athlétisme) pour la prochaine aventure');
     expect(dit({ op: 'freeReroll', surEchecSeulement: true })).toBe('peut relancer son prochain Test raté');

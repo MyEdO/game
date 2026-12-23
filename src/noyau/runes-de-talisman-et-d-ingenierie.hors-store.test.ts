@@ -1,28 +1,34 @@
 /** Les runes naines de talisman et d'ingénierie, celles des objets nommés (LSS) et de Ghal-Maraz, sur la donnée du
  *  catalogue ; les auras, `runes-naines-auras.hors-store.test.ts`. DPG 34 l.175-437 ; LSS 05 l.49 ; EER 084 l.449-453 ; MyEdO/game#7464 */
 import { describe, expect, it } from 'vitest';
+import { catalogueAvec } from '../data/catalogueAvec.testkit';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
-import { bonus } from '../engine/characteristics';
+import { bonus, effectiveChar } from '../engine/characteristics';
 import { resolveMelee, resolveRanged, type AttackResult } from '../engine/combat';
 import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { deDeLaPartie, deFixe, desEnSuite } from '../engine/dice.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
+import { elanDe } from '../engine/elan';
+import { setEngaged } from '../engine/engagement';
 import { groupsFor } from '../engine/groups';
 import { hydratePoste, itemFromTrappingById, recomputeLoadout } from '../engine/items';
 import { fearSourceFor } from '../engine/psychology';
+import { ligneDeRegle } from '../engine/reglesChiffrees';
 import { hasQuality } from '../engine/qualities/dispatch';
 import { traitSeesInDark } from '../engine/traits/dispatch';
 import { fortuneMax } from '../engine/talentEffects';
-import type { Combatant, HitLocation, ItemInstance, Weapon } from '../engine/types';
+import { montantDe, type Combatant, type HitLocation, type ItemInstance, type LigneDeModificateur, type Weapon } from '../engine/types';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { battleRng, poserBattleRng } from './battleRng';
+import { emitCombatEvent } from './combatEvents';
 import { draineEtapes } from './cascade.testkit';
 import { fireWakeTriggers } from './clockHooks';
 import { applyAttackResult, firedWeapon } from './combatFlow';
 import type { BattleState } from './etat';
 import { drDuPorteur } from './ligneDeJet';
 import { emptyScene } from './monde/scene';
+import { leaveChef } from './monde/shipPostes';
 
 const cat = catalogueDuProcessus();
 /** L'objet `id` du catalogue, gravé de `n` exemplaires de `rune` ; hors service sans `porte`. */
@@ -41,8 +47,8 @@ const heros = (items: ItemInstance[], reste: Partial<Combatant> = {}): Combatant
 };
 const ennemi = (reste: Partial<Combatant> = {}): Combatant => heros([], { id: 'e', kind: 'ennemi', pos: { x: 1, y: 0 }, wounds: blessuresDeBase(60), ...reste });
 
-function auCombat(combatants: Combatant[], de = 50): Banc {
-  const banc = ouvrirLeBanc();
+function auCombat(combatants: Combatant[], de = 50, catalogue = cat): Banc {
+  const banc = ouvrirLeBanc({ catalogue });
   const order = combatants.map((c) => c.id);
   banc.setState({
     mode: 'battle', scene: emptyScene('forge', 20, 4), party: combatants.filter((c) => c.kind === 'heros'), journal: [], pendingCascade: null, suspendedCascades: [],
@@ -139,6 +145,53 @@ describe('runes d’ingénierie : la pièce servie (DPG 34 l.363-389)', () => {
       const { banc } = frapper(c, e, auTir(c, e, piece(c), 12), piece(c));
       return lu(banc, 'e').conditions.find((x) => x.id === 'en-flammes')?.value ?? 0;
     })).toEqual([1, 3]);
+  });
+});
+
+describe.each(['4e', '5e'] as const)('runes d’ingénierie : les servants, cœur %s', (coeur) => {
+  const sous = catalogueAvec({}, { regles: {}, coeur });
+  /** Un chef nain, un servant nain et un servant humain à la baliste gravée de `n` runes ; un nain à côté, un ennemi au loin. */
+  const equipage = (rune: string, n: number): Banc => {
+    const poste = hydratePoste({ engin: { id: 'baliste' }, side: 'tribord', crewIds: ['h', 'nain', 'humain'] }, 'poste', sous);
+    const mannedPoste = { ...poste, item: { ...poste.item, qualities: [...poste.item.qualities, ...Array.from({ length: n }, () => ({ id: rune }))] } };
+    const de = (id: string, x: number, groupe: string, reste: Partial<Combatant> = {}) => heros([], { id, pos: { x, y: 0 }, groups: [groupe], ...reste });
+    const banc = auCombat([de('h', 0, 'nain', { mannedPoste }), de('nain', 1, 'nain', { mannedPoste }), de('humain', 2, 'humain', { mannedPoste }), de('voisin', 1, 'nain'), ennemi({ pos: { x: 9, y: 0 } })], 50, sous);
+    emitCombatEvent('onCombatStart', { get: banc.getState, set: banc.setState, battle: banc.getState().battle!, audience: [...banc.getState().battle!.combatants], sink: () => {}, triggerCtx: { rng: battleRng() } });
+    return banc;
+  };
+  const chacun = <T,>(banc: Banc, lire: (c: Combatant) => T): T[] => ['h', 'nain', 'humain', 'voisin'].map((id) => lire(lu(banc, id)));
+  it('Inébranlable : un Avantage par rune aux nains servants au début du combat (DPG 34 l.407)', () => {
+    const plafond = coeur === '4e' ? 3 : 1; // LDB 14 l.198 ; CRB 037 l.11
+    expect([1, 2, 3].map((n) => chacun(equipage('rune-de-l-inebranlable', n), elanDe))).toEqual([1, 2, 3].map((n) => [Math.min(n, plafond), Math.min(n, plafond), 0, 0]));
+  });
+  it('Inébranlable : ces Avantages, eux seuls, se perdent à quitter la pièce ou à être Engagé (DPG 34 l.407)', () => {
+    const banc = equipage('rune-de-l-inebranlable', 1);
+    const b = banc.getState().battle!;
+    const [h, nain] = [lu(banc, 'h'), lu(banc, 'nain')];
+    setEngaged(nain, lu(banc, 'e'));
+    expect([elanDe(nain), elanDe(h)]).toEqual([0, 1]);
+    leaveChef(h, h.mannedPoste!, b.combatants, sous);
+    expect([elanDe(h), h.elanDePoste]).toEqual([0, undefined]);
+  });
+  it('Vaillant : +10 en Force Mentale par rune aux nains servants (DPG 34 l.413)', () => {
+    const fm = (n: number) => chacun(equipage('rune-du-vaillant', n), (c) => effectiveChar(c, 'force-mentale', sous));
+    const nue = fm(0);
+    expect([1, 2, 3].map((n) => fm(n).map((v, i) => v - nue[i]))).toEqual([[10, 10, 0, 0], [20, 20, 0, 0], [30, 30, 0, 0]]);
+  });
+  it('Défense : -30 au tir sur tout servant, un couvert plus léger compris ; rien en mêlée (DPG 34 l.419)', () => {
+    const archer = heros([grave('arc')], { id: 'e', kind: 'ennemi', pos: { x: 9, y: 0 } });
+    archer.characteristics['capacite-de-tir'] = 70;
+    const couverts = (['moyenne', 'totale', 'couvert-ou-a-terre'] as const).flatMap((rangee) => ligneDeRegle('cible-sous-couverture', rangee, { canal: 'distance' }, sous) ?? []);
+    const cibles = (rune: string, n: number, env: LigneDeModificateur[] = []) => chacun(equipage(rune, n), (c) => resolveRanged(() => undefined, archer, c, archer.weapons[0], desEnSuite([50], { ensuite: 50 }), 6, undefined, env, undefined, 2, false, undefined, undefined, sous).attackerDetail!.target);
+    const DEFENSE = 'rune-maitresse-de-defense';
+    const perte = (env?: LigneDeModificateur[]) => { const nu = cibles(DEFENSE, 0); return cibles(DEFENSE, 1, env).map((v, i) => v - nu[i]); };
+    expect(perte()).toEqual([-30, -30, -30, 0]);
+    // Un DR vaut 10 : au 5e, le couvert en retire un, et la rune le reste. CRB 024 l.60 ; CRB 036 l.159
+    expect(couverts.map((l) => perte([l]))).toEqual(couverts.map((l) => ('dr' in l ? [-20, -20, -20, 0] : [-30, -30, -30, montantDe(l)])));
+    expect(couverts).toHaveLength(coeur === '4e' ? 2 : 1);
+    const epeiste = ennemi();
+    const enMelee = (n: number) => chacun(equipage(DEFENSE, n), (c) => resolveMelee(epeiste, c, epeiste.weapons[0], desEnSuite([50], { ensuite: 50 }), { defense: 'aucune' }, sous).attackerDetail!.target);
+    expect(enMelee(1)).toEqual(enMelee(0));
   });
 });
 

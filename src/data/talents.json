@@ -12447,6 +12447,16 @@
     },
     "races": [
       "nain"
+    ],
+    "passive": [
+      {
+        "op": "ignoreStatePenalties",
+        "etats": [
+          "extenue"
+        ],
+        "pions": 1,
+        "pionsEnPlus": 1
+      }
     ]
   }
 ]

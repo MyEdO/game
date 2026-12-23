@@ -225,11 +225,12 @@ function purgerLHorlogeDuPorteur(get: Get, set: Set, h: Combatant, a: number): {
     h.castPenalties = h.castPenalties!.filter((p) => !contrecoupEchu(a)(p));
   }
   // CRB 037 l.57-59 ; #6164 c.7652158286. La protection peut elle-même expirer dans le lot.
-  if (h.activeEffects?.some(perilDExposition)) {
+  const volet = h.activeEffects?.find(perilDExposition)?.perilDExposition;
+  if (volet) {
     const { scene, party, battle } = get();
     const ici = party.some((p) => p.id === h.id) || inBattleId(battle, h.id);
     const { temps } = meteoDuLieu(get());
-    if (isWeatherWarded(h) || (ici && ((scene && isIndoor(scene)) || (temps && severiteDExposition(temps, cat) === 'clement')))) {
+    if (isWeatherWarded(h, volet, cat) || (ici && ((scene && isIndoor(scene)) || (temps && severiteDExposition(temps, cat) === 'clement')))) {
       abri.push(...mettreALAbri(h, cat));
     }
   }

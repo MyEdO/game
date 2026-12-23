@@ -1085,6 +1085,24 @@ function scaleEtatOp(op: OpPassive, mult: number): OpPassive {
   return { ...op, amount: op.amount * mult };
 }
 
+/** Les passifs `mods` de `c` sans ceux des États que ses `ignoreStatePenalties` nomment : entiers, ou au prorata des pions
+ *  qui restent quand l'op en compte (`pions`, sommés ; `pionsEnPlus`, une fois). ADE II 04 l.226 ; DPG 21 l.187 */
+function sansLesEtatsIgnores(c: Combatant, mods: readonly PassiveMod[]): readonly PassiveMod[] {
+  const ops = mods.flatMap(({ op }) => (op.op === 'ignoreStatePenalties' && op.etats && (!op.enCombat || c.initiative !== undefined) ? [op] : []));
+  if (!ops.length) return mods;
+  const restants = (id: string): number => {
+    const portes = Math.max(1, c.conditions?.find((x) => x.id === id)?.value ?? 1);
+    const visent = ops.filter((op) => op.etats!.some((e) => e === id));
+    if (visent.some((op) => op.pions === undefined)) return 0;
+    const ignores = visent.reduce((n, op) => n + op.pions!, 0) + Math.max(0, ...visent.map((op) => op.pionsEnPlus ?? 0));
+    return Math.max(0, portes - ignores) / portes;
+  };
+  return mods.flatMap((m) => {
+    const part = m.src?.category === 'etats' ? restants(m.src.id) : 1;
+    return part === 1 ? [m] : part === 0 ? [] : [{ ...m, op: scaleEtatOp(m.op, part) }];
+  });
+}
+
 /** Ops PASSIVES des SÉQUELLES seules (`c.traumas`), `kind` résolu (surcharge de fiche > `traumaOpKind`) et
  *  gating `modSurvives` appliqué. Source UNIQUE de la branche trauma de `passiveMods` ET de la source trauma
  *  du collecteur de DR `skillDRBonus` (engine/ops), qui lit les autres sources (traits/auras/effets/objets)
@@ -1205,8 +1223,8 @@ export function passiveMods(c: Combatant, cat: Catalogue = catalogueDuProcessus(
   // `src` (séquelles) ne sont pas suspendables : rien ne les nomme.
   // (#1695) Une fenêtre de Détermination NOMME l'État qu'elle écarte (LDB 17 l.61, « Retirez un État ») :
   // le mod interrogé porte son id quand c'est une op `condition`, et lui seul tombe.
-  const ignores = new Set<string>(out.flatMap(({ op }) => (op.op === 'ignoreStatePenalties' && op.etats && (!op.enCombat || c.initiative !== undefined) ? op.etats : [])));
-  return out.filter((m) => !(m.src?.category === 'etats' && ignores.has(m.src.id)) && !sourceSuspended(c, m.src, m.op.op === 'condition' ? m.op.id.id : undefined));
+  const retenus = sansLesEtatsIgnores(c, out);
+  return retenus.filter((m) => !sourceSuspended(c, m.src, m.op.op === 'condition' ? m.op.id.id : undefined));
 }
 
 /** Ops PASSIVES de type `op` collectées (kind aplati), filtrées par mode de combinaison quand il importe :

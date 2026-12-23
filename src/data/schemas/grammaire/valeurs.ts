@@ -169,6 +169,8 @@ export const contexteDeTestSchema = enumNomme({
   poison: 'pour éliminer un poison',
   contraction: 'pour éviter de contracter une maladie',
   document: 'face à un document présenté',
+  /** DPG 34 l.143 */
+  oppositionDeMelee: 'pour opposer une attaque de Corps à corps',
 } satisfies Record<ContexteDeTest, string>);
 
 /** L'environnement d'une Scène (`Scene.environment`), que lisent les attributs de Domaine et les passifs bornés à un
@@ -1759,7 +1761,7 @@ export const periodeDeDoseSchema = enumNomme({
 });
 
 /** La période d'un « premier » évité (`eviterLePremier`). CRB 021 l.624 ; ADE II 04 l.485 */
-export const periodeDuPremierEviteSchema = enumNomme({ rencontre: 'de la rencontre', jour: 'du jour' });
+export const periodeDuPremierEviteSchema = enumNomme({ rencontre: 'de la rencontre', jour: 'du jour', /** DPG 34 l.201 */ toujours: 'à chaque fois' });
 
 /** `Recharge` (`src/engine/recharge.ts`). ADE II 04 l.465-468 ; DPG 34 l.219, l.383, l.437 */
 export const rechargeSchema = z.union([nommerChamps(z.strictObject({

@@ -1263,7 +1263,7 @@ export function createCombatSlice(get: Get, set: Set) {
       displaceSmaller(get, geom); // un grand « dégage » les plus petits sous son empreinte (85 l.373-374)
       for (const c of corps) get().orienterSelonLeChemin(c.id, path);
       for (const c of corps) bus.emit(EVT.ANIM_MOVE, { id: c.id, path });
-      applyZoneCrossings(get, set, active, path ?? [{ ...dest }]); // Mur de feu & co (L11) : traverser coûte
+      applyZoneCrossings(get, set, active, fromPos, path ?? [{ ...dest }]); // Mur de feu & co (L11) : traverser coûte
       journaliserLEscalade(get, active, path);
       noteApproachMove(active, fromPos); // LDB 21 l.27 — événement EN ATTENTE : scellé à l'Action ou à la fin du tour
       // Mouvement décomposable : cumule le coût du segment ; reste en mode neutre → le joueur peut

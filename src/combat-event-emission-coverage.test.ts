@@ -26,7 +26,8 @@ const BUS_OWNED = ['src/noyau/combat/roundHooks.ts', 'src/noyau/combat/turnHooks
 //    (`applyTriggeredEffects(…, 'onObjetUtilise'`) ;
 //  - `fireWakeTriggers` (clockHooks, bus-owned) émet `onWake` pour chaque dormeur au réveil ;
 //  - `jouerLEcheance` (clockHooks) joue une échéance `onHorloge` par `applyTriggeredEffects`.
-const DEDICATED_EMITTERS = ['src/noyau/triggeredEffects.ts'];
+//  - `franchirLesAuras` (entreeDansLAura) : l'entrée dans une aura, aux effets de cette aura seule. DPG 34 l.331
+const DEDICATED_EMITTERS = ['src/noyau/triggeredEffects.ts', 'src/noyau/combat/entreeDansLAura.ts'];
 
 
 function tsFiles(): { rel: string; src: string }[] {
