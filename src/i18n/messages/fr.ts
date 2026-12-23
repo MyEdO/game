@@ -3779,6 +3779,7 @@ export const fr = {
   'step.reassort': 'Réassort',
   // Poursuite
   'step.pursuitMouvement': 'Mouvement',
+  'step.recherche.rejoint': '{nom} est rejoint : se rendre, ou se battre ?',
   'step.pursuitRattrapes': 'Rattrapés — que fait le groupe ?',
   'step.abandonne': '{who} est abandonné',
   'step.quiSarrete': "qui s'arrête ?",
@@ -3808,6 +3809,8 @@ export const fr = {
   'opt.coupCritique': 'Coup Critique',
   'opt.tenterProlonger': 'Tenter le Test {de} pour prolonger {quoi}',
   'opt.abandonner': 'Abandonner {who}',
+  'opt.recherche.seRendre': 'Se rendre',
+  'opt.recherche.seBattre': 'Se battre',
   'opt.seSacrifie': "{who} s'arrête pour couvrir la fuite",
   'opt.seSacrifieDetail': 'Il fait face aux poursuivants — la fuite des autres continue.',
   'opt.affronter': "S'arrêter et les affronter",

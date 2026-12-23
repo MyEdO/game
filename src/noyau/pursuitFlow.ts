@@ -38,7 +38,7 @@ import { testSkillLabel } from '../data/schemas/catalogue/libelles';
 import { battleRng } from './battleRng';
 import { rollBatchParticipant } from './cascade';
 import { spawnEnemy } from './monde/spawn';
-import { testValue } from '../engine/skills';
+import { testValue, type TestDesigne } from '../engine/skills';
 import type { LivingRef } from '../engine/possession';
 import { jetSurfaced } from './sieges';
 import { cadenceAuto } from '../engine/cadence';
@@ -104,8 +104,9 @@ export const PURSUIT_POLICY_DEFAUT: Required<Pick<PursuitPolicy, 'sacrifice' | '
   arret: 'le-plus-lent',
 };
 
-/** Un coureur : un porteur de l'état, lu par son `id` (`porteurParId`), ou le figurant que porte sa fiche projetée. */
-export interface CoureurDePoursuite { id: string; figurant?: PursuitFoe }
+/** Un coureur : un porteur de l'état, lu par son `id` (`porteurParId`), ou le figurant que porte sa fiche projetée ; `teste`, le
+ *  Test qui lui tient lieu de Test de Mouvement. */
+export interface CoureurDePoursuite { id: string; figurant?: PursuitFoe; teste?: TestDesigne }
 
 /** Un rattrapage gelé le temps des décisions (l.94) : les DR TOTAUX de la manche par camp et
  *  la Distance d'AVANT la manche — le recalcul (d) rejoue l'étape 3 sur cette même Distance. */
@@ -171,7 +172,7 @@ const porteurs = (s: Jeu, camp: readonly CoureurDePoursuite[]): Combatant[] =>
   camp.flatMap((c) => (c.figurant ? [] : garanti(porteurParId(s, c.id), c.id, 'coureur'))).filter((h) => !h.dead);
 
 /** Un siège tient-il un coureur de `camp` (`jetSurfaced`) : c'est lui qui décide pour ce camp. LDB 15 l.94 */
-const tenuParUnSiege = (s: Jeu, camp: readonly CoureurDePoursuite[]): boolean => porteurs(s, camp).some((h) => jetSurfaced(s, h));
+export const tenuParUnSiege = (s: Jeu, camp: readonly CoureurDePoursuite[]): boolean => porteurs(s, camp).some((h) => jetSurfaced(s, h));
 
 /** Le rôle du camp que tient un siège dans la poursuite `p`, la fuite s'ils en tiennent un chacun ; sans siège, celui du
  *  camp du groupe. */
@@ -197,8 +198,8 @@ export function pursuedMovement(h: Combatant, role: RoleDansLaPoursuite, cat: Ca
  *  tient — héros conduit par l'IA — et toute rangée en cadence Auto/Rapide, où les jets se lancent
  *  sans influence. Une rangée témoin NAÎT avec son `result` (roulé ici) : son DR compte dans la
  *  comparaison de la manche et `stepReady` ne l'attend jamais. */
-function pursuitRow(s: Jeu, h: Combatant, skill: string, cat: Catalogue): BatchParticipant {
-  const teste = { skill: { id: monture(s, h) ? testDeRegle('poursuite', 'en-selle', cat).skill!.id : skill } };
+function pursuitRow(s: Jeu, h: Combatant, skill: string, cat: Catalogue, propre?: TestDesigne): BatchParticipant {
+  const teste: TestDesigne = propre ?? { skill: { id: monture(s, h) ? testDeRegle('poursuite', 'en-selle', cat).skill!.id : skill } };
   const row: BatchParticipant = {
     id: h.id, label: testSkillLabel(teste, cat), teste, difficulty: PURSUIT_DIFFICULTY, result: null, interactive: true,
     ...rollStep({ actor: h, test: teste, difficulty: PURSUIT_DIFFICULTY }, cat),
@@ -217,7 +218,7 @@ const monture = (s: Pick<Jeu, 'battle'>, h: Combatant): Combatant | undefined =>
 function pursuitRoundBand(get: Get, p: PursuitPayload): BuiltCascadeStep | undefined {
   const s = get();
   const label = testSkillLabel({ skill: { id: p.skill } }, s.catalogue);
-  const participants = porteurs(s, [...p.fuyards, ...p.poursuivants]).map((h) => pursuitRow(s, h, p.skill, s.catalogue));
+  const participants = [...p.fuyards, ...p.poursuivants].flatMap((c) => porteurs(s, [c]).map((h) => pursuitRow(s, h, p.skill, s.catalogue, c.teste)));
   return bandStep({
     // L'id est une ADRESSE (rang dans la séquence) ; la MANCHE, elle, voyage sur `meta.round` (#1852).
     id: idDansLaSequence(get, 'pursuit'),

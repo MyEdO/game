@@ -9210,7 +9210,7 @@
       "page": 107,
       "note": "DSLF 104 « Capture »"
     },
-    "maison": "Au tour de campagne, la compagnie qui porte un mandat et se tient au lieu du recherché le somme de se rendre : Test opposé d’Intimidation contre Calme, chaque chasseur debout aidant au Test de groupe. Les termes sont favorables quand la charge est Modérée au plus, ou absente ; à ce même seuil, qui ne se rend pas fuit, et la poursuite est un Test opposé d’Athlétisme ; au-delà, il se bat au tour suivant. À terre sans compagnon debout, il est pris sans jet. Un captif est remis à la geôle la plus proche, ou à la compagnie qui paie ; la prime se touche au lieu du mandat. Tuer qui était dû vivant perd la prime et vaut une accusation de meurtre. Un visage détruit n’ôte pas la prime. Le dernier héros vivant du groupe n’est jamais pris (MyEdO/game#7467).",
+    "maison": "Au tour de campagne, la compagnie qui porte un mandat et se tient au lieu du recherché le somme de se rendre : Test opposé d’Intimidation contre Calme, chaque chasseur debout aidant au Test de groupe. Les termes sont favorables quand la charge est Modérée au plus, ou absente ; à ce même seuil, qui ne se rend pas fuit, à l’avance confortable du livre (Distance 4, LDB 15 l.90) : la poursuite se joue quand un joueur y court, sinon elle tient en un Test opposé d’Athlétisme ; rejoint, un joueur choisit de se rendre ou de se battre, un autre se bat ; au-delà, il se bat au tour suivant. À terre sans compagnon debout, il est pris sans jet. Un captif est remis à la geôle la plus proche, ou à la compagnie qui paie ; la prime se touche au lieu du mandat. Tuer qui était dû vivant perd la prime et vaut une accusation de meurtre. Un visage détruit n’ôte pas la prime. Le dernier héros vivant du groupe n’est jamais pris (MyEdO/game#7467).",
     "tests": [
       {
         "id": "sommer",
@@ -9266,7 +9266,7 @@
           "page": 107,
           "note": "DSLF 104 l.17"
         },
-        "maison": "Le livre dit la poursuite sans son Test : l’Athlétisme de la fuite devant le Guet (DSLF 084 l.45), Intermédiaire (+0) (LDB 12 l.166).",
+        "maison": "Le livre dit la poursuite sans son Test : l’Athlétisme de la fuite devant le Guet (DSLF 084 l.45), Intermédiaire (+0) (LDB 12 l.166). À la poursuite jouée, qui porte une arme du Groupe Entraves y court à Projectiles (Entraves) quand il y vaut mieux (DSLF 104 l.19).",
         "test": {
           "skill": {
             "id": "athletisme"
