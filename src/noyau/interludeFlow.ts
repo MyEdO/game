@@ -273,7 +273,7 @@ import type { FragmentDeTables, PartDeTable } from './tablesPosees';
 import { nomDe, nomOuAbsence } from '../engine/nom';
 import { echoppesAchetables, offresDInterlude, refusDeLOffreDuService } from './lieuFlow';
 import { libelleDAction } from './monde/usable';
-import { conclureLaPrise, offresDeCommerceDeScene } from './interactionsDExploration';
+import { conclureLaPrise, offresDeCommerceDeScene, refusDAccesDuPreneur } from './interactionsDExploration';
 import {
   entreeDeConsequencePerdue,
   entreeDeDonnee,
@@ -570,9 +570,9 @@ const executantDe = ({ profil, carriere, niveau }: ConfierUneActivite['executant
   pnjSansCase({ ref: profil.id, parcours: { carrieres: { [carriere.id]: niveau } } }, id, refLabel('careers', carriere, undefined, cat), cat);
 
 /** Pourquoi l'employeur `heroId` ne confie pas l'Activité de `e` : absent du groupe, Activité hors de l'interlude ou de son
- *  édition (`offertASonEdition`) ou qui ne se confie pas (`fautesDeLActiviteConfiee`), Test que l'exécutant ne peut tenter.
+ *  édition (`offertASonEdition`), qui ne se confie pas (`fautesDeLActiviteConfiee`) ou qui lui est réservée, Test que l'exécutant ne peut tenter.
  *  PUR. CRB 116 l.3-35 ; LDB 09 l.30 ; MyEdO/game#7489 */
-export function refusDeConfier(s: Pick<Jeu, 'party'> & Partial<CatalogueDeLaPartie>, heroId: string | undefined, e: ConfierUneActivite): RaisonDuRefus | null {
+export function refusDeConfier(s: Jeu & Partial<CatalogueDeLaPartie>, heroId: string | undefined, e: ConfierUneActivite): RaisonDuRefus | null {
   const cat = catalogueDu(s);
   const h = s.party.find((x) => x.id === heroId);
   if (!h) return { motif: 'aucuneCible' };
@@ -580,6 +580,8 @@ export function refusDeConfier(s: Pick<Jeu, 'party'> & Partial<CatalogueDeLaPart
   const ouverte = activitiesFor('interlude', cat).some((a) => a.id === def.id) && offertASonEdition(def, cleDeProgression(h), cat);
   const confie = def.flow && testConfie(def.flow);
   if (!ouverte || !confie || fautesDeLActiviteConfiee(e, cat).length) return { motif: 'activiteFermee', activite: dataLabel(def.label) };
+  const acces = refusDAccesDuPreneur(s, def, h);
+  if (acces) return acces;
   const executant = executantDe(e.executant, def.id, cat);
   const { skill } = confie.test;
   return skill && !peutTenter(executant, { skill }, cat) ? refusNePeutTenter(executant, { skill }) : null;

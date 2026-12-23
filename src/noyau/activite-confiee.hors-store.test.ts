@@ -143,6 +143,7 @@ describe('les refus à la prise', () => {
     tirerSansEffet(banc.getState);
     expect(refus(banc, confiee(), 'absent')).toEqual({ motif: 'aucuneCible' });
     expect(refus(banc, confiee('fanmaris'), 'a')).toMatchObject({ motif: 'nonTentable', quoi: { skill: { id: 'projectiles', spec: 'arc' } } });
+    expect(refus(banc, confiee('vol-a-la-tire'), 'a')).toMatchObject({ motif: 'accesReserve' });
     expect(refus(banc, confiee(), 'a')).toBeNull();
   });
 
@@ -164,6 +165,7 @@ describe('la validation de scène', () => {
 
   it.each([
     ['sans Flow', confiee('reputation'), /n’a pas de Flow/],
+    ['à son propre prix', confiee('reprendre-l-ancien-repaire'), /son propre prix/],
     ['à deux Tests', confiee('mendier'), /n’est pas un Test simple/],
     ['à Trait psychologique choisi', confiee('convalescence'), /demande un choix/],
     ['à établissement choisi', confiee('rejoindre-un-gang'), /demande un choix/],
