@@ -32,8 +32,10 @@ import { fromBrass, toBrass } from '../engine/money';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { garanti } from '../lib/garanti';
 import { tableTotale } from '../lib/tableTotale';
-import { itemFromTrappingById } from '../engine/items';
+import { isRation, itemFromTrappingById } from '../engine/items';
 import { jouerPourLIA } from './cascade';
+import { acheterLesPreparatifs } from './achatsALEtal';
+import type { Preparatif, SorteDePreparatif } from './preparatifs';
 import { patchDuTransfert, porteurDeLObjet } from './monde/carrier';
 import { orDeLaPartie } from './bourseFlow';
 import { acheteurDesPrises, devisDeVente, refusDeLaBoutique } from './merchantFlow';
@@ -58,24 +60,29 @@ const PRISE = 'prise-de-test';
 const PRISE_CHERE = 'prise-chere-de-test';
 const SAC = 'sac-de-test';
 const ARMURE = 'armure-de-test';
+const VIVRES = 'vivres-de-test';
+const PELISSE = 'pelisse-de-test';
 const source = { book: 'livre-de-base', page: 291 };
 const trapping = (id: string, champs: Record<string, unknown>) =>
   ({ type: 'trappings', id, label: id, accord: 'masculin', categorie: 'trapping', subType: null, qualities: [], availability: 'commune', price: { gold: 0, silver: 1, brass: 0 }, source, ...champs });
 const LIVRE = {
   'trappings.json': [
     trapping(ARTICLE, {}),
+    trapping(VIVRES, { capabilities: { isRations: true } }),
+    trapping(PELISSE, { capabilities: { weatherProtection: true }, price: { gold: 2, silver: 0, brass: 0 } }),
     trapping(PRISE, { availability: null, price: { gold: 1, silver: 0, brass: 0 }, valeurDeRevente: true }),
     trapping(PRISE_CHERE, { availability: null, price: { gold: 5, silver: 0, brass: 0 }, valeurDeRevente: true }),
     trapping(SAC, { container: { capacity: 4 }, price: { gold: 0, silver: 2, brass: 0 } }),
     trapping(ARMURE, { categorie: 'armor', subType: { id: 'cuir-souple' }, enc: 0, loc: 'Tête', pa: 1, price: { gold: 0, silver: 8, brass: 0 } }),
   ],
-  'merchants.json': [{ id: ARCHETYPE, type: 'merchants', label: 'Marchand de test', category: { categories: ['trapping'] }, resaleRate: 0.5, curated: [ARTICLE] }],
+  'merchants.json': [{ id: ARCHETYPE, type: 'merchants', label: 'Marchand de test', category: { categories: ['trapping'] }, resaleRate: 0.5, curated: [ARTICLE, VIVRES, PELISSE] }],
   'lieux-services.json': [{ id: SORTE, type: 'lieux-services', label: 'Échoppe de test', merchantArchetype: { id: ARCHETYPE }, offres: [{ id: 'entrer', label: 'Entrer', temps: { minutes: 0 }, flow: { kind: 'effet', effet: { type: 'ouvrirLEtablissement', ecran: 'boutique' } } }] }],
   ...LIVRE_DES_FACTIONS,
 };
 const CATALOGUE = catalogueAvec(LIVRE as never); // ids de fixture hors de l'index des ids (`catalogueAvec`)
 const X = lieuDeTest('bourg');
 const Y = lieuDeTest('hameau');
+const Z = lieuDeTest('rive');
 const ECHOPPE = etablissementDeTest('echoppe');
 const NORD = regionDeTest('nord');
 const echoppe = (tenue: boolean) => ({
@@ -236,7 +243,7 @@ describe('la vente à l’étal tenu en contrepartie (MyEdO/game#7016)', () => {
 });
 
 describe('l’achat, le Troc et la réparation à l’étal tenu (MyEdO/game#7016)', () => {
-  it('l’achat crédite au receveur l’or payé : or de la partie inchangé', () => {
+  it('l’achat laisse au receveur sa marge, le reste au fournisseur de l’étal : l’or de la partie en baisse d’autant (LDB 59 l.54 ; MyEdO/game#7616)', () => {
     const { B, C } = ouvrir();
     tenir({ compagnie: { id: C } });
     const avant = releve('b1', 'c1');
@@ -248,8 +255,7 @@ describe('l’achat, le Troc et la réparation à l’étal tenu (MyEdO/game#701
       a.fenetreFermer('marchand');
     });
     const e = ecart(avant, releve('b1', 'c1'));
-    expect(e.b1, 'l’acheteur a payé').toBeLessThan(0);
-    expect(e).toEqual({ b1: e.b1, c1: -e.b1, or: 0 });
+    expect(e, 'une pièce d’argent, à la moitié du prix chez le fournisseur').toEqual({ b1: -12, c1: 6, or: -6 });
   });
 
   it('le Troc fait passer le bien cédé au receveur : or de la partie inchangé', () => {
@@ -310,6 +316,50 @@ describe('l’or de la partie (MyEdO/game#7016)', () => {
   });
 });
 
+describe('les préparatifs achetés à l’étal du lieu (MyEdO/game#5602)', () => {
+  /** Un préparatif de `sorte` où chacun porte le sien, à qui `manques` le dit. */
+  const preparatif = (sorte: SorteDePreparatif, id: string, manques: Record<string, number>): Preparatif =>
+    ({ sorte, voies: [[{ id }]], requis: 4, present: 0, duGroupe: false, manques });
+  const acheter = (C: IdDeCompagnie, ...liste: Preparatif[]) =>
+    jouerPourLIA(g, 'c1', (actions) => acheterLesPreparatifs(actions, g, C, ['c1', 'c2'], () => liste));
+  const unites = (heroId: string, id: string) => (heros(heroId).items ?? []).filter((i) => i.trappingId === id).length;
+
+  it('à chacun ce qui lui manque, payé de la cotisation de la compagnie, l’étal refermé ; rien de plus à qui est prêt', () => {
+    const { C } = ouvrir();
+    const avant = or();
+    acheter(C, preparatif('vivres', VIVRES, { c1: 1, c2: 3 }), { ...preparatif('vetement', PELISSE, {}), present: 4 });
+    expect([unites('c1', VIVRES), unites('c2', VIVRES), unites('c1', PELISSE)]).toEqual([1, 3, 0]);
+    expect(avant - or(), 'quatre unités à 1 pa').toBe(48);
+    expect(g().merchant).toBeNull();
+  });
+
+  it('dans l’ordre de la liste, jusqu’où va la bourse : le plus indispensable d’abord, une unité par tête à chaque ronde', () => {
+    const { C } = ouvrir();
+    argent('c1', 0);
+    argent('c2', 0);
+    donner('c1', objet(SAC, 'sac'));
+    banc.setState((s) => ecrireActeur(s, 'c1', (h) => withBourseMoney(h, { gold: 0, silver: 3, brass: 0 }, idsDeTest)));
+    acheter(C, preparatif('vivres', VIVRES, { c1: 4, c2: 4 }), preparatif('vetement', PELISSE, { c1: 1 }));
+    expect([unites('c1', VIVRES), unites('c2', VIVRES), unites('c1', PELISSE)]).toEqual([2, 1, 0]);
+  });
+
+  it('la voie la moins chère, puis la suivante quand l’étal en est vidé', () => {
+    const { C } = ouvrir();
+    argent('c1', 1000);
+    g().prendreLOffre(ECHOPPE, 'entrer', C);
+    const reste = garanti(g().merchant, C, 'étal').stock.find((l) => l.id === ARTICLE)!.qty;
+    g().fenetreFermer('marchand');
+    acheter(C, { ...preparatif('vivres', ARTICLE, { c1: reste + 1 }), voies: [[{ id: PELISSE }], [{ id: ARTICLE }]] });
+    expect([unites('c1', ARTICLE), unites('c1', PELISSE)]).toEqual([reste, 1]);
+  });
+
+  it('la voie la moins chère que l’étal porte en entier ; un seul porteur pour le groupe', () => {
+    const { C } = ouvrir();
+    acheter(C, { ...preparatif('activite', PELISSE, {}), requis: 1, duGroupe: true, voies: [[{ id: PELISSE }], [{ id: ARTICLE }, { id: 'introuvable' }], [{ id: ARTICLE }, { id: VIVRES }]] });
+    expect(['c1', 'c2'].map((id) => [PELISSE, ARTICLE, VIVRES].map((o) => unites(id, o)))).toEqual([[0, 1, 1], [0, 0, 0]]);
+  });
+});
+
 describe('l’acheteuse d’un objet à un lieu (MyEdO/game#7016)', () => {
   it('l’étal du lieu qui prend toutes les prises de la compagnie, lu d’ailleurs ; aucun quand l’acheteuse ne paie pas', () => {
     const { B, C } = ouvrir();
@@ -366,16 +416,30 @@ describe('le but `commercer` d’une compagnie de l’IA (MyEdO/game#7016)', () 
   /** Les marchands : ils tiennent. Les vendeurs : au seul but `commercer`. Les gardiens : au seul but `defendre`. */
   const MARCHANDS: ProfilDeCompagnie = { ...CONQUERANTS, ordres: { buts: { defendre: 1 }, portee: 10 } };
   const VENDEURS: ProfilDeCompagnie = { ...CONQUERANTS, ordres: { buts: { commercer: 1 }, portee: 10 } };
-  const jeuDuCommerce = { ...jeu(REGLAGE), profilsDeCompagnie: { marchands: MARCHANDS, vendeurs: VENDEURS, gardiens: MARCHANDS } } as JeuOuvert;
+  /** Les prévoyants : au seul but `defendre`, les vivres du chemin jugés indispensables ; les économes, comme eux, gardent toute leur bourse. */
+  const PREVOYANTS: ProfilDeCompagnie = { ...CONQUERANTS, ordres: { buts: { defendre: 1 }, portee: 10, preparation: ['vivres'] } };
+  const ECONOMES: ProfilDeCompagnie = { ...PREVOYANTS, ordres: { ...PREVOYANTS.ordres!, reserve: 1_000_000 } };
+  const jeuDuCommerce = { ...jeu(REGLAGE), profilsDeCompagnie: { marchands: MARCHANDS, vendeurs: VENDEURS, gardiens: MARCHANDS, prevoyants: PREVOYANTS, economes: ECONOMES } } as JeuOuvert;
   /** L'Ambition de groupe dont l'étape, qui ne se solde pas, conduit à défendre le Hameau. */
   const GARDER_LE_HAMEAU: Ambition = {
     id: 'garder-le-hameau', titre: 'Garder le Hameau.', desc: 'Le récit.', groupe: 'ambitionLongue',
     etapes: [{ id: 'hameau-garde', desc: 'Garder le Hameau.', quand: { kind: 'flag', expr: 'jamais' }, conduite: { but: 'defendre', lieu: { id: Y } } }],
   };
 
+  const GARDER_LA_RIVE: Ambition = {
+    ...GARDER_LE_HAMEAU, id: 'garder-la-rive', titre: 'Garder la Rive.',
+    etapes: [{ id: 'rive-gardee', desc: 'Garder la Rive.', quand: { kind: 'flag', expr: 'jamais' }, conduite: { but: 'defendre', lieu: { id: Z } } }],
+  };
+  /** `carteDuTour`, et la Rive au bout de la route du Hameau, sans échoppe. */
+  const carteDeLaRive: WorldMap = {
+    ...carteDuTour,
+    places: [...carteDuTour.places, { id: Z, label: 'Rive', pos: { x: 20, y: 0 }, scene: { id: 'scene-rive' }, region: { id: NORD } }],
+    routes: [...carteDuTour.routes, { ...carteDuTour.routes[0], id: 'route-de-la-rive', a: { id: Y }, b: { id: Z } }],
+  } as never;
+
   function lancer(worldMap: WorldMap = carteDuTour): PartieAuGroupe {
-    const scenes = [X, Y, 'route'].map((l) => sceneDu(l));
-    return ouvrirLeLancement({ ...ENTREES } as typeof ENTREES, jeuDuCommerce, () => lancementDuProjet({ scenes, worldMap, narratif: { ...emptyNarratif(), ambitions: [GARDER_LE_HAMEAU] } }, [], scenes[0].id, null), () => {});
+    const scenes = [...worldMap.places.map((p) => p.id), 'route'].map((l) => sceneDu(l));
+    return ouvrirLeLancement({ ...ENTREES } as typeof ENTREES, jeuDuCommerce, () => lancementDuProjet({ scenes, worldMap, narratif: { ...emptyNarratif(), ambitions: [GARDER_LE_HAMEAU, ...(worldMap === carteDeLaRive ? [GARDER_LA_RIVE] : [])] } }, [], scenes[0].id, null), () => {});
   }
   /** Pose les marchands de la guilde au Bourg, à 100 CO chacun, et les vendeurs, sous le profil `profil`, à `depuis`, la
    *  prise chez leur membre. */
@@ -447,6 +511,41 @@ describe('le but `commercer` d’une compagnie de l’IA (MyEdO/game#7016)', () 
         expect(leFait(o, 'ordre'), profil).toContainEqual(expect.objectContaining({ compagnie: expect.objectContaining({ id: vendeurs }), vers: expect.objectContaining({ id: Y }), but: 'defendre', cible: expect.objectContaining({ id: Y }) }));
         expect(compagnieParId(o.partie.etat(), vendeurs)?.position?.lieu, `${profil} : partie`).toBe(Y);
         expect(prisesDe(o, vendeurs), `${profil} : la prise ${vendue ? 'vendue' : 'gardée'}`).toHaveLength(vendue ? 0 : 1);
+      } finally { o.partie.fermer(); }
+    }
+  }, 60_000);
+
+  it('sur le départ d’une route sans auberge, un profil qui juge les vivres indispensables les achète à l’étal de son lieu, leur marge aux marchands ; sans ce jugement, ou sous la réserve que son profil garde, elle part les mains vides (MyEdO/game#5602)', () => {
+    for (const [profil, vendus] of [['prevoyants', 3], ['gardiens', 0], ['economes', 0]] as const) {
+      const o = lancer();
+      try {
+        const voyageuse = poser(o, X, profil);
+        o.partie.jouerLeFlowDeScene({ flow: { kind: 'effet', effet: { type: 'ops', on: 'heros', heroId: 'v1', ops: [{ op: 'money', montant: { brass: 24_000 } } as GameOp] } } });
+        o.partie.jouerLeFlowDeScene({ flow: { kind: 'effet', effet: { type: 'poserAmbition', ambitionId: GARDER_LE_HAMEAU.id, heroId: 'v1' } } });
+        const bourseDuMarchand = () => toBrass(bourseOf(garanti(placeDuHeros(o.partie.etat(), 'm1'), 'm1', 'marchand').heros));
+        const [total, chezM1] = [orDeLaPartie(o.partie.etat()), bourseDuMarchand()];
+        resoudreLeTour(o);
+        const s = o.partie.etat();
+        expect(compagnieParId(s, voyageuse)?.position?.lieu, `${profil} : partie`).toBe(Y);
+        const rations = (placeDuHeros(s, 'v1')?.heros.items ?? []).filter((i) => isRation(i)).reduce((n, i) => n + (i.qty ?? 1), 0);
+        expect(rations, `${profil} : au sac, avec celle reçue en route`).toBeGreaterThanOrEqual(vendus);
+        expect(bourseDuMarchand() - chezM1, `${profil} : l’aller, le tour sur place et le retour, à 1 pa le jour`).toBe(vendus * 6);
+        expect(orDeLaPartie(s)).toBe(total - vendus * 6);
+      } finally { o.partie.fermer(); }
+    }
+  }, 60_000);
+
+  it('à court de vivres là où rien n’en vend, elle repasse d’abord par l’étal qui en vend, son motif gardé ; sans de quoi les payer, elle part (MyEdO/game#7616)', () => {
+    for (const [brass, vers] of [[24_000, X], [0, Z]] as const) {
+      const o = lancer(carteDeLaRive);
+      try {
+        const voyageuse = poser(o, Y, 'prevoyants');
+        const effet = (e: object) => o.partie.jouerLeFlowDeScene({ flow: { kind: 'effet', effet: e } } as never);
+        effet({ type: 'ops', on: 'heros', heroId: 'v1', ops: [{ op: 'money', montant: { brass: -1_000_000 } }] });
+        if (brass) effet({ type: 'ops', on: 'heros', heroId: 'v1', ops: [{ op: 'money', montant: { brass } }] });
+        effet({ type: 'poserAmbition', ambitionId: GARDER_LA_RIVE.id, heroId: 'v1' });
+        resoudreLeTour(o);
+        expect(leFait(o, 'ordre')).toContainEqual(expect.objectContaining({ compagnie: expect.objectContaining({ id: voyageuse }), but: 'defendre', cible: expect.objectContaining({ id: Z }), vers: expect.objectContaining({ id: vers }) }));
       } finally { o.partie.fermer(); }
     }
   }, 60_000);

@@ -15,6 +15,7 @@ import type { IdDeProfil } from './designations';
 import type { WorldMap } from './worldMap';
 import type { ButDeCampagne, RaisonDuRefus } from '../engine/journal';
 import { allureRefusee } from './tourDeCampagne';
+import type { SorteDePreparatif } from './preparatifs';
 
 /** Une recrue de la création : sa carrière, son espèce (absente : celle que la création choisit), le plan qu'elle suit, le
  *  budget qui la porte (`BudgetDEngagement`) et si ce PNJ est important (absent : non), chaque id sous la base et le livre `L` du jeu (`IdDuJeu`). `out` : la
@@ -47,9 +48,11 @@ export interface ProfilDeCompagnie<out L extends Livre = LivreVide> {
   /** Absent : la compagnie tient à chaque tour de campagne. Les ordres que l'IA lui donne (`ordreDeLIA`,
    *  `noyau/tourDeCampagne.ts`) : le poids de chacun de ses buts hors `replier`, sa portée en km, l'allure de ses marches,
    *  en heures de route par jour (absente : la base de la carte), et la fraction de son effectif sous laquelle ses vivants
-   *  la font se replier (`seuilDeRepli`, absente : jamais). MyEdO/game#5695, MyEdO/game#5803, MyEdO/game#5956,
-   *  MyEdO/game#5959 */
-  ordres?: { buts: Partial<Record<Exclude<ButDeCampagne, 'replier'>, number>>; portee: number; heuresParJour?: number; seuilDeRepli?: number };
+   *  la font se replier (`seuilDeRepli`, absente : jamais), et ce qu'elle se procure avant de marcher, le plus pressant
+   *  d'abord (`preparation`, absente : rien), et ce qu'elle garde en bourse au départ en plus de ses frais de route, en sous
+   *  de cuivre (`reserve`, absente : rien). MyEdO/game#5695, MyEdO/game#5803, MyEdO/game#5956, MyEdO/game#5959,
+   *  MyEdO/game#5602 */
+  ordres?: { buts: Partial<Record<Exclude<ButDeCampagne, 'replier'>, number>>; portee: number; heuresParJour?: number; seuilDeRepli?: number; preparation?: readonly SorteDePreparatif[]; reserve?: number };
 }
 
 /** Les profils de compagnie que le jeu déclare, par id, sous la base et son livre `L`. */
@@ -81,12 +84,13 @@ function refusDeLaRecrue(r: RecrueDuProfil<Livre>, cat: Catalogue): RaisonDuRefu
  *  catalogue composé ne le sont pas. MyEdO/game#5982 */
 const refusDesRecrues = memoParIdentiteEtDeps<ProfilDeCompagnie<Livre>, RaisonDuRefus | null>();
 
-/** Ce qui refuse les ordres `o` d'un profil : une portée non finie ou non positive, un seuil de repli hors de [0, 1], un
- *  poids du but `replier`, un poids de but négatif ou non fini ; `null` s'ils sont admis. MyEdO/game#5956, MyEdO/game#5959 */
+/** Ce qui refuse les ordres `o` d'un profil : une portée non finie ou non positive, un seuil de repli hors de [0, 1], une
+ *  réserve négative ou non entière, un poids du but `replier`, un poids de but négatif ou non fini ; `null` s'ils sont admis. MyEdO/game#5956, MyEdO/game#5959 */
 function refusDesOrdres(o: NonNullable<ProfilDeCompagnie<Livre>['ordres']>): RaisonDuRefus | null {
   if (!Number.isFinite(o.portee) || o.portee <= 0) return { motif: 'ordresPortee', portee: o.portee };
   const seuil = o.seuilDeRepli;
   if (seuil !== undefined && !(seuil >= 0 && seuil <= 1)) return { motif: 'ordresSeuilDeRepli', seuil };
+  if (o.reserve !== undefined && !(Number.isInteger(o.reserve) && o.reserve >= 0)) return { motif: 'ordresReserve', reserve: o.reserve };
   if ('replier' in o.buts) return { motif: 'ordresPesentReplier' };
   const [but, poids] = Object.entries(o.buts).find(([, w]) => !Number.isFinite(w) || w! < 0) ?? [];
   return but === undefined ? null : { motif: 'ordresPoids', but, poids: poids! };

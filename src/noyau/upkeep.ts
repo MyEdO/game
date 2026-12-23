@@ -40,6 +40,7 @@ import { meteoDuLieu, tempsSubiPar } from './meteoDuLieu';
 import { battleRng } from './battleRng';
 import { engagerLesRecueillis, porteursABord, tickCampaignVesselWeek } from './shipCrew';
 import { jugerLesTrainsDeVie } from './trainDeVie';
+import { soignerLesCompagnies } from './medicFlow';
 import { reglerLesGages } from './gages';
 import { payerLeTravail } from './travailDesCompagnies';
 import { WORLD_STEP_OWNER } from './pendings';
@@ -572,6 +573,7 @@ export function runDailyUpkeep(
   // journée de mer : ces chemins avancent l'horloge sans entretien) y sont REPRISES, sans quoi elles
   // ne vivraient que dans le journal.
   const purged = [...(dissipationsDHorloge.get(get)?.splice(0) ?? []), ...purgeClockEffects(get, set)];
+  if (dayIndex(get().gameTime) > get().lastUpkeepDay) soignerLesCompagnies(get, set);
   const etat = get();
   const { gameTime, lastUpkeepDay: last, derniereAubeDeLaReserve: derniereAube, party, catalogue: cat } = etat;
   const today = dayIndex(gameTime);

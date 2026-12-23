@@ -2,7 +2,7 @@
  * LA DÉLÉGATION DU PLAN (MyEdO/game#5214 D2, #5601) : le canal d'achat du noyau (`canalDuNoyau`), qui achète par les seuls
  * verbes du joueur, et le verbe qui fait suivre au héros son plan conseillé par ce canal (`suivreLePlanDuHeros`), geste du
  * joueur qui délègue comme du pilote IA (`jouerPourLIA`). Module feuille sous `fabriquesDuNoyau` : il compose le plan
- * (`monde/planDuNiveau`), l'étal (`merchantFlow`, `lieuFlow`) et les gestes de l'objet sans qu'aucun d'eux ne le lise.
+ * (`monde/planDuNiveau`) et l'étal (`merchantFlow`, `achatsALEtal`) sans qu'aucun d'eux ne le lise.
  */
 import type { RaisonDuRefus } from '../engine/journal';
 import type { ActionsDuNoyau } from './actionsDuNoyau';
@@ -12,11 +12,8 @@ import type { FabriqueDuNoyau } from './machinerieDuNoyau';
 import type { IdDeMembre } from './designations';
 import { offreDAchat, suivreLePlan, type AchatDObjet, type CanalDAchat } from './monde/planDuNiveau';
 import { selectionDuLieu } from './merchantFlow';
-import { echoppesAchetables, refusDeLOffreDuService } from './lieuFlow';
+import { auxEtalsDuLieu, enStock, fermerLEtal, payerALEtal } from './achatsALEtal';
 import { compagnieDeLaPlace, membreParId, placeDuHeros } from './compagnies';
-import { gestesDeLObjet } from './gestesDeLObjet';
-import { refusDuChoixNomme } from './choixDeFenetre';
-import { refusDeDecisionDeGroupe } from './netOwnership';
 import { surfaceTientLaMain } from './modalArbiter';
 import { refuserGeste } from './refusVisible';
 import { bourseOf } from '../engine/bourse';
@@ -30,48 +27,15 @@ function empreinteDAchat(s: Jeu, heroId: string): string {
   return JSON.stringify([c.xp ?? 0, c.spells ?? [], (c.items ?? []).map((i) => [i.uid, !!i.equipped]), bourseOf(c)]);
 }
 
-/** Ferme l'échoppe restée ouverte. */
-function fermerLEtal(actions: ActionsDuNoyau, get: Get): void {
-  if (get().merchant) actions.fenetreFermer('marchand');
-}
-
-/** L'objet `id` à l'étal ouvert, payé de la bourse du héros `heroId`, rangé chez lui, l'étal fermé, puis porté s'il se porte
- *  (`gestesDeLObjet`). L'article ou le héros que son choix refuse (`refusDuChoixNomme`) rend ce refus, rien de payé. */
-function payerALEtal(actions: ActionsDuNoyau, get: Get, heroId: string, id: string): RaisonDuRefus | null {
-  const article = refusDuChoixNomme(get(), 'marchand', 'ajouterAuPanier', id);
-  if (article) return article;
-  actions.fenetreChoisir('marchand', 'ajouterAuPanier', id);
-  const payeur = refusDuChoixNomme(get(), 'marchand', 'payeur', heroId);
-  if (payeur) return payeur;
-  actions.fenetreChoisir('marchand', 'payeur', heroId);
-  actions.fenetreChoisir('marchand', 'payer', true);
-  const lignes = get().merchant?.pendingDistribution ?? [];
-  for (const d of lignes) actions.fenetreChoisir('marchand', 'repartition', d.uid, heroId);
-  fermerLEtal(actions, get);
-  for (const d of lignes) {
-    if (!('item' in d)) continue;
-    const porter = gestesDeLObjet(get(), heroId, d.item.uid)?.porter;
-    if (porter && !porter.porte && porter.refus === null) actions.equiperLObjet(d.item.uid, true);
-  }
-  return null;
-}
-
-/** L'achat de l'objet `a` par le héros `heroId`, à la première échoppe du lieu de sa compagnie dont l'offre d'achat se
- *  prend (`echoppesAchetables`, `refusDeLOffreDuService`, `prendreLOffre`) et dont l'étal le porte. L'étal est une
- *  décision de groupe (`refusDeDecisionDeGroupe`), refusée avant de l'ouvrir ; l'étal dont le tirage pose son jet au lieu
- *  de s'ouvrir (#273) rend `tirageEnAttente`. */
+/** L'achat de l'objet `a` par le héros `heroId`, de sa bourse, au premier étal du lieu de sa compagnie qui le porte
+ *  (`auxEtalsDuLieu`). */
 function acheterLObjet(actions: ActionsDuNoyau, get: Get, heroId: string, a: AchatDObjet): RaisonDuRefus | null {
-  const duGroupe = refusDeDecisionDeGroupe(get());
-  if (duGroupe) return duGroupe;
+  const article = refKey(a.ref.id, a.ref.spec);
   const compagnie = compagnieDeLaPlace(get(), garanti(placeDuHeros(get(), heroId), heroId, 'héros placé'));
-  for (const { echoppe: svc, offre } of echoppesAchetables(get(), compagnie).filter((x) => refusDeLOffreDuService(get(), x.echoppe.id, x.offre.id, compagnie) === null)) {
-    actions.prendreLOffre(svc.id, offre.id, compagnie);
-    if (!get().merchant && get().pendingCascade) return { motif: 'tirageEnAttente' };
-    const article = refKey(a.ref.id, a.ref.spec);
-    if (get().merchant?.stock.some((l) => l.id === article && l.qty > 0)) return payerALEtal(actions, get, heroId, article);
-    fermerLEtal(actions, get);
-  }
-  return null;
+  return auxEtalsDuLieu(actions, get, compagnie, () => {
+    if (!enStock(get(), article)) return undefined;
+    return payerALEtal(actions, get, [{ article, heroId }], heroId);
+  }) ?? null;
 }
 
 /** Le canal d'achat du noyau (`CanalDAchat`) au héros `heroId` : l'achat de PX joue le geste de son offre (`offreDAchat`),

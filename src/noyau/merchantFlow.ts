@@ -56,6 +56,7 @@ import {
   type CatalogItem,
   type StockLine,
 } from '../engine/disponibilite';
+import { BANDAGES } from '../engine/healing';
 import { currentSeason } from '../engine/travelStages';
 import { difficultySchema, settlementSchema, type Settlement } from '../data/schemas/grammaire/valeurs';
 import { AVAILABILITIES, type Availability } from '../engine/types';
@@ -655,6 +656,17 @@ type EtatDeLEchoppe = Jeu & CatalogueDeLaPartie;
 function entreeDeDisponibilite(l: StockLine): EntreeDuJournal {
   return { sorte: 'jet', camp: campDuJet(null, { libelle: dataLabel(l.label) }, l.test!), reussi: true, contexte: { id: 'disponibilite', quantite: l.qty } };
 }
+/** Un étal d'archétype `arch` vend-il le trapping `t` : ceux de son `rayon`, sinon ceux de ses catégories. */
+const vendLeTrapping = (arch: MerchantArchetypeDef, rayon: readonly string[] | undefined, t: TrappingData): boolean =>
+  (rayon ? rayon.includes(t.id)
+    : (!arch.category.categories || arch.category.categories.includes(t.categorie)) && (!arch.category.subTypes || (t.subType !== null && arch.category.subTypes.some((id) => id === t.subType?.id))));
+
+/** L'étal d'archétype `archetype` vend-il des vivres ? MyEdO/game#5602 */
+export function vendDesVivres(archetype: string, cat: Catalogue): boolean {
+  const arch = garanti(entreeDe('merchants', archetype, cat), archetype, 'archétype du marchand');
+  return trappingsEnVente(cat).some((t) => t.capabilities?.isRations && vendLeTrapping(arch, arch.rayon, t));
+}
+
 /** Instantané de stock FRAIS d'un archétype à un instant `now`, avec un bonus de Disponibilité (Carrière
  *  cohérente + éventuelle recherche active, LDB 59 l.50). PUR (aucun `set`/`ecrireAuJournal`) — SOURCE UNIQUE de calcul,
  *  seedée déterministe pour un `(entityId, période, gossipDay)` donné : le siège qui la lance (local inline
@@ -670,12 +682,9 @@ function computeFreshStockLines(
   const marketMode = marketRule(ent, 'marketMode', cat) as string;
   const rayon = ent?.merchant?.rayon ?? arch.rayon;
   const saison = currentSeason(now, cat);
-  const vendu = rayon
-    ? (t: TrappingData) => rayon.includes(t.id)
-    : (t: TrappingData) => (!arch.category.categories || arch.category.categories.includes(t.categorie)) && (!arch.category.subTypes || (t.subType !== null && arch.category.subTypes.some((id) => id === t.subType?.id)));
   const articles: CatalogItem[] = trappingsEnVente(cat)
-    .filter(vendu)
-    .flatMap((t) => {
+    .filter((t) => vendLeTrapping(arch, rayon, t))
+    .flatMap((t): CatalogItem[] => {
       const base: CatalogItem['availability'] = isTradable(t.availability) ? disponibiliteEnSaison(t.availability, t.saisons, saison) : null;
       const av = guild && base ? shiftAvailability(base, { qualities: t.qualities }, { guild: true }, cat) : base;
       // Un objet au prix de son sujet se vend par spécialisation, une ligne chacune. CRB 097 l.15-17
@@ -684,7 +693,7 @@ function computeFreshStockLines(
       const auTirage = (cle: IdDArticle) => (catalogEntryOf(cle, cat)?.price ? av : null);
       return parSujet.length
         ? parSujet.map((spec) => ({ id: refKey(t.id, spec), label: refLabel('trappings', { id: t.id, spec }, undefined, cat), availability: auTirage(refKey(t.id, spec)) }))
-        : [{ id: t.id, label: t.label, availability: auTirage(t.id) }];
+        : [{ id: t.id, label: t.label, availability: auTirage(t.id), deRoute: t.capabilities?.isRations === true || t.id === BANDAGES }];
     });
   // Unités vendues (#619 Lot A) — DÉRIVÉES des catégories `arch.unitKinds` (`unitIdsOfKind`, jamais une
   // liste d'ids en dur), MÊME catalogue/tirage que les trappings (aucune 2e sommation de stock) ; la
@@ -1089,19 +1098,26 @@ function payerLesAchats(get: Get, set: Set): void {
     };
   });
   const receveur = contexte.contrepartie?.receveur;
-  if (receveur) creditBourse(get, set, receveur.id, total);
+  const encaisse = margeDeLEtal(m, total);
+  if (receveur) creditBourse(get, set, receveur.id, encaisse);
   get().ecrireAuJournal([
     ...faitsDuMouvement(get(), debits, -1, { libelle: t('mf.achat') }), ...rabais,
-    ...(receveur ? faitsDuMouvement(get(), { [receveur.id]: total }, 1, { libelle: t('mf.achat') }) : []),
+    ...(receveur ? faitsDuMouvement(get(), { [receveur.id]: encaisse }, 1, { libelle: t('mf.achat') }) : []),
   ]);
 }
 
+/** Ce que le tenant de l'étal garde de `montant`, le prix d'un article de son stock : le reste paie son fournisseur, à la
+ *  part du prix dont l'étal paie ce qu'on lui vend (`MerchantState.resaleRate`). LDB 59 l.54 ; valeur d'adaptation
+ *  MyEdO/game#7616 */
+const margeDeLEtal = (m: MerchantState, montant: Money): Money => fromBrass(Math.max(0, Math.floor(toBrass(montant) * (1 - m.resaleRate))));
+
 /** L'écart de prix `ecart` (en sous de cuivre) d'une ligne d'achat dont la version de Taille change avec son destinataire
- *  `heroId` : payé comme l'achat (`payeur` seul ou la cotisation), et versé au receveur de la contrepartie ; ou rendu au
- *  destinataire, repris au receveur. Refusé, et dit, quand il n'est pas payable. ADE II 02 l.751 ; CRB 087 l.56 ; #4091 */
+ *  `heroId` : payé comme l'achat (`payeur` seul ou la cotisation), sa marge (`margeDeLEtal`) versée au receveur de la
+ *  contrepartie ; ou rendu au destinataire, sa marge reprise au receveur. Refusé, et dit, quand il n'est pas payable. ADE II 02 l.751 ; CRB 087 l.56 ; #4091 */
 function reglerLEcartDeTaille(get: Get, set: Set, m: MerchantState, contexte: ContexteDAchat, heroId: string, ecart: number, label: string): boolean {
   if (!ecart) return true;
   const montant = fromBrass(Math.abs(ecart));
+  const marge = margeDeLEtal(m, montant);
   const receveur = contexte.contrepartie?.receveur;
   const source = { libelle: t('mf.ecartDeTaille', { label }) };
   if (ecart > 0) {
@@ -1110,19 +1126,19 @@ function reglerLEcartDeTaille(get: Get, set: Set, m: MerchantState, contexte: Co
       ? payFromGroup(get, set, montant, { motif: 'achat' }, contexte.cotisation)
       : payWithAllocation(get, set, { debits: seul, motif: 'achat' }) ? seul : null;
     if (!debits) return !refuserGeste(get, set, { motif: 'ecartDeTailleImpayable', objet: dataLabel(label), cout: montant });
-    if (receveur) creditBourse(get, set, receveur.id, montant);
+    if (receveur) creditBourse(get, set, receveur.id, marge);
     get().ecrireAuJournal([
       ...faitsDuMouvement(get(), debits, -1, source),
-      ...(receveur ? faitsDuMouvement(get(), { [receveur.id]: montant }, 1, source) : []),
+      ...(receveur ? faitsDuMouvement(get(), { [receveur.id]: marge }, 1, source) : []),
     ]);
     return true;
   }
-  if (receveur && !payWithAllocation(get, set, { debits: soloPayer(receveur.id, montant), motif: 'achat' })) {
+  if (receveur && !payWithAllocation(get, set, { debits: soloPayer(receveur.id, marge), motif: 'achat' })) {
     return !refuserGeste(get, set, { motif: 'ecartDeTailleIrremboursable', objet: dataLabel(label), cout: montant });
   }
   creditBourse(get, set, heroId, montant);
   get().ecrireAuJournal([
-    ...(receveur ? faitsDuMouvement(get(), { [receveur.id]: montant }, -1, source) : []),
+    ...(receveur ? faitsDuMouvement(get(), { [receveur.id]: marge }, -1, source) : []),
     ...faitsDuMouvement(get(), { [heroId]: montant }, 1, source),
   ]);
   return true;

@@ -732,6 +732,22 @@ describe('ce que le temps d’une Étape change à ses Activités, ses voyageurs
     expect(de(jouees, 'etapeFinDEtape').map((j) => j.tenues)).toEqual([[ABRI], ['approvisionnement']]);
   });
 
+  it('un temps qui impose son Activité la donne aussi au voyageur que rien ne postait ; l’Étape suivante se joue sans poste', () => {
+    const jouees = sousLaPluie(2, { activitesSeules: [ABRI] });
+    partir();
+    banc.setState((s) => ({ travelPlan: { ...s.travelPlan!, postes: {} } }));
+    poursuivreJusquALArrivee(pluieAuDepart());
+    expect(de(jouees, 'etapeFinDEtape').map((j) => j.tenues)).toEqual([[ABRI], []]);
+    expect(compte(jouees, 'rencontreDeVoyage'), 'celle que l’issue de l’abri appelle').toBe(1);
+  });
+
+  it('une route sans Étape se marche d’une traite : ni Météo, ni Activité, ni Rencontre d’Étape (MyEdO/game#7525)', () => {
+    poser({ ...enEtapes(0), km: 20 }, true);
+    const jouees = relever();
+    voyagerJusquALArrivee();
+    expect(jouees.map((j) => j.kind)).toEqual([]);
+  });
+
   /** La suite d'une tempête : une Étape de plus, et trois Blessures à chacun sans l'abri. */
   const TEMPETE: Variante['pluie'] = { consequence: { kind: 'sequence', etapes: [
     { kind: 'effet', effet: { type: 'ops', on: 'groupe', ops: [{ op: 'etapes', n: 1 }] } },

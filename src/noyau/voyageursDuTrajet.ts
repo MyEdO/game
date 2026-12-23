@@ -7,6 +7,7 @@ import { abriTrouve, activitesDEtape, stageAssignmentFromRoles } from '../engine
 import { catalogueDu } from '../engine/catalogueDu';
 import { MINUTES_PER_DAY } from '../engine/clock';
 import { isOutOfAction } from '../engine/conditions';
+import { aCourtDeVivres } from '../engine/provisions';
 import { abriterDeLExposition, fixerLEcheanceDExposition } from '../engine/exposure';
 import { temperatureDef, weatherCondition } from '../engine/travelStages';
 import type { Combatant } from '../engine/types';
@@ -90,14 +91,21 @@ export function changerLesEtapes(set: Set, voyageurs: VoyageursDuTrajet, n: numb
 export const maladiesAuDepart = (s: Jeu & Partial<CatalogueDeLaPartie>, voyageurs: VoyageursDuTrajet): string[] =>
   [...effectifDesVoyageurs(s, voyageurs), ...betesHorsRencontre(s, voyageurs)].flatMap((h) => (h.diseases ?? []).map((d) => cleDeMaladieDeVoyage(h.id, d.id)));
 
-/** L'état initial des `etapes` Étapes du trajet des `voyageurs` sur la route `route` : aucune ouverte, le poste de chaque
- *  marcheur parmi les Activités de son profil (`stageAssignmentFromRoles`, `activitesDEtape`) et les maladies au départ (`maladiesAuDepart`). Le constructeur des deux départs.
- *  EDOC 08 l.9, l.23 ; EDOC 09 l.21 */
-export const etatInitialDEtape = (s: Jeu & Partial<CatalogueDeLaPartie>, voyageurs: VoyageursDuTrajet, route: string, etapes: number): EtatDEtape => {
+/** Le poste de chaque marcheur des `voyageurs` sur la route `route`, dont il reste `jours` jours, parmi les Activités de son
+ *  profil (`stageAssignmentFromRoles`, `activitesDEtape`), ceux que leurs vivres n'y portent pas à nourrir
+ *  (`aCourtDeVivres`), hors d'une route à auberges. EDOC 08 l.131 ; LDB 51 l.195 ; MyEdO/game#7616 */
+export function postesDeLaRoute(s: Jeu & Partial<CatalogueDeLaPartie>, voyageurs: VoyageursDuTrajet, route: string, jours: number): EtatDEtape['postes'] {
   const cat = catalogueDu(s);
-  const activites = activitesDEtape(profilDeVoyageDeLaRoute(s.worldMap, route, cat), undefined, cat);
-  return { etapes, etapesOuvertes: 0, postes: stageAssignmentFromRoles(marcheursDe(s, voyageurs), activites, cat), diseasesAtStart: maladiesAuDepart(s, voyageurs) };
-};
+  const marcheurs = marcheursDe(s, voyageurs);
+  const auberges = s.worldMap?.routes.find((r) => r.id === route)?.inns;
+  return stageAssignmentFromRoles(marcheurs, activitesDEtape(profilDeVoyageDeLaRoute(s.worldMap, route, cat), undefined, cat), cat, auberges ? 0 : aCourtDeVivres(marcheurs, jours, cat).length);
+}
+
+/** L'état initial des `etapes` Étapes, en `jours` jours, du trajet des `voyageurs` sur la route `route` : aucune ouverte, le
+ *  poste de chaque marcheur (`postesDeLaRoute`) et les maladies au départ (`maladiesAuDepart`). Le constructeur des deux départs.
+ *  EDOC 08 l.9, l.23 ; EDOC 09 l.21 */
+export const etatInitialDEtape = (s: Jeu & Partial<CatalogueDeLaPartie>, voyageurs: VoyageursDuTrajet, route: string, etapes: number, jours: number): EtatDEtape =>
+  ({ etapes, etapesOuvertes: 0, postes: postesDeLaRoute(s, voyageurs, route, jours), diseasesAtStart: maladiesAuDepart(s, voyageurs) });
 
 /** L'horloge arrive à la minute `minute` : l'abri trouvé à une Étape ouverte, ni close ni interrompue, y vaut encore (`abriterDeLExposition`), et les
  *  pénalités d'une température tentée à son ouverture (`aLOuverture`) y pèsent encore (`fixerLEcheanceDExposition`).

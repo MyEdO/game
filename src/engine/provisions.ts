@@ -257,6 +257,19 @@ export function joursDeVivres(c: Combatant, cat: Catalogue): number {
   return Math.floor(rationCount(c) / traitConsumptionFactor(c, cat)) * (subsisteAvecPeu(c, cat) ? 2 : 1) + (c.hunger?.coveredDay ? 1 : 0);
 }
 
+/** Les rations dont le sac de `c` nourrit `jours` jours, l'inverse de `joursDeVivres` ; 0 : il ne connaît pas la faim.
+ *  LDB 10 l.139 ; LDB 48 l.762 ; ADE II 02 l.751 */
+export function rationsPour(c: Combatant, jours: number, cat: Catalogue): number {
+  if (hasActiveFlag(c, 'noHunger')) return 0;
+  const repas = Math.ceil(Math.max(0, jours - (c.hunger?.coveredDay ? 1 : 0)) / (subsisteAvecPeu(c, cat) ? 2 : 1));
+  return Math.ceil(repas * traitConsumptionFactor(c, cat));
+}
+
+/** Ceux de `membres` dont le sac ne couvre pas `jours` jours (`joursDeVivres`) ; aucun sous des vivres assurés
+ *  (`vivresAssuresParmi`). LDB 18 l.338 ; Lustria 88 l.68 */
+export const aCourtDeVivres = (membres: readonly Combatant[], jours: number, cat: Catalogue): Combatant[] =>
+  (vivresAssuresParmi(membres) ? [] : membres.filter((h) => !h.dead && joursDeVivres(h, cat) < jours));
+
 /** LDB 10 l.139 */
 const subsisteAvecPeu = (c: Combatant, cat: Catalogue): boolean => passiveMods(c, cat).some((m) => m.op.op === 'subsisterAvecPeu');
 

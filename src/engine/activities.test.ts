@@ -33,6 +33,8 @@ import {
   posteEpingle,
   refusCandidatActivite,
   stageAssignmentFromRoles,
+  CIBLE_DU_FOURRAGEUR,
+  CIBLE_DU_ROLE_EPUISANT,
   matchOutcomes,
   matchBattleOutcomes,
   activityAvailableAt,
@@ -49,6 +51,7 @@ import { schema as activitesSchema } from '../data/schemas/defs/activities';
 import { parserSousCatalogue } from '../data/schemas/catalogue/references';
 import { collectionDuCatalogue, entreeDe } from '../data/schemas/catalogue/catalogue';
 import { skillInstanceLabel } from '../data/schemas/catalogue/libelles';
+import { JUNGLE, LIVRE_DES_PROFILS } from './profilsDeVoyageDeTest.testkit';
 import { catalogueDeTest, idDeFixtureSousCatalogue, livreDe, REGLES_DES_FLUX, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { combattantDeTest, type SurchargeDeCombattant } from './combattantDeTest.testkit';
 import { desEnSuite } from './dice.testkit';
@@ -63,11 +66,16 @@ const talent = (id: string, extra: Partial<TalentDeTest> = {}): TalentDeTest =>
   ({ id, type: 'talents', label: `Talent ${id}`, max: 3, test: null, specs: [], source, ...extra });
 const competence = (id: string, characteristic: CompetenceDeTest['characteristic'], acces: CompetenceDeTest['acces'], extra: Partial<CompetenceDeTest> = {}): CompetenceDeTest =>
   ({ id, type: 'skills', label: `Compétence ${id}`, characteristic, acces, specs: [], source, ...extra });
+const PAR_DR = { aLaReussite: 1, perSL: { every: 1, amount: 1 } };
 const vide = catalogueDeTest({});
 const CARRIERE = idDeFixtureSousCatalogue('career', 'carriere-de-test', undefined, vide);
 const cat = catalogueDeTest({
   regles: {},
   'reglesOptionnelles.json': REGLES_DES_FLUX,
+  'regles.json': [{
+    id: 'trouver-de-la-nourriture', type: 'regles', label: 'Fourrage de test', desc: 'Fourrage de test.', source,
+    fourrage: { recherche: PAR_DR, chasse: PAR_DR, piegeage: PAR_DR },
+  }],
   'books.json': [
     { id: 'livre-de-test', type: 'books', label: 'Livre de test', abbr: 'T', language: 'VF', folder: null },
     { id: 'livre-4e', type: 'books', label: 'Cœur 4e', abbr: 'T4', language: 'VF', folder: null, coeur: '4e' },
@@ -306,6 +314,30 @@ describe('rôle de marche persistant (travelRole) — « les mêmes au même pos
     expect(defaultTravelRole(survivant, activitiesFor('voyage', cat), cat)).toBe('fourrage');
   });
 
+  // LDB 09 l.562-564 ; MyEdO/game#7616
+  it('stageAssignmentFromRoles : à court de vivres, les mieux placés fourragent jusqu’à nourrir les bouches, les autres gardent leur rôle', () => {
+    const guetteur = (id: string, survie: number) => {
+      const h = mk(id);
+      h.skills.push({ id: 'perception', characteristic: 'initiative', advances: 80 }, { id: 'survie', characteristic: 'intelligence', advances: survie });
+      return h;
+    };
+    const groupe = [guetteur('A', 10), guetteur('B', 30), guetteur('C', 20)];
+    const voyage = activitiesFor('voyage', cat);
+    const roles = (bouches: number) => Object.values(stageAssignmentFromRoles(groupe, voyage, cat, bouches)).map((p) => p.activityId);
+    expect([roles(0), roles(1), roles(2), roles(9)]).toEqual([
+      ['guet', 'guet', 'guet'], ['guet', 'fourrage', 'guet'], ['guet', 'fourrage', 'fourrage'], ['fourrage', 'fourrage', 'fourrage'],
+    ]);
+    groupe[0].travelRole = { activityId: 'fourrage' };
+    groupe[1].travelRole = { activityId: 'guet' };
+    expect([roles(1), roles(2)]).toEqual([['fourrage', 'guet', 'guet'], ['fourrage', 'guet', 'fourrage']]);
+  });
+
+  // MyEdO/game#7616
+  it('stageAssignmentFromRoles : à court de vivres, un héros sous la cible du fourrageur garde son rôle', () => {
+    const roles = (intelligence: number) => stageAssignmentFromRoles([heros({ id: 'A', characteristics: { intelligence } })], activitiesFor('voyage', cat), cat, 3).A.activityId;
+    expect([roles(CIBLE_DU_FOURRAGEUR), roles(CIBLE_DU_FOURRAGEUR - 1)]).toEqual(['fourrage', 'guet']);
+  });
+
   // EDOC 8 l.131 ; LDB 09 l.30 ; #2588.
   it('defaultTravelRole : un héros qui ne peut tenter aucun poste n’en reçoit aucun d’office', () => {
     const ko = mk('K');
@@ -313,6 +345,19 @@ describe('rôle de marche persistant (travelRole) — « les mêmes au même pos
     projeterLesEtats(ko, [...ko.conditions, { id: 'inconscient', value: 1 }]);
     expect(defaultTravelRole(ko, activitiesFor('voyage', cat), cat)).toBeNull();
     expect(stageAssignmentFromRoles([ko], activitiesFor('voyage', cat), cat)).toEqual({});
+  });
+
+  // Lustria 83 l.66-68 ; MyEdO/game#7616
+  it('defaultTravelRole : où le repos laisse l’Exténué, un héros qui a plus de chances d’échouer que de réussir s’abstient', () => {
+    const role = (initiative: number, fatigueTenace: boolean) => {
+      const jungle = catalogueDeTest({
+        ...livreDe(cat),
+        'profils-de-voyage.json': LIVRE_DES_PROFILS['profils-de-voyage.json'].map((p) => (p.id === JUNGLE && fatigueTenace ? { ...p, fatigueTenace: true as const } : p)),
+        'activities.json': livreDe(cat)['activities.json']!.filter((a) => a.id === 'guet').map((a) => ({ ...a, profils: [JUNGLE] })),
+      });
+      return defaultTravelRole(heros({ characteristics: { initiative } }), activitiesFor('voyage', jungle), jungle);
+    };
+    expect([role(CIBLE_DU_ROLE_EPUISANT, true), role(CIBLE_DU_ROLE_EPUISANT - 1, true), role(CIBLE_DU_ROLE_EPUISANT - 1, false)]).toEqual(['guet', null, 'guet']);
   });
 
   it("l'assignation d'Étape est initialisée depuis les rôles (0 clic) ; travelRole épinglé prime", () => {

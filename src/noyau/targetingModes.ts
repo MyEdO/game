@@ -294,8 +294,9 @@ export function batteryBlock(get: Get, ship: Combatant, target: Combatant): { re
   const distance = distanceDeCombat(s.scene, ship, target, cat);
   if (maxRange && rangeBandId(distance, maxRange, mpt, cat) == null)
     return { reason: 'range', refus: { motif: 'bordeeHorsPortee', navire: nomDe(ship) } };
-  // LDB 13 l.114 ; EDOC 08 l.76, l.82
-  if (castTargetSightBlocked(get, pointDeVueDe(ship, ship.pos!, cat), target)) return { reason: 'los', refus: { motif: 'ligneDeVueMasquee' } };
+  // La vue de la bordée est celle de ses pièces, chacune de son chef posté, sinon de la coque. LDB 13 l.114 ; EDOC 08 l.76, l.82
+  const tireurs = postes.map((p) => s.battle?.combatants.find((c) => c.pos && c.id === p.crewIds?.[0]) ?? ship);
+  if (tireurs.every((c) => castTargetSightBlocked(get, pointDeVueDe(c, c.pos!, cat), target))) return { reason: 'los', refus: { motif: 'ligneDeVueMasquee' } };
   return null;
 }
 

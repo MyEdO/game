@@ -8,7 +8,7 @@ import type { Designe, RaisonDuRefus } from '../engine/journal';
 import type { Possession } from '../engine/possession';
 import type { Compagnie, Jeu, MembreDeLaReserve, PorteurDObjectif } from './etat';
 import type { IdDeCompagnie, IdDeHerosPlace } from './designations';
-import type { RefDeLieu } from '../data/schemas/grammaire/lieu';
+import { cleDuNoeud, type RefDeLieu } from '../data/schemas/grammaire/lieu';
 import type { Id } from '../data/schemas/grammaire/ref';
 import type { IdDeLieu } from '../lib/idDeLieu';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
@@ -234,6 +234,18 @@ export function placeDuHeros(s: EtatDesPlaces, id: string): PlaceDuHeros | undef
   if (reserve) return { ou: 'reserve', compagnie: reserve.compagnie, heros: reserve.membre.heros };
   const detenu = s.detenus.find((d) => d.heros.id === id);
   return detenu && { ou: 'geole', compagnie: detenu.compagnie, heros: detenu.heros };
+}
+
+/** Ceux qui peuvent agir auprès du porteur `id`, lui compris : le groupe pour un engagé ou une bête, sinon les membres vivants
+ *  de sa réserve au même logement que lui, ou sans logement comme lui ; personne en geôle. MyEdO/game#7616 */
+export function aupresDe(s: EtatDesPlaces, id: string): Combatant[] {
+  const place = placeDuHeros(s, id);
+  if (!place || place.ou === 'groupe') return s.party;
+  if (place.ou === 'geole') return [];
+  const reserve = compagnieParId(s, place.compagnie)!.reserve;
+  const noeud = (m: Compagnie['reserve'][number] | undefined) => m?.lieu && cleDuNoeud(m.lieu.noeud);
+  const sien = noeud(reserve.find((m) => m.heros.id === id));
+  return reserve.filter((m) => !m.heros.dead && noeud(m) === sien).map((m) => m.heros);
 }
 
 /** Les Hommes de main du héros `patron` : les héros placés (`herosPlaces`) dont il est le patron.

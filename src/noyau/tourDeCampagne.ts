@@ -65,6 +65,7 @@ import {
   estUnLieuDeSaFaction,
   herosDeLaReserve,
   logesQuiRestent,
+  avecLaPosition,
   membresDebout,
   videeParLaMort,
   type EtatDesCompagnies,
@@ -85,10 +86,10 @@ import {
   enVille,
   type OuSurLaCarte,
 } from './worldMap';
-import { installerLeReserviste, logerLaCompagnieASonLieu } from './lieuDeLaReserve';
+import { installerLeReserviste, logementDuLieu, logerLaCompagnieASonLieu, noteDuJour } from './lieuDeLaReserve';
 import { nourrieAuLieu, quitterLeTravail, retenueAuTravail, sansLeSou, seMettreAuTravail } from './travailDesCompagnies';
 import { estUneAgglomeration } from '../engine/croissances';
-import { conditionCtxDe, faitsDuMouvement, payFromGroup } from './bourseFlow';
+import { conditionCtxDe, cotisationDeLaCompagnie, faitsDuMouvement, payFromGroup, refusDuMontant } from './bourseFlow';
 import {
   baseHoursPerDay,
   declareArrivalDiseases,
@@ -102,7 +103,8 @@ import {
 } from './travelFlow';
 import { etatInitialDEtape, marcheursDe, minuteDeMarche, trajetDEtape, type EtatDEtape } from './voyageursDuTrajet';
 import { applyTravelFatigue, travelModeLabels, type TravelMode } from '../engine/travel';
-import { toBrass, type Money } from '../engine/money';
+import { fromBrass, priceToMoney, toBrass, type Money } from '../engine/money';
+import { catalogEntryOf } from '../engine/articles';
 import { libelleDuTeste, monoStep, openSequence } from './rollSeam';
 import { etapeDeMarcheForcee } from './restFlow';
 import { nightBands } from './nightBands';
@@ -113,8 +115,10 @@ import { tableTotale } from '../lib/tableTotale';
 import { jouerLesOpsDuMonde } from './opsDuMonde';
 import { applyEffects, cloturer, comptePorteursDeSuite, confierLaSuite, jouerFlowEntier, MAIN_RENDUE, nePeutPasDifferer, runFlow } from './combatEffects';
 import { issueEntiere, jouerPourLIA } from './cascade';
-import { acheteurDesPrises } from './merchantFlow';
-import { contratsOuverts, lieuxDeLObjet, lieuxDesContrats, offresDesObjets } from './lieuFlow';
+import { acheteurDesPrises, vendDesVivres } from './merchantFlow';
+import { contratsOuverts, echoppesAchetables, lieuxDeLObjet, lieuxDesContrats, offresDesObjets, refusDeLOffreDuService } from './lieuFlow';
+import { acheterLesPreparatifs } from './achatsALEtal';
+import { preparatifsDuTrajet, type Preparatif, type Troncon } from './preparatifs';
 import { creerLaCompagnie, objectifsEnCours, poserLOffrande, type OptionsDeCreationDeCompagnie } from './partyFlow';
 import { engagerLEffectifDeDepart, recompenserLaCompagnie } from './piloteDesCompagnies';
 import { delitsDe, impunite, lieuxAPatrouiller, jouerLeGesteDeJustice, jugerLeTour } from './justiceDuTour';
@@ -675,6 +679,73 @@ function modeDeLIA(s: Jeu, id: IdDeCompagnie, route: MapRoute, depart: IdDeLieu,
   return garanti(meilleur, route.id, 'mode de la route ouverte').mode;
 }
 
+/** Un tronçon du chemin d'une compagnie : le lieu où il mène, et le prix de son passage, en sous de cuivre. */
+interface TronconPaye extends Troncon { vers: IdDeLieu; passage: number }
+
+/** Le chemin de la compagnie `id` depuis `depuis` jusqu'au lieu `cible` par ses routes ouvertes (`routesOuvertes`), au plus
+ *  court en kilomètres (`distancesDepuis`), chaque route aux jours et au prix du passage de sa marche au mode de l'IA
+ *  (`modeDeLIA`) ; vide sans chemin. */
+function cheminVers(s: Jeu, id: IdDeCompagnie, depuis: IdDeLieu, cible: IdDeLieu, heuresParJour: number | undefined): TronconPaye[] {
+  const { precedent } = distancesDepuis(depuis, (l) => arcsDesRoutes(routesOuvertes(s, id, l), l, (r) => r.km));
+  const troncons: TronconPaye[] = [];
+  for (let ici = cible; ici !== depuis;) {
+    const route = precedent.get(ici);
+    if (!route) return [];
+    const vers = ici;
+    ici = otherEnd(route, ici);
+    const { plan, passage } = devisDeMarche(s, id, route, ici, modeDeLIA(s, id, route, ici, heuresParJour), heuresParJour);
+    troncons.unshift({ route, vers, jours: garanti(plan, route.id, 'plan de la route ouverte').days, passage: passage?.cost ? toBrass(passage.cost) : 0 });
+  }
+  return troncons;
+}
+
+/** Une échoppe du lieu `lieu` vend-elle des vivres à la compagnie `id` ? */
+const ravitaille = (s: Jeu & CatalogueDeLaPartie, id: IdDeCompagnie, lieu: IdDeLieu): boolean => {
+  const surPlace = { ...s, ...avecLaPosition(s, { lieu }, id) };
+  return echoppesAchetables(surPlace, id).some(({ echoppe, offre }) => vendDesVivres(echoppe.merchantArchetype, s.catalogue) && refusDeLOffreDuService(surPlace, echoppe.id, offre.id, id) === null);
+};
+
+/** La part de ses vivres sous laquelle une compagnie se ravitaille avant de partir. Valeur maison MyEdO/game#7616 */
+const PART_DES_VIVRES = 1 / 2;
+
+/** Ce que la compagnie `id` prévoit avant de marcher vers le motif `motif`, le sien par défaut : son trajet, le chemin du
+ *  lieu du motif (`cheminVers`), et quand ce lieu ne la ravitaille pas (`ravitaille`), le tour qu'elle y passe et le
+ *  retour ; l'argent qu'elle garde (`frais`), ses passages, la note d'un tour (`noteDuJour`) à chaque halte et la réserve
+ *  de son profil (`ordres.reserve`) ; et des sortes que son profil juge indispensables (`ordres.preparation`), dans son
+ *  ordre, les `preparatifs` de ce trajet (`preparatifsDuTrajet`). `undefined` au repli, et sans profil qui en juge. PUR.
+ *  MyEdO/game#5602 */
+function previsionsDeLIA(s: Jeu & CatalogueDeLaPartie, id: IdDeCompagnie, motif = compagnieParId(s, id)?.pilotage?.motif): { preparatifs: Preparatif[]; frais: number } | undefined {
+  const c = compagnieParId(s, id);
+  const depuis = c?.position?.lieu;
+  const ordres = c?.pilotage && s.profilsDeCompagnie[c.pilotage.profil]?.ordres;
+  if (depuis === undefined || !motif || motif.but === 'replier' || !ordres?.preparation?.length) return undefined;
+  const aller = cheminVers(s, id, depuis, motif.cible.lieu, ordres.heuresParJour);
+  const tour = s.reglageDuTour ? dureeDuTour(s.reglageDuTour, s.catalogue) / MINUTES_PER_DAY : 0;
+  const sejour = aller.slice(-1).map((troncon) => ({ ...troncon, jours: tour }));
+  const retour = ravitaille(s, id, motif.cible.lieu) ? [] : cheminVers(s, id, motif.cible.lieu, depuis, ordres.heuresParJour);
+  const preparatifs = preparatifsDuTrajet(s, { compagnie: id }, retour.length ? [...aller, ...sejour, ...retour] : aller);
+  const membres = effectifDeLaCompagnie(s, id).filter((h) => !h.dead);
+  const noteDuTour = (lieu: IdDeLieu) => {
+    const logement = logementDuLieu(s, garanti(placeById(s.worldMap!, lieu), lieu, 'halte du chemin'), id);
+    return logement ? tour * membres.reduce((n, h) => n + noteDuJour(h, logement, s), 0) : 0;
+  };
+  const frais = [aller, retour].flatMap((chemin) => [...chemin.map((t) => t.passage), ...chemin.slice(0, -1).map((t) => noteDuTour(t.vers))]).reduce((n, prix) => n + prix, ordres.reserve ?? 0);
+  return { preparatifs: ordres.preparation.flatMap((sorte) => preparatifs.filter((p) => p.sorte === sorte)), frais: Math.ceil(frais) };
+}
+
+/** Le lieu où la compagnie `id` va d'abord se ravitailler avant de suivre le motif `motif` : le plus proche de `lieux` par
+ *  `distance` qui la ravitaille (`ravitaille`), à égalité le premier, quand ses sacs portent moins de `PART_DES_VIVRES` de
+ *  ce que son trajet demande (`previsionsDeLIA`), que son lieu ne la ravitaille pas et que sa cotisation paie ce qui
+ *  manque et ses frais de route ; `undefined` sinon. PUR. MyEdO/game#7616 */
+function ravitaillement(s: Jeu & CatalogueDeLaPartie, id: IdDeCompagnie, depart: IdDeLieu, motif: MotifDeLIA, { distance, lieux }: { distance: ReadonlyMap<IdDeLieu, number>; lieux: readonly IdDeLieu[] }): IdDeLieu | undefined {
+  const previsions = previsionsDeLIA(s, id, motif);
+  const vivres = previsions?.preparatifs.find((p) => p.sorte === 'vivres');
+  if (!vivres || vivres.present >= vivres.requis * PART_DES_VIVRES || ravitaille(s, id, depart)) return undefined;
+  const prix = Math.min(...vivres.voies.map(([o]) => toBrass(priceToMoney(catalogEntryOf(o.id, s.catalogue)!.price))));
+  if (refusDuMontant(s, fromBrass(prix * (vivres.requis - vivres.present) + previsions!.frais), cotisationDeLaCompagnie(s, id))) return undefined;
+  return [...lieux].filter((l) => l !== depart).sort((a, b) => distance.get(a)! - distance.get(b)!).find((l) => ravitaille(s, id, l));
+}
+
 /** L'ordre que l'IA donne à la compagnie `id` sous son profil, et son motif : sans `ordres`, hors carte ou sans membre
  *  debout (`aUnMembreDebout`), tenir, sans motif ; retenue au travail (`retenueAuTravail`) sans être vaincue,
  *  travailler, sans motif ; sinon chaque lieu candidat d'un but (`CANDIDATS`) atteint par les routes ouvertes (`distancesDepuis`) vaut
@@ -699,7 +770,8 @@ function modeDeLIA(s: Jeu, id: IdDeCompagnie, route: MapRoute, depart: IdDeLieu,
  *  motif actif (`lieuxDuGrief`), ses candidats de `chasser` et de `conquerir` ne sont que les lieux qu'il vise ; sans
  *  motif actif, elle rentre : repliée comme une vaincue, son lieu gardé, et sans repli ni abri, tenir. Tenir
  *  devient travailler, s'il est recevable (`refusDOrdonner`), pour une compagnie au travail ou sans le sou (`sansLeSou`),
- *  hors une compagnie sans travail que son motif `commercer`, `servir` ou `sevir` tient à son lieu. Aucun dé.
+ *  hors une compagnie sans travail que son motif `commercer`, `servir` ou `sevir` tient à son lieu. À court de vivres pour
+ *  son chemin, son premier pas est celui de son ravitaillement (`ravitaillement`), son motif gardé. Aucun dé.
  *  PUR. MyEdO/game#5956, MyEdO/game#5959, MyEdO/game#6081, MyEdO/game#6112, MyEdO/game#7013, MyEdO/game#7014,
  *  MyEdO/game#6501, MyEdO/game#7020, MyEdO/game#7113, MyEdO/game#7129, MyEdO/game#7147, MyEdO/game#7216, MyEdO/game#7224 */
 export function ordreDeLIA(s: Jeu & CatalogueDeLaPartie, id: IdDeCompagnie): { ordre: OrdreDeCampagne; motif?: MotifDeLIA } {
@@ -775,7 +847,7 @@ export function ordreDeLIA(s: Jeu & CatalogueDeLaPartie, id: IdDeCompagnie): { o
     : [choisir(partout, butsDesObjectifs, visesDesObjectifs) ?? choisir(partout, ordres.buts) ?? choisir(partout, { defendre: ordres.buts.defendre }, undefined, true), partout];
   if (!meilleur) return tenir();
   const { motif } = meilleur;
-  const pas = par.premierPas.get(motif.cible.lieu);
+  const pas = par.premierPas.get(ravitaillement(s, id, depart, motif, par) ?? motif.cible.lieu);
   const { heuresParJour } = ordres;
   if (!pas) return tenir(motif);
   return { ordre: { verbe: 'deplacer', route: pas.id, vers: { lieu: otherEnd(pas, depart) }, mode: modeDeLIA(s, id, pas, depart, heuresParJour), ...(heuresParJour === undefined ? {} : { heuresParJour }) }, motif };
@@ -1186,8 +1258,18 @@ function prendreUneOffre(get: Get, id: IdDeCompagnie): void {
   if (prise) jouerPourLIA(get, WORLD_STEP_OWNER, (actions) => actions.prendreLOffre(prise.etablissement.id, prise.offre.id, id));
 }
 
+/** La compagnie `id` qui part vers son motif achète aux étals de son lieu ce que son profil juge indispensable à son chemin
+ *  (`previsionsDeLIA`, `acheterLesPreparatifs`), payé de sa cotisation, ses frais de route mis de côté, sous un seul geste de
+ *  l'IA (`jouerPourLIA`) et par les verbes du joueur. MyEdO/game#5602 */
+function sEquiper(get: Get, id: IdDeCompagnie): void {
+  const previsions = previsionsDeLIA(get(), id);
+  if (!previsions?.preparatifs.some((p) => p.present < p.requis)) return;
+  const voyageurs = membresDebout(get(), id).map((h) => h.id);
+  jouerPourLIA(get, WORLD_STEP_OWNER, (actions) => acheterLesPreparatifs(actions, get, id, voyageurs, () => previsionsDeLIA(get(), id)?.preparatifs ?? [], previsions.frais));
+}
+
 /** Étape 2 : chaque ordre révélé s'écrit au journal, avec le motif gardé de sa compagnie (`Compagnie.pilotage.motif`) ;
- *  chaque compagnie vend ses prises à l'étal de son lieu (`vendreSesPrises`), avant tout départ ; chaque compagnie qui tient ou travaille au lieu de
+ *  chaque compagnie vend ses prises à l'étal de son lieu (`vendreSesPrises`), et celle qui part s'y équipe (`sEquiper`), avant tout départ ; chaque compagnie qui tient ou travaille au lieu de
  *  son motif `servir` y prend une offre (`prendreUneOffre`), au lieu de son motif `explorer` sans expédition en cours y
  *  part en expédition (`partirEnExpedition`, à l'origine de son ordre) et visite son site (`visiterOuAttendre`, au rang
  *  de son fait `expedition-partie`) ; à l'ordre `travailler`, elle se met au travail
@@ -1210,7 +1292,8 @@ function revelerEtPartir(get: Get, set: Set): void {
     const motif = pilotage?.motif;
     const faitDeLOrdre = journaliserLOrdre(get, id, ordre);
     vendreSesPrises(get, id);
-    if (ordre.verbe !== 'deplacer') {
+    if (ordre.verbe === 'deplacer') sEquiper(get, id);
+    else {
       const auLieuDuMotif = motif?.cible.lieu === compagnieParId(s, id)?.position?.lieu;
       if (auLieuDuMotif && motif?.but === 'servir') prendreUneOffre(get, id);
       if (auLieuDuMotif && motif?.but === 'explorer' && !compagnieParId(get(), id)?.pilotage?.expedition) {
@@ -1230,7 +1313,7 @@ function revelerEtPartir(get: Get, set: Set): void {
     deplacer(get, set, id, null);
     const designeLeMode = { id: mode, nom: travelModeLabels(catalogueDu(get()))[mode] };
     const faitDuDepart = journaliser(get, { genre: 'depart', numero, compagnie: designeLaCompagnie(get(), id), vers: designeLeLieu(s.worldMap, ordre.vers.lieu), mode: designeLeMode, arrivee, origine: faitDeLOrdre });
-    const etat = etapes === undefined ? {} : etatInitialDEtape(get(), { compagnie: id }, route.id, etapes);
+    const etat = etapes === undefined ? {} : etatInitialDEtape(get(), { compagnie: id }, route.id, etapes, garanti(plan, route.id, 'plan du trajet ordonné').days);
     avecLeTour(set, (tour) => ({ ...tour, trajets: { ...tour.trajets, [id]: { route: route.id, mode, depuis, vers: ordre.vers, depart: debut, heures, H, arrivee, aConfronterDepuis: debut, tranchesJugees: 0, faitDuDepart, ...etat } } }));
     if (motif?.but === 'explorer' && !compagnieParId(get(), id)?.pilotage?.expedition) partirEnExpedition(get, set, id, motif.cible, faitDeLOrdre);
   }

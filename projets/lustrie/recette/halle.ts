@@ -25,8 +25,8 @@ function gardee(parcours: (o: PartieDeLHote) => boolean): Record<string, string>
 
 function halle() {
   let achat: Record<string, string> = {};
-  /** Le marché de Swamp Town vend du bois, et le lot acheté s'y revend. */
-  function boisRevendable(o: PartieDeLHote): boolean {
+  /** Le marché de Swamp Town vend une cargaison, et le lot acheté s'y revend. */
+  function cargaisonRevendable(o: PartieDeLHote): boolean {
     const etat = o.partie.etat;
     const { passer, choisir, agir, decider } = pilote(o);
     const jusqua = (cle: string) => () => fenetreDuJeu(etat())?.cle === cle;
@@ -35,7 +35,7 @@ function halle() {
     agir(o.partie.jouerLeFlowDeScene({ label: 'Avance du marchand', flow: flowFromEffects([effetDArgentDuGroupe({ gold: 100 })]) }));
     choisir(NOM_DE_VERBE.ouvrirLeMarche);
     passer(jusqua('marcheDeTerre'));
-    const offre = marcheEnVue(etat(), etat().catalogue)?.offres.find((e) => e.id === 'bois-terre');
+    const offre = marcheEnVue(etat(), etat().catalogue)?.offres.find((e) => e.acheter.refus === null);
     if (!offre) return false;
     agir({ type: offre.acheter.geste.verbe, args: offre.acheter.geste.args });
     agir({ type: NOM_DE_VERBE.fenetreChoisir, args: ['marcheDeTerre', 'encombrement', 20] });
@@ -46,7 +46,7 @@ function halle() {
     const lots = marcheEnVue(etat(), etat().catalogue)?.cargaison.flatMap((c) => c.lots);
     return !!lots?.some((l) => l.cargo === offre.id && l.enc === 20 && !l.vendre.refus);
   }
-  const vente = gardee(boisRevendable);
+  const vente = gardee(cargaisonRevendable);
   return { achat, vente };
 }
 

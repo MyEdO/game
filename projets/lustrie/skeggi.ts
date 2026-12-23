@@ -23,11 +23,14 @@ const recrues = (n: number, carriere: Extract<Recrue, { carriere: unknown }>['ca
 const creatures = (n: number, ref: Extract<Recrue, { fiche: unknown }>['fiche']['ref']): Recrue[] =>
   Array.from({ length: n }, () => ({ fiche: { ref } }));
 
+type OrdresDuProfil = NonNullable<ProfilsDeCompagnie[string]['ordres']>;
+
 /** Un profil des compagnies, aux buts `buts`, de toutes ses recrues `liste` : une recrue par jour, à une portée de 30 km,
- *  huit heures de marche par jour, et un repli sous la moitié de son effectif. Valeur d'adaptation MyEdO/game#7011 */
-const profil = (buts: NonNullable<ProfilsDeCompagnie[string]['ordres']>['buts'], liste: readonly Recrue[]): ProfilsDeCompagnie[string] => ({
+ *  huit heures de marche par jour, un repli sous la moitié de son effectif, et `preparation`, ce qu'il se procure avant de
+ *  marcher, ses vivres et ses Bandages par défaut, une couronne d'or toujours gardée en bourse. Valeur d'adaptation MyEdO/game#7011 ; MyEdO/game#5602 */
+const profil = (buts: OrdresDuProfil['buts'], liste: readonly Recrue[], preparation: OrdresDuProfil['preparation'] = ['vivres', 'pansement']): ProfilsDeCompagnie[string] => ({
   effectif: liste.length, recrues: liste,
-  periode: 24 * 60, recompense: { bareme: 'seance/bonne' }, ordres: { buts, portee: 30, heuresParJour: 8, seuilDeRepli: 1 / 2 },
+  periode: 24 * 60, recompense: { bareme: 'seance/bonne' }, ordres: { buts, portee: 30, heuresParJour: 8, seuilDeRepli: 1 / 2, preparation, reserve: 240 },
 });
 
 /** Les compagnies que lève la cité-temple pour reprendre ce qu'on lui a pris : la bande de six Saurus et six Skinks
@@ -56,7 +59,7 @@ const PROFILS: ProfilsDeCompagnie = {
   'bande-du-sterk': profil({ conquerir: 1, chasser: 0.6, defendre: 0.5 }, recrues(6, 'ranconneur')),
   'maisonnee-du-negociant': profil({ defendre: 1 }, [...recrues(1, 'marchand', 40), ...recrues(2, 'garde'), ...recrues(1, 'eclaireur')]),
   'maisonnee-du-sterk': profil({ defendre: 1 }, recrues(4, 'ranconneur')),
-  'compagnie-de-defricheurs': profil({ explorer: 1, commercer: 0.8, servir: 0.6, chasser: 0.6, conquerir: 0.2 }, [...recrues(3, 'defricheur'), ...recrues(1, 'medecin')]),
+  'compagnie-de-defricheurs': profil({ explorer: 1, commercer: 0.8, servir: 0.6, chasser: 0.6, conquerir: 0.2 }, [...recrues(3, 'defricheur'), ...recrues(1, 'medecin')], ['vivres', 'pansement', 'carte', 'orientation']),
   ...PROFILS_DES_LEZARDS,
 };
 
@@ -94,8 +97,8 @@ const REGLAGE_DU_TOUR: ReglageDuTour = { duree: { semaines: 1 }, rencontre: 'ren
 /** Un héros, aucun contenu de projet, aucune succession de patron, une réserve, où le héros se détache auprès d'une
  *  compagnie (valeur d'adaptation MyEdO/game#7015), une richesse de départ de 20 couronnes
  *  d'or par compagnie (Lustria 18 l.19 ; valeur d'adaptation MyEdO/game#7016), les profils de ses compagnies et le réglage du tour ; sa composition sous le cœur 5e, avec le voyage par
- *  Étapes de la jungle (`voyage-etapes`, Lustria 83 l.11), chaque Étape d'une durée de marche (`voyage-etapes-duree`,
- *  MyEdO/game#7014) ; sa seule campagne, ni scénario de test ni fiche de dossier. */
+ *  Étapes de la jungle (`voyage-etapes`, Lustria 83 l.11), un trajet durant sa distance à sa vitesse (EDOC 08 l.9 ;
+ *  valeur d'adaptation MyEdO/game#7616) ; sa seule campagne, ni scénario de test ni fiche de dossier. */
 export const contenu: ContenuDUnJeu = {
   id: 'lustrie-skeggi',
   formatDuContenu: null,
@@ -104,7 +107,7 @@ export const contenu: ContenuDUnJeu = {
   tientUneReserve: true,
   richesseDeDepartDeCompagnie: { gold: 20, silver: 0, brass: 0 },
   profilsDeCompagnie: PROFILS, reglageDuTour: REGLAGE_DU_TOUR,
-  composition: { regles: { 'voyage-etapes': true, 'voyage-etapes-duree': true }, coeur: '5e' },
+  composition: { regles: { 'voyage-etapes': true }, coeur: '5e' },
   tailleDuGroupe: 1,
   campagnes: [paquet],
   scenarios: [],

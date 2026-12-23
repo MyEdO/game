@@ -10,7 +10,8 @@ import { garanti } from '../lib/garanti';
 import type { Season } from './travelStages';
 import { memoParIdentite } from '../lib/memoParIdentite';
 
-export interface CatalogItem { id: string; label: string; availability: Availability | null; }
+/** `deRoute` : l'article est une fourniture qu'un voyage consomme chaque jour, ration ou Bandage. */
+export interface CatalogItem { id: string; label: string; availability: Availability | null; deRoute?: boolean }
 interface JetDeDisponibilite { roll: number; target: number }
 export interface StockLine { id: string; label: string; qty: number; test?: JetDeDisponibilite }
 /** Résultat négatif conservé avec l’article et sa Disponibilité effective au moment du jet. */
@@ -61,6 +62,11 @@ export function quantiteEnStock(av: Availability | null, base: number): number {
 function tirerLaQuantiteEnStock(av: Availability | null, settlement: Settlement, rng: RNG, cat: Catalogue): number {
   return quantiteEnStock(av, tirer(baseDuStock(settlement, cat), rng));
 }
+
+/** La quantité `qty` tirée de l'article `it`, au moins celle du réglage `marche-route-stock` pour une fourniture de route.
+ *  LDB 59 l.34 ; MyEdO/game#7616 */
+const quantiteALEtal = (it: CatalogItem, qty: number, cat: Catalogue): number =>
+  (it.deRoute ? Math.max(qty, regle('marche-route-stock', cat) as number) : qty);
 
 /** LDB 59 l.15 ; LDB 62 l.28, l.31 ; LDB 68 l.11 */
 export function isTradable(av: unknown): av is Availability {
@@ -126,11 +132,11 @@ export function fullStock(catalog: CatalogItem[], settlement: Settlement, rng: R
   for (const it of catalog) {
     const av = it.availability;
     if (curated.includes(it.id)) {
-      out.push({ id: it.id, label: it.label, qty: tirerLaQuantiteEnStock(av, settlement, rng, cat) });
+      out.push({ id: it.id, label: it.label, qty: quantiteALEtal(it, tirerLaQuantiteEnStock(av, settlement, rng, cat), cat) });
       continue;
     }
     if (!isTradable(av) || av === 'exotique') continue;
-    out.push({ id: it.id, label: it.label, qty: tirerLaQuantiteEnStock(av, settlement, rng, cat) });
+    out.push({ id: it.id, label: it.label, qty: quantiteALEtal(it, tirerLaQuantiteEnStock(av, settlement, rng, cat), cat) });
   }
   return out;
 }
@@ -142,12 +148,12 @@ export function rollStock(catalog: CatalogItem[], settlement: Settlement, rng: R
   for (const it of catalog) {
     const av = it.availability;
     if (curated.includes(it.id)) {
-      stock.push({ id: it.id, label: it.label, qty: tirerLaQuantiteEnStock(av, settlement, rng, cat) });
+      stock.push({ id: it.id, label: it.label, qty: quantiteALEtal(it, tirerLaQuantiteEnStock(av, settlement, rng, cat), cat) });
       continue;
     }
     if (!isTradable(av)) continue;
     const r = rollAvailability(av, settlement, rng, pctBonus, cat); // LDB 59 l.50
-    if (r.inStock) stock.push({ id: it.id, label: it.label, qty: r.qty, test: r.test });
+    if (r.inStock) stock.push({ id: it.id, label: it.label, qty: quantiteALEtal(it, r.qty, cat), test: r.test });
     else if (r.test && estDisponibiliteTestee(av)) echecs.push({ id: it.id, availability: av, ...r.test });
   }
   return { stock, echecs };

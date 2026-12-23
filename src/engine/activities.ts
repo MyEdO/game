@@ -46,7 +46,7 @@ import { cleDeProgression, modeleDe } from './modeleDeProgression';
 import { competenceEnCarriere, talentEnCarriere } from './talentEffects';
 import { CHAR_KEYS, DIFFICULTE_PAR_DEFAUT } from './types';
 import { isTradable } from './disponibilite';
-import { weatherCondition, type ProfilDeVoyage, type Weather } from './travelStages';
+import { forageYield, weatherCondition, type ProfilDeVoyage, type Weather } from './travelStages';
 import { catalogEntryOf, unitIdsOfKind } from './articles';
 import { facteurDePrixALaNaissance, type SizeCategory } from './size';
 import type { EntreeDe, EntreeVivante } from '../data/schemas/datasets';
@@ -627,12 +627,57 @@ export const abriTrouve = (results: TravelActivityResult[]): boolean => aggregat
 
 // ── Rôle de marche PERSISTANT : « les mêmes tiennent toujours le même poste » ────────────────────
 
-/** Rôle de marche INFÉRÉ d'un héros : parmi les `activites` offertes (`activitesDEtape`) à Test fixe (hors compétence libre
- *  / sans Test), la meilleure qu'il peut TENTER (`bestSkilledOption`, first-max) et dont l'accès lui est
- *  ouvert (`refusCandidatActivite`). Défaut quand le joueur
- *  n'a pas épinglé de `travelRole`. `null` si aucune n'est tentable. EDOC 8 l.131 ; LDB 09 l.30. PUR. */
+/** Parmi les `activites` offertes (`activitesDEtape`) à Test fixe (hors compétence libre / sans Test), la meilleure que
+ *  `hero` peut TENTER (`bestSkilledOption`, first-max) et dont l'accès lui est ouvert (`refusCandidatActivite`), avec sa
+ *  valeur ; `null` si aucune n'est tentable. LDB 09 l.30. PUR. */
+export const meilleureActivite = (hero: Combatant, activites: readonly ActivityDef[], cat: Catalogue) =>
+  bestSkilledOption(hero, activites.filter((d) => !d.freeSkill && d.tests?.length && refusCandidatActivite(hero, d, cat)?.motif !== 'accesReserve'), testsDeLActivite, cat);
+
+/** La cible du Test sous laquelle un héros ne prend pas d'office une Activité dont l'échec l'épuise pour de bon : autant
+ *  de chances de réussir que d'échouer. Lustria 83 l.68 ; valeur maison MyEdO/game#7616 */
+export const CIBLE_DU_ROLE_EPUISANT = 50;
+
+/** L'échec de l'Activité `def` coûte-t-il un État que le repos de sa route laisse (`fatigueTenace` de ses profils). PUR.
+ *  Lustria 83 l.66 */
+const epuisePourDeBon = (def: ActivityDef, cat: Catalogue): boolean =>
+  (!!def.failExtenue || !!def.outcomes?.some((o) => o.on === 'echec' && !!o.ops?.length))
+  && !!def.profils?.some((id) => entreeDe('profilsDeVoyage', id, cat)?.fatigueTenace);
+
+/** Rôle de marche INFÉRÉ d'un héros, ses vivres couvrant la route : sa `meilleureActivite`, aucune quand son échec l'épuise
+ *  pour de bon (`epuisePourDeBon`) et que sa cible est sous `CIBLE_DU_ROLE_EPUISANT`. Défaut quand le joueur n'a pas épinglé
+ *  de `travelRole`. EDOC 8 l.131 ; Lustria 83 l.66-68. PUR. */
 export function defaultTravelRole(hero: Combatant, activites: readonly ActivityDef[], cat: Catalogue): string | null {
-  return bestSkilledOption(hero, activites.filter((d) => !d.freeSkill && d.tests?.length && refusCandidatActivite(hero, d, cat)?.motif !== 'accesReserve'), testsDeLActivite, cat)?.option.id ?? null;
+  const m = meilleureActivite(hero, activites, cat);
+  const renonce = m && epuisePourDeBon(m.option, cat) && (travelActivitySpec(hero, m.option, {}, cat)?.target ?? 0) < CIBLE_DU_ROLE_EPUISANT;
+  return m && !renonce ? m.option.id : null;
+}
+
+/** Les bouches que nourrit la réussite de justesse de l'Activité `def` ; 0 hors d'un fourrage. PUR. LDB 09 l.562-564 */
+const bouchesNourries = (def: Pick<ActivityDef, 'fourrage'> | undefined, cat: Catalogue): number =>
+  (def?.fourrage ? forageYield({ success: true, sl: 0 }, def.fourrage, cat) : 0);
+
+/** La cible du Test sous laquelle un héros n'est pas envoyé fourrager d'office. Valeur maison MyEdO/game#7616 */
+export const CIBLE_DU_FOURRAGEUR = 30;
+
+/** Le fourrage inféré de ceux de `heros` qui partent chercher à manger : du mieux placé au moins bien, sa meilleure
+ *  Activité de fourrage (`meilleureActivite`, la plus nourrissante à valeur égale) à `CIBLE_DU_FOURRAGEUR` au moins,
+ *  jusqu'à nourrir `bouches` (`bouchesNourries`). Valeur maison MyEdO/game#7616. PUR. */
+function fourrageursInferes(heros: readonly Combatant[], activites: readonly ActivityDef[], bouches: number, cat: Catalogue): Map<string, string> {
+  if (bouches <= 0) return new Map();
+  const fourrages = activites.filter((d) => d.fourrage).sort((a, b) => bouchesNourries(b, cat) - bouchesNourries(a, cat));
+  const candidats = heros.flatMap((h) => {
+    const m = meilleureActivite(h, fourrages, cat);
+    const cible = m && travelActivitySpec(h, m.option, {}, cat)?.target;
+    return m && cible != null && cible >= CIBLE_DU_FOURRAGEUR ? [{ id: h.id, option: m.option, cible }] : [];
+  }).sort((a, b) => b.cible - a.cible);
+  const partent = new Map<string, string>();
+  let reste = bouches;
+  for (const { id, option } of candidats) {
+    if (reste <= 0) break;
+    partent.set(id, option.id);
+    reste -= bouchesNourries(option, cat);
+  }
+  return partent;
 }
 
 /** Une Activité est TENUE quand, à compétence LIBRE, la Compétence pratiquée est nommée et offerte par
@@ -659,14 +704,21 @@ export function posteEpingle(hero: Combatant, activites: readonly ActivityDef[],
   return def && refusCandidatActivite(hero, def, cat)?.motif !== 'accesReserve' ? poste : undefined;
 }
 
-/** Assignation d'Étape initialisée depuis les RÔLES persistants, parmi les `activites` offertes : chaque héros tient son `travelRole`
- *  (ou son rôle inféré). C'est la copie de départ d'un trajet (surchargeable par poste/par Étape) —
- *  un voyage normal = 0 clic d'assignation. PUR. */
-export function stageAssignmentFromRoles(party: Combatant[], activites: readonly ActivityDef[], cat: Catalogue): Record<string, StagePosting> {
+/** Assignation d'Étape initialisée depuis les RÔLES persistants, parmi les `activites` offertes : chaque héros tient son `travelRole`,
+ *  ou son rôle inféré : un fourrage tant que `bouches` restent à nourrir, celles que nourrissent les rôles tenus déduites
+ *  (`fourrageursInferes`), sinon le sien au mieux (`defaultTravelRole`). C'est la copie de départ d'un trajet (surchargeable par
+ *  poste/par Étape) — un voyage normal = 0 clic d'assignation. PUR. */
+export function stageAssignmentFromRoles(party: Combatant[], activites: readonly ActivityDef[], cat: Catalogue, bouches = 0): Record<string, StagePosting> {
   const out: Record<string, StagePosting> = {};
+  const epingles = new Map(party.flatMap((h) => {
+    const poste = posteEpingle(h, activites, cat);
+    return poste ? [[h.id, poste] as const] : [];
+  }));
+  const tenues = bouches && [...epingles.values()].reduce((n, p) => n + bouchesNourries(activityById(p.activityId, cat), cat), 0);
+  const fourrageurs = fourrageursInferes(party.filter((h) => !epingles.has(h.id)), activites, bouches - tenues, cat);
   for (const hero of party) {
-    const pin = posteEpingle(hero, activites, cat);
-    const inferred = pin ? null : defaultTravelRole(hero, activites, cat);
+    const pin = epingles.get(hero.id);
+    const inferred = pin ? null : fourrageurs.get(hero.id) ?? defaultTravelRole(hero, activites, cat);
     const posting = pin ?? (inferred ? { activityId: inferred } : null);
     if (posting && postingTenu(posting, cat)) out[hero.id] = posting;
   }

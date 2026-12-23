@@ -113,7 +113,7 @@ describe('la page de Skeggi, à la tour d’Eriksson', () => {
     depart(nomDuLieu('playa')).click();
     clic('.joueur-de-campagne [data-tour]');
     expect($('.carte-du-tour')!.hidden, 'le tour se joue, le groupe hors du plan montré').toBe(false);
-    expect($('.carte-du-tour .de-titre')!.textContent).toContain('En route');
+    expect($('.carte-du-tour .de-titre')!.textContent, 'une journée de marche tient dans le tour').toContain(nomDuLieu('playa'));
   }), 120000);
 
   it('« Partir avec eux » : la carte suit la compagnie rejointe, qui se quitte à son lieu ; les héros reviennent au groupe (MyEdO/game#7024)', () => aLaTour(({ $, clic }) => {

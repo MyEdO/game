@@ -199,6 +199,20 @@ it('retrouve les seuils, le stock de cité, la colonne et le troc propres à cha
   expect(lecture(catalogue)).toEqual(premiere);
 });
 
+// LDB 59 l.34 ; MyEdO/game#7616
+it('une fourniture de route est en stock au moins au nombre du réglage, sans changer le dé ni les autres articles', () => {
+  const reglage = (vivres: number) => catalogueDeTest({ ...livreDe(catalogue), regles: { 'marche-route-stock': vivres }, 'reglesOptionnelles.json': [
+    ...livreDe(catalogue)['reglesOptionnelles.json']!,
+    { id: 'marche-route-stock', type: 'reglesOptionnelles', label: 'Vivres', ref: 'LDB 59 l.34', maison: 'Quantité de la fixture.', group: 'Marché', kind: 'param', default: 200, min: 1, max: 999 },
+  ] });
+  const articles: CatalogItem[] = [{ id: 'biscuit', label: 'Biscuit', availability: 'commune', deRoute: true }, { id: 'corde', label: 'Corde', availability: 'commune' }];
+  const quantites = (vivres: number) => [
+    fullStock(articles, 'ville', deFixe(4), [], reglage(vivres)), rollStock(articles, 'ville', deFixe(4), [], 0, reglage(vivres)).stock, rollStock(articles, 'ville', deFixe(4), ['biscuit'], 0, reglage(vivres)).stock,
+  ].map((stock) => stock.map((l) => l.qty));
+  expect(quantites(50)).toEqual([[50, 8], [50, 8], [50, 8]]);
+  expect(quantites(1)).toEqual([[8, 8], [8, 8], [8, 8]]);
+});
+
 it('applique le stock de cité par défaut si la quantité du catalogue est non numérique', () => {
   const catalogueBooleen = catalogueDeTest({ ...livreDe(catalogue), regles: { 'marche-cite-stock': true } });
   const articles: CatalogItem[] = [{ id: 'epee', label: 'Épée', availability: 'commune' }];
