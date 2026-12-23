@@ -25188,6 +25188,9 @@
         "matiere": "metal"
       },
       {
+        "id": "familier-cree"
+      },
+      {
         "id": "magique"
       },
       {
@@ -25275,6 +25278,9 @@
     ],
     "spells": [],
     "desc": "La différence fondamentale entre les fabriqués et les familiers réside dans la capacité de ces derniers à être émus, avoir conscience d'eux-mêmes et faire preuve d'intelligence. Ceci s'avère exact, même pour les familiers qui débutent comme bibelots en métal, comme l'oiseau en bronze d'un magister-alchimiste, ou qui ne semblent pas vivants, comme l'assistant d'un Gardien Gris qui ressemble à une volute de fumée.",
+    "especeDeNaissance": {
+      "id": "familiers-de-combat"
+    },
     "source": {
       "book": "vents-de-la-magie",
       "page": 181
@@ -25315,6 +25321,9 @@
         "id": "arme",
         "value": 4,
         "arg": "dague"
+      },
+      {
+        "id": "familier-cree"
       },
       {
         "id": "magique"
@@ -25395,6 +25404,9 @@
     ],
     "spells": [],
     "desc": "Les familiers PNJ ne progressent pas nécessairement avec le temps, mais ils sont dotés de pensées distinctes et d'un vécu. Si un sorcier en crée un – contrairement à ceux interprétés par d'autres Joueurs (voir **Jouer un familier** plus loin) –, il peut dépenser son PX pour l'améliorer. Le sorcier peut utiliser ce PX pour augmenter soit ses propres Caractéristiques, Compétences ou Talents, ou bien ceux de son familier, il ne peut pas le dépenser deux fois.",
+    "especeDeNaissance": {
+      "id": "familiers-de-pouvoir"
+    },
     "source": {
       "book": "vents-de-la-magie",
       "page": 182
@@ -25435,6 +25447,9 @@
         "id": "arme",
         "value": 4,
         "arg": "dague"
+      },
+      {
+        "id": "familier-cree"
       },
       {
         "id": "magique"
@@ -25514,6 +25529,9 @@
     ],
     "spells": [],
     "desc": "Selon le Niveau de Carrière de son maître, un familier de sorts peut connaître jusqu'à quatre Sorts et le sorcier qui les lui enseigne doit déjà les maîtriser. Le familier peut en apprendre un nouveau à chaque fois que son maître gagne un Niveau de Carrière.",
+    "especeDeNaissance": {
+      "id": "familiers-de-sorts"
+    },
     "source": {
       "book": "vents-de-la-magie",
       "page": 182

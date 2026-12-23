@@ -104,8 +104,9 @@ export function isNeutralized(h: Combatant): boolean {
 
 /** K ≈ 3 Rounds : horizon de bénéfice d'un buff (borne le bénéfice marginal). */
 export const HORIZON_DE_BENEFICE = 3;
-/** Contexte de scoring d'UNE op : ennemi de référence (cible des buffs offensifs) + horizon de buff. */
-export interface OpEvalCtx { refEnemy: Combatant | null; horizon: number; catalogue?: Catalogue }
+/** Contexte de scoring d'UNE op : ennemi de référence (cible des buffs offensifs) + horizon de buff ;
+ *  `sourceSpellId` : le Sort dont l'op est l'effet, que juge `opSansObjet`. */
+export interface OpEvalCtx { refEnemy: Combatant | null; horizon: number; catalogue?: Catalogue; sourceSpellId?: string }
 /** Contexte de scoring d'UN sort lancé : ajoute la fiabilité d'incantation `landProb` (fournie). */
 export interface SpellEvalCtx extends OpEvalCtx { landProb: number }
 /** Endroit où le sort est lancé : sur soi, sur une unité, ou en ZdE couvrant `covered`. */
@@ -234,7 +235,7 @@ function summonValue(op: Extract<GameOp, { op: 'summon' }>, caster: Combatant, c
 export function opValue(op: GameOp, caster: Combatant, subject: Combatant, ctx: OpEvalCtx): number {
   const cat = catalogueDu(ctx);
   // Une op sans objet sur le sujet (rien à soigner, à retirer, à guérir) ne change pas sa fiche : elle ne vaut rien.
-  if (opSansObjet(subject, op, { catalogue: cat })) return 0;
+  if (opSansObjet(subject, op, { catalogue: cat, sourceSpellId: ctx.sourceSpellId })) return 0;
   switch (op.op) {
     // DÉGÂTS — sur un ennemi.
     case 'wounds': case 'reduceToZero': case 'banish':
@@ -313,7 +314,7 @@ export function oppositionDiscount(spell: SpellData, caster: Combatant, target: 
  */
 export function spellActionValue(caster: Combatant, spell: SpellData, placement: SpellPlacement, ctx: SpellEvalCtx): number {
   const cat = catalogueDu(ctx);
-  const opCtx: OpEvalCtx = { refEnemy: ctx.refEnemy, horizon: ctx.horizon, catalogue: cat };
+  const opCtx: OpEvalCtx = { refEnemy: ctx.refEnemy, horizon: ctx.horizon, catalogue: cat, sourceSpellId: spell.id };
   const targetSubjects = placement.kind === 'self' ? [caster]
     : placement.kind === 'unit' ? [placement.subject]
       : placement.covered;

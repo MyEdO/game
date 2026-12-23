@@ -78,6 +78,8 @@ import {
   modificateursSociauxPsy,
   testSocialInterdit,
   testValue,
+  assistantsDe,
+  assiste,
   refusPersonneNePeutTenter,
   refusNePeutTenter,
   type TestDesigne,
@@ -264,6 +266,7 @@ import {
   groupeEnJeu,
   actorIn,
   apresLeReport,
+  betesSuivies,
   coqueParId,
   ecrireActeur,
   inBattleId,
@@ -271,6 +274,7 @@ import {
   meneurDuMonde,
   porteurParId,
   porteursDeLaCompagnie,
+  possessionEnJeu,
   rencontreEngagee,
 } from './monde/combatants';
 import { appliquerAuNavire, faitsDesVivres, navireVise, ouvrirLeTestDEquipage, referentDeScene } from './navireOps';
@@ -281,7 +285,7 @@ import { humanizeFlowSentence } from './codex/humanize';
 import { humanizeRefus } from './codex/refus';
 import { crochetDuLien } from './lienDeLaBete';
 import { ajouterLaPossession } from './possessionsFlow';
-import { possessionLabel, type Possession, type PossessionInput, type PossessionLocation } from '../engine/possession';
+import { estNeeEnPersonnage, possessionLabel, type Possession, type PossessionInput, type PossessionLocation } from '../engine/possession';
 import { effectiveTalents, valeurDeLaReserve } from '../engine/talentEffects';
 import { ev, journaliser, type CombatEvent } from './combatLog';
 import { estTenueParUnSiege, tenuParUnHumain } from './sieges';
@@ -1595,8 +1599,8 @@ function preparerLeTestDeScene(
     membres,
     ...(imposed ? { impose: imposed } : {}),
     // LDB 12 l.187-197
-    soutiens: (jeteur) => soutiensPossibles(s, jeteur, groupe),
-    eligible: (aidant, jeteur) => (adjacentAuMeneur(s, jeteur, cat)?.(aidant) ?? true) && !interdit(aidant),
+    soutiens: (jeteur, sujet) => soutiensPossibles(s, jeteur, sujet, groupe),
+    eligible: (aidant, jeteur, sujet) => (adjacentAuMeneur(s, jeteur, sujet, cat)?.(aidant) ?? true) && !interdit(aidant),
     ...(spec.noSupport ? { sansSoutien: true } : {}),
     dansLaValeur: lignesSociales,
   }, voies, {
@@ -1842,19 +1846,24 @@ const detailDeBranche = (f: Flow | undefined, cat: Catalogue): { detail?: string
 };
 
 /** Ce qui empêche `decideur` de payer la branche `f`, `null` s'il le peut : un bien de prix (`objetPerdu`) qu'il n'a pas
- *  (`objetsAPrix`), ou plus de points d'une réserve (`gainResource` négatif) qu'il n'en a (`valeurDeLaReserve`). Un choix dû
- *  se paie dès qu'une de ses branches se paie. Lustria 83 l.116-117 ; VDM 02 l.612 */
-export function refusDeLaBranche(f: Flow | undefined, decideur: Combatant, cat: Catalogue): RaisonDuRefus | null {
-  if (f?.kind === 'sequence') return f.etapes.map((s) => refusDeLaBranche(s, decideur, cat)).find((r) => r !== null) ?? null;
+ *  (`objetsAPrix`), plus de points d'une réserve (`gainResource` négatif) qu'il n'en a (`valeurDeLaReserve`), ou tout son
+ *  maximum de Blessures (`attrMod` négatif au total). `fois` : payée autant de fois. Un choix dû se paie dès que ses
+ *  branches, mélangées, se paient `fois` fois. Lustria 83 l.116-117 ; VDM 02 l.507, l.513, l.612 */
+export function refusDeLaBranche(f: Flow | undefined, decideur: Combatant, cat: Catalogue, fois = 1): RaisonDuRefus | null {
+  if (f?.kind === 'sequence') return f.etapes.map((s) => refusDeLaBranche(s, decideur, cat, fois)).find((r) => r !== null) ?? null;
   if (f?.kind === 'choix' && f.alternative) {
-    const refus = branchesDuChoix(f).map((b) => refusDeLaBranche(b.flow, decideur, cat));
-    return refus.includes(null) ? null : refus[0] ?? null;
+    const branches = branchesDuChoix(f);
+    let dus = fois;
+    for (const b of branches) for (let n = dus; n > 0; n--) if (!refusDeLaBranche(b.flow, decideur, cat, n)) { dus -= n; break; }
+    return dus > 0 ? refusDeLaBranche(branches[0].flow, decideur, cat, fois) : null;
   }
   if (f?.kind !== 'effet' || f.effet.type !== 'ops') return null;
   if (f.effet.ops.some((o) => o.op === 'objetPerdu') && !objetsAPrix(decideur, cat).length) return { motif: 'sansBienDePrix' };
   for (const o of f.effet.ops) {
     const stock = o.op === 'gainResource' && !o.perSL ? valeurDeLaReserve(decideur, o.resource) : Infinity;
-    if (o.op === 'gainResource' && stock < -o.amount) return { motif: 'reserveInsuffisante', qui: nomDe(decideur), reserve: o.resource, n: -o.amount, stock };
+    if (o.op === 'gainResource' && stock < -o.amount * fois) return { motif: 'reserveInsuffisante', qui: nomDe(decideur), reserve: o.resource, n: -o.amount * fois, stock };
+    const { max } = decideur.wounds;
+    if (o.op === 'attrMod' && o.attr === 'wounds' && o.auTotal && typeof o.mod === 'number' && max <= -o.mod * fois) return { motif: 'blessuresInsuffisantes', qui: nomDe(decideur), n: -o.mod * fois, max };
   }
   return null;
 }
@@ -2116,12 +2125,13 @@ function makeEffectEnv(get: Get, set: SetFn, sl?: number, label?: string, porteu
   };
 }
 
-/** Le filtre d'adjacence du Soutien autour de `meneur`, lu sur les positions de la file de combat, après le report
- *  compris (#4860) ; `undefined` hors combat. LDB 12 l.196 */
-export function adjacentAuMeneur(s: Pick<EtatDeJeu, 'battle' | 'scene'>, meneur: Combatant, cat: Catalogue): ((c: Combatant) => boolean) | undefined {
+/** Le filtre d'adjacence du Soutien autour de `meneur` sur `sujet`, lu sur les positions de la file de combat, après le
+ *  report compris (#4860), que passe qui l'assiste (`assiste`) ; `undefined` hors combat. LDB 12 l.196 ; ADE3 71 l.11 */
+export function adjacentAuMeneur(s: Pick<EtatDeJeu, 'battle' | 'scene'>, meneur: Combatant, sujet: SujetDuJet, cat: Catalogue): ((c: Combatant) => boolean) | undefined {
   const lui = inBattleId(s.battle, meneur.id);
   if (!lui?.pos) return undefined;
   return (c) => {
+    if (assiste(meneur, c, sujet)) return true;
     const lautre = inBattleId(s.battle, c.id);
     return !!lautre?.pos && distanceDeContact(s.scene, lui, lautre, cat) <= 1;
   };
@@ -2415,10 +2425,21 @@ function lancerDeLEffet(s: Jeu & Partial<CatalogueDeLaPartie>, e: Extract<Effect
 const refusDuMissileHorsCombat = (s: Pick<Jeu, 'battle'>, spell: SpellData): RaisonDuRefus | null =>
   (!s.battle && isMagicMissile(spell) ? { motif: 'projectileSansCible', sort: { id: spell.id } } : null);
 
-/** Les soutiens possibles du meneur `a` : en bataille non terminée, son camp (`campOf`) ; après le report et hors
- *  combat, le `groupe` du Test, par défaut le groupe engagé (`groupeEnJeu`). LDB 12 l.187-196 ; PUR. */
-function soutiensPossibles(s: EtatDeJeu, a: Combatant, groupe: readonly Combatant[] = groupeEnJeu(s)): readonly Combatant[] {
-  return s.battle && !s.battle.over ? acteursEnJeu(s).filter((c) => campOf(c) === campOf(a) && !c.dead) : groupe;
+/** Les soutiens possibles du meneur `a` sur `sujet` : en bataille non terminée, son camp (`campOf`) ; après le report et
+ *  hors combat, le `groupe` du Test, par défaut le groupe engagé (`groupeEnJeu`), les bêtes nées en Personnage de ses
+ *  membres qui agissent avec lui (`acteursEnJeu`), et celles qui l'assistent (`assistantsDe`). LDB 12 l.187-196 ;
+ *  ADE3 68 l.5 ; ADE3 71 l.11 ; VDM 02 l.511 ; PUR. */
+export function soutiensPossibles(s: EtatDeJeu, a: Combatant, sujet: SujetDuJet, groupe: readonly Combatant[] = groupeEnJeu(s)): readonly Combatant[] {
+  if (s.battle && !s.battle.over) return acteursEnJeu(s).filter((c) => campOf(c) === campOf(a) && !c.dead);
+  const nees = acteursEnJeu(s).filter((c) => {
+    const p = possessionEnJeu(s, c.id);
+    return p?.nature === 'bete' && estNeeEnPersonnage(p) && !c.dead && groupe.some((h) => h.id === p.ownerId);
+  });
+  const presents = [...groupe, ...nees];
+  const assistants = assistantsDe(a, sujet).filter((id) => !presents.some((c) => c.id === id));
+  if (!assistants.length) return presents;
+  const betes = betesSuivies(s);
+  return [...presents, ...assistants.map((id) => garanti(betes.find((b) => b.id === id), id, 'bête qui assiste'))];
 }
 
 /** Les candidats du Test étendu `e` dans le groupe engagé (`groupeEnJeu`), soutenus par `soutiensPossibles`, chacun à sa
@@ -2429,8 +2450,8 @@ function candidatsDuTestEtendu(s: Jeu & Partial<CatalogueDeLaPartie>, e: Extract
   const decisionDe = (sujet: Combatant) => resoudreFlowTest(e, { cc: conditionCtxDe(s), sujet, groupe: s.party, catalogue: cat });
   const groupe = candidatsDuTest({
     membres: groupeEnJeu(s),
-    soutiens: (jeteur) => soutiensPossibles(s, jeteur),
-    eligible: (aidant, jeteur) => adjacentAuMeneur(s, jeteur, cat)?.(aidant) ?? true,
+    soutiens: (jeteur, sujet) => soutiensPossibles(s, jeteur, sujet),
+    eligible: (aidant, jeteur, sujet) => adjacentAuMeneur(s, jeteur, sujet, cat)?.(aidant) ?? true,
     etendu: true,
   }, e, { difficulty: (acteur) => decisionDe(acteur).difficulty }, cat);
   if (!groupe) return { refus: refusPersonneNePeutTenter(e.skill ? { skill: e.skill } : { characteristic: garanti(e.characteristic, e.type, 'Caractéristique du Test étendu') }) };

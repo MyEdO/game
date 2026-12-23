@@ -27828,7 +27828,11 @@
       "unit": "m"
     },
     "target": {
-      "kind": "special",
+      "kind": "bete",
+      "traits": [
+        "familier-cree",
+        "fabrique"
+      ],
       "text": "L'un de vos Fabriqué ou de vos familiers"
     },
     "duration": {
@@ -28710,7 +28714,20 @@
     "desc": "Vous imprégnez le réceptacle avec une partie de votre propre essence, ainsi qu'un degré de puissance magique. Vous possédez à présent un familier de l'une des trois catégories suivantes : un familier de pouvoir (qui peut aider au lancement de sorts), un familier de sorts (un sorcier de plein droit), ou un familier de combat (un garde du corps magique dédié à votre sécurité).\n\nLes familiers sont des Personnages à part entière. Ils n'apprécient pas forcément leurs créateurs, mais ils sont obligés de les protéger et de leur obéir. Ils peuvent même s'améliorer au fil du temps et être joués par d'autres Joueurs. Voir page 184 pour plus d'informations.\n\nLa plupart des sorciers se contentent d'un seul familier, mais certains en créent un second. C'est une démarche plus délicate puisque leurs ressources s'épuisent plus rapidement lors de l'imprégnation d'un familier supplémentaire possédant suffisamment de puissance. Le NI passe à 80 et les Sacrifices exigent 2 Points de Blessure, de Destin ou de Résilience.",
     "effects": {
       "kind": "sequence",
-      "etapes": []
+      "etapes": [
+        {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "caster",
+            "ops": [
+              {
+                "op": "naitreLeFamilier"
+              }
+            ]
+          }
+        }
+      ]
     },
     "source": {
       "book": "vents-de-la-magie",
@@ -28725,8 +28742,228 @@
       "components": "Vous devez préparer un réceptacle convenable pour le familier. Cela peut être presque n'importe quoi, d'une marionnette à un chat domestique, en passant par un petit squelette ou un grimoire. Vous trouverez plus d'information sur les réceptacles à la page 180. Une idée ou un concept peuvent servir de réceptacle, mais, dans ce cas, doublez le NI.",
       "conditions": "Il n'y a pas de condition nécessaire.",
       "sacrifices": "Les familiers constituent un investissement important. Durant le Rituel, le lanceur de sorts doit définitivement abandonner au choix 1 Point de Blessure, de Destin ou de Résilience.",
-      "consequences": "Le Rituel échoue et le réceptacle est détruit."
-    }
+      "consequences": "Le Rituel échoue et le réceptacle est détruit.",
+      "familier": {
+        "domaineDuChaos": {
+          "id": "demonologie"
+        },
+        "supplementaire": {
+          "ni": {
+            "multiply": 0,
+            "delta": 80,
+            "source": {
+              "book": "vents-de-la-magie",
+              "page": 29
+            },
+            "desc": "Le NI passe à 80"
+          },
+          "sacrifices": 2
+        },
+        "traits": [
+          {
+            "trait": {
+              "id": "amphibie"
+            },
+            "ni": {
+              "delta": 20,
+              "source": {
+                "book": "vents-de-la-magie",
+                "page": 30
+              },
+              "desc": "Amphibie | +20"
+            }
+          },
+          {
+            "trait": {
+              "id": "foulee"
+            },
+            "ni": {
+              "delta": 10,
+              "source": {
+                "book": "vents-de-la-magie",
+                "page": 30
+              },
+              "desc": "Foulée | +10"
+            }
+          },
+          {
+            "trait": {
+              "id": "infravision"
+            },
+            "ni": {
+              "delta": 5,
+              "source": {
+                "book": "vents-de-la-magie",
+                "page": 30
+              },
+              "desc": "Infravision | +5"
+            }
+          },
+          {
+            "trait": {
+              "id": "protection",
+              "value": 10
+            },
+            "ni": {
+              "delta": 30,
+              "source": {
+                "book": "vents-de-la-magie",
+                "page": 30
+              },
+              "desc": "Protection (10+) | +30"
+            }
+          },
+          {
+            "trait": {
+              "id": "sans-bras"
+            },
+            "ni": {
+              "delta": -10,
+              "source": {
+                "book": "vents-de-la-magie",
+                "page": 30
+              },
+              "desc": "Sans bras | −10"
+            }
+          },
+          {
+            "trait": {
+              "id": "sans-odorat"
+            },
+            "ni": {
+              "delta": -5,
+              "source": {
+                "book": "vents-de-la-magie",
+                "page": 30
+              },
+              "desc": "Sans odorat | −5"
+            }
+          },
+          {
+            "trait": {
+              "id": "sans-parole"
+            },
+            "ni": {
+              "delta": -10,
+              "source": {
+                "book": "vents-de-la-magie",
+                "page": 30
+              },
+              "desc": "Sans parole | −10"
+            }
+          },
+          {
+            "trait": {
+              "id": "taille",
+              "arg": "minuscule"
+            },
+            "ni": {
+              "delta": -10,
+              "source": {
+                "book": "vents-de-la-magie",
+                "page": 30
+              },
+              "desc": "Taille (Minuscule) | −10"
+            }
+          },
+          {
+            "trait": {
+              "id": "taille",
+              "arg": "tresPetite"
+            },
+            "ni": {
+              "delta": -5,
+              "source": {
+                "book": "vents-de-la-magie",
+                "page": 30
+              },
+              "desc": "Taille (Très petite) | −5"
+            }
+          },
+          {
+            "trait": {
+              "id": "vol",
+              "value": 20
+            },
+            "ni": {
+              "delta": 20,
+              "source": {
+                "book": "vents-de-la-magie",
+                "page": 30
+              },
+              "desc": "Vol (20) | +20"
+            }
+          }
+        ],
+        "idee": {
+          "multiply": 2,
+          "source": {
+            "book": "vents-de-la-magie",
+            "page": 29
+          },
+          "desc": "Une idée ou un concept peuvent servir de réceptacle, mais, dans ce cas, doublez le NI.",
+          "maison": "Valeur maison : le NI double après le tarif du familier supplémentaire et les Traits, avant le grimoire et l’Activité ; le livre ne dit pas l’ordre. #7465"
+        }
+      },
+      "sacrifice": {
+        "kind": "choix",
+        "invite": "Sacrifice du Rituel",
+        "alternative": true,
+        "oui": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "caster",
+            "ops": [
+              {
+                "op": "attrMod",
+                "attr": "wounds",
+                "mod": -1,
+                "auTotal": true
+              }
+            ]
+          }
+        },
+        "non": {
+          "kind": "choix",
+          "invite": "Sacrifice du Rituel",
+          "alternative": true,
+          "oui": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "caster",
+              "ops": [
+                {
+                  "op": "gainResource",
+                  "resource": "fate",
+                  "amount": -1
+                }
+              ]
+            }
+          },
+          "non": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "caster",
+              "ops": [
+                {
+                  "op": "gainResource",
+                  "resource": "perteDeResilience",
+                  "amount": -1
+                }
+              ]
+            }
+          }
+        }
+      },
+      "echec": {
+        "kind": "sequence",
+        "etapes": []
+      }
+    },
+    "maison": "Valeurs maison (#7465) : le troisième familier et les suivants coûtent autant que le second ; seuls comptent les familiers créés encore en vie. Le réceptacle est un objet du sac du lanceur, détruit dès le début du Rituel, réussi ou manqué. Un lanceur de la seule Magie du Chaos crée son familier sous le Domaine de la Démonologie, que le livre range sur la même ligne. Un Trait qui ôte à une catégorie ce qui la fait lui est refusé : « Sans parole » au familier de sorts, qui n’incanterait plus, « Sans bras » au familier de combat, qui ne tiendrait plus ses armes. Un familier ne crée ni ne lie de familier : c’est un sorcier qui « imprègne le réceptacle » (VDM 02 l.509)."
   },
   {
     "id": "creer-une-pierre-de-pouvoir",

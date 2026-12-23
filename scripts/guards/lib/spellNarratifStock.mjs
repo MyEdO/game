@@ -57,7 +57,6 @@ export const SPELL_NARRATIF_STOCK = [
   { fichier: 'src/data/spells.json', ref: 'corps-de-feu', occurrence: 1 },
   { fichier: 'src/data/spells.json', ref: 'corrompre-une-pierre-gardienne', occurrence: 1 },
   { fichier: 'src/data/spells.json', ref: 'coup-de-vent', occurrence: 1 },
-  { fichier: 'src/data/spells.json', ref: 'creer-un-familier', occurrence: 1 },
   { fichier: 'src/data/spells.json', ref: 'creer-un-petit-animal', occurrence: 1 },
   { fichier: 'src/data/spells.json', ref: 'creer-une-pierre-de-pouvoir', occurrence: 1 },
   { fichier: 'src/data/spells.json', ref: 'creer-une-propriete-de-pierre-gardienne', occurrence: 1 },

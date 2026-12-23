@@ -10,7 +10,7 @@ import { dataLabel } from '../data/schemas/dataLabel';
 import type { Possession, PossessionLocation, PossessionInput } from '../engine/possession';
 import { findTraitById } from '../data';
 import type { CauseDuDeces, Combatant } from '../engine/types';
-import { idDuCatalogue, partageLaVie, refusDEmbarquer, possessionLabel, possessionRideable, profilDeLaBete } from '../engine/possession';
+import { estLieeAuMaitre, idDuCatalogue, refusDEmbarquer, possessionLabel, possessionRideable, profilDeLaBete } from '../engine/possession';
 import { betesQuiPeuventLePorter, heroCombatMount } from '../engine/mountTravel';
 import { accepteUnCavalier } from '../engine/traits/dispatch';
 import { possessionGrantsFromRefs } from '../engine/possessionGrants';
@@ -68,9 +68,14 @@ export function ajouterLaPossession(get: Get, set: Set, p: PossessionInput): str
   return uid;
 }
 
-/** Renomme l'instance (`label` — affichage pur, doctrine id/label). */
-export function renommerLaPossession(_get: Get, set: Set, uid: string, label: string): void {
-  set((s) => ({ possessions: s.possessions.map((p) => (p.uid === uid ? { ...p, label } : p)) }));
+/** Renomme l'instance (`label` — affichage pur, doctrine id/label), et la bête engagée dans la rencontre. */
+export function renommerLaPossession(get: Get, set: Set, uid: string, label: string): void {
+  const { catalogue } = get();
+  set((s) => {
+    const possessions = s.possessions.map((p) => (p.uid === uid ? { ...p, label } : p));
+    const renommee = possessions.find((p) => p.uid === uid);
+    return renommee ? { ...ecrireActeur(s, uid, (c) => ({ ...c, label: possessionLabel(renommee, catalogue) })), possessions } : {};
+  });
 }
 
 /** Geste sur une possession (registre `PossessionsScreen`, hôte texte, invité) : sa localisation, ou la mise en
@@ -124,8 +129,8 @@ const REGLES: { [K in GesteDePossession['kind']]: RegleDeGeste<Extract<GesteDePo
       p.location.kind === 'embarquee' ? null : p.location.kind === 'avec-son-proprietaire' ? { motif: 'dejaAvecLeGroupe' } : { motif: 'pasEmbarquee' },
     autreBout: hoteDe,
   },
-  // ADE3 70 l.49 ; MyEdO/game#7465
-  abandonner: { condition: (p, s) => (partageLaVie(p, catalogueDu(s)) && !proprietaire(p, s).dead ? { motif: 'lieeASonMaitre' } : null) },
+  // ADE3 70 l.49 ; VDM 13 l.374 ; MyEdO/game#7465
+  abandonner: { condition: (p, s) => (estLieeAuMaitre(p, catalogueDu(s)) && !proprietaire(p, s).dead ? { motif: 'lieeASonMaitre' } : null) },
   embarquer: {
     condition: (p, s, { hostUid }) => {
       if (p.location.kind !== 'avec-son-proprietaire') return { motif: 'pasAvecLeGroupe', geste: 'embarquer' };

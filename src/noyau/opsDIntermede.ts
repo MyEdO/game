@@ -12,6 +12,10 @@ import { nomDe, nomOuAbsence } from '../engine/nom';
 import { entreeDeFait, faitDArgent, nomDeSource, sourceDuLot } from '../engine/faits';
 import { entreeDeDonnee, entreeDeRefus, type EntreeDuJournal, type RaisonDuRefus, type SourceDuFait } from '../engine/journal';
 import { rangeesNommees } from '../data/effectTables';
+import { entreeDe } from '../data/schemas/catalogue/catalogue';
+import { dataLabel } from '../data/schemas/dataLabel';
+import { possessionLabel } from '../engine/possession';
+import { animauxDuHeros } from './dressageDInterlude';
 import { objetLePlusPrecieux, prisesEntieres, retirerLesUnites } from '../engine/items';
 import { actorStatus } from '../engine/social';
 import { fromBrass, toBrass, toMoney } from '../engine/money';
@@ -122,6 +126,7 @@ export function jouerLOpDIntermede(get: Get, set: Set, o: OpDIntermede, heroIds:
     return [];
   }
   if (o.op === 'rembourser') return heroIds.flatMap((id) => rembourserLaDette(get, set, o, id));
+  if (o.op === 'activiteOfferte' && o.auFamilier) return heroIds.map((id) => offrirAuFamilier(get, set, id, source));
   const { groupe, ...op } = { groupe: undefined, ...o };
   const m = structuredClone({ ...op, ...(source ? { source } : {}) }) as ModificateurDIntermede; // #2097
   if (surLEntreprise(o)) {
@@ -137,6 +142,21 @@ export function jouerLOpDIntermede(get: Get, set: Set, o: OpDIntermede, heroIds:
   for (const id of heroIds) if (perHero[id]) perHero[id] = { ...perHero[id], modificateurs: [...(perHero[id].modificateurs ?? []), viseeDe(get(), entrepriseDuHeros(get(), id), m)] };
   set({ interlude: { ...itl, perHero } });
   return [];
+}
+
+/** Offre au familier que vise la composition du héros `heroId` une des Activités de son espèce (`activitesDuFamilier`), sans
+ *  budget, jusqu'à la clôture ; rend l'entrée du journal qui le dit. VDM 02 l.783-790 */
+function offrirAuFamilier(get: Get, set: Set, heroId: string, source: string | undefined): EntreeDuJournal {
+  const s = get();
+  const itl = garanti(s.interlude, heroId, 'interlude ouvert');
+  const uid = garanti(itl.perHero[heroId]?.composition?.cibles.animalUid, heroId, 'familier visé par la composition');
+  const familier = garanti(animauxDuHeros(s, { id: heroId }, { auFamilier: true }).find((p) => p.uid === uid), uid, 'familier du héros');
+  const espece = garanti(entreeDe('species', familier.corps?.species, s.catalogue), uid, 'espèce du familier');
+  const activites = garanti(espece.activitesDuFamilier, uid, 'Activités de l’espèce');
+  const st = itl.perHero[uid] ?? { left: 0, granted: 0, revenueBrass: 0 };
+  const offre: ModificateurDIntermede = { op: 'activiteOfferte', activites: [...activites], ...(source ? { source } : {}) };
+  set({ interlude: { ...itl, perHero: { ...itl.perHero, [uid]: { ...st, modificateurs: [...(st.modificateurs ?? []), offre] } } } });
+  return entreeDeDonnee({ category: 'species', id: espece.id }, { nature: 'activiteOfferteAuFamilier', nom: dataLabel(possessionLabel(familier, s.catalogue)), activites: [...activites] });
 }
 
 /** Chaque héros `heroIds` finance l'expédition `o`, en attente jusqu'à l'ouverture de l'interlude suivant

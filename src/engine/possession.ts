@@ -24,6 +24,7 @@ import type { PsychTrait } from './psychology';
 import type { RaisonDuRefus } from './journal';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { dataLabel } from '../data/schemas/dataLabel';
+import { estDotationDObjet } from '../data/schemas/catalogue/objets';
 import { tailleDuProfil } from '../data/schemas/catalogue/porteurs';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 
@@ -154,7 +155,13 @@ export function profilDeLaBete(p: Possession & { nature: 'bete' }, catalogue: Ca
 export const partageLaCorruption = (p: Possession & { nature: 'bete' }, cat: Catalogue): boolean =>
   !p.destroyed && traitCapability(profilDeLaBete(p, cat).traits, 'corruptionPartagee', cat);
 
-/** La vie de la possession `p` est-elle liée à celle de son propriétaire (Trait `lienDeVie`) ? ADE3 70 l.49 */
+/** La possession `p` n'est-elle que de son propriétaire (Trait `lienAuMaitre`) : elle ne se cède pas, part avec lui et reçoit
+ *  comme elle sert les auras au `maitre` ? ADE3 70 l.27, l.49 ; VDM 13 l.374 */
+export const estLieeAuMaitre = (p: Possession, cat: Catalogue): p is Possession & { nature: 'bete' } =>
+  p.nature === 'bete' && traitCapability(profilDeLaBete(p, cat).traits, 'lienAuMaitre', cat);
+
+/** La vie de la possession `p` est-elle liée à celle de son propriétaire (Trait `lienDeVie`) : la mort de l'un éprouve l'autre,
+ *  et la bête survit à son maître ? ADE3 70 l.49 */
 export const partageLaVie = (p: Possession, cat: Catalogue): p is Possession & { nature: 'bete' } =>
   p.nature === 'bete' && traitCapability(profilDeLaBete(p, cat).traits, 'lienDeVie', cat);
 
@@ -174,16 +181,21 @@ const CHAMPS_DU_CORPS_DE_LA_BETE = ['dead', 'deces', 'conditions', 'criticalWoun
   'plaieOuverte', 'infectionsDePlaie', 'recuperationsEnAttente', 'blessuresDExposition', 'roundsAvantMortParCritiques', 'hemorragieFatale'] as const satisfies readonly (keyof Combatant)[];
 
 /** Les champs que garde de plus une bête née en Personnage (`naitreEnPersonnage`) : espèce, Taille, Augmentations,
- *  Compétences, Talents, carrière, PX, Résilience, Corruption, Mutations, sorts, Terreurs subies et Traits psychologiques
+ *  Compétences, Talents, carrière, PX, Résilience, Corruption, Mutations, sorts, armes maîtrisées, échecs d'Apprentissage, sets d'armes, Focalisation, pénalités d'incantation et Dissipation en cours, Terreurs subies et Traits psychologiques
  *  acquis (`traitsPsyAcquis`). Une bête sans espèce de Personnage
  *  (`estNeeEnPersonnage`) n'en écrit aucun : son profil reste celui du bestiaire. ADE3 68 ; ADE3 72 ; #7465 */
 const CHAMPS_DU_PERSONNAGE_DE_LA_BETE = ['species', 'size', 'progression', 'followsCharacterRules', 'charAdvances', 'skills', 'talents', 'career', 'careerLevel', 'careerHistory', 'careerSlotChoices',
-  'casesDeCarriere', 'xp', 'resilience', 'resolve', 'corruption', 'mutations', 'spells', 'terreursSubies', 'psychTraits'] as const satisfies readonly (keyof Combatant)[];
+  'casesDeCarriere', 'xp', 'resilience', 'resolve', 'corruption', 'mutations', 'spells', 'masteredWeapons', 'echecsDApprentissage', 'loadouts', 'activeLoadoutId', 'focus', 'castPenalties', 'dispel', 'terreursSubies', 'psychTraits'] as const satisfies readonly (keyof Combatant)[];
 
 type CorpsDeLaBete = Partial<Pick<Combatant, (typeof CHAMPS_DU_CORPS_DE_LA_BETE)[number] | (typeof CHAMPS_DU_PERSONNAGE_DE_LA_BETE)[number]>>;
 
 /** La bête `p` est-elle née en Personnage (`naitreEnPersonnage`) ? ADE3 68 l.5 */
 export const estNeeEnPersonnage = (p: Possession & { nature: 'bete' }): boolean => p.corps?.species !== undefined;
+
+/** La bête `p` tient-elle son sac : née en Personnage d'une fiche dotée d'objets, elle porte et manie ce que disent ses
+ *  `items` ? Toute autre les a en charge. VDM 13 l.495-505 */
+export const tientSonSac = (p: Possession, cat: Catalogue): p is Possession & { nature: 'bete' } =>
+  p.nature === 'bete' && estNeeEnPersonnage(p) && 'id' in p.ref && !!entreeDe('creatures', p.ref.id, cat)?.trappings.some(estDotationDObjet);
 
 const porteUneValeur = (v: unknown): boolean => v !== undefined && v !== 0 && v !== false && !(Array.isArray(v) && v.length === 0);
 
@@ -196,8 +208,9 @@ function traitsPsyAcquis(c: Pick<Combatant, 'traits' | 'psychTraits' | 'activeEf
 
 /** La bête `p` sous l'état de corps de `c`, sa projection (`projeterLaBete`) : morte, détruite ; ses Blessures
  *  courantes, absentes au maximum du profil, et son corps (`CHAMPS_DU_CORPS_DE_LA_BETE`), réduit aux champs qui portent
- *  une valeur ; née en Personnage, ses champs de Personnage aussi (`CHAMPS_DU_PERSONNAGE_DE_LA_BETE`), tels quels. Seul écrivain de la bête depuis sa projection. Rend `p` inchangée quand rien ne bouge. #4804 #6143 */
-export function ecrireLeCorpsDeLaBete(p: Possession & { nature: 'bete' }, c: Pick<Combatant, 'wounds' | 'traits'> & CorpsDeLaBete, cat: Catalogue = catalogueDuProcessus()): Possession & { nature: 'bete' } {
+ *  une valeur ; née en Personnage, ses champs de Personnage aussi (`CHAMPS_DU_PERSONNAGE_DE_LA_BETE`), tels quels ;
+ *  qui tient son sac (`tientSonSac`), ses objets. Seul écrivain de la bête depuis sa projection. Rend `p` inchangée quand rien ne bouge. #4804 #6143 */
+export function ecrireLeCorpsDeLaBete(p: Possession & { nature: 'bete' }, c: Pick<Combatant, 'wounds' | 'traits' | 'items'> & CorpsDeLaBete, cat: Catalogue = catalogueDuProcessus()): Possession & { nature: 'bete' } {
   const acquis = estNeeEnPersonnage(p) ? traitsPsyAcquis(c, cat) : [];
   const porte: CorpsDeLaBete = { ...c, psychTraits: acquis.length ? acquis : undefined };
   const corps = tableTotale([
@@ -208,6 +221,7 @@ export function ecrireLeCorpsDeLaBete(p: Possession & { nature: 'bete' }, c: Pic
   const { blessures: _b, corps: _c, ...reste } = p;
   const suivante: Possession & { nature: 'bete' } = {
     ...reste,
+    ...(tientSonSac(p, cat) ? { items: structuredClone(c.items ?? []) } : {}),
     ...(c.dead ? { destroyed: true } : {}),
     ...(blessures !== undefined ? { blessures } : {}),
     ...(Object.keys(corps).length ? { corps } : {}),
@@ -324,7 +338,8 @@ function chargePortee(p: Possession, all: Possession[], visited: Set<string>, ca
   const childrenEnc = all
     .filter((c) => !c.destroyed && c.location.kind === 'embarquee' && c.location.hostUid === p.uid)
     .reduce((s, child) => s + encTotal(child, all, visited, cat), 0);
-  return itemsEncumbrance(p.items, cat) + cargoTotalEnc(p.cargo ?? []) + childrenEnc;
+  const porteur = p.nature === 'bete' ? { id: p.uid, traits: profilDeLaBete(p, cat).traits } : undefined;
+  return itemsEncumbrance(p.items, cat, porteur) + cargoTotalEnc(p.cargo ?? []) + childrenEnc;
 }
 
 /** Enc TOTAL transitif (propre + charge portée, `possessionLoadEnc`), replié dans la capacité de

@@ -1022,6 +1022,7 @@ const LECTEURS: Record<FlowKey, (s: Jeu & Partial<CatalogueDeLaPartie>, cat: Cat
       critique: !!r && !!sort && incantationCritique(r, sort),
       ...referencesDIncantation(pc.spellId, cat),
       mods: annonce?.mods,
+      sources: annonce?.sources,
       composition: annonce && compositionDuJet(annonce),
     }, cat)]);
   },

@@ -53,7 +53,7 @@ const AU_LIEU = { kind: 'au-lieu', ref: { lieu: lieuDeTest('ubersreik') } } as c
 
 /** Un animal doué né en Personnage, lié à `ownerId` ; `learnedTraits: []` : sans lien. */
 const familier = (ownerId: string, plus: Partial<Bete> = {}): Bete => {
-  const f = collectionDuCatalogue('creatures', cat()).find((c) => c.especeDeNaissance)!;
+  const f = collectionDuCatalogue('creatures', cat()).find((c) => c.especeDeNaissance && c.specialisationDeDressage)!;
   const bete: Bete = { uid: 'pos-a', nature: 'bete', ownerId, location: { kind: 'avec-son-proprietaire' }, items: [], ref: { id: f.id }, learnedTraits: [lien()], ...plus };
   return naitreEnPersonnage(bete, choixParDefaut(entreeDe('species', f.especeDeNaissance!.id, cat())!, cat()), desDuTest, cat());
 };

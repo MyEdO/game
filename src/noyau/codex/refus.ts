@@ -130,6 +130,7 @@ function trousDuRefus(r: RaisonDuRefus, cat: Catalogue): Parameters<typeof t>[1]
     case 'composantTropCher': return { sort: refLabel('spells', r.sort, undefined, cat), cout: formatMoney(r.cout) };
     case 'ecartDeTailleImpayable': case 'ecartDeTailleIrremboursable': return { objet: r.objet, cout: formatMoney(r.cout) };
     case 'contrepartieInsolvable': return { compagnie: r.compagnie, montant: formatMoney(r.montant) };
+    case 'sortsDuMaitreAtteints': return { qui: r.qui, n: r.n, s: pluriel(r.n) };
     case 'dotationsDuNiveauSuivant': return { n: r.n, s: pluriel(r.n), actuel: r.actuel };
     case 'competencePrise': return { competence: refLabel('skills', r.competence, undefined, cat), raison: humanizeRefus(r.raison, cat) };
     case 'ordreRefuse': return { compagnie: r.compagnie, raison: humanizeRefus(r.raison, cat) };
@@ -160,12 +161,13 @@ function trousDuRefus(r: RaisonDuRefus, cat: Catalogue): Parameters<typeof t>[1]
     case 'pointsSousLeMinimum': return { car: CHAR_LABELS[r.car], min: r.min };
     case 'pointsAuDelaDuMaximum': return { car: CHAR_LABELS[r.car], max: r.max };
     case 'stateLockFlee': return { qui: r.qui, etat: refLabel('etats', r.etat, undefined, cat) };
-    case 'componentArcaneOnly': case 'horsListes': case 'horsImprimes': case 'sansApprenti': case 'projectileSansCible': case 'sansLigneDeVue': case 'rituelNonAppris': case 'rituelNonJouable': case 'rituelEnCombat':
+    case 'componentArcaneOnly': case 'horsListes': case 'horsImprimes': case 'sansApprenti': case 'projectileSansCible': case 'sansLigneDeVue': case 'cibleHorsDesBetes': case 'rituelNonAppris': case 'rituelNonJouable': case 'rituelEnCombat':
       return { sort: refLabel('spells', r.sort, undefined, cat) };
     case 'rituelBeteDejaLiee': case 'rituelBeteSansTrait': return { animal: r.animal, trait: refLabel('traits', r.trait, undefined, cat) };
+    case 'traitContraireAuFamilier': return { trait: refLabel('traits', r.trait, undefined, cat), familier: refLabel('creatures', r.creature, undefined, cat) };
     case 'componentAlreadyBound': return { objet: r.objet, sort: refLabel('spells', r.sort, undefined, cat) };
     case 'quota': return { sort: refLabel('spells', r.sort, undefined, cat), liste: r.liste, n: r.n };
-    case 'sortDejaConnu': case 'rituelSansBete': case 'sortInapprenable': case 'grimoireRefuse': case 'spellUnknown': case 'sortIndisponible':
+    case 'sortDejaConnu': case 'rituelSansBete': case 'rituelSansFamilier': case 'rituelDUnFamilier': case 'sortInapprenable': case 'sortInconnuDuMaitre': case 'grimoireRefuse': case 'spellUnknown': case 'sortIndisponible':
       return { qui: r.qui, sort: refLabel('spells', r.sort, undefined, cat) };
     case 'sortHorsDePortee': case 'zoneHorsDePortee': return { sort: refLabel('spells', r.sort, undefined, cat), portee: r.portee };
     case 'enCombat': return { effet: libelleEffet(r.effet) };

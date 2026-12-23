@@ -25,6 +25,7 @@ import {
   cibleDuTest,
   cibleBrute,
   cibleMesuree,
+  avecSource,
   type CibleMesuree,
   bumpSL,
   TestResult,
@@ -34,11 +35,11 @@ import {
   ECHEC_SANS_JET,
 } from './tests';
 import { getTestPolicy } from './testPolicy';
-import { refCouvre, type RefDesignee } from '../data/schemas/grammaire/ref';
+import { memeSpecialisation, refCouvre, type RefDesignee } from '../data/schemas/grammaire/ref';
 import { traitCapability } from './traits/dispatch';
 import { itemCapability } from './capabilities';
 import { bonus, effectiveChar, effectiveArmourAt } from './characteristics';
-import { effectiveSkillCharKey, possesses, skillBaseValue, type TestDesigne } from './skills';
+import { cibleSoutenue, effectiveSkillCharKey, possesses, skillBaseValue, type SupportDetail, type TestDesigne } from './skills';
 import { sortsConnus, sortsOuverts } from './sortsDuPnj';
 import { effectivelyHostile } from './relations';
 import { advantageModLine, type IncidentDuCoup, type ModLine, type ToucheDuCoup } from './combat';
@@ -73,7 +74,7 @@ import { LOCALISATIONS_DE_COUP } from './localisations';
 import { casesDansLaPortee, casesDansLaPorteeSansPlancher, rayonDuDisque } from './grid';
 import type { MatiereDArmure } from '../data/schemas/grammaire/valeurs';
 import { MINUTES_PER_DAY, minutesUntilNext, dawnMinute } from './clock';
-import { ALL_MAGIC, Combatant, DIFFICULTE_PAR_DEFAUT, HitLocation, Difficulty, CharKey, CastPenalty, type ItemInstance } from './types';
+import { ALL_MAGIC, Combatant, DIFFICULTE_PAR_DEFAUT, HitLocation, Difficulty, CharKey, CastPenalty, type ItemInstance, type LigneDeSource } from './types';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import {
   coeurDeLaPartie,
@@ -379,7 +380,14 @@ export function focusSpecOf(spell: SpellLike): string | undefined {
 /** VENT à AFFICHER pour la Focalisation de ce sort (id de domaine « bete » → « Ghur »), lu par le verdict
  *  `refusDeFocalisation` (`noyau/actionRegistry.ts`). Aucun Vent pour un Sort d'Arcane commun. */
 export function focusWindLabel(spell: SpellLike, cat: Catalogue = catalogueDuProcessus()): string | undefined {
-  return ventDuDomaine(focusSpecOf(spell), cat);
+  return ventDuDomaine(domaineFocalise(focusSpecOf(spell), cat), cat);
+}
+
+/** Le Domaine dont le Vent alimente les Sorts du Domaine `spec` : celui de *Dhar* pour les Domaines sombres et la
+ *  Sorcellerie, qui n'ont pas de Vent à eux, sinon le sien. LDB 50 l.21, l.43, l.81 ; LDB 49 l.5-7 */
+function domaineFocalise(spec: string | undefined, cat: Catalogue): string | undefined {
+  const domaine = entreeDe('domains', spec, cat);
+  return domaine?.dark || domaine?.sorcery ? 'dhar' : spec;
 }
 
 function ventDuDomaine(spec: string | undefined, cat: Catalogue): string | undefined {
@@ -389,14 +397,14 @@ function ventDuDomaine(spec: string | undefined, cat: Catalogue): string | undef
 }
 
 /** La Focalisation que `c` teste pour CE sort ; `null` sans Compétence. LDB 46 l.130 */
-export function focalisationTestee(c: Combatant, spell: SpellLike): { id: 'focalisation'; spec?: string } | null {
-  const sk = focusSkillFor(c, spell);
+export function focalisationTestee(c: Combatant, spell: SpellLike, cat: Catalogue = catalogueDuProcessus()): { id: 'focalisation'; spec?: string } | null {
+  const sk = focusSkillFor(c, spell, cat);
   return sk ? { id: 'focalisation', spec: sk.spec } : null;
 }
 
 /** Valeur du Test de Focalisation de `c` pour CE sort, Vents exclus ; `null` sans Compétence. LDB 46 l.130 */
 export function focusValueOf(c: Combatant, spell: SpellLike, cat: Catalogue = catalogueDuProcessus()): number | null {
-  const skill = focalisationTestee(c, spell);
+  const skill = focalisationTestee(c, spell, cat);
   return skill ? focalisationValue(c, skill, cat) : null;
 }
 
@@ -412,8 +420,8 @@ export function focalisationPour(c: Combatant, spell: SpellLike, cat: Catalogue 
   if (!focus) return false;
   if (regle('magie-vdm-incantation', cat) !== true) return focus.spell === spell.id;
   const source = entreeDe('spells', focus.spell, cat);
-  const vent = isArcaneSpell(spell) && source ? focusSkillFor(c, spell) : undefined;
-  return !!vent && vent === focusSkillFor(c, source!);
+  const vent = isArcaneSpell(spell) && source ? focusSkillFor(c, spell, cat) : undefined;
+  return !!vent && vent === focusSkillFor(c, source!, cat);
 }
 
 /** Sous `magie-vdm-incantation`, le Vent de la réserve de `c` quand elle ne sert pas `spell` (`focalisationPour`),
@@ -423,7 +431,7 @@ export function reserveDUnAutreVent(c: Combatant, spell: SpellLike, cat: Catalog
   const focus = c.focus;
   if (regle('magie-vdm-incantation', cat) !== true || !focus || focus.dr <= 0 || focalisationPour(c, spell, cat)) return null;
   const source = garanti(entreeDe('spells', focus.spell, cat), focus.spell, 'sort de la réserve de Focalisation');
-  return ventDuDomaine(focusSkillFor(c, source)?.spec, cat) ?? source.label;
+  return ventDuDomaine(focusSkillFor(c, source, cat)?.spec, cat) ?? source.label;
 }
 
 /** Sous `magie-vdm-incantation`, `c` porte-t-il une réserve de Focalisation à évacuer ? Lu par la gate
@@ -461,11 +469,12 @@ export function incantationFocaliseeEchouee(res: CastResult, cat: Catalogue = ca
 }
 
 /** Compétence Focalisation utilisable pour CE sort (LDB 46 ; `refCouvre`, LDB 09 l.44). Sort sans
- *  Domaine : toute Focalisation. Focalisation sans spécialisation portée par la donnée :
+ *  Domaine : toute Focalisation ; d'un Domaine sans Vent à lui, celle du Vent qui l'alimente (`domaineFocalise`). Focalisation sans spécialisation portée par la donnée :
  *  `creatures.json`, `careerLevels.json` (#1927). */
-export function focusSkillFor(c: Combatant, spell: SpellLike) {
+export function focusSkillFor(c: Combatant, spell: SpellLike, cat: Catalogue = catalogueDuProcessus()) {
   const spec = focusSpecOf(spell);
-  return c.skills.find((s) => s.advances >= 1 && refCouvre(s, { id: 'focalisation', spec: spec ?? s.spec }));
+  const sue = (domaine: string | undefined) => c.skills.find((s) => s.advances >= 1 && refCouvre(s, { id: 'focalisation', spec: domaine ?? s.spec }));
+  return sue(spec) ?? sue(domaineFocalise(spec, cat));
 }
 
 /** Le lanceur peut-il tenter le Test de Compétence d'incantation `skill` : il la possède (`possesses`), ou il porte le
@@ -508,6 +517,7 @@ export function toucheParLIncantation(spell: SpellLike): boolean {
  * « Tests » du Talent, #563/#564) correspond au Test (`matchApplies`) ; aucun match par libellé.
  * `whenHolds` évalue les contextes `when` (injecté par la couche state ; défaut conservateur = un `when`
  * non vérifiable ne s'applique pas — p.ex. au casting, sans vue de combat).
+ * Un Talent acquis (`c.talents`) qu'une aura octroie aussi vaut +1, une fois. ADE3 71 l.15
  */
 export function talentTestSLBonus(
   c: Combatant,
@@ -518,7 +528,9 @@ export function talentTestSLBonus(
   let n = 0;
   for (const inst of effectiveTalents(c, cat)) {
     const matches = entreeDe('talents', inst.talentId, cat)?.test?.matches;
-    if (matches?.some((m) => !m.donne && matchApplies(m, inst.spec, q, whenHolds))) n += inst.times;
+    if (!matches?.some((m) => !m.donne && matchApplies(m, inst.spec, q, whenHolds))) continue;
+    const octroye = c.auraMods?.some(({ op }) => op.op === 'grantTalent' && op.talent.id === inst.talentId && memeSpecialisation(op.talent.spec, inst.spec));
+    n += inst.times + (octroye && c.talents.includes(inst) ? 1 : 0);
   }
   return n;
 }
@@ -880,13 +892,15 @@ export function resolveCasting(
    *  Activité) — fournis par l'appelant ; ceux du LIEU sont lus dans `env`. */
   niMods: readonly CastingNumberMod[] = [],
   cat: Catalogue = catalogueDuProcessus(),
+  /** Les sources d'Avantage du Test (`SupportDetail.avantage`). CRB 024 l.144 */
+  sources: readonly LigneDeSource[] = [],
 ): CastResult {
   const info = castInfo(spell);
   if (!knowsCastingSkill(caster, info.skill, cat)) {
     return { cast: false, roll: 0, target: 0, sl: ECHEC_SANS_JET.sl, isCritical: false, isFumble: false };
   }
   const value = castingValue(caster, info, cat) + extraMod;
-  const jet = rollTest({ porteur: caster.id, teste: { skill: info.skill } }, value, difficulty, rng, 0, getTestPolicy(cat));
+  const jet = rollTest({ porteur: caster.id, teste: { skill: info.skill } }, value, difficulty, rng, 0, getTestPolicy(cat), cat, sources);
   const adj = withCastTestDRMods(caster, 'incantation', jet, { spell, sea, wind, env }, cat);
   // Malepierre (`LDB 46 l.173`, règle INCONDITIONNELLE) : doublement du DR obtenu tant que
   // la réserve de NI de l'objet PORTÉ n'est pas épuisée. Lecture SEULE ici (`malepierreReserveOf`) ;
@@ -910,28 +924,30 @@ export function castTestTarget(
   difficulty: Difficulty = DIFFICULTE_PAR_DEFAUT,
   extraMod = 0,
   cat: Catalogue = catalogueDuProcessus(),
+  sources: readonly LigneDeSource[] = [],
 ): Cible | null {
   const info = castInfo(spell);
   if (!knowsCastingSkill(caster, info.skill, cat)) return null;
-  return cibleDuTest(castingValue(caster, info, cat), difficulty, extraMod, getTestPolicy(cat));
+  return sources.reduce(avecSource, cibleDuTest(castingValue(caster, info, cat), difficulty, extraMod, getTestPolicy(cat)));
 }
 
 /**
  * Énumère les 100 jets possibles sans RNG — AUCUN effet de bord. Miroir exact de `resolveCasting` :
  * même `value`, mêmes modificateurs propres (`withCastTestDRMods`), même doublement de malepierre
  * portée (`malepierreDR`),
- * même condition `cast`, même NI (`castingNumberOf`, réserve de Focalisation comprise).
+ * même condition `cast`, même NI (`castingNumberOf`, réserve de Focalisation comprise), même Soutien (`soutien`).
  */
-export function castLandProbability(caster: Combatant, spell: SpellLike, wind: WindContext = {}, env: MagicEnvironment = {}, niMods: readonly CastingNumberMod[] = [], cat: Catalogue = catalogueDuProcessus()): number {
+export function castLandProbability(caster: Combatant, spell: SpellLike, wind: WindContext = {}, env: MagicEnvironment = {}, niMods: readonly CastingNumberMod[] = [], cat: Catalogue = catalogueDuProcessus(), soutien: SupportDetail | undefined = undefined): number {
   const info = castInfo(spell);
   if (!knowsCastingSkill(caster, info.skill, cat)) return 0;
   const policy = getTestPolicy(cat);
-  const value = castingValue(caster, info, cat);
+  const value = castingValue(caster, info, cat) + (soutien?.bonus ?? 0);
+  const cible = cibleSoutenue(cibleDuTest(value, undefined, undefined, policy), soutien);
   const reserve = malepierreReserveOf(caster, cat);
   const ni = castingNumberOf(spell, env, niMods, caster, cat);
   let lands = 0;
   for (let r = 1; r <= 100; r++) {
-    const t = withCastTestDRMods(caster, 'incantation', evaluateTest(r, cibleDuTest(value, undefined, undefined, policy), value, policy), { spell, wind, env }, cat);
+    const t = withCastTestDRMods(caster, 'incantation', evaluateTest(r, cible, value, policy, cat), { spell, wind, env }, cat);
     if (!t.success) continue;
     const dr = t.sl + malepierreDR(Math.max(0, t.sl), reserve);
     if (!info.requireNI || dr >= ni) lands++;
@@ -1166,8 +1182,9 @@ export function resolveMagicMissile(
   /** Magie ENVIRONNEMENTALE (`VDM 14`) — même contexte que `resolveCasting`. */
   env: MagicEnvironment = {},
   cat: Catalogue = catalogueDuProcessus(),
+  sources: readonly LigneDeSource[] = [],
 ): MissileResult {
-  const cr = resolveCasting(caster, spell, rng, 'intermediaire', extraMod, sea, wind, env, undefined, cat);
+  const cr = resolveCasting(caster, spell, rng, 'intermediaire', extraMod, sea, wind, env, undefined, cat, sources);
   return evaluateMissile(caster, target, spell, cr, undefined, undefined, cat);
 }
 
@@ -1344,14 +1361,16 @@ export function drDuJetDeFocalisation(caster: Combatant, spell: SpellLike, jet: 
 }
 
 /** Espérance DÉTERMINISTE du DR qu'un Round de Focalisation de `caster` ajoute à `spell` (Test
- *  Intermédiaire, comme `castLandProbability`) ; `null` sans Compétence Focalisation. LDB 46 l.128-132 */
-export function focusDRExpectation(caster: Combatant, spell: SpellLike, cat: Catalogue = catalogueDuProcessus()): number | null {
-  const value = focusValueOf(caster, spell, cat);
-  if (value == null) return null;
+ *  Intermédiaire, comme `castLandProbability`), sous le Soutien `soutien` ; `null` sans Compétence Focalisation. LDB 46 l.128-132 */
+export function focusDRExpectation(caster: Combatant, spell: SpellLike, cat: Catalogue = catalogueDuProcessus(), soutien: SupportDetail | undefined = undefined): number | null {
+  const seule = focusValueOf(caster, spell, cat);
+  if (seule == null) return null;
   const policy = getTestPolicy(cat);
+  const value = seule + (soutien?.bonus ?? 0);
+  const cible = cibleSoutenue(cibleDuTest(value, undefined, undefined, policy), soutien);
   let total = 0;
   for (let r = 1; r <= 100; r++) {
-    const jet = withCastTestDRMods(caster, 'focalisation', evaluateTest(r, cibleDuTest(value, undefined, undefined, policy), value, policy), { spell }, cat);
+    const jet = withCastTestDRMods(caster, 'focalisation', evaluateTest(r, cible, value, policy, cat), { spell }, cat);
     total += drDuJetDeFocalisation(caster, spell, jet, false, cat).dr;
   }
   return total / 100;

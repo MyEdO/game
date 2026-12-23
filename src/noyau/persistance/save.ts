@@ -119,7 +119,8 @@ const ouSeTientLaPartie = (etat: Pick<EtatDeJeu, 'scene'> & EtatDuLieuDuGroupe):
   nomDeLaScene(etat) ?? lieuDuGroupe(etat)?.label ?? designeLaCompagnie(etat, etat.compagnieDuGroupe).nom;
 
 /** L'instantané de `etat`, l'état de la partie branchée : ses clés de jeu (`etatInitialDuJeu`) hors `HORS_SAVE`, en copie
- *  JSON, les règles de son catalogue (`CatalogueDeLaPartie`, #5232) et l'état de son tirage (`battleRng`). */
+ *  JSON, les règles de son catalogue (`CatalogueDeLaPartie`, #5232) et l'état de son tirage (`battleRng`) ; les auras reçues
+ *  (`Combatant.auraMods`) se reprojettent à la reprise (`transitionDuJeu`). */
 export function snapshotSave(etat: EtatDeJeu & CatalogueDeLaPartie, savedAt: string): SaveGame {
   const data: Record<string, unknown> = {};
   for (const k of Object.keys(etatInitialDuJeu(etat.gameTime)) as (keyof EtatDeJeu)[]) {
@@ -130,12 +131,13 @@ export function snapshotSave(etat: EtatDeJeu & CatalogueDeLaPartie, savedAt: str
   const copie = JSON.parse(JSON.stringify(data)) as DonneesDeSave;
   purgeFoldMemo(copie.pendingCascade);
   purgeFoldMemo(copie.suspendedCascades);
+  const sansAuras = combattantsReecrits(copie, ({ auraMods: _derives, ...c }) => c);
   return {
     version: FORMAT_SAVE,
     savedAt,
     sceneLabel: ouSeTientLaPartie(etat),
     gameTime: etat.gameTime,
-    data: copie,
+    data: { ...copie, ...sansAuras },
     rules: { ...etat.catalogue.composition.regles },
     coeur: coeurDeLaPartie(etat.catalogue),
     tirage: battleRng().graine(),
@@ -734,8 +736,8 @@ export function exporterLaSauvegarde(save: SaveGame): string {
 }
 
 /** La save prête à charger sous `cat` : ses surcharges de règles, et chaque combattant de son état
- *  (`CHEMINS_DES_COMBATTANTS` : groupe, réserves des compagnies, fiches gardées des PNJ de scène, PNJ hébergés, rencontre…),
- *  élagués de ce que `cat` ne connaît pas (`elaguerLePersiste` : États, Cibles de Traits psychologiques, entrées de
+ *  (`CHEMINS_DES_COMBATTANTS` : groupe, réserves des compagnies, fiches gardées des PNJ de scène, PNJ hébergés, rencontre…)
+ *  et chaque corps de bête possédée, élagués de ce que `cat` ne connaît pas (`elaguerLePersiste` : États, Cibles de Traits psychologiques, entrées de
  *  dataset dont la faction d'un PNJ), et les ids retirés, à nommer au joueur. #2333 ; MyEdO/game#5251 ; MyEdO/game#5350 ;
  *  MyEdO/game#5587 */
 function elaguerSave(save: SaveGame, cat: Catalogue): { save: SaveGame; retraits: RetraitsDElagage } {
@@ -744,10 +746,12 @@ function elaguerSave(save: SaveGame, cat: Catalogue): { save: SaveGame; retraits
     portes.push(c);
     return c;
   });
-  const { regles, porteurs, retraits } = elaguerLePersiste({ regles: save.rules ?? {}, porteurs: portes }, cat);
+  const corps = (save.data.possessions ?? []).flatMap((p) => (p.nature === 'bete' && p.corps ? [p.corps] : []));
+  const { regles, porteurs, retraits } = elaguerLePersiste({ regles: save.rules ?? {}, porteurs: [...portes, ...corps] }, cat);
   let rang = 0;
-  const elagues = combattantsReecrits(save.data, () => porteurs[rang++]);
-  return { save: { ...save, rules: regles, data: { ...save.data, ...elagues, ...(save.data.sequence ? { sequence: sequenceRelue(save.data.sequence) } : {}) } }, retraits };
+  const elagues = combattantsReecrits(save.data, () => porteurs[rang++] as Combatant);
+  const possessions = save.data.possessions?.map((p) => (p.nature === 'bete' && p.corps ? { ...p, corps: porteurs[rang++] } : p));
+  return { save: { ...save, rules: regles, data: { ...save.data, ...elagues, ...(possessions ? { possessions } : {}), ...(save.data.sequence ? { sequence: sequenceRelue(save.data.sequence) } : {}) } }, retraits };
 }
 
 /** Une save chargée : l'état de jeu à ouvrir (`creerPartie`), ses règles maison, la graine de la partie qui l'ouvre

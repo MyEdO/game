@@ -12,6 +12,7 @@ import { catalogueDeTest, MAINS_NUES_DE_TEST, REGLES_DES_FLUX, type LivreDeTest 
 import { ETATS_DU_COMBAT, LOCALISATION_DU_COMBAT } from '../engine/armesDeTest.testkit';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { dataLabel } from '../data/schemas/dataLabel';
+import { LIVRE_DES_COMPETENCES } from '../engine/competencesDeTest.testkit';
 import { combattantDeTest, blessuresDeBase, distraitDeTest } from '../engine/combattantDeTest.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { itemFromTrappingById } from '../engine/items';
@@ -72,6 +73,7 @@ const SOUFFLE = {
 };
 
 const CAT = catalogueDeTest({
+  'regles.json': LIVRE_DES_COMPETENCES['regles.json'],
   'reglesOptionnelles.json': [
     ...REGLES_DES_FLUX, drapeau('magie-vdm-incantation', 'VDM 02 l.5-7'), drapeau('magie-sorcellerie', 'LDB 49 l.5'), drapeau('magie-vdm-environnementale', 'VDM 14 l.26'),
     drapeau('combat-plafond-avantage-bi', 'LDB 14 l.197'),

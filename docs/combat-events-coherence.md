@@ -83,7 +83,9 @@ registre, où qu'elles soient.
 l'autre bout du lien par `autresDuLien` (`src/noyau/monde/combatants.ts`), en rencontre ou non. Le Trait qui porte
 `capabilities.lienDeVie` y ajoute le Trauma du survivant, sauf d'une mort par maladie (`Combatant.deces`), et, pour la
 bête, le choix de sa survie. Au naufrage, la bête sombre quand le sort de son maître est joué
-(`src/noyau/shipwreck.ts`) : noyés tous deux, aucun n'est éprouvé.
+(`src/noyau/shipwreck.ts`) : noyés tous deux, aucun n'est éprouvé. La bête dont un Trait porte
+`capabilities.lienAuMaitre` sans `lienDeVie` ne survit pas à son propriétaire : elle quitte la rencontre et le registre
+(`detruireLaPossession`), sans déclencheur ni Trauma (VDM 13 l.374).
 
 **Cadavre rencontré (#5576).** `onCorpseFound` part à la fin du tour du porteur, juste avant `onTurnEnd`
 (`fireTurnEndTriggers`, `src/noyau/combat/turnHooks.ts`), une fois par tour, quand il finit au contact

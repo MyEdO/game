@@ -14,7 +14,12 @@ import { traitInstanceSchema } from '../grammaire/reference';
 import { affinerAvecCatalogues, idDe, ref, refs } from '../grammaire/ref';
 import { DECLARABLE_PAR_UN_PORTEUR } from '../grammaire/sousListes';
 import { avancement, talentDEspece } from '../grammaire/avancement';
-import { caracteristiqueDeCompetenceSchema, variationDeCaracteristiqueSchema } from '../grammaire/caracteristiquesDEspece';
+import {
+  caracteristiqueDeCompetenceSchema,
+  interditsDEspeceSchema,
+  naissanceDEspeceSchema,
+  variationDeCaracteristiqueSchema,
+} from '../grammaire/caracteristiquesDEspece';
 
 export const file = 'species.json';
 export const famille = 'entite';
@@ -33,6 +38,16 @@ const doc = document(
     refCareer: idDe('carrieresAleatoires', 'colonne').optional(),
     /** ADE3 68 l.5 */
     horsDeLaCreation: z.literal(true).optional(),
+    /** ADE3 68 l.41 ; VDM 13 l.424 */
+    naissance: naissanceDEspeceSchema.optional(),
+    /** VDM 13 l.497 */
+    armesDeNaissance: z.array(refs('weaponGroup', { sousListe: 'weapon', min: 1 })).min(1).optional(),
+    /** VDM 13 l.440, l.532 ; VDM 02 l.788 */
+    interdits: interditsDEspeceSchema.optional(),
+    /** VDM 02 l.787-790 */
+    activitesDuFamilier: refs('activity', { min: 1 }).optional(),
+    /** VDM 13 l.284, l.290 */
+    sortsDuMaitre: z.number().int().nonnegative().optional(),
     /** ADE3 70 l.47 ; LDB 19 l.76-81 */
     mutationsDeLaRace: ref('race').optional(),
     movement: z.number(),
@@ -72,7 +87,12 @@ const doc = document(
       hint: 'Race de l’espèce : sa rangée du Tableau des Races aléatoires et sa colonne des tables Âge/Taille/Yeux/Cheveux',
     },
     refCareer: { label: 'Colonne du Tableau des Carrières' },
-    horsDeLaCreation: { label: 'Hors de la création', hint: 'Jamais offerte à la création ni aux tirages d’espèce : un animal y naît en Personnage à son lien' },
+    horsDeLaCreation: { label: 'Hors de la création', hint: 'Jamais offerte à la création ni aux tirages d’espèce : un familier y naît en Personnage' },
+    naissance: { label: 'Naissance', hint: 'Compétences à +5 et à +3 et Talents d’un familier à sa naissance en Personnage' },
+    armesDeNaissance: { label: 'Armes de naissance', hint: 'Une entrée par arme qu’un familier peut choisir à sa naissance, à la place de celles de sa fiche : les Groupes où il la prend' },
+    interdits: { label: 'Interdits', hint: 'Compétences et Talents que l’espèce n’apprend jamais' },
+    activitesDuFamilier: { label: 'Activités du familier', hint: 'Activités entre lesquelles choisit un familier que son créateur a amélioré ; sans elles, l’espèce n’en entreprend aucune' },
+    sortsDuMaitre: { label: 'Sorts tenus du maître', hint: 'L’espèce n’apprend que les sorts connus de son maître, un par Niveau de Carrière de celui-ci, et ce nombre au plus ; à zéro, aucun sort' },
     mutationsDeLaRace: { label: 'Mutations de la race', hint: 'Race dont une espèce sans race suit le tableau « corps ou esprit »' },
     movement: { label: 'Mouvement' },
     fate: { label: 'Destin / Résilience' },
@@ -109,6 +129,7 @@ const doc = document(
       return (e, ctx) => {
         const estUneRace = [...races.ids()].includes(String(e.refChar));
         if (estUneRace === (e.mutationsDeLaRace !== undefined)) ctx.addIssue({ code: 'custom', path: ['mutationsDeLaRace'], message: 'Une espèce mute selon sa race ; une espèce sans race, et elle seule, nomme celle dont elle suit le tableau.' });
+        if ((e.horsDeLaCreation === true) !== (e.naissance !== undefined)) ctx.addIssue({ code: 'custom', path: ['naissance'], message: 'Une espèce hors de la création, et elle seule, fixe ses quotas de naissance.' });
         if (e.horsDeLaCreation) return;
         if (typeof e.refCareer !== 'string') ctx.addIssue({ code: 'custom', path: ['refCareer'], message: 'Une espèce offerte à la création nomme sa colonne du Tableau des Carrières.' });
         if (!estUneRace) ctx.addIssue({ code: 'custom', path: ['refChar'], message: 'Une espèce offerte à la création nomme sa race.' });

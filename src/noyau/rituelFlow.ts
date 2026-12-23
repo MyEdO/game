@@ -1,22 +1,26 @@
 /**
- * RITUEL hors combat — `ouvrirLeRituel` paie son début (composants, sacrifice), puis joue sa boucle en étapes de cascade :
- * focaliser (`etapeDeFocalisation`), incanter (`castSpell`), ou renoncer. L'Incantation aboutie joue les effets du Sort
- * (`applyCast`) ; toute autre fin, ses conséquences (`SpellData.ritual.echec`). VDM 02 l.361-393, l.777
+ * RITUEL hors combat — `ouvrirLeRituel` pose ses choix, que `commencerLeRituel` paie (Activité, composants, réceptacle,
+ * sacrifice), puis joue sa boucle en étapes de cascade : focaliser (`etapeDeFocalisation`), incanter (`castSpell`), ou
+ * renoncer. L'Incantation aboutie joue les effets du Sort (`applyCast`) ; toute autre fin, ses conséquences
+ * (`SpellData.ritual.echec`). VDM 02 l.361-393, l.497-533, l.777
  */
-import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { collectionDuCatalogue, entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { refLabel } from '../data/schemas/catalogue/libelles';
 import type { SpellData } from '../data';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { dureeEnJours } from '../engine/clock';
 import { groupMatch } from '../engine/groups';
-import { ACTIVITE_NI_MODS, arcaneDomainsOf, canCastFromGrimoire, casterTalents, rituelJouable } from '../engine/grimoire';
+import { ACTIVITE_NI_MODS, arcaneDomainsOf, canCastFromGrimoire, casterTalents, GRIMOIRE_NI_MODS, rituelJouable } from '../engine/grimoire';
+import { itemLabel, retirerLesUnites, unitesDeLObjet, valeurDeLObjet } from '../engine/items';
 import { entreeDIncantation, focusDRExpectation, niRestantAFocaliser, niSansFocalisation } from '../engine/magic';
 import { isOutOfAction } from '../engine/conditions';
-import type { CastingNumberMod } from '../engine/castingNumber';
+import { effectiveCastingNumber, type CastingNumberMod } from '../engine/castingNumber';
 import { spellOps, type Flow } from '../engine/flowCore';
-import type { RaisonDuRefus } from '../engine/journal';
+import { entreeDeRefus, type EntreeDuJournal, type RaisonDuRefus } from '../engine/journal';
 import { nomDe } from '../engine/nom';
-import { possessionLabel, profilDeLaBete, type Possession } from '../engine/possession';
-import type { Combatant } from '../engine/types';
+import { idDuCatalogue, possessionLabel, profilDeLaBete, type Possession } from '../engine/possession';
+import { sansEffetEnJeu, traitLisible } from '../engine/traits/dispatch';
+import type { Combatant, ItemInstance } from '../engine/types';
 import { catalogueDu } from '../engine/catalogueDu';
 import { garanti } from '../lib/garanti';
 import { t } from '../i18n';
@@ -30,12 +34,13 @@ import type { Jeu } from './etat';
 import { animauxDuHeros } from './dressageDInterlude';
 import type { Get, Set } from './flowTypes';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
-import { actorIn, porteurParId } from './monde/combatants';
+import { actorIn, ecrireLePorteur, porteurParId, possessionEnJeu } from './monde/combatants';
 import { laBeteHorsRencontre } from './monde/spawn';
-import type { Cloture, RituelEnCours, Suite } from './pendings';
+import { depenserDesActivites } from './opsDIntermede';
+import type { CascadeStep, Cloture, FamilierDuRituel, RituelEnCours, Suite } from './pendings';
 import { choiceStep, idDansLaSequence, openSequence, type ChoiceSpec } from './rollSeam';
 import type { FragmentDeTables, PartDeTable } from './tablesPosees';
-import { objetASpecialiser } from './verdictsDInterlude';
+import { objetASpecialiser, refusDeLActivite } from './verdictsDInterlude';
 
 type EtatDuRituel = Jeu & Partial<CatalogueDeLaPartie>;
 
@@ -70,7 +75,7 @@ export function betesDuRituel(s: EtatDuRituel, lanceur: Combatant, sort: SpellDa
  *  seule que rien ne refuse. ADE3 70 l.17 */
 export function cibleDuRituel(s: EtatDuRituel, lanceur: Combatant, sort: SpellData, cibleId?: string): { cible: Combatant } | { refus: RaisonDuRefus } {
   if (!sort.ritual?.beteEnHarmonie) {
-    const cible = cibleId === undefined ? lanceur : s.party.find((c) => c.id === cibleId);
+    const cible = cibleId === undefined || cibleId === lanceur.id ? lanceur : s.party.find((c) => c.id === cibleId);
     return cible ? { cible } : { refus: { motif: 'cibleAbsente', id: cibleId! } };
   }
   const betes = betesDuRituel(s, lanceur, sort);
@@ -81,14 +86,38 @@ export function cibleDuRituel(s: EtatDuRituel, lanceur: Combatant, sort: SpellDa
   return choisie.refus ? { refus: choisie.refus } : { cible: laBeteHorsRencontre(choisie.bete, catalogueDu(s)) };
 }
 
-/** Les modificateurs du NI du Rituel `sort` de `lanceur` : entre deux aventures, celui de l'Activité ; puis, par bête vivante
- *  qui lui est liée, où qu'elle soit, celui que le Rituel déclare (`niParBeteLiee`). VDM 02 l.777 ; ADE3 70 l.23 */
-export function niModsDuRituel(s: EtatDuRituel, lanceur: Pick<Combatant, 'id'>, sort: SpellData, entreDeuxAventures = false): CastingNumberMod[] {
+/** Le tarif du familier que crée le Rituel `sort` quand `lanceur` en a déjà un, créé (`DomainData.familiers`) et en vie ;
+ *  `undefined` pour son premier. VDM 02 l.513 */
+function tarifSupplementaire(s: EtatDuRituel, lanceur: Pick<Combatant, 'id'>, sort: SpellData) {
+  const cat = catalogueDu(s);
+  const cree = (p: Possession) => collectionDuCatalogue('domains', cat).some((d) => d.familiers?.some((f) => f === idDuCatalogue(p)));
+  return s.possessions.some((p) => p.nature === 'bete' && !p.destroyed && p.ownerId === lanceur.id && cree(p)) ? sort.ritual?.familier?.supplementaire : undefined;
+}
+
+/** Les modificateurs du NI que donnent les choix du `familier` : son tarif, ses Traits, puis l'idée. Le grimoire, que le NI
+ *  imprimé porte déjà, multiplie aussi leurs ajouts. VDM 02 l.369, l.501, l.513-533 */
+function niModsDuFamilier(s: EtatDuRituel, lanceur: Pick<Combatant, 'id'>, sort: SpellData, { familier, grimoire }: Pick<RituelEnCours, 'familier' | 'grimoire'>): CastingNumberMod[] {
+  const regle = sort.ritual?.familier;
+  if (!familier || !regle) return [];
+  const supplement = tarifSupplementaire(s, lanceur, sort);
+  const lecture = grimoire ? effectiveCastingNumber(1, { kind: 'rituel' }, GRIMOIRE_NI_MODS) : 1;
+  const mods = [
+    ...(supplement ? [supplement.ni] : []),
+    ...regle.traits.filter((x) => familier.traits.some((y) => cleDuTrait(x.trait) === cleDuTrait(y))).map((x) => x.ni),
+    ...(familier.receptacle === null ? [regle.idee] : []),
+  ];
+  return mods.map((m) => (m.delta === undefined ? m : { ...m, delta: m.delta * lecture }));
+}
+
+/** Les modificateurs du NI du Rituel `sort` de `lanceur` : ceux de ses `choix` (`niModsDuFamilier`) ; entre deux aventures,
+ *  celui de l'Activité ; puis, par bête vivante qui lui est liée, où qu'elle soit, celui que le Rituel déclare
+ *  (`niParBeteLiee`). VDM 02 l.501-533, l.777 ; ADE3 70 l.23 */
+export function niModsDuRituel(s: EtatDuRituel, lanceur: Pick<Combatant, 'id'>, sort: SpellData, entreDeuxAventures = false, choix: Pick<RituelEnCours, 'familier' | 'grimoire'> = {}): CastingNumberMod[] {
   const parBete = sort.ritual?.niParBeteLiee;
   const lien = traitDuLien(sort);
   const liees = parBete && lien ? s.possessions.filter((p) =>
     p.nature === 'bete' && !p.destroyed && p.ownerId === lanceur.id && profilDeLaBete(p, catalogueDu(s)).traits.some((x) => x.id === lien)) : [];
-  return structuredClone([...(entreDeuxAventures ? ACTIVITE_NI_MODS : []), ...liees.map(() => parBete!)]);
+  return structuredClone([...niModsDuFamilier(s, lanceur, sort, choix), ...(entreDeuxAventures ? ACTIVITE_NI_MODS : []), ...liees.map(() => parBete!)]);
 }
 
 /** Refus d'accomplir le Rituel `sort` de `lanceur` sur la cible `cibleId` (`cibleDuRituel`), `null` s'il s'ouvre : verdict UNIQUE des verbes de magie hors
@@ -102,37 +131,169 @@ export function refusDuRituel(s: EtatDuRituel, lanceur: Combatant, sort: SpellDa
   if (!grimoire && !lanceur.spells?.includes(sort.id)) return { motif: 'rituelNonAppris', ...nomme };
   if (sort.cn == null) return { motif: 'rituelNoFormula', ...nomme };
   if (!rituelJouable(sort)) return { motif: 'rituelNonJouable', ...nomme };
+  if ((sort.ritual?.familier || sort.ritual?.beteEnHarmonie) && possessionEnJeu(s, lanceur.id)) return { motif: 'rituelDUnFamilier', ...nomme, qui: nomDe(lanceur) };
   const visee = cibleDuRituel(s, lanceur, sort, cibleId);
   if ('refus' in visee) return visee.refus;
+  if (sort.ritual?.familier && !domainesDuRituel(lanceur, sort, cat).length) return { motif: 'rituelSansFamilier', ...nomme, qui: nomDe(lanceur) };
   return refusDuLancer({ ...s, catalogue: cat }, lanceur, visee.cible, sort, grimoire)
     ?? refusDuPrix(s, composantsDuRituel(s, lanceur, sort))
-    ?? refusDeLaBranche(sort.ritual?.sacrifice, lanceur, cat);
+    ?? refusDeLaBranche(sort.ritual?.sacrifice, lanceur, cat, tarifSupplementaire(s, lanceur, sort)?.sacrifices);
 }
 
-/** Les Domaines de `lanceur` que le Rituel `sort` admet et auxquels se lie l'objet qu'il donne, dans l'ordre de ses Talents ;
- *  vide quand il n'en donne pas. VDM 02 l.381 ; VDM 12 l.48 */
-function domainesDuRituel(lanceur: Combatant, sort: SpellData, cat: Catalogue): string[] {
-  if (!sort.effects || objetASpecialiser(sort.effects, cat)?.specsSource !== 'arcaneDomains') return [];
+type Domaine = NonNullable<RituelEnCours['domaine']>;
+type Categorie = NonNullable<FamilierDuRituel['creature']>;
+
+/** Les Domaines de `lanceur` que le Rituel `sort` admet, dans l'ordre de ses Talents : ceux qui créent un familier, un lanceur
+ *  de Magie du Chaos sous `domaineDuChaos`, ou ceux auxquels se lie l'objet qu'il donne ; vide quand il ne donne ni l'un ni
+ *  l'autre. VDM 02 l.381 ; VDM 12 l.48 ; VDM 13 l.203-210, l.384 */
+function domainesDuRituel(lanceur: Combatant, sort: SpellData, cat: Catalogue): Domaine[] {
+  const familier = sort.ritual?.familier;
+  if (!familier && (!sort.effects || objetASpecialiser(sort.effects, cat)?.specsSource !== 'arcaneDomains')) return [];
   const admis = arcaneDomainsOf(sort, cat);
-  return casterTalents(lanceur, cat).flatMap((x) => (x.kind === 'arcane' && x.spec && (!admis || admis.includes(x.spec)) ? [x.spec] : []));
+  const domaines = casterTalents(lanceur, cat).flatMap((x) => {
+    if (x.kind === 'chaos') return familier ? [familier.domaineDuChaos.id] : [];
+    return x.kind === 'arcane' && x.spec && (!admis || admis.includes(x.spec)) ? [x.spec as Domaine] : [];
+  });
+  return [...new Set(domaines)].filter((d) => !familier || categoriesDuDomaine(d, cat).length);
 }
 
-/** Ouvre le Rituel `sort` de `lanceur`, que `refusDuRituel` a jugé : sa réserve de Focalisation vidée, ses composants puis son
- *  sacrifice payés, sa boucle. `entreDeuxAventures` : son NI d'Activité (`niModsDuRituel`). VDM 02 l.385-389, l.777 */
-export function ouvrirLeRituel(get: Get, set: Set, lanceur: Combatant, sort: SpellData, opts: { entreDeuxAventures?: true; cibleId?: string } = {}): void {
-  const { catalogue } = get();
+/** Les fiches de familier que crée le Domaine `id`. VDM 13 l.203-210 */
+const categoriesDuDomaine = (id: Domaine, cat: Catalogue): Categorie[] => entreeDe('domains', id, cat)?.familiers ?? [];
+
+type TraitDuRituel = FamilierDuRituel['traits'][number];
+/** La clé d'option d'un Trait de familier : son id, et son argument. */
+const cleDuTrait = (x: TraitDuRituel): string => (x.arg === undefined ? x.id : `${x.id}-${x.arg}`);
+
+/** La clé d'option du réceptacle qui n'est pas un objet. VDM 02 l.501 */
+const IDEE = 'idee';
+
+/** Les réceptacles que `lanceur` porte, un par sorte d'objet : son exemplaire non porté, et les moins chers d'abord ; sa
+ *  Bourse n'en est pas un. VDM 02 l.501 */
+function receptaclesDe(lanceur: Combatant, cat: Catalogue): { objet: ItemInstance; n: number }[] {
+  const sortes = new Map<string, { objet: ItemInstance; n: number }>();
+  const objets = (lanceur.items ?? []).filter((i) => !i.destroyed && i.money === undefined);
+  const rang = (i: ItemInstance): number => (i.equipped ? 1 : 0);
+  const prix = (i: ItemInstance): number => valeurDeLObjet(i, cat) / unitesDeLObjet(i);
+  for (const objet of objets.sort((a, b) => rang(a) - rang(b) || prix(a) - prix(b))) {
+    const sorte = itemLabel(objet, cat);
+    sortes.set(sorte, { objet: sortes.get(sorte)?.objet ?? objet, n: (sortes.get(sorte)?.n ?? 0) + unitesDeLObjet(objet) });
+  }
+  return [...sortes.values()];
+}
+
+/** Ouvre le Rituel `sort` de `lanceur`, que `refusDuRituel` a jugé, sur ses choix (`choisirAvantDePayer`). `activite` :
+ *  l'Activité qui l'accomplit, dont il prend le NI (`niModsDuRituel`). VDM 02 l.385-389, l.777 */
+export function ouvrirLeRituel(get: Get, set: Set, lanceur: Combatant, sort: SpellData, opts: { activite?: string; cibleId?: string } = {}): void {
   const visee = cibleDuRituel(get(), lanceur, sort, opts.cibleId);
   if ('refus' in visee) throw new Error(`Rituel « ${sort.id} » ouvert sans cible : ${visee.refus.motif}`);
-  const [domaine, ...autres] = domainesDuRituel(lanceur, sort, catalogue);
-  const rituel: RituelEnCours = {
-    lanceurId: lanceur.id, sort: sort.id, cibleId: visee.cible.id,
-    ...(canCastFromGrimoire(lanceur, sort, catalogue) ? { grimoire: true } : {}),
-    niMods: niModsDuRituel(get(), lanceur, sort, opts.entreDeuxAventures),
-    ...(domaine ? { domaine } : {}),
-  };
-  lanceur.focus = undefined;
-  payerLePrix(get, set, composantsDuRituel(get(), lanceur, sort), { entite: { kind: 'sort', id: sort.id } });
-  jouerPuis(get, set, garanti(actorIn(get(), lanceur.id), lanceur.id, 'lanceur du Rituel'), sort, sort.ritual?.sacrifice, [{ verbe: 'poursuivreLeRituel', rituel, etape: autres.length ? 'domaine' : 'tour' }]);
+  choisirAvantDePayer(get, set, lanceur, sort, {
+    lanceurId: lanceur.id, sort: sort.id, cibleId: visee.cible.id, niMods: [],
+    ...(canCastFromGrimoire(lanceur, sort, get().catalogue) ? { grimoire: true } : {}),
+    ...(opts.activite !== undefined ? { activite: opts.activite } : {}),
+    ...(sort.ritual?.familier ? { familier: { traits: [] } } : {}),
+  });
+}
+
+/** Le NI du Rituel `sort` de `lanceur` sous les choix déjà faits de `rituel`. VDM 02 l.501-533, l.777 */
+const niDesChoix = (s: EtatDuRituel, lanceur: Combatant, sort: SpellData, rituel: RituelEnCours): number =>
+  niSansFocalisation(garanti(effectiveSpellOf({ spellId: sort.id, ...rituel }, catalogueDu(s)), sort.id, 'Rituel'), lanceur, catalogueDu(s), niModsDuRituel(s, lanceur, sort, rituel.activite !== undefined, rituel));
+
+/** Pose le prochain choix du Rituel `rituel` : la catégorie de son familier, son Domaine, son réceptacle, puis ses Traits. Un
+ *  choix à une seule issue se fait sans se poser ; sans choix, le Rituel commence. Y renoncer ne coûte rien.
+ *  VDM 02 l.497-533 ; VDM 13 l.203-210, l.384 */
+function choisirAvantDePayer(get: Get, set: Set, lanceur: Combatant, sort: SpellData, rituel: RituelEnCours): void {
+  const { catalogue: cat } = get();
+  const pris = structuredClone(rituel);
+  const { familier } = pris;
+  const ni = (f?: Partial<FamilierDuRituel>): number => niDesChoix(get(), lanceur, sort, f && familier ? { ...pris, familier: { ...familier, ...f } } : pris);
+  const poser = (kind: 'categorieDuRituel' | 'domaineDuRituel' | 'receptacleDuRituel' | 'traitsDuRituel', options: ChoiceSpec['options']): void => ouvrirLeChoix(get, set, pris, {
+    kind, label: t(`step.${kind}`, { sort: dataLabel(sort.label), ni: ni() }), defaultChoice: options[0].key,
+    options: [...options, { key: 'renoncer', label: t('opt.renoncer') }],
+  });
+
+  const domaines = domainesDuRituel(lanceur, sort, cat);
+  if (familier && familier.creature === undefined) {
+    const categories = [...new Set(domaines.flatMap((d) => categoriesDuDomaine(d, cat)))];
+    if (categories.length > 1) return poser('categorieDuRituel', categories.map((id) => ({ key: id, label: dataLabel(refLabel('creatures', { id }, undefined, cat)) })));
+    familier.creature = garanti(categories[0], sort.id, 'catégorie de familier');
+  }
+  if (pris.domaine === undefined) {
+    const admis = familier ? domaines.filter((d) => categoriesDuDomaine(d, cat).some((id) => id === familier.creature)) : domaines;
+    if (admis.length > 1) return poser('domaineDuRituel', admis.map((id) => ({ key: id, label: dataLabel(refLabel('domains', { id }, undefined, cat)) })));
+    if (admis.length) pris.domaine = admis[0];
+  }
+  if (!familier) return commencerLeRituel(get, set, lanceur, sort, pris);
+
+  if (familier.receptacle === undefined || (familier.receptacle !== null && !lanceur.items?.some((i) => i.uid === familier.receptacle && !i.destroyed))) {
+    familier.receptacle = undefined;
+    const sac = receptaclesDe(lanceur, cat);
+    if (sac.length) return poser('receptacleDuRituel', [
+      ...sac.map(({ objet, n }) => {
+        const sansLui = { ...lanceur, items: lanceur.items?.filter((i) => i.uid !== objet.uid || unitesDeLObjet(i) > 1) };
+        return {
+          key: objet.uid, label: dataLabel(itemLabel(objet, cat)),
+          detail: objet.equipped ? t('opt.rituel.objet.porte', { ni: ni() }) : t('opt.rituel.objet', { ni: ni(), n }),
+          ...(pris.grimoire && !canCastFromGrimoire(sansLui, sort, cat) ? { refus: { motif: 'grimoireRefuse' as const, qui: nomDe(lanceur), sort: { id: sort.id } } } : {}),
+        };
+      }),
+      { key: IDEE, label: t('opt.rituel.idee'), detail: t('opt.rituel.ni', { ni: ni({ receptacle: null }) }) },
+    ]);
+    familier.receptacle = null;
+  }
+
+  const lisible = (x: TraitDuRituel): string => traitLisible(x, undefined, cat);
+  poser('traitsDuRituel', [
+    { key: 'commencer', label: t('opt.rituel.commencer'), detail: t('opt.rituel.traits', { ni: ni(), traits: familier.traits.map(lisible).join(', ') || t('opt.rituel.sansTrait') }) },
+    ...garanti(sort.ritual?.familier, sort.id, 'familier du Rituel').traits.map(({ trait }) => {
+      const porte = familier.traits.some((x) => cleDuTrait(x) === cleDuTrait(trait));
+      const refus = refusDuTrait(trait, familier.creature, cat);
+      return {
+        key: cleDuTrait(trait), label: t(porte ? 'opt.rituel.retirer' : 'opt.rituel.ajouter', { trait: lisible(trait) }),
+        detail: [t('opt.rituel.ni', { ni: ni({ traits: avecLeTrait(familier.traits, trait) }) }), ...(sansEffetEnJeu(trait.id, cat) ? [t('ecran.progression.sansEffet')] : [])].join(' · '),
+        ...(refus ? { refus } : {}),
+      };
+    }),
+  ]);
+}
+
+/** Ce qui refuse `trait` au familier `creature` : il lui ôte ce qui fait sa catégorie, la parole à qui apprend des Sorts
+ *  (`sortsDuMaitre`), ses mains à qui choisit des armes (`armesDeNaissance`). VDM 02 l.509, l.528-530 ; valeur maison, #7465 */
+function refusDuTrait(trait: TraitDuRituel, creature: FamilierDuRituel['creature'], cat: Catalogue): RaisonDuRefus | undefined {
+  const espece = entreeDe('species', entreeDe('creatures', creature, cat)?.especeDeNaissance?.id, cat);
+  const contraire = entreeDe('traits', trait.id, cat)?.passive?.some((o) =>
+    (o.op === 'castPenalty' && o.blocked && !!espece?.sortsDuMaitre) || (o.op === 'maxWeaponHands' && o.hands === 0 && !!espece?.armesDeNaissance));
+  return contraire ? { motif: 'traitContraireAuFamilier', trait: { id: trait.id }, creature: { id: garanti(creature, trait.id, 'catégorie de familier') } } : undefined;
+}
+
+/** Les Traits `pris` quand le joueur désigne `trait` : il s'ôte s'il y est, sinon il s'ajoute et chasse l'autre ligne du même
+ *  Trait (les deux Tailles). VDM 02 l.520-533 */
+const avecLeTrait = (pris: readonly TraitDuRituel[], trait: TraitDuRituel): TraitDuRituel[] =>
+  (pris.some((x) => cleDuTrait(x) === cleDuTrait(trait)) ? pris.filter((x) => cleDuTrait(x) !== cleDuTrait(trait)) : [...pris.filter((x) => x.id !== trait.id), trait]);
+
+/** La réserve de Focalisation de `lanceur`, héros ou bête, vidée. VDM 02 l.385-391 */
+const viderLaFocalisation = (set: Set, lanceur: Combatant): void => set((s) => ecrireLePorteur(s, lanceur.id, (c) => ({ ...c, focus: undefined })));
+
+/** Paie le début du Rituel `rituel`, ses choix faits : son Activité, sa réserve de Focalisation vidée, ses composants, son
+ *  réceptacle, puis chacun de ses sacrifices ; sa boucle suit. VDM 02 l.385-389, l.507-513, l.777 */
+function commencerLeRituel(get: Get, set: Set, lanceur: Combatant, sort: SpellData, choisi: RituelEnCours): void {
+  const { catalogue: cat } = get();
+  const rituel = { ...choisi, niMods: niModsDuRituel(get(), lanceur, sort, choisi.activite !== undefined, choisi) };
+  const { sacrifice } = sort.ritual ?? {};
+  const n = tarifSupplementaire(get(), lanceur, sort)?.sacrifices ?? 1;
+  const source = { entite: { kind: 'sort' as const, id: sort.id } };
+  if (rituel.activite !== undefined) depenserDesActivites(get, set, lanceur.id, garanti(entreeDe('activities', rituel.activite, cat), rituel.activite, 'Activité du Rituel'));
+  viderLaFocalisation(set, lanceur);
+  payerLePrix(get, set, composantsDuRituel(get(), lanceur, sort), source);
+  const receptacle = rituel.familier?.receptacle;
+  if (receptacle) {
+    const payeur = structuredClone(garanti(actorIn(get(), lanceur.id), lanceur.id, 'lanceur du Rituel'));
+    const faits: EntreeDuJournal[] = [];
+    retirerLesUnites(payeur, { [receptacle]: 1 }, faits, source, cat);
+    set((s) => ecrireLePorteur(s, payeur.id, () => payeur));
+    get().ecrireAuJournal(faits);
+  }
+  jouerPuis(get, set, garanti(actorIn(get(), lanceur.id), lanceur.id, 'lanceur du Rituel'), sort,
+    sacrifice && { kind: 'sequence', etapes: Array<Flow>(n).fill(sacrifice) }, [{ verbe: 'poursuivreLeRituel', rituel, etape: 'tour' }]);
 }
 
 /** Joue le Flow `flow` d'un temps du Rituel `sort` de `lanceur` sur `cible`, puis `suite`, du bon côté de ce qu'il a ouvert (`cloturer`). */
@@ -179,15 +340,9 @@ function poursuivreLeRituel(get: Get, set: Set, c: Extract<Cloture, { verbe: 'po
   const sort = garanti(entreeDe('spells', rituel.sort, cat), rituel.sort, 'Rituel');
   const cible = porteurParId(get(), rituel.cibleId);
   if (c.etape === 'echec' || !cible || isOutOfAction(lanceur, cat)) {
-    lanceur.focus = undefined;
+    viderLaFocalisation(set, lanceur);
     journaliser(get, set, [entreeDIncantation(lanceur, sort, { id: 'rituelEchoue' })], 'sort', { actorId: lanceur.id });
-    return jouerPuis(get, set, lanceur, sort, sort.ritual?.echec, [], cible);
-  }
-  if (c.etape === 'domaine') {
-    return ouvrirLeChoix(get, set, rituel, {
-      kind: 'domaineDuRituel', label: t('step.domaineDuRituel', { sort: dataLabel(sort.label) }), defaultChoice: rituel.domaine,
-      options: domainesDuRituel(lanceur, sort, cat).map((id) => ({ key: id, label: dataLabel(garanti(entreeDe('domains', id, cat), id, 'Domaine').label) })),
-    });
+    return jouerPuis(get, set, garanti(actorIn(get(), lanceur.id), lanceur.id, 'lanceur du Rituel'), sort, sort.ritual?.echec, [], cible);
   }
   const lu = garanti(effectiveSpellOf({ spellId: sort.id, ...rituel }, cat), sort.id, 'Rituel');
   if (c.etape === 'tour' || refusDeFocalisation(lanceur, lu, cat)) return ouvrirLeTour(get, set, lanceur, cible, sort, lu, rituel);
@@ -195,8 +350,31 @@ function poursuivreLeRituel(get: Get, set: Set, c: Extract<Cloture, { verbe: 'po
   if (step) openSequence(get, set, { title: t('fenetre.focalisation'), purpose: 'combat', steps: [step] });
 }
 
+/** Joue un choix d'avant paiement (`choisirAvantDePayer`) : `renoncer` clôt sans rien coûter ; sinon `suite` rend le Rituel
+ *  sous la clé choisie, et le choix suivant se pose. VDM 02 l.497-533 */
+const surUnChoix = (suite: (rituel: RituelEnCours, cle: string, sort: SpellData) => RituelEnCours) => (get: Get, set: Set, step: CascadeStep, lanceur: Combatant | undefined) => {
+  if (step.chosen === 'renoncer' || !lanceur) return {};
+  const { rituel, sort } = rituelDeLEtape(get, step);
+  choisirAvantDePayer(get, set, lanceur, sort, suite(rituel, garanti(step.chosen, step.id, 'choix du Rituel'), sort));
+  return {};
+};
+
+/** Le Rituel dont l'étape `step` pose un choix, et son Sort. */
+function rituelDeLEtape(get: Get, step: CascadeStep): { rituel: RituelEnCours; sort: SpellData } {
+  const rituel = garanti(step.meta?.rituel, step.id, 'Rituel en cours');
+  return { rituel, sort: garanti(entreeDe('spells', rituel.sort, get().catalogue), rituel.sort, 'Rituel') };
+}
+
+const choisirLeFamilier = (rituel: RituelEnCours, choix: Partial<FamilierDuRituel>): RituelEnCours =>
+  ({ ...rituel, familier: { ...garanti(rituel.familier, rituel.sort, 'familier du Rituel'), ...choix } });
+
+const changerDeTrait = surUnChoix((rituel, cle, sort) => {
+  const { trait } = garanti(sort.ritual?.familier?.traits.find((x) => cleDuTrait(x.trait) === cle), cle, 'Trait de familier');
+  return choisirLeFamilier(rituel, { traits: avecLeTrait(rituel.familier?.traits ?? [], trait) });
+});
+
 /** Les genres d'étape que ce module déclare (table `appliers`). */
-export const GENRES_D_ETAPE = ['tourDuRituel', 'domaineDuRituel'] as const;
+export const GENRES_D_ETAPE = ['tourDuRituel', 'categorieDuRituel', 'domaineDuRituel', 'receptacleDuRituel', 'traitsDuRituel'] as const;
 
 /** Les tables que ce module déclare au jeu (`noyau/tablesDuJeu.ts`). */
 export const TABLES = {
@@ -204,10 +382,9 @@ export const TABLES = {
     /** Un geste que l'état refuse depuis l'ouverture du tour le rouvre. Focaliser joue d'abord l'épreuve du Round
      *  (`ritual.chaqueRound`). VDM 02 l.391, l.418 */
     tourDuRituel: (get, set, step, lanceur) => {
-      const rituel = garanti(step.meta?.rituel, step.id, 'Rituel en cours');
       if (!lanceur) return {};
+      const { rituel, sort } = rituelDeLEtape(get, step);
       const { catalogue: cat } = get();
-      const sort = garanti(entreeDe('spells', rituel.sort, cat), rituel.sort, 'Rituel');
       const cible = porteurParId(get(), rituel.cibleId);
       const reprendre = (etape: 'tour' | 'echec') => poursuivreLeRituel(get, set, { verbe: 'poursuivreLeRituel', rituel, etape });
       if (step.chosen === 'renoncer' || !cible) reprendre('echec');
@@ -216,9 +393,21 @@ export const TABLES = {
       else jouerPuis(get, set, lanceur, sort, sort.ritual?.chaqueRound, [{ verbe: 'poursuivreLeRituel', rituel, etape: 'focalisation' }]);
       return {};
     },
-    domaineDuRituel: (get, set, step) => {
-      const rituel = garanti(step.meta?.rituel, step.id, 'Rituel en cours');
-      poursuivreLeRituel(get, set, { verbe: 'poursuivreLeRituel', rituel: { ...rituel, domaine: step.chosen }, etape: 'tour' });
+    categorieDuRituel: surUnChoix((rituel, cle) => choisirLeFamilier(rituel, { creature: cle as Categorie })),
+    domaineDuRituel: surUnChoix((rituel, cle) => ({ ...rituel, domaine: cle as Domaine })),
+    receptacleDuRituel: surUnChoix((rituel, cle) => choisirLeFamilier(rituel, { receptacle: cle === IDEE ? null : cle })),
+    /** « Commencer » rejuge le Rituel sur l'état du moment : refusé, il se clôt sans rien coûter ; son réceptacle parti, il se
+     *  rechoisit. VDM 02 l.497-533 */
+    traitsDuRituel: (get, set, step, lanceur) => {
+      if (step.chosen !== 'commencer' || !lanceur) return changerDeTrait(get, set, step, lanceur);
+      const { rituel, sort } = rituelDeLEtape(get, step);
+      const { catalogue: cat } = get();
+      const refus = (rituel.activite === undefined ? null : refusDeLActivite(get(), lanceur.id, garanti(entreeDe('activities', rituel.activite, cat), rituel.activite, 'Activité du Rituel')))
+        ?? refusDuRituel(get(), lanceur, sort, rituel.cibleId);
+      if (refus) return { applique: [entreeDeRefus(refus)] };
+      const receptacle = rituel.familier?.receptacle;
+      if (receptacle && !lanceur.items?.some((i) => i.uid === receptacle && !i.destroyed)) choisirAvantDePayer(get, set, lanceur, sort, rituel);
+      else commencerLeRituel(get, set, lanceur, sort, rituel);
       return {};
     },
   } satisfies PartDeTable<'appliers', typeof GENRES_D_ETAPE>,

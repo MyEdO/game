@@ -4159,6 +4159,11 @@
     "label": "Blaireaux",
     "refChar": "blaireau",
     "horsDeLaCreation": true,
+    "naissance": {
+      "plus5": 2,
+      "plus3": 2,
+      "talents": 2
+    },
     "mutationsDeLaRace": {
       "id": "humain"
     },
@@ -4266,6 +4271,11 @@
     "label": "Chats",
     "refChar": "chat-sauvage",
     "horsDeLaCreation": true,
+    "naissance": {
+      "plus5": 2,
+      "plus3": 2,
+      "talents": 2
+    },
     "mutationsDeLaRace": {
       "id": "humain"
     },
@@ -4376,6 +4386,11 @@
     "label": "Corbeaux",
     "refChar": "corbeau",
     "horsDeLaCreation": true,
+    "naissance": {
+      "plus5": 2,
+      "plus3": 2,
+      "talents": 2
+    },
     "mutationsDeLaRace": {
       "id": "humain"
     },
@@ -4486,6 +4501,11 @@
     "label": "Renards",
     "refChar": "renard",
     "horsDeLaCreation": true,
+    "naissance": {
+      "plus5": 2,
+      "plus3": 2,
+      "talents": 2
+    },
     "mutationsDeLaRace": {
       "id": "humain"
     },
@@ -4593,6 +4613,11 @@
     "label": "Hiboux",
     "refChar": "heomreth-hibou-geant",
     "horsDeLaCreation": true,
+    "naissance": {
+      "plus5": 2,
+      "plus3": 2,
+      "talents": 2
+    },
     "mutationsDeLaRace": {
       "id": "humain"
     },
@@ -4701,6 +4726,11 @@
     "label": "Hermines",
     "refChar": "hermine",
     "horsDeLaCreation": true,
+    "naissance": {
+      "plus5": 2,
+      "plus3": 2,
+      "talents": 2
+    },
     "mutationsDeLaRace": {
       "id": "humain"
     },
@@ -4801,5 +4831,621 @@
       "bete",
       "animal-doue"
     ]
+  },
+  {
+    "id": "familiers-de-combat",
+    "type": "species",
+    "label": "Familiers de combat",
+    "refChar": "familier-de-combat",
+    "horsDeLaCreation": true,
+    "naissance": {
+      "plus5": 3,
+      "plus3": 3,
+      "talents": "tous"
+    },
+    "armesDeNaissance": [
+      [
+        "base",
+        "deux-mains",
+        "fleau",
+        "escrime",
+        "parade"
+      ],
+      [
+        "base",
+        "deux-mains",
+        "fleau",
+        "escrime",
+        "parade"
+      ]
+    ],
+    "interdits": {
+      "skills": [
+        {
+          "id": "focalisation",
+          "choix": "toutes"
+        },
+        {
+          "id": "langue",
+          "spec": "magick"
+        }
+      ],
+      "talents": [
+        {
+          "id": "magie-mineure"
+        },
+        {
+          "id": "magie-des-arcanes",
+          "choix": "toutes"
+        },
+        {
+          "id": "beni",
+          "choix": "toutes"
+        },
+        {
+          "id": "invocation",
+          "choix": "toutes"
+        },
+        {
+          "id": "ame-pure"
+        }
+      ]
+    },
+    "activitesDuFamilier": [
+      "entrainement",
+      "learn",
+      "entrainement-arme-inhabituelle"
+    ],
+    "mutationsDeLaRace": {
+      "id": "humain"
+    },
+    "movement": 4,
+    "fate": {
+      "fate": 1,
+      "resilience": 2,
+      "extra": 0
+    },
+    "baseChar": {
+      "capacite-de-combat": {
+        "des": 1,
+        "fixe": 30
+      },
+      "capacite-de-tir": {
+        "des": 2,
+        "fixe": 10
+      },
+      "force": {
+        "des": 1,
+        "fixe": 30
+      },
+      "endurance": {
+        "des": 2,
+        "fixe": 20
+      },
+      "initiative": {
+        "des": 2,
+        "fixe": 20
+      },
+      "agilite": {
+        "des": 2,
+        "fixe": 20
+      },
+      "dexterite": {
+        "des": 2,
+        "fixe": 20
+      },
+      "intelligence": {
+        "des": 2,
+        "fixe": 10
+      },
+      "force-mentale": {
+        "des": 2,
+        "fixe": 10
+      },
+      "sociabilite": {
+        "des": 2,
+        "fixe": 10
+      }
+    },
+    "skills": [
+      {
+        "id": "athletisme"
+      },
+      {
+        "id": "calme"
+      },
+      {
+        "id": "corps-a-corps",
+        "spec": "base"
+      },
+      {
+        "id": "corps-a-corps",
+        "spec": "escrime"
+      },
+      {
+        "id": "corps-a-corps",
+        "spec": "fleau"
+      },
+      {
+        "id": "corps-a-corps",
+        "spec": "parade"
+      },
+      {
+        "id": "corps-a-corps",
+        "spec": "deux-mains"
+      },
+      {
+        "id": "escalade"
+      },
+      {
+        "id": "esquive"
+      },
+      {
+        "id": "intimidation"
+      },
+      {
+        "id": "perception"
+      },
+      {
+        "id": "resistance"
+      }
+    ],
+    "talents": [
+      {
+        "id": "sans-peur"
+      },
+      {
+        "pick": 1,
+        "of": [
+          {
+            "id": "reflexes-foudroyants"
+          },
+          {
+            "id": "tres-fort"
+          }
+        ]
+      },
+      {
+        "id": "petit"
+      },
+      {
+        "id": "costaud"
+      },
+      {
+        "pick": 1,
+        "of": [
+          {
+            "id": "empreint-d-aqshy"
+          },
+          {
+            "id": "empreint-d-azyr"
+          },
+          {
+            "id": "empreint-de-chamon"
+          },
+          {
+            "id": "empreint-de-ghur"
+          },
+          {
+            "id": "empreint-de-ghyran"
+          },
+          {
+            "id": "empreint-de-hysh"
+          },
+          {
+            "id": "empreint-de-shyish"
+          },
+          {
+            "id": "empreint-d-ulgu"
+          }
+        ]
+      },
+      {
+        "pick": 1,
+        "of": [
+          {
+            "id": "tres-resistant"
+          },
+          {
+            "id": "guerrier-ne"
+          }
+        ]
+      }
+    ],
+    "source": {
+      "book": "vents-de-la-magie",
+      "page": 185,
+      "note": "VDM 13 l.401-430, l.532, l.538 ; VDM 02 l.788"
+    },
+    "maison": "« Sans peur (Taille Grande ou plus petite) » (VDM 13 l.430) sans spécialisation : aucun Groupe d’appartenance ne dit une Taille ; valeur d’adaptation du ticket MyEdO/game#7465. Armes de naissance (VDM 13 l.497) sans mention de Disponibilité : celles qu’un marché peut avoir en stock (LDB 59 l.25-30), Exotique exclue.",
+    "grantGroups": []
+  },
+  {
+    "id": "familiers-de-sorts",
+    "type": "species",
+    "label": "Familiers de sorts",
+    "refChar": "familier-de-sorts",
+    "horsDeLaCreation": true,
+    "naissance": {
+      "plus5": 3,
+      "plus3": 3,
+      "talents": "tous"
+    },
+    "interdits": {
+      "skills": [],
+      "talents": [
+        {
+          "id": "beni",
+          "choix": "toutes"
+        },
+        {
+          "id": "invocation",
+          "choix": "toutes"
+        },
+        {
+          "id": "ame-pure"
+        }
+      ]
+    },
+    "sortsDuMaitre": 4,
+    "activitesDuFamilier": [
+      "entrainement",
+      "learn",
+      "tester-objets-magiques"
+    ],
+    "mutationsDeLaRace": {
+      "id": "humain"
+    },
+    "movement": 4,
+    "fate": {
+      "fate": 2,
+      "resilience": 1,
+      "extra": 0
+    },
+    "baseChar": {
+      "capacite-de-combat": {
+        "des": 2,
+        "fixe": 10
+      },
+      "capacite-de-tir": {
+        "des": 2,
+        "fixe": 10
+      },
+      "force": {
+        "des": 2,
+        "fixe": 10
+      },
+      "endurance": {
+        "des": 2,
+        "fixe": 10
+      },
+      "initiative": {
+        "des": 2,
+        "fixe": 20
+      },
+      "agilite": {
+        "des": 2,
+        "fixe": 20
+      },
+      "dexterite": {
+        "des": 2,
+        "fixe": 20
+      },
+      "intelligence": {
+        "des": 1,
+        "fixe": 30
+      },
+      "force-mentale": {
+        "des": 1,
+        "fixe": 30
+      },
+      "sociabilite": {
+        "des": 2,
+        "fixe": 10
+      }
+    },
+    "skills": [
+      {
+        "id": "athletisme"
+      },
+      {
+        "id": "corps-a-corps",
+        "spec": "base"
+      },
+      {
+        "id": "discretion",
+        "spec": "urbaine"
+      },
+      {
+        "id": "discretion",
+        "spec": "rurale"
+      },
+      {
+        "id": "esquive"
+      },
+      {
+        "id": "focalisation",
+        "choix": true
+      },
+      {
+        "id": "intuition"
+      },
+      {
+        "id": "langue",
+        "spec": "classique"
+      },
+      {
+        "id": "langue",
+        "spec": "magick"
+      },
+      {
+        "id": "perception"
+      },
+      {
+        "id": "recherche"
+      },
+      {
+        "id": "savoir",
+        "spec": "magie"
+      }
+    ],
+    "talents": [
+      {
+        "id": "magie-mineure"
+      },
+      {
+        "id": "lire-ecrire"
+      },
+      {
+        "id": "seconde-vue"
+      },
+      {
+        "pick": 1,
+        "of": [
+          {
+            "id": "perspicace"
+          },
+          {
+            "id": "imperturbable"
+          }
+        ]
+      },
+      {
+        "id": "petit"
+      },
+      {
+        "pick": 1,
+        "of": [
+          {
+            "id": "empreint-d-aqshy"
+          },
+          {
+            "id": "empreint-d-azyr"
+          },
+          {
+            "id": "empreint-de-chamon"
+          },
+          {
+            "id": "empreint-de-ghur"
+          },
+          {
+            "id": "empreint-de-ghyran"
+          },
+          {
+            "id": "empreint-de-hysh"
+          },
+          {
+            "id": "empreint-de-shyish"
+          },
+          {
+            "id": "empreint-d-ulgu"
+          }
+        ]
+      }
+    ],
+    "source": {
+      "book": "vents-de-la-magie",
+      "page": 185,
+      "note": "VDM 13 l.401-436, l.538 ; VDM 02 l.788"
+    },
+    "grantGroups": []
+  },
+  {
+    "id": "familiers-de-pouvoir",
+    "type": "species",
+    "label": "Familiers de pouvoir",
+    "refChar": "familier-de-pouvoir",
+    "horsDeLaCreation": true,
+    "naissance": {
+      "plus5": 3,
+      "plus3": 3,
+      "talents": "tous"
+    },
+    "interdits": {
+      "skills": [
+        {
+          "id": "focalisation",
+          "choix": "toutes"
+        },
+        {
+          "id": "langue",
+          "spec": "magick"
+        }
+      ],
+      "talents": [
+        {
+          "id": "magie-mineure"
+        },
+        {
+          "id": "magie-des-arcanes",
+          "choix": "toutes"
+        },
+        {
+          "id": "beni",
+          "choix": "toutes"
+        },
+        {
+          "id": "invocation",
+          "choix": "toutes"
+        },
+        {
+          "id": "ame-pure"
+        }
+      ]
+    },
+    "sortsDuMaitre": 0,
+    "activitesDuFamilier": [
+      "entrainement",
+      "learn",
+      "tester-objets-magiques"
+    ],
+    "mutationsDeLaRace": {
+      "id": "humain"
+    },
+    "movement": 4,
+    "fate": {
+      "fate": 2,
+      "resilience": 1,
+      "extra": 0
+    },
+    "baseChar": {
+      "capacite-de-combat": {
+        "des": 2,
+        "fixe": 10
+      },
+      "capacite-de-tir": {
+        "des": 2,
+        "fixe": 10
+      },
+      "force": {
+        "des": 2,
+        "fixe": 10
+      },
+      "endurance": {
+        "des": 2,
+        "fixe": 10
+      },
+      "initiative": {
+        "des": 2,
+        "fixe": 20
+      },
+      "agilite": {
+        "des": 2,
+        "fixe": 20
+      },
+      "dexterite": {
+        "des": 2,
+        "fixe": 20
+      },
+      "intelligence": {
+        "des": 1,
+        "fixe": 30
+      },
+      "force-mentale": {
+        "des": 1,
+        "fixe": 30
+      },
+      "sociabilite": {
+        "des": 2,
+        "fixe": 10
+      }
+    },
+    "skills": [
+      {
+        "id": "athletisme"
+      },
+      {
+        "id": "corps-a-corps",
+        "spec": "base"
+      },
+      {
+        "id": "discretion",
+        "spec": "urbaine"
+      },
+      {
+        "id": "discretion",
+        "spec": "rurale"
+      },
+      {
+        "id": "esquive"
+      },
+      {
+        "id": "intuition"
+      },
+      {
+        "id": "langue",
+        "spec": "classique"
+      },
+      {
+        "id": "perception"
+      },
+      {
+        "id": "recherche"
+      },
+      {
+        "id": "savoir",
+        "spec": "magie"
+      }
+    ],
+    "talents": [
+      {
+        "id": "lire-ecrire"
+      },
+      {
+        "id": "seconde-vue"
+      },
+      {
+        "pick": 1,
+        "of": [
+          {
+            "id": "perspicace"
+          },
+          {
+            "id": "imperturbable"
+          }
+        ]
+      },
+      {
+        "id": "petit"
+      },
+      {
+        "pick": 1,
+        "of": [
+          {
+            "id": "empreint-d-aqshy"
+          },
+          {
+            "id": "empreint-d-azyr"
+          },
+          {
+            "id": "empreint-de-chamon"
+          },
+          {
+            "id": "empreint-de-ghur"
+          },
+          {
+            "id": "empreint-de-ghyran"
+          },
+          {
+            "id": "empreint-de-hysh"
+          },
+          {
+            "id": "empreint-de-shyish"
+          },
+          {
+            "id": "empreint-d-ulgu"
+          }
+        ]
+      },
+      {
+        "id": "assistant-magique"
+      }
+    ],
+    "source": {
+      "book": "vents-de-la-magie",
+      "page": 185,
+      "note": "VDM 13 l.401-440, l.538 ; VDM 02 l.788"
+    },
+    "grantGroups": []
   }
 ]

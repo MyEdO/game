@@ -313,13 +313,18 @@ export const substitutionDeCaracteristiqueSchema = structureDuDomaine(nommerCham
 /** Les mètres ajoutés à une distance tous les `every` DR (Poussée, Téléportation). LDB 47 l.479, l.519 */
 const distanceParDRSchema = nommerChamps(z.strictObject({ every: z.number().min(1), metersFormula: formulaSchema }), { every: { label: "intervalle" }, metersFormula: { label: "bonus (m)" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} } });
 
-/** AURA de combat, une définition pour ses deux porteurs : `TraitData.aura` et l'op `aura`. LDB 85 l.262 ; LRCC 23 l.411 */
-export const champsDAura = <P extends z.ZodType>(passive: P) => ({
-  rangeChar: charKeySchema,
-  affects: z.enum(['ennemis', 'allies', 'tous']).optional(),
+const metaDAura = { rangeChar: { label: 'Caractéristique de portée' }, rangeMeters: { label: 'Portée fixe (m)' }, affects: { label: 'Cibles affectées' }, sourceUnique: { label: 'Une seule source' }, passive: { label: 'Passifs', texte: { regime: 'technique', usage: 'opérations mécaniques résolues par la grammaire' } } } as const;
+/** AURA de combat, une définition pour ses porteurs : `TraitData.aura`, `TalentData.aura` et l'op `aura`, dont `tete` et
+ *  `metaDeTete` posent les champs propres. `maitre` : le propriétaire lié de la bête porteuse ; `chacun` : tous, le porteur compris.
+ *  `sourceUnique` : qui la reçoit de plusieurs porteurs ne la reçoit que d'un. LDB 85 l.262 ; LRCC 23 l.411 ; ADE3 71 l.15 ; VDM 13 l.469 */
+export const champsDAura = <P extends z.ZodType, T extends z.ZodRawShape = Record<never, never>>(passive: P, tete: T = {} as T, metaDeTete: MetaDesChamps<T> = {} as MetaDesChamps<T>) => marquerProduit(nommerChamps(z.strictObject({
+  ...tete,
+  rangeChar: charKeySchema.optional(),
+  rangeMeters: z.number().positive().optional(),
+  affects: enumNomme({ ennemis: 'les ennemis', allies: 'les alliés', tous: 'tous les autres', maitre: 'le maître lié', chacun: 'tous, le porteur compris' }).optional(),
+  sourceUnique: z.literal(true).optional(),
   passive,
-});
-export const metaDAura = { rangeChar: { label: 'Caractéristique de portée' }, affects: { label: 'Cibles affectées' }, passive: { label: 'Passifs' } };
+}).refine((a: { rangeChar?: unknown; rangeMeters?: unknown }) => (a.rangeChar === undefined) !== (a.rangeMeters === undefined), { path: ['rangeMeters'], message: 'aura : exactement l’une de `rangeChar` (mètres du Bonus) ou `rangeMeters` (mètres fixes).' }), { ...metaDeTete, ...metaDAura }), 'champsDAura', 'aura');
 
 /** Polarité d'une source d'un Test (`SensDuJeton`) : un jeton `grantReverseToken` ou une rangée de règle. CRB 024 l.50-54 */
 export const sensDuJetonSchema = enumNomme({ avantage: 'Avantage', desavantage: 'Désavantage' });
@@ -1002,7 +1007,7 @@ const DECLARATIONS_D_OPS = {
   }).refine((o) => !o.temporary || o.resource === 'fortune' || o.resource === 'fate', { path: ['temporary'], message: 'Seuls des Points de Chance ou de Destin s’accordent le temps du Sort.' }), { op: { label: "opération"  }, resource: { label: "ressource" }, amount: { label: "points" }, perSL: { label: "par DR" }, temporary: { label: "le temps du Sort" } }),
   sbBonus: nommerChamps(z.strictObject({ op: z.literal('sbBonus'), amount: z.number() }), { op: { label: "opération"  }, amount: { label: "Bonus de Force (±)" } }),
   moveScale: nommerChamps(z.strictObject({ op: z.literal('moveScale'), num: z.number().min(0), den: z.number().min(1), durationRounds: formulaSchema.optional() }), { op: { label: "opération"  }, num: { label: "numérateur" }, den: { label: "dénominateur" }, durationRounds: { label: 'durée en Rounds', texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} } }),
-  maxWeaponHands: nommerChamps(z.strictObject({ op: z.literal('maxWeaponHands'), hands: z.number().min(1), membreInutilisable: enumNomme({ main: 'Main', bras: 'Bras' }).optional(), durationRounds: formulaSchema.optional() }), { op: { label: "opération"  }, membreInutilisable: { label: 'membre inutilisable' }, hands: { label: "mains" }, durationRounds: { label: 'durée en Rounds', texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} } }),
+  maxWeaponHands: nommerChamps(z.strictObject({ op: z.literal('maxWeaponHands'), hands: z.number().min(0), membreInutilisable: enumNomme({ main: 'Main', bras: 'Bras' }).optional(), durationRounds: formulaSchema.optional() }), { op: { label: "opération"  }, membreInutilisable: { label: 'membre inutilisable' }, hands: { label: "mains" }, durationRounds: { label: 'durée en Rounds', texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} } }),
   moveMod: modDeMouvementExecuteSchema,
   grantNaturalWeapon: nommerChamps(z.strictObject({
     op: z.literal('grantNaturalWeapon'),
@@ -1205,8 +1210,11 @@ const DECLARATIONS_D_OPS = {
   coutDActivite: nommerChamps(z.strictObject({ op: z.literal('coutDActivite'), activites: refs('activity', { min: 1 }), delta: z.number().int(), groupe: z.literal(true).optional() }), { op: { label: "opération" }, activites: { label: "Activités visées", texte: { regime: "technique" } }, delta: { label: "variation du coût en Activités" }, groupe: { label: "tout le groupe" } }),
   /** `parLEntreprise` : l'offre ne se prend que par une Source de l'Entreprise du héros ; `malgreLaDette` : le
    *  développement qu'elle offre ne se refuse pas sous la dette (`refusDeDevelopperLEntreprise`). CRB 047 l.45, l.49, l.57 ;
-   *  ADE3 09 l.71, l.103, l.119 */
-  activiteOfferte: nommerChamps(z.strictObject({ op: z.literal('activiteOfferte'), activites: refs('activity', { min: 1 }), parLEntreprise: z.literal(true).optional(), malgreLaDette: z.literal(true).optional() }), { op: { label: "opération" }, activites: { label: "Activités au choix", texte: { regime: "technique" } }, parLEntreprise: { label: "par une Source de son Entreprise" }, malgreLaDette: { label: "malgré la dette" } }),
+   *  ADE3 09 l.71, l.103, l.119. `auFamilier` : l'offre va au familier que vise la composition du héros, et ses Activités
+   *  se lisent à l'espèce de celui-ci (`activitesDuFamilier`). VDM 02 l.783-790 */
+  activiteOfferte: nommerChamps(z.strictObject({ op: z.literal('activiteOfferte'), activites: refs('activity', { min: 1 }).optional(), auFamilier: z.literal(true).optional(), parLEntreprise: z.literal(true).optional(), malgreLaDette: z.literal(true).optional() })
+    .refine((o) => (o.activites === undefined) === (o.auFamilier === true), { message: 'activiteOfferte : `activites` au héros, ou `auFamilier`, dont l’espèce dit les Activités.' })
+    .refine((o) => !o.auFamilier || !(o.parLEntreprise || o.malgreLaDette), { message: 'activiteOfferte : un familier n’a pas d’Entreprise.' }), { op: { label: "opération" }, activites: { label: "Activités au choix", texte: { regime: "technique" } }, auFamilier: { label: "au familier visé" }, parLEntreprise: { label: "par une Source de son Entreprise" }, malgreLaDette: { label: "malgré la dette" } }),
   /** Sans `activites`, toute Activité ; `pctDuTuteur` sans `competences` ni `talents`, tout tuteur. CRB 046 l.13, l.29 ;
    *  LDB 22 l.16, l.99, l.111, l.135 ; DSLF 060 l.35-39 */
   modificateurDActivite: nommerChamps(z.strictObject({
@@ -1542,6 +1550,23 @@ const DECLARATIONS_D_OPS = {
   subsisterAvecPeu: nommerChamps(z.strictObject({ op: z.literal('subsisterAvecPeu') }), { op: { label: "opération"  } }),
   /** CRB 021 l.618-620 */
   nourriParLeFourrage: nommerChamps(z.strictObject({ op: z.literal('nourriParLeFourrage') }), { op: { label: "opération"  } }),
+  /** Passif d'une aura : l'émetteur soutient qui la reçoit sur chacun de ces Tests (`assiste`, `engine/skills.ts`) ; une
+   *  Compétence sans Spécialisation vaut pour toutes (`refCouvre`) ; `bonus` : son Soutien, au lieu de celui de tout aidant
+   *  (`assistBonus`). ADE3 71 l.11 ; VDM 13 l.493 */
+  assistance: nommerChamps(z.strictObject({
+    op: z.literal('assistance'),
+    tests: listeSansCle(z.array(nommerChamps(sujetDuJetSchema.pick({ skill: true }).required(), { skill: { label: 'Compétence' } })).min(1)),
+    bonus: z.number().int().positive().optional(),
+  }), { op: { label: 'opération' }, tests: { label: 'Tests soutenus' }, bonus: { label: 'Soutien' } }),
+  /** Passif : le porteur teste sa Compétence `skill` à la place de chacun de ces Tests (`competenceEmployee`,
+   *  `engine/skills.ts`) ; `psych` : celui d'une Caractéristique pour ce seul Trait Psychologique. VDM 13 l.469-485 */
+  competenceALaPlace: nommerChamps(z.strictObject({
+    op: z.literal('competenceALaPlace'),
+    skill: refOuSpec('skill'),
+    tests: listeSansCle(z.array(nommerChamps(z.strictObject({ ...sujetDuJetSchema.shape, psych: ref('psychology').optional() })
+      .refine((t) => (t.skill === undefined) !== (t.characteristic === undefined), 'Un Test remplacé nomme une Compétence ou une Caractéristique, l’une des deux.'),
+    { ...metaDesChamps(sujetDuJetSchema, { exigees: true }), psych: { label: 'Trait Psychologique', hint: 'Absent : tout Test' } })).min(1)),
+  }), { op: { label: 'opération' }, skill: { label: 'Compétence employée' }, tests: { label: 'Tests remplacés' } }),
   /** `grantTrait` — le Trait OCTROYÉ est un Trait posé (`traitInstanceSchema`), son Indice lu sur le lanceur
    *  (LDB 47 l.441). Sa Cible est
    *  posée (`trait.arg`) ou TIRÉE (`cible`, `pick` tirages sur une table de Cibles) : EDOC 12 l.217, l.241.
@@ -1635,6 +1660,23 @@ const DECLARATIONS_D_OPS = {
   removeTrait: nommerChamps(z.strictObject({ op: z.literal('removeTrait'), trait: ref('trait') }), { op: { label: "opération"  }, trait: { label: "Trait" , texte: { regime: "technique",usage: "référence mécanique résolue au catalogue"} } }),
   /** La bête possédée visée naît en Personnage et apprend le Trait du lien. ADE3 68 l.5-41 ; ADE3 70 l.11-23 */
   lierLaBete: nommerChamps(z.strictObject({ op: z.literal('lierLaBete'), trait: ref('trait') }), { op: { label: "opération"  }, trait: { label: "Trait" , texte: { regime: "technique",usage: "référence mécanique résolue au catalogue"} } }),
+  /** Le lanceur visé crée un familier, qui naît en Personnage : sa fiche du bestiaire, le Domaine de sa création et les Traits que lui donne
+   *  le Rituel (`creation`), que le Rituel écrit sur l'op, comme le Domaine d'un objet de `giveTrapping`. VDM 02 l.507-533 ;
+   *  VDM 13 l.384-424 */
+  naitreLeFamilier: nommerChamps(z.strictObject({
+    op: z.literal('naitreLeFamilier'),
+    creation: nommerChamps(z.strictObject({
+      creature: ref('creature'),
+      domaine: ref('domain'),
+      traits: listeSansCle(z.array(traitInstanceSchema)),
+    }).superRefine((o, ctx) => o.traits.forEach((x, i) => {
+      if (x.value !== undefined && typeof x.value !== 'number') ctx.addIssue({ code: 'custom', path: ['traits', i, 'value'], message: 'Un Trait de familier créé porte un Indice chiffré.' });
+    })), {
+      creature: { label: 'familier', hint: 'Fiche du familier créé' },
+      domaine: { label: 'Domaine', hint: 'Domaine du créateur : sa Focalisation et son Talent d’empreinte' },
+      traits: { label: 'Traits du Rituel', hint: 'Sous une Taille du Rituel, les Blessures suivent la table des Tailles du Livre de base (valeur maison)' },
+    }).optional(),
+  }), { op: { label: 'opération' }, creation: { label: 'création', hint: 'Absente : le Rituel la fixe' } }),
   /** La bête possédée visée perd un Trait appris, et l'harmonie qui le lui avait appris. ADE3 70 l.19 */
   desapprendreLeTrait: nommerChamps(z.strictObject({ op: z.literal('desapprendreLeTrait'), trait: ref('trait') }), { op: { label: "opération"  }, trait: { label: "Trait" , texte: { regime: "technique",usage: "référence mécanique résolue au catalogue"} } }),
   /** `domeWard` — le dôme OCTROIE un Trait à ceux qu'il couvre (`LDB 47 l.410`) : le Trait octroyé
@@ -2058,7 +2100,7 @@ const declarationsDOpsRecursives = <O, P, F, D, FS>(liens: LiensChampsDOps<O, P,
    *  `leverLEffetDurable` lève, une seule pose à la fois. LRCC 23 l.245 ; DSLF 059 l.29 */
   effetsDeclenches: marquerProduit(nommerChamps(z.strictObject({ op: z.literal('effetsDeclenches'), effects: z.array(liens.declenche()).min(1), effet: effetDurableSchema.optional(), ...champsDuModExecute }), { op: { label: "opération" }, effects: { label: "effets déclenchés" }, effet: { label: "effet durable" }, pourLaProchaineAventure: { label: 'pour la prochaine aventure' } }), 'declarationsDOpsRecursives', 'effetsDeclenches'),
   /** LRCC 23 l.411 */
-  aura: marquerProduit(nommerChamps(z.strictObject({ op: z.literal('aura'), ...champsDAura(liens.passifs()) }), { op: { label: "opération" }, ...metaDAura }), 'declarationsDOpsRecursives', 'aura'),
+  aura: marquerProduit(champsDAura(liens.passifs(), { op: z.literal('aura') }, { op: { label: "opération" } }), 'declarationsDOpsRecursives', 'aura'),
   /** `tirageDeDivinite` — op du MONDE : un dieu tiré UNE fois parmi `dieux` (dé demandé à la porte, `DES_DUNE_OP_DU_MONDE`,
    *  `engine/faitsDOp.ts`), puis `ops` jouées sur chaque héros visé voué à ce dieu (`priestCult`). CRB 046 l.9 */
   tirageDeDivinite: marquerProduit(nommerChamps(z.strictObject({ op: z.literal('tirageDeDivinite'), dieux: refs('god', { min: 1 }), ops: executeesDe(liens.opDesHerosVises()) }), { op: { label: "opération"  }, dieux: { label: "dieux tirables", texte: { regime: "technique" } }, ops: { label: "opérations des dévots" } }), 'declarationsDOpsRecursives', 'tirageDeDivinite'),
@@ -3461,6 +3503,7 @@ export const OP_LABEL: Record<keyof DeclarationsDOps, string> = {
   skillDRBonus: '+DR à une Compétence',
   charDRBonus: '+DR aux Tests d’une Caractéristique',
   chanceInterdite: 'Chance interdite',
+  competenceALaPlace: 'Compétence employée à la place d’une autre',
   competenceDeBase: 'Compétence de base (prochaine aventure)',
   sortOuvert: 'Sort ouvert sans Talent',
   retraitParDetermination: 'Tous les pions d’un État retirés par la Détermination',
@@ -3591,6 +3634,7 @@ export const OP_LABEL: Record<keyof DeclarationsDOps, string> = {
   grantTrait: 'Accorder un Trait',
   removeTrait: 'Retirer un Trait',
   lierLaBete: 'Lier la bête visée, qui naît en Personnage',
+  naitreLeFamilier: 'Créer un familier, qui naît en Personnage',
   desapprendreLeTrait: 'Faire perdre un Trait appris à la bête visée',
   grantPsychTrait: 'Accorder un Trait psychologique',
   removePsychTrait: 'Retirer un Trait psychologique',
@@ -3624,6 +3668,7 @@ export const OP_LABEL: Record<keyof DeclarationsDOps, string> = {
   noHunger: 'Plus besoin de manger',
   subsisterAvecPeu: 'Subsister avec la moitié des vivres',
   nourriParLeFourrage: 'Nourri par tout Test de fourrage du groupe',
+  assistance: 'Soutien de l’émetteur sur des Tests nommés',
   ignoreAnimosity: 'Ignore Préjugés/Animosités',
   weatherWard: 'Immunité aux intempéries',
   deathWard: 'Suspendre la mort',

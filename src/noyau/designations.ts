@@ -7,6 +7,7 @@
  */
 import type { Jeu } from './etat';
 import type { ActionId } from '../data';
+import type { Id } from '../data/schemas/grammaire/ref';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import { catalogueDu } from '../engine/catalogueDu';
 import { actesDeSoin, actesDeSoinOfferts, libelleDeLActe, type HealMode } from '../engine/healing';
@@ -27,6 +28,8 @@ import { trappingsInstanciables } from '../data/schemas/catalogue/trappingsInsta
 import { file as fichierActions } from '../data/schemas/defs/actions';
 import { cleDEntrainement, entrainementOptions, libelleDEntrainement, qualitesDArtisanat } from '../engine/activities';
 import { parseRefKey } from '../engine/careerSlots';
+import { estNeeEnPersonnage } from '../engine/possession';
+import type { Combatant } from '../engine/types';
 import { testeDeLaCle } from '../engine/skills';
 import { libelleDuTeste } from './rollSeam';
 import { libelleDePsy } from '../engine/psych/ciblage';
@@ -45,7 +48,14 @@ import { FLOWS } from './rollFlowSpecs';
 import { FLOW_VERBS, type FlowKey } from './flowVerbs';
 import { articlesACommander, traitsPsyChoisissables } from './verdictsDInterlude';
 import { disciplinesDeDressage } from './dressageDInterlude';
-import { actorIn, avecLaBataille, betesHorsRencontre, porteursDuGroupe } from './monde/combatants';
+import {
+  actorIn,
+  avecLaBataille,
+  betesHorsRencontre,
+  porteursDuGroupe,
+  betesActrices,
+  porteurParId,
+} from './monde/combatants';
 import { capsDePousseeEnAttente, choixDeCiblesEnAttente } from './reglagesDIncantation';
 import { availableAttacks } from './combatManeuvers';
 import { idsDuCoupleMonte } from './targetingModes';
@@ -69,6 +79,9 @@ export type IdDeHeros = string;
 /** Un membre de la compagnie du groupe : un héros engagé ou de sa réserve (`membresDeLaCompagnieDuGroupe`), l'argument
  *  des verbes hors scène. MyEdO/game#5251 */
 export type IdDeMembre = string;
+/** Un porteur d'avancement : un membre de la compagnie du groupe, ou la bête d'un membre née en Personnage
+ *  (`estNeeEnPersonnage`), le porteur des verbes d'achat de progression. ADE3 68 l.5 ; #7465 */
+export type IdDePorteurDAvancement = string;
 /** Un patient de l'infirmerie : un membre de la compagnie du groupe ou une bête qui le suit (`porteursDuGroupe`). #6145 */
 export type IdDePatient = string;
 /** Un héros placé : engagé au groupe ou dans la réserve de n'importe quelle compagnie (`herosPlaces`). MyEdO/game#5251 */
@@ -187,15 +200,17 @@ export type IdDAtoutOptionnel = string;
 export type IdDApparence = string;
 /** Un Talent du catalogue (`talents.json`). */
 export type IdDeTalent = string;
+/** Un Trait du catalogue (`traits.json`). */
+export type IdDeTrait = Id<'trait'>;
 /** Une Carrière du catalogue (`careers.json`). */
 export type IdDeCarriere = string;
 /** Un plan de carrière du catalogue (`plans-de-carriere.json`). MyEdO/game#5849 */
 export type IdDePlanDeCarriere = string;
-/** Un emplacement de carrière d'un héros du groupe (`creneauxDuHeros`, `partyFlow.ts`), par sa clé. */
+/** Un emplacement de carrière d'un porteur d'avancement (`creneauxDuHeros`, `partyFlow.ts`), par sa clé. */
 export type IdDeCreneau = string;
 /** Une Compétence ou un Talent du catalogue (`skills.json`, `talents.json`) : l'option d'un emplacement. */
 export type IdDeCompetenceOuDeTalent = string;
-/** Une Compétence ou une Caractéristique qu'un héros du groupe peut s'entraîner à acquérir (`entrainementOptions`), par sa
+/** Une Compétence ou une Caractéristique qu'un porteur d'avancement peut s'entraîner à acquérir (`entrainementOptions`), par sa
  *  clé (`cleDEntrainement`). */
 export type IdDEntrainement = string;
 /** Une voie du Test de groupe de l'étape courante de la séquence ouverte (`CascadeStep.voies`), par sa clé (`cleDuTeste`).
@@ -289,7 +304,7 @@ const indexe = <T>(xs: readonly T[], cle: (x: T) => string, nommer: (x: T) => st
 const echoppesDesCompagnies = (s: Jeu): ReturnType<typeof echoppesDuLieu> => s.compagnies.flatMap((c) => echoppesDuLieu(s, c.id));
 /** Le nommage des éléments de `xs` par leur `label`. */
 const parLabel = (xs: readonly { id: string; label?: string }[]): Nommer => indexe(xs, (x) => x.id, (x) => x.label ?? null);
-const designationDeCollection = (cle: 'pregens' | 'spells' | 'etats' | 'activities' | 'talents' | 'careers' | 'plansDeCarriere' | 'skills' |
+const designationDeCollection = (cle: 'pregens' | 'spells' | 'etats' | 'activities' | 'talents' | 'traits' | 'careers' | 'plansDeCarriere' | 'skills' |
   'tavernGames' | 'shipStations' | 'navalTraits' | 'maneuvers' | 'massBattleHazards' | 'citesTemples' | 'lieuxServices' | 'vehicles' | 'gods'): Pick<Designation, 'lire' | 'nom'> => ({
   lire: (s) => ids(collectionDuCatalogue(cle, catalogueDu(s))),
   nom: (s) => parLabel(collectionDuCatalogue(cle, catalogueDu(s))),
@@ -301,7 +316,8 @@ const nomDeLEntree = (cle: 'trappings' | 'seaShanties' | 'crewMoraleFactors' | '
 const sansNom: Nommer = () => null;
 const atoutsDeLattaque = (s: Jeu) => (fenetreDAttaque(s)?.choixDAtout?.options ?? []).flatMap((o) =>
   o.valeur === null ? [] : [{ id: o.valeur, label: o.libelle }]);
-const lesCombattants = (s: Jeu) => avecLaBataille(s, s.party);
+/** Les combattants ; hors combat, le groupe et les bêtes qui y agissent (`betesActrices`). VDM 02 l.511 */
+const lesCombattants = (s: Jeu) => avecLaBataille(s, s.battle ? s.party : [...s.party, ...betesActrices(s)]);
 /** Les porteurs des objets et des panoplies : les combattants, et hors combat la réserve de la compagnie du groupe
  *  (`herosHorsScene`). */
 const lesPorteurs = (s: Jeu) => avecLaBataille(s, herosHorsScene(s));
@@ -328,7 +344,7 @@ const lesActionsDEntite = (s: Jeu) => (s.scene ? lesEntites(s).flatMap((e) => ac
 const lesModesDeVoyage = () => Object.entries(travelModeLabels()).map(([id, label]) => ({ id, label }));
 const lesEntrainements = (s: JeuDesDesignations) => {
   const cat = catalogueDu(s);
-  return s.party.flatMap((h) => entrainementOptions(h, cat));
+  return porteursDAvancement(s).flatMap((h) => entrainementOptions(h, cat));
 };
 /** Les armes dont le lanceur du Sort en attente peut donner la forme (`conjureFormOptions`), LDB 47. */
 const formesConjurables = (s: JeuDesDesignations): string[] => {
@@ -339,6 +355,13 @@ const formesConjurables = (s: JeuDesDesignations): string[] => {
 const lesCreanciers = (s: JeuDesDesignations): string[] => sansDoublon(collectionDuCatalogue('lieuxServices', catalogueDu(s)).flatMap((sorte) => sorte.creanciers ?? []));
 /** Les Sources de revenu que déclarent les niveaux des sortes d'établissement du catalogue. ADE3 06 l.40 */
 const lesSources = (s: JeuDesDesignations) => sourcesDuCatalogue(catalogueDu(s));
+/** Les porteurs d'avancement (`IdDePorteurDAvancement`) : les membres, puis leurs bêtes nées en Personnage que résout
+ *  `porteurParId`. */
+const porteursDAvancement = (s: JeuDesDesignations): Combatant[] => {
+  const membres = membresDeLaCompagnieDuGroupe(s);
+  const maitres = new Set(ids(membres));
+  return [...membres, ...s.possessions.flatMap((p) => (p.nature === 'bete' && estNeeEnPersonnage(p) && !p.destroyed && maitres.has(p.ownerId) ? porteurParId(s, p.uid) ?? [] : []))];
+};
 const nomDePossession = (s: Jeu): Nommer => indexe(s.possessions, (p) => p.uid, (p) => p.label ?? null);
 const lignesDuButin = (s: Jeu) => [...(s.pendingLoot?.gear ?? []), ...(s.pendingVictory?.gear ?? [])];
 const lesAttaques = (s: Jeu) => {
@@ -364,6 +387,7 @@ export const DESIGNATIONS = {
   IdDeCombattant: { mot: 'id de combattant', lire: combattants, nom: nomDeCombattant },
   IdDeHeros: { mot: 'id de héros', lire: (s) => ids(s.party), nom: (s) => parLabel(s.party) },
   IdDeMembre: { mot: 'id de membre', lire: (s) => ids(membresDeLaCompagnieDuGroupe(s)), nom: (s) => parLabel(membresDeLaCompagnieDuGroupe(s)) },
+  IdDePorteurDAvancement: { mot: 'id de porteur d’avancement', lire: (s) => ids(porteursDAvancement(s)), nom: (s) => parLabel(porteursDAvancement(s)) },
   IdDePatient: { mot: 'id de patient', lire: (s) => ids(porteursDuGroupe(s)), nom: (s) => parLabel(porteursDuGroupe(s)) },
   IdDeCibleDeSort: { mot: 'id de cible de sort', lire: (s) => ids(lesCiblesDeSort(s)), nom: (s) => parLabel(lesCiblesDeSort(s)) },
   IdDeHerosPlace: { mot: 'id de héros placé', lire: (s) => ids(herosPlaces(s)), nom: (s) => parLabel(herosPlaces(s)) },
@@ -521,9 +545,10 @@ export const DESIGNATIONS = {
     nom: (s) => parLabel(collectionDuCatalogue('apparences', catalogueDu(s))),
   },
   IdDeTalent: { mot: 'id de Talent', ...designationDeCollection('talents') },
+  IdDeTrait: { mot: 'id de Trait', ...designationDeCollection('traits') },
   IdDeCarriere: { mot: 'id de Carrière', ...designationDeCollection('careers') },
   IdDePlanDeCarriere: { mot: 'id de plan de carrière', ...designationDeCollection('plansDeCarriere') },
-  IdDeCreneau: { mot: 'id d’emplacement de carrière', lire: (s) => sansDoublon(herosHorsScene(s).flatMap((h) => creneauxDuHeros(h, catalogueDu(s)))), nom: (_s) => sansNom },
+  IdDeCreneau: { mot: 'id d’emplacement de carrière', lire: (s) => sansDoublon(porteursDAvancement(s).flatMap((h) => creneauxDuHeros(h, catalogueDu(s)))), nom: (_s) => sansNom },
   IdDeCompetenceOuDeTalent: {
     mot: 'id de Compétence ou de Talent',
     lire: (s) => {
@@ -601,7 +626,7 @@ export const DESIGNATIONS = {
   IdDeStation: { mot: 'id de station', ...designationDeCollection('shipStations') },
   IdDePoste: { mot: 'id de poste', lire: (s) => lesPostes(s).map((p) => p.item.uid), nom: (s) => indexe(lesPostes(s), (p) => p.item.uid, (p) => itemLabel(p.item)) },
   IdDeTraitNaval: { mot: 'id de trait naval', ...designationDeCollection('navalTraits') },
-  IdDeRangee: { mot: 'id de rangée', lire: (s) => sansDoublon([...FLUX_A_RANGEES.flatMap((flux) => FLOWS[flux].rangees(() => s)), ...ids(s.party)]), nom: nomDeCombattant },
+  IdDeRangee: { mot: 'id de rangée', lire: (s) => sansDoublon([...FLUX_A_RANGEES.flatMap((flux) => FLOWS[flux].rangees(() => s)), ...ids(s.party), ...Object.keys(s.interlude?.perHero ?? {})]), nom: nomDeCombattant },
   IdDeCompetence: { mot: 'id de Compétence', ...designationDeCollection('skills') },
   IdDeManoeuvre: { mot: 'id de Manœuvre', ...designationDeCollection('maneuvers') },
   IdDAttaque: { mot: 'id d’attaque', lire: (s) => ids(lesAttaques(s)), nom: (s) => parLabel(lesAttaques(s)) },

@@ -43,7 +43,7 @@ function rendu() {
   // Lexique de concepts (français), appliqué aux noms, champs et libellés des opérations.
   // ---------------------------------------------------------------------------
   const CONCEPTS = [
-    ['Bêtes possédées : incidents, séquelles de monte, lien', /^(?:incidentDeBete|sequelleDeMonte|lierLaBete|desapprendreLeTrait)\b/i],
+    ['Bêtes possédées : incidents, séquelles de monte, naissance, lien', /^(?:incidentDeBete|sequelleDeMonte|lierLaBete|naitreLeFamilier|desapprendreLeTrait)\b/i],
     ['Armure, Points d\'Armure, protection', /\bPA\b|armure|bouclier|d[ôo]me|prot[ée]ction|prot[ée]g/i],
     ['Armes : enchanter, altérer, invoquer, désarmer', /\barmes?\b|d'arme|lame|d[ée]sarm|\bl[âa]che l'objet|atout\/d[ée]faut|passif d'arme/i],
     ['Attaquer : touche, attaque gratuite, mot-clé d\'attaque', /attaqu|\btouche\b|frapp|riposte|\bcharge\b|assaut|mot-cl[ée]/i],

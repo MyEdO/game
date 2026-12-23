@@ -62,8 +62,8 @@ describe('donnée — les Rituels de VDM portent leur anatomie', () => {
 });
 
 describe('Rituel jouable : ses effets et ses conséquences déclarés', () => {
-  it('« Imprégner un bâton » et « Lien spirituel » ; les autres sont nommés au manifeste', () => {
-    expect(RITUELS.filter(rituelJouable).map((r) => r.id)).toEqual(['impregner-un-baton', 'lien-spirituel']);
+  it('« Créer un familier », « Imprégner un bâton » et « Lien spirituel » ; les autres sont nommés au manifeste', () => {
+    expect(RITUELS.filter(rituelJouable).map((r) => r.id)).toEqual(['creer-un-familier', 'impregner-un-baton', 'lien-spirituel']);
     const dette = rawManifest.find((e) => e.id === '4e/magie#rituels-liste-vdm')?.bloque ?? '';
     const plat = (texte: string) => texte.replace(/’/g, "'");
     expect(RITUELS.filter((r) => !rituelJouable(r) && !plat(dette).includes(plat(r.label))).map((r) => r.id)).toEqual([]);

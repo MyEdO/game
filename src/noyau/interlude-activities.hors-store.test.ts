@@ -198,7 +198,7 @@ describe('Activités d’interlude (LDB 23)', () => {
     banc.getState().jetValider('activite');
     expect(hero().xp).toBe(200);
     expect(toBrass(partyMoneyTotal(banc.getState))).toBe(moneyBefore - 5 * 12); // tuteur payé MÊME sur échec
-    expect(st().learnFails?.['chanceux']).toBe(1); // clé = id stable
+    expect(hero().echecsDApprentissage?.['chanceux']).toBe(1); // clé = id stable
     expect(banc.getState().journal.filter((e) => e.sorte === 'compte')).toEqual([
       entreeDeCompte({ flux: 'interlude', quoi: 'apprentissageRate', par: { id: h.id, nom: nomDe(h) }, talent: { id: 'chanceux' }, bonus: 10 }),
     ]);

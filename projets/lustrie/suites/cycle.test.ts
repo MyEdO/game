@@ -54,7 +54,7 @@ it('sous « Argent à gaspiller » cochée dans les réglages, annonce la perte 
     expect(vue.gaspille).toEqual({ gold: 30, silver: 0, brass: 0 });
     expect(cycle(o).aide).toContain(formatMoney(vue.gaspille!));
     expect(cycle(o).aide).toContain('Planquer');
-    const { geste } = vue.heros.find((h) => h.depot.max >= 240)!.depot;
+    const { geste } = vue.heros.find((h) => h.depot!.max >= 240)!.depot!;
     agir({ type: geste.verbe, args: [...geste.args, 'planque', 240] });
     const montant = interludeEnVue(o.partie.etat())!.gaspille!;
     expect(montant).toEqual({ gold: 29, silver: 0, brass: 0 });

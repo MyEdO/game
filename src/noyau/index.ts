@@ -267,6 +267,7 @@ export { talentMaxById, type PorteurDeTalents } from '../engine/acquisitionTalen
 export {
   availableChars,
   candidatsDuSlot,
+  interditALEspece,
   parseRefKey,
   prisParLesAutres,
   refKey,
@@ -424,7 +425,7 @@ export { apercuDuPreview, couvertDeLApercu } from './targetingModes';
 export { CLIC_DU_CHAMP, type GesteDuNoyau, type GesteFermable } from './actionsDuNoyau';
 export { itineraireDeVille, passageEnVille } from './monde/itinerairesDeVille';
 export { horaireDeVilleActif, lireLesHorairesDeVille, type HoraireDeVille } from './monde/horairesDeVille';
-export { capDuGroupe, casesDuGroupe, meneurDuMonde, porteurParId } from './monde/combatants';
+export { capDuGroupe, casesDuGroupe, meneurDuMonde, porteurParId, actorIn } from './monde/combatants';
 export { labelEmplacement, seatSlotsOf, type SeatOccupant } from './monde/seating';
 export { assoirALaPlace, ECRITURES_DES_PORTEURS, retraitOffert, type PatchDeZone } from './sceneEdit';
 export { toneOf, type CombatEvent } from './combatLog';

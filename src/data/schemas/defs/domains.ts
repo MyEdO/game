@@ -69,6 +69,10 @@ const doc = document(
     extraSpells: refs('spell', { min: 1 }).optional(),
     /** LDB 50 l.9 ; EDOC 13 l.606 */
     grantGroups: refs('groupe', { sousListe: DECLARABLE_PAR_UN_PORTEUR }).optional(),
+    /** VDM 13 l.203-210 */
+    familiers: refs('creature', { min: 1 }).optional(),
+    /** VDM 13 l.384-386, l.461-485 */
+    empreinte: ref('talent').optional(),
     /** VDM 02 l.238. */
     tables: z.partialRecord(cleDeTableDuDomaineSchema, idDe('table', 'tiree')).optional(),
 
@@ -155,6 +159,8 @@ const doc = document(
     dark: { label: 'Domaine sombre', hint: 'Nécromancie/Démonologie' },
     extraSpells: { label: 'Sorts supplémentaires', hint: 'Sorts sans Domaine propre que le Talent Magie des Arcanes de ce Domaine ouvre', inverseCodex: { detail: 'Sort supplémentaire' } },
     grantGroups: { label: 'Groupes accordés', hint: 'Groupes du porteur d’un Talent ou d’un Trait qui nomme ce Domaine' },
+    familiers: { label: 'Familiers créables', hint: 'Fiches de familier qu’un lanceur du Domaine peut créer ; absentes : aucune', inverseCodex: true },
+    empreinte: { label: 'Talent d’empreinte', hint: 'Talent « Empreint de (Vent) » que reçoit un familier créé sous le Domaine ; absent : aucun', inverseCodex: true },
     tables: { label: 'Tables associées', hint: 'Tables de tables.json déclarées par le Domaine, par clé de rôle' },
     effects: { label: 'Effets déclenchés', hint: 'Effets à la touche d’un Sort du Domaine' },
     missile: {

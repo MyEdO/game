@@ -26,6 +26,7 @@ import { t } from '../i18n';
 import type { RNG } from './dice';
 import { isStructure } from './structures';
 import { possesses } from './skills';
+import { traitCapability } from './traits/dispatch';
 import { objetDuTrapping, retirerLesUnites, unitesDeLObjet } from './items';
 import { nomDe } from './nom';
 import { groupMatch, groupesDe } from './groups';
@@ -221,8 +222,13 @@ export function actesDeSoinOfferts(cat: Catalogue): readonly HealMode[] {
   return plaiesOuvertesActives(cat) ? actes : actes.filter((mode) => mode !== 'infection' && mode !== 'bandage');
 }
 
-/** `target` porte-t-il ce que l'acte de soin `mode` traite ? */
-export function besoinDuMode(target: Combatant, mode: HealMode, cat: Catalogue = catalogueDuProcessus()): boolean {
+/** L'acte de soin `mode` traite-t-il ce que porte `target` ? Aucun acte ne traite un porteur de `soinMagiqueSeul`.
+ *  VDM 13 l.548 */
+export const besoinDuMode = (target: Combatant, mode: HealMode, cat: Catalogue = catalogueDuProcessus()): boolean =>
+  !traitCapability(target.traits, 'soinMagiqueSeul', cat) && porteLeMalDuMode(target, mode, cat);
+
+/** `target` porte-t-il ce que l'acte de soin `mode` traite, qu'un acte le soigne ou non ? */
+function porteLeMalDuMode(target: Combatant, mode: HealMode, cat: Catalogue): boolean {
   if (!estActeDuCorps(mode)) return !!retraitParSoins(mode, cat) && pionsRetirables(target, mode, false, cat) > 0;
   switch (mode) {
     case 'blessures': return target.wounds.current < target.wounds.max;
@@ -230,7 +236,7 @@ export function besoinDuMode(target: Combatant, mode: HealMode, cat: Catalogue =
     case 'chirurgie': return hasSurgeryTrauma(target) || hasSurgeryLockedCondition(target); // LDB 10 l.184, LDB 18
     case 'reeducation': return hasRecoverableTrauma(target) || hasLimbAwaitingAid(target); // LDB 18 l.120/179
     // CRB 038 l.31, CRB 042 l.57
-    case 'bandage': return plaiesOuvertesActives(cat) && !!target.plaieOuverte && !actesDeSoin(cat).some((acte) => retraitParSoins(acte, cat)?.bandage && besoinDuMode(target, acte, cat));
+    case 'bandage': return plaiesOuvertesActives(cat) && !!target.plaieOuverte && !actesDeSoin(cat).some((acte) => retraitParSoins(acte, cat)?.bandage && porteLeMalDuMode(target, acte, cat));
     case 'infection': return plaiesOuvertesActives(cat) && infectionsDePlaie(target) > 0; // CRB 038 l.31
     case 'maladie': return maladieATraiter(target, cat) !== undefined; // CRB 039 l.67
     case 'incision': return symptomeAInciser(target, cat) !== undefined; // CRB 039 l.153
@@ -238,10 +244,11 @@ export function besoinDuMode(target: Combatant, mode: HealMode, cat: Catalogue =
 }
 
 /** Pourquoi `target` n'offre pas le mode de soin `mode`, ou `null` (le mode s'offre) : un patient qui ne porte rien que
- *  l'acte traite (`besoinDuMode`) n'a `rienATraiter`, sauf l'État que son verrou retient (`raisonVerrouDe`).
+ *  l'acte traite (`besoinDuMode`) n'a `rienATraiter`, sauf l'État que son verrou retient (`raisonVerrouDe`) et le mal que la
+ *  seule magie soigne (`soinMagiqueSeul`, VDM 13 l.548).
  *  Verdict du PATIENT seul — le soigneur, l'offre et la bourse relèvent de `refusDeLActeALInfirmerie` (noyau). */
 export function raisonDeModeDeSoin(target: Combatant, mode: HealMode, cat: Catalogue = catalogueDuProcessus()): RaisonDuRefus | null {
-  if (!besoinDuMode(target, mode, cat)) return (retraitParSoins(mode, cat) && raisonVerrouDe(target, mode, cat)) || { motif: 'rienATraiter', acte: mode };
+  if (!besoinDuMode(target, mode, cat)) return porteLeMalDuMode(target, mode, cat) ? { motif: 'soinMagiqueSeul' } : (retraitParSoins(mode, cat) && raisonVerrouDe(target, mode, cat)) || { motif: 'rienATraiter', acte: mode };
   if (mode !== 'blessures' || !target.soinRencontreUtilise) return null;
   return { motif: regimeDesBlessures(cat).regime === 'crb' ? 'soinIncidentUtilise' : 'soinDejaRecu' }; // CRB 038 l.17, LDB 09 l.260
 }

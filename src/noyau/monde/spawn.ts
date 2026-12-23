@@ -38,7 +38,7 @@ import type { CreatureData } from '../../data/schemas/creatures.types';
 import type { SkillRef, TalentRef } from '../../data/schemas/catalogue/refFormatLivre';
 import type { SkillRefDesignee } from '../../data/schemas/defs-scenes/communs';
 import { vehicleCombatant } from '../../engine/vehicle';
-import { estNeeEnPersonnage, type Possession } from '../../engine/possession';
+import { estNeeEnPersonnage, possessionLabel, tientSonSac, type Possession } from '../../engine/possession';
 import { estNavire } from '../../engine/coque';
 import { inanimateCombatant } from '../../engine/inanimate';
 import { hullArmourBonus, hullNavalTraits } from '../../engine/navalTraits';
@@ -59,8 +59,10 @@ import {
   equipConflicts,
   emptyArmour,
   ensureDefaultLoadout,
+  estUneVraieArme,
   hydratePoste,
   loadoutSetActive,
+  newLoadoutId,
   chargerLesArmesDuCombattant,
   objetsDeLInventaire,
   objetDeSlot,
@@ -73,6 +75,7 @@ import {
 import { argentDuPnj, porterAuParcours } from '../../engine/pnjDeCarriere';
 import { doterLePorteur } from '../../engine/bourse';
 import { itemCapability } from '../../engine/capabilities';
+import { armureDuTrait } from '../../engine/armourBypass';
 import { lierLesComposants } from '../../engine/magic';
 import { sortsDuPnj } from '../../engine/sortsDuPnj';
 import { bonus, blessuresReconciliees, blessuresPosees, blessuresDUneCreatureType } from '../../engine/characteristics';
@@ -85,12 +88,12 @@ import { traitCharMods, traitPassiveMods, mutationsAtSpawn, markMutationsAtSpawn
 import { rollMutation, mutationById } from '../../data/schemas/catalogue/mutations';
 import { makeRNG, type RNG } from '../../engine/dice';
 import { alignementDesTablesEdoc, mutationTableIdFor } from '../corruptionFlow';
-import { poserLesTraitsDeLaMutation, type Mutation } from '../../engine/corruption';
+import { detachMutation, poserLesTraitsDeLaMutation, type Mutation } from '../../engine/corruption';
 import { heroDeFiche } from '../../engine/heroDeFiche';
 import { memoParIdentite } from '../../lib/memoParIdentite';
 import { partDeLaFiche, possessionsAuxDes, quantiteImprimee, type FicheDeHerosEcrite } from '../../data/schemas/grammaire/ficheDeHeros';
 import { groupsFor } from '../../engine/groups';
-import { weaponsFromTraits, ajusterTraitsDuProfil } from '../../engine/creatureEquip';
+import { weaponFromTrait, weaponsFromTraits, ajusterTraitsDuProfil } from '../../engine/creatureEquip';
 import { hashSeed } from '../../engine/dice';
 import { planDeLEspece } from '../../data/schemas/catalogue/planDeBestiaire';
 import { garanti } from '../../lib/garanti';
@@ -729,6 +732,13 @@ function equiperDeLInventaire(
   recomputeLoadout(c, cat);
 }
 
+/** Donne son set à chaque arme de `c` qu'aucun de ses sets ne tient. LDB 14 l.138 */
+function panoplierChaqueArme(c: Combatant, cat: Catalogue): void {
+  for (const { uid } of c.items ?? []) {
+    if (objetDeSlot(c, uid, cat) && !c.loadouts?.some((set) => set.main === uid || set.secondaire === uid)) c.loadouts = [...c.loadouts ?? [], { id: newLoadoutId(c), main: uid }];
+  }
+}
+
 /** Un objet hors catalogue d'un personnage de scène (`objetsLibresSchema`). */
 type ObjetLibre = ObjetsLibres[number];
 
@@ -748,11 +758,14 @@ function ficheDuHeros(fiche: FicheDeHerosEcrite, cat: Catalogue, id: string, pos
   return { ...c, kind: 'ennemi', ...(pos ? { pos: { ...pos } } : {}) };
 }
 
+/** Le combattant du porteur `porteur`. `portes` : tout ce que porte l'individu, déjà né, à la place des dotations de sa
+ *  fiche et des Traits d'arme et d'armure qui les décrivent, sans objet compris, et ses sets d'armes dès que l'un d'eux
+ *  tient un objet du sac. LDB 85 l.31-39 ; VDM 13 l.495-499 */
 export function spawnEnemy(
   porteur: PorteurDeFiche,
   id: string,
   pos: { x: number; y: number; z?: number } | undefined, // z (étage) conservé sur c.pos via les spreads/shorthands ; absente : un assaillant sans case (`serieSubie`)
-  opts?: { appearance?: EntityAppearance; inventaire?: InventaireDAuteur; objetsLibres?: readonly ObjetLibre[]; resolveTrapping?: TrappingResolver; mutations?: readonly string[] } & SpawnExtras,
+  opts?: { appearance?: EntityAppearance; inventaire?: InventaireDAuteur; objetsLibres?: readonly ObjetLibre[]; resolveTrapping?: TrappingResolver; mutations?: readonly string[]; portes?: Pick<Possession, 'items'> & Pick<Combatant, 'loadouts' | 'activeLoadoutId'> } & SpawnExtras,
   cat: Catalogue = catalogueDuProcessus(),
 ): Combatant {
   const c = porteur.presetCreature ? creatureToCombatant(porteur.presetCreature, id, pos, opts, cat)
@@ -783,10 +796,24 @@ export function spawnEnemy(
   if (a?.tenue) c.career = a.tenue;
   const resolveTrapping: TrappingResolver = opts?.resolveTrapping ?? ((id) => entreeDe('trappings', id, cat));
   const profil = profilDuPorteur(porteur, cat);
-  const trappings = porteur.heros ? possessionsAuxDes(porteur.heros) : profil?.trappings;
+  const portes = opts?.portes;
+  if (portes) {
+    const { items, loadouts, activeLoadoutId } = structuredClone(portes);
+    c.items = items;
+    if (loadouts?.some((set) => items.some(({ uid }) => uid === set.main || uid === set.secondaire))) Object.assign(c, { loadouts, activeLoadoutId });
+    c.traits = c.traits?.filter((x) => {
+      const arme = weaponFromTrait(x, undefined, resolveTrapping, cat);
+      return !(arme && estUneVraieArme(arme)) && (x.matiere === 'peau' || !armureDuTrait([x], cat));
+    });
+  }
+  const trappings = portes ? undefined : porteur.heros ? possessionsAuxDes(porteur.heros) : profil?.trappings;
   const dotations = deplierLesDotations(opts?.gabarits ?? [], opts?.inventaire ?? {}, cat); // TT 03 l.341 ; MyEdO/game#6005
   if (trappings?.length || c.items?.length || Object.keys(dotations.inventaire).length) {
     equiperDeLInventaire(c, dotations.inventaire, resolveTrapping, trappings, profil?.traits ?? [], cat);
+  }
+  if (portes) {
+    panoplierChaqueArme(c, cat);
+    recomputeLoadout(c, cat);
   }
   const libres = [...opts?.objetsLibres ?? [], ...dotations.objetsLibres];
   if (libres.length) c.items = [...(c.items ?? []), ...objetsLibresDe(libres, id)];
@@ -797,12 +824,11 @@ export function spawnEnemy(
   return structuredClone(c); // #2097
 }
 
-/** `b`, bête née en Personnage : son Trait de Taille dit la Taille de son corps, ses Traits, ses armes et son armure suivent ses
- *  `mutations`, et ses Blessures se calculent sur son profil, ses Talents et ses Traits (`blessuresPosees`), sans l'écart
+/** `b`, bête née en Personnage : son Trait de Taille dit la Taille de son corps, ses Traits, ses armes et son armure suivent les
+ *  `mutations` que garde son corps, et ses Blessures se calculent sur son profil, ses Talents et ses Traits (`blessuresPosees`), sans l'écart
  *  imprimé au bestiaire. Mute `b`. ADE3 68 l.9, l.31, l.33-37 */
-function poserLePersonnage(b: Combatant, cat: Catalogue): void {
+function poserLePersonnage(b: Combatant, mutations: Mutation[] | undefined, cat: Catalogue): void {
   b.traits = b.traits?.map((t) => (sizeFromTraits([t]) ? { ...t, arg: b.size } : t));
-  const { mutations } = b;
   if (mutations?.length) {
     b.mutations = [];
     rapprocherDesMutations(b, () => {
@@ -813,18 +839,21 @@ function poserLePersonnage(b: Combatant, cat: Catalogue): void {
   b.wounds = blessuresPosees(b, undefined, undefined, cat);
 }
 
-/** Une bête possédée en combattant allié, à l'id de sa possession (`Possession.uid`) : son tirage figé et ses
- *  Augmentations, ses Traits appris, ses Blessures courantes bornées au maximum du profil, son état de corps (`corps`),
+/** Une bête possédée en combattant allié, à l'id de sa possession (`Possession.uid`), sous son nom (`possessionLabel`) : son tirage figé et ses
+ *  Augmentations, ses Traits appris, les objets de son sac et ses sets d'armes si elle le tient (`tientSonSac`), ses Blessures courantes bornées au maximum du profil, son état de corps (`corps`),
  *  et son Personnage si elle y est née (`poserLePersonnage`) ; détruite sans être morte, elle est hors du jeu. Source unique de la rencontre et du
  *  repos. #4804 #6143 #7465 */
 export function projeterLaBete(p: Possession & { nature: 'bete' }, pos: { x: number; y: number; z?: number } | undefined, cat: Catalogue = catalogueDuProcessus()): Combatant {
   const { charsRolled, learnedTraits, valeursDesTraitsAppris } = p;
-  const c = spawnEnemy('id' in p.ref ? { ref: p.ref.id } : { statblock: p.ref.custom }, p.uid, pos, { charsRolled, charAdvances: p.corps?.charAdvances, learnedTraits, valeursDesTraitsAppris }, cat);
+  const c = spawnEnemy('id' in p.ref ? { ref: p.ref.id } : { statblock: p.ref.custom }, p.uid, pos, { charsRolled, charAdvances: p.corps?.charAdvances, learnedTraits, valeursDesTraitsAppris, ...(tientSonSac(p, cat) ? { portes: { items: p.items, loadouts: p.corps?.loadouts, activeLoadoutId: p.corps?.activeLoadoutId } } : {}) }, cat);
+  c.label = possessionLabel(p, cat);
   c.kind = 'heros';
-  const { activeEffects, psychTraits: acquis, ...corps } = structuredClone(p.corps ?? {});
+  const { activeEffects, psychTraits: acquis, loadouts: _sets, activeLoadoutId: _actif, ...corps } = structuredClone(p.corps ?? {});
+  const tirees = c.mutations;
+  if (tirees && corps.mutations) rapprocherDesMutations(c, () => { for (const m of tirees) detachMutation(c, m); }, [], cat);
   const b: Combatant = { ...c, ...corps };
   if (acquis) b.psychTraits = [...(b.psychTraits ?? []), ...acquis];
-  if (estNeeEnPersonnage(p)) poserLePersonnage(b, cat);
+  if (estNeeEnPersonnage(p)) poserLePersonnage(b, corps.mutations, cat);
   if (activeEffects) reposerLesEffetsActifs(b, activeEffects, cat);
   if (p.blessures !== undefined) b.wounds = { ...b.wounds, current: Math.min(p.blessures, b.wounds.max) };
   if (p.destroyed && !b.dead) b.outOfRencontre = true;

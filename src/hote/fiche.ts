@@ -11,9 +11,11 @@ import {
   codexLookupById,
   conditionLabel,
   damageString,
+  DESIGNATIONS,
   dossierDuBien,
   emplacementDArmure,
   emplacementDeCape,
+  enTeteDuPorteur,
   estEquipee,
   favorRequiredActivities,
   ficheDuPorteur,
@@ -26,6 +28,7 @@ import {
   membreParId,
   modeleDe,
   niveauSuivant,
+  nomEnVue,
   noteDesConditionnels,
   offresDeCarac,
   offresDeCompetence,
@@ -93,9 +96,11 @@ export interface ZonesDeLaFiche {
    * la fiche ouverte (`ficheDuPorteur`, surface du noyau), en statbloc : le combattant en entité, son id celui du
    * combattant, dont l'hôte montre le portrait (`DessinsDeLHote.portrait`) : son espèce et sa
    * carrière, chacune en puce, ses Blessures en jauge, ses Points de Destin, de Chance, de Résilience et de
-   * Détermination quand il en a, sa bourse s'il est un héros du groupe, ses PX (`experience`) s'il est de la
-   * compagnie, chacun de ses États en puces, puis le bouton « Compendium » (`renvoi`) de la créature du bestiaire qu'il
-   * désigne. Chaque chose de la fiche qui s'ouvre (une puce : espèce, carrière, État, case du profil, Compétence,
+   * Détermination quand il en a, sa bourse s'il est un héros du groupe, ses PX (`experience`) s'il peut les dépenser
+   * (un membre de la compagnie, sa bête née en Personnage), chacun de ses États en puces, puis le bouton « Compendium » (`renvoi`) de la créature du bestiaire qu'il
+   * désigne, et, pour une bête qui dépense des PX, son propriétaire en puce qui ouvre sa fiche (`proprietaire`), les
+   * PX de celui-ci (`proprietaire/px`) et le formulaire qui lui en donne (`{ type: 'donnerDesPx', args: [porteur,
+   * montant] }`, sa saisie `montant` de 1 à tous ceux du propriétaire). Chaque chose de la fiche qui s'ouvre (une puce : espèce, carrière, État, case du profil, Compétence,
    * Talent, sort, prière, Trait, Mutation, Atout ou Défaut, couche d'armure vide) a pour `jeu` `{ fiche: { porteur,
    * objet } }`, `objet` son id (celui d'un Atout, `arme/<k>/qualite/<j>` ; celui d'une couche vide,
    * `localisation/<id>/<couche>` ou `localisation/cape`), qui l'ouvre au volet (`fiche.objet`) ; l'ouverte, au ton
@@ -118,9 +123,10 @@ export interface ZonesDeLaFiche {
    * (`fiche.porteur`) : Attaques, chaque arme en entité,
    * la valeur de son Test, ses Dégâts, son Allonge ou sa Portée, ses Atouts et Défauts, chacun en puce, et le bouton
    * « Compendium » (`renvoi`) de l'arme du catalogue ; Armure, les PA
-   * de chaque localisation couverte ; Traits et Mutations ; Compétences (`competence/<id>`), la valeur de chaque Test,
+   * de chaque localisation couverte ; Traits, puis l'intertitre et chaque Trait à apprendre (`trait/offert/<id>`), son
+   * bouton en `page`, « Sans effet en jeu » en valeur quand seul son texte s'achète, et Mutations ; Compétences (`competence/<id>`), la valeur de chaque Test,
    * sa Caractéristique et ses Augmentations au détail, sa `page` : sa Caractéristique (`caracteristique`, son
-   * abréviation et sa valeur), ses Augmentations (`augmentations`, `null` sans elles), et pour un membre du groupe le
+   * abréviation et sa valeur), ses Augmentations (`augmentations`, `null` sans elles), et pour qui dépense des PX le
    * bouton qui en achète une (`acheter`, son coût en PX au détail, refusé avec sa raison), puis l'intertitre
    * `groupe/offerts` et chaque Compétence de carrière qu'il n'a pas ; Talents (`talent/<id>`) et son niveau, le bouton
    * qui le reprend en `page`, puis l'intertitre et chaque Talent à apprendre ; Sorts, puis l'intertitre et chaque sort
@@ -145,7 +151,8 @@ export interface ZonesDeLaFiche {
    * (`renvoi`) ; sa `page`, son dessin, ce qu'elle est (`sous`), ses faits (`fait/<k>`), le texte du livre (`texte`)
    * et sa `source`, puis ses listes. Une Caractéristique : son initiale, ses Augmentations et sa valeur en faits, le
    * geste qui l'augmente (`augmenter`) ; une Compétence : sa Caractéristique, ses Augmentations et son Test, le geste
-   * qui l'augmente ; un Talent ou un sort à apprendre, le geste qui l'apprend (`apprendre`) ; la carrière : son
+   * qui l'augmente ; un Talent, un Trait ou un sort à apprendre, le geste qui l'apprend (`apprendre`), un Trait disant
+   * le Niveau qui l'ouvre et s'il est sans effet en jeu ; la carrière : son
    * niveau et son Statut, le geste qui passe au niveau suivant (`niveau`), celui qui rééduque la main secondaire
    * (`main-secondaire`), puis en listes les autres niveaux (`autresNiveaux`) et les carrières de chaque Classe
    * (`classe/<id>`), chacun son coût au détail ; une couche vide : la localisation, ses PA, et ce qu'elle peut porter
@@ -228,13 +235,14 @@ export function voletDuTerme(id: string, r: Renvoyable, icone: string, cat: Cata
   };
 }
 
-/** Ce que le héros `id` de la compagnie (`placeDuHeros`, lu en jeu par `membreParId`) peut acheter, lu de sa vue
+/** Ce que le porteur d'avancement `id` (`IdDePorteurDAvancement` : un membre de la compagnie du groupe, sa bête née en
+ *  Personnage) peut acheter, lu de sa vue
  *  d'avancement (`buildAdvancementView`) : ses Caractéristiques (`offresDeCarac`), ses Compétences
  *  (`offresDeCompetence`) et ses Talents (`offresDeTalent`) par id et Spécialisation (`refKey`), ses sorts
  *  (`offresDeSort`), le niveau suivant de sa carrière (`niveauSuivant`) et les autres, les autres carrières par Classe
  *  (`autresCarrieres`), le pas de son modèle ; `null` pour un autre porteur. */
 function achatsDuHeros(etat: Jeu & Partial<CatalogueDeLaPartie>, id: string) {
-  const heros = placeDuHeros(etat, id) && membreParId(etat, id);
+  const heros = DESIGNATIONS.IdDePorteurDAvancement.lire(etat).includes(id) ? porteurDeLaFiche(etat, id) : undefined;
   if (!heros) return null;
   const vue = buildAdvancementView(etat, heros);
   const parRef = <T extends { ref: { id: string; spec?: string } }>(offres: readonly T[]) => new Map(offres.map((o) => [refKey(o.ref.id, o.ref.spec), o]));
@@ -313,10 +321,30 @@ function voletDeLaCarriere(r: Renvoyable, achats: AchatsDuHeros | null, cat: Cat
   });
 }
 
+/** Le don de PX que reçoit la possession `f` de son propriétaire : lui, en puce qui ouvre sa fiche, ses PX, et le
+ *  formulaire du montant (`donnerDesPx`), de 1 à tous ceux qu'il a, refusé comme toute dépense du propriétaire
+ *  (`refusPx`) ; rien pour un porteur que nul ne possède. ADE3 68 l.12 ; VDM 13 l.288 */
+function donDePx(etat: Jeu & Partial<CatalogueDeLaPartie>, f: FicheDuPorteur): Element[] {
+  const possession = etat.possessions.find((p) => p.uid === f.id);
+  const maitre = possession && placeDuHeros(etat, possession.ownerId)?.heros;
+  if (!maitre) return [];
+  const { xp, refusPx } = buildAdvancementView(etat, maitre);
+  const refus = refusPx(1);
+  return [
+    { ...puce('proprietaire', t('ecran.bien.proprietaire'), nomEnVue(etat, maitre.id) ?? maitre.label), jeu: { fiche: { porteur: maitre.id } } },
+    puce('proprietaire/px', t('ecran.progression.pxDuProprietaire'), String(xp)),
+    formulaireDuNoyau('donner-des-px', t('ecran.progression.donner'), { geste: { verbe: NOM_DE_VERBE.donnerDesPx, args: [f.id] }, refus }, refus ? [] : [{
+      type: 'saisieNombre', id: 'montant', nom: 'montant', libelle: t('ecran.progression.montant'), ton: 'neutre', optionnel: false,
+      min: 1, max: xp, pas: 1, valeur: 1,
+    }], catalogueDu(etat)),
+  ];
+}
+
 /** Le porteur de la fiche, la tête de son statbloc : son nom ; son espèce et sa carrière (`voletDeLaCarriere`), chacune
  *  en puce qui s'ouvre au volet (`ouvrir`) ; ses Blessures en jauge ; ses réserves de Points (`reservesDuPorteur`) ;
- *  sa bourse s'il est un héros du groupe, ses PX s'il est de la compagnie (`achats`) ; chacun de ses États en puce qui
- *  s'ouvre au volet ; le bouton qui ouvre le Compendium sur la créature du bestiaire qu'il désigne. */
+ *  sa bourse s'il est un héros du groupe, ses PX s'il les dépense (`achats`) ; chacun de ses États en puce qui
+ *  s'ouvre au volet ; le bouton qui ouvre le Compendium sur la créature du bestiaire qu'il désigne ; les PX que
+ *  son propriétaire lui donne (`donDePx`). */
 function teteDeLaFiche(etat: Jeu & Partial<CatalogueDeLaPartie>, f: FicheDuPorteur, achats: AchatsDuHeros | null, ouvrir: Ouvrir): Entite {
   const cat = catalogueDu(etat);
   const { espece, carriere } = f;
@@ -331,6 +359,7 @@ function teteDeLaFiche(etat: Jeu & Partial<CatalogueDeLaPartie>, f: FicheDuPorte
       ...(achats ? [puce('experience', t('ecran.experience'), String(achats.vue.xp))] : []),
       ...etatsEnPuces(f.etats, cat).map((p, i) => ouvrir(p, () => voletDuTerme(p.id, renvoyable('etats', f.etats[i].id, p.libelle, cat), ICONE_DE_REGLE, cat))),
       ...(f.profil === null ? [] : boutonDuRenvoi(f.profil)),
+      ...(achats ? donDePx(etat, f) : []),
     ],
   };
 }
@@ -409,13 +438,14 @@ const aApprendre = (puces: Puce[]): Element[] => (puces.length ? [ligne('groupe/
 /** Chaque section du statbloc de `f`, ses termes en éléments, chaque terme qui s'ouvre au volet (`ouvrir`,
  *  `voletDuTerme`) : chaque arme en entité, la valeur de son Test, ses Dégâts et son Allonge ou sa Portée, ses Atouts et
  *  Défauts, chacun en puce, et le bouton de l'arme ; les Points d'Armure de chaque localisation qui en porte ; ses
- *  Traits et ses Mutations ; ses Compétences par nom, la valeur de leur Test, leur Caractéristique et leurs
+ *  Traits, puis ceux que sa carrière offre sans qu'il les ait, dits sans effet en jeu avant l'achat quand ils le sont, et
+ *  ses Mutations ; ses Compétences par nom, la valeur de leur Test, leur Caractéristique et leurs
  *  Augmentations au détail et en `page` (`caracteristique`, `augmentations`), le geste qui en achète une au bout de
  *  leur ligne (`acheter`), puis celles que sa carrière offre sans qu'il en ait (`aApprendre`) ; ses Talents et leur
  *  niveau, le geste qui en reprend un, puis ceux à apprendre ; ses sorts, puis ceux qu'il peut apprendre ; ses
  *  prières ; chacune de ses possessions en bouton qui la nomme, les équipées d'abord : il la choisit
  *  (`ouverte.objet`) ; la choisie, pressée, se laisse ; puis ses mentions, une puce par nature. L'achat est celui de la
- *  vue d'avancement d'un héros de la compagnie (`achats`). LDB 07 ; CRB 045 */
+ *  vue d'avancement du porteur (`achats`). LDB 07 ; CRB 045 ; ADE3 71 l.5 */
 function sectionsDeLaFiche(etat: Jeu & Partial<CatalogueDeLaPartie>, f: FicheDuPorteur, ouverte: FicheOuverte, achats: AchatsDuHeros | null, ouvrir: Ouvrir): Record<keyof typeof SECTIONS_DU_STATBLOC, Element[]> {
   const cat = catalogueDu(etat);
   const carac = new Map(f.caracteristiques.map((c) => [c.cle, c]));
@@ -427,6 +457,18 @@ function sectionsDeLaFiche(etat: Jeu & Partial<CatalogueDeLaPartie>, f: FicheDuP
    *  sinon la chose. LDB 10 l.9, l.18 */
   const libelleDApprendre = (o: OffreDApprendre) => (o.possede && !o.auMaxi ? t('ecran.progression.apprendreLeNiveau', { niveau: o.possede + 1 }) : t('ecran.progression.apprendre'));
   const apprendre = (o: OffreDApprendre | undefined) => (o ? [achatAuVolet('apprendre', libelleDApprendre(o), o, cat)] : []);
+  /** Le Trait `r` en puce `id` qui s'ouvre au volet, l'achat de l'offre `o` au bout de sa ligne et au volet, avec le Niveau
+   *  qui l'ouvre ; sans effet en jeu, dit sur sa ligne tant qu'il n'est pas pris, et au volet. */
+  const trait = (id: string, r: Renvoyable, o: AchatsDuHeros['vue']['traits'][number] | undefined): Puce => {
+    const offre = o && { ...o, cout: o.cost };
+    return {
+      ...ouvrir(terme(puce(id, r.libelle, o?.sansEffetEnJeu && !o.owned ? t('ecran.progression.sansEffet') : null), r, cat), () => voletDuTerme(id, r, ICONE_DE_REGLE, cat, {
+        faits: o ? [[t('ecran.progression.niveau'), String(o.level)], ...(o.sansEffetEnJeu ? [[t('ecran.progression.effet'), t('ecran.progression.effet.aucun')] as [string, string]] : [])] : [],
+        gestes: apprendre(offre),
+      })),
+      ...(offre ? { page: entite(id, r.libelle, [achatSurLaLigne(libelleDApprendre(offre), offre, cat)]) } : {}),
+    };
+  };
   const competence = (id: string, r: Renvoyable, k: CharKey, avances: number, valeur: number | null, offre: Offre | undefined): Puce => {
     const c = carac.get(k)!;
     const aug = augmentationsEcrites(avances, pas);
@@ -455,7 +497,10 @@ function sectionsDeLaFiche(etat: Jeu & Partial<CatalogueDeLaPartie>, f: FicheDuP
       ],
     })),
     armure: f.armure.map((a, i) => puce(`armure/${i}`, a.localisation.nom, String(a.pa))),
-    traits: entrees('trait', f.traits, ICONE_DE_REGLE),
+    traits: [
+      ...f.traits.map((x, i) => trait(`trait/${i}`, x, achats?.vue.traits.find((o) => o.owned && o.trait === x.renvoi?.id))),
+      ...aApprendre((achats?.vue.traits ?? []).filter((o) => !o.owned).map((o) => trait(`trait/offert/${o.trait}`, renvoyable('traits', o.trait, o.label, cat), o))),
+    ],
     mutations: entrees('mutation', f.mutations, ICONE_DE_REGLE),
     competences: [
       ...f.competences
@@ -495,6 +540,7 @@ function sectionsDeLaFiche(etat: Jeu & Partial<CatalogueDeLaPartie>, f: FicheDuP
         elements: [
           puce('nature', t(`ecran.bien.${b.nature}`), null),
           boutonDeFiche('dossier/' + b.uid, t('ecran.bien.ouvrir'), { porteur: f.id, objet: 'bien/' + b.uid }, ouverte.objet === 'bien/' + b.uid),
+          ...(enTeteDuPorteur(etat, b.uid) ? [boutonDeFiche('fiche/' + b.uid, t('ecran.fiche.ouvrir'), { porteur: b.uid }, false)] : []),
           ...(b.lieu ? [puce('lieu', t('ecran.bien.lieu'), b.lieu)] : []),
           ...(b.aBord ? [puce('abord', t('ecran.bien.abord'), b.aBord)] : []),
           ...(b.capacite !== undefined || b.charge ? [puce('charge', t('ecran.bien.charge'), b.capacite === undefined ? String(b.charge) : `${b.charge} / ${b.capacite}`)] : []),
@@ -801,7 +847,7 @@ function dossierDeLaFiche(etat: Jeu & Partial<CatalogueDeLaPartie>, f: FicheDuPo
     if (b.vivres !== undefined) etatDuBien.push(puce('vivres', t('ecran.bien.vivres'), String(b.vivres)));
     etatDuBien.push(puce('salissures', t('ecran.bien.salissures'), String(b.salissures)), puce('avaries', t('ecran.bien.avaries'), String(b.avaries)));
   }
-  const gestes: Element[] = [];
+  const gestes: Element[] = b.bete ? [boutonDeFiche('fiche/' + uid, t('ecran.fiche.ouvrir'), { porteur: uid }, false)] : [];
   if (b.renommer) gestes.push(formulaireDuNoyau('renommer', t('ecran.bien.renommer'), { geste: b.renommer, refus: null }, [{
     type: 'saisieTexte', id: 'nom', nom: 'label', libelle: t('ecran.bien.nom'), valeur: b.nom, optionnel: false, ton: 'neutre',
   }], cat));

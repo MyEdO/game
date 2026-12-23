@@ -129,6 +129,8 @@ L'animal devient un Personnage une fois lié. Il n'a ni Capacité de Tir ni Dext
 
 > **Verbatim** (`VDM 13 l.424`) : « Vous pouvez sélectionner 3 Compétences qui bénéficient de 5 Augmentations chacune et 3 autres Compétences auxquelles vous pouvez ajouter 3 Augmentations à chacune. »
 
+**Omission documentée.** Le Test de Sociabilité à Difficile (−20) avec des inconnus (`VDM 13 l.454`) et le Statut Argent 1 face à qui connaît *Savoir (Magie)* (`VDM 13 l.452`) n'ont pas de prise : un familier ne mène aucun Test social, le groupe parle par ses héros. La table de personnalité (`VDM 13 l.227-243`) donne des idées au joueur, sans règle.
+
 **Implémente :** [État calculé](../implemente.generated.md#4efamiliersnaissance-d-un-familier-cree)
 
 ---
@@ -156,6 +158,10 @@ L'animal devient un Personnage une fois lié. Il n'a ni Capacité de Tir ni Dext
 > **Verbatim** (`ADE3 71 l.11`) : « Each assistant provides the normal +10 bonus (**WFRP** page 155) whether it knows the Skill or not. »
 > **Verbatim** (`ADE3 71 l.15`) : « Companion Traits give the caster access to two Talents. If the listed Talents are already known, add +1 SL. Traits of multiple familiars can be used simultaneously. »
 
+**Omission documentée.** Trois Traits s'achètent et se disent « Sans effet en jeu » à l'offre : *Télépathie animale*, *Messager*, *Partage sensoriel*. Le joueur commande lui-même le familier, qui suit le groupe sur la carte et n'y part jamais seul : il n'y a ni consigne à transmettre, ni message à porter, ni lieu à voir de loin. Les **manières** du maître sont un jeu d'acteur : aucun PNJ n'y réagit, le Test de Calme qui les tait n'aurait rien à éviter.
+
+**Non joué encore.** *Invisibilité* (`ADE3 71 l.81`) se dit aussi « Sans effet en jeu » : aucun combattant du jeu ne peut être invisible, ni par ce Trait, ni par un Sort. Le vocabulaire commun aux deux est l'objet de #6222.
+
 **Implémente :** [État calculé](../implemente.generated.md#4efamiliersce-qu-un-familier-apporte-a-son-maitre)
 
 ---
@@ -170,6 +176,8 @@ L'animal devient un Personnage une fois lié. Il n'a ni Capacité de Tir ni Dext
 - Le familier créé doit obéir à son créateur et n'existe que tant que celui-ci vit et fait partie du groupe. Il parle la langue maternelle de son maître et comprend le Magick.
 
 > **Verbatim** (`VDM 13 l.374`) : « Tant que ce lanceur de sorts est vivant et fait partie du groupe, le familier peut exister. »
+
+**Omission documentée.** L'envoi au-delà de 4 mètres (`ADE3 70 l.27`), le Test d'Intelligence d'une consigne complexe et le refus d'un lieu hostile (`ADE3 70 l.29`) règlent un maître qui commande une bête que le MJ joue. Ici le familier est un Personnage que le joueur mène à son Tour : il s'éloigne ou s'abstient par le choix du joueur, et perd ses Traits de compagnon au-delà de 4 mètres.
 
 **Implémente :** [État calculé](../implemente.generated.md#4efamilierscomportement-et-communication)
 
@@ -201,6 +209,8 @@ L'animal devient un Personnage une fois lié. Il n'a ni Capacité de Tir ni Dext
 - Ses Coups Critiques diminuent son pouvoir ; il ne mange ni ne boit, à la différence d'un familier animal.
 
 > **Verbatim** (`VDM 13 l.548`) : « Toutefois, les soins non magiques n'ont pas d'effet sur eux, pas plus que la Compétence Guérison et les miracles de guérison ne les aident. »
+
+**Lecture du jeu.** « le MJ devra adapter leur Localisation à sa forme » (`VDM 13 l.546`) : un familier créé garde la table commune des Localisations, quelle que soit la forme que le joueur lui imagine (valeur maison, #7465).
 
 **Implémente :** [État calculé](../implemente.generated.md#4efamiliersetats-maladies-soins-d-un-familier-cree)
 

@@ -268,7 +268,6 @@ export const STRUCTURES_LOCALES = [
   { fichier: 'src/data#tavernGames', ref: '[].throwerPenalty', occurrence: 1 },
   { fichier: 'src/data#tavernGames', ref: '[].volley', occurrence: 1 },
   { fichier: 'src/data#tavernGames', ref: '[].volley.rows[]', occurrence: 1 },
-  { fichier: 'src/data#traits', ref: '[].aura', occurrence: 1 },
   { fichier: 'src/data#traits', ref: '[].capabilities', occurrence: 1 },
   { fichier: 'src/data#traits', ref: '[].capabilities.markMutations', occurrence: 1 },
   { fichier: 'src/data#traits', ref: '[].capabilities.naturalWeapon', occurrence: 1 },

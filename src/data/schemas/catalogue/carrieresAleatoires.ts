@@ -127,10 +127,17 @@ const ouverteSelon = (c: CareerData, sp: SpeciesData, table: ReadonlySet<string>
 export const carriereOuverteA = (c: CareerData, sp: SpeciesData, cat: Catalogue): boolean => ouverteSelon(c, sp, surLaTable(sp, cat), cat);
 
 /** Les carrières ouvertes au choix de `sp` (`carriereOuverteA`), aucune sans espèce ; toutes les carrières offertes
- *  (`offerte`) si `ignoreRestrictions`, espèce ou non. LDB 05 l.208, l.310-316 ; CRB 013 l.7 */
+ *  (`offerte`) si `ignoreRestrictions`, espèce ou non, sauf celles que leurs `races` réservent à des espèces
+ *  `horsDeLaCreation`. Une espèce `horsDeLaCreation` garde ses restrictions. LDB 05 l.208, l.310-316 ; CRB 013 l.7 ; ADE3 72 */
 export function careersForSpecies(sp: SpeciesData | undefined, ignoreRestrictions: boolean, cat: Catalogue): CareerData[] {
   const careers = collectionDuCatalogue('careers', cat);
-  if (ignoreRestrictions) return careers.filter((c) => offerte(c, cat));
+  if (ignoreRestrictions && !sp?.horsDeLaCreation) {
+    const especes = collectionDuCatalogue('species', cat);
+    return careers.filter((c) => {
+      const siennes = especes.filter((e) => deSaRace(c, e));
+      return offerte(c, cat) && (siennes.length === 0 || siennes.some((e) => !e.horsDeLaCreation));
+    });
+  }
   if (!sp) return [];
   const table = surLaTable(sp, cat);
   return careers.filter((c) => ouverteSelon(c, sp, table, cat));

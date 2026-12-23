@@ -31,7 +31,7 @@ import {
 } from '../engine/magic';
 import type { TestDesigne } from '../engine/skills';
 import { extraTargetCapacity, missileOvercastDamageBonus, overcastSourceOf, overcastStepCost, type OvercastAxis } from '../engine/overcast';
-import type { ModLine } from '../engine/types';
+import type { LigneDeSource, ModLine } from '../engine/types';
 import { t } from '../i18n';
 import type { EntreeDuCoup, RaisonDuRefus } from '../engine/journal';
 import { coupDuProjectile } from '../engine/combat';
@@ -63,6 +63,7 @@ interface LigneDIncantation {
   label: string;
   base: number;
   mods: ModLine[];
+  sources: readonly LigneDeSource[];
   target: number;
   jet: { roll: number; target: number; sl: number; success: boolean } | null;
 }
@@ -264,6 +265,7 @@ export function fenetreDIncantation(s: EtatDIncantation): FenetreDIncantation | 
       label: ni === null ? t('cf.libelleDeLaPriere') : t('cf.libelleDuSort', { ni }),
       base: apercu.base,
       mods: apercu.mods,
+      sources: apercu.sources,
       target: apercu.target,
       jet: res ? { roll: res.roll, target: res.target, sl: res.sl, success: evaluateTest(res.roll, cibleBrute(res)).success } : null,
     },
