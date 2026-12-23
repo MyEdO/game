@@ -508,9 +508,9 @@ export function collectRoundEndTestSteps(get: Get, c: Combatant): BuiltCascadeSt
   const ccDuPorteur = combatConditionCtx(c, { caster: c, catalogue: cat, round: etat.battle?.round, ...geometrieDuBrise(get, c) });
   for (const src of effectSourcesOf(c, objetDuNarratif(etat.campaignNarratif, cat), undefined, cat)) {
     const relaye = src.actif?.drDIncantation !== undefined ? { drDIncantation: src.actif.drDIncantation } : {};
-    const cc = { ...ccDuPorteur, ...relaye };
     for (const eff of src.effects) {
       if (eff.trigger !== 'onRoundEnd' || eff.flow.kind !== 'test') continue;
+      const cc = { ...ccDuPorteur, ...relaye, source: eff.source };
       const ft = eff.flow.test;
       if (!resoudreFlowTest(ft, { cc, sujet: c, catalogue: cat }).joue) continue; // gate fermée (Brisé caché/Engagé ; pas en Frénésie) → pas d'étape
       if (eff.optional) {
@@ -1014,7 +1014,7 @@ export function bandeTriggeredTest(
  *  (combatEffects.ts, cycle) : on draine ICI la voie INLINE (ennemi/auto — `resolveFlowTest` y pousse
  *  ses lignes dans `pendingLogQueue`, SOURCE UNIQUE) — no-op pour la voie cascade (héros manuel, aucune
  *  ligne encore produite au retour de `routeTriggeredTest`, elle en poussera à la résolution du jet). */
-export function testerLaTraverseeDeZone(get: Get, set: SetFn, mover: Combatant, caster: Combatant, auteur: string | null, flow: Flow, duPoseur: Pick<ContexteDOps, 'label' | 'source' | 'drDIncantation'>): void {
+export function testerLaTraverseeDeZone(get: Get, set: SetFn, mover: Combatant, caster: Combatant, auteur: string | null, flow: Flow, duPoseur: Pick<ContexteDOps, 'label' | 'source' | 'drDIncantation' | 'location'>): void {
   routeTriggeredTest(get, set, mover, caster, flow, { idNeuf: get().forgerUnId, rng: battleRng(), auteurId: auteur, ...duPoseur });
   const battle = get().battle;
   if (!battle) return;

@@ -229,7 +229,7 @@ import type { PlayerText } from '../i18n/playerText';
 import type { TraitInstance } from './statEntry';
 import { campOf } from './relations';
 import { woundsFromHit } from './woundsCalc';
-import type { ChaosAlign, ExposureLevel } from './corruption';
+import type { ExposureLevel, SuiteDeCorruption } from './corruption';
 import { t } from '../i18n';
 import { applyActiveEffect, EFFET_DU_RABAIS_D_INTERMEDE } from './effetsActifs';
 import { champDuTirage, cleDeDe, desDeclaresDe, hauteurDeChute, modificateurDeTirage, nombreDeTirages, type DeDeclare } from './faitsDOp';
@@ -842,6 +842,8 @@ export interface OpsCtx {
    *  user 2026-07-18 — « les GameOps sont rattachés à quelque chose »). `sourceSpellId` reste le canal
    *  SPÉCIFIQUE des sorts (anti-spam de buff côté IA) : les deux cohabitent, aucun n'est redondant. */
   source?: EffectSource;
+  /** La cause de l'événement qui déclenche ces ops (`TriggerCtx.cause`), lue par la Condition `parCeSort`. EDOC 13 l.443 */
+  causeDeLEvenement?: EffectSource;
   /** id STABLE de l'effet en cours (langue-indépendant) — marqué sur TOUT `ActiveEffect` posé par cet
    *  `applyOps` (`ActiveEffect.effectId`), même mécanisme que `sourceSpell`/`sourceSpellId` ci-dessus.
    *  Sert l'identité de retrait/détection (`transform`/`endTransform`, chansons de marin…) — JAMAIS le `label`
@@ -968,7 +970,7 @@ export interface OpsCtx {
   elanEnJeu?: boolean;
   /** Gain de Corruption de `cible` AVEC seuil → mutation (`noyau/corruptionFlow.crochetsDeCorruption`) ;
    *  sans hook, l'op `corruption` incrémente simplement le compteur. */
-  onCorruption?: (cible: Combatant, n: number, align?: ChaosAlign) => Applique;
+  onCorruption?: (cible: Combatant, n: number, suite: SuiteDeCorruption) => Applique;
   /** Perte de Blessures de l'op `wounds` hors d'un coup (`noyau/combat/perteHorsCoup.crochetsDeBlessure`), suivie de ses Blessures
    *  critiques sous un régime de Critiques qui la compte ; rend les Blessures perdues. Sans crochet (moteur pur), la perte
    *  seule. CRB 038 l.9 */
@@ -1203,7 +1205,7 @@ function rayonDeGarde(ctx: OpsCtx, op: string): number {
 // ne compile pas — aucune liste à la main ne peut dériver en silence.
 /** GELÉS : primitifs/données pures, portés VERBATIM par le `meta` de l'étape (sérialisables, coop). */
 export const OPS_CTX_GELES = [
-  'sourceSpell', 'sourceSpellId', 'divinite', 'conjureForm', 'label', 'source', 'effectId', 'blessuresAuTotal', 'auteurId',
+  'sourceSpell', 'sourceSpellId', 'divinite', 'conjureForm', 'label', 'source', 'causeDeLEvenement', 'effectId', 'blessuresAuTotal', 'auteurId',
   'defaultDurationRounds', 'defaultUntilTime', 'now', 'round', 'issue', 'drDIncantation', 'drDOption', 'overcastDurationSteps', 'chosenTableRolls',
   'noReentryOwnTestFailed', 'woundsDealt', 'blessuresRecues', 'rolled', 'indice', 'stacks', 'engagedAdvantageGap',
   'engagedAdvantageLead', 'location', 'attackKind', 'origineDuCoup', 'critiqueId', 'matiereAdverse', 'contactDuCorps', 'groupeAdverse', 'mainAdverse', 'startleCause', 'foeInLoS', 'affliction', 'cibleEnVue',
@@ -1947,7 +1949,9 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
           target.corruption = Math.max(0, before + amount);
           emettre(target, { genre: 'corruption', ...sur(target), valeur: target.corruption - before, total: target.corruption });
         } else if (ctx.onCorruption) {
-          absorber(ctx.onCorruption(target, amount, o.align));
+          absorber(ctx.onCorruption(target, amount, {
+            ...(o.align ? { align: o.align } : {}), ...(o.natureDeLaMutation ? { natureDeLaMutation: o.natureDeLaMutation } : {}), ...(source?.lancer ? { source } : {}),
+          }));
         } else if (recoitLaCorruption(target, cat)) {
           // Sans contexte store (moteur pur, tests unitaires) : simple incrément — align ignoré.
           target.corruption = (target.corruption ?? 0) + amount;

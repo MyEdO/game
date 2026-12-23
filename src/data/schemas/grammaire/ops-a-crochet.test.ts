@@ -187,6 +187,27 @@ describe('#5698 — une table référencée ne se tire que d’un conteneur qui 
   });
 });
 
+describe('EDOC 13 l.443 — la rangée en ligne d’un `rollTable` joue l’op à crochet que joue son conteneur', () => {
+  const enLigne = (o: unknown) => ({ op: 'rollTable', die: { n: 1, sides: 10 }, entries: [{ min: 1, max: 10, ops: [o] }] });
+  const TIRENT = TOUS.filter((c) => CONTENEURS[c](enLigne(JOUEE)));
+
+  it.each([INVOCATION, RECONSTITUTION, POUSSEE, TELEPORTATION])('$op : admise, à toute profondeur, par les conteneurs qui la jouent et eux seuls', (o) => {
+    const ouverts = TIRENT.filter((c) => CONTENEURS[c](o));
+    expect(ouverts).toContain('sort (`spells.json` effects)');
+    expect(TIRENT.filter((c) => CONTENEURS[c](enLigne(o)))).toEqual(ouverts);
+    expect(TIRENT.filter((c) => CONTENEURS[c](enLigne(enLigne(o))))).toEqual(ouverts);
+  });
+
+  it.each([DIFFEREE, ZONE, ZONE_DU_SORT, GRATUITE, REBOND])('$op, que seule une feuille porte : refusée dans toute rangée', (o) => {
+    expect(TOUS.filter((c) => CONTENEURS[c](enLigne(o)))).toEqual([]);
+  });
+
+  it('hors de son régime, le refus se dit à son `op`', () => {
+    expect(fautes(flowSchema, effet([enLigne(INVOCATION)])))
+      .toEqual(['effet.ops.0.entries.0.ops.0.op GameOp « rollTable » : « summon » est une op du walker de combat : ce conteneur ne la joue pas.']);
+  });
+});
+
 describe('#5676 — le `delayed` d’une rangée en ligne ne se programme que dans une table du navire', () => {
   const NAVIRE = { op: 'equipage', delta: 1 };
   const table = (...rangees: unknown[][]) => ({ op: 'rollTable', die: { n: 1, sides: 10 }, entries: rangees.map((ops, i) => ({ min: i + 1, max: i + 1, ops })) });

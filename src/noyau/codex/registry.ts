@@ -1990,6 +1990,7 @@ const CODEX_SPECS = {
         // VDM 02 l.377-393
         ritualSection(s.ritual),
         spellFlowSection(s.effects, ETATS_DU_CODEX, undefined, cat),
+        effectsSection(s.declenches, ETATS_DU_CODEX, tr('codex.fiche.aLaSuiteDuSort'), cat),
         surincantationSection(s.surincantation, ETATS_DU_CODEX, cat),
         ...reverseSections('spells', s.id, bibliotheque, cat),
       ),

@@ -49,7 +49,7 @@ import { catalogueDu } from './catalogueDu';
 import type { RaisonDuRefus } from './journal';
 import { rangDuMois, toDate } from './clock';
 import type { Status } from './money';
-import type { CharKey, Combatant, Difficulty, EffectSource, HitLocation } from './types';
+import { memeLancer, type CharKey, type Combatant, type Difficulty, type EffectSource, type HitLocation } from './types';
 import { relationBetween, type Camp } from './relations';
 import { classesDeCarriere, groupMatch } from './groups';
 import { estNomDAttaqueGratuite, estNomDOpACrochet, opDemandeUnDe } from './faitsDOp';
@@ -215,6 +215,8 @@ export interface ActorView {
   /** Domaine du Chaos de l'acteur (`chaosDomainOf` — spec du Talent Magie du Chaos, EDOC 13) — lu par la
    *  Condition `casterChaosDomain`. Absent = non porteur du Talent Magie du Chaos. */
   chaosDomain?: string;
+  /** Les sorts lancés qui tiennent des pions de chaque État porté (`pionsLies`), par id d'État — lus par `parCeSort`. */
+  sortsDesEtats?: Readonly<Record<string, readonly EffectSource[]>>;
   /** L'acteur porte-t-il un passif VISIBLE (`aPassifVisible` — lésion apparente d'une maladie active) ?
    *  Lu par la Condition `visiblePassive`. */
   visiblePassive?: boolean;
@@ -295,6 +297,9 @@ export interface ConditionCtx {
   /** L'issue du Test dont ce Flow est la branche, ou la marge du contexte (jet d'incantation, opposition de manœuvre) : son
    *  DR est lu par `slThreshold`, sa Maladresse par la Condition `maladresse`. LDB 12 l.127 */
   issue?: IssueDeTest;
+  /** Le sort dont vient l'effet, et la cause de l'événement qui le déclenche — lus par la Condition `parCeSort`. EDOC 13 l.443 */
+  source?: EffectSource;
+  causeDeLEvenement?: EffectSource;
   /** DR du lancer que lit un `slThreshold` par son `de`. LRCC 23 l.235 ; LDB 47 l.17 */
   drDIncantation?: DrsDuCtx['drDIncantation'];
   drDOption?: DrsDuCtx['drDOption'];
@@ -591,6 +596,10 @@ export function evalCondition(cond: Condition, ctx: ConditionCtx, cat: Catalogue
     case 'engaged': return !!ctx.engaged;
     case 'aBougeOuAgi': return !!ctx.aBougeOuAgi;
     case 'elanEnJeu': return !!ctx.elanEnJeu;
+    case 'parCeSort': {
+      if (!cond.etat) return memeLancer(ctx.source, ctx.causeDeLEvenement);
+      return !!ctx.target?.sortsDesEtats?.[cond.etat.id]?.some((s) => memeLancer(ctx.source, s));
+    }
     case 'environnement': return ctx.monde?.environnement === cond.est;
     case 'horsDeSonTerrain': return ctx.target?.horsDeSonTerrain === true;
     case 'etapeEnSaisonFroide': {
@@ -987,8 +996,11 @@ export function flowPorteUneOp<E = EffectOp>(flow: Flow<E>, pred: (o: GameOp) =>
 
 /** Le Flow porte-t-il une op À CROCHET (`estNomDOpACrochet`, `engine/faitsDOp.ts`) ? Si oui, son exécution ne passe
  *  jamais par `runPureFlowLines`, qui l'avalerait : seul le walker de combat (`runCombatFlow` → `applyLeafOps`) a les
- *  crochets. Une famille n'admet ces ops qu'au régime de leur classe (`data/schemas/grammaire/mecanique.ts`). #5676 */
-export const flowHasImpureOp = <E = EffectOp>(flow: Flow<E>): boolean => flowPorteUneOp(flow, (o) => estNomDOpACrochet(o.op));
+ *  crochets, rangées d'une table écrite sur place comprises (`joueUneOpACrochet`). Une famille n'admet ces ops qu'au
+ *  régime de leur classe (`data/schemas/grammaire/mecanique.ts`). #5676 */
+export const flowHasImpureOp = <E = EffectOp>(flow: Flow<E>): boolean => flowPorteUneOp(flow, joueUneOpACrochet);
+const joueUneOpACrochet = (o: GameOp): boolean =>
+  estNomDOpACrochet(o.op) || (o.op === 'rollTable' && !!o.entries?.some((r) => r.ops.some(joueUneOpACrochet)));
 
 /**
  * Le Flow porte-t-il une op qui DEMANDE UN DÉ À LA PORTE (#1508, `opDemandeUnDe`) ?

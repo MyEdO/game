@@ -482,7 +482,8 @@ export interface ConditionInstance {
     rang: number; jusquA?: number; roundsLeft?: number; main?: Main; critiqueId?: string; deverrouillerSeulement?: true;
     /** Uid de l'arme qui tient ce pion : elle ne frappe pas tant qu'il dure (`refusDeLArmeSansCible`). LDB 62 l.258 ; CRB 086 l.238 ; CRB 042 l.79 */
     armeQuiEntrave?: string;
-    /** L'objet qui a posé ce pion, que son antidote retire (`leverLEffetDurable`) ; sans suite propre. CRB 040 l.5-7 */
+    /** L'objet qui a posé ce pion, que son antidote retire (`leverLEffetDurable`), ou le sort et son `lancer` ; sans suite
+     *  propre. CRB 040 l.5-7 ; EDOC 13 l.443 */
     source?: EffectSource;
   })[];
   /** id de l'État (slug d'etats.json) — ≠ libellé (résolu à l'affichage via `conditionLabel`). */
@@ -730,7 +731,13 @@ export interface EffectSource {
   id: string;
   /** La préparation de l'objet qui l'a produit, absente pour son usage par défaut (`UsageDeConsommable`). MSRC 04 l.77-93 */
   preparation?: PreparationId;
+  /** Le lancer du sort qu'elle est : l'id de son lanceur et le DR de son Test d'Incantation. EDOC 13 l.443 ; VDM 10 l.518 */
+  lancer?: { parId: string; dr: number };
 }
+
+/** `a` et `b` sont-ils le même sort, lancé par le même lanceur ? EDOC 13 l.443 */
+export const memeLancer = (a: EffectSource | undefined, b: EffectSource | undefined): boolean =>
+  !!a?.lancer && !!b?.lancer && a.kind === b.kind && a.id === b.id && a.lancer.parId === b.lancer.parId;
 
 /**
  * Effet magique actif et temporisé (Bénédiction, Sort de bonus…).
@@ -1441,7 +1448,8 @@ export interface CasesDuNiveau { achats: number; dotations: string[] }
 
 /** CRB 021 l.203 */
 export type CauseDuDeces =
-  | { genre: 'coup'; assaillantId?: string }
+  /** `source` : le sort qui frappe. VDM 10 l.518 */
+  | { genre: 'coup'; assaillantId?: string; source?: EffectSource }
   | { genre: 'agonie' }
   | { genre: 'hemorragie' }
   | { genre: 'maladie'; maladieId: string }
@@ -1952,6 +1960,9 @@ export interface Combatant {
   /** L'auteur de la dernière mise hors de combat (`isOutOfAction`), écrit par la primitive de bascule
    *  (`basculerHorsDeCombat`) ; `null` quand le chemin n'en a pas. #5347 */
   misHorsDeCombatPar?: string | null;
+  /** Ses Blessures viennent de tomber à 0, sous `source` quand le chemin la dit : `onZeroWounds` reste à émettre.
+   *  EDOC 13 l.443 */
+  reduitAZero?: { source?: EffectSource };
   /** Les ids des adversaires que ce combattant a mis hors de combat dans la rencontre (`onKill`). #5347 */
   misHorsDeCombat?: string[];
   /** Les ids des cadavres récents que ce combattant a rencontrés dans la rencontre (`onCorpseFound`). LDB 85 l.17 ; #5576 */

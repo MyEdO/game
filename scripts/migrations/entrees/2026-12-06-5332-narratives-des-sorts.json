@@ -5075,10 +5075,6 @@
                   "id": {
                     "id": "en-flammes"
                   }
-                },
-                {
-                  "op": "narrative",
-                  "text": "Feu bleu de Tzeentch : Si un Personnage de Taille Petite ou supérieure est réduit à 0 Blessure par ce Sort, alors qu'il est sous l'effet de l'État *En flammes* dû au Feu bleu de Tzeentch, lancez 1d10. Sur un résultat de 9, deux horreurs bleues (voir page 85) se frayent un chemin à travers la chair hurlante du Personnage, le tuant au passage."
                 }
               ]
             }
@@ -5107,10 +5103,6 @@
                   "id": {
                     "id": "en-flammes"
                   }
-                },
-                {
-                  "op": "narrative",
-                  "text": "Feu rose de Tzeentch : Si un Personnage de Taille petite ou plus grande est réduit à 0 Blessure par ce Sort, alors qu'il est sous l'effet de l'État *En flammes* causé par le Feu rose de Tzeentch, lancez un d10. Sur un résultat de 9, une horreur rose (voir page 85) se fraie un chemin hors du corps convulsé de la Cible, la tuant aussitôt."
                 }
               ]
             }
@@ -5153,23 +5145,11 @@
                       "every": 2,
                       "amount": 1,
                       "de": "option"
-                    }
+                    },
+                    "natureDeLaMutation": "mentale"
                   }
                 ]
               }
-            }
-          },
-          {
-            "kind": "effet",
-            "effet": {
-              "type": "ops",
-              "on": "target",
-              "ops": [
-                {
-                  "op": "narrative",
-                  "text": "Feu spirituel : Si une Mutation se produit à la suite de ce Sort, la Cible effectue automatiquement un jet sur le tableau des Mutations mentales, et gagne +1 État En flammes alors que du feu surnaturel jaillit de chaque orifice de sa tête."
-                }
-              ]
             }
           }
         ]
@@ -5407,10 +5387,6 @@
                   "id": {
                     "id": "en-flammes"
                   }
-                },
-                {
-                  "op": "narrative",
-                  "text": "Tempête de feu de Tzeentch : Si un Personnage de Taille petite ou plus grande est réduit à 0 Blessure par ce Sort, ou pendant qu'il souffre d'un État *En flammes* dû à la *Tempête de feu de Tzeentch*, lancez 1d10. Sur un résultat de 9, deux horreurs roses (voir page 85) s'extirpent du corps de la Cible, qui brûle magiquement, et tuent le pauvre malheureux."
                 }
               ]
             }
@@ -13138,10 +13114,6 @@
                             }
                           }
                         ]
-                      },
-                      {
-                        "op": "narrative",
-                        "text": "Sang bouillant : Une cible tuée par ce Sort explose en un jet de sang brûlant, qui inflige un *Projectile magique* de Dégât +1 à quiconque se trouve dans un rayon de 2 mètres."
                       }
                     ]
                   }
@@ -14245,13 +14217,10 @@
                           },
                           "difficulty": "accessible",
                           "gate": {
-                            "kind": "compare",
-                            "subject": {
-                              "who": "target",
-                              "condition": "empetre"
-                            },
-                            "op": ">=",
-                            "value": 1
+                            "kind": "parCeSort",
+                            "etat": {
+                              "id": "empetre"
+                            }
                           },
                           "menace": "magie"
                         },
@@ -14284,13 +14253,10 @@
                         "condition": {
                           "kind": "not",
                           "of": {
-                            "kind": "compare",
-                            "subject": {
-                              "who": "target",
-                              "condition": "empetre"
-                            },
-                            "op": ">=",
-                            "value": 1
+                            "kind": "parCeSort",
+                            "etat": {
+                              "id": "empetre"
+                            }
                           }
                         },
                         "alors": {

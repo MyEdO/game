@@ -92,6 +92,8 @@ export interface SummonOpts extends DrsDuCtx {
   rng: RNG;
   /** Id du sort source (absent pour un death-spawn de trait). */
   spellId?: string;
+  /** La case autour de laquelle elle surgit ; le lanceur sans elle. EDOC 13 l.443 */
+  autourDe?: Pt;
 }
 
 /**
@@ -106,7 +108,8 @@ export function applySummon(get: Get, set: SetFn, caster: Combatant, summon: Inv
   const count = Math.max(0, resolveFormula(summon.count, caster, rng, undefined, undefined, undefined, undefined, undefined, undefined, cat) + slBonus(opts, summon.countPerSL));
   if (count === 0) return [entreeDeSansObjet(nomDe(caster), { motif: 'invocationSansRenfort', invoque })];
   const hostile = summon.allyOfCaster === false;
-  if (!battle || !scene || !caster.pos) {
+  const centre = opts.autourDe ?? caster.pos;
+  if (!battle || !scene || !centre) {
     return [entreeDeSansObjet(nomDe(caster), { motif: 'invocationHorsRencontre' })];
   }
   // Camp : allié = même `kind` que le lanceur (contrôlé/IA selon son camp) ; hostile = camp opposé.
@@ -116,12 +119,13 @@ export function applySummon(get: Get, set: SetFn, caster: Combatant, summon: Inv
     const id = `summon-${caster.id}-${battle.round}-${base + i}-${i}`;
     const c = spawnEnemy(porteur, id, undefined, undefined, cat);
     c.kind = kind;
+    if (summon.aiControlled) c.aiControlled = true;
     if (summon.size) c.size = summon.size;
     for (const t of traitsDeLIndividu(summon.addTraits ?? [], { id, indice: indiceSurLeProfil(c, cat) }, { dejaPortes: c.traits })) grantTrait(c, t, undefined, cat);
     return c;
   };
   const premier = invoquer(0);
-  const tiles = freeTilesNear(scene, battle, caster.pos, count, premier, cat);
+  const tiles = freeTilesNear(scene, battle, centre, count, premier, cat);
   const placed: Combatant[] = [];
   tiles.forEach((pos, i) => {
     const c = i === 0 ? premier : invoquer(i);

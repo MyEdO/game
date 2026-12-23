@@ -33,7 +33,7 @@ const PAR_DR = { perSL: { every: 1, amount: 1, de: 'incantation' } };
 const BFM = { bonusOf: 'force-mentale' };
 const DEUX_BFM = { sum: [BFM, BFM] };
 const degats = (amount, plus = {}) => ({ op: 'wounds', amount, ...plus, ignoreTB: false, ignoreAP: false });
-const EMPETRE = { kind: 'compare', subject: { who: 'target', condition: 'empetre' }, op: '>=', value: 1 };
+const EMPETRE = { kind: 'parCeSort', etat: { id: 'empetre' } };
 const palier = (dr) => ({ cond: { kind: 'slThreshold', op: '>=', value: dr, de: 'incantation' }, crans: -dr });
 const mur = (degatsDuMur) => suite(ops('caster', {
   op: 'zone', shape: 'wall', lengthMeters: BFM, lengthPerSL: { every: 2, metersFormula: BFM, de: 'option' },
@@ -60,7 +60,6 @@ const APRES = {
       { op: 'effetsDeclenches', jusquALaFinDuTourDuPorteur: true, effects: [
         { trigger: 'onTurnStart', on: 'soi', flow: ops('target', { ...degats(10, PAR_DR), ignoreAP: true }) },
       ] },
-      { op: 'narrative', text: 'Sang bouillant : Une cible tuée par ce Sort explose en un jet de sang brûlant, qui inflige un *Projectile magique* de Dégât +1 à quiconque se trouve dans un rayon de 2 mètres.' },
     )))),
   }),
   'bourbier-d-abattement': () => ({

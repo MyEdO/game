@@ -8,7 +8,7 @@ import { nommerChamps } from '../grammaire/meta';
  */
 import { z } from 'zod';
 import { document } from '../grammaire/document';
-import { conditionSchema, perSLSchema, portesSansDuree, sujetDuJetSchema } from '../grammaire/mecanique';
+import { conditionSchema, perSLSchema, portesSansDuree, sujetDuJetSchema, triggeredEffectSchema } from '../grammaire/mecanique';
 import { affinerAvecCatalogues, ref, refs } from '../grammaire/ref';
 import { clausesDOption } from '../../../engine/overcast';
 import { opsRetenues } from '../../../engine/flowCore';
@@ -100,6 +100,9 @@ const champs = {
   titreVO: z.string().optional(),
   livreVO: ref('book').optional(),
   effects: effetsDeSortSchema.optional(),
+  /** Joués quand l'événement est causé par ce sort, ou vécu par qui porte un État dû à lui, Instantané compris, le lanceur pour
+   *  référent (`declenchesDesSorts`). EDOC 13 l.443 ; VDM 10 l.518 */
+  declenches: z.array(triggeredEffectSchema).min(1).optional(),
   /** LDB 47 l.17 */
   surincantation: surincantationSchema.optional(),
 };
@@ -144,6 +147,7 @@ const doc = document(
     titreVO: { label: 'Titre VO', hint: 'Titre VO d’un sort qu’un livre fan traduit : sa VF officielle le remplacera' },
     livreVO: { label: 'Livre VO', hint: 'Livre VO que le livre fan nomme pour ce sort' },
     effects: { label: 'Effets déclenchés' },
+    declenches: { label: 'À la suite du sort', hint: 'Effets joués quand le sort, ou un État qu’il a posé, réduit à 0 Blessure, tue ou fait muter' },
     surincantation: { label: 'Options de Surincantation', hint: 'Bénéfices à prix fixe en DR que la description du sort offre, par groupe de même condition et de même prix' },
   },
   {
