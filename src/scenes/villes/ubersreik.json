@@ -50598,54 +50598,6 @@
      }
     },
     {
-     "id": "fret-caisse-0124",
-     "kind": "prop",
-     "decor": {
-      "id": "caisse"
-     },
-     "facing": "O",
-     "pos": {
-      "x": 102.00022111966462,
-      "y": -154.61111920816757
-     }
-    },
-    {
-     "id": "fret-caisse-0125",
-     "kind": "prop",
-     "decor": {
-      "id": "caisse"
-     },
-     "facing": "O",
-     "pos": {
-      "x": 102.11432360364006,
-      "y": -154.10276733873985
-     }
-    },
-    {
-     "id": "fret-caisse-0126",
-     "kind": "prop",
-     "decor": {
-      "id": "caisse"
-     },
-     "facing": "O",
-     "pos": {
-      "x": 102.2284260876155,
-      "y": -153.5944154693122
-     }
-    },
-    {
-     "id": "fret-tonneau-0127",
-     "kind": "prop",
-     "decor": {
-      "id": "tonneau"
-     },
-     "facing": "O",
-     "pos": {
-      "x": 102.37811878751211,
-      "y": -152.97772807232923
-     }
-    },
-    {
      "id": "fret-tonneau-0610",
      "kind": "prop",
      "decor": {
@@ -51681,66 +51633,6 @@
       "y": -65.58753616035472
      },
      "sur": "fret-caisse-0566"
-    },
-    {
-     "id": "fret-tonneau-0609",
-     "kind": "prop",
-     "decor": {
-      "id": "tonneau"
-     },
-     "facing": "S",
-     "pos": {
-      "x": -255.2214886516898,
-      "y": -64.93798964341659
-     }
-    },
-    {
-     "id": "fret-tonneau-0202",
-     "kind": "prop",
-     "decor": {
-      "id": "tonneau"
-     },
-     "facing": "O",
-     "pos": {
-      "x": -113.48489011304378,
-      "y": -44.1347405374766
-     }
-    },
-    {
-     "id": "fret-tonneau-0141",
-     "kind": "prop",
-     "decor": {
-      "id": "tonneau"
-     },
-     "facing": "N",
-     "pos": {
-      "x": -207.07918407146366,
-      "y": -16.789807545836936
-     }
-    },
-    {
-     "id": "fret-tonneau-0142",
-     "kind": "prop",
-     "decor": {
-      "id": "tonneau"
-     },
-     "facing": "N",
-     "pos": {
-      "x": -206.639274381723,
-      "y": -16.940487554040544
-     }
-    },
-    {
-     "id": "fret-tonneau-0143",
-     "kind": "prop",
-     "decor": {
-      "id": "tonneau"
-     },
-     "facing": "N",
-     "pos": {
-      "x": -206.19936469198228,
-      "y": -17.091167562244152
-     }
     },
     {
      "id": "fret-tonneau-0452",
