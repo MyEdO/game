@@ -72,5 +72,55 @@
     },
     "colonne": "avirons",
     "localisations": []
+  },
+  {
+    "id": "turbine-aeronautique",
+    "type": "propulsions",
+    "label": "Turbines à vapeur",
+    "icon": "feu/flamme",
+    "source": {
+      "book": "empire-en-ruine",
+      "page": 37
+    },
+    "alsoIn": [
+      {
+        "book": "guide-des-nains",
+        "page": 108,
+        "quote": "Steam Engine"
+      }
+    ],
+    "maison": "Colonne Avirons, celle d’un bateau sans gréement, pour tout aéronef : DPG p.108 n’en imprime aucune, et celle du dirigeable, EER p.38, attend la visée d’une partie du véhicule (#7491). #7421",
+    "competence": {
+      "id": "voile",
+      "spec": "aeronef"
+    },
+    "vent": "voiles",
+    "colonne": "avirons",
+    "localisations": []
+  },
+  {
+    "id": "ailettes",
+    "type": "propulsions",
+    "label": "Ailettes et ailerons",
+    "icon": "voyage/navire-a-voile",
+    "source": {
+      "book": "empire-en-ruine",
+      "page": 37
+    },
+    "alsoIn": [
+      {
+        "book": "guide-des-nains",
+        "page": 108,
+        "quote": "Wind"
+      }
+    ],
+    "maison": "Colonne Avirons, celle d’un bateau sans gréement, pour tout aéronef : DPG p.108 n’en imprime aucune, et celle du dirigeable, EER p.38, attend la visée d’une partie du véhicule (#7491). #7421",
+    "competence": {
+      "id": "voile",
+      "spec": "aeronef"
+    },
+    "vent": "voiles",
+    "colonne": "avirons",
+    "localisations": []
   }
 ]

@@ -173,7 +173,7 @@ const NOMMES = [
   'radius|diameter|ligne-largeur|ligne-longueur',
   // `retestAt` (psychology, #1463) : le moment du re-test d'une affliction ciblée active.
   'roundStart|roundEnd',
-  'route|fleuve|mer',
+  'route|fleuve|mer|air',
   'tete|bras|corps|jambe',
   // Les trois jeux de tables et les atteintes des Critiques. LDB 18 l.57, AA 07 l.79 et CRB 038.
   'ldb|aa|crb',

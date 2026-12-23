@@ -48,7 +48,8 @@ import { vehicleCombatant, type CombatantEnVoie } from '../engine/vehicle';
 import { propulsionsDuNavire } from '../engine/shipBuild';
 import { premiereVoie, procedureDeLaVoie } from '../engine/coque';
 import { hullNavalTraits, navalMoveMod } from '../engine/navalTraits';
-import { refCouvre, type RefDesignee } from '../data/schemas/grammaire/ref';
+import type { RefDesignee } from '../data/schemas/grammaire/ref';
+import { competenceCouverte } from '../data/schemas/catalogue/ids';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { stakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
 import type { StakeRef } from '../data';
@@ -206,7 +207,7 @@ export function hasBatelier(party: Combatant[], competence: RefDesignee, cat: Ca
 
 /** `c` a-t-il augmenté `competence` (LDB 09 l.30, l.571) ? PUR. */
 export function aAugmente(c: Combatant, competence: RefDesignee, cat: Catalogue): boolean {
-  return possesses(c, competence, cat) && (c.skills ?? []).some((s) => refCouvre({ id: competence.id }, s) && s.advances > 0);
+  return possesses(c, competence, cat) && (c.skills ?? []).some((s) => (competenceCouverte(competence, s, cat) || competenceCouverte({ id: competence.id }, s, cat)) && s.advances > 0);
 }
 
 /** Coque de la descente jouable avec le pilote de sa Compétence (MSRC 07 l.11-17, l.74, l.90). */

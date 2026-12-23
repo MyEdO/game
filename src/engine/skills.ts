@@ -2,7 +2,8 @@
  * Valeur d'une Compétence/Caractéristique pour les Tests « dans le monde »
  * (hors combat) : Caractéristique + Augmentations de la compétence.
  */
-import { refCouvre, type RefDesignee } from '../data/schemas/grammaire/ref';
+import { competenceCouverte, specIsolee } from '../data/schemas/catalogue/ids';
+import type { RefDesignee } from '../data/schemas/grammaire/ref';
 import type { SujetDuJet } from '../data/schemas/grammaire/mecanique';
 import {
   Combatant,
@@ -84,7 +85,7 @@ export function effectiveSkillCharKey(
 ): CharKey {
   const { skill: ref, characteristic: explicit } = sujet;
   if (explicit) return caracteristiqueSubstituee(c.traits, explicit, cat);
-  const sk = ref ? c.skills.find((s) => refCouvre(ref, s)) : undefined;
+  const sk = ref ? c.skills.find((s) => competenceCouverte(ref, s, cat)) : undefined;
   let ck: CharKey = sk?.characteristic ?? (ref ? skillCharKeyById(ref.id, cat) : undefined) ?? fallback;
   if (ref) ck = altCharKey(c, ref.id, ck, cat);
   return caracteristiqueSubstituee(c.traits, ck, cat);
@@ -107,7 +108,7 @@ export function testValue(
   // `ref.spec` cible une spécialisation précise (Savoir (Magie), Métier (Forgeron)…) quand le héros en possède
   // plusieurs avec des avances différentes — sinon (spec absent) la première instance de l'id suffit.
   const skill = ref?.id;
-  const sk = ref ? c.skills.find((s) => refCouvre(ref, s)) : undefined;
+  const sk = ref ? c.skills.find((s) => competenceCouverte(ref, s, cat)) : undefined;
   // Caractéristique : POINT UNIQUE partagé avec castingValue (carac d'instance data-driven + carac alternative).
   const ck = effectiveSkillCharKey(c, sujet, undefined, cat);
   const base = effectiveChar(c, ck, cat);
@@ -225,7 +226,7 @@ export function skillToolMod(
 export function skillBaseValue(c: Combatant, sujet: SujetDuJet, cat: Catalogue = catalogueDuProcessus()): number {
   const { skill: ref, characteristic } = sujet;
   if (!ref && !characteristic) return 0;
-  const adv = ref ? c.skills.find((s) => refCouvre(ref, s))?.advances ?? 0 : 0;
+  const adv = ref ? c.skills.find((s) => competenceCouverte(ref, s, cat))?.advances ?? 0 : 0;
   return effectiveChar(c, effectiveSkillCharKey(c, sujet, undefined, cat), cat) + adv;
 }
 
@@ -240,21 +241,23 @@ export function rawCombatTestBase(c: Combatant, sujet: SujetContextualise, sense
 
 /** Le personnage possède-t-il la compétence `skillId` (et, si `spec` fourni, cette spécialisation —
  *  ex. Projectiles (Poudre noire)) ? Par id STABLE. Sert aux modulateurs (ex. `easierIf`). */
-export function actorHasSkill(c: Pick<Combatant, 'skills'>, ref: RefDesignee): boolean {
-  return c.skills.some((s) => refCouvre(ref, s));
+export function actorHasSkill(c: Pick<Combatant, 'skills'>, ref: RefDesignee, cat: Catalogue = catalogueDuProcessus()): boolean {
+  return c.skills.some((s) => competenceCouverte(ref, s, cat));
 }
 
 /** Le personnage POSSÈDE-t-il la Compétence (Base = toujours ; Avancée = au moins une Augmentation) ?
  *  LDB 09 l.25, LDB 09 l.30. `spec` cible une spécialisation précise (sinon la première instance de l'id,
  *  comme `skillBaseValue`). Une Compétence `specsSoeursDeBase` dont le porteur a augmenté UNE
- *  Spécialisation est de Base dans toutes les autres : LDB 09 l.571. Un effet `competenceDeBase` la rend de Base au
+ *  Spécialisation est de Base dans toutes les autres : LDB 09 l.571 ; une Spécialisation isolée (`specIsolee`) ne s'ouvre
+ *  que par ses propres Augmentations et n'ouvre aucune sœur : DPG p.80. Un effet `competenceDeBase` la rend de Base au
  *  porteur : Lustria 86 l.82. */
 export function possesses(c: Combatant, ref: RefDesignee, cat: Catalogue = catalogueDuProcessus()): boolean {
   const sd = entreeDe('skills', ref.id, cat);
   if (!sd) return false;
-  const inst = c.skills?.find((s) => refCouvre(ref, s));
-  const soeurAugmentee = sd.specsSoeursDeBase === true && (c.skills ?? []).some((s) => refCouvre({ id: ref.id }, s) && (s.advances ?? 0) > 0);
-  return sd.acces === 'base' || deBaseParEffet(c, ref.id) || (inst?.advances ?? 0) > 0 || soeurAugmentee;
+  const augmentee = (c.skills?.find((s) => competenceCouverte(ref, s, cat))?.advances ?? 0) > 0;
+  if (specIsolee(ref.id, ref.spec, cat)) return augmentee;
+  const soeurAugmentee = sd.specsSoeursDeBase === true && (c.skills ?? []).some((s) => competenceCouverte({ id: ref.id }, s, cat) && (s.advances ?? 0) > 0);
+  return sd.acces === 'base' || deBaseParEffet(c, ref.id) || augmentee || soeurAugmentee;
 }
 
 /** Un effet `competenceDeBase` rend-il la Compétence `skill` (id) de Base au porteur ? Lustria 86 l.82 */
@@ -284,8 +287,8 @@ export function refusNePeutTenter(c: Combatant, quoi: QuoiRefuse): RefusNonTenta
 
 /** Le personnage a-t-il AU MOINS UNE Augmentation dans `skillId` (spécialisation ciblée si `spec`) ?
  *  Prédicat d'éligibilité au SOUTIEN — LDB 12 l.195. Plus strict que `actorHasSkill` (simple présence). */
-export function hasSkillAdvance(c: Combatant, ref: RefDesignee): boolean {
-  return c.skills.some((s) => refCouvre(ref, s) && (s.advances ?? 0) >= 1);
+export function hasSkillAdvance(c: Combatant, ref: RefDesignee, cat: Catalogue = catalogueDuProcessus()): boolean {
+  return c.skills.some((s) => competenceCouverte(ref, s, cat) && (s.advances ?? 0) >= 1);
 }
 
 /** `tester` possède-t-il un Trait psy à `aucunTestSocialEnvers` dont la Cible vise les groupes `targetGroups` : il ne
@@ -491,7 +494,7 @@ export function aidantsEligibles(
   const advanceRequis = !!ref && (garanti(entreeDe('regles', 'soutien', cat)?.augmentationExigee, 'soutien', 'Augmentation exigée du Soutien') === 'toujours'
     || entreeDe('skills', ref.id, cat)?.acces === 'avancee');
   return party.filter((c) => c.id !== leader.id && peutTenter(c, undefined, cat)
-    && (ref && advanceRequis ? hasSkillAdvance(c, ref) : true)
+    && (ref && advanceRequis ? hasSkillAdvance(c, ref, cat) : true)
     && (eligible ? eligible(c) : true));
 }
 

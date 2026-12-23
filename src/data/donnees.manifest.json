@@ -592,6 +592,12 @@
             "river-criticals.json"
           ],
           "desc": "Navigation · périls · critiques fluviaux"
+        },
+        {
+          "files": [
+            "air-navigation.json"
+          ],
+          "desc": "Navigation aérienne"
         }
       ]
     },

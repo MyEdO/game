@@ -670,7 +670,7 @@ export function mDeCroisiere({ vehicleId, upgrades, criticals }: NavireEnRoute, 
 export function refusDAppareiller(navire: NavireEnRoute, charge: number, voie?: string, cat: Catalogue = catalogueDuProcessus()): RaisonDuRefus | null {
   if (mDeCroisiere(navire, voie, cat) <= 0) return { motif: 'immobile' };
   const contenance = garanti(entreeDe('vehicles', navire.vehicleId, cat)?.ship, navire.vehicleId, 'profil naval').capacity;
-  const cale = cargoOverload(charge, contenance, cat);
+  const cale = cargoOverload(charge, contenance, procedureDeLaVoie(voie ?? premiereVoie(navire.vehicleId, cat), cat), cat);
   return cale.canSail ? null : { motif: 'caleSurchargee', pct: cale.ratioPct };
 }
 
@@ -706,7 +706,7 @@ function effectiveSeaM(get: Get): { m: number | null; propulsion: PropulsionEnVi
   // ('reussite' — posé par la boucle à l'étape Progression).
   const pace = sea.paceToday === 'reussite' ? sea.forcePace ?? 0 : 0;
   // Surcharge de la cale (MDG 12 l.72-74) : −1/−2/−3 M par palier d'Encombrement supplémentaire.
-  const overloadM = cargoOverload(chargeDuNavireDeCampagne(get(), cat), profilNavalDe(hull, cat)?.capacity ?? 0, cat).mMod;
+  const overloadM = cargoOverload(chargeDuNavireDeCampagne(get(), cat), profilNavalDe(hull, cat)?.capacity ?? 0, procedureDeLaVoie(voieEnVigueur(hull, plan, cat), cat), cat).mMod;
   // MDG 13 l.487-489
   const entangleM = empetrementDuNavire(hull, cat)?.penalite.mMod ?? 0;
   // Modificateurs d'événement posés sur le navire (op `navireMod`) : MDG 15 l.184-185, l.187-188, l.228

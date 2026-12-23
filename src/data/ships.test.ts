@@ -98,7 +98,7 @@ describe('Tables d’une COQUE — celles de sa voie, vocabulaire fermé, résol
   it('chaque voie à coque nomme une table de Localisation et un jeu de Critiques connus (MDG 13 l.568-582, l.656 ; MSRC 07 l.48-94)', () => {
     expect(shipCritSetIds()).toEqual(['ship-criticals', 'river-criticals']);
     const tables = voiesDeDeplacement.map((v) => [v.id, v.locationTable, v.criticalTable]);
-    expect(tables).toEqual([['terrestre', undefined, undefined], ['fluvial', 'navire-fluvial', 'river-criticals'], ['maritime', 'navire', 'ship-criticals']]);
+    expect(tables).toEqual([['terrestre', undefined, undefined], ['fluvial', 'navire-fluvial', 'river-criticals'], ['maritime', 'navire', 'ship-criticals'], ['aerien', undefined, undefined]]);
     for (const [id, localisation, critiques] of tables) {
       expect(() => shipHitLocation('voile', 50, localisation ?? 'navire'), id).not.toThrow();
       expect(() => shipCritSet(critiques), id).not.toThrow();

@@ -204,6 +204,14 @@
     "folder": "Cadre de campagne"
   },
   {
+    "id": "guide-des-nains",
+    "type": "books",
+    "label": "Dwarf Player's Guide",
+    "abbr": "DPG",
+    "language": "VO",
+    "folder": "Cadre de campagne"
+  },
+  {
     "id": "ennemi-dans-l-ombre-compagnon",
     "type": "books",
     "label": "L'Ennemi dans l'Ombre — Compagnon",

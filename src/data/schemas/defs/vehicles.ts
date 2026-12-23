@@ -5,9 +5,9 @@ import { nommerChamps } from '../grammaire/meta';
  * clé d'ENVELOPPE, posée par la fabrique.
  */
 import { z } from 'zod';
-import { availabilitySchema, couvertDifficultySchema, enumNomme, moneySchema, profilDePropulsionSchema } from '../grammaire/valeurs';
+import { availabilitySchema, couvertDifficultySchema, enumNomme, moneySchema } from '../grammaire/valeurs';
 import { document } from '../grammaire/document';
-import { stationDuVehiculeSchema, voieDuVehiculeSchema } from '../grammaire/deplacement';
+import { profilDePropulsionSchema, savoirDuPiloteSchema, stationDuVehiculeSchema, voieDuVehiculeSchema } from '../grammaire/deplacement';
 import { affinerAvecCatalogues } from '../grammaire/ref';
 import { entreeDe } from '../catalogue/catalogue';
 import { navalTraitRefSchema } from '../grammaire/reference';
@@ -125,7 +125,9 @@ const doc = document(
       lengthM: z.number().int().min(1),
       capacity: z.number(),
       traits: z.array(navalTraitRefSchema),
-    }), { crew: { label: "équipage" }, manoeuvre: { label: "manœuvre" }, lengthM: { label: "longueur en mètres" }, capacity: { label: "capacité" }, traits: { label: "Traits" } }).optional(),
+      /** EER p.37 */
+      savoirDuPilote: savoirDuPiloteSchema.optional(),
+    }), { crew: { label: "équipage" }, manoeuvre: { label: "manœuvre" }, lengthM: { label: "longueur en mètres" }, capacity: { label: "capacité" }, traits: { label: "Traits" }, savoirDuPilote: { label: 'Savoir du pilote' } }).optional(),
     /** PONTS d'un navire qu'on visite (#3686), une paire : une carte box-drawing par pont, du plus bas au plus haut, en cases du
      *  plan des scènes (`sceneMetresPerTile`), la proue à gauche, tribord en haut (`MOTS_DES_PONTS`,
      *  `grammaire/carte-ascii.ts`). La seule source de la forme des ponts : le plan de jeu

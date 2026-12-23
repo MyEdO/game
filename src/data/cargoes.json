@@ -303,6 +303,24 @@
     }
   },
   {
+    "id": "charbon",
+    "type": "cargoes",
+    "label": "Charbon",
+    "voie": "terre",
+    "price": {
+      "printemps": 6,
+      "ete": 3,
+      "automne": 4,
+      "hiver": 7
+    },
+    "source": {
+      "book": "mer-des-griffes",
+      "page": 153,
+      "note": "MDG 16 l.427, l.431"
+    },
+    "maison": "MDG 16 l.427 et l.431 : une heure de vapeur brûle 1 Enc de charbon ou 2 Enc de bois. Aucun livre ne donne son prix : le double du Bois de MSRC 13 l.80-90, saison par saison. #7421"
+  },
+  {
     "id": "vin-eau-de-vie",
     "type": "cargoes",
     "label": "Vin/Eau-de-vie",

@@ -67,7 +67,7 @@ function causeDAllegement(ft: TestAResoudre, ctx: ContexteDuTest, cat: Catalogue
   const e = ft.easierIf;
   if (!e) return undefined;
   const pool = allegeurs(ft, ctx);
-  if (e.hasSkill && pool.some((c) => actorHasSkill(c, e.hasSkill!))) return { skill: { id: e.hasSkill.id, ...(e.hasSkill.spec ? { spec: e.hasSkill.spec } : {}) } };
+  if (e.hasSkill && pool.some((c) => actorHasSkill(c, e.hasSkill!, cat))) return { skill: { id: e.hasSkill.id, ...(e.hasSkill.spec ? { spec: e.hasSkill.spec } : {}) } };
   if (e.hasTalent && pool.some((c) => hasTalent(c, e.hasTalent!, cat))) return { talent: e.hasTalent };
   return undefined;
 }

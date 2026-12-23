@@ -156,6 +156,7 @@ export const FILE_CONCEPTS = new Map([
   ['src/engine/rest.ts', 'Repos'],
   ['src/engine/reverseToken.ts', "Jeton d'inversion (test)"],
   ['src/engine/riverNavigation.ts', 'Navigation fluviale'],
+  ['src/engine/airNavigation.ts', 'Navigation aérienne'],
   ['src/engine/scatter.ts', 'Dispersion (tir raté)'],
   ['src/engine/seaNavigation.ts', 'Navigation maritime'],
   ['src/engine/seaPerils.ts', 'Périls en mer'],

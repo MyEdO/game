@@ -139,12 +139,12 @@ it('la disponibilité, le Marchandage, le seuil de surcharge et le plafond de la
   const a = catalogueDuCommerce(10, -1, 150, 100);
   const b = catalogueDuCommerce(5, -3, 130, 110);
   for (const [cat, disponible, dr, appareil, nominal] of [[a, 320, -1, true, 100], [b, 160, -3, false, 110], [a, 320, -1, true, 100]] as const) {
-    expect(overloadNominalMaxEnc(100, cat)).toBe(nominal);
-    expect(cargoOverload(nominal, 100, cat).palierId).toBeNull();
-    expect(cargoOverload(nominal + 1, 100, cat).palierId).toBe('surcharge-de-test');
+    expect(overloadNominalMaxEnc(100, 'mer', cat)).toBe(nominal);
+    expect(cargoOverload(nominal, 100, 'mer', cat).palierId).toBeNull();
+    expect(cargoOverload(nominal + 1, 100, 'mer', cat).palierId).toBe('surcharge-de-test');
     expect(rollCargoAvailability(salzenmund, 'bois-temoin', seq(4), cat)).toEqual({ d: 4, enc: disponible });
     expect(buySellerDR(false, true, cat)).toBe(dr);
-    expect(cargoOverload(140, 100, cat).canSail).toBe(appareil);
+    expect(cargoOverload(140, 100, 'mer', cat).canSail).toBe(appareil);
   }
 });
 

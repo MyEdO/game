@@ -362,7 +362,7 @@ export function accepteUnCavalier(
   const exigee = entreeDe('creatures', monture.creatureId, cat)?.competenceDuCavalier;
   return traitCapability(monture.traits, 'monture', cat)
     && sizeGap(cavalier.size, monture.size, cat) <= 0
-    && (!exigee || actorHasSkill(cavalier, exigee));
+    && (!exigee || actorHasSkill(cavalier, exigee, cat));
 }
 
 // ── Mouvement & vision ────────────────────────────────────────────────────────────────────────────

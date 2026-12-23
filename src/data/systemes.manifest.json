@@ -83,6 +83,17 @@
     "notes": "—"
   },
   {
+    "id": "voyage-aerien",
+    "type": "systemes.manifest",
+    "label": "Voyage aérien",
+    "modules": [
+      "src/engine/airNavigation.ts"
+    ],
+    "etat": "partiel",
+    "ticket": "#7421 (règles pures : le flux du noyau vient au lot A2)",
+    "notes": "—"
+  },
+  {
     "id": "voyage-maritime",
     "type": "systemes.manifest",
     "label": "Voyage maritime",

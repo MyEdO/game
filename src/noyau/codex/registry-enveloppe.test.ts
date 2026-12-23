@@ -49,6 +49,7 @@ const DATASETS = listerDossier(DATA_DIR).filter((x) => x.endsWith('.json'));
 const CLES: Record<string, string> = {
   "arcanePhenomena": '886ec722aaecdd8b',
   "advancementCosts": '865800cac699c951',
+  "airNavigation": 'c36032d40e3c6576',
   "disponibilite": 'be7be9a901f0f010',
   "sizes": '8617635e65741ec9',
   "drivingMishap": 'ed935a21da6026cc',
@@ -71,7 +72,7 @@ const CLES: Record<string, string> = {
   "especes": '3443b3259a574e4a',
   "especesCrb": 'de209928012422c0',
   "careers": '1b3fc0301485ef89',
-  "cargoes": '4ac9ce4d7d904873',
+  "cargoes": 'd57e0f96e7a3f9d4',
   "characteristics": '8f583e09b7e35f6e',
   "classes": '379df048977ddf91',
   "stars": '8f583e09b7e35f6e',
@@ -141,7 +142,7 @@ const CLES: Record<string, string> = {
   "structures": '3cfcbcc97343fd44',
   "terrains": 'ccbd49ae53a50267',
   "buildings": '7b343ef76a1171dd',
-  "vehicles": 'bdfb8a6b68d945e1',
+  "vehicles": 'b58339f41afe0af7',
   "celestialHouses": 'd8970b82531d0dd6',
   "groups": '95aff48bfd7137c0',
   "psychologies": '379df048977ddf91',
@@ -209,6 +210,7 @@ const CLES: Record<string, string> = {
 const FORME: Record<string, string> = {
   "arcanePhenomena": 'desc group id label meta sections source sub',
   "advancementCosts": 'id label meta source sub',
+  "airNavigation": 'id label meta sections source',
   "disponibilite": 'id label sections source',
   "sizes": 'id label sections',
   "drivingMishap": 'desc id label meta sub',
@@ -231,7 +233,7 @@ const FORME: Record<string, string> = {
   "especes": 'desc group id label maison meta source tabs',
   "especesCrb": 'id label maison meta sections source',
   "careers": 'desc group id label maison meta source sub tabs',
-  "cargoes": 'group id label meta source sub',
+  "cargoes": 'group id label maison meta source sub',
   "characteristics": 'desc id label meta sections source sub',
   "classes": 'desc id label sections source',
   "stars": 'desc id label meta sections source sub',
@@ -301,7 +303,7 @@ const FORME: Record<string, string> = {
   "structures": 'desc id label maison meta sections source sub',
   "terrains": 'id label maison meta sections',
   "buildings": 'id label maison meta',
-  "vehicles": 'desc id label meta source',
+  "vehicles": 'desc id label maison meta source',
   "celestialHouses": 'desc id label source sub',
   "groups": 'id label maison source',
   "psychologies": 'desc id label sections source',
@@ -410,6 +412,7 @@ const ORPHELINS: string[] = [
   // Les DOCUMENTS-tables de `criticals.json` (#1657 B2a) — même angle mort que `miscast.json#0` :
   // ce que le Codex expose, ce sont leurs RANGÉES, jamais le document porteur. Un document sans item
   // Codex propre n'est donc pas un manque, c'est la charge qui compte.
+  "air-navigation.json#0",
   "criticals.json#0",
   // Les rangées du Tableau des rumeurs (#7082) : identifiées pour que la rumeur entendue désigne sa rangée, que le
   // carnet relit ; une table nichée, même angle mort que celles de `sea-navigation.json`.

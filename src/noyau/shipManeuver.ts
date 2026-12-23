@@ -49,7 +49,7 @@ import { refuserGeste } from './refusVisible';
 import type { CrewRoleData } from '../data';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
-import { profilNavalDe, estNavire, voieEnVigueur } from '../engine/coque';
+import { procedureDeLaVoie, profilNavalDe, estNavire, voieEnVigueur } from '../engine/coque';
 import { propulsionEnJeu } from './shipCrew';
 import type { RefDesignee } from '../data/schemas/grammaire/ref';
 import type { RNG } from '../engine/dice';
@@ -223,7 +223,7 @@ export function shipManeuverParams(ship: Combatant, voie: string | undefined, ca
     : { m: 0, man: 0, navDR: 0 };
   // SURCHARGE de la cale (MDG 12 l.70-75, DISTINCT du déséquilibre de bord) : −1/−2/−3 M ET DR Manœuvre par
   // palier d'Encombrement supplémentaire (`ship.cargoEnc` recopié de `CampaignVessel.cargo`). Cumulée aux autres.
-  const overload = vd?.capacity ? cargoOverload(ship.cargoEnc ?? 0, vd.capacity, cat) : null;
+  const overload = vd?.capacity ? cargoOverload(ship.cargoEnc ?? 0, vd.capacity, procedureDeLaVoie(voie, cat), cat) : null;
   // « Lissage » → op `moveMod` (M +1, l.293) ; « Peu maniable » → op `skillDRBonus` (Voile/Ramer, −1/niveau,
   // l.173, DISTINCT du Man) — lus en GameOp (`naval-traits.json`, langue unique) sur Traits+Améliorations.
   // #221 : op `skillDRBonus` ciblée par `testType` (ex. « manoeuvre ») — agnostique de skillId, cumulée.

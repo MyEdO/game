@@ -1,7 +1,7 @@
 /**
  * Les Compétences que déclarent les suites du Test de compétence (`skills.ts`) : le minimum que lisent la
  * Caractéristique d'un Test, son accès, ses Spécialisations sœurs, le déplacement, la Caractéristique alternative
- * sous règle optionnelle, l'Avantage cumulé et la substitution sociale. LDB 09 l.17-30, l.294, l.305-308, l.358, l.571
+ * sous règle optionnelle, l'Avantage cumulé et la substitution sociale. LDB 09 l.17-30, l.294, l.305-308, l.358, l.571 ; DPG p.80
  */
 import type { LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 
@@ -24,7 +24,7 @@ const COMPETENCES = [
   competence('athletisme', 'agilite', 'base', { movement: true }),
   competence('escalade', 'force', 'base', { movement: true }),
   competence('escamotage', 'dexterite', 'avancee'),
-  competence('voile', 'agilite', 'avancee', { specsSoeursDeBase: true }),
+  competence('voile', 'agilite', 'avancee', { specsSoeursDeBase: true, specs: [{ id: 'caravelle', label: 'Caravelle' }, { id: 'chaland', label: 'Chaland' }, { id: 'aeronef', label: 'Aéronef', isolee: true }] }),
   competence('charme', 'sociabilite', 'base'),
   competence('marchandage', 'sociabilite', 'base'),
   competence('corps-a-corps', 'capacite-de-combat', 'base'),
