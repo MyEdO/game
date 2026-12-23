@@ -194,7 +194,7 @@ describe('à la vapeur, la panne naît du Test de la propulsion', () => {
       return { ...p, result: { roll: jet.roll, target: jet.target, sl: jet.sl, success: jet.success } };
     });
     expect(participants.filter((p) => p.result.roll === de)).toHaveLength(1);
-    const jouee = { ...etape, participants, result: participants[0].result } as CascadeStep;
+    const jouee: CascadeStep = { ...etape, participants, result: participants[0].result };
     const { applique } = applierDe('equipage-progression')!(() => ({ ...get(), catalogue }), banc.setState, jouee, undefined, { steps: [jouee], index: 0 })!;
     return JSON.stringify(applique).split('steamBreakdowns').length - 1;
   };

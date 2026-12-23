@@ -119,7 +119,6 @@ const RAW_KNOWN: Record<string, number> = {
   // est un lookup par id stable d'une Qualité au registre — même patron que `healing`/`careerSlots`.
   'src/noyau/monde/commandTeam.ts': 1,
   'src/noyau/interludeFlow.ts': 1,
-  'src/noyau/seaVoyageFlow.ts': 1,
   'src/noyau/travelFlow.ts': 6,
   'src/noyau/verdictsDInterlude.ts': 1,
   // Le site de `noyau/combatAuto.ts` est la comparaison au sentinel `'*'` de l'arbitre de modales (owner =
