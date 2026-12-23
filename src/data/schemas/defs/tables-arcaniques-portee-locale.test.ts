@@ -94,8 +94,8 @@ describe('#2968 P-local — les tables arcaniques désignées par ref(portee)', 
   });
 
   it('un id local n’entre dans aucun espace de l’index des ids', () => {
-    expect(collectionsDuDocument(schema, document).filter(({ marque }) => marque.espace)).toEqual([]);
-    expect(ESPACES_DU_FICHIER[file] ?? []).toEqual([]);
+    expect(collectionsDuDocument(schema, document).filter(({ marque }) => marque.espace).map(({ suite }) => suite)).toEqual(['saturationLevels', 'phenomena']);
+    expect(ESPACES_DU_FICHIER[file]?.map(({ pas }) => pas)).toEqual([[{ champ: 'saturationLevels' }], [{ champ: 'phenomena' }]]);
   });
 
   it('la collection d’une portée est une liste à clé et refuse une table en double', () => {

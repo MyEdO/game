@@ -77,7 +77,7 @@ const tenir = (o: PartieAuGroupe, lieu: string, faction: typeof GUILDE | null) =
 /** Tue le héros `id` par l'op `kill` d'un Flow à son nom, rejouée tant que son Destin le sauve. */
 function tuer(id: string): void {
   const { get, set } = garanti(jeuBranche(), id, 'partie branchée');
-  while (!membreParId(get(), id)!.dead) jouerFlowEntier(runFlow(get, set, { kind: 'effet', effet: { type: 'ops', on: 'heros', ops: [{ op: 'kill' }] } }, 'Mort', undefined, { heroId: id }));
+  while (!membreParId(get(), id)!.dead) jouerFlowEntier(runFlow(get, set, { kind: 'effet', effet: { type: 'ops', on: 'heros', ops: [{ op: 'kill' }] } }, 'Mort', { heroId: id }));
 }
 const membres = (o: PartieAuGroupe, id: string) => effectifDeLaCompagnie(o.partie.etat(), id);
 const px = (o: PartieAuGroupe, id: string) => membres(o, id).map((h) => h.xp ?? 0);

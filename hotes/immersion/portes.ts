@@ -4,14 +4,20 @@ import {
 } from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { seCoupent } from '../../src/geometry/contour';
-import { battantDePorte, distanceAuDebattement, EYE_H, type PorteDuBati, RAYON_DE_L_OEIL_M, vantauxDePorte } from '../../src/noyau/index';
+import {
+  battantDePorte, distanceAuDebattement, EYE_H, porteBatieOuverte, type PorteDuBati, RAYON_DE_L_OEIL_M, type Scene, vantauxDePorte,
+} from '../../src/noyau/index';
 import { maillageDuLot } from './lotDuBati';
 
 type Point = { x: number; z: number };
 export type Passant = (zone: (position: Point) => boolean) => boolean;
 const plan = ({ x, z }: Point) => ({ x, y: z });
+/** La scène dont les drapeaux disent les portes ouvertes (`porteBatieOuverte`). */
+export type EtatDesPortes = Pick<Scene, 'flags'>;
+/** D'où l'œil désigne une porte d'un clic (m). */
 const PORTEE_M = 3.6;
 const DUREE_S = 0.6;
+const dureeDe = (p: PorteDuBati) => (p.leveeM ? 2 : DUREE_S);
 
 /** Un seul modèle par matière, exprimé en fractions de largeur et de hauteur depuis le gond, profondeur en mètres. */
 function menuiserie() {
@@ -56,7 +62,13 @@ function menuiserie() {
 export async function poserLesPortes(
   racine: HTMLElement, monde: Group, camera: PerspectiveCamera, portes: readonly PorteDuBati[],
   milieu: { origine: Point; contours: readonly (readonly Point[])[] }, matiere: (nom: string) => Promise<Material>,
-  passant?: Passant,
+  scene: EtatDesPortes, { auContact, actionner: jouer, passant }: {
+    /** Les portes que l'œil touche (`PorteDuBati.id`). */
+    auContact: () => ReadonlySet<string>;
+    /** Actionne la porte dans la partie : le refus à dire, `null` jouée. */
+    actionner?: (porte: PorteDuBati) => string | null;
+    passant: Passant;
+  },
 ) {
   if (!portes.length) return null;
   const [bois, metal] = await Promise.all([matiere('ash'), matiere('iron')]);
@@ -79,9 +91,8 @@ export async function poserLesPortes(
   const { origine } = milieu;
   const murs = milieu.contours.map((contour) => contour.map(plan));
   const yeux = () => ({ x: camera.position.x + origine.x, z: camera.position.z + origine.z });
-  const ouvertes = new Set(portes.filter((p) => p.ouverteAuDepart).map((p) => p.id));
   const animations = new Map<number, { ouvre: boolean; temps: number }>();
-  const estOuverte = (p: PorteDuBati) => ouvertes.has(p.id);
+  const estOuverte = (p: PorteDuBati) => porteBatieOuverte(scene, p);
   const matrice = new Matrix4();
   const pose = (p: PorteDuBati, fraction: number) => {
     const [a, b] = battantDePorte(p, fraction);
@@ -158,13 +169,14 @@ export async function poserLesPortes(
     const oeil = yeux();
     const depart = plan(camera.position);
     const dx = -Math.sin(camera.rotation.y), dz = -Math.cos(camera.rotation.y);
+    const touchees = clic ? null : auContact();
     let indice = -1, meilleur = Infinity;
     for (let i = 0; i < portes.length; i++) {
       const p = portes[i], x = p.x - oeil.x, z = p.z - oeil.z;
       const lateral = p.leveeM ? Math.max(-p.largeur / 2, Math.min(p.largeur / 2, x * p.nz - z * p.nx)) : 0;
       const u = x - lateral * p.nz, v = z + lateral * p.nx;
       const d2 = u * u + v * v;
-      if (d2 > PORTEE_M ** 2 || animations.has(i) || !auNiveau(p)) continue;
+      if (animations.has(i) || (touchees ? !touchees.has(p.id) : d2 > PORTEE_M ** 2 || !auNiveau(p))) continue;
       const devant = dx * x + dz * z;
       const ecart = Math.abs(dx * z - dz * x);
       if (clic) {
@@ -172,9 +184,9 @@ export async function poserLesPortes(
       } else {
         const distanceAuPlan = x * p.nx + z * p.nz;
         const face = dx * p.nx + dz * p.nz;
-        const auContact = Math.abs(distanceAuPlan) <= RAYON_DE_L_OEIL_M + 0.25
+        const devantElle = Math.abs(distanceAuPlan) <= RAYON_DE_L_OEIL_M + 0.25
           && face * distanceAuPlan > 0 && Math.abs(x * p.nz - z * p.nx) <= p.largeur / 2;
-        if (!auContact) {
+        if (!devantElle) {
           const h = camera.position.y - (p.baseM ?? 0) + devant * Math.tan(camera.rotation.x);
           if (devant <= 0 || ecart > p.largeur / 2 + 0.19 * devant || h < -0.4 * devant || h > p.hauteur + 0.4 * devant) {
             if (!p.seuil?.deuxVantaux || !estOuverte(p)) continue;
@@ -209,32 +221,35 @@ export async function poserLesPortes(
     aide.hidden = i < 0;
     if (i < 0) return;
     const p = portes[i];
-    aide.disabled = occupee(i, yeux());
     const texte = p.leveeM
-      ? aide.disabled ? 'Reculez pour dégager la herse' : estOuverte(p) ? 'E · Abaisser la herse' : 'E · Lever la herse'
-      : aide.disabled ? 'Reculez pour dégager la porte' : estOuverte(p) ? 'E · Fermer la porte' : 'E · Ouvrir la porte';
+      ? estOuverte(p) ? 'E · Abaisser la herse' : 'E · Lever la herse'
+      : estOuverte(p) ? 'E · Fermer la porte' : 'E · Ouvrir la porte';
     if (aide.textContent !== texte) aide.textContent = texte;
   };
   const actionner = (clic?: PointerEvent) => {
     const i = visee(clic);
     if (i < 0) return false;
     const p = portes[i];
-    if (!occupee(i, yeux())) {
-      if (!p.baseM && (!p.leveeM || estOuverte(p)) && passant?.((point) => occupee(i, point))) {
-        aide.hidden = aide.disabled = false;
-        aide.textContent = estOuverte(p) ? 'Un passant empêche la fermeture · E pour réessayer'
-          : 'Un passant empêche l’ouverture · E pour réessayer';
-        return true;
-      }
-      animations.set(i, { ouvre: !estOuverte(p), temps: 0 });
-      ouvertes.delete(p.id);
-      aide.hidden = true;
-    }
+    const refus = !p.baseM && (!p.leveeM || estOuverte(p)) && passant((point) => occupee(i, point))
+      ? estOuverte(p) ? 'Un passant empêche la fermeture · E pour réessayer' : 'Un passant empêche l’ouverture · E pour réessayer'
+      : jouer?.(p);
+    aide.hidden = !refus;
+    if (refus) aide.textContent = refus;
     return true;
   };
   aide.onclick = () => actionner();
   return {
-    estOuverte, actionner, indiquer,
+    actionner, indiquer,
+    /** Rejoue le battant de chaque porte dont `suivante` change l'état. */
+    accorder(suivante: EtatDesPortes) {
+      portes.forEach((p, i) => {
+        const ouvre = porteBatieOuverte(suivante, p);
+        if (ouvre === estOuverte(p)) return;
+        const joue = animations.get(i);
+        animations.set(i, { ouvre, temps: joue ? dureeDe(p) - joue.temps : 0 });
+      });
+      scene = suivante;
+    },
     horsDebattement(x: number, z: number) {
       const point = { x, z };
       return !debattements.some((_, i) => !portes[i].baseM && occupee(i, point));
@@ -250,13 +265,10 @@ export async function poserLesPortes(
       for (const [i, mouvement] of animations) {
         const p = portes[i];
         mouvement.temps += dt;
-        const t = Math.min(1, mouvement.temps / (p.leveeM ? 2 : DUREE_S));
+        const t = Math.min(1, mouvement.temps / dureeDe(p));
         const f = t * t * (3 - 2 * t);
         placer(i, mouvement.ouvre ? f : 1 - f);
-        if (t === 1) {
-          if (mouvement.ouvre) ouvertes.add(p.id);
-          animations.delete(i);
-        }
+        if (t === 1) animations.delete(i);
       }
       return true;
     },

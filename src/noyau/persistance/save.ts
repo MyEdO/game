@@ -14,7 +14,7 @@
  */
 import type { RuleValue } from '../../engine/policy';
 import type { Coeur } from '../../engine/modeleDeProgression';
-import { rangeeDeRumeur } from '../../engine/landCargo';
+import { biensDeLaRumeur, rangeeDeRumeur, SENS_DE_RUMEUR, TABLES_DE_RUMEURS } from '../../engine/landCargo';
 import { CATEGORY_BY_SOURCE_KIND, type Combatant } from '../../engine/types';
 import { etatInitialDuJeu, initialNet, type EtatDeJeu } from '../etat';
 import type { CatalogueDeLaPartie } from '../machinerieDuNoyau';
@@ -22,7 +22,7 @@ import { pruneSeatAssignments } from '../monde/seating';
 import { rencontreEngagee } from '../monde/combatants';
 import { narratifDuPaquet } from '../monde/registreDesScenes';
 import { combattantsReecrits } from '../combattantsDeLEtat';
-import { refusDeLEntrepriseDeDepart } from '../entreprises';
+import { competencesDeLAtelier, refusDeLEntrepriseDeDepart } from '../entreprises';
 import { designeLaCompagnie, herosPlaces } from '../compagnies';
 import { geoleSchema, graviteSchema } from '../../data/schemas/grammaire/justice';
 import { relationDuContactSchema, serviceDuContactSchema } from '../../data/schemas/grammaire/contacts';
@@ -52,7 +52,7 @@ import {
 import { listeCle } from '../../data/schemas/grammaire/collection-cle';
 import { cleDuNoeud, idDeLieuSchema, refDeLieuEtatSchema, type RefDeLieu } from '../../data/schemas/grammaire/lieu';
 import { compagnieDeDepartSchema, tenantDeFactionSchema } from '../../data/schemas/grammaire/faction';
-import { refOuSpec, refs } from '../../data/schemas/grammaire/ref';
+import { refCouvre, refOuSpec, refs } from '../../data/schemas/grammaire/ref';
 import { coeurSchema, statutSchema } from '../../data/schemas/grammaire/valeurs';
 import { champsDeSourceNeuve } from '../../data/schemas/grammaire/mecanique';
 import { marqueDeLaSorte } from '../../engine/croissances';
@@ -403,22 +403,46 @@ function objetsRefuses(data: DonneesDeSave, cat: Catalogue): boolean {
 /** Une rumeur commerciale (`TradeRumour`) à la frontière de la save : son porteur jugé par sa forme seule, comme l'auteur
  *  d'un grief. MSRC 13 l.180 ; MyEdO/game#7023 */
 const rumeurSchema = z.strictObject({
-  porteur: z.string().min(1), placeId: z.string(), biens: z.array(z.string()).min(1), mult: z.number().positive(), rangee: z.string(), heardDay: jourSchema,
+  porteur: z.string().min(1), placeId: z.string(), biens: z.array(z.string()).min(1), mult: z.number().positive(),
+  table: z.enum(TABLES_DE_RUMEURS), rangee: z.string(), sens: z.enum(SENS_DE_RUMEUR), heardDay: jourSchema,
 });
 
 /** Les rumeurs commerciales de `data` (`EtatDeJeu.tradeRumours`) sont-elles refusées : par leur porte (`rumeurSchema`), un
- *  Lieu hors de la carte de l'état, un bien que le catalogue ne porte pas (`cargoes`), une rangée absente du Tableau des
- *  rumeurs (`rangeeDeRumeur`), ou entendue après le jour de la
+ *  Lieu hors de la carte de l'état, un bien que le catalogue ne porte pas (`cargoes`), une rangée absente de sa table
+ *  (`rangeeDeRumeur`) ou muette dans son sens (`biensDeLaRumeur`), ou entendue après le jour de la
  *  save ? MSRC 13 l.180 ; MyEdO/game#7023 */
 function rumeursRefusees(data: DonneesDeSave, cat: Catalogue): boolean {
   const lues = z.array(rumeurSchema).safeParse(data.tradeRumours);
+  const enTable = ({ rangee, table, sens }: z.output<typeof rumeurSchema>) => {
+    const lue = rangeeDeRumeur(rangee, table, cat);
+    return lue !== undefined && biensDeLaRumeur(lue, sens) !== undefined;
+  };
   return !lues.success || lues.data.some((r) => !data.worldMap?.places.some((p) => p.id === r.placeId)
-    || !r.biens.every((b) => entreeDe('cargoes', b, cat)) || !rangeeDeRumeur(r.rangee, cat) || r.heardDay > dayIndex(data.gameTime));
+    || !r.biens.every((b) => entreeDe('cargoes', b, cat)) || !enTable(r) || r.heardDay > dayIndex(data.gameTime));
 }
 
-/** Un lot du fret d'un lieu (`EtatDeJeu.fretDesLieux`) à la frontière de la save : sa marchandise, jugée sous le
- *  catalogue de la partie, et son Encombrement. Lustria 86 l.40 ; MyEdO/game#5480 */
-const lotDuFretSchema = z.strictObject({ uid: z.string().min(1), cargoId: z.string().min(1), enc: z.number().positive(), basePriceGold: z.number().nonnegative() });
+/** Un lot de cargaison (`CargoLot`), au fret d'un lieu ou chez un porteur, à la frontière de la save. Lustria 86 l.40 ;
+ *  MyEdO/game#5480 ; MyEdO/game#7473 */
+const lotSchema = z.strictObject({
+  uid: z.string().min(1), cargoId: z.string().min(1), enc: z.number().positive(), basePriceGold: z.number().nonnegative(),
+  nature: z.string().optional(), papiers: z.string().optional(),
+  achat: z.strictObject({ lieu: idDeLieuSchema, jour: jourSchema, prixGold: z.number().nonnegative() }).optional(),
+  refus: z.strictObject({ lieu: idDeLieuSchema, jour: jourSchema }).optional(), passe: idDeLieuSchema.optional(),
+});
+
+/** Les lots `lots` passent-ils leur porte (`lotSchema`), leur marchandise (`cargoes`) et leurs natures (`contrebande.json`)
+ *  au catalogue de la partie ? */
+function lotsAdmis(lots: unknown, cat: Catalogue): boolean {
+  const lus = z.array(lotSchema).safeParse(lots);
+  const { natures } = cat['contrebande.json'];
+  return lus.success && lus.data.every((l) => entreeDe('cargoes', l.cargoId, cat)
+    && [l.nature, l.papiers].every((id) => id === undefined || natures.some((n) => n.id === id)));
+}
+
+/** La cargaison d'un porteur de `data`, cale du navire de campagne ou vrac d'une possession, est-elle refusée (`lotsAdmis`) ?
+ *  MyEdO/game#7473 */
+const cargaisonsRefusees = (data: DonneesDeSave, cat: Catalogue): boolean =>
+  [data.vessel?.cargo, ...(data.possessions ?? []).map((p) => p.cargo)].some((lots) => lots !== undefined && !lotsAdmis(lots, cat));
 
 /** L'échange de ravitaillement d'un lieu (`EtatDeJeu.ravitaillementEchange`) à la frontière de la save : un entier non
  *  nul. Lustria 86 l.37, l.40 ; MyEdO/game#5480 */
@@ -429,21 +453,22 @@ const echangeDuLieuSchema = z.int().refine((n) => n !== 0);
 const meceneDuLieuSchema = z.strictObject({ faveur: z.string().min(1) });
 
 /** Les états tenus par lieu de `data` sont-ils refusés : un lieu absent de la carte de l'état, ou une valeur refusée par
- *  sa porte : un lot du fret par la porte des lots (`lotDuFretSchema`) dont le catalogue porte la marchandise, un échange
+ *  sa porte : un lot du fret par la porte des lots (`lotsAdmis`), un échange
  *  de ravitaillement (`echangeDuLieuSchema`), un mécène (`meceneDuLieuSchema`) dont la Faveur est de la partie, une ruine
- *  annoncée, un blocus ou un Guet renforcé autre que `true`, une jungle qui n'est pas un entier positif ; ou une Faveur contractée en un
+ *  annoncée, un blocus ou un Guet renforcé autre que `true`, une recherche de contrebande d'un jour à venir, une jungle qui n'est pas un entier positif ; ou une Faveur contractée en un
  *  lieu absent de la carte ? Lustria 87 l.15, l.75, l.83, l.91 ; DSLF 084 l.18 */
 function etatsParLieuRefuses(data: DonneesDeSave, cat: Catalogue): boolean {
   const lieux = data.worldMap?.places ?? [];
   if ((data.favors ?? []).some((f) => f.lieu !== undefined && !lieux.some((p) => p.id === f.lieu))) return true;
   const refuse = <V>(etat: Readonly<Record<string, V>> | undefined, admise: (v: V) => boolean) =>
     Object.entries(etat ?? {}).some(([lieu, v]) => !lieux.some((p) => p.id === lieu) || !admise(v));
-  return refuse(data.fretDesLieux, (lots) => z.array(lotDuFretSchema).safeParse(lots).success && lots.every((l) => entreeDe('cargoes', l.cargoId, cat)))
+  return refuse(data.fretDesLieux, (lots) => lotsAdmis(lots, cat))
     || refuse(data.ravitaillementEchange, (n) => echangeDuLieuSchema.safeParse(n).success)
     || refuse(data.mecenes, (m) => meceneDuLieuSchema.safeParse(m).success && (data.favors ?? []).some((f) => f.id === m.faveur && f.sens === 'due'))
     || refuse(data.ruinesAnnoncees, (v) => v === true)
     || refuse(data.blocus, (v) => v === true)
     || refuse(data.guetRenforce, (v) => v === true)
+    || refuse(data.recherchesDuMilieu, (jour) => jourSchema.safeParse(jour).success && jour <= dayIndex(data.gameTime))
     || refuse(data.jungle, (n) => z.int().positive().safeParse(n).success);
 }
 
@@ -451,7 +476,8 @@ function etatsParLieuRefuses(data: DonneesDeSave, cat: Catalogue): boolean {
  *  majoration, son facteur, son niveau suspendu), le refus de l'intérêt ou de la dette, la Source que relève au choix
  *  chaque niveau (clé : le niveau), ce que ses Événements posent pour la période et sur le Statut de ses Sources, les
  *  Sources prises à l'interlude précédent, ses Sources inventées (leur nom, leur borne, le héros à qui elles sont
- *  ouvertes), le modificateur de ses Tests de gain et les suites de ses Événements.
+ *  ouvertes), le modificateur de ses Tests de gain, les suites de ses Événements et la Compétence de son atelier.
+ *  ADE3 11 l.19 ;
  *  ADE3 06 l.22-24, l.46 ; ADE3 07 l.13, l.23, l.27, l.29 ; ADE3 09 ; ADE3 14 l.37 ; ADE3 17 l.37 ; ADE3 18 l.27, l.31 */
 const entrepriseSchema = z.strictObject({
   investi: z.record(z.string().min(1), z.int().nonnegative()),
@@ -473,6 +499,7 @@ const entrepriseSchema = z.strictObject({
     z.strictObject({ rangee: z.string().min(1), heroId: z.string().min(1), quand: z.literal('interludeSuivant'), duTireur: z.literal(true).optional() }),
     z.strictObject({ rangee: z.string().min(1), apres: z.string().min(1) }),
   ])).min(1).optional(),
+  competence: refOuSpec('skill').optional(),
 });
 
 /** L'Entreprise `e` porte-t-elle une suite dont la rangée n'est d'aucune table du catalogue, dont la table `apres` n'y est
@@ -483,19 +510,23 @@ const suitesRefusees = (e: z.output<typeof entrepriseSchema>, cat: Catalogue): b
   || (e.sourcesInventees ?? []).some((x) => x.heroId !== undefined && !(x.heroId in e.investi));
 
 /** Les Entreprises de `data` sont-elles refusées : une clé qui ne désigne aucun établissement de la carte de l'état dont la
- *  sorte porte un crédit, ou une Entreprise refusée par sa porte (`entrepriseSchema`) ? ADE3 06 l.24 */
+ *  sorte porte un crédit, une Entreprise refusée par sa porte (`entrepriseSchema`), ou la Compétence d'un atelier qu'aucun
+ *  niveau de sa sorte n'offre (`competencesDeLAtelier`) ? ADE3 06 l.24 ; ADE3 11 l.19 */
 function entreprisesRefusees(data: DonneesDeSave, cat: Catalogue): boolean {
-  const aCredit = new Set((data.worldMap?.places ?? []).flatMap((p) => (p.services ?? [])
-    .filter((sv) => entreeDe('lieuxServices', sv.kind.id, cat)?.niveaux?.some((n) => n.credit))
-    .map((sv) => cleDuNoeud({ lieu: p.id, etablissement: sv.id }))));
+  const aCredit = new Map((data.worldMap?.places ?? []).flatMap((p) => (p.services ?? []).flatMap((sv) => {
+    const niveaux = entreeDe('lieuxServices', sv.kind.id, cat)?.niveaux;
+    return niveaux?.some((n) => n.credit) ? [[cleDuNoeud({ lieu: p.id, etablissement: sv.id }), niveaux] as const] : [];
+  })));
   return Object.entries(data.entreprises ?? {}).some(([cle, e]) => {
     const lue = parserSousCatalogue(entrepriseSchema, e, cat);
-    return !aCredit.has(cle) || !lue.success || suitesRefusees(lue.data, cat);
+    if (!aCredit.has(cle) || !lue.success || suitesRefusees(lue.data, cat)) return true;
+    const { competence } = lue.data;
+    return competence !== undefined && !(aCredit.get(cle) ?? []).some((n) => competencesDeLAtelier(n.apporte?.atelier, cat).some((x) => refCouvre(x, competence)));
   });
 }
 
 /** L'Entreprise de départ d'un combattant (`Combatant.entrepriseDeDepart`) à la frontière de la save. ADE3 06 l.20, l.24 */
-const entrepriseDeDepartSchema = z.strictObject({ sorte: z.string().min(1), apport: z.int().nonnegative(), creancier: z.string().min(1).optional() });
+const entrepriseDeDepartSchema = z.strictObject({ sorte: z.string().min(1), apport: z.int().nonnegative(), creancier: z.string().min(1).optional(), competence: refOuSpec('skill').optional() });
 
 /** Une Entreprise de départ que porte un combattant de `data` est-elle refusée : par sa porte (`entrepriseDeDepartSchema`),
  *  ou parce qu'elle ne se fonde pas sous `cat` (`refusDeLEntrepriseDeDepart`) ? ADE3 06 l.20, l.24 */
@@ -505,7 +536,7 @@ function entreprisesDeDepartRefusees(data: DonneesDeSave, cat: Catalogue): boole
     portes.push(c);
     return c;
   });
-  return portes.some(({ entrepriseDeDepart: e }) => e !== undefined && (!entrepriseDeDepartSchema.safeParse(e).success || refusDeLEntrepriseDeDepart(e, cat) !== null));
+  return portes.some(({ entrepriseDeDepart: e }) => e !== undefined && (!parserSousCatalogue(entrepriseDeDepartSchema, e, cat).success || refusDeLEntrepriseDeDepart(e, cat) !== null));
 }
 
 const bienDInterludeSchema = z.strictObject({
@@ -602,7 +633,7 @@ const detenusSchema = z.array(z.strictObject({
 
 /** Le casier d'un héros (`Combatant.casier`) à la frontière de la save. MyEdO/game#7420 */
 const casierSchema = z.strictObject({
-  gravite: graviteSchema.optional(), flagrant: z.literal(true).optional(), condamnations: z.int().positive().optional(), horsLaLoi: z.array(z.string()).optional(),
+  gravite: graviteSchema.optional(), flagrant: z.literal(true).optional(), contrebande: z.literal(true).optional(), condamnations: z.int().positive().optional(), horsLaLoi: z.array(z.string()).optional(),
   mandats: z.array(z.strictObject({ lieu: z.string(), vivant: z.int().positive(), mort: z.int().positive().optional(), gravite: graviteSchema.optional(), poseur: z.string().optional(), placarde: z.literal(true).optional() })).optional(),
 });
 
@@ -688,7 +719,8 @@ function tourRefuse(data: DonneesDeSave, resolu: (ref: RefDeLieu) => boolean): b
 
 /** Les détenus de `data` (`EtatDeJeu.detenus`) sont-ils refusés : leur forme, un terme et une amende ensemble, une détention
  *  datée à venir, une geôle qui ne désigne aucun nœud de la carte de l'état (`resolu`), une compagnie absente de la save, un
- *  héros placé deux fois, le casier d'un héros placé (`Combatant.casier`) hors de sa forme, un terme à venir sans son effet
+ *  héros placé deux fois, le casier d'un héros placé (`Combatant.casier`) ou les lieux de ses Revenus interdits
+ *  (`Combatant.revenusInterditsAux`) hors de leur forme, un terme à venir sans son effet
  *  programmé (`ScheduledEffect.detenu`), ou l'effet du terme d'un héros qui n'est pas détenu ? MyEdO/game#7420 */
 function detenusRefuses(data: DonneesDeSave, resolu: (ref: RefDeLieu) => boolean): boolean {
   const lus = detenusSchema.safeParse(data.detenus);
@@ -698,7 +730,7 @@ function detenusRefuses(data: DonneesDeSave, resolu: (ref: RefDeLieu) => boolean
   const termes = new Set((data.scheduledEffects ?? []).flatMap((e) => e.detenu ?? []));
   return lus.data.some((d) => d.depuis > data.gameTime || !resolu(d.lieu) || !compagnies.has(d.compagnie) || (d.terme !== undefined && d.terme > data.gameTime && !termes.has(d.heros.id)))
     || new Set(places.map((h) => h.id)).size !== places.length
-    || !places.every((h) => casierSchema.optional().safeParse(h.casier).success)
+    || !places.every((h) => casierSchema.optional().safeParse(h.casier).success && z.array(idDeLieuSchema).optional().safeParse(h.revenusInterditsAux).success)
     || !(data.scheduledEffects ?? []).every((e) => e.detenu === undefined || lus.data.some((d) => d.heros.id === e.detenu && d.terme !== undefined));
 }
 
@@ -719,7 +751,7 @@ function detenusRefuses(data: DonneesDeSave, resolu: (ref: RefDeLieu) => boolean
  *  (MyEdO/game#7017) ou un héros qui n'est ni du groupe ni d'une réserve de la save (`herosPlaces`, MyEdO/game#7019), sa
  *  tenue (`Objective.tenue`) hors de sa forme ou datée à venir (MyEdO/game#7216), une
  *  expédition de compagnie (`Compagnie.pilotage.expedition`) dont le site ne résout pas ou dont le fait de départ manque à
- *  l'archive des faits du tour (MyEdO/game#7014), un objet (`objetsRefuses`), une rumeur commerciale (`rumeursRefusees`), le grief qui a levé une compagnie
+ *  l'archive des faits du tour (MyEdO/game#7014), un objet (`objetsRefuses`), la cargaison d'un porteur (`cargaisonsRefusees`), une rumeur commerciale (`rumeursRefusees`), le grief qui a levé une compagnie
  *  (`Compagnie.pilotage.grief`) hors de sa forme (MyEdO/game#6501) ou dont le foyer ne résout pas (MyEdO/game#7224), la minute depuis laquelle elle ne tient rien
  *  (`Compagnie.pilotage.libreDepuis`) hors de sa forme ou à venir (MyEdO/game#7022), ou une entité qu'une instance de scène réinjecte (`SceneMutation.entitesChangees`) par la porte des entités (`sceneEntitySchema`) ? */
 function scenesRefusees(data: DonneesDeSave, cat: Catalogue): boolean {
@@ -740,7 +772,7 @@ function scenesRefusees(data: DonneesDeSave, cat: Catalogue): boolean {
     ...Object.values(data.tenants ?? {}).flatMap((tenant) => (tenant && 'faction' in tenant ? [tenant.faction.id] : [])),
     ...Object.entries(data.attitudes ?? {}).flatMap(([de, envers]) => [de, ...Object.keys(envers ?? {})]),
   ];
-  if (!factions.every((id) => entreeDe('factions', id, cat)) || tourRefuse(data, resolu) || etatsDEtapeRefuses(data) || etatsParLieuRefuses(data, cat) || sitesRefuses(data, cat) || objetsRefuses(data, cat) || rumeursRefusees(data, cat)
+  if (!factions.every((id) => entreeDe('factions', id, cat)) || tourRefuse(data, resolu) || etatsDEtapeRefuses(data) || etatsParLieuRefuses(data, cat) || sitesRefuses(data, cat) || objetsRefuses(data, cat) || cargaisonsRefusees(data, cat) || rumeursRefusees(data, cat)
     || evenementsDInterludeRefuses(data, cat) || entreprisesRefusees(data, cat)
     || entreprisesDeDepartRefusees(data, cat)) return true;
   if (!services.every((sv) => parserSousCatalogue(tenueDuNoeudSchema, sv, cat).success)

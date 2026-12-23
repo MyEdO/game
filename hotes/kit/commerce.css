@@ -20,6 +20,8 @@
 #scene-du-commerce .hote>.fond{padding:10px 14px 12px 12px}
 #scene-du-commerce .hote:is(.enseigne,.charge)>.fond{padding:8px 14px 9px 10px}
 #scene-du-commerce .hote.enseigne>.fond{padding-bottom:1px}
+#scene-du-commerce .nom-propre:has(>.etiquette){display:flex;flex-wrap:wrap;align-items:center;column-gap:9px;white-space:normal}
+#scene-du-commerce .nom-propre>.etiquette{margin-left:0}
 #scene-du-commerce .hote.choisie{box-shadow:0 14px 34px rgba(0,0,0,.6),0 0 0 1px #0c0705,0 0 0 2px rgba(226,192,106,.75),0 0 22px rgba(255,214,140,.38)}
 #scene-du-commerce [role=button]{cursor:pointer}
 #scene-du-commerce .enseigne[role=button]:is(:hover,:focus-visible){box-shadow:0 0 0 1px #0c0705,0 0 0 2px rgba(226,192,106,.75)}
@@ -81,6 +83,12 @@
 #main>.fond{display:flex;align-items:center;gap:12px;padding:8px 14px}
 #main .nom-propre{white-space:nowrap}
 #main .rubrique{display:block;font-size:12px;line-height:15px;color:var(--creme-2)}
+
+/* une offre marquée grandit d'une ligne quand son nom ne laisse pas la place de sa marque */
+@media (min-width:900px){
+  #scene-du-commerce .hote:has(.nom-propre>.etiquette){display:grid;height:auto;min-height:204px}
+  #scene-du-commerce .hote.enseigne:has(.nom-propre>.etiquette){min-height:76px}
+}
 
 /* sur une colonne, la scène puis la page s'empilent, chacune à sa hauteur */
 @media (max-width:899px){

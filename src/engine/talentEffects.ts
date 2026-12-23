@@ -40,10 +40,9 @@ import { memeSpecialisation } from '../data/schemas/grammaire/ref';
 import { effetsAgissants } from './suspension';
 
 export {
-  baseWithTalents,
   effectiveTalents,
   talentPassiveMods,
-  traitGrantedTalents,
+  talentsOctroyes,
   traitsConferes,
 } from './talentsPossedes';
 

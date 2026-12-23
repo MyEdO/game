@@ -5,7 +5,7 @@
  * MDG 15 l.335, l.362, l.385 ; LDB 59 l.43.
  */
 import type { IdDeLieu } from '../lib/idDeLieu';
-import { MARCHANDAGE, variationDuNegoce, type SensDuPrix } from '../engine/bargain';
+import { MARCHANDAGE, variationDuNegoce, type SensDuPrix, type TermesDuNegoce } from '../engine/bargain';
 import { hasBargainBonus } from '../engine/combatFeatures/dispatch';
 import type { StakeRef } from '../data';
 import { entreeDeFait, faitDePrix, type Applique } from '../engine/faits';
@@ -96,16 +96,17 @@ export interface IssueDuNegoce {
 export const VAINQUEUR_DU_GROUPE: Readonly<Record<VainqueurOppose, VainqueurOppose>> = { attaquant: 'defenseur', defenseur: 'attaquant', egalite: 'egalite' };
 
 /** L'issue du Marchandage de l'étape jetée `step`, le groupe défendant contre le jet figé de son `meta.opposed` ;
- *  `marchandNegociateur` : le marchand porte le Talent Négociateur. LDB 12 l.160 ; MSRC 13 l.127, l.158 */
+ *  `marchandNegociateur` : le marchand porte le Talent Négociateur ; `termes` : ceux du négoce (`variationDuNegoce`). LDB 12 l.160 ; MSRC 13 l.127, l.158 */
 export function issueDuNegoce(
   s: Jeu, step: CascadeStep, sens: SensDuPrix, marchandNegociateur: boolean, cat: Catalogue = catalogueDuProcessus(),
+  termes?: TermesDuNegoce,
 ): IssueDuNegoce {
   const jet = garanti(estJete(step.result) ? step.result : undefined, step.id, 'jet du Marchandage');
   const opp = garanti(oppositionDeLEtape(step, jet), step.id, 'opposition figée du Marchandage');
   const acteur = garanti(step.actorId ? porteurParId(s, step.actorId) : undefined, step.actorId, 'marchandeur du groupe');
   const pct = variationDuNegoce({ winner: VAINQUEUR_DU_GROUPE[opp.winner], netSL: opp.netSL }, sens, {
     joueur: hasBargainBonus(acteur, cat), marchand: marchandNegociateur,
-  });
+  }, termes);
   return { pct, negociateur: acteur };
 }
 
@@ -151,11 +152,11 @@ const optionMarchander = () => ({ key: 'marchander', label: t('cargo.marchander'
 
 /** L'étape de conclusion d'une vente de cargaison, du genre `kind` : « Conclure » au prix de `decision`, lot présent,
  *  ou « Refuser le marché » ; avec l'`opposition` figée du Marchandage pas encore joué, « Marchander » aussi, son
- *  défaut. Son `meta` porte la `transaction`, l'issue figée (`issueFigee`), que la conclusion rejoue sans rouvrir
+ *  défaut, et, `charme`, « Charmer, puis marchander » (Salzenmund 71 l.59). Son `meta` porte la `transaction`, l'issue figée (`issueFigee`), que la conclusion rejoue sans rouvrir
  *  l'opposition, et l'`opposition`. Son porteur : le marchandeur, à défaut le meneur. MSRC 13 l.158 ; MDG 15 l.385 */
 export function etapeDeConclusion(
   s: Jeu, kind: GenreDEtape, transaction: CascadeStepMeta, issue: IssueDuNegoce, decision: DecisionDuNegoce<{ prix: Money }>,
-  opposition?: CascadeStepMeta,
+  opposition?: CascadeStepMeta, charme = false,
 ): BuiltCascadeStep {
   const porteur = issue.negociateur ?? garanti(meneurDuMonde(s), kind, 'meneur qui conclut la vente');
   const vente = garanti(decision.refus && !decision.applique.length ? undefined : decision, kind, 'lot de la vente à conclure');
@@ -173,7 +174,7 @@ export function etapeDeConclusion(
     actorId: porteur.id,
     outcome: recapDe(vente.applique),
     ...(opposition
-      ? { id: `${kind}:${marchander.key}`, options: [conclure, marchander, renoncer], defaultChoice: marchander.key, meta: { ...meta, ...opposition } }
+      ? { id: `${kind}:${marchander.key}`, options: [conclure, marchander, ...(charme ? [{ key: 'charmer', label: t('cargo.charmer') }] : []), renoncer], defaultChoice: marchander.key, meta: { ...meta, ...opposition } }
       : { id: kind, options: [conclure, renoncer], defaultChoice: conclure.key, meta }),
   }), kind, 'étape de conclusion');
 }
@@ -213,12 +214,14 @@ export function etapeDeLaMoitie(s: Jeu, kind: GenreDEtape, lotId: string, enc: n
 export const issueFigee = (step: CascadeStep): IssueConclue => ({ pct: Number(step.meta?.pct ?? 0), ...(step.meta?.sansMarchandeur === true ? { sansMarchandeur: true } : {}) });
 
 /** L'application de l'étape de choix de négoce validée `step` : « Marchander » insère l'étape de `marchandage` sur son
- *  `meta` ; l'option `cle` (« Conclure », « Acheter ») applique `appliquer` ; toute autre
+ *  `meta`, « Charmer » celle du Test de Charme qui le précède ; l'option `cle` (« Conclure », « Acheter ») applique `appliquer` ; toute autre
  *  option, rien. MSRC 13 l.127, l.158 ; MDG 15 l.335, l.385 */
 export function appliqueDuChoixDeNegoce(
   step: CascadeStep, cle: 'conclure' | 'acheter', appliquer: () => Applique, marchandage: (meta: CascadeStepMeta) => BuiltCascadeStep,
+  charme?: (meta: CascadeStepMeta) => BuiltCascadeStep,
 ): { applique: Applique; insert?: BuiltCascadeStep[] } {
   const rien: Applique = [];
+  if (step.chosen === 'charmer' && charme) return { applique: rien, insert: [charme(step.meta ?? {})] };
   if (step.chosen !== 'marchander') return { applique: step.chosen === cle ? appliquer() : rien };
   return { applique: rien, insert: [marchandage(step.meta ?? {})] };
 }

@@ -38,10 +38,9 @@ import type { PorteurDuFlow, Suite } from './pendings';
 import { EMPTY_FLOW, reecrireFlow, refusDAcces, walkFlow, type FlowTest } from '../engine/flowCore';
 import { peutTenter, refusNePeutTenter, refusPersonneNePeutTenter } from '../engine/skills';
 import { removeEntity } from './combatPlacement';
-import { aPorteeDe, cheminsDuGroupe, exploreMovePlan, exploreSeatPlan, type ExploreMovePlan } from './monde/exploreNav';
+import { aPorteeDe, cheminsDuGroupe, corpsSolideEn, exploreMovePlan, exploreSeatPlan, type ExploreMovePlan } from './monde/exploreNav';
 import { ficheExigeeDuPnjDeScene, nomDEntite } from './monde/sceneNpc';
 import { nomDe } from '../engine/nom';
-import { entityBlockedAt } from './monde/sceneRules';
 import { presetDuNarratif } from './monde/resolveursDuNarratif';
 import { enEmbuscade, entiteConnue } from './visionDuGroupe';
 import { TIME_COST } from '../engine/timeCost';
@@ -139,7 +138,7 @@ function refusDeJouerAction(s: JeuDExploration, entityId: string, actionId: stri
     if (refus) return refus;
   }
   if (!ent || !offre) return { motif: 'offreAbsente', action: nomDeLOffreVisee(ent?.usable?.actions ?? [], actionId) };
-  if (offre.origine !== 'assise' && !aPorteeDe(s.partyPos, ent)) return { motif: 'actionHorsDePortee', action: dataLabel(offre.label) };
+  if (offre.origine !== 'assise' && !aPorteeDe(s.scene, s.partyPos, ent)) return { motif: 'actionHorsDePortee', action: dataLabel(offre.label) };
   const action = offre.origine === 'authoree' ? ent.usable?.actions?.find((a) => a.id === actionId) : undefined;
   return action ? refusDeLOffre(s, action, flowRestant(ent.id, action, s.flags)) : null;
 }
@@ -248,7 +247,7 @@ export function conclureLaPrise(get: Get, set: Set, prise: PriseDOffre, pct: num
   if (offre.prendLeTour) get().ordonner(compagnie ?? get().compagnieDuGroupe, OCCUPER_LE_TOUR);
   const minutes = minutesDeLOffre(get(), offre, compagnie);
   const porteur = preneur ?? (acteur ? { heroId: acteur.id } : undefined);
-  const signal = runFlow(get, set, flow, nom ?? libelle, undefined, porteur);
+  const signal = runFlow(get, set, flow, nom ?? libelle, porteur);
   // CLÔTURES (#1508) : l'horloge (« tout est horodaté ») puis celles du porteur. L'horloge tire les effets PROGRAMMÉS et
   // les ticks — jouée devant un dé de chute, elle les tirerait sur des Blessures qui n'ont pas encaissé.
   cloturer(get, set, signal, [{ verbe: 'avancerHorloge', minutes }, ...clotures]);
@@ -272,7 +271,7 @@ function decouverteDesOffres(s: JeuDExploration) {
   const { scene } = s;
   if (!scene || s.dialogue) return [];
   return scene.entities.flatMap((ent) => {
-    if (enEmbuscade(ent) || !aPorteeDe(s.partyPos, ent)) return [];
+    if (enEmbuscade(ent) || !aPorteeDe(s.scene, s.partyPos, ent)) return [];
     const offres = offresDe(s, scene, ent);
     if (!offres.length) return [];
     const connu = entiteConnue(s, ent);
@@ -351,16 +350,16 @@ export function intentionDuClicDExploration(s: JeuDExploration, tuile: Pt, entit
     // Les offres OUVERTES à l'assise (`porteDOffre`) : UNE se joue, et le verbe dit son refus ; N se servent à la pastille.
     const offres = offresDe(s, sc, ent).filter((o) => porteDOffre(sc, ent, o.origine, cat).ok);
     const seule = offres.length === 1 ? offres[0] : null;
-    if (aPorteeDe(s.partyPos, ent)) return seule ? { kind: 'jouer', id: ent.id, actionId: seule.id } : null;
+    if (aPorteeDe(s.scene, s.partyPos, ent)) return seule ? { kind: 'jouer', id: ent.id, actionId: seule.id } : null;
     return plan ? { kind: 'rejoindre', plan, pending: { id: ent.id, ...(seule ? { actionId: seule.id } : null), at: plan.dest } } : null;
   }
   if (ent?.kind === 'personnage') {
-    if (aPorteeDe(s.partyPos, ent)) return { kind: 'refus', raison: { motif: 'figurantMuet', qui: nomDe(ficheExigeeDuPnjDeScene(s, ent)) } };
+    if (aPorteeDe(s.scene, s.partyPos, ent)) return { kind: 'refus', raison: { motif: 'figurantMuet', qui: nomDe(ficheExigeeDuPnjDeScene(s, ent)) } };
     return marcherOu(sansChemin);
   }
-  // DÉCOR qui OCCUPE sa case (`entityBlockedAt`, la règle d'`isWalkable`) : on s'en approche, sinon on le dit. Un décor
+  // DÉCOR qui OCCUPE sa case (`corpsSolideEn`) : on s'en approche, sinon on le dit. Un décor
   // PASSABLE se clique comme le sol.
-  if (ent?.kind === 'prop' && entityBlockedAt(sc, ent.pos.x, ent.pos.y, ent.z ?? 0, cat)) {
+  if (ent?.kind === 'prop' && corpsSolideEn(sc, { ...ent.pos, z: ent.z }, cat)) {
     return marcherOu({ kind: 'refus', raison: { motif: 'propInerte', objet: nomAuJoueur(nomDEntite(ent, presetDe, cat)) } });
   }
   return marcherOu(sansChemin);
@@ -474,7 +473,7 @@ export function creerActionsDInteraction(get: Get, set: Set) {
       // (#1687, `placesJouables`) — le clic y reste inerte au lieu de servir une raison de refus.
       const places = placesDe(scene, entityId, catalogue);
       if (seLeverDe(get, set, entityId)) return;
-      const horsPortee = !aPorteeDe(partyPos, ent);
+      const horsPortee = !aPorteeDe(scene, partyPos, ent);
       // Trop loin ou autre étage : la portée se lit à la SOURCE UNIQUE (`exploreNav.aPorteeDe`, qui
       // compte l'étage). Ici, aucune des affordances de proximité ne s'ouvre ; le déplacement-puis-fouille
       // est armé par l'UI (poserLInteraction).

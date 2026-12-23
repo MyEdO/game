@@ -10,7 +10,7 @@ import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { applyCast, overcastTargetCandidates } from './combatFlow';
 import { herosDeScenario, groupeDeScenario } from '../scenes/test-scenarios/_heros';
-import { findSpellById } from '../data';
+import { findSpellById, type SpellData } from '../data';
 import { applyOps } from '../engine/ops';
 import { endOfRound, hasCondition, poserLEtat } from '../engine/conditions';
 import { makeRNG } from '../engine/dice';
@@ -19,6 +19,7 @@ import type { CastResult } from '../engine/magic';
 import { desDuTest } from '../engine/dice.testkit';
 import { blessuresDeBase, blessuresSurLeProfil } from '../engine/combattantDeTest.testkit';
 import { drFixe } from '../engine/tests.testkit';
+import { sortDeTest } from './sortDeTest.testkit';
 import { faitsDe } from '../engine/faits';
 import { campOf } from '../engine/relations';
 
@@ -112,14 +113,14 @@ describe('overcastTargetCandidates — cibles supplémentaires proposables (moda
     const downed = { ...stub('e3', 'ennemi', 3, 0), conditions: [{ id: 'inconscient', value: 1 }] }; // Mort Subite au dépassement : LDB 18 l.46
     const dead = { ...stub('e4', 'ennemi', 4), dead: true };
     const pool = [caster, stub('e1', 'ennemi', 1), stub('e2', 'ennemi', 2), downed, dead];
-    const ids = overcastTargetCandidates(null, pool, caster, 'e1', findSpellById('carreau')!, 'arcane', 0).map((c) => c.id);
+    const ids = overcastTargetCandidates(null, pool, caster, 'e1', findSpellById('carreau')!, 0).map((c) => c.id);
     expect(ids).toEqual(['e2']);
   });
 
   it('Projectile : les cibles supplémentaires doivent être À PORTÉE du Sort', () => {
     const caster = stub('w', 'heros', 0); // Carreau : Portée FM mètres → FM 30 = 15 cases
     const far = stub('e3', 'ennemi', 90);
-    const ids = overcastTargetCandidates(null, [caster, stub('e1', 'ennemi', 1), stub('e2', 'ennemi', 2), far], caster, 'e1', findSpellById('carreau')!, 'arcane', 0).map((c) => c.id);
+    const ids = overcastTargetCandidates(null, [caster, stub('e1', 'ennemi', 1), stub('e2', 'ennemi', 2), far], caster, 'e1', findSpellById('carreau')!, 0).map((c) => c.id);
     expect(ids).toEqual(['e2']);
   });
 
@@ -128,7 +129,7 @@ describe('overcastTargetCandidates — cibles supplémentaires proposables (moda
     const ko = stub('h2', 'heros', 1, 0);
     poserLEtat(ko, 'inconscient', 1, catalogueDuProcessus(), { auteur: null });
     const dead = { ...stub('h3', 'heros', 2), dead: true };
-    const ids = overcastTargetCandidates(null, [caster, stub('h1', 'heros', 3), ko, dead], caster, 'h1', findSpellById('benediction-de-guerison')!, 'blessing', 0).map((c) => c.id);
+    const ids = overcastTargetCandidates(null, [caster, stub('h1', 'heros', 3), ko, dead], caster, 'h1', findSpellById('benediction-de-guerison')!, 0).map((c) => c.id);
     expect(ids).toEqual(['w', 'h2']);
   });
 });
@@ -183,5 +184,18 @@ describe('Surincantation (LDB 47 l.28-31)', () => {
     expect(a.activeEffects?.[0]).toMatchObject({ characteristic: 'capacite-de-combat', bonus: 10, duration: { scale: 'rounds', left: 12 } }); // cible étendue
     expect(banc.getState().journal.flatMap((e) => (e.sorte === 'fait' && e.fait.genre === 'effet' && 'duree' in e.fait ? [[e.fait.cible, e.fait.duree]] : [])))
       .toEqual([[priest.id, { rounds: 12 }], [ally.id, { rounds: 12 }]]); // la durée surincantée se dit au fait de chaque cible
+  });
+
+  it.each([
+    ['Rounds imprimés', { kind: 'rounds', value: 2 }, 10 + 2 * 2],
+    ['minutes imprimées', { kind: 'clock', value: 3, unit: 'minutes' }, 10 + 2 * 3],
+  ] as const)('durée changée par une option : chaque pas ajoute la durée imprimée (LDB 47 l.15), %s', (_nom, duration, rounds) => {
+    const { priest } = pair();
+    const wiz = herosDeScenario(idsDeTest, 'sorcier');
+    banc.setState({ party: [wiz, priest] as Combatant[] });
+    const effects = { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'charMod', characteristic: 'force', mod: 10 }] } } as SpellData['effects'];
+    const sort = { ...sortDeTest('duree-changee', { effects }), duration: { kind: 'rounds', value: 10 }, initiales: { range: null, target: null, duration } } as Parameters<typeof applyCast>[4];
+    applyCast(banc.getState, banc.setState, wiz, [priest], sort, okRes(4), false, undefined, { durationMult: 3 });
+    expect(banc.getState().party.find((h) => h.id === priest.id)!.activeEffects?.[0]).toMatchObject({ duration: { scale: 'rounds', left: rounds } });
   });
 });

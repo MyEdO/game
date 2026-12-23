@@ -29,6 +29,7 @@ import type {
   RaisonDuRefus,
 } from '../engine/journal';
 import type { IssueDOppose } from '../engine/elan';
+import type { VerdictDePoursuite } from '../engine/pursuit';
 import type { PorteurDeFiche } from '../engine/statblock';
 import type { ConjureForm } from '../engine/conjuredWeapons';
 import type { Pt } from './monde/path';
@@ -44,10 +45,13 @@ import type { AttackComposition, AttackResult, DefenseMode, JetDePiece, LignesDe
 import type { AttackKind, ManoeuvreComposee } from '../engine/creatureAttacks';
 import type { CauseCoupCritique, CriticalResolved, OrigineCritique } from '../engine/critical';
 import type { Maladresse } from '../engine/oups';
+import type { IssueDeTest } from '../engine/issueDeTest';
 import type { SeuilDeSauvegarde } from '../engine/traits/dispatch';
 import type { StakeRef, SpellData } from '../data';
-import type { OvercastAxis } from '../engine/overcast';
-import type { CastResult, CritChoice, MissileResult, IncantationDuProjectile } from '../engine/magic';
+import type { AuxValeursInitiales, OvercastAxis } from '../engine/overcast';
+import type { CleDOption } from '../engine/optionsDuLancement';
+import type { CastResult, CritChoice, MissileResult, IncantationDuProjectile, SpellLike } from '../engine/magic';
+import type { LectureDeSort } from '../engine/lecture';
 import type { HealMode, TestDeSoin } from '../engine/healing';
 import type { TypeAcquis } from '../engine/psychology';
 import type { CiblePsy } from '../engine/psych/ciblage';
@@ -178,9 +182,18 @@ export type DialogueTransition = EtatDialogue | 'close';
 /** Le héros qui porte un Flow (`runFlow`) ; la rangée de table qui l'a tiré (`source`, id stable), sous laquelle les ops du
  *  monde de ses branches s'écrivent (`jouerLesOpsDuMonde`) ; l'Activité d'interlude qu'il pratique (`activite`), que ses
  *  Tests jettent (`modulerLeJet`) ; l'Activité dont son Test est celui et son gibier (`activiteDuTest`) ; `pourSaCompagnie` : le Flow est celui de toute la compagnie du héros, qui en est le
- *  référent : ses Conditions se jugent sur elle, ses Tests se proposent à chacun de ses membres. LDB 22 l.5 ; LDB 23 l.197 ;
- *  CRB 024 l.50-54 ; CRB 046 l.5 ; CRB 047 l.5 ; Lustria 83 l.108 */
-export interface PorteurDuFlow { heroId: string; source?: string; activite?: IdDActivite; activiteDuTest?: ActiviteDuTest; pourSaCompagnie?: true }
+ *  référent : ses Conditions se jugent sur elle, ses Tests se proposent à chacun de ses membres ; `objet` : l'objet
+ *  en jeu, parmi ceux du héros, que lisent ses ops. LDB 22 l.5 ; LDB 23 l.197 ; CRB 024 l.50-54 ;
+ *  CRB 046 l.5 ; CRB 047 l.5 ; Lustria 83 l.108 ; ADE II 04 l.104-115 */
+export interface PorteurDuFlow { heroId: string; source?: string; activite?: IdDActivite; activiteDuTest?: ActiviteDuTest; pourSaCompagnie?: true; objet?: ObjetEnJeu }
+
+/** L'objet en jeu d'un Flow, par son uid, et les termes de la commande qui l'a fait naître (op `commanderUnOuvrage`), s'il
+ *  en vient. ADE II 04 l.104-115 */
+export interface ObjetEnJeu { uid: string; commande?: CommandeDOuvrage }
+
+/** Les termes d'un artefact commandé : ses semaines de travail, et les artisans qui en jettent le produit fini.
+ *  ADE II 04 l.58, l.83 */
+export interface CommandeDOuvrage extends Pick<Extract<GameOp, { op: 'commanderUnOuvrage' }>, 'artisans'> { semaines: number }
 
 /** La ligne d'un candidat à un cran de Soutien (`cranDuSoutien`) : sa valeur soutenue, sa ligne montée, et le Soutien
  *  qui l'a montée. #6561 */
@@ -272,8 +285,6 @@ export interface PendingTest extends CibleMesuree {
   /** Lignes de DR de l'outil `itemUid` entrées dans `sl` (`lignesDuTestRateALObjet`), absentes si elles ne valent rien :
    *  la Chance repart du DR d'avant elles. LDB 60 l.22, l.58 */
   modsDR?: LigneDeDR[];
-  /** Jet double du dé écrit (Maladresse si en plus c'est un échec) — pour casser un outil Bâclé hors combat. */
-  isDouble?: boolean;
   /** SOUTIEN (LDB 12 l.187-200) du candidat COURANT, déjà FONDU dans `skillValue`/`target` — porté
    *  pour l'AFFICHAGE (ligne de mod nommée, `engine/skills.supportSplit`), comme `PendingActivity.support`.
    *  Change avec les participants retenus (réglage `test.participants`). */
@@ -284,6 +295,9 @@ export interface PendingTest extends CibleMesuree {
   /** Rempli après « Lancer » ; null tant que le jet n'a pas eu lieu (Chance possible ensuite). */
   roll: number | null;
   success: Verdict;
+  /** Le jet est réussi et seul le DR exigé (`requireSL`) fait échouer le Test : ce n'est pas une Maladresse. Écrit à chaque
+   *  issue. LDB 12 l.92-94, l.127 */
+  sousLeDR?: true;
   sl: DR;
   /** Dé FIXÉ par le joueur (option « Dés fixés », `PendingBase.fixed`) — jamais posé sur ce flux :
    *  sans cible dérivable, la saisie y est refusée (garde `fixed-die-inventaire.hors-store.test.ts`). */
@@ -507,7 +521,7 @@ export interface ShipManeuverParticipant extends RollParticipant {
 /** Contributeur ARTILLEUR d'un Tir de batterie (MDG 14) — MÊME forme qu'un rôle de manœuvre (un rôle,
  *  son DR) : alias du contributeur de Test d'équipage (une seule structure pour les 3 flux jumeaux). */
 export type ShipBatteryParticipant = ShipManeuverParticipant;
-/** TIR DE BATTERIE en Test d'équipage (MDG 14 l.128) : les Artilleurs lancent, DR sommés (essentiel ×2) + Moral →
+/** TIR DE BATTERIE en Test d'équipage (MDG 14 l.128) : les Artilleurs lancent, DR sommés (essentiel ×2) + DR plats du navire →
  *  un **DR PARTAGÉ** qui remplace le jet de touche de chaque pièce du bord `side` qui porte sur `targetId`. */
 export interface PendingShipBattery extends MultiPending<ShipBatteryParticipant> {
   shipId: string;
@@ -515,7 +529,6 @@ export interface PendingShipBattery extends MultiPending<ShipBatteryParticipant>
   /** Bord qui porte (dérivé de la cible via `targetArc`) — détermine les pièces qui tirent. */
   side: FireArc;
   essentialRoleId?: string;
-  moraleScore: number;
   /** Manque de bras global (MDG 14 l.55) : −2 DR/tranche de 10 % manquant + plafond Succès Minime. */
   undercrew?: { dr: number; capSuccesMinime: boolean };
   /** DR plats du Test d’équipage, dont les lignes nommées `modsDR`. */
@@ -523,7 +536,7 @@ export interface PendingShipBattery extends MultiPending<ShipBatteryParticipant>
   modsDR?: LigneDeDR[];
 }
 /** Manœuvre navale en TEST D'ÉQUIPAGE (MDG 13-14) : chaque rôle tenu lance son Test, les DR sont sommés (rôle
- *  essentiel ×2) + la bande de Moral ; le total tient lieu de DR de Navigation. La direction (`turnSteps`, choisie
+ *  essentiel ×2) + les DR plats du navire ; le total tient lieu de DR de Navigation. La direction (`turnSteps`, choisie
  *  au pré-jet OptionChooser) s'applique à la confirmation (`jetValider('manoeuvreDuNavire')`). */
 export interface PendingShipManeuver extends MultiPending<ShipManeuverParticipant> {
   shipId: string;
@@ -532,11 +545,9 @@ export interface PendingShipManeuver extends MultiPending<ShipManeuverParticipan
   turnSteps: number;
   /** id du rôle essentiel (DR ×2) — lu du type de Test 'manoeuvre'. */
   essentialRoleId?: string;
-  /** Moral du navire → bande ±DR au total (MDG 14). */
-  moraleScore: number;
   /** Manque de bras global (MDG 14 l.55) : −2 DR/tranche de 10 % manquant + plafond Succès Minime. */
   undercrew?: { dr: number; capSuccesMinime: boolean };
-  /** Sabotage (MDG 14 l.45-47) : −1..−5 DR plats au total du Test d'équipage (`shipSaboteurDR`). */
+  /** DR plats du navire au total du Test d'équipage (`drPlatsDEquipage`). */
   extraDR?: number;
 }
 /** CHANSON DE MARIN en attente (Talent, MDG 09 l.32-40) : le chanteur choisit sa chanson CONNUE (pré-jet,
@@ -621,7 +632,7 @@ export interface DeviationCtx {
   weaponObj?: Weapon;
   /** La garde de la sévérité tirée deux fois (`combatFlow.gardeDuCritique`) : au choix du porteur, ou imposée au plus
    *  bas ; absente, un seul jet. LDB 41 l.170 ; AA 13 l.57 ; CRB 086 l.304 */
-  critTwice?: 'auChoix' | 'auPlusBas';
+  critTwice?: 'auChoix' | 'auPlusBas' | 'inversible';
   /** Ce que la règle qui impose la Blessure ajoute au jet du Tableau des Critiques. AA 12 l.57 */
   severite?: number;
   /** Le coup qui porte le Critique, pour le marin d'un Critique de coque à l'Équipage (MDG 13 l.584). */
@@ -769,6 +780,14 @@ export interface RebondDeChaine {
   res: CastResult & Partial<MissileResult>;
 }
 
+/** Un Sort tel qu'un lancer le joue : son entrée, ce qu'elle imprime quand une option la change, la lecture du parchemin
+ *  qui le porte, et l'écrit (`inscription`, son uid) où il s'inscrit au lieu d'être lancé. LDB 47 l.17 ; VDM 12 l.79 */
+export type SortJoue = SpellData & Pick<SpellLike, 'lecture'> & AuxValeursInitiales & { inscription?: string };
+
+/** L'objet porté d'un lancer : où le Sort est lu, grimoire d'un Sort non mémorisé (LDB 47 l.21) ou parchemin
+ *  (ADE II 04 l.420), ou l'écrit à achever où il s'inscrit (`inscription`), de mémoire ou au grimoire (VDM 12 l.75-79). */
+export type SupportDuSort = { uid: string; grimoire: boolean; inscription?: true } | LectureDeSort;
+
 /**
  * LA TOUCHE d'un Projectile magique, en DONNÉE (#1508) — tout ce que l'application d'une touche de sort
  * lit APRÈS la sauvegarde. Calquée sur `PendingCritSeverity` ci-dessus : le sort y voyage entier (comme
@@ -782,7 +801,7 @@ export interface ToucheDeProjectile {
   /** D'où part la touche à l'écran : le lanceur, ou la cible précédente d'un rebond (LDB 47 l.340). */
   de: string;
   targetId: string;
-  spell: SpellData;
+  spell: SortJoue;
   mres: CastResult & Partial<MissileResult>;
   /** Modificateur de DR du TALENT de la zone du lancement. Une cible touchée HORS de cette zone
    *  (rebond d'« Attaques en chaîne ») est SA propre zone : elle porte alors son propre Talent. */
@@ -808,6 +827,8 @@ export interface ToucheDeProjectile {
   sauvegarde?: AttackResult['sauvegarde'];
   /** Le Destin de la cible déjà décidé à sa fenêtre, jumeau d'`AttackResult.destin`. CRB 025 l.25 ; CRB 070 l.31 */
   destin?: AttackResult['destin'];
+  /** Les Blessures que l'objet porté a retranchées de la touche, jumelles d'`AttackResult.absorption`. ADE II 04 l.481 */
+  absorption?: AttackResult['absorption'];
   /** IDENTITÉ du Sort source pour la dissipation (LDB 46 l.158-160), composée à l'ouverture du
    *  lancement (`applyCast`) : donnée pure, elle voyage telle quelle plutôt que d'être recomposée à la
    *  reprise — une 2ᵉ composition serait une 2ᵉ vérité. */
@@ -897,6 +918,9 @@ export interface SuiteDeCoup {
   reaction?: ReactionDeBouclier;
   /** Riposte du défenseur (LDB 10 l.1037) : `false` = refusée à sa fenêtre ; absente = déclarée. */
   riposte?: boolean;
+  /** Le nombre de projectiles d'une volée qui restent à résoudre après ce coup ; un projectile de la volée le porte à 0.
+   *  ADE II 04 l.287 */
+  volee?: { restantes: number };
 }
 
 /**
@@ -939,7 +963,7 @@ export type SauvegardeSuite =
 export interface SortSurLaCible {
   casterId: string;
   targetId: string;
-  spell: SpellData;
+  spell: SortJoue;
   /** Le d100 de l'Incantation, lu par le Coup Critique d'une Incantation critique. LDB 46 l.30 */
   roll: number;
   /** DR du Sort tel que le subit la cible (`drDuSortContre`). */
@@ -955,6 +979,8 @@ export interface SortSurLaCible {
   sourceSpell?: OpsCtx['sourceSpell'];
   /** Blessure Critique choisie par le lanceur. LDB 46 l.30 */
   critWound: boolean;
+  /** Le dé qui fait échouer le Sort sur la cible, déjà tombé, jumeau d'`AttackResult.sauvegarde`. ADE II 04 l.479 */
+  sauvegarde?: AttackResult['sauvegarde'];
   /** Le Destin de la cible déjà décidé à sa fenêtre, jumeau d'`AttackResult.destin`. CRB 025 l.25 */
   destin?: AttackResult['destin'];
 }
@@ -978,10 +1004,17 @@ export interface PendingWardSave {
   suite: SauvegardeSuite;
 }
 
+/** CHARGE d'une étape d'ABSORPTION : l'objet `objet` (uid) du porteur retranche le dé des Blessures du coup, et la suite du
+ *  coup, suspendue avant toute mutation de la cible. ADE II 04 l.481 */
+export interface PendingAbsorption {
+  objet: string;
+  suite: SauvegardeSuite;
+}
+
 /** L'APRÈS-COUP d'un coup appliqué (#1508 T3b-4) — UNE liste ordonnée de temps, jouée par
  *  `combatFlow.jouerLApresCoup` depuis le temps porté par la queue (`QueueDuCoup.depuis`). L'ordre est
  *  un choix `maison` (le livre est muet sur l'ordre) : `LDB 14 l.9`, `l.19` ; CRB 036 l.214. */
-export const APRES_COUP = ['oupsAttaquant', 'oupsDefenseur', 'reaction', 'suite', 'secondeArme'] as const;
+export const APRES_COUP = ['oupsAttaquant', 'oupsDefenseur', 'reaction', 'volee', 'suite', 'secondeArme'] as const;
 export type TempsDApresCoup = typeof APRES_COUP[number];
 
 /** LA QUEUE d'un coup appliqué (#1508 T3b-4) : ce qu'il faut pour rejouer son après-coup, et le TEMPS
@@ -1013,7 +1046,7 @@ export type RepriseDeCasse =
      *  Maladresse ne vient pas d'un coup en cours (fenêtre de Maladresse du héros). */
     coup?: QueueDuCoup;
   }
-  | { mode: 'piegeALame'; defenderId: string; bt: BladeTrapFreeze; defenderSL: number };
+  | { mode: 'piegeALame'; defenderId: string; bt: BladeTrapFreeze; net: number };
 
 /** CHARGE d'une étape de la GRAPPE de dés d'une CASSE D'ARME (#1508 T3b-4) — Sauvegarde Solide
  *  (`LDB 60 l.30`), table de la Maladresse (LDB 14 l.21-30 ; CRB 036 l.102) et table des Incidents par Salve (`AA 10 l.270-277`) : les dés DÉJÀ TOMBÉS de la
@@ -1050,22 +1083,25 @@ export interface PendingMutationStep {
  *  (#942 L6, LDB 46 / LDB 40) : la sévérité DÉCIDE la table (`miscastTableId`). AUCUN compteur n'y est
  *  recopié — le +10 par Point de Péché est déclaré en modificateur VIVANT sur la table
  *  (`CascadeTableDecl.modPerActor`, lu à l'instant du jet) et l'expiation de l.53 décrémente la valeur
- *  VIVANTE au dénouement. `rerollHigh` marque les étapes NÉES d'une relance bornée (« Multiplication
- *  d'infortune : […] en relançant tous les résultats entre 91-00 », LDB 46 l.54) : chez elles, un
- *  91-00 se relance sur la même table. */
+ *  VIVANTE au dénouement. */
 export interface PendingMiscastStep {
   casterId: string;
   severity: import('../engine/miscast').MiscastSeverity;
   domainId?: string;
   sorceryCorruption?: boolean;
   suppressReveal?: boolean;
-  rerollHigh?: boolean;
+  /** Le dé effectif à partir duquel l'étape, née d'une relance bornée, se relance sur la même table (`relance.relancerDes`). LDB 46 l.54 */
+  relancerDes?: number;
+  /** Les tables dont une relance de la lignée a levé le remplacement (`relance.sansRemplacement`), par id. EERC 022 l.48-60 */
+  sansRemplacement?: readonly string[];
   /** CIBLES de l'incantation qui a déclenché le tirage : elles reçoivent les `targetOps` de la ligne
    *  (« vos cibles », LDB 40 l.64). Absent : tirage sans incantation ciblée. */
   targetIds?: string[];
   /** La divinité de la Prière dont l'incantation a déclenché la Colère (`diviniteDeLaPriere`), lue par ses ops
    *  (`OpsCtx.divinite`). Absente : le culte du lanceur. LDB 40 l.64 ; #6733 */
   divinite?: string;
+  /** L'écrit à achever où le Sort `sort` s'inscrivait : l'Imparfaite ignorée l'inscrit, subie elle le détruit. VDM 12 l.79 */
+  inscription?: { uid: string; sort: { id: string } };
 }
 /** « Je te renie ! » (LDB 17 l.67) : le héros a échoué au Test `corrompu` du seuil de Corruption —
  *  il choisit entre SUBIR la mutation et la REFUSER (1 Point de Résilience ; il ne perd alors aucun
@@ -1162,6 +1198,8 @@ export interface PendingDisengage {
   refusEsquive?: RaisonDuRefus;
   /** Fuite ouverte (`peutFuir`, LDB 15 l.61). Absente = ouverte. */
   canFuir?: boolean;
+  /** L'adversaire de la Fuite a choisi de frapper (`offrirDeRenoncerAuCoup`). AA 10 l.434 */
+  coupChoisi?: true;
   /** Représentation (Acrobaties) offerte au lieu de l'Esquive (`acrobatiesOffertes`). CRB 035 l.49 */
   acrobaties?: true;
   /** Le Test se fait en Représentation (Acrobaties), réglé `jetRegler('desengagement', 'acrobaties', …)`. CRB 035 l.49 */
@@ -1258,6 +1296,8 @@ export interface PendingCast {
    *  absent des sources non-missile / hors option (`overcastAxes` ne l'expose alors pas). `option` compte des DR, non des pas :
    *  ceux du surplus alloués à l'option du Sort (`cransDOption`). LDB 47 l.17 */
   overcast?: Record<OvercastAxis, number>;
+  /** Les options de Surincantation prises (`optionsDuLancement`), chacune une fois. LDB 47 l.17 */
+  optionsDeSurincantation?: readonly CleDOption[];
   /** Jets sur le Tableau CHOISIS par le lanceur, borné aux pas alloués à `overcast.duration`
    *  (EDOC 13 l.276 : « vous POUVEZ » — le jet sur le Tableau est déclinable, jamais forcé). Absent = tous les pas
    *  (le paquet complet reste le geste zéro-clic) — clampé par réglage `cast.surincantation*` si la Durée redescend. */
@@ -1278,12 +1318,11 @@ export interface PendingCast {
      *  dans le `jetValider('incantation')` UNIQUE (gardée par `aiDriven`), pas dans un chemin spécial de Contre-sort.
      *  Absent = pose joueur classique (attend le clic réel). */
     autoCenter?: { x: number; y: number } };
-  /** Lancé DEPUIS le grimoire porté (sort non mémorisé de son Domaine, LDB 47 l.21) :
-   *  le NI est DOUBLÉ à la résolution (et le livre s'expose aux dégâts/au vol — narratif). */
-  grimoire?: boolean;
+  /** L'objet porté où le Sort est lu (`effectiveSpellOf`) ; absent : le Sort est lancé de mémoire. */
+  support?: SupportDuSort;
   /** OPPOSITION de la cible RÉSOLUE (issue figée du flux `castOpposition`) : par cible, indique si
    *  le Sort a été RÉSISTÉ et la MARGE de DR (écart) pour les échelles `perSL`. Lu par `applyCast`
-   *  qui saute les ops d'une cible résistante et passe la marge en `ctx.sl`. */
+   *  qui saute les ops d'une cible résistante et passe la marge en `ctx.issue`. */
   opposedOutcome?: Record<string, { resisted: boolean; margin: number }>;
   /** Le moment du Contre-sort de cette incantation est passé : l'hôte lui a cédé la main à son « Valider »
    *  (`jetValider('incantation')`, `contreSortAttendu`), que les candidats contrent ou passent, et le jet du lanceur est
@@ -1394,8 +1433,8 @@ export interface EtalLotRow extends RollParticipant {
 export interface PendingEtalLot extends MultiPending<EtalLotRow> {
   /** Titre de la fenêtre (« Halle de Grünburg », « Port de Marienburg »). */
   label: string;
-  /** Quel générateur rejouer : la halle terrestre ou l'étal portuaire. */
-  cible: 'land' | 'port';
+  /** Quel générateur rejouer. */
+  cible: import('./etalLotFlow').CibleDEtal;
 }
 
 /** Test Étendu (LDB 12 l.172-174 : « atteindre un certain DR … les DR obtenus à chaque Round sont
@@ -1530,14 +1569,11 @@ export interface FreeAttackFreeze {
   lacherLaCible?: true;
 }
 /** Contexte SÉRIALISABLE de la conséquence d'un Piège-lame (op `breakBlade`, ou `applyBladeTrap` sans Test) porté par une
- *  étape de cascade : l'attaquant désarmé (`attackerId`), la lame visée (`weaponUid`, uid universel), le bonus de DR de la
- *  défense (`defSL`), le DR FIGÉ de l'attaquant sous Test opposé (`attackerSL`) et le régime de la Qualité (`mode`). Tout
- *  est primitif → mirroir dans `meta.piegeALame` pour la voie cascade. LDB 62 l.280 ; CRB 086 l.272 */
+ *  étape de cascade : l'attaquant désarmé (`attackerId`), la lame visée (`weaponUid`, uid universel) et le régime de la
+ *  Qualité (`mode`). Tout est primitif → mirroir dans `meta.piegeALame` pour la voie cascade. LDB 62 l.280 ; CRB 086 l.272 */
 export interface BladeTrapFreeze {
   attackerId: string;
   weaponUid: string;
-  defSL: number;
-  attackerSL: number;
   /** Le régime de la Qualité (`hasBladeTrap`) ; sous `arrachement`, les choix que le défenseur a faits avant la mutation :
    *  saisir la lame au vol (`saisie`), et la brisure que son Test de Force a obtenue (`brisure`). CRB 086 l.272 */
   mode: { regime: 'opposeDeForce' } | { regime: 'arrachement'; saisie: boolean; brisure: boolean };
@@ -1596,13 +1632,29 @@ export type Cloture =
   | { verbe: 'jugerLeTour'; gestes?: readonly import('./justiceDuTour').GesteDeJustice[] }
   /** Ce que rapporte le lieu tenu `lieu` à la clôture du tour (`tourDeCampagne.ts`). MyEdO/game#7431 */
   | { verbe: 'rapporterLeLieu'; lieu: IdDeLieu }
+  /** Le contrôle dû par les lots `lots` (`CargoLot.uid`) à l'entrée du lieu `lieu` (`controleDeCargaison.ts`). MyEdO/game#7473 */
+  | { verbe: 'controlerLaCargaison'; lieu: IdDeLieu; lots: readonly string[] }
+  /** L'ouverture de la halle du lieu après le contrôle de la cargaison (`landMarketFlow.ts`). MyEdO/game#7473 */
+  | { verbe: 'ouvrirLeMarche' }
   /** La paie de la compagnie au travail `compagnie` après les Tests de Revenus d'une semaine
    *  (`travailDesCompagnies.ts`). MyEdO/game#7147 */
   | { verbe: 'poursuivreLaPaie'; compagnie: string }
   /** L'opération armée après le Round de sa passe (`medicFlow.poursuivreLOperation`, LDB 12 l.172). */
   | { verbe: 'poursuivreLOperation' }
+  /** Le dénouement de la poursuite d'une scène : la rencontre `encounter` s'ouvre aux poursuivis rejoints. LDB 15 l.94 */
+  | { verbe: 'ouvrirLaRencontre'; encounter: string; verdict: VerdictDePoursuite }
+  /** Le dénouement de la poursuite des héros sans rencontre : chacun de ceux qui sont rejoints subit `ops`. Salzenmund 65 l.66 */
+  | { verbe: 'subirLeRattrapage'; ops: GameOp[]; verdict: VerdictDePoursuite }
+  /** Le dénouement de la poursuite d'un camp qui a fui le combat (`poursuiteDuCombat.ts`). LDB 15 l.94 ; AA 10 l.422-434 */
+  | { verbe: 'reprendreLeCombat'; verdict: VerdictDePoursuite }
+  /** Le dénouement de la poursuite d'un recherché sommé en vain (`chasse.jugerLaTraque`). DSLF 104 l.17 */
+  | { verbe: 'jugerLaTraque'; chasseur: IdDeCompagnie; objectif: string; verdict: VerdictDePoursuite }
   /** La Fuite du CRB poursuivie après le créneau d'un frappeur qui a tenu la main (`combatFlow.poursuivreLaFuite`). CRB 035 l.57 */
   | { verbe: 'poursuivreLaFuite'; fuite: FuiteDuCRB }
+  /** La poursuite des adversaires en fuite, que le groupe a choisie (`poursuiteDuCombat.ts`). LDB 15 l.88 */
+  | { verbe: 'poursuivreLesFuyards' }
+  /** La Fuite de `moverId` devant `foeId`, qui a choisi de le frapper ou d'y renoncer (`poursuiteDuCombat.ts`). AA 10 l.434 */
+  | { verbe: 'jouerLaFuite'; moverId: string; foeId: string; frappe: boolean }
   | {
     verbe: 'reprendreLaNuit'; p: import('./restFlow').PendingRest; nightsLeft: number;
     extraContagion: import('./contagion').ContagionSpec[]; reprise?: import('./restFlow').RepriseDeLaNuitReglee;
@@ -1627,10 +1679,13 @@ export type Cloture =
   /** Teardown de fin de combat : reprise de la bataille de masse puis de la séquence parquée. */
   | { verbe: 'teardownDeVictoire'; kills: number; batailleDeMasse: boolean }
   /** Reste d'un lot d'Effets d'auteur, rejoué par le walker de SCÈNE (`runFlow`). */
-  | { verbe: 'reprendreFlow'; flow: Flow; label?: string; sl?: number; porteur?: PorteurDuFlow; maladresse?: true }
+  | { verbe: 'reprendreFlow'; flow: Flow; label?: string; porteur?: PorteurDuFlow; issue?: IssueDeTest }
   /** L'Activité `activite` du héros `heroId` reprise sur sa cible une fois le prix de son tuteur lié
    *  (`interludeFlow.prendreLeTuteur`). LDB 23 l.66-72, l.132-136 ; CRB 048 l.214-226 */
   | { verbe: 'reprendreAvecLeTuteur'; heroId: IdDeHeros; activite: IdDActivite; cible: { talent: IdDeTalent } | { entrainement: IdDEntrainement }; prix: Prix; label: string }
+  /** Les Revenus `activite` du héros `heroId` repris une fois joué ce que sa carrière place avant eux
+   *  (`interludeFlow.prendreApresLeTirage`). Salzenmund 71 l.69 */
+  | { verbe: 'reprendreLesRevenus'; heroId: IdDeHeros; activite: IdDActivite }
   /** Suite d'un événement à liaison d'équipage (`seaVoyageFlow.resolvePortArrival`), jouée après le retrait des
    *  marins : ses retours `{tire: cle}` deviennent les postes perdus depuis les registres `avant` le retrait.
    *  MDG 15 l.245 */
@@ -1675,6 +1730,9 @@ export function referentDeLEtape(step: Pick<CascadeStep, 'meta'>): string | unde
 
 type IdentitesDuChoix = { sceneId: string | null; ids: string[] };
 
+/** ADE II 04 l.278 */
+export interface MunitionPerdue { objet: ItemInstance; pos: Pt }
+
 /** Ce qui tombe à la case d'arrivée d'une Dispersion (`combatFlow.ouvrirLaDispersion`) : l'objet d'une arme de jet ratée,
  *  déjà lâché par son lanceur ; ou l'objet qu'un désarmement a fait lâcher. LDB 14 l.142-151 ; CRB 021 l.195 */
 export type ChuteDispersee =
@@ -1711,19 +1769,63 @@ export interface DesarmementEnSuspens {
  *  deux Flows OPTIONNELS pour l'étape GÉNÉRIQUE `testDeclenche` (la conséquence `onSuccess`/`onFail`
  *  voyage dans le `meta`, exécutée par l'applier — un Flow est pur-donnée, donc sérialisable). */
 export interface CascadeStepMeta {
-  [key: string]: number | string | boolean | string[] | ModLine[] | LigneDeDR[] | Flow | GameOp[] | OpsCtxPorte | Cloture[]
-    | OpposedFreeze | FreeAttackFreeze | BladeTrapFreeze | ManeuverDefenseFreeze | IdentitesDuChoix | EffectSource
-    | PendingHeal | PendingSurgery
-    | import('./verdictsDInterlude').CibleDeDressage | import('./restFlow').RepriseDuRepos | import('../engine/rest').JourneeVecue | import('./recolte').EtatDeRecolte | import('./recolte').Chasse | Pick<import('./sites').EtatDuSite, 'closes' | 'vague' | 'voieLibre' | 'jour'> | ColonnesDeMutation
-    | readonly import('./bourseFlow').ObjetsDuPrix[] | readonly import('./etatsDesLieux').FretDuPrix[]
-    | DispersionDifferee | DesarmementEnSuspens | CoupALocaliser | CritiqueSansTouche | import('./critiqueDeNavire').FileDeCritiques | SouffleDeSort | CoupRetenu | TraumaInflige | readonly DeclarationDeContreSort[] | ChuteVolontaire | PorteurDuFlow | import('../data/schemas/grammaire/lieu').RefDeLieu | import('./chasse').ActeDeTraque | import('./embuscade').ActeDEmbuscade | import('../engine/contacts').RefDeContact | Readonly<Record<string, number>> | undefined;
+  /** Un type par ligne, triés au nom. #5041 */
+  [key: string]:
+    | import('./embuscade').ActeDEmbuscade
+    | import('./chasse').ActeDeTraque
+    | BladeTrapFreeze
+    | boolean
+    | import('./recolte').Chasse
+    | ChuteVolontaire
+    | import('./verdictsDInterlude').CibleDeDressage
+    | Cloture[]
+    | ColonnesDeMutation
+    | CoupALocaliser
+    | CoupRetenu
+    | CritiqueSansTouche
+    | readonly DeclarationDeContreSort[]
+    | DesarmementEnSuspens
+    | DispersionDifferee
+    | EffectSource
+    | import('./recolte').EtatDeRecolte
+    | Pick<import('./sites').EtatDuSite, 'closes' | 'vague' | 'voieLibre' | 'jour'>
+    | import('./critiqueDeNavire').FileDeCritiques
+    | Flow
+    | FreeAttackFreeze
+    | readonly import('./etatsDesLieux').FretDuPrix[]
+    | GameOp[]
+    | IdentitesDuChoix
+    | IssueDeTest
+    | import('../engine/rest').JourneeVecue
+    | LigneDeDR[]
+    | ManeuverDefenseFreeze
+    | ModLine[]
+    | MunitionPerdue
+    | number
+    | readonly import('./bourseFlow').ObjetsDuPrix[]
+    | OpposedFreeze
+    | OpsCtxPorte
+    | PendingHeal
+    | PendingSurgery
+    | PorteurDuFlow
+    | QueueDuCoup
+    | Readonly<Record<string, number>>
+    | import('../engine/contacts').RefDeContact
+    | import('../data/schemas/grammaire/lieu').RefDeLieu
+    | import('./restFlow').RepriseDuRepos
+    | SouffleDeSort
+    | string
+    | string[]
+    | TraumaInflige
+    | [import('../engine/flowCore').TriggeredEffect]
+    | undefined;
   /** Ce que la règle qui impose la Blessure critique ajoute au jet de son tableau. AA 12 l.57 */
   severite?: number;
   /** La mise de chaque payeur du Commerce d'opportunité, sous de cuivre. MDG 15 l.276 */
   mises?: Readonly<Record<string, number>>;
   /** DÉCLARE que cette étape fait ATTENDRE sa conséquence à un jet ou à un choix (#1508, #4011) : le lot, la pile,
    *  le coup ou l'étape dont l'application l'a poussée lui confie SA SUITE (`apresSuite`) au lieu de continuer
-   *  par-dessus. Posé par les mints (`operationsDe`, les dés de monde de `pousserUnDeDuMonde`, `chuteDe`, `nombreDAttaquesSubies`, `testDeclenche`,
+   *  par-dessus. Posé par les mints (`operationsDe`, les dés de monde de `pousserUnDeDuMonde`, `chuteDe`, `nombreDAttaquesSubies`, `ciblesDeLEffet`, `testDeclenche`,
    *  `choixDeclenche`, `personneChoisie`, `piegeALame`) ; lu par les walkers de Flow, `combatFlow.applyAttackResult`
    *  et `cascade.commitStep` (`combatEffects.comptePorteursDeSuite`), qui n'ont ainsi aucune liste de `kind` à tenir —
    *  un kind de plus déclare le même champ et il est servi. */
@@ -1749,6 +1851,10 @@ export interface CascadeStepMeta {
   dispersion?: DispersionDifferee;
   /** CRB 021 l.195 */
   desarmement?: DesarmementEnSuspens;
+  /** La queue du coup dont l'étape tire le nombre de projectiles de la volée, ou choisit la cible du suivant. ADE II 04 l.287 */
+  volee?: QueueDuCoup;
+  /** La munition magique qui a manqué sa cible, et la case où elle tombe si l'étape la retrouve. ADE II 04 l.278 */
+  munitionPerdue?: MunitionPerdue;
   /** LDB 18 l.53 ; AA 07 l.32 */
   coupALocaliser?: CoupALocaliser;
   /** LDB 14 l.3 ; LDB 46 l.30 */
@@ -1768,6 +1874,14 @@ export interface CascadeStepMeta {
   demeure?: string;
   /** Le jet du Tableau des Signes astrologiques dont l'étape tire le sous-tirage. ADE II 03 l.63 */
   jetDuSigne?: number;
+  /** Le tirage de Talent d'espèce dont l'étape tombe le jet. LDB 05 l.484 */
+  tirageDeTalent?: import('../engine/adresseDeCreation').AdresseDeCreation;
+  /** Le Talent du brouillon dont l'étape tire la spécialisation. LDB 10 l.17 */
+  specialisationDe?: 'talentDeCarriere' | import('../engine/adresseDeCreation').AdresseDeCreation;
+  /** La dotation du brouillon dont l'étape tire les dés. LDB 05 l.552 */
+  jetDeDotation?: import('../engine/adresseDeCreation').AdresseDeCreation;
+  /** Le trait du physique du brouillon dont l'étape tire les dés. LDB 05 l.701-768 */
+  traitDuPhysique?: keyof import('../engine/creation').JetsDuPhysique;
   /** L'op dont l'étape choisit l'objet. LSS 41 l.113 */
   reparerUnObjet?: [Extract<GameOp, { op: 'reparerUnObjet' }>];
   /** La table et le jet d'intermède tombés dont l'étape offre l'inversion. Lustria 86 l.100 */
@@ -1780,6 +1894,11 @@ export interface CascadeStepMeta {
   /** Le lieu de la carte que vise l'étape : le rivage d'un naufrage (MDG 13 l.674), le Lieu d'une rumeur commerciale
    *  (MSRC 13 l.180). */
   lieu?: IdDeLieu;
+  /** Le héros dont l'étape avance ou achève l'artefact (`Combatant.craft`). ADE II 04 l.94-104 */
+  ouvrageDe?: string;
+  /** L'uid de l'artefact commandé dont l'étape jette le produit fini (`EtatDeJeu.pendingOrders`) ; absent, celui que le
+   *  héros fabrique. ADE II 04 l.102 */
+  objetCommande?: string;
   /** L'établissement d'un héros dont l'étape tire l'Événement (`evenementDInterlude`), et la rangée d'une autre table
    *  jouée à la suite de la tirée. DSLF 060 l.5, l.51 */
   bien?: import('../data/schemas/grammaire/lieu').RefDeLieu;
@@ -1824,6 +1943,10 @@ export interface CascadeStepMeta {
   /** La suite dont l'étape `valeurLieeDe` tire un dé de valeur liée (`combatEffects.lierLaSuite`), NON liée, jouée liée
    *  à la chute du dernier dé de sa grappe par `jouerLesClotures`. MDG 15 l.245 */
   valeursALier?: [ClotureALier];
+  /** L'effet déclenché dont l'étape `ciblesDeLEffet` tire un dé de ciblage (`triggeredEffects.ouvrirLeDeDuCiblage`), et les
+   *  ids que départage celui de sa cible au hasard. */
+  effetDeclenche?: [import('../engine/flowCore').TriggeredEffect];
+  candidats?: string[];
   /** Le don dont l'étape `possessionDe` tire la chance, l'espèce ou l'âge (`EFFECT_HANDLERS.givePossession`). ADE3 69 l.5-11 */
   possessionATirer?: Flow;
   /** L'op `attaquesSubies` dont l'étape `nombreDAttaquesSubies` tire le dé `nombre` (`combatFlow.ouvrirLeNombreDAttaquesSubies`),
@@ -1870,10 +1993,9 @@ export interface CascadeStepMeta {
   choiceYes?: Flow;
   /** Branche NON d'une étape `choixDeclenche` (décision refusée — défaut = renoncer). */
   choiceNo?: Flow;
-  /** Libellé, DR et Maladresse du Test du Flow de SCÈNE qu'une étape `choixDeFlux` reprend (`combatEffects.ouvrirLeChoixDuFlow`). */
+  /** Libellé et issue du Test du Flow de SCÈNE qu'une étape `choixDeFlux` reprend (`combatEffects.ouvrirLeChoixDuFlow`). */
   flowLabel?: string;
-  flowSl?: number;
-  flowMaladresse?: true;
+  issue?: IssueDeTest;
   /** Le porteur du Flow que l'étape reprend. */
   flowPorteur?: PorteurDuFlow;
   /** Le vote d'une série `volontaireDeFlux` est unanime : sa dernière étape joue `choiceYes` si tous ont dit oui,
@@ -2306,6 +2428,9 @@ interface CascadeStepCore extends Omit<RollParticipant, 'interactive'> {
    *  L'applier lit le dé (`seuilAtteint`) puis RÉ-ENTRE dans le site d'origine — patron de
    *  `critSeverity`, dont la charge rejoue `applyAttackResult` avec le Critique construit. */
   wardSave?: PendingWardSave;
+  /** Étape d'ABSORPTION : l'objet qui retranche son dé des Blessures du coup, et la suite de ce coup, que l'applier
+   *  ré-entre. ADE II 04 l.481 */
+  absorption?: PendingAbsorption;
   /** Étape de la GRAPPE de dés d'une CASSE D'ARME (#1508 T3b-4) — Sauvegarde Solide (étape à DÉ lu en
    *  SEUIL) ou table des Incidents par Salve (étape à TABLE) : même charge pour les deux lectures, et
    *  l'applier ré-entre dans `applyOups`/`applyBladeTrap` avec le dé tombé — patron `wardSave`. */

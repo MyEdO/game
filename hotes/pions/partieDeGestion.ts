@@ -166,7 +166,7 @@ function demarrerLaGestion(racine: HTMLElement, stockage: Stockage | null, grain
         formation, bataille: geste(config.bataille), gestes: config.gestes.map(geste),
         ouvrir: bouton('recruter', t('ecran.groupe.recruter'), { creation: { geste: 'ouvrir', args: [] } }),
       },
-      pages: (['partie', 'bande'] as const).map((id) => ({ id, libelle: t(config.onglets[id]), icone: DESSINS_DES_PAGES[id], ouvert: id === onglet })),
+      pages: (['partie', 'bande'] as const).map((page) => ({ id: page, libelle: t(config.onglets[page]), icone: DESSINS_DES_PAGES[page], ouvert: page === onglet })),
     });
   };
   const poser = (coup: CoupJoue): void => {

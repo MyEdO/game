@@ -1123,16 +1123,34 @@
       "id": "sort-de-dhar"
     },
     "wind": "Dhar",
-    "desc": "*Dhar*, connu généralement sous le nom de Magie noire, est une méthode bien plus dangereuse pour lancer des Sorts en utilisant plusieurs Vents. Elle n'est généralement pratiquée que par les enchanteurs maléfiques, les nécromanciens, et par de puissantes sorcières, car elle offre une source séduisante de puissance brute, mais souillée de terribles effets secondaires.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "45",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "la-magie-noire",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "59cf305a3bf915c9"
+        }
+      ]
+    },
     "source": {
       "book": "livre-de-base",
       "page": 44
-    }
+    },
+    "famille": "chaos",
+    "maison": "Lecture maison révisable : ADE II 04 l.400-436 lie un bâton ou un parchemin au « Chaos », que le catalogue porte en famille d’incantation sans Domaine ; ses objets relèvent de Dhar, que VDM 12 l.46 donne au sorcier dissident."
   },
   {
     "id": "necromancie",
     "type": "domains",
     "label": "Nécromancie",
+    "grantGroups": [
+      "necromancien"
+    ],
     "couleur": "#6fae6f",
     "rendu": {
       "id": "sort-de-mort"
@@ -1207,7 +1225,20 @@
     "arcane": {
       "id": "poison"
     },
-    "desc": "Les pratiquants de la Magie naturelle mènent généralement des vies discrètes, en marge des plus petites colonies humaines, au service des communautés locales. Tout comme ils vivent entre la civilisation et la nature sauvage, une grande partie de leur Magie concerne l'espace se trouvant entre le monde matériel et le royaume des esprits.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "45",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "le-domaine-de-la-magie-naturelle",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "6d436ed3bb0d1e10"
+        }
+      ]
+    },
     "source": {
       "book": "livre-de-base",
       "page": 44

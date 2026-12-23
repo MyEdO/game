@@ -4,7 +4,7 @@
  * gabarits) ; le cœur de la partie tranche, pas l'édition du héros. CRB 020 l.169 ; CRB 086 l.73-78
  */
 import { describe, expect, it } from 'vitest';
-import { bibliothequeDe, composer, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
+import { bibliothequeDe, composer, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { catalogueDeTest, idDeFixtureSousCatalogue, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { combatValue } from '../engine/combat';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
@@ -17,6 +17,7 @@ import { armementDuPorteurVariable, gabaritDObjet, profilDArmeDuGabarit } from '
 import type { ItemInstance, SkillInstance } from '../engine/types';
 import { maniementRetenu, opposeSansMainSecondaire } from '../engine/weaponGroup';
 import { groupeDeLArme } from '../data/schemas/catalogue/objets';
+import type { NiveauDeCarriere } from '../data/schemas/catalogue/porteurs';
 import { refLabel as refLabelAuCatalogue } from '../data/schemas/catalogue/libelles';
 import { t as tr } from '../i18n';
 import { codexLookupById } from './codex/registry';
@@ -134,7 +135,7 @@ describe('les spécialisations du Groupe lu se désignent sous le Groupe cible',
   });
 
   it('un héros 5e sous un catalogue 4e garde le Groupe lu : le cœur de la partie tranche, pas l’édition du héros', () => {
-    const niveau = { level: 1, skills: [{ id: 'corps-a-corps', spec: LU }], talents: [] } as unknown as EntreeDuDataset<'careerLevels'>;
+    const niveau = { level: 1, skills: [{ id: 'corps-a-corps', spec: LU }], talents: [] } as unknown as NiveauDeCarriere;
     expect(competencesDeCarriere(niveau, combattantDeTest({ progression: '5e' }), {}, C4)[0]?.designee?.spec).toBe(LU);
     expect(poolDuJoker('skill', { id: 'corps-a-corps', spec: 'any' }, C4)).toContain(LU);
     expect(poolDuJoker('skill', { id: 'corps-a-corps', spec: 'any' }, C5)).not.toContain(LU);

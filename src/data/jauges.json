@@ -447,5 +447,605 @@
       "page": 130,
       "note": "ch.15 « Longs voyages » — ÉVÉNEMENTS EN MER, total cumulé par navire (l.85)."
     }
+  },
+  {
+    "id": "moral-d-equipage",
+    "type": "jauges",
+    "label": "Moral d'équipage",
+    "porteur": "navire",
+    "base": 75,
+    "cadence": {
+      "semaines": 1
+    },
+    "facteurs": [
+      {
+        "id": "paie-genereuse",
+        "label": "La paie est généreuse",
+        "effect": {
+          "sign": 1,
+          "dice": {
+            "n": 2,
+            "sides": 10
+          }
+        },
+        "source": {
+          "book": "mer-des-griffes",
+          "page": 124,
+          "note": "ch.14 « Navigation à bord de grands vaisseaux » — MODIFICATEURS DE MORAL (l.147-179)."
+        }
+      },
+      {
+        "id": "capitaine-competent",
+        "label": "Le capitaine est compétent et/ou prend de bonnes décisions",
+        "effect": {
+          "sign": 1,
+          "dice": {
+            "n": 2,
+            "sides": 10
+          }
+        },
+        "source": {
+          "book": "mer-des-griffes",
+          "page": 124,
+          "note": "ch.14 « Navigation à bord de grands vaisseaux » — MODIFICATEURS DE MORAL (l.147-179)."
+        }
+      },
+      {
+        "id": "faveur-de-manann",
+        "label": "Les circonstances à bord vont très certainement attirer la faveur de Manann",
+        "effect": {
+          "sign": 1,
+          "dice": {
+            "n": 1,
+            "sides": 10
+          }
+        },
+        "source": {
+          "book": "mer-des-griffes",
+          "page": 124,
+          "note": "ch.14 « Navigation à bord de grands vaisseaux » — MODIFICATEURS DE MORAL (l.147-179)."
+        }
+      },
+      {
+        "id": "un-officier-pour-10",
+        "label": "Un officier au moins pour 10 membres d'équipage",
+        "effect": {
+          "sign": 1,
+          "dice": {
+            "n": 1,
+            "sides": 10
+          }
+        },
+        "source": {
+          "book": "mer-des-griffes",
+          "page": 124,
+          "note": "ch.14 « Navigation à bord de grands vaisseaux » — MODIFICATEURS DE MORAL (l.147-179)."
+        }
+      },
+      {
+        "id": "capitaine-vaillant",
+        "label": "Le capitaine se montre vaillant face au danger",
+        "effect": {
+          "sign": 1,
+          "dice": {
+            "n": 1,
+            "sides": 10
+          }
+        },
+        "source": {
+          "book": "mer-des-griffes",
+          "page": 124,
+          "note": "ch.14 « Navigation à bord de grands vaisseaux » — MODIFICATEURS DE MORAL (l.147-179)."
+        }
+      },
+      {
+        "id": "nourriture-au-dessus-des-rations",
+        "label": "La nourriture ne se résume pas à de simples rations de base",
+        "effect": {
+          "sign": 1,
+          "dice": {
+            "n": 1,
+            "sides": 10
+          }
+        },
+        "groupe": "nourriture",
+        "source": {
+          "book": "mer-des-griffes",
+          "page": 124,
+          "note": "ch.14 « Navigation à bord de grands vaisseaux » — MODIFICATEURS DE MORAL (l.147-179)."
+        }
+      },
+      {
+        "id": "bon-presage",
+        "label": "Un bon présage a été vu",
+        "effect": {
+          "sign": 1,
+          "dice": {
+            "n": 1,
+            "sides": 10
+          }
+        },
+        "source": {
+          "book": "mer-des-griffes",
+          "page": 124,
+          "note": "ch.14 « Navigation à bord de grands vaisseaux » — MODIFICATEURS DE MORAL (l.147-179)."
+        }
+      },
+      {
+        "id": "paie-reguliere",
+        "label": "La paie est régulière",
+        "effect": {
+          "sign": 1,
+          "dice": {
+            "n": 1,
+            "sides": 10
+          }
+        },
+        "source": {
+          "book": "mer-des-griffes",
+          "page": 124,
+          "note": "ch.14 « Navigation à bord de grands vaisseaux » — MODIFICATEURS DE MORAL (l.147-179)."
+        }
+      },
+      {
+        "id": "relache-a-terre-accordee",
+        "label": "Le navire a accosté dans un port et l'équipage a eu la permission de faire relâche à terre",
+        "effect": {
+          "sign": 1,
+          "dice": {
+            "n": 1,
+            "sides": 10
+          }
+        },
+        "source": {
+          "book": "mer-des-griffes",
+          "page": 124,
+          "note": "ch.14 « Navigation à bord de grands vaisseaux » — MODIFICATEURS DE MORAL (l.147-179)."
+        }
+      },
+      {
+        "id": "manque-de-bras",
+        "label": "L'équipage manque de bras",
+        "effect": {
+          "sign": -1,
+          "dice": {
+            "n": 1,
+            "sides": 10
+          }
+        },
+        "source": {
+          "book": "mer-des-griffes",
+          "page": 124,
+          "note": "ch.14 « Navigation à bord de grands vaisseaux » — MODIFICATEURS DE MORAL (l.147-179)."
+        }
+      },
+      {
+        "id": "pas-de-port-depuis-une-semaine",
+        "label": "Le navire n'a pas vu de port depuis une semaine",
+        "effect": {
+          "sign": -1,
+          "dice": {
+            "n": 1,
+            "sides": 10
+          }
+        },
+        "source": {
+          "book": "mer-des-griffes",
+          "page": 124,
+          "note": "ch.14 « Navigation à bord de grands vaisseaux » — MODIFICATEURS DE MORAL (l.147-179)."
+        }
+      },
+      {
+        "id": "mauvais-presage",
+        "label": "Un mauvais présage a été vu",
+        "effect": {
+          "sign": -1,
+          "dice": {
+            "n": 1,
+            "sides": 10
+          }
+        },
+        "source": {
+          "book": "mer-des-griffes",
+          "page": 124,
+          "note": "ch.14 « Navigation à bord de grands vaisseaux » — MODIFICATEURS DE MORAL (l.147-179)."
+        }
+      },
+      {
+        "id": "paie-irreguliere",
+        "label": "La paie est irrégulière",
+        "effect": {
+          "sign": -1,
+          "dice": {
+            "n": 1,
+            "sides": 10
+          }
+        },
+        "source": {
+          "book": "mer-des-griffes",
+          "page": 124,
+          "note": "ch.14 « Navigation à bord de grands vaisseaux » — MODIFICATEURS DE MORAL (l.147-179)."
+        }
+      },
+      {
+        "id": "eaux-non-cartographiees",
+        "label": "Le bateau navigue dans des eaux non cartographiées",
+        "effect": {
+          "sign": -1,
+          "dice": {
+            "n": 1,
+            "sides": 10
+          }
+        },
+        "source": {
+          "book": "mer-des-griffes",
+          "page": 124,
+          "note": "ch.14 « Navigation à bord de grands vaisseaux » — MODIFICATEURS DE MORAL (l.147-179)."
+        }
+      },
+      {
+        "id": "monstre-marin-vu",
+        "label": "Un monstre marin a été vu",
+        "effect": {
+          "sign": -1,
+          "dice": {
+            "n": 1,
+            "sides": 10
+          }
+        },
+        "source": {
+          "book": "mer-des-griffes",
+          "page": 124,
+          "note": "ch.14 « Navigation à bord de grands vaisseaux » — MODIFICATEURS DE MORAL (l.147-179)."
+        }
+      },
+      {
+        "id": "nourriture-biscuits-de-mer",
+        "label": "La nourriture est uniquement composée de biscuits de mer",
+        "effect": {
+          "sign": -1,
+          "dice": {
+            "n": 1,
+            "sides": 10
+          }
+        },
+        "groupe": "nourriture",
+        "source": {
+          "book": "mer-des-griffes",
+          "page": 124,
+          "note": "ch.14 « Navigation à bord de grands vaisseaux » — MODIFICATEURS DE MORAL (l.147-179)."
+        }
+      },
+      {
+        "id": "relache-a-terre-refusee",
+        "label": "Le navire a accosté dans un port, mais l'équipage n'a pas eu la permission de faire relâche à terre",
+        "effect": {
+          "sign": -1,
+          "dice": {
+            "n": 2,
+            "sides": 10
+          }
+        },
+        "source": {
+          "book": "mer-des-griffes",
+          "page": 124,
+          "note": "ch.14 « Navigation à bord de grands vaisseaux » — MODIFICATEURS DE MORAL (l.147-179)."
+        }
+      },
+      {
+        "id": "eaux-hostiles",
+        "label": "Le bateau se trouve dans des eaux hostiles",
+        "effect": {
+          "sign": -1,
+          "dice": {
+            "n": 2,
+            "sides": 10
+          }
+        },
+        "source": {
+          "book": "mer-des-griffes",
+          "page": 124,
+          "note": "ch.14 « Navigation à bord de grands vaisseaux » — MODIFICATEURS DE MORAL (l.147-179)."
+        }
+      },
+      {
+        "id": "moins-un-officier-pour-30",
+        "label": "Moins d'un officier pour 30 membres d'équipage",
+        "effect": {
+          "sign": -1,
+          "dice": {
+            "n": 2,
+            "sides": 10
+          }
+        },
+        "source": {
+          "book": "mer-des-griffes",
+          "page": 124,
+          "note": "ch.14 « Navigation à bord de grands vaisseaux » — MODIFICATEURS DE MORAL (l.147-179)."
+        }
+      },
+      {
+        "id": "deplaisir-de-manann",
+        "label": "Les circonstances à bord vont très certainement susciter le déplaisir de Manann",
+        "effect": {
+          "sign": -1,
+          "dice": {
+            "n": 2,
+            "sides": 10
+          }
+        },
+        "source": {
+          "book": "mer-des-griffes",
+          "page": 124,
+          "note": "ch.14 « Navigation à bord de grands vaisseaux » — MODIFICATEURS DE MORAL (l.147-179)."
+        }
+      },
+      {
+        "id": "nourriture-insuffisante",
+        "label": "La nourriture n'est même pas suffisante pour constituer une ration de base",
+        "effect": {
+          "sign": -1,
+          "dice": {
+            "n": 2,
+            "sides": 10
+          }
+        },
+        "groupe": "nourriture",
+        "source": {
+          "book": "mer-des-griffes",
+          "page": 124,
+          "note": "ch.14 « Navigation à bord de grands vaisseaux » — MODIFICATEURS DE MORAL (l.147-179)."
+        }
+      },
+      {
+        "id": "maladie-fait-rage",
+        "label": "La maladie fait rage au sein de l'équipage",
+        "effect": {
+          "sign": -1,
+          "dice": {
+            "n": 2,
+            "sides": 10
+          }
+        },
+        "source": {
+          "book": "mer-des-griffes",
+          "page": 124,
+          "note": "ch.14 « Navigation à bord de grands vaisseaux » — MODIFICATEURS DE MORAL (l.147-179)."
+        }
+      },
+      {
+        "id": "capitaine-lache",
+        "label": "Le capitaine se montre lâche face au danger",
+        "effect": {
+          "sign": -1,
+          "dice": {
+            "n": 2,
+            "sides": 10
+          }
+        },
+        "source": {
+          "book": "mer-des-griffes",
+          "page": 124,
+          "note": "ch.14 « Navigation à bord de grands vaisseaux » — MODIFICATEURS DE MORAL (l.147-179)."
+        }
+      },
+      {
+        "id": "capitaine-manque-de-respect",
+        "label": "Le capitaine traite l'équipage avec un manque de respect manifeste",
+        "effect": {
+          "sign": -1,
+          "dice": {
+            "n": 2,
+            "sides": 10
+          }
+        },
+        "source": {
+          "book": "mer-des-griffes",
+          "page": 124,
+          "note": "ch.14 « Navigation à bord de grands vaisseaux » — MODIFICATEURS DE MORAL (l.147-179)."
+        }
+      },
+      {
+        "id": "capitaine-incompetent",
+        "label": "Le capitaine est incompétent et/ou prend de mauvaises décisions",
+        "effect": {
+          "sign": -1,
+          "dice": {
+            "n": 2,
+            "sides": 10
+          }
+        },
+        "source": {
+          "book": "mer-des-griffes",
+          "page": 124,
+          "note": "ch.14 « Navigation à bord de grands vaisseaux » — MODIFICATEURS DE MORAL (l.147-179)."
+        }
+      },
+      {
+        "id": "paie-chiche",
+        "label": "La paie est chiche",
+        "effect": {
+          "sign": -1,
+          "dice": {
+            "n": 2,
+            "sides": 10
+          }
+        },
+        "source": {
+          "book": "mer-des-griffes",
+          "page": 124,
+          "note": "ch.14 « Navigation à bord de grands vaisseaux » — MODIFICATEURS DE MORAL (l.147-179)."
+        }
+      },
+      {
+        "id": "pas-de-paie",
+        "label": "Pas de paie",
+        "effect": {
+          "sign": -1,
+          "dice": {
+            "n": 3,
+            "sides": 10
+          }
+        },
+        "source": {
+          "book": "mer-des-griffes",
+          "page": 124,
+          "note": "ch.14 « Navigation à bord de grands vaisseaux » — MODIFICATEURS DE MORAL (l.147-179)."
+        }
+      },
+      {
+        "id": "moins-un-officier-pour-50",
+        "label": "Moins d'un officier pour 50 membres d'équipage",
+        "effect": {
+          "sign": -1,
+          "dice": {
+            "n": 3,
+            "sides": 10
+          }
+        },
+        "source": {
+          "book": "mer-des-griffes",
+          "page": 124,
+          "note": "ch.14 « Navigation à bord de grands vaisseaux » — MODIFICATEURS DE MORAL (l.147-179)."
+        }
+      }
+    ],
+    "paliers": [
+      {
+        "min": 101,
+        "max": null,
+        "id": "mene-de-main-de-maitre",
+        "label": "Mené de main de maître !",
+        "desc": "Mené de main de maître ! Les Tests de Commandement effectués par le capitaine bénéficient de +2 DR. Tous les Tests d'équipage bénéficient de +1 DR.",
+        "passive": [
+          {
+            "op": "skillDRBonus",
+            "testType": "tous",
+            "bonus": 1
+          }
+        ],
+        "parRole": [
+          {
+            "role": {
+              "id": "capitaine"
+            },
+            "passive": [
+              {
+                "op": "testMod",
+                "amount": 2,
+                "skills": [
+                  {
+                    "id": "commandement"
+                  }
+                ],
+                "unite": "dr"
+              }
+            ]
+          }
+        ],
+        "source": {
+          "book": "mer-des-griffes",
+          "page": 125,
+          "note": "ch.14 « Navigation à bord de grands vaisseaux » — EFFETS DU MORAL (l.184-202)."
+        }
+      },
+      {
+        "min": 76,
+        "max": 100,
+        "id": "excellent-equipage",
+        "label": "Un excellent équipage",
+        "desc": "Un excellent équipage. Les Tests de Commandement effectués par le capitaine bénéficient de +1 DR.",
+        "parRole": [
+          {
+            "role": {
+              "id": "capitaine"
+            },
+            "passive": [
+              {
+                "op": "testMod",
+                "amount": 1,
+                "skills": [
+                  {
+                    "id": "commandement"
+                  }
+                ],
+                "unite": "dr"
+              }
+            ]
+          }
+        ],
+        "source": {
+          "book": "mer-des-griffes",
+          "page": 125,
+          "note": "ch.14 « Navigation à bord de grands vaisseaux » — EFFETS DU MORAL (l.184-202)."
+        }
+      },
+      {
+        "min": 51,
+        "max": 75,
+        "id": "equipage-satisfait",
+        "label": "Un équipage satisfait",
+        "desc": "Un équipage satisfait. Si l'équipage reçoit la permission de faire relâche à terre, lancez 1d100 pour chaque membre d'équipage. Sur un résultat de 04 ou moins, ce membre ne revient pas sur le bateau.",
+        "passive": [
+          {
+            "op": "desertionALaRelache",
+            "seuil": 4
+          }
+        ],
+        "source": {
+          "book": "mer-des-griffes",
+          "page": 125,
+          "note": "ch.14 « Navigation à bord de grands vaisseaux » — EFFETS DU MORAL (l.184-202)."
+        }
+      },
+      {
+        "min": null,
+        "max": 50,
+        "id": "canailles",
+        "label": "Des canailles que je ne parviens pas à mater",
+        "desc": "Des canailles que je ne parviens pas à mater. Les Tests de Commandement effectués par le capitaine subissent –1 DR. Tous les Tests d'équipage subissent –1 DR. Si l'équipage reçoit la permission de faire relâche à terre, lancez 1d100 pour chaque membre d'équipage. Sur un résultat de 16 ou moins, ce membre ne revient pas sur le bateau.",
+        "passive": [
+          {
+            "op": "skillDRBonus",
+            "testType": "tous",
+            "bonus": -1
+          },
+          {
+            "op": "desertionALaRelache",
+            "seuil": 16
+          }
+        ],
+        "parRole": [
+          {
+            "role": {
+              "id": "capitaine"
+            },
+            "passive": [
+              {
+                "op": "testMod",
+                "amount": -1,
+                "skills": [
+                  {
+                    "id": "commandement"
+                  }
+                ],
+                "unite": "dr"
+              }
+            ]
+          }
+        ],
+        "source": {
+          "book": "mer-des-griffes",
+          "page": 125,
+          "note": "ch.14 « Navigation à bord de grands vaisseaux » — EFFETS DU MORAL (l.184-202)."
+        }
+      }
+    ],
+    "maison": "Le livre ne dit pas comment se mêlent, dans une même semaine, des nourritures différentes (MDG 14 l.156, l.166, l.171) : la dernière mangée avant le recalcul compte seule.",
+    "source": {
+      "book": "mer-des-griffes",
+      "page": 124,
+      "note": "ch.14 « Navigation à bord de grands vaisseaux » — MORAL, score de départ (l.141)."
+    }
   }
 ]

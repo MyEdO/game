@@ -1,0 +1,215 @@
+/**
+ * Ce qu'un SORT compose et que d'autres défs relisent : sa Portée, sa Cible, sa Durée, le Flow de ses effets et ses
+ * options de Surincantation. Lu par `spells.json` et `talents.json`.
+ */
+import { z } from 'zod';
+import { nommerChamps } from './meta';
+import { enumNomme, formulaSchema, formuleSansTirageSchema, maisonSchema } from './valeurs';
+import { conditionSchema, executeesDe, mecaniqueDe, refuserLesLecturesDuDR, type Condition } from './mecanique';
+import { listeCle } from './collection-cle';
+import { listeSansCle } from './liste-sans-cle';
+import { ref } from './ref';
+import { structureDuDomaine } from './interne/domaine';
+import { isEffectOp, isFlowNode, opsRetenues, walkConditionLeaves, walkFlow, type Flow } from '../../../engine/flowCore';
+
+/** Portée d'un Sort (`SpellRange` en dérive, `engine/spellRange.ts`). */
+export const spellRangeSchema = z.discriminatedUnion('kind', [
+  nommerChamps(z.strictObject({ kind: z.literal('self') }), { kind: { label: 'Type' } }, { label: 'Vous' }),
+  nommerChamps(z.strictObject({ kind: z.literal('touch') }), { kind: { label: 'Type' } }, { label: 'Contact' }),
+  nommerChamps(z.strictObject({ kind: z.literal('distance'), value: formuleSansTirageSchema, unit: z.enum(['m', 'km']) }), { kind: { label: 'Type' }, value: { label: 'Valeur' }, unit: { label: 'Unité' } }, { label: 'Distance' }),
+  nommerChamps(z.strictObject({ kind: z.literal('special'), text: z.string() }), { kind: { label: 'Type' }, text: { label: 'Texte' } }, { label: 'Spéciale' }),
+]);
+
+/** Cible d'un Sort (`SpellTarget` en dérive, `engine/spellRange.ts`). `maison` : valeur maison ÉDITABLE portant sa
+ *  justification, quand le RAW laisse un point ouvert — AGENTS.md règle 7. */
+export const spellTargetSchema = z.discriminatedUnion('kind', [
+  nommerChamps(z.strictObject({ kind: z.literal('self') }), { kind: { label: 'Type' } }, { label: 'Vous' }),
+  nommerChamps(z.strictObject({ kind: z.literal('count'), n: formuleSansTirageSchema }), { kind: { label: 'Type' }, n: { label: 'Nombre' } }, { label: 'Cibles' }),
+  nommerChamps(z.strictObject({
+    kind: z.literal('area'),
+    /** La dimension que `meters` nomme, celle que la Cible du sort chiffre et que l'axe Zone de Surincantation multiplie
+     *  (LDB 47 l.15). Une ligne part du lanceur vers la visée : `ligne-largeur`, `meters` = largeur et longueur = portée
+     *  effective (LRCC 23 l.381) ; `ligne-longueur`, `meters` = longueur et `largeur` requise (LRCC 23 l.191, l.195). */
+    span: enumNomme({ radius: 'rayon', diameter: 'diamètre', 'ligne-largeur': 'ligne, largeur nommée', 'ligne-longueur': 'ligne, longueur nommée' }),
+    meters: formuleSansTirageSchema,
+    /** Largeur en mètres d'une ligne `ligne-longueur`, refusée ailleurs. LRCC 23 l.195 */
+    largeur: formuleSansTirageSchema.optional(),
+    anchor: z.literal('target').optional(),
+    excludesCaster: z.boolean().optional(),
+    affects: conditionSchema.optional(),
+    choixDeCibles: z.literal(true).optional(),
+    maison: maisonSchema.optional(),
+  }).superRefine((t, ctx) => {
+    refuserLesLecturesDuDR(ctx, 'affects', t.affects, true);
+    const ligne = t.span === 'ligne-largeur' || t.span === 'ligne-longueur';
+    if ((t.span === 'ligne-longueur') !== (t.largeur !== undefined))
+      ctx.addIssue({ code: 'custom', path: ['largeur'], message: 'une ligne « ligne-longueur » porte sa largeur, et elle seule.' });
+    if (ligne && t.anchor !== undefined)
+      ctx.addIssue({ code: 'custom', path: ['anchor'], message: 'une ligne part du lanceur : sans « anchor ».' });
+    if (t.anchor === 'target' && t.choixDeCibles)
+      ctx.addIssue({ code: 'custom', path: ['choixDeCibles'], message: 'Le choix des cibles exige une Zone d’Effet centrée sur le lanceur ou sur un point.' });
+  }), {
+    kind: { label: 'Type' },
+    span: { label: 'Envergure' },
+    meters: { label: 'Mètres' },
+    largeur: { label: 'Largeur en mètres' },
+    anchor: { label: 'Ancre sur la cible' },
+    excludesCaster: { label: 'Lanceur exclu' },
+    affects: { label: 'Cibles affectées' },
+    choixDeCibles: { label: 'Choix du camp' },
+    maison: { label: 'Arbitrage maison' },
+  }, { label: 'Zone' }),
+  nommerChamps(z.strictObject({ kind: z.literal('special'), text: z.string() }), { kind: { label: 'Type' }, text: { label: 'Texte' } }, { label: 'Spéciale' }),
+]);
+
+/** Marqueur « + » de fin de Durée. LDB 47 l.311 ; LRCC 23 l.107 */
+const plusDeDuree = { schema: z.literal(true).optional(), libelle: { label: 'Ajout' } };
+/** Durée d'un Sort (`SpellDuration` en dérive, `engine/spellDuration.ts`). */
+export const spellDurationSchema = z.discriminatedUnion('kind', [
+  nommerChamps(z.strictObject({ kind: z.literal('instant') }), { kind: { label: 'Type' } }, { label: 'Instantané' }),
+  nommerChamps(z.strictObject({ kind: z.literal('rounds'), value: formulaSchema, plus: plusDeDuree.schema }), { kind: { label: 'Type' }, value: { label: 'Valeur' }, plus: plusDeDuree.libelle }, { label: 'Rounds' }),
+  nommerChamps(z.strictObject({ kind: z.literal('clock'), value: formulaSchema, unit: z.enum(['minutes', 'hours', 'days']), plus: plusDeDuree.schema }), { kind: { label: 'Type' }, value: { label: 'Valeur' }, unit: { label: 'Unité' }, plus: plusDeDuree.libelle }, { label: 'Durée chiffrée' }),
+  nommerChamps(z.strictObject({ kind: z.literal('untilDawn') }), { kind: { label: 'Type' } }, { label: "Jusqu'au lever du soleil" }),
+  nommerChamps(z.strictObject({ kind: z.literal('special'), text: z.string() }), { kind: { label: 'Type' }, text: { label: 'Texte' } }, { label: 'Spéciale' }),
+]);
+
+/** La zone d'un sort est posée par `placeSpellZone`, et son rebond déclaré par `applyCast` (`noyau/combatFlow.ts`), qui
+ *  les lisent aux feuilles `on: caster` : une zone et un rebond par sort, chacun dans une feuille `on: caster` de premier
+ *  niveau, joués quelle que soit l'issue d'un Test ; la zone sans `durationRounds`, qu'elle tient du sort. #5676 #5698 */
+function refuserLesOpsDuLancerHorsDuLanceur(flow: Flow<unknown>, ctx: z.RefinementCtx): void {
+  const vues = { zone: 0, chain: 0 };
+  const nom = { zone: 'la zone', chain: 'le rebond' } as const;
+  walkFlow(flow, (noeud, chemin) => {
+    if (noeud.kind !== 'effet' || !isEffectOp(noeud.effet)) return;
+    const feuille = noeud.effet;
+    const premierNiveau = chemin.length === 0 || (chemin.length === 2 && chemin[0] === 'etapes');
+    feuille.ops.forEach((o, i) => {
+      if (o.op !== 'zone' && o.op !== 'chain') return;
+      const path = [...chemin, 'effet', 'ops', i];
+      if (++vues[o.op] > 1) ctx.addIssue({ code: 'custom', path, message: o.op === 'zone' ? 'un sort pose une seule zone.' : 'un sort déclare un seul rebond.' });
+      if (o.op === 'zone' && o.durationRounds !== undefined) ctx.addIssue({ code: 'custom', path: [...path, 'durationRounds'], message: 'la zone d’un sort dure ce que dure le sort : sans « durationRounds ».' });
+      if (feuille.on !== 'caster' || !premierNiveau) ctx.addIssue({ code: 'custom', path, message: `${nom[o.op]} d’un sort se pose depuis une feuille « on: caster » de premier niveau.` });
+    });
+  });
+}
+
+/** Le Flow des effets d'un Sort. Famille des sorts : le Trait psy d'un sort vise une personne choisie, à durée d'horloge
+ *  (VDM 10 l.327-330) ; l'op différée se programme à sa feuille (`runCastFlow` → `applyLeafOps`), comme se jouent les ops
+ *  des autres crochets du walker ; la zone et le rebond sont ceux du sort (`refuserLesOpsDuLancerHorsDuLanceur`). */
+export const effetsDeSortSchema = mecaniqueDe({
+  'grantPsychTrait.envers': 'admis',
+  'grantPsychTrait.resistanceSiAmis': 'admis',
+  'grantPsychTrait.durationHours': 'admis',
+  'grantPsychTrait.durationWeeks': 'admis',
+  opsDifferees: 'admis',
+  zones: 'admis',
+  opsDuWalkerDeCombat: 'admis',
+  poussees: 'admis',
+  teleportations: 'admis',
+  rebonds: 'admis',
+  dureeDeLaSource: 'admis',
+}).flow
+  .superRefine((v, ctx) => { if (isFlowNode(v)) refuserLesOpsDuLancerHorsDuLanceur(v, ctx); });
+
+// ── Options de Surincantation. LDB 47 l.17 ──────────────────────────────────────────────────────────────────────────
+
+/** Les valeurs du Sort qu'une option change. */
+const valeursDOptionSchema = nommerChamps(z.strictObject({
+  range: spellRangeSchema.optional(),
+  target: spellTargetSchema.optional(),
+  duration: spellDurationSchema.optional(),
+  damage: z.number().optional(),
+}).superRefine((v, ctx) => {
+  if (!Object.keys(v).length) ctx.addIssue({ code: 'custom', message: 'écrire la Portée, la Cible, la Durée ou les Dégâts que l’option change, ou retirer « sort ».' });
+  if (v.target?.kind === 'area' && v.target.choixDeCibles)
+    ctx.addIssue({ code: 'custom', path: ['target', 'choixDeCibles'], message: 'le camp visé se choisit au lancement, avant toute option : retirer « choixDeCibles » de la Cible de l’option.' });
+}), {
+  range: { label: 'Portée' },
+  target: { label: 'Cible' },
+  duration: { label: 'Durée' },
+  damage: { label: 'Dégâts (projectile magique)' },
+});
+
+/** Une option à prix fixe, prise une fois. */
+const optionDeSurincantationSchema = nommerChamps(z.strictObject({
+  id: z.string().min(1),
+  label: z.string().min(1),
+  dr: z.number().int().min(1),
+  remplace: z.literal(true).optional(),
+  sort: valeursDOptionSchema.optional(),
+  effects: effetsDeSortSchema.optional(),
+}).superRefine((v, ctx) => {
+  if (!v.sort && !v.effects) ctx.addIssue({ code: 'custom', message: 'une option change le sort (« sort »), lui ajoute des effets (« effects »), ou les deux.' });
+  if (!opsRetenues(v.effects, (n) => n.op === 'push' && n.direction === 'auChoix').next().done)
+    ctx.addIssue({ code: 'custom', path: ['effects'], message: 'une option ne demande aucun cap au lanceur : écrire la direction de la poussée à la place de « auChoix ».' });
+}), {
+  id: { label: 'Identifiant' },
+  label: { label: 'Libellé' },
+  dr: { label: 'Coût en DR' },
+  remplace: { label: 'Remplace les effets du sort' },
+  sort: { label: 'Valeurs du sort changées' },
+  effects: { label: 'Effets' },
+});
+
+/** La feuille de Condition se lit-elle sur le seul lanceur (ou sur les règles de la partie) ? */
+const seLitSurLeLanceur = (f: Condition): boolean => {
+  if (f.kind === 'regle' || f.kind === 'casterChaosDomain') return true;
+  if (f.kind === 'relation') return false;
+  const acteurs = [...opsRetenues(f, (n) => 'who' in n)];
+  return acteurs.length > 0 && acteurs.every((n) => n.who === 'caster');
+};
+
+/** Des options de même condition et de même prix. */
+const groupeDeSurincantationSchema = nommerChamps(z.strictObject({
+  condition: conditionSchema.optional(),
+  prix: executeesDe().optional(),
+  echelle: z.literal(true).optional(),
+  options: listeCle(optionDeSurincantationSchema, 'id').optional(),
+}).superRefine((v, ctx) => {
+  if (!v.echelle && !v.options?.length) ctx.addIssue({ code: 'custom', message: 'un groupe ouvre au moins une option (« options ») ou l’échelle du sort (« echelle »).' });
+  if (v.condition) walkConditionLeaves(v.condition, (f) => {
+    if (!seLitSurLeLanceur(f)) ctx.addIssue({ code: 'custom', path: ['condition'], message: `la condition d’une option se juge sur le lanceur : « ${f.kind} » doit le nommer (« who: caster »), jamais la cible ni la scène.` });
+  });
+  if (!opsRetenues([v.prix, v.options], (n) => n.de === 'option').next().done)
+    ctx.addIssue({ code: 'custom', message: 'une option a un prix fixe : « de: option » appartient à l’échelle, dans les effets du sort.' });
+}), {
+  condition: { label: 'Condition', hint: 'Lue sur le lanceur' },
+  prix: { label: 'Prix', hint: 'Opérations subies une fois par le lanceur dès qu’une option du groupe est prise' },
+  echelle: { label: 'Gouverne l’échelle du sort', hint: 'Condition et prix valent aussi pour l’option « par +N DR » écrite dans les effets du sort' },
+  options: { label: 'Options' },
+});
+
+/** Les groupes d'options d'un porteur. */
+export const surincantationSchema = listeSansCle(z.array(groupeDeSurincantationSchema).min(1).superRefine((groupes, ctx) => {
+  if (groupes.filter((g) => g.echelle).length > 1) ctx.addIssue({ code: 'custom', message: 'un sort n’a qu’une échelle : un seul groupe porte « echelle ».' });
+  const vus = new Set<string>();
+  for (const [i, g] of groupes.entries()) {
+    for (const o of g.options ?? []) if (vus.has(o.id)) ctx.addIssue({ code: 'custom', path: [i, 'options'], message: `l’option « ${o.id} » est déjà dans un autre groupe : lui donner un autre id.` });
+    for (const o of g.options ?? []) vus.add(o.id);
+  }
+}));
+
+/** Refuse, sous `chemin`, plus d'une zone ou plus d'un rebond joués par les effets `deBase` et les `options` prises
+ *  ensemble. */
+export function refuserLesPosesEnTrop(ctx: z.RefinementCtx, chemin: (string | number)[], deBase: unknown, options: readonly { remplace?: true; effects?: unknown }[]): void {
+  for (const [op, nom] of [['zone', 'une zone'], ['chain', 'un rebond']] as const) {
+    const porte = (effets: unknown): boolean => !opsRetenues(effets, (n) => n.op === op).next().done;
+    const porteuses = options.filter((o) => porte(o.effects));
+    if (porteuses.length > 1 || (porte(deBase) && porteuses.some((o) => !o.remplace)))
+      ctx.addIssue({ code: 'custom', path: chemin, message: `le sort et ses options jouent au plus ${nom} : une seule option en pose, avec « remplace » si le sort en pose déjà.` });
+  }
+}
+
+/** Les options qu'un Talent ouvre aux Sorts d'un Domaine que lance son porteur. */
+export const surincantationDuDomaineSchema = structureDuDomaine(nommerChamps(z.strictObject({
+  domaine: ref('domain'),
+  groupes: surincantationSchema,
+}).superRefine((v, ctx) => {
+  if (v.groupes.some((g) => g.echelle)) ctx.addIssue({ code: 'custom', path: ['groupes'], message: '« echelle » gouverne l’échelle d’un sort : elle s’écrit au sort, jamais au Talent.' });
+  if (v.groupes.some((g) => g.options?.some((o) => o.sort))) ctx.addIssue({ code: 'custom', path: ['groupes'], message: '« sort » change les valeurs d’un sort : l’écrire au sort, jamais au Talent, qui ignore le sort lancé.' });
+  // Le Talent ignore ce que pose le sort lancé : une zone ou un rebond y exige toujours « remplace ».
+  refuserLesPosesEnTrop(ctx, ['groupes'], [{ op: 'zone' }, { op: 'chain' }], v.groupes.flatMap((g) => g.options ?? []));
+}), {
+  domaine: { label: 'Domaine', hint: 'Les sorts lancés dans ce Domaine offrent ces options au porteur' },
+  groupes: { label: 'Groupes d’options' },
+}), { raison: 'le Domaine dont un Talent ouvre les options de Surincantation : seul le def des Talents la compose', ticket: 7492 });

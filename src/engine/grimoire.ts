@@ -18,7 +18,7 @@
  * Objet grimoire (LDB 46 l.95-97, 47 l.19-21) : ÉLIGIBILITÉ (`canCastFromGrimoire`) et NI de lecture
  * (`GRIMOIRE_NI_MODS`), mains qu'elle prend (`refusDeLireAuGrimoire`).
  */
-import { Combatant } from './types';
+import { Combatant, type ItemInstance } from './types';
 import { bonus, effectiveChar } from './characteristics';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { collectionDuCatalogue, entreeDe, regle, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
@@ -71,13 +71,14 @@ export function knownCount(c: Combatant, family: CasterTalent['kind'], cat: Cata
   return n;
 }
 
-/** Nombre de Sorts connus d'un Domaine PRÉCIS : de son `domainId`, ou que le Domaine liste (`extraSpells`) —
- *  `VDM 02 l.190` (« appris au moins 8 Sorts s'y rapportant »/« du Domaine précédent »), LRCC 23 l.105. */
+/** Nombre de Sorts connus d'un Domaine PRÉCIS : de son `domainId`, que le Domaine liste (`extraSpells`), ou commun et
+ *  lancé dans ce Domaine (`domaineDuLancement`) — LDB 46 l.177 ; VDM 02 l.190 ; LRCC 23 l.105 ; LDB 47 l.309. */
 export function domainSpellsKnown(c: Combatant, domainId: string, cat: Catalogue = catalogueDuProcessus()): number {
   const listes = entreeDe('domains', domainId, cat)?.extraSpells ?? [];
   let n = 0;
   for (const x of c.spells ?? []) {
-    if (listes.some((id) => id === x) || entreeDe('spells', x, cat)?.domainId?.id === domainId) n++;
+    const sp = entreeDe('spells', x, cat);
+    if (listes.some((id) => id === x) || sp?.domainId?.id === domainId || (sp?.commun && domaineDuLancement(c, sp, cat) === domainId)) n++;
   }
   return n;
 }
@@ -143,14 +144,15 @@ export function magieMineureOuverte(c: Combatant, cat: Catalogue = catalogueDuPr
 
 /**
  * Le Domaine où `c` lance `spell` : un Sort qu'un Domaine du lanceur liste (`arcaneDomainsOf`) est un sort de CE
- * Domaine à tous égards (LRCC 23 l.105, VDM 15 l.404), son `domainId` d'abord ; à défaut, son `domainId`.
+ * Domaine à tous égards (LRCC 23 l.105, VDM 15 l.404), son `domainId` d'abord ; un Sort d'Arcane commun est du
+ * premier Domaine que pratique le lanceur (LDB 47 l.309) ; à défaut, son `domainId`. Un Rituel garde le sien.
  * MyEdO/game#5888
  */
 export function domaineDuLancement(c: Combatant, spell: SortAuDomaine, cat: Catalogue = catalogueDuProcessus()): string | undefined {
   const sp = entreeDe('spells', spell.id, cat);
-  const admis = sp?.family === 'arcane' && !sp.ritual ? arcaneDomainsOf(sp, cat) : null;
+  const admis = sp?.family === 'arcane' && !sp.ritual ? arcaneDomainsOf(sp, cat) : [];
   const pratiques = casterTalents(c, cat).flatMap((t) => (t.kind === 'arcane' && t.spec ? [t.spec] : []));
-  return admis?.find((d) => pratiques.includes(d)) ?? spell.domainId?.id;
+  return (admis === null ? pratiques[0] : admis.find((d) => pratiques.includes(d))) ?? spell.domainId?.id;
 }
 
 /** Ce que `domaineDuLancement` lit d'un sort : son id au catalogue et son Domaine. */
@@ -161,6 +163,14 @@ export function auDomaineDuLancement<S extends SortAuDomaine>(c: Combatant, spel
   const id = domaineDuLancement(c, spell, cat);
   return id === spell.domainId?.id ? spell : { ...spell, domainId: id ? { id } : undefined };
 }
+
+/** Le Domaine que porte la famille d'incantation `famille`, dont les Sorts n'en nomment aucun (`domains.json › famille`). */
+export const domaineDeLaFamille = (famille: CastingKind | undefined, cat: Catalogue): string | undefined =>
+  famille && collectionDuCatalogue('domains', cat).find((d) => d.famille === famille)?.id;
+
+/** Le Domaine d'un Sort pour un objet qui en sert un : le sien, sinon celui de sa famille. */
+export const domaineAssocie = (spell: SortAuDomaine & { family?: CastingKind }, cat: Catalogue): string | undefined =>
+  spell.domainId?.id ?? domaineDeLaFamille(spell.family, cat);
 
 /** Sorts connus que seule la Magie du Chaos ouvre : un par prise du Talent (LDB 10 l.706-708). */
 function sortsDesPrises(c: Combatant, cat: Catalogue): number {
@@ -261,7 +271,7 @@ export function learnableSpells(c: Combatant, cat: Catalogue = catalogueDuProces
 /** Un objet-grimoire dans le paquetage (LDB 47 l.19-21 — lecture à deux mains). Capacité par-OBJET
  *  `isGrimoire`, NON gatée sur le port (un grimoire dans le sac reste lisible) — lue PAR ID dans le
  *  catalogue (≠ nom — multilangue-safe). */
-export function carriedGrimoire(c: Combatant): { label: string } | undefined {
+export function carriedGrimoire(c: Combatant): ItemInstance | undefined {
   return (c.items ?? []).find((i) => itemCapability(i, 'isGrimoire') && !i.destroyed);
 }
 

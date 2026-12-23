@@ -41,6 +41,7 @@ import type { Duration } from './duration';
 import { RNG, roll, rollDice, formatDice } from './dice';
 import { MINUTES_PER_DAY, dureeEnJours, minutesParSemaine } from './clock';
 import { evalCondition, flattenFlow, isEffectOp, spellOps, type Condition, type FlowTestNode } from './flowCore';
+import type { IssueDeTest } from './issueDeTest';
 import { localisationDeLaZone } from './localisations';
 import { buildActorView } from './actorView';
 import { entreeDeFait, sourceDuLot, type Applique, type IssueDeMaladie, type OpAppliquee } from './faits';
@@ -188,7 +189,7 @@ const RESISTANCE_DE_CONTRACTION = { skill: { id: 'resistance' }, characteristic:
 
 /** LDB 20 l.25, l.41, l.51, l.64, l.90 ; LDB 16 l.105 */
 export function sujetDeContraction(disease: string, cat: Catalogue = catalogueDuProcessus()): SujetContextualise {
-  return { ...(entreeDe('maladies', disease, cat)?.testDeContraction ?? RESISTANCE_DE_CONTRACTION), disease };
+  return { ...(entreeDe('maladies', disease, cat)?.testDeContraction ?? RESISTANCE_DE_CONTRACTION), disease, contexte: 'contraction' };
 }
 
 /** Un Test contre une maladie : ce qu'il teste et sa Difficulté. */
@@ -199,7 +200,7 @@ function epreuveTiree(id: string, rng: RNG, cat: Catalogue): EpreuveDeMaladie | 
   const tirage = entreeDe('maladies', id, cat)?.epreuveTiree;
   if (!tirage) return undefined;
   const { test: { skill, difficulty } } = findTableEntry(tirage.entries, rollDice(tirage.die, rng));
-  return { sujet: { skill, disease: id }, difficulty };
+  return { sujet: { skill, disease: id, contexte: 'contraction' }, difficulty };
 }
 
 /** La Difficulté de Contraction que déclare la maladie `id`. LDB 20 l.25 */
@@ -634,9 +635,9 @@ function perteDe(dz: Disease, cat: Catalogue) {
   return undefined;
 }
 
-/** Les ops d'un Flow sans Test, joué à la Localisation `location`. */
-const opsALaLocalisation = (flow: Parameters<typeof flattenFlow>[0], location: HitLocation, cat: Catalogue): GameOp[] =>
-  flattenFlow(flow, { flags: {}, gameTime: 0, location }, cat).flatMap((e) => (isEffectOp(e) ? e.ops : []));
+/** Les ops d'un Flow sans Test, joué à la Localisation `location`, sous l'issue `issue` du Test qui le joue. */
+const opsALaLocalisation = (flow: Parameters<typeof flattenFlow>[0], location: HitLocation, cat: Catalogue, issue?: IssueDeTest): GameOp[] =>
+  flattenFlow(flow, { flags: {}, gameTime: 0, location, issue }, cat).flatMap((e) => (isEffectOp(e) ? e.ops : []));
 
 /** Une Localisation est-elle due à `dz`, sans que son instance l'impose : un symptôme la lit (`visiblePassive`,
  *  `perteLocalisee`). MSRC 16 l.140 ; LDB 20 l.176 */
@@ -660,20 +661,20 @@ export function localiserLaMaladie(c: PorteurDeMaladies, maladieId: string, loc:
   return de.perte.aLaLocalisation ? opsALaLocalisation(de.perte.aLaLocalisation, loc, cat) : [];
 }
 
-/** L'échec ou la réussite du Test de `perteLocalisee` de la maladie `diseaseName` de `c`, `be` son Bonus d'Endurance : au-delà
+/** L'issue `issue` du Test de `perteLocalisee` de la maladie `diseaseName` de `c`, `be` son Bonus d'Endurance : au-delà
  *  de `be` échecs, `perte` rend les ops `aLaPerte`, à jouer à sa Localisation. Mute `c`. LDB 20 l.176 ; CRB 039 l.181 */
 export function compterLaPerteLocalisee(
-  c: Combatant, diseaseName: string, success: boolean, be: number, cat: Catalogue,
+  c: Combatant, diseaseName: string, issue: IssueDeTest, be: number, cat: Catalogue,
 ): { applique: EntreeDuJournal[]; perte?: { ops: GameOp[]; localisation: HitLocation } } {
   const dz = (c.diseases ?? []).find((d) => d.id === diseaseName && d.phase === 'active' && d.localisation);
   const de = dz && perteDe(dz, cat);
-  if (success || !dz?.localisation || !de) return { applique: [] };
+  if (issue.reussi || !dz?.localisation || !de) return { applique: [] };
   const echecs = (dz.echecsDePerte ?? 0) + 1;
   dz.echecsDePerte = echecs;
   const localisation = dz.localisation;
   const perdue = echecs > be;
   const applique = [entreeDeMaladie(c, dz.id, { issue: 'perteLocalisee', valeur: 1, echecs, localisation, ...(perdue ? { perdue: true } : {}) })];
-  return perdue ? { applique, perte: { ops: opsALaLocalisation(de.perte.aLaPerte, localisation, cat), localisation } } : { applique };
+  return perdue ? { applique, perte: { ops: opsALaLocalisation(de.perte.aLaPerte, localisation, cat, issue), localisation } } : { applique };
 }
 
 /** Une perte de la Localisation `loc` de `c` lève la `perteLocalisee` qui la vise, avec ses symptômes ; une séquelle à `loc`

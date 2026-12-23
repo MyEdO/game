@@ -18,6 +18,8 @@
 import { describe, expect, it } from 'vitest';
 import {
   careerLevels,
+  careers,
+  levelsForCareer,
   classes,
   creatures,
   estMention,
@@ -161,7 +163,7 @@ describe('dotations : ce que le catalogue NOMME est une référence (#1463 L-ref
   });
 
   it('la `spec` d’une dotation s’AFFICHE — sur la donnée réelle, jamais une réf forgée', () => {
-    const site = dotations().find(({ ref }) => 'spec' in ref && ref.id === 'outils-professionnels' && ref.spec === 'Maréchal-ferrant');
+    const site = dotations().find(({ ref }) => 'spec' in ref && ref.id === 'outils-professionnels' && ref.spec === 'marechal-ferrant');
     expect(site, 'aucune dotation `outils-professionnels (Maréchal-ferrant)` en donnée — le témoin a disparu').toBeTruthy();
     expect(trappingRefLabel(site!.ref)).toBe('Outils professionnels (Maréchal-ferrant)');
     const choix = dotations().find(({ ref }) => 'pick' in ref && ref.of.some((b) => 'spec' in b && b.id === 'atelier' && b.spec != null));
@@ -184,7 +186,7 @@ describe('choix de dotation dans le corpus', () => {
     ]);
     const choixAA = siegeEngines().filter((engin) => engin.source.book === 'aux-armes').map((engin) => engin.id);
     const octroyes = valeursDeLEmplacement(piece, { size: 'moyenne' }, cat).map((index) => {
-      const resolues = resolveTrappingChoices(dotations, { [piece.adresse]: index }, cat);
+      const resolues = resolveTrappingChoices(dotations, { [piece.adresse]: index }, cat).map(({ ref }) => ref);
       expect(resolues).toContainEqual({ label: 'Affût', nature: 'vehicule' });
       const possessions = possessionGrantsFromRefs(resolues, 'artilleur', desDuTest).filter((p) => p.nature === 'engin');
       expect(possessions).toHaveLength(1);
@@ -210,7 +212,7 @@ describe('les dotations d’une carrière propre au 5e ne donnent que des objets
   const objets = collectionDuCatalogue('trappings', SOUS_5E);
   const ids = (refs: readonly BrancheDeDotation[]): string[] =>
     refs.flatMap((r) => [...('lot' in r ? ids(r.lot) : []), ...('pick' in r ? ids(r.of) : []), ...('id' in r && r.id ? [r.id] : [])]);
-  const niveaux = careerLevels.filter((l) => coeurDeLEntree(entreeDe('careers', l.career.id, SOUS_5E)!, SOUS_5E) === '5e');
+  const niveaux = careers.filter((c) => coeurDeLEntree(c, SOUS_5E) === '5e').flatMap((c) => levelsForCareer(c.id));
 
   it.each(niveaux.map((l) => l.id))('%s', (niveau) => {
     const l = niveaux.find((x) => x.id === niveau)!;

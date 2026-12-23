@@ -48,6 +48,12 @@ export interface OvercastSpell {
   damagePerSL?: PerSL;
 }
 
+/** Ce qu'un Sort sous option garde de sa description : les valeurs imprimées que ses options changent, absent sans option
+ *  prise. LDB 47 l.15 */
+export interface AuxValeursInitiales {
+  initiales?: Required<Pick<OvercastSpell, 'range' | 'target' | 'duration'>>;
+}
+
 /** Les échelles et les paliers que l'option du Sort paie (`de: 'option'`), ceux des tables qu'il tire compris. */
 export function clausesDOption(spell: Pick<OvercastSpell, 'effects' | 'damagePerSL'>, cat: Catalogue): Record<string, unknown>[] {
   const tables = [...opsRetenues(spell.effects, (n) => n.op === 'rollTable' && n.table !== undefined)]
@@ -67,20 +73,20 @@ export function cransDOption(spell: OvercastSpell, surplus: number, cat: Catalog
 /**
  * Axes de Surincantation PERMIS pour CE sort — prédicat UNIQUE, lu par la modale, par
  * réglage `cast.surincantation*` et par le plan de l'IA. `LDB 47 l.15`, `l.27`, `l.28` ; `LDB 42 l.9-11` ;
- * `LDB 41 l.21-27` ; `VDM 02 l.198-199` ; `CRB 070 l.77-79`.
+ * `LDB 41 l.21-27` ; `VDM 02 l.198-199` ; `CRB 070 l.77-79`. Sous option, un axe que la valeur initiale ferme reste
+ * fermé (LDB 47 l.15), sauf sous le Tableau de `VDM 02 l.203`.
  */
-export function overcastAxesFor(spell: OvercastSpell, missile: boolean, cat: Catalogue = catalogueDuProcessus()): OvercastAxis[] {
+export function overcastAxesFor(spell: OvercastSpell & AuxValeursInitiales, missile: boolean, cat: Catalogue = catalogueDuProcessus()): OvercastAxis[] {
   const source = overcastSourceOf(spell);
-  const vous = spell.range?.kind === 'self' || spell.target?.kind === 'self';
-  const permis: Record<OvercastAxis, boolean> = {
-    range: spell.range?.kind === 'distance' || (spell.range?.kind === 'touch' && source === 'blessing'),
-    zone: spell.target?.kind === 'area',
-    duration: spell.duration?.kind === 'rounds' || spell.duration?.kind === 'clock',
-    targets: !vous && spell.target?.kind === 'count',
-    damage: true,
-    option: clausesDOption(spell, cat).length > 0,
-  };
-  return overcastAxes(source, missile, cat).filter((a) => permis[a]);
+  const ouvre = ({ range, target, duration }: Pick<OvercastSpell, 'range' | 'target' | 'duration'>): Record<Exclude<OvercastAxis, 'damage' | 'option'>, boolean> => ({
+    range: range?.kind === 'distance' || (range?.kind === 'touch' && source === 'blessing'),
+    zone: target?.kind === 'area',
+    duration: duration?.kind === 'rounds' || duration?.kind === 'clock',
+    targets: range?.kind !== 'self' && target?.kind === 'count',
+  });
+  const lus = [ouvre(spell), ...(spell.initiales && overcastModel(source, cat) === 'ldb' ? [ouvre(spell.initiales)] : [])];
+  return overcastAxes(source, missile, cat).filter((a) =>
+    a === 'damage' || (a === 'option' ? clausesDOption(spell, cat).length > 0 : lus.every((permis) => permis[a])));
 }
 
 /**
@@ -116,6 +122,23 @@ export function overcastStepCost(source: OvercastSource, cat: Catalogue = catalo
   return overcastModel(source, cat) === 'vdm' ? 1 : 2;
 }
 
+/** Les DR encore à dépenser sur `surplus` : ce qui reste après les pas alloués aux axes (`overcastStepCost` chacun), l'échelle
+ *  du Sort (`option`, déjà en DR) et les options à prix fixe prises. LDB 47 l.15-17 ; VDM 02 l.196 */
+export function drRestantsDeSurincantation(
+  source: OvercastSource, surplus: number, alloues: Partial<Record<OvercastAxis, number>>, options: readonly { dr: number }[] = [], cat: Catalogue = catalogueDuProcessus(),
+): number {
+  const { option = 0, ...axes } = alloues;
+  const pas = Object.values(axes).reduce((n, k) => n + k, 0);
+  return surplus - pas * overcastStepCost(source, cat) - option - options.reduce((n, o) => n + o.dr, 0);
+}
+
+/** `valeur` d'un axe multipliée par la Surincantation (`mult` : `multiplicateurDeZone`, `overcastDurationParts`). Quand une
+ *  option a changé la valeur, chaque pas ajoute l'`initiale` (LDB 47 l.15) ou le Tableau multiplie celle de l'option
+ *  (`VDM 02 l.203`). */
+export function valeurSurincantee(source: OvercastSource, valeur: number, mult: number, cat: Catalogue = catalogueDuProcessus(), initiale?: number): number {
+  return initiale === undefined || overcastModel(source, cat) === 'vdm' ? valeur * mult : valeur + initiale * (mult - 1);
+}
+
 /** Cibles SUPPLÉMENTAIRES débloquées par `steps` pas alloués à l'axe Cible. Arcane/Miracle : ×initial
  *  (chaque pas ajoute la valeur de Cible initiale du sort) ; Bénédiction : +1 par pas (FIXE). Sous VDM,
  *  `steps` = DR dépensés sur la colonne « Cible additionnelle » du Tableau de Surincantation. */
@@ -141,11 +164,13 @@ export function overcastDurationParts(source: OvercastSource, steps: number, cat
   return source === 'blessing' ? { mult: 1, bonusRounds: BLESSING_STEP * steps } : { mult: 1 + steps, bonusRounds: 0 };
 }
 
-/** Portée EFFECTIVE (mètres) après `steps` pas de Portée. Arcane/Miracle : base × (1 + pas) ;
+/** Portée EFFECTIVE (mètres) après `steps` pas de Portée. Arcane/Miracle : base × (1 + pas), ou base + `initiale` × pas
+ *  quand une option a changé la base (`valeurSurincantee`) ;
  *  Bénédiction : base + 6 m × pas (FIXE — étend même une portée Contact, 0 m, LDB 41 l.27). */
-export function effectiveRangeMetres(source: OvercastSource, baseMetres: number, steps: number, cat: Catalogue = catalogueDuProcessus()): number {
-  if (overcastModel(source, cat) === 'vdm') return baseMetres * (vdmRow(steps, cat)?.range ?? 1);
-  return source === 'blessing' ? baseMetres + BLESSING_STEP * steps : baseMetres * (1 + steps);
+export function effectiveRangeMetres(source: OvercastSource, baseMetres: number, steps: number, cat: Catalogue = catalogueDuProcessus(), initiale?: number): number {
+  if (source === 'blessing') return baseMetres + BLESSING_STEP * steps;
+  const mult = overcastModel(source, cat) === 'vdm' ? vdmRow(steps, cat)?.range ?? 1 : 1 + steps;
+  return valeurSurincantee(source, baseMetres, mult, cat, initiale);
 }
 
 /** Dégât SUPPLÉMENTAIRE après `steps` DR alloués à la colonne « Dégât en plus » du Tableau de

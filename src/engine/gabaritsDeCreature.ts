@@ -279,7 +279,7 @@ export function deplierLesDotations(gabarits: readonly GabaritApplique[], invent
   for (const g of gabarits) {
     const def = gabaritDe(g.id, cat);
     const dotations = [...def.dotations ?? [], ...optionsPrises(def, g).flatMap((o) => o.dotations ?? [])];
-    for (const ref of resolveTrappingChoices(dotations, (g.choix?.dotations ?? {}) as ChoixDeDotation, cat)) {
+    for (const { ref } of resolveTrappingChoices(dotations, (g.choix?.dotations ?? {}) as ChoixDeDotation, cat)) {
       if ('text' in ref) libres.push(ref);
       else if ('id' in ref && !('type' in ref) && !(ref.id in out)) {
         const nombre = ref.count && 'fixed' in ref.count ? ref.count.fixed : 1;

@@ -41,6 +41,8 @@ const COUVERT_AILLEURS = new Map<string, string>([
   ['vomi-bileux', 'attaque de zone (creatureAttacks.ts + combatFlow)'],
   ['hurlement-de-la-bete-indomptable', 'cri de zone — manœuvre gratuite 1 Avantage, 3 Assourdi + Calme→3 Brisé (creatureAttacks.ts + combatFlow)'],
   ['frisson-paralysant', 'attaque-Action de mêlée magique, 1 Sonné/DR sans dégât (creatureAttacks.ts + combatFlow)'],
+  ['portail-vivant', 'Action sur soi — Test de Force Mentale puis `summon` de 1d10 (grantsManeuvers, selfManeuversOf) ; restent en desc le Test de Calme du Round blessé et la fermeture du portail pour la rencontre (EER 103 l.143)'],
+  ['declencheur-de-frenesie', 'attaque-Action de mêlée sans Dégâts, Test de Force Mentale de la cible → Frénésie (creatureAttacks.ts) ; restent en desc la première cible choisie et la fin à 1 Blessure (EERC 024 l.21)'],
   ['venin', 'Empoisonné sur PB infligés — `effects` AUTHORÉ du trait (Test de Résistance paramétré par l’arg, fireTriggers onHit)'],
   ['constricteur', 'Empêtré sur touche — `effects` AUTHORÉ du trait (condition empetre, escapeStrength=Force, fireTriggers onHit)'],
   ['contagieux', 'transmet au TOUCHER la maladie hébergée (`$arg`) — `effects` AUTHORÉ onHit on:victim → op `exposeDisease{difficultyShift:-2, incubation:\'instant\'}` (ops.ts:1576), moissonnée par `applyAttackResult` (combatFlow.ts:2124) et résolue au bilan de fin de combat (`decideCombatEndHeroTests`, combatFlow.ts:5029) ; cf. `noyau/contagieux.hors-store.test.ts`'],
@@ -124,7 +126,7 @@ const JOURNAL_MJ = new Map<string, string>([
   ['siphonnage-de-sort', 'se déclenche quand un ENNEMI résout une incantation : `onCastResolved` est émis sur le LANCEUR (`self: caster`, combatFlow.ts:4271) et `emitCombatEvent` diffuse à `audience ?? [self]` (combatEvents.ts:32), aucun Trigger n\'observe le cast d\'autrui ; la table `vdm-siphonnage-de-sort` (tables.json) existe et reste à câbler — #862'],
   // Traits VO (#5966) au seul texte : aucun champ de mécanique en donnée.
   ['telepathie', 'Lustria 151 — pas de canal de communication mentale'],
-  ['cameleon', 'Lustria 151 — aucun op de DR imposé au Test d’AUTRUI qui le vise : `incomingAttackMod` porte un modificateur en %, pas en DR, et aucun op ne vise le Test de Perception d’un observateur (#5966)'],
+  ['cameleon', 'Lustria 151 — aucun op de DR imposé au Test d’AUTRUI qui le vise : `incomingAttackMod` et `incomingTestMod` portent un modificateur en %, pas en DR (#5966)'],
   ['compagnon-duperie', 'ADE3 81 — octroi au lanceur LIÉ à 4 yards : aucune cible « lanceur lié », `aura` porte au Bonus d’une Caractéristique ; pas d’octroi de Talent conditionné à sa possession (+1 DR sinon)'],
   ['compagnon-divination', 'ADE3 81 — octroi au lanceur LIÉ à 4 yards : aucune cible « lanceur lié », `aura` porte au Bonus d’une Caractéristique ; pas d’octroi de Talent conditionné à sa possession (+1 DR sinon)'],
   ['compagnon-perception', 'ADE3 81 — octroi au lanceur LIÉ à 4 yards : aucune cible « lanceur lié », `aura` porte au Bonus d’une Caractéristique ; pas d’octroi de Talent conditionné à sa possession (+1 DR sinon)'],
@@ -139,7 +141,6 @@ const JOURNAL_MJ = new Map<string, string>([
   ['main-massue', 'EERC 62 — aucun op ne modifie le jet de sévérité d’une Blessure critique infligée'],
   ['impregne-de-mort', 'EERC 64 — aucun op ne porte +DR ou un malus à l’incantation d’un Domaine nommé dans un rayon en mètres : `aura` porte au Bonus d’une Caractéristique, `castWard` vise tout Sort'],
   ['fontaine-de-flammes', 'EERC 21 — aucun op n’ouvre une manœuvre sans son coût en Avantage : `gainAdvantage` donnerait l’Avantage lui-même'],
-  ['portail-vivant', 'EER 191 — `summon` nomme une créature fixe : le livre dit « démons mineurs appropriés à son dieu » sans en nommer un'],
   ['regard-vampirique', 'Lustria 73 — aucun op de contrôle d’une créature par Test opposé, ni de durée en heures par DR (#5966)'],
 ]);
 
@@ -192,7 +193,7 @@ const DISPATCH = new Set<string>([
   // (hors Bête) NON modélisée (pas de concept de créature « vulnérable comme un démon/mort-vivant » —
   // rien d'inventé) : documentée sur la capability `spellDomainImmunity`.
   'manifestation-de-ghur',
-  'regeneration', 'resistance-a-la-magie', 'ruse', 'sang-corrosif', 'stupide', 'taille', 'territorial',
+  'regeneration', 'resistance-a-la-magie', 'ruse', 'sang-corrosif', 'stupide', 'taille', 'territorial', 'sinistre',
   'toile', 'vision-nocturne', 'vol',
   // Gabarits de Troll (TT 10 l.153, l.167, l.181, l.227) : `effects` (onHit conféré, onCombatStart/onTurnEnd) et `passive` (`jetDeTraitDivise`).
   'vomi-corrupteur', 'regeneration-pourrie', 'pas-une-butte', 'sage-des-eaux',
@@ -205,14 +206,14 @@ const DISPATCH = new Set<string>([
   // trait « Frénésie ») + `capabilities.psychType:'animosite'`+`psychCible:'slaanesh'` (Animosité fixe,
   // parsePsychTraits — la réciproque Slaanesh→porteur est le MÊME canal `targetedTrigger`, posée côté
   // statblocs Slaanesh) + `passive` : `grantTalent` (Savoir-vivre (Suivants de Khorne), structurel —
-  // `talentEffects.traitGrantedTalents`), `castPenalty{blocked}` ×2 (Langue (Magick)/Focalisation,
+  // `talentEffects.talentsOctroyes`), `castPenalty{blocked}` ×2 (Langue (Magick)/Focalisation,
   // exemption dissipation STRUCTURELLE), `grantCareerTalent` ×10 (achats hors-Carrière au tarif normal
   // — `talentEffects.careerTalentAdditions`, étendu aux Traits).
   'marque-de-khorne',
   // Marque de Tzeentch (EDOC 13 l.522-524) : `capabilities.psychType:'animosite'`+`psychCible:'nurgle'`
   // (Animosité fixe, parsePsychTraits — la réciproque Nurgle→porteur est le MÊME canal `targetedTrigger`,
   // posée côté statblocs Nurgle) + `grantGroups:['tzeentch']` + `passive` : `grantTalent` (Savoir-vivre
-  // (Disciples de Tzeentch), structurel — `talentEffects.traitGrantedTalents`), `grantCareerTalent` ×10
+  // (Disciples de Tzeentch), structurel — `talentEffects.talentsOctroyes`), `grantCareerTalent` ×10
   // (achats hors-Carrière au tarif normal — `talentEffects.careerTalentAdditions`) + `capabilities.markMutations`
   // (tirage 1d10/3 Mutations alternées mental/phys, `noyau/monde/spawn.spawnMutations`).
   'marque-de-tzeentch',

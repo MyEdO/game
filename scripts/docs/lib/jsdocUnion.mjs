@@ -496,6 +496,9 @@ export function readZodUnionMembers(index, alias, discriminant, tool, opts = {})
   }
 }
 
+/** Le type que rend un schéma nommé de la grammaire, ou la fonction qui le bâtit, quand un champ le compose. */
+const TYPES_DES_SCHEMAS = { formulaSchema: 'Formula', conditionSurLaVue: 'Condition' }
+
 /**
  * Membres de la SORTIE d'un schéma zod déclaré `const nom = …` au premier niveau de `sf` — le vocabulaire lu à sa
  * source quand le type du moteur en dérive (`z.output`). Un `enumNomme({ cle: 'Libellé', … })` rend ses clés (JSDoc de
@@ -524,6 +527,8 @@ export function readSchemaUnionMembers(sf, text, nom, tool) {
     if (appel(init, 'z.literal') && ts.isStringLiteral(init.arguments[0])) return `'${init.arguments[0].text}'`
     if (appel(init, 'z.literal') && [ts.SyntaxKind.TrueKeyword, ts.SyntaxKind.FalseKeyword].includes(init.arguments[0].kind)) return init.arguments[0].getText(sf)
     for (const t of ['number', 'string', 'boolean']) if (appel(init, `z.${t}`)) return t
+    const schema = ts.isCallExpression(init) ? init.expression : init
+    if (ts.isIdentifier(schema) && Object.hasOwn(TYPES_DES_SCHEMAS, schema.text)) return TYPES_DES_SCHEMAS[schema.text]
     return abandon(`champ zod non traduit en type : ${init.getText(sf)}`)
   }
   const lire = (n) => {

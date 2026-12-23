@@ -20,6 +20,7 @@ import type { LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.test
 import { dataLabel } from '../data/schemas/dataLabel';
 import { testScene } from '../scenes/test-fixture';
 import { BETE_DE_FIXTURE, LIVRE_DE_LA_BETE } from './betesDeFixture.testkit';
+import { moralDeTest } from '../engine/moralDeTest.testkit';
 
 const SOURCE = { book: 'livre-de-base', page: 1 } as const;
 const NAVIRE = idDeFixture('vehicle', 'navire-de-fixture');
@@ -39,7 +40,7 @@ const AVEC = { kind: 'avec-son-proprietaire' } as const;
 const bete = (ownerId: string, label: string): PossessionInput => ({ ownerId, nature: 'bete', ref: { id: BETE_DE_FIXTURE }, label, location: AVEC, items: [] });
 const navire = (ownerId: string): PossessionInput => ({
   ownerId, nature: 'navire', vehicleId: NAVIRE, location: AVEC, items: [],
-  naval: { morale: { score: 0, lastMoraleWeek: 0, factors: [] } },
+  jauges: moralDeTest({ score: 0 }),
 } as unknown as PossessionInput);
 
 /** Un engagé `g` au groupe, un réserviste `r` de la compagnie « Candidats » ; `g` a un cheval et un poney qui porte un

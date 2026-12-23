@@ -114,8 +114,8 @@ describe('#6089 — Bouclier céruléen : +DR PA contre le seul corps à corps',
     const { H } = combat();
     const lanceur = enCombat(H);
     const degats = 20;
-    const melee = woundsFromHit(arme(), lanceur, 'corps', degats, 0, 1, 'moyenne');
-    const tir = woundsFromHit(arme({ type: 'distance' }), lanceur, 'corps', degats, 0, 1, 'moyenne');
+    const melee = woundsFromHit(arme(), lanceur, 'corps', degats, 0, 1, undefined);
+    const tir = woundsFromHit(arme({ type: 'distance' }), lanceur, 'corps', degats, 0, 1, undefined);
     expect(tir - melee).toBe(REUSSITE.sl);
   });
 });

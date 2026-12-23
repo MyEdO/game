@@ -9,7 +9,7 @@ import { elanFixe } from '../engine/elan.testkit';
 import { describe, expect, it } from 'vitest';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { opPoseeDe } from '../engine/journal.testkit';
-import { itemFromTrappingById } from '../engine/items';
+import { attacherLaMutation, itemFromTrappingById } from '../engine/items';
 import { isRation } from '../engine/items';
 import { contractDisease } from '../engine/disease';
 import { aubeApresNuits, dawnMinute, dayIndex, MINUTES_PER_DAY } from '../engine/clock';
@@ -40,7 +40,6 @@ import { creerPartie } from './partie';
 import type { Jeu } from './etat';
 import { DESIGNATIONS } from './designations';
 import type { MapPlace, CouchageDAuberge, PlaceService, ReposDAuberge, WorldMap } from './worldMap';
-import { attachMutation } from '../engine/corruption';
 import { makeRNG } from '../engine/dice';
 import { poserBattleRng, seedBattleRng } from './battleRng';
 import { findMutationById } from '../data';
@@ -627,7 +626,7 @@ describe('le logement de la réserve', () => {
   it('le temps émet pour le membre le début du jour, et le réveil à celui qui a dormi sous un toit seulement', () => {
     const desespere = (id: string) => hero(id, { traits: [{ id: 'desespoir' }] });
     const sporadique = hero('sporadique');
-    attachMutation(sporadique, { ...findMutationById('haine-sporadique')!, roll: 1 }, makeRNG(7));
+    attacherLaMutation(sporadique, { ...findMutationById('haine-sporadique')!, roll: 1 }, makeRNG(7), []);
     const banc = bancALaReserve([hero('temoin')], [desespere('aLAbri'), hero('temoinAbri'), desespere('auVillage'), hero('temoinVillage'), sporadique]);
     for (const id of ['aLAbri', 'temoinAbri']) banc.getState().installerLeMembre(id, a('relais'));
     for (const id of ['auVillage', 'temoinVillage']) banc.getState().installerLeMembre(id, a('village'));

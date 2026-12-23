@@ -5,14 +5,12 @@ import { t } from '../../../i18n';
 import { espaceLibre, type MilieuDesBatiments } from './espaceLibre';
 import { emprisesDuBati } from '../bati/angles';
 import type { Scene } from '../scene';
-import { convexesDe, entrePoints, type PlanDuBatiment, type Point } from './plan';
+import { convexesDe, passagesDuPlan, type PlanDuBatiment, type Point } from './plan';
 
 /** Le pas (m) des nœuds d'un parcours. */
 const MAILLE_M = 0.25;
 /** Le recul (m) d'un nœud devant un passage ou un bout de volée. */
 const RECUL_M = 0.6;
-/** L'écart (m) à la tête d'une volée où se tient le nœud de sa dernière marche : au bord même, l'arrondi le perd entre marche et plancher. */
-const DERNIERE_MARCHE_M = 0.05;
 /** Le pas (m) dont se mesure la place libre d'une pièce. */
 const PAS_DE_PLACE_M = 0.1;
 /** La part de la place libre d'une pièce sous laquelle un passage n'ouvre qu'un recoin. */
@@ -30,18 +28,8 @@ function parcoursDe(plan: PlanDuBatiment, pleins?: Pleins) {
   const pres = ({ x, y }: Point) => x > x0 && x < x1 && y > y0 && y < y1;
   const libre = espaceLibre([plan], { ouverte: () => true, obstacles: pleins?.filter((o) => o.contour.some(pres)), dehors: (p, y) => (Math.abs(y) < 1 && pres(p) ? 0 : null) });
 
-  const passages: { id: string; chaine: Point[]; cotes: number[] }[] = plan.volees.map(({ passage, troncons, bas, haut }) => {
-    const pied = troncons[0], tete = troncons[troncons.length - 1];
-    const hors = (a: Point, b: Point, recul = RECUL_M) => entrePoints(a, b, -recul / Math.hypot(b.x - a.x, b.y - a.y));
-    return { id: passage, cotes: [bas, ...troncons.map((t) => t.bas), haut, haut], chaine: [hors(pied.a, pied.b), ...troncons.map((t) => (t.marches ? t.a : entrePoints(t.a, t.b, 0.5))), hors(tete.b, tete.a, -DERNIERE_MARCHE_M), hors(tete.b, tete.a)] };
-  });
-  const departs: Point[] = [];
-  for (const { niveau, sol, parois } of plan.planchers) for (const { nature, a, b, baies } of parois) for (const o of baies) {
-    const l = Math.hypot(b.x - a.x, b.y - a.y), m = entrePoints(a, b, (o.debut + o.fin) / 2 / l), n = { x: -(b.y - a.y) / l * RECUL_M, y: (b.x - a.x) / l * RECUL_M };
-    const cotes = [{ x: m.x + n.x, y: m.y + n.y }, { x: m.x - n.x, y: m.y - n.y }];
-    if (nature !== 'gardeCorps') passages.push({ id: o.passage, cotes: [sol, sol], chaine: cotes });
-    if (nature === 'facade' && niveau === 0) departs.push(...cotes.filter((p) => !libre.pieceA(p, 0)));
-  }
+  const passages = passagesDuPlan(plan, RECUL_M);
+  const departs = passages.flatMap(({ baie, chaine }) => baie?.paroi === 'facade' && baie.niveau === 0 ? chaine.filter((p) => !libre.pieceA(p, 0)) : []);
   return { libre, passages, departs };
 }
 
@@ -84,15 +72,16 @@ function recoins(plan: PlanDuBatiment, pleins: Pleins): { piece: string; passage
       const h = libre.aller(de, p, cote);
       return h !== null && Math.abs(h - sol) < PAS_DE_PLACE_M && dansLeContour(p, contour) ? h : null;
     };
-    const place = (de: Point) => {
+    /** De `de`, tient-on moins de `places` places d'un seul tenant ? */
+    const etroit = (de: Point, places: number) => {
       const vus = new Set(['0,0']), file = [{ i: 0, j: 0, p: de }];
-      for (const { i, j, p } of file) for (let u = i - 1; u <= i + 1; u++) for (let v = j - 1; v <= j + 1; v++) {
+      for (const { i, j, p } of file) if (vus.size >= places) return false; else for (let u = i - 1; u <= i + 1; u++) for (let v = j - 1; v <= j + 1; v++) {
         const q = { x: de.x + u * PAS_DE_PLACE_M, y: de.y + v * PAS_DE_PLACE_M };
         if (vus.has(`${u},${v}`) || y(q, p) === null) continue;
         vus.add(`${u},${v}`);
         file.push({ i: u, j: v, p: q });
       }
-      return vus.size;
+      return vus.size < places;
     };
     const xs = contour.map((p) => p.x), ys = contour.map((p) => p.y);
     let entiere = 0;
@@ -100,11 +89,21 @@ function recoins(plan: PlanDuBatiment, pleins: Pleins): { piece: string; passage
     passages.forEach(({ id: passage, chaine, cotes }, i) => {
       // D'une volée, son pied et sa dernière marche ; d'une baie, ses deux côtés.
       const noeuds = i < volees ? [0, chaine.length - 2] : [0, 1];
-      if (noeuds.some((n) => Math.abs(cotes[n] - sol) < PAS_DE_PLACE_M && y(chaine[n]) !== null && place(chaine[n]) < PART_D_UN_RECOIN * entiere)
+      if (noeuds.some((n) => Math.abs(cotes[n] - sol) < PAS_DE_PLACE_M && y(chaine[n]) !== null && etroit(chaine[n], PART_D_UN_RECOIN * entiere))
         && !dits.some((d) => d.piece === id && d.passage === passage)) dits.push({ piece: id, passage });
     });
   }
   return dits;
+}
+
+/** Les baies que nul ne franchit droit tant qu'une volée, sa rampe ou son échelle, tient devant : on y passe si elle s'ôte. */
+function baiesBarrees(plan: PlanDuBatiment): { volee: string; passage: string }[] {
+  const franchies = (volees: PlanDuBatiment['volees']) => {
+    const { libre, passages } = parcoursDe({ ...plan, volees });
+    return passages.slice(volees.length).filter(({ chaine: [de, vers], cotes }) => libre.aller(de, vers, cotes[0]) !== null).map((p) => p.id);
+  };
+  const toutes = new Set(franchies(plan.volees));
+  return plan.volees.flatMap((v) => franchies(plan.volees.filter((w) => w !== v)).filter((id) => !toutes.has(id)).map((passage) => ({ volee: v.passage, passage })));
 }
 
 /** Les maisons de `scene` hors du bâtiment `b`, pleines jusqu'à leur corniche. */
@@ -125,6 +124,7 @@ export function signalementsDuBatiment(b: Batiment, plan: PlanDuBatiment, pleins
     if (i < plan.volees.length && !foules.slice(1, -1).some(Boolean)) dits.push(t('bati.signalement.escalier-bouche', { passage: id }));
     else if (foules.some((foule, n) => foule && !degages[i].foules[n])) dits.push(t('bati.signalement.passage-encombre', { passage: id }));
   });
+  for (const barree of baiesBarrees(plan)) dits.push(t('bati.signalement.volee-devant-porte', barree));
   if (pleins) for (const { piece, passage } of recoins(plan, pleins)) dits.push(t('bati.signalement.recoin', { passage, ...lieu(piece) }));
   for (const local of b.locaux ?? []) {
     const siennes = pieces.filter((p) => p.local?.id === local.id);

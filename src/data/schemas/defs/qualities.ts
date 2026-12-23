@@ -3,8 +3,17 @@ import { nommerChamps } from '../grammaire/meta';
 /** LDB 62-63 ; AA ; MDG */
 import { z } from 'zod';
 import { document } from '../grammaire/document';
-import { passifsDe, triggeredEffectSchema } from '../grammaire/mecanique';
-import { enumNomme, sangleDeBouclierSchema } from '../grammaire/valeurs';
+import { mecaniqueDe, REGIMES_DES_EFFETS_DECLENCHES } from '../grammaire/mecanique';
+import { ARG_TEMPLATE, litLArgumentDeLInstance } from '../../../engine/flowCore';
+import { contreSchema } from '../grammaire/reference';
+import {
+  enumNomme,
+  polariteSchema,
+  sangleDeBouclierSchema,
+  specsSourceSchema,
+} from '../grammaire/valeurs';
+import { listeSansCle } from '../grammaire/liste-sans-cle';
+import { clauseDObjetDe, donsDeLaQualite, LIBELLES_DES_DONS, protectriceMajoreeSchema, sauvegardeDObjetSchema, voleeSchema } from '../grammaire/objetMagique';
 import { affinerAvecCatalogues, refs } from '../grammaire/ref';
 import { entreeDe } from '../catalogue/catalogue';
 
@@ -41,8 +50,14 @@ export const qualityCapabilitiesSchema = nommerChamps(z.strictObject({
   sansPenaliteDePortee: z.boolean().optional(),
   /** DPG 27 l.58 */
   incidentSurDoublePair: z.boolean().optional(),
-  /** CRB 086 l.304 */
+  /** Portée par une arme, ce qu'elle inflige ; par une armure, ce qui frappe où elle est portée. CRB 086 l.304 ; ADE II 04 l.364 */
   critiqueAuPlusBas: z.boolean().optional(),
+  /** ADE II 04 l.248 */
+  critiqueInversible: z.boolean().optional(),
+  /** ADE II 04 l.287 */
+  volee: voleeSchema.optional(),
+  /** ADE II 04 l.269 */
+  echelonAuDessus: refs('skill', { min: 1 }).optional(),
   /** À Répétition : chargeur (Indice). */
   magazine: z.boolean().optional(),
   /** Salve : chargeur (Indice), pénalité de chaque tir suivant du Round. */
@@ -61,12 +76,28 @@ export const qualityCapabilitiesSchema = nommerChamps(z.strictObject({
   paDeBouclier: z.boolean().optional(),
   /** CRB 087 l.38 */
   sangle: sangleDeBouclierSchema.optional(),
-  /** LDB 62 l.240 ; CRB 086 l.218-220 ; CRB 087 l.34 */
-  bonusDOpposition: z.boolean().optional(),
+  /** LDB 62 l.240 ; CRB 086 l.218-220 ; CRB 087 l.34 ; ADE II 04 l.396 */
+  bonusDOpposition: z.number().optional(),
+  /** ADE II 04 l.393-394 */
+  protectriceMajoree: protectriceMajoreeSchema.optional(),
   /** LDB 60 l.22, l.58 ; CRB 084 l.27, l.51 */
   penalitesDePort: enumNomme({ reduitesDUnNiveau: 'réduites d’un niveau', doublees: 'doublées' }).optional(),
   /** Léger −1 / Volumineux +1 Encombrement. LDB 60 */
   encDelta: z.number().optional(),
+  /** ADE II 04 l.343 */
+  paDelta: z.number().optional(),
+  /** LDB 63 l.78 ; ADE II 04 l.343 */
+  critiquesIgnores: enumNomme({ jetImpair: 'Coup Critique sur un jet impair', avantZeroBlessure: 'toute Blessure critique avant 0 Blessure' }).optional(),
+  /** ADE II 04 l.349 */
+  premierDegatDuJourIgnore: z.boolean().optional(),
+  /** ADE II 04 l.353, l.365, l.367, l.369 */
+  armureComplete: z.boolean().optional(),
+  /** ADE II 04 l.366 */
+  attenue: refs('damageType', { min: 1 }).optional(),
+  /** ADE II 04 l.368, l.370, l.395 */
+  sauvegarde: sauvegardeDObjetSchema.optional(),
+  /** ADE II 04 l.395 */
+  drContreLesProjectilesMagiques: z.number().optional(),
   /** LDB 60 l.62 ; CRB 084 l.39 */
   encPorteeUn: z.boolean().optional(),
   /** LDB 60 l.62 ; LDB 61 l.38-39 */
@@ -87,7 +118,7 @@ export const qualityCapabilitiesSchema = nommerChamps(z.strictObject({
   ram: z.boolean().optional(),
   /** Incassable : insensible aux dégâts et à la destruction. */
   unbreakable: z.boolean().optional(),
-  /** Attaques magiques, lues par `isMagicWeapon`. LRCC 21 l.19 ; LDB 85 l.134 */
+  /** Attaques magiques, lues par `estMagique`. LRCC 21 l.19 ; LDB 85 l.134 */
   magic: z.boolean().optional(),
   /** Objet magique, lu par `estQualiteMagique` ; ses attaques sont magiques. ADE II 04 l.214 ; VDM 12 l.788 */
   objetMagique: z.boolean().optional(),
@@ -111,7 +142,10 @@ export const qualityCapabilitiesSchema = nommerChamps(z.strictObject({
   sansModificateurDePorteeAuContact: { label: 'Sans modificateur de portée au contact', hint: 'Au contact de la cible, le tir n’emploie pas le modificateur de sa bande de portée' },
   sansPenaliteDePortee: { label: 'Sans pénalité de portée', hint: 'Le tir ne subit pas la pénalité de sa bande de portée' },
   incidentSurDoublePair: { label: 'Incident de Tir sur double pair', hint: 'Seul un jet raté sur un double pair cause un Incident de Tir' },
-  critiqueAuPlusBas: { label: 'Critique au plus bas', hint: 'La Blessure critique infligée par l’arme se tire deux fois, le résultat le plus bas gardé' },
+  critiqueAuPlusBas: { label: 'Critique au plus bas', hint: 'La Blessure critique infligée par l’arme, ou subie où l’armure est portée, se tire deux fois, le résultat le plus bas gardé' },
+  critiqueInversible: { label: 'Critique inversible', hint: 'Le porteur peut inverser les chiffres du jet de Blessure critique et garder l’un des deux résultats' },
+  volee: { label: 'Volée', hint: 'Le projectile tiré se divise en vol ; chacun a son jet d’attaque et de dégâts' },
+  echelonAuDessus: { label: 'Un Échelon de Statut au-dessus', hint: 'Aux Tests de ces Compétences, l’interlocuteur traite le porteur comme s’il était d’un Échelon au-dessus du sien' },
   magazine: { label: 'Chargeur' },
   salvo: { label: 'Salve', hint: 'Pénalité de chaque tir suivant du Round' },
   areaFire: { label: 'Tir de zone' },
@@ -121,9 +155,17 @@ export const qualityCapabilitiesSchema = nommerChamps(z.strictObject({
   parryAP: { label: 'Armure de parade' },
   sangle: { label: 'Port sanglé du bouclier' },
   paDeBouclier: { label: 'Bouclier', hint: 'L’Indice compte en PA, +1 DR en opposant, une seule fois' },
-  bonusDOpposition: { label: '+1 DR en opposant', hint: 'Arme tenue : +1 DR au Test de Corps à corps qui oppose une attaque, une seule fois' },
+  bonusDOpposition: { label: 'DR en opposant', hint: 'Arme tenue : bonus de DR au Test de Corps à corps qui oppose une attaque, le meilleur seul' },
+  protectriceMajoree: { label: 'Protectrice majorée', hint: 'S’ajoute à l’Indice de Protectrice de l’objet' },
   penalitesDePort: { label: 'Pénalités de port de l’armure' },
   encDelta: { label: 'Variation d’Encombrement' },
+  paDelta: { label: 'Variation des PA' },
+  critiquesIgnores: { label: 'Blessures critiques ignorées', hint: 'Celles d’un coup qui frappe où la pièce est portée' },
+  premierDegatDuJourIgnore: { label: 'Premier Dégât du jour ignoré' },
+  armureComplete: { label: 'Armure complète', hint: 'La Qualité n’agit que si les pièces portées qui l’ont couvrent toutes les Localisations' },
+  attenue: { label: 'Dégâts atténués', hint: 'Où la pièce est portée, les Dégâts de ces Types sont divisés par 2 et leurs États ignorés' },
+  sauvegarde: { label: 'Coup ignoré au dé' },
+  drContreLesProjectilesMagiques: { label: 'DR pour dissiper un Projectile magique', hint: 'L’objet en main' },
   encPorteeUn: { label: 'Encombrement 1 même portée' },
   fatigueDuVoyageDoublee: { label: 'Fatigue du voyage doublée', hint: 'Portée, la pièce double les États Exténué de la Fatigue du voyage due à l’Encombrement' },
   layerable: { label: 'Superposable' },
@@ -143,33 +185,60 @@ export const qualityCapabilitiesSchema = nommerChamps(z.strictObject({
 
 export type QualityCapabilities = z.output<typeof qualityCapabilitiesSchema>;
 
+type Conferees = readonly { id: string }[];
+type DonsLus = { confere?: Conferees; selonLObjet?: readonly { confere?: Conferees }[] };
+
 const doc = document(
   'qualities',
   famille,
   {
     /** LDB 60 l.9/l.40 ; LDB 62 l.217/l.309 ; LDB 63 l.68/l.80 */
-    polarite: z.enum(['atout', 'defaut']),
+    polarite: polariteSchema,
     /** Id de `qualitySubtypes.json` ; `null` = aucun sous-type. */
-    subType: z.enum(['arme', 'armure', 'objet']).nullable(),
-    effects: z.array(triggeredEffectSchema).optional(),
-    passive: passifsDe().optional(),
+    subType: z.enum(['arme', 'armure', 'objet', 'particularite']).nullable(),
+    /** ADE II 04 l.266-270 */
+    effects: z.array(mecaniqueDe({ 'grantPsychTrait.envers': 'admis', ...REGIMES_DES_EFFETS_DECLENCHES }).triggeredEffect).optional(),
+    /** ADE II 04 l.216, l.239 */
+    ...donsDeLaQualite(),
+    /** Ce que la Qualité ajoute à un objet de ce type ou de ces Groupes, déplié par `resolveQualities`. ADE II 04 l.224,
+     *  l.228, l.233, l.343, l.365 */
+    selonLObjet: listeSansCle(z.array(clauseDObjetDe(qualityCapabilitiesSchema)).min(1)).optional(),
     capabilities: qualityCapabilitiesSchema.optional(),
+    /** EER 010 l.539 */
+    contre: contreSchema.optional(),
     /** LDB 60 l.28 ; AA 08 l.87 ; LDB 62 l.66 */
     indice: nommerChamps(z.strictObject({ label: z.string(), unite: z.string().optional() }), { label: { label: 'Libellé' }, unite: { label: 'Unité' } }).optional(),
+    /** Ses dons vont aussi au porteur d'une arme rangée (`armesRangees`). ADE II 04 l.212 */
+    auFourreau: z.literal(true).optional(),
+    /** ADE II 04 l.118-133, l.159, l.167 */
+    specsSource: specsSourceSchema.optional(),
     /** LDB 60 l.24 ; LDB 60 l.52 — marqueur de la sous-liste lue par `defs/apparences.ts`. */
     aspect: z.literal(true).optional(),
+    /** Les genres d'artefact qui peuvent recevoir la capacité magique. ADE II 04 l.25-36 */
+    artefacts: refs('artefact', { min: 1 }).optional(),
+    /** ADE II 04 l.351 */
+    groupesExclus: refs('weaponGroup', { min: 1 }).optional(),
+    /** ADE II 04 l.371 */
+    exclut: refs('quality', { min: 1 }).optional(),
   },
   {
     polarite: { label: 'Polarité', hint: 'Atout ou Défaut' },
-    subType: { label: 'Sous-type', hint: 'Arme, armure ou objet' },
+    subType: { label: 'Sous-type', hint: 'Arme, armure, objet, ou Particularité, Malédiction et histoire d’un artefact' },
     effects: { label: 'Effets déclenchés' },
-    passive: { label: 'Effets passifs' },
+    ...LIBELLES_DES_DONS,
+    selonLObjet: { label: 'Selon l’objet', inverseCodex: { type: 'quality', detail: 'Selon l’objet' }, hint: 'Ce que la Qualité ajoute ou retire à un objet de ce type ou de ces Groupes' },
     capabilities: { label: 'Capacités mécaniques (liste fermée)' },
+    contre: { label: 'Contre un Groupe', hint: 'Atouts et Dégâts de l’arme quand sa cible appartient à l’un des Groupes visés' },
     indice: {
       label: 'Qualité indicée',
       hint: 'Descripteur : la Qualité est notée (valeur sur l’instance), avec son libellé affiché',
     },
+    auFourreau: { label: 'Agit au fourreau', hint: 'La Qualité sert le porteur même quand son arme est rangée' },
+    specsSource: { label: 'Registre de spécialisations', hint: 'Catalogue partagé (Groupes, Cultes, astres…) d’où provient l’argument de la Qualité' },
     aspect: { label: 'Qualité d’aspect', hint: 'La Qualité se voit sur l’objet : une apparence peut naître d’elle' },
+    artefacts: { label: 'Genres d’artefact', inverseCodex: true, hint: 'Les genres d’artefact qui peuvent recevoir cette capacité magique' },
+    groupesExclus: { label: 'Groupes exclus', hint: 'Un objet de ces Groupes ne peut pas recevoir la Qualité' },
+    exclut: { label: 'Qualités exclues', hint: 'Un objet qui en a une ne peut pas recevoir la Qualité' },
   },
   {
     codex: { keys: ['qualities'] },
@@ -181,10 +250,23 @@ const doc = document(
     affinerEntree: (entree) =>
       affinerAvecCatalogues(entree, (lire) => {
         const cat = lire.catalogueLu('book');
+        const qualites = lire.catalogueLu('quality');
         return (v, ctx) => {
-          const variants = (v as { variants?: readonly { when?: { coeur?: string } }[] }).variants;
+          const { variants, capabilities, confere, selonLObjet } = v as DonsLus & { variants?: readonly { when?: { coeur?: string } }[]; capabilities?: QualityCapabilities };
           if (!v.indice && litLIndiceDeLInstance([v.effects, variants]))
             ctx.addIssue({ code: 'custom', path: ['indice'], message: `Qualité « ${v.id} » : un effet lit l’Indice de l’instance (${INDICE_TEMPLATE}) ; la Qualité déclare son « indice ».` });
+          if (!v.specsSource && litLArgumentDeLInstance([v.effects, v.passive, variants]))
+            ctx.addIssue({ code: 'custom', path: ['specsSource'], message: `Qualité « ${v.id} » : un effet lit l’argument de l’instance (${ARG_TEMPLATE}) ; la Qualité déclare sa « specsSource ».` });
+          if (v.artefacts && !capabilities?.objetMagique)
+            ctx.addIssue({ code: 'custom', path: ['artefacts'], message: `Qualité « ${v.id} » : seule une capacité magique (« objetMagique ») nomme des genres d’artefact.` });
+          const conferees = [
+            { path: ['confere'], refs: confere }, ...(selonLObjet ?? []).map((c, i) => ({ path: ['selonLObjet', i, 'confere'], refs: c.confere })),
+          ];
+          for (const { path, refs: liste } of conferees) liste?.forEach((q, i) => {
+            const data = entreeDe('qualities', q.id, qualites()) as DonsLus | undefined;
+            if (data?.confere || data?.selonLObjet)
+              ctx.addIssue({ code: 'custom', path: [...path, i, 'id'], message: `Qualité « ${v.id} » : « ${q.id} » confère elle-même des Qualités, elle ne peut être conférée.` });
+          });
           // Clément, #1816, 2026-09-18 : « Le livre v5 remplace le LDB v4 si on choisi cette édition. »
           if (entreeDe('books', (v.source as { book: string }).book, cat())?.coeur === '4e' && !variants?.some((x) => x.when?.coeur === '5e'))
             ctx.addIssue({ code: 'custom', path: ['variants'], message: `Qualité « ${v.id} » du cœur 4e : sa variante du cœur 5e dit sa forme au CRB.` });

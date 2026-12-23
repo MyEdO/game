@@ -73,6 +73,7 @@ import {
   type PortProfile, type AlterationDuMarche,
 } from '../engine/seaVoyage';
 import type { Formula, GameOp } from '../engine/ops';
+import { natureAuLieu } from '../engine/contrebande';
 import { cargoBasePrice, cargoTotalEnc, findCargoById, isTradeHubColumn, type CargoLot } from '../engine/cargo';
 import { currentSeason } from '../engine/travelStages';
 import { MINUTES_PER_DAY } from '../engine/clock';
@@ -524,8 +525,15 @@ const PORT_SELL_BUYER_KIND = 'acheteurAuPort';
  *  candidat au Ragot : le Test que personne ne peut tenter (`refusPersonneNePeutTenter`), aucun jet à ouvrir. */
 const PORT_SELL_GOSSIP_KIND = 'port-vente-ragot';
 
-export function refusDeVenteAuPort(s: Jeu & Partial<CatalogueDeLaPartie>, cargoId: string): RaisonDuRefus | null {
-  return s.port ? prixDeCargaisonLocale(s, s.port.placeId, cargoId, catalogueDu(s)).refus?.raison ?? null : null;
+/** Refus d'un lot illicite au lieu du port `st` : il ne s'y vend ni ne s'y brade, papiers compris ; `null` sinon.
+ *  MyEdO/game#7473 */
+function refusDeLIllicite(s: Jeu & Partial<CatalogueDeLaPartie>, st: PortState, lot: CargoLot): RaisonDuRefus | null {
+  const trafic = s.worldMap ? placeById(s.worldMap, st.placeId)?.market?.trafic : undefined;
+  return natureAuLieu(lot, trafic, catalogueDu(s)) === undefined ? null : { motif: 'cargaisonIllicite', cargaison: { id: lot.cargoId } };
+}
+
+export function refusDeVenteAuPort(s: Jeu & Partial<CatalogueDeLaPartie>, lot: CargoLot): RaisonDuRefus | null {
+  return s.port ? refusDeLIllicite(s, s.port, lot) ?? prixDeCargaisonLocale(s, s.port.placeId, lot.cargoId, catalogueDu(s)).refus?.raison ?? null : null;
 }
 
 /** VENTE d'un lot de cargaison (l.351-397) : trouver un acheteur (relation du port au bien),
@@ -537,7 +545,7 @@ export function vendreAuPort(get: Get, set: Set, lotId: IdDeCargaison): void {
   if (!s.port || !s.vessel) return;
   const cale = lotALaCale(s, lotId);
   if (!cale) { refuserGeste(get, set, { motif: 'horsDuNavire' }); return; }
-  const refus = refusDeVenteAuPort(s, cale.lot.cargoId);
+  const refus = refusDeVenteAuPort(s, cale.lot);
   if (refus) { refuserGeste(get, set, refus); return; }
   if (decharger(get, set, lotId)) return;
   const { st, vessel, lot } = garanti(lotALaCale(get(), lotId), lotId, 'lot vendu');
@@ -581,18 +589,19 @@ function dechargerLeLot(get: Get, set: Set, uid: string): EntreeDuJournal[] {
   return perdus ? faitsDeCargaison(get(), vessel.uid, [{ cargoId: lot.cargoId, enc: -perdus }], cargoTotalEnc(cargo), { libelle: t('eff.sourcePerteAuDechargement') }) : [];
 }
 
-/** Termes et refus de bradage du lot `cargoId` au port ouvert : port qui ne rachète pas ce lot (`dumpingPricePct` nul,
+/** Termes et refus de bradage du lot `lot` au port ouvert : lot illicite (`refusDeLIllicite`), port qui ne rachète pas ce lot (`dumpingPricePct` nul,
  *  MDG 15 l.399) ; `null` sinon. Tombe dans `jeterAuPort`, lu par l'écran. */
-function termesDeBradageAuPort(s: Jeu & Partial<CatalogueDeLaPartie>, st: PortState, cargoId: string): TermesDeBradage {
+function termesDeBradageAuPort(s: Jeu & Partial<CatalogueDeLaPartie>, st: PortState, lot: CargoLot): TermesDeBradage {
   const cat = catalogueDu(s);
+  const { cargoId } = lot;
   const pct = dumpingPricePct(st.port, cargoId, cat);
   const local = prixDeCargaisonLocale(s, st.placeId, cargoId, cat);
   return { pct, facteur: local.facteur,
-    refus: pct == null ? { motif: 'dumpRefused', cargaison: { id: cargoId } } : local.refus?.raison ?? null };
+    refus: refusDeLIllicite(s, st, lot) ?? (pct == null ? { motif: 'dumpRefused', cargaison: { id: cargoId } } : local.refus?.raison ?? null) };
 }
 
-export function refusDeBradageEnPort(s: Jeu & Partial<CatalogueDeLaPartie>, cargoId: string): RaisonDuRefus | null {
-  return s.port ? termesDeBradageAuPort(s, s.port, cargoId).refus : null;
+export function refusDeBradageEnPort(s: Jeu & Partial<CatalogueDeLaPartie>, lot: CargoLot): RaisonDuRefus | null {
+  return s.port ? termesDeBradageAuPort(s, s.port, lot).refus : null;
 }
 
 const prixBradeAuPort = (lot: CargoLot, pct: number, facteur: number) =>
@@ -604,7 +613,7 @@ export function devisDeVenteAuPort(s: Jeu, lot: CargoLot, cat: Catalogue) {
   const chance = sellChance(st.port, lot.cargoId, s.vessel?.lastVoyageMilles ?? 0, cat);
   const offerPct = offerPricePct(st.port, lot.cargoId, cat);
   const vente = termesDeVenteAuPort(s, { lotId: lot.uid, sellEnc: lot.enc, offerPct }, lot);
-  const bradage = termesDeBradageAuPort(s, st, lot.cargoId);
+  const bradage = termesDeBradageAuPort(s, st, lot);
   return {
     cible: chance.cible, ragot: !!chance.ragot,
     estimation: vente.prixAu(0),
@@ -617,7 +626,7 @@ export function jeterAuPort(get: Get, set: Set, lotId: IdDeCargaison): void {
   if (!get().port || !get().vessel) return;
   const cale = lotALaCale(get(), lotId);
   if (!cale) { refuserGeste(get, set, { motif: 'horsDuNavire' }); return; }
-  const termes = termesDeBradageAuPort(get(), cale.st, cale.lot.cargoId);
+  const termes = termesDeBradageAuPort(get(), cale.st, cale.lot);
   if (termes.refus) { refuserGeste(get, set, termes.refus); return; }
   if (decharger(get, set, lotId)) return;
   const { vessel, lot } = garanti(lotALaCale(get(), lotId), lotId, 'lot bradé');

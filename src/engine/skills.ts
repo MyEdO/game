@@ -42,13 +42,18 @@ import type { FormuleSansTirage, GameOp, PairedSense } from './ops';
 import type { ModLine } from './combat';
 import { buildActorView } from './actorView';
 import type { MenaceId } from './menace';
-import { evalCondition, type Condition, type ConditionCtx, type FlowTest } from './flowCore';
+import { evalCondition, type ActorView, type Condition, type ConditionCtx, type FlowTest } from './flowCore';
 import { valeurSansTirage } from './formule';
-import type { CodexTarget } from './ruleRefs';
-import { ligneDeRegle, refDeRegle } from './reglesChiffrees';
+import { REGLE_DU_STATUT, type CodexTarget } from './ruleRefs';
+import { ligneDeRegle, premiereLigne, rangeesDeRegle, refDeRegle } from './reglesChiffrees';
+import { coteDesStatuts, statutPourLInterlocuteur, type IssueDeReaction } from './social';
+import { hasActiveFlag } from './activeFlags';
 import { effectivePsychTraits, isPsychImmune, vise, type SourcePsy } from './psychology';
 import { maxBy } from './pick';
 import { nomDe } from './nom';
+import { libelleDeValeur } from '../data/schemas/grammaire/meta';
+import { issueDeReactionSchema } from '../data/schemas/defs/reaction-au-statut';
+import { t } from '../i18n';
 import { caracteristiqueSubstituee } from './traits/dispatch';
 import { effetsAgissants } from './suspension';
 
@@ -119,7 +124,7 @@ export function testValue(
   // Passifs INTRINSÈQUES d'élément (Σ), tous via le collecteur unifié : compétence nommée + port d'armure
   // (`passiveSkillSum` : Groin poilu +10 Pistage, −N% en X du port d'armure) + mods de Test char-qualifiés
   // (`passiveTestMod` : mutation Visage inversé −20 Soc, objet Laid −Soc).
-  const passive = passiveSkillSum(c, skill, cat) + passiveTestMod(c, ck, cat);
+  const passive = passiveSkillSum(c, ref, cat) + passiveTestMod(c, ck, cat);
   // Mods de Test char-QUALIFIÉS d'effets ACTIFS (op `testMod{characteristic}` exécutée — Mystracine « +10 aux
   // Tests d'E et de FM, −10 Ag/I/Int », LDB 71 l.33) : sommés pour la seule carac testée ; les mods
   // GLOBAUX (sans char) sont déjà comptés via `testStatePenalty`. `movementOnly`
@@ -129,15 +134,25 @@ export function testValue(
   return base + (sk?.advances ?? 0) + states + traumaSkill + passive + fxChar + skillToolMod(c, skill, cat) + situation;
 }
 
+/** Le contexte où se juge la Condition d'un modificateur de Test : le testeur `c`, l'interlocuteur du Test (`vsGroups`,
+ *  `vsStatus`) et le monde du Test. LDB 08 l.57-83 */
+function contexteDuTesteur(c: Combatant, sujet: Pick<SujetContextualise, 'vsGroups' | 'vsStatus' | 'monde'>, cat: Catalogue, statut?: ActorView['statut']): ConditionCtx {
+  const vue = garanti(buildActorView(c, cat), c.id, 'vue du testeur');
+  if (statut && vue.statut) vue.statut = statut;
+  return {
+    flags: {}, gameTime: 0, target: vue, caster: vue, party: [c], monde: sujet.monde,
+    interlocuteur: { groups: sujet.vsGroups ?? [], statut: sujet.vsStatus },
+  };
+}
+
 /** Les modificateurs de situation que le Test déclare (`modificateurs`, `flowTestSchema`) retenus pour le jeteur `c` : chaque
- *  `when` se juge sur lui seul, sous le monde du Test (`monde`), chaque `mod` se lit sans tirage. LDB 12 l.137 ;
+ *  `when` se juge sur lui et sur l'interlocuteur du Test (`vsGroups`, `vsStatus`), sous le monde du Test (`monde`), chaque `mod` se lit sans tirage. LDB 12 l.137 ;
  *  Lustria 83 l.17 */
 function modificateursDeSituation(c: Combatant, sujet: SujetContextualise, cat: Catalogue): ModLine[] {
   if (!sujet.modificateurs?.length) return [];
-  const vue = buildActorView(c, cat);
-  const cc: ConditionCtx = { flags: {}, gameTime: 0, target: vue, caster: vue, party: [c], monde: sujet.monde };
+  const cc = contexteDuTesteur(c, sujet, cat);
   return sujet.modificateurs
-    .filter((m) => m.when === undefined || evalCondition(m.when, cc))
+    .filter((m) => m.when === undefined || evalCondition(m.when, cc, cat))
     .map((m) => ({ label: m.label, value: valeurSansTirage(m.mod, c, cat), famille: 'jet' as const, ref: regleDuModificateur(m.mod) }));
 }
 
@@ -157,7 +172,7 @@ export const cleDuTeste = (teste: TestDesigne): string => (teste.skill ? refKey(
 /** La voie de Test que désigne la clé `cle` (`cleDuTeste`). */
 export const testeDeLaCle = (cle: string): TestDesigne => (estCharKey(cle) ? { characteristic: cle } : { skill: parseRefKey(cle) });
 
-export type SujetContextualise = SujetDuJet & Pick<EtatTestCtx, 'disease' | 'contexte' | 'psych' | 'groupes'> & Pick<FlowTest, 'modificateurs' | 'menace'> & Pick<ConditionCtx, 'monde'>;
+export type SujetContextualise = SujetDuJet & Pick<EtatTestCtx, 'disease' | 'contexte' | 'psych' | 'vsGroups'> & Pick<FlowTest, 'modificateurs' | 'menace' | 'vsStatus'> & Pick<ConditionCtx, 'monde'>;
 
 /** Le membre de `membres` à la plus faible, ou à la meilleure valeur de Test au `sujet` (`testValue`), selon `sens`, le
  *  premier à égalité. LDB 13 l.77 ; CRB 037 l.37 ; LDB 09 l.273 */
@@ -189,7 +204,7 @@ export function testValueParts(
   const out: ModLine[] = [];
   out.push(...testStatePenaltyParts(c, skill, { sense, disease, contexte, characteristic: ck }, cat)); // LDB 16 l.13, l.105
   for (const m of traumaSkillPenaltyParts(c, skill, sense, cat)) out.push(passivePartLine(m, (m.op as Extract<GameOp, { op: 'skillMod' }>).mod, cat));
-  for (const m of passiveSkillParts(c, skill, cat)) out.push(passivePartLine(m, (m.op as Extract<GameOp, { op: 'skillMod' }>).mod, cat));
+  for (const m of passiveSkillParts(c, ref, cat)) out.push(passivePartLine(m, (m.op as Extract<GameOp, { op: 'skillMod' }>).mod, cat));
   for (const m of passiveTestModParts(c, ck, cat)) out.push(passivePartLine(m, (m.op as Extract<GameOp, { op: 'testMod' }>).amount, cat));
   out.push(...activeCharTestModParts(c, ck, { movement: isMovementSkill(skill, cat) }));
   // Outil manquant (LDB 09 l.168) : c'est la DONNÉE de la Compétence qui déclare l'outil requis
@@ -251,13 +266,13 @@ export function actorHasSkill(c: Pick<Combatant, 'skills'>, ref: RefDesignee): b
  *  LDB 09 l.25, LDB 09 l.30. `spec` cible une spécialisation précise (sinon la première instance de l'id,
  *  comme `skillBaseValue`). Une Compétence `specsSoeursDeBase` dont le porteur a augmenté UNE
  *  Spécialisation est de Base dans toutes les autres : LDB 09 l.571. Un effet `competenceDeBase` la rend de Base au
- *  porteur : Lustria 86 l.82. */
+ *  porteur : Lustria 86 l.82. Une Spécialisation de `specsDeBase` est de Base pour tous : LDB 09 l.312. */
 export function possesses(c: Combatant, ref: RefDesignee, cat: Catalogue = catalogueDuProcessus()): boolean {
   const sd = entreeDe('skills', ref.id, cat);
   if (!sd) return false;
   const inst = c.skills?.find((s) => refCouvre(ref, s));
   const soeurAugmentee = sd.specsSoeursDeBase === true && (c.skills ?? []).some((s) => refCouvre({ id: ref.id }, s) && (s.advances ?? 0) > 0);
-  return sd.acces === 'base' || deBaseParEffet(c, ref.id) || (inst?.advances ?? 0) > 0 || soeurAugmentee;
+  return sd.acces === 'base' || (ref.spec !== undefined && sd.specsDeBase?.includes(ref.spec) === true) || deBaseParEffet(c, ref.id) || (inst?.advances ?? 0) > 0 || soeurAugmentee;
 }
 
 /** Un effet `competenceDeBase` rend-il la Compétence `skill` (id) de Base au porteur ? Lustria 86 l.82 */
@@ -325,6 +340,53 @@ export function modificateursSociauxPsy(tester: Combatant, targetGroups: string[
     verser(m, ...lignesSocialesDeLaPsy(p, active));
   }
   return m;
+}
+
+/** Le Test `test` se mesure-t-il au Statut de son interlocuteur : il en déclare un (`vsStatus`), et une rangée en vigueur
+ *  de la règle du Statut vise sa Compétence ? LDB 08 l.57-83 ; CRB 028 l.78-82 */
+export const seMesureAuStatut = (test: Pick<FlowTest, 'skill' | 'vsStatus'>, cat: Catalogue): boolean =>
+  test.vsStatus !== undefined && rangeesDeRegle(REGLE_DU_STATUT, cat).some((r) => viseLaCompetence(r.skills, test));
+
+const viseLaCompetence = (skills: readonly string[] | undefined, { skill }: Pick<FlowTest, 'skill'>): boolean =>
+  !!skill && !!skills?.includes(skill.id);
+
+/** Un Test face à un interlocuteur, dans la situation où il se joue : son monde, le combat engagé ou non, et l'issue du
+ *  tirage de Réaction au Statut. */
+type TestFaceAuStatut = Pick<FlowTest, 'skill' | 'vsStatus' | 'vsGroups' | 'begging' | 'avisSurLeStatut'>
+  & Pick<ConditionCtx, 'monde'> & { readonly roundDeCombat: boolean; readonly reaction: IssueDeReaction | undefined };
+
+/** La ligne du Statut de `testeur` face à celui de son interlocuteur, rangée par unité : la première rangée vraie de la
+ *  règle du Statut pour la Compétence du Test, sous la Réaction tirée, une pénalité que le testeur ignore ramenée à 0.
+ *  LDB 08 l.40-46, l.57-83 ; CRB 028 l.78-82 ; ADE3 17 l.33 */
+export function modificateursDeStatut(testeur: Combatant, test: TestFaceAuStatut, cat: Catalogue): ModificateursDuTest {
+  const m: ModificateursDuTest = { mods: [], modsDR: [], sources: [] };
+  if (!test.vsStatus || !seMesureAuStatut(test, cat) || test.reaction === 'braver-le-statut') return m;
+  const { vsStatus } = test;
+  const statut = (devant: readonly string[]) => statutPourLInterlocuteur(testeur, garanti(test.skill, 'vsStatus', 'Compétence du Test').id, vsStatus, cat, devant);
+  const cc: ConditionCtx = { ...contexteDuTesteur(testeur, test, cat, statut), roundDeCombat: test.roundDeCombat };
+  const lue = premiereLigne(REGLE_DU_STATUT, (r) => viseLaCompetence(r.skills, test)
+    && (!r.mendicite || !!test.begging) && (r.when === undefined || evalCondition(r.when, cc, cat)), cat);
+  const ligne = test.reaction === 'opinions-extremes' ? sousUneOpinionExtreme(lue, test, cat) : lue;
+  if (!ligne) return m;
+  const label = t('social.ligneDeStatut', { rangee: ligne.label, cote: coteDesStatuts(statut(test.vsGroups ?? []), test.vsStatus) });
+  verser(m, { ...(hasActiveFlag(testeur, 'penalitesDeStatutIgnorees') ? sansPenalite(ligne) : ligne), label });
+  return m;
+}
+
+/** LDB 08 l.46, l.59 */
+function sousUneOpinionExtreme(ligne: LigneDeModificateur | null, test: TestFaceAuStatut, cat: Catalogue): LigneDeModificateur | null {
+  const { opinionsExtremes } = garanti(entreeDe('regles', REGLE_DU_STATUT, cat), REGLE_DU_STATUT, 'règle du Statut');
+  if (!opinionsExtremes) return ligne;
+  const base = ligne && 'value' in ligne ? ligne.value : 0;
+  const avis = { favorable: 1, hostile: -1, 'non-renseigne': 0 }[test.avisSurLeStatut ?? regleActive('social-opinions-extremes-avis-par-defaut', cat) ?? 'non-renseigne'];
+  const value = viseLaCompetence(opinionsExtremes.inverse, test) ? -base : base + avis * opinionsExtremes.avis;
+  return value ? { label: libelleDeValeur(issueDeReactionSchema, 'opinions-extremes'), famille: 'jet', ref: refDeRegle(REGLE_DU_STATUT), value } : null;
+}
+
+/** ADE3 17 l.33 */
+function sansPenalite(ligne: LigneDeModificateur): LigneDeModificateur {
+  if ('value' in ligne) return { ...ligne, value: Math.max(0, ligne.value) };
+  return 'dr' in ligne ? { ...ligne, dr: Math.max(0, ligne.dr) } : ligne;
 }
 
 /** Pénalité de Sociabilité en valeur des Traits psy ciblés de `tester` envers `targetGroups` — cumulable. */
@@ -541,11 +603,12 @@ export interface OptionsDuGroupe {
 }
 
 /** Une voie d'un Test au choix : le Test, la Difficulté qui lui est propre pour chaque jeteur (sans elle, celle de tout le
- *  Test), et les modificateurs qu'il pose sur la cible. CRB 040 l.5 */
+ *  Test), les modificateurs qu'il pose sur la cible, et ses propres sources d'Avantage. CRB 040 l.5 ; CRB 032 l.114 */
 export interface VoieDuTest {
   test: SujetDuJet;
   difficulty?: (actor: Combatant) => Difficulty;
   surLaCible?: readonly ModLine[];
+  sources?: readonly LigneDeSource[];
 }
 
 /** Un aidant éligible d'un candidat, et sa valeur seule sur la voie du candidat, 0 pour un aidant dressé (`OptionsDuGroupe.dresses`),

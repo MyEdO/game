@@ -29,6 +29,7 @@ import type {
   IdDeHeros,
   IdDeRangee,
   IdDObjet,
+  IdDOptionDeSurincantation,
   IdDOptionDEtape,
   IdDeVoie,
 } from './designations';
@@ -89,6 +90,8 @@ export interface ReglagesDuJet {
     directionDePoussee: IdDeCapDePoussee;
     /** LDB 40 l.42 */
     discret: boolean;
+    /** Les Blessures que le lanceur d'un Sort échoué perd, une par DR ajouté (op `blessuresContreDR`). ADE II 04 l.452 */
+    blessuresContreDR: number;
     /** EDOC 13 l.276 */
     jetsDeTable: number;
     /** Les pas alloués à chaque axe de la Surincantation (`REGLAGE_DE_L_AXE`). LDB 47 l.15-17 ; LDB 41 l.21-27 ; VDM 02 l.201-215 */
@@ -99,6 +102,8 @@ export interface ReglagesDuJet {
     surincantationDegats: number;
     /** En DR : un cran de l'option du Sort (`cransDOption`). LDB 47 l.17 */
     surincantationOption: number;
+    /** Toutes les options à prix fixe prises. LDB 47 l.17 */
+    optionsDeSurincantation: readonly IdDOptionDeSurincantation[];
     /** LDB 47 */
     ciblesSupplementaires: readonly IdDeCombattant[];
     /** Ce que la carte tient à la place de la fenêtre : la désignation des cibles supplémentaires (LDB 47), la pose de
@@ -244,8 +249,9 @@ export const REGLAGES_DU_JET = {
     choixDeCibles: offertDuSort(avant, 'choixDeCibles'), effetAuChoix: offertDuSort(avant, 'effetAuChoix'),
     directionDePoussee: offertDuSort(avant, 'directionDePoussee'),
     discret: offertDuSort(avant, 'discret'), jetsDeTable: offertDuSort(apres, 'jetsDeTable'),
+    blessuresContreDR: offertDuSort(apres, 'blessuresContreDR'),
     surincantationPortee: apres, surincantationZone: apres, surincantationDuree: apres, surincantationCibles: apres, surincantationDegats: apres, surincantationOption: apres,
-    ciblesSupplementaires: apres,
+    optionsDeSurincantation: apres, ciblesSupplementaires: apres,
     carte: horsDuJet,
   },
   cascade: {

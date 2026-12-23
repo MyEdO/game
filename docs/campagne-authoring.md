@@ -40,10 +40,12 @@ Câblé par des **Effects** (`src/data/schemas/defs-scenes/effets.ts`), jamais e
   Manann, dégâts de coque et Moral accumulés — pour un patch, utiliser `adjustVessel`.
 - `adjustVessel` — patch INCRÉMENTAL (`name`/`morale`/`hullCurrent`/`saboteurDR`…) sans réinitialiser le
   reste (ex. `saboteurDR` remis à 0 quand un sabotage est levé, sans toucher la coque).
-- `ops` sur `on: 'navire'` — les ops de NAVIRE (`jauge`, `shipMorale`, `shipCritical`, `OPS_DU_NAVIRE`,
-  `src/engine/faitsDOp.ts`) et les ops de coque (`wounds`) sur le navire de campagne (`src/noyau/navireOps.ts`).
+- `ops` sur `on: 'navire'` — les ops de NAVIRE (`shipCritical`…, `OPS_DU_NAVIRE`,
+  `src/engine/faitsDOp.ts`), l'op `jauge` d'une jauge dont le `porteur` est `navire` et les ops de coque (`wounds`) sur le navire de campagne (`src/noyau/navireOps.ts`).
   L'Humeur de Manann d'une campagne se décale par `{ op: 'jauge', jauge: { id: 'humeur-de-manann' }, facteur: { id } }`,
-  un facteur RÉEL de cette jauge (`src/data/jauges.json`), jamais un delta brut anonyme.
+  un facteur RÉEL de cette jauge (`src/data/jauges.json`), jamais un delta brut anonyme ; celui du Moral
+  (`moral-d-equipage`, jauge à `cadence`) se note et se tire au recalcul de la semaine. Une jauge dont le `porteur` est `personnage` se
+  déplace par la même op sur un héros (`on: 'heros'`).
 - `saboteurDR` (dans `[-5,0]`) — malus discret aux Tests d'équipage de COMBAT ; s'authore SUR le
   `setVessel`. Effet de combat SEULEMENT : le pipeline de voyage ne lit aucun `GameOp`.
 - `crew` — roster SALARIÉ (`{ roleId, count }`, barème `wage`). `roleId` ∈ ids RÉELS de
@@ -190,10 +192,10 @@ Une coque RICHE (équipage exposé `crewIds`, artillerie `postes`, amélioration
 (`isMerScene`, `src/noyau/monde/scene.ts`) bascule le combat naval en modèle NAVIRE-UNITÉ (équipage passager hors
 `order`, tour de coque, action Bordée/Manœuvre — `combatOrder`/`isPassengerInBattle`). En dessous (défaut
 2 m/case, PERSON-scale) : l'équipage combat individuellement, les héros SERVENT les pièces (`Servir <pièce>`)
-et l'abordage se joue à la case. L'Allonge, elle, est le SEUL endroit où 2 m/case est figé : `reachTiles`
-(`src/engine/engagement.ts`) traduit les mètres de LDB 62 l.163/164 en cases avec le facteur RAW
-`LDB 15 l.12`, sans lire `metresPerTile`. Tout le reste SUIT l'échelle de la scène — bandes de portée,
-géométrie des recettes de décor, ancres de place, rayons de lumière (#1507). Échelle de la Diligence : l’utilisateur a retenu le 2 m/case du livre (#1507) — rien ne bouge à l’écran, l’option « auberge deux fois plus petite » est écartée.
+et l'abordage se joue à la case. Tout SUIT l'échelle de la
+scène (`echelleDe`, LDB 15 l.12) : l'Allonge, les bandes de portée, la géométrie des recettes de décor, les ancres
+de place, les rayons de lumière (#1507). `deplacement: 'libre'` retire la grille : une distance de règle y garde ses
+mètres, sans arrondi en cases, et la scène ne porte ni mur, ni corps d'architecture, ni zone d'effet, ni étage, ni navire. Échelle de la Diligence : l’utilisateur a retenu le 2 m/case du livre (#1507) — rien ne bouge à l’écran, l’option « auberge deux fois plus petite » est écartée.
 Les grilles d'ABORDAGE restent à 2 m/case : le modèle MER exige une IA de manœuvre de coque ENNEMIE qui
 n'existe pas encore (`runEnemyAI` ne pilote aucun `bodyShape:'vehicule'` → la coque adverse ne s'avance ni ne
 vire), et la bordée (portée en mètres) tombe hors d'atteinte sans manœuvre d'approche. L'échelle mer vaut
@@ -225,7 +227,9 @@ rencontre s'y joue, l'autre camp devant les murs ; une visite garde `MapPlace.sc
 compagnies (`adversaire`), l'une `siege: "groupe"`, l'autre `siege: "ennemis"`, chacune avec son `depart` ; l'ouverture
 de la partie refuse une enceinte où l'une manque. Un défenseur y compte pour deux au rapport de forces de l'IA, et un
 profil renonce à chasser ou conquérir sous son `ordres.rapportMin` ; un profil sans ce seuil (la Waaagh) se jette sur tout.
-Exemple : `plateau-enceinte` de `projets/ubersreik/ubersreik-projet.json`.
+L'ouvrage qui sort du cadre se prolonge sur la bande hors de `Scene.zoneJouable`, où il se perd dans la pénombre : arrêté au
+bord de la zone jouable, il se lirait comme un pan de mur isolé. Exemples : `plateau-enceinte-de-ville` et
+`plateau-enceinte-de-chateau` de `projets/ubersreik/ubersreik-projet.json`.
 
 ## 9. Flags, états de campagne et gating
 
@@ -330,6 +334,21 @@ héros VIVANT du groupe (`who: 'any'`, défaut) ou TOUS (`who: 'all'`) satisfont
 - `{ kind: 'status', atLeast }` — un héros a un Statut (LDB 08) au moins `atLeast`, objet d'ids
   `{ tier: 'argent', standing: 2 }` (`statutSchema`, `statusMeets` de `src/engine/social.ts`).
 
+Un Test du flux dit à qui il s'adresse par `vsStatus` et `vsGroups` ; ses `modificateurs` lisent alors l'interlocuteur
+par deux Conditions, refusées partout ailleurs :
+
+- `{ kind: 'ecartAvecLInterlocuteur', ecart, op, value }` — l'écart de Statut du testeur, positif quand il est au-dessus :
+  `echelon` va de −2 à 2, `statut` vaut 1, 0 ou −1. Un testeur sans carrière la rend fausse.
+- `{ kind: 'interlocuteur', groupes }` — l'interlocuteur est de l'un des Groupes.
+
+Un établissement de la carte (`PlaceService.echelon`) dit l'Échelon des gens qu'il sert. Dans sa scène (`PlaceService.scene`),
+`{ kind: 'compare', subject: { who: 'target', ecartAvecLeLieu: 'echelon' }, op, value }` lit l'écart d'un personnage
+avec lui : −2 pour un Bronze dans un lieu Or. Fausse dans une autre scène, ou si l'établissement n'a pas d'Échelon.
+
+`vsStatus` suffit à compter les effets du Statut du livre (règle `statut` de `regles.json`) : aucun `modificateurs` ne les
+recopie. En 5e, `{ kind: 'environnement', est: 'sauvage' }`, l'environnement que déclare la scène, retire à un Échelon Or
+son Avantage à l'Intimidation.
+
 **Convention d'affichage** — un choix gaté par un `when` de ce type se PRÉFIXE dans le `text` du
 descripteur entre crochets, pour que le joueur voie POURQUOI ce choix lui est offert :
 « **[Crochetage]** Forcer la serrure », « **[Halfling]** Se glisser par le soupirail »,
@@ -353,6 +372,26 @@ ABSENTE du document authored) disparaît au revisit — un auteur qui veut un ob
 PLACE dans le document de scène, il ne le spawne pas. Patron de recette :
 `src/scenes/test-scenarios/99-revisit.ts` (fouiller un coffre + ouvrir une porte, aller-retour de
 scène, tout reste en l'état).
+
+### 9quinquies. État magique d'une scène (`Scene.magie`)
+
+`magie` déclare ce que le lieu fait à la magie : son palier de Saturation (`saturationLevelId`), ses Vents
+dominants (`dominantWinds`, ids de `domains.json`) et ses phénomènes arcaniques (`phenomena`), paliers et
+phénomènes venant de `src/data/arcane-phenomena.json`. D'un phénomène, `dr` retient une valeur de sa fourchette
+(absent : la borne basse) et `winds` les Vents que le site réfracte. Chaque champ est facultatif ; un phénomène
+inconnu, ou posé deux fois, est refusé au parse. À l'éditeur, il se règle à l'inspecteur de la scène.
+
+```json
+"magie": {
+  "saturationLevelId": "elevee",
+  "dominantWinds": ["feu"],
+  "phenomena": [{ "id": "jonction-tellurique", "dr": 2 }]
+}
+```
+
+`magieDuLieu` (`src/noyau/magieDuLieu.ts`) rend cet état tant que le groupe se tient dans la scène : ni la route, ni
+l'écran d'un lieu, ni l'intermède ne portent la magie de la scène quittée. Un palier ou un phénomène que sa donnée
+soumet à une règle optionnelle (`gatedByRule`) ne joue que sous elle.
 
 ## 10. Objectifs courants (`setObjective` / `clearObjective`)
 

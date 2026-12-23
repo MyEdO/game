@@ -435,7 +435,20 @@
     "abr": "",
     "label": "Chance",
     "nature": "compteur",
-    "desc": "Le Destin est directement lié à vos Points de Chance. Les Points de Chance sont dépensés pour recevoir un bonus mineur, y compris la possibilité de pouvoir relancer un Test qui s'est soldé par un échec ou de prendre l'avantage lorsque la chance vous sourit, et leur nombre ne va pas cesser de fluctuer au cours du jeu.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "17",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "destin-et-chance",
+          "secOcc": 1,
+          "b0": 2,
+          "b1": 2,
+          "sum": "1ead3ed29e01d7c9"
+        }
+      ]
+    },
     "source": {
       "book": "livre-de-base",
       "page": 34
@@ -645,7 +658,20 @@
     "abr": "",
     "label": "Détermination",
     "nature": "compteur",
-    "desc": "Tout comme le Destin, la Résilience est directement liée à une réserve de Points, cette fois appelée Détermination. Les Points de Détermination sont dépensés afin de passer outre des contrariétés mineures, comme le fait d'ignorer les effets négatifs des Blessures critiques pendant un Round ou de retirer un État.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "17",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "resilience-et-determination",
+          "secOcc": 1,
+          "b0": 1,
+          "b1": 1,
+          "sum": "f1bb90ed402697e6"
+        }
+      ]
+    },
     "source": {
       "book": "livre-de-base",
       "page": 171,

@@ -43,8 +43,8 @@ export type EtalPose = Partial<Pick<Jeu, 'port' | 'landMarket'>>;
 export type EtalGenerateur = (get: () => EtatDeLEtal, set: (pose: EtalPose) => void, rng: RNG, phase: (label: string) => void) => void;
 
 /** Les étals du jeu. Leur entrée porte le générateur et `apres`, ce qui suit l'étal une fois posé (le
- *  Test de Ragot de la halle) — il ne doit PAS s'ouvrir avant la validation du lot. */
-export type CibleDEtal = 'land' | 'port';
+ *  Test de Ragot de la halle, la rumeur du milieu) — il ne doit PAS s'ouvrir avant la validation du lot. */
+export type CibleDEtal = 'land' | 'milieu' | 'port';
 
 /**
  * Ouvre un étal : soit d'un trait, soit par la fenêtre de lot. `label` titre la fenêtre.
@@ -83,14 +83,15 @@ export function rangerLEtal(s: Pick<Jeu, 'etalsDuJour' | 'gameTime'>, quitte: { 
   return [...etalsDuJour(s).filter((e) => !estLEtal(e, quitte.cible, quitte.etal.placeId)), { ...quitte, jour: dayIndex(s.gameTime) }];
 }
 
-/** Ce que les dés du lot ouvert mettent à l'étal, relu du générateur sur ces dés-là ; `null` quand un dé posé en
+/** Ce que les dés du lot ouvert ajoutent à l'étal, relu du générateur sur ces dés-là ; `null` quand un dé posé en
  *  appelle un que le lot n'a pas. PUR. */
 export function offresDuLot(s: EtatDeLEtal): readonly { label: string; enc: number; basePrice: number }[] | null {
   const p = garanti(s.pendingEtalLot, 'etalLot', 'lot de dés de la fenêtre');
   let etal: EtalPose = {};
   const rejeu = lotRejoueur(p.participants, { int: (min) => min });
   tablesPosees().generateursDEtal[p.cible].gen(() => s, (pose) => { etal = pose; }, rejeu.rng, () => {});
-  return rejeu.deborde() ? null : (etal.port ?? etal.landMarket)?.offers ?? null;
+  const deja: readonly unknown[] = s.landMarket?.offers ?? [];
+  return rejeu.deborde() ? null : (etal.port ?? etal.landMarket)?.offers.filter((o) => !deja.includes(o)) ?? null;
 }
 
 /** Un dé du lot devient une RANGÉE : posable, sans acteur, déjà tombée (aucun jet à lancer). */

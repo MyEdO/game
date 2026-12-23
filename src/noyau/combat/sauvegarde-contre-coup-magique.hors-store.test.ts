@@ -13,7 +13,7 @@ const catalogue = catalogueDeTest({ 'traits.json': [
 describe('seuilsDeSauvegarde — le coup magique', () => {
   const attaquant = combattantDeTest({ id: 'a' });
   const cible = combattantDeTest({ id: 'c', traits: [{ id: 'sauf-magie', value: 8 }, { id: 'tout-coup', value: 9 }] });
-  const seuils = (coupMagique: boolean) => seuilsDeSauvegarde([attaquant, cible], attaquant, cible, 'melee', null, coupMagique, catalogue).map((s) => s.thr);
+  const seuils = (coupMagique: boolean) => seuilsDeSauvegarde([attaquant, cible], attaquant, cible, 'melee', null, coupMagique, 'corps', catalogue).map((s) => s.indice);
 
   it('un coup ordinaire : les deux sauvegardes s’offrent', () => expect(seuils(false)).toEqual([8, 9]));
   it('un coup magique : seule s’offre celle qui ne l’exclut pas', () => expect(seuils(true)).toEqual([9]));

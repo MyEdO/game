@@ -165,7 +165,7 @@ describe('coutures donnée → état (#2097)', () => {
     const battle = { combatants: [src, cible], order: ['src', 'cible'], turn: 0, round: 1, log: [], over: null };
     banc.setState({ scene: emptyScene('scene-test', 6, 6), battle } as never);
     const projetee = actorIn(banc.getState(), 'cible')!;
-    expect(projetee.auraMods?.length).toBeGreaterThan(0);
+    expect(projetee.passifsProjetes?.length).toBeGreaterThan(0);
     expect(partagesDe(projetee)).toEqual([]);
   });
 

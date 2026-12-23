@@ -1,0 +1,61 @@
+{
+  "schema": 3,
+  "categorie": "decor",
+  "cle": {
+    "prop": "butin-recele"
+  },
+  "liaison": {
+    "mode": "rigide"
+  },
+  "surfaces": [
+    {
+      "nom": "bois",
+      "palette": "bois",
+      "matiere": "prop--bois-chene"
+    },
+    {
+      "nom": "etain",
+      "palette": "metal2",
+      "matiere": "prop--acier-battu"
+    },
+    {
+      "nom": "laiton",
+      "palette": "metal",
+      "matiere": "prop--laiton-dore"
+    },
+    {
+      "nom": "paille",
+      "palette": "vegetal",
+      "matiere": "prop--paille"
+    },
+    {
+      "nom": "toile",
+      "palette": "vet2",
+      "matiere": "prop--toile-peinte"
+    },
+    {
+      "nom": "jute",
+      "palette": "vet1",
+      "matiere": "prop--toile-de-jute"
+    },
+    {
+      "nom": "cuir",
+      "palette": "cuir",
+      "matiere": "prop--cuir-tanne"
+    },
+    {
+      "nom": "verre",
+      "palette": "vitre",
+      "matiere": "prop--verre-bouteille-vert"
+    },
+    {
+      "nom": "os",
+      "palette": "corne",
+      "matiere": "prop--os"
+    }
+  ],
+  "glb": {
+    "sha256": "3ed0d41ef2afe74c0ded2cb0ca38bcb221b027e5a8a89ff268fccce2c362d804",
+    "octets": 159904
+  }
+}

@@ -386,6 +386,16 @@ describe('les variantes du jet de combat', () => {
     expect(page.querySelector('[data-place="fenetre/droite"] .cibles-du-sort [data-portrait="kurt"]')?.getAttribute('data-taille')).toBe('petit');
   });
 
+  it('les options à prix fixe tiennent à droite de la Surincantation : la prise est armée, la refusée dit sa raison', () => {
+    const portee = axe('incantation', 'surincantationPortee', 'Portée', [['0', 0], ['1', 1]]);
+    const options = axe('incantation', 'optionsDeSurincantation', 'Options de Surincantation', [['Aveugler', 'a'], ['Assourdir', 'b']]);
+    options.valeurs[1].refus = 'Condition non tenue';
+    const page = fenetre({ ...zones, 'fenetre.corps': [jet, ligne('sort', 'Dôme'), puce('surincantation', 'Pas', '1 DR sur 1')], 'fenetre.reglages': [portee, options] });
+    const droite = page.querySelector('[data-place="fenetre/droite"]')!;
+    expect(['Aveugler', 'Assourdir', 'Condition non tenue'].map((x) => droite.outerHTML.includes(x))).toEqual([true, true, true]);
+    expect(page.querySelector('[data-place="fenetre/centre"] .surinc .axe')).not.toBeNull();
+  });
+
   it('la Surincantation sans personne à droite prend la place large, chaque axe sans la rubrique qui l’ouvre', () => {
     const portee = axe('incantation', 'surincantationPortee', 'Surincantation : Portée', [['0', 0], ['1', 1]]);
     const page = fenetre({ ...zones, 'fenetre.corps': [jet, ligne('sort', 'Bénédiction de Convalescence sur Dorothie Lamberts'), puce('surincantation', 'Surincantation', '1 pas sur 1')], 'fenetre.reglages': [portee] });

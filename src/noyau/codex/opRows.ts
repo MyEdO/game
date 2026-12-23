@@ -48,7 +48,7 @@ const textRow = (o: GameOp | OpAppliquee, cat: Catalogue): RangeeDOp => ({ t: 't
 
 /**
  * CONTEXTE DE RÉSOLUTION d'un rendu d'ops : ce que le jet a TRANCHÉ et que l'op seule ne dit pas.
- * `sl` = DR du jet réalisé (verdict). Absent = AVANT le jet (ou hors jet : fiche de Codex, passif) —
+ * `issue` = celle du jet réalisé (verdict). Absent = AVANT le jet (ou hors jet : fiche de Codex, passif) —
  * la ligne annonce alors la RÈGLE (base + échelle par DR), jamais un nombre qui deviendra faux.
  */
 export type OpRowCtx = DrsDuCtx;
@@ -57,7 +57,7 @@ export type OpRowCtx = DrsDuCtx;
  *  value + slBonus(ctx, valuePerSL))`) — MÊME arithmétique, jamais une seconde. `undefined` quand
  *  le DR est inconnu ou que la base n'est pas un littéral (dé, Bonus de Caractéristique). */
 function resolvedCount(value: Formula | undefined, perSL: PerSL | undefined, ctx: OpRowCtx | undefined): number | undefined {
-  if (perSL == null || ctx?.[perSL.de ? CHAMP_DU_DR[perSL.de] : 'sl'] == null) return undefined;
+  if (perSL == null || (perSL.de ? ctx?.[CHAMP_DU_DR[perSL.de]] : ctx?.issue) == null) return undefined;
   const base = value ?? 1;
   if (typeof base !== 'number') return undefined;
   return Math.max(1, base + slBonus(ctx!, perSL));
@@ -118,7 +118,7 @@ export function opRow(o: GameOp | OpAppliquee, ctx: OpRowCtx | undefined = undef
     case 'grantPsychTrait': {
       const { type, cible } = traitOctroye(o);
       const label = refLabel('psychologies', { id: type }, undefined, cat);
-      const badge = o.envers ? t('cible.personneChoisie') : cible !== undefined ? libelleDeCible(cible, undefined, cat) : undefined;
+      const badge = o.envers ? t(o.envers === 'porteur' ? 'cible.porteur' : 'cible.personneChoisie') : cible !== undefined ? libelleDeCible(cible, undefined, cat) : undefined;
       return { t: 'ref', category: 'psychologies', id: type, label, show: label, badge };
     }
     case 'removePsychTrait': {

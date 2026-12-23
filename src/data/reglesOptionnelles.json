@@ -673,6 +673,20 @@
     "hint": "Nombre de cases voisines fermées (sur 8) à partir duquel la case d’un combattant est un espace clos."
   },
   {
+    "id": "couvert-silhouette-seuil",
+    "type": "reglesOptionnelles",
+    "label": "Seuil du couvert sans cases",
+    "ref": "LDB 14 l.72-86",
+    "maison": "Le livre dit derrière quoi l’on est à couvert (LDB 14 l.72-86) sans dire quelle part du corps doit être cachée. Sur une carte sans cases, le regard vise neuf points de la silhouette ; par défaut, la cible est à couvert quand au moins 5 d’entre eux sont cachés, la moitié du corps.",
+    "group": "Combat",
+    "kind": "param",
+    "default": 5,
+    "min": 1,
+    "max": 9,
+    "step": 1,
+    "hint": "Nombre de points de la silhouette (sur 9) à cacher pour qu’une cible soit à couvert, sur une carte sans cases."
+  },
+  {
     "id": "encercle-seuil",
     "type": "reglesOptionnelles",
     "label": "Seuil de l’Encerclé",
@@ -754,6 +768,7 @@
     "group": "Social",
     "kind": "flag",
     "default": false,
+    "coeur": "4e",
     "hint": "La table de Réaction au Statut détermine la réaction de l’interlocuteur. « Braver le Statut » annule le modificateur et « Réactions classiques » le conserve. « Opinions extrêmes » inverse le modificateur en Charme. En Commandement, Intimidation et Ragot, cette réaction donne +10 ou −10 selon l’avis de l’interlocuteur."
   },
   {
@@ -765,6 +780,7 @@
     "group": "Social",
     "kind": "mode",
     "default": "non-renseigne",
+    "coeur": "4e",
     "options": [
       "non-renseigne",
       "favorable",
@@ -789,7 +805,8 @@
     "group": "Social",
     "kind": "flag",
     "default": false,
-    "hint": "La mendicité est plus efficace juste au-dessus de soi : un personnage Bronze qui mendie auprès d’un Échelon Argent obtient +10 au lieu de −10 (Bronze → Argent uniquement)."
+    "coeur": "4e",
+    "hint": "La mendicité est plus efficace juste au-dessus de soi : un personnage qui mendie auprès de l’Échelon juste supérieur au sien obtient +10 au lieu de −10."
   },
   {
     "id": "conserver-les-apparences",
@@ -814,6 +831,7 @@
     "group": "Social",
     "kind": "flag",
     "default": false,
+    "coeur": "4e",
     "hint": "Une différence de Standing compte aussi au Test de Charme entre deux personnes du même Échelon : +10 face à un Standing inférieur, −10 face à un Standing supérieur."
   },
   {
@@ -1138,6 +1156,27 @@
     "max": 999,
     "step": 1,
     "hint": "Quantité disponible d’un objet en stock dans une cité. La valeur par défaut de 99 représente un stock pratiquement illimité. Réduisez-la pour représenter le rationnement."
+  },
+  {
+    "id": "atelier-a-la-taille",
+    "type": "reglesOptionnelles",
+    "label": "Ateliers à louer selon la Taille",
+    "ref": "LDB 23 l.76",
+    "maison": "LDB 23 l.76 exige l’accès à un atelier adéquat sans dire où le trouver ni ce qu’il coûte : valeur maison révisable, sans prix. Une ville, un établissement du métier ou l’atelier que le héros possède, où qu’il soit, y pourvoit.",
+    "group": "Activités",
+    "kind": "mode",
+    "default": "ville",
+    "options": [
+      "village",
+      "ville",
+      "cite"
+    ],
+    "libelles": {
+      "village": "Dès le village",
+      "ville": "Dès la ville",
+      "cite": "Dans une cité seulement"
+    },
+    "hint": "La plus petite agglomération où un artisan trouve un atelier pour son Métier sans en posséder ni passer par un établissement du métier. Les outils restent à sa charge."
   },
   {
     "id": "gages-taux-pct",
@@ -1508,6 +1547,17 @@
     "kind": "flag",
     "default": true,
     "hint": "Activée, le porteur d’une carrière d’ascension, comme le Guerrier de Tzeentch, ne monte à un niveau supérieur de sa carrière qu’après une offrande à son niveau courant : une recrue entrée dans sa compagnie, ou un lieu que sa compagnie prend (MSRC 17 l.303). Désactivée, le MJ le dispense d’offrande."
+  },
+  {
+    "id": "vieillissement-au-nouvel-an",
+    "type": "reglesOptionnelles",
+    "label": "Vieillissement au Nouvel An",
+    "ref": "LDB 05 l.711",
+    "group": "Avancement",
+    "kind": "flag",
+    "default": true,
+    "hint": "Activée, chaque personnage vivant vieillit d’un an à chaque Nouvel An. Désactivée, chacun garde l’âge de sa création.",
+    "maison": "Le livre tire un âge de départ, en années, et ne dit pas quand il augmente. Tous les personnages prennent un an le même jour, au Nouvel An du calendrier impérial : aucun livre ne donne de date de naissance (#7488)."
   },
   {
     "id": "mener-une-bande",
@@ -2543,5 +2593,19 @@
     "default": false,
     "hint": "Quand un héros prend ses Revenus ou gagne sa vie par une Source de revenu de son Entreprise, il fait le Test d’une Compétence que suggère la Source. Activée, cette règle lui permet aussi de faire le Test de sa Compétence de gain de carrière, au Statut de la Source.",
     "maison": "ADE3 06 l.40 accepte d’autres Compétences que celles de la Source à la discrétion du MJ. Sans MJ, la règle ouvre la Compétence de gain de la carrière du héros, ou la refuse."
+  },
+  {
+    "id": "conscience-des-mineurs",
+    "type": "reglesOptionnelles",
+    "label": "Conscience professionnelle des mineurs",
+    "ref": "AA 09 l.454",
+    "source": {
+      "book": "aux-armes",
+      "page": 116
+    },
+    "group": "Activités",
+    "kind": "flag",
+    "default": true,
+    "hint": "Activée par défaut. Active, chaque mineur embauché tire sa Conscience professionnelle : il peut exiger davantage, ne pas venir, ou ne travailler que commandé ou surveillé. Un contremaître rend tous les mineurs productifs."
   }
 ]

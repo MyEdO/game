@@ -1,0 +1,44 @@
+/** Les paies et les constats du bord qui déplacent la jauge du Moral d'équipage (`crew-morale.json`). MDG 14 l.151-179 */
+import { z } from 'zod';
+import { structureDuDomaine } from './interne/domaine';
+import { facteurDeLaJaugeSchema } from './jauge';
+import { nommerChamps, nommerNoeud } from './meta';
+import { ref } from './ref';
+import { enumNomme } from './valeurs';
+
+const facteur = { facteur: { label: 'Facteur', texte: { regime: 'technique' } } } as const;
+const admission = { raison: 'ce que le bord fait au Moral d’équipage : seul `crew-morale.json` le porte', ticket: 7488 };
+
+/** MDG 14 l.151-177 */
+export const paieSchema = structureDuDomaine(nommerChamps(z.strictObject({
+  facteur: facteurDeLaJaugeSchema,
+  mul: z.number().min(0),
+  recommandee: z.literal(true).optional(),
+}), {
+  ...facteur,
+  mul: { label: 'Multiplicateur de la solde' },
+  recommandee: { label: 'Paie recommandée' },
+}), admission);
+
+/** MDG 14 l.159, l.160, l.167, l.171, l.172 */
+export const constatDuBordSchema = enumNomme({
+  maladie: 'Une maladie fait rage à bord',
+  manqueDeBras: 'L’équipage est sous son minimum requis',
+  disette: 'La nourriture manque',
+  relacheAccordee: 'La relâche à terre est accordée',
+  relacheRefusee: 'La relâche à terre est refusée',
+});
+
+/** MDG 14 l.156, l.166 */
+const vivreSeulSchema = structureDuDomaine(nommerChamps(z.strictObject({ vivreSeul: ref('trapping') }), {
+  vivreSeul: { label: 'Seul vivre mangé', texte: { regime: 'technique' } },
+}), admission);
+
+/** Un constat du bord et le facteur qu'il suscite. MDG 14 l.156, l.159, l.160, l.166, l.167, l.171, l.172 */
+export const circonstanceSchema = structureDuDomaine(nommerChamps(z.strictObject({
+  fait: z.union([nommerNoeud(constatDuBordSchema, { label: 'État du bord' }), nommerNoeud(vivreSeulSchema, { label: 'Seul vivre mangé' })]),
+  facteur: facteurDeLaJaugeSchema,
+}), {
+  fait: { label: 'Constat' },
+  ...facteur,
+}), admission);

@@ -117,7 +117,7 @@ describe('l’accueil de la colonie de Lustrie', () => {
 
   it('pendant une étape, les pages du comptoir sont des ronds à côté du menu ; sur l’écran plein du lieu, le menu de la partie descend au coin de la scène et les porte', () => {
     document.body.innerHTML = '<main id="jeu" data-theme="gestion"></main>';
-    demarrer(document.querySelector<HTMLElement>('#jeu')!, stockageEnMemoire(), 7);
+    demarrer(document.querySelector<HTMLElement>('#jeu')!, stockageEnMemoire(), 8);
     quitterLAccueil(document);
     presser('[data-colonie="fonder"]');
     const pages = () => [...document.querySelectorAll<HTMLElement>('.navigation-colonie .coin-de-partie [data-colonie]')].map((b) => b.dataset.colonie);
@@ -151,7 +151,7 @@ describe('l’accueil de la colonie de Lustrie', () => {
   });
 
   it('une compagnie à terre sur la route : la fenêtre dit la déroute et sa suite, « Continuer » la ramène au comptoir', () => {
-    const partie = ouvrirLaPartie(9);
+    const partie = ouvrirLaPartie(4);
     const { passer, choisir } = pilote(partie);
     choisir('terres-des-cendres');
     passer();

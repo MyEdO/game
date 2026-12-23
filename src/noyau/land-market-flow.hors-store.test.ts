@@ -94,7 +94,7 @@ function launchAtA(): void {
 const lot: CargoLot = { uid: 'lot-1', cargoId: 'vin-eau-de-vie', enc: 40, basePriceGold: 10 };
 /** Une rangée du Tableau des rumeurs du catalogue, que les rumeurs du board désignent. */
 const RANGEE = catalogueDuProcessus()['land-cargo.json'].rumeurs.entries[0].id;
-const rumourB: TradeRumour = { porteur: ID_DE_LA_COMPAGNIE_DU_GROUPE, placeId: lieuDeTest('B'), biens: ['vin-eau-de-vie'], mult: 2, rangee: RANGEE, heardDay: 0 };
+const rumourB: TradeRumour = { porteur: ID_DE_LA_COMPAGNIE_DU_GROUPE, placeId: lieuDeTest('B'), biens: ['vin-eau-de-vie'], mult: 2, table: 'land-cargo.json', sens: 'demande', rangee: RANGEE, heardDay: 0 };
 
 it('le devis et la projection lisent le véhicule du catalogue de la halle', () => {
   const sansVehicule = get().catalogue;
@@ -115,7 +115,7 @@ it('le devis et la projection lisent le véhicule du catalogue de la halle', () 
       placeId: lieuDeTest('halle-privee'),
       label: 'Halle',
       market: profile(),
-      offers: [{ cargoId: lot.cargoId, label: 'Vin de la suite', enc: 20, basePrice: 1, wine: true }],
+      offers: [{ id: lot.cargoId, cargoId: lot.cargoId, label: 'Vin de la suite', enc: 20, basePrice: 1, wine: true }],
     },
   });
 
@@ -171,7 +171,7 @@ describe('#99 — rumeur CROSS-LIEU appliquée à la vente au Lieu désigné (l.
   });
 
   it('une rumeur visant un AUTRE Lieu ne double PAS la vente ici', () => {
-    const other: TradeRumour = { porteur: ID_DE_LA_COMPAGNIE_DU_GROUPE, placeId: lieuDeTest('C'), biens: ['vin-eau-de-vie'], mult: 2, rangee: RANGEE, heardDay: 0 };
+    const other: TradeRumour = { porteur: ID_DE_LA_COMPAGNIE_DU_GROUPE, placeId: lieuDeTest('C'), biens: ['vin-eau-de-vie'], mult: 2, table: 'land-cargo.json', sens: 'demande', rangee: RANGEE, heardDay: 0 };
     expect(sellAtB([other])).toBe(sellAtB([]));
   });
 
@@ -208,7 +208,7 @@ describe('la rumeur entendue se dit par ses biens et le Lieu qu’elle désigne 
     const entrees = generateTradeRumour(get, set, { auteur, porteur }, lieuDeTest('A'), battleRng());
     const [rumeur] = get().tradeRumours;
     expect(entrees).toEqual([entreeDePiste({ genre: 'rumeur', biens: rumeur.biens.map((id) => ({ category: 'cargoes', id })), lieu: { id: lieuDeTest('B'), nom: 'Altdorf' } })]);
-    expect(rumeur).toEqual({ porteur: get().compagnieDuGroupe, placeId: lieuDeTest('B'), biens: rumeur.biens, mult: 2, rangee: rumeur.rangee, heardDay: rumeur.heardDay });
+    expect(rumeur).toEqual({ porteur: get().compagnieDuGroupe, placeId: lieuDeTest('B'), biens: rumeur.biens, mult: 2, table: 'land-cargo.json', sens: 'demande', rangee: rumeur.rangee, heardDay: rumeur.heardDay });
   });
 });
 
@@ -269,7 +269,7 @@ describe('#99 — persistance : le board survit à un round-trip de sauvegarde',
     set({ tradeRumours: [duGroupe, { ...rumourB, porteur: 'compagnie-rivale', placeId: lieuDeTest('A'), heardDay: 1 }] });
     const carnet = () => carnetEnVue(get()).rumeurs;
     const [{ biens }] = carnet();
-    const attendu = [{ lieu: { id: 'B', nom: 'Altdorf' }, biens, texte: garanti(rangeeDeRumeur(RANGEE, get().catalogue), RANGEE, 'rangée de rumeur').desc, jour: 2 }];
+    const attendu = [{ lieu: { id: 'B', nom: 'Altdorf' }, biens, texte: garanti(rangeeDeRumeur(RANGEE, 'land-cargo.json', get().catalogue), RANGEE, 'rangée de rumeur').desc, jour: 2 }];
     expect([carnet(), biens.map((b) => b.id)]).toEqual([attendu, duGroupe.biens]);
     const save = snapshotSave(get(), '2026-12-16');
     const lue = lireSave(JSON.stringify(save), null, get().catalogue);

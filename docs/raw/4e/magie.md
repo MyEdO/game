@@ -94,6 +94,7 @@
   - [Appuis arcaniques](#appuis-arcaniques) — `VDM 14 l.252-272`
   - [Grand Vortex](#grand-vortex) — `VDM 14 l.206-212`
   - [Corruption des Nexus et Appuis arcaniques (Morrslieb)](#corruption-des-nexus-et-appuis-arcaniques-morrslieb) — `VDM 14 l.274-279`
+  - [Lieux magiques de *L'Empire en Ruine* (EER)](#lieux-magiques-de-lempire-en-ruine-eer) — `EER 040 l.15`, `EER 084 l.7-423`
   - [Résumé des phénomènes arcaniques (table verbatim)](#résumé-des-phénomènes-arcaniques-table-verbatim) — `VDM 14 l.282-305`
 
 ---
@@ -1693,6 +1694,30 @@ Le Grand Vortex (sur Ulthuan) draine les Vents de Magie du monde via le réseau 
 > **Verbatim** (l.279) : « Lorsque Morrslieb est pleine, les failles du Warp peuvent se transformer en portails du Chaos et des démons éventuellement apparaître. »
 
 **Voir aussi :** [Corruption des lignes de force et pierres gardiennes](#corruption-des-lignes-de-force-et-pierres-gardiennes), [Appuis arcaniques](#appuis-arcaniques), [Magie du Chaos — LDB 51](#magie-elfique-qhaysh), [Magie Noire (Dhar)](#magie-noire-dhar)
+
+---
+
+## Lieux magiques de *L'Empire en Ruine* (EER)
+
+**Sources RAW :** `EER 040 l.15`, `EER 084 l.7`, `EER 084 l.47`, `EER 084 l.98`, `EER 084 l.196`, `EER 084 l.222`, `EER 084 l.269`, `EER 084 l.323`, `EER 084 l.385`, `EER 084 l.423`
+
+**Lieu empreint d'un Vent** : toute tentative réussie de lancer un sort du Domaine de ce Vent y gagne **+1 DR**, une seule fois, même si le Personnage ou un objet de la zone est empreint du même Vent (`EER 084 l.7`) :
+
+| Lieu | Vent | Sorts | Réf |
+|---|---|---|---|
+| 1 | *Ghur* | Domaine de la Bête | `EER 084 l.7` |
+| 2 | *Ulgu* | Domaine des Ombres | `EER 084 l.47` |
+| 3 | *Chamon* | Domaine du Métal | `EER 084 l.98` |
+| 4 | *Azyr* | Domaine des Cieux | `EER 084 l.196` |
+| 5 | *Shyish* | Domaine de la Mort | `EER 084 l.222` |
+| 6 | *Aqshy* | Domaine du Feu | `EER 084 l.269` |
+| 7 | *Hysh* | Domaine de la Lumière | `EER 084 l.323` |
+| 8 | *Ghyran* | Domaine de la Vie | `EER 084 l.385` |
+| 9 | *Dhar* | Magie noire ou Magie du Chaos | `EER 084 l.423` |
+
+**Château Reiksguard** (`EER 040 l.15`) : **−3 DR** aux Tests de Langue (Magick) et de Focalisation ; **−6 DR** pour lancer un sort des Domaines de la Sorcellerie, de la Nécromancie, de la Démonologie, et toute forme de Magie du Chaos.
+
+> « Entre les murs du château Reiksguard, tous les Tests de **Langue (Magick)** et de **Focalisation** subissent une pénalité de –3 DR. » — `EER 040 l.15`
 
 ---
 

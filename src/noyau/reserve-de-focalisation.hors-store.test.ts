@@ -86,7 +86,7 @@ describe('IA : la Focalisation est prête au NI sans réserve (LDB 46 l.128, l.1
   }
 
   it('DR égaux au NI imprimé → prêt ; un DR de moins → pas prêt', () => {
-    expect(niSansFocalisation(grand(), sorciere(), cat())).toBe(GRAND.cn);
+    expect(niSansFocalisation(grand(), sorciere(), {}, cat())).toBe(GRAND.cn);
     expect(pretPour(GRAND.cn)).toBe('ready');
     expect(pretPour(GRAND.cn - 1)).not.toBe('ready');
   });
@@ -102,7 +102,7 @@ describe('IA : Rounds de Focalisation espérés jusqu’au NI 0 (LDB 46 l.130, l
     regler(option);
     const { lanceur } = auCombat(focus);
     const vise = buildAiInput(lanceur, banc.getState).spells.find((s) => s.id === GRAND.id)!;
-    return { focusState: vise.focusState, depuis: (dr: number) => roundsDeFocalisationAttendus({ ...lanceur, focus: { spell: GRAND.id, dr } }, vise.data, {}, cat())! };
+    return { focusState: vise.focusState, depuis: (dr: number) => roundsDeFocalisationAttendus({ ...lanceur, focus: { spell: GRAND.id, dr } }, vise.data, { env: {} }, cat())! };
   }
 
   it('option active : 2 DR sur petit sort servent grand sort', () => {
@@ -233,11 +233,11 @@ describe('Sort lu au grimoire (LDB 46 l.132 ; LDB 47 l.21 ; VDM 12 l.650)', () =
   it('option désactivée : aboutie au NI doublé, puis lancée au grimoire à NI 0', () => {
     regler(false);
     expect(canCastFromGrimoire(lectrice(), grand(), cat())).toBe(true);
-    expect(focalisationAboutie(focaliserPuisLire(lectrice(), GRAND.id, GRAND.cn), grand(), cat())).toBe(false);
+    expect(focalisationAboutie(focaliserPuisLire(lectrice(), GRAND.id, GRAND.cn), grand(), {}, cat())).toBe(false);
     const w = focaliserPuisLire(lectrice(), GRAND.id, 2 * GRAND.cn);
-    expect(focalisationAboutie(w, grand(), cat())).toBe(true);
+    expect(focalisationAboutie(w, grand(), {}, cat())).toBe(true);
     banc.getState().incanterLeSort(w.id, GRAND.id, w.id);
-    expect(banc.getState().pendingCast?.grimoire).toBe(true);
+    expect(banc.getState().pendingCast?.support).toEqual({ uid: 'g1', grimoire: true });
     banc.getState().jetLancer('incantation');
     expect(banc.getState().pendingCast!.result!.niRequired).toBe(0);
   });
@@ -287,7 +287,7 @@ describe('Sort lu au grimoire (LDB 46 l.132 ; LDB 47 l.21 ; VDM 12 l.650)', () =
     viderLesMains(lanceur.id);
     expect(offre('incantation', DE_ZONE.id)?.gate).toEqual({ ok: true });
     banc.getState().incanterLeSort(lanceur.id, DE_ZONE.id);
-    expect(banc.getState().pendingCast).toMatchObject({ spellId: DE_ZONE.id, grimoire: true, zone: { center: null } });
+    expect(banc.getState().pendingCast).toMatchObject({ spellId: DE_ZONE.id, support: { uid: 'g1', grimoire: true }, zone: { center: null } });
     banc.getState().jetLancer('incantation');
     expect(banc.getState().pendingCast!.result!.niRequired).toBe(2 * DE_ZONE.cn);
   });
@@ -312,15 +312,15 @@ describe('Sort lu au grimoire (LDB 46 l.132 ; LDB 47 l.21 ; VDM 12 l.650)', () =
     viderLesMains(lanceur.id);
     const dr = () => enJeu(lanceur.id).focus?.dr ?? 0;
     while (dr() < 2 * DE_ZONE.cn) {
-      expect(focalisationAboutie(enJeu(lanceur.id), deZone(), cat())).toBe(false);
+      expect(focalisationAboutie(enJeu(lanceur.id), deZone(), {}, cat())).toBe(false);
       donnerUnTourNeuf(banc, lanceur.id);
       focaliserJusquA(banc.getState, lanceur.id, DE_ZONE.id, Math.min(dr() + 2, 2 * DE_ZONE.cn));
     }
-    expect(focalisationAboutie(enJeu(lanceur.id), deZone(), cat())).toBe(true);
+    expect(focalisationAboutie(enJeu(lanceur.id), deZone(), {}, cat())).toBe(true);
     donnerUnTourNeuf(banc, lanceur.id);
     banc.getState().incanterLeSort(lanceur.id, DE_ZONE.id);
     banc.getState().jetLancer('incantation');
-    expect(banc.getState().pendingCast).toMatchObject({ grimoire: true, result: { niRequired: 0 } });
+    expect(banc.getState().pendingCast).toMatchObject({ support: { uid: 'g1', grimoire: true }, result: { niRequired: 0 } });
   });
 
   it('une main perdue ferme la lecture hors combat aussi, armes rangées ou non (LDB 18 l.263)', () => {

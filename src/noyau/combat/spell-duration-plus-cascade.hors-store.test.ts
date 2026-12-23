@@ -93,7 +93,7 @@ describe('Durée « + » — offre de prolongation en cascade héros (#543)', ()
     const b = banc.getState().battle!;
     const voisin = { ...H, id: 'voisin-perturbant', label: 'P', traits: [{ id: 'perturbant' }], activeEffects: [], conditions: [], pos: { x: H.pos!.x + 1, y: H.pos!.y } };
     banc.setState({ battle: { ...b, combatants: [...b.combatants, voisin] } }); // l'aura du voisin se projette sur H (LDB 85 l.262)
-    expect(H.auraMods?.length, 'prémisse : H est dans l’aura').toBe(1);
+    expect(H.passifsProjetes?.length, 'prémisse : H est dans l’aura').toBe(1);
     openRoundEndCascade(banc.getState, banc.setState);
     const choice = banc.getState().pendingCascade!.participants.find((s) => s.kind === 'sortProlongeChoix')!;
     banc.getState().jetRegler('cascade', 'choix', 'oui', choice.id);

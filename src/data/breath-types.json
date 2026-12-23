@@ -26,6 +26,9 @@
     },
     "etat": "sonne",
     "trancheDeBlessures": 5,
+    "typeDeDegats": {
+      "id": "froid"
+    },
     "rendu": {
       "id": "souffle-de-froid"
     }

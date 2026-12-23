@@ -7,7 +7,7 @@
 > Rédigé pour #5216 ; chaque citation est recopiée de `Source/` et vérifiée par script contre le texte. Le champ
 > **Implémente** est un lien manuscrit vers le [rapport calculé](../implemente.generated.md) (`npm run raw:implemente`).
 
-Cette fiche couvre, dans le **Bestiary** du CRB, la lecture des Traits optionnels d'un profil et six profils d'espèce : **Goblin** et **Orc**, **Crypt Ghoul**, **Gor** et **Ungor**, **Clanrat**. Elle couvre aussi trois règles du Trait *Size* en combat (défense contre plus grand, Outnumbering, Swarm). Le reste du Bestiary n'est pas couvert ici : autres profils, localisations des créatures, les autres définitions des *Creature Traits*, à l'épique 5e #1816 ; les Traits que ces six profils portent sans équivalent au catalogue (*Striding Gait*, *Belligerent*) relèvent de #5977. La règle qui crée un Personnage joueur depuis une espèce du Bestiary vit dans [`creation.md`](creation.md#caractéristiques-dune-espèce-du-bestiaire) ; la règle du cœur 4e, dans [`../4e/bestiaire.md`](../4e/bestiaire.md#caractéristiques-aléatoires).
+Cette fiche couvre, dans le **Bestiary** du CRB, la lecture des Traits optionnels d'un profil et six profils d'espèce : **Goblin** et **Orc**, **Crypt Ghoul**, **Gor** et **Ungor**, **Clanrat**. Elle couvre cinq profils des peuples du Reikland : **Human Watchman**, **Human Merchant**, **Human Thug**, **Halfling Thief**, **Gnome**. Elle couvre aussi trois règles du Trait *Size* en combat (défense contre plus grand, Outnumbering, Swarm). Le reste du Bestiary n'est pas couvert ici : autres profils, localisations des créatures, les autres définitions des *Creature Traits*, à l'épique 5e #1816 ; le Trait que ces six profils portent sans équivalent au catalogue (*Striding Gait*) relève de #5977. La règle qui crée un Personnage joueur depuis une espèce du Bestiary vit dans [`creation.md`](creation.md#caractéristiques-dune-espèce-du-bestiaire) ; la règle du cœur 4e, dans [`../4e/bestiaire.md`](../4e/bestiaire.md#caractéristiques-aléatoires).
 
 ## Sommaire
 
@@ -19,6 +19,12 @@ Cette fiche couvre, dans le **Bestiary** du CRB, la lecture des Traits optionnel
 - [Gor](#gor)
 - [Ungor](#ungor)
 - [Clanrat](#clanrat)
+- [Peuples du Reikland](#peuples-du-reikland)
+- [Human Watchman](#human-watchman)
+- [Human Merchant](#human-merchant)
+- [Human Thug](#human-thug)
+- [Halfling Thief](#halfling-thief)
+- [Gnome](#gnome)
 - [Gabarits de créature](#gabarits-de-créature)
 - [Options du Chef et du Seigneur de guerre](#options-du-chef-et-du-seigneur-de-guerre)
 - [Monture d'un gabarit](#monture-dun-gabarit)
@@ -303,6 +309,210 @@ Folio **351** (ancre `data-folio="351"`, `CRB 112 l.3`) ; profil `CRB 112 l.15-5
 > *Disease (Ratte Fever), Mutation, Skittish, Tracker* — `CRB 112 l.53`
 
 **Implémente :** [État calculé](../implemente.generated.md#5ebestiaireclanrat)
+
+## Peuples du Reikland
+
+Profils de *The Peoples of the Reikland* portés au bestiaire en entrées propres (#7378), rubrique par rubrique : chaque ligne citée est la ligne verbatim de `Source/`, suivie de sa réf. Les profils génériques du chapitre (*Human*, *Halfling*, *Dwarf*, *High Elf or Wood Elf*) et l'*Ogre* ne sont pas couverts ici : ils relèvent de #1816.
+
+### Human Watchman
+
+Folio **321** (ancre `data-folio="321"`, `CRB 104 l.123`) ; profil `CRB 104 l.123-161`. Mouvement : colonne **M** du tableau.
+
+**Caractéristiques** (`CRB 104 l.129-131`) :
+
+| M              | WS | BS | S  | T  | I  | Ag | Dex | Int | WP | Fel | W  |
+|----------------|----|----|----|----|----|----|-----|-----|----|-----|----|
+| 4              | 45 | 30 | 40 | 30 | 40 | 35 | 30  | 30  | 30 | 30  | 13 |
+
+**Attacks** (`CRB 104 l.135-137`) :
+
+> **Dagger:** (55/+6) — `CRB 104 l.135`
+
+> **Hand Weapon:** (55/+8) — `CRB 104 l.137`
+
+**Armour** (`CRB 104 l.141-143`) :
+
+> **Toughness Bonus:** 3 — `CRB 104 l.141`
+
+> **Leather Jack:** +1 AP to Arms and Body — `CRB 104 l.143`
+
+**Skills** (`CRB 104 l.147`) :
+
+> Athletics 40, Cool 40, Dodge 40, Gossip 40, Haggle 35, Intimidate 45, Melee (Basic) 55, Perception 50, Ranged (Bow) 35 — `CRB 104 l.147`
+
+**Talents** (`CRB 104 l.151-157`) :
+
+> **Acute Sense (Sight):** May take Perception Tests to detect normally imperceptible details with the associated sense — `CRB 104 l.151`
+
+> **Nose for Trouble:** Advantage on Intuition Tests, and can usually tell where to gamble, fight, or get stinking drunk — `CRB 104 l.153`
+
+> **Supportive:** Advantage and no penalty on Tests to Charm those of higher Status — `CRB 104 l.155`
+
+> **Warrior Born:** +5 WS already added to profile — `CRB 104 l.157`
+
+**Trappings** (`CRB 104 l.161`) :
+
+> Cloak, Clothing, Copper Badge, Dagger, Hand Weapon, Lamp Oil, Lantern and Pole, Leather Jack, Hat, Pouch containing 1d10 Silver Shillings, Sling Bag containing Lunch, Uniform — `CRB 104 l.161`
+
+**Implémente :** [État calculé](../implemente.generated.md#5ebestiairehuman-watchman)
+
+### Human Merchant
+
+Folio **321** ; profil `CRB 104 l.163-197`. Mouvement : colonne **M** du tableau.
+
+**Caractéristiques** (`CRB 104 l.169-171`) :
+
+| M | WS | BS | S  | T  | I  | Ag | Dex | Int | WP | Fel | W  |
+|---|----|----|-------------|----|----|-----------|----|-----------|----|-----|----|
+| 4 | 30 | 30 | 30          | 30 | 30 | 40        | 30 | 40        | 35 | 45  | 12 |
+
+**Attacks** (`CRB 104 l.175`) :
+
+> **Dagger:** (35/+5) — `CRB 104 l.175`
+
+**Armour** (`CRB 104 l.179`) :
+
+> **Toughness Bonus:** 3 — `CRB 104 l.179`
+
+**Skills** (`CRB 104 l.183`) :
+
+> Animal Care 45, Charm 50, Charm Animal 40, Drive 45, Evaluate 50, Gossip 55, Haggle 55, Intuition 35, Melee (Basic) 35, Navigation 45 — `CRB 104 l.183`
+
+**Talents** (`CRB 104 l.187-193`) :
+
+> **Gregarious:** Advantage on Gossip Tests and can usually tell where in a settlement gossip is likely to be exchanged — `CRB 104 l.187`
+
+> **Strong Back:** Adds +1 SL to Opposed Strength Tests, and can carry an additional Encumbrance point — `CRB 104 l.189`
+
+> **Super Numerate:** Advantage on Evaluate Tests, and can keep track of the passage of time accurately while conscious — `CRB 104 l.191`
+
+> **Suave:** +5 Fel already added to profile — `CRB 104 l.193`
+
+**Trappings** (`CRB 104 l.197`) :
+
+> Abacus, Canvas Tarpaulin, Cloak, Clothing, Dagger, Hat, Mule and Cart containing Wares, Pouch containing 3d10 Shillings, Sling Bag containing Lunch — `CRB 104 l.197`
+
+**Implémente :** [État calculé](../implemente.generated.md#5ebestiairehuman-merchant)
+
+### Human Thug
+
+Folio **322** (ancre `data-folio="322"`, `CRB 104 l.199`) ; profil `CRB 104 l.199-239`. Mouvement : colonne **M** du tableau.
+
+**Caractéristiques** (`CRB 104 l.205-207`) :
+
+| M          | WS | BS | S  | T  | I  | Ag | Dex | Int | WP | Fel | W  |
+|------------|----|----|----|----|----|----|-----|-----|----|-----|----|
+| 4          | 40 | 30 | 45 | 40 | 35 | 30 | 30  | 30  | 30 | 30  | 15 |
+
+**Attacks** (`CRB 104 l.211-215`) :
+
+> **Dagger:** (50/+6) — `CRB 104 l.211`
+
+> **Hand Weapon:** (50/+8) — `CRB 104 l.213`
+
+> **Knuckledusters:** (45/+6) — `CRB 104 l.215`
+
+**Armour** (`CRB 104 l.219-221`) :
+
+> **Toughness Bonus:** 4 — `CRB 104 l.219`
+
+> **Leather Jack:** +1 AP to Arms and Body — `CRB 104 l.221`
+
+**Skills** (`CRB 104 l.225`) :
+
+> Charm 35, Consume Alcohol 45, Cool 40, Dodge 35, Gamble 35, Gossip 35, Haggle 35, Intimidate 55, Melee (Basic) 50, Melee (Brawling) 45, Stealth (Urban) 35 — `CRB 104 l.225`
+
+**Talents** (`CRB 104 l.229-235`) :
+
+> **Briber:** Advantage on Bribery Tests — `CRB 104 l.229`
+
+> **Cardsharp:** When making an Opposed Gamble Test, if the NPC rolls a double, they may reroll their opponent's Test — `CRB 104 l.231`
+
+> **Iron Jaw:** The first time in an encounter the NPC gains one or more *Stunned* Conditions, they gain one less — `CRB 104 l.233`
+
+> **Very Strong:** +5 S already added to profile — `CRB 104 l.235`
+
+**Trappings** (`CRB 104 l.239`) :
+
+> Clothing, Dagger, Hand Weapon, Hood, Knuckledusters, Leather Jack, Pouch containing 3d10 Brass Pennies, Sling Bag containing 2 Candles and 5 Matches — `CRB 104 l.239`
+
+**Implémente :** [État calculé](../implemente.generated.md#5ebestiairehuman-thug)
+
+### Halfling Thief
+
+Folio **322** ; profil `CRB 104 l.241-279`. Mouvement : colonne **M** du tableau.
+
+**Caractéristiques** (`CRB 104 l.247-249`) :
+
+| M | WS             | BS | S | T | I | Ag | Dex | Int | WP | Fel | W |
+|---|----------------|----|---|---|---|----|-----|-----|----|-----|---|
+| 3 | 20             | 40 | 30 | 20 | 55 | 40 | 50 | 30 | 40 | 40 | 10 |
+
+**Attacks** (`CRB 104 l.253`) :
+
+> **Dagger:** (25/+5) — `CRB 104 l.253`
+
+**Armour** (`CRB 104 l.257-259`) :
+
+> **Toughness Bonus:** 2 — `CRB 104 l.257`
+
+> **Leather Jerkin:** +1 AP to Body — `CRB 104 l.259`
+
+**Skills** (`CRB 104 l.263`) :
+
+> Athletics 45, Climb 35, Dodge 50, Intuition 60, Melee (Basic) 25, Perception 65, Pick Lock 55, Sleight of Hand 55, Stealth (Urban) 50 — `CRB 104 l.263`
+
+**Talents** (`CRB 104 l.267-275`) :
+
+> **Acute Sense (Taste):** May take Perception Tests to detect normally imperceptible details with the associated sense — `CRB 104 l.267`
+
+> **Catfall:** Advantage on Athletics Tests made while falling and may make Athletics Tests to reduce Damage while falling — `CRB 104 l.269`
+
+> **Flee!:** Tests to flee as the Quarry in a Pursuit benefit from +1 SL — `CRB 104 l.271`
+
+> **Night Vision:** See clearly for 20 yards and extend the illumination distance of light sources by 20 yards — `CRB 104 l.273`
+
+> **Resistance (Chaos):** Automatically pass first Test to resist Corruption each session, Advantage on all further such Tests — `CRB 104 l.275`
+
+**Trappings** (`CRB 104 l.279`) :
+
+> Clothing, Crowbar, Dagger, Hood, Leather Jerkin, Pouch containing 3d10 Brass Pennies, Sack, Sling Bag containing 2 Candles and 1d10 Matches — `CRB 104 l.279`
+
+**Implémente :** [État calculé](../implemente.generated.md#5ebestiairehalfling-thief)
+
+### Gnome
+
+Folio **323** (ancre `data-folio="323"`, `CRB 104 l.281`) ; profil `CRB 104 l.281-313`. Mouvement : colonne **M** du tableau.
+
+**Caractéristiques** (`CRB 104 l.289-291`) :
+
+| M | WS | BS | S  | T  | I  | Ag | Dex | Int | WP | Fel | W  |
+|---|----|----|----|----|----|----|-----|-----|----|-----|----|
+| 4 | 40 | 30 | 30 | 20 | 30 | 40 | 40  | 30  | 40 | 25  | 11 |
+
+**Attacks** (`CRB 104 l.295`) :
+
+> **Hand Weapon:** (45/+7) — `CRB 104 l.295`
+
+**Armour** (`CRB 104 l.299-303`) :
+
+> **Toughness Bonus:** 2 — `CRB 104 l.299`
+
+> **Optional Leather Jerkin:** +1 AP to Body — `CRB 104 l.301`
+
+> **Optional Helmet:** +2 AP to Head — `CRB 104 l.303`
+
+**Skills** (`CRB 104 l.307`) :
+
+> Charm Animal 45, Melee (Basic) 45, Stealth (Rural) 40 — `CRB 104 l.307`
+
+**Traits** (`CRB 104 l.311-313`) :
+
+> **Hatred (Orcs and Goblins):** Must attack by fastest and most deadly means possible, +1 SL on Melee and Ranged Tests, immune to *Intimidate* and *Fear* caused by them — `CRB 104 l.311`
+
+> **Night Vision:** See clearly for 20 yards and extend the illumination distance of light sources by 20 yards — `CRB 104 l.313`
+
+**Implémente :** [État calculé](../implemente.generated.md#5ebestiairegnome)
 
 ## Gabarits de créature
 

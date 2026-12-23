@@ -17,7 +17,7 @@
 import type { z } from 'zod';
 import { careersForSpecies } from '../../data/schemas/catalogue/carrieresAleatoires';
 import { deDeLaTableTiree, facesDuDe, fourchette } from '../../engine/tables';
-import { spellEffectOps, type TriggeredEffect } from '../../engine/flowCore';
+import { flowFromEffects, spellEffectOps, type TriggeredEffect } from '../../engine/flowCore';
 import type { Flow } from '../../data/schemas/defs-scenes/effets';
 import { DATASET_DE_LA_CATEGORIE, DATASET_DE_L_ESPACE, type CleCodex } from '../../data/schemas/_cles-de-dataset.generated';
 import { SCHEMA_DEFS } from '../../data/schemas/_registry.generated';
@@ -27,6 +27,7 @@ import { ouverts, pasDeDonnee } from '../../data/schemas/grammaire/descente';
 import { espaceDe, reperesDuParse, TYPES, type TypeEntite } from '../../data/schemas/grammaire/ref';
 import { bibliothequeDe, collectionDuCatalogue, entreeDe, type Catalogue, type CleDeListe, type EntreeDuDataset } from '../../data/schemas/catalogue/catalogue';
 import { libelleDAuteur } from '../../data/schemas/catalogue/libelles';
+import { projectionsDuNiveau } from '../../data/schemas/catalogue/porteurs';
 import type { SourceRef } from '../../data/schemas/grammaire/valeurs';
 import { jugerSousCatalogue } from '../../data/schemas/catalogue/references';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
@@ -129,20 +130,27 @@ const sourcesDesReferences = SCHEMA_DEFS.flatMap(({ file, famille, schema, meta 
   return [{ categorie, fichier: file, schema: entree }];
 });
 
-function referantDe(categorie: string, entree: EntreeNommee, cat: Catalogue): Referrer | undefined {
-  if (categorie === 'careerLevels') {
-    const niveau = entree as EntreeDuDataset<'careerLevels'>;
-    const carriere = entreeDe('careers', niveau.career.id, cat);
-    return carriere && { category: 'careers', id: carriere.id, label: carriere.label, detail: `N${niveau.level}` };
-  }
+/** Les référents de l'entrée `entree` : un par carrière d'un Niveau (`projectionsDuNiveau`), elle-même ailleurs. */
+function referantsDe(categorie: string, entree: EntreeNommee, cat: Catalogue): Referrer[] {
+  if (categorie === 'careerLevels')
+    return projectionsDuNiveau(entree as EntreeDuDataset<'careerLevels'>, cat).flatMap(({ career, level }) => {
+      const carriere = entreeDe('careers', career.id, cat);
+      return carriere ? [{ category: 'careers', id: carriere.id, label: carriere.label, detail: `N${level}` }] : [];
+    });
   const label = categorie === 'siegeEngines' ? libelleDUnEnginAuCodex(entree.id, cat) : entree.label;
-  return { category: categorie, id: entree.id, label };
+  return [{ category: categorie, id: entree.id, label }];
 }
 
 /** États INFLIGÉS — ops `condition` des effets (Sort = Flow ; Trait/Qualité/Talent/Domaine =
  *  TriggeredEffect[].flow). On réutilise le walker `spellEffectOps` (zéro parsing maison). */
 const conditionIdsInFlow = (flow: Flow | undefined): string[] =>
   spellEffectOps(flow).flatMap((o) => (o.op === 'condition' ? [o.id.id] : []));
+/** Ceux des options de Surincantation, prix compris. LDB 47 l.17 */
+const conditionIdsInSurincantation = (groupes: EntreeDuDataset<'spells'>['surincantation']): string[] =>
+  (groupes ?? []).flatMap(({ prix, options }) => [
+    ...(prix ? conditionIdsInFlow(flowFromEffects([{ type: 'ops', on: 'caster', ops: prix }])) : []),
+    ...(options ?? []).flatMap((o) => conditionIdsInFlow(o.effects)),
+  ]);
 const conditionIdsInEffects = (effects: readonly TriggeredEffect[] | undefined): string[] =>
   (effects ?? []).flatMap((e) => conditionIdsInFlow(e.flow));
 
@@ -165,9 +173,8 @@ const graph = memoDuCodex((bibliotheque, cat) => {
       ?? ((bibliotheque[fichier] as readonly EntreeNommee[] | undefined) ?? []).map((e) => effectiveDans(categorie, e, cat));
     const ciblesParEntree = projeterInversesCodex(schema, entrees, cat);
     ciblesParEntree.forEach((cibles, rang) => {
-      const by = referantDe(categorie, entrees[rang], cat);
-      if (!by) return;
-      for (const { type, id, detail } of cibles) inverser(type, id, by, detail);
+      for (const by of referantsDe(categorie, entrees[rang], cat))
+        for (const { type, id, detail } of cibles) inverser(type, id, by, detail);
     });
   }
 
@@ -178,7 +185,7 @@ const graph = memoDuCodex((bibliotheque, cat) => {
 
   for (const [category, objets] of Object.entries(equipements)) {
     for (const t of objets) {
-      const by = referantDe(category, t, cat)!;
+      const [by] = referantsDe(category, t, cat);
       for (const q of resolveQualities({ qualities: t.qualities, subType: t.subType?.id }, cat)) inverser('quality', q.id, by);
     }
   }
@@ -187,11 +194,12 @@ const graph = memoDuCodex((bibliotheque, cat) => {
   for (const t of talents) {
     const by = { category: 'talents', id: t.id, label: t.label };
     for (const op of t.passive ?? []) if (op.op === 'charMod') inverser('characteristic', op.characteristic, by);
+    for (const id of conditionIdsInSurincantation(t.surincantation?.groupes)) inverser('etat', id, by);
   }
 
   for (const s of collectionDuCatalogue('spells', cat)) {
     const by = { category: 'spells', id: s.id, label: s.label };
-    for (const id of conditionIdsInFlow(s.effects)) inverser('etat', id, by);
+    for (const id of [...conditionIdsInFlow(s.effects), ...conditionIdsInSurincantation(s.surincantation)]) inverser('etat', id, by);
   }
   type EntreeAvecEffets = EntreeNommee & { effects?: readonly TriggeredEffect[] };
   const sourcesDeffets = {
@@ -233,6 +241,7 @@ const TITRES_INVERSES: Readonly<Record<string, Readonly<Record<string, TitreInve
   traits: { creatures: 'Créatures ayant ce trait', mutations: 'Mutations conférant ce trait' },
   spells: { creatures: 'Créatures la lançant', gods: { titre: 'Cultes', note: 'Bénédictions / Miracles' } },
   qualities: { trappings: 'Équipements ayant cette qualité', siegeEngines: 'Équipements ayant cette qualité' },
+  artefacts: { qualities: 'Capacités magiques qu’il peut recevoir' },
   weaponGroups: { trappings: 'Objets du groupe', siegeEngines: 'Objets du groupe' },
   maneuvers: { traits: 'Traits l’accordant' },
   domains: { spells: 'Sorts du domaine' },
@@ -248,7 +257,7 @@ const GENERIC_PLURAL: Record<string, string> = {
   especes: 'Races', especesCrb: 'Espèces', careers: 'Carrières', classes: 'Classes', skills: 'Compétences', talents: 'Talents',
   trappings: 'Équipements', siegeEngines: 'Engins de siège', qualities: 'Qualités', creatures: 'Créatures', traits: 'Traits',
   mutations: 'Mutations', spells: 'Sorts', domains: 'Domaines', gods: 'Cultes', maneuvers: 'Manœuvres',
-  weaponGroups: 'Groupes d’objet', characteristics: 'Caractéristiques', etats: 'États',
+  weaponGroups: 'Groupes d’objet', artefacts: 'Genres d’artefact', characteristics: 'Caractéristiques', etats: 'États',
 };
 const reverseTitle = (targetCat: string, refCat: string): { titre: string; note?: string } => {
   const titre = TITRES_INVERSES[targetCat]?.[refCat] ?? GENERIC_PLURAL[refCat] ?? refCat;

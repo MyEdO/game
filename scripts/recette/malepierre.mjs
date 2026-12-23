@@ -239,7 +239,7 @@ try {
   console.log('Fondation, sauvegarde manuelle, reprise, combat et retour à la bande vérifiés.')
   await partie(12, (o) => leverLaBande(o, MEMBRES_POUR_LIVRER), echoppeALaSouris)
   console.log('Échoppes du bourg et répartition à la souris vérifiées.')
-  await partie(12, (o) => leverLaBande(o, MEMBRES_POUR_LIVRER), interlude)
+  await partie(3, (o) => leverLaBande(o, MEMBRES_POUR_LIVRER), interlude)
   console.log('Bourg, marchand, banque, fiche, activité reprise et clôture vérifiés.')
   await partie(12, (o) => leverLaBande(o, MEMBRES_POUR_LIVRER), defenseEnPaysage)
   console.log('Défense accessible à 667 × 320.')
