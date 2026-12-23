@@ -282,7 +282,7 @@ function panDuFut(a: AtelierDeBati, menuiserie: Menuiserie, h: number, hauteur: 
 
 function coupole(atelier: AtelierDeBati, angle: number, couronne: number, r: number, fleche: number) {
   const { face, cyl, rod } = atelier;
-  const cuivre = [0x897889, 0x7d7585, 0x827586, 0x887985, 0x71777e];
+  const cuivre = [0x4d6152, 0x46594c, 0x4a5d50, 0x536656, 0x5c5a43];
   const azimut = (j: number) => angle - pas / 2 + j * 2 * Math.PI / secteurs;
   const point = (a: number, [y, rayon]: Plan, relief = 0): PointDeBati => [
     r * rayon * Math.cos(a) * (1 + relief), couronne + fleche * y * (1 + relief), r * rayon * Math.sin(a) * (1 + relief),
@@ -305,7 +305,7 @@ function coupole(atelier: AtelierDeBati, angle: number, couronne: number, r: num
       for (const s of [-1, 1]) {
         const pied = (p: Plan) => point(a + s * 0.022, p, -0.003);
         const pts = [pied(bas), saillie(bas), saillie(haut), pied(haut)];
-        face('iron', s < 0 ? 0x534659 : 0xb0938b, s < 0 ? pts.reverse() : pts, 0.18, 0.44);
+        face('iron', s < 0 ? 0x33423a : 0x768a72, s < 0 ? pts.reverse() : pts, 0.18, 0.44);
       }
     }
   }

@@ -246,7 +246,7 @@ describe('Momentum au cœur 5e, à la taverne (Middenball, NADJ 16 l.119)', () =
 
   it.each<[string, () => ReturnType<typeof catalogueDuJeu5e>, string[]]>([
     ['au cœur 5e, le Codex nomme le Momentum', () => CAT_5E, ['gagne 1 Momentum', 'voit son Momentum porté à au moins 1', "donne +1 Momentum à qui l'attaque", 'dépense 1 de Momentum', 'perd tout son Momentum']],
-    ['au cœur 4e, l’Avantage', () => catalogueDuBanc(), ['gagne 1 Avantage(s)', 'voit son Avantage porté à au moins 1', "donne +1 Avantage à qui l'attaque", "dépense 1 point(s) d'Avantage", 'perd tous ses Avantages']],
+    ['au cœur 4e, l’Avantage', () => catalogueDuBanc(), ['gagne 1 Avantage', 'voit son Avantage porté à au moins 1', "donne +1 Avantage à qui l'attaque", "dépense 1 point d'Avantage", 'perd tous ses Avantages']],
   ])('%s : gain, plancher, subi, dépense (CRB 037 l.11)', (_nom, cat, attendus) => {
     const ops: GameOp[] = [{ op: 'gainAdvantage', amount: 1 }, { op: 'topUpAdvantage', amount: 1 }, { op: 'incomingAdvantage', mode: 'all', amount: 1 }, { op: 'spendAdvantage', amount: 1 }, { op: 'spendAdvantage' }];
     expect(ops.map((o) => humanizeOp(o, cat()))).toEqual(attendus);

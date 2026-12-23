@@ -18,6 +18,7 @@ import { libelleDeValeur } from '../data/schemas/grammaire/meta';
 import { environnementDeSceneSchema } from '../data/schemas/grammaire/valeurs';
 import { libelleDAuteur, refLabel as libelleDeRefAuCatalogue } from '../data/schemas/catalogue/libelles';
 import { choixDeLaFeuilleDId } from '../data/schemas/catalogue/choix';
+import { carriereOuverteA } from '../data/schemas/catalogue/carrieresAleatoires';
 import { rangeesNommees } from '../data/schemas/catalogue/effectTables';
 import { levelsForCareer, premierNiveau } from '../data/schemas/catalogue/porteurs';
 import { matieresDuCatalogue } from '../data/schemas/catalogue/matieres';
@@ -149,6 +150,7 @@ import {
   objetDuNarratif,
   objetsInstanciablesDuProjet,
   candidatsDuSlot,
+  interditALEspece,
   carriereActuelle,
   designationsDeCarriere,
   dotationsDuPnj,
@@ -1288,7 +1290,8 @@ function inventaire(s: SessionDEdition, ent: Scene['entities'][number]): (Choix 
 /** Le parcours de carrière du personnage `ent`, s'il part d'une fiche du catalogue de la session `s`
  *  (`ficheDePersonnage`, EDO 11 l.19), au porteur de son profil : chaque carrière, la dernière actuelle, à son Niveau
  *  ou à retirer ; les Talents choisis de chacun de ses Niveaux atteints ; la Compétence de chacun de ses emplacements à
- *  choix ; une carrière à ajouter, qui devient l'actuelle ; chaque emplacement de dotation de l'actuelle, l'emplacement
+ *  choix ; une carrière à ajouter, qui devient l'actuelle, parmi celles qu'ouvre l'espèce de naissance de la fiche quand elle
+ *  en a une (`carriereOuverteA`, ADE3 68 l.5), qui n'offre ni Compétence ni Talent interdit à cette espèce (`interditALEspece`) ; chaque emplacement de dotation de l'actuelle, l'emplacement
  *  de la branche choisie dessous. Ce que l'auteur ne choisit pas se tire au spawn (« Tiré »).
  *  Chaque bouton écrit le parcours entier, retouché (`parcoursRetouche`) ; fermé, celui qui laisserait une carrière avant
  *  le rang de celle qu'elle prolonge (`refusDuParcours`, #7492). */
@@ -1298,6 +1301,8 @@ function carrieres(s: SessionDEdition, ent: Scene['entities'][number]): (Choix |
   if (ent.statblock || ent.presetId || !fiche) return [];
   const p: ParcoursDeCarriere = parcoursDe(ent) ?? { carrieres: {} };
   const porteur = porteurDuProfil(fiche, cat);
+  const espece = entreeDe('species', fiche.especeDeNaissance?.id, cat);
+  const permis = (quoi: 'skill' | 'talent') => (k: string): boolean => !interditALEspece({ species: espece?.id }, quoi, parseRefKey(k), cat);
   const ecrire = (q: ParcoursDeCarriere): GesteDEdition => ({ geste: 'entite', patch: { parcours: parcoursRetouche(q, porteur, cat) } });
   const actuelle = carriereActuelle(p);
   const refusDeTenue = ent.appearance?.tenue ? t('ecran.editeur.carriere.tenue') : null;
@@ -1324,7 +1329,7 @@ function carrieres(s: SessionDEdition, ent: Scene['entities'][number]): (Choix |
         }),
         boutonDEdition(`${cle}/retirer`, t('ecran.editeur.carriere.retirer'), ecrire({ ...p, carrieres: sans(p.carrieres, id), ...(id === actuelle?.id ? { dotationsDeCarriere: undefined } : {}) }), false, refusDuRang(sans(p.carrieres, id))),
       ]),
-      ...parTalents[id].map(({ niveau: n, offerts }) => choix(`${cle}/talents/${n}`, t('ecran.editeur.carriere.talents', { n }), offerts.map((k) => {
+      ...parTalents[id].map(({ niveau: n, offerts }) => choix(`${cle}/talents/${n}`, t('ecran.editeur.carriere.talents', { n }), offerts.filter(permis('talent')).map((k) => {
           const pris = talents.some((r) => refKey(r.id, r.spec) === k);
           const autres = talents.filter((r) => refKey(r.id, r.spec) !== k);
           return boutonDEdition(`${cle}/talents/${n}/${k}`, libelleDeRefAuCatalogue('talents', parseRefKey(k), undefined, cat), ecrire({ ...p, talentsDeCarriere: { ...p.talentsDeCarriere, [id]: pris ? autres : [...talents, parseRefKey(k)] } }), pris);
@@ -1338,7 +1343,7 @@ function carrieres(s: SessionDEdition, ent: Scene['entities'][number]): (Choix |
         const id_ = `${cle}/competence/${sl.key}`;
         return choix(id_, sl.entry, [
           tiree(id_, !designee, poser(autres)),
-          ...candidatsDuSlot(sl, cat).filter((k) => k === designee || !pris.has(k)).map((k) => boutonDEdition(`${id_}/${k}`, libelleDeRefAuCatalogue('skills', parseRefKey(k), undefined, cat), poser([...autres, parseRefKey(k)]), k === designee)),
+          ...candidatsDuSlot(sl, cat).filter(permis('skill')).filter((k) => k === designee || !pris.has(k)).map((k) => boutonDEdition(`${id_}/${k}`, libelleDeRefAuCatalogue('skills', parseRefKey(k), undefined, cat), poser([...autres, parseRefKey(k)]), k === designee)),
         ], 'liste');
       }),
     ];
@@ -1356,7 +1361,7 @@ function carrieres(s: SessionDEdition, ent: Scene['entities'][number]): (Choix |
   };
   return [
     ...etapes,
-    choix('carriere/ajouter', t('ecran.editeur.carriere.ajouter'), collectionDuCatalogue('careers', cat).filter((c) => !(c.id in p.carrieres))
+    choix('carriere/ajouter', t('ecran.editeur.carriere.ajouter'), collectionDuCatalogue('careers', cat).filter((c) => !(c.id in p.carrieres) && (!espece || carriereOuverteA(c, espece, cat)))
       .map((c) => {
         const carrieres = { ...p.carrieres, [c.id]: garanti(premierNiveau(c.id, cat), c.id, 'premier niveau de la carrière').level };
         return boutonDEdition(`carriere/ajouter/${c.id}`, c.label, ecrire({ ...p, carrieres, dotationsDeCarriere: undefined }), false, refusDeTenue ?? (c.prolonge ? refusDuRang(carrieres) : null));

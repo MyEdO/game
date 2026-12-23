@@ -15,7 +15,7 @@ import {
 import type { ContexteDeTest } from '../../../engine/types';
 import { document } from '../grammaire/document';
 import {
-  champsDuTestVise,
+  champsDAura,
   chefDeGuerreSchema,
   conditionSchema,
   controlerLeTestVise,
@@ -26,6 +26,7 @@ import {
   porteLaCondition,
   REGIMES_DES_EFFETS_DECLENCHES,
   type EntreeAGeste,
+  champsDuTestVise,
 } from '../grammaire/mecanique';
 import { champsDeMarqueFacultative, META_DE_LA_MARQUE } from '../grammaire/marque';
 import { ref, refs } from '../grammaire/ref';
@@ -128,6 +129,8 @@ const doc = document(
     effects: z.array(mecaniqueDe({ 'condition.elanEnJeu': 'admis', ...REGIMES_DES_EFFETS_DECLENCHES }).triggeredEffect).optional(),
     /** Désignateur : `careerSkillAdditions` (`engine/talentEffects.ts`), la spec du Talent porteur. */
     passive: passifsDe(mecaniqueDe({ 'grantCareerSkill.skill': 'specOuChoixFacultatifs' }).gameOp).optional(),
+    /** ADE3 71 l.11 */
+    aura: champsDAura(passifsDe()).optional(),
     combat: combatFeatureSchema.optional(),
     /** CRB 021 l.720 */
     chefDeGuerre: chefDeGuerreSchema.optional(),
@@ -159,6 +162,7 @@ const doc = document(
       label: 'Effets passifs',
       inverseCodex: { operations: { grantCareerSkill: 'skill', grantCareerTalent: 'talent' } },
     },
+    aura: { label: 'Aura', hint: 'Effets passifs que le Talent projette autour de son porteur' },
     combat: {
       label: 'Fonction de combat',
       hint: 'Capacité de combat à laquelle le Talent se rattache (parade, initiative, avantage de groupe…)',
