@@ -107,7 +107,7 @@ describe('« Mât brisé » (l.718) : les deux présences tombent, chacune de SA
     const vigie = marin('vigie', { kind: 'heros', shipStation: 'nid-de-pie' } as Partial<Combatant>);
     const pontier = marin('pontier', { shipStation: 'pont' } as Partial<Combatant>);
 
-    const out = applyCrewHit(MOYENNE, [gabier, vigie, pontier], rangee(10).crewHit!, undefined, makeRNG(1), idsDeTest, null);
+    const out = applyCrewHit(MOYENNE, [gabier, vigie, pontier], rangee(10).crewHit!, undefined, idsDeTest, null);
     expect(out.victims, 'une épreuve, deux présences — le pont est épargné').toEqual(['gabier', 'vigie']);
     expect(out.stationsFermees, 'le nid-de-pie est OUVERT : la coque porte l’Amélioration (MDG 12 l.299)').toEqual([]);
     expect(out.testFlow, 'le nœud part par la porte, il n’est pas roulé ici').toBeTruthy();
@@ -116,7 +116,7 @@ describe('« Mât brisé » (l.718) : les deux présences tombent, chacune de SA
   it('sans l’Amélioration « nid-de-pie », la station est FERMÉE et nommée (MDG 12 l.299)', () => {
     const vigie = marin('vigie', { shipStation: 'nid-de-pie' } as Partial<Combatant>);
     const gabier = marin('gabier', { shipStation: 'greement' } as Partial<Combatant>);
-    const out = applyCrewHit(coque('bateau-de-patrouille'), [gabier, vigie], rangee(10).crewHit!, undefined, makeRNG(1), idsDeTest, null);
+    const out = applyCrewHit(coque('bateau-de-patrouille'), [gabier, vigie], rangee(10).crewHit!, undefined, idsDeTest, null);
     expect(out.victims).toEqual(['gabier']);
     expect(out.stationsFermees).toEqual(['nid-de-pie']);
   });

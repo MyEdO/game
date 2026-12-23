@@ -56,6 +56,7 @@ import { avancerLesMaladies, tempsALEntretien, infectionsActives, aggravationDeL
 import { testDeRegle } from '../engine/reglesChiffrees';
 import { aubeApresNuits, dawnMinute, dayIndex, MINUTES_PER_DAY, semainesCompletes, toDate } from '../engine/clock';
 import { faitsDuRecalcul } from '../engine/faitsDeJauge';
+import { desDuRecalcul } from './jaugesALaPorte';
 import { reglerLesJauges } from '../engine/jauges';
 import {
   dailyFoodUpkeep,
@@ -464,6 +465,7 @@ export function nourrisDuJour(s: Jeu & CatalogueDeLaPartie, compagnie: IdDeCompa
 export function testDEntretien(h: Combatant, d: number, spec: Parameters<UpkeepDeferTest>[0], cat: Catalogue): DeferredUpkeepTest {
   const commun = { heroId: h.id, label: spec.label, day: d, meta: spec.meta };
   if (spec.kind === 'temps-de-maladie') return { ...commun, kind: spec.kind, de: spec.de };
+  if (spec.kind === 'echeance-de-jauge') return { ...commun, kind: spec.kind, de: spec.de };
   if (spec.kind === 'epreuve-de-maladie') return { ...commun, kind: spec.kind, tirage: spec.tirage };
   // MSRC 16 l.140 ; LDB 20 l.176
   if (spec.tirage) return { ...commun, kind: spec.kind, tirage: spec.tirage };
@@ -598,9 +600,12 @@ function journeeDuCorps(
     ...tickTraumaRecovery(c, 1, defer, cat),
   ];
   if (c.jauges) {
-    const { portees, recalculs } = reglerLesJauges('personnage', c.jauges, d * MINUTES_PER_DAY, battleRng(), cat);
+    const { portees, recalculs } = reglerLesJauges('personnage', c.jauges, d * MINUTES_PER_DAY, cat);
     c.jauges = portees;
-    lignes.push(...recalculs.flatMap((r) => faitsDuRecalcul(c, r.jauge, r.avant, r)));
+    for (const recalcul of recalculs) {
+      lignes.push(...faitsDuRecalcul(c, recalcul));
+      desDuRecalcul(recalcul).forEach(defer);
+    }
   }
   return lignes;
 }
@@ -967,7 +972,7 @@ export function runDailyUpkeep(
     if (fiche.dead) continue;
     for (let d = last + 1; d <= today; d++) {
       const defer: UpkeepDeferTest = (spec) => {
-        if (!horsBataille && !quotidien && spec.kind !== 'temps-de-maladie') return;
+        if (!horsBataille && !quotidien && spec.kind !== 'temps-de-maladie' && spec.kind !== 'echeance-de-jauge') return;
         differe(get, set, porteurDe(fiche), d, opts.onDeferTest, cat)(spec);
       };
       if (horsBataille || quotidien) entretienDesPlaies(fiche, d, defer);
@@ -1023,7 +1028,7 @@ export function runDailyUpkeep(
     for (const [id, part] of Object.entries(nuitPayee ?? {})) dater(id, today, toBrass(part));
     garderSousLeursScenes(get, set, gardees);
     if (reposDesGardes.length) get().ecrireAuJournal(reposDesGardes);
-    lines.push(...lignesDEntretien(tickCampaignVesselWeek(get, set, today, battleRng())));
+    lines.push(...lignesDEntretien(tickCampaignVesselWeek(get, set, today, (de) => opts.onDeferTest({ ...de, heroId: WORLD_STEP_OWNER, day: today }))));
     lines.push(...lignesDEntretien(reglerLesGages(get, set, today)));
     noterLesExploitations(get, set, last, today);
     payerLeTravail(get, set);

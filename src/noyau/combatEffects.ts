@@ -50,8 +50,7 @@ import { RULE_REF } from '../engine/ruleRefs';
 import { battleRng } from './battleRng';
 import {
   d100,
-  type RNG,
-  rollDice,
+  RNG_FERME,
 } from '../engine/dice';
 import { petitePriereAnswered } from '../engine/prayer';
 import {
@@ -69,6 +68,7 @@ import {
   type DemandeDe,
   type GameOp,
   incomingTestLines,
+  resolveFormula,
 } from '../engine/ops';
 import { estUnDelai, poserLesDes, tablesDepliees, TEMPS_DU_DIFFERE } from '../engine/faitsDOp';
 import { referentDuLancer, valeurAuxDes, valeurSansTirage, type Referent } from '../engine/formule';
@@ -802,7 +802,7 @@ function jouerEffetsProgrammes(get: Get, set: SetFn, entrees: ScheduledEffect[])
 }
 
 /** Programme les ops d'une op IMPURE `delayed` (ext. #50-D) dans la file `scheduledEffects` — même
- *  mécanique que l'Effet de scène `delayedEffect` (Lot 0). Échéance : `afterMinutes/Hours/Days` résolus
+ *  mécanique que l'Effet de scène `delayedEffect` (Lot 0). Échéance : `afterMinutes/Hours/Days`, dés posés, résolus
  *  MAINTENANT contre la cible. `forMinutes/Hours/Days` :
  *  durée d'horloge PROPRE des ops différées (bakée sur la feuille programmée — Délice de Ranald :
  *  pénalité après les 3 h, LDB 71 l.24). Le Flow programmé vise `cible`, par défaut le porteur par id
@@ -815,7 +815,7 @@ export function scheduleDelayedOps(
 ): void {
   const cat = base.catalogue ?? get().catalogue;
   const [delayMin, forMin] = [true, false].map((delai) => TEMPS_DU_DIFFERE.filter(({ champ }) => estUnDelai(champ) === delai)
-    .reduce((n, { champ, minutes }) => n + valeurAuxDes(op[champ] ?? 0, target, (spec) => rollDice(spec, battleRng()), cat) * minutes, 0));
+    .reduce((n, { champ, minutes }) => n + resolveFormula(op[champ] ?? 0, target, RNG_FERME, undefined, undefined, undefined, undefined, undefined, undefined, cat) * minutes, 0));
   const executeAt = base.now + Math.max(0, delayMin);
   const flow: Flow = {
     kind: 'effet',
@@ -1054,7 +1054,7 @@ function referentDuPorteur(s: Jeu & Partial<CatalogueDeLaPartie>, porteurId: str
 
 /** Le héros qui porte la suite `reprise` hors du combat ; `undefined` sans porteur, ou pour un Flow de combat. */
 const porteurDeLaReprise = (reprise: ClotureALier): string | undefined =>
-  (reprise.verbe === 'reprendreFlow' ? reprise.porteur?.heroId : reprise.verbe === 'reprendreFlowDeCombat' ? undefined : reprise.heroId);
+  (reprise.verbe === 'reprendreFlow' ? reprise.porteur?.heroId : reprise.verbe === 'reprendreFlowDeCombat' || reprise.verbe === 'passerLesTravaux' ? undefined : reprise.heroId);
 
 type DonDePossession = Extract<Effect, { type: 'givePossession' }>;
 
@@ -1601,9 +1601,6 @@ function avecSaDuree(env: EffectEnv, e: EffectOp, jours: number): EffectOp {
   return { ...reste, untilTime: env.get().gameTime + Math.max(0, Math.round(jours)) * MINUTES_PER_DAY, ...(label ? { label } : {}) };
 }
 
-/** MDG 15 l.161, l.176 ; MDG 14 l.15 */
-export const indiceDeMembreDuBord = (rng: RNG, postes: number): number => rng.int(0, postes - 1);
-
 /** Combien d'âmes à bord tient le tirage d'un membre du bord, une face chacune : les héros vivants, puis l'effectif PNJ.
  *  MDG 15 l.161, l.176 ; MDG 14 l.15 */
 const amesDuBord = (s: Jeu): number => effectTargets(s, 'groupe').length + shipboardSouls(s).crew;
@@ -1654,22 +1651,25 @@ function cibleJouable(e: EffectOp): 'groupe' | 'porteurs' | 'heros' | 'navire' |
   return on;
 }
 
-/** Joue la feuille `e` sur ses cibles de scène, ses ops du monde jouées, aux dés tombés `des` ; le premier dé qui manque (membre
- *  du bord, table de l'équipage, durée) s'ouvre au monde dans la grappe `groupe`, et la feuille se rejoue une fois tombé
+/** Joue la feuille `e` sur ses cibles de scène, ses ops du monde jouées, aux dés tombés `des` ; le premier dé qui manque (op
+ *  du navire, membre du bord, table de l'équipage, durée) s'ouvre au monde dans la grappe `groupe`, et la feuille se rejoue une fois tombé
  *  (`effetDe`). MDG 15 l.161-164, l.176-178, l.211-212 ; #7587 */
 function jouerLaFeuille(env: EffectEnv, e: EffectOp, des: ReadonlyMap<string, number> = new Map(), groupe?: string): void {
   const on = cibleJouable(e);
-  if (on === 'navire') {
-    appliquerAuNavire(env.get, env.set, e, { ...baseDeLaFeuille(env), idNeuf: env.get().forgerUnId, label: e.label ?? env.label }).forEach((l) => env.get().ecrireAuJournal(l, env.porteurId));
-    return;
-  }
-  const ouvrir = (demande: DemandeDe): void => {
+  const ouvrirPour = (demande: DemandeDe, feuille: EffectOp, grappe: string | undefined): void => {
     const flowPorteur = porteurDeLEnv(env);
     pousserUnDeDuMonde(env.get, env.set, 'effetDe', demande, env.porteurId, {
-      effetATirer: [e], ...(flowPorteur ? { flowPorteur } : {}),
+      effetATirer: [feuille], ...(flowPorteur ? { flowPorteur } : {}),
       ...(env.label !== undefined ? { flowLabel: env.label } : {}), ...(env.issue !== undefined ? { issue: env.issue } : {}),
-    }, groupe);
+    }, grappe);
   };
+  if (on === 'navire') {
+    appliquerAuNavire(env.get, env.set, e, { ...baseDeLaFeuille(env), idNeuf: env.get().forgerUnId, label: e.label ?? env.label },
+      { des, ouvrir: (demande, reste, suite) => ouvrirPour(demande, reste, suite ? groupe : undefined) },
+    ).forEach((l) => env.get().ecrireAuJournal(l, env.porteurId));
+    return;
+  }
+  const ouvrir = (demande: DemandeDe): void => ouvrirPour(demande, e, groupe);
   const issue = env.issue === undefined ? {} : { issue: env.issue };
   const catalogue = env.get().catalogue;
   let targets: Combatant[];

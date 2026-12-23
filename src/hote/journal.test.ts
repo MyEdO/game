@@ -678,7 +678,7 @@ describe('le journal rédige un Critique de coque (#4574)', () => {
     const marin = combattantDeTest({ id: 'marin', label: 'Marin' });
     for (const [cas, equipage, equipageEpargne] of [['équipage vide', [], undefined], ['équipage épargné', [marin], true]] as const) {
       const tire = lireCritiqueDeNavire(loc, rangee.min);
-      const out = appliquerCritiqueDeNavire(coque(), [...equipage], tire, makeRNG(1), idsDeTest, null, { ...(equipageEpargne ? { equipageEpargne } : {}) });
+      const out = appliquerCritiqueDeNavire(coque(), [...equipage], tire, idsDeTest, null, { ...(equipageEpargne ? { equipageEpargne } : {}) });
       expect(faitsDe(out.lines).filter((f) => f.genre === 'blessures'), `${cas} : personne n’est touché`).toEqual([]);
       expect(critiquesDeNavireDe(out.lines), cas).toEqual([{ ...tire.critique, eclats: rangee.shrapnel }]);
       expect(lignes(out.lines), cas).toContain(`Critique navire (${shipLocationLabel(loc)}) : ${rangee.label} — Éclats ${rangee.shrapnel}.`);

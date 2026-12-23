@@ -69,6 +69,7 @@ import {
   type OpParcourue,
   type NomDOpDuWalkerDeCombat,
 } from '../../../engine/ops';
+import { opDemandeUnDe } from '../../../engine/faitsDOp';
 import { formatDice, totalDuDe, type DiceSpec } from '../../../engine/dice';
 import { facesDuDe } from '../../../engine/tables';
 import { NARRATIVE_MARKERS } from '../../../engine/conditions';
@@ -4799,6 +4800,7 @@ function construire<R extends Regimes>(regimes: R) {
           message: 'un coup à l’équipage porte SOIT une épreuve (`test`) SOIT une conséquence certaine (`ops`) — jamais les deux, jamais aucune.',
         });
       }
+      refuserLesDes(v.ops, ctx, 'ops');
     }), { crewTarget: { label: "cible d’équipage" }, test: { label: "Test" }, ops: { label: "opérations" } }), 'construire', 'shipCrewHit');
 
   /** MDG 13 l.718 */
@@ -5022,6 +5024,14 @@ export const triggeredEffectSchema: SchemaDEffetDeclencheAuteur = mecaniqueDe(RE
 export const effetDeclencheHorsSourcesSchema: SchemaDEffetDeclencheHorsSourcesAuteur = FERMEE.triggeredEffect;
 export const shipCrewHitSchema = FERMEE.shipCrewHit;
 export const shipCritEntrySchema = FERMEE.shipCritEntry;
+
+/** Refuse sous `champ` une op d'`ops` à dé (`opDemandeUnDe`) : la feuille se joue sur plusieurs marins d'un coup, sans ouvrir
+ *  de dé à la porte. #7587 */
+export function refuserLesDes(ops: readonly unknown[] | undefined, ctx: z.RefinementCtx, champ: string): void {
+  (ops as readonly GameOp[] | undefined)?.forEach((o, i) => {
+    if (opDemandeUnDe(o)) ctx.addIssue({ code: 'custom', path: [champ, i], message: `op « ${o.op} » à dé : elle se joue ici sans ouvrir de dé à la porte.` });
+  });
+}
 
 /** Une entrée de trait ou de talent, lue pour son rendu de geste. */
 export type EntreeAGeste = { effects?: readonly unknown[]; rendu?: unknown };

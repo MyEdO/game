@@ -9,9 +9,10 @@ import {
   jaugeDuCatalogue,
   palierAtteint,
   varier,
+  type FacteurDeJauge,
   type Jauge,
   type JaugesPortees,
-  type Recalcul,
+  type RecalculDeJauge,
 } from './jauges';
 import type { EntreeDuJournal, SourceDuFait } from './journal';
 import type { GameOp, RaisonSansObjet } from './ops';
@@ -28,10 +29,12 @@ export function faitDuDeplacement(porteur: Porteur, jauge: Jauge, delta: number,
   return [entreeDeFait(porteur, faitDeJauge(porteur, { id: jauge.id, nom: jauge.label }, delta, score, { ...detail, ...(palier ? { bande: { id: palier.id, nom: palier.label } } : {}) }), source)];
 }
 
-/** Un fait `jauge` par facteur tiré au `recalcul` de `jauge` partie d'`avant`, le palier atteint sur le dernier. */
-export function faitsDuRecalcul(porteur: Porteur, jauge: Jauge, avant: number, { jets }: Recalcul): EntreeDuJournal[] {
-  return jets.flatMap((jet, i) => faitDuDeplacement(porteur, jauge, jet.delta, i === jets.length - 1 ? avant : jet.score, jet.score, { facteur: { id: jet.facteur.id, nom: jet.facteur.label } }));
-}
+/** Le détail du fait d'une variation que porte `facteur`. */
+export const detailDuFacteur = ({ id, label }: FacteurDeJauge): Pick<FaitDeJauge, 'facteur'> => ({ facteur: { id, nom: label } });
+
+/** Un fait `jauge` par facteur compté à l'ouverture du recalcul. */
+export const faitsDuRecalcul = (porteur: Porteur, { jauge, avant, comptes }: RecalculDeJauge): EntreeDuJournal[] =>
+  comptes.flatMap(({ facteur, delta, score }, i) => faitDuDeplacement(porteur, jauge, delta, i ? comptes[i - 1].score : avant, score, detailDuFacteur(facteur)));
 
 /** Joue l'op `o` sur les jauges `portees` du `porteur`, une jauge absente naissant à `now`, s'il est donné : les jauges d'après, ses lignes, ou
  *  pourquoi son facteur reste sans objet ; `lancer` rend le total de ses dés. MDG 14 l.143 ; MDG 15 l.85 */
@@ -47,5 +50,5 @@ export function jouerLOpDeJauge(porteur: Porteur, portees: JaugesPortees | undef
   const compte = compterLeFacteur(avant, jauge, facteur, lancer);
   if ('sansObjet' in compte) return { portees: avec(compte.etat), entrees: [], sansObjet: { op: 'jauge', jauge: jauge.id, facteur: facteur.id, cause: compte.sansObjet } };
   if ('note' in compte) return { portees: avec(compte.etat), entrees: [entreeDeFait(porteur, { genre: 'effet', cible: porteur.id, camp: campOf(porteur), op: o, valeur: 1 }, source)] };
-  return { portees: avec(compte.etat), entrees: faitDuDeplacement(porteur, jauge, compte.delta, avant.score, compte.etat.score, { facteur: { id: facteur.id, nom: facteur.label } }, source) };
+  return { portees: avec(compte.etat), entrees: faitDuDeplacement(porteur, jauge, compte.delta, avant.score, compte.etat.score, detailDuFacteur(facteur), source) };
 }

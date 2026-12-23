@@ -564,7 +564,7 @@ const DES_DUNE_OP: { [K in keyof ChampsDOp]: (o: Extract<GameOp, { op: K }>, tar
 /** L'unité que compte le dé d'un champ de temps d'op. */
 const UNITES_DE_TEMPS: Readonly<Record<string, string>> = {
   durationRounds: 'Rounds', rounds: 'Rounds', durationMinutes: 'minutes', minutes: 'minutes', durationHours: 'heures', hours: 'heures',
-  durationDays: 'jours', days: 'jours', durationWeeks: 'semaines', weeks: 'semaines',
+  durationDays: 'jours', days: 'jours', jours: 'jours', durationWeeks: 'semaines', weeks: 'semaines',
 };
 
 type HabillageDeDe = Pick<DeDeclare, 'libelle' | 'unite' | 'posee'>;
@@ -588,7 +588,13 @@ function habillageDuChamp(op: GameOp['op'], champ: string): HabillageDeDe {
     case 'giveTrapping.count': return { libelle: t('op.don.deNombre') };
     case 'money.montant': return { libelle: t('op.argent.de') };
     case 'emprisonner.terme': return { libelle: t('op.peine.de') };
-    case 'marcheDuPort.jours': return { libelle: t('op.differe.deDuree'), unite: 'jours' };
+    case 'navireMod.jusqua': return { libelle: t('op.differe.deDuree'), unite: 'jours' };
+    case 'cargaison.enc': return { libelle: t('op.cargaison.deTrouvee'), unite: 'Enc' }; // MDG 15 l.211
+    case 'cargaison.perdueEnc': case 'cargaison.perteAuDechargement': return { libelle: t('op.cargaison.dePerdue'), unite: 'Enc' }; // MDG 15 l.250
+    case 'provisions.rations': return { libelle: t('op.provisions.deVivres'), unite: 'rations' };
+    case 'provisions.jours': return { libelle: t('op.provisions.deVivres'), unite: 'jours' };
+    case 'provisions.eauTonneaux': return { libelle: t('op.provisions.deEau'), unite: 'tonneaux' };
+    case 'equipage.delta': return { libelle: t('op.equipage.de'), unite: 'marins' }; // MDG 15 l.245
     case 'summon.count': return { libelle: t('op.invocation.deNombre'), posee: true };
     case 'zone.durationRounds': return { libelle: t('op.zone.deDuree'), unite: 'Rounds', posee: true }; // #4202
     case 'augmentWeapon.durationRounds': return { libelle: t('op.armeAugmentee.deDuree'), unite: 'Rounds', posee: true }; // ZI 13 l.476
@@ -604,6 +610,16 @@ function habillageDuChamp(op: GameOp['op'], champ: string): HabillageDeDe {
   return unite ? { libelle: t('op.differe.deDuree'), unite } : { libelle: t('op.quantite.de') };
 }
 
+type ChampsDe<O> = O extends unknown ? Extract<keyof O, string> : never;
+
+/** Les champs dont `appliquerAuNavire` (`noyau/navireOps.ts`) résout la formule en jouant une op À BORD ; ceux qu'elle garde
+ *  pour plus tard, et ceux des Flows qu'elle porte, demandent leurs dés quand ils se jouent. MDG 15 l.83-125, l.132-263 */
+const FORMULES_A_BORD: { readonly [K in OpABord['op']]: readonly ChampsDe<Extract<OpABord, { op: K }>>[] } = {
+  jauge: [], shipCritical: ['count'], navireMod: ['jusqua'], meteoImposee: ['jours'],
+  cargaison: ['perteAuDechargement', 'perdueEnc', 'enc'], provisions: ['rations', 'eauTonneaux', 'jours'], equipage: ['delta'],
+  perilDeMer: [], navireHostile: [], infestation: [], combatEnMer: [], commission: ['montant'], constructeurDEscale: [], rationsDEscale: ['montant'],
+};
+
 /** Visite chaque dé des formules de l'op `o`, à son chemin depuis elle, hors ceux des ops qu'elle porte (rangées, zone,
  *  effets différés) : une op portée demande les siens quand elle se joue. `poser` met une valeur à la place du dé. #7587 */
 function visiterLesDes(o: GameOp, voir: (champ: string, spec: DiceSpec, poser: (valeur: number) => void) => void): void {
@@ -615,13 +631,20 @@ function visiterLesDes(o: GameOp, voir: (champ: string, spec: DiceSpec, poser: (
       else parcourir(v, ici);
     }
   };
-  parcourir(o, []);
+  if (!estOpABord(o)) { parcourir(o, []); return; }
+  for (const champ of FORMULES_A_BORD[o.op]) {
+    const formule = (o as Record<string, unknown>)[champ];
+    if (typeof formule !== 'object' || formule === null) continue;
+    const porte = { [champ]: formule };
+    parcourir(porte, []);
+    if (porte[champ] !== formule) (o as Record<string, unknown>)[champ] = porte[champ];
+  }
 }
 
-/** Les dés des formules que l'op `o` résout. Une chute dit elle-même les siens (`hauteurDeChute`) ; les ops du navire et des
- *  attaques subies se jouent hors d'elle. */
+/** Les dés des formules que l'op `o` résout. Une chute dit elle-même les siens (`hauteurDeChute`) ; les attaques subies se
+ *  jouent hors d'elle. */
 function desDesFormules(o: GameOp): DeDeclare[] {
-  if (o.op === 'fall' || estOpABord(o) || estOpDAttaquesSubies(o)) return [];
+  if (o.op === 'fall' || estOpDAttaquesSubies(o)) return [];
   const des: DeDeclare[] = [];
   visiterLesDes(o, (champ, spec) => des.push({ champ, spec, ...habillageDuDe(o.op, champ) }));
   return des;

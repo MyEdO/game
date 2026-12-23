@@ -155,7 +155,7 @@ export function ouvrirLesCritiques(get: Get, set: Set, f: FileDeCritiques): Appl
   if (f.coqueId === undefined) coque.critEntriesSuffered = vessel?.criticals;
   else if (enScene(get(), f.coqueId)) coque.criticalWounds = (coque.criticalWounds ?? 0) + 1;
   const dejaSubis = coque.critEntriesSuffered?.length ?? 0;
-  const issue = appliquerCritiqueDeNavire(coque, equipage, crit, ctx.rng, ctx.idNeuf, auteurId, { set: jeu, des, equipageEpargne: f.equipageEpargne, repliSansExpose: f.repliSansExpose }, cat);
+  const issue = appliquerCritiqueDeNavire(coque, equipage, crit, ctx.idNeuf, auteurId, { set: jeu, des, equipageEpargne: f.equipageEpargne, repliSansExpose: f.repliSansExpose }, cat);
   const applique: Applique = [...issue.lines];
   const neufs = coque.critEntriesSuffered?.slice(dejaSubis) ?? [];
   if (vessel && deCampagne && neufs.length) set({ vessel: { ...vessel, criticals: [...(vessel.criticals ?? []), ...neufs] } });

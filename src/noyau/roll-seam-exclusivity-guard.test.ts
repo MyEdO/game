@@ -776,9 +776,7 @@ describe('REGISTRE des chemins de jet (#1066) — les angles morts DÉCLARÉS so
   });
 
   it('angle mort : un dé qui n’est ni `rollTest` ni `d100` (ex. `rollDice`) n’est vu par AUCUN des trois scanners', () => {
-    const src = readFileSync(join(ROOT, 'src/noyau/combatEffects.ts'), 'utf8');
-    const differe = /function scheduleDelayedOps[\s\S]*?\n}/.exec(src)?.[0] ?? '';
-    expect(differe, 'scheduleDelayedOps a bougé — l’exemple d’angle mort cité par la doc doit rester mesurable').toContain('rollDice(spec, battleRng())');
+    const differe = 'function tirer(spec: DiceSpec): number {\n  return rollDice(spec, battleRng());\n}';
     expect(scanRollSeamExclusivity('src/noyau/combatEffects.ts', differe)).toEqual([]);
     expect(scanPendingJetFabrication('src/noyau/combatEffects.ts', differe)).toEqual([]);
     expect(scanEngineDelegatedRoll('src/noyau/combatEffects.ts', differe, delegues())).toEqual([]);

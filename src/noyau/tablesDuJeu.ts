@@ -45,6 +45,7 @@ import { TABLES as combatFlow } from './combatFlow';
 import { TABLES as ecritureDeParchemin } from './ecritureDeParchemin';
 import { TABLES as critiqueDeNavire } from './critiqueDeNavire';
 import { TABLES as ventVariable } from './ventVariable';
+import { TABLES as jaugesALaPorte } from './jaugesALaPorte';
 import { TABLES as maladiesALaPorte } from './maladiesALaPorte';
 import { TABLES as evasionFlow } from './evasionFlow';
 import { TABLES as seaActivities } from './seaActivities';
@@ -76,7 +77,7 @@ import { TABLES as engendrer } from './engendrer';
 import { TABLES as creationEnCours } from './creation/creationEnCours';
 import { TABLES as gesteDArete } from './gesteDArete';
 
-type Fusion<T extends readonly object[]> = T extends readonly [infer A, ...infer R extends readonly object[]] ? A & Fusion<R> : unknown;
+type Fusion<T extends readonly object[], Faite = unknown> = T extends readonly [infer A, ...infer R extends readonly object[]] ? Fusion<R, Faite & A> : Faite;
 
 /** Fusionne des tables à clés DISJOINTES : une entrée déclarée deux fois lève (H3, jamais deux
  *  implémentations d'une même règle). */
@@ -120,6 +121,7 @@ function assembler() {
     innFlow.appliers,
     instructionDeDestinee.appliers,
     interludeFlow.appliers,
+    jaugesALaPorte.appliers,
     journeeEnSelle.appliers,
     landMarketFlow.appliers,
     lieuFlow.appliers,

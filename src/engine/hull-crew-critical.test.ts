@@ -5,7 +5,6 @@ import { describe, it, expect } from 'vitest';
 import { appliquerCritiqueDeNavire, exposedCrew, lireCritiqueDeNavire } from './shipCritical';
 import { vehicleCombatant } from './vehicle';
 import { findVehicleById } from '../data';
-import { makeRNG } from './dice';
 import { stacks, usesSuddenDeath, isOutOfAction, applyZeroWounds, tickDeath, hasCondition, COND, poserLEtat } from './conditions';
 import type { Combatant } from './types';
 import { blessuresSurLeProfil, blessuresDeBase } from './combattantDeTest.testkit';
@@ -21,7 +20,7 @@ const sailor = (id: string, over: Partial<Combatant> = {}): Combatant => (blessu
 const hull = () => vehicleCombatant(findVehicleById('cogue')!)!; // rig 'voile'
 
 /** La rangée 8 de la Coque (Éclats 6, Voie d'eau) appliquée à `ship` et `crew`. */
-const voieDEau = (ship: Combatant, crew: Combatant[]) => appliquerCritiqueDeNavire(ship, crew, lireCritiqueDeNavire('coque', 8), makeRNG(1), idsDeTest, null);
+const voieDEau = (ship: Combatant, crew: Combatant[]) => appliquerCritiqueDeNavire(ship, crew, lireCritiqueDeNavire('coque', 8), idsDeTest, null);
 
 describe('appliquerCritiqueDeNavire — les Éclats touchent réellement l’équipage (MDG 13 l.664-668)', () => {
   it('Voie d’eau sur la coque et Éclats 6 : 6 marins encaissent l’effet (9 Dégâts − BE)', () => {

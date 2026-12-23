@@ -90,6 +90,7 @@ import { findEffectTableById } from '../data/schemas/catalogue/effectTables';
 import { porteursABord, porteursDeMaladies, porteursDesBetes, type PorteurABord } from './shipCrew';
 import { slBonus } from '../engine/formule';
 import { appliquerContagion, appliquerLeRisqueDeContagion, etapesDeContagion, type ContagionSpec } from './contagion';
+import { etapeDuRecalcul } from './jaugesALaPorte';
 import { etapeDeLEpreuve, etapeDuTemps } from './maladiesALaPorte';
 import { calculerLesTestsDExposition, incubationPendantLeVoyage } from './expositionAMaladie';
 import { WORLD_STEP_OWNER } from './pendings';
@@ -628,11 +629,19 @@ export function deferredUpkeepSteps(
   const tests = momentDeLaRecuperation(cat) === 'finDuJour' ? [...deferred].sort((a, b) =>
     a.day - b.day || Number(a.kind === 'recuperation') - Number(b.kind === 'recuperation')) : deferred;
   for (const t of tests) {
+    const id = `${t.kind}-${t.heroId}-j${t.day}-${startIndex + steps.length}`;
+    if (t.kind === 'echeance-de-jauge' && t.heroId === WORLD_STEP_OWNER) {
+      pousseSi(steps, etapeDuRecalcul(id, t.heroId, t, t.day));
+      continue;
+    }
     const h = porteurParId(s, t.heroId);
     if (!h || h.dead) continue;
-    const id = `${t.kind}-${t.heroId}-${startIndex + steps.length}`;
     if (t.kind === 'temps-de-maladie') {
       pousseSi(steps, etapeDuTemps(id, h.id, t, { day: t.day }));
+      continue;
+    }
+    if (t.kind === 'echeance-de-jauge') {
+      pousseSi(steps, etapeDuRecalcul(id, h.id, t, t.day));
       continue;
     }
     if (t.kind === 'epreuve-de-maladie') {

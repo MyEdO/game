@@ -9,7 +9,7 @@ import { hydratePoste, isUnarmed } from './items';
 import { faitsDe, surUnePieceDArmure } from './faits';
 import { catalogueDeTest, idDeFixtureSousCatalogue } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { campOf } from './relations';
-import { aucunDe, deFixe } from './dice.testkit';
+import { deFixe } from './dice.testkit';
 import { combattantDeTest, blessuresSurLeProfil, blessuresDeBase } from './combattantDeTest.testkit';
 
 /** Marin minimal — assez pour `testValue(c, { skill: { id: 'athletisme' } })` (Ag=36) + `applyOps` wounds (BE=3, PA=0). */
@@ -135,7 +135,7 @@ describe('applyCrewHit — Canon détaché (data-driven, MDG 13 l.763-764)', () 
   it('l’équipage du poste est DÉSIGNÉ et le nœud RENDU — rien n’est appliqué, rien n’est jeté', () => {
     const { hull } = hullWith(['m1']);
     const m1 = sailor('m1');
-    const out = applyCrewHit(hull, [m1], detachTest, undefined, aucunDe, idsDeTest, null, cat);
+    const out = applyCrewHit(hull, [m1], detachTest, undefined, idsDeTest, null, cat);
     expect(out.victims).toEqual(['m1']);
     expect(out.testFlow).toBe(detachTest.test); // le nœud AUTHORÉ part tel quel à la porte
     expect(out.applique).toEqual([]);           // aucune conséquence : l'issue n'est pas encore jouée
@@ -145,7 +145,7 @@ describe('applyCrewHit — Canon détaché (data-driven, MDG 13 l.763-764)', () 
   it('le poste touché est celui que le dé désigne parmi les seuls canons (MDG 13 l.763)', () => {
     const hull = combattantDeTest({ id: 'hull', postes: [poste('pierrier-de-fixture', 0, ['pierrier']), poste('canon-de-fixture', 1, ['m1']), poste('canon-de-fixture', 2, ['m2'])] });
     const crew = ['pierrier', 'm1', 'm2'].map((id) => sailor(id));
-    const vises = (de: number | undefined) => applyCrewHit(hull, crew, detachTest, de, aucunDe, idsDeTest, null, cat).victims;
+    const vises = (de: number | undefined) => applyCrewHit(hull, crew, detachTest, de, idsDeTest, null, cat).victims;
     expect(vises(1)).toEqual(['m1']);
     expect(vises(2)).toEqual(['m2']);
     expect(() => vises(undefined), 'deux canons sans dé : anomalie nommée').toThrow('dé du poste touché');
@@ -153,24 +153,24 @@ describe('applyCrewHit — Canon détaché (data-driven, MDG 13 l.763-764)', () 
 
   it('sans canon, personne n’est touché, même aux autres pièces (MDG 13 l.763)', () => {
     const hull = combattantDeTest({ id: 'hull', postes: [poste('pierrier-de-fixture', 0, ['m1']), poste('baliste-de-fixture', 1, ['m2'])] });
-    expect(applyCrewHit(hull, [sailor('m1'), sailor('m2')], detachTest, undefined, aucunDe, idsDeTest, null, cat).victims).toEqual([]);
+    expect(applyCrewHit(hull, [sailor('m1'), sailor('m2')], detachTest, undefined, idsDeTest, null, cat).victims).toEqual([]);
   });
 
   it('coque sans poste → personne de visé (rien à détacher)', () => {
     const hull = combattantDeTest({ id: 'hull', postes: [] });
-    expect(applyCrewHit(hull, [], detachTest, undefined, aucunDe, idsDeTest, null, cat).victims).toEqual([]);
+    expect(applyCrewHit(hull, [], detachTest, undefined, idsDeTest, null, cat).victims).toEqual([]);
   });
 
   it('servants déjà hors de combat (mort / 0 PB) ignorés', () => {
     const { hull } = hullWith(['mort', 'ko']);
     const mort = sailor('mort', { dead: true });
     const ko = sailor('ko', { wounds: blessuresDeBase(13, 0) });
-    expect(applyCrewHit(hull, [mort, ko], detachTest, undefined, aucunDe, idsDeTest, null, cat).victims).toEqual([]);
+    expect(applyCrewHit(hull, [mort, ko], detachTest, undefined, idsDeTest, null, cat).victims).toEqual([]);
   });
 
   it('coup CERTAIN (`ops`, MSRC 07 l.82) : appliqué sur place au rameur ÉPINGLÉ, aucun nœud à ouvrir', () => {
     const m1 = sailor('m1', { shipStation: 'avirons' });
-    const out = applyCrewHit({ id: 'hull' } as unknown as Combatant, [m1], echardes, undefined, aucunDe, idsDeTest, null);
+    const out = applyCrewHit({ id: 'hull' } as unknown as Combatant, [m1], echardes, undefined, idsDeTest, null);
     expect(out.testFlow).toBeUndefined();
     expect(out.victims).toEqual(['m1']);
     expect(m1.wounds.current).toBe(13 - (5 - 3)); // 5 − BE(3) − PA(0) = 2 PB perdus

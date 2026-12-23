@@ -3,11 +3,10 @@ import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeT
 import { parserSousCatalogue } from '../data/schemas/catalogue/references';
 import { schema } from '../data/schemas/defs/jauges';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
-import { desEnSuite } from './dice.testkit';
 import { minutesParSemaine } from './clock';
 import {
   compterLeFacteur, echeancesDeLaJauge, etatDeLaJauge, jaugesNeuves, noterLeFacteur, palierAtteint, palierDeLaJauge, passifsDesJauges, recalculer,
-  reglerLesJauges, varier, type EtatDeJauge, type Jauge,
+  reglerLesJauges, varier, type EtatDeJauge, type FacteurDeJauge, type Jauge,
 } from './jauges';
 
 const source = { book: 'mer-des-griffes', page: 130 };
@@ -108,10 +107,13 @@ describe('le recalcul périodique d’une jauge (MDG 14 l.143)', () => {
     expect(notes).toEqual(['faute', 'moyen']);
   });
 
-  it('le recalcul tire les facteurs suscités puis les notés, chacun une fois, ignore un id inconnu et vide les notes', () => {
-    const { etat, jets } = recalculer({ score: 3, depuis: 0, notes: ['faute', 'faveur'] }, CADENCEE, ['faveur', 'inexistant'], SEMAINE, desEnSuite([4, 6]));
-    expect(jets.map((j) => [j.facteur.id, j.delta, j.score])).toEqual([['faveur', 4, 7], ['faute', -6, 1]]);
-    expect(etat).toEqual({ score: 1, depuis: SEMAINE });
+  it('le recalcul doit les facteurs suscités puis les notés, chacun une fois, ignore un id inconnu, vide les notes et compte les effets sans dé', () => {
+    const { etat, comptes, dus } = recalculer({ score: 3, depuis: 0, notes: ['faute', 'faveur'] }, CADENCEE, ['faveur', 'inexistant'], SEMAINE);
+    expect([dus.map((f) => f.id), comptes]).toEqual([['faveur', 'faute'], []]);
+    expect(etat).toEqual({ score: 3, depuis: SEMAINE });
+    const constant = { ...facteurDuBanc('faute'), effect: { sign: -1, dice: { n: 0, sides: 10, plus: 5 } } } as FacteurDeJauge;
+    const sansDe = recalculer({ score: 3, notes: ['faute', 'faveur'] }, { ...CADENCEE, facteurs: [constant, facteurDuBanc('faveur')] } as Jauge, [], SEMAINE);
+    expect(sansDe).toEqual({ etat: { score: -2, depuis: SEMAINE }, comptes: [{ facteur: constant, delta: -5, score: -2 }], dus: [facteurDuBanc('faveur')] });
   });
 
   it('une jauge neuve ouvre sa première période à sa naissance ; ses échéances sont celles de la période', () => {
@@ -121,9 +123,9 @@ describe('le recalcul périodique d’une jauge (MDG 14 l.143)', () => {
     expect(neuves).toEqual({ [CADENCEE.id]: { score: 3, depuis: naissance } });
     const echeances = (now: number) => echeancesDeLaJauge(neuves[CADENCEE.id], CADENCEE, now, cat).length;
     expect([naissance, 41 * SEMAINE, 43 * SEMAINE].map(echeances)).toEqual([0, 1, 3]);
-    const { portees, recalculs } = reglerLesJauges('navire', { [CADENCEE.id]: { score: 3, depuis: naissance, notes: ['faute'] } }, 43 * SEMAINE, desEnSuite([4]), cat);
-    expect(recalculs.map((r) => [r.avant, r.jets.map((j) => j.delta)])).toEqual([[3, [-4]], [-1, []], [-1, []]]);
-    expect(portees).toEqual({ [CADENCEE.id]: { score: -1, depuis: 43 * SEMAINE } });
+    const { portees, recalculs } = reglerLesJauges('navire', { [CADENCEE.id]: { score: 3, depuis: naissance, notes: ['faute'] } }, 43 * SEMAINE, cat);
+    expect(recalculs.map((r) => [r.avant, r.dus.map((f) => f.id)])).toEqual([[3, ['faute']], [3, []], [3, []]]);
+    expect(portees).toEqual({ [CADENCEE.id]: { score: 3, depuis: 43 * SEMAINE } });
   });
 });
 

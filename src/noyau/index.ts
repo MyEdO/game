@@ -1083,6 +1083,7 @@ export { statblockDeLaCreature } from './monde/spawn';
 export { valeurDuCombattant } from './valeurDuCombattant';
 
 export { semainesDuConseil } from './shipCrew';
+export { scoreDuMoral } from '../engine/crewMorale';
 
 export { taverneEnVue } from './tavernFlow';
 export { enCourse, roleDansLaPoursuite } from './coureurs';
