@@ -177,13 +177,15 @@ describe('tirer au hasard', () => {
     const chiffre = (t: string) => Number(t.replace(/\s/g, ''));
     const duMj = chiffre(p.camp('ennemi').valeur);
     const tiree = () => chiffre(/, valeur (.+) pour/.exec(p.ouverte().tirage!)![1]);
+    // Chaque valeur s'affiche arrondie : leur somme s'écarte d'une unité au plus de celle du camp.
+    const ecart = () => Math.abs(chiffre(p.camp('ennemi').valeur) - duMj - tiree());
     p.jouer('tirerUneBande');
     p.jouer('lieuDuTirage', { valeur: 'foret' });
     p.jouer('tirerLaBande');
     const [mien] = p.camp('ennemi').lignes.map((l) => l.id);
-    expect(chiffre(p.camp('ennemi').valeur)).toBe(duMj + tiree());
+    expect(ecart()).toBeLessThanOrEqual(1);
     p.jouer('tirerANouveau');
-    expect(chiffre(p.camp('ennemi').valeur)).toBe(duMj + tiree());
+    expect(ecart()).toBeLessThanOrEqual(1);
     expect([p.camp('ennemi').lignes[0].id, p.lignes('ennemi')[0]]).toEqual([mien, ['Loup', 1]]);
     while (p.camp('ennemi').lignes.length > 1) p.jouer('moinsDUn', { id: p.camp('ennemi').lignes[1].id });
     expect(p.ouverte().tirage).toBeUndefined();
