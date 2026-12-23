@@ -32819,15 +32819,16 @@
      }
     },
     {
-     "id": "etal-effondre-9",
+     "id": "cargaison-bachee-etal-9",
      "kind": "prop",
      "decor": {
-      "id": "etal-effondre"
+      "id": "cargaison-bachee"
      },
      "pos": {
       "x": 22,
       "y": 16
-     }
+     },
+     "facing": "E"
     },
     {
      "id": "etal-effondre-5",
@@ -32838,7 +32839,8 @@
      "pos": {
       "x": 13,
       "y": 9
-     }
+     },
+     "facing": "N"
     },
     {
      "id": "etal-marche-4",
@@ -32852,15 +32854,16 @@
      }
     },
     {
-     "id": "etal-effondre-6",
+     "id": "sacs-de-grain-etal-6",
      "kind": "prop",
      "decor": {
-      "id": "etal-effondre"
+      "id": "sacs-de-grain"
      },
      "pos": {
       "x": 17,
       "y": 9
-     }
+     },
+     "facing": "O"
     },
     {
      "id": "tronc-couche-1",
@@ -33303,21 +33306,22 @@
      }
     },
     {
-     "id": "etal-effondre-4",
+     "id": "comptoir-droit-etal-4",
      "kind": "prop",
      "decor": {
-      "id": "etal-effondre"
+      "id": "comptoir-droit"
      },
      "pos": {
       "x": 3,
       "y": 8
-     }
+     },
+     "facing": "E"
     },
     {
-     "id": "etal-effondre-8",
+     "id": "table-etal-8",
      "kind": "prop",
      "decor": {
-      "id": "etal-effondre"
+      "id": "table"
      },
      "pos": {
       "x": 3,
@@ -33336,15 +33340,16 @@
      }
     },
     {
-     "id": "etal-effondre-7",
+     "id": "tonneaux-pile-etal-7",
      "kind": "prop",
      "decor": {
-      "id": "etal-effondre"
+      "id": "tonneaux-pile"
      },
      "pos": {
       "x": 28,
       "y": 14
-     }
+     },
+     "facing": "O"
     },
     {
      "id": "etal-effondre-1",
@@ -33355,13 +33360,14 @@
      "pos": {
       "x": 10,
       "y": 2
-     }
+     },
+     "facing": "N"
     },
     {
-     "id": "etal-effondre-2",
+     "id": "linge-tendu-etal-2",
      "kind": "prop",
      "decor": {
-      "id": "etal-effondre"
+      "id": "linge-tendu"
      },
      "pos": {
       "x": 20,
@@ -33388,7 +33394,8 @@
      "pos": {
       "x": 22,
       "y": 20
-     }
+     },
+     "facing": "E"
     },
     {
      "id": "champignons-luisants-1",
@@ -107117,7 +107124,8 @@
      "pos": {
       "x": 11,
       "y": 12
-     }
+     },
+     "facing": "O"
     },
     {
      "id": "etal-effondre-2",
@@ -134844,18 +134852,20 @@
      "pos": {
       "x": 9,
       "y": 7
-     }
+     },
+     "facing": "E"
     },
     {
-     "id": "etal-effondre-2",
+     "id": "sacs-de-grain-etal-2",
      "kind": "prop",
      "decor": {
-      "id": "etal-effondre"
+      "id": "sacs-de-grain"
      },
      "pos": {
       "x": 12,
       "y": 7
-     }
+     },
+     "facing": "N"
     },
     {
      "id": "etal-effondre-3",
@@ -134866,24 +134876,26 @@
      "pos": {
       "x": 17,
       "y": 7
-     }
+     },
+     "facing": "O"
     },
     {
-     "id": "etal-effondre-4",
+     "id": "cargaison-bachee-etal-4",
      "kind": "prop",
      "decor": {
-      "id": "etal-effondre"
+      "id": "cargaison-bachee"
      },
      "pos": {
       "x": 20,
       "y": 8
-     }
+     },
+     "facing": "E"
     },
     {
-     "id": "etal-effondre-5",
+     "id": "table-etal-5",
      "kind": "prop",
      "decor": {
-      "id": "etal-effondre"
+      "id": "table"
      },
      "pos": {
       "x": 21,
@@ -134891,15 +134903,16 @@
      }
     },
     {
-     "id": "etal-effondre-6",
+     "id": "tonneaux-pile-etal-6",
      "kind": "prop",
      "decor": {
-      "id": "etal-effondre"
+      "id": "tonneaux-pile"
      },
      "pos": {
       "x": 20,
       "y": 14
-     }
+     },
+     "facing": "O"
     },
     {
      "id": "etal-effondre-7",
@@ -134910,13 +134923,14 @@
      "pos": {
       "x": 18,
       "y": 16
-     }
+     },
+     "facing": "N"
     },
     {
-     "id": "etal-effondre-8",
+     "id": "linge-tendu-etal-8",
      "kind": "prop",
      "decor": {
-      "id": "etal-effondre"
+      "id": "linge-tendu"
      },
      "pos": {
       "x": 14,
@@ -134932,18 +134946,20 @@
      "pos": {
       "x": 10,
       "y": 16
-     }
+     },
+     "facing": "E"
     },
     {
-     "id": "etal-effondre-10",
+     "id": "comptoir-droit-etal-10",
      "kind": "prop",
      "decor": {
-      "id": "etal-effondre"
+      "id": "comptoir-droit"
      },
      "pos": {
       "x": 8,
       "y": 14
-     }
+     },
+     "facing": "O"
     },
     {
      "id": "etal-marche-1",
