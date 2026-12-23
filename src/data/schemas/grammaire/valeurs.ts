@@ -56,6 +56,9 @@ import { collectionDuCatalogue, entreeDe, type Catalogue } from '../catalogue/ca
 import { TESTS_DE_REGLE } from '../../../engine/ruleRefs';
 import { controlerSousPortee, listeCle } from './collection-cle';
 import { INSTANCIABLE_PAR_ID, RACINE_D_APPARENCE } from './sousListes';
+import { ecartsDeCouverture } from './ecarts-de-couverture';
+
+export { ecartsDeCouverture };
 import { libelleDeValeur } from './meta';
 import { descendre } from './descente';
 import { marquerProduit, produitDe } from './interne/produits';
@@ -113,6 +116,7 @@ export const coeurSchema = enumNomme({ '4e': '4e édition', '5e': '5e édition' 
 
 /** La famille d'un engin qu'une règle lit (`siege-engines.json` `famille`, op `removeShipPoste`). MDG 12 l.385, l.393 */
 export const familleDEnginSchema = enumNomme({ canon: 'Canons', pierrier: 'Pierriers' });
+export type FamilleDEngin = z.infer<typeof familleDEnginSchema>;
 
 /** Id d'icône du registre `src/data/schemas/icons/` (`npm run gen`) : un id hors registre se refuse au parse. */
 export const idDIconeSchema = enumNomme(LIBELLES_DES_ICONES);
@@ -138,6 +142,10 @@ export const equipeSchema = enumNomme({ allie: 'Allié', ennemi: 'Ennemi' } sati
 
 /** Taille d'agglomération d'un marché : la colonne de la table de Disponibilité (LDB 59 l.25-34). */
 export const settlementSchema = enumNomme({ village: 'village', ville: 'ville', cite: 'cité' });
+
+/** Les méthodes pour trouver de la nourriture : la règle en chiffre le rendement, l'Activité nomme la sienne. LDB 09 l.562-564 ;
+ *  CRB 030 l.25, l.27 */
+export const methodeDeFourrageSchema = enumNomme({ recherche: 'Recherche de nourriture', chasse: 'Chasse et pêche', piegeage: 'Piégeage' });
 export type Settlement = z.output<typeof settlementSchema>;
 
 /** Contexte de Test d'une source d'inversion (`ContexteDeTest`, LDB 12 l.42). */
@@ -145,6 +153,11 @@ export const contexteDeTestSchema = enumNomme({
   psych: 'pour résister à un Trait Psychologique',
   perilDesEaux: 'pour traverser des eaux dangereuses',
   bandages: 'avec des Bandages',
+  course: 'pour courir',
+  saut: 'pour sauter',
+  chute: 'en tombant',
+  premierJourEnMer: 'au premier jour en mer',
+  tempeteEnMer: 'dans la tempête en mer',
   amateurDArt: 'face à un amateur d’art',
   amateurDeTheatre: 'face à un amateur de théâtre',
 } satisfies Record<ContexteDeTest, string>);
@@ -263,11 +276,12 @@ export type PorteeDAssaut = z.infer<typeof porteeDAssautSchema>;
 
 /** Restriction d'Action, de Mouvement, de défense, d'attaque et de couvert de Structure qu'un Statut impose à son porteur
  *  (`gating` de `etats.json` et de `psychology.json`), lue par `conditionGating` (`engine/conditions.ts`). LDB 16 ; LDB 21 ;
- *  CRB 042 l.61 ; AA 10 l.23 */
+ *  CRB 042 l.61 ; AA 10 l.23. `cannotDefend` : `true` ferme toute défense, une liste celles qui se testent par ces
+ *  Compétences (LDB 16 l.125). */
 export const gatingDeStatutSchema = nommerChamps(z.strictObject({
   action: z.literal('none').optional(),
   movement: z.enum(['none', 'half', 'crawl']).optional(),
-  cannotDefend: z.literal(true).optional(),
+  cannotDefend: z.union([nommerNoeud(z.literal(true), { label: 'toute défense' }), nommerNoeud(z.array(refOuSpec('skill')).min(1), { label: 'défense par ces Compétences' })]).optional(),
   sansCouvertDeStructure: z.literal(true).optional(),
   interdit: z.array(porteeDAssautSchema).min(1).optional(),
 }), {
@@ -347,8 +361,8 @@ export const availabilitySchema = enumNomme(LIBELLES_DE_DISPONIBILITE);
 /** Les Disponibilités qui se testent au d100 (`TestedAvailability`). LDB 59 l.25-30 */
 export const dispoPctAvailabilitySchema = enumNomme({ limitee: LIBELLES_DE_DISPONIBILITE.limitee, rare: LIBELLES_DE_DISPONIBILITE.rare } satisfies Record<TestedAvailability, string>);
 /** Les effets DURABLES qu'une op pose (`effetDurable`, `ActiveEffect.effectId`) et que la Condition `effetDurable` lit.
- *  CRB 047 l.89 ; DSLF 059 l.29 */
-export const effetDurableSchema = enumNomme({ 'accuse-de-sorcellerie': 'Accusé de sorcellerie', battue: 'Battu', distrait: 'Distrait', 'gros-bras': 'Gros bras à appeler' });
+ *  CRB 047 l.89 ; DSLF 059 l.29 ; DSLF 099 l.21, l.34, l.38 ; DSLF 104 l.89-90 ; MSRC 04 l.211 ; ZI 13 l.673 ; Salzenmund 65 l.41-51, l.90 */
+export const effetDurableSchema = enumNomme({ 'accuse-de-sorcellerie': 'Accusé de sorcellerie', 'bande-du-recherche': 'Sa bande avec lui', battue: 'Battu', 'camp-menace': 'Camp menacé', 'chasseur-aux-trousses': 'Un chasseur de primes aux trousses', 'demangeaison-attenuee': 'Démangeaison atténuée', distrait: 'Distrait', endolori: 'Endolori', 'gros-bras': 'Gros bras à appeler', 'menace-sur-la-route': 'Menacé sur la route', 'poudre-de-veine': 'Poudre de veine', 'membre-de-guilde': 'Membre d’une guilde', 'indice-geologie': 'Indice de prospection : la roche', 'indice-savoir-local': 'Indice de prospection : le pays', 'indice-ragot': 'Indice de prospection : les ragots', 'indice-seconde-vue': 'Indice de prospection : la seconde vue', 'indice-temps': 'Indice de prospection : deux semaines de plus' });
 /** Niveau d'une Faveur (`FavorLevel`, `src/engine/favor.ts`). LDB 23 l.145-151 */
 export const favorLevelSchema = enumNomme({
   mineure: 'Faveur Mineure',
@@ -362,6 +376,13 @@ export const statutSchema = nommerChamps(
   z.strictObject({ tier: echelonDeStatutSchema, standing: z.number().int().min(0) }),
   { tier: { label: 'échelon' }, standing: { label: 'standing' } },
 ) satisfies z.ZodType<Status>;
+
+/** Le Statut que compte un gain (`StatutDesGains`, `engine/social`), quand il passe celui du héros ou toujours (`impose`).
+ *  Lustria 88 l.52 ; LSS 41 l.9 */
+export const statutDesGainsSchema = structureDuDomaine(nommerChamps(
+  z.strictObject({ ...statutSchema.shape, impose: z.literal(true).optional() }),
+  { tier: { label: 'échelon' }, standing: { label: 'standing' }, impose: { label: 's’impose' } },
+), { raison: 'le Statut que compte une Activité à Revenus : seule l’Activité le déclare', ticket: 7493 });
 
 /** ZI 13 l.286 */
 export const harvestRaritySchema = enumNomme({ ...LIBELLES_DE_DISPONIBILITE, unique: 'Unique' });
@@ -400,6 +421,7 @@ export const typeDeFoyerSchema = enumNomme({
   psychology: 'État psychologique',
   symptome: 'Symptôme',
   steamBreakdown: 'Panne de navire à vapeur',
+  navalTrait: 'Trait de navire',
 });
 export type TypeDeFoyer = z.infer<typeof typeDeFoyerSchema>;
 
@@ -608,7 +630,8 @@ export const estAdresseDeProse = (noeud: unknown): boolean => produitDe(noeud)?.
  * ENTRÉE DE CATALOGUE DE SPÉCIALISATION (`SpecEntry`, `src/data/index.ts`) — ce qu'une def de
  * Compétence/Talent énumère sous `specs[]` : l'id STABLE manipulé par la logique, son `label` FR
  * d'affichage, l'attestation de l'entrée quand elle vient d'un autre folio (`source`/`alsoIn`) ou l'arbitrage `maison` d'une entrée qu'aucun livre ne nomme, et
- * `pool: false` pour une entrée VALIDE mais non PROPOSÉE d'office (`LDB 09 l.40`). SOURCE UNIQUE :
+ * `pool: false` pour une entrée VALIDE mais non PROPOSÉE d'office (`LDB 09 l.40`), et `horsDesMurs` pour celle qui se joue
+ * hors des agglomérations (`milieuxDuTest`, DSLF 125 l.16). SOURCE UNIQUE :
  * `specsSchema` la compose — c'est le catalogue que `specRef`/`refOuSpec` confrontent
  * (`grammaire/ref.ts`, espace `<fichier>#[<id>].specs` de l'INDEX DES IDS).
  */
@@ -618,8 +641,9 @@ const specEntrySchema = nommerChamps(z.strictObject({
   source: sourceRefSchema.optional(),
   alsoIn: z.array(secondarySourceRefSchema).optional(),
   pool: z.literal(false).optional(),
+  horsDesMurs: z.literal(true).optional(),
   maison: maisonSchema.optional(),
-}), { id: { label: "identifiant" }, label: { label: "libellé" }, source: { label: "source" }, alsoIn: { label: "autres sources" }, pool: { label: "réserve" }, maison: { label: "arbitrage maison" } });
+}), { id: { label: "identifiant" }, label: { label: "libellé" }, source: { label: "source" }, alsoIn: { label: "autres sources" }, pool: { label: "réserve" }, horsDesMurs: { label: "se joue hors des agglomérations" }, maison: { label: "arbitrage maison" } });
 
 /**
  * CATALOGUE DE SPÉCIALISATIONS d'une entrée (`specs[]`) : un ESPACE DE NOMS, clé `id`, désigné par
@@ -641,8 +665,8 @@ export const castingKindSchema = z.enum(['mineure', 'arcane', 'invocation', 'ben
 export const genreDeDeuxJetsSchema = z.enum(['mutation', 'initiative', 'critique']);
 
 /** Les modes de touche qu'un combattant arme avant sa Melee Attack, qui la consomme. LDB 62 l.272-274 ; CRB 021 l.63 ;
- *  CRB 021 l.195 */
-export const modeDeToucheSchema = enumNomme({ repousse: 'Repousser', battement: 'Battement', desarmement: 'Désarmement' });
+ *  CRB 021 l.191 ; CRB 021 l.195 */
+export const modeDeToucheSchema = enumNomme({ repousse: 'Repousser', battement: 'Battement', desarmement: 'Désarmement', coupBas: 'Coup bas' });
 export type ModeDeTouche = z.infer<typeof modeDeToucheSchema>;
 
 /** CRB 087 l.38 */
@@ -672,11 +696,47 @@ export const peurDuPorteurSchema = structureDuDomaine(nommerChamps(z.strictObjec
   parTaille: { label: 'Indice par Taille', hint: 'Remplace l’Indice pour un porteur de cette Taille' },
 }), { raison: 'l’Indice de Peur chiffré d’un Talent : seules les capacités de combat le composent', ticket: 6165 });
 
+/** Les Dégâts qu'une capacité ajoute, par niveau, à la touche d'une arme du `canal`, d'un seul `groupe` ou de tous, dans
+ *  la circonstance `quand` ou toujours. LDB 10 l.168, l.208, l.285, l.342 ; CRB 021 l.9, l.71, l.632, l.676 */
+export const degatsEnPlusSchema = nommerChamps(z.strictObject({
+  canal: genreDArmeSchema,
+  groupe: ref('weaponGroup').optional(),
+  quand: enumNomme({ charge: 'En Charge', visee: 'En ayant visé', avantage: 'Attaque faite avec l’Avantage' }).optional(),
+  degats: z.number().int().min(1),
+}), { canal: { label: 'arme' }, groupe: { label: 'Groupe d’armes' }, quand: { label: 'circonstance' }, degats: { label: 'Dégâts par niveau' } });
+
+/** La pénalité de Localisation visée du porteur au `canal` : ramenée à `dr`, effacée sans lui, et effacée quand l'attaque
+ *  tient `sansPenaliteSi`. LDB 10 « Tir mortel » ; CRB 021 l.101, l.175 */
+export const localisationViseeSchema = structureDuDomaine(nommerChamps(z.strictObject({
+  canal: genreDArmeSchema,
+  dr: z.number().int().max(-1).optional(),
+  sansPenaliteSi: enumNomme({ visee: 'En ayant visé', avantage: 'Attaque faite avec l’Avantage' }).optional(),
+}), { canal: { label: 'arme' }, dr: { label: 'pénalité ramenée à (DR)' }, sansPenaliteSi: { label: 'sans pénalité' } }),
+{ raison: 'la pénalité de Localisation visée d’un Talent : seules les capacités de combat la composent', ticket: 7376 });
+
+/** Les États dont le porteur gagne un pion de moins à chaque gain, ou au seul premier de la rencontre (`premier`).
+ *  CRB 021 l.332, l.624 */
+export const gainReduitSchema = structureDuDomaine(nommerChamps(z.strictObject({
+  etats: refs('etat', { min: 1 }),
+  premier: z.literal(true).optional(),
+}), { etats: { label: 'États' }, premier: { label: 'au premier gain de la rencontre' } }),
+{ raison: 'le gain d’État réduit d’un Talent : seules les capacités de combat le composent', ticket: 7376 });
+
+/** Un Défaut que le porteur ignore, de l'arme qu'il emploie ou de l'armure qu'elle frappe, quand cette arme est de l'un
+ *  des `groupes`, du `canal`, et porte `avecAtout` ; sans eux, avec toute arme. CRB 021 l.302, l.676 */
+export const defautIgnoreSchema = structureDuDomaine(nommerChamps(z.strictObject({
+  defaut: ref('quality'),
+  groupes: refs('weaponGroup', { min: 1 }).optional(),
+  canal: genreDArmeSchema.optional(),
+  avecAtout: ref('quality').optional(),
+}), { defaut: { label: 'Défaut' }, groupes: { label: 'Groupes d’armes' }, canal: { label: 'arme' }, avecAtout: { label: 'Atout exigé de l’arme' } }),
+{ raison: 'le Défaut qu’un Talent ignore : seules les capacités de combat le composent', ticket: 7376 });
+
 /** Les capacités de combat d'une affliction psychologique active (`featuresOf`), sous-ensemble de `combatFeatureSchema`.
  *  CRB 041 l.31 */
 export const combatDePsychologieSchema = structureDuDomaine(nommerChamps(z.strictObject({
-  meleeDamageBonus: z.literal(true).optional(),
-}), { meleeDamageBonus: { label: 'bonus de dégâts au contact' } }),
+  degatsEnPlus: z.array(degatsEnPlusSchema).min(1).optional(),
+}), { degatsEnPlus: { label: 'Dégâts en plus' } }),
 { raison: 'les capacités de combat d’une affliction psychologique : seul le def des Psychologies les compose', ticket: 6165 });
 
 export const combatFeatureSchema = z.lazy(() =>
@@ -694,14 +754,8 @@ export const combatFeatureSchema = z.lazy(() =>
     /** CRB 021 l.232 */
     paradeADeuxArmes: refs('apparence', { sousListe: RACINE_D_APPARENCE }).optional(),
     // ── Dégâts (× niveau) ──────────────────────────────────────────────────────
-    /** Coup puissant : +niveau Dégâts avec les armes de Corps à corps. */
-    meleeDamageBonus: z.boolean().optional(),
-    /** Tir précis : +niveau Dégâts avec les armes à distance. */
-    rangedDamageBonus: z.boolean().optional(),
-    /** Combat déloyal : +niveau Dégâts avec Corps à corps (Bagarre). */
-    brawlDamageBonus: z.boolean().optional(),
-    /** Charge berserk / Déterminé : +niveau Dégâts quand on Charge. */
-    chargeDamageBonus: z.boolean().optional(),
+    /** LDB 10 l.168, l.208, l.285, l.342 ; CRB 021 l.9, l.71, l.632, l.676 */
+    degatsEnPlus: z.array(degatsEnPlusSchema).min(1).optional(),
     /** Tueur : Bonus de Force = Bonus d'Endurance de la cible s'il est plus élevé. */
     slayer: z.boolean().optional(),
     /** Robuste : réduit tous les Dégâts SUBIS de niveau (min 1 Blessure). */
@@ -713,10 +767,15 @@ export const combatFeatureSchema = z.lazy(() =>
     // ── Modificateurs de Test d'attaque ────────────────────────────────────────
     /** Les qualités d'arme avec lesquelles le porteur vise la Tête sans pénalité de Localisation visée. LDB 10 */
     ignoreCalledShotHead: refs('quality').optional(),
-    /** Tir mortel : choisit la Localisation au tir — pas de −20 de Localisation visée à distance. */
-    ignoreCalledShotRanged: z.boolean().optional(),
+    /** LDB 10 « Tir mortel » ; CRB 021 l.101, l.175 */
+    localisationVisee: localisationViseeSchema.optional(),
+    /** CRB 021 l.302, l.676 */
+    defautsIgnores: z.array(defautIgnoreSchema).min(1).optional(),
+    /** Les Atouts que gagne une arme improvisée aux mains du porteur. CRB 021 l.640 */
+    qualitesDesImprovisees: refs('quality', { min: 1 }).optional(),
     /** Les règles chiffrées (`regles.json`) dont le porteur ignore les lignes : Tireur d'élite (taille de la cible au tir),
-     *  Combattant en espace clos (espace clos). */
+     *  Combattant en espace clos (espace clos) ; couvert ou à terre de sa cible, longueur d'arme de son adversaire.
+     *  LDB 10 ; CRB 021 l.336, l.588 */
     reglesIgnorees: refs('regle', { min: 1 }).optional(),
     /** Tireur embusqué : aucune pénalité à Longue portée, moitié à Portée extrême. */
     sniper: z.boolean().optional(),
@@ -725,8 +784,6 @@ export const combatFeatureSchema = z.lazy(() =>
     initiativeBonus: z.boolean().optional(),
     /** Tir rapide : tire hors de l'ordre d'Initiative si l'arme à distance est chargée (pré-emption gratuite). */
     strikeFirstRanged: z.boolean().optional(),
-    /** Vigilance : Test de Perception Intermédiaire (+0) pour ignorer la Surprise. */
-    surpriseSave: z.boolean().optional(),
     /** LDB 10 l.998 ; LDB 10 l.62 */
     reloadDR: z.enum(['all', 'blackpowder']).optional(),
     /** CRB 021 l.498 */
@@ -794,15 +851,18 @@ export const combatFeatureSchema = z.lazy(() =>
     /** Le porteur peut perdre le Momentum pour le donner aux alliés adjacents qui portent aussi cette capacité.
      *  CRB 021 l.228 */
     transmetLElanAuRang: z.literal(true).optional(),
+    /** L'Esquive gagnée du porteur le dégage de l'attaquant et lui ouvre un pas de deux yards. CRB 021 l.616 */
+    esquiveDegage: z.literal(true).optional(),
+    /** Toute chute du porteur compte comme délibérée. CRB 021 l.109 */
+    chuteToujoursDeliberee: z.literal(true).optional(),
     /** Le mode de touche que le porteur arme (`Combatant.modeDeTouche`). CRB 021 l.63 */
     armeLeModeDeTouche: modeDeToucheSchema.optional(),
     /** Les camps du Surnombre où le porteur compte niveau personnes de plus. LDB 10 l.765 ; CRB 021 l.137 */
     outnumberCount: z.array(enumNomme({ attaque: 'Attaque', defense: 'Défense' })).optional(),
     /** Cœur vaillant : tente de retirer le Brisé même Engagé (Calme en fin de Round). */
     braveheart: z.boolean().optional(),
-    /** Les États dont le porteur gagne un pion de moins à son premier gain de la rencontre (`premiersGainsDeRencontre`).
-     *  CRB 021 l.624 */
-    premierGainReduit: refs('etat').optional(),
+    /** CRB 021 l.332, l.624 */
+    gainReduit: gainReduitSchema.optional(),
     /** Le porteur capable de Frénésie y entre sans Test, et n'en sort pas Exténué. CRB 021 l.59 */
     frenesieMaitrisee: z.literal(true).optional(),
     /** Sans peur (LDB 10 l.1051) : PAS une immunité — détecte que le porteur a le Talent contre
@@ -840,8 +900,6 @@ export const combatFeatureSchema = z.lazy(() =>
     corruptionThreshold: z.boolean().optional(),
     /** Chirurgie (LDB 10) : débloque le mode de soin chirurgical (healing/partyFlow : fracture/amputation). */
     surgery: z.boolean().optional(),
-    /** CRB 021 l.680 */
-    soinAuxUnites: z.literal(true).optional(),
     /** AA 07 l.67 ; CRB 038 l.98 */
     exclutMortSubite: z.literal(true).optional(),
     // ── Incantation (apprentissage des sorts — grimoire.ts) ──────────────────────
@@ -859,7 +917,7 @@ export const combatFeatureSchema = z.lazy(() =>
     seaShanty: z.boolean().optional(),
     /** Les dés que le porteur lance deux fois pour garder l'un (`lanceDeuxFois`, garde `rollSeam.gardeDeDeuxJets`). MSRC 17 l.307 */
     deuxJets: z.array(genreDeDeuxJetsSchema).optional(),
-  }), { offHandPenalty: { label: "malus de main secondaire" }, attackModes: { label: "modes d’attaque" }, dualStrikeDefense: { label: "pénalité de défense après double frappe" }, secondeArmeSansMomentum: { label: "seconde arme sans Momentum" }, paradeADeuxArmes: { label: "formes qui gagnent la Parade à deux armes", texte: { regime: "technique" } }, meleeDamageBonus: { label: "bonus de dégâts au contact" }, rangedDamageBonus: { label: "bonus de dégâts au tir" }, brawlDamageBonus: { label: "bonus de dégâts de bagarre" }, chargeDamageBonus: { label: "bonus de dégâts de charge" }, slayer: { label: "tueur" }, damageReduction: { label: "réduction des dégâts" }, critExtraWounds: { label: "Blessures critiques supplémentaires" }, rangedAPIgnore: { label: "armure ignorée au tir" }, ignoreCalledShotHead: { label: "qualités qui ignorent la visée à la tête" }, ignoreCalledShotRanged: { label: "ignorer la visée à distance" }, reglesIgnorees: { label: "règles ignorées" }, sniper: { label: "tireur d’élite" }, initiativeBonus: { label: "bonus d’Initiative" }, strikeFirstRanged: { label: "tirer le premier" }, surpriseSave: { label: "sauvegarde de surprise" }, reloadDR: { label: "DR de rechargement" }, reduitLaRecharge: { label: "Recharge réduite de 1" }, runBonus: { label: "bonus de course" }, fleeBonus: { label: "bonus de fuite" }, pursuitTargetBonus: { label: "bonus de poursuite" }, shieldAdvantage: { label: "Avantage du bouclier" }, advantageDefenseReaction: { label: "réaction défensive avec Avantage" }, counterOnDefenseWin: { label: "riposte après défense réussie" }, counterRequiresFastParry: { label: "riposte avec parade rapide" }, counterDeclaredPerLevel: { label: "riposte déclarée, plafond par Niveau" }, stealAdvantage: { label: "vol d’Avantage" }, stealOne: { label: "voler un point" }, transferWeight: { label: "poids transféré" }, reloadAssessAdvantage: { label: "Avantage d’évaluation au rechargement" }, fearSizeAsMount: { label: "Taille de la monture pour la Peur" }, retreatCost: { label: "coût de retraite" }, keepAdvantageOnDisengage: { label: "conserver l’Avantage au désengagement" }, disengageWithLessAdvantage: { label: "désengagement avec moins d’Avantage" }, battement: { label: "battement" }, distraire: { label: "distraction" }, desarmer: { label: "désarmer au Test opposé" }, feinte: { label: "défense imposée par la feinte" }, couvreLeDesengagement: { label: "couvre le désengagement des alliés" }, transmetLElanAuRang: { label: "Momentum transmis au rang" }, armeLeModeDeTouche: { label: "mode de touche armé" }, outnumberCount: { label: "nombre pour la supériorité numérique" }, braveheart: { label: "courage" }, premierGainReduit: { label: "un pion de moins au premier gain", hint: "États dont le premier gain de la rencontre compte un pion de moins" }, frenesieMaitrisee: { label: "Frénésie maîtrisée", hint: "Entre en Frénésie sans Test et n’en sort pas Exténué" }, fearImmune: { label: "immunité à la Peur" }, immunitePsyEnvers: { label: "immunités psychologiques envers le groupe", hint: "Envers le groupe de la spécialisation, toute source sans spécialisation" }, bleedIgnore: { label: "ignorer le saignement" }, focusNoMiscastOnDouble: { label: "aucune Imparfaite sur un double réussi de Focalisation" }, castNoMiscastOnDouble: { label: "aucune Imparfaite sur un double réussi d’incantation" }, causesFear: { label: "Peur provoquée" }, peurChiffree: { label: "Peur provoquée, chiffrée", hint: "Indice de Peur du porteur, ou celui de sa Taille" }, reverseFailed: { label: "inverser les échecs" }, bargainBonus: { label: "bonus de marchandage" }, encumbranceBonus: { label: "bonus d’encombrement" }, corruptionThreshold: { label: "seuil de Corruption" }, surgery: { label: "chirurgie" }, soinAuxUnites: { label: "unités du dé au soin", hint: "Après un Test de Guérison réussi hors combat, le DR ou le chiffre des unités du dé" }, exclutMortSubite: { label: "exclusion de la Mort Subite" }, castingKind: { label: "type d’incantation" }, commandTeam: { label: "équipe commandée" }, seaShanty: { label: "chant de marin" }, deuxJets: { label: "deux jets, en garder un", hint: "Dés que le porteur lance deux fois avant de choisir le résultat gardé" } }),
+  }), { offHandPenalty: { label: "malus de main secondaire" }, attackModes: { label: "modes d’attaque" }, dualStrikeDefense: { label: "pénalité de défense après double frappe" }, secondeArmeSansMomentum: { label: "seconde arme sans Momentum" }, paradeADeuxArmes: { label: "formes qui gagnent la Parade à deux armes", texte: { regime: "technique" } }, degatsEnPlus: { label: "Dégâts en plus" }, slayer: { label: "tueur" }, damageReduction: { label: "réduction des dégâts" }, critExtraWounds: { label: "Blessures critiques supplémentaires" }, rangedAPIgnore: { label: "armure ignorée au tir" }, ignoreCalledShotHead: { label: "qualités qui ignorent la visée à la tête" }, localisationVisee: { label: "pénalité de Localisation visée" }, defautsIgnores: { label: "Défauts ignorés" }, qualitesDesImprovisees: { label: "Atouts des armes improvisées" }, reglesIgnorees: { label: "règles ignorées" }, sniper: { label: "tireur d’élite" }, initiativeBonus: { label: "bonus d’Initiative" }, strikeFirstRanged: { label: "tirer le premier" }, reloadDR: { label: "DR de rechargement" }, reduitLaRecharge: { label: "Recharge réduite de 1" }, runBonus: { label: "bonus de course" }, fleeBonus: { label: "bonus de fuite" }, pursuitTargetBonus: { label: "bonus de poursuite" }, shieldAdvantage: { label: "Avantage du bouclier" }, advantageDefenseReaction: { label: "réaction défensive avec Avantage" }, counterOnDefenseWin: { label: "riposte après défense réussie" }, counterRequiresFastParry: { label: "riposte avec parade rapide" }, counterDeclaredPerLevel: { label: "riposte déclarée, plafond par Niveau" }, stealAdvantage: { label: "vol d’Avantage" }, stealOne: { label: "voler un point" }, transferWeight: { label: "poids transféré" }, reloadAssessAdvantage: { label: "Avantage d’évaluation au rechargement" }, fearSizeAsMount: { label: "Taille de la monture pour la Peur" }, retreatCost: { label: "coût de retraite" }, keepAdvantageOnDisengage: { label: "conserver l’Avantage au désengagement" }, disengageWithLessAdvantage: { label: "désengagement avec moins d’Avantage" }, battement: { label: "battement" }, distraire: { label: "distraction" }, desarmer: { label: "désarmer au Test opposé" }, feinte: { label: "défense imposée par la feinte" }, couvreLeDesengagement: { label: "couvre le désengagement des alliés" }, transmetLElanAuRang: { label: "Momentum transmis au rang" }, esquiveDegage: { label: "l’Esquive gagnée dégage", hint: "Deux yards de déplacement, plus Engagé avec l’attaquant, sans attaque gratuite" }, chuteToujoursDeliberee: { label: "toute chute est délibérée" }, armeLeModeDeTouche: { label: "mode de touche armé" }, outnumberCount: { label: "nombre pour la supériorité numérique" }, braveheart: { label: "courage" }, gainReduit: { label: "un pion de moins au gain", hint: "États dont chaque gain, ou le premier de la rencontre, compte un pion de moins" }, frenesieMaitrisee: { label: "Frénésie maîtrisée", hint: "Entre en Frénésie sans Test et n’en sort pas Exténué" }, fearImmune: { label: "immunité à la Peur" }, immunitePsyEnvers: { label: "immunités psychologiques envers le groupe", hint: "Envers le groupe de la spécialisation, toute source sans spécialisation" }, bleedIgnore: { label: "ignorer le saignement" }, focusNoMiscastOnDouble: { label: "aucune Imparfaite sur un double réussi de Focalisation" }, castNoMiscastOnDouble: { label: "aucune Imparfaite sur un double réussi d’incantation" }, causesFear: { label: "Peur provoquée" }, peurChiffree: { label: "Peur provoquée, chiffrée", hint: "Indice de Peur du porteur, ou celui de sa Taille" }, reverseFailed: { label: "inverser les échecs" }, bargainBonus: { label: "bonus de marchandage" }, encumbranceBonus: { label: "bonus d’encombrement" }, corruptionThreshold: { label: "seuil de Corruption" }, surgery: { label: "chirurgie" }, exclutMortSubite: { label: "exclusion de la Mort Subite" }, castingKind: { label: "type d’incantation" }, commandTeam: { label: "équipe commandée" }, seaShanty: { label: "chant de marin" }, deuxJets: { label: "deux jets, en garder un", hint: "Dés que le porteur lance deux fois avant de choisir le résultat gardé" } }),
 );
 
 /**
@@ -1074,7 +1132,7 @@ export const weaponRangeSpecSchema = z.union([nommerNoeud(z.number(), { label: '
 /** `AmmoRangeMod` : fraction de la Portée de l'arme, ou ± mètres. */
 export const ammoRangeModSchema = z.union([nommerChamps(z.strictObject({ mult: z.number() }), { mult: { label: 'Multiplicateur' } }), nommerChamps(z.strictObject({ add: z.number() }), { add: { label: 'Ajout' } })]);
 
-/** `ItemCapabilities` (`schemas/trappings.types.ts`) — sac de drapeaux IRRÉDUCTIBLES, tous optionnels. */
+/** `ItemCapabilities` (`schemas/trappings.types.ts`) — sac de drapeaux IRRÉDUCTIBLES, tous optionnels, et de valeurs. */
 export const itemCapabilitiesSchema = nommerChamps(z.strictObject({
   preventForcedDrop: z.boolean().optional(),
   weatherProtection: z.boolean().optional(),
@@ -1085,7 +1143,7 @@ export const itemCapabilitiesSchema = nommerChamps(z.strictObject({
   isSpellComponent: z.boolean().optional(),
   lockpicks: z.boolean().optional(),
   scurvyGuard: z.boolean().optional(),
-  sealskin: z.boolean().optional(),
+  drContreLeFroid: z.number().optional(),
   shipParts: z.boolean().optional(),
   disarmImmune: z.boolean().optional(),
   detruitAuLancer: z.boolean().optional(),
@@ -1103,7 +1161,7 @@ export const itemCapabilitiesSchema = nommerChamps(z.strictObject({
   isSpellComponent: { label: 'Composant d’incantation' },
   lockpicks: { label: 'Crochets' },
   scurvyGuard: { label: 'Protection contre le scorbut' },
-  sealskin: { label: 'Peau de phoque' },
+  drContreLeFroid: { label: 'DR contre le froid', hint: 'Au Test d’Exposition au froid, quand l’objet est porté' },
   shipParts: { label: 'Pièces de navire' },
   disarmImmune: { label: 'Immunité au désarmement' },
   detruitAuLancer: { label: 'Détruit au lancer' },
@@ -1114,7 +1172,7 @@ export const itemCapabilitiesSchema = nommerChamps(z.strictObject({
 });
 
 /** Une capacité de `itemCapabilitiesSchema`, nommée par le libellé de son champ (`skills.tool.capability`). */
-export const capaciteDObjetSchema = enumNomme(tableTotale(itemCapabilitiesSchema.keyof().options, (cle) => metaDesChamps(itemCapabilitiesSchema, { exigees: true })[cle].label));
+export const capaciteDObjetSchema = enumNomme(tableTotale(itemCapabilitiesSchema.keyof().exclude(['drContreLeFroid']).options, (cle) => metaDesChamps(itemCapabilitiesSchema, { exigees: true })[cle].label));
 
 /** Un palier d'entraînement à une prothèse (`prosthesisTraining`), son coût en XP et ce qu'il réduit ou accorde. LDB 73 l.19/23 */
 export const entrainementDeProtheseSchema = nommerChamps(z.strictObject({ px: z.number(), label: z.string(), reduces: z.number().optional(), grants: z.enum(['movement', 'all']).optional() }), {
@@ -1137,6 +1195,9 @@ export const baremeDEmbaucheSchema = nommerChamps(z.strictObject({ daily: moneyS
   weekly: { label: 'paie hebdomadaire' },
   source: { label: 'source' },
 });
+
+/** Ce que vaut une bête vendue jeune. ADE3 69 l.13 */
+export const venteDeJeuneSchema = nommerChamps(z.strictObject({ price: moneySchema }), { price: { label: 'prix' } });
 
 /** La pièce d'une somme (`keyof Money`), ses libellés au pluriel. LDB 57 */
 export const monnaieSchema = enumNomme({ gold: 'couronnes d’or', silver: 'pistoles d’argent', brass: 'sous de cuivre' } satisfies Record<keyof Money, string>);
@@ -1288,6 +1349,15 @@ export const EXPRESSION_DE_DE = /^\s*[+-]?\s*(\d+\s*\+\s*)?\d*\s*d\s*\d+\s*([+-]
 /** `{x,y}` en CASES de grille — position d'un poste de pont (`vehicles.json`) comme case d'ABORD
  *  d'une place assise (`props.json`). */
 export const cell2Schema = nommerChamps(z.strictObject({ x: z.number().finite(), y: z.number().finite() }), { x: { label: "abscisse" }, y: { label: "ordonnée" } });
+
+/** Taille d'une grille, en cases : celle d'une scène et du plan d'une ville. */
+export const tailleDeGrilleSchema = nommerChamps(z.strictObject({ w: z.number().int().positive(), h: z.number().int().positive() }), { w: { label: "largeur" }, h: { label: "hauteur" } });
+
+/**
+ * AMBIANCE d'une scène — dedans/dehors, ce qui décide si l'éclairage suit l'horloge du monde. Source UNIQUE de la liste :
+ * la scène, la semence d'une scène neuve (`schemas/defs/semences-de-scene.ts`) et la ville la lisent ici.
+ */
+export const ambianceSchema = z.enum(['interieur', 'exterieur']);
 
 /** Rectangle de CASES entières de la grille, coin `x,y` et taille `w × h` : la zone jouable d'une scène
  *  (`Scene.zoneJouable`, #4392). */
@@ -1544,6 +1614,10 @@ export const messageDeTermeDeJet = (f: unknown): string | undefined => {
 /** Le terme « bonus de caractéristique » de la grammaire d'une quantité, que composent aussi les champs
  *  qui n'admettent que lui (`max` d'un Talent). */
 export const termeBonusDe = nommerChamps(z.strictObject({ bonusOf: charKeySchema }), { bonusOf: { label: "bonus de caractéristique" } });
+/** Le Maxi d'un Talent pris une fois par spécialisation. CRB 021 l.13 */
+export const maxiParSpecialisation = structureDuDomaine(nommerChamps(z.strictObject({ parSpecialisation: z.literal(1) }), { parSpecialisation: { label: 'Prises par spécialisation' } }), {
+  raison: 'le Maxi « Specialisations only once each » n’appartient qu’à la fiche de Talent', ticket: 7376,
+});
 /** Le Maxi d'un Talent « Nombre de Sorts disponibles dans le Domaine de Magie du Chaos choisi » (`LDB 10 l.704`). */
 export const maxiSortsDuDomaine = nommerNoeud(z.literal('sortsDuDomaine'), { label: 'Sorts du Domaine' });
 
@@ -1617,6 +1691,8 @@ const optionsDeFormule = (soi: z.ZodType<unknown>, dialecte: DialecteDeFormule):
       marquerProduit(nommerChamps(z.strictObject({ paDuBouclier: z.literal(true) }), { paDuBouclier: { label: "PA du bouclier tenu" } }), 'optionsDeFormule', 'paDuBouclier'),
       // Lustria 83 l.114.
       marquerProduit(nommerChamps(z.strictObject({ cransSousLaTaille: sizeCategorySchema }), { cransSousLaTaille: { label: "crans sous la Taille" } }), 'optionsDeFormule', 'cransSousLaTaille'),
+      // LSS 41 l.41.
+      marquerProduit(nommerChamps(z.strictObject({ standing: z.literal(true) }), { standing: { label: "Standing" } }), 'optionsDeFormule', 'standing'),
       // LDB 23 l.118.
       marquerProduit(nommerChamps(z.strictObject({ tailleDuLieu: z.literal(true) }), { tailleDuLieu: { label: "Taille du lieu" } }), 'optionsDeFormule', 'tailleDuLieu'),
     ),
@@ -1645,12 +1721,21 @@ export const dureeEnJoursSchema = z.union([
 ]);
 export type DureeEnJours = z.infer<typeof dureeEnJoursSchema>;
 
+/** Période d'un effet d'horloge (`echeancesFranchies`, `engine/clock.ts`). */
+export const periodeDHorlogeSchema = z.union([
+  nommerChamps(z.strictObject({ minutes: z.number().int().positive() }), { minutes: { label: 'Minutes' } }),
+  nommerChamps(z.strictObject({ jours: z.number().int().positive() }), { jours: { label: 'Jours' } }),
+  nommerChamps(z.strictObject({ semaines: z.number().int().positive() }), { semaines: { label: 'Semaines' } }),
+  nommerChamps(z.strictObject({ mois: z.number().int().positive() }), { mois: { label: 'Mois' } }),
+]);
+export type PeriodeDHorloge = z.infer<typeof periodeDHorlogeSchema>;
+
 /** `ConsumableDuration` (`src/engine/consumables.ts`) — UNE durée par objet (minutes/heures/jours). */
 export const consumableDurationSchema = nommerChamps(z.strictObject({
   minutes: formulaSchema.optional(),
   hours: formulaSchema.optional(),
   days: formulaSchema.optional(),
-}), { minutes: { label: 'Minutes' }, hours: { label: 'Heures' }, days: { label: 'Jours' } });
+}).refine((d) => d.minutes !== undefined || d.hours !== undefined || d.days !== undefined, { message: 'La durée d’un consommable se dit en minutes, en heures ou en jours.' }), { minutes: { label: 'Minutes' }, hours: { label: 'Heures' }, days: { label: 'Jours' } });
 
 /** `PeriodeDeDose` (`src/engine/consumables.ts`). LDB 72 l.22-30 ; #4839 */
 export const periodeDeDoseSchema = enumNomme({
@@ -1658,6 +1743,19 @@ export const periodeDeDoseSchema = enumNomme({
   jour: 'Une par jour',
   blessureCritique: 'Une par Blessure Critique',
 });
+
+/** `ExposureKind` (`src/engine/exposure.ts`). LDB 18 l.326-334 ; CRB 037 l.55-59 */
+export const genreDExpositionSchema = enumNomme({ chaleur: 'Chaleur', froid: 'Froid' });
+
+/** MSRC 04 l.79-93 ; ZI 13 l.451, l.721-728 */
+export const preparationSchema = enumNomme({
+  cru: 'Cru',
+  infusion: 'Infusion',
+  cataplasme: 'Cataplasme',
+  potion: 'Potion',
+  onguent: 'Onguent',
+});
+export type PreparationId = z.infer<typeof preparationSchema>;
 
 /** `FormuleSansTirage` (`src/engine/ops.ts`, #2817) — quantité LUE AVANT tout jet (portée, cibles, zone
  *  d'un Sort, bonus de DR, modificateur de Test affiché) : la grammaire de `formulaSchema` sans ses
@@ -1687,6 +1785,12 @@ export const formuleLieeSchema: z.ZodType<FormuleLiee> = z.lazy(() => z.union(
   optionsDeFormule(formuleLieeSchema, 'lie') as [z.ZodType<unknown>, ...z.ZodType<unknown>[]],
   { error: (iss) => messageDuPrixLie(iss.input) },
 )) as z.ZodType<FormuleLiee>;
+
+/** Une `FormuleLiee`, ou la relecture `{tire}` d'une valeur que son Flow définit ailleurs (`tiragesDuFlow`). MDG 15 l.245-247 */
+export const formuleLieeOuRelueSchema: z.ZodType<FormuleLiee> = z.union([
+  nommerNoeud(formuleLieeSchema, { label: 'quantité' }),
+  nommerNoeud(nommerChamps(z.strictObject({ tire: z.string().min(1) }), { tire: { label: 'valeur liée relue', texte: { regime: 'technique' } } }), { label: 'valeur relue' }),
+]);
 
 /** La grammaire d'une quantité (`formulaSchema`), nommée « formule » en variante d'une union qui l'admet à côté
  *  d'autres formes ; `formulaSchema` garde son nom. */
@@ -1868,51 +1972,6 @@ export function ecartDeCoPresenceDesBornes(v: {
     borne,
     message: `bornes de réglage : la borne ${borne === 'min' ? 'basse' : 'haute'} manque — le domaine d'une saisie a DEUX côtés, une borne seule laisse l'autre à l'infini sans que rien ne le dise.`,
   };
-}
-
-/**
- * COUVERTURE d'une suite de fourchettes `{min, max}` — invariant PARTAGÉ des tables que
- * `findTableEntry` (`src/engine/tables.ts`) lit : le domaine est couvert EXACTEMENT une fois, sans
- * trou ni chevauchement. Rend la liste des écarts (vide = conforme), à verser dans le refus NOMINATIF
- * de la def appelante.
- *
- * ORDRE INERTE : les fourchettes sont triées par `min` avant mesure — les deux bornes étant
- * authorées, réordonner les rangées au Codex ne change RIEN au tirage, et ne doit donc rien refuser.
- * `jusqua: 'ouverte'` = la dernière fourchette n'a PAS de plafond (`max: null`, cf. la bande
- * « 71 et + », LDB 07 l.70) ; sinon la borne haute exacte est exigée. `depuis: 'ouverte'` = la
- * première n'a PAS de plancher (`min: null`, « 50 ou moins », MDG 14 l.199) ; sinon la borne basse
- * exacte est exigée.
- */
-export function ecartsDeCouverture<F extends { min?: number | null; max?: number | null }>(
-  fourchettes: readonly F[],
-  depuis: number | 'ouverte',
-  jusqua: number | 'ouverte',
-  nom: (f: F) => string,
-): string[] {
-  if (!fourchettes.length) return ['aucune fourchette'];
-  const ecarts: string[] = [];
-  const plancher = (f: F) => f.min ?? Number.NEGATIVE_INFINITY;
-  const triees = [...fourchettes].sort((a, b) => plancher(a) - plancher(b));
-  let attendu = depuis === 'ouverte' ? Number.NEGATIVE_INFINITY : depuis;
-  for (const [i, f] of triees.entries()) {
-    if (i === 0 && depuis === 'ouverte') {
-      if (f.min !== null) ecarts.push(`${nom(f)} est la PREMIÈRE et porte un plancher (${f.min}) : sa borne basse reste OUVERTE (\`min: null\`)`);
-    } else if (f.min !== attendu) ecarts.push(`${nom(f)} commence à ${f.min} au lieu de ${attendu}`);
-    if (i === triees.length - 1 && jusqua === 'ouverte') {
-      if (f.max !== null) ecarts.push(`${nom(f)} est la DERNIÈRE et porte un plafond (${f.max}) : sa borne haute reste OUVERTE (\`max: null\`)`);
-      return ecarts;
-    }
-    if (typeof f.max !== 'number') {
-      ecarts.push(`${nom(f)} n'a pas de borne haute`);
-      return ecarts;
-    }
-    if (typeof f.min === 'number' && f.max < f.min) ecarts.push(`${nom(f)} finit (${f.max}) avant de commencer (${f.min})`);
-    attendu = f.max + 1;
-  }
-  if (jusqua !== 'ouverte' && attendu !== jusqua + 1) {
-    ecarts.push(`la dernière fourchette s'arrête à ${attendu - 1} au lieu de ${jusqua}`);
-  }
-  return ecarts;
 }
 
 /** Le dé de `table` (`deDeLaTableTiree`) pour un raffinement de dataset, `null` hors NdM : un raffinement court sur un

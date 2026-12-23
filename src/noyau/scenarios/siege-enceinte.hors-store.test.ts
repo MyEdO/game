@@ -30,7 +30,7 @@ import type { SceneEntity } from '../../noyau/monde/scene';
 import type { Weapon } from '../../engine/types';
 import { encounterDefSchema } from '../../data/schemas/defs-scenes/scene';
 import { findSiegeEngineById } from '../../data';
-import { texteDe } from '../../engine/journal.testkit';
+import { texteRedige } from '../../hote/journal.testkit';
 
 const CAT = catalogueDuBanc();
 
@@ -181,7 +181,7 @@ describe('Siège — défendre la muraille (siege-enceinte)', () => {
 
   it('annonce au lancement que les assaillants doivent abattre la herse pour forcer le passage', () => {
     lancerLeScenario(banc.getState, banc.setState, lancementDuScenario(scenario, idsDeTest, banc.getState().catalogue));
-    expect(banc.getState().journal.map((e) => texteDe(e))).toContainEqual(expect.stringContaining(
+    expect(banc.getState().journal.map((e) => texteRedige(e))).toContainEqual(expect.stringContaining(
       "les assaillants ne peuvent forcer le passage — le tunnel de la porte — qu'une fois la herse abattue.",
     ));
   });
@@ -263,31 +263,30 @@ describe('Siège — défendre la muraille (siege-enceinte)', () => {
 
   it('la rencontre DÉCLARE le siège (`EncounterDef.siege`) — c’est ce qui ouvre les structures à l’IA', () => {
     const assaut = scenarioConstruit.scene.encounters!.find((e) => e.id === 'assaut')!;
-    expect(assaut.siege).toBe(true);
+    expect(assaut.siege, 'l’assaillant').toBe('ennemis');
     // Copié TEL QUEL sur l'état de bataille au démarrage (aucune re-dérivation côté runtime).
     banc.setState({ party: scenario.construire(idsDeTest, banc.getState().catalogue).party });
     banc.getState().lancerLaScene(scenarioConstruit.scene);
     banc.getState().lancerLeCombat('assaut');
-    expect(banc.getState().battle!.siege).toBe(true);
+    expect(banc.getState().battle!.siege).toBe('ennemis');
   });
 
-  it('SCHÉMA : le défaut du drapeau est LITTÉRAL — absent au parse, jamais matérialisé en `false`', () => {
+  it('SCHÉMA : sans camp assaillant, le champ reste absent au parse', () => {
     const parsed = encounterDefSchema.parse({ id: 'e', members: [] } as never) as Record<string, unknown>;
     expect('siege' in parsed).toBe(false);
-    expect((parsed as { siege?: boolean }).siege).toBeUndefined();
   });
 
-  it('SCHÉMA : DÉCOCHER en éditeur sérialise SANS la clé (une seule graphie de l’absence)', () => {
-    const apresCoche = { id: 'e', members: [], siege: true };
-    const apresDecoche = { ...apresCoche, siege: undefined };
-    expect(encounterDefSchema.parse(apresDecoche as never)).toBeTruthy();
-    expect(JSON.parse(JSON.stringify(apresDecoche))).toEqual({ id: 'e', members: [] });
-    expect(JSON.stringify(apresDecoche).includes('siege')).toBe(false);
+  it('SCHÉMA : VIDER le choix en éditeur sérialise SANS la clé (une seule graphie de l’absence)', () => {
+    const apresChoix = { id: 'e', members: [], siege: 'ennemis' };
+    const apresVidage = { ...apresChoix, siege: undefined };
+    expect(encounterDefSchema.parse(apresVidage as never)).toBeTruthy();
+    expect(JSON.parse(JSON.stringify(apresVidage))).toEqual({ id: 'e', members: [] });
+    expect(JSON.stringify(apresVidage).includes('siege')).toBe(false);
   });
 
-  it('SCHÉMA : le drapeau est BOOLÉEN et se nomme `siege` (zod strict refuse le reste)', () => {
-    expect(() => encounterDefSchema.parse({ id: 'e', members: [], siege: 'oui' } as never)).toThrow(/invalid_type[\s\S]*"siege"/);
-    expect(() => encounterDefSchema.parse({ id: 'e', members: [], sieges: true } as never)).toThrow(/unrecognized_keys[\s\S]*"sieges"/);
+  it('SCHÉMA : le camp assaillant est le groupe ou les ennemis et se nomme `siege` (zod strict refuse le reste)', () => {
+    expect(() => encounterDefSchema.parse({ id: 'e', members: [], siege: 'oui' } as never)).toThrow(/invalid_value[\s\S]*"siege"/);
+    expect(() => encounterDefSchema.parse({ id: 'e', members: [], sieges: 'ennemis' } as never)).toThrow(/unrecognized_keys[\s\S]*"sieges"/);
   });
 
   it('BATTERIE assaillante : le canonnier tire sa PIÈCE SERVIE sur la herse (décision, télégraphe, coup) (#4187)', () => {

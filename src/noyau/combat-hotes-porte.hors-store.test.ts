@@ -19,7 +19,8 @@ import { testScene } from '../scenes/test-fixture';
 import type { Combatant, Weapon } from '../engine/types';
 import type { CascadeStep } from './pendings';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
-import { ligneDeTexte, type EntreeDuJournal } from '../engine/journal';
+import { entreeDeNarration, type EntreeDuJournal } from '../engine/journal';
+import { fixtureText } from '../i18n/fixtureText';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -213,7 +214,7 @@ describe('#1262 lot 5a — INCANTATION : `groupOwner` ne se pose QUE par le mint
     // dans `pendingCast`). Le remint les DÉTRUIT : c'est le contrat, pas un accident.
     const p = banc.getState().pendingCascade!;
     banc.setState({ pendingCascade: { ...p, participants: p.participants.map((s, i) => (i === 0
-      ? { ...s, result: { roll: 12, target: 60, sl: 4, success: true }, outcome: [{ entree: ligneDeTexte('déjà affiché') }], fixed: true } : s)) } } as never);
+      ? { ...s, result: { roll: 12, target: 60, sl: 4, success: true }, outcome: [{ entree: entreeDeNarration(fixtureText('déjà affiché')) }], fixed: true } : s)) } } as never);
     shareCastStep(banc.getState, banc.setState, [wiz.id, cible.id], wiz.id);
     const apres = etape('incantation')! as unknown as Record<string, unknown>;
     expect(apres.groupOwner).toBe(true);
@@ -233,8 +234,8 @@ describe('#1262 lot 5a — INCANTATION : `groupOwner` ne se pose QUE par le mint
   });
 });
 
-describe('#1262 lot 5a — MALADRESSE : le seul hôte dont la donnée vit sur l’étape', () => {
-  it('reprise après suspension : l’étape `maladresse` est mintée avec sa charge (aucun pending)', () => {
+describe('#1262 lot 5a — MALADRESSE : sa charge vit sur l’étape', () => {
+  it('reprise après suspension : l’étape `jetDeMaladresse` est mintée avec sa charge (aucun pending)', () => {
     // Graine DÉTERMINISTE d'une défense RATÉE sur un double (LDB 14 l.13), jouée sur le chemin réel.
     let seed = 0;
     for (let sd = 1; sd <= 800 && !seed; sd++) {
@@ -261,12 +262,11 @@ describe('#1262 lot 5a — MALADRESSE : le seul hôte dont la donnée vit sur l�
       mode: 'melee', attackerId: enemy.id, targetId: hero.id, weapon: sword, res,
       crit, decides: [], reveal: previewCritEntry(hero, crit, 'coup-critique', { attackerId: enemy.id, weapon: sword.label }), resumeAfter: false,
     }, true);
-    const st = etape('maladresse');
+    const st = banc.getState().pendingCascade?.participants.find((s) => s.kind === 'jetDeMaladresse');
     expect(st, 'la Maladresse du défenseur est une étape de la séquence').toBeTruthy();
-    expect(st!.kind).toBe('jetDeMaladresse');
     expect(st!.actorId).toBe(hero.id);
-    expect(st!.maladresse!.weapon.uid, 'sa charge (arme + Oups ! à tirer) vit SUR l’étape').toBe('sw');
-    expect(st!.maladresse!.result).toBeNull();
+    expect(st!.table, 'les Oups ! restent à tirer').toEqual({ tableId: 'oups' });
+    expect(st!.casse, 'sa charge vit SUR l’étape').toMatchObject({ des: [], reprise: { mode: 'oups', actorId: hero.id, weapon: { uid: 'sw' }, maladresse: 'oups' } });
   });
 });
 

@@ -155,6 +155,8 @@ import type * as propulsionsDef from './schemas/defs/propulsions';
 import type * as voiesDeDeplacementDef from './schemas/defs/voies-de-deplacement';
 import type * as profilsDeVoyageDef from './schemas/defs/profils-de-voyage';
 import type * as croissancesDef from './schemas/defs/croissances';
+import type * as jaugesDef from './schemas/defs/jauges';
+import type * as contactsDef from './schemas/defs/contacts';
 import type * as plansDeCarriereDef from './schemas/defs/plans-de-carriere';
 import type * as creatureTemplatesDef from './schemas/defs/creatureTemplates';
 import type * as doctrinesDef from './schemas/defs/doctrines';
@@ -172,6 +174,7 @@ import type * as calendarIntercalaryDef from './schemas/defs/calendarIntercalary
 import type * as calendarPhasesDef from './schemas/defs/calendarPhases';
 import type * as merchantsDef from './schemas/defs/merchants';
 import type * as buildingsDef from './schemas/defs/buildings';
+import type * as modelesDeBatimentDef from './schemas/defs/modeles-de-batiment';
 import type * as structuresDef from './schemas/defs/structures';
 import type * as calendarWeekdaysDef from './schemas/defs/calendarWeekdays';
 import type * as qualitySubtypesDef from './schemas/defs/qualitySubtypes';
@@ -226,6 +229,7 @@ import type * as materialsDef from './schemas/defs/materials';
 import terrainsJson from './terrains.json';
 import type * as terrainsDef from './schemas/defs/terrains';
 import buildingsJson from './buildings.json';
+import modelesDeBatimentJson from './modeles-de-batiment.json';
 import ambianceJson from './ambiance.json';
 import localisationJson from './localisation.json';
 import type * as localisationDef from './schemas/defs/localisation';
@@ -273,6 +277,8 @@ import voiesDeDeplacementJson from './voies-de-deplacement.json';
 import lisieresJson from './lisieres.json';
 import profilsDeVoyageJson from './profils-de-voyage.json';
 import croissancesJson from './croissances.json';
+import jaugesJson from './jauges.json';
+import contactsJson from './contacts.json';
 import plansDeCarriereJson from './plans-de-carriere.json';
 import creatureTemplatesJson from './creatureTemplates.json';
 import doctrinesJson from './doctrines.json';
@@ -451,6 +457,8 @@ const STAKE_ENTRY_POOLS = {
   // La règle optionnelle qui inflige l'effet (source `regleOptionnelle`) : sa fiche porte la règle.
   reglesOptionnelles: (id) => OPTIONAL_RULES.some((r) => r.id === id),
   stations: (id) => !!findStation(id),
+  // La sorte d'établissement dont l'offre porte le Test : le foyer de son enjeu. MyEdO/game#7472
+  lieuxServices: (id) => lieuxServices.some((s) => s.id === id),
 } satisfies Record<CategorieNommeeAPool, PoolDEntrees>;
 
 /** Le pool de la catégorie `categorie`, `undefined` quand elle n'en a pas (`categorieAPool`). */
@@ -849,6 +857,8 @@ export type KitDeToit = NonNullable<RoofMaterialDef['kit']>;
 
 /** Les types de bâtiment (#1715), au catalogue de donnée vivante. */
 export const buildings = datasetDe<typeof buildingsDef>(buildingsJson);
+/** Le catalogue des modèles de bâtiment, au catalogue de donnée vivante. */
+export const modelesDeBatiment = datasetDe<typeof modelesDeBatimentDef>(modelesDeBatimentJson);
 
 /**
  * Les matières d'UN domaine — vue DÉRIVÉE du document, jamais un second catalogue, et jamais un
@@ -915,7 +925,7 @@ export const seaPerils = datasetDe<typeof seaPerilsDef>(seaPerilsJson);
 export type SeaWeatherData = DatasetDe<typeof seaWeatherDef>;
 export const seaWeather = datasetDe<typeof seaWeatherDef>(seaWeatherJson);
 export const shipConstruction = datasetDe<typeof shipConstructionDef>(shipConstructionJson);
-/** Humeur de Manann, événements de bord et d'escale, Voyage rapide (MDG 15 l.32-263), lus par `engine/seaVoyage.ts`. */
+/** Événements de bord et d'escale, Voyage rapide (MDG 15 l.32-263), lus par `engine/seaVoyage.ts`. */
 export type SeaEventsData = DatasetDe<typeof seaEventsDef>;
 export const seaEvents = datasetDe<typeof seaEventsDef>(seaEventsJson);
 /** Le tableau PANNE DE VAPEUR (MDG 12 l.313-352), lu par `engine/shipBuild.ts`. */
@@ -1120,6 +1130,10 @@ export const lisieres = datasetDe<typeof lisieresDef>(lisieresJson);
 export const profilsDeVoyage = datasetDe<typeof profilsDeVoyageDef>(profilsDeVoyageJson);
 /** Les croissances d'un lieu (`croissances.json`, MyEdO/game#5480). */
 export const croissances = datasetDe<typeof croissancesDef>(croissancesJson);
+/** Les jauges nommées (`jauges.json`). */
+export const jauges = datasetDe<typeof jaugesDef>(jaugesJson);
+/** Les sortes de Contact (`contacts.json`, MyEdO/game#7420). */
+export const contacts = datasetDe<typeof contactsDef>(contactsJson);
 /** Un plan de carrière d'archétype (`plans-de-carriere.json`, #5600). */
 export type PlanDeCarriere = EntreeDe<typeof plansDeCarriereDef>;
 /** Les plans de carrière d'archétype (`plans-de-carriere.json`, #5600). */
@@ -1227,8 +1241,7 @@ export function psychologyLabel(id: string): PlayerText {
   return refLabel('psychologies', { id });
 }
 /** ids d'États du catalogue, dans l'ordre du dataset — vue VIVANTE (`memoParVersion`), reconstruite
- *  après une édition au Codex. Consommée par le scan du journal (`engine/conditions.conditionIdInText`)
- *  qui itère des ids et n'obtient le libellé que pour le chercher dans un texte FRANÇAIS. */
+ *  après une édition au Codex. */
 export const conditionIds = memoParVersion('etats', () => etats.map((e) => e.id));
 const especeParId = indexParId('species', species);
 /** Résout une Espèce par son `id` STABLE (slug du libellé) — réf runtime/données (Combatant.species,

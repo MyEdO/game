@@ -176,8 +176,8 @@ export const STRUCTURES_CIBLES = [
   // (`src/data/schemas/grammaire/mecanique.ts`, variante `flag`).
   { concept: "ouverture", signature: "pitch,titre", date: "2026-09-01" },
   { concept: "ouverture", signature: "pitch,titre+…", date: "2026-09-01" },
-  { concept: "cloture", signature: "titre,when", date: "2026-09-01" },
-  { concept: "cloture", signature: "titre,when+…", date: "2026-09-01" },
+  { concept: "cloture", signature: "id,titre,when", date: "2026-12-22" },
+  { concept: "cloture", signature: "id,titre,when+…", date: "2026-12-22" },
   // #2539 (2026-10-16) — le registre `etats` est REQUIS par `formeNarratif` : il entre au noyau.
   { concept: "narratif", signature: "affaires,documents,etats,indices,objets,presetsPnj", date: "2026-10-16" },
   { concept: "narratif", signature: "affaires,documents,etats,indices,objets,presetsPnj+…", date: "2026-10-16" },

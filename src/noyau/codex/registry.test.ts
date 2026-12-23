@@ -26,8 +26,9 @@ import { file as fichierDemeures } from '../../data/schemas/defs/astrology';
 import { file as fichierExposition } from '../../data/schemas/defs/water-exposure';
 import { file as fichierPhenomenes } from '../../data/schemas/defs/arcane-phenomena';
 import { idDeFixture } from '../../data/idDeFixture.testkit';
+import { t } from '../../i18n';
 import { datasetArray, datasetObject, setDataset } from '../../data/overrides';
-import { CHAR_KEYS } from '../../engine/types';
+import { CHAR_KEYS, libelleDeDifficulte } from '../../engine/types';
 import { deDeLaTableTiree, facesDuDe } from '../../engine/tables';
 import type { DiceSpec } from '../../engine/dice';
 /** Les ids ciblés par les cross-réf d'une fiche (lignes 'ref' et options référence d'un choix),
@@ -139,6 +140,17 @@ describe('Codex registry', () => {
     } finally {
       setDataset('etats', before);
     }
+  });
+});
+
+describe('Codex registry — modificateurs passifs d’un Talent (#7466)', () => {
+  it.each([
+    ['brouet', 'Modificateurs passifs'],
+    ['oeil-du-chasseur', 'Modificateurs passifs, à chaque niveau'],
+  ])('%s : « %s »', (id, titre) => {
+    const cat = catalogueDuProcessus();
+    const item = categoryByKey('talents', livreDe(cat), cat)!.items.find((i) => i.id === id)!;
+    expect((item.sections ?? []).map((s) => s.title).filter((x) => x?.startsWith('Modificateurs passifs'))).toEqual([titre]);
   });
 });
 
@@ -382,7 +394,7 @@ describe('Codex registry — #157 (suite) : 5 derniers catalogues de CONTENU (Cr
     const keys = [
       'shipCriticalsCargaison', 'shipCriticalsGreement', 'shipCriticalsCoque', 'shipCriticalsAvirons', 'shipCriticalsEquipements',
       'riverCriticalsGreement', 'riverCriticalsAvirons', 'riverCriticalsGouvernail', 'riverCriticalsCoque', 'riverCriticalsSuperstructure',
-      'seaManannFactors', 'seaBoardEvents', 'seaPortEvents',
+      'jauges', 'seaBoardEvents', 'seaPortEvents',
     ];
     for (const key of keys) {
       const cat = categoryByKey(key);
@@ -435,10 +447,10 @@ describe('Codex registry — #157 (suite) : 5 derniers catalogues de CONTENU (Cr
   });
 
   it('un Facteur d’Humeur de Manann (MDG 15) affiche son effet signé (Nd10 + constante)', () => {
-    const items = categoryByKey('seaManannFactors')!.items;
-    const f = items.find((i) => i.id === 'vaincre-stromfels')!;
-    expect(f, 'facteur Stromfels').toBeTruthy();
-    expect(f.meta?.find((x) => x.label === 'Effet sur l’Humeur de Manann')?.value).toBe('+3d10');
+    const jauge = categoryByKey('jauges')!.items.find((i) => i.id === 'humeur-de-manann')!;
+    const facteurs = jauge.sections?.find((s) => s.title === 'Facteurs')?.rows;
+    expect(facteurs).toContainEqual({ t: 'kv', k: 'Vaincre ou contrer des suivants de Stromfels', v: '+3d10' });
+    expect(facteurs).toContainEqual({ t: 'kv', k: expect.stringMatching(/^Petit sacrifice/), v: '+5 (non cumulatif avec son groupe)' });
   });
 
   it('un Événement de bord (MDG 15) porte sa plage de jet + son texte verbatim', () => {
@@ -814,5 +826,30 @@ describe('Codex — Demeures célestes', () => {
     const cat = catalogueDeTest(bibliotheque);
     expect(codexLookupById('celestialHouses', 'premiere', bibliotheque, cat)?.sub).toBe('1–3');
     expect(codexLookupById('celestialHouses', 'suivante', bibliotheque, cat)?.sub).toBe('4–10');
+  });
+});
+
+describe('Codex — disciplines de chasse (DSLF 126 l.45 ; DSLF 127 l.33)', () => {
+  it('la fiche dit les bêtes qui l’apprennent, sa Difficulté et le Trait qu’elle confère', () => {
+    const source = { book: 'livre-de-base', page: 1 } as const;
+    const FLAIR = idDeFixture('trait', 'flair-de-test');
+    const CHASSE = 'chasse-de-test';
+    const bibliotheque: LivreDeTest = {
+      'traits.json': [
+        { id: FLAIR, type: 'traits', label: 'Flair de test', desc: 'Un flair.', source },
+        { id: CHASSE, type: 'traits', label: 'Chasse de test', desc: 'Une chasse.', source, confereTrait: { id: FLAIR }, disciplineDeChasse: { specialisations: ['molosse', 'rapace'], difficulty: 'difficile' } },
+      ],
+      'skills.json': [{ id: 'dressage', type: 'skills', label: 'Dressage', desc: 'Une Compétence.', characteristic: 'intelligence', acces: 'avancee', source, specs: [{ id: 'molosse', label: 'Molosse' }, { id: 'rapace', label: 'Rapace' }] }],
+    };
+    const fiche = codexLookupById('traits', CHASSE, bibliotheque, catalogueDeTest(bibliotheque));
+    expect(fiche?.meta).toContainEqual(expect.objectContaining({ label: 'Difficulté', value: libelleDeDifficulte('difficile', '4e') }));
+    expect(fiche?.meta).toContainEqual(expect.objectContaining({ label: t('codex.fiche.aideALaChasse'), value: t('codex.fiche.aideALaChasse.texte') }));
+    expect(codexLookupById('traits', FLAIR, bibliotheque, catalogueDeTest(bibliotheque))?.meta?.some((f) => f.label === t('codex.fiche.aideALaChasse')) ?? false).toBe(false);
+    const rangees = (titre: string) => fiche?.sections?.find((x) => x.title === titre)?.rows;
+    expect(rangees('Compétence')).toEqual([
+      expect.objectContaining({ category: 'skills', id: 'dressage', label: 'Dressage (Molosse)' }),
+      expect.objectContaining({ category: 'skills', id: 'dressage', label: 'Dressage (Rapace)' }),
+    ]);
+    expect(rangees('Trait conféré')).toEqual([expect.objectContaining({ category: 'traits', id: FLAIR, label: 'Flair de test' })]);
   });
 });

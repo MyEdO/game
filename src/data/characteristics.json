@@ -5,7 +5,20 @@
     "abr": "CC",
     "label": "Capacité de Combat",
     "nature": "roll",
-    "desc": "Il s'agit de votre capacité à vous battre au Corps à corps, à exécuter une frappe mesurée, et de votre efficacité dans le tumulte d'une mêlée générale. Cet Attribut est aussi utilisé pour le combat à mains nues, quand l'arme est votre propre corps !",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "05",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "capacite-de-combat-cc",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "496350046c5d1fd1"
+        }
+      ]
+    },
     "source": {
       "book": "livre-de-base",
       "page": 33
@@ -21,7 +34,20 @@
     "abr": "CT",
     "label": "Capacité de Tir",
     "nature": "roll",
-    "desc": "Elle représente votre capacité à atteindre vos cibles avec des armes à distance telles que des arcs et des couteaux de lancer, et, en général, à lancer des objets. Cet Attribut est aussi utilisé comme base pour d'autres attaques à distance comme le Vomissement des trolls.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "05",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "capacite-de-tir-ct",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "cec42b340dcd12d7"
+        }
+      ]
+    },
     "source": {
       "book": "livre-de-base",
       "page": 33
@@ -37,7 +63,20 @@
     "abr": "F",
     "label": "Force",
     "nature": "roll",
-    "desc": "Ceci indique combien de Dégâts vous infligez au Corps à corps, combien vous pouvez soulever et à quel point vous êtes bon en Natation et en Escalade.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "05",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "force-f",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "c45026a6e970c753"
+        }
+      ]
+    },
     "source": {
       "book": "livre-de-base",
       "page": 34
@@ -53,7 +92,20 @@
     "abr": "E",
     "label": "Endurance",
     "nature": "roll",
-    "desc": "Il s'agit de votre résistance physique. Elle vous aide à survivre aux Dégâts durant un combat, mais aussi à des conditions difficiles et à résister au poison.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "05",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "endurance-e",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "f77ee9033a435e18"
+        }
+      ]
+    },
     "source": {
       "book": "livre-de-base",
       "page": 34
@@ -69,7 +121,20 @@
     "abr": "I",
     "label": "Initiative",
     "nature": "roll",
-    "desc": "Elle représente votre vitesse de pensée et de réaction, en particulier dans le feu de l'action et quand vous êtes sous pression. Elle détermine l'ordre de combat, votre intuition et votre perception, et vous aide à être le premier à réagir.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "05",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "initiative-i",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "ed48f3a5a5aa9ee6"
+        }
+      ]
+    },
     "source": {
       "book": "livre-de-base",
       "page": 34
@@ -85,7 +150,20 @@
     "abr": "Ag",
     "label": "Agilité",
     "nature": "roll",
-    "desc": "L'Agilité est l'expression de votre coordination physique et de vos capacités athlétiques naturelles, la base dans des domaines comme la course, l'équitation et la dissimulation. Elle est aussi utilisée pour esquiver les coups en combat.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "05",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "agilite-ag",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "a0d8e710a955c30d"
+        }
+      ]
+    },
     "source": {
       "book": "livre-de-base",
       "page": 34
@@ -101,7 +179,20 @@
     "abr": "Dex",
     "label": "Dextérité",
     "nature": "roll",
-    "desc": "Elle indique votre capacité à accomplir des tâches manuelles délicates telles que jouer d'un instrument de musique ou confectionner habilement des objets. Elle vous aide aussi pour les tours de passe-passe ou pour faire les poches.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "05",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "dexterite-dex",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "f3c9c2daa281ee07"
+        }
+      ]
+    },
     "source": {
       "book": "livre-de-base",
       "page": 34
@@ -113,7 +204,20 @@
     "abr": "Int",
     "label": "Intelligence",
     "nature": "roll",
-    "desc": "L'Intelligence symbolise le potentiel de pensée, d'analyse et de compréhension. Utile pour soigner, évaluer et pour les connaissances en général, elle est indispensable pour comprendre et lancer des Sorts.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "05",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "intelligence-int",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "0226b4e2a295026b"
+        }
+      ]
+    },
     "source": {
       "book": "livre-de-base",
       "page": 34
@@ -125,7 +229,20 @@
     "abr": "FM",
     "label": "Force Mentale",
     "nature": "roll",
-    "desc": "La Force Mentale représente votre volonté en général et votre capacité à ignorer les difficultés et à vous concentrer sur le travail en cours. Elle aide à résister à toutes sortes d'influences et de coercitions, et protège contre la peur et la terreur.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "05",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "force-mentale-fm",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "ccf59cb659d11f99"
+        }
+      ]
+    },
     "source": {
       "book": "livre-de-base",
       "page": 34
@@ -137,7 +254,20 @@
     "abr": "Soc",
     "label": "Sociabilité",
     "nature": "roll",
-    "desc": "La Sociabilité vous pousse à vous entendre avec les gens et à paraître assez plaisant et convenable. Elle vous aide lorsque vous discutez avec les gens du coin ou que vous commandez les gens en situation de combat, enjôlez les gardes ou tentez de les corrompre, et, pour les Personnages pieux, lorsque vous communiquez avec votre divinité.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "05",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "sociabilite-soc",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "b9c65fd20efe725b"
+        }
+      ]
+    },
     "source": {
       "book": "livre-de-base",
       "page": 34
@@ -149,7 +279,20 @@
     "abr": "B",
     "label": "Blessure",
     "nature": "wounds",
-    "desc": "Vos Points de Blessure indiquent le nombre de Dégâts que vous pouvez endurer en fonction de votre puissance physique et de votre force de volonté pour éviter les blessures. Voir le Chapitre 5 : Règles pour en savoir plus sur la façon d'utiliser les Points de Blessures pour calculer les Dégâts.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "05",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "points-de-blessures-b",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "71801fdb6ceb5f9c"
+        }
+      ]
+    },
     "source": {
       "book": "livre-de-base",
       "page": 34
@@ -556,6 +699,29 @@
         }
       },
       {
+        "id": "ignorerLIvresse",
+        "label": "Ignorer les modificateurs d’ivresse",
+        "descRef": {
+          "book": "livre-de-base",
+          "ch": "09",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "resistance-a-l-alcool-e-de-base",
+              "secOcc": 1,
+              "b0": 4,
+              "b1": 4,
+              "sum": "dcf8ca6b10004028"
+            }
+          ]
+        },
+        "source": {
+          "book": "livre-de-base",
+          "page": 129,
+          "note": "LDB 09 l.487"
+        }
+      },
+      {
         "id": "retirerUnEtat",
         "label": "Retirer un État",
         "descRef": {
@@ -623,7 +789,20 @@
     "abr": "",
     "label": "Extra Points",
     "nature": "points",
-    "desc": "Vous commencez avec une valeur de base pour le Destin et la Résilience, puis vous disposez d'un nombre de Points supplémentaires à répartir entre ces Attributs, comme bon vous semble. Les nombres de Points supplémentaires sont indiqués dans le Tableau des Attributs. Plus vous attribuez de Points à votre Destin, plus vous êtes chanceux. En comparaison, une plus haute Résilience indique que vous pouvez faire face à n'importe quelle situation.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "05",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "determiner-le-destin-et-la-resilience",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "af7daa7dfde1ea66"
+        }
+      ]
+    },
     "source": {
       "book": "livre-de-base",
       "page": 34
@@ -635,7 +814,20 @@
     "abr": "M",
     "label": "Mouvement",
     "nature": "mv",
-    "desc": "Le Mouvement est utilisé pour déterminer vos vitesses de marche et de course. Le Mouvement humain standard est de 4. Si vous utilisez une grille pour le déplacement, cela indique le nombre de cases que vous pouvez parcourir en un Round, ou de centimètres sur une table. À plus long terme, il indique combien de kilomètres par heure vous pouvez aisément parcourir à pied. Pour plus de détails sur le Mouvement, voir page 164.\n\n| Mouvement | Marche | Charge |\n| --- | --- | --- |\n| 3 | 6 | 12 |\n| 4 | 8 | 16 |\n| 5 | 10 | 20 |",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "05",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "mouvement-m",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "c769a14b01d96122"
+        }
+      ]
+    },
     "source": {
       "book": "livre-de-base",
       "page": 35
@@ -647,7 +839,20 @@
     "abr": "",
     "label": "Corruption",
     "nature": "compteur",
-    "desc": "Les Points de Corruption sont utilisés pour représenter la lente dérive de votre âme vers les Dieux Sombres du Chaos. Chaque fois que vous êtes exposé à une potentielle source de Corruption, vous risquez d'accumuler des Points. Plus ce total est important, plus vous vous rapprochez du Chaos et plus votre âme s'assombrit, jusqu'à ce qu'éventuellement, vous changiez...",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "19",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "corruption",
+          "secOcc": 1,
+          "b0": 1,
+          "b1": 1,
+          "sum": "43cb0dc656c4db7f"
+        }
+      ]
+    },
     "source": {
       "book": "livre-de-base",
       "page": 182

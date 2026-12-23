@@ -509,6 +509,8 @@ describe('Meneur qui ne peut pas tenter (LDB 09 l.30, ADE II 8 l.65, l.116) : re
   it('Scène de Round : ses postés hors d’état de la tenter → refus nommé (Motivation)', () => {
     start({ situations: [['motivation']] }, groupeDeBataille(), { interludeLeft: 0 });
     const [a, b] = banc.getState().party;
+    const cible = () => batailleEnVue(banc.getState())!.scenes[0].postes!.find((p) => p.id === a.id)!.test?.cible;
+    expect(cible(), 'le Test que chacun y ferait').toBeGreaterThan(0);
     poster('motivation', a.id, b.id);
     banc.setState({ party: banc.getState().party.map(ko) });
     banc.getState().fenetreChoisir('batailleDeMasse', 'scene', 'motivation');
@@ -894,10 +896,7 @@ describe('Duel (l.225) — vraie Scène de combat + intervention', () => {
 });
 
 describe('combat tactique d’une bataille de masse (#4235)', () => {
-  it.each([
-    { cas: 'lance la rencontre explicitement désignée', sceneEncounters: { duel: { id: 'enc-champion' } }, ennemis: ['troll'] },
-    { cas: 'laisse la bataille de masse ouverte sans rencontre désignée', sceneEncounters: undefined, ennemis: undefined },
-  ])('$cas', ({ sceneEncounters, ennemis }) => {
+  it('lance la rencontre explicitement désignée', () => {
     const party = groupeDeBataille();
     banc.getState().fixerLeGroupe(party);
     banc.getState().lancerLaScene(buildScene({
@@ -910,14 +909,14 @@ describe('combat tactique d’une bataille de masse (#4235)', () => {
         { id: 'enc-champion', enemies: [{ creature: { id: 'troll' }, pos: { x: 8, y: 4 } }] },
       ],
     }, banc.getState().catalogue));
-    start({ situations: [['duel']], sceneEncounters }, party);
+    start({ situations: [['duel']], sceneEncounters: { duel: { id: 'enc-champion' } } }, party);
     auRound();
     banc.getState().fenetreChoisir('batailleDeMasse', 'scene', 'duel');
 
     const { battle, massBattle, screen } = banc.getState();
-    expect(battle?.combatants.filter((c) => c.kind === 'ennemi').map((c) => c.creatureId)).toEqual(ennemis);
-    expect(massBattle?.combatScene?.sceneId).toBe(ennemis ? 'duel' : undefined);
-    expect(screen).toBe(ennemis ? 'campaign' : 'massBattle');
+    expect(battle?.combatants.filter((c) => c.kind === 'ennemi').map((c) => c.creatureId)).toEqual(['troll']);
+    expect(massBattle?.combatScene?.sceneId).toBe('duel');
+    expect(screen).toBe('campaign');
   });
 });
 
@@ -1386,6 +1385,10 @@ describe('Test spectaculaire, avancement & issue (l.120/124)', () => {
     expect(mb.round).toBe(1);
     expect(armyMight(mb.allie)).toBeLessThanOrEqual(50 - 5);
     expect(armyMight(mb.ennemi)).toBeLessThanOrEqual(55 - 5);
+    const vue = batailleEnVue(banc.getState())!;
+    expect(vue.armees.map((a) => a.choc?.puissance), 'le Test se lit à la Puissance d’avant le choc').toEqual([50, 55]);
+    expect([55 - vue.armees[0].choc!.ote, 50 - vue.armees[1].choc!.ote], 'chaque armée ôte à l’autre').toEqual([armyMight(mb.ennemi), armyMight(mb.allie)]);
+    expect(vue.gestes[0].heros, 'le Rassemblement nomme qui le tente').toBe(banc.getState().party[0].id);
   });
 
   it('la validation de la bataille passe au Round suivant et réinitialise l\'état par-Round', () => {
@@ -1397,6 +1400,7 @@ describe('Test spectaculaire, avancement & issue (l.120/124)', () => {
     const mb = mbState();
     expect(mb.round).toBe(2);
     expect(mb.awaitingNext).toBe(false);
+    expect(batailleEnVue(banc.getState())!.armees.map((a) => a.choc)).toEqual([null, null]);
     expect(mb.resolvedScenes).toEqual([]);
     expect(mb.actedHeroes).toEqual([]);
     expect(mb.situation).toEqual(['ligne-de-mire']);

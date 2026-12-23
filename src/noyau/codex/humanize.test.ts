@@ -1,8 +1,11 @@
+import { opRow } from './opRows';
+import { FORET, LIVRE_DES_MILIEUX, PRAIRIE } from '../../engine/milieuxDeTest.testkit';
 import { describe, it, expect } from 'vitest';
 import {
   humanizeFlowSentence, humanizeCondition, humanizeOp, humanizeFormula,
 } from './humanize';
 import { catalogueDeTest } from '../../data/schemas/catalogue/catalogueDeTest.testkit';
+import { catalogueDesFactions, GUILDE } from '../../engine/factionsDeTest.testkit';
 import type { EtatDeclare } from '../../data/schemas/defs-scenes/formes-d-etat';
 import type { NarratifBlock } from '../../data/schemas/defs-scenes/narratif';
 import type { Flow } from '../../data/schemas/defs-scenes/effets';
@@ -187,8 +190,19 @@ describe('humanizeCondition — états de campagne (#2539) : libellés des état
   });
 });
 
+describe('humanizeCondition — le compte d’une faction (MyEdO/game#7430)', () => {
+  it('les lieux tenus, la tête et les membres vivants, affirmés et niés', () => {
+    const cat = catalogueDesFactions();
+    const dites = (c: Condition) => [c, { kind: 'not', of: c } as const].map((x) => humanizeCondition(x, AUCUN_ETAT, false, cat));
+    expect(dites({ kind: 'lieuxTenus', faction: { id: GUILDE }, min: 3 })).toEqual(['le nombre de lieux que tient La guilde est d’au moins 3', 'le nombre de lieux que tient La guilde est inférieur à 3']);
+    expect(dites({ kind: 'lieuxTenus', faction: { id: GUILDE }, enTete: true })).toEqual(['La guilde est en tête des factions par les lieux tenus', 'La guilde n’est pas en tête des factions par les lieux tenus']);
+    expect(dites({ kind: 'membresVivants', faction: { id: GUILDE }, min: 3 })).toEqual(['le nombre de membres vivants de La guilde est d’au moins 3', 'le nombre de membres vivants de La guilde est inférieur à 3']);
+  });
+});
+
 describe('humanizeOp — la rédaction d’une op posée, que le journal et la puce reprennent (#4574)', () => {
   const CAT_DES_OPS = catalogueDeTest({
+    ...LIVRE_DES_MILIEUX,
     'skills.json': [
       { id: 'calme', type: 'skills', label: 'Calme', characteristic: 'force-mentale', acces: 'base', source },
       { id: 'athletisme', type: 'skills', label: 'Athlétisme', characteristic: 'agilite', acces: 'base', source },
@@ -225,6 +239,7 @@ describe('humanizeOp — la rédaction d’une op posée, que le journal et la p
     expect(dit({ op: 'skillDRBonus', skill: { id: 'calme' }, bonus: -1 })).toBe('perd 1 DR aux Tests de Calme');
     expect(dit({ op: 'charDRBonus', characteristic: 'agilite', bonus: 2 })).toBe('gagne +2 DR aux Tests d’Agilité');
     expect(dit({ op: 'statusMod', amount: -1 })).toBe('perd 1 Standing pour la prochaine aventure');
+    expect(dit({ op: 'statusMod', amount: -1, durationDays: 30 })).toBe('perd 1 Standing pendant 30 jours');
   });
 
   // AA 08 l.236
@@ -238,6 +253,13 @@ describe('humanizeOp — la rédaction d’une op posée, que le journal et la p
     expect(dit({ op: 'chanceInterdite', characteristic: 'intelligence' })).toBe('ne peut dépenser aucun Point de Chance aux Tests d’Intelligence');
     expect(dit({ op: 'testDAgir', characteristic: 'endurance' })).toBe('doit réussir un Test d’Endurance chaque Round pour agir');
     expect(humanizeFormula({ bonusOf: 'initiative' }, CAT_DES_OPS)).toBe('le Bonus d’Initiative');
+  });
+
+  // DSLF 125 l.16
+  it('un bonus de DR borné à un terrain nomme ses milieux, dans sa phrase comme sur sa rangée', () => {
+    const op: GameOp = { op: 'skillDRBonus', skill: { id: 'calme' }, milieux: [FORET, PRAIRIE], bonus: 2 };
+    expect(dit(op)).toBe('gagne +2 DR aux Tests de Calme (terrains : Forêt ou Prairie)');
+    expect(opRow(op, undefined, CAT_DES_OPS)).toMatchObject({ t: 'ref', category: 'skills', id: 'calme', badge: '+2 DR (terrains : Forêt ou Prairie)' });
   });
 
   it('un compte s’accorde, jamais le pluriel-code « (s) »', () => {

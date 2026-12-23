@@ -123,7 +123,7 @@ describe('Interlude — flux start/end', () => {
     const party = banc.getState().party;
     party.forEach((h, i) => expect(h.wounds.current, h.label).toBeGreaterThanOrEqual(before[i]));
     expect(faitsDe(banc.getState().journal).filter((f) => f.genre === 'privation'), 'aucune privation').toEqual([]);
-    expect(banc.getState().journal.filter((e) => e.sorte === 'jet' && e.contexte?.id === 'faim'), 'aucun Test de Faim').toEqual([]);
+    expect(party.map((h) => h.hunger?.tests ?? 0), 'aucun Test de Faim').toEqual(party.map(() => 0));
     retablirLaPartie('argent-a-gaspiller');
   });
 
@@ -137,6 +137,17 @@ describe('Interlude — flux start/end', () => {
     expect(faitsDe(banc.getState().journal).filter((f) => f.genre === 'niveauDeCarriere')).toEqual([
       { genre: 'niveauDeCarriere', cible: hero.id, camp: 'groupe', valeur: -1, niveau: 2, raison: 'sansRevenus' },
     ]);
+  });
+
+  it.each([[true, 3], [false, 2]])('Tueur de Niveau 3 sans Revenus, dispense %s → Niveau %i (LSS 50 l.29)', (dispense, niveau) => {
+    banc.recomposer(catalogueDuBanc({ 'interlude-tueur-sans-devoirs': dispense }));
+    const tueur = createHero({ idNeuf: idsDeTest, speciesId: 'nains', careerId: 'tueur', label: 'T', seed: 3 });
+    tueur.careerLevel = 3;
+    banc.setState({ party: [tueur], interlude: null });
+    banc.getState().ouvrirLInterlude(1);
+    draineCascade(banc.getState);
+    banc.getState().fenetreValider('interlude');
+    expect(banc.getState().party[0].careerLevel).toBe(niveau);
   });
 
   it('Effet d’éditeur interlude : applyEffects ouvre l’interlude', () => {

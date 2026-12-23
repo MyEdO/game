@@ -1,6 +1,6 @@
 /**
  * Hâte (`poudre-d-escampette`), LRCC 23 l.467 : le Mouvement monte du Bonus de Force Mentale, plus un
- * point par +2 DR. Lancé du catalogue par `applyCast`, l'appel de la confirmation d'incantation.
+ * point par +2 DR alloués à l'option du Sort (LDB 47 l.17). Lancé du catalogue par `applyCast`, l'appel de la confirmation d'incantation.
  */
 import { elanFixe } from '../engine/elan.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
@@ -42,15 +42,15 @@ beforeEach(() => {
   banc.setState({ battle, mode: 'battle', scene: emptyScene('scene-test'), gameTime: 720, party: [], journal: [], pendingCascade: null, pendingFateSave: null, pendingLogQueue: [] });
 });
 
-function mouvementApresHate(sl: number): number {
+function mouvementApresHate(sl: number, drDOption: number): number {
   const mage = banc.getState().battle!.combatants[0];
   const res: CastResult = { cast: true, roll: 44, target: 60, sl: drFixe(sl), isCritical: false, isFumble: false };
-  applyCast(banc.getState, banc.setState, mage, [mage], findSpellById('poudre-d-escampette')!, res, false);
+  applyCast(banc.getState, banc.setState, mage, [mage], findSpellById('poudre-d-escampette')!, res, false, undefined, { drDOption });
   return effectiveMovement(banc.getState().battle!.combatants[0]);
 }
 
 describe('Hâte — Mouvement + BFM, +1 par +2 DR (LRCC 23 l.467)', () => {
-  it.each([[0, 7], [3, 8], [4, 9]])('DR %i : Mouvement %i', (sl, attendu) => {
-    expect(mouvementApresHate(sl)).toBe(attendu);
+  it.each([[4, 0, 7], [8, 0, 7], [8, 2, 8], [8, 4, 9]])('DR %i contre NI 4, %i DR alloués : Mouvement %i', (sl, drDOption, attendu) => {
+    expect(mouvementApresHate(sl, drDOption)).toBe(attendu);
   });
 });

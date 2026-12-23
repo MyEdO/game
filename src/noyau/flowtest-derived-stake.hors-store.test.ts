@@ -39,14 +39,15 @@ import { catalogueDuBanc } from './banc.testkit';
 import { noeudsDeTest, KIND_PAR_FICHIER } from './noeudsDeTest.testkit';
 import { findTrappingById, resolveStake, findById, combatStakeRef, regles, type StakeRef, TAVERN_GAMES, breathTypes, findManeuverById } from '../data';
 import { souffleDuType } from '../engine/creatureAttacks';
-import { ACTIVITIES, profilsDeVoyage, rangeesNommees } from '../data';
+import { ACTIVITIES, lieuxServices, profilsDeVoyage, rangeesNommees } from '../data';
+import { avecLEtablissement } from './lieuFlow';
 import { consequenceDeLaRangee, flowDeLActivite } from './verdictsDInterlude';
 import { CRITIQUE_DOCS } from '../data/criticals';
 import { scanFlowTestEngineRoll, siteLabel } from '../../scripts/guards/lib/flowTestEngineRoll.mjs';
 import { readCorpus } from '../../scripts/guards/lib/sourceCorpus.mjs';
 import { jeuDesCritiquesFluviales, jeuDesCritiquesMaritimes, type ShipCritSet, type ShipCritKey } from '../data/schemas/catalogue/shipCriticals';
 import { resolveCritique } from '../engine/critical';
-import { rollShipCritical } from '../engine/shipCritical';
+import { lireCritiqueDeNavire } from '../engine/shipCritical';
 import { makeRNG } from '../engine/dice';
 import { applyOps } from '../engine/ops';
 import { recomputeLoadout } from '../engine/items';
@@ -93,6 +94,8 @@ const ENJEU_AU_PRODUCTEUR: Record<string, () => { entryId: string; stake: StakeR
   // l'Activité, dont la fiche est le foyer, sauf foyer qu'elle nomme (`rule`, la table de l'Augure) ; `pratiquer` le
   // passe tel quel à `conclureLaPrise`.
   'activities.json': () => ACTIVITIES.flatMap((a) => (a.flow ? noeudsTestDe(flowDeLActivite({ ...a, flow: a.flow }, undefined)).map((n) => ({ entryId: a.rule?.id ?? a.id, stake: n.test.stake })) : [])),
+  // `flow` d'une offre d'établissement (#7472) : la prise enjeue chacun de ses Tests à la sorte (`avecLEtablissement`).
+  'lieux-services.json': () => lieuxServices.flatMap((s) => (s.offres ?? []).flatMap((o) => noeudsTestDe(avecLEtablissement(o.flow, { id: s.id, kind: s.id }, catalogueDuBanc())).map((n) => ({ entryId: s.id, stake: n.test.stake })))),
   // Tests du Tableau d'Ivresse, au cœur 4e comme à sa variante 5e : le réveil d'une rangée renvoie à la Compétence dont la
   // fiche porte le tableau, la gueule de bois au dessoûlage ; l'effet d'ivresse les joue à son échéance
   // (`jouerLesFinsDEffet`), l'enjeu authoré tel quel. LDB 09 l.483-485 ; CRB 028 l.224
@@ -104,12 +107,12 @@ const ENJEU_AU_PRODUCTEUR: Record<string, () => { entryId: string; stake: StakeR
         .map((n) => ({ entryId: 'resistance-a-l-alcool', stake: n.test.stake })),
     ]);
   },
-  // `effets` d'un Type de Souffle (LDB 51 l.17 ; ZI 03 l.27) : `souffleDuType` les compose dans la manœuvre qui prend le
+  // `effets` et `testDesDegats` d'un Type de Souffle (LDB 51 l.17 ; ZI 03 l.27 ; EERC 024 l.35-37) : `souffleDuType` les compose dans la manœuvre qui prend le
   // Type pour argument, dont la fiche est le foyer ; la porte dérive l'enjeu de la manœuvre, source de ses effets.
   'breath-types.json': () => {
     const souffle = findManeuverById('souffle')!;
-    return breathTypes.filter((ty) => ty.effets).flatMap((ty) => souffleDuType(souffle, ty.id).effects!.flatMap((e) => noeudsTestDe(e.flow as Flow))
-      .filter((n) => noeudsTestDe(ty.effets as Flow).some((m) => m.test === n.test))
+    return breathTypes.filter((ty) => ty.effets || ty.testDesDegats).flatMap((ty) => souffleDuType(souffle, ty.id).effects!.flatMap((e) => noeudsTestDe(e.flow as Flow))
+      .filter((n) => [ty.effets, ty.testDesDegats].flatMap((f) => noeudsTestDe(f as Flow | undefined)).some((m) => m.test === n.test))
       .map((n) => ({ entryId: souffle.id, stake: withDerivedStake(n.test, { kind: 'manoeuvre', id: souffle.id }).stake })));
   },
 };
@@ -133,7 +136,7 @@ function noeudsTestDe(f: Flow | undefined): Extract<Flow, { kind: 'test' }>[] {
   }
 }
 
-/** Les enjeux RÉELLEMENT posés par `rollShipCritical` sur les nœuds `test` d'un jeu de Critiques de
+/** Les enjeux RÉELLEMENT posés par `lireCritiqueDeNavire` sur les nœuds `test` d'un jeu de Critiques de
  *  coque : un par rangée portant un coup à l'équipage À ÉPREUVE (un coup CERTAIN — `ops`,
  *  MSRC 07 l.82 — n'a pas de nœud, donc rien à nommer). Dé FORCÉ sur le `min` de la rangée → c'est bien SA
  *  ligne qui sort. */
@@ -142,7 +145,7 @@ function enjeuxDesCoupsAEquipage(jeu: ShipCritSet): { entryId: string; stake: St
   for (const [loc, rows] of Object.entries(jeu.tables)) {
     for (const e of rows ?? []) {
       if (!e.crewHit?.test) continue;
-      const resolu = rollShipCritical(loc as ShipCritKey, makeRNG(1), e.min, jeu, catalogueNaval);
+      const resolu = lireCritiqueDeNavire(loc as ShipCritKey, e.min, jeu, catalogueNaval);
       out.push({ entryId: e.id, stake: resolu.crewHit?.test?.test.stake });
     }
   }
@@ -238,7 +241,7 @@ describe('#1262 V2 L6d — TOUT `FlowTest` de la donnée dit ce qui se joue', ()
       // L'enjeu se mesure sur chaque nœud : la porte (`gate`, Groupes) se juge à `resoudreFlowTest`.
       const { gate: _gate, onlyGroups: _seuls, exceptGroups: _sauf, ...ouvert } = n.ft;
       const ft = withDerivedStake(ouvert, { kind, id: n.entryId });
-      const step = simpleTriggeredTestStep(hero(), ft, combatConditionCtx(hero(), {}), BRANCHES, EMPTY_FLOW);
+      const step = simpleTriggeredTestStep(hero(), ft, combatConditionCtx(hero(), kind === 'sort' ? { drDOption: 0 } : {}), BRANCHES, EMPTY_FLOW, () => false);
       if (!step?.stake) { muets.push(`${n.fichier}:${n.entryId} — étape sans enjeu`); continue; }
       const resolu = resolveStake(step.stake);
       const label = findById(CATEGORY_BY_SOURCE_KIND[kind], n.entryId)?.label;

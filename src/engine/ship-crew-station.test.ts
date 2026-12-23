@@ -14,15 +14,20 @@
  *  3. `superstructure-fluvial` (MSRC 07 l.94 « Si le bateau dispose d'une cale ») : sur une coque sans
  *     le Trait naval `cale`, la station est FERMÉE et personne n'est touché ; sur la barge qui le
  *     porte, seuls les occupants de la cale le sont ;
- *  4. le REPLI sans exposé (MDG 13 l.584 « le coup touche la Coque » ; MSRC 07 l.70) : aucun
- *     abandon silencieux — le coup retombe sur la Localisation AUTHORÉE par le jeu de tables.
+ *  4. le REPLI sans exposé (MDG 13 l.584 « le coup touche la Coque » ; MSRC 07 l.70) est AUTHORÉ par le jeu de
+ *     tables ; `noyau/naval-critical.test.ts` le joue.
  *
  * Le RNG est SEEDÉ (`makeRNG`) : ces contrats ne dépendent d'aucune horloge.
  */
 import { elanFixe } from './elan.testkit';
 import { idsDeTest } from './idsDeTest.testkit';
 import { describe, it, expect } from 'vitest';
-import { applyCrewHit, applyHullCritical, appliquerCritiqueDeNavire, rollShipCritical, stationOuverte } from './shipCritical';
+import {
+  applyCrewHit,
+  appliquerCritiqueDeNavire,
+  stationOuverte,
+  lireCritiqueDeNavire,
+} from './shipCritical';
 import { faitsDe } from './faits';
 import { critiquesDeNavireDe } from './journal.testkit';
 import { makeRNG } from './dice';
@@ -45,10 +50,10 @@ const marin = (id: string, over: Partial<Combatant> = {}): Combatant =>
 const coque = (vehicleId: string): Combatant => combattantDeTest({ id: 'hull', creatureId: vehicleId });
 
 /** La rangée RÉELLE, tirée par le producteur avec un dé FORCÉ sur son `min` — jamais un littéral. */
-const rangee = (jeu: ShipCritSet, loc: ShipCritKey, min: number) => rollShipCritical(loc, makeRNG(1), min, jeu);
+const rangee = (jeu: ShipCritSet, loc: ShipCritKey, min: number) => lireCritiqueDeNavire(loc, min, jeu);
 
 const victimes = (hull: Combatant, crew: Combatant[], loc: ShipCritKey, min: number, jeu: ShipCritSet) =>
-  applyCrewHit(hull, crew, rangee(jeu, loc, min).crewHit!, makeRNG(1), idsDeTest, null);
+  applyCrewHit(hull, crew, rangee(jeu, loc, min).crewHit!, undefined, makeRNG(1), idsDeTest, null);
 
 describe('coup à l’équipage — la STATION est ÉPINGLÉE, jamais déduite (#1657 B3-2b-a)', () => {
   it('1. « Bancs fracassés » (MDG 13 l.756) vise qui se TROUVE aux avirons — pas qui SAIT ramer', () => {
@@ -71,7 +76,7 @@ describe('coup à l’équipage — la STATION est ÉPINGLÉE, jamais déduite (
 
     const avec = victimes(coque('barge-fluviale'), [timonier, ...voiliers], 'gouvernail', 1, RIVER_CRIT_SET);
     expect(avec.victims).toEqual(['timonier']);
-    expect(avec.hits.map((h) => h.crewId), 'MSRC 07 l.86 : aucun Test, la conséquence est CERTAINE').toEqual(['timonier']);
+    expect(faitsDe(avec.applique).map((f) => f.cible), 'MSRC 07 l.86 : aucun Test, la conséquence est CERTAINE').toEqual(['timonier']);
     expect(timonier.wounds.current, '+5 Dégâts − BE 3').toBe(20 - 2);
 
     const sans = victimes(coque('barge-fluviale'), voiliers, 'gouvernail', 1, RIVER_CRIT_SET);
@@ -102,15 +107,9 @@ describe('coup à l’équipage — la STATION est ÉPINGLÉE, jamais déduite (
     expect(() => stationOuverte('barge-fluviale', [], 'gaillard-d-arriere')).toThrow(/station inconnue/);
   });
 
-  it('4. aucun marin exposé : le coup RETOMBE sur la Localisation authorée, il n’est plus abandonné', () => {
+  it('4. aucun marin exposé : chaque jeu authore la Localisation où le coup retombe', () => {
     expect(SHIP_CRIT_SET.replisSansExpose.cible, 'MDG 13 l.584 : « le coup touche la Coque »').toBe('coque');
     expect(RIVER_CRIT_SET.replisSansExpose.cible, 'MSRC 07 l.70 arbitré en donnée (règle 7)').toBe('coque');
-
-    // Localisation « Équipage » forcée (d100 = 1 sur la table `navire`), équipage VIDE.
-    const hull = coque('cogue');
-    const out = applyHullCritical(hull, [], 'voile', makeRNG(7), idsDeTest, null, 1, 1);
-    expect(out.location, 'le coup se perdait en silence (`shipCrit.crewNoneExposed` + abandon)').toBe('coque');
-    expect(out.lines[0], 'le Critique résolu sur la coque dit son repli').toMatchObject({ sorte: 'critiqueDeNavire', critique: { localisation: 'coque', repliSansExpose: true } });
   });
 
   it('5. coque SANS `creatureId` : aucune station n’est ouverte, et elle est NOMMÉE (jamais un silence)', () => {
@@ -127,7 +126,7 @@ describe('coup à l’équipage — la STATION est ÉPINGLÉE, jamais déduite (
     const enHaut = marin('vigie', { station: 'nid-de-pie' });
     const surLePont = marin('matelot', { station: 'pont' });
     const hit = { crewTarget: { stations: ['nid-de-pie', 'pont'] }, ops: [] } as unknown as Parameters<typeof applyCrewHit>[2];
-    const out = applyCrewHit(coque('barque-fluviale'), [enHaut, surLePont], hit, makeRNG(1), idsDeTest, null);
+    const out = applyCrewHit(coque('barque-fluviale'), [enHaut, surLePont], hit, undefined, makeRNG(1), idsDeTest, null);
     expect(out.victims, 'le pont touche, le nid-de-pie absent n’emporte pas le reste').toEqual(['matelot']);
     expect(out.stationsFermees).toEqual(['nid-de-pie']);
   });
@@ -137,7 +136,7 @@ describe('coup à l’équipage — la STATION est ÉPINGLÉE, jamais déduite (
     const pontier = marin('pontier', { station: 'pont' });
     const tire = rangee(RIVER_CRIT_SET, 'avirons', 1);
     const out = appliquerCritiqueDeNavire(coque('barge-fluviale'), [...rameurs, pontier], tire, makeRNG(1), idsDeTest, null, { set: RIVER_CRIT_SET });
-    expect(out.crewHit?.hits.map((h) => h.crewId), 'prémisse : les deux rameurs encaissent').toEqual(['r1', 'r2']);
+    expect(out.crewHit?.victims, 'prémisse : les deux rameurs encaissent').toEqual(['r1', 'r2']);
     expect(faitsDe(out.lines).filter((f) => f.genre === 'blessures').map((f) => [f.cible, f.valeur]), '+5 Dégâts − BE 3, un fait par rameur')
       .toEqual([['r1', -2], ['r2', -2]]);
   });

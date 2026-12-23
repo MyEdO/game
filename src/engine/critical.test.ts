@@ -4,10 +4,10 @@ import { makeRNG } from './dice';
 import type { RNG } from './dice';
 import {
   resolveCritique, jeuDeCritique, critiqueTriviale, aaCriticalOffset, aaDeathByCriticalCount,
-  critLocationRoll, critWoundLocation, prendreAmputationsDifferees,
+  prendreAmputationsDifferees,
   critEntryCodexCategory, findCritEntrySuffered, critTableRows,
 } from './critical';
-import { removeSurgicalTrauma, permanentAmputations, avecSequelles } from './trauma';
+import { removeSurgicalTrauma, surgeryTraumas, permanentAmputations, avecSequelles } from './trauma';
 import { exposition as expositionDesCritiques } from '../data/schemas/defs/criticals';
 import { suiteDesEntrees } from '../data/schemas/grammaire/cle-d-espace';
 import { applyOps, type GameOp } from './ops';
@@ -278,7 +278,7 @@ describe('Livre de base (LDB 18 « Traumatisme ») — lignes nommées', () => {
     const c = cible();
     c.traumas = avecSequelles(c.traumas, r.traumas);
     const sortie = applyOps(c, [{ op: 'amputer', sequels: ['main-bras-ampute'], loc: 'brasD' }], { auteurId: null, idNeuf: idsDeTest, rng: desDuTest });
-    expect(faitsDe(sortie).map((f) => f.genre === 'sequelle' && f.fiches.map((x) => x.fiche))).toEqual([['amputation-plaie', 'main-bras-ampute']]);
+    expect(faitsDe(sortie).map((f) => f.genre === 'sequelle' && f.fiches.map((x) => 'fiche' in x && x.fiche))).toEqual([['amputation-plaie', 'main-bras-ampute']]);
   });
 
   it('« Bouche explosée » : le 1d10 de la LIGNE (`unites`) pilote le comptage de bout en bout', () => {
@@ -305,7 +305,7 @@ describe('Livre de base (LDB 18 « Traumatisme ») — lignes nommées', () => {
     const c = cible(30);
     applyOps(c, opsDe(perte), { auteurId: null, idNeuf: idsDeTest, rng: desDuTest });
     c.criticalWounds = 1;
-    removeSurgicalTrauma(c); // opère la plaie chirurgicale
+    removeSurgicalTrauma(c, surgeryTraumas(c)[0].uid); // opère la plaie chirurgicale
     expect(c.traumas!.some((t) => t.needsSurgery)).toBe(false); // plaie réparée
     expect(c.traumas!.some((t) => t.ops?.some((o) => o.op === 'moveScale'))).toBe(true); // mobilité réduite à VIE
   });
@@ -702,35 +702,11 @@ describe('findCritEntrySuffered — UNE boucle sur les documents (id subi → en
   });
 });
 
-describe('critLocationRoll — localisation d’un Coup Critique (1d100 direct, p.159)', () => {
-  it('retourne une HitLocation valide', () => {
-    expect(LOCS).toContain(critLocationRoll(makeRNG(3)));
-  });
-  it('respecte la forme du corps (Localisations Alternatives p.312)', () => {
-    // serpent : seulement Tête / Corps ; araignée : seulement Tête / Pattes(jambeD) / Abdomen(corps)
-    for (let s = 1; s <= 40; s++) {
-      expect(['tete', 'corps']).toContain(critLocationRoll(makeRNG(s), 'serpent'));
-      expect(['tete', 'jambeD', 'corps']).toContain(critLocationRoll(makeRNG(s), 'araignee'));
-    }
-  });
-});
-
-describe('critWoundLocation — règle UNIQUE de localisation du Coup Critique (LDB 18 l.53)', () => {
-  it('sans override → 1d100 frais (= critLocationRoll au même seed)', () => {
-    expect(critWoundLocation(makeRNG(3), 'humanoide')).toBe(critLocationRoll(makeRNG(3), 'humanoide'));
-  });
-  it('avec override (loc choisie / Critique pré-montré) → l’override, jamais le tirage', () => {
-    expect(critWoundLocation(makeRNG(3), 'humanoide', 'tete')).toBe('tete');
-    // forme du corps ignorée quand l'override est fourni (c'est une loc déjà résolue en amont).
-    expect(critWoundLocation(makeRNG(7), 'serpent', 'jambeD')).toBe('jambeD');
-  });
-});
-
 describe('CriticalResolved.naturel : le dé du tableau, avant le modificateur de sévérité (LDB 10 l.773 ; #1595 c.6227274650 Q3)', () => {
   it('le naturel se tire au dé que porte le tableau de la localisation (LDB 18 l.53 ; AA 07 l.32 ; #1667)', () => {
     setEnTete('aaCriticalsCorps', [{ ancetre: '[criticals-aa-corps]', champ: 'die', valeur: { n: 1, sides: 10 } }]);
     try {
-      const naturels = Array.from({ length: 50 }, (_, s) => resolveCritique('aa', cible(), 'corps', makeRNG(s + 1)).naturel);
+      const naturels = Array.from({ length: 50 }, (_, s) => resolveCritique('aa', cible(), 'corps', makeRNG(s + 1)).naturel!);
       expect(Math.max(...naturels)).toBeLessThanOrEqual(10);
       expect(Math.min(...naturels)).toBeGreaterThanOrEqual(1);
     } finally {

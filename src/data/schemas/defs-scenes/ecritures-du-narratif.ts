@@ -29,7 +29,7 @@ const entreesDuNarratif = (narratif: NarratifBlock): readonly { id?: string }[] 
   REGISTRES_NARRATIFS.flatMap((r) => narratif[r.cle] as readonly { id?: string }[]);
 
 /** Les registres où l'auteur crée une entrée, et le préfixe de leur id frais. */
-const PREFIXE_D_ID = { affaires: 'affaire', indices: 'indice', presetsPnj: 'pnj', documents: 'document', etats: 'etat', objets: 'objet', ambitions: 'ambition' } as const satisfies Partial<Record<CleDeRegistreNarratif, string>>;
+const PREFIXE_D_ID = { affaires: 'affaire', indices: 'indice', presetsPnj: 'pnj', documents: 'document', etats: 'etat', objets: 'objet', ambitions: 'ambition', clotures: 'fin' } as const satisfies Partial<Record<CleDeRegistreNarratif, string>>;
 export type RegistreCreable = keyof typeof PREFIXE_D_ID;
 
 /** Les stades d'un indice ; les étapes d'une Ambition ; d'un état, ses valeurs déclarées, son identité et ses repères. */

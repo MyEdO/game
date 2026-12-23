@@ -11,7 +11,20 @@
       "note": "MSRC 07 l.94"
     },
     "maison": "MSRC 07 l.94 gate le Critique de Superstructure sur « si le bateau dispose d'une cale » sans imprimer de Trait naval ; la cale rejoint le catalogue des Traits navals (hôte UNIQUE de `ship.traits`) plutôt qu'un champ `ship.cale` jumeau. ASSIGNATION : la barge fluviale seule — MSRC 07 l.5 en fait « une barge commerciale » et MSRC 10 l.90 dit du navire marchand qu'il est « doté d'une cale pour le stockage des marchandises » ; MSRC 07 l.70 EXCLUT la barque (« un bateau ouvert (comme une barque) »), et le livre ne tranche pour aucune autre coque. #1657",
-    "desc": "Si le bateau dispose d'une cale, et que cette dernière est touchée, tous les Personnages qui s'y trouvent doivent faire un Test d'**Initiative** ou subir +5 Dégâts à cause des éclats d'échardes. À part ça, le bateau n'est pas affecté."
+    "descRef": {
+      "book": "mort-sur-le-reik-compagnon",
+      "ch": "07",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "superstructure",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "94e4c97e3f28736d"
+        }
+      ]
+    }
   },
   {
     "id": "peu-maniable",
@@ -40,7 +53,20 @@
       "book": "mer-des-griffes",
       "page": 97
     },
-    "desc": "Les bateaux utilitaires conçus pour travailler près du rivage ou sur une mer calme sont assemblés à la va-vite par des constructeurs navals amateurs ou commandés par des propriétaires qui veulent rogner sur le coût. Ce vaisseau mal conçu peut prendre jusqu'à 3 niveaux du Trait Peu maniable pour représenter ses défauts de fabrication. Chaque niveau impose une pénalité de –1 DR sur tous les Tests de **Ramer** et de **Voile**."
+    "descRef": {
+      "book": "mer-des-griffes",
+      "ch": "12",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "peu-maniable-indice",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "2457c37a091c4d53"
+        }
+      ]
+    }
   },
   {
     "id": "renforce",
@@ -53,7 +79,20 @@
       "book": "mer-des-griffes",
       "page": 97
     },
-    "desc": "Ce bateau est bâti pour le combat, avec des renforts et des plaques de bois et de métal ajoutés à des endroits stratégiques. Chaque niveau dans ce Trait ajoute 10 à l'Endurance d'un vaisseau. Un même navire peut posséder jusqu'à 3 niveaux de Renforcé."
+    "descRef": {
+      "book": "mer-des-griffes",
+      "ch": "12",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "renforce-indice",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "cfb623cb2b6c5376"
+        }
+      ]
+    }
   },
   {
     "id": "robuste",
@@ -74,7 +113,20 @@
       "book": "mer-des-griffes",
       "page": 97
     },
-    "desc": "Généralement, les navires robustes ne payent pas de mine, mais sont bien fabriqués. Ce sont des modèles fiables, qui ont fait leurs preuves en haute mer lors des pires tempêtes qui soient. Tout ce qui aurait pu se détacher de ce bateau l'aurait déjà fait à ce stade. Un navire Robuste reçoit +2 DR sur ses Tests d'équipage d'Affaler les voiles (voir page 123)."
+    "descRef": {
+      "book": "mer-des-griffes",
+      "ch": "12",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "robuste",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "ad5a4fe069fe20df"
+        }
+      ]
+    }
   },
   {
     "id": "solide",
@@ -87,7 +139,20 @@
       "book": "mer-des-griffes",
       "page": 97
     },
-    "desc": "Les bateaux Solides sont construits pour endurer les rigueurs de la guerre. Un même navire peut posséder jusqu'à trois niveaux de Solide et chaque niveau augmente les Blessures du vaisseau de 30 %."
+    "descRef": {
+      "book": "mer-des-griffes",
+      "ch": "12",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "solide-indice",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "fe1b3cb8bd62ead1"
+        }
+      ]
+    }
   },
   {
     "id": "ancre",
@@ -125,7 +190,20 @@
       "book": "mer-des-griffes",
       "page": 97
     },
-    "desc": "Un bateau sans Ancre n'a aucun moyen de se fixer à un endroit donné quand il est en mer. Un navire qui jette son Ancre à un emplacement approprié (beaucoup de parties de l'océan sont trop profondes) n'est affecté ni par les vents ni par les courants tant que l'Ancre est abaissée.\n\nLever une Ancre n'est pas un processus aisé. Si elle doit être levée rapidement, l'équipage doit transpirer au cabestan ; il faut réussir un Test étendu de **Force** pour la remonter. La difficulté du Test dépend de la Taille du vaisseau (il est **Complexe (–10)** pour les bateaux Petits ou Moyens et **Difficile (–20)** pour les bateaux plus grands) et le nombre total de DR nécessaires dépend de la profondeur de l'Ancre (mais tourne en général autour de 15 DR)."
+    "descRef": {
+      "book": "mer-des-griffes",
+      "ch": "12",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "ancre",
+          "secOcc": 1,
+          "b0": 2,
+          "b1": 3,
+          "sum": "5aaf4c963e0fa06d"
+        }
+      ]
+    }
   },
   {
     "id": "belier",
@@ -191,7 +269,20 @@
       "book": "mer-des-griffes",
       "page": 97
     },
-    "desc": "Un Bélier en métal peut être fixé à l'avant d'un bateau. Le Bélier fournit 5 PA au navire qui peuvent le protéger contre tout Dégât résultant d'une collision ou d'une attaque venant de l'avant du vaisseau. Le bateau ajoute également 5 à son Bonus d'Endurance pour calculer son Indice de Collision (voir page 111) si le navire au Bélier cause la collision et frappe l'autre avec sa proue."
+    "descRef": {
+      "book": "mer-des-griffes",
+      "ch": "12",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "belier",
+          "secOcc": 1,
+          "b0": 2,
+          "b1": 2,
+          "sum": "4bd797ffbff9e462"
+        }
+      ]
+    }
   },
   {
     "id": "blindage-bronze",
@@ -250,7 +341,20 @@
       "book": "mer-des-griffes",
       "page": 97
     },
-    "desc": "Le Blindage ne peut être installé que sur des chantiers navals spécialisés et nécessite les compétences de forgerons et de constructeurs de navires experts en la matière. Ajouter le blindage prend deux semaines pour les navires Petits à Moyens et un mois pour les navires plus grands que Moyens.\n\nLe blindage d'un vaisseau fonctionne à peu près comme l'armure d'un personnage. Les Dégâts des coups qui touchent la Coque sont réduits d'un nombre de points égal aux PA, puis d'un nombre de points égal au BE. Contrairement à une armure personnelle, le Blindage d'un navire ne peut pas être sacrifié pour éviter les Blessures Critiques.\n\n**Bronze :** la Coque bénéficie d'1 PA."
+    "descRef": {
+      "book": "mer-des-griffes",
+      "ch": "12",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "blindage",
+          "secOcc": 1,
+          "b0": 2,
+          "b1": 4,
+          "sum": "524da667dfa9f5dc"
+        }
+      ]
+    }
   },
   {
     "id": "blindage-fer",
@@ -341,7 +445,20 @@
       "book": "mer-des-griffes",
       "page": 97
     },
-    "desc": "Occupant un espace équivalent à deux cabines normales, une Cabine de luxe permet à celui qui l'occupe de voyager dans le confort et l'élégance. Si le MJ l'autorise, le propriétaire d'une Cabine de luxe gagne un bonus de +10 sur tous les Tests de Sociabilité qu'il effectue s'ils ont lieu à l'intérieur de la cabine."
+    "descRef": {
+      "book": "mer-des-griffes",
+      "ch": "12",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "cabine-de-luxe",
+          "secOcc": 1,
+          "b0": 2,
+          "b1": 2,
+          "sum": "3e7daf05eebd7854"
+        }
+      ]
+    }
   },
   {
     "id": "clinfoc",
@@ -419,7 +536,20 @@
       "book": "mer-des-griffes",
       "page": 97
     },
-    "desc": "Un Clinfoc est une misaine supplémentaire. Le bateau doit nécessairement comporter un beaupré pour pouvoir l'ajouter. Les grands bateaux ont des arrangements plus complexes de plusieurs voiles remplissant la même fonction. Ajouter un beaupré augmente la longueur d'un vaisseau de 10 %.\n\nUn bateau propulsé par ses Voiles doté d'un Clinfoc utilise le tableau d'Effet du vent ci-après au lieu de celui fourni en page 107."
+    "descRef": {
+      "book": "mer-des-griffes",
+      "ch": "12",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "clinfoc",
+          "secOcc": 1,
+          "b0": 2,
+          "b1": 3,
+          "sum": "6722a0ac8a9ab87b"
+        }
+      ]
+    }
   },
   {
     "id": "embarcation-de-bord",
@@ -435,7 +565,20 @@
       "book": "mer-des-griffes",
       "page": 97
     },
-    "desc": "Si un navire est doté d'une Contenance suffisante, il peut embarquer un autre bateau. Cette embarcation peut servir à transporter une cargaison ou des passagers entre le navire principal et le port, peut faire office de canot de sauvetage en cas d'urgence ou peut même être utilisée pour remorquer le bateau le plus grand (à M1 et Man –4 DR). Le modèle de l'Embarcation de bord va de Taille Minuscule à Très Petite."
+    "descRef": {
+      "book": "mer-des-griffes",
+      "ch": "12",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "embarcation-de-bord",
+          "secOcc": 1,
+          "b0": 2,
+          "b1": 2,
+          "sum": "a68d3ce174eb639c"
+        }
+      ]
+    }
   },
   {
     "id": "figure-de-proue",
@@ -465,7 +608,20 @@
       "book": "mer-des-griffes",
       "page": 97
     },
-    "desc": "Les Figures de proue sont des sculptures de bois peintes de couleurs vives et fixées à l'avant d'un vaisseau. Elles sont censées porter bonheur et aider à personnaliser le bateau, ainsi que contribuer à montrer que celui à qui le vaisseau appartient est quelqu'un d'avisé et de généreux. La plupart des Figures de proue représentent des aspects de Manann, une sirène ou une personnification idéalisée du blason ou de la nationalité du propriétaire.\n\nSi la Figure de proue est de particulièrement bonne facture, elle devient une source de fierté pour l'équipage. Une Figure de proue possédant deux Atouts *Raffiné* minimum ajoute 1 au Moral total (voir page 124)."
+    "descRef": {
+      "book": "mer-des-griffes",
+      "ch": "12",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "figure-de-proue",
+          "secOcc": 1,
+          "b0": 2,
+          "b1": 3,
+          "sum": "6215d5075f33bef2"
+        }
+      ]
+    }
   },
   {
     "id": "lissage",
@@ -514,7 +670,20 @@
       "book": "mer-des-griffes",
       "page": 97
     },
-    "desc": "La coque du bateau est polie pour lisser toute irrégularité risquant de causer une résistance inutile et donc de ralentir. Le Lissage initial d'une coque prend une semaine sur un chantier naval pour les bateaux Minuscules à Moyens et deux semaines pour les bateaux plus grands que Moyens. Une coque polie fournit M +1 au bateau.\n\nLe coût pour réparer une coque polie est supérieur à la normale de 50 % (voir page 116). Des réparations moins onéreuses font perdre les bénéfices du Lissage."
+    "descRef": {
+      "book": "mer-des-griffes",
+      "ch": "12",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "lissage",
+          "secOcc": 1,
+          "b0": 2,
+          "b1": 3,
+          "sum": "3328725e4c59ae1f"
+        }
+      ]
+    }
   },
   {
     "id": "nid-de-pie",
@@ -562,7 +731,20 @@
       "book": "mer-des-griffes",
       "page": 99
     },
-    "desc": "Un Nid-de-pie est une plateforme en bois placée au sommet du mât le plus haut. Un Personnage qui se trouve dans le Nid-de-pie peut effectuer tous les Tests de Perception demandés pour repérer des phénomènes visibles en mer, comme des périls ou la lumière d'un phare. Le Nid-de-pie fournit des avantages sur les Tests de Perception, qui dépendent de la Taille du navire : +1 DR (Taille Petite à Moyenne) ou +2 DR (Taille Grande à Monstrueuse)."
+    "descRef": {
+      "book": "mer-des-griffes",
+      "ch": "12",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "nid-de-pie",
+          "secOcc": 1,
+          "b0": 2,
+          "b1": 2,
+          "sum": "1c6430112a8f4936"
+        }
+      ]
+    }
   },
   {
     "id": "propulsion-a-vapeur",
@@ -600,7 +782,20 @@
       "book": "mer-des-griffes",
       "page": 97
     },
-    "desc": "Un bateau propulsé par un moteur à vapeur est doté d'un M de 4 tant qu'il reste du carburant dans le moteur, quelle que soit la direction du vent. Le moteur doit être entretenu par un ingénieur qualifié, et les Tests de **Navigation** sont remplacés par des Tests de **Métier (Ingénieur)**.\n\nMais les moteurs à vapeur peuvent être capricieux, et malgré leur taille et leur volume, leurs mécanismes se dérèglent facilement. Chaque fois que quelqu'un obtient un double sur un Test de **Métier (Ingénieur)** raté, que le résultat est un Échec Stupéfiant ou que le bateau subit un Coup Critique à la Coque, lancez les dés dans le tableau *Panne de Vapeur.*"
+    "descRef": {
+      "book": "mer-des-griffes",
+      "ch": "12",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "propulsion-a-vapeur",
+          "secOcc": 1,
+          "b0": 2,
+          "b1": 3,
+          "sum": "24c69f31991f6134"
+        }
+      ]
+    }
   },
   {
     "id": "ralentisseurs-lateraux",
@@ -678,7 +873,20 @@
       "book": "mer-des-griffes",
       "page": 97
     },
-    "desc": "Ce mécanisme est composé de deux larges ailettes de bois qui peuvent être dépliées sur les côtés du bateau. Quand vous avancez, ouvrir les freins augmente la résistance et réduit le Mouvement de 1 ou 2 points, selon s'ils sont ouverts à moitié ou totalement. S'ils sont ouverts dans un Détroit ou dans un Tourbillon, ils augmentent le M effectif du courant du même nombre de points."
+    "descRef": {
+      "book": "mer-des-griffes",
+      "ch": "12",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "figure-de-proue",
+          "secOcc": 1,
+          "b0": 4,
+          "b1": 4,
+          "sum": "320a9968569351d3"
+        }
+      ]
+    }
   },
   {
     "id": "sabord",
@@ -716,7 +924,20 @@
       "book": "mer-des-griffes",
       "page": 97
     },
-    "desc": "Les Sabords sont des trappes refermables permettant à une arme à projectiles de tirer tout en restant derrière un couvert. Les grands Sabords peuvent laisser passer les canons ou les balistes tandis que les petits Sabords sont conçus pour les arquebuses, les arcs et les arbalètes.\n\nSi un navire ne dispose pas de Sabords, les tirs doivent nécessairement être effectués depuis le pont. Le pont ne fournit aucun couvert, alors qu'un Sabord donne une couverture totale. Ouvrir ou fermer un Sabord est considéré comme une seule action. Les Sabords ouverts peuvent représenter un danger si le navire commence à couler (voir page 117)."
+    "descRef": {
+      "book": "mer-des-griffes",
+      "ch": "12",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "sabord",
+          "secOcc": 1,
+          "b0": 2,
+          "b1": 3,
+          "sum": "837ab2c0da9223f1"
+        }
+      ]
+    }
   },
   {
     "id": "bouteur",
@@ -805,7 +1026,20 @@
       "book": "mort-sur-le-reik-compagnon",
       "page": 65
     },
-    "desc": "Pour une maniabilité maximale, un gouvernail auxiliaire appelé bouteur peut être ajouté à la proue du bateau. Cet ajout réduit la vitesse de Mouvement du bateau de –1, mais avec deux barreurs bien entraînés assignés à chaque gouvernail, tous les Tests de **Navigation** réalisés pour diriger le bateau reçoivent un bonus de +20."
+    "descRef": {
+      "book": "mort-sur-le-reik-compagnon",
+      "ch": "12",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "bouteur",
+          "secOcc": 1,
+          "b0": 2,
+          "b1": 2,
+          "sum": "20cf821d8dcd8e3a"
+        }
+      ]
+    }
   },
   {
     "id": "proue-idole-de-stromfels",
@@ -915,7 +1149,20 @@
         "quote": "Murs blindés"
       }
     ],
-    "desc": "Les murs d'une cabine ou de toute autre superstructure sont blindés à l'aide de plaques de fer. Tout Personnage ou PNJ situé derrière un mur blindé bénéficie d'une couverture totale (**WFJDR**, p. 161) rendant les tirs de projectiles contre lui Très Difficile."
+    "descRef": {
+      "book": "mort-sur-le-reik-compagnon",
+      "ch": "12",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "murs-blindes",
+          "secOcc": 1,
+          "b0": 2,
+          "b1": 2,
+          "sum": "8fed8fbe3c73847d"
+        }
+      ]
+    }
   },
   {
     "id": "coque-de-course",
@@ -957,7 +1204,28 @@
       "book": "mort-sur-le-reik-compagnon",
       "page": 65
     },
-    "desc": "Comme tout le monde le sait, les nobles les plus riches sont de fervents passionnés de concours et de paris. Dans le but de surpasser leurs pairs, certains propriétaires de bateaux nantis ont dépensé sans compter dans la recherche et l'artisanat afin de concevoir une coque de bateau parfaitement taillée pour la vitesse. Une coque de course est lisse comme le verre et possède une forme ingénieusement pensée pour réduire la traînée au strict minimum, ce qui permet au bateau de se déplacer avec une rapidité équivalente à deux fois sa vitesse de Mouvement normale.\n\nCependant, un bateau doté d'une coque de course est difficile à manier, et nécessite de faire un Test de **Navigation Complexe (–10)** toutes les heures. Si le résultat est un Échec Minime (0 ou -1 DR) ou Normal (-2 ou -3 DR), la vitesse de Mouvement n'excède pas la vitesse normale du bateau ; si c'est un Échec Impressionnant (–4 ou -5 DR), la vitesse de Mouvement normale est réduite de moitié ; si c'est un Échec Stupéfiant (–6 DR), la coque est endommagée et le bateau ne peut plus aller plus vite que la moitié de sa vitesse de Mouvement normale jusqu'à ce qu'il soit réparé pour un prix égal à la moitié du coût de la coque (mentionné précédemment).\n\nLes réparations ordinaires effectuées sur une coque de course coûtent le double du prix mentionné p. 30, et nécessitent un savoir-faire avancé : tous les Tests nécessaires pour réparer le bateau sont un degré de difficulté au-dessus de la normale."
+    "descRef": {
+      "book": "mort-sur-le-reik-compagnon",
+      "ch": "12",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "coque-de-course",
+          "secOcc": 1,
+          "b0": 2,
+          "b1": 2,
+          "sum": "e29c93ce72212389"
+        },
+        {
+          "kind": "blocs",
+          "sec": "le-bateau-le-plus-rapide-du-reik",
+          "secOcc": 1,
+          "b0": 2,
+          "b1": 3,
+          "sum": "2d5b7b7c377a7dff"
+        }
+      ]
+    }
   },
   {
     "id": "safran",
@@ -1039,7 +1307,20 @@
       "book": "mort-sur-le-reik-compagnon",
       "page": 65
     },
-    "desc": "Un safran permet de mieux diriger un bateau, mais nécessite la présence d'un barreur athlétique pour le manier en raison de la résistance accrue de l'eau. Tous les Tests de **Navigation** réalisés pour diriger le bateau doivent s'accompagner d'un Test de **Force** ; si le Personnage réussit le Test de **Force**, les DR de celui-ci peuvent être additionnés à ceux du Test de **Navigation**. Il n'y a pas de pénalité si le résultat de ce Test de **Force** supplémentaire est un Échec normal. Cependant, un Échec Stupéfiant ou une Maladresse résultera en un violent mouvement du gouvernail qui enverra le malheureux barreur par-dessus bord !",
+    "descRef": {
+      "book": "mort-sur-le-reik-compagnon",
+      "ch": "12",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "safran",
+          "secOcc": 1,
+          "b0": 2,
+          "b1": 2,
+          "sum": "778f6e2c57ff84fb"
+        }
+      ]
+    },
     "maison": "DETTE de vocabulaire (#1024) : ce n'est PAS un `skillDRBonus`. Le verbatim ci-dessus impose un SECOND Test (« doivent s'accompagner d'un Test de **Force** »), dont les DR se REPORTENT sur le premier (« les DR de celui-ci peuvent être additionnés »), avec une conséquence propre à l'échec extrême (« un Échec Stupéfiant ou une Maladresse … enverra le malheureux barreur par-dessus bord »). Aucune op ne chaîne un jet secondaire au DR d'un autre : il faut un flux de jet (`docs/ajouter-un-flux-de-jet.md`) branché sur le Test de manœuvre."
   },
   {
@@ -1126,7 +1407,20 @@
       "book": "mort-sur-le-reik-compagnon",
       "page": 66
     },
-    "desc": "La coque est surélevée au-dessus du pont, environ à hauteur de taille pour un personnage humain. En plus d'empêcher les vagues hautes de noyer le pont du bateau, le plat-bord offre une couverture moyenne à un Personnage ou PNJ s'accroupissant sur le pont (**WFJDR**, p. 161) et les tirs de projectiles contre lui sont rendus Difficiles.",
+    "descRef": {
+      "book": "mort-sur-le-reik-compagnon",
+      "ch": "12",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "plat-bord",
+          "secOcc": 1,
+          "b0": 2,
+          "b1": 2,
+          "sum": "bb691ecb3f2679a4"
+        }
+      ]
+    },
     "maison": "Hauteur d’allège maison du pourtour : 1 m, la « hauteur de taille pour un personnage humain » de MSRC 12 l.111, enjambée à mi-vitesse (LDB 15 l.55)."
   },
   {
@@ -1209,7 +1503,20 @@
       "book": "mort-sur-le-reik-compagnon",
       "page": 66
     },
-    "desc": "Un bateau peut être débarrassé de toutes ses cabines et superstructures afin de le rendre plus léger ou de maximiser l'espace de chargement. Réaliser ce procédé sur un bateau standard coûte le prix indiqué ci-dessus ; construire un bateau dénué de cabines ou superstructures coûte 75 % du prix d'un bateau normal. Le poids du bateau est réduit comme indiqué ci-dessus, et l'espace de chargement est augmenté de 75 % par rapport à la capacité normale."
+    "descRef": {
+      "book": "mort-sur-le-reik-compagnon",
+      "ch": "12",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "allegement",
+          "secOcc": 1,
+          "b0": 2,
+          "b1": 2,
+          "sum": "810c64335efc4f14"
+        }
+      ]
+    }
   },
   {
     "id": "greement-de-course",
@@ -1292,7 +1599,20 @@
       "book": "mort-sur-le-reik-compagnon",
       "page": 66
     },
-    "desc": "En plus d'avoir développé la coque de course (voir ci-avant), les propriétaires de bateaux nantis de l'Empire, ou plutôt, les talentueux constructeurs de bateaux à leur service, ont inventé un système de voiles et de gréements pensé spécifiquement pour la vitesse, au détriment d'une certaine solidité. Un gréement de course accorde un bonus de vitesse de Mouvement de +10 % par rapport à la valeur indiquée dans le Tableau des vents (p. 28), mais seulement en cas de vent arrière ou de vent de côté. En cas de vent contraire, le malus à la vitesse de Mouvement est réduit de -5 %. Le gréement de course inclut un clinfoc (voir ci-avant), et les avantages des deux ne sont pas cumulables.\n\nCependant, cette rapidité a un prix. Ce gréement de course complexe nécessite un équipage expérimenté pour le manier, ce qui impose un malus de –10 à tous les Tests de **Navigation**, pour piloter le bateau. De plus, tous les coups infligés au gréement causent le double de Dégâts."
+    "descRef": {
+      "book": "mort-sur-le-reik-compagnon",
+      "ch": "12",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "greement-de-course",
+          "secOcc": 1,
+          "b0": 2,
+          "b1": 3,
+          "sum": "6eb4e245994a3856"
+        }
+      ]
+    }
   },
   {
     "id": "fourquines",
@@ -1324,6 +1644,19 @@
       "book": "mort-sur-le-reik-compagnon",
       "page": 68
     },
-    "desc": "Des baguettes terminées par une fourche, fixées au plat-bord d'un bateau afin de servir d'appui au canon d'un fusil long à Poudre noire, comme un tromblon, un fusil du Hochland, un pistolet à répétition ou une mitrailleuse. La visée est facilitée (+10 aux jets d'attaque), mais une action est nécessaire pour replacer l'arme sur la fourquine après avoir rechargé."
+    "descRef": {
+      "book": "mort-sur-le-reik-compagnon",
+      "ch": "12",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "fourquines",
+          "secOcc": 1,
+          "b0": 2,
+          "b1": 2,
+          "sum": "9a16ad664786189b"
+        }
+      ]
+    }
   }
 ]

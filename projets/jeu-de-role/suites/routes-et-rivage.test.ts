@@ -1,12 +1,12 @@
 /** MyEdO/game#7024, MyEdO/game#7300 sur les paquets livrés : dans chaque cadre décoré d'une carte, chaque bout d'une
- *  route de mer (`MapRoute.sea`) touche la mer, une route de mer se trace dans la mer et une route à pied reste à terre,
+ *  route de mer (`MapRoute.voie`) touche la mer, une route de mer se trace dans la mer et une route à pied reste à terre,
  *  hors du symbole de ses bouts. */
 import { describe, expect, it } from 'vitest';
 import { listerProjetsLivres } from '../../../scripts/guards/lib/projetsLivres.mjs';
 import { lireProjetLivre } from '../../../scripts/source/projetLivre.mjs';
 import { ouvrirLeBanc } from '../../../src/noyau/banc.testkit';
 import { ECRAN_DE_LA_CARTE_DU_MONDE, planDepuis } from '../../../src/noyau/carteEnVue';
-import { longueurHorsDeLaMer, merDuDecor, type MerDuDecor } from '../../../src/noyau/decorDeCarte';
+import { longueurHorsDe, merDuDecor, type MerDuDecor } from '../../../src/noyau/decorDeCarte';
 import { CADRE, RAYON_DU_LIEU, parseProject, type WorldMap } from '../../../src/noyau/worldMap';
 
 type Point = { x: number; y: number };
@@ -44,9 +44,9 @@ function routesTracees(carte: WorldMap) {
 }
 
 /** La longueur, au cadre, du tracé `trace` hors de `mer` hors du symbole de ses `bouts`, tronçon par tronçon
- *  (`longueurHorsDeLaMer`). */
+ *  (`longueurHorsDe`). */
 const horsDe = (trace: readonly Point[], mer: Pick<MerDuDecor, 'contours' | 'dans'>, bouts: readonly Point[]) =>
-  trace.slice(1).reduce((somme, b, i) => somme + longueurHorsDeLaMer(trace[i], b, mer, bouts), 0);
+  trace.slice(1).reduce((somme, b, i) => somme + longueurHorsDe(trace[i], b, mer, bouts), 0);
 
 const CARTES = listerProjetsLivres().flatMap((rel) => {
   const carte = parseProject(lireProjetLivre(rel)).worldMap;

@@ -678,6 +678,9 @@ const ATTENDU = {
     // `mkdtempSync` d'os.tmpdir(), retiré par `rmSync` ; l'arbre n'est jamais écrit.
     'scripts/web/construire-une-page.mjs',
     'scripts/web/construire-une-page.test.mjs',
+    // +1 le 2026-12-21 (#7142) : `construire-une-page.mjs` importe `listage.mjs`, dont l'écrivain `deposerLesModeles`
+    // n'est appelé que par le constructeur Godot ; l'arbre n'est jamais écrit.
+    'hotes/godot/listage.mjs',
   ],
   typecheck: [],
   lint: [],
@@ -838,6 +841,31 @@ const ATTENDU = {
     // que ses fonctions PURES (`reparerLivre`, `apparierBandes`, `infidelite`, `lireReleve`) sur un livre forgé
     // en mémoire, sans lancer le relevé : l'arbre n'est jamais écrit.
     'scripts/raw/reparer-schemas-de-progression.mjs',
+    // +1 le 2026-12-22 (#7482) : la réparation des profils à plat, ACQUISE par l'import de son banc — son unique
+    // `writeFileSync` vit dans `main()`, derrière `import.meta.main` ET `--apply` ; le banc n'appelle que `reparer`,
+    // PURE, sur des textes en mémoire, l'arbre n'est jamais écrit.
+    'scripts/raw/reparer-profils.mjs',
+    // +1 le 2026-12-23 (#7590) : la réparation des puces, ACQUISE par l'import de son banc — son unique `writeFileSync`
+    // vit dans `main()`, derrière `import.meta.main` ET `--apply` ; le banc n'appelle que ses fonctions PURES
+    // (`sansPuce`, `estAtteste`, `reparer`) sur des textes en mémoire, l'arbre n'est jamais écrit.
+    'scripts/raw/reparer-puces.mjs',
+    // +1 le 2026-12-22 (#7482) : les corrections à la main d'un livre, ACQUISES par l'import de leur banc — leur unique
+    // `writeFileSync` vit dans `main()`, derrière `import.meta.main` ET `--apply` ; le banc n'appelle que `corriger`,
+    // PURE, sur un livre en mémoire, l'arbre n'est jamais écrit.
+    'scripts/raw/corriger-livre.mjs',
+    // +1 le 2026-12-22 (#7482) : le banc de la sonde des titres pose un livre hors registre FORGÉ sous un `mkdtempSync`
+    // d'os.tmpdir(), retiré par `rmSync` en finally : l'arbre n'est jamais écrit.
+    'scripts/raw/sonde-titres.test.mjs',
+    // +2 le 2026-12-22 (#7482) : la proposition de liste de découpe, ACQUISE par l'import de son banc — son unique
+    // `writeFileSync` vit dans `main()`, derrière `import.meta.main` ET `--sortie`, et le banc n'appelle que ses
+    // fonctions PURES ; et le banc de `reextract-all.sh`, qui pose son livre et ses doublures sous un `mkdtempSync`
+    // d'os.tmpdir() retiré par `rmSync` : l'arbre n'est jamais écrit.
+    'scripts/raw/liste-des-signets.mjs',
+    'scripts/raw/reextract-all.test.mjs',
+    // +1 le 2026-12-22 (#7482) : le banc de la liste de découpe lance la CLI sur une description FORGÉE posée sous un
+    // `mkdtempSync` d'os.tmpdir() retiré par `rmSync` en finally ; sa `--sortie` sous le dépôt est refusée, c'est
+    // l'objet du test : l'arbre n'est jamais écrit.
+    'scripts/raw/liste-des-signets.test.mjs',
     // +2 le 2026-12-02 (#5526) : la réparation typographique, ACQUISE par l'import de son banc — ses
     // `writeFileSync` vivent dans `main()`, derrière `import.meta.main` (`--apply` pour le Source, `--sortie` pour
     // le rapport), et `lireEcarts` n'écrit que sous un `mkdtempSync` d'os.tmpdir() retiré par `rmSync` ; le banc
@@ -961,22 +989,22 @@ const ATTENDU = {
   // +1 le 2026-12-16 (#7000) : `protectionWorktree.mjs` est acquis par le greffon `proseSource` de `construire-une-page.mjs`
   // → `porteDuSource.mjs` → `_lib.mjs` → `gitPorte.mjs`, même chaîne qu'à `atelier-pnj:construire` : ses écrivains ne
   // sont appelés que depuis `retirerWorktree` ou sous un `mkdtempSync` d'os.tmpdir() ; l'arbre n'est écrit que sous `dist/`.
-  'roguelite:construire': ['scripts/guards/lib/protectionWorktree.mjs', 'scripts/web/construire-une-page.mjs'],
+  // +1 le 2026-12-21 (#7142), ici et pour chaque `<projet>:construire` qui suit : `construire-une-page.mjs` importe
+  // `listage` et `LISTAGE` de `listage.mjs`, dont le seul écrivain, `deposerLesModeles`, n'est appelé que par le
+  // constructeur Godot (hotes/godot/construire.mjs) ; l'arbre n'est écrit que sous `dist/`.
+  'roguelite:construire': ['scripts/guards/lib/protectionWorktree.mjs', 'hotes/godot/listage.mjs', 'scripts/web/construire-une-page.mjs'],
   'roguelite:recette': ['projets/roguelite/recette/lot.mjs'],
   // #7006, ECRIT_LU (`scripts/gates/toutes.mjs`) : `construire-une-page.mjs` (#5582) écrit la page de Lustrie et ses
   // feuilles sous `dist/lustrie/` (`ecritFerme`), que git ignore ; `lot.mjs` écrit les captures sous
   // `dist/lustrie-recette/`, que git ignore et qu'aucune gate ne lit.
-  'lustrie:construire': ['scripts/guards/lib/protectionWorktree.mjs', 'scripts/web/construire-une-page.mjs'],
+  'lustrie:construire': ['scripts/guards/lib/protectionWorktree.mjs', 'hotes/godot/listage.mjs', 'scripts/web/construire-une-page.mjs'],
   'lustrie:recette': ['projets/lustrie/recette/lot.mjs'],
-  // #7007, ECRIT_LU (`scripts/gates/toutes.mjs`) : le banc de la tranche (`projets/lustrie/mesure.ts`) n'atteint aucun
-  // module écrivain ; la sauvegarde qu'il mesure va dans un `Stockage` en mémoire.
-  'lustrie:mesure': [],
   // #5584, ECRIT_LU (`scripts/gates/toutes.mjs`) : `construire-une-page.mjs` (#5582) écrit la page d'observation et ses
   // feuilles sous `dist/chroniques/` (`ecritFerme`), que git ignore et qu'aucune gate ne lit.
-  'chroniques:construire': ['scripts/guards/lib/protectionWorktree.mjs', 'scripts/web/construire-une-page.mjs'],
+  'chroniques:construire': ['scripts/guards/lib/protectionWorktree.mjs', 'hotes/godot/listage.mjs', 'scripts/web/construire-une-page.mjs'],
   // #5205, ECRIT_LU (`scripts/gates/toutes.mjs`) : `construire-une-page.mjs` (#5582) écrit la page du projet malepierre et
   // ses feuilles sous `dist/malepierre/` (`ecritFerme`), que git ignore et que lit la seule `malepierre:recette`, sans écrivain.
-  'malepierre:construire': ['scripts/guards/lib/protectionWorktree.mjs', 'scripts/web/construire-une-page.mjs'],
+  'malepierre:construire': ['scripts/guards/lib/protectionWorktree.mjs', 'hotes/godot/listage.mjs', 'scripts/web/construire-une-page.mjs'],
   'malepierre:recette': [],
   // #5705, ECRIT_LU (`scripts/gates/toutes.mjs`) : `construire-une-page.mjs` (#5582) écrit la page de l'Atelier des PNJ et
   // ses feuilles sous `dist/atelier-pnj/` (`ecritFerme`), que git ignore et qu'aucune gate ne lit.
@@ -985,10 +1013,15 @@ const ATTENDU = {
   // `gitPorte.mjs`, dont les écrivains `retirerResiduelVide` et `relierFichierGit` ne sont appelés que depuis
   // `retirerWorktree`, et `etatDuDemiRetire` n'écrit que sous un `mkdtempSync` d'os.tmpdir(), effacé par `rmSync` en
   // finally. L'arbre n'est jamais écrit hors de `dist/atelier-pnj/`.
-  'atelier-pnj:construire': ['scripts/guards/lib/protectionWorktree.mjs', 'projets/atelier-pnj/construire.mjs', 'scripts/web/construire-une-page.mjs'],
+  'atelier-pnj:construire': ['scripts/guards/lib/protectionWorktree.mjs', 'hotes/godot/listage.mjs', 'projets/atelier-pnj/construire.mjs', 'scripts/web/construire-une-page.mjs'],
   // #5994, ECRIT_LU (`scripts/gates/toutes.mjs`) : `construire-une-page.mjs` (#5582) écrit la page du projet ubersreik et
-  // ses feuilles sous `dist/ubersreik/` (`ecritFerme`), que git ignore et qu'aucune gate ne lit.
-  'ubersreik:construire': ['scripts/guards/lib/protectionWorktree.mjs', 'scripts/web/construire-une-page.mjs'],
+  // ses feuilles sous `dist/ubersreik/` (`ecritFerme`), que git ignore et qu'aucune gate ne lit, et peut copier des
+  // textures épinglées sous `hotes/godot/projet/textures/` (`ecritFerme`).
+  'ubersreik:construire': ['scripts/guards/lib/protectionWorktree.mjs', 'hotes/godot/listage.mjs', 'scripts/web/construire-une-page.mjs'],
+  // #7142, ECRIT_LU (`scripts/gates/toutes.mjs`) : `construire-une-page.mjs` (#5582) écrit la page de l'Atelier des villes,
+  // ses villes, ses textures et ses modèles sous `dist/atelier-des-villes/` (`ecritFerme`), que git ignore et qu'aucune
+  // gate ne lit, et peut copier des textures épinglées sous `hotes/godot/projet/textures/` (`ecritFerme`).
+  'atelier-des-villes:construire': ['scripts/guards/lib/protectionWorktree.mjs', 'hotes/godot/listage.mjs', 'scripts/web/construire-une-page.mjs'],
   // #3145, ECRIT_LU (`scripts/gates/toutes.mjs`) : `environnement.mjs` écrit le venv et son témoin sous
   // `~/.cache/wfrp-personnage-3d/`, hors de l'arbre.
   'personnage-3d:tests': ['scripts/personnage-3d/environnement.mjs'],

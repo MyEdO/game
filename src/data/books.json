@@ -9,6 +9,11 @@
     "language": "VF",
     "coeur": "4e",
     "niveauDeSection": 3,
+    "titresCites": [
+      "WFRP",
+      "WRFP",
+      "Warhammer Fantasy Roleplay"
+    ],
     "folder": "Livre de Règle",
     "desc": "*Des aventures sombres et périlleuses dans le Vieux Monde !*\n\nVous ne pouvez pas lâcher l'affaire, hein ? Vous savez pourtant ce que vous allez découvrir. Vous les avez vus, les impitoyables, les arrogants, les damnés. Vous voudriez bien tourner les talons. La vie serait alors si belle. Vous êtes conscient que, tout en essayant de vous convaincre que vous ne convoitez que le butin, ou que vous ne savez pas résister à un bon combat, vous foncez. Personne n’est dupe. Alors préparez votre épée, nettoyez votre pistolet et prenez garde à ce chien, bien trop féroce pour sa petite taille.\n\nGrâce à **Warhammer Fantasy le jeu de rôle**, vous retrouvez enfin le Vieux Monde. Rassemblez votre groupe, créez vos (anti) héros et préparez-vous à vous frayer un chemin à travers la destruction, engendrée par l’ignoble corruption, les intrigants et les créatures terrifiantes.\n\nCe livre de base de la quatrième édition de **Warhammer Fantasy le jeu de rôle** renferme tout ce dont vous avez besoin pour vivre des aventures sombres et périlleuses dans le Vieux Monde."
   },
@@ -32,6 +37,9 @@
     "dir": "Source/WH - V4 - Aux Armes",
     "pdf": "WH - V4 - Aux Armes.pdf",
     "language": "VF",
+    "titresCites": [
+      "Up in Arms"
+    ],
     "folder": "Livre de Règle"
   },
   {
@@ -42,6 +50,9 @@
     "dir": "Source/Warhammer v4 - Les Vents de Magie",
     "pdf": "les Vents de Magie.pdf",
     "language": "VF",
+    "titresCites": [
+      "Winds of Magic"
+    ],
     "folder": "Livre de Règle"
   },
   {
@@ -63,6 +74,11 @@
     "dir": "Source/Warhammer v4 - Les archives de l'Empire volume 1",
     "pdf": "Warhammer v4 - Les archives de l'Empire volume 1.pdf",
     "language": "VF",
+    "titresCites": [
+      "Archives of the Empire 1",
+      "Archives of the Empire vol 1",
+      "Archives of the Empire Vol. I"
+    ],
     "folder": "Cadre de campagne",
     "desc": "ARCHIVES DE L'EMPIRE : VOLUME I\n\nUne exploration sombre et périlleuse de l’Empire\n\nBienvenue dans les Archives de l’Empire : Volume I. Une collection fascinante de rapports concernant tout le Vieux Monde. Le premier volume se concentre sur les autres races, nains, elfes et halflings, dont la présence enrichit (ou fait enrager) le monde de Warhammer Fantasy le Jeu de Rôle. Cet ouvrage couvre en détails de nouveaux lieux, carrières et PNJ, des ajouts parfaits à votre prochaine aventure.\n\n-   **Karak Azgaraz** : l’exploration d’une forteresse naine qui, même si elle a connue des jours meilleurs, s’élève encore fièrement dans les montagnes qui se dessinent au-delà d’Ubersreik, aux limites mêmes de l’Empire. Nains impériaux : même s’ils considèrent les karaks comme leurs véritables foyers, la plupart des nains n’ont jamais posé un pied sur ces terres ancestrales, et vivent au cœur même de l’Empire.\n    \n-   **Clans halflings** : des Bordéchardes aux Pavéderonces, des Rumsters aux Havrebas, apprenez-en plus sur les clans très étendus et les nombreuses familles des halflings de l’Empire.\n    \n-   **Guide du Mootland** : rejoignez les populations aux mœurs simples du Mootland et visitez leur grande province, ses fermes et ses villages, ses rivières et ses forêts. Bon, n’oubliez pas de bien vous badigeonner avec ça ou les Roncefouet vous choperont…\n    \n-   **La Laurelorn** : plongez dans la politique, la culture et les menaces qui hantent cette ancienne colonie d’elfes ayant jusqu’à maintenant survécu, nichée entre le Nordland et les Wastelands."
   },
@@ -74,6 +90,9 @@
     "dir": "Source/Warhammer v4 - Les archives de l'Empire volume 2",
     "pdf": "Warhammer v4 - Les archives de l'Empire volume 2.pdf",
     "language": "VF",
+    "titresCites": [
+      "Archives of the Empire Vol. II"
+    ],
     "folder": "Cadre de campagne",
     "desc": "ARCHIVES DE L'EMPIRE : VOLUME II\n\nUne exploration sombre et périlleuse de l’Empire\n\nBienvenue dans les Archives de l’Empire : Volume II. Une fascinante série de rapports concernant tout le Vieux Monde. Ce second volume se concentre sur ces montagnes de muscles et de graisse, les ogres, originaires des Montagnes des Larmes, mais qui se sont installés partout dans l’Empire et dans le monde. Le Volume II détaille de nouveaux lieux, carrières et PNJ à inclure dans votre prochaine aventure.\n\n-   **Ogres de l’Empire** : deux chapitres entiers sont dédiés aux ogres, à leur place dans l’Empire mais aussi à votre table de jeu. Cela inclut trois nouvelles Carrières, dont le terrifiant Boucher, qui exerce la magie de la Gueule à des desseins sanglants.\n    \n-   **Signes astraux et astrologie** : certains prétendent que leur destin est écrit dans les étoiles, alors que d’autres le trouvent dans le caniveau. Ce chapitre fournit une description des signes astrologiques qui parsèment les cieux du Vieux Monde, ainsi que les significations que les gens leur attribuent.\n    \n-   **Objets magiques** : bien qu’ils soient rares dans le Vieux Monde, ces objets sont puissants et convoités. Ce chapitre fournit des règles permettant de générer des armes, armures magiques et de plus étranges artefacts.\n    \n-   **Le Grand Hospice** : un abri loin des périls du monde, le Grand Hospice fournit un refuge à ceux qui en ont besoin, et peuvent se le permettre. Situé au nord d’Altdorf, l’Hospice est un lieu détaillé avec des cartes, des PNJ, des accroches de scénarios, etc.\n-   **Théâtre de la Guerre** : bien que le combat soit chose commune dans les parties de WFJDR, la guerre ouverte est rarement abordée. Ce chapitre propose des règles pour des batailles rangées dont l’issue peut être influencée par les Personnages."
   },
@@ -85,6 +104,9 @@
     "dir": "Source/Archives of the Empire - Volume III",
     "pdf": "Archives of the Empire - Volume III.pdf",
     "language": "VO",
+    "titresCites": [
+      "Archives of the Empire Vol. III"
+    ],
     "folder": "Cadre de campagne"
   },
   {
@@ -96,6 +118,10 @@
     "pdf": "Warhammer v4 - Middenheim la cite du Loup Blanc.pdf",
     "language": "VF",
     "niveauDeSection": 3,
+    "titresCites": [
+      "Middenheim",
+      "Middenheim: City of the White Wolf"
+    ],
     "folder": "Cadre de campagne",
     "desc": "*Réputée imprenable, perchée sur le puissant Fauschlag, aplani par le poing d'Ulric, Middenheim domine  tous ceux qui vivent sous son imposante présence. Taillée dans la roche brute par le talent hors pair des nains, elle s’élève, forteresse impressionnante sur laquelle Ulric, dieu de la Guerre, de l’Hiver et des Loups, règne sans partage. La Flamme éternelle sacrée brûle, pure et lumineuse, dans le cœur de la cité célèbre dans le Vieux Monde, déchirée par les sombres cultes, les marchands avides, et les comploteurs. Middenheim offre peu de place aux héros, et encore moins de temps pour les fainéants. Mais qu’en est-il pour des opportunistes malins, ayant les tripes et la volonté de se tailler une petite, mais meilleure part du gâteau ? Eh bien, ils peuvent tenter leur chance.*\n\n**Middenheim : la Cité du Loup Blanc** entraîne les joueurs loin de la familière Grande Province du Reikland, et les dépose au centre de l’influence et du pouvoir ulricain du Vieux Monde. Middenheim se trouve au cœur de l’expansion septentrionale de l’Empire, et constitue un décor parfait pour des aventures périlleuses et illimitées ! Chaque quartier de cette cité immense est soigneusement détaillé, avec ses établissements, ses accroches d’aventures, et une foule de PNJ. Une carte magnifiquement illustrée est fournie en version joueur ou MJ, offrant un merveilleux aperçu de la ville.\n\n**Middenheim : la Cité du Loup Blanc** propose aussi le meilleur de ce qui a déjà été écrit sur la cité d’Ulric, et y ajoute de nouvelles créatures, des PNJ inédits, des établissements et lieux originaux, ainsi que des règles additionnelles pour les groupes désireux de s’aventurer dans Middenheim et ses alentours. D’autres règles permettant de créer des personnages originaires de Middenheim, du Middenland ainsi que du Nordland sont incluses, accompagnant une nouvelle Carrière pour les vrais fidèles d’Ulric."
   },
@@ -109,6 +135,11 @@
     "language": "VF",
     "teneur": "mixte",
     "niveauDeSection": 3,
+    "titresCites": [
+      "Altdorf",
+      "Altdorf: Crown of the Empire",
+      "Altdorf: Crown of Empire"
+    ],
     "folder": "Cadre de campagne",
     "desc": "Altdorf est la capitale de l'Empire, lieu de naissance de Sigmar Heldenhammer, mais également la ville la plus peuplée du Vieux Monde, ornée de nombreux monuments majestueux et célèbres. Les édifices gigantesques du Palais impérial et la Grande Cathédrale de Sigmar sont plus vastes que des quartiers entiers de villes plus modestes. Les Collèges de Magie dominent les bancs de brouillard qui s’élèvent du Reik, et dispersent les émanations incandescentes des sortilèges. Mais Altdorf dissimule une autre facette. Dans les logements surpeuplés de l’Est et les quais animés au nord, la pression des gangs et la ferveur révolutionnaire se ressentent plus vivement que la parole des prêtres de Sigmar ou les lois de l’Empereur.\n\n**Altdorf : Couronne de l’Empire** est un guide de 224 pages. Se dressant à la confluence de deux des plus grands cours d’eau de l’Empire, la cité est un centre de pouvoir pour le gouvernement, la religion, la magie et l’armée. Chaque quartier de cette ville tentaculaire est soigneusement décrit, proposant une grande variété de lieux, d’accroches de scénarios et de PNJ. Une carte magnifiquement illustrée, offrant une version pour le Meneur de jeu et une autre pour les joueurs, mettant en valeur tous les détails. Que les personnages explorent la Rue aux Cent Tavernes, s’impliquent dans les intrigues du palais impérial, cherchent à renverser l’ordre établi aux côtés des factions révolutionnaires d’Altdorf ou désirent dominer la pègre de la ville en ralliant les gangs rivaux de débardeurs, vous avez absolument besoin de cet ouvrage."
   },
@@ -121,6 +152,9 @@
     "pdf": "WH - V4 - Le zoo imperial.pdf",
     "language": "VF",
     "niveauDeSection": 3,
+    "titresCites": [
+      "Imperial Zoo"
+    ],
     "folder": "Cadre de campagne",
     "desc": "*« Frau Vera Warnicke – C'est avec grand plaisir que je vous écris pour vous informer que j'ai enfin reçu des fonds pour les expéditions dont nous avons parlé récemment. En effet, je m’attends à ce que notre mécène étende ses largesses pour payer, pas un, mais trois voyages dans les régions sauvages de l’Empire et au-delà, à la recherche de la connaissance… »*\n\nLe Zoo Impérial est un bestiaire et le récit de voyage de trois expéditions audacieuses du Vieux Monde, des hauteurs de Karak Kadrin à la ville de Miragliano, dans le sud de la Tilée. Il comprend les caractéristiques de plus de 60 créatures, bêtes et monstres uniques du Vieux Monde, parfaits pour défier les aventuriers les plus doués. Vous y trouverez également six nouveaux personnages prétirés, chacun avec ses Compétences, ses Talents et son passé trouble, parfaits pour se lancer dans une campagne axée sur les terribles menaces qui planent sur le Vieux Monde.\n\n**Le Zoo Impérial comprend :**\n\n-   Un récit palpitant relatant les exploits d’un groupe d’aventuriers traversant le Vieux Monde à la recherche de connaissances et de gloires moins avenantes.\n    \n-   Des dizaines de créatures, dont des bêtes au nom unique qui menacent tous ceux qui croisent leur chemin, de l’insolite mais mortel preyton au dragon dévastateur Caledair, la Faux de Feu.\n    \n-   De nouveaux Traits de créature pour s’assurer que chaque groupe trouve un défi à relever dans ces pages.\n    \n-   Des règles de conservation et de vente des ingrédients alchimiques pris sur les créatures, en particulier celles qui ont été touchées par les Vents de la magie.\n    \n-   Un tableau de référence rapide des caractéristiques des créatures, pour que le jeu demeure fluide pendant les combats.\n    \n-   Six personnages prétirés, vous offrant tout ce dont vous avez besoin pour démarrer sur le champ vos aventures."
   },
@@ -133,6 +167,9 @@
     "pdf": "Warhammer v4 - Batiments du Reikland.pdf",
     "language": "VF",
     "teneur": "mixte",
+    "titresCites": [
+      "Buildings of the Reikland"
+    ],
     "folder": "Cadre de campagne"
   },
   {
@@ -155,6 +192,9 @@
     "pdf": "WH - V4 - La Mer de Griffe.pdf",
     "language": "VF",
     "niveauDeSection": 3,
+    "titresCites": [
+      "Sea of Claws"
+    ],
     "folder": "Cadre de campagne"
   },
   {
@@ -165,14 +205,20 @@
     "dir": "Source/Lustria",
     "pdf": "Lustria.pdf",
     "language": "VO",
+    "titresCites": [
+      "Lustria"
+    ],
     "folder": "Cadre de campagne"
   },
   {
     "id": "salzenmund",
     "type": "books",
     "label": "Salzenmund, City of Salt and Silver",
-    "abbr": "Salzemund",
+    "abbr": "Salzenmund",
+    "dir": "Source/Salzenmund - City Of Salt & Silver",
+    "pdf": "Salzenmund - City Of Salt & Silver.pdf",
     "language": "VO",
+    "teneur": "mixte",
     "folder": "Cadre de campagne"
   },
   {
@@ -180,7 +226,10 @@
     "type": "books",
     "label": "Reikland Miscellanea",
     "abbr": "RM",
+    "dir": "Source/Reikland Miscellanea",
+    "pdf": "Reikland Miscellanea.pdf",
     "language": "VO",
+    "teneur": "mixte",
     "folder": "Cadre de campagne"
   },
   {
@@ -191,6 +240,9 @@
     "dir": "Source/Tribes and Tribulations",
     "pdf": "Tribes and Tribulations.pdf",
     "language": "VO",
+    "titresCites": [
+      "Tribes and Tribulations"
+    ],
     "folder": "Cadre de campagne"
   },
   {
@@ -201,6 +253,149 @@
     "dir": "Source/Deft Steps Light Fingers",
     "pdf": "Deft Steps Light Fingers.pdf",
     "language": "VO",
+    "titresCites": [
+      "Deft Steps Light Fingers"
+    ],
+    "folder": "Cadre de campagne"
+  },
+  {
+    "id": "guide-des-hauts-elfes",
+    "type": "books",
+    "label": "High Elf Player's Guide",
+    "abbr": "HEPG",
+    "dir": "Source/High Elf Player's Guide",
+    "pdf": "High Elf Player's Guide.pdf",
+    "language": "VO",
+    "titresCites": [
+      "High Elf Player's Guide",
+      "High Elf Players' Guide",
+      "High Elf Players Guide"
+    ],
+    "folder": "Cadre de campagne"
+  },
+  {
+    "id": "guide-des-nains",
+    "type": "books",
+    "label": "Dwarf Player's Guide",
+    "abbr": "DPG",
+    "dir": "Source/Dwarf Player's Guide",
+    "pdf": "Dwarf Player's Guide.pdf",
+    "language": "VO",
+    "titresCites": [
+      "Dwarf Player's Guide"
+    ],
+    "folder": "Cadre de campagne"
+  },
+  {
+    "id": "sylvania",
+    "type": "books",
+    "label": "Sylvania: The Cursed County",
+    "abbr": "SYL",
+    "dir": "Source/Sylvania - The Cursed County",
+    "pdf": "Sylvania - The Cursed County.pdf",
+    "language": "VO",
+    "teneur": "mixte",
+    "folder": "Cadre de campagne"
+  },
+  {
+    "id": "temple-of-spite",
+    "type": "books",
+    "label": "Temple of Spite",
+    "abbr": "TOS",
+    "dir": "Source/Temple of Spite",
+    "pdf": "Temple of Spite.pdf",
+    "language": "VO",
+    "folder": "Cadre de campagne"
+  },
+  {
+    "id": "lords-of-stone-and-steel",
+    "type": "books",
+    "label": "Lords of Stone and Steel",
+    "abbr": "LSS",
+    "dir": "Source/Lords of Stone and Steel",
+    "pdf": "Lords of Stone and Steel.pdf",
+    "language": "VO",
+    "niveauDeSection": 3,
+    "folder": "Cadre de campagne"
+  },
+  {
+    "id": "taverns-of-the-old-world",
+    "type": "books",
+    "label": "Taverns of the Old World",
+    "abbr": "TAV",
+    "dir": "Source/Taverns of the Old World",
+    "pdf": "Taverns of the Old World.pdf",
+    "language": "VO",
+    "folder": "Cadre de campagne"
+  },
+  {
+    "id": "sea-wardens-of-cothique",
+    "type": "books",
+    "label": "Sea Wardens of Cothique",
+    "abbr": "SWC",
+    "dir": "Source/Sea Wardens of Cothique",
+    "pdf": "Sea Wardens of Cothique.pdf",
+    "language": "VO",
+    "titresCites": [
+      "Sea Wardens of Cothique"
+    ],
+    "folder": "Cadre de campagne"
+  },
+  {
+    "id": "gm-screen-booklet",
+    "type": "books",
+    "label": "GM Screen Booklet",
+    "abbr": "GMB",
+    "dir": "Source/GM Screen Booklet",
+    "pdf": "GM Screen Booklet.pdf",
+    "language": "VO",
+    "folder": "Cadre de campagne"
+  },
+  {
+    "id": "hirelings-of-the-old-world",
+    "type": "books",
+    "label": "Hirelings of the Old World",
+    "abbr": "HOW",
+    "dir": "Source/Hirelings of the Old World",
+    "pdf": "Hirelings of the Old World.pdf",
+    "language": "VO",
+    "niveauDeSection": 3,
+    "folder": "Cadre de campagne"
+  },
+  {
+    "id": "corsairs-of-captain-flariel",
+    "type": "books",
+    "label": "The Corsairs of Captain Flariel",
+    "abbr": "CCF",
+    "dir": "Source/The Corsairs of Captain Flariel",
+    "pdf": "The Corsairs of Captain Flariel.pdf",
+    "language": "VO",
+    "teneur": "mixte",
+    "niveauDeSection": 3,
+    "folder": "Cadre de campagne"
+  },
+  {
+    "id": "night-parade",
+    "type": "books",
+    "label": "The Night Parade",
+    "abbr": "TNP",
+    "dir": "Source/The Night Parade",
+    "pdf": "The Night Parade.pdf",
+    "language": "VO",
+    "teneur": "mixte",
+    "niveauDeSection": 3,
+    "folder": "Cadre de campagne"
+  },
+  {
+    "id": "warband-of-bayl",
+    "type": "books",
+    "label": "The Warband of Bayl of Many Eyes",
+    "abbr": "WBM",
+    "dir": "Source/The Warband of Bayl of Many Eyes",
+    "pdf": "The Warband of Bayl of Many Eyes.pdf",
+    "language": "VO",
+    "teneur": "mixte",
+    "niveauDeSection": 3,
     "folder": "Cadre de campagne"
   },
   {
@@ -212,6 +407,9 @@
     "pdf": "Warhammer v4 - 1.0 L'ennemi dans l'Ombre Compagnon.pdf",
     "language": "VF",
     "niveauDeSection": 3,
+    "titresCites": [
+      "Enemy in Shadows Companion"
+    ],
     "folder": "Cadre de campagne",
     "desc": "**Le Compagnon de l'Ennemi dans l’Ombre**\n\nPremière partie de la campagne de **L’Ennemi intérieur**\n\n*Au moment convenu, nous émergerons de nos repaires secrets et nous mettrons à genoux les villes et cités de l’Empire. Le Chaos envahira cette terre, et nous, les Serviteurs élus, nous nous couvrirons de gloire devant SES yeux. Gloire à Tzeentch, Changeur de Voies ! Njawrr’thakh Lzimbarr Tzeentch !*\n\nLe Compagnon de l’Ennemi dans l’Ombre est le guide indispensable pour cette première partie de la campagne épique de L’Ennemi intérieur, l’aventure novatrice qui a inspiré toute une génération de joueurs. Débordant de nouvelles règles optionnelles, de PNJ, d’accroches d’aventures alléchantes, et de conseils avisés pour les nouveaux Meneurs de jeu comme pour les vétérans, cet ouvrage représente une aide parfaite pour améliorer votre expérience de l’Ennemi intérieur, comme de toute autre campagne se déroulant dans l’Empire.\n\nVous y découvrirez de nouvelles règles, la Carrière Magus du culte de Tzeentch, trois adversaires classiques, et l’Affaire du joyau dissimulé, un conte mêlant mélodrame et intrigue."
   },
@@ -224,6 +422,10 @@
     "pdf": "Warhammer v4 - 2.0 Mort sur le Reik Compagnon.pdf",
     "language": "VF",
     "niveauDeSection": 3,
+    "titresCites": [
+      "Death on the Reik Companion",
+      "DRC"
+    ],
     "folder": "Cadre de campagne",
     "desc": "**Le Compagnon de Mort sur le Reik**\n\nDeuxième partie de la campagne de L'Ennemi intérieur\n\n*Au moment convenu, nous émergerons de nos repaires secrets et nous mettrons à genoux les villes et cités de l’Empire. Le Chaos envahira cette terre, et nous, les Serviteurs élus, nous nous couvrirons de gloire devant SES yeux. Gloire à Tzeentch, Changeur de Voies ! Njawrr’thakh Lzimbarr Tzeentch !*\n\n**Le Compagnon de Mort sur le Reik** est le guide indispensable pour cette deuxième partie de la campagne épique de **L’Ennemi Intérieur**, l’aventure novatrice qui a inspiré toute une génération de joueurs.\n\nDébordant de nouvelles règles optionnelles, de PNJ, d’accroches d’aventures alléchantes, et de conseils avisés pour les nouveaux Meneurs de jeu comme pour les vétérans, cet ouvrage représente une aide parfaite pour améliorer votre expérience de **L’Ennemi Intérieur**, comme de toute autre campagne se déroulant dans l’Empire.\n\nVous y découvrirez également de nouvelles règles, la Carrière de Guerrier de Tzeentch, de nouvelles créatures du fleuve, un bateau magnifique, grouillant de secrets dans sa cale comme dans ses cabines de luxe et L’Empereur Luitpold. **Le Compagnon de Mort sur le Reik** offre une aide idéale aux groupes jouant la campagne de **L’Ennemi intérieur**, ou toute autre aventure se déroulant au bord des fleuves et autres cours d’eau de l’Empire."
   },
@@ -266,7 +468,11 @@
     "type": "books",
     "label": "Empire en Ruine – Compagnon",
     "abbr": "EERC",
-    "language": "VO",
+    "dir": "Source/Warhammer v4 - 5.0 L'Empire en Ruine Compagnon",
+    "pdf": "Warhammer v4 - 5.0 L'Empire en Ruine Compagnon.pdf",
+    "language": "VF",
+    "teneur": "mixte",
+    "niveauDeSection": 3,
     "folder": "Cadre de campagne"
   },
   {
@@ -278,6 +484,10 @@
     "pdf": "Warhammer v4 - Boite d'Initiation Personnages.pdf",
     "language": "VF",
     "teneur": "scenario",
+    "titresCites": [
+      "A Guide to Ubersreik",
+      "The Adventure Book"
+    ],
     "folder": "Scénario",
     "desc": "La boîte d'initiation du jeu de rôle **Warhammer Fantasy** contient tout ce qu’il vous faut pour donner vie à cet univers. Que vous jouiez pour la première fois ou que vous prépariez votre prochaine campagne épique, voici le point de départ idéal pour tous ceux qui s’intéressent au jeu de rôle **Warhammer Fantasy**.\n\n**Le Livre d’Aventures** invite les joueurs de tous les niveaux d’expérience dans cette ville riche en opportunités qu’est Ubersreik. Un scénario d’initiation permet aux débutants d’apprendre les règles du jeu. Pour les plus expérimentées, dix autres aventures visent à prolonger vos parties de **WFJDR**, avec de nouveaux lieux, de nouveaux personnages et de nouvelles horreurs à découvrir.\n\n**Le Guide d’Ubersreik** met en lumière l’histoire sanglante et les invasions récentes de cette ville, avec plus de soixante-dix sites à explorer, détaille les fiefs environnants et présente un large éventail de cultes sombres, sévissant dans la région.\n\nCe kit de départ contient tout ce dont vous avez besoin pour débuter une campagne épique.\n\n-   1 fiche d’introduction : Lisez d’abord ce qui suit !\n    \n-   6 personnages prêts à l’emploi\n    \n-   Le Livre d’Aventures\n    \n-   Le Guide d’Ubersreik\n    \n-   3 fiches de référence sur les règles\n    \n-   3 feuilles à distribuer\n    \n-   49 jetons Avantage\n    \n-   4 cartes très détaillées\n    \n-   2 dés à dix faces\n    \n-   Un simple écran\n\nIl est temps d’entamer le nouveau chapitre d’une aventure inoubliable."
   },
@@ -311,7 +521,81 @@
     "type": "books",
     "label": "Aventures à Ubersreik III",
     "abbr": "AU3",
+    "dir": "Source/Ubersreik Adventures III",
+    "pdf": "Ubersreik Adventures III.pdf",
     "language": "VO",
+    "teneur": "scenario",
+    "folder": "Scénario"
+  },
+  {
+    "id": "emperors-wrath",
+    "type": "books",
+    "label": "The Emperor's Wrath",
+    "abbr": "EW",
+    "dir": "Source/The Emperor's Wrath",
+    "pdf": "The Emperor's Wrath.pdf",
+    "language": "VO",
+    "teneur": "mixte",
+    "niveauDeSection": 3,
+    "folder": "Scénario"
+  },
+  {
+    "id": "forest-of-hate",
+    "type": "books",
+    "label": "Forest of Hate",
+    "abbr": "FOH",
+    "dir": "Source/Forest of Hate",
+    "pdf": "Forest of Hate.pdf",
+    "language": "VO",
+    "teneur": "mixte",
+    "niveauDeSection": 3,
+    "folder": "Scénario"
+  },
+  {
+    "id": "feast-of-blood",
+    "type": "books",
+    "label": "Feast of Blood",
+    "abbr": "FOB",
+    "dir": "Source/Feast of Blood",
+    "pdf": "Feast of Blood.pdf",
+    "language": "VO",
+    "teneur": "scenario",
+    "niveauDeSection": 3,
+    "folder": "Scénario"
+  },
+  {
+    "id": "skarok-and-a-hard-place",
+    "type": "books",
+    "label": "Skarok and a Hard Place",
+    "abbr": "SHP",
+    "dir": "Source/Skarok and a Hard Place",
+    "pdf": "Skarok and a Hard Place.pdf",
+    "language": "VO",
+    "teneur": "scenario",
+    "niveauDeSection": 3,
+    "folder": "Scénario"
+  },
+  {
+    "id": "skeleton-crew",
+    "type": "books",
+    "label": "Skeleton Crew",
+    "abbr": "SKC",
+    "dir": "Source/Skeleton Crew",
+    "pdf": "Skeleton Crew.pdf",
+    "language": "VO",
+    "teneur": "scenario",
+    "folder": "Scénario"
+  },
+  {
+    "id": "spirit-of-mondstille",
+    "type": "books",
+    "label": "Spirit of Mondstille",
+    "abbr": "SOM",
+    "dir": "Source/Spirit of Mondstille",
+    "pdf": "Spirit of Mondstille.pdf",
+    "language": "VO",
+    "teneur": "scenario",
+    "niveauDeSection": 3,
     "folder": "Scénario"
   },
   {
@@ -370,6 +654,9 @@
     "language": "VF",
     "teneur": "mixte",
     "niveauDeSection": 3,
+    "titresCites": [
+      "Rough Nights & Hard Days"
+    ],
     "folder": "Scénario",
     "desc": "*Laissez-moi vous parler de la Gravin Maria-Ulrike von Liebwitz d'Ambosstein et de ses querelles avec son ennemi mortel, le baron Otto von Dammenblatz. Un véritable drame épique incomparable suscitant la stupéfaction, et mettant en scène des sorcières maléfiques, des démons blasphématoires, de fourbes assassins et des meurtres immondes. Avec pour point d’orgue, un événement unique : une soirée à l’Opéra en compagnie de la Grande Comtesse de Nuln, avec Detlef Sierck, le meilleur acteur que l’Empire ait jamais connu, pour nous distraire ! Une histoire vraiment digne d’être contée, alors rapprochez-vous un peu et écoutez…*\n\nCe supplément « Nuits agitées et dures journées » propose cinq scénarios épiques pour **Warhammer Fantasy Roleplay**, écrits par Graeme Davis lui-même. Ces aventures excitantes peuvent être jouées individuellement, ou constituer une campagne en cinq parties, dans laquelle nos braves héros se retrouvent impliqués dans une âpre dispute entre deux maisons nobles en lutte dans le Reikland. \n\nCe supplément présente également une nouvelle espèce jouable, les gnomes, et des jeux d’auberge pour amuser même le plus blasé des aventuriers."
   },
@@ -382,6 +669,9 @@
     "pdf": "Warhammer v4 - 1.0 L'ennemi dans l'Ombre.pdf",
     "language": "VF",
     "teneur": "scenario",
+    "titresCites": [
+      "Enemy in Shadows"
+    ],
     "folder": "Scénario",
     "desc": "**Campagne**\n\nPremière partie de la campagne de **L'Ennemi intérieur**\n\n*Au moment convenu, nous émergerons de nos repaires secrets et nous mettrons à genoux les villes et cités de l’Empire. Le Chaos envahira cette terre, et nous, les Serviteurs élus, nous nous couvrirons de gloire devant SES yeux. Gloire à Tzeentch, Changeur de Voies ! Njawrr’thakh Lzimbarr Tzeentch !*\n\n**L’Ennemi dans l’Ombre** est le premier volume de la campagne **L’Ennemi intérieur**,  révisée et mise à jour, en version intégrale ou « Director’s cut », l’une des aventures les plus célèbres et prisées du jeu de rôles.\n\nRassemblez vos héros, arrachez-les à leurs humbles débuts d’aventuriers novices et sans le sou pour les entraîner vers les palais des riches et des puissants, où les apparences sont trompeuses et où la moindre décision peut influer sur le destin de l’Empire.\n\nL’Ennemi dans l’Ombre est la première d’une série d’aventures en cinq volumes, composant cette campagne dans le monde sombre et dangereux de Warhammer Fantasy le Jeu de Rôle, qui a inspiré des générations de joueurs. Cette version intégrale inclut des commentaires pertinents teintés d'humour noir, des suggestions astucieuses sur de nouvelles façons de jouer cette campagne, ainsi qu’un guide complet de Bögenhafen, débordant de lieux intéressants à visiter et explorer."
   },
@@ -395,6 +685,9 @@
     "language": "VF",
     "teneur": "scenario",
     "niveauDeSection": 3,
+    "titresCites": [
+      "Death on the Reik"
+    ],
     "folder": "Scénario",
     "desc": "**Campagne**\n\nDeuxième partie de la campagne de L'Ennemi intérieur\n\n*Au moment convenu, nous émergerons de nos repaires secrets et nous mettrons à genoux les villes et cités de l’Empire. Le Chaos envahira cette terre, et nous, les Serviteurs élus, nous nous couvrirons de gloire devant SES yeux. Gloire à Tzeentch, Changeur de Voies ! Njawrr’thakh Lzimbarr Tzeentch !*\n\n**Mort sur le Reik** est le second volume de la version intégrale ou « Director’s cut », révisée et mise à jour, de **L’Ennemi Intérieur**, l’une des campagnes de jeu de rôles les plus estimées.\n\n**Mort sur le Reik** reprend l’aventure là où **L’Ennemi dans l’Ombre** s’est achevé, entraînant vos héros improbables dans de grandes aventures sur le Reik, le plus grand fleuve du Vieux Monde, route commerciale menant jusqu’au cœur même de l’Empire.\n\n**Mort sur le Reik** est la deuxième d’une série de cinq aventures dans le monde sombre et périlleux de **Warhammer Fantasy le Jeu de Rôle**, une campagne qui a inspiré toute une génération de joueurs. Cette version intégrale comprend des commentaires pertinents teintés d’humour noir, des suggestions astucieuses sur de nouvelles façons de jouer cette campagne."
   },
@@ -429,7 +722,13 @@
     "type": "books",
     "label": "Empire en Ruine",
     "abbr": "EER",
-    "language": "VO",
+    "dir": "Source/Warhammer v4 - 5.0 L'Empire en Ruine",
+    "pdf": "Warhammer v4 - 5.0 L'Empire en Ruine.pdf",
+    "language": "VF",
+    "teneur": "scenario",
+    "titresCites": [
+      "Empire in Ruins"
+    ],
     "folder": "Scénario"
   },
   {

@@ -24,12 +24,12 @@ Le Zoo **Impérial est un bestiaire et le récit de voyage de trois expéditions
 
 #### **Le Zoo Impérial propose :**
 
-- 0 Un récit palpitant relatant les exploits d'un groupe d'aventuriers traversant le Vieux Monde, à la recherche de connaissances et de succès incertains.
-- 0 Des dizaines de créatures, dont des bêtes au nom unique qui menacent tous ceux qui croisent leur chemin, de l'insolite mais mortel preyton au dragon dévastateur Caledair, la Faux de Feu.
-- 0 De nouveaux Traits de créature pour s'assurer que chaque groupe découvre un nouveau défi à relever.
-- 0 Des règles de conservation et de vente des ingrédients alchimiques prélevés sur les créatures, en particulier celles qui ont été touchées par les Vents de Magie.
-- 0 Un tableau de référence rapide des caractéristiques des créatures, pour que le jeu demeure fluide durant les combats.
-- 0 Six personnages prétirés, vous offrant tout ce dont vous avez besoin pour démarrer vos aventures sur le champ.
+- Un récit palpitant relatant les exploits d'un groupe d'aventuriers traversant le Vieux Monde, à la recherche de connaissances et de succès incertains.
+- Des dizaines de créatures, dont des bêtes au nom unique qui menacent tous ceux qui croisent leur chemin, de l'insolite mais mortel preyton au dragon dévastateur Caledair, la Faux de Feu.
+- De nouveaux Traits de créature pour s'assurer que chaque groupe découvre un nouveau défi à relever.
+- Des règles de conservation et de vente des ingrédients alchimiques prélevés sur les créatures, en particulier celles qui ont été touchées par les Vents de Magie.
+- Un tableau de référence rapide des caractéristiques des créatures, pour que le jeu demeure fluide durant les combats.
+- Six personnages prétirés, vous offrant tout ce dont vous avez besoin pour démarrer vos aventures sur le champ.
 
 <span id="page-1-0" data-folio="-1"></span>
 <span id="page-2-0" data-folio="0"></span>

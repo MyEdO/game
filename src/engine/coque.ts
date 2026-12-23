@@ -2,6 +2,7 @@ import type { Combatant, VehicleData } from './types';
 import type { CombatantEnVoie } from './vehicle';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { collectionDuCatalogue, entreeDe, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
+import type { FamilleDEngin } from '../data/schemas/grammaire/valeurs';
 import { memoParIdentite } from '../lib/memoParIdentite';
 import { findTableEntryIndex, tableOuverte } from './tables';
 
@@ -75,6 +76,15 @@ export function shipSizeOfLength(lengthM: number, cat: Catalogue = catalogueDuPr
     );
   }
   return lookup[i].size;
+}
+
+/** Les postes de la première des `familles` que porte la coque, dans l'ordre du repli. MDG 13 l.763, l.765 */
+export function postesDeLaFamille(
+  hull: Pick<Combatant, 'postes'>, familles: readonly FamilleDEngin[], cat: Catalogue = catalogueDuProcessus(),
+): NonNullable<Combatant['postes']> {
+  const postes = hull.postes ?? [];
+  const deFamille = (f: FamilleDEngin) => postes.filter((p) => entreeDe('siegeEngines', p.item.trappingId, cat)?.famille === f);
+  return familles.map(deFamille).find((trouves) => trouves.length > 0) ?? [];
 }
 
 /** MDG 12 l.118-129 */

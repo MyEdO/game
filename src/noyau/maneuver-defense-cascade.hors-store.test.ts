@@ -15,7 +15,9 @@ import { poserLElan } from '../engine/elan';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { catalogueDuBanc, ouvrirLeBanc, SANS_DEROUTE, type Banc } from './banc.testkit';
-import { aiCreatureFreeAttacks, applyAreaAttack } from './combatFlow';
+import { aiCreatureFreeAttacks } from './combatFlow';
+import { resolveManeuver } from './combatManeuvers';
+import { drFixe, verdictFixe } from '../engine/tests.testkit';
 import { createHero } from '../engine/character';
 import { testScene } from '../scenes/test-fixture';
 import { creatureAttacks } from '../engine/creatureAttacks';
@@ -126,7 +128,8 @@ describe('Défense de manœuvre de zone — cascade influençable (héros) vs si
     enemy.pos = { x: 5, y: 10 }; enemy.characteristics.agilite = 1; // dans le blast du héros, esquive faible
     const a = creatureAttacks(h1.traits).find((x) => x.kind === 'souffle')!;
     const before = enemy.wounds.current;
-    const suspended = applyAreaAttack(banc.getState, banc.setState, h1, a);
+    const jet = { roll: 10, target: 85, success: verdictFixe(true), sl: drFixe(7), isDouble: false };
+    const suspended = resolveManeuver(banc.getState, banc.setState, h1, a.def, a.indice, jet, a.avantage);
     expect(suspended).toBe(false); // défenseur IA → jamais de cascade
     expect(banc.getState().pendingCascade).toBeNull();
     // Résolution SILENCIEUSE immédiate : l'ennemi a subi le Souffle au feed.

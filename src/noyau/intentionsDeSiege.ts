@@ -94,9 +94,8 @@ const OUVERTURE_DES_FLUX = {
   desengagement: { parInvite: ['rompreLEngagement'] },
   // Main ensanglantée (AA 07 l.117) : posé par l'ouverture d'attaque (interne) ET par la 2ᵉ frappe à
   // deux armes, que joue le clic du combattant.
-  mainEnsanglantee: { parInvite: ['cliquerLaCase'], interne: 'combatFlow.openAttackCascade (Test par Action)' },
   // Combat : ciblage (targetingModes). Infirmerie : le brouillon de l'ouverture et du patient choisi (`brouillonTenu`).
-  soins: { parInvite: ['cliquerLaCase', 'fenetreChoisir'], parMonde: ['ouvrirLeMedecin'] },
+  soins: { parInvite: ['cliquerLaCase', 'fenetreChoisir', 'ouvrirLeMedecin'] },
   chirurgie: { interne: 'medicFlow.lancerLActeDeSoin (jetLancer d’un acte d’opération ou de sa reprise)' },
   corruption: { interne: 'exposition/seuil : combatEffects (Effect) et corruptionFlow.gainCorruption' },
   test: { parMonde: ['tenterLeTest'], interne: 'combatEffects.openSkillTest (Effet de scène, dialogue, consommable)' },

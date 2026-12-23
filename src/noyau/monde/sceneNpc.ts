@@ -110,8 +110,8 @@ export function nomDIndividu(etat: EtatDesIndividus): NomDIndividu {
   };
 }
 
-/** La fiche sous le NOM de l'entité (`nomDEntite`) sa faction (`SceneEntity.faction`) et sa station (`SceneEntity.station`) : la fiche donne les valeurs,
- *  l'entité le nom et l'appartenance — en combat comme hors combat. L'individu de race (`individuDeRace`), nommé par l'auteur ou non, y reçoit son âge, sa taille, ses yeux et ses cheveux, tirés sur la
+/** La fiche sous le NOM de l'entité (`nomDEntite`), sa faction (`SceneEntity.faction`), sa station (`SceneEntity.station`) et son importance (`SceneEntity.important`) : la fiche donne les valeurs,
+ *  l'entité le nom, l'appartenance et l'importance — en combat comme hors combat. L'individu de race (`individuDeRace`), nommé par l'auteur ou non, y reçoit son âge, sa taille, ses yeux et ses cheveux, tirés sur la
  *  graine de son id (`tirerLesDetails`, #3712). */
 function fiche(
   ent: SceneEntity, p: NonNullable<ReturnType<typeof porteurDeFiche>>, presetDe: ResolveurDePreset,
@@ -132,6 +132,7 @@ function fiche(
   if (nom) c.label = nom;
   if (ent.faction) c.faction = ent.faction.id;
   if (ent.station) c.station = ent.station.id;
+  if (ent.important) c.important = true; // LDB 18 l.46
   const individu = individuDeRace(ent, cat);
   if (individu && porteLesDetails(cat)) {
     c.details = tirerLesDetails(individu.race, makeRNG(hashSeed(`details:${ent.id}`)), cat).details;

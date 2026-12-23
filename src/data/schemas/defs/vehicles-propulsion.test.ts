@@ -4,13 +4,14 @@ import { schema } from './vehicles';
 import vehiclesJson from '../../vehicles.json';
 import { vehicles } from '../../index';
 import { parserSousCatalogue } from '../catalogue/references';
+import { versDisque } from '../grammaire/prose';
 import { catalogueDuProcessus } from '../../catalogueDuProcessus';
 
 type Vehicule = (typeof vehicles)[number];
 
 /** Le verdict du schéma sur le Langskip, à voiles et avirons, repris par `geste`. */
 function juger(geste: (navire: Vehicule) => void) {
-  const navire = structuredClone(vehicles.find((v) => v.id === 'langskip')!);
+  const navire = structuredClone(versDisque(vehicles).find((v) => v.id === 'langskip')!);
   geste(navire);
   const r = parserSousCatalogue(schema, [navire], catalogueDuProcessus());
   return r.success ? [] : r.error.issues.map((i) => i.message);
@@ -18,7 +19,7 @@ function juger(geste: (navire: Vehicule) => void) {
 
 describe('vehicles.json — les propulsions et les voies', () => {
   it('m0 TÉMOIN : le document réel parse, et le Langskip seul', () => {
-    expect(parserSousCatalogue(schema, vehiclesJson, catalogueDuProcessus()).success).toBe(true);
+    expect(parserSousCatalogue(schema, versDisque(vehiclesJson), catalogueDuProcessus()).success).toBe(true);
     expect(juger(() => {})).toEqual([]);
   });
 

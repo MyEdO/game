@@ -3,6 +3,7 @@
     "id": "capitaine",
     "type": "crew-roles",
     "label": "Capitaine",
+    "icon": "objet/couronne",
     "skills": [
       {
         "id": "commandement"
@@ -18,6 +19,7 @@
     "id": "timonier",
     "type": "crew-roles",
     "label": "Timonier",
+    "icon": "action/tenir-la-barre",
     "skills": [
       {
         "id": "voile"
@@ -33,6 +35,7 @@
     "id": "vigie",
     "type": "crew-roles",
     "label": "Vigie",
+    "icon": "interface/oeil",
     "skills": [
       {
         "id": "perception"
@@ -48,6 +51,7 @@
     "id": "mousse",
     "type": "crew-roles",
     "label": "Mousse",
+    "icon": "nautique/cordage",
     "skills": [
       {
         "id": "voile"
@@ -56,7 +60,20 @@
         "id": "ramer"
       }
     ],
-    "desc": "Les Mousses accomplissent tous les travaux manuels à bord. Malgré leur rang très bas dans la hiérarchie, leur travail demande beaucoup de compétences et est vital pour que le vaisseau soit bien géré.",
+    "descRef": {
+      "book": "mer-des-griffes",
+      "ch": "14",
+      "parts": [
+        {
+          "kind": "cellule",
+          "sec": "roles-essentiels",
+          "secOcc": 1,
+          "row": "Mousse",
+          "col": "Tâches",
+          "sum": "ed9f4e7ee65a40bf"
+        }
+      ]
+    },
     "profil": {
       "id": "mousse"
     },
@@ -70,6 +87,7 @@
     "id": "navigateur",
     "type": "crew-roles",
     "label": "Navigateur",
+    "icon": "interface/etoile",
     "skills": [
       {
         "id": "orientation"
@@ -85,6 +103,7 @@
     "id": "artilleur",
     "type": "crew-roles",
     "label": "Artilleur",
+    "icon": "objet/canon",
     "skills": [
       {
         "id": "projectiles",
@@ -101,6 +120,7 @@
     "id": "cuisinier",
     "type": "crew-roles",
     "label": "Cuisinier",
+    "icon": "repos/marmite",
     "skills": [
       {
         "id": "metier",
@@ -117,12 +137,26 @@
     "id": "chirurgien",
     "type": "crew-roles",
     "label": "Chirurgien",
+    "icon": "journal/soin",
     "skills": [
       {
         "id": "guerison"
       }
     ],
-    "desc": "Le Chirurgien est essentiel pour la santé de l'équipage après les combats ou quand la maladie fait rage à bord.",
+    "descRef": {
+      "book": "mer-des-griffes",
+      "ch": "14",
+      "parts": [
+        {
+          "kind": "cellule",
+          "sec": "roles-essentiels",
+          "secOcc": 1,
+          "row": "Chirurgien",
+          "col": "Tâches",
+          "sum": "a56179ce2ff2eecf"
+        }
+      ]
+    },
     "profil": {
       "id": "medecin-de-bord"
     },
@@ -136,6 +170,7 @@
     "id": "chansonnier",
     "type": "crew-roles",
     "label": "Chansonnier",
+    "icon": "son/musique",
     "skills": [
       {
         "id": "divertissement",

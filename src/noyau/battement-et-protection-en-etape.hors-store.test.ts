@@ -12,7 +12,7 @@ import { chebyshev } from '../engine/grid';
 import type { Combatant } from '../engine/types';
 import { runEnemyAI } from './combatFlow';
 import { cliquerSurLeCombattant } from './combatOrParty';
-import { texteDe } from '../engine/journal.testkit';
+import { texteRedige } from '../hote/journal.testkit';
 import { campDuJet } from '../engine/journal';
 import { nomDe } from '../engine/nom';
 import { applyOps } from '../engine/ops';
@@ -70,7 +70,7 @@ const heros = (p: Partial<Combatant> = {}) => combattant({ id: 'h', pos: { x: 2,
 
 const etape = (kind: string) => banc.getState().pendingCascade?.participants.find((s) => s.kind === kind);
 const vif = (id: string) => banc.getState().battle!.combatants.find((c) => c.id === id)!;
-const journal = () => banc.getState().battle!.log.map((e) => texteDe(e.entree)).join('\n');
+const journal = () => banc.getState().battle!.log.map((e) => texteRedige(e.entree)).join('\n');
 const entrees = () => banc.getState().battle!.log.map((e) => e.entree);
 /** L'étape courante de la cascade jouée par le kit, son d100 posé à `de`. */
 const jeter = (de: number) => avanceEtapeCascade(banc.getState, () => de);

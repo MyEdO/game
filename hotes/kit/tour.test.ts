@@ -64,6 +64,12 @@ describe('la fenêtre de combat du kit', () => {
       offres.map((o, k) => [o.id, `${153 * (k % 3)}px`, `${46 * Math.floor(k / 3)}px`]));
   });
 
+  it('une plaque de la rangée garde la taille moyenne tant que son libellé tient sur une ligne, sinon la taille `geste`, qui le replie (MyEdO/game#7448)', () => {
+    const offres = ['a'.repeat(16), 'a'.repeat(17)].map((libelle, k) => ({ ...geste, id: `offre-${k}`, libelle, focus: false, place: 'action' as const }));
+    const page = poser(tourDeCombat({ 'combat.actif': [{ type: 'entite', id: 'mira', nom: 'Mira', ton: 'neutre', elements: [] }], 'combat.offres': [choix('economie/action', 'Action', offres)] }, dessins));
+    expect([...page.querySelectorAll('#gestes .plaque')].map((p) => ['moyenne', 'geste'].filter((c) => p.classList.contains(c)))).toEqual([['moyenne'], ['geste']]);
+  });
+
   it('un onglet de 27 plaques ou de 12 gestes tient dans le socle : sa rangée garde son rect et défile, chaque offre au pas de son rang', () => {
     const mira: Entite = { type: 'entite', id: 'mira', nom: 'Mira', ton: 'neutre', elements: [] };
     const offres = [
@@ -130,9 +136,10 @@ describe('la fenêtre de combat du kit', () => {
     expect(page.querySelector('[data-primitive="d10"], [data-portrait]')).toBeNull();
     expect(page.querySelector('[data-place="fenetre/gauche"]')?.textContent).toContain('Jet caché');
     const rangee = page.querySelector('#suites[data-zone="fenetre.gestes"]')!;
-    expect(rangee.querySelectorAll(':scope > .defile > .place > [data-jeu]')).toHaveLength(7);
+    expect(rangee.querySelectorAll(':scope > .defile > .place > [data-element="bouton"]')).toHaveLength(7);
     expect(poser(monterLeGabarit('fenetreDeCombat', { ...zones, 'fenetre.gestes': gestes.slice(0, 6) }, dessins)).querySelectorAll('#suites > .place > [data-jeu]'), 'six décisions tiennent sans défiler').toHaveLength(6);
-    expect(page.querySelector('[data-id="6"]:disabled')?.getAttribute('data-bulle')).toBe('Indisponible');
+    const refuse = page.querySelector('[data-id="6"]:disabled')!;
+    expect([refuse.getAttribute('data-bulle'), refuse.hasAttribute('data-jeu')], 'le geste refusé dit son refus et ne porte aucun jeu (#7525)').toEqual(['Indisponible', false]);
   });
 
   it('avant le premier jet, les décisions de round tiennent dans la fenêtre du bas, la fin du tour à sa seule place', () => {

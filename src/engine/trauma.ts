@@ -34,7 +34,7 @@ import {
   type Main,
   MAINS,
 } from './types';
-import { RNG } from './dice';
+import type { DiceSpec, RNG } from './dice';
 import { brasDeLaMain, mainDuBras } from './localisations';
 import type { CritEscalation } from '../data/schemas/catalogue/criticals';
 import type { CibleEtendue } from '../data/schemas/grammaire/valeurs';
@@ -49,10 +49,9 @@ import type { CodexTarget } from './ruleRefs';
 import { refDeRegle } from './reglesChiffrees';
 import { talentPassiveMods, traitsPortes } from './talentsPossedes';
 import { diseasePassiveOps } from './passifsDeMaladie';
-import { sourceSuspended } from './suspension';
+import { sourceSuspended, effetsAgissants } from './suspension';
 import { hungerCharPenalties, penaliteDEchec, thirstCharPenalties } from './passifsDePrivation';
-import { drunkCharPenalties } from './passifsDIvresse';
-import { hasActiveFlag } from './activeFlags';
+import { drunkCharPenalties, SOURCE_DE_L_IVRESSE } from './passifsDIvresse';
 import { wornSocialMods, qualityWearMods, horsDeSaTailleMods } from './wearPenalty';
 import type { GameOp, OpPassive, PairedSense, PassiveKind, PassiveMod } from './ops';
 import { resolveFormula, valeurSansTirage, type LectureDeCarac, type Referent } from './formule';
@@ -60,9 +59,8 @@ import type { EntreeDe } from '../data/schemas/datasets';
 import type * as traumasDef from '../data/schemas/defs/traumas';
 import { t as tr } from '../i18n'; // alias : `t` est un identifiant local très fréquent ici (la séquelle courante)
 import { isHeld } from './weaponLoad';
-import { nomDe } from './nom';
-import { ligneDeTexte, type EntreeDuJournal } from './journal';
-import { entreeDeFait, type Applique, type FaitDeSequelle, type FicheDeSequelle } from './faits';
+import type { EntreeDuJournal } from './journal';
+import { entreeDeFait, type Applique, type EtapeDeConvalescence, type FicheDeSequelle, type PoseDeSequelle } from './faits';
 import { campOf } from './relations';
 import { garanti } from '../lib/garanti';
 import { isPsychAfflictionActive } from './psychology';
@@ -95,15 +93,24 @@ export function avecSequelles(portees: readonly Trauma[] | undefined, neuves: re
   return [...deja, ...neuves.map((t, i) => ({ ...t, uid: `trauma-${max + i + 1}` }))];
 }
 
-/** Le fait des fiches `fiches` posées (`valeur` +) ou guéries (−) sur `c` à `localisation` ; `cumul`, l'escalade qui les
- *  pose. LDB 18 l.233-285 */
-function faitDeSequelle(c: Combatant, fiches: FaitDeSequelle['fiches'], localisation: HitLocation, valeur: number, cumul?: FaitDeSequelle['cumul']): FaitDeSequelle {
-  return { genre: 'sequelle', cible: c.id, camp: campOf(c), fiches, localisation, ...(c.bodyShape ? { forme: c.bodyShape } : {}), valeur, ...(cumul ? { cumul } : {}) };
-}
+/** Ce que tout fait de séquelle dit de `c` à `localisation`. */
+const surLaLocalisation = (c: Combatant, localisation: HitLocation) =>
+  ({ genre: 'sequelle', cible: c.id, camp: campOf(c), localisation, ...(c.bodyShape ? { forme: c.bodyShape } : {}) }) as const;
 
-/** L'entrée de la séquelle `t` de `c` guérie, sa fiche celle que sa pose a nommée. LDB 18 l.222 */
+/** L'entrée des fiches `fiches` posées sur `c` à `localisation` ; `cumul`, l'escalade qui les pose. LDB 18 l.233-285 */
+const entreeDePose = (c: Combatant, fiches: PoseDeSequelle['fiches'], localisation: HitLocation, cumul?: PoseDeSequelle['cumul']): EntreeDuJournal =>
+  entreeDeFait(c, { ...surLaLocalisation(c, localisation), fiches, valeur: fiches.length, ...(cumul ? { cumul } : {}) });
+
+/** Ce qui nomme la séquelle portée `t` : la fiche de sa pose, ou le libellé de son critique. */
+const nomDeLaPortee = (t: Trauma) => [t.traumaId ? { fiche: t.traumaId, unites: t.count ?? 1 } : { marque: t.label }] as const;
+
+/** L'entrée de la séquelle `t` de `c` guérie. LDB 18 l.222 */
 const entreeDeGuerison = (c: Combatant, t: Trauma): EntreeDuJournal =>
-  entreeDeFait(c, faitDeSequelle(c, [{ fiche: garanti(t.traumaId, t.uid, 'fiche de la séquelle guérie'), unites: t.count ?? 1 }], t.location ?? 'corps', -1));
+  entreeDeFait(c, { ...surLaLocalisation(c, t.location ?? 'corps'), fiches: nomDeLaPortee(t), valeur: -1 });
+
+/** L'entrée de l'étape `convalescence` de la séquelle `t` de `c`. LDB 18 l.204, l.222, l.231 */
+const entreeDeConvalescence = (c: Combatant, t: Trauma, convalescence: EtapeDeConvalescence): EntreeDuJournal =>
+  entreeDeFait(c, { ...surLaLocalisation(c, t.location ?? 'corps'), fiches: nomDeLaPortee(t), valeur: 0, convalescence });
 
 /** Pose `neuves`, à une même Localisation, sur `c` (`avecSequelles`) et rend le fait de la pose : les séquelles qui portent
  *  leur fiche (`traumaId`), dans leur ordre ; rien si aucune n'en porte. Une marque sans fiche et une amputation en attente
@@ -118,8 +125,7 @@ export function poserLesSequelles(c: Combatant, neuves: readonly SequelleNeuve[]
   const [tete, ...reste] = neuves.filter((t): t is SequelleNeuve & { traumaId: string } => !!t.traumaId);
   if (!tete) return [];
   const fiche = (t: SequelleNeuve & { traumaId: string }): FicheDeSequelle => ({ fiche: t.traumaId, unites: t.count ?? 1 });
-  const fiches: FaitDeSequelle['fiches'] = [fiche(tete), ...reste.map(fiche)];
-  return [entreeDeFait(c, faitDeSequelle(c, fiches, tete.location, fiches.length))];
+  return [entreeDePose(c, [fiche(tete), ...reste.map(fiche)], tete.location)];
 }
 
 /** La fiche de la plaie chirurgicale d'une amputation. LDB 18 l.239 */
@@ -183,8 +189,13 @@ export function traumaRecoveryDays(kind: TraumaKind, severity: TraumaSeverity, {
   return 30 + d10 + (severity === 'majeur' ? 10 : 0);
 }
 
-/** Résout la fiche de déchirure/fracture (`traumas.json`) pour un `{kind,severity,location}` — utilisé
- *  par `resolveCritique` (refs déjà résolues dans `criticals.json`) et l'éditeur (`inflictTrauma`). */
+/** Le dé que tire la convalescence de la séquelle de fiche `id` : le 1d10 d'une fracture ; `undefined`, une séquelle qui n'en
+ *  tire pas. LDB 18 l.202, l.222 */
+export function deDeConvalescence(id: string, cat: Catalogue): DiceSpec | undefined {
+  return traumaFicheById(id, cat).kind === 'fracture' ? { n: 1, sides: 10 } : undefined;
+}
+
+/** La fiche de déchirure ou de fracture (`traumas.json`) d'un `{kind,severity,location}`. */
 export function dechirureFractureFicheId(kind: TraumaKind, severity: TraumaSeverity, location: HitLocation): string {
   const onLeg = LEG.includes(location);
   const sevW = severity === 'majeur' ? 'majeure' : 'mineure';
@@ -328,18 +339,16 @@ export function permanentAmputations(
   });
 }
 
-/** Une déchirure musculaire MAJEURE de jambe guérit en DEUX temps (LDB 18 l.231) : après la 1ʳᵉ moitié
- *  (recoveryTotal/2), la pénalité de mobilité passe de −20 à −10 ; la 2ᵉ moitié achève la guérison. */
-function downgradeTornMuscle(t: Trauma, leftDays: number, shape?: BodyShape): string | null {
+/** La rémission partielle de `t`, à `leftDays` jours de son terme : `null` hors de son passage. LDB 18 l.231 ; CRB 038 l.240 */
+function downgradeTornMuscle(t: Trauma, leftDays: number): EtapeDeConvalescence | null {
   if (t.crb && t.kind === 'dechirure' && t.severity === 'majeur' && t.recoveryTotal != null) {
-    return (t.recoveryDays ?? 0) > t.recoveryTotal / 2 && leftDays <= t.recoveryTotal / 2
-      ? tr('tra.remissionCrb', { loc: locationLabel(t.location, shape) }) : null;
+    return (t.recoveryDays ?? 0) > t.recoveryTotal / 2 && leftDays <= t.recoveryTotal / 2 ? { etape: 'remission', crb: true } : null;
   }
   const esq = opsOfType(t.ops ?? [], 'skillMod').find((o) => o.skill.id === 'esquive');
   if (t.kind !== 'dechirure' || t.severity !== 'majeur' || esq?.mod !== -20 || t.recoveryTotal == null) return null;
   if (leftDays > t.recoveryTotal / 2) return null; // pas encore à la mi-durée
   esq.mod = -10; // rémission partielle (LDB 18 l.231)
-  return tr('tra.tornRemission', { loc: locationLabel(t.location ?? 'corps', shape) });
+  return { etape: 'remission' };
 }
 
 /**
@@ -349,19 +358,19 @@ function downgradeTornMuscle(t: Trauma, leftDays: number, shape?: BodyShape): st
  */
 function fractureSequela(severity: string, location: HitLocation, shape: BodyShape | undefined, cat: Catalogue, crb: boolean): SequelleNeuve {
   const pen = severity === 'majeur' ? -10 : -5;
-  const label = tr('tra.fractureSequelaLabel', { loc: locationLabel(location, shape) });
+  const fiche = traumaFicheById(location === 'tete' ? 'fracture-mal-ressoudee-tete' : 'fracture-mal-ressoudee-membre', cat);
+  const pose = { label: tr('tra.fractureSequelaLabel', { loc: locationLabel(location, shape) }), traumaId: fiche.id, location };
   if (crb) {
     // CRB 038 l.222-230. Tête et bras n’affectent que les Tests sollicitant la zone.
     const mod = severity === 'majeur' ? -2 : -1;
-    const t: SequelleNeuve = { label, location, crb: true, fractureMalRessoudee: severity === 'majeur' ? 'majeur' : 'mineur' };
+    const t: SequelleNeuve = { ...pose, crb: true, fractureMalRessoudee: severity === 'majeur' ? 'majeur' : 'mineur' };
     if (location === 'corps' || LEG.includes(location)) {
       t.passiveKind = 'intrinseque';
       t.ops = [{ op: 'moveMod', mod }];
     }
     return t;
   }
-  if (location === 'tete') return { label, location, ops: [{ op: 'skillMod', skill: { id: 'langue' }, mod: pen }], desc: traumaFicheById('fracture-mal-ressoudee-tete', cat).desc };
-  return { label, location, ops: [{ op: 'charMod', characteristic: 'agilite', mod: pen }], desc: traumaFicheById('fracture-mal-ressoudee-membre', cat).desc };
+  return { ...pose, desc: fiche.desc, ops: [location === 'tete' ? { op: 'skillMod', skill: { id: 'langue' }, mod: pen } : { op: 'charMod', characteristic: 'agilite', mod: pen }] };
 }
 
 /** Difficulté du Test de fin de fracture (LDB 18 l.202/212) selon la sévérité. */
@@ -372,18 +381,18 @@ export function fractureEndDifficulty(severity: string): Difficulty {
 /**
  * Applique le RÉSULTAT du Test de fin de fracture (séparé du jet pour différer/influencer en cascade) :
  * un échec laisse une SÉQUELLE permanente (−5/−10 Ag, l.202/212), une réussite ressoude proprement.
- * Mute `c.traumas` (ajoute la séquelle) ; renvoie le journal. La fracture résolue a déjà été retirée
- * (et `criticalWounds` décrémenté) par `tickTraumaRecovery`. Partagé eager ⊥ cascade — zéro duplication.
+ * Mute `c.traumas` (ajoute la séquelle) ; rend le fait de sa pose. La fracture résolue a déjà été retirée, et dite guérie,
+ * par `tickTraumaRecovery`.
  */
 export function applyFractureEnd(
-  c: Combatant, success: boolean, severity: string, location: string, label: string,
-  cat: Catalogue = catalogueDuProcessus(), log: Applique = [], crb = regimeDesBlessures(cat).regime === 'crb',
-): string[] {
-  if (success) return [tr('tra.fractureHealed', { name: nomDe(c), label })];
+  c: Combatant, success: boolean, severity: string, location: string,
+  cat: Catalogue = catalogueDuProcessus(), crb = regimeDesBlessures(cat).regime === 'crb',
+): Applique {
+  if (success) return [];
   const t = fractureSequela(severity, location as HitLocation, c.bodyShape, cat, crb);
-  c.traumas = avecSequelles(c.traumas, [t]);
+  const log = poserLesSequelles(c, [t]);
   if (t.crb && (t.location === 'corps' || LEG.includes(t.location))) perdreLaBase(c, 'agilite', severity === 'majeur' ? 20 : 10, log, cat);
-  return [tr('tra.fractureSequela', { name: nomDe(c), label })];
+  return log;
 }
 
 /**
@@ -412,33 +421,33 @@ export function tickTraumaRecovery(c: Combatant, days: number, defer: UpkeepDefe
       // reste chirurgicale (le moignon exige toujours une opération), débarrassée de son décompte d'escalade.
       remaining.push({ ...t, amputateAfterDays: undefined, amputateSequel: undefined });
       if (t.amputateSequel) remaining.push(...avecSequelles([...c.traumas, ...remaining], [traumaById(t.amputateSequel, t.location, cat, t.critiqueId ? true : undefined)]).slice(-1));
-      if (t.amputateSequel) log.push(entreeDeFait(c, faitDeSequelle(c, [{ fiche: t.amputateSequel, unites: 1 }], t.location ?? 'corps', 1))); // AA 07 l.180
+      if (t.amputateSequel) log.push(entreeDePose(c, [{ fiche: t.amputateSequel, unites: 1 }], t.location ?? 'corps')); // AA 07 l.180
       continue;
     }
     if (t.recoveryDays == null) { remaining.push(t); continue; }
     const left = t.recoveryDays - days;
     if (left > 0) {
       const next = { ...t, recoveryDays: left };
-      const msg = downgradeTornMuscle(t, left, c.bodyShape);
-      if (msg) log.push(ligneDeTexte(tr('tra.tornRemissionLine', { name: nomDe(c), msg })));
+      const remission = downgradeTornMuscle(t, left);
+      if (remission) log.push(entreeDeConvalescence(c, t, remission));
       remaining.push(next);
       continue;
     }
     // Résolu : la fracture/déchirure est retirée, la Blessure critique décomptée (l.222).
     if (!t.critiqueId) decompterUnCritiqueGueri(c);
     if (t.kind === 'fracture' && !t.fractureSet) fractureTests.push({ severity: t.severity ?? 'mineur', location: t.location ?? '', label: t.label, crb: !!t.crb });
-    else log.push(entreeDeGuerison(c, t));
+    log.push(entreeDeGuerison(c, t));
   }
   c.traumas = remaining;
   pertesPermanentes(c, log, cat); // pied perdu à échéance, CRB 038 l.195
-  solderLesCritiques(c, cat);
+  log.push(...solderLesCritiques(c, cat));
   // Test de fin de fracture (l.202/212) : le producteur NOMME ce qui est testé (« Test de Résistance »)
   // et DIFFÈRE — la valeur est celle de la porte (`testValue` : États compris), la conséquence est
   // appliquée par l'applier `convalescence-fracture` (`applyFractureEnd`). La porte est EXIGÉE au type : il n'y
   // a pas de chemin où cette fracture se résout dans le dos du joueur.
   for (const f of fractureTests) {
     defer({ kind: 'convalescence-fracture', label: `Convalescence — ${f.label}`, test: { skill: { id: 'resistance' } }, difficulty: fractureEndDifficulty(f.severity),
-      meta: { severity: f.severity, location: f.location, traumaLabel: f.label, ...(f.crb && { crb: true }) } });
+      meta: { severity: f.severity, location: f.location, ...(f.crb && { crb: true }) } });
   }
   return log;
 }
@@ -462,7 +471,7 @@ export function cureCriticalWounds(c: Combatant, n: number, cat: Catalogue = cat
     } else kept.push(t);
   }
   c.traumas = kept;
-  solderLesCritiques(c, cat);
+  log.push(...solderLesCritiques(c, cat));
   return log;
 }
 
@@ -604,7 +613,7 @@ export function consolidateAmputations(c: Combatant, cat: Catalogue = catalogueD
         plaies[0].epreuveDuCumul = plaies[0].perRound?.testAuCumul;
         for (const p of plaies) { delete p.perRound; p.awaitingMedicalAid = false; }
       }
-      log.push(entreeDeFait(c, faitDeSequelle(c, [{ fiche: cible.id, unites: posee.count ?? 1 }], loc, 1, { nombre: total, de: f.id })));
+      log.push(entreeDePose(c, [{ fiche: cible.id, unites: posee.count ?? 1 }], loc, { nombre: total, de: f.id }));
     }
   }
   c.traumas = kept;
@@ -768,18 +777,17 @@ export function stampCriticalEscalation(
  * États `whenClear` n'est plus porté : retire le marqueur, décompte la Blessure critique (`criticalWounds`) et
  * octroie la cicatrice (fiche `scar`, séquelle PERMANENTE visible/éditable). Appelé au POINT UNIQUE de retrait
  * d'État (`retirerLEtat`) — l'instant où le dernier État associé tombe. Idempotent (le marqueur retiré ne
- * refait pas feu). Mute `c`, renvoie le journal. */
-export function settleHealedCriticals(c: Combatant, cat: Catalogue = catalogueDuProcessus()): string[] {
+ * refait pas feu). Mute `c`, rend le fait de chaque cicatrice posée. */
+export function settleHealedCriticals(c: Combatant, cat: Catalogue = catalogueDuProcessus()): Applique {
   const carriers = (c.traumas ?? []).filter((t) => t.onHealGrant && !t.critiqueId);
   if (!carriers.length) return [];
-  const log: string[] = [];
+  const log: Applique = [];
   for (const t of carriers) {
     const g = t.onHealGrant!;
     if (g.whenClear.some((name) => (c.conditions ?? []).some((x) => x.id === name))) continue; // LDB 18 l.304 : un État associé encore porté ⇒ Blessure critique non guérie
     decompterUnCritiqueGueri(c); // la Blessure critique est guérie (l.304)
-    const scar = traumaById(g.scar, t.location, cat);
-    c.traumas = avecSequelles(c.traumas, [scar]).filter((x) => x !== t);
-    log.push(tr('tra.scarLeft', { name: nomDe(c), label: scar.label }));
+    log.push(...poserLesSequelles(c, [traumaById(g.scar, t.location, cat)]));
+    c.traumas = c.traumas?.filter((x) => x !== t);
   }
   return log;
 }
@@ -846,18 +854,16 @@ export function hasLimbAwaitingAid(c: Combatant): boolean {
   return (c.traumas ?? []).some((t) => t.drCible != null && t.awaitingMedicalAid);
 }
 /** Usage du membre RÉCUPÉRÉ (Test étendu de Guérison atteint) : retire la séquelle « membre désactivé »
- *  d'`uid` donné parmi `recoverableTraumas` (sans `uid` : la première) et renvoie ses `recoveryPenalty` (posées par l'appelant via
- *  `applyOps`, avec une durée d'horloge partagée 1d10 jours) + le journal. #193 : un `testMod{characteristic:'capacite-de-combat'}`
+ *  d'`uid` donné parmi `recoverableTraumas` et rend ses `recoveryPenalty` (posées par l'appelant via
+ *  `applyOps`, avec une durée d'horloge partagée 1d10 jours) + le fait de sa guérison. #193 : un `testMod{characteristic:'capacite-de-combat'}`
  *  de la `recoveryPenalty` (même donnée pour brasD/brasG) est ICI scopé à la main RÉELLE du membre — portée
  *  MEMBRE (« Tests effectués avec ce bras ») au lieu d'un `charMod` global historique. */
-export function recoverDisabledLimb(c: Combatant, uid?: string): { critiqueId?: string; penalty: import('./ops').GameOp[]; log: string[] } {
-  const pool = recoverableTraumas(c);
-  const t = uid === undefined ? pool[0] : pool.find((x) => x.uid === uid);
-  if (!t) return { penalty: [], log: [tr('tra.noLimbToRehab', { name: nomDe(c) })] };
+export function recoverDisabledLimb(c: Combatant, uid: string): { critiqueId?: string; penalty: import('./ops').GameOp[]; log: Applique } {
+  const t = garanti(recoverableTraumas(c).find((x) => x.uid === uid), uid, 'membre à rééduquer');
   c.traumas = (c.traumas ?? []).filter((x) => x !== t);
   const hand = mainDuBras(t.location);
   const penalty = (t.recoveryPenalty ?? []).map((o) => (hand && o.op === 'testMod' && (o.duBras || o.characteristic === 'capacite-de-combat') ? { ...o, weaponHand: hand } : { ...o }));
-  return { ...(t.critiqueId && { critiqueId: t.critiqueId }), penalty, log: [tr('tra.limbRestored', { name: nomDe(c), label: t.label, loc: locationLabel(t.location ?? 'corps', c.bodyShape) })] };
+  return { ...(t.critiqueId && { critiqueId: t.critiqueId }), penalty, log: [entreeDeGuerison(c, t)] };
 }
 
 /** Le personnage ne peut PAS manier d'arme à deux mains (amputation de main/bras, LDB 18 l.263) — sauf
@@ -867,7 +873,7 @@ export function recoverDisabledLimb(c: Combatant, uid?: string): { critiqueId?: 
 export function cannotWieldTwoHanded(c: Combatant, cat: Catalogue = catalogueDuProcessus()): boolean {
   // Crochet PORTÉ et ENTRAÎNÉ (400 PX, LDB 73) : rachète entièrement la pénalité « deux mains ».
   if ((c.items ?? []).some((i) => i.trappingId === 'crochet' && i.equipped && i.prosthesisTrained)) return false;
-  if (c.activeEffects?.some((e) => e.membreInutilisable)) return true;
+  if (effetsAgissants(c).some((e) => e.membreInutilisable)) return true;
   return pmods(c, 'maxWeaponHands', undefined, cat).some((o) => o.hands < 2);
 }
 
@@ -886,17 +892,14 @@ export function surgeryTraumas(c: Combatant): Trauma[] {
 }
 
 /** Retire le trauma chirurgical d'`uid` donné PARMI les blessures chirurgicales (le joueur choisit
- *  quelle Blessure Critique opérer s'il y en a plusieurs ; sans `uid` : la première), opération réussie ;
- *  décrémente `criticalWounds`. Mute `c`, renvoie le journal. Les dégâts et l'Infection de l'opération (LDB 10 l.184)
+ *  quelle Blessure Critique opérer s'il y en a plusieurs), opération réussie ;
+ *  décrémente `criticalWounds`. Mute `c`, rend le fait de sa guérison. Les dégâts et l'Infection de l'opération (LDB 10 l.184)
  *  sont appliqués par l'appelant (`medicFlow`) : ils dépendent de `loseWounds`/`poserLEtat`, hors de ce module pur. */
-export function removeSurgicalTrauma(c: Combatant, uid?: string, cat: Catalogue = catalogueDuProcessus()): string[] {
-  const surg = surgeryTraumas(c);
-  const t = uid === undefined ? surg[0] : surg.find((x) => x.uid === uid);
-  if (!t) return [tr('tra.noSurgicalWound', { name: nomDe(c) })];
+export function removeSurgicalTrauma(c: Combatant, uid: string, cat: Catalogue = catalogueDuProcessus()): Applique {
+  const t = garanti(surgeryTraumas(c).find((x) => x.uid === uid), uid, 'plaie opérée');
   c.traumas = (c.traumas ?? []).filter((x) => x !== t);
-  if (t.critiqueId) solderLesCritiques(c, cat);
-  else if (!t.cosmetic) decompterUnCritiqueGueri(c); // une cicatrice n'est pas une Blessure critique comptée (déjà décomptée à la guérison)
-  return [tr('tra.surgeryDone', { name: nomDe(c), label: t.label, loc: locationLabel(t.location ?? 'corps', c.bodyShape) })];
+  if (!t.critiqueId && !t.cosmetic) decompterUnCritiqueGueri(c); // une cicatrice n'est pas une Blessure critique comptée (déjà décomptée à la guérison)
+  return [entreeDeGuerison(c, t), ...(t.critiqueId ? solderLesCritiques(c, cat) : [])];
 }
 
 /** Le personnage a-t-il un trauma que la Compétence Guérison peut encore traiter ?
@@ -928,26 +931,27 @@ function eligibleForHeal(t: Trauma, cat: Catalogue): boolean {
  *    la Guérison ne fait que DIAGNOSTIQUER le délai restant (jours avant réutilisation du membre) ;
  *  - fracture dans la semaine (l.204) → « réduite » (bandée) ⟹ pas de Test de Résistance de fin.
  */
-export function treatTrauma(c: Combatant, dr: number, success = true, cat: Catalogue = catalogueDuProcessus()): string[] {
-  const t = traumaATraiter(c, cat);
-  if (!t) return [tr('tra.nothingTreatable', { name: nomDe(c) })];
+export function treatTrauma(c: Combatant, dr: number, success = true, cat: Catalogue = catalogueDuProcessus()): Applique {
+  const t = garanti(traumaATraiter(c, cat), c.id, 'trauma à traiter');
   if (!t.crb || success) t.healAccelerated = true; // CRB 038 l.240 : le bénéfice est unique
-  if (!success) return [tr('tra.treatFailed', { name: nomDe(c), label: t.label })];
+  if (!success) return [entreeDeConvalescence(c, t, { etape: 'soinManque' })];
   if (t.kind === 'fracture') {
     t.fractureSet = true;
-    return [tr('tra.fractureSet', { name: nomDe(c), loc: locationLabel(t.location ?? 'corps', c.bodyShape) })];
+    return [entreeDeConvalescence(c, t, { etape: 'reduite' })];
   }
   if (t.severity === 'majeur') { // déchirure majeure : la Guérison n'accélère rien, elle DIAGNOSTIQUE (l.231)
-    return [tr('tra.tornDiagnosed', { name: nomDe(c), loc: locationLabel(t.location ?? 'corps', c.bodyShape), days: t.recoveryDays ?? 0 })];
+    return [entreeDeConvalescence(c, t, { etape: 'diagnostiquee', reste: t.recoveryDays ?? 0 })];
   }
-  const cut = t.crb ? Math.max(1, dr) : 1 + Math.max(0, dr);
-  t.recoveryDays = Math.max(0, (t.recoveryDays ?? 0) - cut);
+  const avant = t.recoveryDays ?? 0;
+  const reste = Math.max(0, avant - (t.crb ? Math.max(1, dr) : 1 + Math.max(0, dr)));
+  t.recoveryDays = reste;
+  const log: Applique = [entreeDeConvalescence(c, t, { etape: 'raccourcie', jours: avant - reste, reste })];
   if (t.crb && !t.recoveryDays) {
     c.traumas = c.traumas?.filter((x) => x !== t);
     if (!t.critiqueId) decompterUnCritiqueGueri(c);
-    else solderLesCritiques(c, cat);
+    log.push(entreeDeGuerison(c, t), ...(t.critiqueId ? solderLesCritiques(c, cat) : []));
   }
-  return [tr('tra.recoveryShortened', { name: nomDe(c), label: t.label, cut, left: t.recoveryDays })];
+  return log;
 }
 
 /** Palier d'entraînement d'une prothèse, tel que son entrée de catalogue le DÉCLARE (LDB 73). */
@@ -1031,7 +1035,7 @@ const PASSIVE_CANCELLERS: Record<PassiveKind, ('determination' | 'painless' | 'p
   faim: [], // annulé par `noHunger` (flag de sort) — géré à la source Faim (P2), pas par une prothèse de séquelle
   magique: [], // effet actif : rien ne l'annule (il expire) ; pool selon sa source (`poolDeNonCumul`)
   etat: [], // État (LDB 16) : annulé NON PAS ici mais par le flag de combat `ignoreStatePenalties` (au consommateur) ; pool des États (LDB 16 l.13)
-  ivresse: [], // Ivresse (LDB 09) : gaté à la SOURCE par le flag `drunkIgnore` (Détermination, 1 Round)
+  ivresse: [], // LDB 09 l.487 : par la suspension de sa source (`sourceSuspended`)
   intrinseque: [],
 };
 
@@ -1063,7 +1067,7 @@ function traumaOpKind(op: GameOp): PassiveKind {
  *  les sources SANS séquelle (maladie/faim — gating par Détermination seule) l'omettent. */
 function modSurvives(c: Combatant, kind: PassiveKind, cat: Catalogue, t?: Trauma): boolean {
   for (const canc of PASSIVE_CANCELLERS[kind]) {
-    if (canc === 'determination' && (c.activeEffects ?? []).some((e) => e.ignoreCritMods)) return false;
+    if (canc === 'determination' && effetsAgissants(c).some((e) => e.ignoreCritMods)) return false;
     if (canc === 'painless' && t && painlessIgnores(c, t, cat)) return false;
     if (canc === 'prosthesis-all' && t && prosthesisCancels(c, t, 'all')) return false;
     if (canc === 'prosthesis-move' && t && prosthesisCancels(c, t, 'movement')) return false;
@@ -1123,11 +1127,8 @@ export function passiveMods(c: Combatant, cat: Catalogue = catalogueDuProcessus(
   if (c.thirst && penaliteDEchec('faim-et-soif', cat) === 'caracteristiques' && modSurvives(c, 'faim', cat)) { // LDB 18 l.340.
     for (const key of CHAR_KEYS) for (const mod of thirstCharPenalties(c, key)) out.push({ op: { op: 'charMod', characteristic: key, mod }, ...faim });
   }
-  // Ivresse (LDB 09 l.475) : kind `ivresse`. Gaté à la
-  // SOURCE par la Détermination : « ignorer les modificateurs négatifs de l'ivresse » (flag `drunkIgnore`).
-  if (!hasActiveFlag(c, 'drunkIgnore')) {
-    for (const key of CHAR_KEYS) for (const mod of drunkCharPenalties(c, key)) out.push({ op: { op: 'charMod', characteristic: key, mod }, kind: 'ivresse', label: tr('tra.kindIvresse'), src: { category: 'skills', id: 'resistance-a-l-alcool' } });
-  }
+  // LDB 09 l.475, l.487
+  for (const key of CHAR_KEYS) for (const mod of drunkCharPenalties(c, key)) out.push({ op: { op: 'charMod', characteristic: key, mod }, kind: 'ivresse', label: tr('tra.kindIvresse'), src: SOURCE_DE_L_IVRESSE });
   // États (LDB 16) : leur `passive: OpPassive[]` (pénalité de Test → `testMod`, bonus à l'attaquant →
   // `incomingAttackMod`, échelle de Mouvement…) émis kind `etat` (pool NON-CUMUL, le pire seul, LDB 16 l.13).
   // La magnitude d'un `testMod` est multipliée par les pions quand l'entrée porte `perStack` (LDB 16 l.11) ;

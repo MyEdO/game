@@ -1,9 +1,7 @@
 /* Le lieu où le groupe se tient, hors interlude, sur sa carte plein écran. MyEdO/game#7025 */
 .lieu-ouvert .surface-de-l-ecran > .plan-de-la-carte > svg { pointer-events: none; }
-/* le cartouche se serre sur son nom, ses gestes à côté */
-.lieu-ouvert .place-cadre:has(> .de-titre) { justify-content: flex-start; }
+/* le cartouche se serre sur son nom */
 .lieu-ouvert .de-titre { flex: 0 1 auto; width: auto; }
-.lieu-ouvert .de-titre + .gestes { flex: none; align-self: center; }
 /* chaque cadre prend la hauteur de ce qu'il dit, sans dépasser sa place */
 .lieu-ouvert :is(.sur-place, .nouvelles > .cadre) { flex: 1; align-self: flex-start; max-height: 100%; }
 .lieu-ouvert .sur-place > .fond { gap: 7px; padding-top: 24px; }
@@ -13,7 +11,8 @@
 .lieu-ouvert .sur-place .plaque { height: auto; max-width: 100%; text-align: center; }
 .lieu-ouvert .sur-place .plaque > div { white-space: normal; min-height: 28px; }
 .lieu-ouvert .sur-place .rang > .plaque { margin-left: auto; }
-.lieu-ouvert .sur-place .modes { display: flex; flex: 1; flex-wrap: wrap; justify-content: flex-end; gap: 6px; min-width: 0; }
+.lieu-ouvert .sur-place .modes { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px; min-width: 0; }
+.lieu-ouvert .nouvelles > .cadre > .fond > * { flex: none; }
 .lieu-ouvert .nouvelles .avis { display: flex; align-items: center; gap: 10px; }
 .lieu-ouvert .nouvelles .avis > * { flex: none; }
 .lieu-ouvert .nouvelles .avis > :nth-child(2) { flex: 1; min-width: 0; }
@@ -26,7 +25,7 @@
 .lieu-ouvert .sur-place .gestes { display: flex; flex-direction: column; align-items: stretch; gap: 7px; }
 /* le socle se serre sur les héros présents, au lieu et sur la carte du tour */
 :is(.lieu-ouvert, .carte-du-tour) .socle-compagnie { flex: 0 1 auto; margin-inline: auto; }
-:is(.lieu-ouvert, .carte-du-tour) .socle-compagnie .rang-heros { grid-auto-columns: 220px; }
+:is(.lieu-ouvert, .carte-du-tour) .socle-compagnie .rang-heros { grid-auto-columns: minmax(150px, 220px); }
 /* au téléphone, le plan se voit entre le cartouche et ce qu'on fait sur place */
 @media (max-width: 899px) {
   .lieu-ouvert .scene-fixe {

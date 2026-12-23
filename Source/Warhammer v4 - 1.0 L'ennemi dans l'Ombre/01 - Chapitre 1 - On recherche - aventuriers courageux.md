@@ -154,32 +154,32 @@ Ces ragots montrent aux joueurs que le monde est vaste, et qu'il se passe des ch
 
 Comme la plupart des rumeurs, celles qui suivent mélangent le vrai et le faux. La plupart sont exagérées et ont évolué au fur et à mesure des récits, mais elles comportent toutes une part de vérité. Tous les PNJ qui les racontent y croient d'ailleurs dur comme fer, et sont susceptibles de se vexer si quelqu'un les remet en doute ou se moque d'eux. Ce monde est plein de superstitions, la magie y existe et la plupart des gens considère les évènements improbables comme tout à fait possibles.
 
-- 0 *Le village de Blutroch a été anéanti par une maladie mystérieuse qui fait apparaître des plaques rouges sur ceux qui en sont atteints. Restez à distance de tous ceux qui ont des marques rouges !*
+- *Le village de Blutroch a été anéanti par une maladie mystérieuse qui fait apparaître des plaques rouges sur ceux qui en sont atteints. Restez à distance de tous ceux qui ont des marques rouges !*
   - Cette rumeur ne sert que pour l'ambiance ; à vous de voir si elle est vraie ou non.
-- 0 *L'Empereur a une sœur cachée dans le Grand Hospice au nord d'Altdorf. Elle est la honte secrète de l'Empire !* Partiellement vrai. Une résidente du Grand Hospice prétend effectivement être la sœur de l'Empereur, mais il vous appartient de décider si c'est le cas.
-- 0 *La route d'Altdorf est infestée de bandits. Rien que la semaine dernière, une diligence y est restée. Nous vivons des temps difficiles, et il serait temps que l'Empereur s'intéresse à son peuple.*
+- *L'Empereur a une sœur cachée dans le Grand Hospice au nord d'Altdorf. Elle est la honte secrète de l'Empire !* Partiellement vrai. Une résidente du Grand Hospice prétend effectivement être la sœur de l'Empereur, mais il vous appartient de décider si c'est le cas.
+- *La route d'Altdorf est infestée de bandits. Rien que la semaine dernière, une diligence y est restée. Nous vivons des temps difficiles, et il serait temps que l'Empereur s'intéresse à son peuple.*
   - Exact. Les diligences ont du mal à circuler comme le groupe s'en apercevra bientôt.
-- 0 *Un loup blanc sacré d'Ulric a été repéré dans la Drakwald, près de Delberz. Des prêtres d'Ulric sont sur place pour le retrouver.* À vous de voir si cette rumeur est vraie ou non.
-- 0 *Le village de Teufelfeuer a été incendié par Fabergus Heinzdork, le répurgateur. Il avait découvert que les villageois faisaient commerce avec le démon, quelque chose en rapport avec de la viande crue qu'ils auraient mangée !*
+- *Un loup blanc sacré d'Ulric a été repéré dans la Drakwald, près de Delberz. Des prêtres d'Ulric sont sur place pour le retrouver.* À vous de voir si cette rumeur est vraie ou non.
+- *Le village de Teufelfeuer a été incendié par Fabergus Heinzdork, le répurgateur. Il avait découvert que les villageois faisaient commerce avec le démon, quelque chose en rapport avec de la viande crue qu'ils auraient mangée !*
   - Cette rumeur annonce les évènements à venir dans l'Empire ; à vous de voir si elle dit vrai.
-- 0 *Les routes sont de plus en plus mauvaises, parce que l'Empereur ne prend plus la peine de les entretenir : il est trop occupé à financer l'armée pour qu'elle résolve des problèmes comme la situation à Ubersreik.*
+- *Les routes sont de plus en plus mauvaises, parce que l'Empereur ne prend plus la peine de les entretenir : il est trop occupé à financer l'armée pour qu'elle résolve des problèmes comme la situation à Ubersreik.*
   - L'Empereur investit beaucoup d'argent dans l'armée d'état d'Altdorf, et trois de ses régiments sont actuellement stationnés à Ubersreik. Pour en savoir plus, voyez la **Boîte d'Initiation** de **WFJDR**.
-- 0 *La dernière fois que je suis allé à Altdorf je… je me suis senti bizarre. Ça doit être à cause de tous ces sorciers. Trop de sorciers dans la capitale, j'imagine.*
+- *La dernière fois que je suis allé à Altdorf je… je me suis senti bizarre. Ça doit être à cause de tous ces sorciers. Trop de sorciers dans la capitale, j'imagine.*
 
 Partiellement vrai. Il se passe quelque chose à Altdorf, mais ce n'est pas à cause des sorciers. Les prochains épisodes de **L'Ennemi Intérieur** en diront plus.
 
-- 0 *Le zoo d'Altdorf est fermé depuis des semaines. J'ai entendu dire que Griffe Mortelle, le griffon de l'Empereur, a tout dévasté. Probablement parce que celui-ci n'est pas venu le voir depuis des mois.*
+- *Le zoo d'Altdorf est fermé depuis des semaines. J'ai entendu dire que Griffe Mortelle, le griffon de l'Empereur, a tout dévasté. Probablement parce que celui-ci n'est pas venu le voir depuis des mois.*
   - Cette rumeur circule dans tout Altdorf, et est exacte : l'Empereur se tient à l'écart de son griffon pour des raisons qui seront révélées dans les volets suivants de **L'Ennemi Intérieur**.
-- 0 *Le temps va se gâter et il va pleuvoir demain.* Probablement vrai. Il pleut beaucoup dans cette région de l'Empire. Et comme c'est l'hiver, il pourrait même se mettre à neiger.
-- 0 *Ne quittez pas la route pour passer par les bois. Ceux qui l'ont fait n'en sont jamais revenus : ils ont été dévorés par des hommes-bêtes ou pire encore.*
+- *Le temps va se gâter et il va pleuvoir demain.* Probablement vrai. Il pleut beaucoup dans cette région de l'Empire. Et comme c'est l'hiver, il pourrait même se mettre à neiger.
+- *Ne quittez pas la route pour passer par les bois. Ceux qui l'ont fait n'en sont jamais revenus : ils ont été dévorés par des hommes-bêtes ou pire encore.*
   - Cette rumeur se révèle bien trop souvent exacte.
-- 0 *Le maire de Grunburg a été mis au bûcher, il y a quelques mois, pour avoir fricoté avec le Chaos. On l'a entendu parler à son chat, et il ajoutait du sang humain dans son lait. Plusieurs témoins l'ont entendu lui dire : « Arrête de miauler et vient boire ton bon sang de lait ! »*
+- *Le maire de Grunburg a été mis au bûcher, il y a quelques mois, pour avoir fricoté avec le Chaos. On l'a entendu parler à son chat, et il ajoutait du sang humain dans son lait. Plusieurs témoins l'ont entendu lui dire : « Arrête de miauler et vient boire ton bon sang de lait ! »*
   - Le ton humoristique de cette rumeur participe à l'ambiance. À vous de décider si elle est fondée ou pas.
-- 0 *D'étranges lumières ont été vues dans le ciel vers l'est. On aurait dit des démons dansant parmi les étoiles.* Cette rumeur contribue également à poser le décor ; à vous de décider de sa véracité.
-- 0 *Le colonel Sievers, des forces d'Ostland, est revenu des Principautés Frontalières. Les peaux-vertes ont dû être vaincues ! C'est une grande victoire pour l'Empereur !* Les peaux-vertes n'ont pas été battues. Sievers est ici pour avertir l'Empereur que les orcs et les gobelins se rassemblent au sud du Col du Feu Noir, ce qui aura des conséquences au cours du dernier volet de **L'Ennemi Intérieur : L'Empire en Ruines**.
-- 0 *Les patrouilleurs routiers sont tous corrompus et on ne peut pas leur faire confiance.*
+- *D'étranges lumières ont été vues dans le ciel vers l'est. On aurait dit des démons dansant parmi les étoiles.* Cette rumeur contribue également à poser le décor ; à vous de décider de sa véracité.
+- *Le colonel Sievers, des forces d'Ostland, est revenu des Principautés Frontalières. Les peaux-vertes ont dû être vaincues ! C'est une grande victoire pour l'Empereur !* Les peaux-vertes n'ont pas été battues. Sievers est ici pour avertir l'Empereur que les orcs et les gobelins se rassemblent au sud du Col du Feu Noir, ce qui aura des conséquences au cours du dernier volet de **L'Ennemi Intérieur : L'Empire en Ruines**.
+- *Les patrouilleurs routiers sont tous corrompus et on ne peut pas leur faire confiance.*
   - Partiellement vrai. Cette rumeur ne viendra pas de Gustav.
-- 0 *La Schaffenfest de cette année s'annonce comme la plus grande, la plus lucrative et la plus amusante (et probablement la plus dangereuse) à ce jour !*
+- *La Schaffenfest de cette année s'annonce comme la plus grande, la plus lucrative et la plus amusante (et probablement la plus dangereuse) à ce jour !*
   - Tout le monde parle de la Schaffenfest et fera tout pour s'y rendre. Rien que la nourriture des stands de restauration est à tomber.
 
 <span id="page-15-0" data-folio="16"></span>
@@ -347,9 +347,9 @@ C'est là que se trouve une autre auberge-relais appartenant à la compagnie des
 
 Les récompenses suivantes devraient être accordées, en plus de celles pour une bonne interprétation et de bonnes idées pendant la séance (30 à 50 PX en général) :
 
-- 0 10 points pour surprendre Phillipe, le joueur, en train de tricher.
-- 0 20 points par Personnage pour avoir capturé Phillipe.
-- 0 5-20 points pour les Personnages qui persuadent Dame Isolde de les laisser monter dans la diligence.
+- 10 points pour surprendre Phillipe, le joueur, en train de tricher.
+- 20 points par Personnage pour avoir capturé Phillipe.
+- 5-20 points pour les Personnages qui persuadent Dame Isolde de les laisser monter dans la diligence.
 
 N'hésitez pas à accorder des PX pour tout ce qui vous semble le mériter, en utilisant le niveau des récompenses ci-dessus comme indication.
 

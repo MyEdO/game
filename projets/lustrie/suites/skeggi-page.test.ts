@@ -37,11 +37,7 @@ function aLaTour(jouer: (o: { page: HTMLElement; $: (sel: string) => HTMLElement
     ecrireLaSauvegarde(stockage, { ...contenu, id: contenu.id + '-joueur' }, AUTO_SLOT, sauver(x));
     x.partie.fermer();
     demarrer(page, stockage);
-    clic('[data-id="jouer"]');
-    clic('[data-panneau=lieux]');
-    [...page.querySelectorAll<HTMLElement>('[data-resultats] .ligne-de-liste')].find((e) => e.textContent?.includes('Eriksson'))!.querySelector('button')!.click();
-    clic('[data-jouer-ici]');
-    clic('[data-reprendre]');
+    clic('[data-id="continuer"]');
     jouer({ page, $, clic, catalogue, gameTime });
   } finally {
     page.remove();

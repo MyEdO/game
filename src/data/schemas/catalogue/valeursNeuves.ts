@@ -7,7 +7,17 @@ import { LIEU_NEUF } from '../grammaire/lieu';
 import { actorRefSchema, partyWhoSchema, startleCauseSchema, type Condition } from '../grammaire/mecanique';
 import { armeAdverseSchema, hitLocationSchema, marqueurDeGroupeSchema } from '../grammaire/valeurs';
 import type { Catalogue, EntreeDuDataset } from './catalogue';
-import { actionSemee, classeSemee, croissanceSemee, factionSemee, objetSeme, regleSemee, sorteSemee } from './semences';
+import {
+  actionSemee,
+  activiteSemee,
+  classeSemee,
+  croissanceSemee,
+  factionSemee,
+  objetSeme,
+  regleSemee,
+  sorteSemee,
+  contactSeme,
+} from './semences';
 
 /** La Condition « Toujours » : l'absence de condition d'un `when`. */
 export const CONDITION_TOUJOURS: Condition = { kind: 'always' };
@@ -57,6 +67,11 @@ export function recastSousCatalogue(cond: Condition, kind: Condition['kind'], ca
       const id = actionSemee(cat);
       return id === undefined ? undefined : { kind, action: { id } };
     }
+    case 'testDActivite': {
+      if (cond.kind === kind) return cond;
+      const id = activiteSemee(cat);
+      return id === undefined ? undefined : { kind, activite: { id } };
+    }
     case 'crewTest': return { kind: 'crewTest' };
     case 'roundDeCombat': return { kind: 'roundDeCombat' };
     case 'nearestFoe': return cond.kind === 'nearestFoe' ? cond : { kind: 'nearestFoe', op: '<=', value: 3 };
@@ -74,12 +89,19 @@ export function recastSousCatalogue(cond: Condition, kind: Condition['kind'], ca
       return id === undefined ? undefined : { kind, classes: [id] };
     }
     case 'expertConnu': return { kind: 'expertConnu' };
+    case 'casier': return cond.kind === 'casier' ? cond : { kind: 'casier', condamne: true };
+    case 'contact': {
+      if (cond.kind === kind) return cond;
+      const id = contactSeme(cat);
+      return id === undefined ? undefined : { kind, sortes: [id] };
+    }
+    case 'soutien': return cond.kind === kind ? cond : { kind, avocat: true };
     case 'effetDurable': return cond.kind === 'effetDurable' ? cond : { kind: 'effetDurable', id: 'accuse-de-sorcellerie' };
     case 'status': return cond.kind === 'status' ? cond : { kind: 'status', atLeast: { tier: 'bronze', standing: 1 }, who: HEROS };
     case 'tenant': {
       if (cond.kind === kind) return cond;
       const id = factionSemee(cat);
-      return id === undefined ? undefined : { kind, lieu: { lieu: { id: LIEU_NEUF } }, tenant: { faction: { id } } };
+      return id === undefined ? undefined : { kind, tenant: { faction: { id } } };
     }
     case 'presente': {
       if (cond.kind === kind) return cond;
@@ -104,7 +126,7 @@ export function recastSousCatalogue(cond: Condition, kind: Condition['kind'], ca
     }
     case 'ravitaillement': return cond.kind === kind ? cond : { kind, min: 1 };
     case 'contenanceAFlot': return cond.kind === kind ? cond : { kind, min: 1 };
-    case 'interlude': return { kind };
+    case 'interlude': return cond.kind === kind ? cond : { kind };
     case 'dirigeant': return cond.kind === kind ? cond : { kind };
     case 'mecene': return cond.kind === kind ? cond : { kind };
     case 'mouvementDuGroupe': return cond.kind === kind ? cond : { kind, op: '<=', value: 3 };
@@ -114,10 +136,17 @@ export function recastSousCatalogue(cond: Condition, kind: Condition['kind'], ca
     case 'devoirDIntermede': return { kind };
     case 'blocus': return cond.kind === kind ? cond : { kind };
     case 'jungle': return cond.kind === kind ? cond : { kind };
+    case 'presenceDuGuet': return cond.kind === kind ? cond : { kind };
     case 'grief': {
       if (cond.kind === kind) return cond;
       const id = factionSemee(cat);
       return id === undefined ? undefined : { kind, lese: { id } };
+    }
+    case 'lieuxTenus':
+    case 'membresVivants': {
+      if (cond.kind === kind) return cond;
+      const id = factionSemee(cat);
+      return id === undefined ? undefined : { kind, faction: { id }, min: 1 };
     }
     case 'regle': {
       if (cond.kind === kind) return cond;

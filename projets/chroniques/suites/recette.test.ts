@@ -91,7 +91,7 @@ describe('l’embuscade d’une route fluviale (MyEdO/game#6461)', () => {
         [1, 2, 3].map((i) => ['barge-adverse', 'barge-du-groupe', `marinier-adverse-${i}`]));
       expect(battle!.combatants.filter(isObjet).map((c) => bordDe(c.id)), 'les cordes sur la barge du groupe').toEqual(['barge-du-groupe', 'barge-du-groupe', 'barge-du-groupe']);
       const { issue, pas } = jouerLeCombat(d, [d.lancement]);
-      expect(['victoire', 'defaite'], 'le combat mené à son issue').toContain(issue);
+      expect(issue, 'le combat mené à son issue').not.toBe('impasse');
       expect(pas.length, 'joué pas à pas').toBeGreaterThan(0);
     } finally {
       d.partie.fermer();

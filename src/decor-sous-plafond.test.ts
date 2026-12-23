@@ -49,7 +49,7 @@ describe('aucun décor volumique ne traverse une dalle ni un toit (#1343)', () =
     try {
       setDataset('props', [...livres, fixture]);
       expect(haut - bas, 'la case de fixture est sous un pan en pente').toBeGreaterThan(0.5);
-      expect(propFootTiles(fixture.id, pos, undefined, sceneMetresPerTile(posee)), 'la fixture tient dans sa case de pose').toEqual([pos]);
+      expect(propFootTiles(fixture.id, pos, {}, sceneMetresPerTile(posee)), 'la fixture tient dans sa case de pose').toEqual([pos]);
       expect(decorsQuiTraversent(posee)).toEqual([expect.stringContaining('decor-sous-pan')]);
     } finally {
       setDataset('props', livres);

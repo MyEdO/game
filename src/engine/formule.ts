@@ -6,14 +6,18 @@ import { paDuBouclier, paPortes } from './armourBypass';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { regleActive, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { sizeGap, type SizeCategory } from './size';
+import { actorStatus } from './social';
 import { rollDice, type DiceSpec, type RNG } from './dice';
 import type { CharKey, Combatant } from './types';
 import { pxDuBareme, type TermeDeBareme } from './modeleDeProgression';
 import type { Formula, FormuleDe, FormuleLiee, FormuleSansTirage, OpsCtx, PerSL, TermeDeJet, TermeLie } from './ops';
 
-/** Les DR qu'une Formule ou une échelle `PerSL` peut lire : celui du Test courant, celui du Test d'Incantation
- *  et celui du Test de l'auteur. */
-export type DrsDuCtx = Pick<OpsCtx, 'sl' | 'drDIncantation'> & { jetDeLAuteur?: Readonly<{ sl: number }> };
+/** Le champ du contexte où se lit chaque DR du lancer qu'une échelle ou un palier nomme. LRCC 23 l.235 ; LDB 47 l.17 */
+export const CHAMP_DU_DR = { incantation: 'drDIncantation', option: 'drDOption' } as const satisfies Record<Exclude<NonNullable<PerSL['de']>, 'auteur'>, keyof OpsCtx>;
+
+/** Les DR qu'une Formule, une échelle `PerSL` ou un palier peut lire : celui du Test courant, celui du Test d'Incantation,
+ *  ceux alloués à l'option du Sort et celui du Test de l'auteur. */
+export type DrsDuCtx = Pick<OpsCtx, 'sl' | 'drDIncantation' | 'drDOption'> & { jetDeLAuteur?: Readonly<{ sl: number }> };
 
 /** Lecture d'une valeur par Caractéristique : le profil d'un porteur au statbloc (`traitsDuPorteur`). */
 export type LectureDeCarac = (k: CharKey) => number;
@@ -21,12 +25,12 @@ export type LectureDeCarac = (k: CharKey) => number;
 /** Le RÉFÉRENT d'une formule : ses Caractéristiques (`charOf`), leurs Bonus (`bonusOf`) et, pour un combattant,
  *  ses Blessures maximales (`blessuresMax`), ceux qu'il a mis hors de combat (`misHorsDeCombat`), son barème de
  *  récompense (`bareme`), sa Corruption (`corruption`), ses PA portés (`paPortes`) et ceux de son bouclier (`paDuBouclier`),
- *  ses crans de Taille sous une autre (`cransSousLaTaille`) ; pour le navire de campagne, sa Taille (`tailleDuNavire`) et
+ *  ses crans de Taille sous une autre (`cransSousLaTaille`), son Standing (`standing`) ; pour le navire de campagne, sa Taille (`tailleDuNavire`) et
  *  la valeur de sa cargaison (`valeurCargaison`). `cible` est le référent de la cible de l'op (`surLaCible`). */
 export interface Referent {
   carac: LectureDeCarac; bonusDe: LectureDeCarac; blessuresMax?: () => number; misHorsDeCombat?: (victime: string | undefined) => number;
   bareme?: (t: TermeDeBareme) => number; tailleDuNavire?: () => number; valeurCargaison?: () => number; corruption?: () => number; paPortes?: () => number; paDuBouclier?: () => number;
-  cransSousLaTaille?: (taille: SizeCategory) => number;
+  cransSousLaTaille?: (taille: SizeCategory) => number; standing?: () => number;
   cible?: Referent;
 }
 
@@ -47,6 +51,7 @@ export const caracDuCombattant = (ref: Combatant, cat: Catalogue = catalogueDuPr
   paPortes: () => paPortes(ref, cat),
   paDuBouclier: () => paDuBouclier(ref, cat),
   cransSousLaTaille: (taille) => Math.max(0, sizeGap(taille, ref.size, cat)),
+  standing: () => actorStatus(ref, cat).standing,
 });
 
 /** Le référent du lanceur `ref`, la cible de l'op `cible` lisible par `surLaCible`. #6215 */
@@ -88,6 +93,7 @@ export function evaluer<J>(
   if ('paDuBouclier' in f) return ref.paDuBouclier?.() ?? 0;
   if ('cransSousLaTaille' in f) return ref.cransSousLaTaille?.(f.cransSousLaTaille) ?? 0;
   if ('tailleDuLieu' in f) return 0;
+  if ('standing' in f) return ref.standing?.() ?? 0;
   if ('surLaCible' in f) return evaluer((f as { surLaCible: FormuleDe<J> }).surLaCible, ref.cible ?? cibleNonLiee(), jet, indice, stacks, gap, woundsDealt, cat);
   if ('rule' in f) { const v = regleActive(f.rule, cat); return typeof v === 'number' && Number.isFinite(v) ? v : 0; }
   if ('minimum' in f) return Math.max(f.minimum, sous(f.of));
@@ -125,11 +131,13 @@ export function valeurAuxDes(f: Formula, ref: Combatant | Referent, de: (spec: D
 const valeurDuTerme = (t: TermeDeJet, de: (spec: DiceSpec) => number, rolled?: number, drs: DrsDuCtx = {}): number =>
   ('rolled' in t ? rolled ?? 0 : 'sl' in t ? drLu(drs, t.sl === true ? undefined : t.sl) ?? 0 : 'tire' in t ? valeurNonLiee(t) : de(t.dice));
 
-/** Le DR que lit un terme `{ sl }` ou une échelle `PerSL` : celui du Test courant, ou celui que `de` nomme. LRCC 23 l.235 */
-function drLu(drs: DrsDuCtx, de: PerSL['de']): number | undefined {
+/** Le DR que lit un terme `{ sl }`, une échelle ou un palier : celui du Test courant, ou celui que nomme `de`. LRCC 23 l.235 ;
+ *  LDB 47 l.17 */
+export function drLu(drs: DrsDuCtx, de: PerSL['de']): number | undefined {
   if (de === undefined) return drs.sl;
-  if (de === 'incantation') return drs.drDIncantation ?? drDIncantationNonLie();
-  return drs.jetDeLAuteur?.sl ?? jetDeLAuteurNonLie();
+  if (de === 'auteur') return drs.jetDeLAuteur?.sl ?? jetDeLAuteurNonLie();
+  const champ = CHAMP_DU_DR[de];
+  return drs[champ] ?? drDuLancerNonLie(champ);
 }
 
 /** Le DR du Test de l'auteur lu hors de la branche de ce Test : anomalie de portée, jamais un 0 muet. */
@@ -137,9 +145,9 @@ function jetDeLAuteurNonLie(): never {
   throw new Error('MyEdO/game#7491 — DR du Test de l’auteur lu hors d’un Test que l’auteur jette (OpsCtx.jetDeLAuteur, FlowTest.jeteur).');
 }
 
-/** Un DR d'Incantation lu hors d'un contexte de lancer qui le pose : anomalie de portée, jamais un 0 muet. */
-export function drDIncantationNonLie(): never {
-  throw new Error(`#5363 — DR du Test d'Incantation lu hors du contexte d'un lancer qui le pose (OpsCtx.drDIncantation, ctxDuLancer).`);
+/** Un DR du lancer lu hors d'un contexte de lancer qui le pose : anomalie de portée, jamais un 0 muet. */
+function drDuLancerNonLie(champ: (typeof CHAMP_DU_DR)[keyof typeof CHAMP_DU_DR]): never {
+  throw new Error(`#5363 — DR du lancer lu hors du contexte d'un lancer qui le pose (OpsCtx.${champ}, ctxDuLancer).`);
 }
 
 /** Un terme `surLaCible` évalué sans référent de cible : anomalie de portée, jamais un 0 muet. #6215 */

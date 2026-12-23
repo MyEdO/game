@@ -20,11 +20,11 @@ import { sansEsquive } from '../engine/jambes';
 import { nomDe } from '../engine/nom';
 import { battleRng } from './battleRng';
 import { rollFrozenOpposedAttacker } from './combat/triggeredTest';
+import { drainPendingLog } from './combatEffects';
+import { conditionsTenues } from './soldeDuJet';
 import { entiteDAction, evDuGeste, journaliser } from './combatLog';
 import type { RNG } from '../engine/dice';
 import {
-  combatValue,
-  combatBaseValue,
   defenseValue,
   defenseBaseValue,
   DEFENSE_LABEL,
@@ -494,18 +494,6 @@ export function selectedAttackOption(scene: Scene | null, active: Combatant, bat
 }
 
 // ---------------------------------------------------------------------------
-// JET de l'attaquant d'une manœuvre résolue sans étape (Souffle d'un Sort, `applyAreaAttack`)
-// ---------------------------------------------------------------------------
-
-/** Jet d'attaquant d'une manœuvre : CC (mêlée) ou CT (distance/zone), à la Difficulté `difficulty`
- *  (`ManeuverDef.difficulty`). Une manœuvre sans `stat` n'en a pas. LDB 85 l.170, l.320, l.445 */
-export function rollManeuverAttacker(attacker: Combatant, stat: 'capacite-de-combat' | 'capacite-de-tir', rng: RNG, difficulty: Difficulty = DIFFICULTE_PAR_DEFAUT, cat: Catalogue = catalogueDuProcessus()): TestResult {
-  const kind = stat === 'capacite-de-combat' ? 'melee' : 'distance';
-  const jet = { porteur: attacker.id, teste: attackTestOf(attacker, undefined, kind, { cat }) };
-  return { ...rollTest(jet, combatValue(attacker, kind, undefined, cat), difficulty, rng, 0, getTestPolicy(cat)), base: combatBaseValue(attacker, kind, undefined, { cat }) }; // LDB 12 l.160
-}
-
-// ---------------------------------------------------------------------------
 // RÉSOLVEUR GÉNÉRIQUE — UNE fonction joue TOUTE manœuvre depuis sa `ManeuverDef`
 // ---------------------------------------------------------------------------
 
@@ -651,7 +639,7 @@ export function resolveManeuver(
     get().orienterVers(attacker.id, from, to);
   };
   const flushLog = () => {
-    journaliser(get, set, lines, 'attaque', { actorId: attacker.id });
+    journaliser(get, set, lines, 'attaque', { actorId: attacker.id, extra: drainPendingLog(get, set) });
     bus.emit(EVT.SCENE_DIRTY);
   };
 
@@ -956,7 +944,7 @@ export function startBattement(get: Get, set: SetFn, attacker: Combatant, candid
 function etapeDeDistraire(get: Get, mover: Combatant, foe: Combatant): BuiltCascadeStep | undefined {
   const cat = get().catalogue;
   const sujet: TestDesigne = { skill: structuredClone(garanti(distraireDe(mover, cat), mover.id, 'Talent du Distraire').contre) }; // #2097
-  const aT = rollFrozenOpposedAttacker(foe, sujet, 'intermediaire', 0, cat);
+  const aT = rollFrozenOpposedAttacker(foe, sujet, 'intermediaire', conditionsTenues(get()), 0, cat);
   return monoStep({
     id: idDansLaSequence(get, 'distraire'), kind: 'distraire', label: t('fenetre.distraire'),
     groupe: { membres: [mover] }, test: testsDuDistraire(mover, cat).map((skill) => ({ test: { skill: structuredClone(skill) } })), difficulty: 'intermediaire',
@@ -995,7 +983,7 @@ function etapeDuDesarmer(get: Get, mover: Combatant, foe: Combatant): BuiltCasca
   const bonusSlOnSuccess = talentTestSLBonus(mover, teste, (cond) => evalCondition(cond, { flags, gameTime, roundDeCombat: true, actionDuTest: 'desarmer' }, cat), cat);
   const tenue = armeADesarmer(foe, objetDuNarratif(get().campaignNarratif, cat), cat);
   const adverse = corpsACorps(foe, tenue?.type === 'melee' ? tenue : armeDeMainPrincipale(foe, cat));
-  const aT = rollFrozenOpposedAttacker(foe, adverse.teste, DIFFICULTE_PAR_DEFAUT, 0, cat, adverse.ligne);
+  const aT = rollFrozenOpposedAttacker(foe, adverse.teste, DIFFICULTE_PAR_DEFAUT, conditionsTenues(get()), 0, cat, adverse.ligne);
   return monoStep({
     id: idDansLaSequence(get, 'desarmer'), kind: 'desarmer', label: t('fenetre.desarmer'), actor: mover,
     ligne, teste, bonusSlOnSuccess, difficulty: DIFFICULTE_PAR_DEFAUT,
@@ -1051,7 +1039,7 @@ function etapeDIntimider(get: Get, mover: Combatant, action: IdDIntimidation, ci
   const { opposant, test: oppose } = opposition;
   // La valeur du Chef de guerre de l'opposant y est fondue : l'effet d'Intimider est la Peur. CRB 021 l.720 ; A55 de #6165
   const ligne = valeurDuChefDeGuerre(get().scene, get().battle?.combatants ?? [], { actor: opposant, test: oppose, difficulty: DIFFICULTE_PAR_DEFAUT }, PSY.peur, cat);
-  const aT = rollFrozenOpposedAttacker(opposant, oppose, DIFFICULTE_PAR_DEFAUT, 0, cat, ligne);
+  const aT = rollFrozenOpposedAttacker(opposant, oppose, DIFFICULTE_PAR_DEFAUT, conditionsTenues(get()), 0, cat, ligne);
   return monoStep({
     id: idDansLaSequence(get, 'intimider'), kind: 'intimider', label: t('fenetre.intimider'), actor: mover,
     ligne: { test }, difficulty,

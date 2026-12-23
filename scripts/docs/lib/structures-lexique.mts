@@ -663,7 +663,7 @@ export const CONCEPTS: readonly Concept[] = [
   },
   // Porte : `weaponDamageSpecSchema` (`src/data/schemas/grammaire/valeurs.ts`), union de deux branches
   // aux clés DISJOINTES, `{literal}` et `{plusBF, flat, bare?}` — d'où `noyauMin: 1`. `flat` n'est pas
-  // au noyau : `sea-events › effect {d10, flat, sign}` (`manannFactor`) le porte aussi. La
+  // au noyau. La
   // `coPresence` écarte `plusBF` SANS `flat` : les `grantNaturalWeapon` (`mutations`, `traits`,
   // `grammaire/mecanique.ts`) l'étalent sur l'op, mesurés à la dette d'ops. `literal` ne vit que sous
   // `trappings › damage` (mesuré 2026-10-13 sur les 2 racines) : aucun site.
@@ -769,14 +769,14 @@ export const CONCEPTS: readonly Concept[] = [
   },
   {
     id: 'cloture',
-    label: 'clôture de chapitre',
+    label: 'fin de campagne',
     strate: 'Document',
-    // Porte : `clotureSchema` (`src/data/schemas/grammaire/campagne.ts`), clé OPTIONNELLE `cloture`.
+    // Porte : `clotureSchema` (`src/data/schemas/grammaire/campagne.ts`), composée par la liste `clotures` de `formeNarratif`.
     signatures: [
-      { sig: 'titre,when', statut: 'cible' },
-      { sig: 'titre,when+…', statut: 'cible', note: '`sousTitre` est OPTIONNEL au schéma' },
+      { sig: 'id,titre,when', statut: 'cible' },
+      { sig: 'id,titre,when+…', statut: 'cible', note: '`pendantJours` et `sousTitre` sont OPTIONNELS au schéma' },
     ],
-    noyau: ['titre', 'when'],
+    noyau: ['id', 'titre', 'when'],
   },
   {
     id: 'narratif',
@@ -786,7 +786,7 @@ export const CONCEPTS: readonly Concept[] = [
     // n'est que la variante SÉMANTIQUE (`superRefine`) — la FORME est celle-là.
     signatures: [
       { sig: 'affaires,documents,etats,indices,objets,presetsPnj', statut: 'cible' },
-      { sig: 'affaires,documents,etats,indices,objets,presetsPnj+…', statut: 'cible', note: '`ouverture` et `cloture` sont OPTIONNELLES au schéma (#717) : un projet qui pose son cadre de chapitre projette `+…`' },
+      { sig: 'affaires,documents,etats,indices,objets,presetsPnj+…', statut: 'cible', note: '`ouverture` est OPTIONNELLE au schéma (#717) : un projet qui pose son cadre de chapitre projette `+…`' },
     ],
     noyau: ['affaires', 'documents', 'etats', 'indices', 'objets', 'presetsPnj'],
   },
@@ -1029,7 +1029,7 @@ export const ROLES_ENVELOPPE: Record<string, RoleEnveloppe> = {
   'sous-titre': { cible: 'title', divergentes: [] },
   // `effect` et `hint` ne sont pas des divergentes (#1467 L1b V-P2) : le détecteur classe par TYPE,
   // pas par NOM de clé, et ces deux-là ne portent pas de prose.
-  //   `crew-morale.json › factors[].effect` et `sea-events.json › manann.factors[].effect` = effet de
+  //   `crew-morale.json › factors[].effect` et `jauges.json › facteurs[].effect` = effet de
   //     dés signé `{sign, dice}` (`effetSigneSchema`, `src/data/schemas/grammaire/valeurs.ts`) ;
   //   `hint` = qualificatif d'affichage d'un marqueur de cargaison
   //     (`CLES_DE_MARQUEUR` de `src/data/schemas/defs/cargoes.ts`) et aide de saisie d'une règle

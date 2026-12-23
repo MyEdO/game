@@ -17,7 +17,7 @@ import { type Scene, escaladeDuPas, isWalkable } from './monde/scene';
 import { sceneMetresPerTile } from '../geometry/grid';
 import { inBattleId, meneurDeboutDuMonde, estDebout, porteurParId } from './monde/combatants';
 import { garanti } from '../lib/garanti';
-import { mobileDuTour, type RefusDuTour } from './combatFlow';
+import { activeCombatant, gacherLaVisee, mobileDuTour, type RefusDuTour } from './combatFlow';
 import { isMount, isRider, movementRemaining } from './mount';
 import { regle } from '../data/schemas/catalogue/catalogue';
 import type { BatchParticipant, CascadeStep, ChuteVolontaire } from './pendings';
@@ -29,11 +29,12 @@ import type { PartDeTable } from './tablesPosees';
 import { dataLabel, flowStakeRef } from '../data';
 import { fallFromTest } from '../engine/movement';
 import { estJete } from '../engine/tests';
-import { jouerFlowEntier, applyEffects, ouvrirChute, effectTargets, openSkillTest } from './combatEffects';
+import { ouvrirLesDegatsDeChute, effectTargets, openSkillTest } from './combatEffects';
 import { condCtx } from './bourseFlow';
 import { combatConditionCtx } from './combat/flowEval';
 import { placeCombatant } from './monde/spawn';
 import { t } from '../i18n';
+import { touchActors } from './combatOrParty';
 import { tileKey } from './monde/path';
 import { moveEnv } from './monde/combatGeometry';
 import { bus, EVT } from './bus';
@@ -179,17 +180,13 @@ function reglerLaChute(get: Get, set: Set, chute: ChuteVolontaire, rangees: read
   const initiateur = chute.tombants.find((x) => x.id === chute.initiateurId);
   soldeDeLAction(get, set, chute.tombants.some((x) => x.tenter === true), mouvementDeLaChute(chute, initiateur?.suspendre === true, sceneMetresPerTile(scene)));
   if (mode === 'battle') {
-    for (const { c, m } of chutes) {
-      if (m > 0) jouerFlowEntier(applyEffects(get, set, [{ type: 'fall', target: 'heros', heroId: c.id, metres: m, to: chute.to }]));
-      else { placeCombatant(c, scene, chute.to); get().ecrireAuJournal(entreeDeSansObjet(nomDe(c), { motif: 'chuteSansDegat' })); }
-    }
-    return;
-  }
-  poserLeGroupe(get, set, { ...chute.to });
-  // Les 1d10 de TOUS les tombants s'ouvrent ENSEMBLE (`ouvrirChute`, patron de l'Effet `fall` à plusieurs
+    for (const { c } of chutes) placeCombatant(c, scene, chute.to, catalogue);
+    set(touchActors(get()));
+  } else poserLeGroupe(get, set, { ...chute.to });
+  // Les 1d10 de TOUS les tombants s'ouvrent ENSEMBLE (`ouvrirLesDegatsDeChute`, patron de l'Effet `fall` à plusieurs
   // cibles et de `collapseStructure`) : la séquence compte d'emblée chaque dé de la chute.
   for (const { c, m } of chutes) {
-    if (m > 0) ouvrirChute(get, set, c, m);
+    if (m > 0) ouvrirLesDegatsDeChute(get, set, c, m);
     else get().ecrireAuJournal(entreeDeSansObjet(nomDe(c), { motif: 'chuteSansDegat' }));
   }
 }
@@ -297,6 +294,7 @@ function arriveeOccupee(battle: BattleState, mover: Combatant, to: Pt, cat: Cata
 function soldeDeLAction(get: Get, set: Set, actionSpent: boolean, mouvement: number): void {
   const bB = get().battle;
   if (get().mode === 'battle' && bB) {
+    if (actionSpent) gacherLaVisee(activeCombatant(bB));
     set({ battle: { ...bB, acted: actionSpent ? true : bB.acted, action: null, movementUsed: (bB.movementUsed ?? 0) + mouvement, movedPreAction: bB.movedPreAction || !bB.acted, reachable: new Map(), preview: null } });
   }
   bus.emit(EVT.SCENE_DIRTY);
@@ -330,6 +328,7 @@ const CORPS_DU_FRANCHISSEMENT: Readonly<Record<GesteDeplacant, CorpsDuFranchisse
       if (plan.kind === 'test' && battle.acted) return void refuserGeste(get, set, { motif: 'testSansAction', qui: nomDe(mover), test: 'escalade' });
       if (arriveeOccupee(battle, mover, to, get().catalogue)) return void refuserGeste(get, set, { motif: 'arriveeOccupee', qui: nomDe(mover) });
       if (plan.kind === 'free') placeCombatant(mover, scene, to);
+      else gacherLaVisee(activeCombatant(battle));
       const log = plan.kind === 'free' && plan.auto
         ? prolonger(get(), battle.log, [evDuGeste('deplacement', { id: mover.id, nom: nomDe(mover) }, { verbe: 'franchir', passage: 'escalade' })])
         : battle.log;

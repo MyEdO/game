@@ -12,6 +12,9 @@ chacun la liste de ses états au format de `sources/maquettes/maquette.ts`, dess
 `meuble-piece-de-bord`), `dossier` (`dossier-du-navire`, `dossier-du-navire-cargaison`, `dossier-de-la-bete`,
 `dossier-du-vehicule`) et `arrivee` (`arrivee-aucune`, `arrivee-palissade`, `arrivee-rempart`). La compagnie est celle de `sources/maquettes/compagnie.ts`.
 Premières maquettes : chaque « choix à valider » attend l'utilisateur.
+Depuis #7160, la route, le fleuve, la mer, les poursuites et le bord montent les gabarits du kit (`hotes/kit/trajet.ts`,
+`hotes/kit/bord.ts`) sur les zones que l'hôte projette : là où une section décrit une pièce que le jeu ne montre pas, la
+liste des états changés sur https://github.com/MyEdO/game/issues/7160 dit ce qui l'a remplacée.
 - À valider (#4585) : la table d'un aperçu garde la hauteur commune de 125 ; un aperçu plus court laisse 14 px de
   blanc sous elle, le prix de la boîte fixe.
 - À valider (#4585) : l'état du navire (coque, Moral, eau douce, vivres) sur deux colonnes, toutes ses valeurs visibles
@@ -24,8 +27,7 @@ Pièces : le voyage, le bord et l'arrivée sont des lieux (`sources/lieux-et-nui
 pastilles, compagnie, `toile()`) ; le combat naval prend le socle du combat (`sources/combat/` :
 grille, ordre, journal, meuble de l'actif, bandeau du jet). `sources/voyage/voyage.js` porte les décors de la famille
 (route, relais, fleuve, mer, peints en 1707 × 780 et rognés par `toile()`), l'objet du temps, la carte du trajet et les
-vignettes des arrêts ; `sources/voyage/navale.js` la mer du combat et les voiles. La frise, le billet du jet et le
-contenant d'événement sont posés par `sources/rendu.js`. Le dossier est celui du kit (`hotes/kit/dossier.ts`, ses
+vignettes des arrêts ; `sources/voyage/navale.js` la mer du combat et les voiles. Le dossier est celui du kit (`hotes/kit/dossier.ts`, ses
 silhouettes, sa feuille `dossier.css`), sur l'entité `dossier/<uid>` que l'hôte ouvre à la fiche (`fiche.objet`,
 `dossierDeLaFiche` de `src/hote/fiche.ts`), le groupe au bandeau du kit (`hotes/kit/bandeau.ts`).
 
@@ -81,9 +83,10 @@ Les phrases de récit sur les cartes des héros et sur l'image sont des exemples
 
 ## arrivee-aucune, arrivee-palissade, arrivee-rempart
 - Cible écrite `lieu.md` : l'arrivée est l'écran du lieu, sa première ligne est le récit du trajet (« Arrivée à
-  Auberge des Sept Rayons · Voyage de 5 h. », composé par `recitDuVoyage` de `src/hote/ecran.ts` depuis
+  Auberge des Sept Rayons · Voyage de 5 h. », composé par `zonesDeLArrivee` de `src/hote/arrivee.ts` depuis
   `Projection.recit`, `trm.titreArrivee`, `trm.dureeVoyage`) ;
   services mis en scène sur leurs bâtiments, pas de liste ; départs à droite sous la carte, un moyen par plaque.
+  Gabarit `escale` du kit (`hotes/kit/escale.ts`).
 - Une seule entrée pour la diligence (audit §7) : la plaque du mode, sous « Partir » ; le cartouche « Lignes du
   Rochet » et son « Prendre un billet » sont retirés (le billet se paie au départ, `src/noyau/billetFlow.ts:1-9`).
   Sous le départ, ce que la diligence coûte : le billet de La Diligence s'arrête aux Sept Rayons (EDO 01 l.142, `suite`
@@ -125,7 +128,7 @@ Les phrases de récit sur les cartes des héros et sur l'image sont des exemples
   jet. Le billet porte à son pied la Chance qui reste à Mira. Aucune pastille « Faire halte ».
 - Règle montrée : vent modéré de côté, +5 % de vitesse seulement en louvoyant, Test de Navigation Accessible (+20)
   (MSRC 7 l.23-39) ; Navigation = Voile sur un bateau à voile, par le personnage à la barre (MSRC 7 l.11-13) ;
-  `src/noyau/riverVoyageFlow.ts`, `fleuve.louvoyageReussi`.
+  `src/noyau/riverVoyageFlow.ts`, étape `fleuveVirementDeBord`.
 - À valider : le vent du jour écrit dans l'objet du temps à la place de la météo ; billet du jet ouvert (« Vent de
   côté capté · +5 % de vitesse ») ; aucun état de la coque à l'écran tant qu'elle est intacte ; le fleuve prend
   aujourd'hui d'office le meilleur pilote (`riverVoyageFlow.ts:254`) : lire le poste épinglé est une dette du noyau

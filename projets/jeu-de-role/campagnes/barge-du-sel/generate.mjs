@@ -83,7 +83,7 @@ const OBJ = (titre, desc) => ({ type: 'setObjective', id: 'barge-du-sel-mission'
 
 /** Drapeaux de CHAPITRE (graphie kebab, comme les drapeaux narratifs des autres paquets) : le cap
  *  donné au quai RÉVÈLE l'îlot et sa route (`MapPlace.when`/`MapRoute.when`), l'accostage à l'îlot
- *  FERME le chapitre (`narratif.cloture.when`). Le drapeau nomme ce qui EST arrivé — la barge touche
+ *  FERME le chapitre (`narratif.clotures[].when`). Le drapeau nomme ce qui EST arrivé — la barge touche
  *  l'îlot, sa cale est encore pleine : le sel n'est pas livré, et rien dans la donnée ne le dit. */
 const FLAG_CAP = 'sel-cap-donne';
 const FLAG_ACCOSTE = 'sel-ilot-accoste';
@@ -247,14 +247,16 @@ scenes.push(scene({
 }));
 
 // ── Carte du monde ──────────────────────────────────────────────────────────────────────────
+const COTE = { id: 'cote-du-sel' };
 const worldMap = {
   id: 'carte-barge-du-sel',
   label: 'La Barge du Sel',
+  regions: [{ id: COTE.id, label: 'La côte du sel', milieux: ['regions-cotieres'], provenanceDesMilieux: { maison: 'un quai et un îlot de haute mer, valeur d’adaptation' } }],
   places: [
-    { id: 'quai-du-sel', label: 'Le quai de départ', pos: { x: 20, y: 60 }, scene: { id: 'barge-du-sel-quai' }, motif: 'lieu/port' },
+    { id: 'quai-du-sel', region: COTE, label: 'Le quai de départ', pos: { x: 20, y: 60 }, scene: { id: 'barge-du-sel-quai' }, motif: 'lieu/port' },
     // GATING NARRATIF, les DEUX axes : tant que le cap n'est pas donné, l'îlot n'existe pas sur la
     // carte (nœud) et sa route n'est pas praticable (arête, avec sa raison JOUEUR).
-    { id: 'ilot-du-sel', label: 'L’îlot du sel', pos: { x: 60, y: 40 }, scene: { id: 'barge-du-sel-ilot' }, motif: 'lieu/port', when: flagWhen(FLAG_CAP) },
+    { id: 'ilot-du-sel', region: COTE, label: 'L’îlot du sel', pos: { x: 60, y: 40 }, scene: { id: 'barge-du-sel-ilot' }, motif: 'lieu/port', when: flagWhen(FLAG_CAP) },
   ],
   routes: [
     {
@@ -286,11 +288,12 @@ const narratif = {
       "Trente kilomètres de mer grise séparent le quai de l'îlot du sel. Une traversée d'une journée, que les caboteurs faisaient sans y penser.\n\nDepuis trois lunes, des voiles noires y prélèvent leur part, et plus personne ne trouve d'équipage pour la faire. La Louve grise appareille quand même — la cale pleine, le canon servi.",
     ambiance: 'veillee',
   },
-  cloture: {
+  clotures: [{
+    id: 'traversee-faite',
     when: flagWhen(FLAG_ACCOSTE),
     titre: 'La Barge du Sel — la traversée est faite',
     sousTitre: { texte: 'Ce que la Louve grise ramène de la traversée' },
-  },
+  }],
 };
 
 return projectDoc({

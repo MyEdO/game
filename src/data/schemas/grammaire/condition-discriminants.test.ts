@@ -46,6 +46,7 @@ function temoinsDe(kind: Condition['kind']): Condition[] {
         psych: [...idsDe('psychology', catalogueDuProcessus())],
         immunity: [...idsDe('damageType', catalogueDuProcessus())],
         arme: [...idsDe('trapping', catalogueDuProcessus())],
+        objet: [...idsDe('trapping', catalogueDuProcessus())],
       } satisfies Record<typeof hasWhatSchema.options[number], readonly string[]>;
       return hasWhatSchema.options.map((what) => jugerSousCatalogue(catalogueDuProcessus(), () => hasConditionSchema.parse({ kind: 'has', who: condition.who, what, ref: { id: ids[what][0] } })));
     }

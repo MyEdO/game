@@ -20,7 +20,7 @@ function plafondM(scene: Scene, x: number, y: number, z: number): number | undef
   for (const zz of dessus) if (tileAt(scene, x, y, zz) !== 'vide') return heightAt(scene, x, y, zz);
   let toit: number | undefined;
   for (const nappe of resolveNappes(scene).values()) {
-    if (!massCovers(nappe.mass, nappe.cells, x, y, z)) continue;
+    if (!massCovers(nappe, nappe.cells, x, y, z)) continue;
     const coins = [{ x, y }, { x: x + 1, y }, { x, y: y + 1 }, { x: x + 1, y: y + 1 }];
     toit = Math.min(toit ?? Infinity, ...coins.map((v) => fieldHeightAt(nappe.field, v)));
   }
@@ -37,7 +37,7 @@ export function decorsQuiTraversent(scene: Scene): string[] {
     const z = e.z ?? 0;
     const hautM = Math.max(...prop.volume.primitives.map((p) => empriseLocaleM(p).haut));
     const sommet = heightAt(scene, e.pos.x, e.pos.y, z) + hautM;
-    for (const t of propFootTiles(e.decor?.id, e.pos, e.facing, mpt)) {
+    for (const t of propFootTiles(e.decor?.id, e.pos, e, mpt)) {
       const plafond = plafondM(scene, t.x, t.y, z);
       if (plafond !== undefined && sommet > plafond + 1e-6) {
         out.push(`${scene.id} ${e.id} (${e.decor?.id}) z${z} : sommet ${sommet.toFixed(2)} m > plafond ${plafond.toFixed(2)} m en (${t.x},${t.y})`);

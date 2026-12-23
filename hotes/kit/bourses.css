@@ -16,3 +16,4 @@
 .case-bourse .moins-plus{gap:4px}
 .case-bourse b{font-size:12.5px;white-space:nowrap;line-height:15px}
 .case-bourse.total b{font-size:13.5px}
+@media (max-width:899px){.case-bourse b{white-space:normal;text-align:center}}

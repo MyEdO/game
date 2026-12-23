@@ -19,5 +19,5 @@ it('la géométrie forme un SVG autonome, avec maisons, tours et rose des vents'
   expect(plan.querySelector('parsererror')).toBeNull();
   expect(plan.querySelectorAll('g > rect')).toHaveLength(352);
   expect(plan.querySelectorAll('svg > rect')).toHaveLength(10);
-  expect(plan.documentElement.lastElementChild?.getAttribute('transform')).toBe('translate(70,500)');
+  expect(plan.querySelector('.epingles')?.previousElementSibling?.getAttribute('transform')).toBe('translate(70,500)');
 });

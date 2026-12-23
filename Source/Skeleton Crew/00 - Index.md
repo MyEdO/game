@@ -1,4 +1,25 @@
 # Skeleton Crew - Index
 
-- [Adventure Summary](<01 - Adventure Summary.md>) — p. 3-7
-- [All Aboard!](<02 - All Aboard!.md>) — p. 8-24
+- [01 - Cover](<01 - Cover.md>) (p.1-2)
+- [02 - Adventure Summary](<02 - Adventure Summary.md>) (p.3)
+- [03 - Plots and Subplots](<03 - Plots and Subplots.md>) (p.3)
+- [04 - Getting Started](<04 - Getting Started.md>) (p.4)
+- [05 - Captain Sigiswald](<05 - Captain Sigiswald.md>) (p.5)
+- [06 - Brother Ammenhai](<06 - Brother Ammenhai.md>) (p.6-7)
+- [07 - Diplomacy on Board](<07 - Diplomacy on Board.md>) (p.8)
+- [08 - All Aboard!](<08 - All Aboard!.md>) (p.8-9)
+- [09 - Dockside Scuttlebutt](<09 - Dockside Scuttlebutt.md>) (p.10)
+- [10 - The Liebenswerte Adda](<10 - The Liebenswerte Adda.md>) (p.11)
+- [11 - First Dog Watch](<11 - First Dog Watch.md>) (p.12)
+- [12 - Second Dog Watch](<12 - Second Dog Watch.md>) (p.12)
+- [13 - Table Talk](<13 - Table Talk.md>) (p.13)
+- [14 - First Watch](<14 - First Watch.md>) (p.13-14)
+- [15 - Middle Watch](<15 - Middle Watch.md>) (p.14)
+- [16 - The Shadow of the Shadewraith](<16 - The Shadow of the Shadewraith.md>) (p.14-15)
+- [17 - The Murder](<17 - The Murder.md>) (p.16)
+- [18 - Morning Watch](<18 - Morning Watch.md>) (p.16)
+- [19 - Forenoon Watch](<19 - Forenoon Watch.md>) (p.17)
+- [20 - The Rudder Incident](<20 - The Rudder Incident.md>) (p.17)
+- [21 - Afternoon Watch](<21 - Afternoon Watch.md>) (p.18)
+- [22 - Black Sails Ahead](<22 - Black Sails Ahead.md>) (p.18-20)
+- [23 - Conclusion](<23 - Conclusion.md>) (p.21-24)

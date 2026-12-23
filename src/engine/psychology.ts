@@ -45,6 +45,7 @@ import { parsePsychTraits, psychologieOfferte, PSY } from './psych/registry';
 import { applyActiveEffect, type GameOp } from './ops';
 import type { Flow } from './flowCore';
 import { entreeDeFait, type Applique, type FaitDeReserve } from './faits';
+import { effetsAgissants } from './suspension';
 
 export { PSY } from './psych/registry';
 
@@ -483,7 +484,7 @@ export function isPsychImmune(c: Combatant, foesMaxAdvantage: number | undefined
   // (`ActiveEffect.psychImmune`), OU un état psy porté qui l'accorde (Frénésie → `psychology.json`
   // `psychImmune:true`, LDB 21 l.33) — lu GÉNÉRIQUEMENT, jamais par-nom.
   return !!c.psychImmune
-    || (c.activeEffects ?? []).some((e) => e.psychImmune)
+    || effetsAgissants(c).some((e) => e.psychImmune)
     || (c.psychState ?? []).some((p) => entreeDe('psychologies', p.type, cat)?.psychImmune);
 }
 
@@ -623,7 +624,7 @@ export function effectivePsychTraits(c: Combatant, cat: Catalogue = catalogueDuP
   const propres = psySuspendue(c) ? [] : [...diseasePsychTraits(c, cat), ...(parsePsychTraits(traitsPortes(c, cat).filter((t) => !c.traits?.includes(t)), cat).psychTraits ?? [])];
   const derived = psySuspendue(c) ? [] : [...propres, ...horsDe(psychReciproques(c, cat), [...(c.psychTraits ?? []), ...propres])];
   const all = (derived.length ? [...(c.psychTraits ?? []), ...derived] : (c.psychTraits ?? [])).filter((p) => psychologieOfferte(p.type, cat));
-  if ((c.activeEffects ?? []).some((e) => e.ignoreAnimosity)) {
+  if (effetsAgissants(c).some((e) => e.ignoreAnimosity)) {
     return all.filter((p) => p.type !== PSY.animosite && p.type !== PSY.prejuge);
   }
   return all;

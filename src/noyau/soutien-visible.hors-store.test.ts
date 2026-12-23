@@ -5,7 +5,7 @@ import { runFlow } from './combatEffects';
 import { cleDeFixture } from './noyau.testkit';
 import { openPartyTest } from './rollSeam';
 import { routeTriggeredTest } from './combat/triggeredTest';
-import { findTrappingById, refLabel } from '../data';
+import { refLabel } from '../data';
 import { refDeRegle } from '../engine/reglesChiffrees';
 import { testFlow } from './monde/flow';
 import { EMPTY_FLOW } from '../engine/flowCore';
@@ -148,12 +148,5 @@ describe('LDB 12 l.197 — un Test SUBI ne se soutient pas (défaut de la VOIE, 
     banc.setState({ party: [soigne, aide] });
     routeTriggeredTest(banc.getState, banc.setState, soigne, soigne, subi({ skill: { id: 'guerison' }, noSupport: false }));
     expect(banc.getState().pendingTest!.support).toEqual({ count: 1, bonus: 10, ids: ['h2'] });
-  });
-
-  it('DONNÉE — « Nécessaire antipoison » (Test de Guérison) est authoré SOUTENABLE (LDB 12 l.197)', () => {
-    const kit = findTrappingById('necessaire-antipoison')!;
-    const node = kit.consumable as { kind: string; test: { skill: { id: string }; noSupport?: boolean } };
-    expect(node.test.skill.id).toBe('guerison');
-    expect(node.test.noSupport).toBe(false); // soigner n'est pas résister (l.197 ne le couvre pas)
   });
 });

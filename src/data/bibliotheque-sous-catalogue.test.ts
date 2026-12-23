@@ -40,11 +40,18 @@ function avecLId(document: unknown, r: RepereDeMesure, id: string): unknown {
   return copie;
 }
 
+/** Le document réduit à l'entrée qui porte le repère `r`, et `r` dans ce document ; un document sans liste d'entrées reste entier. */
+function porteurDe(document: unknown, r: RepereDeMesure): { document: unknown; repere: RepereDeMesure } {
+  const [entree, ...reste] = r.path;
+  if (!Array.isArray(document) || typeof entree !== 'number') return { document, repere: r };
+  return { document: [document[entree]], repere: { ...r, path: [0, ...reste] } };
+}
+
 /** La forme d'un repère, indices de liste effacés : un id mort par forme suffit à juger sa feuille. */
 const formeDu = (r: RepereDeMesure): string => `${String(r.type)}|${r.parCle}|${r.path.map((s) => (typeof s === 'number' ? '*' : String(s))).join('.')}`;
 
 describe('une référence morte — chaque forme de repère de chaque document', () => {
-  it('est refusée', { timeout: 120_000 }, () => {
+  it('est refusée', { timeout: 60_000 }, () => {
     const cat = catalogueDuProcessus();
     const documents = [
       ...SCHEMA_DEFS.map(({ file, schema }) => ({ file, schema: schema as z.ZodType, document: disqueDu(file) })),
@@ -58,7 +65,11 @@ describe('une référence morte — chaque forme de repère de chaque document',
         if (vues.has(forme)) return [];
         vues.add(forme);
         cas++;
-        return parserSousCatalogue(schema, avecLId(document, r, ID_MORT), cat).success ? [`${file} ${forme}`] : [];
+        const porteur = porteurDe(document, r);
+        const juge = (d: unknown) => parserSousCatalogue(schema, d, cat).success;
+        const seul = porteur.document !== document && juge(porteur.document);
+        const mort = seul ? avecLId(porteur.document, porteur.repere, ID_MORT) : avecLId(document, r, ID_MORT);
+        return juge(mort) ? [`${file} ${forme}`] : [];
       });
     });
     expect(ecarts, `${ecarts.length} forme(s) admise(s) sur ${cas}`).toEqual([]);

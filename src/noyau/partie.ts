@@ -40,6 +40,7 @@ import { detientLAutoriteDuJeu } from './netOwnership';
 import { testJeteEnVue, testsJetesMasques } from './jetsEnVue';
 import { cloturer, jouerFlowEntier, refusDOuvrirLeFlow, relireLesConditionsDEtat, runFlow } from './combatEffects';
 import { constaterLesMisesHorsDeCombat } from './combatFlow';
+import { franchirLesCoutures } from './cascade';
 import { surfaceTientLaMain } from './modalArbiter';
 import { refusComposition, refusDEntretienDu, renvoyerLesHeros, transfererLeReserviste, type PorteeDeSuccession } from './partyFlow';
 import { gabaritDObjet, type DotationResolue } from '../engine/items';
@@ -295,6 +296,7 @@ export function creerPartie(etatInitial: EtatDeJeu, entrees: EntreesDeLaPartie):
     try {
       const issue = jouer();
       if (!englobant) {
+        if (detientLAutoriteDuJeu(get())) franchirLesCoutures(get, set);
         constaterLesMisesHorsDeCombat(get, set);
         relireLesConditionsDEtat(get, set);
         rattraperLesInstructionsDeDestinee(get(), set);
@@ -368,6 +370,7 @@ export function creerPartie(etatInitial: EtatDeJeu, entrees: EntreesDeLaPartie):
     envoyer: (intention) => {
       let refusDuSiege: RaisonDuRefus | undefined;
       const resultat = appeler('envoyer', () => {
+        if (get().recapAjourne) set({ recapAjourne: false });
         const refus = refusDeLIntention(get(), intention);
         if (refus) {
           refuserGeste(get, set, refus);

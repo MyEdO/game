@@ -20,7 +20,7 @@ import { sceneDuColporteur } from '../../src/noyau/marchand.testkit';
 import { composerLeJeu } from '../../src/hote/catalogue';
 import { catalogueDeLaPartie } from '../../src/hote/contenu';
 import { zonesDeLEtat } from '../../src/hote/ecran.testkit';
-import { bouton, entite, type CompendiumOuvert, type Jeu, type PanneauDeLHote } from '../../src/hote/elements';
+import { bouton, entite, puce, type CompendiumOuvert, type Entite, type Jeu, type PanneauDeLHote } from '../../src/hote/elements';
 import { jouerLeJeu, type PartieDeLHote } from '../../src/hote/jouerLeJeu';
 import { t } from '../../src/i18n';
 import { tenueDesJetons } from '../../src/hote/partie';
@@ -32,7 +32,6 @@ import { DESSINS_DES_MOTIFS } from '../../src/data/schemas/motifs';
 import { brancherLesElements, type DessinsDeLHote } from '../kit/elements';
 import { monterLeGabarit } from '../kit/gabarits';
 import { menerLaCreation } from './creation.testkit';
-import { dessinerLesZones } from './elements';
 import { zonesDeLaPageDesReglages, zonesDesReglages } from '../../src/hote/reglages';
 import { monterLaGestion } from './pageDeGestion';
 import { dessinsDeLaPage } from './page';
@@ -104,7 +103,7 @@ function pageDuLieu() {
 
 /** L'écran de `o` rendu dans un conteneur, rejoué à chaque jeu de ses éléments (`jouerLeJeu`) : la fiche ouverte au
  *  gabarit du kit, sa section `pressee` ouverte, et la création au gabarit `parcours` hors d'une fenêtre, comme la page de
- *  gestion (`monterLaGestion`) ; les autres zones en panneaux (`dessinerLesZones`). */
+ *  gestion (`monterLaGestion`) ; les autres zones en panneaux (`panneaux`). */
 function ecran(o: PartieDeLHote) {
   const racine = document.createElement('div');
   let panneau: PanneauDeLHote = null;
@@ -114,7 +113,7 @@ function ecran(o: PartieDeLHote) {
     const z = zonesDeLEtat(o.partie.etat(), panneau);
     racine.innerHTML = z['compendium.familles'] ? monterLeGabarit('compendium', z, DESSINS)
       : z['fiche.porteur'].length ? monterLeGabarit('fiche', z, DESSINS, { pressee })
-      : z['creation.corps'].length && !z['fenetre.gestes'].length ? monterLeGabarit('parcours', z, DESSINS) : dessinerLesZones(z, DESSINS);
+      : z['creation.corps'].length && !z['fenetre.gestes'].length ? monterLeGabarit('parcours', z, DESSINS) : monterLeGabarit('panneaux', { 'journal.lignes': [], ...z }, DESSINS);
   };
   brancherLesElements(racine, (jeu) => {
     try {
@@ -176,6 +175,24 @@ describe('les éléments de la vue joués aux clics dans les pions (#5205)', () 
     page.afficher({ type: 'repos', refus: null });
     page.afficher(lieu(tenu));
     expect([!!racine.querySelector('.lieu-ouvert'), note()], 'une autre partie ouverte').toEqual([true, null]);
+  });
+
+  it('au lieu, une étape franchie puis l’Ambition accomplie se disent une fois chacune, « Lire » ouvre leur page ; une vue sans lieu ni carnet, entre deux, ne les redit pas (MyEdO/game#7459)', () => {
+    const { racine, page, lieu } = pageDuLieu();
+    const notes = () => [...racine.querySelectorAll('.lieu-ouvert .avis')].map((e) => e.querySelector('.etiquette')!.textContent + ' ' + e.querySelector('.nom-propre')!.textContent);
+    const carnet = (...elements: Entite['elements']) => lieu({ 'carnet.titre': [entite('carnet', 'Carnet', [])], 'carnet.affaires': [entite('objectif/decouvreur', 'Découvreur', elements)] });
+    const etapes = [entite('etape/a', 'Trouver la cité', [puce('franchie', 'Franchie', null)]), entite('etape/b', 'La cartographier', [])];
+    page.afficher(carnet(entite('etape/a', 'Trouver la cité', []), etapes[1]));
+    expect(notes(), 'à l’ouverture').toEqual([]);
+    page.afficher(carnet(...etapes));
+    expect(notes()).toEqual(['Étape franchie Trouver la cité']);
+    page.afficher({ ...lieu(), disposition: 'fenetreModale' });
+    page.afficher(carnet(...etapes));
+    expect(notes(), 'après un Test joué au lieu').toEqual([]);
+    page.afficher(carnet(...etapes, puce('accomplie', 'Accomplie', null)));
+    expect(notes()).toEqual(['Ambition accomplie Découvreur']);
+    racine.querySelector<HTMLElement>('.avis [data-a="carnet"]')!.click();
+    expect(racine.querySelector('[data-id="objectif/decouvreur"]')?.getAttribute('aria-pressed')).toBe('true');
   });
 
   it('au lieu, le panneau garde son défilement d’un dessin à l’autre ; il repart du haut à un autre volet et à un autre lieu (MyEdO/game#7392)', () => {

@@ -1,11 +1,5 @@
-/* Commerce, images d'intention (#3935, #4411). Ajouts au socle de « lieux et nuit » (../lieux-et-nuit/commun.js) : la
-   page de droite, la quantité, les deux décors (la halle, le quai) et la carte du port. Posés
+/* Commerce, images d'intention (#3935, #4411) : les deux décors (la halle, le quai) et la carte du port. Posés
    par `../rendu.js` (écrans `halle`, `marchandage`, `port`). Maquette hors du jeu. */
-/* ───────── les pièces ───────── */
-/* la page de droite, sur parchemin : ce que l'on compose ou traite ; `piece` la nomme au rapport de rendu */
-const page = (piece, intitule, corps) => Kit.cadre(corps, { fond: 'parchemin', ruban: intitule, classe: 'page', attrs: pose('page', { piece }) });
-const quantite = (v, min, max, unite = 'Enc') => `<div class="quantite">${Kit.rond(dessin('moins'), 'Moins', '', 'petit')}<div style="flex:1">${Kit.reglette((v - min) / (max - min), null)}<div class="bornes chiffres"><span>${min}</span><span>${max}</span></div></div>${Kit.rond(dessin('plus'), 'Plus', '', 'petit')}<span class="val">${v} ${unite}</span></div>`;
-
 /* le fragment de carte du port de Salzenmund : la côte du Nordland, la route de mer qui part d'ici */
 const CARTE_DU_PORT = `<svg viewBox="0 0 343 220">
   <path d="M0,150C40,138 70,150 104,132C132,118 150,128 178,112C206,96 236,104 262,90C290,76 318,84 343,72V220H0Z" fill="rgba(90,60,20,.16)" stroke="#4a3420" stroke-width="1.3"/>
@@ -204,4 +198,4 @@ function sceneDuQuai() {
 }
 const nuagesDuSoir = (S) => { const g = el(S, 'g'); for (const [cx, cy, rx, ry, o] of [[420, 150, 260, 22, .5], [760, 96, 220, 16, .4], [1180, 190, 300, 20, .45], [980, 290, 240, 14, .35], [560, 300, 200, 12, .3]]) el(g, 'ellipse', { cx, cy, rx, ry, fill: '#2a2238', opacity: o, filter: 'url(#f8)' }); };
 // Partagé avec les scripts de page chargés après celui-ci.
-Object.assign(globalThis, { page, quantite, CARTE_DU_PORT, sceneDeLaHalle, sceneDuQuai });
+Object.assign(globalThis, { CARTE_DU_PORT, sceneDeLaHalle, sceneDuQuai });

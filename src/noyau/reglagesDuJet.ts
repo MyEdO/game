@@ -8,7 +8,6 @@
  * contrôlent la valeur contre sa forme (`REGLAGES`, `src/hote/verbes.generated.ts`). Le corps de chaque réglage vit
  * chez son flux (`CorpsDesReglages`, `fabriquesDuNoyau.ts`).
  */
-import { unitesOffertes } from './drDuSoin';
 import { traitsPortes } from '../engine/talentsPossedes';
 import type { HitLocation } from '../engine/types';
 import type { NatureDInfluence } from '../data/schemas/grammaire/valeurs';
@@ -39,6 +38,7 @@ import { sequenceAbandonOf } from './sequenceCore';
 import { feinteDuCoupEnAttente } from './combatFlow';
 import { candidatsDeLEtape, plusieursParticipants } from './rollSeam';
 import { inBattleId } from './monde/combatants';
+import { porteurDeLObjet } from './monde/carrier';
 import { attaqueDeCle } from '../engine/creatureAttacks';
 import { catalogueDu } from '../engine/catalogueDu';
 
@@ -98,6 +98,8 @@ export interface ReglagesDuJet {
     surincantationDuree: number;
     surincantationCibles: number;
     surincantationDegats: number;
+    /** En DR : un cran de l'option du Sort (`cransDOption`). LDB 47 l.17 */
+    surincantationOption: number;
     /** LDB 47 */
     ciblesSupplementaires: readonly IdDeCombattant[];
     /** Ce que la carte tient à la place de la fenêtre : la désignation des cibles supplémentaires (LDB 47), la pose de
@@ -128,18 +130,12 @@ export interface ReglagesDuJet {
     /** Représentation (Acrobaties) au lieu de l'Esquive. CRB 035 l.49 */
     acrobaties: boolean;
   };
-  chirurgie: {
-    /** CRB 021 l.680 */
-    unites: boolean;
-  };
   soins: {
-    /** CRB 021 l.680 */
-    unites: boolean;
     mode: IdDActeDeSoin;
     /** LDB 74 l.41 */
     test: TestDeSoin;
-    /** LDB 74 l.41 ; `null` : sans Bandages. */
-    bandages: IdDeHeros | null;
+    /** LDB 74 l.41 ; LDB 67 l.13 ; `null` : sans objet. */
+    fourniture: IdDObjet | null;
     /** Le héros qui soigne à l'infirmerie, soutenu par les autres (LDB 12). */
     soigneur: IdDeHeros;
   };
@@ -199,7 +195,7 @@ export interface DeclarationDuReglage {
   portee: PorteeDuReglage;
   effet: EffetDuChoix;
   qui?: 'monde';
-  porteurDeLaValeur?: (s: Pick<Jeu, 'pendingHeal'>, valeur: unknown) => string | undefined;
+  porteurDeLaValeur?: (s: Pick<Jeu, 'pendingHeal' | 'battle' | 'party' | 'compagnies' | 'detenus' | 'possessions'>, valeur: unknown) => string | undefined;
   offre?: (s: Jeu) => FermetureDuJet | null;
 }
 
@@ -249,7 +245,7 @@ export const REGLAGES_DU_JET = {
     choixDeCibles: offertDuSort(avant, 'choixDeCibles'), effetAuChoix: offertDuSort(avant, 'effetAuChoix'),
     directionDePoussee: offertDuSort(avant, 'directionDePoussee'),
     discret: offertDuSort(avant, 'discret'), jetsDeTable: offertDuSort(apres, 'jetsDeTable'),
-    surincantationPortee: apres, surincantationZone: apres, surincantationDuree: apres, surincantationCibles: apres, surincantationDegats: apres,
+    surincantationPortee: apres, surincantationZone: apres, surincantationDuree: apres, surincantationCibles: apres, surincantationDegats: apres, surincantationOption: apres,
     ciblesSupplementaires: apres,
     carte: horsDuJet,
   },
@@ -267,14 +263,10 @@ export const REGLAGES_DU_JET = {
     fuir: { ...horsDuJet, effet: 'clot', offre: (s) => (s.pendingDisengage?.phase === 'choix' && s.pendingDisengage.canFuir !== false ? null : 'nonOffert') },
     acrobaties: { ...avant, offre: (s) => (s.pendingDisengage?.phase === 'choix' && s.pendingDisengage.acrobaties ? null : 'nonOffert') },
   },
-  chirurgie: {
-    unites: { ...apres, offre: (s) => unitesOffertes(s, s.pendingSurgery) == null ? 'nonOffert' : null },
-  },
   soins: {
-    unites: { ...apres, offre: (s) => unitesOffertes(s, s.pendingHeal) == null ? 'nonOffert' : null },
     mode: avant, test: avant,
     // LDB 74 l.41 ; `user-arbitrage-coop-inventaire-par-proprietaire-bg3`
-    bandages: { ...avant, porteurDeLaValeur: (s, valeur) => (typeof valeur === 'string' ? valeur : s.pendingHeal?.bandagesDe ?? undefined) },
+    fourniture: { ...avant, porteurDeLaValeur: (s, valeur) => porteurDeLObjet(s, typeof valeur === 'string' ? valeur : s.pendingHeal?.fourniture ?? '') },
     soigneur: avant,
   },
   corruption: { nature: avant },
@@ -287,7 +279,7 @@ export const REGLAGES_DU_JET = {
 
 /** Le réglage de la Surincantation de chaque axe. */
 export const REGLAGE_DE_L_AXE = {
-  range: 'surincantationPortee', zone: 'surincantationZone', duration: 'surincantationDuree', targets: 'surincantationCibles', damage: 'surincantationDegats',
+  range: 'surincantationPortee', zone: 'surincantationZone', duration: 'surincantationDuree', targets: 'surincantationCibles', damage: 'surincantationDegats', option: 'surincantationOption',
 } as const satisfies Record<OvercastAxis, ReglageDu<'incantation'>>;
 
 /** Le flux `flux` (une donnée de frontière) a-t-il des réglages ? */

@@ -23,7 +23,10 @@ import { catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testk
 import type { Flow } from '../data/schemas/defs-scenes/effets';
 import type { ItemInstance } from '../engine/types';
 import type { SizeCategory } from '../engine/size';
-import { refusDeConsommer } from './consumableFlow';
+import { refusDeConsommer } from './verdictDeConsommation';
+
+/** Verse le Vétéran en Métier (Herboriste). MSRC 04 l.81 */
+const herboriste = (h: Combatant): void => { h.skills = [...h.skills, { id: 'metier', spec: 'herboriste', characteristic: 'dexterite', advances: 1 }]; };
 
 /** Un banc dont le Vétéran porte le produit `trappingId` (uid `produit`), sa fiche ajustée par `fiche`. */
 function avecLeProduit(trappingId: string, fiche: (h: Combatant) => void = () => {}): { banc: Banc } {
@@ -51,7 +54,7 @@ describe('Consommable — refusé sans objet, avant de le boire', () => {
   });
 
   it('Gesundheit sans Blessure purulente : refusé et dit avant le Test au boire, l’objet est gardé', () => {
-    const { banc } = avecLeProduit('gesundheit');
+    const { banc } = avecLeProduit('gesundheit', herboriste);
     expect(ditParLeGeste(banc, () => banc.actions.utiliserLObjet('produit')))
       .toEqual({ journal: [], refus: { motif: 'consommableSansObjet', qui: 'Vétéran', objet: 'Gesundheit', sansObjet: { op: 'reduceDiseaseDays', ciblee: true } } });
     expect(produit(banc), 'l’objet est gardé').toBeTruthy();
@@ -59,6 +62,7 @@ describe('Consommable — refusé sans objet, avant de le boire', () => {
 
   it('Gesundheit, Blessure purulente : bu même si son effet dépend du DR du Test à venir', () => {
     const { banc } = avecLeProduit('gesundheit', (h) => {
+      herboriste(h);
       h.diseases = [{ id: 'blessure-purulente', symptoms: [], phase: 'active', minutesLeft: 5 * MINUTES_PER_DAY, durationMinutes: 10 * MINUTES_PER_DAY }];
     });
     banc.actions.utiliserLObjet('produit');

@@ -3,8 +3,7 @@ import { critiquesDuCoup, relanceLaLocalisation, estUnCoupCritique, porteurDeCri
 import { resetRule, setRule } from './policy';
 import type { Combatant } from './types';
 import { blessuresSurLeProfil, blessuresDeBase, FICHE_DE_TEST } from './combattantDeTest.testkit';
-import { makeRNG } from './dice';
-import { optsDeCritiqueDeCoque, resolveShipCriticalHit } from './shipCritical';
+import { optsDeCritiqueDeCoque } from './shipCritical';
 import { vehicleCombatant } from './vehicle';
 import { findVehicleById } from '../data';
 
@@ -48,27 +47,20 @@ describe('porteurDeCritique — classifieur TOTAL', () => {
 // MSRC 07 l.56, l.86 ; MDG 13 l.580, l.664
 describe('Critique de la même Barge au fleuve et en mer', () => {
   const fiche = findVehicleById('barge-fluviale')!;
+  const FLUVIAL = { locationTable: 'navire-fluvial', criticalTable: 'river-criticals' };
+  const MARITIME = { locationTable: 'navire', criticalTable: 'ship-criticals' };
 
   it('hors trajet, utilise la table de coque du catalogue', () => {
-    const coque = vehicleCombatant(fiche)!;
-    const issue = resolveShipCriticalHit('mixte', makeRNG(1), 55, 1, optsDeCritiqueDeCoque(coque));
-    expect(issue).toMatchObject({ location: 'gouvernail', crit: { critique: { rangee: { id: 'gouvernail-fluvial' } } } });
+    expect(optsDeCritiqueDeCoque(vehicleCombatant(fiche)!)).toEqual(FLUVIAL);
   });
 
   it('sans trajet actif, utilise la voie portée par la coque de voyage', () => {
-    const coque = vehicleCombatant(fiche, undefined, 'maritime')!;
-    const issue = resolveShipCriticalHit('mixte', makeRNG(1), 55, 1, optsDeCritiqueDeCoque(coque));
-    expect(issue).toMatchObject({ location: 'coque', crit: { critique: { rangee: { id: 'coque-abimee' } } } });
+    expect(optsDeCritiqueDeCoque(vehicleCombatant(fiche, undefined, 'maritime')!)).toEqual(MARITIME);
   });
 
   it('le trajet actif l’emporte sur la voie portée par la coque', () => {
-    const coque = vehicleCombatant(fiche, undefined, 'maritime')!;
-    const fleuve = resolveShipCriticalHit('mixte', makeRNG(1), 55, 1, optsDeCritiqueDeCoque(coque, { vehicle: { voie: 'fluvial' } }));
-    expect(fleuve).toMatchObject({ location: 'gouvernail', crit: { critique: { rangee: { id: 'gouvernail-fluvial' } } } });
-
-    const coqueFluviale = vehicleCombatant(fiche, undefined, 'fluvial')!;
-    const mer = resolveShipCriticalHit('mixte', makeRNG(1), 55, 1, optsDeCritiqueDeCoque(coqueFluviale, { vehicle: { voie: 'maritime' } }));
-    expect(mer).toMatchObject({ location: 'coque', crit: { critique: { rangee: { id: 'coque-abimee' } } } });
+    expect(optsDeCritiqueDeCoque(vehicleCombatant(fiche, undefined, 'maritime')!, { vehicle: { voie: 'fluvial' } })).toEqual(FLUVIAL);
+    expect(optsDeCritiqueDeCoque(vehicleCombatant(fiche, undefined, 'fluvial')!, { vehicle: { voie: 'maritime' } })).toEqual(MARITIME);
   });
 });
 

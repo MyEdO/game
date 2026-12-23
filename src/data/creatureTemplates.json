@@ -3463,5 +3463,137 @@
     "seulement": [
       "ogre"
     ]
+  },
+  {
+    "id": "enseigne-animee",
+    "type": "creatureTemplates",
+    "label": "Enseigne animée",
+    "descRef": {
+      "book": "empire-en-ruine-compagnon",
+      "ch": "027",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "les-signes-des-temps",
+          "secOcc": 1,
+          "b0": 2,
+          "b1": 3,
+          "sum": "a579210a6af3f71f"
+        }
+      ]
+    },
+    "source": {
+      "book": "empire-en-ruine-compagnon",
+      "page": 23,
+      "note": "EERC 027 l.17"
+    },
+    "caracteristiques": {},
+    "ajouteTraits": [
+      {
+        "id": "corruption",
+        "arg": "mineure"
+      },
+      {
+        "id": "fabrique"
+      },
+      {
+        "id": "immunite-psychologique"
+      },
+      {
+        "id": "instable"
+      }
+    ],
+    "exclusif": "signe-des-temps"
+  },
+  {
+    "id": "statue-animee-en-metal",
+    "type": "creatureTemplates",
+    "label": "Statue animée en métal",
+    "descRef": {
+      "book": "empire-en-ruine-compagnon",
+      "ch": "027",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "les-signes-des-temps",
+          "secOcc": 1,
+          "b0": 2,
+          "b1": 3,
+          "sum": "a579210a6af3f71f"
+        }
+      ]
+    },
+    "source": {
+      "book": "empire-en-ruine-compagnon",
+      "page": 23,
+      "note": "EERC 027 l.17"
+    },
+    "caracteristiques": {},
+    "ajouteTraits": [
+      {
+        "id": "corruption",
+        "arg": "mineure"
+      },
+      {
+        "id": "fabrique"
+      },
+      {
+        "id": "immunite-psychologique"
+      },
+      {
+        "id": "instable"
+      },
+      {
+        "id": "armure",
+        "value": 3,
+        "matiere": "metal"
+      }
+    ],
+    "exclusif": "signe-des-temps"
+  },
+  {
+    "id": "statue-animee-en-pierre",
+    "type": "creatureTemplates",
+    "label": "Statue animée en pierre",
+    "descRef": {
+      "book": "empire-en-ruine-compagnon",
+      "ch": "027",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "les-signes-des-temps",
+          "secOcc": 1,
+          "b0": 2,
+          "b1": 3,
+          "sum": "a579210a6af3f71f"
+        }
+      ]
+    },
+    "source": {
+      "book": "empire-en-ruine-compagnon",
+      "page": 23,
+      "note": "EERC 027 l.17"
+    },
+    "caracteristiques": {},
+    "ajouteTraits": [
+      {
+        "id": "corruption",
+        "arg": "mineure"
+      },
+      {
+        "id": "fabrique"
+      },
+      {
+        "id": "immunite-psychologique"
+      },
+      {
+        "id": "instable"
+      },
+      {
+        "id": "armure",
+        "value": 4
+      }
+    ],
+    "exclusif": "signe-des-temps"
   }
 ]

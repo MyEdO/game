@@ -37,6 +37,10 @@ export const qualityCapabilitiesSchema = nommerChamps(z.strictObject({
   canFireWhileEngaged: z.boolean().optional(),
   /** CRB 086 l.254 */
   sansModificateurDePorteeAuContact: z.boolean().optional(),
+  /** LSS 32 l.43 */
+  sansPenaliteDePortee: z.boolean().optional(),
+  /** DPG 27 l.58 */
+  incidentSurDoublePair: z.boolean().optional(),
   /** CRB 086 l.304 */
   critiqueAuPlusBas: z.boolean().optional(),
   /** À Répétition : chargeur (Indice). */
@@ -105,6 +109,8 @@ export const qualityCapabilitiesSchema = nommerChamps(z.strictObject({
   firearm: { label: 'Arme à feu' },
   canFireWhileEngaged: { label: 'Tir au contact' },
   sansModificateurDePorteeAuContact: { label: 'Sans modificateur de portée au contact', hint: 'Au contact de la cible, le tir n’emploie pas le modificateur de sa bande de portée' },
+  sansPenaliteDePortee: { label: 'Sans pénalité de portée', hint: 'Le tir ne subit pas la pénalité de sa bande de portée' },
+  incidentSurDoublePair: { label: 'Incident de Tir sur double pair', hint: 'Seul un jet raté sur un double pair cause un Incident de Tir' },
   critiqueAuPlusBas: { label: 'Critique au plus bas', hint: 'La Blessure critique infligée par l’arme se tire deux fois, le résultat le plus bas gardé' },
   magazine: { label: 'Chargeur' },
   salvo: { label: 'Salve', hint: 'Pénalité de chaque tir suivant du Round' },

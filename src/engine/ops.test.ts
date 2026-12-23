@@ -24,12 +24,12 @@ import { RACINE_D_APPARENCE } from '../data/schemas/grammaire/sousListes';
 import { deFixe, desDuTest, desEnSuite } from './dice.testkit';
 import { opPsy } from './psych/opsPsy';
 import { ciblePsy } from './psych/ciblage';
-import { ligneDeTexte } from './journal';
+import { entreeDeNarration } from './journal';
 import { faitsDe } from './faits';
 import { finDEffet } from './conditions';
 import { nomDe } from './nom';
-import { texteDe } from './journal.testkit';
 import { LIVRE_DE_LA_PSYCHOLOGIE } from './psychologieDeTest.testkit';
+import { fixtureText } from '../i18n/fixtureText';
 
 const source = { book: 'livre-de-base', page: 1 };
 const vide = catalogueDeTest({});
@@ -445,6 +445,18 @@ describe('applyOps — opérations unitaires', () => {
     expect(rations.length).toBe(3);
   });
 
+  it('giveTrapping `aLUnite` : le nombre compte les unités d’une munition vendue par lot, une seule pile (LSS 42 l.79)', () => {
+    const c = hero({ items: [] });
+    applyOps(c, [{ op: 'giveTrapping', objet: { id: 'fleche' }, count: 12, perSL: { every: 1, amount: 1 }, aLUnite: true }], { catalogue: cat, auteurId: null, idNeuf: idsDeTest, rng: desDuTest, sl: 3 });
+    expect((c.items ?? []).map((it) => it.qty)).toEqual([15]);
+  });
+
+  it.each([[0, 1], [1, 1], [2, 2], [3, 2], [4, 3]])('giveTrapping `parTranche` : à %i DR, 2 et 2 par DR font %i objets par tranche de 3, un au moins', (sl, objets) => {
+    const c = hero({ items: [] });
+    applyOps(c, [{ op: 'giveTrapping', objet: { id: provision }, count: 2, perSL: { every: 1, amount: 2 }, parTranche: 3 }], { catalogue: cat, auteurId: null, idNeuf: idsDeTest, rng: desDuTest, sl });
+    expect((c.items ?? []).filter((it) => it.trappingId === provision).length).toBe(objets);
+  });
+
   it('giveTrapping : le prix tiré à la remise est posé sur l’objet reçu', () => {
     const c = hero({ items: [] });
     applyOps(c, [{ op: 'giveTrapping', custom: 'Ornement', price: { gold: { dice: { n: 1, sides: 10 } }, silver: 0, brass: 0 } }], { catalogue: cat, auteurId: null, idNeuf: idsDeTest, rng: deFixe(3) });
@@ -489,7 +501,7 @@ describe('applyOps — opérations unitaires', () => {
     expect(c.conditions.find((x) => x.id === 'extenue')?.value).toBe(1);
     expect(faitsDe(lines)).toEqual([expect.objectContaining({ genre: 'etat', id: 'extenue', valeur: -1 })]);
     const sain = hero();
-    expect(applyOps(sain, [{ op: 'removeCondition' }], { catalogue: cat, auteurId: null, idNeuf: idsDeTest, rng: desDuTest }).map((e) => texteDe(e))).toEqual([]);
+    expect(applyOps(sain, [{ op: 'removeCondition' }], { catalogue: cat, auteurId: null, idNeuf: idsDeTest, rng: desDuTest })).toEqual([]);
   });
 
   it('charMod : durée du contexte (sort), un fait `effet` par Caractéristique', () => {
@@ -936,10 +948,10 @@ describe("op:'corruptionExposure' — Test d'Exposition (LDB 19 l.29)", () => {
     const c = hero();
     const seen: unknown[] = [];
     const lines = applyOps(c, [{ op: 'corruptionExposure', level: 'mineure', nature: 'physique' }], { catalogue: cat, auteurId: null, idNeuf: idsDeTest, rng: desDuTest,
-      onCorruptionExposure: (cible, level, nature) => { seen.push([cible, level, nature]); return [ligneDeTexte('ouvert')]; },
+      onCorruptionExposure: (cible, level, nature) => { seen.push([cible, level, nature]); return [entreeDeNarration(fixtureText('ouvert'))]; },
     });
     expect(seen).toEqual([[c, 'mineure', 'physique']]);
-    expect(lines).toEqual([ligneDeTexte('ouvert')]);
+    expect(lines).toEqual([entreeDeNarration(fixtureText('ouvert'))]);
   });
   it('sans crochet (moteur pur) : le Test dû est dit par le jalon `corruption`, au niveau, sans être joué', () => {
     const c = hero();
@@ -954,7 +966,7 @@ describe("op:'corruption' amount négatif — Absolution (LDB 19 l.167-182, #97 
     const c = hero({ corruption: 3 });
     let onCorruptionCalls = 0;
     const lines = applyOps(c, [{ op: 'corruption', amount: -2 }], { catalogue: cat, auteurId: null, idNeuf: idsDeTest, rng: desDuTest,
-      onCorruption: () => { onCorruptionCalls++; return [ligneDeTexte('ne devrait jamais apparaître')]; },
+      onCorruption: () => { onCorruptionCalls++; return [entreeDeNarration(fixtureText('ne devrait jamais apparaître'))]; },
     });
     expect(c.corruption).toBe(1);
     expect(onCorruptionCalls).toBe(0);
@@ -972,7 +984,7 @@ describe("op:'corruption' amount négatif — Absolution (LDB 19 l.167-182, #97 
     const c = hero();
     const seen: unknown[] = [];
     applyOps(c, [{ op: 'corruption', amount: 2 }], { catalogue: cat, auteurId: null, idNeuf: idsDeTest, rng: desDuTest,
-      onCorruption: (cible, n) => { seen.push([cible, n]); return [ligneDeTexte('gain')]; },
+      onCorruption: (cible, n) => { seen.push([cible, n]); return [entreeDeNarration(fixtureText('gain'))]; },
     });
     expect(seen).toEqual([[c, 2]]);
     expect(c.corruption ?? 0).toBe(0); // le hook gère le total lui-même (store) — non simulé ici
@@ -1126,7 +1138,6 @@ describe('loseTurn — le tour perdu garde sa cause, l’entité qui joue les op
 });
 
 describe('op `narrative` : une entrée `narration`, la prose de la donnée telle quelle (#4574)', () => {
-  /** MUTATION : réémettre `ligneDeTexte(o.text)` au `case 'narrative'` (ops.ts) — l'entrée n'est plus une `narration`. */
   it('la prose seule, puis la prose et le nombre tiré, entier de son dé, sans aucune ligne', () => {
     const c = combattantDeTest({ id: 'h', label: 'Cobaye', kind: 'heros' });
     const ctx = { auteurId: null, idNeuf: idsDeTest, rng: makeRNG(7) };

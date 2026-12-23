@@ -40,10 +40,10 @@ Câblé par des **Effects** (`src/data/schemas/defs-scenes/effets.ts`), jamais e
   Manann, dégâts de coque et Moral accumulés — pour un patch, utiliser `adjustVessel`.
 - `adjustVessel` — patch INCRÉMENTAL (`name`/`morale`/`hullCurrent`/`saboteurDR`…) sans réinitialiser le
   reste (ex. `saboteurDR` remis à 0 quand un sabotage est levé, sans toucher la coque).
-- `ops` sur `on: 'navire'` — les ops de NAVIRE (`manann`, `shipMorale`, `shipCritical`, `OPS_DU_NAVIRE`,
+- `ops` sur `on: 'navire'` — les ops de NAVIRE (`jauge`, `shipMorale`, `shipCritical`, `OPS_DU_NAVIRE`,
   `src/engine/faitsDOp.ts`) et les ops de coque (`wounds`) sur le navire de campagne (`src/noyau/navireOps.ts`).
-  L'Humeur de Manann d'une campagne se décale par `{ op: 'manann', factorId }`, `factorId` RÉEL de
-  `src/data/sea-events.json` (réf. de registre `seaManannFactors`), jamais un delta brut anonyme.
+  L'Humeur de Manann d'une campagne se décale par `{ op: 'jauge', jauge: { id: 'humeur-de-manann' }, facteur: { id } }`,
+  un facteur RÉEL de cette jauge (`src/data/jauges.json`), jamais un delta brut anonyme.
 - `saboteurDR` (dans `[-5,0]`) — malus discret aux Tests d'équipage de COMBAT ; s'authore SUR le
   `setVessel`. Effet de combat SEULEMENT : le pipeline de voyage ne lit aucun `GameOp`.
 - `crew` — roster SALARIÉ (`{ roleId, count }`, barème `wage`). `roleId` ∈ ids RÉELS de
@@ -108,9 +108,13 @@ persistance — chaque combat spawn une coque fraîche.
 
 ### 3bis. Régions (`worldMap.regions`, `Region`, #5490)
 
-- Une région est un nœud de la carte au-dessus des lieux : `{ id, label, parent?, tenant?, presences?, decalageMeteo?,
-  provenanceDuDecalage?, merChaude?, nouveauMonde?, contour? }`, imbriquée par `parent` (province, domaine, fief ; EDOC 05 l.23-73). Un lieu et
+- Une région est un nœud de la carte au-dessus des lieux : `{ id, label, parent?, tenant?, chefLieu?, presences?, decalageMeteo?,
+  provenanceDuDecalage?, merChaude?, nouveauMonde?, milieux?, provenanceDesMilieux?, contour? }`, imbriquée par `parent` (province, domaine, fief ; EDOC 05 l.23-73). Un lieu et
   une route s'y rattachent par `region: { id }`, la plus interne ; le schéma refuse une région qui se contient.
+- Une région prend sur la carte la couleur (`Faction.couleur`) de la faction qui la tient : `tenant` la fixe ; `chefLieu: { id }`,
+  à sa place (le schéma refuse les deux), la donne à qui tient ce lieu en jeu (`factionQuiTient`, `src/noyau/carteEnVue.ts`),
+  et prendre le chef-lieu la repeint (#7563). La même couleur teint l'écu des lieux de la faction et le pion de ses
+  compagnies (`teintesDesFactions`, `src/hote/projection.ts`) ; une faction sans couleur y prend une teinte du kit, et sa région reste au trait.
 - La région où se tient le groupe se lit à sa position (`ouSeTient`, `regionDe`, `src/noyau/worldMap.ts`) : son lieu,
   ou la route de son trajet. Une sous-scène (zone, intérieur, épilogue) n'a pas de région propre : le groupe garde celle
   de son lieu. `worldMap.depart` pose le lieu du groupe à l'ouverture d'une partie sur la carte, et au lancement quand
@@ -121,6 +125,11 @@ persistance — chaque combat spawn une coque fraîche.
   routes de la région ; la plus interne qui en déclare un l'emporte. C'est une valeur d'adaptation : `provenanceDuDecalage`
   la trace. `merChaude` (MDG 13 l.166) adoucit la météo des routes maritimes de la région. `nouveauMonde` (Lustria 88 l.9) ferme
   l'Investissement bancaire et son retrait aux lieux de la région, et lui applique la règle optionnelle `nouveau-monde-prix`.
+- Le terrain d'un lieu ou d'une route (`milieuxAuSite`, `src/noyau/milieuxDeLaCarte.ts`) se lit au dessin de la carte :
+  les zones du décor qui le contiennent ou que la route touche, chacune par le milieu de son motif (`milieux.json`) ou
+  son `milieu`, et le `milieu` du décor là où aucune zone ne couvre. `milieux` d'une région, avec `provenanceDesMilieux`,
+  surcharge le dessin pour ses lieux et ses routes ; une carte sans dessin ne tient son terrain que de ses régions.
+  Une route fluviale (`river`) ou de mer (`sea`), et les lieux où elle finit, portent en plus le milieu de cette `voie`.
 - À l'éditeur de la carte, une région s'ajoute à la zone Logique, ou se trace à l'outil Région : le contour esquissé,
   fermé sur son premier sommet, la crée (`regionNeuve`). Son inspecteur écrit ses champs, sa parente parmi les régions
   qui ne la contiennent pas, retire son contour ; ses sommets se glissent à la sélection. Son renommage se propage aux
@@ -199,11 +208,24 @@ ou quand aucun adversaire ne reste ; sans `targetId`, chaque adversaire) · `fir
 sang — la première cible neutralisée clôt le combat, `threshold?` = seuil de Blessures ; le tir est banni
 par défaut, duel). `onVictory` = un `Flow` (aplati en Effets).
 
-`EncounterDef.siege` (booléen, case « Rencontre de siège » du dock Logique) est un champ **SÉPARÉ** :
-il ouvre les structures destructibles de la scène (porte, mur) au choix de cible de l'IA ennemie.
-Défaut littéral `false` — un objectif `destroyStructure` ne l'active PAS. Résolu par `siegeActif`
+`EncounterDef.siege` (`groupe` ou `ennemis`, le camp qui donne l'assaut) est un champ **SÉPARÉ** :
+il ouvre les structures destructibles de la scène (porte, mur) au choix de cible de l'IA de ce camp, jamais à celle du
+défenseur. Absent, aucun camp ne les vise ; un objectif `destroyStructure` ne l'active PAS. Lu par `assiege`
 (`src/noyau/combatFlow.ts`), consommé par `buildAiInput` ; sans effet sur les dégâts, l'immunité
-(`structureImmune`) ni le ciblage joueur.
+(`structureImmune`) ni le ciblage joueur. `EncounterDef.depart` nomme le point d'entrée où le camp du groupe se forme
+(absent : là où se tient le groupe).
+
+Une rencontre du tour de campagne se joue sur la scène de son lieu (`MapPlace.scene`) ou de sa route (`MapRoute.ambush`),
+résolue par `plateauDeLaRencontre` (`src/noyau/tourDeCampagne.ts`). Murs, portes et chemins de ronde s'y posent comme
+dans toute scène (`structures.json`, `docs/map-authoring.md` ; exemple `src/scenes/test-scenarios/siege-enceinte.ts`) ;
+sans eux, les camps s'y battent à découvert, le lieu fût-il un château.
+
+Un lieu clos porte en plus la scène de son enceinte, `MapPlace.assaut`. Quand un seul des deux camps y a sa place, la
+rencontre s'y joue, l'autre camp devant les murs ; une visite garde `MapPlace.scene`. La scène porte deux rencontres de
+compagnies (`adversaire`), l'une `siege: "groupe"`, l'autre `siege: "ennemis"`, chacune avec son `depart` ; l'ouverture
+de la partie refuse une enceinte où l'une manque. Un défenseur y compte pour deux au rapport de forces de l'IA, et un
+profil renonce à chasser ou conquérir sous son `ordres.rapportMin` ; un profil sans ce seuil (la Waaagh) se jette sur tout.
+Exemple : `plateau-enceinte` de `projets/ubersreik/ubersreik-projet.json`.
 
 ## 9. Flags, états de campagne et gating
 
@@ -252,8 +274,8 @@ Les valeurs d'état vivent dans `GameState.etats` (snapshot de sauvegarde, vidé
 jamais fusionnées à une transition). Au parse du projet, un état lu ou posé doit être DÉCLARÉ, son usage
 conforme à sa forme (`FORMES_D_ETAT`, `src/data/schemas/defs-scenes/formes-d-etat.ts`) et sa valeur
 déclarée ; la garde `projets/jeu-de-role/suites/drapeau-lu-produit.test.ts` exige qu'un drapeau, un état ou une valeur
-LU ait son producteur dans le paquet, et qu'un état déclaré y soit produit. L'onglet **États** de
-l'éditeur du narratif (`NarratifEditor`) déclare, renomme (propagé à toute référence) et retire (refusé
+LU ait son producteur dans le paquet, et qu'un état déclaré y soit produit. Le registre **États** de
+la zone Logique, à l'éditeur Godot, déclare, renomme (propagé à toute référence) et retire (refusé
 tant qu'une référence le désigne) un état et ses valeurs. Pas de compteur codé en dur.
 
 ### 9bis. Dialogues (`Dialogue`, `DialogueNode.speakerId`, #669)
@@ -384,8 +406,8 @@ projet — jamais per-scène), typé `NarratifBlock` (`src/data/schemas/defs-sce
 
 ```
 narratif: { affaires: Affaire[]; indices: Indice[]; presetsPnj: PresetPnj[]; objets: z.output<typeof trappings.entreeEmbarquee>[];
-            documents: DocumentNarratif[]; ouverture?: OuvertureBlock; cloture?: ClotureBlock;
-            ecartes?: EcartDeFiche[] }
+            etats: EtatNarratif[]; ambitions: Ambition[]; clotures: ClotureBlock[]; documents: DocumentNarratif[];
+            ouverture?: OuvertureBlock; ecartes?: EcartDeFiche[] }
 ```
 
 - **`affaires`** (`Affaire`) — fils d'enquête ; **`indices`** (`Indice`, `kind: 'indice' | 'rumeur'`)
@@ -531,30 +553,35 @@ narratif: { affaires: Affaire[]; indices: Indice[]; presetsPnj: PresetPnj[]; obj
   `texteDuDepot` appelle `projetVersDepot` (`src/noyau/worldMap.ts`) pour ramener la prose et les ports
   par référence à leur forme canonique.
 
-## 10quater. Cadre du chapitre : ouverture cérémonielle et clôture (`narratif.ouverture` / `.cloture`, #717)
+## 10quater. Cadre du chapitre : ouverture cérémonielle et fins (`narratif.ouverture` / `.clotures`, #717, #7432)
 
-Deux clés OPTIONNELLES du bloc narratif encadrent un chapitre. Absentes, la campagne démarre
-directement sur sa scène d'entrée et ne se ferme jamais — aucun paquet existant n'est touché.
+Deux clés du bloc narratif encadrent un chapitre. Sans `ouverture`, la campagne démarre directement sur
+sa scène d'entrée ; à `clotures` vide, elle ne se ferme jamais.
 
 - **`ouverture`** (`OuvertureBlock`, `src/data/schemas/defs-scenes/narratif.ts`) : `surtitre?`, `titre`,
   `sousTitre?`, `chapitre?`, `pitch` (Markdown), `source?`, `ambiance?` (`veillee` | `parchemin`,
   défaut `veillee`). `chargerLeProjet` la pose dans `pendingOuverture` **après** `lancerLaScene` (qui remet
-  l'état à l'init) ; `CampaignView` monte alors `CampaignOpeningScreen` par-dessus la vue. Le `pitch`
+  l'état à l'init), que tient la fenêtre `ouverture` (`src/noyau/modalArbiter.ts`). Le `pitch`
   est verbatim quand `source` est posé (règle stricte 5) ; sans `source`, texte maison (fiche `user-doctrine-regle-5-campagne-repliques-et-narration-maison`) ;
-  rendu par `<Prose>`. Un pitch sourcé se vérifie au fichier `Source/` — garde transverse sur tout paquet livré qui déclare un `source`
+  affiché par l'écran Godot `ouverture`. Un pitch sourcé se vérifie au fichier `Source/` — garde transverse sur tout paquet livré qui déclare un `source`
   (`projets/jeu-de-role/suites/bundled-projects.test.ts`, livre résolu par `books.json`), jamais à l'œil.
-- **`cloture`** (`ClotureBlock`) : `when` (`Condition`), `titre`, `sousTitre?`. Le `when` est ÉVALUÉ
+- **`clotures`** (`ClotureBlock[]`) : les fins de la campagne, chacune `id`, `when` (`Condition`), `pendantJours?`,
+  `titre`, `sousTitre?` ; la première atteinte dans l'ordre de la liste s'arme et reste due, sa condition retombée (`clotureDue`). À `pendantJours`, le `when`
+  reste vrai à chaque relecture tout ce temps, sinon sa tenue repart de zéro (`relireLaTenue`, la règle des objectifs).
+  Une fin due ou consommée arrête la partie : résoudre un tour de campagne se refuse. Le `when` est ÉVALUÉ
   au contexte HORS COMBAT (`condCtx`, `src/noyau/bourseFlow.ts`) — même sous-ensemble borné qu'un
   `when` de carte (`CONDITION_KINDS_CARTE`), sinon la Condition serait FAUSSE en silence. Il est relu
   à la fin de CHAQUE verbe de la partie (`relireLesConditionsDEtat` → `armChapterRecapIfDue`), jamais par un
-  branchement chez un écrivain de fait : une clôture peut dépendre de l'horloge, du groupe ou de la bourse.
+  branchement chez un écrivain de fait : une clôture peut dépendre de l'horloge, du groupe ou de la bourse. Rien ne se
+  relit tant qu'une affaire du tour attend son issue. « Plus tard » ajourne le récap (`recapAjourne`) jusqu'à
+  l'intention suivante.
 - **Le récap est une DIFFÉRENCE.** « Prendre la route » pose la borne `chapitreDepuis` (PX par héros,
   vivants, date) ; l'Effet `clearObjective` DÉPLACE désormais l'objectif soldé dans `objectifsSoldes`
   au lieu de le perdre. Le récap en dérive PX du chapitre, chronique, tombés en chemin et
-  lieux révélés, puis sa validation (`fenetreValider('finDeChapitre')`) passe la séance (`passerLaSeance`) :
+  lieux révélés, puis sa validation (`fenetreValider('finDeChapitre')`) termine la séance (`terminerLaSeance`) :
   au cœur 4e, la fenêtre `finDeSeance` ouverte avec lui ; au cœur 5e, sans fenêtre. Aucun journal parallèle n'est écrit.
-- **Édition.** Onglet « Cadre » du `NarratifEditor` (champs texte, pitch, ambiance, `ConditionEditor`
-  pour la clôture) — le cadre est de la DONNÉE de campagne, jamais du texte au catalogue i18n.
+- **Édition.** À l'éditeur Godot, narratif ouvert : l'`ouverture` à l'inspecteur, les `clotures` à la zone Logique
+  (« Fins de la campagne ») — le cadre est de la DONNÉE de campagne, jamais du texte au catalogue i18n.
 
 ## 10quinquies. Lien aux fiches de dossier de chapitre (`couvre` / `narratif.ecartes`, #2290)
 

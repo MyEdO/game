@@ -1,6 +1,6 @@
 import { elanFixe } from '../engine/elan.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
-import { candidatsDuTest as candidatsDeLEtape, capterLeJournal, catalogueDuJeu5e, ouvrirLeBanc, type Banc } from './banc.testkit';
+import { candidatsDuTest as candidatsDeLEtape, catalogueDuJeu5e, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { fenetreDesParticipants } from './cascade';
 import {
   candidatsDuTest,
@@ -20,6 +20,7 @@ import type { ModLine } from '../engine/combat';
 import type { Combatant, LigneDeSource } from '../engine/types';
 import type { FlowDeScene } from '../data/schemas/defs-scenes/effets';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
+import { capterLeJournal } from '../hote/journal.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -61,7 +62,7 @@ describe('Test de scène — les participants que les joueurs retiennent', () =>
     const pc = banc.getState().pendingCascade!;
     expect(pc.participants[pc.cursor].actorId).toBe('h2');
     expect(selection()?.choisies).toEqual(['h2']);
-    expect(options()).toEqual([['h1', ['h2', 'h1'], null], ['h2', [], { motif: 'sansJeteur' }]]);
+    expect(options()).toEqual([['h1', ['h2', 'h1'], null], ['h2', [], { motif: 'sansParticipant' }]]);
   });
 
   it('la ligne du jet composé remplace TOUTE celle du porteur : rien du précédent ne survit', () => {
@@ -102,7 +103,7 @@ describe('Test de scène — les participants que les joueurs retiennent', () =>
     banc.setState({ party: [mk('h1', { dex: 55 }), mk('h2', { dex: 35 })] });
     runFlow(banc.getState, banc.setState, testFlow({ characteristic: 'dexterite', requireSL: 0, noSupport: true }, EMPTY_FLOW, EMPTY_FLOW));
     expect(selection()?.choisies).toEqual(['h1']);
-    expect(options()).toEqual([['h1', [], { motif: 'sansJeteur' }], ['h2', ['h2'], null]]);
+    expect(options()).toEqual([['h1', [], { motif: 'sansParticipant' }], ['h2', ['h2'], null]]);
     banc.getState().jetRegler('test', 'participants', ['h2']);
     expect(banc.getState().pendingTest).toMatchObject({ actorId: 'h2', skillValue: 35 });
   });
@@ -227,6 +228,13 @@ describe('composerLeJet — au cœur 5e', () => {
     const jet = composerLeJet(g.candidats, ['a', 'c'], porteur);
     expect('aidants' in jet && jet.aidants?.map((a) => a.id)).toEqual(['c']);
     expect('support' in jet && jet.support).toBeFalsy();
+  });
+
+  // DSLF 093 l.15
+  it('au Test étendu, les modificateurs du Test pèsent sur le jet de chaque aidant comme sur celui du meneur', () => {
+    const surLeDR = [{ label: 'x' as never, dr: -1, famille: 'circonstance' as const }];
+    const g = candidatsDuTest({ membres: groupe, etendu: true }, { characteristic: 'force' }, { difficulty: 'intermediaire', surLeDR: () => surLeDR }, CAT_5E)!;
+    expect([g.propose, ...g.propose.aidants ?? []].map((l) => l.drComptes)).toEqual([-1, -1, -1]);
   });
 });
 

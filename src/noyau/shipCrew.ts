@@ -8,7 +8,7 @@ import {
   entreeDeGeste,
   entreeDeRefus,
   entreeDeSansObjet,
-  ligneDeTexte,
+  entreeDeCompte,
   type EntreeDuJournal,
   type RaisonDuRefus,
   type SourceDuFait,
@@ -89,7 +89,7 @@ import { ligneDeContraction } from './contraction';
 import { WORLD_STEP_OWNER, type BatchParticipant, type CascadeStepMeta } from './pendings';
 import type { BandPorteur } from './rollSeam';
 import type { SujetDuJet } from '../data/schemas/grammaire/mecanique';
-import { entreeDeFait, faitDEquipage, faitDeGages, faitDeJauge, type Applique, type RaisonDEquipage } from '../engine/faits';
+import { entreeDeFait, entreeEnPresence, faitDEquipage, faitDeGages, faitDeJauge, type Applique, type RaisonDEquipage } from '../engine/faits';
 import { nomDe } from '../engine/nom';
 
 /** Marqueur « au repos » : valeur de `shipRole` qui dit « ce marin ne tient AUCUN rôle ». Épinglée comme un
@@ -165,7 +165,7 @@ export function effetDuVentDuJour(hull: Combatant, sea: Pick<SeaVoyageState, 'he
 /** La propulsion en vigueur de la coque `ship` sur sa voie (`voieEnVigueur`), que le schéma de véhicule garantit à un
  *  navire. Le navire de campagne en mer garde celle du jour (`modeToday`) ; encalminé, il laisse ses voiles pour sa
  *  propulsion suivante. MSRC 07 l.11-17 ; MDG 13 l.17-24, l.296-298, l.715-718, l.751-756 */
-export function propulsionEnJeu(get: Get, ship: Combatant): PropulsionEnVigueur {
+export function propulsionEnJeu(get: () => Pick<JeuDuNoyau, 'travelPlan' | 'vessel' | 'catalogue'>, ship: Combatant): PropulsionEnVigueur {
   const { travelPlan, vessel, catalogue: cat } = get();
   const sea = travelPlan?.sea && (travelPlan.vehicle === ship || estLeNavireDeCampagne(ship, vessel)) ? travelPlan.sea : undefined;
   const encalmine = sea && effetDuVentDuJour(ship, sea, cat).encalmine;
@@ -177,7 +177,7 @@ export function propulsionEnJeu(get: Get, ship: Combatant): PropulsionEnVigueur 
 }
 
 /** Compétence de Navigation de la coque `ship` (`propulsionEnJeu`). MSRC 07 l.11-17 ; MDG 13 l.18-19. */
-export const navigationDuNavire = (get: Get, ship: Combatant): RefDesignee => propulsionEnJeu(get, ship).competence;
+export const navigationDuNavire = (get: () => Pick<JeuDuNoyau, 'travelPlan' | 'vessel' | 'catalogue'>, ship: Combatant): RefDesignee => propulsionEnJeu(get, ship).competence;
 
 /**
  * Assignation de l'équipage APTE d'un navire aux rôles qui contribuent à `testTypeId` (MDG 14). Chaque marin tient
@@ -534,7 +534,11 @@ export function monterLesVagues(battle: BattleState, scene: Scene, cat: Catalogu
     for (const c of montes) inscrireEnBataille(battle, c, hull.id);
     hull.crewIds = [...hull.crewIds, ...montes.map((c) => c.id)];
     hull.reserveDAbordage = { ...r, restant: r.restant - montes.length };
-    lines.push(ligneDeTexte(t('crew.vagueDAbordage', { ship: nomDe(hull), n: montes.length, restant: r.restant - montes.length })));
+    const navire = nomDe(hull);
+    lines.push(
+      ...montes.map((c) => entreeEnPresence(c, 'renfort', { libelle: navire })),
+      entreeDeCompte({ flux: 'combat', quoi: 'reserveDAbordage', navire: { id: hull.id, nom: navire }, restant: r.restant - montes.length }),
+    );
   }
   return lines;
 }

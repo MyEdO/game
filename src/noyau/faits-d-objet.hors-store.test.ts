@@ -6,16 +6,15 @@
  */
 import { elanFixe } from '../engine/elan.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
-import { ouvrirLeBanc, type Banc } from './banc.testkit';
+import { catalogueDuJeu5e, ouvrirLeBanc, type Banc } from './banc.testkit';
 import type { BattleState } from './etat';
-import { applyAttackResult, applyBladeTrap, faitsAuJet } from './combatFlow';
+import { applyAttackResult, applyBladeTrap, applyOups, faitsAuJet } from './combatFlow';
 import { advanceCascade } from './cascade';
 import { faitsDe } from '../engine/faits';
 import { finDEffet } from '../engine/conditions';
 import { zonesDeLEtat } from '../hote/ecran.testkit';
 import { redigerLEntree } from '../hote/journal';
 import { seedBattleRng } from './battleRng';
-import { cascadeDeTest } from './cascade.testkit';
 import { pushDisplay } from './rollSeam';
 import { emptyScene } from './monde/scene';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
@@ -26,7 +25,9 @@ import { idsDeTest } from '../engine/idsDeTest.testkit';
 import type { Combatant, Weapon } from '../engine/types';
 import type { CascadeStep } from './pendings';
 import { TOUCHE_DE_TEST } from '../engine/journal.testkit';
-import type { OupsResolved } from '../engine/oups';
+import type { Maladresse } from '../engine/oups';
+import { OUPS_DE_TEST } from '../engine/oups.testkit';
+import { bibliothequeDe, composer } from '../data/schemas/catalogue/catalogue';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -158,20 +159,26 @@ describe('le Piège-lame (LDB 62 l.280 ; LDB 60 l.30 ; AA 08 l.236)', () => {
 });
 
 describe('la Maladresse tirée (LDB 14 l.21-30)', () => {
-  /** Hilda a tiré `r` aux Oups ! avec `arme` : l'étape attend sa validation, une garde derrière elle. */
-  function tirer(arme: Weapon, r: OupsResolved, over: Partial<Combatant> = {}, autres: Combatant[] = []): void {
+  /** Hilda a tiré `die` sur `tableau` avec `arme` : l'étape attend sa validation, une garde derrière elle. */
+  function tirer(arme: Weapon, die: number, over: Partial<Combatant> = {}, autres: Combatant[] = [], maladresse: Maladresse = 'oups'): void {
     setBattle([mk('heros', 'hilda', { weapons: [arme], ...over }), ...autres]);
-    banc.setState({ pendingCascade: cascadeDeTest([{ id: 'cons-maladresse-hilda', kind: 'jetDeMaladresse', jet: 'maladresse', actorId: 'hilda', maladresse: { weapon: g().battle!.combatants[0].weapons[0], tableau: 'oups', result: r } }], { title: '', purpose: 'combat' }) });
+    const [hilda] = g().battle!.combatants;
+    applyOups(g, banc.setState, hilda, hilda.weapons[0], maladresse);
+    g().jetImposerLeResultat('cascadeTirage', die, etapes()[0].id);
     pushDisplay(banc.setState, { id: 'garde', kind: 'issueDuPiegeALame', worldOwner: true, icon: 'melee/fuir', label: fixtureText('Garde') });
   }
-  const prevus = () => jetsEnVue(g()).find((j) => j.flux === 'maladresse')?.lignes[0].consequences?.map(({ genre, valeur, detail }) => ({ genre, valeur, detail }));
+  const prevus = () => jetsEnVue(g()).find((j) => j.flux === 'cascadeTirage')?.lignes[0].consequences?.map(({ genre, valeur, detail }) => ({ genre, valeur, detail }));
   const armeDeHilda = () => g().battle!.combatants[0].weapons.find((w) => w.trappingId === 'gourdin');
-  const ARME_ABIMEE = { roll: 25, kind: 'weaponDamageActLast', label: 'x' } as const;
+  const ARME_ABIMEE = 25;
+  /** L'Incident de Tir s'y tire sur sa table. CRB 036 l.102-113 */
+  const auCoeur5e = (): void => banc.setState({ catalogue: composer({ ...bibliothequeDe(catalogueDuJeu5e()), 'oups.json': OUPS_DE_TEST }, { coeur: '5e', regles: {} }) });
+  const EXPLOSION = 9;
+  const INCIDENT_A_TIRER = { tableau: 'incidentDeTir', jetDuTest: 99 } as const;
 
   it('« arme abîmée » : la fenêtre prévoit l’usure de l’arme, que la validation applique', () => {
     tirer({ ...gourdin, trappingId: 'gourdin' }, ARME_ABIMEE);
     expect(prevus()).toEqual([{ genre: 'objet', valeur: -1, detail: { objet: { id: 'gourdin', nom: 'Gourdin' }, issue: 'usee' } }]);
-    g().jetValider('maladresse');
+    g().jetValider('cascade');
     expect(armeDeHilda()?.damageTaken).toBe(1);
     expect(objetsAuJournal(), 'le journal dit l’usure appliquée, une fois').toEqual([{ genre: 'objet', cible: 'hilda', camp: 'groupe', objet: { id: 'gourdin', nom: 'Gourdin' }, valeur: -1, issue: 'usee' }]);
   });
@@ -182,7 +189,7 @@ describe('la Maladresse tirée (LDB 14 l.21-30)', () => {
       { genre: 'objet', valeur: -1, detail: { objet: { id: 'gourdin', nom: 'Gourdin' }, issue: 'brisee' } },
       { genre: 'objet', valeur: -1, detail: { objet: { id: 'gourdin', nom: 'Gourdin' }, issue: 'usee' } },
     ]);
-    g().jetValider('maladresse');
+    g().jetValider('cascade');
     expect(armeDeHilda()).toBeUndefined();
     expect(objetsAuJournal().map((f) => f.issue), 'le journal dit la casse, puis l’usure').toEqual(['brisee', 'usee']);
   });
@@ -196,7 +203,7 @@ describe('la Maladresse tirée (LDB 14 l.21-30)', () => {
       { genre: 'objet', valeur: -1, detail: { objet, issue: 'brisee' } },
       { genre: 'objet', valeur: -1, detail: { objet, issue: 'usee' } },
     ]);
-    g().jetValider('maladresse');
+    g().jetValider('cascade');
     expect(g().battle!.combatants[0].items!.find((i) => i.uid === item.uid)).toMatchObject({ destroyed: true, damageTaken: 1 });
   });
 
@@ -207,40 +214,42 @@ describe('la Maladresse tirée (LDB 14 l.21-30)', () => {
       { genre: 'objet', valeur: -1, detail: { objet: { id: 'tr-arme', nom: 'Gourdin' }, issue: 'brisee' } },
       { genre: 'objet', valeur: 0, detail: { objet: { id: 'tr-arme', nom: 'Gourdin' }, issue: 'intacte' } },
     ]);
-    g().jetValider('maladresse');
+    g().jetValider('cascade');
     expect(g().battle!.combatants[0].traits!.find((t) => t.uid === 'tr-arme')?.etatDArme).toEqual({ lachee: true });
   });
 
   it('« se blesse » (LDB 14 l.24) : la fenêtre prévoit la Blessure et l’Avantage perdus, que la validation applique', () => {
-    tirer({ ...gourdin, trappingId: 'gourdin' }, { roll: 11, kind: 'selfWound', label: 'x' }, { advantage: elanFixe(2)});
+    tirer({ ...gourdin, trappingId: 'gourdin' }, 11, { advantage: elanFixe(2)});
     const attendus = [['blessures', -1], ['avantage', -2]];
     expect(prevus()?.map(({ genre, valeur }) => [genre, valeur])).toEqual(attendus);
-    g().jetValider('maladresse');
+    g().jetValider('cascade');
     expect(faitsDe(g().battle!.log.map((l) => l.entree)).map((f) => [f.genre, f.valeur]), 'le prévu est l’appliqué').toEqual(attendus);
   });
 
   it('« touche un allié », personne à portée (LDB 14 l.30) : la fenêtre prévoit Sonné, que la validation applique', () => {
-    tirer({ ...gourdin, trappingId: 'gourdin' }, { roll: 99, kind: 'hitAlly', label: 'x' });
+    tirer({ ...gourdin, trappingId: 'gourdin' }, 99);
     const attendus = [['etat', 1]];
     expect(prevus()?.map(({ genre, valeur }) => [genre, valeur])).toEqual(attendus);
-    g().jetValider('maladresse');
+    g().jetValider('cascade');
     expect(faitsDe(g().battle!.log.map((l) => l.entree)).map((f) => [f.genre, f.valeur]), 'le prévu est l’appliqué').toEqual(attendus);
   });
 
-  it('Incident de tir (LDB 14 l.34 ; LDB 13 l.159) : la fenêtre prévoit l’arme brisée et les Blessures du porteur, que la validation applique', () => {
-    tirer({ ...gourdin, trappingId: 'gourdin' }, { roll: 96, kind: 'misfire', label: 'x', explosion: { dr: 6 } }, { advantage: elanFixe(1)});
-    const attendus = [['objet', -1], ['blessures', -7], ['avantage', -1]];
+  it('Incident de tir (CRB 036 l.113 ; LDB 13 l.159) : la fenêtre prévoit l’arme brisée et les Blessures du porteur, que la validation applique', () => {
+    auCoeur5e();
+    tirer({ ...gourdin, trappingId: 'gourdin' }, EXPLOSION, { advantage: elanFixe(1) }, [], INCIDENT_A_TIRER);
+    const attendus = [['objet', -1], ['blessures', -1], ['avantage', -1]];
     expect(prevus()?.map(({ genre, valeur }) => [genre, valeur])).toEqual(attendus);
-    g().jetValider('maladresse');
+    g().jetValider('cascade');
     expect(faitsDe(g().battle!.log.map((l) => l.entree)).map((f) => [f.genre, f.valeur]), 'le prévu est l’appliqué').toEqual(attendus);
   });
 
   it('Incident de tir d’une arme d’équipe (MDG 12 l.464) : la fenêtre prévoit les Blessures du porteur, puis du servant exposé, que la validation applique', () => {
     const arme = { ...gourdin, trappingId: 'gourdin', qualities: [{ id: 'arme-d-equipe' }] } as Weapon;
-    tirer(arme, { roll: 96, kind: 'misfire', label: 'x', explosion: { dr: 6 } }, { mannedPoste: { crewIds: ['hilda', 'aide'], item: { kind: 'ranged' } } as never }, [mk('heros', 'aide', { advantage: elanFixe(1) })]);
-    const attendus = [['objet', -1], ['blessures', -7], ['blessures', -7], ['avantage', -1]];
+    auCoeur5e();
+    tirer(arme, EXPLOSION, { mannedPoste: { crewIds: ['hilda', 'aide'], item: { kind: 'ranged' } } as never }, [mk('heros', 'aide', { advantage: elanFixe(1) })], INCIDENT_A_TIRER);
+    const attendus = [['objet', -1], ['blessures', -1], ['blessures', -1], ['avantage', -1]];
     expect(prevus()?.map(({ genre, valeur }) => [genre, valeur])).toEqual(attendus);
-    g().jetValider('maladresse');
+    g().jetValider('cascade');
     expect(faitsDe(g().battle!.log.map((l) => l.entree)).map((f) => [f.genre, f.valeur]), 'le prévu est l’appliqué').toEqual(attendus);
   });
 

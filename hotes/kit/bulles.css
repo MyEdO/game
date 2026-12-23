@@ -8,11 +8,12 @@
 .apercu.vers-droite::before{right:-8px;top:var(--pointe,60px);box-shadow:2px -2px 0 var(--contour)}
 .apercu.vers-haut::before{left:var(--pointe,40px);top:-8px;box-shadow:-2px -2px 0 var(--contour)}
 .apercu.vers-bas::before{left:var(--pointe,40px);bottom:-8px;box-shadow:2px 2px 0 var(--contour)}
-.apercu .tete{display:flex;flex-wrap:wrap;align-content:flex-start;justify-content:space-between;align-items:baseline;gap:0 10px;height:39px}
+.apercu .tete{display:flex;flex-wrap:wrap;align-content:flex-start;justify-content:space-between;align-items:baseline;gap:0 10px;min-height:39px}
 .apercu .tete .nom-propre{white-space:nowrap;height:26px}
 .apercu .tete .sous-titre{margin-bottom:-1px}
 /* le corps de l'aperçu : le paragraphe, le pied */
 .apercu p{margin:4px 0 0;font-style:italic;font-size:13px;line-height:17px;color:var(--encre-2)}
+.apercu tr.libelle-valeur>td.valeur{white-space:normal}
 .apercu .pied{margin-top:7px;padding-top:6px;border-top:1px solid var(--filet-encre)}
 /* la raison d'un refus, ou le détail de ce que le curseur survole : sur une ligne jusqu'à 320, puis à la ligne */
 .bulle-refus{position:absolute;left:50%;bottom:calc(100% + 11px);transform:translateX(-50%);width:max-content;max-width:320px;padding:4px 11px 5px;font-family:"Spectral";font-style:italic;font-weight:400;font-size:13px;line-height:17px;letter-spacing:0;white-space:normal;color:var(--encre);box-shadow:0 6px 14px var(--ombre),0 0 0 1px var(--contour),inset 0 0 14px var(--brou);border-radius:2px;z-index:4}

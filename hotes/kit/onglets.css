@@ -3,7 +3,8 @@
 .onglets{position:absolute;left:30px;top:-9px;display:flex;align-items:center;gap:9px;z-index:2}
 .onglets .ruban{position:static;transform:none}
 .onglets .plaque{flex:none}
-/* l'onglet à sa place (`onglets`, `place`) : la largeur de la place, actif ou non */
+/* l'onglet à sa place (`onglets`, `place`) : depuis le coin du fond du cadre, la largeur de la place, actif ou non */
+.onglets:has(>[data-place]){left:9px;top:9px}
 .onglets .place{display:flex;align-items:center}
 .onglets .place>:is(.ruban,.plaque){width:100%;text-align:center}
 .onglets .place>.ruban{padding-left:12px;padding-right:12px}

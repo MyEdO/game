@@ -43,7 +43,9 @@
     },
     "parent": {
       "id": "foret"
-    }
+    },
+    "motif": "vegetation/feuillu",
+    "maison": "Un bois de feuillus dessiné sur une carte est une forêt tempérée. Valeur maison révisable."
   },
   {
     "id": "foret-de-coniferes",
@@ -56,7 +58,8 @@
     },
     "parent": {
       "id": "foret"
-    }
+    },
+    "motif": "vegetation/sapin"
   },
   {
     "id": "foret-mixte",
@@ -112,7 +115,9 @@
     },
     "parent": {
       "id": "marais"
-    }
+    },
+    "motif": "eau/marais",
+    "maison": "Un marais dessiné sur une carte est tempéré, sauf la zone qui déclare un autre milieu. Valeur maison révisable."
   },
   {
     "id": "montagne",
@@ -129,7 +134,8 @@
         "page": 163,
         "quote": "Versants des montagnes"
       }
-    ]
+    ],
+    "motif": "relief/montagne"
   },
   {
     "id": "colline",
@@ -139,7 +145,8 @@
       "book": "mort-sur-le-reik-compagnon",
       "page": 9,
       "note": "MSRC 04 l.39"
-    }
+    },
+    "motif": "relief/colline"
   },
   {
     "id": "regions-cotieres",
@@ -189,6 +196,9 @@
       "book": "mort-sur-le-reik-compagnon",
       "page": 88,
       "note": "MSRC 15 l.70"
+    },
+    "voie": {
+      "id": "fluvial"
     }
   },
   {
@@ -199,6 +209,10 @@
       "book": "mer-des-griffes",
       "page": 140,
       "note": "MDG 16 l.7"
+    },
+    "motif": "eau/mer",
+    "voie": {
+      "id": "maritime"
     }
   },
   {
@@ -239,6 +253,7 @@
       "book": "lustria",
       "page": 191,
       "note": "Lustria 82 l.5"
-    }
+    },
+    "motif": "vegetation/jungle"
   }
 ]

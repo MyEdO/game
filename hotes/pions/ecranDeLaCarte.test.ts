@@ -127,7 +127,7 @@ describe('l’écran de la carte du monde des pions (#5858)', () => {
 /** Le monde de fixture et le port hors du plan, en deux sorties : `port` au bout de la piste depuis le gué, `port/mer` au
  *  bout de la route de mer depuis le fort, tracée en trois sommets ; une compagnie marche vers chacune. MyEdO/game#7300 */
 const MONDE_A_SORTIES = (() => {
-  const sortie = (id: string, x: number) => ({ id, nom: 'Le Port', x, y: 0.5, ici: false, etiquette: null, apparition: null, tenant: null, etablissements: [], sortie: { dx: 1, dy: 0, lieu: lieuDeTest('port') } });
+  const sortie = (id: string, x: number) => ({ id, nom: 'Le Port', x, y: 0.5, ici: false, etiquette: null, apparition: null, tenant: null, etablissements: [], icone: null, sortie: { dx: 1, dy: 0, lieu: lieuDeTest('port') } });
   return {
     ...MONDE, lieux: [...MONDE.lieux, sortie('port', 1), sortie('port/mer', 0.95)],
     routes: [...MONDE.routes,
@@ -228,7 +228,7 @@ describe('les emblèmes sur l’écran de la carte (#5638)', () => {
     chercher('.panneau-a-gauche', 'gue');
     expect([visibles('.panneau-a-gauche'), visibles('.panneau-de-la-carte')], 'chaque recherche filtre son registre').toEqual([['gue'], ['bourg', 'gue']]);
     clic('.panneau-a-gauche [data-domaine="gue"]');
-    expect([q('.panneau-de-la-carte [data-fiche-domaine] .rub')!.textContent, visibles('.panneau-a-gauche')], 'la fiche à droite, la liste à gauche').toEqual([expect.stringContaining('Le Gué'), ['gue']]);
+    expect([q('.panneau-de-la-carte .ruban')!.textContent, visibles('.panneau-a-gauche')], 'la fiche à droite sous le nom du lieu, la liste à gauche').toEqual([expect.stringContaining('Le Gué'), ['gue']]);
     expect(document.activeElement, 'le clavier suit à droite').toBe(q('.panneau-de-la-carte [data-registre]'));
     clic('.panneau-de-la-carte [data-registre]');
     expect([q('.panneau-de-la-carte'), visibles('.panneau-a-gauche')], 'la liste reste à gauche').toEqual([null, ['gue']]);

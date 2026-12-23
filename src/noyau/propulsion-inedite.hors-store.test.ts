@@ -8,10 +8,9 @@ import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeT
 import { avecLeCalendrierDeFixture } from '../engine/profilsDeVoyageDeTest.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
-import { makeRNG } from '../engine/dice';
 import { vehicleCombatant } from '../engine/vehicle';
 import { rigDuNavire } from '../engine/shipBuild';
-import { cleDuCritiqueDeNavire, optsDeCritiqueDeCoque, resolveShipCriticalHit, rollShipCritical } from '../engine/shipCritical';
+import { cleDuCritiqueDeNavire, optsDeCritiqueDeCoque, lireCritiqueDeNavire } from '../engine/shipCritical';
 import { composer, entreeDe } from '../data/schemas/catalogue/catalogue';
 import { tousLesHerosDeScenario } from '../scenes/test-scenarios/_heros';
 import { vehiculeDuLivreDeTest } from './navireDuLivreDeTest.testkit';
@@ -83,7 +82,7 @@ const carte = {
 } as unknown as WorldMap;
 
 /** La clé d'un Critique de la Localisation `ou` au dé `jet`. */
-const critique = (ou: 'greement' | 'avirons', jet: number) => cleDuCritiqueDeNavire(rollShipCritical(ou, makeRNG(1), jet));
+const critique = (ou: 'greement' | 'avirons', jet: number) => cleDuCritiqueDeNavire(lireCritiqueDeNavire(ou, jet));
 const MAT_BRISE = critique('greement', 10);
 const BANCS_FRACASSES = critique('avirons', 10);
 
@@ -128,7 +127,6 @@ describe('un véhicule à voie et propulsions inédites', () => {
     const coque = nacelle();
     expect(rigDuNavire(entreeDe('vehicles', NACELLE, CAT)!, CAT)).toBe('mixte');
     expect(optsDeCritiqueDeCoque(coque, null, CAT)).toEqual({ locationTable: 'navire', criticalTable: 'ship-criticals' });
-    expect(resolveShipCriticalHit('mixte', makeRNG(1), 55, 1, optsDeCritiqueDeCoque(coque, null, CAT))).toMatchObject({ location: 'coque' });
     expect(shipManeuverParams(coque, CANAL, CAT)).toMatchObject({ baseM: 7, competence: { id: 'escalade' }, propulsionBloquee: false });
   });
 
@@ -181,7 +179,7 @@ describe('au fleuve, la descente suit la propulsion en vigueur', () => {
 
 // MDG 12 l.313
 describe('à la vapeur, la panne naît du Test de la propulsion', () => {
-  /** Les entrées de panne de la Progression où `rate` jette `de`, raté, et les autres un 01 réussi. */
+  /** Les tirages de panne qu'ouvre la Progression où `rate` jette `de`, raté, et les autres un 01 réussi. */
   const pannes = (rate: (skill: string | undefined) => boolean, de = 99, catalogue = CAT) => {
     banc.setState({
       party: get().party.map((h, i) => (i === 1 ? { ...h, skills: [...h.skills, { id: 'metier', characteristic: 'intelligence', advances: 25, spec: 'ingenieur' }] } : h)),
@@ -195,8 +193,8 @@ describe('à la vapeur, la panne naît du Test de la propulsion', () => {
     });
     expect(participants.filter((p) => p.result.roll === de)).toHaveLength(1);
     const jouee: CascadeStep = { ...etape, participants, result: participants[0].result };
-    const { applique } = applierDe('equipage-progression')!(() => ({ ...get(), catalogue }), banc.setState, jouee, undefined, { steps: [jouee], index: 0 })!;
-    return JSON.stringify(applique).split('steamBreakdowns').length - 1;
+    const suite = applierDe('equipage-progression')!(() => ({ ...get(), catalogue }), banc.setState, jouee, undefined, { steps: [jouee], index: 0 });
+    return (suite?.insert ?? []).filter((s) => s.kind === 'mer-panne-de-vapeur').length;
   };
 
   it('le double raté du Capitaine n’en tire aucune', () => expect(pannes((id) => id === 'commandement')).toBe(0));

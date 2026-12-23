@@ -32,7 +32,7 @@ export interface ShipCritSet {
    *  de son def. */
   fichier: typeof shipCriticalsDef.file | typeof riverCriticalsDef.file;
   /** Effet des Éclats — le SEUL jeu qui en porte est MDG (mot-clé « Éclats N », ch.13) ; MSRC ne
-   *  l'emploie jamais. Absent ⇒ aucune rangée du jeu ne peut porter d'Indice, et `applyHullCritical`
+   *  l'emploie jamais. Absent ⇒ aucune rangée du jeu ne peut porter d'Indice, et `appliquerCritiqueDeNavire`
    *  le dit par une anomalie nommée plutôt que par un repli muet. */
   shrapnelHit?: GameOp[];
   /** Localisation qui encaisse un coup à l'Équipage quand PERSONNE n'est exposé — `MDG 13 l.584`

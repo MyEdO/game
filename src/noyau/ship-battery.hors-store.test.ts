@@ -1,5 +1,6 @@
 import { elanFixe } from '../engine/elan.testkit';
 import { describe, it, beforeEach, expect } from 'vitest';
+import { nomDe } from '../engine/nom';
 import { resolveBattery } from './monde/shipBattery';
 import type { Combatant, ShipPoste, SkillInstance } from '../engine/types';
 import type { FireArc } from '../engine/types';
@@ -137,6 +138,9 @@ describe('flux tirDeBatterie (store) — bordée jouable bout-en-bout (MDG 14 l.
     banc.getState().jetValider('tirDeBatterie');
     expect(banc.getState().pendingShipBattery).toBeNull();
     expect(banc.getState().battle!.combatants.find((c) => c.id === 'target')!.wounds.current).toBeLessThan(before); // la coque encaisse
+    const entrees = banc.getState().battle!.log.map((l) => l.entree);
+    expect(entrees[0]).toEqual({ sorte: 'geste', acteur: { id: 'ship', nom: nomDe(firingShip()) }, geste: { verbe: 'lacherLaBordee', bord: 'tribord', cible: { id: 'target', nom: nomDe(enemyHull()) }, pieces: 1, chef: { id: 'gunner', nom: nomDe(gunnerPJ()) } } });
+    expect(entrees.some((e) => e.sorte === 'testDEquipage'), 'la fenêtre a montré le DR d’équipage').toBe(false);
   });
 
   it('aucune pièce ne porte sur le bord visé (cible en proue, pièces à tribord) → n’ouvre rien', () => {
@@ -348,7 +352,7 @@ describe('bordée — chaque coup passe par la couture du coup, quelle que soit 
     expect(jouerLesTirsDeBordee(banc.getState, banc.setState, { targetId: 'target', actedAvant: false, tirs: coups })).toBe(true);
     expect(banc.getState().pendingCascade, 'la sauvegarde du 1er coup est ouverte').not.toBeNull();
     expect(cible().wounds.current, 'aucune Blessure avant la sauvegarde').toBe(30);
-    const un = toucheAuJetPose(gunnerPJ(), pirate([{ id: 'demoniaque', value: 9 }]), coups[0].weapon, coups[0].jet, coups[0].jet.sl, { rng: makeRNG(1) }).woundsLost!;
+    const un = toucheAuJetPose(gunnerPJ(), pirate([{ id: 'demoniaque', value: 9 }]), coups[0].weapon, coups[0].jet, coups[0].jet.sl, {}).woundsLost!;
     draineCascade(banc.getState, 4, poseSurDeNonTombe(1)); // la fenêtre se ferme : dé raté (1 < 9) s'il reste à jeter
     expect(cible().wounds.current, 'les DEUX coups appliqués, le 2e après la reprise').toBe(30 - 2 * un);
     expect(banc.getState().pendingCascade).toBeNull();

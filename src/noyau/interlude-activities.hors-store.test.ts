@@ -28,7 +28,7 @@ import { t } from '../i18n';
 import { pratiquer } from './interlude.testkit';
 import { depenserDesActivites, jouerLOpDIntermede } from './opsDIntermede';
 import { entreeDeFait, faitDArgent } from '../engine/faits';
-import type { EntreeDuJournal, RaisonDuRefus } from '../engine/journal';
+import { entreeDeCompte, type EntreeDuJournal, type RaisonDuRefus } from '../engine/journal';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
 
 let banc: Banc;
@@ -301,6 +301,9 @@ describe('Activités d’interlude (LDB 23)', () => {
     expect(hero().xp).toBe(200);
     expect(toBrass(partyMoneyTotal(banc.getState))).toBe(moneyBefore - 5 * 12); // tuteur payé MÊME sur échec
     expect(st().learnFails?.['chanceux']).toBe(1); // clé = id stable
+    expect(banc.getState().journal.filter((e) => e.sorte === 'compte')).toEqual([
+      entreeDeCompte({ flux: 'interlude', quoi: 'apprentissageRate', par: { id: h.id, nom: nomDe(h) }, talent: { id: 'chanceux' }, bonus: 10 }),
+    ]);
     expect(hero().talents.some((t) => t.talentId === 'chanceux')).toBe(false);
     // Seconde tentative : succès → Talent acquis ; l'acharnement est un modificateur du Test (LDB 23 l.72).
     pratiquer(banc.getState, h.id, 'learn', { talentId: 'chanceux', tuteur: 5 });
@@ -349,13 +352,14 @@ describe('Activités d’interlude (LDB 23)', () => {
     itl.perHero[h.id] = { ...st(), modificateurs: undefined, left: 3 };
     banc.setState({ interlude: { ...itl, modificateurs: undefined } });
     creditBourse(banc.getState, banc.setState, h.id, fromBrass(999999));
+    hero().expertConnu = true; // LDB 23 l.184
     banc.getState().commanderLObjet(h.id, 'dague'); // Commune → refus
     expect(banc.getState().pendingOrders).toHaveLength(0);
     expect(banc.getState().refus?.raison).toEqual({ motif: 'orderInShops', objet: findTrappingById('dague')!.label, disponibilite: 'commune' });
     const exotic = findTrappingById('long-fusil-d-hochland'); // l'exemple du LDB (Exotique)
     if (!exotic || exotic.availability !== 'exotique') return; // garde : données absentes → couvert par le refus ci-dessus
     banc.getState().commanderLObjet(h.id, exotic.id);
-    expect(banc.getState().pendingOrders).toEqual([{ genre: 'commande', heroId: h.id, trappingId: exotic.id }]);
+    expect(banc.getState().pendingOrders).toEqual([{ genre: 'commande', heroId: h.id, articleId: exotic.id }]);
     expect(st().left).toBe(2);
     // Clôture + nouvel interlude : la commande est livrée.
     banc.getState().fenetreValider('interlude');
@@ -374,9 +378,10 @@ describe('Activités d’interlude (LDB 23)', () => {
     itl.perHero[h.id] = { ...st(), modificateurs: undefined, left: 3 };
     banc.setState({ interlude: { ...itl, modificateurs: undefined } });
     creditBourse(banc.getState, banc.setState, h.id, fromBrass(999999));
+    hero().expertConnu = true; // LDB 23 l.184
     const before = toBrass(partyMoneyTotal(banc.getState));
     banc.getState().commanderLObjet(h.id, 'baton-enchante');
-    expect(banc.getState().pendingOrders).toEqual([{ genre: 'commande', heroId: h.id, trappingId: 'baton-enchante' }]);
+    expect(banc.getState().pendingOrders).toEqual([{ genre: 'commande', heroId: h.id, articleId: 'baton-enchante' }]);
     expect(before - toBrass(partyMoneyTotal(banc.getState))).toBe(15 * PA_PER_CO);
     expect(st().left).toBe(2);
     for (const id of ['licence-de-guilde', 'arme-improvisee', 'mains-nues']) {

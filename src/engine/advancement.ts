@@ -312,18 +312,22 @@ export function niveauNeuf(hero: Pick<Combatant, 'career' | 'careerLevel' | 'car
 
 /** Change de Carrière/Niveau si la cible est valide et les PX suffisent (mute le héros).
  *  Validation + coût par `validateCareerChange` ; les désignations d'emplacements de l'ANCIENNE
- *  carrière sont conservées (elles sont par carrière — un retour les retrouve). L'historique garde
- *  chaque Carrière à son plus haut Niveau atteint ; l'offrande du Niveau quitté s'efface. AA 12 l.5 ; EDOC 13 l.143 ;
- *  MSRC 17 l.303 */
+ *  carrière sont conservées (elles sont par carrière — un retour les retrouve). */
 export function changeCareer(hero: Combatant, newCareer: string, newLevel: number, ctx: CareerChangeContext): AdvanceResult {
   const v = validateCareerChange(hero, newCareer, newLevel, ctx);
   if (!v.ok) return v;
   if ((hero.xp ?? 0) < v.cost) return { ok: false, cost: v.cost, reason: { motif: 'pxInsuffisants' } };
   hero.xp = (hero.xp ?? 0) - v.cost;
-  const history = carrieresAtteintes(hero);
-  hero.careerHistory = { ...history, [newCareer]: Math.max(history[newCareer] ?? 0, newLevel) };
-  hero.career = newCareer;
-  hero.careerLevel = newLevel;
-  delete hero.offrandeAuNiveau;
+  poserLaCarriere(hero, newCareer, newLevel);
   return { ok: true, cost: v.cost };
+}
+
+/** Met `hero` au Niveau `level` de `career` (mute le héros). L'historique garde chaque Carrière à son plus haut Niveau
+ *  atteint ; l'offrande du Niveau quitté s'efface. AA 12 l.5 ; EDOC 13 l.143 ; MSRC 17 l.303 */
+export function poserLaCarriere(hero: Combatant, career: string, level: number): void {
+  const history = carrieresAtteintes(hero);
+  hero.careerHistory = { ...history, [career]: Math.max(history[career] ?? 0, level) };
+  hero.career = career;
+  hero.careerLevel = level;
+  delete hero.offrandeAuNiveau;
 }

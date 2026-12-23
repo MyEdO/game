@@ -1,17 +1,17 @@
 import { describe, it, expect } from 'vitest';
-import { JET_DE_TEST } from './tests.testkit';
 import {
-  buildShip, shipSizeOfLength, rollPortRepair,
-  propulsionsDuNavire, rollSteamBreakdown, steamBreakdownFor, steamBreakdownTriggered,
+  buildShip,
+  shipSizeOfLength,
+  propulsionsDuNavire,
+  steamBreakdownFor,
+  steamBreakdownTriggered,
+  prixDeLaReparation,
+  pannesDeVapeur,
 } from './shipBuild';
 import { catalogueDeTest, livreDe, NAVIGATION_DE_TEST } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { composer } from '../data/schemas/catalogue/catalogue';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { navalMoveMod, navalTraitsDe } from './navalTraits';
-import type { RNG } from './dice';
-import { deMax, desEnSuite } from './dice.testkit';
-
-const seq = (...vals: number[]): RNG => desEnSuite(vals, { boucle: true, borne: true });
 
 it('gabarit, traits, chantier et dé de panne se lisent sous le catalogue passé', () => {
   const source = { book: 'livre-de-construction-du-temoin', page: 1 };
@@ -34,7 +34,7 @@ it('gabarit, traits, chantier et dé de panne se lisent sous le catalogue passé
       constructionTraits: [],
     },
     'steam-breakdown.json': {
-      id: 'pannes-du-temoin', type: 'steam-breakdown', label: 'Pannes du témoin', source, die: { n: 1, sides: variante ? 2 : 1 },
+      id: 'pannes-du-temoin', type: 'steam-breakdown', label: 'Pannes du témoin', source, die: { n: 1, sides: variante ? 2 : 1 }, roundsDeRedemarrageMax: 1,
       entries: [
         { min: 1, max: 1, id: 'panne-a', label: 'Panne A', desc: 'Panne A', mMod: -1, source },
         { min: 2, max: 2, id: 'panne-b', label: 'Panne B', desc: 'Panne B', mMod: -3, source },
@@ -47,9 +47,9 @@ it('gabarit, traits, chantier et dé de panne se lisent sous le catalogue passé
     m: propulsionsDuNavire('coque-du-temoin', undefined, 'maritime', cat)[0].m,
     lissage: navalMoveMod(navalTraitsDe('coque-du-temoin', undefined, cat), cat),
     prix: buildShip({ size: 'minuscule', primary: 'avirons' }, cat).costGold,
-    panne: rollSteamBreakdown(deMax, cat).mMod,
+    panne: pannesDeVapeur(cat).die.sides,
   }))).toEqual([
-    { m: 2, lissage: 1, prix: 10, panne: -1 }, { m: 3, lissage: 2, prix: 20, panne: -3 }, { m: 2, lissage: 1, prix: 10, panne: -1 },
+    { m: 2, lissage: 1, prix: 10, panne: 1 }, { m: 3, lissage: 2, prix: 20, panne: 2 }, { m: 2, lissage: 1, prix: 10, panne: 1 },
   ]);
 });
 
@@ -167,15 +167,8 @@ describe('Table de correspondance des longueurs et Tailles (MDG 12 l.108-129)', 
 });
 
 describe('Réparations au port (MDG 13 l.639-643)', () => {
-  it('port : Test réussi → 1d10 h, 1d10 Blessures, 1 CO/Blessure ; Lissage +50 % (ch.12 l.295)', () => {
-    // jet 20 (réussite), heures d10=4, blessures d10=6.
-    const r = rollPortRepair(JET_DE_TEST, 60, 20, seq(20, 4, 6));
-    expect(r).toMatchObject({ success: true, hours: 4, wounds: 6, costGold: 6 });
-    const lisse = rollPortRepair(JET_DE_TEST, 60, 20, seq(20, 4, 6), { lissage: true });
-    expect(lisse.costGold).toBe(9);
-    // Restauration plafonnée aux Blessures manquantes.
-    expect(rollPortRepair(JET_DE_TEST, 60, 3, seq(20, 4, 8)).wounds).toBe(3);
-    expect(rollPortRepair(JET_DE_TEST, 60, 20, seq(99, 4)).wounds).toBe(0); // Test raté
+  it('port : 1 CO par Blessure ; Lissage +50 % (MDG 13 l.643 ; MDG 12 l.295)', () => {
+    expect([prixDeLaReparation(6, false), prixDeLaReparation(6, true)]).toEqual([6, 9]);
   });
 });
 

@@ -49,17 +49,17 @@ const coupCritique: AttackResult = {
   critical: true, advantageTo: 'attaquant', defenderDefeated: false, issue: TOUCHE_DE_TEST,
 };
 
-/** L'attaquant `a` (ses `talents`) frappe la cible sans armure `c` de l'arme `qualites`, sous les d100 `faces` puis 50. */
+/** Le héros `a` (ses `talents`) frappe la cible sans armure `c` de l'arme `qualites`, sous les d100 `faces` puis 50. */
 function frapper(cat: Catalogue, opts: { talents?: string[]; qualites?: string[]; benit?: boolean }, faces: readonly number[]): Banc {
   const banc = ouvrirLeBanc({ catalogue: cat });
-  const a = combattantDeTest({ id: 'a', kind: 'ennemi', pos: { x: 1, y: 1 }, talents: (opts.talents ?? []).map((talentId) => ({ talentId, times: 1 })) });
+  const a = combattantDeTest({ id: 'a', kind: 'heros', pos: { x: 1, y: 1 }, talents: (opts.talents ?? []).map((talentId) => ({ talentId, times: 1 })) });
   const c = combattantDeTest({ id: 'c', kind: 'ennemi', pos: { x: 2, y: 1 } });
   if (opts.benit) applyOps(a, [{ op: 'critTwice' }], { auteurId: a.id, idNeuf: idsDeTest, rng: battleRng(), caster: a, label: 'Bénédiction', defaultDurationRounds: 6, catalogue: cat });
   const battle = {
     combatants: [a, c], order: ['a', 'c'], baseOrder: ['a', 'c'], turn: 0, round: 1, action: null, selectedSpellId: null, reachable: new Map(),
     movementUsed: 0, movedPreAction: false, acted: false, log: [], over: null,
   } as unknown as BattleState;
-  banc.setState({ battle, mode: 'battle', scene: emptyScene('scene-test', 20, 15, cat), party: [], pendingCascade: null, suspendedCascades: [] });
+  banc.setState({ battle, mode: 'battle', scene: emptyScene('scene-test', 20, 15, cat), party: [a], pendingCascade: null, suspendedCascades: [] });
   poserBattleRng(deDeLaPartie(desEnSuite(faces, { ensuite: 50 })));
   applyAttackResult(banc.getState, banc.setState, a as Combatant, c as Combatant, arme(opts.qualites ?? []), coupCritique);
   return banc;
@@ -113,11 +113,11 @@ describe('Sévérité imposée au plus bas : Inoffensive sous le cœur 5e (CRB 0
 });
 
 describe('Sous les Blessures d’Aux Armes, la sévérité doublée passe aussi par la porte (AA 06 l.556 ; LDB 41 l.170)', () => {
-  it('le porteur au choix : l’étape de garde double la table du cœur ; sans lui, le Critique AA se résout sans étape', () => {
+  it('le porteur au choix : l’étape de garde double la table du cœur ; sans lui, le Critique AA se révèle sans étape de garde', () => {
     const [garde] = etapes(frapper(CAT_AA, { talents: [AU_CHOIX] }, [30, 70]));
     const [duCoeur] = etapes(frapper(CAT_5E, { talents: [AU_CHOIX] }, [30, 70]));
     expect({ genre: garde.kind, table: (garde.deuxJets?.etape as TableSpec | undefined)?.table.tableId, jets: garde.deuxJets?.jets.map((j) => j.roll) })
       .toEqual({ genre: DEUX_JETS, table: (duCoeur.deuxJets?.etape as TableSpec | undefined)?.table.tableId, jets: [30, 70] });
-    expect(genres(frapper(CAT_AA, {}, [30, 70]))).toEqual([]);
+    expect(genres(frapper(CAT_AA, {}, [30, 70]))).toEqual(['critique']);
   });
 });

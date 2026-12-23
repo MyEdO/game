@@ -11,7 +11,7 @@ import { testScene } from '../scenes/test-fixture';
 import { refusEmplacementDeMain, refusAchatDeComposant, refusDeSupprimerSet } from './partyFlow';
 import { itemCapability } from '../engine/capabilities';
 import { refusDInventaire, refusDuBackground, refusDeRompreUneFaveur } from './verrousDeFiche';
-import { buildAdvancementView, type TalentDesigne } from './monde/advancement';
+import { buildAdvancementView, changementVers, type TalentDesigne } from './monde/advancement';
 import { refusGestePossession, ciblesDEmbarquement } from './possessionsFlow';
 import { refusDeSoins } from './medicFlow';
 import { activeLoadout, itemFromTrappingById } from '../engine/items';
@@ -299,7 +299,7 @@ describe('buildAdvancementView — chaque achat porte le refus que son geste ren
     avecPartie({ ...etatInitialDuJeu(), party: [heros], flags: {} }, (partie) => {
       const v = buildAdvancementView(partie.etat(), partie.etat().party[0]);
       for (const cible of ['agitateur', 'carriere-inconnue']) {
-        const refus = v.refusChangementVers(cible);
+        const { refus } = changementVers(partie.etat(), partie.etat().party[0], v, cible, 1);
         expect(refus, `${cible} : la vue offre un changement que le geste refuse`).toBeTruthy();
         expect(ditParLAppel(partie, partie.envoyer({ type: 'changerDeCarriere', args: [heros.id, cible, 1] })), `${cible} : la vue et le geste ne disent pas la même chose`).toEqual({ journal: [], refus });
       }
@@ -307,7 +307,7 @@ describe('buildAdvancementView — chaque achat porte le refus que son geste ren
     });
     const riche = { ...heros, xp: 5000 };
     avecPartie({ ...etatInitialDuJeu(), party: [riche], flags: {} }, (partie) => {
-      const refus = buildAdvancementView(partie.etat(), partie.etat().party[0]).refusChangementVers('carriere-inconnue');
+      const { refus } = changementVers(partie.etat(), partie.etat().party[0], buildAdvancementView(partie.etat(), partie.etat().party[0]), 'carriere-inconnue', 1);
       expect(refus, 'PX suffisants : la vue offre une carrière que la validation du geste refuse').toBeTruthy();
       expect(ditParLAppel(partie, partie.envoyer({ type: 'changerDeCarriere', args: [riche.id, 'carriere-inconnue', 1] }))).toEqual({ journal: [], refus });
     });

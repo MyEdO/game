@@ -531,7 +531,8 @@ describe('les Faveurs situées et la dette rappelée (Lustria 87 l.31, l.83)', (
     ] } } },
   } as Flow;
   const dues = (banc: Banc) => banc.getState().favors.map((f) => [f.level, f.lieu]);
-  const activitesOtees = (banc: Banc) => (banc.getState().interlude!.perHero.colon.modificateurs ?? []).filter((m) => m.op === 'activitesDIntermede').length;
+  /** Les Activités que le colon n'a plus à faire, de celles de l'interlude ouvert par `enDette`. */
+  const activitesOtees = (banc: Banc) => banc.getState().interlude!.weeks - banc.getState().interlude!.perHero.colon.left;
 
   it('une Faveur se contracte au lieu où se tient le groupe ; nulle part, sans lieu', () => {
     const banc = enDette([['majeure', ICI], ['mineure', undefined]]);

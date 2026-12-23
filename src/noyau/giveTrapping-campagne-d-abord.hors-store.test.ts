@@ -324,7 +324,7 @@ describe('#2967 — flux des objets portés de campagne', () => {
     const autre = remettre(LAME_CAMPAGNE);
     expect(gestesDeLObjet(banc.getState(), 'a', autre.uid)?.utiliser).toBeNull();
     expect(gestesDeLObjet(banc.getState(), 'a', usage.uid)?.utiliser).toEqual({
-      refus: null, geste: { verbe: 'utiliserLObjet', args: [usage.uid] },
+      refus: null, geste: { verbe: 'utiliserLObjet', args: [usage.uid] }, depece: false,
     });
     banc.getState().utiliserLObjet(usage.uid);
     expect(trouver(dose.id)).toBeUndefined();
@@ -334,7 +334,7 @@ describe('#2967 — flux des objets portés de campagne', () => {
   it.each([true, false])('l’horloge joue le flux de l’objet de campagne selon son port (%s)', (porte) => {
     const manteau = objetDeCampagne({
       id: 'manteau-du-projet', categorie: 'trapping', subType: { id: 'vetements-et-accessoires' },
-      effects: [{ trigger: 'onDayStart', on: 'soi', flow: don }],
+      effects: [{ trigger: 'onHorloge', tousLes: { jours: 1 }, on: 'soi', flow: don }],
     }, CAT);
     ouvrir(manteau);
     const manteauPorte = remettre(manteau.id);
@@ -384,7 +384,7 @@ describe('#2967 — flux des objets portés de campagne', () => {
     const manteau = {
       ...objetDeCampagne({ id: 'manteau-horloge', categorie: 'trapping', subType: { id: 'vetements-et-accessoires' } }, CAT),
       effects: [{
-        trigger: 'onDayStart', on: 'soi',
+        trigger: 'onHorloge', tousLes: { jours: 1 }, on: 'soi',
         flow: { kind: 'effet', effet: { type: 'ops', ops: [{ op: 'giveTrapping', objet: { id: LAME_CAMPAGNE } }] } },
       }],
     } satisfies NarratifBlock['objets'][number];

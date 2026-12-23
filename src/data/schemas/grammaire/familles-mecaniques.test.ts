@@ -6,6 +6,7 @@
 import { describe, expect, it } from 'vitest';
 import type { z } from 'zod';
 import { CHAMPS_A_CHOIX, CHAMPS_RESERVES, conditionSchema, gameOpSchema, mecaniqueDe, OPS_NON_TYPEES } from './mecanique';
+import { versDisque } from './prose';
 import { noeudDuChamp, schemaForFile } from '../validate';
 import traitsJson from '../../traits.json';
 import talentsJson from '../../talents.json';
@@ -51,7 +52,7 @@ const noeud = (file: string, champ: string): z.ZodType => {
 
 const plancher = { op: 'charMod', characteristic: 'intelligence', mod: -40, min: 10 };
 const sansPlancher = { op: 'charMod', characteristic: 'intelligence', mod: -40 };
-const effetPortant = (op: unknown) => [{ trigger: 'onDayStart', on: 'soi', flow: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [op] } } }];
+const effetPortant = (op: unknown) => [{ trigger: 'onHorloge', tousLes: { jours: 1 }, on: 'soi', flow: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [op] } } }];
 
 describe('champ RÉSERVÉ au porteur — `charMod.min`, plancher de mutation (EDO 11 l.190 ; #1853)', () => {
   it('les champs réservés sont DÉRIVÉS des déclarations d’op ; `charMod` est typé', () => {
@@ -140,7 +141,7 @@ describe('Condition `allieAuContact` réservée aux `effects` de Trait, au débu
   const guide = { kind: 'allieAuContact', tel: { kind: 'not', of: { kind: 'has', who: 'target', what: 'trait', ref: { id: 'stupide' } } } };
   const effet = (trigger: string) =>
     [{ trigger, on: 'soi', flow: { kind: 'si', condition: { kind: 'not', of: guide }, alors: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'loseTurn' }] } } } }];
-  const stupide = (traitsJson as { id: string }[]).find((t) => t.id === 'stupide')!;
+  const stupide = versDisque((traitsJson as { id: string }[]).find((t) => t.id === 'stupide')!);
   const parse = (trigger: string) => parserSousCatalogue(schemaForFile('traits.json')!, [{ ...stupide, effects: effet(trigger) }], catalogueDuProcessus());
 
   it('contrat positif : ADMISE dans les `effects` d’un Trait sur `onRoundStart`', () => {
@@ -165,7 +166,7 @@ describe('Condition `aBougeOuAgi` réservée aux `effects` de Trait, à la fin d
   const aBouge = { kind: 'aBougeOuAgi' };
   const effet = (trigger: string) =>
     [{ trigger, on: 'soi', flow: { kind: 'si', condition: aBouge, alors: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'removeTrait', trait: { id: 'furtif' } }] } } } }];
-  const stupide = (traitsJson as { id: string }[]).find((t) => t.id === 'stupide')!;
+  const stupide = versDisque((traitsJson as { id: string }[]).find((t) => t.id === 'stupide')!);
   const parse = (trigger: string) => parserSousCatalogue(schemaForFile('traits.json')!, [{ ...stupide, effects: effet(trigger) }], catalogueDuProcessus());
 
   it('contrat positif : ADMISE dans les `effects` d’un Trait sur `onTurnEnd`', () => {
@@ -191,7 +192,7 @@ describe('Condition `elanEnJeu` réservée aux `effects` de Talent, au gain d’
   const effet = (trigger: string) =>
     [{ trigger, on: 'soi', flow: { kind: 'si', condition: avait, alors: { kind: 'effet', effet: { type: 'ops', on: 'caster', ops: [{ op: 'gainAdvantage', amount: 1 }] } } } }];
   type Talent = { id: string; variants?: object[] };
-  const porteur = (talentsJson as Talent[]).find((t) => t.variants?.length)!;
+  const porteur = versDisque((talentsJson as Talent[]).find((t) => t.variants?.length)!);
   const parse = (talent: object) => parserSousCatalogue(schemaForFile('talents.json')!, [talent], catalogueDuProcessus());
   const enVariante = (trigger: string) => parse({ ...porteur, variants: [{ ...porteur.variants![0], effects: effet(trigger) }] });
   const refuseEnLaNommant = (r: ReturnType<typeof parse>, trigger: string) =>

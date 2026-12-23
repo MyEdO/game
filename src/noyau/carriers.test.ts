@@ -55,8 +55,8 @@ const vehiclePossession = (uid: string, ownerId: string, vehicleId: string, carg
   ({ uid, ownerId, nature: 'vehicule', vehicleId, location: { kind: 'avec-son-proprietaire' }, items: [], cargo });
 
 const slice = (over: Partial<CarrierStateSlice> = {}): CarrierStateSlice => {
-  const { compagnies, compagnieDuGroupe } = etatInitialDuJeu();
-  return { party: [], vessel: null, possessions: [], compagnies, compagnieDuGroupe, ...over };
+  const { compagnies, compagnieDuGroupe, detenus } = etatInitialDuJeu();
+  return { party: [], vessel: null, possessions: [], compagnies, compagnieDuGroupe, detenus, ...over };
 };
 
 describe('partyCarriers — couture d’état des porteurs (#327 lot B)', () => {

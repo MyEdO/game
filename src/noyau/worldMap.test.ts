@@ -592,6 +592,8 @@ describe('la région où se tient le groupe (`ouSeTient`, `regionDe`, `dansLaReg
     expect(ouSeTient({ ...etat, ...avecLaPosition(etat, { lieu: lieuDeTest('bourg') }), travelPlan: enVoyage })).toEqual({ lieu: lieuDeTest('bourg') });
     expect(ouSeTient({ ...etat, ...avecLaPosition(etat, null), travelPlan: enVoyage })).toEqual({ route: 'chemin' });
     expect(ouSeTient({ ...etat, ...avecLaPosition(etat, null), travelPlan: null })).toBeUndefined();
+    const auTour = { trajets: { [etat.compagnieDuGroupe]: { route: 'chemin' } } } as unknown as typeof etat.tourDeCampagne;
+    expect(ouSeTient({ ...etat, ...avecLaPosition(etat, null), travelPlan: null, tourDeCampagne: auTour }), 'au tour de campagne').toEqual({ route: 'chemin' });
   });
 
   it('`regionDe` : la région la plus interne d’un lieu ou d’une route ; aucune pour un lieu sans région ni hors carte', () => {

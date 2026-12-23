@@ -159,6 +159,7 @@ function rendu() {
     runFlow: 'hôte de SCÈNE d\'`executerFlow` : modale de Test au groupe, Test d\'équipage d\'un navire.',
     runCombatFlow: 'hôte de COMBAT d\'`executerFlow` : remet le nœud et la continuation à `resolveFlowTest`.',
     runSceneConsumableFlow: 'hôte du consommable bu HORS combat : modale restreinte au buveur.',
+    runConsumable: 'remède administré : le Test de soin s\'est jeté dans la fenêtre du soin (`FLOWS.soins`), sa branche se joue sur le patient.',
     runPureFlowLines: 'hôte PUR des effets déclenchés sans voie de jet : il LÈVE sur un nœud `test`, jamais de branche muette.',
     resolveFlowTest: 'Test d’acteur en combat et hors combat. Le siège qui tient le porteur joue une étape influençable dans la séquence d’accueil. Les automates résolvent le Test directement.',
     resolveInlineFlowTest: 'nœud `test` RACINE d\'un effet déclenché atteint sans store : jet inline, branche jouée par `runPureFlowLines`.',
@@ -213,7 +214,8 @@ function rendu() {
     }
     for (const [rel, dec] of stock) {
       if (!mesure.has(rel)) couverture.push(`${label} — ${rel} : entrée PÉRIMÉE (0 site mesuré, ${dec.n} déclaré)`)
-      if (!dec.why?.trim()) couverture.push(`${label} — ${rel} : entrée SANS justification`)
+      if (dec.kind !== 'dette' && !dec.why?.trim()) couverture.push(`${label} — ${rel} : entrée SANS justification`)
+      if (dec.kind !== 'canonique' && !dec.porteurs) couverture.push(`${label} — ${rel} : dette SANS porteur`)
       if (!['dette', 'canonique', 'mixte'].includes(dec.kind)) couverture.push(`${label} — ${rel} : kind « ${dec.kind} » inconnu`)
     }
   }
@@ -225,6 +227,11 @@ function rendu() {
 
   // --- rendu -------------------------------------------------------------------------------------
   const esc = (s) => (s ?? '—').split('|').join('\\|')
+  /** Ce qui justifie une entrée : le ticket de chaque nom en dette, puis la raison du canonique. */
+  const raison = (dec) => esc([
+    ...Object.entries(dec.porteurs ?? {}).map(([ticket, noms]) => `${noms.map((n) => `\`${n}\``).join(', ')} -> ${ticket}`),
+    ...(dec.why ? [dec.why] : []),
+  ].join(' ; '))
   const total = (m) => [...m.values()].reduce((n, v) => n + v.length, 0)
 
   /** Répartition des SITES par nature d'entrée — c'est elle qui dit ce qui doit tomber à zéro. */
@@ -289,7 +296,7 @@ function rendu() {
   out += `| Fichier | Sites | Nature | Lignes | Justification |\n|---|---|---|---|---|\n`
   for (const [rel, dec] of PENDING_JET_FABRICATION_STOCK) {
     // Ancrage par NUMÉROS DE LIGNE dans le contenu comparé : churn à chaque édition au-dessus d'un site
-    out += `| \`${rel}\` | ${dec.n} | ${dec.kind} | ${fabrication.get(rel).map((s) => s.line).join(', ')} | ${esc(dec.why)} |\n`
+    out += `| \`${rel}\` | ${dec.n} | ${dec.kind} | ${fabrication.get(rel).map((s) => s.line).join(', ')} | ${raison(dec)} |\n`
   }
   out += `\n_${total(fabrication)} sites mesurés dans ${fabrication.size} fichiers — par nature : ${parNature(PENDING_JET_FABRICATION_STOCK)}._\n\n`
 
@@ -310,7 +317,7 @@ function rendu() {
   for (const [rel, dec] of ENGINE_DELEGATED_ROLL_STOCK) {
     // Idem (F) : les justifications de cette section citent des `:ligne` -> #1110.
     const noms = [...new Set(delegue.get(rel).map((s) => s.name))].sort()
-    out += `| \`${rel}\` | ${dec.n} | ${dec.kind} | ${noms.map((n) => `\`${n}\``).join(', ')} | ${esc(dec.why)} |\n`
+    out += `| \`${rel}\` | ${dec.n} | ${dec.kind} | ${noms.map((n) => `\`${n}\``).join(', ')} | ${raison(dec)} |\n`
   }
   out += `\n_${total(delegue)} call-sites mesurés dans ${delegue.size} fichiers, pour ${rollers.size} exports rouleurs dérivés de \`src/engine\` — par nature : ${parNature(ENGINE_DELEGATED_ROLL_STOCK)}._\n\n`
   out += `> **Nature** (\`kind\`) : \`dette\` = tous les sites doivent disparaître · \`canonique\` = aucun site ne bouge ·\n`
@@ -334,7 +341,7 @@ function rendu() {
   out += `| Fichier | Sites | Nature | Primitives / rouleurs appelés | Justification |\n|---|---|---|---|---|\n`
   for (const [rel, dec] of DES_HORS_PORTE_STOCK) {
     const noms = [...new Set(desHorsPorte.get(rel).map((s) => s.name))].sort()
-    out += `| \`${rel}\` | ${dec.n} | ${dec.kind} | ${noms.map((n) => `\`${n}\``).join(', ')} | ${esc(dec.why)} |\n`
+    out += `| \`${rel}\` | ${dec.n} | ${dec.kind} | ${noms.map((n) => `\`${n}\``).join(', ')} | ${raison(dec)} |\n`
   }
   out += `\n_${total(desHorsPorte)} dés mesurés dans ${desHorsPorte.size} fichiers, pour ${exportsQuiTirent.size} exports de \`src/engine\` derrière lesquels un dé tombe — par nature : ${parNature(DES_HORS_PORTE_STOCK)}._\n\n`
 
