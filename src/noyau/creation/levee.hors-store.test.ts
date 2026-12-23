@@ -63,7 +63,7 @@ describe('la levée d’un brouillon sans siège (#6118)', () => {
     const creation = banc.getState().creation;
     let tenue: boolean | undefined;
     const puits = banc.getState().ecrireAuJournal;
-    banc.setState({ ecrireAuJournal: (msg) => { const s = banc.getState(); tenue ??= s.levee ? tenuParUnHumain(s, s.levee.porteur) : undefined; return puits(msg); } });
+    banc.setState({ ecrireAuJournal: (msg, porteur) => { const s = banc.getState(); tenue ??= s.levee ? tenuParUnHumain(s, s.levee.porteur) : undefined; return puits(msg, porteur); } });
     leve(banc.getState().leverLeBrouillon(brouillonDeLaPartie(2, 0, banc.getState().catalogue), 'species'));
     expect(tenue).toBe(false);
     expect(banc.getState().creation).toBe(creation);

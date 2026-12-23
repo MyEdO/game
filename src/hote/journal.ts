@@ -152,6 +152,10 @@ export function redigerLEntree(e: EntreeDuJournal): string | null {
   return texte !== null && e.rattache ? t('journal.rattache', { texte }) : texte;
 }
 
+/** Le texte de l'entrée `e` au journal que lit le joueur : `null` sans texte, ou arrivée loin du groupe (`ailleurs`).
+ *  MyEdO/game#7574 */
+export const texteAuJournal = (e: EntreeDuJournal): string | null => (e.ailleurs ? null : redigerLEntree(e));
+
 /** La phrase d'une entrée sans la marque de son rattachement : celle qu'un hôte range sous l'entrée qu'elle détaille. */
 export function redigerSansRattache(e: EntreeDuJournal): string | null {
   const texte = texteDeLEntree(e);

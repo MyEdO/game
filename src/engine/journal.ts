@@ -46,8 +46,8 @@ import type { RelationDuContact, ServiceDuContact } from '../data/schemas/gramma
 export type RecapTone = 'reussite' | 'echec' | 'neutre';
 
 /** L'habit commun à toute entrée : `deFixe`, écrite pendant qu'un jet saisi par le joueur s'applique (#939) ;
- *  `rattache`, l'entrée détaille celle qui la précède (#4574). */
-type HabitCommun = { deFixe?: true; rattache?: true };
+ *  `rattache`, l'entrée détaille celle qui la précède (#4574) ; `ailleurs`, elle dit ce qui arrive loin du groupe. MyEdO/game#7574 */
+type HabitCommun = { deFixe?: true; rattache?: true; ailleurs?: true };
 
 type DetailDeDonnee =
   | { nature: 'prose' }

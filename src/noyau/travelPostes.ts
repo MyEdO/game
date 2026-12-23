@@ -758,7 +758,7 @@ export const TABLES = {
         if (!hero || !def || !posting) { part.outcome = []; continue; }
         const applique = applyPoste(get, set, voyageurs, hero, def, posting, part.result ?? null);
         // Conséquence SUR SA rangée (le portrait attribue), puis au journal : une ligne par héros, pas d'agrégat.
-        for (const l of denouerLaRangee(part, applique)) get().ecrireAuJournal(l.entree);
+        for (const l of denouerLaRangee(part, applique)) get().ecrireAuJournal(l.entree, part.id);
       }
       set(touchActors(get()));
       return {};
@@ -773,7 +773,7 @@ export const TABLES = {
         if (!hero || !res || res.success) { part.outcome = []; continue; }
         const op: GameOp = { op: 'condition', id: { id: 'extenue' }, value: 1 }; // EDOC 8 l.86/127
         const applique = applyOps(hero, [op], { idNeuf: get().forgerUnId, rng: battleRng(), auteurId: null, catalogue: get().catalogue });
-        for (const l of denouerLaRangee(part, applique)) get().ecrireAuJournal(l.entree);
+        for (const l of denouerLaRangee(part, applique)) get().ecrireAuJournal(l.entree, part.id);
       }
       set(touchActors(get()));
       return {};

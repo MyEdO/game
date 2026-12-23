@@ -319,7 +319,7 @@ function tenterLaFouille(get: Get, set: Set, hero: Combatant, def: ActivityDef, 
   const spec = garanti(travelActivitySpec(hero, def), def.id, 'spec de fouille');
   if (spec.target == null || spec.refus != null) {
     const issue = resoudreLaFouille(get, set, hero, def, spec, null, visite);
-    if (!issue.dejaDites) for (const l of recapDe(issue.applique)) get().ecrireAuJournal(l.entree);
+    if (!issue.dejaDites) for (const l of recapDe(issue.applique)) get().ecrireAuJournal(l.entree, hero.id);
     return;
   }
   const etape = monoStep({

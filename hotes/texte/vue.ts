@@ -16,7 +16,7 @@ import { t } from '../../src/i18n';
 import { formeEcrite, signature, type ParametreDeVerbe } from '../../src/hote/formes';
 import { VERBES } from '../../src/hote/verbes.generated';
 import { parametresDuGeste } from '../../src/hote/gestes';
-import { libelleDuStupefiant, redigerLEntree } from '../../src/hote/journal';
+import { libelleDuStupefiant, texteAuJournal } from '../../src/hote/journal';
 import { libelleDuMode } from '../../src/hote/ecran';
 import {
   apercuDe,
@@ -303,7 +303,7 @@ function lignesDuSite(v: SiteEnVue): string[] {
 }
 
 /** Le texte d'une ligne de journal ; `null` pour une entrée muette. */
-const texteDe = (l: LigneNumerotee): string | null => redigerLEntree(l.ligne.de === 'journal' ? l.ligne.entree : l.ligne.evenement.entree);
+const texteDe = (l: LigneNumerotee): string | null => texteAuJournal(l.ligne.de === 'journal' ? l.ligne.entree : l.ligne.evenement.entree);
 
 /** Une page d'une liste : `BORNES.page` éléments depuis `depuis` (par défaut la fin, ou le début), et la suite. */
 function page<T>(liste: readonly T[], depuis: number | undefined, defaut: 'debut' | 'fin', suite: (k: number) => string): { elements: T[]; suite: string[] } {
@@ -321,19 +321,19 @@ export function rendreLesChoix(p: ProjectionTexte, depuis?: number): string[] {
   return borner([...elements.map(ligneDOption), ...suite], 'choix');
 }
 
-/** Le journal : une page, les dernières lignes, ou celles depuis `depuis`. */
+/** Le journal : une page de ce qu'il donne à lire, les dernières lignes, ou celles depuis le rang `depuis`. */
 export function rendreLeJournal(journal: readonly LigneNumerotee[], depuis?: number, ligne = 0): string[] {
-  const { elements } = page(journal, depuis, 'fin', () => '');
+  const lisibles = journal.filter((l) => depuis === undefined || l.n >= depuis)
+    .flatMap((l) => { const redige = texteDe(l); return redige === null ? [] : [{ n: l.n, pas: l.pas, redige }]; });
+  const debut = depuis === undefined ? Math.max(0, lisibles.length - BORNES.page) : 0;
   const place = BORNES.lignes.journal - 1;
   // Une entrée à saut de ligne prend plusieurs lignes : la page s'arrête avant de déborder, la suite comprise. Une entrée
   // plus haute que la page se lit seule, page après page de ses lignes (`ligne`).
   const lignes: string[] = [];
   let hauteur = 0;
   let lues = 0;
-  for (const [i, l] of elements.entries()) {
-    const redige = texteDe(l);
-    if (redige === null) { lues++; continue; }
-    const texte = `${l.n} [pas ${l.pas}] ${redige}`.split('\n').slice(i === 0 ? ligne : 0);
+  for (const [i, l] of lisibles.slice(debut, debut + BORNES.page).entries()) {
+    const texte = `${l.n} [pas ${l.pas}] ${l.redige}`.split('\n').slice(i === 0 ? ligne : 0);
     if (i === 0 && texte.length > place) {
       const vues = texte.slice(0, place - 1);
       const reste = texte.length - vues.length;
@@ -344,8 +344,8 @@ export function rendreLeJournal(journal: readonly LigneNumerotee[], depuis?: num
     hauteur += texte.length;
     lues++;
   }
-  const k = (elements[0]?.n ?? 0) + lues;
-  const suite = k < journal.length ? [`+${journal.length - k} : ${appelEcrit('lire', { quoi: 'journal', depuis: k })}`] : [];
+  const restent = lisibles.slice(debut + lues);
+  const suite = restent.length ? [`+${restent.length} : ${appelEcrit('lire', { quoi: 'journal', depuis: restent[0].n })}`] : [];
   return borner(lignes.length ? [...lignes, ...suite] : ['journal vide'], 'journal');
 }
 

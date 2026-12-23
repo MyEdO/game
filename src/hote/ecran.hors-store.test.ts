@@ -114,6 +114,7 @@ describe('le journal de l’écran (`journal.lignes`)', () => {
         ],
         jour: jour + 1,
       });
+      expect(lignesDuJournal(etat, 0, [{ de: 'journal', entree: { ...entreeDeNarration(fixtureText('Au loin.')), ailleurs: true }, heure: lendemain }], jour), 'ce qui arrive loin du groupe n’ouvre ni ligne ni jour (MyEdO/game#7574)').toEqual({ lignes: [], jour });
     } finally {
       partie.fermer();
     }
