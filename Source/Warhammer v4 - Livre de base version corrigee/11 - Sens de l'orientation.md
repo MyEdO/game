@@ -201,7 +201,9 @@ Vous êtes indomptable, et vous ne vous inclinerez jamais volontairement devant 
 
 **Maxi :** Bonus d'Intelligence
 
-**Tests :** n'importe quel Test concernant les particularités locales Vous êtes une âme curieuse qui a voyagé partout, et appris toutes sortes d'informations locales. Ajoutez Savoir (Région) à n'importe quelle Carrière que vous entamez. Si elle est déjà incluse dans la Carrière, vous pouvez acheter la Compétence deux fois – avec une Spécialisation différente chaque fois, telle qu'Altdorf, Vorbergland ou Ubersreik – pour 5 PX de moins par Augmentation.
+**Tests :** n'importe quel Test concernant les particularités locales
+
+Vous êtes une âme curieuse qui a voyagé partout, et appris toutes sortes d'informations locales. Ajoutez Savoir (Région) à n'importe quelle Carrière que vous entamez. Si elle est déjà incluse dans la Carrière, vous pouvez acheter la Compétence deux fois – avec une Spécialisation différente chaque fois, telle qu'Altdorf, Vorbergland ou Ubersreik – pour 5 PX de moins par Augmentation.
 
 
 # • RÈGLES •

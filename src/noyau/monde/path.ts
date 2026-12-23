@@ -363,10 +363,11 @@ export function climbTraverseFor(traits: Combatant['traits'], cat: Catalogue = c
   return hasAutoClimb(traits, cat) ? { climb: true, climbFullSpeed: hasClimbFullSpeed(traits, cat) } : undefined;
 }
 
-/** L'atteinte d'un corps au déplacement libre : `get` et `has` répondent pour tout point (`tileKey`), l'énumération rend
- *  ses positions utiles. */
+/** L'atteinte d'un corps au déplacement libre, dans un budget de `range` unités : `get` et `has` répondent pour tout point
+ *  (`tileKey`), l'énumération rend ses positions utiles. `fuiDevant` : l'adversaire dont elle ne rapproche pas
+ *  (`fleeReachable`). */
 export class PorteeLibre extends Map<string, number> {
-  constructor(private readonly coutDe: (p: Pt) => number | undefined, utiles: Iterable<Pt>) {
+  constructor(private readonly coutDe: (p: Pt) => number | undefined, utiles: Iterable<Pt>, readonly range: number, readonly fuiDevant?: Pt) {
     super();
     for (const p of utiles) {
       const cout = coutDe(p);
@@ -376,8 +377,8 @@ export class PorteeLibre extends Map<string, number> {
   override get(k: string): number | undefined { return super.get(k) ?? this.coutDe(tileFromKey(k)); }
   override has(k: string): boolean { return this.get(k) !== undefined; }
   /** Celle des seuls points que `garde` retient. */
-  filtree(garde: (k: string) => boolean): PorteeLibre {
-    return new PorteeLibre((p) => (garde(key(p.x, p.y, pz(p))) ? this.get(key(p.x, p.y, pz(p))) : undefined), [...this.keys()].map(tileFromKey));
+  filtree(garde: (k: string) => boolean, fuiDevant?: Pt): PorteeLibre {
+    return new PorteeLibre((p) => (garde(key(p.x, p.y, pz(p))) ? this.get(key(p.x, p.y, pz(p))) : undefined), [...this.keys()].map(tileFromKey), this.range, fuiDevant);
   }
 }
 
@@ -435,7 +436,7 @@ function porteeAPied(scene: Scene, start: Pt, range: number, env: MoveEnv, cat: 
     if (env.corpsTraverses?.length && !marche.tient(p, env.corpsTraverses)) return undefined;
     const cout = chemins.cout(p);
     return cout === null ? undefined : porteeEnCases(cout, echelleDe(scene));
-  }, utiles());
+  }, utiles(), range);
 }
 
 /**
@@ -571,7 +572,7 @@ function porteeEnVol(scene: Scene, start: Pt, range: number, env: MoveEnv, cat: 
     start,
     ...RAYONNEMENT.flatMap((d) => [1, 0.5].flatMap((part) => auSol(aDistance(start, d.x, d.y, limite * part)))),
     ...corps.flatMap((c) => [...RAYONNEMENT.map((d) => ({ x: c.p.x + d.x, y: c.p.y + d.y })), start].flatMap((vers) => pointDeContact(scene, c, rayonDuMobile(scene, env, cat), vers, cat) ?? [])),
-  ]);
+  ], range);
 }
 
 /**
@@ -684,7 +685,8 @@ export function pullToward(
  *  leur distance à l'adversaire (`distanceEntre`) doit être ≥ à celle de la case de départ. Pur. */
 export function fleeReachable(scene: Scene, from: Pt, foe: Pt, range: number, env: MoveEnv, cat: Catalogue = catalogueDuProcessus()): Map<string, number> {
   const echelle = echelleDe(scene), here = distanceEntre(echelle, from, foe);
-  return porteeFiltree(reachable(scene, from, range, env, cat), (k) => distanceEntre(echelle, tileFromKey(k), foe) >= here);
+  const course = reachable(scene, from, range, env, cat), sEloigne = (k: string) => distanceEntre(echelle, tileFromKey(k), foe) >= here;
+  return course instanceof PorteeLibre ? course.filtree(sEloigne, foe) : porteeFiltree(course, sEloigne);
 }
 
 /** Les plus courts chemins (BFS) depuis une case, sous un `MoveEnv` : `vers(but)` rend le chemin de `depart` à `but`
