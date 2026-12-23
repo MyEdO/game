@@ -44,7 +44,8 @@ export function scatter(from: Pt, to: Pt, direction: number, distanceM: number, 
   const clamp = (p: Pt): Pt => {
     if (!bounds) return estContinue(echelle) ? p : { x: Math.max(0, p.x), y: Math.max(0, p.y) };
     const { x = 0, y = 0, w, h } = bounds;
-    return { x: Math.max(x, Math.min(x + w - 1, p.x)), y: Math.max(y, Math.min(y + h - 1, p.y)) };
+    const derniere = estContinue(echelle) ? 0 : 1;
+    return { x: Math.max(x, Math.min(x + w - derniere, p.x)), y: Math.max(y, Math.min(y + h - derniere, p.y)) };
   };
   const rangee = rangeeDeDispersion(direction, cat);
   const origine = rangee.depuis === 'lanceur' ? from : to;

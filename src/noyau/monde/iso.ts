@@ -32,8 +32,10 @@ function sousLePlafond(scene: Scene, q: Pt, sol: number, cat: Catalogue): number
 }
 
 /** L'œil de la case `p` (m au-dessus de son sol) : debout (`EYE_H`), abaissé sous le plafond de cette seule case. Le
- *  tireur et le spectateur regardent de là (`lineOfSightCover`, `computeVisible`). PUR. */
+ *  tireur et le spectateur regardent de là (`lineOfSightCover`, `computeVisible`). Au déplacement libre un corps ne va que
+ *  là où il tient debout. PUR. */
 export function oeilDeLaCase(scene: Scene, p: Pt, cat: Catalogue = catalogueDuProcessus()): number {
+  if (scene.deplacement === 'libre') return EYE_H;
   return Math.min(EYE_H, sousLePlafond(scene, p, heightAt(scene, p.x, p.y, p.z ?? 0), cat));
 }
 

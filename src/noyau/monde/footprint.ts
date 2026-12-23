@@ -229,6 +229,10 @@ export const estCoqueTerrestrePosee = (scene: Pick<Scene, 'metresPerTile' | 'dim
 /** Un corps posé : son ancre (coin NO) et ce dont `footprintN` tire son côté, lus sur le MÊME objet. */
 export interface Corps { pos: PiedPose; size?: SizeCategory; footprint?: number }
 
+/** Les points du plan que tient le corps `c` ancré en `pos` : les cases de son empreinte, son centre au déplacement libre. */
+export const pointsDuCorps = (scene: Scene | null, c: Pick<Combatant, 'size' | 'footprint'>, pos: PiedPose, cat: Catalogue = catalogueDuProcessus()): Pt[] =>
+  scene?.deplacement === 'libre' ? [pos] : footprintTiles(pos, footprintN(c, cat)).map((p) => ({ x: p.x, y: p.y, z: pos.z }));
+
 /** Le corps d'un combattant posé, `undefined` sans `pos`. */
 export const corpsDe = (c: Pick<Combatant, 'pos' | 'size' | 'footprint'>): Corps | undefined =>
   c.pos && { pos: c.pos, size: c.size, footprint: c.footprint };

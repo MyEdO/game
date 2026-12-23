@@ -19,8 +19,8 @@ export interface Ebauche extends Point {
   marche?: true;
   liens?: Lien[];
 }
-/** `longueurM` : un passage d'un seul tenant, qu'on ne juge ni ne coupe. */
-export interface Lien { vers: Ebauche; longueurM?: number }
+/** `passageM` : un passage d'un seul tenant, qu'on ne juge ni ne coupe. */
+export interface Lien { vers: Ebauche; passageM?: number }
 /** Un autre corps, que le trajet contourne. */
 export interface CorpsPose extends Pied { rayonM: number }
 /** Ce qu'un espace dit d'un corps : où il tient, et ce qu'il franchit. */
@@ -202,8 +202,8 @@ export function grapheDesChemins(terrain: Terrain, ebauches: EbauchesParCellule)
       return tangente(a.cotes, u) && (!etape || tangente(b.cotes, u));
     }
     /** Le chemin saute le relais d'où il vient quand il le peut. */
-    function etape(n: Noeud, de: Etape, longueurM?: number): Etape {
-      if (longueurM !== undefined) return { n, de, cout: de.cout + longueurM };
+    function etape(n: Noeud, de: Etape, passageM?: number): Etape {
+      if (passageM !== undefined) return { n, de, cout: de.cout + passageM };
       let avant = de;
       while (avant.n.relais && avant.de && Math.abs(avant.de.n.h - n.h) <= DENIVELE_M && franchit(avant.de.n, n)) avant = avant.de;
       return { n, de: avant, cout: avant.cout + distance(avant.n, n) };
@@ -214,7 +214,7 @@ export function grapheDesChemins(terrain: Terrain, ebauches: EbauchesParCellule)
       const file = fileDePriorite<{ n: Noeud; de: Etape; lien?: Lien }>(), reste = (p: Point) => but ? distance(p, but) : 0;
       let jugees = 0;
       const poser = (n: Noeud, de: Etape, lien?: Lien) => {
-        const estime = de.cout + (lien?.longueurM ?? distance(de.n, n)) + reste(n);
+        const estime = de.cout + (lien?.passageM ?? distance(de.n, n)) + reste(n);
         if (estime <= budget) file.poser(estime, { n, de, lien });
       };
       function* ouvrir(ici: Etape): Generator<void> {
@@ -240,9 +240,9 @@ export function grapheDesChemins(terrain: Terrain, ebauches: EbauchesParCellule)
       for (let essai = file.tirer(); essai; essai = file.tirer()) {
         if (faites.has(essai.n)) continue;
         if (++jugees % ARETES_PAR_PAUSE === 0) yield;
-        const { n, de, lien } = essai, longueurM = lien?.longueurM;
-        if (longueurM === undefined ? !franchit(de.n, n, !!lien) : !horsDesCorps(n, n)) continue;
-        const ici = etape(n, de, longueurM);
+        const { n, de, lien } = essai, passageM = lien?.passageM;
+        if (passageM === undefined ? !franchit(de.n, n, !!lien) : !horsDesCorps(n, n)) continue;
+        const ici = etape(n, de, passageM);
         if (ici.n === but) return ici;
         yield* ouvrir(ici);
       }

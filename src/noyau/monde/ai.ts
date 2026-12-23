@@ -391,11 +391,11 @@ function targetThreat(resolveTrapping: TrappingResolver, enemy: Combatant, hero:
   return Math.max(1, danger) * reachability * fragility;
 }
 
-/** Les cases de la ZdE `forme` visée sur `visee` par un lanceur en `origine`, et ce qu'elles couvrent, quel que soit
- *  l'étage (`casesDeLaZdE`, comme `castCommitZone`). */
-const couvertureDeLaZdE = (forme: FormeDeZdE, origine: Pt, visee: Pt): ((p: Pt) => boolean) => {
-  const cases = casesDeLaZdE(forme, origine, visee);
-  return (p) => casesCouvrent(cases, { x: p.x, y: p.y });
+/** Les cases de la ZdE `forme` visée sur `visee` par un lanceur en `origine`, et ce qu'elles couvrent : quel que soit
+ *  l'étage sur une grille, au même niveau au déplacement libre (`casesDeLaZdE`, comme `castCommitZone`). */
+const couvertureDeLaZdE = (scene: Scene, forme: FormeDeZdE, origine: Pt, visee: Pt): ((p: Pt) => boolean) => {
+  const cases = casesDeLaZdE(forme, origine, visee, undefined, echelleDe(scene));
+  return (p) => casesCouvrent(cases, scene.deplacement === 'libre' ? p : { x: p.x, y: p.y }, scene);
 };
 
 /**
@@ -407,6 +407,7 @@ const couvertureDeLaZdE = (forme: FormeDeZdE, origine: Pt, visee: Pt): ((p: Pt) 
  * puis coordonnées ↑.
  */
 function bestAreaCenter(
+  scene: Scene,
   enemyPos: Pt,
   heroes: Combatant[],
   forme: FormeDeZdE,
@@ -418,7 +419,7 @@ function bestAreaCenter(
     const center = h.pos!;
     if (range != null && chebyshev(enemyPos, center) > range) continue;
     if (!losAt(center)) continue;
-    const couvre = couvertureDeLaZdE(forme, enemyPos, center);
+    const couvre = couvertureDeLaZdE(scene, forme, enemyPos, center);
     const covered = heroes.filter((o) => couvre(o.pos!)).length;
     if (
       !best || covered > best.covered ||
@@ -705,7 +706,7 @@ export function chooseEnemyAction(input: EnemyTurnInput): EnemyAction {
   const canCast = !frenzied && spells.some((sp) => !sp.active && sp.landProb > 0 && spellIsOffensive(sp.data, input.catalogue) && (
     sp.shape === 'single' ? shootableHeroes.some((h) => sp.range == null || fpDist(h) <= sp.range)
       : sp.shape === 'self' ? false
-        : !!bestAreaCenter(pos, shootableHeroes, sp.shape.area, sp.range, losAt)));
+        : !!bestAreaCenter(scene, pos, shootableHeroes, sp.shape.area, sp.range, losAt)));
   // Portée OFFENSIVE de référence (max des portées des sorts offensifs non-soi) → portée préférée du kiting.
   let castRange: number | null = 0;
   for (const sp of spells) {
@@ -1140,7 +1141,7 @@ export function chooseEnemyAction(input: EnemyTurnInput): EnemyAction {
           const center = cand.pos!;
           if (sp.range != null && chebyshev(pos, center) > sp.range) continue;
           if (!losAt(center)) continue;
-          const dansLaZone = couvertureDeLaZdE(forme, pos, center);
+          const dansLaZone = couvertureDeLaZdE(scene, forme, pos, center);
           let net: number;
           if (offensiveZde) {
             const foesIn = shootableHeroes.filter((e) => dansLaZone(e.pos!));

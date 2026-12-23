@@ -396,3 +396,29 @@ export function croisement(a: Sommet, b: Sommet, c: Sommet, d: Sommet): number |
   const u = ((c.x - a.x) * (b.y - a.y) - (c.y - a.y) * (b.x - a.x)) / det;
   return t >= 0 && t <= 1 && u >= 0 && u <= 1 ? t : undefined;
 }
+
+/** Les parts du segment `a`–`b` dans le contour, en fractions de `a` vers `b`. */
+export function cordesDuContour(contour: readonly Sommet[], a: Sommet, b: Sommet): [number, number][] {
+  const bornes = [0, 1];
+  for (let i = 0; i < contour.length; i++) {
+    const t = croisement(a, b, contour[i], contour[(i + 1) % contour.length]);
+    if (t !== undefined) bornes.push(t);
+  }
+  if (bornes.length === 2 && !dansLeContour(a, contour)) return [];
+  bornes.sort((s, t) => s - t);
+  return bornes.slice(1).flatMap((fin, i): [number, number][] => {
+    const debut = bornes[i], m = (debut + fin) / 2;
+    return fin - debut > 1e-9 && dansLeContour({ x: a.x + (b.x - a.x) * m, y: a.y + (b.y - a.y) * m }, contour) ? [[debut, fin]] : [];
+  });
+}
+
+/** La part du segment `a`–`b` dans le disque, en fractions de `a` vers `b`. */
+export function cordeDuDisque(centre: Sommet, rayon: number, a: Sommet, b: Sommet): [number, number][] {
+  const dx = b.x - a.x, dy = b.y - a.y, l2 = dx * dx + dy * dy, ecart = Math.hypot(a.x - centre.x, a.y - centre.y);
+  if (!l2) return ecart <= rayon ? [[0, 1]] : [];
+  const milieu = ((centre.x - a.x) * dx + (centre.y - a.y) * dy) / l2;
+  const demi2 = (rayon ** 2 - (a.x + dx * milieu - centre.x) ** 2 - (a.y + dy * milieu - centre.y) ** 2) / l2;
+  if (demi2 <= 0) return [];
+  const debut = Math.max(0, milieu - Math.sqrt(demi2)), fin = Math.min(1, milieu + Math.sqrt(demi2));
+  return fin > debut ? [[debut, fin]] : [];
+}

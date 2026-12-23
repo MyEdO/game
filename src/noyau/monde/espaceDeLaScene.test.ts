@@ -1,37 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { scenario as rueDu48 } from '../../scenes/test-scenarios/rue-du-48';
 import batimentsDuReikland from '../../scenes/villes/batiments-du-reikland.json';
 import { lireVille, scenarioDeVille } from '../../scenes/villes/ville';
-import type { TestScenario } from '../../scenes/test-scenarios/_shared';
-import { creerEmprise } from './bati/tracerEmprise';
 import { batiDeLaScene, deposerLeBati, espaceDeLaScene } from './espaceDeLaScene';
-import type { Emprise, Scene } from './scene';
+import type { Emprise } from './scene';
 import { RAYON_DE_L_OEIL_M as HOMME_M } from './relief';
-
-const cat = catalogueDuProcessus();
-const M = 2, repere = { origineDuReleve: { x: 0, z: 0 }, metresPerTile: M };
-/** Un point donné en mètres du relevé d'essai. */
-const en = (x: number, y: number, z = 0) => ({ x: x / M, y: y / M, z });
-const PORTE = { type: 'porteCintree', z: 0.1, r: 0.6, naissance: 1.6, couleur: '#b9a898', teinte: '#68462e' } as const;
-
-/** Une maison d'un étage, contour en mètres, une porte au milieu de chacun des murs `portes`. */
-const maison = (id: string, [x0, y0, x1, y1]: number[], portes: number[] = []): Emprise => ({
-  ...creerEmprise(id, [[x0, y0], [x1, y0], [x1, y1], [x0, y1]].map(([x, y]) => ({ x: x / M, y: y / M })), repere, { style: { id: 'maison' }, batisseur: {
-    type: 'maisonMarchande', genre: 'marchand', floors: 2, story: 3.2, h: 6.72, rise: 1.72, couleurDuToit: '#41444b', enduit: '#afa08a', pierre: '#999183', style: 0, cheminee: false, sansFenetres: true,
-  } }),
-  ...(portes.length && { ajouts: portes.map((cote) => ({ ...PORTE, cote, x: 0 })) }),
-});
-const monter = (s: TestScenario) => { let n = 0; return s.construire(() => `e${n++}`, cat).scene; };
-const { terrain, ambiance } = cat['semences-de-scene.json'];
-const villeDe = (emprises: Emprise[], fleuve?: Scene['fleuve']) => monter(scenarioDeVille({
-  type: 'ville', id: 'essai', label: 'Essai', maison: 'Ville d’essai.',
-  scene: { id: 'essai', label: 'Essai', desc: 'Essai de l’espace.', dimensions: { w: 30, h: 30 }, terrain: terrain.id, ambiance, northDeg: 0, origineDuReleve: repere.origineDuReleve, heroStart: { x: 0, y: 0 }, fleuve },
-  secteurs: [{ id: 'essai', emprises, decors: [] }],
-}));
-/** L'espace de `scene`, les portes que `ouverte` retient ouvertes. */
-const espace = (scene: Scene, ouverte: (id: string) => boolean = () => true) =>
-  espaceDeLaScene(scene, cat, { portesOuvertes: new Set(batiDeLaScene(scene, cat).portes.map((p) => p.id).filter(ouverte)) });
+import { cat, en, espace, M, maison, monter, villeDe } from '../../scenes/fixtures/villeDEssai.testkit';
 
 describe('les chemins', () => {
   it('monte de la rue au deuxième étage d’une maison, et n’y monte plus la porte close', () => {

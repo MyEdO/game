@@ -600,8 +600,10 @@ src/noyau/                  ORCHESTRATION du jeu, sans hôte : la fermeture d'im
                               arrêt, la ronde est à l'étage où ses tours s'ouvrent. Ses chemins et leur portée viennent du graphe
                               de visibilité de `monde/cheminsLibres.ts`, ses bâtiments de `monde/batiment/`
                               (`plan.ts`, `espaceLibre.ts`). Il dit ce qui sépare deux corps, leur niveau
-                              (`memeNiveau`) et les portes au contact. Lu par `immersion` et par les distances, les
-                              poses et les portes du noyau (`footprint.ts`, `spawn.ts`, `roomPortals.ts`)
+                              (`memeNiveau`), les portes au contact et ce qui cache un corps à un œil
+                              (`Espace.regard`, `monde/regard.ts`). Lu par `immersion` et, dans le noyau, par les
+                              distances, les poses, les portes, la Ligne de Vue, les zones et la vision (`footprint.ts`,
+                              `spawn.ts`, `roomPortals.ts`, `lineOfSight.ts`, `zones.ts`, `vision.ts`)
   monde/campaignNarratif.ts NARRATIF VIDE d'un paquet de campagne (#765) : `emptyNarratif` pose une liste vide par
                             registre (`REGISTRES_NARRATIFS`). Le bloc (`NarratifBlock` et ses types frères) vit
                             avec son schéma, `data/schemas/defs-scenes/narratif.ts` : EMBARQUÉ dans le JSON du
