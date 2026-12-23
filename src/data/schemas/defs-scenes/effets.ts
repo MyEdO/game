@@ -417,9 +417,6 @@ export const restSchema = nommerChamps(z.strictObject({
   quality: qualiteDeReposSchema.optional(),
 }), { type: { label: "type"  }, days: { label: "jours" }, lodging: { label: "couchage"  }, quality: { label: "qualité"  } });
 
-/** LDB 18 l.338 */
-export const mealPartySchema = nommerChamps(z.strictObject({ type: z.literal('mealParty') }), { type: { label: "type"  } });
-
 /** LDB 21 l.95 */
 export const inflictNightmaresSchema = nommerChamps(z.strictObject({ type: z.literal('inflictNightmares'), heroId: z.string().optional() }), { type: { label: "type"  }, heroId: { label: "héros" , texte: { regime: "technique"} } });
 
@@ -830,7 +827,6 @@ export type Effect =
   | z.infer<typeof medicalAidSchema>
   | z.infer<typeof restoreFortuneSchema>
   | z.infer<typeof restSchema>
-  | z.infer<typeof mealPartySchema>
   | z.infer<typeof inflictNightmaresSchema>
   | z.infer<typeof ambitionLostSchema>
   | z.infer<typeof inflictPsychologySchema>
@@ -907,7 +903,6 @@ export const effectSchema: z.ZodType<Effect> = z.lazy(() =>
     medicalAidSchema,
     restoreFortuneSchema,
     restSchema,
-    mealPartySchema,
     inflictNightmaresSchema,
     ambitionLostSchema,
     inflictPsychologySchema,
@@ -1034,7 +1029,6 @@ nommerEffet(corruptionExposureSchema, "Influence corruptrice");
 nommerEffet(giveSinSchema, "Points de Péché");
 nommerEffet(waterExposureSchema, "Exposition à l’eau souillée");
 nommerEffet(restSchema, "Repos");
-nommerEffet(mealPartySchema, "Repas");
 nommerEffet(interludeSchema, "Entre deux aventures");
 nommerEffet(confierUneActiviteSchema, "Confier une Activité");
 nommerEffet(setTimeSchema, "Régler l’heure");

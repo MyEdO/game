@@ -1021,7 +1021,7 @@ export function gesteDuRepos(s: Jeu): GesteFermable {
 
 /** Le réglage que la nuit propose à chaque héros vivant de `party`, le premier dont les bourses couvrent la note : sous un
  *  toit d'abord, la chambre de troupe puis les couchages sans chambre, dehors en dernier ; sous chacun, la première
- *  pitance offerte, puis la suivante. LDB 66 l.12-16, l.28 */
+ *  pitance offerte, puis la suivante, aucune à qui a déjà pris le repas de la seule journée. LDB 66 l.12-16, l.28 */
 function nuitParDefaut(nuit: Omit<PartsDeLaNuit, 'perHero'> & Pick<PendingRest, 'places'>, party: Combatant[], cat?: Catalogue): PendingRest['perHero'] {
   const vivants = party.filter((h) => !h.dead);
   const chambre = chambreDeTroupe(nuit);
@@ -1030,7 +1030,7 @@ function nuitParDefaut(nuit: Omit<PartsDeLaNuit, 'perHero'> & Pick<PendingRest, 
   const toits: ((h: Combatant) => RestLodging)[] = [
     ...(chambres ? [(h: Combatant) => chambres[h.id]] : []), ...sansChambre.filter((c) => c !== 'dehors').map((c) => () => c),
   ];
-  const pitances = vivants.map((h) => foodOptions(nuit, h));
+  const pitances = vivants.map((h): RestFood[] => (nuit.days === 1 && h.hunger?.coveredDay === true ? ['rien'] : foodOptions(nuit, h)));
   const rangs = [...Array(Math.max(1, ...pitances.map((p) => p.length))).keys()];
   const nuits = [toits, sansChambre.filter((c) => c === 'dehors').map((c) => () => c)].flatMap((couchages) => rangs.flatMap((k) => couchages.map((couchage) =>
     Object.fromEntries(vivants.map((h, i) => [h.id, { lodging: couchage(h), food: pitances[i][Math.min(k, pitances[i].length - 1)] }])))));
@@ -1213,7 +1213,7 @@ export function openRestNight(
     protegerAuCoucher(get, p);
     const { party, catalogue } = get();
     // Les repas de chaque nuit ont été payés à l'ouverture (partsDuRepos). Le premier est déjà servi.
-    if (nightsLeft < p.days && momentDeLaRecuperation(catalogue) === 'finDuJour') {
+    if (nightsLeft < p.days) {
       const repas = party.flatMap((h) => (!h.dead && p.perHero[h.id] ? servirLaPitance(h, p.perHero[h.id].food) : []));
       if (repas.length) get().ecrireAuJournal(repas);
     }

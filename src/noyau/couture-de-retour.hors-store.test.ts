@@ -82,7 +82,7 @@ describe('coutures du héros en combat (#2312)', () => {
       { type: 'inflictTrauma', kind: 'fracture', severity: 'mineur', location: 'brasD', heroId: id },
       { type: 'giveSin', amount: 1, heroId: id },
       { type: 'ops', on: 'groupe', ops: [{ op: 'px', amount: 10 }] },
-      { type: 'mealParty' },
+      { type: 'ops', on: 'groupe', ops: [{ op: 'nourrir' }] },
       { type: 'restoreFortune' },
       effetDArgentDuGroupe({ gold: 1 }),
     ];

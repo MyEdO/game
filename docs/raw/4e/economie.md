@@ -558,6 +558,8 @@ Chaque boisson a son prix et son Test de Résistance à l'alcool (`TAV 16 l.7-77
 | Menu fin | repas fins au double du prix ; en-cas et ragoûts fins | oui | `TAV 16 l.131-135` |
 | Menu somptueux | le triple du prix ; en-cas et ragoûts fins | oui | `TAV 16 l.137-141` |
 
+**En-cas et faim** (`TAV 16 l.89`) : « could do so for a number of days equal to their Toughness Bonus but have to test for Starvation if they persist beyond this time without proper food ». **Lecture du jeu** : passé ce nombre de journées de suite, un en-cas ne couvre plus la journée ; la faim commence, et son premier Test vient après deux jours sans nourriture (`LDB 18 l.342`, [Faim et Soif](traumatisme.md#13-faim-et-soif)). Un en-cas ne lève pas une faim commencée ; un vrai repas ou une ration remet le compte à zéro.
+
 **Mauvaise qualité** (`TAV 17 l.7-11`). Un Test Facile (+40) de Perception (Odorat ou Goût) ou de Métier (Brasseur ou Cuisinier) la remarque. Un mauvais plat coûte la moitié du prix ; le livre ne baisse pas celui d'une mauvaise boisson. Par consommateur, 1d10 en Test secret : sur 1, il teste la contraction de la Courante galopante.
 
 | Couchage, par nuit | Prix | Lits | Source |

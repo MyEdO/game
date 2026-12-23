@@ -183,7 +183,7 @@ import { refusDeLaDesignation } from './campagne';
 import { traumaAvecConvalescence, poserLesSequelles, dechirureFractureFicheId, permanentAmputations } from '../engine/trauma';
 import { MINUTES_PER_DAY, ancreDePhase, dayIndex, minutesUntilNext, scheduleAt, semainesCompletes } from '../engine/clock';
 import { TIME_COST } from '../engine/timeCost';
-import { feedFromMeal, applyFaimTest, applySoifTest, embarquerDesVivres, rationsDuVivre, retirerDuVivre } from '../engine/provisions';
+import { applyFaimTest, applySoifTest, embarquerDesVivres, rationsDuVivre, retirerDuVivre } from '../engine/provisions';
 import { avecLeMontant, toBrass, fromBrass } from '../engine/money';
 import {
   metaDuPrix,
@@ -2163,8 +2163,6 @@ function choisirHeros(s: Jeu, porteurId: string | undefined, heroId: string | un
   return heros[pick ? pick(heros) : 0] ?? null;
 }
 
-const idsDuGroupe = (s: Jeu): string[] => s.party.map((h) => h.id);
-
 /** Écrit le drapeau `flag` à `valeur` chez le porteur d'une donnée écrite par le héros `porteurId` (`porteurDuFlow`) :
  *  la compagnie de sa place, sinon la partie (`EtatDeJeu.flags`). Écrivain UNIQUE de l'Effet `setFlag` et des
  *  conséquences d'une prise (`resoudreLaFouille`, `sites.ts`). MyEdO/game#7012, MyEdO/game#7014 */
@@ -3211,22 +3209,6 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
       // pitance par héros, prix RAW, bilan globalisé). `lodging` non renseigné dans l'effet ⇒
       // défaut maison (arbitrage de contexte, cf. `placesOfKind`).
       ouvrirLeRepos(env.get, env.set, { places: placesOfKind(e.lodging ?? 'maison'), lieu: sceneLieu(env.get), quality: e.quality, days: e.days ?? 1 });
-    },
-  },
-  mealParty: {
-    group: 'Temps & repos', label: libelleEffet('mealParty'), icon: 'repos/ragout',
-    make: () => ({ type: 'mealParty' }),
-    refusDOuverture: sansRefus,
-    apply: (_e, env) => {
-      // LDB 18 l.337-343
-      const faim: Applique = [];
-      env.set((s: Jeu) => ecrireActeur(s, idsDuGroupe(s), (h) => {
-        if (h.dead) return h;
-        const nourri = { ...h };
-        faim.push(...feedFromMeal(nourri));
-        return nourri;
-      }));
-      env.get().ecrireAuJournal([entreeDeGeste(null, { verbe: 'prendreUnRepas' }), ...faim]);
     },
   },
   interlude: {

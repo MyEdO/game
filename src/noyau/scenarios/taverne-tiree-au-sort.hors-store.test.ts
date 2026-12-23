@@ -115,6 +115,17 @@ describe('les offres de la taverne', () => {
     const { paye, usage } = consommer('manger-repas-mauvais', 'repas-mauvais', d10, 5);
     expect(paye).toBe(prix('manger-repas-mauvais'));
     expect(usage.map((e) => e.kind)).toEqual(attendu);
+    expect(heros(SOLDAT).hunger?.coveredDay, 'mauvais, il nourrit').toBe(true);
+  });
+
+  it('le plat simple se paie, se mange sans jet et couvre la journée ; un second ne se mange pas pour rien', () => {
+    const { paye, usage } = consommer('manger-plat-simple', 'plat-simple');
+    expect([paye, usage]).toEqual([prix('manger-plat-simple'), []]);
+    expect(heros(SOLDAT).hunger).toEqual({ days: 0, tests: 0, failures: 0, coveredDay: true });
+    prendre('manger-plat-simple');
+    jouer(() => s().fenetreChoisir('butin', 'ligne', garanti(s().pendingLoot, 'manger-plat-simple', 'butin').gear[0].uid, SOLDAT));
+    const [plat] = objets(SOLDAT, 'plat-simple');
+    expect(gestesDeLObjet(s(), SOLDAT, plat.uid)?.utiliser?.refus).toMatchObject({ motif: 'consommableSansObjet', sansObjet: { op: 'nourrir', cause: 'journeeCouverte' } });
   });
 
   it('les dominos s’ouvrent seuls à la table, et la partie contre un habitué se conclut', () => {

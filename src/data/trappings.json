@@ -7577,6 +7577,17 @@
     "source": {
       "book": "livre-de-base",
       "page": 302
+    },
+    "consumable": {
+      "kind": "effet",
+      "effet": {
+        "type": "ops",
+        "ops": [
+          {
+            "op": "nourrir"
+          }
+        ]
+      }
     }
   },
   {
@@ -7604,6 +7615,17 @@
     "source": {
       "book": "livre-de-base",
       "page": 302
+    },
+    "consumable": {
+      "kind": "effet",
+      "effet": {
+        "type": "ops",
+        "ops": [
+          {
+            "op": "nourrir"
+          }
+        ]
+      }
     }
   },
   {
@@ -7777,6 +7799,17 @@
       "book": "archives-de-l-empire-2",
       "page": 35,
       "note": "ADE II 02 l.923"
+    },
+    "consumable": {
+      "kind": "effet",
+      "effet": {
+        "type": "ops",
+        "ops": [
+          {
+            "op": "nourrir"
+          }
+        ]
+      }
     }
   },
   {
@@ -7934,6 +7967,17 @@
       "book": "livre-de-base",
       "page": 37,
       "note": "LDB 05 l.554"
+    },
+    "consumable": {
+      "kind": "effet",
+      "effet": {
+        "type": "ops",
+        "ops": [
+          {
+            "op": "nourrir"
+          }
+        ]
+      }
     }
   },
   {
@@ -33745,6 +33789,19 @@
       "book": "taverns-of-the-old-world",
       "page": 17,
       "note": "TAV 16 l.87-95"
+    },
+    "aliment": true,
+    "consumable": {
+      "kind": "effet",
+      "effet": {
+        "type": "ops",
+        "ops": [
+          {
+            "op": "nourrir",
+            "enCas": true
+          }
+        ]
+      }
     }
   },
   {
@@ -33787,7 +33844,18 @@
       "page": 17,
       "note": "TAV 16 l.97-105"
     },
-    "aliment": true
+    "aliment": true,
+    "consumable": {
+      "kind": "effet",
+      "effet": {
+        "type": "ops",
+        "ops": [
+          {
+            "op": "nourrir"
+          }
+        ]
+      }
+    }
   },
   {
     "id": "plat-simple",
@@ -33829,7 +33897,18 @@
       "page": 17,
       "note": "TAV 16 l.107-113"
     },
-    "aliment": true
+    "aliment": true,
+    "consumable": {
+      "kind": "effet",
+      "effet": {
+        "type": "ops",
+        "ops": [
+          {
+            "op": "nourrir"
+          }
+        ]
+      }
+    }
   },
   {
     "id": "en-cas-fin",
@@ -33871,7 +33950,20 @@
       "page": 17,
       "note": "TAV 16 l.131-135"
     },
-    "maison": "TAV 16 l.133 dit les en-cas et les ragoûts d’un menu fin de bonne qualité, sans prix propre. Valeur d’adaptation (MyEdO/game#7489) : le double du prix ordinaire, comme ses repas."
+    "maison": "TAV 16 l.133 dit les en-cas et les ragoûts d’un menu fin de bonne qualité, sans prix propre. Valeur d’adaptation (MyEdO/game#7489) : le double du prix ordinaire, comme ses repas.",
+    "aliment": true,
+    "consumable": {
+      "kind": "effet",
+      "effet": {
+        "type": "ops",
+        "ops": [
+          {
+            "op": "nourrir",
+            "enCas": true
+          }
+        ]
+      }
+    }
   },
   {
     "id": "ragout-fin",
@@ -33914,7 +34006,18 @@
       "note": "TAV 16 l.131-135"
     },
     "aliment": true,
-    "maison": "TAV 16 l.133 dit les en-cas et les ragoûts d’un menu fin de bonne qualité, sans prix propre. Valeur d’adaptation (MyEdO/game#7489) : le double du prix ordinaire, comme ses repas."
+    "maison": "TAV 16 l.133 dit les en-cas et les ragoûts d’un menu fin de bonne qualité, sans prix propre. Valeur d’adaptation (MyEdO/game#7489) : le double du prix ordinaire, comme ses repas.",
+    "consumable": {
+      "kind": "effet",
+      "effet": {
+        "type": "ops",
+        "ops": [
+          {
+            "op": "nourrir"
+          }
+        ]
+      }
+    }
   },
   {
     "id": "repas-fin",
@@ -33956,7 +34059,18 @@
       "page": 17,
       "note": "TAV 16 l.131-135"
     },
-    "aliment": true
+    "aliment": true,
+    "consumable": {
+      "kind": "effet",
+      "effet": {
+        "type": "ops",
+        "ops": [
+          {
+            "op": "nourrir"
+          }
+        ]
+      }
+    }
   },
   {
     "id": "repas-somptueux",
@@ -33998,7 +34112,18 @@
       "page": 17,
       "note": "TAV 16 l.137-141"
     },
-    "aliment": true
+    "aliment": true,
+    "consumable": {
+      "kind": "effet",
+      "effet": {
+        "type": "ops",
+        "ops": [
+          {
+            "op": "nourrir"
+          }
+        ]
+      }
+    }
   },
   {
     "id": "en-cas-mauvais",
@@ -34053,6 +34178,10 @@
         "type": "ops",
         "ops": [
           {
+            "op": "nourrir",
+            "enCas": true
+          },
+          {
             "op": "rollTable",
             "die": {
               "n": 1,
@@ -34080,7 +34209,8 @@
           }
         ]
       }
-    }
+    },
+    "aliment": true
   },
   {
     "id": "ragout-mauvais",
@@ -34135,6 +34265,9 @@
       "effet": {
         "type": "ops",
         "ops": [
+          {
+            "op": "nourrir"
+          },
           {
             "op": "rollTable",
             "die": {
@@ -34219,6 +34352,9 @@
         "type": "ops",
         "ops": [
           {
+            "op": "nourrir"
+          },
+          {
             "op": "rollTable",
             "die": {
               "n": 1,
@@ -34301,6 +34437,9 @@
       "effet": {
         "type": "ops",
         "ops": [
+          {
+            "op": "nourrir"
+          },
           {
             "op": "rollTable",
             "die": {
