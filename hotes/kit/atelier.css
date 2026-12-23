@@ -26,6 +26,9 @@
   .atelier-du-kit[data-montre="atelier-droite/corps"] :is(.barre-d-outils, .atelier-gauche),
   .atelier-du-kit[data-montre="atelier-gauche/corps"] .atelier-droite,
   .atelier-du-kit:has(.zone-tete:not(:empty)) .barre-d-outils { display: none; }
+  /* le retour et le menu tiennent la première ligne, les gestes la suivante */
+  .atelier-du-kit .zone-gestes > .retour-a-la-gauche { flex: 1 0 calc(100% - 60px); order: -2; }
+  .atelier-du-kit .zone-gestes > .retour-a-la-gauche ~ .menu-de-gestes { order: -1; }
   .atelier-du-kit .place-cadre { margin-inline: 8px; }
   .atelier-du-kit .place-cadre > .cadre.pan > .fond { padding: 12px 10px; }
   .atelier-du-kit .barre-d-outils > .cadre.pan > .fond { flex-wrap: wrap; gap: 4px 10px; }

@@ -51,6 +51,7 @@
   [data-theme-du-kit] .titre.ecran { font: 30px/40px "Fell SC", Georgia, serif; letter-spacing: normal; }
   [data-theme-du-kit] :is(.bois, .parchemin, .recit-lieu) :is(.nom-propre, .gothique:not(.titre.ecran)):not(.fiche-de-pnj *) { font-family: var(--police-unie); font-weight: 700; letter-spacing: normal; text-shadow: none; }
   [data-theme-du-kit] :is(.bois, .parchemin) :is(.rub, .champ > .rubrique, .sous-titre):not(.fiche-de-pnj *) { font: 700 12px/14px var(--police-unie); letter-spacing: .3px; text-transform: uppercase; text-shadow: none; }
+  [data-theme-du-kit] :is(.rub, .rubrique) .glose:not(.fiche-de-pnj *) { font-weight: 400; letter-spacing: normal; text-transform: none; }
   [data-theme-du-kit] .tableau-de-saisie th, [data-theme-du-kit] .tableau-de-saisie:not(.centre) td[data-tete]::before { font-family: var(--police-unie); font-weight: 700; }
   [data-theme-du-kit] :is(.bois, .parchemin) .glose:not(.fiche-de-pnj *) { font-family: var(--police-unie); font-size: 13.5px; line-height: 17px; color: var(--encre-pale); }
   [data-theme-du-kit] :is(.bois, .parchemin) .glose.avertissement { color: var(--accent-ecrit); }
@@ -64,7 +65,10 @@
   [data-theme-du-kit] .etiquette.fer { border-color: var(--ligne); border-radius: 4px; background: var(--page-unie); color: var(--encre-pale); font-family: var(--police-unie); letter-spacing: normal; }
   /* le combat : la barre de l'actif sur sa feuille */
   [data-theme-du-kit] #barre #etat .chiffre { background: var(--feuille); box-shadow: inset 0 0 0 1px var(--ligne-vive); }
-  [data-theme-du-kit] #jet > .fond > #suites { background: linear-gradient(transparent, var(--papier) 8px); }
+  @media (max-width: 899px) { [data-theme-du-kit] #jet > .fond > #suites { background: linear-gradient(transparent, var(--papier) 8px); } }
+  [data-theme-du-kit] #etat .jeton .v em { padding-left: 3px; }
+  [data-theme-du-kit] #jet .libelle-valeur.empilee:has(.options) { padding-inline: 8px; }
+  [data-theme-du-kit] #jet .objets-trouves .nom-propre { font-size: 15px; }
   @media (min-width: 900px) {
     [data-theme-du-kit] :has(> #barre) > #actif-nom :is(.nom-propre, .a) { font-family: var(--police-unie); font-weight: 700; color: var(--encre-vive); text-shadow: none; }
     [data-theme-du-kit] :has(> #barre) > #actif-nom .a { font-weight: 400; color: var(--encre-pale); }
@@ -78,7 +82,8 @@
   [data-theme-du-kit] .plaque:is(.armee, [aria-pressed="true"]) { background: var(--accent); box-shadow: none; }
   [data-theme-du-kit] .plaque:is(.armee, [aria-pressed="true"]) > div,
   [data-theme-du-kit] button.plaque:is(.armee, [aria-pressed="true"]):hover:not(:disabled) > div { background: none; box-shadow: none; color: var(--sur-accent); }
-  [data-theme-du-kit] .plaque.fermee { box-shadow: inset 0 0 0 1px var(--ligne); opacity: .55; }
+  [data-theme-du-kit] .plaque.fermee { box-shadow: inset 0 0 0 1px var(--ligne); }
+  [data-theme-du-kit] .plaque.fermee > div > :not(.bulle-refus) { opacity: .55; }
   [data-theme-du-kit] .plaque.fermee > div { background: none; box-shadow: none; color: var(--encre-pale); }
   [data-theme-du-kit] .plaque:is(.armee, [aria-pressed="true"]).fermee { background: var(--page-unie); }
   [data-theme-du-kit] .plaque:is(.armee, [aria-pressed="true"]).fermee > div { color: var(--encre-pale); }
@@ -181,6 +186,7 @@
   [data-theme-du-kit] .enseigne { box-shadow: 0 0 0 1px var(--ligne-vive), 0 3px 8px rgba(36, 33, 29, .25); }
   [data-theme-du-kit] .enseigne:is(:hover, .ouverte, [aria-pressed="true"]), [data-theme-du-kit] .lieu-de-la-carte:is(:hover, [aria-pressed="true"]) { box-shadow: 0 0 0 2px var(--accent-ecrit); }
   [data-theme-du-kit] :is(#scene-du-commerce .hote.choisie, [data-piece="emplacements"] .feuillet.vise) { box-shadow: inset 0 0 0 1px var(--accent-ecrit), 0 0 0 1px var(--accent-ecrit); }
+  [data-theme-du-kit] [data-piece="emplacements"] .feuillet .titre { font-size: 24px; }
   [data-theme-du-kit] [data-piece="emplacements"] .feuillet.libre .fond { background: none; box-shadow: none; }
   [data-theme-du-kit] [data-piece="tablee"] .siege { box-shadow: 0 0 0 1px var(--ligne); }
   [data-theme-du-kit] [data-piece="tablee"] .siege.vous { box-shadow: 0 0 0 2px var(--accent-ecrit); }
