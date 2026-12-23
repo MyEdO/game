@@ -811,6 +811,8 @@ export interface ToucheDeProjectile {
   /** Modificateur de DR du TALENT de la zone du lancement. Une cible touchée HORS de cette zone
    *  (rebond d'« Attaques en chaîne ») est SA propre zone : elle porte alors son propre Talent. */
   zoneTalentMod: number;
+  /** Le lanceur n'a pas touché la cible (`ContactDuSort`). LDB 46 l.105 */
+  contactManque?: true;
   /** Le REBOND qui suit CETTE touche (#1508) — absent si le Sort n'enchaîne pas. */
   rebond?: RebondDeChaine;
   /** Blessure Critique choisie par le lanceur (LDB 46 l.30) — `crit && choice === 'critique'`, tranché à l'ouverture. */
@@ -1257,6 +1259,10 @@ export function fleeToucheDu(pd: PendingDisengage): boolean {
   return !!r?.hit && (r.woundsLost ?? 0) > 0;
 }
 
+/** L'issue du contact d'un Sort sur une cible : touchée ou non, et le dé du lanceur, dont se tire la Localisation d'un
+ *  Projectile. LDB 46 l.105 ; VDM 02 l.99-101 */
+export interface ContactDuSort { touche: boolean; jet: number }
+
 /** Incantation en attente : flux par modale (sélection → « Lancer » jet figé → Chance → appliquer),
  *  comme l'attaque. Tous les jets méritent leur modale. */
 export interface PendingCast {
@@ -1327,6 +1333,8 @@ export interface PendingCast {
   vents?: WindsRoll;
   /** L'objet porté où le Sort est lu (`effectiveSpellOf`) ; absent : le Sort est lancé de mémoire. */
   support?: SupportDuSort;
+  /** Les contacts déjà tranchés du Sort, par cible (`noyau/contactDuSort.ts`). LDB 46 l.105 ; CRB 070 l.35-37 */
+  contacts?: Readonly<Record<string, ContactDuSort>>;
   /** OPPOSITION de la cible RÉSOLUE (issue figée du flux `castOpposition`) : par cible, indique si
    *  le Sort a été RÉSISTÉ et la MARGE de DR (écart) pour les échelles `perSL`. Lu par `applyCast`
    *  qui saute les ops d'une cible résistante et passe la marge en `ctx.issue`. */
@@ -1775,7 +1783,7 @@ export interface CascadeStepMeta {
     | PendingHeal | PendingSurgery
     | import('./verdictsDInterlude').CibleDeDressage | import('./restFlow').RepriseDuRepos | import('../engine/rest').JourneeVecue | import('./recolte').EtatDeRecolte | import('./recolte').Chasse | Pick<import('./sites').EtatDuSite, 'closes' | 'vague' | 'voieLibre' | 'jour'> | ColonnesDeMutation
     | readonly import('./bourseFlow').ObjetsDuPrix[] | readonly import('./etatsDesLieux').FretDuPrix[]
-    | IssueDeTest | [import('../engine/flowCore').TriggeredEffect] | DispersionDifferee | DesarmementEnSuspens | QueueDuCoup | MunitionPerdue | CoupALocaliser | CritiqueSansTouche | import('./critiqueDeNavire').FileDeCritiques | SouffleDeSort | CoupRetenu | TraumaInflige | readonly DeclarationDeContreSort[] | ChuteVolontaire | PorteurDuFlow | import('../data/schemas/grammaire/lieu').RefDeLieu | import('./chasse').ActeDeTraque | import('./embuscade').ActeDEmbuscade | import('../engine/contacts').RefDeContact | Readonly<Record<string, number>> | undefined;
+    | IssueDeTest | [import('../engine/flowCore').TriggeredEffect] | DispersionDifferee | PendingCast | DesarmementEnSuspens | QueueDuCoup | MunitionPerdue | CoupALocaliser | CritiqueSansTouche | import('./critiqueDeNavire').FileDeCritiques | SouffleDeSort | CoupRetenu | TraumaInflige | readonly DeclarationDeContreSort[] | ChuteVolontaire | PorteurDuFlow | import('../data/schemas/grammaire/lieu').RefDeLieu | import('./chasse').ActeDeTraque | import('./embuscade').ActeDEmbuscade | import('../engine/contacts').RefDeContact | Readonly<Record<string, number>> | undefined;
   /** Ce que la règle qui impose la Blessure critique ajoute au jet de son tableau. AA 12 l.57 */
   severite?: number;
   /** La mise de chaque payeur du Commerce d'opportunité, sous de cuivre. MDG 15 l.276 */
@@ -1822,6 +1830,11 @@ export interface CascadeStepMeta {
   souffleDeSort?: SouffleDeSort;
   /** Le coup que le Test de l'étape retient, et la main gatée qu'il teste. LDB 41 l.142 ; AA 07 l.117 */
   coupRetenu?: CoupRetenu;
+  /** L'incantation que retient le Test de contact, et la cible à toucher. LDB 46 l.105 */
+  lancerRetenu?: PendingCast;
+  contactDe?: string;
+  /** L'arme (`Weapon.uid`) qui prolonge ce contact ; absente : la main. VDM 02 l.103 */
+  armeDuContact?: string;
   mainGatee?: Main;
   /** La séquelle dont l'étape tire la convalescence. LDB 18 l.202 */
   traumaInflige?: TraumaInflige;

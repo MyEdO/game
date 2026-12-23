@@ -12,7 +12,7 @@ import { testScene } from '../scenes/test-fixture';
 import { ouvrirLeBanc, SANS_DEROUTE, type Banc } from './banc.testkit';
 import { draineCascade } from './cascade.testkit';
 import { heroFaceAUnEnnemi, reluDans } from './combatDeTest.testkit';
-import { buildAiInput } from './combatFlow';
+import { buildAiInput, consommableVoulu } from './combatFlow';
 import { chooseEnemyAction } from './monde/ai';
 import { jouerLeTourDeLIA } from './ouvertureDuTour.testkit';
 
@@ -30,6 +30,8 @@ const BAGUETTE = 'baguette-de-test';
 const FOUDRE = 'foudre-de-test';
 const ETINCELLE = 'etincelle-de-test';
 const NUEE = 'nuee-de-test';
+const DROGUE = 'drogue-de-test';
+const PARCHEMIN_NOIR = 'parchemin-noir-de-test';
 const ops = (...liste: object[]) => ({ kind: 'effet', effet: { type: 'ops', on: 'target', ops: liste } });
 const brule = (amount: number) => ops({ op: 'wounds', amount, ignoreTB: true, ignoreAP: true });
 const CAT = catalogueAvec({
@@ -42,6 +44,11 @@ const CAT = catalogueAvec({
   'trappings.json': [
     objet(POTION, { dose: 'rencontre', consumable: ops({ op: 'heal', amount: 4 }) }),
     objet(POISON, { consumable: ops({ op: 'heal', amount: 1 }, { op: 'wounds', amount: 5, ignoreTB: true, ignoreAP: true }) }),
+    objet(DROGUE, { consumable: ops({ op: 'heal', amount: 4 }, { op: 'delayed', afterHours: 3, ops: [{ op: 'wounds', amount: 9, ignoreTB: true, ignoreAP: true }] }) }),
+    objet(PARCHEMIN_NOIR, {
+      specsSource: 'sorts',
+      lecture: { talent: { id: LIT }, langue: 'magick', difficulte: 'intermediaire', difficulteDesAutresLangues: 'difficile', effets: ops({ op: 'corruptionExposure', level: 'moderee' }) },
+    }),
     objet(PARCHEMIN, { specsSource: 'sorts', lecture: { talent: { id: LIT }, langue: 'magick', difficulte: 'intermediaire', difficulteDesAutresLangues: 'difficile' } }),
     objet(ANNEAU, { subType: { id: 'vetements-et-accessoires' }, specsSource: 'sorts', lecture: { sansTest: true }, recharge: { heures: 24 } }),
     objet(BAGUETTE, {
@@ -106,6 +113,17 @@ describe('le consommable qui sert', () => {
     const d = buveur(POTION, 0);
     expect([tour(d).usages, !!objetDe(d.E, POTION)]).toEqual([[], true]);
   });
+  it('égratigné, il garde la potion dont il perdrait le plus gros', () => {
+    expect([tour(buveur(POTION, 1)).usages, tour(buveur(POTION, 3)).usages]).toEqual([[], [POTION]]);
+  });
+  it('le contrecoup d’après le combat ne retient que le camp du groupe, qui le vivra', () => {
+    expect(tour(buveur(DROGUE, 5)).usages).toEqual([DROGUE]);
+    const { E } = buveur(DROGUE, 5);
+    E.kind = 'heros';
+    const voulu = consommableVoulu(g, E, buildAiInput(E, g));
+    E.kind = 'ennemi';
+    expect([voulu, consommableVoulu(g, E, buildAiInput(E, g))?.itemUid]).toEqual([undefined, DROGUE]);
+  });
   it('il ne reprend pas la dose que la rencontre lui refuse (LDB 72 l.24)', () => {
     const d = buveur(POTION, 9);
     d.E.items!.push({ ...porter(POTION), uid: 'seconde' });
@@ -142,6 +160,15 @@ describe('le Sort lu sur un objet', () => {
     expect(tour(d), 'il approche au lieu de lire').toEqual({ usages: [], supports: [], bouge: true });
     expect(objetDe(d.E, PARCHEMIN)).toBeDefined();
   });
+  it('à qui reçoit la Corruption, celle que coûte la lecture se compte (l.418)', () => {
+    const lit = (uid: string, sort: string, followsCharacterRules: boolean) => {
+      const d = lecteur({ uid, sort });
+      Object.assign(d.E, { followsCharacterRules });
+      return tour(d).supports;
+    };
+    expect(lit(PARCHEMIN_NOIR, ETINCELLE, true), 'une étincelle ne la vaut pas').toEqual([]);
+    expect([lit(PARCHEMIN_NOIR, ETINCELLE, false), lit(PARCHEMIN, ETINCELLE, true), lit(PARCHEMIN_NOIR, FOUDRE, true)]).toEqual([[PARCHEMIN_NOIR], [PARCHEMIN], [PARCHEMIN_NOIR]]);
+  });
   it('il lance l’anneau une fois, puis plus pendant sa recharge (l.465)', () => {
     const d = lecteur({ lit: false, magick: false, uid: ANNEAU });
     expect(tour(d).supports).toEqual([ANNEAU]);
@@ -171,12 +198,17 @@ describe('la baguette sous les Vents (l.451)', () => {
       e.spells = [FOUDRE];
       e.skills = [{ ...MAGICK, advances: 20 }];
     });
-    banc.setState({ battle: { ...g().battle!, windsOfMagic: { roll: 1, mod, revealed: true } } });
+    banc.setState({ battle: { ...g().battle!, windsOfMagic: { roll: 1, mod, connusDe: ['groupe', 'hostile'] } } });
     return d;
   };
   it('défavorables, il en use, puis lance son Sort', () => {
     const { usages, supports } = tour(lanceur(-30));
     expect([usages, supports]).toEqual([[BAGUETTE], [undefined]]);
+  });
+  it('défavorables sans que son camp les connaisse, il s’abstient', () => {
+    const d = lanceur(-30);
+    banc.setState({ battle: { ...g().battle!, windsOfMagic: { roll: 1, mod: -30, connusDe: ['groupe'] } } });
+    expect(tour(d).usages).toEqual([]);
   });
   it('favorables, il s’abstient et lance son Sort', () => {
     const { usages, supports } = tour(lanceur(10));

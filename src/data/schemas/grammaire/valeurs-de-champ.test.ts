@@ -348,7 +348,7 @@ const NOMMES = [
   'premier|courant|extreme',
   // `modDuLieu` d'une table (#7420) : le trait du lieu qu'ajoute son jet. DSLF 084 l.13-22
   'presenceDuGuet',
-  'psych|perilDesEaux|bandages|course|saut|chute|premierJourEnMer|tempeteEnMer|amateurDArt|amateurDeTheatre|dissipation|poison|contraction|document',
+  'psych|perilDesEaux|bandages|course|saut|chute|premierJourEnMer|tempeteEnMer|amateurDArt|amateurDeTheatre|dissipation|poison|contraction|document|contact',
   // `donneDuTalentSchema` : ce que la ligne « Tests » d'un Talent donne. CRB 021 l.5, l.530, l.680
   'avantage|unites|dispense',
   // `localisationsSchema` (#5414) : la table de Localisation d'une espèce du plan de bestiaire, LDB 76 l.15-29.
@@ -639,7 +639,6 @@ const VOCABULAIRES_SANS_LIBELLES: string[] = [
   'rafle-le-pot|reprend-mise|cible-ou-passe|remise-ou-abandon|quitte-la-manche',
   'remplace|ajoute',
   'reserve|choix',
-  'resist|contact',
   'roll|wounds|extra|mv|points|compteur',
   'ship-criticals|river-criticals',
   'sort|rituel',

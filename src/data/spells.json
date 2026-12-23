@@ -7440,7 +7440,6 @@
     },
     "family": "arcane",
     "opposed": {
-      "kind": "resist",
       "characteristic": "force-mentale"
     }
   },
@@ -8619,6 +8618,7 @@
     "variants": [
       {
         "when": {
+          "coeur": "4e",
           "rule": "magie-vdm-incantation"
         },
         "desc": "Alors que vous tendez les mains, elles semblent desséchées, voire squelettiques, et drainent *Shyish* du corps de votre cible. Ce Sort est considéré comme un *Projectile magique*  avec Dégâts +6 qui ignore le Bonus d'Endurance et les PA. Pour chaque tranche de 2 Points de Blessure infligés, vous pouvez récupérer 1 Point de Blessure jusqu'à atteindre votre maximum.",
@@ -8627,6 +8627,12 @@
           "book": "vents-de-la-magie",
           "page": 122
         }
+      },
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "contactALaMain": true
       }
     ]
   },
@@ -14173,7 +14179,6 @@
     },
     "family": "chaos",
     "opposed": {
-      "kind": "resist",
       "characteristic": "intelligence"
     }
   },
@@ -23994,7 +23999,6 @@
     "family": "arcane",
     "maison": "Cible réticente (récalcitrante) = cible adversaire du lanceur (Condition `relation`) : le lanceur et ses alliés consentent. Valeur maison révisable, design #6035.",
     "opposed": {
-      "kind": "resist",
       "characteristic": "force-mentale",
       "garde": {
         "kind": "relation",
@@ -26589,7 +26593,6 @@
     },
     "family": "arcane",
     "opposed": {
-      "kind": "resist",
       "characteristic": "force-mentale",
       "garde": {
         "kind": "relation",
@@ -27766,7 +27769,6 @@
     },
     "family": "arcane",
     "opposed": {
-      "kind": "resist",
       "characteristic": "force-mentale"
     }
   },
@@ -32123,8 +32125,7 @@
     "subType": "Bête",
     "cn": 14,
     "range": {
-      "kind": "special",
-      "text": "Vous ou Contact"
+      "kind": "touch"
     },
     "target": {
       "kind": "special",
@@ -32188,7 +32189,6 @@
     "family": "arcane",
     "maison": "Cible réticente (récalcitrante) = cible adversaire du lanceur (Condition `relation`) : le lanceur et ses alliés consentent. Valeur maison révisable, design #6035. Type de la bête déterminé par le MJ : la donnée retient le Griffon, éditable au Compendium.",
     "opposed": {
-      "kind": "resist",
       "characteristic": "force-mentale",
       "garde": {
         "kind": "relation",

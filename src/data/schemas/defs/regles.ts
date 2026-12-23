@@ -127,7 +127,7 @@ const testDeRegleSchema = nommerChamps(porteurDeTestFixe(z.strictObject({
  *  (`src/engine/reglesChiffrees.ts`). #1816 */
 export const VARIANT_RESOLVED_FIELDS = ['descRef', 'source', 'rangees', 'tests', 'chargeAvecLaTailleDeLaMonture', 'cibleEngageeExigee', 'rechargeParTestEtendu', 'resultatChoisi', 'peurInfligee',
   'momentDeLaRecuperation', 'soinDesAnimauxParSoinAuxAnimaux', 'maladresseDuSoin', 'plaiesOuvertes', 'augmentationExigee',
-  'penaliteDEchec', 'chuteSansCritique', 'reductionDeChute', 'degatsDeChute', 'plancherDuSoin', 'protegesDuSoin', 'soinAuRepos', 'opinionsExtremes', 'fourrage', 'obstaclesDePoursuite', 'gains'] as const;
+  'penaliteDEchec', 'chuteSansCritique', 'reductionDeChute', 'degatsDeChute', 'plancherDuSoin', 'protegesDuSoin', 'soinAuRepos', 'opinionsExtremes', 'fourrage', 'obstaclesDePoursuite', 'gains', 'contactDeLAllie', 'contactPar'] as const;
 
 const doc = document(
   'regles',
@@ -184,6 +184,10 @@ const doc = document(
     obstaclesDePoursuite: ref('table', undefined, 'tiree').optional(),
     /** LDB 19 l.35, l.48, l.58 ; CRB 043 l.26, l.33, l.40 */
     gains: gainsDeCorruptionSchema.optional(),
+    /** LDB 46 l.105 */
+    contactDeLAllie: z.boolean().optional(),
+    /** CRB 070 l.35 */
+    contactPar: refs('skill', { min: 1 }).optional(),
   },
   {
     rangees: { label: 'Valeurs chiffrées', hint: 'Les rangées que le livre chiffre, lues par le moteur' },
@@ -214,6 +218,8 @@ const doc = document(
     obstaclesDePoursuite: { label: 'Obstacles d’une poursuite', hint: 'La table où chaque personnage tire son Obstacle, après un seul Test opposé des deux camps ; absente : la poursuite court par manches de Distance' },
     opinionsExtremes: { label: 'Opinions extrêmes', hint: 'Ce que devient la ligne de Statut face à un interlocuteur aux opinions extrêmes' },
     fourrage: { label: 'Rendement du fourrage', hint: 'Les personnes que nourrit le Test réussi, par méthode' },
+    contactDeLAllie: { label: 'Contact de l’allié', hint: 'Toucher un allié en combat demande le Test, sans opposition' },
+    contactPar: { label: 'Contact par', hint: 'Les autres Compétences avec lesquelles toucher la cible d’un Sort' },
     gains: { label: 'Points de Corruption gagnés', hint: 'Par influence, à l’échec du Test d’Exposition et selon le DR de sa réussite' },
   },
   {

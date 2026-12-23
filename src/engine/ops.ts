@@ -1464,6 +1464,8 @@ export type RaisonSansObjet =
   | { motif: 'priereInterdite'; sort: string }
   /** La cible qui remporte le Test opposé au Sort `sort`. LDB 12 l.160 */
   | { motif: 'sortResiste'; sort: string }
+  /** La cible que le lanceur du Sort `sort` n'a pas touchée. LDB 46 l.105 ; CRB 070 l.35 */
+  | { motif: 'contactManque'; sort: string }
   /** Le Sort hostile `sort` qu'un objet porté fait échouer sur ce porteur. ADE II 04 l.479 */
   | { motif: 'sortDejoue'; sort: string }
   /** Le Sort `sort` dont le DR `dr`, réduit par la Résistance à la Magie, n'atteint plus son NI `ni`. LDB 46 l.24 ; LDB 85 l.302 */

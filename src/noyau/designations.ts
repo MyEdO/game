@@ -403,7 +403,7 @@ export const DESIGNATIONS = {
   IdDUsage: {
     mot: 'id d’usage',
     lire: (s) => { const objetDe = objetDuNarratif(s.campaignNarratif, catalogueDu(s)); return sansDoublon(lesObjets(s).flatMap((i) => usagesAuChoix(i, objetDe, catalogueDu(s)))); },
-    nom: (s) => (id) => libelleDeLUsage(id, catalogueDu(s)),
+    nom: (s) => { const cat = catalogueDu(s); return (id) => libelleDeLUsage(id, cat); },
   },
   IdDObjet: { mot: 'id d’objet', lire: (s) => lesObjets(s).map((i) => i.uid), nom: (s) => indexe(lesObjets(s), (i) => i.uid, itemLabel) },
   IdDEntiteDeScene: { mot: 'id d’entité de scène', lire: (s) => ids(s.scene?.entities ?? []), nom: (s) => parLabel(s.scene?.entities ?? []) },

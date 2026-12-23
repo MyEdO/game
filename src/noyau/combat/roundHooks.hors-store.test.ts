@@ -177,7 +177,7 @@ describe('roundHooks — Durée « + » PNJ (LDB 47 l.311, #543) : arbitrage —
   });
 });
 
-describe('Vents Tourbillonnants : le jet de Seconde vue de chaque héros, un seul corps aux deux grains (LDB 46 l.179-190)', () => {
+describe('Vents Tourbillonnants : le jet de Seconde vue de chaque combattant, un seul corps aux deux grains (LDB 46 l.179-190)', () => {
   const voyant = (id: string, initiative: number): Combatant => combatant({
     id, label: id.toUpperCase(), kind: 'heros', characteristics: { initiative },
     talents: [{ talentId: 'seconde-vue', times: 1 }], skills: [{ id: 'perception', characteristic: 'initiative', advances: 0 }],
@@ -196,13 +196,20 @@ describe('Vents Tourbillonnants : le jet de Seconde vue de chaque héros, un seu
     const ouverture = ctx([a, b], catalogueDeRound({ 'vents-tourbillonnants': 'scene' }));
     windsOfMagicAtCombatStart(ouverture.get, ouverture.set);
     const attendus = [jet(a, 10, 90, 8), jet(b, 90, 50, -4)];
-    expect([ouverture.battle.log.map((l) => l.entree), ouverture.battle.windsOfMagic?.revealed]).toEqual([attendus, true]);
+    expect([ouverture.battle.log.map((l) => l.entree), ouverture.battle.windsOfMagic?.connusDe]).toEqual([attendus, ['groupe']]);
 
     des();
     const dits: EntreeDuJournal[] = [];
     const round = ctx([voyant('a', 50), voyant('b', 10)], catalogueDeRound({ 'vents-tourbillonnants': 'round' }), dits);
     runCombatHooks('onRoundEnd', round);
-    expect([dits.filter((e) => e.sorte === 'jet'), round.battle.windsOfMagic?.revealed]).toEqual([attendus, true]);
+    expect([dits.filter((e) => e.sorte === 'jet'), round.battle.windsOfMagic?.connusDe]).toEqual([attendus, ['groupe']]);
+  });
+
+  it('chaque camp ne les connaît que par ses propres voyants', () => {
+    des();
+    const adversaire = ctx([{ ...voyant('a', 50), kind: 'ennemi' }, voyant('b', 10)], catalogueDeRound({ 'vents-tourbillonnants': 'scene' }));
+    windsOfMagicAtCombatStart(adversaire.get, adversaire.set);
+    expect(adversaire.battle.windsOfMagic?.connusDe).toEqual(['hostile']);
   });
 });
 
@@ -309,7 +316,7 @@ it('passe au Test de Seconde Vue le catalogue du crochet des Vents', () => {
     TABLES.crochetsDeCombat.find(({ id }) => id === 'winds-of-magic-round')!.run(cadre);
     expect(espion).toHaveBeenCalledOnce();
     expect(espion.mock.calls[0][6]).toBe(catalogue);
-    expect(cadre.battle.windsOfMagic).toMatchObject({ mod: 47, revealed: true });
+    expect(cadre.battle.windsOfMagic).toMatchObject({ mod: 47, connusDe: ['groupe'] });
   } finally {
     espion.mockRestore();
   }

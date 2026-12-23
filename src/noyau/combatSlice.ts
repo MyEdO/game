@@ -3,6 +3,7 @@
  * combat (`cliquerLeCombattant`, `cliquerLaCaseDuCombat`), attaque, défense et cascade, désengagement, monture, fin de tour, pause de
  * Round, Destin, magie de combat. Le propriétaire de l'état l'étale parmi ses actions.
  */
+import { jouerLeLancer } from './contactDuSort';
 import type { IdDIntimidation } from './designations';
 import { ancreDeLaZdE } from '../engine/spellRange';
 import { elanDe, libelleDElan, regleDElanJoue, testDeCorpsACorpsRate } from '../engine/elan';
@@ -62,7 +63,6 @@ import {
   castSpell,
   refusDuLancer,
   refusDuSupport,
-  applyCast,
   effectiveSpellOf,
   finishPlayerAction,
   checkBattleOver,
@@ -99,7 +99,6 @@ import {
   pousserLeContreSort,
   openCastOppositionStep,
   capaciteDeCibles,
-  castExtraTargets,
   surincantationRejugee,
   applySurprise,
   sortirDeLOrdre,
@@ -210,7 +209,7 @@ import {
   incantationArcane,
   knowsCastingSkill,
 } from '../engine/magic';
-import { type OvercastAxis, overcastSourceOf, overcastDurationParts } from '../engine/overcast';
+import { type OvercastAxis } from '../engine/overcast';
 import { ligneSansJet, ISSUE_AVANT_LE_JET } from '../engine/tests';
 import { dispellableSpellsOn } from '../engine/dispel';
 import { type Applique, type FaitApplique, entreeDeFait } from '../engine/faits';
@@ -3211,33 +3210,13 @@ export function cloturesDuCombat(get: Get, set: Set) {
         else get().jetRegler('incantation', 'carte', 'zone');
         return;
       }
-      const caster = garanti(actorIn(get(), pc.casterId), pc.casterId, 'lanceur');
-      const target = garanti(actorIn(get(), pc.targetId), pc.targetId, 'cible du sort');
-      const spell = garanti(effectiveSpellOf(pc, caster, get().catalogue), pc.spellId, 'sort'); // NI ×2 si lecture au grimoire (LDB 47 l.21)
-      // Surincantation : cibles supplémentaires + multiplicateur de durée (LDB 47 l.28-31).
-      // ZdE : TOUTES les cibles de la zone sont visées (pas de budget de Surincantation).
-      const extras = castExtraTargets(get, pc);
       // OPPOSITION (`spec.opposed`) : un Sort réussi dont la/les cible(s) opposent leur Test (FM/Int) voit
       // son application DIFFÉRÉE — on ouvre d'abord le multijet d'opposition DANS la modale (GARDE pendingCast).
       // `jetValider('opposition')` repose `opposedOutcome` puis revalide l'incantation (ce bloc est alors sauté).
       if (openCastOppositionStep(get, set)) return;
-      // L'hôte `incantation` se clôt par la sortie d'hôte (#4248, #4429) : `applyCast` est sa suite, ce qu'il pousse
-      // (Critique, Imparfaite, Colère) suit l'hôte dans sa séquence.
-      const ocDur = overcastDurationParts(overcastSourceOf(spell), pc.overcast?.duration ?? 0, get().catalogue);
-      sortirDeLHote(get, set, { pendingCast: null }, () => {
-        applyCast(get, set, caster, [target, ...extras], spell, lance, pc.missile, pc.critChoice, {
-          durationMult: ocDur.mult,
-          durationBonusRounds: ocDur.bonusRounds,
-          overcastDurationSteps: pc.overcast?.duration ?? 0,
-          drDOption: pc.overcast?.option ?? 0,
-          overcastDamageSteps: pc.overcast?.damage ?? 0,
-          overcastZoneSteps: pc.overcast?.zone ?? 0,
-          optionsDeSurincantation: pc.optionsDeSurincantation,
-          chosenTableRolls: pc.chosenTableRolls,
-          conjureForm: pc.conjureForm,
-          opposedOutcome: pc.opposedOutcome,
-        });
-      });
+      // L'hôte `incantation` se clôt par la sortie d'hôte (#4248, #4429) : ses contacts puis `applyCast` (`jouerLeLancer`)
+      // sont sa suite, ce qu'ils poussent (contact, Critique, Imparfaite, Colère) suit l'hôte dans sa séquence.
+      sortirDeLHote(get, set, { pendingCast: null }, () => jouerLeLancer(get, set, pc));
     },
     opposition: () => {
       const pco = get().pendingCastOpposition;

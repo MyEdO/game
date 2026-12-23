@@ -4702,6 +4702,87 @@
     "motifExclusionDeCorruption": "Arbitrage #4096 du 2026-11-19 : exclure ces quatre profils du gain de Corruption personnelle et du jet de seuil."
   },
   {
+    "id": "sort-de-contact",
+    "type": "regles",
+    "label": "Sorts de Contact en combat",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "46",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "sort-de-contact-en-combat",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "bb3b0cef51136726"
+        }
+      ]
+    },
+    "source": {
+      "book": "livre-de-base",
+      "page": 236,
+      "note": "LDB 46 l.105"
+    },
+    "alsoIn": [
+      {
+        "book": "vents-de-la-magie",
+        "page": 21,
+        "note": "VDM 02 l.99-103"
+      }
+    ],
+    "maison": "Le livre demande un Test opposé pour toucher en combat, sans dire ce que devient l’allié consentant : le lanceur le touche au même Test, sans opposition, pour un Sort seulement ; une Bénédiction ou un Miracle le touche sans Test. Une cible Inconsciente ou inanimée est touchée d’office. Un contact manqué laisse le Sort lancé, son coût payé, sans effet sur la cible. Un double au Test de contact n’est pas un Coup critique (VDM 02 l.103 : ce n’est pas une attaque), mais un double raté reste une Maladresse (LDB 14 l.19).",
+    "tests": [
+      {
+        "id": "toucher",
+        "label": "Toucher la cible",
+        "source": {
+          "book": "livre-de-base",
+          "page": 236,
+          "note": "LDB 46 l.105"
+        },
+        "test": {
+          "skill": {
+            "id": "corps-a-corps",
+            "spec": "bagarre"
+          },
+          "difficulty": "intermediaire"
+        }
+      }
+    ],
+    "contactDeLAllie": true,
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "070",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "touch-spells-in-combat",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 1,
+              "sum": "08d66ef3f523b384"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 235,
+          "note": "CRB 070 l.35-37"
+        },
+        "contactDeLAllie": false,
+        "contactPar": [
+          "escamotage"
+        ]
+      }
+    ]
+  },
+  {
     "id": "dissipation",
     "type": "regles",
     "label": "Dissipation",

@@ -2021,6 +2021,23 @@
     }
   },
   {
+    "id": "sort-de-contact-test",
+    "type": "stakes",
+    "label": "Toucher la cible d’un Sort",
+    "cascade": "flux",
+    "template": "Test pour toucher la cible du Sort : touchée, elle le subit ; manquée, le Sort est dépensé sans l’atteindre.",
+    "form": "descripteur",
+    "rule": {
+      "id": "sort-de-contact",
+      "type": "regle"
+    },
+    "source": {
+      "book": "livre-de-base",
+      "page": 236,
+      "note": "LDB 46 l.105"
+    }
+  },
+  {
     "id": "au-contact-choix",
     "type": "stakes",
     "label": "Au contact — le choix du vainqueur",

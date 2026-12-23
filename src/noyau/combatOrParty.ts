@@ -74,7 +74,7 @@ type Vents = BattleState['windsOfMagic'];
 /** Les Vents où `pc` se lance : ceux du combat, sinon ceux que ce lancement a tirés, lus de tous.
  *  LDB 46 l.179-190 ; ADE II 04 l.181 */
 export function ventsDuLancement(s: Pick<Jeu, 'battle'>, pc: Pick<PendingCast, 'vents'> | null): Vents {
-  return s.battle?.windsOfMagic ?? (pc?.vents && { ...pc.vents, revealed: true });
+  return s.battle?.windsOfMagic ?? (pc?.vents && { ...pc.vents, connusDe: ['groupe', 'neutre', 'hostile'] });
 }
 
 /** `lanceur` est-il à portée d'un porteur dont l'objet attire les Vents (op `ventsSurLesSorts`), lui-même compris ; hors
@@ -97,11 +97,11 @@ function ventsSubis(vents: Vents, lanceur: Combatant, sort: SpellLike) {
   return !vents || castInfoIsPrayer(sort) || (vents.mod < 0 && ignoreLesVentsDefavorables(lanceur)) ? undefined : vents;
 }
 
-/** La ligne de `vents` qu'annonce un jet d'Incantation ou de Focalisation : avant le dé, seulement révélés
+/** La ligne de `vents` qu'annonce un jet d'Incantation ou de Focalisation : avant le dé, seulement connus de son camp
  *  (Seconde vue) ; une fois le dé tombé, toujours. `null` sans Vents actifs. LDB 46 l.179-190 */
 export function ventsAnnonces(vents: Vents, lanceur: Combatant, sort: SpellLike, jete: boolean): ModLine | null {
   const subis = ventsSubis(vents, lanceur, sort);
-  return subis && (jete || subis.revealed) ? windsModLine(subis) : null;
+  return subis && (jete || subis.connusDe.includes(campOf(lanceur))) ? windsModLine(subis) : null;
 }
 
 /**

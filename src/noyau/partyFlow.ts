@@ -903,7 +903,7 @@ export function libererLOccupant(get: Get, set: Set, uid: string): void {
     it.qualities = it.qualities.filter((q) => q.id !== occupant.qualite);
     delete it.emprise;
   });
-  get().ecrireAuJournal(entreeDeGeste({ id: hero.id, nom: nomDe(hero) }, { verbe: 'libererLOccupant', objet: objetTenu(objet) }));
+  get().ecrireAuJournal(entreeDeGeste({ id: hero.id, nom: nomDe(hero) }, { verbe: 'liberer', objet: objetTenu(objet) }));
   jouerFlowEntier(runFlow(get, set, { kind: 'effet', effet: { type: 'ops', on: 'heros', ops: [{ op: 'tirageCommun', table: occupant.table, cible: 'heros' }] } }, refLabel('qualities', { id: occupant.qualite }, undefined, cat), { heroId }));
 }
 
