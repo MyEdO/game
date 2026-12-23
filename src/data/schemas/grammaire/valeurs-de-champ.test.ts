@@ -85,6 +85,8 @@ const jumeauxMuets = (vocabulaires: Map<string, CompteDeNoeuds>): string[] =>
 
 /** Les vocabulaires NOMMÉS, par leurs options — un par `enumNomme` atteint depuis le registre. */
 const NOMMES = [
+  // `champsDAura.affects` : qui l'aura touche. LDB 85 l.262 ; ADE3 71 l.15
+  'ennemis|allies|tous|maitre|chacun',
   // `reussiteDeMenaceSchema` : quand se prend la réussite d'office d'une menace. LDB 10 l.1016-1020 ; CRB 021 l.514
   'avantLeJet|toutMoment',
   // Portée des cotisations et de la répartition d’un marchand. MyEdO/game#5251
@@ -109,6 +111,8 @@ const NOMMES = [
   'achat|vente',
   // `incidentDeBete.cible` (#5277) : animal du héros ou monture qu'il sait monter.
   'monture|animal',
+  // `incidentDeBete.deces` (#7465) : la cause dont la bête meurt sur un Échec, LDB 22 l.103.
+  'maladie',
   // `jauges.json › porteur` : qui tient la jauge.
   'navire|personnage',
   // `incidentDeBete.issue` (#6281) : ce que devient la bête sur un Échec, LDB 22 l.24, l.103.
@@ -223,13 +227,11 @@ const NOMMES = [
   'favorable|hostile',
   'repas|priere|tapi|debout|hurlement',
   'fixe|variable|tout',
-  // `apFromSchema`, `ressourceDeDestinSchema`, `arrondiSchema` (#3606 M2a) : les vocabulaires des ops `wounds`,
-  // `gainResource` et `lifeSteal`.
+  // `apFromSchema`, `arrondiSchema` (#3606 M2a) : les vocabulaires des ops `wounds` et `lifeSteal`.
   'corps|least|membreAttaquant|jambe',
   // `armeAdverseSchema` (#6026) : ce qui touche le porteur, lu par la Condition `armeAdverse`.
   'corps|metal|leather|chaos|peau',
-  'fortune|fate|determination|resilience',
-  // `reserveVarieeSchema` (#6166) : la réserve que débite une dépense de `characteristics.options`.
+  // `reserveVarieeSchema` (#6166) : la réserve que débite une dépense de `characteristics.options`, ou que varie l'op `gainResource`.
   'fortune|fate|determination|resilience|perteDeResilience',
   // `momentDuDestinSchema` (#6166) : le moment où une dépense de Destin s'offre (`characteristics.options[].moments`).
   'hit|immediate|slow|avantLesDegats',
@@ -434,8 +436,8 @@ const NOMMES = [
   'target|caster',
   'weaponGroupsMelee|weaponGroupsRanged|winds|cultBlessings|cultMiracles|cultChaos|seaShanties|careers|ciblesPsy|diseases|sizes|mutations|breathTypes|damageTypes|weaponsMelee|weaponsRanged|exposureLevels|difficulties|astres|arcaneDomains|sorts|potions|remedes|poisons|metiers|lieuxDeLaCarte|groupesDAppartenance|creatures',
   'woundsCurrent|woundsMax|size|cranDeTaille|advantage|blessuresRecues|armureDuCorps|meilleureArme|armesAPoudre|joursSansManger|age',
-  'onHit|onCrit|onWoundLoss|onSlain|onDeath|onRoundStart|onStartled|onKill|onCorpseFound|onCharged|onHitTaken|onAttacked|onGainCondition|onCombatStart|onDegaine|onCombatEnd|onRoundEnd|onTurnStart|onTurnEnd|onHorloge|onWake|onReveilDuDormeur|onAttackResolved|onCastResolved|onMiscast|onDistraction|onBattement|onProtectionPretee|onDesarmement|onSaisieEnLAir|onToucheMalgreLaDefense|onOwnTestFailed|onOwnTestPassed|onObjetUtilise|onGainDeCorruption',
-  'soi|victime|engages|empoigne|temoins|invocation',
+  'onHit|onCrit|onWoundLoss|onSlain|onDeath|onMortDuMaitre|onRoundStart|onStartled|onKill|onCorpseFound|onCharged|onHitTaken|onAttacked|onGainCondition|onCombatStart|onDegaine|onCombatEnd|onRoundEnd|onTurnStart|onTurnEnd|onHorloge|onWake|onReveilDuDormeur|onAttackResolved|onCastResolved|onMiscast|onDistraction|onBattement|onProtectionPretee|onDesarmement|onSaisieEnLAir|onToucheMalgreLaDefense|onOwnTestFailed|onOwnTestPassed|onObjetUtilise|onGainDeCorruption',
+  'soi|victime|engages|empoigne|maitre|temoins|invocation',
   // `surchargeDeGabaritSchema` (#2972) : les facteurs de carrure qu'une race surcharge (`raceAppearance › gabaritOverride`).
   'sl|st|legs|arms|head',
   // Payloads d'`OP_DEFS` : `armourBypassCategorieSchema`, `loseTurnWhatSchema`, `zoneShapeSchema`
@@ -550,13 +552,17 @@ const NOMMES = [
   // `modeles-de-batiment.json` : le palier de moyens et l'architecture régionale d'un modèle de bâtiment.
   'pauvre|colombageModeste|colombageMarchand|pierreBourgeoise|pierreNoble',
   'naine|nordique',
-  // `champsDesValeursDeMaison` : le genre, la couverture, la girouette, le remplissage et le motif d'ossature, les lucarnes et le degré d'usure d'une maison marchande.
+  // `champsDesValeursDeMaison` : le genre, la couverture, la girouette, le remplissage et le motif d'ossature, les lucarnes, le modèle
+  // des fenêtres et des auvents, l'ornement du faîtage et le degré d'usure d'une maison marchande.
   'roc|bastion|taudis|quais|artisan|dawi|villas|place|marchand',
   'planchesARecouvrement|tuiles',
   'cometeDoree|cometeBrunie',
   'mortar|fieldstone|clay|worn',
   'croixDeSaintAndre',
   'hautesPointues',
+  'abritee|breteche',
+  'bardeaux',
+  'piques',
   'legere|forte',
   // `batimentSchema` (#7260) : la matière d'une cloison, et le battant d'une porte au départ.
   'mortar|worn|stone',
@@ -566,10 +572,12 @@ const NOMMES = [
   // `batisseurSchema` : la nature d'une clôture.
   'mur|muret|pilierDeCloture',
   // `variantesDAjout` : la matière d'une boîte et l'escalier de son accès, l'expression d'un mascaron, le montage d'une
-  // enseigne suspendue, la découpe et l'orle d'une bannière murale, les parties d'un chantier.
+  // enseigne suspendue, le modèle d'une lanterne et du cadre d'une enseigne peinte, la découpe et l'orle d'une bannière murale, les parties d'un chantier.
   'stone',
   'comedie|tragedie',
   'potence|applique',
+  'ronde|cage',
+  'moulure|fronton',
   'pointe|queueDAronde|effrangee',
   'complet|bas',
   'etude|accesGauche|accesDroit|etageNeuf|echafaudage',
@@ -621,7 +629,6 @@ const VOCABULAIRES_SANS_LIBELLES: string[] = [
   'douleur|mobilite|structurel|sensoriel|maladie|faim|magique|etat|ivresse|intrinseque',
   'dr|dr-ecrete|toute-la-reserve|points-de-la-ligne|points-de-la-ligne-suivante|chiffres-du-de|gain-au-choix|aucun-gain|termine-le-passage',
   'encounter|threatened',
-  'ennemis|allies|tous',
   'equipage|avirons|greement|coque|equipements|cargaison|gouvernail|superstructure',
   'exact|correct|derive-mineure|derive|derive-majeure',
   'etendu|terreur|simple',

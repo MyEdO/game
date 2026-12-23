@@ -295,7 +295,6 @@ import {
   resolveCasting,
   issueDuJetDIncantation,
   resolveMagicMissile,
-  resolveFocus,
   castTestTalentDR,
   counterspellOutcomeFrom,
   isDispellableSpell,
@@ -303,6 +302,7 @@ import {
   type SortNomme,
   incantationArcane,
 } from './magic';
+import { resolveFocus } from './focalisation.testkit';
 import { miscastTableId, miscastTableRows } from './miscast';
 import { tirerAuDe } from './miscast.testkit';
 import { deFixe, desDuTest } from './dice.testkit';

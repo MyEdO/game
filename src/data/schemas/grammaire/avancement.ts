@@ -13,7 +13,7 @@
  *  - `tirageSurTable(ref(…))` — `{ pick, table }`, pour les Talents d'espèce.
  */
 import { z } from 'zod';
-import { nommerChamps } from './meta';
+import { nommerChamps, nommerNoeud } from './meta';
 import { structureDuDomaine } from './interne/domaine';
 import { chaosAlignSchema, mutationKindSchema } from './valeurs';
 import { idDe, memeSpecialisation, pick, ref, refOuSpec, tirageSurTable, unionDeFormes, type RefASpecialisation, type TypeEntite } from './ref';
@@ -22,9 +22,11 @@ import { idDe, memeSpecialisation, pick, ref, refOuSpec, tirageSurTable, unionDe
 const tirage = tirageSurTable(ref(idDe('talentsAleatoires', undefined, { nue: true })));
 export type TirageDeTalents = z.output<typeof tirage>;
 
-/** Emplacement d'avancement de `type`. */
+/** Emplacement d'avancement de `type`. `connueDuMaitre` : son choix libre se borne aux spécialisations que connaît le
+ *  maître du porteur. ADE3 72 l.35 */
 export function avancement<T extends TypeEntite>(type: T, options: readonly z.ZodType<TirageDeTalents>[] = []) {
-  const reference = refOuSpec<T>(type, undefined, 'specOuChoixFacultatifs');
+  const reference: z.ZodType<Pick<RefASpecialisation & { connueDuMaitre?: true }, keyof RefASpecialisation | 'connueDuMaitre'>> = refOuSpec(type, { connueDuMaitre: nommerNoeud(z.literal(true).optional(), { nom: 'connue du maître' }) }, 'specOuChoixFacultatifs')
+    .refine((r) => !r.connueDuMaitre || r.choix === true, { path: ['connueDuMaitre'], error: '`connueDuMaitre` exige `choix: true` : il borne un choix libre aux spécialisations que connaît le maître.' });
   return unionDeFormes([reference, pick(type, options), ...options]);
 }
 

@@ -497,6 +497,9 @@ export interface ConditionInstance {
     armeQuiEntrave?: string;
     /** L'objet qui a posé ce pion, que son antidote retire (`leverLEffetDurable`) ; sans suite propre. CRB 040 l.5-7 */
     source?: EffectSource;
+    /** Ce pion inflige ses Dégâts au porteur que l'État ne blesse pas (`etatSansDegats`) : sa source est magique, hors du
+     *  Domaine admis. VDM 13 l.510 */
+    blesse?: true;
   })[];
   /** id de l'État (slug d'etats.json) — ≠ libellé (résolu à l'affichage via `conditionLabel`). */
   id: ConditionId;
@@ -1303,6 +1306,8 @@ export interface ItemInstance extends ProprietesIntrinsequesDObjet {
   hands?: 1 | 2;
   /** Quantité (paquet de munitions, ex. « (12) » → 12). */
   qty?: number;
+  /** L'uid du familier dont l'objet est une Possession de départ, née avec lui (`naitreEnPersonnage`). VDM 13 l.497-501 */
+  possessionDeDepart?: string;
   /** Dégâts subis par l'arme (LDB 62 l.135), persistés sur le trapping ; propagé au Weapon actif. */
   damageTaken?: number;
   /** PA perdus par une pièce d'ARMURE, par Emplacement endommagé. LDB 63 l.19, l.21 */
@@ -1503,7 +1508,7 @@ export type CauseDuDeces =
   | { genre: 'coup'; assaillantId?: string }
   | { genre: 'agonie' }
   | { genre: 'hemorragie' }
-  | { genre: 'maladie'; maladieId: string }
+  | { genre: 'maladie'; maladieId?: string }
   | { genre: 'effet'; source?: EffectSource }
   | { genre: 'noyade' }
   /** LDB 18 l.346 */
@@ -1811,6 +1816,9 @@ export interface Combatant {
    *  maîtrisée, son porteur est traité comme SANS la Compétence du Groupe (carac brute,
    *  LDB 09 l.44 ; Défauts contextuels du Groupe — cf. `weaponUnmastered`). */
   masteredWeapons?: string[];
+  /** Tentatives ratées d'« Apprentissage particulier », par clé de Talent (`cleDuTalentAApprendre`) : chacune vaut +10 à la
+   *  suivante ; le Talent appris les efface (maison). LDB 23 l.72 */
+  echecsDApprentissage?: Record<string, number>;
   /** Les Ambitions qu'il peut encore ajouter à celle que tient une place : posées par l'op `ambitionDePlus`, dépensées par
    *  `fixerLAmbition`. LDB 22 l.60 */
   ambitionsDePlus?: number;
@@ -1851,12 +1859,6 @@ export interface Combatant {
    *  prise sur une dépouille (ZI 13 l.447-466, l.804) ; `drDuPlan`, les DR du Plan ajoutés à chaque Test
    *  d'Artisanat. CRB 048 l.163-170 */
   craft?: { trappingId: Id<'trapping'>; spec?: string; tier: import('./money').StatusTier; avail: Availability; atouts: string[]; defauts: string[]; drDone: number; drTarget: number; difficulty: Difficulty; composant?: { etat: Conservation; prisDeForce?: true }; etape?: EtapeDInvention; drDuPlan?: number };
-  /** Rituel en cours de Focalisation (Activité « Accomplir un Rituel », `VDM 02 l.777`) — DONNÉE
-   *  PERSISTÉE AU HÉROS (même raison que `craft` ci-dessus). DR cumulé par Round, un Round par
-   *  Activité, jusqu'à `drTarget` (NI réduit de moitié, arrondi sup., l.777). Composants/Conditions/
-   *  Sacrifices/Conséquences (`SpellData['ritual']`, `VDM 02 l.377-393`) restent en PROSE non
-   *  structurée — non consommés/appliqués par ce mécanisme. */
-  ritual?: { spellId: string; drDone: number; drTarget: number };
   /** Mouvement (cases par tour, dérivé de la table de Mouvement). */
   movement: number;
   // Destin / Résilience (LDB 17 l.9)
@@ -2059,9 +2061,10 @@ export interface Combatant {
    *  à ses Dégâts pour l'effet du mode (`modificateursDeTouche`). LDB 62 l.272-274 ; CRB 021 l.63 ; CRB 021 l.592 */
   modeDeTouche?: ModeDeTouche;
   /** Les passifs qu'un AUTRE porteur projette sur ce combattant (`passifsProjetesSuivis`, `noyau/transitionDuJeu.ts`) : ceux
-   *  des AURAS de combat à portée desquelles il se trouve (`aurasDuCombat` ; LDB 85 l.262 ; LRCC 23 l.411), et ceux que les paliers des jauges
+   *  des AURAS à portée desquelles il se trouve (`aurasDuCombat` ; LDB 85 l.262 ; LRCC 23 l.411 ; ADE3 71 l.15), et ceux que les paliers des jauges
    *  du navire donnent au rôle qu'il tient à bord (`passifsDesRolesABord` ; MDG 14 l.187-202). Lu par `combatTestPenaltyParts` (pool des auras,
-   *  LDB 85 l.262), par `drPassifs` (`testMod` en DR) et par `skillDRBonus`/`charDRBonusOf`. Chaque op voyage
+   *  LDB 85 l.262), par `drPassifs` (`testMod` en DR) et par `skillDRBonus`/`charDRBonusOf`, ses Talents octroyés par
+   *  `effectiveTalents`. Dérivés, jamais persistés (`snapshotSave`). Chaque op voyage
    *  emballée en `PassiveMod` : son `src` porte le trait, l'effet ou la jauge émetteurs, ce qui NOMME la chip du jet. */
   passifsProjetes?: import('./ops').PassiveMod[];
   /** Les jauges de personnage (`jauges.json`) qu'une op `jauge` a posées sur lui, par id (`jouerLOpDeJauge`) : leurs paliers

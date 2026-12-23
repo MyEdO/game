@@ -133,7 +133,7 @@ describe('Magie environnementale au catalogue du lanceur', () => {
         phenomena: [{
           id, label: 'Jonction témoin', kind: 'nexus', gatedByRule: { id: 'magie-vdm-environnementale' }, source, desc: '',
           testMods: [{ tests: ['incantation'], dr: 2, source, desc: '' }],
-          niMods: [{ delta: 1, source, desc: '' }],
+          niMods: [{ delta: 1, source }],
           critOnTens: true,
         }],
       },

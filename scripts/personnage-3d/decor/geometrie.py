@@ -11,7 +11,7 @@ dans un cylindre de la recette, prolongée dans ses voisines, étoffe froncée e
 courbée, feuille en lame, cheville et ses cotes, clou, anneau plat de section rectangulaire, chaîne pendue, bougie sur
 sa bobèche, roue à rais et train sans ses roues, que partagent les véhicules à roues (`vehicule/roulant.py`), étoffe
 plissée et dais, rampe d'escalier, pierre taillée, assise et massif harpé, charbons, ardoises,
-planches côte à côte, pièce plate découpée) et le partage inégal d'une longueur ; et la déclaration des éléments d'une
+planches côte à côte, pièce plate découpée, relevé OBJ d'une statue) et le partage inégal d'une longueur ; et la déclaration des éléments d'une
 famille, avec ses nœuds par matériau et la construction d'un décor dont les nœuds se bâtissent ensemble."""
 import math
 
@@ -624,6 +624,25 @@ def decoupee(m, contour, n, faces, arete, mat):
     sens = math.copysign(arete, s1 - s0)
     coque(m, [[p + n * s for p in tranche]
               for tranche, s in ((petit, s0), (contour, s0 + sens), (contour, s1 - sens), (petit, s1))], mat)
+
+
+def releve(m, chemin, sol, recul):
+    """Le relevé OBJ `chemin`, objet par objet, posé à la hauteur `sol` et reculé de `recul` (m) : Y vertical et Z vers le
+    regard, indices absolus, ses `usemtl` aux noms des matériaux de `m`."""
+    sommets, materiaux = [], {mat.name: i for i, mat in enumerate(m.materiaux)}
+    with chemin.open(encoding="utf-8") as fichier:
+        for ligne in fichier:
+            mot, *valeurs = ligne.split()
+            if mot == "v":
+                x, h, z = map(float, valeurs)
+                sommets.append((x, recul - z, sol + h))
+            elif mot == "usemtl":
+                mat = materiaux[valeurs[0]]
+            elif mot == "f":
+                m.f.append([int(i) - 1 for i in valeurs])
+                m.m.append(mat)
+                m.uv.append(None)
+    m.v.extend(sommets)
 
 
 def par_materiau(materiaux, emissif=None):

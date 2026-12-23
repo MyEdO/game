@@ -52,6 +52,7 @@ import type { StakeRef, SpellData } from '../data';
 import type { AuxValeursInitiales, OvercastAxis } from '../engine/overcast';
 import type { CleDOption } from '../engine/optionsDuLancement';
 import type { CastResult, CritChoice, MissileResult, IncantationDuProjectile, SpellLike } from '../engine/magic';
+import type { CastingNumberMod } from '../engine/castingNumber';
 import type { LectureDeSort } from '../engine/lecture';
 import type { HealMode, TestDeSoin } from '../engine/healing';
 import type { TypeAcquis } from '../engine/psychology';
@@ -68,6 +69,7 @@ import type { Prix, SujetDuJet } from '../data/schemas/grammaire/mecanique';
 import type { TestNomme } from '../engine/reglesChiffrees';
 import type { GenreDeCascade, IssueDeTestEtendu, RegleDeSucces } from './tablesPosees';
 import type { MenaceId } from '../engine/menace';
+import type { ChoixDeNaissance, CreationDuFamilier } from '../engine/naissanceDuFamilier';
 import type { CampaignVessel, RegistreDuBord } from './etat';
 import type { WindsRoll } from '../engine/windsOfMagic';
 import type {
@@ -592,6 +594,15 @@ export interface RevealEntry {
   /** D'où naît la Blessure critique révélée (`estUnCoupCritique`) : titre, Seconde main (LDB 10 l.767-773). */
   origine?: OrigineCritique;
 }
+/** Ce qu'un porteur lié (`liesParLaCorruption`) doit à la source `origine` à l'instant `moment` : les Expositions qu'il en a
+ *  subies lui-même et les Tests qu'il a joués, les siens comme ceux de ses liés. ADE3 70 l.47 */
+export interface ExpositionDUnLie {
+  porteurId: string;
+  origine: string;
+  moment: string;
+  subies: number;
+  tests: number;
+}
 /** Exposition à une Influence corruptrice (LDB 19 l.23-75) ou seuil « Corrompu » (LDB 19 l.70). Lancer →
  *  Chance → Appliquer (gainCorruption). */
 export interface PendingCorruption extends Pick<CibleMesuree, 'sources'> {
@@ -640,6 +651,8 @@ export interface DeviationCtx {
   /** Arme RÉELLE de l'attaquant (≠ `weapon`, son libellé d'affichage) — permet au bus d'émettre `onCrit`
    *  d'un Critique OPPOSÉ / dévié avec les Atouts d'arme du porteur (Taillade → Hémorragique, #316). */
   weaponObj?: Weapon;
+  /** Le Sort dont l'Incantation critique inflige la Blessure. LDB 46 l.30 */
+  sourceSpellId?: string;
   /** La garde de la sévérité tirée deux fois (`combatFlow.gardeDuCritique`) : au choix du porteur, ou imposée au plus
    *  bas ; absente, un seul jet. LDB 41 l.170 ; AA 13 l.57 ; CRB 086 l.304 */
   critTwice?: 'auChoix' | 'auPlusBas' | 'inversible';
@@ -1285,6 +1298,9 @@ export interface PendingCast {
   missile: boolean;
   /** Résultat figé du jet d'incantation (null = pas encore lancé). */
   result: (CastResult & Partial<MissileResult>) | null;
+  /** Le Soutien du lanceur, de ceux qui l'assistent (`assiste`), que règle `participants` avant le jet. ADE3 71 l.11 ;
+   *  LDB 12 l.189-198 */
+  soutien?: SupportDetail;
   /** Relance par Chance déjà effectuée (1 max/Test, LDB 12 l.40). */
   rerolled?: boolean;
   /** Incantation forcée par Résilience (LDB 17 l.68) → le joueur peut CHOISIR la valeur du dé. */
@@ -1351,18 +1367,56 @@ export interface PendingCast {
    *  le Sort a été RÉSISTÉ et la MARGE de DR (écart) pour les échelles `perSL`. Lu par `applyCast`
    *  qui saute les ops d'une cible résistante et passe la marge en `ctx.issue`. */
   opposedOutcome?: Record<string, { resisted: boolean; margin: number }>;
+  /** Le Rituel que cette incantation conclut (`rituelFlow.ts`). VDM 02 l.391-393 */
+  rituel?: RituelEnCours;
   /** Le moment du Contre-sort de cette incantation est passé : l'hôte lui a cédé la main à son « Valider »
    *  (`jetValider('incantation')`, `contreSortAttendu`), que les candidats contrent ou passent, et le jet du lanceur est
    *  figé (`RollFlowSpec.jetFige`). LDB 46 l.156 */
   counterspellRouted?: boolean;
 }
 
+/** Un Rituel commencé (`rituelFlow.ts`) : son lanceur, son Sort, sa cible, s'il se lit au grimoire, les modificateurs de son
+ *  NI, l'Activité (`activities.json`) qui l'accomplit entre deux aventures, le Domaine choisi pour ce qu'il crée et le
+ *  `familier` qu'il crée. VDM 02 l.361-393, l.777 ; VDM 12 l.48 */
+export interface RituelEnCours {
+  lanceurId: string;
+  sort: string;
+  cibleId: string;
+  grimoire?: true;
+  niMods: CastingNumberMod[];
+  activite?: string;
+  domaine?: CreationDuRituel['domaine']['id'];
+  familier?: FamilierDuRituel;
+}
+
+/** Ce qu'un Rituel écrit sur l'op qui crée son familier. VDM 02 l.507-533 */
+type CreationDuRituel = NonNullable<Extract<GameOp, { op: 'naitreLeFamilier' }>['creation']>;
+
+/** Les choix du familier que crée un Rituel : sa fiche (`creatures.json`), son `receptacle` (l'uid d'un objet du lanceur,
+ *  `null` pour une idée) et ses Traits. VDM 02 l.497-533 */
+export interface FamilierDuRituel {
+  creature?: CreationDuRituel['creature']['id'];
+  receptacle?: string | null;
+  traits: CreationDuRituel['traits'];
+}
+
+/** La naissance en cours d'une bête en Personnage (`lienDeLaBete.ts`) : la bête, les choix déjà pris, dans l'ordre de ses
+ *  emplacements ; pour un animal, le Trait du lien qu'il apprendra ; pour un familier créé, ce que lui impose sa `creation` et
+ *  les Points `recus` de son maître. ADE3 68 l.33-41 ; VDM 13 l.384-386, l.420 */
+export interface NaissanceEnCours {
+  bete: string;
+  pris: string[];
+  trait?: string;
+  creation?: CreationDuFamilier;
+  recus?: ChoixDeNaissance['recus'];
+}
+
 /** DÉCLARATION d'un candidat au Contre-sort : contrer SEUL, s'UNIR au Test Soutenu, ou PASSER. LDB 46 l.162 */
 export type CounterDeclaration = 'solo' | 'soutenu' | 'passer';
 
-/** Un candidat au Contre-sort d'une incantation et sa déclaration, absente tant qu'il n'a pas déclaré. LDB 46 l.156,
- *  l.162 */
-export interface DeclarationDeContreSort { id: string; choix?: CounterDeclaration }
+/** Un candidat au Contre-sort d'une incantation et sa déclaration, absente tant qu'il n'a pas déclaré ; `soutient` : le
+ *  jeteur que cet aidant assiste (`assiste`), sans pouvoir contrer lui-même. LDB 46 l.156, l.162 ; ADE3 71 l.11 */
+export interface DeclarationDeContreSort { id: string; choix?: CounterDeclaration; soutient?: string }
 
 /** Une chute volontaire en cours de déclaration, posée par `franchirLArete` : la case `to` et la hauteur `metres` du
  *  saut (`planFranchissement`), la hauteur `suspendu` de qui se suspend d'abord, l'allège franchie, qui l'a ouverte, et
@@ -1675,6 +1729,9 @@ export type Cloture =
   | { verbe: 'poursuivreLaPaie'; compagnie: string }
   /** L'opération armée après le Round de sa passe (`medicFlow.poursuivreLOperation`, LDB 12 l.172). */
   | { verbe: 'poursuivreLOperation' }
+  /** Le Rituel `rituel` à l'étape qui suit : un tour de sa boucle, son Test de Focalisation, ou ses
+   *  conséquences (`rituelFlow.poursuivreLeRituel`). VDM 02 l.129-141, l.391 */
+  | { verbe: 'poursuivreLeRituel'; rituel: RituelEnCours; etape: 'tour' | 'focalisation' | 'echec' }
   /** Le dénouement de la poursuite d'une scène : la rencontre `encounter` s'ouvre aux poursuivis rejoints. LDB 15 l.94 */
   | { verbe: 'ouvrirLaRencontre'; encounter: string; verdict: VerdictDePoursuite }
   /** Le dénouement de la poursuite des héros sans rencontre : chacun de ceux qui sont rejoints subit `ops`. Salzenmund 65 l.66 */
@@ -1729,8 +1786,9 @@ export type Cloture =
   /** Reste d'une pile de Flow d'effet déclenché, rejoué par le walker de COMBAT (`runCombatFlow`) sur
    *  sa cible et avec le contexte porté de sa pile. */
   | { verbe: 'reprendreFlowDeCombat'; flow: Flow; cibleId: string; ctx: OpsCtxPorte; label: string }
-  /** CRB 038 l.72+76. Les PB supplémentaires et le solde de la Blessure suivent ses Tests. */
-  | { verbe: 'cloreLeCritique'; cibleId: string; critiqueId: string; auteurId: string | null; label: string; location: HitLocation; pertes: GameOp[]; rechute?: number }
+  /** CRB 038 l.72+76. Les PB supplémentaires et le solde de la Blessure suivent ses Tests ; `magique` : le coup l'est
+   *  (`vientDeMagie`, VDM 13 l.514). */
+  | { verbe: 'cloreLeCritique'; cibleId: string; critiqueId: string; auteurId: string | null; label: string; location: HitLocation; pertes: GameOp[]; rechute?: number; magique?: true }
   /** Après-coup d'un coup appliqué (`combatFlow.jouerLApresCoup`), confié à l'étape que son application a poussée
    *  et qui attend (`combatFlow.applyAttackResult`). */
   | { verbe: 'apresCoup'; queue: QueueDuCoup }
@@ -1844,6 +1902,7 @@ export interface CascadeStepMeta {
     | ManeuverDefenseFreeze
     | ModLine[]
     | MunitionPerdue
+    | NaissanceEnCours
     | number
     | readonly import('./bourseFlow').ObjetsDuPrix[]
     | OpposedFreeze
@@ -1857,6 +1916,7 @@ export interface CascadeStepMeta {
     | import('../engine/contacts').RefDeContact
     | import('../data/schemas/grammaire/lieu').RefDeLieu
     | import('./restFlow').RepriseDuRepos
+    | RituelEnCours
     | SouffleDeSort
     | string
     | string[]
@@ -1883,6 +1943,10 @@ export interface CascadeStepMeta {
   /** La température (`weather.json › temperatures[]`) qui impose le Test d'Exposition de l'étape, dont un échec joue la
    *  suite (`appliquerLEchecDExposition`). EDOC 08 l.90, l.92 ; LDB 18 l.328 */
   temperature?: Id<'temperature'>;
+  /** Le Rituel dont l'étape pose un choix (`rituelFlow.ts`). VDM 02 l.129-141 */
+  rituel?: RituelEnCours;
+  /** La naissance dont l'étape pose un choix (`lienDeLaBete.ts`). ADE3 68 l.33-41 */
+  naissance?: NaissanceEnCours;
   /** Le volet de l'échec d'Exposition que joue le dé de l'étape `expositionDe` (`appliquerLeDeDExposition`), et les
    *  minutes déjà écoulées depuis cet échec. LDB 18 l.330, l.334 */
   volet?: import('../engine/exposure').ExposureKind;
@@ -2055,6 +2119,8 @@ export interface CascadeStepMeta {
   choiceYes?: Flow;
   /** Branche NON d'une étape `choixDeclenche` (décision refusée — défaut = renoncer). */
   choiceNo?: Flow;
+  /** Le choix d'une étape `choixDeFlux` ou `choixDeclenche` est dû (`alternative` de son nœud). VDM 02 l.612 */
+  alternative?: true;
   /** Libellé et issue du Test du Flow de SCÈNE qu'une étape `choixDeFlux` reprend (`combatEffects.ouvrirLeChoixDuFlow`). */
   flowLabel?: string;
   issue?: IssueDeTest;

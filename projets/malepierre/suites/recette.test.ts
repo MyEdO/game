@@ -72,9 +72,9 @@ interface ApresLaBataille {
 
 /** Les cas de l'après-bataille. */
 const APRES_LA_BATAILLE: readonly ApresLaBataille[] = [
-  { graine: 140, chefTombe: true, pxDuSolde: [65, 32, 32, 32, 32], destinDepense: false, sequelle: false },
-  { graine: 5, chefTombe: true, pxDuSolde: [65, 32, 32, 32, 0], destinDepense: true, sequelle: true },
-  { graine: 3, chefTombe: false, pxDuSolde: [50, 25, 25, 25, 25], destinDepense: true, sequelle: true },
+  { graine: 5, chefTombe: true, pxDuSolde: [65, 32, 32, 32, 32], destinDepense: true, sequelle: false },
+  { graine: 56, chefTombe: true, pxDuSolde: [65, 0, 32, 32, 32], destinDepense: true, sequelle: true },
+  { graine: 8, chefTombe: false, pxDuSolde: [50, 25, 25, 25, 25], destinDepense: true, sequelle: true },
 ];
 /** Les effectifs des deux bandes de l'après-bataille. */
 const EFFECTIFS_DE_L_APRES_BATAILLE = [5, 4] as const;
@@ -127,7 +127,7 @@ function batailleGagneeDuCas(attendu: ApresLaBataille) {
 }
 
 /** La graine mesurée de la boucle : deux batailles, des survivants à chacune. */
-const GRAINE_DE_LA_BOUCLE = 1;
+const GRAINE_DE_LA_BOUCLE = 2;
 
 describe('recette du projet malepierre', () => {
   sousLaCadence('auto');
@@ -300,7 +300,7 @@ describe('recette du projet malepierre', () => {
       for (const o of ouvertes) o.partie.fermer();
     }
   }, 60_000);
-  for (const graine of [1, 4, 5]) {
+  for (const graine of [1, 2, 3]) {
     it(`graine ${graine} : la bande du joueur et la bande adverse, quinze contre quinze, se livrent bataille dans les ruines jusqu’à la victoire ou la défaite, les deux camps sur le plateau, et la partie revient de la sauvegarde`, () => {
       expect(validateScene([sceneDuPaquet('ruines')]).filter((w) => w.level === 'error')).toEqual([]);
       const { o, adversaire } = deuxBandes(graine, [15, 15]);
