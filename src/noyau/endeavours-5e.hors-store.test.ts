@@ -15,7 +15,7 @@ import { bourseOf, withBourseMoney } from '../engine/bourse';
 import { toBrass } from '../engine/money';
 import { prixDeLaFiche } from '../engine/qualities/craftEconomy';
 import { actorStatus } from '../engine/social';
-import { entrainementOptions, cleDEntrainement, orderCatalog, type ActivityDef } from '../engine/activities';
+import { entrainementOptions, cleDEntrainement, faitUnOuvrage, orderCatalog, type ActivityDef } from '../engine/activities';
 import { ACTIVITIES, careers, findTrappingById, offertASonEdition } from '../data';
 import { freeRerollOf } from '../engine/activeFlags';
 import type { Combatant } from '../engine/types';
@@ -279,7 +279,7 @@ describe('Invent! : le Plan, puis la Construction par l’Artisanat ou la Commis
   const [[RESULTAT, COMPOSANTS]] = Object.entries(INVENTER.recettes!);
   const PLAN = INVENTER.tests![0].difficulty;
   const CONSTRUCTION = INVENTER.difficulteDeConstruction!;
-  const ARTISANAT = entree5e((a) => a.resolver === 'craftExtended');
+  const ARTISANAT = entree5e(faitUnOuvrage);
   const composants = COMPOSANTS!.reduce((n, c) => n + toBrass(prixDeLaFiche(findTrappingById(c)!)!), 0);
 
   /** Un héros 5e Métier (Ingénieur), 200 CO, qui connaît un expert, l'intermède ouvert sur deux semaines. */

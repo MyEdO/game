@@ -132,7 +132,7 @@ describe('l’ouvrage et le dépôt de l’interlude en vue', () => {
 
   it('la fenêtre de l’interlude ne redit aucun de ses choix : la vue les porte', () => {
     const { banc, id } = forge();
-    banc.actions.fenetreChoisir('interlude', 'activite', activiteDe('craftExtended'), id);
+    banc.actions.fenetreChoisir('interlude', 'activite', 'craft', id);
     const choix = fenetreADessiner(banc.getState())!.gestes.filter((g) => g.cle.startsWith('fenetreChoisir@interlude#'));
     expect(choix.length, 'la fenêtre porte les choix de l’interlude').toBeGreaterThan(0);
     expect(choix.map((g) => [g.cle, g.ouvert, g.arguments.find((a) => a.nom === 'valeur')?.valeurs?.length]), 'chacun fermé, sans valeur : la vue porte les valeurs et leur coût').toEqual(choix.map((g) => [g.cle, false, 0]));

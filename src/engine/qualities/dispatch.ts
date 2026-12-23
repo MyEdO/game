@@ -195,6 +195,22 @@ export function qualiteSuperflue(w: QualityCarrier, q: QualityInstance, cat: Cat
   return capacitesDeLObjet({ ...w, qualities: [...w.qualities, q] }, cat).length > capacitesMax;
 }
 
+/** Les Qualités `base` et celles qu'on y pose, `ajoutees` : la prise d'une Qualité à Indice qui se répète monte l'Indice de
+ *  celle que l'objet a déjà, au même argument ; toute autre, ou posée pour un temps, s'y ajoute. SEULE fusion des Qualités
+ *  d'un objet. LDB 60 l.26, l.30-32 ; ADE II 04 l.216 */
+export function fondreLesQualites(base: readonly QualityInstance[], ajoutees: readonly QualityInstance[], cat: Catalogue): QualityInstance[] {
+  const seFond = (q: QualityInstance): q is Extract<QualityInstance, { majoration?: never }> => {
+    const data = entreeDe('qualities', q.id, cat);
+    return !!data?.indice && data.capabilities?.repetable === true && q.majoration === undefined && q.jusquA === undefined;
+  };
+  return ajoutees.reduce<QualityInstance[]>((qualites, q) => {
+    if (!seFond(q)) return [...qualites, q];
+    const prises = q.value ?? 1;
+    const rang = qualites.findIndex((x) => seFond(x) && refKey(x.id, x.arg) === refKey(q.id, q.arg));
+    return rang < 0 ? [...qualites, { ...q, value: prises }] : qualites.map((x, i) => (i === rang && seFond(x) ? { ...x, value: (x.value ?? 1) + prises } : x));
+  }, [...base]);
+}
+
 /** L'objet possède-t-il la qualité d'`id` STABLE (`QualityId`) ? Compare par id (≠ littéral FR). */
 export function hasQuality(w: QualityCarrier | undefined, id: QualityId, cat: Catalogue = catalogueDuProcessus()): boolean {
   return resolveQualities(w, cat).some((r) => r.id === id);

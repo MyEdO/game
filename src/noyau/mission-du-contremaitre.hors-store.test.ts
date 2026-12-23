@@ -102,4 +102,10 @@ describe('Remaniement du contremaître — la mission (AA 12 l.55-59)', () => {
     expect(etapes.filter((e) => e.table)).toEqual([{ table: 'localisation-humanoide', mod: undefined }, { table: 'criticals-bras', mod: severite }]);
     expect(entrees.map(redigerLEntree).filter((l) => l?.endsWith('..')), 'une phrase ne finit qu’une fois').toEqual([]);
   });
+
+  it('un Atout pris deux fois se paie deux fois et se reçoit deux fois (LDB 60 l.11, l.30-32)', () => {
+    const { heros, etapes } = missionJouee({ ouvrage: 'dague', qualites: ['solide', 'solide'] }, false, 30);
+    expect(heros.items!.filter((i) => i.trappingId === 'dague' && i.qualities.length).map((i) => i.qualities)).toEqual([[{ id: 'solide', value: 2 }]]);
+    expect(etapes.filter((e) => e.table).pop()).toEqual({ table: 'criticals-bras', mod: 3 });
+  });
 });

@@ -27,7 +27,7 @@ import { avecLaPosition } from './compagnies';
 import { avecLEntreprise, entrepriseDe, entrepriseDuHeros, entrepriseSuspendue, refusDeLEntrepriseDeDepart } from './entreprises';
 import { COUTS_DE_L_INTERLUDE, refusDuChoix, reglageDuChoixDeFenetre } from './choixDeFenetre';
 import { outiller, pratiquer, tirerSansEffet, type Composee } from './interlude.testkit';
-import { activiteDuVerbe, inventionsPlanifiees, preJetDActivite, rolesDeLArtefact, testDeGain } from './verdictsDInterlude';
+import { activiteDOuvrage, activiteDuVerbe, inventionsPlanifiees, preJetDActivite, rolesDeLArtefact, testDeGain } from './verdictsDInterlude';
 import { chargerLaSave, exporterLaSauvegarde, lireSave, snapshotSave } from './persistance/save';
 import { poserLEntrepriseDeDepart } from './tenueFlow';
 import { cleDuNoeud } from '../data/schemas/grammaire/lieu';
@@ -122,9 +122,10 @@ const fonder = (banc: Banc, competence: string | null = refKey('metier', 'forger
   batiment: SORTE, creancier: PRETEUR, apports: [[A, apport], ...(banc.getState().party.some((h) => h.id === B) ? [[B, 0] as const] : [])], ...(competence === null ? {} : { competence }),
 });
 const entreprise = (banc: Banc, id = A) => { const ref = entrepriseDuHeros(banc.getState(), id); return ref && entrepriseDe(banc.getState(), ref); };
-const defDe = (banc: Banc, resolver: 'craftExtended' | 'invention', id = A) => activiteDuVerbe(lui(banc, id), resolver, banc.getState().catalogue)!;
+const artisanatDe = (banc: Banc, id = A) => activiteDOuvrage(lui(banc, id), banc.getState().catalogue);
+const inventionDe = (banc: Banc) => activiteDuVerbe(lui(banc), 'invention', banc.getState().catalogue)!;
 /** Le Test et les modificateurs du pré-jet de la séance d'Artisanat du héros `id`. */
-const seance = (banc: Banc, id = A) => { const p = preJetDActivite(banc.getState(), id, defDe(banc, 'craftExtended', id)); return p && [p.test.skill?.spec, p.mods.map((m) => m.value)]; };
+const seance = (banc: Banc, id = A) => { const p = preJetDActivite(banc.getState(), id, artisanatDe(banc, id)); return p && [p.test.skill?.spec, p.mods.map((m) => m.value)]; };
 
 beforeEach(() => setDesFixes(true));
 afterEach(() => setDesFixes(false));
@@ -217,7 +218,7 @@ describe('l’artisan d’un artefact à deux (ADE II 04 l.98)', () => {
 
   it('des deux qui tiennent les deux rôles, l’artisan est celui qui est outillé', () => {
     const banc = monter([mage(A, 60, []), mage(B, 5, [OUTILS])], { taille: BOURG });
-    const roles = rolesDeLArtefact(banc.getState(), lui(banc), lui(banc, B), defDe(banc, 'craftExtended'), EPEE);
+    const roles = rolesDeLArtefact(banc.getState(), lui(banc), lui(banc, B), artisanatDe(banc), EPEE);
     expect('refus' in roles ? roles : [roles.savant.id, roles.artisan.id]).toEqual([A, B]);
   });
 
@@ -311,11 +312,11 @@ describe('l’atelier d’une Entreprise (ADE3 11 l.19)', () => {
 
   it('voué au Métier de l’inventeur, il ajoute 20 au Plan, et la Construction paie ses matériaux', () => {
     const banc = monter([heros(A, [su('metier', 'ingenieur', 20)])]);
-    const plan = () => preJetDActivite(banc.getState(), A, defDe(banc, 'invention'))!.mods.map((m) => m.value);
+    const plan = () => preJetDActivite(banc.getState(), A, inventionDe(banc))!.mods.map((m) => m.value);
     expect(plan()).toEqual([]);
     fonder(banc, refKey('metier', 'ingenieur'));
     expect(plan()).toEqual([20]);
-    pratiquer(banc.getState, A, defDe(banc, 'invention').id, { ouvrage: 'pistolet-a-repetition' });
+    pratiquer(banc.getState, A, inventionDe(banc).id, { ouvrage: 'pistolet-a-repetition' });
     banc.actions.jetLancer('activite');
     banc.actions.jetImposerLeResultat('activite', 5);
     banc.actions.jetValider('activite');

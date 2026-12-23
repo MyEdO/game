@@ -44,7 +44,7 @@ const AJOUTS = {
     difficulty: 'accessible', resolver: 'income', desc: 'Activité de fixture.',
   }, {
     id: ARTISANAT, type: 'activities', label: 'Artisanat de fixture', icon: 'ressource/bourse', contexts: ['interlude'], source: sourceDuCoeur('4e'),
-    tests: [{ skill: { id: 'metier' }, difficulty: 'intermediaire' }], resolver: 'craftExtended', extended: ARTISANAT_DE_TEST.extended, desc: 'Activité de fixture.',
+    tests: [{ skill: { id: 'metier' }, difficulty: 'intermediaire' }], extended: ARTISANAT_DE_TEST.extended, desc: 'Activité de fixture.',
   }],
   'trappings.json': [{
     id: OUVRAGE, type: 'trappings', label: 'Ouvrage de fixture', accord: 'masculin', categorie: 'trapping', subType: null,

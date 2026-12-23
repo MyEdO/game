@@ -119,8 +119,8 @@ const cat = catalogueDeTest({
     { id: 'fourrage', type: 'activities', label: 'Fourrage', icon: 'navigation/activite', contexts: ['voyage'], tests: [{ skill: { id: 'survie' }, difficulty: 'intermediaire' }], failExtenue: true, resolver: 'forage', fourrage: 'recherche', source },
     { id: 'repos', type: 'activities', label: 'Repos', icon: 'navigation/activite', contexts: ['voyage'], stageOutcome: 'countsAsRest', source },
     { id: 'pratique', type: 'activities', label: 'Pratique', icon: 'navigation/activite', contexts: ['voyage'], freeSkill: [{ id: 'perception' }], failExtenue: true, source },
-    { id: 'artisanat', type: 'activities', label: 'Artisanat', icon: 'navigation/activite', contexts: ['interlude'], tests: [{ skill: { id: 'metier' }, difficulty: 'intermediaire' }], resolver: 'craftExtended', extended: ARTISANAT_DE_TEST.extended, source },
-    { id: 'artisanat-de-survie', type: 'activities', label: 'Artisanat de survie', icon: 'navigation/activite', contexts: ['interlude'], tests: [{ skill: { id: 'survie' }, difficulty: 'intermediaire' }], resolver: 'craftExtended', extended: ARTISANAT_DE_TEST.extended, source },
+    { id: 'artisanat', type: 'activities', label: 'Artisanat', icon: 'navigation/activite', contexts: ['interlude'], tests: [{ skill: { id: 'metier' }, difficulty: 'intermediaire' }], extended: ARTISANAT_DE_TEST.extended, source },
+    { id: 'artisanat-de-survie', type: 'activities', label: 'Artisanat de survie', icon: 'navigation/activite', contexts: ['interlude'], tests: [{ skill: { id: 'survie' }, difficulty: 'intermediaire' }], extended: ARTISANAT_DE_TEST.extended, source },
   ],
 });
 
@@ -170,10 +170,10 @@ describe('extended.ouvrage — forme de la donnée', () => {
     return lu.success ? [] : [...new Set(lu.error.issues.map((i) => i.path.slice(1).join('.')))];
   };
   const visant = (...qualites: object[]) => refuses({ extended: { ouvrage: { ...ouvrage, qualites } } });
-  it('l’ouvrage est exigé par le résolveur d’Artisanat, lui est réservé, et veut un Test d’interlude', () => {
+  it('l’ouvrage se fait sans résolveur, et veut un Test d’interlude', () => {
     expect(refuses({})).toEqual([]);
-    expect(refuses({ extended: undefined })).toEqual(['extended']);
-    expect(refuses({ resolver: undefined })).toEqual(['extended']);
+    expect(refuses({ extended: undefined })).toEqual([]);
+    expect(refuses({ resolver: 'invention' })).toEqual(['resolver']);
     expect(refuses({ tests: undefined })).toEqual(['extended']);
     expect(refuses({ contexts: ['mer'] })).toEqual(['extended']);
   });

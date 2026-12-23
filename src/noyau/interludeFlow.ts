@@ -187,6 +187,7 @@ import {
   ouvrageACommander,
   activiteALaPeriode,
   activiteDeLAssocie,
+  activiteDOuvrage,
   creeUnArtefact,
   ouvrageEnCours,
   modsDeLaPeriode,
@@ -202,7 +203,7 @@ import {
 import { resetInterruptedFavorProgress } from './favorFlow';
 import { engagerLaBataille, battlePrepEntries } from './massBattleFlow';
 import {
-  coteDeLOuvrage, craftSpecOf, articleACommander, composantsACommander, composantsDeLOuvrage, creationDArtefact, prisesDesComposants, type ComposantEssentiel, ouvrageDArtisanat, statusIncomeMax, bankWithdrawOutcome, seuilDePerteBancaire, bankPayout,
+  coteDeLOuvrage, craftSpecOf, faitUnOuvrage, articleACommander, composantsACommander, composantsDeLOuvrage, creationDArtefact, prisesDesComposants, type ComposantEssentiel, ouvrageDArtisanat, statusIncomeMax, bankWithdrawOutcome, seuilDePerteBancaire, bankPayout,
   activitiesFor, activityById, activityRolls, learnOptionOf, matchOutcomes, activityAvailableAt,
   RESOLVER_OWNER,
   type ActivityDef, type ActivityResolver, type GenreDeDepot, type OutcomeBand, type ResolverOf,
@@ -231,7 +232,15 @@ import { effectTableDie, findEffectTableById, rangeesNommees } from '../data/sch
 import { conservationSchema } from '../data/schemas/grammaire/valeurs';
 import { idDObjet, qualitesDArtisanat, qualitesDuMultiensemble } from '../data/schemas/catalogue/objets';
 import { findTableEntry } from '../engine/tables';
-import { AVAILABILITIES, ETAPES_D_INVENTION, type Combatant, type Difficulty, type ItemInstance, type OuvrageEnCours, type SkillInstance } from '../engine/types';
+import {
+  AVAILABILITIES,
+  ETAPES_D_INVENTION,
+  type Combatant,
+  type Difficulty,
+  type ItemInstance,
+  type OuvrageEnCours,
+  type SkillInstance,
+} from '../engine/types';
 import { qualitesDeLObjet } from '../engine/qualities/dispatch';
 import type { PendingBase } from './rollFlowFactory';
 import { cleDeProgression, modeleDe } from '../engine/modeleDeProgression';
@@ -1010,7 +1019,7 @@ function planStart(h: Combatant, uid: string, def: ActivityDef, resultat: string
   const avail = AVAILABILITIES[Math.max(...composants.map((c) => AVAILABILITIES.indexOf(garanti(craftSpecOf(garanti(entreeDe('trappings', c, cat), c, 'composant d’invention'), undefined, cat), c, 'composant fabricable').avail)))];
   ecrireLOuvrage(h, uid, {
     activite: def.id, objet: { trappingId: garanti(idDObjet(produit.id, cat), resultat, 'invention') }, qualites: [], fait: 0,
-    cible: coteDeLOuvrage(activiteDeLEdition(h, 'craftExtended', cat), { tier, avail }, [], cat).dr,
+    cible: coteDeLOuvrage(activiteDOuvrage(h, cat), { tier, avail }, [], cat).dr,
     difficulte: garanti(def.difficulteDeConstruction, def.id, 'Difficulté de la Construction'), etape: ETAPES_D_INVENTION.plan,
   });
 }
@@ -1253,7 +1262,7 @@ function ouverteSansCible(def: ActivityDef): never {
  *  `refusDOuvertureDActivite` ouvre : le choix `pratiquer` et le retrait de Mécénat le jugent.
  *  Le Test (voie, valeur, Difficulté, modificateurs) est le PRÉ-JET de l'Activité (`preJetDActivite`),
  *  celui qu'affiche son volet ; le résolveur n'annexe que ses champs propres : Test étendu en cours
- *  (`craftExtended`), Talent et prix lié du tuteur `tuteur` (`learnTalent`), coût (`reputation`), objet
+ *  (`faitUnOuvrage`), Talent et prix lié du tuteur `tuteur` (`learnTalent`), coût (`reputation`), objet
  *  étudié (`identify`). Cibles éventuelles : objet (`itemUid`), sort (`spellId` — achat immédiat), dépôt
  *  (`depotId`), Talent (`talentId`), ouvrage à planifier ou à avancer (`ouvrageUid`). */
 function openCatalogActivity(get: Get, set: Set, heroId: string, def: ActivityDef, opts: CiblesChoisies, tuteur?: PrixResolu, ouvrageUid?: string): void {
@@ -1265,9 +1274,8 @@ function openCatalogActivity(get: Get, set: Set, heroId: string, def: ActivityDe
   // Champs de pending propres au résolveur (Test étendu, Talent, item…) — annexés à la fin.
   const extra: Partial<PendingActivity> = {};
   const enCours = ouvrageUid === undefined ? undefined : ouvrageEnCours(h, ouvrageUid);
-  if (def.resolver === 'craftExtended') {
-    // Artisanat (LDB 23 l.74-102) : Test ÉTENDU de Métier, DR cumulé par Activité — l'ouvrage doit avoir
-    // été engagé (`craftStart` : matériaux payés).
+  if (faitUnOuvrage(def)) {
+    // LDB 23 l.74-102
     if (!enCours) return ouverteSansCible(def);
     extra.drBefore = enCours.fait;
     extra.drTarget = enCours.cible;
@@ -1453,16 +1461,6 @@ function runActivityResolver(get: Get, set: Set, resolver: ActivityResolver, pa:
       const revenus = prendreLesRevenus(get, set, h, st, pct, source?.statut, source?.id);
       return source ? { ...revenus, patch: { ...revenus.patch, sourcesDeRevenus: [...st.sourcesDeRevenus ?? [], source.id] } } : revenus;
     }
-    case 'craftExtended': {
-      // LDB 23 l.78, l.102 ; LDB 12 l.174 ; #897
-      const uid = garanti(pa.ouvrageUid, h.id, 'ouvrage d’Artisanat');
-      const { total, done, echoue } = garanti(progresDActivite(pa, cat), h.id, 'cible d’Artisanat');
-      if (done) {
-        const ne = naitreLOuvrage(get, h, uid, activitySource(pa));
-        return { lines: ne ? [ne.ligne] : [] };
-      }
-      return { lines: [avancerLOuvrage(h, uid, total, echoue, cat)] };
-    }
     case 'learnTalent': {
       // Apprentissage particulier (LDB 23 l.66-72) : « Sur un succès, vous avez appris le Talent. Sinon,
       // vous avez échoué […] et gagnez un modificateur de +10 pour chaque tentative ratée » ; « dépensant
@@ -1595,7 +1593,7 @@ function runActivityResolver(get: Get, set: Set, resolver: ActivityResolver, pa:
       const enCours = garanti(ouvrageEnCours(h, uid), uid, 'Plan d’invention');
       const ouvrage = { id: enCours.objet.trappingId };
       const bonus = Math.max(0, pa.sl);
-      ecrireLOuvrage(h, uid, pa.success ? { ...enCours, activite: activiteDeLEdition(h, 'craftExtended', cat).id, etape: ETAPES_D_INVENTION.pret, drDuPlan: bonus } : undefined);
+      ecrireLOuvrage(h, uid, pa.success ? { ...enCours, activite: activiteDOuvrage(h, cat).id, etape: ETAPES_D_INVENTION.pret, drDuPlan: bonus } : undefined);
       const plan = { genre: 'ouvrage', cible: h.id, camp: campOf(h), ouvrage, etape: ETAPES_D_INVENTION.plan } as const;
       return { lines: [entreeDeFait(h, pa.success ? { ...plan, valeur: 1, bonus } : { ...plan, valeur: -1 })] };
     }
@@ -1781,9 +1779,19 @@ function jouerLesOpsDIssue(get: Get, set: Set, h: Combatant, ops: GameOp[], def:
   return lines;
 }
 
+/** Poursuit l'ouvrage du jet d'Activité `pa` de `h` : à sa cible il naît, sinon il avance ; rend la ligne qui le dit.
+ *  LDB 23 l.78, l.102 ; LDB 12 l.174 ; #897 */
+function poursuivreLOuvrage(get: Get, pa: PendingActivity, h: Combatant): EntreeDuJournal[] {
+  const uid = garanti(pa.ouvrageUid, h.id, 'ouvrage de l’Activité');
+  const { total, done, echoue } = garanti(progresDActivite(pa, get().catalogue), h.id, 'cible de l’ouvrage');
+  if (!done) return [avancerLOuvrage(h, uid, total, echoue, get().catalogue)];
+  const ne = naitreLOuvrage(get, h, uid, activitySource(pa));
+  return ne ? [ne.ligne] : [];
+}
+
 /** Applique le jet d'une Activité à résolveur confirmé (consomme l'Activité) ; une entrée d'offre se joue par son Flow
  *  (`pratiquer`). L'issue vient de la DONNÉE de l'`ActivityDef` — bandes `outcomes` (GameOp + `resolver` de bande) OU
- *  `resolver` DIRECT (Revenus/Artisanat/Apprentissage/Identification, sans table). Les `patch` des résolveurs sont
+ *  `resolver` DIRECT (Revenus/Apprentissage/Identification, sans table), OU l'ouvrage qu'elle fait (`poursuivreLOuvrage`). Les `patch` des résolveurs sont
  *  ACCUMULÉS puis fusionnés dans l'unique écriture finale. */
 function appliquerLActivite(get: Get, set: Set): void {
   const pa = get().pendingActivity;
@@ -1804,7 +1812,8 @@ function appliquerLActivite(get: Get, set: Set): void {
   const fumble = isFumble(roll, pa.success);
   // Sans bandes propres, l'Activité à résolveur lit celles de l'Activité du verbe (`activiteDuVerbe`). Lustria 88 l.49
   const outcomes = def.outcomes?.length || !def.resolver || !ownedByInterlude(def.resolver) ? def.outcomes : activiteDuVerbe(h, def.resolver, get().catalogue)?.outcomes;
-  // Résolveur DIRECT (pas de table d'issues) : Revenus/Artisanat/Apprentissage/Identification —
+  if (faitUnOuvrage(def)) lines.push(...poursuivreLOuvrage(get, pa, h));
+  // Résolveur DIRECT (pas de table d'issues) : Revenus/Apprentissage/Identification —
   // ils agissent/consomment MÊME sur échec (RAW). Les résolveurs de BANDE restent dans la boucle.
   if (def.resolver && !outcomes?.length) {
     const r = runActivityResolver(get, set, def.resolver, pa, h, st);
@@ -2187,11 +2196,11 @@ function pratiquer(get: Get, set: Set, heroId: string, c: CompositionDActivite):
   } else if (def.resolver === 'amende') {
     depenserDesActivites(get, set, heroId, def);
     payerLAmende(get, set, heroId);
-  } else if (def.resolver === 'craftExtended' && !enCours) {
+  } else if (faitUnOuvrage(def) && !enCours) {
     craftStart(get, set, heroId, def, c, { entite: { kind: 'activite', id: def.id } });
-  } else if (def.resolver === 'craftExtended' && enCours && !enCours.etape && creeUnArtefact(heros, def, c, get().catalogue)) {
+  } else if (enCours && !enCours.etape && creeUnArtefact(heros, def, c, get().catalogue)) {
     ouvrirLaSeance(get, set, heros, enCours.uid, def, c);
-  } else if (def.resolver === 'craftExtended' && enCours?.etape === ETAPES_D_INVENTION.pret) {
+  } else if (enCours?.etape === ETAPES_D_INVENTION.pret) {
     construireLInvention(get, set, heroId, enCours.uid, def, { entite: { kind: 'activite', id: def.id } });
     openCatalogActivity(get, set, heroId, def, c.cibles, undefined, enCours.uid);
   } else if (def.resolver === 'invention') {
@@ -2231,7 +2240,8 @@ export function choixDInterlude(get: Get, set: Set) {
       },
       retirerLaQualite: (q, pid) => {
         const c = composee(pid);
-        composer(get, set, pid, { ...c, atouts: c.atouts.filter((x) => x !== q), defauts: c.defauts.filter((x) => x !== q) });
+        const sansUnePrise = (prises: typeof c.atouts) => prises.filter((_, i) => i !== prises.indexOf(q));
+        composer(get, set, pid, { ...c, atouts: sansUnePrise(c.atouts), defauts: sansUnePrise(c.defauts) });
       },
       objet: poser('objet'),
       sort: poser('sort'),

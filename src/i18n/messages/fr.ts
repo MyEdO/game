@@ -476,6 +476,7 @@ export const fr = {
   'valeur.source.carriere': 'Ma carrière',
   'valeur.ingredient.aucun': 'Aucun ingrédient',
   'valeur.ingredient': '{piece} ×{unites}, Difficulté : {difficulte}',
+  'valeur.prises': '{qualite} ×{prises}',
   'valeur.achat': 'L’achat',
   'valeur.vente': 'La vente',
   'valeur.porteur': '{nom} · {libre}/{capacite} Enc libres',

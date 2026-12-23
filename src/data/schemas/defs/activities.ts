@@ -105,7 +105,7 @@ export const battleCondSchema = enumNomme({
  *  Un résolveur de plus = une ligne ici ET sa branche moteur. */
 const activityResolverSchema = z.enum([
   // Interlude — socle (LDB 23, ACE Annexe I)
-  'income', 'craftExtended', 'learnTalent', 'identify', 'entrainement', 'mecenat',
+  'income', 'learnTalent', 'identify', 'entrainement', 'mecenat',
   // Interlude — bespoke
   'masterWeapon', 'identifyByResearch', 'memorizeDiscount', 'combatTraining',
   'punchausen', 'knowledgeResearch', 'reputation', 'wrathOfTheGods', 'dissensionScout',
@@ -365,8 +365,8 @@ const doc = document(
           ctx.addIssue({ code: 'custom', path: ['fourrage'], message: `${a.id} : la méthode de fourrage est requise par le résolveur « forage » et lui est réservée.` });
         }
         const ouvrage = a.extended !== undefined && 'ouvrage' in a.extended;
-        if ((a.resolver === 'craftExtended') !== ouvrage) {
-          ctx.addIssue({ code: 'custom', path: ['extended'], message: `${a.id} : l’ouvrage à faire est requis par le résolveur « craftExtended » et lui est réservé.` });
+        if (ouvrage && a.resolver) {
+          ctx.addIssue({ code: 'custom', path: ['resolver'], message: `${a.id} : un ouvrage se fait par sa donnée, sans résolveur.` });
         }
         if (ouvrage && !(a.tests?.length && a.contexts.includes('interlude'))) {
           ctx.addIssue({ code: 'custom', path: ['extended'], message: `${a.id} : un ouvrage exige un Test et le contexte interlude.` });

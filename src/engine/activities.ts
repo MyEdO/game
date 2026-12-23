@@ -120,7 +120,7 @@ export type StageOutcome =
  */
 export type ActivityResolver =
   // Interlude — socle (LDB 23, ACE Annexe I)
-  | 'income' | 'craftExtended' | 'learnTalent' | 'identify' | 'entrainement' | 'mecenat'
+  | 'income' | 'learnTalent' | 'identify' | 'entrainement' | 'mecenat'
   // Interlude — bespoke
   | 'masterWeapon' | 'identifyByResearch' | 'memorizeDiscount' | 'combatTraining'
   | 'punchausen' | 'knowledgeResearch' | 'reputation' | 'wrathOfTheGods' | 'dissensionScout'
@@ -151,7 +151,7 @@ export type ResolverOwner = 'interlude' | 'mer' | 'voyage';
  * ne compile pas.
  */
 export const RESOLVER_OWNER = {
-  income: 'interlude', craftExtended: 'interlude', learnTalent: 'interlude', identify: 'interlude',
+  income: 'interlude', learnTalent: 'interlude', identify: 'interlude',
   entrainement: 'interlude', mecenat: 'interlude', masterWeapon: 'interlude',
   identifyByResearch: 'interlude', memorizeDiscount: 'interlude', combatTraining: 'interlude',
   punchausen: 'interlude', knowledgeResearch: 'interlude', reputation: 'interlude',
@@ -291,11 +291,9 @@ export type ActivityDef = EntreeVivante<EntreeDe<typeof activitiesDef>>;
 
 /** Résolveurs qui DÉRIVENT leur compétence du héros au moment d'ouvrir le jet (`openCatalogActivity`,
  *  `src/noyau/interludeFlow.ts`) : leurs `tests` en donnée, s'il y en a, ne fixent pas la voie ; elle LANCE quand elle déclare la
- *  Difficulté du Test (`difficulty`), ou quand sa cible la porte (`DIFFICULTE_DE_LA_CIBLE`). SOURCE UNIQUE consommée par
+ *  Difficulté du Test (`difficulty`). SOURCE UNIQUE consommée par
  *  `activityRolls` — une Activité de plus dans ce cas = une ligne ici. */
-const SKILL_DERIVING_RESOLVERS = new Set<ActivityResolver>(['income', 'craftExtended', 'learnTalent', 'reputation']);
-/** Résolveurs dont la Difficulté vient de la cible : l'ouvrage d'Artisanat (LDB 23 l.78-95). */
-const DIFFICULTE_DE_LA_CIBLE = new Set<ActivityResolver>(['craftExtended']);
+const SKILL_DERIVING_RESOLVERS = new Set<ActivityResolver>(['income', 'learnTalent', 'reputation']);
 
 /** L'Activité LANCE-t-elle un Test ? Entrée d'offre : un nœud `test` dans son Flow, ou l'Effet `chasser` qui les enchaîne ; entrée à résolveur : `tests`/`freeSkill`
  *  déclarés, ou résolveur qui dérive sa compétence du héros sous une Difficulté déclarée. Une Activité sans Test (Récupérer,
@@ -305,7 +303,7 @@ export function activityRolls(def: Pick<ActivityDef, 'tests' | 'freeSkill' | 're
   if (def.flow) return !walkFlow(def.flow, (n) => (n.kind === 'test' || (n.kind === 'effet' && n.effet.type === 'chasser') ? 'stop' : undefined));
   if (def.tests?.length || def.freeSkill) return true;
   const r = def.resolver;
-  return !!r && SKILL_DERIVING_RESOLVERS.has(r) && (def.difficulty !== undefined || DIFFICULTE_DE_LA_CIBLE.has(r));
+  return !!r && SKILL_DERIVING_RESOLVERS.has(r) && def.difficulty !== undefined;
 }
 
 /** Ligne de mod du modificateur de SITUATION d'un Test d'Activité (Menace `ADE II 8 l.219`,
@@ -660,6 +658,9 @@ export function stageAssignmentFromRoles(party: Combatant[], cat: Catalogue = ca
   return out;
 }
 
+/** L'Activité `def` fait-elle un ouvrage (`extended.ouvrage`) ? LDB 23 l.74-102 ; CRB 048 l.98-127 */
+export const faitUnOuvrage = (def: Pick<ActivityDef, 'extended'>): boolean => !!def.extended && 'ouvrage' in def.extended;
+
 /** L'ouvrage que fait l'Activité `def` (`extended.ouvrage`). LDB 23 l.74-102 */
 export const ouvrageDeLActivite = (def: Pick<ActivityDef, 'id' | 'extended'>) =>
   garanti(def.extended && 'ouvrage' in def.extended ? def.extended.ouvrage : undefined, def.id, 'ouvrage de l’Activité');
@@ -966,7 +967,7 @@ export function ouvrageDArtisanat(
   artisan?: SizeCategory, cat: Catalogue = catalogueDuProcessus(),
 ) {
   const genre = genreDArtefactDe(t, cat);
-  const capacites = genre ? capacitesMagiques(cat, genre.id).filter((id) => atouts.includes(id)) : [];
+  const capacites = genre ? atouts.filter((id) => capacitesMagiques(cat, genre.id).some((x) => x === id)) : [];
   const artefact = !!t.artefact || capacites.length > 0;
   const cout = artefact ? genre?.cout : undefined;
   const parNI = cout?.base === 'ni';

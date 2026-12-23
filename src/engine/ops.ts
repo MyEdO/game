@@ -89,6 +89,7 @@ import {
   griefsDeLObjet,
   passifsDeLaFiche,
   qualiteRefusee,
+  fondreLesQualites,
   qualiteSuperflue,
   hasQuality,
   resolveQualities,
@@ -2118,7 +2119,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
           const posees = tirees.filter((q) => {
             const instance: QualityInstance = Object.assign(qualityInstance(q), jusquA === undefined ? {} : { jusquA });
             if (qualiteSuperflue(objet, instance, cat)) return false;
-            objet.qualities = [...objet.qualities, instance];
+            objet.qualities = fondreLesQualites(objet.qualities, [instance], cat);
             return true;
           });
           if (!posees.length) continue;
