@@ -902,13 +902,14 @@ describe('le tour du combat à l’écran (`combat.tour`, `combat.ordre`, `comba
     const attaque = apercuDuPreview(jouer)!;
     expect(attaque, 'témoin : un aperçu d’attaque').toBeDefined();
     const [ligne] = zones(jouer())['combat.apercu'];
-    expect(ligne.page?.elements, 'les Blessures de la cible, l’arme, son jet : le nombre à atteindre et ses modificateurs, aucun dé ; puis ses Dégâts').toEqual([
+    expect(ligne.page?.elements, 'les Blessures de la cible, l’arme, son jet : le nombre à atteindre et ses modificateurs, aucun dé ; puis ses Dégâts et ce que la cible y oppose').toEqual([
       expect.objectContaining({ type: 'jauge', id: 'blessures', courant: E.wounds.current, max: E.wounds.max }),
       expect.objectContaining({ type: 'ligne', id: 'arme', texte: attaque.weapon.label }),
       expect.objectContaining({
       type: 'jet', cible: t('ecran.jet.cible', { cible: attaque.target }), resultat: null,
       modificateurs: expect.arrayContaining(attaque.mods.map((m) => expect.objectContaining({ libelle: m.label }))),
-    }), expect.objectContaining({ type: 'puce', id: 'degats', libelle: t('ecran.degats'), valeur: avecSigne(attaque.dmg) })]);
+    }), expect.objectContaining({ type: 'puce', id: 'degats', libelle: t('ecran.degats'), valeur: avecSigne(attaque.dmg) }),
+    expect.objectContaining({ type: 'puce', id: 'oppose', libelle: t('ecran.apercu.oppose', { cible: ligne.page?.nom ?? '' }), valeur: 'Parade' })]);
     const jet = ligne.page?.elements.find((e) => e.type === 'jet');
     expect(jet?.type === 'jet' && jet.apercu, 'son Test renvoie à ce qu’il teste').toMatchObject({ nom: jet?.type === 'jet' ? jet.libelle : '', texte: expect.any(String) });
   });

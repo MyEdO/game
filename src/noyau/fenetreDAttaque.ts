@@ -49,6 +49,7 @@ import {
   localisationDuCoup,
   penaliteDeMainSecondaire,
   substitutionJetee,
+  type SubstitutionJetee,
   localisationRelanceeDe,
 } from '../engine/combat';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
@@ -175,6 +176,21 @@ function refDuNomDuJet(attaquant: Combatant, arme: Weapon | undefined, kind: 'me
     : { category: 'characteristics', id: test.characteristic, label };
 }
 
+/** La défense que `cible` opposera au coup de `arme` que `attaquant` prépare (`previewDefense`, ses lignes de contexte
+ *  comprises), `sub` la Compétence qu'une feinte lui impose ; `undefined` quand rien ne s'y oppose. LDB 13 l.135 */
+export function defenseAttendueDe(s: Jeu & Partial<CatalogueDeLaPartie>, attaquant: Combatant, cible: Combatant, arme: Weapon, sub?: SubstitutionJetee): ReturnType<typeof previewDefense> | undefined {
+  const cat = catalogueDu(s);
+  const auTir = arme.type === 'distance'
+    ? bestRangedDefense(objetDuNarratif(s.campaignNarratif, cat), attaquant, cible, arme, distanceDeLAttaque(s, attaquant, cible, arme, cat),
+      true, sceneMetresPerTile(s.scene), bouclierDuBinomeEnJeu(s, cible, cat), cat)
+    : undefined;
+  if (arme.type === 'distance' ? !auTir : isInanimate(cible)) return undefined;
+  return previewDefense(cible, {
+    ...(auTir && { mode: auTir.mode, parryWeapon: auTir.parryWeapon }), vsWeapon: arme, ...(sub && { sub }),
+    defenseEnv: defenseEnv(s, cible, attaquant, parryWeaponOf(cible, { parryWeaponUid: auTir?.parryWeapon?.uid }, cat)),
+  }, cat);
+}
+
 /** La fenêtre d'attaque ouverte (`pendingAttack`), `null` sans attaque en attente. PUR. */
 export function fenetreDAttaque(s: Jeu & Partial<CatalogueDeLaPartie>): FenetreDAttaque | null {
   const pa = s.pendingAttack;
@@ -220,20 +236,9 @@ export function fenetreDAttaque(s: Jeu & Partial<CatalogueDeLaPartie>): FenetreD
   // LDB 14 l.159
   const empoigne = !res && arme.type === 'melee' && isUnarmed(arme) && heros && peutEtreEmpoigne(cible);
   const apercu = !res ? previewAttack(get, attaquant, cible, pa.location ?? undefined, { dansLeTas: pa.dansLeTas, tirImmobile: pa.tirImmobile, weaponUid: pa.weaponUid, harpoonRopeCut: pa.harpoonRopeCut, weapon: arme, tirIndirect: pa.siege }) : null;
-  // LDB 13 l.135
-  const defenseAuTir = !res && tir
-    ? bestRangedDefense(resolveTrapping, attaquant, cible, arme, distanceDeLAttaque(s, attaquant, cible, arme, cat),
-      true, sceneMetresPerTile(s.scene), bouclierDuBinomeEnJeu(s, cible, cat), cat)
-    : undefined;
-  // Les lignes de contexte de la défense, avant le jet seulement : après lui, la ligne résolue les porte.
-  const lignesDeDefense = res ? undefined : defenseEnv(s, cible, attaquant, parryWeaponOf(cible, { parryWeaponUid: defenseAuTir?.parryWeapon?.uid }, cat));
   // CRB 021 l.262
   const feinte = !res && heros ? feinteDuCoupEnAttente(s) : undefined;
-  const annonce = res
-    ? undefined
-    : tir
-      ? (defenseAuTir ? previewDefense(cible, { mode: defenseAuTir.mode, parryWeapon: defenseAuTir.parryWeapon, vsWeapon: arme, defenseEnv: lignesDeDefense }, cat) : undefined)
-      : isInanimate(cible) ? undefined : previewDefense(cible, { vsWeapon: arme, defenseEnv: lignesDeDefense, ...(feinte && pa.feinte ? { sub: substitutionJetee(cible, feinte.id, cat) } : {}) }, cat);
+  const annonce = res ? undefined : defenseAttendueDe(s, attaquant, cible, arme, feinte && pa.feinte && !tir ? substitutionJetee(cible, feinte.id, cat) : undefined);
   const defenseAnnoncee: DefenseAnnoncee | undefined = annonce && { ...annonce, difficulte: difficultyText(annonce.difficulty) };
   const inversion = FLOWS.attaque.reverseAvailable(get) ? { apercu: FLOWS.attaque.reversePreview(get) } : null;
   const bloque = apercu && refusDeLApercu(apercu);

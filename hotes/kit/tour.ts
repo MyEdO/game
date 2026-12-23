@@ -91,6 +91,9 @@ type ZonesDuChrome = Partial<Pick<ZonesDeLEcran & ZonesDeLaSuite, (typeof CHROME
 /** Le bouton de fin du tour parmi les offres : celui posé à sa place (`place` `fin`). */
 const finDesOffres = (z: ZonesDuChrome): Bouton | undefined => z['combat.offres']?.flatMap((c) => c.valeurs).find((b) => b.place === 'fin');
 
+/** Les dessins constants du chrome : l'Action sur son jeton, le rond du journal. */
+const DESSINS_DU_CHROME = { action: 'objet/arme', journal: 'navigation/journal' } as const;
+
 /** Un État porté, où la place manque à sa mention : son sceau et ses exemplaires, son nom au survol ; `attrs`, ceux du geste
  *  qu'il joue. */
 const etatEnSceau = (p: Puce, d: DessinsDeLHote, pressee: string | undefined, attrs = '') =>
@@ -137,11 +140,10 @@ export function chromeDuCombat(z: ZonesDuChrome, d: DessinsDeLHote, { pressee, c
     return rangDuTour(r, suites.includes(r) ? (r === suites[suites.length - 1] ? 'fantome' : 'fantome loin') : lu ? 'lu' : '', d, pressee);
   }).join('');
   const titre = z['journal.titre']?.[0];
-  const icone = titre?.elements.find((x) => x.type === 'icone');
   const ouvert = titre !== undefined && pressee === titre.id;
   const lignes = ouvert ? [] : z['journal.lignes'] ?? [];
   const entrees = lignes.map((l, k) => `<p class="${l.ton === 'alerte' ? 'borne-j ' : k === lignes.length - 1 ? '' : 'vieux '}ombre">${esc(l.texte)}</p>`).join('');
-  const journal = titre && !cede ? `<div id="journal" data-piece="journal" ${place(CADRES.journal)}>${rubrique({ texte: esc(titre.nom), fin: icone?.type === 'icone' ? rond(d.icone(icone.icone), esc(titre.nom), `${designe('entite', titre.id)}`, 'petit', { arme: ouvert }) : '' })}${defile(entrees, { classe: 'au-pied', liste: true })}</div>` : '';
+  const journal = titre && !cede ? `<div id="journal" data-piece="journal" ${place(CADRES.journal)}>${rubrique({ texte: esc(titre.nom), fin: rond(d.icone(DESSINS_DU_CHROME.journal), esc(titre.nom), designe('entite', titre.id), 'petit', { arme: ouvert }) })}${defile(entrees, { classe: 'au-pied', liste: true })}</div>` : '';
   const rounds = (z['journal.lignes'] ?? []).reduce<Ligne[][]>((r, l) => (l.ton === 'alerte' ? [...r, [l]] : r.length ? [...r.slice(0, -1), [...r[r.length - 1], l]] : [[l]]), []);
   const entier = titre && ouvert ? cadre(`
       ${defile(rounds.map(([borne, ...suite], r) => `${filet()}${rubrique({ texte: esc(borne.texte) })}${suite.map((l, k) => `<p data-texte="journal ${r + 1}.${k}">${esc(l.texte)}</p>`).join('')}`).join(''), { classe: 'au-pied', liste: true })}
@@ -162,8 +164,6 @@ export function chromeDuCombat(z: ZonesDuChrome, d: DessinsDeLHote, { pressee, c
 const ONGLETS = ['action', 'situation', 'gestes'] as const;
 /** Les signes au plus du libellé qu'une plaque de la rangée tient sur une ligne ; au-delà, la plaque prend la taille `geste`. MyEdO/game#7448 */
 const SIGNES_D_UNE_LIGNE = 16;
-/** Le dessin de l'Action sur son jeton, constante du chrome comme celui de la fin du tour. */
-const DESSIN_DE_L_ACTION = 'objet/arme';
 
 /** Une offre de la barre : un bouton, ou le choix d'une offre par candidat, qui se dessine une fois à sa place. */
 type OffreDeLaBarre = Bouton | Choix;
@@ -232,7 +232,7 @@ function valeursDeLActif(actif: Entite, rapides: boolean, adverse: boolean, d: D
     : regle({ libelle: esc(pas?.nom ?? ''), valeur: jetons.length ? `${pleins} / ${jetons.length}` : esc(reste ? `${reste.texte}` : ''), variante: 'mesure', format: 'nombre', ...(dessous ? { dessous: rang } : {}) }));
   const puce = (id: string) => actif.elements.find((e): e is Puce => e.type === 'puce' && e.id === id);
   const action = puce('action'), avantage = puce('avantage');
-  const jetonDeLAction = action ? `<div class="jeton">${sceau(d.icone(DESSIN_DE_L_ACTION))}<div class="v"><span class="rubrique">${esc(action.libelle)}</span> <em>${esc(action.valeur ?? '')}</em></div></div>` : '';
+  const jetonDeLAction = action ? `<div class="jeton">${sceau(d.icone(DESSINS_DU_CHROME.action))}<div class="v"><span class="rubrique">${esc(action.libelle)}</span> <em>${esc(action.valeur ?? '')}</em></div></div>` : '';
   const jetonDeLAvantage = avantage ? `<div class="jeton"><div class="chiffre">${esc(avantage.valeur ?? '')}</div><div class="v"><span class="rubrique">${esc(avantage.libelle)}</span></div></div>` : '';
   const resolve = actif.reserves?.filter((p) => p.id === 'reserve/resolve') ?? [];
   const determination = resolve.length ? reserves(jetonsDesReserves(resolve, d)) : '';
