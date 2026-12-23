@@ -64,6 +64,7 @@ import {
   openSurfacedDefense,
   castSpell,
   refusDuLancer,
+  viseSaBete,
   applyCast,
   effectiveSpellOf,
   finishPlayerAction,
@@ -345,7 +346,7 @@ import { navalTestTypeDR, hullNavalTraits } from '../engine/navalTraits';
 import { sceneZonesToBattle } from './monde/zones';
 import { resetFields } from './stateFields';
 import { touchActors } from './combatOrParty';
-import { capDuGroupe, acteursEnJeu, actorIn, corpsDuCouple, inBattleId, porteurParId } from './monde/combatants';
+import { autresDuLien, capDuGroupe, acteursEnJeu, actorIn, corpsDuCouple, inBattleId, porteurParId } from './monde/combatants';
 import { effectifDeLaCompagnie, membreParId, type CampsDeLaRencontre } from './compagnies';
 import { quitterLeTravail } from './travailDesCompagnies';
 import { refusDImmunite } from './determinationDuJet';
@@ -459,9 +460,17 @@ function refusDIncantation(s: Jeu & Partial<CatalogueDeLaPartie>, lanceur: Comba
   if (spell.isRitual) return refusDuRituel({ ...s, catalogue: cat }, lanceur, spell, cibleId);
   const domaine = fromGrimoire ? null : refusDuSortDeDomaine(lanceur, spell, cat);
   if (domaine) return domaine;
-  const cible = cibleId === undefined ? lanceur : s.party.find((c) => c.id === cibleId);
+  const cible = cibleHorsCombat(s, lanceur, spell, cibleId);
   if (!cible) return { motif: 'cibleAbsente', id: cibleId! };
   return refusDuLancer(s, lanceur, cible, spell, fromGrimoire);
+}
+
+/** La cible hors combat de `spell` : le héros `cibleId`, le lanceur par défaut ; pour un Sort qui vise une bête du lanceur,
+ *  la bête `cibleId`, la première admise par défaut (`viseSaBete`). VDM 02 l.336 */
+function cibleHorsCombat(s: Jeu & Partial<CatalogueDeLaPartie>, lanceur: Combatant, spell: SpellData, cibleId: string | undefined): Combatant | undefined {
+  const vivants = spell.target?.kind === 'bete' ? [...autresDuLien(s, lanceur).filter((b) => viseSaBete(s, lanceur, spell, b)), ...s.party] : s.party;
+  if (cibleId !== undefined) return vivants.find((c) => c.id === cibleId);
+  return spell.target?.kind === 'bete' ? vivants.find((c) => viseSaBete(s, lanceur, spell, c)) ?? lanceur : lanceur;
 }
 
 /** Refus de tout geste de magie hors combat (incanter, focaliser, évacuer) du lanceur `lanceur` tant qu'une étape à venir,
@@ -2355,7 +2364,7 @@ export function createCombatSlice(get: Get, set: Set) {
         return;
       }
       if (spell.isRitual) return void ouvrirLeRituel(get, set, lanceur, spell, { cibleId });
-      const cible = cibleId === undefined ? lanceur : s.party.find((c) => c.id === cibleId)!;
+      const cible = cibleHorsCombat(s, lanceur, spell, cibleId)!;
       castSpell(get, set, lanceur, cible, spellId, fromGrimoire); // pose `pendingCast` (missile:false)
     },
 

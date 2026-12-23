@@ -535,7 +535,7 @@ export type RaisonDuRefus =
   | { motif: 'accesReserve'; texte: NomDeDonnee }
   | { motif: 'marqueQuiInterdit'; marque: NomDeDonnee }
   | { motif: 'adversaireTropNombreux'; engages: number; max: number }
-  | { motif: 'projectileSansCible' | 'sansLigneDeVue'; sort: { id: string } }
+  | { motif: 'projectileSansCible' | 'sansLigneDeVue' | 'cibleHorsDesBetes'; sort: { id: string } }
   | { motif: 'sortHorsDePortee' | 'zoneHorsDePortee'; sort: { id: string }; portee: number }
   | { motif: 'incantationBloquee' | 'priereBloquee'; qui: NomDeDonnee; par: NomDeDonnee }
   | { motif: 'talentDePriereManquant'; qui: NomDeDonnee; talent: 'beni' | 'invocation' }

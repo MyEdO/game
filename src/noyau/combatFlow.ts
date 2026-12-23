@@ -6596,6 +6596,11 @@ export function finishPlayerAction(get: Get, set: SetFn, geste: { auteur: string
 
 // (Le sommeil de groupe vit dans noyau/restFlow — `sleepParty`, source unique de la nuit.)
 
+/** Un Sort qui vise une bête du lanceur (`SpellTarget` `bete`) admet-il `cible` ? Tout autre Sort l'admet. VDM 02 l.336 */
+export const viseSaBete = (s: Jeu & Partial<CatalogueDeLaPartie>, lanceur: Pick<Combatant, 'id'>, { target }: Pick<SpellData, 'target'>, cible: Combatant): boolean =>
+  target?.kind !== 'bete' || autresDuLien(s, lanceur, (p) => p.uid === cible.id)
+    .some((b) => !!b.traits?.some((t) => target.traits.some((id) => id === t.id)));
+
 /**
  * Ce qui met la CIBLE hors d'atteinte d'un Sort (portée LDB 47, puis Ligne de Vue LDB 46 l.121 :
  * « vous devez toujours être capable de voir […] votre cible » — binaire, pas de malus de couvert),
@@ -6610,6 +6615,7 @@ export function castTargetBlock(get: Get<JeuAvecCatalogue>, caster: Combatant, s
     && (!s.battle || !target.pos || isOutOfAction(target, cat) || campOf(target) === 'neutre' || !effectivelyHostile(caster, target))) {
     return { reason: 'cible-invalide', refus: { motif: 'projectileSansCible', sort: { id: spell.id } } };
   }
+  if (!viseSaBete(s, caster, spell, target)) return { reason: 'cible-invalide', refus: { motif: 'cibleHorsDesBetes', sort: { id: spell.id } } };
   if (!s.battle || !caster.pos || !target.pos || caster.id === target.id) return null;
   const range = spell.breathAttack
     ? porteeEnCases(bonus(effectiveChar(caster, 'endurance', cat)) + 20, sceneMetresPerTile(s.scene))
@@ -7308,6 +7314,7 @@ export function buildAiInput(enemy: Combatant, get: Get): EnemyTurnInput & { res
     spells.push({
       id: data.id, data, cn, range: porteeDeLaVisee(forme, data, enemy, 0, sceneMetresPerTile(scene), get().catalogue), shape, landProb, focusState,
       active: isSpellActive(data, enemy, battle, get().catalogue),
+      vise: (c) => viseSaBete(get(), enemy, data, c),
     });
   }
   const cibles = ciblesDeStructureIA(battle, enemy, get().catalogue);

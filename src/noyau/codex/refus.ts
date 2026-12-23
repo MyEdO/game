@@ -159,7 +159,7 @@ function trousDuRefus(r: RaisonDuRefus, cat: Catalogue): Parameters<typeof t>[1]
     case 'pointsSousLeMinimum': return { car: CHAR_LABELS[r.car], min: r.min };
     case 'pointsAuDelaDuMaximum': return { car: CHAR_LABELS[r.car], max: r.max };
     case 'stateLockFlee': return { qui: r.qui, etat: refLabel('etats', r.etat, undefined, cat) };
-    case 'componentArcaneOnly': case 'horsListes': case 'horsImprimes': case 'sansApprenti': case 'projectileSansCible': case 'sansLigneDeVue': case 'rituelNonAppris': case 'rituelNonJouable': case 'rituelEnCombat':
+    case 'componentArcaneOnly': case 'horsListes': case 'horsImprimes': case 'sansApprenti': case 'projectileSansCible': case 'sansLigneDeVue': case 'cibleHorsDesBetes': case 'rituelNonAppris': case 'rituelNonJouable': case 'rituelEnCombat':
       return { sort: refLabel('spells', r.sort, undefined, cat) };
     case 'rituelBeteDejaLiee': case 'rituelBeteSansTrait': return { animal: r.animal, trait: refLabel('traits', r.trait, undefined, cat) };
     case 'componentAlreadyBound': return { objet: r.objet, sort: refLabel('spells', r.sort, undefined, cat) };

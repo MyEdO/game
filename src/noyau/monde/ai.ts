@@ -109,6 +109,8 @@ export interface CastableSpell {
   focusState: 'none' | 'ready' | PlanDeFocalisation;
   /** Unicité RAW (LDB 46 l.116-121 / 40 l.16-19) : un effet/une invocation de CE sort est déjà actif. */
   active: boolean;
+  /** Le sort admet-il cette cible (`viseSaBete`) ? Absent : toute cible. VDM 02 l.336 */
+  vise?: (cible: Combatant) => boolean;
 }
 
 /** Focalisation espérée d'un sort (`buildAiInput`) : Rounds restants avant le NI 0 et fiabilité à NI 0. */
@@ -1167,7 +1169,7 @@ export function chooseEnemyAction(input: EnemyTurnInput): EnemyAction {
         // BÉNÉFIQUE mono-cible (soin/buff sur un allié) : soi + escouade en portée + LdV ; gardé par valeur > 0.
         // Une cible que la Prière ferait pécher est écartée (LDB 41 l.17).
         for (const f of [enemy, ...squad]) {
-          if (!f.pos || priereFeraitPecher(enemy, sp.id, f.id)) continue;
+          if (!f.pos || sp.vise?.(f) === false || priereFeraitPecher(enemy, sp.id, f.id)) continue;
           if (f.id !== enemy.id && (!(sp.range == null || fpDist(f) <= sp.range) || !cibleDegagee(scene, pos, f, los.clear))) continue;
           const v = spellActionValue(enemy, sp.data, { kind: 'unit', subject: f }, ctx);
           if (v > 0) candidates.push({ action: { kind: 'incantation', targetId: f.id, spell: sp.id }, kind: 'incantation', utility: v, targetId: f.id, coord: f.pos });

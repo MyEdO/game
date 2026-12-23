@@ -254,6 +254,8 @@ describe('humanizeOp — la rédaction d’une op posée, que le journal et la p
       .toBe('projette une aura de rayon égal à son Bonus de Force Mentale en mètres sur les alliés : gagne +10 aux Tests');
     expect(dit({ op: 'aura', rangeMeters: 4, affects: 'maitre', passive: [{ op: 'testMod', amount: 10 }] }))
       .toBe('projette une aura à 4 mètres à la ronde sur son maître : gagne +10 aux Tests');
+    expect(dit({ op: 'aura', rangeMeters: 8, affects: 'chacun', sourceUnique: true, passive: [{ op: 'testMod', amount: 10 }] }))
+      .toBe('projette une aura à 8 mètres à la ronde sur chacun, lui compris, une seule fois quel que soit le nombre de sources : gagne +10 aux Tests');
     expect(dit({ op: 'aura', rangeMeters: 1, passive: [{ op: 'testMod', amount: 10 }] }))
       .toBe('projette une aura à 1 mètre à la ronde sur les autres : gagne +10 aux Tests');
     expect(dit({ op: 'effetDurable', effet: 'accuse-de-sorcellerie' })).toBe('est sous l’effet durable « Accusé de sorcellerie », jusqu’à ce qu’il soit levé');

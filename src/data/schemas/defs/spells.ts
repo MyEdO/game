@@ -11,6 +11,7 @@ import { document } from '../grammaire/document';
 import { castingNumberModSchema, enumNomme, formulaSchema, formuleSansTirageSchema, maisonSchema } from '../grammaire/valeurs';
 import { conditionSchema, mecaniqueDe, objetsDuPrixSchema, REGIMES_DES_EFFETS_DECLENCHES, sujetDuJetSchema } from '../grammaire/mecanique';
 import { ref, refs } from '../grammaire/ref';
+import { cibleBeteDuSortSchema } from '../grammaire/cibleBeteDuSort';
 import { familierDuRituelSchema } from '../grammaire/familierDuRituel';
 import { messagePorteSansDuree } from '../../../engine/ops';
 import { isEffectOp, isFlowNode, walkFlow, type Flow } from '../../../engine/flowCore';
@@ -71,6 +72,7 @@ const spellTargetSchema = z.discriminatedUnion('kind', [
     choixDeCibles: { label: 'Choix du camp' },
     maison: { label: 'Arbitrage maison' },
   }, { label: 'Zone' }),
+  cibleBeteDuSortSchema,
   nommerChamps(z.strictObject({ kind: z.literal('special'), text: z.string() }), { kind: { label: 'Type' }, text: { label: 'Texte' } }, { label: 'Spéciale' }),
 ]);
 

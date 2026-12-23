@@ -22,6 +22,7 @@ import { refusDuPatient } from './acteDeSoin';
 import { humanizeSansObjet } from './codex/humanize';
 import { humanizeRefus } from './codex/refus';
 import { contagionsDues } from './combatFlow';
+import { spellActionValue } from './monde/aiSpellValue';
 import { projeterLaBete } from './monde/spawn';
 
 const CAT = composerLeJeu({ regles: {}, coeur: '4e' });
@@ -149,6 +150,15 @@ describe('seule la magie d’un Sort ou d’un objet le soigne (VDM 13 l.548-550
     jouer(c, [SOIN], source);
     expect(c.wounds.current).toBe(1);
     expect(opSansObjet(c, SOIN, { catalogue: CAT, ...source[1](c) })).toEqual({ motif: 'soinMagiqueSeul' });
+  });
+
+  it('l’IA compte le soin d’un Sort, pas celui d’un Miracle', () => {
+    const lanceur = personnage();
+    const valeur = (prieres: boolean) => {
+      const sort = { ...entreeDe('spells', sortDeFamille(prieres, prieres ? 'invocation' : undefined), CAT)!, target: { kind: 'count' as const, n: 1 }, effects: { kind: 'effet' as const, effet: { type: 'ops' as const, on: 'target' as const, ops: [SOIN] } } };
+      return spellActionValue(lanceur, sort, { kind: 'unit', subject: blesse(bete(FICHES[1])) }, { refEnemy: null, horizon: 1, landProb: 1, catalogue: CAT });
+    };
+    expect([valeur(false), valeur(true)]).toEqual([2, 0]);
   });
 
   it('un Miracle ne purge pas sa maladie, un Sort si', () => {

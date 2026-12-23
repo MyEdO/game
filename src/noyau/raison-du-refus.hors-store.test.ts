@@ -230,6 +230,7 @@ const ECHANTILLON: { [M in MotifRedige]: readonly [Omit<RefusDuMotif<M>, 'motif'
   ordresPoids: [{ but: 'chasser', poids: -0.5 }],
   sansApprenti: [{ sort: { id: 'drain' } }],
   projectileSansCible: [{ sort: { id: 'drain' } }],
+  cibleHorsDesBetes: [{ sort: { id: 'drain' } }],
   sansLigneDeVue: [{ sort: { id: 'drain' } }],
   componentAlreadyBound: [{ objet: DAGUE, sort: { id: 'drain' } }],
   quota: [{ sort: { id: 'drain' }, liste: MULE, n: 3 }],

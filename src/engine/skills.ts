@@ -479,13 +479,19 @@ export function testValueSplit(
   return { base: sup.base - sum, mods: [...sup.mods, ...parts], exact: true };
 }
 
-/** Les ids de ceux dont l'aura soutient `meneur` sur `sujet` (op `assistance` de ses `auraMods`), chacun une fois.
- *  ADE3 71 l.11 */
-export function assistantsDe(meneur: Combatant, { skill }: SujetDuJet): string[] {
-  if (!skill) return [];
-  return [...new Set((meneur.auraMods ?? []).flatMap(({ op, de }) =>
-    (de !== undefined && op.op === 'assistance' && op.tests.some((t) => refCouvre(t.skill, skill)) ? [de] : [])))];
+/** Le Soutien de chacun de ceux dont l'aura soutient `meneur` sur `sujet` (op `assistance` de ses `auraMods`), le plus fort
+ *  de ses auras, celui de tout aidant sans `bonus`. ADE3 71 l.11 ; VDM 13 l.493 */
+function assistances(meneur: Combatant, { skill }: SujetDuJet): Map<string, number> {
+  const out = new Map<string, number>();
+  for (const { op, de } of meneur.auraMods ?? []) {
+    if (!skill || de === undefined || op.op !== 'assistance' || !op.tests.some((t) => refCouvre(t.skill, skill))) continue;
+    out.set(de, Math.max(out.get(de) ?? 0, op.bonus ?? assistBonus(1, 1)));
+  }
+  return out;
 }
+
+/** Les ids de ceux dont l'aura soutient `meneur` sur `sujet` (`assistances`), chacun une fois. ADE3 71 l.11 */
+export const assistantsDe = (meneur: Combatant, sujet: SujetDuJet): string[] => [...assistances(meneur, sujet).keys()];
 
 /** L'aura d'`aidant` soutient-elle `meneur` sur `sujet` (`assistantsDe`) ? Il soutient alors sans Augmentation
  *  (`aidantsEligibles`), sans être adjacent (`adjacentAuMeneur`), et quelle que soit sa valeur (`candidatsDuGroupe`).
@@ -512,13 +518,15 @@ export function aidantsEligibles(
 
 /** Le Soutien que les aidants `aidants` (ids, dans l'ordre du groupe) donnent à `leader` sur `sujet` : la source de la
  *  rangée `aide` de `soutien` quand elle est en vigueur, que tous donnent ensemble ; sinon le bonus des premiers sous le
- *  plafond (`ids.length === count`). LDB 12 l.198 ; CRB 024 l.144-146 */
+ *  plafond (`ids.length === count`), chacun le sien (`assistances`). LDB 12 l.198 ; CRB 024 l.144-146 ; VDM 13 l.493 */
 export function soutienDe(leader: Combatant, sujet: SujetDuJet, aidants: readonly string[], cat: Catalogue = catalogueDuProcessus()): SupportDetail {
   const aide = ligneDeRegle('soutien', 'aide', undefined, cat);
   if (aide && !('sens' in aide)) throw new Error('Règle « soutien » : la rangée « aide » en vigueur n’est pas une source d’Avantage.');
   if (aide) return { count: aidants.length, bonus: 0, ids: [...aidants], ...(aidants.length ? { avantage: [aide] as const } : {}) };
-  const b = assistBonus(aidants.length, bonusDe(leader, effectiveSkillCharKey(leader, sujet, undefined, cat), undefined, cat));
-  return { count: b / 10, bonus: b, ids: aidants.slice(0, b / 10) };
+  const un = assistBonus(1, 1);
+  const ids = aidants.slice(0, assistBonus(aidants.length, bonusDe(leader, effectiveSkillCharKey(leader, sujet, undefined, cat), undefined, cat)) / un);
+  const siens = assistances(leader, sujet);
+  return { count: ids.length, bonus: ids.reduce((n, id) => n + (siens.get(id) ?? un), 0), ids };
 }
 
 /** Le cran d'un Soutien, l'indice de la ligne qu'il monte : le nombre d'aidants qui comptent, un seul pour une aide

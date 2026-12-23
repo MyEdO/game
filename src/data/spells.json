@@ -27776,7 +27776,11 @@
       "unit": "m"
     },
     "target": {
-      "kind": "special",
+      "kind": "bete",
+      "traits": [
+        "familier-cree",
+        "fabrique"
+      ],
       "text": "L'un de vos Fabriqué ou de vos familiers"
     },
     "duration": {

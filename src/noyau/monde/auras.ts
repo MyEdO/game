@@ -1,8 +1,8 @@
 /**
  * AURAS de combat : les `passive` d'une aura (`TraitData.aura`, `TalentData.aura`, `ActiveEffect.aura`) projetés sur chaque autre
- * combattant à portée, géométrie de combat (`distanceDeCombat`, relief compris, #805). Le porteur n'est jamais touché ;
+ * combattant à portée, géométrie de combat (`distanceDeCombat`, relief compris, #805). Le porteur n'est touché que d'une aura à `chacun` ;
  * l'émetteur, trait, Talent ou effet (`PassiveMod.src`, #2097) et combattant (`PassiveMod.de`), voyage avec chaque op projetée.
- * LDB 85 l.262 ; LRCC 23 l.411 ; ADE3 71 l.15
+ * LDB 85 l.262 ; LRCC 23 l.411 ; ADE3 71 l.15 ; VDM 13 l.469
  */
 import { campOf } from '../../engine/relations';
 import { bonusDe } from '../../engine/characteristics';
@@ -12,6 +12,7 @@ import { estLieeAuMaitre, type Possession } from '../../engine/possession';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { entreeDe } from '../../data/schemas/catalogue/catalogue';
 import { effectiveTalents } from '../../engine/talentsPossedes';
+import { memeSource } from '../../engine/suspension';
 import { traitAuras } from '../../engine/traits/dispatch';
 import { effectRef, type Combatant } from '../../engine/types';
 import type { CodexTarget } from '../../engine/ruleRefs';
@@ -34,24 +35,26 @@ function aurasEmises(c: Combatant): { aura: AuraPortee; src: CodexTarget | undef
 }
 
 /** Les `auraMods` de chaque combattant (par id), recalculés intégralement ; absent = aucune aura. Une aura au `maitre` ne
- *  touche que le propriétaire de la bête émettrice qui lui est liée (`estLieeAuMaitre`) ; sans case ni l'un ni
- *  l'autre, hors rencontre, ils sont ensemble. ADE3 70 l.27 ; ADE3 71 l.15 */
+ *  touche que le propriétaire de la bête émettrice qui lui est liée (`estLieeAuMaitre`) ; sans case, hors rencontre, un
+ *  propriétaire et ses bêtes liées sont ensemble. Une aura `sourceUnique` ne se reçoit que d'un porteur de sa source.
+ *  ADE3 70 l.27 ; ADE3 71 l.15 ; VDM 13 l.469 */
 export function aurasDuCombat(scene: Scene | null, combatants: readonly Combatant[], possessions: readonly Possession[]): Map<string, PassiveMod[]> {
   const mpt = sceneMetresPerTile(scene);
   const out = new Map<string, PassiveMod[]>();
+  const maitres = new Map(possessions.filter((p) => estLieeAuMaitre(p, catalogueDuProcessus())).map((p) => [p.uid, p.ownerId]));
+  const maitreOuSoi = (c: Combatant): string => maitres.get(c.id) ?? c.id;
   for (const src of combatants) {
     if (isOutOfAction(src)) continue;
     for (const { aura, src: emetteur } of aurasEmises(src)) {
       const auMaitre = aura.affects === 'maitre';
-      const lien = auMaitre ? possessions.find((p) => p.uid === src.id && estLieeAuMaitre(p, catalogueDuProcessus())) : undefined;
-      if (auMaitre && !lien) continue;
       const rangeM = aura.rangeMeters ?? bonusDe(src, aura.rangeChar!);
       for (const c of combatants) {
-        if (c.id === src.id || isOutOfAction(c) || (lien && c.id !== lien.ownerId)) continue;
+        if ((c.id === src.id && aura.affects !== 'chacun') || isOutOfAction(c) || (auMaitre && c.id !== maitres.get(src.id))) continue;
+        if (aura.sourceUnique && out.get(c.id)?.some((m) => memeSource(m.src, emetteur))) continue;
         const sameCamp = campOf(c) === campOf(src);
         if (aura.affects === 'ennemis' && sameCamp) continue;
         if (aura.affects === 'allies' && !sameCamp) continue;
-        const ensemble = auMaitre && !src.pos && !c.pos;
+        const ensemble = !src.pos && !c.pos && maitreOuSoi(c) === maitreOuSoi(src);
         if (!ensemble && (!src.pos || !c.pos || distanceDeCombat(scene, src, c) * mpt > rangeM)) continue;
         const projected = structuredClone(aura.passive).map((op) => ({ op, ...(emetteur ? { src: emetteur } : {}), de: src.id }));
         out.set(c.id, [...(out.get(c.id) ?? []), ...projected]);
