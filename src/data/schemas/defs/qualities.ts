@@ -7,14 +7,16 @@ import { mecaniqueDe, REGIMES_DES_EFFETS_DECLENCHES } from '../grammaire/mecaniq
 import { ARG_TEMPLATE, litLArgumentDeLInstance } from '../../../engine/flowCore';
 import { contreSchema } from '../grammaire/reference';
 import {
+  coucheDArmureSchema,
   enumNomme,
-  polariteSchema,
   sangleDeBouclierSchema,
+  polariteSchema,
   specsSourceSchema,
 } from '../grammaire/valeurs';
 import { listeSansCle } from '../grammaire/liste-sans-cle';
 import { clauseDObjetDe, donsDeLaQualite, LIBELLES_DES_DONS, protectriceMajoreeSchema, sauvegardeDObjetSchema, voleeSchema } from '../grammaire/objetMagique';
 import { affinerAvecCatalogues, refs } from '../grammaire/ref';
+import { visiereSchema } from '../grammaire/casque';
 import { entreeDe } from '../catalogue/catalogue';
 
 
@@ -104,6 +106,14 @@ export const qualityCapabilitiesSchema = nommerChamps(z.strictObject({
   fatigueDuVoyageDoublee: z.boolean().optional(),
   /** Flexible : superposition sous une couche non Flexible. LDB 63 */
   layerable: z.boolean().optional(),
+  /** ADE3 25 l.26 */
+  pardessus: z.boolean().optional(),
+  /** ADE3 25 l.46 */
+  dessousRequis: coucheDArmureSchema.optional(),
+  /** ADE3 25 l.30 */
+  combleLesPointsFaibles: refs('weaponGroup').optional(),
+  /** ADE3 25 l.34 */
+  visiere: visiereSchema.optional(),
   /** LDB 63 l.86 */
   apIgnoredOnEven: z.boolean().optional(),
   /** CRB 087 l.48 ; CRB 036 l.19 */
@@ -169,6 +179,10 @@ export const qualityCapabilitiesSchema = nommerChamps(z.strictObject({
   encPorteeUn: { label: 'Encombrement 1 même portée' },
   fatigueDuVoyageDoublee: { label: 'Fatigue du voyage doublée', hint: 'Portée, la pièce double les États Exténué de la Fatigue du voyage due à l’Encombrement' },
   layerable: { label: 'Superposable' },
+  pardessus: { label: 'Se porte par-dessus', hint: 'La pièce se porte sur toute couche inférieure, malgré les couches admises de son type' },
+  dessousRequis: { label: 'Couche exigée dessous', hint: 'La pièce ne se porte que sur une armure de cette couche, à chacune de ses Localisations' },
+  combleLesPointsFaibles: { label: 'Comble les points faibles', hint: 'Types d’armure qui, portés sur la pièce à la même Localisation, gardent leurs PA contre un critique d’empalement' },
+  visiere: { label: 'Visière', hint: 'La pièce s’ouvre et se ferme' },
   apIgnoredOnEven: { label: 'Armure ignorée sur un résultat pair' },
   apIgnoredOnEvenLocation: { label: 'Armure ignorée sur une Localisation paire', hint: 'Le numéro de Localisation, jet pour toucher inversé, est pair' },
   apIgnoredOnCrit: { label: 'Armure ignorée sur un Coup Critique' },

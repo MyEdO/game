@@ -4733,6 +4733,18 @@
           "silver": 0,
           "brass": 0
         }
+      },
+      {
+        "when": {
+          "coeur": "4e",
+          "rule": "armures-ade3"
+        },
+        "source": {
+          "book": "archives-de-l-empire-3",
+          "page": 37,
+          "note": "ADE3 26 l.16"
+        },
+        "qualities": []
       }
     ]
   },
@@ -4958,6 +4970,18 @@
           "silver": 0,
           "brass": 0
         }
+      },
+      {
+        "when": {
+          "coeur": "4e",
+          "rule": "armures-ade3"
+        },
+        "source": {
+          "book": "archives-de-l-empire-3",
+          "page": 37,
+          "note": "ADE3 26 l.18"
+        },
+        "qualities": []
       }
     ]
   },
@@ -5009,6 +5033,19 @@
           "silver": 0,
           "brass": 0
         }
+      },
+      {
+        "when": {
+          "coeur": "4e",
+          "rule": "armures-ade3"
+        },
+        "source": {
+          "book": "archives-de-l-empire-3",
+          "page": 37,
+          "note": "ADE3 26 l.21"
+        },
+        "enc": 3,
+        "qualities": []
       }
     ]
   },
@@ -5072,6 +5109,18 @@
         },
         "enc": 1,
         "penalitesDePort": []
+      },
+      {
+        "when": {
+          "coeur": "4e",
+          "rule": "armures-ade3"
+        },
+        "source": {
+          "book": "archives-de-l-empire-3",
+          "page": 37,
+          "note": "ADE3 26 l.20"
+        },
+        "qualities": []
       }
     ]
   },
@@ -5123,6 +5172,19 @@
           "silver": 0,
           "brass": 0
         }
+      },
+      {
+        "when": {
+          "coeur": "4e",
+          "rule": "armures-ade3"
+        },
+        "source": {
+          "book": "archives-de-l-empire-3",
+          "page": 37,
+          "note": "ADE3 26 l.19"
+        },
+        "enc": 4,
+        "qualities": []
       }
     ]
   },
@@ -5177,6 +5239,29 @@
           "brass": 0
         },
         "enc": 2
+      },
+      {
+        "when": {
+          "coeur": "4e",
+          "rule": "armures-ade3"
+        },
+        "source": {
+          "book": "archives-de-l-empire-3",
+          "page": 37,
+          "note": "ADE3 26 l.26"
+        },
+        "pa": 3,
+        "qualities": [
+          {
+            "id": "impenetrable"
+          },
+          {
+            "id": "doublure-requise"
+          },
+          {
+            "id": "points-faibles"
+          }
+        ]
       }
     ]
   },
@@ -5246,6 +5331,23 @@
             "dr": -2
           }
         ]
+      },
+      {
+        "when": {
+          "coeur": "4e",
+          "rule": "armures-ade3"
+        },
+        "source": {
+          "book": "archives-de-l-empire-3",
+          "page": 37,
+          "note": "ADE3 26 l.30"
+        },
+        "pa": 3,
+        "price": {
+          "gold": 2,
+          "silver": 0,
+          "brass": 0
+        }
       }
     ]
   },
@@ -5305,6 +5407,18 @@
           "brass": 0
         },
         "penalitesDePort": []
+      },
+      {
+        "when": {
+          "coeur": "4e",
+          "rule": "armures-ade3"
+        },
+        "source": {
+          "book": "archives-de-l-empire-3",
+          "page": 37,
+          "note": "ADE3 26 l.28"
+        },
+        "pa": 3
       }
     ]
   },
@@ -5367,6 +5481,30 @@
           "brass": 0
         },
         "penalitesDePort": []
+      },
+      {
+        "when": {
+          "coeur": "4e",
+          "rule": "armures-ade3"
+        },
+        "source": {
+          "book": "archives-de-l-empire-3",
+          "page": 37,
+          "note": "ADE3 26 l.29"
+        },
+        "pa": 3,
+        "penalitesDePort": [],
+        "qualities": [
+          {
+            "id": "impenetrable"
+          },
+          {
+            "id": "doublure-requise"
+          },
+          {
+            "id": "points-faibles"
+          }
+        ]
       }
     ]
   },
@@ -5420,8 +5558,486 @@
           "silver": 0,
           "brass": 0
         }
+      },
+      {
+        "when": {
+          "coeur": "4e",
+          "rule": "armures-ade3"
+        },
+        "source": {
+          "book": "archives-de-l-empire-3",
+          "page": 37,
+          "note": "ADE3 26 l.27"
+        },
+        "pa": 3,
+        "qualities": [
+          {
+            "id": "impenetrable"
+          },
+          {
+            "id": "pardessus"
+          },
+          {
+            "id": "points-faibles"
+          }
+        ]
       }
     ]
+  },
+  {
+    "id": "doublure",
+    "type": "trappings",
+    "label": "Doublure",
+    "accord": "feminin",
+    "categorie": "armor",
+    "subType": {
+      "id": "doublure"
+    },
+    "enc": 1,
+    "availability": "limitee",
+    "reach": null,
+    "loc": "Bras, Corps, Jambes",
+    "damage": null,
+    "qualities": [],
+    "price": {
+      "gold": 0,
+      "silver": 18,
+      "brass": 0
+    },
+    "source": {
+      "book": "archives-de-l-empire-3",
+      "page": 37,
+      "note": "ADE3 26 l.8"
+    },
+    "shape": {
+      "id": "veste"
+    },
+    "gatedByRule": {
+      "id": "armures-ade3"
+    }
+  },
+  {
+    "id": "doublure-renforcee",
+    "type": "trappings",
+    "label": "Doublure renforcée",
+    "accord": "feminin",
+    "categorie": "armor",
+    "subType": {
+      "id": "doublure"
+    },
+    "enc": 1,
+    "availability": "limitee",
+    "reach": null,
+    "loc": "Bras, Corps, Jambes",
+    "pa": 1,
+    "damage": null,
+    "qualities": [
+      {
+        "id": "partielle"
+      },
+      {
+        "id": "renforcee"
+      }
+    ],
+    "price": {
+      "gold": 2,
+      "silver": 0,
+      "brass": 0
+    },
+    "source": {
+      "book": "archives-de-l-empire-3",
+      "page": 37,
+      "note": "ADE3 26 l.9"
+    },
+    "shape": {
+      "id": "veste"
+    },
+    "gatedByRule": {
+      "id": "armures-ade3"
+    }
+  },
+  {
+    "id": "cale",
+    "type": "trappings",
+    "label": "Cale matelassée",
+    "accord": "feminin",
+    "categorie": "armor",
+    "subType": {
+      "id": "doublure"
+    },
+    "enc": 0,
+    "availability": "limitee",
+    "reach": null,
+    "loc": "Tête",
+    "damage": null,
+    "qualities": [],
+    "price": {
+      "gold": 0,
+      "silver": 2,
+      "brass": 0
+    },
+    "source": {
+      "book": "archives-de-l-empire-3",
+      "page": 37,
+      "note": "ADE3 26 l.10"
+    },
+    "shape": {
+      "id": "calotte"
+    },
+    "gatedByRule": {
+      "id": "armures-ade3"
+    }
+  },
+  {
+    "id": "camail",
+    "type": "trappings",
+    "label": "Camail",
+    "accord": "masculin",
+    "categorie": "armor",
+    "subType": {
+      "id": "doublure"
+    },
+    "enc": 1,
+    "availability": "limitee",
+    "reach": null,
+    "loc": "Tête",
+    "pa": 1,
+    "damage": null,
+    "qualities": [
+      {
+        "id": "partielle"
+      },
+      {
+        "id": "renforcee"
+      }
+    ],
+    "price": {
+      "gold": 0,
+      "silver": 12,
+      "brass": 0
+    },
+    "source": {
+      "book": "archives-de-l-empire-3",
+      "page": 37,
+      "note": "ADE3 26 l.11"
+    },
+    "shape": {
+      "id": "coiffe"
+    },
+    "gatedByRule": {
+      "id": "armures-ade3"
+    }
+  },
+  {
+    "id": "veste-de-brigandine",
+    "type": "trappings",
+    "label": "Veste de brigandine",
+    "accord": "feminin",
+    "categorie": "armor",
+    "subType": {
+      "id": "brigandine"
+    },
+    "enc": 3,
+    "availability": "limitee",
+    "reach": null,
+    "loc": "Bras, Corps",
+    "pa": 2,
+    "damage": null,
+    "qualities": [
+      {
+        "id": "pardessus"
+      }
+    ],
+    "price": {
+      "gold": 3,
+      "silver": 0,
+      "brass": 0
+    },
+    "source": {
+      "book": "archives-de-l-empire-3",
+      "page": 37,
+      "note": "ADE3 26 l.23"
+    },
+    "shape": {
+      "id": "veste"
+    },
+    "gatedByRule": {
+      "id": "armures-ade3"
+    }
+  },
+  {
+    "id": "justaucorps-de-brigandine",
+    "type": "trappings",
+    "label": "Justaucorps de brigandine",
+    "accord": "masculin",
+    "categorie": "armor",
+    "subType": {
+      "id": "brigandine"
+    },
+    "enc": 2,
+    "availability": "limitee",
+    "reach": null,
+    "loc": "Corps",
+    "pa": 2,
+    "damage": null,
+    "qualities": [
+      {
+        "id": "pardessus"
+      }
+    ],
+    "price": {
+      "gold": 2,
+      "silver": 0,
+      "brass": 0
+    },
+    "source": {
+      "book": "archives-de-l-empire-3",
+      "page": 37,
+      "note": "ADE3 26 l.24"
+    },
+    "shape": {
+      "id": "justaucorps"
+    },
+    "gatedByRule": {
+      "id": "armures-ade3"
+    }
+  },
+  {
+    "id": "bassinet",
+    "type": "trappings",
+    "label": "Bassinet",
+    "accord": "masculin",
+    "categorie": "armor",
+    "subType": {
+      "id": "plate"
+    },
+    "enc": 2,
+    "availability": "rare",
+    "reach": null,
+    "loc": "Tête",
+    "pa": 3,
+    "penalitesDePort": [
+      {
+        "competence": {
+          "id": "perception"
+        },
+        "valeur": -20
+      }
+    ],
+    "damage": null,
+    "qualities": [
+      {
+        "id": "impenetrable"
+      },
+      {
+        "id": "visiere"
+      },
+      {
+        "id": "points-faibles"
+      }
+    ],
+    "price": {
+      "gold": 3,
+      "silver": 0,
+      "brass": 0
+    },
+    "descRef": {
+      "book": "archives-de-l-empire-3",
+      "ch": "27",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "bascinet",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "458e48a0f82d6a3f"
+        }
+      ]
+    },
+    "source": {
+      "book": "archives-de-l-empire-3",
+      "page": 38,
+      "note": "ADE3 27 l.11-15 ; ADE3 26 l.31"
+    },
+    "shape": {
+      "id": "heaume"
+    },
+    "gatedByRule": {
+      "id": "armures-ade3"
+    },
+    "avantagesDuModele": {
+      "paDeFaceAuTir": 1
+    }
+  },
+  {
+    "id": "armet",
+    "type": "trappings",
+    "label": "Armet",
+    "accord": "masculin",
+    "categorie": "armor",
+    "subType": {
+      "id": "plate"
+    },
+    "enc": 2,
+    "availability": "rare",
+    "reach": null,
+    "loc": "Tête",
+    "pa": 3,
+    "penalitesDePort": [
+      {
+        "competence": {
+          "id": "perception"
+        },
+        "valeur": -20
+      }
+    ],
+    "damage": null,
+    "qualities": [
+      {
+        "id": "impenetrable"
+      },
+      {
+        "id": "visiere"
+      },
+      {
+        "id": "points-faibles"
+      }
+    ],
+    "price": {
+      "gold": 3,
+      "silver": 0,
+      "brass": 0
+    },
+    "descRef": {
+      "book": "archives-de-l-empire-3",
+      "ch": "27",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "armet",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 2,
+          "sum": "316db2f22075187b"
+        }
+      ]
+    },
+    "source": {
+      "book": "archives-de-l-empire-3",
+      "page": 38,
+      "note": "ADE3 27 l.19-28 ; ADE3 26 l.32"
+    },
+    "shape": {
+      "id": "heaume"
+    },
+    "gatedByRule": {
+      "id": "armures-ade3"
+    },
+    "avantagesDuModele": {
+      "usure": {
+        "table": {
+          "id": "degats-de-l-armet"
+        },
+        "deblocage": {
+          "metier": {
+            "id": "metier",
+            "spec": "forgeron"
+          },
+          "difficulte": "difficile",
+          "when": {
+            "kind": "any",
+            "of": [
+              {
+                "kind": "hasItem",
+                "objet": {
+                  "id": "outils-professionnels"
+                },
+                "portee": "compagnie"
+              },
+              {
+                "kind": "hasItem",
+                "objet": {
+                  "id": "outils-professionnels-forgeron"
+                },
+                "portee": "compagnie"
+              }
+            ]
+          },
+          "refus": {
+            "texte": "Réparer ce mécanisme demande des Outils professionnels de forgeron, que personne ne porte dans la compagnie."
+          }
+        }
+      }
+    }
+  },
+  {
+    "id": "salade",
+    "type": "trappings",
+    "label": "Salade",
+    "accord": "feminin",
+    "categorie": "armor",
+    "subType": {
+      "id": "plate"
+    },
+    "enc": 2,
+    "availability": "rare",
+    "reach": null,
+    "loc": "Tête",
+    "pa": 3,
+    "penalitesDePort": [
+      {
+        "competence": {
+          "id": "perception"
+        },
+        "valeur": -20
+      }
+    ],
+    "damage": null,
+    "qualities": [
+      {
+        "id": "impenetrable"
+      },
+      {
+        "id": "visiere"
+      },
+      {
+        "id": "points-faibles"
+      }
+    ],
+    "price": {
+      "gold": 4,
+      "silver": 0,
+      "brass": 0
+    },
+    "descRef": {
+      "book": "archives-de-l-empire-3",
+      "ch": "27",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "sallet",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "1ad3fc931ec35b62"
+        }
+      ]
+    },
+    "source": {
+      "book": "archives-de-l-empire-3",
+      "page": 38,
+      "note": "ADE3 27 l.32-34 ; ADE3 26 l.33"
+    },
+    "shape": {
+      "id": "heaume"
+    },
+    "gatedByRule": {
+      "id": "armures-ade3"
+    },
+    "avantagesDuModele": {
+      "blessuresDeCritiqueEnMoins": 1
+    }
   },
   {
     "id": "armure-legere",
@@ -5460,6 +6076,7 @@
       "id": "armure-regles-rapides"
     },
     "remplace": [
+      "doublure",
       "cuir-souple",
       "cuir-bouilli"
     ],
@@ -5539,7 +6156,8 @@
       "id": "armure-regles-rapides"
     },
     "remplace": [
-      "mailles"
+      "mailles",
+      "brigandine"
     ],
     "variants": [
       {
@@ -24721,7 +25339,28 @@
     },
     "shape": {
       "id": "plastron"
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "4e",
+          "rule": "armures-ade3"
+        },
+        "source": {
+          "book": "archives-de-l-empire-3",
+          "page": 36,
+          "note": "ADE3 25 l.26, l.64"
+        },
+        "qualities": [
+          {
+            "id": "impenetrable"
+          },
+          {
+            "id": "pardessus"
+          }
+        ]
+      }
+    ]
   },
   {
     "id": "sel-sacre",

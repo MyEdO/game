@@ -115,7 +115,7 @@ import { battleRng } from './battleRng';
 import { laisserPartirLesSortants, piloteInterrompu } from './partyWipe';
 import { type AuteurDuGeste, journaliser } from './combatLog';
 import { tablesPosees } from './tablesPosees';
-import { cloturer, comptePorteursDeSuite, confierAuGeste, gesteOuvert, MAIN_RENDUE } from './combatEffects';
+import { cloturer, comptePorteursDeSuite, confierAuGeste, confierLaSuite, gesteOuvert, MAIN_RENDUE } from './combatEffects';
 import { siegeDe, tenuParUnHumain } from './sieges';
 import { voyageursDuMeta } from './voyageursDuTrajet';
 import { FENETRE_DU_JET, jouerLaPaireDuJet, jouerLeDrive, prendreLesReglagesDeLaDecision, TOUT_RESOUDRE } from './combatAuto';
@@ -1572,6 +1572,8 @@ function commitStep(get: Get, set: Set, steps: CascadeStep[], i: number, pilote:
     bornes = fenetreInsertion?.bornes ?? null;
     fenetreInsertion = fenetreAvant;
   }
+  // LDB 17 l.32 : jouée, l'étape n'attend plus le sort de son coup.
+  if (get().critiquesSuspendus.some((c) => c.etapeId === step.id)) set((s) => ({ critiquesSuspendus: s.critiquesSuspendus.filter((c) => c.etapeId !== step.id) }));
   // L'étape VALIDÉE garde sa conséquence (`outcome`) pour rester LISIBLE dans la pile à l'écran. Une
   // étape d'AFFICHAGE porte son contenu d'avance (`outcome` pré-rempli) avec un applier muet → on le
   // PRÉSERVE (sinon le journal vide l'effacerait à la validation).
@@ -1874,6 +1876,18 @@ export function passerLeTestSansObjet(get: Get, set: Set): void {
 export function annulerLEtapeCourante(get: Get, set: Set): void {
   const p = garanti(get().pendingCascade, 'cascade', 'séquence de l’étape annulée');
   passerLEtapeCourante(get, set, garanti(p.participants[p.cursor]?.annulable, p.cursor, 'étape annulable').remplacement);
+}
+
+/** Les étapes `ids`, à jouer, tombent sans jet : sorties de la séquence ouverte, leur suite confiée à ce qui attend encore
+ *  (`confierLaSuite`) ; l'étape courante se saute (`passerLEtapeCourante`). */
+export function laisserTomberLesEtapes(get: Get, set: Set, ids: readonly string[]): void {
+  const p = get().pendingCascade;
+  if (!p) return;
+  const courante = p.participants[p.cursor];
+  const tombees = p.participants.filter((st) => st !== courante && ids.includes(st.id));
+  if (tombees.length) set({ pendingCascade: { ...p, participants: p.participants.filter((st) => !tombees.includes(st)) } });
+  confierLaSuite(set, tombees.flatMap((st) => st.meta?.apresSuite ?? []));
+  if (courante && ids.includes(courante.id)) passerLEtapeCourante(get, set);
 }
 
 /**

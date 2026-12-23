@@ -2541,6 +2541,49 @@
     "hint": "Les armures légère, moyenne et lourde, d’une pièce, remplacent en vente les armures par pièces. Les armures de monture restent en vente. Les pièces déjà possédées se fondent dans leur armure d’une pièce, et désactiver l’option ne rend pas les pièces. Désactivé par défaut."
   },
   {
+    "id": "armures-ade3",
+    "type": "reglesOptionnelles",
+    "label": "Armures d'Archives III",
+    "ref": "ADE3 25 l.16-66 ; ADE3 26 l.5-33 ; ADE3 27 l.5-34 ; ADE3 24 l.5-30",
+    "source": {
+      "book": "archives-de-l-empire-3",
+      "page": 36
+    },
+    "group": "Possessions",
+    "kind": "flag",
+    "default": false,
+    "coeur": "4e",
+    "reprojetteEquipement": true,
+    "hint": "La table des armures d’Archives III remplace celle du livre de base et met en vente les doublures, les brigandines, le bassinet, l’armet et la salade. Cuirs et mailles ne se portent plus que sous une brigandine ou un plastron, une doublure sous toute armure. L’équipement possédé se recalcule à l’activation comme à la désactivation. Désactivé par défaut."
+  },
+  {
+    "id": "armure-recuperee",
+    "type": "reglesOptionnelles",
+    "label": "Armure prise à autrui",
+    "ref": "ADE3 22 l.11-33",
+    "maison": "ADE3 22 l.11 laisse au MJ de dire quand une armure va, ne va pas, ou se tire : le jeu tire une fois, par héros, pour toute pièce faite pour un autre. Une pièce faite pour un porteur d’une autre Taille ne va pas, sans tirer. ADE3 22 l.27 : ajuster une armure sans PA compte 1 PA par Localisation.",
+    "group": "Possessions",
+    "kind": "flag",
+    "default": true,
+    "coeur": "4e",
+    "hint": "Un héros essaie une armure prise à autrui avant de la porter. Elle lui va, le gêne, et pèse alors tout son Encombrement même portée, ou ne lui va pas. Une armure mal ajustée se fait ajuster comme une réparation. Chaque héros n’essaie une pièce qu’une fois. Une armure achetée, reçue à la création ou en récompense est faite pour lui. Activé par défaut."
+  },
+  {
+    "id": "reparation-dr-par-heure",
+    "type": "reglesOptionnelles",
+    "label": "Réparer soi-même : DR de travail par heure",
+    "ref": "LDB 63 l.66",
+    "maison": "LDB 63 l.66 laisse un héros réparer son armure sans dire en combien de temps : durée maison, calculée sur les DR qu’ADE3 24 l.19-24 demande par PA. Au défaut de 5 DR par heure, 1 PA de cuir ou de brigandine prend 1 heure, 1 PA de mailles 2 heures et 1 PA de plate 3 heures.",
+    "group": "Possessions",
+    "kind": "param",
+    "default": 5,
+    "min": 1,
+    "max": 5,
+    "step": 1,
+    "coeur": "4e",
+    "hint": "Plus la valeur est haute, plus un héros qui répare sans Test va vite. Les heures par PA s’arrondissent à l’inférieur."
+  },
+  {
     "id": "animaux-par-soigneur",
     "type": "reglesOptionnelles",
     "label": "Animaux par soigneur",

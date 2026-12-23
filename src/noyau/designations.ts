@@ -25,6 +25,7 @@ import { profilsStandardDe } from '../data/schemas/catalogue/porteurs';
 import { collectionDuCatalogue, entreeDe } from '../data/schemas/catalogue/catalogue';
 import { sourcesDuCatalogue } from '../engine/croissances';
 import { trappingsInstanciables } from '../data/schemas/catalogue/trappingsInstanciables';
+import { t } from '../i18n';
 import { file as fichierActions } from '../data/schemas/defs/actions';
 import {
   cleDEntrainement,
@@ -36,6 +37,7 @@ import {
 import { capacitesMagiques, qualitesDArtisanat } from '../data/schemas/catalogue/objets';
 import { parseRefKey, refKey } from '../engine/careerSlots';
 import { refLabel } from '../data/schemas/catalogue/libelles';
+import { cleDuTravail } from '../engine/repair';
 import { competencesDeLAtelier } from './entreprises';
 import { testeDeLaCle } from '../engine/skills';
 import { libelleDuTeste } from './rollSeam';
@@ -225,6 +227,9 @@ export type IdDeCompetenceOuDeTalent = string;
 export type IdDEntrainement = string;
 /** La clé d'un Talent à apprendre hors carrière et de sa spécialisation (`cleDuTalentAApprendre`). LDB 23 l.68 */
 export type IdDeTalentAApprendre = string;
+/** Un travail sur un objet porté : le réparer, ou l'ajuster à son porteur, par sa clé (`cleDuTravail`, `engine/repair.ts`).
+ *  ADE3 22 l.27 */
+export type IdDeTravail = string;
 /** Une voie du Test de groupe de l'étape courante de la séquence ouverte (`CascadeStep.voies`), par sa clé (`cleDuTeste`).
  *  LDB 12 l.195 ; EDOC 08 l.27 */
 export type IdDeVoie = string;
@@ -608,6 +613,18 @@ export const DESIGNATIONS = {
     nom: (s) => {
       const cat = catalogueDu(s);
       return (cle) => libelleDEntrainement(parseRefKey(cle), cat);
+    },
+  },
+  IdDeTravail: {
+    mot: 'id de travail',
+    lire: (s) => lesObjets(s).flatMap((i) => [cleDuTravail(i.uid, false), ...(i.kind === 'armor' ? [cleDuTravail(i.uid, true)] : [])]),
+    nom: (s) => {
+      const objet = indexe(lesObjets(s), (i) => i.uid, itemLabel);
+      return (cle) => {
+        const { id, spec } = parseRefKey(cle);
+        const nom = objet(id);
+        return nom === null || spec === undefined ? nom : t('ajustement.titre', { objet: nom });
+      };
     },
   },
   IdDeVoie: {

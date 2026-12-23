@@ -22,7 +22,14 @@ import { ELAN_NUL } from './elan';
 import { RNG, rollDice, fluxDerive, tirerUn, type DiceSpec } from './dice';
 import { findTableEntry } from './tables';
 import { garanti } from '../lib/garanti';
-import { armuresRapides, contexteDeNaissanceDObjet, rapprocherDesMutations, recomputeLoadout, emptyArmour, resoudreLesDotations } from './items';
+import {
+  armuresSousLesRegles,
+  contexteDeNaissanceDObjet,
+  recomputeLoadout,
+  emptyArmour,
+  rapprocherDesMutations,
+  resoudreLesDotations,
+} from './items';
 import { attachMutation, tablesDeCiblesDe } from './corruption';
 import { doterLePorteur } from './bourse';
 import { groupsFor } from './groups';
@@ -797,7 +804,7 @@ export function tailleDuHeros(talents: readonly { talentId: string }[], variante
 }
 
 /** Le héros des valeurs résolues `r`, sans aucun tirage : Traits d'espèce, Taille, Blessures, effets d'acquisition des
- *  Talents, Chance et Détermination, sorts, armures d'une pièce (`armuresRapides`), loadout. Une fourchette ou une Cible
+ *  Talents, Chance et Détermination, sorts, armures d'une pièce (`armuresSousLesRegles`), loadout. Une fourchette ou une Cible
  *  de mutation à tirer est refusée. #6127 */
 export function assemblerLeHeros(r: HerosResolu, cat: Catalogue = catalogueDuProcessus()): Combatant {
   const sp = r.espece;
@@ -832,7 +839,7 @@ export function assemblerLeHeros(r: HerosResolu, cat: Catalogue = catalogueDuPro
     conditions: [],
     weapons: [],
     armour: emptyArmour(),
-    items: armuresRapides(r.items, cat),
+    items: armuresSousLesRegles(r.items, cat),
     ...(r.mentions ? { mentions: r.mentions } : {}),
     skills: r.skills,
     talents,

@@ -480,7 +480,7 @@ const RECOUVRES: readonly (readonly [string, string, string])[] = [
  * hors du type de l'entrée le dit par sa raison (`RAISONS_DES_ZEROS`) ; il reste au rapport.
  */
 const ZEROS: Readonly<Record<string, readonly string[]>> = {
-  ActivityDef: ['rounds', 'stakeForm'],
+  ActivityDef: ['coeur', 'rounds', 'stakeForm'],
   BookData: ['dir', 'language', 'niveauDeSection', 'pdf', 'teneur', 'titresCites'],
   CareerData: ['coeur'],
   CreatureData: ['milieux', 'provenanceDeLAjustement', 'provenanceDesMilieux'],
@@ -511,6 +511,7 @@ const ZEROS: Readonly<Record<string, readonly string[]>> = {
  *  une autre vue) ou par clé dynamique. Les clés d'ENVELOPPE sans lecteur, elles, sont classées par le
  *  rapport (`CLES_ENVELOPPE`). */
 const RAISONS_DES_ZEROS: Readonly<Record<string, string>> = {
+  'ActivityDef.coeur': 'lu sous la vue structurelle `{ source, coeur }` par `coeurDeLEntree` (`src/data/schemas/catalogue/catalogue.ts`), qui sert `offertASonEdition` (ADE3 24 l.26-30)',
   'BookData.dir': 'lu sous la vue `EntreeDeLivre` par `estLivreExtrait` (`src/data/schemas/source/livre-extrait.ts`) et `scripts/raw/_lib.mjs`',
   'BookData.language': 'lu par `scripts/docs/build-ajouter-donnee.mjs`, sur le registre JSON',
   'BookData.niveauDeSection': 'lu sous la vue `EntreeDeLivre` par `scripts/raw/_lib.mjs#niveauxDeSectionDe`',

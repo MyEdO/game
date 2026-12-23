@@ -70,6 +70,7 @@ import {
   reprendreApresSauvegarde,
   cloreLaReprise,
   avancerLaFileDuDestin,
+  laisserTomberLeCoup,
   poursuivreLaSerie,
   advanceTurn,
   franchirLeTour,
@@ -141,6 +142,7 @@ import {
 } from './combatManeuvers';
 import { resolveWeaponArea } from './combatArea';
 import { removeEntity, applyZoneCrossings, displaceSmaller } from './combatPlacement';
+import { qualiteACapacite } from '../engine/qualities/dispatch';
 import { hasBattement, hasDesarmer, dualStrikeDefensePenalty, attackModesFor } from '../engine/combatFeatures/dispatch';
 import { cibleDegagee, makeLosMemo } from './monde/lineOfSight';
 import { smokeOf, captureMoveSnapshot, capDeLaFormation, formationDeCombat, moveEnv, campAuContact } from './monde/combatGeometry';
@@ -186,13 +188,14 @@ import {
   jouerLesClotures,
   gesteOuvert,
   confierLaSuite,
+  remettreLeDon,
   runFlow,
 } from './combatEffects';
 import { combatConditionCtx } from './combat/flowEval';
 import type { MovementBlockReason } from './combatFlow';
 import { entrerParLaPoursuite, mettreAuContactDeLaProie, offrirDeRenoncerAuCoup } from './poursuiteDuCombat';
 import { t } from '../i18n';
-import { backstabWeapon, coupAuJet, coupAApplique, type AttackResult } from '../engine/combat';
+import { backstabWeapon, coupAuJet, coupAApplique, jetPourToucherDe, type AttackResult } from '../engine/combat';
 import {
   setContact,
   setEngaged,
@@ -222,9 +225,11 @@ import {
   chargerLesArmesDuCombattant,
   unloadWeapon,
   choisirLaMunition,
+  casqueAVisiere,
   setCompatibleAvecSangle,
   objetTenu,
   bouclierUtilisable,
+  refusDuMecanisme,
   ficheDObjetPorte,
 } from '../engine/items';
 import { objetDuNarratif, presetDuNarratif } from './monde/resolveursDuNarratif';
@@ -352,7 +357,7 @@ import { capDuGroupe, acteursEnJeu, actorIn, corpsDuCouple, inBattleId, porteurP
 import { effectifDeLaCompagnie, membreParId, type CampsDeLaRencontre } from './compagnies';
 import { quitterLeTravail } from './travailDesCompagnies';
 import { refusDeDepenserLaDetermination } from './determinationDuJet';
-import { porteurDeLObjet } from './monde/carrier';
+import { ecrireLesPorteurs, objetsDuPorteur, porteurDeLObjet, resolveCarrier } from './monde/carrier';
 import { garanti } from '../lib/garanti';
 import { aPorteeDe } from './monde/exploreNav';
 import { aiDriven, controlsCombatant, decidingSeat } from './netOwnership';
@@ -446,6 +451,25 @@ export function refusDePrendreLaPanoplie(s: Jeu & Partial<CatalogueDeLaPartie>, 
   const lo = hero.loadouts?.find((l) => l.id === loadoutId);
   if (!lo) return { motif: 'loadoutNotFound' };
   return setCompatibleAvecSangle(hero, lo, catalogueDu(s)) ? null : { motif: 'sangleIncompatible' };
+}
+
+/** Refus d'ouvrir ou de fermer la visière du casque `uid` : personne ne le porte ; en combat, le tour (`refusDuTourDe`), un
+ *  casque que l'actif ne porte pas, puis les gates de l'offre `visiere` ; hors combat, un objet sans visière ; un
+ *  mécanisme bloqué (`refusDuMecanisme`). Verdict
+ *  UNIQUE de `basculerLaVisiere` et de son offre (`gestesDeLObjet`). ADE3 25 l.34 */
+export function refusDeBasculerLaVisiere(s: Jeu & Partial<CatalogueDeLaPartie>, uid: string): RaisonDuRefus | null {
+  const cat = catalogueDu(s);
+  const porteurId = porteurDeLObjet(s, uid);
+  if (porteurId === undefined) return { motif: 'objetSansPorteur' };
+  if (s.battle) {
+    const refus = refusDuTourDe(s, porteurId, { motif: 'inventoryLocked' });
+    if (refus) return refus;
+    const actif = garanti(inBattleId(s.battle, porteurId), porteurId, 'actif du combat');
+    const casque = casqueAVisiere(actif, cat);
+    return casque?.uid === uid ? refusDuMecanisme(casque, cat) ?? refusDeLOffreHorsDuTour(s, 'visiere') : { motif: 'noVisor' };
+  }
+  const it = objetsDuPorteur(garanti(resolveCarrier(s, porteurId), porteurId, 'porteur')).find((i) => i.uid === uid);
+  return it && qualiteACapacite(it, 'visiere', cat) ? refusDuMecanisme(it, cat) : { motif: 'noVisor' };
 }
 
 /** Refus d'incanter `spell` de `lanceur`, lu sur l'objet `supportUid` s'il en désigne un. En combat : le tour (`refusDuTourDe`),
@@ -999,7 +1023,7 @@ function resoudreLeCoup(get: Get, set: Set, pa: PendingAttack, lance: AttackResu
     if (pa.siege && pa.center) {
       const lines = lance.hit && lance.damage != null
         ? resolveWeaponArea(get, set,
-          { attacker, weapon, damage: lance.damage, location: lance.location ?? 'corps', distanceTiles: distanceDeCombat(get().scene, attacker, target, get().catalogue), center: pa.center },
+          { attacker, weapon, damage: lance.damage, jet: jetPourToucherDe(lance), location: lance.location ?? 'corps', distanceTiles: distanceDeCombat(get().scene, attacker, target, get().catalogue), center: pa.center },
           battleAreaTargets(get), battleRng()).lines
         : [];
       set({ battle: { ...markActed(get, set), action: null, preview: null, log: prolonger(get(), get().battle!.log, evLines(lines, 'tir', attacker.id)) } });
@@ -1829,6 +1853,22 @@ export function createCombatSlice(get: Get, set: Set) {
       bus.emit(EVT.SCENE_DIRTY);
     },
 
+    /** Ouvre ou ferme la visière du casque `uid` : en combat, au prix de l'Action de l'actif. ADE3 25 l.34 */
+    basculerLaVisiere: (uid: string) => {
+      const s = get();
+      const refus = refusDeBasculerLaVisiere(s, uid);
+      if (refus) return void refuserGesteDuSiege(get, set, refus);
+      const porteurId = porteurDeLObjet(s, uid)!;
+      set(ecrireLesPorteurs(s, {
+        [porteurId]: (items) => items.map((i) => (i.uid === uid ? { ...i, visiereOuverte: i.visiereOuverte ? undefined : true } : i)),
+      }, s.catalogue));
+      const active = inBattleId(get().battle, porteurId);
+      if (!active) return;
+      active.aiming = false; // une autre action que le tir gâche la visée
+      set({ battle: { ...markActed(get, set), action: null, log: prolonger(get(), get().battle!.log, [evDuGeste('detail', { id: active.id, nom: nomDe(active) }, { verbe: 'joue', entite: { kind: 'action', id: 'visiere' } })]) } });
+      bus.emit(EVT.SCENE_DIRTY);
+    },
+
     // ── Action Viser (LDB 14 l.61) ──
     prendreLaVisee: () => {
       const battle = get().battle;
@@ -1960,7 +2000,8 @@ export function createCombatSlice(get: Get, set: Set) {
       const action = actionsAuthorees(ent, s.flags).find((a) => a.id === actionId)!;
       const idx = Number(idxStr);
       const eff = flowEffects(action.flow)[idx];
-      nePeutPasDifferer(applyEffects(get, set, [eff.type === 'giveTrapping' ? { ...eff, heroId: active.id } : eff]), 'combatSlice.pickupItem');
+      if (eff.type === 'giveTrapping') remettreLeDon(get, set, eff, active.id);
+      else nePeutPasDifferer(applyEffects(get, set, [eff]), 'combatSlice.pickupItem');
       // La feuille prise se FERME par un drapeau (`cleFeuilleRamassee`), jamais en réécrivant le Flow de
       // l'action : le document de scène est de la DONNÉE d'auteur, l'état de la partie vit dans les
       // drapeaux — et c'est le même drapeau que la fouille en exploration lit pour ne pas redonner ce
@@ -2531,6 +2572,7 @@ export function choixDuCombat(get: Get, set: Set): Pick<CorpsDesChoix, 'destin' 
     eviter: () => {
       const p = get().pendingFateSave;
       if (p?.source !== 'hit' && p?.source !== 'avantLesDegats') return; // `fateSaveOptions` : seul un coup s'évite
+      if (p.source === 'hit') laisserTomberLeCoup(get, set, p); // LDB 17 l.32
       const hero = porteurParId(get(), p.heroId);
       avancerLaFileDuDestin(get, set);
       if (!hero) return;

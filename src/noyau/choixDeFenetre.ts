@@ -50,7 +50,7 @@ import { qualitesDArtisanat } from '../data/schemas/catalogue/objets';
 import { libelleDePsy } from '../engine/psych/ciblage';
 import { possessionLabel } from '../engine/possession';
 import { ciblesDeDressage } from './dressageDInterlude';
-import { fromBrass, libelleDuStatut, toBrass, type Money } from '../engine/money';
+import { formatMoney, fromBrass, libelleDuStatut, toBrass, type Money } from '../engine/money';
 import { identitesDuTalent, type SensDuStatut } from '../engine/social';
 import { bourseOf } from '../engine/bourse';
 import { refKey } from '../engine/careerSlots';
@@ -104,7 +104,7 @@ import { seatOwns } from './sieges';
 import type { IdDeHeros, IdDeRangee } from './designations';
 import { catalogEntryOf } from '../engine/articles';
 import {
-  BAISSES_DE_PRIX_MAX, MODES_DE_MARCHE, ficheDeLArticle, contexteDAchat, demandeDuTroc, devisDeTroc, devisDeVente, devisDuPanier, exemplaireCede, libelleDeLaRepartition, objetsAReparer,
+  BAISSES_DE_PRIX_MAX, MODES_DE_MARCHE, ficheDeLArticle, contexteDAchat, coutDeReparation, demandeDuTroc, devisDeTroc, devisDeVente, devisDuPanier, exemplaireCede, libelleDeLaRepartition, objetsAReparer,
   articlesAuRabaisDIntermede, lignesDAchat, optionsDeTroc, titulairesDuRabaisDIntermede, refusDeMarchandage, refusDuPayeur, refusDeRecherche, refusDeRefusDuMarche, refusDuBienDeTroc, sellRefusal, type MerchantState, type ModeDeMarche,
 } from './merchantFlow';
 import { collectionDuCatalogue, entreeDe, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
@@ -616,7 +616,13 @@ export const OUVERTS_DU_CHOIX = {
     refuser: aLEchoppe('refuser', (_s, m) => MODES_DE_MARCHE.map((mode) => duMarche(mode, refusDeRefusDuMarche(m, mode)))),
     marchander: aLEchoppe('marchander', (s, m, cat) => MODES_DE_MARCHE.map((mode) => duMarche(mode, refusDeMarchandage(s, m, mode, cat)))),
     chercher: aLEchoppe('chercher', (s, m, cat) => [ouverte(true, libelleDuChoix('marchand', 'chercher'), refusDeRecherche(s, m, cat))]),
-    reparer: aLEchoppe('reparer', (s, m, cat) => objetsAReparer(s, m, objetDuNarratif(s.campaignNarratif, cat), cat).map((o) => ouverte(o.item.uid, `${o.item.label} · ${nomDuMembre(s, o.hero)}`, o.refus))),
+    reparer: aLEchoppe('reparer', (s, m, cat) => {
+      const resolveTrapping = objetDuNarratif(s.campaignNarratif, cat);
+      return objetsAReparer(s, m, resolveTrapping, cat).map(({ cle, item, hero, pour, refus }) => ouverte(cle, t(
+        pour ? 'mf.ajuster' : refus?.motif === 'irreparable' ? 'mf.irreparable' : 'mf.reparer',
+        { objet: item.label, qui: nomDuMembre(s, hero), prix: formatMoney(coutDeReparation(s, item, resolveTrapping, cat, pour)) },
+      ), refus));
+    }),
     // LDB 59 l.64-76
     trocCeder: aLEchoppe('trocCeder', (s, m, cat) => optionsDeTroc(s, m, objetDuNarratif(s.campaignNarratif, cat), cat).map((o) => {
       const hero = garanti(membreParId(s, o.heroId), o.heroId, 'héros cédant');
@@ -688,7 +694,13 @@ export const OUVERTS_DU_CHOIX = {
       (s, pid, cat) => composee(s, pid, (...lu) => [aEngager, aCommander, aPlanifier, aSpecialiser, aComposer].some((lue) => lue(...lu)), cat)?.c.ouvrage ?? null),
     ajouterLaQualite: qualitesDeLOuvrage('ajouterLaQualite', (visees, offertes) => offertes.filter((q) => !visees.includes(q))),
     retirerLaQualite: qualitesDeLOuvrage('retirerLaQualite', (visees) => visees),
-    objet: cibleDuCatalogue('objet', 'itemUid', { liste: (h, def, _s, _c, cat) => { const { armes, artefacts, aEcouler } = ciblesDActivite(h, def, cat); return [...armes, ...artefacts, ...aEcouler]; }, valeur: (i) => i.uid, libelle: (i) => (unitesDeLObjet(i) > 1 ? t('valeur.objet.pile', { objet: i.label, n: unitesDeLObjet(i) }) : i.label) }),
+    objet: cibleDuCatalogue('objet', 'itemUid', { liste: (h, def, _s, _c, cat) => {
+      const { armes, artefacts, aEcouler, armures } = ciblesDActivite(h, def, cat);
+      return [...[...armes, ...artefacts, ...aEcouler].map((item) => ({ cle: item.uid, item, pour: undefined })), ...armures];
+    }, valeur: (x) => x.cle, libelle: ({ item, pour }) => {
+      if (pour) return t('ajustement.titre', { objet: item.label });
+      return unitesDeLObjet(item) > 1 ? t('valeur.objet.pile', { objet: item.label, n: unitesDeLObjet(item) }) : item.label;
+    } }),
     sort: reglage('interlude', 'sort', (s, pid, cat) => [...valeursDeLaCible('sort', SORT)(s, pid, cat), ...valeursDeLaCible('sort', SORT_LIE)(s, pid, cat)],
       (s, pid, cat) => composee(s, pid, (...lu) => duCatalogue(...lu) || aLier(...lu), cat)?.c.cibles.spellId ?? null),
     // ADE II 04 l.468

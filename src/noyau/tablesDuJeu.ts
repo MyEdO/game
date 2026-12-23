@@ -42,6 +42,7 @@ import { TABLES as initiativeDeCombat } from './combat/initiativeDeCombat';
 import { TABLES as turnHooks } from './combat/turnHooks';
 import { TABLES as hitModifiers } from './combat/hitModifiers';
 import { TABLES as combatFlow } from './combatFlow';
+import { TABLES as reparationFlow } from './reparationFlow';
 import { TABLES as ecritureDeParchemin } from './ecritureDeParchemin';
 import { TABLES as critiqueDeNavire } from './critiqueDeNavire';
 import { TABLES as ventVariable } from './ventVariable';
@@ -74,6 +75,8 @@ import { TABLES as sites } from './sites';
 import { TABLES as engendrer } from './engendrer';
 import { TABLES as creationEnCours } from './creation/creationEnCours';
 import { TABLES as gesteDArete } from './gesteDArete';
+import { TABLES as partyFlow } from './partyFlow';
+import { TABLES as usureDArmure } from './usureDArmure';
 
 type Fusion<T extends readonly object[]> = T extends readonly [infer A, ...infer R extends readonly object[]] ? A & Fusion<R> : unknown;
 
@@ -127,6 +130,7 @@ function assembler() {
     medicFlow.appliers,
     merchantFlow.appliers,
     paieDesAmbitions.appliers,
+    partyFlow.appliers,
     portFlow.appliers,
     poursuiteComplexe.appliers,
     poursuiteDuCombat.appliers,
@@ -150,6 +154,7 @@ function assembler() {
     travelPostes.appliers,
     triggeredTest.appliers,
     turnHooks.appliers,
+    usureDArmure.appliers,
     ventVariable.appliers,
   );
   const clotures = disjointes('clotures',
@@ -181,7 +186,7 @@ function assembler() {
     critiques: disjointes('critiques', combatFlow.critiques),
     politiquesDeGarde: disjointes('politiquesDeGarde', corruptionFlow.politiquesDeGarde),
     reglesDeSucces: disjointes('reglesDeSucces', seaVoyageFlow.reglesDeSucces),
-    issuesDeTestEtendu: disjointes('issuesDeTestEtendu', seaActivities.issuesDeTestEtendu, ecritureDeParchemin.issuesDeTestEtendu, evasionFlow.issuesDeTestEtendu),
+    issuesDeTestEtendu: disjointes('issuesDeTestEtendu', seaActivities.issuesDeTestEtendu, reparationFlow.issuesDeTestEtendu, ecritureDeParchemin.issuesDeTestEtendu, evasionFlow.issuesDeTestEtendu),
     tablesTirables: disjointes('tablesTirables', combatFlow.tablesTirables),
     famillesTirables: [
       ...combatEffects.famillesTirables,
@@ -193,6 +198,7 @@ function assembler() {
       ...journeeEnSelle.famillesTirables,
       ...maladiesALaPorte.famillesTirables,
       ...massBattleFlow.famillesTirables,
+      ...partyFlow.famillesTirables,
       ...rencontresDeVoyage.famillesTirables,
       ...restFlow.famillesTirables,
       ...riverVoyageFlow.famillesTirables,
@@ -200,6 +206,7 @@ function assembler() {
       ...sites.famillesTirables,
       ...tavernFlow.famillesTirables,
       ...travelFlow.famillesTirables,
+      ...usureDArmure.famillesTirables,
     ],
     crochetsDeCombat: uniques('crochetsDeCombat', [...roundHooks.crochetsDeCombat, ...gages.crochetsDeCombat, ...deroute.crochetsDeCombat, ...grappins.crochetsDeCombat]),
     modificateursDeTouche: uniques('modificateursDeTouche', hitModifiers.modificateursDeTouche),

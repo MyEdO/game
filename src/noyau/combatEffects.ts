@@ -35,6 +35,7 @@ import type {
   RevealEntry,
   Perte,
   PertesDuMembre,
+  PendingExtendedTest,
   CandidatDuTest,
   JetDuGroupe,
 } from './pendings';
@@ -140,12 +141,13 @@ import type { FabriqueDId } from '../engine/fabriqueDId';
 import {
   contexteDeNaissanceDObjet,
   itemFromGive,
-  itemLabel,
   giveTrappingLabel,
   avecObjet,
+  quitterSonPorteur,
   objetsAPrix,
   unitesDeLObjet,
   type TrappingResolver,
+  itemLabel,
 } from '../engine/items';
 import type { IdDeCompagnie, IdDeLigneDeButin } from './designations';
 import type { TenantDAuteur } from '../data/schemas/grammaire/faction';
@@ -601,7 +603,8 @@ export function gearFromEffects(
 type LigneDeDon = Extract<LootGear, { effect: object }>;
 
 /** Les lignes de butin des possessions des vaincus de `combattants` : chaque adversaire hors de combat sans `exitReason`
- *  laisse un lot (`lotDeLObjet`) par objet qu'aucun de ses contenants ne tient, que la ligne `transfert` fige. #5201 § 7 */
+ *  laisse un lot (`lotDeLObjet`) par objet qu'aucun de ses contenants ne tient, que la ligne `transfert` fige, son armure faite pour lui
+ *  (`quitterSonPorteur`). #5201 § 7 ; ADE3 22 l.11 */
 export function butinDesVaincus(
   combattants: readonly Combatant[], idNeuf: FabriqueDId, cat: Catalogue = catalogueDuProcessus(),
 ): LootGear[] {
@@ -610,7 +613,7 @@ export function butinDesVaincus(
     const uids = new Set(items.map((i) => i.uid));
     return items.filter((i) => !i.inside || !uids.has(i.inside)).map((objet) => ({
       uid: idNeuf('it'), label: itemLabel(objet, cat), magic: porteUneAura(objet),
-      transfert: { porteur: c.id, lot: lotDeLObjet(items, objet.uid) },
+      transfert: { porteur: c.id, lot: lotDeLObjet(items, objet.uid).map((i) => quitterSonPorteur(i, c, cat)) },
     }));
   });
 }
@@ -646,8 +649,8 @@ export function pertesDuCombat(avant: AvantLesPertes, heros: readonly Combatant[
 /** Livre chaque ligne de `lignes` à son destinataire (`destinataires`, par `uid` de ligne ; défaut : le premier du groupe,
  *  `choisirHeros`), dans l'ordre des lignes. Une ligne `transfert` change son lot de porteur par le cœur de
  *  `transmettreLObjet` (`patchDuTransfert`), son porteur écrit s'il est encore en jeu ; une
- *  ligne `effect` joue son `giveTrapping`. */
-export function livrerLeButin(get: Get, set: SetFn, lignes: readonly LootGear[], destinataires: Readonly<Record<string, string>> = {}): SignalDeSuite {
+ *  ligne `effect` donne son objet (`remettreLeDon`). */
+export function livrerLeButin(get: Get, set: SetFn, lignes: readonly LootGear[], destinataires: Readonly<Record<string, string>> = {}): void {
   const parReceveur = new Map<string, { receveur: Combatant; transferts: NonNullable<LootGear['transfert']>[] }>();
   for (const g of lignes) {
     const receveur = g.transfert ? choisirHeros(get(), undefined, destinataires[g.uid]) : null;
@@ -658,8 +661,13 @@ export function livrerLeButin(get: Get, set: SetFn, lignes: readonly LootGear[],
     set(patch);
     get().ecrireAuJournal(faits);
   }
-  const effets = lignes.flatMap((g) => (g.effect ? [destinataires[g.uid] ? { ...g.effect, heroId: destinataires[g.uid] } : g.effect] : []));
-  return effets.length ? applyEffects(get, set, effets) : undefined;
+  for (const g of lignes) if (g.effect) remettreLeDon(get, set, g.effect, destinataires[g.uid]);
+}
+
+/** Donne à `destinataire`, à défaut au premier du groupe, l'objet de la feuille `don` que le groupe a trouvé : une armure
+ *  que l'auteur ne destine à aucun héros (`giveTrapping.heroId`) n'est faite pour personne. ADE3 22 l.11 */
+export function remettreLeDon(get: Get, set: SetFn, don: Extract<Effect, { type: 'giveTrapping' }>, destinataire: string | undefined): void {
+  donnerLObjet(structuredClone(don), makeEffectEnv(get, set), destinataire); // #2097
 }
 
 /** applyEffects + fenêtre de loot : hors combat, l'équipement trouvé (giveTrapping sans heroId)
@@ -705,7 +713,7 @@ export function attribuerLaLigne(get: Get, set: SetFn, uid: IdDeLigneDeButin, he
   const ligne = garanti(bucket.gear?.find((g) => g.uid === uid), uid, 'ligne de butin');
   // Une ligne de butin est un `giveTrapping` ou un transfert par construction (`gearFromEffects`, `butinDesVaincus`) :
   // elle ne porte aucun canal de dés, donc le retrait qui suit ne peut pas passer devant un dé (#1508).
-  nePeutPasDifferer(livrerLeButin(get, set, [ligne], { [uid]: heroId }), 'attribuerLaLigne');
+  livrerLeButin(get, set, [ligne], { [uid]: heroId });
   const retrait: PatchDeFlux = { pendingLoot: { ...bucket, gear: (bucket.gear ?? []).filter((g) => g.uid !== uid) } };
   set(retrait);
 }
@@ -2618,7 +2626,7 @@ function soutiensPossibles(s: EtatDeJeu, a: Combatant, groupe: readonly Combatan
 /** Les candidats du Test étendu `e` dans le groupe engagé (`groupeEnJeu`), soutenus par `soutiensPossibles`, chacun à sa
  *  Difficulté, et le meneur proposé, ou la raison qu'il ne se joue pas : personne ne peut le tenter, ou sa `gate` le
  *  ferme au proposé (`resoudreFlowTest`). LDB 12 l.170-200 ; PUR. */
-function candidatsDuTestEtendu(s: Jeu & Partial<CatalogueDeLaPartie>, e: Extract<Effect, { type: 'extendedTest' }>): { propose: JetDuGroupe; candidats: CandidatDuTest[] } | { refus: RaisonDuRefus } {
+export function candidatsDuTestEtendu(s: Jeu & Partial<CatalogueDeLaPartie>, e: Extract<Effect, { type: 'extendedTest' }>): { propose: JetDuGroupe; candidats: CandidatDuTest[] } | { refus: RaisonDuRefus } {
   const cat = catalogueDu(s);
   const decisionDe = (sujet: Combatant) => resoudreFlowTest(e, { cc: conditionCtxDe(s), sujet, groupe: s.party, catalogue: cat });
   const groupe = candidatsDuTest({
@@ -2630,6 +2638,23 @@ function candidatsDuTestEtendu(s: Jeu & Partial<CatalogueDeLaPartie>, e: Extract
   if (!groupe) return { refus: refusPersonneNePeutTenter(e.skill ? { skill: e.skill } : { characteristic: garanti(e.characteristic, e.type, 'Caractéristique du Test étendu') }) };
   if (!decisionDe(groupe.acteur).joue) return { refus: { motif: 'testFerme', qui: dataLabel(e.label) } };
   return { propose: groupe.propose, candidats: groupe.candidats.filter((c) => decisionDe(garanti(porteurParId(s, c.id), c.id, 'candidat du Test étendu')).joue) };
+}
+
+/** Ouvre le Test étendu `effet` sur ses candidats (`candidatsDuTestEtendu`), avec l'issue de domaine et le temps par Round
+ *  que son appelant lui donne ; rien quand il ne se joue pas. LDB 12 l.170-200 ; CRB 076 l.115 */
+export function ouvrirLeTestEtenduDuGroupe(get: Get, effet: Extract<Effect, { type: 'extendedTest' }>, suite: Pick<PendingExtendedTest, 'outcome' | 'minutesParRound'> = {}): void {
+  const e = structuredClone(effet); // #2097
+  const cat = get().catalogue;
+  const groupe = candidatsDuTestEtendu(get(), e);
+  if ('refus' in groupe) return;
+  const { propose, candidats } = groupe;
+  get().ouvrirLeTestEtendu({
+    actorId: propose.id, label: e.label, skillLabel: garanti(testSkillLabel(e, cat), e.skill?.id ?? e.characteristic, 'Compétence ou Caractéristique du Test étendu'),
+    ...(e.skill ? { skill: e.skill } : {}), ...(e.characteristic ? { characteristic: e.characteristic } : {}),
+    ...cibleMesuree(propose), drCible: e.drCible, flag: e.flag, stake: e.stake ?? enjeuDuTestEtendu(cat),
+    ...(propose.aidants ? { aidants: propose.aidants } : propose.support ? { support: propose.support } : {}),
+    candidats, ...suite,
+  });
 }
 
 /** Les héros vivants qui enfoncent la porte de l'effet `forceDoor`. EDO Append. 2 */
@@ -2685,6 +2710,28 @@ export function actesDuSoinPayant(s: Jeu & Partial<CatalogueDeLaPartie>, e: Extr
   if ('refus' in npc) return { refus: npc.refus };
   const infirmerie = { ...s, medic: { npc, patientId }, pendingSurgery: null };
   return npc.acts.map((a) => ({ ...a, refus: refusDeLActeALInfirmerie(infirmerie, a.act) }));
+}
+
+/** Donne au héros `heroId`, à défaut au premier du groupe du Flow (`choisirHeros`), l'objet neuf de la feuille `e`. */
+function donnerLObjet(e: Extract<Effect, { type: 'giveTrapping' }>, env: EffectEnv, heroId: string | undefined): void {
+  const destinataire = env.hero(heroId);
+  const etat = env.get();
+  const cat = catalogueDu(etat);
+  const price = e.price && { gold: e.price.gold ?? 0, silver: e.price.silver ?? 0, brass: e.price.brass ?? 0 };
+  const ne = itemFromGive(
+    { ...e, trappingId: e.objet?.id, spec: e.objet?.spec, price }, etat.forgerUnId, undefined, objetDuNarratif(etat.campaignNarratif, cat),
+    destinataire ? contexteDeNaissanceDObjet(destinataire, cat) : undefined, cat,
+  );
+  const it = e.heroId ? ne : quitterSonPorteur(ne, undefined, cat);
+  // Butin magique : qualités ajoutées, objet non identifié, aura connue. ADE II 04 l.43-52 ; LDB 10 l.336
+  if (e.identified === false) it.identified = false;
+  if (e.magicKnown) it.magicKnown = true; // aura détectée en fenêtre de loot → suit l'objet
+  if (e.detectTriedBy) it.detectTriedBy = [...e.detectTriedBy];
+  if (e.appraiseTriedDay != null) it.appraiseTriedDay = e.appraiseTriedDay;
+  const who = env.mutateHero(heroId, (h) => avecObjet(h, it, cat)); // arrive NON équipé
+  env.get().ecrireAuJournal(who
+    ? entreeDeFait(who, faitDePossession(who, objetPossede(it, cat), unitesDeLObjet(it)))
+    : entreeDeConsequencePerdue({ libelle: libelleEffet('giveTrapping') }, 'cible'), env.porteurId);
 }
 
 /** Les échecs de Faim ou de Soif que l'aventure impose, un par jour, leurs dés à la porte (`appliquerLEchecDePrivation`).
@@ -2911,25 +2958,7 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
     group: 'Récompenses', label: libelleEffet('giveTrapping'), icon: 'objet/divers',
     make: () => ({ type: 'giveTrapping', custom: '' }),
     refusDOuverture: (e, s, porteurId) => refusSansHeros(s, porteurId, e.heroId),
-    apply: (e, env) => {
-      const destinataire = env.hero(e.heroId);
-      const etat = env.get();
-      const cat = catalogueDu(etat);
-      const price = e.price && { gold: e.price.gold ?? 0, silver: e.price.silver ?? 0, brass: e.price.brass ?? 0 };
-      const it = itemFromGive(
-        { ...e, trappingId: e.objet?.id, spec: e.objet?.spec, price }, etat.forgerUnId, undefined, objetDuNarratif(etat.campaignNarratif, cat),
-        destinataire ? contexteDeNaissanceDObjet(destinataire, cat) : undefined, cat,
-      );
-      // Butin magique : qualités ajoutées, objet non identifié, aura connue. ADE II 04 l.43-52 ; LDB 10 l.336
-      if (e.identified === false) it.identified = false;
-      if (e.magicKnown) it.magicKnown = true; // aura détectée en fenêtre de loot → suit l'objet
-      if (e.detectTriedBy) it.detectTriedBy = [...e.detectTriedBy];
-      if (e.appraiseTriedDay != null) it.appraiseTriedDay = e.appraiseTriedDay;
-      const who = env.mutateHero(e.heroId, (h) => avecObjet(h, it, cat)); // arrive NON équipé
-      env.get().ecrireAuJournal(who
-        ? entreeDeFait(who, faitDePossession(who, objetPossede(it, cat), unitesDeLObjet(it)))
-        : entreeDeConsequencePerdue({ libelle: libelleEffet('giveTrapping') }, 'cible'), env.porteurId);
-    },
+    apply: (e, env) => donnerLObjet(e, env, e.heroId),
   },
   givePossession: {
     group: 'Récompenses', label: libelleEffet('givePossession'), icon: 'objet/divers',
@@ -3727,20 +3756,7 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
     group: 'Tests', label: libelleEffet('extendedTest'), icon: 'interface/cle',
     make: (cat) => ({ type: 'extendedTest', skill: { id: 'crochetage' }, difficulty: 'intermediaire', label: 'Crocheter la serrure', drCible: 5, flag: '', stake: enjeuDuTestEtendu(cat) }),
     refusDOuverture: (e, s) => { const groupe = candidatsDuTestEtendu(s, e); return 'refus' in groupe ? groupe.refus : null; },
-    apply: (e, env) => {
-      // LDB 12 l.170-200 ; CRB 076 l.115
-      const groupe = candidatsDuTestEtendu(env.get(), e);
-      if ('refus' in groupe) return;
-      const { propose, candidats } = groupe;
-      const cat = env.get().catalogue;
-      env.get().ouvrirLeTestEtendu({
-        actorId: propose.id, label: e.label, skillLabel: garanti(testSkillLabel(e, cat), e.skill?.id ?? e.characteristic, 'Compétence ou Caractéristique du Test étendu'),
-        ...(e.skill ? { skill: e.skill } : {}), ...(e.characteristic ? { characteristic: e.characteristic } : {}),
-        ...cibleMesuree(propose), drCible: e.drCible, flag: e.flag, stake: e.stake ?? enjeuDuTestEtendu(cat),
-        ...(propose.aidants ? { aidants: propose.aidants } : propose.support ? { support: propose.support } : {}),
-        candidats,
-      });
-    },
+    apply: (e, env) => ouvrirLeTestEtenduDuGroupe(env.get, e),
   },
   forceDoor: {
     group: 'Tests', label: libelleEffet('forceDoor'), icon: 'action/enfoncer',

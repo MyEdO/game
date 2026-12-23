@@ -36,7 +36,7 @@ type ClauseDObjet = NonNullable<QualityData['selonLObjet']>[number];
  *  VDM 05 *Défaut*) — retirées APRÈS la fusion de famille ; `passive` : ops passives conférées par cette
  *  même altération, lues au MÊME point que le `passive` d'un Atout de registre (`weaponPassiveOps`). */
 export type QualityCarrier = { qualities: QualityInstance[]; weaponGroup?: string | null; subType?: string | null; noFamilyQualities?: boolean;
-  removedQualities?: string[]; removedTypes?: ('atout' | 'defaut')[]; passive?: OpPassive[]; passifDArme?: OpPassive[];
+  removedQualities?: string[]; removedTypes?: ('atout' | 'defaut')[]; passive?: OpPassive[]; passifDArme?: OpPassive[]; visiereOuverte?: true;
   /** Le type d'arme de l'objet : `type` d'une `Weapon`, `kind` d'un `ItemInstance`, lus par `selonLObjet`. */
   type?: string; kind?: string };
 
@@ -77,9 +77,9 @@ export function weaponPassiveOps(w: QualityCarrier | undefined, cat: Catalogue =
   return [...resolveQualities(w, cat).flatMap((r) => r.passive), ...(w.passive ?? []), ...(w.passifDArme ?? [])];
 }
 
-/** Qualités présentes sur l'objet, propres, de famille et conférées (`confere`), chacune une fois par argument (`refKey`) sauf
+/** Qualités présentes sur l'objet, propres, de famille, gagnées visière ouverte et conférées (`confere`), chacune une fois par argument (`refKey`) sauf
  *  `repetable`, avec sa définition du catalogue si elle existe, dépliées selon l'objet (`selonLObjet`). LDB 60 l.26 ;
- *  LDB 62 l.302, l.323 ; ADE II 04 l.216, l.224, l.343, l.365 */
+ *  LDB 62 l.302, l.323 ; ADE3 25 l.34 ; ADE II 04 l.216, l.224, l.343, l.365 */
 export function resolveQualities(w: QualityCarrier | undefined, cat: Catalogue = catalogueDuProcessus()): ResolvedQuality[] {
   if (!w) return [];
   const own = w.qualities ?? [];
@@ -87,6 +87,10 @@ export function resolveQualities(w: QualityCarrier | undefined, cat: Catalogue =
   const groupe = groupeDeLArme(w, cat);
   const familyQualities = w.noFamilyQualities ? [] : (entreeDe('weaponGroups', groupe, cat)?.qualities ?? []);
   const merged = [...own, ...familyQualities.filter((q) => !propres.has(refKey(q.id, q.arg))).map(qualityInstance)];
+  if (w.visiereOuverte) {
+    const gagnees = merged.flatMap((q) => entreeDe('qualities', q.id, cat)?.capabilities?.visiere?.qualites ?? []);
+    merged.push(...gagnees.filter((id) => !merged.some((q) => q.id === id)).map((id) => qualityInstance({ id })));
+  }
   // VDM 05 ; ZI 13 l.224, l.240
   const removedIds = w.removedQualities?.length ? new Set(w.removedQualities) : undefined;
   const removedTypes = w.removedTypes?.length ? new Set(w.removedTypes) : undefined;

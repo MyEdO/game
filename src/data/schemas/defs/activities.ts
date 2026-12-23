@@ -15,6 +15,7 @@ import { adversairesDuSiteSchema, poursuiteDuPillageSchema } from '../grammaire/
 import { CLES_ENVELOPPE, document } from '../grammaire/document';
 import {
   blocageDeLivraison,
+  coeurSchema,
   difficultySchema,
   enumNomme,
   equipeSchema,
@@ -118,7 +119,7 @@ const activityResolverSchema = z.enum([
   // Interlude — bespoke
   'ritualFocus', 'masterWeapon', 'identifyByResearch', 'memorizeDiscount', 'combatTraining',
   'punchausen', 'knowledgeResearch', 'reputation', 'wrathOfTheGods', 'dissensionScout',
-  'dissensionEmeute', 'invention', 'dressageAnimal',
+  'dissensionEmeute', 'invention', 'dressageAnimal', 'reparationDArmure',
   // Interlude — Activités que joue un verbe hors du catalogue (CRB 048)
   'passageDeNiveau', 'changementDeCarriere', 'commande', 'rachatDeFaveur',
   // Interlude — Test étendu ouvert à part (DSLF 095)
@@ -230,6 +231,8 @@ const doc = document(
     }), { gap: { label: "écart" }, roundTo: { label: "arrondi" } }).optional(),
     sceneKind: sceneKindSchema.optional(),
     rounds: z.number().optional(),
+    /** ADE3 24 l.26-30 */
+    coeur: coeurSchema.optional(),
     /** Lustria 84 l.44 */
     defense: z.number().int().positive().optional(),
     poursuite: poursuiteDuPillageSchema.optional(),
@@ -331,6 +334,7 @@ const doc = document(
       hint: 'Nature de la Scène de Round (test/combat/menace/tenue de position/rassemblement)',
     },
     rounds: { label: 'Durée en Rounds', hint: 'Durée indicative de la Scène' },
+    coeur: { label: 'Cœur de règles', hint: 'Le cœur de règles sous lequel l’Activité est offerte, quand son livre ne le dit pas ; vide = celui de son livre' },
     defense: { label: 'Vague de défense du site', hint: 'À franchir avant la fouille. Les options de même rang sont des alternatives.' },
     poursuite: { label: 'Poursuite après un pillage' },
     adversaires: { label: 'Adversaires', hint: 'La garde ou les poursuivants que le groupe peut combattre au lieu de tenter le Test' },

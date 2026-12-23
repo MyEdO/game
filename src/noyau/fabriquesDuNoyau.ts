@@ -60,6 +60,8 @@ import {
   type ModeDeMarche,
 } from './merchantFlow';
 import { creerActionsDuPlan } from './delegationDuPlan';
+import { creerActionsDeReparation } from './reparationFlow';
+import { creerActionsDuMecanisme } from './usureDArmure';
 import { creerActionsDeTaverne, sortiesDeLaTaverne, type TavernOpponent } from './tavernFlow';
 import { creerActionsDesDes } from './battleRng';
 import { choixDuButin, creerActionsDIssueDeCombat, sortiesDIssueDeCombat } from './issueDeCombat';
@@ -150,7 +152,7 @@ type ActionDuLexique = 'acheter' | 'actionner' | 'affecter' | 'affronter' | 'aid
   | 'armer' | 'asperger' | 'avancer' | 'avitailler' | 'basculer' | 'carener' | 'ceder' | 'changer' | 'chanter' | 'chercher'
   | 'cliquer' | 'commander' | 'creer' | 'debarquer' | 'depenser' | 'deplacer' | 'deposer' | 'desarmer' | 'designer'
   | 'dissiper' | 'ecrire' | 'effacer' | 'embarquer' | 'encourager' | 'engager' | 'entrainer' | 'entrer' | 'epingler' | 'equiper'
-  | 'evaluer' | 'faire' | 'fixer' | 'focaliser' | 'fouiller' | 'franchir' | 'gagner' | 'garnir'
+  | 'evaluer' | 'faire' | 'fixer' | 'focaliser' | 'forcer' | 'fouiller' | 'franchir' | 'gagner' | 'garnir'
   | 'incanter' | 'installer' | 'intimider' | 'jouer' | 'laisser' | 'lancer' | 'lever' | 'leves' | 'manoeuvrer' | 'marchander' | 'marquer'
   | 'mener' | 'mettre' | 'monter' | 'ordonner' | 'ouvrir' | 'partir' | 'pivoter' | 'poser' | 'pousser'
   | 'prendre' | 'quitter' | 'ramasser' | 'ranger' | 'recharger' | 'recruter' | 'recueillir' | 'recuperer'
@@ -438,6 +440,7 @@ type MotDuLexique = ActionDuLexique | ActionDeLaMachinerie | ActionDeFenetre | A
   | 'd'
   | 'dans'
   | 'de'
+  | 'deblocage'
   | 'debout'
   | 'debris'
   | 'debut'
@@ -575,6 +578,7 @@ type MotDuLexique = ActionDuLexique | ActionDeLaMachinerie | ActionDeFenetre | A
   | 'espace'
   | 'espece'
   | 'esquive'
+  | 'essayage'
   | 'et'
   | 'etablir'
   | 'etablissement'
@@ -786,6 +790,7 @@ type MotDuLexique = ActionDuLexique | ActionDeLaMachinerie | ActionDeFenetre | A
   | 'masse'
   | 'materiaux'
   | 'max'
+  | 'mecanisme'
   | 'mecenat'
   | 'mecene'
   | 'medicale'
@@ -1256,6 +1261,7 @@ type MotDuLexique = ActionDuLexique | ActionDeLaMachinerie | ActionDeFenetre | A
   | 'vise'
   | 'visee'
   | 'viser'
+  | 'visiere'
   | 'vision'
   | 'vivres'
   | 'voie'
@@ -1484,6 +1490,8 @@ export function creerActionsDuNoyau(get: Get<JeuDuNoyau>, set: SetDesClesReserve
     ...creerActionsDuMarchand(get, set),
     ...creerActionsDeLObjetPrevu(get, set),
     ...creerActionsDuPlan(get, set),
+    ...creerActionsDeReparation(get, set),
+    ...creerActionsDuMecanisme(get, set),
     ...creerActionsDeTaverne(get, set),
     ...creerActionsDesDes(get, set),
     ...creerActionsDIssueDeCombat(get, set),

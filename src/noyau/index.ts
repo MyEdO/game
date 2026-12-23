@@ -234,6 +234,7 @@ export {
   emplacementDArmure,
   emplacementDeCape,
   equipConflicts,
+  essaiPour,
   gabaritDObjet,
   isOffHandEligible,
   isShieldTrapping,

@@ -14358,6 +14358,50 @@
     "maison": "Une Activité vaut un seul Test, quand le livre en demande un par nuit de méditation. Le joueur choisit l’espèce, que le livre laisse au meneur. L’animal venu suit le héros, sans être dompté."
   },
   {
+    "id": "reparer-une-armure",
+    "type": "activities",
+    "label": "Réparer une armure",
+    "icon": "objet/armure",
+    "contexts": [
+      "interlude"
+    ],
+    "source": {
+      "book": "archives-de-l-empire-3",
+      "page": 35,
+      "note": "ADE3 24 l.26-30"
+    },
+    "difficulty": "accessible",
+    "resolver": "reparationDArmure",
+    "stake": [
+      {
+        "genre": "reussite",
+        "titre": "Réussite",
+        "effet": "1 PA par DR : rendu à l’armure abîmée, ou gagné sur l’ajustement d’une armure mal ajustée."
+      },
+      {
+        "genre": "echec",
+        "titre": "Échec",
+        "effet": "l’ouvrage n’avance pas."
+      }
+    ],
+    "stakeForm": "descripteur",
+    "when": {
+      "kind": "regle",
+      "regle": {
+        "id": "armures-ade3"
+      },
+      "valeur": true
+    },
+    "refus": {
+      "texte": "Cette Activité demande la règle optionnelle des armures d’Archives de l’Empire III."
+    },
+    "rule": {
+      "id": "reparer-une-armure-en-activite",
+      "type": "regle"
+    },
+    "coeur": "4e"
+  },
+  {
     "id": "defendre-la-forteresse",
     "type": "activities",
     "label": "Défendre la forteresse",

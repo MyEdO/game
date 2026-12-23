@@ -358,7 +358,7 @@ export function appliquerLeChoixDUnObjet(get: Get, set: Set, step: CascadeStep, 
   set((s) => ecrireActeur(s, heros.id, (h) => {
     const clone: Combatant = structuredClone(h);
     const it = garanti(clone.items?.find((i) => i.uid === objet.uid), objet.uid, 'objet choisi');
-    if (abime) remettreEnEtat(it);
+    if (abime) remettreEnEtat(it, cat);
     else {
       const portee = it.qualities.find((q) => q.id === qualite.id);
       if (!portee) it.qualities.push(structuredClone(qualite));
