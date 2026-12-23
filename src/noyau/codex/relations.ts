@@ -241,6 +241,8 @@ const TITRES_INVERSES: Readonly<Record<string, Readonly<Record<string, TitreInve
   traits: { creatures: 'Créatures ayant ce trait', mutations: 'Mutations conférant ce trait' },
   spells: { creatures: 'Créatures la lançant', gods: { titre: 'Cultes', note: 'Bénédictions / Miracles' } },
   qualities: { trappings: 'Équipements ayant cette qualité', siegeEngines: 'Équipements ayant cette qualité' },
+  artefacts: { qualities: 'Capacités magiques qu’il peut recevoir' },
+  astres: { qualities: 'Qualités qui en dépendent' },
   weaponGroups: { trappings: 'Objets du groupe', siegeEngines: 'Objets du groupe' },
   maneuvers: { traits: 'Traits l’accordant' },
   domains: { spells: 'Sorts du domaine' },
@@ -256,7 +258,7 @@ const GENERIC_PLURAL: Record<string, string> = {
   especes: 'Races', especesCrb: 'Espèces', careers: 'Carrières', classes: 'Classes', skills: 'Compétences', talents: 'Talents',
   trappings: 'Équipements', siegeEngines: 'Engins de siège', qualities: 'Qualités', creatures: 'Créatures', traits: 'Traits',
   mutations: 'Mutations', spells: 'Sorts', domains: 'Domaines', gods: 'Cultes', maneuvers: 'Manœuvres',
-  weaponGroups: 'Groupes d’objet', characteristics: 'Caractéristiques', etats: 'États',
+  weaponGroups: 'Groupes d’objet', artefacts: 'Genres d’artefact', astres: 'Astres', characteristics: 'Caractéristiques', etats: 'États',
 };
 const reverseTitle = (targetCat: string, refCat: string): { titre: string; note?: string } => {
   const titre = TITRES_INVERSES[targetCat]?.[refCat] ?? GENERIC_PLURAL[refCat] ?? refCat;

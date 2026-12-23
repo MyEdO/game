@@ -277,7 +277,7 @@ describe('le NI du lieu est le même partout (VDM 14 l.353)', () => {
     entrer(PUITS, mage('m'));
     g().incanterLeSort('m', BETE.id);
     const fenetre = garanti(fenetreDIncantation(g()), 'fenetre', 'fenêtre d’incantation');
-    expect([fenetre.ni, fenetre.ligne.label]).toEqual([ni, `Incantation / NI ${ni}`]);
+    expect([fenetre.ni, fenetre.ligne?.label]).toEqual([ni, `Incantation / NI ${ni}`]);
     expect(jetsEnVue(g()).find((j) => j.flux === 'incantation')?.lignes[0]).toMatchObject({ test: `Incantation / NI ${ni}` });
     const lues = voies(PUITS, BETE.id, DE);
     expect(tableTotale(DES_VOIES, (v) => lues[v].ni)).toEqual(surChaqueVoie(ni));
@@ -391,19 +391,25 @@ describe('Contre-sort (LDB 46 l.156)', () => {
 });
 
 describe('Dissipation étendue (LDB 46 l.158-162)', () => {
+  const dissiper = (magie: MagicEnvironment, de = DE) => {
+    const cible = combattantDeTest({ id: 'c', label: 'c', kind: 'pnj', activeEffects: [{ label: 'Maléfice', bonus: 0, duration: { scale: 'permanent' }, spell: { spellId: BETE.id, ni: 9, casterId: 'x', label: 'Maléfice' } }] });
+    entrer(magie, mage('m'), cible);
+    const etape = garanti(etapeDeDissipation(g, vivant('m'), { spellId: BETE.id, casterId: 'x', ni: 9, label: 'Maléfice', carriers: ['c'] }), 'dissipation', 'étape');
+    g().dissiperLeSort('m', BETE.id, 'x');
+    avanceEtapeCascade(g, () => de);
+    return { modsDR: etape.modsDR, dr: vivant('m').dispel?.total };
+  };
+
   it('au château, le jeteur perd 3 DR et sa ligne nomme le lieu', () => {
-    const dissiper = (magie: MagicEnvironment) => {
-      const cible = combattantDeTest({ id: 'c', label: 'c', kind: 'pnj', activeEffects: [{ label: 'Maléfice', bonus: 0, duration: { scale: 'permanent' }, spell: { spellId: BETE.id, ni: 9, casterId: 'x', label: 'Maléfice' } }] });
-      entrer(magie, mage('m'), cible);
-      const etape = garanti(etapeDeDissipation(g, vivant('m'), { spellId: BETE.id, casterId: 'x', ni: 9, label: 'Maléfice', carriers: ['c'] }), 'dissipation', 'étape');
-      g().dissiperLeSort('m', BETE.id, 'x');
-      avanceEtapeCascade(g, () => DE);
-      return { modsDR: etape.modsDR, dr: vivant('m').dispel?.total };
-    };
     const nue = dissiper(NUE), chateau = dissiper(CHATEAU);
     expect(nue.modsDR).toBeUndefined();
     expect(chateau.modsDR).toEqual([expect.objectContaining({ label: 'Château Reiksguard', dr: -3 })]);
     expect(chateau.dr).toBe(garanti(nue.dr, 'm', 'cumul de la dissipation') - 3);
+  });
+
+  it('un DR du lieu que la réussite demande ne compte que sur une dissipation réussie', () => {
+    expect(dissiper(ETEIGNOIR).dr).toBe(garanti(dissiper(NUE).dr, 'm', 'cumul de la dissipation') + ELAN_DE_DISSIPATION);
+    expect(dissiper(ETEIGNOIR, 60).dr).toBe(dissiper(NUE, 60).dr);
   });
 });
 

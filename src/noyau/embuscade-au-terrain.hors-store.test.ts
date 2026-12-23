@@ -12,8 +12,9 @@ import { CONIFERES, FORET, LIVRE_DES_MILIEUX, PRAIRIE } from '../engine/milieuxD
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { setCadence } from '../engine/cadence';
-import { EMPTY_FLOW } from '../engine/flowCore';
+import { EMPTY_FLOW, type FlowTest } from '../engine/flowCore';
 import { applySurprise } from './combatFlow';
+import { runCombatFlow } from './combat/triggeredTest';
 import { runFlow } from './combatEffects';
 import { apportsDuPorteur } from './soldeDuJet';
 import { cibleDuTest } from '../engine/tests';
@@ -76,6 +77,29 @@ describe('l’embuscade d’une créature des bois', () => {
     const nu = drDeLEmbusqueur(site, []);
     expect(nu).toBe(2);
     expect(drDeLEmbusqueur(site, [{ id: DES_BOIS }])).toBe(vaut ? 6 : 2);
+  });
+});
+
+describe('le Test déclenché en combat', () => {
+  const DISCRETION = { skill: { id: 'discretion' }, difficulty: 'intermediaire' } as const;
+  /** L'étape du Test `test` que `bete` impose en combat au héros des bois. */
+  const etapeDuHeros = (site: Site, test: FlowTest, traits: { id: string }[] = []) => {
+    const banc = auSite(site, [{ id: DES_BOIS }]);
+    const bete = combattantDeTest({ id: 'e', kind: 'ennemi', label: 'Bête', characteristics: { agilite: 40 }, traits });
+    banc.setState((s) => ({ battle: { combatants: [...s.party, bete], order: ['h', 'e'], turn: 0, round: 1, log: [], over: null } as never }));
+    lesDesA(1, 20, () => runCombatFlow({ get: banc.getState, set: banc.setState, target: banc.getState().battle!.combatants[0], caster: bete, label: 'Filer' }, { kind: 'test', test, reussite: EMPTY_FLOW, echec: EMPTY_FLOW }));
+    return banc.getState().pendingCascade?.participants[0];
+  };
+
+  it.each(SITES)('%s : simple, à voies ou opposé, sa ligne porte le +DR du porteur', (_, site, vaut) => {
+    const voies = { ...DISCRETION, ou: [{ skill: { id: 'perception' } }] } as FlowTest;
+    expect([DISCRETION, voies, { ...DISCRETION, opposed: { attacker: 'initiative', attackerSkill: 'perception' } } as FlowTest].map((t) => etapeDuHeros(site, t)?.siReussite))
+      .toEqual(vaut ? [4, 4, 4] : [0, 0, 0]);
+  });
+
+  it.each(SITES)('%s : le jet figé de l’adversaire aussi', (_, site, vaut) => {
+    const oppose = { skill: { id: 'perception' }, difficulty: 'intermediaire', opposed: { attacker: 'agilite', attackerSkill: 'discretion' } } as FlowTest;
+    expect([[], [{ id: DES_BOIS }]].map((traits) => etapeDuHeros(site, oppose, traits)?.meta?.opposed?.aT.sl)).toEqual([2, vaut ? 6 : 2]);
   });
 });
 

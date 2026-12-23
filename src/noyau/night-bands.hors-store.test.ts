@@ -38,7 +38,6 @@ import { type BuiltCascadeStep } from './stepBrand';
 import { nightStakeRef } from '../data';
 import { cascadeDeTest, TESTE_DE_TEST } from './cascade.testkit';
 import type { GenreDEtape } from './tablesPosees';
-import { deFixe } from '../engine/dice.testkit';
 import { combattantDeTest, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import type { MenaceId } from '../engine/menace';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
@@ -279,7 +278,7 @@ describe('une bande par MALADIE', () => {
   });
 
   it('CHEMIN RÉEL : un compagnon contagieux ouvre UNE fenêtre de Contagion, une rangée par héros sain', () => {
-    const sick = contractDisease('verole-urticante', deFixe(1) as never, { incubation: 0, duration: 5 })!;
+    const sick = contractDisease('verole-urticante', { incubation: 0, duration: 5 })!;
     set({ party: [h('m1', { diseases: [sick] }), h('s1'), h('s2')], scene: emptyScene('scene-test', 6, 6) } as never);
     get().offrirLeRepos({ lieu: { nom: fixtureText('Ici') }, places: { camp: true } });
     for (const id of ['m1', 's1', 's2']) get().fenetreChoisir('repos', 'pitance', 'rien', id);

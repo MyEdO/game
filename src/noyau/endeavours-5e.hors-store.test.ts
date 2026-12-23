@@ -21,7 +21,7 @@ import { freeRerollOf } from '../engine/activeFlags';
 import type { Combatant } from '../engine/types';
 import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { draineEtapes, poseSansEffet, jetSansEffet } from './cascade.testkit';
-import { clore, confirmerLeTestDuFlow, offreALOp, pratiquer } from './interlude.testkit';
+import { clore, confirmerLeTestDuFlow, offreALOp, outiller, pratiquer } from './interlude.testkit';
 import { DESIGNATIONS } from './designations';
 import { walkFlow } from '../engine/flowCore';
 import { opsDeReussite, refusDeCommande, refusDEntrainement, tableDIntermede, evenementDuJet } from './verdictsDInterlude';
@@ -296,7 +296,7 @@ describe('Invent! : le Plan, puis la Construction par l’Artisanat ou la Commis
   function inventeur(): Banc {
     const h = withBourseMoney({ ...heros('soldat-5e', '5e'), expertConnu: true as const }, { gold: 200, silver: 0, brass: 0 }, idsDeTest);
     h.skills.push({ id: 'metier', spec: 'ingenieur', characteristic: 'dexterite', advances: 10 });
-    const banc = bancDe(h);
+    const banc = bancDe(outiller(h));
     ouvrir(banc, () => undefined, 2);
     return banc;
   }

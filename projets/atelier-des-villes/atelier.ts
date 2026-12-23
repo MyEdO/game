@@ -3,14 +3,14 @@
  *  la ville qu'il trace. */
 import type { FormulaireDuTrace, OperationsDuTrace } from '../../src/hote/traceDeVille';
 import {
-  axeDuPortail, batimentsDeLEmpriseRenommee, batimentsSansLEmprise, completerParallelogramme, creerEmprise, dansLeContour, ecritureDEmprise, ecritureDeBatiment, empriseNeuve, fichierEnseigneSchema,
-  formulaireDEmprise, formulaireDeBatiment, guiderPoint, interieurDuTrace, libellesDesAjouts, monteeDEmprise, hauteurAuxNiveaux, lireEmprises, modifierContour, modifierTourelle, segmentsDeToit, toitAutomatique, tracerPans, tracerToit, trajetDeVis,
+  axeDuPortail, batimentsDeLEmpriseRenommee, batimentsSansLEmprise, completerParallelogramme, creerEmprise, dansLeContour, ecritureDEmprise, ecritureDeBatiment, empriseNeuve, encombrementDePorte, fichierEnseigneSchema,
+  formulaireDEmprise, formulaireDeBatiment, guiderPoint, interieurDuTrace, libellesDesAjouts, monteeDEmprise, hauteurAuxNiveaux, lireEmprises, MODELES_DE_PORTAIL, MODELES_DE_PORTE, modifierContour, modifierTourelle, segmentsDeToit, toitAutomatique, tracerPans, tracerToit, trajetDeVis,
   verifierLargeurDesPortes,
 } from '../../src/noyau';
 
 export const trace: OperationsDuTrace = {
-  axeDuPortail, batimentsDeLEmpriseRenommee, batimentsSansLEmprise, completerParallelogramme, creerEmprise, dansLeContour, fichierEnseigneSchema, guiderPoint, hauteurAuxNiveaux, interieurDuTrace, lireEmprises, modifierContour,
-  modifierTourelle, segmentsDeToit, toitAutomatique, tracerPans, tracerToit, trajetDeVis, verifierLargeurDesPortes,
+  axeDuPortail, batimentsDeLEmpriseRenommee, batimentsSansLEmprise, completerParallelogramme, creerEmprise, dansLeContour, encombrementDePorte, fichierEnseigneSchema, guiderPoint, hauteurAuxNiveaux, interieurDuTrace, lireEmprises, modifierContour,
+  MODELES_DE_PORTAIL, MODELES_DE_PORTE, modifierTourelle, segmentsDeToit, toitAutomatique, tracerPans, tracerToit, trajetDeVis, verifierLargeurDesPortes,
 };
 
 export const formulaire: FormulaireDuTrace = { formulaireDEmprise, ecritureDEmprise, monteeDEmprise, empriseNeuve, libellesDesAjouts, formulaireDeBatiment, ecritureDeBatiment };

@@ -1,6 +1,6 @@
 import { expect, it } from 'vitest';
 import { catalogueDeTest, idDeFixtureSousCatalogue } from '../../data/schemas/catalogue/catalogueDeTest.testkit';
-import { formatTrait, formatWardSave, optionalLabels, traitCharMods, traitLabelById, traitLisible, wardSaves } from '../traits/dispatch';
+import { formatTrait, D10_AU_MOINS, formatWardSave, optionalLabels, traitCharMods, traitLabelById, traitLisible, wardSaves } from '../traits/dispatch';
 import { ciblePsy, libelleDeCible, libelleDePsy } from './ciblage';
 import { libelleDuTraitOctroye, opPsy } from './opsPsy';
 import { parsePsychTraits } from './registry';
@@ -49,8 +49,8 @@ it('lit le Trait posé, son argument et chaque source de sauvegarde dans le cata
     expect(optionalLabels([trait, { note: 'all-traits', label: 'Option de copie' }], cat))
       .toEqual([`Trait ${lettre} (Groupe ${lettre})`, 'Option de copie']);
     expect(traitLabelById(TRAIT, cat)).toBe(`Trait ${lettre}`);
-    expect(formatWardSave({ kind: 'trait', id: SAUVEGARDE }, 7, cat)).toBe(`Protection ${lettre} (7+)`);
-    expect(formatWardSave({ kind: 'qualite', id: SAUVEGARDE }, 7, cat)).toBe(`Qualité ${lettre} (7+)`);
+    expect(formatWardSave({ ...D10_AU_MOINS, source: { kind: 'trait', id: SAUVEGARDE }, indice: 7 }, cat)).toBe(`Protection ${lettre} (7+)`);
+    expect(formatWardSave({ ...D10_AU_MOINS, source: { kind: 'qualite', id: SAUVEGARDE }, indice: 7 }, cat)).toBe(`Qualité ${lettre} (7+)`);
   }
 });
 

@@ -43,7 +43,9 @@ import type {
   RaisonDuRetrait,
   Weapon,
 } from '../engine/types';
-import { CHAR_LABELS, sommeDesModificateursDR } from '../engine/types';
+import { CHAR_LABELS, locationLabel, sommeDesModificateursDR } from '../engine/types';
+import { hitLocationByShape } from '../engine/localisationDuCoup';
+import { garanti } from '../lib/garanti';
 import type { Status } from '../engine/money';
 import type { UniteDElan } from '../engine/elan';
 import type { TestNomme } from '../engine/reglesChiffrees';
@@ -64,6 +66,7 @@ import {
   seuilDeReussite,
   seuilModule,
   type TestResult,
+  reverseRoll,
   bumpSL,
   sommeDesDRComptes,
   cibleBrute,
@@ -77,9 +80,14 @@ import {
   castInfo,
   castTestOf,
   incantationCritique,
+  type SpellLike,
 } from '../engine/magic';
 import { formatDice } from '../engine/dice';
-import { formatWardSave, seuilAtteint, type SeuilDeSauvegarde } from '../engine/traits/dispatch';
+import {
+  formatWardSave,
+  signeDuSeuil,
+  type SeuilDeSauvegarde,
+} from '../engine/traits/dispatch';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { refLabel, testSkillLabel } from '../data/schemas/catalogue/libelles';
@@ -89,6 +97,7 @@ import { MODAL_DEFS, type ModalDef } from './modalArbiter';
 import {
   attackWeaponOf,
   contreSortAttendu,
+  effectiveSpellOf,
   faitsPrevusDeLaRangee,
   faitsPrevusDuCritique,
 } from './combatFlow';
@@ -284,10 +293,12 @@ export interface DetailDObjet {
   objet: { armure: HitLocation } | { id: string; nom: string };
   /** La silhouette du porteur de la pièce d'armure, qui nomme sa Localisation. */
   forme?: BodyShape;
+  /** `menacee` : la Localisation où la pièce risque de perdre un PA. ADE3 27 l.21 */
+  lieu?: HitLocation;
   /** Ce que la conséquence en fait : `usee`, `brisee`, `lachee`, `perdue` (pièce montée passée par-dessus bord), `intacte` (Incassable), `sauvee`
-   *  (Sauvegarde Solide tenue sur son dé), `imperdable` (sauvée sans dé) ou `reparee` (objet tenu remis en état chez un
-   *  artisan) ; ou ce que la cible en apprend (`ConnaissanceDObjet`). */
-  issue: IssueDObjet | 'reparee' | ConnaissanceDObjet['issue'];
+   *  (Sauvegarde Solide tenue sur son dé), `imperdable` (sauvée sans dé), `menacee` (un dé va dire si elle s'use), `bloquee` ou
+   *  `debloquee` (son mécanisme), `reparee` (objet tenu remis en état) ou `ajustee` (l'armure à son porteur) ; ou ce que la cible en apprend (`ConnaissanceDObjet`). */
+  issue: IssueDObjet | 'menacee' | 'reparee' | 'ajustee' | ConnaissanceDObjet['issue'];
   /** `identifiee` : la magie de l'objet connue avec lui. */
   magie?: true;
   /** `evaluee` : l'estimation en sous de cuivre, absente pour un objet sans prix de catalogue. LDB 59 l.41 */
@@ -777,11 +788,9 @@ const libelleDuTestNomme = (test: Pick<TestNomme, 'skill'>, cat: Catalogue): str
 /** Le libellé de ligne du Test d'un `pendingTest` : la Compétence affichée, à défaut le libellé de l'ouvreur. */
 export const libelleDuTestDeScene = (pt: { skill?: string; label: string }): string => pt.skill ?? pt.label;
 
-/** Ce que nomme la ligne du Test d'incantation du sort `spellId` : la Compétence testée (`castInfo`), et le sort. LDB 40 l.13 ; LDB 46 l.22-24 */
-function referencesDIncantation(spellId: string, cat: Catalogue): { reference: ReferenceDeJet | null; sort: ReferenceDeSort } {
-  const spell = entreeDe('spells', spellId, cat);
-  return { reference: spell ? referenceDeCompetence(castInfo(spell).skill) : null, sort: { genre: 'sort', id: spellId } };
-}
+/** Ce que nomme la ligne du Test d'incantation du `sort` d'id `spellId` : la Compétence testée (`castInfo`), et le sort. LDB 40 l.13 ; LDB 46 l.22-24 */
+const referencesDIncantation = (sort: SpellLike | undefined, spellId: string): { reference: ReferenceDeJet | null; sort: ReferenceDeSort } =>
+  ({ reference: sort ? referenceDeCompetence(castInfo(sort).skill) : null, sort: { genre: 'sort', id: spellId } });
 
 /** Le libellé de ligne d'une opposition de cible à une incantation. */
 export const libelleDOppositionDeSort = (pcs: Pick<PendingCastOpposition, 'test'>, cat: Catalogue = catalogueDuProcessus()): string => testSkillLabel(pcs.test, cat);
@@ -816,14 +825,14 @@ export function lectureDeLAttaqueFigee(pd: Pick<PendingDefense, 'atk' | 'atkComp
 
 /** La graphie du seuil d'un dé (#1508). */
 export const libelleDuSeuil = (seuil: SeuilDeSauvegarde, cat: Catalogue = catalogueDuProcessus()): string =>
-  `${formatWardSave(seuil.source, seuil.indice, cat)}${seuil.dome ? t('cf.sauvegardeDuDome') : ''}`;
+  `${formatWardSave(seuil, cat)}${seuil.dome ? t('cf.sauvegardeDuDome') : ''}`;
 
 /** Ce qui se tire d'un dé nu, et ses dés (« Hauteur de chute (2d10) »). */
 export const libelleDuDe = (s: CascadeStep): string => `${s.label ?? ''} (${s.de ? formatDice(s.de.spec) : ''})`.trim();
 
 /** Le total d'un dé nu, dans la lecture de l'étape : avec son unité, ou confronté à son seuil. */
 export function lectureDuTotal(de: { unite?: string; seuil?: SeuilDeSauvegarde }, total: number, cat: Catalogue = catalogueDuProcessus()): string {
-  if (de.seuil) return `${total} ${seuilAtteint(de.seuil, total) ? '≥' : '<'} ${libelleDuSeuil(de.seuil, cat)}`;
+  if (de.seuil) return `${total} ${signeDuSeuil(de.seuil, total)} ${libelleDuSeuil(de.seuil, cat)}`;
   return de.unite ? `${total} ${de.unite}` : String(total);
 }
 
@@ -1075,17 +1084,24 @@ const LECTEURS: Record<FlowKey, (s: Jeu & Partial<CatalogueDeLaPartie>, cat: Cat
     if (!pc) return null;
     const r = pc.result;
     const revele = jetFigeRevele(s, JET_FIGE.incantation(s, pc, contreSortAttendu(s, pc)));
-    const ligneDeLaFenetre = fenetreDIncantation(s)?.ligne;
-    if (!ligneDeLaFenetre) return null;
-    const annonce = !r || revele ? ligneDeLaFenetre : undefined;
-    const sort = entreeDe('spells', pc.spellId, cat);
-    return vue('incantation', [ligne(pc.casterId, ligneDeLaFenetre.label, r && { ...castTestOf(r, cat), sl: r.slPropre ?? r.sl }, annonce, {
+    const fenetre = fenetreDIncantation(s);
+    if (!fenetre) return null;
+    const sort = effectiveSpellOf(pc, actorIn(s, pc.casterId), cat);
+    if (!fenetre.ligne) {
+      if (!pc.missile) return vue('incantation', []);
+      const forme = garanti(actorIn(s, pc.targetId), pc.targetId, 'cible du Projectile').bodyShape;
+      const effectif = r && reverseRoll(r.roll);
+      return vue('incantation', [{ genre: 'table', qui: pc.casterId, table: t('step.localisation'),
+        jet: r && effectif ? { d100: r.roll, effectif, ligne: locationLabel(hitLocationByShape(effectif, forme, cat), forme) } : null }]);
+    }
+    const annonce = !r || revele ? fenetre.ligne : undefined;
+    return vue('incantation', [ligne(pc.casterId, fenetre.ligne.label, r && { ...castTestOf(r, cat), sl: r.slPropre ?? r.sl }, annonce, {
       masque: revele ? undefined : 'roll',
       critique: !!r && !!sort && incantationCritique(r, sort),
-      ...referencesDIncantation(pc.spellId, cat),
+      ...referencesDIncantation(sort, pc.spellId),
       mods: annonce?.mods,
-      modsDR: annonce?.modsDR,
-      composition: annonce && compositionDuJet(annonce),
+      ...(annonce ? surLeDR(s, pc.casterId, annonce, r, cat) : {}),
+      composition: annonce ? compositionDuJet(annonce) : undefined,
     }, cat)]);
   },
   opposition: (s, cat) => {

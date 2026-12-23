@@ -202,7 +202,7 @@ describe.each(['4e', '5e'] as const)('DR du porteur à l’Incantation, cœur %s
     const armure = lignesDuTestDeMagie(c, 'incantation', 'toujours', { spell: sort(FEU), env: {} }, cat);
     expect(nommees(armure)).toEqual([{ label: 'Armure', dr: armure[0].dr }]);
     const attendu = [{ label: 'Voile', dr: -1 }, { label: 'malus-du-feu', dr: -MALUS }, ...nommees(armure)!];
-    expect(nommees(fenetreDIncantation(banc.getState())?.ligne.modsDR), 'fenêtre').toEqual(attendu);
+    expect(nommees(fenetreDIncantation(banc.getState())?.ligne?.modsDR), 'fenêtre').toEqual(attendu);
     expect(jetsEnVue(banc.getState()).find((j) => j.flux === 'incantation')?.lignes[0], 'vue des jets').toMatchObject({ modsDR: attendu });
   });
 

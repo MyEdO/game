@@ -19,7 +19,7 @@ import { blessuresSurLeProfil, blessuresDeBase, profilDeTest } from './combattan
  *
  * L'ancrage est stampé par `applyOps` sur TOUT effet qu'il pose (`src/engine/ops.ts`, post-passe
  * `ctx.sourceSpell`/`ctx.sourceSpellId`/`ctx.effectId`) : c'est donc l'`OpsCtx` du CALLSITE qui
- * décide. Cette garde énumère les callsites `applyOps` dont les ops peuvent poser un effet actif et
+ * décide. Cette garde énumère les callsites `applyOps` et `appliquerLesOps` dont les ops peuvent poser un effet actif et
  * dont le ctx n'apporte aucun ancrage.
  *
  * BASELINE : les callsites résiduels sont listés ci-dessous avec leur déclencheur (43 au relevé
@@ -97,15 +97,13 @@ function unanchoredCallsites(): Callsite[] {
   for (const { rel: relDepot, text: src } of readCorpus(['src'])) {
     // La CLÉ de la baseline est relative à `src/` (`engine/ops.ts`), pas à la racine du dépôt.
     const rel = relDepot.slice('src/'.length);
-    let idx = 0;
-    while ((idx = src.indexOf('applyOps(', idx)) >= 0) {
-      const open = idx + 'applyOps'.length;
-      // La DÉCLARATION d'`applyOps` n'est pas un appel.
-      if (/\b(function|const|export)\s*$/.test(src.slice(Math.max(0, idx - 20), idx))) { idx = open; continue; }
+    for (const { 0: nom, index } of src.matchAll(/\b(?:applyOps|appliquerLesOps)(?=\()/g)) {
+      const open = index + nom.length;
+      // La DÉCLARATION n'est pas un appel.
+      if (/\b(function|const|export)\s*$/.test(src.slice(Math.max(0, index - 20), index))) continue;
       const [, opsArg = '', ctxArg = ''] = callArgs(src, open);
       const ops = opsArg.trim();
       const ctx = ctxArg.trim();
-      idx = open;
       if (ANCHOR.test(ctx)) continue;
       // Ctx TRANSMIS par l'appelant (`ctx`, `{...ctx}`, `leafOpsCtx(ctx, …)`, `inner`) : l'ancrage est
       // celui du site D'ORIGINE — imputer le trou ici désignerait le facteur, pas l'expéditeur.
@@ -118,7 +116,7 @@ function unanchoredCallsites(): Callsite[] {
         const posting = kinds.some((k) => (k === 'condition' ? /perRound/.test(ops) : posts.has(k)));
         if (!posting) continue;
       }
-      const line = src.slice(0, idx).split('\n').length;
+      const line = src.slice(0, open).split('\n').length;
       const opsNorm = ops.replace(/\s+/g, ' ').trim();
       const ctxNorm = ctx.replace(/\s+/g, ' ').trim();
       found.push({
@@ -142,7 +140,7 @@ const BASELINE: string[] = [
   'engine/shipCritical.ts | crit.ops | { rng, idNeuf, crew, auteurId: auteur, catalogue: cat, ...(des ? { des } : {}) }', // ops d'un critique de navire (équipage)
   'engine/shipCritical.ts | set.shrapnelHit ?? [] | { rng, idNeuf, auteurId: auteur, catalogue: cat }', // éclats d'un critique de navire
   'noyau/combatEffects.ts | e.ops | { idNeuf: etat.forgerUnId, rng: battleRng(), auteurId: null, catalogue: etat.catalogue, resolveTrapping, }', // ops d'un Souffle de zone (effet de scène)
-  'noyau/travelPostes.ts | [op] | { idNeuf: get().forgerUnId, rng: battleRng(), auteurId: null, catalogue: get().catalogue }', // Exténué du Test de résistance de traversée (État : ancré par son condId)
+  'noyau/travelPostes.ts | [op] | { idNeuf: get().forgerUnId, auteurId: null, catalogue: get().catalogue }', // Exténué du Test de résistance de traversée (État : ancré par son condId)
 ];
 
 describe('ancrage de règle des ActiveEffect posés', () => {

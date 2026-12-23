@@ -244,7 +244,7 @@ describe('#1050 — Résistance (Menace) d’une étape de cascade : routée sur
 describe('#3327 — Maladresse et dé d’étape : leurs verbes de jet se jouent au siège de la fenêtre de l’étape', () => {
   it('la Maladresse d’un ennemi que le siège du MJ tient se tire et s’applique à ce siège, jamais chez un invité', () => {
     const { e1 } = setup({ gmSeat: 0 });
-    applyOups(banc.getState, banc.setState, e1, e1.weapons[0], 'oups');
+    applyOups(banc.getState, banc.setState, e1, e1.weapons[0], { tableau: 'oups', jetDuTest: 33 });
     const st = () => banc.getState().pendingCascade!.participants[0];
     expect(st().table, 'le siège du MJ tient ce dé').toEqual({ tableId: 'oups' });
     expect(applyIntent(1, 'jetLancer', ['cascadeTirage']), 'un invité tirait la Maladresse de l’ennemi').toBe('refusee');

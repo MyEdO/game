@@ -23,7 +23,7 @@ export const HEROS_DE_SCENARIO = {
     fate: 4,
     resilience: 2,
     xp: 0,
-    motivation: "Devoir",
+    motivation: "proteger-les-faibles",
     apparence: { sex: "M" },
   },
   tueur: {
@@ -40,7 +40,7 @@ export const HEROS_DE_SCENARIO = {
     fate: 1,
     resilience: 3,
     xp: 0,
-    motivation: "Honte (Malédiction du Tueur)",
+    motivation: "un-bon-combat",
     apparence: { sex: "M" },
   },
   sorcier: {
@@ -57,7 +57,7 @@ export const HEROS_DE_SCENARIO = {
     fate: 4,
     resilience: 2,
     xp: 0,
-    motivation: "Connaissance",
+    motivation: "connaissance",
     apparence: { sex: "F" },
   },
   pretre: {
@@ -74,7 +74,7 @@ export const HEROS_DE_SCENARIO = {
     fate: 4,
     resilience: 2,
     xp: 0,
-    motivation: "Foi",
+    motivation: "sigmar",
     apparence: { sex: "M" },
   },
   chasseur: {
@@ -91,7 +91,7 @@ export const HEROS_DE_SCENARIO = {
     fate: 1,
     resilience: 1,
     xp: 0,
-    motivation: "Nature",
+    motivation: "explorer",
     apparence: { sex: "M" },
   },
   apothicaire: {
@@ -108,7 +108,7 @@ export const HEROS_DE_SCENARIO = {
     fate: 4,
     resilience: 2,
     xp: 0,
-    motivation: "Connaissance",
+    motivation: "connaissance",
     apparence: { sex: "F" },
   },
   voleur: {
@@ -125,7 +125,7 @@ export const HEROS_DE_SCENARIO = {
     fate: 2,
     resilience: 3,
     xp: 0,
-    motivation: "Curiosité",
+    motivation: "curieux",
     apparence: { sex: "M" },
   },
   repurgateur: {
@@ -142,7 +142,7 @@ export const HEROS_DE_SCENARIO = {
     fate: 4,
     resilience: 2,
     xp: 0,
-    motivation: "Foi",
+    motivation: "sigmar",
     apparence: { sex: "M" },
   },
 } satisfies Record<string, FicheDeHeros>;

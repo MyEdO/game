@@ -3,6 +3,7 @@
  * (`buildAiInput`) lisent `jetNaturelDIncantation` ; la valeur testée est celle de tout Test (`testValue`).
  * LDB 43 l.145 ; LDB 40 l.42 ; LDB 46 l.125, l.128-132, l.179-190 ; LDB 47 l.28 ; LDB 18 l.200-202 ; MDG 02 l.182-186
  */
+import type { Camp } from '../engine/relations';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, catalogueDuJeu5e, type Banc } from './banc.testkit';
 import { buildAiInput, castSpell, etapeDeFocalisation, previewCast, refusDuLancer } from './combatFlow';
@@ -66,7 +67,7 @@ function lanceur(over: Parameters<typeof combattantDeTest>[0] = {}): Combatant {
 }
 
 /** `w` face à `h`, que protège l'aura de `p` ; `loin`, hors de l'aura. LDB 43 l.145 */
-function auCombat(w: Combatant, etat: { vents?: { revealed: boolean }; enMer?: boolean } = {}) {
+function auCombat(w: Combatant, etat: { vents?: { connusDe: Camp[] }; enMer?: boolean } = {}) {
   const h = combattantDeTest({ id: 'h', label: 'H', kind: 'heros', pos: { x: 8, y: 5 }, wounds: blessuresDeBase(20), weapons: [MELEE] });
   const p = combattantDeTest({ id: 'p', label: 'P', kind: 'heros', pos: { x: 9, y: 5 }, wounds: blessuresDeBase(20), weapons: [MELEE],
     activeEffects: [{ label: 'Aura de test', bonus: 0, duration: { scale: 'rounds', left: 9 }, castWard: { radiusMeters: 4, mod: WARD } }] });
@@ -130,7 +131,7 @@ describe('l’aperçu annonce la cible du jet (#6825)', () => {
   });
 
   it('Vents Tourbillonnants tus : annoncés une fois le dé tombé seulement (LDB 46 l.179-190)', () => {
-    const { w } = auCombat(lanceur(), { vents: { revealed: false } });
+    const { w } = auCombat(lanceur(), { vents: { connusDe: [] } });
     const { avant, apres, jet } = apercuEtJet(w, SORT_A, {});
     expect(avant.target).toBe(nue + WARD);
     expect(jet).toBe(nue + WARD + VENTS);
@@ -138,7 +139,7 @@ describe('l’aperçu annonce la cible du jet (#6825)', () => {
   });
 
   it('Vents Tourbillonnants révélés : annoncés avant le dé', () => {
-    const { w } = auCombat(lanceur(), { vents: { revealed: true } });
+    const { w } = auCombat(lanceur(), { vents: { connusDe: ['groupe', 'hostile'] } });
     const { avant, jet } = apercuEtJet(w, SORT_A, {});
     expect(avant.target).toBe(jet);
     expect(somme(avant)).toBe(jet);
@@ -162,7 +163,7 @@ describe('la valeur testée est celle de tout Test (#6648)', () => {
 
 describe('la Focalisation lit le Domaine et le lieu, comme l’Incantation (LDB 48 l.203, l.690)', () => {
   /** `w` En flammes sous sa propre aura, au milieu rural : +10 du Domaine, +5 du lieu, aucune aura (aucune cible). */
-  function auFeu(vents?: { revealed: boolean }) {
+  function auFeu(vents?: { connusDe: Camp[] }) {
     const w = lanceur({ spells: [GRAND.id], activeEffects: [{ label: 'Aura de test', bonus: 0, duration: { scale: 'rounds', left: 9 }, castWard: { radiusMeters: 4, mod: WARD } }] });
     projeterLesEtats(w, [{ id: COND.enFlammes, value: 1 }]);
     auCombat(w, { vents });
@@ -180,18 +181,18 @@ describe('la Focalisation lit le Domaine et le lieu, comme l’Incantation (LDB 
   });
 
   it('les Vents révélés sont une ligne de plus, les Vents tus comptent au jet sans ligne (LDB 46 l.179-190)', () => {
-    const dits = auFeu({ revealed: true });
+    const dits = auFeu({ connusDe: ['groupe', 'hostile'] });
     const etape = etapeDeFocalisation(g, dits.w, dits.sort)!;
     expect(etape.mods!.map((m) => m.value)).toEqual([10, 5, VENTS]);
     expect(etape.target).toBe(nue + 15 + VENTS);
-    const tus = auFeu({ revealed: false });
+    const tus = auFeu({ connusDe: [] });
     const muette = etapeDeFocalisation(g, tus.w, tus.sort)!;
     expect(muette.mods!.map((m) => m.value)).toEqual([10, 5]);
     expect(muette.target).toBe(nue + 15 + VENTS);
   });
 
   it('l’IA estime ses Rounds au même contexte, les Vents tus exceptés', () => {
-    const { w, sort } = auFeu({ revealed: false });
+    const { w, sort } = auFeu({ connusDe: [] });
     const rounds = (extraMod: number) => roundsDeFocalisationAttendus(w, sort, { extraMod, env: {} }, g().catalogue)!;
     expect(rounds(15), 'prémisse : le Domaine et le lieu changent l’estimation').not.toBe(rounds(0));
     expect(rounds(15), 'prémisse : les Vents tus la changeraient').not.toBe(rounds(15 + VENTS));
@@ -236,9 +237,9 @@ describe('l’estimation est la fréquence des cent dés du jet (#6820)', () => 
 
   it('`buildAiInput` : les Vents tus restent inconnus, les Vents révélés comptent (LDB 46 l.179-190)', () => {
     const w = lanceur();
-    const tus = auTour(w, { vents: { revealed: false } });
+    const tus = auTour(w, { vents: { connusDe: [] } });
     expect(tus.sort.landProb(tus.loin)).toBe(frequence(w, 0));
-    const dits = auTour(w, { vents: { revealed: true } });
+    const dits = auTour(w, { vents: { connusDe: ['groupe', 'hostile'] } });
     expect(dits.sort.landProb(dits.loin)).toBe(frequence(w, VENTS));
     expect(frequence(w, VENTS)).not.toBe(frequence(w, 0));
   });

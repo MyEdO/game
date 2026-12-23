@@ -1,11 +1,11 @@
 # Propositions : accueil et système (2026-11-16, #3935)
 
-Compte rendu des huit écrans, sans cible écrite. Contenu lu au code, pas le design. Sources au dépôt : huit écrans de
+Compte rendu des sept écrans, sans cible écrite. Contenu lu au code, pas le design. Sources au dépôt : sept écrans de
 `sources/maquettes/`, sauf `nouvelle-partie` et `chapitre`, propres au jeu de rôle (`projets/jeu-de-role/cibles/maquettes/`), chacun la liste de ses états au format de `sources/maquettes/maquette.ts`, dessinés par
 `sources/rendu.html` (`node scripts/maquettes/rendre.mjs <écran> <sortie.png> --format 16:9 [--etat <état>]`) : `accueil`,
 `nouvelle-partie` (`pretires`, `roster`, `coeur`, `coop`), `sauvegardes` (`sauvegardes`, `combat`), `menu-de-la-partie`,
-`options` (`options`, `chance`, `verrou`), `chapitre` (`ouverture`, `fin`) et `fin-de-seance` ; `maquettes/systeme.ts`
-porte l'instant et la séance qu'ils partagent. Les décors (la crête au couchant, la salle commune, l'auberge-relais,
+`options` (`options`, `chance`, `verrou`), `chapitre` (`ouverture`, `fin`) ; `maquettes/systeme.ts`
+porte l'instant qu'ils partagent. Les décors (la crête au couchant, la salle commune, l'auberge-relais,
 Altdorf au matin, le jeu assombri) et les feuilles de la famille vivent dans `sources/accueil-et-systeme/` ; le grand
 titre libre et la colonne des entrées sont des pièces du kit (`hotes/kit/ouverture.ts`, `ouverture.css`).
 Premières maquettes : chaque « À valider » attend l'utilisateur.
@@ -15,8 +15,7 @@ Premières maquettes : chaque « À valider » attend l'utilisateur.
   reprend (la dernière sauvegarde à l'accueil, l'instant de la partie au menu, qui le portait sous son titre).
 
 Pièces neuves : registre relié et ses signets ; contrôles de réglage (oui/non, réglette, segments, pas-à-pas) ;
-affiche et avis cloués ; feuillet de sauvegarde ; titre gothique en dégradé laiton ; case à cocher et son octroi
-(`seance.js`, `seance.css`, communs aux deux écrans de fin de séance).
+affiche et avis cloués ; feuillet de sauvegarde ; titre gothique en dégradé laiton.
 
 ## accueil
 - La compagnie de dos sur une crête, Altdorf au couchant, la comète à deux queues ; titre gothique doré ; trois
@@ -45,9 +44,11 @@ affiche et avis cloués ; feuillet de sauvegarde ; titre gothique en dégradé l
 - État `coop` : la « Place libre » porte le choix de son siège
   (`affecterLEmplacementAuSiege(emplacement, siege)`, `siegesOfferts`, `src/noyau/sieges.ts` ; refus « Cet emplacement est déjà
   occupé. », « Ce siège n’est pas à la table. »), décidé par l'hôte seul.
-- Dans ces deux états, « Modifier » à côté de « Renvoyer » ouvre la création sur le héros. Verbe à modifier :
-  `{creation:{geste:'ouvrir', args:[heroId?]}}` (brouillon de `draftFromHero`, `src/noyau/creation/brouillon.ts:235`) ;
-  l'engagement émet déjà `remplacerLeHeros(heroId, heros)`.
+- Dans ces deux états, « Modifier » à côté de « Renvoyer » ouvre la création sur le héros :
+  `{creation:{geste:'ouvrir', args:[heroId]}}` (`herosDuGroupe`, `src/hote/ecran.ts`), au brouillon de son entrée de
+  roster, sinon à celui de `draftFromHero` (`src/noyau/creation/brouillon.ts`) ; l'engagement le remplace en place
+  (`remplacerLeHeros`, `src/noyau/partyFlow.ts`), sous la même entrée de roster. Fermé quand une création est en cours ou
+  que le héros est d'un autre siège, absent une fois la partie en cours.
 - À valider : cinq voyageurs visibles à la fois ; espèce absente de l'étiquette ; « Modifier » vaut pour tout
   l'écran, l'image de base est laissée telle quelle ; noms de personnages et de joueurs d'exemple ; textes ajoutés
   (« La Compagnie », « Place libre », « Siège ») ; nom de campagne publiée d'exemple.
@@ -67,7 +68,7 @@ affiche et avis cloués ; feuillet de sauvegarde ; titre gothique en dégradé l
 
 ## menu-de-la-partie
 - Le jeu flouté et assombri ; la colonne de l'accueil : Sauvegardes, Options, Jouer en ligne, Quitter la partie
-  (`src/hote/groupe.ts:72-75`). Aucune plaque de fin de séance : le scénario l'ouvre (#5295).
+  (`src/hote/groupe.ts:72-75`).
 - Monté par le gabarit `menu` du kit (`hotes/kit/ouverture.ts`) : le nom du menu et l'instant de la partie (`partie.menu`),
   ses gestes à leur dessin (`partie.gestes`, `zonesDeLaPartie`, `src/hote/groupe.ts`), le sur-titre et l'heure de la
   dernière sauvegarde automatique (`partie.pause`, `zonesDeLaPause`, `src/hote/sauvegardes.ts`, zone du kit que Godot ne
@@ -105,40 +106,14 @@ affiche et avis cloués ; feuillet de sauvegarde ; titre gothique en dégradé l
 - À valider : la page source non mentionnée ; texte posé
   sur l'image plutôt que sur parchemin.
 
-## fin-de-seance
-- Composé par le gabarit `seance` du kit (`hotes/kit/seance.ts`) sur les zones `seance.*` (`zonesDeLaSeance`,
-  `src/hote/seance.ts`) : le gain en tête du feuillet est celui que `terminerLaSeance` créditera (`gainsDeLaSeance`,
-  `src/noyau/partyFlow.ts`), chaque case est celle que l'édition du héros ouvre. Au-delà de quatre héros, les feuillets se
-  serrent.
-- Par-dessus le jeu assombri : un feuillet par héros avec ce qu'il a écrit (Motivation,
-  Ambitions à court et à long terme), ses trois cases et ce que chacune octroie, sa Détermination sur son maximum, et
-  en tête ce que la séance lui vaut ; le groupe en bande, ses deux cases ; « Terminer la séance » ; la croix referme
-  sans rien octroyer. Une Ambition cochée ouvre le champ de la suivante.
-- Règles : les cases d'un héros, et ce que chacune lui octroie, sont celles de son modèle de progression
-  (`ModeleDeProgression.finDeSeance`, `src/engine/modeleDeProgression.ts`, lu par `recompenseDeLaSeance`,
-  `src/engine/session.ts`) : en 4e, Ambitions personnelles et de groupe à court et à long terme, Motivation
-  (LDB 05 l.795-799, l.837-841 ; LDB 17 l.81) ; en 5e, le progrès réel vers l'Ambition,
-  constaté par le jeu : une partie 5e passe ses séances sans cette fenêtre (CRB 017 l.23 ; #7315). La Chance revient à la séance suivante
-  (LDB 17 l.41). Libellés des cases : `verbe.finDeSeance.*`.
-- Ouverte par le scénario (Effet `sessionEnd`, récap de chapitre, #5295). Verbes : `fenetreChoisir('finDeSeance', axe, booléen, heroId?)` par case, au siège MJ,
-  `fenetreValider('finDeSeance')` sur « Terminer la séance », `fenetreFermer('finDeSeance')` sur la croix,
-  `ecrireLHistorique(membreId, { ambitionShort | ambitionLong | motivation })` pour le champ que le modèle du héros ouvre
-  (`CASE_DU_CHAMP_D_HISTORIQUE`, `src/engine/modeleDeProgression.ts`).
-- À valider : la croix plutôt que la plaque « Continuer » du jeu (`verbe.finDeSeance.fermer`) ; Motivations et Ambitions d'exemple, celles
-  de LDB 05 l.443, l.776-778, l.786-788 ; la
-  retraite du héros à l'Ambition à long terme accomplie (LDB 05 l.800) n'est pas offerte, le jeu ne l'a pas.
-- Verbe qui manque : l'Ambition de groupe n'est écrite nulle part (ni champ d'état, ni verbe) : l'écran ne montre que
-  ses cases ; l'écrire et la réécrire demande un verbe neuf.
-
 ## fin-de-chapitre
 - État `fin` de l'écran `chapitre`, pendant de l'ouverture : Altdorf au petit matin, le titre de clôture sur toile rouge et son sous-titre
   (`projets/jeu-de-role/campagnes/diligence/diligence-projet.json`, `sousTitre` de `clotures`), « Ce que la route retiendra » (les objectifs soldés et les
-  PX du chapitre), « Lieux révélés », « Tombés en chemin » (`src/noyau/chapitreRecap.ts:34-68`, `chap.*`) ; dessous, la
-  fin de séance que le récap ouvre : une colonne par héros et celle du groupe, les mêmes cases que `fin-de-seance` ;
+  PX du chapitre), « Lieux révélés », « Tombés en chemin » (`src/noyau/chapitreRecap.ts:34-68`, `chap.*`) ; la
+  compagnie au bandeau ;
   « Clore le chapitre » et « Plus tard ».
-- Verbes : `fenetreChoisir('finDeSeance', …)` par case, `fenetreValider('finDeChapitre')` sur « Clore le chapitre »
+- Verbes : `fenetreValider('finDeChapitre')` sur « Clore le chapitre »
   (termine la séance, consomme la clôture, borne le chapitre suivant : `chapitreRecap.ts:105-112`),
   `fenetreFermer('finDeChapitre')` sur « Plus tard » (ajourne, rien n'est appliqué : `:118`).
-- À valider : un seul écran quand le jeu en fait deux volets (`chap.poursuivre`) ; les Ambitions écrites absentes des
-  colonnes, lisibles sur `fin-de-seance` ; le champ de l'Ambition suivante (`ecrireLHistorique`) n'y est pas ;
+- À valider : un seul écran quand le jeu en fait deux volets (`chap.poursuivre`) ;
   « +140 PX » d'exemple ; l'état de l'invité (« Masquer », `refus.decideParUnAutreSiege`) non dessiné.

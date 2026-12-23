@@ -12,6 +12,7 @@ import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.te
 import { poserLEtat } from '../engine/conditions';
 import { EMPTY_FLOW } from '../engine/flowCore';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
+import { issuesOffertes } from '../engine/issueDeSeance';
 import { itemFromTrappingById } from '../engine/items';
 import type { RaisonDuRefus } from '../engine/journal';
 import type { Coeur } from '../engine/modeleDeProgression';
@@ -255,6 +256,15 @@ describe('un porteur qu’aucun siège ne tient use de ses Talents de lui-même'
     expect(usages(b, 1)).toEqual({ [`${TALENT}|${SPEC}`]: 1 });
   });
 
+  it('l’échec d’office n’est jamais pris', () => {
+    const p = pnj({ talents: [{ talentId: TALENT, spec: SPEC, times: 1 }] });
+    const b = seul(catAvec({}, '5e', { passive: [{ ...REUSSITE_AVANT, issues: ['echec'] }], specs: [{ id: SPEC, label: SPEC }] as Talent['specs'] }), heros({ talents: [] }));
+    b.setState({ party: [b.getState().party[0], p] });
+    expect(issuesOffertes(p, { menace: SPEC }, b.getState().catalogue).map((o) => [o.issue, o.avantLeJet]), 'prémisse : offert').toEqual([['echec', true]]);
+    expect(jeter(p, 0, SPEC).dOffice).toBeUndefined();
+    expect(usages(b, 1)).toBeUndefined();
+  });
+
   it('en combat, l’attaquant du moteur la prend à sa première attaque qui pèse, et garde l’usage pris', () => {
     const b = ouvrirLeBanc({ catalogue: catalogueDuDuel({ regles: {}, coeur: '5e' }, { talents: [
       { id: TALENT, type: 'talents', label: TALENT, desc: '', source: sourceDuCoeur('5e'), max: 1, test: null, combat: SANS_MALUS }] }) });
@@ -322,6 +332,13 @@ describe('l’objet prévu (CRB 021 l.740 ; LDB 10)', () => {
     const sans = seul(prevoyance('5e'), riche(100, { talents: [] }));
     expect([tirer(sans), objetsPrevusEnVue(sans.getState(), 'H')]).toEqual([{ motif: 'objetPrevuSansTalent', qui: QUI }, null]);
     expect(refusDeLObjetPrevu(sans.getState().party[0], FLASQUE, prevoyance('5e'))).toMatchObject({ motif: 'objetPrevuSansTalent' });
+  });
+
+  it('Inconscient ou mort, il ne tire rien de ses poches (LDB 16 l.113 ; #7580)', () => {
+    for (const etat of [{ dead: true }, { conditions: [{ id: 'inconscient', value: 1 }] }] as Parameters<typeof combattantDeTest>[0][]) {
+      const b = seul(prevoyance('5e'), riche(100, etat));
+      expect([tirer(b), objetsPrevusEnVue(b.getState(), 'H')!.offre.refus]).toEqual([{ motif: 'unableToAct' }, { motif: 'unableToAct' }]);
+    }
   });
 
   it('la fiche l’offre sur le Talent', () => {

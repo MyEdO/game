@@ -35,10 +35,10 @@ const EXCLUDED = (rel: string) => estFichierVitest(rel) || estKitDeTest(rel);
 
 const BASELINES: Record<string, number> = {
   'src/engine/traits/dispatch.ts': 2, // isUnstable, isBestial
-  'src/noyau/monde/ai.ts': 6,
+  'src/noyau/monde/ai.ts': 5,
   'src/noyau/combatManeuvers.ts': 1, // isBestial
   'src/engine/rest.ts': 2,
-  'src/engine/combat.ts': 3,
+  'src/engine/combat.ts': 1,
   // `determination: { category: 'characteristics', id: 'determination' }` matche la signature textuelle
   // `id: 'determination` de `TRAIT_TALENT_RX` : une entrée de TABLE d'ids stables du Codex (#1078), pas une
   // réaction. Une SECONDE occurrence dans ce fichier échouera.

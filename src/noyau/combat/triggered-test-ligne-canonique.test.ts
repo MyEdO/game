@@ -91,7 +91,7 @@ const DIFFS: Difficulty[] = ['intermediaire', 'difficile'];
 const PORTEUR = { kind: 'etat', id: 'empoisonne' } as const;
 const FT: FlowTest = withDerivedStake({ skill: { id: 'resistance' }, label: 'Résister' }, PORTEUR, cat);
 const FT_OPP: FlowTest = withDerivedStake({ skill: { id: 'resistance' }, label: 'Résister', opposed: { attacker: 'force' } }, PORTEUR, cat);
-const SANS_CONDITION = () => false;
+const SANS_CONDITION = () => ({ whenHolds: () => false, milieux: [] });
 const BRANCHES = { onSuccess: EMPTY_FLOW, onFail: EMPTY_FLOW };
 
 beforeEach(() => { seedBattleRng(1); });

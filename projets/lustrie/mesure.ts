@@ -90,11 +90,11 @@ export function combatsEtBrasDeFer(s: EtatDeJeu & CatalogueDeLaPartie, factions:
  *  comprises) autre que celle du groupe (`compagnieDuGroupe`), et dont l'objectif est posé (`objectifsDeLOffre`) par
  *  l'offre d'un fait `contrat-offert` de rang inférieur, retrouvée à son lieu et à son établissement sur la carte.
  *  MyEdO/game#7007 */
-export function contratsRemplisParLIA(s: EtatDeJeu, compagnies: ReadonlySet<string>): number {
+export function contratsRemplisParLIA(s: EtatDeJeu & CatalogueDeLaPartie, compagnies: ReadonlySet<string>): number {
   const posesAvant = (rang: number) => new Set(s.faitsDuTour.flatMap(({ rang: r, fait }) => {
     if (fait.genre !== 'contrat-offert' || r >= rang) return [];
     const offre = s.worldMap?.places.find((p) => p.id === fait.lieu.id)?.services?.find((e) => e.id === fait.etablissement.id)?.offres?.find((x) => x.id === fait.contrat.id);
-    return offre ? [...objectifsDeLOffre(offre)] : [];
+    return offre ? [...objectifsDeLOffre(offre, s.catalogue)] : [];
   }));
   return s.faitsDuTour.filter(({ rang, fait }) => fait.genre === 'objectif-rempli' && fait.porteur !== undefined && fait.porteur.id !== s.compagnieDuGroupe
     && compagnies.has(fait.porteur.id) && posesAvant(rang).has(fait.objectif.id)).length;

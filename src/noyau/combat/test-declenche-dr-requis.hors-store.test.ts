@@ -27,7 +27,7 @@ const CAT = (() => {
   });
 })();
 
-const SANS_CONDITION = () => false;
+const SANS_CONDITION = () => ({ whenHolds: () => false, milieux: [] });
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc({ catalogue: CAT }); });

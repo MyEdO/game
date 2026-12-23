@@ -136,6 +136,19 @@ describe('l’issue décidée selon le contexte du Test', () => {
     expect([lui(b).fortune, lui(b).resilience]).toEqual([2, 2]);
   });
 
+  it('l’usage pris se dit au journal, une fois, au nom de son entité ; refusé, il ne s’y dit pas', () => {
+    const b = banc();
+    const dits = () => b.getState().journal.filter((e) => e.sorte === 'usageDeSeance');
+    ouvrir(b, 'course');
+    b.getState().jetDeciderLIssue('test', 'reussite');
+    expect(dits(), 'refusé').toEqual([]);
+    b.getState().jetLancer('test');
+    b.getState().jetValider('test');
+    ouvrir(b, 'psych');
+    b.getState().jetDeciderLIssue('test', 'echec');
+    expect(dits()).toEqual([expect.objectContaining({ source: { category: 'talents', id: DECIDEUR } })]);
+  });
+
   it('un geste par issue', () => {
     expect(gestesDeLaFenetre(garanti((MODAL_DEFS as readonly ModalDef[]).find((m) => m.key === 'corruption'), 'corruption', 'fenêtre')).map(cleDuGeste).filter((c) => c.startsWith('jetDeciderLIssue'))).toEqual(['jetDeciderLIssue@corruption#reussite', 'jetDeciderLIssue@corruption#echec']);
   });

@@ -3,7 +3,7 @@ import { describe, it, expect } from 'vitest';
 import { JET_DE_TEST, drFixe, verdictFixe } from '../tests.testkit';
 import {
   resolveQualities, attackDRAdjust, vsDefenseDRAdjust, rapideParryMod, strikesLast, canStrikeFirst,
-  dangerousNine, magazineSize, protectriceAP, rangedOpposeWeapon, canPushback,
+  dangerousNine, magazineSize, protectriceQuiCompte, rangedOpposeWeapon, canPushback,
   hasBladeTrap, qualityDamageStep,
 } from './dispatch';
 import { woundsFromHit, finishMelee, rollMeleeDefender } from '../combat';
@@ -139,10 +139,10 @@ describe('À répétition — chargeur (LDB 62 l.229/231)', () => {
 });
 
 describe('Protectrice — Indice PA partout en opposant (LDB 62 l.294-296)', () => {
-  it('protectriceAP lit l’Indice du bouclier de parade', () => {
-    expect(protectriceAP(w([['protectrice', 2], 'defensive']), undefined, cat)).toBe(2);
-    expect(protectriceAP(w(['defensive']), undefined, cat)).toBe(0);
-    expect(protectriceAP(w([]), undefined, cat)).toBe(0);
+  it('protectriceQuiCompte lit l’Indice du bouclier de parade', () => {
+    expect(protectriceQuiCompte(w([['protectrice', 2], 'defensive']), undefined, 'melee', cat)?.pa).toBe(2);
+    expect(protectriceQuiCompte(w(['defensive']), undefined, 'melee', cat)?.pa).toBeUndefined();
+    expect(protectriceQuiCompte(w([]), undefined, 'melee', cat)?.pa).toBeUndefined();
   });
   it('woundsFromHit : les PA conférés réduisent les Blessures', () => {
     const cible = fighter();

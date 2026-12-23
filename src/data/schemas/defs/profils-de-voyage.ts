@@ -8,7 +8,8 @@
 import { z } from 'zod';
 import { document } from '../grammaire/document';
 import { modificateurDEtapesSchema } from '../grammaire/profilDeVoyage';
-import { refs } from '../grammaire/ref';
+import { ref, refs } from '../grammaire/ref';
+import { CIBLE_D_APPARTENANCE } from '../grammaire/sousListes';
 import { mecaniqueDe, REGIMES_DE_SCENE } from '../grammaire/mecanique';
 
 export const file = 'profils-de-voyage.json';
@@ -30,6 +31,11 @@ const doc = document(
     decalageDeLatitude: z.literal(true).optional(),
     // EDOC 08 l.182-186 ; Lustria 83 l.108, l.131
     tablesDEtape: refs('table', { min: 1 }),
+    /** Le Groupe de ceux qui attaquent un groupe en route (`dangersDeLaRoute`). LDB 51 l.221 ; EDOC 08 l.227 ;
+     *  MyEdO/game#7502 */
+    agresseurs: ref('groupe', undefined, CIBLE_D_APPARTENANCE),
+    /** Les milieux de toute route, en plus de ceux du site qu'elle traverse. EDOC 08 l.44 */
+    milieuxDesRoutes: refs('milieu', { min: 1 }),
   },
   {
     parDefaut: { label: 'Profil par défaut', hint: 'Le profil d’une route dont aucune région ne déclare de profil de voyage' },
@@ -38,6 +44,8 @@ const doc = document(
     saisons: { label: 'Saisons de météo', hint: 'Les saisons dont l’Étape tire sa météo, celle dont le début est le plus récent à la date' },
     decalageDeLatitude: { label: 'Décalage de latitude', hint: 'Le jet de météo d’Étape admet le décalage de météo de la région' },
     tablesDEtape: { label: 'Tables de rencontre d’Étape', hint: 'Les tables de rencontre que tire chaque Étape : celles du lieu de l’Étape, à la catégorie que tirent ses Activités quand elles en portent une' },
+    agresseurs: { label: 'Agresseurs', hint: 'Le Groupe de ceux qui attaquent un groupe en route, là où l’embuscade de la route ne nomme pas ses participants' },
+    milieuxDesRoutes: { label: 'Milieux des routes', hint: 'Les milieux de toute route, où ses agresseurs se trouvent en plus de ceux du site qu’elle traverse' },
   },
   {
     codex: { keys: ['profilsDeVoyage'] },

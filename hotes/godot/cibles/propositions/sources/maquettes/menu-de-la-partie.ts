@@ -1,7 +1,7 @@
 /**
  * Le menu de la partie (#4411) : la pause, par-dessus le jeu assombri, la colonne de l'accueil
- * (`zonesDeLaPartie`, `src/hote/groupe.ts`, et `zonesDeLaPause`, `src/hote/sauvegardes.ts` ; la fin de séance s'ouvre par
- * le scénario, #5295) (`../../accueil-et-systeme.md`, section `menu-de-la-partie`).
+ * (`zonesDeLaPartie`, `src/hote/groupe.ts`, et `zonesDeLaPause`, `src/hote/sauvegardes.ts`)
+ * (`../../accueil-et-systeme.md`, section `menu-de-la-partie`).
  */
 import { bouton, entite, ligne } from './elements.ts';
 import type { Ecran, EtatDuKit } from './maquette.ts';

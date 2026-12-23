@@ -3,14 +3,25 @@
  *  du brouillon d'un PNJ créé façon PJ deviennent son brouillon entier, sa fiche inchangée, lui important (LDB 17 l.9 ; LDB 18 l.46) ; des choix abîmés laissent le
  *  PNJ sans brouillon, et c'est dit ; un document de la version 2 y passe par la version 3. */
 import { beforeEach, describe, expect, it } from 'vitest';
-import { apresLeGeste, careersForSpecies, especesOffertes, newDraft, refusDuBrouillon, rubriquesDeLaPage } from '../../../src/noyau';
+import {
+  apresLeGeste,
+  careersForSpecies,
+  especesOffertes,
+  newDraft,
+  refusDuBrouillon,
+  rubriquesDeLaPage,
+  tiragesDeTalentAFaire,
+  withSpecies,
+} from '../../../src/noyau';
 import { brouillonDuPJ, faconPJ, ficheALaDivinite, personnageDuProfil, profilsDuBestiaire, type CreatorDraft, type SceneEntity } from '../atelier';
 import { CLE_DU_PNJ_EN_COURS_V2, CLE_DU_STOCKAGE_V2 } from '../conversion-v2';
 import { CLE_DU_PNJ_EN_COURS_V3, CLE_DU_STOCKAGE_V3 } from '../conversion-v3';
 import { chargerLePnjEnCours, chargerMesPnj, CLE_DU_PNJ_EN_COURS, CLE_DU_STOCKAGE, FORMAT, lireLeDocument } from '../mesPnj';
+import v3 from './document-v3.json';
 import { cat, POS, recharger } from './page.testkit';
 
-const [ESPECE, CARRIERES] = especesOffertes(newDraft(0), cat).map((sp) => [sp.id, careersForSpecies(sp, false, cat).map((c) => c.id)] as const).find(([, c]) => c.length)!;
+/** Une espèce sans Talent d'espèce au tirage : ceux que la version 3 tirait sont dans `document-v3.json`. */
+const [ESPECE, CARRIERES] = especesOffertes(newDraft(0), cat).filter((sp) => !tiragesDeTalentAFaire(withSpecies(newDraft(0), sp.id, cat), cat).length).map((sp) => [sp.id, careersForSpecies(sp, false, cat).map((c) => c.id)] as const).find(([, c]) => c.length)!;
 const CARRIERE = CARRIERES[0];
 const D = brouillonDuPJ(ESPECE, CARRIERE, 5, { important: true });
 /** Les choix d'un brouillon, tels que la version 3 les écrivait : ses Compétences d'espèce échangées, un choix de
@@ -18,7 +29,7 @@ const D = brouillonDuPJ(ESPECE, CARRIERE, 5, { important: true });
 const [PLUS5, PLUS3] = [D.speciesPlus3, D.speciesPlus5];
 const CHOIX = {
   seed: D.seed, speciesSkillAdvances: { plus5: PLUS5, plus3: PLUS3 }, speciesTalentChoices: D.speciesTalentChoices, randomSpecPicks: D.randomSpecPicks,
-  talentRerolls: D.talentRerolls, talentsRolled: D.talentsRolled, specChoices: D.specChoices, ...(D.careerTalent ? { careerTalent: D.careerTalent } : {}),
+  talentRerolls: {}, talentsRolled: true, specChoices: D.specChoices, ...(D.careerTalent ? { careerTalent: D.careerTalent } : {}),
 };
 /** L'entité de la version 3, sans importance écrite, sa fiche celle de ses choix au Niveau 2. */
 const { important: _i, ...ENTITE } = { ...faconPJ({ id: 'pnj-0', kind: 'personnage', pos: POS }, { brouillon: { ...D, speciesPlus5: PLUS5, speciesPlus3: PLUS3 } }, { [CARRIERE]: 2 }), label: 'Ancien' } satisfies SceneEntity;
@@ -26,6 +37,14 @@ const { important: _i, ...ENTITE } = { ...faconPJ({ id: 'pnj-0', kind: 'personna
 const CONVERTIE: SceneEntity = { ...ENTITE, important: true };
 const documentDe = (version: 2 | 3, brouillon: unknown, rencontre?: string): string =>
   JSON.stringify({ format: FORMAT, version, pnj: [{ entite: ENTITE, ...(rencontre ? { rencontre } : {}), brouillon }], ...(version === 3 ? { rencontres: [] } : {}) });
+
+/** Les Talents d'espèce tirés de chaque PNJ de `document-v3.json`, un document écrit par l'atelier de la version 3, tels
+ *  qu'il les montrait ; « Maître artisan » y attendait son utilisation, que la conversion tire. */
+const TIRES: Record<string, string[]> = {
+  'pnj-garde': ['Très fort', 'Perspicace', 'Attirant'],
+  'pnj-relance': ['Sixième sens', 'Réflexes foudroyants', 'Maître artisan (Lapidaire)'],
+  'pnj-utilisation': ['Dur à cuire', 'Artiste (Mosaïque)'],
+};
 
 beforeEach(() => localStorage.clear());
 
@@ -44,7 +63,7 @@ describe('le document de la version 3', () => {
         expect(ficheALaDivinite(d, ENTITE.heros!.carrieres, p.divinite)).toEqual(ENTITE.heros);
       }
       expect([cle, cleEnCours].map((k) => localStorage.getItem(k))).toEqual([null, null]);
-      expect([CLE_DU_STOCKAGE, CLE_DU_PNJ_EN_COURS].map((k) => JSON.parse(localStorage.getItem(k)!).version)).toEqual([4, 4]);
+      expect([CLE_DU_STOCKAGE, CLE_DU_PNJ_EN_COURS].map((k) => JSON.parse(localStorage.getItem(k)!).version)).toEqual([5, 5]);
       expect(chargerMesPnj().pnj).toEqual(JSON.parse(JSON.stringify(mes.pnj)));
     });
 
@@ -74,6 +93,16 @@ describe('le document de la version 3', () => {
     const lu = lireLeDocument(JSON.stringify({ format: FORMAT, version: 3, pnj: [{ entite, brouillon: choix }], rencontres: [] }));
     if ('erreur' in lu) throw new Error(lu.erreur);
     expect([lu.refus, lu.pnj[0].brouillon?.speciesTalentChoices, lu.pnj[0].entite.heros]).toEqual([[], choisi.speciesTalentChoices, entite.heros]);
+  });
+
+  it('un document écrit par l’atelier de la version 3 garde les Talents d’espèce tirés de chaque PNJ, utilisations et relances comprises (MyEdO/game#6123)', () => {
+    const lu = lireLeDocument(JSON.stringify(v3));
+    if ('erreur' in lu) throw new Error(lu.erreur);
+    expect(lu.refus).toEqual([]);
+    expect(lu.pnj.map((p) => p.entite)).toEqual(v3.pnj.map((p) => ({ ...p.entite, important: true })));
+    expect(Object.fromEntries(lu.pnj.map(({ entite, brouillon }) => [entite.id, rubriquesDeLaPage(brouillon!, 'skills.talents', {}, cat)
+      .flatMap((r) => (r.genre === 'valeur' && r.id.startsWith('tire/') && r.donnee.genre === 'talent' ? [r.donnee.nom] : []))]))).toEqual(TIRES);
+    expect(Object.values(lu.pnj.find((p) => p.entite.id === 'pnj-relance')!.brouillon!.jetsDesTalents).map((j) => j.length)).toEqual([1, 1, 2]);
   });
 
   it('sans choix, un PNJ façon PJ devient important, un autre reste tel quel', () => {

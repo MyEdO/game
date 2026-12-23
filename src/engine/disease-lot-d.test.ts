@@ -1,3 +1,4 @@
+import { auxDes } from './maladie.testkit';
 import { elanFixe } from './elan.testkit';
 import { describe, it, expect } from 'vitest';
 import { catalogueDu } from './catalogueDu';
@@ -65,7 +66,7 @@ function mk(over: Partial<Combatant> = {}): Combatant {
   }) as Combatant;
 }
 const active = (name: string): Disease => {
-  const dz = contractDisease(name, makeRNG(1), { incubation: 0, duration: 5 }, catalogue)!;
+  const dz = contractDisease(name, { incubation: 0, duration: 5 }, catalogue)!;
   return dz;
 };
 
@@ -127,14 +128,14 @@ describe('nouveaux symptômes — pénalités (LDB 20 l.99-200)', () => {
 
 describe('Vérole Urticante — immunité après guérison (l.97)', () => {
   it('guérison naturelle → inscrite dans maladiesSurvecues ; recontraction impossible', () => {
-    const c = mk({ diseases: [contractDisease('verole-du-banc', makeRNG(2), { incubation: 0, duration: 1 }, catalogue)!] });
+    const c = mk({ diseases: [contractDisease('verole-du-banc', { incubation: 0, duration: 1 }, catalogue)!] });
     // Le Test de fin part à la porte ; l'issue est INJECTÉE (réussite) → guérison + immunité.
     const { specs, defer } = porteEntretien();
-    tickDisease(c, 2 * MINUTES_PER_DAY, makeRNG(3), defer, undefined, undefined, catalogue);
+    tickDisease(c, 2 * MINUTES_PER_DAY, auxDes(makeRNG(3), catalogue), defer, undefined, undefined, catalogue);
     for (const s of specs) applique(c, s, { success: true }, desDuTest, catalogue);
     expect(c.diseases).toEqual([]);
     expect(c.maladiesSurvecues).toContain('verole-du-banc');
-    const log = applyContraction(c, 'verole-du-banc', false, makeRNG(4), 0, undefined, catalogue);
+    const log = applyContraction(c, 'verole-du-banc', false, auxDes(makeRNG(4), catalogue), 0, undefined, catalogue);
     expect(log).toEqual([]);
     expect(c.diseases).toEqual([]);
   });

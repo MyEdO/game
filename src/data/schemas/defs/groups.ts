@@ -8,7 +8,7 @@ import { z } from 'zod';
 import { document } from '../grammaire/document';
 import { refs } from '../grammaire/ref';
 import { CIBLE_D_APPARTENANCE } from '../grammaire/sousListes';
-import { enumNomme } from '../grammaire/valeurs';
+import { enumNomme, maisonSchema } from '../grammaire/valeurs';
 import { MOTIF_D_ID_DE_GROUPE } from '../../../engine/psych/ciblage';
 
 export const file = 'groups.json';
@@ -44,6 +44,8 @@ const doc = document(
     /** Magie mineure PROPRE du Groupe : ses seuls membres l'apprennent (`ouvertAuxGroupes`, `engine/grimoire.ts`).
      *  LRCC 23 l.15, l.37 ; MyEdO/game#5888 */
     pettySpells: refs('spell', { min: 1 }).optional(),
+    /** La raison pour laquelle ses membres ne se récoltent pas (`rareteDeLaCreature`). MyEdO/game#738 */
+    sansRecolte: maisonSchema.optional(),
   },
   {
     matchesAll: { label: 'Groupe joker', hint: 'Vise tout combattant, hormis les porteurs d’un Groupe exclu' },
@@ -52,6 +54,7 @@ const doc = document(
     race: { label: 'Race', hint: 'Ce Groupe est une Race' },
     inclut: { label: 'Groupes inclus', hint: 'Le Groupe vise tout membre de l’un de ces Groupes' },
     pettySpells: { label: 'Magie mineure propre', hint: 'Sorts de Magie mineure que seuls les membres du Groupe apprennent', inverseCodex: { detail: 'Magie mineure propre' } },
+    sansRecolte: { label: 'Ne se récolte pas', hint: 'La raison pour laquelle les restes de ses membres ne se vendent pas', texte: { regime: 'technique' } },
   },
   {
     codex: { keys: ['groups'] },

@@ -7,6 +7,7 @@ import { soldeDuTest } from '../engine/reverseToken';
 import { sequellesDuTest } from '../engine/sequellesDuTest';
 import { effetsAgissants } from '../engine/suspension';
 import { effectiveSkillCharKey, type TestDesigne } from '../engine/skills';
+import type { SujetDuJet } from '../data/schemas/grammaire/mecanique';
 import {
   avecLesApports,
   avecSource,
@@ -29,6 +30,11 @@ export type PartieLue = EtatDeJeu & Partial<CatalogueDeLaPartie>;
 export function conditionsTenues(s: Pick<EtatDeJeu, 'flags' | 'gameTime' | 'battle'> & Partial<CatalogueDeLaPartie>, activiteDuTest?: ActiviteDuTest): (cond: Condition) => boolean {
   return (cond) => evalCondition(cond, { flags: s.flags, gameTime: s.gameTime, roundDeCombat: !!s.battle, activiteDuTest }, catalogueDu(s));
 }
+
+/** Ce que la ligne d'un Test lit de la partie `s` : les Conditions tenues (`conditionsTenues`) et les milieux où `acteur` le
+ *  fait (`milieuxDuTest`). CRB 021 l.340 ; LDB 85 l.29 */
+export const lectureDuTest = (s: Parameters<typeof conditionsTenues>[0] & Parameters<typeof milieuxDuTest>[0]) => (acteur: Combatant, sujet: SujetDuJet) =>
+  ({ whenHolds: conditionsTenues(s), milieux: milieuxDuTest(s, acteur.id, sujet) });
 
 /** Un jet de Test de porteur désigné (`JetDeTest`), hors de la Puissance d'une armée. */
 type JetDUneFiche = JetDeTest & { readonly teste: TestDesigne };

@@ -45,7 +45,7 @@ beforeEach(() => { banc = ouvrirLeBanc(); });
 const assommante = (): Weapon => ({ label: 'Marteau de guerre', type: 'melee', damage: { plusBF: true, flat: 6 }, qualities: [{ id: 'assommante' }] } as Weapon);
 
 const FT_OPP: FlowTest = { skill: { id: 'resistance' }, label: 'Résister', opposed: { attacker: 'force' } };
-const SANS_CONDITION = () => false;
+const SANS_CONDITION = () => ({ whenHolds: () => false, milieux: [] });
 const BRANCHES = { onSuccess: EMPTY_FLOW, onFail: EMPTY_FLOW };
 
 function combatant(p: Partial<Combatant> & { id: string }): Combatant {

@@ -174,15 +174,19 @@ describe('jeu de mise : l’arrêt et le pot vide sont des jalons (C23, C24 ; NA
   }
 
   it('C23 — un siège insolvable à l’ouverture de la manche : plus de miseur, la partie s’arrête', () => {
-    tableDeDeux([3000, 0], 10);
+    tableDeDeux([3000, 10], 10);
+    get().jetRegler('cascade', 'choix', '7', cur().id);
+    get().jetValider('cascade');
+    get().jetImposerLeResultat('cascadeTirage', 7, cur().id);
+    get().jetValider('cascade');
     const cloture = {
       flux: 'jeuDeTaverne', moment: 'cloture', jeu: { category: 'tavernGames', id: POT }, joueur: { id: 's0', nom: 'Siège zéro' },
-      adversaire: { id: 's1', nom: 'Siège un' }, resultat: { winner: 'egalite', dr: { joueur: 0, adversaire: 0 }, rounds: 1 }, partie: { forme: 'pot', mise: 10 },
+      adversaire: { id: 's1', nom: 'Siège un' }, resultat: { winner: 'joueur', dr: { joueur: 1, adversaire: 0 }, rounds: 1 }, partie: { forme: 'pot', mise: 10 },
     } as const;
-    expect({ journal: get().journal, sequence: get().sequence, resultat: get().tavernGames?.result }).toEqual({
+    expect({ journal: get().journal.slice(-5), sequence: get().sequence, resultat: get().tavernGames?.result }).toEqual({
       journal: [
         entreeDeCompte({ flux: 'jeuDeTaverne', quoi: 'sansMise', joueur: { id: 's1', nom: 'Siège un' } }),
-        entreeDeJalon({ flux: 'jeuDeTaverne', moment: 'arret', cause: 'plusDeMiseur' }), entreeDeJalon(cloture),
+        entreeDeJalon({ flux: 'jeuDeTaverne', moment: 'arret', cause: 'plusDeMiseur' }), entreeDeJalon(cloture), argent('s0', 10), argent('s1', -10),
       ],
       sequence: null,
       resultat: cloture,

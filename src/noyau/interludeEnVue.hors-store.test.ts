@@ -48,7 +48,7 @@ describe('l’ouvrage et le dépôt de l’interlude en vue', () => {
     expect(choix('activite')!.valeurs.find((v) => v.geste.args[2] === 'craft')!.choisie, 'l’Artisanat composé').toBe(true);
     const ouvert = choix('ouvrage')!.valeurs.find((o) => !o.refus)!;
     const catalogue = craftCatalog().find((o) => o.id === ouvert.geste.args[2])!;
-    expect(ouvert, 'l’ouvrage nommé seul, ses matériaux en prix').toMatchObject({ libelle: catalogue.label, cout: { prix: fromBrass(catalogue.materialsBrass) } });
+    expect(ouvert, 'l’ouvrage nommé seul, ses matériaux en prix').toMatchObject({ libelle: catalogue.label, cout: { prix: fromBrass(catalogue.materialsBrass!) } });
     const atout = choix('ajouterLaQualite')!.valeurs[0];
     expect(choix('ajouterLaQualite')!.valeurs.length, 'des Atouts et des Défauts à viser').toBeGreaterThan(1);
     expect(vue().pratiquer, 'l’ouvrage laissé vide est refusé, dit').toMatchObject({ refus: { motif: 'choixAFaire', choix: 'ouvrage' } });

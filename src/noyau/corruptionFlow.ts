@@ -6,7 +6,7 @@
  *    différée (pendingCorruption kind 'seuil' — Lancer/Chance/Pacte ; repli auto-résolu +
  *    révélation pour les PNJ seuls) ; échec → MUTATION (−BFM Points, d100
  *    corps/esprit par espèce, tirage sur le Tableau physique/mentale) ; puis LIMITES (l.87)
- *    → damné, il quitte le groupe (`emporterLesDamnes`). Le slot est UNIQUE : les seuils dus EN RAFALE (une bande de fin
+ *    → damné, il quitte le groupe (`emporterLesSortants`). Le slot est UNIQUE : les seuils dus EN RAFALE (une bande de fin
  *    de combat qui fait déborder deux héros) prennent rang dans `corruptionQueue`, vidée un à un
  *    par `releaseCorruptionSlot` — jamais un Test roulé en silence faute de fenêtre libre.
  *  - « Je te renie ! » (LDB 17 l.67) : un HÉROS avec de la Résilience peut REFUSER la mutation
@@ -50,7 +50,7 @@ import { libelleDeValeur } from '../data/schemas/grammaire/meta';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { mutationKindSchema } from '../data/schemas/grammaire/valeurs';
 import { deDeLaTableTiree, findTableEntry } from '../engine/tables';
-import { issueDecideeDe, pushStep, type TableStepDef } from './cascade';
+import { pushStep, type TableStepDef } from './cascade';
 import { memoParIdentite } from '../lib/memoParIdentite';
 import { touchActors } from './combatOrParty';
 import { groupeEnJeu, inBattleId, porteurParId } from './monde/combatants';
@@ -61,7 +61,7 @@ import type { OpsCtx } from '../engine/ops';
 import { type Applique, type FaitDeCorruption, entreeDeFait } from '../engine/faits';
 import { campOf } from '../engine/relations';
 import { nomDe } from '../engine/nom';
-import { cloturer, comptePorteursDeSuite, MAIN_RENDUE, pushReveal } from './combatEffects';
+import { pushReveal } from './combatEffects';
 import { jouerLeGainDeCorruption } from './triggeredEffects';
 import { checkPartyWiped } from './partyWipe';
 import { journaliser } from './combatLog';
@@ -111,6 +111,40 @@ function poseCorruptionPending(get: Get, set: Set, pending: PendingCorruption): 
   else set({ pendingCorruption: pending });
 }
 
+/** Relève les fenêtres de Corruption en vol au début d'un coup sur `porteurId` ; le geste rendu, joué à sa fin, marque de
+ *  `avantLeCoup` celles de ce porteur posées depuis. LDB 17 l.32 */
+export function releverLesCorruptionsDuCoup(get: Get, set: Set, porteurId: string, avantLeCoup: Combatant): () => void {
+  const { pendingCorruption: tete, corruptionQueue: file } = get();
+  const marquer = (pc: PendingCorruption): PendingCorruption =>
+    pc.heroId !== porteurId || pc.avantLeCoup || pc === tete || file.includes(pc) ? pc : { ...pc, avantLeCoup };
+  return () => {
+    const { pendingCorruption, corruptionQueue } = get();
+    set({ pendingCorruption: pendingCorruption && marquer(pendingCorruption), corruptionQueue: corruptionQueue.map(marquer) });
+  };
+}
+
+/** Un coup neuf commence sur `porteurId` : les fenêtres de Corruption des coups d'avant lui sont acquises, leur marque
+ *  retirée, sauf celles d'un coup dont une étape attend encore (`critiquesSuspendus`). LDB 17 l.32 */
+export function acquerirLesCorruptions(get: Get, set: Set, porteurId: string): void {
+  const enSuspens = get().critiquesSuspendus.filter((c) => c.porteurId === porteurId).map((c) => JSON.stringify(c.avantLeCoup));
+  const acquise = (pc: PendingCorruption): PendingCorruption => {
+    if (pc.heroId !== porteurId || !pc.avantLeCoup || enSuspens.includes(JSON.stringify(pc.avantLeCoup))) return pc;
+    const { avantLeCoup: _, ...due } = pc;
+    return due;
+  };
+  const { pendingCorruption, corruptionQueue } = get();
+  set({ pendingCorruption: pendingCorruption && acquise(pendingCorruption), corruptionQueue: corruptionQueue.map(acquise) });
+}
+
+/** Les fenêtres de Corruption posées par le coup que `duCoup` reconnaît à sa marque tombent sans se jouer ; les autres
+ *  gardent leur ordre, la suivante prend le slot. LDB 17 l.32 */
+export function laisserTomberLesCorruptions(get: Get, set: Set, duCoup: (avantLeCoup: Combatant) => boolean): void {
+  const reste = (pc: PendingCorruption): boolean => !pc.avantLeCoup || !duCoup(pc.avantLeCoup);
+  const { pendingCorruption, corruptionQueue } = get();
+  set({ pendingCorruption: pendingCorruption && reste(pendingCorruption) ? pendingCorruption : null, corruptionQueue: corruptionQueue.filter(reste) });
+  releaseCorruptionSlot(get, set);
+}
+
 /**
  * LES CROCHETS DE CORRUPTION d'`applyOps` (`OpsCtx.onCorruption`, `OpsCtx.onCorruptionExposure`) — SOURCE UNIQUE,
  * installée aux portes qui tiennent l'état (`combatEffects.applyLeafOps`, `combatEffects.ctxRepris`, le contexte
@@ -158,10 +192,10 @@ export function gainDeLExposition(pc: PendingCorruption, cat: Catalogue): number
  *  reçoit pas (LDB 19 l.29, l.70), écarté sous la protection d'une Zone `noCorruption` (LDB 48 l.393), sinon `n` Points
  *  et le total qu'ils portent. La position se lit sur la file de combat, après le report compris (#4860). Lu par
  *  `gainCorruption` et par la fenêtre qui le prévoit. */
-export function faitDuGainDeCorruption(s: Pick<Jeu, 'battle'>, hero: Combatant, n: number, cat: Catalogue = catalogueDuProcessus()): FaitDeCorruption | null {
+export function faitDuGainDeCorruption(s: Pick<Jeu, 'battle' | 'scene'>, hero: Combatant, n: number, cat: Catalogue = catalogueDuProcessus()): FaitDeCorruption | null {
   if (!recoitLaCorruption(hero, cat)) return null;
   const pos = inBattleId(s.battle, hero.id)?.pos ?? hero.pos;
-  if (n > 0 && pos && (s.battle?.zones ?? []).some((z) => z.noCorruption && zoneCovers(z, pos))) {
+  if (n > 0 && pos && (s.battle?.zones ?? []).some((z) => z.noCorruption && zoneCovers(z, pos, s.scene, cat))) {
     return { genre: 'corruption', cible: hero.id, camp: campOf(hero), valeur: 0, contre: 'protection' };
   }
   return { genre: 'corruption', cible: hero.id, camp: campOf(hero), valeur: n, total: (hero.corruption ?? 0) + n };
@@ -473,7 +507,7 @@ export function resolveRenounce(get: Get, set: Set, renounce: boolean): void {
 /**
  * REND le slot `pendingCorruption` au Test de SEUIL SUIVANT en attente (`corruptionQueue`, LDB 19 l.70).
  * Appelé à CHAQUE sortie des deux résolutions qui libèrent une fenêtre de Corruption
- * (`resolveCorruptionPending`, `resolveRenounce`) — jamais ailleurs : c'est la seule couture où la file
+ * (`resolveCorruptionPending`, `resolveRenounce`) et au coup évité (`laisserTomberLesCorruptions`) — jamais ailleurs : c'est la seule couture où la file
  * avance. Ne prend le slot que s'il est LIBRE et qu'aucun « Je te renie ! » n'attend une décision (deux
  * fenêtres de Corruption ouvertes en même temps se recouvriraient).
  */
@@ -630,9 +664,7 @@ export function cloturesDeCorruption(get: Get, set: Set) {
       const pc = get().pendingCorruption;
       if (!pc) return;
       set({ pendingCorruption: null });
-      const avant = comptePorteursDeSuite(get());
       resolveCorruptionPending(get, set, pc);
-      cloturer(get, set, comptePorteursDeSuite(get()) > avant ? MAIN_RENDUE : undefined, issueDecideeDe(pc.heroId, pc));
       releaseCorruptionSlot(get, set);
     },
   } satisfies Partial<CloturesDuJet>;
