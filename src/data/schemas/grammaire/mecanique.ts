@@ -2038,15 +2038,6 @@ const DECLARATIONS_D_OPS = {
   /** Le groupe du porteur, héros et compagnons, se nourrit et s'abreuve sans entamer ses vivres (`vivresAssures`,
    *  `noyau/upkeep.ts`). Lustria 88 l.68 */
   vivresAssures: nommerChamps(z.strictObject({ op: z.literal('vivresAssures'), ...champsDuModExecute }), { op: { label: "opération" }, pourLaProchaineAventure: { label: 'pour la prochaine aventure' } }),
-  /** Un effet durable nommé `effet` (id stable) posé sur le porteur, que la Condition `effetDurable` lit : sans échéance
-   *  jusqu'à ce que `leverLEffetDurable` le lève, sinon pour `durationRounds` Rounds ou jusqu'à la fin du prochain Turn de
-   *  l'auteur des ops (`jusquALaFinDuProchainTour`) ; le même effet de même échéance est remplacé. `finDeRencontre` : il
-   *  ne sort pas de la rencontre, comme toute échéance au Turn. CRB 047 l.89 ; CRB 021 l.63 ; CRB 021 l.199 ; LDB 10 l.364 */
-  effetDurable: nommerChamps(z.strictObject({
-    op: z.literal('effetDurable'), effet: effetDurableSchema, ...CHAMPS_D_ECHEANCE, finDeRencontre: z.literal(true).optional(),
-  }).refine(uneSeuleEcheance, ECHEANCE_UNIQUE), {
-    op: { label: "opération" }, effet: { label: "effet durable" }, ...META_D_ECHEANCE, finDeRencontre: { label: 'jusqu’à la fin de la rencontre' },
-  }),
   /** Le porteur peut tenir une Ambition de plus (`Combatant.ambitionsDePlus`). LDB 22 l.60 */
   ambitionDePlus: nommerChamps(z.strictObject({ op: z.literal('ambitionDePlus') }), { op: { label: "opération" } }),
   /** Le porteur connaît un expert (`Combatant.expertConnu`). LDB 23 l.126 ; CRB 048 l.88 */

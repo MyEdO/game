@@ -1237,7 +1237,12 @@ export const FLOWS = paresseux({
       write: (s, p, actor, _g, tr) => (actor ? jetDIncantationReecrit(s, p, actor, tr) : null),
       // Voie RÉSILIENCE : le point acheté fait PARTIR le sort (DR ≥ NI, LDB 17 l.75).
       resilience: (s, p, actor, _g, tr) => (actor ? jetDIncantationReecrit(s, p, actor, tr, true) : null),
-      teste: (s, p) => { const spell = sortDuJet(s, p); return spell && { skill: castInfo(spell).skill }; }, // LDB 40 l.13 ; LDB 46 l.22-24
+      // LDB 40 l.13 ; LDB 46 l.22-24 ; ADE II 04 l.465
+      teste: (s, p) => {
+        const spell = sortDuJet(s, p);
+        const info = spell && castInfo(spell);
+        return info && !info.sansTest ? { skill: info.skill } : undefined;
+      },
     },
     resolve: (s, p, actor, _get, forced) => {
       const target = actorIn(s, p.targetId);
