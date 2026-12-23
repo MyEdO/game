@@ -214,6 +214,14 @@ describe('le dé de l’armet (ADE3 27 l.21-28)', () => {
     expect([fait.issue, copie.items![0].usure, f.s().pendingCascade]).toEqual(['menacee', undefined, null]);
   });
 
+  it('un armet magique sous une pierre de l’aube : la pierre se brise, puis le premier Dégât du jour s’ignore, puis le dé menace (ADE II 04 l.349, l.480)', () => {
+    const { qualities } = objet('armet');
+    const h = combattantDeTest({ id: 'h', kind: 'heros', items: [porte('armet', { qualities: [...qualities, { id: 'armure-magique' }] }), porte('pierre-de-l-aube')] });
+    recomputeLoadout(h, ADE3);
+    expect([1, 2, 3].map(() => damageArmour(h, 'tete', ADE3)?.issue)).toEqual(['brisee', 'epargnee', 'menacee']);
+    expect([h.items![0].usure, h.items![1].destroyed]).toEqual([undefined, true]);
+  });
+
   it('la Déviation annule le Critique même quand le dé épargne le casque (LDB 63 l.30)', () => {
     const f = bataille([]);
     f.e.items = [porte('armet')];

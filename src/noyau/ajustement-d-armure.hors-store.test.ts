@@ -69,6 +69,12 @@ describe('les PA de l’ouvrage (ADE3 22 l.27)', () => {
     expect([objet(COTTE), objet('heaume'), objet('doublure', {}, ADE3), objet('plastron', {}, ADE3)].map((i) => paARendre(i, ADE3, pour))).toEqual([4, 2, 3, 3]);
   });
 
+  it('une armure en gromril compte le PA que sa matière ajoute (ADE II 04 l.343)', () => {
+    const plastron = objet('plastron', {}, LDB);
+    const gromril = { ...plastron, qualities: [...plastron.qualities, { id: 'armure-en-gromril' }] };
+    expect([plastron, gromril].map((i) => paARendre(i, LDB, pour))).toEqual([2, 3]);
+  });
+
   it('la cotte de mailles, 2 PA aux Bras et au Corps : 40 % de son prix, sans compter ses Dégâts ; ses Dégâts à part, 20 %', () => {
     const abimee = objet(COTTE, { usure: { corps: 1, brasG: 1 } });
     expect([repairCostBrass(abimee, 720, ADE3, pour), repairCostBrass(abimee, 720)]).toEqual([288, 144]);
