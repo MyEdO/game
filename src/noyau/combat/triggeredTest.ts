@@ -42,8 +42,9 @@ import {
   rawCombatTestBase,
   skillBaseValue,
   contexteDesEtats,
-  type SujetContextualise,
+  sujetEmploye,
   type TestDesigne,
+  type SujetContextualise,
 } from '../../engine/skills';
 import type { EnvironnementDeScene } from '../../data/schemas/grammaire/valeurs';
 import {
@@ -82,6 +83,7 @@ import {
   walkFlow,
   poserEnjeu,
   EMPTY_FLOW,
+  branchesDuChoix,
   tiragesDuFlow,
 } from '../../engine/flowCore';
 import { issuesSelonLaTaille } from '../../engine/combat';
@@ -93,10 +95,11 @@ import { battleRng } from '../battleRng';
 import {
   openSkillTest,
   applyLeafOps,
-  apresLesOpsDuMonde,
   voiesDuTestDeFlux,
   drainPendingLog,
   enfilerAuJournal,
+  brancheDeLEtape,
+  optionsDuChoixDu,
   confierLaSuite,
   porterOpsCtx,
   ctxRepris,
@@ -104,6 +107,7 @@ import {
   lierLaSuite,
   MAIN_RENDUE,
   type SignalDeSuite,
+  apresLesOpsDuMonde,
   desDeLaGrappe,
   groupeDe,
 } from '../combatEffects';
@@ -819,7 +823,7 @@ export function resolveFlowTest(ctx: ExecCtx, node: Extract<Flow, { kind: 'test'
     const bonusSL = ft.bonusSL ?? 0;
     // Départage à DR égal (LDB 12 l.160) : les DEUX camps portent leur valeur NUE — l'attaquant depuis
     // son pré-jet (`rollFrozenOpposedAttacker`), le défenseur posée ICI (le `t` de `rollTest` n'en a pas).
-    const o = resoudreOppositionDeCascade(t, { aT, bonusSL, defenderMustWin: opp.defenderMustWin, ...(selonLaTaille ? { selonLaTaille } : {}) }, skillBaseValue(c, ft, cat));
+    const o = resoudreOppositionDeCascade(t, { aT, bonusSL, defenderMustWin: opp.defenderMustWin, ...(selonLaTaille ? { selonLaTaille } : {}) }, skillBaseValue(c, sujetEmploye(c, ft, cat), cat));
     const branchSuccess = opposedBranchSuccess(o, opp.defenderMustWin);
     // Chemin INLINE (défenseur non piloté par un humain — l.358) : ni l'attaquant ni le défenseur
     // n'ont de rangée `CascadeModal`/RollLine — le journal de combat est la SEULE surface des DEUX
@@ -898,8 +902,10 @@ export function resolveFlowChoice(ctx: ExecCtx, node: Extract<Flow, { kind: 'cho
       kind: 'choixDeclenche', actorId: decider.id, icon: node.icon ?? 'interface/reflexion', label: dataLabel(node.invite),
       options: [{ ...oui, ...(abordable ? {} : { refus: { motif: 'elanInsuffisant', qui: nomDe(decider), cout: cout ?? 0, avantage: spendableAdvantage(ctx.get().battle, decider) } }) }, non],
       defaultChoice: 'non',
+      ...(node.alternative ? optionsDuChoixDu(node, decider, cat) : {}),
       meta: {
         choiceYes: node.oui, choiceNo: node.non ?? EMPTY_FLOW, after, differeLaSuite: true,
+        ...(node.alternative ? { alternative: true } : {}),
         ...(cout != null ? { coutEnAvantage: cout } : {}),
         ...(prix ? metaDuPrix(prix) : {}),
         ...(branchTargetId ? { choiceTargetId: branchTargetId } : {}),
@@ -910,6 +916,12 @@ export function resolveFlowChoice(ctx: ExecCtx, node: Extract<Flow, { kind: 'cho
         ...(ctx.freeAttack ? { freeAttack: ctx.freeAttack } : {}),
       },
     }), ancreDuDeclencheur);
+    return;
+  }
+  if (node.alternative && decider) {
+    const { defaultChoice } = optionsDuChoixDu(node, decider, cat);
+    runCombatFlow({ ...ctx }, branchesDuChoix(node).find((b) => b.cle === defaultChoice)?.flow ?? EMPTY_FLOW);
+    if (after !== EMPTY_FLOW) runCombatFlow({ ...ctx }, after);
     return;
   }
   // Ennemi / héros rapide-auto : décision INLINE (oui si payable). Dépense le coût puis joue la branche.
@@ -1016,12 +1028,12 @@ export function routeTriggeredTest(
 export function reprendreTestSubi(get: Get, set: SetFn, pt: PendingTest, issue: IssueDeTest): SignalDeSuite {
   const { casterId, ...gele } = pt.subi ?? {};
   const label = nomDeSource(gele);
-  const sujet = actorIn(get(), pt.actorId);
+  const sujet = porteurParId(get(), pt.actorId);
   if (!sujet || sujet.dead) {
     journaliser(get, set, [entreeDeConsequencePerdue(sourceDuLot(gele) ?? { libelle: dataLabel(label) }, 'cible')]);
     return undefined;
   }
-  const caster = (casterId ? actorIn(get(), casterId) : undefined) ?? sujet;
+  const caster = (casterId ? porteurParId(get(), casterId) : undefined) ?? sujet;
   const branche = issue.reussi ? pt.onSuccess : pt.onFailure;
   const avant = comptePorteursDeSuite(get());
   runCombatFlow({
@@ -1184,8 +1196,6 @@ export const TABLES = {
       if (!hero || !step.chosen) return;
       const yes = step.chosen === 'oui';
       const cost = typeof step.meta?.coutEnAvantage === 'number' ? step.meta.coutEnAvantage : undefined;
-      const yesFlow = step.meta?.choiceYes;
-      const noFlow = step.meta?.choiceNo;
       const fa = step.meta?.freeAttack;
       const freeAttack = fa && typeof fa === 'object' && 'targetId' in fa ? fa : undefined;
       const prix = yes ? prixDeLEtape(get(), step.meta, hero.id) : undefined;
@@ -1199,7 +1209,7 @@ export const TABLES = {
       const oc = ctxRepris(get, set, step.meta?.opsDeCtx ?? { gele: { auteurId: null } });
       if (!oc) return { applique: [entreeDeConsequencePerdue({ libelle: dataLabel(step.label) }, 'navire')] };
       const ctx: ExecCtx = { get, set, target: branchTarget, caster: hero, label: step.label ?? 'Réaction', opsCtx: oc, ...(freeAttack ? { freeAttack } : {}) };
-      const branche = can ? (yesFlow ?? EMPTY_FLOW) : (noFlow ?? EMPTY_FLOW);
+      const branche = (yes && !can ? step.meta?.choiceNo : brancheDeLEtape(step, hero, get().catalogue)) ?? EMPTY_FLOW;
       runCombatFlow(ctx, { kind: 'sequence', etapes: [branche, step.meta?.after ?? EMPTY_FLOW] });
       if (prixRefuse) refuserGeste(get, set, prixRefuse);
       return { applique: drainPendingLog(get, set).map((e) => e.entree) };
@@ -1268,12 +1278,17 @@ export const TABLES = {
      * Étape `traitDeTraumatisme` (ADE II 09 l.21 ; LDB 21 l.93 ; #4056) : le porteur a choisi (`chosen`) le Trait de son
      * Trauma parmi `TRAITS_DE_TRAUMA`, dont il choisit la Cible à l'étape `cibleAcquise` qui suit
      * (`acquerirLeTrait`, `ciblesDeTrauma`). Un porteur qui n'est plus en jeu refuse la conséquence ; le choix est l'une
-     * des options, `setCascadeChoice` refusant toute autre clé.
+     * des options, `setCascadeChoice` refusant toute autre clé. Une étape à choix par défaut en donne un à sa Cible : la
+     * première offerte.
      */
     traitDeTraumatisme: (get, set, step, hero) => {
       if (!hero || hero.dead) return { applique: [entreeDeConsequencePerdue({ libelle: dataLabel(step.label) }, 'cible')] };
       const type = garanti(TRAITS_DE_TRAUMA.find((p) => p === step.chosen), step.chosen, 'Trait de Trauma choisi parmi les options');
-      acquerirLeTrait(get, set, hero, type, ciblesDeTrauma(get().catalogue));
+      const cibles = ciblesDeTrauma(get().catalogue);
+      const entree = acquerirLeTrait(get, set, hero, type, step.defaultChoice === undefined ? cibles : { ...cibles, parDefaut: cibles.candidats[0] });
+      if (!entree) return;
+      set(touchActors(get()));
+      return { applique: [entree] };
     },
   } satisfies PartDeTable<'appliers', typeof GENRES_D_ETAPE>,
 } satisfies FragmentDeTables;

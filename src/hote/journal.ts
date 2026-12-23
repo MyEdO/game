@@ -876,6 +876,7 @@ function texteDeLIncantation(e: Extract<EntreeDuJournal, { sorte: 'incantation' 
     case 'sousLeNi': return t('incantation.sousLeNi', { ...nom, dr: i.dr, ni: i.ni });
     case 'lance': return t(i.garanti ? 'incantation.garanti' : i.critique ? `incantation.critique.${i.critique}` : 'incantation.lance', { ...nom, dr: i.dr });
     case 'puissanceTotale': return t('incantation.puissanceTotale', nom);
+    case 'rituelEchoue': return t('incantation.rituelEchoue', nom);
     case 'nonMaitrisee': return t('incantation.nonMaitrisee', { ...nom, competence: testSkillLabel(i.competence) });
   }
 }
@@ -987,6 +988,9 @@ function texteDeLIncident(i: IncidentDuCoup, attaquant: PlayerText, cible: Playe
   }
 }
 
+const caracteristiquesTirees = (tirees: Record<(typeof CHAR_KEYS)[number], number>): string =>
+  CHAR_KEYS.filter((k) => tirees[k] > 0).map((k) => `${CHAR_LABELS[k]} ${tirees[k]}`).join(', ');
+
 const OUVRAGE_AU_TRAVAIL = { commande: 'if.ouvrageCommande', recommence: 'if.ouvrageRecommence', enRetard: 'if.ouvrageEnRetard' } as const;
 function texteDeDonnee(e: Extract<EntreeDuJournal, { sorte: 'donnee' }>): string {
   const { cible, detail } = e;
@@ -1012,6 +1016,10 @@ function texteDeDonnee(e: Extract<EntreeDuJournal, { sorte: 'donnee' }>): string
       return t('instructionDestinee.cause', { cause });
     }
     case 'disciplineApprise': return t('if.disciplineApprise', { animal: detail.animal, discipline: libelle() });
+    case 'disciplinePerdue': return t('if.disciplinePerdue', { animal: detail.animal, discipline: libelle() });
+    case 'beteLiee': return t('if.beteLiee', { animal: detail.animal, maitre: detail.maitre, lien: libelle(), caracteristiques: caracteristiquesTirees(detail.caracteristiques) });
+    case 'familierCree': return t('if.familierCree', { animal: detail.animal, maitre: detail.maitre, caracteristiques: caracteristiquesTirees(detail.caracteristiques) });
+    case 'activiteOfferteAuFamilier': return t('if.activiteOfferteAuFamilier', { nom: detail.nom, activites: detail.activites.map((id) => refLabel('activities', { id })).join(', ') });
     case 'beteEnFuite': return t('if.montureEnFuite', { animal: detail.animal, proprietaire: detail.proprietaire });
     case 'beteConvalescente': return t(detail.guerie ? 'bete.guerie' : 'bete.convalescente', { animal: detail.animal });
     case 'objetAmeliore': return t('if.objetAmeliore', { name: detail.nom, objet: detail.objet, qualite: libelle() });

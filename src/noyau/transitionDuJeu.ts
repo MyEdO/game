@@ -19,7 +19,9 @@ import { herosPlaces, hommesDeMainDe, membresDeLaCompagnieDuGroupe, placeDuHeros
 import { maxBy } from '../engine/pick';
 import { tableTotale } from '../lib/tableTotale';
 import { testValue } from '../engine/skills';
-import { ecrireActeur } from './monde/combatants';
+import { estLieeAuMaitre } from '../engine/possession';
+import { apresLeReport, ecrireActeur } from './monde/combatants';
+import { tablesPosees } from './tablesPosees';
 import { siegeDuHeros } from './sieges';
 import { passifsDesRolesABord } from './shipCrew';
 import { passifsDuVoyage } from './voyageursDuTrajet';
@@ -32,7 +34,7 @@ import type { Combatant } from '../engine/types';
  * (`blessuresSuivies`),
  * l'occupation des sièges (`chaisesLevees`), le meneur désigné qui a quitté le groupe (`meneurParti`), le payeur désigné
  * du panier qui l'a quitté (`payeurParti`), le patron qui a quitté sa place ou qui est mort (`patronsTombes`, sur les
- * Blessures réconciliées), les Ambitions prises par un héros sorti (`prisesSansPorteur`), les passifs projetés (`passifsProjetesSuivis`) sur le combat et le groupe que ces écritures rendent,
+ * Blessures réconciliées), les Ambitions prises par un héros sorti (`prisesSansPorteur`), les passifs projetés (`passifsProjetesSuivis`) sur le combat et les héros que ces écritures rendent,
  * puis la mémoire de la vue (`memoireDeLaVue`), lue sur l'état que les sept premières rendent : la vision qu'elles changent est celle que le
  * propriétaire va poser ; enfin le brouillon du soin de l'infirmerie (`brouillonTenu`), sur les Blessures réconciliées.
  */
@@ -46,6 +48,9 @@ export function transitionDuJeu(prev: EtatDeJeu, s: EtatDeJeu): Partial<EtatDeJe
   Object.assign(ecriture, brouillonTenu({ ...s, ...ecriture }));
   return Object.keys(ecriture).length ? ecriture : null;
 }
+
+/** Ce que lit la projection des passifs (`passifsProjetesSuivis`). */
+const ENTREES_DES_PASSIFS = ['party', 'compagnies', 'compagnieDuGroupe', 'possessions', 'battle', 'scene', 'lightLevel', 'vessel', 'travelPlan', 'tourDeCampagne'] as const satisfies readonly (keyof EtatDeJeu)[];
 
 /**
  * LA MAGIE D'UN OBJET SUIT LE LIEU, L'HEURE ET SON PORTEUR (ADE II 04 l.159-172, l.293), L'ÉTAT D'UNE PIÈCE RÉCOLTÉE SON ÂGE (ZI 13 l.388-398) : une écriture qui change l'heure,
@@ -75,44 +80,50 @@ const circonstancesDuGroupe = (s: EtatDeJeu): CirconstancesDeLaMagie =>
   ({ gameTime: s.gameTime, pleinAir: (s.travelPlan !== null && !s.battle) || !s.scene || !isIndoor(s.scene) });
 
 /**
- * LE PASSIF PROJETÉ SUIT SON PORTEUR : toute écriture qui remplace le combat ou la scène reprojette
+ * LE PASSIF PROJETÉ SUIT SON PORTEUR : toute écriture qui remplace une de ses entrées (`ENTREES_DES_PASSIFS`) reprojette
  * les auras (`aurasDuCombat` ; LDB 85 l.262 ; LRCC 23 l.411) sur la position, les États et les effets qu'elle rend, sans s'accrocher à aucun écrivain
- * (déplacement, lancer, dissipation, fin de Round) ; toute écriture qui remplace le navire, le groupe, sa place ou le combat reprojette
- * les passifs des rôles à bord (`passifsDesRolesABord` ; MDG 14 l.187-202) et ceux du voyage (`passifsDuVoyage` ; LSS 35 l.55), ceux du porteur de la seule lumière (`passifsDuSeulPorteur` ; LSS 38 l.76), ceux des passages (`passifsDesPassages` ; LSS 38 l.13-27) au combat, sur le
- * groupe et la réserve des compagnies hors combat. En combat, les `passifsProjetes` se posent EN PLACE sur le combattant : un flux qui tient
+ * (déplacement, lancer, dissipation, fin de Round), et les passifs des rôles à bord (`passifsDesRolesABord` ; MDG 14 l.187-202),
+ * du voyage (`passifsDuVoyage` ; LSS 35 l.55), du porteur de la seule lumière (`passifsDuSeulPorteur` ; LSS 38 l.76) et des
+ * passages (`passifsDesPassages` ; LSS 38 l.13-27). En combat, les `passifsProjetes` se posent EN PLACE sur le combattant : un flux qui tient
  * un combattant le garde, l'aura changeant à chaque pas près d'une source. Le combat n'est rendu, copié en surface sans
- * copier son tableau `combatants` (à la différence de `touchActors`), que si une aura a bougé ; rejouée sans changement,
+ * copier son tableau `combatants` (à la différence de `touchActors`), que si un passif a bougé ; rejouée sans changement,
  * l'observation ne rend rien (réentrance structurelle).
+ * Chaque héros placé hors de la file, ou reporté d'elle (`apresLeReport`), reçoit l'aura de ses bêtes liées qui sont avec
+ * lui (`avec-son-proprietaire`, comme `compagnonsDuHeros`) : il est copié (`combattantsReecrits`). ADE3 70 l.27 ; ADE3 71 l.15
  */
-function passifsProjetesSuivis(prev: EtatDeJeu, s: EtatDeJeu): Partial<EtatDeJeu> {
-  const { battle, vessel, party } = s;
-  if (battle === prev.battle && vessel === prev.vessel && s.travelPlan === prev.travelPlan && s.tourDeCampagne === prev.tourDeCampagne && s.compagnies === prev.compagnies && s.compagnieDuGroupe === prev.compagnieDuGroupe && s.scene === prev.scene && s.lightLevel === prev.lightLevel && (battle || party === prev.party)) return {};
-  const projections = [passifsDesRolesABord(s), passifsDuVoyage(s), passifsDuSeulPorteur(s)];
-  const portes = (id: string): PassiveMod[] => projections.flatMap((p) => p.get(id) ?? []);
-  const vouluDe = (projetes: PassiveMod[]): Combatant['passifsProjetes'] => (projetes.length ? projetes : undefined);
-  const memes = (c: Combatant, voulu: Combatant['passifsProjetes']): boolean => JSON.stringify(voulu) === JSON.stringify(c.passifsProjetes);
-  if (!battle) {
-    const suivi = (h: Combatant): Combatant => { const voulu = vouluDe(portes(h.id)); return memes(h, voulu) ? h : { ...h, passifsProjetes: voulu }; };
-    const groupe = party.map(suivi);
-    const compagnies = s.compagnies.map((c) => {
-      const reserve = c.reserve.map((m) => { const heros = suivi(m.heros); return heros === m.heros ? m : { ...m, heros }; });
-      return reserve.some((m, i) => m !== c.reserve[i]) ? { ...c, reserve } : c;
-    });
-    return {
-      ...(groupe.some((h, i) => h !== party[i]) ? { party: groupe } : {}),
-      ...(compagnies.some((c, i) => c !== s.compagnies[i]) ? { compagnies } : {}),
-    };
-  }
-  const auras = aurasDuCombat(s.scene, battle.combatants);
-  const desPassages = passifsDesPassages(s.scene, battle.combatants);
+function passifsProjetesSuivis(prev: EtatDeJeu, s: EtatDeJeu & Partial<CatalogueDeLaPartie>): Partial<EtatDeJeu> {
+  if (ENTREES_DES_PASSIFS.every((k) => s[k] === prev[k])) return {};
+  const { battle, possessions } = s;
+  const portes = [passifsDesRolesABord(s), passifsDuVoyage(s), passifsDuSeulPorteur(s)];
+  const voulusPour = (c: Combatant, ...places: readonly ReadonlyMap<string, PassiveMod[]>[]): Combatant['passifsProjetes'] => {
+    const projetes = [...places, ...portes].flatMap((x) => x.get(c.id) ?? []);
+    return projetes.length ? projetes : undefined;
+  };
+  const memes = (c: Combatant, voulus: Combatant['passifsProjetes']): boolean => JSON.stringify(voulus) === JSON.stringify(c.passifsProjetes);
   let change = false;
-  for (const c of battle.combatants) {
-    const voulu = vouluDe([...(auras.get(c.id) ?? []), ...(desPassages.get(c.id) ?? []), ...portes(c.id)]);
-    if (memes(c, voulu)) continue;
-    c.passifsProjetes = voulu;
-    change = true;
+  if (battle) {
+    const auras = aurasDuCombat(s.scene, battle.combatants, possessions);
+    const desPassages = passifsDesPassages(s.scene, battle.combatants);
+    for (const c of battle.combatants) {
+      const voulus = voulusPour(c, auras, desPassages);
+      if (memes(c, voulus)) continue;
+      c.passifsProjetes = voulus;
+      change = true;
+    }
   }
-  return change ? { battle: { ...battle } } : {};
+  const cat = catalogueDu(s);
+  const enFile = new Set(apresLeReport(s) ? [] : battle?.combatants.map((c) => c.id));
+  const libres = new Map(herosPlaces(s).filter((h) => !enFile.has(h.id)).map((h) => [h.id, h]));
+  const betes = possessions.flatMap((p) =>
+    (libres.has(p.ownerId) && !enFile.has(p.uid) && !p.destroyed && p.location.kind === 'avec-son-proprietaire' && estLieeAuMaitre(p, cat)
+      ? [tablesPosees().projeterLaBeteHorsRencontre(p, cat)] : []));
+  const horsRencontre = aurasDuCombat(null, [...libres.values(), ...betes].map((c) => ({ ...c, pos: undefined })), possessions);
+  const { battle: _file, ...ecriture } = combattantsReecrits({ ...s, battle: null }, (c) => {
+    if (!libres.has(c.id)) return c;
+    const voulus = voulusPour(c, horsRencontre);
+    return memes(c, voulus) ? c : { ...c, passifsProjetes: voulus };
+  });
+  return { ...ecriture, ...(change ? { battle: { ...battle! } } : {}) };
 }
 
 /**

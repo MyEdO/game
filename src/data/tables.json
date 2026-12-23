@@ -4636,7 +4636,8 @@
               "id": "soin-aux-animaux"
             },
             "difficulty": "intermediaire",
-            "issue": "morte"
+            "issue": "morte",
+            "deces": "maladie"
           }
         ],
         "enGeole": {
@@ -27538,6 +27539,7 @@
             },
             "difficulty": "accessible",
             "issue": "morte",
+            "deces": "maladie",
             "convalescence": true
           }
         ]

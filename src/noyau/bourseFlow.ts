@@ -14,8 +14,9 @@ import { guetVeille } from '../engine/activities';
 import { conditionCtx, type ConditionCtx } from '../engine/flowCore';
 import type { Get, Set } from './flowTypes';
 import type { Detenu, Jeu } from './etat';
-import { ecrireActeur, meneurDuMonde } from './monde/combatants';
+import { actorIn, ecrireActeur, meneurDuMonde, possessionEnJeu } from './monde/combatants';
 import { ecrireLesPorteurs } from './monde/carrier';
+import { tientSonSac } from '../engine/possession';
 import { entreeDeRefus, type EntreeDuJournal, type RaisonDuRefus, type SourceDuFait } from '../engine/journal';
 import {
   compagnieParId,
@@ -75,13 +76,20 @@ export function partyMoneyTotal(get: Get<Jeu>, portee?: PorteeDeCotisation): Mon
  *  la compagnie `compagnie`, sinon le groupe. MyEdO/game#5468 ; MyEdO/game#5214 ; ADE3 06 l.36 */
 export type Cotisation = PorteeDeCotisation | { heros: string | undefined | readonly string[] } | { compagnie: IdDeCompagnie };
 
-/** Les porteurs que la cotisation peut solliciter, dans leur ordre de prélèvement. MyEdO/game#5251 ; MyEdO/game#5468 */
-export function porteursDeLaCotisation(s: EtatDesCompagniesEtPlaces, cotisation?: Cotisation): Combatant[] {
+/** Les porteurs que la cotisation peut solliciter, dans leur ordre de prélèvement : ceux dont la bourse paie ; pour les
+ *  `objets` d'un prix, aussi chaque bête nommée qui tient son sac (`tientSonSac`). MyEdO/game#5251 ; MyEdO/game#5468 ; #7465 */
+export function porteursDeLaCotisation(s: EtatDesCompagniesEtPlaces, cotisation?: Cotisation): Combatant[];
+export function porteursDeLaCotisation(s: Jeu & Partial<CatalogueDeLaPartie>, cotisation: Cotisation | undefined, quoi: 'objets'): Combatant[];
+export function porteursDeLaCotisation(s: EtatDesCompagniesEtPlaces | Jeu, cotisation?: Cotisation, quoi?: 'objets'): Combatant[] {
   if (cotisation === 'compagnie') return membresDeLaCompagnieDuGroupe(s);
   if (cotisation === undefined) return s.party;
   if ('compagnie' in cotisation) return effectifDeLaCompagnie(s, cotisation.compagnie);
   const ids = cotisation.heros === undefined ? [] : typeof cotisation.heros === 'string' ? [cotisation.heros] : cotisation.heros;
-  return ids.flatMap((id) => placeDuHeros(s, id)?.heros ?? []);
+  const jeu = quoi && (s as Jeu & Partial<CatalogueDeLaPartie>);
+  return ids.flatMap((id) => {
+    const p = jeu && possessionEnJeu(jeu, id);
+    return (p && tientSonSac(p, catalogueDu(jeu)) ? actorIn(jeu, id) : placeDuHeros(s, id)?.heros) ?? [];
+  });
 }
 
 /** La cotisation de la compagnie `compagnie` qui agit : pour la compagnie du groupe, la portée `portee` (sans portée,
@@ -114,11 +122,12 @@ export const refusDesPorteurs = (porteurs: readonly Combatant[], montant: Money)
   bourseCouvre(porteurs, montant) ? null : { motif: 'bourseInsuffisante', cout: montant };
 
 /** La cotisation que le `payeur` d'un prix sollicite (`porteursDeLaCotisation`) ; `payeurId` : le héros qui paie un prix
- *  `heros`, et dont la compagnie (`porteurDuFlow`) paie un prix `groupe` ou `compagnie`. MyEdO/game#5468 ;
- *  MyEdO/game#7105 */
-function cotisationDuPrix(s: EtatDesCompagniesEtPlaces, payeur: Prix['payeur'], payeurId: string | undefined): Cotisation | undefined {
-  if (payeur === 'heros') return { heros: payeurId };
-  return porteurDuFlow(s, payeurId) ?? (payeur === 'compagnie' ? payeur : undefined);
+ *  `heros`, et dont la compagnie (`porteurDuFlow`) paie un prix `groupe` ou `compagnie` ; une bête possédée n'a pas de
+ *  bourse, son propriétaire paie pour elle, après les objets qu'elle porte. MyEdO/game#5468 ; MyEdO/game#7105 ; #7465 */
+export function cotisationDuPrix(s: EtatDesCompagniesEtPlaces & Pick<Jeu, 'possessions'>, payeur: Prix['payeur'], payeurId: string | undefined): Cotisation | undefined {
+  const proprietaire = payeurId === undefined ? undefined : possessionEnJeu(s, payeurId)?.ownerId;
+  if (payeur === 'heros') return { heros: payeurId !== undefined && proprietaire !== undefined ? [payeurId, proprietaire] : payeurId };
+  return porteurDuFlow(s, proprietaire ?? payeurId) ?? (payeur === 'compagnie' ? payeur : undefined);
 }
 
 /** Pourquoi `montant` ne se paie pas : aucun héros ne porte la cotisation d'un seul héros, ou les bourses de ses
@@ -183,10 +192,10 @@ export const prixHorsChoix = (s: Jeu, prix: Prix, preneurId?: string): PrixResol
 /** Pourquoi le prix résolu ne se paie pas : son montant (`refusDuMontant`), puis le premier de ses objets que les
  *  inventaires de ses porteurs ne couvrent pas (`refusDesObjets`), puis son fret que le lieu du groupe ne tient pas
  *  (`refusDuFret`) ; `null` s'il se paie. */
-export function refusDuPrix(s: EtatDesCompagniesEtPlaces & EtatDesObjets & EtatDuFret, prix: PrixResolu): RaisonDuRefus | null {
+export function refusDuPrix(s: Jeu & EtatDuFret, prix: PrixResolu): RaisonDuRefus | null {
   const refus = refusDuMontant(s, prix.montant, prix.cotisation);
   if (refus) return refus;
-  const porteurs = porteursDeLaCotisation(s, prix.cotisation);
+  const porteurs = porteursDeLaCotisation(s, prix.cotisation, 'objets');
   return prix.objets.map((o) => refusDesObjets(s, porteurs, o.objet, o.nombre)).find((r) => r !== null) ?? refusDuFret(s, prix.fret);
 }
 
@@ -197,7 +206,7 @@ export function payerLePrix(get: Get, set: Set, prix: PrixResolu, source: Source
   if (refus) return refus;
   const debits = payFromGroup(get, set, prix.montant, { motif: MOTIF_DU_PRIX }, prix.cotisation);
   if (debits) get().ecrireAuJournal(faitsDuMouvement(get(), debits, -1, source));
-  for (const o of prix.objets) get().ecrireAuJournal(prendreLesObjets(get, set, porteursDeLaCotisation(get(), prix.cotisation), o.objet, o.nombre, source));
+  for (const o of prix.objets) get().ecrireAuJournal(prendreLesObjets(get, set, porteursDeLaCotisation(get(), prix.cotisation, 'objets'), o.objet, o.nombre, source));
   return prendreLeFret(get, set, prix.fret);
 }
 
@@ -206,7 +215,7 @@ export type MetaDuPrix = { prixDuChoix?: number; objetsDuChoix?: readonly Objets
 export const metaDuPrix = (prix: PrixResolu): MetaDuPrix =>
   ({ prixDuChoix: toBrass(prix.montant), ...(prix.objets.length ? { objetsDuChoix: prix.objets } : {}), ...(prix.fret.length ? { fretDuChoix: prix.fret } : {}), payeurDuChoix: prix.payeur });
 /** Le prix que l'étape d'un nœud `choix` porte, payé par son décideur `deciseurId` (`cotisationDuPrix`). */
-export const prixDeLEtape = (s: EtatDesCompagniesEtPlaces, meta: MetaDuPrix | undefined, deciseurId: string | undefined): PrixResolu | undefined =>
+export const prixDeLEtape = (s: EtatDesCompagniesEtPlaces & Pick<Jeu, 'possessions'>, meta: MetaDuPrix | undefined, deciseurId: string | undefined): PrixResolu | undefined =>
   meta?.prixDuChoix !== undefined && meta.payeurDuChoix
     ? { montant: fromBrass(meta.prixDuChoix), objets: meta.objetsDuChoix ?? [], fret: meta.fretDuChoix ?? [], payeur: meta.payeurDuChoix, cotisation: cotisationDuPrix(s, meta.payeurDuChoix, deciseurId) }
     : undefined;
@@ -341,10 +350,11 @@ function ecrireBourses(
   });
 }
 
-/** Crédite la Bourse d'UN héros (atomique, jamais refusée — créditer ne peut pas échouer). */
+/** Crédite la Bourse d'UN héros (atomique, jamais refusée — créditer ne peut pas échouer) ; ce que gagne une bête possédée
+ *  va à son propriétaire, comme il paie pour elle (`cotisationDuPrix`). #7465 */
 export function creditBourse(get: Get, set: Set, heroId: string, m: Money): void {
   const { forgerUnId, catalogue } = get();
-  set((s) => patchDuCredit(s, forgerUnId, { [heroId]: m }, undefined, catalogue));
+  set((s) => patchDuCredit(s, forgerUnId, { [possessionEnJeu(s, heroId)?.ownerId ?? heroId]: m }, undefined, catalogue));
 }
 
 /** Débite la Bourse d'UN héros pour la dépense `depense` — refusé (aucune mutation) si insolvable. Renvoie le succès. */
@@ -428,7 +438,7 @@ export function debitsDesPorteurs(porteurs: readonly Combatant[], aDebiter: numb
  *  AUCUNE mutation. Rend ce que le journal en dit : le refus, l'objet nommé par la campagne (`objetDuNarratif`), ou le
  *  fait de possession de chaque payeur, sous `source`. */
 export function payerEnObjets(get: Get, set: Set, objet: string, nombre: number, source: SourceDuFait | undefined, cotisation?: Cotisation): EntreeDuJournal[] {
-  const porteurs = porteursDeLaCotisation(get(), cotisation);
+  const porteurs = porteursDeLaCotisation(get(), cotisation, 'objets');
   const refus = refusDesObjets(get(), porteurs, objet, nombre);
   return refus ? [entreeDeRefus(refus)] : prendreLesObjets(get, set, porteurs, objet, nombre, source);
 }

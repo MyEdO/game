@@ -5,29 +5,10 @@ import geometrie
 from maille import boite, tour
 
 
-def figure(maille, sol, recul):
-    """Le relevé OBJ, objet par objet. Y vertical et Z vers le regard, indices absolus."""
-    sommets = []
-    materiaux = {m.name: i for i, m in enumerate(maille.materiaux)}
-    with Path(__file__).with_name("effigie.obj").open(encoding="utf-8") as fichier:
-        for ligne in fichier:
-            mot, *valeurs = ligne.split()
-            if mot == "v":
-                x, h, z = map(float, valeurs)
-                sommets.append((x, recul - z, sol + h))
-            elif mot == "usemtl":
-                mat = materiaux[valeurs[0]]
-            elif mot == "f":
-                maille.f.append([int(i) - 1 for i in valeurs])
-                maille.m.append(mat)
-                maille.uv.append(None)
-    maille.v.extend(sommets)
-
-
 def batir(D, G, pieces, rng):
     centre, taille = geometrie.pave(G.primitives[0])
     sol = centre.z + taille[2] / 2
-    figure(pieces["effigie"], sol, D["RECUL"])
+    geometrie.releve(pieces["effigie"], Path(__file__).with_name("effigie.obj"), sol, D["RECUL"])
     trone = pieces["trone"]
 
     def bloc(x, largeur, h, hauteur, profondeur, recul, mat):

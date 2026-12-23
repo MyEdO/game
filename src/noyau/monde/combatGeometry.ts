@@ -10,7 +10,18 @@ import { DIR8_DELTA, secteurDe, type Dir8 } from '../../geometry/dir8';
 import { croisement } from '../../geometry/contour';
 import { Scene, isWalkable, rectJouable } from './scene';
 import { Pt, MoveEnv, tileKey, tileFromKey, pointDeCase, climbTraverseFor, walkComponentsFrom, walkComponentAt } from './path';
-import { auContact, debordDuCorps, EN_DECA_M, footprintTiles, footprintN, occupiesTile, porteParLaScene, rayonDeLEntite, rayonDuCorps } from './footprint';
+import {
+  auContact,
+  debordDuCorps,
+  EN_DECA_M,
+  footprintTiles,
+  footprintN,
+  footprintsOverlap,
+  occupiesTile,
+  porteParLaScene,
+  rayonDeLEntite,
+  rayonDuCorps,
+} from './footprint';
 import { espaceDeLaScene, memeNiveau, type CorpsEnPlace } from './espaceDeLaScene';
 import { echelleDe, sceneMetresPerTile } from '../../geometry/grid';
 import { inBattleId } from './combatants';
@@ -96,6 +107,14 @@ export function casesTenues(combatants: readonly Combatant[], retenu: (c: Combat
     for (const t of footprintTiles(c.pos, footprintN(c))) s.add(tileKey(t.x, t.y, c.pos.z ?? 0));
   }
   return s;
+}
+
+/** Deux corps posés au même niveau se chevauchent-ils : leurs empreintes, au déplacement libre leurs disques. LDB 15 l.12 */
+export function seChevauchent(scene: Scene, a: Combatant, b: Combatant, cat: Catalogue): boolean {
+  if (!a.pos || !b.pos || !memeNiveau(scene, a.pos, b.pos, cat)) return false;
+  if (scene.deplacement !== 'libre') return footprintsOverlap(a.pos, footprintN(a, cat), b.pos, footprintN(b, cat));
+  const mpt = sceneMetresPerTile(scene);
+  return distanceEntre(echelleDe(scene), a.pos, b.pos) * mpt < rayonDuCorps(a, mpt, cat) + rayonDuCorps(b, mpt, cat) - EN_DECA_M;
 }
 
 /** Le camp de `active` à son contact (`auContact`), lui compris. LDB 15 l.12. */

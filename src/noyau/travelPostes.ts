@@ -43,7 +43,7 @@ import { stageEncounterCategory } from '../engine/travelEncounter';
 import type { GameOp } from '../engine/ops';
 import type { Flow } from '../engine/flowCore';
 import { panserLaPlaie, plaiesOuvertesActives } from '../engine/plaiesOuvertes';
-import { applyHealWounds, cappedHealAmount } from '../engine/healing';
+import { applyHealWounds, cappedHealAmount, raisonDeModeDeSoin } from '../engine/healing';
 import { bonusDe } from '../engine/characteristics';
 import { COND, pionsRetirables, retirerLEtat, stacks } from '../engine/conditions';
 import type { Applique } from '../engine/faits';
@@ -104,7 +104,7 @@ import {
 } from './rollSeam';
 import { postingTenu, type JetDEtendu } from '../engine/activities';
 import { refuserGesteDuSiege } from './refusVisible';
-import { ecrireActeur, porteurParId } from './monde/combatants';
+import { betesHorsRencontre, ecrireActeur, porteurParId } from './monde/combatants';
 import { touchActors } from './combatOrParty';
 import { effectifDesVoyageurs, type VoyageursDuTrajet } from './compagnies';
 import { tenuParUnHumain } from './sieges';
@@ -742,7 +742,9 @@ function soinDuCamp(campeur: Combatant, patient: Combatant, soignes: readonly st
   return cappedHealAmount(patient, 1 + (soignes.includes(patient.id) ? 0 : bonusDe(campeur, 'intelligence', undefined, cat) - (camp?.drOffert ?? 0)), cat);
 }
 
-/** EDOC 08 l.180 · LDB 09 l.260 · #4158 */
+/** Le choix du camp : les patients sont les voyageurs et les bêtes qui les suivent (`betesHorsRencontre`) ; un blessé que
+ *  le camp ne soigne pas porte sa raison (`raisonDeModeDeSoin`). EDOC 08 l.180 ; LDB 09 l.260, l.521 ; VDM 13 l.548 ;
+ *  #4158 ; #7465 */
 function choixDuCamp(
   s: Jeu & { catalogue: Catalogue },
   voyageurs: VoyageursDuTrajet,
@@ -761,14 +763,16 @@ function choixDuCamp(
   // qui reçoit le plus de Blessures (`tenuParUnHumain`). MyEdO/game#7138 ; MyEdO/game#4158
   let extenue: string | undefined;
   let soin = { key: 'renoncer', pb: 0 };
-  for (const patient of voyageursEnRoute(s, voyageurs)) {
+  for (const patient of [...voyageursEnRoute(s, voyageurs), ...betesHorsRencontre(s, voyageurs).filter((b) => !b.dead)]) {
     if (pionsRetirables(patient, 'extenue', false, s.catalogue) > 0) {
       options.push({ key: `extenue:${patient.id}`, label: t('tp.campRemoveFatigue', { name: nomDe(patient) }) });
       extenue ??= `extenue:${patient.id}`;
     }
+    const refus = raisonDeModeDeSoin(patient, 'blessures', s.catalogue);
+    if (refus && refus.motif !== 'soinMagiqueSeul') continue;
     const pb = soinDuCamp(campeur, patient, soignes, resultat, s.catalogue);
-    if (pb > 0) options.push({ key: `guerison:${patient.id}`, label: t('tp.campHeal', { name: nomDe(patient), n: pb }) });
-    if (pb > soin.pb) soin = { key: `guerison:${patient.id}`, pb };
+    if (pb > 0) options.push({ key: `guerison:${patient.id}`, label: t('tp.campHeal', { name: nomDe(patient), n: pb }), ...(refus ? { refus } : {}) });
+    if (!refus && pb > soin.pb) soin = { key: `guerison:${patient.id}`, pb };
   }
   options.push({ key: 'renoncer', label: t('tp.campPass') });
   return choiceStep({

@@ -180,14 +180,12 @@ function degage(pans: Pan[], p: Omit<PorteDuBati, 'id'>) {
     || carreDeLaDistanceAuSegment(seuil, a, b) > (p.largeur / 2) ** 2);
 }
 
-/** L'écart (m) jusqu'auquel deux murs qui se font face sur toute leur longueur sont mitoyens. */
+/** L'écart (m) jusqu'auquel deux murs qui se font face se touchent. */
 const ECART_MITOYEN_M = 0.15;
 
-function mitoyens(p: Pan, q: Pan) {
-  if (p.milieu.emprise === q.milieu.emprise || p.milieu.nx * q.milieu.nx + p.milieu.nz * q.milieu.nz > -0.99) return false;
-  const longe = (r: Pan, s: Pan) => [r.a, r.b].every((bout) => carreDeLaDistanceAuSegment(bout, s.a, s.b) <= ECART_MITOYEN_M ** 2);
-  return longe(p, q) && longe(q, p);
-}
+/** Le mur `p` s'adosse-t-il de toute sa longueur au mur `q` d'une autre maison ? */
+const adosse = (p: Pan, q: Pan) => p.milieu.emprise !== q.milieu.emprise && p.milieu.nx * q.milieu.nx + p.milieu.nz * q.milieu.nz <= -0.99
+  && [p.a, p.b].every((bout) => carreDeLaDistanceAuSegment(bout, q.a, q.b) <= ECART_MITOYEN_M ** 2);
 
 function ouvertureExterieureLibre(p: PorteDuBati, portes: PorteDuBati[], rue: ReturnType<typeof rueDuPlateau>) {
   const dehors = { ...p, versDehors: true } as const;
@@ -238,7 +236,7 @@ export function portesDuBati(scene: Scene, pieces: readonly PieceDeBati[], decor
   const surRue = ({ x, z, nx, nz }: Omit<PorteDuBati, 'id'>) => [0.58, 1].every((d) => rue(x + nx * d, z + nz * d));
   const pans = new Map([...emprises.values()].map((e) => [e.id, pansDe(planAuNiveau(e, 0))]));
   const murs = [...pans.values()].flat();
-  const voisins = (pan: Pan) => murs.filter((autre) => mitoyens(pan, autre));
+  const voisins = (pan: Pan) => murs.filter((autre) => adosse(pan, autre) && adosse(autre, pan));
   const releves = new Set<PieceDeBati['seuil']>();
   const vantaux = new Map<PieceDeBati['seuil'], PieceDeBati[]>();
   const ornements: PieceDeBati[] = [];
@@ -298,7 +296,8 @@ export function portesDuBati(scene: Scene, pieces: readonly PieceDeBati[], decor
       const passages = cotes.filter((pan) => pan.longueur >= 1.5 && degage(cotes, pan.milieu))
         .sort((a, b) => Math.round(b.longueur * 10) - Math.round(a.longueur * 10));
       for (const pan of passages) {
-        const autre = voisins(pan).find(({ milieu: m }) => accessibles.has(m.emprise) && degage(pans.get(m.emprise)!, m));
+        const autre = murs.find((q) => adosse(pan, q) && accessibles.has(q.milieu.emprise)
+          && degage(pans.get(q.milieu.emprise)!, { ...q.milieu, x: pan.milieu.x, z: pan.milieu.z, largeur: pan.milieu.largeur }));
         if (!autre) continue;
         const { emprise, cote } = autre.milieu;
         pan.portes.push({ ...pan.milieu, voisine: { emprise, cote } });

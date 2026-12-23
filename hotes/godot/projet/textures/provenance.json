@@ -1822,5 +1822,41 @@
     "source": "https://ambientcg.com/view?id=Fabric030 (Fabric030_1K-JPG.zip : Fabric030_1K-JPG_NormalGL.jpg)",
     "licence": "CC0-1.0 (https://docs.ambientcg.com/license/)",
     "traitement": "ImageMagick : -resize 1024x1024! -strip -quality 85 -sampling-factor 4:2:0"
+  },
+  "prop--toile-orange.jpg": {
+    "sha256": "1650e17055f2110166a833e8fa0e9568a45ee95ddf8db8e3edbd4454ec3f295f",
+    "source": "https://ambientcg.com/view?id=Fabric030 (Fabric030_1K-JPG.zip : Fabric030_1K-JPG_Color.jpg) ; dérivée de prop--toile-orange.neutre.jpg",
+    "licence": "CC0-1.0 (https://docs.ambientcg.com/license/)",
+    "traitement": "ImageMagick : -colorspace sRGB -type TrueColor ( -size 1024x1024 xc:#c46a2c ) -compose Multiply -composite -strip -quality 85 -sampling-factor 4:2:0"
+  },
+  "prop--toile-orange.neutre.jpg": {
+    "sha256": "00f638fe4152b51ccd18bce2686674b7061d1245020769477a07e7021d28cc7d",
+    "source": "https://ambientcg.com/view?id=Fabric030 (Fabric030_1K-JPG.zip : Fabric030_1K-JPG_Color.jpg)",
+    "licence": "CC0-1.0 (https://docs.ambientcg.com/license/)",
+    "traitement": "ImageMagick : -resize 512x512! -colorspace Gray -auto-level +level 35%,100% -colorspace sRGB -write mpr:t +delete -size 1024x1024 tile:mpr:t -strip -quality 85 -sampling-factor 4:2:0"
+  },
+  "prop--toile-orange.normale.jpg": {
+    "sha256": "adff653aa7e2462940f3896e84f7421a87c2695abbe6ac685c78d653639849a8",
+    "source": "https://ambientcg.com/view?id=Fabric030 (Fabric030_1K-JPG.zip : Fabric030_1K-JPG_NormalGL.jpg)",
+    "licence": "CC0-1.0 (https://docs.ambientcg.com/license/)",
+    "traitement": "ImageMagick : -resize 256x256! -write mpr:t +delete -size 512x512 tile:mpr:t -strip -quality 90"
+  },
+  "prop--toile-bleu-vert.jpg": {
+    "sha256": "86ebe5759ce5a68fbc7edbd0ed8ba3ce2d9a653d51e4e3b9a6ab7a6c17468c88",
+    "source": "https://ambientcg.com/view?id=Fabric030 (Fabric030_1K-JPG.zip : Fabric030_1K-JPG_Color.jpg) ; dérivée de prop--toile-bleu-vert.neutre.jpg",
+    "licence": "CC0-1.0 (https://docs.ambientcg.com/license/)",
+    "traitement": "ImageMagick : -colorspace sRGB -type TrueColor ( -size 1024x1024 xc:#3f726c ) -compose Multiply -composite -strip -quality 85 -sampling-factor 4:2:0"
+  },
+  "prop--toile-bleu-vert.neutre.jpg": {
+    "sha256": "00f638fe4152b51ccd18bce2686674b7061d1245020769477a07e7021d28cc7d",
+    "source": "https://ambientcg.com/view?id=Fabric030 (Fabric030_1K-JPG.zip : Fabric030_1K-JPG_Color.jpg)",
+    "licence": "CC0-1.0 (https://docs.ambientcg.com/license/)",
+    "traitement": "ImageMagick : -resize 512x512! -colorspace Gray -auto-level +level 35%,100% -colorspace sRGB -write mpr:t +delete -size 1024x1024 tile:mpr:t -strip -quality 85 -sampling-factor 4:2:0"
+  },
+  "prop--toile-bleu-vert.normale.jpg": {
+    "sha256": "adff653aa7e2462940f3896e84f7421a87c2695abbe6ac685c78d653639849a8",
+    "source": "https://ambientcg.com/view?id=Fabric030 (Fabric030_1K-JPG.zip : Fabric030_1K-JPG_NormalGL.jpg)",
+    "licence": "CC0-1.0 (https://docs.ambientcg.com/license/)",
+    "traitement": "ImageMagick : -resize 256x256! -write mpr:t +delete -size 512x512 tile:mpr:t -strip -quality 90"
   }
 }

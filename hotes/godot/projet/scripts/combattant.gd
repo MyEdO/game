@@ -12,7 +12,8 @@
 ## étiquette, à la hauteur du nom d'une entité (`MiseEnPage.HAUTEUR_DU_NOM`). Véhicule ou engin (`vue.corps.vehicules[id]`,
 ## #2987), son corps se monte sous `Vehicule` (`MontageDeVehicule`), posé sur ses N×N cases, à sa taille réelle ou les
 ## remplissant (`poser_sur_l_empreinte`), tourné vers son cap (`tourner_au_cap`) et animé par les clips de son élément
-## (`clips` de son corps) sous le même arbre, comme un corps par ceux de sa base.
+## (`clips` de son corps) sous le même arbre, comme un corps par ceux de sa base. Une ligne de grappin s'y monte de même,
+## tournée vers celui qui la tient, sa corde tendue jusqu'à ses mains (`tenir_la_ligne`, `CordeTendue`, #6616).
 class_name Combattant
 extends Node3D
 
@@ -57,6 +58,11 @@ var _chargement: RefCounted = null
 var _en_vol := {}
 ## La hauteur, dans son repère, du plus haut point d'accroche de sa base au repos, sans gabarit.
 var _hauteur_de_tete := 0.0
+## Ligne de grappin, le combattant dessiné qui la tient (`tenir_la_ligne`), `null` : personne, la corde tendue jusqu'à lui
+## et l'échelle du plateau.
+var _lanceur: Combattant = null
+var _corde: CordeTendue = null
+var _metres_par_case := 1.0
 ## Si le gabarit posé attend sa mesure (`GabaritDuSquelette.mesure`), l'étiquette reste à porter à sa hauteur
 ## (`_hausser_l_etiquette`) : le haut de la tête qu'elle dit (`hauteur_de_la_tete`) est celui du repos sans gabarit.
 var _etiquette_a_hausser := false
@@ -67,6 +73,21 @@ func _ready() -> void:
 	_etiquette.position.y = MiseEnPage.HAUTEUR_DU_NOM
 	_destination = position
 	_etats.suivi.connect(_montage.poser_le_clip)
+	set_process(false)
+
+
+## Ligne de grappin tenue : son modèle regarde celui qui la tient, et la corde suit ses deux bouts, l'un et l'autre
+## pouvant glisser avec sa coque ou marcher.
+func _process(_delta: float) -> void:
+	var tenue := is_instance_valid(_lanceur) and _vehicule.scene != null
+	_corde.visible = tenue
+	if not tenue:
+		return
+	tourner_vers(_vehicule, _lanceur.global_position)
+	var boucle := _vehicule.scene.find_child(CordeTendue.NOEUD_DE_LA_BOUCLE, true, false) as MeshInstance3D
+	var boite: AABB = MontageDeVehicule.boite(boucle, _vehicule)
+	var oeil := _vehicule.to_global(Vector3(boite.get_center().x, boite.end.y, boite.end.z))
+	_corde.tendre(oeil, _lanceur.mains_vers(oeil, _metres_par_case), _metres_par_case, boucle)
 
 
 ## Sorti de l'arbre, il n'y revient pas (`Plateau._retirer_hors_de`, `SceneTree.change_scene_to_file`, #4195) : ses
@@ -168,6 +189,28 @@ func suivre(coque: Node3D, glissement: Tween) -> void:
 	_deplacement = create_tween()
 	_deplacement.tween_interval(MiseEnPage.duree_restante(DUREE_DEPLACEMENT_S, glissement.get_total_elapsed_time()))
 	_deplacement.tween_callback(_reposer)
+
+
+## La ligne de grappin qu'il est, tenue par `lanceur` (`c.lanceur`, `null` : personne, la corde retirée), sur un plateau de
+## `metres_par_case` : celui qui la prend se tourne vers elle.
+func tenir_la_ligne(lanceur: Combattant, metres_par_case: float) -> void:
+	_metres_par_case = metres_par_case
+	if lanceur == _lanceur:
+		return
+	_lanceur = lanceur
+	if _corde == null:
+		_corde = CordeTendue.new()
+		_corde.name = "Corde"
+		add_child(_corde)
+	_corde.visible = false
+	set_process(lanceur != null)
+	if lanceur != null:
+		tourner_vers(lanceur._montage, global_position)
+
+
+## Où ses mains tiennent une ligne qui vient de `cible` (`MiseEnPage.mains_tendues`).
+func mains_vers(cible: Vector3, metres_par_case: float) -> Vector3:
+	return to_global(MiseEnPage.mains_tendues(to_local(cible), metres_par_case))
 
 
 ## Au bout du glissement `glissement`, s'il le suit encore : à la dernière place où sa coque le porte, prise au porteur
