@@ -873,6 +873,7 @@ const enFile = (partie: Partie, verser: (resultat: ResultatDeLAppel) => Resultat
   envoyer: (intention) => verser(partie.envoyer(intention)),
   lancer: (lancement) => verser(partie.lancer(lancement)),
   entrer: (entree) => verser(partie.entrer(entree)),
+  poserLeGroupe: (lieu) => verser(partie.poserLeGroupe(lieu)),
   jouerLeFlowDeScene: (entree) => verser(partie.jouerLeFlowDeScene(entree)),
   installerLeReserviste: (id, logement) => verser(partie.installerLeReserviste(id, logement)),
   transfererLeReservisteSurPlace: (id, compagnie) => verser(partie.transfererLeReservisteSurPlace(id, compagnie)),
@@ -1226,13 +1227,16 @@ export function creerPont(stockage: Stockage | null, reseau: ReseauDuPont | null
    * du pont, ou reprend celle que le siège a en cours, à sa première page, montrée quand la création arrive (chez un
    * invité, l'ouverture part à l'hôte), et ferme la fiche (`PanneauDeLHote`, `src/hote/elements.ts` : la fiche ou la
    * création, une seule à la fois) ; refusée avec sa raison quand un autre siège crée ou que le groupe n'accueille
-   * aucun héros nouveau (`refusDOuvrirLaCreation`). Un appel dont le noyau émet `heros_a_creer` (l'Effet de scène `openCharacterCreator`) l'ouvre de même,
+   * aucun héros nouveau (`refusDOuvrirLaCreation`). `{ geste: 'ouvrir', args: [heroId] }`, « Modifier » sur la carte du
+   * héros (`groupe.heros`), l'ouvre sur ce héros, au brouillon exact de son entrée de roster, sinon à celui que son héros
+   * rend (`draftFromHero`), à engager en sa place sous cette entrée ; refusée quand une création est en cours, que le
+   * héros est d'un autre siège ou que la partie est en cours. Un appel dont le noyau émet `heros_a_creer` (l'Effet de scène `openCharacterCreator`) l'ouvre de même,
    * sauf si une création est déjà montrée ou en cours chez un autre siège ; ouvrir la fiche ne l'abandonne pas. Chaque
    * geste se joue tel qu'un bouton de l'écran l'offre (égal en profondeur), et ce bouton refusé se refuse avec sa
    * raison : `{ geste: 'page' }` va à une page (`pagesDeCreation`), la suivante tant que la page ouverte ne se quitte
    * pas (`refusDeLaPage`) ; un geste du brouillon (`GesteDuBrouillon`, surface du noyau) le change par la fenêtre de la
-   * création (`fenetreChoisir('creation', 'jouer', cle)`), chaque tirage aux dés de la graine du brouillon, son
-   * résultat dit seulement après le geste ; `{ geste: 'engager' }`, à la dernière page, écrit l'entrée du héros au
+   * création (`fenetreChoisir('creation', 'jouer', cle)`), chaque tirage par la porte des jets, son résultat dit
+   * seulement après le geste ; `{ geste: 'engager' }`, à la dernière page, écrit l'entrée du héros au
    * roster du jeu (`engagerLeHeros`, `src/hote/roster.ts`), puis l'engage au groupe (`fenetreValider('creation')`), où
    * le noyau bâtit le héros et crédite sa Richesse de départ, et ferme la création ; `null` l'abandonne
    * (`fenetreFermer('creation')`).
@@ -1808,7 +1812,7 @@ export function creerPont(stockage: Stockage | null, reseau: ReseauDuPont | null
       const o = demarree();
       const e = entreeDe('creation', json, ['creation']);
       const b = boutonDeLaCreation(vueDe(o).zones, e.creation);
-      valider(b, 'creation : creation, un geste de la création que l’écran offre (`{ creation }` d’un bouton des zones groupe.gestes et creation.*)');
+      valider(b, 'creation : creation, un geste de la création que l’écran offre (`{ creation }` d’un bouton des zones groupe.gestes, groupe.heros et creation.*)');
       if (b!.refus) throw new ErreurDeGeste('regle', b!.refus);
       const g = b!.jeu.creation;
       o.panneau = panneauApres(o, { creation: g }, o.panneau, hoteDe(o));

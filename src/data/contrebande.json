@@ -1,0 +1,419 @@
+{
+  "id": "contrebande",
+  "type": "contrebande",
+  "label": "Contrebande",
+  "natures": [
+    {
+      "id": "taxee-courante",
+      "label": "Taxée, courante",
+      "difficulty": "intermediaire",
+      "source": {
+        "book": "salzenmund",
+        "page": 136,
+        "note": "Salzenmund 69 l.39"
+      }
+    },
+    {
+      "id": "taxee-de-luxe",
+      "label": "Taxée, de luxe",
+      "difficulty": "complexe",
+      "source": {
+        "book": "salzenmund",
+        "page": 136,
+        "note": "Salzenmund 69 l.40"
+      }
+    },
+    {
+      "id": "interdite",
+      "label": "Interdite",
+      "difficulty": "difficile",
+      "source": {
+        "book": "salzenmund",
+        "page": 136,
+        "note": "Salzenmund 69 l.41"
+      }
+    },
+    {
+      "id": "subversive",
+      "label": "Subversive",
+      "difficulty": "tresDifficile",
+      "source": {
+        "book": "salzenmund",
+        "page": 136,
+        "note": "Salzenmund 69 l.42"
+      }
+    }
+  ],
+  "recherche": {
+    "multiplicateur": 10,
+    "bonusDeCommerce": 20,
+    "ragot": "intermediaire",
+    "source": {
+      "book": "salzenmund",
+      "page": 138,
+      "note": "Salzenmund 71 l.43"
+    }
+  },
+  "generateur": {
+    "source": {
+      "book": "salzenmund",
+      "page": 139,
+      "note": "Salzenmund 71 l.73-79"
+    },
+    "die": {
+      "n": 1,
+      "sides": 100
+    },
+    "entries": [
+      {
+        "id": "taxee-courante",
+        "min": 1,
+        "max": 60,
+        "label": "Taxée, courante",
+        "coutPct": 50,
+        "cargaisons": [
+          {
+            "cargaison": {
+              "id": "laine-terre"
+            },
+            "nature": {
+              "id": "taxee-courante"
+            }
+          },
+          {
+            "cargaison": {
+              "id": "vivres"
+            },
+            "nature": {
+              "id": "taxee-courante"
+            }
+          },
+          {
+            "cargaison": {
+              "id": "metal"
+            },
+            "nature": {
+              "id": "taxee-courante"
+            }
+          },
+          {
+            "cargaison": {
+              "id": "bois-terre"
+            },
+            "nature": {
+              "id": "taxee-courante"
+            }
+          }
+        ]
+      },
+      {
+        "id": "taxee-de-luxe",
+        "min": 61,
+        "max": 85,
+        "label": "Taxée, de luxe",
+        "coutPct": 60,
+        "cargaisons": [
+          {
+            "cargaison": {
+              "id": "vin-eau-de-vie"
+            },
+            "nature": {
+              "id": "taxee-de-luxe"
+            }
+          },
+          {
+            "cargaison": {
+              "id": "produits-de-luxe-terre"
+            },
+            "nature": {
+              "id": "taxee-de-luxe"
+            }
+          }
+        ]
+      },
+      {
+        "id": "interdite-courante",
+        "min": 86,
+        "max": 95,
+        "label": "Interdite, courante",
+        "coutPct": 70,
+        "cargaisons": [
+          {
+            "cargaison": {
+              "id": "vin-eau-de-vie"
+            },
+            "nature": {
+              "id": "interdite"
+            }
+          },
+          {
+            "cargaison": {
+              "id": "produits-de-luxe-terre"
+            },
+            "nature": {
+              "id": "interdite"
+            }
+          },
+          {
+            "cargaison": {
+              "id": "laine-terre"
+            },
+            "nature": {
+              "id": "interdite"
+            }
+          }
+        ]
+      },
+      {
+        "id": "interdite-speciale",
+        "min": 96,
+        "max": 99,
+        "label": "Interdite, spéciale",
+        "coutPct": 80,
+        "cargaisons": [
+          {
+            "cargaison": {
+              "id": "armement"
+            },
+            "nature": {
+              "id": "interdite"
+            }
+          },
+          {
+            "cargaison": {
+              "id": "produits-de-luxe-terre"
+            },
+            "nature": {
+              "id": "interdite"
+            }
+          },
+          {
+            "cargaison": {
+              "id": "ecrits-defendus"
+            },
+            "nature": {
+              "id": "subversive"
+            }
+          }
+        ]
+      },
+      {
+        "id": "trahison",
+        "min": 100,
+        "max": 100,
+        "label": "Trahison",
+        "coutPct": 90,
+        "sansMarchandage": true,
+        "cargaisons": [
+          {
+            "cargaison": {
+              "id": "ingredients-impies"
+            },
+            "nature": {
+              "id": "subversive"
+            }
+          },
+          {
+            "cargaison": {
+              "id": "ecrits-defendus"
+            },
+            "nature": {
+              "id": "subversive"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "marchandage": {
+    "achat": {
+      "gagne": {
+        "pct": -10
+      },
+      "perdu": {
+        "pct": 0
+      },
+      "source": {
+        "book": "salzenmund",
+        "page": 139,
+        "note": "Salzenmund 71 l.81"
+      }
+    },
+    "vente": {
+      "gagne": {
+        "pct": 10,
+        "pctNegociateur": 20
+      },
+      "perdu": {
+        "pct": -20,
+        "pctNegociateur": -10
+      },
+      "source": {
+        "book": "salzenmund",
+        "page": 139,
+        "note": "Salzenmund 71 l.59"
+      }
+    }
+  },
+  "charme": {
+    "difficulty": "intermediaire",
+    "dr": 1,
+    "source": {
+      "book": "salzenmund",
+      "page": 139,
+      "note": "Salzenmund 71 l.59"
+    }
+  },
+  "rumeurs": {
+    "ragot": "complexe",
+    "source": {
+      "book": "salzenmund",
+      "page": 140,
+      "note": "Salzenmund 71 l.100-113"
+    },
+    "die": {
+      "n": 1,
+      "sides": 10
+    },
+    "entries": [
+      {
+        "id": "taverniers-surtaxes",
+        "min": 1,
+        "max": 1,
+        "label": "Taverniers surtaxés",
+        "demande": [
+          "vivres",
+          "vin-eau-de-vie"
+        ]
+      },
+      {
+        "id": "objets-finis-recherches",
+        "min": 2,
+        "max": 2,
+        "label": "Objets finis recherchés",
+        "demande": [
+          "produits-de-luxe-terre"
+        ]
+      },
+      {
+        "id": "mineurs-en-greve",
+        "min": 3,
+        "max": 3,
+        "label": "Mineurs en grève",
+        "demande": [
+          "armement"
+        ],
+        "offre": {
+          "statut": {
+            "id": "interdite-courante"
+          },
+          "cargaisons": [
+            {
+              "cargaison": {
+                "id": "metal"
+              },
+              "nature": {
+                "id": "interdite"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "butin-de-naufrageurs",
+        "min": 4,
+        "max": 4,
+        "label": "Butin de naufrageurs",
+        "offre": {
+          "statut": {
+            "id": "taxee-de-luxe"
+          },
+          "cargaisons": [
+            {
+              "cargaison": {
+                "id": "produits-de-luxe-terre"
+              },
+              "nature": {
+                "id": "taxee-de-luxe"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "bucherons-en-colere",
+        "min": 5,
+        "max": 5,
+        "label": "Bûcherons en colère",
+        "demande": [
+          "armement"
+        ]
+      },
+      {
+        "id": "trouvaille-de-mineur",
+        "min": 6,
+        "max": 6,
+        "label": "Trouvaille de mineur",
+        "offre": {
+          "statut": {
+            "id": "interdite-speciale"
+          },
+          "cargaisons": [
+            {
+              "cargaison": {
+                "id": "produits-de-luxe-terre"
+              },
+              "nature": {
+                "id": "interdite"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "marchandises-bloquees",
+        "min": 7,
+        "max": 7,
+        "label": "Marchandises bloquées par la taxe",
+        "demande": [
+          "laine-terre",
+          "metal",
+          "produits-de-luxe-terre"
+        ]
+      },
+      {
+        "id": "commande-de-sorcier",
+        "min": 8,
+        "max": 8,
+        "label": "Commande de sorcier",
+        "demande": [
+          "ingredients-impies"
+        ]
+      },
+      {
+        "id": "fetes-d-etudiants",
+        "min": 9,
+        "max": 9,
+        "label": "Fêtes d’étudiants",
+        "demande": [
+          "vin-eau-de-vie"
+        ]
+      },
+      {
+        "id": "denrees-rares-surtaxees",
+        "min": 10,
+        "max": 10,
+        "label": "Denrées rares surtaxées",
+        "demande": [
+          "vivres"
+        ]
+      }
+    ]
+  },
+  "source": {
+    "book": "salzenmund",
+    "page": 138,
+    "note": "Salzenmund 71 l.9"
+  },
+  "maison": "Le livre donne des exemples de biens par statut : les cargaisons du catalogue rangées sous chacun sont les nôtres (Salzenmund 71 l.73-79, l.102-113 ; #7473, 2026-12-23). Il range ses natures par type de bien, sans les rattacher aux statuts : la nature de chaque cargaison est la nôtre (Salzenmund 69 l.37-42). Il nomme le Test de Ragot de la recherche sans sa Difficulté : Intermédiaire (Salzenmund 71 l.13)."
+}

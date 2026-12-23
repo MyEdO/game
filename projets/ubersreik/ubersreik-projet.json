@@ -82700,6 +82700,23 @@
       "armement",
       "commerce-terre",
       "metal"
+     ],
+     "trafic": [
+      {
+       "statut": {
+        "id": "taxee-de-luxe"
+       },
+       "cargaisons": [
+        {
+         "cargaison": {
+          "id": "vin-eau-de-vie"
+         },
+         "nature": {
+          "id": "taxee-de-luxe"
+         }
+        }
+       ]
+      }
      ]
     },
     "amarrage": "cale-seche",
@@ -82803,7 +82820,10 @@
     "region": {
      "id": "ubersreik"
     },
-    "presenceDuGuet": 0
+    "presenceDuGuet": 0,
+    "controle": {
+     "id": "controle-des-cargaisons"
+    }
    },
    {
     "id": "dunkelfeucht",
@@ -82947,6 +82967,14 @@
      "y": 69.3
     },
     "taille": 3,
+    "richesse": 4,
+    "market": {
+     "produits": [
+      "armement",
+      "commerce-terre",
+      "metal"
+     ]
+    },
     "motif": "lieu/village",
     "scene": {
      "id": "rencontre-marktplatz"
@@ -83640,6 +83668,12 @@
        "id": "temple"
       },
       "label": "La chapelle"
+     },
+     {
+      "id": "gisement",
+      "kind": {
+       "id": "gisement"
+      }
      }
     ],
     "tenant": {
@@ -83910,6 +83944,18 @@
        "id": "entrepot"
       },
       "label": "L’entrepôt de la mine"
+     },
+     {
+      "id": "gisement",
+      "kind": {
+       "id": "gisement"
+      }
+     },
+     {
+      "id": "gisement-sous-licence",
+      "kind": {
+       "id": "gisement-sous-licence"
+      }
      }
     ],
     "tenant": {
@@ -84584,6 +84630,18 @@
        "id": "forgeron"
       },
       "label": "La forge"
+     },
+     {
+      "id": "gisement",
+      "kind": {
+       "id": "gisement"
+      }
+     },
+     {
+      "id": "gisement-sous-licence",
+      "kind": {
+       "id": "gisement-sous-licence"
+      }
      }
     ],
     "tenant": {
@@ -84865,6 +84923,18 @@
        "id": "poste-du-guet"
       },
       "label": "Le poste de garde"
+     },
+     {
+      "id": "gisement",
+      "kind": {
+       "id": "gisement"
+      }
+     },
+     {
+      "id": "gisement-sous-licence",
+      "kind": {
+       "id": "gisement-sous-licence"
+      }
      }
     ],
     "tenant": {

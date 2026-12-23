@@ -27,8 +27,8 @@ const RUINE = lieuDeTest('sanglac-castle');
 const BANDIT = 'hors-la-loi';
 
 /** Le banc de Chroniques sans ses autres compagnies, dés fixés : un hors-la-loi de Niveau 2, qu'il a achevé, comme le suivant. */
-function ouvrir(): Banc {
-  const banc = ouvrirLeBanc({ graine: 7, desFixes: true, etat: { profilsDeCompagnie: contenu.profilsDeCompagnie as never } });
+function ouvrir(graine = 7): Banc {
+  const banc = ouvrirLeBanc({ graine, desFixes: true, etat: { profilsDeCompagnie: contenu.profilsDeCompagnie as never } });
   const h = { ...createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: BANDIT, label: 'Bandit', seed: 1, careerLevel: 4 }), careerLevel: 2, xp: 5000 };
   banc.actions.fixerLeGroupe([h]);
   expect(poserLaCampagne(banc.getState, campagneDuJeu(chroniques))).toBeNull();
@@ -83,7 +83,7 @@ describe('une vie de bandit dans Chroniques (MyEdO/game#7467)', () => {
   });
 
   it('il forme la sienne, en fait un fief et monte Roi des bandits, et le perd s’il le délaisse', () => {
-    const banc = ouvrir();
+    const banc = ouvrir(2); // le chef voisin perd son Test opposé
     const etat = () => [bande(banc, RUINE)?.niveau, bande(banc, RUINE)?.marques?.map((m) => m.id) ?? []];
     interlude(banc, RUINE, 3);
     expect(monter(banc, 3)).toBe(2);

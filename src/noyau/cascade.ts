@@ -2526,6 +2526,7 @@ function piloteImmediat(
   const slotALEntree = get().pendingCascade; // un slot DÉJÀ vivant n'est pas une interruption de CE pilote
   const combatALEntree = get().battle; // un combat DÉJÀ ouvert n'est pas une interruption de CE pilote
   const gesteALEntree = gesteOuvert(get()); // un geste hors cascade DÉJÀ ouvert non plus
+  const aneantiALEntree = get().partyWiped; // un groupe DÉJÀ anéanti non plus : la levée d'une recrue de secours va au bout
 
   for (let i = depuis; i < cur.length; i++) {
     const st = cur[i];
@@ -2589,7 +2590,7 @@ function piloteImmediat(
       if (ctx) parquerAuRang(r.rangDeParcage, parquee(i + 1, ctx.title));
       return undefined;
     }
-    if (get().partyWiped) return undefined; // l'applier a constaté l'anéantissement : plus personne à qui appliquer la suite
+    if (!aneantiALEntree && get().partyWiped) return undefined; // l'applier a constaté l'anéantissement : plus personne à qui appliquer la suite
     // Un geste hors cascade (document, désignation) que l'étape a ouvert tient la main : la séquence, curseur derrière
     // cette étape, se confie à sa fermeture, qui la rend à CE pilote (`reprendreLePilote`). Sans contexte, la reprise ne
     // lit pas le titre (`piloterDepuisLeCurseur`). #6173

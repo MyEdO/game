@@ -224,7 +224,7 @@ describe('C1-g, C1-j — la Focalisation dit son cumul, et son critique par son 
     const bib = bibliothequeDe(catalogueDuBanc());
     banc = ouvrirLeBanc({ catalogue: composer({ ...bib, 'spells.json': [...(bib['spells.json'] as readonly unknown[]), DOME] as never }, { regles }) });
     g().ensemencerLeTirage(21);
-    const w = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'sorcier', label: 'Ilyanwe la Voilée', seed: 707, careerTalent: { id: 'magie-mineure' }, talentsRolled: false });
+    const w = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'sorcier', label: 'Ilyanwe la Voilée', seed: 707, careerTalent: { id: 'magie-mineure' } });
     w.spells = [DOME.id];
     w.skills.push({ id: 'focalisation', characteristic: 'force-mentale', advances: 8 } as never);
     w.characteristics['force-mentale'] = 35;

@@ -18,10 +18,12 @@ from geometrie import (ANGLES, CHEVILLE, COTES, CYLINDRE, HAUT, MAT, X, Y, a_la_
 from gabarit import VERSANTS
 
 DECORS = ("table", "table-2x1", "chaise", "banc", "tabouret", "armoire", "bureau", "bureau-2x1", "etagere", "lit",
-          "comptoir-droit", "comptoir-angle", "etabli", "etabli-2x1", "siege", "fauteuil-loge", "canape", "coiffeuse",
+          "lit-double", "lits-superposes", "paillasse", "comptoir-droit", "comptoir-angle", "etabli", "etabli-2x1", "siege", "fauteuil-loge", "canape", "coiffeuse",
           "table-ronde-4-tabourets", "table-murale-2-tabourets")
 NOEUDS = {"armoire": {MAT: (MAT,), "ferrures": ("fer",)}, "etagere": {MAT: (MAT,), "objets": ("cuir",)},
-          "lit": {MAT: (MAT,), "literie": ("ecru", "rouge")},
+          **{id_: {MAT: (MAT,), "literie": ("ecru", "rouge")} for id_ in ("lit", "lit-double")},
+          "lits-superposes": {MAT: (MAT,), "literie": ("jute", "ecru", "drap")},
+          "paillasse": {"literie": ("jute", "ecru", "drap"), "paille": ("paille",)},
           **{id_: {MAT: (MAT,), "fers": ("fer",)}
              for id_ in ("comptoir-droit", "comptoir-angle", "etabli", "table-ronde-4-tabourets")},
           "etabli-2x1": {MAT: (MAT,), "fers": ("fer",), "lame": ("acier",)},
@@ -555,10 +557,10 @@ def etagere(D, G, pieces, a):
 
 def lit(D, G, pieces, a):
     """Un lit d'après `LIT` : quatre poteaux, longerons et traverses chevillés, chevet haut à panneaux, matelas,
-    oreiller, couverture et drap rabattu."""
+    un oreiller par place, couverture et drap rabattu."""
     L, arete, m, literie = D["LIT"], D["ARETE"], pieces[MAT], pieces["literie"]
-    (cadre, (cx_, cy_, cz_)), (chevet, (hx_, hy_, hz_)), (matelas, (mx_, my_, mz_)), (oreiller, (ox_, oy_, oz_)), (couverture, (vx_, vy_, vz_)) = (
-        pave(G.primitives[L["rangs"][cle]]) for cle in ("cadre", "chevet", "matelas", "oreiller", "couverture"))
+    (cadre, (cx_, cy_, cz_)), (chevet, (hx_, hy_, hz_)), (matelas, (mx_, my_, mz_)), (couverture, (vx_, vy_, vz_)) = (
+        pave(G.primitives[L["rangs"][cle]]) for cle in ("cadre", "chevet", "matelas", "couverture"))
     sol, cote = cadre.z - cz_ / 2, hx_ / 2 * L["poteau"]
     pieds = {}
     for sy in COTES:
@@ -596,8 +598,10 @@ def lit(D, G, pieces, a):
     dessous = matelas.z - mz_ / 2 - mz_ * M["enfonce"]
     dessus = matelas.z - mz_ / 2 + mz_ * M["dessus"]
     coussin(literie, Vector(((tete + pied) / 2, matelas.y, dessous)), (pied - tete) / 2 * M["demi"], my_ / 2 * M["demi"], dessus - dessous, D["MATELAS"], "ecru")
-    pose = dessus - oz_ * L["oreiller"]["enfonce"]
-    coussin(literie, Vector((oreiller.x, oreiller.y, pose)), ox_ / 2, oy_ / 2, (oreiller.z + oz_ / 2 - pose) / (1 + D["OREILLER"]["bombe"]), D["OREILLER"], "ecru")
+    for primitive in (G.primitives[L["rangs"]["oreiller"]], *G.primitives[L["rangs"]["second_oreiller"]:]):
+        oreiller, (ox_, oy_, oz_) = pave(primitive)
+        pose = dessus - oz_ * L["oreiller"]["enfonce"]
+        coussin(literie, Vector((oreiller.x, oreiller.y, pose)), ox_ / 2, oy_ / 2, (oreiller.z + oz_ / 2 - pose) / (1 + D["OREILLER"]["bombe"]), D["OREILLER"], "ecru")
     V = L["couverture"]
     pose = couverture.z - vz_ / 2 - mz_ * V["tombee"]
     tete = couverture.x - vx_ / 2
@@ -605,6 +609,55 @@ def lit(D, G, pieces, a):
     coussin(literie, Vector(((tete + pied) / 2, couverture.y, pose)), (pied - tete) / 2, vy_ / 2, haut * V["dessus"], D["COUVERTURE"], "rouge")
     rabat = (pied - tete) * V["rabat"]
     coussin(literie, Vector((tete + rabat, couverture.y, pose)), rabat, vy_ / 2, haut, D["RABAT"], "ecru")
+
+
+def garnir(literie, G, rangs, D):
+    """La literie d'une couchette : le matelas de jute, l'oreiller et le drap des `rangs` de la recette."""
+    for rang, K, mat in zip(rangs, (D["MATELAS"], D["OREILLER"], D["COUVERTURE"]), ("jute", "ecru", "drap")):
+        c, (lx, ly, lz) = pave(G.primitives[rang])
+        coussin(literie, c - HAUT * (lz / 2), lx / 2, ly / 2, lz / (1 + K["bombe"]), K, mat)
+
+
+def lits_superposes(D, G, pieces, a):
+    """Des lits superposés d'après `SUPERPOSES` : quatre poteaux, deux couchettes sur leurs lattes, une échelle."""
+    S, arete, m = D["SUPERPOSES"], D["ARETE"], pieces[MAT]
+    poteaux = [pave(G.primitives[rang]) for rang in S["poteaux"]]
+    for c, (lx, ly, lz) in poteaux:
+        profilee(m, c - HAUT * (lz / 2), c + HAUT * (lz / 2), (lx / 2, ly / 2), S["poteau"])
+    epais = S["epais"]
+    for cadre, *literie in S["couchettes"]:
+        c, (lx, ly, lz) = pave(G.primitives[cadre])
+        for cote in COTES:
+            q = c + Y * (cote * (ly - epais) / 2)
+            droite(m, q - X * (lx / 2), q + X * (lx / 2), Y, HAUT, epais / 2, lz / 2, arete)
+            q = c + X * (cote * (lx - epais) / 2)
+            droite(m, q - Y * (ly / 2), q + Y * (ly / 2), X, HAUT, epais / 2, lz / 2, arete)
+        for k in range(S["lattes"]):
+            q = c + X * (lx * ((k + 0.5) / S["lattes"] - 0.5)) + HAUT * (lz / 2 - 0.02)
+            droite(m, q - Y * (ly / 2 - epais * 0.5), q + Y * (ly / 2 - epais * 0.5), X, HAUT, 0.04, 0.01, arete)
+        garnir(pieces["literie"], G, literie, D)
+    for rang in S["montants"]:
+        c, (lx, ly, lz) = pave(G.primitives[rang])
+        droite(m, c - HAUT * (lz / 2), c + HAUT * (lz / 2), X, Y, lx / 2, ly / 2, arete)
+    for rang in S["barreaux"]:
+        c, (lx, ly, lz) = pave(G.primitives[rang])
+        droite(m, c - X * (lx / 2), c + X * (lx / 2), Y, HAUT, ly / 2, lz / 2, arete)
+
+
+def paillasse(D, G, pieces, a):
+    """Une paillasse d'après `PAILLASSE` : un sac de jute, un drap, un oreiller, des brins de paille sur le pourtour
+    du sac."""
+    P = D["PAILLASSE"]
+    garnir(pieces["literie"], G, P["literie"], D)
+    c, (lx, ly, lz) = pave(G.primitives[P["literie"][0]])
+    _, (_, _, hz) = pave(G.primitives[P["litiere"]])
+    for k in range(P["brins"]):
+        axe, travers, long, large = (X, Y, lx, ly) if k % 4 else (Y, X, ly, lx)
+        p = c + axe * (long * a.uniform(-0.5, 0.5)) + travers * (COTES[k % 2] * (large / 2 - 0.01))
+        cap = a.uniform(0, 2 * math.pi)
+        brin = (X * math.cos(cap) + Y * math.sin(cap)) * (P["long"] / 2)
+        p.z = c.z - lz / 2 + a.uniform(P["brin"], hz - P["brin"])
+        geometrie.fil(pieces["paille"], p - brin, p + brin, P["brin"], 3, "paille")
 
 
 def le_long(axe, cotes):
@@ -1009,7 +1062,8 @@ def table_murale(D, G, pieces, a):
 
 
 CONSTRUCTEURS = {"table": table, "table-2x1": table, "chaise": chaise, "banc": banc, "tabouret": tabouret, "armoire": armoire,
-                 "bureau": bureau, "bureau-2x1": bureau, "etagere": etagere, "lit": lit,
+                 "bureau": bureau, "bureau-2x1": bureau, "etagere": etagere, "lit": lit, "lit-double": lit,
+                 "lits-superposes": lits_superposes, "paillasse": paillasse,
                  "comptoir-droit": comptoir, "comptoir-angle": comptoir, "etabli": etabli, "etabli-2x1": etabli,
                  "siege": siege, "fauteuil-loge": siege, "canape": canape, "coiffeuse": coiffeuse,
                  "table-ronde-4-tabourets": table_ronde, "table-murale-2-tabourets": table_murale}

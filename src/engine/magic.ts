@@ -81,7 +81,8 @@ import { sourceDuTraitA } from './armourBypass';
 import { itemLabel, paParMatiereA, wornArmourPoints, type GabaritDObjet } from './items';
 import { hitLocationByShape } from './localisationDuCoup';
 import { LOCALISATIONS_DE_COUP } from './localisations';
-import { casesDansLaPortee, casesDansLaPorteeSansPlancher, rayonDuDisque } from './grid';
+import { casesDansLaPortee, enUnites, rayonDuDisque } from './grid';
+import type { Echelle } from '../geometry/grid';
 import type { LectureDeSort } from './lecture';
 import type { MatiereDArmure } from '../data/schemas/grammaire/valeurs';
 import { MINUTES_PER_DAY, minutesUntilNext, dawnMinute } from './clock';
@@ -595,21 +596,21 @@ export function zdeDiameterMeters(target: SpellTarget | null | undefined, caster
 export type FormeDeZdE = { kind: 'disque'; rayon: number } | { kind: 'ligne'; largeur: number; longueur: number };
 
 /** Une ligne de `largeurM` sur `longueurM` mètres en cases : la demi-largeur suit la règle de pose du disque
- *  (`casesDansLaPorteeSansPlancher`, bande de 2·hw+1 cases comme un disque a 2·r+1 cases de côté), la longueur celle
+ *  (`rayonDuDisque`, bande de 2·hw+1 cases comme un disque a 2·r+1 cases de côté), la longueur celle
  *  de la portée (`casesDansLaPortee`), que mesure la visée. LRCC 23 l.191, l.381 */
-export const formeDeLigne = (largeurM: number, longueurM: number, metresPerTile: number): FormeDeZdE =>
-  ({ kind: 'ligne', largeur: 2 * casesDansLaPorteeSansPlancher(largeurM / 2, metresPerTile) + 1, longueur: casesDansLaPortee(longueurM, metresPerTile) });
+export const formeDeLigne = (largeurM: number, longueurM: number, echelle: Echelle): FormeDeZdE =>
+  ({ kind: 'ligne', largeur: enUnites(largeurM, echelle, (n) => 2 * Math.max(0, Math.floor(n / 2)) + 1), longueur: casesDansLaPortee(longueurM, echelle) });
 
 /** La Portée chiffrée `range` du Sort `spell` en mètres, multipliée par ce que porte son lanceur ; `undefined` sinon. ADE II 04 l.448 */
 const metresDeLaPortee = (spell: { family?: string }, range: SpellRange | null | undefined, caster: Combatant, cat: Catalogue): number | undefined =>
   range?.kind === 'distance' ? valeurSansTirage(range.value, caster, cat) * (range.unit === 'km' ? 1000 : 1) * facteurDesSorts(caster, spell, 'portee', cat) : undefined;
 
 /** La forme de la ZdE de `spell` lancé par `caster`, après `paliers` pas de Surincantation des axes Zone et Portée, à
- *  l'échelle `metresPerTile` : SEUL lecteur de la géométrie d'une ZdE. L'axe Zone multiplie toujours `meters`, la
+ *  l'échelle `echelle` : SEUL lecteur de la géométrie d'une ZdE. L'axe Zone multiplie toujours `meters`, la
  *  dimension que nomme la Cible (LDB 47 l.15) ; la longueur d'une `ligne-largeur` est la portée effective du sort.
  *  Null si la Cible n'est pas une ZdE chiffrable. */
 export function formeDeLaZdE(
-  spell: { target?: SpellTarget | null; range?: SpellRange | null; family?: string } & AuxValeursInitiales, caster: Combatant, paliers: { zone: number; range: number }, metresPerTile: number,
+  spell: { target?: SpellTarget | null; range?: SpellRange | null; family?: string } & AuxValeursInitiales, caster: Combatant, paliers: { zone: number; range: number }, echelle: Echelle,
   cat: Catalogue = catalogueDuProcessus(),
 ): FormeDeZdE | null {
   const target = spell.target;
@@ -621,12 +622,12 @@ export function formeDeLaZdE(
   );
   switch (target.span) {
     case 'radius':
-    case 'diameter': return { kind: 'disque', rayon: rayonDuDisque(target.span, m, metresPerTile) };
-    case 'ligne-longueur': return formeDeLigne(valeurSansTirage(garanti(target.largeur, target.span, 'largeur de la ligne'), caster, cat), m, metresPerTile);
+    case 'diameter': return { kind: 'disque', rayon: rayonDuDisque(target.span, m, echelle) };
+    case 'ligne-longueur': return formeDeLigne(valeurSansTirage(garanti(target.largeur, target.span, 'largeur de la ligne'), caster, cat), m, echelle);
     case 'ligne-largeur': {
       const baseM = metresDeLaPortee(spell, spell.range, caster, cat);
       if (baseM === undefined) return null;
-      return formeDeLigne(m, effectiveRangeMetres(overcastSourceOf(spell), baseM, paliers.range, cat, metresDeLaPortee(spell, spell.initiales?.range, caster, cat)), metresPerTile);
+      return formeDeLigne(m, effectiveRangeMetres(overcastSourceOf(spell), baseM, paliers.range, cat, metresDeLaPortee(spell, spell.initiales?.range, caster, cat)), echelle);
     }
   }
 }
@@ -635,21 +636,21 @@ export function formeDeLaZdE(
  *  Portée : la longueur d'une ligne, dont la visée ne donne que la direction, Portée « Vous » comprise ; sinon la Portée
  *  effective du sort (`effectiveSpellRangeTiles`). LDB 47 l.15, l.28 ; LRCC 23 l.191, l.381 */
 export function porteeDeLaVisee(
-  forme: FormeDeZdE | null, spell: { range?: SpellRange | null; family?: string } & AuxValeursInitiales, caster: Combatant, pasDePortee: number, metresPerTile: number,
+  forme: FormeDeZdE | null, spell: { range?: SpellRange | null; family?: string } & AuxValeursInitiales, caster: Combatant, pasDePortee: number, echelle: Echelle,
   cat: Catalogue = catalogueDuProcessus(),
 ): number | null {
-  return forme?.kind === 'ligne' ? forme.longueur : effectiveSpellRangeTiles(spell, caster, pasDePortee, metresPerTile, cat);
+  return forme?.kind === 'ligne' ? forme.longueur : effectiveSpellRangeTiles(spell, caster, pasDePortee, echelle, cat);
 }
 
 /**
- * Portée d'un sort en CASES à l'échelle `metresPerTile` depuis la portée STRUCTURÉE : `self` → 0, `touch` → 1,
+ * Portée d'un sort en CASES à l'échelle `echelle` depuis la portée STRUCTURÉE : `self` → 0, `touch` → 1,
  * `distance` → `casesDansLaPortee` (km ×1000). Null = non chiffrable (`special`/absente). Zéro parsing.
  */
-export function spellRangeTiles(spell: { range?: SpellRange | null; family?: string }, caster: Combatant, metresPerTile: number, cat: Catalogue = catalogueDuProcessus()): number | null {
+export function spellRangeTiles(spell: { range?: SpellRange | null; family?: string }, caster: Combatant, echelle: Echelle, cat: Catalogue = catalogueDuProcessus()): number | null {
   if (spell.range?.kind === 'self') return 0;
   if (spell.range?.kind === 'touch') return 1;
   const metres = metresDeLaPortee(spell, spell.range, caster, cat);
-  return metres === undefined ? null : casesDansLaPortee(metres, metresPerTile);
+  return metres === undefined ? null : casesDansLaPortee(metres, echelle);
 }
 
 /** Portée EFFECTIVE en cases après `steps` pas de Surincantation de Portée. Étend une portée chiffrée
@@ -658,12 +659,12 @@ export function spellRangeTiles(spell: { range?: SpellRange | null; family?: str
  *  Miracle, ne s'étendent pas (LDB 47 « Contact ne peut pas être étendu » ; LDB 42 « Vous » non augmentable).
  *  `initiales.range` : la Portée imprimée quand une option la change (`valeurSurincantee`). */
 export function effectiveSpellRangeTiles(
-  spell: { range?: SpellRange | null; family?: string } & AuxValeursInitiales, caster: Combatant, steps: number, metresPerTile: number, cat: Catalogue = catalogueDuProcessus(),
+  spell: { range?: SpellRange | null; family?: string } & AuxValeursInitiales, caster: Combatant, steps: number, echelle: Echelle, cat: Catalogue = catalogueDuProcessus(),
 ): number | null {
   const source = overcastSourceOf(spell);
   const baseM = spell.range?.kind === 'touch' && source === 'blessing' ? 0 : metresDeLaPortee(spell, spell.range, caster, cat);
-  if (steps <= 0 || baseM === undefined) return spellRangeTiles(spell, caster, metresPerTile, cat);
-  return casesDansLaPortee(effectiveRangeMetres(source, baseM, steps, cat, metresDeLaPortee(spell, spell.initiales?.range, caster, cat)), metresPerTile);
+  if (steps <= 0 || baseM === undefined) return spellRangeTiles(spell, caster, echelle, cat);
+  return casesDansLaPortee(effectiveRangeMetres(source, baseM, steps, cat, metresDeLaPortee(spell, spell.initiales?.range, caster, cat)), echelle);
 }
 
 /** Nombre de cibles INITIAL d'un sort (la valeur « Cible » résolue), 1 par défaut. Base de la capacité

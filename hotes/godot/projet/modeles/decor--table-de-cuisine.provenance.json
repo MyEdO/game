@@ -1,0 +1,13 @@
+{
+  "model": "decor--table-de-cuisine.glb",
+  "model_sha256": "20ae99e15ed40a7fe5da33ec8ac62978906236ca78f2eb91f567812ae25f5910",
+  "importe_le": "2026-12-23",
+  "licences": {},
+  "licences_de_pack": [
+    {
+      "fichier": "LICENSE-CC0-1.0-f6089cba01cb570a.txt",
+      "licence": "Creative Commons CC0 1.0 Universal"
+    }
+  ],
+  "packs_sources": []
+}

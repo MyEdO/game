@@ -110,7 +110,7 @@ describe('l’Ascension vers le pouvoir (MSRC 17 l.303)', () => {
   it('la création au niveau 2 d’une carrière d’ascension en est dispensée', () => {
     const banc = bancDu([]);
     const brouillon = brouillonAuxJets(withCareer(withSpecies(newDraft(1, CATALOGUE), HUMAIN), ELU), 'presentation', CATALOGUE);
-    banc.getState().recruterLeHeros({ brouillon, id: 'ne', niveau: 2 });
+    banc.getState().recruterLeHeros({ brouillon: { ...brouillon, facesDeLaBourse: Array.from({ length: 10 }, () => 5) }, id: 'ne', niveau: 2 });
     expect(membre(banc, 'ne')?.careerLevel, JSON.stringify(refusPose(banc))).toBe(2);
   });
 });

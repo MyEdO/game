@@ -1,7 +1,7 @@
 /** Le rédacteur des refus (`RaisonDuRefus`) : le texte d'un refus est celui de la clé `refus.<motif>`, qu'une valeur du
  *  motif précise au besoin (`cleDuRefus`), ses trous remplis par les champs du motif (`trousDuRefus`). #6853 */
 import type { FermetureDuJet, QuoiRefuse, RaisonDuRefus } from '../../engine/journal';
-import { formatImperial } from '../../engine/clock';
+import { formatImperial, formatJourImperial, MINUTES_PER_DAY } from '../../engine/clock';
 import { estActeDuCorps } from '../../engine/healing';
 import { focusWindLabel } from '../../engine/magic';
 import { uniteDElan } from '../../engine/elan';
@@ -16,7 +16,12 @@ import { libelleDeValeur } from '../../data/schemas/grammaire/meta';
 import { acteDeDeverrouillageSchema, availabilitySchema } from '../../data/schemas/grammaire/valeurs';
 import { deElide, pluriel, t, type MsgKey, type Trous } from '../../i18n';
 import type { NomDeDonnee, PlayerText } from '../../i18n/playerText';
-import { humanizeCondition, humanizeSansObjet, libelleDeLEvenement } from './humanize';
+import {
+  distanceEnMots,
+  humanizeSansObjet,
+  libelleDeLEvenement,
+  humanizeCondition,
+} from './humanize';
 
 /** Le refus de chaque motif. */
 type RefusParMotif = { [R in RaisonDuRefus as R['motif']]: R };
@@ -152,7 +157,7 @@ function trousDuRefus(r: RaisonDuRefus, cat: Catalogue): Parameters<typeof t>[1]
     case 'noFocusSkill': return { qui: r.qui, vent: ventRefuse(r, cat) ?? '' };
     case 'offreAbsente': return r.action === null ? {} : { action: typeof r.action === 'string' ? r.action : refLabel('actions', r.action, undefined, cat) };
     case 'piedATerreRequis': return { action: refLabel('actions', r.action, undefined, cat) };
-    case 'mouvementInsuffisant': return { qui: r.qui, cout: r.cout };
+    case 'mouvementInsuffisant': return { qui: r.qui, cout: distanceEnMots(r.cout, r.echelle) };
     case 'testSansAction': return { qui: r.qui };
     case 'aucunChemin': return { x: r.x, y: r.y, ...(r.etage !== null && { etage: r.etage }) };
     case 'propInerte': return { objet: r.objet ?? t('store.propInerteFallback') };
@@ -170,7 +175,7 @@ function trousDuRefus(r: RaisonDuRefus, cat: Catalogue): Parameters<typeof t>[1]
     case 'quota': return { sort: refLabel('spells', r.sort, undefined, cat), liste: r.liste, n: r.n };
     case 'sortDejaConnu': case 'sortInapprenable': case 'grimoireRefuse': case 'grimoireMainsPrises': case 'supportSansCeSort': case 'spellUnknown': case 'rituelAlreadyStarted':
       return { qui: r.qui, sort: refLabel('spells', r.sort, undefined, cat) };
-    case 'sortHorsDePortee': case 'zoneHorsDePortee': return { sort: refLabel('spells', r.sort, undefined, cat), portee: r.portee };
+    case 'sortHorsDePortee': case 'zoneHorsDePortee': return { sort: refLabel('spells', r.sort, undefined, cat), portee: distanceEnMots(r.portee, r.echelle) };
     case 'enCombat': return { effet: libelleEffet(r.effet) };
     case 'regleEteinte': return { regle: refLabel('reglesOptionnelles', r.regle, undefined, cat) };
     case 'leveeAuPlafond':
@@ -190,7 +195,9 @@ function trousDuRefus(r: RaisonDuRefus, cat: Catalogue): Parameters<typeof t>[1]
     case 'determinationSansFenetre':
       return { etat: refLabel('etats', r.etat, undefined, cat), source: refLabel(r.source.category, { id: r.source.id }, undefined, cat) };
     case 'bourseSousPlancher': return { plancher: formatMoney(r.plancher) };
-    case 'bradageRefuse': case 'dumpRefused': return { cargaison: refLabel('cargoes', r.cargaison, undefined, cat) };
+    case 'venteAuLieuDAchat': case 'venteSansAcheteur':
+      return { cargaison: refLabel('cargoes', r.cargaison, undefined, cat), jour: formatJourImperial(r.jour * MINUTES_PER_DAY, cat) };
+    case 'bradageRefuse': case 'dumpRefused': case 'cargaisonIllicite': return { cargaison: refLabel('cargoes', r.cargaison, undefined, cat) };
     case 'vivreHorsVente': return { vivre: refLabel('trappings', r.vivre, undefined, cat) };
     case 'upgradeIsTrait': case 'upgradeNoPrice': case 'upgradeEmbedded': case 'upgradeNeedsShipyard':
       return { amelioration: refLabel('navalTraits', r.amelioration, undefined, cat) };

@@ -20,11 +20,12 @@ export interface Mandat {
 }
 
 /** Ce que la justice retient d'un héros. `gravite` : le délit dont il répond, absent s'il ne répond de rien ; `flagrant` :
- *  commis au grand jour ; `condamnations` : leur nombre ; `horsLaLoi` : les lieux qui l'ont mis hors la loi ; `mandats` : ceux
+ *  commis au grand jour ; `contrebande` : il ne répond que de contrebande ; `condamnations` : leur nombre ; `horsLaLoi` : les lieux qui l'ont mis hors la loi ; `mandats` : ceux
  *  qui courent contre lui, un par lieu. */
 export interface Casier {
   gravite?: Gravite;
   flagrant?: true;
+  contrebande?: true;
   condamnations?: number;
   horsLaLoi?: readonly IdDeLieu[];
   mandats?: readonly Mandat[];
@@ -33,16 +34,21 @@ export interface Casier {
 /** Le rang de la gravité `g`, 1 pour la moindre. */
 export const rangDeGravite = (g: Gravite): number => graviteSchema.options.indexOf(g) + 1;
 
-/** Le casier `c` chargé du délit `gravite` : le pire des deux gardé, au grand jour si l'un l'a été. DSLF 084 l.37-41 */
-export const avecLeDelit = (c: Casier | undefined, gravite: Gravite, flagrant?: true): Casier => ({
-  ...c, gravite: c?.gravite && rangDeGravite(c.gravite) > rangDeGravite(gravite) ? c.gravite : gravite, ...(flagrant ? { flagrant } : {}),
-});
+/** Le casier `c` chargé du délit `delit` : le pire des deux gardé, au grand jour si l'un l'a été, de contrebande si tout ce
+ *  dont il répond l'est. DSLF 084 l.37-41 ; MyEdO/game#7473 */
+export function avecLeDelit(c: Casier | undefined, { gravite, flagrant, contrebande }: { gravite: Gravite; flagrant?: true; contrebande?: true }): Casier {
+  const { contrebande: deja, ...reste } = c ?? {};
+  return {
+    ...reste, gravite: reste.gravite && rangDeGravite(reste.gravite) > rangDeGravite(gravite) ? reste.gravite : gravite, ...(flagrant ? { flagrant } : {}),
+    ...(contrebande && (reste.gravite === undefined || deja) ? { contrebande } : {}),
+  };
+}
 
 /** Le casier `c` dont le délit est soldé à l'issue `issue` : coupable, il compte une condamnation de plus ; acquitté, nul lieu
  *  ne le tient plus hors la loi ; jugé, coupable ou non, aucun mandat du tribunal ne court plus contre lui. DSLF 085 l.11 ;
  *  DSLF 088 l.19 ; DSLF 097 l.9 */
 export function sansLeDelit(c: Casier | undefined, issue: IssueDuDelit): Casier {
-  const { gravite: _gravite, flagrant: _flagrant, horsLaLoi, ...reste } = (issue === 'ignore' ? c : c && sansMandatDuTribunal(c)) ?? {};
+  const { gravite: _gravite, flagrant: _flagrant, contrebande: _contrebande, horsLaLoi, ...reste } = (issue === 'ignore' ? c : c && sansMandatDuTribunal(c)) ?? {};
   return {
     ...reste, ...(horsLaLoi && issue !== 'acquitte' ? { horsLaLoi } : {}),
     ...(issue === 'coupable' ? { condamnations: (reste.condamnations ?? 0) + 1 } : {}),
@@ -72,8 +78,8 @@ export function sansMandatDuTribunal(c: Casier): Casier {
   return { ...reste, ...(courent?.length ? { mandats: courent } : {}) };
 }
 
-/** Le casier `c` porte-t-il tout ce que nomme `lu` : un délit au moins de cette gravité, commis au grand jour, une
- *  condamnation. */
-export const casierPorte = (c: Casier | undefined, lu: { gravite?: Gravite; flagrant?: true; condamne?: true }): boolean =>
+/** Le casier `c` porte-t-il tout ce que nomme `lu` : un délit au moins de cette gravité, commis au grand jour, la seule
+ *  contrebande, une condamnation. */
+export const casierPorte = (c: Casier | undefined, lu: { gravite?: Gravite; flagrant?: true; contrebande?: true; condamne?: true }): boolean =>
   (lu.gravite === undefined || (c?.gravite !== undefined && rangDeGravite(c.gravite) >= rangDeGravite(lu.gravite)))
-  && (!lu.flagrant || c?.flagrant === true) && (!lu.condamne || (c?.condamnations ?? 0) > 0);
+  && (!lu.flagrant || c?.flagrant === true) && (!lu.contrebande || c?.contrebande === true) && (!lu.condamne || (c?.condamnations ?? 0) > 0);

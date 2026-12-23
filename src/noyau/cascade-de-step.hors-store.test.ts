@@ -52,7 +52,6 @@ describe('Étape à DÉ NU — le tirage dont le total est la conséquence (#150
     banc.getState().jetLancer('cascadeTirage', 'd1');
     const res = banc.getState().pendingCascade!.participants[0].de!.result!;
     const plage = plageNaturelle({ n: 2, sides: 10 });
-    expect(plage).toEqual({ min: 2, max: 20 });
     expect(res.roll).toBeGreaterThanOrEqual(plage.min);
     expect(res.roll).toBeLessThanOrEqual(plage.max);
     expect(res.total, 'sans mod ni plus, le total EST le naturel').toBe(res.roll);

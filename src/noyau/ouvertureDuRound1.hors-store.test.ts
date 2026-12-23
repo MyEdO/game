@@ -9,7 +9,7 @@ import { heroDuDuel } from './combatDeTest.testkit';
 import { draineCascade } from './cascade.testkit';
 import { deDeCombat } from './ouvertureDuTour.testkit';
 import { seedBattleRng } from './battleRng';
-import { attachMutation } from '../engine/corruption';
+import { attacherLaMutation } from '../engine/items';
 import { mutationById } from '../data/mutations';
 import { makeRNG } from '../engine/dice';
 import { setCadence } from '../engine/cadence';
@@ -71,7 +71,7 @@ describe('Round 1 : la Surprise se joue avant la pause (embuscade, héros manuel
     setCadence('manuel');
     seedBattleRng(3);
     const { scene, party } = scenario.construire(idsDeTest, CAT);
-    attachMutation(party[0], mutationById('cretin')!, makeRNG(1));
+    attacherLaMutation(party[0], mutationById('cretin')!, makeRNG(1), []);
     banc.setState({ screen: 'campaign', party: [party[0]] });
     g().lancerLaScene(scene);
     deDeCombat(100);

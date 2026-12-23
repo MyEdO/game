@@ -72,6 +72,7 @@ import {
   overcastStepCost,
   type OvercastAxis,
 } from '../engine/overcast';
+import { echelleDe, estContinue } from '../geometry/grid';
 import { t } from '../i18n';
 import type { EntreeDuCoup, RaisonDuRefus } from '../engine/journal';
 import { coupDuProjectile } from '../engine/combat';
@@ -357,7 +358,7 @@ export function fenetreDIncantation(s: EtatDIncantation): FenetreDIncantation | 
     intitule: t(priere ? 'incantation.titrePriere' : 'incantation.titre'),
     ni: castInfo(sort).requireNI ? ni : null,
     surSoi: lanceur.id === cible.id,
-    zone: forme ? { forme: forme.kind === 'disque' ? { kind: 'disque', cote: forme.rayon * 2 + 1 } : forme, aPoser: zoneAPoser } : null,
+    zone: forme ? { forme: forme.kind === 'disque' ? { kind: 'disque', cote: forme.rayon * 2 + (estContinue(echelleDe(s.scene)) ? 0 : 1) } : forme, aPoser: zoneAPoser } : null,
     jete: !!res,
     ligne: apercu && {
       label: libelleDuLancement(sort, ni),
