@@ -8450,12 +8450,20 @@
     ],
     "stakeForm": "descripteur",
     "when": {
-      "kind": "presenceDuGuet"
+      "kind": "any",
+      "of": [
+        {
+          "kind": "agglomeration"
+        },
+        {
+          "kind": "presenceDuGuet"
+        }
+      ]
     },
     "refus": {
-      "texte": "Aucun Guet ne veille en ce lieu : personne n’y est à voler."
+      "texte": "Personne n’habite ce lieu : il n’y a rien à y voler."
     },
-    "maison": "Le livre classe le délit et sa gravité sans en faire une Activité : le Test, le butin et le coût d’une Activité sont des valeurs maison, le butin celui d’une semaine de larcins. Manqué, le délit se commet au grand jour ; le Guet se cherche ensuite à sa table (DSLF 084 l.9-33). Chaque larcin, d’une pistole au plus, est Mineur (DSLF 085 l.7)."
+    "maison": "Le livre classe le délit et sa gravité sans en faire une Activité : le Test, le butin et le coût d’une Activité sont des valeurs maison, le butin celui d’une semaine de larcins. Manqué, le délit se commet au grand jour ; le Guet se cherche ensuite à sa table (DSLF 084 l.9-33), où un lieu sans Guet vaut la rangée la plus basse. Chaque larcin, d’une pistole au plus, est Mineur (DSLF 085 l.7)."
   },
   {
     "id": "extorsion",
@@ -8659,12 +8667,20 @@
     ],
     "stakeForm": "descripteur",
     "when": {
-      "kind": "presenceDuGuet"
+      "kind": "any",
+      "of": [
+        {
+          "kind": "agglomeration"
+        },
+        {
+          "kind": "presenceDuGuet"
+        }
+      ]
     },
     "refus": {
-      "texte": "Aucun Guet ne veille en ce lieu : personne n’y est à voler."
+      "texte": "Personne n’habite ce lieu : il n’y a rien à y voler."
     },
-    "maison": "Le livre classe le délit et sa gravité sans en faire une Activité : le Test, le butin et le coût d’une Activité sont des valeurs maison, le butin celui des délits d’un gang au tour de campagne. Manqué, le délit se commet au grand jour ; le Guet se cherche ensuite à sa table (DSLF 084 l.9-33). L’extorsion, absente de la liste, vaut les délits Modérés du racketteur ; le sergent n’y reconnaît un crime qu’à son Savoir (Loi), 40. Des Gros bras facilitent le Test d’un cran au service Correct, de deux au-delà (DSLF 046 l.19-25)."
+    "maison": "Le livre classe le délit et sa gravité sans en faire une Activité : le Test, le butin et le coût d’une Activité sont des valeurs maison, le butin celui des délits d’un gang au tour de campagne. Manqué, le délit se commet au grand jour ; le Guet se cherche ensuite à sa table (DSLF 084 l.9-33), où un lieu sans Guet vaut la rangée la plus basse. L’extorsion, absente de la liste, vaut les délits Modérés du racketteur ; le sergent n’y reconnaît un crime qu’à son Savoir (Loi), 40. Des Gros bras facilitent le Test d’un cran au service Correct, de deux au-delà (DSLF 046 l.19-25)."
   },
   {
     "id": "cambriolage",
@@ -8816,12 +8832,20 @@
     ],
     "stakeForm": "descripteur",
     "when": {
-      "kind": "presenceDuGuet"
+      "kind": "any",
+      "of": [
+        {
+          "kind": "agglomeration"
+        },
+        {
+          "kind": "presenceDuGuet"
+        }
+      ]
     },
     "refus": {
-      "texte": "Aucun Guet ne veille en ce lieu : personne n’y est à voler."
+      "texte": "Personne n’habite ce lieu : il n’y a rien à y voler."
     },
-    "maison": "Le livre classe le délit et sa gravité sans en faire une Activité : le Test, le butin et le coût d’une Activité sont des valeurs maison, le butin celui des délits d’un gang au tour de campagne. Manqué, le délit se commet au grand jour ; le Guet se cherche ensuite à sa table (DSLF 084 l.9-33)."
+    "maison": "Le livre classe le délit et sa gravité sans en faire une Activité : le Test, le butin et le coût d’une Activité sont des valeurs maison, le butin celui des délits d’un gang au tour de campagne. Manqué, le délit se commet au grand jour ; le Guet se cherche ensuite à sa table (DSLF 084 l.9-33), où un lieu sans Guet vaut la rangée la plus basse."
   },
   {
     "id": "grand-larcin",
@@ -8973,12 +8997,20 @@
     ],
     "stakeForm": "descripteur",
     "when": {
-      "kind": "presenceDuGuet"
+      "kind": "any",
+      "of": [
+        {
+          "kind": "agglomeration"
+        },
+        {
+          "kind": "presenceDuGuet"
+        }
+      ]
     },
     "refus": {
-      "texte": "Aucun Guet ne veille en ce lieu : personne n’y est à voler."
+      "texte": "Personne n’habite ce lieu : il n’y a rien à y voler."
     },
-    "maison": "Le livre classe le délit et sa gravité sans en faire une Activité : le Test, le butin et le coût d’une Activité sont des valeurs maison, le butin celui des délits d’un gang au tour de campagne. Manqué, le délit se commet au grand jour ; le Guet se cherche ensuite à sa table (DSLF 084 l.9-33)."
+    "maison": "Le livre classe le délit et sa gravité sans en faire une Activité : le Test, le butin et le coût d’une Activité sont des valeurs maison, le butin celui des délits d’un gang au tour de campagne. Manqué, le délit se commet au grand jour ; le Guet se cherche ensuite à sa table (DSLF 084 l.9-33), où un lieu sans Guet vaut la rangée la plus basse."
   },
   {
     "id": "payer-l-amende",

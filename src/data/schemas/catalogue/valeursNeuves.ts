@@ -146,6 +146,7 @@ export function recastSousCatalogue(cond: Condition, kind: Condition['kind'], ca
     case 'blocus': return cond.kind === kind ? cond : { kind };
     case 'jungle': return cond.kind === kind ? cond : { kind };
     case 'presenceDuGuet': return cond.kind === kind ? cond : { kind };
+    case 'agglomeration': return cond.kind === kind ? cond : { kind };
     case 'grief': {
       if (cond.kind === kind) return cond;
       const id = factionSemee(cat);
