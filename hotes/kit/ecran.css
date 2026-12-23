@@ -7,7 +7,7 @@
 .ecran-plein.lieu { background: none; pointer-events: none; }
 /* le dialogue posé sur le jeu, qu'il voile : flouté, assombri, plus sombre à gauche sous la colonne des entrées */
 .ecran-plein.sur-le-jeu { background: radial-gradient(74% 74% at 50% 44%, transparent 50%, rgba(0,0,0,.28) 82%, rgba(0,0,0,.56)), linear-gradient(90deg, rgba(4,3,10,.94), rgba(4,3,10,.78) 30%, rgba(4,3,10,.3) 62%, rgba(4,3,10,.12)); -webkit-backdrop-filter: blur(2.5px) brightness(.58) saturate(.75); backdrop-filter: blur(2.5px) brightness(.58) saturate(.75); }
-.ecran-plein.lieu :is([data-rect], [data-mobile]:is([data-jeu], [data-bulle], [data-apercu]), .scene-fixe > .croix) { pointer-events: auto; }
+.ecran-plein.lieu :is([data-rect], [data-mobile]:is([data-jeu], [data-bulle], [data-apercu]), .scene-fixe > :is(.croix, .coins-de-l-ecran)) { pointer-events: auto; }
 .ecran-a-surface { position: fixed; inset: 0; overflow: hidden; background: var(--chene-nuit); }
 .surface-de-l-ecran { position: absolute; inset: 0; touch-action: none; outline: none; user-select: none; -webkit-user-select: none; }
 .ecran-a-surface .ecran-plein { position: absolute; }

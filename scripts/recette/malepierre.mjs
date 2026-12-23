@@ -63,7 +63,7 @@ async function largeurDeLaVue(page, commande) {
 }
 
 async function fondation(page, clic) {
-  const membres = '.vue [data-entite][data-id^="heros/"]'
+  const membres = '.vue [data-element="entite"][data-id^="heros/"]'
   await largeurDeLaVue(page, '[data-geste="bataille"]')
   await largeurDeLaVue(page, '.affiche-de-campagne [data-geste="composer"]')
   await clic('[data-geste="composer"]')

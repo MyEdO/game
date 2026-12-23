@@ -20,8 +20,7 @@
 #scene-du-commerce .hote>.fond{padding:10px 14px 12px 12px}
 #scene-du-commerce .hote:is(.enseigne,.charge)>.fond{padding:8px 14px 9px 10px}
 #scene-du-commerce .hote.enseigne>.fond{padding-bottom:1px}
-#scene-du-commerce .nom-propre:has(>.etiquette){display:flex;flex-wrap:wrap;align-items:center;column-gap:9px;white-space:normal}
-#scene-du-commerce .nom-propre>.etiquette{margin-left:0}
+#scene-du-commerce .nom-propre:has(>.etiquette){white-space:normal}
 #scene-du-commerce .hote.choisie{box-shadow:0 14px 34px rgba(0,0,0,.6),0 0 0 1px #0c0705,0 0 0 2px rgba(226,192,106,.75),0 0 22px rgba(255,214,140,.38)}
 #scene-du-commerce [role=button]{cursor:pointer}
 #scene-du-commerce .enseigne[role=button]:is(:hover,:focus-visible){box-shadow:0 0 0 1px #0c0705,0 0 0 2px rgba(226,192,106,.75)}
@@ -43,8 +42,8 @@
 .commerce #page .tete .sous-titre{white-space:nowrap}
 .commerce #page .r{font-family:"Fell SC";font-size:12.5px;letter-spacing:1.1px;color:var(--cire-encre)}
 .commerce #page .note{text-align:center}
-.commerce #page .note.refus{display:flex;align-items:center;gap:8px;margin-top:-4px}
-.commerce #page .note.refus .glose{flex:0 1 auto;line-height:15px;text-wrap:balance}
+.commerce #page .note.refus{display:flex;align-items:center;gap:8px}
+.commerce #page .note.refus .glose{flex:0 1 auto;margin-block:-4px;line-height:18px;text-wrap:balance}
 .commerce #page .deux{display:flex;gap:8px}
 .commerce #page .deux .plaque{flex:1}
 .commerce .porteurs{display:flex;gap:8px}

@@ -57,7 +57,7 @@ try {
       const gestes = p.locator('.vue :is([data-zone="fenetre.gestes"] [data-jeu],[data-zone="groupe.heros"] [data-jeu],#evenement [data-jeu]:not(.carte),[data-id^="fenetreValider@"],[data-piece="retour"]):visible:enabled:not([data-id^="fiche/"])');
       const arme = gestes.and(p.locator('.armee'));
       // En Déforestation, répondre au double quart et à la conduite des bûcherons avant de lancer les dés.
-      const options = p.locator('.vue :is([data-zone="fenetre.reglages"],#evenement .choix,[data-place^="fenetre/carte"]) [data-jeu]:visible:enabled:not([aria-pressed=true])');
+      const options = p.locator('.vue :is([data-zone="fenetre.reglages"],#evenement .choix,[data-place^="fenetre/carte"],#jet .cartes) [data-jeu]:visible:enabled:not([aria-pressed=true])');
       const suivant = await arme.count() ? arme : await gestes.count() ? gestes : options;
       if (!await suivant.count()) assert.fail((await vue()).slice(0, 380));
       await suivant.first().click();
