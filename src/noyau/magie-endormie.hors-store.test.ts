@@ -11,7 +11,7 @@ import { compareEquip } from '../engine/equipCompare';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { itemFromTrappingById, recomputeLoadout, weaponWithAmmo } from '../engine/items';
 import { incomingDamageNullified, skillDRBonus } from '../engine/ops';
-import { isMagicWeapon, qualiteSuperflue } from '../engine/qualities/dispatch';
+import { estMagique, qualiteSuperflue } from '../engine/qualities/dispatch';
 import { effectiveTalents } from '../engine/talentEffects';
 import type { Combatant, ItemInstance, QualityInstance } from '../engine/types';
 import { ditParLeGeste, ouvrirLeBanc, SANS_DEROUTE, type Banc } from './banc.testkit';
@@ -57,7 +57,7 @@ const cat = catalogueAvec({
     qualite('devote', { polarite: 'defaut', subType: 'particularite', specsSource: 'cultBlessings', magieSi: { kind: 'respectDesExigences', dieu: { id: '$arg' }, jours: 32 } } as never),
     qualite('ephemere', { polarite: 'defaut', subType: 'particularite' }),
     qualite('vorace', { polarite: 'defaut', subType: 'particularite', entretien: { blessures: 1, reprise: 3 } }),
-    qualite('pesante', { polarite: 'defaut', subType: 'particularite', agit: 'porteur', effects: A_L_AUBE, passive: [{ op: 'charMod', characteristic: 'sociabilite', mod: -10 }] } as never),
+    qualite('pesante', { polarite: 'defaut', subType: 'particularite', agit: 'sac', effects: A_L_AUBE, passive: [{ op: 'charMod', characteristic: 'sociabilite', mod: -10 }] } as never),
     qualite('discrete', { polarite: 'defaut', subType: 'particularite', effects: A_L_AUBE, passive: [{ op: 'charMod', characteristic: 'sociabilite', mod: -10 }] } as never),
   ],
   'trappings.json': [
@@ -106,7 +106,7 @@ describe('ce qui dort n’agit plus, le reste agit', () => {
   it('arme : ses Dégâts et ce qu’elle blesse par sa seule magie', () => {
     const b = partie(heros([mordu('lame')]));
     const spectre = combattantDeTest({ id: 's', kind: 'ennemi', traits: [{ id: 'spectral' }] });
-    const lu = () => { const c = porteur(b); return { bf: bonusDeForce(c, cat), agilite: effectiveChar(c, 'agilite', cat), magique: isMagicWeapon(c.weapons[0], cat), sansEffet: incomingDamageNullified(spectre, c, isMagicWeapon(c.weapons[0], cat), cat) }; };
+    const lu = () => { const c = porteur(b); return { bf: bonusDeForce(c, cat), agilite: effectiveChar(c, 'agilite', cat), magique: estMagique(c.weapons[0], cat), sansEffet: incomingDamageNullified(spectre, c, estMagique(c.weapons[0], cat), cat) }; };
     const jour = lu();
     b.setState({ gameTime: MINUIT });
     const nuit = lu();
@@ -143,7 +143,7 @@ describe('ce qui dort n’agit plus, le reste agit', () => {
     const tir = (arc: string, fleche: string) => {
       const b = partie(heros([instance('arc-du-banc', 'o', [{ id: 'doree' }, { id: arc }], { equipped: true }), instance('fleche-du-banc', 'f', [{ id: 'doree' }, { id: fleche }])]));
       const c = porteur(b);
-      return [isMagicWeapon(c.weapons[0], cat), isMagicWeapon(weaponWithAmmo(c.weapons[0], porte(b, 'f'), cat), cat), dort(b), dort(b, 'f')];
+      return [estMagique(c.weapons[0], cat), estMagique(weaponWithAmmo(c.weapons[0], porte(b, 'f'), cat), cat), dort(b), dort(b, 'f')];
     };
     expect(tir('lunaire', 'solaire')).toEqual([false, true, 'lunaire', undefined]);
     expect(tir('solaire', 'lunaire')).toEqual([true, true, undefined, 'lunaire']);
@@ -246,7 +246,7 @@ describe('une Qualité posée pour un temps', () => {
     applyEffects(b.getState, b.setState, [{ type: 'ops', on: 'heros', heroId: 'h', pendantJours: { dice: { n: 1, sides: 100 } }, ops: [{ op: 'rollTable', table: { id: 'atouts-du-banc' }, diviseur: 2 }] }] as never, undefined, 'Flamme', { heroId: 'h', objet: { uid: 'o' } });
     draineCascade(b.getState);
     expect(porte(b).qualities).toEqual([{ id: 'ardente', jusquA: MIDI + 12 * JOUR }]);
-    expect(isMagicWeapon(porteur(b).weapons[0], cat)).toBe(true);
+    expect(estMagique(porteur(b).weapons[0], cat)).toBe(true);
     b.setState({ gameTime: MIDI + 12 * JOUR });
     expect(porte(b).qualities).toEqual([]);
   });
@@ -314,7 +314,7 @@ describe('un objet à nourrir chaque matin', () => {
   });
 });
 
-it('`agit: porteur` agit au sac, son absence attend que l’objet soit porté', () => {
+it('`agit: sac` agit au sac, son absence attend que l’objet soit porté', () => {
   const soc = (id: string, equipped: boolean) => effectiveChar(porteur(partie(heros([instance('anneau-du-banc', 'o', [{ id }], { equipped })]))), 'sociabilite', cat);
   const nu = soc('doree', true);
   expect([soc('pesante', false) - nu, soc('pesante', true) - nu, soc('discrete', false) - nu, soc('discrete', true) - nu]).toEqual([-10, -10, 0, -10]);

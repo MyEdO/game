@@ -10,11 +10,50 @@
  */
 import type { FateSaveOption } from '../engine/fortune';
 import type {
-  IdDActivite, IdDActiviteEnMer, IdDAleaDeBataille, IdDArticle, IdDArticleAAcheter,
-  IdDeChoixDePaie, IdDeCombattantPromouvable, IdDeCreatureADepecer, IdDeHeros, IdDeMembre, IdDePatient, IdDeLigneDeButin, IdDeRangee, IdDeLigneDeRepartition, IdDePlaieDeLOperation,
-  IdDeQualiteDArtisanat, IdDeReponseDeDialogue, IdDEntrainement, IdDeSort, IdDeTalent, IdDeTireurRapide, IdDeTraitPsyPorte, IdDObjet, IdDObjetDuCatalogue, IdDeSorteDEtablissement, IdDeDieu, IdDeVehicule, IdDeCreancier, IdDeSourceDeRevenu, IdDuCoupleMonte,
-  IdDePosteDeBataille, IdDeSceneDeBataille, IdDeGesteDeCreation,
-  CleDEtablissement, IdDOffreDeCargaison, IdDePorteurDeCargaison, IdDeCargaison, IdDePointDInteret, IdDeCouchage, IdDePossession, IdDeDisciplineDeDressage, IdDeCompagnie,
+  IdDActivite,
+  IdDActiviteEnMer,
+  IdDAleaDeBataille,
+  IdDArticle,
+  IdDArticleAAcheter,
+  IdDeChoixDePaie,
+  IdDeCombattantPromouvable,
+  IdDeCreatureADepecer,
+  IdDeHeros,
+  IdDeMembre,
+  IdDePatient,
+  IdDeLigneDeButin,
+  IdDeRangee,
+  IdDeLigneDeRepartition,
+  IdDePlaieDeLOperation,
+  IdDeQualiteDArtisanat,
+  IdDeReponseDeDialogue,
+  IdDEntrainement,
+  IdDeSort,
+  IdDeTalent,
+  IdDeTireurRapide,
+  IdDeTraitPsyPorte,
+  IdDObjet,
+  IdDObjetDuCatalogue,
+  IdDeSorteDEtablissement,
+  IdDeDieu,
+  IdDeGroupe,
+  IdDeVehicule,
+  IdDeCreancier,
+  IdDeSourceDeRevenu,
+  IdDuCoupleMonte,
+  IdDePosteDeBataille,
+  IdDeSceneDeBataille,
+  IdDeGesteDeCreation,
+  CleDEtablissement,
+  IdDOffreDeCargaison,
+  IdDePorteurDeCargaison,
+  IdDeCargaison,
+  IdDePointDInteret,
+  IdDeCouchage,
+  IdDePossession,
+  IdDeDisciplineDeDressage,
+  IdDeCompagnie,
+  IdDeCompetenceDAtelier,
 } from './designations';
 import type { RefusDeLaDette } from './entreprises';
 import type { RestFood } from './restFlow';
@@ -156,6 +195,8 @@ export interface ChoixDesFenetres {
     objet: IdDObjet;
     /** Le sort à mémoriser. */
     sort: IdDeSort;
+    /** ADE II 04 l.468 : le Groupe que vise l'artefact à créer. */
+    groupe: IdDeGroupe;
     /** Le Trait psychologique à éliminer. */
     traitPsychologique: IdDeTraitPsyPorte;
     /** LDB 23 l.130 ; CRB 048 l.49 */
@@ -176,10 +217,14 @@ export interface ChoixDesFenetres {
     montant: number;
     /** ADE3 06 l.22, l.24 : l'associé dont la composition règle l'apport. */
     associe: IdDeHeros;
+    /** ADE II 04 l.98 ; ZI 13 : la pièce de créature versée à la séance de l'artefact (`null` : aucune). */
+    ingredient: IdDObjet | null;
     /** ADE3 06 l.24 ; ADE3 08 l.7 : l'apport de l'associé, en sous de cuivre. */
     apport: number;
     /** ADE3 06 l.24 ; ADE3 07 l.7 : le créancier qui prête le reste du coût. */
     creancier: IdDeCreancier;
+    /** ADE3 11 l.19 : la Compétence que sert l'atelier de l'Entreprise fondée. */
+    competence: IdDeCompetenceDAtelier;
     /** ADE3 07 l.23, l.29 : les investisseurs de l'Entreprise paient l'intérêt à la clôture (`aucun`), le refusent
      *  (`interet`) ou renient la dette (`dette`). */
     refus: RefusDeLaDette | 'aucun';
@@ -319,8 +364,8 @@ export const CHOIX_DES_FENETRES = {
   // Chaque héros compose son Activité et la pratique, à son siège.
   interlude: {
     activite: duHeros, talent: duHeros, entrainement: duHeros, ouvrage: duHeros, ajouterLaQualite: duHeros, retirerLaQualite: duHeros,
-    objet: duHeros, sort: duHeros, traitPsychologique: duHeros, animal: duHeros, discipline: duHeros, batiment: duHeros, dieu: duHeros, benediction: duHeros, etablissement: duHeros, vehicule: duHeros, montant: duHeros,
-    associe: duHeros, apport: duHeros, creancier: duHeros, refus: duHeros, source: duHeros, pratiquer: figeDuHeros,
+    objet: duHeros, sort: duHeros, groupe: duHeros, traitPsychologique: duHeros, animal: duHeros, discipline: duHeros, batiment: duHeros, dieu: duHeros, benediction: duHeros, etablissement: duHeros, vehicule: duHeros, montant: duHeros,
+    associe: duHeros, ingredient: duHeros, apport: duHeros, creancier: duHeros, competence: duHeros, refus: duHeros, source: duHeros, pratiquer: figeDuHeros,
   },
   batailleDeMasse: { scene: figeParLeMonde, engager: figeParLeMonde, rallier: figeParLeMonde, ajouterAuPoste: duHerosParLeMonde, retirerDuPoste: duHerosParLeMonde, alea: figeParLeMonde },
   // La bourse, la cale et les porteurs du groupe sont au siège du monde.

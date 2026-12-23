@@ -11,7 +11,7 @@ import type { Jeu } from './etat';
 import type { GesteDuNoyau, GesteFermable } from './actionsDuNoyau';
 import { AVAILABILITIES } from '../engine/types';
 import type { Money } from '../engine/money';
-import { isShieldTrapping } from '../engine/items';
+import { isShieldTrapping, itemLabel } from '../engine/items';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { memoParIdentite } from '../lib/memoParIdentite';
@@ -136,7 +136,7 @@ export function marchandEnVue(s: Jeu, cat: Catalogue = catalogueDuProcessus()): 
       heros: effectifDeLaCompagnie(s, m.compagnie).map((h) => ({
         id: h.id, nom: nomDuMembre(s, h),
         possessions: (h.items ?? []).map((it) => ({
-          uid: it.uid, objet: it.trappingId ?? null, nom: it.label, gain: sellGain(it, m, resolveTrapping, s, cat), refus: sellRefusal(it, resolveTrapping, { s, m }, cat), auLot: auLot.has(it.uid),
+          uid: it.uid, objet: it.trappingId ?? null, nom: itemLabel(it, cat), gain: sellGain(it, m, resolveTrapping, s, cat), refus: sellRefusal(it, resolveTrapping, { s, m }, cat), auLot: auLot.has(it.uid),
           basculer: choix(auLot.has(it.uid) ? 'retirerDeLaVente' : 'ajouterALaVente', it.uid),
         })),
       })),

@@ -27,29 +27,32 @@ import { auteurDeLEffet, type OpsCtx } from '../engine/ops';
 import { nomDeSource } from '../engine/faits';
 import type { EntreeDuJournal } from '../engine/journal';
 import { magieDeFicheEndormie, resolveQualities, type ResolvedQuality } from '../engine/qualities/dispatch';
-import { qualiteAgitSur } from '../engine/passifsDObjet';
 import {
   avecLArgument,
+  type ArgumentDInstance,
   type EffectTrigger,
   flowHasTest,
   flowHasFreeAttack,
   flowHasImpureOp,
   flowHasOpADe,
-  flowLitLaCondition,
+  flowOffreUnChoixDOp,
   flowPorteUneOp,
   EMPTY_FLOW,
   type TriggeredEffect,
   type ActorView,
+  flowLitLaCondition,
 } from '../engine/flowCore';
+import { argumentDeLObjet } from '../engine/argumentDeLObjet';
 import { resoudreFlowTest } from '../engine/decisionDuTest';
 import { tenuEnPleineLumiere } from './visionState';
-import { armureUtilisable, qualitesEnVigueur } from '../engine/pieceDArmure';
+import { armureUtilisable, qualitesQuiServent } from '../engine/pieceDArmure';
 import { ficheDObjetPorte, isUnarmed, weaponIdentity, type TrappingResolver } from '../engine/items';
 import { estUnCoupCritique, type OrigineCritique } from '../engine/critical';
 import { featureLevel } from '../engine/combatFeatures/dispatch';
 import { degatsDeLEtatIgnores } from '../engine/traits/dispatch';
 import type { CombatFeature } from '../engine/combatFeatures/types';
 import { isOutOfAction, combatTestPenalty, pionsRetirables } from '../engine/conditions';
+import { passiveMods } from '../engine/trauma';
 import { valeurSansTirage } from '../engine/formule';
 import { surfaceOf } from './rollSeam';
 import { porteurParId, tientLeTour } from './monde/combatants';
@@ -100,12 +103,14 @@ function withSource(effects: TriggeredEffect[], source: EffectSource): Triggered
 /** PARAMÈTRE un effet de Trait ou de Qualité par l'ARGUMENT d'instance du porteur (`avecLArgument`), la Difficulté de ses Tests et
  *  États `argDifficulty` étant celle que désigne l'arg (`difficulteDeLArg`). Immuable. LDB 85 l.423-425 */
 function withArg(effects: TriggeredEffect[], arg?: string, value?: number): TriggeredEffect[] {
-  const instance = { arg, valeur: value, ...(arg ? { difficulte: difficulteDeLArg(arg) } : {}) };
-  return effects.map((eff) => ({ ...eff, flow: avecLArgument(eff.flow, instance) }));
+  return paramettre(effects, { arg, valeur: value, ...(arg ? { difficulte: difficulteDeLArg(arg) } : {}) });
 }
 
-/** Les déclencheurs qui reçoivent l'arme du coup (`TriggerCtx.weapon`). */
-const DECLENCHEURS_DU_COUP: ReadonlySet<EffectTrigger> = new Set(['onHit', 'onCrit', 'onAttackResolved']);
+const paramettre = (effects: TriggeredEffect[], instance: ArgumentDInstance): TriggeredEffect[] =>
+  effects.map((eff) => ({ ...eff, flow: avecLArgument(eff.flow, instance) }));
+
+/** Les déclencheurs qui reçoivent leur arme (`TriggerCtx.weapon`) : celle du coup, ou celle qui sort du fourreau. */
+const DECLENCHEURS_D_UNE_ARME: ReadonlySet<EffectTrigger> = new Set(['onHit', 'onCrit', 'onAttackResolved', 'onDegaine']);
 
 /** La source d'effet déclenché de la Qualité `q`, réduite à `effects`, paramétrée par son argument et son Indice (`withArg`). */
 const sourceDeQualite = ({ id, indice, instance: { arg }, def }: ResolvedQuality, effects: TriggeredEffect[], cat: Catalogue): TriggerSource =>
@@ -134,12 +139,11 @@ export function effectSourcesOf(
   const qualitesLues = new Set(qualitesDeLArme.map((q) => refKey(q.id, q.instance.arg)));
   for (const it of actor.items ?? []) {
     const d = isHeld(actor, it) && !magieDeFicheEndormie(it) ? ficheDObjetPorte(it, resolveTrapping) : undefined;
-    if (d?.effects?.length) out.push({ effects: withSource(d.effects, { kind: 'objet', id: d.id }), cap: 1, key: `item:${it.uid}`, label: d.label });
+    if (d?.effects?.length) out.push({ effects: withSource(paramettre(d.effects, argumentDeLObjet(it, d, cat, actor)), { kind: 'objet', id: d.id }), cap: 1, key: `item:${it.uid}`, label: d.label });
     if (it.kind === 'armor' && !armureUtilisable(it, cat)) continue;
     const estUneArme = it.kind === 'melee' || it.kind === 'distance';
-    for (const q of qualitesEnVigueur(actor, it, cat)) {
-      if (!qualiteAgitSur(actor, it, q)) continue;
-      const effects = (q.data?.effects ?? []).filter((e) => !estUneArme || !DECLENCHEURS_DU_COUP.has(e.trigger));
+    for (const q of qualitesQuiServent(actor, it, cat)) {
+      const effects = (q.data?.effects ?? []).filter((e) => !estUneArme || !DECLENCHEURS_D_UNE_ARME.has(e.trigger));
       const cle = refKey(q.id, q.instance.arg);
       if (!effects.length || qualitesLues.has(cle)) continue;
       qualitesLues.add(cle);
@@ -220,6 +224,11 @@ function targetsFor(get: Get, actor: Combatant, on: TriggeredEffect['on'], victi
   if (on === 'empoigne') { // les adversaires EMPOIGNÉS par le porteur (`grapplingWith`) — la victime absorbée
     const held = new Set(actor.grapplingWith ?? []);
     return battle.combatants.filter((c) => held.has(c.id));
+  }
+  if (on === 'temoins') {
+    const { scene } = get();
+    return scene ? battle.combatants.filter((f) => campOf(f) !== campOf(actor) && !isOutOfAction(f, cat)
+      && !sourcesEnVue(battle, scene, f, (c) => c.id === actor.id, cat).next().done) : [];
   }
   if (typeof on === 'object') {
     if ('pick' in on) {
@@ -404,13 +413,15 @@ function resolveInlineFlowTest(c: Combatant, porteur: Combatant, flow: Flow, ctx
 }
 
 /** Écart d'Avantage de `actor` avec ses adversaires ENGAGÉS : `max(0, meilleur Avantage ennemi engagé −
- *  le sien)`, 0 hors combat ou sans adversaire engagé. Instable : LDB 85 l.199 ; CRB 115 l.362 */
+ *  le sien)`, 0 hors combat ou sans adversaire engagé ; chaque ennemi compte en plus son `avantageCompte`. Instable :
+ *  LDB 85 l.199 ; CRB 115 l.362 ; ADE II 04 l.241 */
 function engagedAdvantageGap(get: Get, actor: Combatant, cat: Catalogue): number {
   const battle = get().battle;
   if (!battle) return 0;
   const foes = engagesDe(actor, battle.combatants, cat).filter((e) => campOf(e) !== campOf(actor));
   if (!foes.length) return 0;
-  return Math.max(0, Math.max(...foes.map((e) => elanDe(e))) - elanDe(actor));
+  const compte = (e: Combatant): number => passiveMods(e, cat).reduce((n, { op }) => n + (op.op === 'avantageCompte' ? op.amount : 0), elanDe(e));
+  return Math.max(0, Math.max(...foes.map(compte)) - elanDe(actor));
 }
 
 /** AVANCE d'Avantage de `actor` sur TOUS ses adversaires ENGAGÉS : `son Avantage − le meilleur Avantage
@@ -502,9 +513,10 @@ export function ciblesDeLEffet(
     (eff.on !== 'engages' || trigger !== 'onRoundStart' || resteEngageAuRoundSuivant(actor, t))
     // On n'applique pas un effet à une cible DÉJÀ hors de combat (pas d'éclaboussure sur un cadavre) —
     // SAUF le PORTEUR réagissant à SON PROPRE événement (`on:'self'`) : une unité doit pouvoir réagir à
-    // sa propre chute (Démoniaque banni à 0 PB, futur « éclate/se dédouble à la mort »). Les déclencheurs
+    // sa propre chute (Démoniaque banni à 0 PB, futur « éclate/se dédouble à la mort »), et SAUF la victime
+    // d'`onKill`, hors de combat par définition. Les déclencheurs
     // de FRONTIÈRE de round (`onRoundEnd`/`onRoundStart`) filtrent eux-mêmes les hors-combat côté appelant.
-    && !(isOutOfAction(t, cat) && t.id !== actor.id)
+    && !(isOutOfAction(t, cat) && t.id !== actor.id && trigger !== 'onKill')
     // Effet OPT-IN (`optional`, RAW « Vous pouvez… » — Contrôle de la Frénésie LDB 10) : seul un porteur
     // SURFACÉ décide (`surfaceOf` — le siège qui le tient, quel qu'il soit, en cadence manuelle ; fin de
     // Round : sauté par le bus, COLLECTÉ en étape de CHOIX par
@@ -530,7 +542,7 @@ function aBougeOuAgiCeTour(battle: BattleState | null, actor: Combatant): boolea
 
 /** CŒUR d'application : applique une LISTE d'effets `TriggeredEffect` de `actor` correspondant à
  *  `trigger`, chacun via `runPureFlowLines` aux cibles résolues (`on`) — via `runCombatFlow` s'il porte une op
- *  IMPURE (`flowHasImpureOp`) ou à dé (`flowHasOpADe`) et que le contexte porte `set`. Source UNIQUE : utilisé par
+ *  IMPURE (`flowHasImpureOp`), à dé (`flowHasOpADe`) ou à choix (`flowOffreUnChoixDOp`) et que le contexte porte `set`. Source UNIQUE : utilisé par
  *  `fireTriggers` (effets de traits/atouts) ET par les manœuvres (effets du profil de manœuvre).
  *  Un effet dont le Flow est un nœud `test` ET pour lequel `ctx.set` est fourni (hook
  *  `onGainCondition`) est ROUTÉ vers la voie cadence-aware (jamais la branche succès silencieuse).
@@ -604,7 +616,7 @@ export function applyTriggeredEffects(
       }
       // Op IMPURE (`zone`…) ou op à DÉ (`rollThreshold`…) : le walker de COMBAT la résout par son crochet ou ouvre son dé à
       // la porte, le chemin pur l'avalerait. Son journal part dans la file différée (`enfilerAuJournal`), drainée par l'émetteur.
-      if (ctx.set && (flowHasImpureOp(eff.flow) || flowHasOpADe(eff.flow, cat))) {
+      if (ctx.set && (flowHasImpureOp(eff.flow) || flowHasOpADe(eff.flow, cat) || flowOffreUnChoixDOp(eff.flow))) {
         runCombatFlow({ get, set: ctx.set, target: t, caster: actor, label: nomDeSource(flowCtx), opsCtx: flowCtx }, eff.flow);
         continue;
       }

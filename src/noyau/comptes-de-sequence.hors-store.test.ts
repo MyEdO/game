@@ -242,7 +242,7 @@ describe('la sanction du lanceur et le balayage partent en compte (#7082 ; NADJ 
     expect(entrees()).toEqual([]);
   });
 
-  it('la sanction d’un héros sans siège laisse la trace de son dé, puis son compte et son ivresse', () => {
+  it('la sanction d’un héros sans siège laisse la trace de ses dés, lancer puis chope, son compte et son ivresse', () => {
     const h1 = combattantDeTest({ id: 'h1', label: 'Hilda (fixture)', kind: 'heros', aiControlled: true, characteristics: { endurance: 40, agilite: 5 } });
     const s0 = combattantDeTest({ id: S0.id, label: S0.nom, kind: 'heros' });
     banc.setState({ battle: null, party: [s0, h1], journal: [], tavernGames: null, pendingCascade: null, sequence: null });
@@ -253,6 +253,10 @@ describe('la sanction du lanceur et le balayage partent en compte (#7082 ; NADJ 
     validerLaBande((r) => (r.id === S0.id ? reussi(21, 50, 3) : reussi(30, 30, 0)));
     seedBattleRng(1);
     expect(entrees.filter((e) => JSON.stringify(e).includes('Hilda (fixture)'))).toEqual([
+      {
+        sorte: 'jet', reussi: false,
+        camp: { nom: 'Hilda (fixture)', sujet: { teste: { skill: { id: 'projectiles', spec: 'lancer' } }, difficulte: 'intermediaire', precision: { libelle: 'Torchon (fixture) — Hilda (fixture) balance le torchon' } }, roll: 71, cible: 30, dr: -4 },
+      },
       {
         sorte: 'jet', reussi: false,
         camp: { nom: 'Hilda (fixture)', sujet: { teste: { skill: { id: 'resistance-a-l-alcool' } }, difficulte: 'intermediaire', precision: { libelle: 'Vider la chope (fixture)' } }, roll: 71, cible: 40, dr: -3 },

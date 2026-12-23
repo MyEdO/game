@@ -8,12 +8,27 @@
 import type { Jeu } from './etat';
 import type { ActionsDuNoyau } from './actionsDuNoyau';
 import type { ArgumentsDuChoix } from './choixDesFenetres';
-import type { CleDEtablissement, IdDeCreancier, IdDeDieu, IdDeHeros, IdDeSort, IdDeSorteDEtablissement, IdDeVehicule } from './designations';
+import type {
+  CleDEtablissement,
+  IdDObjet,
+  IdDeCreancier,
+  IdDeDieu,
+  IdDeHeros,
+  IdDeSort,
+  IdDeSorteDEtablissement,
+  IdDeVehicule,
+  IdDeCompetenceDAtelier,
+} from './designations';
 import { refusDuChoix } from './choixDeFenetre';
 import type { CiblesChoisies } from './verdictsDInterlude';
 import type { InterludeState } from './interludeFlow';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { createHero } from '../engine/character';
+import type { Combatant } from '../engine/types';
+import { contexteDeNaissanceDObjet, itemFromTrappingById } from '../engine/items';
+import { trappingsInstanciables } from '../data/schemas/catalogue/trappingsInstanciables';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import { garanti } from '../lib/garanti';
 import { withBourseMoney } from '../engine/bourse';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { walkFlow } from '../engine/flowCore';
@@ -24,12 +39,12 @@ import { desFixes, setDesFixes } from '../engine/fixedDie';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
 
 /** Ce que compose l'Activité : ses cibles, l'option d'Entraînement (`cleDEntrainement`), l'ouvrage à engager et ses
- *  Atouts, Défauts et capacités magiques, l'associé de l'artefact (`associe`), la structure à bâtir et sa Bénédiction, l'établissement visé, le bateau et le montant, l'apport de
- *  chaque associé à l'Entreprise financée (héros, sous de cuivre), son créancier et sa Source de revenu ; `tuteur`, la valeur posée sur chaque
+ *  Atouts, Défauts et capacités magiques, l'associé de l'artefact (`associe`) et l'ingrédient de sa séance (`ingredient`), la structure à bâtir et sa Bénédiction, l'établissement visé, le bateau et le montant, l'apport de
+ *  chaque associé à l'Entreprise financée (héros, sous de cuivre), son créancier, la Compétence de son atelier et sa Source de revenu ; `tuteur`, la valeur posée sur chaque
  *  dé du prix de son tuteur qui s'ouvre à la porte. */
 export type Composee = Omit<CiblesChoisies, 'depotId'> & {
   entrainement?: string; ouvrage?: string; batiment?: IdDeSorteDEtablissement; dieu?: IdDeDieu; benediction?: IdDeSort; etablissement?: CleDEtablissement; vehicule?: IdDeVehicule; montant?: number;
-  apports?: readonly (readonly [IdDeHeros, number])[]; creancier?: IdDeCreancier; qualites?: readonly string[]; associe?: IdDeHeros; tuteur?: number;
+  apports?: readonly (readonly [IdDeHeros, number])[]; creancier?: IdDeCreancier; competence?: IdDeCompetenceDAtelier; qualites?: readonly string[]; associe?: IdDeHeros; ingredient?: IdDObjet; tuteur?: number;
 };
 
 export function pratiquer(get: () => Jeu & Pick<ActionsDuNoyau, 'fenetreChoisir'>, heroId: string, activite: string, c: Composee = {}): void {
@@ -37,7 +52,6 @@ export function pratiquer(get: () => Jeu & Pick<ActionsDuNoyau, 'fenetreChoisir'
     ['interlude', 'activite', activite, heroId],
     ...(c.talentId === undefined ? [] : [['interlude', 'talent', c.talentId, heroId]] satisfies ArgumentsDuChoix[]),
     ...(c.itemUid === undefined ? [] : [['interlude', 'objet', c.itemUid, heroId]] satisfies ArgumentsDuChoix[]),
-    ...(c.spellId === undefined ? [] : [['interlude', 'sort', c.spellId, heroId]] satisfies ArgumentsDuChoix[]),
     ...(c.traitPsy === undefined ? [] : [['interlude', 'traitPsychologique', c.traitPsy, heroId]] satisfies ArgumentsDuChoix[]),
     ...(c.animalUid === undefined ? [] : [['interlude', 'animal', c.animalUid, heroId]] satisfies ArgumentsDuChoix[]),
     ...(c.disciplineId === undefined ? [] : [['interlude', 'discipline', c.disciplineId, heroId]] satisfies ArgumentsDuChoix[]),
@@ -51,9 +65,13 @@ export function pratiquer(get: () => Jeu & Pick<ActionsDuNoyau, 'fenetreChoisir'
     ...(c.montant === undefined ? [] : [['interlude', 'montant', c.montant, heroId]] satisfies ArgumentsDuChoix[]),
     ...(c.apports ?? []).flatMap(([associe, apport]): ArgumentsDuChoix[] => [['interlude', 'associe', associe, heroId], ['interlude', 'apport', apport, heroId]]),
     ...(c.creancier === undefined ? [] : [['interlude', 'creancier', c.creancier, heroId]] satisfies ArgumentsDuChoix[]),
+    ...(c.competence === undefined ? [] : [['interlude', 'competence', c.competence, heroId]] satisfies ArgumentsDuChoix[]),
     ...(c.sourceId === undefined ? [] : [['interlude', 'source', c.sourceId, heroId]] satisfies ArgumentsDuChoix[]),
     ...(c.qualites ?? []).map((q): ArgumentsDuChoix => ['interlude', 'ajouterLaQualite', q, heroId]),
     ...(c.associe === undefined ? [] : [['interlude', 'associe', c.associe, heroId]] satisfies ArgumentsDuChoix[]),
+    ...(c.spellId === undefined ? [] : [['interlude', 'sort', c.spellId, heroId]] satisfies ArgumentsDuChoix[]),
+    ...(c.groupId === undefined ? [] : [['interlude', 'groupe', c.groupId, heroId]] satisfies ArgumentsDuChoix[]),
+    ...(c.ingredient === undefined ? [] : [['interlude', 'ingredient', c.ingredient, heroId]] satisfies ArgumentsDuChoix[]),
     ['interlude', 'pratiquer', true, heroId],
   ];
   for (const args of choix) {
@@ -80,12 +98,19 @@ export function horsComposition(i: InterludeState | null | undefined): Interlude
   })) };
 }
 
+/** Donne à `h` les outils (`role`) qui servent tout Métier, à la spécialisation `spec` s'il en est, et le rend. LDB 69 l.5-30 */
+export function outiller<T extends Combatant>(h: T, role: 'outils' | 'atelier' = 'outils', spec?: string): T {
+  const { id } = garanti(trappingsInstanciables(catalogueDuProcessus()).find((x) => x.outillage?.role === role && !x.outillage.metiers), role, 'outillage générique');
+  h.items = [...(h.items ?? []), { ...garanti(itemFromTrappingById(id, idsDeTest, undefined, contexteDeNaissanceDObjet(h)), id, 'objet d’outillage'), ...(spec === undefined ? {} : { spec }) }];
+  return h;
+}
+
 /** Le banc d'un interlude d'une semaine ouvert, ses dés d'Événement posés, et l'id de son héros nain « Forgeron » de
- *  carrière `carriere`, Métier (forgeron) appris, 10 CO en bourse. */
+ *  carrière `carriere`, Métier (forgeron) appris et outillé, 10 CO en bourse. */
 export function bancDeLInterlude(carriere = 'artisan') {
   const h = withBourseMoney(createHero({ idNeuf: idsDeTest, speciesId: 'nains', careerId: carriere, label: 'Forgeron', seed: 1602 }), { gold: 10, silver: 0, brass: 0 }, idsDeTest);
   if (!h.skills.some((s) => s.id === 'metier')) h.skills.push({ id: 'metier', spec: 'forgeron', characteristic: 'dexterite', advances: 10 });
-  const banc = ouvrirLeBanc({ graine: 7, desFixes: false, etat: { party: [h], screen: 'interlude' } });
+  const banc = ouvrirLeBanc({ graine: 7, desFixes: false, etat: { party: [outiller(h)], screen: 'interlude' } });
   banc.actions.ouvrirLInterlude(1);
   tirerSansEffet(banc.getState);
   return { banc, id: h.id };

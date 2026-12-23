@@ -108,6 +108,7 @@ import {
   ligneSansJet,
   probabiliteDeReussite,
   refusSansJet,
+  reverseRoll,
   type CeQueTeste,
   type CibleMesuree,
   type EchecSansJet,
@@ -1179,6 +1180,8 @@ export interface ChoiceSpec {
   piegeLame?: PendingBladeTrap;
   /** CHARGE de l'applier de garde (`gardeDeDeuxJets`) : l'étape doublée et ses deux jets. */
   deuxJets?: PendingDeuxJets;
+  /** CHARGE de l'applier `imparfaiteAIgnorer` : l'Imparfaite qui se tire si elle est subie. ADE II 04 l.450 */
+  incantationImparfaite?: PendingMiscastStep;
   meta?: CascadeStepMeta;
   /** L'étape s'annule sans choix (`annulerLEtapeCourante`), ses étapes de `remplacement` posées derrière elle. */
   annulable?: CascadeStep['annulable'];
@@ -1222,6 +1225,7 @@ export function choiceStep(spec: ChoiceSpec): BuiltCascadeStep | undefined {
     ...(spec.deviation ? { deviation: spec.deviation } : {}),
     ...(spec.piegeLame ? { piegeLame: spec.piegeLame } : {}),
     ...(spec.deuxJets ? { deuxJets: spec.deuxJets } : {}),
+    ...(spec.incantationImparfaite ? { incantationImparfaite: spec.incantationImparfaite } : {}),
     ...(spec.meta ? { meta: spec.meta } : {}),
     ...(spec.annulable ? { annulable: spec.annulable } : {}),
   // eslint-disable-next-line murs/marques -- #1262 : porte `choiceStep` du seam — forger `BuiltCascadeStep` depuis sa spec est son corps de métier.
@@ -1645,11 +1649,11 @@ export const plusBas = (_get: Get, _etape: unknown, [a, b]: readonly [{ roll: nu
  * CONSTRUCTEUR de l'étape de GARDE (#6002) : l'étape à table ou à dé nu `etape` est DOUBLÉE. Ses deux jets sont tirés AU
  * MONTAGE par le résolveur unique (`rollTableStep` ou `roulerDe`, RNG des dés de la cascade `battleRng`, celui des pilotes de
  * `cascade.ts`), puis offerts en `choix` à `choisit` ; la politique du `kind` doublé pose le `defaultChoice` (à dé nu :
- * `plusHaut`). `impose` : la garde que la règle impose au lieu du choix, l'étape née tranchée à son jet (`chosen`). L'applicateur
+ * `plusHaut`). `inverse` : le second jet d'une table est le premier, chiffres inversés. `impose` : la garde que la règle impose au lieu du choix, l'étape née tranchée à son jet (`chosen`). L'applicateur
  * (`TABLES.appliers`) insère l'étape doublée déjà tirée au jet gardé. Un `forcedRoll` déjà présent au montage : pas de
- * garde, l'étape doublée telle quelle. MSRC 17 l.307 ; CRB 021 l.141 ; CRB 086 l.304
+ * garde, l'étape doublée telle quelle. MSRC 17 l.307 ; CRB 021 l.141 ; CRB 086 l.304 ; ADE II 04 l.248
  */
-export function gardeDeDeuxJets(get: Get, etape: TableSpec | DieStepSpec, choisit: string, impose?: PolitiqueDeGarde): BuiltCascadeStep | undefined {
+export function gardeDeDeuxJets(get: Get, etape: TableSpec | DieStepSpec, choisit: string, { impose, inverse = false }: { impose?: PolitiqueDeGarde; inverse?: boolean } = {}): BuiltCascadeStep | undefined {
   if ('spec' in etape) {
     const pose = dieStep(etape);
     if (!pose?.de || etape.forcedRoll != null) return pose;
@@ -1660,7 +1664,8 @@ export function gardeDeDeuxJets(get: Get, etape: TableSpec | DieStepSpec, choisi
   }
   if (etape.table.forcedRoll != null) return tableStep(etape);
   const rng = battleRng();
-  const jets: DeuxJets = [rollTableStep(etape.table, rng, { get }), rollTableStep(etape.table, rng, { get })];
+  const premier = rollTableStep(etape.table, rng, { get });
+  const jets: DeuxJets = [premier, rollTableStep(inverse ? { ...etape.table, forcedRoll: reverseRoll(premier.roll) } : etape.table, rng, { get })];
   const garde = (impose ?? tablesPosees().politiquesDeGarde[etape.kind] ?? plusHaut)(get, etape, jets);
   const options = jets.map((j) => t('step.jetDeGarde', { roll: j.roll, ligne: j.lines[0] ?? j.id }));
   const choix = etapeDeGarde(etape, choisit, options, garde, { etape, jets });

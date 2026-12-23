@@ -7,16 +7,19 @@ import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { refKey } from './careerSlots';
 import type { OpPassive } from './ops';
-import { qualitesEnVigueur } from './pieceDArmure';
-import { passifsDeLaFiche, passifsDeLInstance, type ResolvedQuality } from './qualities/dispatch';
+import { qualitesQuiServent, type PorteurDObjets } from './pieceDArmure';
+import {
+  passifsDeLaFiche,
+  passifsDeLInstance,
+  type ResolvedQuality,
+} from './qualities/dispatch';
 import type { EffectSource, ItemInstance } from './types';
 import { isHeld } from './weaponLoad';
 
-/** Ce que porte un porteur : ses objets, et les armes de son set actif, qui disent lesquels il tient (`isHeld`). */
-export interface PorteurDObjets {
-  items?: readonly ItemInstance[];
-  weapons?: readonly { uid?: string }[];
-}
+/** `it` agit-il sur son porteur : porté ou tenu, ou tenu en main principale quand sa fiche l'exige (`enMainPrincipale`).
+ *  ADE II 04 l.442 */
+export const objetAgissant = (c: PorteurDObjets, it: Pick<ItemInstance, 'uid' | 'equipped' | 'enMainPrincipale'>): boolean =>
+  (it.enMainPrincipale ? (c.weapons ?? []).some((w) => w.uid === it.uid && w.hand === 'main') : isHeld(c, it));
 
 /** Les ops passives d'une source d'un objet : `objet` est l'objet donneur, `src` sa fiche ou sa Qualité. */
 export interface PassifsDObjet {
@@ -30,23 +33,19 @@ export interface PassifsDObjet {
 export const passifsDeFicheDesObjets = (c: PorteurDObjets): PassifsDObjet[] =>
   (c.items ?? []).flatMap((objet) => {
     const ops = passifsDeLaFiche(objet);
-    return objet.trappingId && ops.length && isHeld(c, objet)
+    return objet.trappingId && ops.length && objetAgissant(c, objet)
       ? [{ objet, src: { kind: 'objet' as const, id: objet.trappingId }, ops: objet.spec === undefined ? ops : passifsDeLInstance(ops, { arg: objet.spec }) }] : [];
   });
 
-/** La Qualité `q` de l'objet `it` agit-elle sur `c` : à qui l'a, au fourreau ou au sac compris (`agit: 'porteur'`), sinon
- *  à qui le porte ou le tient (`isHeld`). ADE II 04 l.171, l.212 */
-export const qualiteAgitSur = (c: PorteurDObjets, it: ItemInstance, q: ResolvedQuality): boolean => q.data?.agit === 'porteur' || isHeld(c, it);
-
-/** Les passifs des Qualités des objets de `c` qui agissent sur lui (`qualiteAgitSur`), chaque Qualité une fois par argument. LDB 60 l.54 ;
- *  CRB 084 l.47 ; ADE II 04 l.216 */
+/** Les passifs des Qualités qui servent `c` par ses objets (`qualitesQuiServent`), chaque op d'une Qualité une fois par
+ *  argument. LDB 60 l.54 ; CRB 084 l.47 ; ADE II 04 l.212, l.216 */
 export function passifsDesQualitesPortees(c: PorteurDObjets, cat: Catalogue = catalogueDuProcessus()): PassifsDObjet[] {
-  const vues = new Set<string>();
-  return (c.items ?? []).flatMap((objet) => qualitesEnVigueur(c, objet, cat).filter((q) => qualiteAgitSur(c, objet, q)).flatMap((q) => {
-    const cle = refKey(q.id, q.instance.arg);
-    if (vues.has(cle)) return [];
-    vues.add(cle);
-    return q.data?.passive?.length ? [{ objet, src: { kind: 'qualite' as const, id: q.id }, ops: q.data.passive }] : [];
+  const vues = new Set<OpPassive | string>();
+  const cle = (op: OpPassive, { id, instance: { arg } }: ResolvedQuality) => (arg === undefined ? op : `${refKey(id, arg)}|${JSON.stringify(op)}`);
+  return (c.items ?? []).flatMap((objet) => qualitesQuiServent(c, objet, cat).flatMap((q) => {
+    const ops = q.passive.filter((op) => !vues.has(cle(op, q)));
+    ops.forEach((op) => vues.add(cle(op, q)));
+    return ops.length ? [{ objet, src: { kind: 'qualite' as const, id: q.id }, ops }] : [];
   }));
 }
 

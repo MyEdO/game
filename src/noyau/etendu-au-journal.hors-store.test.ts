@@ -31,7 +31,7 @@ import type { Combatant } from '../engine/types';
 import type { Flow } from '../engine/flowCore';
 import { withBourseMoney } from '../engine/bourse';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
-import { pratiquer, tirerSansEffet } from './interlude.testkit';
+import { outiller, pratiquer, tirerSansEffet } from './interlude.testkit';
 import { openRitualFocus, type PendingActivity } from './interludeFlow';
 import { preJetDActivite } from './verdictsDInterlude';
 import { activityById } from '../engine/activities';
@@ -280,7 +280,7 @@ function interlude(fixtures: Partial<Record<'trappings.json' | 'spells.json', re
   const cat = composer({ ...bib, ...livre } as never, { regles: {}, ...(coeur ? { coeur } : {}) });
   const h = withBourseMoney(createHero({ idNeuf: idsDeTest, speciesId: 'nains', careerId: 'artisan', label: 'Forgeron', seed: 1602, ...(coeur ? { progression: coeur } : {}) }), { gold: 10, silver: 0, brass: 0 }, idsDeTest);
   h.skills.push({ id: 'metier', spec: 'forgeron', characteristic: 'dexterite', advances: 10 }, { id: 'focalisation', characteristic: 'force-mentale', advances: 10 });
-  banc = ouvrirLeBanc({ catalogue: cat, graine: 7, desFixes: false, etat: { party: [h], screen: 'interlude' } });
+  banc = ouvrirLeBanc({ catalogue: cat, graine: 7, desFixes: false, etat: { party: [outiller(h)], screen: 'interlude' } });
   g().ouvrirLInterlude(1);
   tirerSansEffet(g);
   const itl = g().interlude!;

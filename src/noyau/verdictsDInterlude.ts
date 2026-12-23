@@ -4,8 +4,19 @@
  * Le geste applique le verdict en tête (`refuseSi`) ; l'écran le lit sans le recalculer.
  */
 import { positionDuGroupe } from './compagnies';
-import { auNouveauMonde, lieuDuGroupe, milieuxDe, niveauQuiSuit, ouSeTient, regionDe, trouveDans, type PlaceService } from './worldMap';
-import { avecLaBenediction, etablissementsBatis, laisseLaBenediction, litLaBenediction, structuresVacantes } from '../engine/croissances';
+import {
+  auNouveauMonde,
+  lieuDuGroupe,
+  lieuDuHeros,
+  milieuxDe,
+  niveauQuiSuit,
+  ouSeTient,
+  regionDe,
+  tailleDuLieu,
+  trouveDans,
+  type PlaceService,
+} from './worldMap';
+import { avecLaBenediction, enFonction, etablissementsBatis, laisseLaBenediction, litLaBenediction, structuresVacantes } from '../engine/croissances';
 import { biensDesHeros, refusDeBatir, refusDeDevelopper } from './developpement';
 import { refusDeLaMarque } from './marques';
 import { etablissementsARejoindre, quotasDeCloture, type QuotaDeCloture } from './adhesions';
@@ -13,7 +24,7 @@ import { fretDuLieu } from './etatsDesLieux';
 import { nomDeLaSourceDeSpecs } from '../engine/traits/dispatch';
 import { facteurDePrixALaNaissance } from '../engine/size';
 import { poolDeSpecs } from '../data/schemas/catalogue/ids';
-import type { SpecsSource } from '../data/schemas/grammaire/valeurs';
+import { settlementSchema, type SpecsSource } from '../data/schemas/grammaire/valeurs';
 import { combatStakeRef, type CatalogStake } from '../data/schemas/catalogue/enjeuDeCascade';
 import { capacitesMagiques, findTrappingEnVente, groupeDeLArme, qualityInstance } from '../data/schemas/catalogue/objets';
 import { levelsForCareer } from '../data/schemas/catalogue/porteurs';
@@ -47,15 +58,36 @@ import { refusDAccesDuPreneur, refusDeLOffre } from './interactionsDExploration'
 import type { ModificateurDIntermede } from './opsDIntermede';
 import { t } from '../i18n';
 import type {
-  CleDEtablissement, IdDActivite, IdDeDepot, IdDeQualiteDArtisanat, IdDEntrainement, IdDeSort, IdDeTalent, IdDeTraitPsyPorte, IdDObjet, IdDObjetDuCatalogue, IdDeSorteDEtablissement, IdDeDieu, IdDeVehicule, IdDePossession, IdDeDisciplineDeDressage, IdDeHeros, IdDeCreancier,
+  CleDEtablissement,
+  IdDActivite,
+  IdDeDepot,
+  IdDeQualiteDArtisanat,
+  IdDEntrainement,
+  IdDeSort,
+  IdDeTalent,
+  IdDeTraitPsyPorte,
+  IdDObjet,
+  IdDObjetDuCatalogue,
+  IdDeSorteDEtablissement,
+  IdDeDieu,
+  IdDeGroupe,
+  IdDeVehicule,
+  IdDePossession,
+  IdDeDisciplineDeDressage,
+  IdDeHeros,
+  IdDeCreancier,
+  IdDeCompetenceDAtelier,
 } from './designations';
 import {
+  atelierDuHeros,
   entrepriseDe,
   entrepriseDuHeros,
   etablissementsDEntreprise,
   interetDu,
+  modDeLAtelier,
   modificateursDeLEntreprise,
   niveauACredit,
+  refusDeLaCompetence,
   refusDesApports,
   sourceDuHeros,
   sourceInterditeDe,
@@ -65,6 +97,7 @@ import {
   type ApportsDEntreprise,
   type IdDeSource,
   type DetteDEntreprise,
+  type EtatDeLAtelier,
   type EtatDesEntreprises,
   type NiveauACredit,
 } from './entreprises';
@@ -74,7 +107,8 @@ import { etablissementDe, memeVille } from '../engine/factions';
 import { possesses, testValue, type TestDesigne } from '../engine/skills';
 import { maxBy } from '../engine/pick';
 import { rollLine, type RollLineParts } from './ligneDeJet';
-import { buildWeapon } from '../engine/items';
+import { atteintLaRarete, rareteDeLaPiece } from '../engine/harvest';
+import { buildWeapon, unitesDeLObjet } from '../engine/items';
 import { classesDeCarriere } from '../engine/groups';
 import { combatValue, weaponSkillId, type ModLine } from '../engine/combat';
 import { focusSkillFor, focusValueOf } from '../engine/magic';
@@ -83,20 +117,46 @@ import { entreeDeDonnee, type EntreeDuJournal, type RaisonDuRefus } from '../eng
 import { ETAPES_D_INVENTION, type CharKey, type Combatant, type Difficulty, type ItemInstance } from '../engine/types';
 import { favorRequiredActivities } from '../engine/favor';
 import { learnableSpells } from '../engine/grimoire';
+import { sortDeLaFiche, sortsLiables } from '../engine/lecture';
 import { reussiteSansObjet, type GameOp } from '../engine/ops';
 import type { PsychTrait } from '../engine/psychology';
 import { identiteDeCiblage, refDeCible, type RefDeCible } from '../engine/psych/ciblage';
 import { actorStatus, statutDesGains } from '../engine/social';
-import { isTradable } from '../engine/disponibilite';
+import { colonneDeLaTaille, isTradable } from '../engine/disponibilite';
 import { fromBrass, toBrass, toMoney, priceToMoney, enPieces, gainDeStatut, type Status } from '../engine/money';
 import {
-  RESOLVER_OWNER, activityAvailableAt, activityById, activityRolls, classGatedDifficulty, cleDEntrainement, creationDArtefact, entrainementOptions, learnOptionOf, metierOf, ouvrageDArtisanat, orderBlockOf, statusIncome, statusIncomeMax, travelActivitySpec,
-  type ActivityDef, type EntrainementOption, type GenreDeDepot, type LearnOption, type ResolverOf, type TravelActivitySpec, type VoieDActivite,
+  RESOLVER_OWNER,
+  activityAvailableAt,
+  activityById,
+  activityRolls,
+  classGatedDifficulty,
+  cleDEntrainement,
+  creationDArtefact,
+  estUnArtefact,
+  porteUnSort,
+  viseUnGroupe,
+  entrainementOptions,
+  learnOptionOf,
+  ouvrageDArtisanat,
+  orderBlockOf,
+  statusIncome,
+  statusIncomeMax,
+  travelActivitySpec,
+  type ActivityDef,
+  type EntrainementOption,
+  type GenreDeDepot,
+  type LearnOption,
+  type ResolverOf,
+  type TravelActivitySpec,
+  type VoieDActivite,
   sansMalusDeClasse,
   subitLeMalusDeClasse,
+  metiersAppris,
+  sertLeMetier,
+  testsDeLActivite,
 } from '../engine/activities';
 import { outOfTradeReason } from '../engine/disponibilite';
-import { refCouvre, type Id } from '../data/schemas/grammaire/ref';
+import { refCouvre, type Id, type RefDesignee } from '../data/schemas/grammaire/ref';
 import type { Jeu } from './etat';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import { ciblesDeDressage, type EtatDesBetesDInterlude } from './dressageDInterlude';
@@ -501,7 +561,7 @@ export function refusDeRevenus(s: EtatDInterlude & EtatDesEntreprises, heroId: s
 /** Refus des Revenus de `h` par la Source `sourceId` : une Source que n'a pas l'Entreprise qu'il gère (`sourceDuHeros`),
  *  qu'un modificateur de la période interdit (`sourceInterditeDe`, au compte des Revenus qu'il a pris par ses Sources
  *  cet interlude), qui se repose cet interlude (`sourcesOuvertes`), ou
- *  dont aucune voie ne se tente (`testDeGain`). ADE3 06 l.40 ; ADE3 09 l.15, l.35, l.47, l.67 ; ADE3 18 l.27 ;
+ *  sans aucune voie (`voiesDeLaSource`). ADE3 06 l.40 ; ADE3 09 l.15, l.35, l.47, l.67 ; ADE3 18 l.27 ;
  *  ADE3 19 l.25 */
 function refusDeLaSource(s: EtatDInterlude & EtatDesEntreprises, h: Combatant, sourceId: IdDeSource): RaisonDuRefus | null {
   const source = sourceDuHeros(s, h.id, sourceId);
@@ -509,13 +569,49 @@ function refusDeLaSource(s: EtatDInterlude & EtatDesEntreprises, h: Combatant, s
   const interdite = sourceInterditeDe(modificateursDe(s, h.id), sourceId, (s.interlude?.perHero[h.id]?.sourcesDeRevenus ?? []).length);
   if (interdite) return { motif: 'sourceInterdite', source: dataLabel(source.label), ...evenementDe(interdite) };
   if (!sourcesOuvertes(s, h.id).some((x) => x.id === sourceId)) return { motif: 'sourceEnRepos', source: dataLabel(source.label) };
-  return testDeGain(h, catalogueDu(s), source) ? null : { motif: 'sourceSansCompetenceDeGain', qui: nomDe(h) };
+  return activiteDuVerbe(h, 'income', catalogueDu(s)) && voiesDeLaSource(h, source, catalogueDu(s)).length ? null : { motif: 'sourceSansCompetenceDeGain', qui: nomDe(h) };
 }
 
 const herosDe = (s: EtatDInterlude, heroId: string): Combatant | undefined => s.party.find((h) => h.id === heroId);
 
-/** Les Atouts `atouts` font-ils de l'ouvrage un artefact (une capacité magique au moins) ? ADE II 04 l.92-94 */
-export const estUnArtefact = (atouts: readonly string[], cat: Catalogue): boolean => capacitesMagiques(cat).some((q) => atouts.includes(q));
+/** L'ouvrage que compose `c`, ou l'Artisanat en cours de `h`, est-il un artefact (`estUnArtefact`) ? ADE II 04 l.92-94 */
+export const creeUnArtefact = (h: Combatant, c: Pick<CompositionDActivite, 'ouvrage' | 'atouts'>, cat: Catalogue): boolean =>
+  estUnArtefact(entreeDe('trappings', h.craft ? h.craft.trappingId : c.ouvrage, cat), h.craft?.atouts ?? c.atouts, cat);
+
+/** Le Sort que porte l'ouvrage composé `c` (`porteUnSort`). ADE II 04 l.400 */
+export const sortDeLOuvrage = (c: Pick<CompositionDActivite, 'ouvrage' | 'cibles'>, cat: Catalogue): IdDeSort | undefined =>
+  (porteUnSort(entreeDe('trappings', c.ouvrage, cat)) ? c.cibles.spellId : undefined);
+
+/** Le Groupe que vise l'ouvrage composé `c` (`viseUnGroupe`). ADE II 04 l.468 */
+export const groupeDeLOuvrage = (c: Pick<CompositionDActivite, 'ouvrage' | 'cibles'>, cat: Catalogue): IdDeGroupe | undefined =>
+  (viseUnGroupe(entreeDe('trappings', c.ouvrage, cat)) ? c.cibles.groupId : undefined);
+
+/** Les Groupes que peut viser l'ouvrage `ouvrage` (`viseUnGroupe`), aucun d'un autre. ADE II 04 l.468 */
+export function groupesAViser(ouvrage: string | undefined, cat: Catalogue): IdDeGroupe[] {
+  const t = entreeDe('trappings', ouvrage, cat);
+  return t?.specsSource && viseUnGroupe(t) ? poolDeSpecs({ specsSource: t.specsSource }, cat) : [];
+}
+
+/** Refus du Groupe `groupe` que vise l'ouvrage `ouvrage` : à choisir quand la composition se conclut, puis hors de
+ *  `groupesAViser`. */
+const refusDuGroupeAViser = (ouvrage: string, groupe: IdDeGroupe | undefined, conclue: boolean, cat: Catalogue): RaisonDuRefus | null =>
+  (groupe === undefined ? conclue ? { motif: 'choixAFaire', choix: 'groupe' } : null
+    : groupesAViser(ouvrage, cat).includes(groupe) ? null : { motif: 'artefactSansCeGroupe', objet: { id: ouvrage } });
+
+/** Les Sorts que `h`, ou l'associé `associe`, peut lier à un ouvrage : ceux de qui tient le Savoir (Magie) de l'artefact
+ *  (`sortsLiables`). VDM 12 l.71-73 ; ADE II 04 l.400 */
+export function sortsALier(h: Combatant, associe: Combatant | undefined, cat: Catalogue): EntreeDuDataset<'spells'>[] {
+  const savants = [h, ...(associe && associe.id !== h.id ? [associe] : [])].filter((x) => refusDuSavoir(x, cat) === null);
+  return [...new Set(savants.flatMap((x) => sortsLiables(x, cat)))];
+}
+
+/** Refus du Sort `spellId` que porte l'ouvrage composé `c` par `h` : à choisir quand la composition se conclut, puis hors de
+ *  `sortsALier`. */
+function refusDuSortALier(s: EtatDInterlude, h: Combatant, spellId: IdDeSort | undefined, c: Pick<CompositionDActivite, 'associe'>, conclue: boolean): RaisonDuRefus | null {
+  if (spellId === undefined) return conclue ? { motif: 'choixAFaire', choix: 'sort' } : null;
+  const associe = c.associe === undefined ? undefined : herosDe(s, c.associe);
+  return sortsALier(h, associe, catalogueDu(s)).some((x) => x.id === spellId) ? null : { motif: 'spellUnknown', qui: nomDe(h), sort: { id: spellId } };
+}
 
 /** Refus de tenir le Savoir (Magie) d'un artefact : la Compétence, puis le Talent de la fiche. ADE II 04 l.92, l.98 ; ZI 13 l.878 */
 function refusDuSavoir(h: Combatant, cat: Catalogue): RaisonDuRefus | null {
@@ -524,9 +620,59 @@ function refusDuSavoir(h: Combatant, cat: Catalogue): RaisonDuRefus | null {
   return h.talents.some((x) => x.talentId === talent.id) ? null : { motif: 'talentManquant', qui: nomDe(h), talent };
 }
 
-/** Refus de tenir le Métier d'un ouvrage de `def`. LDB 23 l.76 ; ADE II 04 l.98 */
-const refusDuMetier = (h: Combatant, def: Pick<ActivityDef, 'tests'>): RaisonDuRefus | null =>
-  (metierOf(h, def) ? null : { motif: 'craftNoSkill', qui: nomDe(h) });
+/** Des voies de Test `voies`, la première au plus haut `testValue` de `h`, le modificateur de l'atelier de son Entreprise
+ *  compté (`modDeLAtelier`), et ce modificateur ; `undefined` sans voie. ADE3 11 l.19 */
+function meilleureVoie<V extends TestDesigne>(s: EtatDeLAtelier, h: Combatant, voies: readonly V[]): { test: V; mods: ModLine[] } | undefined {
+  const lues = voies.map((test) => { const mod = modDeLAtelier(s, h.id, test); return { test, mods: mod ? [mod] : [] }; });
+  return maxBy(lues, ({ test, mods }) => mods.reduce((n, m) => n + m.value, testValue(h, test, undefined, catalogueDu(s))))?.item;
+}
+
+/** Le héros `h` accède-t-il à un atelier du Métier `metier` : le sien, où qu'il soit, ou, dans la ville où il se tient,
+ *  celui d'un établissement bâti en fonction (`ateliers` de sa sorte), ou d'un lieu de la Taille que fixe la règle
+ *  `atelier-a-la-taille` ; hors de tout lieu, l'atelier ne se juge pas. LDB 23 l.76 ; CRB 048 l.100 */
+function atelierAccessible(s: EtatDeComposition, h: Combatant, metier: RefDesignee): boolean {
+  const cat = catalogueDu(s);
+  const ici = lieuDuHeros(s, h.id);
+  const ctx = conditionCtxDe(s);
+  const { monde } = ctx;
+  if (!ici || !monde || (h.items ?? []).some((i) => sertLeMetier({ id: i.trappingId, spec: i.spec }, 'atelier', metier, cat))) return true;
+  const rang = (taille: unknown) => settlementSchema.options.findIndex((x) => x === taille);
+  const seuil = rang(regle('atelier-a-la-taille', cat));
+  const sortes = collectionDuCatalogue('lieuxServices', cat).filter((x) => x.ateliers?.some((id) => sertLeMetier({ id }, 'atelier', metier, cat))).map((x) => x.id);
+  return (s.worldMap?.places ?? []).filter((p) => memeVille(monde, p.id, ici.id)).some((p) => {
+    const taille = tailleDuLieu(p, ctx);
+    return (taille !== undefined && rang(colonneDeLaTaille(taille, cat)) >= seuil) || etablissementsBatis(p, sortes, cat).some((x) => enFonction(p, x, monde));
+  });
+}
+
+/** Le Métier d'un ouvrage : la Compétence de son Test, ce que l'atelier de l'Entreprise de l'artisan y ajoute (`mods`), et
+ *  s'il en fournit les matériaux. LDB 23 l.76 ; ADE3 11 l.19 */
+export interface MetierDeLOuvrage { metier: RefDesignee; mods: ModLine[]; materiauxOfferts: boolean }
+
+/** Le Métier où `h` fait un ouvrage de `def` : des Compétences apprises que couvre l'Activité (`metiersAppris`), la meilleure
+ *  (`meilleureVoie`) dont il a les outils, siens ou de l'atelier de son Entreprise (`atelierDuHeros`), et un atelier
+ *  (celui-là, ou `atelierAccessible`) ; sinon le refus, qui nomme le meilleur Métier que l'atelier, puis les outils, lui
+ *  ferment. SEULE lecture de l'outillage et du Métier d'un ouvrage. LDB 23 l.76 ; LDB 69 l.5-30 ; CRB 048 l.98-104 ;
+ *  CRB 093 l.5-34 ; ADE3 11 l.19 */
+export function metierDeLOuvrage(s: EtatDeComposition, h: Combatant, def: Pick<ActivityDef, 'tests'>): MetierDeLOuvrage | { refus: RaisonDuRefus } {
+  const cat = catalogueDu(s);
+  const siens = atelierDuHeros(s, h.id);
+  const deLEntreprise = (metier: RefDesignee) => siens !== undefined && refCouvre(siens.competence, metier);
+  const appris = metiersAppris(h, def).map(({ id, spec }) => ({ skill: spec === undefined ? { id } : { id, spec } }));
+  const outilles = appris.filter(({ skill }) => deLEntreprise(skill) || (h.items ?? []).some((i) => sertLeMetier({ id: i.trappingId, spec: i.spec }, 'outils', skill, cat)));
+  const retenu = meilleureVoie(s, h, outilles.filter(({ skill }) => deLEntreprise(skill) || atelierAccessible(s, h, skill)));
+  if (retenu) return { metier: retenu.test.skill, mods: retenu.mods, materiauxOfferts: siens?.materiauxOfferts === true && deLEntreprise(retenu.test.skill) };
+  const sansAtelier = meilleureVoie(s, h, outilles);
+  if (sansAtelier) return { refus: { motif: 'sansAtelier', qui: nomDe(h), metier: sansAtelier.test.skill } };
+  const sansOutils = meilleureVoie(s, h, appris);
+  return { refus: sansOutils ? { motif: 'sansOutils', qui: nomDe(h), metier: sansOutils.test.skill } : { motif: 'craftNoSkill', qui: nomDe(h) } };
+}
+
+/** Refus de tenir le Métier d'un ouvrage de `def` (`metierDeLOuvrage`). LDB 23 l.76 ; ADE II 04 l.98 */
+const refusDuMetier = (s: EtatDeComposition, h: Combatant, def: Pick<ActivityDef, 'tests'>): RaisonDuRefus | null => {
+  const lu = metierDeLOuvrage(s, h, def);
+  return 'refus' in lu ? lu.refus : null;
+};
 
 /** Qui tient le Savoir (Magie) d'un artefact (`savant`) et qui tient son Métier (`artisan`). ADE II 04 l.98 */
 export interface RolesDArtefact { savant: Combatant; artisan: Combatant }
@@ -534,54 +680,80 @@ export interface RolesDArtefact { savant: Combatant; artisan: Combatant }
 /** Les rôles de l'artefact que `h` crée par `def`, seul ou avec `associe` : à deux, chacun tient le sien, au plus haut
  *  Niveau le plus faible des deux ; sinon le refus du rôle qui manque, celui de l'associé quand `h` tient l'autre.
  *  ADE II 04 l.98 */
-export function rolesDeLArtefact(h: Combatant, associe: Combatant | undefined, def: Pick<ActivityDef, 'tests'>, cat: Catalogue): RolesDArtefact | { refus: RaisonDuRefus } {
+export function rolesDeLArtefact(s: EtatDeComposition, h: Combatant, associe: Combatant | undefined, def: Pick<ActivityDef, 'tests'>): RolesDArtefact | { refus: RaisonDuRefus } {
+  const cat = catalogueDu(s);
   const duo = associe && associe.id !== h.id ? associe : undefined;
   const partages: RolesDArtefact[] = duo ? [{ savant: h, artisan: duo }, { savant: duo, artisan: h }] : [{ savant: h, artisan: h }];
-  const refusDe = ({ savant, artisan }: RolesDArtefact) => refusDuSavoir(savant, cat) ?? refusDuMetier(artisan, def);
+  const refusDe = ({ savant, artisan }: RolesDArtefact) => refusDuSavoir(savant, cat) ?? refusDuMetier(s, artisan, def);
+  const valeurDuMetier = (artisan: Combatant) => {
+    const lu = metierDeLOuvrage(s, artisan, def);
+    return 'refus' in lu ? 0 : lu.mods.reduce((n, m) => n + m.value, testValue(artisan, { skill: lu.metier }, undefined, cat));
+  };
   const tenus = maxBy(partages.filter((p) => refusDe(p) === null), ({ savant, artisan }) =>
-    Math.min(testValue(savant, { skill: garanti(savoirDeLaMagie(savant, cat), savant.id, 'Savoir du créateur') }, undefined, cat),
-      testValue(artisan, { skill: garanti(metierOf(artisan, def), artisan.id, 'Métier du créateur') }, undefined, cat)))?.item;
+    Math.min(testValue(savant, { skill: garanti(savoirDeLaMagie(savant, cat), savant.id, 'Savoir du créateur') }, undefined, cat), valeurDuMetier(artisan)))?.item;
   if (tenus) return tenus;
   const [enSavant, enArtisan] = partages;
-  return { refus: garanti(enArtisan && refusDuSavoir(h, cat) !== null && refusDuMetier(h, def) === null ? refusDe(enArtisan) : refusDe(enSavant), h.id, 'refus des rôles de l’artefact') };
+  return { refus: garanti(enArtisan && refusDuSavoir(h, cat) !== null && refusDuMetier(s, h, def) === null ? refusDe(enArtisan) : refusDe(enSavant), h.id, 'refus des rôles de l’artefact') };
 }
 
 /** Refus de la création d'un artefact par `heroId` avec l'associé de `c` : les rôles (`rolesDeLArtefact`) ; brouillon en
  *  cours sans associé, seul un héros qui ne tient aucun des deux est refusé. ADE II 04 l.92, l.98 */
-function refusDesRoles(s: EtatDInterlude, h: Combatant, def: Pick<ActivityDef, 'tests'>, c: Pick<CompositionDActivite, 'associe'>, conclue: boolean): RaisonDuRefus | null {
+function refusDesRoles(s: EtatDeComposition, h: Combatant, def: Pick<ActivityDef, 'tests'>, c: Pick<CompositionDActivite, 'associe'>, conclue: boolean): RaisonDuRefus | null {
   const cat = catalogueDu(s);
-  if (!conclue && c.associe === undefined) return refusDuMetier(h, def) && refusDuSavoir(h, cat);
-  const roles = rolesDeLArtefact(h, c.associe === undefined ? undefined : herosDe(s, c.associe), def, cat);
+  if (!conclue && c.associe === undefined) return refusDuMetier(s, h, def) && refusDuSavoir(h, cat);
+  const roles = rolesDeLArtefact(s, h, c.associe === undefined ? undefined : herosDe(s, c.associe), def);
   return 'refus' in roles ? roles.refus : null;
 }
 
-/** Refus d'engager un Artisanat : tirage, ouvrage en cours, Métier absent ou, d'un artefact (`estUnArtefact`), ses rôles
- *  (`refusDesRoles`), puis l'ouvrage composé (inconnu, hors commerce, matériaux hors de la bourse). Sans ouvrage choisi,
+/** Refus d'engager un Artisanat : tirage, ouvrage en cours, Métier, outils ou atelier absents (`refusDuMetier`) ou, d'un artefact (`creeUnArtefact`), ses rôles
+ *  (`refusDesRoles`), puis l'ouvrage composé (inconnu, hors commerce, Sort qu'il porte, matériaux hors de la bourse). Sans ouvrage choisi,
  *  seul le héros est jugé ; brouillon en cours, qui tient le Savoir (Magie) d'un artefact compose sans Métier.
  *  Verdict UNIQUE de l'ouvrage composé (`refusDeLaComposition`) et du volet. LDB 23 l.74-78 ; ADE II 04 l.92-98 */
 export function refusDArtisanat(
-  s: EtatDInterlude, heroId: string, def: Pick<ActivityDef, 'tests'>, c: Pick<CompositionDActivite, 'ouvrage' | 'atouts' | 'defauts' | 'associe'>, conclue = true,
+  s: EtatDeComposition, heroId: string, def: Pick<ActivityDef, 'tests'>, c: Pick<CompositionDActivite, 'ouvrage' | 'cibles' | 'atouts' | 'defauts' | 'associe'>, conclue = true,
 ): RaisonDuRefus | null {
   const cat = catalogueDu(s);
   const refus = refusAvantLesActivites(s, heroId);
   const h = herosDe(s, heroId);
   if (refus || !h) return refus;
   if (h.craft) return { motif: 'craftBusy', qui: nomDe(h), ouvrage: { id: h.craft.trappingId } };
-  const tenue = estUnArtefact(c.atouts, cat) ? refusDesRoles(s, h, def, c, conclue)
-    : conclue || refusDuSavoir(h, cat) ? refusDuMetier(h, def) : null;
+  const tenue = creeUnArtefact(h, c, cat) ? refusDesRoles(s, h, def, c, conclue)
+    : conclue || refusDuSavoir(h, cat) ? refusDuMetier(s, h, def) : null;
   if (tenue) return tenue;
   if (c.ouvrage === undefined) return null;
   const tr = findTrappingEnVente(c.ouvrage, cat);
   if (!tr) return { motif: 'equipementInconnu', objet: { id: c.ouvrage } };
-  const spec = ouvrageDArtisanat(tr, c.atouts, c.defauts, h.size, cat);
+  const spec = ouvrageDArtisanat(tr, { ...c, sort: sortDeLOuvrage(c, cat), offerts: materiauxOfferts(s, h, def) }, h.size, cat);
   if (!spec) return { motif: 'craftRefused', raison: outOfTradeReason(tr.label) };
+  const sortImpose = sortDeLaFiche(tr);
+  const cible = sortImpose || porteUnSort(tr) ? refusDuSortALier(s, h, sortImpose ?? c.cibles.spellId, c, conclue)
+    : viseUnGroupe(tr) ? refusDuGroupeAViser(c.ouvrage, c.cibles.groupId, conclue, cat) : null;
+  if (cible || spec.materialsBrass === null) return cible;
   return refusDeBourse(h, fromBrass(spec.materialsBrass), (qui, cout) => ({ motif: 'craftMaterialsKo', qui, cout }));
 }
 
-/** Refus d'une séance de l'artefact en cours de `h` : l'Activité `def`, ses rôles (`refusDesRoles`), puis celle que
- *  l'associé y dépense, de son propre catalogue. ADE II 04 l.98 */
-function refusDeLaSeance(s: EtatDeComposition, h: Combatant, def: ActivityDef, c: Pick<CompositionDActivite, 'associe'>, conclue: boolean): RaisonDuRefus | null {
-  const refus = refusDeLActivite(s, h.id, def) ?? refusDesRoles(s, h, def, c, conclue);
+/** Les ingrédients exotiques que `h` peut verser à une séance de son artefact : ses pièces de créature dont la rareté de
+ *  récolte atteint le seuil de la fiche de règle (`creationDArtefact`). ADE II 04 l.98 ; ZI 13 l.286 */
+export function ingredientsDeLaSeance(h: Pick<Combatant, 'items'>, cat: Catalogue): ItemInstance[] {
+  const { rarete, parSeance } = creationDArtefact(cat).ingredient;
+  return (h.items ?? []).filter((piece) => {
+    const r = rareteDeLaPiece(piece, cat);
+    return r && atteintLaRarete(r, rarete) && !piece.destroyed && unitesDeLObjet(piece) >= parSeance;
+  });
+}
+
+/** L'atelier de l'Entreprise de `h` offre-t-il les matériaux d'un ouvrage de `def` (`metierDeLOuvrage`) ? ADE3 11 l.19 */
+export function materiauxOfferts(s: EtatDeComposition, h: Combatant, def: Pick<ActivityDef, 'tests'>): boolean {
+  const lu = metierDeLOuvrage(s, h, def);
+  return !('refus' in lu) && lu.materiauxOfferts;
+}
+
+/** Refus d'une séance de l'artefact en cours de `h` : l'Activité `def`, ses rôles (`refusDesRoles`), l'ingrédient choisi que
+ *  `h` ne porte plus (`ingredientsDeLaSeance`), puis l'Activité que l'associé y dépense, de son propre
+ *  catalogue. ADE II 04 l.98 */
+function refusDeLaSeance(s: EtatDeComposition, h: Combatant, def: ActivityDef, c: Pick<CompositionDActivite, 'associe' | 'ingredient'>, conclue: boolean): RaisonDuRefus | null {
+  const refus = refusDeLActivite(s, h.id, def) ?? refusDesRoles(s, h, def, c, conclue)
+    ?? (c.ingredient !== undefined && !ingredientsDeLaSeance(h, catalogueDu(s)).some(({ uid }) => uid === c.ingredient) ? { motif: 'choixAFaire' as const, choix: 'ingredient' as const } : null);
   const associe = c.associe === undefined || c.associe === h.id ? undefined : herosDe(s, c.associe);
   return refus ?? (associe ? refusDeLActivite(s, associe.id, activiteDeLAssocie(associe, def, catalogueDu(s))) : null);
 }
@@ -631,14 +803,14 @@ function refusDInvention(s: EtatDeComposition, heroId: string, def: ActivityDef,
 }
 
 /** Refus d'engager la Construction par l'Artisanat de l'invention planifiée : celui de l'Activité, un plan sans
- *  invention de l'édition, puis des matériaux hors de la bourse. CRB 048 l.169 */
-function refusDeConstruction(s: EtatDeDepot, heroId: string): RaisonDuRefus | null {
+ *  invention de l'édition, le Métier (`refusDuMetier`), puis des matériaux hors de la bourse. LDB 23 l.76 ; CRB 048 l.169 */
+function refusDeConstruction(s: EtatDeComposition, heroId: string, def: Pick<ActivityDef, 'tests'>): RaisonDuRefus | null {
   const h = herosDe(s, heroId);
   const inv = h && inventionPlanifiee(h, catalogueDu(s));
   const refus = refusDActivite(s, heroId);
   if (refus || !h) return refus;
   if (!inv) return { motif: 'inventionNonPlanifiee', qui: nomDe(h) };
-  return refusDeBourse(h, fromBrass(inv.materiaux), (qui, cout) => ({ motif: 'craftMaterialsKo', qui, cout }));
+  return refusDuMetier(s, h, def) ?? refusDeBourse(h, fromBrass(inv.materiaux), (qui, cout) => ({ motif: 'craftMaterialsKo', qui, cout }));
 }
 
 /** Refus d'un Talent qu'Apprentissage particulier ne peut pas enseigner au héros : inconnu, ou hors de
@@ -749,7 +921,7 @@ function refusDeDepot(s: EtatDeDepot, heroId: string, kind: GenreDeDepot, montan
 
 /** Les cibles reçues par l'ouverture d'une Activité du catalogue : objet, sort, dépôt, Talent, instance de
  *  Trait psychologique, Source de revenu de l'Entreprise du héros (ADE3 06 l.40, l.46). */
-export interface CiblesChoisies { itemUid?: IdDObjet; spellId?: IdDeSort; depotId?: IdDeDepot; talentId?: IdDeTalent; traitPsy?: IdDeTraitPsyPorte; animalUid?: IdDePossession; disciplineId?: IdDeDisciplineDeDressage; sourceId?: IdDeSource }
+export interface CiblesChoisies { itemUid?: IdDObjet; spellId?: IdDeSort; groupId?: IdDeGroupe; depotId?: IdDeDepot; talentId?: IdDeTalent; traitPsy?: IdDeTraitPsyPorte; animalUid?: IdDePossession; disciplineId?: IdDeDisciplineDeDressage; sourceId?: IdDeSource }
 
 /** Une instance de Trait psychologique visée : son type, et sa Cible si elle en porte une. */
 export interface TraitPsyVise { type: string; cible?: RefDeCible }
@@ -927,8 +1099,8 @@ export function ouvrageACommander(def: Pick<ActivityDef, 'flow'>, c: Pick<Compos
  *  Taille, relevé des Qualités que la commande ajoute ; `undefined` : hors commerce. ADE II 04 l.25-36, l.79 */
 export function prixDeLArtefactCommande(h: Combatant, def: Pick<ActivityDef, 'flow'>, { id, capacites }: { id: string; capacites: readonly string[] }, cat: Catalogue): number | undefined {
   const t = findTrappingEnVente(id, cat);
-  const cote = t && ouvrageDArtisanat(t, capacites, [], h.size, cat);
-  const prix = cote && prixDeLaFiche({ price: fromBrass(cote.priceBrass), qualities: commandeDOuvrage(def)?.qualites }, undefined, cat);
+  const cote = t && ouvrageDArtisanat(t, { atouts: capacites, defauts: [] }, h.size, cat);
+  const prix = cote && cote.priceBrass !== null && prixDeLaFiche({ price: fromBrass(cote.priceBrass), qualities: commandeDOuvrage(def)?.qualites }, undefined, cat);
   return prix ? toBrass(prix) : undefined;
 }
 
@@ -1090,10 +1262,18 @@ export function niveauAFinancer(s: EtatDeComposition, heroId: string, def: Activ
 export const apportsDeLaComposition = (heroId: string, c: Pick<CompositionDActivite, 'apports'>): Record<IdDeHeros, number> =>
   ({ ...c.apports, [heroId]: c.apports?.[heroId] ?? 0 });
 
+/** La Compétence que la composition `c` choisit pour l'atelier de l'Entreprise qu'elle fonde. ADE3 11 l.19 */
+export function competenceDeLaComposition(c: Pick<CompositionDActivite, 'competence'>): RefDesignee | undefined {
+  if (c.competence === undefined) return undefined;
+  const { id, spec } = parseRefKey(c.competence);
+  return spec ? { id, spec } : { id };
+}
+
 /** Refus de financer le niveau à crédit que finance la composition `c` de `def` prise par `heroId` (`niveauAFinancer`) :
  *  un associé qui gère une autre Entreprise ; un apport que la bourse de son héros ne couvre pas ; des apports au-delà du
  *  coût ; puis, la composition conclue, des apports sous l'apport minimal et un créancier à choisir parmi ceux de la sorte
- *  quand ils ne couvrent pas le coût. Sans niveau à crédit, aucun. ADE3 06 l.22, l.24 ; ADE3 08 l.7 */
+ *  quand ils ne couvrent pas le coût, et la Compétence de l'atelier qu'il ouvre (`refusDeLaCompetence`). Sans niveau à
+ *  crédit, aucun. ADE3 06 l.22, l.24 ; ADE3 08 l.7 ; ADE3 11 l.19 */
 function refusDuFinancement(s: EtatDeComposition, heroId: string, def: ActivityDef, c: CompositionDActivite, conclue: boolean): RaisonDuRefus | null {
   const niveau = niveauAFinancer(s, heroId, def, c);
   if (!niveau) return null;
@@ -1108,8 +1288,10 @@ function refusDuFinancement(s: EtatDeComposition, heroId: string, def: ActivityD
     if (bourse) return bourse;
   }
   // ADE3 09 l.51
-  if (niveau.entreprise && Object.values(apports).reduce((x, n) => x + n, 0) < niveau.cout && modificateursDuGenre(s, heroId, 'financementInterdit').length) return { motif: 'financementInterdit' };
-  return refusDesApports(niveau, Object.values(apports).reduce((x, n) => x + n, 0), c.creancier, conclue);
+  const somme = Object.values(apports).reduce((x, n) => x + n, 0);
+  if (niveau.entreprise && somme < niveau.cout && modificateursDuGenre(s, heroId, 'financementInterdit').length) return { motif: 'financementInterdit' };
+  return refusDesApports(niveau, somme, c.creancier, conclue)
+    ?? refusDeLaCompetence(niveau, competenceDeLaComposition(c), catalogueDu(s), conclue);
 }
 
 /** Refus de développer l'Entreprise du preneur `heroId` : il n'en gère aucune, sa dette court sans que l'offre de la
@@ -1442,7 +1624,11 @@ export interface CompositionDActivite {
   /** L'associé du preneur, par défaut lui-même : celui dont l'axe `apport` règle l'apport, ou qui crée l'artefact avec
    *  lui. ADE3 06 l.24 ; ADE II 04 l.98 */
   associe?: IdDeHeros;
+  /** La pièce de créature versée à la séance de l'artefact (`ingredientsDeLaSeance`). ADE II 04 l.98 */
+  ingredient?: IdDObjet;
   creancier?: IdDeCreancier;
+  /** La Compétence que sert l'atelier de l'Entreprise fondée. ADE3 11 l.19 */
+  competence?: IdDeCompetenceDAtelier;
   atouts: IdDeQualiteDArtisanat[];
   defauts: IdDeQualiteDArtisanat[];
 }
@@ -1463,7 +1649,7 @@ export const brouillonDe = (c: CompositionDActivite | undefined, activite: IdDAc
 
 /** Où chaque axe de la composition pose sa valeur dans le brouillon : une cible, l'option d'Entraînement, l'ouvrage, la
  *  structure à bâtir. */
-const POSE_DE_L_AXE = { talent: 'talentId', objet: 'itemUid', sort: 'spellId', traitPsychologique: 'traitPsy', animal: 'animalUid', discipline: 'disciplineId', source: 'sourceId', entrainement: null, ouvrage: null, batiment: null, dieu: null, benediction: null, etablissement: null, vehicule: null, associe: null, creancier: null } as const;
+const POSE_DE_L_AXE = { talent: 'talentId', objet: 'itemUid', sort: 'spellId', groupe: 'groupId', traitPsychologique: 'traitPsy', animal: 'animalUid', discipline: 'disciplineId', source: 'sourceId', entrainement: null, ouvrage: null, batiment: null, dieu: null, benediction: null, etablissement: null, vehicule: null, associe: null, ingredient: null, creancier: null, competence: null } as const;
 /** Un axe de la composition qui pose une valeur dans le brouillon. */
 export type AxeDuBrouillon = keyof typeof POSE_DE_L_AXE;
 
@@ -1476,7 +1662,7 @@ export function poserDansLeBrouillon(c: CompositionDActivite, axe: AxeDuBrouillo
     return { ...c, ouvrage: valeur, atouts: c.atouts.filter((q) => !interdites.some((x) => x === q)) };
   }
   if (axe === 'batiment') {
-    const { dieu: _, benediction: __, creancier: ___, ...sansBenediction } = c;
+    const { dieu: _, benediction: __, creancier: ___, competence: ____, ...sansBenediction } = c;
     return { ...sansBenediction, batiment: valeur };
   }
   if (axe === 'dieu') {
@@ -1508,13 +1694,14 @@ function refusDeComposer(s: EtatDeComposition, heroId: string, c: CompositionDAc
   const h = herosDe(s, heroId);
   const aChoisir = (choix: Extract<RaisonDuRefus, { motif: 'choixAFaire' }>['choix']): RaisonDuRefus | null => (conclue ? { motif: 'choixAFaire', choix } : null);
   if (def.resolver === 'craftExtended' && !h?.craft) return refusDArtisanat(s, heroId, def, c, conclue) ?? (c.ouvrage === undefined ? aChoisir('ouvrage') : null);
-  if (def.resolver === 'craftExtended' && h?.craft?.etape) return refusDeConstruction(s, heroId);
-  if (def.resolver === 'craftExtended' && h?.craft && estUnArtefact(h.craft.atouts, catalogueDu(s))) return refusDeLaSeance(s, h, def, c, conclue);
+  if (def.resolver === 'craftExtended' && h?.craft?.etape) return refusDeConstruction(s, heroId, def);
+  if (def.resolver === 'craftExtended' && h?.craft && creeUnArtefact(h, c, catalogueDu(s))) return refusDeLaSeance(s, h, def, c, conclue);
   if (def.resolver === 'invention') return refusDInvention(s, heroId, def, c.ouvrage) ?? (c.ouvrage === undefined ? aChoisir('ouvrage') : null);
   if (def.resolver === 'entrainement') return c.entrainement === undefined ? refusDeLActivite(s, heroId, def) ?? aChoisir('entrainement') : refusDEntrainement(s, heroId, def.id, c.entrainement);
   if (def.resolver === 'learnTalent' && c.cibles.talentId === undefined) return refusDeLActivite(s, heroId, def) ?? aChoisir('talent');
   const objet = def.flow && objetASpecialiser(def.flow, catalogueDu(s));
-  const refus = objet ? refusDeLActivite(s, heroId, def) ?? refusDeLOuvrageASpecialiser(s, objet, c.ouvrage, conclue)
+  const refus = def.resolver === 'craftExtended' && h ? refusDeLActivite(s, heroId, def) ?? refusDuMetier(s, h, def)
+    : objet ? refusDeLActivite(s, heroId, def) ?? refusDeLOuvrageASpecialiser(s, objet, c.ouvrage, conclue)
     : commandeDOuvrage(def) ? refusDeLActivite(s, heroId, def) ?? refusDeCommanderUnArtefact(s, heroId, def, c, conclue)
     : sortesABatir(def).length ? refusDeLActivite(s, heroId, def) ?? refusDuBatiment(s, heroId, def, c, conclue)
     : viseUnEtablissement(def) ? refusDeLActivite(s, heroId, def) ?? (etablissementDeLaComposition(s, heroId, def, c) ? null : aChoisir('etablissement'))
@@ -1638,15 +1825,17 @@ function voiesDeLaSource(h: Combatant, source: Pick<SourceAtteinte, 'tests'>, ca
 
 /** Le Test de gain de `h` : l'Activité Revenus de son édition (`activiteDuVerbe`), sa meilleure voie de gain, celle de la
  *  Source de revenu `source` quand il la prend (`voiesDeLaSource`), sinon de sa carrière (`voiesDeGain`), par `testValue`,
- *  la Difficulté de l'Activité pour lui (`classGatedDifficulty`), et le modificateur de la Source (`mod`), lié à la rangée
- *  qui l'a posé ; `undefined`
- *  sans l'Activité ou sans voie. SEUL déploiement des voies d'une Source, pour les Revenus et le travail. LDB 08 l.110 ;
- *  CRB 048 l.143 ; ADE3 06 l.40 ; ADE3 09 l.67 */
-export function testDeGain(h: Combatant, cat: Catalogue, source?: Pick<SourceAtteinte, 'tests' | 'mod'>): { revenus: ActivityDef; test: TestDesigne; difficulty: Difficulty; mod?: ModLine } | undefined {
+ *  la Difficulté de l'Activité pour lui (`classGatedDifficulty`), et ses modificateurs : par une Source, le sien (`mod`), lié
+ *  à la rangée qui l'a posé, et celui de l'atelier de l'Entreprise, compté dans le choix de la voie (`meilleureVoie`) ;
+ *  `undefined` sans l'Activité ou sans voie. SEUL déploiement des voies d'une Source, pour les Revenus et le travail. LDB 08 l.110 ;
+ *  CRB 048 l.143 ; ADE3 06 l.40 ; ADE3 09 l.67 ; ADE3 11 l.19 */
+export function testDeGain(s: EtatDeLAtelier, h: Combatant, source?: Pick<SourceAtteinte, 'tests' | 'mod'>): { revenus: ActivityDef; test: TestDesigne; difficulty: Difficulty; mods: ModLine[] } | undefined {
+  const cat = catalogueDu(s);
   const revenus = activiteDuVerbe(h, 'income', cat);
-  const test = maxBy(source ? voiesDeLaSource(h, source, cat) : voiesDeGain(h, cat), (v) => testValue(h, v, undefined, cat))?.item;
-  const mod = source?.mod && { label: t('entreprise.modDeGain'), value: source.mod.mod, famille: 'jet' as const, ref: { category: 'effectTableRows', id: source.mod.rangee } };
-  return revenus && test ? { revenus, test, difficulty: classGatedDifficulty(revenus, h, cat), ...(mod ? { mod } : {}) } : undefined;
+  const voie = source ? meilleureVoie(s, h, voiesDeLaSource(h, source, cat)) : undefined;
+  const test = source ? voie?.test : maxBy(voiesDeGain(h, cat), (v) => testValue(h, v, undefined, cat))?.item;
+  const mod: ModLine | undefined = source?.mod && { label: t('entreprise.modDeGain'), value: source.mod.mod, famille: 'jet', ref: { category: 'effectTableRows', id: source.mod.rangee } };
+  return revenus && test ? { revenus, test, difficulty: classGatedDifficulty(revenus, h, cat), mods: [...(mod ? [mod] : []), ...(voie?.mods ?? [])] } : undefined;
 }
 
 /** Pré-jet d'une Activité d'interlude : la spec de Test de `travelActivitySpec`. */
@@ -1658,7 +1847,7 @@ export interface ContexteDePreJet { ouvrage?: { difficulty: Difficulty } }
 /** Voies du Test d'Activité que son résolveur DÉRIVE du héros (`OUVERTURE` `derivee`), et les
  *  modificateurs qu'il pose ; `{}` = les voies déclarées par la donnée ; `undefined` = la cible ou la
  *  compétence que l'ouverture lit manque. LDB 08 l.110, LDB 23 l.66-102, LDB 23 l.220-234, ACE 12 l.21,
- *  ADE II 4 l.41, VDM 02 l.129-141 */
+ *  ADE II 4 l.41, VDM 02 l.129-141, ADE3 11 l.19 */
 function voiesDuTest(
   s: EtatDeComposition, h: Combatant, def: ActivityDef, cibles: CiblesChoisies, fails: Record<string, number>, ctx: ContexteDePreJet,
 ): { voies?: VoieDActivite[]; mods?: ModLine[] } | undefined {
@@ -1673,13 +1862,17 @@ function voiesDuTest(
       if (def.tests?.length) return {};
       if (cibles.sourceId === undefined) return { voies: voiesDeGain(h, cat).map((test) => ({ test })) };
       const source = sourceDuHeros(s, h.id, cibles.sourceId);
-      const gain = source && testDeGain(h, cat, source);
-      return gain ? { voies: [{ test: gain.test }], ...(gain.mod ? { mods: [gain.mod] } : {}) } : undefined;
+      const gain = source && testDeGain(s, h, source);
+      return gain ? { voies: [{ test: gain.test }], mods: gain.mods } : undefined;
     }
     case 'craftExtended': {
       const ouvrage = ctx.ouvrage ?? h.craft;
-      const metier = metierOf(h, def);
-      return ouvrage && metier ? { voies: [{ test: { skill: { id: metier.id, ...(metier.spec ? { spec: metier.spec } : {}) } }, difficulty: ouvrage.difficulty }] } : undefined;
+      const lu = metierDeLOuvrage(s, h, def);
+      return ouvrage && !('refus' in lu) ? { voies: [{ test: { skill: lu.metier }, difficulty: ouvrage.difficulty }], mods: lu.mods } : undefined;
+    }
+    case 'invention': {
+      const voie = meilleureVoie(s, h, testsDeLActivite(def));
+      return voie && { voies: [{ test: voie.test }], mods: voie.mods };
     }
     case 'learnTalent': {
       const talent = entreeDe('talents', cibles.talentId, cat);

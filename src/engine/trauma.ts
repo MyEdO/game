@@ -39,7 +39,8 @@ import { brasDeLaMain, mainDuBras } from './localisations';
 import type { CritEscalation } from '../data/schemas/catalogue/criticals';
 import type { CibleEtendue } from '../data/schemas/grammaire/valeurs';
 import { refCouvre, type RefDesignee } from '../data/schemas/grammaire/ref';
-import type { FlowTestNode } from './flowCore';
+import { opAvecLArgument, type FlowTestNode } from './flowCore';
+import { argumentDeLObjet } from './argumentDeLObjet';
 import { poserEnjeu } from './enjeuDuTest';
 import { isPainless, traitPassiveMods } from './traits/dispatch';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
@@ -1104,9 +1105,9 @@ export function aPassifVisible(c: Combatant, cat: Catalogue = catalogueDuProcess
 }
 
 /** Les ops passives de l'ARME, lues par `weaponPassiveOps`. */
-const OPS_DE_L_ARME: ReadonlySet<OpPassive['op']> = new Set(['weaponRollMod', 'weaponDamageMod', 'armourPierce', 'critOnRoll']);
+const OPS_DE_L_ARME: ReadonlySet<OpPassive['op']> = new Set(['weaponRollMod', 'weaponDamageMod', 'armourPierce', 'critOnRoll', 'multiplieLesBlessures']);
 
-/** Les ops de PORTEUR des Qualités des objets portés ou tenus (`isHeld`), chaque Qualité une fois par argument. LDB 60 l.54 ;
+/** Les ops de PORTEUR des Qualités des objets portés ou tenus (`passifsDesQualitesPortees`). LDB 60 l.54 ;
  *  CRB 084 l.47 ; ADE II 04 l.216 */
 function qualitesPorteesMods(c: Combatant, cat: Catalogue): PassiveMod[] {
   return passifsDesQualitesPortees(c, cat).flatMap(({ src, ops }) => ops
@@ -1174,7 +1175,11 @@ export function passiveMods(c: Combatant, cat: Catalogue = catalogueDuProcessus(
   // (skillMod des Bésicles…) émis kind 'intrinseque' — comme les mutations. Les objets RANGÉS (inside) ne
   // comptent pas (ni equipped ni tenus). Lu par `passiveSkillSum` → `testValue`.
   for (const { objet, src, ops } of passifsDeFicheDesObjets(c)) {
-    for (const op of ops) out.push({ op, kind: 'intrinseque', src: { category: 'trappings', id: src.id }, label: objet.label });
+    const instance = argumentDeLObjet(objet, entreeDe('trappings', src.id, cat), cat, c);
+    for (const gabarit of ops) {
+      const op = opAvecLArgument(gabarit, instance);
+      if (op) out.push({ op, kind: 'intrinseque', src: { category: 'trappings', id: src.id }, label: objet.label });
+    }
   }
   // Traits à modificateur de PROFIL appliqués en DIRECT (LDB 85 : Élite/Coriace/Brutal/Rapide… facultatifs,
   // statbloc d'éditeur, traits accordés) — leurs `PassiveMod` (vocab GameOp unifié, `TraitData.passive`) émis
@@ -1198,7 +1203,8 @@ export function passiveMods(c: Combatant, cat: Catalogue = catalogueDuProcessus(
   // `src` (séquelles) ne sont pas suspendables : rien ne les nomme.
   // (#1695) Une fenêtre de Détermination NOMME l'État qu'elle écarte (LDB 17 l.61, « Retirez un État ») :
   // le mod interrogé porte son id quand c'est une op `condition`, et lui seul tombe.
-  return out.filter((m) => !sourceSuspended(c, m.src, m.op.op === 'condition' ? m.op.id.id : undefined));
+  const ignores = new Set<string>(out.flatMap(({ op }) => (op.op === 'ignoreStatePenalties' && op.etats && (!op.enCombat || c.initiative !== undefined) ? op.etats : [])));
+  return out.filter((m) => !(m.src?.category === 'etats' && ignores.has(m.src.id)) && !sourceSuspended(c, m.src, m.op.op === 'condition' ? m.op.id.id : undefined));
 }
 
 /** Ops PASSIVES de type `op` collectées (kind aplati), filtrées par mode de combinaison quand il importe :

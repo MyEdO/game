@@ -144,9 +144,9 @@ describe('la bête guérie garde son immunité (LDB 20 l.127-129 ; #6306)', () =
   it('épreuve tirée : chaque exposé tire la sienne, les crans de l’exposition s’y ajoutent (Lustria 79 l.111-126)', () => {
     const du = (de: number, difficultyShift?: number) => contagionsDues(heros('h1'), [{ disease: TIREE, ...(difficultyShift ? { difficultyShift } : {}) }], 0, deFixe(de), CATALOGUE)
       .map((d) => [d.sujet, d.difficulty]);
-    expect(du(1)).toEqual([[{ skill: { id: 'resistance' }, disease: TIREE }, 'intermediaire']]);
-    expect(du(9)).toEqual([[{ skill: { id: 'calme' }, disease: TIREE }, 'complexe']]);
-    expect(du(9, -1)).toEqual([[{ skill: { id: 'calme' }, disease: TIREE }, 'difficile']]);
+    expect(du(1)).toEqual([[{ skill: { id: 'resistance' }, disease: TIREE, contexte: 'contraction' }, 'intermediaire']]);
+    expect(du(9)).toEqual([[{ skill: { id: 'calme' }, disease: TIREE, contexte: 'contraction' }, 'complexe']]);
+    expect(du(9, -1)).toEqual([[{ skill: { id: 'calme' }, disease: TIREE, contexte: 'contraction' }, 'difficile']]);
   });
 });
 

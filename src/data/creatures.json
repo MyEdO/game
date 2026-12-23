@@ -2224,7 +2224,8 @@
     },
     "grantGroups": [
       "bete",
-      "monstres"
+      "monstres",
+      "fimir"
     ],
     "milieux": [
       "marais"
@@ -7808,7 +7809,7 @@
     },
     "harvest": {
       "rarity": "unique",
-      "danger": "mortelle",
+      "danger": "menacante",
       "uses": "La corne broyée d'un grand rhinox guérit tous les maux"
     },
     "genre": {
@@ -8500,7 +8501,7 @@
       "page": 36
     },
     "harvest": {
-      "rarity": "unique",
+      "rarity": "commune",
       "danger": "inoffensive",
       "uses": "On peut prédire l'avenir en jetant ses écailles dans l'eau"
     },
@@ -20916,7 +20917,7 @@
       },
       {
         "id": "outils-professionnels",
-        "spec": "Cartographe"
+        "spec": "cartographe"
       },
       {
         "id": "pistolet"
@@ -93953,7 +93954,7 @@
       },
       {
         "id": "outils-professionnels",
-        "spec": "Maréchal-ferrant"
+        "spec": "marechal-ferrant"
       }
     ],
     "spells": [],

@@ -12,19 +12,14 @@ import { collectionDuCatalogue, entreeDe, type Catalogue } from '../data/schemas
 import { poolDeSpecs } from '../data/schemas/catalogue/ids';
 import { dataLabel } from '../data/schemas/dataLabel';
 import type { TableDeCibles } from '../data/schemas/grammaire/mecanique';
+import type { ChoixDOp } from './opAChoix';
 import type { TraitPose } from '../data/schemas/grammaire/reference';
-import type { PlayerText } from '../i18n/playerText';
 import { groupMatch, groupesDe } from './groups';
 
 type OctroiDeTrait = Extract<GameOp, { op: 'grantTrait' }>;
 
-export interface ChoixDuTrait {
-  key: string;
-  label: PlayerText;
-}
-
 /** EDOC 13 l.245 ; LDB 85 l.207 ; LDB 47 l.5-11 ; LDB 51 l.5 ; ADE II 02 l.776. */
-export function choixDuTrait(id: string, porteur: Combatant, cat: Catalogue = catalogueDuProcessus()): ChoixDuTrait[] {
+export function choixDuTrait(id: string, porteur: Combatant, cat: Catalogue = catalogueDuProcessus()): ChoixDOp[] {
   const trait = entreeDe('traits', id, cat);
   if (!trait?.capabilities?.spellcaster) return [];
   const groupes = groupesDe(porteur, cat);
@@ -43,11 +38,6 @@ export function choixDuTrait(id: string, porteur: Combatant, cat: Catalogue = ca
 export function tablesDuTirage(o: Pick<OctroiDeTrait, 'cible'>): TableDeCibles[] {
   const cible = o.cible;
   return cible ? Array.from({ length: cible.pick }, () => cible.table.id) : [];
-}
-
-export function resoudreLeChoixDuTrait(o: OctroiDeTrait, arg: string): OctroiDeTrait {
-  const { choix: _choix, ...octroi } = o;
-  return { ...octroi, trait: { ...o.trait, arg } };
 }
 
 type OctroiPose = Pick<OctroiDeTrait, 'trait' | 'cible' | 'indicePerSL' | 'choix'>;

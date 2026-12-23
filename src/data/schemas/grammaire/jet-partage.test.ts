@@ -153,11 +153,11 @@ describe('Test fixe d’équipage (MDG 14 l.98-104, MDG 15 l.159-164, l.174-178)
   });
 });
 
-describe('argDifficulty — au seul Test de flux', () => {
-  it('le Test de flux porte `argDifficulty` ; le Test de scène et le Test fixe, non', () => {
-    expect(champ(flowTestSchema, 'argDifficulty')).toBeDefined();
-    expect(champ(testDeSceneSchema, 'argDifficulty')).toBeUndefined();
-    expect(champ(testFixeSchema, 'argDifficulty')).toBeUndefined();
+describe.each(['argDifficulty', 'argGroup'])('%s — au seul Test de flux', (marqueur) => {
+  it('le Test de flux le porte ; le Test de scène et le Test fixe, non', () => {
+    expect(champ(flowTestSchema, marqueur)).toBeDefined();
+    expect(champ(testDeSceneSchema, marqueur)).toBeUndefined();
+    expect(champ(testFixeSchema, marqueur)).toBeUndefined();
   });
 });
 

@@ -112,6 +112,13 @@ describe('testAnnonce — le jet vient du FLUX, en ids stables', () => {
     expect(testAnnonce(flow, contexte)).toEqual({ skill: { id: 'metier', spec: 'charpentier' }, difficulty: 'intermediaire', drCible: 5 });
   });
 
+  it('Test que jette l’interlocuteur : l’annonce le dit', () => {
+    const flow = { ...testDIntuition, test: { ...(testDIntuition as { test: object }).test, interlocuteur: true } } as Flow;
+    const annonce = testAnnonce(flow, contexte);
+    expect(annonce).toEqual({ skill: { id: 'intuition' }, difficulty: 'difficile', interlocuteur: true });
+    expect(libelleDuTestAnnonce(annonce!)).not.toBe(libelleDuTestAnnonce({ ...annonce!, interlocuteur: undefined }));
+  });
+
   it('flux SANS jet (ou absent) : aucun tag à annoncer', () => {
     expect(testAnnonce(undefined, contexte)).toBeUndefined();
     expect(testAnnonce({ kind: 'sequence', etapes: [{ kind: 'effet', effet: { type: 'endDialogue' } }] } as Flow, contexte)).toBeUndefined();

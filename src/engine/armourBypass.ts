@@ -103,7 +103,7 @@ const magicAPOf = (c: Combatant, attaque: Weapon['type'] | undefined): number =>
   Math.max(0, effetsDArmureContre(c, attaque).reduce((s, e) => s + (e.apAll ?? 0), 0));
 
 /** Les PA à `loc` des pièces portées qui sont des objets magiques (`objetMagique`), comptés avec leur couche.
- *  ADE II 04 l.349 */
+ *  ADE II 04 l.221, l.349 */
 const paMagiquesPortes = (c: Combatant, loc: HitLocation, cat: Catalogue): number =>
   wornArmourPoints(piecesPorteesA(c, loc, cat).filter((i) => estUnObjetMagique(i, cat)), undefined, cat)[loc];
 

@@ -10633,7 +10633,11 @@
         },
         "availability": "rare"
       }
-    ]
+    ],
+    "specsSource": "metiers",
+    "outillage": {
+      "role": "atelier"
+    }
   },
   {
     "id": "atelier-apothicaire",
@@ -10673,7 +10677,13 @@
         },
         "availability": "rare"
       }
-    ]
+    ],
+    "outillage": {
+      "role": "atelier",
+      "metiers": [
+        "apothicaire"
+      ]
+    }
   },
   {
     "id": "atelier-charpentier",
@@ -10713,7 +10723,17 @@
         },
         "availability": "rare"
       }
-    ]
+    ],
+    "outillage": {
+      "role": "atelier",
+      "metiers": [
+        "charpentier",
+        "charpentier-naval",
+        "constructeur-de-navires",
+        "construction-de-bateaux"
+      ]
+    },
+    "maison": "Le livre ne nomme que le charpentier (LDB 69 l.5-30) : servir aussi le charpentier naval et le constructeur de navires ou de bateaux est une valeur maison révisable."
   },
   {
     "id": "atelier-forgeron",
@@ -10753,7 +10773,18 @@
         },
         "availability": "rare"
       }
-    ]
+    ],
+    "outillage": {
+      "role": "atelier",
+      "metiers": [
+        "forgeron",
+        "armurier",
+        "batteur-d-armure",
+        "ferronnier",
+        "marechal-ferrant"
+      ]
+    },
+    "maison": "Le livre ne nomme que le forgeron (LDB 69 l.5-30) : servir aussi l’armurier, le batteur d’armure, le ferronnier et le maréchal-ferrant est une valeur maison révisable."
   },
   {
     "id": "atelier-graveur",
@@ -10793,7 +10824,13 @@
         },
         "availability": "rare"
       }
-    ]
+    ],
+    "outillage": {
+      "role": "atelier",
+      "metiers": [
+        "graveur"
+      ]
+    }
   },
   {
     "id": "atelier-artiste",
@@ -10833,7 +10870,15 @@
         },
         "availability": "rare"
       }
-    ]
+    ],
+    "outillage": {
+      "role": "atelier",
+      "metiers": [
+        "artiste",
+        "peintre"
+      ]
+    },
+    "maison": "Le livre ne nomme que l’artiste (LDB 69 l.5-30) : servir aussi le peintre est une valeur maison révisable."
   },
   {
     "id": "atelier-herboriste",
@@ -10873,7 +10918,13 @@
         },
         "availability": "rare"
       }
-    ]
+    ],
+    "outillage": {
+      "role": "atelier",
+      "metiers": [
+        "herboriste"
+      ]
+    }
   },
   {
     "id": "atelier-ingenieur",
@@ -10913,7 +10964,13 @@
         },
         "availability": "rare"
       }
-    ]
+    ],
+    "outillage": {
+      "role": "atelier",
+      "metiers": [
+        "ingenieur"
+      ]
+    }
   },
   {
     "id": "atelier-medecin",
@@ -10993,7 +11050,11 @@
         },
         "availability": "limitee"
       }
-    ]
+    ],
+    "specsSource": "metiers",
+    "outillage": {
+      "role": "outils"
+    }
   },
   {
     "id": "outils-professionnels-apothicaire",
@@ -11033,7 +11094,13 @@
         },
         "availability": "limitee"
       }
-    ]
+    ],
+    "outillage": {
+      "role": "outils",
+      "metiers": [
+        "apothicaire"
+      ]
+    }
   },
   {
     "id": "outils-professionnels-charpentier",
@@ -11073,7 +11140,17 @@
         },
         "availability": "limitee"
       }
-    ]
+    ],
+    "outillage": {
+      "role": "outils",
+      "metiers": [
+        "charpentier",
+        "charpentier-naval",
+        "constructeur-de-navires",
+        "construction-de-bateaux"
+      ]
+    },
+    "maison": "Le livre ne nomme que le charpentier (LDB 69 l.5-30) : servir aussi le charpentier naval et le constructeur de navires ou de bateaux est une valeur maison révisable."
   },
   {
     "id": "outils-professionnels-forgeron",
@@ -11113,7 +11190,18 @@
         },
         "availability": "limitee"
       }
-    ]
+    ],
+    "outillage": {
+      "role": "outils",
+      "metiers": [
+        "forgeron",
+        "armurier",
+        "batteur-d-armure",
+        "ferronnier",
+        "marechal-ferrant"
+      ]
+    },
+    "maison": "Le livre ne nomme que le forgeron (LDB 69 l.5-30) : servir aussi l’armurier, le batteur d’armure, le ferronnier et le maréchal-ferrant est une valeur maison révisable."
   },
   {
     "id": "outils-professionnels-graveur",
@@ -11153,7 +11241,13 @@
         },
         "availability": "limitee"
       }
-    ]
+    ],
+    "outillage": {
+      "role": "outils",
+      "metiers": [
+        "graveur"
+      ]
+    }
   },
   {
     "id": "outils-professionnels-artiste",
@@ -11193,7 +11287,15 @@
         },
         "availability": "limitee"
       }
-    ]
+    ],
+    "outillage": {
+      "role": "outils",
+      "metiers": [
+        "artiste",
+        "peintre"
+      ]
+    },
+    "maison": "Le livre ne nomme que l’artiste (LDB 69 l.5-30) : servir aussi le peintre est une valeur maison révisable."
   },
   {
     "id": "outils-professionnels-herboriste",
@@ -11233,7 +11335,13 @@
         },
         "availability": "limitee"
       }
-    ]
+    ],
+    "outillage": {
+      "role": "outils",
+      "metiers": [
+        "herboriste"
+      ]
+    }
   },
   {
     "id": "outils-professionnels-ingenieur",
@@ -11273,7 +11381,13 @@
         },
         "availability": "limitee"
       }
-    ]
+    ],
+    "outillage": {
+      "role": "outils",
+      "metiers": [
+        "ingenieur"
+      ]
+    }
   },
   {
     "id": "outils-professionnels-medecin",
@@ -11377,6 +11491,12 @@
       "book": "livre-de-base",
       "page": 53,
       "note": "LDB 08 l.199"
+    },
+    "outillage": {
+      "role": "atelier",
+      "metiers": [
+        "imprimerie"
+      ]
     }
   },
   {
@@ -11405,6 +11525,12 @@
       "book": "vents-de-la-magie",
       "page": 50,
       "note": "VDM 03 l.659"
+    },
+    "outillage": {
+      "role": "outils",
+      "metiers": [
+        "alchimiste"
+      ]
     }
   },
   {
@@ -11432,6 +11558,12 @@
       "book": "vents-de-la-magie",
       "page": 160,
       "note": "VDM 12 l.356"
+    },
+    "outillage": {
+      "role": "atelier",
+      "metiers": [
+        "alchimiste"
+      ]
     }
   },
   {
@@ -21427,9 +21559,421 @@
           {
             "id": "inoffensive"
           }
+        ],
+        "passive": [
+          {
+            "op": "castingNumberMod",
+            "modificateur": {
+              "delta": -1,
+              "min": 0,
+              "scope": {
+                "domains": [
+                  "$arg"
+                ]
+              },
+              "source": {
+                "book": "core-rulebook-5e",
+                "page": 315,
+                "note": "CRB 099 l.20"
+              }
+            }
+          }
         ]
       }
-    ]
+    ],
+    "specsSource": "arcaneDomains",
+    "passive": [
+      {
+        "op": "castingNumberMod",
+        "modificateur": {
+          "delta": -1,
+          "min": 0,
+          "scope": {
+            "domains": [
+              "$arg"
+            ],
+            "commun": true
+          },
+          "source": {
+            "book": "vents-de-la-magie",
+            "page": 152,
+            "note": "VDM 12 l.48"
+          }
+        }
+      }
+    ],
+    "effects": [
+      {
+        "trigger": "onDayStart",
+        "on": "soi",
+        "flow": {
+          "kind": "si",
+          "condition": {
+            "kind": "domaineDeLObjet",
+            "parmi": [
+              "dhar",
+              "necromancie",
+              "demonologie"
+            ]
+          },
+          "alors": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "target",
+              "ops": [
+                {
+                  "op": "corruptionExposure",
+                  "level": "mineure"
+                }
+              ]
+            }
+          }
+        }
+      }
+    ],
+    "maison": "VDM 12 l.46 : le bâton attire « les Vents de Magie que le lanceur de sorts utilise » ; lecture maison révisable : un bâton sans Domaine nommé suit celui de son porteur. VDM 12 l.50 : le bâton qui attire Dhar est source d’Exposition Mineure ; lecture maison révisable (ADE II 04 l.430-432) : celui de la Nécromancie, de la Démonologie ou de la Magie du Chaos, pas celui de la Sorcellerie, qui puise dans tous les Vents.",
+    "artefact": {
+      "id": "baton"
+    }
+  },
+  {
+    "id": "baguette-de-jade",
+    "type": "trappings",
+    "label": "Baguette de jade",
+    "accord": "feminin",
+    "categorie": "melee",
+    "subType": {
+      "id": "base"
+    },
+    "improvised": true,
+    "enc": 0,
+    "availability": null,
+    "reach": "Variable",
+    "loc": null,
+    "pa": null,
+    "damage": {
+      "plusBF": true,
+      "flat": 1
+    },
+    "qualities": [
+      {
+        "id": "inoffensive"
+      },
+      {
+        "id": "magique"
+      }
+    ],
+    "descRef": {
+      "book": "archives-de-l-empire-2",
+      "ch": "04",
+      "parts": [
+        {
+          "kind": "cellule",
+          "sec": "tableau-des-baguettes",
+          "secOcc": 1,
+          "row": "01–32",
+          "col": "Capacité",
+          "sum": "36e953bb4f12d182"
+        }
+      ]
+    },
+    "price": null,
+    "source": {
+      "book": "archives-de-l-empire-2",
+      "page": 65,
+      "note": "ADE II 04 l.448"
+    },
+    "shape": {
+      "id": "baton"
+    },
+    "enMainPrincipale": true,
+    "passive": [
+      {
+        "op": "multiplieLesSorts",
+        "axe": "portee",
+        "facteur": 2
+      }
+    ],
+    "maison": "ADE II 04 l.442 décrit un bâton court d’environ 30 centimètres, sans profil d’arme : il frappe comme une Arme improvisée (LDB 62 l.31).",
+    "artefact": {
+      "id": "baguette"
+    }
+  },
+  {
+    "id": "baguette-de-jais",
+    "type": "trappings",
+    "label": "Baguette de jais",
+    "accord": "feminin",
+    "categorie": "melee",
+    "subType": {
+      "id": "base"
+    },
+    "improvised": true,
+    "enc": 0,
+    "availability": null,
+    "reach": "Variable",
+    "loc": null,
+    "pa": null,
+    "damage": {
+      "plusBF": true,
+      "flat": 1
+    },
+    "qualities": [
+      {
+        "id": "inoffensive"
+      },
+      {
+        "id": "magique"
+      }
+    ],
+    "descRef": {
+      "book": "archives-de-l-empire-2",
+      "ch": "04",
+      "parts": [
+        {
+          "kind": "cellule",
+          "sec": "tableau-des-baguettes",
+          "secOcc": 1,
+          "row": "33–52",
+          "col": "Capacité",
+          "sum": "8e84e24dedffd2c6"
+        }
+      ]
+    },
+    "price": null,
+    "source": {
+      "book": "archives-de-l-empire-2",
+      "page": 65,
+      "note": "ADE II 04 l.449"
+    },
+    "shape": {
+      "id": "baton"
+    },
+    "enMainPrincipale": true,
+    "passive": [
+      {
+        "op": "multiplieLesSorts",
+        "axe": "duree",
+        "facteur": 2
+      }
+    ],
+    "maison": "ADE II 04 l.442 décrit un bâton court d’environ 30 centimètres, sans profil d’arme : il frappe comme une Arme improvisée (LDB 62 l.31).",
+    "artefact": {
+      "id": "baguette"
+    }
+  },
+  {
+    "id": "baguette-tellurique",
+    "type": "trappings",
+    "label": "Baguette tellurique",
+    "accord": "feminin",
+    "categorie": "melee",
+    "subType": {
+      "id": "base"
+    },
+    "improvised": true,
+    "enc": 0,
+    "availability": null,
+    "reach": "Variable",
+    "loc": null,
+    "pa": null,
+    "damage": {
+      "plusBF": true,
+      "flat": 1
+    },
+    "qualities": [
+      {
+        "id": "inoffensive"
+      },
+      {
+        "id": "magique"
+      }
+    ],
+    "descRef": {
+      "book": "archives-de-l-empire-2",
+      "ch": "04",
+      "parts": [
+        {
+          "kind": "cellule",
+          "sec": "tableau-des-baguettes",
+          "secOcc": 1,
+          "row": "53–74",
+          "col": "Capacité",
+          "sum": "ddaee6670406afd4"
+        }
+      ]
+    },
+    "price": null,
+    "source": {
+      "book": "archives-de-l-empire-2",
+      "page": 65,
+      "note": "ADE II 04 l.450"
+    },
+    "shape": {
+      "id": "baton"
+    },
+    "enMainPrincipale": true,
+    "passive": [
+      {
+        "op": "imparfaiteMineureIgnoree"
+      }
+    ],
+    "recharge": {
+      "heures": 24
+    },
+    "maison": "ADE II 04 l.442 décrit un bâton court d’environ 30 centimètres, sans profil d’arme : il frappe comme une Arme improvisée (LDB 62 l.31).",
+    "artefact": {
+      "id": "baguette"
+    }
+  },
+  {
+    "id": "baguette-des-vents",
+    "type": "trappings",
+    "label": "Baguette des vents",
+    "accord": "feminin",
+    "categorie": "melee",
+    "subType": {
+      "id": "base"
+    },
+    "improvised": true,
+    "enc": 0,
+    "availability": null,
+    "reach": "Variable",
+    "loc": null,
+    "pa": null,
+    "damage": {
+      "plusBF": true,
+      "flat": 1
+    },
+    "qualities": [
+      {
+        "id": "inoffensive"
+      },
+      {
+        "id": "magique"
+      }
+    ],
+    "descRef": {
+      "book": "archives-de-l-empire-2",
+      "ch": "04",
+      "parts": [
+        {
+          "kind": "cellule",
+          "sec": "tableau-des-baguettes",
+          "secOcc": 1,
+          "row": "75–95",
+          "col": "Capacité",
+          "sum": "f137535865a5f187"
+        }
+      ]
+    },
+    "price": null,
+    "source": {
+      "book": "archives-de-l-empire-2",
+      "page": 65,
+      "note": "ADE II 04 l.451"
+    },
+    "shape": {
+      "id": "baton"
+    },
+    "enMainPrincipale": true,
+    "consumable": {
+      "kind": "si",
+      "condition": {
+        "kind": "roundDeCombat"
+      },
+      "alors": {
+        "kind": "effet",
+        "effet": {
+          "type": "ops",
+          "ops": [
+            {
+              "op": "effetDurable",
+              "effet": "vents-defavorables-ignores",
+              "durationRounds": {
+                "dice": {
+                  "n": 1,
+                  "sides": 10
+                }
+              }
+            }
+          ]
+        }
+      }
+    },
+    "recharge": {
+      "heures": 24
+    },
+    "maison": "ADE II 04 l.442 décrit un bâton court d’environ 30 centimètres, sans profil d’arme : il frappe comme une Arme improvisée (LDB 62 l.31).",
+    "artefact": {
+      "id": "baguette"
+    }
+  },
+  {
+    "id": "baton-interdit",
+    "type": "trappings",
+    "label": "Bâton interdit",
+    "accord": "masculin",
+    "categorie": "melee",
+    "subType": {
+      "id": "base"
+    },
+    "improvised": true,
+    "enc": 0,
+    "availability": null,
+    "reach": "Variable",
+    "loc": null,
+    "pa": null,
+    "damage": {
+      "plusBF": true,
+      "flat": 1
+    },
+    "qualities": [
+      {
+        "id": "inoffensive"
+      },
+      {
+        "id": "magique"
+      }
+    ],
+    "descRef": {
+      "book": "archives-de-l-empire-2",
+      "ch": "04",
+      "parts": [
+        {
+          "kind": "cellule",
+          "sec": "tableau-des-baguettes",
+          "secOcc": 1,
+          "row": "96–00",
+          "col": "Capacité",
+          "sum": "e9a40afe01a6c963"
+        }
+      ]
+    },
+    "price": null,
+    "source": {
+      "book": "archives-de-l-empire-2",
+      "page": 65,
+      "note": "ADE II 04 l.452"
+    },
+    "shape": {
+      "id": "baton"
+    },
+    "enMainPrincipale": true,
+    "passive": [
+      {
+        "op": "blessuresContreDR",
+        "plafond": 3
+      }
+    ],
+    "recharge": {
+      "heures": 24
+    },
+    "maison": "ADE II 04 l.442 décrit un bâton court d’environ 30 centimètres, sans profil d’arme : il frappe comme une Arme improvisée (LDB 62 l.31).",
+    "artefact": {
+      "id": "baguette"
+    }
   },
   {
     "id": "parchemin-de-sort",
@@ -21443,7 +21987,7 @@
     "enc": 0,
     "availability": null,
     "qualities": [],
-    "desc": "Parmi les nombreux artefacts qui servent aux sorciers à lier un sort à un objet, les parchemins sont les plus courants et les plus éphémères. Ils sont généralement produits pour qu'un lecteur, même s'il n'est pas sorcier, puisse lancer un sort sans avoir à passer par l'étape dangereuse de la focalisation des Vents de Magie. Des sceaux et des diagrammes contiennent l'énergie magique sur le parchemin, et pour lancer le sort il faut simplement lire les mots de commande écrits dessus.\n\nSi un Personnage trouve un parchemin, effectuez deux lancers de dés. Dans le tableau qui suit, le premier lancer détermine le Domaine auquel appartient le Sort et le second détermine son Niveau d'Incantation maximum. Le MJ doit choisir un Sort du Domaine approprié dont le NI reste inférieur ou égal, mais proche, à celui obtenu avec le lancer. Si pour n'importe quel Sort du Domaine, le NI obtenu est trop bas, choisissez celui qui a le plus petit NI.\n\nL'utilisation d'un parchemin qui produit un Sort du Domaine de la Sorcellerie est considérée comme une source d'Exposition Mineure à la Corruption. Ceux qui provoquent un Sort du Domaine de la Démonologie, de la Nécromancie ou de la Magie du Chaos équivalent à une source d'Exposition Modérée à la Corruption. Voir **WFJDR**, page 182 pour plus d'information sur la Corruption.\n\nAfin de se servir d'un parchemin, le Personnage doit lire les mots de commande. Ceux-ci sont généralement écrits en Magick, mais, si l'utilisateur ne le parle pas, il arrive qu'ils soient traduits phonétiquement dans une autre langue. Pour lancer le Sort, il doit brandir le parchemin, lire les mots de commande et réussir un Test de **Langue (Magick) Intermédiaire (+0)**.\n\nSi le parchemin n'est pas destiné aux sorciers, l'utilisateur doit réussir un Test de **Langue Difficile (−20)**, de la langue dans laquelle il est écrit, quelle qu'elle soit.\n\nCe Test est une Action. S'il est réussi, le Sort est lancé et le parchemin détruit. Si c'est un échec, rien ne se passe et un nouvel essai pourra être tenté lors des Rounds suivants.\n\nLors de ces lancements de sorts, des Incantations Imparfaites peuvent survenir, mais comme les parchemins sont créés dans des conditions optimales, les Sorts qu'ils contiennent sont toujours considérés comme étant lancés avec des Composants (**WFJDR**, page 236).",
+    "desc": "Parmi les nombreux artefacts qui servent aux sorciers à lier un sort à un objet, les parchemins sont les plus courants et les plus éphémères. Ils sont généralement produits pour qu'un lecteur, même s'il n'est pas sorcier, puisse lancer un sort sans avoir à passer par l'étape dangereuse de la focalisation des Vents de Magie. Des sceaux et des diagrammes contiennent l'énergie magique sur le parchemin, et pour lancer le sort il faut simplement lire les mots de commande écrits dessus.\n\nSi un Personnage trouve un parchemin, effectuez deux lancers de dés. Dans le tableau qui suit, le premier lancer détermine le Domaine auquel appartient le Sort et le second détermine son Niveau d'Incantation maximum. Le MJ doit choisir un Sort du Domaine approprié dont le NI reste inférieur ou égal, mais proche, à celui obtenu avec le lancer. Si pour n'importe quel Sort du Domaine, le NI obtenu est trop bas, choisissez celui qui a le plus petit NI.\n\nL'utilisation d'un parchemin qui produit un Sort du Domaine de la Sorcellerie est considérée comme une source d'Exposition Mineure à la Corruption. Ceux qui provoquent un Sort du Domaine de la Démonologie, de la Nécromancie ou de la Magie du Chaos équivalent à une source d'Exposition Modérée à la Corruption. Voir **WFJDR**, page 182 pour plus d'information sur la Corruption.\n\nAfin de se servir d'un parchemin, le Personnage doit lire les mots de commande. Ceux-ci sont généralement écrits en Magick, mais, si l'utilisateur ne le parle pas, il arrive qu'ils soient traduits phonétiquement dans une autre langue. Pour lancer le Sort, il doit brandir le parchemin, lire les mots de commande et réussir un Test de **Langue (Magick) Intermédiaire (+0)**.\n\nSi le parchemin n'est pas destiné aux sorciers, l'utilisateur doit réussir un Test de **Langue Difficile (−20)**, de la langue dans laquelle il est écrit, quelle qu'elle soit.\n\nCe Test est une Action. S'il est réussi, le Sort est lancé et le parchemin détruit. Si c'est un échec, rien ne se passe et un nouvel essai pourra être tenté lors des Rounds suivants.\n\nLors de ces lancements de sorts, des Incantations Imparfaites peuvent survenir, mais comme les parchemins sont créés dans des conditions optimales, les Sorts qu'ils contiennent sont toujours considérés comme étant lancés avec des Composants (**WFJDR**, page 236).\n\n**Écrire des parchemins**\n\nIl est possible de créer des parchemins en entreprenant l'Activité *Artisanat* comme cela est expliqué dans **Archives de l'Empire Vol. II**. Un lanceur de sorts peut également créer un parchemin en cours de partie selon le procédé suivant :\n\n- 0 Il doit avoir accès au Sort qu'il souhaite lier, grâce à sa mémoire ou à l'aide d'un grimoire.\n- 0 Il doit posséder un nécessaire d'écriture et un parchemin ou du papier vélin.\n- 0 Il doit avoir le Talent *Lire/Écrire*.\n- 0 Il doit effectuer un Test étendu de **Savoir (Magie) Intermédiaire (+0)**, totalisant 20 DR (chaque Test dure 1 minute).\n- 0 Il doit lancer le Sort sans Incantation Imparfaite et peut se servir de la Focalisation. S'il réussit, le Sort n'est pas lancé, mais est correctement inscrit sur le parchemin. S'il échoue, le parchemin est détruit.",
     "price": null,
     "source": {
       "book": "vents-de-la-magie",
@@ -21451,6 +21995,91 @@
     },
     "shape": {
       "id": "parchemin"
+    },
+    "specsSource": "sorts",
+    "lecture": {
+      "talent": {
+        "id": "lire-ecrire"
+      },
+      "langue": "magick",
+      "difficulte": "intermediaire",
+      "difficulteDesAutresLangues": "difficile",
+      "effets": {
+        "kind": "si",
+        "condition": {
+          "kind": "domaineDeLObjet",
+          "parmi": [
+            "demonologie",
+            "necromancie",
+            "dhar"
+          ]
+        },
+        "alors": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "target",
+            "ops": [
+              {
+                "op": "corruptionExposure",
+                "level": "moderee"
+              }
+            ]
+          }
+        },
+        "sinon": {
+          "kind": "si",
+          "condition": {
+            "kind": "domaineDeLObjet",
+            "parmi": [
+              "sorcellerie",
+              "magie-naturelle"
+            ]
+          },
+          "alors": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "target",
+              "ops": [
+                {
+                  "op": "corruptionExposure",
+                  "level": "mineure"
+                }
+              ]
+            }
+          }
+        }
+      }
+    },
+    "maison": "VDM 12 l.61 : un parchemin de la Sorcellerie est source d’Exposition Mineure, quand ADE II 04 l.418 la dit modérée ; lecture maison révisable : le livre le plus récent, celui dont vient la fiche. VDM 12 l.61 ne dit rien de la Magie naturelle : l’Exposition Mineure vient d’ADE II 04 l.418. LDB 10 l.650 : lire demande le Talent Lire/Écrire.",
+    "artefact": {
+      "id": "parchemin"
+    },
+    "ecriture": {
+      "talent": {
+        "id": "lire-ecrire"
+      },
+      "outil": {
+        "id": "necessaire-d-ecriture"
+      },
+      "supports": [
+        {
+          "id": "parchemin"
+        },
+        {
+          "id": "velin"
+        }
+      ],
+      "test": {
+        "skill": {
+          "id": "savoir",
+          "spec": "magie"
+        },
+        "difficulty": "intermediaire"
+      },
+      "drCible": 20,
+      "minutesParTest": 1
     }
   },
   {
@@ -28053,19 +28682,30 @@
     "effects": [
       {
         "trigger": "onKill",
-        "on": "soi",
+        "on": "victime",
         "flow": {
-          "kind": "effet",
-          "effet": {
-            "type": "ops",
-            "on": "target",
-            "ops": [
-              {
-                "op": "effetDurable",
-                "effet": "sang-frais",
-                "durationHours": 1
-              }
-            ]
+          "kind": "si",
+          "condition": {
+            "kind": "has",
+            "who": "target",
+            "what": "group",
+            "ref": {
+              "id": "vivant"
+            }
+          },
+          "alors": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "caster",
+              "ops": [
+                {
+                  "op": "effetDurable",
+                  "effet": "sang-frais",
+                  "durationHours": 1
+                }
+              ]
+            }
           }
         }
       }
@@ -28270,7 +28910,7 @@
     "dose": "jour",
     "reutilisable": true,
     "price": null,
-    "maison": "Aucune table d'équipement ne liste cet objet (ADE II 04 l.503) : Encombrement posé sur le repère Tasse, Enc 0 (LDB 74 l.38). Le sang recueilli par le porteur qui tient la tasse en usage reste frais une heure. L’alcool fort est un verre de spiritueux, avec son Test de Résistance à l’alcool.",
+    "maison": "Aucune table d'équipement ne liste cet objet (ADE II 04 l.503) : Encombrement posé sur le repère Tasse, Enc 0 (LDB 74 l.38). Un ennemi sans vie n’a pas de sang frais. Le sang recueilli par le porteur qui tient la tasse en usage reste frais une heure. L’alcool fort est un verre de spiritueux, avec son Test de Résistance à l’alcool.",
     "source": {
       "book": "archives-de-l-empire-2",
       "page": 67,
@@ -28460,5 +29100,175 @@
         }
       ]
     }
+  },
+  {
+    "id": "anneau-de-sort",
+    "type": "trappings",
+    "label": "Anneau de sort",
+    "accord": "masculin",
+    "categorie": "trapping",
+    "subType": {
+      "id": "vetements-et-accessoires"
+    },
+    "artefact": {
+      "id": "anneau"
+    },
+    "enc": 0,
+    "availability": null,
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "specsSource": "sorts",
+    "lecture": {
+      "sansTest": true,
+      "effets": {
+        "kind": "si",
+        "condition": {
+          "kind": "domaineDeLObjet",
+          "parmi": [
+            "demonologie",
+            "necromancie",
+            "sorcellerie",
+            "dhar"
+          ]
+        },
+        "alors": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "target",
+            "ops": [
+              {
+                "op": "corruptionExposure",
+                "level": "moderee"
+              }
+            ]
+          }
+        },
+        "sinon": {
+          "kind": "si",
+          "condition": {
+            "kind": "domaineDeLObjet",
+            "parmi": [
+              "magie-naturelle"
+            ]
+          },
+          "alors": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "target",
+              "ops": [
+                {
+                  "op": "corruptionExposure",
+                  "level": "mineure"
+                }
+              ]
+            }
+          }
+        }
+      }
+    },
+    "recharge": {
+      "heures": 24
+    },
+    "price": null,
+    "maison": "Aucune table d'équipement ne liste cet objet (ADE II 04 l.465) : Encombrement posé sur le repère Symbole religieux, Enc 0 (LDB 65 l.27). Il fonctionne « de la même façon » que le parchemin de son livre (ADE II 04 l.465), dont il garde l’Exposition : modérée pour la Démonologie, la Nécromancie, la Sorcellerie et le Chaos, mineure pour la Magie naturelle (ADE II 04 l.418).",
+    "source": {
+      "book": "archives-de-l-empire-2",
+      "page": 66,
+      "note": "ADE II 04 l.465"
+    },
+    "descRef": {
+      "book": "archives-de-l-empire-2",
+      "ch": "04",
+      "parts": [
+        {
+          "kind": "cellule",
+          "sec": "tableau-des-anneaux",
+          "secOcc": 1,
+          "row": "01–37",
+          "col": "Capacité",
+          "sum": "9ce3ef272ec578fa"
+        }
+      ]
+    }
+  },
+  {
+    "id": "anneau-rubis-de-ruine",
+    "type": "trappings",
+    "label": "Anneau rubis de ruine",
+    "accord": "masculin",
+    "categorie": "trapping",
+    "subType": {
+      "id": "vetements-et-accessoires"
+    },
+    "artefact": {
+      "id": "anneau"
+    },
+    "enc": 0,
+    "availability": null,
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "lecture": {
+      "sansTest": true,
+      "sort": {
+        "id": "grands-feux-d-u-zhul"
+      }
+    },
+    "recharge": {
+      "heures": 24,
+      "usages": 3
+    },
+    "price": null,
+    "maison": "Aucune table d'équipement ne liste cet objet (ADE II 04 l.467) : Encombrement posé sur le repère Symbole religieux, Enc 0 (LDB 65 l.27).",
+    "source": {
+      "book": "archives-de-l-empire-2",
+      "page": 66,
+      "note": "ADE II 04 l.467"
+    },
+    "descRef": {
+      "book": "archives-de-l-empire-2",
+      "ch": "04",
+      "parts": [
+        {
+          "kind": "cellule",
+          "sec": "tableau-des-anneaux",
+          "secOcc": 1,
+          "row": "65–81",
+          "col": "Capacité",
+          "sum": "eb0285685b7333bb"
+        }
+      ]
+    }
+  },
+  {
+    "id": "pieces-de-creature",
+    "type": "trappings",
+    "label": "Pièces de créature",
+    "accord": "femininPluriel",
+    "categorie": "trapping",
+    "subType": {
+      "id": "possessions-diverses"
+    },
+    "enc": null,
+    "availability": null,
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "price": null,
+    "source": {
+      "book": "zoo-imperial",
+      "page": 99,
+      "note": "ZI 13 l.276-316"
+    },
+    "specsSource": "creatures"
   }
 ]

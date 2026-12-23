@@ -9007,10 +9007,50 @@
       "talent": {
         "id": "magie-des-arcanes"
       },
+      "capacitesMax": 5,
       "produitFini": {
         "id": "produit-fini"
       },
-      "capacitesMax": 5
+      "ingredient": {
+        "rarete": "limitee",
+        "crans": 1,
+        "parSeance": 1,
+        "maison": "ADE II 04 l.98 allège la Difficulté d’un ingrédient exotique sans chiffrer ni la rareté, ni la réduction, ni le nombre ; la peau de razorgor qu’il cite est Limitée"
+      }
+    }
+  },
+  {
+    "id": "recuperation-de-munition-magique",
+    "type": "regles",
+    "label": "Récupérer une munition magique",
+    "descRef": {
+      "book": "archives-de-l-empire-2",
+      "ch": "04",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "fleches-et-carreaux-magiques",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "974ff5a524ddcaba"
+        }
+      ]
+    },
+    "source": {
+      "book": "archives-de-l-empire-2",
+      "page": 61,
+      "note": "ADE II 04 l.278"
+    },
+    "maison": "Le livre donne « 50 % ou moins » sur un terrain rocheux ou marécageux (ADE II 04 l.278) : le jeu retient 50 %, sur la roche, la boue et la tourbe, au sol de la case de la cible.",
+    "recuperationDeMunition": {
+      "chance": 90,
+      "chanceSurSolDefavorable": 50,
+      "solsDefavorables": [
+        "boue",
+        "roche",
+        "tourbe"
+      ]
     }
   }
 ]

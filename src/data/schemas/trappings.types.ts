@@ -74,7 +74,7 @@ export interface ItemCapabilities {
    *  adjacente hors de l'eau — NON gaté sur le port (on le sort du sac, comme `isRations`). */
   waterContainer?: boolean;
 }
-export interface TrappingData extends Pick<EntreeDe<typeof trappingsDef>, 'variants' | 'qualitesAuChoix' | 'groups' | 'gatedByRule' | 'remplace' | 'valeurDeRevente' | 'consequences' | 'aliment' | 'reutilisable' | 'milieux' | 'saisons' | 'difficulteDesIngredients' | 'specsSource' | 'reglesIgnorees' | 'penalitesDePort' | 'editionExclusive'> {
+export interface TrappingData extends Pick<EntreeDe<typeof trappingsDef>, 'variants' | 'qualitesAuChoix' | 'groups' | 'gatedByRule' | 'remplace' | 'valeurDeRevente' | 'consequences' | 'aliment' | 'reutilisable' | 'milieux' | 'saisons' | 'difficulteDesIngredients' | 'specsSource' | 'lecture' | 'ecriture' | 'outillage' | 'reglesIgnorees' | 'penalitesDePort' | 'editionExclusive'> {
   /** id STABLE (slug du libellé) — cible des `TrappingRef`, robuste au renommage. */
   id: string;
   label: string;
@@ -207,6 +207,8 @@ export interface TrappingData extends Pick<EntreeDe<typeof trappingsDef>, 'varia
   dose?: PeriodeDeDose;
   /** Usages de l'objet par période, comptés sur l'exemplaire (`engine/recharge.ts`). ADE II 04 l.465-468 */
   recharge?: Recharge;
+  /** L'objet n'agit que tenu en main principale (`objetAgissant`). ADE II 04 l.442 */
+  enMainPrincipale?: true;
   /** ADE II 04 l.34-36 */
   artefact?: { id: Id<'artefact'> };
   /** Contenant (LDB 64) : capacité de rangement (« Contenu », en Enc). Sacs/sacoches/sac à dos. */

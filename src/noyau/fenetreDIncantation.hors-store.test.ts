@@ -33,13 +33,13 @@ describe('le catalogue du banc sert la fenêtre d’incantation', () => {
       catalogue,
       party: [mage],
       pendingCascade: cascadeDeTest([{ id: 'incantation-du-banc', kind: cleDeFixture('castJet'), jet: 'incantation', actorId: mage.id }]),
-      pendingCast: { casterId: mage.id, targetId: mage.id, spellId: sort.id, grimoire: true, missile: false, result: null },
+      pendingCast: { casterId: mage.id, targetId: mage.id, spellId: sort.id, support: { uid: 'grimoire-du-banc', grimoire: true }, missile: false, result: null },
     });
     expect(fenetreDIncantation(banc.getState())).toMatchObject({
-      sort: sort.label, ni: 14, ligne: { label: 'Incantation / NI 7' },
+      sort: sort.label, ni: 14, ligne: { label: 'Incantation / NI 14' },
     });
     expect(jetsEnVue(banc.getState()).find((jet) => jet.flux === 'incantation')?.lignes[0]).toMatchObject({
-      test: 'Incantation / NI 7', reference: { genre: 'competence', id: 'langue', spec: 'magick' },
+      test: 'Incantation / NI 14', reference: { genre: 'competence', id: 'langue', spec: 'magick' },
     });
   });
 

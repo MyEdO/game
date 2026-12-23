@@ -146,8 +146,9 @@ import {
   bonusDOpposition,
   estDefensive,
   rangedOpposeWeapon,
-  isMagicWeapon,
+  estMagique,
   resolveQualities,
+  ajoutALInitiativeEnCombat,
   initiativeAdjust,
   qualiteACapacite,
   estUnObjetMagique,
@@ -1085,10 +1086,19 @@ export function paireTenue(c: Combatant, cat: Catalogue = catalogueDuProcessus()
   return principale && secondaire && maniable(principale) && maniable(secondaire) ? { principale, secondaire } : undefined;
 }
 
-/** Le bonus d'Initiative de combat (`initiativeAdjust`) de l'arme de la main principale de `c`, une arme de profil sans main
- *  à défaut ; nul quand `c` tient une paire (`paireTenue`). CRB 086 l.224 ; M3 de #6968 */
+/** L'arme de la main principale de `c`, une arme de profil sans main à défaut. */
+const armePrincipale = (c: Combatant): Weapon | undefined => c.weapons.find((w) => w.hand === 'main') ?? c.weapons.find((w) => w.hand === undefined);
+
+/** La Caractéristique d'Initiative de `c` en combat : sa base, ses Traits et l'ajout de son arme principale.
+ *  LDB 13 l.29 ; CRB 033 l.29 ; ADE II 04 l.224 */
+export function initiativeEnCombat(c: Combatant, cat: Catalogue = catalogueDuProcessus()): number {
+  return baseWithTraits(c, 'initiative', cat) + ajoutALInitiativeEnCombat(armePrincipale(c), cat);
+}
+
+/** Le bonus d'Initiative de combat (`initiativeAdjust`) de l'arme principale (`armePrincipale`) de `c` ; nul quand `c` tient
+ *  une paire (`paireTenue`). CRB 086 l.224 ; M3 de #6968 */
 export function bonusDInitiativeDeLArme(c: Combatant, cat: Catalogue = catalogueDuProcessus()): number {
-  const arme = c.weapons.find((w) => w.hand === 'main') ?? c.weapons.find((w) => w.hand === undefined);
+  const arme = armePrincipale(c);
   if (!arme || paireTenue(c, cat)) return 0;
   return initiativeAdjust(arme, cat);
 }
@@ -2135,7 +2145,7 @@ function applyHit(
     ...(siege > 1 ? { siege } : {}),
     ...(hullBlocked ? { coque: hullAdj.blocked === 'petites-armes' ? 'petites-armes' as const : 'taille' as const } : {}),
   };
-  if (incomingDamageNullified(defender, attacker, isMagicWeapon(weapon, cat), cat)) {
+  if (incomingDamageNullified(defender, attacker, estMagique(weapon, cat), cat)) {
     return {
       hit: true, attackerRoll: atkBd.roll, ...detailDuJet(atkBd), netSL: dr, location: loc,
       damage: 0, woundsLost: 0, critical: isCritical, ...(withholding ? { retenu: true as const } : {}), sansPrise: 'ethere', advantageTo: 'attaquant', defenderDefeated: false,
