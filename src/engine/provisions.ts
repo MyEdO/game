@@ -60,9 +60,13 @@ export interface HungerState {
   tests: number;
   /** Échecs cumulés : 1ᵉʳ → −10 F/E ; 2ᵉ et suivants → −10 autres caracs + 1d10 dégâts (LDB 18 l.342). */
   failures: number;
-  /** Journée DÉJÀ couverte : `true` pour un repas pris (effet `mealParty`), la seconde moitié de la demi-ration
-   *  de Brouet sinon (LDB 10 l.139), avec le vivre qui la fait (`RepasDuJour`). */
+  /** Journée DÉJÀ couverte : `true` par un repas (`feedFromMeal`) ; sinon par le vivre dit (`RepasDuJour`), la seconde
+   *  moitié de la demi-ration de Brouet (LDB 10 l.139), ou par des en-cas, qui n'en disent aucun (TAV 16 l.89). */
   coveredDay?: true | { repas: RepasDuJour };
+  /** Journées de suite couvertes par des en-cas. TAV 16 l.89 */
+  enCas?: number;
+  /** Les portions mangées du jour (`mangerUnePortion`). ADE II 02 l.751 */
+  portions?: ('repas' | 'enCas')[];
 }
 
 /** État de soif d'un personnage (absent = désaltéré). Miroir de `HungerState` (LDB 18 l.340). */
@@ -142,12 +146,30 @@ export function isDeprived(c: Combatant): boolean {
   return isStarving(c) || isThirsty(c);
 }
 
-/** Repas pris (auberge, hôte — effet `mealParty`) : nourri pour la journée SANS ration, et les
+/** Repas pris (auberge, hôte, portions du jour) : nourri pour la journée SANS ration, et les
  *  compteurs/malus de faim se dissipent (choix documenté : manger efface la faim). Mute `c`. */
-export function feedFromMeal(c: Combatant): Applique {
+export const feedFromMeal = (c: Combatant): Applique => rassasier(c, { coveredDay: true });
+
+/** `c` est nourri pour la journée, que `couverte` dit : sa faim tombe. Mute `c`. */
+function rassasier(c: Combatant, couverte: Pick<HungerState, 'coveredDay' | 'portions'>): Applique {
   const affame = (c.hunger?.days ?? 0) > 0 || (c.hunger?.failures ?? 0) > 0;
-  c.hunger = { days: 0, tests: 0, failures: 0, coveredDay: true };
+  c.hunger = { days: 0, tests: 0, failures: 0, ...couverte };
   return affame ? [entreeDeFait(c, faitDePrivation(c, 'faim', { valeur: -1 }))] : [];
+}
+
+/** `c` mange une portion, repas ou en-cas (`enCas`), jugée non sans objet (`opSansObjet`). La journée se couvre à la
+ *  dernière des portions normales (`partsDuJour`) : par un repas si toutes en sont, sinon par des en-cas. Au repas, il
+ *  mange encore jusqu'à la part due (`feedFromMeal`). Mute `c`. TAV 16 l.89 ; ADE II 02 l.751 ; ADE II 04 l.164 */
+export function mangerUnePortion(c: Combatant, enCas: boolean, cat: Catalogue): Applique {
+  if (c.dead) return [];
+  const h: HungerState = c.hunger ?? { days: 0, tests: 0, failures: 0 };
+  const portions: HungerState['portions'] = [...(h.portions ?? []), enCas ? 'enCas' : 'repas'];
+  const { due, normale } = partsDuJour(c, facteursDesQualites(c, cat), cat);
+  if (portions.filter((p) => p === 'repas').length >= normale) {
+    return portions.length >= due ? feedFromMeal(c) : rassasier(c, { coveredDay: { repas: 'repas' }, portions });
+  }
+  c.hunger = { ...h, portions, ...(portions.length >= normale && !h.coveredDay ? { coveredDay: { repas: undefined }, enCas: (h.enCas ?? 0) + 1 } : {}) };
+  return [];
 }
 
 /** `c` se nourrit-il du fourrage que son groupe cherche (`nourriParLeFourrage`) ? CRB 021 l.618-620 */
@@ -345,12 +367,17 @@ export function dailyFoodUpkeep(
   if (h.coveredDay) {
     res.ate = true;
     repas = h.coveredDay === true ? 'repas' : h.coveredDay.repas;
-    entiere = h.coveredDay === true || [...facteurs.keys()].some((id) => effetActif(c, effetDePartEntiere(id)));
+    if (h.coveredDay === true) entiere = true;
+    else if (h.portions && facteurs.size) {
+      entiere = gardeManger(partsDuJour(c, facteurs, cat).due - h.portions.length, res.vivres) !== null;
+      res.rationConsumed = entiere;
+    } else entiere = [...facteurs.keys()].some((id) => effetActif(c, effetDePartEntiere(id)));
   } else {
     const { due, normale } = partsDuJour(c, facteurs, cat);
-    let pris = gardeManger(due, res.vivres);
+    const dejaPris = h.portions?.filter((p) => p === 'repas').length ?? 0;
+    let pris = gardeManger(due - dejaPris, res.vivres);
     entiere = pris !== null;
-    if (pris === null && due > normale) pris = gardeManger(normale, res.vivres);
+    if (pris === null && due > normale) pris = gardeManger(normale - dejaPris, res.vivres);
     if (pris !== null) {
       repas = pris;
       res.ate = true;
@@ -359,6 +386,12 @@ export function dailyFoodUpkeep(
   }
   noterLeRepas(c, repas, cat);
   solderLaPartDue(c, facteurs, entiere, jour, res.log, cat);
+
+  // TAV 16 l.89
+  if (h.coveredDay && h.enCas) {
+    c.hunger = { days: h.days, tests: h.tests, failures: h.failures, enCas: h.enCas };
+    return res;
+  }
 
   if (res.ate) {
     if (h.days > 0 || h.failures > 0) res.log.push(entreeDeFait(c, faitDePrivation(c, 'faim', { valeur: -1 })));
@@ -369,6 +402,7 @@ export function dailyFoodUpkeep(
 
   // LDB 18 l.342 ; LDB 10 l.139 ; Lustria 83 l.119
   h.coveredDay = undefined;
+  h.portions = undefined;
   h.days += 1;
   c.hunger = h;
   if (h.days % joursEntreLesTests === 0) defer(testDePrivation('faim', resVal, malusDePrivation(h, cat)));

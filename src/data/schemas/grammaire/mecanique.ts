@@ -768,8 +768,8 @@ const metaDesChampsDuPrix = { montant: { label: 'montant' }, objets: { label: 'o
  *  prend, et qui le paie. MyEdO/game#5468 */
 export const prixSchema = nommerChamps(z.strictObject({ montant: montantSansTirageSchema, objets: objetsDuPrixSchema.optional(), payeur: payeurSchema }), metaDesChampsDuPrix);
 export type PrixSansTirage = z.output<typeof prixSchema>;
-/** L'artisan d'une commande (op `commanderUnOuvrage`) : son profil du Bestiaire, sa carrière, le Niveau qu'il y a atteint. */
-const artisanDeCommandeSchema = nommerChamps(z.strictObject({ profil: ref('creature'), carriere: ref('career'), niveau: z.number().int().min(1).max(4) }), { profil: { label: 'profil' }, carriere: { label: 'carrière' }, niveau: { label: 'niveau' } });
+/** Le PNJ qui exécute une tâche payée : son profil du Bestiaire, sa carrière, le Niveau qu'il y a atteint. */
+export const executantSchema = nommerChamps(z.strictObject({ profil: ref('creature'), carriere: ref('career'), niveau: z.number().int().min(1).max(4) }), { profil: { label: 'profil' }, carriere: { label: 'carrière' }, niveau: { label: 'niveau' } });
 /** Le montant d'un prix lu sur l'Entreprise du héros qui le paie, ou sur l'établissement de la sorte `sorte` qu'il tient
  *  (`bienDuHeros`) : `pct` pour cent de son coût de référence (`cout`), de l'intérêt de son niveau (`interet`), ou du
  *  dernier coût payé pour l'établissement (`dernierCout`). ADE3 09 l.39 ; ADE3 10 l.31 ; ADE3 17 l.33 ; DSLF 060 l.11, l.15 */
@@ -1349,8 +1349,8 @@ const DECLARATIONS_D_OPS = {
   confisquer: nommerChamps(z.strictObject({ op: z.literal('confisquer'), tout: z.literal(true).optional() }), { op: { label: "opération" }, tout: { label: "tous ses biens" } }),
   /** Ops du MONDE de la JUSTICE (`OPS_DE_LA_JUSTICE`, `engine/faitsDOp.ts`), jouées sur chaque héros visé
    *  (`noyau/justiceFlow.ts`). `delit` — il répond d'un délit de cette gravité (`Combatant.casier`), le pire gardé ;
-   *  `flagrant`, commis au grand jour. DSLF 084 l.37-41 ; DSLF 090 */
-  delit: nommerChamps(z.strictObject({ op: z.literal('delit'), gravite: graviteSchema.optional(), flagrant: z.literal(true).optional() }), { op: { label: "opération" }, gravite: { label: "gravité" }, flagrant: { label: "au grand jour" } }),
+   *  `flagrant`, commis au grand jour ; `contrebande`, de contrebande (`avecLeDelit`). DSLF 084 l.37-41 ; DSLF 090 ; MyEdO/game#7473 */
+  delit: nommerChamps(z.strictObject({ op: z.literal('delit'), gravite: graviteSchema.optional(), flagrant: z.literal(true).optional(), contrebande: z.literal(true).optional() }), { op: { label: "opération" }, gravite: { label: "gravité" }, flagrant: { label: "au grand jour" }, contrebande: { label: "de contrebande" } }),
   /** `delitSolde` — il ne répond plus de son délit, à l'`issue` dite : `coupable`, compté à ses condamnations ;
    *  `acquitte`, nul lieu ne le tient plus hors la loi. DSLF 085 l.11 ; DSLF 088 l.19 ; DSLF 097 l.9 */
   delitSolde: nommerChamps(z.strictObject({ op: z.literal('delitSolde'), issue: issueDuDelitSchema }), { op: { label: "opération" }, issue: { label: "issue" } }),
@@ -1418,6 +1418,9 @@ const DECLARATIONS_D_OPS = {
   bloquerLePort: nommerChamps(z.strictObject({ op: z.literal('bloquerLePort') }), { op: { label: "opération" } }),
   /** `renforcerLeGuet` — le Guet du lieu du groupe renforcé (`EtatDeJeu.guetRenforce`). DSLF 084 l.18 */
   renforcerLeGuet: nommerChamps(z.strictObject({ op: z.literal('renforcerLeGuet') }), { op: { label: "opération" } }),
+  /** `lotsIllicites` — op du MONDE : les lots illicites du groupe (`statuerSurLesLotsIllicites`, `noyau/carriers.ts`), saisis ou
+   *  pourvus de papiers pour leur nature. Salzenmund 69 l.46 */
+  lotsIllicites: nommerChamps(z.strictObject({ op: z.literal('lotsIllicites'), sort: enumNomme({ saisis: 'Saisis', enRegle: 'Mis en règle' }) }), { op: { label: "opération" }, sort: { label: "sort" } }),
   /** `jungleQuiAvance` — les Déforestations dues au lieu du groupe avant toute Construction (`EtatDeJeu.jungle`) portées à
    *  `deforestations`. Lustria 87 l.91 */
   jungleQuiAvance: nommerChamps(z.strictObject({ op: z.literal('jungleQuiAvance'), deforestations: z.number().int().min(1) }), { op: { label: "opération" }, deforestations: { label: "Déforestations dues" } }),
@@ -1453,15 +1456,18 @@ const DECLARATIONS_D_OPS = {
   }), { op: { label: 'opération' }, prixDesAlimentsPct: { label: 'hausse du prix des aliments (%)' }, prixDesMateriauxPct: { label: 'variation du prix des matériaux (%)' }, disponibiliteNonExotique: { label: 'améliorer la Disponibilité non exotique d’un cran' }, aLaRegionDuTirage: { label: 'dans la région de l’événement' } }),
   perteDeBourse: nommerChamps(z.strictObject({ op: z.literal('perteDeBourse'), pct: z.number().int().min(1).max(100), groupe: z.literal(true).optional() }), { op: { label: "opération" }, pct: { label: "part de la bourse perdue (%)" }, groupe: { label: "tout le groupe" } }),
   /** `competences` : les seuls héros dont une Compétence de gain en est. LSS 41 l.97 */
-  revenusDIntermede: nommerChamps(z.strictObject({ op: z.literal('revenusDIntermede'), pct: z.number().int().optional(), standing: z.number().int().optional(), activitesComptees: refs('activity', { min: 1 }).optional(), classes: refs('classe', { min: 1 }).optional(), carrieres: refs('career', { min: 1 }).optional(), competences: refs('skill', { min: 1 }).optional(), groupe: z.literal(true).optional(), ...champsDeLaPorteeDeLEntreprise })
-    .refine((v) => v.pct !== undefined || v.standing !== undefined || v.activitesComptees !== undefined, { message: 'revenusDIntermede VIDE : nommer « pct » (variation du gain), « standing » (Standing compté au gain) ou « activitesComptees » (Activités que les Revenus valent aussi).' })
-    .superRefine(porteeDeLEntrepriseJugee), { op: { label: "opération" }, pct: { label: "variation des Revenus (%)" }, standing: { label: "Standing ajouté au calcul du gain" }, activitesComptees: { label: "Activités que les Revenus valent aussi", texte: { regime: "technique" } }, classes: { label: "Classes visées", texte: { regime: "technique" } }, carrieres: { label: "Carrières visées", texte: { regime: "technique" } }, competences: { label: "Compétences de gain visées", texte: { regime: "technique" } }, groupe: { label: "tout le groupe" }, ...metaDeLaPorteeDeLEntreprise }),
+  revenusDIntermede: nommerChamps(z.strictObject({ op: z.literal('revenusDIntermede'), pct: z.number().int().optional(), standing: z.number().int().optional(), meilleurDeDeux: z.literal(true).optional(), activitesComptees: refs('activity', { min: 1 }).optional(), classes: refs('classe', { min: 1 }).optional(), carrieres: refs('career', { min: 1 }).optional(), competences: refs('skill', { min: 1 }).optional(), groupe: z.literal(true).optional(), ...champsDeLaPorteeDeLEntreprise })
+    .refine((v) => v.pct !== undefined || v.standing !== undefined || v.meilleurDeDeux || v.activitesComptees !== undefined, { message: 'revenusDIntermede VIDE : nommer « pct » (variation du gain), « standing » (Standing compté au gain), « meilleurDeDeux » (deux tirages, le plus haut) ou « activitesComptees » (Activités que les Revenus valent aussi).' })
+    .superRefine(porteeDeLEntrepriseJugee), { op: { label: "opération" }, pct: { label: "variation des Revenus (%)" }, standing: { label: "Standing ajouté au calcul du gain" }, meilleurDeDeux: { label: "deux tirages, le plus haut gardé" }, activitesComptees: { label: "Activités que les Revenus valent aussi", texte: { regime: "technique" } }, classes: { label: "Classes visées", texte: { regime: "technique" } }, carrieres: { label: "Carrières visées", texte: { regime: "technique" } }, competences: { label: "Compétences de gain visées", texte: { regime: "technique" } }, groupe: { label: "tout le groupe" }, ...metaDeLaPorteeDeLEntreprise }),
   /** `uneFois` : les Revenus par une Source de l'Entreprise refusés après le premier pris cet interlude
-   *  (`refusDeRevenus`) ; `horsCarrieres` et `horsActivites`, les carrières et les Activités à Revenus laissées libres.
-   *  ADE3 12 l.39 ; LSS 41 l.9, l.33 */
-  revenusInterdits: nommerChamps(z.strictObject({ op: z.literal('revenusInterdits'), classes: refs('classe', { min: 1 }).optional(), horsCarrieres: refs('career', { min: 1 }).optional(), horsActivites: refs('activity', { min: 1 }).optional(), groupe: z.literal(true).optional(), uneFois: z.literal(true).optional(), ...champsDeLaPorteeDeLEntreprise })
+   *  (`refusDeRevenus`) ; `horsCarrieres` et `horsActivites`, les carrières et les Activités à Revenus laissées libres ;
+   *  `auLieu` : tenu par le héros dans la ville où il se tient, au-delà de l'intermède, jusqu'à ses Revenus dans une autre
+   *  (`Combatant.revenusInterditsAux`).
+   *  ADE3 12 l.39 ; LSS 41 l.9, l.33 ; Salzenmund 71 l.96 */
+  revenusInterdits: nommerChamps(z.strictObject({ op: z.literal('revenusInterdits'), classes: refs('classe', { min: 1 }).optional(), horsCarrieres: refs('career', { min: 1 }).optional(), horsActivites: refs('activity', { min: 1 }).optional(), groupe: z.literal(true).optional(), uneFois: z.literal(true).optional(), auLieu: z.literal(true).optional(), ...champsDeLaPorteeDeLEntreprise })
     .refine((v) => !v.uneFois || v.parLEntreprise, { path: ['uneFois'], message: '`uneFois` exige `parLEntreprise`.' })
-    .superRefine(porteeDeLEntrepriseJugee), { op: { label: "opération" }, classes: { label: "Classes visées", texte: { regime: "technique" } }, horsCarrieres: { label: "Carrières épargnées", texte: { regime: "technique" } }, horsActivites: { label: "Activités épargnées", texte: { regime: "technique" } }, groupe: { label: "tout le groupe" }, uneFois: { label: "après un premier pris" }, ...metaDeLaPorteeDeLEntreprise }),
+    .refine((v) => !v.auLieu || !(v.classes || v.horsCarrieres || v.horsActivites || v.groupe || v.parLEntreprise), { path: ['auLieu'], message: '`auLieu` vise le héros seul : ni `classes`, ni `horsCarrieres`, ni `horsActivites`, ni `groupe`, ni `parLEntreprise`.' })
+    .superRefine(porteeDeLEntrepriseJugee), { op: { label: "opération" }, classes: { label: "Classes visées", texte: { regime: "technique" } }, horsCarrieres: { label: "Carrières épargnées", texte: { regime: "technique" } }, horsActivites: { label: "Activités épargnées", texte: { regime: "technique" } }, groupe: { label: "tout le groupe" }, uneFois: { label: "après un premier pris" }, auLieu: { label: "dans la ville où il se tient" }, ...metaDeLaPorteeDeLEntreprise }),
   /** Les Revenus que le héros visé doit prendre pendant la période, s'il le peut, par une Source de son Entreprise à
    *  `parLEntreprise` ; à `toutes`, chacune des Activités qui lui restent (`obligationDeRevenus`). ADE3 09 l.31, l.55 ;
    *  ADE3 11 l.29 ; LSS 41 l.9 */
@@ -1509,14 +1515,16 @@ const DECLARATIONS_D_OPS = {
    *  développement qu'elle offre ne se refuse pas sous la dette (`refusDeDevelopperLEntreprise`). CRB 047 l.45, l.49, l.57 ;
    *  ADE3 09 l.71, l.103, l.119 */
   activiteOfferte: nommerChamps(z.strictObject({ op: z.literal('activiteOfferte'), activites: refs('activity', { min: 1 }), parLEntreprise: z.literal(true).optional(), malgreLaDette: z.literal(true).optional() }), { op: { label: "opération" }, activites: { label: "Activités au choix", texte: { regime: "technique" } }, parLEntreprise: { label: "par une Source de son Entreprise" }, malgreLaDette: { label: "malgré la dette" } }),
-  /** Sans `activites`, toute Activité ; `pctDuTuteur` sans `competences` ni `talents`, tout tuteur. CRB 046 l.13, l.29 ;
-   *  LDB 22 l.16, l.99, l.111, l.135 ; DSLF 060 l.35-39 */
+  /** Sans `activites`, toute Activité ; `pctDuTuteur` sans `competences` ni `talents`, tout tuteur ; `pctDuCout`, la
+   *  dépense de la Réputation (`coutDeReputation`). CRB 046 l.13, l.29 ; LDB 22 l.16, l.99, l.111, l.135 ; DSLF 060 l.35-39 ;
+   *  MyEdO/game#7489 */
   modificateurDActivite: nommerChamps(z.strictObject({
     op: z.literal('modificateurDActivite'),
     activites: refs('activity', { min: 1 }).optional(),
     mod: z.number().int().optional(),
     dr: z.number().int().optional(),
     pctDuTuteur: z.number().int().optional(),
+    pctDuCout: z.number().int().optional(),
     competences: refs('skill', { min: 1 }).optional(),
     talents: refs('talent', { min: 1 }).optional(),
     classes: refs('classe', { min: 1 }).optional(),
@@ -1527,8 +1535,8 @@ const DECLARATIONS_D_OPS = {
     /** Consommé par la première Activité prise qu'il touche. DSLF 060 l.37, l.39 */
     uneFois: z.literal(true).optional(),
     groupe: z.literal(true).optional(),
-  }).refine((v) => v.mod !== undefined || v.dr !== undefined || v.pctDuTuteur !== undefined || v.sansExpert !== undefined || v.sansMalusDeClasse !== undefined, { message: 'modificateurDActivite VIDE : nommer « mod » (au Test), « dr » (DR du Test), « pctDuTuteur » (prix du tuteur), « sansExpert » (expert non exigé) ou « sansMalusDeClasse » (Classe non exigée).' }),
-  { op: { label: "opération" }, activites: { label: "Activités visées", hint: "Absentes : toute Activité", texte: { regime: "technique" } }, mod: { label: "modificateur des Tests" }, dr: { label: "DR ajoutés aux Tests" }, pctDuTuteur: { label: "variation du prix du tuteur (%)" }, sansExpert: { label: "sans l’expert exigé" }, sansMalusDeClasse: { label: "sans la Classe exigée" }, uneFois: { label: "une seule fois" }, competences: { label: "Compétences du tuteur", texte: { regime: "technique" } }, talents: { label: "Talents du tuteur", texte: { regime: "technique" } }, classes: { label: "Classes visées", texte: { regime: "technique" } }, groupe: { label: "tout le groupe" } }),
+  }).refine((v) => v.mod !== undefined || v.dr !== undefined || v.pctDuTuteur !== undefined || v.pctDuCout !== undefined || v.sansExpert !== undefined || v.sansMalusDeClasse !== undefined, { message: 'modificateurDActivite VIDE : nommer « mod » (au Test), « dr » (DR du Test), « pctDuTuteur » (prix du tuteur), « pctDuCout » (dépense de la Réputation), « sansExpert » (expert non exigé) ou « sansMalusDeClasse » (Classe non exigée).' }),
+  { op: { label: "opération" }, activites: { label: "Activités visées", hint: "Absentes : toute Activité", texte: { regime: "technique" } }, mod: { label: "modificateur des Tests" }, dr: { label: "DR ajoutés aux Tests" }, pctDuTuteur: { label: "variation du prix du tuteur (%)" }, pctDuCout: { label: "variation de la dépense de Réputation (%)" }, sansExpert: { label: "sans l’expert exigé" }, sansMalusDeClasse: { label: "sans la Classe exigée" }, uneFois: { label: "une seule fois" }, competences: { label: "Compétences du tuteur", texte: { regime: "technique" } }, talents: { label: "Talents du tuteur", texte: { regime: "technique" } }, classes: { label: "Classes visées", texte: { regime: "technique" } }, groupe: { label: "tout le groupe" } }),
   /** CRB 046 l.81 ; LDB 22 l.32 */
   depotsRestreints: nommerChamps(z.strictObject({ op: z.literal('depotsRestreints'), genres: z.array(enumNomme({ investir: 'investissement', planque: 'planque', mecenat: 'mécénat' })).min(1), classes: refs('classe', { min: 1 }).optional(), groupe: z.literal(true).optional() }), { op: { label: "opération" }, genres: { label: "seuls dépôts permis" }, classes: { label: "Classes visées", texte: { regime: "technique" } }, groupe: { label: "tout le groupe" } }),
   /** CRB 047 l.85 */
@@ -1600,7 +1608,7 @@ const DECLARATIONS_D_OPS = {
   commanderUnOuvrage: nommerChamps(z.strictObject({
     op: z.literal('commanderUnOuvrage'),
     facteurDeDelai: z.number().int().min(1),
-    artisans: nommerChamps(z.strictObject({ savant: artisanDeCommandeSchema, artisan: artisanDeCommandeSchema }), { savant: { label: "qui tient le Savoir (Magie)" }, artisan: { label: "qui tient le Métier" } }),
+    artisans: nommerChamps(z.strictObject({ savant: executantSchema, artisan: executantSchema }), { savant: { label: "qui tient le Savoir (Magie)" }, artisan: { label: "qui tient le Métier" } }),
     qualites: listeSansCle(z.array(qualityRefSchema).min(1)).optional(),
     ouvrage: refOuSpec('trapping', { qualites: nommerNoeud(listeSansCle(z.array(qualityRefSchema).min(1)), { nom: 'Qualités' }) }).optional(),
   }).refine((o) => (o.qualites === undefined) !== (o.ouvrage === undefined), { message: 'commanderUnOuvrage : exactement l’une de `qualites` (en donnée) ou `ouvrage` (posé par la composition).' }),
@@ -1734,7 +1742,7 @@ const DECLARATIONS_D_OPS = {
     jours: formulaSchema,
     meteo: meteoImposeeSchema.optional(),
     ventInverse: z.literal(true).optional(),
-    aggravation: nommerChamps(z.strictObject({ de: formulaSchema, seuil: z.number().int(), meteo: meteoImposeeSchema }), { de: { label: "dé de chaque matin" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} }, seuil: { label: "seuil" }, meteo: { label: "météo aggravée" } }).optional(),
+    aggravation: nommerChamps(z.strictObject({ de: tirageSchema, seuil: z.number().int(), meteo: meteoImposeeSchema }), { de: { label: "dé de chaque matin" }, seuil: { label: "seuil" }, meteo: { label: "météo aggravée" } }).optional(),
   }).refine((v) => v.meteo !== undefined || v.ventInverse !== undefined, { message: 'meteoImposee VIDE : nommer « meteo » (axes imposés) ou « ventInverse ».' }), { op: { label: "opération"  }, jours: { label: "jours" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} }, meteo: { label: "météo imposée" }, ventInverse: { label: "vent inversé" }, aggravation: { label: "aggravation" } }),
   /** `cargaison` — MDG 15 l.209-210, l.224-225, l.250, l.33-36, l.159-164, l.174-178 */
   cargaison: z.union([
@@ -1846,6 +1854,8 @@ const DECLARATIONS_D_OPS = {
   preventInfection: nommerChamps(z.strictObject({ op: z.literal('preventInfection') }), { op: { label: "opération"  } }),
   /** LDB 18 l.311 */
   aideMedicale: nommerChamps(z.strictObject({ op: z.literal('aideMedicale') }), { op: { label: "opération"  } }),
+  /** LDB 18 l.342 ; TAV 16 l.89 */
+  nourrir: nommerChamps(z.strictObject({ op: z.literal('nourrir'), enCas: z.literal(true).optional() }), { op: { label: "opération"  }, enCas: { label: "en-cas" } }),
   /** LDB 85 l.325, l.447 */
   damageWornGear: nommerChamps(z.strictObject({ op: z.literal('damageWornGear') }), { op: { label: "opération"  } }),
   loseTurn: nommerChamps(z.strictObject({ op: z.literal('loseTurn'), what: loseTurnWhatSchema.optional(), cause: loseTurnCauseSchema.optional() }), { op: { label: "opération"  }, what: { label: "objet"  }, cause: { label: "cause"  } }),
@@ -3140,8 +3150,8 @@ function branchesDeCondition<R>(renvoi: z.ZodType<R>, admises: readonly Conditio
     variante('Classe de carrière', conditionDeClasseSchema),
     variante('Expert connu', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('expertConnu') }), { kind: { label: "type"  } }), 'conditionDe', 'condition.expertConnu')),
     // DSLF 084 l.37-41 ; DSLF 085 l.11
-    variante('Casier', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('casier'), gravite: graviteSchema.optional(), flagrant: z.literal(true).optional(), condamne: z.literal(true).optional() })
-      .refine((c) => Object.keys(c).length > 1, { message: 'Condition « casier » : nommez ce qui s’y lit.' }), { kind: { label: "type" }, gravite: { label: "répond d’un délit au moins" }, flagrant: { label: "commis au grand jour" }, condamne: { label: "déjà condamné" } }), 'conditionDe', 'condition.casier')),
+    variante('Casier', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('casier'), gravite: graviteSchema.optional(), flagrant: z.literal(true).optional(), contrebande: z.literal(true).optional(), condamne: z.literal(true).optional() })
+      .refine((c) => Object.keys(c).length > 1, { message: 'Condition « casier » : nommez ce qui s’y lit.' }), { kind: { label: "type" }, gravite: { label: "répond d’un délit au moins" }, flagrant: { label: "commis au grand jour" }, contrebande: { label: "de contrebande seule" }, condamne: { label: "déjà condamné" } }), 'conditionDe', 'condition.casier')),
     // DSLF 052 ; DSLF 053
     variante('Contact', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('contact'), sortes: refs('contact', { min: 1 }).optional(), enJeu: z.literal(true).optional(), service: serviceDuContactSchema.optional(), relation: relationDuContactSchema.optional(), partout: z.literal(true).optional() })
       .refine((c) => (c.sortes === undefined) === (c.enJeu === true), { message: 'Condition « contact » : `sortes`, ou `enJeu`, exactement l’un des deux.' }), { kind: { label: "type" }, sortes: { label: "sortes", texte: { regime: "technique" } }, enJeu: { label: "celui dont l’évolution se joue" }, service: { label: "de service au moins" }, relation: { label: "de relation au moins" }, partout: { label: "où qu’il soit, même absent" } }), 'conditionDe', 'condition.contact')),
@@ -3246,6 +3256,8 @@ function branchesDeCondition<R>(renvoi: z.ZodType<R>, admises: readonly Conditio
     variante('Blocus d’un lieu', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('blocus'), lieu: refDeLieuSchema.optional() }), { kind: { label: "type" }, lieu: { label: "lieu" } }), 'conditionDe', 'condition.blocus')),
     // DSLF 084 l.13-22
     variante('Le Guet veille au lieu', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('presenceDuGuet'), lieu: refDeLieuSchema.optional() }), { kind: { label: "type" }, lieu: { label: "lieu" } }), 'conditionDe', 'condition.presenceDuGuet')),
+    // Salzenmund 69 l.35-46 ; Salzenmund 71 l.49 ; MyEdO/game#7473
+    variante('Le groupe transporte une cargaison illicite', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('lotsIllicites'), nature: ref('natureDeContrebande').optional(), couverts: z.literal(true).optional() }), { kind: { label: "type" }, nature: { label: "de cette nature ou pire" }, couverts: { label: "cachée sous autant de marchandises licites" } }), 'conditionDe', 'condition.lotsIllicites')),
     // Lustria 87 l.91
     variante('La jungle avance sur un lieu', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('jungle'), lieu: refDeLieuSchema.optional() }), { kind: { label: "type" }, lieu: { label: "lieu" } }), 'conditionDe', 'condition.jungle')),
     // Lustria 84 l.29 ; Lustria 85 l.23 ; MyEdO/game#7115
@@ -4152,6 +4164,7 @@ export const OP_LABEL: Record<keyof DeclarationsDOps, string> = {
   annoncerLaRuine: 'Annoncer la ruine du lieu du groupe',
   bloquerLePort: 'Bloquer le port du lieu du groupe',
   renforcerLeGuet: 'Renforcer le Guet du lieu du groupe',
+  lotsIllicites: 'Sort de la cargaison illicite du groupe',
   jungleQuiAvance: 'La jungle avance sur le lieu du groupe',
   defricher: 'Défricher la jungle du lieu du groupe',
   tirageCommun: 'Tirage commun sur une table (héros visés)',
@@ -4254,6 +4267,7 @@ export const OP_LABEL: Record<keyof DeclarationsDOps, string> = {
   reduceDiseaseDays: 'Raccourcir une maladie',
   preventInfection: 'Empêcher l’infection',
   aideMedicale: 'Aide Médicale',
+  nourrir: 'Nourrir',
   blessureCritique: 'Subir une Blessure critique',
   cureCriticalWound: 'Guérir une Blessure critique',
   amputer: 'Amputer (plaie + séquelles permanentes)',

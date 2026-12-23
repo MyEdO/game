@@ -250,7 +250,7 @@ describe('#5676 #5699 — l’op à dé d’un effet déclenché, zone comprise,
   const effets = champ('traits.json', 'effects');
   const CHUTE = { op: 'fall', hauteur: { table: { id: 'tomberDuGreement' } } };
 
-  const OPS_A_DE = { chute: CHUTE, zone: ZONE };
+  const OPS_A_DE = { chute: CHUTE, zone: { ...ZONE, durationRounds: { dice: { n: 1, sides: 10 } } } };
   const cas = (triggers: readonly string[]) => triggers.flatMap((trigger) => Object.entries(OPS_A_DE).map(([nom, op]) => [nom, trigger, op] as const));
 
   it.each(cas(['onRoundStart', 'onHit', 'onSlain']))('%s à %s : admise', (_nom, trigger, op) => {

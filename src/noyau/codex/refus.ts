@@ -1,7 +1,7 @@
 /** Le rédacteur des refus (`RaisonDuRefus`) : le texte d'un refus est celui de la clé `refus.<motif>`, qu'une valeur du
  *  motif précise au besoin (`cleDuRefus`), ses trous remplis par les champs du motif (`trousDuRefus`). #6853 */
 import type { FermetureDuJet, QuoiRefuse, RaisonDuRefus } from '../../engine/journal';
-import { formatImperial } from '../../engine/clock';
+import { formatImperial, formatJourImperial, MINUTES_PER_DAY } from '../../engine/clock';
 import { estActeDuCorps } from '../../engine/healing';
 import { focusWindLabel } from '../../engine/magic';
 import { uniteDElan } from '../../engine/elan';
@@ -190,7 +190,7 @@ function trousDuRefus(r: RaisonDuRefus, cat: Catalogue): Parameters<typeof t>[1]
     case 'poseurAbsent': return { faction: refLabel('factions', r.faction, undefined, cat) };
     case 'roleSansTitulaire': case 'roleSansSolde': case 'aucunABord': return { role: refLabel('crewRoles', r.role, undefined, cat) };
     case 'maladieDejaPortee': return { qui: r.qui, maladie: refLabel('maladies', r.maladie, undefined, cat) };
-    case 'sansNiveau': case 'etablissementSansCredit': return { sorte: refLabel('lieuxServices', r.sorte, undefined, cat) };
+    case 'sansNiveau': case 'autreSorte': case 'etablissementSansCredit': return { sorte: refLabel('lieuxServices', r.sorte, undefined, cat) };
     case 'talentDePriereManquant': return { qui: r.qui, talent: t(CLE_DU_TALENT_DE_PRIERE[r.talent]) };
     case 'talentRetireParLePeche':
       return { culte: refLabel('gods', r.culte, undefined, cat), qui: r.qui, talent: t(CLE_DU_TALENT_DE_PRIERE[r.talent]), peche: r.peche, seuil: r.seuil };
@@ -203,7 +203,9 @@ function trousDuRefus(r: RaisonDuRefus, cat: Catalogue): Parameters<typeof t>[1]
     case 'determinationSansFenetre':
       return { etat: refLabel('etats', r.etat, undefined, cat), source: refLabel(r.source.category, { id: r.source.id }, undefined, cat) };
     case 'bourseSousPlancher': return { plancher: formatMoney(r.plancher) };
-    case 'bradageRefuse': case 'dumpRefused': return { cargaison: refLabel('cargoes', r.cargaison, undefined, cat) };
+    case 'venteAuLieuDAchat': case 'venteSansAcheteur':
+      return { cargaison: refLabel('cargoes', r.cargaison, undefined, cat), jour: formatJourImperial(r.jour * MINUTES_PER_DAY, cat) };
+    case 'bradageRefuse': case 'dumpRefused': case 'cargaisonIllicite': return { cargaison: refLabel('cargoes', r.cargaison, undefined, cat) };
     case 'vivreHorsVente': return { vivre: refLabel('trappings', r.vivre, undefined, cat) };
     case 'upgradeIsTrait': case 'upgradeNoPrice': case 'upgradeEmbedded': case 'upgradeNeedsShipyard':
       return { amelioration: refLabel('navalTraits', r.amelioration, undefined, cat) };

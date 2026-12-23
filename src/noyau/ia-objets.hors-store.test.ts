@@ -12,8 +12,10 @@ import { testScene } from '../scenes/test-fixture';
 import { ouvrirLeBanc, SANS_DEROUTE, type Banc } from './banc.testkit';
 import { draineCascade } from './cascade.testkit';
 import { heroFaceAUnEnnemi, reluDans } from './combatDeTest.testkit';
+import { combatAdvanceBlocked } from './combatGate';
 import { buildAiInput, consommableVoulu } from './combatFlow';
 import { chooseEnemyAction } from './monde/ai';
+import { tientLeTour } from './monde/combatants';
 import { jouerLeTourDeLIA } from './ouvertureDuTour.testkit';
 
 const LIVRE = { book: 'livre-de-base', page: 1 } as const;
@@ -88,6 +90,11 @@ function tour({ H, E }: { H: Combatant; E: Combatant }) {
   });
   try {
     jouerLeTourDeLIA(banc, H.id, E.id);
+    // Le dé d'un usage (`operationsDe`) se joue, puis le tour reprend.
+    if (usages.length && g().pendingCascade) {
+      draineCascade(g);
+      banc.jusquA((s) => combatAdvanceBlocked(s) || !tientLeTour(s.battle, E.id));
+    }
     if (g().pendingCast) {
       if (!g().pendingCast!.result) g().jetLancer('incantation');
       g().jetValider('incantation');

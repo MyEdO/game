@@ -308,6 +308,7 @@ describe('le journal rédige un dé qu’aucune fenêtre n’a montré (#4574)',
     expect(redigerLEntree({ sorte: 'dePose', nom: fixtureText('Brawn'), des: { n: 1, sides: 100 }, roll: 41 })).toBe('Brawn : d100 à 41.');
     expect(redigerLEntree({ sorte: 'dePose', nom: fixtureText('Brawn'), des: { n: 1, sides: 10 }, roll: 4 })).toBe('Brawn : d10 à 4.');
     expect(redigerLEntree({ sorte: 'dePose', nom: null, des: { n: 2, sides: 10 }, roll: 13 })).toBe('2d10 à 13.');
+    expect(redigerLEntree({ sorte: 'dePose', nom: null, des: { n: 5, sides: 100 }, chacunSous: 20, roll: 2 }), 'un lot lu dé par dé').toBe('5d100, dont 2 à 20 ou moins.');
   });
 
   it('un Test d’équipage : son DR total et son verdict, au ton du verdict (MDG 14 l.13)', () => {
@@ -750,7 +751,7 @@ describe('le journal rédige l’Effondrement d’une Structure et la chute de s
     const chuteSansSurface: EntreeDuJournal = { sorte: 'chuteDeLaPasserelle', nom: fixtureText('Gustav'), sansSurface: true };
     expect(redigerLEntree(effondrement)).toBe("La palissade s'effondre — une brèche s'ouvre.");
     expect(redigerLEntree(chute)).toBe("Gustav chute de la passerelle qui s'effondre.");
-    expect(redigerLEntree(chuteSansSurface)).toBe("Gustav chute de la passerelle qui s'effondre : rien de praticable dessous, il gît au pied de la case.");
+    expect(redigerLEntree(chuteSansSurface)).toBe("Gustav chute de la passerelle qui s'effondre : rien de praticable dessous où se recevoir.");
     expect([effondrement, chute, chuteSansSurface].map(tonDeLEntree)).toEqual(['neutre', 'neutre', 'neutre']);
   });
 
@@ -1190,6 +1191,10 @@ describe('le journal rédige l’op, l’Effet, l’événement ou l’étape re
       [{ op: 'reduceDiseaseDays', ciblee: true, benie: true }, t('rest.noDiseaseToBless', { name: 'Cobaye', ciblee: t('rest.fragTargeted'), benie: t('rest.fragAlreadyBlessed') })],
     ],
     aideMedicale: [[{ op: 'aideMedicale' }, t('op.sansAideMedicaleAttendue', { name: 'Cobaye' })]],
+    nourrir: [
+      [{ op: 'nourrir', cause: 'journeeCouverte' }, 'Cobaye a déjà mangé à sa faim aujourd’hui.'],
+      [{ op: 'nourrir', cause: 'enCasDeSuite' }, 'Les en-cas ne suffisent plus à Cobaye : il lui faut un vrai repas.'],
+    ],
     heal: [[{ op: 'heal' }, t('op.sansSoinAApporter', { name: 'Cobaye' })]],
     preventInfection: [[{ op: 'preventInfection' }, t('op.sansCritiqueAPanser', { name: 'Cobaye' })]],
     suppressSymptom: [[{ op: 'suppressSymptom' }, t('op.sansInfectionATraiter', { name: 'Cobaye' })]],
@@ -1268,7 +1273,7 @@ describe('le journal rédige l’op, l’Effet, l’événement ou l’étape re
     zoneSansCible: [[{ motif: 'zoneSansCible' }, t('cf.zoneSansCible', { spell: 'Cobaye' })]],
     zoneSansPlace: [[{ motif: 'zoneSansPlace' }, t('cf.zonePersiste', { spell: 'Cobaye' })]],
     invocationHorsRencontre: [[{ motif: 'invocationHorsRencontre' }, 'Cobaye : aucune rencontre où placer son invocation, sans effet.']],
-    invocationSansCase: [[{ motif: 'invocationSansCase' }, 'Cobaye ne trouve aucune case libre pour son invocation.']],
+    invocationSansCase: [[{ motif: 'invocationSansCase' }, 'Cobaye ne trouve aucune place libre pour son invocation.']],
     invocationSansRenfort: [[{ motif: 'invocationSansRenfort', invoque: 'Racketteur' }, 'Cobaye appelle : Racketteur. Personne ne vient.']],
     surpriseDejouee: [[{ motif: 'surpriseDejouee', objet: fixtureText('Crâne du banc') }, 'Cobaye n’est pas pris par surprise : Crâne du banc donne l’alerte.']],
     sansPersonneADesigner: [[{ motif: 'sansPersonneADesigner' }, 'Cobaye : aucune personne à désigner, sans effet.']],

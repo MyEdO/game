@@ -65,7 +65,7 @@ export function seaMagicContext(state: Jeu): { atSea: boolean; wind: string | un
   const vessel = state.vessel;
   const boarding = !!state.battle?.combatants.some((c) => estLeNavireDeCampagne(c, vessel));
   const atSea = state.travelPlan?.mode === 'mer' || boarding;
-  return { atSea, wind: atSea ? state.travelPlan?.sea?.weather.vent : undefined };
+  return { atSea, wind: atSea ? state.travelPlan?.sea?.weather?.vent : undefined };
 }
 
 /** Des Vents tirés : ceux du combat (`BattleState.windsOfMagic`), ou d'un lancement (`ventsDuLancement`). */

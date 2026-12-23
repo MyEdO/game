@@ -27,7 +27,8 @@ import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { Combatant, Weapon } from '../../engine/types';
 import { Scene } from './scene';
-import { echelleDe, sceneMetresPerTile } from '../../geometry/grid';
+import { echelleDe, sceneMetresPerTile, type Echelle } from '../../geometry/grid';
+import { parUnitesDeCode } from '../../lib/ordre.mjs';
 import { positionPosee } from './spawn';
 import { capEnCombat } from '../planDeNavire';
 import { franchissementsDeLaScene, type Franchissement } from '../aretes';
@@ -47,7 +48,9 @@ import {
   type MoveEnv,
 } from './path';
 import { distanceEntre } from '../../engine/grid';
-import { corpsDe, distanceAuSol, distanceDeContact } from './footprint';
+import { corpsDe, distanceAuSol, distanceDeContact, rayonDuCorps } from './footprint';
+import { portesAOuvrir, sceneAuxPortesOuvertes } from './roomPortals';
+import type { IdDePorte } from '../designations';
 import { attackGeomOfList, combatGeomOfList, meleeWeaponInRangeList } from '../mount';
 import { bouclierDuBinome, surnombreDeLAttaque } from '../combat/surnombre';
 import { plateauAQuitter, surUneIssue } from '../combat/sortieDuCombat';
@@ -159,6 +162,7 @@ export type EnemyAction =
   | { kind: 'poussee'; targetId: string; to: Pt }
   | { kind: 'deplacement'; to: Pt; thenTargetId: string; fuite?: true } // approche ; attaque après si adjacent ; `fuite` : fuite forcée (`fleeMove`)
   | { kind: 'franchir'; vers: Pt; geste: Franchissement['geste']; thenTargetId: string } // geste d'arête du joueur (`franchirLArete`) qui rapproche la route ; l'IA re-décide ensuite
+  | { kind: 'ouvrirLaPorte'; porte: IdDePorte; thenTargetId: string } // la porte fermée au contact (`actionnerLaPorte`) qui ouvre la route ; l'IA re-décide ensuite
   | { kind: 'liberation'; state: 'empetre' | 'en-flammes' } // se libérer / se rouler au sol (LDB 16 l.66/84)
   | { kind: 'depenseDeRessource'; resource: 'determination'; via: 'retirerEtat'; id: string } // dépense PROACTIVE de Détermination pour retirer un État verrouillant (Brisé) et se ressaisir (LDB 17 l.57-61)
   | { kind: 'empoignade'; targetId: string; resolution: 'briser' | 'test' } // Empoigné à son tour (LDB 14 l.161) : son Action EST le Test opposé de Force, OU « Briser » (Avantage supérieur) pour regagner sa liberté d'action puis re-décider
@@ -271,7 +275,7 @@ export interface EnemyTurnInput {
 }
 
 /** Les mémos d'UNE décision, partagés par ses ré-énumérations d'approche (`aiApproachPlan`), qui gardent l'ennemi, les
- *  héros et la scène : les distances à fermer par cible (`distanceAFermer`), les Blessures espérées de chaque coup
+ *  héros et la scène : les distances à fermer par cible (`approcheVers`), les Blessures espérées de chaque coup
  *  d'un héros sur l'ennemi (`dangerAt`), par héros, arme et distance de tir, la menace de chaque cible (`threatOf`), par
  *  case le danger (`dangerAt`) et le couvert (`coverRank`), et le contact depuis une case avec une cible (`withinMelee`). */
 export interface MemoDeLaDecision {
@@ -288,8 +292,11 @@ export const nouveauMemoDeLaDecision = (): MemoDeLaDecision => ({
   approches: new Map(), degatsSubis: new Map(), menaces: new Map(), dangers: new Map(), couverts: new Map(), contacts: new Map(),
 });
 
-/** Distance qui reste à fermer depuis une case (clé) vers une cible, ou `null` sans route vers le contact. */
-export type MemoDesApproches = Map<string, ((k: string) => number | undefined) | null>;
+/** Ce qui reste à fermer depuis une case (clé) vers une cible ; `parLesPortes` : une route que seules des portes fermées
+ *  barrent, comptée portes ouvertes (`sceneAuxPortesOuvertes`). */
+export interface Approche { vers: (k: string) => number | undefined; parLesPortes?: true }
+/** L'approche de chaque cible, ou `null` sans route vers le contact. */
+export type MemoDesApproches = Map<string, Approche | null>;
 
 // ════════════════════════════════════════════════════════════════════════════════════════════════
 // DOCTRINES TACTIQUES — leurs poids vivent en DONNÉE (`doctrines.json`, def `src/data/schemas/defs/doctrines.ts`).
@@ -789,36 +796,62 @@ export function decisionNotee(input: EnemyTurnInput): { action: EnemyAction; uti
   // adjacente) et le tir en portée restent gérés par `canShoot`/le candidat mêlée direct ; seule l'APPROCHE/REPOSITION
   // d'un hybride hors de portée vise sa distance de tir.
   const isShooterOrCaster = gardeSaDistance(enemy, spells, input.banRanged, input.catalogue);
+  const bestial = isBestial(enemy.traits);
 
-  // Distance qui reste à FERMER depuis une case (clé) vers `target`, celle de l'attaque que l'approche prépare : la route
-  // de marche jusqu'au contact pour qui frappera en mêlée (l'instance sur plusieurs tours de `bestAdjacentReachable`, la
-  // Charge ; vol : ligne directe, LDB 85 l.433), la distance de tir pour qui tire ou lance (`distancesDeTirVers`). `null` : aucune route vers
-  // le contact. Une passe par cible et par décision (`distancesDeMarcheVers`).
+  // L'approche de `target`, celle de l'attaque qu'elle prépare : la route de marche jusqu'au contact pour qui frappera en
+  // mêlée (l'instance sur plusieurs tours de `bestAdjacentReachable`, la Charge ; vol : ligne directe, LDB 85 l.433), la
+  // distance de tir pour qui tire ou lance (`distancesDeTirVers`) ; faute de route, celle que des portes fermées barrent
+  // seules. `null` : aucune route vers le contact. Une passe par cible et par décision (`distancesDeMarcheVers`).
   const aFermer = memo.approches;
-  const distanceAFermer = (target: Combatant): ((k: string) => number | undefined) | null => {
+  const approcheVers = (target: Combatant): Approche | null => {
     const vue = aFermer.get(target.id);
     if (vue !== undefined) return vue;
     const t = target.pos!;
-    let mesure: ((k: string) => number | undefined) | null;
-    const places = (): Pt[] => placesAPortee(scene, corps, corpsDe(target)!, mr, cat).filter((a) => withinMelee(a, target));
-    if (isShooterOrCaster) mesure = flying ? (k) => manhattan(tileFromKey(k), t, echelleDe(scene)) : distancesDeTirVers(scene, t, places, envDeMarche, input.catalogue).vers;
-    else {
-      const contacts = places();
-      if (flying) mesure = contacts.length ? (k) => Math.min(...contacts.map((c) => distanceEntre(echelleDe(scene), tileFromKey(k), c))) : null;
-      else {
-        const route = routeAvecFranchissements(scene, contacts, envDeMarche, input.catalogue);
-        // Départ où l'empreinte ne tient pas (`walkReachableFrom`) : la marche en sort par ses voisins de pas (`reach` à 1).
-        let depart = route.vers(hereKey);
-        if (depart === undefined) for (const [k, d] of reach) {
-          const r = d === 1 ? route.vers(k) : undefined;
-          if (r !== undefined && (depart === undefined || r + 1 < depart)) depart = r + 1;
-        }
-        const departConnu = depart;
-        mesure = departConnu === undefined ? null : (k) => (k === hereKey ? departConnu : route.vers(k));
+    let contacts: Pt[] | undefined;
+    const places = (): Pt[] => contacts ??= placesAPortee(scene, corps, corpsDe(target)!, mr, cat).filter((a) => withinMelee(a, target));
+    const aPied = (terrain: Scene): Approche | null => {
+      const route = routeAvecFranchissements(terrain, places(), envDeMarche, input.catalogue);
+      // Départ où l'empreinte ne tient pas (`walkReachableFrom`) : la marche en sort par ses voisins de pas (`reach` à 1).
+      // Au déplacement libre, celui que balaie une porte ouverte de `terrain` : elle en sort par toute son atteinte.
+      const enSort = (d: number) => (scene.deplacement === 'libre' ? terrain !== scene : d === 1);
+      let depart = route.vers(hereKey);
+      if (depart === undefined) for (const [k, d] of reach) {
+        const r = enSort(d) ? route.vers(k) : undefined;
+        if (r !== undefined && (depart === undefined || r + d < depart)) depart = r + d;
       }
-    }
-    aFermer.set(target.id, mesure);
-    return mesure;
+      const departConnu = depart;
+      return departConnu === undefined ? null : { vers: (k) => (k === hereKey ? departConnu : route.vers(k)) };
+    };
+    // Une bête n'ouvre aucune porte : politique maison de l'IA. LDB 85 l.59 ; CRB 115 l.23
+    const auxPortes = bestial ? scene : sceneAuxPortesOuvertes(scene, cat);
+    const parLesPortes = (): Approche | null => {
+      const approche = auxPortes === scene ? null : aPied(auxPortes);
+      return approche && { ...approche, parLesPortes: true };
+    };
+    let approche: Approche | null;
+    if (flying) {
+      const contact = isShooterOrCaster ? [t] : places();
+      const ecart = isShooterOrCaster ? manhattan : (a: Pt, b: Pt, echelle: Echelle) => distanceEntre(echelle, a, b);
+      approche = contact.length ? { vers: (k) => Math.min(...contact.map((c) => ecart(tileFromKey(k), c, echelleDe(scene)))) } : null;
+    } else if (isShooterOrCaster) {
+      approche = (auxPortes !== scene && !aPied(scene) ? parLesPortes() : null) ?? distancesDeTirVers(scene, t, places, envDeMarche, input.catalogue);
+    } else approche = aPied(scene) ?? parLesPortes();
+    aFermer.set(target.id, approche);
+    return approche;
+  };
+
+  /** Le geste vers `target` d'une approche `parLesPortes` : ouvrir d'ici la porte qui rapproche la route, sinon aller à la
+   *  place d'où l'ouvrir ; `null` si aucune n'est à la portée du tour. */
+  const gesteVersLaPorte = ({ vers }: Approche, target: Combatant): Extract<EnemyAction, { kind: 'ouvrirLaPorte' | 'deplacement' }> | null => {
+    const reste = (p: Pt) => vers(tileKey(p.x, p.y, p.z ?? 0)) ?? Infinity;
+    const utiles = portesAOuvrir(scene, pos, envDeMarche.rayonM ?? rayonDuCorps(enemy, mpt, cat), movement, cat).flatMap(({ id, depuis, audela }) => {
+      const apres = Math.min(...audela.map(reste));
+      return depuis.flatMap((place) => (reach.has(tileKey(place.x, place.y, place.z ?? 0)) && apres < reste(place) ? [{ id, place, reste: reste(place) }] : []));
+    });
+    const dIci = utiles.find(({ place }) => tileKey(place.x, place.y, place.z ?? 0) === hereKey);
+    if (dIci) return { kind: 'ouvrirLaPorte', porte: dIci.id, thenTargetId: target.id };
+    const [proche] = utiles.sort((a, b) => a.reste - b.reste || parUnitesDeCode(a.id, b.id));
+    return proche ? { kind: 'deplacement', to: proche.place, thenTargetId: target.id } : null;
   };
 
   // ANTI-IMMOBILISME (combat ENGAGÉ, fidélité LDB 13 l.114) : si la perception ne montre AUCUNE cible
@@ -832,21 +865,25 @@ export function decisionNotee(input: EnemyTurnInput): { action: EnemyAction; uti
   if (heroes.length === 0 && shootableStructures.length === 0
       && !attaquesDeStructure.some(({ attaque, poussee }) => attaque || poussee)) {
     // Le plus proche par la distance à fermer ; sans route vers aucun, rien à approcher.
-    const lePlusProche = (cibles: readonly Combatant[]) => {
-      let closest: { c: Combatant; mesure: (k: string) => number | undefined; reste: number } | null = null;
+    const lePlusProche = (cibles: readonly Combatant[], parLesPortes?: true) => {
+      let closest: { c: Combatant; approche: Approche; reste: number } | null = null;
       for (const c of cibles) {
-        const mesure = c.pos ? distanceAFermer(c) : null;
-        const reste = mesure?.(hereKey);
-        if (mesure && reste !== undefined && (!closest || reste < closest.reste)) closest = { c, mesure, reste };
+        const approche = c.pos ? approcheVers(c) : null;
+        const reste = approche?.vers(hereKey);
+        if (approche && approche.parLesPortes === parLesPortes && reste !== undefined && (!closest || reste < closest.reste)) closest = { c, approche, reste };
       }
       return closest;
     };
-    const closest = lePlusProche(adversaires) ?? lePlusProche(attaquesDeStructure.flatMap(({ cible, approche }) => (approche ? [cible] : [])));
+    const closest = lePlusProche(adversaires)
+      ?? lePlusProche(attaquesDeStructure.flatMap(({ cible, approche }) => (approche ? [cible] : [])))
+      ?? lePlusProche(adversaires, true);
     if (!closest) return forced({ kind: 'fin' });
+    const porte = closest.approche.parLesPortes && gesteVersLaPorte(closest.approche, closest.c);
+    if (porte) return forced(porte);
     let to: Pt | null = null;
     let bestD: number | null = null;
     for (const k of reach.keys()) {
-      const d = closest.mesure(k);
+      const d = closest.approche.vers(k);
       if (k === hereKey || d === undefined || !approcheUtile(echelleDe(scene), closest.reste, d)) continue;
       if (bestD == null || d < bestD) { bestD = d; to = tileFromKey(k); }
     }
@@ -899,7 +936,7 @@ export function decisionNotee(input: EnemyTurnInput): { action: EnemyAction; uti
   // Bestial (LDB 85 l.59) : « Si elle perd plus de la moitié de ses Blessures, elle tente de fuir »
   // — sauf Territorial (combat jusqu'à la mort) ou acculée/Engagée (elle reste — Frénésie gérée par
   // le drapeau frenzied de l'appelant).
-  if (isBestial(enemy.traits) && !isTerritorial(enemy.traits) && !isFrenzied(enemy)
+  if (bestial && !isTerritorial(enemy.traits) && !isFrenzied(enemy)
       && enemy.wounds.current < enemy.wounds.max / 2 && !isEngaged(enemy, input.combatants ?? input.heroes)) return forced(fleeMove());
 
   // === DOCTRINE TACTIQUE (Lot 5) ===========================================================
@@ -913,7 +950,7 @@ export function decisionNotee(input: EnemyTurnInput): { action: EnemyAction; uti
   // case d'évasion et renverrait `end` (tour gâché). On NE déclenche donc PAS le repli « doctrine » pour
   // un Empêtré : le cœur discrétionnaire ne produira aucun candidat (Mouvement 0) et le fallback final
   // l'enverra sur `recover empetre` (se libérer) — le bon comportement, plutôt que passer son tour.
-  if (retreatBelow != null && !isBestial(enemy.traits) && !isFrenzied(enemy) && !isEngaged(enemy, input.combatants ?? input.heroes)
+  if (retreatBelow != null && !bestial && !isFrenzied(enemy) && !isEngaged(enemy, input.combatants ?? input.heroes)
       && !hasCondition(enemy, 'empetre', cat) && !bouclierDuBinome(input.scene, [enemy, ...squad], enemy) // ZI 13 l.193
       && enemy.wounds.current < enemy.wounds.max * retreatBelow) {
     return forced(fleeMove());
@@ -1081,10 +1118,13 @@ export function decisionNotee(input: EnemyTurnInput): { action: EnemyAction; uti
   /** Candidats d'APPROCHE de `target` (Lot 3 : chaque case atteignable, le scoring arbitre) : utilité d'attaque `atk`
    *  + positionnement − route qui reste jusqu'au contact. Aucun sans route. */
   const approcheDe = (target: Combatant, atk: number): Candidate[] => {
-    const mesure = distanceAFermer(target);
-    if (!mesure) return [];
+    const approche = approcheVers(target);
+    if (!approche) return [];
+    const { vers: mesure } = approche;
     const out: Candidate[] = [];
     const ici = mesure(hereKey);
+    const porte = approche.parLesPortes && gesteVersLaPorte(approche, target);
+    if (porte) return [{ action: porte, kind: 'deplacement', utility: atk - Weff.approachDist * (ici ?? 0), targetId: target.id, coord: porte.kind === 'deplacement' ? porte.to : pos }];
     for (const k of reach.keys()) {
       const reste = mesure(k);
       if (k === hereKey || reste === undefined || !approcheUtile(echelleDe(scene), ici, reste)) continue; // ne pas « bouger » sur place

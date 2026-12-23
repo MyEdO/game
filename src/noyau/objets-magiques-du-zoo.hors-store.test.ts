@@ -173,6 +173,7 @@ describe('Pierre Assoiffée (l.964-972)', () => {
     const banc = combat(h, porteur('e', 'ennemi', 9));
     poserBattleRng(deDeLaPartie(desEnSuite([7])));
     banc.actions.utiliserLObjet('pierre-assoiffee');
+    draineEtapes(banc.getState, 200);
     const apres = lu(banc, 'h');
     const [protection] = apres.activeEffects!.filter((e) => e.source?.id === 'pierre-assoiffee');
     expect([apres.wounds.current, protection?.duration, apres.items!.length]).toEqual([19, { scale: 'rounds', left: 7 }, 1]);

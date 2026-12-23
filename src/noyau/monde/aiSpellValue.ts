@@ -240,7 +240,7 @@ function bestAttackEV(c: Combatant, foe: Combatant | null, cat: Catalogue): numb
  *  lisent ses échelles ; `rng` : ses dés. */
 export function cloneSousLesOps(c: Combatant, ops: readonly GameOp[], source: EffectSource | undefined = undefined, cat: Catalogue = catalogueDuProcessus(), drs: DrsDuCtx = {}, rng: RNG = makeRNG(GRAINE_DU_CLONE)): Combatant {
   const clone = structuredClone(c);
-  applyOps(clone, [...ops], { idNeuf: fabriqueLocale('simulation'), caster: c, auteurId: c.id, rng, source, catalogue: cat, ...drs });
+  applyOps(clone, [...ops], { idNeuf: fabriqueLocale('simulation'), caster: c, auteurId: c.id, rng, source, catalogue: cat, onTempsDeMaladie: () => {}, ...drs });
   return clone;
 }
 

@@ -91,6 +91,7 @@ import { file as fichierPerilsMaritimes } from '../../data/schemas/defs/sea-peri
 import { file as fichierMeteoMaritime } from '../../data/schemas/defs/sea-weather';
 import { file as fichierExposition, waterTableSchema } from '../../data/schemas/defs/water-exposure';
 import { file as fichierCommerceTerrestre } from '../../data/schemas/defs/land-cargo';
+import { file as fichierContrebande } from '../../data/schemas/defs/contrebande';
 import { file as fichierMoral } from '../../data/schemas/defs/crew-morale';
 import { constatDuBordSchema } from '../../data/schemas/grammaire/moralDuBord';
 import { file as fichierCommerceMaritime, issueDuTestSchema } from '../../data/schemas/defs/sea-cargo';
@@ -2199,6 +2200,11 @@ const CODEX_SPECS = {
     // Ce qui nomme le profil, en références inverses. MyEdO/game#6498
     build: (bibliotheque, cat) => collectionDuCatalogue('profilsDeVoyage', cat).map((p) => depuisEnveloppe(p, { sections: sections(...reverseSections('profilsDeVoyage', p.id, bibliotheque, cat)) }, cat)),
   },
+  generateurs: {
+    label: 'codex.fiche.generateurs', genre: 'codex.genre.generateurs', group: 'tables',
+    // Ce qui nomme le générateur, en références inverses. MyEdO/game#7489
+    build: (bibliotheque, cat) => collectionDuCatalogue('generateurs', cat).map((g) => depuisEnveloppe(g, { sections: sections(...reverseSections('generateurs', g.id, bibliotheque, cat)) }, cat)),
+  },
   lisieres: {
     label: 'codex.fiche.lisieres', genre: 'codex.genre.lisieres', group: 'monde',
     // Ce qui nomme la lisière, en références inverses. MyEdO/game#6459
@@ -3184,6 +3190,68 @@ const CODEX_SPECS = {
           },
         ),
       }];
+    },
+  },
+  contrebande: {
+    label: 'codex.fiche.contrebande', group: 'tables', cluster: 'codex.fiche.voyageTerrestre', sourceRef: 'Salzenmund 71',
+    build: (_bibliotheque, cat) => {
+      const c = cat[fichierContrebande];
+      if (!c) return [];
+      const { recherche, generateur, marchandage, charme, rumeurs } = c;
+      const coeur = coeurDeLaPartie(cat);
+      const competence = (id: 'ragot' | 'charme') => refLabelAuCatalogue('skills', { id }, undefined, cat);
+      const cargaisons = (biens: (typeof generateur.entries)[number]['cargaisons']): CodexRow[] => biens.map(({ cargaison, nature }) => ({
+        ...cargoRow(cargaison.id, undefined, cat),
+        badge: garanti(c.natures.find((n) => n.id === nature.id), nature.id, 'nature de contrebande').label,
+      }));
+      const variation = ({ pct, pctNegociateur }: typeof marchandage.vente.gagne): string => pctNegociateur === undefined
+        ? `${avecSigne(pct)} %`
+        : tr('codex.fiche.variationDuNegociateur', { pct: avecSigne(pct), pctNegociateur: avecSigne(pctNegociateur), talent: refLabelAuCatalogue('talents', { id: 'negociateur' }, undefined, cat) });
+      return [depuisEnveloppe(c, {
+        sections: sections(
+          {
+            title: tr('codex.fiche.naturesDeContrebande'), layout: 'list',
+            rows: c.natures.map((n) => ({ t: 'kv', k: n.label, v: libelleDeDifficulte(n.difficulty, coeur) })),
+          },
+          {
+            title: tr('codex.fiche.rechercheDeContrebande'), layout: 'list',
+            rows: [
+              { t: 'kv', k: competence('ragot'), v: libelleDeDifficulte(recherche.ragot, coeur) },
+              { t: 'kv', k: tr('codex.fiche.multiplicateurDeDisponibilite'), v: `×${recherche.multiplicateur}` },
+              { t: 'kv', k: tr('codex.fiche.bonusDeCommerce'), v: avecSigne(recherche.bonusDeCommerce) },
+            ],
+          },
+          {
+            title: tr('codex.fiche.statutsDeContrebande', { die: formatDice(deDeLaTableTiree(generateur)) }), layout: 'list',
+            rows: generateur.entries.flatMap((r): CodexRow[] => [
+              { t: 'sub', label: `${fourchette(r.min, r.max, facesDuDe(deDeLaTableTiree(generateur)))} · ${r.label}` },
+              { t: 'kv', k: tr('codex.fiche.cout2'), v: tr(r.sansMarchandage ? 'codex.fiche.pctSansMarchandage' : 'codex.fiche.pctDuPrixDeBase', { pct: r.coutPct }) },
+              ...cargaisons(r.cargaisons),
+            ]),
+          },
+          {
+            title: tr('codex.fiche.marchandageDeContrebande'), layout: 'list',
+            rows: [
+              { t: 'kv', k: tr('codex.fiche.achatGagne'), v: variation(marchandage.achat.gagne) },
+              { t: 'kv', k: tr('codex.fiche.achatPerdu'), v: variation(marchandage.achat.perdu) },
+              { t: 'kv', k: tr('codex.fiche.venteGagnee'), v: variation(marchandage.vente.gagne) },
+              { t: 'kv', k: tr('codex.fiche.ventePerdue'), v: variation(marchandage.vente.perdu) },
+              { t: 'kv', k: competence('charme'), v: tr('codex.fiche.charmeDeContrebande', { v: libelleDeDifficulte(charme.difficulty, coeur), dr: charme.dr }) },
+            ],
+          },
+          {
+            title: tr('codex.fiche.rumeursDeContrebande', { die: formatDice(deDeLaTableTiree(rumeurs)) }), layout: 'list',
+            rows: [
+              { t: 'kv', k: competence('ragot'), v: libelleDeDifficulte(rumeurs.ragot, coeur) },
+              ...rumeurs.entries.flatMap((r): CodexRow[] => [
+                { t: 'sub', label: `${fourchette(r.min, r.max, facesDuDe(deDeLaTableTiree(rumeurs)))} · ${r.label}` },
+                ...(r.demande ? [{ t: 'chip', label: tr('codex.fiche.demande') } as const, ...r.demande.map((id) => cargoRow(id, undefined, cat))] : []),
+                ...(r.offre ? [{ t: 'kv', k: tr('codex.fiche.offreDeContrebande'), v: garanti(generateur.entries.find((s) => s.id === r.offre?.statut.id), r.offre.statut.id, 'statut de contrebande').label } as const, ...cargaisons(r.offre.cargaisons)] : []),
+              ]),
+            ],
+          },
+        ),
+      }, cat)];
     },
   },
   montures: {

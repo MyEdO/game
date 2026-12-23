@@ -265,6 +265,7 @@ describe('une Qualité posée pour un temps', () => {
     const b = partie(heros([instance('lame', 'o', [{ id: 'ardente' }], { equipped: true })]));
     poserBattleRng(deDeLaPartie(desEnSuite([7], { ensuite: 50 })));
     applyEffects(b.getState, b.setState, [{ type: 'ops', on: 'heros', heroId: 'h', ops: [{ op: 'poserDesQualites', qualites: [{ id: 'ephemere' }], jours: { dice: { n: 1, sides: 100 } } }] }] as never, undefined, 'Particularité', { heroId: 'h', objet: { uid: 'o' } });
+    draineCascade(b.getState);
     expect(porte(b).qualities[1]).toEqual({ id: 'ephemere', jusquA: MIDI + 7 * JOUR });
     b.setState({ gameTime: MIDI + 7 * JOUR });
     expect(dort(b)).toBe('ephemere');

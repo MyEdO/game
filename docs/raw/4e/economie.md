@@ -24,6 +24,11 @@
 - [Commerce de cargaison (MSRC Compagnon ch.11)](#commerce-de-cargaison-msrc-compagnon-ch11)
 - [Mercenaires — paie au Statut et paie double du danger](#mercenaires--paie-au-statut-et-paie-double-du-danger)
 - [Mercenaires — Test de Commandement pour fuir](#mercenaires--test-de-commandement-pour-fuir)
+- [Mercenaires — Activité confiée ou aidée](#mercenaires--activité-confiée-ou-aidée)
+- [Taverne engendrée (TAV)](#taverne-engendrée-tav)
+- [Boissons, plats et lits d'une taverne (TAV)](#boissons-plats-et-lits-dune-taverne-tav)
+- [Clients d'une taverne et qualité du ragot (TAV)](#clients-dune-taverne-et-qualité-du-ragot-tav)
+- [Événements de taverne (GMB)](#événements-de-taverne-gmb)
 - [Voir aussi](#voir-aussi)
 - [Implémente (refs code)](#implémente-refs-code)
 
@@ -452,6 +457,165 @@ Les Tests de Commandement peuvent aussi être requis quand les Mercenaires sont 
 **Sources RAW** : `LDB 75 l.7`.
 
 **Implémente :** [État calculé](../implemente.generated.md#4eeconomiemercenaires-test-de-commandement-pour-fuir)
+
+---
+
+## Mercenaires — Activité confiée ou aidée
+
+Un mercenaire peut aider à une Activité, ou la mener à la place du Personnage, contre paiement. Il s'engage à l'interlude ou pendant l'aventure ; gagner sa confiance peut baisser son prix (`HOW 02 l.17`).
+
+> « Each NPC can help with, or even carry out, specific Endeavours on the Characters' behalf, for a price. » — HOW 02 l.17
+
+| Mercenaire | Activité | Aide | Mène seul | Revers | Prix |
+|---|---|---|---|---|---|
+| Liriwen (`HOW 09 l.7-11`) | *Observer une cible*, *Dernières nouvelles* | Test Accessible (+20) au lieu d'Intermédiaire (+0), son employeur l'accompagne | oui | Maladresse : on l'a vu avec le groupe | 3/–, 9/– par jour, 3 CO par semaine, ou une information, ou un Délice de Ranald |
+| Henrietta (`HOW 14 l.5-11`) | *Réputation* | Coût ramené à la moitié du revenu maximal, Test « Easy (+10) » | non | Échec Stupéfiant : elle prend ses distances | 3/–, 9/– par jour, 3 CO 4/– par semaine ; jamais pour un Statut de Bronze |
+| Lantern (`HOW 05 l.5-7`) | aucune : intimider, livrer | porte 15 points d'Encombrement | oui, hors Activité | Test Intermédiaire (+0) de Force Mentale raté : il recourt à la violence | 6/–, 1 CO par jour, 6 CO par semaine, en pièces ou en viande |
+| Angela (`HOW 18 l.5-7`) | *Entraînement* : Pistage, Chevaucher (Cheval) | maître | non | aucun | le prix de l'Entraînement, sinon un service contre un service |
+
+**Lecture du jeu.** L'offre se paie quand on la prend, et vaut pour l'interlude suivant (`delayedEffect`, `auProchainInterlude`). L'aide est l'op `modificateurDActivite` : modificateur au Test, part du coût. L'Activité menée est l'Effet `confierUneActivite` : l'exécutant jette le Test, ses conséquences vont à l'employeur, qui n'y dépense aucune Activité ; le `revers` lit la Maladresse et le DR du même jet.
+
+**« Easy (+10) ».** La Difficulté Facile vaut +40 (`LDB 12 l.145-148`) : le nom et le nombre du livre se contredisent. L'aide vaut +10, valeur maison : c'est le bonus d'un Personnage qui apporte son soutien (`LDB 12 l.189`).
+
+**Sources RAW** : `HOW 02 l.17-21`, `HOW 05 l.5-7`, `HOW 09 l.5-11`, `HOW 14 l.5-13`, `HOW 18 l.5-7`.
+
+**Voir aussi** : *Réputation*, *Observer une cible*, *Dernières nouvelles* → LDB 23 ; paie au Statut → [Mercenaires — paie au Statut et paie double du danger](#mercenaires--paie-au-statut-et-paie-double-du-danger).
+
+**Implémente :** [État calculé](../implemente.generated.md#4eeconomiemercenaires-activite-confiee-ou-aidee)
+
+---
+
+## Taverne engendrée (TAV)
+
+Une taverne se tire table par table : son rang, son nom, son ambiance, une particularité, puis ce qu'elle offre (`TAV 03 l.3-13`, `TAV 10 l.5`).
+
+> « In order to generate a random inn you must first decide what tier of venue it is. » — TAV 10 l.5
+
+| Étape | Jet | Modificateur | Source |
+|---|---|---|---|
+| Rang | 2d10, une colonne en ville, une à la campagne ; un relais de poste est presque toujours de rang Argent | aucun | `TAV 04 l.5-21` |
+| Nom | 1d100 ; ou l'un des douze styles de nom | aucun | `TAV 06 l.5-42`, `TAV 05 l.3-79` |
+| Ambiance | 1d10 | +5 Argent, +10 Or | `TAV 07 l.5-20` |
+| Particularité (facultative) | 2d10 | +5 Argent, +10 Or | `TAV 08 l.5-38` |
+| Particularité exotique | 2d10, sur le résultat 18 de la table précédente | aucun | `TAV 09 l.5-25` |
+| Personnel, boissons, nourriture, couchage | 1d10 sur la table du rang | couchage : +3 pour un relais de poste | `TAV 10 l.11-54`, `TAV 18 l.9` |
+| Capacité, jeux, spectacle | 1d10 sur la table du rang | aucun | `TAV 20 l.11-54` |
+
+| Rang, 2d10 | En ville | À la campagne |
+|---|---|---|
+| Bronze | 2-12 | 2-15 |
+| Argent | 13-17 | 16-19 |
+| Or | 18-20 | 20 |
+
+**Personnel** (`TAV 11 l.5-15`). Le tenancier seul n'offre guère que des en-cas et une chambre commune. Un personnel réduit n'a pas de cuisinier : son plat est de mauvaise qualité, même tiré normal ou fin. Un personnel suffisant, de qualité ou d'excellence compte portier et cuisinier du même niveau ; un relais y ajoute des palefreniers. Les profils : aubergiste (`TAV 12 l.7-61`), domestique et serviteur (`TAV 13 l.7-33`), cuisinier (`TAV 14 l.7-47`), videur (`TAV 15 l.7-47`) ; le serviteur n'a qu'un niveau, le même du personnel suffisant à l'excellence.
+
+**Capacité** (`TAV 19 l.5-21`). Un banc se partage entre inconnus ; une table assied quatre clients, six en se serrant ; une alcôve donne −1 DR à l'Escamotage et à la Perception contre ses occupants.
+
+**Particularités à effet de prix ou de carte** (`TAV 08 l.15-33`) : racket ou impôts (prix gonflés de 25 % au plus), offres spéciales (boissons et plats à moitié prix), rien à manger, plats de mauvaise qualité, personnel absent (compte comme un personnel réduit), tournoi (mises doublées), tournoi d'Alvatafl (3 CO la partie), chère d'un rang au-dessus ou au-dessous.
+
+**Jeux** (`TAV 24 l.5-61`). La mise ordinaire est de 3 sc au rang Bronze, 2/– au rang Argent, 1 CO au rang Or (`TAV 24 l.7`) ; elle vaut pour tout jeu, et un Personnage peut jouer pour le plaisir. L'égalité à l'Impératrice écarlate appelle une nouvelle mise ou l'abandon (`NADJ 16 l.137`). Les règles de TAV sont abrégées et renvoient à *Nuits agitées & dures journées* pour les règles complètes (`TAV 24 l.9`), que le jeu applique (`NADJ 16 l.13-145`). Un établissement qui voit les jeux d'un mauvais œil fait cesser la partie ou sortir les joueurs.
+
+**Spectacle** (`TAV 25 l.5-31`). Une salle publique ne se paie pas ; une salle privée vend des billets. Le rang Bronze n'offre souvent de spectacle que certains soirs, l'Argent et l'Or chaque soir.
+
+**Lecture du jeu.**
+- « and roll again » ajoute un second jet, un seul : la mention du second jet ne se rejoue pas.
+- Personnel, boissons, nourriture et couchage se jettent chacun à part, puisque le relais n'ajoute +3 qu'au couchage.
+- `TAV 10 l.23` « CR (12), R (2) (Poor) » : la mauvaise qualité porte sur les chambres seules.
+- `TAV 08 l.28-29` imprime « 20–21 » puis « 21 » : 20 vaut pour les plats de mauvaise qualité, 21 pour les rats.
+
+**Valeurs maison** : la situation (ville, campagne, relais) se tire à chances égales quand l'auteur ne l'impose pas ; tous les relais sont de rang Argent ; les prix gonflés le sont de 25 %.
+
+**Sources RAW** : `TAV 03 l.3-13`, `TAV 04 l.5-21`, `TAV 05 l.3-79`, `TAV 06 l.5-42`, `TAV 07 l.5-20`, `TAV 08 l.5-38`, `TAV 09 l.5-25`, `TAV 10 l.5-54`, `TAV 11 l.5-19`, `TAV 12 l.5-61`, `TAV 13 l.5-33`, `TAV 14 l.5-47`, `TAV 15 l.5-47`, `TAV 18 l.5-9`, `TAV 19 l.5-21`, `TAV 20 l.11-54`, `TAV 24 l.5-61`, `TAV 25 l.5-31`.
+
+**Implémente :** [État calculé](../implemente.generated.md#4eeconomietaverne-engendree-tav)
+
+---
+
+## Boissons, plats et lits d'une taverne (TAV)
+
+Chaque boisson a son prix et son Test de Résistance à l'alcool (`TAV 16 l.7-77`).
+
+| Boisson | Prix | Test | Source |
+|---|---|---|---|
+| Petite bière, pinte | 2 sc | Facile (+40) | `TAV 16 l.55-61` |
+| Bière, pinte | 3 sc | Accessible (+20) | `TAV 16 l.7-17` |
+| Bière forte, pinte | 5 sc | Intermédiaire (+0) | `TAV 16 l.63-71` |
+| Bière naine, pinte | 9 sc | trois Tests Accessibles (+20) | `TAV 16 l.19-25` |
+| Alcool rude, verre | 2 sc, 1/– la pinte | Accessible (+20) | `TAV 16 l.43-47` |
+| Spiritueux, verre | 4 sc, 2/– la pinte | Accessible (+20) | `TAV 16 l.49-53` |
+| Alcool d'excellence, verre | 8 sc, 4/– la pinte | Accessible (+20) | `TAV 16 l.27-31` |
+| Vin, verre | 4 sc, 1/4 la bouteille | Accessible (+20) | `TAV 16 l.73-77` |
+| Vin fin, verre | 8 sc, 2/8 la bouteille | Accessible (+20) | `TAV 16 l.33-37` |
+| Vin légendaire, verre | 4/– au moins, 18/– la bouteille | Accessible (+20) | `TAV 16 l.39-41` |
+
+| Plat | Prix | Nourrit | Source |
+|---|---|---|---|
+| En-cas | 2 sc | non : Bonus d'Endurance jours au plus, puis la faim | `TAV 16 l.87-95` |
+| Ragoût | 4 sc | oui | `TAV 16 l.97-105` |
+| Plat simple | 10 sc | oui | `TAV 16 l.107-113` |
+| Repas | 1/– | oui | `TAV 16 l.115-123` |
+| Menu | ragoût, plat simple ou repas au prix normal | oui | `TAV 16 l.125-129` |
+| Menu fin | repas fins au double du prix ; en-cas et ragoûts fins | oui | `TAV 16 l.131-135` |
+| Menu somptueux | le triple du prix ; en-cas et ragoûts fins | oui | `TAV 16 l.137-141` |
+
+**En-cas et faim** (`TAV 16 l.89`) : « could do so for a number of days equal to their Toughness Bonus but have to test for Starvation if they persist beyond this time without proper food ». **Lecture du jeu** : passé ce nombre de journées de suite, un en-cas ne couvre plus la journée ; la faim commence, et son premier Test vient après deux jours sans nourriture (`LDB 18 l.342`, [Faim et Soif](traumatisme.md#13-faim-et-soif)). Un en-cas ne lève pas une faim commencée ; un vrai repas ou une ration remet le compte à zéro.
+
+**Mauvaise qualité** (`TAV 17 l.7-11`). Un Test Facile (+40) de Perception (Odorat ou Goût) ou de Métier (Brasseur ou Cuisinier) la remarque. Un mauvais plat coûte la moitié du prix ; le livre ne baisse pas celui d'une mauvaise boisson. Par consommateur, 1d10 en Test secret : sur 1, il teste la contraction de la Courante galopante.
+
+| Couchage, par nuit | Prix | Lits | Source |
+|---|---|---|---|
+| Chambre commune | 10 sc par personne | un par personne | `TAV 18 l.11-15` |
+| Chambre | 10/– | 2 simples ou 1 double | `TAV 18 l.17-21` |
+| Grande chambre | 14/– | le double d'une chambre | `TAV 18 l.23-27` |
+| Belle chambre | 1 CO | 2 simples ou 1 double | `TAV 18 l.29-31` |
+
+**Mauvais lit** (`TAV 18 l.33-35`) : la moitié du prix ; par dormeur, 1d10 en Test secret : sur 1, il teste la contraction de la Vérole urticante.
+
+**Écart avec le LDB.** Le LDB ne chiffre pas la puissance d'une boisson (`LDB 09 l.475`) : TAV la donne, et sa Difficulté remplace la valeur maison. La grande chambre vaut deux chambres au LDB (`LDB 66 l.28`), 14/– dans une taverne engendrée.
+
+**Valeur maison** : un en-cas fin et un ragoût fin coûtent le double du prix ordinaire, comme les repas du même menu.
+
+**Sources RAW** : `TAV 16 l.5-141`, `TAV 17 l.7-11`, `TAV 18 l.11-35`.
+
+**Implémente :** [État calculé](../implemente.generated.md#4eeconomieboissons-plats-et-lits-d-une-taverne-tav)
+
+---
+
+## Clients d'une taverne et qualité du ragot (TAV)
+
+Les clients présents se tirent, et chacun donne sa Difficulté au Test de Ragot (`TAV 20 l.5-9`). Un Test réussi livre une information utile ; un Test raté, le silence ou une longue anecdote.
+
+| Table | Jet | Modificateur | Source |
+|---|---|---|---|
+| Clients | 2d10 | +5 Argent, +10 Or | `TAV 21 l.5-36` |
+| Clients criminels | 1d10, sur 8 ou 14 à la table des clients | +5 Argent, +10 Or | `TAV 22 l.5-20` |
+| Clients exotiques | 1d10, sur 9 ou 13 à la table des clients | +5 Argent, +10 Or | `TAV 23 l.5-23` |
+
+- Deux Difficultés pour un même groupe : les tribuns, selon qu'on abonde dans leur sens (`TAV 21 l.11`, `TAV 21 l.26`) ; les compagnons de jeu, selon qu'on attend la fin de leur partie (`TAV 21 l.17`) ; la patrouille au repos, selon l'humeur des autres clients (`TAV 23 l.14`).
+- Sans Difficulté : les artisans en grande discussion (`TAV 21 l.25`), le vendeur de racine étrange (`TAV 22 l.9`) et l'indicateur de bandits (`TAV 22 l.17`).
+- Hors de ces tables, la magicienne sans licence est Intermédiaire (+0) (`TAV 09 l.12`).
+
+**Valeurs maison** : deux groupes de clients par taverne, le livre laissant l'affluence au MJ, d'un quart de la salle à la salle pleine (`TAV 21 l.5`).
+
+**Sources RAW** : `TAV 20 l.3-9`, `TAV 21 l.5-36`, `TAV 22 l.5-20`, `TAV 23 l.5-23`.
+
+**Implémente :** [État calculé](../implemente.generated.md#4eeconomieclients-d-une-taverne-et-qualite-du-ragot-tav)
+
+---
+
+## Événements de taverne (GMB)
+
+Cinquante événements au d100, deux points chacun, que toute taverne de l'Empire peut connaître (`GMB 36 l.211-266`).
+
+> « The following table contains 50 random events that could happen in any tavern in the Empire. » — GMB 36 l.213
+
+Aucun ne porte de règle chiffrée : l'événement s'annonce, la suite est à jouer.
+
+**Valeur maison** : l'événement se tire quand le groupe passe la soirée à la taverne, une offre de quatre heures.
+
+**Sources RAW** : `GMB 36 l.211-266`.
+
+**Implémente :** [État calculé](../implemente.generated.md#4eeconomieevenements-de-taverne-gmb)
 
 ---
 

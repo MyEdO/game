@@ -1574,7 +1574,7 @@ export const FLOWS = paresseux({
     die: {
       read: (st, _a, _p, s) => {
         const de = deDEtape(st, catalogueDu(s ?? {}));
-        return de ? { ...deDuJet({ roll: de.roll ?? 0, target: de.max }), des: de.des } : null;
+        return de ? { ...deDuJet({ roll: de.roll ?? 0, target: de.tirage.plage.max }), tirage: de.tirage } : null;
       },
       write: (s, st, _a, get, tr) => poserLeDeDEtape(s, get, st, tr.roll),
       teste: () => undefined, // un tirage, pas un Test
@@ -1583,7 +1583,7 @@ export const FLOWS = paresseux({
     caps: { forcer: true },
     outcome: (st, s) => {
       const de = deDEtape(st, catalogueDu(s));
-      return sealOutcome(true, 0, de?.roll ?? 0, de?.max ?? 0);
+      return sealOutcome(true, 0, de?.roll ?? 0, de?.tirage.plage.max ?? 0);
     },
   }),
 

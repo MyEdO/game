@@ -6,7 +6,7 @@ import {
 } from './index';
 import { partieNeuve } from './salles.testkit';
 import {
-  articleDuCatalogue, aubeApresNuits, dayIndex, gesteDeLaisserPasserLeTemps, LOGEMENT_DE_L_HOSPICE, LOGEMENT_DU_RELAIS, makeRNG, MINUTES_PER_DAY, PA_PER_CO,
+  articleDuCatalogue, aubeApresNuits, dayIndex, gesteDeLaisserPasserLeTemps, LOGEMENT_DE_L_HOSPICE, LOGEMENT_DU_RELAIS, MINUTES_PER_DAY, PA_PER_CO,
   saitSoigner, SORTES_DU_HAMEAU, toBrass, TROPHEE,
 } from '../noyau';
 import { relireLaPartie } from './partie.testkit';
@@ -79,7 +79,7 @@ describe('l’Auberge relais', () => {
       const malade = e.roster.find((h) => h.c.id !== soigneur.c.id)!;
       const ids = [soigneur.c.id, malade.c.id];
       const arrivees = ids.map((id) => lieu(e, id)!.depuis);
-      malade.c.diseases = [contractDisease('infection-mineure', makeRNG(1), { incubation: 0, duration: 6 })!];
+      malade.c.diseases = [contractDisease('infection-mineure', { incubation: 0, duration: 6 })!];
       const restant = () => e.heros(malade.c.id)!.c.diseases![0].minutesLeft;
       const minuit = (dayIndex(e.etat.gameTime) + 1) * MINUTES_PER_DAY;
       e.etat.avancerLHorloge(minuit - e.etat.gameTime);

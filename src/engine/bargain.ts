@@ -5,6 +5,7 @@
 import type { TestDesigne } from './skills';
 import type { OpposedResult } from './tests';
 import { getTestPolicy } from './testPolicy';
+import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 
 /** Le sens d'un prix marchandé : ce que le groupe achète ou ce qu'il vend. */
 export type SensDuPrix = 'achat' | 'vente';
@@ -67,14 +68,23 @@ export function variationDuMarchandage(issue: BargainOutcome, sens: SensDuPrix):
   return (100 * prixMarchandePct(issue, sens)) / SANS_MARCHANDAGE_PCT[sens] - 100;
 }
 
+/** Les termes propres d'un négoce dans un sens du prix : la variation signée du groupe qui gagne, et de celui qui perd
+ *  (`contrebande.json › marchandage`). Salzenmund 71 l.59, l.81 */
+export type TermesDuNegoce = Catalogue['contrebande.json']['marchandage'][SensDuPrix];
+
 /** Variation signée, en points de pourcentage, qu'un négoce de cargaison fait au prix dans le sens `sens`, le groupe
- *  attaquant de l'Opposé `opp` ; `negociateur` : qui porte le Talent Négociateur. MSRC 13 l.127, l.158 ; MDG 15 l.335,
- *  l.385 ; LDB 59 l.43. */
+ *  attaquant de l'Opposé `opp` ; `negociateur` : qui porte le Talent Négociateur ; `termes` : ceux du négoce, à défaut ceux
+ *  du commerce. MSRC 13 l.127, l.158 ; MDG 15 l.335, l.385 ; LDB 59 l.43 ; Salzenmund 71 l.59, l.81 */
 export function variationDuNegoce(
   opp: Pick<OpposedResult, 'winner' | 'netSL'>, sens: SensDuPrix, negociateur: { joueur: boolean; marchand: boolean },
+  termes?: TermesDuNegoce,
 ): number {
   if (opp.winner === 'egalite') return 0;
   const joueur = opp.winner === 'attaquant';
+  if (termes) {
+    const issue = joueur ? termes.gagne : termes.perdu;
+    return negociateur.joueur ? issue.pctNegociateur ?? issue.pct : issue.pct;
+  }
   const ampleur = bargainPct(true, opp.netSL, joueur ? negociateur.joueur : negociateur.marchand);
   return joueur === (sens === 'vente') ? ampleur : -ampleur;
 }

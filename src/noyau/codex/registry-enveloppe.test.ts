@@ -65,6 +65,7 @@ const CLES: Record<string, string> = {
   "imparfaites": '73266016a0d1fdd2',
   "imparfaiteRows": '2123a6c29724b16b',
   "contacts": 'a7ad957d8671f158',
+  "contrebande": '752abe9d64b8ec06',
   "creatureTemplates": '16a2a4ae7d202222',
   "stakes": '9e9c15efbfa983e1',
   "especes": '3443b3259a574e4a',
@@ -112,6 +113,7 @@ const CLES: Record<string, string> = {
   "milieux": '9a54068cd3479026',
   "modelesDeBatiment": '7ec365878940bd8f',
   "profilsDeVoyage": 'be7be9a901f0f010',
+  "generateurs": '752abe9d64b8ec06',
   "lisieres": '8617635e65741ec9',
   "croissances": 'be7be9a901f0f010',
   "plansDeCarriere": 'ccbd49ae53a50267',
@@ -224,6 +226,7 @@ const FORME: Record<string, string> = {
   "imparfaites": 'id label meta sections source sub',
   "imparfaiteRows": 'group id label meta sections source sub',
   "contacts": 'desc id label maison sections source sub',
+  "contrebande": 'id label maison sections source',
   "creatureTemplates": 'desc id label source',
   "stakes": 'desc group id label maison sections source',
   "especes": 'desc group id label maison meta source tabs',
@@ -271,6 +274,7 @@ const FORME: Record<string, string> = {
   "milieux": 'id label maison sections source',
   "modelesDeBatiment": 'id label meta source',
   "profilsDeVoyage": 'id label sections source',
+  "generateurs": 'id label maison sections source',
   "lisieres": 'id label sections',
   "croissances": 'id label sections source',
   "plansDeCarriere": 'id label maison meta sections',
@@ -392,6 +396,8 @@ const MUETS: Record<string, number> = {};
  *  app-owned croît légitimement, et un cardinal gelé ferait payer un recalage à chaque ajout (#1812). */
 const PARTIELS: string[] = [
   "cargoes.json#0",
+  // Les statuts tirés (#7473) : la fiche unique de la contrebande les expose, une autre catégorie porte l'id de l'un d'eux.
+  "contrebande.json#1",
   "merchants.json#0",
   "river-navigation.json#0",
   "sea-perils.json#0",
@@ -405,6 +411,9 @@ const PARTIELS: string[] = [
  *  rendu, tables nichées exposées autrement). Gelé au même titre que `PARTIELS` — le tableau,
  *  jamais son cardinal. */
 const ORPHELINS: string[] = [
+  // Les natures et les rumeurs de la contrebande (#7473), exposées par sa fiche unique.
+  "contrebande.json#0",
+  "contrebande.json#2",
   // Les DOCUMENTS-tables de `criticals.json` (#1657 B2a) — même angle mort que `miscast.json#0` :
   // ce que le Codex expose, ce sont leurs RANGÉES, jamais le document porteur. Un document sans item
   // Codex propre n'est donc pas un manque, c'est la charge qui compte.

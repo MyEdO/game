@@ -402,8 +402,8 @@ export interface TriggerCtx { victim?: Combatant; weapon?: Weapon; rng: RNG; mar
   foeInLoS?: boolean;
   /** L'instance d'affliction psychologique dont les effets sont joués — posée par `firePsychEffects`. */
   affliction?: PsychAffliction;
-  /** Le pool des pertes de fin de Round entre Conditions (`OpsCtx.pertesDeFinDeRound`), posé par `fireStatusEffects`. */
-  pertesDeFinDeRound?: { subie: number };
+  /** L'effet entre au pool des pertes de fin de Round entre Conditions (`OpsCtx.pertesDeFinDeRound`). */
+  pertesDeFinDeRound?: true;
   /** ID de l'État qui vient d'être GAGNÉ (déclencheur `onGainCondition`) — filtre les effets dont
    *  `condition` ne le matche pas (Mâchoires d'acier : `condition:'sonne'`). */
   conditionName?: string;
@@ -836,10 +836,10 @@ function fireStatusEffects(
   statuses: { effects?: TriggeredEffect[]; stacks: number; affliction?: PsychAffliction; condition?: true }[],
 ): EntreeDuJournal[] {
   const lines: EntreeDuJournal[] = [];
-  const pertes = trigger === 'onRoundEnd' ? { subie: 0 } : undefined; // CRB 042 l.11, l.13
+  const finDeRound = trigger === 'onRoundEnd'; // CRB 042 l.11, l.13
   for (const s of statuses) {
     if (!s.effects?.length) continue;
-    lines.push(...applyTriggeredEffects(get, c, s.effects, trigger, { ...ctx, stacks: s.stacks, ...(s.affliction ? { affliction: s.affliction } : {}), ...(s.condition && pertes ? { pertesDeFinDeRound: pertes } : {}) }));
+    lines.push(...applyTriggeredEffects(get, c, s.effects, trigger, { ...ctx, stacks: s.stacks, ...(s.affliction ? { affliction: s.affliction } : {}), ...(s.condition && finDeRound ? { pertesDeFinDeRound: true } : {}) }));
   }
   return lines;
 }

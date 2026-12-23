@@ -4961,7 +4961,7 @@
           "sec": "frappe-assommante",
           "secOcc": 1,
           "b0": 1,
-          "b1": 1,
+          "b1": 2,
           "sum": "be2b2fb64ea11ecf"
         }
       ]
@@ -6470,7 +6470,7 @@
           "sec": "lecture-rapide",
           "secOcc": 1,
           "b0": 1,
-          "b1": 1,
+          "b1": 2,
           "sum": "07c3076b390b96ca"
         }
       ]
@@ -13439,9 +13439,9 @@
           "kind": "blocs",
           "sec": "voyageur-aguerri",
           "secOcc": 1,
-          "b0": 1,
-          "b1": 1,
-          "sum": "7889b54110ab5dec"
+          "b0": 2,
+          "b1": 2,
+          "sum": "0e6d1878de295179"
         }
       ]
     },

@@ -1316,6 +1316,10 @@ export function estUneVraieArme(w: Weapon): boolean {
   return !w.natural && !isUnarmed(w);
 }
 
+/** La vraie arme que `c` tient de la main `main`, une arme à deux mains comprise. */
+export const armeDeLaMain = (c: Pick<Combatant, 'weapons'>, main: Main): Weapon | undefined =>
+  (c.weapons ?? []).find((w) => estUneVraieArme(w) && w.derivedFromItem == null && (w.hands === 2 || (w.hand === 'secondaire') === (main === 'secondaire')));
+
 /** Le combattant tient-il une VRAIE arme (`estUneVraieArme`) ? */
 export function tientUneArme(weapons: Weapon[]): boolean {
   return weapons.some(estUneVraieArme);

@@ -10,7 +10,7 @@ import { hasCondition } from '../engine/conditions';
 import { deDeLaPartie, deSelonLaPlage } from '../engine/dice.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { itemFromTrappingById, recomputeLoadout } from '../engine/items';
-import { feedFromMeal, joursDeVivres, rationCount } from '../engine/provisions';
+import { feedFromMeal, joursDeVivres, mangerUnePortion, rationCount } from '../engine/provisions';
 import { CHAR_KEYS, montantDe, type Combatant, type Difficulty, type ItemInstance } from '../engine/types';
 import { tableTotale } from '../lib/tableTotale';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
@@ -208,6 +208,17 @@ describe.each(jumelles('faim-anormale'))('%s : manger pour deux (l.164)', (quali
     const h = heros(CAT_4E, [epee('nue'), epee('affamee', qualite)]);
     feedFromMeal(h);
     expect(passer(enRoute([h]), 2, (c) => [hasCondition(c, 'extenue'), c.hunger?.days ?? 0])).toEqual([[false, 0], [true, 1]]);
+  });
+  it.each([
+    ['un plat seul le nourrit sans lever l’Exténué, et un second se mange encore', 1, 0, [[0, true, 0], [0, true, 1]], false],
+    ['deux plats valent la part entière', 2, 0, [[0, false, 0], [0, true, 1]], true],
+    ['un plat et une ration du sac font la part entière', 1, 1, [[0, false, 0], [0, true, 1]], false],
+  ] as const)('%s', (_, plats, sac, jours, rassasie) => {
+    const h = heros(CAT_4E, [epee('nue'), epee('affamee', qualite), ...rations(sac)], { hunger: { days: 1, tests: 0, failures: 0 } });
+    for (let i = 0; i < plats; i++) mangerUnePortion(h, false, CAT_4E);
+    expect(h.hunger).toMatchObject({ days: 0 });
+    expect(h.hunger!.coveredDay === true).toBe(rassasie);
+    expect(passer(enRoute([h]), 2, (c) => [rationCount(c), hasCondition(c, 'extenue'), c.hunger?.days ?? 0])).toEqual(jours);
   });
   it('l’objet quitté, l’Exténué part avec lui', () => {
     const banc = enRoute([heros(CAT_4E, [epee('nue'), epee('affamee', qualite), ...rations(3)])]);

@@ -3,7 +3,7 @@ ou un modèle sans base (`<famille>/<modele>` : `vehicule/caraque`, `decor/arbre
 `escalier/bois`, `toit/ardoise`), avec son
 dossier et les ids publiés qu'il
 lit sous `hotes/godot/projet/modeles/` (les siens, ceux qu'il contourne et celui dont il prend un emplacement). Un chemin du dépôt est une ENTRÉE d'un sujet (`est_entree`) s'il est sous une racine de ce
-que lit une reconstruction (`racinesDesReconstructions`, `changements.mjs`, #5037), hors du dossier d'un autre sujet, et, sous les
+que lit une reconstruction de sa famille (`racinesDesReconstructions`, `changements.mjs`, #5037), hors du dossier d'un autre sujet, et, sous les
 modèles publiés, hors des fichiers d'un id qu'un autre sujet publie et que lui ne lit pas. Tout le reste de ces racines est
 partagé : le code de la chaîne, la base, les licences, les données et les modules qu'elle lit.
 
@@ -93,14 +93,14 @@ def sujets_sans_base(**exacts):
 
 
 def changements():
-    """Les changements depuis la base du diff : `{'racines', 'chemins', 'base'}`, `chemins` à `None` sans base ou sous
-    `WFRP_3D_TOUT=1` (tout se reconstruit, `motif` dit pourquoi). Lève si `changements.mjs` échoue : sans racines, aucune
-    lecture ne se juge."""
+    """Les changements depuis la base du diff : `{'racines', 'chemins', 'base'}`, `racines` par chemin avec la
+    famille seule à le lire, ou `None`, `chemins` à `None` sans base ou sous `WFRP_3D_TOUT=1` (tout se reconstruit,
+    `motif` dit pourquoi). Lève si `changements.mjs` échoue : sans racines, aucune lecture ne se juge."""
     vu = subprocess.run(['node', str(ICI / 'changements.mjs')], cwd=RACINE, capture_output=True, text=True)
     if vu.returncode != 0:
         raise RuntimeError(f'changements.mjs en échec ({vu.returncode}) : {vu.stderr.strip()[-2000:]}')
     lu = json.loads(vu.stdout)
-    change = {'racines': tuple(lu['racines']), 'base': lu['base'], 'motif': lu.get('motif'),
+    change = {'racines': lu['racines'], 'base': lu['base'], 'motif': lu.get('motif'),
               'chemins': None if lu['chemins'] is None else frozenset(lu['chemins'])}
     return {**change, 'chemins': None, 'motif': f'{TOUT}=1'} if os.environ.get(TOUT) == '1' else change
 
@@ -114,7 +114,9 @@ def id_publie(chemin):
 
 def est_entree(chemin, sujet, sujets, racines):
     """`chemin` (relatif au dépôt, en `/`) est-il une entrée de `sujet` (`{'dossier', 'lit'}`) parmi tous les `sujets` ?"""
-    if not any(chemin.startswith(r) if r.endswith('/') else chemin == r for r in racines):
+    if not any((chemin.startswith(r) if r.endswith('/') else chemin == r)
+               and (famille is None or sujet['dossier'].startswith(f'scripts/personnage-3d/{famille}/'))
+               for r, famille in racines.items()):
         return False
     autres = [s for s in sujets if s is not sujet]
     if any(chemin.startswith(s['dossier']) for s in autres):

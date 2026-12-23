@@ -254,6 +254,12 @@
         },
         {
           "files": [
+            "generateurs.json"
+          ],
+          "desc": "Générateurs composés (`etapes` : des tables tirées dans l'ordre, chacune pouvant lire une étape antérieure ; `sortie` : un PNJ ou une affaire) ; désignés par `ref('generateur')` depuis le tirage qu'un PNJ de scène garde"
+        },
+        {
+          "files": [
             "tables.json"
           ],
           "desc": "Tables d'effets `[min,max] → GameOp[]` référencées par l'op `rollTable` (`table: { id }`) — Tableau des aspects démoniaques (Allure démoniaque, EDOC 13) par Domaine du Chaos ; tables de rencontre de voyage (`nature: 'rencontre'` : EDOC 08, Péripéties du LDB 51, CRB 076, Lustria 83)"
@@ -514,6 +520,12 @@
         },
         {
           "files": [
+            "contrebande.json"
+          ],
+          "desc": "Règles de la contrebande (Salzenmund 69 et 71) : natures d’illicite et leur Difficulté, recherche d’une cargaison ou d’un acheteur, statuts tirés, Marchandage, rumeurs"
+        },
+        {
+          "files": [
             "reseau-routier.json"
           ],
           "desc": "Réseau routier impérial (EDOC 3 & 6) : classes de route du décret de 2453 et leurs largeurs, auberges relais et espacement des étapes, compagnies de diligences nommées, postes de péage (tarif par jambe, espacement) et effectifs de patrouille — données de CALIBRATION d'une `MapRoute` (`inns`/`billets`/`speed`), aucune extension du vocabulaire de route"
@@ -551,7 +563,7 @@
           "files": [
             "naval-ports.json"
           ],
-          "desc": "Index des ports de la Mer des Griffes (MDG 15 l.439-506) — catalogue par id, consommé PAR RÉFÉRENCE (`MapPlace.port.ref`) depuis la carte du monde"
+          "desc": "Index des ports de la Mer des Griffes (MDG 15 l.441-506) — catalogue par id, consommé PAR RÉFÉRENCE (`MapPlace.port.ref`) depuis la carte du monde"
         },
         {
           "files": [
