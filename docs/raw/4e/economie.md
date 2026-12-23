@@ -507,7 +507,7 @@ Une taverne se tire table par table : son rang, son nom, son ambiance, une parti
 | Argent | 13-17 | 16-19 |
 | Or | 18-20 | 20 |
 
-**Personnel** (`TAV 11 l.5-15`). Le tenancier seul n'offre guère que des en-cas et une chambre commune. Un personnel réduit n'a pas de cuisinier : son plat est de mauvaise qualité, même tiré normal ou fin. Un personnel suffisant, de qualité ou d'excellence compte portier et cuisinier du même niveau ; un relais y ajoute des palefreniers.
+**Personnel** (`TAV 11 l.5-15`). Le tenancier seul n'offre guère que des en-cas et une chambre commune. Un personnel réduit n'a pas de cuisinier : son plat est de mauvaise qualité, même tiré normal ou fin. Un personnel suffisant, de qualité ou d'excellence compte portier et cuisinier du même niveau ; un relais y ajoute des palefreniers. Les profils : aubergiste (`TAV 12 l.7-61`), domestique et serviteur (`TAV 13 l.7-33`), cuisinier (`TAV 14 l.7-47`), videur (`TAV 15 l.7-47`) ; le serviteur n'a qu'un niveau, le même du personnel suffisant à l'excellence.
 
 **Capacité** (`TAV 19 l.5-21`). Un banc se partage entre inconnus ; une table assied quatre clients, six en se serrant ; une alcôve donne −1 DR à l'Escamotage et à la Perception contre ses occupants.
 
@@ -525,7 +525,7 @@ Une taverne se tire table par table : son rang, son nom, son ambiance, une parti
 
 **Valeurs maison** : la situation (ville, campagne, relais) se tire à chances égales quand l'auteur ne l'impose pas ; tous les relais sont de rang Argent ; les prix gonflés le sont de 25 %.
 
-**Sources RAW** : `TAV 03 l.3-13`, `TAV 04 l.5-21`, `TAV 05 l.3-79`, `TAV 06 l.5-42`, `TAV 07 l.5-20`, `TAV 08 l.5-38`, `TAV 09 l.5-25`, `TAV 10 l.5-54`, `TAV 11 l.5-19`, `TAV 18 l.5-9`, `TAV 19 l.5-21`, `TAV 20 l.11-54`, `TAV 24 l.5-61`, `TAV 25 l.5-31`.
+**Sources RAW** : `TAV 03 l.3-13`, `TAV 04 l.5-21`, `TAV 05 l.3-79`, `TAV 06 l.5-42`, `TAV 07 l.5-20`, `TAV 08 l.5-38`, `TAV 09 l.5-25`, `TAV 10 l.5-54`, `TAV 11 l.5-19`, `TAV 12 l.5-61`, `TAV 13 l.5-33`, `TAV 14 l.5-47`, `TAV 15 l.5-47`, `TAV 18 l.5-9`, `TAV 19 l.5-21`, `TAV 20 l.11-54`, `TAV 24 l.5-61`, `TAV 25 l.5-31`.
 
 **Implémente :** [État calculé](../implemente.generated.md#4eeconomietaverne-engendree-tav)
 
