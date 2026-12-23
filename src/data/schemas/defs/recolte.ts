@@ -1,6 +1,6 @@
 /** ZI 13 l.276-316, l.388-405 */
 import { z } from 'zod';
-import { document, exigerLesProvenances } from '../grammaire/document';
+import { document } from '../grammaire/document';
 import { ref } from '../grammaire/ref';
 import { provenanceDeValeurSchema } from '../grammaire/route';
 import { testDeRecolteSchema } from '../grammaire/testDeRecolte';
@@ -22,7 +22,7 @@ const doc = document(
      *  `noyau/valeurDuCombattant.ts`). MyEdO/game#738 */
     seuilParDangerosite: z.record(harvestDangerSchema, z.number().int().nonnegative())
       .refine((seuils) => Object.values(seuils).includes(0), { message: 'seuils de dangerosité : l’un d’eux commence à 0.' }),
-    provenanceDesSeuils: provenanceDeValeurSchema.optional(),
+    provenanceDesSeuils: provenanceDeValeurSchema,
     /** ZI 13 l.304-310 */
     quantiteParTaille: z.record(harvestSizeSchema, z.number().int().positive()),
     /** ZI 13 l.402-405 */
@@ -44,10 +44,7 @@ const doc = document(
     tests: { label: 'Tests admis', hint: 'Les Compétences qui reconnaissent les pièces ; avec un Trait, seulement sur une créature qui le porte' },
   },
   { codex: { keys: ['recolte'] }, edit: { object: 'unique' } },
-  {
-    exiges: ['source'],
-    affinerEntree: (entree) => entree.superRefine(exigerLesProvenances([['seuilParDangerosite', 'provenanceDesSeuils', 'des seuils de dangerosité']])),
-  },
+  { exiges: ['source'] },
 );
 
 export const schema = doc.schema;

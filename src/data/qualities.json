@@ -5173,22 +5173,19 @@
         "op": "weaponRollMod",
         "phase": "toutTest",
         "drMod": -1,
-        "si": {
-          "kind": "not",
-          "of": {
-            "kind": "seul",
-            "hors": [
-              "animaux"
-            ]
-          }
+        "presence": {
+          "seul": false,
+          "hors": [
+            "animaux"
+          ]
         }
       },
       {
         "op": "weaponRollMod",
         "phase": "toutTest",
         "drMod": 1,
-        "si": {
-          "kind": "seul",
+        "presence": {
+          "seul": true,
           "hors": [
             "animaux"
           ]

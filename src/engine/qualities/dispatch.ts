@@ -24,7 +24,8 @@ import { loadRegister, weaponLoaded } from '../weaponLoad';
 import { versionDeLInstance, type SizeCategory } from '../size';
 import { garanti } from '../../lib/garanti';
 import { refKey } from '../careerSlots';
-import { avecLArgument, evalCondition, flowFromEffects, spellEffectOps, type ArgumentDInstance, type ConditionCtx } from '../flowCore';
+import { groupMatch } from '../groups';
+import { avecLArgument, flowFromEffects, spellEffectOps, type ArgumentDInstance } from '../flowCore';
 
 type QualityData = EntreeDuDataset<'qualities'>;
 type ClauseDObjet = NonNullable<QualityData['selonLObjet']>[number];
@@ -124,6 +125,7 @@ export function resolveQualities(w: QualityCarrier | undefined, cat: Catalogue =
   const groupe = groupeDeLArme(w, cat);
   const familyQualities = w.noFamilyQualities ? [] : (entreeDe('weaponGroups', groupe, cat)?.qualities ?? []);
   const merged = [...own, ...familyQualities.filter((q) => !propres.has(refKey(q.id, q.arg))).map(qualityInstance)];
+  if (!merged.length) return [];
   // VDM 05 ; ZI 13 l.224, l.240
   const removedIds = w.removedQualities?.length ? new Set(w.removedQualities) : undefined;
   const removedTypes = w.removedTypes?.length ? new Set(w.removedTypes) : undefined;
@@ -300,12 +302,12 @@ export function lignesDuTestRateALObjet(w: ObjetALignes | undefined, success: bo
   return success || !w ? [] : lignesDeDRDeLObjet(w, (op) => op.phase === 'testRate', cat);
 }
 
-/** Les lignes de DR de tout Test fait avec l'objet `w` : ses passifs de phase `toutTest` dont la Condition tient devant les
+/** Les lignes de DR de tout Test fait avec l'objet `w` : ses passifs de phase `toutTest` dont la `presence` se vérifie devant les
  *  `presents`, les Groupes de chaque autre personne présente. ADE II 04 l.168 */
 export function lignesDuTestALObjet(w: ObjetALignes | undefined, presents: () => readonly (readonly string[])[], cat: Catalogue): LigneDeDR[] {
   if (!w) return [];
-  const ctx: ConditionCtx = { flags: {}, gameTime: 0, party: [], get presents() { return presents(); } };
-  return lignesDeDRDeLObjet(w, (op) => op.phase === 'toutTest' && (!op.si || evalCondition(op.si, ctx, cat)), cat);
+  const seulHors = (hors: readonly string[]) => presents().every((groupes) => hors.some((g) => groupMatch(g, groupes, cat)));
+  return lignesDeDRDeLObjet(w, (op) => op.phase === 'toutTest' && (!op.presence || seulHors(op.presence.hors) === op.presence.seul), cat);
 }
 
 /** Ajustement de DR d'un Test utilisant l'objet : la somme de `lignesDuTestRateALObjet`. */

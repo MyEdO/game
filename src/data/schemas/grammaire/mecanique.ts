@@ -1024,10 +1024,16 @@ const DECLARATIONS_D_OPS = {
     drMod: z.number().optional(),
     flatMod: z.number().optional(),
     /** ADE II 04 l.168 */
-    si: z.lazy((): z.ZodType => conditionDuTestALObjetSchema).optional() as unknown as z.ZodOptional<z.ZodType<Condition>>,
-  }).refine((o) => !o.si || o.phase === 'toutTest', { message: '`si` borne la seule phase `toutTest`', path: ['si'] })
+    presence: nommerChamps(z.strictObject({
+      seul: z.boolean(),
+      hors: refs('groupe', { min: 1, sousListe: CIBLE_D_APPARTENANCE }),
+    }), {
+      seul: { label: 'seul', hint: 'Décoché, en présence d’autres personnes' },
+      hors: { label: 'sans compter', texte: { regime: 'technique' } },
+    }).optional(),
+  }).refine((o) => !o.presence || o.phase === 'toutTest', { message: '`presence` borne la seule phase `toutTest`', path: ['presence'] })
     .refine((o) => o.phase !== 'toutTest' || o.flatMod === undefined, { message: 'la phase `toutTest` se compte en DR', path: ['flatMod'] }),
-  { op: { label: "opération" }, phase: { label: "phase" }, drMod: { label: "modificateur de DR" }, flatMod: { label: "modificateur au jet" }, si: { label: "si", hint: "Condition lue quand le porteur fait le Test" } }),
+  { op: { label: "opération" }, phase: { label: "phase" }, drMod: { label: "modificateur de DR" }, flatMod: { label: "modificateur au jet" }, presence: { label: "personnes présentes", hint: "Lues quand le porteur fait le Test" } }),
 
   narrative: proseNommee(nommerChamps(z.strictObject({ op: z.literal('narrative'), nombre: formulaSchema.optional() }), { op: { label: 'opération'  }, nombre: { label: 'nombre tiré', texte: { regime: 'technique', usage: 'formule mécanique résolue par la grammaire' } } }), 'narrative.text'),
   banish: nommerChamps(z.strictObject({ op: z.literal('banish'), narration: banishNarrationSchema.optional(), onlyGroups: refs('groupe', { sousListe: CIBLE_D_APPARTENANCE }).optional() }), { op: { label: "opération"  }, narration: { label: "narration"  }, onlyGroups: { label: "groupes autorisés" , texte: { regime: "technique"} } }),
@@ -2607,10 +2613,9 @@ export const CHAMPS_RESERVES: readonly ChampReserve[] = champsDeclares<ChampRese
  *  qu'au début du Round, dans les effets de Trait (`onRoundStart`, relevé `releveDeRound`) ; `aBougeOuAgi` qu'à la fin
  *  du tour, dans les effets de Trait (`onTurnEnd`, budget du tour lu par `aBougeOuAgiCeTour`) ; `elanEnJeu` qu'au gain
  *  d'un État, dans les effets de Talent (`onGainCondition`, faits de la pose `FaitsDeLaPose`) ; `astreVisible`,
- *  `objetIdentifie` et `respectDesExigences` qu'à la magie d'un objet (`conditionDeMagieSchema`) ; `seul` qu'au Test
- *  fait avec un objet (`conditionDuTestALObjetSchema`). LDB 85 l.335 ; TT 10 l.181 ; CRB 021 l.518 ;
- *  ADE II 04 l.159-168 */
-export const CONDITIONS_RESERVEES = ['cibleEnVue', 'allieAuContact', 'aBougeOuAgi', 'elanEnJeu', 'astreVisible', 'objetIdentifie', 'respectDesExigences', 'seul'] as const;
+ *  `objetIdentifie` et `respectDesExigences` qu'à la magie d'un objet (`conditionDeMagieSchema`). LDB 85 l.335 ; TT 10 l.181 ; CRB 021 l.518 ;
+ *  ADE II 04 l.159-167 */
+export const CONDITIONS_RESERVEES = ['cibleEnVue', 'allieAuContact', 'aBougeOuAgi', 'elanEnJeu', 'astreVisible', 'objetIdentifie', 'respectDesExigences'] as const;
 
 /** La valeur `v` (Flow, Condition, op) porte-t-elle, à quelque profondeur que ce soit, une Condition de `kind` réservé ? */
 export function porteLaCondition(v: unknown, kind: ConditionReservee): boolean {
@@ -2953,13 +2958,6 @@ export const conditionRespectDesExigencesSchema = nommerChamps(z.strictObject({
 }), { kind: { label: 'type' }, dieu: { label: 'dieu' }, jours: { label: 'jours consécutifs' } }, { typeNomme: 'ConditionRespectDesExigences' });
 export type ConditionRespectDesExigences = z.output<typeof conditionRespectDesExigencesSchema>;
 
-/** Condition réservée `seul` : nulle autre personne présente que les membres des Groupes `hors`. ADE II 04 l.168 */
-export const conditionSeulSchema = nommerChamps(z.strictObject({
-  kind: z.literal('seul'),
-  hors: refs('groupe', { min: 1, sousListe: CIBLE_D_APPARTENANCE }),
-}), { kind: { label: 'type' }, hors: { label: 'sans compter', texte: { regime: 'technique' } } }, { typeNomme: 'ConditionSeul' });
-export type ConditionSeul = z.output<typeof conditionSeulSchema>;
-
 /** Les branches de Condition composent leurs opérandes et un renvoi vers la même algèbre. */
 function branchesDeCondition<R>(renvoi: z.ZodType<R>, admises: readonly ConditionReservee[]) {
   const reservee = <T extends z.ZodType>(kind: ConditionReservee, branche: T) => {
@@ -3037,8 +3035,6 @@ function branchesDeCondition<R>(renvoi: z.ZodType<R>, admises: readonly Conditio
     // ADE II 04 l.161
     variante('Objet identifié par un porteur qui parle', reservee('objetIdentifie', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('objetIdentifie') }), { kind: { label: "type" } }), 'conditionDe', 'condition.objetIdentifie'))),
     variante('Exigences d’un dieu respectées', reservee('respectDesExigences', conditionRespectDesExigencesSchema)),
-    // ADE II 04 l.168
-    variante('Seul', reservee('seul', conditionSeulSchema)),
     // EDOC 08 l.50, l.92
     variante('Étape de voyage en saison froide', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('etapeEnSaisonFroide') }), { kind: { label: "type"  } }), 'conditionDe', 'condition.etapeEnSaisonFroide')),
     variante('Hors de son terrain', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('horsDeSonTerrain') }), { kind: { label: "type"  } }), 'conditionDe', 'condition.horsDeSonTerrain')),
@@ -3158,10 +3154,6 @@ export const conditionSchema: z.ZodType<ConditionDans<never>> = conditionDe({});
 /** La Condition sous laquelle la magie d'un objet s'éveille (`qualities.json`, `magieSi`), jugée sur l'objet et son porteur
  *  par `synchroniserLaMagieDesObjets`. ADE II 04 l.159-167 */
 export const conditionDeMagieSchema = conditionDe({ 'condition.astreVisible': 'admis', 'condition.objetIdentifie': 'admis', 'condition.respectDesExigences': 'admis' });
-
-/** La Condition d'un `weaponRollMod` de phase `toutTest`, jugée quand le porteur fait un Test avec l'objet
- *  (`lignesDuTestALObjet`). ADE II 04 l.168 */
-const conditionDuTestALObjetSchema = conditionDe({ 'condition.seul': 'admis' });
 
 /** La capacité Chef de guerre d'un Talent, sous l'une de ses deux formes : un allié qu'il a commandé résiste à la
  *  Psychologie `resiste` par la valeur de Commandement du porteur, tant que le porteur vérifie `valideSi` (CRB 021 l.720) ;

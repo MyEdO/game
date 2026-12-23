@@ -37,7 +37,6 @@ import { walkFlow } from '../engine/flowCore';
 import type { ActivityDef } from '../engine/activities';
 import type { GameOp } from '../engine/ops';
 import { avanceEtapeCascade, draineCascade, poseSansEffet, poseSurDeNonTombe, type ChoisitCle } from './cascade.testkit';
-import { fixtureText } from '../i18n/fixtureText';
 import { desFixes, setDesFixes } from '../engine/fixedDie';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
 
@@ -164,7 +163,7 @@ export const piecesDe = (get: Banc['getState'], id: string): ItemInstance[] =>
 
 /** Le héros `pour` reçoit les pièces fraîches de `creature`, dépecée à l'écran de victoire. */
 export function depecer(banc: Banc, creature: string, pour: string): void {
-  banc.setState({ screen: 'campaign', pendingVictory: { xp: 0, gold: { gold: 0, silver: 0, brass: 0 }, gear: [], defeated: [{ nom: fixtureText(creature), count: 1, creatureId: creature, enVue: true }], harvested: [] } } as never);
+  banc.setState({ screen: 'campaign', pendingVictory: { xp: 0, gold: { gold: 0, silver: 0, brass: 0 }, gear: [], defeated: [{ nom: creature, count: 1, creatureId: creature, enVue: true }], harvested: [] } } as never);
   banc.actions.fenetreChoisir('victoire', 'depecer', creature);
   banc.actions.jetLancer('test');
   if (!banc.getState().pendingTest?.success) throw new Error(`Dépeçage de ${creature} raté`);
