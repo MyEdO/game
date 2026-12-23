@@ -57,8 +57,8 @@ function catalogueDuLieu(coeur: '4e' | '5e' = '4e'): Catalogue {
     ...BIBLIOTHEQUE,
     'arcane-phenomena.json': { ...document, phenomena: [
       ...document.phenomena,
-      lieu('puits-de-test', { niMods: [{ delta: HAUSSE, source, desc: '' }] }),
-      lieu('source-vive-de-test', { niMods: [{ delta: -1, source, desc: '' }] }),
+      lieu('puits-de-test', { niMods: [{ delta: HAUSSE, source }] }),
+      lieu('source-vive-de-test', { niMods: [{ delta: -1, source }] }),
     ] },
   }, { regles: {}, coeur });
 }

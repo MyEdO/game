@@ -117,7 +117,7 @@ export function batailleEnVue(s: Jeu & Partial<CatalogueDeLaPartie>): BatailleEn
     terrain: enRound ? mb.terrain ?? null : null,
     menace: enRound ? massBattleThreatPenalty(mb, cat) : 0,
     scenes: enRound ? scenesDuRound(s, mb, cat) : [],
-    alea: alea ? { libelle: alea.label, texte: alea.desc } : null,
+    alea: alea ? { libelle: alea.label, texte: garanti(alea.desc, alea.id, 'texte de l’aléa matérialisé') } : null,
     tirerAlea: deAlea ? gesteDeBataille(s, t('mbf.tirerAlea', { die: formatDice(deAlea) }), { verbe: 'fenetreChoisir', args: ['batailleDeMasse', 'alea', null] }) : null,
     choisirAlea: deAlea ? collectionDuCatalogue('massBattleHazards', cat).map((h) => ({ ...gesteDeBataille(s, h.label, { verbe: 'fenetreChoisir', args: ['batailleDeMasse', 'alea', h.id] }), texte: h.desc })) : [],
     gestes: !enRound ? [] : mb.awaitingNext

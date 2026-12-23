@@ -22,20 +22,6 @@
           "source": {
             "book": "vents-de-la-magie",
             "page": 190
-          },
-          "descRef": {
-            "book": "vents-de-la-magie",
-            "ch": "14",
-            "parts": [
-              {
-                "kind": "blocs",
-                "sec": "regles-d-incantation",
-                "secOcc": 1,
-                "b0": 0,
-                "b1": 0,
-                "sum": "f23c4424570f9183"
-              }
-            ]
           }
         }
       ],
@@ -54,6 +40,14 @@
             "b0": 0,
             "b1": 0,
             "sum": "ee6d9e81d0bd8f3a"
+          },
+          {
+            "kind": "blocs",
+            "sec": "regles-d-incantation",
+            "secOcc": 1,
+            "b0": 0,
+            "b1": 0,
+            "sum": "f23c4424570f9183"
           }
         ]
       }
@@ -108,20 +102,6 @@
           "source": {
             "book": "vents-de-la-magie",
             "page": 190
-          },
-          "descRef": {
-            "book": "vents-de-la-magie",
-            "ch": "14",
-            "parts": [
-              {
-                "kind": "blocs",
-                "sec": "regles-d-incantation",
-                "secOcc": 1,
-                "b0": 0,
-                "b1": 0,
-                "sum": "f23c4424570f9183"
-              }
-            ]
           }
         }
       ],
@@ -140,6 +120,14 @@
             "b0": 0,
             "b1": 0,
             "sum": "ee6d9e81d0bd8f3a"
+          },
+          {
+            "kind": "blocs",
+            "sec": "regles-d-incantation",
+            "secOcc": 1,
+            "b0": 0,
+            "b1": 0,
+            "sum": "f23c4424570f9183"
           }
         ]
       }
@@ -165,20 +153,6 @@
           "source": {
             "book": "vents-de-la-magie",
             "page": 190
-          },
-          "descRef": {
-            "book": "vents-de-la-magie",
-            "ch": "14",
-            "parts": [
-              {
-                "kind": "blocs",
-                "sec": "regles-d-incantation",
-                "secOcc": 1,
-                "b0": 0,
-                "b1": 0,
-                "sum": "f23c4424570f9183"
-              }
-            ]
           }
         },
         {
@@ -192,20 +166,6 @@
           "source": {
             "book": "vents-de-la-magie",
             "page": 190
-          },
-          "descRef": {
-            "book": "vents-de-la-magie",
-            "ch": "14",
-            "parts": [
-              {
-                "kind": "blocs",
-                "sec": "regles-d-incantation",
-                "secOcc": 1,
-                "b0": 0,
-                "b1": 0,
-                "sum": "f23c4424570f9183"
-              }
-            ]
           }
         }
       ],
@@ -224,6 +184,14 @@
             "b0": 0,
             "b1": 0,
             "sum": "ee6d9e81d0bd8f3a"
+          },
+          {
+            "kind": "blocs",
+            "sec": "regles-d-incantation",
+            "secOcc": 1,
+            "b0": 0,
+            "b1": 0,
+            "sum": "f23c4424570f9183"
           }
         ]
       }
@@ -597,7 +565,20 @@
         "book": "vents-de-la-magie",
         "page": 193
       },
-      "desc": "**Règles d'Incantation :** ceux qui lancent des sorts à proximité d'une ligne de force reçoivent un bonus de +1 DR à leur Test d'Incantation.",
+      "descRef": {
+        "book": "vents-de-la-magie",
+        "ch": "14",
+        "parts": [
+          {
+            "kind": "blocs",
+            "sec": "lignes-de-force-naturelles-et-artificielles",
+            "secOcc": 1,
+            "b0": 2,
+            "b1": 2,
+            "sum": "01d5602eeb211a4f"
+          }
+        ]
+      },
       "testMods": [
         {
           "tests": [
@@ -607,8 +588,7 @@
           "source": {
             "book": "vents-de-la-magie",
             "page": 193
-          },
-          "desc": "**Règles d'Incantation :** ceux qui lancent des sorts à proximité d'une ligne de force reçoivent un bonus de +1 DR à leur Test d'Incantation."
+          }
         }
       ],
       "saturation": {
@@ -616,8 +596,7 @@
         "source": {
           "book": "vents-de-la-magie",
           "page": 193
-        },
-        "desc": "**Règles environnementales :** les effets environnementaux varient selon que la ligne de force est naturelle ou artificielle. Les premières augmentent la Saturation environnementale de +1 niveau par an dans les régions par lesquelles elle passe. Les secondes réduisent la Saturation environnementale selon les règles du Grand Vortex (voir page 196). La saturation magique des lignes naturelles peut être annulée par les lignes artificielles qui traversent la même zone."
+        }
       }
     },
     {
@@ -631,7 +610,20 @@
         "book": "vents-de-la-magie",
         "page": 193
       },
-      "desc": "**Règles d'Incantation :** ceux qui lancent des sorts à proximité d'une ligne de force reçoivent un bonus de +1 DR à leur Test d'Incantation.",
+      "descRef": {
+        "book": "vents-de-la-magie",
+        "ch": "14",
+        "parts": [
+          {
+            "kind": "blocs",
+            "sec": "lignes-de-force-naturelles-et-artificielles",
+            "secOcc": 1,
+            "b0": 2,
+            "b1": 2,
+            "sum": "01d5602eeb211a4f"
+          }
+        ]
+      },
       "testMods": [
         {
           "tests": [
@@ -641,8 +633,7 @@
           "source": {
             "book": "vents-de-la-magie",
             "page": 193
-          },
-          "desc": "**Règles d'Incantation :** ceux qui lancent des sorts à proximité d'une ligne de force reçoivent un bonus de +1 DR à leur Test d'Incantation."
+          }
         }
       ],
       "saturation": {
@@ -650,8 +641,7 @@
         "source": {
           "book": "vents-de-la-magie",
           "page": 193
-        },
-        "desc": "**Règles environnementales :** les effets environnementaux varient selon que la ligne de force est naturelle ou artificielle. Les premières augmentent la Saturation environnementale de +1 niveau par an dans les régions par lesquelles elle passe. Les secondes réduisent la Saturation environnementale selon les règles du Grand Vortex (voir page 196). La saturation magique des lignes naturelles peut être annulée par les lignes artificielles qui traversent la même zone."
+        }
       }
     },
     {
@@ -665,7 +655,20 @@
         "book": "vents-de-la-magie",
         "page": 194
       },
-      "desc": "**Règles de l'Attraction :** Chaque parement de pierre gardienne peut attirer une ligne de force. On considère généralement que les monolithes où plusieurs de ces lignes convergent constituent une Jonction tellurique (page 197). Si l'écoulement d'une ligne ne parvient pas à la pierre suivante du réseau, celle-ci devient une Jonction tellurique saturée (page 198)."
+      "descRef": {
+        "book": "vents-de-la-magie",
+        "ch": "14",
+        "parts": [
+          {
+            "kind": "blocs",
+            "sec": "attraction",
+            "secOcc": 1,
+            "b0": 1,
+            "b1": 1,
+            "sum": "055e35a0a20d3201"
+          }
+        ]
+      }
     },
     {
       "id": "pierre-gardienne-refraction",
@@ -678,7 +681,20 @@
         "book": "vents-de-la-magie",
         "page": 194
       },
-      "desc": "**Règles de la Réfraction :** Les Tests de Focalisation réalisés pour des sorts des Domaines enseignés dans les collèges impériaux bénéficient de +1 DR. Tous les autres Domaines reçoivent un malus de −1 DR.",
+      "descRef": {
+        "book": "vents-de-la-magie",
+        "ch": "14",
+        "parts": [
+          {
+            "kind": "blocs",
+            "sec": "refraction",
+            "secOcc": 1,
+            "b0": 1,
+            "b1": 1,
+            "sum": "fb85e6b73701b850"
+          }
+        ]
+      },
       "testMods": [
         {
           "tests": [
@@ -701,8 +717,7 @@
           "source": {
             "book": "vents-de-la-magie",
             "page": 194
-          },
-          "desc": "**Règles de la Réfraction :** Les Tests de Focalisation réalisés pour des sorts des Domaines enseignés dans les collèges impériaux bénéficient de +1 DR. Tous les autres Domaines reçoivent un malus de −1 DR."
+          }
         },
         {
           "tests": [
@@ -724,16 +739,14 @@
           "source": {
             "book": "vents-de-la-magie",
             "page": 194
-          },
-          "desc": "**Règles de la Réfraction :** Les Tests de Focalisation réalisés pour des sorts des Domaines enseignés dans les collèges impériaux bénéficient de +1 DR. Tous les autres Domaines reçoivent un malus de −1 DR."
+          }
         }
       ],
       "refractedWindsOnly": {
         "source": {
           "book": "vents-de-la-magie",
           "page": 194
-        },
-        "desc": "**Vents distincts :** Lorsqu'une pierre réfracte un ou plusieurs vent(s) précis dans une direction donnée, le bonus aux Tests de Focalisation ne s'applique qu'aux Domaines liés à ceux-ci."
+        }
       }
     },
     {
@@ -747,7 +760,20 @@
         "book": "vents-de-la-magie",
         "page": 194
       },
-      "desc": "**Règles de l'Atténuation :** Les Tests d'Incantation réalisés à proximité de la pierre reçoivent un malus de −2 DR, mais les Tests de Dissipation reçoivent un bonus de +2 DR. Les pierres d'atténuation empêchent les Jonctions telluriques d'être saturées.",
+      "descRef": {
+        "book": "vents-de-la-magie",
+        "ch": "14",
+        "parts": [
+          {
+            "kind": "blocs",
+            "sec": "attenuation",
+            "secOcc": 1,
+            "b0": 1,
+            "b1": 1,
+            "sum": "302639cbd3e6f92c"
+          }
+        ]
+      },
       "testMods": [
         {
           "tests": [
@@ -757,8 +783,7 @@
           "source": {
             "book": "vents-de-la-magie",
             "page": 194
-          },
-          "desc": "**Règles de l'Atténuation :** Les Tests d'Incantation réalisés à proximité de la pierre reçoivent un malus de −2 DR, mais les Tests de Dissipation reçoivent un bonus de +2 DR. Les pierres d'atténuation empêchent les Jonctions telluriques d'être saturées."
+          }
         },
         {
           "tests": [
@@ -768,8 +793,7 @@
           "source": {
             "book": "vents-de-la-magie",
             "page": 194
-          },
-          "desc": "**Règles de l'Atténuation :** Les Tests d'Incantation réalisés à proximité de la pierre reçoivent un malus de −2 DR, mais les Tests de Dissipation reçoivent un bonus de +2 DR. Les pierres d'atténuation empêchent les Jonctions telluriques d'être saturées."
+          }
         }
       ],
       "saturation": {
@@ -777,8 +801,7 @@
         "source": {
           "book": "vents-de-la-magie",
           "page": 194
-        },
-        "desc": "**Règles de l'Atténuation :** Les Tests d'Incantation réalisés à proximité de la pierre reçoivent un malus de −2 DR, mais les Tests de Dissipation reçoivent un bonus de +2 DR. Les pierres d'atténuation empêchent les Jonctions telluriques d'être saturées."
+        }
       }
     },
     {
@@ -792,14 +815,26 @@
         "book": "vents-de-la-magie",
         "page": 194
       },
-      "desc": "**Règles de l'Isolation :** La Saturation environnementale et la Corruption (page 198) ne se propagent pas dans les lignes de force créées par des pierres d'isolation.",
+      "descRef": {
+        "book": "vents-de-la-magie",
+        "ch": "14",
+        "parts": [
+          {
+            "kind": "blocs",
+            "sec": "isolation",
+            "secOcc": 1,
+            "b0": 1,
+            "b1": 1,
+            "sum": "731c4a1c86d48665"
+          }
+        ]
+      },
       "saturation": {
         "blocksPropagation": true,
         "source": {
           "book": "vents-de-la-magie",
           "page": 194
-        },
-        "desc": "**Règles de l'Isolation :** La Saturation environnementale et la Corruption (page 198) ne se propagent pas dans les lignes de force créées par des pierres d'isolation."
+        }
       }
     },
     {
@@ -813,7 +848,20 @@
         "book": "vents-de-la-magie",
         "page": 194
       },
-      "desc": "**Règles de l'Amplification :** ceux qui lancent un sort à proximité d'une pierre d'amplification reçoivent +2 DR à leurs Tests d'Incantation. Si la pierre n'est pas située sur une ligne de force opérationnelle, la Saturation environnementale de la région augmente de +1 niveau par an (page 189).",
+      "descRef": {
+        "book": "vents-de-la-magie",
+        "ch": "14",
+        "parts": [
+          {
+            "kind": "blocs",
+            "sec": "amplification",
+            "secOcc": 1,
+            "b0": 1,
+            "b1": 1,
+            "sum": "1920a47dc6b0b8ee"
+          }
+        ]
+      },
       "testMods": [
         {
           "tests": [
@@ -823,8 +871,7 @@
           "source": {
             "book": "vents-de-la-magie",
             "page": 194
-          },
-          "desc": "**Règles de l'Amplification :** ceux qui lancent un sort à proximité d'une pierre d'amplification reçoivent +2 DR à leurs Tests d'Incantation. Si la pierre n'est pas située sur une ligne de force opérationnelle, la Saturation environnementale de la région augmente de +1 niveau par an (page 189)."
+          }
         }
       ],
       "saturation": {
@@ -833,8 +880,7 @@
         "source": {
           "book": "vents-de-la-magie",
           "page": 194
-        },
-        "desc": "**Règles de l'Amplification :** ceux qui lancent un sort à proximité d'une pierre d'amplification reçoivent +2 DR à leurs Tests d'Incantation. Si la pierre n'est pas située sur une ligne de force opérationnelle, la Saturation environnementale de la région augmente de +1 niveau par an (page 189)."
+        }
       }
     },
     {
@@ -848,7 +894,20 @@
         "book": "vents-de-la-magie",
         "page": 195
       },
-      "desc": "**Règles d'incantation :** les Sorts du Domaine de la Vie et de la Magie naturelle lancés au sein d'un cercle druidique reçoivent +1 DR à leurs Tests d'Incantation et de Focalisation. Ce bonus peut s'ajouter à d'autres.",
+      "descRef": {
+        "book": "vents-de-la-magie",
+        "ch": "14",
+        "parts": [
+          {
+            "kind": "blocs",
+            "sec": "cercles-d-oghams",
+            "secOcc": 1,
+            "b0": 1,
+            "b1": 1,
+            "sum": "c642dc9a8c96b0eb"
+          }
+        ]
+      },
       "testMods": [
         {
           "tests": [
@@ -865,8 +924,7 @@
           "source": {
             "book": "vents-de-la-magie",
             "page": 195
-          },
-          "desc": "**Règles d'incantation :** les Sorts du Domaine de la Vie et de la Magie naturelle lancés au sein d'un cercle druidique reçoivent +1 DR à leurs Tests d'Incantation et de Focalisation. Ce bonus peut s'ajouter à d'autres."
+          }
         }
       ],
       "stonePropertySlots": {
@@ -874,8 +932,7 @@
         "source": {
           "book": "vents-de-la-magie",
           "page": 195
-        },
-        "desc": "**Propriété de pierre gardienne :** Autrement, il est possible de donner à une pierre d'ogham une seule propriété de pierre gardienne. Les cercles d'oghams dotés de l'Isolation sont souvent disposés autour d'une source de corruption."
+        }
       }
     },
     {
@@ -889,14 +946,26 @@
         "book": "vents-de-la-magie",
         "page": 196
       },
-      "desc": "**Règles :** le Vortex diminue la Saturation environnementale (page 189) de n'importe quelle région par laquelle transitent des lignes de force artificielles à raison d'1 niveau par an. Ceci implique que la quantité d'énergie magique d'une région par laquelle passent des lignes telluriques a tendance à rester stable.",
+      "descRef": {
+        "book": "vents-de-la-magie",
+        "ch": "14",
+        "parts": [
+          {
+            "kind": "blocs",
+            "sec": "le-grand-vortex",
+            "secOcc": 1,
+            "b0": 2,
+            "b1": 2,
+            "sum": "e4383572b1fce799"
+          }
+        ]
+      },
       "saturation": {
         "levelsPerYear": -1,
         "source": {
           "book": "vents-de-la-magie",
           "page": 196
-        },
-        "desc": "**Règles :** le Vortex diminue la Saturation environnementale (page 189) de n'importe quelle région par laquelle transitent des lignes de force artificielles à raison d'1 niveau par an. Ceci implique que la quantité d'énergie magique d'une région par laquelle passent des lignes telluriques a tendance à rester stable."
+        }
       }
     },
     {
@@ -910,7 +979,20 @@
         "book": "vents-de-la-magie",
         "page": 197
       },
-      "desc": "**Lignes de** *Dhar* **:** les lanceurs de sorts gagnent +1 DR à leurs Tests d'Incantation quand ils se servent de la Sorcellerie, de la Magie noire ou du Chaos à proximité d'une ligne de *Dhar*. Ces dernières sont considérées comme des Influences malveillantes (**WFJDR**, page 236).",
+      "descRef": {
+        "book": "vents-de-la-magie",
+        "ch": "14",
+        "parts": [
+          {
+            "kind": "blocs",
+            "sec": "corruption-des-lignes-de-force-et-des-pierres-gardiennes",
+            "secOcc": 1,
+            "b0": 2,
+            "b1": 2,
+            "sum": "ba3f80f7ef82a4b4"
+          }
+        ]
+      },
       "testMods": [
         {
           "tests": [
@@ -929,8 +1011,7 @@
           "source": {
             "book": "vents-de-la-magie",
             "page": 197
-          },
-          "desc": "**Lignes de** *Dhar* **:** les lanceurs de sorts gagnent +1 DR à leurs Tests d'Incantation quand ils se servent de la Sorcellerie, de la Magie noire ou du Chaos à proximité d'une ligne de *Dhar*. Ces dernières sont considérées comme des Influences malveillantes (**WFJDR**, page 236)."
+          }
         }
       ],
       "influenceMalveillante": true
@@ -946,7 +1027,20 @@
         "book": "vents-de-la-magie",
         "page": 197
       },
-      "desc": "**Règles :** les lanceurs de sorts qui se trouvent à une Jonction tellurique reçoivent un bonus aux Tests d'Incantation. Il dépend du nombre de lignes entrantes et peut être réduit par la présence de pierres gardiennes avec la propriété Atténuation. En règle générale, il est de +1 DR, mais il peut atteindre +3 DR.",
+      "descRef": {
+        "book": "vents-de-la-magie",
+        "ch": "14",
+        "parts": [
+          {
+            "kind": "blocs",
+            "sec": "jonctions-telluriques",
+            "secOcc": 1,
+            "b0": 2,
+            "b1": 2,
+            "sum": "2c6e26e4370adffd"
+          }
+        ]
+      },
       "testMods": [
         {
           "tests": [
@@ -957,8 +1051,7 @@
           "source": {
             "book": "vents-de-la-magie",
             "page": 197
-          },
-          "desc": "**Règles :** les lanceurs de sorts qui se trouvent à une Jonction tellurique reçoivent un bonus aux Tests d'Incantation. Il dépend du nombre de lignes entrantes et peut être réduit par la présence de pierres gardiennes avec la propriété Atténuation. En règle générale, il est de +1 DR, mais il peut atteindre +3 DR."
+          }
         }
       ]
     },
@@ -973,7 +1066,20 @@
         "book": "vents-de-la-magie",
         "page": 197
       },
-      "desc": "**Règles :** les lanceurs de sorts qui se trouvent à un nexus géomantique reçoivent +2 DR à leurs Tests de Focalisation.",
+      "descRef": {
+        "book": "vents-de-la-magie",
+        "ch": "14",
+        "parts": [
+          {
+            "kind": "blocs",
+            "sec": "la-toile-geomantique",
+            "secOcc": 1,
+            "b0": 1,
+            "b1": 1,
+            "sum": "6350953511bf9416"
+          }
+        ]
+      },
       "testMods": [
         {
           "tests": [
@@ -983,8 +1089,7 @@
           "source": {
             "book": "vents-de-la-magie",
             "page": 197
-          },
-          "desc": "**Règles :** les lanceurs de sorts qui se trouvent à un nexus géomantique reçoivent +2 DR à leurs Tests de Focalisation."
+          }
         }
       ]
     },
@@ -999,7 +1104,20 @@
         "book": "vents-de-la-magie",
         "page": 198
       },
-      "desc": "**Règles :** les lanceurs de sorts reçoivent un bonus aux Tests d'Incantation qui va de +2 à +8 DR selon les conditions de création de l'appui. L'Incantation Critique est deux fois plus probable et se produit lorsque les réussites sont soit des doubles, soit se terminent par un 0. La Saturation environnementale dans la zone augmente d'1 niveau par mois (page 189). Si elle n'est pas éliminée dans l'année, la jonction se transforme en réserve de *Dhar*.",
+      "descRef": {
+        "book": "vents-de-la-magie",
+        "ch": "14",
+        "parts": [
+          {
+            "kind": "blocs",
+            "sec": "jonctions-saturees",
+            "secOcc": 1,
+            "b0": 1,
+            "b1": 1,
+            "sum": "81693359aa0c3e18"
+          }
+        ]
+      },
       "testMods": [
         {
           "tests": [
@@ -1011,7 +1129,6 @@
             "book": "vents-de-la-magie",
             "page": 198
           },
-          "desc": "**Règles :** les lanceurs de sorts reçoivent un bonus aux Tests d'Incantation qui va de +2 à +8 DR selon les conditions de création de l'appui. L'Incantation Critique est deux fois plus probable et se produit lorsque les réussites sont soit des doubles, soit se terminent par un 0. La Saturation environnementale dans la zone augmente d'1 niveau par mois (page 189). Si elle n'est pas éliminée dans l'année, la jonction se transforme en réserve de *Dhar*.",
           "maison": "Le RAW donne une FOURCHETTE « de +2 à +8 DR selon les conditions de création de l'appui » sans cas général (contrairement à la Jonction tellurique, qui en énonce un). Arbitrage éditable : la BORNE BASSE fait défaut — jamais la valeur la plus favorable au lanceur."
         }
       ],
@@ -1021,8 +1138,7 @@
         "source": {
           "book": "vents-de-la-magie",
           "page": 198
-        },
-        "desc": "**Règles :** les lanceurs de sorts reçoivent un bonus aux Tests d'Incantation qui va de +2 à +8 DR selon les conditions de création de l'appui. L'Incantation Critique est deux fois plus probable et se produit lorsque les réussites sont soit des doubles, soit se terminent par un 0. La Saturation environnementale dans la zone augmente d'1 niveau par mois (page 189). Si elle n'est pas éliminée dans l'année, la jonction se transforme en réserve de *Dhar*."
+        }
       }
     },
     {
@@ -1036,7 +1152,20 @@
         "book": "vents-de-la-magie",
         "page": 198
       },
-      "desc": "**Règles :** les Tests d'Incantation des lanceurs de sorts reçoivent un bonus aléatoire, lancé à chaque Round, qui va de +1 DR à +5 DR (1d10/2). Les failles du Warp sont considérées comme des Influences malfaisantes (**WFJDR**, page 236) et le nombre de démons invoqués avec des sorts et des rituels est doublé. Si la magie qui s'en échappe n'est pas contrôlée par des pierres gardiennes ou une ligne artificielle, la Saturation environnementale de la zone augmente d'1 niveau par mois (page 189).",
+      "descRef": {
+        "book": "vents-de-la-magie",
+        "ch": "14",
+        "parts": [
+          {
+            "kind": "blocs",
+            "sec": "failles-du-warp",
+            "secOcc": 1,
+            "b0": 1,
+            "b1": 1,
+            "sum": "7d3dcd4bf2a02bae"
+          }
+        ]
+      },
       "testMods": [
         {
           "tests": [
@@ -1052,8 +1181,7 @@
           "source": {
             "book": "vents-de-la-magie",
             "page": 198
-          },
-          "desc": "**Règles :** les Tests d'Incantation des lanceurs de sorts reçoivent un bonus aléatoire, lancé à chaque Round, qui va de +1 DR à +5 DR (1d10/2). Les failles du Warp sont considérées comme des Influences malfaisantes (**WFJDR**, page 236) et le nombre de démons invoqués avec des sorts et des rituels est doublé. Si la magie qui s'en échappe n'est pas contrôlée par des pierres gardiennes ou une ligne artificielle, la Saturation environnementale de la zone augmente d'1 niveau par mois (page 189)."
+          }
         }
       ],
       "influenceMalveillante": true,
@@ -1063,8 +1191,7 @@
         "source": {
           "book": "vents-de-la-magie",
           "page": 198
-        },
-        "desc": "**Règles :** les Tests d'Incantation des lanceurs de sorts reçoivent un bonus aléatoire, lancé à chaque Round, qui va de +1 DR à +5 DR (1d10/2). Les failles du Warp sont considérées comme des Influences malfaisantes (**WFJDR**, page 236) et le nombre de démons invoqués avec des sorts et des rituels est doublé. Si la magie qui s'en échappe n'est pas contrôlée par des pierres gardiennes ou une ligne artificielle, la Saturation environnementale de la zone augmente d'1 niveau par mois (page 189)."
+        }
       }
     },
     {
@@ -1078,7 +1205,20 @@
         "book": "vents-de-la-magie",
         "page": 198
       },
-      "desc": "**Règles :** les portails magiques sont considérés comme des failles du Warp, mais ils ne produisent qu'une seule couleur de magie et ne comptent pas comme une Influence malfaisante.",
+      "descRef": {
+        "book": "vents-de-la-magie",
+        "ch": "14",
+        "parts": [
+          {
+            "kind": "blocs",
+            "sec": "portails-magiques",
+            "secOcc": 1,
+            "b0": 1,
+            "b1": 1,
+            "sum": "15eaf7a8e75ca043"
+          }
+        ]
+      },
       "testMods": [
         {
           "tests": [
@@ -1094,8 +1234,7 @@
           "source": {
             "book": "vents-de-la-magie",
             "page": 198
-          },
-          "desc": "**Règles :** les portails magiques sont considérés comme des failles du Warp, mais ils ne produisent qu'une seule couleur de magie et ne comptent pas comme une Influence malfaisante."
+          }
         }
       ],
       "singleWind": true,
@@ -1104,8 +1243,7 @@
         "source": {
           "book": "vents-de-la-magie",
           "page": 198
-        },
-        "desc": "**Règles :** les portails magiques sont considérés comme des failles du Warp, mais ils ne produisent qu'une seule couleur de magie et ne comptent pas comme une Influence malfaisante."
+        }
       }
     },
     {
@@ -1119,7 +1257,20 @@
         "book": "vents-de-la-magie",
         "page": 198
       },
-      "desc": "**Nexus :** Lorsque Morrslieb est pleine, les jonctions telluriques saturées deviennent des réserves de *Dhar*. Celles-ci annulent le Trait de créature Instable, ajoutent +2 DR aux Tests d'Incantation pour les Domaines de la Sorcellerie, de la Magie noire et du Chaos, et sont également des Influences malfaisantes (**WFJDR**, page 236).",
+      "descRef": {
+        "book": "vents-de-la-magie",
+        "ch": "14",
+        "parts": [
+          {
+            "kind": "blocs",
+            "sec": "corruption-des-nexus-de-puissance-et-des-appuis-arcaniques",
+            "secOcc": 1,
+            "b0": 1,
+            "b1": 1,
+            "sum": "1050970d896910da"
+          }
+        ]
+      },
       "testMods": [
         {
           "tests": [
@@ -1138,8 +1289,7 @@
           "source": {
             "book": "vents-de-la-magie",
             "page": 198
-          },
-          "desc": "**Nexus :** Lorsque Morrslieb est pleine, les jonctions telluriques saturées deviennent des réserves de *Dhar*. Celles-ci annulent le Trait de créature Instable, ajoutent +2 DR aux Tests d'Incantation pour les Domaines de la Sorcellerie, de la Magie noire et du Chaos, et sont également des Influences malfaisantes (**WFJDR**, page 236)."
+          }
         }
       ],
       "influenceMalveillante": true,
@@ -1169,6 +1319,14 @@
             "b0": 0,
             "b1": 0,
             "sum": "d303618c2bc65649"
+          },
+          {
+            "kind": "blocs",
+            "sec": "regles-environnementales",
+            "secOcc": 1,
+            "b0": 0,
+            "b1": 1,
+            "sum": "6eb8b85f92a0de8c"
           }
         ]
       },
@@ -1181,20 +1339,6 @@
           "source": {
             "book": "vents-de-la-magie",
             "page": 192
-          },
-          "descRef": {
-            "book": "vents-de-la-magie",
-            "ch": "14",
-            "parts": [
-              {
-                "kind": "blocs",
-                "sec": "regles-d-incantation",
-                "secOcc": 2,
-                "b0": 0,
-                "b1": 0,
-                "sum": "d303618c2bc65649"
-              }
-            ]
           }
         }
       ],
@@ -1206,20 +1350,6 @@
         "source": {
           "book": "vents-de-la-magie",
           "page": 192
-        },
-        "descRef": {
-          "book": "vents-de-la-magie",
-          "ch": "14",
-          "parts": [
-            {
-              "kind": "blocs",
-              "sec": "regles-d-incantation",
-              "secOcc": 2,
-              "b0": 0,
-              "b1": 0,
-              "sum": "d303618c2bc65649"
-            }
-          ]
         }
       },
       "saturation": {
@@ -1227,20 +1357,6 @@
         "source": {
           "book": "vents-de-la-magie",
           "page": 192
-        },
-        "descRef": {
-          "book": "vents-de-la-magie",
-          "ch": "14",
-          "parts": [
-            {
-              "kind": "blocs",
-              "sec": "regles-environnementales",
-              "secOcc": 1,
-              "b0": 0,
-              "b1": 0,
-              "sum": "7cad724f5dab150c"
-            }
-          ]
         }
       },
       "overcastPerSpell": {
@@ -1251,20 +1367,6 @@
         "source": {
           "book": "vents-de-la-magie",
           "page": 192
-        },
-        "descRef": {
-          "book": "vents-de-la-magie",
-          "ch": "14",
-          "parts": [
-            {
-              "kind": "blocs",
-              "sec": "regles-environnementales",
-              "secOcc": 1,
-              "b0": 1,
-              "b1": 1,
-              "sum": "10414da6abe9b023"
-            }
-          ]
         }
       }
     },
@@ -1310,20 +1412,6 @@
           "source": {
             "book": "vents-de-la-magie",
             "page": 191
-          },
-          "descRef": {
-            "book": "vents-de-la-magie",
-            "ch": "14",
-            "parts": [
-              {
-                "kind": "blocs",
-                "sec": "effets-de-la-corruption-chaotique",
-                "secOcc": 1,
-                "b0": 0,
-                "b1": 0,
-                "sum": "de2d9fb7c543aed2"
-              }
-            ]
           }
         }
       ]
@@ -1374,20 +1462,6 @@
           "source": {
             "book": "vents-de-la-magie",
             "page": 191
-          },
-          "descRef": {
-            "book": "vents-de-la-magie",
-            "ch": "14",
-            "parts": [
-              {
-                "kind": "blocs",
-                "sec": "effets-de-la-corruption-necromantique",
-                "secOcc": 1,
-                "b0": 0,
-                "b1": 0,
-                "sum": "8d29d52b98eaa09a"
-              }
-            ]
           }
         }
       ]
@@ -1403,7 +1477,20 @@
         "book": "vents-de-la-magie",
         "page": 200
       },
-      "desc": "**Effets :** ici, le flux de *Chamon* est sujet à des afflux brutaux. Les Tests d'Incantation pour les Sorts du Domaine du Métal ont un bonus de +2 DR, mais leur Focalisation subit un malus de −2 DR puisque *Chamon* déferle de manière imprévisible.",
+      "descRef": {
+        "book": "vents-de-la-magie",
+        "ch": "14",
+        "parts": [
+          {
+            "kind": "blocs",
+            "sec": "la-chambre-des-travaux",
+            "secOcc": 1,
+            "b0": 2,
+            "b1": 2,
+            "sum": "4b877626ae931fb1"
+          }
+        ]
+      },
       "testMods": [
         {
           "tests": [
@@ -1418,8 +1505,7 @@
           "source": {
             "book": "vents-de-la-magie",
             "page": 200
-          },
-          "desc": "**Effets :** ici, le flux de *Chamon* est sujet à des afflux brutaux. Les Tests d'Incantation pour les Sorts du Domaine du Métal ont un bonus de +2 DR, mais leur Focalisation subit un malus de −2 DR puisque *Chamon* déferle de manière imprévisible."
+          }
         },
         {
           "tests": [
@@ -1434,8 +1520,7 @@
           "source": {
             "book": "vents-de-la-magie",
             "page": 200
-          },
-          "desc": "**Effets :** ici, le flux de *Chamon* est sujet à des afflux brutaux. Les Tests d'Incantation pour les Sorts du Domaine du Métal ont un bonus de +2 DR, mais leur Focalisation subit un malus de −2 DR puisque *Chamon* déferle de manière imprévisible."
+          }
         }
       ]
     },
@@ -1450,7 +1535,20 @@
         "book": "vents-de-la-magie",
         "page": 201
       },
-      "desc": "**Effets :** lorsque les débats battent leur plein, les Tests d'Incantation et de Focalisation effectués avec des Sorts du Domaine du Feu ont un bonus qui peut aller jusqu'à +3 DR (selon la teneur des échanges).",
+      "descRef": {
+        "book": "vents-de-la-magie",
+        "ch": "14",
+        "parts": [
+          {
+            "kind": "blocs",
+            "sec": "le-feu-de-l-ame-ranime-le-feu-de-l-atre",
+            "secOcc": 1,
+            "b0": 2,
+            "b1": 2,
+            "sum": "0a30e0705e0b2c95"
+          }
+        ]
+      },
       "testMods": [
         {
           "tests": [
@@ -1468,8 +1566,7 @@
           "source": {
             "book": "vents-de-la-magie",
             "page": 201
-          },
-          "desc": "**Effets :** lorsque les débats battent leur plein, les Tests d'Incantation et de Focalisation effectués avec des Sorts du Domaine du Feu ont un bonus qui peut aller jusqu'à +3 DR (selon la teneur des échanges)."
+          }
         }
       ],
       "niMods": [
@@ -1527,20 +1624,6 @@
           "source": {
             "book": "vents-de-la-magie",
             "page": 204
-          },
-          "descRef": {
-            "book": "vents-de-la-magie",
-            "ch": "14",
-            "parts": [
-              {
-                "kind": "blocs",
-                "sec": "les-mysteres-des-pierres",
-                "secOcc": 1,
-                "b0": 1,
-                "b1": 1,
-                "sum": "4f1a15b70da4fdc0"
-              }
-            ]
           }
         }
       ]
@@ -1587,20 +1670,6 @@
           "source": {
             "book": "vents-de-la-magie",
             "page": 205
-          },
-          "descRef": {
-            "book": "vents-de-la-magie",
-            "ch": "14",
-            "parts": [
-              {
-                "kind": "blocs",
-                "sec": "l-attache",
-                "secOcc": 1,
-                "b0": 3,
-                "b1": 3,
-                "sum": "3fb805709f62c2b3"
-              }
-            ]
           }
         }
       ]
@@ -1718,20 +1787,6 @@
             "book": "empire-en-ruine",
             "page": 149,
             "note": "EER 084 l.7"
-          },
-          "descRef": {
-            "book": "empire-en-ruine",
-            "ch": "084",
-            "parts": [
-              {
-                "kind": "blocs",
-                "sec": "lieu-1-la-taniere-de-la-grande-bete",
-                "secOcc": 1,
-                "b0": 0,
-                "b1": 0,
-                "sum": "aa4da23dcf0e81d0"
-              }
-            ]
           }
         }
       ],
@@ -1775,20 +1830,6 @@
             "book": "empire-en-ruine",
             "page": 150,
             "note": "EER 084 l.47"
-          },
-          "descRef": {
-            "book": "empire-en-ruine",
-            "ch": "084",
-            "parts": [
-              {
-                "kind": "blocs",
-                "sec": "lieu-2-les-ombres-du-desespoir",
-                "secOcc": 1,
-                "b0": 0,
-                "b1": 0,
-                "sum": "d0cffdfb70a0451c"
-              }
-            ]
           }
         }
       ],
@@ -1832,20 +1873,6 @@
             "book": "empire-en-ruine",
             "page": 152,
             "note": "EER 084 l.98"
-          },
-          "descRef": {
-            "book": "empire-en-ruine",
-            "ch": "084",
-            "parts": [
-              {
-                "kind": "blocs",
-                "sec": "lieu-3-tentation",
-                "secOcc": 1,
-                "b0": 0,
-                "b1": 0,
-                "sum": "fcdd85601d56dc57"
-              }
-            ]
           }
         }
       ],
@@ -1889,20 +1916,6 @@
             "book": "empire-en-ruine",
             "page": 153,
             "note": "EER 084 l.196"
-          },
-          "descRef": {
-            "book": "empire-en-ruine",
-            "ch": "084",
-            "parts": [
-              {
-                "kind": "blocs",
-                "sec": "lieu-4-la-tempete",
-                "secOcc": 1,
-                "b0": 0,
-                "b1": 0,
-                "sum": "e0e4197299e3bbeb"
-              }
-            ]
           }
         }
       ],
@@ -1946,20 +1959,6 @@
             "book": "empire-en-ruine",
             "page": 154,
             "note": "EER 084 l.222"
-          },
-          "descRef": {
-            "book": "empire-en-ruine",
-            "ch": "084",
-            "parts": [
-              {
-                "kind": "blocs",
-                "sec": "lieu-5-les-morts-furieux",
-                "secOcc": 1,
-                "b0": 0,
-                "b1": 0,
-                "sum": "4ff194ae378bddf7"
-              }
-            ]
           }
         }
       ],
@@ -2003,20 +2002,6 @@
             "book": "empire-en-ruine",
             "page": 155,
             "note": "EER 084 l.269"
-          },
-          "descRef": {
-            "book": "empire-en-ruine",
-            "ch": "084",
-            "parts": [
-              {
-                "kind": "blocs",
-                "sec": "lieu-6-feu-et-horreur",
-                "secOcc": 1,
-                "b0": 0,
-                "b1": 0,
-                "sum": "a09121601f586da3"
-              }
-            ]
           }
         }
       ],
@@ -2060,20 +2045,6 @@
             "book": "empire-en-ruine",
             "page": 156,
             "note": "EER 084 l.323"
-          },
-          "descRef": {
-            "book": "empire-en-ruine",
-            "ch": "084",
-            "parts": [
-              {
-                "kind": "blocs",
-                "sec": "lieu-7-la-fausse-prophetie",
-                "secOcc": 1,
-                "b0": 0,
-                "b1": 0,
-                "sum": "1593e4f6a48cc891"
-              }
-            ]
           }
         }
       ],
@@ -2117,20 +2088,6 @@
             "book": "empire-en-ruine",
             "page": 158,
             "note": "EER 084 l.385"
-          },
-          "descRef": {
-            "book": "empire-en-ruine",
-            "ch": "084",
-            "parts": [
-              {
-                "kind": "blocs",
-                "sec": "lieu-8-le-bois-infernal",
-                "secOcc": 1,
-                "b0": 0,
-                "b1": 0,
-                "sum": "ea757035fb05957a"
-              }
-            ]
           }
         }
       ],
@@ -2177,20 +2134,6 @@
             "book": "empire-en-ruine",
             "page": 159,
             "note": "EER 084 l.423"
-          },
-          "descRef": {
-            "book": "empire-en-ruine",
-            "ch": "084",
-            "parts": [
-              {
-                "kind": "blocs",
-                "sec": "lieu-9-la-prison",
-                "secOcc": 1,
-                "b0": 0,
-                "b1": 0,
-                "sum": "6c835d2e0bb24633"
-              }
-            ]
           }
         }
       ],
@@ -2230,20 +2173,6 @@
             "book": "empire-en-ruine",
             "page": 69,
             "note": "EER 040 l.15"
-          },
-          "descRef": {
-            "book": "empire-en-ruine",
-            "ch": "040",
-            "parts": [
-              {
-                "kind": "blocs",
-                "sec": "chateau-reiksguard",
-                "secOcc": 1,
-                "b0": 5,
-                "b1": 5,
-                "sum": "7debed8482396549"
-              }
-            ]
           }
         },
         {
@@ -2264,20 +2193,6 @@
             "book": "empire-en-ruine",
             "page": 69,
             "note": "EER 040 l.15"
-          },
-          "descRef": {
-            "book": "empire-en-ruine",
-            "ch": "040",
-            "parts": [
-              {
-                "kind": "blocs",
-                "sec": "chateau-reiksguard",
-                "secOcc": 1,
-                "b0": 5,
-                "b1": 5,
-                "sum": "7debed8482396549"
-              }
-            ]
           }
         }
       ],
