@@ -13,10 +13,10 @@ from mathutils import Vector
 
 import geometrie
 from geometrie import (AXES, COTES, FRONT, HAUT, MAT, X, Y, apotheme, autour, bordage, bosselee, bossue, bouts, cadre,
-                       cap, cercle, clou, coque, decoupee, lisse, onde, pave, planche, rond, tourne, tournee)
-from maille import poutre
+                       cap, cercle, clou, coque, courbee, decoupee, fil, lisse, onde, pave, planche, rond, tourne, tournee)
+from maille import lineaire, poutre
 
-DECORS = ("cadavre", "cheval-mort", "detritus", "mare-sang", "cercle-runique")
+DECORS = ("cadavre", "cheval-mort", "detritus", "mare-sang", "cercle-runique", "charnier")
 
 
 def gisant(m, G, stations, taille, reliefs, retrait, mat, pointe=False):
@@ -284,8 +284,55 @@ def cercle_runique(D, G, pieces, a):
            h, 2 * demi_large * part_l, segments, "rune")
 
 
+def charnier(D, G, pieces, a):
+    """Un charnier d'après `CHARNIER` : butte de terre, corps jetés en travers, crânes aux orbites d'ombre, cage de
+    côtes, bras dressé à la main ouverte."""
+    C = D["CHARNIER"]
+    nappe, B = G.primitives[C["terre"]], C["butte"]
+    c, r, h = rond(nappe)
+    tas(pieces["terre"], lobee(a, B["cotes"], B), c - HAUT * (h / 2), apotheme(nappe) * B["rayon"], r * B["hauteur"],
+        B["anneaux"], "terre")
+
+    for rang, sens, drap, affaisse in C["corps"]:
+        cb, (bx, by, bz) = pave(G.primitives[rang])
+        tete, large, long = (X * sens, by / 2, bx / 2) if bx > by else (Y * sens, bx / 2, by / 2)
+        travers, sol, demi = HAUT.cross(tete), cb - HAUT * (bz / 2 * (1 + affaisse)), bz / 2
+        for mat, taille, cotes, reliefs, stations in C["membres"].values():
+            for cote in cotes:
+                gisant(pieces[mat or drap], G, [(sol + tete * (long * t) + travers * (large * y * cote),
+                                                 demi * rx, demi * rz) for t, y, rx, rz in stations],
+                       taille, reliefs, D["RETRAIT"], mat or drap)
+
+    for rang, decale, azimut in C["cranes"]:
+        cc, (cx, cy, cz) = pave(G.primitives[rang])
+        sol, demi = cc + Y * (cy * decale) - HAUT * (cz / 2 * (1 + abs(decale))), cx / 2
+        tournee(pieces["os"], sol, sol + HAUT * cz, cap(azimut), cap(azimut + 90), demi, C["crane"], C["pans"], "os")
+        for ecart, part, cote in C["orbites"]:
+            dehors = cap(azimut + ecart)
+            face = dehors * (demi * lineaire(C["crane"], part) * math.cos(math.pi / C["pans"]))
+            clou(pieces["ombre"], sol + HAUT * (cz * part) + face, dehors, (1.0, C["saillie"]), demi * cote, "ombre")
+
+    K = C["cotes"]
+    milieu = Vector(K["centre"])
+    for place in K["places"]:
+        arc = [milieu + Y * place + autour(X, HAUT, math.pi * k / K["pas"]) * K["rayon"] for k in range(K["pas"] + 1)]
+        courbee(pieces["os"], arc, Y, (K["fer"], K["fer"]), 5, "os")
+
+    R, peau = C["bras"], pieces["peau"]
+    cd, rd, ld = rond(G.primitives[C["dresse"]])
+
+    def sur_le_bras(x, t):
+        return cd + X * (rd * x) + HAUT * (ld * (t - 1 / 2))
+    courbee(peau, lisse([sur_le_bras(x, t) for x, t in R["fil"]], R["pas"]), Y, [rd * part for part in R["rayons"]], 7,
+            "peau")
+    coque(peau, [geometrie.octogone(sur_le_bras(0, t), X, Y, rd * du, rd * dv, rd * dv / 2)
+                 for t, du, dv in R["paume"]], "peau")
+    for x, t in R["doigts"]:
+        fil(peau, sur_le_bras(x * 0.5, R["paume"][1][0]), sur_le_bras(x, t), rd * R["doigt"], 5, "peau")
+
+
 BATIR = {"cadavre": cadavre, "cheval-mort": cheval, "detritus": detritus, "mare-sang": mare,
-         "cercle-runique": cercle_runique}
+         "cercle-runique": cercle_runique, "charnier": charnier}
 
 
 def construire(D, id_):

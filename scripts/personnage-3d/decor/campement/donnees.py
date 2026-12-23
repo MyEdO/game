@@ -43,6 +43,10 @@ montants et la ceinture arrière. L'étal : les poteaux s'arrêtent sous les sab
 la recette. La tente : deux mâts portent la faîtière ; le pignon est en retrait du bout de la toile, la baie
 d'ombre derrière lui, là où la recette la pose. Le tas de foin et la cargaison ne gardent de leurs primitives que
 l'encombrement. Le hamac : la toile va d'une barre à l'autre, plus longue que sa boîte.
+- `barricade-de-fortune` : quatre pieux taillés en pointe, penchés ; trois planches clouées de biais, qui se croisent ;
+  une roue de charrette aux rais manquants, dressée derrière ; un sac lié contre le pied.
+- `etal-renverse` : un étal couché sur le flanc ; son coffre de planches, crevé d'une planche sur l'ombre du dedans ;
+  son plateau dressé ; ses quatre poteaux couchés, qui portent encore l'auvent à bandes, festonné ; les fruits au sol.
 
 Matières : celles des recettes, sauf la tente, qui prend `corde` pour ses haubans, que sa recette ne nomme pas : un
 hauban n'est ni de toile ni de bois. Le carrosse garde `bois-chene` pour ses roues, ses essieux et son timon,
@@ -65,12 +69,17 @@ MATERIAUX = {
     "tas-foin": {"paille": ("vegetal", "paille")},
     "cargaison-bachee": {**BOIS, **ECRUE, **CORDE},
     "hamac": {**BOIS, **ECRUE, **CORDE},
+    "barricade-de-fortune": {**BOIS, **VIEUX, **ECRUE, **CORDE},
+    "etal-renverse": {**BOIS, **VIEUX, **OMBRE, "toile": ("vet1", "toile-rouge"), "ecrue": ("vet2", "toile-ecrue"),
+                      "fruit": ("vegetal", "ecorce")},
 }
 
 BUDGET_TRIANGLES = {"charrette": 4800, "epave-carrosse": 6400, "barque": 4400, "etal-marche": 3700, "tente": 2100,
-                    "tas-foin": 1500, "cargaison-bachee": 2700, "hamac": 1400}
+                    "tas-foin": 1500, "cargaison-bachee": 2700, "hamac": 1400,
+                    "barricade-de-fortune": 2300, "etal-renverse": 2800}
 
-ANGLE_LISSE = {"bois": 40, "vieux": 40, "fer": 40, "laiton": 40, "toile": 60, "corde": 50, "ombre": 30, "paille": 35}
+ANGLE_LISSE = {"bois": 40, "vieux": 40, "fer": 40, "laiton": 40, "toile": 60, "corde": 50, "ombre": 30, "paille": 35,
+               "ecrue": 60, "fruit": 60}
 """Angle (degrés) sous lequel deux faces voisines se lissent (`maille.objet`), par nœud : un chanfrein et une gerbe
 gardent leurs arêtes, une pièce tournée, un cordage et une toile sont ronds."""
 
@@ -304,4 +313,46 @@ HAMAC = {
     "araignee": {"brin": 0.1, "fin": 0.5, "segments": (10, 5), "brins": (-0.88, -0.44, 0.0, 0.44, 0.88)},
     "lit": {"epais": 0.12, "largeur": 0.9, "ventre": 0.82, "plis": 6, "pas": 3,
             "rangs": ((0.0, 0.03), (0.06, 0.05), (0.25, 0.07), (0.5, 0.08), (0.75, 0.07), (0.94, 0.05), (1.0, 0.03))},
+}
+
+# Barricade de fortune : rang de la roue et du sac dans la recette ; le reste est en mètres, dans le repère de
+# `gabarit.py`.
+# `pieux` : (pied, naissance de la pointe, bout) ; `demi`-côté d'un pieu.
+# `planches` : (bout, bout, demi-largeur, matériau) ; `demi_ais` : leur demi-épaisseur ; `clous` : rayon d'une cheville
+# et parts de la planche où elles se posent.
+# `rais` : ceux qui manquent à la roue ; `moyeu` : rayon et demi-longueur, en parts du rayon et de la largeur.
+# `poche` : profil du sac (part de la hauteur, part du rayon), sa `gueule` ; `bosse`, `cotes` (`geometrie.bosselee`) ;
+# `lien` : (part de la hauteur, part du rayon, rayon du brin).
+BARRICADE = {
+    "roue": 7, "sac": 8, "demi": 0.045,
+    "pieux": (((-0.52, 0.04, 0.0), (-0.72, 0.02, 1.16), (-0.745, 0.02, 1.36)),
+              ((-0.3, 0.05, 0.0), (-0.12, 0.03, 1.1), (-0.09, 0.03, 1.28)),
+              ((0.3, 0.05, 0.0), (0.4, 0.04, 1.06), (0.415, 0.04, 1.23)),
+              ((0.86, 0.05, 0.0), (0.72, 0.05, 0.98), (0.695, 0.05, 1.16))),
+    "planches": (((-0.9, -0.045, 0.5), (0.92, -0.01, 0.2), 0.12, "bois"),
+                 ((-0.8, -0.045, 1.08), (0.93, -0.01, 0.5), 0.105, "bois"),
+                 ((-0.84, -0.087, 0.62), (0.82, -0.053, 0.8), 0.1, "vieux")),
+    "demi_ais": 0.02, "clous": (0.018, (0.14, 0.42, 0.68, 0.9)),
+    "rais": (1, 5, 6), "moyeu": (0.16, 0.8),
+    "poche": ((0.0, 0.72), (0.08, 0.95), (0.35, 1.0), (0.6, 0.82), (0.76, 0.3), (0.86, 0.34)), "gueule": 0.99,
+    "bosse": (0.9, 1.0), "cotes": 12, "lien": (0.76, 0.32, 0.014),
+}
+
+# Étal renversé : rang du coffre, du plateau, des poteaux et de l'auvent dans la recette.
+# `paroi` (`geometrie.bordage`) et son `epais`eur (m) ; `crevee` : rang de la planche du dessus qui manque ; `ame` :
+# part du coffre que remplit l'ombre du dedans.
+# `poteau` : profil d'un poteau (`geometrie.profile`).
+# `bandes` : leur nombre ; `penche` : ce dont la tête de l'auvent revient vers le coffre (m) ; `jour` entre deux
+# (fraction d'une bande) ; `feston` : part de la hauteur où la bande s'arrondit, en `arc` pas ; `epais`eur (m) ;
+# `lattes` : (part de la hauteur, demi-côté) des deux lattes qui portent la toile.
+# `fruits` : (x, y, rayon), en mètres ; `galbe` : profil d'un fruit ; `cotes`.
+ETAL_RENVERSE = {
+    "coffre": 0, "plateau": 1, "poteaux": (2, 3, 4, 5), "auvent": 6,
+    "paroi": {"planches": 5, "ecart": 0.15, "jour": 0.006, "bout": (0.0, 0.03)}, "epais": 0.05, "crevee": 2,
+    "ame": 0.93, "poteau": ((0.0, 1.0, 1.0, 0.2), (1.0, 1.0, 1.0, 0.2)),
+    "bandes": 7, "penche": 0.3, "jour": 0.01, "feston": 0.14, "arc": 6, "epais_toile": 0.012,
+    "lattes": ((0.06, 0.025), (0.8, 0.025)),
+    "fruits": ((-0.2, -0.85, 0.055), (0.3, -0.88, 0.055), (0.05, -0.84, 0.05), (0.14, -0.86, 0.045),
+               (-0.42, -0.72, 0.05), (-0.32, -0.8, 0.045)),
+    "galbe": ((0.0, 0.3), (0.12, 0.72), (0.45, 1.0), (0.8, 0.8), (1.0, 0.25)), "cotes": 8,
 }

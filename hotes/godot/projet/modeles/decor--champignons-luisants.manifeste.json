@@ -1,0 +1,26 @@
+{
+  "schema": 3,
+  "categorie": "decor",
+  "cle": {
+    "prop": "champignons-luisants"
+  },
+  "liaison": {
+    "mode": "rigide"
+  },
+  "surfaces": [
+    {
+      "nom": "chair",
+      "palette": "corps",
+      "matiere": "prop--chair-champignon"
+    },
+    {
+      "nom": "chapeau",
+      "palette": "accent",
+      "matiere": "prop--malepierre"
+    }
+  ],
+  "glb": {
+    "sha256": "ff7cb86564e07e33b7b823622bc6e70c5a4417a6039e4a9f11bcc2e03f2f7fec",
+    "octets": 106504
+  }
+}
