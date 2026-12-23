@@ -33,6 +33,7 @@ import {
   type ContexteDeTest,
   type CauseDuDeces,
   type EffectSource,
+  type Entrave,
 } from './types';
 import { evalCondition, flowLitLaCondition, walkFlow, type Condition } from './flowCore';
 import { conditionLockCtx } from './actorView';
@@ -256,17 +257,18 @@ function difficulteParDefaut(id: string, cat: Catalogue): Difficulty | undefined
   return defaut;
 }
 
-/** Des poisons de Difficultés différentes : l'État garde la plus dure, une pose sans Difficulté valant le
- *  défaut de son Test (`difficulteParDefaut`). LDB 16 l.70 ; #3060 */
-function durcirDifficulte(existing: ConditionInstance, difficulte: Difficulty | undefined, cat: Catalogue): void {
-  const defaut = difficulteParDefaut(existing.id, cat);
-  const rang = (d: Difficulty | undefined) => { const eff = d ?? defaut; return eff ? DIFFICULTY_LADDER.indexOf(eff) : -1; };
-  if (rang(difficulte) <= rang(existing.difficulte)) return;
-  if (difficulte) existing.difficulte = difficulte;
-  else delete existing.difficulte;
+/** La Difficulté que les poses de l'État `inst` dictent aux Tests qui l'éliminent : la plus dure de ses pions, un pion
+ *  sans Difficulté valant le défaut du Test (`difficulteParDefaut`) ; `undefined` quand ce défaut l'emporte. LDB 16 l.70 ; #3060 */
+export function difficulteDeLEtat(inst: ConditionInstance, cat: Catalogue): Difficulty | undefined {
+  const dictees = (inst.pionsLies ?? []).flatMap((p) => (p.difficulte ? [p.difficulte] : []));
+  if (!dictees.length) return undefined;
+  const defaut = dictees.length < inst.value ? difficulteParDefaut(inst.id, cat) : undefined;
+  const rang = (d: Difficulty | undefined) => (d ? DIFFICULTY_LADDER.indexOf(d) : -1);
+  const pire = dictees.reduce((a, b) => (rang(b) > rang(a) ? b : a));
+  return rang(pire) > rang(defaut) ? pire : undefined;
 }
 
-export type PoseDEtat = Pick<ConditionInstance, 'escapeStrength' | 'escapeThreshold' | 'entangleOnFail' | 'struggleDamage' | 'difficulte' | 'derivedFrom'> & Pick<PionLie, 'armeQuiEntrave'> & ConditionLocks & {
+export type PoseDEtat = Pick<ConditionInstance, 'derivedFrom'> & Omit<Entrave, 'sourceId'> & Pick<PionLie, 'armeQuiEntrave' | 'difficulte'> & ConditionLocks & {
   critiqueId?: string;
   pionDistinct?: true;
   deverrouillerSeulement?: true;
@@ -372,11 +374,20 @@ function garderLaPlusLongue(inst: ConditionInstance, duree: ReturnType<typeof du
   else inst.roundsLeft = Math.max(...rounds);
 }
 
+/** L'entrave que la pose de `sourceId` donne à ses pions, `undefined` si elle n'oppose rien. LDB 16 l.66 */
+function entraveDeLaPose({ escapeStrength, escapeThreshold, entangleOnFail, struggleDamage }: PoseDEtat, sourceId: string | null): Entrave | undefined {
+  const entrave: Entrave = {
+    ...(sourceId != null && { sourceId }), ...(escapeStrength != null && { escapeStrength }), ...(escapeThreshold != null && { escapeThreshold }),
+    ...(entangleOnFail && { entangleOnFail }), ...(struggleDamage != null && { struggleDamage }),
+  };
+  return Object.keys(entrave).length ? entrave : undefined;
+}
+
 /** Les pions que pose `poserEtatSansBascule`, et leurs suites immédiates, versées à `suites`. */
 function poserLesPions(
   c: Combatant, id: string, value: number, sourceId: string | null, pose: PoseDEtat, dureeDeLaPose: DureeDeLaPose | undefined, cat: Catalogue, suites: Applique,
 ): void {
-  const { armeQuiEntrave, escapeStrength, escapeThreshold, entangleOnFail, struggleDamage, difficulte, derivedFrom, source } = pose;
+  const { armeQuiEntrave, difficulte, derivedFrom, source } = pose;
   const etats = inscriptible(c).conditions;
   const existing = etats.find((x) => x.id === id);
   // CRB 038 l.111+114+117+155 ; LDB 18 l.74
@@ -386,34 +397,27 @@ function poserLesPions(
   const { lockedUntil, unlockBy } = verrou ? {} : pose;
   const duree = echeance ? undefined : dureeDeLInstance(dureeDeLaPose);
   const partage = !!existing && natifs(existing) > 0;
+  const parEntrave = parPion && entreeDe('etats', id, cat)?.recover?.opposedBy === 'source';
+  const entrave = parEntrave ? entraveDeLaPose(pose, sourceId) : undefined;
+  const auteur = parEntrave ? null : sourceId;
   if (existing) {
     if (existing.reveilALArretDuSaignement) {
       delete existing.reveilALArretDuSaignement;
       if (duree) Object.assign(existing, duree);
     }
     empileSurPionExistant(existing, value, cat);
-    if (escapeStrength != null) existing.escapeStrength = Math.max(existing.escapeStrength ?? 0, escapeStrength);
-    if (escapeThreshold != null) existing.escapeThreshold = Math.max(existing.escapeThreshold ?? 0, escapeThreshold);
-    if (entangleOnFail) existing.entangleOnFail = true;
-    if (struggleDamage != null) existing.struggleDamage = Math.max(existing.struggleDamage ?? 0, struggleDamage);
-    durcirDifficulte(existing, difficulte, cat);
     if (lockedUntil != null) existing.lockedUntil = lockedUntil;
     if (unlockBy != null) existing.unlockBy = unlockBy;
     if (derivedFrom) existing.derivedFrom = derivedFrom;
-    if (sourceId != null) existing.sourceId = sourceId;
+    if (auteur != null) existing.sourceId = auteur;
     if (!echeance) garderLaPlusLongue(existing, duree);
   } else {
     etats.push({
       id, value: etatNonCumulable(id, cat) ? Math.min(1, value) : value, ...duree,
-      ...(escapeStrength != null ? { escapeStrength } : {}),
-      ...(escapeThreshold != null ? { escapeThreshold } : {}),
-      ...(entangleOnFail ? { entangleOnFail } : {}),
-      ...(struggleDamage != null ? { struggleDamage } : {}),
-      ...(difficulte ? { difficulte } : {}),
       ...(lockedUntil != null ? { lockedUntil } : {}),
       ...(unlockBy != null ? { unlockBy } : {}),
       ...(derivedFrom ? { derivedFrom } : {}),
-      ...(sourceId != null ? { sourceId } : {}),
+      ...(auteur != null ? { sourceId: auteur } : {}),
       ...(entreeDe('etats', id, cat)?.effects?.some((e) => e.trigger === 'onRoundEnd' && e.tousLes != null) ? { roundsDepuisLaPose: 0 } : {}),
       ...(!derivedFrom && retraitsDifferes(c, cat).includes(id) ? { retraitDiffere: true as const } : {}),
     });
@@ -427,12 +431,12 @@ function poserLesPions(
     if (!inst.critiquesLies?.includes(pose.critiqueId)) (inst.critiquesLies ??= []).push(pose.critiqueId);
   }
   if (!derivedFrom && etatNonCumulable(id, cat)) lierLePionUnique(existing ?? etats[etats.length - 1], source, partage);
-  if (parPion && (echeance || verrou || pose.critiqueId || armeQuiEntrave != null || source)) {
+  if (parPion && (echeance || verrou || pose.critiqueId || armeQuiEntrave != null || source || entrave || difficulte)) {
     const inst = existing ?? etats[etats.length - 1];
     const fin = natifs(inst);
     for (let rang = fin - value + 1; rang <= fin; rang++) {
       (inst.pionsLies ??= []).push({ rang, ...(pose.critiqueId && { critiqueId: pose.critiqueId }), ...verrou, ...echeance,
-        ...(armeQuiEntrave != null && { armeQuiEntrave }), ...(source && { source }) });
+        ...(armeQuiEntrave != null && { armeQuiEntrave }), ...(source && { source }), ...(entrave && { entrave }), ...(difficulte && { difficulte }) });
     }
   }
   if (id === COND.hemorragique || id === COND.inconscient) {
@@ -656,6 +660,15 @@ function retirerPionsLies(c: Combatant, inst: ConditionInstance, n: number, cat:
     c.handGates = c.handGates.filter((main) => !avant.some((p) => p.main === main) || restants.some((p) => p.main === main));
     if (!c.handGates.length) delete c.handGates;
   }
+}
+
+/** Les pions liés de l'État `id` de `c` que `vise` désigne passent aux premiers rangs natifs, d'où un retrait part. LDB 16 l.66 */
+export function mettreEnTete(c: Combatant, id: ConditionId, vise: (p: PionLie) => boolean): void {
+  const inst = inscriptible(c).conditions.find((x) => x.id === id);
+  if (!inst?.pionsLies) return;
+  const rangs = Array.from({ length: natifs(inst) }, (_, k) => inst.pionsLies?.find((p) => p.rang === k + 1));
+  const [vises, autres] = [rangs.filter((p) => p && vise(p)), rangs.filter((p) => !p || !vise(p))];
+  inst.pionsLies = [...vises, ...autres].flatMap((p, k) => (p ? [{ ...p, rang: k + 1 }] : []));
 }
 
 function retirerPionsCibles(c: Combatant, inst: ConditionInstance, cible: (p: PionLie) => boolean, journal: Applique, cat: Catalogue): void {
@@ -1475,7 +1488,7 @@ export function removeActiveEffects(c: Combatant, pred: (e: ActiveEffect) => boo
  *  `c` ne porte pas déjà l'État : le fait de la pose et ses suites. CRB 042 l.137 */
 function reposerLEtatMisDeCote(c: Combatant, inst: ConditionInstance, cat: Catalogue): Applique {
   if (porteEtat(c, inst.id) || !raisonVerrouEtat(inst, c, cat)) return [];
-  const pose = poserLEtat(c, inst.id, inst.value, cat, { auteur: inst.sourceId ?? null });
+  const pose = poserLEtat(c, inst.id, inst.value, cat, { auteur: sourceDeLInstance(inst) });
   inscriptible(c).conditions = c.conditions.map((x) => (x.id === inst.id ? inst : x));
   // CRB 042 l.137 ; CRB 038 l.92
   if (inst.id === COND.inconscient && !isInanimate(c) && regimeDesBlessures(cat).regime === 'crb') amorcerLaMortParCritiques(c, cat);
@@ -1780,8 +1793,12 @@ export function basculerHorsDeCombat<T>(c: Combatant, auteur: string | null, ges
   return issue;
 }
 
-/** La source de l'État `id` que `c` porte (`ConditionInstance.sourceId`), `null` sans source. #5347 */
-export const sourceDeLEtat = (c: Combatant, id: ConditionId): string | null => c.conditions.find((x) => x.id === id)?.sourceId ?? null;
+/** La source de l'État `inst` : l'auteur de l'instance, ou celui du dernier pion encore présent qui en nomme un. #5347 */
+const sourceDeLInstance = (inst: ConditionInstance | undefined): string | null =>
+  inst?.sourceId ?? inst?.pionsLies?.flatMap(({ entrave }) => entrave?.sourceId ?? []).pop() ?? null;
+
+/** La source de l'État `id` que `c` porte (`sourceDeLInstance`), `null` sans source. #5347 */
+export const sourceDeLEtat = (c: Combatant, id: ConditionId): string | null => sourceDeLInstance(c.conditions.find((x) => x.id === id));
 
 /** L'Inconscient posé par `auteur` seulement s'il est absent, sans toucher au pion déjà porté : #5693. */
 export function poserInconscientSiAbsent(c: Combatant, auteur: string | null, cat: Catalogue = catalogueDuProcessus()): Applique {

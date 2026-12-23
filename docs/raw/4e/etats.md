@@ -186,6 +186,8 @@ Un État peut être annulé en dépensant un Point de Détermination.
 
 **Retrait** : Test opposé de **Force** contre la source de l'empêtrement (Action) ; chaque DR retire 1 État Empêtré supplémentaire.
 
+**Lecture maison révisable** (#7629). Le livre parle d'une seule source (`LDB 16 l.66`) et ne dit pas quoi opposer quand plusieurs tiennent la même victime. Le Test affronte la plus dure de celles qui tiennent encore : le DR exigé d'un filet (`ZI 2 l.176`) avant toute Force, puis le plus grand DR exigé ou la plus grande Force, et à égalité la dernière posée. Les États Empêtré retirés sont d'abord ceux de cette source, puis ceux des autres. Une source hors de combat n'oppose rien, sauf la Force que sa pose a fixée. Les Dégâts d'un filet barbelé (`ZI 2 l.178`) tombent à toute tentative tant qu'un de ses États tient ; l'échec n'ajoute un État que face au filet.
+
 **Cumul** : oui.
 
 **Sources RAW** :

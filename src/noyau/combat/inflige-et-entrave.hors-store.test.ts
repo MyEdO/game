@@ -96,13 +96,13 @@ describe('Immobilisante à la touche (LDB 62 l.256-258 ; CRB 086 l.236-238)', ()
     const w = arme('lacet', [{ id: IMMOBILISANTE }]);
     const banc = combat(coeur, [w]);
     frapper(banc, w);
-    expect(empetre(banc)?.escapeStrength).toBe(47);
+    expect(empetre(banc)?.pionsLies?.[0].entrave?.escapeStrength).toBe(47);
   });
   it.each(COEURS)('%s : à Indice, la Force d’évasion est l’Indice de l’instance', (coeur) => {
     const w = arme('filet', [{ id: IMMOBILISANTE_FIXE, value: coeur === '4e' ? 55 : 50 }], 'distance');
     const banc = combat(coeur, [w]);
     frapper(banc, w);
-    expect(empetre(banc)?.escapeStrength).toBe(coeur === '4e' ? 55 : 50);
+    expect(empetre(banc)?.pionsLies?.[0].entrave?.escapeStrength).toBe(coeur === '4e' ? 55 : 50);
   });
   it.each(COEURS)('%s : deux touches, deux États Empêtré (LDB 62 l.258, LDB 16 l.11 ; CRB 042 l.79)', (coeur) => {
     const w = arme('lacet', [{ id: IMMOBILISANTE }]);
@@ -145,7 +145,7 @@ describe('Bolas : Empêtré 35 et À Terre sur une jambe, sous 5e seulement (CRB
     const w = bolas(coeur);
     const banc = combat(coeur, [w]);
     frapper(banc, w, true, location);
-    return { empetre: empetre(banc)?.escapeStrength ?? null, aTerre: hasCondition(vivant(banc, 'victime'), 'a-terre', CAT[coeur]) };
+    return { empetre: empetre(banc)?.pionsLies?.[0].entrave?.escapeStrength ?? null, aTerre: hasCondition(vivant(banc, 'victime'), 'a-terre', CAT[coeur]) };
   };
   it('5e : une jambe porte les deux États ; le corps, aucun', () => {
     expect({ jambe: effets('5e', 'jambeD'), corps: effets('5e', 'corps') })

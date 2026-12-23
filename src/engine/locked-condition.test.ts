@@ -186,9 +186,10 @@ describe('Données — verrous & escapeStrength câblés (RAW)', () => {
       const c = mk();
       applyOps(c, structuredClone(ops), { auteurId: null, catalogue: cat, idNeuf: idsDeTest, rng: desDuTest, label: 'Tenue indisciplinée' });
       const inst = c.conditions.find((x) => x.id === 'empetre')!;
-      expect(inst.escapeStrength! % 5).toBe(0);
-      expect(inst.escapeStrength).toBeGreaterThanOrEqual(5);
-      expect(inst.escapeStrength).toBeLessThanOrEqual(50);
+      const force = inst.pionsLies![0].entrave!.escapeStrength!;
+      expect(force % 5).toBe(0);
+      expect(force).toBeGreaterThanOrEqual(5);
+      expect(force).toBeLessThanOrEqual(50);
     }
   });
 });
