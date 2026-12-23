@@ -95,7 +95,7 @@ type DetailDeDonnee =
   | { nature: 'condamnation'; nom: PlayerText; gravite: Gravite }
   /** Un Contact du héros `nom` au lieu `lieu` : établi ou retrouvé, ses qualités changées, absent, parti s'établir à `lieu`,
    *  ou perdu de vue. DSLF 052 ; DSLF 053 */
-  | { nature: 'contact'; fait: 'etabli' | 'change' | 'absent' | 'parti' | 'perdu'; nom: PlayerText; lieu: PlayerText; service: ServiceDuContact; relation: RelationDuContact }
+  | { nature: 'contact'; fait: 'etabli' | 'change' | 'absent' | 'parti' | 'perdu' | 'mort'; nom: PlayerText; lieu: PlayerText; service: ServiceDuContact; relation: RelationDuContact }
   /** Le héros `nom` rejoint un établissement, ou son quota : payé ou resté dû de `montant` sous de cuivre, ou acquitté par
    *  son travail. DSLF 061 l.11 ; MCLB 06 l.88 */
   | { nature: 'adhesion'; nom: PlayerText; lieu: PlayerText; fait: 'rejoint' | 'acquitte' }

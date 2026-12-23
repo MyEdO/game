@@ -1731,6 +1731,9 @@ export interface Combatant {
    *  maîtrisée, son porteur est traité comme SANS la Compétence du Groupe (carac brute,
    *  LDB 09 l.44 ; Défauts contextuels du Groupe — cf. `weaponUnmastered`). */
   masteredWeapons?: string[];
+  /** Les Ambitions qu'il peut encore ajouter à celle que tient une place : posées par l'op `ambitionDePlus`, dépensées par
+   *  `fixerLAmbition`. LDB 22 l.60 */
+  ambitionsDePlus?: number;
   /** Le héros connaît un expert : posé par l'op `expertTrouve`, lu par la Condition `expertConnu` et par ce qui l'exige
    *  (`ActivityDef.expert`). CRB 048 l.80, l.88 */
   expertConnu?: true;

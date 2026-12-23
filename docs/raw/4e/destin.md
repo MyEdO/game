@@ -256,6 +256,8 @@ Encore plus rare que l'octroi de Points de Destin. Uniquement pour des actions d
 
 **Exemple officiel** : Griselda finance la construction d'un nouveau temple en l'honneur de Sigmar dans son village natal → le MJ lui accorde 1 Point de Résilience permanent.
 
+**Lecture du jeu** : une campagne l'accorde par l'op `gainResource` (`resilience`) à l'acte qu'elle désigne. En 5e, il devient un Point de Destin (CRB 116 l.35).
+
 **Sources RAW** : `LDB 17 l.85-87`
 
 **Implémente :** [État calculé](../implemente.generated.md#4edestinresilience)

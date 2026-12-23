@@ -91,6 +91,7 @@ function proposerLaRetraite(get: Get, set: Set, h: Combatant, ambitions: readonl
     ],
     defaultChoice: 'continuer',
     meta: { ambitionIds: ambitions.map((a) => a.id) },
+    survitAuCombat: true,
   }), purposeDeLaCascadeEnCours);
 }
 

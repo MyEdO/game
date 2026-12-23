@@ -148,6 +148,7 @@ export const MATRICE_DES_OPS_POSEES: readonly CasDOpPosee[] = [
     attendus: () => [{ op: { op: 'effetDurable', effet: 'accuse-de-sorcellerie' } }, { op: { op: 'effetDurable', effet: 'accuse-de-sorcellerie' }, valeur: -1 }],
   },
   { nom: 'maladresseIgnoree', ops: [{ op: 'maladresseIgnoree' }], attendus: () => unique({ op: 'maladresseIgnoree' }) },
+  { nom: 'ambitionDePlus', ops: [{ op: 'ambitionDePlus' }], attendus: () => unique({ op: 'ambitionDePlus' }) },
   { nom: 'expertTrouve', ops: [{ op: 'expertTrouve' }], attendus: () => unique({ op: 'expertTrouve' }) },
   {
     nom: 'augmentWeapon', porteur: ARME, ctx: PENDANT_3_ROUNDS, ops: [{ op: 'augmentWeapon', addQualities: ['magique'], damageBonus: { bonusOf: 'force-mentale' } }],

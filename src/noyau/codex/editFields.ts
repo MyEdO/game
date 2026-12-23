@@ -313,7 +313,8 @@ export function recordDuNoeud(noeud: unknown): { cle: unknown; valeur: unknown; 
   const def = defDe(n);
   if (def?.type !== 'record') return undefined;
   const enfant = (segment: string) => enfantsDe(n).find((e) => e.segment === segment)?.noeud;
-  return { cle: enfant('{clé}'), valeur: enfant('{}'), exigees: def.partial ? [] : [...(def.keyType as z.ZodType<string>)._zod.values ?? []].map(String) };
+  const cle = enfant('{clé}');
+  return { cle, valeur: enfant('{}'), exigees: def.partial ? [] : [...(cle as z.ZodType<string>)._zod.values ?? []].map(String) };
 }
 
 /** Les champs du record du champ `record` (`recordDuNoeud`), de donnée `donnee`, au chemin `ici` : une entrée par clé

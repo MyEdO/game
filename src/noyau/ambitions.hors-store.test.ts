@@ -22,12 +22,13 @@ import { withBourseMoney } from '../engine/bourse';
 import { fromBrass } from '../engine/money';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { applyEffects, relireLesConditionsDEtat } from './combatEffects';
-import { avanceEtapeCascade } from './cascade.testkit';
+import { avanceEtapeCascade, cascadeDeTest } from './cascade.testkit';
+import { dropBattleSequences, resumeSuspendedCascade } from './cascade';
 import { crediterLesPx } from './partyFlow';
 import { checkPartyWiped } from './partyWipe';
 import { premierTour } from './tourDeCampagne';
 import { lireSave, snapshotSave } from './persistance/save';
-import { carnetEnVue } from './campagne';
+import { carnetEnVue, emplacementsDAmbition } from './campagne';
 import { intentAllowedFor } from './netOwnership';
 import { initialNet, type Objective } from './etat';
 import { garanti } from '../lib/garanti';
@@ -319,6 +320,20 @@ describe('la retraite, à la place des 500 PX (LDB 05 l.797-802, l.839-842)', ()
     expect([px(banc, 'a1'), banc.getState().party.map((h) => h.id), banc.getState().succession.droits]).toEqual([500, VETERANS, []]);
   });
 
+  it('accomplie en combat, son choix survit à la bataille qu’on quitte, seul de sa séquence', () => {
+    const banc = accomplir('vengeance', 'a1', []);
+    const duCombat = cascadeDeTest([{ id: 'attack-jet', kind: 'jetDAttaque', jet: 'attaque', actorId: 'a1' }], { purpose: 'combat' });
+    banc.setState({ battle: { combatants: [] } as never, pendingCascade: duCombat });
+    drapeau(banc, 'second');
+    expect(banc.getState().pendingCascade?.participants).toHaveLength(duCombat.participants.length + 1);
+    dropBattleSequences(banc.getState, banc.setState);
+    banc.setState({ battle: null });
+    resumeSuspendedCascade(banc.getState, banc.setState);
+    expect(banc.getState().pendingCascade).toMatchObject({ purpose: 'affichage', participants: [{ kind: 'choixDeRetraite', actorId: 'a1' }] });
+    choisir(banc, 'continuer');
+    expect(px(banc, 'a1')).toBe(500);
+  });
+
   it('à la retraite, il quitte le groupe avec ses biens et ne revient pas ; la moitié de ses PX gagnés va au prochain héros de son joueur', () => {
     const banc = accomplir('vengeance', 'a1', ['second']);
     const entrees = capterLesEntrees(banc);
@@ -574,6 +589,43 @@ describe('l’Ambition d’un emplacement se fixe au carnet (LDB 05 l.732, l.812
     expect(refus()).toEqual({ motif: 'ambitionEntamee' });
     applyEffects(banc.getState, banc.setState, [{ type: 'sessionEnd' }]);
     expect(refus()).toBeNull();
+  });
+
+  it('Météo radieuse : le héros ajoute une Ambition à celle qu’il tient, une fois ; ensuite, une autre prend la place d’une seule des deux (LDB 22 l.60)', () => {
+    const banc = ouvrir();
+    au4e(banc);
+    const narratif = garanti(banc.getState().campaignNarratif, 'narratif', 'campagne');
+    const courte = (id: string): Ambition => ({ id, titre: id, desc: 'Le récit.', sorte: { id: 'ambition-courte' }, etapes: [{ id: `${id}-faite`, desc: 'Faire.', quand: { kind: 'flag', expr: id } }] });
+    banc.setState({ campaignNarratif: { ...narratif, ambitions: [...narratif.ambitions, courte('livre'), courte('cheval')] } });
+    const deA1 = () => [pile(banc).map(([, id]) => id), choix(banc).filter(([qui, place]) => qui === 'a1' && place === 'ambition-courte').map((c) => c.slice(2))];
+    banc.getState().fixerLAmbition('dette', 'a1');
+    applyEffects(banc.getState, banc.setState, [{ type: 'ops', on: 'heros', heroId: 'a1', ops: [{ op: 'ambitionDePlus' }] }]);
+    expect(deA1()).toEqual([['dette-payee'], [['dette', ['livre', 'cheval']], [null, ['livre', 'cheval']]]]);
+    banc.getState().fixerLAmbition('livre', 'a1');
+    expect(deA1()).toEqual([['dette-payee', 'livre-faite'], [['dette', ['cheval']], ['livre', ['cheval']]]]);
+    const { choisir: changerLivre } = carnetEnVue(banc.getState()).choix.find((c) => c.tenue === 'livre')!.offertes[0];
+    expect(changerLivre).toEqual({ verbe: 'fixerLAmbition', args: ['cheval', 'a1', 'livre'] });
+    banc.getState().fixerLAmbition('cheval', 'a1', 'livre');
+    expect(deA1()).toEqual([['dette-payee', 'cheval-faite'], [['dette', ['livre']], ['cheval', ['livre']]]]);
+  });
+
+  it('Météo radieuse, l’Ambition tenue accomplie dans la séance : celle de plus attend la suivante, et la place reste prise jusqu’à la fin de la séance (LDB 05 l.795)', () => {
+    const banc = ouvrir();
+    au4e(banc);
+    banc.getState().fixerLAmbition('dette', 'a1');
+    applyEffects(banc.getState, banc.setState, [{ type: 'ops', on: 'heros', heroId: 'a1', ops: [{ op: 'ambitionDePlus' }] }]);
+    drapeau(banc, 'dette');
+    expect(emplacementsDAmbition(banc.getState()).filter((e) => e.heros?.id === 'a1' && e.place.id === 'ambition-courte').map((e) => [e.entamee, e.enPlus])).toEqual([[true, false]]);
+    finDeSeance(banc);
+    expect(banc.getState().party[0].ambitionsDePlus).toBe(1);
+  });
+
+  it('Météo radieuse sans Ambition tenue : la première prend sa place, celle de plus attend', () => {
+    const banc = ouvrir();
+    au4e(banc);
+    applyEffects(banc.getState, banc.setState, [{ type: 'ops', on: 'heros', heroId: 'a1', ops: [{ op: 'ambitionDePlus' }] }]);
+    banc.getState().fixerLAmbition('dette', 'a1');
+    expect(banc.getState().party[0].ambitionsDePlus).toBe(1);
   });
 
   it('une Ambition qu’un indice révèle n’est offerte qu’une fois l’indice révélé (MyEdO/game#7312)', () => {

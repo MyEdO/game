@@ -1258,6 +1258,10 @@ export function compteurDeSequence(s: Pick<Jeu, 'pendingCascade'>, purpose?: Pen
   return same ? same.seq : 0;
 }
 
+/** La séquence de `purpose` qu'ouvrent les étapes `etapes`, la première prêtant son `label` et son `icon` à la fenêtre. */
+const ouvrirSur = (get: Get, etapes: CascadeStep[], purpose: PendingCascade['purpose']): PendingCascade =>
+  poserLeCurseur(get, { title: etapes[0].label ?? 'Conséquences', icon: etapes[0].icon ?? 'action/attaquer', purpose, cursor: 0, participants: etapes, seq: etapes.length });
+
 /** Pousse UNE étape déjà formée dans la séquence de `purpose` (doctrine du slot ci-dessus). Quand
  *  l'étape OUVRE la séquence, elle PRÊTE son `label`/`icon` au titre de la fenêtre (« Surprise »,
  *  « Imparfaite »…) — la situation qui l'a ouverte est le titre juste ; repli générique
@@ -1301,7 +1305,7 @@ export function pushStep(set: Set, step: CascadeStep | ((index: number) => Casca
     // APPEND : le curseur ne bouge QUE s'il était en bilan (`cursor === participants.length`) — sinon
     // il reste posé sur l'étape en cours, et ce n'est pas une ARRIVÉE (cf. `franchirLesHotesOrphelins`).
     if (same) return { pendingCascade: poserLeCurseur(g, { ...same, participants: [...same.participants, st], seq: compteur + 1 }, same.cursor >= same.participants.length) };
-    const fresh: PendingCascade = poserLeCurseur(g, { title: st.label ?? 'Conséquences', icon: st.icon ?? 'action/attaquer', purpose: p, cursor: 0, participants: [st], seq: 1 });
+    const fresh = ouvrirSur(g, [st], p);
     // Slot occupé par un AUTRE purpose : on le SUSPEND (jamais un écrasement) — même `set` atomique
     // que `suspendActiveCascade`, dont `pushStep` n'a pas le `get`.
     return cur ? { pendingCascade: fresh, suspendedCascades: [...s.suspendedCascades, cur] } : { pendingCascade: fresh };
@@ -1522,6 +1526,7 @@ function commitStep(get: Get, set: Set, steps: CascadeStep[], i: number, pilote:
   let insereesParLApplier: CascadeStep[];
   let retires: string[];
   let bornes: BornesDuFragment | null;
+  let quittee: boolean;
   try {
     const differesAvant = comptePorteursDeSuite(get());
     out = applierDe(step.kind)?.(get, set, step, hero, { steps, index: i });
@@ -1543,6 +1548,7 @@ function commitStep(get: Get, set: Set, steps: CascadeStep[], i: number, pilote:
     // l'applier a remise à un autre porteur (`suiteGardee`) n'est plus la sienne.
     cloturer(get, set, differe, [...issuesDeLEtape(step), ...(out?.suiteGardee ? [] : step.meta?.apresSuite ?? [])]);
   } finally {
+    quittee = !fenetreInsertion;
     insereesParLApplier = fenetreInsertion?.inseres ?? [];
     retires = fenetreInsertion?.retires ?? [];
     bornes = fenetreInsertion?.bornes ?? null;
@@ -1594,6 +1600,7 @@ function commitStep(get: Get, set: Set, steps: CascadeStep[], i: number, pilote:
   // universelle `lancerLeCombat`/`quitterLaScene`, qui vide le slot ; ou `startCascade` d'un AUTRE `purpose`,
   // #942 L1, qui le rend à la nouvelle cascade) : elle est dans `suspendedCascades`. Le retour l'expose,
   // JAMAIS écrit ici — ressusciter le slot écraserait le contexte qui l'a pris.
+  // Un combat QUITTÉ (`dropBattleSequences`, qui ferme la fenêtre d'insertion) l'a levée : le slot est à la scène d'arrivée.
   // La PILE est le signe EXACT (pas la simple différence de référence du slot) : un applier qui APPEND
   // (conséquence foldée, liveMerge) ou qui rend la main à une cascade SUIVANTE de son propre flux
   // (journée de mer → jour d'après) ne parque rien et n'est pas une suspension.
@@ -1604,7 +1611,7 @@ function commitStep(get: Get, set: Set, steps: CascadeStep[], i: number, pilote:
   const after = get().pendingCascade;
   const pile = get().suspendedCascades;
   const parked = before !== null && pile.lastIndexOf(before) >= 0;
-  const suspended = before !== null && (after === null || parked);
+  const suspended = before !== null && (after === null || parked || quittee);
   const rangDeParcage = pile === pileDEntree ? pile.length : rangApresLesAnterieures(pile, pileDEntree, before);
   const aOuvertOuEtendu = (after !== null && after !== before) || pile.length > rangDeParcage;
   // Les BORNES des fragments collectés (`startCascade` sous fenêtre) : le pilote les fusionne à SON
@@ -1848,12 +1855,23 @@ export function annulerLEtapeCourante(get: Get, set: Set): void {
  * de scène (`quitterLaScene`, noyau/entreeEnScene.ts), qui lève `battle` : les séquences de combat (`purpose: 'combat'`),
  * au slot comme en pile, narrent une bataille qu'on ne joue plus et partent avec elle, AVANT que sa clôture
  * (`cloreLeCombatQuitte`) n'ouvre la séquence de sa fin de rencontre, que la transition parque et que la scène
- * d'arrivée reprend. Celles d'un autre purpose (le jour de voyage qu'un combat a parqué) restent. #5590 #5612
+ * d'arrivée reprend. Celles d'un autre purpose (le jour de voyage qu'un combat a parqué) restent, comme les étapes encore
+ * dues d'une séquence de combat qui lui survivent (`CascadeStep.survitAuCombat`), chaque séquence réduite à elles : au
+ * slot, en pile, ou collectées par l'étape de combat qui le quitte. La fenêtre d'insertion de cette étape se ferme : ce
+ * qu'elle pousse ensuite va au slot de la scène d'arrivée (`commitStep`).
+ * #5590 #5612 ; MyEdO/game#7318
  */
 export function dropBattleSequences(get: Get, set: Set): void {
   const s = get();
-  const deCombat = (c: PendingCascade) => c.purpose === 'combat';
-  set({ pendingCascade: s.pendingCascade && deCombat(s.pendingCascade) ? null : s.pendingCascade, suspendedCascades: s.suspendedCascades.filter((c) => !deCombat(c)) });
+  const fenetre = fenetreInsertion?.purpose === 'combat' ? fenetreInsertion : null;
+  const dues = (etapes: readonly CascadeStep[]): PendingCascade[] => {
+    const restent = etapes.filter((st) => st.survitAuCombat && !st.committed && st.id !== fenetre?.apres);
+    return restent.length ? [ouvrirSur(get, restent, 'affichage')] : [];
+  };
+  const pile = s.suspendedCascades.flatMap((c) => (c.purpose === 'combat' ? dues(c.participants) : [c]));
+  const auSlot = s.pendingCascade?.purpose === 'combat' ? s.pendingCascade.participants : [];
+  set({ ...(auSlot.length ? { pendingCascade: null } : {}), suspendedCascades: [...pile, ...dues([...auSlot, ...(fenetre?.inseres ?? [])])] });
+  if (fenetre) fenetreInsertion = null;
 }
 
 /**

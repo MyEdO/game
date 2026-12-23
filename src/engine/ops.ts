@@ -2933,6 +2933,11 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         appliquer(o, duree);
         break;
       }
+      // LDB 22 l.60
+      case 'ambitionDePlus':
+        target.ambitionsDePlus = (target.ambitionsDePlus ?? 0) + 1;
+        appliquer(o);
+        break;
       // LDB 23 l.126 ; CRB 048 l.88
       case 'expertTrouve': {
         if (target.expertConnu) break;

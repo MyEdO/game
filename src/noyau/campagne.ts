@@ -4,6 +4,7 @@ import { ambitionDuNarratif, documentDuNarratif } from './monde/resolveursDuNarr
 import type { GesteDuNoyau } from './actionsDuNoyau';
 import { decidingSeat } from './netOwnership';
 import { coupleDIdentite } from './monde/identites';
+import { ecrireActeur } from './monde/combatants';
 import { contexteDuPorteur, designeLePorteur, jouerLesClotures, poserLesEtapes, refuserUnSecondGeste } from './combatEffects';
 import { fenetreDuJeu, type FenetreDuJeu } from './combatAuto';
 import type { Get, Set } from './flowTypes';
@@ -46,7 +47,8 @@ export const refusDeLaDesignation = (s: Pick<Jeu, 'party'>): RaisonDuRefus | nul
 /** Un emplacement d'Ambition de la compagnie du groupe, d'un héros ou du groupe : la sorte dont il est la place
  *  (`placeDe`) et si son porteur n'en a pas d'autre (`seule`), les Ambitions qu'il tient, si l'une a avancé depuis la
  *  dernière séance (`entamee`), et celles qu'il offre. Un emplacement qui en tient plusieurs (`places`) les garde toutes :
- *  `prochaine`, ce que la suivante coûte de Points de Chance (0 : rien). MyEdO/game#7315 ; MyEdO/game#7318 */
+ *  `prochaine`, ce que la suivante coûte de Points de Chance (0 : rien). `enPlus` : l'emplacement libre qui s'ajoute à ceux
+ *  que le héros tient (`Combatant.ambitionsDePlus`). LDB 22 l.60 ; MyEdO/game#7315 ; MyEdO/game#7318 */
 interface EmplacementDAmbition {
   place: EntreeDuDataset<'sortesDAmbition'>;
   seule: boolean;
@@ -56,6 +58,7 @@ interface EmplacementDAmbition {
   entamee: boolean;
   offertes: Ambition[];
   prochaine?: number;
+  enPlus: boolean;
 }
 
 /** L'id de la sorte dont la sorte `sorte` prend la place sous le cœur `coeur` : la sienne, ou celle qu'elle remplace. */
@@ -80,9 +83,10 @@ function coutDeLaProchaine(places: PlacesDAmbition, auDepart: boolean, prises: J
  *  Ambitions de sa place qu'il n'a ni portées, ni accomplies, ni perdues (une étape archivée `echoue`), qu'un indice révélé fait connaître si un indice les révèle
  *  (`indiceSchema.ambitionId`), et dont aucune étape à franchir n'est déjà vraie à son porteur (`contexteDuPorteur`) ;
  *  aucune tant que court une Ambition d'une place qui exclut la sienne (`exclusiveDe`), ni quand ses `places` sont prises
- *  (`coutDeLaProchaine`), ni, au départ, au-delà des `places` propres à sa sorte. Accomplie, une Ambition garde sa place
+ *  (`coutDeLaProchaine`), ni, au départ, au-delà des `places` propres à sa sorte. Sans `places`, chaque Ambition tenue a son
+ *  emplacement, et une de plus (`enPlus`) s'ouvre à côté d'une Ambition en cours. Accomplie, une Ambition garde sa place
  *  jusqu'à la fin de la séance si son cœur le veut (`suivanteALaSeance`). PUR.
- *  LDB 05 l.732, l.795-799, l.812, l.837-841 ; CRB 017 l.13, l.23, l.68 ; CRB 101 l.17 ; DPG 22 l.7, l.33, l.41, l.59 ;
+ *  LDB 05 l.732, l.795-799, l.812, l.837-841 ; LDB 22 l.60 ; CRB 017 l.13, l.23, l.68 ; CRB 101 l.17 ; DPG 22 l.7, l.33, l.41, l.59 ;
  *  MyEdO/game#7312 ; MyEdO/game#7315 ; MyEdO/game#7318 */
 export function emplacementsDAmbition(s: Jeu & Partial<CatalogueDeLaPartie>): EmplacementDAmbition[] {
   const cat = catalogueDu(s);
@@ -111,7 +115,7 @@ export function emplacementsDAmbition(s: Jeu & Partial<CatalogueDeLaPartie>): Em
     const enCours = new Set(toutes.filter(({ enPile }) => enPile.length > 0).map(({ ambition }) => place(ambition)));
     const perdue = (a: Ambition) => a.etapes.some((e) => s.objectifsSoldes.some((o) => o.issue === 'echoue' && memeCleDObjectif(o, { id: e.id, porteur })));
     const franchie = (e: Ambition['etapes'][number]) => s.etapesFranchies.some((f) => memeCleDObjectif(f, { id: e.id, porteur }));
-    return placesOuvertes.map((p): EmplacementDAmbition => {
+    return placesOuvertes.flatMap((p): EmplacementDAmbition[] => {
       const portees = toutes.filter(({ ambition }) => place(ambition) === p.id);
       const tenues = portees.filter(({ ambition, enPile, soldees }) => enPile.length > 0 || (soldees.length > 0 && sorteDe(ambition, cat).coeurs[coeur]?.suivanteALaSeance));
       const { places, exclusiveDe = [] } = p.coeurs[coeur] ?? {};
@@ -123,12 +127,15 @@ export function emplacementsDAmbition(s: Jeu & Partial<CatalogueDeLaPartie>): Em
         const propres = auDepart && a.sorte.id !== p.id ? sorteDe(a, cat).coeurs[coeur]?.places : undefined;
         return !propres || prisesDe((x) => x.sorte.id === a.sorte.id).length < propres.auDepart;
       };
-      return {
-        place: p, seule: placesOuvertes.length === 1, porteur, tenues, entamee: !places && tenues.some(({ soldees }) => soldees.length > 0), ...(heros ? { heros } : {}),
-        ...(prochaine === undefined ? {} : { prochaine }),
-        offertes: exclue || (places && prochaine === undefined) ? [] : ambitions.filter((a) => ouvertes.some((x) => x.id === a.sorte.id) && place(a) === p.id
-          && connue(a) && !perdue(a) && !portees.some(({ ambition }) => ambition.id === a.id) && resteDeLaSorte(a) && a.etapes.every((e) => franchie(e) || !vraie(e.quand))),
-      };
+      const offertes = exclue || (places && prochaine === undefined) ? [] : ambitions.filter((a) => ouvertes.some((x) => x.id === a.sorte.id) && place(a) === p.id
+        && connue(a) && !perdue(a) && !portees.some(({ ambition }) => ambition.id === a.id) && resteDeLaSorte(a) && a.etapes.every((e) => franchie(e) || !vraie(e.quand)));
+      const emplacement = (siennes: typeof tenues, enPlus = false): EmplacementDAmbition => ({
+        place: p, seule: placesOuvertes.length === 1, porteur, tenues: siennes, entamee: !places && !!siennes[0]?.soldees.length, enPlus, offertes,
+        ...(heros ? { heros } : {}), ...(prochaine === undefined ? {} : { prochaine }),
+      });
+      if (places || !tenues.length) return [emplacement(tenues)];
+      const enPlus = !!heros?.ambitionsDePlus && tenues.some(({ enPile }) => enPile.length > 0);
+      return [...tenues.map((tenue) => emplacement([tenue])), ...(enPlus ? [emplacement([], true)] : [])];
     });
   };
   return [
@@ -138,14 +145,17 @@ export function emplacementsDAmbition(s: Jeu & Partial<CatalogueDeLaPartie>): Em
   ];
 }
 
-/** L'emplacement de `heroId` (absent : du groupe) qui offre l'Ambition `ambitionId`. */
-const emplacementDe = (s: Jeu & Partial<CatalogueDeLaPartie>, ambitionId: string, heroId: string | undefined) =>
-  emplacementsDAmbition(s).find((e) => e.heros?.id === heroId && e.offertes.some((a) => a.id === ambitionId));
+/** L'emplacement de `heroId` (absent : du groupe) qui offre l'Ambition `ambitionId` : celui qui tient `quittee`, sinon le
+ *  libre avant le tenu. */
+function emplacementDe(s: Jeu & Partial<CatalogueDeLaPartie>, ambitionId: string, heroId: string | undefined, quittee: string | undefined): EmplacementDAmbition | undefined {
+  const siens = emplacementsDAmbition(s).filter((e) => e.heros?.id === heroId && e.offertes.some((a) => a.id === ambitionId));
+  return quittee === undefined ? siens.find((e) => !e.tenues.length) ?? siens[0] : siens.find((e) => e.tenues.some(({ ambition }) => ambition.id === quittee));
+}
 
-/** Ce qui refuse de choisir l'Ambition `ambitionId` pour `heroId` (absent : pour le groupe) : aucun emplacement ne la lui
+/** Ce qui refuse de choisir l'Ambition `ambitionId` pour `heroId` (absent : pour le groupe), à la place de `quittee` : aucun emplacement ne la lui
  *  offre, ou celle qu'il tient a avancé depuis la dernière séance ; `null` sinon. CRB 017 l.13 ; MyEdO/game#7315 */
-function refusDeChoisirLAmbition(s: Jeu & Partial<CatalogueDeLaPartie>, ambitionId: string, heroId: string | undefined): RaisonDuRefus | null {
-  const e = emplacementDe(s, ambitionId, heroId);
+function refusDeChoisirLAmbition(s: Jeu & Partial<CatalogueDeLaPartie>, ambitionId: string, heroId: string | undefined, quittee: string | undefined): RaisonDuRefus | null {
+  const e = emplacementDe(s, ambitionId, heroId, quittee);
   if (!e) return { motif: 'ambitionNonOfferte' };
   return e.entamee ? { motif: 'ambitionEntamee' } : null;
 }
@@ -170,13 +180,14 @@ export function creerActionsDeCampagne(get: Get, set: Set) {
       set({ pendingDesignationHeros: p });
       return true;
     },
-    fixerLAmbition: (ambitionId, heroId) => {
+    fixerLAmbition: (ambitionId, heroId, quittee) => {
       const avant = get();
-      if (refuseSi(get, set, () => refusDuBackground(avant) ?? refusDeChoisirLAmbition(avant, ambitionId, heroId))) return;
-      const { porteur, tenues, prochaine } = garanti(emplacementDe(avant, ambitionId, heroId), ambitionId, 'emplacement de l’Ambition choisie');
+      if (refuseSi(get, set, () => refusDuBackground(avant) ?? refusDeChoisirLAmbition(avant, ambitionId, heroId, quittee))) return;
+      const { porteur, tenues, prochaine, enPlus } = garanti(emplacementDe(avant, ambitionId, heroId, quittee), ambitionId, 'emplacement de l’Ambition choisie');
       const quittees = prochaine !== undefined ? [] : tenues.flatMap(({ enPile }) => enPile.map((e) => ({ id: e.id, porteur })));
       set((s) => ({
         objectives: s.objectives.filter((o) => !quittees.some((q) => memeCleDObjectif(o, q))),
+        ...(enPlus && heroId ? ecrireActeur(s, heroId, ({ ambitionsDePlus = 0, ...h }) => ({ ...h, ...(ambitionsDePlus > 1 ? { ambitionsDePlus: ambitionsDePlus - 1 } : {}) })) : {}),
         ...(prochaine === undefined ? {} : { ambitionsPrises: [...s.ambitionsPrises, { ambition: ambitionId, ...(porteur ? { porteur } : {}), ...(prochaine ? { chance: prochaine } : {}) }] }),
       }));
       poserLesEtapes(get, set, garanti(ambitionDuNarratif(avant.campaignNarratif)(ambitionId), ambitionId, 'Ambition du narratif'), porteur);
@@ -281,7 +292,14 @@ export function carnetEnVue(s: Jeu & Partial<CatalogueDeLaPartie>) {
     recompenses: recompensesDeLAmbition(porteur && 'heros' in porteur ? garanti(membres.find((h) => h.id === porteur.heros), porteur.heros, 'membre du groupe') : duGroupe, sorteDe(ambition, cat), cat),
     etapes: ambition.etapes.map((e) => ({ etape: { id: e.id, nom: e.desc ?? e.id } satisfies Designe, franchie: !enPile.includes(e) })),
   })));
-  const choix = emplacementsDAmbition(s).filter((e) => e.tenues.length || e.offertes.length).map(({ place, seule, heros, tenues, entamee, offertes, prochaine }) => ({
+  /** Le geste nomme l'Ambition quittée quand son héros a plusieurs emplacements à cette place. */
+  const argsDuChoix = (a: Ambition, place: EmplacementDAmbition['place'], heros: Combatant | undefined, tenues: EmplacementDAmbition['tenues']) => {
+    if (!heros) return [a.id];
+    const plusieurs = emplacements.filter((e) => e.heros?.id === heros.id && e.place.id === place.id).length > 1;
+    return [a.id, heros.id, ...(plusieurs ? tenues.map(({ ambition }) => ambition.id) : [])];
+  };
+  const emplacements = emplacementsDAmbition(s).filter((e) => e.tenues.length || e.offertes.length);
+  const choix = emplacements.map(({ place, seule, heros, tenues, entamee, offertes, prochaine }) => ({
     place: { id: place.id, nom: place.label } satisfies Designe,
     seule,
     ...(heros ? { heros: { id: heros.id, nom: nomDe(heros) } satisfies Designe } : {}),
@@ -293,7 +311,7 @@ export function carnetEnVue(s: Jeu & Partial<CatalogueDeLaPartie>) {
       recompenses: recompensesDeLAmbition(heros ?? duGroupe, sorteDe(a, cat), cat),
       recit: garanti(a.desc, a.id, 'récit de l’Ambition matérialisé'),
       etapes: a.etapes.map((e): Designe => ({ id: e.id, nom: e.desc ?? e.id })),
-      choisir: { verbe: 'fixerLAmbition', args: heros ? [a.id, heros.id] : [a.id] } satisfies GesteDuNoyau,
+      choisir: { verbe: 'fixerLAmbition', args: argsDuChoix(a, place, heros, tenues) } satisfies GesteDuNoyau,
     })),
   }));
   const rumeurs = s.tradeRumours.filter((r) => r.porteur === s.compagnieDuGroupe).map((r) => ({

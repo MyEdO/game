@@ -8,7 +8,11 @@ import { describe, it, expect } from 'vitest';
 import { ouvrirLeBanc, SANS_DEROUTE, type Banc } from './banc.testkit';
 import { heroFaceAUnEnnemi } from './combatDeTest.testkit';
 import { frapper } from './coupHorsBataille.testkit';
-import { draineCascade } from './cascade.testkit';
+import { cascadeDeTest, draineCascade } from './cascade.testkit';
+import { pushStep } from './cascade';
+import { avecLesTables, cleDeFixture } from './noyau.testkit';
+import { t } from '../i18n';
+import { tablesDuJeu } from './tablesDuJeu';
 import { imposerLesD100 } from './battleRng.testkit';
 import { checkBattleOver } from './combatFlow';
 import { applyEffects } from './combatEffects';
@@ -22,6 +26,7 @@ import { gameOpSchema } from '../data/schemas/grammaire/mecanique';
 import { testScene } from '../scenes/test-fixture';
 import { composerLeJeu } from '../hote/catalogue';
 import type { Combatant } from '../engine/types';
+import type { CascadeStep } from './pendings';
 
 /** Le héros du duel, sous les maladies « full », frappé d'un Critique (« Subir ») par l'ennemi, au premier d100 double
  *  réussi ; la séquence du coup jouée, la bataille en cours. */
@@ -113,5 +118,46 @@ describe('le combat quitté se clôt sans issue (#5612)', () => {
     expect(apresLeReport, 'prémisse : l’écriture d’après le report touche le groupe').toBeLessThan(inBattleId(g().battle!, H.id)!.wounds.current);
     quitter(banc);
     expect(g().party[0].wounds.current).toBe(apresLeReport);
+  });
+
+  describe('l’étape qui survit au combat (`survitAuCombat`) passe seule à la scène d’arrivée (MyEdO/game#7318)', () => {
+    const OPTIONS = [{ key: 'oui', label: t('retraite.continuer') }, { key: 'non', label: t('retraite.partir') }];
+    const choix = (id: string, H: Combatant, survit?: true): CascadeStep => ({
+      id, kind: 'choixDeRetraite', label: t('retraite.partir'), actorId: H.id, options: OPTIONS, defaultChoice: 'oui', meta: { ambitionIds: [] }, ...(survit ? { survitAuCombat: survit } : {}),
+    });
+    const sequences = (banc: Banc) => [banc.getState().pendingCascade, ...banc.getState().suspendedCascades].map((c) => c && [c.purpose, c.participants.map((p) => p.id)]);
+    /** Le combat dont l'étape `depart` quitte la scène quand on la valide, `avant` joué juste avant. */
+    const monter = (avant: (banc: Banc, H: Combatant) => void = () => {}) => {
+      const banc = ouvrirLeBanc({ catalogue: composerLeJeu({ regles: { ...SANS_DEROUTE } }) });
+      const { H } = heroFaceAUnEnnemi(banc, testScene());
+      for (const c of banc.getState().battle!.combatants) c.traits = [];
+      avecLesTables({ appliers: { ...tablesDuJeu().appliers, depart: () => { avant(banc, H); quitter(banc); return undefined; } } });
+      return { banc, H, depart: { id: 'depart', kind: cleDeFixture('depart'), label: t('retraite.partir'), actorId: H.id, outcome: [] } satisfies CascadeStep };
+    };
+    const combat = (...etapes: CascadeStep[]) => cascadeDeTest(etapes, { purpose: 'combat' });
+    const ATTENDU = [['affichage', ['due']]];
+
+    it.each([false, true])('quitté hors d’une étape, sa séquence en pile : %s', (enPile) => {
+      const { banc, H } = monter();
+      const c = combat(choix('perdue', H), choix('due', H, true));
+      banc.setState(enPile ? { suspendedCascades: [c] } : { pendingCascade: c });
+      quitter(banc);
+      expect(sequences(banc)).toEqual(ATTENDU);
+    });
+
+    it.each([false, true])('quitté par l’applier d’une étape, sa séquence en pile dessous : %s', (enPile) => {
+      const { banc, H, depart } = monter();
+      const reste = [choix('perdue', H), choix('due', H, true)];
+      banc.setState(enPile ? { pendingCascade: combat(depart), suspendedCascades: [combat(...reste)] } : { pendingCascade: combat(depart, ...reste) });
+      banc.getState().jetValider('cascade');
+      expect([banc.getState().battle, sequences(banc)]).toEqual([null, ATTENDU]);
+    });
+
+    it('ouverte par l’étape même qui quitte la scène', () => {
+      const { banc, depart } = monter((b, h) => { pushStep(b.setState, choix('perdue', h), 'combat'); pushStep(b.setState, choix('due', h, true), 'combat'); });
+      banc.setState({ pendingCascade: combat(depart) });
+      banc.getState().jetValider('cascade');
+      expect([banc.getState().battle, sequences(banc)]).toEqual([null, ATTENDU]);
+    });
   });
 });

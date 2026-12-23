@@ -100,7 +100,7 @@ const NOMMES = [
   'S|N',
   'aRejoindre|enDette',
   // `effetDurableSchema` : les effets durables d'une op et d'une Condition `effetDurable`.
-  'accuse-de-sorcellerie|battue|demangeaison-attenuee|distrait|gros-bras|poudre-de-veine',
+  'accuse-de-sorcellerie|battue|demangeaison-attenuee|distrait|gros-bras|mauvaise-humeur|poudre-de-veine',
   // `offreDEtablissementSchema.negoce` (#5480) : le sens du Marchandage d'une offre.
   'achat|vente',
   // `incidentDeBete.cible` (#5277) : animal du héros ou monture qu'il sait monter.
@@ -219,9 +219,9 @@ const NOMMES = [
   'corps|least|membreAttaquant',
   // `armeAdverseSchema` (#6026) : ce qui touche le porteur, lu par la Condition `armeAdverse`.
   'corps|metal|leather|chaos|peau',
-  'fortune|fate|determination',
+  'fortune|fate|determination|resilience',
   // `reserveVarieeSchema` (#6166) : la réserve que débite une dépense de `characteristics.options`.
-  'fortune|fate|determination|perteDeResilience',
+  'fortune|fate|determination|resilience|perteDeResilience',
   // `momentDuDestinSchema` (#6166) : le moment où une dépense de Destin s'offre (`characteristics.options[].moments`).
   'hit|immediate|slow|avantLesDegats',
   // `maladies.apresGuerison` (#7310) : ce que la guérison laisse au survivant. LDB 20 l.127-129 ; CRB 039 l.29 ;
@@ -307,7 +307,7 @@ const NOMMES = [
   'selfWound|weaponDamageActLast|actionPenalty|loseMovement|loseAction|trauma|hitAlly|misfire',
   'weapon|ammo|armour|inventory',
   'arme|morsure|caudale|cornes|souffle|vomi|tentacules|etreinte|regard|langue|hurlement|pietinement',
-  'ailleurs|perdu',
+  'ailleurs|perdu|mort',
   'allie|ennemi',
   // `attitudeSchema` (`grammaire/faction.ts`) : le cran d'une faction envers une autre, MyEdO/game#7191.
   'allie|neutre|rival|hostile|guerre',

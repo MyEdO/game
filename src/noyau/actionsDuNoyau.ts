@@ -233,9 +233,9 @@ export interface ActionsDuNoyau extends VerbesDeJet, VerbeDeReglage, VerbeDeChoi
    *  caché (`indiceInconnu`). */
   epinglerLIndice: (indiceId: IdDIndice, epingle: boolean) => void;
   /** Donne à `membreId`, ou au groupe sans membre, l'Ambition `ambitionId` parmi celles de son emplacement
-   *  (`emplacementsDAmbition`), à la place de celle qu'il porte ; refusé, et dit, en combat, d'une Ambition que
+   *  (`emplacementsDAmbition`), à la place de celle qu'il porte, ou de `quittee` s'il en porte plusieurs ; refusé, et dit, en combat, d'une Ambition que
    *  l'emplacement n'offre pas, ou d'une qui a avancé depuis la dernière séance. CRB 017 l.13, l.68 ; MyEdO/game#7315 */
-  fixerLAmbition: (ambitionId: IdDAmbition, membreId?: IdDeMembre) => void;
+  fixerLAmbition: (ambitionId: IdDAmbition, membreId?: IdDeMembre, quittee?: IdDAmbition) => void;
   /** Marque VUS par son siège les indices affichés au Carnet, tels qu'affichés (`marquerVus`, #2415). */
   marquerLesIndices: (affiches: readonly IndiceAffiché[]) => void;
   /** Coop : pose (`levee`) ou retire la demande de pause du prochain début de Round (fenêtre Chance), du siège qui

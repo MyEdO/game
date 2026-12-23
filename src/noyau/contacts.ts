@@ -88,19 +88,34 @@ function etablir(get: Get, set: SetFn, heroId: string, sortes: readonly string[]
 const autreVille = (s: Jeu, monde: MondeEnLecture, hero: Combatant, c: Contact): IdDeLieu | undefined =>
   s.worldMap ? lieuxParDistance(s.worldMap, c.lieu).find((id) => s.worldMap?.places.some((p) => p.id === id && p.presenceDuGuet !== undefined) && !contactsEnVille(monde, hero, [c.sorte], id).length) : undefined;
 
-/** L'op `contactEvolue` `o` sur le Contact de `heroId` dont l'évolution se joue (`InterludeState.contactEnJeu`) ; rien sans
- *  lui. Rend ses entrées du journal, ou le dé qui manque à son absence. DSLF 053 l.11-29 */
+/** Le Contact de `hero` que vise l'op `contactEvolue` `o` : celui dont l'évolution se joue (`InterludeState.contactEnJeu`),
+ *  ou, à `auHasard`, l'un des siens, au dé qui les départage ; ce dé s'il manque, `undefined` sans Contact.
+ *  DSLF 053 l.9 ; LDB 22 l.20, l.79 */
+function contactVise(s: Jeu, hero: Combatant, o: Extract<OpDesContacts, { op: 'contactEvolue' }>, des: ContexteDuMonde['des']): Contact | DemandeDe | undefined {
+  const contacts = hero.contacts ?? [];
+  if (!o.auHasard) {
+    const ref = s.interlude?.contactEnJeu;
+    return ref && contacts.find((c) => memeContact(c, ref));
+  }
+  if (contacts.length < 2) return contacts[0];
+  const cle = cleDeDe(0, 'lequel');
+  const jet = des?.get(cle);
+  return jet === undefined ? { cle, spec: { n: 1, sides: contacts.length }, libelle: t('op.contactEvolue.lequel') } : contacts[jet - 1];
+}
+
+/** L'op `contactEvolue` `o` sur le Contact de `heroId` qu'elle vise (`contactVise`) ; rien sans lui. Rend ses entrées du
+ *  journal, ou le dé qui manque. DSLF 053 l.11-29 */
 function evoluer(get: Get, set: SetFn, heroId: string, o: Extract<OpDesContacts, { op: 'contactEvolue' }>, des: ContexteDuMonde['des']): EntreeDuJournal[] | DemandeDe {
   const s = get();
   const ou = situation(s, heroId);
-  const ref = s.interlude?.contactEnJeu;
-  const contact = ref && ou?.hero.contacts?.find((c) => memeContact(c, ref));
+  const contact = ou && contactVise(s, ou.hero, o, des);
   if (!ou || !contact) return [];
+  if ('cle' in contact) return contact;
   const { hero, monde } = ou;
   const lieu = o.depart === 'ailleurs' ? autreVille(s, monde, hero, contact) : undefined;
   if (o.depart && lieu === undefined) {
     ecrireLesContacts(get, set, heroId, (contacts) => contacts.filter((c) => !memeContact(c, contact)));
-    return [entreeDuContact(s, hero, contact, 'perdu')];
+    return [entreeDuContact(s, hero, contact, o.depart === 'mort' ? 'mort' : 'perdu')];
   }
   let manque: DemandeDe | undefined;
   const jours = o.absence === undefined ? undefined : valeurAuxDes(o.absence, hero, (spec, rang) => {
@@ -115,7 +130,7 @@ function evoluer(get: Get, set: SetFn, heroId: string, o: Extract<OpDesContacts,
     ...contactAuxCrans(contact, o), ...(lieu === undefined ? {} : { lieu }), ...(retour === undefined ? {} : { absentJusqua: retour, suiviJusqua: retour }),
   };
   ecrireLeContact(get, set, heroId, contact, () => change);
-  if (lieu !== undefined && s.interlude) {
+  if (lieu !== undefined && s.interlude?.contactEnJeu && memeContact(contact, s.interlude.contactEnJeu)) {
     set({ interlude: { ...s.interlude, contactEnJeu: { sorte: change.sorte, lieu }, contactsTires: [...s.interlude.contactsTires ?? [], cleDuContact(heroId, change)] } });
   }
   return [entreeDuContact(s, hero, change, lieu !== undefined ? 'parti' : retour !== undefined ? 'absent' : 'change')];

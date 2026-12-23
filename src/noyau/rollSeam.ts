@@ -1193,6 +1193,8 @@ export interface ChoiceSpec {
   meta?: CascadeStepMeta;
   /** L'étape s'annule sans choix (`annulerLEtapeCourante`), ses étapes de `remplacement` posées derrière elle. */
   annulable?: CascadeStep['annulable'];
+  /** L'étape reste due quand on quitte le combat (`CascadeStep.survitAuCombat`). */
+  survitAuCombat?: true;
 }
 
 /** Les réponses « Oui » et « Non » d'une étape de choix dont le libellé porte la question : le « Oui » dit ses `couts`. */
@@ -1242,6 +1244,7 @@ export function choiceStep(spec: ChoiceSpec): BuiltCascadeStep | undefined {
     ...(spec.deuxJets ? { deuxJets: spec.deuxJets } : {}),
     ...(spec.meta ? { meta: spec.meta } : {}),
     ...(spec.annulable ? { annulable: spec.annulable } : {}),
+    ...(spec.survitAuCombat ? { survitAuCombat: true } : {}),
   // eslint-disable-next-line murs/marques -- #1262 : porte `choiceStep` du seam — forger `BuiltCascadeStep` depuis sa spec est son corps de métier.
   } as BuiltCascadeStep;
 }

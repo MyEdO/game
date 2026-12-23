@@ -40,7 +40,7 @@ export type TuteurDEntrainement = { des: number; faces: number };
 
 /** Champs du héros qui portent ses réserves (CRB 116 l.35). */
 export interface ChampsDesReserves {
-  /** Champ lu pour la Résilience. */
+  /** Champ de la Résilience : lu, et gagné. */
   resilience: 'resilience' | 'fate';
   /** Champ de la Détermination : lu, dépensé, regagné, et réserve que gonfle un `attrMod{resolve}`. */
   determination: 'resolve' | 'fortune';

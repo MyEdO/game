@@ -3807,10 +3807,17 @@
             }
           ]
         },
-        "ops": [],
+        "ops": [
+          {
+            "op": "contactEvolue",
+            "auHasard": true,
+            "relation": -4
+          }
+        ],
         "enGeole": {
           "commeDehors": true
-        }
+        },
+        "maison": "Trahison : l’ami, le parent ou l’allié est un Contact du héros tiré au hasard, dont la relation tombe à Froide ; sans Contact, rien"
       },
       {
         "id": "imprevu",
@@ -3869,7 +3876,8 @@
         "ops": [],
         "enGeole": {
           "commeDehors": true
-        }
+        },
+        "maison": "Eh ! Tu as renversé ma pinte : l’offensé et sa vengeance tiennent en une ligne de journal, la campagne les met en scène"
       },
       {
         "id": "repression-du-crime",
@@ -4091,7 +4099,24 @@
             "op": "modificateurDuMarche",
             "prixDesAlimentsPct": 20
           }
-        ]
+        ],
+        "consequence": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "groupe",
+            "ops": [
+              {
+                "op": "testMod",
+                "amount": -10,
+                "characteristic": "sociabilite",
+                "effet": "mauvaise-humeur",
+                "pourLaProchaineAventure": "pendant"
+              }
+            ]
+          }
+        },
+        "maison": "Météo défavorable : les Tests de Compétences sociales sont ceux de Sociabilité ; la pénalité suit chaque héros qui vit l’intermède, une seule fois"
       },
       {
         "id": "meteo-radieuse",
@@ -4112,7 +4137,12 @@
             }
           ]
         },
-        "ops": []
+        "ops": [
+          {
+            "op": "ambitionDePlus"
+          }
+        ],
+        "maison": "Météo radieuse : l’Ambition s’ajoute à celle que le héros a en cours, à court ou à long terme, quand il veut ; une fois l’une des deux accomplie, la place n’en tient de nouveau qu’une"
       },
       {
         "id": "mauvaise-recolte",
@@ -4277,10 +4307,17 @@
             }
           ]
         },
-        "ops": [],
+        "ops": [
+          {
+            "op": "contactEvolue",
+            "auHasard": true,
+            "depart": "mort"
+          }
+        ],
         "enGeole": {
           "commeDehors": true
-        }
+        },
+        "maison": "L’étreinte de Morr : le parent, l’ami ou l’allié est un Contact du héros tiré au hasard ; sans Contact, le deuil tient en une ligne de journal"
       },
       {
         "id": "nouvelle-lune",
@@ -4406,7 +4443,21 @@
             }
           ]
         },
-        "ops": []
+        "ops": [
+          {
+            "op": "guerisonComplete",
+            "pourLaProchaineAventure": "pendant"
+          },
+          {
+            "op": "removeCondition",
+            "id": {
+              "id": "extenue"
+            },
+            "all": true,
+            "pourLaProchaineAventure": "pendant"
+          }
+        ],
+        "maison": "Paix et sérénité : en pleine forme = toutes ses Blessures guéries et plus aucun Exténué"
       },
       {
         "id": "colporteur",
@@ -17034,7 +17085,7 @@
                     "ops": [
                       {
                         "op": "contactEvolue",
-                        "depart": "perdu"
+                        "depart": "mort"
                       }
                     ]
                   }

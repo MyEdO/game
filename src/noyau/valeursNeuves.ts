@@ -13,6 +13,7 @@ import type { FormuleAuPeche } from '../data/schemas/grammaire/valeurs';
 import { opPsy } from '../engine/psych/opsPsy';
 import { contactSeme, marchandiseSemee, marqueSemee, objetSeme, rangeeSemee, sorteAQuotaSemee, sorteSemee } from '../data/schemas/catalogue/semences';
 import { memoParIdentite } from '../lib/memoParIdentite';
+import { tableTotale } from '../lib/tableTotale';
 import type { Effect } from '../data/schemas/defs-scenes/effets';
 import { OP_DEFS, testFixeDEquipageSchema, triggeredEffectSchema } from '../data/schemas/grammaire/mecanique';
 import { classeDeProduit } from '../data/schemas/grammaire/produits';
@@ -361,7 +362,7 @@ export function valeurNeuveDe(noeud: unknown, cat: Catalogue = catalogueDuProces
   const u = unionDuNoeud(noeud, cat);
   if (u) return u.variantes.length ? neuveDeLaVariante(u, u.variantes[0], undefined, cat) : undefined;
   const record = recordDuNoeud(noeud);
-  if (record) return Object.fromEntries(record.exigees.map((cle) => [cle, valeurNeuveDe(record.valeur, cat)]));
+  if (record) return tableTotale(record.exigees, () => valeurNeuveDe(record.valeur, cat));
   const arite = ariteDuNoeud(noeud);
   if (arite !== undefined) return Array.from({ length: arite }, (_, rang) => valeurNeuveDe(elementDuNoeud(noeud, rang), cat));
   const nombre = nombreNeufDuNoeud(noeud);
