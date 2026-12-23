@@ -87,8 +87,10 @@
   #scene-du-commerce>.defile{width:100%;height:auto;max-height:none;overflow:visible}
   #scene-du-commerce .hote,#scene-du-commerce.en-deux .hote{width:100%;height:auto;min-height:0}
   #scene-du-commerce .hote .defile{max-height:240px}
+  #scene-du-commerce .hote .defile:not(:has(.ligne-de-liste)){max-height:none;overflow:visible}
   .commerce #page>.fond{padding-inline:14px}
   .commerce #page .tete{flex-wrap:wrap}
+  .commerce #page .ligne-de-liste>.px{width:auto;min-width:40px}
   .commerce #page .lignes.deux{grid-template-columns:minmax(0,1fr)}
   .commerce .porteurs{flex-wrap:wrap}
   .commerce .porteur{flex-basis:140px}

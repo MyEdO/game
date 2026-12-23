@@ -146,6 +146,7 @@ it('projette trois cours distinctes à l’arrivée et ne propose que les gestes
       'groupe.heros': [soldat()], 'groupe.gestes': [], 'exploration.gestes': [],
     }, 'recitDeVoyage');
     for (const dit of [enceinte, 'Il reste <un lit>', '30 km', 'Une halte.', 'Arrivée à Bourg B', 'Une roue casse']) expect(page.textContent).toContain(dit);
+    expect(page.querySelector('#partir')?.textContent, 'les départs, puis le récit sous son nom').toMatch(/Bourg A.*Récit de voyage.*Une roue casse/s);
     expect(jeux(page)).toEqual(expect.arrayContaining([suite.jeu, fiche.jeu]));
     expect(jeux(page)).toHaveLength(2);
     cours.add(page.querySelector('svg svg')!.innerHTML.replace(/relais-\w+-/g, ''));
