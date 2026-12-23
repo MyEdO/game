@@ -5,7 +5,7 @@ import { evalCondition, type ActiviteDuTest, type Condition } from '../engine/fl
 import { soldeDuTest } from '../engine/reverseToken';
 import { sequellesDuTest } from '../engine/sequellesDuTest';
 import { effetsAgissants } from '../engine/suspension';
-import { effectiveSkillCharKey, type TestDesigne } from '../engine/skills';
+import { drDuPorteur, effectiveSkillCharKey, type TestDesigne } from '../engine/skills';
 import {
   avecSource,
   probabiliteDeReussite,
@@ -18,7 +18,6 @@ import {
 import { type Combatant, type ReverseQuery } from '../engine/types';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import type { EtatDeJeu } from './etat';
-import { drDuPorteur } from './ligneDeJet';
 import { porteurParId } from './monde/combatants';
 import { sourcesDeMonture } from './mount';
 

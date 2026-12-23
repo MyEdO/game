@@ -114,8 +114,8 @@ function pansements(voyageurs: readonly Combatant[], jours: number, cat: Catalog
 }
 
 /** Ce que demande le temps que la saison des `profils` traversés peut lever : le vêtement et l'abri qu'une température
- *  compte (`equipement`), et sous `nuits`, des nuits en route, le couchage d'une température froide. EDOC 08 l.54-90 ;
- *  CRB 100 l.46 */
+ *  compte (`equipement`), et sous `nuits`, des nuits en route, l'abri du camp et le couchage d'une température froide.
+ *  EDOC 08 l.54-90 ; LDB 09 l.554 ; CRB 100 l.46 */
 function contreLeTemps(voyageurs: readonly Combatant[], profils: readonly ProfilDeVoyage[], gameTime: number, nuits: boolean, cat: Catalogue): Preparatif[] {
   const temperatures = profils.flatMap((profil) => saisonDuProfil(gameTime, profil, cat).entries).flatMap(({ weather }) => {
     const { temperature } = weatherCondition(weather.id, cat);
@@ -123,7 +123,7 @@ function contreLeTemps(voyageurs: readonly Combatant[], profils: readonly Profil
     return def && ouvertParSaRegle(def, cat) ? [def] : [];
   });
   const capacites = [...new Set(temperatures.flatMap((d) => d.equipement?.capacites ?? []))];
-  const abri = temperatures.some((d) => d.equipement?.abri) && regle('exposition-tente-annule', cat);
+  const abri = nuits || (temperatures.some((d) => d.equipement?.abri) && regle('exposition-tente-annule', cat));
   const couchage = nuits && temperatures.some((d) => d.exposure === 'froid') && ligneDeRegle('exposition', 'couchage', {}, cat);
   const capables = (cap: CapaciteDObjet) => voiesDuCommerce(cat, (o) => o.capabilities?.[cap] === true);
   return [
@@ -205,9 +205,10 @@ export function preparatifsDuTrajet(s: Jeu & Partial<CatalogueDeLaPartie>, voyag
   const distincts = (troncons: readonly Troncon[]) => [...new Set(troncons.map(profilDe))];
   const parEtapes = trajet.filter(({ route }) => !routeSansEtape(s.worldMap, route.id));
   const tous = distincts(parEtapes);
+  const parEtapesDehors = parEtapes.filter(({ route }) => !route.inns);
   return [
     ...survie,
-    ...contreLeTemps(membres, distincts(parEtapes.filter(({ route }) => !route.inns)), s.gameTime, jours > 1, cat),
+    ...contreLeTemps(membres, distincts(parEtapesDehors), s.gameTime, parEtapesDehors.reduce((n, troncon) => n + troncon.jours, 0) > 1, cat),
     ...reunirLesCartes(parEtapes.flatMap((troncon) => cartesDeLaRoute(s, membres, troncon.route.id, profilDe(troncon)))),
     ...pourSOrienter(membres, tous, cat),
     ...pourLesActivites(membres, tous, cat),

@@ -61,8 +61,8 @@ const PROFILS: ProfilsDeCompagnie = {
   'bande-du-sterk': profil({ conquerir: 1, chasser: 0.6, defendre: 0.5 }, recrues(6, 'ranconneur')),
   'maisonnee-du-negociant': profil({ defendre: 1 }, [...recrues(1, 'marchand', 40), ...recrues(2, 'garde'), ...recrues(1, 'eclaireur')]),
   'maisonnee-du-sterk': profil({ defendre: 1 }, recrues(4, 'ranconneur')),
-  'compagnie-de-defricheurs': profil({ explorer: 1, commercer: 0.8, servir: 0.6, chasser: 0.6, conquerir: 0.2 }, [...recrues(3, 'defricheur'), ...recrues(1, 'medecin')], ['vivres', 'pansement', 'carte', 'orientation'],
-    [{ poste: 'soigner-au-camp-en-jungle' }, { poste: 'trouver-un-abri', valeur: 45 }]),
+  'compagnie-de-defricheurs': profil({ explorer: 1, commercer: 0.8, servir: 0.6, chasser: 0.6, conquerir: 0.2 }, [...recrues(3, 'defricheur'), ...recrues(1, 'medecin')], ['vivres', 'abri', 'pansement', 'carte', 'orientation'],
+    [{ poste: 'soigner-au-camp-en-jungle' }, { poste: 'trouver-un-abri', valeur: 45 }, { poste: 'eviter-les-guetteurs', valeur: 45 }, { poste: 'fouiller-la-cite', valeur: 45 }]),
   'deserteur': profil({ defendre: 1 }, recrues(1, 'soldat')),
   ...PROFILS_DES_LEZARDS,
 };

@@ -94,7 +94,8 @@ describe('Les préparatifs d’un trajet (MyEdO/game#5602)', () => {
     equiper(heros('a'), heros('b', portant(YOURTE)));
     expect(de(preparatifs(2), 'abri')[0].present).toBe(1);
     reglerLaPartie('voyage-attraper-froid', false);
-    expect(['vetement', 'abri'].flatMap((sorte) => de(preparatifs(2), sorte as SorteDePreparatif)), 'une température que sa règle ferme ne demande rien').toEqual([]);
+    expect(de(preparatifs(2), 'vetement'), 'une température que sa règle ferme ne demande rien').toEqual([]);
+    expect([de(preparatifs(2), 'abri').length, de(preparatifs(1), 'abri').length], 'l’abri du camp, dès une nuit dehors (LDB 09 l.554)').toEqual([1, 0]);
   });
 
   it('la carte du trajet, une fois pour les routes d’une même région, tenue par celle de la région', () => {

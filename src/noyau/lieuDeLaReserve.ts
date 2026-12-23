@@ -13,6 +13,7 @@ import type { PendingRest, RestFood, RestLodging } from './restFlow';
 import type { IdDeCompagnie, IdDeMembre } from './designations';
 import type { IdDEtablissement } from '../lib/idDeLieu';
 import {
+  estHabite,
   lieuDuGroupe,
   placeById,
   placeServices,
@@ -23,7 +24,6 @@ import {
 } from './worldMap';
 import { niveauxEffectifs, type EtatDesEntreprises } from './entreprises';
 import { refusDuService } from './lieuFlow';
-import { estUneAgglomeration } from '../engine/croissances';
 import { couchagesDeLaNuit, partsDuRepos, pitancesDuLieu, toitDuCouchage } from './restFlow';
 import { compagnieParId, effectifDeLaCompagnie, reserveDuHeros, type EtatDesCompagniesEtPlaces } from './compagnies';
 import { refuserGeste } from './refusVisible';
@@ -98,11 +98,11 @@ const NUIT_SANS_SERVICE: ServiceDuLieu['nuit'] = { places: {}, quality: 'normale
 const NUIT_AU_TRAIN_DE_VIE: ServiceDuLieu['nuit'] = { places: { maison: true }, quality: 'normale', couchages: [], auTrainDeVie: true };
 
 /** La nuit du logement `ref` de la carte de `s` : le repos de son établissement (`etablissementDuLogement`) ; à un lieu
- *  habité sans établissement (`estUneAgglomeration`), le gîte et le couvert ; sinon aucun service. */
+ *  habité sans établissement (`estHabite`), le gîte et le couvert ; sinon aucun service. */
 function nuitDuLogement(ref: RefDeLieu, s: EtatDesEntreprises): ServiceDuLieu['nuit'] {
   if (ref.etablissement !== undefined) return etablissementDuLogement(ref, s)?.rest ?? NUIT_SANS_SERVICE;
   const lieu = s.worldMap && placeById(s.worldMap, ref.lieu);
-  return lieu && estUneAgglomeration(lieu) ? NUIT_AU_TRAIN_DE_VIE : NUIT_SANS_SERVICE;
+  return lieu && estHabite(s.worldMap, lieu, catalogueDu(s)) ? NUIT_AU_TRAIN_DE_VIE : NUIT_SANS_SERVICE;
 }
 
 /** Les couchages sous toit de la nuit `nuit` : ceux dont le toit n'est pas le campement (`toitDuCouchage`). LDB 66 l.12-16, l.28 */
@@ -176,13 +176,13 @@ export function installerLeReserviste(get: Get, set: Set, membreIds: readonly st
 }
 
 /** Le logement de la compagnie `id` au lieu `lieu` : le premier établissement d'hébergement déclaré du lieu
- *  (`placeServices`, sans la scène du lieu) ouvert à elle (`refusDuService`), sinon, à un lieu habité (`estUneAgglomeration`), le
+ *  (`placeServices`, sans la scène du lieu) ouvert à elle (`refusDuService`), sinon, à un lieu habité (`estHabite`), le
  *  lieu lui-même, son gîte et son couvert (`nuitDuLogement`) ; `undefined` : aucun. LDB 57 l.36 ; MyEdO/game#6083 */
 export function logementDuLieu(s: Jeu & CatalogueDeLaPartie, lieu: MapPlace, id: IdDeCompagnie): RefDeLieu | undefined {
   const hebergement = placeServices(lieu, undefined, s.catalogue)
     .find((svc): svc is ServiceDHebergement & { id: IdDEtablissement } => svc.category === 'auberge' && refusDuService(s, svc, id) === null);
   if (hebergement) return { lieu: lieu.id, etablissement: hebergement.id };
-  return estUneAgglomeration(lieu) ? { lieu: lieu.id } : undefined;
+  return estHabite(s.worldMap, lieu, s.catalogue) ? { lieu: lieu.id } : undefined;
 }
 
 /** La compagnie pilotée `id` loge chacun de ses membres vivants nommés par `membres` (absent : tous) au logement du lieu

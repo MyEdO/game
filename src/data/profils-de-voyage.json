@@ -206,6 +206,9 @@
       "lustrie-seche",
       "lustrie-inondee"
     ],
+    "saisonsPropices": [
+      "lustrie-seche"
+    ],
     "fatigueTenace": true,
     "journeesResumees": true,
     "tablesDEtape": [

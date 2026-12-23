@@ -61,7 +61,15 @@ import { trouveDans } from '../engine/milieux';
 import { libelleOuAbsence } from '../data/schemas/catalogue/libelles';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { colonneDeLaTaille } from '../engine/disponibilite';
-import { apportAtteint, croissanceDuLieu, niveauEnVue, richesseEcrite, tailleEcrite, type VueDuRavitaillement } from '../engine/croissances';
+import {
+  apportAtteint,
+  croissanceDuLieu,
+  estUneAgglomeration,
+  niveauEnVue,
+  richesseEcrite,
+  tailleEcrite,
+  type VueDuRavitaillement,
+} from '../engine/croissances';
 import type { Settlement } from '../data/schemas/grammaire/valeurs';
 import type { compagnieDeDepartSchema, TenantDAuteur } from '../data/schemas/grammaire/faction';
 import type { Id } from '../data/schemas/grammaire/ref';
@@ -617,6 +625,11 @@ export function enVille(carte: WorldMap | null | undefined, ou: OuSurLaCarte | u
   const milieux = milieuxDe(carte, regionDe(carte, ou));
   return milieux.length > 0 && milieux.every((m) => trouveDans([m], ['ville'], cat));
 }
+
+/** Le lieu `lieu` de la carte `carte` est-il habité : une agglomération (`estUneAgglomeration`), ou un quartier de ville
+ *  (`enVille`). LDB 57 l.36 ; MyEdO/game#6083, MyEdO/game#7616 */
+export const estHabite = (carte: WorldMap | null | undefined, lieu: MapPlace, cat: Catalogue): boolean =>
+  estUneAgglomeration(lieu) || enVille(carte, { lieu: lieu.id }, cat);
 
 /** MSRC 7 l.109-111 */
 export function caleSecheDuLieu(lieu: MapPlace | undefined): CaleSecheFluviale | undefined {

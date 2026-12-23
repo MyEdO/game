@@ -44,11 +44,9 @@ import {
   drDesEffets,
   sourcesDAvantage,
   testStatePenaltyParts,
-  drDesEtats,
-  drPassifs,
 } from '../engine/conditions';
 import type { Condition } from '../engine/flowCore';
-import { avecSource, clampTarget, cibleDuTest, cibleMesuree, DIFFICULTY_LADDER, type CibleMesuree, type JetDeTest, type MalusDuJet } from '../engine/tests';
+import { avecSource, clampTarget, cibleDuTest, cibleMesuree, DIFFICULTY_LADDER, type CibleMesuree, type MalusDuJet } from '../engine/tests';
 import { getTestPolicy } from '../engine/testPolicy';
 import { RULE_REF } from '../engine/ruleRefs';
 
@@ -97,14 +95,6 @@ export function malusDeLaLigne(
 export function malusDeLaLigneDeCombat(l: Parameters<typeof malusDeLaLigne>[0], cat: Catalogue): MalusDuJet | undefined {
   const m = malusDeLaLigne(l, cat);
   return m && { ...m, dr: 0, apresLeDe: m.dr };
-}
-
-/** Les modificateurs de DR des États et des passifs du porteur `c` à son Test `jet`, hors attaque et parade
- *  (`drDesEtats`, `drPassifs`) : ce que la porte des jets compte (`modulerLeJet`) et ce que sa ligne en dit
- *  (`jetsEnVue`). CRB 042 l.13 ; CRB 024 l.58-63 */
-export function drDuPorteur(c: Combatant, { teste, contexte, psych }: Pick<JetDeTest, 'contexte' | 'psych'> & { teste: TestDesigne }, cat: Catalogue): LigneDeDR[] {
-  const ctx = { skill: teste.skill?.id, characteristic: effectiveSkillCharKey(c, teste, undefined, cat), contexte, psych };
-  return [...drDesEtats(c, ctx, cat), ...drPassifs(c, ctx, cat)];
 }
 
 /** Ce que désigne un Test dont le producteur garantit le sujet : Test de DONNÉE (`nommerCeQueTesteLeJet`,

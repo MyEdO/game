@@ -11,6 +11,7 @@ import {
   montantAffiche,
   verser,
   type Difficulty,
+  type LigneDeDR,
   type LigneDeModificateur,
   type ContexteDeTest,
   type LigneDeSource,
@@ -24,7 +25,7 @@ import { collectionDuCatalogue, entreeDe, regleActive, type Catalogue, type Entr
 import type { QuoiRefuse, RefusNonTentable } from './journal';
 import { itemCapability } from './capabilities';
 import { effectiveChar, bonusDe } from './characteristics';
-import { assistBonus, avecSource, type Cible } from './tests';
+import { assistBonus, avecSource, type Cible, type JetDeTest } from './tests';
 import {
   testStatePenalty,
   testStatePenaltyParts,
@@ -33,6 +34,8 @@ import {
   passivePartLine,
   isMovementSkill,
   isOutOfAction,
+  drDesEtats,
+  drPassifs,
   type EtatTestCtx,
 } from './conditions';
 import { sansEsquive } from './jambes';
@@ -96,6 +99,14 @@ export function effectiveSkillCharKey(
   let ck: CharKey = sk?.characteristic ?? (ref ? skillCharKeyById(ref.id, cat) : undefined) ?? fallback;
   if (ref) ck = altCharKey(c, ref.id, ck, cat);
   return caracteristiqueSubstituee(c.traits, ck, cat);
+}
+
+/** Les modificateurs de DR des États et des passifs du porteur `c` à son Test `jet`, hors attaque et parade
+ *  (`drDesEtats`, `drPassifs`) : ce que la porte des jets compte (`modulerLeJet`) et ce que sa ligne en dit
+ *  (`jetsEnVue`). CRB 042 l.13 ; CRB 024 l.58-63 */
+export function drDuPorteur(c: Combatant, { teste, contexte, psych }: Pick<JetDeTest, 'contexte' | 'psych'> & { teste: TestDesigne }, cat: Catalogue): LigneDeDR[] {
+  const ctx = { skill: teste.skill?.id, characteristic: effectiveSkillCharKey(c, teste, undefined, cat), contexte, psych };
+  return [...drDesEtats(c, ctx, cat), ...drPassifs(c, ctx, cat)];
 }
 
 /** Valeur de test d'un personnage pour une compétence ou une caractéristique. Mêmes modulations qu'en

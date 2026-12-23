@@ -542,12 +542,11 @@ describe('au tour de campagne', () => {
 
   it('la compagnie de l’IA au but `servir` prend l’avis, gagne le lieu de sa cible, la prend et touche la prime', () => {
     surLaPartie('resumees', { gravite: 'modere', cible: C, depart: A }, (o, larrons, limiers) => {
-      const or = () => toBrass(bourseOf(garanti(placeDuHeros(o.partie.etat(), 'l1'), 'l1', 'limier').heros));
-      const avant = or();
+      const primes = () => faitsDuTour(o).flatMap((f) => (f.genre === 'objectif-rempli' ? [{ porteur: f.porteur?.id, paye: f.paye, enEntier: f.enEntier }] : []));
       poserLesDes({ intimidation: [1], calme: [99] });
-      for (let n = 0; n < 12 && or() === avant; n++) tour(o);
+      for (let n = 0; n < 12 && !primes().length; n++) tour(o);
       expect(issues(o)).toEqual(['pris']);
-      expect(or() - avant).toBe(PRIME);
+      expect(primes()).toEqual([{ porteur: limiers, paye: PRIME, enEntier: true }]);
       expect(o.partie.etat().objectives.filter((x) => x.porteur && 'compagnie' in x.porteur && x.porteur.compagnie === limiers)).toEqual([]);
       expect(o.partie.etat().compagnies.some((c) => c.id === larrons), 'vidée, la compagnie du captif reste tant qu’il lui reviendra').toBe(o.partie.etat().detenus.length > 0);
     });

@@ -1,6 +1,6 @@
 /**
  * LE JOUR D'UNE VISITE DE SITE (MyEdO/game#7129) : une seule transition de jour, celle du groupe et de la compagnie de
- * l'IA ; la compagnie fouille jour après jour tant que ses défenses tiennent ; une rangée répétable compte une défense.
+ * l'IA ; la compagnie fouille jour après jour, sa défense manquée retentée le lendemain ; une rangée répétable compte une défense.
  * Lustria 84 l.50 ; MyEdO/game#7014.
  *
  * La rangée ruinée de fixture, répétable : deux vagues de défense, chacune à sa Difficulté, que le journal des jets
@@ -9,7 +9,7 @@
 import { describe, expect, it } from 'vitest';
 import { createHero } from '../engine/character';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
-import type { ActivityDef } from '../engine/activities';
+import { CIBLE_A_TENTER, type ActivityDef } from '../engine/activities';
 import type { Difficulty } from '../engine/types';
 import { poserLeDataset } from '../data/datasetDeTest.testkit';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
@@ -20,7 +20,9 @@ import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { draineCascade } from './cascade.testkit';
 import { reglerLaPartie } from './reglesDeLaPartie.testkit';
 import { joursParSemaine } from '../engine/clock';
-import { siteEnVue, visiterLeSite } from './sites';
+import { activitesDuSite, siteEnVue, visiterLeSite } from './sites';
+import { COND } from '../engine/conditions';
+import { garanti } from '../lib/garanti';
 import { FOUILLES, OBJETS, REGLE_DU_SITE, RUINES, carteAuSite, poserLaTableDesSites, rangeesDeFixture } from './sites.testkit';
 
 const SOURCE = { book: 'lustria', page: 208 } as const;
@@ -29,10 +31,10 @@ const RUINEE = 'site-fixture-ruinee';
 const VAINE = 'site-fixture-vaine';
 const FOUILLE_VAINE = 'fouille-fixture-vaine';
 /** Les deux vagues de la rangée ruinée et la Difficulté de chacune. */
-const VAGUES = [{ id: 'defense-fixture-vague-1', difficulte: 'tresFacile' }, { id: 'defense-fixture-vague-2', difficulte: 'facile' }] as const;
+const VAGUES = [{ id: 'defense-fixture-vague-1', difficulte: 'tresFacile' }, { id: 'defense-fixture-vague-2', difficulte: 'accessible' }] as const;
 /** La Difficulté de la fouille répétable de fixture (`sites.testkit.ts`). */
 const FOUILLE = 'complexe';
-/** La graine dont la compagnie réussit deux fouilles, chacune suivie d'un jour. */
+/** La graine dont la compagnie réussit une fouille, suivie d'un jour. */
 const GRAINE_A_TROUVAILLES = 3;
 
 const defense = ({ id, difficulte }: (typeof VAGUES)[number], rang: number): ActivityDef => ({
@@ -53,10 +55,14 @@ poserLeDataset('citesTemples', (rangees) => [
   ]),
 ]);
 
-/** Les Défricheurs de l'IA en expédition aux ruines de la rangée `rangee`, sous la graine `graine`. */
-function bancDeLaCompagnie(graine: number, rangee = RUINEE, initiative?: number): Banc {
+/** L'Initiative d'un membre qui tente la fouille complexe. */
+const HABILE = 60;
+
+/** Les Défricheurs de l'IA, un membre d'Initiative `initiative`, en expédition aux ruines de la rangée `rangee`, sous la
+ *  graine `graine`. */
+function bancDeLaCompagnie(graine: number, rangee = RUINEE, initiative = HABILE): Banc {
   const heros = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'r1', seed: 5 });
-  const membre = { ...heros, id: 'r1', ...(initiative ? { characteristics: { ...heros.characteristics, initiative } } : {}) };
+  const membre = { ...heros, id: 'r1', characteristics: { ...heros.characteristics, initiative } };
   return ouvrirLeBanc({
     graine,
     etat: {
@@ -87,24 +93,56 @@ describe('le jour d’une visite de site (Lustria 84 l.50 ; MyEdO/game#7129)', (
     expect(difficultesDesJets(compagnie).slice(0, 3), 'la compagnie : la vague suivante après sa première fouille').toEqual([VAGUES[0].difficulte, FOUILLE, VAGUES[1].difficulte]);
   });
 
-  it('la compagnie fouille jour après jour tant que ses défenses tiennent, sa vague monte, et la défense manquée finit la visite', () => {
+  it('la compagnie fouille jour après jour, sa vague monte, et la défense manquée coûte son jour : elle se retente le lendemain (MyEdO/game#7616)', () => {
     const b = bancDeLaCompagnie(2);
     visiterLeSite(b.getState, b.setState as never, 'c-ia');
-    const jets = difficultesDesJets(b);
+    const jets = b.getState().journal.flatMap((e) => (e.sorte === 'jet' && 'difficulte' in e.camp.sujet ? [{ sur: e.camp.sujet.difficulte, reussi: e.reussi }] : []));
     const s = b.getState();
+    const manquees = jets.flatMap((jet, i) => (jet.sur !== FOUILLE && !jet.reussi && jets[i + 1] ? [[jet.sur, jets[i + 1].sur]] : []));
+    expect(manquees.length, jets.map((j) => `${j.sur} ${j.reussi ? 'OK' : 'KO'}`).join(' | ')).toBeGreaterThan(0);
+    for (const [vague, suivante] of manquees) expect(suivante, 'la même vague').toBe(vague);
     expect({
-      fouilles: jets.filter((d) => d === FOUILLE).length > 1,
-      derniereVague: jets.includes(VAGUES[1].difficulte),
-      fin: jets[jets.length - 1] === FOUILLE ? 'fouille' : 'defense',
+      jours: jets.filter((j) => j.sur !== FOUILLE).length,
+      fouilles: jets.filter((j) => j.sur === FOUILLE).length > 1,
+      derniereVague: jets.some((j) => j.sur === VAGUES[1].difficulte),
       visitee: s.compagnies[0].pilotage?.expedition?.visitee,
       sitesVisites: s.sitesVisites[RUINES],
-    }, jets.join(' ')).toEqual({
+    }).toEqual({
+      jours: joursParSemaine(s.catalogue),
       fouilles: true,
       derniereVague: true,
-      fin: 'defense',
       visitee: true,
       sitesVisites: { lieu: RUINES, rangee: RUINEE, surPiste: false, closes: [] },
     });
+  });
+
+  it('envoie qui a la meilleure cible, ses États comptés : le plus habile épuisé laisse sa place (MyEdO/game#7616)', () => {
+    const premier = (extenue: number) => {
+      const b = bancDeLaCompagnie(2, RUINEE, 20);
+      const [c] = b.getState().compagnies;
+      const { heros } = c.reserve[0];
+      const habile = { ...heros, id: 'r2', label: 'r2', characteristics: { ...heros.characteristics, initiative: heros.characteristics.initiative + 15 }, conditions: extenue ? [{ id: COND.extenue, value: extenue }] : [] };
+      b.setState({ compagnies: [{ ...c, reserve: [...c.reserve, { heros: habile, lieu: null }] }] });
+      visiterLeSite(b.getState, b.setState as never, 'c-ia');
+      return b.getState().journal.flatMap((e) => (e.sorte === 'jet' && 'difficulte' in e.camp.sujet ? [e.camp.nom] : []))[0];
+    };
+    expect([premier(0), premier(4)]).toEqual(['r2', 'r1']);
+  });
+
+  it('quand nul n’a de chance raisonnable à la fouille, la visite finit sans la tenter (MyEdO/game#7616)', () => {
+    const b = bancDeLaCompagnie(2, RUINEE, CIBLE_A_TENTER);
+    visiterLeSite(b.getState, b.setState as never, 'c-ia');
+    expect([new Set(difficultesDesJets(b)).has(FOUILLE), b.getState().compagnies[0].pilotage?.expedition?.visitee]).toEqual([false, true]);
+  });
+
+  it('un site demande ses défenses et ses fouilles tant qu’une fouille reste offerte ; de rangée inconnue, rien (MyEdO/game#7616)', () => {
+    const demande = (rangee: string | undefined, closes: string[] = []) => {
+      const b = bancDeLaCompagnie(2);
+      const lieu = garanti(carteAuSite(rangee ? { rangee } : {}).places.find((p) => p.id === RUINES), RUINES, 'lieu du site');
+      return activitesDuSite({ ...b.getState(), sitesVisites: closes.length ? { [RUINES]: { lieu: RUINES, rangee: rangee!, surPiste: false, closes } } : {} }, lieu).map((d) => d.id);
+    };
+    expect(demande(RUINEE)).toEqual([...VAGUES.map((v) => v.id), FOUILLES.aTestRepetable]);
+    expect([demande(undefined), demande(RUINEE, [FOUILLES.aTestRepetable])]).toEqual([[], []]);
   });
 
   it('le journal dit la trouvaille d’un jour avant les jets du jour suivant', () => {
@@ -115,7 +153,7 @@ describe('le jour d’une visite de site (Lustria 84 l.50 ; MyEdO/game#7129)', (
       return e.sorte === 'fait' && e.fait.genre === 'possession' && 'trapping' in e.fait.objet && e.fait.objet.trapping === OBJETS.or ? [`or ${e.fait.valeur}`] : [];
     });
     const apresLaTrouvaille = ordre.flatMap((x, i) => (x === 'fouille OK' ? [ordre[i + 1]] : []));
-    expect(apresLaTrouvaille, ordre.join(' | ')).toEqual(['or 1', 'or 1']);
+    expect(new Set(apresLaTrouvaille), ordre.join(' | ')).toEqual(new Set(['or 1']));
   });
 
   it('un jour sans jet finit la visite : la fouille sans Test qui ne trouve rien ne se rejoue pas', () => {

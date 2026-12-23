@@ -75,6 +75,7 @@ import {
   fixerLEcheanceDExposition,
   heaviestPossession,
   mettreALAbri,
+  partyHasTent,
   perilDExposition,
   dropHeaviestPossession,
   type ExposureKind,
@@ -97,6 +98,7 @@ import { type BuiltCascadeStep } from './stepBrand';
 import type { CascadeStep, CascadeStepMeta, Cloture, PendingCascade } from './pendings';
 import { isRation } from '../engine/items';
 import {
+  aCourtDeVivres,
   feedFromMeal,
   appliquerLeTestDePrivation,
   donnerLesRations,
@@ -619,9 +621,12 @@ function ordreDuPourvoi(campeurs: readonly Combatant[], cat: Catalogue): Combata
 }
 
 /** Le camp des `campeurs` d'une compagnie au monde, à l'aube du jour `day` : l'étape de son premier testeur
- *  (`etapeDuCamp`). LDB 09 l.554 ; LDB 12 l.189 ; MyEdO/game#6112 */
+ *  (`etapeDuCamp`) parmi ceux que le Test aurait à pourvoir ; sous une tente (`partyHasTent`), qui a ses vivres
+ *  (`aCourtDeVivres`) est déjà pourvu, valeur maison. LDB 09 l.554 ; LDB 12 l.189 ; MyEdO/game#6112 ; MyEdO/game#7616 */
 export function etapesDuCamp(campeurs: Combatant[], day: number, cat: Catalogue): BuiltCascadeStep[] {
-  const st = etapeDuCamp(campeurs, { day, campeurs: campeurs.map((h) => h.id), pourvus: [], testes: [] }, cat);
+  const demunis = partyHasTent(campeurs) ? aCourtDeVivres(campeurs, 1, cat) : campeurs;
+  const pourvus = campeurs.filter((h) => !demunis.includes(h)).map((h) => h.id);
+  const st = etapeDuCamp(demunis, { day, campeurs: campeurs.map((h) => h.id), pourvus, testes: [] }, cat);
   return nightBands(st ? [st] : []);
 }
 

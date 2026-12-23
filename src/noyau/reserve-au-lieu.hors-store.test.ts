@@ -860,6 +860,15 @@ describe('le camp d’une compagnie au monde (plan 2026-12-03-tour-de-campagne �
     expect(rationsRecues(banc)).toEqual([['c50', 1], ['c45', 1], ['c40', 1]]);
   });
 
+  it('sous une tente, qui a ses vivres ne fait pas le Test du camp ; sans tente ou sans vivres, si (MyEdO/game#7616)', () => {
+    const vivres = (id: string) => [ration(`${id}-1`), ration(`${id}-2`)];
+    const tente = { ...itemFromTrappingById('tente', idsDeTest)!, uid: 'tente' };
+    const testeurs = (a: Combatant['items'], b: Combatant['items']) => testeursDuCamp(campe([campeurA('a', 40, { items: a }), campeurA('b', 30, { items: b })], [30]));
+    expect(testeurs([...vivres('a'), tente], vivres('b')), 'la tente de l’un, les vivres de chacun').toEqual([]);
+    expect(testeurs([...vivres('a'), tente], []), 'à qui manquent les vivres').toEqual([['camp', 'b']]);
+    expect(testeurs(vivres('a'), vivres('b')), 'sans tente').toEqual([['camp', 'a']]);
+  });
+
   it('le surplus de DR se perd', () => {
     const banc = campe([campeurA('a', 40), campeurA('b', 30)], [30]);
     expect(testeursDuCamp(banc), 'un seul Test, à DR 3').toEqual([['camp', 'a']]);

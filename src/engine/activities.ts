@@ -13,7 +13,7 @@ import type { Prix, stageOutcomeSchema } from '../data/schemas/grammaire/mecaniq
 import { evalCondition, reecrireFlow, refusDAcces, walkConditionLeaves, walkFlow, type FlowTest } from './flowCore';
 import { classesDeCarriere } from './groups';
 import type { ModLine } from './combat';
-import { bestSkilledOption, peutTenter, refusNePeutTenter, testeDeLaCle, testValue, type TestDesigne } from './skills';
+import { bestSkilledOption, drDuPorteur, peutTenter, refusNePeutTenter, testeDeLaCle, testValue, type TestDesigne } from './skills';
 import { maxBy } from './pick';
 import type { RefusNonTentable } from './journal';
 import type { Equipe } from './relations';
@@ -26,6 +26,7 @@ import {
   clampTarget,
   cibleDuTest,
   palierDuJet,
+  seuilModule,
   ECHEC_SANS_JET,
   type CibleMesuree,
   type EchecSansJet,
@@ -54,7 +55,8 @@ import {
 import { contexteDeCarriere, coutDuTalent, coutDeLAugmentation, inCareerChar, type CibleDAugmentation } from './advancement';
 import { cleDeProgression, modeleDe } from './modeleDeProgression';
 import { competenceEnCarriere, talentEnCarriere } from './talentEffects';
-import { CHAR_KEYS, DIFFICULTE_PAR_DEFAUT } from './types';
+import { CHAR_KEYS, DIFFICULTE_PAR_DEFAUT, sommeDesModificateursDR } from './types';
+import { drDesEffets } from './conditions';
 import { isTradable } from './disponibilite';
 import { forageYield, weatherCondition, type ProfilDeVoyage, type Weather } from './travelStages';
 import { catalogEntryOf, unitIdsOfKind } from './articles';
@@ -651,6 +653,17 @@ export const abriTrouve = (results: TravelActivityResult[]): boolean => aggregat
 export const meilleureActivite = (hero: Combatant, activites: readonly ActivityDef[], cat: Catalogue) =>
   bestSkilledOption(hero, activites.filter((d) => !d.freeSkill && d.tests?.length && refusCandidatActivite(hero, d, cat)?.motif !== 'accesReserve'), testsDeLActivite, cat);
 
+/** La cible qu'atteint `hero` au Test de l'Activité `def` : le plus haut dé qui la réussit (`seuilModule`), les modificateurs
+ *  de DR de ses effets, de ses États et de ses passifs comptés (`drDesEffets`, `drDuPorteur`) ; 0 quand il ne peut pas la
+ *  tenter, 100 sans Test. PUR. CRB 024 l.58-63 ; CRB 042 l.13 */
+export function cibleAtteinte(hero: Combatant, def: ActivityDef, cat: Catalogue): number {
+  const spec = travelActivitySpec(hero, def, {}, cat);
+  if (!spec || spec.refus) return 0;
+  if (spec.target == null) return 100;
+  const dr = sommeDesModificateursDR([...drDesEffets(hero, {}, cat), ...drDuPorteur(hero, { teste: spec.test }, cat)]);
+  return seuilModule(cibleDuTest(spec.value, spec.difficulty, spec.skillMod, getTestPolicy(cat)), { solde: 0, dr }, undefined, cat);
+}
+
 /** La cible du Test sous laquelle un héros ne prend pas d'office une Activité dont l'échec l'épuise pour de bon : autant
  *  de chances de réussir que d'échouer. Lustria 83 l.68 ; valeur maison MyEdO/game#7616 */
 export const CIBLE_DU_ROLE_EPUISANT = 50;
@@ -666,7 +679,7 @@ const epuisePourDeBon = (def: ActivityDef, cat: Catalogue): boolean =>
  *  de `travelRole`. EDOC 8 l.131 ; Lustria 83 l.66-68. PUR. */
 export function defaultTravelRole(hero: Combatant, activites: readonly ActivityDef[], cat: Catalogue): string | null {
   const m = meilleureActivite(hero, activites, cat);
-  const renonce = m && epuisePourDeBon(m.option, cat) && (travelActivitySpec(hero, m.option, {}, cat)?.target ?? 0) < CIBLE_DU_ROLE_EPUISANT;
+  const renonce = m && epuisePourDeBon(m.option, cat) && cibleAtteinte(hero, m.option, cat) < CIBLE_DU_ROLE_EPUISANT;
   return m && !renonce ? m.option.id : null;
 }
 
@@ -674,19 +687,20 @@ export function defaultTravelRole(hero: Combatant, activites: readonly ActivityD
 const bouchesNourries = (def: Pick<ActivityDef, 'fourrage'> | undefined, cat: Catalogue): number =>
   (def?.fourrage ? forageYield({ success: true, sl: 0 }, def.fourrage, cat) : 0);
 
-/** La cible du Test sous laquelle un héros n'est pas envoyé fourrager d'office. Valeur maison MyEdO/game#7616 */
-export const CIBLE_DU_FOURRAGEUR = 30;
+/** La cible du Test sous laquelle un héros n'est pas envoyé d'office fourrager ni fouiller un site. Valeur maison
+ *  MyEdO/game#7616 */
+export const CIBLE_A_TENTER = 30;
 
 /** Le fourrage inféré de ceux de `heros` qui partent chercher à manger : du mieux placé au moins bien, sa meilleure
- *  Activité de fourrage (`meilleureActivite`, la plus nourrissante à valeur égale) à `CIBLE_DU_FOURRAGEUR` au moins,
+ *  Activité de fourrage (`meilleureActivite`, la plus nourrissante à valeur égale) à `CIBLE_A_TENTER` au moins,
  *  jusqu'à nourrir `bouches` (`bouchesNourries`). Valeur maison MyEdO/game#7616. PUR. */
 function fourrageursInferes(heros: readonly Combatant[], activites: readonly ActivityDef[], bouches: number, cat: Catalogue): Map<string, string> {
   if (bouches <= 0) return new Map();
   const fourrages = activites.filter((d) => d.fourrage).sort((a, b) => bouchesNourries(b, cat) - bouchesNourries(a, cat));
   const candidats = heros.flatMap((h) => {
     const m = meilleureActivite(h, fourrages, cat);
-    const cible = m && travelActivitySpec(h, m.option, {}, cat)?.target;
-    return m && cible != null && cible >= CIBLE_DU_FOURRAGEUR ? [{ id: h.id, option: m.option, cible }] : [];
+    const cible = m ? cibleAtteinte(h, m.option, cat) : 0;
+    return m && cible >= CIBLE_A_TENTER ? [{ id: h.id, option: m.option, cible }] : [];
   }).sort((a, b) => b.cible - a.cible);
   const partent = new Map<string, string>();
   let reste = bouches;

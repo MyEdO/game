@@ -10,7 +10,7 @@
  *    Accessible (+20) de la Compétence de carrière ; Bronze 2d10 sc × Standing, Argent 1d10 pa
  *    × Standing, Or 1 CO × Standing ; échec → moitié ; Échec Stupéfiant (−6) → rien.
  */
-import { projeterLesEtats } from './conditions';
+import { poserLEtat, projeterLesEtats } from './conditions';
 import { describe, it, expect } from 'vitest';
 import type { RNG } from './dice';
 import { toBrass, priceToMoney } from './money';
@@ -33,8 +33,9 @@ import {
   posteEpingle,
   refusCandidatActivite,
   stageAssignmentFromRoles,
-  CIBLE_DU_FOURRAGEUR,
+  CIBLE_A_TENTER,
   CIBLE_DU_ROLE_EPUISANT,
+  cibleAtteinte,
   matchOutcomes,
   matchBattleOutcomes,
   activityAvailableAt,
@@ -337,7 +338,23 @@ describe('rôle de marche persistant (travelRole) — « les mêmes au même pos
   // MyEdO/game#7616
   it('stageAssignmentFromRoles : à court de vivres, un héros sous la cible du fourrageur garde son rôle', () => {
     const roles = (intelligence: number) => stageAssignmentFromRoles([heros({ id: 'A', characteristics: { intelligence } })], activitiesFor('voyage', cat), cat, 3).A.activityId;
-    expect([roles(CIBLE_DU_FOURRAGEUR), roles(CIBLE_DU_FOURRAGEUR - 1)]).toEqual(['fourrage', 'guet']);
+    expect([roles(CIBLE_A_TENTER), roles(CIBLE_A_TENTER - 1)]).toEqual(['fourrage', 'guet']);
+  });
+
+  // CRB 042 l.13 ; CRB 024 l.58-63 ; MyEdO/game#7616
+  it('cibleAtteinte : le DR que les États retirent au cœur 5e abaisse la cible, et l’épuisé ne part plus fourrager d’office', () => {
+    const cat5e = catalogueDeTest({
+      ...livreDe(cat), coeur: '5e',
+      'etats.json': [{ id: 'fourbu', type: 'etats', label: 'Fourbu', desc: 'Fourbu.', marqueCouleur: '#606060', source, passive: [{ op: 'testMod', amount: -1, unite: 'dr' }], perStack: true }],
+    });
+    const fourrage = entreeDe('activities', 'fourrage', cat5e)!;
+    const fourrageur = (pions: number) => {
+      const h = heros({ id: 'A', characteristics: { intelligence: 55, initiative: 60 } });
+      if (pions) poserLEtat(h, 'fourbu', pions, cat5e);
+      return h;
+    };
+    expect([0, 1, 2, 3].map((n) => cibleAtteinte(fourrageur(n), fourrage, cat5e))).toEqual([55, 49, 39, 29]);
+    expect([2, 3].map((n) => stageAssignmentFromRoles([fourrageur(n)], activitiesFor('voyage', cat5e), cat5e, 3).A.activityId)).toEqual(['fourrage', 'guet']);
   });
 
   // EDOC 8 l.131 ; LDB 09 l.30 ; #2588.

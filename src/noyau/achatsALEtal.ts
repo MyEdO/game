@@ -15,7 +15,7 @@ import type { IdDeCompagnie } from './designations';
 import { etalsDuLieu, type EtalDuLieu } from './merchantFlow';
 import { cotisationDeLaCompagnie, refusDuMontant } from './bourseFlow';
 import { echoppesAchetables, refusDeLOffreDuService } from './lieuFlow';
-import { gestesDeLObjet } from './gestesDeLObjet';
+import { porterSiPossible } from './affairesDesMorts';
 import { refusDuChoixNomme } from './choixDeFenetre';
 import { refusDeDecisionDeGroupe } from './netOwnership';
 import type { ObjetDuPreparatif, Preparatif } from './preparatifs';
@@ -32,7 +32,7 @@ export function fermerLEtal(actions: ActionsDuNoyau, get: Get): void {
 }
 
 /** Les `achats` à l'étal ouvert, dans leur ordre, payés de la bourse du héros `payeur`, sinon de la cotisation de la
- *  compagnie, rangés chacun chez son destinataire, l'étal fermé, puis portés s'ils se portent (`gestesDeLObjet`). Un
+ *  compagnie, rangés chacun chez son destinataire, l'étal fermé, puis portés s'ils se portent (`porterSiPossible`). Un
  *  article que son choix refuse (`refusDuChoixNomme`) reste à l'étal ; aucun au panier, ou le payeur refusé, rend le
  *  premier refus, rien de payé. */
 export function payerALEtal(actions: ActionsDuNoyau, get: Get, achats: readonly AchatALEtal[], payeur?: string): RaisonDuRefus | null {
@@ -58,8 +58,7 @@ export function payerALEtal(actions: ActionsDuNoyau, get: Get, achats: readonly 
   fermerLEtal(actions, get);
   for (const { ligne, heroId } of rangees) {
     if (!('item' in ligne)) continue;
-    const porter = gestesDeLObjet(get(), heroId, ligne.item.uid)?.porter;
-    if (porter && !porter.porte && porter.refus === null) actions.equiperLObjet(ligne.item.uid, true);
+    porterSiPossible(actions, get, heroId, ligne.item.uid);
   }
   return null;
 }
