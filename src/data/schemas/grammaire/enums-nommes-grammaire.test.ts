@@ -47,7 +47,7 @@ const MIGRES: readonly [string, unknown, Record<string, string>][] = [
     groupesDAppartenance: 'Groupes d’appartenance (hors Groupes relatifs)', diseases: 'Maladies', sizes: 'Tailles', mutations: 'Mutations',
     breathTypes: 'Types de Souffle', damageTypes: 'Types de Dégâts (immunité)',
     weaponsMelee: 'Armes de mêlée', weaponsRanged: 'Armes à distance',
-    exposureLevels: 'Degrés d’Exposition', difficulties: 'Difficultés', potions: 'Potions', remedes: 'Symptômes soignés par un remède', poisons: 'Poisons', lieuxDeLaCarte: 'Routes et régions de la carte du monde', arcaneDomains: 'Domaines arcaniques',
+    exposureLevels: 'Degrés d’Exposition', difficulties: 'Difficultés', terrainsDElection: 'Terrains d’élection', potions: 'Potions', remedes: 'Symptômes soignés par un remède', poisons: 'Poisons', lieuxDeLaCarte: 'Routes et régions de la carte du monde', arcaneDomains: 'Domaines arcaniques',
   }],
   ['trappings.specsSource', specsSourceDObjetSchema, { potions: 'Potions', remedes: 'Symptômes soignés par un remède', poisons: 'Poisons', lieuxDeLaCarte: 'Routes et régions de la carte du monde', arcaneDomains: 'Domaines arcaniques' }],
   ['maladies.symptoms[].severity + ops aggravateSymptom/grantSymptom', symptomSeveritySchema, {

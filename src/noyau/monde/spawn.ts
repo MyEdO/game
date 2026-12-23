@@ -442,9 +442,10 @@ function auteurAvecLesGabarits(
   };
 }
 
-/** Les poses `poses` dont l'Indice de Dégâts imprimé inclut le BF (`bfInclus`), portées au Bonus de Force `force` que les
- *  Augmentations d'auteur `augmentation` ont changé. LDB 85 l.35 ; LDB 05 l.463 */
-function posesALaForceAugmentee(poses: readonly TraitPose[], force: number, augmentation: number | undefined, cat: Catalogue): TraitPose[] {
+/** Les poses `poses` dont l'Indice de Dégâts imprimé inclut le BF (`bfInclus`), portées au Bonus de Force `force` que
+ *  l'auteur a changé de `augmentation` : ses Augmentations et la Taille facultative. LDB 85 l.35, l.340 ; LDB 05 l.463 ;
+ *  CRB 115 l.294-300 */
+function posesALaForceAugmentee(poses: readonly TraitPose[], force: number, augmentation: number, cat: Catalogue): TraitPose[] {
   const ecart = augmentation ? bonus(force) - bonus(force - augmentation) : 0;
   if (!ecart) return [...poses];
   return poses.map((t) => (typeof t.value === 'number' && entreeDe('traits', t.id, cat)?.bfInclus ? { ...t, value: t.value + ecart } : t));
@@ -469,6 +470,7 @@ function profilDAuteur(base: Characteristics, imprimes: Partial<Record<CharKey, 
   let chars = profilDeLIndividu(avantTirage, imprimes, extras?.graineDuTirage === undefined ? id : `${id}#${extras.graineDuTirage}`, extras?.charsRolled, extras?.randomChars);
   const optSize = sizeFromTraits(optPoses) ?? swaps.map((s) => s.size).find((x): x is SizeCategory => !!x) ?? null;
   const resize = optSize != null && optSize !== tailleDeBase;
+  const forceDorigine = chars.force;
   if (resize) chars = resizeBySteps(chars, SIZE_ORDER[optSize] - SIZE_ORDER[tailleDeBase]);
   const augmentations = extras?.charAdvances ?? {};
   for (const [k, n] of Object.entries(augmentations)) chars = { ...chars, [k]: chars[k as CharKey] + n }; // LDB 05 l.463
@@ -479,6 +481,8 @@ function profilDAuteur(base: Characteristics, imprimes: Partial<Record<CharKey, 
     /** LDB 77 l.91-95 ; ZI 02 l.138-140 */
     profilChange: !!extras?.randomChars || !!extras?.charsRolled || resize,
     augmentations,
+    /** Ce que la Taille facultative et les Augmentations ajoutent à la Force. LDB 85 l.340 ; LDB 05 l.463 */
+    forceAjoutee: chars.force - forceDorigine,
     retires: new Set(swaps.flatMap((s) => s.remove)),
     blessuresImposees: swaps.map((s) => s.wounds).find((w): w is number => w != null),
     competences: [...competencesDAuteur, ...skillsFromBook(swapSkillRefs, surLImprime(chars), `spec:swap:${id}`, cat)],
@@ -499,7 +503,7 @@ export function creatureToCombatant(creature: CreatureData, id: string, pos?: { 
   const { optPoses, size } = auteur;
   let { chars } = auteur;
   const talents = talentsFromBook(talentsDAuteur(creature.talents, avecGabarits), cat);
-  const poses = posesALaForceAugmentee([...sousLesGabarits.poses, ...optPoses], chars.force, auteur.augmentations.force, cat);
+  const poses = posesALaForceAugmentee([...sousLesGabarits.poses, ...optPoses], chars.force, auteur.forceAjoutee, cat);
   const gagnes = posesGagnees(poses, avecGabarits, auteur.retires, cat);
   const charsEff = withTraitChars(chars, [...optPoses, ...gagnes], cat);
   // Traits de l'individu, leurs Indices formulés lus sur ce profil (Middenheim 04 l.29). Variante « swap »
@@ -599,7 +603,7 @@ export function statblockToCombatant(sb: CustomStatblock, id: string, pos?: { x:
   const auteur = profilDAuteur(base, imprimesSurLeProfil, tailleDuProfil({ size: tailleDesGabarits ? undefined : sb.size, traits: sousLesGabarits.poses, talents: talentsDAuteur(sb.talents, avecGabarits) }, cat), id, deLAuteur, cat);
   const { size } = auteur;
   let { chars } = auteur;
-  const poses = posesALaForceAugmentee([...sousLesGabarits.poses, ...auteur.optPoses], chars.force + (imprimesSurLeProfil.force ?? 0), auteur.augmentations.force, cat);
+  const poses = posesALaForceAugmentee([...sousLesGabarits.poses, ...auteur.optPoses], chars.force + (imprimesSurLeProfil.force ?? 0), auteur.forceAjoutee, cat);
   const gagnes = posesGagnees(poses, avecGabarits, auteur.retires, cat);
   const designes = [...poses, ...gagnes];
   const skills = parDessus(skillsFromBook(sb.skills, auteur.avantTirage, `spec:${id}`, cat), auteur.competences, memeEntree);

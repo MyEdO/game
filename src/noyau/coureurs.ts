@@ -28,11 +28,10 @@ import { garanti } from '../lib/garanti';
 import { battleRng } from './battleRng';
 import { rollBatchParticipant } from './cascade';
 import { jouerLesClotures } from './combatEffects';
-import { porteurDuFlow } from './compagnies';
 import type { Jeu } from './etat';
 import type { Get, Set } from './flowTypes';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
-import { milieuxAuSite } from './milieuxDeLaCarte';
+import { milieuxDuPorteur } from './milieuxDeLaCarte';
 import { porteurParId } from './monde/combatants';
 import { projeterLaBete } from './monde/spawn';
 import { mountOf } from './mount';
@@ -40,7 +39,6 @@ import type { BatchParticipant, Cloture } from './pendings';
 import { rollStep } from './rollSeam';
 import type { SequenceDef } from './sequenceContract';
 import { jetSurfaced } from './sieges';
-import { ouSeTient } from './worldMap';
 
 /** La partie que lit une poursuite, à son catalogue. */
 export type JeuLu = Jeu & Partial<CatalogueDeLaPartie>;
@@ -101,9 +99,9 @@ const mouvementDuVehicule = (s: JeuLu, skill: string): number | undefined =>
 /** La Compétence dont `h` court : celle de sa monture en selle, sinon `skill`. LDB 15 l.92 ; CRB 032 l.81 */
 export const mouvementPar = (s: JeuLu, h: Combatant, skill: string): string => (monture(s, h, skill) ? competenceDe(s, 'en-selle') : skill);
 
-/** Les milieux du site où court `h` (`milieuxAuSite`). */
+/** Les milieux où court `h` (`milieuxDuPorteur`). */
 export const milieuxDeLaCourse = (s: JeuLu, h: Pick<Combatant, 'id'> | undefined): readonly string[] =>
-  milieuxAuSite(s.worldMap, ouSeTient(s, porteurDuFlow(s, h?.id)?.compagnie), catalogueDu(s));
+  milieuxDuPorteur(s, h?.id);
 
 /** Ce que les Talents de `h` apportent à sa course au rôle `role` (`apportsDePoursuite`). */
 const apportsDe = (s: JeuLu, h: Combatant, role: RoleDansLaPoursuite, skill: string) => apportsDePoursuite(

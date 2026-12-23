@@ -353,10 +353,10 @@ export interface AttackOption {
   modeDAvantage?: ManeuverDef['modeDAvantage'];
 }
 
-/** Les attaques d'Arme que le tour donne encore à `c` : celle de l'Action du Tour si elle est disponible et utilisable
- *  (`refusDuTour.ts`), plus une attaque d'Arme gratuite qui reste. LDB 13 l.14 ; LDB 21 l.33 */
-export function frappesDArmeDuTour(battle: BattleState, c: Combatant, cat: Catalogue = catalogueDuProcessus()): number {
-  return Number(!refusActionIndisponible(battle, c, cat)) + Number(hasFreeWeaponAttack(c, cat));
+/** Les attaques d'Arme que le tour donne encore à `c`, chacune gratuite ou non : celle de l'Action du Tour si elle est
+ *  disponible et utilisable (`refusDuTour.ts`), et une attaque d'Arme gratuite qui reste. LDB 13 l.14 ; LDB 21 l.33 */
+export function frappesDArmeDuTour(battle: BattleState, c: Combatant, cat: Catalogue = catalogueDuProcessus()): { gratuite?: true }[] {
+  return [...(refusActionIndisponible(battle, c, cat) ? [] : [{}]), ...(hasFreeWeaponAttack(c, cat) ? [{ gratuite: true as const }] : [])];
 }
 
 /** L'attaque d'Arme de `c` est-elle jouable (`refusSansFrappeDArme`) ? Prédicat de l'offre `arme` et du budget de la

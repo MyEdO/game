@@ -241,7 +241,7 @@ const doc = document(
     effects: z.array(mecaniqueDe({ 'condition.allieAuContact': 'admis', 'condition.aBougeOuAgi': 'admis', ...REGIMES_DES_EFFETS_DECLENCHES }).triggeredEffect).optional(),
     grantsManeuvers: z.array(ref('maneuver')).optional(),
     /** Désignateur : `careerTalentAdditions` (`engine/talentEffects.ts`), déplié à l'avancement (`noyau/monde/advancement.ts`). */
-    passive: passifsDe(mecaniqueDe({ 'grantCareerTalent.talent': 'specOuChoixFacultatifs', 'competenceDeBase.skill': 'specOuChoixFacultatifs' }).gameOp).optional(),
+    passive: passifsDe(mecaniqueDe({ 'grantCareerTalent.talent': 'specOuChoixFacultatifs', 'competenceDeBase.skill': 'specOuChoixFacultatifs', 'testMod.terrain': 'admis' }).gameOp).optional(),
     capabilities: traitCapabilitiesSchema.optional(),
     /** LDB 85 l.100-118 ; CRB 115 l.334-354 */
     disciplineDeDressage: z.literal(true).optional(),

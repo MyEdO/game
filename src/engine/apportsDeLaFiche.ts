@@ -42,7 +42,7 @@ export function drDuPorteur(
   return [
     ...drDesTestsBruts(c, teste), ...(sequelles?.drs ?? []), ...drDesEffetsDuTest(c, { ...teste, contexte, menace }, carac, combat, whenHolds, milieux, cat),
     ...(sequelles ? activeDRDuBras(c, sequelles.prise) : []),
-    ...(combat ? [] : [...drDesEtats(c, ctx, cat), ...drPassifs(c, ctx, cat)]),
+    ...(combat ? [] : [...drDesEtats(c, ctx, cat), ...drPassifs(c, ctx, cat, milieux)]),
   ];
 }
 

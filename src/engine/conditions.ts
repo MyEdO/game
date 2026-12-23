@@ -52,6 +52,7 @@ import { groupAdvantage } from './advantagePool';
 import { bonus, effectiveChar, effectPool, retenirParPool, blessuresReconciliees } from './characteristics';
 import { d10, d100, RNG } from './dice';
 import { solderLesCritiques } from './suiviDesCritiques';
+import { trouveDans } from './milieux';
 import { annulateurDeSequelles, causeDure, passifsAvecLesTraits, passiveMods, passiveGlobalTestParts, settleHealedCriticals } from './trauma';
 import { effetsAgissants, memeSource } from './suspension';
 import type { GameOp, PairedSense, PassiveMod, PerSL, ResolveWindow } from './ops';
@@ -1174,13 +1175,20 @@ export function sourcesDAvantage(c: Combatant, sujet: SujetDAvantage, whenHolds:
   return sources.map(({ ref, sens }) => ({ label: srcLabel(ref, '', cat), famille: 'jet', ref, sens, cause: `${ref.category}/${ref.id}` }));
 }
 
+/** L'op `op` vaut-elle parmi les `milieux` présents : sans terrain qui la borne, partout ; bornée, dans un de ceux de son
+ *  terrain d'élection. CRB 115 l.292 */
+function dansSonTerrain(op: PassiveMod['op'], milieux: () => readonly string[], cat: Catalogue): boolean {
+  if (op.op !== 'testMod' || !op.terrain) return true;
+  return 'id' in op.terrain && trouveDans(milieux(), entreeDe('terrainsDElection', op.terrain.id, cat)?.milieux ?? [], cat);
+}
+
 /** Les modificateurs de DR que les passifs de `c` hors du pool des États et des Sorts (`testMod { unite: 'dr' }` : objet
- *  porté, Trait, mutation, séquelle, maladie, passif projeté par un autre porteur) donnent au Test `ctx`, un par passif, au
- *  nom de ce qui l'octroie. Ils cumulent, sauf les auras de Trait, dont seule la pire compte.
- *  CRB 087 l.15, l.79, l.85 ; CRB 084 l.47 ; CRB 115 l.11, l.96 */
-export function drPassifs(c: Combatant, ctx: EtatTestCtx, cat: Catalogue): LigneDeDR[] {
+ *  porté, Trait, mutation, séquelle, maladie, passif projeté par un autre porteur) donnent au Test `ctx` fait parmi les
+ *  `milieux`, un par passif, au nom de ce qui l'octroie, dans son terrain s'il en a un (`dansSonTerrain`). Ils cumulent, sauf
+ *  les auras de Trait, dont seule la pire compte. CRB 087 l.15, l.79, l.85 ; CRB 084 l.47 ; CRB 115 l.11, l.96, l.292 */
+export function drPassifs(c: Combatant, ctx: EtatTestCtx, cat: Catalogue, milieux: () => readonly string[] = () => []): LigneDeDR[] {
   const passifs = [...passifsAvecLesTraits(c, cat), ...(c.passifsProjetes ?? []).filter((m) => !estAuraDeTrait(m))].flatMap((m) => {
-    if (m.op.op !== 'testMod' || m.op.unite !== 'dr' || m.kind === 'etat' || m.kind === 'magique' || !etatScopeApplies(m.op, ctx, cat)) return [];
+    if (m.op.op !== 'testMod' || m.op.unite !== 'dr' || m.kind === 'etat' || m.kind === 'magique' || !etatScopeApplies(m.op, ctx, cat) || !dansSonTerrain(m.op, milieux, cat)) return [];
     const { label, ref } = passivePartLine(m, m.op.amount, cat);
     return [{ label, dr: m.op.amount, famille: 'jet' as const, ref }];
   });

@@ -1820,6 +1820,33 @@
         "valeur": 10,
         "famille": "circonstance"
       }
+    ],
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "115",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "size-combat-modifiers",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 1,
+              "sum": "fb08a2b0be3776b3"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 360,
+          "note": "CRB 115 l.220"
+        },
+        "rangees": []
+      }
     ]
   },
   {

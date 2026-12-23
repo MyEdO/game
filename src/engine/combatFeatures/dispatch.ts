@@ -238,7 +238,7 @@ export function apportsDePoursuite(
     const def = entreeDe('talents', t.talentId, cat);
     const apport = def?.combat?.poursuite;
     if (!apport || (apport.role && apport.role !== course.role) || (apport.mouvementPar && apport.mouvementPar.id !== course.mouvementPar)) return [];
-    if (apport.surSonTerrain && !course.surTerrain(def?.specs?.find((s) => s.id === t.spec)?.milieux ?? [])) return [];
+    if (apport.surSonTerrain && !(t.spec && course.surTerrain(entreeDe('terrainsDElection', t.spec, cat)?.milieux ?? []))) return [];
     return [{ ...apport, ref: { category: 'talents' as const, id: t.talentId } }];
   });
   return {

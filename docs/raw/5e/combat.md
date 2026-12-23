@@ -1126,7 +1126,7 @@ La plupart des montures étant plus grandes que les personnages, elles peuvent c
 
 - « every Test involving them » (`CRB 032 l.55`) : tout Test **fait** par la monture chevauchée ou par son cavalier, en bataille ; jamais un Test qui les vise ;
 - « most likely they will simply flee » (`CRB 032 l.55`) laisse la fuite au MJ : règle optionnelle maison à modéliser, suivie par #6793 ;
-- la Charge montée peut compter le Strength Bonus de la monture : le meilleur des deux Strength Bonus, avec la **Taille du cavalier** (`CRB 036 l.243`) ; les Dégâts de Taille au 5e sont suivis par #6741 ;
+- la Charge montée peut compter le Strength Bonus de la monture : le meilleur des deux Strength Bonus, avec la **Taille du cavalier** (`CRB 036 l.243`) ; les Dégâts de Taille : [`bestiaire.md`](bestiaire.md#trait-size-en-combat) ;
 - *Skittish* ne retire pas son Turn à la monture (`CRB 115 l.274`) : la monture chevauchée qui le porte garde son tour ;
 - le Sprint monté est une Free Action (`CRB 036 l.239`) : sa distance s'ajoute au Move sans l'entamer, elle se court avant ou après l'Action, et la Charge reste ouverte tant que le Move est intact (#6790) ;
 - **un seul Sprint monté par Turn** : le livre ne borne pas les Free Actions et s'en remet au bon sens (`CRB 034 l.39`). Donnée : `src/data/actions.json › course`, champ `coutDuCavalier` (#6790).

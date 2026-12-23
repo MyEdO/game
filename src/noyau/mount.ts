@@ -75,6 +75,13 @@ export const chargeDmgProxy = (combatants: Combatant[] | undefined, rider: Comba
     : { sb: Math.max(bonusDeForce(rider, cat), bonusDeForce(m, cat)), size: rider.size };
 };
 
+/** Ce qui change les Dégâts d'un coup de `attacker` sans toucher à son jet : la Charge montée (`chargeDmgProxy`), et la
+ *  marque d'une attaque gratuite ou supplémentaire. LDB 14 l.183 ; CRB 115 l.220 */
+export const dmgProxyDuCoup = (combatants: Combatant[] | undefined, attacker: Combatant, coup: { fromCharge?: boolean; gratuite?: boolean }, cat: Catalogue): AttackOptions['dmgProxy'] => {
+  const charge = chargeDmgProxy(combatants, attacker, coup.fromCharge, cat);
+  return coup.gratuite ? { ...charge, gratuite: true } : charge;
+};
+
 /** Géométrie de COMBAT d'un combattant, à partir d'une liste brute de combattants (utilisable hors
  *  `BattleState` complet, ex. `firedWeapon`). */
 export const combatGeomOfList = (combatants: Combatant[], c: Combatant): Combatant =>
