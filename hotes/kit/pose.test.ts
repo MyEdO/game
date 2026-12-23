@@ -5,10 +5,13 @@ import type { VueDeLAtelier } from './atelier';
 import { menuDeGestes } from './ecran';
 import { monterLeGabarit } from './gabarits';
 import { plaque } from './kit';
-import { poserLeDialogue, poserLEcran, poserLesCouches, poserLImpression, type OptionsDePose } from './pose';
+import { decorPose, poserLeDialogue, poserLEcran, poserLesCouches, poserLImpression, type OptionsDePose } from './pose';
 import { champ, installerLesListesAChoisir, listeAChoisir } from './saisies';
 
 const DESSINS = { icone: () => ({ trace: '' }) };
+const annonce = (texte: string) => monterLeGabarit('annonce', { titre: 'Annonce', texte, reponses: [] }, {
+  ...DESSINS, fond: () => '', paysage: () => '<i class="soir"></i>', portrait: () => '', motifs: { largeur: 1, hauteur: 1, dessins: {} }, decor: { largeur: 1, hauteur: 1 },
+});
 let racine: HTMLElement;
 beforeEach(() => {
   racine = document.createElement('main');
@@ -202,9 +205,6 @@ describe('la pose d’un écran', () => {
   });
 
   it('un gabarit sans zones se remplace entier, son défilement gardé ; une racine vidée se repose', () => {
-    const annonce = (texte: string) => monterLeGabarit('annonce', { titre: 'Annonce', texte, reponses: [] }, {
-      ...DESSINS, fond: () => '', paysage: () => '', portrait: () => '', motifs: { largeur: 1, hauteur: 1, dessins: {} }, decor: { largeur: 1, hauteur: 1 },
-    });
     poserLEcran(racine, annonce('Kurt'));
     racine.querySelector('.fond')!.scrollTop = 40;
     poserLEcran(racine, annonce('Wanda'));
@@ -212,6 +212,32 @@ describe('la pose d’un écran', () => {
     racine.replaceChildren();
     poserLEcran(racine, annonce('Wanda'));
     expect(racine.textContent).toContain('Wanda');
+  });
+
+  it('`repartir` rend l’écran à son haut, et `apres` y cale ce que la page garde', () => {
+    poserLEcran(racine, annonce('Kurt'));
+    racine.querySelector('.fond')!.scrollTop = 40;
+    poserLEcran(racine, annonce('Wanda'), { repartir: true });
+    expect(racine.querySelector('.fond')!.scrollTop).toBe(0);
+    poserLEcran(racine, annonce('Greta'), { repartir: true, apres: () => { racine.querySelector('.fond')!.scrollTop = 25; } });
+    expect(racine.querySelector('.fond')!.scrollTop).toBe(25);
+  });
+
+  it('pose les ronds de la page au coin de la scène, à la suite de ceux qu’elle a', () => {
+    const rond = '<button data-geste="menu"></button>';
+    poserLEcran(racine, annonce('Kurt'), { coin: rond });
+    expect(racine.querySelectorAll('.scene-fixe > [data-primitive="coins"] > [data-geste="menu"]')).toHaveLength(1);
+    const seule = monterLeGabarit('enTeteDuGroupe', { texte: 'En route' }, { ...DESSINS, fond: () => '', paysage: () => '', portrait: () => '', motifs: { largeur: 1, hauteur: 1, dessins: {} }, decor: { largeur: 1, hauteur: 1 } });
+    poserLEcran(racine, seule, { coin: rond });
+    expect([racine.textContent, racine.querySelector('[data-geste]')], 'sans scène, aucun coin').toEqual(['En route', null]);
+  });
+
+  it('rend le décor de l’écran posé à celui qui le remplace', () => {
+    expect(decorPose(racine)).toBeUndefined();
+    poserLEcran(racine, annonce('Kurt'));
+    const decor = decorPose(racine)!;
+    racine.replaceChildren();
+    expect(decor()).toContain('<i class="soir"></i>');
   });
 
   it('n’accepte qu’un écran monté par un gabarit', () => {

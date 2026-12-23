@@ -63,7 +63,7 @@
 .ville-du-combat { position: absolute; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; }
 .ville-du-combat + .champ-de-bataille .plateau-cadre { overflow: visible; -webkit-mask-image: none; mask-image: none; }
 /* ce qu'une ville 3D dit tant qu'elle se dresse : la visite (`pageDeCampagne.ts`), le combat (`dresserLeSol`) */
-.visite-de-campagne > [role], .combat-ecran > .avis-du-sol {
+.barre-de-la-visite > [role], .combat-ecran > .avis-du-sol {
   position: absolute; bottom: 16px; left: 50%; transform: translateX(-50%); pointer-events: none;
   width: max-content; max-width: 90%; padding: 6px 12px; background: var(--chene-nuit); text-align: center;
 }

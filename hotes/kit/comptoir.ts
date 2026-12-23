@@ -18,7 +18,11 @@ const lien = (id: string, nom: string, actif = false) => plaque(esc(nom), `data-
 const faits = (liste: { libelle: string; valeur: string }[]) =>
   liste.map((f) => ligne({ libelle: esc(f.libelle), valeur: esc(f.valeur) })).join('');
 
-interface Entete {
+/** L'en-tête du comptoir en table. */
+export const EN_TETE_DU_COMPTOIR = { cadres: [], socle: [] } as const;
+
+/** Ce que l'en-tête du comptoir montre. */
+export interface Entete {
   titre: string;
   /** Le menu de la partie, que son rond ouvre (`rondDuMenu`). */
   menu: Pick<ZonesDeLEcran, 'partie.menu'>;

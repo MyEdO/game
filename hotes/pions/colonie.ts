@@ -12,9 +12,10 @@ import { avisDeRemplacement, sauvegardable, type AnySlot } from '../../src/hote/
 import { t } from '../../src/i18n';
 import type { Stockage } from '../../src/lib/stockage';
 import { lieuDesigne } from '../kit/elements';
-import { enTeteDuComptoir, pagesDuComptoir } from '../kit/comptoir';
+import { pagesDuComptoir } from '../kit/comptoir';
 import { monterLeGabarit } from '../kit/gabarits';
 import { esc, plaque } from '../kit/kit';
+import { poserLEcran } from '../kit/pose';
 import { carteFigee, viewBoxDeLaVue, VUE_D_ENSEMBLE, type MondeAMontrer } from './carte';
 import { combatOuvert, ouvrirLeCombat } from './ecranDeCombat';
 import { sortieDeLaVille } from './ecranDeLaCarte';
@@ -90,10 +91,11 @@ export function demarrerLaColonie(racine: HTMLElement, stockage: Stockage | null
     // il porte alors les pages du comptoir.
     const menuDe = (couvert: boolean) => menuDeLaPage(stockage, config.jeu, etat, (jeu) => 'sauvegardes' in jeu || 'quitter' in jeu, couvert ? pages : []);
     const enTete = (etape: boolean) => {
-      barre.innerHTML = etape && racineDeLaVue.querySelector('.ecran-plein') ? '' : enTeteDuComptoir({
+      if (etape && racineDeLaVue.querySelector('.ecran-plein')) return barre.replaceChildren();
+      poserLEcran(barre, monterLeGabarit('enTeteDuComptoir', {
         titre: config.titre, menu: menuDe(false).zones, fondee, accueil, journal: page === 'journal', objectif, etape,
         regles: COEURS_DE_REGLES.map((valeur) => ({ valeur, presse: valeur === coeur })),
-      }, dessins);
+      }, dessins));
     };
     if (sauve || titre || vueDuJeu) tableau.replaceChildren();
     tableau.hidden = sauve || titre || vueDuJeu;
@@ -111,9 +113,9 @@ export function demarrerLaColonie(racine: HTMLElement, stockage: Stockage | null
       const contenu = { ...zones, 'journal.lignes': lieu ? lignes : [], 'groupe.gestes': [], ...deroute };
       const fond = etat.interlude && !panneau ? domainesDeLaPartie(etat).find((d) => d.ici && d.colonie) : undefined;
       const menu = { menu: menuDe(true) };
-      if (lieu) afficher({ type: 'lieu', ...menu, zones: contenu, colonie: fond, consigne: { objectif, aide }, refus });
-      else afficher({ type: 'panneau', ...menu, commerce, duJet, disposition, zones: contenu, refus, etape: { fond, objectif, aide }, monde });
-      return enTete(true);
+      if (lieu) afficher({ type: 'lieu', ...menu, zones: contenu, colonie: fond, consigne: { objectif, aide }, refus }, () => enTete(true));
+      else afficher({ type: 'panneau', ...menu, commerce, duJet, disposition, zones: contenu, refus, etape: { fond, objectif, aide }, monde }, () => enTete(true));
+      return;
     }
     const { zones, monde } = vue(o, panneau, () => null, true);
     afficher({ type: 'repos', refus: null, ...(fondee && !accueil ? { menu: menuDe(false) } : {}) });
@@ -124,10 +126,10 @@ export function demarrerLaColonie(racine: HTMLElement, stockage: Stockage | null
     const vise = destination !== undefined && monde ? lieuDesigne(monde.lieux, destination) : destination;
     const lieu = carte ? domaines.find((d) => d.id === vise) ?? ici : base;
     const plan = carte && monde ? carteDeLaPartie(monde, lieu?.id) : undefined;
-    tableau.innerHTML = monterLeGabarit('comptoir', {
+    poserLEcran(tableau, monterLeGabarit('comptoir', {
       nom: config.titre, introduction: config.introduction, avis: accueil ? avisDeRemplacement(stockage, config.jeu) : null, aide, accueil, fondee, fin, jouer, page, depart,
       plan, base, ici, lieu, lieux: carte ? domaines : [], carte: !!carte, batiment, commandes, lignes, heros: zones['groupe.heros'], refus,
-    }, dessins);
+    }, dessins));
   }
 
   function enregistrer(slot?: AnySlot) {

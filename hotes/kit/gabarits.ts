@@ -40,8 +40,20 @@ import { SALON, salon } from './salon';
 import { SAUVEGARDES, sauvegardes } from './sauvegardes';
 import { COMMERCE, commerce, type TenueDuCommerce } from './commerce';
 import { ANNONCE, annonce, type VueDeLAnnonce } from './annonce';
+import { barreDeLaVisite, EN_TETE_DU_GROUPE, enTeteDuGroupe, VISITE, type VueDeLaVisite, type VueDeLEnTeteDuGroupe } from './barres';
+import { EN_ROUTE, enRoute, type VueEnRoute } from './enRoute';
 import { BANDE, bande, CAMPEMENT, campement, type TenueDuCampement } from './campement';
-import { COMPTOIR, ETAPE, etapeDuComptoir, tableauDuComptoir, type TenueDeLEtape, type VueDuComptoir } from './comptoir';
+import {
+  COMPTOIR,
+  EN_TETE_DU_COMPTOIR,
+  enTeteDuComptoir,
+  ETAPE,
+  etapeDuComptoir,
+  tableauDuComptoir,
+  type Entete,
+  type TenueDeLEtape,
+  type VueDuComptoir,
+} from './comptoir';
 import { PANNEAUX, panneaux } from './panneaux';
 import { ECHOPPE, echoppe, type TenueDeLEchoppe } from './echoppe';
 import { LIEU_OUVERT, lieuOuvert, type PagesDuLieu } from './lieuOuvert';
@@ -189,10 +201,17 @@ const GABARITS_PAR_ZONES = {
   },
 } as const satisfies Record<string, Gabarit>;
 
-/** Les deux carnets d'aventure, le comptoir d'une colonie, une annonce et l'atelier nomment leurs données propres dans chaque
- *  cadre (`VuesDuVoyage`, `VuesPropres`). */
-export const GABARITS = { ...GABARITS_PAR_ZONES, hameau: HAMEAU, voyage: VOYAGE, comptoir: COMPTOIR, annonce: ANNONCE, atelier: ATELIER };
-interface VuesPropres { comptoir: VueDuComptoir; annonce: VueDeLAnnonce }
+/** Les deux carnets d'aventure, le comptoir d'une colonie et son en-tête, l'en-tête d'une partie de groupe, la barre d'une
+ *  visite, une annonce, l'écran d'un panneau en route (`enRoute`) et l'atelier nomment leurs données propres
+ *  (`VuesDuVoyage`, `VuesPropres`). */
+export const GABARITS = {
+  ...GABARITS_PAR_ZONES, hameau: HAMEAU, voyage: VOYAGE, comptoir: COMPTOIR, enTeteDuComptoir: EN_TETE_DU_COMPTOIR, enTeteDuGroupe: EN_TETE_DU_GROUPE,
+  visite: VISITE, annonce: ANNONCE, enRoute: EN_ROUTE, atelier: ATELIER,
+};
+interface VuesPropres {
+  comptoir: VueDuComptoir; enTeteDuComptoir: Entete; enTeteDuGroupe: VueDeLEnTeteDuGroupe; visite: VueDeLaVisite; annonce: VueDeLAnnonce;
+  enRoute: VueEnRoute;
+}
 type Gabarits = typeof GABARITS;
 /** Les zones d'un cadre `C`, en liste ou place par place. */
 type ZonesDuCadre<C> = (C extends { zones: readonly (infer Z)[] } ? Z : never) | (C extends { places: infer P } ? P[keyof P] extends infer Q ? Q extends { zone: infer Z } ? Z : never : never : never);
@@ -324,7 +343,11 @@ export function monterLeGabarit(...montage: Montage<keyof Gabarits>): string {
   if (montage[0] === 'hameau') return hameauDuKit(montage[1], montage[2]);
   if (montage[0] === 'voyage') return voyageDuKit(montage[1], montage[2]);
   if (montage[0] === 'comptoir') return tableauDuComptoir(montage[1], montage[2]);
+  if (montage[0] === 'enTeteDuComptoir') return enTeteDuComptoir(montage[1], montage[2]);
+  if (montage[0] === 'enTeteDuGroupe') return enTeteDuGroupe(montage[1]);
+  if (montage[0] === 'visite') return barreDeLaVisite(montage[1]);
   if (montage[0] === 'annonce') return annonce(montage[1], montage[2]);
+  if (montage[0] === 'enRoute') return enRoute(montage[1], montage[2]);
   if (montage[0] === 'atelier') return atelierDuKit(montage[1], montage[2]);
   const [nom, zones, d, o = {}] = montage;
   return (o.dessus ?? '') + parZones(nom, zones, d, o);

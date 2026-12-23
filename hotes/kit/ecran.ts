@@ -346,9 +346,9 @@ export function ajusterLaScene(hauteur: number): void {
   scenes.forEach((s) => ajuster(s, aTailleReelle(s) ? 1 : k));
   // Le décor des lieux s'arrête au haut du socle (`--bas`, en pixels de l'écran).
   document.documentElement.style.setProperty('--bas', `${window.innerWidth < 900 ? 0 : Math.round((720 - CADRES.socle[1]) * k)}px`);
-  // Les survols de bois, posés hors de la scène, se lisent à l'échelle de celle qu'on voit (`--echelle`).
+  // Les survols de bois, posés hors de la scène, se lisent à l'échelle de celle qu'on voit, à la leur sans elle (`--echelle`).
   const vue = scenes.find((s) => !s.closest('[hidden]'));
-  document.documentElement.style.setProperty('--echelle', String(vue && aTailleReelle(vue) ? 1 : k));
+  document.documentElement.style.setProperty('--echelle', String(!vue || aTailleReelle(vue) ? 1 : k));
 }
 
 /** La scène `s` d'un outil, qui garde la taille réelle de son texte : la vue entière fait son cadre. */
