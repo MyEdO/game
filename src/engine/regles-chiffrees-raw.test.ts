@@ -111,9 +111,26 @@ const LIVRE: Required<TableDuCoeur> = {
   soutien: {},
   desengagement: {},
   encombrement: {},
+  statut: {
+    mendicite: { mod: 10, ref: 'LDB 08 l.63' },
+    'charme-au-dessus': { mod: 10, ref: 'LDB 08 l.57' },
+    'charme-au-dessous': { mod: -10, ref: 'LDB 08 l.57' },
+    'standing-au-dessus': { mod: 10, ref: 'LDB 08 l.57' },
+    'standing-au-dessous': { mod: -10, ref: 'LDB 08 l.57' },
+    'intimidation-au-dessus': { mod: 10, ref: 'LDB 08 l.73' },
+    'ragot-autre-echelon': { mod: -10, ref: 'LDB 08 l.77' },
+    'commandement-deux-echelons': { mod: 20, ref: 'LDB 08 l.83' },
+    'commandement-un-echelon': { mod: 10, ref: 'LDB 08 l.83' },
+  },
 };
 
 const CRB: TableDuCoeur = {
+  statut: {
+    'commandement-au-dessus': { mod: 0, echelle: 'source', sens: 'avantage', ref: 'CRB 028 l.82' },
+    'intimidation-or': { mod: 0, echelle: 'source', sens: 'avantage', ref: 'CRB 028 l.80' },
+    'deux-echelons': { mod: -2, echelle: 'dr', ref: 'CRB 028 l.78' },
+    'un-echelon': { mod: -1, echelle: 'dr', ref: 'CRB 028 l.78' },
+  },
   exposition: {
     'sans-armure': { mod: 1, echelle: 'dr', ref: 'CRB 037 l.59' },
     couchage: { mod: 2, echelle: 'dr', ref: 'CRB 100 l.46' },

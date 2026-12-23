@@ -981,14 +981,14 @@ export function isMagicallyAsleep(c: Combatant): boolean {
 }
 
 /** Ce qu'un `testMod` lit du Test pour sa portée (`porteeDuTestMod`). */
-type PorteeDuTest = Pick<EtatTestCtx, 'contexte' | 'psych' | 'groupes'>;
+type PorteeDuTest = Pick<EtatTestCtx, 'contexte' | 'psych' | 'vsGroups'>;
 
 /** Un `testMod` borné au contexte `contexte`, sous le contexte `psych` aux Traits Psychologiques `psych`, et aux
  *  interlocuteurs de l'un des Groupes `groupes`, porte-t-il sur le Test `ctx` : PRÉDICAT UNIQUE de sa portée, qu'il soit
  *  passif ou effet actif. LDB 09 l.126 ; CRB 028 l.220 ; DSLF 060 l.49 */
 function porteeDuTestMod(portee: { contexte?: ContexteDeTest; psych?: readonly string[]; groupes?: readonly string[] }, ctx: PorteeDuTest, cat: Catalogue): boolean {
   return (portee.contexte == null || portee.contexte === ctx.contexte)
-    && (portee.groupes == null || portee.groupes.some((g) => groupMatch(g, ctx.groupes ?? [], cat)))
+    && (portee.groupes == null || portee.groupes.some((g) => groupMatch(g, ctx.vsGroups ?? [], cat)))
     && (portee.psych == null || (ctx.psych !== undefined && portee.psych.includes(ctx.psych)));
 }
 
@@ -1110,10 +1110,10 @@ export function sourcesDAvantage(c: Combatant, sujet: SujetDAvantage, whenHolds:
 }
 
 /** Les modificateurs de DR que les passifs de `c` hors du pool des États et des Sorts (`testMod { unite: 'dr' }` : objet
- *  porté, mutation, séquelle, maladie) donnent au Test `ctx`, un par passif, au nom de ce qui l'octroie. Ils cumulent.
+ *  porté, mutation, séquelle, maladie, passif projeté par un autre porteur) donnent au Test `ctx`, un par passif, au nom de ce qui l'octroie. Ils cumulent.
  *  CRB 087 l.15, l.79, l.85 ; CRB 084 l.47 */
 export function drPassifs(c: Combatant, ctx: EtatTestCtx, cat: Catalogue): LigneDeDR[] {
-  return passiveMods(c, cat).flatMap((m) => {
+  return [...passiveMods(c, cat), ...(c.passifsProjetes ?? [])].flatMap((m) => {
     if (m.op.op !== 'testMod' || m.op.unite !== 'dr' || m.kind === 'etat' || m.kind === 'magique' || !etatScopeApplies(m.op, ctx, cat)) return [];
     const { label, ref } = passivePartLine(m, m.op.amount, cat);
     return [{ label, dr: m.op.amount, famille: 'jet' as const, ref }];
@@ -1123,7 +1123,7 @@ export function drPassifs(c: Combatant, ctx: EtatTestCtx, cat: Catalogue): Ligne
 /** Nom d'AFFICHAGE d'un candidat du POOL. RÈGLE GÉNÉRALE (#1153) : une composante se nomme par son
  *  OCTROYEUR, jamais par sa famille — tous les émetteurs d'État/symptôme posent leur `src`, ce chemin
  *  passe donc toujours par `refLabel`. Le repli `nature` ne subsiste que pour la SEULE famille sans
- *  entité identifiable : l'aura PROJETÉE par un tiers (`Combatant.auraMods`, dont le hook d'arène ne
+ *  entité identifiable : l'aura PROJETÉE par un tiers (`Combatant.passifsProjetes`, dont le hook d'arène ne
  *  propage pas toujours le trait émetteur) — « Aura » y est un nom de famille assumé, verrouillé par
  *  `etat-test-penalty.test.ts`. Ajouter une famille ici = un ARBITRAGE, pas un défaut technique. */
 function srcLabel(src: CodexTarget | undefined, nature: string, cat: Catalogue): string {
@@ -1156,10 +1156,10 @@ export { effectRef } from './types';
  * Les familles se SOMMENT entre elles (LDB 14 l.95).
  */
 export function combatTestPenaltyParts(c: Combatant, ctx: EtatTestCtx = {}, cat: Catalogue = catalogueDuProcessus()): ModLine[] {
-  // Auras de combat (`auraMods`, `aurasDuCombat`) : un trait ou un effet, pas un État — hors du gate
+  // Auras de combat (`passifsProjetes`, `aurasDuCombat`) : un trait ou un effet, pas un État — hors du gate
   // `ignoreStatePenalties` (LDB 42) et dans leur PROPRE pool (LDB 85 l.262).
   const auras: PoolCandidate[] = [];
-  for (const m of c.auraMods ?? []) if (m.op.op === 'testMod' && m.op.characteristic == null) auras.push({ amount: m.op.amount, nature: t('cond.natureAura'), src: m.src });
+  for (const m of c.passifsProjetes ?? []) if (m.op.op === 'testMod' && m.op.unite == null && m.op.characteristic == null && etatScopeApplies(m.op, ctx, cat)) auras.push({ amount: m.op.amount, nature: t('cond.natureAura'), src: m.src });
   const out: ModLine[] = [];
   for (const best of [gagnantsDesEtats(c, ctx, cat).pourcent, poolWinner(auras)]) {
     if (best?.amount) out.push({ label: srcLabel(best.src, best.nature, cat), value: best.amount, famille: 'jet', ref: best.src });
@@ -1192,7 +1192,7 @@ export function isMovementSkill(skill: string | undefined = undefined, cat: Cata
  *  portée de l'attaque quand le Test en est une. */
 export interface EtatTestCtx { skill?: string; sense?: PairedSense; disease?: string; movement?: boolean; characteristic?: CharKey; attaque?: Exclude<PorteeDAssaut, 'all'>; contexte?: ContexteDeTest; psych?: string;
   /** Les Groupes de l'interlocuteur du Test (`FlowTest.vsGroups`). */
-  groupes?: readonly string[] }
+  vsGroups?: readonly string[] }
 
 /** Le Test implique-t-il un déplacement (LDB 16 l.35, l.64) ? Compétence classée `movement`, ou Test que
  *  l'appelant déclare tel (`movement` — l'Empoignade, LDB 16 l.64). */
@@ -1379,7 +1379,7 @@ export function isActionLocked(c: Combatant, cat: Catalogue): boolean {
  */
 export function endOfRound(
   c: Combatant, rng: RNG, idNeuf: FabriqueDId, resolveTrapping: TrappingResolver | undefined = undefined,
-  cat: Catalogue = catalogueDuProcessus(),
+  cat: Catalogue = catalogueDuProcessus(), now?: number,
 ): RetraitDEffets {
   const log: EntreeDuJournal[] = [];
   // CRB 038 l.92. Les effets de cette fin de Round peuvent ouvrir un nouveau délai.
@@ -1407,7 +1407,7 @@ export function endOfRound(
     // L'ancrage du re-jeu est celui MEMORISE sur l'effet a sa pose (`applyOps` l'y stampe) : il se relaie,
     // il ne se reconstruit pas.
     applyOps(c, e.opsPerRound, {
-      auteurId: null, label: e.label, rng, idNeuf, resolveTrapping, catalogue: cat, source: e.source, sourceSpellId: e.sourceSpellId, effectId: e.effectId, origineDuCoup: e.origineDuCoup, drDIncantation: e.drDIncantation, critiqueId: e.critiqueId,
+      auteurId: null, label: e.label, rng, idNeuf, resolveTrapping, catalogue: cat, now, source: e.source, sourceSpellId: e.sourceSpellId, effectId: e.effectId, origineDuCoup: e.origineDuCoup, drDIncantation: e.drDIncantation, critiqueId: e.critiqueId,
     }).forEach((l) => log.push(l));
   }
   // CRB 037 l.51 ; CRB 038 l.154. Le dernier Round de suffocation se joue avant la fin de l'effet.

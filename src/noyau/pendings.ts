@@ -508,7 +508,7 @@ export interface ShipManeuverParticipant extends RollParticipant {
 /** Contributeur ARTILLEUR d'un Tir de batterie (MDG 14) — MÊME forme qu'un rôle de manœuvre (un rôle,
  *  son DR) : alias du contributeur de Test d'équipage (une seule structure pour les 3 flux jumeaux). */
 export type ShipBatteryParticipant = ShipManeuverParticipant;
-/** TIR DE BATTERIE en Test d'équipage (MDG 14 l.128) : les Artilleurs lancent, DR sommés (essentiel ×2) + Moral →
+/** TIR DE BATTERIE en Test d'équipage (MDG 14 l.128) : les Artilleurs lancent, DR sommés (essentiel ×2) + DR plats du navire →
  *  un **DR PARTAGÉ** qui remplace le jet de touche de chaque pièce du bord `side` qui porte sur `targetId`. */
 export interface PendingShipBattery extends MultiPending<ShipBatteryParticipant> {
   shipId: string;
@@ -516,7 +516,6 @@ export interface PendingShipBattery extends MultiPending<ShipBatteryParticipant>
   /** Bord qui porte (dérivé de la cible via `targetArc`) — détermine les pièces qui tirent. */
   side: FireArc;
   essentialRoleId?: string;
-  moraleScore: number;
   /** Manque de bras global (MDG 14 l.55) : −2 DR/tranche de 10 % manquant + plafond Succès Minime. */
   undercrew?: { dr: number; capSuccesMinime: boolean };
   /** DR plats du Test d’équipage, dont les lignes nommées `modsDR`. */
@@ -524,7 +523,7 @@ export interface PendingShipBattery extends MultiPending<ShipBatteryParticipant>
   modsDR?: LigneDeDR[];
 }
 /** Manœuvre navale en TEST D'ÉQUIPAGE (MDG 13-14) : chaque rôle tenu lance son Test, les DR sont sommés (rôle
- *  essentiel ×2) + la bande de Moral ; le total tient lieu de DR de Navigation. La direction (`turnSteps`, choisie
+ *  essentiel ×2) + les DR plats du navire ; le total tient lieu de DR de Navigation. La direction (`turnSteps`, choisie
  *  au pré-jet OptionChooser) s'applique à la confirmation (`jetValider('manoeuvreDuNavire')`). */
 export interface PendingShipManeuver extends MultiPending<ShipManeuverParticipant> {
   shipId: string;
@@ -533,11 +532,9 @@ export interface PendingShipManeuver extends MultiPending<ShipManeuverParticipan
   turnSteps: number;
   /** id du rôle essentiel (DR ×2) — lu du type de Test 'manoeuvre'. */
   essentialRoleId?: string;
-  /** Moral du navire → bande ±DR au total (MDG 14). */
-  moraleScore: number;
   /** Manque de bras global (MDG 14 l.55) : −2 DR/tranche de 10 % manquant + plafond Succès Minime. */
   undercrew?: { dr: number; capSuccesMinime: boolean };
-  /** Sabotage (MDG 14 l.45-47) : −1..−5 DR plats au total du Test d'équipage (`shipSaboteurDR`). */
+  /** DR plats du navire au total du Test d'équipage (`drPlatsDEquipage`). */
   extraDR?: number;
 }
 /** CHANSON DE MARIN en attente (Talent, MDG 09 l.32-40) : le chanteur choisit sa chanson CONNUE (pré-jet,

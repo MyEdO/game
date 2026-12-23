@@ -23,6 +23,7 @@ import { appliquerLIntentionDUnSiege } from '../intentionsDeSiege';
 import { refusDeDecisionDeGroupe, withActingSeat } from '../netOwnership';
 import { makeRNG } from '../../engine/dice';
 import type { RaisonDuRefus } from '../../engine/journal';
+import { statutTenu } from '../../engine/social';
 
 const livre = livreDe(catalogueDuBanc());
 let banc: Banc;
@@ -170,8 +171,8 @@ describe('engagement par plan et par budget (MyEdO/game#5601)', () => {
     const niveau = niveauDeLEngagement(engage, catalogue());
     expect(niveau).toBeGreaterThan(1);
     expect(draftStatus(d, niveau, catalogue())).not.toEqual(draftStatus(d, 1, catalogue()));
-    const cout = gagesHebdo({ career: 'chasseur', careerLevel: niveau }, catalogue());
-    expect(gagesHebdo(carriereDeLEngagement(engage, catalogue()), catalogue())).toEqual(cout);
+    const cout = gagesHebdo(statutTenu({ career: 'chasseur', careerLevel: niveau }, catalogue()), catalogue());
+    expect(gagesHebdo(statutTenu(carriereDeLEngagement(engage, catalogue()), catalogue()), catalogue())).toEqual(cout);
 
     const avant = banc.getState().prochainId;
     banc.getState().recruterLeHeros(engage, undefined, { aGages: true });

@@ -25,7 +25,7 @@ import { applyOps, resolveFormula, FORMULA_OBJECT_KEYS, type Formula } from '../
 import { activityById, activityAvailableAt } from '../engine/activities';
 import { findEffectTableById } from '../data/effectTables';
 import { schema as activitiesSchema } from '../data/schemas/defs/activities';
-import { actorStatus, statusMeets } from '../engine/social';
+import { actorStatus, statusMeets, statutTenu } from '../engine/social';
 import { aPassifVisible } from '../engine/trauma';
 import { buildActorView } from '../engine/actorView';
 import { ACTIVITIES, careers } from '../data';
@@ -45,6 +45,7 @@ import { parserSousCatalogue } from '../data/schemas/catalogue/references';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { faitsDe } from '../engine/faits';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
+import { pointsDesEffets } from '../engine/auStatut.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -130,7 +131,7 @@ describe('Exemption de Statut (LDB 09 l.99) — DÉRIVÉE du registre des carri�
   /** Les carrières dont le Statut d'ENTRÉE (niveau 1) n'atteint pas Bronze 1 : « sans ressources ». */
   const sansRessources = careers
     .map((c) => c.id)
-    .filter((id) => !statusMeets(actorStatus({ career: id, careerLevel: 1 }), { tier: 'bronze', standing: 1 }));
+    .filter((id) => !statusMeets(statutTenu({ career: id, careerLevel: 1 }), { tier: 'bronze', standing: 1 }));
 
   it('le registre en porte au moins une, et Mendiant en est', () => {
     expect(sansRessources.length).toBeGreaterThan(0);
@@ -305,7 +306,7 @@ describe('Mendier de bout en bout, par le Flow de son offre (LDB 09 l.97-99)', (
 
   const heroId = () => banc.getState().party[0].id;
   const bourse = () => toBrass(bourseOf(banc.getState().party[0]));
-  const standing = () => (banc.getState().party[0].activeEffects ?? []).reduce((n, e) => n + (e.statusMod ?? 0), 0);
+  const standing = () => pointsDesEffets(banc.getState().party[0]).reduce((n, p) => n + p, 0);
 
   /** Pratique Mendier, pose le Test (`success`, `sl`), puis draine : le d100 d'être surpris est posé à `surpris`, toute
    *  table tirée garde son dé. Rend les étapes jouées. */

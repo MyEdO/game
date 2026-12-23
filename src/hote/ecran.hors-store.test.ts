@@ -76,6 +76,7 @@ import { redigerLEntree } from './journal';
 import { etablissementDeTest, lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { avecLaPosition } from '../noyau/compagnies';
 import { humanizeRefus } from '../noyau/codex/refus';
+import { moralDeTest } from '../engine/moralDeTest.testkit';
 
 const CATALOGUE = catalogueDeLaPartie([]);
 
@@ -137,7 +138,7 @@ describe('la pastille d’une offre par candidat (`combat.offres`)', () => {
 describe('les modificateurs de visibilité dans l’écran de jet (MDG 13 l.234-243)', () => {
   const brouillard = { type: 'puce', libelle: 'Brouillard', valeur: '−2 DR' };
   const vessel = (): CampaignVessel => ({
-    uid: 'navire-1', vehicleId: 'cogue', morale: { score: 75, lastMoraleWeek: 0, factors: [] },
+    uid: 'navire-1', vehicleId: 'cogue', jauges: moralDeTest(),
     meteosImposees: [{ label: 'Brouillard', jusqua: 30 * MINUTES_PER_DAY, meteo: { visibilite: { id: 'brouillard' } } }],
   });
   const zones = (etat: Jeu) => zonesDeLEcran(

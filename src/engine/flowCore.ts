@@ -23,13 +23,14 @@
  * délègue (appliquer une feuille, ouvrir une modale de Test, suspendre, reprendre) vit chez ses hôtes
  * du noyau (`runFlow`, `runCombatFlow`…).
  */
-import { casierPorte, rangDeGravite, type Casier } from './justice';
+import { casierPorte, rangDeGravite } from './justice';
 import { contactPorte, contactPresent, memeContact, type Contact } from './contacts';
 import { INDICE_TEMPLATE, type IndiceTemplate } from './indiceDeLInstance';
 import type { z } from 'zod';
 import type {
   ArbreDeFlow,
   EffetDeclencheMoteur,
+  EcartDeStatut,
   JetDecidable,
   Opposition,
   Condition,
@@ -47,7 +48,8 @@ import { garanti } from '../lib/garanti';
 import { catalogueDu } from './catalogueDu';
 import type { RaisonDuRefus } from './journal';
 import { rangDuMois, toDate } from './clock';
-import type { CharKey, Difficulty, EffectSource, HitLocation } from './types';
+import type { Status } from './money';
+import type { CharKey, Combatant, Difficulty, EffectSource, HitLocation } from './types';
 import { relationBetween, type Camp } from './relations';
 import { classesDeCarriere, groupMatch } from './groups';
 import { estNomDAttaqueGratuite, estNomDOpACrochet, opDemandeUnDe } from './faitsDOp';
@@ -60,7 +62,7 @@ import { refCouvre, type Id } from '../data/schemas/grammaire/ref';
 // Type SEUL (effacé à la compilation — aucun cycle runtime) : `StakeRef` est la forme canonique de la
 // zone d'enjeu, et la redéclarer ici serait la 2ᵉ source du même vocabulaire que #1117 combat.
 import type { StakeRef } from '../data';
-import { actorStatus, statusMeets, type PorteurDeStatut } from './social';
+import { actorStatus, ecartDeStatuts, statusMeets, statutTenu } from './social';
 import { gelerLaConstante } from '../lib/gelerProfond';
 import { estObjet } from '../lib/objet.mjs';
 import { unitesDuTrapping } from './items';
@@ -175,15 +177,15 @@ export type ActorRef = 'target' | 'caster';
 /** Donnée numérique d'un acteur (`size` = ordinal de Taille SIZE_ORDER, lu contre un littéral ; `cranDeTaille` = cran
  *  de Taille sur l'échelle du cœur, lu contre le cran d'un autre acteur ; `advantage` = Avantage ; `blessuresRecues` =
  *  les Blessures qu'il reçoit de la touche courante, LDB 51 l.17). */
-export type ActorField = 'woundsCurrent' | 'woundsMax' | 'size' | 'cranDeTaille' | 'advantage' | 'blessuresRecues' | 'armureDuCorps' | 'meilleureArme' | 'armesAPoudre' | 'joursSansManger';
+export type ActorField = 'woundsCurrent' | 'woundsMax' | 'size' | 'cranDeTaille' | 'advantage' | 'blessuresRecues' | 'armureDuCorps' | 'meilleureArme' | 'armesAPoudre' | 'joursSansManger' | 'age';
 /** Référence à UNE Caractéristique EFFECTIVE d'un acteur (`bonus:true` → son Bonus). Toutes les
  *  Caractéristiques sont exposées (pas de champ ad hoc) — lues par les seuils relatifs, ex. Voie d'eau
  *  « coule à Endurance » ⇔ `{who:'target', characteristic:'endurance'}` (MDG 13). */
 export type CharRef = { who: ActorRef; characteristic: CharKey; bonus?: boolean };
 /** SUJET d'une comparaison `compare` : `who` (cible/lanceur) × (une donnée fixe, la valeur/stacks d'un
- *  État nommé, une Caractéristique, ou la valeur d'une Compétence — 0 si absent → « la cible a l'État X » ⇔
+ *  État nommé, une Caractéristique, son écart de Statut avec l'autre acteur ou avec le lieu, ou la valeur d'une Compétence — 0 si absent → « la cible a l'État X » ⇔
  *  `{who:'target', condition:X} >= 1`). */
-export type CompareSubject = { who: ActorRef; field: ActorField } | { who: ActorRef; condition: string } | CharRef | { who: ActorRef; skill: { id: string } };
+export type CompareSubject = { who: ActorRef; field: ActorField } | { who: ActorRef; condition: string } | CharRef | { who: ActorRef; skill: { id: string } } | { who: ActorRef; ecart: EcartDeStatut } | { who: ActorRef; ecartAvecLeLieu: 'echelon' } | { who: ActorRef; jauge: { id: string } };
 /** Opérateur de comparaison (Condition `compare`). */
 export type CompareOp = '>=' | '<=' | '==' | '<' | '>';
 /** Vue d'un acteur lue par les Conditions d'acteur (`compare`/`relation`/`has`) : id + PB + Taille/
@@ -232,6 +234,13 @@ export interface ActorView {
   armesAPoudre?: number;
   /** Jours consécutifs sans manger (`HungerState.days`), 0 nourri. CRB 039 l.191 */
   joursSansManger?: number;
+  /** Âge en années (`HeroDetails.age`), absent d'une fiche qui n'en dit pas. LDB 05 l.711 */
+  age?: number;
+  /** Score de chaque jauge de personnage (`jauges.json`), sa base sans état, lu par `compare` via `{who, jauge}`. */
+  jauges?: Readonly<Record<string, number>>;
+  /** Statut effectif devant un public, les ids de ses Groupes (`actorStatus`), lu par `compare` via `{who, ecart}`. Absent sans
+   *  carrière. LDB 08 l.9-11 ; DPG 19 l.101 */
+  statut?: (devant: readonly string[]) => Status;
 }
 
 /** SÉLECTEUR de héros d'une Condition de groupe : un héros au moins (`any`), tout le groupe (`all`), ou
@@ -250,25 +259,7 @@ export interface ActiviteDuTest { id: string; gibier?: string; milieux: readonly
 export interface ConditionCtx {
   flags: Record<string, boolean>;
   gameTime: number;
-  party?: { id?: string; dead?: boolean; items?: { trappingId?: string; qty?: number; spec?: string }[];
-    /** Compétences possédées (#711 `skill`) — instances brutes, comme `Combatant.skills`. */
-    skills?: { id: string; spec?: string; advances?: number }[];
-    /** Talents possédés (`talent`) — instances brutes, comme `Combatant.talents`. */
-    talents?: readonly { talentId: string; spec?: string }[];
-    /** Carrière/espèce/niveau de carrière courants (#711 `career`/`species`/`status`) — bruts,
-     *  comme `Combatant.career`/`species`/`careerLevel`. */
-    career?: string; species?: string; careerLevel?: number;
-    /** Carrières un jour portées (`classeDeCarriere` `depuis: 'toujours'`), comme `Combatant.careerHistory`. */
-    careerHistory?: Readonly<Record<string, number>>;
-    /** Le héros connaît un expert (`expertConnu`), comme `Combatant.expertConnu`. */
-    expertConnu?: true;
-    /** Ce que la justice retient de lui, comme `Combatant.casier`. */
-    casier?: Casier;
-    /** Ses Contacts, comme `Combatant.contacts`. */
-    contacts?: readonly Contact[];
-    /** Effets actifs (`statusMod` : Standing temporaire lu par `actorStatus` ; `effectId` : l'effet durable lu par la
-     *  Condition `effetDurable`). */
-    activeEffects?: readonly (NonNullable<PorteurDeStatut['activeEffects']>[number] & { effectId?: string })[] }[];
+  party?: readonly Combatant[];
   money?: Purse;
   /** Budget d'Activités NET de chaque participant de l'intermède ouvert, par id de héros — lu par la Condition
    *  `activitesDuGroupe`. Absent hors intermède. */
@@ -295,6 +286,9 @@ export interface ConditionCtx {
    *  `target` = l'unité affectée (la « cible » du sous-Flow) ; `caster` = le lanceur/porteur. */
   target?: ActorView;
   caster?: ActorView;
+  /** L'interlocuteur du Test, que ses champs `vsGroups` et `vsStatus` décrivent ; lu par les Conditions `interlocuteur` et
+   *  `ecartAvecLInterlocuteur`, celle-ci depuis la cible, le testeur. LDB 08 l.57-83 */
+  interlocuteur?: { groups: readonly string[]; statut?: Status };
   /** Marge / DR du contexte (jet d'incantation, opposition de manœuvre) — lu par `slThreshold`. */
   sl?: number;
   /** DR du lancer que lit un `slThreshold` par son `de`. LRCC 23 l.235 ; LDB 47 l.17 */
@@ -414,6 +408,15 @@ function lireLeSujet(sel: CompareSubject, ctx: ConditionCtx): number | undefined
   if ('condition' in sel) return a.conditions[sel.condition] ?? 0;
   if ('characteristic' in sel) { const v = a.chars[sel.characteristic]; return sel.bonus ? Math.floor(v / 10) : v; }
   if ('skill' in sel) return a.competences?.[sel.skill.id];
+  if ('jauge' in sel) return a.jauges?.[sel.jauge.id];
+  if ('ecartAvecLeLieu' in sel) {
+    const lieu = ctx.monde?.echelonDuLieu;
+    return a.statut && lieu && ecartDeStatuts(sel.ecartAvecLeLieu, a.statut([]), { tier: lieu, standing: 0 });
+  }
+  if ('ecart' in sel) {
+    const autre = sel.who === 'caster' ? ctx.target : ctx.caster;
+    return a.statut && autre?.statut && ecartDeStatuts(sel.ecart, a.statut(autre.groups), autre.statut(a.groups));
+  }
   return a[sel.field];
 }
 
@@ -561,6 +564,12 @@ export function evalCondition(cond: Condition, ctx: ConditionCtx, cat: Catalogue
       if (lhs == null || rhs == null) return false; // acteur absent → false
       return applyCompareOp(lhs, cond.op, rhs);
     }
+    case 'interlocuteur': return cond.groupes.some((g) => groupMatch(g, ctx.interlocuteur?.groups ?? [], cat));
+    case 'ecartAvecLInterlocuteur': {
+      const testeur = ctx.target?.statut;
+      const autre = ctx.interlocuteur?.statut;
+      return !!testeur && !!autre && applyCompareOp(ecartDeStatuts(cond.ecart, testeur(ctx.interlocuteur!.groups), autre), cond.op, cond.value);
+    }
     case 'slThreshold': {
       const seuil = valeurComparee(cond.value, ctx);
       return seuil != null && applyCompareOp(drLu(ctx, cond.de) ?? 0, cond.op, seuil);
@@ -580,6 +589,7 @@ export function evalCondition(cond: Condition, ctx: ConditionCtx, cat: Catalogue
     case 'engaged': return !!ctx.engaged;
     case 'aBougeOuAgi': return !!ctx.aBougeOuAgi;
     case 'elanEnJeu': return !!ctx.elanEnJeu;
+    case 'environnement': return ctx.monde?.environnement === cond.est;
     case 'horsDeSonTerrain': return ctx.target?.horsDeSonTerrain === true;
     case 'etapeEnSaisonFroide': {
       const saison = ctx.enRoute?.etape?.saison;
@@ -651,7 +661,7 @@ export function evalCondition(cond: Condition, ctx: ConditionCtx, cat: Catalogue
     case 'effetDurable': return matchParty(ctx, 'any', (m) => effetAgit(m, cond.id));
     case 'talent': return matchParty(cond.portee === 'compagnie' ? { ...ctx, party: ctx.compagnie?.porteurs } : ctx, cond.who ?? 'any', (m) => (m.talents ?? []).some((t) => refCouvre({ id: cond.id, spec: cond.spec }, { id: t.talentId, spec: t.spec })));
     case 'species': return matchParty(ctx, cond.who ?? 'any', (m) => m.species === cond.id);
-    case 'status': return matchParty(ctx, cond.who ?? 'any', (m) => statusMeets(actorStatus(cond.carriere === 'entree' ? { career: m.career, careerLevel: 1 } : m, cat), cond.atLeast));
+    case 'status': return matchParty(ctx, cond.who ?? 'any', (m) => statusMeets(cond.carriere === 'entree' ? statutTenu({ career: m.career, careerLevel: 1 }, cat) : actorStatus(m, cat, ctx.interlocuteur?.groups), cond.atLeast));
     case 'all': return cond.of.every((c) => evalCondition(c, ctx, cat));
     case 'any': return cond.of.some((c) => evalCondition(c, ctx, cat));
     case 'not': return !evalCondition(cond.of, ctx, cat);

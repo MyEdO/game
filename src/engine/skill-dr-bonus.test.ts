@@ -117,7 +117,7 @@ describe('skillDRBonus — bonus borné à un terrain (LDB 85 l.29 ; DSLF 125 l.
   it('se lit de même sur un objet, une aura et un effet actif', () => {
     const effet = mk();
     applyOps(effet, [enForet(3)], { auteurId: null, idNeuf: idsDeTest, catalogue: cat, rng: desDuTest });
-    const porteurs = [avec(objet('outil')), mk({ auraMods: [{ op: enForet(1) }] as never }), effet];
+    const porteurs = [avec(objet('outil')), mk({ passifsProjetes: [{ op: enForet(1) }] as never }), effet];
     expect(porteurs.map((c) => [dr(c, [CONIFERES]), dr(c, [PRAIRIE])])).toEqual([[2, 0], [1, 0], [3, 0]]);
   });
 

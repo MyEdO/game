@@ -1198,7 +1198,7 @@ function depenserPourLaReputation(get: Get, set: Set, h: Combatant, costBrass: n
   const lines: EntreeDuJournal[] = [entreeDeFait(h, faitDArgent(h, -costBrass), source)];
   payWithAllocation(get, set, { debits: soloPayer(h.id, fromBrass(costBrass)), motif: 'interlude' });
   if (delta === 0) return { lines };
-  const op = { op: 'statusMod', amount: delta } as const;
+  const op = { op: 'statusMod', amount: delta, pourLaProchaineAventure: 'pendant' } as const;
   lines.push({ sorte: 'differe', echeance: 'cloture', fait: { genre: 'effet', cible: h.id, camp: campOf(h), op, valeur: 1 }, nom: nomDe(h) });
   return { lines, closeOps: [op] };
 }

@@ -114,7 +114,11 @@ import { learnableSpells } from '../engine/grimoire';
 import { reussiteSansObjet, type GameOp } from '../engine/ops';
 import type { PsychTrait } from '../engine/psychology';
 import { identiteDeCiblage, refDeCible, type RefDeCible } from '../engine/psych/ciblage';
-import { actorStatus, statutDesGains, type StatutDesGains } from '../engine/social';
+import {
+  actorStatus,
+  type StatutDesGains,
+  statutDesGains,
+} from '../engine/social';
 import { isTradable } from '../engine/disponibilite';
 import {
   fromBrass,

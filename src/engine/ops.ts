@@ -75,6 +75,8 @@ import { choixDuTrait, tablesDuTirage, traitsOctroyes, type ChoixDuTrait } from 
 import { tirerUneCible } from '../data/schemas/catalogue/obsessions';
 import { rollMutation } from '../data/schemas/catalogue/mutations';
 import { easeExposure, corruptionEaseSteps, recoitLaCorruption } from './corruption';
+import { jouerLOpDeJauge } from './faitsDeJauge';
+import { passifsDesJaugesDuPersonnage } from './jauges';
 import { catalogueDu } from './catalogueDu';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { garanti } from '../lib/garanti';
@@ -251,7 +253,7 @@ export {
   estOpDeLaTenue,
   estOpDuMarche,
   estOpDuMonde,
-  estOpDuNavire,
+  estOpABord,
   estOpDuPaiementEnObjets,
   estOpDuFretDuLieu,
   estOpDuRavitaillementDuLieu,
@@ -277,9 +279,10 @@ export {
   type NomDOpDesHerosVises,
   type NomDOpDuGroupe,
   type NomDOpDuNavire,
+  type OpParcourue,
   type NomDOpDuTrajet,
   type NomDOpDuWalkerDeCombat,
-  type OpDuNavire,
+  type OpABord,
   type OpDuTrajet,
   estOpDesContacts,
 } from './faitsDOp';
@@ -476,7 +479,7 @@ function jetEspere(t: TermeDeJet): number {
 
 /** Somme des bonus de DR à une Compétence (`skill`, Spécialisation comprise) conférés au porteur — op `skillDRBonus` PASSIVE
  *  (`TraitData.passive`, lue PAR ID — Furtif : +Bonus d'Agilité au DR de Discrétion, LDB 85), PROJETÉE
- *  par une aura (`auraMods`), portée par une SÉQUELLE (`traumaPassiveMods` — LDB 18 l.61/l.72), OU
+ *  par une aura ou un rôle à bord (`passifsProjetes`), portée par une SÉQUELLE (`traumaPassiveMods` — LDB 18 l.61/l.72), OU
  *  TEMPORISÉE par un effet actif (`ActiveEffect.drBonus` — chansons de marin, MDG 09). Distincte de
  *  `skillMod` (valeur du Test) — consommée au calcul du DR d'un Test
  *  RÉUSSI (Discrétion de la Surprise, incantation, attaque, Test générique). Le `contexte` du Test borne chaque bonus : son
@@ -495,10 +498,10 @@ export function skillDRBonus(
   // donc annulable par Détermination/Insensible/prothèse. Les cicatrices sociales (LDB 18 l.61 et l.72)
   // portent `passiveKind: "intrinseque"` : liste d'annulateurs VIDE, leur DR survit à la Détermination.
   // Une séquelle à `skillDRBonus` SANS `passiveKind` tomberait, elle, en `douleur` (annulée par Insensible).
-  for (const m of traumaPassiveMods(c, cat)) n += deLOp(m.op);
-  // Auras — `aura.passive` projeté dans `auraMods` par `aurasDuCombat`. Sommé (le DR cumule),
+  for (const m of [...traumaPassiveMods(c, cat), ...passifsDesJaugesDuPersonnage(c, cat)]) n += deLOp(m.op);
+  // `passifsProjetes` : auras (`aurasDuCombat`) et rôles à bord (`passifsDesRolesABord`). Sommé (le DR cumule),
   // comme les passifs de trait.
-  for (const m of c.auraMods ?? []) n += deLOp(m.op);
+  for (const m of c.passifsProjetes ?? []) n += deLOp(m.op);
   // Effets ACTIFS temporisés (op `skillDRBonus` exécutée — chanson de marin « Jacques Bret », MDG 09 l.228).
   for (const e of effetsAgissants(c)) for (const b of e.drBonus ?? []) if ('skill' in b && matches(b.skill, b.domaine, b.milieux)) n += b.bonus;
   // Objets POSSÉDÉS (Boussole, MDG 14 l.275), hors du port comme `lockpicks`/`isRations` ; un objet qui se porte
@@ -568,8 +571,8 @@ export function offTerrainSuffocates(c: Combatant, cat: Catalogue = catalogueDuP
 }
 
 /** Somme des bonus de DR aux Tests d'une CARACTÉRISTIQUE (op `charDRBonus` — chanson « Camarades
- *  d'équipage » : +1 DR aux Tests de Sociabilité, MDG 09 l.236) : passifs de trait + auras + effets
- *  actifs. Consommée sur un Test RÉUSSI (même règle d'application que `skillDRBonus`/LDB 10 l.19). */
+ *  d'équipage » : +1 DR aux Tests de Sociabilité, MDG 09 l.236) : passifs de trait + jauges + auras +
+ *  effets actifs. Consommée sur un Test RÉUSSI (même règle d'application que `skillDRBonus`/LDB 10 l.19). */
 export function charDRBonusOf(c: Combatant, char: CharKey | undefined, cat: Catalogue = catalogueDuProcessus()): number {
   if (!char) return 0;
   let n = 0;
@@ -578,7 +581,7 @@ export function charDRBonusOf(c: Combatant, char: CharKey | undefined, cat: Cata
       if (op.op === 'charDRBonus' && op.characteristic === char) n += valeurSansTirage(op.bonus, c, cat);
     }
   }
-  for (const m of c.auraMods ?? []) if (m.op.op === 'charDRBonus' && m.op.characteristic === char) n += valeurSansTirage(m.op.bonus, c, cat);
+  for (const m of [...passifsDesJaugesDuPersonnage(c, cat), ...(c.passifsProjetes ?? [])]) if (m.op.op === 'charDRBonus' && m.op.characteristic === char) n += valeurSansTirage(m.op.bonus, c, cat);
   for (const e of effetsAgissants(c)) for (const b of e.drBonus ?? []) if ('characteristic' in b && !b.testBrut && b.characteristic === char) n += b.bonus;
   return n;
 }
@@ -1975,11 +1978,13 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         break;
       }
       case 'statusMod': {
-        const n = formuleDuCtx(o.amount, sujets, ctx);
-        if (n === 0) break;
+        const amount = formuleDuCtx(o.amount, sujets, ctx);
+        if (amount === 0 && !o.plancher) break;
+        const duree: Duration = o.pourLaProchaineAventure ? { scale: 'adventure' } : durationFromOp(o, ctx, sujets);
+        const { pourLaProchaineAventure: _aventure, ...passif } = { ...sansDuree(o), amount };
         target.activeEffects = target.activeEffects ?? [];
-        target.activeEffects.push({ label: nomDeSource(ctx), bonus: 0, duration: o.durationDays == null ? { scale: 'adventure' } : durationFromOp(o, ctx, sujets), statusMod: n });
-        appliquer({ op: 'statusMod', amount: n });
+        target.activeEffects.push({ label: nomDeSource(ctx), bonus: 0, duration: duree, passive: [structuredClone(passif)] });
+        appliquer({ ...sansDuree(o), amount }, duree);
         break;
       }
       case 'grantReverseToken': {
@@ -2196,6 +2201,12 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         if (!groupGate(o.onlyGroups)) break;
         // LDB 85 l.98, l.199
         constaterDeces(target, { genre: o.narration === 'unravel' ? 'dissolution' : 'bannissement' }, auteur, sortie, cat);
+        break;
+      }
+      case 'jauge': {
+        const { portees, entrees, sansObjet } = jouerLOpDeJauge(target, target.jauges, o, { now: ctx.now, rng, source: sourceDuLot(ctx), cat });
+        target.jauges = portees;
+        lines.push(...(sansObjet ? [entreeSansObjet(target, sansObjet)] : entrees));
         break;
       }
       case 'removeShipPoste': {
@@ -2694,8 +2705,6 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
       case 'breakBlade':
       case 'chain':
       case 'delayed':
-      case 'shipMorale':
-      case 'jauge':
       case 'shipCritical':
       case 'navireMod':
       case 'meteoImposee':
@@ -3125,12 +3134,14 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
       case 'offTerrainMod':
       case 'jetDeTraitDivise':
       case 'statutAuxTests':
+      case 'desertionALaRelache':
       case 'visionNocturne':
         // PASSIFS d'arme (Atouts/Défauts) lus PAR ID par `engine/qualities/dispatch` aux moments de combat —
         // INERTES dans le moteur d'ops (comme skillDRBonus/attackKeyword/mitigateIncoming).
         // `offTerrainMod` : passif POSITIONNEL (Créature marine/Aquatique), lu par offTerrainMoveCap/TestDR.
         // `statutAuxTests` : lu par `statutAuTest` (`engine/social.ts`).
         // `jetDeTraitDivise` : lu par `rollThreshold` (`diviseurDuJetDeTrait`).
+        // `desertionALaRelache` : passif de palier de jauge, lu à la relâche accordée (`seuilDeDesertion`, `noyau/shipCrew.ts`).
         // `visionNocturne` : passif de Talent, lu par `spectateurDe` (`noyau/visionState.ts`).
         break;
       case 'spendAdvantage': {
