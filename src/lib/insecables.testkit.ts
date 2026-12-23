@@ -1,4 +1,4 @@
-/** Ce qu'un test lit d'un texte posé à la page, que le kit rend insécable (`poserLesInsecables`). */
+/** Ce qu’un test lit d’un texte posé à la page, que le kit rend insécable (`poserLesInsecables`, `hotes/kit/textes.ts`). */
 
 /** `texte`, ses espaces insécables lues en espaces. */
 export const sansInsecables = (texte: string): string => texte.replace(/\u00a0|&nbsp;/g, ' ');

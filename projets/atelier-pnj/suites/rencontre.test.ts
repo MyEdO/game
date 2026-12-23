@@ -2,7 +2,7 @@
 /** La page Rencontres, au clic : composer une rencontre et ses deux camps, son terrain par la galerie, tirer, mesurer un
  *  combat par tâche, la jouer et en revenir avec son bilan, y placer ses pions, y poser des personnages depuis
  *  Personnages. MyEdO/game#7507, MyEdO/game#6553, MyEdO/game#5706, MyEdO/game#6541, MyEdO/game#6549 */
-import { texteDe } from '../../../hotes/kit/textes.testkit';
+import { texteDe } from '../../../src/lib/insecables.testkit';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { combatOuvert } from '../../../hotes/pions/ecranDeCombat';
 import { cliquer, jouerAuClic, presserLaFenetre } from '../../../hotes/pions/ecranDeCombat.testkit';

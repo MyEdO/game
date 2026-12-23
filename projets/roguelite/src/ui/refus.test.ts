@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { texteDe } from '../../../../hotes/kit/textes.testkit';
+import { texteDe } from '../../../../src/lib/insecables.testkit';
 import { rendre } from '../../../../hotes/pions/renduDAventure';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { determinationDe, varierLaReserve } from '../../../../src/engine/talentEffects';

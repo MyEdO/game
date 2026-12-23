@@ -2,7 +2,7 @@
 /** La fiche et les gestes de l'atelier : les Attaques de toutes les armes du PNJ, les descriptions des termes à la
  *  longueur choisie, l'aperçu et la fiche d'un terme, le PNJ au hasard sous ses cadenas, le PNJ en cours rouvert au
  *  rechargement, la troupe aux noms différents, ses homonymes numérotés, la sélection de Mes personnages. MyEdO/game#5817 */
-import { sansInsecables, texteDe } from '../../../hotes/kit/textes.testkit';
+import { sansInsecables, texteDe } from '../../../src/lib/insecables.testkit';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { entreeDe } from '../../../src/noyau';
 import { nomTire, personnageDuProfil } from '../atelier';

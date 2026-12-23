@@ -1,7 +1,7 @@
 /** Le pilotage de la page de l'atelier sous jsdom, partagé par ses suites : la page démarrée sur un stockage, ses gestes
  *  comme à la main, l'entité qu'elle garde, la preuve qu'elle montre la fiche que rend le noyau pour une entité, et une
  *  rencontre composée par la porte de l'édition. MyEdO/game#5705, MyEdO/game#6549 */
-import { texteDe } from '../../../hotes/kit/textes.testkit';
+import { texteDe } from '../../../src/lib/insecables.testkit';
 import { expect } from 'vitest';
 import { stockageWeb } from '../../../src/hote/stockageWeb';
 import { emptyNarratif, fautesDeLEntite, ficheDuCombattant, ficheEditee, type FicheDuPorteur, type SceneEntity } from '../../../src/noyau';
