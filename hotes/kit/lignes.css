@@ -108,9 +108,9 @@ tr.libelle-valeur>td.valeur.nombre{font-family:"Chiffres",sans-serif;font-weight
 .ligne-de-liste:is([data-jeu],[data-a]):hover:not(.choisie,.refusee){background:var(--reflet)}
 :where(.parchemin) .ligne-de-liste:is([data-jeu],[data-a]):hover:not(.choisie,.refusee){background:var(--voile)}
 .etiquette:is([data-jeu],[data-a]):hover{filter:brightness(1.25)}
-.ligne-de-liste.refusee{color:rgba(42,29,18,.42)}
-:where(.bois) .ligne-de-liste.refusee{color:rgba(243,230,198,.42)}
-:where(.bois .parchemin) .ligne-de-liste.refusee{color:rgba(42,29,18,.42)}
+.ligne-de-liste.refusee{color:var(--encre-voile)}
+:where(.bois) .ligne-de-liste.refusee{color:var(--creme-voile)}
+:where(.bois .parchemin) .ligne-de-liste.refusee{color:var(--encre-voile)}
 .ligne-de-liste.refusee .nom-propre{color:inherit}
 .ligne-de-liste.refusee :is(.etiquette,svg){opacity:.45}
 /* les options au bout d'une ligne de la fenêtre du bas (`fenetreDuBas`) : leurs plaques en rangée centrée, à 8, chacune

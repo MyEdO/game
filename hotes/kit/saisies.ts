@@ -10,6 +10,13 @@ import { ligneDeListe, puce } from './listes';
 export const segments = (options: (readonly [string, string, (string | null)?])[], la: string, attrs: string | ((cle: string) => string), { egaux = false } = {}) =>
   `<span class="segments${egaux ? ' egaux' : ''}" role="group" data-primitive="segments">${options.map(([k, n, refus]) => `<button type="button"${k === la ? ' class="la"' : ''} ${typeof attrs === 'string' ? attrs : attrs(k)} data-k="${esc(k)}" aria-pressed="${k === la}"${refus ? ` disabled data-bulle="${esc(refus)}"` : ''}>${n}</button>`).join('')}</span>`;
 
+/** Un réglage de la page elle-même : son nom, le geste `a` que joue chaque valeur (`[clé, nom]`), sa clé en `data-k`, et
+ *  la valeur tenue. */
+export interface ReglageDePage { nom: string; a: string; valeurs: readonly (readonly [string, string])[]; tenue: string }
+/** Les valeurs du réglage `r`. */
+export const valeursDuReglage = ({ a, valeurs, tenue }: ReglageDePage): string =>
+  segments(valeurs.map(([k, n]) => [k, esc(n)] as const), tenue, `data-a="${esc(a)}"`);
+
 /** Saisir un texte : le libellé de rubrique s'il y en a un, le champ, sa `valeur` ou l'`attente` d'un champ vide ;
  *  `nature` : un texte d'une ligne, un nombre, ou un texte sur plusieurs `lignes` ; `enSaisie` : l'état que dessinent
  *  les maquettes d'un champ d'une ligne qu'on est en train de remplir, un curseur fixe au bout de sa valeur ou de son

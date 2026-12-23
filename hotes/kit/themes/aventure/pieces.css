@@ -8,7 +8,7 @@
 .carte .c svg { vertical-align: -1px; margin-right: 4px; }
 .carte .ligne-etat { font: italic 12.5px/16px "Spectral", serif; letter-spacing: 0; color: var(--creme-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .carte.hors .ligne-etat { color: var(--cire-clair); }
-.carte .ligne-etat .marque { color: #f0a48e; font-style: normal; }
+.carte .ligne-etat .marque { color: var(--braise-3); font-style: normal; }
 .carte .ligne-etat .revient { color: #c3dccb; }
 .carte .ligne-etat.visee { white-space: normal; font-style: normal; line-height: 14px; }
 .carte .ligne-etat.visee.meilleure b { color: var(--or-eclat); }
@@ -39,7 +39,7 @@
 .paliers-apercu .prochain th .rub { color: var(--or-eclat); }
 .apercu .paliers-apercu .prochain td.offre { font-size: 1.2em; font-weight: 500; }
 .paliers-apercu .prochain .cout b { font-size: 1.3em; }
-.apercu .paliers-apercu .prochain td.prix.manque .cout { color: #ffb9a3; }
+.apercu .paliers-apercu .prochain td.prix.manque .cout { color: var(--braise-6); }
 @media (max-width: 700px) { .apercu .paliers-apercu td.offre { white-space: normal; } }
 .pastille-progres { position: absolute; right: 18px; top: -5px; width: 13px; height: 13px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff6c8, var(--or-eclat) 45%, var(--or-moyen)); box-shadow: 0 0 0 1px var(--contour), 0 0 10px var(--halo-vif); animation: pouls 1.6s ease-in-out infinite; pointer-events: none; }
 .socle-compagnie .rang-heros.serre .ligne-etat.visee { display: block; }

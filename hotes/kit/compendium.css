@@ -10,8 +10,8 @@
 #barre-du-compendium .champ{font-size:15px}
 #barre-du-compendium .champ>input{height:32px}
 #barre-du-compendium .fil{flex:1;min-width:0;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;padding-block:2px;font-size:13.5px;color:var(--creme-2)}
-#barre-du-compendium .fil .renvoi-du-codex{color:#f0d48a;border-bottom:1px solid rgba(240,212,138,.5)}
-#barre-du-compendium .fil b{font-weight:400;color:#f4e8ca}
+#barre-du-compendium .fil .renvoi-du-codex{color:var(--or-clair);border-bottom:1px solid rgba(240,212,138,.5)}
+#barre-du-compendium .fil b{font-weight:400;color:var(--creme-5)}
 #barre-du-compendium .plaque{flex:none;width:110px}
 #barre-du-compendium .croix{position:static}
 /* la liste : sa tête et son compte, le filtre de livre, les rangées de 23 px qui défilent, le rail de lettres */

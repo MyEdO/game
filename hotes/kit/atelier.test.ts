@@ -38,8 +38,8 @@ describe('le gabarit d’atelier', () => {
     expect(page.querySelector('[role="dialog"]')).toBeNull();
   });
 
-  it('un menu porte son choix sous ses gestes, la valeur tenue marquée', () => {
-    poser({ ...VUE, fichiers: { nom: 'Fichiers', gestes: [], choix: { nom: 'Thème', a: 'theme', valeurs: [['clair', 'Clair'], ['bois', 'Bois']], tenue: 'bois' } } });
+  it('un menu porte son réglage sous ses gestes, la valeur tenue marquée', () => {
+    poser({ ...VUE, fichiers: { nom: 'Fichiers', gestes: [], reglage: { nom: 'Thème', a: 'theme', valeurs: [['clair', 'Clair'], ['bois', 'Bois']], tenue: 'bois' } } });
     const valeurs = [...zone('barre-d-outils/fichiers').querySelectorAll<HTMLElement>('details [data-a="theme"]')];
     expect(valeurs.map((v) => [v.dataset.k, v.textContent, v.getAttribute('aria-pressed')])).toEqual([['clair', 'Clair', 'false'], ['bois', 'Bois', 'true']]);
   });

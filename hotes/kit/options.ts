@@ -13,7 +13,7 @@ import { cadre, croix, esc, picto, plaque, rond, signets } from './kit';
 import { auxSeparateurs, filet } from './listes';
 import { reglette, sceau } from './marques';
 import { defile } from './pages';
-import { segments } from './saisies';
+import { segments, valeursDuReglage, type ReglageDePage } from './saisies';
 import { etiquette, glose, releve, sousTitre, titre } from './textes';
 
 /** Le gabarit des options : au cartouche, l'entité qui nomme l'écran ; les préférences par volet ; les domaines des
@@ -70,6 +70,10 @@ const preference = (c: Controle, aide: Element | undefined, d: DessinsDeLHote): 
 const volet = (v: Entite, d: DessinsDeLHote): string =>
   v.elements.flatMap((x, k) => (estUnControle(x) ? [preference(x, v.elements[k + 1], d)] : [])).join('');
 
+/** Le réglage `r` de la page, en préférence. */
+const preferenceDePage = (r: ReglageDePage): string =>
+  `<div class="pref" data-id="${esc(r.a)}"><div class="l"><b>${esc(r.nom)}</b>${valeursDuReglage(r)}</div></div>`;
+
 /** Une règle maison `r` : son nom, la justification d'une valeur maison ; « Défaut » quand elle est surchargée, puis
  *  sa valeur ; son aide et la raison qui la ferme, lues quand elle est pointée ; son action. */
 function regle(r: Entite, d: DessinsDeLHote, pointee: boolean): string {
@@ -124,9 +128,9 @@ const duDomaine = (feuillets: readonly Entite[], rang: number): Entite => ({
  *  en signets, chacun ouvrant son premier feuillet ; le registre au feuillet ouvert (`o.pressee`, son id, le premier
  *  sans elle), la règle pointée (`o.survol`, son id) lisant son aide ; au-dessus de lui les avis des règles (le verrou d'un combat, les règles retirées) ; la croix du geste
  *  qui ferme. `o.rang` : le registre porte les règles du domaine ouvert depuis ce rang, que la page répartit à leur
- *  hauteur (`repartirLesRegles`), au lieu du feuillet de l'hôte. Sans règle, les préférences seules se posent sur le jeu
+ *  hauteur (`repartirLesRegles`), au lieu du feuillet de l'hôte. `o.page` : un réglage de la page, sous les préférences. Sans règle, les préférences seules se posent sur le jeu
  *  qu'elles voilent. */
-export function ecranDesOptions(z: Partial<ZonesDesReglages & ZonesDeLaPageDesReglages>, d: DessinsDeLHote, o: { pressee?: string; survol?: string; rang?: number } = {}): string {
+export function ecranDesOptions(z: Partial<ZonesDesReglages & ZonesDeLaPageDesReglages>, d: DessinsDeLHote, o: { pressee?: string; survol?: string; rang?: number; page?: ReglageDePage } = {}): string {
   const nomme = z['reglages.titre']?.[0];
   const domaines = (z['reglages.regles'] ?? []).map((e) => ({ e, feuillets: entitesDe(e) })).filter((x) => x.feuillets.length);
   const ouvert = domaines.find((x) => x.feuillets.some((f) => f.id === o.pressee)) ?? domaines[0];
@@ -135,7 +139,7 @@ export function ecranDesOptions(z: Partial<ZonesDesReglages & ZonesDeLaPageDesRe
   const fermer = z['reglages.gestes']?.find((b) => b.id === 'fermer');
   const cadres = [
     nomme ? cartoucheAuTitre({ icone: d.icone(OPTIONS.titre.icone), nom: esc(nomme.nom), sous: ouvert ? esc(ligneDe(nomme, 'sous')?.texte ?? '') : '', cle: 'titre', attrs: 'id="titre" data-piece="cartouche"' }) : '',
-    cadre((z['reglages.volets'] ?? []).map((v) => volet(v, d)).join(filet()), { fond: OPTIONS.cadres[0].fond, ruban: OPTIONS.cadres[0].ruban, classe: 'preferences', attrs: `data-piece="colonne-gestion" ${place(CADRES['colonne-gestion'])}` }),
+    cadre([...(z['reglages.volets'] ?? []).map((v) => volet(v, d)), ...(o.page ? [preferenceDePage(o.page)] : [])].join(filet()), { fond: OPTIONS.cadres[0].fond, ruban: OPTIONS.cadres[0].ruban, classe: 'preferences', attrs: `data-piece="colonne-gestion" ${place(CADRES['colonne-gestion'])}` }),
     signets(domaines.map(({ e, feuillets }) => ({ id: esc(feuillets[0].id), nom: esc(e.nom), compte: Number(ligneDe(e, 'nombre')?.texte), marque: e.elements.some((x) => x.type === 'icone') })),
       ouvert ? esc(ouvert.feuillets[0].id) : '', { attrs: `data-piece="signets" ${place(CADRES.signets)}` }),
     avis.length ? `<div class="avis-des-regles ombre" data-piece="avis" ${place(CADRES['avis-du-registre'])}${releve('avis')}>${defile(avis.map((l) => `<div>${esc(l.texte)}</div>`).join(''))}</div>` : '',

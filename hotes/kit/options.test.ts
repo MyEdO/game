@@ -33,6 +33,14 @@ describe('le gabarit des options (#4411, #7160)', () => {
     expect(jeuDuClic(page.querySelector('[data-piece="fermer"]'))).toEqual({ reglages: false });
   });
 
+  it('un réglage de la page prend place sous les préférences, sa valeur tenue marquée (#7617)', () => {
+    const volet = monter({ page: { nom: 'Matière', a: 'matiere', valeurs: [['claire', 'Claire'], ['sombre', 'Sombre']], tenue: 'sombre' } }).querySelector('[data-piece="colonne-gestion"]')!;
+    const pref = volet.querySelector('[data-id="matiere"]')!;
+    expect(pref.matches(':last-child'), 'sous les préférences').toBe(true);
+    expect(pref.querySelector('b')!.textContent).toBe('Matière');
+    expect([...pref.querySelectorAll<HTMLElement>('[data-a="matiere"]')].map((b) => [b.dataset.k, b.getAttribute('aria-pressed')])).toEqual([['claire', 'false'], ['sombre', 'true']]);
+  });
+
   it('une préférence se règle au clic de sa valeur, un volume à la prise de sa réglette, dont la poignée suit, une liste à ses deux pas ; tout au clavier', () => {
     const page = monter();
     const rapide = jeuDuClic(page.querySelector('[data-id="preference/combat-cadence/rapide"]'));

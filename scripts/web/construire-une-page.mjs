@@ -35,7 +35,7 @@ const THEMES = {
   edition: [...cadres, ...edition],
   campagne: [...gestion, '../pions/pageDeCampagne.css', '../pions/immersion/immersion.css'],
   gestion,
-  atelier: [...cadres, 'heros.css', 'parcours.css', 'atelier.css', ...edition, '../pions/plateaux/plateaux.css', 'themes/atelier.css', '../pions/ficheDePnj.css', 'themes/clair.css', 'themes/atelier/impression.css'],
+  atelier: [...cadres, 'heros.css', 'parcours.css', 'atelier.css', ...edition, '../pions/plateaux/plateaux.css', 'themes/atelier.css', '../pions/ficheDePnj.css', 'themes/atelier/impression.css'],
   'atelier-de-ville': [page, '../pions/immersion/immersion.css', '../pions/immersion/atelierEmprises.css'],
   aventure: [page, pions, 'tour.css', 'themes/aventure/base.css', 'ecran.css', 'ouverture.css', 'options.css', 'themes/aventure/ecran.css', 'themes/aventure/pieces.css',
     'fiche.css', 'themes/aventure/fiche.css', 'themes/aventure/services.css', 'themes/aventure/lieux.css'],
@@ -79,7 +79,7 @@ ${corps}
   }
 </script>
 `;
-  return construire({ racine, sortie, facade, entree }, html, 'pions.css', THEMES[theme].map((f) => join(KIT, f)), [habillageDuKit]);
+  return construire({ racine, sortie, facade, entree }, html, 'pions.css', [...THEMES[theme], 'themes/clair.css'].map((f) => join(KIT, f)), [habillageDuKit]);
 }
 
 /** Les planches de l'hôte et l'accueil du site fournissent leur propre document. */

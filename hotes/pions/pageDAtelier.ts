@@ -12,8 +12,7 @@ import {
   avecLeMessage, cadresDesPersonnages, dialogueDAtelier, vueDAtelier, type DialogueDAtelier, type DonneesDAtelier, type FicheDAtelier,
   type EncadreDAtelier, type LieuDAtelier, type OngletDAtelier, type PersonnagesDAtelier,
 } from './vueDAtelier';
-import { dessinsDeLaPage, installerLaPage, racineDeLaPage, themeDeLaPage } from './page';
-import type { ThemeDuKit } from '../kit/themes';
+import { dessinsDeLaPage, installerLaPage, racineDeLaPage, reglageDuTheme, choisirLeTheme, CHOISIR_LE_THEME } from './page';
 import { ouvrirLeCombat, type SourceVivante } from './ecranDeCombat';
 import { inspecteurDuPion, pionsDuPlacement } from '../../src/hote/editeur';
 import { bouton, ligne } from '../../src/hote/elements';
@@ -112,8 +111,7 @@ function monterLAtelier(racine: HTMLElement, projet: ProjetDAtelier) {
   message.id = 'toast';
   message.role = 'status';
   fichiers.append(champDeFichier('importer'), champDeFichier('convertir'));
-  const poserLaVue = installerLaPage();
-  const theme = themeDeLaPage('clair');
+  const poserLaVue = installerLaPage('clair');
   const ouvrirLaCreation = creationDAtelier(creation, poserLaVue);
 
   /** Pose la vue de l'état courant. Une valeur refusée se relit au document : les réglages et la rencontre ouverte se
@@ -123,7 +121,7 @@ function monterLAtelier(racine: HTMLElement, projet: ProjetDAtelier) {
     const cadres = lieu === 'rencontres' ? rencontresDAtelier(projet.pageDesRencontres.donnees())
       : cadresDesPersonnages(e.fiche, vueOuverte === 'reglages' ? { onglets: projet.onglets, saisie: projet.saisie(onglet, reserves) }
         : { personnages: projet.personnages(), ficheMontree: vueOuverte === 'fiche' }, optionsOuvertes);
-    poserLEcran(vue, monterLeGabarit('atelier', vueDAtelier(e, lieu, cadres, theme.lire()), { icone: dessinDeLIcone }), {
+    poserLEcran(vue, monterLeGabarit('atelier', vueDAtelier(e, lieu, cadres, reglageDuTheme()), { icone: dessinDeLIcone }), {
       forcer: [lieu === 'rencontres' ? 'atelier-droite/corps' : 'atelier-gauche/corps'], apres: poserLaVue,
     });
   }
@@ -377,8 +375,8 @@ function monterLAtelier(racine: HTMLElement, projet: ProjetDAtelier) {
           telecharger(fichier.nom, fichier.contenu);
           return dire('Fichier téléchargé');
         }
-        case 'theme':
-          theme.choisir(saisie.k as ThemeDuKit);
+        case CHOISIR_LE_THEME:
+          choisirLeTheme(saisie.k!);
           return dessiner();
         case 'creer': return creer(saisie.k as SorteDeCreation);
         case 'imprimer': return sortie(false, 'imprimer');

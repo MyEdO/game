@@ -9,3 +9,5 @@ export type ThemeDuKit = keyof typeof THEMES_DU_KIT;
 export function poserLeTheme(theme: ThemeDuKit): void {
   document.documentElement.dataset.themeDuKit = theme;
 }
+/** Le thème posé. */
+export const themePose = (): ThemeDuKit => (document.documentElement.dataset.themeDuKit as ThemeDuKit | undefined) ?? 'bois';

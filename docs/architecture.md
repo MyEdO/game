@@ -824,8 +824,8 @@ hotes/kit/                  LE KIT D'INTERFACE WEB COMMUN (#5220, zone `kit`) : 
                             à `construireUnePage` (`scripts/web/construire-une-page.mjs`). Elle produit le document et
                             sert `kit.css`, ses polices et `pions.css` selon le thème (`themes/`, campagne dans `pions/`).
                             La matière des primitives se choisit (`hotes/kit/themes.ts`) : bois et parchemin, ou clair
-                            (`themes/clair.css`), posée à la racine du document et gardée par `themeDeLaPage`
-                            (`hotes/pions/page.ts`).
+                            (`themes/clair.css`), posée à la racine du document par `installerLaPage` et
+                            choisie aux options de chaque page (`choisirLeTheme`, `hotes/pions/page.ts`).
                             La page de gestion de compagnie (`hotes/pions/pageDeGestion.ts`) monte le gabarit de gestion,
                             le panneau ou les onglets et transmet les gestes au projet.
                             `hotes/pions/editeurDuPlateau.ts` monte le gabarit d'édition sur une scène ou une carte.

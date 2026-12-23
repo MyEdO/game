@@ -31,7 +31,7 @@
 .nouvelle-ambition>[data-saisie="saisieObjet"]{flex:1;min-width:0}
 .nouvelle-ambition .champ{font-size:12.5px}
 .nouvelle-ambition .champ>input{height:21px;padding:0;text-indent:0;background:none;box-shadow:none}
-.nouvelle-ambition .champ>input::placeholder,.nouvelle-ambition .champ>.valeur-saisie{color:#8a7a5c}
+.nouvelle-ambition .champ>input::placeholder,.nouvelle-ambition .champ>.valeur-saisie{color:var(--encre-4)}
 .nouvelle-ambition .champ>.valeur-saisie{padding:0;overflow:visible}
 .nouvelle-ambition .curseur-texte{height:16px;margin-left:4px}
 .nouvelle-ambition>[data-saisie="fixe"]{display:none}
@@ -40,7 +40,7 @@
 #groupe .fond{display:flex;align-items:center;gap:30px;padding:8px 22px 0}
 #groupe .cases{flex:none;width:500px}
 #groupe .case-a-cocher{height:27px;font-size:14px}
-#groupe p{flex:1;margin:0;text-align:right;font-style:italic;font-size:14px;line-height:19px;color:#cfc2a4}
+#groupe p{flex:1;margin:0;text-align:right;font-style:italic;font-size:14px;line-height:19px;color:var(--creme-6)}
 
 /* la fin de séance que clôt un chapitre : une colonne par héros, celle du groupe */
 #seance .fond{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));padding:14px 4px 0}

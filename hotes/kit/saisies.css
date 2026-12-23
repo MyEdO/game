@@ -33,8 +33,8 @@
 .case-a-cocher>span{flex:1;min-width:0}
 .case-a-cocher>b{font-weight:600;font-size:12.5px;color:var(--encre-2)}
 .case-a-cocher>input:checked~b{color:var(--sang)}
-.fond.bois .case-a-cocher{color:#e6dabd}
-.fond.bois .case-a-cocher>b{color:#a8997a}
+.fond.bois .case-a-cocher{color:var(--creme-3)}
+.fond.bois .case-a-cocher>b{color:var(--creme-8)}
 .fond.bois .case-a-cocher>input:checked~b{color:var(--or)}
 .fond.bois .case-a-cocher>input:not(:checked)+.trou{background:#150c07;box-shadow:inset 0 1px 3px var(--noir),0 0 0 1px var(--filet-or)}
 /* la liste à choisir (`listeAChoisir`, MyEdO/game#5805, MyEdO/game#5814) : son champ, le bouton qui le vide et le chevron ;

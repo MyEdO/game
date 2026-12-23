@@ -14,8 +14,8 @@
 [data-piece="tablee"] .siege .tient{display:flex;align-items:center;gap:7px;margin-top:9px;min-height:50px}
 [data-piece="tablee"] .siege .tient i{font-size:12.5px;color:var(--creme-2)}
 [data-piece="tablee"] .siege.vous{box-shadow:0 6px 14px rgba(0,0,0,.7),0 0 0 1px #0c0705,inset 0 0 0 1px rgba(226,192,106,.75),0 0 22px rgba(255,214,140,.4)}
-[data-piece="tablee"] .siege.absent .q .nom-propre{color:#f0c8b4}
-[data-piece="tablee"] .siege.absent .q span{color:#f0a890}
+[data-piece="tablee"] .siege.absent .q .nom-propre{color:var(--braise-4)}
+[data-piece="tablee"] .siege.absent .q span{color:var(--braise-5)}
 [data-piece="tablee"] .siege.absent .tient .portrait{opacity:.55}
 [data-piece="tablee"] .siege.vide{background:rgba(20,12,7,.7);box-shadow:0 0 0 1px rgba(226,192,106,.3);border:1px dashed rgba(226,192,106,.35)}
 [data-piece="tablee"] .siege.vide .q b{display:block;font-weight:400;font-size:17px;line-height:34px;margin:-7px 0 -6px;color:var(--creme-2);font-family:"Fell";font-style:italic;letter-spacing:0;white-space:nowrap}

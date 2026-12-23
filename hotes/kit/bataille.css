@@ -16,8 +16,8 @@
 
 /* la Puissance, ce que le Round jouera, son facteur */
 #puissance .ligne-de-liste .rubrique{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-#puissance p{margin:0;font-style:italic;font-size:13px;line-height:17px;color:#e6dabd}
-#puissance .menace{color:#e08a6a}
+#puissance p{margin:0;font-style:italic;font-size:13px;line-height:17px;color:var(--creme-3)}
+#puissance .menace{color:var(--braise)}
 #puissance .facteur{display:flex;align-items:center;gap:8px}
 #puissance .facteur .plaque{flex:1;min-width:0}
 
