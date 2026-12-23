@@ -520,7 +520,7 @@ export type RaisonDuRefus =
       | 'noIntimiderTarget' | 'noAimTarget' | 'noMomentum' | 'noPosteManned' | 'noRank' | 'noReserveToVent' | 'noShieldsman' | 'noTeamToAid' | 'notAVehicle'
       | 'notAVessel' | 'notAtHelm' | 'notEngaged' | 'notMounted' | 'notRoundStart' | 'mainTenue' | 'personneNAgit' | 'bouclierUtilise'
       | 'sansCandidat' | 'sansCandidatDuContexte' | 'sansEntree' | 'effetSansRachat' | 'sansMalusDIvresse' | 'loadoutSwapped' | 'hullHasNoBody' | 'alreadyEngaged' | 'cannotMove'
-      | 'prone' | 'cannotRun' | 'courseDejaCourue' | 'encercle' | 'grappleResolved' | 'frappeEnAttente' | 'formationBloquee' | 'sansSortDissipable' | 'horsDIssue' | 'retenuAuCombat' }
+      | 'prone' | 'cannotRun' | 'courseDejaCourue' | 'encercle' | 'grappleResolved' | 'frappeEnAttente' | 'formationBloquee' | 'sansSortDissipable' | 'horsDIssue' | 'retenuAuCombat' | 'aucunGouffre' }
   | { motif: 'mouvementEpuise' | 'mouvementEntrelace' | 'nonPilote' | 'montureEmportee' | 'approcheNonArmee'; qui: NomDeDonnee }
   | { motif: 'frenzyMustAttack' | 'engageAilleurs'; qui: NomDeDonnee; cible: NomDeDonnee }
   | { motif: 'cibleGratuiteInterdite' | 'cibleNonVivante'; qui: NomDeDonnee; attaque: NomDeDonnee }
@@ -642,8 +642,8 @@ export type RaisonDuRefus =
   | { motif: 'pasLaMain' | 'doitSeDesengager' | 'paroiTropDifficile' | 'sommetInaccessible' | 'arriveeOccupee' | 'sauteurPasDebout'
       | 'meneurPasDebout'; qui: NomDeDonnee }
   | { motif: 'piedATerreRequis'; action: { id: string } }
-  | { motif: 'mouvementInsuffisant'; qui: NomDeDonnee; cout: number; geste: 'grimper' | 'enjamber' | 'sauter' | 'seSuspendre' }
-  | { motif: 'testSansAction'; qui: NomDeDonnee; test: 'escalade' | 'chute' }
+  | { motif: 'mouvementInsuffisant'; qui: NomDeDonnee; cout: number; geste: 'grimper' | 'enjamber' | 'sauter' | 'seSuspendre' | 'franchirLeGouffre' }
+  | { motif: 'testSansAction'; qui: NomDeDonnee; test: 'escalade' | 'chute' | 'saut' }
   | { motif: 'horsDePas' | 'formationAvantLeCombat' | 'herosVivantAttendu' | 'meneurEnCombat' | 'sautHorsDeLaCaseDuGroupe'
       | 'aucunSautVersLaCase' | 'accesHorsDePortee' | 'accesDejaOuvert' }
   | { motif: 'autreEtage'; etage: number }

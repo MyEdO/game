@@ -68,6 +68,7 @@ import { hasCondition, canTakeAction, isActionLocked, restrictingConditions, CON
 import { effectiveMovement } from '../../engine/encumbrance';
 import { cibleDeMeleeOuverte, isEngaged, isEngagedWith, meleeReachTiles, reachTiles } from '../../engine/engagement';
 import { isFlankOrRear } from './combatGeometry';
+import type { SautDeLaScene } from './jumpMove';
 import { facingToward, type Dir8 } from '../../geometry/dir8';
 import { groupMatch, groupesDe } from '../../engine/groups';
 import { isBestial, isTerritorial, isMindless, isStupid, degatsDeLEtatIgnores } from '../../engine/traits/dispatch';
@@ -139,6 +140,7 @@ export type EnemyAction =
   | { kind: 'poussee'; targetId: string; to: Pt }
   | { kind: 'deplacement'; to: Pt; thenTargetId: string; fuite?: true } // approche ; attaque après si adjacent ; `fuite` : fuite forcée (`fleeMove`)
   | { kind: 'franchir'; vers: Pt; geste: Franchissement['geste']; thenTargetId: string } // geste d'arête du joueur (`franchirLArete`) qui rapproche la route ; l'IA re-décide ensuite
+  | { kind: 'saut'; arrivee: Pt; thenTargetId: string } // saut du joueur (`sautsDuTour`) qui rapproche la route ; l'IA re-décide ensuite
   | { kind: 'liberation'; state: 'empetre' | 'en-flammes' } // se libérer / se rouler au sol (LDB 16 l.66/84)
   | { kind: 'depenseDeRessource'; resource: 'determination'; via: 'retirerEtat'; id: string } // dépense PROACTIVE de Détermination pour retirer un État verrouillant (Brisé) et se ressaisir (LDB 17 l.57-61)
   | { kind: 'empoignade'; targetId: string; resolution: 'briser' | 'test' } // Empoigné à son tour (LDB 14 l.161) : son Action EST le Test opposé de Force, OU « Briser » (Avantage supérieur) pour regagner sa liberté d'action puis re-décider
@@ -184,6 +186,11 @@ export interface EnemyTurnInput {
   /** Les mètres de Marche d'une case de ce Mouvement (`metresDeMarcheParCase`, `mount.ts`), l'échelle de ce que coûte un
    *  franchissement. ABSENT = l'échelle de la scène. CRB 032 l.13 */
   metresDeMarcheParCase?: number;
+  /** Les sauts de la scène que la réussite du Test couvre pour le corps qui se déplace (`sautsDeLaScene`), que sa route
+   *  emprunte ; ABSENT = aucun. LDB 15 l.76 ; CRB 032 l.39 */
+  sauts?: readonly SautDeLaScene[];
+  /** Le saut vers `arrivee`, de sa case, est-il ouvert au geste du joueur (`sautsOuverts`) ? ABSENT = non. */
+  sautOuvert?: (arrivee: Pt) => boolean;
   /** La zone que le geste du joueur accepte, posée sur la bataille (`battle.reachable`, `displayedReach`) : celle d'une
    *  Fuite (`completeFlee`) ou d'un Désengagement. ABSENT = la portée se calcule au Mouvement. LDB 15 l.68 ; #6793 */
   zonePosee?: ReadonlyMap<string, number>;
@@ -437,18 +444,19 @@ function bestAreaCenter(
 }
 
 /** Distances de marche aux `buts` (`distancesDeMarcheVers`) d'un combattant qui franchit aussi une arête par son geste
- *  (`franchissementsDeLaScene`) : au plus un franchissement, compté du Mouvement qu'il coûte. */
-function routeAvecFranchissements(scene: Scene, buts: Pt[], env: MoveEnv, cat?: Catalogue, echelle?: number): DistancesDeMarche {
+ *  (`franchissementsDeLaScene`) ou un gouffre d'un saut (`sauts`) : au plus un franchissement, compté du Mouvement qu'il
+ *  coûte. */
+function routeAvecFranchissements(scene: Scene, buts: Pt[], env: MoveEnv, sauts: readonly SautDeLaScene[], cat?: Catalogue, echelle?: number): DistancesDeMarche {
   const marche = distancesDeMarcheVers(scene, buts, env, cat);
-  const relais = franchissementsDeLaScene(scene, cat, echelle).flatMap((f) => {
+  const relais = [...franchissementsDeLaScene(scene, cat, echelle), ...sauts.map(({ de, arrivee, cases }) => ({ de, arrivee, mouvement: cases }))].flatMap((f) => {
     const apres = marche.vers(tileKey(f.arrivee.x, f.arrivee.y, f.arrivee.z ?? 0));
-    return apres === undefined ? [] : [{ avant: distancesDeMarcheVers(scene, [f.de], env, cat), cout: f.mouvement + apres }];
+    return apres === undefined ? [] : [{ ...f.de, distance: f.mouvement + apres }];
   });
+  const parUnFranchissement = distancesDeMarcheVers(scene, relais, env, cat);
   return {
     vers(k) {
-      const longueurs = [marche.vers(k), ...relais.map(({ avant, cout }) => { const d = avant.vers(k); return d === undefined ? undefined : d + cout; })];
-      const connues = longueurs.filter((d): d is number => d !== undefined);
-      return connues.length ? Math.min(...connues) : undefined;
+      const [aPied, franchie] = [marche.vers(k), parUnFranchissement.vers(k)];
+      return aPied === undefined || franchie === undefined ? aPied ?? franchie : Math.min(aPied, franchie);
     },
   };
 }
@@ -568,7 +576,7 @@ export function frappeEsperee(input: EnemyTurnInput, action: EnemyAction, depuis
  *  d'une Prière (`castInfoIsPrayer`), le Mouvement (l'attaque d'après est gardée à l'exécution) et la
  *  Détermination, qui ne sont pas l'Action. LDB 40 l.74 */
 function permisSousPriereImposee(a: EnemyAction, spells: readonly CastableSpell[]): boolean {
-  if (a.kind === 'deplacement' || a.kind === 'poussee' || a.kind === 'depenseDeRessource') return true;
+  if (a.kind === 'deplacement' || a.kind === 'saut' || a.kind === 'poussee' || a.kind === 'depenseDeRessource') return true;
   if (a.kind !== 'incantation' && a.kind !== 'incantationDeZone') return false;
   const sp = spells.find((s) => s.id === a.spell);
   return !!sp && castInfoIsPrayer(sp.data);
@@ -787,7 +795,7 @@ export function chooseEnemyAction(input: EnemyTurnInput): EnemyAction {
           }
       if (flying) mesure = contacts.length ? (k) => Math.min(...contacts.map((c) => chebyshev(tileFromKey(k), c))) : null;
       else {
-        const route = routeAvecFranchissements(scene, contacts, envDeMarche, input.catalogue, input.metresDeMarcheParCase);
+        const route = routeAvecFranchissements(scene, contacts, envDeMarche, input.sauts ?? [], input.catalogue, input.metresDeMarcheParCase);
         // Départ où l'empreinte ne tient pas (`walkReachableFrom`) : la marche en sort par ses voisins de pas (`reach` à 1).
         let depart = route.vers(hereKey);
         if (depart === undefined) for (const [k, d] of reach) {
@@ -1073,6 +1081,14 @@ export function chooseEnemyAction(input: EnemyTurnInput): EnemyAction {
       const reste = mesure(tileKey(f.arrivee.x, f.arrivee.y, f.arrivee.z ?? 0));
       if (reste === undefined || (ici !== undefined && reste >= ici)) continue;
       out.push({ action: { kind: 'franchir', vers: f.vers, geste: f.geste, thenTargetId: target.id }, kind: 'deplacement', utility: atk + positionValue(f.arrivee, target) - Weff.approachDist * reste, targetId: target.id, coord: f.arrivee });
+    }
+    // Le saut ouvert depuis sa case, dont l'arrivée rapproche la route plus que toute case où il marche.
+    const ouverts = movement > 0 ? (input.sauts ?? []).filter(({ de, arrivee }) => tileKey(de.x, de.y, de.z ?? 0) === hereKey && input.sautOuvert?.(arrivee)) : [];
+    const auMieux = ouverts.length ? Math.min(...[...reach.keys()].map((k) => mesure(k) ?? Infinity)) : 0;
+    for (const { arrivee } of ouverts) {
+      const reste = mesure(tileKey(arrivee.x, arrivee.y, arrivee.z ?? 0));
+      if (reste === undefined || reste >= auMieux) continue;
+      out.push({ action: { kind: 'saut', arrivee, thenTargetId: target.id }, kind: 'deplacement', utility: atk + positionValue(arrivee, target) - Weff.approachDist * reste, targetId: target.id, coord: arrivee });
     }
     return out;
   };

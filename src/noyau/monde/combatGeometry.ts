@@ -90,7 +90,8 @@ export function campAuContact(scene: Scene | null, battle: BattleState, active: 
  * Contraintes de déplacement de `mover` assemblées en UN point (le seul) : transit (`occupied`),
  * empreinte (`footprintN`), arrêt interdit (`cannotStopOn`). Tout calcul de portée/chemin d'un
  * combattant passe ce `MoveEnv` aux fonctions de `path.ts` → l'invariant « on ne finit pas sur une
- * autre créature » ne peut plus être oublié par un appelant. (`jump` non fixé : le combat ne saute pas.)
+ * autre créature » ne peut plus être oublié par un appelant. `jump` n'y est pas : le saut est un geste à part
+ * (`sautsDuTour`, `noyau/saut.ts`).
  */
 export function moveEnv(battle: BattleState, mover: Combatant, cat: Catalogue): MoveEnv {
   // `swim` : terrains d'élection du mover (op `offTerrainMod` — `eau` pour Aquatique/Amphibie/Créature
@@ -103,6 +104,14 @@ export function moveEnv(battle: BattleState, mover: Combatant, cat: Catalogue): 
     ...(swim.length ? { swim: new Set(swim) } : {}),
     ...(traverse ? { traverse } : {}),
   };
+}
+
+/** La case d'arrivée d'un franchissement est-elle interdite à `mover` : transit bloqué OU arrêt interdit, les deux
+ *  ensembles de son `MoveEnv` (on ne finit jamais sur une autre créature, `cannotStopOn`) ? */
+export function arriveeOccupee(battle: BattleState, mover: Combatant, to: Pt, cat: Catalogue): boolean {
+  const env = moveEnv(battle, mover, cat);
+  const k = tileKey(to.x, to.y, to.z ?? 0);
+  return env.blocked.has(k) || !!env.noStop?.has(k);
 }
 
 /**

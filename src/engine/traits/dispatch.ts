@@ -393,7 +393,8 @@ export function flyMeters(traits: TraitList | undefined, cat: Catalogue = catalo
   return t ? t.value ?? 0 : null;
 }
 
-/** Bond (LDB 85 l.63) : Charge/Course ×2 (et ignore les obstacles traversés). */
+/** Bond : le Mouvement doublé de la Charge et de la Course (`runMultiplier`), et du saut (`mouvementDeSaut`,
+ *  `engine/movement.ts`). LDB 85 l.63 ; CRB 115 l.37 */
 export function hasLeap(traits: TraitList | undefined, cat: Catalogue = catalogueDuProcessus()): boolean {
   return (traits ?? []).some((t) => !!entreeDe('traits', t.id, cat)?.capabilities?.leap);
 }

@@ -6,7 +6,7 @@
 >
 > Rédigé pour #6551 ; chaque citation est recopiée de `Source/`.
 
-Cette fiche couvre la section **The Dangerous Business of Getting from Here to There** du chapitre *Running the Game* du CRB (`CRB 076 l.142-228`) : routes et rivières, durées de trajet, et les quatre tables d10 de rencontres (**Travelling by Road**, **Travelling by River**, **Fellow Travellers**, **City Life**). Elle couvre aussi **Jumping Down** (`CRB 032 l.41-43`) et la vitesse d'escalade d'une échelle (`CRB 032 l.13`) ; le reste de *Getting Around* (Tests d'escalade, nage, monte, véhicules, `CRB 032`) est porté par #6977. **Foraging** (`CRB 030 l.23-27`) et les deux Talents qui le complètent ferment la fiche.
+Cette fiche couvre la section **The Dangerous Business of Getting from Here to There** du chapitre *Running the Game* du CRB (`CRB 076 l.142-228`) : routes et rivières, durées de trajet, et les quatre tables d10 de rencontres (**Travelling by Road**, **Travelling by River**, **Fellow Travellers**, **City Life**). Elle couvre aussi le saut, **Leaping** et **How Far, Though?** (`CRB 032 l.21-23`, `l.39`), **Jumping Down** (`CRB 032 l.41-43`) et la vitesse d'escalade d'une échelle (`CRB 032 l.13`) ; le reste de *Getting Around* (Tests d'escalade, nage, monte, véhicules, `CRB 032`) est porté par #6977. **Foraging** (`CRB 030 l.23-27`) et les deux Talents qui le complètent ferment la fiche.
 
 Le jeu n'a pas de MJ (AGENTS.md, règle 7) : chaque endroit où le texte s'en remet au GM est marqué **[au MJ]** et reçoit un arbitrage.
 
@@ -20,6 +20,7 @@ Le jeu n'a pas de MJ (AGENTS.md, règle 7) : chaque endroit où le texte s'en re
 - [TRAVELLING BY RIVER — table d10](#travelling-by-river--table-d10)
 - [FELLOW TRAVELLERS — table d10](#fellow-travellers--table-d10)
 - [CITY LIFE — table d10](#city-life--table-d10)
+- [Leaping — le saut](#leaping--le-saut)
 - [Jumping Down — chute volontaire](#jumping-down--chute-volontaire)
 - [Climbing — la vitesse sur une échelle](#climbing--la-vitesse-sur-une-échelle)
 - [Foraging — se nourrir en route](#foraging--se-nourrir-en-route)
@@ -120,6 +121,30 @@ Table `CRB 076 l.200-213`, donnée `src/data/tables.json › compagnons-de-route
 Table `CRB 076 l.215-228`, donnée `src/data/tables.json › vie-urbaine` (lieu `ville`), destinée à la traversée d'une ville (`CRB 076 l.183`). Descriptions d'ambiance, sans Test ni effet chiffré : Midden (`l.219`), Butcher's Shop (`l.220`), Burned Witch (`l.221`), Noble's Carriage (`l.222`), Witch Hunter's Notice (`l.223`), Sewer Grate (`l.224`), Street Preacher (`l.225`), Halfling Pie Stall (`l.226`), On Leave (`l.227`), Sleeping Ogre (`l.228`).
 
 **Implémente :** [État calculé](../implemente.generated.md#5edeplacementcity-life-table-d10)
+
+## Leaping — le saut
+
+> « These require an Athletics Test, though you may substitute a Perform (Acrobatics) Test if you take a moment to describe your acrobatic feats. » — `CRB 032 l.21`
+
+> « With a decent run-up and a successful Athletics Test, most Characters can leap around their Movement Characteristic in yards. Additional SL after the first can increase this by up to twice that distance » — `CRB 032 l.39`
+
+| Point | Règle | Réf |
+|---|---|---|
+| Distance à la réussite | le Movement en yards | `CRB 032 l.39` |
+| Distance aux SL | un yard de plus par SL après le premier, jusqu'à deux fois le Movement de plus | `CRB 032 l.39` |
+| Échec | le personnage tombe ([combat.md](combat.md#falling--la-chute)) | `CRB 032 l.21` |
+| Difficulté | Movement 3 ou moins : plus dure ; 5 ou plus : plus facile | `CRB 032 l.23` |
+| En combat | le Test prend l'Action | `CRB 034 l.17` |
+| En selle | Ride Test en Free Action, au Movement de la monture | `CRB 036 l.239` |
+| Trait Bond | Movement doublé au saut | `CRB 115 l.37` |
+
+**Lectures maison révisables** (#6790) : le livre ne chiffre ni la Difficulté de base ni l'ampleur de son changement, la base est **Challenging (+0 SL)** et le changement d'un cran ; il ne chiffre que le saut pris avec élan, le saut sans élan suit les mêmes valeurs ; « up to twice that distance » s'ajoute au Movement, soit trois fois le Movement au plus. Une distance qui demande des SL les exige du Test : en deçà, le personnage manque le bord.
+
+**Hors du code** : la Marginal Failure (-0 SL), qui laisse à quelqu'un une chance de rattraper le sauteur (`CRB 032 l.21`), tombe comme tout échec.
+
+Donnée : `src/data/regles.json › saut`, variante du cœur 5e (Tests `avec-elan` et `sans-elan`, champ `sautAuMouvement`) ; `src/data/actions.json › saut`.
+
+**Implémente :** [État calculé](../implemente.generated.md#5edeplacementleaping-le-saut)
 
 ## Jumping Down — chute volontaire
 

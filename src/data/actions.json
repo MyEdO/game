@@ -80,6 +80,43 @@
     ]
   },
   {
+    "id": "saut",
+    "type": "actions",
+    "label": "Saut",
+    "icon": "ressource/mouvement",
+    "surface": "situation",
+    "gate": [
+      "gouffre-a-sauter",
+      "saut-possible"
+    ],
+    "run": "armerLIntention",
+    "intent": "portee-saut",
+    "coutAction": "action",
+    "rule": {
+      "id": "saut",
+      "type": "regle"
+    },
+    "source": {
+      "book": "livre-de-base",
+      "page": 166,
+      "note": "LDB 15 l.76"
+    },
+    "rendu": null,
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 162,
+          "note": "CRB 034 l.17 ; CRB 036 l.239"
+        },
+        "coutDuCavalier": "gratuit"
+      }
+    ]
+  },
+  {
     "id": "mouvement",
     "type": "actions",
     "label": "Mouvement",

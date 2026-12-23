@@ -45,7 +45,7 @@ export const GATES_D_ACTION = [
   'a-la-barre', 'navire', 'vehicule', 'pause-de-round', 'reserve-a-evacuer', 'mouvement-non-entame',
   'momentum-transmissible', 'battement-de-lame-connu', 'adversaire-a-battre', 'porte-bouclier-du-crb', 'reaction-de-bouclier-disponible',
   'desarmement-connu', 'coup-bas-connu', 'a-mains-nues', 'desarmer-connu', 'adversaire-a-desarmer', 'adversaire-a-intimider', 'dressage-en-combat', 'animal-a-dresser', 'rang-a-transmettre',
-  'plateau-a-quitter', 'sortie-possible',
+  'plateau-a-quitter', 'sortie-possible', 'gouffre-a-sauter', 'saut-possible',
 ] as const;
 export type GateDAction = (typeof GATES_D_ACTION)[number];
 
@@ -73,7 +73,7 @@ export const RUNS_D_ACTION = [
 export type RunDAction = (typeof RUNS_D_ACTION)[number];
 
 /** Les PORTÉES d'intention qu'une action nomme (`intent`), implémentées par `INTENT_REACH` (`src/noyau/localIntent.ts`). */
-export const PORTEES_D_INTENTION = ['portee-mouvement', 'portee-course', 'portee-charge', 'portee-arme'] as const;
+export const PORTEES_D_INTENTION = ['portee-mouvement', 'portee-course', 'portee-charge', 'portee-arme', 'portee-saut'] as const;
 export type PorteeDIntention = (typeof PORTEES_D_INTENTION)[number];
 
 /** Les modes ARMABLES de `battle.action` (`BattleState.action`) : le `mode` d'une action `armed`, et `teleportation`,

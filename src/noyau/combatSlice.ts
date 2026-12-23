@@ -113,6 +113,8 @@ import {
   markActed,
   noteApproachMove,
   journaliserLEscalade,
+  sautVersLaCase,
+  sealApproachMoves,
   clearApproachMoves,
   frenzyTarget,
   finishCombatEnd,
@@ -146,7 +148,9 @@ import {
 import { resolveWeaponArea } from './combatArea';
 import { removeEntity, applyZoneCrossings, displaceSmaller } from './combatPlacement';
 import { hasBattement, hasDesarmer, dualStrikeDefensePenalty, attackModesFor } from '../engine/combatFeatures/dispatch';
-import { cibleDegagee, makeLosMemo } from './monde/lineOfSight';
+import { cibleDegagee, makeLosMemo, tilesBetween } from './monde/lineOfSight';
+import { testDuCavalier } from '../engine/movement';
+import type { SautDuTour } from './saut';
 import { smokeOf, captureMoveSnapshot, capDeLaFormation, formationDeCombat, moveEnv, campAuContact } from './monde/combatGeometry';
 import { emitCombatEvent } from './combatEvents';
 import { campOf } from '../engine/relations';
@@ -174,7 +178,7 @@ import { accepteUnCavalier } from '../engine/traits/dispatch';
 import { type CombatEvent, entiteDAction, ev, evDAction, evDuGeste, evLines, journaliser, prolonger } from './combatLog';
 import { auteurDeLaCause, constaterDeces, survivreParLeDestin, type FateSaveSource } from '../engine/fortune';
 import { appliquerLeSoin, ouvrirLaMaladresseDeSoin, reprendreLOperationApresLeDestin } from './medicFlow';
-import { courseArmee, intentionDuClic, intentionDuProprietaire } from './localIntent';
+import { courseArmee, intentionDuClic, intentionDuProprietaire, sautArme } from './localIntent';
 import { refuserGeste, refuserGesteDuSiege } from './refusVisible';
 import type { GesteFermable } from './actionsDuNoyau';
 import { refuseSi } from './verrousDeFiche';
@@ -721,6 +725,49 @@ function tracerLaFuite(get: Get, set: Set, mover: Combatant, foe: Combatant, jet
   ], 'information', { actorId: mover.id });
 }
 
+/** L'actif `c` et son couple vont au bout de `chemin`, les zones de `traversees` jouées ; rien n'en est dépensé. */
+function menerLeCouple(get: Get, set: Set, c: Combatant, chemin: Pt[], traversees: Pt[]): void {
+  const battle = garanti(get().battle, c.id, 'combat du déplacement');
+  const from = { ...garanti(c.pos, c.id, 'case du mobile') };
+  if (isActionLocked(c, get().catalogue)) lacherLeBouclierDuBinome(get, set, c); // fuite forcée : ZI 13 l.193
+  const corps = corpsDuCouple(battle, c);
+  placerLeCouple(battle, get().scene, c, chemin[chemin.length - 1], get().catalogue);
+  displaceSmaller(get, mountOf(battle, c) ?? c); // un grand « dégage » les plus petits sous son empreinte (85 l.373-374)
+  for (const k of corps) get().orienterSelonLeChemin(k.id, chemin);
+  for (const k of corps) bus.emit(EVT.ANIM_MOVE, { id: k.id, path: chemin });
+  applyZoneCrossings(get, set, c, traversees); // Mur de feu & co (L11) : traverser coûte
+  journaliserLEscalade(get, c, chemin);
+  noteApproachMove(c, from); // LDB 21 l.27 — événement EN ATTENTE : scellé à l'Action ou à la fin du tour
+}
+
+/** Un segment du Mouvement de l'actif `c`, de `cout` cases (`menerLeCouple`). Mouvement décomposable : le joueur peut
+ *  re-cliquer une case OU enchaîner une Action. Le PREMIER segment du Tour capture l'état positionnel d'avant, que
+ *  `annulerLeDeplacement` restaure tant qu'aucune Action n'a été prise. */
+function jouerLeSegment(get: Get, set: Set, c: Combatant, chemin: Pt[], traversees: Pt[], cout: number): void {
+  const battle = garanti(get().battle, c.id, 'combat du déplacement');
+  const moveSnapshot = (battle.movementUsed ?? 0) === 0 ? captureMoveSnapshot(battle, get().facing) : battle.moveSnapshot ?? null;
+  menerLeCouple(get, set, c, chemin, traversees);
+  set({ battle: { ...battle, ...depenserLeMouvement(battle, c, cout, get().catalogue), moveSnapshot, action: null, reachable: new Map(), preview: null } });
+  bus.emit(EVT.SCENE_DIRTY);
+}
+
+/** Joue le saut `saut` de l'actif `c` : sans Test, un segment de son Mouvement ; sinon il prend l'Action, sauf gratuit
+ *  (`SautDuTour.prendLAction`), et le Test (`testDuCavalier`) dont l'échec le fait tomber ferme l'annulation du
+ *  déplacement. LDB 15 l.76 ; LDB 14 l.179 ; CRB 032 l.21, l.39 ; CRB 034 l.17 ; CRB 036 l.239 */
+function jouerLeSaut(get: Get, set: Set, c: Combatant, { arrivee, cases, plan, prendLAction }: SautDuTour): void {
+  const depart = { ...garanti(c.pos, c.id, 'case du sauteur') };
+  const chemin = [depart, { ...arrivee }];
+  const survolees = [depart, ...tilesBetween(depart, arrivee), { ...arrivee }];
+  if (plan.kind === 'free') return jouerLeSegment(get, set, c, chemin, survolees, cases);
+  menerLeCouple(get, set, c, chemin, survolees);
+  if (!prendLAction) sealApproachMoves(get, set, c);
+  const b = prendLAction ? markActed(get, set) : garanti(get().battle, c.id, 'combat du saut');
+  set({ battle: { ...b, ...depenserLeMouvement(b, c, cases, get().catalogue), moveSnapshot: null, action: null, reachable: new Map(), preview: null } });
+  bus.emit(EVT.SCENE_DIRTY);
+  const { test, reussite, echec } = plan.flow;
+  openSkillTest(get, set, testDuCavalier(c, test), combatConditionCtx(c, {}), reussite, echec, { actorId: c.id });
+}
+
 /** Ce qu'un clic-sol REFUSÉ dit au joueur, par raison du résolveur (`resolveMovement`). Les raisons
  *  ABSENTES sont des verrous structurels (pas de combat/scène, ciblage armé, tour d'un autre joueur,
  *  Engagement — routé vers le Désengagement avant d'arriver ici) : elles ne répondent à aucun geste, et
@@ -1242,6 +1289,12 @@ export function createCombatSlice(get: Get, set: Set) {
         startDisengage(get, set, active);
         return;
       }
+      if (sautArme(intentionId)) {
+        const verdict = sautVersLaCase(get, active, pt);
+        if ('refus' in verdict) return void refuserGeste(get, set, verdict.refus);
+        if (retenuParLaPeur(get, set, active, verdict.saut.arrivee, { kind: 'tile', pt: { ...pt }, intentionId: intentionId ?? undefined })) return;
+        return void jouerLeSaut(get, set, active, verdict.saut);
+      }
       const dest = pt;
       const movement = resolveMovement(get, dest, { courseArmee: courseDemandee });
       if (movement.status === 'bloque') {
@@ -1258,7 +1311,6 @@ export function createCombatSlice(get: Get, set: Set) {
       // `cliquerLaCaseDuCombat` re-résout l'escalier ; le contrôle, lui, porte sur la destination réelle (`dest`).
       const fearGateBlocks = (): boolean =>
         retenuParLaPeur(get, set, active, dest, { kind: 'tile', pt: { ...pt }, intentionId: intentionId ?? undefined });
-      const geom = mountOf(battle, active) ?? active;
       const prev = battle.preview;
       if (movement.kind === 'course') {
         // Zone de Course : tap 1 = aperçu « Courir » ; tap 2 = le Test de Course (`ouvrirLaCourse`).
@@ -1279,26 +1331,7 @@ export function createCombatSlice(get: Get, set: Set) {
       }
       // Tap 2 : COMMIT.
       if (fearGateBlocks()) return;
-      // Annulation (R6/LOT 6) : au PREMIER segment du Tour (movementUsed === 0), on capture l'état
-      // positionnel AVANT de bouger, pour pouvoir tout annuler tant qu'aucune Action n'a été prise.
-      const snapshot =
-        (battle.movementUsed ?? 0) === 0 ? captureMoveSnapshot(battle, get().facing) : battle.moveSnapshot ?? null;
-      const path = movement.path;
-      const fromPos = { ...active.pos! };
-      if (isActionLocked(active, get().catalogue)) lacherLeBouclierDuBinome(get, set, active); // fuite forcée : ZI 13 l.193
-      const corps = corpsDuCouple(battle, active);
-      placerLeCouple(battle, scene, active, dest, get().catalogue);
-      displaceSmaller(get, geom); // un grand « dégage » les plus petits sous son empreinte (85 l.373-374)
-      for (const c of corps) get().orienterSelonLeChemin(c.id, path);
-      for (const c of corps) bus.emit(EVT.ANIM_MOVE, { id: c.id, path });
-      applyZoneCrossings(get, set, active, path ?? [{ ...dest }]); // Mur de feu & co (L11) : traverser coûte
-      journaliserLEscalade(get, active, path);
-      noteApproachMove(active, fromPos); // LDB 21 l.27 — événement EN ATTENTE : scellé à l'Action ou à la fin du tour
-      // Mouvement décomposable : cumule le coût du segment ; reste en mode neutre → le joueur peut
-      // re-cliquer une case (s'il reste du Mouvement) OU enchaîner une Action. Si ce segment précède
-      // l'Action, on marque `movedPreAction` (verrouille tout Mouvement post-Action).
-      set({ battle: { ...battle, ...depenserLeMouvement(battle, active, movement.cost, get().catalogue), moveSnapshot: snapshot, action: null, reachable: new Map(), preview: null } });
-      bus.emit(EVT.SCENE_DIRTY);
+      jouerLeSegment(get, set, active, movement.path, movement.path, movement.cost);
     },
 
     annulerLeDeplacement: () => {

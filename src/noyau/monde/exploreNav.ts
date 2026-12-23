@@ -9,7 +9,8 @@ import { memeCase, placesJouables, seatSlotsOf } from './seating';
 import { estUtilisable } from './usable';
 import { DIR8_ORDER, DIR8_DELTA, type Dir8 } from '../../geometry/dir8';
 import { chebyshev } from '../../engine/grid';
-import { maxJumpTiles, slowestMovement } from '../../engine/movement';
+import { mouvementDeSaut, porteesDuSaut, slowestMovement } from '../../engine/movement';
+import { planJump } from './jumpMove';
 import { niMortNiATerre } from './combatants';
 import type { Combatant } from '../../engine/types';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
@@ -82,31 +83,52 @@ export function exploreMoveDest(sc: Scene, partyPos: Pt, tile: Pt, cat: Catalogu
 export type PathOpts = MoveEnv;
 
 /**
- * MOUVEMENT du GROUPE hors combat : `slowestMovement` (LDB 51 l.193) sur les membres NI MORTS NI À
- * TERRE (`niMortNiATerre`, `noyau/monde/combatants.ts`). Groupe vide ou entièrement à terre → 0. PUR.
+ * MOUVEMENT de saut du GROUPE hors combat : le plus petit (`slowestMovement`, LDB 51 l.193, sur `mouvementDeSaut`) des
+ * membres NI MORTS NI À TERRE (`niMortNiATerre`, `noyau/monde/combatants.ts`). Groupe vide ou entièrement à terre → 0. PUR.
  */
-export function mouvementDuGroupe(party: readonly Combatant[]): number {
-  return slowestMovement(party.filter(niMortNiATerre));
+export function mouvementDuGroupe(party: readonly Combatant[], cat: Catalogue): number {
+  return slowestMovement(party.filter(niMortNiATerre), (c) => mouvementDeSaut(c, cat));
 }
 
 /**
  * OPTIONS DE CHEMIN du groupe hors combat — dérivation UNIQUE, consommée par l'aperçu de survol comme
- * par le clic : la portée de saut découle du `mouvementDuGroupe`. PUR.
+ * par le clic : la portée de saut découle du `mouvementDuGroupe`, et seul un saut qui a sa réception (`planJump`) se
+ * prend en chemin. PUR.
  */
-export function optionsDeCheminDuGroupe(scene: Scene, party: readonly Combatant[]): PathOpts {
-  return { blocked: new Set(), jump: maxJumpTiles(mouvementDuGroupe(party), sceneMetresPerTile(scene)) };
+export function optionsDeCheminDuGroupe(scene: Scene, party: readonly Combatant[], cat: Catalogue): PathOpts {
+  const mouvement = mouvementDuGroupe(party, cat);
+  return {
+    blocked: new Set(), jump: porteesDuSaut(mouvement, sceneMetresPerTile(scene), cat).max,
+    sautPermis: (de, vers) => planJump(scene, de, vers, mouvement, 0, cat).kind !== 'none',
+  };
 }
 
 const cheminsParScene = memoByRefDeps<Scene, CheminsDepuis>();
 
 /**
- * LES CHEMINS DU GROUPE hors combat depuis sa case (`cheminsDepuis` sous `optionsDeCheminDuGroupe`) : ils ne tiennent
- * qu'à la scène, à sa case et à sa portée de saut, et leur parcours sert tous ses lecteurs (le survol, le clic, les
- * gestes d'exploration) tant qu'aucun des trois ne change.
+ * LES CHEMINS DU GROUPE hors combat depuis sa case (`cheminsDepuis` sous `optionsDeCheminDuGroupe`), le moins exigeant
+ * d'abord : à pied, puis par des sauts libres, par des sauts que la réussite du Test couvre, et par ceux qui demandent des
+ * DR (`porteesDuSaut`). Ils ne tiennent qu'à la scène, à sa case et à son Mouvement de saut, et leur parcours sert tous ses
+ * lecteurs (le survol, le clic, les gestes d'exploration) tant qu'aucun des trois ne change.
  */
 export function cheminsDuGroupe(scene: Scene, partyPos: Pt, party: readonly Combatant[], cat: Catalogue = catalogueDuProcessus()): CheminsDepuis {
-  const opts = optionsDeCheminDuGroupe(scene, party);
-  return cheminsParScene(scene, [partyPos.x, partyPos.y, partyPos.z, opts.jump, cat], () => cheminsDepuis(scene, partyPos, opts, cat));
+  const mouvement = mouvementDuGroupe(party, cat);
+  return cheminsParScene(scene, [partyPos.x, partyPos.y, partyPos.z, mouvement, cat], () => {
+    const opts = optionsDeCheminDuGroupe(scene, party, cat);
+    const { libre, reussi, max } = porteesDuSaut(mouvement, sceneMetresPerTile(scene), cat);
+    const paliers = [...new Set([0, ...[libre, reussi, max].filter((cases) => cases > 1)])];
+    const parcours = paliers.map((jump) => cheminsDepuis(scene, partyPos, { ...opts, jump }, cat));
+    return {
+      depart: partyPos,
+      vers(but) {
+        for (const chemins of parcours) {
+          const chemin = chemins.vers(but);
+          if (chemin) return chemin;
+        }
+        return null;
+      },
+    };
+  });
 }
 
 export interface ExploreMovePlan {

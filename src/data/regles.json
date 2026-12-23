@@ -4460,6 +4460,101 @@
           "contexte": "saut"
         }
       }
+    ],
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "032",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "leaping",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 1,
+              "sum": "313ee6d7bdb46e44"
+            },
+            {
+              "kind": "blocs",
+              "sec": "how-far-though",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "c9bb5ca1e2e200a8"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 156,
+          "note": "CRB 032 l.21-23, l.39"
+        },
+        "tests": [
+          {
+            "id": "avec-elan",
+            "label": "Saut avec élan",
+            "source": {
+              "book": "core-rulebook-5e",
+              "page": 156,
+              "note": "CRB 032 l.21"
+            },
+            "test": {
+              "skill": {
+                "id": "athletisme"
+              },
+              "ou": [
+                {
+                  "skill": {
+                    "id": "representation",
+                    "spec": "acrobaties"
+                  }
+                }
+              ],
+              "difficulty": "intermediaire",
+              "contexte": "saut"
+            }
+          },
+          {
+            "id": "sans-elan",
+            "label": "Saut sans élan",
+            "source": {
+              "book": "core-rulebook-5e",
+              "page": 156,
+              "note": "CRB 032 l.21"
+            },
+            "maison": "Même Test et même distance qu’avec élan : le livre ne chiffre que le saut pris avec élan (CRB 032 l.39).",
+            "test": {
+              "skill": {
+                "id": "athletisme"
+              },
+              "ou": [
+                {
+                  "skill": {
+                    "id": "representation",
+                    "spec": "acrobaties"
+                  }
+                }
+              ],
+              "difficulty": "intermediaire",
+              "contexte": "saut"
+            }
+          }
+        ],
+        "sautAuMouvement": {
+          "perSL": {
+            "every": 1,
+            "amount": 1,
+            "apresLePremier": true
+          },
+          "plafond": 3,
+          "plusDurJusqua": 3,
+          "plusFacileDes": 5
+        }
+      }
     ]
   },
   {
