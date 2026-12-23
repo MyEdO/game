@@ -14,6 +14,7 @@ export type Gravite = z.output<typeof graviteSchema>;
 export const issueDuDelitSchema = enumNomme({ ignore: 'Resté inconnu', coupable: 'Jugé coupable', acquitte: 'Acquitté' });
 export type IssueDuDelit = z.output<typeof issueDuDelitSchema>;
 
-/** Ce qu'un établissement garde de prisonniers. DSLF 085 l.11, l.15 */
-export const geoleSchema = enumNomme({ poste: 'Les cellules d’un poste', prison: 'Une prison' });
+/** Ce qu'un établissement garde de prisonniers ; `maitre` : des asservis, jusqu'à leur rachat ou leur évasion. DSLF 085 l.11,
+ *  l.15 ; Lustria 18 l.23, l.37 */
+export const geoleSchema = enumNomme({ poste: 'Les cellules d’un poste', prison: 'Une prison', maitre: 'La maison d’un maître' });
 export type Geole = z.output<typeof geoleSchema>;

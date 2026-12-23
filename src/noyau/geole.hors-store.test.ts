@@ -280,7 +280,7 @@ describe('la justice du tour sur la compagnie du joueur', () => {
     return { banc, garde };
   };
 
-  it('le Guet arrête les vaincus du joueur qu’il a battus, sauf le dernier debout du groupe', () => {
+  it('le Guet arrête les vaincus du joueur qu’il a battus, le dernier du groupe compris (MyEdO/game#7658)', () => {
     const { banc, garde } = auTour();
     const camp = (id: string) => ({ id, nom: id });
     const groupe = camp(banc.getState().compagnieDuGroupe);
@@ -290,7 +290,7 @@ describe('la justice du tour sur la compagnie du joueur', () => {
     ] as never });
     jugerLeTour(banc.getState, banc.setState);
     draineCascade(banc.getState);
-    expect([banc.getState().detenus.map((d) => d.heros.id), banc.getState().party.map((h) => h.id)]).toEqual([['g1'], ['g2']]);
+    expect([banc.getState().detenus.map((d) => d.heros.id), banc.getState().party.map((h) => h.id)]).toEqual([['g1', 'g2'], []]);
   });
 
   it('son hors-la-loi joue sa Discrétion là où il l’est, pas ailleurs', () => {
