@@ -63,6 +63,7 @@ describe('recette du projet ubersreik (MyEdO/game#5994)', () => {
       jeu.fixerLeGroupe(tousLesHerosDeScenario(idsDeTest).slice(0, 4));
       jeu.chargerLeProjet({ scenes, entryId: lieu.scene!.id, worldMap, projet: null });
       jeu.ouvrirLeLieu();
+      jeu.ensemencerLeTirage(1);
       jeu.prendreLOffre(quais.service as Parameters<typeof jeu.prendreLOffre>[0], 'entrer' as Parameters<typeof jeu.prendreLOffre>[1]);
       const marche = partie.etat().landMarket;
       expect(marche).toMatchObject({ placeId: 'teubrucke', market: { taille: 3, richesse: 4, produits: ['armement', 'commerce-terre', 'metal'] } });
