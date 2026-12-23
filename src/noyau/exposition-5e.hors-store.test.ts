@@ -170,12 +170,12 @@ describe('Exposition et privations au cœur 5e', () => {
     const scene = bande().participants![0];
     expect(scene.modsDR ?? []).toEqual([]);
     const jet = deSelonLaPlage(() => 41);
-    const sansRepos = rollBatchParticipant(scene, jet);
+    const sansRepos = rollBatchParticipant(installer(h).get(), scene, jet);
     const premiere = bande(true);
     for (const vague of [premiere, nextExposureWave(installer(h).get, premiere)[0]]) {
       const ligne = vague.participants![0];
       expect(ligne.modsDR).toMatchObject([{ label: sac.label, dr: 2 }]);
-      expect(rollBatchParticipant(ligne, jet)).toMatchObject({ target: sansRepos.target, sl: sansRepos.sl + 2 });
+      expect(rollBatchParticipant(installer(h).get(), ligne, jet)).toMatchObject({ target: sansRepos.target, sl: sansRepos.sl + 2 });
     }
     expect(drDExposition(h, 'chaleur', catalogue, true)).toMatchObject([{ dr: 1 }]);
     expect(drDExposition(h, 'froid', composer(documents, { coeur: '4e', regles: {} }), true)).toEqual([]);

@@ -40,7 +40,7 @@ import type { Combatant, CharKey, Difficulty, ContexteDeTest, LigneDeDR, LigneDe
 import type { PairedSense } from '../engine/ops';
 import type { SeuilDeSauvegarde } from '../engine/traits/dispatch';
 import type {
-  CascadeStep, CascadeStepMeta, BatchParticipant, CascadeAggregate, CascadeSecondRead, PendingCascade, CascadeTableDecl, CascadeTableResult, RevealEntry,
+  CadreDuTest, CascadeStep, CascadeStepMeta, BatchParticipant, CascadeAggregate, CascadeSecondRead, PendingCascade, CascadeTableDecl, CascadeTableResult, RevealEntry,
   PendingDeviation, PendingBladeTrap, PendingCritSeverity, PendingMiscastStep, PendingMutationStep,
   SeuilVerdict, PendingWardSave, PendingCasseDArme, PendingDeuxJets, CascadeDeResult, OpposedFreeze, CandidatDuTest, JetDuGroupe, LigneDuCran,
 } from './pendings';
@@ -391,7 +391,7 @@ export function surfaceOf(get: Get<Jeu>, porteurId: string | undefined): boolean
  */
 export function surfaceRow(get: Get, porteurId: string | undefined, row: BatchParticipant, meta?: CascadeStepMeta): BatchParticipant {
   if (surfaceOf(get, porteurId)) return { ...row, interactive: true, result: row.result ?? null };
-  return { ...row, interactive: false, result: row.result ?? rollBatchParticipant(row, battleRng(), stepOpposedFreeze({ meta })) };
+  return { ...row, interactive: false, result: row.result ?? rollBatchParticipant(get(), row, battleRng(), stepOpposedFreeze({ meta })) };
 }
 
 
@@ -1050,8 +1050,8 @@ interface BandPorteurBase {
   menace?: MenaceId;
   /** Contribue DOUBLE à l'agrégat sommé (MDG 14 l.19). */
   essential?: boolean;
-  /** +DR ajouté au DR d'un jet réussi (Talent baké à la construction). */
-  bonusSlOnSuccess?: number;
+  /** Le cadre du Test de CETTE rangée (`RollParticipant.cadreDuTest`). */
+  cadreDuTest?: CadreDuTest;
   /** Paramètres sérialisables de la conséquence PROPRE à cette rangée (jumeau du `meta` d'étape). */
   meta?: CascadeStepMeta;
 }
@@ -1076,7 +1076,7 @@ function bandRow(p: BandPorteur, difficulty: Difficulty, cat: Catalogue): BatchP
     ...(menace ? { menace } : {}),
     teste,
     ...(p.essential ? { essential: true } : {}),
-    ...(p.bonusSlOnSuccess ? { bonusSlOnSuccess: p.bonusSlOnSuccess } : {}),
+    ...(p.cadreDuTest ? { cadreDuTest: p.cadreDuTest } : {}),
     ...(p.meta ? { meta: p.meta } : {}),
   };
 }
@@ -1342,8 +1342,8 @@ interface MonoBase {
   contexte?: ContexteDeTest;
   /** Le DR exigé du Test (`CascadeStepCore.requireSL`). */
   requireSL?: number;
-  /** +DR d'un jet réussi (`RollParticipant.bonusSlOnSuccess`). */
-  bonusSlOnSuccess?: number;
+  /** Le cadre du Test (`RollParticipant.cadreDuTest`). */
+  cadreDuTest?: CadreDuTest;
   /** Valeur cible d'un Test étendu (`RollParticipant.extendedDrTarget`). */
   extendedDrTarget?: number;
   /** ENJEU du jet (#1117) — DÉCLARATION REQUISE (#1262 V2 L6d) : le champ est requis, une
@@ -1462,7 +1462,7 @@ export function monoStep(spec: MonoSpec, cat: Catalogue = catalogueDuProcessus()
     ...(menace ? { menace } : {}),
     ...(spec.contexte ? { contexte: spec.contexte } : {}),
     ...(spec.requireSL ? { requireSL: spec.requireSL } : {}),
-    ...(spec.bonusSlOnSuccess ? { bonusSlOnSuccess: spec.bonusSlOnSuccess } : {}),
+    ...(spec.cadreDuTest ? { cadreDuTest: spec.cadreDuTest } : {}),
     ...(spec.extendedDrTarget != null ? { extendedDrTarget: spec.extendedDrTarget } : {}),
     ...(spec.stake ? { stake: spec.stake } : {}),
     ...(spec.second ? { second: spec.second } : {}),

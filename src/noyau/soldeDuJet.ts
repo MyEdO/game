@@ -1,17 +1,23 @@
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { catalogueDu } from '../engine/catalogueDu';
 import { activeDRDuBras, drDesTestsBruts, sourcesDAvantage } from '../engine/conditions';
-import { evalCondition, type ActiviteDuTest, type Condition } from '../engine/flowCore';
+import { evalCondition, type Condition } from '../engine/flowCore';
+import { talentTestSLBonus } from '../engine/magic';
+import { charDRBonusOf, offTerrainTestDR, skillDRBonus } from '../engine/ops';
 import { soldeDuTest } from '../engine/reverseToken';
 import { sequellesDuTest } from '../engine/sequellesDuTest';
 import { effetsAgissants } from '../engine/suspension';
 import { effectiveSkillCharKey, type TestDesigne } from '../engine/skills';
+import type { SujetDeLaLigneTests } from '../engine/talentsPossedes';
 import {
   avecSource,
+  bumpSL,
   probabiliteDeReussite,
   seuilModule,
+  verdictNaturel,
   type Cible,
   type JetDeTest,
+  type JetPose,
   type ModulationDuJet,
   drCompte,
 } from '../engine/tests';
@@ -19,14 +25,39 @@ import { type Combatant, type ReverseQuery } from '../engine/types';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import type { EtatDeJeu } from './etat';
 import { drDuPorteur } from './ligneDeJet';
+import { milieuxDuTest } from './milieuxDeLaCarte';
+import { drDuChefDeGuerreEnVue } from './monde/commandTeam';
 import { porteurParId } from './monde/combatants';
 import { sourcesDeMonture } from './mount';
+import type { CadreDuTest } from './pendings';
 
 export type PartieLue = EtatDeJeu & Partial<CatalogueDeLaPartie>;
 
-/** Les Conditions `when` de la ligne « Tests » d'un Talent, jugées sur la partie `s` et l'Activité `activiteDuTest` dont le Test est celui. */
-export function conditionsTenues(s: Pick<EtatDeJeu, 'flags' | 'gameTime' | 'battle'> & Partial<CatalogueDeLaPartie>, activiteDuTest?: ActiviteDuTest): (cond: Condition) => boolean {
-  return (cond) => evalCondition(cond, { flags: s.flags, gameTime: s.gameTime, roundDeCombat: !!s.battle, activiteDuTest }, catalogueDu(s));
+/** Les Conditions `when` de la ligne « Tests » d'un Talent, jugées sur la partie `s` et le cadre `cadre` du Test. */
+export function conditionsTenues(s: Pick<EtatDeJeu, 'flags' | 'gameTime' | 'battle'> & Partial<CatalogueDeLaPartie>, cadre?: CadreDuTest): (cond: Condition) => boolean {
+  return (cond) => evalCondition(cond, {
+    flags: s.flags, gameTime: s.gameTime, roundDeCombat: !!s.battle, activiteDuTest: cadre?.activite, actionDuTest: cadre?.action, crewTest: cadre?.equipage,
+  }, catalogueDu(s));
+}
+
+/** Le DR de réussite que `actor` ajoute au Test `test` réussi, sous le cadre `cadre` : ses Talents liés
+ *  (`talentTestSLBonus`, LDB 10 l.19), ses DR d'effet et de trait par Compétence (`skillDRBonus`, MDG 09 l.232) et par
+ *  Caractéristique (`charDRBonusOf`, MDG 09 l.236), son DR hors de son terrain (MDG 16 l.17), et le Niveau du Chef de guerre
+ *  en vue (`drDuChefDeGuerreEnVue`, LDB 10 l.1085). Lu AU DÉ par la cascade (`drDuJetDeCascade`), le Test de scène et le soin. */
+export function drDeReussiteDuTest(s: PartieLue, actor: Combatant, test: SujetDeLaLigneTests, cadre?: CadreDuTest): number {
+  const cat = catalogueDu(s);
+  return talentTestSLBonus(actor, test, conditionsTenues(s, cadre), cat)
+    + (test.skill ? skillDRBonus(actor, test.skill, { domaine: cadre?.domaine, milieux: milieuxDuTest(s, actor.id, test, cadre?.activite) }, cat) : 0)
+    + charDRBonusOf(actor, test.characteristic ?? (test.skill ? effectiveSkillCharKey(actor, test, undefined, cat) : undefined), cat)
+    + offTerrainTestDR(actor, cat)
+    + (s.battle ? drDuChefDeGuerreEnVue(s.battle, s.scene, actor, test, cat) : 0);
+}
+
+/** Le jet propre `t` du Test `test` de `actor` à la Chance « +1 DR », son DR de réussite (`drDeReussiteDuTest`) compris
+ *  quand elle le fait réussir. LDB 17 l.24 ; LDB 10 l.19 ; CRB 024 l.58-63 */
+export function unDRDeChance<T extends JetPose & { base?: number }>(s: PartieLue, actor: Combatant, t: T, test: SujetDeLaLigneTests, cadre?: CadreDuTest): T {
+  const b = bumpSL(t);
+  return !verdictNaturel(t) && verdictNaturel(b) ? bumpSL(b, drCompte(b, drDeReussiteDuTest(s, actor, test, cadre))) : b;
 }
 
 /** Un jet de Test de porteur désigné (`JetDeTest`), hors de la Puissance d'une armée. */

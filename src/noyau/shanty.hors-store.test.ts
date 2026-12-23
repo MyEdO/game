@@ -11,6 +11,8 @@ import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { rollCrewRole } from './shipManeuver';
 import { endShanty, applyShantyToCrew, quartIndex, QUART_MINUTES } from './shipCrew';
 import { makeRNG } from '../engine/dice';
+import { deFixe } from '../engine/dice.testkit';
+import { rollBatchParticipant } from './cascade';
 import { evaluateTest, cibleDuTest } from '../engine/tests';
 import { propulsionDuNavire } from '../engine/shipBuild';
 
@@ -206,6 +208,13 @@ describe('Commandant émérite (MDG 09 l.50-54) — +niveau DR aux Tests d’éq
     characteristics: { ...chars, sociabilite: 60 },
     skills: [{ id: 'commandement', characteristic: 'sociabilite', advances: 20 } as SkillInstance],
     talents: [{ talentId: 'commandant-emerite', times }],
+  });
+
+  it('le cadre `equipage` ouvre le Talent au Test, les DR d’effet de sa Compétence et de sa Caractéristique avec lui (MDG 09 l.54, l.232, l.236)', () => {
+    const porteur = Object.assign(cap(2), { activeEffects: [{ label: 'Chansons', bonus: 0, duration: { scale: 'adventure' }, drBonus: [{ skill: { id: 'commandement' }, bonus: 1 }, { characteristic: 'sociabilite', bonus: 3 }] }] });
+    banc.setState({ party: [porteur as never] });
+    const jet = (cadreDuTest?: { equipage: true }) => rollBatchParticipant(banc.getState(), { id: 'cap', teste: { skill: { id: 'commandement' } }, difficulty: 'intermediaire', base: 80, target: 80, result: null, cadreDuTest }, deFixe(30)).sl;
+    expect([jet({ equipage: true }), jet()]).toEqual([5 + 2 + 1 + 3, 5 + 1 + 3]);
   });
 
   it('crewTalentDR : +niveau pour le rôle Capitaine (Commandement) ; 0 pour un rôle sans Talent', () => {

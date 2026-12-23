@@ -55,7 +55,7 @@ import {
 import { libelleDeValeur } from '../data/schemas/grammaire/meta';
 import { attackKindSchema } from '../data/schemas/grammaire/valeurs';
 import { entreeDe, regleActive, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
-import { talentTestSLBonus, degatsDuProjectileContre, sousLeNiContre, type IncantationDuProjectile } from '../engine/magic';
+import { degatsDuProjectileContre, sousLeNiContre, type IncantationDuProjectile } from '../engine/magic';
 import { combatStakeRef, stakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
@@ -108,7 +108,7 @@ import { areGrappling, cleDeLaPriseResolue, membreDeLaPrise, voieDEmpoignade } f
 import { getTestPolicy } from '../engine/testPolicy';
 import { acheterUneAttaque, attaquePayable, campSpend, spendableAdvantage } from './combat/advantagePool';
 import { opSansObjet } from '../engine/ops';
-import { evalCondition, spellEffectOps } from '../engine/flowCore';
+import { spellEffectOps } from '../engine/flowCore';
 import { cibleDeRef } from '../engine/psych/ciblage';
 import { groupAdvantage } from '../engine/advantagePool';
 import { bus, EVT } from './bus';
@@ -943,14 +943,12 @@ function etapeDuDesarmer(get: Get, mover: Combatant, foe: Combatant): BuiltCasca
     },
   });
   const { teste, ligne } = corpsACorps(mover, armeDeMainPrincipale(mover, cat));
-  const { flags, gameTime } = get();
-  const bonusSlOnSuccess = talentTestSLBonus(mover, teste, (cond) => evalCondition(cond, { flags, gameTime, roundDeCombat: true, actionDuTest: 'desarmer' }, cat), cat);
   const tenue = armeADesarmer(foe, objetDuNarratif(get().campaignNarratif, cat), cat);
   const adverse = corpsACorps(foe, tenue?.type === 'melee' ? tenue : armeDeMainPrincipale(foe, cat));
   const aT = rollFrozenOpposedAttacker(foe, adverse.teste, DIFFICULTE_PAR_DEFAUT, conditionsTenues(get()), 0, cat, adverse.ligne);
   return monoStep({
     id: idDansLaSequence(get, 'desarmer'), kind: 'desarmer', label: t('fenetre.desarmer'), actor: mover,
-    ligne, teste, bonusSlOnSuccess, difficulty: DIFFICULTE_PAR_DEFAUT,
+    ligne, teste, cadreDuTest: { action: 'desarmer' }, difficulty: DIFFICULTE_PAR_DEFAUT,
     stake: stakeRef('flux', 'desarmer-test', undefined, cat),
     meta: { source: entiteDAction('desarmer'), opposed: { aT, attackerId: foe.id, attackerName: nomDe(foe), test: adverse.teste, difficulty: DIFFICULTE_PAR_DEFAUT, defenderMustWin: true } },
     annulable: {},

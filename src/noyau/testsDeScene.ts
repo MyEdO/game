@@ -15,7 +15,7 @@ import { progresDuRound, rangeesDuRound, roundsOuverts } from './progresEtendu';
 import { issueDeTest } from '../engine/issueDeTest';
 import { issueAgregee } from '../engine/tests';
 import { t } from '../i18n';
-import { poserLaVoie, poserLesParticipants, sortirDeLHote } from './cascade';
+import { marquerLeChefDeGuerre, poserLaVoie, poserLesParticipants, sortirDeLHote } from './cascade';
 import { tablesPosees, type FragmentDeTables } from './tablesPosees';
 import type { CloturesDuJet } from './rollFlowSpecs';
 import { armeDEnfoncement, bilanDuRound } from './enfoncerUnePorte';
@@ -23,7 +23,6 @@ import { refuserGeste } from './refusVisible';
 import { hasQuality, isUnbreakable } from '../engine/qualities/dispatch';
 import { bus, EVT } from './bus';
 import { actorIn, inBattleId, porteurParId } from './monde/combatants';
-import { drDuChefDeGuerreEnVue } from './monde/commandTeam';
 import { placeCombatant } from './monde/spawn';
 import { flowFromEffects } from './monde/flow';
 import { poserLeGroupe } from './marcheDuGroupe';
@@ -165,12 +164,7 @@ export function cloturesDesTestsDeScene(get: Get, set: Set) {
       // branche comme sa conséquence (ce qu'elle ouvre — combat, autre Test… — la suit), puis reprend la pile après la suite.
       sortirDeLHote(get, set, { pendingTest: null }, () => {
         // Le DR d'un Chef de guerre en vue, pris par le Test réussi, ne se reprend pas ce Round. LDB 10 l.1085
-        const enCombat = get().battle;
-        const jeteur = enCombat && pt.success ? inBattleId(enCombat, pt.actorId) : undefined;
-        if (enCombat && jeteur && drDuChefDeGuerreEnVue(enCombat, get().scene, jeteur, pt.sujet ?? {}, get().catalogue)) {
-          jeteur.chefDeGuerreRound = enCombat.round;
-          set(touchActors(get()));
-        }
+        if (pt.success) marquerLeChefDeGuerre(get, set, pt.actorId, pt.sujet ?? {});
         const actor = get().party.find((c) => c.id === pt.actorId);
         const tool = pt.itemUid ? actor?.items?.find((i) => i.uid === pt.itemUid) : undefined;
         // LDB 60 l.50

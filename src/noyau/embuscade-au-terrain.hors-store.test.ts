@@ -4,9 +4,10 @@
  *
  * Trait, Spécialisations, milieux et carte DÉCLARÉS par la suite.
  */
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
-import { lesDesA } from './battleRng.testkit';
+import { imposerLesD100, lesDesA } from './battleRng.testkit';
+import { cibleDe, evaluateTest } from '../engine/tests';
 import { catalogueAvec } from '../data/catalogueAvec.testkit';
 import { CONIFERES, FORET, LIVRE_DES_MILIEUX, PRAIRIE } from '../engine/milieuxDeTest.testkit';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
@@ -15,12 +16,14 @@ import { setCadence } from '../engine/cadence';
 import { EMPTY_FLOW } from '../engine/flowCore';
 import { applySurprise } from './combatFlow';
 import { runFlow } from './combatEffects';
-import { drDeReussiteDuTest } from './rollFlowSpecs';
+import { drDeReussiteDuTest } from './soldeDuJet';
 import { garanti } from '../lib/garanti';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { avecLaPosition } from './compagnies';
 import { carteEcrite } from './worldMap';
 import { emptyScene } from './monde/scene';
+
+afterEach(() => { vi.restoreAllMocks(); });
 
 const DES_BOIS = 'des-bois-de-fixture';
 const [HORS_DES_MURS, DANS_LES_RUES] = ['hors-des-murs-de-fixture', 'dans-les-rues-de-fixture'];
@@ -80,8 +83,10 @@ describe('le Test de Discrétion que chacun fait', () => {
   it.each(SITES)('%s : la rangée du porteur seul', (_, site, vaut) => {
     const banc = auSite(site, [{ id: DES_BOIS }]);
     runFlow(banc.getState, banc.setState, { kind: 'test', test: { skill: { id: 'discretion' }, difficulty: 'intermediaire', chacun: 'tous' }, reussite: EMPTY_FLOW, echec: EMPTY_FLOW }, 'Se cacher');
-    const rangees = banc.getState().pendingCascade?.participants[0]?.participants;
-    expect(rangees?.map((r) => [r.id, r.bonusSlOnSuccess])).toEqual([['h', vaut ? 4 : undefined], ['ami', undefined]]);
+    const rangees = () => banc.getState().pendingCascade!.participants[0].participants!;
+    imposerLesD100(1, 1);
+    for (const { id } of rangees()) banc.getState().jetLancer('cascadeEnBande', id);
+    expect(rangees().map((r) => [r.id, r.result!.sl - evaluateTest(1, cibleDe(r)).sl])).toEqual([['h', vaut ? 4 : 0], ['ami', 0]]);
   });
 
   /** Le +DR du porteur à un Test de Discrétion de Spécialisation `spec`. */

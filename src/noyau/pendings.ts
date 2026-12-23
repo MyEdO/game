@@ -184,6 +184,10 @@ export type DialogueTransition = EtatDialogue | 'close';
  *  référent : ses Conditions se jugent sur elle, ses Tests se proposent à chacun de ses membres. LDB 22 l.5 ; LDB 23 l.197 ;
  *  CRB 024 l.50-54 ; CRB 046 l.5 ; CRB 047 l.5 ; Lustria 83 l.108 */
 export interface PorteurDuFlow { heroId: string; source?: string; activite?: IdDActivite; activiteDuTest?: ActiviteDuTest; pourSaCompagnie?: true }
+/** Le cadre d'un Test que l'état ne redonne pas, lu au dé par le DR de réussite de son porteur (`drDeReussiteDuTest`) :
+ *  l'Activité dont il est le Test, l'action de combat qu'il joue, son rang de Test d'équipage, le Domaine du Sort.
+ *  LDB 10 l.19, l.306 ; MDG 09 l.54 ; CRB 046 l.17 */
+export interface CadreDuTest { activite?: ActiviteDuTest; action?: string; equipage?: true; domaine?: string }
 
 /** La ligne d'un candidat à un cran de Soutien (`cranDuSoutien`) : sa valeur soutenue, sa ligne montée, et le Soutien
  *  qui l'a montée. #6561 */
@@ -1968,6 +1972,9 @@ export interface CascadeRoll extends JetPose {
    *  porteuse de la conséquence n'est pas prise, et ce n'est PAS un Test raté (aucun `onOwnTestFailed`).
    *  Posé par `opposedCascadeRoll` seul ; absent partout ailleurs. */
   statuQuo?: true;
+  /** Le DR de réussite que la seconde lecture d'un Test combiné reçoit de son porteur (`secondReadOf`), absent à 0.
+   *  LDB 10 l.19 ; LDB 12 l.206 */
+  drDuSecond?: number;
 }
 /** Sentinel d'owner d'une étape `worldOwner` (seam de jet #275 Décision 3 — désertion, Moral) : aucun
  *  `actorId` à router — `sieges.seatOwns` le reconnaît pour router au siège du monde

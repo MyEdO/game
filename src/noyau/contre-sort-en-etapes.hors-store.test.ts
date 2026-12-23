@@ -19,9 +19,10 @@ import { pushBand } from './rollSeam';
 import { battleRng, seedBattleRng } from './battleRng';
 import { sortDeTest, poserLesSorts } from './sortDeTest.testkit';
 import { castTestDRModsInconditionnels, castTestDRModsSurReussite, castTestOf, castingValue, incantationArcane } from '../engine/magic';
-import { cibleDuTest, evaluateTest } from '../engine/tests';
+import { cibleDe, cibleDuTest, evaluateTest } from '../engine/tests';
 import { TESTE_DE_TEST } from './cascade.testkit';
 import { drFixe } from '../engine/tests.testkit';
+import { deFixe } from '../engine/dice.testkit';
 import { fixtureText } from '../i18n/fixtureText';
 import { cleDeFixture } from './noyau.testkit';
 import { tickCombatAuto } from './combatAuto';
@@ -296,9 +297,9 @@ describe('#6586 — Contre-sort en étapes : les témoins', () => {
     const [rangee] = bande.participants!;
     expect(bande.participants!.map((p) => [p.id, p.interactive])).toEqual([['e1', false]]);
     seedBattleRng(5);
-    expect(rangee.result).toEqual(rollBatchParticipant({ ...rangee, interactive: true, result: null }, battleRng(), stepOpposedFreeze(bande)));
+    expect(rangee.result).toEqual(rollBatchParticipant(g(), { ...rangee, interactive: true, result: null }, battleRng(), stepOpposedFreeze(bande)));
     seedBattleRng(5);
-    expect(rangee.result, 'le jet figé décide de l’issue').not.toEqual(rollBatchParticipant({ ...rangee, interactive: true, result: null }, battleRng()));
+    expect(rangee.result, 'le jet figé décide de l’issue').not.toEqual(rollBatchParticipant(g(), { ...rangee, interactive: true, result: null }, battleRng()));
     expect([combattant('e1').dispelledThisRound, combattant('e2').dispelledThisRound ?? null]).toEqual([true, null]);
     g().jetValider('cascade');
     expect(derniereEntree()).toMatchObject({ kind: 'sort', actorId: 'e1' });
@@ -312,9 +313,9 @@ describe('#6586 — Contre-sort en étapes : les témoins', () => {
     sortirDeLHote(g, banc.setState, { pendingCast: { ...g().pendingCast! } }, () => pushBand(g, banc.setState, { id: 'bande', kind: cleDeFixture('sonde-6586-bande'), meta, rows: [rangee] }));
     const roulee = courante().participants![0];
     seedBattleRng(9);
-    expect(roulee.result).toEqual(rollBatchParticipant({ ...rangee, interactive: true }, battleRng(), stepOpposedFreeze({ meta })));
+    expect(roulee.result).toEqual(rollBatchParticipant(g(), { ...rangee, interactive: true }, battleRng(), stepOpposedFreeze({ meta })));
     seedBattleRng(9);
-    expect(roulee.result, 'le jet figé décide de l’issue').not.toEqual(rollBatchParticipant({ ...rangee, interactive: true }, battleRng()));
+    expect(roulee.result, 'le jet figé décide de l’issue').not.toEqual(rollBatchParticipant(g(), { ...rangee, interactive: true }, battleRng()));
   });
 });
 
@@ -371,7 +372,7 @@ describe('#6586 — Contre-sort en étapes : « Annuler » est « Passer »', ()
 });
 
 describe('#6586 — Contre-sort en étapes : DR de Dissipation', () => {
-  it('la rangée porte les DR de Dissipation d’un jet réussi, qui ne jouent que sur une réussite', () => {
+  it('la rangée prend les DR de Dissipation d’un jet réussi, qui ne jouent que sur une réussite', () => {
     const talents = [{ talentId: TALENT_LIE, times: 1 }];
     incantationFigee([lanceur('chamane', 'ennemi', 30, 10), lanceur('ilyanwe', 'heros', 60, 20, undefined, talents), lanceur('berta', 'heros', 20, 0)], 'chamane', 'berta', { roll: 50, target: 50, sl: 0 });
     contrer(['ilyanwe']);
@@ -379,7 +380,9 @@ describe('#6586 — Contre-sort en étapes : DR de Dissipation', () => {
     const bonus = castTestDRModsSurReussite(combattant('ilyanwe'), 'dissipation', { env: {} }, g().catalogue);
     expect(bonus, 'prémisse : le Talent lié donne un DR sur réussite').toBeGreaterThan(0);
     expect(castTestDRModsInconditionnels(combattant('ilyanwe'), 'dissipation', { env: {} }, g().catalogue), 'prémisse : rien sur un échec').toBe(0);
-    expect(courante().participants![0].bonusSlOnSuccess).toBe(bonus);
+    const rangee = courante().participants![0];
+    const dr = (de: number) => rollBatchParticipant(g(), rangee, deFixe(de)).sl - evaluateTest(de, cibleDe(rangee)).sl;
+    expect([dr(1), dr(95)]).toEqual([bonus, 0]);
   });
 });
 

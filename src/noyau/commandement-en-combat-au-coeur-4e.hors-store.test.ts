@@ -15,6 +15,11 @@ import { combatAdvanceBlocked } from './combatGate';
 import { tientLeTour } from './monde/combatants';
 import { deDeCombat } from './ouvertureDuTour.testkit';
 import { imposerLesD100 } from './battleRng.testkit';
+import { runCascadeImmediate } from './cascade';
+import { cleDeFixture } from './noyau.testkit';
+import type { CascadeStep } from './pendings';
+import { cibleDuTest, evaluateTest } from '../engine/tests';
+import { fixtureText } from '../i18n/fixtureText';
 import { applyOps } from '../engine/ops';
 import { indiceDePeur, sousPeur } from '../engine/psychology';
 import { bonusDeForce } from '../engine/characteristics';
@@ -325,6 +330,25 @@ describe('Commandement et Intimidation en combat au cœur 4e', () => {
       expect([testDeForceMentale(A, 10), testDeForceMentale(A, 10)], 'le plus haut Niveau, une fois par Round').toEqual([sansSeigneur + 2, sansSeigneur]);
       banc.setState({ battle: { ...banc.getState().battle!, round: banc.getState().battle!.round + 1 } });
       expect(testDeForceMentale(A, 10), 'le Round suivant').toBe(sansSeigneur + 2);
+    });
+
+    it('4e : en étape comme en rangée de bande, une fois par Round, sur la réussite du jet propre', () => {
+      const { H: [M, A, B] } = combat([herosDeLElan(), herosDeLElan('A'), herosDeLElan('B')], 1, SEIGNEUR_4E);
+      apprendre(vif(M), SEIGNEUR);
+      const pris = () => [A, B].map((c) => vif(c).chefDeGuerreRound);
+      const teste = { characteristic: 'force-mentale' as const };
+      const ligne = { teste, difficulty: 'intermediaire' as const, base: 50, target: 50, result: null };
+      /** Joue `etape` au d100 `de` sans l'appliquer ailleurs qu'au socle ; rend le DR de chaque jet. */
+      const jouer = (etape: Partial<CascadeStep>, de: number): number[] => {
+        banc.setState({ pendingCascade: null });
+        imposerLesD100(de, de);
+        const [jouee] = runCascadeImmediate(banc.getState, banc.setState, [{ id: 'fm', kind: cleDeFixture('force-mentale'), label: fixtureText('Force Mentale'), ...etape } as CascadeStep])!;
+        return (jouee.participants ?? [jouee]).map((j) => j.result!.sl);
+      };
+      const oppose = { opposed: { aT: { ...evaluateTest(1, cibleDuTest(90), 90), base: 90 }, attackerName: fixtureText('Adversaire'), attackerLabel: fixtureText('Adversaire') } };
+      expect([jouer({ actorId: A.id, ...ligne }, 70), pris()], 'l’échec ne prend rien').toEqual([[-2], [undefined, undefined]]);
+      expect([jouer({ actorId: A.id, ...ligne, meta: oppose }, 30), pris()], 'opposition perdue, jet propre réussi').toEqual([[3], [1, undefined]]);
+      expect([jouer({ participants: [A, B].map((c) => ({ id: c.id, interactive: true, ...ligne })), aggregate: 'none' }, 30), pris()], 'A l’a déjà pris').toEqual([[2, 3], [1, 1]]);
     });
 
     it('5e témoin : rien au DR', () => {
