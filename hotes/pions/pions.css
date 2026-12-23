@@ -114,7 +114,8 @@
 @media (min-width: 900px) { .zoom-du-combat > .scene-fixe > [data-rect] { position: absolute; } }
 @media (max-width: 899px) {
   /* les scènes dans le flux (`ecran.css`) : le chrome en haut, le tour au pied, chacun défile */
-  .chrome-du-combat { inset: 56px 0 auto; max-height: 38%; overflow-y: auto; pointer-events: auto; }
+  .chrome-du-combat { inset: 56px 0 auto; max-height: calc(48% - 108px); overflow-y: auto; pointer-events: auto; }
+  :is(.chrome-du-combat, .zoom-du-combat) > .scene-fixe { padding-bottom: 0; }
   /* les ronds du zoom en rangée au bord droit du champ, juste au-dessus de la place du tour */
   .zoom-du-combat { inset: auto 8px calc(52% + 4px) auto; }
   .zoom-du-combat .ronds-du-zoom { flex-direction: row; }
