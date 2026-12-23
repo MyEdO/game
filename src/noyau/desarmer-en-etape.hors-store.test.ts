@@ -26,7 +26,8 @@ import { sceneMetresPerTile } from '../geometry/grid';
 import { actionGate, offresDeLActif } from './actionRegistry';
 import { glisseDeLaMain, runEnemyAI } from './combatFlow';
 import { draineCascade } from './cascade.testkit';
-import type { CascadeStep } from './pendings';
+import type { CascadeRoll, CascadeStep } from './pendings';
+import { cibleDe, evaluateTest } from '../engine/tests';
 import type { Combatant } from '../engine/types';
 
 const TALENT = 'desarmer-de-la-fixture';
@@ -340,5 +341,21 @@ describe('Désarmer du LDB, étape de la cascade (LDB 10 l.306)', () => {
       const p = scatter({ x: 2, y: 2 }, { x: 3, y: 2 }, n, 10 * 0.3048, sceneMetresPerTile(s.scene), s.scene?.dimensions, CAT);
       return chebyshev(p, { x: 3, y: 2 });
     })));
+  });
+
+  it('la réussite prend le Talent de l’action et les DR d’effet du Corps à corps et de sa Caractéristique (LDB 10 l.19, l.306 ; MDG 09 l.232, l.236)', () => {
+    const dr = (opts: Parameters<typeof duel>[0]): number => {
+      duel(opts);
+      deDeCombat(95);
+      banc.getState().tenterDeDesarmer('e');
+      const id = banc.getState().pendingCascade!.participants.find((e) => e.kind === 'desarmer')!.id;
+      banc.getState().jetLancer('cascade', id);
+      banc.getState().jetImposerLeResultat('cascade', 1, id);
+      const { result, ...ligne } = banc.getState().pendingCascade!.participants.find((e) => e.id === id)!;
+      return (result as CascadeRoll).sl - evaluateTest(1, cibleDe({ ...ligne, target: ligne.target! })).sl;
+    };
+    const chansons = [{ skill: { id: 'corps-a-corps' }, bonus: 1 }, { characteristic: 'capacite-de-combat', bonus: 3 }];
+    expect(dr({ niveaux: 2 })).toBe(2);
+    expect(dr({ niveaux: 2, h: { activeEffects: [{ label: 'Chansons', bonus: 0, duration: { scale: 'adventure' }, drBonus: chansons }] as never } })).toBe(6);
   });
 });

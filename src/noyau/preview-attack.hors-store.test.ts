@@ -470,7 +470,7 @@ describe('Difficulté — parité PRÉ-jet ↔ ligne RÉSOLUE (#1153 L4)', () =>
   });
   /** Le tireur a DÉJÀ bougé ce Round (`LDB 14 l.70` : −10) — lu à l'identique par l'aperçu et par la résolution. */
   const getMobile = (combatants: Combatant[]): (() => JeuDuNoyau) =>
-    (() => ({ scene: scene(), battle: { combatants, movementUsed: 1 }, facing: {}, gameTime: 12 * 60, ecrireAuJournal: () => {}, net: NET_LOCAL })) as unknown as () => JeuDuNoyau;
+    (() => ({ scene: scene(), party: [], compagnies: [], detenus: [], battle: { combatants, movementUsed: 1 }, facing: {}, gameTime: 12 * 60, ecrireAuJournal: () => {}, net: NET_LOCAL })) as unknown as () => JeuDuNoyau;
 
   it('tir mobile à courte portée : le résultat annonce la MÊME Difficulté combinée que l’aperçu', () => {
     const a = archer();

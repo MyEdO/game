@@ -124,7 +124,7 @@ export function etapeDeRecuperation(
   const selonLaTaille = source && issuesSelonLaTaille(source, porteur, cat);
   const aT = entrave && (entrave.value !== undefined
     ? { ...jetSansPorteur(get, entrave.jet.teste, entrave.value, entrave.difficulty, battleRng()), base: entrave.base }
-    : rollFrozenOpposedAttacker(garanti(source, etat, 'source de l’entrave'), entrave.jet.teste, entrave.difficulty, conditionsTenues(get()), 0, cat));
+    : rollFrozenOpposedAttacker(garanti(source, etat, 'source de l’entrave'), entrave.jet.teste, entrave.difficulty, conditionsTenues(get()), cat));
   return monoStep({
     ...carte, actor: porteur, ligne: { test: rt.teste }, difficulty: rt.difficulty, stake: derivedStake({ kind: 'etat', id: etat }, cat),
     ...(rt.requireSL ? { requireSL: rt.requireSL } : {}),

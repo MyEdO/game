@@ -62,7 +62,13 @@ import {
 } from './conditions';
 import { t } from '../i18n';
 import { nomDe } from './nom';
-import { resolveFormula, skillDRBonusLines, offTerrainTestDRLines, type OpPassive } from './ops';
+import {
+  charDRBonusOf,
+  resolveFormula,
+  skillDRBonusLines,
+  offTerrainTestDRLines,
+  type OpPassive,
+} from './ops';
 import { valeurSansTirage } from './formule';
 import type { SpellRange, SpellTarget } from './spellRange';
 import type { SpellDuration } from './spellDuration';
@@ -605,18 +611,21 @@ export function talentTestSLBonus(
   return n;
 }
 
-/** Les lignes de DR d'une réussite au LANCEMENT : une par Talent lié à la Compétence d'incantation
- *  (`talentTestSLBonus`), une par autre porteur d'un bonus de DR (`skillDRBonusLines`, auras comprises), une par Trait hors
- *  de son terrain (`offTerrainTestDRLines`). Le casting n'a pas de vue de combat : les `when` ne s'appliquent pas.
- *  LDB 10 l.19 ; MDG 16 l.17 */
-export function castTestTalentDR(c: Combatant, skill: RefDesignee, cat: Catalogue = catalogueDuProcessus(), domaine?: string): LigneDeDR[] {
+/** Les lignes de DR que le lanceur ajoute à son Test. `porteur`, toute issue : ses bonus de DR (`skillDRBonusLines`,
+ *  `charDRBonusOf`, auras comprises) et ses Traits hors de leur terrain (`offTerrainTestDRLines`) ; `reussite` : une par
+ *  Talent lié à la Compétence d'incantation (`matchApplies`, comme `talentTestSLBonus`) et ses bonus `surReussite`. Le
+ *  casting n'a pas de vue de combat : les `when` ne s'appliquent pas. LDB 10 l.19 ; MDG 16 l.17 ; MDG 09 l.236 */
+export function castTestTalentDR(c: Combatant, skill: RefDesignee, part: 'porteur' | 'reussite', cat: Catalogue = catalogueDuProcessus(), domaine?: string): LigneDeDR[] {
+  const surReussite = part === 'reussite';
+  const bonus = [...skillDRBonusLines(c, skill, { domaine, surReussite }, cat), ...charDRBonusOf(c, effectiveSkillCharKey(c, { skill }, undefined, cat), cat, surReussite)];
+  if (!surReussite) return [...bonus, ...offTerrainTestDRLines(c, cat)];
   const talents = effectiveTalents(c, cat).flatMap((inst) => {
     const talent = entreeDe('talents', inst.talentId, cat);
     const dr = talentTestSLBonus(c, { skill }, undefined, cat, [inst]);
     return talent && dr
       ? [{ label: talent.label, dr, famille: 'jet' as const, ref: { category: 'talents', id: talent.id } }] : [];
   });
-  return [...talents, ...skillDRBonusLines(c, skill, { domaine }, cat), ...offTerrainTestDRLines(c, cat)];
+  return [...talents, ...bonus];
 }
 
 /**
@@ -932,20 +941,20 @@ export interface CastTestModsContext {
 }
 
 /** Les lignes de DR propres à un Test de la famille Incantation, SOURCE UNIQUE de ce que le moteur compte et de ce que
- *  l'écran montre. `toujours` : armure, mer, vent du Domaine, objet tenu contre
- *  le Projectile magique dissipé et part du lieu sans condition ; `reussite` : Talents
- *  (`castTestTalentDR`) et part du lieu qui demande une réussite. LDB 46 l.22-24, l.130, l.150, l.156 ; LDB 10 l.19 ;
- *  LDB 40 l.13 ; MDG 02 l.182-186 ; VDM 04 l.48-56 ; VDM 14 l.26, l.160, l.167, l.249 ; EER 084 l.7-423 ; ADE II 04 l.395 */
+ *  l'écran montre. `toujours` : armure, mer, vent du Domaine, objet tenu contre le Projectile magique dissipé et part du
+ *  lieu sans condition ; `porteur` : ce que le lanceur y ajoute à toute issue (`castTestTalentDR`), que la porte des jets
+ *  compte à une étape ; `reussite` : ses Talents et bonus d'un Test réussi, et la part du lieu qui la demande.
+ *  LDB 46 l.22-24, l.130, l.150, l.156 ; LDB 10 l.19 ; LDB 40 l.13 ; MDG 02 l.182-186 ; VDM 04 l.48-56 ;
+ *  VDM 14 l.26, l.160, l.167, l.249 ; EER 084 l.7-423 ; ADE II 04 l.395 */
 export function lignesDuTestDeMagie(
-  caster: Combatant, kind: CastTestKind, part: 'toujours' | 'reussite', ctx: CastTestModsContext, cat: Catalogue = catalogueDuProcessus(),
+  caster: Combatant, kind: CastTestKind, part: 'toujours' | 'porteur' | 'reussite', ctx: CastTestModsContext, cat: Catalogue = catalogueDuProcessus(),
 ): LigneDeDR[] {
   const spell = kind === 'dissipation' || !ctx.spell ? null : auDomaineDuLancement(caster, ctx.spell, cat);
-  const lieu = lignesDuLieu(spell ?? {}, kind, part, ctx.env, caster, cat);
-  if (part === 'reussite') {
+  if (part !== 'toujours') {
     const skill: RefDesignee = kind === 'focalisation' ? { id: 'focalisation' }
       : kind === 'dissipation' ? incantationArcane().skill
         : spell ? castInfo(spell).skill : { id: 'langue' };
-    return [...castTestTalentDR(caster, skill, cat, spell?.domainId?.id), ...lieu];
+    return [...castTestTalentDR(caster, skill, part, cat, spell?.domainId?.id), ...(part === 'reussite' ? lignesDuLieu(spell ?? {}, kind, part, ctx.env, caster, cat) : [])];
   }
   const armure = kind === 'dissipation' ? 0 : armourCastDRPenalty(caster, undefined, cat);
   const mer = !spell ? 0 : kind === 'focalisation'
@@ -960,7 +969,7 @@ export function lignesDuTestDeMagie(
     ...(mer ? [{ label: t('incantation.dr.mer', { vent: nomDuVent }), dr: mer, famille: 'circonstance' as const, ref: domaine }] : []),
     ...(vent ? [{ label: t('incantation.dr.vent', { vent: nomDuVent }), dr: vent, famille: 'circonstance' as const, ref: domaine }] : []),
     ...(objet ? [{ label: itemLabel(objet.objet, cat), dr: objet.dr, famille: 'jet' as const, ref: { category: 'qualities', id: objet.qualite } }] : []),
-    ...lieu,
+    ...lignesDuLieu(spell ?? {}, kind, part, ctx.env, caster, cat),
   ];
 }
 
@@ -969,9 +978,9 @@ export function castTestDRModsSurReussite(caster: Combatant, kind: CastTestKind,
   return sommeDesModificateursDR(lignesDuTestDeMagie(caster, kind, 'reussite', ctx, cat));
 }
 
-/** La somme des lignes de toute issue (`lignesDuTestDeMagie`). LDB 46 l.150 */
+/** La somme des lignes de toute issue, celles du porteur comprises (`lignesDuTestDeMagie`). LDB 46 l.150 ; MDG 16 l.17 */
 export function castTestDRModsInconditionnels(caster: Combatant, kind: CastTestKind, ctx: CastTestModsContext, cat: Catalogue = catalogueDuProcessus()): number {
-  return sommeDesModificateursDR(lignesDuTestDeMagie(caster, kind, 'toujours', ctx, cat));
+  return sommeDesModificateursDR([...lignesDuTestDeMagie(caster, kind, 'toujours', ctx, cat), ...lignesDuTestDeMagie(caster, kind, 'porteur', ctx, cat)]);
 }
 
 /** Applique à un jet DÉJÀ obtenu ses modificateurs propres — même source pour le jet RNG, l'estimation, un dé SAISI
@@ -1025,7 +1034,7 @@ export function resolveCasting(
   }
   const cible = castTestTarget(caster, spell, difficulty, extraMod, cat, sources);
   if (!cible) return { cast: false, roll: 0, target: 0, sl: ECHEC_SANS_JET.sl, isCritical: false, isFumble: false };
-  const jet = jeterLeTest({ porteur: caster.id, ...testDuLancement(caster, spell, cat) }, cible, rng, undefined, getTestPolicy(cat), cat);
+  const jet = jeterLeTest({ porteur: caster.id, ...testDuLancement(caster, spell, cat), composeSonDR: true }, cible, rng, undefined, getTestPolicy(cat), cat);
   const adj = withCastTestDRMods(caster, 'incantation', jet, { spell, sea, wind, env }, cat);
   // Malepierre (`LDB 46 l.173`, règle INCONDITIONNELLE) : doublement du DR obtenu tant que
   // la réserve de NI de l'objet PORTÉ n'est pas épuisée. Lecture SEULE ici (`malepierreReserveOf`) ;
