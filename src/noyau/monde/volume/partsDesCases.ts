@@ -53,8 +53,20 @@ export function contourAuRez({ contour, batisseur: b }: EmpriseAuSol, mpc: numbe
 }
 type Point = Emprise['contour'][number];
 
+/** Le contour se tient-il tout entier d'un même côté du trajet, à `r` au moins de ses deux bouts sur un axe ? */
+function aLEcart(contour: readonly Point[], r: number, a: Point, b: Point): boolean {
+  const x0 = Math.min(a.x, b.x) - r, x1 = Math.max(a.x, b.x) + r, y0 = Math.min(a.y, b.y) - r, y1 = Math.max(a.y, b.y) + r;
+  let gauche = true, droite = true, dessous = true, dessus = true;
+  for (const { x, y } of contour) {
+    gauche &&= x <= x0; droite &&= x >= x1; dessous &&= y <= y0; dessus &&= y >= y1;
+    if (!gauche && !droite && !dessous && !dessus) return false;
+  }
+  return true;
+}
+
 /** Disque à l'arrêt, capsule sur le trajet. Chaque sommet est le début d'un côté du contour fermé. */
 export function toucheLeBati(contour: readonly Point[], r2: number, depart: Point, arrivee?: Point): boolean {
+  if (aLEcart(contour, Math.sqrt(r2), depart, arrivee ?? depart)) return false;
   if (dansLeContour(depart, contour)) return true;
   return contour.some((a, i) => {
     const b = contour[(i + 1) % contour.length];

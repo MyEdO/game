@@ -106,9 +106,13 @@ function parcourir(espace: Espace, de: Point, y: number, but: Point, fini: (p: P
   }
   return { fini: false, points };
 }
-/** Un corps va-t-il de `de` à `a` sur le plancher de cote `y` ? */
-const seRejoignent = (espace: Espace, de: Point, a: Point, y: number) =>
-  aPlat(espace, a, de, y) || parcourir(espace, a, y, de, (p) => distance(p, de) < 1.5 && aPlat(espace, p, de, y)).fini;
+/** Un corps va-t-il de l'un des `departs` à `a` sur le plancher de cote `y` ? */
+function rejoint(espace: Espace, departs: readonly Point[], a: Point, y: number): boolean {
+  if (!departs.length) return false;
+  const proche = departs.reduce((p, q) => distance(q, a) < distance(p, a) ? q : p);
+  return departs.some((de) => aPlat(espace, a, de, y))
+    || parcourir(espace, a, y, proche, (p) => departs.some((de) => distance(p, de) < 1.5 && aPlat(espace, p, de, y))).fini;
+}
 
 type Plein = Pick<Conduit, 'contour' | 'bas' | 'haut'>;
 /** Le jeu (m) qu'un corps garde de part et d'autre entre un vantail ouvert, un conduit et un escalier. */
@@ -130,19 +134,22 @@ export function accesAuxVolees(plan: PlanDuBatiment, toutes: readonly PorteDuBat
   const entrees = portes.map((p) => passeLaPorte(p, emprises.has(p.emprise) ? 1 : -1)), ouverts = battantsOuverts(portes.filter((p) => emprises.has(p.emprise)));
   const joints = (conduits: readonly Conduit[]) => {
     const espace = espaceLibre([plan], { ouverte: () => true, obstacles: elargis([...ouverts, ...conduits]) });
-    return pieds.map((pied) => entrees.some((p) => seRejoignent(espace, p, pied, 0)));
+    return pieds.map((pied) => rejoint(espace, entrees, pied, 0));
   };
-  let sans: boolean[] | undefined, dernier: { cle: string; dit: boolean } | undefined;
+  let sans: boolean[] | undefined;
+  const dits = new Map<string, boolean>();
   return (conduits) => {
     const auRez = conduits.filter((c) => c.bas < EYE_H);
     if (!pieds.length || !auRez.length) return true;
     const cle = JSON.stringify(auRez);
-    if (dernier?.cle !== cle) {
+    let dit = dits.get(cle);
+    if (dit === undefined) {
       sans ??= joints([]);
       const avec = joints(auRez);
-      dernier = { cle, dit: sans.every((joint, i) => !joint || avec[i]) };
+      dit = sans.every((joint, i) => !joint || avec[i]);
+      dits.set(cle, dit);
     }
-    return dernier.dit;
+    return dit;
   };
 }
 
@@ -319,7 +326,7 @@ function desservirEntre(maison: MaisonADesservir, ouverts: readonly Plein[]): { 
       if (y === null || Math.abs(y - corps[k + 1].sol) > 0.05) return;
     }
     const precedentes = passages.slice(0, -1), { pied } = boutsDuTrajet(enPlan(passages[precedentes.length]));
-    return departsApres(precedentes).some((p) => seRejoignent(espace, p, pied, corps[precedentes.length].sol)) ? plan : 'isolee';
+    return rejoint(espace, departsApres(precedentes), pied, corps[precedentes.length].sol) ? plan : 'isolee';
   }
   /** Les échelles d'où l'on gagne le plus de tourelles d'abord, parmi les meilleures. */
   function versLesTourelles(i: number, candidates: readonly Candidate[], tremies: readonly Point[][], { attendues, servies: compter }: NonNullable<MaisonADesservir['tourelles']>): Candidate[] {

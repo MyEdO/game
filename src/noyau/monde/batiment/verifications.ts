@@ -84,15 +84,16 @@ function recoins(plan: PlanDuBatiment, pleins: Pleins): { piece: string; passage
       const h = libre.aller(de, p, cote);
       return h !== null && Math.abs(h - sol) < PAS_DE_PLACE_M && dansLeContour(p, contour) ? h : null;
     };
-    const place = (de: Point) => {
+    /** De `de`, tient-on moins de `places` places d'un seul tenant ? */
+    const etroit = (de: Point, places: number) => {
       const vus = new Set(['0,0']), file = [{ i: 0, j: 0, p: de }];
-      for (const { i, j, p } of file) for (let u = i - 1; u <= i + 1; u++) for (let v = j - 1; v <= j + 1; v++) {
+      for (const { i, j, p } of file) if (vus.size >= places) return false; else for (let u = i - 1; u <= i + 1; u++) for (let v = j - 1; v <= j + 1; v++) {
         const q = { x: de.x + u * PAS_DE_PLACE_M, y: de.y + v * PAS_DE_PLACE_M };
         if (vus.has(`${u},${v}`) || y(q, p) === null) continue;
         vus.add(`${u},${v}`);
         file.push({ i: u, j: v, p: q });
       }
-      return vus.size;
+      return vus.size < places;
     };
     const xs = contour.map((p) => p.x), ys = contour.map((p) => p.y);
     let entiere = 0;
@@ -100,7 +101,7 @@ function recoins(plan: PlanDuBatiment, pleins: Pleins): { piece: string; passage
     passages.forEach(({ id: passage, chaine, cotes }, i) => {
       // D'une volée, son pied et sa dernière marche ; d'une baie, ses deux côtés.
       const noeuds = i < volees ? [0, chaine.length - 2] : [0, 1];
-      if (noeuds.some((n) => Math.abs(cotes[n] - sol) < PAS_DE_PLACE_M && y(chaine[n]) !== null && place(chaine[n]) < PART_D_UN_RECOIN * entiere)
+      if (noeuds.some((n) => Math.abs(cotes[n] - sol) < PAS_DE_PLACE_M && y(chaine[n]) !== null && etroit(chaine[n], PART_D_UN_RECOIN * entiere))
         && !dits.some((d) => d.piece === id && d.passage === passage)) dits.push({ piece: id, passage });
     });
   }

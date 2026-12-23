@@ -222,11 +222,12 @@ export function poserLesCheminees(scene: Scene, decors: DecorsDuBati, souches: S
   const parMaison = new Map(escaliers.filter((e) => e.baseM === undefined).map((e) => [e.emprise, e]));
   const planDe = new Map(interieurs.flatMap((plan) => plan.planchers.flatMap((c) => c.emprise ? [[c.emprise, plan] as const] : [])));
   const emprises = new Map(scene.emprises?.map((e) => [e.id, e])), reliees = new Set<string>();
+  const acces = new Map(interieurs.map((plan) => [plan, accesAuxVolees(plan, portes)]));
   for (const [indice, initiale] of souches.entries()) {
     const id = initiale.emprise, plan = plans.get(id)!, vis = parMaison.get(id), interieur = planDe.get(id);
     const dedans: DedansDeMaison = { vis, plan: interieur, tourelles: escaliers.filter((e) => e.emprise === id && e.baseM !== undefined) };
-    const rez = planAuNiveau(plan, 0), mur = rez.anneau.map(([x, y]) => ({ x, y })), degage = passageDuConduit(plan, dedans), acces = interieur && accesAuxVolees(interieur, portes);
-    const libre: typeof degage = (conduits) => degage(conduits) && (acces?.(conduits) ?? true);
+    const rez = planAuNiveau(plan, 0), mur = rez.anneau.map(([x, y]) => ({ x, y })), degage = passageDuConduit(plan, dedans), passage = interieur && acces.get(interieur);
+    const libre: typeof degage = (conduits) => degage(conduits) && (passage?.(conduits) ?? true);
     const comble = (vis?.comble ?? interieur?.volees.some((v) => v.haut === plan.h)) ? combleHabitable(emprises.get(id)!, scene) : undefined;
     const proche = interieur?.volees.map((v) => boutsDeVolee(v).pied)[0], aFuir = vis ? { x: vis.x, y: vis.z } : proche;
     let assemblage: ReturnType<Souche['dessiner']> | undefined;
