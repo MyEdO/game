@@ -36,7 +36,7 @@
  */
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { entreeDe, type Catalogue } from '../../data/schemas/catalogue/catalogue';
-import { caseDe, cransDepuisCapIdentite, placesLocalesDuProp } from '../../data/schemas/props.types';
+import { caseDe, cransDuDecor, placesLocalesDuProp } from '../../data/schemas/props.types';
 import { chebyshev } from '../../engine/grid';
 import { DIR8_DELTA, DIR8_ORDER, rotateDir8, type Dir8 } from '../../geometry/dir8';
 import { solPraticable, wallBetween, type Scene, type SceneEntity } from './scene';
@@ -137,8 +137,7 @@ function placesPartielles(scene: Scene, cat: Catalogue): PlacePartielle[] {
   for (const ent of scene.entities) {
     if (ent.kind !== 'prop') continue;
     const prop = entreeDe('props', ent.decor?.id, cat);
-    const facing = ent.facing ?? 'S';
-    const crans = cransDepuisCapIdentite(facing);
+    const crans = cransDuDecor(ent);
     const z = ent.z ?? 0;
     // ALTITUDE : le PIED du décor (`piedDuDecor`) — celui sur lequel le volume du monde pose sa
     // recette. C'est ce qui colle l'assise au tabouret DESSINÉ : la lire à la case du siège l'en
@@ -150,7 +149,7 @@ function placesPartielles(scene: Scene, cat: Catalogue): PlacePartielle[] {
     // MÊME. Elle part de l'ancre du DÉCOR (`offsetAncre` décalé par son `calage`, celle d'`ancreDuDecor`),
     // celle de la géométrie et du foyer d'une lampe, jamais du coin NO : au-delà d'un meuble 1×1, une
     // place ancrée sur le coin se décale d'une demi-case par axe étendu et le corps assis quitte sa chaise dessinée.
-    for (const place of placesLocalesDuProp(prop, facing, mpt, ent.calage)) {
+    for (const place of placesLocalesDuProp(prop, ent, mpt, ent.calage)) {
       const siege = scene.deplacement === 'libre' ? place.ancre : place.siege;
       out.push({
         propId: ent.id,
@@ -253,9 +252,8 @@ function placesResolues(scene: Scene, cat: Catalogue): Map<string, ResolvedSeatS
 const placesResoluesMemo = memoByRefDeps<Scene, Map<string, ResolvedSeatSlot[]>>();
 
 /**
- * Les places du meuble `propId`, résolues dans le monde : ancre tournée au cap de l'instance
- * (`facing ?? 'S'`, le défaut canonique de la scène), cap du corps assis tourné du même nombre de
- * crans, case d'abord EFFECTIVE (arbitrée à l'échelle de la SCÈNE, cf. `placesResolues`). ORDRE DU
+ * Les places du meuble `propId`, résolues dans le monde : ancre tournée comme l'instance (`rotatePropLocal`), cap du
+ * corps assis tourné des crans les plus proches (`cransDuDecor`), case d'abord EFFECTIVE (arbitrée à l'échelle de la SCÈNE, cf. `placesResolues`). ORDRE DU
  * CATALOGUE conservé. `[]` si le meuble ou son type est absent, ou si le type n'offre aucune place.
  */
 export function seatSlotsOf(scene: Scene, propId: string, cat: Catalogue = catalogueDuProcessus()): ResolvedSeatSlot[] {

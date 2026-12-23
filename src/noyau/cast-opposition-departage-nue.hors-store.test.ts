@@ -54,7 +54,7 @@ describe('LDB 12 l.160 — l’opposition à un Sort départage sur les nues des
    *  pose la nue du lanceur. Dé 5 sur cible 74 → DR 7 = NI du Sort. */
   function frozenCast(H: Combatant, E: Combatant) {
     const spell = findSpellById('parole-de-tzeentch')!;
-    const res = evaluateCasting(H, spell, evaluateTest(5, cibleDuTest(castingValue(H, incantationArcane()))));
+    const res = evaluateCasting(H, spell, evaluateTest(5, cibleDuTest(castingValue(H, incantationArcane()))), undefined, {});
     banc.setState({
       pendingCast: {
         casterId: H.id, targetId: E.id, spellId: 'parole-de-tzeentch', missile: false, result: res,

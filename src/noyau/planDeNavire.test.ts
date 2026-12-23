@@ -475,7 +475,7 @@ describe('chaque navire à ponts se parcourt d’un bout à l’autre (#3772)', 
     const fautifs = scene.entities.flatMap((e) => {
       if (e.kind !== 'prop') return [];
       const z = e.z ?? 0;
-      const plafonds = propFootTiles(e.decor?.id, e.pos, e.facing, mpt).flatMap(({ x, y }) => {
+      const plafonds = propFootTiles(e.decor?.id, e.pos, e, mpt).flatMap(({ x, y }) => {
         const dessus = scene.layers.map((l) => l.z).filter((lz) => lz > z && !estAbsent(tileAt(scene, x, y, lz)));
         return dessus.length ? [heightAt(scene, x, y, Math.min(...dessus))] : [];
       });

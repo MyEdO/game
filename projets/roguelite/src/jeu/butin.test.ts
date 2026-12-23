@@ -5,7 +5,6 @@ import {
   bourseDe,
   DESTINATIONS,
   herosDuGroupe,
-  nouvellePartie,
   partir,
   PX_PAR_SALLE,
   recruter,
@@ -14,6 +13,7 @@ import {
   type Heros,
   type Salle,
 } from './index';
+import { partieNeuve } from './salles.testkit';
 import { charger, sauver } from '../sauvegarde';
 import { installerLeStockageDuBanc } from '../../recette/noyau.testkit';
 import { auComptoir } from './outils';
@@ -29,7 +29,7 @@ const SNOTLING: Salle = { type: 'combat', ennemis: ['snotling'], faite: false };
 /** Une partie à la graine `graine`, sous le cœur `coeur` (absent : celui du jeu) : deux recrues du relais restées au
  *  hameau avec 10 CO chacune, les quatre héros de départ partis au Reikwald, leur première salle remplacée par `salle`. */
 function enRoute(salle: Salle, graine = 1, coeur?: Coeur) {
-  const e = nouvellePartie(graine, coeur);
+  const e = partieNeuve(graine, coeur);
   const idsDuGroupe = idsDesHeros(e.roster);
   expect([recruter(e, 0), recruter(e, 0)]).toEqual([null, null]);
   const idsDesRestes = idsDesHeros(e.roster).filter((id) => !idsDuGroupe.includes(id));
@@ -41,12 +41,14 @@ function enRoute(salle: Salle, graine = 1, coeur?: Coeur) {
   return { e, idsDuGroupe, idsDesRestes, groupe, restes };
 }
 const idsDesHeros = (hs: readonly Heros[]) => hs.map((h) => h.c.id);
+/** Les héros `hs`, immunisés à la Psychologie : ils tiennent jusqu'au dernier au lieu de fuir. LDB 85 l.179 */
+const jusquAuDernier = (hs: readonly Heros[]) => hs.forEach((h) => { h.c.psychImmune = true; });
 const bourses = (hs: readonly Heros[]) => hs.map((h) => couronnes([h]));
 const sous = (hs: readonly Heros[]) => toBrass(bourseDe(hs));
 
 describe('le butin de l’expédition va aux bourses de son groupe (#5219)', () => {
   it('rend au retour le nombre de flèches manquantes aux seuls héros vivants', () => {
-    const e = nouvellePartie(9);
+    const e = partieNeuve(9);
     const ids = idsDesHeros(e.roster).slice(0, 2);
     const [revenant, mort] = ids;
     const fleches = (id: string) => unitesDuTrapping([e.heros(id)!.c], 'fleche');
@@ -121,7 +123,8 @@ describe('le butin de l’expédition va aux bourses de son groupe (#5219)', () 
     const { e, idsDuGroupe, groupe, restes } = enRoute(SUBMERGE);
     gagnerEnRoute(e, 40);
     const [perdu, ...autres] = idsDuGroupe;
-    e.heros(perdu)!.c.fate = 0;
+    for (const { c } of groupe()) c.fate = c.id === perdu ? 0 : 99;
+    jusquAuDernier([e.heros(perdu)!]);
     const depart = sous(groupe()) - 40 * PA_PER_CO, auHameau = bourses(restes());
     expect(avancerEnAuto(e)!.fin).toBe('defaite');
     expect(e.expedition).toBeNull();
@@ -138,6 +141,7 @@ describe('le butin de l’expédition va aux bourses de son groupe (#5219)', () 
     for (let graine = 1; graine <= GRAINES_DE_LA_DEROUTE && cas.size < 2; graine++) {
       for (const sansDestin of [true, false]) {
         const { e, idsDuGroupe, groupe } = enRoute(SUBMERGE, graine, '4e');
+        jusquAuDernier(groupe());
         const [premier, ...autres] = idsDuGroupe;
         if (sansDestin) e.heros(premier)!.c.fate = 0;
         const avant = new Map(groupe().map((h) => [h.c.id, h.c.fate ?? 0]));
@@ -159,6 +163,7 @@ describe('le butin de l’expédition va aux bourses de son groupe (#5219)', () 
 
   it('quand aucun héros du groupe ne revient de la déroute, le gain est perdu et le reste de leurs bourses va par tête à la compagnie', () => {
     const { e, idsDesRestes, groupe, restes } = enRoute(SUBMERGE);
+    jusquAuDernier(groupe());
     gagnerEnRoute(e, 40);
     for (const h of groupe()) h.c.fate = 0;
     const depart = sous(groupe()) - 40 * PA_PER_CO;
@@ -169,8 +174,25 @@ describe('le butin de l’expédition va aux bourses de son groupe (#5219)', () 
     expect(restes().map((h) => sous([h]))).toEqual([auHameau[0] + depart - part, auHameau[1] + part]);
   });
 
+  it('un groupe qui fuit le combat rentre sans le gain de l’expédition : qui a fui ne fait pas face à la mort et garde son Destin', () => {
+    const { e, groupe } = enRoute(SUBMERGE);
+    gagnerEnRoute(e, 40);
+    const depart = sous(groupe()) - 40 * PA_PER_CO;
+    const destin = new Map(groupe().map((h) => [h.c.id, h.c.fate ?? 0]));
+    const r = avancerEnAuto(e)!;
+    expect([r.fin, r.combat?.issue]).toEqual(['defaite', 'fuite']);
+    const { sorties, destinDepense } = r.combat!;
+    const enfuis = groupe().filter((h) => sorties[h.c.id] === 'fuite');
+    expect(enfuis.length).toBeGreaterThan(0);
+    for (const { c } of enfuis) {
+      expect(c.fate, c.label).toBe(destin.get(c.id)! - (destinDepense[c.id] ?? 0));
+      expect(r.lignes).toContain(`${c.label} a fui le combat.`);
+    }
+    expect(sous(groupe())).toBe(depart);
+  });
+
   it('réunit les bourses des morts du groupe et de la réserve avant de diviser leur montant', () => {
-    const e = nouvellePartie(1);
+    const e = partieNeuve(1);
     const [sortant, premier, second, reserve] = idsDesHeros(e.roster);
     try {
       for (const id of [sortant, reserve]) poserLaBourse(e, 1 / PA_PER_CO, [e.heros(id)!]);

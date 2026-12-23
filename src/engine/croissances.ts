@@ -22,8 +22,17 @@ export interface EtablissementCompte extends Pick<EtatDeLEtablissement, 'marques
 /** Ce que la partie seule écrit d'un établissement de sa carte (`PlaceService`), jamais le document d'auteur : ses
  *  `marques`, que ses Événements ont posées ; `dernierCout`, le dernier coût payé pour le bâtir ou le développer, en sous
  *  de cuivre ; `membres`, les héros qui lui doivent un quota sans le tenir ; `recels`, ce que son receleur a écoulé dans le
- *  mois pour chacun des siens. DSLF 060 ; DSLF 061 l.11 ; DSLF 066 l.31-35 */
-export interface EtatDeLEtablissement { readonly marques?: readonly MarquePosee[]; readonly dernierCout?: number; readonly membres?: readonly Membre[]; readonly recels?: readonly Recel[] }
+ *  mois pour chacun des siens ; `exploitation`, ce que son exploitation a noté depuis son dernier règlement ; `tiragesDus`,
+ *  les Événements échus qu'il reste à tirer (`evenementDInterlude.tousLes`). DSLF 060 ; DSLF 061 l.11 ; DSLF 066 l.31-35 ;
+ *  Salzenmund 65 l.74-95 */
+export interface EtatDeLEtablissement {
+  readonly marques?: readonly MarquePosee[]; readonly dernierCout?: number; readonly membres?: readonly Membre[]; readonly recels?: readonly Recel[];
+  readonly exploitation?: readonly CompteDExploitation[]; readonly tiragesDus?: number;
+}
+
+/** Ce qu'a noté la ligne `ligne` de la marque `marque` (`LigneDExploitation`) sous la part du profit `part` : ses `unites`, et
+ *  leur montant tiré, en sous de cuivre, une fois le dé tombé. Salzenmund 65 l.74-90 */
+export interface CompteDExploitation { readonly marque: string; readonly ligne: string; readonly part?: number; readonly unites: number; readonly brass?: number }
 
 /** Une marque posée sur un établissement (`EtatDeLEtablissement.marques`) : son compte, ce qui en reste, `attente` tant qu'elle
  *  n'agit pas. DSLF 060 */
@@ -43,6 +52,28 @@ export const marqueDeLaSorte = (sorte: string, id: string, cat: Catalogue): Marq
 
 /** Les marques de l'établissement `s` qui agissent. DSLF 060 */
 export const marquesActives = (s: Pick<EtablissementCompte, 'marques'>): readonly MarquePosee[] => (s.marques ?? []).filter((m) => !m.attente);
+
+/** Les places de l'établissement `s` aux avantages du niveau `niveau` : celles du dernier niveau atteint qui en ouvre, et
+ *  celles de chaque unité de ses marques agissantes (`places`) ; `undefined` : aucun niveau n'en compte. PUR. Salzenmund 65 l.57-66 */
+function placesDeLEtablissement(s: Pick<EtablissementCompte, 'kind' | 'marques'>, niveau: number, cat: Catalogue): number | undefined {
+  const places = (entreeDe('lieuxServices', s.kind.id, cat)?.niveaux ?? []).slice(0, niveau).flatMap((n) => n.places ?? []).slice(-1)[0];
+  return places === undefined ? undefined : marquesActives(s).reduce((n, m) => n + (marqueDeLaSorte(s.kind.id, m.id, cat)?.places ?? 0) * (m.compte ?? 1), places);
+}
+
+/** Le compte de chaque marque agissante de l'établissement `s`, 1 sans compte ; celles qui occupent une place (`occupe`) s'en
+ *  partagent les siennes dans l'ordre où elles y sont posées, le surnombre sans place. `libres` : les places restantes,
+ *  `undefined` sans places comptées. PUR. Salzenmund 65 l.57-72 */
+export function effectifsEnPlace(s: Pick<EtablissementCompte, 'kind' | 'marques' | 'niveau'>, cat: Catalogue): { comptes: ReadonlyMap<string, number>; libres: number | undefined } {
+  let libres = placesDeLEtablissement(s, niveauSousLesMarques(s, s.niveau ?? 0, cat), cat);
+  const comptes = new Map<string, number>();
+  for (const m of marquesActives(s)) {
+    const compte = m.compte ?? 1;
+    const placee = libres !== undefined && marqueDeLaSorte(s.kind.id, m.id, cat)?.occupe ? Math.min(compte, libres) : undefined;
+    if (libres !== undefined && placee !== undefined) libres -= placee;
+    comptes.set(m.id, placee ?? compte);
+  }
+  return { comptes, libres };
+}
 
 /** Le niveau `niveau` de l'établissement `s` sous l'écart de ses marques agissantes : celles de tout son niveau, ou celles
  *  de la seule Activité `pour` ; jamais sous 1 pour un établissement bâti. PUR. DSLF 060 l.11, l.25 */
@@ -175,6 +206,11 @@ export function niveauPour(vue: Pick<VueDuRavitaillement, 'niveauxEffectifs' | '
   const niveau = niveauEnVue(vue, lieu, s) ?? 0;
   return pour === undefined ? niveau : niveauSousLesMarques(s, niveau, vue.cat, pour);
 }
+
+/** Ce que déclare de lui la sorte de l'établissement `s` du lieu `lieu`, à son niveau dans la vue (`niveauPour`) ;
+ *  `undefined` : non bâti, ou sa sorte n'a pas de niveaux. */
+export const niveauDeLEtablissement = (vue: Pick<VueDuRavitaillement, 'niveauxEffectifs' | 'cat'>, lieu: IdDeLieu, s: EtablissementCompte): NiveauDEtablissement | undefined =>
+  entreeDe('lieuxServices', s.kind.id, vue.cat)?.niveaux?.[niveauPour(vue, lieu, s) - 1];
 
 /** L'apport du niveau `niveau` (par défaut le bâti) de l'établissement `s` au ravitaillement de son lieu
  *  (`apportAtteint`) ; 0 sans. Lustria 86 l.30 */

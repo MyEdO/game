@@ -173,7 +173,7 @@ describe('resolveShipUnits — le navire est une UNITÉ (naufrage OU abordage)',
     const lines = resolveShipUnits([hull, a, b]);
     expect(a.outOfRencontre).toBe(true);
     expect(b.outOfRencontre).toBe(true);
-    expect(lines.map((e) => (e.sorte === 'fait' ? e.fait : e)), 'un retrait par marin').toEqual(['a', 'b'].map((cible) => ({ genre: 'retrait', cible, camp: 'hostile', raison: 'naufrage', valeur: -1 })));
+    expect(lines.map((e) => (e.sorte === 'fait' ? e.fait : e)), 'un retrait par marin').toEqual(['a', 'b'].map((cible) => ({ genre: 'presence', cible, camp: 'hostile', raison: 'naufrage', valeur: -1 })));
   });
 
   it('équipage TOUT vaincu → la coque intacte est prise et quitte le combat (outOfRencontre)', () => {
@@ -182,7 +182,7 @@ describe('resolveShipUnits — le navire est une UNITÉ (naufrage OU abordage)',
     const lines = resolveShipUnits([hull, a, b]);
     expect(hull.outOfRencontre).toBe(true);
     expect(isOutOfAction(hull)).toBe(true);
-    expect(lines.map((e) => (e.sorte === 'fait' ? e.fait : e))).toEqual([{ genre: 'retrait', cible: 'h', camp: 'hostile', raison: 'prise', valeur: -1 }]);
+    expect(lines.map((e) => (e.sorte === 'fait' ? e.fait : e))).toEqual([{ genre: 'presence', cible: 'h', camp: 'hostile', raison: 'prise', valeur: -1 }]);
   });
 
   it('coque SANS équipage déclaré → jamais « prise » d\'office (résolue par ses seules Blessures)', () => {

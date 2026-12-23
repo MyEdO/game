@@ -443,7 +443,7 @@ La découverte d'anciens relevés peut également engendrer des aventures, et le
 
 ## **FRONTIÈRES GÊNANTES**
 
-0 N'importe qui peut prétendre avoir civilisé un bout de terre dans les Principautés frontalières. Mais pour s'y imposer en tant que noble, il faut prouver ses dires en dressant une carte précise, même si l'on n'a pas pris la peine de s'y débarrasser de tous les peaux-vertes et autres monstres. Une expédition cartographique musclée pourrait faire d'une pierre deux coups.
+- N'importe qui peut prétendre avoir civilisé un bout de terre dans les Principautés frontalières. Mais pour s'y imposer en tant que noble, il faut prouver ses dires en dressant une carte précise, même si l'on n'a pas pris la peine de s'y débarrasser de tous les peaux-vertes et autres monstres. Une expédition cartographique musclée pourrait faire d'une pierre deux coups.
 
 <span id="page-20-0" data-folio="18"></span>
 *Réputé extrêmement fiable, vous êtes le pilier de l'infanterie, et ce n'est pas à prendre à la légère.*
@@ -659,7 +659,7 @@ Le caractère impitoyable du camp n'est jamais aussi évident qu'au lendemain d'
 
 ## **MORT D'INQUIÉTUDE**
 
-- 0 Le capitaine Rudolf Ratzenberger entretient une querelle secrète avec sa rivale, le capitaine Felice Fullermann, depuis qu'elle l'a battu en duel pour la Coupe du Régiment. Il a besoin de quelqu'un qui puisse fouiner et trouver quelque chose de déshonorant. Tout ce qui est un tant soit peu scandaleux fera l'affaire, même s'il faut recourir à la ruse.
-- 0 L'ennemi semble tout savoir sur nous et semble connaître nos mouvements à l'avance. Quelqu'un doit transmettre ces données. Nous avons besoin que vous fassiez circuler les rumeurs et les fausses informations dans le camp, de manière à localiser précisément l'origine des fuites.
+- Le capitaine Rudolf Ratzenberger entretient une querelle secrète avec sa rivale, le capitaine Felice Fullermann, depuis qu'elle l'a battu en duel pour la Coupe du Régiment. Il a besoin de quelqu'un qui puisse fouiner et trouver quelque chose de déshonorant. Tout ce qui est un tant soit peu scandaleux fera l'affaire, même s'il faut recourir à la ruse.
+- L'ennemi semble tout savoir sur nous et semble connaître nos mouvements à l'avance. Quelqu'un doit transmettre ces données. Nous avons besoin que vous fassiez circuler les rumeurs et les fausses informations dans le camp, de manière à localiser précisément l'origine des fuites.
 
 <span id="page-26-0" data-folio="24"></span>

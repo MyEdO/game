@@ -2,7 +2,7 @@
  * L'ESPACE LIBRE DES BÂTIMENTS (MyEdO/game#7260) : où un corps tient debout et par où il passe, en mètres du relevé, sans
  * case. Il lit le plan (`plan.ts`) que la 3D bâtit : rien n'arrête la marche qui ne se voie.
  */
-import { abscisseSurLeSegment, carreDeLaDistanceAuSegment, dansLeContour } from '../../../geometry/contour';
+import { abscisseSurLeSegment, dansLeContour } from '../../../geometry/contour';
 import { boiteDe, indexDeBoites } from '../../../geometry/indexDeBoites';
 import type { Conduit } from '../bati/cheminees';
 import type { Comble } from '../bati/combleHabitable';
@@ -29,6 +29,8 @@ const PAS_M = 0.1;
 export const PIED_A_PLAT_M = 0.05;
 /** Le côté (m) d'une cellule où se rangent les bâtiments et leurs pleins. */
 const CELLULE_M = 16;
+/** Le côté (m) d'une maille où se rangent les parois, les planchers et les montées d'un bâtiment. */
+const MAILLE_M = 1;
 
 export interface MilieuDesBatiments {
   /** Le battant du passage est-il ouvert ? */
@@ -55,10 +57,6 @@ const auPied = ({ a, b, bas, haut, contour: [g, , , d] }: Troncon, p: Point, y: 
   return Math.min(Math.abs(bas - y), Math.abs(haut - y)) <= ENJAMBEE_M && devant >= 0 && devant <= 2 * rayonM && Math.abs(v.x * u.y - v.y * u.x) <= demi;
 };
 
-/** Un trajet hors de portée d'une paroi. */
-const loin = ({ a, b }: { a: Point; b: Point }, de: Point, vers: Point, rayonM: number) =>
-  Math.sqrt(carreDeLaDistanceAuSegment(vers, a, b)) - Math.hypot(vers.x - de.x, vers.y - de.y) > rayonM + 0.5;
-
 /** Les parts pleines d'une paroi pour un corps au pied `y`, chacune un rectangle. */
 export function pleinDe({ a, b, epaisseur, baies, bas }: Paroi, y: number, ouverte: MilieuDesBatiments['ouverte']): Point[][] {
   const l = Math.hypot(b.x - a.x, b.y - a.y);
@@ -77,9 +75,14 @@ export function pleinDe({ a, b, epaisseur, baies, bas }: Paroi, y: number, ouver
 
 export function espaceLibre(plans: readonly PlanDuBatiment[], { ouverte, obstacles = [], comble, dehors, passeAuRez, rayonM = RAYON_DE_L_OEIL_M }: MilieuDesBatiments) {
   const lieux = plans.map((plan) => {
-    const parois = plan.planchers.flatMap((c) => c.parois), troncons = plan.volees.flatMap((v) => v.troncons);
-    const points = [...plan.planchers.flatMap((c) => [c.contour, ...(c.tourelles ?? [])].flat()), ...troncons.flatMap((t) => t.contour)];
-    return [boiteDe(points, 2 * rayonM), { ...plan, parois, troncons }] as const;
+    const troncons = plan.volees.flatMap((v) => v.troncons), contourDe = (c: PlancherDuPlan) => [c.contour, ...(c.tourelles ?? [])].flat();
+    const indexer = () => ({
+      unPlancher: indexDeBoites(plan.planchers.map((c) => [boiteDe(contourDe(c)), c] as const), MAILLE_M),
+      uneParoi: indexDeBoites(plan.planchers.flatMap((c) => c.parois.map((p) => [boiteDe([p.a, p.b], rayonM + p.epaisseur / 2), p] as const)), MAILLE_M),
+      unTroncon: indexDeBoites(troncons.map((t) => [boiteDe(t.contour, rayonM), t] as const), MAILLE_M),
+    });
+    let index: ReturnType<typeof indexer> | undefined;
+    return [boiteDe([...plan.planchers.flatMap(contourDe), ...troncons.flatMap((t) => t.contour)], 2 * rayonM), { ...plan, troncons, pres: () => index ??= indexer() }] as const;
   });
   const unLieu = indexDeBoites(lieux, CELLULE_M);
   const unPlein = indexDeBoites(obstacles.map((o) => [boiteDe(o.contour, rayonM), o] as const), CELLULE_M);
@@ -94,14 +97,16 @@ export function espaceLibre(plans: readonly PlanDuBatiment[], { ouverte, obstacl
     let ici: number | null = null, dedans = false;
     const surfaces: number[] = [];
     for (const lieu of autour(p)) {
-      for (const c of lieu.planchers) {
-        if (!surLePlancher(p, c)) continue;
+      const { unPlancher, unTroncon } = lieu.pres();
+      unPlancher(p, p, (c) => {
+        if (!surLePlancher(p, c)) return false;
         if (c.niveau === 0) dedans = true;
-        if (dansUn(p, c.trous)) continue;
+        if (dansUn(p, c.trous)) return false;
         const toit = c.comble && Math.abs(c.sol - y) <= ENJAMBEE_M && comble?.(c);
         if (!toit || toit.hauteurLibre(p.x, p.y) >= HAUTEUR_DE_TETE_M) surfaces.push(c.sol);
-      }
-      for (const t of lieu.troncons) if (dansLeContour(p, t.contour)) surfaces.push(pente(t, p));
+        return false;
+      });
+      unTroncon(p, p, (t) => { if (dansLeContour(p, t.contour)) surfaces.push(pente(t, p)); return false; });
     }
     if (!dedans) {
       const h = dehors ? dehors(p, y) : null;
@@ -118,19 +123,19 @@ export function espaceLibre(plans: readonly PlanDuBatiment[], { ouverte, obstacl
     const tete = y + EYE_H, r2 = rayonM ** 2;
     if (unPlein(de, vers, (o) => o.bas < tete && o.haut > y + ENJAMBEE_M && toucheLeBati(o.contour, r2, de, vers))) return false;
     if (passeAuRez && (Math.abs(y) < ENJAMBEE_M || !touche(de, vers)) && !passeAuRez(de, vers)) return false;
-    return autour(de, vers).every(({ planchers, parois, troncons }) =>
-      planchers.every((c) => !c.tourelles || Math.abs(c.sol - y) > PIED_A_PLAT_M || !surLePlancher(vers, c)
-        || (comble?.(c)?.trajetDegage?.(de, vers, HAUTEUR_DE_TETE_M) ?? true))
-      && parois.every((paroi) => paroi.bas >= tete || paroi.haut <= y + ENJAMBEE_M
-        || (paroi.nature === 'gardeCorps' && paroi.bas > y + ENJAMBEE_M) || loin(paroi, de, vers, rayonM)
-        || pleinDe(paroi, y, ouverte).every((plein) => !toucheLeBati(plein, r2, de, vers)))
-      && troncons.every((t) => {
+    return !autour(de, vers).map((l) => l.pres()).some(({ unPlancher, uneParoi, unTroncon }) =>
+      unPlancher(vers, vers, (c) => !!c.tourelles && Math.abs(c.sol - y) <= PIED_A_PLAT_M && surLePlancher(vers, c)
+        && !(comble?.(c)?.trajetDegage?.(de, vers, HAUTEUR_DE_TETE_M) ?? true))
+      || uneParoi(de, vers, (paroi) => paroi.bas < tete && paroi.haut > y + ENJAMBEE_M
+        && !(paroi.nature === 'gardeCorps' && paroi.bas > y + ENJAMBEE_M)
+        && pleinDe(paroi, y, ouverte).some((plein) => toucheLeBati(plein, r2, de, vers)))
+      || unTroncon(de, vers, (t) => {
         const basse = y + ENJAMBEE_M;
-        if (t.haut <= basse || t.bas >= tete || dansLeContour(vers, t.contour) || auPied(t, vers, y, rayonM)) return true;
+        if (t.haut <= basse || t.bas >= tete || dansLeContour(vers, t.contour) || auPied(t, vers, y, rayonM)) return false;
         const denivele = t.haut - t.bas, part = (h: number) => denivele ? Math.min(1, Math.max(0, (h - t.bas) / denivele)) : +(h > t.bas);
         const [debut, fin] = [denivele ? part(basse) : 0, denivele ? part(tete) : 1];
         const largeur = Math.hypot(t.contour[0].x - t.contour[3].x, t.contour[0].y - t.contour[3].y);
-        return fin - debut < 1e-6 || !toucheLeBati(bande(entrePoints(t.a, t.b, debut), entrePoints(t.a, t.b, fin), largeur / 2), r2, de, vers);
+        return fin - debut >= 1e-6 && toucheLeBati(bande(entrePoints(t.a, t.b, debut), entrePoints(t.a, t.b, fin), largeur / 2), r2, de, vers);
       }));
   }
 
@@ -146,15 +151,20 @@ export function espaceLibre(plans: readonly PlanDuBatiment[], { ouverte, obstacl
     return cote;
   }
 
-  /** Le pas de `de` à `vers` tenté depuis la cote `y`, ramené vers l'axe de la volée où l'on est quand un mur l'arrête. */
+  /** Le pas de `de` à `vers` tenté depuis la cote `y`, ramené vers l'axe de la volée où l'on est quand un mur l'arrête ; contre
+   *  un garde-corps, le corps regagne d'abord cet axe sans monter. */
   function avancer(de: Point, vers: Point, y: number): { p: Point; y: number } | null {
     const h = aller(de, vers, y);
     if (h !== null) return { p: vers, y: h };
     const t = autour(de).flatMap((l) => l.troncons).find((v) => dansLeContour(de, v.contour) && Math.abs(pente(v, de) - y) <= ENJAMBEE_M);
     if (!t) return null;
-    const axe = entrePoints(t.a, t.b, abscisseSurLeSegment(vers, t.a, t.b)), ecart = Math.hypot(axe.x - vers.x, axe.y - vers.y);
-    const p = ecart ? entrePoints(vers, axe, Math.min(1, Math.hypot(vers.x - de.x, vers.y - de.y) / ecart)) : vers, cote = aller(de, p, y);
-    return cote === null ? null : { p, y: cote };
+    const pas = Math.hypot(vers.x - de.x, vers.y - de.y);
+    for (const q of [vers, de]) {
+      const axe = entrePoints(t.a, t.b, abscisseSurLeSegment(q, t.a, t.b)), ecart = Math.hypot(axe.x - q.x, axe.y - q.y);
+      const p = ecart ? entrePoints(q, axe, Math.min(1, pas / ecart)) : q, cote = aller(de, p, y);
+      if (cote !== null) return { p, y: cote };
+    }
+    return null;
   }
 
   /** Le bâtiment et la pièce où se tient un pied à la cote `y`. */

@@ -3,6 +3,8 @@ import type { DocumentRemis } from './campagne';
 import type { IdDeLieu } from '../lib/idDeLieu';
 import type { RefDeLieu } from '../data/schemas/grammaire/lieu';
 import type { Id } from '../data/schemas/grammaire/ref';
+import type { Geole, Gravite } from '../data/schemas/grammaire/justice';
+import type { GameOp } from '../engine/ops';
 import type { PlayerText } from '../i18n/playerText';
 import type { SujetDuJet } from '../data/schemas/grammaire/mecanique';
 import type { CauseDuDeces, Combatant, ItemInstance } from '../engine/types';
@@ -13,7 +15,6 @@ import type { Formula } from '../engine/ops';
 import type { ConditionCondCtx } from '../data/schemas/grammaire/campagne';
 import type { Sexe } from '../data/schemas/grammaire/valeurs';
 import type { BattleActionMode } from '../data/schemas/defs/actions';
-import type { ShipMoraleState } from '../engine/crewMorale';
 import type { Dir8 } from '../geometry/dir8';
 import type { LocalIntent } from './localIntent';
 import type { IdDeCompagnie, IdDeHeros, IdDeHerosPlace, IdDeMembre, IdDeProfil, IdDIntention } from './designations';
@@ -47,7 +48,6 @@ import type {
   PendingLoot,
   PendingTest,
   PendingAttack,
-  PendingHandGate,
   PendingSiegeAim,
   PendingCleave,
   PendingDualStrike,
@@ -257,9 +257,9 @@ export interface BattleState {
    *  démarrage du combat, lue par `resolveAttack`/`firedAttackBlock`. Absent/false = autorisées. */
   banRanged?: boolean;
   /** Rencontre de SIÈGE (`EncounterDef.siege`) — copiée au démarrage du combat, résolue par
-   *  `siegeActif` et lue par `buildAiInput` (vivier de structures offert à l'IA ennemie).
-   *  Absent/false = pas de siège. */
-  siege?: boolean;
+   *  `assiege` et lue par `buildAiInput` (vivier de structures offert à l'IA du camp assaillant).
+   *  Absent = pas de siège. */
+  siege?: import('./monde/scene').EncounterDef['siege'];
   /** Rencontre marquée dangereuse (`EncounterDef.dangereuse`), copiée au démarrage du combat. LDB 75 l.7 */
   dangereuse?: true;
   /** Le butin des vaincus de la rencontre (`EncounterDef.butinDesVaincus`), copié au démarrage du combat. #5201 § 7 */
@@ -267,6 +267,16 @@ export interface BattleState {
   /** Les bandes de la rencontre, par camp (`campOf`) : l'effectif figé à l'ouverture du combat et les membres déjà
    *  comptés comme pertes (`noyau/deroute.ts`). MSRC 14 l.163-165 ; AU1 10 l.387 */
   bandes?: Partial<Record<import('../engine/relations').Camp, BandeDeRencontre>>;
+  /** Les fuyards qui ont semé leurs poursuivants : aucun ne les poursuit plus. LDB 15 l.94 */
+  semes?: string[];
+  /** Les poursuivis acculés par la poursuite qui les a rejoints, qui ne quittent pas le combat jusqu'à la fin du Round
+   *  `jusqua`. CRB 032 l.122-124 */
+  accules?: { ids: string[]; jusqua: number };
+  /** L'occasion unique des poursuivants lancés sans les leurs : ceux dont le Tour est encore à venir (`chasseurs`) contre
+   *  leur `proie`, qui s'échappe après le dernier ; `aVenir`, posée au cours d'un Tour qui n'en est pas un. CRB 032 l.126 */
+  occasion?: { proie: string; chasseurs: string[]; aVenir?: true };
+  /** La Distance d'avance que vaut à l'actif sa rupture du combat à ce tour (`AVANCE_DE_RUPTURE`). AA 10 l.422-434 */
+  avance?: number;
   /** La morale de la rencontre (`EncounterDef.deroute`), copiée au démarrage du combat. MSRC 14 l.163-165 */
   deroute?: import('./monde/scene').EncounterDef['deroute'];
   /** Les coques liées par des lignes de grappin, posées au démarrage du combat (`noyau/grappins.ts`). MSRC 14 l.159-161 */
@@ -349,6 +359,10 @@ export interface Objective {
    *  minute de la première relecture vraie, effacée à une relecture fausse ; seul écrivain de `depuis`,
    *  `solderLesObjectifsAtteints`. Forme de la pose datée de `DureeDeLaPose`. MyEdO/game#7216 */
   tenue?: { minutes: number; depuis?: number };
+  /** La chasse à un recherché : le héros `cible` et le lieu `lieu` de son mandat (`Casier.mandats`), figés par l'Effet
+   *  `setObjective` ; `piste`, le porteur sait où il se cache (`Compagnie.cachee`) ; `refus`, il ne s'est pas rendu et se
+   *  bat (`noyau/chasse.ts`). Le mandat clos, l'objectif échoue. MyEdO/game#7467 */
+  mandat?: { cible: IdDeHerosPlace; lieu: IdDeLieu; piste?: true; refus?: true };
 }
 
 /** Une Condition relue `vraie` ou fausse à la minute `maintenant`, à tenir `minutes`, vraie depuis `depuis` à la relecture
@@ -408,14 +422,13 @@ export const REGISTRES_DU_BORD = ['crew', 'recueillisSansSolde'] as const satisf
 export type RegistreDuBord = (typeof REGISTRES_DU_BORD)[number];
 
 /** Navire que le groupe possède/commande en campagne — survit aux jours et aux combats (≠ la coque
- *  transitoire d'un combat). Son Moral est recalculé hebdomadairement. */
+ *  transitoire d'un combat). */
 export interface CampaignVessel {
   /** Identité de l'instance, distincte de la fiche de véhicule : l'id de sa coque et de son porteur de cargaison. I1 (#6869) */
   uid: string;
   vehicleId: string;
   /** #230 — Nom d'instance authoré. Sans nom, l'affichage reprend le libellé du type. */
   label?: string;
-  morale: ShipMoraleState;
   /** #30 — Blessures de COQUE persistantes (absent = coque intacte). Synchronisées par le voyage
    *  maritime (`persistHullWounds`) et les réparations ; la coque de trajet en repart. */
   wounds?: { current: number; max: number };
@@ -426,10 +439,11 @@ export interface CampaignVessel {
   upgrades?: import('../engine/types').NavalTraitRef[];
   /** Salissures (MDG 13 l.144-159) : niveau 0-5 + garde hebdomadaire du Test. */
   fouling?: { level: number; lastTestDay?: number };
-  /** Coque tenue par une réparation temporaire, jusqu'à la réparation au port (`portRepairVessel`). MDG 13 l.651 */
+  /** Coque tenue par une réparation temporaire, jusqu'à la réparation au port (`reparerAuPort`). MDG 13 l.651 */
   reparationTemporaire?: true;
-  /** Humeur de Manann (MDG 15 l.83-125) — par navire, registre des facteurs déjà appliqués. */
-  manann?: import('../engine/seaVoyage').ManannMood;
+  /** Les jauges que le navire tient (`jauges.json`), nées avec lui (`jaugesNeuves`) ; absente, une jauge vaut sa base.
+   *  MDG 14 l.141-143 ; MDG 15 l.85 */
+  jauges: import('../engine/jauges').JaugesPortees;
   /** MDG 15 l.15, l.19 */
   daysToEvent?: number;
   /** SABOTAGE authoré sur cette coque (MDG 14 l.45-47) — clampé [-5,0] par `shipSaboteurDR`,
@@ -596,10 +610,42 @@ export interface Compagnie {
    *  qui garde un membre vivant (`apresLaRencontreDeLieu`), lu par `enLice` et `ordreDeLIA`, retiré par `avecLaPosition` : son
    *  départ. MyEdO/game#6081 */
   readonly vaincue?: true;
+  /** Absent : la compagnie se montre. Cachée au lieu de sa position : hors de lice (`enLice`), elle y tient, et nul autre ne
+   *  l'y voit ; posé par sa levée (`LeveeDeFaction.cachee`), retiré par qui la débusque (`noyau/chasse.ts`) ou par
+   *  `avecLaPosition`. DSLF 104 l.7 ; MyEdO/game#7467 */
+  readonly cachee?: true;
   /** Absent : aucun drapeau, et toujours sur la compagnie du groupe, dont les drapeaux sont ceux de la partie
    *  (`EtatDeJeu.flags`). Posés par l'Effet `setFlag` d'un porteur de la compagnie, lus par `conditionCtxDe`.
    *  MyEdO/game#7012 */
   readonly flags?: Record<string, boolean>;
+  /** Absent : aucun trajet fini. Les routes que la compagnie a finies et dont l'entretien n'avait pas jugé le jour à la
+   *  dernière arrivée : le jour de leur dernière minute, et, au tour de campagne, ses heures à pied de ce jour
+   *  (`heuresDuJour`) ; hors tour, celles du groupe sont à `EtatDeJeu.travelDayHours`. Posées à l'arrivée par `avecLaRouteFinie`, lues par `nourrisDuJour`. LDB 10 l.864 */
+  readonly routesFinies?: readonly { readonly route: string; readonly jour: number; readonly heures?: number }[];
+}
+
+/** Un héros détenu, ni engagé au groupe ni en réserve : la compagnie d'où il vient, le lieu et la geôle qui le gardent, la
+ *  gravité du délit qui l'y a mené, la minute de son entrée, et ce qui l'en sort : son `terme` (minute de jeu) ou le paiement de son `amende` (sous de cuivre) ; sans l'un ni
+ *  l'autre, rien ; `ensuite` : les peines qu'il purge après elle. Posé et retiré par `noyau/justiceFlow.ts`. DSLF 085 l.11 ; DSLF 090 ; MyEdO/game#7420 */
+export interface Detenu {
+  readonly heros: Combatant;
+  readonly compagnie: IdDeCompagnie;
+  readonly lieu: RefDeLieu;
+  readonly geole: Geole;
+  readonly gravite: Gravite;
+  readonly depuis: number;
+  readonly terme?: number;
+  readonly amende?: number;
+  readonly ensuite?: readonly Peine[];
+}
+
+/** Une peine de détention : sa geôle, et ses `jours`, au bout desquels se jouent les ops `puis`, ou son `amende` (sous de
+ *  cuivre) ; sans l'un ni l'autre, à vie. DSLF 090 ; MyEdO/game#7420 */
+export interface Peine {
+  readonly geole: Geole;
+  readonly jours?: number;
+  readonly amende?: number;
+  readonly puis?: readonly GameOp[];
 }
 
 /** La fiche gardée d'un PNJ de scène (`EtatDeJeu.fichesDesPnj`) : la scène où il vit et sa fiche, à l'id de son entité. */
@@ -632,8 +678,10 @@ export interface EtatDeJeu {
    *  lecture d'une save juge à son format (`lireSave`) ; `null` tant que le projet n'en a posé aucun. MyEdO/game#5300 */
   contenuDuProjet: ContenuDuProjet | null;
   /** Les compagnies de la partie : chacune tient sa réserve, des héros hors du groupe engagé (`party`). Un héros n'a
-   *  qu'une place, `party` ou une réserve (`placeDuHeros`). MyEdO/game#5251 */
+   *  qu'une place, `party`, une réserve ou une geôle (`placeDuHeros`). MyEdO/game#5251 */
   compagnies: Compagnie[];
+  /** Les héros détenus, hors du groupe et de toute réserve (`placeDuHeros`). MyEdO/game#7420 */
+  detenus: Detenu[];
   /** La compagnie dont le groupe engagé (`party`) fait partie, née avec l'état (`ID_DE_LA_COMPAGNIE_DU_GROUPE`) ; sa
    *  `position` est celle du groupe (`positionDuGroupe`). MyEdO/game#5251 ; MyEdO/game#5474 */
   compagnieDuGroupe: IdDeCompagnie;
@@ -839,9 +887,6 @@ export interface EtatDeJeu {
    *  un Test RAW roulé en silence. Vidée un à un par `releaseCorruptionSlot` (`corruptionFlow`). */
   corruptionQueue: PendingCorruption[];
   pendingAttack: PendingAttack | null;
-  /** Test de Dextérité PAR ACTION de « Main ensanglantée » (AA 07 l.117) — interposé AVANT l'attaque quand
-   *  l'arme employée est tenue dans une main gatée (`attackHandGate`). Modale influençable. */
-  pendingHandGate: PendingHandGate | null;
   /** Pilonnage INDIRECT en cours (« viser une case », AA 10 l.169-171) : pièce indirecte servie en attente du
    *  point d'impact (placeur de zone source 'siege'). Clic-case → `poserLePointDImpact`. */
   pendingSiegeAim: PendingSiegeAim | null;
@@ -970,9 +1015,9 @@ export interface EtatDeJeu {
   /** Interlude « Entre deux aventures » (LDB 22-23, Jalon 5) — état + dépôts bancaires + commandes. */
   interlude: InterludeState | null;
   bank: BankDeposit[];
-  /** Ce qui attend l'interlude suivant : l'objet commandé (LDB 23 l.182), l'expédition financée et sa mise en CO
+  /** Ce qui attend l'interlude suivant : l'article commandé (`articleACommander`, LDB 23 l.182 ; ADE3 69 l.13), l'expédition financée et sa mise en CO
    *  (Lustria 88 l.76-78). */
-  pendingOrders: ({ genre: 'commande'; heroId: string; trappingId: string } | { genre: 'expedition'; heroId: string; table: string; mise: number })[];
+  pendingOrders: ({ genre: 'commande'; heroId: string; articleId: string } | { genre: 'expedition'; heroId: string; table: string; mise: number })[];
   /** Système de Faveurs (LDB 23 l.139-151, #509) — contrepartie future acceptée en échange d'une
    *  aide immédiate ; persistée SOURCE UNIQUE, même patron que `bank`/`pendingOrders`. */
   favors: Favor[];
@@ -1026,6 +1071,9 @@ export interface EtatDeJeu {
    *  la Condition `blocus` ; purgés à l'ouverture de l'interlude suivant (`purgeAdventureEffects`) ou levés par l'Effet
    *  `leverLeBlocus`. Lustria 87 l.75 ; MyEdO/game#5480 */
   blocus: Record<import('../lib/idDeLieu').IdDeLieu, true>;
+  /** Les lieux dont le Guet est renforcé, posés par l'op `renforcerLeGuet`, lus au tirage de sa présence dans toute la ville
+   *  (`auTraitDuLieu`) ; purgés à l'ouverture de l'interlude suivant (`purgeAdventureEffects`). DSLF 084 l.18 */
+  guetRenforce: Record<import('../lib/idDeLieu').IdDeLieu, true>;
   /** La jungle qui avance sur les colonies, par id de lieu : les Déforestations encore dues avant toute Construction,
    *  posées par l'op `jungleQuiAvance`, décomptées par l'op `defricher`, lues par la Condition `jungle`. Lustria 87 l.91 ;
    *  MyEdO/game#5480 */
@@ -1128,6 +1176,7 @@ export function etatInitialDuJeu(debut = campaignStart()): EtatDeJeu {
     mecenes: {},
     ruinesAnnoncees: {},
     blocus: {},
+    guetRenforce: {},
     jungle: {},
     worldMapOpen: false,
     cadreDeLaCarte: null,

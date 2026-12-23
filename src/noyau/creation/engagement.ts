@@ -8,7 +8,7 @@ import { GENRE_DU_HEROS, idDuPretire, type IdDeHerosDuRoster } from '../../lib/i
 import { catalogueDu } from '../../engine/catalogueDu';
 import type { Combatant } from '../../engine/types';
 import { fromBrass, type Money } from '../../engine/money';
-import { statutTenu, type PorteurDeStatut } from '../../engine/social';
+import { actorStatus, statutTenu, type PorteurDeStatut } from '../../engine/social';
 import { rollInitialWealth } from '../../engine/creation';
 import type { Jeu } from '../etat';
 import type { Intention } from '../partie';
@@ -106,14 +106,14 @@ export function refusDeLaFiche(f: FicheDeCreature, cat: Catalogue): RaisonDuRefu
  *  inconnu ou d'une autre carrière, ou
  *  niveau au-delà du premier, initialisation ou budget posés par un siège qui ne tient pas les décisions de groupe,
  *  `refusDeDecisionDeGroupe`). MyEdO/game#5303 ; MyEdO/game#5601 ; MyEdO/game#5958 ; #6161 */
-export function verdictDEngagement(s: Pick<Jeu, 'battle' | 'net' | 'party' | 'compagnies' | 'compagnieDuGroupe' | 'possessions'> & Partial<CatalogueDeLaPartie>, h: HerosEngage): { id: string | undefined } | { refus: RaisonDuRefus } {
+export function verdictDEngagement(s: Pick<Jeu, 'battle' | 'net' | 'party' | 'compagnies' | 'detenus' | 'compagnieDuGroupe' | 'possessions'> & Partial<CatalogueDeLaPartie>, h: HerosEngage): { id: string | undefined } | { refus: RaisonDuRefus } {
   const cat = catalogueDu(s);
   const refus = refusDeLEdition(editionDeLEngagement(h, cat), cat);
   return refus === null ? verdictDeLaForme(s, h, cat) : { refus };
 }
 
 /** Le verdict de `h` dans `s` sous `cat` propre à sa forme (`verdictDEngagement`). */
-function verdictDeLaForme(s: Pick<Jeu, 'battle' | 'net' | 'party' | 'compagnies' | 'compagnieDuGroupe' | 'possessions'>, h: HerosEngage, cat: Catalogue): { id: string | undefined } | { refus: RaisonDuRefus } {
+function verdictDeLaForme(s: Pick<Jeu, 'battle' | 'net' | 'party' | 'compagnies' | 'detenus' | 'compagnieDuGroupe' | 'possessions'>, h: HerosEngage, cat: Catalogue): { id: string | undefined } | { refus: RaisonDuRefus } {
   if ('pretire' in h) {
     const def = entreeDe('pregens', h.pretire, cat);
     return def ? { id: idDuPretire(def.id) } : { refus: { motif: 'pretireInconnu', id: String(h.pretire) } };
@@ -319,17 +319,18 @@ function candidatOffert(s: EtatDesOffres, h: Combatant, compagnie: IdDeCompagnie
     nom: nomDe(h),
     espece: entreeDe('species', h.species, cat)?.label ?? null,
     carriere: h.career ? carriereDansLeCatalogue(h, cat) : null,
-    gages: gagesHebdo(h, cat),
+    gages: gagesHebdo(actorStatus(h, cat), cat),
     engagement: { type: 'changerDeCompagnie', args: [h.id, compagnie, options] },
     refus: refusDeLaTenue(premiereCompagnieTenante(s, sujetsDuTransfert(s, h.id, compagnie, options))) ?? refusDeTransfererLeReserviste(s, h.id, compagnie, options),
   };
 }
 
 /** Chaque membre de la réserve d'une autre compagnie que celle du groupe de `s`, au même lieu qu'elle
- *  (`compagniesAuLieuDuGroupe`), dans l'ordre des compagnies puis de leur réserve, tel que le groupe l'engage à gages.
- *  MyEdO/game#5236 */
+ *  (`compagniesAuLieuDuGroupe`), dans l'ordre des compagnies puis de leur réserve, tel que le groupe l'engage à gages ;
+ *  chez une compagnie tenue par l'IA (`Compagnie.pilotage`), le seul membre détaché du groupe, qu'il rappelle.
+ *  MyEdO/game#5236 ; MyEdO/game#7525 */
 export function candidatsOfferts(s: EtatDesOffres): CandidatOffert[] {
-  return compagniesAuLieuDuGroupe(s).flatMap((c) => herosDeLaReserve(c).map((h) => candidatOffert(s, h, s.compagnieDuGroupe)));
+  return compagniesAuLieuDuGroupe(s).flatMap((c) => herosDeLaReserve(c).filter((h) => !c.pilotage || h.gages?.detacheDe === s.compagnieDuGroupe).map((h) => candidatOffert(s, h, s.compagnieDuGroupe)));
 }
 
 /** Les places que chaque autre compagnie au même lieu que celle du groupe de `s` (`compagniesAuLieuDuGroupe`) offre à

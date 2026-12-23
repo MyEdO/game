@@ -2,13 +2,14 @@
  * Le `prix` d'un `choix` de flow (MyEdO/game#5468) : non couvert, le choix n'est pas offert et sa branche `non` se
  * joue ; au « oui », le prix est débité avant la branche, sur la bourse de son payeur, au motif des prix, hors du train
  * de vie. Le payeur `heros` est le décideur, seul ; sans héros qui le paie, personne ne paie. Le « Oui » dit son prix
- * (`avecLeMontant`). Les deux exécuteurs du nœud (`runFlow`, `runCombatFlow`) disent la même règle.
+ * (`ouiOuNon`). Les deux exécuteurs du nœud (`runFlow`, `runCombatFlow`) disent la même règle.
  */
 import { describe, expect, it } from 'vitest';
 import { bourseOf, withBourseMoney } from '../engine/bourse';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
-import { avecLeMontant, fromBrass, toBrass } from '../engine/money';
+import { formatMoney, fromBrass, toBrass } from '../engine/money';
+import { ouiOuNon } from './rollSeam';
 import { carriereAuStatut } from './carriereAuStatut.testkit';
 import { composerLeJeu } from '../hote/catalogue';
 import type { Flow } from '../data/schemas/defs-scenes/effets';
@@ -42,7 +43,7 @@ function auBanc(a: number, b: number) {
 describe('le `prix` d’un choix de flow (MyEdO/game#5468)', () => {
   it('payé par le héros porteur : sa seule bourse ne couvre pas le prix, le choix n’est pas offert et `non` se joue, sans débit', () => {
     const { banc, etape, bourses, flags } = auBanc(PRIX - 1, 100);
-    runFlow(banc.getState, banc.setState, CHOIX('heros'), 'Colporteur', undefined, { heroId: 'a' });
+    runFlow(banc.getState, banc.setState, CHOIX('heros'), 'Colporteur', { heroId: 'a' });
     expect(etape()?.kind).not.toBe('choixDeFlux');
     expect(bourses()).toEqual([PRIX - 1, 100]);
     expect(flags()).toMatchObject({ non: true });
@@ -51,7 +52,7 @@ describe('le `prix` d’un choix de flow (MyEdO/game#5468)', () => {
 
   it('payé par le héros porteur : au « oui », sa bourse seule est débitée, puis la branche se joue', () => {
     const { banc, etape, bourses, repondre, flags } = auBanc(PRIX, 100);
-    runFlow(banc.getState, banc.setState, CHOIX('heros'), 'Colporteur', undefined, { heroId: 'a' });
+    runFlow(banc.getState, banc.setState, CHOIX('heros'), 'Colporteur', { heroId: 'a' });
     expect(etape()?.kind).toBe('choixDeFlux');
     expect(bourses()).toEqual([PRIX, 100]);
     repondre('oui');
@@ -61,7 +62,7 @@ describe('le `prix` d’un choix de flow (MyEdO/game#5468)', () => {
 
   it('payé par le groupe : les bourses du groupe le couvrent ensemble, la branche suit le débit', () => {
     const { banc, bourses, repondre, flags } = auBanc(PRIX - 1, 1);
-    runFlow(banc.getState, banc.setState, CHOIX('groupe'), 'Colporteur', undefined, { heroId: 'a' });
+    runFlow(banc.getState, banc.setState, CHOIX('groupe'), 'Colporteur', { heroId: 'a' });
     repondre('oui');
     expect(bourses()).toEqual([0, 0]);
     expect(flags()).toMatchObject({ oui: true });
@@ -97,9 +98,9 @@ describe('le `prix` d’un choix de flow (MyEdO/game#5468)', () => {
   });
 
   it('le « Oui » dit son prix, aux deux exécuteurs', () => {
-    const oui = avecLeMontant('Payer', fromBrass(PRIX));
+    const oui = ouiOuNon(formatMoney(fromBrass(PRIX)))[0].label;
     const flux = auBanc(PRIX, 100);
-    runFlow(flux.banc.getState, flux.banc.setState, CHOIX('heros'), 'Colporteur', undefined, { heroId: 'a' });
+    runFlow(flux.banc.getState, flux.banc.setState, CHOIX('heros'), 'Colporteur', { heroId: 'a' });
     expect(flux.etape()?.options?.find((o) => o.key === 'oui')?.label).toBe(oui);
     const effet = auBanc(PRIX, 100);
     const a = effet.banc.getState().party[0];
@@ -121,7 +122,7 @@ describe('le prix d’un choix sous Conserver les apparences (MyEdO/game#5468)',
     const banc = ouvrirLeBanc({ catalogue: composerLeJeu({ regles: { 'conserver-les-apparences': true } }) });
     const a = withBourseMoney(combattantDeTest({ id: 'a', label: 'a', kind: 'heros', ...carriereAuStatut('argent', 4) }), fromBrass(100), idsDeTest);
     banc.setState({ party: [a], battle: null, mode: 'exploration', gameTime: 0, lastUpkeepDay: -1, lastNightDay: 0, pendingCascade: null, suspendedCascades: [], travelPlan: null });
-    runFlow(banc.getState, banc.setState, CHOIX('heros'), 'Colporteur', undefined, { heroId: 'a' });
+    runFlow(banc.getState, banc.setState, CHOIX('heros'), 'Colporteur', { heroId: 'a' });
     avanceEtapeCascade(banc.getState, undefined, () => 'oui');
     const heros = banc.getState().party[0];
     expect([toBrass(bourseOf(heros)), heros.trainDeVie]).toEqual([100 - PRIX, undefined]);

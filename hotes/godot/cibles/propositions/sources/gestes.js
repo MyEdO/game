@@ -141,18 +141,9 @@ grad('bas', [[0, '#000', 0], [1, '#000', .85]]);
   const aLaPlace = (cadre, nom) => `data-primitive="places" data-emplacement="place" data-place="${cadre}/${nom}"`;
   /* le contenu de chaque place d'un cadre ; une place sans contenu n'est pas posée */
   const places = (cadre, contenus) => Object.entries(contenus).filter(([, html]) => html).map(([nom, html]) => `<div class="place" ${aLaPlace(cadre, nom)}>${html}</div>`).join('');
-  /* la colonne du kit (`Kit.colonne`) au rôle `cadre` : chaque part au rect de sa place (`cadre/tete`, `cadre/corps`,
-     `cadre/pied`, `cadre/geste`, `cadre/note`) ; sans tête, le corps prend aussi sa bande (`cadre/plein`, qu'aucun état
-     ne porte avec la tête) */
-  const colonneAuxPlaces = (cadre, parts) => Kit.colonne({ ...parts, place: (nom) => aLaPlace(cadre, nom === 'corps' && !parts.tete ? 'plein' : nom) });
-  /* les onglets du kit (`Kit.onglets`) d'un panneau, l'actif par son nom : chaque onglet à sa place `cadre/onglet-k`, de
-     même largeur, une section absente (`null`) laissant la sienne vide */
-  const ongletsAuxPlaces = (noms, active, cadre) => Kit.onglets(noms.flatMap((s, k) => (s ? [[`onglet-${k + 1}`, s]] : [])), `onglet-${noms.indexOf(active) + 1}`, { place: (id) => aLaPlace(cadre, id) });
   /* ce qui suit ce qu'il désigne, hors de la table des cadres (`../rendu.js`) : `ancre` survol (aperçu, bulle de refus),
      scene (marque, pastille, poste) ou ancre (liste déroulée, fiche d'un combattant) */
   const mobile = (ancre) => ` data-mobile data-ancre="${ancre}"`;
-  /* la table d'un aperçu, à hauteur fixe, qui défile si elle déborde */
-  const tableDApercu = (lignes) => Kit.defile(`<table>${lignes}</table>`, { classe: 'table' });
   /* l'aperçu du kit (`Kit.apercu`) de ce que le curseur survole, ouvert : il suit son ancre ; `vers` : le bord dont la
      pointe montre l'élément survolé ; `style` le place ; le reste, ce que l'aperçu montre */
   const apercuSurvole = ({ vers = 'gauche', style = '', ...a }) => Kit.apercu(a, { vers, attrs: `data-piece="apercu"${mobile('survol')}${style ? ` style="${style}"` : ''}` });
@@ -165,25 +156,15 @@ grad('bas', [[0, '#000', 0], [1, '#000', .85]]);
     if (d.classList.contains('au-pied')) d.scrollTop = d.scrollHeight;
     else if (pieds.length) d.scrollTop += Math.max(0, Math.max(...pieds) - d.getBoundingClientRect().bottom);
   });
-  /* ce qui se pagine (`Kit.defile(contenu, { classe: 'pages' })`) : sa page tient un nombre entier de ses lignes, la suite est aux pages
-     suivantes ; le folio de son cadre dit la page lue et leur nombre, à partir de deux */
-  const paginer = () => document.querySelectorAll('.defile.pages').forEach((d) => {
-    const interligne = parseFloat(getComputedStyle(d).lineHeight), hauteur = Math.floor(d.clientHeight / interligne) * interligne;
-    Object.assign(d.style, { flex: 'none', height: `${hauteur}px` });
-    const n = Math.ceil(d.scrollHeight / d.clientHeight);
-    const folio = d.closest('.cadre').querySelector('.folio');
-    folio.querySelector('b').textContent = `Page 1 sur ${n}`;
-    folio.hidden = n < 2;
-  });
   /* une ligne de liste dont le nom ne tient pas sur une ligne le passe sur deux (`Kit.plierLesLignes`), une liste qui ne
      défile qu'au besoin défile si elle déborde (`Kit.defilerAuBesoin`), puis la ligne cochée de chaque liste défilante
      vient en vue (`Kit.montrerLesCochees`) */
   const plier = () => { Kit.plierLesLignes(document); Kit.defilerAuBesoin(document); Kit.montrerLesCochees(document); };
   /* pose les pièces ; une fois les polices chargées, range les cartes, dégage les rubans de leurs clous, plie les lignes
-     trop longues, pose les bulles, annonce les suites et les pages ; passe le grain */
+     trop longues, pose les bulles, annonce les suites et les pages (`Kit.paginer`) ; passe le grain */
   const monter = (pieces) => {
     document.getElementById('ui').innerHTML = pieces.join('');
-    document.fonts.ready.then(() => { ranger(); degager(); plier(); poserLesBulles(); suites(); paginer(); });
+    document.fonts.ready.then(() => { ranger(); degager(); plier(); poserLesBulles(); suites(); Kit.paginer(document); });
     document.getElementById('grain').style.backgroundImage = svgUrl(`<svg xmlns='${NS}' width='300' height='300'><filter id='g'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' seed='9'/><feColorMatrix values='0 0 0 0 0.5  0 0 0 0 0.5  0 0 0 0 0.5  0 0 0 0.5 0'/></filter><rect width='100%' height='100%' filter='url(#g)'/></svg>`);
   };
 
@@ -200,7 +181,7 @@ grad('bas', [[0, '#000', 0], [1, '#000', .85]]);
 
   Object.assign(globalThis, {
     W, H, alea, melange, pose, AU_TITRE,
-    dessin, portraitDuBuste, places, colonneAuxPlaces, ongletsAuxPlaces, apercuSurvole, tableDApercu,
+    dessin, portraitDuBuste, places, apercuSurvole,
     ouiNon, monter, coinsHorsCombat, REGLAGE, raison, mobile,
   });
 }

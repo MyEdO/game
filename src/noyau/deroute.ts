@@ -8,7 +8,7 @@
  * la bande est à l'abordage. MSRC 14 l.163-165 ; AU1 10 l.387 ; LDB 13 l.19 ; LDB 75 l.7
  */
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
-import { horsDeCombatParMortSubite, isOutOfAction, sortirDeLaRencontre } from '../engine/conditions';
+import { horsDeCombatParMortSubite, isOutOfAction, partiDebout, sortirDeLaRencontre } from '../engine/conditions';
 import { isVehicle } from '../engine/coque';
 import type { Applique } from '../engine/faits';
 import type { EntreeDuJournal } from '../engine/journal';
@@ -35,8 +35,8 @@ const COMMANDEMENT = { skill: { id: 'commandement' } } as const satisfies RollRe
 /** Un membre d'une bande : ni engin servi, ni monture, ni coque. */
 const estMembre = (c: Combatant): boolean => !c.inert && !c.mountable && !isVehicle(c);
 
-/** Une perte qui compte au Test : tué, hors de combat ou réduit à 0 Blessure. MSRC 14 l.163 */
-const estUnePerte = (c: Combatant, cat: Catalogue): boolean => isOutOfAction(c, cat) || (!!c.wounds && c.wounds.current <= 0);
+/** Une perte qui compte au Test : tué, hors de combat ou réduit à 0 Blessure, jamais qui est parti debout. MSRC 14 l.163 */
+const estUnePerte = (c: Combatant, cat: Catalogue): boolean => !partiDebout(c) && (isOutOfAction(c, cat) || (!!c.wounds && c.wounds.current <= 0));
 
 /** Un abordeur tué : mort, ou mis hors de combat par la Mort subite (LDB 18 l.46 laisse ce choix au MJ). MSRC 14 l.165 */
 const estTue = (c: Combatant, cat: Catalogue): boolean => c.dead === true || horsDeCombatParMortSubite(c, cat);
@@ -96,13 +96,13 @@ function peserLaBande(get: Get, set: Set, battle: BattleState, camp: Camp): Entr
   const membres = membresDe(battle, camp);
   const cat = get().catalogue;
   const debout = membres.filter((c) => !isOutOfAction(c, cat));
-  if (membres.some((c) => c.exitReason === 'fuite') || debout.every((c) => isPsychImmune(c))) return [];
+  if (debout.every((c) => isPsychImmune(c))) return [];
   const morale = moraleDe(battle, camp);
   const abordage = bande.aLAbordage ? morale.abordage : undefined;
   const abordeurs = enBataille(battle, bande.abordeurs);
   if (abordage && abordeurs.filter((c) => estTue(c, cat)).length * 100 > abordeurs.length * abordage.fuiteDesAbordeurs) return fuir(membres, cat);
   const effectif = bande.effectif.length;
-  if (morale.fuite !== undefined && (membres.length - debout.length) * 100 > effectif * morale.fuite) return fuir(membres, cat);
+  if (morale.fuite !== undefined && membres.filter((c) => isOutOfAction(c, cat) && !partiDebout(c)).length * 100 > effectif * morale.fuite) return fuir(membres, cat);
   const pertes = membres.filter((c) => estUnePerte(c, cat)).length;
   if (pertes * 100 < effectif * morale.premierTest || etapeEnAttente(get(), camp)) return [];
   const chef = chefDe(get(), camp, debout);

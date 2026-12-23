@@ -12,6 +12,7 @@ import type { BattleState } from './etat';
 import { type Scene } from './monde/scene';
 import { echelleDe } from '../geometry/grid';
 import { canTakeAction, conditionGating, isActionLocked } from '../engine/conditions';
+import { effetsAgissants } from '../engine/suspension';
 import { hasNoRun } from '../engine/traits/dispatch';
 import { adversairesEngages, bouclierDuBinome } from './combat/surnombre';
 import { isVehicle } from '../engine/coque';
@@ -94,6 +95,11 @@ export function refusSansMouvement(scene: Scene | null, battle: BattleState, c: 
 export function refusDeLaMontureEmportee(battle: Pick<BattleState, 'combatants'>, c: Combatant, cat: Catalogue = catalogueDuProcessus()): RaisonDuRefus | null {
   const monture = inBattleId(battle, c.mountId);
   return monture && !isControlledMount(monture, cat) && isActionLocked(monture, cat) ? { motif: 'montureEmportee', qui: nomDe(c) } : null;
+}
+
+/** Un effet actif retient le porteur au combat (`fleeForbidden`). VDM 09 l.354 */
+export function refusDeFuirSousEffet(c: Combatant): RaisonDuRefus | null {
+  return effetsAgissants(c).some((effect) => effect.fleeForbidden) ? { motif: 'retenuAuCombat' } : null;
 }
 
 /** Le Mouvement du Tour est déjà entamé. */

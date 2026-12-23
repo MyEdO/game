@@ -1,0 +1,39 @@
+/* Ce qui se pose sur une scène vivante, à côté de ce qu'elle montre (`scene.ts`) : l'hôte de la scène l'y place. */
+/* ce que la scène raconte, sous le cartouche */
+@media (min-width:900px){#recit{position:absolute}}
+#recit .rub{height:16px;margin-bottom:3px}
+#recit p{margin:0;font-style:italic;font-size:17px;line-height:25px;color:#efe4c8}
+#recit.lieu p{font-size:16px;line-height:23px}
+
+/* un poste a une largeur au moins, son étiquette la tient ; sa tête (ses tenants, ou le médaillon du poste vide) une
+   hauteur, celle d'un portrait : l'étiquette ne monte ni ne s'élargit quand un héros prend le poste */
+.poste{position:absolute;width:max-content;min-width:148px;translate:-50% 0;display:flex;flex-direction:column;align-items:center}
+.poste>.medaillon{margin-block:9px}
+.poste .portrait{z-index:1}
+.poste .medaillon{z-index:1}
+.poste .tenants{align-self:stretch;display:flex;justify-content:center;align-items:center;gap:6px;z-index:1}
+.poste .et{align-self:stretch;margin-top:-5px;padding:7px 12px 4px;text-align:center;border-radius:2px;box-shadow:0 4px 9px rgba(0,0,0,.7),0 0 0 1px #0c0705,inset 0 0 0 1px rgba(226,192,106,.3)}
+.poste .et .nom-propre{white-space:nowrap}
+.poste .et>span{display:block;font-size:11px;line-height:13px;color:var(--creme-2);white-space:nowrap;margin-top:1px}
+.poste .et>span.etat{color:var(--or)}
+.poste .et>.plaque{margin-top:7px;width:100%}
+.poste button.tenants{padding:0;border:0;background:none;cursor:pointer}
+.poste button.tenants:is(:hover,:focus-visible){filter:brightness(1.2)}
+.poste.vide .et{box-shadow:0 3px 7px rgba(0,0,0,.6),0 0 0 1px #0c0705}
+.poste.vide .et .nom-propre{color:#e2d5b6}
+.poste.ferme .et :is(.nom-propre,span){color:var(--eteint)}
+.poste.vise .et{box-shadow:0 4px 9px rgba(0,0,0,.7),0 0 0 1px #0c0705,inset 0 0 0 1px rgba(226,192,106,.8),0 0 16px rgba(255,214,140,.35)}
+.poste::after{content:"";position:relative;left:var(--pointe,0px);width:10px;height:10px;margin-top:-5px;transform:rotate(45deg);background:#1f130b;box-shadow:1px 1px 0 #0c0705}
+
+/* la marque d'une chose à portée : une pastille de laiton au-dessus d'elle */
+.marque-de-scene{position:absolute;width:34px;height:34px;margin:-17px 0 0 -17px;display:grid;place-items:center}
+.marque-de-scene::after{content:"";position:absolute;left:12px;top:30px;width:10px;height:10px;transform:rotate(45deg);background:var(--bois);box-shadow:1px 1px 0 var(--contour);z-index:-1}
+
+/* qui reçoit : son cartouche, ce qu'il dit, sa pointe */
+.hote{position:absolute}
+.hote>.fond{display:flex;flex-direction:column;height:100%;box-sizing:border-box;padding:11px 16px 12px 13px}
+.hote>.fond>.defile{flex:1 1 auto}
+.hote>.fond>:not(.defile){flex:none}
+.hote p{margin:8px 0 0;font-style:italic;font-size:13.5px;line-height:18px;color:#e6dabd}
+.hote>.pointe{position:absolute;width:18px;height:18px;transform:rotate(45deg);background:#1f130b;box-shadow:2px 2px 0 #0c0705,inset -1px -1px 0 rgba(226,192,106,.3)}
+@media (max-width:899px){.scene-fixe>:is(.hote,#recit){position:relative}}

@@ -1,17 +1,26 @@
 import { dataLabel, derivedStake } from '../data';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { collectionDuCatalogue, entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import type { ActivityDef } from '../engine/activities';
+import { isPrayerFamily } from '../engine/combatFeatures/types';
+import { casterTalents } from '../engine/grimoire';
+import { dureeEnJours } from '../engine/clock';
+import { groupMatch } from '../engine/groups';
 import { entreeDeDonnee, type EntreeDuJournal } from '../engine/journal';
+import { hasTalent } from '../engine/magic';
 import { possessionLabel, profilDeLaBete, type Possession } from '../engine/possession';
+import { peutTenter } from '../engine/skills';
 import type { Combatant } from '../engine/types';
 import type { CascadeApplier } from './cascade';
 import type { Jeu } from './etat';
 import type { Get, Set } from './flowTypes';
-import { possessionLaOuEstLeGroupe } from './compagnies';
+import { laBeteHorsRencontre } from './monde/spawn';
+import { hoteDe } from './possessionsFlow';
+import { compagnieDeLaPlace, placeDuHeros, possessionLaOuEstLeGroupe } from './compagnies';
 import { pushDie, stepDetail } from './rollSeam';
 import type { CibleDeDressage } from './verdictsDInterlude';
 
-export type EtatDesBetesDInterlude = Pick<Jeu, 'party' | 'compagnies' | 'compagnieDuGroupe' | 'possessions'>;
+export type EtatDesBetesDInterlude = Pick<Jeu, 'party' | 'compagnies' | 'detenus' | 'compagnieDuGroupe' | 'possessions'>;
 
 type BetePossedee = Extract<Possession, { nature: 'bete' }>;
 
@@ -29,23 +38,29 @@ export function animauxDuHeros(s: EtatDesBetesDInterlude, h: Pick<Combatant, 'id
     p.nature === 'bete' && p.ownerId === h.id && possessionLaOuEstLeGroupe(s, p));
 }
 
-/** LDB 23 l.130 ; LDB 85 l.100-118 ; CRB 048 l.49 ; CRB 115 l.334-354 */
-export function ciblesDeDressage(s: EtatDesBetesDInterlude, h: Pick<Combatant, 'id'>) {
+/** Les bêtes que l'Activité `def` dresse : la Spécialisation de chacune, la voie que son Groupe lui ouvre
+ *  (`voiesParGroupe`), si le héros y réussit d'office (`dOffice`), et les disciplines qui lui restent, la seule de cette
+ *  voie sans Spécialisation, une discipline de chasse à ses seules Spécialisations. LDB 23 l.130 ; LDB 85 l.100-118 ;
+ *  CRB 048 l.49 ; CRB 115 l.334-354 ; ADE3 70 l.5 ; DSLF 126 l.45 ; DSLF 127 l.33 */
+export function ciblesDeDressage(s: EtatDesBetesDInterlude, h: Combatant, def: Pick<ActivityDef, 'voiesParGroupe'>) {
   const cat = catalogueDuProcessus();
   const disciplines = disciplinesDeDressage(cat);
   return animauxDuHeros(s, h).flatMap((bete) => {
     const spec = specialisationDeLaBete(bete, cat);
-    if (!spec) return [];
+    const { groups = [] } = laBeteHorsRencontre(bete, cat);
+    const voie = def.voiesParGroupe?.find((v) => groupMatch(v.groupe.id, groups, cat));
     const acquis = new Set(profilDeLaBete(bete, cat).traits.map((t) => t.id));
-    const libres = disciplines.filter((t) => !acquis.has(t.id));
-    return libres.length === 0 ? [] : [{ bete, spec, disciplines: libres }];
+    const libres = disciplines.filter((t) => !acquis.has(t.id) && (t.id === voie?.discipline.id
+      || (spec !== undefined && (t.disciplineDeChasse?.specialisations.includes(spec) ?? true))));
+    const dOffice = !!voie && hasTalent(h, voie.talent.id, cat) && peutTenter(h, { skill: voie.competence }, cat);
+    return libres.length === 0 ? [] : [{ bete, spec, voie, dOffice, disciplines: libres }];
   });
 }
 
 function disciplineDisponible(s: EtatDesBetesDInterlude, h: Combatant, { animalUid, disciplineId }: CibleDeDressage) {
-  const animal = ciblesDeDressage(s, h).find((x) => x.bete.uid === animalUid);
-  const discipline = animal?.disciplines.find((d) => d.id === disciplineId);
-  return animal && discipline ? { bete: animal.bete, discipline } : undefined;
+  const bete = s.possessions.find((p): p is BetePossedee => p.uid === animalUid && p.nature === 'bete' && !p.destroyed && p.ownerId === h.id);
+  const discipline = disciplinesDeDressage().find((d) => d.id === disciplineId);
+  return bete && discipline && !profilDeLaBete(bete).traits.some((t) => t.id === disciplineId) ? { bete, discipline } : undefined;
 }
 
 function accorderLaDiscipline(get: Get, bete: BetePossedee, disciplineId: string, valeur?: number): EntreeDuJournal {
@@ -53,11 +68,18 @@ function accorderLaDiscipline(get: Get, bete: BetePossedee, disciplineId: string
   return entreeDeDonnee({ category: 'traits', id: disciplineId }, { nature: 'disciplineApprise', animal: dataLabel(possessionLabel(bete)) });
 }
 
-/** LDB 23 l.130 ; LDB 85 l.106 ; CRB 048 l.49 ; CRB 115 l.338 */
-export function resoudreLeDressage(get: Get, set: Set, heros: Combatant, cible: CibleDeDressage): EntreeDuJournal[] {
+/** La discipline que la bête du héros apprend, son dé de bonus ouvert dans la fenêtre `purpose`. LDB 23 l.130 ; LDB 85 l.106 ;
+ *  CRB 048 l.49 ; CRB 115 l.338 ; ADE3 69 l.13. `duree` : les jours de l'Activité qui l'apprend, dus avant l'harmonie
+ *  dont la discipline est le prérequis (`harmoniserLesBetes`). ADE3 70 l.7 */
+export function resoudreLeDressage(get: Get, set: Set, heros: Combatant, cible: CibleDeDressage, purpose: Parameters<typeof pushDie>[2] = 'interlude', duree = 0): EntreeDuJournal[] {
   const choix = disciplineDisponible(get(), heros, cible);
   if (!choix) return [];
   const { bete, discipline } = choix;
+  const cat = get().catalogue;
+  const { groups = [] } = laBeteHorsRencontre(bete, cat);
+  if (duree > 0 && collectionDuCatalogue('traits', cat).some(({ harmonie }) => harmonie?.prerequis.id === discipline.id && groupMatch(harmonie.groupe.id, groups, cat))) {
+    set((s) => ({ possessions: s.possessions.map((p) => (p.uid === bete.uid && p.nature === 'bete' ? { ...p, harmonie: { avec: heros.id, jours: -duree } } : p)) }));
+  }
   const bonus = discipline.bonusDeCaracteristiqueAppris;
   if (!bonus) return [accorderLaDiscipline(get, bete, discipline.id)];
   pushDie(set, {
@@ -66,7 +88,7 @@ export function resoudreLeDressage(get: Get, set: Set, heros: Combatant, cible: 
     spec: Object.values(bonus)[0],
     stake: derivedStake({ kind: 'trait', id: discipline.id }),
     meta: { apprentissageDeDressage: cible },
-  }, 'interlude');
+  }, purpose);
   return [];
 }
 
@@ -78,3 +100,41 @@ export const appliquerLeBonusDeDressage: CascadeApplier = (get, _set, step, hero
   if (!choix?.discipline.bonusDeCaracteristiqueAppris) return;
   return { applique: [accorderLaDiscipline(get, choix.bete, choix.discipline.id, valeur)] };
 };
+
+/** La bête est-elle remisée à un lieu, elle ou l'hôte qui la porte ? */
+function remisee(s: Parameters<typeof hoteDe>[1], p: Possession): boolean {
+  const hote = hoteDe(p, s);
+  return hote ? remisee(s, hote) : p.location.kind === 'au-lieu';
+}
+
+/** Un jour de plus passé par chaque bête auprès de son propriétaire lanceur de Sorts, pour le Trait que l'harmonie lui
+ *  apprend (`harmonie` du Trait) : au dernier jour elle l'apprend, et son harmonie reste acquise à ce propriétaire ;
+ *  avant, une séparation l'efface, et un autre propriétaire la recommence. La semaine du dressage (jours négatifs,
+ *  `resoudreLeDressage`) passe d'abord, bête séparée ou non. Rend ce qui s'écrit au journal, par
+ *  propriétaire. ADE3 70 l.7 */
+export function harmoniserLesBetes(get: Get, set: Set): { entree: EntreeDuJournal; actorId: string }[] {
+  const s = get();
+  const cat = s.catalogue;
+  const betes = s.possessions.filter((p): p is BetePossedee => p.nature === 'bete' && !p.destroyed);
+  if (!betes.length) return [];
+  const parHarmonie = collectionDuCatalogue('traits', cat).flatMap((t) => (t.harmonie ? [{ id: t.id, ...t.harmonie, jours: dureeEnJours(t.harmonie.duree, cat) }] : []));
+  return betes.flatMap((bete) => {
+    const { groups = [] } = laBeteHorsRencontre(bete, cat);
+    const trait = parHarmonie.find((t) => groupMatch(t.groupe.id, groups, cat));
+    if (!trait) return [];
+    const traits = profilDeLaBete(bete, cat).traits;
+    const due = Math.min(0, bete.harmonie?.jours ?? 0);
+    const acquise = due || (bete.harmonie?.avec === bete.ownerId ? bete.harmonie.jours : 0);
+    if (acquise >= trait.jours) return [];
+    const place = placeDuHeros(s, bete.ownerId);
+    const ensemble = !!place && !place.heros.dead
+      && possessionLaOuEstLeGroupe(s, bete, compagnieDeLaPlace(s, place)) && !remisee(s, bete)
+      && casterTalents(place.heros, cat).some((c) => !isPrayerFamily(c.kind))
+      && traits.some((t) => t.id === trait.prerequis.id);
+    if (!ensemble && !bete.harmonie) return [];
+    const harmonie = ensemble || due < 0 ? { avec: bete.ownerId, jours: acquise + 1 } : undefined;
+    set((avant) => ({ possessions: avant.possessions.map((p) => (p.uid === bete.uid && p.nature === 'bete' ? { ...p, harmonie } : p)) }));
+    if (harmonie?.jours !== trait.jours || traits.some((t) => t.id === trait.id)) return [];
+    return [{ entree: accorderLaDiscipline(get, bete, trait.id), actorId: bete.ownerId }];
+  });
+}

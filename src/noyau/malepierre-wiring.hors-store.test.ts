@@ -22,11 +22,13 @@ let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
 
 const RULE = 'magie-vdm-incantation';
+const spellId = 'armure-aethyrique';
 
 /** Sorcier quasi certain de réussir son Test d'Incantation (DR élevé) — isole le doublement du bruit
  *  du d100, comme les autres câblages de ce fichier (`sea-magic-state.hors-store.test.ts`). */
 function sorcier(): Combatant {
   const w = herosDeScenario(idsDeTest, 'sorcier');
+  w.spells = [spellId];
   w.characteristics = { ...w.characteristics, intelligence: 95 };
   const sk = w.skills.find((s) => s.id === 'langue');
   if (sk) sk.advances = Math.max(sk.advances, 40);
@@ -39,8 +41,6 @@ beforeEach(() => {
 });
 
 describe('Malepierre — câblage PROD (Incantation, `incanterLeSort`/`jetLancer@incantation`/`jetValider(\'incantation\')`)', () => {
-  const spellId = 'armure-aethyrique';
-
   function rollWithMalepierre(w: Combatant) {
     banc.setState({ party: [w] });
     banc.getState().incanterLeSort(w.id, spellId, w.id);
@@ -128,7 +128,7 @@ describe('Malepierre — câblage PROD (Incantation, `incanterLeSort`/`jetLancer
     const w = sorcier();
     w.items = [itemFromTrappingById('malepierre-brute', idsDeTest)!];
     banc.setState({ party: [w] });
-    expect(castNearCorruption(banc.getState)).toBe(true);
+    expect(castNearCorruption(banc.getState, w)).toBe(true);
   });
 
   it('LDB 46 l.173 « … entraîne une influence corruptrice » : le Test d’Exposition Modérée (LDB 19 l.51) s’ouvre chez le lanceur', () => {
@@ -159,7 +159,7 @@ describe('Malepierre — câblage PROD (Incantation, `incanterLeSort`/`jetLancer
     const tr0 = evaluateTest(1, cibleDuTest(before.target));
     // Attendu calculé par la SOURCE UNIQUE des modificateurs (`withCastTestDRMods`), jamais par une copie
     // de sa formule : une pile qui divergerait ici ne serait pas vue.
-    const sl0 = withCastTestDRMods(w, 'incantation', tr0, { spell: findSpellById(spellId)! }).sl;
+    const sl0 = withCastTestDRMods(w, 'incantation', tr0, { spell: findSpellById(spellId)!, env: {} }).sl;
     expect(after.malepierreConsumed).toBe(sl0); // doublement PLEIN du dé CHOISI, pas le `before.malepierreConsumed` reporté
     expect(after.sl).toBe(sl0 * 2); // le DR final reflète le doublement du NOUVEAU jet
     banc.getState().jetValider('incantation');

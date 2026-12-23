@@ -8,7 +8,7 @@ import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeT
 import { testScene } from '../scenes/test-fixture';
 import { t } from '../i18n';
 import { poserLeGroupe } from './marcheDuGroupe';
-import { texteDe } from '../engine/journal.testkit';
+import { texteRedige } from '../hote/journal.testkit';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
 
 /**
@@ -79,7 +79,7 @@ describe('Fouiller la pièce — le second déclencheur de la découverte', () =
     expect(porteTentee(banc.getState().scene!, seg(A))).toBe(true);
     resoudre(true);
     expect(porteEnJeu(banc.getState().scene!, seg(A))).toBe(true);
-    expect(banc.getState().journal.map((e) => texteDe(e))).toContain(t('eff.porteSecreteTrouvee'));
+    expect(banc.getState().journal.map((e) => texteRedige(e))).toContain(t('eff.porteSecreteTrouvee'));
   });
 
   it('échec → re-Fouiller ne relance rien, et l’horloge avance quand même', () => {

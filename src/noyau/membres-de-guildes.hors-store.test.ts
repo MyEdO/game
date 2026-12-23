@@ -16,7 +16,7 @@ import { fenetreDuJeu } from './combatAuto';
 import { applyEffects } from './combatEffects';
 import { initialNet } from './etat';
 import { appliquerLIntentionDUnSiege } from './intentionsDeSiege';
-import { catalogEntryOf } from './merchantFlow';
+import { catalogEntryOf } from '../engine/articles';
 import { marchandEnVue } from './marchandEnVue';
 import { emptyScene } from './monde/scene';
 import { intentAllowedFor } from './netOwnership';

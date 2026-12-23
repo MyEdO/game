@@ -36,7 +36,7 @@ function calculerGrilleDesMasses(scene: Scene, cat: Catalogue): GrilleDesMasses 
   const mpt = sceneMetresPerTile(scene);
   for (const e of scene.entities) {
     if (e.kind !== 'prop' || !e.decor || !entreeDe('props', e.decor.id, cat)?.opaque) continue;
-    for (const { x, y } of propFootTiles(e.decor.id, e.pos, e.facing, mpt, cat)) {
+    for (const { x, y } of propFootTiles(e.decor.id, e.pos, e, mpt, cat)) {
       if (!caseDansGrille(scene.dimensions, x, y)) continue;
       const i = y * w + x;
       const sommet = heightAt(scene, x, y) + METRES_PER_LEVEL;

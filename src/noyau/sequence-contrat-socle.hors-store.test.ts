@@ -32,14 +32,14 @@ import type { GenreDeCascade } from './tablesPosees';
 import { applyCounterspellOutcome, openCastCascade, activeCombatant, commitPlacedZone, startDisengage, openAttackCascade, advanceTurn } from './combatFlow';
 import { emptyScene } from './monde/scene';
 import { bus, EVT } from './bus';
-import { avanceEtapeCascade, TESTE_DE_TEST } from './cascade.testkit';
+import { avanceEtapeCascade, draineCascade, TESTE_DE_TEST } from './cascade.testkit';
 import { createHero } from '../engine/character';
 import { testScene } from '../scenes/test-fixture';
 import { blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import type { Combatant } from '../engine/types';
 import type { CritChoice, CastResult } from '../engine/magic';
 import { objetDeTest } from '../engine/objetsDeTest.testkit';
-import { ligneDeTexte } from '../engine/journal';
+import { entreeDeNarration } from '../engine/journal';
 import { TOUCHE_DE_TEST } from '../engine/journal.testkit';
 import { texteRedige } from '../hote/journal.testkit';
 import { hoteOrphelin } from './slotsDeJet';
@@ -1027,11 +1027,16 @@ describe('#4248 — l’hôte d’incantation se clôt par la sortie d’hôte',
     expect(journal().filter((l) => /— Round 2 —/.test(l)), 'une seule reprise du tour').toHaveLength(1);
   });
 
-  it('ZdE, lanceur IA, effet critique : la sortie d’hôte enchaîne Tableau tiré puis Déviation', () => {
+  it('ZdE, lanceur IA, effet critique : la sortie d’hôte enchaîne la Localisation du Critique, la Déviation du joueur, puis le Tableau tiré', () => {
     const { lanceur, cible } = duel(true, PROJECTILE_DE_ZONE.id);
     incanteZone(lanceur, cible, true, 'critique');
-    expect(banc.getState().pendingCascade!.cursor).toBe(2);
-    expect(etapes()).toEqual(['incantation[C]', 'tableDIncantationImparfaite[C][R]', 'deviation']);
+    const imparfaites = () => journal().filter((l) => /Incantation Imparfaite Mineure/.test(l)).length;
+    expect(banc.getState().pendingCascade!.cursor).toBe(1);
+    expect(etapes(), 'la Localisation attend le joueur touché').toEqual(['incantation[C]', 'localisationDuCoup', 'tableDIncantationImparfaite']);
+    expect(imparfaites(), 'le Tableau n’est pas tiré').toBe(0);
+    expect(draineCascade(banc.getState), 'le joueur tire sa Localisation, valide sa Déviation et son Coup Critique, l’IA tire son Tableau').toEqual(['localisationDuCoup', 'deviation', 'critique']);
+    expect(imparfaites(), 'le Tableau est tiré').toBeGreaterThan(0);
+    expect(banc.getState().pendingCascade, 'la séquence se clôt').toBeNull();
   });
 
   it.each([
@@ -1054,7 +1059,7 @@ describe('#4248 — l’hôte d’incantation se clôt par la sortie d’hôte',
     });
     openCastCascade(banc.getState, banc.setState, lanceur);
     applyCounterspellOutcome(banc.getState, banc.setState, cible,
-      { dispelled: true, counter: { roll: 5, target: 60, sl: drFixe(6), success: verdictFixe(true), isDouble: false }, casterNetSL: -2, log: ligneDeTexte('Dissipé') });
+      { dispelled: true, counter: { roll: 5, target: 60, sl: drFixe(6), success: verdictFixe(true), isDouble: false }, casterNetSL: -2, log: entreeDeNarration(fixtureText('Dissipé')) });
     expect(banc.getState().pendingCast?.result).toMatchObject({ dispelled: true, cast: false, isCritical: true });
     banc.getState().jetValider('incantation');
 
@@ -1093,7 +1098,7 @@ describe('#4255 — une clôture d’hôte hors sortie d’hôte n’efface pas 
 
   /** Une étape déjà appendue DERRIÈRE l'hôte de la séquence, avant sa clôture. */
   function suiteDejaAppendue(heros: Combatant): void {
-    pushDisplay(banc.setState, { id: 'suite-appendue', kind: 'issueDuPiegeALame', actorId: heros.id, icon: 'objet/arme', label: fixtureText('suite'), outcome: [{ entree: ligneDeTexte('suite') }] });
+    pushDisplay(banc.setState, { id: 'suite-appendue', kind: 'issueDuPiegeALame', actorId: heros.id, icon: 'objet/arme', label: fixtureText('suite'), outcome: [{ entree: entreeDeNarration(fixtureText('suite')) }] });
   }
 
   /** Le Projectile de zone (ZdE) au jet figé, l'hôte ouvert comme `castZoneSpell`. */

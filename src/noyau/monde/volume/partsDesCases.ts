@@ -7,7 +7,14 @@
 import { RAYON_DE_L_OEIL_M } from '../relief';
 import type { Catalogue } from '../../../data/schemas/catalogue/catalogue';
 import { RETOUR_DE_POSE_M } from '../../../data/schemas/piecesDArete';
-import { carreDeLaDistanceAuSegment, contourDuNiveau, contourRecule, dansLeContour, enveloppeConvexe, seCoupent } from '../../../geometry/contour';
+import {
+  carreDeLaDistanceAuSegment,
+  contourDuNiveau,
+  contourRecule,
+  dansLeContour,
+  enveloppeConvexe,
+  seCoupent,
+} from '../../../geometry/contour';
 import { sceneMetresPerTile } from '../../../geometry/grid';
 import { boiteDe, indexDeBoites, type BoiteDuPlan } from '../../../geometry/indexDeBoites';
 import { battantDePorte, vantauxDePorte } from '../bati/charniere';
@@ -16,11 +23,12 @@ import type { EscalierDuBati } from '../bati/escaliersDuBati';
 import type { PorteDuBati } from '../bati/portesDuBati';
 import { reperesDuReleve } from '../reperesDuReleve';
 import { memoByRefDeps } from '../sceneMemo';
-import { heightAt, type Emprise, type Scene, type SceneEntity } from '../scene';
+import type { Emprise, Scene } from '../scene';
+import { type SceneEntity } from '../scene';
 import type { PropData } from '../../../data/schemas/props.types';
 import { aUnCorpsSolide } from '../sceneRules';
 import { ancreDuDecor } from '../footprint';
-import { piedDuDecor } from '../poseDuDecor';
+import { piedDuDecor, solDEtage, solDuDecor } from '../poseDuDecor';
 import { buildPropVolumes, decorEnVolume } from './propVolumes';
 
 /** Le pas du raster, en mètres. */
@@ -73,59 +81,66 @@ export const FROLEMENT_DE_LA_VIS_M = 0.06;
 export const toucheLaVis = ({ x, z, rayon }: Pick<EscalierDuBati, 'x' | 'z' | 'rayon'>, de: Point, vers: Point, rayonM = RAYON_DE_L_OEIL_M) =>
   carreDeLaDistanceAuSegment({ x, y: z }, de, vers) < (rayon + rayonM - FROLEMENT_DE_LA_VIS_M) ** 2;
 
-/** Un départ de fumée, et sa cote (m) au-dessus du sol. */
-type ContourDeFoyer = Point[] & { sommetM: number };
+/** Le contour d'un départ de fumée ou d'un décor, son sommet compté depuis le sol `solM` qui le porte. */
+type ContourDeDecor = Point[] & { solM: number; sommetM: number };
 /** Une primitive du décor `pose`, entre deux cotes. */
 interface PrismeDeDecor { pose: string; prop: PropData; contour: Point[]; bas: number; haut: number }
 /** Ceux que contournent portes et âtres, et les départs de fumée que relient les cheminées. */
-export interface DecorsDuBati { auSol: readonly Point[][]; foyers: readonly ContourDeFoyer[] }
+export interface DecorsDuBati { auSol: readonly Point[][]; foyers: readonly ContourDeDecor[] }
 
-/** Les faces de chaque primitive des décors que `retenu` garde au niveau `z`, les solides par défaut. */
+/** Les faces de chaque primitive des décors que `retenu` garde au niveau `z`, sur une couche de la scène ou un étage de
+ *  maison ; les solides par défaut. */
 function* primitivesDesDecors(scene: Scene, cat: Catalogue, z: number, retenu = (e: SceneEntity, _prop: PropData) => aUnCorpsSolide(scene, e, cat)) {
-  const mpc = sceneMetresPerTile(scene);
+  const mpc = sceneMetresPerTile(scene), enCouche = scene.layers.some((l) => l.z === z);
   for (const e of scene.entities) {
-    if (e.kind !== 'prop' || (e.z ?? 0) !== z) continue;
+    if (e.kind !== 'prop' || (e.z ?? 0) !== z || (!enCouche && solDEtage(scene, e, cat) === undefined)) continue;
     const decor = decorEnVolume(e.decor?.id, e.facing, cat);
     if (!decor || !retenu(e, decor.prop)) continue;
     const { prop, cap } = decor;
-    const ancrage = { ancre: ancreDuDecor(e, mpc, cat), facing: cap, baseHeightM: piedDuDecor(scene, e, cat) };
+    const ancrage = { ancre: ancreDuDecor(e, mpc, cat), facing: cap, biaisDeg: e.biaisDeg, baseHeightM: piedDuDecor(scene, e, cat) };
     yield {
-      pose: e.id, prop, sol: heightAt(scene, e.pos.x, e.pos.y, z),
+      pose: e.id, prop, sol: solDuDecor(scene, e, cat),
       primitives: prop.volume.primitives.map((primitive) => buildPropVolumes({ ...prop, volume: { ...prop.volume, primitives: [primitive] } }, ancrage, mpc)),
     };
   }
 }
 
 /** Le départ de fumée de chaque foyer à conduit posé au sol (`PropData.conduit`) : le contour et la cote de sa primitive la plus haute. */
-export function departsDeFumee(scene: Scene, cat: Catalogue): ContourDeFoyer[] {
+export function departsDeFumee(scene: Scene, cat: Catalogue): ContourDeDecor[] {
   return [...primitivesDesDecors(scene, cat, 0)].filter(({ prop }) => prop.conduit).map(({ sol, primitives }) => {
     const sommets = primitives.map((faces) => Math.max(...faces.flatMap(({ poly }) => poly.map((p) => p.h))));
     const haut = Math.max(...sommets);
-    return Object.assign(enveloppeConvexe(primitives[sommets.indexOf(haut)].flatMap(({ poly }) => poly.map(({ x, y }) => ({ x, y })))), { sommetM: haut - sol });
+    return Object.assign(enveloppeConvexe(primitives[sommets.indexOf(haut)].flatMap(({ poly }) => poly.map(({ x, y }) => ({ x, y })))), { solM: sol, sommetM: haut - sol });
   });
 }
 
-const contoursRetenus = memoByRefDeps<Scene, Point[][]>();
+const contoursRetenus = memoByRefDeps<Scene, ContourDeDecor[]>();
 /** Contours de la vue au sol, retenus par scène. Chaque primitive solide est projetée séparément jusqu'à hauteur d'œil. */
 export const contoursDesDecors = (scene: Scene, cat: Catalogue, z: number, oeilM: number) =>
   contoursRetenus(scene, [cat, z, oeilM], () => projeterLesDecors(scene, cat, z, oeilM));
 
-/** Les décors du sol qui couvrent ou cachent (`PropData.cover`, `PropData.opaque`), primitive par primitive, sur toute leur
- *  hauteur. */
-export const prismesDesDecors = (scene: Scene, cat: Catalogue): PrismeDeDecor[] => [...primitivesDesDecors(scene, cat, 0, (_, prop) => !!prop.opaque || !!prop.cover)]
+/** Le rez et les étages de maison où un décor est posé (`solDEtage`). */
+const etagesDesDecors = (scene: Scene, cat: Catalogue): number[] => [...new Set([0, ...scene.entities.flatMap((e) => solDEtage(scene, e, cat) === undefined ? [] : [e.z!])])];
+
+/** Les décors du rez et des étages de maison qui couvrent ou cachent (`PropData.cover`, `PropData.opaque`), primitive par
+ *  primitive, sur toute leur hauteur. */
+export const prismesDesDecors = (scene: Scene, cat: Catalogue): PrismeDeDecor[] => etagesDesDecors(scene, cat)
+  .flatMap((z) => [...primitivesDesDecors(scene, cat, z, (_, prop) => !!prop.opaque || !!prop.cover)])
   .flatMap(({ pose, prop, primitives }) => primitives.map((faces) => {
     const points = faces.flatMap(({ poly }) => poly), cotes = points.map((p) => p.h);
     return { pose, prop, contour: enveloppeConvexe(points), bas: Math.min(...cotes), haut: Math.max(...cotes) };
   }));
 
-function projeterLesDecors(scene: Scene, cat: Catalogue, z: number, oeilM: number): Point[][] {
-  const contours: Point[][] = [];
+function projeterLesDecors(scene: Scene, cat: Catalogue, z: number, oeilM: number): ContourDeDecor[] {
+  const contours: ContourDeDecor[] = [];
   for (const { sol, primitives } of primitivesDesDecors(scene, cat, z)) {
     const haut = sol + oeilM;
     for (const faces of primitives) {
       const points: Point[] = [];
+      let sommet = -Infinity;
       for (const { poly } of faces) {
         for (const [i, a] of poly.entries()) {
+          sommet = Math.max(sommet, a.h);
           if (a.h <= haut) points.push(a);
           const b = poly[(i + 1) % poly.length];
           if ((a.h <= haut) === (b.h <= haut)) continue;
@@ -133,10 +148,18 @@ function projeterLesDecors(scene: Scene, cat: Catalogue, z: number, oeilM: numbe
           points.push({ x: a.x + t * (b.x - a.x), y: a.y + t * (b.y - a.y) });
         }
       }
-      if (points.length) contours.push(enveloppeConvexe(points));
+      if (points.length) contours.push(Object.assign(enveloppeConvexe(points), { solM: sol, sommetM: sommet - sol }));
     }
   }
   return contours;
+}
+
+/** Les corps des décors solides, au sol et aux étages des maisons (`solDEtage`), en mètres du relevé : ce qu'un pas contourne
+ *  (`espaceLibre`). */
+export function obstaclesDesDecors(scene: Scene, cat: Catalogue, oeilM: number): { bas: number; haut: number; contour: Point[] }[] {
+  const { enReleve } = reperesDuReleve(scene);
+  return etagesDesDecors(scene, cat).flatMap((z) => contoursDesDecors(scene, cat, z, oeilM)).map((c) => (
+    { bas: c.solM, haut: c.solM + c.sommetM, contour: c.map(enReleve) }));
 }
 
 /** Découpe chaque parement sur les deux montants du seuil, y compris côté mitoyen. */

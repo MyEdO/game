@@ -10,8 +10,11 @@
  * joue par `jetLancer('soins')`. Acte PAYANT (PNJ `medicalAid`, LDB 75 : l'aide médicale se paie à l'acte, 4-6
  * pistoles) : débit au lancer ; arrêter une opération jamais commencée rembourse.
  */
-import { drDuSoin } from './drDuSoin';
-import { campDuJet, ligneDeTexte, type EntreeDuJournal } from '../engine/journal';
+import type { EntreeDuJournal } from '../engine/journal';
+import {
+  campDuJet,
+  entreeDeGeste,
+} from '../engine/journal';
 import { locationLabel, type Combatant } from '../engine/types';
 import type { IdDePlaieDeLOperation } from './designations';
 import { garanti } from '../lib/garanti';
@@ -20,14 +23,16 @@ import { battleRng } from './battleRng';
 import { d10 } from '../engine/dice';
 import { applyOps } from '../engine/ops';
 import { extendedTestStep, isDoubleRoll } from '../engine/tests';
+import { issueDeTest } from '../engine/issueDeTest';
 import { getTestPolicy } from '../engine/testPolicy';
 import { COND, hasCondition, poserLEtat, releaseConditionLocks } from '../engine/conditions';
+import { guerisonEnPlus } from '../engine/combatFeatures/dispatch';
 import { panserLaPlaie, traiterUneInfectionDePlaie } from '../engine/plaiesOuvertes';
 import { inciserLeSymptome, traiterLaMaladie } from '../engine/disease';
 import { dayIndex } from '../engine/clock';
 import { catalogueDu } from '../engine/catalogueDu';
 import {
-  actesDeSoin, bandageSeul, exigeLeDeDeMaladresse, isHealable, maladresseDeSoin, resolveSoinDEtat, resolveWoundsHeal, retirerUnBandage,
+  actesDeSoin, soinSansTest, exigeLeDeDeMaladresse, etatDuRemede, maladresseDeSoin, resolveSoinDEtat, resolveWoundsHeal, testDeSoinDe,
   IDS_DU_TEST_DE_SOIN, retraitParSoins, type HealMode,
 } from '../engine/healing';
 import { solderLesCritiques } from '../engine/suiviDesCritiques';
@@ -41,7 +46,7 @@ import { avecLesSoigneursDuRound, infirmerieDuRound, roundDuTestDeSortie, testDe
 import type { ChoixNomme } from './reglages';
 import { libelleDuParametre } from './libelles';
 import { bus, EVT } from './bus';
-import { entiteDAction, journaliser } from './combatLog';
+import { entiteDAction, journaliser, prolonger } from './combatLog';
 import { designeGaranti } from './ligneDeJet';
 import { surfaceOf } from './rollSeam';
 import { refuserGeste, refuserGesteDuSiege } from './refusVisible';
@@ -49,7 +54,7 @@ import type { RaisonDuRefus } from '../engine/journal';
 import { finishPlayerAction, instantaneAvantLeCoup, openContractionCascade, perdreDesBlessures } from './combatFlow';
 import { crochetsDeBlessure } from './combat/perteHorsCoup';
 import { pushDie } from './rollSeam';
-import { cloturer, revealPurpose, comptePorteursDeSuite, MAIN_RENDUE, type SignalDeSuite } from './combatEffects';
+import { cloturer, drainPendingLog, revealPurpose, comptePorteursDeSuite, MAIN_RENDUE, type SignalDeSuite } from './combatEffects';
 import { TIME_COST } from '../engine/timeCost';
 import {
   cibleDeLOperation,
@@ -59,16 +64,22 @@ import {
   patientDe,
   patientDuSoin,
   plaiesDeLOperation,
+  remedeDuSoin,
   refusDeLActeALInfirmerie,
   refusDuPatient,
   soinDeLActe,
+  traitementEnCours,
   type ActeOperatoire,
   type EtatDesPatients,
   type MedicNpc,
   type MedicState,
 } from './acteDeSoin';
 import { actorIn, porteurParId, porteursDuGroupe } from './monde/combatants';
-import { ecrireLesPorteurs } from './monde/carrier';
+import { ecrireLesPorteurs, porteurDeLObjet } from './monde/carrier';
+import { objetDuNarratif } from './monde/resolveursDuNarratif';
+import { consignerLaDose, runConsumable } from './consumableFlow';
+import { usageConsommeLObjet } from '../engine/consumables';
+import { objetTenu, retirerLesUnites } from '../engine/items';
 import { stakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
 import type { PendingHeal, PendingSurgery } from './pendings';
 import type { Get, Set } from './flowTypes';
@@ -89,8 +100,8 @@ export function refusDeSoins(s: EtatDesPatients & Partial<Pick<Jeu, 'pendingCasc
   const tenue = { npc, ...leRoundDuTest(s) };
   if (patientId != null) return refusDuPatient(s, patientId, tenue);
   if (patientParDefaut(s, tenue)) return null;
-  const blesse = porteursDuGroupe(s).find((c) => isHealable(c, catalogueDu(s)));
-  return blesse ? refusDuPatient(s, blesse.id, tenue) : { motif: 'personneASoigner' };
+  const refus = porteursDuGroupe(s).map((c) => refusDuPatient(s, c.id, tenue));
+  return refus.find((r) => r && r.motif !== 'rienASoigner') ?? { motif: 'personneASoigner' };
 }
 
 /** L'acte qui soigne l'État `etat` du patient de l'infirmerie `s.medic`, quand il s'offre. */
@@ -182,7 +193,7 @@ export function appliquerLaPasse(get: Get, set: Set, ps: PendingSurgery, deMalad
     set({ pendingSurgery: null, medic: { ...m, surgery: undefined } });
     return finishPlayerAction(get, set, { auteur: sg.healerId ?? null }, log, 'soin');
   }
-  const sl = drDuSoin(ps);
+  const { sl } = ps;
   const roll = garanti(ps.roll, ps.healerId, 'jet de la passe');
   // LDB 12 l.170-185 ; CRB 076 l.111
   const { total: cum, echoue } = extendedTestStep(sg.cumDR, { success: ps.success, sl, isDouble: isDoubleRoll(roll) }, sg.drCible, getTestPolicy(get().catalogue));
@@ -251,8 +262,8 @@ function poursuivreLOperation(get: Get, set: Set): void {
   const log: EntreeDuJournal[] = [];
   set({ medic: { ...m, surgery: undefined } });
   if (sg.kind === 'reeducation') {
-    const { critiqueId, penalty, log: recLog } = recoverDisabledLimb(patient, sg.traumaUid);
-    log.push(...recLog.map((l) => ligneDeTexte(l)));
+    const { critiqueId, penalty, log: recLog } = recoverDisabledLimb(patient, garanti(sg.traumaUid, patient.id, 'membre de la rééducation'));
+    log.push(...recLog);
     // `defaultUntilTime` : la même échéance à toutes les ops sans durée propre.
     if (penalty.length) {
       const { gameTime: now, forgerUnId: idNeuf, catalogue } = get();
@@ -261,7 +272,7 @@ function poursuivreLOperation(get: Get, set: Set): void {
         source: { kind: 'regle', id: 'blessures-critiques' }, ...crochetsDeBlessure(get, set),
       }));
     }
-    solderLesCritiques(patient, get().catalogue);
+    log.push(...solderLesCritiques(patient, get().catalogue));
     return finishPlayerAction(get, set, { auteur: sg.healerId ?? null }, log, 'soin');
   }
   reparerLaPlaie(get, patient, sg, log);
@@ -275,7 +286,7 @@ function reparerLaPlaie(get: Get, patient: Combatant, sg: NonNullable<MedicState
   const critiqueId = sg.traumaUid
     ? patient.traumas?.find((t) => t.uid === sg.traumaUid)?.critiqueId ?? null
     : undefined;
-  if (sg.traumaUid) log.push(...removeSurgicalTrauma(patient, sg.traumaUid, get().catalogue).map((l) => ligneDeTexte(l)));
+  if (sg.traumaUid) log.push(...removeSurgicalTrauma(patient, sg.traumaUid, get().catalogue));
   log.push(...releaseConditionLocks(patient, 'surgery', get().catalogue, critiqueId)); // LDB 18
 }
 
@@ -397,14 +408,15 @@ export function appliquerLeSoin(get: Get, set: Set, ph: PendingHeal, deMaladress
   const target = patientDuSoin(st, ph.targetId);
   if (!target) return;
   const log: EntreeDuJournal[] = [];
+  if (ph.mode === 'remede') return administrerLeRemede(get, set, ph, target, deMaladresse);
   // Bandages engagés : une unité s'use réussite ou échec (décision de l'orchestrateur, 2026-11-03, #3059, maison).
-  const porteur = ph.bandagesDe ? actorIn(st, ph.bandagesDe) : undefined;
-  const pansement = porteur && structuredClone(porteur);
-  const panse = !!pansement && retirerUnBandage(pansement, log, { entite: entiteDAction('soins')! }, st.catalogue);
+  const usee = userLaFourniture(st, ph.fourniture, log);
+  const panse = usee !== null;
   const params = { test: ph.test, bandages: panse, roll: ph.roll };
-  const dr = drDuSoin(ph);
+  const dr = ph.sl;
   if (ph.mode === 'blessures') {
-    const r = resolveWoundsHeal(target, ph.intBonus, dr, ph.success, battleRng(), dayIndex(st.gameTime), params, st.catalogue, deMaladresse);
+    const enPlus = ph.healerId === ph.targetId ? guerisonEnPlus(target, st.catalogue) : 0;
+    const r = resolveWoundsHeal(target, ph.intBonus, dr, ph.success, battleRng(), dayIndex(st.gameTime), { ...params, enPlus }, st.catalogue, deMaladresse);
     log.push(...r.log);
     if (r.healed > 0) bus.emit(EVT.ANIM_FLOAT, { to: target.id, text: t('fx.soin', { n: r.healed }), kind: 'soin' });
   } else if (ph.mode === 'bandage') {
@@ -419,17 +431,75 @@ export function appliquerLeSoin(get: Get, set: Set, ph: PendingHeal, deMaladress
     } else if (ph.mode === 'maladie') log.push(...traiterLaMaladie(target, ph.success, st.catalogue));
     else if (ph.mode === 'incision') log.push(...inciserLeSymptome(target, ph.success, battleRng(), st.catalogue));
     else {
-      log.push(...treatTrauma(target, dr, ph.success, st.catalogue).map((l) => ligneDeTexte(l)));
+      log.push(...treatTrauma(target, dr, ph.success, st.catalogue));
       if (ph.success) log.push(...panserLaPlaie(target)); // CRB 038 l.31
     }
     if (deMaladresse !== undefined) maladresseDeSoin(target, deMaladresse, log, st.catalogue);
   }
   // LDB 18 l.308-311
   if (ph.success || panse) log.push(...receiveMedicalAid(target), ...releaseConditionLocks(target, 'medicalAid', get().catalogue));
-  if (panse && pansement) set(ecrireLesPorteurs(get(), { [pansement.id]: () => structuredClone(pansement.items ?? []) }, st.catalogue));
-  finishPlayerAction(get, set, { auteur: ph.healerId, action: 'soins' }, log, 'soin'); // sortie commune combat / hors combat
+  if (usee) set(ecrireLesPorteurs(get(), usee, st.catalogue));
+  finirLeSoin(get, set, ph, log);
+}
+
+/** Une unité de l'objet d'uid `uid` sort de l'inventaire de son porteur, dite dans `log` : l'inventaire qui lui reste, à écrire
+ *  par `ecrireLesPorteurs` ; `null` sans cet objet. */
+function userLaFourniture(s: JeuDuNoyau, uid: string | null, log: EntreeDuJournal[]): Parameters<typeof ecrireLesPorteurs>[1] | null {
+  const porteur = uid === null ? undefined : structuredClone(actorIn(s, porteurDeLObjet(s, uid) ?? ''));
+  if (!porteur || uid === null) return null;
+  retirerLesUnites(porteur, { [uid]: 1 }, log, { entite: entiteDAction('soins')! }, s.catalogue);
+  return { [porteur.id]: () => porteur.items ?? [] };
+}
+
+/** La sortie d'un soin, en combat comme hors de lui : l'Action du soigneur, et son tour dans le Round de l'infirmerie. */
+function finirLeSoin(get: Get, set: Set, ph: PendingHeal, log: EntreeDuJournal[]): void {
+  finishPlayerAction(get, set, { auteur: ph.healerId, action: 'soins' }, log, 'soin');
   const { medic } = get();
   if (medic?.soigneursDuRound) set({ medic: { ...medic, soigneurId: undefined, soigneursDuRound: [...medic.soigneursDuRound, ph.healerId] } });
+}
+
+/** Administre le remède engagé dans `ph` au patient `target`. Un Round de traitement avant celui du Test dépense l'Action et
+ *  se consigne sur le soigneur (`Combatant.traitement`), comme un Test manqué d'un traitement de plusieurs Rounds. Sinon,
+ *  l'objet s'use, sa dose se consigne au patient, et son usage se joue sur lui : la branche du Test de soin, en plus de ce
+ *  que ce Test retire de lui-même (`etatDuRemede`), ou l'usage entier d'un objet sans Test de soin. Hors combat, chaque
+ *  Round d'un traitement passe à l'horloge. LDB 67 l.13 ; CRB 091 l.9 ; CRB 040 l.5 ; MSRC 04 l.23, l.159 ; CRB 076 l.113 */
+function administrerLeRemede(get: Get, set: Set, ph: PendingHeal, target: Combatant, deMaladresse?: number): void {
+  const st = get();
+  const remede = remedeDuSoin(st, ph);
+  const traitement = traitementEnCours(st, ph);
+  const soigneur = porteurParId(st, ph.healerId);
+  if (!remede || !traitement || !soigneur || ph.fourniture === null) return;
+  const { item, flow, preparation } = remede;
+  const noeud = testDeSoinDe(flow);
+  const attend = traitement.n < traitement.sur;
+  const poursuivi = traitement.sur > 1 && !ph.success;
+  soigneur.traitement = poursuivi ? { patientId: target.id, objet: ph.fourniture, faits: traitement.n, round: traitement.round } : undefined;
+  const log: EntreeDuJournal[] = [entreeDeGeste({ id: soigneur.id, nom: ph.healerName }, {
+    verbe: 'administrer', objet: objetTenu(item), a: { id: target.id, nom: nomDe(target) }, ...(traitement.sur > 1 ? { traitement: { n: traitement.n, sur: traitement.sur } } : {}),
+  })];
+  if (!attend) {
+    if (usageConsommeLObjet(item, objetDuNarratif(st.campaignNarratif, st.catalogue))) {
+      const usee = userLaFourniture(st, ph.fourniture, log);
+      if (usee) set(ecrireLesPorteurs(get(), usee, st.catalogue));
+    }
+    const etat = etatDuRemede(flow, st.catalogue);
+    const recu = garanti(patientDuSoin(get(), ph.targetId), ph.targetId, 'patient du remède');
+    if (etat && !etat.tout) log.push(...resolveSoinDEtat(recu, etat.id, ph.sl, ph.success, { test: ph.test, bandages: false, roll: ph.roll }, st.catalogue, ph.intBonus, deMaladresse));
+    else if (deMaladresse !== undefined) maladresseDeSoin(recu, deMaladresse, log, st.catalogue);
+    if (ph.success && ph.test !== 'metier-empoisonneur') log.push(...receiveMedicalAid(recu), ...releaseConditionLocks(recu, 'medicalAid', st.catalogue)); // LDB 18 l.308-311
+    consignerLaDose(get(), recu, item, preparation);
+  }
+  finirLeSoin(get, set, ph, log);
+  const avant = comptePorteursDeSuite(get());
+  const recu = attend ? undefined : patientDuSoin(get(), ph.targetId);
+  if (recu) {
+    runConsumable(get, set, recu, item, preparation, noeud ? issueDeTest({ ...ph, roll: garanti(ph.roll, ph.healerId, 'dé du remède') }, { requis: 0 }, st.catalogue) : undefined);
+    const { battle } = get();
+    if (battle) set({ battle: { ...battle, log: prolonger(get(), battle.log, drainPendingLog(get, set)) } });
+  }
+  if (!get().battle && traitement.sur > 1 && !get().medic?.soigneursDuRound) {
+    cloturer(get, set, comptePorteursDeSuite(get()) > avant ? MAIN_RENDUE : undefined, [{ verbe: 'avancerHorloge', minutes: TIME_COST.combatRound }]);
+  }
 }
 
 /** Le soin d'un Round écoulé hors combat à un membre du groupe que personne ne tient, joué d'office : le premier acte qui
@@ -443,7 +513,7 @@ export function soignerDOffice(get: Get, set: Set, patient: Combatant, soigneurs
   const acte = actesDeSoin(catalogue).find((a) => retraitParSoins(a, catalogue) && refusDeLActeALInfirmerie(s, a) === null);
   if (!acte) return undefined;
   const soin = soinDeLActe(s, acte);
-  if (bandageSeul(soin.test, catalogue, null, acte)) return undefined; // CRB 042 l.57
+  if (soinSansTest(soin.test, catalogue, null, acte)) return undefined; // CRB 042 l.57
   const jet = jetDuSoin(s, soin, porteurParId(s, soin.healerId));
   const lance: PendingHeal = { ...soin, ...jet };
   const sujet = { teste: designeGaranti(IDS_DU_TEST_DE_SOIN[soin.test], soin.test), difficulte: soin.difficulty, precision: { entite: { kind: 'etat', id: acte } } } as const;

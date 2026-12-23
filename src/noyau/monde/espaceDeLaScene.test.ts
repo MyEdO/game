@@ -42,6 +42,15 @@ describe('les chemins', () => {
     expect(m.cheminsDepuis(en(40, 30), { corps: corps(45, 30) }).cout(en(50, 30))).toBeCloseTo(2 * Math.hypot(5, 0.8), 6);
   });
 
+  it('contourne un meuble de l’étage, et lui seul de cet étage', () => {
+    const nue = villeDe([maison('m', [10, 10, 26, 20], [0])]), pos = en(16, 15), [de, a] = [en(14, 15, 1), en(18, 15, 1)];
+    const meublee = { ...nue, entities: [...nue.entities, { id: 'table', kind: 'prop' as const, label: 'Table', pos: { x: pos.x, y: pos.y }, z: 1, decor: { id: 'table' } }] };
+    const [vide, plein] = [nue, meublee].map((s) => espace(s).pour(HOMME_M)), dessus = en(16, 15, 1);
+    expect([vide.tient(dessus), plein.tient(dessus), plein.tient(en(16, 15))]).toEqual([true, false, true]);
+    expect(vide.cheminsDepuis(de).cout(a)).toBeCloseTo(4, 6);
+    expect(plein.cheminsDepuis(de).cout(a)).toBeGreaterThan(4.05);
+  });
+
   it('refuse la porte trop étroite au corps large', () => {
     const e = espace(villeDe([maison('m', [10, 10, 22, 20], [0])]));
     expect([HOMME_M, 0.8].map((r) => e.pour(r).cheminsDepuis(en(16, 6)).cout(en(16, 13)))).toEqual([7, null]);

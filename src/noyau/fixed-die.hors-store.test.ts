@@ -24,8 +24,9 @@ import { tablesDuJeu } from './tablesDuJeu';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { deDeLaTableTiree } from '../engine/tables';
-import { ligneDeTexte } from '../engine/journal';
-import { texteDe, MANQUE_DE_TEST } from '../engine/journal.testkit';
+import { entreeDeNarration } from '../engine/journal';
+import { dePoseDe, MANQUE_DE_TEST } from '../engine/journal.testkit';
+import { texteRedige } from '../hote/journal.testkit';
 
 let banc: Banc;
 /** Les entrées du journal de combat (`journaliser` : combat ouvert → `battle.log`). */
@@ -79,6 +80,7 @@ describe('registre — l’option est une PRÉFÉRENCE de confort (zéro ligne d
     expect(clampFixedRoll(0)).toBe(1);
     expect(clampFixedRoll(999)).toBe(FIXED_ROLL_MAX);
     expect(clampFixedRoll(33.7)).toBe(33);
+    expect(clampFixedRoll(299, 400), 'un tirage de dés, dans les siennes').toBe(299);
   });
 });
 
@@ -118,7 +120,7 @@ describe('option ON + héros piloté — le dé se saisit AVANT et APRÈS le jet
     banc.getState().jetImposerLeResultat('attaque', 33);
     // La valeur JOURNALISÉE est celle RÉELLEMENT appliquée au jet, relue sur le slot après commit.
     expect(attackRoll()).toBe(33);
-    expect(entreesDeCombat()).toContainEqual({ ...ligneDeTexte(`Att : dé à ${attackRoll()}.`), deFixe: true });
+    expect(entreesDeCombat()).toContainEqual({ ...dePoseDe(fixtureText('Att'), attackRoll()!), deFixe: true });
   });
 });
 
@@ -158,7 +160,7 @@ describe('option OFF — l’option gate l’AFFORDANCE de celui qui clique, pas
     banc.getState().jetImposerLeResultat('attaque', 33);
     expect(attackRoll()).toBe(33);
     expect(banc.getState().pendingAttack!.fixed).toBe(true);
-    expect(entreesDeCombat()).toContainEqual({ ...ligneDeTexte('Att : dé à 33.'), deFixe: true });
+    expect(entreesDeCombat()).toContainEqual({ ...dePoseDe(fixtureText('Att'), 33), deFixe: true });
   });
 });
 
@@ -166,66 +168,66 @@ describe('Résilience — le choix du dé reste OFFERT sans l’option (deux aff
   it('le choix du dé n’est plus le privilège des flux à `caps.picker` : un flux à LENTILLE l’expose aussi', () => {
     // `recuperation`/`soins` ne déclarent AUCUN `caps.picker` — la fabrique le dérive de
     // leur lentille (`dieTarget` + `actorTR`), suggestion `bestForcedRoll` avant le jet.
-    for (const key of ['mainEnsanglantee', 'soins', 'chirurgie', 'chansonDeMarin'] as const) {
+    for (const key of ['soins', 'chirurgie', 'chansonDeMarin'] as const) {
       expect(typeof FLOWS[key].picker, key).toBe('function');
     }
   });
 });
 
 describe('provenance & re-dérivation — le dé courant fait foi (sonde `lens` promue)', () => {
-  /** `handGate` : flux à LENTILLE, dé raté 88 vs cible 60. */
-  function openHandGate() {
+  /** La Chirurgie : flux à LENTILLE, dé raté 88 vs cible 60. */
+  function ouvrirLaChirurgie() {
     banc.setState({
       battle: { combatants: [C({ id: 'H', label: 'Héros', resilience: 3 })], log: [] } as never,
-      pendingHandGate: { attackerId: 'H', ligne: { base: 60, mods: [], target: 60, difficulty: 'facile' }, target: 60, roll: 88, sl: -3, success: false } as never,
+      pendingSurgery: { healerId: 'H', ligne: { base: 60, mods: [], target: 60, difficulty: 'facile' }, target: 60, roll: 88, sl: -3, success: false } as never,
     });
   }
 
   it('Résilience puis DEUX changements de dé successifs : chacun re-dérive (la cible reste lisible)', () => {
-    openHandGate();
-    banc.getState().jetForcerLaReussite('mainEnsanglantee');
-    expect(banc.getState().pendingHandGate!.roll).toBe(bestForcedRoll(60));
-    banc.getState().jetImposerLeResultat('mainEnsanglantee', 11);
-    expect(banc.getState().pendingHandGate!.roll).toBe(11);
-    banc.getState().jetImposerLeResultat('mainEnsanglantee', 55);
-    const p = banc.getState().pendingHandGate!;
+    ouvrirLaChirurgie();
+    banc.getState().jetForcerLaReussite('chirurgie');
+    expect(banc.getState().pendingSurgery!.roll).toBe(bestForcedRoll(60));
+    banc.getState().jetImposerLeResultat('chirurgie', 11);
+    expect(banc.getState().pendingSurgery!.roll).toBe(11);
+    banc.getState().jetImposerLeResultat('chirurgie', 55);
+    const p = banc.getState().pendingSurgery!;
     expect(p.roll).toBe(55);
     expect(p.sl).toBe(Math.max(evaluateTest(55, cibleDuTest(60)).sl, 1));
     expect(p.success).toBe(true);
   });
 
   it('dé FIXÉ raté PUIS Résilience : la Résilience RE-TIRE le dé, la provenance « dé fixé » s’efface (LDB 17 l.68)', () => {
-    openHandGate();
+    ouvrirLaChirurgie();
     setDesFixes(true);
-    banc.getState().jetImposerLeResultat('mainEnsanglantee', 95);
-    expect(banc.getState().pendingHandGate!.fixed).toBe(true);
-    expect(banc.getState().pendingHandGate!.success, 'évalué au naturel : 95 > 60').toBe(false);
-    banc.getState().jetForcerLaReussite('mainEnsanglantee');
-    const p = banc.getState().pendingHandGate!;
+    banc.getState().jetImposerLeResultat('chirurgie', 95);
+    expect(banc.getState().pendingSurgery!.fixed).toBe(true);
+    expect(banc.getState().pendingSurgery!.success, 'évalué au naturel : 95 > 60').toBe(false);
+    banc.getState().jetForcerLaReussite('chirurgie');
+    const p = banc.getState().pendingSurgery!;
     expect([p.forcee, p.success, !!p.fixed]).toEqual([true, true, false]);
   });
 
   it('pending FERMÉ (post-Appliquer) : le verbe est inerte, aucun crash', () => {
-    openHandGate();
+    ouvrirLaChirurgie();
     setDesFixes(true);
-    banc.setState({ pendingHandGate: null });
-    expect(() => banc.getState().jetImposerLeResultat('mainEnsanglantee', 11)).not.toThrow();
-    expect(banc.getState().pendingHandGate).toBeNull();
+    banc.setState({ pendingSurgery: null });
+    expect(() => banc.getState().jetImposerLeResultat('chirurgie', 11)).not.toThrow();
+    expect(banc.getState().pendingSurgery).toBeNull();
   });
 
   it('un dé FIXÉ ne consomme ni ne marque la Résilience', () => {
-    openHandGate();
+    ouvrirLaChirurgie();
     setDesFixes(true);
-    banc.getState().jetImposerLeResultat('mainEnsanglantee', 41);
-    expect(banc.getState().pendingHandGate!.forcee).toBeFalsy();
+    banc.getState().jetImposerLeResultat('chirurgie', 41);
+    expect(banc.getState().pendingSurgery!.forcee).toBeFalsy();
     expect(banc.getState().battle!.combatants[0].resilience).toBe(3);
   });
 
   it('journal : mention NOMINATIVE de la valeur appliquée', () => {
-    openHandGate();
+    ouvrirLaChirurgie();
     setDesFixes(true);
-    banc.getState().jetImposerLeResultat('mainEnsanglantee', 41);
-    expect(entreesDeCombat()).toContainEqual({ ...ligneDeTexte('Héros : dé à 41.'), deFixe: true });
+    banc.getState().jetImposerLeResultat('chirurgie', 41);
+    expect(entreesDeCombat()).toContainEqual({ ...dePoseDe(fixtureText('Héros'), 41), deFixe: true });
   });
 });
 
@@ -292,15 +294,15 @@ describe('journal — la mention « dé fixé » suit le jet jusqu’à sa ligne
     banc.getState().jetImposerLeResultat('attaque', 33); // double ≤ cible → touche + Critique
     banc.setState({ journal: [] });
     // Le pending est ENCORE ouvert pendant que l'applicateur compose : c'est la fenêtre du marquage.
-    banc.getState().ecrireAuJournal(ligneDeTexte('Att touche Cible à la tête · CRITIQUE !'));
-    expect(banc.getState().journal).toEqual([{ ...ligneDeTexte('Att touche Cible à la tête · CRITIQUE !'), deFixe: true }]);
+    banc.getState().ecrireAuJournal(entreeDeNarration(fixtureText('Att touche Cible à la tête · CRITIQUE !')));
+    expect(banc.getState().journal).toEqual([{ ...entreeDeNarration(fixtureText('Att touche Cible à la tête · CRITIQUE !')), deFixe: true }]);
   });
 
   it('un jet NATUREL ne marque rien', () => {
     setupAttack(); // aucun dé saisi
     banc.setState({ journal: [] });
-    banc.getState().ecrireAuJournal(ligneDeTexte('Att touche Cible à la tête · CRITIQUE !'));
-    expect(banc.getState().journal).toEqual([ligneDeTexte('Att touche Cible à la tête · CRITIQUE !')]);
+    banc.getState().ecrireAuJournal(entreeDeNarration(fixtureText('Att touche Cible à la tête · CRITIQUE !')));
+    expect(banc.getState().journal).toEqual([entreeDeNarration(fixtureText('Att touche Cible à la tête · CRITIQUE !'))]);
   });
 
   it('pending REFERMÉ (hors modale) : plus aucune ligne n’est marquée', () => {
@@ -308,8 +310,8 @@ describe('journal — la mention « dé fixé » suit le jet jusqu’à sa ligne
     setDesFixes(true);
     banc.getState().jetImposerLeResultat('attaque', 33);
     banc.setState({ pendingAttack: null, journal: [] });
-    banc.getState().ecrireAuJournal(ligneDeTexte('Le Gobelin se relève.'));
-    expect(banc.getState().journal).toEqual([ligneDeTexte('Le Gobelin se relève.')]);
+    banc.getState().ecrireAuJournal(entreeDeNarration(fixtureText('Le Gobelin se relève.')));
+    expect(banc.getState().journal).toEqual([entreeDeNarration(fixtureText('Le Gobelin se relève.'))]);
   });
 });
 
@@ -335,7 +337,7 @@ describe('journal — la marque appartient à l’ÉTAPE qui émet, pas au slot 
       die: deDeLaTableTiree({ die: { n: 1, sides: 100 } }),
       rows: [{ min: 1, max: 50, id: 'basse', label: 'Ligne basse' }, { min: 51, max: 100, id: 'haute', label: 'Ligne haute' }],
       lines: (die) => [`ligne (dé ${die})`],
-    } }, appliers: { ...tablesDuJeu().appliers, markSpy: spyApplier(applied, (s) => `conséquence de ${s.id} (dé ${s.table!.result!.roll})`, (s) => ({ applique: [ligneDeTexte(`conséquence de ${s.id} (dé ${s.table!.result!.roll})`)] })) } });
+    } }, appliers: { ...tablesDuJeu().appliers, markSpy: spyApplier(applied, (s) => `conséquence de ${s.id} (dé ${s.table!.result!.roll})`, (s) => ({ applique: [entreeDeNarration(fixtureText(`conséquence de ${s.id} (dé ${s.table!.result!.roll})`))] })) } });
   });
 
   it('E1 dé POSÉ + E2 dé NATUREL : seule la ligne d’E1 porte la mention', () => {
@@ -345,14 +347,14 @@ describe('journal — la marque appartient à l’ÉTAPE qui émet, pas au slot 
     banc.setState({ journal: [] });
     banc.getState().jetValider('cascade'); // conséquence d'E1 : dé SAISI
     const apresE1 = banc.getState().journal;
-    expect(apresE1.map((e) => texteDe(e)).join('\n')).toContain('conséquence de e1');
+    expect(apresE1.map((e) => texteRedige(e)).join('\n')).toContain('conséquence de e1');
     expect(apresE1.some((e) => e.deFixe), 'la ligne du dé posé a perdu sa provenance').toBe(true);
     banc.setState({ journal: [] });
     banc.getState().jetLancer('cascadeTirage', 'e2'); // dé NATUREL
     expect(banc.getState().pendingCascade!.participants[1].fixed).toBeUndefined();
     banc.getState().jetValider('cascade'); // conséquence d'E2
     const apresE2 = banc.getState().journal;
-    expect(apresE2.map((e) => texteDe(e)).join('\n')).toContain('conséquence de e2');
+    expect(apresE2.map((e) => texteRedige(e)).join('\n')).toContain('conséquence de e2');
     expect(apresE2.some((e) => e.deFixe), 'la marque d’E1 a contaminé la ligne d’E2').toBe(false);
   });
 
@@ -369,15 +371,15 @@ describe('journal — la marque appartient à l’ÉTAPE qui émet, pas au slot 
         ],
       } as never,
     });
-    banc.getState().ecrireAuJournal(ligneDeTexte('La porte cède.'));
-    expect(banc.getState().journal).toEqual([ligneDeTexte('La porte cède.')]);
+    banc.getState().ecrireAuJournal(entreeDeNarration(fixtureText('La porte cède.')));
+    expect(banc.getState().journal).toEqual([entreeDeNarration(fixtureText('La porte cède.'))]);
     // Le MONO reste le cas N=1 : seul participant, dé saisi → la ligne porte la mention.
     banc.setState({
       journal: [],
       pendingForceDoor: { participants: [{ id: 'A', interactive: true, fixed: true, result: { roll: 33, target: 45, sl: 1, success: true } }] } as never,
     });
-    banc.getState().ecrireAuJournal(ligneDeTexte('La porte cède.'));
-    expect(banc.getState().journal).toEqual([{ ...ligneDeTexte('La porte cède.'), deFixe: true }]);
+    banc.getState().ecrireAuJournal(entreeDeNarration(fixtureText('La porte cède.')));
+    expect(banc.getState().journal).toEqual([{ ...entreeDeNarration(fixtureText('La porte cède.')), deFixe: true }]);
     banc.setState({ pendingForceDoor: null });
   });
 });

@@ -1,10 +1,8 @@
-import { ligneDeTexte } from '../engine/journal';
 import type { Combatant } from '../engine/types';
 import { distanceEntre } from '../engine/grid';
 import { mannedPosteWeapon } from '../engine/items';
-import { t } from '../i18n';
 import { bus, EVT } from './bus';
-import { evDAction, evLines, prolonger } from './combatLog';
+import { entiteDAction, evDuGeste, evLines, prolonger } from './combatLog';
 import { applyOps } from '../engine/ops';
 import { battleRng } from './battleRng';
 import type { BattleState } from './etat';
@@ -14,8 +12,7 @@ import { captureMoveSnapshot } from './monde/combatGeometry';
 import { inBattleId } from './monde/combatants';
 import { tileKey, type Pt } from './monde/path';
 import { type Scene } from './monde/scene';
-import { echelleDe } from '../geometry/grid';
-import { distanceEnMots } from './codex/humanize';
+import { echelleDe, echelleDuFait } from '../geometry/grid';
 import { emettreLaFormation, posteDeLaBataille, translaterFormation } from './monde/shipPostes';
 import { decalage } from './translationDeLaScene';
 import { pushCrewOk, pushEligible, pushReachable } from './siegePush';
@@ -52,12 +49,12 @@ export function executerPoussee(get: Get, set: Set, active: Combatant, to: Pt): 
     return servant && !servant.loseNextMovement ? [servant] : [];
   });
   const faits = servants.map((servant) => evLines(applyOps(servant, [{ op: 'loseTurn', what: 'movement' }], { idNeuf: get().forgerUnId, rng: battleRng(), auteurId: null, catalogue: get().catalogue, source: POUSSEE }), 'detail', servant.id));
-  const dist = distanceEntre(echelleDe(scene), delta, { x: 0, y: 0 });
-  const log = prolonger(get(), battle.log, [evDAction('deplacement', 'poussee', ligneDeTexte(t('cs.pushEngine', { name: nomDe(active), weapon: nomDe(plan.hull), distance: distanceEnMots(dist, echelleDe(scene)) })), active.id), ...faits.flat()]);
+  const engin = { id: plan.hull.id, nom: nomDe(plan.hull) };
+  const log = prolonger(get(), battle.log, [evDuGeste('deplacement', { id: active.id, nom: nomDe(active) }, { verbe: 'pousser', engin, cases: distanceEntre(echelleDe(scene), delta, { x: 0, y: 0 }), ...echelleDuFait(scene) }, entiteDAction('poussee')), ...faits.flat()]);
   set({
     battle: {
       ...get().battle!,
-      moveSnapshot: snapshot, movementUsed: plan.movement, action: null, reachable: new Map(), preview: null, log,
+      moveSnapshot: snapshot && { ...snapshot, poussee: engin }, movementUsed: plan.movement, action: null, reachable: new Map(), preview: null, log,
     },
   });
   bus.emit(EVT.SCENE_DIRTY);

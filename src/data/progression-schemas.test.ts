@@ -172,6 +172,30 @@ describe('schémas de progression (Source/ -> careerLevels.json)', () => {
     expect(ko.violations.map((v) => `${v.career} ${v.level} ${v.motif}`)).toEqual(['arpenteur 4 affectation-divergente']);
   });
 
+  it('la table d’origine se compare aux niveaux déclarés, alternatifs écartés', () => {
+    const lieu = { book: LIVRE, page: 76 };
+    const [schema] = schemasDuChapitre(parseChapitre(bloc(76, 'ARPENTEUR').join('\n')), { book: LIVRE, fichier: FICHIER });
+    const marque = (characteristic: string) => ({ col: characteristic, characteristic });
+    const auditer = (cinquieme: string) => auditProgressionSchemas({
+      schemas: [{ ...schema, lv: { ...schema.lv, 5: [marque('dexterite')] } }],
+      careers: [{ id: 'arpenteur', label: 'Arpenteur', source: lieu }],
+      careerLevels: [
+        ...[...NIVEAUX, [cinquieme]].map((characteristics, i) => ({ career: { id: 'arpenteur' }, level: i + 1, source: lieu, characteristics })),
+        { id: 'variante', alternatifA: ['arpenteur-2'], source: { book: 'autre-livre', page: 3 }, characteristics: ['sociabilite'] },
+      ],
+    }).violations.map((v) => `${v.career} ${v.level} ${v.motif}`);
+    expect([auditer('dexterite'), auditer('intelligence')]).toEqual([[], ['arpenteur 5 affectation-divergente']]);
+  });
+
+  it('un schéma à cinq niveaux, ou ouvert au niveau 3, se compare niveau par niveau', () => {
+    const avec = (rangee: string) => bloc(76, 'ARPENTEUR').map((l) => (l === TABLE ? [...TABLE.split('\n').slice(0, 2), rangee].join('\n') : l));
+    const cinq = avec('| h |  | h | ② | ④ | ③ | ⑤ |  | h |  |');
+    expect(auditDeFixture(cinq, { niveaux: [...NIVEAUX, ['dexterite']] }).violations).toEqual([]);
+    expect(auditDeFixture(cinq).violations.map((v) => `${v.career} ${v.level} ${v.motif}`)).toEqual(['arpenteur 5 niveau-absent-de-la-donnee']);
+    const deTrois = auditDeFixture(avec('| ③ | ③ | ③ | ③ | ③ | ④ | ⑤ |  |  |  |'), { niveaux: [] });
+    expect([deTrois.horsForme, deTrois.bandesHorsDonnee.length]).toEqual([[], 1]);
+  });
+
   it('le CLI est vert sur une donnée déclarée fidèle à sa table', () => {
     const r = cliSur(donneeDeFixture());
     expect([r.status, r.stderr]).toEqual([0, '']);

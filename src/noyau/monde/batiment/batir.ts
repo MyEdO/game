@@ -1,12 +1,24 @@
 /** Le dedans d'un bâtiment en trois dimensions, bâti sur son plan (`plan.ts`) : planchers percés, cloisons, garde-corps, volées et cave. MyEdO/game#7260 */
 import earcut from 'earcut';
-import { carreDeLaDistanceAuSegment, dansLeContour, resteSansConvexes } from '../../../geometry/contour';
+import {
+  carreDeLaDistanceAuSegment,
+  dansLeContour,
+  resteSansConvexes,
+  carreDeLEcart,
+} from '../../../geometry/contour';
 import type { AtelierDeBati, PointDeBati, UvDeBati } from '../bati/atelier';
+import { battantDePorte } from '../bati/charniere';
 import { CHENE, MAIN_COURANTE, NOYAU } from '../bati/escalierEnBois';
 import type { PorteDuBati } from '../bati/portesDuBati';
-import { dansUn, entrePoints, HAUTEUR_DE_GARDE_CORPS_M, tremiesDe, type Paroi, type PlanDuBatiment, type Point, type VoleeDuPlan } from './plan';
+import { RAYON_DE_L_OEIL_M } from '../relief';
+import { boutsDeVolee, dansUn, entrePoints, HAUTEUR_DE_GARDE_CORPS_M, tremiesDe, type Paroi, type PlanDuBatiment, type Point, type VoleeDuPlan } from './plan';
 
-const TEINTES = { mortar: 0xe7d5b9, worn: 0xa87f58, stone: 0xb9afa1 } as const;
+export const TEINTES = { mortar: 0xe7d5b9, worn: 0xa87f58, stone: 0xb9afa1 } as const;
+/** Le revêtement d'un sol : sa matière, sa teinte, et les mètres que couvre une fois la matière sur chaque axe. */
+interface Revetement { mat: string; teinte: number; pas: readonly [number, number] }
+const PLANCHER_DE_BOIS: Revetement = { mat: 'worn', teinte: 0xb28b62, pas: [2.8, 2.8] };
+/** Les moellons, longs de trois fois leur hauteur, étirés en dalles à peu près carrées. */
+export const SOL_DE_PIERRE: Revetement = { mat: 'fieldstone', teinte: 0x8d857a, pas: [2, 5] };
 const ECART_DES_BALUSTRES_M = 0.24;
 /** Le jour (m) entre la tête d'une cloison et le plancher qui la couvre. */
 const JOUR_DE_TETE_M = 0.02;
@@ -15,15 +27,15 @@ const POTEAU_M = 0.14;
 const GIRON_D_ECHELLE_M = 0.15;
 const FER = 0x443d37;
 
-/** Le plancher `contour` à la cote `y`, moins ses `trous` ; le même fil de bois pour toute la pièce. */
-export function plancherPerce(a: AtelierDeBati, contour: readonly Point[], y: number, trous: readonly Point[][], mat = 'worn', teinte = 0xb28b62) {
+/** Le plancher `contour` à la cote `y`, moins ses `trous` ; le même fil pour toute la pièce. */
+export function plancherPerce(a: AtelierDeBati, contour: readonly Point[], y: number, trous: readonly Point[][], { mat, teinte, pas }: Revetement = PLANCHER_DE_BOIS) {
   const { x: ox, y: oz } = contour[0], indices = earcut(contour.flatMap(({ x, y: z }) => [x, z]));
   a.base(ox, oz);
   for (let i = 0; i < indices.length; i += 3) {
     const triangle = indices.slice(i, i + 3).map((k) => [contour[k].x, contour[k].y]);
     for (const reste of resteSansConvexes(triangle, trous)) {
       const pts = reste.map(([x, z]): PointDeBati => [x - ox, y, z - oz]);
-      a.face(mat, teinte, pts, 1, 1, 0, 0, pts.map(([u, , v]): UvDeBati => [u / 2.8, v / 2.8]), 'exacts');
+      a.face(mat, teinte, pts, 1, 1, 0, 0, pts.map(([u, , v]): UvDeBati => [u / pas[0], v / pas[1]]), 'exacts');
     }
   }
 }
@@ -193,7 +205,7 @@ export function batirLeDedans(a: AtelierDeBati, plan: PlanDuBatiment, emprise: s
       if (p.nature === 'cloison') cloison(a, p);
       if (p.nature === 'gardeCorps') gardeCorps(a, p);
     }
-    if (niveau < 0) for (const p of pieces) plancherPerce(a, p.contour, sol + 0.01, [], 'stone', 0x8d857a);
+    if (niveau < 0) for (const p of pieces) plancherPerce(a, p.contour, sol + 0.01, [], SOL_DE_PIERRE);
     else if (!portee && niveau > 0) for (const y of [sol, sol - 0.14]) plancherPerce(a, contour, y, trous);
   }
   for (const v of plan.volees) {
@@ -203,15 +215,56 @@ export function batirLeDedans(a: AtelierDeBati, plan: PlanDuBatiment, emprise: s
   poteauxDesPaliers(a, plan, murs);
 }
 
-/** Les portes que le plan pose hors des façades du rez, seuil au milieu du mur ; une porte de façade s'ouvre vers le dedans. */
+/** Les baies d'un niveau, une par face de mur, et les pièces qu'elles joignent. */
+function baiesDuNiveau(plan: PlanDuBatiment, niveau: number) {
+  const etage = plan.planchers.filter((c) => c.niveau === niveau), pieces = etage.flatMap((c) => c.pieces);
+  return etage.flatMap(({ contour, parois }) => parois.flatMap(({ nature, a, b, epaisseur, baies }) => nature === 'gardeCorps' ? [] : baies.map((o) => {
+    const l = Math.hypot(b.x - a.x, b.y - a.y), { x, y: z } = entrePoints(a, b, (o.debut + o.fin) / 2 / l), n = { x: -(b.y - a.y) / l, y: (b.x - a.x) / l };
+    const cotes = [1, -1].map((s) => ({ x: x + s * n.x * epaisseur, y: z + s * n.y * epaisseur }));
+    return { o, nature, contour, epaisseur, x, z, n, cotes, pieces: cotes.map((q) => pieces.find((p) => dansLeContour(q, p.contour))) };
+  })));
+}
+
+/** La porte `p` du niveau `niveau` pend au montant d'où, ouverte, elle s'écarte des volées et des autres passages, sinon à celui qui
+ *  la range contre un mur. */
+function pendre(plan: PlanDuBatiment, niveau: number, p: PorteDuBati, baies = baiesDuNiveau(plan, niveau)): PorteDuBati {
+  const etage = plan.planchers.filter((c) => c.niveau === niveau), { sol } = etage[0];
+  const bouts = plan.volees.flatMap((v) => (v.bas === sol ? [{ a: boutsDeVolee(v).pied, b: v.troncons[0].b }] : v.haut === sol ? [{ a: boutsDeVolee(v).tete, b: v.troncons[v.troncons.length - 1].b }] : []));
+  const seuils = baies.filter((v) => v.o.passage !== p.id).map(({ x, z, n }) => ({ a: { x: x - 0.6 * n.x, y: z - 0.6 * n.y }, b: { x: x + 0.6 * n.x, y: z + 0.6 * n.y } }));
+  const cotes = etage.flatMap((c) => c.parois).filter(({ a, b }) => Math.abs((b.x - a.x) * p.nx + (b.y - a.y) * p.nz) > 0.5 * Math.hypot(b.x - a.x, b.y - a.y));
+  const range = (porte: PorteDuBati) => {
+    const [a, b] = battantDePorte(porte, 1).map((q) => ({ x: q.x, y: q.z })), milieu = entrePoints(a, b, 0.5);
+    return {
+      gene: [...bouts, ...seuils].filter((s) => carreDeLEcart(s, { a, b }) < (1.2 * RAYON_DE_L_OEIL_M) ** 2).length,
+      mur: Math.min(...cotes.map((s) => carreDeLaDistanceAuSegment(milieu, s.a, s.b))),
+    };
+  };
+  const { gondADroite: _, ...gauche } = p, droite: PorteDuBati = { ...gauche, gondADroite: true }, g = range(gauche), d = range(droite);
+  return d.gene < g.gene || (d.gene === g.gene && d.mur < g.mur - 0.01) ? droite : gauche;
+}
+
+/** Les portes du rez d'un bâtiment dont on dit les pièces, pendues comme celles de son dedans (`pendre`). */
+export function pendreLesPortesDuRez(plan: PlanDuBatiment, portes: readonly PorteDuBati[]) {
+  for (const p of portes) {
+    if (p.leveeM || p.versDehors || p.seuil?.deuxVantaux) continue;
+    if (pendre(plan, 0, p).gondADroite) p.gondADroite = true;
+    else delete p.gondADroite;
+  }
+}
+
+/** Les portes que le plan pose hors des façades du rez, seuil au milieu du mur. Une porte sur le dehors s'ouvre vers le dedans, une porte
+ *  entre deux pièces dans celle qui a le moins de passages : la chambre, pas le couloir. */
 export function portesDuDedans(plan: PlanDuBatiment, emprise: string): PorteDuBati[] {
   const vues = new Set<string>();
-  return plan.planchers.flatMap(({ sol, contour, parois }) => parois.flatMap(({ nature, a, b, epaisseur, baies }) => baies.flatMap((o): PorteDuBati[] => {
-    if (!o.battant || !o.passage.startsWith(`${plan.id}|`) || vues.has(o.passage)) return [];
-    vues.add(o.passage);
-    const l = Math.hypot(b.x - a.x, b.y - a.y), { x, y: z } = entrePoints(a, b, (o.debut + o.fin) / 2 / l);
-    const n = { x: -(b.y - a.y) / l, y: (b.x - a.x) / l }, sens = nature === 'facade' && dansLeContour({ x: x + n.x * epaisseur, y: z + n.y * epaisseur }, contour) ? -1 : 1;
-    return [{ id: o.passage, emprise, cote: -1, x, z, nx: sens * n.x, nz: sens * n.y, largeur: o.fin - o.debut, hauteur: o.haut,
-      baseM: sol, epaisseurM: epaisseur, ...(o.battant === 'ouvert' && { ouverteAuDepart: true as const }) }];
-  })));
+  return [...new Set(plan.planchers.map((c) => c.niveau))].flatMap((niveau) => {
+    const baies = baiesDuNiveau(plan, niveau), { sol } = plan.planchers.find((c) => c.niveau === niveau)!;
+    const passages = (piece?: PlanDuBatiment['planchers'][number]['pieces'][number]) => piece ? new Set(baies.filter((v) => v.pieces.includes(piece)).map((v) => v.o.passage)).size : Infinity;
+    return baies.flatMap(({ o, nature, contour, epaisseur, x, z, n, cotes, pieces: [devant, derriere] }): PorteDuBati[] => {
+      if (!o.battant || !o.passage.startsWith(`${plan.id}|`) || vues.has(o.passage)) return [];
+      vues.add(o.passage);
+      const sens = (nature === 'facade' && !(devant && derriere) ? dansLeContour(cotes[0], contour) : passages(devant) < passages(derriere)) ? -1 : 1;
+      return [pendre(plan, niveau, { id: o.passage, emprise, cote: -1, x, z, nx: sens * n.x, nz: sens * n.y, largeur: o.fin - o.debut, hauteur: o.haut,
+        baseM: sol, epaisseurM: epaisseur, ...(o.battant === 'ouvert' && { ouverteAuDepart: true as const }) }, baies)];
+    });
+  });
 }

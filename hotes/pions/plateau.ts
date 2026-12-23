@@ -910,7 +910,9 @@ export function dessinerLePlateau(terrain: TerrainEnVue): Plateau {
     ...terrain.decors.map((e): [number, string] => {
       const [ax, ay] = e.dessin?.ancre ?? e.pos;
       const dessin = e.dessin ? dessinDuDecor(e.id, e.dessin, ...point(ax, ay), dessins) : e.faces ? volumeDesFaces(e.faces, projete, terrain.metresParCase) : volume(...point(ax, ay));
-      return [depth(ax, ay, dims), aBord(e.navire, `<g class="decor" data-cle="${e.id}"${poseeA(e.faces ? 0 : Math.max(0, e.piedM) * pixelsParMetre, e.pos[0], e.pos[1])}>${dessin}</g>`)];
+      const [x, y] = e.pos;
+      const rang = e.piedM > 0 ? depth(2 * ax - x, 2 * ay - y, dims) : depth(ax, ay, dims);
+      return [rang, aBord(e.navire, `<g class="decor" data-cle="${e.id}"${poseeA(!e.dessin && e.faces ? 0 : Math.max(0, e.piedM) * pixelsParMetre, x, y)}>${dessin}</g>`)];
     }),
     ...toitsDuPlateau(terrain.toits, projete, terrain.metresParCase, (x, y) => depth(x, y, dims), motifs.couverture, voileDuDresse, pans, dessins).map(([d, , dessin]): [number, string] => [d, dessin]),
   ];
@@ -1090,6 +1092,9 @@ export function villeVueDeHaut(terrain: TerrainEnVue): SolDuCombat {
 /** Le recul d'un plateau dessiné et celui de la ville : 720 pixels de haut y montrent 20 m à l'ouverture, 36 au plus loin. */
 const RECUL_DU_PLATEAU = { ouverture: 1, auPlusLoin: 0.62 };
 const RECUL_DE_LA_VILLE = { ouverture: 0.55, auPlusLoin: 0.3 };
+/** Le dessin `svg` d'un plateau (`Plateau.svg`), ses ids propres à `cle` : parmi plusieurs plateaux d'une page qui en cache,
+ *  un id partagé se résout dans le premier venu, dont les motifs ne se peignent plus s'il est caché. */
+export const auxIdsPropres = (svg: string, cle: string): string => svg.replace(/(id="|#)plateau-/g, `$1plateau-${cle}-`);
 
 /** Pose le dessin `contenu` dans `cadre` à l'échelle `k`, cadré sur la fenêtre `boite` de son repère (`Plateau.cadrage`) :
  *  le cadre à la taille de la fenêtre fois `k`, le contenu mis à l'échelle depuis son coin, le coin de la fenêtre au coin

@@ -14,11 +14,10 @@ import type { Combatant } from '../engine/types';
 import { battleRng } from './battleRng';
 import { cibleDuTest, evaluateTest } from '../engine/tests';
 
-import { stepDetail, testeurDOffice } from './rollSeam';
+import { testeurDOffice } from './rollSeam';
 import { dataLabel } from '../data/schemas/dataLabel';
-import { t } from '../i18n';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
-import { donneeDe } from '../engine/journal.testkit';
+import { entreeDeCompte } from '../engine/journal';
 
 /** Le marchand de la suite : un groupe d'objets de fixture, que seuls ses biens portent, limités ou rares pour que la Disponibilité se tire. */
 const GROUPE = 'groupe-de-la-recherche';
@@ -85,11 +84,12 @@ describe('#57 — recherche active de Disponibilité (LDB 59 l.50)', () => {
     des.mockRestore();
     expect(d100, 'un seul d100 : le Ragot').toHaveLength(1);
     const jet = evaluateTest(d100[0], cibleDuTest(testeurDOffice({ membres: [h] }, { skill: { id: 'ragot' }, characteristic: 'sociabilite' }, 'decideur')!.value));
-    const journee = String(stepDetail(dataLabel(h.label), t(jet.success ? 'mf.rechercheReussie' : 'mf.rechercheRatee')));
+    expect(jet.success, 'témoin : le Ragot réussit').toBe(true);
+    const journee = entreeDeCompte({ flux: 'marche', quoi: 'disponibilite', par: { id: h.id, nom: dataLabel(h.label) }, pct: 10 });
     const ordre = ecrites.flatMap((e) => (e.sorte === 'jet' && e.camp.nom === h.label && 'teste' in e.camp.sujet && e.camp.sujet.teste.skill?.id === 'ragot'
       && e.camp.roll === jet.roll && e.camp.cible === jet.target && e.camp.dr === jet.sl && e.reussi === jet.success
       ? ['ragot']
-      : donneeDe(e) === journee ? ['journee'] : []));
+      : JSON.stringify(e) === JSON.stringify(journee) ? ['journee'] : []));
     expect(ordre, JSON.stringify(ecrites)).toEqual(['ragot', 'journee']);
   });
 

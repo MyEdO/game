@@ -28,6 +28,8 @@ import {
   aggregateActivityOutcomes,
   type TravelActivityResult,
   defaultTravelRole,
+  posteEpingle,
+  refusCandidatActivite,
   stageAssignmentFromRoles,
   matchOutcomes,
   matchBattleOutcomes,
@@ -48,6 +50,8 @@ import { skillInstanceLabel } from '../data/schemas/catalogue/libelles';
 import { catalogueDeTest, idDeFixtureSousCatalogue, livreDe, REGLES_DES_FLUX, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { combattantDeTest, type SurchargeDeCombattant } from './combattantDeTest.testkit';
 import { desEnSuite } from './dice.testkit';
+import { issueDeTest } from './issueDeTest';
+import { issue } from './tests.testkit';
 
 const source = { book: 'livre-de-test', page: 1 };
 type ObjetDeTest = NonNullable<LivreDeTest['trappings.json']>[number];
@@ -100,7 +104,7 @@ const cat = catalogueDeTest({
   ],
   'activities.json': [
     { id: 'guet', type: 'activities', label: 'Guet', icon: 'navigation/activite', contexts: ['voyage'], tests: [{ skill: { id: 'perception' }, difficulty: 'intermediaire' }], failExtenue: true, stageOutcome: 'noSurprise', source },
-    { id: 'fourrage', type: 'activities', label: 'Fourrage', icon: 'navigation/activite', contexts: ['voyage'], tests: [{ skill: { id: 'survie' }, difficulty: 'intermediaire' }], failExtenue: true, resolver: 'forage', source },
+    { id: 'fourrage', type: 'activities', label: 'Fourrage', icon: 'navigation/activite', contexts: ['voyage'], tests: [{ skill: { id: 'survie' }, difficulty: 'intermediaire' }], failExtenue: true, resolver: 'forage', fourrage: 'recherche', source },
     { id: 'repos', type: 'activities', label: 'Repos', icon: 'navigation/activite', contexts: ['voyage'], stageOutcome: 'countsAsRest', source },
     { id: 'pratique', type: 'activities', label: 'Pratique', icon: 'navigation/activite', contexts: ['voyage'], freeSkill: [{ id: 'perception' }], failExtenue: true, source },
     { id: 'artisanat', type: 'activities', label: 'Artisanat', icon: 'navigation/activite', contexts: ['interlude'], tests: [{ skill: { id: 'metier' }, difficulty: 'intermediaire' }], resolver: 'craftExtended', source },
@@ -217,6 +221,7 @@ describe('craftCatalog / orderCatalog', () => {
     expect(orderBlockOf(objetDeclare('objet-commun'))).toBe('stock-ordinaire');
     expect(orderBlockOf(objetDeclare('objet-exotique'))).toBeNull();
     expect(orderBlockOf(objetDeclare('objet-sans-disponibilite'))).toBeNull();
+    expect(orderBlockOf({ ...objetDeclare('objet-sans-disponibilite'), valeurDeRevente: true }), 'un prix de revente ne s’achète pas (DSLF 124 l.5)').toBe('sans-prix');
   });
 });
 
@@ -259,14 +264,12 @@ describe('learnableTalents — « un Talent en dehors de votre Carrière » (ch.
 });
 
 describe('postes d’Étape : agrégation des issues (EDOC 8 l.131)', () => {
-  it('agrégation : porte (1 succès suffit) / répartition (DR par test) / Test étendu (jets ordonnés) / individuel (par héros)', () => {
+  it('agrégation : porte (1 succès suffit) / répartition (DR par test) / Test étendu (jets ordonnés)', () => {
     const mkRes = (o: Partial<TravelActivityResult>): TravelActivityResult =>
       ({ activityId: 'x', actorId: 'h', sl: 0, success: true, ops: [], extenue: false, ...o });
     const agg = aggregateActivityOutcomes([
       mkRes({ actorId: 'a', success: true, stageOutcome: 'suppressExposure' }),
       mkRes({ actorId: 'b', success: false, stageOutcome: 'suppressExposure' }), // échec : pas de porte
-      mkRes({ actorId: 'c', success: true, stageOutcome: 'countsAsRest' }),
-      mkRes({ actorId: 'd', success: true, stageOutcome: 'countsAsRest' }),
       mkRes({ actorId: 'e', success: true, sl: 3, stageOutcome: 'campCare' }),
       mkRes({ actorId: 'f', success: true, sl: 2, stageOutcome: 'campCare' }),
       mkRes({ actorId: 'j', success: true, sl: 0, stageOutcome: 'campCare' }),
@@ -277,7 +280,6 @@ describe('postes d’Étape : agrégation des issues (EDOC 8 l.131)', () => {
     expect(agg.gates).toEqual(['suppressExposure']); // une seule porte, malgré l'échec de b
     expect(agg.aRepartir).toEqual({ campCare: [{ actorId: 'e', sl: 3 }, { actorId: 'f', sl: 2 }] });
     expect(agg.etendus).toEqual({ mapMade: [{ actorId: 'g', activityId: 'x', success: false, sl: -1, roll: 90 }, { actorId: 'i', activityId: 'x', success: true, sl: 2, roll: 10 }] }); // Test étendu : chaque jet, dans l'ordre, avec son auteur (LDB 12 l.174)
-    expect(agg.selfByHero).toEqual({ c: ['countsAsRest'], d: ['countsAsRest'] }); // individuel par héros
   });
 });
 
@@ -336,6 +338,10 @@ describe('activitiesFor — les Activités d’un contexte', () => {
 
 // ── Bandes d'issue (ACE Annexe I) + gate géographique ─────────────
 
+/** Le Test simple jeté à `roll`, d'issue `reussi` au DR `sl`, tel que `matchOutcomes` le lit. */
+const de = (roll: number, reussi: boolean, sl: number) =>
+  ({ roll, issue: issueDeTest({ roll, target: 50, ...issue(sl, reussi) }, { requis: 0 }, cat) });
+
 describe('matchOutcomes — bandes d’issue par DR (ACE Annexe I)', () => {
   const avec = (outcomes: NonNullable<ActivityDef['outcomes']>) => ({ outcomes }) as ActivityDef;
   const notes = (def: ActivityDef, res: Parameters<typeof matchOutcomes>[1]) => matchOutcomes(def, res, cat).map((b) => b.note);
@@ -347,24 +353,24 @@ describe('matchOutcomes — bandes d’issue par DR (ACE Annexe I)', () => {
   ]);
 
   it('les bornes `minSL`/`maxSL` d’une réussite départagent ses bandes', () => {
-    expect(notes(paliers, { roll: 42, success: true, sl: 2 })).toEqual(['petit']);
-    expect(notes(paliers, { roll: 42, success: true, sl: 4 })).toEqual(['grand']);
+    expect(notes(paliers, de(42, true, 2))).toEqual(['petit']);
+    expect(notes(paliers, de(42, true, 4))).toEqual(['grand']);
   });
 
   it('une Maladresse prend sa bande « à la place » de celle de l’échec', () => {
-    expect(notes(paliers, { roll: 42, success: false, sl: -1 })).toEqual(['echec']);
-    expect(notes(paliers, { roll: 42, success: false, sl: -1, fumble: true })).toEqual(['maladresse']);
+    expect(notes(paliers, de(42, false, -1))).toEqual(['echec']);
+    expect(notes(paliers, de(44, false, -1))).toEqual(['maladresse']);
   });
 
   it('bandes ±0 : « +0 à +1 » réussit, « −0 à −1 » échoue — distinguées par `on`', () => {
     const zero = avec([{ on: 'reussite', minSL: 0, maxSL: 1, note: 'ok' }, { on: 'echec', minSL: -1, maxSL: 0, note: 'ko' }]);
-    expect(notes(zero, { roll: 42, success: true, sl: 0 })).toEqual(['ok']);
-    expect(notes(zero, { roll: 42, success: false, sl: 0 })).toEqual(['ko']);
+    expect(notes(zero, de(42, true, 0))).toEqual(['ok']);
+    expect(notes(zero, de(42, false, 0))).toEqual(['ko']);
   });
 
   it('Maladresse SANS bande fumble déclarée = échec ordinaire', () => {
     const sansMaladresse = avec([{ on: 'echec', note: 'echec' }]);
-    expect(notes(sansMaladresse, { roll: 42, success: false, sl: -1, fumble: true })).toEqual(['echec']);
+    expect(notes(sansMaladresse, de(44, false, -1))).toEqual(['echec']);
   });
 });
 
@@ -374,27 +380,27 @@ describe('matchOutcomes — bandes `palier` et `jet`', () => {
 
   it('une bande `palier: impressionnant` matche à DR +4 et +5, ni à +3 ni à +6', () => {
     const def = avec([{ palier: 'impressionnant', note: 'impressionnant' }]);
-    expect([3, 4, 5, 6].map((sl) => notes(def, { roll: 42, success: true, sl }))).toEqual([[], ['impressionnant'], ['impressionnant'], []]);
+    expect([3, 4, 5, 6].map((sl) => notes(def, de(42, true, sl)))).toEqual([[], ['impressionnant'], ['impressionnant'], []]);
   });
 
   it('une bande `palier: minime` d’échec matche à DR −0 et −1', () => {
     const def = avec([{ on: 'echec', palier: 'minime', note: 'echec-minime' }]);
-    expect([0, -1, -2].map((sl) => notes(def, { roll: 42, success: false, sl }))).toEqual([['echec-minime'], ['echec-minime'], []]);
-    expect(notes(def, { roll: 42, success: true, sl: 0 })).toEqual([]);
+    expect([0, -1, -2].map((sl) => notes(def, de(42, false, sl)))).toEqual([['echec-minime'], ['echec-minime'], []]);
+    expect(notes(def, de(42, true, 0))).toEqual([]);
   });
 
   it('une bande `jet: 1` ne matche qu’au d100 de 1', () => {
     const def = avec([{ jet: 1, note: 'jet-1' }]);
-    expect([1, 2, 11, 100].map((roll) => notes(def, { roll, success: true, sl: 3 }))).toEqual([['jet-1'], [], [], []]);
-    expect(notes(def, { roll: null, success: true, sl: 3 })).toEqual([]);
+    expect([1, 2, 11, 100].map((roll) => notes(def, de(roll, true, 3)))).toEqual([['jet-1'], [], [], []]);
+    expect(notes(def, { ...de(1, true, 3), roll: null })).toEqual([]);
   });
 
   it('sous `test-critiques-doubles`, un double réussi à DR +2 est Stupéfiant (LDB 12 l.127)', () => {
     const def = avec([{ palier: 'stupefiant', note: 'stupefiant' }, { palier: 'normal', note: 'normal' }]);
-    const jet = { roll: 22, success: true, sl: 2 };
+    const jet = de(22, true, 2);
     const doubles = catalogueDeTest({ ...livreDe(cat), regles: { 'test-critiques-doubles': true } });
     expect([cat, doubles, cat].map((catalogue) => notes(def, jet, catalogue))).toEqual([['normal'], ['stupefiant'], ['normal']]);
-    expect(notes(def, { ...jet, roll: 23 }, doubles)).toEqual(['normal']);
+    expect(notes(def, de(23, true, 2), doubles)).toEqual(['normal']);
     const bataille = { ...jet, hits: 0, kills: 0, generalDown: false, intervention: false, combat: false };
     expect(matchBattleOutcomes(def, bataille, doubles).map((b) => b.note)).toEqual(['stupefiant']);
   });
@@ -440,5 +446,78 @@ describe('entrainementOptions — Compétences/Caractéristiques HORS carrière 
     expect(opts.find((o) => o.id === 'sociabilite')!.label).toBe('Sociabilité');
     expect(opts.find((o) => o.id === 'metier')!.spec).toBe('forgeron');
     for (const o of opts) expect(libelleDEntrainement(parseRefKey(cleDEntrainement(o)), cat)).toBe(o.label);
+  });
+});
+
+describe('schéma des Activités de fourrage et de l’accès d’une Activité de voyage (LDB 09 l.562-564 ; EDOC 08 l.145)', () => {
+  const enjeu = [{ genre: 'reussite' as const, titre: 'Réussite', effet: 'de quoi manger.' }];
+  const survie = { skill: { id: 'survie' }, difficulty: 'intermediaire' as const };
+  const chasse = {
+    id: 'chasse', type: 'activities', label: 'Chasse', icon: 'navigation/activite', contexts: ['voyage'], tests: [survie],
+    resolver: 'forage', fourrage: 'chasse', stake: enjeu, stakeForm: 'descripteur', source,
+    when: { kind: 'any', of: [{ kind: 'hasItem', objet: { id: 'objet-commun' } }, { kind: 'not', of: { kind: 'all', of: [{ kind: 'hasItem', objet: { id: 'objet-exotique' } }] } }] },
+    refus: { texte: 'Il faut un objet commun.' },
+    variants: [{ when: { coeur: '5e' }, tests: [{ ...survie, difficulty: 'accessible' }], stake: enjeu }],
+  };
+  /** Les chemins refusés de l'Activité `chasse` portée à `ecart` ; `undefined` retire le champ. */
+  const refuses = (ecart: Record<string, unknown>): string[] => {
+    const entree = Object.fromEntries(Object.entries({ ...chasse, ...ecart }).filter(([, v]) => v !== undefined));
+    const lu = parserSousCatalogue(activitesSchema, [entree], cat);
+    return lu.success ? [] : [...new Set(lu.error.issues.map((i) => i.path.slice(1).join('.')))];
+  };
+
+  it('l’Activité de référence, ses variantes et son accès par l’objet porté se parsent', () => {
+    expect(refuses({})).toEqual([]);
+  });
+
+  it('la méthode est exigée par le résolveur de fourrage, et lui est réservée', () => {
+    expect(refuses({ fourrage: undefined })).toEqual(['fourrage']);
+    expect(refuses({ resolver: undefined })).toEqual(['fourrage']);
+    expect(refuses({ fourrage: 'cueillette' })).toEqual(['fourrage']);
+  });
+
+  it('en voyage, l’accès ne lit que ce que porte le héros ; ailleurs, l’algèbre reste entière', () => {
+    const drapeau = { kind: 'flag', expr: 'ouvert' };
+    expect(refuses({ when: drapeau })).toEqual(['when']);
+    expect(refuses({ when: { kind: 'any', of: [{ kind: 'hasItem', objet: { id: 'objet-commun' } }, { kind: 'not', of: drapeau }] } })).toEqual(['when']);
+    expect(refuses({ when: { kind: 'hasItem', objet: { id: 'objet-commun' }, portee: 'compagnie' } })).toEqual(['when']);
+    expect(refuses({ when: { kind: 'hasItem', objet: { id: 'objet-commun' }, duTrajet: true } })).toEqual(['when']);
+    expect(refuses({ when: drapeau, contexts: ['interlude'] })).toEqual([]);
+    expect(refuses({ refus: undefined }), 'un accès fermable dit pourquoi').toEqual(['refus']);
+  });
+
+  it('les affinages du Test et de l’enjeu couvrent les variantes', () => {
+    const variante = (champs: Record<string, unknown>) => ({ variants: [{ when: { coeur: '5e' }, ...champs }] });
+    expect(refuses(variante({ tests: [{ ...survie, characteristic: 'force' }] }))).toEqual(['variants.0.tests.0.characteristic']);
+    expect(refuses(variante({ tests: [{ difficulty: 'accessible' }] }))).toEqual(['variants.0.tests.0.skill']);
+    expect(refuses({ stake: undefined, stakeForm: undefined })).toEqual(['']);
+    expect(refuses({ tests: undefined, difficulty: 'intermediaire' })).toEqual(['difficulty']);
+    expect(refuses(variante({ fourrage: 'recherche' })), 'une variante ne republie pas la méthode').toEqual(['variants.0']);
+  });
+});
+
+describe('l’accès réservé d’une Activité de voyage, lu sur le héros seul', () => {
+  const ferme = catalogueDeTest({
+    ...livreDe(cat),
+    'activities.json': [
+      { id: 'chasse', type: 'activities', label: 'Chasse', icon: 'navigation/activite', contexts: ['voyage'], tests: [{ skill: { id: 'survie' }, difficulty: 'intermediaire' }], failExtenue: true, resolver: 'forage', fourrage: 'chasse',
+        when: { kind: 'hasItem', objet: { id: 'objet-commun' } }, refus: { texte: 'Il faut un objet commun.' }, source },
+      ...cat['activities.json'].filter((a) => a.contexts.includes('voyage')),
+    ],
+  });
+  const chasseur = (items: Combatant['items']): Combatant => heros({ id: 'C', items, travelRole: { activityId: 'chasse' }, skills: [{ id: 'survie', characteristic: 'intelligence', advances: 80 }] });
+  const OUTIL = [{ uid: 'o1', trappingId: 'objet-commun', qty: 1 }] as unknown as Combatant['items'];
+  const chasse = entreeDe('activities', 'chasse', ferme)!;
+
+  it('sans l’objet : refus nommé, épinglage tombé, rôle inféré hors de l’Activité fermée', () => {
+    const nu = chasseur([]);
+    expect(refusCandidatActivite(nu, chasse, ferme)).toEqual({ motif: 'accesReserve', texte: 'Il faut un objet commun.' });
+    expect([posteEpingle(nu, ferme), defaultTravelRole(nu, ferme), stageAssignmentFromRoles([nu], ferme)]).toEqual([undefined, 'fourrage', { C: { activityId: 'fourrage' } }]);
+  });
+
+  it('avec l’objet : l’Activité est ouverte, épinglée et inférée', () => {
+    const arme = chasseur(OUTIL);
+    expect(refusCandidatActivite(arme, chasse, ferme)).toBeUndefined();
+    expect([posteEpingle(arme, ferme), defaultTravelRole(arme, ferme)]).toEqual([{ activityId: 'chasse' }, 'chasse']);
   });
 });

@@ -2,6 +2,30 @@
   "quoi": "Ancres sans contenu dont la page ne porte PAS de texte au PDF (pleine page d'illustration, page blanche) : rien ne manque au corpus. Une ENTRÉE par folio (`<ABBR NN> folio <F>`), sous le chapitre extrait qui le porte. Même contrat de mesure et même remise que empty-folios-perdues-stock.json, dont ce fichier est le pendant : un folio classé ici alors que son `pdfChars` dépasse le seuil est refusé par `malClassees`.",
   "entrees": [
     {
+      "fichier": "Source/Dwarf Player's Guide/01 - Cover.md",
+      "ref": "DPG 1 folio 4",
+      "occurrence": 1,
+      "pdfChars": 0
+    },
+    {
+      "fichier": "Source/Forest of Hate/39 - 10. Ammenvale.md",
+      "ref": "FOH 39 folio 29",
+      "occurrence": 1,
+      "pdfChars": 0
+    },
+    {
+      "fichier": "Source/High Elf Player's Guide/04 - Asur Society.md",
+      "ref": "HEPG 4 folio 20",
+      "occurrence": 1,
+      "pdfChars": 0
+    },
+    {
+      "fichier": "Source/Lords of Stone and Steel/11 - Black Mountain Holds.md",
+      "ref": "LSS 11 folio 16",
+      "occurrence": 1,
+      "pdfChars": 0
+    },
+    {
       "fichier": "Source/Lustria/04 - Land of the Ancients.md",
       "ref": "Lustria 4 folio 5",
       "occurrence": 1,
@@ -20,6 +44,84 @@
       "pdfChars": 0
     },
     {
+      "fichier": "Source/Reikland Miscellanea/35 - The Sumpftor Shrine.md",
+      "ref": "RM 35 folio 105",
+      "occurrence": 1,
+      "pdfChars": 0
+    },
+    {
+      "fichier": "Source/Reikland Miscellanea/49 - Fair and Foul.md",
+      "ref": "RM 49 folio 136",
+      "occurrence": 1,
+      "pdfChars": 0
+    },
+    {
+      "fichier": "Source/Reikland Miscellanea/49 - Fair and Foul.md",
+      "ref": "RM 49 folio 137",
+      "occurrence": 1,
+      "pdfChars": 0
+    },
+    {
+      "fichier": "Source/Reikland Miscellanea/49 - Fair and Foul.md",
+      "ref": "RM 49 folio 138",
+      "occurrence": 1,
+      "pdfChars": 0
+    },
+    {
+      "fichier": "Source/Reikland Miscellanea/49 - Fair and Foul.md",
+      "ref": "RM 49 folio 139",
+      "occurrence": 1,
+      "pdfChars": 0
+    },
+    {
+      "fichier": "Source/Reikland Miscellanea/49 - Fair and Foul.md",
+      "ref": "RM 49 folio 140",
+      "occurrence": 1,
+      "pdfChars": 0
+    },
+    {
+      "fichier": "Source/Reikland Miscellanea/49 - Fair and Foul.md",
+      "ref": "RM 49 folio 141",
+      "occurrence": 1,
+      "pdfChars": 0
+    },
+    {
+      "fichier": "Source/Sea Wardens of Cothique/03 - The Port City of Tor Koruali.md",
+      "ref": "SWC 3 folio 22",
+      "occurrence": 1,
+      "pdfChars": 0
+    },
+    {
+      "fichier": "Source/Skeleton Crew/22 - Black Sails Ahead.md",
+      "ref": "SKC 22 folio 18",
+      "occurrence": 1,
+      "pdfChars": 0
+    },
+    {
+      "fichier": "Source/Spirit of Mondstille/25 - Options.md",
+      "ref": "SOM 25 folio 20",
+      "occurrence": 1,
+      "pdfChars": 0
+    },
+    {
+      "fichier": "Source/Sylvania - The Cursed County/04 - The Vampire Wars.md",
+      "ref": "SYL 4 folio 6",
+      "occurrence": 1,
+      "pdfChars": 46
+    },
+    {
+      "fichier": "Source/Temple of Spite/04 - Naggaroth.md",
+      "ref": "TOS 4 folio 10",
+      "occurrence": 1,
+      "pdfChars": 0
+    },
+    {
+      "fichier": "Source/The Emperor's Wrath/20 - Main Weapon Modifications.md",
+      "ref": "EW 20 folio 30",
+      "occurrence": 1,
+      "pdfChars": 0
+    },
+    {
       "fichier": "Source/Tribes and Tribulations/01 - Credits.md",
       "ref": "TT 1 folio 1",
       "occurrence": 1,
@@ -28,6 +130,24 @@
     {
       "fichier": "Source/Tribes and Tribulations/03 - Introduction.md",
       "ref": "TT 3 folio 7",
+      "occurrence": 1,
+      "pdfChars": 0
+    },
+    {
+      "fichier": "Source/Ubersreik Adventures III/19 - Part Three- The Thing In The Woods.md",
+      "ref": "AU3 19 folio 62",
+      "occurrence": 1,
+      "pdfChars": 0
+    },
+    {
+      "fichier": "Source/Ubersreik Adventures III/33 - Aftermath.md",
+      "ref": "AU3 33 folio 123",
+      "occurrence": 1,
+      "pdfChars": 12
+    },
+    {
+      "fichier": "Source/Ubersreik Adventures III/33 - Aftermath.md",
+      "ref": "AU3 33 folio 127",
       "occurrence": 1,
       "pdfChars": 0
     },
@@ -358,6 +478,90 @@
     {
       "fichier": "Source/Warhammer v4 - 4.0 Le Rat Cornu/101 - Aides de jeu.md",
       "ref": "LRC 101 folio 159",
+      "occurrence": 1,
+      "pdfChars": 0
+    },
+    {
+      "fichier": "Source/Warhammer v4 - 5.0 L'Empire en Ruine Compagnon/001 - Couverture.md",
+      "ref": "EERC 1 folio -2",
+      "occurrence": 1,
+      "pdfChars": 0
+    },
+    {
+      "fichier": "Source/Warhammer v4 - 5.0 L'Empire en Ruine Compagnon/001 - Couverture.md",
+      "ref": "EERC 1 folio 0",
+      "occurrence": 1,
+      "pdfChars": 0
+    },
+    {
+      "fichier": "Source/Warhammer v4 - 5.0 L'Empire en Ruine Compagnon/102 - Jour un.md",
+      "ref": "EERC 102 folio 90",
+      "occurrence": 1,
+      "pdfChars": 0
+    },
+    {
+      "fichier": "Source/Warhammer v4 - 5.0 L'Empire en Ruine Compagnon/128 - Aides de jeu.md",
+      "ref": "EERC 128 folio 121",
+      "occurrence": 1,
+      "pdfChars": 0
+    },
+    {
+      "fichier": "Source/Warhammer v4 - 5.0 L'Empire en Ruine Compagnon/128 - Aides de jeu.md",
+      "ref": "EERC 128 folio 123",
+      "occurrence": 1,
+      "pdfChars": 0
+    },
+    {
+      "fichier": "Source/Warhammer v4 - 5.0 L'Empire en Ruine Compagnon/129 - Merci d'avoir suivi les compagnons de L'Ennemi Interieur.md",
+      "ref": "EERC 129 folio 127",
+      "occurrence": 1,
+      "pdfChars": 0
+    },
+    {
+      "fichier": "Source/Warhammer v4 - 5.0 L'Empire en Ruine/001 - Couverture.md",
+      "ref": "EER 1 folio -3",
+      "occurrence": 1,
+      "pdfChars": 0
+    },
+    {
+      "fichier": "Source/Warhammer v4 - 5.0 L'Empire en Ruine/002 - Cartes d'Altdorf et de l'Empire.md",
+      "ref": "EER 2 folio 0",
+      "occurrence": 1,
+      "pdfChars": 0
+    },
+    {
+      "fichier": "Source/Warhammer v4 - 5.0 L'Empire en Ruine/103 - Incarnations de Sheerargetru.md",
+      "ref": "EER 103 folio 189",
+      "occurrence": 1,
+      "pdfChars": 0
+    },
+    {
+      "fichier": "Source/Warhammer v4 - 5.0 L'Empire en Ruine/109 - Aides de jeu et cartes.md",
+      "ref": "EER 109 folio 200",
+      "occurrence": 1,
+      "pdfChars": 0
+    },
+    {
+      "fichier": "Source/Warhammer v4 - 5.0 L'Empire en Ruine/109 - Aides de jeu et cartes.md",
+      "ref": "EER 109 folio 201",
+      "occurrence": 1,
+      "pdfChars": 0
+    },
+    {
+      "fichier": "Source/Warhammer v4 - 5.0 L'Empire en Ruine/109 - Aides de jeu et cartes.md",
+      "ref": "EER 109 folio 202",
+      "occurrence": 1,
+      "pdfChars": 0
+    },
+    {
+      "fichier": "Source/Warhammer v4 - 5.0 L'Empire en Ruine/109 - Aides de jeu et cartes.md",
+      "ref": "EER 109 folio 203",
+      "occurrence": 1,
+      "pdfChars": 0
+    },
+    {
+      "fichier": "Source/Warhammer v4 - 5.0 L'Empire en Ruine/109 - Aides de jeu et cartes.md",
+      "ref": "EER 109 folio 205",
       "occurrence": 1,
       "pdfChars": 0
     },

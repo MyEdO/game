@@ -16,8 +16,9 @@ import { applyAttackResult, applyCoupCritiqueSec, instantaneAvantLeCoup, applyCa
 import { evaluateMissile, type CastResult } from '../engine/magic';
 import { seedBattleRng, battleRng } from './battleRng';
 import { makeRNG } from '../engine/dice';
-import { critWoundLocation, critTableRows, critTableKeyFor, type CritiqueDuCombattant } from '../engine/critical';
-import { blessuresDeLaLigne } from '../engine/critical.testkit';
+import { critTableRows, critTableKeyFor, type CritiqueDuCombattant } from '../engine/critical';
+import { blessuresDeLaLigne, deDeLaLocalisation } from '../engine/critical.testkit';
+import { hitLocationByShape } from '../engine/localisationDuCoup';
 import { setRule } from '../engine/policy';
 import { reglerLaPartie } from './reglesDeLaPartie.testkit';
 import type { Combatant, HitLocation, Weapon } from '../engine/types';
@@ -25,7 +26,7 @@ import type { AttackResult } from '../engine/combat';
 import { emptyScene } from './monde/scene';
 import { stepInteraction } from './cascade';
 import { MAIN_RENDUE } from './combatEffects';
-import { draineCascade } from './cascade.testkit';
+import { avanceEtapeCascade, avanceJusquAuGenre, draineCascade, tirerLesLocalisations } from './cascade.testkit';
 import { t as tr } from '../i18n';
 import { avecLesTables } from './noyau.testkit';
 import { tablesDuJeu } from './tablesDuJeu';
@@ -73,11 +74,13 @@ function setBattle(combatants: Combatant[]): void {
 const devSteps = () => (banc.getState().pendingCascade?.participants ?? []).filter((s) => s.kind === 'deviation');
 const live = (id: string) => banc.getState().battle!.combatants.find((c) => c.id === id)!;
 
-// Applique un Projectile magique déjà résolu (incantation figée) via le vrai chemin `applyCast`.
-function castMissile(caster: Combatant, target: Combatant, spell: never, opts: { critical: boolean; sl?: number; extraTargets?: Combatant[] }): void {
+// Applique un Projectile magique déjà résolu (incantation figée) via le vrai chemin `applyCast`, puis tire ses nouvelles
+// Localisations, sauf `aTirer`.
+function castMissile(caster: Combatant, target: Combatant, spell: never, opts: { critical: boolean; sl?: number; extraTargets?: Combatant[]; aTirer?: boolean }): void {
   const cr: CastResult = { cast: true, roll: 44, target: 60, sl: drFixe(opts.sl ?? 2), isCritical: opts.critical, isFumble: false };
   const mres = evaluateMissile(caster, target, spell, cr);
   applyCast(banc.getState, banc.setState, caster, [target, ...(opts.extraTargets ?? [])], spell, mres, true, opts.critical ? 'critique' : undefined);
+  if (!opts.aTirer) tirerLesLocalisations(banc.getState);
 }
 
 // ── Projectile : la Déviation se lit sur la pièce, comme en mêlée ─────────────
@@ -200,6 +203,7 @@ describe('Test opposé — HÉROS blindé : étape de déviation `self` (LDB 14 
     const v = mk('heros', 'V', { armour: uniformArmour(3) });
     setBattle([v]);
     applyCoupCritiqueSec(banc.getState, banc.setState, v, 11, 'double', {}, [], undefined, instantaneAvantLeCoup(v));
+    tirerLesLocalisations(banc.getState);
     const dev = devSteps()[0]?.deviation;
     expect(dev?.mode).toBe('self');
     if (dev?.mode === 'self') {
@@ -213,6 +217,7 @@ describe('Test opposé — HÉROS blindé : étape de déviation `self` (LDB 14 
     const v = mk('heros', 'V', { armour: uniformArmour(3) });
     setBattle([v]);
     applyCoupCritiqueSec(banc.getState, banc.setState, v, 11, 'double', {}, [], undefined, instantaneAvantLeCoup(v));
+    tirerLesLocalisations(banc.getState);
     resolveDeviation(banc.getState, banc.setState, devSteps()[0].id, devSteps()[0].deviation!, true);
     expect(armourSum(live('V'))).toBe(17); // 18 − 1
     expect(live('V').criticalWounds ?? 0).toBe(0);
@@ -222,6 +227,7 @@ describe('Test opposé — HÉROS blindé : étape de déviation `self` (LDB 14 
     const v = mk('heros', 'V', { armour: uniformArmour(3) });
     setBattle([v]);
     applyCoupCritiqueSec(banc.getState, banc.setState, v, 11, 'double', {}, [], undefined, instantaneAvantLeCoup(v));
+    tirerLesLocalisations(banc.getState);
     resolveDeviation(banc.getState, banc.setState, devSteps()[0].id, devSteps()[0].deviation!, false);
     expect(armourSum(live('V'))).toBe(18); // PA intacte
     expect(live('V').criticalWounds ?? 0).toBe(1);
@@ -301,10 +307,10 @@ describe('Projectile magique — Déviation Critique (LDB 46 l.30 + 63 l.30)', (
     const t2 = mk('heros', 'h2', { armour: uniformArmour(4) });
     setBattle([caster, t1, t2]);
     castMissile(caster, t1, missileSpell(), { critical: true, extraTargets: [t2] });
-    const steps = devSteps();
-    expect(steps.length).toBe(2);
-    expect(steps.every((s) => s.critSeverity?.mode === 'projectile')).toBe(true);
-    expect(new Set(steps.map((s) => s.critSeverity!.targetId))).toEqual(new Set(['h1', 'h2']));
+    const fenetres = [avanceJusquAuGenre(banc.getState, 'deviation')];
+    avanceEtapeCascade(banc.getState);
+    fenetres.push(avanceJusquAuGenre(banc.getState, 'deviation'));
+    expect(fenetres.map((s) => [s.critSeverity?.mode, s.critSeverity?.targetId])).toEqual([['projectile', 'h1'], ['projectile', 'h2']]);
   });
 
   it('OVERKILL (dépassement) héros blindé, sans double → fenêtre (origine dépassement, overkill>0)', () => {
@@ -357,7 +363,9 @@ describe('Projectile magique — Déviation Critique (LDB 46 l.30 + 63 l.30)', (
     setBattle([caster, t]);
     castMissile(caster, t, missileSpell(), { critical: true });
     const fenetres = new Set<string>();
-    draineCascade(banc.getState, 200, (etape) => { if (etape.critSeverity) fenetres.add(etape.critSeverity.location); return 1; });
+    const stop = banc.subscribe((s) => { for (const etape of s.pendingCascade?.participants ?? []) if (etape.critSeverity) fenetres.add(etape.critSeverity.location); });
+    draineCascade(banc.getState, 200, () => 1);
+    stop();
     expect(live('e-cible').criticalWounds).toBe(2);
     expect(fenetres.size, 'les deux Critiques à la Localisation unique').toBe(1);
   });
@@ -452,7 +460,7 @@ describe("Projectile — relance de la Localisation par le Coup Critique (LDB 18
   const critiqueA = (journal: CritiqueDuCombattant[], loc: HitLocation) => journal.some((c) => c.localisation === loc);
 
   it("(a) 'aa', cible déjà à 0, sans Incantation critique : la Localisation est relancée (branche 1)", () => {
-    const relancee = critWoundLocation(makeRNG(GRAINE), 'humanoide');
+    const relancee = hitLocationByShape(makeRNG(GRAINE).int(1, 100), 'humanoide');
     const { touche, journal } = projectile({ wounds: blessuresDeBase(30, 0) }, false);
     expect(relancee, 'la graine sépare les deux Localisations').not.toBe(touche);
     expect(live('e-cible').criticalWounds).toBe(1);
@@ -469,7 +477,7 @@ describe("Projectile — relance de la Localisation par le Coup Critique (LDB 18
   for (const jeu of ['ldb', 'aa'] as const) {
     it(`'${jeu}', Personnage debout, Incantation critique : le Critique tombe à la Localisation relancée (LDB 46 l.30 ; #1595 c.6229735418)`, () => {
       if (jeu === 'ldb') banc.recomposer(catalogueDuBanc());
-      const relancee = critWoundLocation(makeRNG(GRAINE), 'humanoide');
+      const relancee = hitLocationByShape(makeRNG(GRAINE).int(1, 100), 'humanoide');
       const { touche, journal } = projectile({}, true);
       expect(relancee, 'la graine sépare les deux Localisations').not.toBe(touche);
       expect(live('e-cible').wounds.current, 'la cible reste debout').toBeGreaterThan(0);
@@ -488,30 +496,28 @@ describe("Projectile — relance de la Localisation par le Coup Critique (LDB 18
   });
 
   // LDB 18 l.53, l.55 ; LDB 63 l.30 ; #1595 c.6226467544.
-  it('Déviation subie : la Localisation relancée est celle de la naissance, relue au recompte sans re-tirage', () => {
+  it('Déviation subie : la nouvelle Localisation tirée une fois est relue au recompte', () => {
     banc.recomposer(catalogueDuBanc());
-    const graine = 4;
-    seedBattleRng(graine);
-    const des = makeRNG(graine);
-    const relancee = critWoundLocation(des, 'humanoide');
-    expect(critWoundLocation(des, 'humanoide'), 'un re-tirage changerait le lieu').not.toBe(relancee);
+    const relancee: HitLocation = 'jambeD';
     const caster = mage('ennemi', 'e-mage');
     const t = mk('heros', 'h-cible', { armour: uniformArmour(4) });
     setBattle([caster, t, mk('ennemi', 'e-temoin')]);
     const touche = evaluateMissile(caster, t, missileSpell(), jet).location!;
-    castMissile(caster, t, missileSpell(), { critical: true });
+    castMissile(caster, t, missileSpell(), { critical: true, aTirer: true });
     expect(relancee, 'la graine sépare les deux Localisations').not.toBe(touche);
-    expect(devSteps()[0].critSeverity?.location, 'la fenêtre au lieu né').toBe(relancee);
+    expect(devSteps(), 'la fenêtre attend la nouvelle Localisation').toHaveLength(0);
+    tirerLesLocalisations(banc.getState, deDeLaLocalisation(relancee));
+    expect(devSteps()[0].critSeverity?.location, 'la fenêtre au lieu tiré').toBe(relancee);
     const tiree = tireLaSeverite();
     const dev = tiree.deviation!;
     expect(dev.mode === 'projectile' && dev.touche.critLocation, 'la décision voyage sur la touche').toBe(relancee);
-    expect(dev.reveal.lines[0], 'la fenêtre Dévier/Subir montre la Blessure tirée, au lieu né').toEqual({ sorte: 'critique', critique: dev.crit.critique });
+    expect(dev.reveal.lines[0], 'la fenêtre Dévier/Subir montre la Blessure tirée, au lieu tiré').toEqual({ sorte: 'critique', critique: dev.crit.critique });
     expect(dev.crit.critique.localisation).toBe(relancee);
     resolveDeviation(banc.getState, banc.setState, tiree.id, dev, false);
-    draineCascade(banc.getState);
+    expect(draineCascade(banc.getState), 'aucun second tirage').not.toContain('localisationDuCoup');
     const journal = critiquesDe(banc.getState().battle!.log.map((l) => l.entree));
     expect(live('h-cible').criticalWounds).toBe(1);
-    expect(critiqueA(journal, relancee), 'le Critique au lieu né').toBe(true);
+    expect(critiqueA(journal, relancee), 'le Critique au lieu tiré').toBe(true);
   });
 });
 
@@ -530,6 +536,7 @@ describe('Après la Blessure critique infligée (LDB 10 ; LDB 18 l.15 ; #1595 c.
     const v = mk('ennemi', 'v', { wounds: blessuresDeBase(30, pb) });
     setBattle([a, v]);
     applyCoupCritiqueSec(banc.getState, banc.setState, v, 44, 'double', { attackerId: a.id }, [], a, instantaneAvantLeCoup(v));
+    tirerLesLocalisations(banc.getState);
     return live('v');
   };
 

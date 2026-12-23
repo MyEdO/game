@@ -24,12 +24,13 @@ import { RACINE_D_APPARENCE } from '../data/schemas/grammaire/sousListes';
 import { deFixe, desDuTest, desEnSuite } from './dice.testkit';
 import { opPsy } from './psych/opsPsy';
 import { ciblePsy } from './psych/ciblage';
-import { ligneDeTexte } from './journal';
+import { entreeDeNarration } from './journal';
 import { faitsDe } from './faits';
 import { finDEffet } from './conditions';
 import { nomDe } from './nom';
-import { texteDe } from './journal.testkit';
 import { LIVRE_DE_LA_PSYCHOLOGIE } from './psychologieDeTest.testkit';
+import { issueDeMarge } from './issueDeTest';
+import { fixtureText } from '../i18n/fixtureText';
 
 const source = { book: 'livre-de-base', page: 1 };
 const vide = catalogueDeTest({});
@@ -440,9 +441,21 @@ describe('applyOps — opérations unitaires', () => {
   it('giveTrapping : crée l’objet du catalogue dans l’inventaire, échelle au DR', () => {
     const c = hero({ items: [] });
     // Générosité de Manann : 1 Ration + 1 par +2 DR → à DR 4, 1 + floor(4/2) = 3 Rations.
-    applyOps(c, [{ op: 'giveTrapping', objet: { id: provision }, perSL: { every: 2, amount: 1 } }], { catalogue: cat, auteurId: null, idNeuf: idsDeTest, rng: desDuTest, sl: 4 });
+    applyOps(c, [{ op: 'giveTrapping', objet: { id: provision }, perSL: { every: 2, amount: 1 } }], { catalogue: cat, auteurId: null, idNeuf: idsDeTest, rng: desDuTest, issue: issueDeMarge(4) });
     const rations = (c.items ?? []).filter((it) => it.trappingId === provision);
     expect(rations.length).toBe(3);
+  });
+
+  it('giveTrapping `aLUnite` : le nombre compte les unités d’une munition vendue par lot, une seule pile (LSS 42 l.79)', () => {
+    const c = hero({ items: [] });
+    applyOps(c, [{ op: 'giveTrapping', objet: { id: 'fleche' }, count: 12, perSL: { every: 1, amount: 1 }, aLUnite: true }], { catalogue: cat, auteurId: null, idNeuf: idsDeTest, rng: desDuTest, issue: issueDeMarge(3) });
+    expect((c.items ?? []).map((it) => it.qty)).toEqual([15]);
+  });
+
+  it.each([[0, 1], [1, 1], [2, 2], [3, 2], [4, 3]])('giveTrapping `parTranche` : à %i DR, 2 et 2 par DR font %i objets par tranche de 3, un au moins', (sl, objets) => {
+    const c = hero({ items: [] });
+    applyOps(c, [{ op: 'giveTrapping', objet: { id: provision }, count: 2, perSL: { every: 1, amount: 2 }, parTranche: 3 }], { catalogue: cat, auteurId: null, idNeuf: idsDeTest, rng: desDuTest, issue: issueDeMarge(sl) });
+    expect((c.items ?? []).filter((it) => it.trappingId === provision).length).toBe(objets);
   });
 
   it('giveTrapping : le prix tiré à la remise est posé sur l’objet reçu', () => {
@@ -489,7 +502,7 @@ describe('applyOps — opérations unitaires', () => {
     expect(c.conditions.find((x) => x.id === 'extenue')?.value).toBe(1);
     expect(faitsDe(lines)).toEqual([expect.objectContaining({ genre: 'etat', id: 'extenue', valeur: -1 })]);
     const sain = hero();
-    expect(applyOps(sain, [{ op: 'removeCondition' }], { catalogue: cat, auteurId: null, idNeuf: idsDeTest, rng: desDuTest }).map((e) => texteDe(e))).toEqual([]);
+    expect(applyOps(sain, [{ op: 'removeCondition' }], { catalogue: cat, auteurId: null, idNeuf: idsDeTest, rng: desDuTest })).toEqual([]);
   });
 
   it('charMod : durée du contexte (sort), un fait `effet` par Caractéristique', () => {
@@ -936,10 +949,10 @@ describe("op:'corruptionExposure' — Test d'Exposition (LDB 19 l.29)", () => {
     const c = hero();
     const seen: unknown[] = [];
     const lines = applyOps(c, [{ op: 'corruptionExposure', level: 'mineure', nature: 'physique' }], { catalogue: cat, auteurId: null, idNeuf: idsDeTest, rng: desDuTest,
-      onCorruptionExposure: (cible, level, nature) => { seen.push([cible, level, nature]); return [ligneDeTexte('ouvert')]; },
+      onCorruptionExposure: (cible, level, nature) => { seen.push([cible, level, nature]); return [entreeDeNarration(fixtureText('ouvert'))]; },
     });
     expect(seen).toEqual([[c, 'mineure', 'physique']]);
-    expect(lines).toEqual([ligneDeTexte('ouvert')]);
+    expect(lines).toEqual([entreeDeNarration(fixtureText('ouvert'))]);
   });
   it('sans crochet (moteur pur) : le Test dû est dit par le jalon `corruption`, au niveau, sans être joué', () => {
     const c = hero();
@@ -954,7 +967,7 @@ describe("op:'corruption' amount négatif — Absolution (LDB 19 l.167-182, #97 
     const c = hero({ corruption: 3 });
     let onCorruptionCalls = 0;
     const lines = applyOps(c, [{ op: 'corruption', amount: -2 }], { catalogue: cat, auteurId: null, idNeuf: idsDeTest, rng: desDuTest,
-      onCorruption: () => { onCorruptionCalls++; return [ligneDeTexte('ne devrait jamais apparaître')]; },
+      onCorruption: () => { onCorruptionCalls++; return [entreeDeNarration(fixtureText('ne devrait jamais apparaître'))]; },
     });
     expect(c.corruption).toBe(1);
     expect(onCorruptionCalls).toBe(0);
@@ -972,7 +985,7 @@ describe("op:'corruption' amount négatif — Absolution (LDB 19 l.167-182, #97 
     const c = hero();
     const seen: unknown[] = [];
     applyOps(c, [{ op: 'corruption', amount: 2 }], { catalogue: cat, auteurId: null, idNeuf: idsDeTest, rng: desDuTest,
-      onCorruption: (cible, n) => { seen.push([cible, n]); return [ligneDeTexte('gain')]; },
+      onCorruption: (cible, n) => { seen.push([cible, n]); return [entreeDeNarration(fixtureText('gain'))]; },
     });
     expect(seen).toEqual([[c, 2]]);
     expect(c.corruption ?? 0).toBe(0); // le hook gère le total lui-même (store) — non simulé ici
@@ -1005,7 +1018,7 @@ describe("op:'rollTable' — tirage sur table par fourchette (findTableEntry, so
     const c = hero();
     // d10=5, sl=-4 → 5+4=9 → rangée 9 (grantTrait nerveux).
     const rng: RNG = deFixe(5);
-    applyOps(c, [table({ addNegativeSL: true })], { catalogue: cat, auteurId: null, idNeuf: idsDeTest, rng, sl: -4 });
+    applyOps(c, [table({ addNegativeSL: true })], { catalogue: cat, auteurId: null, idNeuf: idsDeTest, rng, issue: issueDeMarge(-4) });
     expect((c.traits ?? []).some((tr) => tr.id === 'nerveux')).toBe(true);
   });
 
@@ -1022,7 +1035,7 @@ describe("op:'rollTable' — tirage sur table par fourchette (findTableEntry, so
     const c = hero();
     // d10=5, mod=3, sl=-2 → 5+3+2=10 → rangée 10-99 (kill), au-delà de la rangée 9 que mod SEUL atteindrait.
     const rng: RNG = deFixe(5);
-    applyOps(c, [table({ mod: 3, addNegativeSL: true })], { catalogue: cat, auteurId: null, idNeuf: idsDeTest, rng, sl: -2 });
+    applyOps(c, [table({ mod: 3, addNegativeSL: true })], { catalogue: cat, auteurId: null, idNeuf: idsDeTest, rng, issue: issueDeMarge(-2) });
     expect(c.dead).toBe(true);
   });
 
@@ -1126,7 +1139,6 @@ describe('loseTurn — le tour perdu garde sa cause, l’entité qui joue les op
 });
 
 describe('op `narrative` : une entrée `narration`, la prose de la donnée telle quelle (#4574)', () => {
-  /** MUTATION : réémettre `ligneDeTexte(o.text)` au `case 'narrative'` (ops.ts) — l'entrée n'est plus une `narration`. */
   it('la prose seule, puis la prose et le nombre tiré, entier de son dé, sans aucune ligne', () => {
     const c = combattantDeTest({ id: 'h', label: 'Cobaye', kind: 'heros' });
     const ctx = { auteurId: null, idNeuf: idsDeTest, rng: makeRNG(7) };

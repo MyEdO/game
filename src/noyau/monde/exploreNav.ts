@@ -74,7 +74,7 @@ function entitesSous(sc: Scene, p: Pt, cat: Catalogue): { entites: readonly Scen
   const mpt = sceneMetresPerTile(sc);
   const couvre = (e: SceneEntity) => {
     if (e.kind === 'personnage') return distanceEntre(echelleDe(sc), e.pos, p) <= porteeEnCases(rayonDeLEntite(e, mpt, cat), echelleDe(sc));
-    const ancre = ancreDuDecor(e, mpt, cat), { w, h } = empreinteDuProp(entreeDe('props', e.decor?.id, cat), e.facing, mpt);
+    const ancre = ancreDuDecor(e, mpt, cat), { w, h } = empreinteDuProp(entreeDe('props', e.decor?.id, cat), e, mpt);
     return Math.abs(p.x - ancre.x) <= w / 2 && Math.abs(p.y - ancre.y) <= h / 2;
   };
   const entites = sc.entities.filter((e) => (e.kind === 'personnage' || e.kind === 'prop') && couvre(e) && memeNiveau(sc, { ...e.pos, z: e.z }, p, cat));

@@ -143,15 +143,21 @@ describe('Val des Aulnes, une ville à relevé et sans rivière', () => {
   });
 });
 
-/** La ville d'Ubersreik réduite au bâti à moins de 14 m d'une arrivée : tout ce qu'une arrivée, cherchée à 12 m au plus,
- *  puis trois pas peuvent rencontrer. */
+type Emprise = { id: string; contour: { x: number; y: number }[] };
+
+/** La ville d'Ubersreik réduite au bâti à moins de 14 m d'une arrivée, un bâtiment toujours entier : tout ce qu'une arrivée,
+ *  cherchée à 12 m au plus, puis trois pas peuvent rencontrer. */
 function bordsDesArrivees() {
   const ville = JSON.parse(lire('src/scenes/villes/ubersreik.json'));
   const { x: x0, z: z0 } = ville.scene.origineDuReleve;
   const points = adresses.map(({ arrivee: { x, z } }) => ({ x: (x - x0) / 2, y: (z - z0) / 2 }));
   for (const secteur of ville.secteurs) {
-    secteur.emprises = secteur.emprises.filter(({ contour }: { contour: { x: number; y: number }[] }) => points.some((p) =>
-      dansLeContour(p, contour) || contour.some((a, i) => carreDeLaDistanceAuSegment(p, a, contour[(i + 1) % contour.length]) < 7 ** 2)));
+    const pres = ({ contour }: Emprise) => points.some((p) =>
+      dansLeContour(p, contour) || contour.some((a, i) => carreDeLaDistanceAuSegment(p, a, contour[(i + 1) % contour.length]) < 7 ** 2));
+    const gardees = new Set((secteur.emprises as Emprise[]).filter(pres).map(({ id }) => id));
+    secteur.batiments = secteur.batiments?.filter(({ emprises }: { emprises: string[] }) => emprises.some((id) => gardees.has(id)));
+    for (const { emprises } of secteur.batiments ?? []) for (const id of emprises) gardees.add(id);
+    secteur.emprises = (secteur.emprises as Emprise[]).filter(({ id }) => gardees.has(id));
   }
   return JSON.stringify(ville);
 }

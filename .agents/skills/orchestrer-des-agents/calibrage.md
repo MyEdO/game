@@ -11,7 +11,7 @@ Annexe du skill `orchestrer-des-agents` (`.agents/skills/orchestrer-des-agents/S
 | Jugement dur (réfutation, synthèse de verdicts, archi) | `juge` | opus | high |
 | Rédaction fidèle au Source (fiches, synthèses de règles) | `redacteur` | opus | medium |
 | Question de règle de jeu, avant l'utilisateur | `arbitre-raw` | opus | medium |
-| Élément 3D (GLB et manifeste schéma 3) | `modeleur` | fable | medium |
+| Élément 3D (GLB et manifeste schéma 3) | `modeleur` | opus | medium |
 | Création d'une primitive d'interface, ou d'une composition qu'aucune primitive ni gabarit ne couvre | `general-purpose` | opus | medium |
 | Écran composé des primitives et gabarits existants, même non validés | `ecraniste` ou `codeur` | opus | medium |
 | Écran de l'hôte Godot depuis sa maquette | `ecraniste` | opus | medium |
@@ -20,8 +20,8 @@ Annexe du skill `orchestrer-des-agents` (`.agents/skills/orchestrer-des-agents/S
 | MJ de table simulée | `mj-de-table` | sonnet | medium |
 | Juge de workflow contre le `Source/` (complétude, fidélité, analyse) | `juge-de-source` | opus | high |
 
-Fable ne sert qu'à la ligne `fable` : les modèles 3D, dépêchés depuis une session Claude dédiée à la 3D ;
-aucun écran neuf, maquette, primitive ni composition comprises. Un écran, dans tout projet et tout hôte,
+Aucun agent ne tourne sur Fable, 3D, illustration et interface comprises (`user-passage-fable-derives-opus`). Les
+modèles 3D se dépêchent depuis une session Claude dédiée à la 3D. Un écran, dans tout projet et tout hôte,
 se compose des primitives et gabarits existants : leur validation les modifie en place et chaque écran suit. Codex ne traite ni la 3D ni le design d'interface ; il
 produit des images et implémente une maquette validée (`user-doctrine-fable-reserve-au-design`).
 

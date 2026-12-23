@@ -25,8 +25,11 @@ import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 
 export { isHeld } from './weaponLoad';
 
+/** Une capacité d'objet qu'on a ou qu'on n'a pas. */
+export type CapaciteDObjet = Exclude<keyof ItemCapabilities, 'drContreLeFroid'>;
+
 /** #2967 */
-export function itemCapability(it: Pick<ItemInstance, 'capabilities'>, cap: keyof ItemCapabilities): boolean {
+export function itemCapability(it: Pick<ItemInstance, 'capabilities'>, cap: CapaciteDObjet): boolean {
   return it.capabilities?.[cap] === true;
 }
 
@@ -43,7 +46,7 @@ export function itemCapability(it: Pick<ItemInstance, 'capabilities'>, cap: keyo
 export function hasCapability(c: Combatant, cap: string, cat: Catalogue = catalogueDuProcessus()): boolean {
   for (const it of c.items ?? []) {
     if (!isHeld(c, it)) continue;
-    if (itemCapability(it, cap as keyof ItemCapabilities)) return true;
+    if (itemCapability(it, cap as CapaciteDObjet)) return true;
     if (resolveQualities(it, cat).some((r) => !!(r.caps as Record<string, unknown> | undefined)?.[cap])) return true;
   }
   if (traitCapability(c.traits, cap as never, cat)) return true;

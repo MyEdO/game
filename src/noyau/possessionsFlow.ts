@@ -5,6 +5,7 @@
  * navires/engins) : aucun mirroir, aucune copie par kind.
  */
 import { membreParId, possessionLaOuEstLeGroupe, positionDuGroupe } from './compagnies';
+import { ligneDuHeros } from '../data/schemas/catalogue/porteurs';
 import { dataLabel } from '../data/schemas/dataLabel';
 import type { Possession, PossessionLocation, PossessionInput } from '../engine/possession';
 import { findTraitById } from '../data';
@@ -13,7 +14,7 @@ import { idDuCatalogue, refusDEmbarquer, possessionLabel, possessionRideable, pr
 import { betesQuiPeuventLePorter, heroCombatMount } from '../engine/mountTravel';
 import { accepteUnCavalier } from '../engine/traits/dispatch';
 import { possessionGrantsFromRefs } from '../engine/possessionGrants';
-import { dotationsDuHeros, resolveTrappingChoices } from '../engine/trappingChoices';
+import { dotationsDeLaClasse, resolveTrappingChoices } from '../engine/trappingChoices';
 import type { Get, Set } from './flowTypes';
 import { coquesAQuai, faitsDeCargaison, nomDuNavire } from './carriers';
 import { catalogueDu } from '../engine/catalogueDu';
@@ -43,7 +44,8 @@ export function seedStartingPossessions(get: Get, set: Set): void {
     if (!hero.career) continue;
     if (get().possessions.some((p) => p.ownerId === hero.id)) continue;
     // #2089 « Semis des Possessions : les choix de dotation du créateur sont ignorés »
-    const refs = resolveTrappingChoices(dotationsDuHeros(hero.career, hero.careerLevel ?? 1, catalogue), {}, catalogue);
+    const niveaux = ligneDuHeros(hero, hero.career, catalogue).filter((l) => l.level <= (hero.careerLevel ?? 1));
+    const refs = resolveTrappingChoices([...dotationsDeLaClasse(hero.career, catalogue), ...niveaux.flatMap((l) => l.trappings)], {}, catalogue);
     // RNG dédié au semis (déterministe par héros, `hashSeed`, patron `spawn.ts` mutations) — JAMAIS
     // `battleRng()` : le semis n'est pas du combat (#370 exclusivité seam ; #663, duel-naval — un
     // tirage de semis ne doit PAS consommer le RNG de combat partagé).
@@ -85,7 +87,7 @@ export type GesteDePossession =
 
 /** Tranche d'état que lit le verdict : le registre, le groupe (propriétaires), le lieu courant et la rencontre
  *  engagée (`rencontreEngagee`). */
-export type EtatDesPossessions = Pick<Jeu, 'party' | 'possessions' | 'compagnies' | 'compagnieDuGroupe' | 'battle' | 'serieSubie'>;
+export type EtatDesPossessions = Pick<Jeu, 'party' | 'possessions' | 'compagnies' | 'detenus' | 'compagnieDuGroupe' | 'battle' | 'serieSubie'>;
 
 type Condition<G extends GesteDePossession> = (p: Possession, s: EtatDesPossessions, geste: G) => RaisonDuRefus | null;
 
@@ -97,9 +99,10 @@ interface RegleDeGeste<G extends GesteDePossession> {
   autreBout?: (p: Possession, s: EtatDesPossessions, geste: G) => Possession | undefined;
 }
 
-type EtatDAcces = Pick<EtatDesPossessions, 'party' | 'possessions' | 'compagnies' | 'compagnieDuGroupe'>;
+type EtatDAcces = Pick<EtatDesPossessions, 'party' | 'possessions' | 'compagnies' | 'detenus' | 'compagnieDuGroupe'>;
 
-function hoteDe(p: Possession, s: EtatDAcces): Possession | undefined {
+/** L'hôte intact sur lequel `p` est embarquée. */
+export function hoteDe(p: Possession, s: EtatDAcces): Possession | undefined {
   const l = p.location;
   return l.kind === 'embarquee' ? s.possessions.find((h) => h.uid === l.hostUid && !h.destroyed) : undefined;
 }
@@ -112,7 +115,7 @@ const REGLES: { [K in GesteDePossession['kind']]: RegleDeGeste<Extract<GesteDePo
   },
   reprendre: {
     condition: (p) => {
-      if (p.location.kind === 'au-lieu') return null;
+      if (p.location.kind === 'au-lieu') return p.nature === 'bete' && p.convalescente ? { motif: 'beteConvalescente' } : null;
       return p.location.kind === 'avec-son-proprietaire' ? { motif: 'dejaAvecLeGroupe' } : { motif: 'reprendreEmbarquee' };
     },
     autreBout: (p) => p,

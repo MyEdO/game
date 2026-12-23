@@ -7,6 +7,7 @@ import type { MatiereDArmure } from '../data/schemas/grammaire/valeurs';
 import { paParMatiereA, piecesPorteesA } from './items';
 import { bouclierQuiCompte } from './qualities/dispatch';
 import { LOCALISATIONS_DE_COUP } from './localisations';
+import { effetsAgissants } from './suspension';
 export type { ArmourBypass };
 
 /** LDB 85 l.37-39 */
@@ -95,7 +96,7 @@ export const nonMetalTypedAPAt = (c: Combatant, loc: HitLocation, cat: Catalogue
 /** Les effets actifs dont les PA valent contre `attaque` : ceux de tout type, et ceux réservés à ce type (`apContre`).
  *  LDB 48 l.134 */
 export const effetsDArmureContre = (c: Pick<Combatant, 'activeEffects'>, attaque: Weapon['type'] | undefined): ActiveEffect[] =>
-  (c.activeEffects ?? []).filter((e) => e.apContre === undefined || e.apContre === attaque);
+  effetsAgissants(c).filter((e) => e.apContre === undefined || e.apContre === attaque);
 
 /** PA magiques portés par les effets actifs `apAll` qui valent contre `attaque`. */
 const magicAPOf = (c: Combatant, attaque: Weapon['type'] | undefined): number =>

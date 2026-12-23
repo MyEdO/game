@@ -61,7 +61,7 @@ import type { Dir8 } from '../geometry/dir8';
 import { EMPTY_FLOW } from '../engine/flowCore';
 import type { QualiteDeRepos } from '../data/schemas/grammaire/valeurs';
 import { type MapPlace, type MapRoute, type PlacePoi, type WorldMap } from './worldMap';
-import type { DecorDeCarte } from '../data/schemas/grammaire/decor';
+import type { CollectionDuDecor, DecorDeCarte } from '../data/schemas/grammaire/decor';
 import {
   ajouterLieu,
   ajouterPoi,
@@ -81,7 +81,6 @@ import {
   ajouterRegion,
   supprimerRegion,
   reprojeter,
-  type CollectionDuDecor,
   type PatchDeCarte,
   type PatchDeRoute,
 } from './worldMapEdit';

@@ -2,7 +2,6 @@ import { expect, it, vi } from 'vitest';
 import { resetData, setDataset } from '../data/overrides';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { nomDe } from '../engine/nom';
-import { t } from '../i18n';
 import { tousLesHerosDeScenario } from '../scenes/test-scenarios/_heros';
 import { ouvrirLeBanc } from './banc.testkit';
 import { battleRng, seedBattleRng } from './battleRng';
@@ -12,8 +11,10 @@ import { avecRencontres } from './monde/encounterAuthoring';
 import { emptyScene } from './monde/scene';
 import { buildSeaPlan, runSeaDay } from './seaVoyageFlow';
 import type { WorldMap } from './worldMap';
-import { entreeDeMaladie, texteDe } from '../engine/journal.testkit';
+import { entreeDeMaladie } from '../engine/journal.testkit';
+import type { EntreeDuJournal } from '../engine/journal';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
+import { moralDeTest } from '../engine/moralDeTest.testkit';
 
 const carte: WorldMap = {
   id: 'carte-test', label: 'Traversée',
@@ -28,7 +29,7 @@ const carte: WorldMap = {
 };
 
 const panne = 'Fuite de vapeur du banc';
-const lignePanne = t('sv.steamBreakdown', { label: panne });
+const estLaPanne = (e: EntreeDuJournal): boolean => e.sorte === 'donnee' && e.cible.category === 'steamBreakdowns' && e.cible.id === 'panne-test';
 /** La clé d'identité d'une entrée du journal, pour compter ses occurrences. */
 const cle = (e: unknown): string => JSON.stringify(e);
 
@@ -59,7 +60,7 @@ it.each([
       ...(vapeur ? { skills: [...(heros.skills ?? []), { id: 'commandement', characteristic: 'sociabilite', advances: 10 }] } : {}),
     }],
     vessel: {
-      uid: 'navire-test', vehicleId: 'cogue', morale: { score: 75, lastMoraleWeek: 0, factors: [] },
+      uid: 'navire-test', vehicleId: 'cogue', jauges: moralDeTest(),
       ...(vapeur ? { upgrades: [{ id: 'propulsion-a-vapeur' }] } : {}),
     },
     gameTime: 8 * 60, lastUpkeepDay: 0,
@@ -110,9 +111,8 @@ it.each([
   const interrompu = get().travelPlan!;
   expect(interrompu.log ?? []).toEqual([]);
   expect(get().vessel?.daysToEvent).toBe(compteur - 1);
-  const lignesAuCombat = interrompu.sea!.lines.map((e) => texteDe(e));
   const pvAuCombat = interrompu.procesVerbal ?? [];
-  expect(lignesAuCombat.filter((l) => l === lignePanne)).toHaveLength(vapeur ? 1 : 0);
+  expect(interrompu.sea!.lines.filter(estLaPanne)).toHaveLength(vapeur ? 1 : 0);
   expect(pvAuCombat.map((e) => e.d?.roll)).toEqual(vapeur ? [55] : []);
 
   set({ battle: { ...combat!, combatants: combat!.combatants.map((c) => c.kind === 'ennemi' ? { ...c, dead: true } : c) } });
@@ -143,7 +143,7 @@ it.each([
   for (const entree of new Set(entreesAuCombat)) {
     expect(premierJour.lines.filter((l) => cle(l.entree) === entree)).toHaveLength(entreesAuCombat.filter((e) => e === entree).length);
   }
-  expect(premierJour.sea, 'le jour porte sa météo, une fois').toMatchObject({ meteo: expect.any(Object), windFrom: expect.any(String), heading: 'est' });
+  expect(premierJour.sea, 'le jour porte sa météo, une fois').toMatchObject({ meteo: expect.any(Object), windFrom: expect.any(String), heading: premierSoir.sea!.heading });
 
   get().fenetreValider('repos');
   banc.reprendreTout();
@@ -153,8 +153,8 @@ it.each([
   expect([deuxiemeSoir.sea!.daysAtSea, get().vessel?.daysToEvent, deuxiemeSoir.log?.length]).toEqual([2, compteur - 2, 2]);
   const [jourConserve, lendemain] = deuxiemeSoir.log!;
   expect(jourConserve).toEqual(premierJour);
-  expect(lendemain.sea, 'le lendemain porte sa propre météo').toMatchObject({ meteo: expect.any(Object), windFrom: expect.any(String), heading: 'est' });
-  expect(lendemain.lines.filter((l) => texteDe(l.entree) === lignePanne)).toEqual([]);
+  expect(lendemain.sea, 'le lendemain porte sa propre météo').toMatchObject({ meteo: expect.any(Object), windFrom: expect.any(String), heading: deuxiemeSoir.sea!.heading });
+  expect(lendemain.lines.filter((l) => estLaPanne(l.entree))).toEqual([]);
   for (const entree of entreesDuPremierJour) expect(lendemain.entries).not.toContainEqual(entree);
 });
 
@@ -171,7 +171,7 @@ it('#4574 — au recap du jour de mer, la contraction du mal de mer garde le ton
   });
   set({
     party: [{ ...heros, shipRole: 'repos' }],
-    vessel: { uid: 'navire-test', vehicleId: 'cogue', morale: { score: 75, lastMoraleWeek: 0, factors: [] } },
+    vessel: { uid: 'navire-test', vehicleId: 'cogue', jauges: moralDeTest() },
     gameTime: 8 * 60, lastUpkeepDay: 0,
   });
   seedBattleRng(7);

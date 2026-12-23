@@ -39,12 +39,12 @@ const DOSSIERS = dossiersPresents(derivantes(HOTES_DU_NOYAU, COUCHES));
 const estGdscript = (f: string): boolean => f.endsWith(EXTENSION_GDSCRIPT);
 
 /** Les fichiers de code des hôtes, relatifs à la racine du dépôt : TypeScript ou GDScript, ni test, ni table de test, ni
- *  cible générée, ni cible de design (`hotes/godot/cibles/`, #4411 : des maquettes qui écrivent leurs gestes en donnée,
- *  pas du code d'hôte). La recette JavaScript pilote l'hôte de l'extérieur : elle nomme les gestes
+ *  cible générée, ni cible de design (`cibles/` de l'hôte Godot ou d'un projet, #4411 : des maquettes qui écrivent leurs gestes
+ *  en donnée, pas du code d'hôte). La recette JavaScript pilote l'hôte de l'extérieur : elle nomme les gestes
  *  précis dont elle vérifie le parcours. */
 const fichiersDesHotes = (dossiers = DOSSIERS): string[] =>
   dossiers.flatMap((d) => listerArbre(fileURLToPath(new URL(d, RACINE)), { filtre: (f) => (/\.tsx?$/.test(f) || estGdscript(f)) && !estFichierVitest(f) && !estKitDeTest(f), porte: porteDeTousLesProjets }).map((f) => `${d}/${f}`).filter((f) => !estCiblePure(f, GENERATORS)))
-    .filter((f) => !f.startsWith('hotes/godot/cibles/'));
+    .filter((f) => !/^(?:hotes\/godot|projets\/[^/]+)\/cibles\//.test(f));
 
 /** Un id d'une chaîne, et s'il suit un `@` : la fenêtre d'un id de geste (`'<verbe>@<clé>#axe'`). */
 interface IdDeChaine { mot: string; ligne: number; fenetre: boolean }

@@ -88,6 +88,7 @@ describe('Refus d’un geste en coop : dit au siège qui a agi, jamais chez l’
     poser('hote');
     const [doc] = banc.getState().party;
     doc.skills = [...doc.skills, { id: 'focalisation', advances: 10, characteristic: 'force-mentale' }];
+    doc.spells = ['arme-aethyrique'];
     const vue = { label: 'Vue assombrie', skill: 'focalisation', blocked: true, roundsLeft: 3 };
     doc.castPenalties = [
       vue,
@@ -124,7 +125,7 @@ describe('le refus de lancer un sort est une raison typée (`refusDuLancer`)', (
   const refusDuMiracle = (p: Combatant) => {
     banc.recomposer(cat);
     banc.setState({ mode: 'exploration', battle: null, party: [p] });
-    return refusDuLancer(banc.getState(), p, p, entreeDe('spells', MIRACLE, cat)!, false);
+    return refusDuLancer(banc.getState(), p, p, entreeDe('spells', MIRACLE, cat)!);
   };
   const pretre = (p: Partial<Combatant> = {}) => cb({ id: 'pretre', talents: [{ talentId: 'invocation', spec: CULTE, times: 1 }], ...p });
 
@@ -133,16 +134,8 @@ describe('le refus de lancer un sort est une raison typée (`refusDuLancer`)', (
     const [doc] = banc.getState().party;
     doc.castPenalties = [{ label: 'Propos ésotériques', skill: 'langue', blocked: true, roundsLeft: 3 }];
     banc.setState({ mode: 'exploration', battle: null });
-    expect(refusDuLancer(banc.getState(), doc, doc, findSpellById('arme-aethyrique')!, false))
+    expect(refusDuLancer(banc.getState(), doc, doc, findSpellById('arme-aethyrique')!))
       .toEqual({ motif: 'incantationBloquee', qui: nomDe(doc), par: 'Propos ésotériques' });
-  });
-
-  it('un sort lu au grimoire que le lanceur ne peut pas y lire : `grimoireRefuse`', () => {
-    poser('hote');
-    const [doc] = banc.getState().party;
-    banc.setState({ mode: 'exploration', battle: null });
-    expect(refusDuLancer(banc.getState(), doc, doc, findSpellById('arme-aethyrique')!, true))
-      .toEqual({ motif: 'grimoireRefuse', qui: nomDe(doc), sort: { id: 'arme-aethyrique' } });
   });
 
   it('l’Action due à une Prière refuse un sort : `priereImposee`, nommée par l’effet qui l’impose', () => {
@@ -150,7 +143,7 @@ describe('le refus de lancer un sort est une raison typée (`refusDuLancer`)', (
     const [doc] = banc.getState().party;
     doc.activeEffects = [{ label: 'Colère de test', bonus: 0, duration: { scale: 'rounds', left: 3 }, prayerForAction: true }];
     banc.setState({ mode: 'exploration', battle: null });
-    expect(refusDuLancer(banc.getState(), doc, doc, findSpellById('arme-aethyrique')!, false))
+    expect(refusDuLancer(banc.getState(), doc, doc, findSpellById('arme-aethyrique')!))
       .toEqual({ motif: 'priereImposee', qui: nomDe(doc), source: 'Colère de test' });
   });
 

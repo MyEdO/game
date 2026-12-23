@@ -42,6 +42,7 @@ import { detientLAutoriteDuJeu } from './netOwnership';
 import { testJeteEnVue, testsJetesMasques } from './jetsEnVue';
 import { cloturer, jouerFlowEntier, refusDOuvrirLeFlow, relireLesConditionsDEtat, runFlow } from './combatEffects';
 import { constaterLesMisesHorsDeCombat } from './combatFlow';
+import { franchirLesCoutures } from './cascade';
 import { surfaceTientLaMain } from './modalArbiter';
 import { refusComposition, refusDEntretienDu, renvoyerLesHeros, transfererLeReserviste, type PorteeDeSuccession } from './partyFlow';
 import { gabaritDObjet, type DotationResolue } from '../engine/items';
@@ -252,7 +253,7 @@ export function creerPartie(etatInitial: EtatDeJeu, entrees: EntreesDeLaPartie):
     const etat = get();
     const cat = catalogueDu(etat);
     const ids = new Set([...(etat.battle?.combatants ?? []), ...etat.party].map((c) => c.id));
-    return new Map([...ids].map((id) => [id, new Map(marquesDuCombattant(garanti(porteurParId(etat, id), id, 'porteur des marques'), etat.battle, cat).map((m) => [
+    return new Map([...ids].map((id) => [id, new Map(marquesDuCombattant(garanti(porteurParId(etat, id), id, 'porteur des marques'), etat.battle, (autre) => porteurParId(etat, autre), cat).map((m) => [
       cleDeLaMarque(m),
       { type: 'marqueGagnee' as const, porteur: id, marque: m.id, perte: m.perte },
     ]))]));
@@ -299,6 +300,7 @@ export function creerPartie(etatInitial: EtatDeJeu, entrees: EntreesDeLaPartie):
     try {
       const issue = jouer();
       if (!englobant) {
+        if (detientLAutoriteDuJeu(get())) franchirLesCoutures(get, set);
         constaterLesMisesHorsDeCombat(get, set);
         relireLesConditionsDEtat(get, set);
         rattraperLesInstructionsDeDestinee(get(), set);

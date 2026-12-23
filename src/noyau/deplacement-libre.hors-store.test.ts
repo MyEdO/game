@@ -22,7 +22,12 @@ import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { deAuDR } from './cascade.testkit';
 import { casesDeLaPoussee } from './combat/porteBouclier';
 import { attackEnv, heldGroundStanceBlock } from './combatFlow';
+import { surUneIssue } from './combat/sortieDuCombat';
+import { auContact } from './monde/footprint';
+import { RAYON_DE_L_OEIL_M } from './monde/relief';
+import { rectJouable, type Scene } from './monde/scene';
 import { mountMovement } from './mount';
+import { mettreAuContactDeLaProie } from './poursuiteDuCombat';
 import type { BattleState } from './etat';
 
 const M_PAR_UNITE = 2;
@@ -125,6 +130,25 @@ describe('le combat lit l’échelle de sa scène', () => {
     g().jetImposerLeResultat('cascade', deAuDR(st, 1), st.id);
     g().jetValider('cascade');
     expect(g().battle!.runBudget).toBe(budget);
+  });
+
+  it('une issue du plateau se gagne à 2 m de son bord ou d’un accès, une case touchée sur la grille (#7448)', () => {
+    const scene = { ...testScene(), metresPerTile: M_PAR_UNITE, deplacement: 'libre' as const, entryPoints: { acces: { x: 9, y: 4 } } };
+    const issue = (s: Scene, x: number, y: number) => surUneIssue(s, combattantDeTest({ pos: { x, y } }), g().catalogue);
+    const { w } = rectJouable(scene);
+    // Le bord ouest est à x = −0,5, le bord est à x = w − 0,5 ; 2 m valent une unité.
+    expect([0.5, 0.6, w - 1.6, w - 1.5, -3].map((x) => issue(scene, x, 8))).toEqual([true, false, false, true, true]);
+    expect([[9.9, 4], [10.1, 4], [9.8, 4.8]].map(([x, y]) => issue(scene, x, y))).toEqual([true, false, false]);
+    const grille = { ...scene, deplacement: undefined };
+    expect([issue(grille, 0, 8), issue(grille, 1, 8), issue(grille, 9, 4), issue(grille, 10, 4)]).toEqual([true, false, true, false]);
+  });
+
+  it('un poursuivant lancé seul rejoint sa proie au contact, sans la chevaucher (CRB 032 l.126)', () => {
+    const { H, E } = auTour('libre'), { battle, scene, catalogue } = g();
+    H.pos = { x: 10.3, y: 10.7 };
+    mettreAuContactDeLaProie(scene!, { ...battle!, occasion: { proie: H.id, chasseurs: [E.id] } }, catalogue);
+    expect(auContact(scene, E, H, catalogue)).toBe(true);
+    expect(enMetres(Math.hypot(E.pos!.x - H.pos.x, E.pos!.y - H.pos.y))).toBeGreaterThan(2 * RAYON_DE_L_OEIL_M);
   });
 
   it.each([['libre', 67, false], ['libre', 67.5, false], ['libre', 68, true], ['libre', 293, false], ['libre', 292, true], ['libre', 180, true], [undefined, 68, false], [undefined, 90, true]] as const)(

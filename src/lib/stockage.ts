@@ -32,6 +32,18 @@ export function retirerLaCle(stockage: Stockage | null, cle: string): void {
   }
 }
 
+/** Le stockage `stockage` dont la mémoire garde, jusqu'au rechargement, ce qu'il refuse d'écrire ; `enMemoire` : elle en
+ *  garde. */
+export function avecLaMemoire(stockage: Stockage | null): Stockage & { enMemoire(): boolean } {
+  const memoire = new Map<string, string>();
+  return {
+    getItem: (cle) => memoire.get(cle) ?? lireLeTexte(stockage, cle),
+    setItem: (cle, texte) => { if (ecrireLeTexte(stockage, cle, texte)) memoire.delete(cle); else memoire.set(cle, texte); },
+    removeItem: (cle) => { memoire.delete(cle); retirerLaCle(stockage, cle); },
+    enMemoire: () => memoire.size > 0,
+  };
+}
+
 /** La valeur JSON de `cle` dans `stockage` ; `undefined` si elle est absente, illisible, ou si le stockage est
  *  indisponible. */
 function lireLeJson(stockage: Stockage | null, cle: string): unknown {

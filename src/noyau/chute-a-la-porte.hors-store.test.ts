@@ -38,7 +38,7 @@ import { setDesFixes } from '../engine/fixedDie';
 import { demandesDeDes, applyOps, cleDeDe, gelerOpsCtx,
   OPS_CTX_GELES, OPS_CTX_PAR_REFERENCE, OPS_CTX_REBATIS,
   type GameOp, type OpsCtx } from '../engine/ops';
-import { rollShipCritical } from '../engine/shipCritical';
+import { lireCritiqueDeNavire } from '../engine/shipCritical';
 import { SHIP_CRIT_SET } from '../data/shipCriticals';
 import { makeRNG, roll as rollDes } from '../engine/dice';
 import { hasCondition } from '../engine/conditions';
@@ -51,7 +51,7 @@ import type { InterruptionDePeril } from './tablesPosees';
 import { tablesDuJeu } from './tablesDuJeu';
 import { desDuTest } from '../engine/dice.testkit';
 import { combattantDeTest, blessuresDeBase } from '../engine/combattantDeTest.testkit';
-import { texteDe } from '../engine/journal.testkit';
+import { texteRedige } from '../hote/journal.testkit';
 import { jetsEnVue } from './jetsEnVue';
 
 let banc: Banc;
@@ -82,7 +82,7 @@ const coque = (): Combatant => combattantDeTest({ id: 'hull', bodyShape: 'vehicu
 
 /** Les ops de la branche d'ÉCHEC de « Mât brisé » (d10 = 10), telles qu'AUTHORÉES. */
 const opsDeChute = (): GameOp[] => {
-  const fail = rollShipCritical('greement', makeRNG(1), 10, SHIP_CRIT_SET).crewHit!.test!.echec as { effet: { ops: GameOp[] } };
+  const fail = lireCritiqueDeNavire('greement', 10, SHIP_CRIT_SET).crewHit!.test!.echec as { effet: { ops: GameOp[] } };
   return fail.effet.ops;
 };
 const feuille = (ops: GameOp[]): EffectOp => ({ type: 'ops', on: 'target', ops } as unknown as EffectOp);
@@ -669,7 +669,7 @@ describe('(x) CLÔTURE DU VERBE : ce que le site allait faire APRÈS son Flow at
     expect(s.gameTime, 'la clôture d’horloge a joué').toBeGreaterThan(1000);
     expect(s.scheduledEffects, 'l’événement programmé a été consommé APRÈS').toHaveLength(0);
     const iChute = s.journal.findIndex((e) => e.sorte === 'fait' && e.fait.genre === 'blessures' && e.fait.valeur === -17);
-    const iEvt = s.journal.findIndex((l) => texteDe(l).includes('événement programmé'));
+    const iEvt = s.journal.findIndex((l) => texteRedige(l).includes('événement programmé'));
     expect(iChute).toBeGreaterThanOrEqual(0);
     expect(iEvt, 'la cause avant la clôture qu’elle a fait attendre').toBeGreaterThan(iChute);
   });
@@ -686,11 +686,11 @@ describe('(x) CLÔTURE DU VERBE : ce que le site allait faire APRÈS son Flow at
       partyPos: { x: 1, y: 1, z: 0 } as never, gameTime: 1000, party: [marinBlesse('h1')],
     });
     checkTriggers(banc.getState, banc.setState);
-    expect(banc.getState().journal.some((l) => texteDe(l).includes('second déclencheur')), 'il attend le dé').toBe(false);
+    expect(banc.getState().journal.some((l) => texteRedige(l).includes('second déclencheur')), 'il attend le dé').toBe(false);
     poseLeDe(8);
     const s = banc.getState();
     expect(s.party[0].wounds.current).toBe(190 - 17);
-    expect(s.journal.some((l) => texteDe(l).includes('second déclencheur')), 'joué APRÈS').toBe(true);
+    expect(s.journal.some((l) => texteRedige(l).includes('second déclencheur')), 'joué APRÈS').toBe(true);
     expect(s.flags['__trigger_t2'], 'son marquage `once` a suivi son Flow').toBe(true);
   });
 
@@ -719,9 +719,9 @@ describe('(x) CLÔTURE DU VERBE : ce que le site allait faire APRÈS son Flow at
     confierLaSuite(banc.setState, [{ verbe: 'reprendreFlow', flow: DIT('LOT-B') }]);
     poseLeDe(8);
     const j = banc.getState().journal;
-    expect(j.some((l) => texteDe(l).includes('LOT-A')), 'la 1re suite confiée a joué').toBe(true);
-    expect(j.findIndex((l) => texteDe(l).includes('LOT-B')), 'et la 2e APRÈS elle')
-      .toBeGreaterThan(j.findIndex((l) => texteDe(l).includes('LOT-A')));
+    expect(j.some((l) => texteRedige(l).includes('LOT-A')), 'la 1re suite confiée a joué').toBe(true);
+    expect(j.findIndex((l) => texteRedige(l).includes('LOT-B')), 'et la 2e APRÈS elle')
+      .toBeGreaterThan(j.findIndex((l) => texteRedige(l).includes('LOT-A')));
   });
 
   it('#2689 (8) — une clôture PUIS un Flow confiés au même porteur se jouent dans l’ordre de la confidence', () => {
@@ -733,8 +733,8 @@ describe('(x) CLÔTURE DU VERBE : ce que le site allait faire APRÈS son Flow at
       flow: { kind: 'si', condition: { kind: 'flag', expr: cleActionJouee('e', 'a') }, alors: DIT('VU'), sinon: DIT('PAS-VU') } as Flow }]);
     poseLeDe(8);
     const j = banc.getState().journal;
-    expect(j.some((l) => texteDe(l).includes('PAS-VU')), 'le Flow confié APRÈS la clôture la voit jouée').toBe(false);
-    expect(j.some((l) => texteDe(l).includes('VU'))).toBe(true);
+    expect(j.some((l) => texteRedige(l).includes('PAS-VU')), 'le Flow confié APRÈS la clôture la voit jouée').toBe(false);
+    expect(j.some((l) => texteRedige(l).includes('VU'))).toBe(true);
   });
 
   it('#2689 (8b) — setTime tire deux effets programmés dont une chute : l’effet du même pas passe AVANT la suite du lot', () => {
@@ -746,9 +746,9 @@ describe('(x) CLÔTURE DU VERBE : ce que le site allait faire APRÈS son Flow at
     expect(banc.getState().pendingCascade, 'la chute programmée a ouvert son dé').not.toBeNull();
     poseLeDe(8);
     const j = banc.getState().journal;
-    const e2 = j.findIndex((l) => texteDe(l).includes('E2-MEME-PAS'));
+    const e2 = j.findIndex((l) => texteRedige(l).includes('E2-MEME-PAS'));
     expect(e2, 'l’effet du même pas d’horloge a joué').toBeGreaterThanOrEqual(0);
-    expect(j.findIndex((l) => texteDe(l).includes('X-SUITE-DU-LOT')), 'la suite du lot APRÈS lui').toBeGreaterThan(e2);
+    expect(j.findIndex((l) => texteRedige(l).includes('X-SUITE-DU-LOT')), 'la suite du lot APRÈS lui').toBeGreaterThan(e2);
   });
 
   it('#2689 (9) — un lot de butin qui rend la main confie son équipement, offert à la fenêtre APRÈS le dé', () => {
@@ -842,7 +842,7 @@ describe('(xi) SÉQUENCE de cascade : un dé ouvert par un applier s’INSÈRE, 
     expect(draineCascade(banc.getState)).toEqual(['perilDeScene', 'chuteDe', 'perilDeScene']);
     const j = banc.getState().journal;
     const iChute = j.findIndex((e) => e.sorte === 'fait' && e.fait.genre === 'blessures' && e.fait.valeur < 0);
-    const iP2 = j.findIndex((l) => texteDe(l).includes('PERIL-2'));
+    const iP2 = j.findIndex((l) => texteRedige(l).includes('PERIL-2'));
     expect(iChute, 'la chute a bien encaissé').toBeGreaterThanOrEqual(0);
     expect(iP2, 'le péril 2 a joué').toBeGreaterThanOrEqual(0);
     expect(iP2, 'et il joue APRÈS la conséquence du péril 1').toBeGreaterThan(iChute);
@@ -862,8 +862,8 @@ describe('(xi) SÉQUENCE de cascade : un dé ouvert par un applier s’INSÈRE, 
     const p = banc.getState().pendingCascade!;
     expect(p.participants.map((s) => s.kind)).toEqual(['perilDeScene', 'chuteDe', 'perilDeScene']);
     const j = banc.getState().journal;
-    expect(j.findIndex((l) => texteDe(l).includes('PERIL-2')))
-      .toBeGreaterThan(j.findIndex((l) => texteDe(l).includes('Blessure')));
+    expect(j.findIndex((l) => texteRedige(l).includes('PERIL-2')))
+      .toBeGreaterThan(j.findIndex((l) => texteRedige(l).includes('Blessure')));
     expect(banc.getState().party[0].wounds.current, 'la chute a encaissé').toBeLessThan(190);
   });
 
@@ -886,8 +886,8 @@ describe('(xi) SÉQUENCE de cascade : un dé ouvert par un applier s’INSÈRE, 
       buildAuthorPerilSteps(r, cleDeFixture('terre'), banc.getState().scene?.id) as never, { title: 'Périls', purpose: 'sequence' })!;
     expect(joues.map((s) => s.kind)).toEqual(['perilDeScene', 'chuteDe', 'perilDeScene']);
     const j = banc.getState().journal;
-    expect(j.findIndex((l) => texteDe(l).includes('PERIL-2')))
-      .toBeGreaterThan(j.findIndex((l) => texteDe(l).includes('Blessure')));
+    expect(j.findIndex((l) => texteRedige(l).includes('PERIL-2')))
+      .toBeGreaterThan(j.findIndex((l) => texteRedige(l).includes('Blessure')));
     expect(banc.getState().party[0].wounds.current, 'la chute a encaissé').toBeLessThan(190);
     expect(banc.getState().pendingCascade, 'aucune cascade parallèle laissée pendante').toBeNull();
   });
@@ -904,7 +904,7 @@ describe('(xi) SÉQUENCE de cascade : un dé ouvert par un applier s’INSÈRE, 
     ] }];
     const etatFinal = (): { pv: number; fin: string | undefined } => ({
       pv: banc.getState().party[0].wounds.current,
-      fin: banc.getState().journal.map((e) => texteDe(e)).slice(-1)[0],
+      fin: banc.getState().journal.map((e) => texteRedige(e)).slice(-1)[0],
     });
 
     monte(deuxChutes, cleDeFixture('terre'));
@@ -991,7 +991,7 @@ describe('(xi) SÉQUENCE de cascade : un dé ouvert par un applier s’INSÈRE, 
     ], SEA_PERIL_INTERRUPT);
     const joues = draineCascade(banc.getState);
     expect(joues, 'le dé survit à la troncature ; le péril suivant, non').toEqual(['perilDeScene', 'chuteDe']);
-    expect(banc.getState().journal.some((l) => texteDe(l).includes('PERIL-APRES-ARRET')), 'trajet arrêté').toBe(false);
+    expect(banc.getState().journal.some((l) => texteRedige(l).includes('PERIL-APRES-ARRET')), 'trajet arrêté').toBe(false);
     expect(banc.getState().party[0].wounds.current, 'la chute a encaissé').toBeLessThan(190);
   });
 });
@@ -1014,13 +1014,13 @@ describe('(xii) ROUTE RÉELLE : la chute d’un Test RATÉ passe par la porte, d
 
   /** Le nœud `test` du coup à l'ÉQUIPAGE, tel que `ship-criticals.json` l'AUTHORE (« Mât brisé »). */
   const noeudCrewHit = () => {
-    const crit = rollShipCritical('greement', makeRNG(1), 10, SHIP_CRIT_SET);
+    const crit = lireCritiqueDeNavire('greement', 10, SHIP_CRIT_SET);
     return { test: crit.crewHit!.test as unknown as Extract<Flow, { kind: 'test' }>, label: crit.label };
   };
 
   /** Monte la bande d'Athlétisme du `crewHit` — le geste EXACT des deux routes du jeu :
-   *  combat `combatFlow.applyHullCriticalToTarget` (`pushCombatStep`) et voyage
-   *  `seaVoyageFlow.applyVesselCritical` (`pushStep(…, revealPurpose('travelDay', false))`). */
+   *  combat et voyage
+   *  (`critiqueDeNavire.ts`). */
   const ouvrirLaBande = (victimes: Combatant[], purpose: 'combat' | 'travelDay'): void => {
     const { test, label } = noeudCrewHit();
     const bande = (index: number) => bandeTriggeredTest(
@@ -1270,6 +1270,6 @@ describe('(xvi) #2689 — la suite d’une pile de COMBAT repart avec SA cible e
     poseLeDe(4);
     const j = banc.getState().journal;
     expect(j.filter((l) => l.sorte === 'consequencePerdue'), 'la perte se dit').toMatchObject([{ sorte: 'consequencePerdue', source: { libelle: 'sonde' }, absent: 'cible' }]);
-    expect(j.some((l) => texteDe(l).includes('MAILLON-SUIVANT')), 'le maillon suivant a joué').toBe(true);
+    expect(j.some((l) => texteRedige(l).includes('MAILLON-SUIVANT')), 'le maillon suivant a joué').toBe(true);
   });
 });

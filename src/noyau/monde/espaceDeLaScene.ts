@@ -34,7 +34,15 @@ import { reperesDuReleve } from './reperesDuReleve';
 import { hauteurDe, heightAt, porteBatieOuverte, surfaceDAtterrissage, type Scene } from './scene';
 import { memoByRefDeps } from './sceneMemo';
 import { aUnCorpsSolide } from './sceneRules';
-import { contourAuRez, contoursDesDecors, FROLEMENT_DE_LA_VIS_M, type HorsDuTrajet, passagesDuCorps, toucheLeBati } from './volume/partsDesCases';
+import {
+  contourAuRez,
+  contoursDesDecors,
+  FROLEMENT_DE_LA_VIS_M,
+  type HorsDuTrajet,
+  obstaclesDesDecors,
+  passagesDuCorps,
+  toucheLeBati,
+} from './volume/partsDesCases';
 
 type Point = { x: number; y: number };
 export type BatiDeLaScene = ReturnType<typeof atelierDuMonde>;
@@ -158,6 +166,9 @@ function socleDeLaScene(scene: Scene, cat: Catalogue) {
       contour: Array.from({ length: 12 }, (_, i) => ({ x: e.x + r * Math.cos(i * Math.PI / 6), y: e.z + r * Math.sin(i * Math.PI / 6) })) };
   });
 
+  /** Les meubles des étages ; ceux du rez arrêtent le corps par `passagesDuCorps`. */
+  const meubles = obstaclesDesDecors(scene, cat, EYE_H).filter((o) => o.bas > ENJAMBEE_M);
+
   const volees = plans.flatMap((plan) => plan.volees.map((v) => ({ plan, v })));
   const unPlan = indexDeBoites(plans.map((plan) => [boiteDuPlan(plan), plan] as const), CELLULE_M);
   const uneVolee = indexDeBoites(volees.map((o) => [boiteDe(o.v.troncons.flatMap((t) => t.contour)), o] as const), CELLULE_M);
@@ -229,7 +240,7 @@ function socleDeLaScene(scene: Scene, cat: Catalogue) {
     function* duPlan(plan: typeof plans[number]): Generator<Ebauche> {
       for (const c of plan.planchers) {
         const autour = [...c.trous, ...plan.volees.filter((v) => v.bas === c.sol).flatMap((v) => v.troncons.map((t) => t.contour)),
-          ...[...bati.conduits, ...vis].filter((o) => o.bas < c.sol + EYE_H && o.haut > c.sol && surLePlancher(o.contour[0], c)).map((o) => o.contour)];
+          ...[...bati.conduits, ...vis, ...meubles].filter((o) => o.bas < c.sol + EYE_H && o.haut > c.sol && surLePlancher(o.contour[0], c)).map((o) => o.contour)];
         for (const contour of [...c.parois.flatMap((paroi) => pleinDe(paroi, c.sol, () => true)), ...autour]) yield* coins(contour, c.sol);
       }
       for (const v of plan.volees) {
@@ -302,7 +313,7 @@ function socleDeLaScene(scene: Scene, cat: Catalogue) {
       || (Math.abs(y) < ENJAMBEE_M && !passeAuRez(enScene(a), enScene(b), { murs: auPlan, decors: true })));
   }
   let regard: ReturnType<typeof regardDans> | undefined;
-  return { bati, reperes, bornes, regard: () => regard ??= regardDans(scene, cat, bati, vis), pieceA, accidente, dehors, combleDe, vis, coteDe, pointAu, solSous, auPlan, encombres, ebauchesDe, ouvertesDans, separe,
+  return { bati, reperes, bornes, regard: () => regard ??= regardDans(scene, cat, bati, vis), pieceA, accidente, dehors, combleDe, vis, meubles, coteDe, pointAu, solSous, auPlan, encombres, ebauchesDe, ouvertesDans, separe,
     espaces: new WeakMap<ReadonlySet<string>, Espace>() };
 }
 
@@ -310,11 +321,11 @@ function socleDeLaScene(scene: Scene, cat: Catalogue) {
 export interface CorpsEnPlace { p: Pt; rayonM: number }
 
 /** La marche d'un corps de rayon `rayonM`, haut de `oeilM`, les portes de `ouvertes` ouvertes. */
-function marcheDe({ bati, reperes: { enScene, enReleve }, accidente, dehors, combleDe, vis, coteDe, pointAu, solSous, auPlan, encombres, ebauchesDe }: Socle, ouvertes: ReadonlySet<string>, rayonM: number, oeilM: number) {
+function marcheDe({ bati, reperes: { enScene, enReleve }, accidente, dehors, combleDe, vis, meubles, coteDe, pointAu, solSous, auPlan, encombres, ebauchesDe }: Socle, ouvertes: ReadonlySet<string>, rayonM: number, oeilM: number) {
   const { plans, conduits } = bati, { passages, surLesMarches } = encombres(rayonM, oeilM), passage = passages((p) => ouvertes.has(p.id));
   const passeAuRez = (de: Point, vers: Point, hors?: HorsDuTrajet) => passage(enScene(de), enScene(vers), hors) && !surLesMarches(de, vers);
   const libre = espaceLibre(plans, {
-    rayonM, ouverte: (id) => ouvertes.has(id), obstacles: [...conduits, ...vis], comble: ({ emprise }) => combleDe(emprise!),
+    rayonM, ouverte: (id) => ouvertes.has(id), obstacles: [...conduits, ...vis, ...meubles], comble: ({ emprise }) => combleDe(emprise!),
     dehors: (p, y) => dehors(p, rayonM, y), passeAuRez: (de, vers) => passeAuRez(de, vers, { murs: auPlan }),
   });
   const aPlat = (p: Point, h: number) => { const s = libre.sol(p, h); return s !== null && Math.abs(s - h) < PIED_A_PLAT_M; };

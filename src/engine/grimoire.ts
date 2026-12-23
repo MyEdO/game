@@ -16,7 +16,7 @@
  *  - Magie du Chaos : chaque sort = reprise du Talent (100 PX + 1 Corruption).
  *
  * Objet grimoire (LDB 46 l.95-97, 47 l.19-21) : ÉLIGIBILITÉ (`canCastFromGrimoire`) et NI de lecture
- * (`GRIMOIRE_NI_MODS`).
+ * (`GRIMOIRE_NI_MODS`), mains qu'elle prend (`refusDeLireAuGrimoire`).
  */
 import { Combatant } from './types';
 import { bonus, effectiveChar } from './characteristics';
@@ -28,6 +28,9 @@ import { itemCapability } from './capabilities';
 import type { CastingNumberMod } from './castingNumber';
 import { groupesDe, groupMatch } from './groups';
 import { sortsDisponibles } from './sortsDuPnj';
+import { activeLoadout, deuxMainsUtilisables } from './items';
+import type { RaisonDuRefus } from './journal';
+import { nomDe } from './nom';
 
 type SpellData = EntreeDuDataset<'spells'>;
 
@@ -68,13 +71,14 @@ export function knownCount(c: Combatant, family: CasterTalent['kind'], cat: Cata
   return n;
 }
 
-/** Nombre de Sorts connus d'un Domaine PRÉCIS : de son `domainId`, ou que le Domaine liste (`extraSpells`) —
- *  `VDM 02 l.190` (« appris au moins 8 Sorts s'y rapportant »/« du Domaine précédent »), LRCC 23 l.105. */
+/** Nombre de Sorts connus d'un Domaine PRÉCIS : de son `domainId`, que le Domaine liste (`extraSpells`), ou commun et
+ *  lancé dans ce Domaine (`domaineDuLancement`) — LDB 46 l.177 ; VDM 02 l.190 ; LRCC 23 l.105 ; LDB 47 l.309. */
 export function domainSpellsKnown(c: Combatant, domainId: string, cat: Catalogue = catalogueDuProcessus()): number {
   const listes = entreeDe('domains', domainId, cat)?.extraSpells ?? [];
   let n = 0;
   for (const x of c.spells ?? []) {
-    if (listes.some((id) => id === x) || entreeDe('spells', x, cat)?.domainId?.id === domainId) n++;
+    const sp = entreeDe('spells', x, cat);
+    if (listes.some((id) => id === x) || sp?.domainId?.id === domainId || (sp?.commun && domaineDuLancement(c, sp, cat) === domainId)) n++;
   }
   return n;
 }
@@ -140,14 +144,15 @@ export function magieMineureOuverte(c: Combatant, cat: Catalogue = catalogueDuPr
 
 /**
  * Le Domaine où `c` lance `spell` : un Sort qu'un Domaine du lanceur liste (`arcaneDomainsOf`) est un sort de CE
- * Domaine à tous égards (LRCC 23 l.105, VDM 15 l.404), son `domainId` d'abord ; à défaut, son `domainId`.
+ * Domaine à tous égards (LRCC 23 l.105, VDM 15 l.404), son `domainId` d'abord ; un Sort d'Arcane commun est du
+ * premier Domaine que pratique le lanceur (LDB 47 l.309) ; à défaut, son `domainId`. Un Rituel garde le sien.
  * MyEdO/game#5888
  */
 export function domaineDuLancement(c: Combatant, spell: SortAuDomaine, cat: Catalogue = catalogueDuProcessus()): string | undefined {
   const sp = entreeDe('spells', spell.id, cat);
-  const admis = sp?.family === 'arcane' && !sp.ritual ? arcaneDomainsOf(sp, cat) : null;
+  const admis = sp?.family === 'arcane' && !sp.ritual ? arcaneDomainsOf(sp, cat) : [];
   const pratiques = casterTalents(c, cat).flatMap((t) => (t.kind === 'arcane' && t.spec ? [t.spec] : []));
-  return admis?.find((d) => pratiques.includes(d)) ?? spell.domainId?.id;
+  return (admis === null ? pratiques[0] : admis.find((d) => pratiques.includes(d))) ?? spell.domainId?.id;
 }
 
 /** Ce que `domaineDuLancement` lit d'un sort : son id au catalogue et son Domaine. */
@@ -262,13 +267,35 @@ export function carriedGrimoire(c: Combatant): { label: string } | undefined {
   return (c.items ?? []).find((i) => itemCapability(i, 'isGrimoire') && !i.destroyed);
 }
 
-/** Sort lançable DEPUIS le grimoire porté (LDB 46 l.95-97, 47 l.19-21, `VDM 12 l.644-652`) : hors des sorts que
- *  `c` lance sans livre (`sortsDisponibles`), du Domaine d'un Talent Magie des Arcanes du lanceur. Ne chiffre AUCUN NI. */
+/** Le prédicat « `c` lit ce Sort à son grimoire », ses sorts, Groupes et Talents lus une fois : un Sort d'Arcane à NI
+ *  imprimé, hors de ceux qu'il lance sans livre (`sortsDisponibles`), qu'un de ses Talents ouvre (`talentOuvre`).
+ *  LDB 46 l.95-97 ; LDB 47 l.19-21 ; VDM 12 l.644-652 */
+function lectureAuGrimoire(c: Combatant, cat: Catalogue): (spell: SpellData) => boolean {
+  if (!carriedGrimoire(c)) return () => false;
+  const disponibles = new Set(sortsDisponibles(c, cat));
+  const groupes = groupesDe(c, cat);
+  const talents = casterTalents(c, cat);
+  return (spell) => spell.family === 'arcane' && spell.cn != null && !disponibles.has(spell.id)
+    && talents.some((ct) => talentOuvre(ct, spell, cat)) && ouvertAuxGroupes(groupes, spell, cat);
+}
+
+/** Sort lançable DEPUIS le grimoire porté (`lectureAuGrimoire`). Ne chiffre AUCUN NI. */
 export function canCastFromGrimoire(c: Combatant, spell: SpellData, cat: Catalogue = catalogueDuProcessus()): boolean {
-  if (sortsDisponibles(c, cat).includes(spell.id)) return false;
-  if (!carriedGrimoire(c)) return false;
-  if (spell.family !== 'arcane') return false; // un grimoire transcrit des Sorts d'Arcane (pas des Prières)
-  return !!eligibleTalent(c, spell, cat);
+  return lectureAuGrimoire(c, cat)(spell);
+}
+
+/** Ids des sorts que `c` lit à son grimoire (`lectureAuGrimoire`), dans l'ordre du catalogue. */
+export function sortsDuGrimoire(c: Combatant, cat: Catalogue = catalogueDuProcessus()): string[] {
+  return collectionDuCatalogue('spells', cat).filter(lectureAuGrimoire(c, cat)).map((sp) => sp.id);
+}
+
+/** Ce qui empêche `c` de tenir le grimoire où il lit `spell` (`canCastFromGrimoire`), `null` d'un sort qu'il n'y lit
+ *  pas : une main inutilisable, ou, `enCombat`, une main que son set actif occupe. LDB 47 l.21 ; `VDM 12 l.650` ;
+ *  CRB 070 l.123 ; LDB 18 l.263 */
+export function refusDeLireAuGrimoire(c: Combatant, spell: SpellData, enCombat: boolean, cat: Catalogue = catalogueDuProcessus()): RaisonDuRefus | null {
+  const set = enCombat ? activeLoadout(c) : null;
+  if (!set?.main && !set?.secondaire && deuxMainsUtilisables(c, cat)) return null;
+  return !canCastFromGrimoire(c, spell, cat) ? null : { motif: 'grimoireMainsPrises', qui: nomDe(c), sort: { id: spell.id } };
 }
 
 /** NI d'un Sort lu au grimoire (LDB 47 l.21, `VDM 12 l.646-647`) — modificateurs en donnée, passés

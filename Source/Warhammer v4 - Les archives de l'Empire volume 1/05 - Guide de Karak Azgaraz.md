@@ -192,7 +192,7 @@ D'autres conseillers approuvent l'audace de Thuringar face à leurs ennemis : le
 
 Deux anciens sont considérés comme des membres aux positions imprévisibles au sein du conseil. Le maître ingénieur Volund Balafre-d'argent s'oppose régulièrement à Percuteur en raison d'une rivalité née d'un affront qui aurait été commis il y a fort longtemps. L'autre ancien non aligné est Thora Hirdsdottir, grande matriarche et mère du roi, dont la parole a assez de poids pour ramener la paix autour de la table du conseil. Elle n'hésite pas à réprimander le roi quand elle estime que la situation l'exige.
 
-0 Lassée du climat de rancœur qui a envahi la forteresse, la grande prêtresse de Valaya, Brunna Écu-au-Corbeau a convoqué les Personnages pour leur confier une mission délicate (même les nains savent qu'il faut parfois faire preuve de tact et de discrétion) : identifier l'affront à l'origine du conflit entre le maître ingénieur et le maître mineur. Cette tâche est d'autant plus compliquée que Volund se rappelle qu'une insulte a bien été proférée, mais il en a oublié les détails (ou bien la honte l'empêche d'en dire davantage à ce sujet), tandis que Gurniksson doute qu'une telle offense ait jamais eu lieu. Peut-être que le maître du savoir ou le Livre des rancunes pourrait fournir plus d'informations ? Le principal risque réside dans la colère de Volund, qui ne manquera pas d'exploser s'il apprend que les Personnages mettent le nez dans cette affaire.
+- Lassée du climat de rancœur qui a envahi la forteresse, la grande prêtresse de Valaya, Brunna Écu-au-Corbeau a convoqué les Personnages pour leur confier une mission délicate (même les nains savent qu'il faut parfois faire preuve de tact et de discrétion) : identifier l'affront à l'origine du conflit entre le maître ingénieur et le maître mineur. Cette tâche est d'autant plus compliquée que Volund se rappelle qu'une insulte a bien été proférée, mais il en a oublié les détails (ou bien la honte l'empêche d'en dire davantage à ce sujet), tandis que Gurniksson doute qu'une telle offense ait jamais eu lieu. Peut-être que le maître du savoir ou le Livre des rancunes pourrait fournir plus d'informations ? Le principal risque réside dans la colère de Volund, qui ne manquera pas d'exploser s'il apprend que les Personnages mettent le nez dans cette affaire.
 
 #### **Maître ingénieur Volund Balafre-d'argent**
 
@@ -274,20 +274,20 @@ Les clans de maîtres des runes sont incontestablement les plus petits de tous l
 
 Voici quelques-uns des clans qui résident à Karak Azgaraz :
 
-- 0 Balafre-d'argent (*Agrilnark*) Ingénieurs
-- 0 Bâton-de-chevrier (*Ziekstik*) Fermiers et éleveurs
-- 0 Charrue-de-fer (*Angfluk*) Fermiers et éleveurs
-- 0 Forte-pioche (*Karazhak*) Mineurs
-- 0 Fût-de-chêne (*Erdinken*) Brasseurs
-- 0 Grand-maillet (*Druegskaggrund*) Mineurs
-- 0 Malt-d'orge (*Gertunmalz*) Brasseurs
-- 0 Marteau-noir (*Drazhgrund*) Métallurgistes
-- 0 Percuteur (*Grundzurok*) Mineurs
-- 0 Pierres-d'argent (*Agrilduraz*) Bijoutiers
-- 0 Poing-d'enclume (*Grongfaut*) Métallurgistes
-- 0 Silex (*Zharrduraz*) Mineurs
-- 0 Sûrmarteau (*Zuverlakgrund*) Ingénieurs
-- 0 Vieille-pioche (*Gormhak*) Mineurs
+- Balafre-d'argent (*Agrilnark*) Ingénieurs
+- Bâton-de-chevrier (*Ziekstik*) Fermiers et éleveurs
+- Charrue-de-fer (*Angfluk*) Fermiers et éleveurs
+- Forte-pioche (*Karazhak*) Mineurs
+- Fût-de-chêne (*Erdinken*) Brasseurs
+- Grand-maillet (*Druegskaggrund*) Mineurs
+- Malt-d'orge (*Gertunmalz*) Brasseurs
+- Marteau-noir (*Drazhgrund*) Métallurgistes
+- Percuteur (*Grundzurok*) Mineurs
+- Pierres-d'argent (*Agrilduraz*) Bijoutiers
+- Poing-d'enclume (*Grongfaut*) Métallurgistes
+- Silex (*Zharrduraz*) Mineurs
+- Sûrmarteau (*Zuverlakgrund*) Ingénieurs
+- Vieille-pioche (*Gormhak*) Mineurs
 
 
 ## <span id="page-65-0" data-folio="65"></span>**KARAK AZGARAZ : GUIDE DU VISITEUR**
@@ -316,8 +316,8 @@ Détenue et exploitée par le clan de brasseurs Gertunmalz, l'auberge des Six pi
 
 ## PRESSE LE PAS, MESSAGER
 
-- 0 Le graf von Jungfreud a envoyé une missive au roi Thuringar, afin d'informer les nains du karak de la situation à Ubersreik et de demander le soutien du roi (ou au moins sa neutralité). Les opposants du Graf cherchent à intercepter cette correspondance. Il va sans dire que les nains seraient furieux qu'une bagarre éclate dans l'enceinte du comptoir commercial pour une simple lettre.
-- 0 Le scribe de runes Fimbur Zamnilsson est chargé d'émettre des droits de passage. C'est un bureaucrate teigneux qui n'hésite pas à se venger personnellement de ceux qui lui auraient manqué de respect. Il ajoute une rune en khazalid au droit de passage, afin que les patrouilleurs nains qui le consultent fassent subir au contrevenant et à son groupe une inspection longue, pénible et extrêmement gênante.
+- Le graf von Jungfreud a envoyé une missive au roi Thuringar, afin d'informer les nains du karak de la situation à Ubersreik et de demander le soutien du roi (ou au moins sa neutralité). Les opposants du Graf cherchent à intercepter cette correspondance. Il va sans dire que les nains seraient furieux qu'une bagarre éclate dans l'enceinte du comptoir commercial pour une simple lettre.
+- Le scribe de runes Fimbur Zamnilsson est chargé d'émettre des droits de passage. C'est un bureaucrate teigneux qui n'hésite pas à se venger personnellement de ceux qui lui auraient manqué de respect. Il ajoute une rune en khazalid au droit de passage, afin que les patrouilleurs nains qui le consultent fassent subir au contrevenant et à son groupe une inspection longue, pénible et extrêmement gênante.
 
 
 #### ACCÈS AU ROYAUME DE KARAK AZGARAZ
@@ -334,7 +334,7 @@ L'échauguette de Migdhal Skarrenruf se dresse à l'extrémité nord du pont du 
 
 ## UNE LÉGÈRE BRISE
 
-0 Alors que les Personnages descendent le sentier venteux d'*Unzaled* à Azgaraz, un troupeau de boucs à grandes cornes dévale le flanc de la montagne. Le groupe manque de finir écrasé, les chevaux sont terrifiés et les chargements sont renversés. Enfin, le cadavre d'un chevrier nain roule le long de la pente et atterrit à leurs pieds. De petits rochers se mettent à chuter, et les Personnages entendent quelque chose approcher.
+- Alors que les Personnages descendent le sentier venteux d'*Unzaled* à Azgaraz, un troupeau de boucs à grandes cornes dévale le flanc de la montagne. Le groupe manque de finir écrasé, les chevaux sont terrifiés et les chargements sont renversés. Enfin, le cadavre d'un chevrier nain roule le long de la pente et atterrit à leurs pieds. De petits rochers se mettent à chuter, et les Personnages entendent quelque chose approcher.
 
 #### **Auberge de la Croix d'argent**
 
@@ -349,8 +349,8 @@ Lorsqu'ils pénètrent au niveau supérieur de Karaz Azgaraz, généralement par
 
 #### <span id="page-67-0" data-folio="67"></span>UNE HISTOIRE À DORMIR DEBOUT
 
-- 0 Karga Svensson a fait un rêve dans lequel elle se promenait sur les flancs au-dessus de l'auberge, côté ouest. Soudain, la terre trembla et l'entrée d'une caverne se dévoila à elle. Alors qu'elle s'approchait, elle sentit des regards malveillants se poser sur elle. Elle se réveilla avec un mauvais pressentiment. Vikram demande aux Personnages de mener l'enquête. Il est sûr que ce n'est rien, mais on n'est jamais trop prudent.
-- 0 On raconte qu'une caravane naine transportant de la bière douce à destination des marchands humains a été massacrée sur la route du comptoir commercial d'Azgaraz, et que la marchandise a disparu. Les Personnages sont recrutés pour châtier les coupables et récupérer la marchandise volée.
+- Karga Svensson a fait un rêve dans lequel elle se promenait sur les flancs au-dessus de l'auberge, côté ouest. Soudain, la terre trembla et l'entrée d'une caverne se dévoila à elle. Alors qu'elle s'approchait, elle sentit des regards malveillants se poser sur elle. Elle se réveilla avec un mauvais pressentiment. Vikram demande aux Personnages de mener l'enquête. Il est sûr que ce n'est rien, mais on n'est jamais trop prudent.
+- On raconte qu'une caravane naine transportant de la bière douce à destination des marchands humains a été massacrée sur la route du comptoir commercial d'Azgaraz, et que la marchandise a disparu. Les Personnages sont recrutés pour châtier les coupables et récupérer la marchandise volée.
 
 Une immense statue de Valaya en granite se dresse au centre de l'atrium, entourée par des constructions. La distance entre ces édifices et l'enceinte de l'atrium est très grande, et il est ainsi difficile pour les visiteurs d'atteindre les passages auxquels ils ne sont pas censés avoir accès.
 
@@ -366,8 +366,8 @@ La nourriture servie dans l'auberge provient des terrains agricoles en terrasse 
 
 #### AU TRIPOT DES RANCUNES
 
-- 0 Des rivaux détestés des Personnages arrivent à l'Auberge sous la Montagne alors que ces derniers s'installent dans la salle commune pour profiter d'un bon repas. Les Personnages savent que la moindre confrontation avec ces ennemis jurés serait inacceptable pour les aubergistes. Il est cependant impossible de mettre de côté l'inimitié entre les deux groupes.
-- 0 Les Personnages viennent à Karak Azgaraz en tant que mercenaires, afin de rencontrer un employeur potentiel qui leur a promis une petite fortune. Ils découvrent que la mission consiste à assassiner Gurniksson Percuteur à l'intérieur de la forteresse naine. Si les Personnages refusent, le commanditaire les fera passer pour des assassins auprès des autorités.
+- Des rivaux détestés des Personnages arrivent à l'Auberge sous la Montagne alors que ces derniers s'installent dans la salle commune pour profiter d'un bon repas. Les Personnages savent que la moindre confrontation avec ces ennemis jurés serait inacceptable pour les aubergistes. Il est cependant impossible de mettre de côté l'inimitié entre les deux groupes.
+- Les Personnages viennent à Karak Azgaraz en tant que mercenaires, afin de rencontrer un employeur potentiel qui leur a promis une petite fortune. Ils découvrent que la mission consiste à assassiner Gurniksson Percuteur à l'intérieur de la forteresse naine. Si les Personnages refusent, le commanditaire les fera passer pour des assassins auprès des autorités.
 
 #### **Brasserie Erdinken**
 
@@ -377,8 +377,8 @@ Les humains, les halflings et les elfes particulièrement téméraires qui pén�
 
 ## EN COMPAGNIE DE TUEURS
 
-- 0 Les Personnages ont signé un contrat pour partir à l'aventure et à la chasse au trésor pour un noble nain. Ils se retrouvent à présent dans un tunnel oublié sous Karak Azgaraz, guidés par quatre Tueurs. Alors que les Personnages retrouvent leurs esprits, un de leurs accompagnateurs les informe d'une légende selon laquelle un ancien dragon veillerait sur une montagne d'or et d'armes runiques antiques sous la forteresse naine. Leur mission est de confirmer les rumeurs et de récupérer des objets runiques pour la forteresse.
-- 0 Un concours de boisson a été lancé à la brasserie. Des nains en manque de divertissement invitent les Personnages à y participer, en sachant que seuls des nains ont une chance de réussir. Des paris sont faits, et certains perdants sont d'humeur revancharde. Les Personnages qui ont sombré dans un coma éthylique pourraient être dépouillés de leurs possessions, ou pire encore. Qui sera le premier à finir sa chope ?
+- Les Personnages ont signé un contrat pour partir à l'aventure et à la chasse au trésor pour un noble nain. Ils se retrouvent à présent dans un tunnel oublié sous Karak Azgaraz, guidés par quatre Tueurs. Alors que les Personnages retrouvent leurs esprits, un de leurs accompagnateurs les informe d'une légende selon laquelle un ancien dragon veillerait sur une montagne d'or et d'armes runiques antiques sous la forteresse naine. Leur mission est de confirmer les rumeurs et de récupérer des objets runiques pour la forteresse.
+- Un concours de boisson a été lancé à la brasserie. Des nains en manque de divertissement invitent les Personnages à y participer, en sachant que seuls des nains ont une chance de réussir. Des paris sont faits, et certains perdants sont d'humeur revancharde. Les Personnages qui ont sombré dans un coma éthylique pourraient être dépouillés de leurs possessions, ou pire encore. Qui sera le premier à finir sa chope ?
 
 
 ## <span id="page-68-0" data-folio="68"></span>**Niveaux intermédiaires**
@@ -473,8 +473,8 @@ Le gang de Berthold le Noir s'est installé sur la corniche en face de la tribu 
 
 ## MAUVAISES FRÉQUENTATIONS
 
-- 0 Les Personnages approchent de l'auberge de la Croix d'argent par la route du Frugelhorn. Cependant, ils n'ont pas obtenu de droit de passage, et ils croisent le chemin d'une patrouille de nains. Ces derniers les accusent d'être des espions pour le compte des bandits qui sévissent le long de la Vaswasser. Les Personnages doivent trouver une solution au plus vite, sous peine de finir pendus haut et court à l'arbre le plus proche.
-- 0 L'Institut Von Urstwhils pour l'Instruction de la jeunesse en situation de vulnérabilité s'inquiète de la présence des Gars de la Crête et de la menace qu'ils représentent, et promet une prime aux Personnages s'ils réussissent à faire disparaître ce problème. Les Personnages poursuivent les bandits jusque sur le territoire du royaume nain, mais ils doivent rassembler des preuves de leur réussite pour être payés. Tous leurs efforts n'aboutiront à rien s'ils n'arrivent pas à récupérer les scalps de leurs cibles.
+- Les Personnages approchent de l'auberge de la Croix d'argent par la route du Frugelhorn. Cependant, ils n'ont pas obtenu de droit de passage, et ils croisent le chemin d'une patrouille de nains. Ces derniers les accusent d'être des espions pour le compte des bandits qui sévissent le long de la Vaswasser. Les Personnages doivent trouver une solution au plus vite, sous peine de finir pendus haut et court à l'arbre le plus proche.
+- L'Institut Von Urstwhils pour l'Instruction de la jeunesse en situation de vulnérabilité s'inquiète de la présence des Gars de la Crête et de la menace qu'ils représentent, et promet une prime aux Personnages s'ils réussissent à faire disparaître ce problème. Les Personnages poursuivent les bandits jusque sur le territoire du royaume nain, mais ils doivent rassembler des preuves de leur réussite pour être payés. Tous leurs efforts n'aboutiront à rien s'ils n'arrivent pas à récupérer les scalps de leurs cibles.
 
 #### **Tribus de gobelins**
 
@@ -491,8 +491,8 @@ La tribu du Crâne empoisonné continue d'essayer d'infiltrer Karak Azgaraz par 
 
 #### À LA POURSUITE DE GOBELINS
 
-- 0 Les Personnages ont enfin échappé aux gobelins de la Lune sanglante qui les traquaient après une désastreuse mission de reconnaissance pour le margrave d'Hupeberg. Ils se trouvent à présent dans la partie sud du Haut Lac, près du Gargrimvarn. Les Personnages doivent trouver une sortie tout en évitant les patrouilleurs nains.
-- 0 Plusieurs mineurs de Gimbringrungaz sont venus à Frugelhofen pour recruter des mercenaires afin de protéger leur camp. Ils craignent que les gobelins de la tribu du Chien fou ne tournent leur attention sur les nains qui vivent de l'autre côté de la crête.
+- Les Personnages ont enfin échappé aux gobelins de la Lune sanglante qui les traquaient après une désastreuse mission de reconnaissance pour le margrave d'Hupeberg. Ils se trouvent à présent dans la partie sud du Haut Lac, près du Gargrimvarn. Les Personnages doivent trouver une sortie tout en évitant les patrouilleurs nains.
+- Plusieurs mineurs de Gimbringrungaz sont venus à Frugelhofen pour recruter des mercenaires afin de protéger leur camp. Ils craignent que les gobelins de la tribu du Chien fou ne tournent leur attention sur les nains qui vivent de l'autre côté de la crête.
 
 #### **Tribus d'orcs**
 
@@ -504,5 +504,5 @@ Le vrai danger se trouve désormais du côté des orcs de la Gueule rouge, situ�
 
 #### POURSUIVIS PAR DES ORCS
 
-- 0 Un grand groupe de pillards orcs de la Gueule rouge attaque le comptoir commercial d'Azgaraz au moment où ses portes s'ouvrent pour laisser passer des marchands d'Ubersreik. Les assaillants sont trop près pour pouvoir laisser entrer les marchands sans mettre les occupants du comptoir en danger. Qui pourrait avoir trahi le comptoir commercial ?
-- 0 Les Personnages ont été recrutés par le baron de Teufeltal pour mener une expédition punitive sur un camp d'orcs de la Gueule rouge. L'opération est un désastre : tous les soldats sous les ordres des Personnages ont été tués ou capturés (pour être ajoutés à un prochain ragoût). Les Personnages ont pris la fuite, et les orcs les ont pourchassés jusqu'au cœur du royaume nain. Traqués dans un royaume qu'ils n'avaient pas l'autorisation de pénétrer, ils doivent maintenant échapper à la Gueule rouge et rejoindre le territoire de l'Empire avant de s'attirer encore plus d'ennuis.
+- Un grand groupe de pillards orcs de la Gueule rouge attaque le comptoir commercial d'Azgaraz au moment où ses portes s'ouvrent pour laisser passer des marchands d'Ubersreik. Les assaillants sont trop près pour pouvoir laisser entrer les marchands sans mettre les occupants du comptoir en danger. Qui pourrait avoir trahi le comptoir commercial ?
+- Les Personnages ont été recrutés par le baron de Teufeltal pour mener une expédition punitive sur un camp d'orcs de la Gueule rouge. L'opération est un désastre : tous les soldats sous les ordres des Personnages ont été tués ou capturés (pour être ajoutés à un prochain ragoût). Les Personnages ont pris la fuite, et les orcs les ont pourchassés jusqu'au cœur du royaume nain. Traqués dans un royaume qu'ils n'avaient pas l'autorisation de pénétrer, ils doivent maintenant échapper à la Gueule rouge et rejoindre le territoire de l'Empire avant de s'attirer encore plus d'ennuis.

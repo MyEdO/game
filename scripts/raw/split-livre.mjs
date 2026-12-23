@@ -5,7 +5,8 @@
 // (`spanDe`), retire les séparateurs `{N}----` et déballe le HTML `<sup>` (lib partagée
 // `lib/marker-pages.mjs`, CONSIGNE de `deballerSup`).
 //
-// Le livre qu'il découpe est son ARGUMENT (id de `src/data/books.json`) ; tout le reste est de la
+// Le livre qu'il découpe est son ARGUMENT (id de `src/data/books.json`, ou chemin `.json` de la description d'un
+// livre hors registre, `livreExtraitDe`) ; tout le reste est de la
 // DONNÉE — liste de découpe, dossier et titre du livre, extraction Marker sous `sortieMarkerDe(id)`,
 // d'un tenant ou par tranches (`racineDExtraction`).
 //
@@ -13,9 +14,10 @@
 // découpeur les écraserait (§ 7 de `docs/ajouter-un-livre-source.md`). Il REFUSE donc d'écrire dans un
 // dossier qui porte déjà un chapitre : re-couper un livre servi se fait par
 // `scripts/raw/recouper-source.mjs`, qui prend les `.md` pour flux.
+// Une ligne de l'extraction qu'aucun fichier ne porterait se NOMME par sa page, et le découpage réel refuse.
 // Usage : node scripts/raw/split-livre.mjs <id> [--dry]  (`--dry` : aucune écriture, imprime le plan)
 import { writeFileSync, mkdirSync } from 'node:fs'
-import { basename, join } from 'node:path'
+import { basename, isAbsolute, join } from 'node:path'
 import {
   mdsDeMarker,
   mdsDeRestitutions,
@@ -39,14 +41,20 @@ if (import.meta.main) exigerRacineAtlas()
 const ARGS = process.argv.slice(2)
 const DRY = ARGS.includes('--dry')
 
-/** Id du livre à découper (`src/data/books.json`). */
+/** Clé du livre à découper (`livreExtraitDe`). */
 const LIVRE = ARGS.find((a) => !a.startsWith('--'))
 if (!LIVRE) { console.error('Usage : node scripts/raw/split-livre.mjs <id> [--dry]'); process.exit(1) }
 // `Source/_marker/` et les PDF vivent dans l'arbre PRINCIPAL, résolus par la couture de `_lib.mjs` (#1739).
-const livre = livreExtraitDe(LIVRE)
+let livre
+try { livre = livreExtraitDe(LIVRE) } catch (e) { console.error(e.message); process.exit(1) }
 if (!livre) { console.error(`LIVRE INCONNU AU REGISTRE : ${LIVRE}`); process.exit(1) }
 // Tout nom ÉCRIT sous `Source/` passe par `nomAscii` (#1699) : un chemin non ASCII ne naît pas ici.
 const OUT = nomAscii(String(livre.dir).split('\\').join('/'))
+// Un livre hors registre se relit au `dir` de sa description : l'écrire sous un autre nom le perdrait.
+if (isAbsolute(livre.dir) && OUT !== livre.dir.split('\\').join('/')) {
+  console.error(`DOSSIER NON ASCII : ${livre.dir} s'écrirait ${OUT} — corriger le champ \`dir\` de ${LIVRE}`)
+  process.exit(1)
+}
 if (!DRY && listerDossier(OUT, { absent: 'vide' }).some((nom) => numeroDuFichier(nom) !== null)) {
   console.error(`DOSSIER DÉJÀ DÉCOUPÉ : ${OUT} porte des chapitres, que ce découpage écraserait avec leurs réparations.`)
   console.error(`  re-couper le livre servi : node scripts/raw/recouper-source.mjs ${LIVRE}`)
@@ -113,7 +121,7 @@ for (const pg of [...pageText.keys()].sort((a, b) => a - b)) {
   bornes.set(pg, [debut, lignes.length])
 }
 
-const { tranches, introuvables } = tranchesDeListe(lignes, bornes, LISTE)
+const { tranches, introuvables, horsFichier } = tranchesDeListe(lignes, bornes, LISTE)
 if (introuvables.length) {
   console.error(`TITRES D'OUVERTURE INTROUVABLES dans la sortie Marker : ${introuvables.length} / ${LISTE.length}`)
   for (const { entree, ouverture } of introuvables) {
@@ -121,6 +129,16 @@ if (introuvables.length) {
   }
   if (!DRY) process.exit(1)
   console.error('--dry : le plan ci-dessous OMET ces fichiers ; un découpage réel refuse.')
+}
+
+if (horsFichier.length) {
+  console.error(`LIGNES HORS FICHIER : ${horsFichier.length} ligne(s) avant la première coupe, qu'aucun fichier ne porterait :`)
+  for (const [pg, [de, a]] of bornes) {
+    const n = horsFichier.filter((i) => i >= de && i < a).length
+    if (n) console.error(`  page ${pg} : ${n} ligne(s)`)
+  }
+  console.error('  ouvrir la liste de découpe par une entrée sans `ouverture` à la première de ces pages')
+  if (!DRY) process.exit(1)
 }
 
 if (!DRY) mkdirSync(OUT, { recursive: true })

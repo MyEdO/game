@@ -30,7 +30,7 @@ function panneau(zones: ZonesDeLEditeur): HTMLElement {
     return e.type === 'choix' || e.type === 'liste' ? e.valeurs : [];
   });
   const parId = (a: unknown[], b: unknown[]) => String(a[0]).localeCompare(String(b[0]));
-  expect([...el.querySelectorAll<HTMLButtonElement>('[data-jeu]')].map((b) => [b.dataset.id, jeuDuClic(b), b.disabled]).sort(parId))
+  expect([...el.querySelectorAll<HTMLButtonElement>('button[data-element="bouton"]')].map((b) => [b.dataset.id, jeuDuClic(b), b.disabled]).sort(parId))
     .toEqual(boutons.map((b) => [b.id, b.refus === null ? b.jeu : null, b.refus !== null]).sort(parId));
   expect([...el.querySelectorAll('form')].map((e) => e.dataset.id).sort()).toEqual(champs.filter((e) => e.type === 'formulaire').map((e) => e.id).sort());
   return el;

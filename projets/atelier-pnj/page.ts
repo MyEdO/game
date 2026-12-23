@@ -7,8 +7,10 @@ import {
   type OngletDAtelier, type SaisieDAtelier, type SourceDeListe,
 } from '../../hotes/pions/pageDAtelier';
 import { t } from '../../src/i18n';
-import { newDraft, parseRefKey, refKey, humanizeRefus, type CreatorDraft } from '../../src/noyau';
+import { makeRNG, newDraft, parseRefKey, recrueDeLaCarriere, refKey, type CreatorDraft } from '../../src/noyau';
 import { memeJsonCanonique } from '../../src/lib/jsonCanonique.mjs';
+import { numerote } from '../../src/lib/numerote';
+import { replier } from '../../src/lib/ordre.mjs';
 import type { Aide } from './aides';
 import {
   aidesDeCreation,
@@ -75,6 +77,7 @@ import {
   especeDuPersonnage,
   especesDeCreation,
   especesDuProfil,
+  etapeFermee,
   faconPJ,
   fauteLisible,
   fautesDuPersonnage,
@@ -82,6 +85,7 @@ import {
   ficheDIndividuNomme,
   ficheDuPersonnage,
   grilleDuPersonnage,
+  leve,
   libelleDe,
   mutationsDuCatalogue,
   specialisationLibre,
@@ -150,8 +154,10 @@ import {
 } from '../../src/hote/ficheDePnj';
 import {
   arbre,
+  arbreDesPnj,
   arbreDesProfils,
   AUCUN_PROFIL,
+  cleDAide,
   faitsDuCodex,
   ficheDeLAide,
   ficheDuCodex,
@@ -289,14 +295,6 @@ const TITRES_DES_CADENAS: Record<Cadenas, string> = { profil: 'le profil ou l’
 const CAMPS: [Equipe, string][] = [['allie', 'Alliés'], ['ennemi', 'Ennemis']];
 /** L'attente d'un champ qui nomme la rencontre d'un PNJ. MyEdO/game#6549 */
 const ATTENTE_DE_LA_RENCONTRE = 'Rencontre (un nom neuf la crée)';
-/** Le premier `<base> <n>` que `noms` ne porte pas, `n` compté depuis 1 : le nom d'un homonyme de Mes PNJ.
- *  MyEdO/game#5817 */
-function numerote(base: string, noms: ReadonlySet<string>): string {
-  let n = 1;
-  while (noms.has(`${base} ${n}`)) n += 1;
-  return `${base} ${n}`;
-}
-
 /** Ce que l'issue d'une rencontre dit pour le camp allié, et les survivants de chaque camp
  *  (`survivantsDeLaRencontre`) : nom, Blessures restantes sur leur maximum, États. */
 function suiteDeLaRencontre(issue: IssueDuCombat, libelleDEtat: (id: string, valeur: number) => string): string {
@@ -327,11 +325,16 @@ const nomDe = (ent: SceneEntity): string => {
   return 'fiche' in r ? r.fiche.nom : ent.label ?? ent.id;
 };
 /** La fiche de l'entrée `cle` de la liste `liste` : celle d'un Niveau de la carrière que ses attributs nomment, d'une
- *  aide de création, ou de l'entrée du Compendium de la catégorie qu'ils nomment. */
+ *  aide de création, d'une entrée de « Quel PNJ ? » (`pnj`, `arbreDesPnj`), ou de l'entrée du Compendium de la catégorie
+ *  qu'ils nomment. */
 function ficheDeLaListe({ carriere, aide: estAide, codex }: SourceDeListe, cle: string) {
   if (carriere) return ficheDuCodex('careers', carriere, [Number(cle)]);
-  const aide = estAide ? aidesDeCreation().find((x) => cleDAide(x) === cle) : undefined;
+  const aide = estAide || codex === 'pnj' ? aidesDeCreation().find((x) => cleDAide(x) === cle) : undefined;
   if (aide) return ficheDeLAide(aide);
+  if (codex === 'pnj') {
+    const { id: source, spec: id } = parseRefKey(cle);
+    return source === 'profil' ? ficheDuCodex('creatures', id!) : ficheDuCodex('careers', id!, [Number(source)]);
+  }
   return codex ? ficheDuCodex(codex as CleDuCodex, cle) : undefined;
 }
 
@@ -343,8 +346,6 @@ const PREFIXE_DU_MODELE = 'Modèle de carrière ';
  *  catalogue. */
 const noteDuModele = (m: Extract<Aide, { sorte: 'modele' }>): string =>
   `${PREFIXE_DU_MODELE}${m.label} : bourse ${t(`money.${m.bourse.piece}`, { n: `${m.bourse.des}d10`, s: 's' })}${m.horsCatalogue.length ? ` ; possessions : ${m.horsCatalogue.join(', ')}` : ''}`;
-/** La clé d'une aide de création dans son menu. */
-const cleDAide = (a: Aide): string => `${a.sorte}:${a.id}`;
 /** `ent` sans le libellé de son statbloc, posé faute de nom : le statbloc quitté ou remplacé l'emporte. */
 function sansLibelleDuStatbloc(ent: SceneEntity): SceneEntity {
   const { label, ...reste } = ent;
@@ -355,6 +356,7 @@ function sansLibelleDuStatbloc(ent: SceneEntity): SceneEntity {
 /** Le projet de l'atelier, chaque graine tirée par `tirerUneGraine`. */
 export const projetDeLAtelier = (tirerUneGraine: () => number): ProjetDAtelier => {
   const premier = profilsDuBestiaire()[0].id;
+  const offreDePnj = arbreDesPnj();
   const lu = chargerMesPnj();
   const e: Etat = {
     ent: personnageDuProfil(premier, 'pnj-0'), mode: 'profil', profil: premier, ignorer: false, tirage: 0,
@@ -387,9 +389,8 @@ export const projetDeLAtelier = (tirerUneGraine: () => number): ProjetDAtelier =
         e.ent = faconPJ(e.ent, suivi, parcours);
         e.brouillon = suivi;
       } catch {
-        const [, ...suivantes] = Object.keys(parcours);
-        const fermee = suivantes.find((id) => !carrieresOuvertes(sp, false).some((c) => c.id === id));
-        e.message = `Fiche refusée : ${fermee === undefined ? 'ces choix ne font pas un personnage complet' : `${libelleDe('careers', fermee)}, ${humanizeRefus({ motif: 'especeFermee' }, catalogue())}`}.`;
+        const fermee = etapeFermee(sp, parcours);
+        e.message = `Fiche refusée : ${fermee ? `${libelleDe('careers', fermee.id)}, ${fermee.raison}` : 'ces choix ne font pas un personnage complet'}.`;
       }
     } else {
       e.ent = auProfil(espece ? dEspece(e.ent, espece) : e.ent, e.ent.creature?.id ?? e.profil, e.mode === 'carriere' ? p : undefined);
@@ -537,16 +538,22 @@ export const projetDeLAtelier = (tirerUneGraine: () => number): ProjetDAtelier =
         }
         if (e.mode === 'heros') base.espece = { liste: arbre(especesDeCreation()), valeur: espece, verrou: verrou('profil') };
         if (e.mode === 'carriere' || e.mode === 'heros') {
-          const deLaRace = new Set(carrieresOuvertes(espece, false).map((o) => o.id));
-          const ouvertes = carrieresOuvertes(espece, e.ignorer).map((o) => (deLaRace.has(o.id) ? o : { ...o, label: `${o.label} (hors race)` }));
+          const etapes = Object.entries(parcoursDe(ent));
+          const ouvertesApres = (avant: Parcours) => {
+            const deLaRace = new Set(carrieresOuvertes(espece, false, avant).map((o) => o.id));
+            return carrieresOuvertes(espece, e.ignorer, avant).map((o) => (deLaRace.has(o.id) ? o : { ...o, label: `${o.label} (hors race)` }));
+          };
           base.parcours = {
-            ignorer: e.ignorer, ajout: !!ouvertes.length, tirage: e.mode === 'heros',
+            ignorer: e.ignorer, ajout: !!ouvertesApres(parcoursDe(ent)).length, tirage: e.mode === 'heros',
             verrous: [verrou('carriere'), verrou('classe'), verrou('niveau')],
             talents: e.mode === 'carriere' ? talentsDeCarriereDe(ent) : undefined,
-            etapes: Object.entries(parcoursDe(ent)).map(([id, niveau]) => ({
-              id, niveau, carrieres: arbre(ouvertes.some((o) => o.id === id) ? ouvertes : [{ id, label: libelleDe('careers', id) }, ...ouvertes], parGroupe('careers')),
-              niveaux: arbre(niveauxDeLaCarriere(id).map((n) => ({ id: String(n.niveau), label: `${n.niveau} · ${n.label}` }))),
-            })),
+            etapes: etapes.map(([id, niveau], rang) => {
+              const ouvertes = ouvertesApres(Object.fromEntries(etapes.slice(0, rang)));
+              return {
+                id, niveau, carrieres: arbre(ouvertes.some((o) => o.id === id) ? ouvertes : [{ id, label: libelleDe('careers', id) }, ...ouvertes], parGroupe('careers')),
+                niveaux: arbre(niveauxDeLaCarriere(id).map((n) => ({ id: String(n.niveau), label: `${n.niveau} · ${n.label}` }))),
+              };
+            }),
           };
         }
         return { onglet, profil: base, recapitulatif: recapitulatif(), aides: aides(), gabarits: gabarits() };
@@ -637,7 +644,7 @@ export const projetDeLAtelier = (tirerUneGraine: () => number): ProjetDAtelier =
 
   /** Les carrières du parcours jusqu'au niveau atteint et les aides appliquées. MyEdO/game#5815 */
   function recapitulatif() {
-    const carrieres = Object.entries(parcoursDe(e.ent)).map(([id, niveau]) => ficheDuCodex('careers', id, Array.from({ length: niveau }, (_, k) => k + 1)));
+    const carrieres = Object.entries(parcoursDe(e.ent)).map(([id, niveau]) => ficheDuCodex('careers', id, niveauxDeLaCarriere(id).map((n) => n.niveau).filter((n) => n <= niveau)));
     const appliquees = Object.entries(e.aides?.choisies ?? {}).flatMap(([sorte, c]) => aidesDeCreation().filter((a) => a.sorte === sorte && a.id === c.id).map(ficheDeLAide));
     return [...carrieres, ...appliquees];
   }
@@ -732,11 +739,11 @@ export const projetDeLAtelier = (tirerUneGraine: () => number): ProjetDAtelier =
    *  notes, Ouvrir, Supprimer et sa confirmation. MyEdO/game#5817 */
 
   function groupesDePnj() {
-    const mots = e.recherche.trim().toLowerCase().split(/\s+/).filter(Boolean);
+    const mots = replier(e.recherche).split(/\s+/).filter(Boolean);
     const groupes = new Map<string, [number, PnjGarde, string][]>();
     e.mes.forEach((p, i) => {
       const n = nomDe(p.entite);
-      const texte = [n, sousTitreDe(p), p.rencontre ?? '', p.notes ?? ''].join(' ').toLowerCase();
+      const texte = replier([n, sousTitreDe(p), p.rencontre ?? '', p.notes ?? ''].join(' '));
       if (!mots.every((m) => texte.includes(m))) return;
       const g = p.rencontre ?? '';
       groupes.set(g, [...(groupes.get(g) ?? []), [i, p, n]]);
@@ -845,19 +852,57 @@ export const projetDeLAtelier = (tirerUneGraine: () => number): ProjetDAtelier =
       ...(c.has('profil') && espece ? { espece } : {}), ...(c.has('carriere') && carriere ? { carriere } : {}), ...(classe ? { classe } : {}), ...(divinite ? { divinite } : {}),
     };
     const tire = tirageDuHasard(graine, figes);
-    const niveaux = niveauxDeLaCarriere(tire.carriere).length;
-    const parcours = { [tire.carriere]: Math.min(c.has('niveau') && niveau ? niveau : tire.niveau, niveaux) };
+    const niveaux = niveauxDeLaCarriere(tire.carriere).map((n) => n.niveau);
+    const ouverteDEmblee = niveaux[0] === 1;
+    const parcours = {
+      ...(ouverteDEmblee ? {} : Object.fromEntries(etapes.slice(0, -1))),
+      [tire.carriere]: Math.min(Math.max(c.has('niveau') && niveau ? niveau : tire.niveau, niveaux[0]), niveaux[niveaux.length - 1]),
+    };
     const { label: nom, appearance } = e.ent;
     aUnIdLibre();
     Object.assign(e, { ouvert: undefined, aides: undefined, aSpecialiser: undefined, notes: '', rencontre: '', sousTitre: '', description: '' });
-    if (e.mode === 'heros') auParcours(parcours, { espece: tire.espece, divinite: tire.divinite, neuf: true });
+    if (e.mode === 'heros') auParcours(parcours, { espece: tire.espece, divinite: ouverteDEmblee ? tire.divinite : undefined, neuf: true });
     else {
-      const profil = c.has('profil') ? e.ent.creature?.id ?? e.profil : profilDeLEspece(tire.espece) ?? e.profil;
-      Object.assign(e, { mode: 'carriere', profil });
-      e.ent = varie(auProfil(dEspece(personnageDuProfil(profil, e.ent.id), tire.espece), profil, parcours), true, graine);
+      const tenu = c.has('profil') ? { profil: e.ent.creature?.id ?? e.profil, espece: tire.espece } : auBestiaire(tire.espece, tire.carriere);
+      deCarriere(tenu.profil, tenu.espece, parcours, graine);
     }
-    e.ent = duSexe(e.ent, c.has('genre') && appearance?.sex ? appearance.sex : tire.sexe);
-    e.ent = nomme(e.ent, c.has('nom') && nom ? nom : nomTire(e.ent, graine));
+    identifier(c.has('genre') && appearance?.sex ? appearance.sex : tire.sexe, graine, c.has('nom') ? nom : undefined);
+  }
+
+  /** L'espèce `espece` d'un PNJ de la carrière `carriere` et le profil du bestiaire qui la désigne ; sans lui, la première
+   *  espèce ouverte à la carrière qu'un profil désigne ; sans elle, `espece` au premier profil du bestiaire. */
+  function auBestiaire(espece: string, carriere: string): { espece: string; profil: string } {
+    const ouvertes = especesDeCreation().map((s) => s.id).filter((id) => carrieresOuvertes(id, false).some((x) => x.id === carriere));
+    for (const id of [espece, ...ouvertes]) {
+      const profil = profilDeLEspece(id);
+      if (profil) return { espece: id, profil };
+    }
+    return { espece, profil: premier };
+  }
+
+  /** Le PNJ courant fait PNJ de carrière : le profil `profil` du bestiaire, d'espèce `espece`, au parcours `parcours`,
+   *  varié sur la graine `graine`. */
+  function deCarriere(profil: string, espece: string, parcours: Parcours, graine: number): void {
+    Object.assign(e, { mode: 'carriere', profil });
+    e.ent = varie(auProfil(dEspece(personnageDuProfil(profil, e.ent.id), espece), profil, parcours), true, graine);
+  }
+
+  /** Le PNJ courant de sexe `sexe`, nommé `nom`, sinon du nom que lui tire la graine `graine`. */
+  function identifier(sexe: 'M' | 'F', graine: number, nom?: string): void {
+    e.ent = duSexe(e.ent, sexe);
+    e.ent = nomme(e.ent, nom || nomTire(e.ent, graine));
+  }
+
+  /** L'aide de création choisie appliquée au PNJ courant, qui passe en Statbloc : son statbloc d'avant les aides gardé
+   *  pour la réappliquer, et la note du modèle de carrière (`noteDuModele`) à la place de la précédente. */
+  function appliquerLAide(): Aide {
+    const aide = aidesDeCreation().find((x) => cleDAide(x) === e.aide)!;
+    const base = e.aides?.base ?? statblocDe(e.ent);
+    const choisies: AidesChoisies = { ...e.aides?.choisies, [aide.sorte]: { id: aide.id, niveau: e.niveauDAide } };
+    const { ent, modele } = appliquerLesAides(auNomFixe(e.ent), base, choisies);
+    Object.assign(e, { ent, mode: 'statbloc', aides: { base, choisies } });
+    if (modele) e.notes = [...e.notes.split('\n').filter((l) => l && !l.startsWith(PREFIXE_DU_MODELE)), noteDuModele(modele)].join('\n');
+    return aide;
   }
 
   /** Un PNJ neuf : la saisie vidée, ses cadenas et ses descriptions gardés, au premier profil du bestiaire. */
@@ -867,10 +912,35 @@ export const projetDeLAtelier = (tirerUneGraine: () => number): ProjetDAtelier =
     nouveauTirage();
   }
 
+  /** Le PNJ courant, neuf (`nouveau`), à l'entrée `cle` de « Quel PNJ ? » (`arbreDesPnj`), sexe et nom tirés : le profil
+   *  du bestiaire, nommé tel quel s'il est un individu nommé ou n'est d'aucune espèce ; le Niveau de carrière, d'une
+   *  espèce tirée parmi celles qui l'offrent (`recrueDeLaCarriere`, `auBestiaire`) ; le modèle de carrière au Niveau 1, sur
+   *  le premier profil du bestiaire.
+   *  MyEdO/game#6554 */
+  function prendre(cle: string): void {
+    const graine = tirerUneGraine();
+    const { id: source, spec: id } = parseRefKey(cle);
+    const sexe = makeRNG(graine).int(0, 1) ? 'F' : 'M';
+    nouveau();
+    if (id === undefined || source === 'profil') {
+      e.profil = id ?? premier;
+      e.ent = personnageDuProfil(e.profil, e.ent.id);
+      if (especesDuProfil(e.ent).length && !ficheDIndividuNomme(e.ent)) identifier(sexe, graine);
+      if (id !== undefined) return;
+      e.aide = cle;
+      appliquerLAide();
+      return;
+    }
+    const { speciesId: tiree } = leve(recrueDeLaCarriere(newDraft(graine, catalogue()), id), 'career');
+    const { espece, profil } = auBestiaire(tiree, id);
+    deCarriere(profil, espece, { [id]: Number(source) }, graine);
+    identifier(sexe, graine);
+  }
+
   /** Le brouillon `rendu` d'une création engagée, au PNJ courant : neuf (`nouveau`), ou repris du brouillon `avant` que
    *  sa fiche suivait (`selonLeBrouillon`) ; sa divinité, celle de son Talent de carrière, sinon celle qu'il tenait
-   *  (`suiviALaDivinite`) ; il est gardé dans Mes PNJ (`garderLeCourant`), et sa fiche refaite et chaque carrière que son
-   *  espèce lui ferme se disent. Une fiche refusée se dit et n'écrit rien.
+   *  (`suiviALaDivinite`) ; il est gardé dans Mes PNJ (`garderLeCourant`), et sa fiche refaite et chaque carrière
+   *  retirée (`etapeFermee`) se disent. Une fiche refusée se dit et n'écrit rien.
    *  MyEdO/game#7427 */
   function garderLaCreation(rendu: CreatorDraft, avant: BrouillonSuivi | undefined): void {
     e.message = '';
@@ -884,10 +954,11 @@ export const projetDeLAtelier = (tirerUneGraine: () => number): ProjetDAtelier =
       return;
     }
     const neuves = avant ? [avant.brouillon.speciesId !== rendu.speciesId && 'sa nouvelle espèce', avant.brouillon.careerId !== rendu.careerId && 'sa nouvelle carrière'].filter((x) => x) : [];
-    const [, ...suivantes] = Object.keys(avant ? e.ent.heros!.carrieres : {});
+    const [, ...suivantes] = Object.entries(avant ? e.ent.heros!.carrieres : {});
+    const gardees = ent.heros!.carrieres;
     const dits = [
       ...(neuves.length ? [`Sa fiche est refaite pour ${neuves.join(' et ')}.`] : []),
-      ...suivantes.filter((id) => !(id in ent.heros!.carrieres)).map((id) => `${libelleDe('careers', id)} retirée : ${humanizeRefus({ motif: 'especeFermee' }, catalogue())}.`),
+      ...suivantes.filter(([id]) => !(id in gardees)).map(([id, niveau]) => `${libelleDe('careers', id)} retirée : ${etapeFermee(rendu.speciesId, { ...gardees, [id]: niveau })!.raison}.`),
     ];
     if (!avant) nouveau();
     const { entite: { id }, brouillon: _b, divinite: _d, ...enveloppe } = courant();
@@ -913,6 +984,7 @@ export const projetDeLAtelier = (tirerUneGraine: () => number): ProjetDAtelier =
     switch (a) {
       case 'nouveau': nouveau(); break;
       case 'auHasard': auHasard(); break;
+      case 'quelPnj': prendre(valeur); e.message = `Voici ${auNomFixe(e.ent).label}.`; return;
       case 'cadenas': {
         const k = saisie.k as Cadenas;
         if (e.cadenas.has(k)) e.cadenas.delete(k);
@@ -1012,16 +1084,9 @@ export const projetDeLAtelier = (tirerUneGraine: () => number): ProjetDAtelier =
       case 'aide': e.aide = valeur; break;
       case 'niveauDAide': e.niveauDAide = Number(valeur); break;
       case 'appliquerAide': {
-        const aide = aidesDeCreation().find((x) => cleDAide(x) === e.aide)!;
-        const base = e.aides?.base ?? statblocDe(e.ent);
-        const choisies: AidesChoisies = { ...e.aides?.choisies, [aide.sorte]: { id: aide.id, niveau: e.niveauDAide } };
-        const { ent, modele } = appliquerLesAides(auNomFixe(e.ent), base, choisies);
         const quitte = e.mode;
-        e.ent = ent;
-        e.mode = 'statbloc';
-        e.aides = { base, choisies };
-        if (modele) e.notes = [...e.notes.split('\n').filter((l) => l && !l.startsWith(PREFIXE_DU_MODELE)), noteDuModele(modele)].join('\n');
-        e.message = `${aide.label} appliqué${quitte === 'statbloc' ? '' : ' : le PNJ passe en Statbloc, son profil et ses listes s’y éditent'}.`;
+        const { label } = appliquerLAide();
+        e.message = `${label} appliqué${quitte === 'statbloc' ? '' : ' : le PNJ passe en Statbloc, son profil et ses listes s’y éditent'}.`;
         return;
       }
       case 'espece': auParcours(e.mode === 'heros' ? {} : parcoursDe(e.ent), { espece: valeur }); break;
@@ -1029,14 +1094,14 @@ export const projetDeLAtelier = (tirerUneGraine: () => number): ProjetDAtelier =
       case 'carriere': case 'niveau': {
         const rang = saisie.rang;
         const etapes = Object.entries(parcoursDe(e.ent));
-        etapes[rang] = a === 'carriere' ? [valeur, 1] : [etapes[rang][0], Number(valeur)];
+        etapes[rang] = a === 'carriere' ? [valeur, niveauxDeLaCarriere(valeur)[0].niveau] : [etapes[rang][0], Number(valeur)];
         auParcours(Object.fromEntries(etapes), { divinite: diviniteGardee(etapes[0]?.[0], false) });
         break;
       }
       case 'ajouterCarriere': {
         const p = parcoursDe(e.ent);
-        const libre = carrieresOuvertes(e.mode === 'heros' ? e.ent.heros?.species.id : especeDuPersonnage(e.ent), e.ignorer).find((o) => !(o.id in p));
-        if (libre) auParcours({ ...p, [libre.id]: 1 }, { divinite: diviniteGardee(Object.keys(p)[0], false) });
+        const libre = carrieresOuvertes(e.mode === 'heros' ? e.ent.heros?.species.id : especeDuPersonnage(e.ent), e.ignorer, p).find((o) => !(o.id in p));
+        if (libre) auParcours({ ...p, [libre.id]: niveauxDeLaCarriere(libre.id)[0].niveau }, { divinite: diviniteGardee(Object.keys(p)[0], false) });
         break;
       }
       case 'retirerCarriere': {
@@ -1200,7 +1265,7 @@ export const projetDeLAtelier = (tirerUneGraine: () => number): ProjetDAtelier =
   return {
     onglets: ONGLETS, modes: MODES,
     donnees: () => ({
-      pnj: e.mes.length, rencontres: e.rencontres.length, message: e.message, mode: e.mode, encadre: encadreDe(courant()), aReprendre: !!brouillonSuivi(),
+      pnj: e.mes.length, rencontres: e.rencontres.length, message: e.message, mode: e.mode, encadre: encadreDe(courant()), offreDePnj, aReprendre: !!brouillonSuivi(),
       options: {
         longueur: e.descriptions.longueur, longueurs: LONGUEURS,
         sortes: SORTES_DE_DESCRIPTIONS.map(([k, n]) => [k, n, e.descriptions.sortes.includes(k)]),

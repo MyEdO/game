@@ -6,7 +6,14 @@
  * lisent au point où il est posé.
  */
 import earcut from 'earcut';
-import { abscisseSurLeSegment, aireOrientee, carreDeLaDistanceAuSegment, contourRecule, croisement, dansLeContour } from '../../../geometry/contour';
+import {
+  abscisseSurLeSegment,
+  aireOrientee,
+  carreDeLaDistanceAuSegment,
+  contourRecule,
+  croisement,
+  dansLeContour,
+} from '../../../geometry/contour';
 import { RETOUR_DE_POSE_M } from '../../../data/schemas/piecesDArete';
 import type { Batiment } from '../../../data/schemas/grammaire/batiment';
 import { EYE_H, RAYON_DE_L_OEIL_M } from '../relief';
@@ -41,7 +48,8 @@ export interface PlancherDuPlan {
   pieces: { id: string; contour: Point[] }[];
   parois: Paroi[];
 }
-export interface PlanDuBatiment { id: string; planchers: PlancherDuPlan[]; volees: VoleeDuPlan[] }
+/** Le plan d'un bâtiment ; `matiere`, celle de ses cloisons, habille aussi le dedans de ses façades et, de pierre, ses sols. */
+export interface PlanDuBatiment { id: string; matiere: Cloison['matiere']; planchers: PlancherDuPlan[]; volees: VoleeDuPlan[] }
 /** Le niveau d'une emprise du bâtiment, sa première d'abord : sa façade et ses cotes. */
 export type CorpsDuNiveau = Pick<PlancherDuPlan, 'niveau' | 'sol' | 'plafond' | 'contour' | 'comble' | 'tourelles'> & { emprise: string };
 /** Un balcon : son emprise, son étage, sa dalle, et sa baie posée sur la façade. */
@@ -332,5 +340,5 @@ export function planDuBatiment(b: Batiment, corps: readonly CorpsDuNiveau[], seu
       if (debut < -TOLERANCE_M || fin > distance(a, q) + TOLERANCE_M) return refuser(b.id, `le passage « ${p.id} » déborde de son mur.`);
     }
   }
-  return { id: b.id, planchers, volees };
+  return { id: b.id, matiere: parDefaut.matiere, planchers, volees };
 }

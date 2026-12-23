@@ -3,7 +3,7 @@ import { RETOUR_DE_POSE_M } from '../../../data/schemas/piecesDArete';
 import { contourRecule } from '../../../geometry/contour';
 import type { Scene } from '../scene';
 import { appliquer, emprisesDuBati, EPS, normaleDehors, planAuNiveau, type Emprise3, type PlanDeCoupe } from './angles';
-import { plancherPerce } from '../batiment/batir';
+import { plancherPerce, SOL_DE_PIERRE, TEINTES } from '../batiment/batir';
 import { entrePoints, type PlanDuBatiment, type Point } from '../batiment/plan';
 import { atelierDeBati, type AtelierDeBati, type PieceDeBati, type PointDeBati } from './atelier';
 import { NB_PANS_CINTRE } from './charniere';
@@ -255,17 +255,21 @@ function raccord(a: AtelierDeBati, bas: Emprise3, haut: Emprise3, y: number, toi
   });
 }
 
-function interieur(a: AtelierDeBati, e: Emprise3, maison: MaisonMarchande, escalier: EscalierDuBati | undefined, tour?: ReturnType<typeof profilDeTour>, trous?: (etage: number) => Point[][]) {
+/** Le dedans d'une emprise que décrit un bâtiment : sa matière et ses planchers. */
+type DedansDecrit = Pick<PlanDuBatiment, 'matiere' | 'planchers'>;
+
+function interieur(a: AtelierDeBati, e: Emprise3, maison: MaisonMarchande, escalier: EscalierDuBati | undefined, tour?: ReturnType<typeof profilDeTour>, plan?: DedansDecrit) {
   const { floors, story } = maison;
   const sol = 0.026;
   const poser = plancher(a, e.id, e.anneau, escalier);
   for (let etage = 0; etage <= floors; etage++) {
     const y = etage === floors ? e.h : etage ? etage * story : sol;
     const tranche = e.niveaux?.[etage];
-    if (trous) {
+    if (plan) {
+      const trous = plan.planchers.find((c) => c.niveau === etage)?.trous ?? [];
       a.rattacher(e.id, null, 'masse');
-      plancherPerce(a, planAuNiveau(e, etage).anneau.map(([x, z]) => ({ x, y: z })), y, trous(etage));
-      if (tranche && etage > 0) raccord(a, planAuNiveau(e, etage - 1), planAuNiveau(e, etage), y, couleur(maison.couleurDuToit), trous(etage));
+      plancherPerce(a, planAuNiveau(e, etage).anneau.map(([x, z]) => ({ x, y: z })), y, trous, plan.matiere === 'stone' ? SOL_DE_PIERRE : undefined);
+      if (tranche && etage > 0) raccord(a, planAuNiveau(e, etage - 1), planAuNiveau(e, etage), y, couleur(maison.couleurDuToit), trous);
       continue;
     }
     const niveau = tranche ? plancher(a, e.id, tranche.anneau, escalier)
@@ -275,11 +279,11 @@ function interieur(a: AtelierDeBati, e: Emprise3, maison: MaisonMarchande, escal
   }
   if (escalier) escalierEnBois(a, escalier, sol);
   if (e.niveaux) {
-    for (const tranche of e.niveaux) doublure(a, e, maison, tour, tranche);
-  } else doublure(a, e, maison, tour);
+    for (const tranche of e.niveaux) doublure(a, e, maison, plan?.matiere, tour, tranche);
+  } else doublure(a, e, maison, plan?.matiere, tour);
 }
 
-function doublure(a: AtelierDeBati, e: Emprise3, maison: MaisonMarchande, tour?: ReturnType<typeof profilDeTour>, tranche?: NiveauDeFacade) {
+function doublure(a: AtelierDeBati, e: Emprise3, maison: MaisonMarchande, matiere: DedansDecrit['matiere'] = 'mortar', tour?: ReturnType<typeof profilDeTour>, tranche?: NiveauDeFacade) {
   const { story } = maison;
   const { anneau, bas, haut } = tranche ?? { anneau: e.anneau, bas: 0, haut: e.h };
   const bords = contourRecule(anneau.map(([u, v]) => ({ x: u, y: v })), RETOUR_DE_POSE_M);
@@ -297,8 +301,8 @@ function doublure(a: AtelierDeBati, e: Emprise3, maison: MaisonMarchande, tour?:
       a.panel('stone', 0xb9afa1, longueur / 2, story, 0, longueur, e.h - story, longueur / 3, (e.h - story) / 3);
       continue;
     }
-    a.panel('mortar', 0xe7d5b9, longueur / 2, bas, 0, longueur, haut - bas, longueur / 3, (haut - bas) / 3);
-    if ('cote' in bord) {
+    a.panel(matiere, TEINTES[matiere], longueur / 2, bas, 0, longueur, haut - bas, longueur / 3, (haut - bas) / 3);
+    if ('cote' in bord && matiere !== 'stone') {
       a.panel('oak', 0x805a3b, longueur / 2, bas, 0.012, longueur, 0.21, longueur / 2, 0.105);
       a.panel('ash', 0x734e34, longueur / 2, (tranche ? haut : story) - 0.19, 0.012, longueur, 0.19, longueur / 2, 0.095);
     }
@@ -340,15 +344,14 @@ export function ouvrirLeBati(scene: Scene, pieces: readonly PieceDeBati[], porte
   const parMaison = new Map(vis.map((s) => [s.emprise, s]));
   const tours = new Map<string, ReturnType<typeof profilDeTour>>();
   const murs = new Map<string, MursDuNiveau[]>();
-  const decrits = new Map<string, PlanDuBatiment['planchers']>();
-  for (const c of interieurs.flatMap((p) => p.planchers)) if (c.emprise) decrits.set(c.emprise, [...decrits.get(c.emprise) ?? [], c]);
+  const decrits = new Map<string, DedansDecrit>();
+  for (const { matiere, planchers } of interieurs) for (const c of planchers) if (c.emprise) decrits.set(c.emprise, { matiere, planchers: [...decrits.get(c.emprise)?.planchers ?? [], c] });
   for (const e of scene.emprises ?? []) {
     const b = e.batisseur, plan = emprises.get(e.id);
     if (!plan || b?.type !== 'maisonMarchande') continue;
     const tour = b.visExterieure && profilDeTour(plan, e.repere!, b);
     if (tour) tours.set(e.id, tour);
-    const etages = decrits.get(e.id);
-    interieur(dedans, plan, b, parMaison.get(e.id), tour, etages && ((etage) => etages.find((c) => c.niveau === etage)?.trous ?? []));
+    interieur(dedans, plan, b, parMaison.get(e.id), tour, decrits.get(e.id));
     murs.set(e.id, (plan.niveaux ?? [{ bas: 0 }]).map(({ bas }, niveau) => {
       const etage = planAuNiveau(plan, niveau);
       const cotes = etage.anneau.map(([x, z], j) => {
@@ -388,7 +391,7 @@ export function ouvrirLeBati(scene: Scene, pieces: readonly PieceDeBati[], porte
     if (p.voisine) seuil(murs.get(p.voisine.emprise)![0].cotes[p.voisine.cote], p, true);
   }
   const seuils = new Set(portes.map((p) => p.id));
-  for (const [id, planchers] of decrits) for (const { sol, parois } of planchers) parois.filter((p) => p.nature === 'facade').forEach(({ a, b, baies }, cote) => {
+  for (const [id, { planchers }] of decrits) for (const { sol, parois } of planchers) parois.filter((p) => p.nature === 'facade').forEach(({ a, b, baies }, cote) => {
     const m = mursAHauteur(murs.get(id)!, sol)[cote];
     for (const { passage, debut, fin, bas, haut, balcon } of baies) {
       if (seuils.has(passage)) continue;

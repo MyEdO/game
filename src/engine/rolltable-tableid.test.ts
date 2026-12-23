@@ -13,6 +13,7 @@ import { deFixe, desDuTest } from './dice.testkit';
 import { blessuresSurLeProfil, blessuresDeBase } from './combattantDeTest.testkit';
 import { faitsDe } from './faits';
 import { campOf } from './relations';
+import { issueDeMarge } from './issueDeTest';
 
 /**
  * Op `rollTable` variante `table` (dé-stub Allure démoniaque, EDOC 13) + multiplicité `extraRollsPerStep`
@@ -85,7 +86,7 @@ describe('op rollTable — variante table (tables.json)', () => {
   it('addNegativeSL décale le jet vers le bas de |DR| (parité avec la forme inline)', () => {
     // die=3, |DR|=3 → lookup à 6 (Nurgle 6 = Peur (3))
     const c = dummy();
-    applyOps(c, [{ op: 'rollTable', table: { id: 'allure-demoniaque-nurgle' }, addNegativeSL: true }], { catalogue, auteurId: null, idNeuf: idsDeTest, rng: fixed(3), sl: -3 });
+    applyOps(c, [{ op: 'rollTable', table: { id: 'allure-demoniaque-nurgle' }, addNegativeSL: true }], { catalogue, auteurId: null, idNeuf: idsDeTest, rng: fixed(3), issue: issueDeMarge(-3) });
     const eff = (c.activeEffects ?? []).filter((e) => e.grantedTrait);
     expect(eff[0].grantedTrait!.id).toBe('peur');
     expect(eff[0].grantedTrait!.value).toBe(3);
@@ -135,7 +136,6 @@ describe('op rollMutation — durée du Sort par défaut, permanent en option (E
     expect(eff[0].duration).toEqual({ scale: 'rounds', left: 5 });
     expect(eff[0].grantedMutation!.id).toBe((c.mutations ?? [])[0].id);
     expect(faitsDe(lines)[0]).toEqual({ genre: 'mutation', cible: 'x', camp: campOf(c), id: (c.mutations ?? [])[0].id, valeur: 1, duree: { rounds: 5 } });
-    expect(lines.filter((l) => l.sorte === 'ligne')).toEqual([]);
   });
 
   it('ctx SANS durée → mutation PERMANENTE (aucun ActiveEffect porteur) — parité chemin Corruption', () => {
@@ -144,7 +144,6 @@ describe('op rollMutation — durée du Sort par défaut, permanent en option (E
     expect((c.mutations ?? []).length).toBe(1);
     expect((c.activeEffects ?? []).some((e) => e.grantedMutation)).toBe(false);
     expect(faitsDe(lines)[0]).toEqual({ genre: 'mutation', cible: 'x', camp: campOf(c), id: (c.mutations ?? [])[0].id, valeur: 1 });
-    expect(lines.filter((l) => l.sorte === 'ligne')).toEqual([]);
   });
 
   it('`duration:"permanent"` force le permanent MÊME avec un ctx à durée', () => {

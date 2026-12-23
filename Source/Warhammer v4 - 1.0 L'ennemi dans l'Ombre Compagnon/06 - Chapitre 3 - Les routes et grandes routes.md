@@ -24,14 +24,14 @@ Les routes de l'Empire sont bien desservies grâce aux services d'une multitude 
 
 On compte notamment parmi ces compagnies à travers l'Empire comprennent :
 
-- 0 Les Lignes Rochet d'Altdorf
-- 0 Les Lignes Cartak d'Altdorf
-- 0 Les Diligences Flèche rouge d'Averheim
-- 0 Les Diligences de la Tour du Roc de Middenheim
-- 0 Les Diligences du Loup coureur de Middenheim
-- 0 Le Cannon Ball Express de Nuln
-- 0 L'Express impérial de Nuln
-- 0 Les Diligences du Tunnel de Talabheim
+- Les Lignes Rochet d'Altdorf
+- Les Lignes Cartak d'Altdorf
+- Les Diligences Flèche rouge d'Averheim
+- Les Diligences de la Tour du Roc de Middenheim
+- Les Diligences du Loup coureur de Middenheim
+- Le Cannon Ball Express de Nuln
+- L'Express impérial de Nuln
+- Les Diligences du Tunnel de Talabheim
 
 
 <span id="page-20-0" data-folio="20"></span>Des centaines de petites lignes de diligences et d'opérateurs indépendants assurent également la liaison entre les villes et les villages de l'Empire.

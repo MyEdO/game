@@ -10,17 +10,19 @@
 import { avecSigne } from '../../lib/avecSigne';
 import { type GameOp, type Formula, type PerSL } from '../../engine/ops';
 import type { OpAppliquee } from '../../engine/faits';
-import { slBonus, type DrsDuCtx } from '../../engine/formule';
+import { CHAMP_DU_DR, slBonus, type DrsDuCtx } from '../../engine/formule';
 import type { DiceSpec } from '../../engine/dice';
 import type { CodexRow } from './registry';
 import {
   humanizeOp,
   humanizeFormula,
   humanizePerSL,
+  quantiteRemise,
   plural,
   dureePropre,
   formuleSignee,
   plancher,
+  ouLesLibelles,
   traitOctroyeLisible,
 } from './humanize';
 import { CHAR_LABELS, HIT_LOCATION_LABELS, montantAffiche } from '../../engine/types';
@@ -46,7 +48,7 @@ const textRow = (o: GameOp | OpAppliquee, cat: Catalogue): RangeeDOp => ({ t: 't
 
 /**
  * CONTEXTE DE RÉSOLUTION d'un rendu d'ops : ce que le jet a TRANCHÉ et que l'op seule ne dit pas.
- * `sl` = DR du jet réalisé (verdict). Absent = AVANT le jet (ou hors jet : fiche de Codex, passif) —
+ * `issue` = celle du jet réalisé (verdict). Absent = AVANT le jet (ou hors jet : fiche de Codex, passif) —
  * la ligne annonce alors la RÈGLE (base + échelle par DR), jamais un nombre qui deviendra faux.
  */
 export type OpRowCtx = DrsDuCtx;
@@ -55,7 +57,7 @@ export type OpRowCtx = DrsDuCtx;
  *  value + slBonus(ctx, valuePerSL))`) — MÊME arithmétique, jamais une seconde. `undefined` quand
  *  le DR est inconnu ou que la base n'est pas un littéral (dé, Bonus de Caractéristique). */
 function resolvedCount(value: Formula | undefined, perSL: PerSL | undefined, ctx: OpRowCtx | undefined): number | undefined {
-  if (perSL == null || (perSL.de === 'incantation' ? ctx?.drDIncantation : ctx?.sl) == null) return undefined;
+  if (perSL == null || (perSL.de ? ctx?.[CHAMP_DU_DR[perSL.de]] : ctx?.issue) == null) return undefined;
   const base = value ?? 1;
   if (typeof base !== 'number') return undefined;
   return Math.max(1, base + slBonus(ctx!, perSL));
@@ -104,8 +106,9 @@ export function opRow(o: GameOp | OpAppliquee, ctx: OpRowCtx | undefined = undef
     }
     case 'skillDRBonus': {
       if (!o.skill) return textRow(o, cat); // ancré sur un `testType` naval (hors catégorie Codex) → repli
+      const terrain = o.milieux ? t('codex.c.testDActivite.terrain', { milieux: ouLesLibelles('milieux', o.milieux, cat) }) : '';
       const l = refLabel('skills', o.skill, undefined, cat);
-      return { t: 'ref', category: 'skills', id: o.skill.id, label: statName(l), show: l, badge: t('difficulty.montantDR', { mod: formuleSignee(o.bonus, cat) }) };
+      return { t: 'ref', category: 'skills', id: o.skill.id, label: statName(l), show: l, badge: t('difficulty.montantDR', { mod: formuleSignee(o.bonus, cat) }) + terrain };
     }
     case 'grantTrait': {
       const label = refLabel('traits', { id: o.trait.id }, undefined, cat);
@@ -165,7 +168,8 @@ export function opRow(o: GameOp | OpAppliquee, ctx: OpRowCtx | undefined = undef
     case 'giveTrapping': {
       if (!o.objet) return textRow(o, cat);
       const label = giveTrappingLabel(o, (id) => entreeDe('trappings', id, cat));
-      return { t: 'ref', category: 'trappings', id: o.objet.id, label, show: label, badge: o.count === undefined || o.count === 1 ? undefined : `×${humanizeFormula(o.count, cat)}` };
+      const { compte, echelle } = quantiteRemise(o, cat);
+      return { t: 'ref', category: 'trappings', id: o.objet.id, label, show: label, badge: compte || echelle ? `×${compte || 1}${echelle}` : undefined };
     }
     case 'contractDisease': {
       const label = refLabel('maladies', { id: o.disease.id }, undefined, cat);

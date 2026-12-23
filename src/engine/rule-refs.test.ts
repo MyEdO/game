@@ -138,7 +138,7 @@ function refLessProducers(): string[] {
  *    (`activityModLines`, porté par la donnée de flux — SOURCE UNIQUE depuis #1153 : le calcul de
  *    cible et son rendu lisent la MÊME ligne). Les lignes d'un Test de scène — météo maritime
  *    (`RULE_REF['meteo-maritime']`), malus psy DÉPLIÉ par source (`socialPsychLines`, fiche
- *    `psychologies/<id>`), Statut (`RULE_REF.statut`) — sont émises AVEC leur fiche et transportées
+ *    `psychologies/<id>`), Statut (`modificateursDeStatut`) — sont émises AVEC leur fiche et transportées
  *    par le pending (`PendingTest.mods`), donc hors de ce stock : l'affichage n'en produit plus.
  */
 const RATCHET = [

@@ -3,22 +3,21 @@
  *  Atouts et défauts, niveaux de carrière, texte, source), ou depuis l'aide de création qu'elle désigne. Aucun texte de
  *  livre ici : tout vient du catalogue. MyEdO/game#5814 */
 import { t } from '../../src/i18n';
-import { estEquipee, type PossessionDeLaFiche } from '../../src/noyau';
+import { codexLookupById, entreesDeNiveau, estEquipee, refKey, type PossessionDeLaFiche } from '../../src/noyau';
 import { REFERENCE_DES_AIDES, type Aide, type CompetenceDAide } from './aides';
-import { entreesDuCodex, libelleDe, prixDeLaPossession, type CodexItem } from './atelier';
+import {
+  aidesDeCreation, carrieresOuvertes, catalogue, entreesDuCodex, especesDeCreation, especesDuProfil, libelleDe, niveauxDeLaCarriere, personnageDuProfil,
+  prixDeLaPossession, profilsDuBestiaire, type CodexItem,
+} from './atelier';
 import type { ListeDAtelier as Branche, FicheDuCatalogue, FaitDuCatalogue, SectionsDuCatalogue } from '../../hotes/pions/pageDAtelier';
+import { bibliothequeDeLHote } from '../../src/hote/catalogue';
 import { folioDe, type PieceDArmure } from '../../src/hote/ficheDePnj';
 
 /** Les catégories du Compendium dont une liste de la page montre les fiches. */
 export type CleDuCodex = 'creatures' | 'careers' | 'especes' | 'skills' | 'talents' | 'traits' | 'mutations' | 'spells' | 'trappings' | 'qualities';
 
-/** Les entrées du Compendium de chaque catégorie, par id, lues une fois. */
-const INDEX = new Map<string, Map<string, CodexItem>>();
 /** L'entrée `id` du Compendium de la catégorie `cle`. */
-export function entreeDuCodex(cle: string, id: string): CodexItem | undefined {
-  if (!INDEX.has(cle)) INDEX.set(cle, new Map(entreesDuCodex(cle).map((x) => [x.id, x])));
-  return INDEX.get(cle)!.get(id);
-}
+export const entreeDuCodex = (cle: string, id: string): CodexItem | undefined => codexLookupById(cle, id, bibliothequeDeLHote(), catalogue());
 
 /** L'arbre des entrées `items`, chacune rangée sous le chemin de groupes que `chemin` lui donne, dans l'ordre. */
 export function arbre(items: readonly { id: string; label: string; precision?: string }[], chemin: (id: string) => readonly (string | undefined)[] = () => []): Branche {
@@ -60,6 +59,27 @@ export const arbreDesProfils = (): Branche => {
   return { ...branche, entrees: [{ cle: AUCUN_PROFIL, nom: 'Aucun (à partir de rien)' }, ...(branche.entrees ?? [])] };
 };
 
+/** La clé d'une aide de création dans son menu. */
+export const cleDAide = (a: Aide): string => `${a.sorte}:${a.id}`;
+
+/** Les PNJ que « Quel PNJ ? » offre, par source : les profils du bestiaire sous leur livre (clé `profil|<id>`), chaque
+ *  Niveau des carrières qu'ouvre une espèce de création que désigne un profil du bestiaire (`<niveau>|<carrière>`), et
+ *  les modèles de carrière (`cleDAide`) ; les deux premières clés de `refKey`. MyEdO/game#6554 */
+export function arbreDesPnj(): Branche {
+  const profils = profilsDuBestiaire();
+  const livres = new Map(profils.map((p) => [refKey('profil', p.id), p.source?.book && livre(p.source.book)]));
+  const auBestiaire = new Set(profils.flatMap((p) => especesDuProfil(personnageDuProfil(p.id)).map((s) => s.id)));
+  const prenables = new Set(especesDeCreation().filter((s) => auBestiaire.has(s.id)).flatMap((s) => carrieresOuvertes(s.id, false).map((c) => c.id)));
+  const niveaux = carrieresOuvertes(undefined, true).filter((c) => prenables.has(c.id)).flatMap((c) =>
+    niveauxDeLaCarriere(c.id).map((n) => ({ id: refKey(String(n.niveau), c.id), label: n.label, precision: `${c.label}, Niveau ${n.niveau}` })));
+  const modeles = aidesDeCreation().filter((a) => a.sorte === 'modele');
+  return { groupes: [
+    { nom: 'Bestiaire', ...arbre(profils.map((p) => ({ id: refKey('profil', p.id), label: p.label })), (cle) => [livres.get(cle)]) },
+    { nom: 'Carrières', ...arbre(niveaux) },
+    { nom: 'Modèles', ...arbre(modeles.map((a) => ({ id: cleDAide(a), label: a.label }))) },
+  ] };
+}
+
 function ficheDe(x: CodexItem, faits: FaitDuCatalogue[], sections?: SectionsDuCatalogue): FicheDuCatalogue {
   return {
     titre: x.label, faits, sections, texte: x.desc,
@@ -79,7 +99,7 @@ function rangees(rows: NonNullable<CodexItem['sections']>[number]['rows']): [str
   return parts.filter(([, l]) => l.length).map(([s, l]) => [s, l.join(', ')]);
 }
 
-/** La fiche de l'entrée `id` du Compendium de `cle` ; `niveaux` : d'une carrière, ces seuls Niveaux. */
+/** La fiche de l'entrée `id` du Compendium de `cle` ; `niveaux` : d'une carrière, ces seuls Niveaux de sa ligne d'origine. */
 export function ficheDuCodex(cle: CleDuCodex, id: string, niveaux?: readonly number[]): FicheDuCatalogue | undefined {
   const x = entreeDuCodex(cle, id);
   if (!x) return undefined;
@@ -97,7 +117,8 @@ export function ficheDuCodex(cle: CleDuCodex, id: string, niveaux?: readonly num
     }));
   }
   if (cle === 'careers') {
-    const montres = (x.tabs?.[0]?.sections ?? []).filter((_, i) => niveaux === undefined || niveaux.includes(i + 1));
+    const entrees = entreesDeNiveau(id, catalogue());
+    const montres = (x.tabs?.[0]?.sections ?? []).filter((_, i) => niveaux === undefined || (niveaux.includes(entrees[i].level) && !entrees[i].alternatifA));
     return ficheDe(x, faits, montres.map((s) => ({ titre: s.title, lignes: rangees(s.rows) })));
   }
   return ficheDe(x, faits);

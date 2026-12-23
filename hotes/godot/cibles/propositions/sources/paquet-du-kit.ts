@@ -3,8 +3,9 @@
 // maquettes tirent leurs pictogrammes (`ICON_DEFS`) et les dessins des symboles des plans (`DESSINS_DES_MOTIFS`). #5236
 export { bandeauDuGroupe } from '../../../../kit/bandeau';
 export * from '../../../../kit/bustes';
-export { compendium, filtreDeLivre, proseARenvois, pucesDeFiche, railDeLettres, renvoi, renvoisDeFiche } from '../../../../kit/compendium';
-export { CADRES, PLACES, fenetreDuBas, issueAuxPlaces, rondDeFin } from '../../../../kit/ecran';
+export { railDeLettres } from '../../../../kit/compendium';
+export { dessinDuTrajet, SEMIS } from '../../../../kit/dessinsDuTrajet';
+export { CADRES, PLACES, colonneAuxPlaces, fenetreDuBas, issueAuxPlaces, rondDeFin } from '../../../../kit/ecran';
 export { tracerLaFrise } from '../../../../kit/etapes';
 export { annoterLePlan, dessinerLesElements, ROSE } from '../../../../kit/elements';
 export { figure } from '../../../../kit/fiche';
@@ -18,6 +19,7 @@ export { entrees, titreLibre } from '../../../../kit/ouverture';
 export * from '../../../../kit/pages';
 export * from '../../../../kit/planche';
 export * from '../../../../kit/saisies';
+export { hote, poste } from '../../../../kit/scene';
 export * from '../../../../kit/survols';
 export * from '../../../../kit/textes';
 export { planDeVille } from '../../../../kit/ville';

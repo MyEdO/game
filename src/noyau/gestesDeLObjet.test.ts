@@ -22,7 +22,7 @@ function partie(inconnu: { appraiseTriedDay?: number; detectTriedBy?: string[] }
   const rosa = party[1];
   const pilon = rosa.items!.find((i) => i.label === 'Pilon et Mortier')!;
   Object.assign(pilon, { identified: false, ...inconnu });
-  const s: Parameters<typeof gestesDeLObjet>[0] = { battle: null, party, compagnies, compagnieDuGroupe, possessions: [], gameTime: 3 * MINUTES_PER_DAY + 10, scene: null, campaignNarratif: null, flags: {}, etats: {} };
+  const s: Parameters<typeof gestesDeLObjet>[0] = { battle: null, party, compagnies, compagnieDuGroupe, detenus: [], possessions: [], gameTime: 3 * MINUTES_PER_DAY + 10, scene: null, campaignNarratif: null, flags: {}, etats: {} };
   return { s, rosa, uid: (label: string) => rosa.items!.find((i) => i.label === label)!.uid };
 }
 

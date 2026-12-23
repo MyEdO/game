@@ -38,10 +38,11 @@ import type { Get, Set } from './flowTypes';
 import type { Jeu } from './etat';
 import type { Combatant, CharKey, Difficulty, ContexteDeTest, LigneDeDR, LigneDeSource } from '../engine/types';
 import type { PairedSense } from '../engine/ops';
+import type { SeuilDeSauvegarde } from '../engine/traits/dispatch';
 import type {
   CascadeStep, CascadeStepMeta, BatchParticipant, CascadeAggregate, CascadeSecondRead, PendingCascade, CascadeTableDecl, CascadeTableResult, RevealEntry,
   PendingDeviation, PendingBladeTrap, PendingCritSeverity, PendingMiscastStep, PendingMutationStep,
-  SeuilVerdict, SeuilDeSauvegarde, PendingWardSave, PendingCasseDArme, PendingDeuxJets, CascadeDeResult, OpposedFreeze, CandidatDuTest, JetDuGroupe, LigneDuCran,
+  SeuilVerdict, PendingWardSave, PendingCasseDArme, PendingDeuxJets, CascadeDeResult, OpposedFreeze, CandidatDuTest, JetDuGroupe, LigneDuCran,
 } from './pendings';
 import type { BuiltCascadeStep } from './stepBrand';
 import type { PlayerText } from '../i18n/playerText';
@@ -380,7 +381,7 @@ export function surfaceOf(get: Get<Jeu>, porteurId: string | undefined): boolean
 
 /**
  * CONSTRUCTEUR de rangée surfacée ou TÉMOIN (#1262) — patron possédé par le socle (calque
- * `pursuitFlow.pursuitRow`) : une rangée qu'aucun siège ne tient NAÎT roulée (`interactive:false` +
+ * `coureurs.rangeeDeCourse`) : une rangée qu'aucun siège ne tient NAÎT roulée (`interactive:false` +
  * son `result`), sinon elle naît à jouer (`interactive:true`, `result` encore nul). Un témoin né sans
  * résultat suspendrait sa bande (`stepReady` n'attend jamais un témoin, mais l'agrégat le compte).
  *
@@ -621,7 +622,7 @@ export function rollStep(spec: RollLineSpec, cat: Catalogue = catalogueDuProcess
 
 /** Le groupe qui jette un Test : ses `membres`, qui l'aide (`OptionsDuGroupe`), et les lignes que la valeur de chaque
  *  membre fond (`dansLaValeur`). #6561 */
-export interface GroupeDuTest extends Omit<OptionsDuGroupe, 'extraMod' | 'sense'> {
+export interface GroupeDuTest extends Omit<OptionsDuGroupe, 'extraMod' | 'sense' | 'contexte' | 'menace' | 'whenHolds' | 'sources'> {
   membres: readonly Combatant[];
   dansLaValeur?: (actor: Combatant) => ModLine[];
   /** Test étendu : au `5e`, les aidants jettent chacun leur Test au lieu de soutenir (`soutienDuMeneurEtendu`). */
@@ -642,7 +643,8 @@ export interface LigneDuGroupe {
   contexte?: ContexteDeTest;
   menace?: MenaceId;
   monde?: SujetContextualise['monde'];
-  groupes?: SujetContextualise['groupes'];
+  vsGroups?: SujetContextualise['vsGroups'];
+  vsStatus?: SujetContextualise['vsStatus'];
   surLaCible?: ModLine[];
   pont?: string;
   whenHolds?: RollLineSpec['whenHolds'];
@@ -684,17 +686,17 @@ export function candidatsDuTest(
   const { membres, dansLaValeur, etendu, sansAidantPropose, ...options } = groupe;
   const lignes = (c: Combatant): ModLine[] => dansLaValeur?.(c) ?? [];
   const resultat = candidatsDuGroupe(membres, voies, {
-    ...options, sense: ligne.sense, ...(dansLaValeur ? { extraMod: (c: Combatant) => lignes(c).reduce((n, l) => n + l.value, 0) } : {}),
+    ...options, sense: ligne.sense, contexte: ligne.contexte, menace: ligne.menace, whenHolds: ligne.whenHolds, sources: ligne.sources, ...(dansLaValeur ? { extraMod: (c: Combatant) => lignes(c).reduce((n, l) => n + l.value, 0) } : {}),
   }, cat);
   if (!resultat) return null;
   const monter = ({ actor, voie, valeur, chance, eligibles, support }: (typeof resultat.candidats)[number]): CandidatDuTest => {
     const declaree = voie.difficulty ?? ligne.difficulty;
     const difficulty = typeof declaree === 'function' ? declaree(actor) : declaree;
-    const sources = ligne.sources?.(actor) ?? [];
+    const sources = [...(ligne.sources?.(actor) ?? []), ...(voie.sources ?? [])];
     const surLeDR = ligne.surLeDR?.(actor) ?? [];
     const fondues = lignes(actor);
     const { test } = voie;
-    const sujet = { skill: test.skill, characteristic: test.characteristic, sense: ligne.sense, modificateurs: ligne.modificateurs, contexte: ligne.contexte, menace: ligne.menace, groupes: ligne.groupes, monde: ligne.monde };
+    const sujet = { skill: test.skill, characteristic: test.characteristic, sense: ligne.sense, modificateurs: ligne.modificateurs, contexte: ligne.contexte, menace: ligne.menace, vsGroups: ligne.vsGroups, vsStatus: ligne.vsStatus, monde: ligne.monde };
     const surLaCible = [...(ligne.surLaCible ?? []), ...(voie.surLaCible ?? [])];
     const teste = designeDuSujet(test);
     const auCran = (s: SupportDetail | undefined): LigneDuCran => {
@@ -731,7 +733,10 @@ export function candidatsDuTest(
     const aidants = support && etendu && !soutienDuMeneurEtendu(support) ? retenables.map((id) => {
       const aidant = garanti([...(groupe.soutiens?.(actor) ?? membres)].find((c) => c.id === id), id, 'aidant du Test étendu');
       const siennes = ligne.sources?.(aidant) ?? [];
-      return { id, ...cibleMesuree(rollStep({ actor: aidant, test: sujet, difficulty, whenHolds: ligne.whenHolds, ...(siennes.length ? { sources: siennes } : {}) }, cat)) };
+      return { id, ...cibleMesuree(rollStep({
+        actor: aidant, test: sujet, difficulty, whenHolds: ligne.whenHolds, ...(siennes.length ? { sources: siennes } : {}),
+        ...(surLaCible.length ? { surLaCible } : {}), ...(surLeDR.length ? { surLeDR: [...surLeDR] } : {}),
+      }, cat)) };
     }) : [];
     return {
       id: actor.id, chance, valeur, difficulty, ...(teste ? { teste } : {}), eligibles, lignes: crans, ...(aidants.length ? { aidants } : {}),
@@ -754,6 +759,7 @@ export function composerLeJet(
 ): JetDuGroupe | { refus: RaisonDuRefus } {
   const nom = (id: string) => nomOuAbsence(porteur(id), 'heros', id);
   const retenus = new Set(participants);
+  if (!retenus.size) return { refus: { motif: 'sansParticipant' } };
   const jeteur = maxBy(candidats.filter((c) => retenus.has(c.id)), (c) => c.chance)?.item;
   if (!jeteur) return { refus: { motif: 'sansJeteur' } };
   const autre = [...retenus].find((id) => id !== jeteur.id && !jeteur.eligibles.some((a) => a.id === id));
@@ -1090,7 +1096,7 @@ export type BandOpenSpec = BandRowsSpec & { title: string; purpose: PendingCasca
 
 /**
  * ÉTAT d'une rangée DÉJÀ montée. L'entrée `rows` sert des rangées NEUVES (dé non tombé) ou
- * FIGÉES par leur producteur (témoin roulé à la construction, `pursuitFlow.pursuitRow`) — JAMAIS une
+ * FIGÉES par leur producteur (témoin roulé à la construction, `coureurs.rangeeDeCourse`) — JAMAIS une
  * rangée MI-JOUÉE : une reprise (`resumeSuspendedCascade`, restauration de sauvegarde) réinstalle son
  * `pendingCascade` en direct, elle ne repasse pas par la porte. C'est cette borne qui rend la règle
  * « `result` ⇒ close » exacte : ailleurs dans le cycle, un dé tombé reste influençable pour son
@@ -1188,6 +1194,13 @@ export interface ChoiceSpec {
   meta?: CascadeStepMeta;
   /** L'étape s'annule sans choix (`annulerLEtapeCourante`), ses étapes de `remplacement` posées derrière elle. */
   annulable?: CascadeStep['annulable'];
+}
+
+/** Les réponses « Oui » et « Non » d'une étape de choix dont le libellé porte la question : le « Oui » dit ses `couts`. */
+export function ouiOuNon(...couts: (string | undefined)[]): [{ key: 'oui'; label: PlayerText }, { key: 'non'; label: PlayerText }] {
+  const cout = couts.filter(Boolean).join(t('opt.auCout.separateur'));
+  const oui = t('valeur.oui');
+  return [{ key: 'oui', label: cout ? t('opt.auCout', { reponse: oui, cout }) : oui }, { key: 'non', label: t('valeur.non') }];
 }
 
 /**
@@ -1785,6 +1798,12 @@ export function displayStep(spec: DisplaySpec): BuiltCascadeStep {
   } as BuiltCascadeStep;
 }
 
+/** CONSTRUCTEUR d'étape de COUTURE : du monde, rien à lire, tirer ni choisir ; son applier insère la suite de la séquence,
+ *  et une étape qu'il ouvre peut prendre la main avant la suivante. MyEdO/game#7557 */
+export function coutureStep(spec: Pick<DisplayBase, 'id' | 'kind' | 'label' | 'icon' | 'meta'>): BuiltCascadeStep {
+  return { ...displayStep({ ...spec, worldOwner: true }), couture: true };
+}
+
 /** DÉCLARATION d'un dé à SEUIL en ÉTAPE (#1426) — le nombre visé, ce qui se joue, son possesseur. */
 interface WorldStepBase {
   id: string;
@@ -1863,11 +1882,11 @@ export interface DieStepSpec {
   forcedRoll?: number;
   /** Unité du total, pour la rangée qui le montre (« m », « jours »). */
   unite?: string;
-  /** LECTURE EN SEUIL du tirage (#1508, `cascade.lireEnSeuil`) : l'Indice contre lequel le total se lit.
+  /** LECTURE EN SEUIL du tirage (#1508, `seuilAtteint`) : l'Indice contre lequel le total se lit.
    *  Déclaré à l'étape — c'est lui que la rangée MONTRE (« 1d10 : 8 ≥ Protection (6+) »). */
   seuil?: SeuilDeSauvegarde;
   /** CHARGE de l'étape de sauvegarde (#1508) : les seuils restants + la suite du coup suspendu, que
-   *  l'applier ré-entre (patron de la charge `maladresse` d'une étape hôte — la donnée vit SUR l'étape). */
+   *  l'applier ré-entre : la donnée vit SUR l'étape. */
   wardSave?: PendingWardSave;
   /** CHARGE d'une étape de la grappe de dés d'une CASSE D'ARME (#1508 T3b-4) : les dés déjà tombés +
    *  le point d'application qui les consommera (`applyOups`/`applyBladeTrap`). */
@@ -1974,12 +1993,8 @@ type HostOwner =
   | { actorId: string; groupOwner?: boolean }
   | { groupOwner: true; actorId?: never };
 
-/** DÉCLARATION d'une étape HÔTE — union DISCRIMINÉE par `jet` : la Maladresse exige sa charge (elle
- *  n'a pas de pending), les huit autres n'en portent aucune (la leur vit dans leur `pending*`). */
-export type HostSpec = HostOwner & (
-  | (HostBase & { jet: 'maladresse'; maladresse: NonNullable<CascadeStep['maladresse']> })
-  | (HostBase & { jet: Exclude<HostJet, 'maladresse'>; maladresse?: never })
-);
+/** DÉCLARATION d'une étape HÔTE : sa donnée vit dans le `pending*` de son `jet` (`PENDING_BY_JET`). */
+export type HostSpec = HostOwner & HostBase & { jet: HostJet };
 
 /**
  * CONSTRUCTEUR d'étape HÔTE (#1262 B6) — « une situation = une modale » : le jet d'attaque/défense/
@@ -1993,7 +2008,7 @@ export type HostSpec = HostOwner & (
  */
 export function hostStep(get: Get, spec: HostSpec): BuiltCascadeStep | undefined {
   const slot = PENDING_BY_JET[spec.jet];
-  if (slot && get()[slot] == null && !enchainementOuvert(get(), spec)) {
+  if (get()[slot] == null && !enchainementOuvert(get(), spec)) {
     refusePorte(`hôte « ${spec.id} » (jet:'${spec.jet}') : \`${slot}\` n'est pas posé — la fenêtre n'aurait `
       + 'aucune donnée à rendre, et la cadence auto la validerait à vide. Aucune fenêtre ouverte.');
     return undefined;
@@ -2006,7 +2021,6 @@ export function hostStep(get: Get, spec: HostSpec): BuiltCascadeStep | undefined
     ...(spec.label ? { label: spec.label } : {}),
     ...(spec.icon ? { icon: spec.icon } : {}),
     ...(spec.groupOwner ? { groupOwner: true } : {}),
-    ...(spec.jet === 'maladresse' ? { maladresse: spec.maladresse } : {}),
     ...(spec.stake ? { stake: spec.stake } : {}),
     ...(spec.meta ? { meta: spec.meta } : {}),
     ...champsDuJeuDeGroupe(spec),

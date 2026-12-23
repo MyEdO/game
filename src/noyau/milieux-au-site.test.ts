@@ -1,0 +1,122 @@
+/**
+ * LES MILIEUX D'UN SITE DE LA CARTE (MyEdO/game#7466) : la région qui en déclare l'emporte ; sinon les zones du décor du
+ * cadre, chacune par son `milieu` ou celui de son motif, et le terrain nu hors d'elles. VDM 12 l.147 ; MSRC 04 l.17, l.61
+ *
+ * La carte : un bois de conifères (x 10..30) et une lande (x 20..40) qui se recouvrent, un bosquet du même motif que le
+ * bois (x 60..70) qui déclare la prairie, un lac (x 80..90) sans milieu, une mer (y 50..90) et la côte boisée (y 0..40).
+ */
+import { describe, expect, it } from 'vitest';
+import { milieuxAuSite } from './milieuxDeLaCarte';
+import { carteEcrite, enVille, type WorldMap } from './worldMap';
+import { decorSchema, type ZoneDeCarte } from '../data/schemas/grammaire/decor';
+import { catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import { parserSousCatalogue } from '../data/schemas/catalogue/references';
+import { CONIFERES, FORET, LIVRE_DES_MILIEUX, PRAIRIE, QUARTIER, VILLE } from '../engine/milieuxDeTest.testkit';
+import { lieuDeTest } from '../engine/lieuDeTest.testkit';
+
+const MOTIFS: Record<string, string> = { [CONIFERES]: 'vegetation/sapin', [FORET]: 'vegetation/feuillu', [QUARTIER]: 'eau/mer' };
+const CAT = catalogueDeTest({ 'milieux.json': LIVRE_DES_MILIEUX['milieux.json'].map((m) => ({ ...m, ...(MOTIFS[m.id] && { motif: MOTIFS[m.id] }), ...(m.id === VILLE && { voie: 'fluvial' }), ...(m.id === QUARTIER && { voie: 'maritime' }) })) } as never); // motifs posés sur les milieux de la fixture
+
+const maison = { maison: 'fixture' };
+const zone = (id: string, motif: ZoneDeCarte['motif'], [x0, x1]: [number, number], [y0, y1]: [number, number] = [0, 40], milieu?: typeof FORET) => ({
+  id, motif, graine: 1, contour: [{ x: x0, y: y0 }, { x: x1, y: y0 }, { x: x1, y: y1 }, { x: x0, y: y1 }],
+  ...(milieu && { milieu: { id: milieu }, provenanceDuMilieu: maison }),
+});
+const ZONES = [zone('bois', 'vegetation/sapin', [10, 30]), zone('lande', 'vegetation/feuillu', [20, 40]), zone('bosquet', 'vegetation/sapin', [60, 70], undefined, PRAIRIE), zone('lac', 'eau/lac', [80, 90])];
+const lieu = (id: string, x: number, region?: string, y = 10) => ({ id, label: id, pos: { x, y }, scene: { id }, ...(region && { region: { id: region } }) });
+const route = (id: string, a: string, b: string, champs: object = {}) => ({ id, a: { id: a }, b: { id: b }, km: 1, modes: ['pied'], ...champs });
+
+const carte = (decor: object = {}): WorldMap => carteEcrite({
+  id: 'carte', label: 'Carte',
+  regions: [
+    { id: 'fief', label: 'Fief', milieux: [VILLE], provenanceDesMilieux: maison },
+    { id: 'muette', label: 'Muette' },
+    { id: 'cite', label: 'Cité', plan: { pos: { x: 15, y: 10 }, decor: { poses: [], traces: [], zones: [zone('parc', 'vegetation/feuillu', [50, 100])] } } },
+  ],
+  places: [
+    lieu('nu', 5), lieu('sapins', 15), lieu('lisiere', 25), lieu('feuillus', 35, 'muette'), lieu('plaine', 50), lieu('bosquet', 65), lieu('ilot', 85),
+    lieu('chateau', 15, 'fief'), lieu('jardin', 55, 'cite'), lieu('place', 15, 'cite'),
+  ],
+  routes: [route('traversee', 'nu', 'plaine'), route('sous-bois', 'sapins', 'lisiere'), route('piste', 'plaine', 'nu', { region: { id: 'fief' } }), route('sortie', 'jardin', 'nu'), route('allee', 'place', 'jardin')],
+  decor: { poses: [], traces: [], zones: ZONES, ...decor },
+});
+const NUE = { milieu: { id: PRAIRIE }, provenanceDuMilieu: maison };
+const auLieu = (id: string, c = carte()) => milieuxAuSite(c, { lieu: lieuDeTest(id) }, CAT);
+const surLaRoute = (id: string, c = carte()) => milieuxAuSite(c, { route: id }, CAT);
+
+describe('les milieux d’un lieu (`milieuxAuSite`)', () => {
+  it('une zone donne le milieu de son motif, deux zones leur union, sans que la région muette y change rien', () => {
+    expect([auLieu('sapins'), auLieu('lisiere'), auLieu('feuillus')]).toEqual([[CONIFERES], [CONIFERES, FORET], [FORET]]);
+  });
+
+  it('hors de toute zone à milieu, le terrain nu du décor, aucun sans lui ; une zone à milieu l’emporte sur lui', () => {
+    expect([auLieu('nu'), auLieu('ilot')]).toEqual([[], []]);
+    expect(['nu', 'ilot', 'sapins'].map((id) => auLieu(id, carte(NUE)))).toEqual([[PRAIRIE], [PRAIRIE], [CONIFERES]]);
+  });
+
+  it('la région qui en déclare surcharge le dessin, sans union', () => {
+    expect([auLieu('chateau'), surLaRoute('piste')]).toEqual([[VILLE], [VILLE]]);
+  });
+
+  it('la zone qui déclare son milieu surcharge celui de son motif', () => {
+    expect(auLieu('bosquet')).toEqual([PRAIRIE]);
+  });
+
+  it('un lieu du plan d’une ville lit le décor de la ville, pas celui du monde ; ni zone ni milieu dessiné ne le met en ville', () => {
+    expect([auLieu('jardin'), auLieu('place', carte(NUE)), surLaRoute('allee')]).toEqual([[FORET], [], [FORET]]);
+    expect([enVille(carte(), { lieu: lieuDeTest('jardin') }, CAT), enVille(carte(), { lieu: lieuDeTest('chateau') }, CAT)]).toEqual([false, true]);
+    const enQuartier = carte({ zones: [zone('faubourg', 'vegetation/sapin', [0, 10], undefined, VILLE)] });
+    expect([auLieu('nu', enQuartier), enVille(enQuartier, { lieu: lieuDeTest('nu') }, CAT)]).toEqual([[VILLE], false]);
+  });
+
+  it('nulle part, ou sans carte : aucun', () => {
+    expect([milieuxAuSite(carte(NUE), undefined, CAT), milieuxAuSite(null, { lieu: lieuDeTest('nu') }, CAT)]).toEqual([[], []]);
+  });
+});
+
+describe('les milieux d’une route (`milieuxAuSite`)', () => {
+  it('chaque zone que son trait traverse sans y finir, ou qui le contient en entier', () => {
+    expect([surLaRoute('traversee'), surLaRoute('sous-bois')]).toEqual([[CONIFERES, FORET], [CONIFERES, FORET]]);
+    const large = carte({ zones: [zone('foret', 'vegetation/feuillu', [0, 100])] });
+    expect(surLaRoute('sous-bois', large)).toEqual([FORET]);
+  });
+
+  it('le terrain nu s’ajoute à la route qui sort des zones, pas à celle qui n’en sort pas (MSRC 04 l.61)', () => {
+    expect([surLaRoute('traversee', carte(NUE)), surLaRoute('sous-bois', carte(NUE))]).toEqual([[CONIFERES, FORET, PRAIRIE], [CONIFERES, FORET]]);
+  });
+
+  it('une route qui sort de la ville part du symbole de celle-ci', () => {
+    expect(surLaRoute('sortie')).toEqual([CONIFERES]);
+  });
+
+  it('une route de mer se lit par la mer, pas à travers la côte', () => {
+    const cotiere = carteEcrite({
+      id: 'carte', label: 'Carte', places: [lieu('port', 10, undefined, 50), lieu('anse', 90, undefined, 50)],
+      routes: [route('cabotage', 'port', 'anse', { sea: true, modes: ['navire'] }), route('corniche', 'port', 'anse')],
+      decor: { poses: [], traces: [], zones: [zone('mer', 'eau/mer', [0, 100], [20, 100]), zone('cap', 'vegetation/feuillu', [40, 60], [0, 60])] },
+    });
+    expect([surLaRoute('cabotage', cotiere), surLaRoute('corniche', cotiere)]).toEqual([[QUARTIER], [QUARTIER, FORET]]);
+  });
+});
+
+describe('l’eau d’une route (`MapRoute.river`, `MapRoute.sea`)', () => {
+  it('la route et ses deux bouts portent le milieu de sa voie, en plus de leur terre déclarée ou dessinée ; une route de terre, aucun', () => {
+    const [bois, rive] = [{ id: 'bois', label: 'Bois', milieux: [FORET], provenanceDesMilieux: maison }, { region: { id: 'bois' } }];
+    const c = carteEcrite({
+      id: 'carte', label: 'Carte', regions: [bois], places: [lieu('amont', 5, 'bois'), lieu('aval', 15), lieu('port', 90)],
+      routes: [route('descente', 'amont', 'aval', { river: true, ...rive }), route('chemin', 'amont', 'aval', rive), route('cabotage', 'aval', 'port', { sea: true })],
+      decor: { poses: [], traces: [], zones: [zone('pins', 'vegetation/sapin', [10, 30])] },
+    });
+    expect([surLaRoute('descente', c), surLaRoute('chemin', c), auLieu('amont', c)]).toEqual([[FORET, VILLE], [FORET], [FORET, VILLE]]);
+    expect([auLieu('port', c), new Set(auLieu('aval', c))]).toEqual([[QUARTIER], new Set([CONIFERES, VILLE, QUARTIER])]);
+  });
+});
+
+describe('le milieu d’un décor porte sa provenance', () => {
+  it('celui d’une zone et celui du terrain nu se refusent sans elle', () => {
+    const { provenanceDuMilieu: _, ...sans } = zone('z', 'eau/marais', [0, 1], undefined, FORET) as Record<string, unknown>;
+    const vide = { poses: [], traces: [], zones: [] };
+    const fautes = [{ ...vide, zones: [sans] }, { ...vide, milieu: { id: FORET } }].map((d) => parserSousCatalogue(decorSchema, d, CAT).error?.issues.map((i) => i.path.join('.')));
+    expect(fautes).toEqual([['zones.0.provenanceDuMilieu'], ['provenanceDuMilieu']]);
+  });
+});
