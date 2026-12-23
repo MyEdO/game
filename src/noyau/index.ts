@@ -410,7 +410,7 @@ export {
 } from '../engine/combat';
 export { armeDefensiveAUneMain } from '../engine/weaponGroup';
 export { zoneEnPose } from './targetingHolder';
-export { solDuTour, validTargets, type CheminVise, type PartDePortee, type SolDuTour, type ZoneVisee } from './targeting';
+export { solDuTour, validTargets, type CheminVise, type SolDuTour, type ZoneVisee } from './targeting';
 export { freeActFirst } from './turnEconomy';
 export { endTurnArmed } from './endTurnGuard';
 export { quiTientLaMain, withActingSeat } from './netOwnership';
