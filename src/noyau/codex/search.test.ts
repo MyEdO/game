@@ -58,6 +58,10 @@ describe('Codex — facettes', () => {
     expect(lignes('', { group: ['G2'] })).toEqual([
       ['group', [{ value: 'G1', count: 2 }, { value: 'G2', count: 2 }]],
     ]);
+    // Une valeur cochée que rien ne porte plus reste offerte, à zéro.
+    expect(lignes('Barak', { book: ['LDB'] })).toEqual([
+      ['book', [{ value: 'ADE', count: 1 }, { value: 'LDB', count: 0 }]],
+    ]);
     // La recherche réduit tous les comptes.
     expect(lignes('a', {})).toEqual([
       ['book', [{ value: 'ADE', count: 1 }, { value: 'LDB', count: 2 }]],

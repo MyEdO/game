@@ -88,8 +88,8 @@ export interface ZonesDuCompendium {
   'compendium.categories': Choix[];
   /**
    * le formulaire de recherche dans tout le Compendium, `{ type: 'recherche', args: [terme] }`, puis chaque facette
-   * utile de la catégorie en liste de valeurs, la plus fournie d'abord, son compte en `detail`, une cochée pressée,
-   * jouant `{ geste: 'facette', cle, valeur }` ; sous une recherche, ses cochées filtrent aussi les résultats
+   * utile de la liste, la catégorie ou les résultats d'une recherche, en liste de valeurs, la plus fournie d'abord,
+   * son compte en `detail`, une cochée pressée, jouant `{ geste: 'facette', cle, valeur }`
    */
   'compendium.recherche': (Formulaire | Choix)[];
   /**
