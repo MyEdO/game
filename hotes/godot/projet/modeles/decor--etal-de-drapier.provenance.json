@@ -1,0 +1,13 @@
+{
+  "model": "decor--etal-de-drapier.glb",
+  "model_sha256": "50dfd3eab21865edfc2ff41e563360b7e86fe32b2d5a43e29df500e476c60704",
+  "importe_le": "2026-12-23",
+  "licences": {},
+  "licences_de_pack": [
+    {
+      "fichier": "LICENSE-CC0-1.0-f6089cba01cb570a.txt",
+      "licence": "Creative Commons CC0 1.0 Universal"
+    }
+  ],
+  "packs_sources": []
+}

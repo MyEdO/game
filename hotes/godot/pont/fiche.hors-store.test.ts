@@ -246,4 +246,33 @@ describe('la fiche d’un porteur par le pont', () => {
     appel('quitter');
     expect(nom, 'son volet ouvre le Compendium sur son entrée').toBe('À Terre');
   });
+
+  it('hors combat, la bête d’un héros du groupe s’ouvre par le bouton de sa ligne et de son dossier ; celle d’une compagnie absente est refusée', () => {
+    appel('quitter');
+    const s = suiteDe(appel('ouvrir', { graine: 7 }));
+    appel('jouer', s.vue.zones['groupe.pretires'][0].elements.find((x): x is Bouton => x.type === 'bouton')!.jeu);
+    expect(appel('sauvegarder', { sauvegarder: 1 }).ok).toBe(true);
+    appel('quitter');
+    const save = JSON.parse(stockage.getItem(cleDEmplacement(contenuDeTest, 1))!);
+    const bete = (uid: string, ownerId: string) => ({ uid, nature: 'bete', ownerId, label: 'Goupil', location: { kind: 'avec-son-proprietaire' }, items: [], ref: { id: 'chien' } });
+    save.data.possessions = [bete('pos-chien', save.data.party[0].id), bete('pos-absente', 'personne')];
+    stockage.setItem(cleDEmplacement(contenuDeTest, 1), JSON.stringify(save));
+    try {
+      const charge = suiteDe(appel('charger', { charger: 1 }));
+      const maitre = suiteDe(appel('fiche', ficheDuHeros(charge.vue, 0).jeu));
+      const ligne = (sectionDeLaFiche(maitre.vue, 'possessions') as Entite[]).find((e) => e.id === 'bien/pos-chien')!;
+      const boutonDe = (e: Entite, id: string) => e.elements.find((b): b is Bouton => b.type === 'bouton' && b.id === id)!;
+      const dossier = suiteDe(appel('fiche', boutonDe(ligne, 'dossier/pos-chien').jeu)).vue.zones['fiche.objet'][0];
+      const gestes = dossier.elements.find((e): e is Entite => e.type === 'entite' && e.id === 'gestes')!;
+      for (const e of [ligne, gestes]) {
+        expect(suiteDe(appel('fiche', boutonDe(e, 'fiche/pos-chien').jeu)).vue.zones['fiche.porteur'].map((p) => [p.id, p.nom])).toEqual([['pos-chien', 'Goupil']]);
+      }
+      const refus = erreurDe(appel('fiche', { fiche: { porteur: 'pos-absente' } }));
+      expect(refus).toEqual(erreurDe(appel('fiche', { fiche: { porteur: 'inconnu' } })));
+      expect(refus.message, 'le refus nomme la bête qui s’ouvre').toContain('pos-chien');
+      expect(refus.message).not.toContain('pos-absente');
+    } finally {
+      appel('quitter');
+    }
+  });
 });

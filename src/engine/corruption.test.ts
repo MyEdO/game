@@ -62,6 +62,10 @@ const mutations: NonNullable<LivreDeTest['mutations.json']> = [
 ];
 
 const cat = catalogueDeTest({
+  'traits.json': [
+    { id: 'tentacules', type: 'traits', label: 'Tentacules', source, attaque: true, capabilities: { naturalWeapon: {} },
+      passive: [{ op: 'grantNaturalWeapon', label: 'Tentacule', attackKind: 'tentacules', subType: { id: 'base' }, damage: 0, plusBF: true, bare: true }] },
+  ],
   'trappings.json': [MAINS_NUES_DE_TEST],
   'species.json': [
     espece('humains-reiklander', 'humain'), espece('humains-middenheim', 'humain'),

@@ -221,7 +221,7 @@ describe('décor volumique — chaque recette du catalogue et son corps monde', 
       'cocon', 'toile', 'oeuf-dragon', 'cadavre', 'ossements', 'crane-monstre', 'trophee-cranes', 'mare-sang',
       'detritus', 'banniere-chaos', 'etendard', 'rack-lances', 'tas-or', 'bourse', 'cle', 'lettre', 'panneau',
       'pieu', 'grille', 'roue-dentee', 'enclume', 'cuve-brasserie', 'stalle-ecurie', 'rouleau-de-cordage',
-      'ecoutille', 'canon-de-pont', 'barre-de-navire', 'cabestan', 'mat-de-navire', 'ancre-de-navire',
+      'ecoutille', 'canon-de-pont', 'barre-de-navire', 'cabestan', 'mat-de-navire', 'ancre-de-navire', 'grappin',
       // #3686 — le hamac de l'équipage, montants compris, tient sous les 2 m d'une case.
       'hamac',
       // #3790 — le fanal de bord de la barge, sorti de son modèle 3D.
@@ -263,6 +263,12 @@ describe('décor volumique — chaque recette du catalogue et son corps monde', 
     'foyer-central': { ns: [2, 2], eo: [2, 2] },
     // #7142 — le socle de la statue d'Ulric, à Ubersreik.
     'statue-d-ulric': { ns: [3, 3], eo: [3, 3] },
+    // #7264 — la Marktplatz d'Ubersreik : étals de 3,90 × 2,30 m, tentes de 5,40 × 4 m, souche de 4,10 m, socle de 5,40 × 4,40 m.
+    ...tableTotale(['etal-de-primeurs', 'etal-de-drapier', 'etal-de-charcutier', 'etal-de-potier'], () => ({ ns: [2, 2], eo: [2, 2] })),
+    'grande-tente-de-marche': { ns: [3, 2], eo: [2, 3] },
+    'souche-geante': { ns: [3, 3], eo: [3, 3] },
+    'statue-de-magnus': { ns: [3, 3], eo: [3, 3] },
+    'banniere-au-laurier': { ns: [1, 1], eo: [1, 1] },
     'maison-longue-sur-pilotis': { ns: [3, 2], eo: [2, 3] },
   };
 

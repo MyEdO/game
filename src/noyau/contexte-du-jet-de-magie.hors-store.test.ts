@@ -14,8 +14,9 @@ import type { BattleState } from './etat';
 import type { PendingCast } from './pendings';
 import { MELEE } from './combatDeTest.testkit';
 import {
-  castingValue, castLandProbability, focalisationValue, focusCriticalDR, incantationArcane, niSansFocalisation, resolveCasting, resolveFocus,
+  castingValue, castLandProbability, focalisationValue, focusCriticalDR, incantationArcane, niSansFocalisation, resolveCasting,
 } from '../engine/magic';
+import { resolveFocus } from '../engine/focalisation.testkit';
 import { testValue } from '../engine/skills';
 import { avecSequelles, traumaById } from '../engine/trauma';
 import { deFixe } from '../engine/dice.testkit';

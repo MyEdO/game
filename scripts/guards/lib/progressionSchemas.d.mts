@@ -16,7 +16,7 @@ export interface SchemaDuSource {
   ligne: number;
   /** Titres imprimés : bannière ou légende, section, sections du même folio. */
   titres: string[];
-  /** Carrières que nomment ses légendes de schéma, hors des `titres`. */
+  /** Carrières que nomment ses légendes de schéma. */
   legendes: string[];
   /** Marqueurs par niveau, vides si la table est hors de sa forme canonique. */
   lv: Record<1 | 2 | 3 | 4 | 5, ProgressionMark[]>;

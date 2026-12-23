@@ -65,7 +65,7 @@ import type {
   PendingEtalLot,
   PendingHeal,
   PendingSurgery,
-  PendingCorruption,
+  PendingCorruption, ExpositionDUnLie,
   PendingCastOpposition,
   PendingCascade,
   ScheduledEffect,
@@ -905,6 +905,9 @@ export interface EtatDeJeu {
    *  la MÊME bande de fin de combat) y ferait sinon tomber tous les suivants sur le repli auto-résolu :
    *  un Test RAW roulé en silence. Vidée un à un par `releaseCorruptionSlot` (`corruptionFlow`). */
   corruptionQueue: PendingCorruption[];
+  /** Les Expositions à la Corruption de l'instant courant chez un maître et ses bêtes liées, une par porteur et par source
+   *  (`crochetsDeCorruption`). ADE3 70 l.47 */
+  expositionsDesLies: ExpositionDUnLie[];
   pendingAttack: PendingAttack | null;
   /** Pilonnage INDIRECT en cours (« viser une case », AA 10 l.169-171) : pièce indirecte servie en attente du
    *  point d'impact (placeur de zone source 'siege'). Clic-case → `poserLePointDImpact`. */

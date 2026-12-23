@@ -49,11 +49,17 @@ export function refusDImmunite(s: Jeu & Partial<CatalogueDeLaPartie>, porteur: C
   return refusDeDetermination(porteur, undefined, catalogueDu(s)) ?? (jet || s.battle ? undefined : { motif: 'determinationHorsCombat' });
 }
 
+/** Les étapes à venir, au slot ou parquées, dont `acteur` décide ou lance. */
+export const etapesQuiAttendent = (s: Jeu, acteur: Combatant) =>
+  [...(s.pendingCascade ? [s.pendingCascade] : []), ...s.suspendedCascades].flatMap((c) => c.participants.slice(c.cursor)).filter((e) => e.actorId === acteur.id);
+
 /** Refus de dépenser la Détermination de `porteur` pour `option` (l'État `etat` à retirer) : verdict UNIQUE du verbe
  *  `depenserLaDetermination` et de son offre `gesteDeDetermination`, d'abord l'offre de la dépense par l'édition de la
- *  partie (`characteristics.options`). LDB 17 l.59-61 ; LDB 09 l.487 ; CRB 025 l.11 */
+ *  partie (`characteristics.options`), puis le choix dû qui attend `porteur` (`CascadeStepMeta.alternative`), dont il est
+ *  peut-être le prix. LDB 17 l.59-61 ; LDB 09 l.487 ; CRB 025 l.11 ; VDM 02 l.612 */
 export function refusDeDepenserLaDetermination(s: Jeu & Partial<CatalogueDeLaPartie>, porteur: Combatant, option: OptionDeDetermination, etat?: string): RaisonDuRefus | null {
   if (!depenseOfferteDe('determination', option, catalogueDu(s))) return { motif: 'jetFerme', fermeture: 'nonOffert' };
+  if (etapesQuiAttendent(s, porteur).some((e) => e.meta?.alternative)) return { motif: 'mainTenue' };
   return (option === 'immuniserALaPsychologie' ? refusDImmunite(s, porteur)
     : refusDeDetermination(porteur, option === 'retirerUnEtat' ? etat : undefined, catalogueDu(s))
       ?? (option === 'retirerUnEtat' ? (etat ? undefined : { motif: 'etatNonPorte' }) : s.battle ? undefined : { motif: 'determinationHorsCombat' })

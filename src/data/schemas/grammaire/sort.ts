@@ -8,7 +8,7 @@ import { diceSpecSchema, enumNomme, formuleAuDRSchema, formuleSansTirageSchema, 
 import { conditionSchema, executeesDe, mecaniqueDe, refuserLesLecturesDuDR, type Condition } from './mecanique';
 import { listeCle } from './collection-cle';
 import { listeSansCle } from './liste-sans-cle';
-import { ref } from './ref';
+import { ref, refs } from './ref';
 import { structureDuDomaine } from './interne/domaine';
 import { isEffectOp, isFlowNode, opsRetenues, walkConditionLeaves, walkFlow, type Flow } from '../../../engine/flowCore';
 
@@ -60,6 +60,10 @@ export const spellTargetSchema = z.discriminatedUnion('kind', [
     maison: { label: 'Arbitrage maison' },
   }, { label: 'Zone' }),
   nommerChamps(z.strictObject({ kind: z.literal('special'), text: z.string() }), { kind: { label: 'Type' }, text: { label: 'Texte' } }, { label: 'Spéciale' }),
+  /** VDM 02 l.336 */
+  nommerChamps(z.strictObject({ kind: z.literal('bete'), traits: refs('trait', { min: 1 }), text: z.string() }), {
+    kind: { label: 'Type' }, traits: { label: 'Traits admis' }, text: { label: 'Texte' },
+  }, { label: 'Bête du lanceur' }),
 ]);
 
 /** Marqueur « + » de fin de Durée. LDB 47 l.311 ; LRCC 23 l.107 */
