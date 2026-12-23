@@ -1235,6 +1235,9 @@ export interface PendingCast {
   missile: boolean;
   /** Résultat figé du jet d'incantation (null = pas encore lancé). */
   result: (CastResult & Partial<MissileResult>) | null;
+  /** Le Soutien du lanceur, de ceux qui l'assistent (`assiste`), que règle `participants` avant le jet. ADE3 71 l.11 ;
+   *  LDB 12 l.189-198 */
+  support?: SupportDetail;
   /** Relance par Chance déjà effectuée (1 max/Test, LDB 12 l.40). */
   rerolled?: boolean;
   /** Incantation forcée par Résilience (LDB 17 l.68) → le joueur peut CHOISIR la valeur du dé. */
@@ -1321,9 +1324,9 @@ export interface NaissanceEnCours { bete: string; trait: string; pris: string[] 
 /** DÉCLARATION d'un candidat au Contre-sort : contrer SEUL, s'UNIR au Test Soutenu, ou PASSER. LDB 46 l.162 */
 export type CounterDeclaration = 'solo' | 'soutenu' | 'passer';
 
-/** Un candidat au Contre-sort d'une incantation et sa déclaration, absente tant qu'il n'a pas déclaré. LDB 46 l.156,
- *  l.162 */
-export interface DeclarationDeContreSort { id: string; choix?: CounterDeclaration }
+/** Un candidat au Contre-sort d'une incantation et sa déclaration, absente tant qu'il n'a pas déclaré ; `soutient` : le
+ *  jeteur que cet aidant assiste (`assiste`), sans pouvoir contrer lui-même. LDB 46 l.156, l.162 ; ADE3 71 l.11 */
+export interface DeclarationDeContreSort { id: string; choix?: CounterDeclaration; soutient?: string }
 
 /** Une chute volontaire en cours de déclaration, posée par `franchirLArete` : la case `to` et la hauteur `metres` du
  *  saut (`planFranchissement`), la hauteur `suspendu` de qui se suspend d'abord, l'allège franchie, qui l'a ouverte, et

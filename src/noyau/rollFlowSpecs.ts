@@ -1130,8 +1130,8 @@ export const FLOWS = paresseux({
         if (!s || !actor || !p.result || p.result.target <= 0) return null;
         const target = actorIn(s, p.targetId); const spell = effectiveSpellOf(p, catalogueDu(s));
         if (!target || !spell) return null;
-        const { difficulty, ward } = jetNaturelDIncantation(s, p, actor, target, spell, catalogueDu(s));
-        const cible = castTestTarget(actor, spell, difficulty, ward, catalogueDu(s));
+        const { difficulty, ward, sources } = jetNaturelDIncantation(s, p, actor, target, spell, catalogueDu(s));
+        const cible = castTestTarget(actor, spell, difficulty, ward, catalogueDu(s), sources);
         return cible && { roll: p.result.roll, cible, critable: !castInfoIsPrayer(spell) };
       },
       write: (s, p, actor, _g, tr) => (actor ? jetDIncantationReecrit(s, p, actor, tr) : null),
@@ -1144,11 +1144,11 @@ export const FLOWS = paresseux({
       const spell = effectiveSpellOf(p, catalogueDu(s)); // NI ×2 si lecture au grimoire (LDB 47 l.21)
       if (!actor || !target || !spell) return null;
       // La relance se rejette au contexte du jet naturel ; le dé choisi s'évalue contre sa cible, jet posé ou non.
-      const { difficulty, ward, missile } = jetNaturelDIncantation(s, p, actor, target, spell, catalogueDu(s));
+      const { difficulty, ward, sources, missile } = jetNaturelDIncantation(s, p, actor, target, spell, catalogueDu(s));
       if (forced) {
         // — Résilience « Je ne faillirai pas ! » (LDB 17 l.68) —
         const ni = castingNumberOf(spell, {}, p.rituel?.niMods, actor, catalogueDu(s));
-        const cible = p.result && p.result.target <= 0 ? null : castTestTarget(actor, spell, difficulty, ward, catalogueDu(s));
+        const cible = p.result && p.result.target <= 0 ? null : castTestTarget(actor, spell, difficulty, ward, catalogueDu(s), sources);
         if (!cible) return null; // Compétence d'incantation non maîtrisée : rien à forcer
         const tgt = clampTarget(cible).target;
         // Dé PAR DÉFAUT = LE MEILLEUR (LDB 17 l.68 « vous choisissez le résultat »), jamais le dé raté
@@ -1166,8 +1166,8 @@ export const FLOWS = paresseux({
       }
       // — Jet NORMAL (relance Chance/Pacte) : re-jet complet. LDB 17 l.23 —
       const res = missile
-        ? resolveMagicMissile(actor, target, spell, battleRng(), ward, seaMagicContext(s), undefined, undefined, catalogueDu(s))
-        : resolveCasting(actor, spell, battleRng(), difficulty, ward, seaMagicContext(s), undefined, undefined, p.rituel?.niMods, catalogueDu(s));
+        ? resolveMagicMissile(actor, target, spell, battleRng(), ward, seaMagicContext(s), undefined, undefined, catalogueDu(s), sources)
+        : resolveCasting(actor, spell, battleRng(), difficulty, ward, seaMagicContext(s), undefined, undefined, p.rituel?.niMods, catalogueDu(s), sources);
       return castRelance(s, p, res);
     },
     // Issue CANONIQUE = d100 propre réussi (LDB 12 l.25-28) — relance/Pacte alignés sur le jet propre.

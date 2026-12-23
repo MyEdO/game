@@ -25,6 +25,7 @@ import {
   cibleDuTest,
   cibleBrute,
   cibleMesuree,
+  avecSource,
   type CibleMesuree,
   bumpSL,
   TestResult,
@@ -74,7 +75,7 @@ import { LOCALISATIONS_DE_COUP } from './localisations';
 import { casesDansLaPortee, casesDansLaPorteeSansPlancher, rayonDuDisque } from './grid';
 import type { MatiereDArmure } from '../data/schemas/grammaire/valeurs';
 import { MINUTES_PER_DAY, minutesUntilNext, dawnMinute } from './clock';
-import { ALL_MAGIC, Combatant, DIFFICULTE_PAR_DEFAUT, HitLocation, Difficulty, CharKey, CastPenalty, type ItemInstance } from './types';
+import { ALL_MAGIC, Combatant, DIFFICULTE_PAR_DEFAUT, HitLocation, Difficulty, CharKey, CastPenalty, type ItemInstance, type LigneDeSource } from './types';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { coeurDeLaPartie, entreeDe, regle, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 import { effectiveTalents, talentPassiveMods } from './talentEffects';
@@ -903,13 +904,15 @@ export function resolveCasting(
    *  Activité) — fournis par l'appelant ; ceux du LIEU sont lus dans `env`. */
   niMods: readonly CastingNumberMod[] = [],
   cat: Catalogue = catalogueDuProcessus(),
+  /** Les sources d'Avantage du Test (`SupportDetail.avantage`). CRB 024 l.144 */
+  sources: readonly LigneDeSource[] = [],
 ): CastResult {
   const info = castInfo(spell);
   if (!knowsCastingSkill(caster, info.skill, cat)) {
     return { cast: false, roll: 0, target: 0, sl: ECHEC_SANS_JET.sl, isCritical: false, isFumble: false };
   }
   const value = castingValue(caster, info, cat) + extraMod;
-  const jet = rollTest({ porteur: caster.id, teste: { skill: info.skill } }, value, difficulty, rng, 0, getTestPolicy(cat));
+  const jet = rollTest({ porteur: caster.id, teste: { skill: info.skill } }, value, difficulty, rng, 0, getTestPolicy(cat), cat, sources);
   const adj = withCastTestDRMods(caster, 'incantation', jet, { spell, sea, wind, env }, cat);
   // Malepierre (`LDB 46 l.173`, règle INCONDITIONNELLE) : doublement du DR obtenu tant que
   // la réserve de NI de l'objet PORTÉ n'est pas épuisée. Lecture SEULE ici (`malepierreReserveOf`) ;
@@ -933,10 +936,11 @@ export function castTestTarget(
   difficulty: Difficulty = DIFFICULTE_PAR_DEFAUT,
   extraMod = 0,
   cat: Catalogue = catalogueDuProcessus(),
+  sources: readonly LigneDeSource[] = [],
 ): Cible | null {
   const info = castInfo(spell);
   if (!knowsCastingSkill(caster, info.skill, cat)) return null;
-  return cibleDuTest(castingValue(caster, info, cat), difficulty, extraMod, getTestPolicy(cat));
+  return sources.reduce(avecSource, cibleDuTest(castingValue(caster, info, cat), difficulty, extraMod, getTestPolicy(cat)));
 }
 
 /**
@@ -1189,8 +1193,9 @@ export function resolveMagicMissile(
   /** Magie ENVIRONNEMENTALE (`VDM 14`) — même contexte que `resolveCasting`. */
   env: MagicEnvironment = {},
   cat: Catalogue = catalogueDuProcessus(),
+  sources: readonly LigneDeSource[] = [],
 ): MissileResult {
-  const cr = resolveCasting(caster, spell, rng, 'intermediaire', extraMod, sea, wind, env, undefined, cat);
+  const cr = resolveCasting(caster, spell, rng, 'intermediaire', extraMod, sea, wind, env, undefined, cat, sources);
   return evaluateMissile(caster, target, spell, cr, undefined, undefined, cat);
 }
 

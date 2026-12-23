@@ -2035,9 +2035,11 @@ export function curseurPose(get: Get, casc: PendingCascade, i: number): PendingC
   return poserLeCurseur(get, { ...casc, cursor: i });
 }
 
-/** Le porteur du jet de groupe de l'étape `etape` : le Test ou le Test étendu qu'elle héberge, sinon elle. */
-const porteurDuJetDeGroupe = (s: Pick<Jeu, 'pendingTest' | 'pendingExtendedTest'>, etape: CascadeStep) =>
-  (etape.jet === 'test' ? s.pendingTest : etape.jet === 'testEtendu' ? s.pendingExtendedTest : null) ?? etape;
+/** Le porteur du jet de groupe de l'étape `etape` : le Test, le Test étendu ou l'incantation qu'elle héberge, sinon elle. */
+const porteurDuJetDeGroupe = (s: Pick<Jeu, 'pendingTest' | 'pendingExtendedTest' | 'pendingCast'>, etape: CascadeStep): Parameters<typeof participantsDuJet>[0] => {
+  if (etape.jet === 'incantation' && s.pendingCast) return { actorId: s.pendingCast.casterId, support: s.pendingCast.support };
+  return (etape.jet === 'test' ? s.pendingTest : etape.jet === 'testEtendu' ? s.pendingExtendedTest : null) ?? etape;
+};
 
 /** L'étape `stepId` de la cascade ouverte, l'étape courante sans `stepId`, et son rang. */
 function etapeDuReglage(get: Get, stepId: string | undefined): { pc: PendingCascade; i: number; etape: CascadeStep } | null {
@@ -2073,7 +2075,7 @@ export function poserLaVoie(get: Get, set: Set, voie: IdDeVoie, stepId?: string)
 
 /** Les `participants` jettent le Test de groupe de l'étape `etape`, au rang `i` de la cascade `pc` : le jet qu'ils
  *  composent (`composerLeJet`) parmi ses candidats remplace l'étape et la ligne du Test qu'elle héberge (`pendingTest`,
- *  `pendingExtendedTest`), son sujet et son libellé compris, et le curseur se re-pose sur le nouveau porteur par la porte
+ *  `pendingExtendedTest`) ou le Soutien de l'incantation (`pendingCast`), son sujet et son libellé compris, et le curseur se re-pose sur le nouveau porteur par la porte
  *  du pilote (`curseurPose`) — dans le même `set`, sans quoi un abonné rendrait un état où la fenêtre suit un porteur et
  *  l'étape l'autre. Refus nommé d'une équipe qui ne compose pas le jet. LDB 12 l.187-200 */
 function poserLeJetDuGroupe(get: Get, set: Set, { pc, i, etape }: { pc: PendingCascade; i: number; etape: CascadeStep }, participants: readonly string[]): void {
@@ -2083,7 +2085,7 @@ function poserLeJetDuGroupe(get: Get, set: Set, { pc, i, etape }: { pc: PendingC
     return;
   }
   const { id } = jet;
-  const { pendingTest: pt, pendingExtendedTest: pet } = get();
+  const { pendingTest: pt, pendingExtendedTest: pet, pendingCast } = get();
   const teste = jet.teste ? { teste: jet.teste, rollLabel: libelleDuTeste(jet.teste, get().catalogue) } : {};
   const recible = etape.jet === undefined ? avecLaLigneDe({ ...etape, actorId: id, ...teste } as typeof etape, jet) : { ...etape, actorId: id };
   set({
@@ -2102,6 +2104,7 @@ function poserLeJetDuGroupe(get: Get, set: Set, { pc, i, etape }: { pc: PendingC
         rounds: rangeesDuRound(jet, roundsOuverts(pet)),
       },
     } : {}),
+    ...(etape.jet === 'incantation' && pendingCast ? { pendingCast: { ...pendingCast, support: jet.support } } : {}),
   });
 }
 

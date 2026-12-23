@@ -450,7 +450,7 @@ import {
 } from '../engine/tests';
 import { getTestPolicy } from '../engine/testPolicy';
 import { effectiveChar, bonus, bonusDe, bonusDeForce, forceDuPorteur } from '../engine/characteristics';
-import { assiste, membreAuTest, testValue, type TestDesigne } from '../engine/skills';
+import { assiste, membreAuTest, soutienMod, testValue, type SupportDetail, type TestDesigne } from '../engine/skills';
 import { libelleDeSpecSource, refLabel } from '../data/schemas/catalogue/libelles';
 import { dataLabel } from '../data/schemas/dataLabel';
 import type { IdsParEspace } from '../data/schemas/_ids.generated';
@@ -1026,6 +1026,8 @@ import {
   testeurDOffice,
   candidatsDuTest,
   composerLeJet,
+  avecLaLigneDe,
+  candidatsDeLEtape,
   participantsDuJet,
   ouvrirLEtape,
   type ChoiceSpec,
@@ -1991,7 +1993,7 @@ export function previewCast(
     /** Le jet est tombé : les Vents Tourbillonnants s'y lisent, révélés ou non (`ventsAnnonces`). */
     jete?: boolean;
     /** CONTEXTE du jet (état + cible visée) : l'aperçu annonce alors la CIBLE RÉELLE — protection de
-     *  la victime, attribut et environnement de Domaine (`castContextMods`) compris. Absent (aucune
+     *  la victime, attribut et environnement de Domaine (`castContextMods`), Soutien (`soutienDeLIncantation`) compris. Absent (aucune
      *  cible désignée) : aperçu de la seule valeur du lanceur. */
     ctx?: { s: Jeu; target: Combatant; skipWard?: boolean };
   } | undefined = undefined,
@@ -2006,6 +2008,8 @@ export function previewCast(
   const isPrayer = !ci.requireNI; // la branche de résolution, pas un proxy sur `cn`
   const ni = castingNumberOf(spell, {}, [], caster, cat);
   const ctx = opts?.ctx ? castContextMods(opts.ctx.s, caster, opts.ctx.target, spell, { skipWard: opts.ctx.skipWard }, cat) : null;
+  const soutien = opts?.ctx ? soutienDeLIncantation(opts.ctx.s, caster, spell, cat) : undefined;
+  const ligneDuSoutien = soutienMod(soutien, cat);
   const mods: ModLine[] = [
     // LDB 16 l.13
     ...testStatePenaltyParts(caster, ci.skill.id, { characteristic: castingCharKey(caster, ci, cat) }, cat),
@@ -2013,11 +2017,12 @@ export function previewCast(
     ...(penLine ? [penLine] : []),
     ...(ctx?.mods ?? []),
     ...(windsLine ? [windsLine] : []),
+    ...(ligneDuSoutien ? [ligneDuSoutien] : []),
   ];
   return {
     label: isPrayer ? tr('cf.libelleDeLaPriere') : tr('cf.libelleDuSort', { ni }), // le test reste Langue (Magick) — « Projectile magique » ne change QUE Localisation/Dégâts après réussite (LDB 46 l.101)
     base: castingBaseValue(caster, ci, cat),
-    target: target + windsMod + (ctx?.total ?? 0),
+    target: target + windsMod + (ctx?.total ?? 0) + (soutien?.bonus ?? 0),
     mods,
   };
 }
@@ -6626,18 +6631,38 @@ export function lancerLAttaque(get: Get, set: SetFn): void {
 }
 
 /** Le contexte du jet naturel d'Incantation `p` de `lanceur` sur `cible` : sa Difficulté, son modificateur (`castContextMods`
- *  et Vents Tourbillonnants), et sa résolution en Projectile (`missile`). Une ZdE
+ *  , Vents Tourbillonnants et Soutien du lancement), ses sources d'Avantage, et sa résolution en Projectile (`missile`). Une ZdE
  *  non posée n'a ni cible désignée (aucun ward individuel) ni Projectile : ses Dégâts se dérivent du même jet à la pose
  *  (`evaluateMissile`). Lu par `lancerLIncantation` et le flux `incantation` (relance, dé saisi, Résilience, +1 DR).
  *  LDB 43 l.145 ; LDB 48 l.203, l.690 ; LDB 40 l.40-42 ; LDB 46 l.179-190 ; LDB 47 l.28 ; CRB 024 l.58-63 */
 export function jetNaturelDIncantation(
   s: Jeu, p: PendingCast, lanceur: Combatant, cible: Combatant, spell: SpellLike, cat: Catalogue,
-): { difficulty: Difficulty; ward: number; missile: boolean } {
+): { difficulty: Difficulty; ward: number; sources: readonly LigneDeSource[]; missile: boolean } {
   const zoneNonPosee = !!p.zone && !p.zone.center;
   const ctx = castContextMods(s, lanceur, cible, spell, { skipWard: zoneNonPosee }, cat);
   const missile = p.missile && !zoneNonPosee;
   const discreet = !!p.discreet && castInfoIsPrayer(spell) && !!regle('priere-conviction', cat);
-  return { difficulty: missile ? 'intermediaire' : discreetPrayerDifficulty('intermediaire', discreet), ward: ctx.total + windsMagicModOf(s.battle), missile };
+  return { difficulty: missile ? 'intermediaire' : discreetPrayerDifficulty('intermediaire', discreet), ward: ctx.total + windsMagicModOf(s.battle) + (p.support?.bonus ?? 0), sources: p.support?.avantage ?? [], missile };
+}
+
+/** Le Test de groupe qu'est l'Incantation de `sort` par `lanceur`, seul jeteur, que soutient qui l'assiste
+ *  (`assistantsLibres`) ; `null` quand personne ne l'assiste ou qu'il ne sait pas incanter. ADE3 71 l.11 ; LDB 46 l.24 ;
+ *  LDB 12 l.187-198 */
+function groupeDeLIncantation(s: Jeu, lanceur: Combatant, sort: SpellLike, cat: Catalogue): ReturnType<typeof candidatsDuTest> {
+  const info = castInfo(sort);
+  const test: SujetDuJet = { skill: info.skill, characteristic: castingCharKey(lanceur, info, cat) };
+  const assistants = knowsCastingSkill(lanceur, info.skill, cat) ? assistantsLibres(s, lanceur, test) : [];
+  if (!assistants.length) return null;
+  return candidatsDuTest({
+    membres: [lanceur], impose: lanceur, soutiens: () => assistants, valeurEtrangere: castingValue(lanceur, info, cat),
+  }, test, { difficulty: 'intermediaire' }, cat);
+}
+
+/** Le Soutien de l'Incantation de `sort` par `lanceur` : celui du lancement en attente, sinon celui qui lui serait proposé
+ *  (`groupeDeLIncantation`). ADE3 71 l.11 */
+function soutienDeLIncantation(s: Jeu, lanceur: Combatant, sort: SpellLike, cat: Catalogue): SupportDetail | undefined {
+  const pc = s.pendingCast;
+  return pc?.casterId === lanceur.id && pc.spellId === sort.id ? pc.support : groupeDeLIncantation(s, lanceur, sort, cat)?.propose.support;
 }
 
 /** Test d'Incantation (verbe `lancer` du flux `incantation`, `FLOWS.incantation.onRoll`). */
@@ -6648,10 +6673,10 @@ export function lancerLIncantation(get: Get, set: SetFn): void {
   const target = actorIn(get(), pc.targetId);
   const spell = effectiveSpellOf(pc, get().catalogue); // NI ×2 si lecture au grimoire (LDB 47 l.21)
   if (!caster || !target || !spell) return;
-  const { difficulty, ward, missile } = jetNaturelDIncantation(get(), pc, caster, target, spell, get().catalogue);
+  const { difficulty, ward, sources, missile } = jetNaturelDIncantation(get(), pc, caster, target, spell, get().catalogue);
   const res = missile
-    ? resolveMagicMissile(caster, target, spell, battleRng(), ward, seaMagicContext(get()), undefined, undefined, get().catalogue)
-    : resolveCasting(caster, spell, battleRng(), difficulty, ward, seaMagicContext(get()), undefined, undefined, pc.rituel?.niMods, get().catalogue);
+    ? resolveMagicMissile(caster, target, spell, battleRng(), ward, seaMagicContext(get()), undefined, undefined, get().catalogue, sources)
+    : resolveCasting(caster, spell, battleRng(), difficulty, ward, seaMagicContext(get()), undefined, undefined, pc.rituel?.niMods, get().catalogue, sources);
   // Lanceur conduit par le moteur : sa Surincantation se planifie (`aiOvercastPlan`). LDB 47 l.13-17 ; LDB 41 l.21-27 ; LDB 42 l.9-13
   // Lanceur CONDUIT PAR LE MOTEUR (IA, cadence auto) : il n'a pas de modale pour trancher son
   // Incantation Critique — sa politique (`defaultCritChoice`) est son CHOIX, et elle s'ÉCRIT ici
@@ -6799,19 +6824,31 @@ function contreLanceurDOffice(membres: readonly Combatant[], cat: Catalogue): Co
   }, voieDuContreSort(cat), 'sansSiege', cat)?.actor;
 }
 
-/** Le jet du Contre-sort uni que composent les `participants` parmi `membres` (`composerLeJet`), ou son refus : aidants du
- *  même Domaine non hostiles (`soutenuPartners`), sans l'adjacence de LDB 12 l.196, arbitrage [entériné 2026-08-04] #1042.
- *  LDB 12 l.187-198 ; LDB 46 l.162 */
-function contreSortUni(membres: readonly Combatant[], participants: readonly string[], cat: Catalogue): JetDuGroupe | { refus: RaisonDuRefus } {
+/** Le jet du Contre-sort uni que composent les `participants` parmi `membres` et `aides`, qui ne jettent pas
+ *  (`composerLeJet`), ou son refus : aidants du même Domaine non hostiles (`soutenuPartners`) ou qui assistent le jeteur
+ *  (`assiste`), sans l'adjacence de LDB 12 l.196, arbitrage [entériné 2026-08-04] #1042.
+ *  LDB 12 l.187-198 ; LDB 46 l.162 ; ADE3 71 l.11 */
+function contreSortUni(membres: readonly Combatant[], participants: readonly string[], cat: Catalogue, aides: readonly Combatant[] = []): JetDuGroupe | { refus: RaisonDuRefus } {
+  const tous = [...membres, ...aides];
   const porte = candidatsDuTest({
     membres,
-    eligible: (aidant, jeteur) => soutenuPartners(jeteur, [aidant], cat).length > 0,
+    soutiens: () => tous,
+    eligible: (aidant, jeteur, sujet) => assiste(jeteur, aidant, sujet) || soutenuPartners(jeteur, [aidant], cat).length > 0,
     tenter: tenteLeContreSort(cat),
     dansLaValeur: lignesDuContreSort(cat),
   }, voieDuContreSort(cat), { difficulty: DIFFICULTE_DU_CONTRE_SORT }, cat);
   if (!porte) return { refus: { motif: 'sansJeteur' } };
-  return composerLeJet(porte.candidats, participants, (id) => membres.find((c) => c.id === id));
+  return composerLeJet(porte.candidats, participants, (id) => tous.find((c) => c.id === id));
 }
+
+/** Ceux d'`aides` que le jet des `participants` admet, chacun après les précédents (`composerLeJet`). LDB 12 l.198 */
+const aidesAdmises = (participants: readonly string[], aides: readonly string[], composer: (ids: readonly string[]) => JetDuGroupe | { refus: RaisonDuRefus }): string[] =>
+  aides.reduce<string[]>((admis, id) => ('refus' in composer([...participants, ...admis, id]) ? admis : [...admis, id]), []);
+
+/** Ceux dont l'aura assiste `meneur` sur `sujet` (`assiste`) et qui ont encore, en combat, une Action à donner.
+ *  ADE3 71 l.11 ; LDB 13 l.23 */
+const assistantsLibres = (s: Jeu, meneur: Combatant, sujet: SujetDuJet): Combatant[] =>
+  soutiensPossibles(s, meneur, sujet, []).filter((c) => assiste(meneur, c, sujet) && (!s.battle || aUneActionADonner(s.battle, c)));
 
 /** Combattants des candidats au Contre-sort `candidats` (ids → acteurs vivants de l'état). PUR. */
 export function counterspellActors(s: Jeu, candidats: readonly { id: string }[]): Combatant[] {
@@ -6992,12 +7029,17 @@ export function hoteDIncantation(get: Get, caster: Combatant, id: string): HostS
  *  ses étapes, puis un second hôte au jet figé. Hôte aussi l'incantation HORS
  *  COMBAT (couture D) : la fenêtre lit les acteurs en jeu (`actorIn`), l'owner = le lanceur — héros, ou PNJ de scène
  *  hébergé (`pnjsHeberges`) qu'aucun humain ne tient, dont l'étape se joue d'office (`jouerLHoteDOffice`) —, et les
- *  résolveurs de cast ferment le pending directement (jamais la sortie du bilan → pas de reprise IA).
+ *  résolveurs de cast ferment le pending directement (jamais la sortie du bilan → pas de reprise IA). L'hôte porte
+ *  les candidats du Test, et le lancement son Soutien proposé (`groupeDeLIncantation`).
  *
  *  RENVOIE si la fenêtre s'est ouverte : le mint refuse l'étape sans `pendingCast`, et l'appelant reste
  *  maître de la dégradation (il vient de poser le pending, il sait quoi en faire). */
 export function openCastCascade(get: Get, set: SetFn, caster: Combatant): boolean {
-  const step = hostStep(get, hoteDIncantation(get, caster, idDansLaSequence(get, `incantation-${caster.id}`, 'combat')));
+  const { pendingCast: pc, catalogue } = get();
+  const sort = pc && !pc.result ? effectiveSpellOf(pc, catalogue) : undefined;
+  const groupe = sort ? groupeDeLIncantation(get(), caster, sort, catalogue) : null;
+  if (pc && groupe) set({ pendingCast: { ...pc, support: groupe.propose.support } });
+  const step = hostStep(get, { ...hoteDIncantation(get, caster, idDansLaSequence(get, `incantation-${caster.id}`, 'combat')), ...(groupe ? { candidats: groupe.candidats } : {}) });
   if (!step) return false;
   openSequence(get, set, { title: tr('step.incantation'), icon: 'action/incanter', purpose: 'combat', steps: [step] });
   return true;
@@ -7140,6 +7182,7 @@ export function resoudreLeSortDeZone(
     chosenTableRolls: pc.chosenTableRolls,
     pose,
     rituel: pc.rituel,
+    aidants: pc.support?.ids,
   }));
 }
 
@@ -7482,23 +7525,27 @@ export function pousserLeContreSort(get: Get, set: SetFn, candidats: readonly Co
 
 /** La suite de la chaîne du Contre-sort des `candidats` : la déclaration du premier qui n'a pas déclaré, son refus de
  *  S'unir posé à sa naissance, et son « Annuler » qui passe comme « Passer » (`appliquerLaDeclarationDeContreSort`) ;
- *  sinon la bande des jeteurs. LDB 46 l.156, l.162 */
+ *  sinon les assistants des jeteurs (`assistantsDuContreSort`), qui se déclarent à leur tour, puis la bande des jeteurs.
+ *  LDB 46 l.156, l.162 ; ADE3 71 l.11 */
 function pousserLaSuiteDuContreSort(get: Get, set: SetFn, candidats: readonly DeclarationDeContreSort[]): void {
   const s = get();
   const declarant = candidats.find((d) => d.choix === undefined);
   if (!declarant) {
-    pousserLaBandeDuContreSort(get, set, candidats);
+    const assistants = assistantsDuContreSort(s, candidats);
+    if (assistants.length) pousserLaSuiteDuContreSort(get, set, [...candidats, ...assistants]);
+    else pousserLaBandeDuContreSort(get, set, candidats);
     return;
   }
   const nom = nomDe(garanti(porteurParId(s, declarant.id), declarant.id, 'déclarant du Contre-sort'));
-  const refus = refusDeSUnir(s, candidats, declarant.id);
+  const aide = declarant.soutient !== undefined;
+  const refus = aide ? null : refusDeSUnir(s, candidats, declarant.id);
   pushChoice(set, (index) => ({
     id: `${DECLARATION_DE_CONTRE_SORT_KIND}-${declarant.id}-${index}`, kind: DECLARATION_DE_CONTRE_SORT_KIND, actorId: declarant.id,
     label: tr('contreSort.trace', { name: nom }),
-    options: (['solo', 'soutenu', 'passer'] as const).map((choix) => ({
+    options: (aide ? ['soutenu', 'passer'] as const : ['solo', 'soutenu', 'passer'] as const).map((choix) => ({
       key: choix, label: tr(`valeur.declaration.${choix}`), ...(choix === 'soutenu' && refus ? { refus } : {}),
     })),
-    defaultChoice: 'solo',
+    defaultChoice: aide ? 'soutenu' : 'solo',
     meta: { contreSort: candidats },
     annulable: {},
   }));
@@ -7509,13 +7556,40 @@ function pousserLaSuiteDuContreSort(get: Get, set: SetFn, candidats: readonly De
 function appliquerLaDeclarationDeContreSort(get: Get, set: SetFn, step: CascadeStep): void {
   const choix: CounterDeclaration = step.chosen === 'solo' || step.chosen === 'soutenu' ? step.chosen : 'passer';
   const candidats = garanti(step.meta?.contreSort, step.id, 'candidats du Contre-sort');
-  pousserLaSuiteDuContreSort(get, set, candidats.map((d) => (d.id === step.actorId ? { id: d.id, choix } : d)));
+  pousserLaSuiteDuContreSort(get, set, candidats.map((d) => (d.id === step.actorId ? { ...d, choix } : d)));
 }
 
-/** La bande des jeteurs du Contre-sort que déclarent les `candidats` : une rangée par candidat qui contre seul, une pour
- *  le meneur des unis avec son Soutien (`contreSortUni`), chacune opposée au Test d'Incantation figé et portant les DR
+/** Les jets du Contre-sort que déclarent les `candidats` : un par candidat qui contre seul, un pour les unis, chacun avec
+ *  les aides qui assistent l'un de ses `membres`. LDB 46 l.156, l.162 ; ADE3 71 l.11 */
+function jetsDuContreSort(s: Jeu & CatalogueDeLaPartie, candidats: readonly DeclarationDeContreSort[]): { jet: JetDuGroupe; membres: Combatant[]; aides: Combatant[] }[] {
+  const porteur = ({ id }: DeclarationDeContreSort): Combatant => garanti(porteurParId(s, id), id, 'participant du Contre-sort');
+  const seuls = candidats.filter((d) => d.choix === 'solo').map((d) => [porteur(d)]);
+  const unis = candidats.filter((d) => d.choix === 'soutenu' && d.soutient === undefined).map(porteur);
+  return [...seuls, ...(unis.length ? [unis] : [])].flatMap((membres) => {
+    const aides = candidats.filter((d) => d.choix === 'soutenu' && membres.some((c) => c.id === d.soutient)).map(porteur);
+    const jet = contreSortUni(membres, [...membres, ...aides].map((c) => c.id), s.catalogue, aides);
+    return 'refus' in jet ? [] : [{ jet, membres, aides }];
+  });
+}
+
+/** Les assistants à déclarer des jeteurs que composent les `candidats` déclarés : ceux qui ont leur Action
+ *  (`assistantsLibres`) et que le jet admet encore (`aidesAdmises`), unis d'office quand aucun humain ne les tient.
+ *  ADE3 71 l.11 ; LDB 12 l.198 */
+function assistantsDuContreSort(s: Jeu & CatalogueDeLaPartie, candidats: readonly DeclarationDeContreSort[]): DeclarationDeContreSort[] {
+  const cat = s.catalogue;
+  return jetsDuContreSort(s, candidats).flatMap(({ jet, membres, aides }) => {
+    const jeteur = garanti(membres.find((c) => c.id === jet.id), jet.id, 'jeteur du Contre-sort');
+    const libres = assistantsLibres(s, jeteur, voieDuContreSort(cat)(jeteur)).filter((c) => !candidats.some((d) => d.id === c.id));
+    return aidesAdmises([...membres, ...aides].map((c) => c.id), libres.map((c) => c.id), (ids) => contreSortUni(membres, ids, cat, [...aides, ...libres]))
+      .map((id): DeclarationDeContreSort => ({ id, soutient: jeteur.id, ...(tenuParUnHumain(s, id) ? {} : { choix: 'soutenu' }) }));
+  });
+}
+
+/** La bande des jeteurs du Contre-sort que déclarent les `candidats` : une rangée par jet (`jetsDuContreSort`), chacune
+ *  opposée au Test d'Incantation figé et portant les DR
  *  de Dissipation, ceux de tout jet (`castTestDRModsInconditionnels`) et ceux d'une réussite (`castTestDRModsSurReussite`) ;
- *  l'essai du Round consommé par chaque engagé. Aucun jeteur, aucune bande. LDB 46 l.156, l.162 ; LDB 12 l.189 ; LDB 10 l.19 */
+ *  l'essai du Round consommé par chaque lanceur engagé, l'Action payée par chaque assistant (`payerLesActions`). Aucun
+ *  jeteur, aucune bande. LDB 46 l.156, l.162 ; LDB 12 l.189 ; LDB 10 l.19 ; ADE3 71 l.11 */
 function pousserLaBandeDuContreSort(get: Get, set: SetFn, candidats: readonly DeclarationDeContreSort[]): void {
   const s = get();
   const cat = s.catalogue;
@@ -7524,14 +7598,14 @@ function pousserLaBandeDuContreSort(get: Get, set: SetFn, candidats: readonly De
   const caster = garanti(porteurParId(s, pc.casterId), pc.casterId, 'lanceur du Sort contré');
   const spell = garanti(effectiveSpellOf(pc, cat), pc.spellId, 'Sort contré');
   const porteur = (id: string): Combatant => garanti(porteurParId(s, id), id, 'jeteur du Contre-sort');
-  const seuls = candidats.filter((d) => d.choix === 'solo').map((d) => [porteur(d.id)]);
-  const unis = candidats.filter((d) => d.choix === 'soutenu').map((d) => porteur(d.id));
-  const jets = [...seuls, ...(unis.length ? [unis] : [])].flatMap((membres) => {
-    const jet = contreSortUni(membres, membres.map((c) => c.id), cat);
-    return 'refus' in jet ? [] : [{ jet, membres }];
-  });
+  const jets = jetsDuContreSort(s, candidats);
   if (!jets.length) return;
   for (const { membres } of jets) for (const c of membres) c.dispelledThisRound = true;
+  for (const { jet, aides } of jets) {
+    if (!aides.length) continue;
+    const entite = entiteDAction('dissipation');
+    journaliser(get, set, payerLesActions(get, set, aides.map((c) => c.id), entite), 'information', { actorId: jet.id, entite });
+  }
   set(touchActors(get()));
   pushBand(get, set, (index) => ({
     id: `${CONTRE_SORT_KIND}-${caster.id}-${index}`, kind: CONTRE_SORT_KIND,
@@ -7979,6 +8053,8 @@ export function applyCast(
     opposedOutcome?: Record<string, { resisted: boolean; margin: number }>;
     pose?: Required<PoseDeZone>;
     rituel?: RituelEnCours;
+    /** Ceux qui ont soutenu le Test, chacun pour son Action (`payerLesActions`). ADE3 71 l.11 */
+    aidants?: readonly string[];
   },
 ) {
   const suitesAvant = comptePorteursDeSuite(get());
@@ -8250,6 +8326,7 @@ export function applyCast(
   // Point d'émission = incantation résolue (LDB 46, post-runCastFlow). Inerte sans donnée. Hors combat :
   // battle absent, runCombatHooks('onCastResolved') est un no-op (aucune machinerie abonnée).
   emitCombatEvent('onCastResolved', { get, set, battle: battle!, self: caster, targets: res.cast && !res.dispelled ? ciblesDuLancer : undefined, sink: (entree) => logLines.push(entree), triggerCtx: { ...(ancre ? { victim: ancre } : {}), rng: battleRng() } });
+  if (extras?.aidants?.length) logLines.push(...payerLesActions(get, set, extras.aidants, entiteDAction('incantation')));
   finishPlayerAction(get, set, { auteur: caster.id }, logLines, 'sort'); // sortie commune combat (log+conso Action) / hors combat (journal)
   // VDM 02 l.391
   if (rituel && (!res.cast || res.dispelled)) {
@@ -10503,27 +10580,36 @@ function appliquerLaRecharge(get: Get, set: SetFn, step: CascadeStep & { result:
 
 /** L'étape de la dissipation du Sort `cible` par `lanceur` : tentée par le lanceur et les lanceurs du même Domaine qui ne
  *  lui sont pas hostiles (`soutenuPartners`) et ont encore leur Action, chacun sur sa Caractéristique d'incantation, un
- *  aidant adjacent au jeteur en combat. LDB 46 l.158-162 ; VDM 02 l.182-184 ;
- *  LDB 12 l.187-200 */
+ *  aidant adjacent au jeteur en combat ; qui assiste le jeteur (`assistantsLibres`) le soutient sans être lanceur, et le
+ *  jet proposé le compte. LDB 46 l.158-162 ; VDM 02 l.182-184 ; LDB 12 l.187-200 ; ADE3 71 l.11 */
 export function etapeDeDissipation(get: Get, lanceur: Combatant, cible: DispellableSpell): BuiltCascadeStep | undefined {
   const s = get();
   const cat = s.catalogue;
   const battle = s.battle;
   const partenaires = soutenuPartners(lanceur, battle ? battle.combatants : s.party, cat).filter((c) => !battle || aUneActionADonner(battle, c));
-  return monoStep({
+  const membres = [lanceur, ...partenaires];
+  const voie = voieDuContreSort(cat);
+  const etape = monoStep({
     id: idDansLaSequence(get, DISSIPATION_KIND), kind: DISSIPATION_KIND, label: dataLabel(cible.label), difficulty: 'intermediaire',
     stake: stakeRef('flux', 'dissipation-test', { values: { ni: cible.ni } }, cat),
     groupe: {
-      membres: [lanceur, ...partenaires],
+      membres,
       sansAidantPropose: true,
-      eligible: (aidant, jeteur, sujet) => soutenuPartners(jeteur, [aidant], cat).length > 0 && (adjacentAuMeneur(s, jeteur, sujet, cat)?.(aidant) ?? true),
+      soutiens: (jeteur, sujet) => [...membres, ...assistantsLibres(s, jeteur, sujet).filter((c) => !membres.some((m) => m.id === c.id))],
+      eligible: (aidant, jeteur, sujet) => (assiste(jeteur, aidant, sujet) || soutenuPartners(jeteur, [aidant], cat).length > 0) && (adjacentAuMeneur(s, jeteur, sujet, cat)?.(aidant) ?? true),
       tenter: tenteLeContreSort(cat),
     },
-    test: voieDuContreSort(cat),
+    test: voie,
     extendedDrTarget: cible.ni,
     meta: { lanceur: lanceur.id, sort: cible.spellId, lanceurDuSort: cible.casterId, libelle: cible.label, source: entiteDAction('dissipation-sort') },
     annulable: {},
   }, cat);
+  const candidats = candidatsDeLEtape(etape);
+  const jeteur = membres.find((c) => c.id === etape?.actorId);
+  if (!etape || !candidats || !jeteur) return etape;
+  const composer = (ids: readonly string[]) => composerLeJet(candidats, ids, (id) => porteurParId(s, id));
+  const jet = composer([jeteur.id, ...aidesAdmises([jeteur.id], assistantsLibres(s, jeteur, voie(jeteur)).map((c) => c.id), composer)]);
+  return 'refus' in jet ? etape : avecLaLigneDe(etape, jet);
 }
 
 /** Applique la dissipation jetée `step` : le cumul de l'équipe (`progresDeDissipation`) écrit sur chaque participant, le
@@ -10572,7 +10658,7 @@ export function etapeDeFocalisation(get: Get, lanceur: Combatant, spell: SpellDa
     groupe: {
       membres: [lanceur], impose: lanceur,
       valeurEtrangere: focalisationValue(lanceur, skill, cat) + windsMagicModOf(s.battle), dansLaValeur: () => nommees,
-      soutiens: (jeteur, sujet) => soutiensPossibles(s, jeteur, sujet, []).filter((c) => assiste(jeteur, c, sujet) && (!s.battle || aUneActionADonner(s.battle, c))),
+      soutiens: (jeteur, sujet) => assistantsLibres(s, jeteur, sujet),
     },
     stake: stakeRef('flux', 'focalisation-test', { values: { ni } }, cat),
     bonusSlOnSuccess: castTestDRModsSurReussite(lanceur, 'focalisation', ctx, cat),

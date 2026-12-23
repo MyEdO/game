@@ -23,7 +23,10 @@ import { categoryByKey } from './codex/registry';
 import { adjacentAuMeneur, runFlow } from './combatEffects';
 import { touchActors } from './combatOrParty';
 import { fenetreDesParticipants } from './cascade';
-import { avanceEtapeCascade } from './cascade.testkit';
+import { avanceEtapeCascade, draineEtapes } from './cascade.testkit';
+import { castSpell, previewCast } from './combatFlow';
+import { fenetreDIncantation } from './fenetreDIncantation';
+import { imposerLesD100 } from './battleRng.testkit';
 import { inBattleId, porteurParId } from './monde/combatants';
 import { testFlow } from './monde/flow';
 import { openPartyTest, participantsDuJet } from './rollSeam';
@@ -213,6 +216,236 @@ describe('Focalisation en combat', () => {
     banc.setState({ party: g().party.map((h) => (h.id === maitre.id ? h : { ...h, skills: maitre.skills })) });
     expect(focaliser(maitre).support?.ids).toEqual(['pos-a']);
     expect(etape().candidats?.map((c) => [c.id, c.eligibles.map((a) => a.id)])).toEqual([[maitre.id, ['pos-a']]]);
+  });
+});
+
+/** Le maître à `valeur`, qui sait Langue (Magick), et ses familiers `uids`. */
+const poserLeMage = (valeur: number, uids?: readonly string[]): Combatant => {
+  const maitre = poser(valeur, uids);
+  const mage = { ...maitre, skills: [...maitre.skills, { id: 'langue', spec: 'magick', characteristic: 'intelligence', advances: 10 }] as Combatant['skills'] };
+  banc.setState({ party: g().party.map((h) => (h.id === maitre.id ? { ...h, skills: mage.skills } : h)) });
+  return mage;
+};
+/** Le familier `uid` a déjà joué son tour ce Round. */
+const aJoue = (uid: string) => {
+  const battle = g().battle!;
+  banc.setState({ battle: { ...battle, order: [uid, ...battle.order.filter((id) => id !== uid)], turn: 1 } });
+};
+const MALEFICE = { label: 'Malédiction', characteristic: 'agilite', bonus: -10, duration: { scale: 'rounds', left: 9 }, spell: { spellId: 'malefice', ni: 9, casterId: 'x', label: 'Maléfice' } };
+
+describe('la dissipation d’un Sort permanent', () => {
+  const dissiper = (maitre: Combatant) => {
+    Object.assign(lu(maitre.id), { activeEffects: [MALEFICE] });
+    banc.setState(touchActors(g()));
+    g().dissiperLeSort(maitre.id, 'malefice', 'x');
+    expect(g().refus?.raison).toBeUndefined();
+    return etape();
+  };
+
+  it('hors combat : proposé d’emblée, retirable', () => {
+    const maitre = poserLeMage(35);
+    const e = dissiper(maitre);
+    expect([e.actorId, e.support?.ids, e.target]).toEqual([maitre.id, ['pos-a'], 55]);
+    g().jetRegler('cascade', 'participants', [maitre.id], e.id);
+    expect([etape().target, participantsDuJet(etape())]).toEqual([45, [maitre.id]]);
+  });
+
+  it.each([[4, ['pos-a'], 55], [5, [], 45]] as const)('en combat, à %i mètres : %j, cible %i', (metres, ids, cible) => {
+    const maitre = poserLeMage(35);
+    engager(maitre, { 'pos-a': metres });
+    const e = dissiper(maitre);
+    expect([e.support?.ids ?? [], e.target]).toEqual([ids, cible]);
+  });
+
+  it('deux familiers : +20 sous le Bonus du maître, chacun paie son Action au jet', () => {
+    const maitre = poserLeMage(35, ['pos-a', 'pos-b']);
+    engager(maitre, { 'pos-a': 1, 'pos-b': 4 });
+    const e = dissiper(maitre);
+    expect(e.target).toBe(65);
+    g().jetLancer('cascade', e.id);
+    expect(etape().result).toMatchObject({ target: 65 });
+    avanceEtapeCascade(g);
+    expect([lu('pos-a'), lu('pos-b')].map((b) => !!b.loseNextAction)).toEqual([true, true]);
+  });
+
+  it('au-delà du Bonus du maître, un seul est proposé', () => {
+    expect(dissiper(poserLeMage(15, ['pos-a', 'pos-b'])).support?.ids).toEqual(['pos-a']);
+  });
+
+  it('sans Action à donner, il ne se propose pas', () => {
+    const maitre = poserLeMage(35);
+    engager(maitre, { 'pos-a': 1 });
+    aJoue('pos-a');
+    expect(dissiper(maitre).support?.ids ?? []).toEqual([]);
+  });
+
+  it('un lanceur du même Domaine reste possible et non proposé', () => {
+    const maitre = poserLeMage(35);
+    const autre = g().party[1];
+    banc.setState({ party: [g().party[0], { ...autre, skills: g().party[0].skills }] });
+    const e = dissiper(maitre);
+    expect(e.support?.ids).toEqual(['pos-a']);
+    expect(e.candidats?.map((c) => [c.id, c.eligibles.map((a) => a.id)])).toEqual([[maitre.id, [autre.id, 'pos-a']], [autre.id, [maitre.id]]]);
+  });
+});
+
+describe('le Contre-sort', () => {
+  /** Un ennemi lance Carreau sur le maître ; le jet tombé, l'hôte cède la main au Contre-sort. */
+  const subirLeCarreau = (maitre: Combatant) => {
+    const { battle } = g();
+    const ennemi = battle!.combatants.find((c) => c.kind === 'ennemi')!;
+    Object.assign(ennemi, { skills: [{ id: 'langue', spec: 'magick', characteristic: 'intelligence', advances: 30 }], spells: ['carreau'], pos: { ...lu(maitre.id).pos!, y: lu(maitre.id).pos!.y + 2 } });
+    ennemi.characteristics.intelligence = 40;
+    imposerLesD100(31);
+    castSpell(g, banc.setState, ennemi, lu(maitre.id), 'carreau');
+    if (!g().pendingCast!.result) g().jetLancer('incantation');
+    if (etape().jet === 'incantation') g().jetValider('incantation');
+  };
+  const declarer = (choix: string) => {
+    g().jetRegler('cascade', 'choix', choix, etape().id);
+    g().jetValider('cascade');
+  };
+  const rangees = () => etape().participants!.map((p) => [p.id, p.target]);
+
+  it('le maître contre, son familier se déclare ensuite, proposé pour s’unir', () => {
+    const maitre = poserLeMage(35);
+    engager(maitre, { 'pos-a': 4 });
+    subirLeCarreau(maitre);
+    expect([etape().actorId, etape().defaultChoice]).toEqual([maitre.id, 'solo']);
+    declarer('solo');
+    expect([etape().actorId, etape().defaultChoice, etape().options!.map((o) => o.key)]).toEqual(['pos-a', 'soutenu', ['soutenu', 'passer']]);
+    declarer('soutenu');
+    expect(rangees()).toEqual([[maitre.id, 55]]);
+    expect(etape().participants![0].mods).toContainEqual(expect.objectContaining({ value: 10, by: [{ id: 'pos-a' }] }));
+    expect([!!lu('pos-a').loseNextAction, lu(maitre.id).loseNextAction, lu('pos-a').dispelledThisRound]).toEqual([true, undefined, undefined]);
+    g().jetLancer('cascadeEnBande', maitre.id);
+    expect(etape().participants![0].result).toMatchObject({ target: 55 });
+  });
+
+  it('il passe : la cible redescend et il garde son Action', () => {
+    const maitre = poserLeMage(35);
+    engager(maitre, { 'pos-a': 4 });
+    subirLeCarreau(maitre);
+    declarer('solo');
+    declarer('passer');
+    expect([rangees(), lu('pos-a').loseNextAction]).toEqual([[[maitre.id, 45]], undefined]);
+  });
+
+  it('le maître passe : son familier n’est pas demandé', () => {
+    const maitre = poserLeMage(35);
+    engager(maitre, { 'pos-a': 4 });
+    subirLeCarreau(maitre);
+    declarer('passer');
+    expect(g().pendingCascade?.participants.some((e) => e.actorId === 'pos-a') ?? false).toBe(false);
+  });
+
+  it('deux familiers : +20', () => {
+    const maitre = poserLeMage(35, ['pos-a', 'pos-b']);
+    engager(maitre, { 'pos-a': 1, 'pos-b': 4 });
+    subirLeCarreau(maitre);
+    for (const choix of ['solo', 'soutenu', 'soutenu']) declarer(choix);
+    expect(rangees()).toEqual([[maitre.id, 65]]);
+  });
+
+  it.each([['à 5 mètres', 5, false], ['sans Action à donner', 4, true]] as const)('%s, il ne se propose pas', (_cas, metres, joue) => {
+    const maitre = poserLeMage(35);
+    engager(maitre, { 'pos-a': metres });
+    if (joue) aJoue('pos-a');
+    subirLeCarreau(maitre);
+    declarer('solo');
+    expect(rangees()).toEqual([[maitre.id, 45]]);
+  });
+});
+
+describe('l’Incantation', () => {
+  const incanter = (maitre: Combatant, sort = SORT) => {
+    castSpell(g, banc.setState, lu(maitre.id), lu(maitre.id), sort);
+    expect(g().refus?.raison).toBeUndefined();
+    return fenetreDIncantation(g())!;
+  };
+  const apercu = (maitre: Combatant, sort = SORT) => previewCast(lu(maitre.id), entreeDe('spells', sort, cat())!, { ctx: { s: g(), target: lu(maitre.id) } }, cat()).target;
+  const retirer = (maitre: Combatant) => g().jetRegler('incantation', 'participants', [maitre.id]);
+
+  it('hors combat : +10, la même valeur au survol, à la fenêtre et au jet', () => {
+    const maitre = poserLeMage(35);
+    expect(apercu(maitre)).toBe(55);
+    const { ligne } = incanter(maitre);
+    expect([ligne.base, ligne.target]).toEqual([45, 55]);
+    expect(ligne.mods).toContainEqual(expect.objectContaining({ value: 10, by: [{ id: 'pos-a' }] }));
+    g().jetLancer('incantation');
+    expect(g().pendingCast!.result).toMatchObject({ target: 55, base: 45 });
+  });
+
+  it.each([[4, 55], [5, 45]] as const)('en combat, à %i mètres : cible %i', (metres, cible) => {
+    const maitre = poserLeMage(35);
+    engager(maitre, { 'pos-a': metres });
+    expect([apercu(maitre), incanter(maitre).ligne.target]).toEqual([cible, cible]);
+  });
+
+  it('deux familiers : +20, un seul sous un Bonus de 1', () => {
+    expect(incanter(poserLeMage(35, ['pos-a', 'pos-b'])).ligne.target).toBe(65);
+    g().jetAnnuler('incantation');
+    expect(incanter(poserLeMage(15, ['pos-a', 'pos-b'])).ligne.target).toBe(35);
+  });
+
+  it('nommé et retirable : la cible redescend, et il garde son Action', () => {
+    const maitre = poserLeMage(35);
+    engager(maitre, { 'pos-a': 1 });
+    incanter(maitre);
+    const { participants } = fenetreDesParticipants(g())!;
+    expect([participants!.choisies, participants!.options.map((o) => o.libelle)]).toEqual([[maitre.id, 'pos-a'], [lu(maitre.id).label, lu('pos-a').label]]);
+    retirer(maitre);
+    expect(fenetreDIncantation(g())!.ligne.target).toBe(45);
+    g().jetLancer('incantation');
+    expect(g().pendingCast!.result!.target).toBe(45);
+    draineLIncantation();
+    expect([g().battle!.acted, lu('pos-a').loseNextAction]).toEqual([true, undefined]);
+  });
+
+  /** Ferme l'incantation jetée et ses suites. */
+  const draineLIncantation = () => {
+    if (g().pendingCast?.result?.isCritical) g().jetRegler('incantation', 'effetCritique', 'puissance');
+    g().jetValider('incantation');
+    draineEtapes(g);
+  };
+
+  it('retenu, il paie son Action une fois le Sort résolu ; la relance garde la cible', () => {
+    const maitre = poserLeMage(35);
+    engager(maitre, { 'pos-a': 1 });
+    lu(maitre.id).fortune = 1;
+    incanter(maitre);
+    imposerLesD100(98, 42);
+    g().jetLancer('incantation');
+    g().jetRelancer('incantation');
+    expect(g().pendingCast!.result).toMatchObject({ roll: 42, target: 55 });
+    expect(lu('pos-a').loseNextAction).toBeUndefined();
+    draineLIncantation();
+    expect(lu('pos-a').loseNextAction).toMatchObject({ kind: 'action', id: 'incantation' });
+  });
+
+  it('sans Action à donner, il ne se propose pas', () => {
+    const maitre = poserLeMage(35);
+    engager(maitre, { 'pos-a': 1 });
+    aJoue('pos-a');
+    expect(incanter(maitre).ligne.target).toBe(45);
+  });
+
+  it('une Prière se teste à Prière : elle ne gagne rien', () => {
+    const maitre = poserLeMage(35);
+    banc.setState({ party: g().party.map((h) => (h.id === maitre.id ? { ...h, skills: [...h.skills, { id: 'priere', characteristic: 'sociabilite', advances: 10 }] as Combatant['skills'], talents: [...h.talents, { talentId: 'beni', spec: 'sigmar', times: 1 }] } : h)) });
+    const { ligne } = incanter(maitre, 'benediction-de-courage');
+    expect(ligne.target).toBe(ligne.base);
+    expect([g().pendingCast!.support, etape().candidats]).toEqual([undefined, undefined]);
+  });
+
+  it('au 5e, son aide est un Avantage du jet', () => {
+    banc = ouvrirLeBanc({ catalogue: catalogueDuJeu5e() });
+    const maitre = poserLeMage(35);
+    incanter(maitre);
+    const { avantage } = g().pendingCast!.support!;
+    g().jetLancer('incantation');
+    expect(g().pendingCast!.result!.sources).toEqual(avantage);
+    expect(avantage).toHaveLength(1);
   });
 });
 

@@ -2806,6 +2806,7 @@ export function reglagesDuCombat(get: Get, set: Set): Pick<CorpsDesReglages, 'at
         const pc = garanti(get().pendingCast, 'pendingCast', 'cap de la poussée');
         set({ pendingCast: { ...pc, directionDePoussee: cap } });
       },
+      participants: (ids) => poserLesParticipants(get, set, ids),
       discret: (discreet) => {
         const pc = get().pendingCast;
         if (pc) set({ pendingCast: { ...pc, discreet } });
@@ -3348,6 +3349,7 @@ export function cloturesDuCombat(get: Get, set: Set) {
           conjureForm: pc.conjureForm,
           opposedOutcome: pc.opposedOutcome,
           rituel: pc.rituel,
+          aidants: pc.support?.ids,
         });
       });
     },
