@@ -7,7 +7,7 @@
 import { Combatant } from './types';
 import type { OpPassive, PassiveMod } from './ops';
 import type { CodexTarget } from './ruleRefs';
-import { resolveQualities, qualitySocMods } from './qualities/dispatch';
+import { resolveQualities } from './qualities/dispatch';
 import { isWearable, type GabaritDObjet } from './items';
 import { ligneDeRegle, refDeRegle } from './reglesChiffrees';
 import { possessionASaTaille } from './size';
@@ -102,15 +102,4 @@ export function horsDeSaTailleMods(c: Pick<Combatant, 'items' | 'size' | 'weapon
   if (!ligne) return [];
   const penalite: ModDeTest = 'dr' in ligne ? { op: 'testMod', amount: ligne.dr, unite: 'dr' } : { op: 'testMod', amount: 'value' in ligne ? ligne.value : 0 };
   return tests.map((t): PassiveMod => ({ op: { ...penalite, ...t }, kind: 'intrinseque', label: ligne.label, src: refDeRegle('possession-pas-a-sa-taille') }));
-}
-
-/** Modificateurs de Sociabilité (≤ 0) des objets ÉQUIPÉS de `c` (objet Laid), UN PAR QUALITÉ émettrice, dans l'unité de
- *  son passif : le `src` porte la qualité, que nomme le détail du jet. LDB 60 l.54 ; CRB 084 l.47 */
-export function wornSocialMods(c: Combatant, cat: Catalogue = catalogueDuProcessus()): PassiveMod[] {
-  const out: PassiveMod[] = [];
-  for (const piece of c.items ?? []) {
-    if (!piece.equipped) continue;
-    for (const q of qualitySocMods(piece, cat)) out.push({ op: { op: 'testMod', amount: q.amount, characteristic: 'sociabilite', ...(q.unite ? { unite: q.unite } : {}) }, kind: 'intrinseque', src: { category: 'qualities', id: q.id } });
-  }
-  return out;
 }

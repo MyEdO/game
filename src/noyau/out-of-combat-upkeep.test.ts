@@ -205,6 +205,7 @@ describe('Entretien des États à l’horloge (LDB 13 l.45-47)', () => {
     const sondeBrule = espionneEffets(brule, []);
     banc.setState({ party: [brule] });
     avancer(banc, 3);
+    draineEtapes(banc.getState);
     expect(sondeBrule.lectures).toBeGreaterThan(sonde.lectures);
     expect(porteur(banc, brule).wounds.current).toBeLessThan(10);
   });

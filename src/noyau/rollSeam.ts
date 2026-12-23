@@ -43,7 +43,7 @@ import type { SeuilDeSauvegarde } from '../engine/traits/dispatch';
 import type {
   CascadeStep, CascadeStepMeta, BatchParticipant, CascadeAggregate, CascadeSecondRead, PendingCascade, CascadeTableDecl, CascadeTableResult, RevealEntry,
   PendingDeviation, PendingBladeTrap, PendingCritSeverity, PendingMiscastStep, PendingMutationStep,
-  SeuilVerdict, PendingWardSave, PendingCasseDArme, PendingDeuxJets, CascadeDeResult, OpposedFreeze, CandidatDuTest, JetDuGroupe, LigneDuCran,
+  SeuilVerdict, PendingWardSave, PendingAbsorption, PendingCasseDArme, PendingDeuxJets, CascadeDeResult, OpposedFreeze, CandidatDuTest, JetDuGroupe, LigneDuCran,
 } from './pendings';
 import type { BuiltCascadeStep } from './stepBrand';
 import type { PlayerText } from '../i18n/playerText';
@@ -110,6 +110,7 @@ import {
   ligneSansJet,
   probabiliteDeReussite,
   refusSansJet,
+  reverseRoll,
   type CeQueTeste,
   type CibleMesuree,
   type EchecSansJet,
@@ -417,7 +418,7 @@ export interface BandSpec {
    *  résolue. */
   psychologieDeCombat?: CascadeStep['psychologieDeCombat'];
   psychologieDeRencontre?: CascadeStep['psychologieDeRencontre'];
-  /** Contexte du Test des rangées (`CascadeStepCore.contexte`). */
+  /** Contexte du Test des rangées (`CascadeStepCore.contexte`), porté par chacune qui n'en dit pas un autre. */
   contexte?: ContexteDeTest;
   /** Le DR exigé du Test des rangées (`CascadeStepCore.requireSL`). */
   requireSL?: number;
@@ -451,7 +452,7 @@ export function bandStep(spec: BandSpec, rows: readonly BatchParticipant[]): Bui
     ...(spec.icon ? { icon: spec.icon } : {}),
     ...(porteurs.size > 1 ? { groupOwner: true } : { actorId: rows[0].id }),
     aggregate: spec.aggregate ?? 'none',
-    participants: rows.map(temoinSiSansJet),
+    participants: rows.map((r) => temoinSiSansJet(spec.contexte && !r.contexte ? { ...r, contexte: spec.contexte } : r)),
     ...(spec.stake ? { stake: spec.stake } : {}),
     ...(spec.menace ? { menace: spec.menace } : {}),
     ...(spec.psychologieDeCombat ? { psychologieDeCombat: spec.psychologieDeCombat } : {}),
@@ -964,7 +965,7 @@ export function openPartyTest(
 
 /**
  * FORME STÉRÉOTYPÉE 2/2 (#352 extension) : dé du siège MONDE — recherche d'acheteur, chance d'un péril
- * d'auteur, désertion : aucune compétence, un NOMBRE VISÉ posé par l'appelant. L'étape est celle de
+ * d'auteur : aucune compétence, un NOMBRE VISÉ posé par l'appelant. L'étape est celle de
  * `worldStep` (possession `worldOwner`, même lecture `'seuil'`, même verdict exigé) ; sa SURFACE
  * est celle de son porteur, dérivé de l'étape (`ouvrirLEtape`). SOURCE UNIQUE, cf.
  * `openPartyTest`.
@@ -1195,6 +1196,8 @@ export interface ChoiceSpec {
   piegeLame?: PendingBladeTrap;
   /** CHARGE de l'applier de garde (`gardeDeDeuxJets`) : l'étape doublée et ses deux jets. */
   deuxJets?: PendingDeuxJets;
+  /** CHARGE de l'applier `imparfaiteAIgnorer` : l'Imparfaite qui se tire si elle est subie. ADE II 04 l.450 */
+  incantationImparfaite?: PendingMiscastStep;
   meta?: CascadeStepMeta;
   /** L'étape s'annule sans choix (`annulerLEtapeCourante`), ses étapes de `remplacement` posées derrière elle. */
   annulable?: CascadeStep['annulable'];
@@ -1245,6 +1248,7 @@ export function choiceStep(spec: ChoiceSpec): BuiltCascadeStep | undefined {
     ...(spec.deviation ? { deviation: spec.deviation } : {}),
     ...(spec.piegeLame ? { piegeLame: spec.piegeLame } : {}),
     ...(spec.deuxJets ? { deuxJets: spec.deuxJets } : {}),
+    ...(spec.incantationImparfaite ? { incantationImparfaite: spec.incantationImparfaite } : {}),
     ...(spec.meta ? { meta: spec.meta } : {}),
     ...(spec.annulable ? { annulable: spec.annulable } : {}),
   // eslint-disable-next-line murs/marques -- #1262 : porte `choiceStep` du seam — forger `BuiltCascadeStep` depuis sa spec est son corps de métier.
@@ -1669,11 +1673,11 @@ export const plusBas = (_get: Get, _etape: unknown, [a, b]: readonly [{ roll: nu
  * CONSTRUCTEUR de l'étape de GARDE (#6002) : l'étape à table ou à dé nu `etape` est DOUBLÉE. Ses deux jets sont tirés AU
  * MONTAGE par le résolveur unique (`rollTableStep` ou `roulerDe`, RNG des dés de la cascade `battleRng`, celui des pilotes de
  * `cascade.ts`), puis offerts en `choix` à `choisit` ; la politique du `kind` doublé pose le `defaultChoice` (à dé nu :
- * `plusHaut`). `impose` : la garde que la règle impose au lieu du choix, l'étape née tranchée à son jet (`chosen`). L'applicateur
+ * `plusHaut`). `inverse` : le second jet d'une table est le premier, chiffres inversés. `impose` : la garde que la règle impose au lieu du choix, l'étape née tranchée à son jet (`chosen`). L'applicateur
  * (`TABLES.appliers`) insère l'étape doublée déjà tirée au jet gardé. Un `forcedRoll` déjà présent au montage : pas de
- * garde, l'étape doublée telle quelle. MSRC 17 l.307 ; CRB 021 l.141 ; CRB 086 l.304
+ * garde, l'étape doublée telle quelle. MSRC 17 l.307 ; CRB 021 l.141 ; CRB 086 l.304 ; ADE II 04 l.248
  */
-export function gardeDeDeuxJets(get: Get, etape: TableSpec | DieStepSpec, choisit: string, impose?: PolitiqueDeGarde): BuiltCascadeStep | undefined {
+export function gardeDeDeuxJets(get: Get, etape: TableSpec | DieStepSpec, choisit: string, { impose, inverse = false }: { impose?: PolitiqueDeGarde; inverse?: boolean } = {}): BuiltCascadeStep | undefined {
   if ('spec' in etape) {
     const pose = dieStep(etape);
     if (!pose?.de || etape.forcedRoll != null) return pose;
@@ -1684,7 +1688,8 @@ export function gardeDeDeuxJets(get: Get, etape: TableSpec | DieStepSpec, choisi
   }
   if (etape.table.forcedRoll != null) return tableStep(etape);
   const rng = battleRng();
-  const jets: DeuxJets = [rollTableStep(etape.table, rng, { get }), rollTableStep(etape.table, rng, { get })];
+  const premier = rollTableStep(etape.table, rng, { get });
+  const jets: DeuxJets = [premier, rollTableStep(inverse ? { ...etape.table, forcedRoll: reverseRoll(premier.roll) } : etape.table, rng, { get })];
   const garde = (impose ?? tablesPosees().politiquesDeGarde[etape.kind] ?? plusHaut)(get, etape, jets);
   const options = jets.map((j) => t('step.jetDeGarde', { roll: j.roll, ligne: j.lines[0] ?? j.id }));
   const choix = etapeDeGarde(etape, choisit, options, garde, { etape, jets });
@@ -1889,9 +1894,13 @@ export interface DieStepSpec {
   /** LECTURE EN SEUIL du tirage (#1508, `seuilAtteint`) : l'Indice contre lequel le total se lit.
    *  Déclaré à l'étape — c'est lui que la rangée MONTRE (« 1d10 : 8 ≥ Protection (6+) »). */
   seuil?: SeuilDeSauvegarde;
+  /** LECTURE DÉ PAR DÉ d'un lot (`CascadeDeDecl.chacunSous`). MDG 14 l.187-202 */
+  chacunSous?: number;
   /** CHARGE de l'étape de sauvegarde (#1508) : les seuils restants + la suite du coup suspendu, que
    *  l'applier ré-entre : la donnée vit SUR l'étape. */
   wardSave?: PendingWardSave;
+  /** CHARGE de l'étape d'absorption : l'objet qui retranche le dé, et la suite du coup suspendu. ADE II 04 l.481 */
+  absorption?: PendingAbsorption;
   /** CHARGE d'une étape de la grappe de dés d'une CASSE D'ARME (#1508 T3b-4) : les dés déjà tombés +
    *  le point d'application qui les consommera (`applyOups`/`applyBladeTrap`). */
   casse?: PendingCasseDArme;
@@ -1927,8 +1936,10 @@ export function dieStep(spec: DieStepSpec): BuiltCascadeStep | undefined {
       ...(spec.forcedRoll != null ? { forcedRoll: spec.forcedRoll } : {}),
       ...(spec.unite ? { unite: spec.unite } : {}),
       ...(spec.seuil ? { seuil: spec.seuil } : {}),
+      ...(spec.chacunSous !== undefined ? { chacunSous: spec.chacunSous } : {}),
     },
     ...(spec.wardSave ? { wardSave: spec.wardSave } : {}),
+    ...(spec.absorption ? { absorption: spec.absorption } : {}),
     ...(spec.casse ? { casse: spec.casse } : {}),
     ...(spec.stake ? { stake: spec.stake } : {}),
     ...(spec.meta ? { meta: spec.meta } : {}),
@@ -2058,9 +2069,9 @@ export function openSequence(get: Get, set: Set, opts: {
   icon?: IconId;
   purpose: PendingCascade['purpose'];
   steps: readonly BuiltCascadeStep[];
-  borne?: 'turnBoundary' | 'roundBoundary' | 'combatEndBoundary' | { mortaliteDuRound: NonNullable<PendingCascade['mortaliteDuRound']> }
+  borne?: 'turnBoundary' | 'roundBoundary' | 'combatEndBoundary'
     | { ouvertureDuCombat: NonNullable<PendingCascade['ouvertureDuCombat']> };
-  mortaliteDuRound?: never;
+  repriseDuRound?: never;
   ouvertureDuCombat?: never;
   travelHalt?: never;
   restNights?: never;

@@ -215,6 +215,7 @@ import {
   castTestDRModsInconditionnels,
   castTestOf,
   castTestTarget,
+  castAfterCrit,
   castInfoIsPrayer,
   incantationCritique,
   reserveAuDr,
@@ -224,15 +225,19 @@ import {
   castInfo,
   type CastResult,
 } from '../engine/magic';
-import { refusDeDecisionDeGroupe } from './netOwnership';
+import { aiDriven, refusDeDecisionDeGroupe } from './netOwnership';
+import { decharger } from '../engine/recharge';
+import { crochetsDeBlessure } from './combat/perteHorsCoup';
+import { blessuresContreDREnAttente } from './reglagesDIncantation';
 import { estOperation, roundSansTest, soinAEngager, soinSansAcces } from './acteDeSoin';
 import { lancerLActeDeSoin } from './medicFlow';
 import { crewRoleValue } from '../engine/crewMorale';
 import { cibleDeLaRangee, porteurDeLaRangee } from './progresEtendu';
 import { nomOuAbsence } from '../engine/nom';
 import { entreeDeFait } from '../engine/faits';
-import { ev, prolonger } from './combatLog';
+import { ev, journaliser, prolonger } from './combatLog';
 import { chancesDuJet, drDeReussiteDuTest, porteurDuJet, seuilDuJet } from './soldeDuJet';
+import type { EntreeDuJournal } from '../engine/journal';
 
 /** Re-dérive une attaque FIGÉE avec un jet d'attaquant modifié (Chance +1 DR / Résilience / dé
  *  choisi) : Test opposé si un défenseur a joué, attaque passive sinon — partagé attaque/force.
@@ -594,6 +599,9 @@ const rollOutcome = (r: ({ roll?: number | null; sl?: number | null; target?: nu
     ? sealOutcome(evaluateTest(r.roll, cibleBrute({ ...r, roll: r.roll, target: r.target ?? 0 })).success, r.sl ?? 0, r.roll, r.target ?? 0)
     : sealOutcome(false, r?.sl ?? 0, 0, r?.target ?? 0);
 
+/** Le Sort est parti sans rien à jeter : ni Test, ni Localisation d'un Projectile. ADE II 04 l.459, l.465 */
+const sortSansJet = (p: PendingCast): boolean => !!p.result?.sansTest && !p.missile;
+
 /** Issue d'un Test dont le résultat est un `{ roll, target, sl }` SANS champ `success` (réussite propre
  *  = `evaluateTest`, LDB 12 l.25-28) : incantation, enfoncement de porte, Test d'équipage — un résultat absent = échec. */
 const cleanRollOutcome = (r: ({ roll: number; sl?: number } & CibleMesuree) | EchecSansJet | null | undefined): TestOutcome =>
@@ -831,6 +839,42 @@ function castRelance(s: Jeu & Partial<CatalogueDeLaPartie>, p: PendingCast, resu
 const lancerRepose = (jet: TestResult, base: number | undefined, malepierreConsumed: number | undefined): CastResult =>
   ({ cast: false, isCritical: false, isFumble: false, roll: jet.roll, ...cibleMesuree(jet), sl: jet.sl, base, malepierreConsumed });
 
+/** Le jet d'incantation `p` de `actor` avec `n` DR de plus ; `null` sans cible, sort ou jet, ou quand un refus d'incanter n'a
+ *  pas de Test auquel ajouter le DR. LDB 17 l.24, l.26 ; ADE II 04 l.452 */
+export function incantationAvecDR(s: Jeu & Partial<CatalogueDeLaPartie>, p: PendingCast, actor: Combatant, n: number): Partial<PendingCast> | null {
+  const cat = catalogueDu(s);
+  const target = actorIn(s, p.targetId);
+  const spell = sortDuJet(s, p);
+  const courant = p.result;
+  if (!target || !spell || !courant || courant.target <= 0) return null;
+  const result = rederiveCastSL(actor, target, spell, courant, jetNaturelDIncantation(s, p, actor, target, spell, cat).missile, n, magieDuLieu(s), cat);
+  return castRelance(s, p, courant.slPropre == null ? result : { ...result, slPropre: courant.slPropre + n });
+}
+
+/** Le lanceur de l'incantation en attente perd `n` Blessures contre `n` DR (`blessuresContreDREnAttente`), et l'objet qui l'offre
+ *  se décharge. ADE II 04 l.452 */
+export function perdreDesBlessuresContreDR(get: Get, set: Set, n: number): void {
+  const pc = garanti(get().pendingCast, 'pendingCast', 'Blessures contre DR');
+  const lanceur = garanti(actorIn(get(), pc.casterId), pc.casterId, 'Blessures contre DR');
+  const { objet, pouvoir } = garanti(blessuresContreDREnAttente(get()), pc.spellId, 'Blessures contre DR');
+  if (pouvoir) decharger(objet, pouvoir, get().gameTime);
+  const suite = incantationAvecDR(get(), pc, lanceur, n);
+  const lignes: EntreeDuJournal[] = [];
+  crochetsDeBlessure(get, set).onPerteHorsCoup(lanceur, { blessures: n, lieu: 'corps', auteur: lanceur.id, mitigation: 'sans', ...(pouvoir ? { source: { entite: pouvoir.src } } : {}) }, lignes);
+  set({ ...touchActors(get()), pendingCast: { ...pc, ...suite } });
+  journaliser(get, set, lignes, 'etat', { actorId: lanceur.id });
+}
+
+/** Le lanceur conduit par le moteur perd le moins de Blessures qui font passer son Sort échoué, s'il lui en reste une.
+ *  ADE II 04 l.452 */
+function blessuresDuMoteurContreDR(get: Get, set: Set): void {
+  const pc = get().pendingCast;
+  const lanceur = pc && actorIn(get(), pc.casterId);
+  if (!pc?.result || !lanceur || !aiDriven(get(), lanceur) || castAfterCrit(pc.result, pc.critChoice)) return;
+  const max = Math.min(blessuresContreDREnAttente(get())?.max ?? 0, lanceur.wounds.current - 1);
+  for (let n = 1; n <= max; n++) if (incantationAvecDR(get(), pc, lanceur, n)?.result?.cast) return perdreDesBlessuresContreDR(get, set, n);
+}
+
 /** Le jet d'incantation `p` de `actor` réécrit au Test naturel `tr` (dé choisi, fixé ou inversé), ses modificateurs propres
  *  et la Malepierre recomptés, au plancher du NI pour la Résilience ; `null` sans cible, sort ou jet. LDB 17 l.68, l.75 ;
  *  LDB 46 l.173 */
@@ -842,7 +886,7 @@ function jetDIncantationReecrit(s: Jeu & Partial<CatalogueDeLaPartie>, p: Pendin
   const adj = withCastTestDRMods(actor, 'incantation', tr, { spell, sea, env }, cat);
   const malepierreConsumed = adj.success ? malepierreDR(Math.max(0, adj.sl), malepierreReserveOf(actor, cat)) : 0;
   const jet = malepierreConsumed ? bumpSL(adj, malepierreConsumed, getTestPolicy(cat)) : adj;
-  const plancher = resilience ? Math.max(0, castingNumberOf(spell, env, [], actor, cat) - reserveAuDr(actor, spell, cat) - jet.sl) : 0;
+  const plancher = resilience && castInfo(spell).requireNI ? Math.max(0, castingNumberOf(spell, env, [], actor, cat) - reserveAuDr(actor, spell, cat) - jet.sl) : 0;
   return castRelance(s, p, rederiveCastSL(actor, t, spell, lancerRepose(jet, p.result.base, malepierreConsumed), missile, plancher, env, cat));
 }
 
@@ -1140,11 +1184,15 @@ export const FLOWS = paresseux({
       const { mods } = previewCast(s, p, actor, target, spell, null, cat);
       return { ...malusDeLaLigne({ mods }, cat), dr: 0, apresLeDe: Math.min(0, castTestDRModsInconditionnels(actor, 'incantation', { spell, sea: seaMagicContext(s), env: magieDuLieu(s) }, cat)) };
     },
-    onRoll: lancerLIncantation,
+    onRoll: (get, set) => {
+      lancerLIncantation(get, set);
+      blessuresDuMoteurContreDR(get, set);
+    },
     onCancel: renoncerALIncantation,
     // LDB 46 l.24 (#1031)
-    refusDAnnuler: (s, p) => (p.result ? { motif: 'castCancelLocked', qui: nomDuPorteurOuAbsence(s, p.casterId) } : null),
-    rolled: (p) => !!p.result,
+    refusDAnnuler: (s, p) => (p.result && (!sortSansJet(p) || p.counterspellRouted) ? { motif: 'castCancelLocked', qui: nomDuPorteurOuAbsence(s, p.casterId) } : null),
+    rolled: (p) => !!p.result && !sortSansJet(p),
+    sansJet: sortSansJet,
     // Sort non lancé malgré un jet propre réussi (DR sous le NI) : la Résilience s'y ouvre. LDB 17 l.68, l.75
     perdu: (p) => !!p.result && !p.result.cast,
     // L'Incantation Critique d'un Sort attend son `critChoice`, LDB 46 l.28-32
@@ -1186,7 +1234,7 @@ export const FLOWS = paresseux({
       const { difficulty, extraMod, sea, env, missile } = jetNaturelDIncantation(s, p, actor, target, spell, catalogueDu(s));
       if (forced) {
         // — Résilience « Je ne faillirai pas ! » (LDB 17 l.68) —
-        const ni = castingNumberOf(spell, env, [], actor, catalogueDu(s)) - reserveAuDr(actor, spell, catalogueDu(s));
+        const ni = castInfo(spell).requireNI ? castingNumberOf(spell, env, [], actor, catalogueDu(s)) - reserveAuDr(actor, spell, catalogueDu(s)) : 0;
         const cible = p.result && p.result.target <= 0 ? null : castTestTarget(actor, spell, difficulty, extraMod, catalogueDu(s));
         if (!cible) return null; // Compétence d'incantation non maîtrisée : rien à forcer
         const tgt = clampTarget(cible).target;
@@ -1228,13 +1276,7 @@ export const FLOWS = paresseux({
     bonus: {
       // Chance « +1 DR » : peut franchir le NI, cumulable.
       derive: (s, p, actor) => {
-        const target = actorIn(s, p.targetId);
-        const spell = sortDuJet(s, p);
-        const courant = p.result!;
-        // Un refus d'incanter n'a pas de Test auquel ajouter le DR. LDB 17 l.24
-        if (!target || !spell || courant.target <= 0) return null;
-        const result = rederiveCastSL(actor, target, spell, courant, jetNaturelDIncantation(s, p, actor, target, spell, catalogueDu(s)).missile, 1, magieDuLieu(s), catalogueDu(s));
-        return castRelance(s, p, courant.slPropre == null ? result : { ...result, slPropre: courant.slPropre + 1 });
+        return incantationAvecDR(s, p, actor, 1);
       },
     },
   }),
@@ -1533,7 +1575,7 @@ export const FLOWS = paresseux({
     die: {
       read: (st, _a, _p, s) => {
         const de = deDEtape(st, catalogueDu(s ?? {}));
-        return de ? { ...deDuJet({ roll: de.roll ?? 0, target: de.max }), des: de.des } : null;
+        return de ? { ...deDuJet({ roll: de.roll ?? 0, target: de.tirage.plage.max }), tirage: de.tirage } : null;
       },
       write: (s, st, _a, get, tr) => poserLeDeDEtape(s, get, st, tr.roll),
       teste: () => undefined, // un tirage, pas un Test
@@ -1542,7 +1584,7 @@ export const FLOWS = paresseux({
     caps: { forcer: true },
     outcome: (st, s) => {
       const de = deDEtape(st, catalogueDu(s));
-      return sealOutcome(true, 0, de?.roll ?? 0, de?.max ?? 0);
+      return sealOutcome(true, 0, de?.roll ?? 0, de?.tirage.plage.max ?? 0);
     },
   }),
 

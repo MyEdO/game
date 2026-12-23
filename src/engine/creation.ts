@@ -111,45 +111,71 @@ export function validatePointBuy(
 /** Un tirage de richesse : la face de chaque dé, et le montant qu'elles font. */
 export interface TirageDeRichesse { faces: number[]; montant: Money }
 
-/** Richesse initiale : la grille de `gainDeStatut`, plus `termeFixe` pièces, en pièces de son Échelon. LDB 05 l.576-578 ;
- *  CRB 016 l.15-21 */
-export function rollInitialWealth(status: Status, rng: RNG, termeFixe = 0): TirageDeRichesse {
+/** Richesse initiale aux faces tombées `faces` : la grille de `gainDeStatut`, plus `termeFixe` pièces, en pièces de son
+ *  Échelon. LDB 05 l.576-578 ; CRB 016 l.15-21 */
+export function richesseAuxFaces(status: Status, faces: number[], termeFixe = 0): TirageDeRichesse {
   const { de, unite } = gainDeStatut(status.tier, status.standing);
-  const faces = Array.from({ length: de.n }, () => roll(1, de.sides, rng));
   return { faces, montant: enPieces(unite, faces.reduce((a, f) => a + f, (de.plus ?? 0) + termeFixe)) };
+}
+
+/** Richesse initiale tirée à `rng` (`richesseAuxFaces`). LDB 05 l.576-578 ; CRB 016 l.15-21 */
+export function rollInitialWealth(status: Status, rng: RNG, termeFixe = 0): TirageDeRichesse {
+  const { de } = gainDeStatut(status.tier, status.standing);
+  return richesseAuxFaces(status, Array.from({ length: de.n }, () => roll(1, de.sides, rng)), termeFixe);
 }
 
 /** Un trait du physique tiré : ce qu'il donne (`valeur`), le total naturel de ses dés (`jet`). LDB 05 l.701-768 */
 export interface TraitTire<T> { valeur: T; jet: number }
 
-/** Le dé `de` roulé sur `rng` : son résultat et le total naturel de ses dés. */
-function tirerAuDe(de: DiceSpec, rng: RNG): TraitTire<number> {
-  const jet = roll(de.n, de.sides, rng);
-  return { valeur: totalDuDe(de, jet), jet };
+/** Le total naturel des dés de chaque trait du physique tiré, un par tirage des yeux. */
+export interface JetsDuPhysique { age: number; height: number; eyes: number[]; hair: number }
+
+/** Un trait du physique d'une race : ses dés, et ce que donne leur total naturel `jet`. */
+interface TraitDuPhysique<T> { de: (race: string, cat: Catalogue) => DiceSpec; lire: (race: string, jet: number, cat: Catalogue) => T }
+
+const traitChiffre = (de: TraitDuPhysique<number>['de']): TraitDuPhysique<number> => ({ de, lire: (race, jet, cat) => totalDuDe(de(race, cat), jet) });
+const traitDeCouleur = (tableau: TableauDeCouleur): TraitDuPhysique<ReferenceDeCouleur> => ({
+  de: (_race, cat) => deDuTableauDeCouleur(tableau, cat),
+  lire: (race, jet, cat) => {
+    const rangees = documentDeRace(race, cat)[tableau].entries;
+    return { id: garanti(rangees[findTableEntryIndex(rangees, jet)], jet, `${tableau}, race ${race}`).id, colonne: race };
+  },
+});
+
+/** Chaque trait du physique, lu au total naturel de ses dés. LDB 05 l.701-768 ; NADJ 15 l.80-112 ; ADE II 02 l.278-315 */
+export const traitsDuPhysique = {
+  age: traitChiffre(deDAge),
+  height: traitChiffre(deDeTaille),
+  eyes: traitDeCouleur('eyes'),
+  hair: traitDeCouleur('hairs'),
+} satisfies Record<keyof JetsDuPhysique, TraitDuPhysique<number> | TraitDuPhysique<ReferenceDeCouleur>>;
+
+/** Le trait `trait` de la race `race`, ses dés roulés sur `rng`. */
+function tirerAuDe<T>(trait: TraitDuPhysique<T>, race: string, rng: RNG, cat: Catalogue): TraitTire<T> {
+  const { n, sides } = trait.de(race, cat);
+  const jet = roll(n, sides, rng);
+  return { valeur: trait.lire(race, jet, cat), jet };
 }
 
 /** Âge, au document de la race `race`. LDB 05 l.711 ; NADJ 15 l.80 ; ADE II 02 l.278 */
 export function rollAge(race: string, rng: RNG, cat: Catalogue = catalogueDuProcessus()): TraitTire<number> {
-  return tirerAuDe(deDAge(race, cat), rng);
+  return tirerAuDe(traitsDuPhysique.age, race, rng, cat);
 }
 
 /** Taille en cm, au document de la race `race`. LDB 05 l.724, l.728 ; NADJ 15 l.112 ; ADE II 02 l.315 */
 export function rollHeight(race: string, rng: RNG, cat: Catalogue = catalogueDuProcessus()): TraitTire<number> {
-  return tirerAuDe(deDeTaille(race, cat), rng);
+  return tirerAuDe(traitsDuPhysique.height, race, rng, cat);
 }
 
 /** Couleur des yeux, au document de la race `race`. LDB 05 l.742-754 ; NADJ 15 l.86-92 ; ADE II 02 l.286-297 */
 export function rollEyes(race: string, rng: RNG, cat: Catalogue = catalogueDuProcessus()): TraitTire<ReferenceDeCouleur> {
-  return rollDetail('eyes', race, rng, cat);
+  return tirerAuDe(traitsDuPhysique.eyes, race, rng, cat);
 }
 
 /** Couleur des cheveux, au document de la race `race`. LDB 05 l.756-768 ; NADJ 15 l.98-104 ; ADE II 02 l.305-311 */
 export function rollHair(race: string, rng: RNG, cat: Catalogue = catalogueDuProcessus()): TraitTire<ReferenceDeCouleur> {
-  return rollDetail('hairs', race, rng, cat);
+  return tirerAuDe(traitsDuPhysique.hair, race, rng, cat);
 }
-
-/** Le total naturel des dés de chaque trait du physique tiré, un par tirage des yeux. */
-export interface JetsDuPhysique { age: number; height: number; eyes: number[]; hair: number }
 
 /** Âge, taille, yeux et cheveux de la race `race`, tirés dans cet ordre sur `rng` (`details`), et le total naturel des
  *  dés de chacun (`jets`). LDB 05 l.701-768 */
@@ -163,13 +189,6 @@ export function tirerLesDetails(race: string, rng: RNG, cat: Catalogue = catalog
     details: { age: age.valeur, height: height.valeur, eyes, hair: hair.valeur },
     jets: { age: age.jet, height: height.jet, eyes: yeux.map((y) => y.jet), hair: hair.jet },
   };
-}
-
-function rollDetail(tableau: TableauDeCouleur, race: string, rng: RNG, cat: Catalogue): TraitTire<ReferenceDeCouleur> {
-  const { valeur: r, jet } = tirerAuDe(deDuTableauDeCouleur(tableau, cat), rng);
-  const rangees = documentDeRace(race, cat)[tableau].entries;
-  const rangee = garanti(rangees[findTableEntryIndex(rangees, r)], r, `${tableau}, race ${race}`);
-  return { valeur: { id: rangee.id, colonne: race }, jet };
 }
 
 /** La rangée imprimée du Tableau des Signes astrologiques que le jet `jet` atteint (`id`). ADE II 03 l.42-63 */

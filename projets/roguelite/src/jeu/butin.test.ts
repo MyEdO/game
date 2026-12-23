@@ -120,7 +120,7 @@ describe('le butin de l’expédition va aux bourses de son groupe (#5219)', () 
   });
 
   it('la déroute draine le gain de l’expédition ; le héros qui n’en revient pas lègue sa bourse aux survivants', () => {
-    const { e, idsDuGroupe, groupe, restes } = enRoute(SUBMERGE, 16);
+    const { e, idsDuGroupe, groupe, restes } = enRoute(SUBMERGE, 8);
     gagnerEnRoute(e, 40);
     const [perdu, ...autres] = idsDuGroupe;
     for (const { c } of groupe()) c.fate = c.id === perdu ? 0 : 99;
@@ -133,7 +133,6 @@ describe('le butin de l’expédition va aux bourses de son groupe (#5219)', () 
     expect(idsDesHeros(survivants)).toEqual(autres);
     expect(sous(survivants)).toBe(depart);
     expect(bourses(restes())).toEqual(auHameau);
-    // Trois Destins de 99 se dépensent coup après coup (CRB 025 l.25) : 12,5 s seul, 2026-12-23.
   }, 60_000);
 
   it('la déroute met chaque héros encore en vie face à la mort : un point de Destin l’en sauve, sans Destin il ne revient pas ; seul celui que le Destin a mis hors de la rencontre ne paie pas de nouveau (LDB 17 l.31-33)', () => {
@@ -143,14 +142,14 @@ describe('le butin de l’expédition va aux bourses de son groupe (#5219)', () 
       for (const sansDestin of [true, false]) {
         const { e, idsDuGroupe, groupe } = enRoute(SUBMERGE, graine, '4e');
         jusquAuDernier(groupe());
-        const [premier, ...autres] = idsDuGroupe;
+        const [premier] = idsDuGroupe;
         if (sansDestin) e.heros(premier)!.c.fate = 0;
         const avant = new Map(groupe().map((h) => [h.c.id, h.c.fate ?? 0]));
         const r = avancerEnAuto(e)!;
         expect(r.fin).toBe('defaite');
         const { destinDepense, sorties } = r.combat!;
         const survivants = groupe();
-        expect(idsDesHeros(survivants).sort()).toEqual([...(sansDestin ? autres : idsDuGroupe)].sort());
+        expect(idsDesHeros(survivants).sort()).toEqual(idsDuGroupe.filter((id) => avant.get(id)! > 0).sort());
         for (const h of survivants) {
           const sorti = sorties[h.c.id] === 'destin';
           cas.add(sorti ? 'hors de la rencontre' : 'mort certaine');

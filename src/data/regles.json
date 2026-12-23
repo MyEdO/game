@@ -3247,6 +3247,79 @@
     ]
   },
   {
+    "id": "configuration-du-terrain-de-bataille",
+    "type": "regles",
+    "label": "Configuration du terrain",
+    "descRef": {
+      "book": "archives-de-l-empire-2",
+      "ch": "08",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "la-configuration-du-terrain",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "5357fcdc01ce6ee1"
+        }
+      ]
+    },
+    "source": {
+      "book": "archives-de-l-empire-2",
+      "page": 85,
+      "note": "ADE II 8 l.128"
+    },
+    "maison": "Quand une bataille n’écrit pas les Scènes d’un Round et en compte plus qu’il n’en présente, un dé désigne la première ; les suivantes viennent dans l’ordre de leur liste, qui reprend à son début."
+  },
+  {
+    "id": "test-spectaculaire-de-puissance",
+    "type": "regles",
+    "label": "Test spectaculaire de Puissance",
+    "descRef": {
+      "book": "archives-de-l-empire-2",
+      "ch": "08",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "la-bataille",
+          "secOcc": 1,
+          "b0": 3,
+          "b1": 3,
+          "sum": "e8a5709ef572c887"
+        }
+      ]
+    },
+    "source": {
+      "book": "archives-de-l-empire-2",
+      "page": 85,
+      "note": "ADE II 8 l.120"
+    }
+  },
+  {
+    "id": "facteurs-environnementaux",
+    "type": "regles",
+    "label": "Facteurs environnementaux",
+    "descRef": {
+      "book": "archives-de-l-empire-2",
+      "ch": "08",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "option-facteurs-environnementaux",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "41198687627020ac"
+        }
+      ]
+    },
+    "source": {
+      "book": "archives-de-l-empire-2",
+      "page": 90,
+      "note": "ADE II 8 l.309"
+    }
+  },
+  {
     "id": "escarmouche-hors-scene",
     "type": "regles",
     "label": "Issue d’une escarmouche hors scène",
@@ -3361,6 +3434,32 @@
         "famille": "jet"
       }
     ]
+  },
+  {
+    "id": "vent-fluvial",
+    "type": "regles",
+    "label": "Vent sur le fleuve",
+    "descRef": {
+      "book": "mort-sur-le-reik-compagnon",
+      "ch": "07",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "conditions-meteorologiques",
+          "secOcc": 1,
+          "b0": 0,
+          "finSec": "tableau-des-vents",
+          "finSecOcc": 1,
+          "b1": 0,
+          "sum": "ac11352b5f25ff6e"
+        }
+      ]
+    },
+    "source": {
+      "book": "mort-sur-le-reik-compagnon",
+      "page": 28,
+      "note": "MSRC 7 l.21-33"
+    }
   },
   {
     "id": "navigation-derive",
@@ -6504,6 +6603,32 @@
     }
   },
   {
+    "id": "meteo-en-mer",
+    "type": "regles",
+    "label": "Météo en mer",
+    "descRef": {
+      "book": "mer-des-griffes",
+      "ch": "13",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "meteo",
+          "secOcc": 1,
+          "b0": 0,
+          "finSec": "meteo-de-la-mer-des-griffes",
+          "finSecOcc": 1,
+          "b1": 0,
+          "sum": "25c98dcb10694d14"
+        }
+      ]
+    },
+    "source": {
+      "book": "mer-des-griffes",
+      "page": 106,
+      "note": "MDG 13 l.164-182"
+    }
+  },
+  {
     "id": "evenements-de-bord",
     "type": "regles",
     "label": "Événements de bord",
@@ -6525,6 +6650,30 @@
       "book": "mer-des-griffes",
       "page": 130,
       "note": "MDG 15 l.89"
+    }
+  },
+  {
+    "id": "evenements-de-port",
+    "type": "regles",
+    "label": "Événements de port",
+    "descRef": {
+      "book": "mer-des-griffes",
+      "ch": "15",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "evenements-pendant-les-sejours-dans-un-port",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "99de16f3511fe368"
+        }
+      ]
+    },
+    "source": {
+      "book": "mer-des-griffes",
+      "page": 130,
+      "note": "MDG 15 l.129"
     }
   },
   {
@@ -10483,6 +10632,145 @@
       "note": "CRB 076 l.73 ; CRB 017 l.13, l.23"
     },
     "maison": "Le livre compte en séances de table d’environ quatre heures (CRB 076 l.73) ; le jeu n’en a pas. Une séance s’achève à la fin d’une quête, à la clôture d’un chapitre et à l’ouverture d’un interlude : le progrès d’une Ambition se paie, elle peut de nouveau changer, et la Chance se regagne (MyEdO/game#7315, 2026-12-20)."
+  },
+  {
+    "id": "creation-d-artefact",
+    "type": "regles",
+    "label": "Création d’un artefact magique",
+    "descRef": {
+      "book": "archives-de-l-empire-2",
+      "ch": "04",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "tres-bien-je-m-en-occuperai-moi-meme",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 4,
+          "sum": "087c875c58715f15"
+        },
+        {
+          "kind": "blocs",
+          "sec": "le-temps-et-l-argent",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 4,
+          "sum": "782d0efdfb9c7a26"
+        }
+      ]
+    },
+    "source": {
+      "book": "archives-de-l-empire-2",
+      "page": 54,
+      "note": "ADE II 04 l.92-104"
+    },
+    "alsoIn": [
+      {
+        "book": "zoo-imperial",
+        "page": 115,
+        "note": "ZI 13 l.878",
+        "quote": "Pour créer un objet magique, un Personnage doit posséder la Compétence Savoir (Magick) et le Talent Magie des Arcanes (Domaine)."
+      }
+    ],
+    "tests": [
+      {
+        "id": "enchanter",
+        "label": "Enchanter l’artefact",
+        "source": {
+          "book": "archives-de-l-empire-2",
+          "page": 54,
+          "note": "ADE II 04 l.94"
+        },
+        "test": {
+          "skill": {
+            "id": "savoir",
+            "spec": "magie"
+          },
+          "difficulty": "tresDifficile"
+        }
+      },
+      {
+        "id": "achever-la-magie",
+        "label": "Achever l’enchantement",
+        "source": {
+          "book": "archives-de-l-empire-2",
+          "page": 54,
+          "note": "ADE II 04 l.104"
+        },
+        "test": {
+          "skill": {
+            "id": "savoir",
+            "spec": "magie"
+          },
+          "difficulty": "intermediaire"
+        }
+      },
+      {
+        "id": "achever-l-ouvrage",
+        "label": "Achever l’ouvrage",
+        "source": {
+          "book": "archives-de-l-empire-2",
+          "page": 54,
+          "note": "ADE II 04 l.104"
+        },
+        "test": {
+          "skill": {
+            "id": "metier"
+          },
+          "difficulty": "intermediaire"
+        }
+      }
+    ],
+    "creationDArtefact": {
+      "dr": 20,
+      "talent": {
+        "id": "magie-des-arcanes"
+      },
+      "capacitesMax": 5,
+      "produitFini": {
+        "id": "produit-fini"
+      },
+      "ingredient": {
+        "rarete": "limitee",
+        "crans": 1,
+        "parSeance": 1,
+        "maison": "ADE II 04 l.98 allège la Difficulté d’un ingrédient exotique sans chiffrer ni la rareté, ni la réduction, ni le nombre ; la peau de razorgor qu’il cite est Limitée"
+      }
+    }
+  },
+  {
+    "id": "recuperation-de-munition-magique",
+    "type": "regles",
+    "label": "Récupérer une munition magique",
+    "descRef": {
+      "book": "archives-de-l-empire-2",
+      "ch": "04",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "fleches-et-carreaux-magiques",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "974ff5a524ddcaba"
+        }
+      ]
+    },
+    "source": {
+      "book": "archives-de-l-empire-2",
+      "page": 61,
+      "note": "ADE II 04 l.278"
+    },
+    "maison": "Le livre donne « 50 % ou moins » sur un terrain rocheux ou marécageux (ADE II 04 l.278) : le jeu retient 50 %, sur la roche, la boue et la tourbe, au sol de la case de la cible.",
+    "recuperationDeMunition": {
+      "chance": 90,
+      "chanceSurSolDefavorable": 50,
+      "solsDefavorables": [
+        "boue",
+        "roche",
+        "tourbe"
+      ]
+    }
   },
   {
     "id": "justice",

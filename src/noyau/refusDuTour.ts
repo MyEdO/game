@@ -10,7 +10,7 @@ import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { entreeDe, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 import type { BattleState } from './etat';
 import { type Scene } from './monde/scene';
-import { sceneMetresPerTile } from '../geometry/grid';
+import { echelleDe } from '../geometry/grid';
 import { canTakeAction, conditionGating, isActionLocked } from '../engine/conditions';
 import { effetsAgissants } from '../engine/suspension';
 import { hasNoRun } from '../engine/traits/dispatch';
@@ -98,7 +98,7 @@ export function refusEngage(roster: readonly Combatant[], c: Combatant): RaisonD
 /** Aucun Mouvement à dépenser ce Tour (`mountMovement`, celui de la monture si cavalier), ou la monture l'emporte
  *  (`refusDeLaMontureEmportee`). */
 export function refusSansMouvement(scene: Scene | null, battle: BattleState, c: Combatant, cat: Catalogue = catalogueDuProcessus()): RaisonDuRefus | null {
-  return mountMovement(battle, c, sceneMetresPerTile(scene), cat) <= 0 ? { motif: 'cannotMove' } : refusDeLaMontureEmportee(battle, c, cat);
+  return mountMovement(battle, c, echelleDe(scene), cat) <= 0 ? { motif: 'cannotMove' } : refusDeLaMontureEmportee(battle, c, cat);
 }
 
 /** La monture du cavalier `c`, qui joue son propre tour (`isControlledMount`), est sous un État qui lui impose de fuir

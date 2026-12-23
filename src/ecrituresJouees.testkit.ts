@@ -50,6 +50,7 @@ import { corpusForge } from './data/schemas/source/corpusForge.testkit';
 import type { Catalogue } from './data/schemas/catalogue/catalogue';
 import { catalogueAVariantes, ESPECE } from './hote/varianteDEspece.testkit';
 import { catalogueAvec } from './data/catalogueAvec.testkit';
+import { AUBERGE, LIVRE_DU_GENERATEUR, TAVERNE } from './data/schemas/defs/generateurDeTest.testkit';
 
 /** Le `Source/` que sert l'hôte au banc : le corpus forgé (`corpusForge`), jamais le `Source/` réel. */
 const CORPUS = corpusForge();
@@ -556,6 +557,7 @@ function ecrituresDesReferencesDeScene(): EcritureJouee[] {
     ['revealClue', ['indiceId', 'stade']],
     ['discreditClue', ['indiceId']],
     ['startPursuit', ['encounter']],
+    ['engendrer', ['entityId', 'des']],
   ] as const;
   for (const [type, chemins] of references) {
     const effet = jouer(flow, gesteDuChoix(flow, EFFET_DU_DECOR, (v) => estObjet(v) && v.type === type));
@@ -695,6 +697,20 @@ function ecrituresDuNiveau(out: EcritureJouee[]): void {
   jouerLInspecteur(avecRelais, out, [`valeur/services/${rang}/niveau`, `valeur/services/${rang}/ravitaillementEnPlus`, `valeur/services/${rang}/benediction`, `valeur/services/${rang}/dieu`, `valeur/services/${rang}/evasion`]);
 }
 
+/** Le tirage d'un établissement, que l'inspecteur n'offre que si un générateur rend sa sorte : le projet de test ouvert sous
+ *  le livre de `TAVERNE`, une auberge de sa sorte ajoutée au premier lieu de la carte, tirée, chacune de ses étapes
+ *  relancée. MyEdO/game#7489 */
+function ecrituresDuTirage(out: EcritureJouee[]): void {
+  const carte = presser(ouvrir(paquetDuJeu(campagneDeTest), catalogueAvec({ ...LIVRE_DU_GENERATEUR, 'generateurs.json': [TAVERNE] })), 'document/carte');
+  const lieu = presser(presser(carte, 'outil/select'), `logique/lieu/${projetEdite(carte).worldMap!.places[0].id}`);
+  const auberge = presser(lieu, `lieu/etablissement/ajouter/${AUBERGE}`);
+  const tirage = `lieu/etablissement/${AUBERGE}/tirage`;
+  const tiree = consigner(auberge, `${tirage}/tirer/${TAVERNE.id}`, ['services'], out);
+  const services = projetEdite(tiree).worldMap!.places[0].services!;
+  for (const etape of Object.keys(services[services.length - 1].tirage!.des))
+    consigner(tiree, `${tirage}/etape/${etape}/relancer`, ['services', services.length - 1, 'tirage', 'des', etape], out);
+}
+
 /** Les écritures de la carte du monde du projet de test, son narratif mis en place (`narratifMisEnPlace`) :
  *  la carte renommée (`identifierChaque`) ; l'inspecteur de la carte, son lieu de départ compris ; ses régions
  *  (`ecrituresDesRegions`), avant les lieux et les routes qui s'y rangent ; un lieu posé à l'outil Lieu et un ajouté à la zone Logique, un point d'intérêt épinglé à
@@ -712,6 +728,7 @@ export function ecrituresDeLaCarte(): EcritureJouee[] {
   let s = jouerLInspecteur(carte, out);
   ecrituresDuDecor(s, out);
   ecrituresDuNiveau(out);
+  ecrituresDuTirage(out);
   s = ecrituresDesRegions(s, out);
   const depart = projetEdite(s).worldMap!.places[0];
   const lieuNeuf = cree(s, cliquer(presser(s, 'outil/lieu'), 85, 15), 'lieu', out);

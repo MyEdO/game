@@ -57,7 +57,7 @@ describe('#192 — séquelles POST-guérison (cicatrices) : marqueur onHealGrant
     // valeur du Test (`skillModSum`).
     expect(skillDRBonus(c, { id: 'intimidation' })).toBe(1);
     expect(skillDRBonus(c, { id: 'charme' })).toBe(0);
-    expect(skillModSum(c, 'intimidation')).toBe(0);
+    expect(skillModSum(c, { id: 'intimidation' })).toBe(0);
   });
 
   it('déclenchement au POINT UNIQUE de retrait d\'État (retirerLEtat)', () => {

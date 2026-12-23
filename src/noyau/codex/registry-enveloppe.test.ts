@@ -50,6 +50,7 @@ const CLES: Record<string, string> = {
   "arcanePhenomena": '886ec722aaecdd8b',
   "advancementCosts": '865800cac699c951',
   "disponibilite": 'be7be9a901f0f010',
+  "recolte": 'be7be9a901f0f010',
   "sizes": '8617635e65741ec9',
   "drivingMishap": 'ed935a21da6026cc',
   "dispersion": 'cc7975018f78a439',
@@ -64,6 +65,7 @@ const CLES: Record<string, string> = {
   "imparfaites": '73266016a0d1fdd2',
   "imparfaiteRows": '772e102c284d7627',
   "contacts": 'a7ad957d8671f158',
+  "contrebande": '752abe9d64b8ec06',
   "creatureTemplates": '16a2a4ae7d202222',
   "stakes": '9e9c15efbfa983e1',
   "especes": '3443b3259a574e4a',
@@ -84,7 +86,7 @@ const CLES: Record<string, string> = {
   "trappings": 'd9e8aa7d2011471d',
   "siegeEngines": '5837eb6693a3d9e3',
   "weaponGroups": '15b1ab79bf407e8a',
-  "qualities": 'a7ad957d8671f158',
+  "qualities": '5837eb6693a3d9e3',
   "etats": '57a6bfb12a966af1',
   "maladies": '5837eb6693a3d9e3',
   "symptoms": '57a6bfb12a966af1',
@@ -111,6 +113,7 @@ const CLES: Record<string, string> = {
   "terrainsDElection": '752abe9d64b8ec06',
   "modelesDeBatiment": '7ec365878940bd8f',
   "profilsDeVoyage": 'be7be9a901f0f010',
+  "generateurs": '752abe9d64b8ec06',
   "lisieres": '8617635e65741ec9',
   "croissances": 'be7be9a901f0f010',
   "plansDeCarriere": 'ccbd49ae53a50267',
@@ -195,6 +198,7 @@ const CLES: Record<string, string> = {
   "surincantation": '865800cac699c951',
   "surincantationCrb": '865800cac699c951',
   "structureCriticals": 'ed935a21da6026cc',
+  "artefacts": 'de209928012422c0',
   "artilleryMisfire": 'ed935a21da6026cc',
   "riverPerils": '8d0caf6fd088004a',
   "crewMorale": 'be7be9a901f0f010',
@@ -208,6 +212,7 @@ const FORME: Record<string, string> = {
   "arcanePhenomena": 'desc group id label meta sections source sub',
   "advancementCosts": 'id label meta source sub',
   "disponibilite": 'id label sections source',
+  "recolte": 'id label sections source',
   "sizes": 'id label sections',
   "drivingMishap": 'desc id label meta sub',
   "dispersion": 'id label meta sub',
@@ -222,6 +227,7 @@ const FORME: Record<string, string> = {
   "imparfaites": 'id label meta sections source sub',
   "imparfaiteRows": 'desc group id label maison meta sections source sub',
   "contacts": 'desc id label maison sections source sub',
+  "contrebande": 'id label maison sections source',
   "creatureTemplates": 'desc id label source',
   "stakes": 'desc group id label maison sections source',
   "especes": 'desc group id label maison meta source tabs',
@@ -242,7 +248,7 @@ const FORME: Record<string, string> = {
   "trappings": 'desc id label maison meta sections source sub',
   "siegeEngines": 'desc id label maison meta sections source sub',
   "weaponGroups": 'id label sections source sub',
-  "qualities": 'desc id label maison sections source sub',
+  "qualities": 'desc id label maison meta sections source sub',
   "etats": 'desc id label maison sections source',
   "maladies": 'desc id label maison meta sections source sub',
   "symptoms": 'desc id label maison sections source',
@@ -269,6 +275,7 @@ const FORME: Record<string, string> = {
   "terrainsDElection": 'id label maison sections source',
   "modelesDeBatiment": 'id label meta source',
   "profilsDeVoyage": 'id label sections source',
+  "generateurs": 'id label maison sections source',
   "lisieres": 'id label sections',
   "croissances": 'id label sections source',
   "plansDeCarriere": 'id label maison meta sections',
@@ -353,6 +360,7 @@ const FORME: Record<string, string> = {
   "surincantation": 'id label meta source sub',
   "surincantationCrb": 'id label meta source sub',
   "structureCriticals": 'desc id label meta sub',
+  "artefacts": 'id label maison meta sections source',
   "artilleryMisfire": 'desc id label meta sub',
   "riverPerils": 'id label source sub',
   "crewMorale": 'id label sections source',
@@ -390,6 +398,8 @@ const MUETS: Record<string, number> = {};
  *  app-owned croît légitimement, et un cardinal gelé ferait payer un recalage à chaque ajout (#1812). */
 const PARTIELS: string[] = [
   "cargoes.json#0",
+  // Les statuts tirés (#7473) : la fiche unique de la contrebande les expose, une autre catégorie porte l'id de l'un d'eux.
+  "contrebande.json#1",
   "merchants.json#0",
   "river-navigation.json#0",
   "sea-perils.json#0",
@@ -404,6 +414,9 @@ const PARTIELS: string[] = [
  *  rendu, tables nichées exposées autrement). Gelé au même titre que `PARTIELS` — le tableau,
  *  jamais son cardinal. */
 const ORPHELINS: string[] = [
+  // Les natures et les rumeurs de la contrebande (#7473), exposées par sa fiche unique.
+  "contrebande.json#0",
+  "contrebande.json#2",
   // Les DOCUMENTS-tables de `criticals.json` (#1657 B2a) — même angle mort que `miscast.json#0` :
   // ce que le Codex expose, ce sont leurs RANGÉES, jamais le document porteur. Un document sans item
   // Codex propre n'est donc pas un manque, c'est la charge qui compte.

@@ -28,6 +28,7 @@ import {
   vivrePerissable,
   donnerLesRations,
 } from './provisions';
+import { applyOps, opSansObjet, type GameOp } from './ops';
 import { jourDEau, jourDeVivres, testDePrivation } from './privation.testkit';
 import type { Id } from '../data/schemas/grammaire/ref';
 import { isRation } from './items';
@@ -431,6 +432,122 @@ describe('dailyWaterUpkeep — Soif / privation d’eau (LDB 18 l.340)', () => {
     expect(isThirsty(c)).toBe(true);
     expect(isDeprived(c)).toBe(true);
     expect(needsRecoveryRoll(blessuresSurLeProfil({ ...c, wounds: blessuresDeBase(12, 5) }) as typeof c)).toBe(false);
+  });
+});
+
+describe('manger un plat — l’op `nourrir` (TAV 16 l.89, l.99 ; ADE II 02 l.751)', () => {
+  const REPAS: GameOp = { op: 'nourrir' };
+  const EN_CAS: GameOp = { op: 'nourrir', enCas: true };
+  const ctx = { auteurId: null, idNeuf: idsDeTest, rng: makeRNG(1), catalogue };
+  const manger = (c: Combatant, ...ops: GameOp[]) => applyOps(c, ops, ctx);
+  const jour = (c: Combatant) => jourDeVivres(c, rationsDuSac(c), 30, fixed(100), catalogue);
+
+  it('un en-cas couvre la journée le Bonus d’Endurance en jours de suite, puis se refuse, et le premier Test vient deux jours après', () => {
+    const c = hero({ endurance: 30 });
+    for (let j = 1; j <= 3; j++) {
+      expect(opSansObjet(c, EN_CAS, ctx)).toBeNull();
+      manger(c, EN_CAS);
+      expect(jour(c)).toMatchObject({ ate: true, log: [] });
+      expect(c.hunger).toEqual({ days: 0, tests: 0, failures: 0, enCas: j });
+    }
+    expect(opSansObjet(c, EN_CAS, ctx)).toEqual({ op: 'nourrir', cause: 'enCasDeSuite' });
+    manger(c, EN_CAS);
+    expect([jour(c).log.length, c.hunger?.days], 'le premier jour de faim, sans Test').toEqual([0, 1]);
+    expect(jour(c).test, 'le Test du second').toMatchObject({ besoin: 'faim', reussi: false });
+    expect(c.hunger).toMatchObject({ days: 2, failures: 1 });
+  });
+
+  it('le Bonus d’Endurance se lit au moment de manger', () => {
+    const c = hero({ endurance: 20 });
+    for (let j = 0; j < 2; j++) { manger(c, EN_CAS); jour(c); }
+    expect(opSansObjet(c, EN_CAS, ctx)).toEqual({ op: 'nourrir', cause: 'enCasDeSuite' });
+    c.characteristics.endurance = 30;
+    expect(opSansObjet(c, EN_CAS, ctx)).toBeNull();
+  });
+
+  it('un en-cas sur une faim commencée la garde entière, sans un jour de plus ni la dire levée', () => {
+    const c = hero();
+    c.hunger = { days: 3, tests: 0, failures: 0 };
+    testDePrivation(c, 'faim', false, makeRNG(1), catalogue);
+    expect(manger(c, EN_CAS)).toEqual([]);
+    expect(jour(c)).toMatchObject({ ate: true, log: [] });
+    expect(c.hunger).toEqual({ days: 3, tests: 1, failures: 1, enCas: 1 });
+    expect(isStarving(c)).toBe(true);
+  });
+
+  it('un jour vide ne remet pas le compte des en-cas à zéro ; un repas ou une ration, si', () => {
+    const c = hero({ endurance: 20 });
+    manger(c, EN_CAS); jour(c);
+    jour(c);
+    expect(c.hunger).toMatchObject({ days: 1, enCas: 1 });
+    manger(c, EN_CAS); jour(c);
+    expect(opSansObjet(c, EN_CAS, ctx)).toEqual({ op: 'nourrir', cause: 'enCasDeSuite' });
+    const parLaRation = structuredClone(c);
+    expect(manger(c, REPAS)).toEqual([entreeDeFait(c, faitDePrivation(c, 'faim', { valeur: -1 }))]);
+    parLaRation.items = [ration('r')];
+    for (const h of [c, parLaRation]) {
+      jour(h);
+      expect(h.hunger).toBeUndefined();
+      expect(opSansObjet(h, EN_CAS, ctx)).toBeNull();
+    }
+  });
+
+  it('un en-cas n’est pas un vivre frais : le mois sans frais court ; un repas le remet à zéro (MDG 14 l.230-232)', () => {
+    const [enCas, repas] = [EN_CAS, REPAS].map((op) => {
+      const c = hero();
+      c.regimeDeBord = { joursSansVivreFrais: 12, joursDeSoupe: 7 };
+      manger(c, op); jour(c);
+      return c.regimeDeBord;
+    });
+    expect(enCas).toEqual({ joursSansVivreFrais: 13, joursDeSoupe: 7 });
+    expect(repas).toEqual({ joursSansVivreFrais: 0, joursDeSoupe: 0 });
+  });
+
+  it('la journée couverte refuse le plat de trop ; un repas se prend encore après un en-cas', () => {
+    const c = hero();
+    manger(c, EN_CAS);
+    expect([EN_CAS, REPAS].map((op) => opSansObjet(c, op, ctx))).toEqual([{ op: 'nourrir', cause: 'journeeCouverte' }, null]);
+    manger(c, REPAS);
+    expect(c.hunger).toEqual({ days: 0, tests: 0, failures: 0, coveredDay: true });
+    expect([EN_CAS, REPAS].map((op) => opSansObjet(c, op, ctx))).toEqual(Array(2).fill({ op: 'nourrir', cause: 'journeeCouverte' }));
+  });
+
+  it('un ogre mange deux portions : une seule ne couvre pas sa journée, ni ne compte le lendemain', () => {
+    const ogre = hero({ traits: [{ id: 'ogre' }] });
+    manger(ogre, REPAS);
+    expect(ogre.hunger?.coveredDay).toBeUndefined();
+    expect(jour(ogre).ate).toBe(false);
+    manger(ogre, REPAS);
+    expect(ogre.hunger?.coveredDay, 'la portion de la veille est passée').toBeUndefined();
+    expect(opSansObjet(ogre, REPAS, ctx)).toBeNull();
+    manger(ogre, REPAS);
+    expect(ogre.hunger).toEqual({ days: 0, tests: 0, failures: 0, coveredDay: true });
+  });
+
+  it('un ogre qui a mangé un repas complète sa journée d’une seule ration ; un en-cas n’en épargne aucune', () => {
+    const [apresUnRepas, apresUnEnCas] = [REPAS, EN_CAS].map((op) => {
+      const ogre = hero({ rations: 2, traits: [{ id: 'ogre' }] });
+      manger(ogre, op);
+      expect(jour(ogre)).toMatchObject({ ate: true, rationConsumed: true });
+      expect(ogre.hunger).toBeUndefined();
+      return rationCount(ogre);
+    });
+    expect([apresUnRepas, apresUnEnCas]).toEqual([1, 0]);
+  });
+
+  it('un ogre qui complète un repas d’un en-cas a tenu sa journée d’en-cas ; un second repas la fait vraie', () => {
+    const ogre = hero({ traits: [{ id: 'ogre' }] });
+    ogre.hunger = { days: 1, tests: 0, failures: 0 };
+    manger(ogre, REPAS, EN_CAS);
+    expect(ogre.hunger).toMatchObject({ days: 1, enCas: 1, coveredDay: { repas: undefined } });
+    manger(ogre, REPAS);
+    expect(ogre.hunger).toEqual({ days: 0, tests: 0, failures: 0, coveredDay: true });
+  });
+
+  it('un mort ne mange pas', () => {
+    const c = { ...hero(), dead: true };
+    manger(c, REPAS);
+    expect(c.hunger).toBeUndefined();
   });
 });
 

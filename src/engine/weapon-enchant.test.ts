@@ -4,7 +4,7 @@ import { describe, it, expect } from 'vitest';
 import { effectiveWeaponDamage } from './weaponDamage';
 import { recomputeLoadout, itemFromGive } from './items';
 import type { TrappingData } from '../data';
-import { isMagicWeapon } from './qualities/dispatch';
+import { estMagique } from './qualities/dispatch';
 import { applyOps, opSansObjet, type GameOp } from './ops';
 import { endOfRound } from './conditions';
 import { runPureFlowLines } from '../noyau/combat/flowEval';
@@ -88,10 +88,10 @@ describe('augmentWeapon — enchantement porté par l’arme, replié dans c.wea
     ]);
   });
 
-  it('B. de Droiture : l’arme tenue devient Magique (isMagicWeapon → touche l’Éthéré), objet non muté', () => {
+  it('B. de Droiture : l’arme tenue devient Magique (estMagique → touche l’Éthéré), objet non muté', () => {
     const c = wielder(weaponItem('w', 'Épée'));
     applyOps(c, [{ op: 'augmentWeapon', addQualities: ['magique'] }], { auteurId: null, idNeuf: idsDeTest, rng: desDuTest, label: 'Bénédiction de Droiture', defaultDurationRounds: 6 });
-    expect(isMagicWeapon(c.weapons[0])).toBe(true); // arme active enchantée
+    expect(estMagique(c.weapons[0])).toBe(true); // arme active enchantée
     expect(heldEnchants(c)).toHaveLength(1); // l'enchant vit sur l'OBJET
     expect(c.items![0].qualities).toEqual([]); // les qualités de base de l'objet ne sont pas mutées
   });
@@ -104,7 +104,7 @@ describe('augmentWeapon — enchantement porté par l’arme, replié dans c.wea
       onHitEffects: [onHitFlow([{ op: 'condition', id: { id: 'en-flammes' } }, { op: 'condition', id: { id: 'a-terre' } }])],
     }], { auteurId: priest.id, idNeuf: idsDeTest, rng: desDuTest, label: 'Marteau ardent de Sigmar', caster: priest, defaultDurationRounds: 4 });
     expect(effectiveWeaponDamage(fighter.weapons[0], { bf: 3, passif: 0 })).toBe(3 + 4 + 4); // BF 3 + arme 4 + BSoc 4 du prêtre
-    expect(isMagicWeapon(fighter.weapons[0])).toBe(true);
+    expect(estMagique(fighter.weapons[0])).toBe(true);
     // L'onHit est replié sur l'arme (weapon.onHitEffects) ; exécuté par le dispatcher → 2 États sur la cible.
     const victim = dummy({ id: 'v' });
     runPureFlowLines(victim, fighter, fighter.weapons[0].onHitEffects![0].flow, { auteurId: null, idNeuf: idsDeTest, rng: desDuTest });

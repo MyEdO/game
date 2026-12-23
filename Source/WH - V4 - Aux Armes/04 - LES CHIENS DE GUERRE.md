@@ -170,7 +170,7 @@ Il rit tandis que ses petits-enfants poussent des cris et des exclamations.
 *Mais on n'a jamais retrouvé Alvazzo. Plus tard, j'ai entendu dire qu'il avait fait un excellent repas pour le chef des orcs, en tant que plat principal. Et je ne donne pas tort aux orcs. Quand vous êtes mercenaire, vous voulez être payé et un accord est un accord. »*
 
 <span id="page-48-0" data-folio="46"></span>
-*La discipline et l'entraînement. Si vous gardez votre sangfroid et faites face à l'ennemi, aucune force sur un champ de bataille, pas même les chevaliers impériaux les plus lourds, ne peut arrêter une phalange de piquiers.*
+*La discipline et l'entraînement. Si vous gardez votre sang-froid et faites face à l'ennemi, aucune force sur un champ de bataille, pas même les chevaliers impériaux les plus lourds, ne peut arrêter une phalange de piquiers.*
 
 Toutes les villes et villages du Vieux Monde ont leur milice, un effectif d'habitants armés qui peut être rassemblé rapidement pour défendre les maisons et les champs ou se battre au service de son seigneur pendant quelques semaines. Cependant, leur manque de discipline et leur désir de rentrer chez eux, où ils ont une famille et un métier civil, limite l'utilité de ces hommes lors des longues campagnes ou face à des cavaliers avec armes et armure lourdes.
 

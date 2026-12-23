@@ -9,11 +9,10 @@ import { testValue, type TestDesigne } from '../../engine/skills';
 import type { JetDeTest } from '../../engine/tests';
 import { designeGaranti } from '../ligneDeJet';
 import { isOutOfAction, mettreEnTete, recoveredStacks, sourceDeLEtat, stacks } from '../../engine/conditions';
-import { applyOps, type GameOp } from '../../engine/ops';
+import { appliquerLesOps, type GameOp } from '../../engine/ops';
 import type { Applique } from '../../engine/faits';
 import type { PlayerText } from '../../i18n/playerText';
 import { dataLabel } from '../../data/schemas/dataLabel';
-import { battleRng } from '../battleRng';
 import type { Get } from '../flowTypes';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { entreeDe, type Catalogue } from '../../data/schemas/catalogue/catalogue';
@@ -118,5 +117,5 @@ export function appliquerLaRecuperation(get: Get, porteur: Combatant, etat: stri
     ...(retires > 0 ? [{ op: 'removeCondition' as const, id: { id: etat }, value: retires }] : []),
     ...(!tentative.success && entrave?.entangleOnFail ? [{ op: 'condition' as const, id: { id: etat }, value: 1, ...imposee }] : []),
   ];
-  return ops.length ? applyOps(porteur, ops, { idNeuf: forgerUnId, rng: battleRng(), caster: porteur, auteurId: sourceId, catalogue, source: geste }) : [];
+  return ops.length ? appliquerLesOps(porteur, ops, { idNeuf: forgerUnId, caster: porteur, auteurId: sourceId, catalogue, source: geste }) : [];
 }

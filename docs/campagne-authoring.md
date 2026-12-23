@@ -194,10 +194,10 @@ Une coque RICHE (équipage exposé `crewIds`, artillerie `postes`, amélioration
 (`isMerScene`, `src/noyau/monde/scene.ts`) bascule le combat naval en modèle NAVIRE-UNITÉ (équipage passager hors
 `order`, tour de coque, action Bordée/Manœuvre — `combatOrder`/`isPassengerInBattle`). En dessous (défaut
 2 m/case, PERSON-scale) : l'équipage combat individuellement, les héros SERVENT les pièces (`Servir <pièce>`)
-et l'abordage se joue à la case. L'Allonge, elle, est le SEUL endroit où 2 m/case est figé : `reachTiles`
-(`src/engine/engagement.ts`) traduit les mètres de LDB 62 l.163/164 en cases avec le facteur RAW
-`LDB 15 l.12`, sans lire `metresPerTile`. Tout le reste SUIT l'échelle de la scène — bandes de portée,
-géométrie des recettes de décor, ancres de place, rayons de lumière (#1507). Échelle de la Diligence : l’utilisateur a retenu le 2 m/case du livre (#1507) — rien ne bouge à l’écran, l’option « auberge deux fois plus petite » est écartée.
+et l'abordage se joue à la case. Tout SUIT l'échelle de la
+scène (`echelleDe`, LDB 15 l.12) : l'Allonge, les bandes de portée, la géométrie des recettes de décor, les ancres
+de place, les rayons de lumière (#1507). `deplacement: 'libre'` retire la grille : une distance de règle y garde ses
+mètres, sans arrondi en cases, et la scène ne porte ni mur, ni corps d'architecture, ni zone d'effet, ni étage, ni navire. Échelle de la Diligence : l’utilisateur a retenu le 2 m/case du livre (#1507) — rien ne bouge à l’écran, l’option « auberge deux fois plus petite » est écartée.
 Les grilles d'ABORDAGE restent à 2 m/case : le modèle MER exige une IA de manœuvre de coque ENNEMIE qui
 n'existe pas encore (`runEnemyAI` ne pilote aucun `bodyShape:'vehicule'` → la coque adverse ne s'avance ni ne
 vire), et la bordée (portée en mètres) tombe hors d'atteinte sans manœuvre d'approche. L'échelle mer vaut
@@ -395,7 +395,7 @@ inconnu, ou posé deux fois, est refusé au parse. À l'éditeur, il se règle �
 l'écran d'un lieu, ni l'intermède ne portent la magie de la scène quittée. Un palier ou un phénomène que sa donnée
 soumet à une règle optionnelle (`gatedByRule`) ne joue que sous elle.
 
-## 10. Objectifs courants (`setObjective` / `clearObjective`)
+## 10. Objectifs courants (`setObjective` / `clearObjective` / `engendrer`)
 
 Réponse à « je fais quoi maintenant ? » (#238) : une PILE d’objectifs (`Jeu.objectives`), chacun à sa clé (porteur,
 `id`) (`memeCleDObjectif`). Le porteur est la compagnie du héros qui porte le Flow (`porteurDuFlow`) ; la compagnie du
@@ -415,6 +415,12 @@ groupe, ou un Flow sans porteur, pose pour la partie. La vue de la partie est `o
   marche et y reste (but `defendre`).
 - `clearObjective { id? }` — solde l’objectif `id` du porteur du Flow (`porteurDuFlow`, la partie pour le groupe), ou
   tous les siens si `id` absent ; ceux d’un autre porteur restent.
+- `engendrer { generateur, entityId? }` — tire une à une, à la porte des jets, les étapes d’un générateur composé
+  (`generateurs.json`, `noyau/engendrer.ts`, MyEdO/game#7489) ; la suite du Flow attend la dernière. Sortie « affaire » :
+  un objectif d’`id` celui du générateur, `titre` son libellé, récit chaque étape et sa rangée, dés gardés
+  (`Objective.tirage`) ; un nouveau tirage la remplace, `clearObjective` la solde. Sortie « PNJ » : `entityId`, exigé par elle seule,
+  nomme le personnage de la scène réécrit au profil tiré (`avecLePnj`), dont la fiche gardée s’oublie ; l’Effet se refuse
+  s’il est absent, hébergé (`pnjsHeberges`) ou si une rencontre est engagée.
 
 La relecture (`relireLesConditionsDEtat`) suit chaque verbe : atteint, puis échéance passée ou porteur absent (échoué).
 La pile TRAVERSE les scènes (persistée hors `stateFields`, comme `flags`) et n'est vidée qu'en nouvelle partie
@@ -439,6 +445,16 @@ en minute absolue par `scheduleAt(now, spec, cat)` sous le catalogue de la parti
 Une échéance déjà passée à la pose (date antérieure, ou `afterDays:0` avec l'heure du jour déjà écoulée)
 donne `executeAt <= now` : ce n'est PAS une erreur — l'effet/l'objectif tire au tout prochain
 `avancerLeTemps` (repos, voyage, avance de temps), comme tout `delayedEffect` en retard.
+
+À la place d'une échéance d'horloge, `delayedEffect` porte `auProchainInterlude: true` : son `flow` se joue à l'ouverture de
+l'interlude suivant, porté par le héros qui a pris l'offre, sinon par le meneur qui l'a payée. L'aide d'un mercenaire à une
+Activité s'écrit ainsi : une offre à prix, ce `delayedEffect`, puis l'op `modificateurDActivite` (`uneFois`).
+
+L'Activité que le mercenaire mène à la place du héros s'écrit de même : une offre à prix, ce `delayedEffect`, puis
+`confierUneActivite { activite, executant: { profil, carriere, niveau }, revers? }`. L'exécutant jette le Test de l'Activité,
+sa Difficulté jugée sur lui ; les conséquences vont au héros qui a payé, sans qu'il dépense d'Activité. `revers` se joue après
+elles au même jet, ses Conditions `maladresse` et `slThreshold` le lisent, et il ne porte aucun Test. L'Activité doit porter un
+`flow` d'un seul Test, sans choix à la composition, et être de l'édition du héros : l'offre se refuse sinon avant le paiement.
 
 ## 10ter. Bloc narratif (`narratif`, paquet auto-suffisant #765)
 

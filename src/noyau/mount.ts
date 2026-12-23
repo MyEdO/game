@@ -23,16 +23,17 @@ import { ligneDeRegle, rangeeDeRegle } from '../engine/reglesChiffrees';
 import { disengageFrom, reachTiles, meleeReachTiles, meleeReachRank } from '../engine/engagement';
 import { Scene, isWalkable } from './monde/scene';
 import { gacherLaVisee } from './visee';
-import { sceneMetresPerTile } from '../geometry/grid';
-import { occupiesTile, footprintN, distanceDeContact } from './monde/footprint';
+import { echelleDe, estContinue, sceneMetresPerTile, type Echelle } from '../geometry/grid';
+import { auContact, EN_DECA_M, occupiesTile, footprintN, distanceDeContact, rayonDuCorps } from './monde/footprint';
+import { corpsEnPlace, placesEnCercles } from './monde/combatGeometry';
 import { placeCombatant } from './monde/spawn';
 import { accepteUnCavalier, hasNoRun, isSkittishMount, multiplicateurDeFoulee, runMultiplier } from '../engine/traits/dispatch';
 import { meleeWarMachineHullOf } from './siegePush';
 import { structureImmune } from '../engine/structures';
-import type { Pt } from './monde/path';
+import { approcheUtile, type Pt } from './monde/path';
 import type { BattleState, Jeu } from './etat';
 import { corpsDuCouple, inBattleId, possessionEnJeu } from './monde/combatants';
-import { casesDansLaPortee, chebyshev } from '../engine/grid';
+import { casesDansLaPortee, distanceEntre, porteeEnCases } from '../engine/grid';
 import { distanceDeCourse, METRES_PAR_POINT } from '../engine/movement';
 import { hasCapability, itemCapability } from '../engine/capabilities';
 import { equipConflicts, reachRankOf, recomputeLoadout } from '../engine/items';
@@ -120,9 +121,9 @@ export const attackGeomOf = (battle: BattleState, c: Combatant, weapon: Weapon |
  *  abîme une porte) — jamais un `if` bélier : règle GÉNÉRALE « utile bat inutile », qui rejoue pour toute
  *  future immunité d'arme/cible. Repli sur la 1ʳᵉ candidate à portée (même immunisée) si aucune n'est utile
  *  — mieux vaut un choix cohérent qu'aucun. `undefined` si aucune arme de mêlée n'atteint la cible. */
-export function meleeWeaponInRangeList(scene: Scene | null, combatants: Combatant[], attacker: Combatant, target: Combatant, weapons: Weapon[] = attacker.weapons): Weapon | undefined {
+export function meleeWeaponInRangeList(scene: Scene | null, combatants: Combatant[], attacker: Combatant, target: Combatant, weapons: Weapon[] = attacker.weapons, cat: Catalogue = catalogueDuProcessus()): Weapon | undefined {
   const tGeom = combatGeomOfList(combatants, target);
-  const inRange = weapons.filter((w) => w.type === 'melee' && distanceDeContact(scene, attackGeomOfList(combatants, attacker, w), tGeom) <= reachTiles(w, sceneMetresPerTile(scene)));
+  const inRange = weapons.filter((w) => w.type === 'melee' && distanceDeContact(scene, attackGeomOfList(combatants, attacker, w), tGeom, cat) <= reachTiles(w, echelleDe(scene)));
   return inRange.find((w) => !structureImmune(w, target)) ?? inRange[0];
 }
 export function meleeWeaponInRange(scene: Scene | null, battle: BattleState, attacker: Combatant, target: Combatant): Weapon | undefined {
@@ -174,7 +175,7 @@ export function pickAttackWeaponList(scene: Scene | null, combatants: Combatant[
     }
   }
   const personal = personalWeaponsOf(attacker);
-  if (!combatants) return assertAttackWeapon(personal, distanceDeContact(scene, attacker, target) <= meleeReachTiles(personal, sceneMetresPerTile(scene)));
+  if (!combatants) return assertAttackWeapon(personal, distanceDeContact(scene, attacker, target) <= meleeReachTiles(personal, echelleDe(scene)));
   return meleeWeaponInRangeList(scene, combatants, attacker, target, personal.filter((w) => !w.uid || !armeTientUnPion(combatants, w.uid))) ?? assertAttackWeapon(personal, false);
 }
 export function pickAttackWeapon(scene: Scene | null, battle: BattleState, attacker: Combatant, target: Combatant, weaponUid?: string): Weapon {
@@ -211,12 +212,12 @@ function tileToFootprint(c: Combatant, x: number, y: number): number {
 }
 
 /** `rider` (à pied, libre) peut-il enfourcher `mount` ? Monture vivante, SANS cavalier, qui l'accepte (`accepteUnCavalier`),
- *  au contact (`distanceDeContact`, arête, plafond et hauteur compris) ou sur son empreinte, et `rider` n'est pas déjà monté. */
+ *  au contact (`auContact`, arête, plafond et hauteur compris) ou sur son empreinte, et `rider` n'est pas déjà monté. */
 export function canMount(scene: Scene | null, rider: Combatant, mount: Combatant): boolean {
   if (rider.id === mount.id || rider.mountId || mount.riderId) return false;
   if (isOutOfAction(rider) || isOutOfAction(mount) || !rider.pos || !mount.pos) return false;
   if (!accepteUnCavalier(mount, rider)) return false;
-  return distanceDeContact(scene, rider, mount) <= 1;
+  return auContact(scene, rider, mount);
 }
 
 /** `rider` enfourche `mount` : appairage + le cavalier monte SUR la monture (partage sa position) ; le lien posé, émis dans
@@ -242,10 +243,11 @@ export function harnacher(rider: Combatant, mount: Combatant): void {
 
 /** Case libre la plus proche pour reposer un cavalier À PIED (1×1) autour de la monture, sur l'ÉTAGE
  *  de la monture (z-aware, #802) : une monture démontée en pleine muraille (`pos.z>0`) rend son
- *  cavalier au chemin de ronde, jamais téléporté au sol en contrebas. */
+ *  cavalier au chemin de ronde, jamais téléporté au sol en contrebas. Au déplacement libre, `placesEnCercles`. */
 function nearestFreeFoot(battle: BattleState, scene: Scene, mount: Combatant, rider: Combatant): Pt | undefined {
   const p = mount.pos;
   if (!p) return undefined;
+  if (scene.deplacement === 'libre') return placesEnCercles(scene, p, [rayonDuCorps(rider, sceneMetresPerTile(scene))], corpsEnPlace(scene, battle.combatants, (c) => c.id !== rider.id, catalogueDuProcessus()))[0];
   const z = p.z ?? 0;
   const n = footprintN(mount);
   const occupied = (x: number, y: number): boolean =>
@@ -313,10 +315,11 @@ export function metresDuMouvement(battle: BattleState, c: Combatant, cat: Catalo
   return METRES_PAR_POINT.marche * mouvementDeMarche(battle, c, cat) * allureDuMouvement(mountOf(battle, c) ?? c, cat);
 }
 
-/** Ce qu'une case du budget de Mouvement de `c` vaut en mètres de Marche, l'échelle des coûts à demi-vitesse
- *  (`climbMovementCost`) : la case entière à la Marche, sa part quand le Mouvement se court. LDB 15 l.55 ; CRB 032 l.13 */
-export function metresDeMarcheParCase(battle: BattleState, c: Combatant, metresPerTile: number, cat: Catalogue = catalogueDuProcessus()): number {
-  return metresPerTile / allureDuMouvement(mountOf(battle, c) ?? c, cat);
+/** L'échelle des coûts à demi-vitesse (`climbMovementCost`) dans le budget de Mouvement de `c` : celle de la scène à la
+ *  Marche, sa part quand le Mouvement se court. LDB 15 l.55 ; CRB 032 l.13 */
+export function echelleDeMarche(battle: BattleState, c: Combatant, echelle: Echelle, cat: Catalogue = catalogueDuProcessus()): Echelle {
+  const allure = allureDuMouvement(mountOf(battle, c) ?? c, cat);
+  return estContinue(echelle) ? { metresParUnite: echelle.metresParUnite / allure } : echelle / allure;
 }
 
 /** Les mètres que couvre la Fuite de `c`, son Mouvement augmenté de `fleeMovementBonus` : le Mouvement du tour quand il se
@@ -330,13 +333,13 @@ export function metresDeFuite(battle: BattleState, c: Combatant, cat: Catalogue)
     : METRES_PAR_POINT.course * m * (runMultiplier(geom.traits, cat) || 1);
 }
 
-/** Le budget de Déplacement du Tour en CASES à l'échelle `metresPerTile` : le Mouvement à pied (`metresDuMouvement`), ou
+/** Le budget de Déplacement du Tour en CASES à l'échelle `echelle` : le Mouvement à pied (`metresDuMouvement`), ou
  *  le Vol en mètres (`mouvementDeVol`) s'il porte plus loin. LDB 15 l.18-31 ; CRB 035 l.9 ; LDB 85 l.433.
  *  Plancher d'une case de `casesDansLaPortee` sur la Marche : `maison`, lacune (LDB 15 l.12 ne règle que la grille à
  *  2 m), #4127. */
-export function mountMovement(battle: BattleState, c: Combatant, metresPerTile: number, cat: Catalogue = catalogueDuProcessus()): number {
+export function mountMovement(battle: BattleState, c: Combatant, echelle: Echelle, cat: Catalogue = catalogueDuProcessus()): number {
   const vol = mouvementDeVol(mountOf(battle, c) ?? c, cat) ?? 0;
-  return Math.max(casesDansLaPortee(metresDuMouvement(battle, c, cat), metresPerTile), casesDansLaPortee(vol, metresPerTile));
+  return Math.max(casesDansLaPortee(metresDuMouvement(battle, c, cat), echelle), casesDansLaPortee(vol, echelle));
 }
 
 /** Le Mouvement qui compte pour la Course : celui de la Marche (`mouvementDeMarche`, LDB 14 l.179) + le Sprinter de
@@ -347,21 +350,21 @@ export function mouvementDeCourse(battle: BattleState, c: Combatant, cat: Catalo
 
 /** La Course de `c` au DR `dr` en CASES, en plus des `metresDuTour` du Mouvement du tour, aux Traits du corps qui court
  *  (`runMultiplier`). LDB 15 l.41 ; LDB 85 l.63, l.146 ; CRB 035 l.37 ; CRB 115 l.37, l.284 */
-function courseEnCases(battle: BattleState, c: Combatant, metresDuTour: number, dr: number, metresPerTile: number, cat: Catalogue): number {
-  return distanceDeCourse(metresDuTour, mouvementDeCourse(battle, c, cat), runMultiplier((mountOf(battle, c) ?? c).traits, cat), dr, metresPerTile);
+function courseEnCases(battle: BattleState, c: Combatant, metresDuTour: number, dr: number, echelle: Echelle, cat: Catalogue): number {
+  return distanceDeCourse(metresDuTour, mouvementDeCourse(battle, c, cat), runMultiplier((mountOf(battle, c) ?? c).traits, cat), dr, echelle);
 }
 
 /** Le budget du Tour de Course en CASES, le parcouru compris : le Déplacement du Tour (`mountMovement`) ou le Mouvement
  *  plus la Course jouée (`courseEnCases` au DR `dr`) s'ils portent plus loin. LDB 15 l.41. SOURCE UNIQUE du budget
  *  joué (`battle.runBudget`) et de la zone nominale (`budgetDeCourse`, `dr` 0). */
-export function budgetDuTourDeCourse(battle: BattleState, c: Combatant, dr: number, metresPerTile: number, cat: Catalogue = catalogueDuProcessus()): number {
-  return Math.max(mountMovement(battle, c, metresPerTile, cat), courseEnCases(battle, c, metresDuMouvement(battle, c, cat), dr, metresPerTile, cat));
+export function budgetDuTourDeCourse(battle: BattleState, c: Combatant, dr: number, echelle: Echelle, cat: Catalogue = catalogueDuProcessus()): number {
+  return Math.max(mountMovement(battle, c, echelle, cat), courseEnCases(battle, c, metresDuMouvement(battle, c, cat), dr, echelle, cat));
 }
 
 /** La réserve de déplacement que verse la Course de `c` qui n'a pas coûté l'Action, au DR `dr` : sa distance seule, au
  *  corps qui court. CRB 035 l.37 ; CRB 036 l.239 */
-export function reserveDeCourse(battle: BattleState, c: Combatant, dr: number, metresPerTile: number, cat: Catalogue): NonNullable<BattleState['reserveDeMouvement']> {
-  const total = courseEnCases(battle, c, 0, dr, metresPerTile, cat);
+export function reserveDeCourse(battle: BattleState, c: Combatant, dr: number, echelle: Echelle, cat: Catalogue): NonNullable<BattleState['reserveDeMouvement']> {
+  const total = courseEnCases(battle, c, 0, dr, echelle, cat);
   return { corps: (mountOf(battle, c) ?? c).id, total, reste: total };
 }
 
@@ -392,9 +395,9 @@ export function depenserLeMouvement(battle: BattleState, c: Combatant, cases: nu
 
 /** L'état du tour une fois que le geste de l'actif `c` prend tout son Mouvement (`mountMovement`) : SOURCE UNIQUE de cette
  *  dépense, qui gâche sa visée (`gacherLaVisee`). Un Mouvement que `c` perd sans rien faire n'en est pas une. */
-export function prendreToutLeMouvement(battle: BattleState, c: Combatant, metresPerTile: number, cat: Catalogue): Pick<BattleState, 'movementUsed'> {
+export function prendreToutLeMouvement(battle: BattleState, c: Combatant, echelle: Echelle, cat: Catalogue): Pick<BattleState, 'movementUsed'> {
   gacherLaVisee(battle, c, 'mouvement', cat);
-  return { movementUsed: mountMovement(battle, c, metresPerTile, cat) };
+  return { movementUsed: mountMovement(battle, c, echelle, cat) };
 }
 
 /** Cases de Mouvement encore disponibles ce Tour : budget du Tour moins le Mouvement déjà parcouru
@@ -402,17 +405,26 @@ export function prendreToutLeMouvement(battle: BattleState, c: Combatant, metres
  *  (de la monture si cavalier), ÉTENDU par la Course (`battle.runBudget` = Marche + Course + DR, LDB 15 l.41), plus la
  *  réserve (`resteDeLaReserve`), seule quand le Mouvement est clos. Le reliquat ne se dépense que si `refusDuMouvement`
  *  l'admet (aucune Marche avant l'Action). */
-export function movementRemaining(battle: BattleState, c: Combatant, metresPerTile: number, cat: Catalogue = catalogueDuProcessus()): number {
-  const reserve = resteDeLaReserve(battle, c);
+export function movementRemaining(battle: BattleState, c: Combatant, echelle: Echelle, cat: Catalogue = catalogueDuProcessus()): number {
+  const reserve = resteUtile(resteDeLaReserve(battle, c), echelle);
   if (reserve && mouvementClos(battle)) return reserve;
-  const budget = Math.max(battle.runBudget ?? 0, mountMovement(battle, c, metresPerTile, cat));
-  return Math.max(0, budget - (battle.movementUsed ?? 0)) + reserve;
+  return resteDuBudget(battle, Math.max(battle.runBudget ?? 0, mountMovement(battle, c, echelle, cat)), echelle) + reserve;
+}
+
+/** Ce que le Mouvement déjà parcouru laisse de `budget`. */
+export const resteDuBudget = (battle: Pick<BattleState, 'movementUsed'>, budget: number, echelle: Echelle): number =>
+  resteUtile(budget - (battle.movementUsed ?? 0), echelle);
+
+/** Le reste `reste` d'un déplacement, nul quand il ne vaut plus un pas au-delà de l'en-deçà d'un arrêt (`approcheUtile`,
+ *  `EN_DECA_M`). */
+function resteUtile(reste: number, echelle: Echelle): number {
+  return approcheUtile(echelle, reste, porteeEnCases(EN_DECA_M, echelle)) ? Math.max(0, reste) : 0;
 }
 
 /** Le Mouvement du Tour EN COURS, tel que la jauge le montre (#2898) : ce qui reste (`movementRemaining`) et le
  *  budget du Tour, le parcouru compris. Lu par la console et par l'hôte texte. */
-export function mouvementDuTour(battle: BattleState, c: Combatant, metresPerTile: number, cat: Catalogue = catalogueDuProcessus()): { restant: number; total: number } {
-  const restant = movementRemaining(battle, c, metresPerTile, cat);
+export function mouvementDuTour(battle: BattleState, c: Combatant, echelle: Echelle, cat: Catalogue = catalogueDuProcessus()): { restant: number; total: number } {
+  const restant = movementRemaining(battle, c, echelle, cat);
   return { restant, total: restant + casesParcourues(battle) };
 }
 
@@ -420,9 +432,9 @@ export function mouvementDuTour(battle: BattleState, c: Combatant, metresPerTile
  *  mais NON entrelacé avec l'Action (règle maison) : `mouvementEntrelace` une fois l'Action prise SI du Mouvement a
  *  déjà été parcouru avant elle (pas de « Mouvement → Action → Mouvement »), sauf la réserve, qui n'est pas le
  *  Mouvement du Tour ; `mouvementEpuise` sans Mouvement restant. Faire « Action puis Mouvement » reste permis. */
-export function refusDuMouvement(battle: BattleState, c: Combatant, metresPerTile: number, cat: Catalogue = catalogueDuProcessus()): 'mouvementEpuise' | 'mouvementEntrelace' | null {
+export function refusDuMouvement(battle: BattleState, c: Combatant, echelle: Echelle, cat: Catalogue = catalogueDuProcessus()): 'mouvementEpuise' | 'mouvementEntrelace' | null {
   if (mouvementClos(battle) && !resteDeLaReserve(battle, c)) return 'mouvementEntrelace';
-  return movementRemaining(battle, c, metresPerTile, cat) > 0 ? null : 'mouvementEpuise';
+  return movementRemaining(battle, c, echelle, cat) > 0 ? null : 'mouvementEpuise';
 }
 
 /** Les lignes de Combat monté de l'attaque de `attacker` sur `target` avec `weapon`, sur le canal de l'arme : la cible plus
@@ -482,7 +494,7 @@ export function sourcesDeMonture(s: Pick<Jeu, 'battle'>, c: Combatant, cat: Cata
 export function mountablesNear(s: Pick<Jeu, 'possessions'>, battle: BattleState, scene: Scene | null, rider: Combatant): Combatant[] {
   return battle.combatants
     .filter((m) => m.mountable && campOf(m) === campOf(rider) && canMount(scene, rider, m) && (possessionEnJeu(s, m.id)?.ownerId ?? rider.id) === rider.id)
-    .map((m) => ({ m, d: m.pos && rider.pos ? chebyshev(m.pos, rider.pos) : Infinity }))
+    .map((m) => ({ m, d: m.pos && rider.pos ? distanceEntre(echelleDe(scene), m.pos, rider.pos) : Infinity }))
     .sort((a, b) => a.d - b.d)
     .map((x) => x.m);
 }

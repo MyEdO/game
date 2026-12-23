@@ -118,7 +118,7 @@ export function opRow(o: GameOp | OpAppliquee, ctx: OpRowCtx | undefined = undef
     case 'grantPsychTrait': {
       const { type, cible } = traitOctroye(o);
       const label = refLabel('psychologies', { id: type }, undefined, cat);
-      const badge = o.envers ? t('cible.personneChoisie') : cible !== undefined ? libelleDeCible(cible, undefined, cat) : undefined;
+      const badge = o.envers ? t(o.envers === 'porteur' ? 'cible.porteur' : 'cible.personneChoisie') : cible !== undefined ? libelleDeCible(cible, undefined, cat) : undefined;
       return { t: 'ref', category: 'psychologies', id: type, label, show: label, badge };
     }
     case 'removePsychTrait': {

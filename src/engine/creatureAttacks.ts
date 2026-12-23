@@ -145,7 +145,8 @@ function feuilleTypee(feuille: NoeudDOpsDeManoeuvre, tranches: Tranche[]): FluxD
     else acc.push({ ...tr, ops: [...tr.ops] });
     return acc;
   }, []);
-  return enSequence(fusion.map(({ ops, effets, typeDeDegats }): FluxDeManoeuvre => {
+  return enSequence(fusion.map(({ ops: nues, effets, typeDeDegats }): FluxDeManoeuvre => {
+    const ops = typeDeDegats ? nues.map((o) => (o.op === 'wounds' ? { ...o, typeDeDegats } : o)) : nues;
     const f = enSequence([...(ops.length ? [{ ...feuille, effet: { ...feuille.effet, ops } }] : []), ...(effets ? [effets] : [])]);
     return typeDeDegats ? { kind: 'si', condition: sansImmunite(typeDeDegats), alors: f } : f;
   }));

@@ -7,7 +7,6 @@ import {
   perdreLElan,
   regleDElanJoue,
 } from './elan';
-import { featuresOf } from './combatFeatures/dispatch';
 import { retraitsDifferes } from './traits/dispatch';
 import { suffocationTick } from './suffocation';
 import { plaiesOuvertesActives } from './plaiesOuvertes';
@@ -55,6 +54,8 @@ import { solderLesCritiques } from './suiviDesCritiques';
 import { trouveDans } from './milieux';
 import { annulateurDeSequelles, causeDure, passifsAvecLesTraits, passiveMods, passiveGlobalTestParts, settleHealedCriticals } from './trauma';
 import { effetsAgissants, memeSource } from './suspension';
+import { eviterLePremier } from './premierEvite';
+import { featuresOf } from './combatFeatures/talents';
 import type { GameOp, PairedSense, PassiveMod, PerSL, ResolveWindow } from './ops';
 import { slBonus } from './formule';
 import type { CodexTarget } from './ruleRefs';
@@ -346,15 +347,12 @@ function poserEtatSansBascule(
   return perteALaPose ?? perteAuGain;
 }
 
-/** Les `value` pions de l'État `id` que gagne `c`, un de moins quand l'une de ses capacités réduit ce gain (`gainReduit`) :
- *  à chaque gain, ou au premier de la rencontre, compté dans `premiersGainsDeRencontre`. CRB 021 l.332, l.624 */
+/** Les `value` pions de l'État `id` que gagne `c`, un de moins à chaque gain qu'une de ses capacités réduit (`gainReduit`),
+ *  sinon au premier d'une période (`premierEvite`). CRB 021 l.332, l.624 ; ADE II 04 l.485, l.503 */
 function pionsDuGain(c: Combatant, id: string, value: number, pose: PoseDEtat, cat: Catalogue): number {
   if (value <= 0 || pose.derivedFrom) return value;
-  const reduits = featuresOf(c, cat).flatMap(({ def }) => (def.gainReduit?.etats.some((r) => r === id) ? [def.gainReduit] : []));
-  if (reduits.some((g) => !g.premier)) return value - 1;
-  if (!reduits.length || c.premiersGainsDeRencontre?.includes(id)) return value;
-  c.premiersGainsDeRencontre = [...(c.premiersGainsDeRencontre ?? []), id];
-  return value - 1;
+  const reduit = featuresOf(c, cat).some(({ def }) => def.gainReduit?.etats.some((r) => r === id)) || eviterLePremier(c, { quoi: 'etat', id }, cat);
+  return reduit ? value - 1 : value;
 }
 
 /** Les pions d'Exténué que gagne de plus `c` Surchargé, au palier atteint (`extenueSupplementaire`), hors fatigue de la
@@ -1233,6 +1231,12 @@ export { passivePartLine };
 // Ré-exportée ici pour ses consommateurs historiques — UNE définition, deux chemins d'import.
 export { effectRef } from './types';
 
+/** Les `testMod` globaux du corps, de l'équipement et des maladies (`passiveGlobalTestParts`) qui portent sur le Test `ctx`,
+ *  un par émetteur, à son nom. MSRC 16 l.152 ; ADE II 02 l.753 ; ADE II 04 l.483 */
+function passiveGlobalTestLines(c: Combatant, ctx: EtatTestCtx, cat: Catalogue): ModLine[] {
+  return passiveGlobalTestParts(c, cat).flatMap((m) => (m.op.op === 'testMod' && m.op.amount && etatScopeApplies(m.op, ctx, cat) ? [passivePartLine(m, m.op.amount, cat)] : []));
+}
+
 /**
  * Pénalité aux Tests de COMBAT (LDB 16), DÉCOMPOSÉE en lignes nommées — SOURCE UNIQUE du calcul ET
  * de son affichage. Trois familles, jamais fondues sous un même intitulé :
@@ -1251,10 +1255,7 @@ export function combatTestPenaltyParts(c: Combatant, ctx: EtatTestCtx = {}, cat:
     if (best?.amount) out.push({ label: srcLabel(best.src, best.nature, cat), value: best.amount, famille: 'jet', ref: best.src });
   }
   out.push(...effectGlobalTestLines(c, ctx, cat));
-  for (const m of passifsGlobauxDuTest(c, ctx, cat)) {
-    const { amount } = m.op as Extract<GameOp, { op: 'testMod' }>;
-    if (amount) out.push(passivePartLine(m, amount, cat)); // nommé par le SYMPTÔME émetteur (`src`), jamais « Symptôme »
-  }
+  out.push(...passiveGlobalTestLines(c, ctx, cat));
   return out;
 }
 
@@ -1302,11 +1303,6 @@ function etatScopeApplies(op: Extract<GameOp, { op: 'testMod' }>, ctx: EtatTestC
   if (op.attaque && !(ctx.attaque && (op.attaque === 'all' || op.attaque === ctx.attaque))) return false;
   return !op.diseases || op.diseases.some((id) => id === ctx.disease);
 }
-
-/** Les `testMod` globaux du corps, de l'équipement et des maladies de `c` (`passiveGlobalTestParts`) dont la portée couvre
- *  le Test `ctx`. LDB 67 l.7 */
-const passifsGlobauxDuTest = (c: Combatant, ctx: EtatTestCtx, cat: Catalogue): PassiveMod[] =>
-  passiveGlobalTestParts(c, cat).filter((m) => m.op.op === 'testMod' && etatScopeApplies(m.op, ctx, cat));
 
 /** Les `testMod` actifs qualifiés par la Caractéristique `ck` (#193), lus par `testValue`, `combatValue` et
  *  `defenseValue` ; `weaponHand` et `movement` sont le contexte du Test, que filtrent `testModHand` et
@@ -1362,10 +1358,7 @@ export function testStatePenaltyParts(c: Combatant, skill: string | undefined = 
   const best = gagnantsDesEtats(c, { ...ctx, skill }, cat).pourcent;
   if (best?.amount) out.push({ label: srcLabel(best.src, best.nature, cat), value: best.amount, famille: 'jet', ref: best.src });
   out.push(...effectGlobalTestLines(c, ctx, cat));
-  for (const m of passifsGlobauxDuTest(c, { ...ctx, skill }, cat)) {
-    const { amount } = m.op as Extract<GameOp, { op: 'testMod' }>;
-    if (amount) out.push(passivePartLine(m, amount, cat)); // nommé par le SYMPTÔME émetteur (`src`), jamais « Symptôme »
-  }
+  out.push(...passiveGlobalTestLines(c, { ...ctx, skill }, cat));
   return out;
 }
 

@@ -5,7 +5,7 @@ import {
 import { GLTFLoader, type GLTF } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { clone } from 'three/examples/jsm/utils/SkeletonUtils.js';
 import {
-  carreDeLaDistanceAuSegment, entreeDe, estFormeDeTete, formesDeTeteSchema, horaireDeVilleActif, itineraireDeVille, lireCoiffureEtPieces, lireLesHorairesDeVille,
+  carreDeLaDistanceAuSegment, entreeDe, estFormeDeTete, formesDeTeteSchema, horaireDeVilleActif, lireCoiffureEtPieces, lireLesHorairesDeVille,
   pieceRacine, porteesDeCoiffureEtPieces, RAYON_DE_L_OEIL_M, type Catalogue, type CoiffureEtPieces, type FormesDeTete, type HoraireDeVille,
   type Palette, type Portee,
 } from '../../src/noyau/index';
@@ -52,6 +52,8 @@ interface Options {
   minute: () => number;
   libre: (x: number, z: number) => boolean;
   passe: (de: Point, vers: Point) => boolean;
+  /** Les points du chemin de `de` à `vers`, `de` exclu, cherché par à-coups ; aucun s'il n'en est pas. */
+  chemin: (de: Point, vers: Point) => Generator<void, Point[]>;
   vueDegagee: (de: Point, vers: Point, hauteurM: number) => boolean;
   arriveeLibre?: (x: number, z: number) => Point;
   sol: (x: number, z: number) => number;
@@ -60,6 +62,7 @@ interface Options {
 }
 
 const ECART_PIETONS_M = 2 * RAYON_DE_L_OEIL_M;
+const RECHERCHE_PAR_IMAGE_MS = 2;
 const distance = (a: Point, b: Point) => Math.hypot(a.x - b.x, a.z - b.z);
 
 function preparerLesArrets({ libre, passe, arriveeLibre, seuils, stationnement }: Options) {
@@ -428,7 +431,7 @@ export async function installerLesHabitants(racine: HTMLElement, camera: Perspec
       horaire: undefined as HoraireDeVille | undefined,
       adresse: undefined as AdresseDeVille | undefined,
       etapes: [] as (Point & { cap: number })[],
-      place: false, orientation: 0, recherche: undefined as ReturnType<typeof itineraireDeVille> | undefined,
+      place: false, orientation: 0, recherche: undefined as ReturnType<Options['chemin']> | undefined,
       position: { x: 0, z: 0, cap: 0 }, arret: -1, but: 0, reprise: 0,
       chemin: [] as Point[], attente: i % 7, charge: false, bloque: 0,
       acteur: undefined as ReturnType<typeof incarner> | undefined,
@@ -577,7 +580,9 @@ export async function installerLesHabitants(racine: HTMLElement, camera: Perspec
       const v = voisins[curseur];
       curseur = (curseur + 1) % voisins.length;
       if (!v.recherche) continue;
-      const suite = v.recherche.next();
+      const debut = performance.now();
+      let suite = v.recherche.next();
+      while (!suite.done && performance.now() - debut < RECHERCHE_PAR_IMAGE_MS) suite = v.recherche.next();
       if (suite.done) {
         v.chemin = suite.value;
         if (!v.chemin.length) v.attente = 5;
@@ -646,7 +651,7 @@ export async function installerLesHabitants(racine: HTMLElement, camera: Perspec
       v.attente = Math.max(0, v.attente - dt);
       if (etapes.length && !v.recherche && !v.chemin.length && !v.attente && (etapes.length > 1 || v.arret === -1)) {
         v.but = (v.arret + 1) % etapes.length;
-        v.recherche = itineraireDeVille(position, etapes[v.but], passe);
+        v.recherche = options.chemin(position, etapes[v.but]);
       }
       const d = distance(position, oeil);
       const aPortee = !interactionsSuspendues && d < 3.5 && Math.abs(camera.position.y - sol(position.x, position.z) - 1.55) < 1.3;

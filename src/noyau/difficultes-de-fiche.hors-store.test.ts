@@ -52,7 +52,7 @@ const etapeDApproche = () => g().pendingCascade?.participants.find((e) => e.kind
 const etapeDeCourse = () => g().pendingCascade?.participants.find((e) => e.kind === 'course');
 
 function heros(): Combatant {
-  const h = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'H', seed: 1, talentsRolled: false });
+  const h = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'H', seed: 1 });
   for (const k of ['agilite', 'force-mentale', 'endurance'] as const) h.characteristics[k] = 70;
   return h;
 }

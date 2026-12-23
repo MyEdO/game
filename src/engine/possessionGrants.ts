@@ -9,15 +9,15 @@ import type { PossessionInput } from './possession';
 import { rollDice, type DiceSpec, type RNG } from './dice';
 import { enPieces, type Money } from './money';
 
-/** Le nombre d'unités qu'une ref de dotation donne : `count.fixed`, `count.roll` par `tirer` (l'appelant y roule
- *  `rollDice` sur son `RNG`, #663), sinon 1. */
-export function compteDeLaDotation(ref: TrappingRef, tirer: (de: DiceSpec) => number): number {
-  return 'count' in ref && ref.count ? ('fixed' in ref.count ? ref.count.fixed : tirer(ref.count.roll)) : 1;
+/** Le nombre d'unités qu'une ref de dotation donne : `count.fixed`, `count.roll` par `jet` (le total des dés, que
+ *  l'appelant roule ou a gardé, #663), sinon 1. */
+export function compteDeLaDotation(ref: TrappingRef, jet: (de: DiceSpec) => number): number {
+  return 'count' in ref && ref.count ? ('fixed' in ref.count ? ref.count.fixed : jet(ref.count.roll)) : 1;
 }
 
-/** La somme `s`, son nombre de pièces tiré sur `rng` (`compteDeLaDotation`). LDB 57 */
-export function sommeTiree(s: Somme, rng: RNG): Money {
-  return enPieces(s.monnaie, compteDeLaDotation(s, (de) => rollDice(de, rng)));
+/** La somme `s`, son nombre de pièces rendu par `jet` (`compteDeLaDotation`). LDB 57 */
+export function sommeTiree(s: Somme, jet: (de: DiceSpec) => number): Money {
+  return enPieces(s.monnaie, compteDeLaDotation(s, jet));
 }
 
 /** PUR — n'écrit rien, l'appelant (noyau/possessionsFlow.ts) matérialise via `ajouterLaPossession`. Ne lit que

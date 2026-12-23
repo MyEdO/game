@@ -1,7 +1,8 @@
 /**
  * La suite du tour de l'IA après un geste (#5179, #5185) : le geste qui prend l'Action laisse le Mouvement, que la
  * re-décision dépense par la porte du joueur (`refusDuMouvement`, LDB 13 l.14) ; arrivée au contact après une Course, l'IA
- * porte l'attaque gratuite que l'offre du joueur garde ouverte (`frappeDArmeJouable`, LDB 15 l.41 ; LDB 21 l.33).
+ * porte l'attaque gratuite que l'offre du joueur garde ouverte (`frappeDArmeJouable`, LDB 15 l.41 ; LDB 21 l.33). L'Action de plus
+ * que donne son arme se prend une fois la première jouée (ADE II 04 l.238).
  * Fixtures : le duel de `heroFaceAUnEnnemi`, une manœuvre sur soi qui prend l'Action et un État psychologique qui
  * accorde une attaque d'Arme gratuite, déclarés au seam des datasets.
  */
@@ -10,6 +11,9 @@ import { catalogueDuBanc, ouvrirLeBanc, SANS_DEROUTE, type Banc } from './banc.t
 import { poserLeDataset } from '../data/datasetDeTest.testkit';
 import { heroFaceAUnEnnemi, reluDans } from './combatDeTest.testkit';
 import { deDeCombat, jouerLeTourDeLIA } from './ouvertureDuTour.testkit';
+import { qualiteDeFixture } from '../engine/bouclierDuCrb.testkit';
+import { recomputeLoadout } from '../engine/items';
+import type { Combatant, ItemInstance } from '../engine/types';
 import { testScene } from '../scenes/test-fixture';
 import { chebyshev } from '../engine/grid';
 import { refusDeCharge } from './refusDuTour';
@@ -32,6 +36,8 @@ const GRATUITE = {
   id: 'gratuite-de-test', type: 'psychology', label: 'Gratuite de test', source: { book: 'LDB', page: 0 },
   passive: [{ op: 'grantFreeAttack', weapon: 'held', when: 'available' }],
 } as never;
+const SALEE = { ...qualiteDeFixture('salee-de-test', {}), passive: [{ op: 'actionSupplementaire', round: 1 }] } as never;
+poserLeDataset('qualities', (livre) => [...livre, SALEE]);
 poserLeDataset('maneuvers', (livre) => [...livre, MANOEUVRE]);
 poserLeDataset('psychologies', (livre) => [...livre, GRATUITE]);
 poserLeDataset('traits', (livre) => [...livre, TRAIT]);
@@ -51,6 +57,22 @@ describe('IA — la suite du tour sur son budget vivant (#5179, #5185)', () => {
     const e = reluDans(g, E);
     expect((e.activeEffects ?? []).some((x) => x.effectId === FORME), 'la manœuvre a pris l’Action').toBe(true);
     expect(chebyshev(e.pos!, H.pos), 'puis son Mouvement l’a rapproché du héros').toBeLessThan(6);
+  });
+
+  it.each([[true, ['salee-de-test']], [false, []]])('l’Action de plus de son arme (%s) : au contact, il frappe après la manœuvre', (frappe, qualites) => {
+    const { H, E } = heroFaceAUnEnnemi(banc, testScene());
+    H.pos = { x: 4, y: 8 };
+    E.pos = { x: 5, y: 8 };
+    E.traits = [{ id: 'trait-de-forme-de-test' }];
+    E.items = [{ uid: 'lame', label: 'lame', kind: 'melee', qualities: qualites.map((id) => ({ id })), enc: 1, damage: { plusBF: true, flat: 4 }, hands: 1, subType: 'base' }] as unknown as ItemInstance[];
+    E.loadouts = [{ id: 'main', main: 'lame' }] as Combatant['loadouts'];
+    E.activeLoadoutId = 'main';
+    recomputeLoadout(E, g().catalogue);
+    banc.setState({ battle: { ...g().battle!, round: 1 } });
+    deDeCombat(1);
+    jouerLeTourDeLIA(banc, H.id, E.id);
+    expect((reluDans(g, E).activeEffects ?? []).some((x) => x.effectId === FORME), 'la manœuvre a pris l’Action').toBe(true);
+    expect(g().pendingDefense?.attackerId === E.id).toBe(frappe);
   });
 
   it('une attaque gratuite qui reste : il Court au contact et la porte', () => {

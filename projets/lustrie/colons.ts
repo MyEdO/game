@@ -67,7 +67,7 @@ function candidat(partie: Pick<Partie, 'leverLeBrouillon'>, cat: Catalogue, grai
   });
   const { espece, carrieres } = tirer(origines, rng);
   const { id: carriere, complement = [] } = tirer(carrieres, rng);
-  const d = partie.leverLeBrouillon(withCareer(withSpecies(depart, espece.id), carriere), 'presentation');
+  const d = partie.leverLeBrouillon(withCareer(withSpecies(depart, espece.id, cat), carriere), 'presentation');
   if ('refus' in d) throw new Error(`${carriere} en Lustrie : ${humanizeRefus(d.refus, cat)}`);
   // Valeurs d'adaptation : la targe du Soldat, l'arbalète de départ du Chasseur de primes (#4947)
   // et quatre rations pour l'expédition, en plus de la dotation de création et des pièces manquantes du plan.

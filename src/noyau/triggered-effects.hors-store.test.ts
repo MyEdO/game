@@ -350,15 +350,6 @@ describe('fireTriggers — Traits et Atouts sur le même système flow+déclench
     expect(skittish.conditions.find((c) => c.id === 'brise')?.value).toBe(3);
   });
 
-  it('TRAIT Sang corrosif : onWoundLoss → les Engagés subissent 1d10 (BE+PA, min 1)', () => {
-    const acid = mk({ id: 'ac', traits: [{ id: 'sang-corrosif' }], engagedWith: ['fo'] });
-    const foe = mk({ id: 'fo', engagedWith: ['ac'], characteristics: { ...mk().characteristics, endurance: 80 } }); // BE élevé → mitigation forte
-    const get = () => ({ catalogue: cat, battle: { combatants: [acid, foe] } }) as never;
-    const before = foe.wounds.current;
-    fireTriggers(get, acid, 'onWoundLoss', { rng: makeRNG(1) });
-    expect(foe.wounds.current).toBeLessThan(before); // au moins 1 (min) malgré BE 80
-    expect(before - foe.wounds.current).toBeGreaterThanOrEqual(1);
-  });
 
   // NB : Affamé porte un nœud Flow `test` (Lot 4a) → routé cadence-aware. Testé sur une VRAIE bataille
   // dans le describe « Affamé — Test de trigger routé » ci-dessous.
@@ -448,14 +439,26 @@ describe('fireTriggers — Traits et Atouts sur le même système flow+déclench
     expect(reluDans(banc.getState, troll).wounds.current).toBe(5 + des[0].de!.result!.total); // branche PB>0 → heal {rolled}
   });
 
-  it('Atout authorable « à la touche : 1d10 Dégâts + Empêtré » — le Flow applique les DEUX ops', () => {
+  it('TRAIT Sang corrosif : onWoundLoss → les Engagés subissent 1d10 (BE+PA, min 1)', () => {
+    const { battle: b, E, H } = ouvrirLeCombatDeTest();
+    E.traits = [...(E.traits ?? []), { id: 'sang-corrosif' }];
+    E.engagedWith = [H.id]; H.engagedWith = [E.id];
+    H.characteristics.endurance = 80;
+    banc.setState({ battle: { ...b }, pendingCascade: null, pendingLogQueue: [] });
+    const avant = reluDans(banc.getState, H).wounds.current;
+    fireTriggers(banc.getState, reluDans(banc.getState, E), 'onWoundLoss', { rng: makeRNG(1), set: banc.setState });
+    expect(draineEtapes(banc.getState, 50, () => 2).map((e) => e.de?.spec)).toEqual([{ n: 1, sides: 10 }]);
+    expect(reluDans(banc.getState, H).wounds.current).toBe(avant - 1);
+  });
+
+  it('Atout authorable « à la touche : 9 Dégâts + Empêtré » — le Flow applique les DEUX ops', () => {
     // L'exemple exact demandé : un Flow de feuille EffectOp porté par un Atout (édité au Codex).
     const flow: Flow = {
       kind: 'sequence',
       etapes: [{
         kind: 'effet',
         effet: { type: 'ops', on: 'target', ops: [
-          { op: 'wounds', amount: { dice: { n: 1, sides: 10 } } },
+          { op: 'wounds', amount: 9 },
           { op: 'condition', id: { id: 'empetre' }, value: 1 },
         ] },
       }],
@@ -464,9 +467,9 @@ describe('fireTriggers — Traits et Atouts sur le même système flow+déclench
     const victim = mk({ id: 'v', wounds: blessuresDeBase(15) });
     const contexte: OpsCtx = { catalogue: cat, auteurId: attacker.id, idNeuf: idsDeTest, rng: makeRNG(3), caster: attacker };
     runPureFlowLines(victim, attacker, flow, contexte);
-    expect(victim.wounds.current).toBeLessThan(15); // 1d10 Dégâts appliqués (ignore BE/PA par défaut)
+    expect(victim.wounds.current).toBe(6); // BE et PA ignorés par défaut
     expect(empetre(victim)?.value).toBe(1);
-    expect(contexte.woundsDealt).toBe(15 - victim.wounds.current);
+    expect(contexte.woundsDealt).toBe(9);
     expect(contexte.blessuresRecues).toBe(contexte.woundsDealt);
   });
 });

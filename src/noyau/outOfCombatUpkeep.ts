@@ -61,8 +61,6 @@ interface EntretienDuPorteur {
   perteDeSangTraitee?: true;
   escaladeTraitee?: true;
   effetsRestants?: EffetDEtatEnFinDeRound[];
-  /** La plus forte perte de Blessures d'une Condition déjà subie ce Round (`OpsCtx.pertesDeFinDeRound`). CRB 042 l.13 */
-  perteSubie?: number;
 }
 
 /** Un porteur des Rounds écoulés : un héros du groupe ou de la réserve soumise à l'entretien, ou la fiche gardée d'un PNJ
@@ -228,6 +226,7 @@ export function reprendreEntretienDesRounds(get: Get, set: Set, reprise: Reprise
       mute = true;
       if (neuf) {
         roundActif = true;
+        delete c.perteDeFinDeRound; // CRB 042 l.13
         const soigneur = surfaceOf(get, c.id) ? undefined : soignerDOffice(get, set, c, soigneurs);
         if (soigneur) soigneurs = [...soigneurs, soigneur];
         const avantLaPurge = comptePorteursDeSuite(get());
@@ -246,12 +245,11 @@ export function reprendreEntretienDesRounds(get: Get, set: Set, reprise: Reprise
       const { avecAgonie } = entretien;
       const effets = entretien.effetsRestants ?? effetsDEtatEnFinDeRound(c, get().catalogue)
         .filter((e) => avecAgonie || joueSansPeril(e));
-      const pertes = { subie: entretien.perteSubie ?? 0 }; // CRB 042 l.11, l.13
       for (const [position, { effet, stacks, condition }] of effets.entries()) {
         const avant = comptePorteursDeSuite(get());
-        const lignes = applyTriggeredEffects(get, c, [effet], 'onRoundEnd', { set, rng: battleRng(), stacks, ...(condition ? { pertesDeFinDeRound: pertes } : {}) });
+        const lignes = applyTriggeredEffects(get, c, [effet], 'onRoundEnd', { set, rng: battleRng(), stacks, ...(condition ? { pertesDeFinDeRound: true } : {}) });
         direLEntretien(get, set, c, lignes);
-        if (comptePorteursDeSuite(get()) > avant) return rendreLaMain(get, set, enCours({ index, entretien: { avecAgonie, effetsRestants: effets.slice(position + 1), perteSubie: pertes.subie } }));
+        if (comptePorteursDeSuite(get()) > avant) return rendreLaMain(get, set, enCours({ index, entretien: { avecAgonie, effetsRestants: effets.slice(position + 1) } }));
       }
       // CRB 038 l.92 ; CRB 042 l.53-55. L'Inconscient reçu au Test ne consomme pas le premier Round de son délai.
       if (avecAgonie && !entretien.perteDeSangTraitee && regimeDesBlessures(get().catalogue).regime === 'crb') {

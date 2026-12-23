@@ -3,8 +3,8 @@
  * route, déclaré par sa région ou dessiné par le décor de son cadre, et l'eau de ses routes. PUR. VDM 12 l.147 ; MSRC 04 l.17
  */
 import { collectionDuCatalogue, entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
-import { dansLeContour } from '../geometry/contour';
-import { croisement, longueurHorsDe, traceDansLaMer } from './decorDeCarte';
+import { croisement, dansLeContour } from '../geometry/contour';
+import { longueurHorsDe, traceDansLaMer } from './decorDeCarte';
 import { nourrisParLesSiens, type OpDeSubsistance } from '../engine/provisions';
 import type { SujetDuJet } from '../data/schemas/grammaire/mecanique';
 import type { Combatant } from '../engine/types';

@@ -20,6 +20,7 @@
  *    au socle faute de siège ;
  *  - ce que l'appelant fera APRÈS le coup ne se joue qu'APRÈS le dé.
  */
+import { D10_AU_MOINS } from '../engine/traits/dispatch';
 import { elanFixe } from '../engine/elan.testkit';
 import { findTrappingById } from '../data';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
@@ -361,7 +362,7 @@ describe('Bâclé + Solide — le dé naît à la porte, AVANT toute mutation de
     expect(st.kind).toBe('casseDArme');
     expect(stepInteraction(st), 'le dé reste à jeter').toBe('de');
     expect(st.de?.spec, 'un 1d10, celui du RAW').toEqual({ n: 1, sides: 10 });
-    expect(st.de?.seuil, 'l’étape PORTE son seuil — la fenêtre peut le montrer').toEqual({ indice: 9, source: { kind: 'qualite', id: 'solide' }, dome: false });
+    expect(st.de?.seuil, 'l’étape PORTE son seuil — la fenêtre peut le montrer').toEqual({ ...D10_AU_MOINS, indice: 9, source: { kind: 'qualite', id: 'solide' }, dome: false });
     expect(st.actorId, 'le porteur du dé est celui qui tient l’arme').toBe(hero.id);
     expect(brisee(arme), 'aucune casse avant le dé').toBeFalsy();
     expect(hero.nextActionPenalty, 'la Maladresse elle-même attend son dé').toBeFalsy();

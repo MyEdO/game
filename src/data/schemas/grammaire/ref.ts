@@ -183,6 +183,9 @@ export const TYPES = {
   son: { espace: 'vocabulaire:sons', catalogue: 'sons' },
   // Catalogue des cargaisons (#1684) : sous-listes `mer`/`terre` par le discriminant `voie` de son def.
   cargo: { espace: 'cargoes.json', catalogue: 'cargaisons' },
+  // Salzenmund 69 l.37-42, 71 l.73-79 ; MyEdO/game#7473
+  natureDeContrebande: { espace: 'contrebande.json#natures', catalogue: 'natures de contrebande' },
+  statutDeContrebande: { espace: 'contrebande.json#generateur.entries', catalogue: 'statuts de contrebande' },
   merchant: { espace: 'merchants.json', catalogue: 'archétypes de marchand' },
   action: { espace: 'actions.json', catalogue: 'actions' },
   activity: { espace: 'activities.json', catalogue: 'activités' },
@@ -195,8 +198,13 @@ export const TYPES = {
   terrainDElection: { espace: 'terrains-d-election.json', catalogue: 'terrains d’élection' },
   // EDOC 08 l.25 ; MyEdO/game#6498
   profilDeVoyage: { espace: 'profils-de-voyage.json', catalogue: 'profils de voyage' },
+  // MyEdO/game#7489
+  generateur: { espace: 'generateurs.json', catalogue: 'générateurs' },
+  especesAleatoires: { espace: 'especes-aleatoires.json', catalogue: 'Tableaux des Races aléatoires' },
   // MyEdO/game#6459
   lisiere: { espace: 'lisieres.json', catalogue: 'lisières' },
+  // ADE II 04 l.25-36 ; MyEdO/game#738
+  artefact: { espace: 'artefacts.json', catalogue: 'genres d’artefact' },
   // #5599
   doctrine: { espace: 'doctrines.json', catalogue: 'doctrines de combat' },
   serviceDeLieu: { espace: 'lieux-services.json', catalogue: 'services de lieu' },

@@ -1,5 +1,5 @@
 import { RETOUR_DE_POSE_M } from '../../../data/schemas/piecesDArete';
-import { DEMI_RONDE, type PlanDeRonde, type TraveeDeRonde } from './ronde';
+import { DEMI_RONDE, PARAPET, type PlanDeRonde, type TraveeDeRonde } from './ronde';
 import { atelierDeBati, flush, type AtelierDeBati, type PointDeBati } from './atelier';
 import type { PorteDuBati } from './portesDuBati';
 
@@ -142,9 +142,9 @@ function maconnerie(a: AtelierDeBati, travee: TraveeDeRonde) {
   bandeau(-2.2, 2.2, sol - 0.3, sol, chaperon);
   const nombre = travee.courte && r - l < 3 ? (r - l >= 1.38 ? 1 : 0) : Math.max(2, Math.round((r - l) / 2.45));
   for (const s of [-1, 1]) {
-    const z = s * (DEMI_RONDE + 0.29);
+    const z = s * PARAPET.axeM;
     bandeau(z - 0.235, z + 0.235, sol, sol + 0.67, pierre);
-    bandeau(z - 0.29, z + 0.29, sol + 0.67, sol + 0.81, chaperon);
+    bandeau(z - PARAPET.epaisseurM / 2, z + PARAPET.epaisseurM / 2, sol + 0.67, sol + PARAPET.hauteurM, chaperon);
     if (travee.type === 'passage') {
       const gauche = Math.max(debut(z - 0.12), debut(z + 0.12));
       const droite = Math.min(fin(z - 0.12), fin(z + 0.12));
@@ -336,7 +336,7 @@ function herse(a: AtelierDeBati, appuis: TraveeDeRonde, baies: PlanDeRonde['baie
   chaine(a, g + 0.91, d - 0.91, 0);
 }
 
-export function poserArchesFluviales(atelier: AtelierDeBati, ronde: PlanDeRonde) {
+export function poserArchesFluviales(atelier: AtelierDeBati, ronde: Pick<PlanDeRonde, 'travees' | 'baies'>) {
   const courtines: { x: number; y: number }[][] = [];
   for (const travee of ronde.travees) {
     atelier.rattacher(travee.emprise, null, 'masse');

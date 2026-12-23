@@ -162,10 +162,15 @@ export function facteurDePrixALaNaissance(t: Parameters<typeof versionnable>[0],
 }
 
 /** L'objet `i` est-il impossible à utiliser pour un porteur de Taille `porteur` : hors de sa Taille (`possessionASaTaille`)
- *  et de ceux que le catalogue `cat` dit impossibles ainsi. ADE II 02 l.753 */
-export const impossibleHorsDeSaTaille = (i: { trappingId?: string; sizeFor?: SizeCategory }, porteur: SizeCategory | undefined, cat: Catalogue): boolean =>
-  i.trappingId !== undefined && !possessionASaTaille(i.sizeFor, porteur)
-  && ((taillesDe(cat).versionDePossession?.impossiblesHorsDeTaille ?? []) as readonly string[]).includes(i.trappingId);
+ *  et de ceux que le catalogue `cat` dit impossibles ainsi, par sa fiche, ou par son Groupe quand il est fait pour plus petit.
+ *  ADE II 02 l.753 ; ADE II 04 l.306 */
+export function impossibleHorsDeSaTaille(i: { trappingId?: string; sizeFor?: SizeCategory }, porteur: SizeCategory | undefined, cat: Catalogue): boolean {
+  if (i.trappingId === undefined || possessionASaTaille(i.sizeFor, porteur)) return false;
+  const { impossiblesHorsDeTaille = [], groupesImpossiblesTropPetits = [] } = taillesDe(cat).versionDePossession ?? {};
+  if (impossiblesHorsDeTaille.some((id) => id === i.trappingId)) return true;
+  const groupe = entreeDe('trappings', i.trappingId, cat)?.subType?.id;
+  return SIZE_ORDER[effectiveSize(i.sizeFor)] < SIZE_ORDER[effectiveSize(porteur)] && groupesImpossiblesTropPetits.some((g) => g === groupe);
+}
 
 /** Le compte au Surnombre de chaque Taille sous chaque cœur. LDB 14 l.110 ; CRB 115 l.246-252 */
 const COMPTE_AU_SURNOMBRE: Record<Coeur, (s: SizeCategory, cat: Catalogue) => number> = {

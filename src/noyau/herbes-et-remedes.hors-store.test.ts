@@ -12,6 +12,7 @@ import { dayIndex, MINUTES_PER_DAY } from '../engine/clock';
 import { blessuresDeBase, combattantDeTest, type SurchargeDeCombattant } from '../engine/combattantDeTest.testkit';
 import { combatTestPenalty } from '../engine/conditions';
 import { desDuTest, deFixe } from '../engine/dice.testkit';
+import { auxDes } from '../engine/maladie.testkit';
 import { applyContraction, diseaseTestModLines } from '../engine/disease';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { itemFromTrappingById } from '../engine/items';
@@ -215,7 +216,7 @@ describe('diseaseTestMod.transmise : la maladie reçue d’une sorte de créatur
     const auteur = combattantDeTest({ id: 'e', label: 'E', kind: 'ennemi', groups: groupe ? [groupe] : [], traits: trait ? [{ id: trait }] : [] } as SurchargeDeCombattant);
     jouer(c, [{ op: 'exposeDisease', disease: { id: MALADIE } } as GameOp], { caster: auteur, catalogue: MAL });
     const [exposition] = c.diseaseExposure!;
-    applyContraction(c, MALADIE, false, desDuTest, 0, { instant: true, transmetteur: exposition.transmetteur }, MAL);
+    applyContraction(c, MALADIE, false, auxDes(desDuTest, MAL), 0, { instant: true, transmetteur: exposition.transmetteur }, MAL);
     jouer(c, [{ op: 'diseaseTestMod', transmise: { groupe: { id: 'mort-vivant' }, trait: { id: 'infecte' } }, amount: 20 }], { catalogue: MAL });
     return diseaseTestModLines(c, MALADIE, MAL).mods.map((l) => l.value);
   };
@@ -226,7 +227,7 @@ describe('diseaseTestMod.transmise : la maladie reçue d’une sorte de créatur
 
   it('une maladie dont la source est inconnue n’en profite pas', () => {
     const c = heros();
-    applyContraction(c, MALADIE, false, desDuTest, 0, { instant: true }, MAL);
+    applyContraction(c, MALADIE, false, auxDes(desDuTest, MAL), 0, { instant: true }, MAL);
     jouer(c, [{ op: 'diseaseTestMod', transmise: { groupe: { id: 'mort-vivant' } }, amount: 20 }, { op: 'diseaseTestMod', amount: 5 }], { catalogue: MAL });
     expect(diseaseTestModLines(c, MALADIE, MAL).mods.map((l) => l.value)).toEqual([5]);
   });

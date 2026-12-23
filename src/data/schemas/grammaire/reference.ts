@@ -152,22 +152,23 @@ function refusDeVarianteDeCible(id: string, arg: string, cat: Catalogue): string
 /** L'id d'un Trait posé : le moteur porte des ids nus (`TraitInstance.id`, `engine/statEntry.ts`). */
 const idDeTrait: z.ZodType<string, string> = idDe('trait');
 
-/** Référence par id de `type` portant une MAGNITUDE, et rien d'autre — forme CANONIQUE de la « référence
- *  indicée » du dépôt (`scripts/guards/lib/structuresStock.mjs`, signature `id,value`). Elle ne porte PAS
- *  de `spec` : ce qu'une magnitude qualifie n'est pas une SPÉCIALISATION. */
-const refIndicee = <T extends 'quality' | 'navalTrait'>(type: T) => ref(type, { value: nommerNoeud(z.number().optional(), { nom: 'valeur' }) });
+/** La MAGNITUDE d'une « référence indicée » (`scripts/guards/lib/structuresStock.mjs`, signature `id,value`). */
+const magnitude = () => nommerNoeud(z.number().optional(), { nom: 'valeur' });
 
 /** `QualityRef` — id + Indice éventuel (« Solide 3 », « Taillade (1A) » → `value`). Vue COMMUNE du joker de
  *  qualité d'une dotation (`TrappingRef.qualities`, #657 Lot 1) ET du catalogue `trappings.json` lui-même, qui
- *  l'importe (#1463 L-gram-2). C'est la référence INDICÉE ci-dessus : ce que le livre imprime entre parenthèses
- *  (`AA 08 l.87` « Taillade (XA) ») est une MAGNITUDE, portée par `value` et déclarée par la qualité
- *  (`QualityData.indice`) ; aucune `spec`. */
-export const qualityRefSchema = affinerAvecCatalogues(refIndicee('quality'), (lire) => {
+ *  l'importe (#1463 L-gram-2). Ce que le livre imprime entre parenthèses (`AA 08 l.87` « Taillade (XA) ») est une
+ *  MAGNITUDE, portée par `value` et déclarée par la qualité (`QualityData.indice`) ; son argument, `arg` comme celui d'un
+ *  Trait posé, est un id de la source qu'elle déclare (`QualityData.specsSource`). ADE II 04 l.118-133, l.159, l.167 */
+export const qualityRefSchema = affinerAvecCatalogues(ref('quality', { value: magnitude(), arg: nommerNoeud(z.string().optional(), { nom: 'argument' }) }), (lire) => {
   const cat = lire.catalogueLu('quality');
+  const specialisations = lire.specialisations('quality');
   return (q, ctx) => {
     // MyEdO/game#6968
     if (q.value === undefined && entreeDe('qualities', q.id, cat())?.indice)
       ctx.addIssue({ code: 'custom', path: ['value'], message: `Qualité « ${q.id} » : elle déclare un Indice ; sa référence porte sa valeur.` });
+    const refus = q.arg === undefined ? null : specialisations.refus(q.id, q.arg);
+    if (refus) ctx.addIssue({ code: 'custom', path: ['arg'], message: specialisations.message(q.id, q.arg!, refus, false) });
   };
 });
 export type QualityRef = z.infer<typeof qualityRefSchema>;
@@ -326,7 +327,7 @@ export type TraitPose = z.infer<z.ZodObject<typeof champsDuTraitPose>> & { confe
 
 /**
  * Le Trait posé. Son Indice (`value`) est une formule sans tirage, lue sur le profil du porteur au statbloc
- * (« Arme (BF +4) », Middenheim 04 l.29) ou sur le lanceur à l'octroi (LDB 47 l.441).
+ * (« Arme (BF +4) », Middenheim 04 l.40) ou sur le lanceur à l'octroi (LDB 47 l.441).
  */
 const poseDeTrait = (regime: RegimeDeCible): z.ZodType<TraitPose> => {
   const pose: z.ZodType<TraitPose> = marquerProduit(nommerChamps(z.strictObject({
@@ -389,7 +390,7 @@ export const talentRefSchema = nommerChamps(affinerAvecCatalogues(z.strictObject
 /** `NavalTraitRef` (`src/data/index.ts`) — Trait ou Amélioration de navire (MDG 12), + Indice éventuel. Son
  *  foyer est `naval-traits.json`, jamais `traits.json` : `traitInstanceSchema` ouvrirait les Traits de
  *  créature aux navires. */
-export const navalTraitRefSchema = refIndicee('navalTrait');
+export const navalTraitRefSchema = ref('navalTrait', { value: magnitude() });
 
 /** Qualité MAJORÉE d'une munition (« Explosion +1 », « Tir de zone +3 ») : `majoration` s'ajoute à l'Indice de la même
  *  qualité de l'arme, exclusive de `value`. Résolue par `weaponWithAmmo` (`engine/items.ts`). LDB 62 l.123 ; AA 08 l.496-497 ;
@@ -399,8 +400,8 @@ const qualiteMajoreeRefSchema = ref('quality', { majoration: nommerNoeud(z.numbe
 /** Qualité d'un objet du CATALOGUE (`TrappingData.qualities`) : la référence indicée, ou la qualité majorée d'une
  *  munition (admise sur la seule catégorie `ammunition`, `defs/trappings.ts`). */
 export const qualiteDObjetRefSchema = nommerNoeud(z.union([qualityRefSchema, qualiteMajoreeRefSchema]), { label: 'qualité' });
-/** Les deux branches se lisent sans garde de clé (`q.value`, `q.majoration`) : chacune déclare l'autre clé absente. */
-export type QualiteDObjetRef = (QualityRef & { majoration?: never }) | (z.infer<typeof qualiteMajoreeRefSchema> & { value?: never });
+/** Les deux branches se lisent sans garde de clé (`q.value`, `q.arg`, `q.majoration`) : chacune déclare les clés de l'autre absentes. */
+export type QualiteDObjetRef = (QualityRef & { majoration?: never }) | (z.infer<typeof qualiteMajoreeRefSchema> & { value?: never; arg?: never });
 
 /** `ConsequenceDeManiement` (`schemas/trappings.types.ts`) : ce que subit une arme maniée par une autre Spécialisation
  *  (`manieAussi`), sans Augmentation dans son Groupe (`GroupeDArme.sansAugmentation`) ou tirée sans équipe

@@ -228,6 +228,7 @@ describe('aiCreatureFreeAttacks — attaques gratuites de créature (RAW)', () =
     const before = H.wounds.current;
     runEnemyAI(banc.getState, banc.setState, E.id);
     banc.avancer(4000);
+    draineCascade(banc.getState);
     expect(banc.getState().battle!.combatants.find((c) => c.id === H.id)!.wounds.current).toBeLessThan(before);
     expect(banc.getState().battle!.combatants.find((c) => c.id === E.id)!.advantage).toBe(0); // 2 − 2
   });
@@ -269,6 +270,7 @@ describe('aiCreatureFreeAttacks — attaques gratuites de créature (RAW)', () =
     H.armour = { tete: 6, brasG: 6, brasD: 6, corps: 6, jambeG: 6, jambeD: 6 }; // PA ignorés
     const before = H.wounds.current;
     aiCreatureFreeAttacks(banc.getState, E);
+    draineCascade(banc.getState);
     const st = banc.getState();
     expect(st.battle!.combatants.find((c) => c.id === H.id)!.wounds.current).toBeLessThan(before);
     expect(st.battle!.combatants.find((c) => c.id === H.id)!.conditions.filter((c) => c.id === 'assourdi').length >= 1).toBe(true);

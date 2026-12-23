@@ -15,6 +15,7 @@ import { findSpellById } from '../data/index';
 import { overcastAxesFor, type OvercastAxis } from '../engine/overcast';
 import { castAfterCrit, castOvercastBudget, type CastResult } from '../engine/magic';
 import { castOvercastAxes, aiOvercastPlan } from './combatFlow';
+import type { PendingCast } from './pendings';
 import { REGLAGE_DE_L_AXE } from './reglagesDuJet';
 import type { EntreeVivante } from '../data/schemas/datasets';
 import { composerLeJeu } from '../hote/catalogue';
@@ -68,7 +69,7 @@ function lanceur() {
 
 /** Ouvre l'incantation de `spell` hors combat, pose le jet par ses coutures (`jetLancer('incantation')`, dé fixé `de`),
  *  joue `corps` puis ferme la partie. */
-function lancer(spell: EntreeVivante<SpellData>, corps: (partie: Partie) => void, extra: { grimoire?: true } = {}, de = 3, regles: Readonly<Record<string, RuleValue>> = {}, coeur?: Coeur, porteur: Partial<Combatant> = {}): void {
+function lancer(spell: EntreeVivante<SpellData>, corps: (partie: Partie) => void, extra: Pick<PendingCast, 'support'> = {}, de = 3, regles: Readonly<Record<string, RuleValue>> = {}, coeur?: Coeur, porteur: Partial<Combatant> = {}): void {
   const L = { ...lanceur(), ...porteur };
   const partie = creerPartie({
     ...etatInitialDuJeu(), party: [L],
@@ -140,7 +141,7 @@ describe('Surincantation — budget sur le NI effectif du jet', () => {
       const { sl, niRequired } = p.etat().pendingCast!.result!;
       expect(niRequired, 'le jet porte le NI doublé').toBe(4);
       expect(allouer(p, 'duration', 20)).toBe(Math.floor((sl - 4) / 2));
-    }, { grimoire: true });
+    }, { support: { uid: 'grimoire-de-test', grimoire: true } });
   });
   it('Prière : tout le DR, le NI imprimé ne compte pas (`LDB 41 l.21`)', () => {
     lancer(FIXTURES.priere, (p) => {
@@ -208,7 +209,7 @@ describe('Surincantation — un budget changé remet l’allocation à zéro', (
 });
 
 describe('Surincantation au cœur 5e (CRB 070 l.19, l.73-91, l.123)', () => {
-  const au5e = (spell: EntreeVivante<SpellData>, corps: (p: Partie) => void, de = 3, extra: { grimoire?: true } = {}, porteur: Partial<Combatant> = {}) => lancer(spell, corps, extra, de, {}, '5e', porteur);
+  const au5e = (spell: EntreeVivante<SpellData>, corps: (p: Partie) => void, de = 3, extra: Pick<PendingCast, 'support'> = {}, porteur: Partial<Combatant> = {}) => lancer(spell, corps, extra, de, {}, '5e', porteur);
 
   it('un pas coûte un DR, sous le plafond BI + BFM', () => {
     au5e(FIXTURES.critique, (p) => {
@@ -240,7 +241,7 @@ describe('Surincantation au cœur 5e (CRB 070 l.19, l.73-91, l.123)', () => {
     au5e(FIXTURES.grimoire, (p) => {
       expect(p.etat().pendingCast!.result!.niRequired).toBe(2);
       expect(allouer(p, 'duration')).toBe(0);
-    }, 3, { grimoire: true });
+    }, 3, { support: { uid: 'grimoire-de-test', grimoire: true } });
   });
 
   it('un double réussi n’attend un effet d’Incantation Critique que d’un Sort d’Arcane', () => {

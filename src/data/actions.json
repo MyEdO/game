@@ -442,6 +442,22 @@
     "marqueVisuel": "garde"
   },
   {
+    "id": "action-de-plus",
+    "type": "actions",
+    "label": "Action de plus",
+    "icon": "action/attaque-gratuite",
+    "surface": "situation",
+    "gate": "action-de-plus-offerte",
+    "run": "prendreLActionDePlus",
+    "coutAction": "gratuit",
+    "source": {
+      "book": "archives-de-l-empire-2",
+      "page": 59,
+      "note": "ADE II 04 l.238"
+    },
+    "rendu": null
+  },
+  {
     "id": "desengagement",
     "type": "actions",
     "label": "Se désengager",
@@ -511,6 +527,25 @@
     "mode": "incantation",
     "candidates": "sorts-du-heros",
     "coutAction": "action",
+    "rendu": null
+  },
+  {
+    "id": "lecture-de-parchemin",
+    "type": "actions",
+    "label": "Lire un parchemin",
+    "icon": "action/incanter",
+    "surface": "gestes",
+    "gate": "action-libre-hors-frenesie",
+    "run": "incanterLeSort",
+    "armed": true,
+    "mode": "incantation",
+    "candidates": "parchemins",
+    "coutAction": "action",
+    "source": {
+      "book": "archives-de-l-empire-2",
+      "page": 65,
+      "note": "ADE II 04 l.420-422"
+    },
     "rendu": null
   },
   {

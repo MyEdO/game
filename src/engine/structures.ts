@@ -18,7 +18,7 @@
  */
 import type { Combatant, Weapon, StructureData } from './types';
 import type { SujetDuJet } from '../data/schemas/grammaire/mecanique';
-import { traitsDuPorteur } from './statEntry';
+import { tirerLaFourchette, traitsDuPorteur } from './statEntry';
 import { indiceSurLeProfil } from './formule';
 import { resolveQualities, type QualityCarrier } from './qualities/dispatch';
 import { hasCapability } from './capabilities';
@@ -174,6 +174,6 @@ export function structureCombatant(struct: StructureData, id = `structure-${stru
     bodyShape: 'structure',
     hull: { e: struct.char.BE * 10, woundsB: struct.char.B }, // ADE II donne le Bonus d'Endurance ⇒ E = BE × 10 (verbatim)
   }, cat);
-  c.traits = traitsDuPorteur(struct.traits, { id, indice: indiceSurLeProfil(c, cat) });
+  c.traits = traitsDuPorteur(struct.traits, { id, indice: indiceSurLeProfil(c, cat) }, (plage, graine) => tirerLaFourchette(plage, graine));
   return c;
 }

@@ -49,7 +49,7 @@ const livre = (coeur: '4e' | '5e'): LivreDeTest => ({
     cranCRB: CRANS, compteAuSurnombre: barre(() => 1), shipboardEnc: barre((_, i) => i), footprintSide: barre(() => 1),
     versionDePossession: {
       facteurs: { grande: { enc: 2, prix: 2 } }, sauf: ['nourriture-boisson-et-hebergement'], armureParCran: { enc: 1, prix: 2 },
-      impossiblesHorsDeTaille: ['pistolet-a-repetition'],
+      impossiblesHorsDeTaille: ['pistolet-a-repetition'], groupesImpossiblesTropPetits: [],
     },
   },
   'trappings.json': [
