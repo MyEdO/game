@@ -11,10 +11,10 @@ import { reposDAubergeSchema } from './hebergement';
 import { structureDuDomaine } from './interne/domaine';
 import { marquerProduit } from './interne/produits';
 import { listeSansCle } from './liste-sans-cle';
-import { nommerChamps, nommerNoeud, type MetaChamp } from './meta';
+import { nommerChamps, type MetaChamp } from './meta';
 import { offresDEtablissementSchema } from './offre';
 import { ref, refs, refTypee, type PorteeLocale } from './ref';
-import { enumNomme, sexeSchema } from './valeurs';
+import { desDesEtapesSchema, enumNomme, sexeSchema } from './valeurs';
 
 const DU_GENERATEUR = { raison: 'une forme du générateur composé, que lui seul compose', ticket: 7489 } as const;
 
@@ -114,6 +114,6 @@ export const sortieDuGenerateurSchema = z.discriminatedUnion('genre', [
 /** Le tirage durable d'un générateur : le dé NATUREL de chacune de ses étapes, dont ses rangées se relisent. */
 export const tirageDuGenerateurSchema = structureDuDomaine(nommerChamps(z.strictObject({
   generateur: ref('generateur'),
-  des: z.record(z.string().min(1), nommerNoeud(z.number().int().min(1), { nom: 'dé' })),
+  des: desDesEtapesSchema,
 }), { generateur: { label: 'générateur', texte: { regime: 'technique' } }, des: { label: 'dés des étapes' } }), { raison: 'le tirage qu’un PNJ de scène ou un établissement de la carte garde de son générateur', ticket: 7489 });
 export type TirageDuGenerateur = z.output<typeof tirageDuGenerateurSchema>;

@@ -6,11 +6,23 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { createHero } from '../engine/character';
 import { entreeDeDonnee } from '../engine/journal';
+import { etablissementDeTest, lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { catalogueAvec } from '../data/catalogueAvec.testkit';
+import { catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { parserSousCatalogue } from '../data/schemas/catalogue/references';
 import { effectSchema, type Effect } from '../data/schemas/defs-scenes/effets';
-import { AFFAIRE, LIVRE_DU_GENERATEUR, PNJ, SANS_JUMELLE, AUTRE_ESPECE, AUTRE_PROFIL, TAVERNE } from '../data/schemas/defs/generateurDeTest.testkit';
+import {
+  AFFAIRE,
+  AUBERGE,
+  BOUTIQUE,
+  LIVRE_DU_GENERATEUR,
+  PNJ,
+  SANS_JUMELLE,
+  AUTRE_ESPECE,
+  AUTRE_PROFIL,
+  TAVERNE,
+} from '../data/schemas/defs/generateurDeTest.testkit';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { avanceEtapeCascade, draineEtapes, type PoseDe } from './cascade.testkit';
 import { resumeSuspendedCascade } from './cascade';
@@ -18,6 +30,8 @@ import { applyEffects } from './combatEffects';
 import { garderLesFichesDesPnj, hebergerLePnjGarde } from './combatPlacement';
 import { refusDEngendrer } from './engendrer';
 import { objectifsDeLOffre } from './lieuFlow';
+import { lieuEnVue } from './lieuEnVue';
+import type { PlaceService, WorldMap } from './worldMap';
 import { flowFromEffects } from './monde/flow';
 import { emptyScene, type Scene, type SceneEntity } from './monde/scene';
 import { ficheDuPnjDeScene } from './monde/sceneNpc';
@@ -25,10 +39,13 @@ import { chargerSurLeBanc, sauverLeBanc } from './persistance/save.testkit';
 import { newEffect } from './valeursNeuves';
 import { scenario } from '../scenes/test-scenarios/pnj-tire-par-generateur';
 
-const CAT = catalogueAvec({ ...LIVRE_DU_GENERATEUR, 'generateurs.json': [AFFAIRE, PNJ, TAVERNE] });
+const PROSE_DE_LA_CUISINE = 'Un cuisinier pressé.';
+const TABLES = LIVRE_DU_GENERATEUR['tables.json']!.map((table) => (table.id === 'cuisine' ? { ...table, entries: table.entries.map((r) => ({ ...r, desc: PROSE_DE_LA_CUISINE })) } : table));
+const CAT = catalogueAvec({ ...LIVRE_DU_GENERATEUR, 'tables.json': TABLES, 'generateurs.json': [AFFAIRE, PNJ, TAVERNE] });
 const SUITE = 'La suite du dialogue.';
 const VOYAGEUR: SceneEntity = { id: 'voyageur', kind: 'personnage', pos: { x: 4, y: 2 }, creature: { id: 'humain' }, dialogueId: { id: 'dlg' } };
 const TIRER_LE_PNJ = { type: 'engendrer', generateur: { id: PNJ.id }, entityId: { id: 'voyageur' } } as const satisfies Effect;
+const TIRER_LA_TAVERNE = { type: 'engendrer', generateur: { id: TAVERNE.id } } as const satisfies Effect;
 const TIRER_L_AFFAIRE = { type: 'engendrer', generateur: { id: AFFAIRE.id } } as const satisfies Effect;
 /** Les dés des étapes de `PNJ` : la seconde espèce, sa carrière, la forêt (Niveau 4, femme). */
 const DES_DU_PNJ = { espece: 2, carriere: 3, lieu: 3 };
@@ -52,9 +69,9 @@ function scene(id: string, effet: Effect): Scene {
 }
 
 /** La partie de deux scènes, le dialogue du voyageur ouvert sur l'Effet `effet`. */
-function partie(effet: Effect): void {
+function partie(effet: Effect, worldMap: WorldMap | null = null): void {
   banc.setState({ party: [createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'A', seed: 3 })] });
-  s().chargerLeProjet({ scenes: [scene('relais', effet)], entryId: 'relais', projet: null });
+  s().chargerLeProjet({ scenes: [scene('relais', effet)], entryId: 'relais', worldMap, projet: null });
 }
 function demander(): void {
   applyEffects(banc.getState, banc.setState, [{ type: 'startDialogue', dialogue: voyageur()!.dialogueId!, speakerId: { id: 'voyageur' } }]);
@@ -171,9 +188,9 @@ describe('la sortie « affaire »', () => {
     expect([s().objectives, s().objectifsSoldes.map((o) => o.id)]).toEqual([[], [AFFAIRE.id]]);
   });
 
-  it('l’offre dont le Flow la pose est un contrat, comme par `setObjective` ; un PNJ tiré n’en est pas un', () => {
-    const poses = (e: Effect) => [...objectifsDeLOffre({ flow: flowFromEffects([e]) })];
-    expect([poses(TIRER_L_AFFAIRE), poses(TIRER_LE_PNJ)]).toEqual([[AFFAIRE.id], []]);
+  it('l’offre dont le Flow la pose est un contrat, comme par `setObjective` ; un PNJ ou un établissement tiré n’en est pas un', () => {
+    const poses = (e: Effect) => [...objectifsDeLOffre({ flow: flowFromEffects([e]) }, CAT)];
+    expect([TIRER_L_AFFAIRE, TIRER_LE_PNJ, TIRER_LA_TAVERNE].map(poses)).toEqual([[AFFAIRE.id], [], []]);
   });
 
   it('une save dont l’affaire porte un dé sans face est refusée', () => {
@@ -193,13 +210,133 @@ describe('le chargement', () => {
     expect([TIRER_LE_PNJ, TIRER_L_AFFAIRE].map(fautes)).toEqual([[], []]);
     expect(fautes({ type: 'engendrer', generateur: { id: PNJ.id } })).toEqual(['entityId']);
     expect(fautes({ ...TIRER_L_AFFAIRE, entityId: { id: 'voyageur' } })).toEqual(['entityId']);
-    expect(fautes({ type: 'engendrer', generateur: { id: TAVERNE.id } })).toEqual(['generateur']);
+    expect(fautes({ ...TIRER_LA_TAVERNE, entityId: { id: 'voyageur' } })).toEqual(['entityId']);
+  });
+
+  it('« lieu » n’est admis que d’une sortie « établissement »', () => {
+    const lieu = { lieu: { id: 'bourg' } };
+    expect([TIRER_LA_TAVERNE, TIRER_LE_PNJ, TIRER_L_AFFAIRE].map((e) => fautes({ ...e, lieu }))).toEqual([[], ['lieu'], ['lieu']]);
+  });
+
+  it('un dé imposé est celui d’une étape du générateur, dans l’étendue de sa table, « selon » et carrières compris', () => {
+    const imposer = (e: Effect, des: Readonly<Record<string, number>>) => fautes({ ...e, des });
+    expect(imposer(TIRER_LA_TAVERNE, { situation: 4, rang: 4, second: 1 })).toEqual([]);
+    expect(imposer(TIRER_LA_TAVERNE, { situation: 5, rang: 5, inconnue: 1 })).toEqual(['des.situation', 'des.rang', 'des.inconnue']);
+    expect([imposer(TIRER_LE_PNJ, { espece: 2, carriere: 4 }), imposer(TIRER_LE_PNJ, { espece: 3, carriere: 5 })]).toEqual([[], ['des.espece', 'des.carriere']]);
   });
 
   it('un Effet neuf, au premier générateur du catalogue, ouvre le champ « entityId » d’une sortie « PNJ »', () => {
     const [premier] = CAT['generateurs.json'];
     expect(premier.sortie.genre).toBe('pnj');
     expect(newEffect('engendrer', CAT)).toEqual({ type: 'engendrer', generateur: { id: premier.id }, entityId: { id: '' } });
+  });
+
+  it('un Effet neuf reste valide quand le premier générateur rend une affaire ou un établissement', () => {
+    for (const gen of [AFFAIRE, TAVERNE]) {
+      const neuf = newEffect('engendrer', catalogueDeTest({ ...LIVRE_DU_GENERATEUR, 'generateurs.json': [gen] }));
+      expect([neuf, fautes(neuf)]).toEqual([{ type: 'engendrer', generateur: { id: gen.id } }, []]);
+    }
+  });
+});
+
+describe('la sortie « établissement »', () => {
+  const BOURG = lieuDeTest('bourg');
+  const ENSEIGNE = etablissementDeTest('enseigne');
+  /** La ville, le bronze, le cerf, la cuisine complète, le ragoût, le lit commun ; aucun second plat. */
+  const DES = { situation: 1, rang: 1, nom: 3, cuisine: 1, plat: 1, lit: 3 };
+  const AVEC_SECOND = { ...DES, plat: 3, second: 1 };
+  const DE_L_AUTEUR: PlaceService = { id: ENSEIGNE, kind: { id: AUBERGE }, label: 'Ancien nom', scene: { id: 'relais' }, rest: { quality: 'grande' } };
+  const REECRIRE = { ...TIRER_LA_TAVERNE, lieu: { lieu: { id: BOURG }, etablissement: { id: ENSEIGNE } } } as const satisfies Effect;
+  const ETABLISSEMENT = (des: Readonly<Record<string, number>>) => ({
+    kind: { id: AUBERGE }, label: 'Rangée 1', rest: { quality: 'pietre', couchages: [expect.objectContaining({ id: 'commune', prix: { brass: 10 } })] },
+    offres: [expect.objectContaining({ id: 'ragout' })], tirage: { generateur: { id: TAVERNE.id }, des },
+  });
+
+  const carte = (services: PlaceService[] = [DE_L_AUTEUR]): WorldMap => ({
+    id: 'carte', label: 'Carte', routes: [], places: [{ id: BOURG, label: 'Bourg', pos: { x: 0, y: 0 }, scene: { id: 'relais' }, services }],
+  });
+  const services = () => s().worldMap!.places[0].services!;
+  const neuf = () => services().find((sv) => sv.id !== ENSEIGNE)!;
+  function tirer(des: Readonly<Record<string, number>>, effet: Effect = TIRER_LA_TAVERNE): (string | undefined)[] {
+    partie(effet, carte());
+    demander();
+    return cles(draineEtapes(banc.getState, 20, poser(des))) as string[];
+  }
+
+  it('sans établissement désigné, un neuf s’ajoute au lieu du groupe ; l’étape que sa condition écarte n’a ni étape ni dé', () => {
+    expect(tirer(DES)).toEqual(['situation', 'rang', 'nom', 'cuisine', 'plat', 'lit']);
+    expect(services()).toEqual([DE_L_AUTEUR, { id: AUBERGE, ...ETABLISSEMENT(DES) }]);
+    expect(suites()).toBe(1);
+  });
+
+  it('l’étape facultative que sa condition retient s’ouvre à son rang', () => {
+    expect(tirer(AVEC_SECOND)).toEqual(['situation', 'rang', 'nom', 'cuisine', 'plat', 'second', 'lit']);
+    expect(neuf()).toMatchObject({ offres: [{ id: 'ragout' }, { id: 'tourte' }], tirage: { des: AVEC_SECOND } });
+  });
+
+  it('celui de l’auteur est réécrit, ses autres champs gardés', () => {
+    tirer(DES, REECRIRE);
+    expect(services()).toEqual([{ id: ENSEIGNE, scene: { id: 'relais' }, ...ETABLISSEMENT(DES) }]);
+  });
+
+  it('un dé imposé s’écrit sans ouvrir son étape, celui d’une étape écartée ne s’écrit pas', () => {
+    expect(tirer(DES, { ...REECRIRE, des: { situation: 1, nom: 3, second: 3 } })).toEqual(['rang', 'cuisine', 'plat', 'lit']);
+    expect(services()[0].tirage?.des).toEqual(DES);
+    expect(tirer({}, { ...REECRIRE, des: DES }), 'tous imposés : aucune étape').toEqual([]);
+    expect([services()[0].tirage?.des, suites()]).toEqual([DES, 1]);
+  });
+
+  it('sauvegardé au milieu, le tirage reprend à son étape sur ses dés tombés et imposés', () => {
+    partie({ ...TIRER_LA_TAVERNE, des: { situation: 1 } }, carte());
+    demander();
+    avanceEtapeCascade(banc.getState, poser(DES));
+    relire();
+    expect(cles(draineEtapes(banc.getState, 20, poser(DES)))).toEqual(['nom', 'cuisine', 'plat', 'lit']);
+    expect([suites(), neuf()]).toEqual([1, { id: AUBERGE, ...ETABLISSEMENT(DES) }]);
+    relire();
+    expect(neuf()).toEqual({ id: AUBERGE, ...ETABLISSEMENT(DES) });
+  });
+
+  it.each([
+    ['le générateur a disparu', (t: { generateur: { id: string }; des: Record<string, number> }) => { t.generateur.id = 'generateur-disparu'; }],
+    ['un dé est sans face', (t: { generateur: { id: string }; des: Record<string, number> }) => { t.des.nom = 0; }],
+  ])('une save dont %s est refusée', (_cas, abimer) => {
+    tirer(DES);
+    const save = JSON.parse(sauverLeBanc(banc)) as { data: { worldMap: { places: { services: { tirage: Parameters<typeof abimer>[0] }[] }[] } } };
+    abimer(save.data.worldMap.places[0].services[1].tirage);
+    expect(() => chargerSurLeBanc(banc, JSON.stringify(save))).toThrow('save refusée');
+  });
+
+  it('refusé et dit : hors de tout lieu, au nœud absent, à l’établissement d’une autre sorte', () => {
+    const refuse = (effet: Effect & { type: 'engendrer' }, worldMap: WorldMap | null) => {
+      partie(TIRER_L_AFFAIRE, worldMap);
+      const avant = [s().worldMap, s().journal.length] as const;
+      const refus = refusDEngendrer(s(), effet);
+      applyEffects(banc.getState, banc.setState, [effet]);
+      expect([s().worldMap, s().journal.length, s().pendingCascade], 'le refus se dit, rien ne s’ouvre').toEqual([avant[0], avant[1] + 1, null]);
+      return refus;
+    };
+    expect(refuse(TIRER_LA_TAVERNE, null)).toEqual({ motif: 'horsDesLieux' });
+    expect(refuse(REECRIRE, carte([]))).toEqual({ motif: 'lieuInconnu', id: ENSEIGNE });
+    expect(refuse(REECRIRE, carte([{ ...DE_L_AUTEUR, kind: BOUTIQUE.sortie.sorte }]))).toEqual({ motif: 'autreSorte', sorte: { id: AUBERGE } });
+  });
+
+  it('l’offre du neuf se prend à l’écran du lieu', () => {
+    tirer({ ...DES, situation: 3, rang: 3 });
+    s().ouvrirLeLieu();
+    s().prendreLOffre(neuf().id, 'ragot');
+    expect(s().pendingCascade?.participants.map((e) => e.kind)).toEqual(['rumeurDAuberge']);
+  });
+
+  it('l’écran du lieu montre les seules étapes vues, leur rangée et sa prose ; l’étape écartée et les autres se taisent', () => {
+    const vues = (des: Readonly<Record<string, number>>) => {
+      tirer(des);
+      s().ouvrirLeLieu();
+      return lieuEnVue(s())!.services.find((sv) => sv.id === neuf().id)!.vues;
+    };
+    const cuisine = { etape: 'cuisine', libelle: 'Cuisine', rangee: 'Rangée 0', texte: PROSE_DE_LA_CUISINE };
+    expect(vues(DES)).toEqual([cuisine]);
+    expect(vues(AVEC_SECOND)).toEqual([cuisine, { etape: 'second', libelle: 'Second plat', rangee: 'Rangée 0', texte: null }]);
   });
 });
 

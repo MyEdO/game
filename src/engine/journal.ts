@@ -543,7 +543,7 @@ export type RaisonDuRefus =
   | { motif: 'poseurAbsent'; faction: { id: string } }
   | { motif: 'roleSansTitulaire'; role: { id: string } }
   | { motif: 'maladieDejaPortee'; qui: NomDeDonnee; maladie: { id: string } }
-  | { motif: 'sansNiveau'; sorte: { id: string } }
+  | { motif: 'sansNiveau' | 'autreSorte'; sorte: { id: string } }
   | { motif: 'accesReserve'; texte: NomDeDonnee }
   | { motif: 'marqueQuiInterdit'; marque: NomDeDonnee }
   | { motif: 'adversaireTropNombreux'; engages: number; max: number }

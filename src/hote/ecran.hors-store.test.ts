@@ -38,6 +38,8 @@ import { desDuTest } from '../engine/dice.testkit';
 import { buildSeaPlan } from '../noyau/seaVoyageFlow';
 import type { CampaignVessel } from '../noyau/etat';
 import { resetSceneRegistry } from '../noyau/monde/registreDesScenes';
+import { catalogueAvec } from '../data/catalogueAvec.testkit';
+import { AUBERGE, LIVRE_DU_GENERATEUR, TAVERNE } from '../data/schemas/defs/generateurDeTest.testkit';
 import { emptyScene } from '../noyau/monde/scene';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { tousLesHerosDeScenario } from '../scenes/test-scenarios/_heros';
@@ -447,6 +449,25 @@ describe('l’établissement fermé à l’écran du lieu (`fenetre.corps`, #427
       ['dormir', 'Réservé aux membres.'], ['informations', 'Réservé aux membres.'],
     ]);
   });
+});
+
+it('l’établissement tiré montre les rangées vues de son tirage, et elles seules (MyEdO/game#7489)', () => {
+  const banc = ouvrirLeBanc({ catalogue: catalogueAvec({ ...LIVRE_DU_GENERATEUR, 'generateurs.json': [TAVERNE] }) });
+  const place = emptyScene('place', 6, 6);
+  place.entities.push({ id: 'hs', kind: 'heroStart', pos: { x: 0, y: 0 } });
+  banc.getState().fixerLeGroupe(tousLesHerosDeScenario(idsDeTest));
+  const tirage = { generateur: { id: TAVERNE.id }, des: { situation: 1, rang: 1, nom: 3, cuisine: 1, plat: 1, lit: 3 } };
+  banc.getState().chargerLeProjet({ scenes: [place], entryId: 'place', projet: null, worldMap: {
+    id: 'carte', label: 'Carte', routes: [],
+    places: [{ id: lieuDeTest('bourg'), label: 'Altdorf', pos: { x: 0, y: 0 }, scene: { id: 'place' }, services: [
+      { id: etablissementDeTest('cerf'), kind: { id: AUBERGE }, offres: [TAVERNE.sortie.offres[0]], tirage },
+    ] }],
+  } });
+  banc.getState().ouvrirLeLieu();
+  const etat = banc.getState();
+  const zones = zonesDeLEcran(etat, projeter(etat, 0, 0, { autres: 0, offres: 0, cibles: 0, gestes: 0, entites: 0 }), fenetreADessiner(etat), null, null, []);
+  const cerf = zones['fenetre.corps'].find((e) => e.id === 'service/cerf') as Entite;
+  expect(cerf.elements.filter((e) => e.type === 'puce')).toEqual([expect.objectContaining({ id: 'vue/cuisine', libelle: 'Cuisine', valeur: 'Rangée 0' })]);
 });
 
 describe('le récit du voyage à l’écran (`Projection.recit`, #4574)', () => {

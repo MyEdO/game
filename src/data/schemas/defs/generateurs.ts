@@ -6,7 +6,7 @@ import { document } from '../grammaire/document';
 import { ouvrirPortees } from '../grammaire/collection-cle';
 import { etapesDuGenerateurSchema, ETAPES_DU_GENERATEUR, sortieDuGenerateurSchema } from '../grammaire/generateur';
 import { affinerAvecCatalogues } from '../grammaire/ref';
-import { issueDeTable } from '../catalogue/effectTables';
+import { tableTiree } from '../catalogue/effectTables';
 import { entreeDe, type Catalogue } from '../catalogue/catalogue';
 import { formatDice, type DiceSpec } from '../../../engine/dice';
 import type { z } from 'zod';
@@ -24,18 +24,9 @@ type Dire = (chemin: Chemin, message: string) => void;
 
 /** Le dé et les ids des rangées d'une table, `undefined` si elle ne se tire pas ; une table absente, sa `ref` la refuse. */
 function rangeesDeLaTable({ type, id }: TableTirable, chemin: Chemin, dire: Dire, cat: Catalogue): { die: DiceSpec; ids: string[] } | undefined {
-  if (type === 'especesAleatoires') {
-    const tableau = entreeDe('especesAleatoires', id, cat);
-    return tableau && { die: tableau.die, ids: tableau.entries.map((r) => r.id) };
-  }
-  const table = entreeDe('effectTables', id, cat);
-  if (!table) return undefined;
-  const issue = table.die && issueDeTable(table);
-  if (!table.die || !issue) {
-    dire(chemin, `table « ${id} » non tirable : une étape tire une table à dé, à enjeu, dont chaque rangée a un id`);
-    return undefined;
-  }
-  return { die: table.die, ids: issue.entries.map((r) => r.id) };
+  const lue = tableTiree({ type, id }, cat);
+  if (!lue && type === 'table' && entreeDe('effectTables', id, cat)) dire(chemin, `table « ${id} » non tirable : une étape tire une table à dé, à enjeu, dont chaque rangée a un id`);
+  return lue && { die: lue.die, ids: lue.entries.map((r) => r.id) };
 }
 
 /** Les fautes des apports d'un établissement sous `cat` : une offre citée hors du répertoire, ou du répertoire sans apport
@@ -136,7 +127,7 @@ function etapesJouables({ etapes, sortie }: Document, dire: Dire, cat: Catalogue
     lire(sortie.nom.id, ['sortie', 'nom']);
     const nom = etapes.find((e) => e.id === sortie.nom.id)?.tirage;
     const tables = nom && (nom.sur === 'table' ? [nom.table] : nom.sur === 'selon' ? Object.values(nom.tables) : []);
-    const muette = (t: TableTirable) => t.type !== 'table' || entreeDe('effectTables', t.id, cat)?.entries.some((r) => r.label === undefined);
+    const muette = (t: TableTirable) => t.type !== 'table' || entreeDe('effectTables', t.id, cat)?.entries.some((r) => !r.label);
     if (tables && (!tables.length || tables.some(muette))) dire(['sortie', 'nom'], `l’étape « ${sortie.nom.id} » ne nomme pas un établissement : elle tire une table dont chaque rangée a son libellé`);
     for (const [i, { etape, parRangee }] of sortie.apports.entries())
       for (const id of Object.keys(parRangee)) connaitre(etape.id, rangees.get(etape.id), id, ['sortie', 'apports', i, 'parRangee', id]);

@@ -92,6 +92,7 @@ import {
   type EtapeDeConvalescence,
   penaliteDIvresse,
   codexLookupById,
+  LIBELLES_DE_CHAMBRE,
   TITRE_DE_LA_NUIT,
   toneOf,
   nomEnVue,
@@ -811,7 +812,7 @@ function gesteDuServiceEnElement(g: GesteDuService, cat: Catalogue): Element {
 /** L'écran du lieu (`lieuEnVue`), dont le nom est le titre de la fenêtre : la date impériale (`lieu/date`), puis sa
  *  description (`lieu/description`), quand il en a une ; le plan de la carte vu d'ici (`lieu/plan`, `planDeLaCarte`, rien sous ses lieux) et le bouton
  *  qui ouvre la carte (`lieu/carte`) ; sous leur titre (`lieu/services`), chacun de ses services en entité, son fond
- *  (`fond`), son icône (`icone`), le boniment de son hôte (`accueil`) et ce qu'on y fait (`gesteDuServiceEnElement`), chacun des points d'intérêt de son plan et son
+ *  (`fond`), son icône (`icone`), le boniment de son hôte (`accueil`), chaque rangée vue de son tirage (`vue/<étape>`), son texte au détail, et ce qu'on y fait (`gesteDuServiceEnElement`), chacun des points d'intérêt de son plan et son
  *  entrée ; son site (`site`), ses fouilles puis l'entrée ou la sortie ; sous leur titre (`lieu/compagnies`), chaque
  *  compagnie que le groupe rejoint ou quitte (`compagnie/<id>`), ce qu'elle fait (`but`) et le geste ; puis, sous leur titre (`lieu/trajets`), chaque trajet qui en part, sa destination et son départ
  *  (`departDuTrajet`), et sous le leur (`lieu/marche`) les rôles de marche de chaque membre du groupe (`marche/<héros>`),
@@ -832,6 +833,7 @@ function ecranDuLieu(etat: Jeu & { readonly catalogue?: Catalogue }, p: Projecti
         ...(svc.fond ? [{ type: 'fond', id: 'fond', fond: svc.fond } as const] : []),
         { type: 'icone', id: 'icone', icone: svc.icone },
         ...(svc.accueil ? [ligne('accueil', svc.accueil)] : []),
+        ...svc.vues.map((v) => puce(`vue/${v.etape}`, v.libelle, v.rangee, v.texte)),
         ...svc.gestes.map((g) => gesteDuServiceEnElement(g, cat)),
       ],
     })),
@@ -1010,7 +1012,7 @@ const choixDuDormeur = (id: string, c: Repos['dormeurs'][number]['pitance'], cat
   type: 'choix', id, ton: 'neutre', libelle: c.libelle, focus: false, refus: null,
   valeurs: c.valeurs.map((v, i): Bouton => {
     const lit = 'chambre' in v ? (v as Repos['dormeurs'][number]['couchage']['valeurs'][number]).chambre : null;
-    const detail = lit && lit.occupants.length ? t(lit.couchage === 'grande' ? 'rf.grandeChambre' : 'rf.chambre', { n: lit.numero, lits: lit.lits }) : null;
+    const detail = lit && lit.occupants.length ? t(LIBELLES_DE_CHAMBRE[lit.couchage].prise, { n: lit.numero, lits: lit.lits }) : null;
     return { type: 'bouton', id: String(i), libelle: v.libelle, jeu: { type: v.geste.verbe, args: v.geste.args }, presse: v.choisie, focus: false, detail, touche: null, refus: humanizeRefus(v.refus, cat) };
   }),
 });

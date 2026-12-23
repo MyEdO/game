@@ -29,6 +29,7 @@ import { refDeRegle } from '../engine/reglesChiffrees';
 import { nomDe, nomOuAbsence } from '../engine/nom';
 import type { FlowTest, JetFixe } from '../engine/flowCore';
 import type { Get, Set } from './flowTypes';
+import type { Effect } from '../data/schemas/defs-scenes/effets';
 import {
   findTavernGameById, resolveTavernRound, rollTavernTest, roundSL,
   specialsApplicables, difficulteDuJoueur, difficulteDeBase,
@@ -179,6 +180,8 @@ export interface TavernGamesState {
    *  alors sur SON offre, pré-sélectionnée. Absent : ouverture GÉNÉRIQUE (l'affordance du lieu), où
    *  le joueur choisit tout. */
   npcId?: string;
+  /** Le seul jeu de la salle, à sa mise de départ (Effet `openTavernGames`) ; absent : tous. */
+  jeu?: Extract<Effect, { type: 'openTavernGames' }>['jeu'];
 }
 
 /** Id de la fiche d'un habitué au profil standard (`pnjAuProfil`) : il n'a aucune entité de scène. */
@@ -256,10 +259,11 @@ export function refusDOuvrirLaTaverne(cat: Catalogue = catalogueDuProcessus()): 
 }
 
 /** OUVRE la table. `entityId` = le PNJ qui PROPOSE la partie (son dialogue vient de l'ouvrir) : la
- *  modale s'ouvre sur SON offre. GÉNÉRIQUE — tout PNJ à `tavernGame` en hérite, aucun n'est nommé. */
-export function ouvrirLesJeux(get: Get, set: Set, entityId?: string): void {
+ *  modale s'ouvre sur SON offre. GÉNÉRIQUE — tout PNJ à `tavernGame` en hérite, aucun n'est nommé. `jeu` : le seul jeu
+ *  offert (`TavernGamesState.jeu`). */
+export function ouvrirLesJeux(get: Get, set: Set, entityId?: string, jeu?: TavernGamesState['jeu']): void {
   if (refuseSi(get, set, () => refusDOuvrirLaTaverne(get().catalogue))) return;
-  set({ tavernGames: { result: null, ...(entityId ? { npcId: entityId } : {}) } });
+  set({ tavernGames: { result: null, ...(entityId ? { npcId: entityId } : {}), ...(jeu ? { jeu: structuredClone(jeu) } : {}) } }); // #2097
 }
 
 /** Id de la définition de séquence des jeux de taverne (donnée : écrit dans les saves). */
@@ -455,7 +459,7 @@ export function refusDAdversaire(s: Jeu, gameId: string, challengerId: string, k
 }
 
 /**
- * Résout le réglage de la partie que le héros `heroId` défie, ou dit pourquoi elle ne s'ouvre pas : séquence déjà active, jeu inconnu, challenger absent, coéquipier d'un jeu
+ * Résout le réglage de la partie que le héros `heroId` défie, ou dit pourquoi elle ne s'ouvre pas : séquence déjà active, jeu inconnu ou que la salle n'offre pas (`TavernGamesState.jeu`), challenger absent, coéquipier d'un jeu
  * d'équipe, genre de vis-à-vis non offert (`refusDAdversaire`), vis-à-vis absent, profil de coéquipier inconnu, mise absente d'un jeu de pot. SOURCE
  * UNIQUE de `refusDeJouer` et de `jouerALaTaverne`.
  */
@@ -465,6 +469,8 @@ function preparerLaPartie(s: Jeu, heroId: string, opts: ReglageDePartie, cat: Ca
   if (s.sequence) return { refus: { motif: 'partieDejaEnCours' } };
   const game = findTavernGameById(opts.gameId, cat);
   if (!game) return { refus: { motif: 'jeuInconnu', id: opts.gameId } };
+  const seul = s.tavernGames?.jeu;
+  if (seul && seul.id !== game.id) return { refus: { motif: 'offreAbsente', action: dataLabel(game.label) } };
   const challenger = s.party.find((h) => h.id === heroId);
   if (!challenger) return { refus: { motif: 'challengerAbsent', jeu: { id: game.id } } };
   const opp = opts.opponent;
@@ -2654,7 +2660,8 @@ function finalizeTavernGame(
     flux: 'jeuDeTaverne', moment: 'cloture', jeu: { category: 'tavernGames', id: game.id }, joueur, adversaire, resultat,
     ...(fin.abandon ? { abandon: true } : {}), partie: fin.partie,
   };
-  set({ tavernGames: { result } });
+  const jeu = get().tavernGames?.jeu;
+  set({ tavernGames: { result, ...(jeu ? { jeu } : {}) } });
   get().ecrireAuJournal(entreeDeJalon(result));
   const source = { libelle: dataLabel(game.label) };
   for (const [heroId, montant] of Object.entries(fin.verse)) {
@@ -2664,7 +2671,7 @@ function finalizeTavernGame(
   }
 }
 
-/** Les tables du catalogue, les offres de la salle et le réglage jouable de chaque héros.
+/** Les tables du catalogue, ou la seule que la salle offre (`TavernGamesState.jeu`), les offres de la salle et le réglage jouable de chaque héros.
  * La table proposée par le PNJ qui a ouvert la fenêtre passe en tête. */
 export function taverneEnVue(s: Jeu, cat: Catalogue = catalogueDuProcessus()) {
   const salle = s.tavernGames;
@@ -2677,7 +2684,7 @@ export function taverneEnVue(s: Jeu, cat: Catalogue = catalogueDuProcessus()) {
     return fiche ? [{ id, nom: nomDe(fiche) }] : [];
   });
   const heros = s.party.filter((h) => !h.dead && !h.outOfRencontre);
-  const tables = collectionDuCatalogue('tavernGames', cat).map((game) => {
+  const tables = collectionDuCatalogue('tavernGames', cat).filter((game) => !salle.jeu || game.id === salle.jeu.id).map((game) => {
     const propositions = offres.filter((o) => o.gameId === game.id && !game.team);
     const joueurs = heros.map((h) => {
       const adversaires: { nom: string; valeur: TavernOpponent }[] = [
@@ -2686,7 +2693,7 @@ export function taverneEnVue(s: Jeu, cat: Catalogue = catalogueDuProcessus()) {
         ...heros.filter((a) => !game.team && a !== h).map((a) => ({ nom: nomDe(a), valeur: { kind: 'heros' as const, id: a.id } })),
       ];
       const bourse = toBrass(bourseOf(h));
-      const mise = game.pot ? Math.min(Math.max(1, bourse), Math.max(1, propositions[0]?.stakeBrass ?? 1)) : 0;
+      const mise = game.pot ? Math.min(Math.max(1, bourse), Math.max(1, propositions[0]?.stakeBrass ?? salle.jeu?.stakeBrass ?? 1)) : 0;
       const options = adversaires.map(({ nom, valeur }) => ({ nom, valeur, refus: refusDeJouer(s, h.id, {
         gameId: game.id, opponent: valeur, stakeBrass: mise, ...(game.team ? { allyProfil: profils[0]?.id } : {}),
       }, cat) }));

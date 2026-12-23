@@ -58,6 +58,7 @@ import {
   couvreSchema,
   customStatblockSchema,
   DIALOGUES_DE_LA_SCENE,
+  offreDeTaverneSchema,
   PERSONNAGES_DE_LA_SCENE,
   PORTEES_DE_LA_SCENE,
   ptSchema,
@@ -195,10 +196,6 @@ export const actionAuthoreeSchema = nommerChamps(offreSchema.safeExtend({
   consume: z.boolean().optional(),
   unique: z.boolean().optional(),
 }), { ...metaDesChamps(offreSchema, { exigees: true }), consume: { label: "consommer" }, unique: { label: "unique" } });
-
-/** JOUEUR de taverne (`NADJ 04 l.72`, `SceneEntity.tavernGame`) : `id` du jeu de `tavernGames.json`, mise de DÉPART en sous,
- *  entière et jamais négative (invariant d'ingénierie). */
-export const offreDeTaverneSchema = ref('tavernGame', { stakeBrass: nommerNoeud(z.number().int().min(0).optional(), { nom: 'mise en cuivre' }) });
 
 /** Le système d'achat et de vente d'un marchand, qui surcharge la règle `marche-mode` (LDB 59 l.15). */
 const marketModeSchema = enumNomme({

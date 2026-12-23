@@ -29,6 +29,8 @@ import { champAdapteDe, champsProse, proseNommee } from '../grammaire/prose';
 import {
   availabilitySchema,
   cell2Schema,
+  desDesEtapesSchema,
+  difficultySchema,
   enumNomme,
   exposureLevelSchema,
   hitLocationSchema,
@@ -65,6 +67,7 @@ import {
   specDe,
 } from '../grammaire/ref';
 import { entreeDe } from '../catalogue/catalogue';
+import { fautesDesDesImposes } from '../catalogue/effectTables';
 import { typeDePossessionSchema } from '../grammaire/reference';
 import { LIEUX_DU_PROJET } from '../grammaire/route';
 import {
@@ -72,6 +75,7 @@ import {
   DIALOGUES_DE_LA_SCENE,
   ENTITES_DE_LA_SCENE,
   MARCHANDS_DE_LA_SCENE,
+  offreDeTaverneSchema,
   PERSONNAGES_DE_LA_SCENE,
   ptSchema,
   RENCONTRES_DE_LA_SCENE,
@@ -311,13 +315,17 @@ export const openMerchantSchema = nommerChamps(z.strictObject({ type: z.literal(
 /** Ouvre l'écran `ecran` de l'établissement `etablissement` du lieu où se tient la compagnie `compagnie`, par défaut celle
  *  du groupe (`servicesDuLieu`). L'offre d'un établissement l'écrit sans `etablissement` ni `compagnie`, que sa prise
  *  remplit (`avecLEtablissement`) ; ailleurs, `etablissement` est exigé (`EFFECT_HANDLERS.ouvrirLEtablissement.refs`).
+ *  `difficulty` : celle du Test de Ragot de l'écran `rumeurs` (TAV 21-23).
  *  `docs/plans/2026-12-01-lieu-unique.md` § 7.4 ; #5477 */
 export const ouvrirLEtablissementSchema = nommerChamps(z.strictObject({
   type: z.literal('ouvrirLEtablissement'),
   ecran: enumNomme({ repos: 'Repos', rumeurs: 'Rumeurs', boutique: 'Boutique', marche: 'Marché', port: 'Port' }),
   etablissement: ref(idDEtablissementSchema).optional(),
   compagnie: compagnieDeLaPartieSchema.optional(),
-}), { type: { label: "type"  }, ecran: { label: "écran" }, etablissement: { label: "établissement" , texte: { regime: "technique"} }, compagnie: { label: "compagnie" } });
+  difficulty: difficultySchema.optional(),
+}).superRefine(({ ecran, difficulty }, ctx) => {
+  if (difficulty !== undefined && ecran !== 'rumeurs') ctx.addIssue({ code: 'custom', path: ['difficulty'], message: 'ouvrirLEtablissement : « difficulty » est celle du Test de Ragot, à l’écran « rumeurs » seul.' });
+}), { type: { label: "type"  }, ecran: { label: "écran" }, etablissement: { label: "établissement" , texte: { regime: "technique"} }, compagnie: { label: "compagnie" }, difficulty: { label: "difficulté", hint: "Celle du Test de Ragot, à l’écran « Rumeurs » ; absente, celle de l’Activité" } });
 
 /** Ce que des héros investissent dans l'Entreprise que bâtit ou développe un Effet : leurs apports, en sous de cuivre, par
  *  héros, le créancier qui prête le reste du coût du niveau, et la Compétence de l'atelier qu'il ouvre
@@ -605,28 +613,39 @@ export const franchirLaGardeSchema = nommerChamps(z.strictObject({ type: z.liter
 /** Lève le blocus du lieu `lieu` (`EtatDeJeu.blocus`) : l'aventure qui l'a repoussé. Lustria 87 l.75 */
 export const leverLeBlocusSchema = nommerChamps(z.strictObject({ type: z.literal('leverLeBlocus'), lieu: ref(LIEUX_DU_PROJET) }), { type: { label: "type" }, lieu: { label: "lieu", texte: { regime: "technique" } } });
 
-/** Un Effet `engendrer` nomme son personnage quand son générateur rend un PNJ, et lui seul ; un générateur qui rend un
- *  établissement y est refusé. MyEdO/game#7489 */
-const controleDuPersonnageEngendre = raffinementDeCatalogue<{ generateur: { id: string }; entityId?: { id: string } }>((lire) => {
-  const cat = lire.catalogueLu('generateur');
-  return ({ generateur, entityId }, ctx) => {
+/** Un Effet `engendrer` désigne ce que rend son générateur, et rien d'autre : un personnage pour un PNJ, un lieu, facultatif,
+ *  pour un établissement ; ses dés imposés sont ceux d'étapes du générateur, dans l'étendue de leur table.
+ *  MyEdO/game#7489 */
+const controleDeLaSortieEngendree = raffinementDeCatalogue<{ generateur: { id: string }; entityId?: unknown; lieu?: unknown; des?: Readonly<Record<string, number>> }>((lire) => {
+  const cat = lire.catalogueLu('generateur', 'table', 'especesAleatoires', 'carrieresAleatoires', 'species');
+  return ({ generateur, entityId, lieu, des }, ctx) => {
     const gen = entreeDe('generateurs', generateur.id, cat());
-    if (gen?.sortie.genre === 'etablissement') return void ctx.addIssue({ code: 'custom', path: ['generateur'], message: `engendrer : « ${gen.id} » rend un établissement, que l’Effet n’écrit pas` });
-    if (!gen || (gen.sortie.genre === 'pnj') === (entityId !== undefined)) return;
-    ctx.addIssue({ code: 'custom', path: ['entityId'], message: entityId
-      ? `engendrer : « ${gen.id} » ne rend pas un PNJ, « entityId » est refusé`
-      : `engendrer : « ${gen.id} » rend un PNJ, « entityId » nomme le personnage qui le devient` });
+    if (!gen) return;
+    const dire = (path: string[], message: string) => ctx.addIssue({ code: 'custom', path, message: `engendrer : « ${gen.id} » ${message}` });
+    const { genre } = gen.sortie;
+    if (genre === 'pnj' && entityId === undefined) dire(['entityId'], 'rend un PNJ, « entityId » nomme le personnage qui le devient');
+    if (genre !== 'pnj' && entityId !== undefined) dire(['entityId'], 'ne rend pas un PNJ, « entityId » est refusé');
+    if (genre !== 'etablissement' && lieu !== undefined) dire(['lieu'], 'ne rend pas un établissement, « lieu » est refusé');
+    for (const { chemin, message } of fautesDesDesImposes(gen, des ?? {}, cat())) ctx.addIssue({ code: 'custom', path: ['des', ...chemin], message });
   };
 });
 
-/** Tire les étapes du générateur `generateur` (`generateurs.json`), une à une à la porte des jets, et en écrit la sortie :
- *  le personnage `entityId` de la scène devient le PNJ tiré ; une affaire se pose en objectif, d'id celui du générateur.
- *  MyEdO/game#7489 */
+/** Tire les étapes du générateur `generateur` (`generateurs.json`), une à une à la porte des jets, hors celles que `des`
+ *  impose, et en écrit la sortie : le personnage `entityId` de la scène devient le PNJ tiré ; une affaire se pose en
+ *  objectif, d'id celui du générateur ; un établissement réécrit celui que `lieu` désigne, ou s'ajoute au lieu, par défaut
+ *  celui du groupe. MyEdO/game#7489 */
 export const engendrerSchema = nommerChamps(z.strictObject({
   type: z.literal('engendrer'),
   generateur: ref('generateur'),
   entityId: ref(PERSONNAGES_DE_LA_SCENE).optional(),
-}).check(controleDuPersonnageEngendre), { type: { label: "type" }, generateur: { label: "générateur", texte: { regime: "technique" } }, entityId: { label: "personnage", texte: { regime: "technique" }, hint: "Celui que le générateur réécrit, pour une sortie « PNJ »" } });
+  lieu: refDeLieuSchema.optional(),
+  des: desDesEtapesSchema.optional(),
+}).check(controleDeLaSortieEngendree), {
+  type: { label: "type" }, generateur: { label: "générateur", texte: { regime: "technique" } },
+  entityId: { label: "personnage", texte: { regime: "technique" }, hint: "Celui que le générateur réécrit, pour une sortie « PNJ »" },
+  lieu: { label: "lieu", hint: "Pour une sortie « Établissement » : le lieu qui le reçoit, ou celui de ses établissements qui le devient ; absent, le lieu du groupe" },
+  des: { label: "dés imposés", hint: "Le dé naturel des étapes que l’auteur fixe ; les autres se tirent" },
+});
 
 /** LDB 23 l.139-153 */
 export const grantFavorSchema = proseNommee(nommerChamps(z.strictObject({
@@ -650,7 +669,7 @@ export const startPursuitSchema = nommerChamps(z.strictObject({
 
 /** Ouvre les JEUX DE TAVERNE (`NADJ 16`, option `jeux-de-taverne`) — à poser sur un choix de dialogue
  *  d'aubergiste (« Une partie ? ») ou une entité de taverne. Sans effet si l'option est éteinte. */
-export const openTavernGamesSchema = nommerChamps(z.strictObject({ type: z.literal('openTavernGames') }), { type: { label: "type"  } });
+export const openTavernGamesSchema = nommerChamps(z.strictObject({ type: z.literal('openTavernGames'), jeu: offreDeTaverneSchema.optional() }), { type: { label: "type"  }, jeu: { label: "jeu", texte: { regime: "technique" }, hint: "Le seul jeu offert, à sa mise de départ ; absent, tous" } });
 
 /** Ouvre la CARTE DU MONDE (#T2) — à poser sur la porte/route d'un lieu (« partir en voyage »).
  *  Sans effet si le projet n'a pas de carte ou en combat. */

@@ -26,7 +26,8 @@ import { COND, hasCondition, poserLEtat } from '../engine/conditions';
 import { findTavernGameById } from '../engine/tavernGame';
 import { bonus } from '../engine/characteristics';
 import { skillBaseValue } from '../engine/skills';
-import { tavernGameValue } from './tavernFlow';
+import { taverneEnVue, tavernGameValue } from './tavernFlow';
+import { applyEffects } from './combatEffects';
 import type { Combatant } from '../engine/types';
 import { ligneDe } from '../engine/modLine.testkit';
 import { refDeRegle } from '../engine/reglesChiffrees';
@@ -57,6 +58,24 @@ function twoHeroes(): [Combatant, Combatant] {
 beforeEach(() => {
   banc.setState({ battle: null, party: [], journal: [], tavernGames: null, pendingCascade: null });
   seedBattleRng(3);
+});
+
+describe('la salle à un seul jeu (Effet `openTavernGames`, `jeu`)', () => {
+  it('le jeu nommé est seul offert, à sa mise, avant comme après la partie', async () => {
+    const [a, b] = twoHeroes();
+    banc.setState({ party: [a, b] });
+    creditBourse(get, banc.setState, a.id, { gold: 5, silver: 0, brass: 0 });
+    applyEffects(get, banc.setState, [{ type: 'openTavernGames', jeu: { id: 'al-zahr', stakeBrass: 24 } }]);
+    const offerts = () => taverneEnVue(get(), get().catalogue)!.tables.map((table) => [table.id, table.joueurs[0].mise]);
+    expect(offerts()).toEqual([['al-zahr', 24]]);
+    const defier = (gameId: 'al-zahr' | 'dominos') => ({ gameId, opponent: { kind: 'heros', id: b.id }, stakeBrass: 24 } as const);
+    get().jouerALaTaverne(a.id, defier('dominos'));
+    expect([get().refus?.raison, get().sequence]).toEqual([expect.objectContaining({ motif: 'offreAbsente' }), null]);
+    get().jouerALaTaverne(a.id, defier('al-zahr'));
+    await drain();
+    expect(get().tavernGames?.result?.jeu.id).toBe('al-zahr');
+    expect(offerts().map(([id]) => id)).toEqual(['al-zahr']);
+  });
 });
 
 describe('jouerALaTaverne', () => {

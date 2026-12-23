@@ -88,7 +88,7 @@ import type { FragmentDeTables, PartDeTable } from './tablesPosees';
 import { libelleDAction } from './monde/usable';
 import { catalogueDu } from '../engine/catalogueDu';
 import { memoParIdentite } from '../lib/memoParIdentite';
-import type { Catalogue } from '../data/schemas/catalogue/catalogue';
+import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { t } from '../i18n';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { nomDuSiege, siegeDeLaCompagnie, worldSeat } from './sieges';
@@ -264,18 +264,18 @@ export function avecLEtablissement(flow: Flow, etablissement: string, compagnie?
 /** Les ids des objectifs que pose le Flow de l'offre `offre` (Effet `setObjective`, ou `engendrer` à sortie « affaire ») : une offre qui en pose est un
  *  contrat. Lu par le refus d'une offre tenue (`refusDeLOffreDuService`) et par les contrats ouverts (`contratsOuverts`).
  *  PUR. MyEdO/game#7017 ; MyEdO/game#7018 */
-export function objectifsDeLOffre(offre: Pick<OffreDEtablissement, 'flow'>): ReadonlySet<string> {
+export function objectifsDeLOffre(offre: Pick<OffreDEtablissement, 'flow'>, cat: Catalogue): ReadonlySet<string> {
   const ids = new Set<string>();
   walkFlow(offre.flow, (n) => {
     if (n.kind !== 'effet') return;
     if (n.effet.type === 'setObjective') ids.add(n.effet.id);
-    if (n.effet.type === 'engendrer' && !n.effet.entityId) ids.add(n.effet.generateur.id);
+    if (n.effet.type === 'engendrer' && entreeDe('generateurs', n.effet.generateur.id, cat)?.sortie.genre === 'affaire') ids.add(n.effet.generateur.id);
   });
   return ids;
 }
 
 /** L'offre `offre` est-elle un contrat : à `when`, son Flow pose un objectif (`objectifsDeLOffre`). MyEdO/game#7018 */
-const estUnContrat = (offre: OffreDEtablissement): boolean => offre.when !== undefined && objectifsDeLOffre(offre).size > 0;
+const estUnContrat = (offre: OffreDEtablissement, cat: Catalogue): boolean => offre.when !== undefined && objectifsDeLOffre(offre, cat).size > 0;
 
 /** Les ids des objets que donne le Flow de l'offre `offre` (Effet `giveTrapping`) sans Test à passer : aucun d'un Flow
  *  qui en porte un. PUR. MyEdO/game#7312 */
@@ -296,7 +296,7 @@ const lieuxDesOffres = memoParIdentite((carte: WorldMap) => memoParIdentite((cat
   const objets = new Map<string, IdDeLieu[]>();
   for (const p of carte.places) {
     const offres = placeServices(p, undefined, cat).flatMap((e) => e.offres);
-    if (offres.some(estUnContrat)) contrats.push(p.id);
+    if (offres.some((o) => estUnContrat(o, cat))) contrats.push(p.id);
     for (const id of new Set(offres.flatMap((o) => [...objetsDeLOffre(o)]))) objets.set(id, [...objets.get(id) ?? [], p.id]);
   }
   return { contrats, objets };
@@ -327,7 +327,7 @@ function offresOuvertes(s: Jeu, lieu: IdDeLieu, compagnie: IdDeCompagnie | undef
 
 /** Les contrats (`estUnContrat`) ouverts au lieu `lieu` à la compagnie `compagnie` (`offresOuvertes`). Lu par le fait
  *  `contrat-offert`, le but `servir` et sa prise. PUR. MyEdO/game#7018 */
-export const contratsOuverts = (s: Jeu, lieu: IdDeLieu, compagnie?: IdDeCompagnie): OffreOuverte[] => offresOuvertes(s, lieu, compagnie, estUnContrat);
+export const contratsOuverts = (s: Jeu & Partial<CatalogueDeLaPartie>, lieu: IdDeLieu, compagnie?: IdDeCompagnie): OffreOuverte[] => offresOuvertes(s, lieu, compagnie, (offre) => estUnContrat(offre, catalogueDu(s)));
 
 /** Les offres ouvertes au lieu `lieu` à la compagnie `compagnie` (`offresOuvertes`) qui donnent un des objets `objets`
  *  (`objetsDeLOffre`). Lu par le but `servir` et sa prise. PUR. MyEdO/game#7312 */
@@ -337,8 +337,8 @@ export const offresDesObjets = (s: Jeu, lieu: IdDeLieu, compagnie: IdDeCompagnie
 /** L'offre `offre` est-elle tenue : un objectif que pose son Flow (`objectifsDeLOffre`) est dans la pile, à tout porteur
  *  pour l'offre `exclusif`, sinon au porteur de la prise par `preneur` (`porteurDuFlow`), par défaut le groupe. PUR.
  *  MyEdO/game#7017 ; MyEdO/game#7025 */
-export function offreTenue(s: Jeu, offre: OffreDEtablissement, preneur?: Combatant): boolean {
-  const ids = objectifsDeLOffre(offre);
+export function offreTenue(s: Jeu & Partial<CatalogueDeLaPartie>, offre: OffreDEtablissement, preneur?: Combatant): boolean {
+  const ids = objectifsDeLOffre(offre, catalogueDu(s));
   const porteur = porteurDuFlow(s, preneur?.id);
   return s.objectives.some((o) => ids.has(o.id) && (offre.exclusif || memeCleDObjectif(o, { id: o.id, ...(porteur ? { porteur } : {}) })));
 }

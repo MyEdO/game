@@ -75,11 +75,17 @@ export function relancer(gen: Generateur, des: Des, etape: string, rng: RNG, cat
   return tirer(gen, rng, cat, gardes);
 }
 
+/** Les étapes de `gen` que les dés `des` font tirer sans porter leur dé, dans l'ordre ; seule la première est sûre, les
+ *  suivantes pouvant dépendre de sa rangée. */
+export function etapesSansDe(gen: Generateur, des: Des, cat: Catalogue): Etape[] {
+  const lu = tirer(gen, makeRNG(0), cat, des);
+  return gen.etapes.filter((e) => lu.des[e.id] !== undefined && des[e.id] === undefined);
+}
+
 /** Le tirage durable `tirage` de `gen` relu à ses dés seuls, ou ses fautes : chaque étape tirée qui n'y a pas son dé. */
 function relire(gen: Generateur, tirage: TirageDuGenerateur, cat: Catalogue): ReturnType<typeof tirer> | { fautes: FauteDEntite[] } {
-  const lu = tirer(gen, makeRNG(0), cat, tirage.des);
-  const sansDe = gen.etapes.filter((e) => lu.des[e.id] !== undefined && tirage.des[e.id] === undefined);
-  return sansDe.length ? { fautes: sansDe.map((e) => ({ chemin: ['tirage', 'des', e.id], message: `étape « ${e.label} » sans dé` })) } : lu;
+  const sansDe = etapesSansDe(gen, tirage.des, cat);
+  return sansDe.length ? { fautes: sansDe.map((e) => ({ chemin: ['tirage', 'des', e.id], message: `étape « ${e.label} » sans dé` })) } : tirer(gen, makeRNG(0), cat, tirage.des);
 }
 
 /** Ce qu'un PNJ tiré ne garde pas de l'entité : ses profils d'auteur et ses corps, et les choix de son ancien parcours. */
