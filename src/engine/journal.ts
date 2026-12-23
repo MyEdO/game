@@ -520,7 +520,7 @@ export type RaisonDuRefus =
   | { motif: 'elanInsuffisant'; qui: NomDeDonnee; cout: number; avantage: number }
   | { motif: 'stanceHeroOnlyCrowd' | 'stanceHeroOnlyHold' | 'stanceNoCrowd' | 'stanceNoMovementToYield' | 'stanceNotAShot'
       | 'approcheToiPourFrapper' | 'chargeHorsPortee' | 'desengageAvantDeRejoindre' | 'cibleHorsDePortee' | 'meleeOutOfRange'
-      | 'sansJeteur' | 'sansPartenaire' | 'ligneDeVueMasquee' }
+      | 'sansJeteur' | 'sansParticipant' | 'sansPartenaire' | 'ligneDeVueMasquee' }
   | { motif: 'equipeTropReduite' | 'attaqueInterdite' | 'armeQuiEntrave' | 'armeHorsDeSaTaille' | 'sansSpecialisationDeTir'
       | 'engageSansPistolet' | 'armeARecharger'; qui: NomDeDonnee; arme: NomDeDonnee }
   | { motif: 'tirTropProche'; arme: NomDeDonnee; bande: NomDeDonnee }

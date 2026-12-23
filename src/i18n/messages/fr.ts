@@ -2810,6 +2810,7 @@ export const fr = {
   'refus.cibleHorsDePortee': 'Cible hors de portée.',
   'refus.meleeOutOfRange': 'Cible hors de portée de mêlée.',
   'refus.sansJeteur': 'Aucun de ces participants ne peut jeter ce Test.',
+  'refus.sansParticipant': 'Ce Test garde au moins un participant.',
   'refus.sansPartenaire': 'Aucun lanceur du même Domaine à portée.',
   'refus.loadoutSwapped': 'set d’armes déjà changé ce tour',
   'refus.hullHasNoBody': 'une coque n’a pas de corps : geste de fantassin',

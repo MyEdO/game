@@ -17,7 +17,7 @@ body { margin: 0; height: 100vh; overflow: hidden; background: var(--chene-nuit)
   .ecran-de-la-carte .scene-fixe {
     display: grid; height: 100%; padding: 10px 14px; gap: 8px;
     grid-template-columns: auto minmax(0, 1fr);
-    grid-template-rows: 76px 52px minmax(0, 1fr) 104px;
+    grid-template-rows: 76px 52px minmax(0, 1fr) 122px;
     grid-template-areas: "titre titre" "ronds appel" "plan plan" "socle socle";
   }
   .ecran-de-la-carte .scene-fixe > [data-rect] {
@@ -44,19 +44,19 @@ body { margin: 0; height: 100vh; overflow: hidden; background: var(--chene-nuit)
   .ecran-de-la-carte .scene-fixe:has(.panneau-de-la-carte) .panneau-a-gauche { display: none; }
   .ecran-de-la-carte .avertissement-de-la-carte { grid-area: avis; }
   .ecran-de-la-carte .scene-fixe:has(.avertissement-de-la-carte) {
-    grid-template-rows: 76px 52px auto minmax(0, 1fr) 104px;
+    grid-template-rows: 76px 52px auto minmax(0, 1fr) 122px;
     grid-template-areas: "titre titre" "ronds appel" "avis avis" "plan plan" "socle socle";
   }
 }
 @media (min-width: 560px) and (max-width: 899px) {
   .ecran-de-la-carte .scene-fixe {
     grid-template-columns: minmax(0, 1fr) auto minmax(164px, 26%);
-    grid-template-rows: 68px minmax(0, 1fr) 104px;
+    grid-template-rows: 68px minmax(0, 1fr) 122px;
     grid-template-areas: "titre ronds appel" "plan plan plan" "socle socle socle";
   }
   .ecran-de-la-carte :is(.ronds-de-la-carte, .appel-de-la-carte) { align-self: center; }
   .ecran-de-la-carte .scene-fixe:has(.avertissement-de-la-carte) {
-    grid-template-rows: 68px auto minmax(0, 1fr) 104px;
+    grid-template-rows: 68px auto minmax(0, 1fr) 122px;
     grid-template-areas: "titre ronds appel" "avis avis avis" "plan plan plan" "socle socle socle";
   }
 }

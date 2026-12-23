@@ -241,9 +241,10 @@ g.trajet.choisie .sous-trait { stroke-width: 9; stroke: var(--or-eclat); opacity
   display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:2px 5px;
   max-width:100%; flex:1 1 auto;
 }
-.barre-du-tour .reglage-du-jet .segments { max-width:100%; min-width:0; }
+/* des noms : jamais coupés dans un mot, à la ligne quand leur rangée ne les tient plus */
+.barre-du-tour .reglage-du-jet .segments { max-width:100%; min-width:0; flex-wrap:wrap; }
 .barre-du-tour .reglage-du-jet .segments button {
-  white-space:normal; overflow-wrap:anywhere; min-width:0; letter-spacing:0; padding:3px 6px;
+  flex:1 1 80px; min-width:min-content; white-space:normal; letter-spacing:0; padding:3px 6px;
 }
 .barre-du-tour .reglage-du-jet .segments button:focus-visible { outline:2px solid currentColor; outline-offset:-3px; }
 .barre-du-tour .duel [data-place="fenetre/droite"] .seuil-du-jet { order:1; }
