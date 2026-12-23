@@ -95,6 +95,17 @@ describe('la table et l’accueil du karak (LSS 40 l.7-11 ; LSS 41 l.7)', () => 
     expect(reporte('Humain')).toBeFalsy();
   });
 
+  it('l’humain que garde la geôle du karak relève d’elle seule : l’accueil ne lui retire ni Activité ni Événement (DSLF 093 l.5)', () => {
+    const detenu = heros('Detenu', 'humains-reiklander');
+    const banc = auKarak(aLOp('attrMod'), [heros('Nain')], undefined, 50, ({ setState }) => setState((s) => ({
+      detenus: [{ heros: detenu, compagnie: s.compagnieDuGroupe!, lieu: { lieu: ICI }, geole: 'prison', gravite: 'mineur', depuis: 0 }],
+    })));
+    const s = banc.getState();
+    const { evenement, left, activitesPermises } = s.interlude!.perHero.Detenu;
+    expect(accueilliAuLieu(detenu, s)).toBe(true);
+    expect([evenement?.tableId, left, activitesPermises]).toEqual([KARAK, 3, undefined]);
+  });
+
   it('sous la règle des exceptions, l’humain garde son budget pour les Activités qu’elle ouvre, et elles seules', () => {
     const exceptions = FACTION.accueil!.exceptions!;
     const banc = auKarak(aLOp('attrMod'), [heros('Humain', 'humains-reiklander')], undefined, 50, undefined, catalogueDuBanc({ [exceptions.regle.id]: true }));
