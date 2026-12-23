@@ -17,15 +17,17 @@ import { ciblePsy } from '../engine/psych/ciblage';
 import { TABLE_D_ACCUEIL, TALENT_D_ETIQUETTE } from '../engine/ruleRefs';
 import type { Combatant } from '../engine/types';
 import { testScene } from '../scenes/test-fixture';
-import { accueilDuGroupe, haisDeLInterlocuteur, refusDInteragir } from './accueil';
+import { accueilDuGroupe, haisDeLInterlocuteur, refusDInteragir, visiteursEnVue } from './accueil';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { battleRng, seedBattleRng } from './battleRng';
 import { imposerLesD100 } from './battleRng.testkit';
+import { retenirLesParticipants } from './cascade.testkit';
 import { EFFECT_HANDLERS } from './combatEffects';
 import { finalizeBattle } from './combatFlow';
 import { touchActors } from './combatOrParty';
 import { garderLesFichesDesPnj } from './combatPlacement';
 import { ID_DE_LA_COMPAGNIE_DU_GROUPE } from './compagnies';
+import { ficheDuPorteur } from './ficheDuPorteur';
 import { refusDeMarchandage } from './merchantFlow';
 import { inBattleId } from './monde/combatants';
 import { estDeLAccueil } from './monde/accueil';
@@ -76,9 +78,10 @@ const scene = (id: string, gens: SceneEntity[]): Scene => ({ ...testScene(), id,
 const AILLEURS = scene('ailleurs', []);
 
 type Service = NonNullable<CarteEcrite['places'][number]['services']>[number];
+const [DUCHE, VAL, AUTRE] = ['duche', 'val', 'autre'];
 const carte = (lieu: Partial<PlaceService>): CarteEcrite => ({
-  id: 'carte', label: 'Carte', routes: [],
-  places: [{ id: LIEU, label: 'Bourg', pos: { x: 0, y: 0 }, scene: { id: AILLEURS.id }, services: [{ kind: { id: 'demeure' }, scene: { id: SALON }, echelon: 'or', ...lieu, id: 'salon' } as Service] }],
+  id: 'carte', label: 'Carte', routes: [], regions: [{ id: DUCHE, label: 'Duché' }, { id: VAL, label: 'Val', parent: { id: DUCHE } }, { id: AUTRE, label: 'Autre' }],
+  places: [{ id: LIEU, label: 'Bourg', region: { id: VAL }, pos: { x: 0, y: 0 }, scene: { id: AILLEURS.id }, services: [{ kind: { id: 'demeure' }, scene: { id: SALON }, echelon: 'or', ...lieu, id: 'salon' } as Service] }],
 });
 
 interface Entree { lieu?: Partial<PlaceService>; gens?: SceneEntity[]; cat?: Catalogue; des?: number[] }
@@ -153,6 +156,15 @@ describe('qui réagit, et à qui', () => {
     const deguise = { ...gueux, activeEffects: [{ label: 'habits', bonus: 0, duration: { scale: 'permanent' as const }, passive: [{ op: 'statusMod' as const, amount: 0, plancher: { tier: 'or' as const, standing: 1 }, groupes: [groupe as 'humain'] }] }] };
     banc.setState({ party: [deguise] });
     expect(accueil(banc)).toEqual({});
+  });
+
+  it('une identité d’emprunt compte à l’accueil, là où elle est établie et au plus petit écart (LDB 10 l.570)', () => {
+    const sous = (tier: StatusTier, region: string) => ({
+      ...visiteur('gueux', 'bronze'), activeEffects: [{ label: 'papiers', bonus: 0, duration: { scale: 'permanent' as const }, identite: { region: region as never, statut: { tier, standing: 1 } } }],
+    });
+    expect([sous('or', DUCHE), sous('argent', VAL), sous('or', AUTRE)].map((h) => accueil(entrer([h])))).toEqual([{}, { gueux: 'prejuge' }, { gueux: 'animosite' }]);
+    const enNoble = { ...sous('bronze', DUCHE), ...auStatut({ tier: 'or', standing: 1 }, CAT), id: 'gueux', label: 'gueux', activeEffects: sous('bronze', DUCHE).activeEffects };
+    expect(accueil(entrer([enNoble])), 'un emprunt plus lointain ne nuit pas').toEqual({});
   });
 
   it('un effet qui suspend les Psychologies suspend l’accueil (LDB 43 l.70)', () => {
@@ -283,9 +295,11 @@ describe('la Haine refuse de parler et de commercer (LDB 21 l.39)', () => {
 
 describe('ce qu’un Trait d’accueil fait aux Tests des gens (LDB 21 l.19, l.45)', () => {
   const drapeau = (flag: string) => ({ kind: 'effet', effet: { type: 'setFlag', flag } }) as const;
-  /** La réponse `r` du dialogue de la dame, qui joue le Test `test` ; rend les jets qu'elle écrit. */
+  /** La réponse `r` du dialogue de la dame, qui joue le Test `test`, ou l'effet `test` s'il en est un ; rend les jets
+   *  qu'elle écrit. */
   const repondre = (banc: Banc, test: object, de: number) => {
-    const node = { id: 'n', desc: 'Oui ?', choices: [{ id: 'r', label: 'R', flow: { kind: 'test', test: { difficulty: 'intermediaire', ...test }, reussite: drapeau('oui'), echec: drapeau('non') } }] };
+    const flow = 'type' in test ? { kind: 'effet', effet: test } : { kind: 'test', test: { difficulty: 'intermediaire', ...test }, reussite: drapeau('oui'), echec: drapeau('non') };
+    const node = { id: 'n', desc: 'Oui ?', choices: [{ id: 'r', label: 'R', flow }] };
     const avant = banc.getState().journal.length;
     banc.setState({ dialogue: { nodeId: 'n', session: 1, speakerId: 'dame', dialogue: { id: 'd', start: { id: 'n' }, nodes: [node] } as never } });
     imposerLesD100(de);
@@ -319,6 +333,28 @@ describe('ce qu’un Trait d’accueil fait aux Tests des gens (LDB 21 l.19, l.4
     expect(haine).not.toContain('"gueux"');
   });
 
+  describe('un héros haï ne jette ni ne soutient, quelle que soit la forme du Test (LDB 21 l.39)', () => {
+    const HAINE = { accueil: { id: SECONDE } };
+    const DEUX = [visiteur('gueux', 'bronze'), visiteur('noble', 'or')];
+    /** Les héros que nomme ce qu'ouvre le Test `test`, le `gueux` haï ou non. */
+    const nommes = (test: object, lieu: Partial<PlaceService>) => {
+      const banc = entrer(structuredClone(DEUX), { lieu });
+      repondre(banc, test, 50);
+      const { pendingCascade, pendingExtendedTest, journal } = banc.getState();
+      const ecrit = JSON.stringify([pendingCascade, pendingExtendedTest, journal.filter((e) => e.sorte === 'jet')]);
+      return DEUX.map((h) => h.id).filter((id) => ecrit.includes(`"${id}"`));
+    };
+
+    it.each([
+      ['étendu', { type: 'extendedTest', characteristic: 'force', difficulty: 'intermediaire', label: 'Tenir', drCible: 3, flag: 'tenu' }, ['gueux', 'noble']],
+      ['opposé', { skill: { id: 'calme' }, stake: { authored: 'Tenir son regard.' }, opposed: { attacker: 'force-mentale', attackerSkill: 'calme', adversaire: { id: 'humain' } } }, ['gueux']],
+      ['de chacun', { characteristic: 'force', chacun: 'pourSoi' }, ['gueux', 'noble']],
+    ])('Test %s : le noble seul', (_, test, sansHaine) => {
+      expect(nommes(test, {}), 'sans Haine').toEqual(sansHaine);
+      expect(nommes(test, HAINE)).toEqual(['noble']);
+    });
+  });
+
   describe('le marchand', () => {
     const echoppe = personne('dame', 'or', { merchant: { archetype: { id: 'armurier' }, settlement: 'ville' } } as Partial<SceneEntity>);
     const ouvrir = (party: Combatant[], lieu: Partial<PlaceService> = {}) => {
@@ -335,6 +371,20 @@ describe('ce qu’un Trait d’accueil fait aux Tests des gens (LDB 21 l.19, l.4
       expect(oppose(ouvrir([visiteur('gueux', 'bronze')]))).toBe(oppose(ouvrir([visiteur('noble', 'or')]))! - 20);
     });
 
+    it.each([['4e', CAT, { cible: -20 }], ['5e', CRB, { solde: -1 }]])('%s : le marchandeur choisi fait le jet qui lui fait face, au même dé (LDB 21 l.19)', (_, cat, ecart) => {
+      const banc = entrer(['bronze', 'or'].map((tier, i) => ({ ...visiteur(i ? 'noble' : 'gueux', tier as StatusTier, { cat }), skills: [{ id: 'marchandage', advances: i ? 40 : 5 }] as never })), { gens: [{ ...echoppe, ...personne('dame', 'or', {}, cat), merchant: echoppe.merchant } as SceneEntity], des: [1], cat });
+      banc.getState().ouvrirLeMarchand('dame');
+      imposerLesD100(52);
+      banc.getState().fenetreChoisir('marchand', 'marchander', 'achat');
+      const face = () => { const { aT } = banc.getState().pendingCascade!.participants[0].meta!.opposed!; return { de: aT.deNaturel ?? aT.roll, cible: aT.target!, solde: aT.soldeDAvantage ?? 0 }; };
+      const noble = face();
+      retenirLesParticipants(banc.getState, ['gueux'] as never);
+      expect(banc.getState().pendingCascade!.participants[0].actorId).toBe('gueux');
+      expect(face()).toEqual({ de: noble.de, cible: noble.cible + ('cible' in ecart ? ecart.cible : 0), solde: noble.solde + ('solde' in ecart ? ecart.solde : 0) });
+      retenirLesParticipants(banc.getState, ['noble'] as never);
+      expect(face()).toEqual(noble);
+    });
+
     it('il ne marchande pas avec qui il hait : l’autre héros marchande, sans le soutien du haï ; seul, l’échoppe reste close', () => {
       const lieu = { accueil: { id: SECONDE } };
       const banc = ouvrir([visiteur('gueux', 'bronze'), visiteur('noble', 'or')], lieu);
@@ -345,6 +395,49 @@ describe('ce qu’un Trait d’accueil fait aux Tests des gens (LDB 21 l.19, l.4
       seul.getState().jouerAction('dame', 'commercer');
       expect(seul.getState().merchant).toBeNull();
     });
+  });
+});
+
+describe('la partie et la fiche du lieu', () => {
+  /** La partie du groupe `party` commence dans la scène `entree` du projet, le salon à l'établissement `lieu`. */
+  const commencer = (party: Combatant[], entree: string, { lieu = {}, cat = CAT, gens = [personne('dame', 'or', {}, cat)], des = [] }: Entree = {}): Banc => {
+    const banc = ouvrirLeBanc({ catalogue: cat, etat: { party } });
+    if (des.length) imposerLesD100(...des);
+    banc.getState().chargerLeProjet({ scenes: [AILLEURS, scene(SALON, gens)], entryId: entree, projet: null, worldMap: carteEcrite(carte(lieu)) });
+    return banc;
+  };
+  const vus = (banc: Banc) => visiteursEnVue(banc.getState(), banc.getState().worldMap!.places[0].services![0]).map(({ id, traits, ecart, etiquette }) => [id, traits, ecart, etiquette]);
+  const TROIS = (cat = CAT) => [visiteur('noble', 'or', { cat }), visiteur('bourgeois', 'argent', { cat }), visiteur('gueux', 'bronze', { cat })];
+
+  it('une partie qui commence chez une personne du lieu joue son Calme (LDB 21 l.9)', () => {
+    expect(gestes(commencer([visiteur('gueux', 'bronze')], SALON, { des: [99] }))).toEqual([['insulter', 'gueux']]);
+  });
+
+  it('avant d’entrer : chaque héros touché, son Trait, son écart ; rien de qui n’y vaut rien', () => {
+    expect(vus(commencer(TROIS(), AILLEURS.id))).toEqual([['bourgeois', ['Préjugé'], 1, null], ['gueux', ['Animosité'], 2, null]]);
+    expect(vus(commencer(TROIS(CRB), AILLEURS.id, { cat: CRB }))).toEqual([['gueux', ['Animosité'], 2, null]]);
+  });
+
+  it('l’étiquette manquante se dit quand elle change le Trait (GMB 33 l.25)', () => {
+    const party = [visiteur('noble', 'or'), visiteur('poli', 'argent', { etiquette: true })];
+    expect(vus(commencer(party, AILLEURS.id, { lieu: { savoirVivre: ETIQUETTE } }))).toEqual([['noble', ['Préjugé'], 1, expect.any(String)], ['poli', ['Préjugé'], 1, null]]);
+    expect(vus(commencer([visiteur('bourgeois', 'argent')], AILLEURS.id, { lieu: { savoirVivre: ETIQUETTE, accueil: { id: SECONDE } } }))).toEqual([['bourgeois', ['Haine'], 2, null]]);
+  });
+
+  it('rien de l’habitué, ni d’un lieu où personne n’est de son Échelon', () => {
+    expect(vus(commencer(TROIS(), AILLEURS.id, { lieu: { habitue: { kind: 'flag', expr: '!inconnus' } } }))).toEqual([]);
+    expect(vus(commencer(TROIS(), AILLEURS.id, { gens: [personne('valet', 'bronze')] }))).toEqual([]);
+    const banc = commencer(TROIS(), AILLEURS.id);
+    banc.setState({ sceneInstances: { [SALON]: { removedEntityIds: ['dame'], flags: {} } } });
+    expect(vus(banc), 'la dame partie, plus personne n’accueille').toEqual([]);
+  });
+
+  it('la fiche inspectée d’une personne du lieu montre son Trait envers le héros, nommé', () => {
+    const banc = entrer([visiteur('gueux', 'bronze')]);
+    const envers = () => ficheDuPorteur(banc.getState(), 'dame')?.traits.map((x) => x.libelle).filter((l) => l.includes('gueux'));
+    expect(envers()).toEqual(['Animosité (gueux)']);
+    banc.setState({ party: [visiteur('gueux', 'or')] });
+    expect(envers()).toEqual([]);
   });
 });
 

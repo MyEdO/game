@@ -355,6 +355,16 @@ Un établissement de la carte (`PlaceService.echelon`) dit l'Échelon des gens q
 `{ kind: 'compare', subject: { who: 'target', ecartAvecLeLieu: 'echelon' }, op, value }` lit l'écart d'un personnage
 avec lui : −2 pour un Bronze dans un lieu Or. Fausse dans une autre scène, ou si l'établissement n'a pas d'Échelon.
 
+Les gens de cette scène dont la carrière est à l'Échelon de l'établissement accueillent aussi chaque héros selon l'écart de
+Statut (GMB 33 l.19-43) : un cran, Préjugé ; deux, Animosité ; trois, Haine, qui refuse parole et commerce. La fiche du lieu le
+dit avant qu'on entre. Quatre champs le règlent :
+
+- `echelon` : l'Échelon des gens du lieu. Sans lui, aucun accueil ; `validateScene` signale une scène où personne ne l'a.
+- `savoirVivre` : le Groupe social dont on y parle l'étiquette (`nobles`, `criminels`…). Un cran de plus pour qui n'a pas ce
+  Savoir-vivre.
+- `habitue` : une Condition jugée sur chaque héros. Vraie, on l'y connaît, et son écart ne compte plus.
+- `accueil` : une autre table d'accueil de `tables.json` (`nature: 'accueil'`) que `accueil-selon-le-statut`.
+
 `vsStatus` suffit à compter les effets du Statut du livre (règle `statut` de `regles.json`) : aucun `modificateurs` ne les
 recopie. En 5e, `{ kind: 'environnement', est: 'sauvage' }`, l'environnement que déclare la scène, retire à un Échelon Or
 son Avantage à l'Intimidation.

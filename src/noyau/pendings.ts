@@ -1490,6 +1490,9 @@ export interface PendingExtendedTest extends PendingBase, Omit<CibleMesuree, 'fo
 export interface OpposedFreeze {
   /** Jet COMPLET de l'attaquant (porteur), figé. */
   aT: TestResult;
+  /** Le jet figé de l'attaquant envers chaque membre qui peut jeter ce Test de groupe, au même dé : `aT` devient celui du
+   *  jeteur choisi (`poserLeJetDuGroupe`). Absent, le jeteur n'y change rien. LDB 21 l.19 ; #7489 */
+  selonLeJeteur?: Readonly<Record<string, TestResult>>;
   /** Id de l'attaquant, porteur du jet figé (`JetDeTest.porteur`), quand il a une fiche — porte l'en-tête A→B
    *  (`VsHeader`). Absent pour un adversaire ABSTRAIT (table sans Combatant, ex. jeux de taverne contre la maison). */
   attackerId?: string;

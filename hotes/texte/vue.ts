@@ -7,7 +7,7 @@
 import {
   CHAR_KEYS, effectiveArmourAt, effectiveChar, effectiveMovement, effectiveTalents, reservesPropres, actionGate, etatDeLaBarre, endTurnArmed, entiteConnue, porteurParId, CLIC_DU_CHAMP,
   LOCALISATIONS_DE_COUP, ACTIONS, cleDuGeste, lieuDuGroupe, trajetsDepuis, libelleDeDistance,
-  CADENCES_AU_CHOIX, DEFAULT_VOYAGE_ORDERS, cadenceAUnEffet, fenetreDesParticipants, fenetreDIncantation, fenetreDuJeu, tenueDuLieu,
+  CADENCES_AU_CHOIX, DEFAULT_VOYAGE_ORDERS, cadenceAUnEffet, fenetreDesParticipants, fenetreDIncantation, fenetreDuJeu, tenueDuLieu, placeServices, visiteursEnVue,
   type ConsequenceEnVue, type TenantEnVue, type GesteDExploration, type GesteDuJeu, type Jeu, type JetEnVue, type LigneDeJet, type Offre, type SiteEnVue, type TrajetEnVue, type WorldMap,
   catalogueDu, elanDe, libelleDeLaLigne, libelleDeLUnite, montantAffiche, uniteDElan, carnetEnVue, type IntrigueEnVue, formatMoney, fromBrass, humanizeRefus, type RaisonDuRefus,
 } from '../../src/noyau/index';
@@ -17,7 +17,7 @@ import { formeEcrite, signature, type ParametreDeVerbe } from '../../src/hote/fo
 import { VERBES } from '../../src/hote/verbes.generated';
 import { parametresDuGeste } from '../../src/hote/gestes';
 import { libelleDuStupefiant, texteAuJournal } from '../../src/hote/journal';
-import { libelleDuMode } from '../../src/hote/ecran';
+import { detailDeLAccueil, libelleDuMode } from '../../src/hote/ecran';
 import {
   apercuDe,
   combattantsTries,
@@ -502,9 +502,13 @@ function lignesDeLaTenue(etat: Jeu, lieu: WorldMap['places'][number]): string[] 
   return [`Tenant de ${lieu.label} : ${ligneDuTenant(tenue.tenant)}`, `Factions présentes : ${presentes.length ? presentes.join(' · ') : 'aucune'}`];
 }
 
-/** La carte (`BORNES.lignes.carte`) : les combattants en vue en combat, la tenue du lieu du groupe et les trajets qui en
+/** L'accueil que chaque établissement du lieu `lieu` réserve aux héros du groupe selon leur Statut (`visiteursEnVue`). */
+const lignesDeLAccueil = (etat: EtatPourLaProjection, lieu: WorldMap['places'][number]): string[] =>
+  placeServices(lieu, undefined, catalogueDu(etat)).flatMap((svc) => (lieu.services ?? []).filter((sv) => sv.id === svc.id).flatMap((sv) => visiteursEnVue(etat, sv)).map((v) => `Accueil · ${svc.label} · ${v.nom} (${v.id}) : ${v.traits.join(' · ')} · ${detailDeLAccueil(v)}`));
+
+/** La carte (`BORNES.lignes.carte`) : les combattants en vue en combat, la tenue du lieu du groupe, l'accueil de ses établissements et les trajets qui en
  *  partent, et les entités connues hors combat, par page (`depuis`). */
-export function rendreLaCarte(etat: Jeu, p: Projection, depuis?: number): string[] {
+export function rendreLaCarte(etat: EtatPourLaProjection, p: Projection, depuis?: number): string[] {
   if (!p.combat) {
     const entites = (etat.scene?.entities ?? []).filter((e) => entiteConnue(etat, e));
     const tete = p.exploration
@@ -515,7 +519,7 @@ export function rendreLaCarte(etat: Jeu, p: Projection, depuis?: number): string
     const ici = lieuDuGroupe(etat);
     if (etat.worldMap && ici) {
       const trajets = trajetsDepuis(etat, etat.worldMap, ici);
-      const depart = [...lignesDeLaTenue(etat, ici), `Trajets depuis ${ici.label} (${ici.id}) · devis et refus aux réglages par défaut`];
+      const depart = [...lignesDeLaTenue(etat, ici), ...lignesDeLAccueil(etat, ici), `Trajets depuis ${ici.label} (${ici.id}) · devis et refus aux réglages par défaut`];
       if (cadenceAUnEffet(etat)) {
         const cadences = CADENCES_AU_CHOIX.map((id) => `${t(`ecran.cadence.${id}`)} (${id}${id === DEFAULT_VOYAGE_ORDERS.cadence ? ', par défaut' : ''})`);
         depart.push(`Cadence de voyage (champ cadence du 3ᵉ argument) : ${cadences.join(' · ')}`);

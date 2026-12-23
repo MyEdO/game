@@ -1,4 +1,5 @@
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import { auStatut } from '../engine/auStatut.testkit';
 import { describe, it, expect, vi } from 'vitest';
 import type { Weather } from '../engine/travelStages';
 import * as fiches from '../noyau/ficheDuPorteur';
@@ -512,6 +513,25 @@ it('l’établissement tiré montre les rangées vues de son tirage, et elles se
   const zones = zonesDeLEcran(etat, projeter(etat, 0, 0, { autres: 0, offres: 0, cibles: 0, gestes: 0, entites: 0 }), fenetreADessiner(etat), null, null, []);
   const cerf = zones['fenetre.corps'].find((e) => e.id === 'service/cerf') as Entite;
   expect(cerf.elements.filter((e) => e.type === 'puce')).toEqual([expect.objectContaining({ id: 'vue/cuisine', libelle: 'Cuisine', valeur: 'Rangée 0' })]);
+});
+
+it('un établissement à Échelon et à scène, sans offre, montre l’accueil de chaque héros touché, son écart et sa source au survol (GMB 33 l.19-43)', () => {
+  const banc = ouvrirLeBanc();
+  const place = { ...emptyScene('place', 6, 6), entities: [{ id: 'hs', kind: 'heroStart' as const, pos: { x: 0, y: 0 } }] };
+  const { career, careerLevel } = auStatut({ tier: 'or', standing: 1 }, banc.getState().catalogue);
+  const salon = { ...emptyScene('salon', 6, 6), entities: [...place.entities, { id: 'dame', kind: 'personnage' as const, creature: { id: 'humain' }, carrieres: { [career!]: careerLevel! }, pos: { x: 2, y: 2 } }] };
+  banc.getState().fixerLeGroupe([{ ...auStatut({ tier: 'bronze', standing: 1 }, banc.getState().catalogue), id: 'gueux', label: 'Le gueux' }]);
+  banc.getState().chargerLeProjet({ scenes: [place, salon] as never, entryId: 'place', projet: null, worldMap: {
+    id: 'carte', label: 'Carte', routes: [],
+    places: [{ id: lieuDeTest('bourg'), label: 'Altdorf', pos: { x: 0, y: 0 }, scene: { id: 'place' }, services: [
+      { id: etablissementDeTest('salon'), kind: { id: 'demeure' }, scene: { id: 'salon' }, echelon: 'or', savoirVivre: 'nobles' },
+    ] }],
+  } });
+  banc.getState().ouvrirLeLieu();
+  const etat = banc.getState();
+  const zones = zonesDeLEcran(etat, projeter(etat, 0, 0, { autres: 0, offres: 0, cibles: 0, gestes: 0, entites: 0 }), fenetreADessiner(etat), null, null, []);
+  const service = zones['fenetre.corps'].find((e) => e.id === 'service/salon') as Entite;
+  expect(service.elements.filter((e) => e.type === 'puce')).toEqual([expect.objectContaining({ id: 'accueil/gueux', libelle: 'Le gueux', valeur: 'Haine', detail: expect.stringMatching(/^3 crans d’écart · sans .+ · .+/) })]);
 });
 
 describe('le récit du voyage à l’écran (`Projection.recit`, #4574)', () => {

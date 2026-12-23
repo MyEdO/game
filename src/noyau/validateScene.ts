@@ -21,7 +21,6 @@ import { appentisDeCourSansCour, borneALaCarte, effectiveArchitecture, realFloor
 import { CHAR_LABELS } from '../engine/types';
 import { libellesDesDifficultes } from '../engine/tests';
 import { formatMoney, libelleDEchelon, spellMoney } from '../engine/money';
-import { buildActorView } from '../engine/actorView';
 import { termeRecopie, type VocabulaireDuTag } from './dialogueLibelle';
 import { type Condition, walkFlow, walkConditionLeaves, flowHasTest, carriedFlows, racinesDeFlow } from '../engine/flowCore';
 import { sitesDeLaScene } from '../data/schemas/defs-scenes/sites-de-paquet';
@@ -43,6 +42,7 @@ import { matieresDuCatalogue } from '../data/schemas/catalogue/matieres';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 // Registre des effets : les réfs que chaque handler valide (`handler.refs`).
 import { EFFECT_HANDLERS, type EffectHandler, type EffectRefCtx } from './combatEffects';
+import { estDesGensDuLieu } from './monde/accueil';
 import { nomDEntite, sceneNpc } from './monde/sceneNpc';
 import { possesses } from '../engine/skills';
 import { HEAL_SKILL } from '../engine/healing';
@@ -276,7 +276,7 @@ export function validateScene(project: Scene[], worldMap: WorldMap | null | unde
         if (svc.scene && !sceneIds.has(svc.scene.id)) addWm(p.id, `Lieu « ${p.label} » → l’établissement « ${svc.label ?? svc.id} » → scène inexistante « ${svc.scene.id} »`);
         // GMB 33 l.23
         const salle = svc.echelon && project.find((sc) => sc.id === svc.scene?.id);
-        if (salle && !salle.entities.some((e) => buildActorView(sceneNpc(salle, e.id, presetDe, resolveTrapping, cat), cat)?.statut?.([]).tier === svc.echelon))
+        if (salle && !salle.entities.some((e) => { const c = sceneNpc(salle, e.id, presetDe, resolveTrapping, cat); return c && estDesGensDuLieu(c, svc.echelon!, cat); }))
           out.push({ level: 'warn', sceneId: worldMap.id, scope: 'worldMap', refId: p.id, message: `Lieu « ${p.label} » → l’établissement « ${svc.label ?? svc.id} » est d’Échelon ${libelleDEchelon(svc.echelon!)}, mais aucun personnage de sa scène « ${salle.label} » n’a ce Statut : personne n’y accueille les visiteurs selon le leur` });
       }
       // L'offre de repos d'un lieu à hébergement a UN porteur, l'établissement (`PlaceService.rest`), jamais la scène du

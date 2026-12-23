@@ -115,7 +115,7 @@ import { garanti } from '../lib/garanti';
 import { tableTotale } from '../lib/tableTotale';
 import type { CascadeRoll, CascadeStep, CascadeStepMeta, ContrepartieDeMarchandage, LootGear, OpposantDeMarchandage } from './pendings';
 import { etapeDeMarchandage, marchandeurDuGroupe, oppositionDuMarchand, VAINQUEUR_DU_GROUPE } from './negoceDeCargaison';
-import { rollMerchantOpposition } from '../engine/seaVoyage';
+import { oppositionEnvers, rollMerchantOpposition } from '../engine/seaVoyage';
 import { battleRng } from './battleRng';
 import { objetDuNarratif } from './monde/resolveursDuNarratif';
 import {
@@ -1639,7 +1639,7 @@ function reparerLObjet(get: Get, set: Set, uid: string): void {
 
 /** Ouvre le Marchandage des négociateurs `negociateurs`, soutenus par le groupe, contre l'`opposant` et son jet figé à
  *  l'ouverture, pour la `contrepartie` : l'étape de Marchandage (`etapeDeMarchandage`), porte UNIQUE des deux
- *  contreparties (marchand, billet). La fiche de l'opposant (`pnj`) lui vaut ses Psychologies envers le marchandeur proposé.
+ *  contreparties (marchand, billet). La fiche de l'opposant (`pnj`) lui vaut ses Psychologies envers celui qui marchande (`OpposedFreeze.selonLeJeteur`).
  *  LDB 59 l.43 ; LDB 12 l.187-200 ; EDO 01 l.142 ; LDB 21 l.19, l.39 */
 export function ouvrirMarchandage(get: Get, set: Set, contrepartie: ContrepartieDeMarchandage, opposant: OpposantDeMarchandage, negociateurs: Combatant[]): void {
   const s = get();
@@ -1647,10 +1647,12 @@ export function ouvrirMarchandage(get: Get, set: Set, contrepartie: Contrepartie
   const { titre, ...c } = contrepartie;
   const { pnj } = opposant;
   const marchandeur = pnj && marchandeurDuGroupe(negociateurs, cat)?.actor;
-  const envers = pnj && marchandeur && modificateursSociauxPsy(pnj, sourceCombattant(marchandeur), cat);
+  const envers = (de: Combatant, h: Combatant) => modificateursSociauxPsy(de, sourceCombattant(h), cat);
+  const aT = rollMerchantOpposition(opposant.valeur, battleRng(), pnj && marchandeur && envers(pnj, marchandeur), cat);
+  const selonLeJeteur = pnj && Object.fromEntries(negociateurs.map((h) => [h.id, h === marchandeur ? aT : oppositionEnvers(aT, opposant.valeur, envers(pnj, h), cat)]));
   const meta = {
     ...(c.kind === 'marchand' ? { mode: c.mode } : { routeId: c.routeId, vehicule: c.vehicule, depuis: c.depuis }),
-    opposed: oppositionDuMarchand(rollMerchantOpposition(opposant.valeur, battleRng(), envers, cat), opposant.label),
+    opposed: { ...oppositionDuMarchand(aT, opposant.label), ...(selonLeJeteur ? { selonLeJeteur } : {}) },
   };
   ouvrirLEtape(get, set, etapeDeMarchandage(s, negociateurs, MERCHANT_BARGAIN_KIND, titre, combatStakeRef(MERCHANT_BARGAIN_KIND, undefined, cat), meta, {}, cat, sansLesHais(s, pnj, s.party)), titre);
 }
