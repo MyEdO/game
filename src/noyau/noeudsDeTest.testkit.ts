@@ -1,3 +1,4 @@
+import { auxDes, maladieAuxDes } from '../engine/maladie.testkit';
 /**
  * TOUS les nœuds Flow `kind:'test'` de la base app-owned (`src/data/*.json`), scannés sur la DONNÉE
  * RÉELLE — jamais une liste recopiée, jamais un cardinal écrit à la main.
@@ -17,16 +18,17 @@
  * `engine/disease.ts` `tickDisease` → applier de `noyau/restFlow.ts`), jamais par `routeTriggeredTest`.
  */
 import { idsDeTest } from '../engine/idsDeTest.testkit';
+import { etablissementDeTest, lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { listerDossier } from '../../scripts/guards/lib/lister.mjs';
 import { createHero } from '../engine/character';
 import type { Combatant, EffectSource, EffectSourceKind } from '../engine/types';
-import { contractDisease, tickDisease } from '../engine/disease';
+import { tickDisease } from '../engine/disease';
 import { dayIndex, dureeEnJours, MINUTES_PER_DAY } from '../engine/clock';
 import type { Flow } from '../data/schemas/defs-scenes/effets';
-import { lierLesTirages, tiragesDuFlow, type FlowTest } from '../engine/flowCore';
+import { isFlowNode, lierLesTirages, tiragesDuFlow, type FlowTest } from '../engine/flowCore';
 import type { Get } from './flowTypes';
 import type { Jeu } from './etat';
 import type { CascadeStep } from './pendings';
@@ -36,7 +38,7 @@ import { sceneLieu } from './restFlow';
 import { emptyScene, type Scene } from './monde/scene';
 import { findDiseaseById, findSymptomById, maladies } from '../data';
 import type { ActivityDef } from '../engine/activities';
-import { flowDeLActivite, type ObjetCompose } from './verdictsDInterlude';
+import { flowDeLActivite, type ChoixDuFlow } from './verdictsDInterlude';
 
 const DATA = join(fileURLToPath(new URL('..', import.meta.url)), 'data');
 
@@ -79,16 +81,13 @@ export interface Noeud {
   source?: EffectSource;
 }
 
-/** Les racines de Flow, au milieu des autres objets à `kind` des datasets (une table, un prix). */
-const KINDS_DE_FLOW: Record<Flow['kind'], true> = { sequence: true, si: true, test: true, choix: true, effet: true };
-
-/** L'objet que la composition d'une Activité à composer reçoit du kit. */
-const OBJET_COMPOSE: ObjetCompose = { id: 'arme-simple', atouts: [], prix: 1 };
+/** Ce que la composition d'une Activité reçoit du kit : l'objet à composer, l'établissement à rejoindre. */
+const COMPOSITION: ChoixDuFlow = { objet: { id: 'arme-simple', atouts: [], prix: 1 }, rejoint: { lieu: lieuDeTest('lieu-du-kit'), etablissement: etablissementDeTest('etablissement-du-kit') } };
 
 /** L'entrée telle que son producteur la joue : le Flow d'une Activité passe par sa composition (`flowDeLActivite`). */
 function entreeJouee(fichier: string, entree: unknown): unknown {
   const { flow, ...def } = entree as ActivityDef;
-  return fichier === 'activities.json' && flow ? { ...def, flow: flowDeLActivite({ ...def, flow }, undefined, undefined, { objet: OBJET_COMPOSE }) } : entree;
+  return fichier === 'activities.json' && flow ? { ...def, flow: flowDeLActivite({ ...def, flow }, undefined, undefined, COMPOSITION) } : entree;
 }
 
 /** Tous les nœuds `kind:'test'` de la base app-owned, avec l'ENTRÉE qui les porte (id STABLE), jouée (`entreeJouee`). Un Flow qui tire des
@@ -108,8 +107,8 @@ export function noeudsDeTest(): Noeud[] {
         if (Array.isArray(n)) { n.forEach((v, i) => walk(v, `${chemin}[${i}]`)); return; }
         if (!n || typeof n !== 'object') return;
         const brut = n as Record<string, unknown>;
-        const o = typeof brut.kind === 'string' && brut.kind in KINDS_DE_FLOW && tiragesDuFlow(brut).definitions.size
-          ? lierLesTirages(brut as unknown as Flow, () => 1) as unknown as Record<string, unknown>
+        const o = isFlowNode(brut) && tiragesDuFlow(brut).definitions.size
+          ? lierLesTirages(brut, () => 1) as unknown as Record<string, unknown>
           : brut;
         if (o.kind === 'test' && o.test) {
           const kind = KIND_PAR_FICHIER[fichier];
@@ -140,12 +139,12 @@ function lieuDuDecor(): Scene {
   return s;
 }
 
-/** Décor HORS COMBAT des bancs de Test SUBI : aucune bataille, le lieu de repos (`lieuDuDecor`), journal et files vides,
+/** Décor HORS COMBAT des bancs de Test SUBI : aucune bataille, aucun intermède, le lieu de repos (`lieuDuDecor`), journal et files vides,
  *  aucun repos ouvert, entretien à jour — la nuit suivante en traite exactement UN jour. */
 export function decorHorsCombat(): Partial<Jeu> {
   const gameTime = 480;
   return {
-    battle: null, scene: lieuDuDecor(), flags: {}, journal: [],
+    battle: null, interlude: null, scene: lieuDuDecor(), flags: {}, journal: [],
     pendingTest: null, pendingCascade: null, pendingRest: null, pendingLogQueue: [], scheduledEffects: [],
     gameTime, lastUpkeepDay: dayIndex(gameTime), party: groupeDeQuatre(),
   };
@@ -175,10 +174,10 @@ export function porteDeMaladie(n: Noeud): { maladie: string; symptomId: string; 
 export function rendreMalade(c: Combatant, n: Noeud): Combatant {
   const porte = porteDeMaladie(n);
   if (!porte) throw new Error(`${n.fichier} ${n.entryId}${n.chemin} : pas un nœud de maladie`);
-  const dz = contractDisease(porte.maladie, battleRng(), { incubation: 0 });
+  const dz = maladieAuxDes(porte.maladie, battleRng(), { incubation: 0 });
   if (!dz) throw new Error(`maladie « ${porte.maladie} » inconnue de la base`);
   const h: Combatant = { ...structuredClone(c), diseases: [...(c.diseases ?? []), dz] };
-  for (let j = 0; j < porte.jours; j++) tickDisease(h, MINUTES_PER_DAY, battleRng(), () => {});
+  for (let j = 0; j < porte.jours; j++) tickDisease(h, MINUTES_PER_DAY, auxDes(battleRng()), () => {});
   return h;
 }
 

@@ -32,17 +32,16 @@ export type ValidationsDeFenetre = { readonly [F in FenetreAValider]: () => void
 type JeuAValider = Jeu & Partial<CatalogueDeLaPartie>;
 
 /** Ce qui ferme maintenant la validation d'une fenêtre ouverte, au-delà de son quorum : la note de la halte que les
- *  bourses du groupe ne couvrent pas (LDB 66), les Événements de la période encore à tirer (LDB 22 l.5), une échoppe sans
- *  achat à répartir, les Revenus qu'un héros doit et peut encore prendre (`obligationDeRevenus`, ADE3 09 l.31, l.55), la semaine en mer dont un choix n'est plus ouvert
- *  (`semaineAReprendre`), le Round de bataille dont le Test spectaculaire reste à jouer (`fermetureDuRoundSuivant`). */
+ *  bourses du groupe ne couvrent pas (LDB 66), les Événements de la période encore à tirer (LDB 22 l.5), les Revenus qu'un
+ *  héros doit et peut encore prendre (`obligationDeRevenus`, ADE3 09 l.31, l.55), l'échoppe ou le jet que l'interlude a
+ *  ouverts, une échoppe sans achat à répartir, la semaine en mer dont
+ *  un choix n'est plus ouvert (`semaineAReprendre`), le Round de bataille dont le Test spectaculaire reste à jouer (`fermetureDuRoundSuivant`). */
 export const FERMETURES_DE_LA_VALIDATION: { readonly [F in FenetreAValider]?: (s: JeuAValider) => FermetureDuJet | null } = {
   repos: (s) => (noteDAubergeCouverte(s, catalogueDu(s)) ? null : 'noteNonCouverte'),
   interlude: (s) => {
     if (interludeDrawPending(s)) return 'evenementsATirer';
     if (Object.keys(s.interlude?.perHero ?? {}).some((id) => obligationDeRevenus(s, id) !== undefined)) return 'revenusObliges';
-    const cascade = s.pendingCascade?.purpose;
-    return s.merchant || cascade === 'interlude' || (s.interlude?.phase === 'achats' && cascade === 'test')
-      ? 'actionEngagee' : null;
+    return s.merchant || s.pendingCascade ? 'actionEngagee' : null;
   },
   marchand: (s) => (s.merchant?.pendingDistribution?.length ? null : 'rienARepartir'),
   activitesEnMer: (s) => {

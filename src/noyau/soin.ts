@@ -5,12 +5,25 @@
  * (`fenetreDuSoin`). PUR.
  */
 import type { RaisonDuRefus } from '../engine/journal';
-import type { Combatant } from '../engine/types';
+import type { Combatant, Trauma } from '../engine/types';
 import type { SupportDetail } from '../engine/skills';
 import { peutTenter, testValue } from '../engine/skills';
 import {
-  actePanse, actesDeSoinOfferts, BANDAGES, soinSansTest, libelleDeLActe, difficulteDuSoin, IDS_DU_TEST_DE_SOIN, isHealable, raisonDeModeDeSoinEnCombat, testDeSoinDe, refusDuTestDeSoin, soinDOuverture, TESTS_DE_SOIN,
-  type HealMode, type TestDeSoin,
+  actePanse,
+  actesDeSoinOfferts,
+  libelleDeLActe,
+  difficulteDuSoin,
+  IDS_DU_TEST_DE_SOIN,
+  raisonDeModeDeSoinEnCombat,
+  refusDuTestDeSoin,
+  soinDOuverture,
+  TESTS_DE_SOIN,
+  type HealMode,
+  type TestDeSoin,
+  BANDAGES,
+  soinSansTest,
+  isHealable,
+  testDeSoinDe,
 } from '../engine/healing';
 import { t } from '../i18n';
 import { cibleDe, cibleMesuree, probabiliteDeReussite } from '../engine/tests';
@@ -30,19 +43,27 @@ import { libelleDuReglage } from './libelles';
 import { garanti } from '../lib/garanti';
 import { dataLabel } from '../data/schemas/dataLabel';
 import {
+  exigeUnChirurgien,
   parametresDuSoin,
+  patientDe,
   patientDuSoin,
   poseurDeBandage,
   refusDeLActeALInfirmerie,
   remedeDuSoin,
   soinDeLActe,
+  testDuPraticien,
   TESTS_DE_L_INFIRMERIE,
   traitementEnCours,
+  type ActeOperatoire,
   type EtatDesPatients,
+  type MedicNpc,
 } from './acteDeSoin';
 import { estUnRemede, porteursDuSoin, refusDAdministrer, remedeDe, remedesPour, type Remede } from './remede';
 import { porteurDeLObjet } from './monde/carrier';
 import { conditionsTenues } from './soldeDuJet';
+import { porteursDeLaCotisation, totalDesBourses } from './bourseFlow';
+import { surgeryTraumas, recoverableTraumas } from '../engine/trauma';
+import { type Money } from '../engine/money';
 import { nomDe } from '../engine/nom';
 
 /** Valeur, Difficulté et ligne du Test de soin `test` d'un soigneur combattant ; Guérison : Soutien `support` fondu
@@ -242,5 +263,29 @@ export function fenetreDuSoin(s: Jeu & Partial<CatalogueDeLaPartie>): { patientI
       geste: gesteDuReglage('soins', 'fourniture'), libelle: libelleDuReglage('soins', 'fourniture', catalogueDu(s)), choisie: ph.fourniture, options: fournitures,
     } : null,
     traitement: traitement && traitement.sur > 1 ? { n: traitement.n, sur: traitement.sur } : null,
+  };
+}
+
+/** L'infirmerie ouverte hors combat : son `patient`, chaque plaie qui y attend une opération et l'acte qui la traite ; le
+ *  praticien qui la tient (`null` : les héros se soignent entre eux), le Test qu'il jette et sa valeur ; pour chaque acte
+ *  offert, ce qu'il exige (son Test, ou le Talent d'un chirurgien ; `null` d'un objet, qui dit son propre Test) et son tarif ; ce que les bourses qui paient tiennent.
+ *  `null` sans infirmerie ouverte. PUR. */
+export function infirmerieEnVue(s: Jeu & Partial<CatalogueDeLaPartie>): {
+  patient: Combatant;
+  plaies: { plaie: Trauma; acte: ActeOperatoire }[];
+  praticien: { nom: MedicNpc['label']; test: string; valeur: number | null } | null;
+  actes: ReadonlyMap<HealMode, { exige: string | null; prix: Money | null }>;
+  bourse: Money;
+} | null {
+  const m = s.medic, cat = catalogueDu(s);
+  const patient = m && !s.battle ? patientDe(s, m.patientId) : undefined;
+  if (!m || !patient) return null;
+  const test = testDuPraticien(patient, cat);
+  return {
+    patient,
+    plaies: [...surgeryTraumas(patient).map((plaie) => ({ plaie, acte: 'chirurgie' as const })), ...recoverableTraumas(patient).map((plaie) => ({ plaie, acte: 'reeducation' as const }))],
+    praticien: m.npc ? { nom: m.npc.label, test: libelleDuSoin(test, cat), valeur: (test === 'guerison' ? m.npc.skill.value : m.npc.soinAnimal) ?? null } : null,
+    actes: new Map(actesDeSoinOfferts(cat).map((acte) => [acte, { exige: acte === 'remede' ? null : exigeUnChirurgien(acte) ? t('medic.chirurgie') : libelleDuSoin(test, cat), prix: m.npc?.acts.find((a) => a.act === acte)?.montant ?? null }])),
+    bourse: totalDesBourses(porteursDeLaCotisation(s, m.npc?.portee)),
   };
 }

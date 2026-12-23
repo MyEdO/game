@@ -27,7 +27,7 @@ import type { IdDeCompagnie, IdDeHeros } from './designations';
 import { fromBrassParCle } from '../engine/money';
 import { t } from '../i18n';
 import { bus, EVT } from './bus';
-import { ccDuHeros, cloturer, runFlow, flowRestant, openSkillTest, refusDOuvrirLeFlow } from './combatEffects';
+import { ccDuHeros, cloturer, runFlow, flowRestant, openSkillTest, refusDOuvrirLeFlow, voiesDuTestDeFlux } from './combatEffects';
 import { garanti } from '../lib/garanti';
 import { condCtx, conditionCtxDe, payerLePrix, payWithAllocation, porteursDeLaCotisation, prixHorsChoix, refusDuPrix, type PrixResolu } from './bourseFlow';
 import { membreParId, placeDuHeros } from './compagnies';
@@ -38,13 +38,13 @@ import type { PorteurDuFlow, Suite } from './pendings';
 import { EMPTY_FLOW, reecrireFlow, refusDAcces, walkFlow, type FlowTest } from '../engine/flowCore';
 import { peutTenter, refusNePeutTenter, refusPersonneNePeutTenter } from '../engine/skills';
 import { removeEntity } from './combatPlacement';
-import { aPorteeDe, cheminsDuGroupe, exploreMovePlan, exploreSeatPlan, type ExploreMovePlan } from './monde/exploreNav';
+import { aPorteeDe, cheminsDuGroupe, corpsSolideEn, exploreMovePlan, exploreSeatPlan, type ExploreMovePlan } from './monde/exploreNav';
 import { ficheExigeeDuPnjDeScene, nomDEntite } from './monde/sceneNpc';
 import { nomDe } from '../engine/nom';
-import { entityBlockedAt } from './monde/sceneRules';
 import { presetDuNarratif } from './monde/resolveursDuNarratif';
 import { enEmbuscade, entiteConnue } from './visionDuGroupe';
 import { TIME_COST } from '../engine/timeCost';
+import { OCCUPER_LE_TOUR } from './tourDeCampagne';
 import { valeurSansTirage } from '../engine/formule';
 import { refuserGeste } from './refusVisible';
 import { refusDeDecisionDeGroupe } from './netOwnership';
@@ -138,14 +138,14 @@ function refusDeJouerAction(s: JeuDExploration, entityId: string, actionId: stri
     if (refus) return refus;
   }
   if (!ent || !offre) return { motif: 'offreAbsente', action: nomDeLOffreVisee(ent?.usable?.actions ?? [], actionId) };
-  if (offre.origine !== 'assise' && !aPorteeDe(s.partyPos, ent)) return { motif: 'actionHorsDePortee', action: dataLabel(offre.label) };
+  if (offre.origine !== 'assise' && !aPorteeDe(s.scene, s.partyPos, ent)) return { motif: 'actionHorsDePortee', action: dataLabel(offre.label) };
   const action = offre.origine === 'authoree' ? ent.usable?.actions?.find((a) => a.id === actionId) : undefined;
   return action ? refusDeLOffre(s, action, flowRestant(ent.id, action, s.flags)) : null;
 }
 
 /** Ce que le cœur de l'offre lit d'une offre : son accès réservé, son prix, le sens de son Marchandage et son temps,
  *  celui de l'offre ou celui de l'entrée d'offre d'interlude (`tempsDActiviteSchema`), qui n'avance aucune minute. */
-type OffrePrise = Pick<OffreDEtablissement, 'when' | 'refus' | 'prix' | 'negoce'> & { temps?: OffreDEtablissement['temps'] | TempsDActivite };
+type OffrePrise = Pick<OffreDEtablissement, 'when' | 'refus' | 'prix' | 'negoce' | 'prendLeTour'> & { temps?: OffreDEtablissement['temps'] | TempsDActivite };
 
 /** L'offre `offre` et son Flow `flow` à la variation signée `pct` du Marchandage (`variationDuNegoce`) : le prix d'un
  *  achat, ou chaque `money` positif du Flow d'une vente, multiplié par `1 + pct / 100` et arrondi au sou
@@ -169,14 +169,14 @@ export function offreAuNegoce<O extends OffrePrise>(offre: O, flow: Flow, pct: n
 
 /** Pourquoi l'offre `offre` ne se joue pas sur l'état `s`, jouant le Flow `flow` que son porteur en tire, prise par le
  *  héros `preneur` quand il est donné, dans l'ordre : son accès réservé (`refusDAcces`, jugé sur le preneur seul par
- *  `ccDuHeros`), la Compétence du premier Test de `flow` que le preneur ne peut pas tenter (`peutTenter`), le refus
+ *  `ccDuHeros`), le premier Test de `flow` dont le preneur ne peut tenter aucune voie (`refusDuPreneur`), le refus
  *  d'ouverture de `flow` porté par le preneur (`refusDOuvrirLeFlow`), puis son prix que les bourses ne couvrent pas (`refusDuPrix`) ; `null` :
  *  elle se joue. Verdict COMMUN de l'action authorée d'une entité (`refusDeJouerAction`), de l'offre d'un établissement
  *  (`refusDePrendreLOffre`) et de l'Activité d'interlude (`refusDeLActivite`). PUR. LDB 09 l.30 ; LDB 23 l.197 */
 export function refusDeLOffre(s: JeuDExploration, offre: OffrePrise, flow: Flow, preneur?: Combatant): RaisonDuRefus | null {
   const cat = catalogueDu(s);
   return refusDAccesDuPreneur(s, offre, preneur)
-    ?? (preneur ? refusDuPreneur(preneur, flow, cat) : null)
+    ?? (preneur ? refusDuPreneur(preneur, flow, conditionCtxDe(s).monde?.trajet?.savoirs ?? [], cat) : null)
     ?? refusDOuvrirLeFlow(s, flow, preneur?.id) ?? (offre.prix ? refusDuPrix(s, prixHorsChoix(s, offre.prix, preneur?.id)) : null);
 }
 
@@ -186,12 +186,13 @@ export function refusDAccesDuPreneur(s: JeuDExploration, acces: Pick<OffrePrise,
   return refusDAcces(acces, preneur ? ccDuHeros(s, garanti(placeDuHeros(s, preneur.id), preneur.id, 'place du preneur')) : conditionCtxDe(s));
 }
 
-/** Refus du `preneur` imposé au premier Test de `flow` : sa Compétence, qu'il ne peut pas tenter (`peutTenter`) ; `null`
- *  sans Test ou quand il le peut. PUR. LDB 09 l.30 */
-function refusDuPreneur(preneur: Combatant, flow: Flow, cat: Catalogue): RaisonDuRefus | null {
-  let skill: FlowTest['skill'];
-  walkFlow(flow, (n) => (n.kind === 'test' ? ((skill = n.test.skill), 'stop') : undefined));
-  return skill && !peutTenter(preneur, { skill }, cat) ? refusNePeutTenter(preneur, { skill }) : null;
+/** Refus du `preneur` imposé au premier Test de `flow` qu'il jette seul (sans `chacun`) : la première de ses voies (`voiesDuTestDeFlux`), quand il n'en
+ *  peut tenter aucune (`peutTenter`) ; `null` sans Test ou quand il en peut une. PUR. LDB 09 l.30 */
+function refusDuPreneur(preneur: Combatant, flow: Flow, savoirs: readonly string[], cat: Catalogue): RaisonDuRefus | null {
+  let test: FlowTest | undefined;
+  walkFlow(flow, (n) => (n.kind === 'test' && !n.test.chacun ? ((test = n.test), 'stop') : undefined));
+  if (!test?.skill || voiesDuTestDeFlux(test, savoirs).some((voie) => peutTenter(preneur, voie, cat))) return null;
+  return refusNePeutTenter(preneur, { skill: test.skill });
 }
 
 /** Ce que la prise d'une offre reçoit de son porteur : l'offre, le Flow qu'il en tire, le nom du porteur au journal
@@ -213,8 +214,9 @@ export interface PriseDOffre {
 
 /** Les minutes d'horloge de l'offre `offre` : sa formule `temps.minutes` lue (`valeurSansTirage`, sous le catalogue de la
  *  partie) sur le premier membre vivant de la compagnie `compagnie` qui la prend, sinon sur le référent de la scène
- *  (`referentDeScene`) ; le temps d'une entrée d'offre d'interlude n'en avance aucune ; sans temps, `TIME_COST.search`. PUR. */
+ *  (`referentDeScene`) ; le temps d'une entrée d'offre d'interlude, ou une offre qui prend le tour (`prendLeTour`), n'en avance aucune ; sans temps, `TIME_COST.search`. PUR. */
 function minutesDeLOffre(s: Jeu & Partial<CatalogueDeLaPartie>, offre: OffrePrise, compagnie: IdDeCompagnie | undefined): number {
+  if (offre.prendLeTour) return 0;
   if (!offre.temps) return TIME_COST.search;
   if (!('minutes' in offre.temps)) return 0;
   const referent = compagnie === undefined ? referentDeScene(s) : porteursDeLaCotisation(s, { compagnie }).find((h) => !h.dead);
@@ -225,7 +227,8 @@ function minutesDeLOffre(s: Jeu & Partial<CatalogueDeLaPartie>, offre: OffrePris
  *  Marchandage) : l'offre et son Flow modulés (`offreAuNegoce`), son prix payé (`payerLePrix`) par son preneur (sinon par
  *  le premier membre vivant de sa compagnie, sinon par le meneur du monde), ou ses apports
  *  (`payWithAllocation`), dont le refus se dit
- *  (`refuserGeste`) et arrête la prise, le geste `accepterLOffre` de ce même acteur, le Flow joué (`runFlow`), porté par
+ *  (`refuserGeste`) et arrête la prise, le geste `accepterLOffre` de ce même acteur, l'ordre qui occupe sa compagnie
+ *  (`OCCUPER_LE_TOUR`) quand l'offre prend le tour, le Flow joué (`runFlow`), porté par
  *  le `preneur`, sinon par ce membre, puis
  *  l'horloge (`minutesDeLOffre`) et les clôtures du porteur (`cloturer`). Le cœur COMMUN de `jouerAction`, de
  *  `prendreLOffre`, de son Marchandage et de l'Activité d'interlude. LDB 23 l.197 ; MyEdO/game#7017 ; MyEdO/game#7105 */
@@ -241,9 +244,10 @@ export function conclureLaPrise(get: Get, set: Set, prise: PriseDOffre, pct: num
   get().ecrireAuJournal(entreeDeGeste(acteur ? { id: acteur.id, nom: nomDe(acteur) } : null, {
     verbe: 'accepterLOffre', offre: dataLabel(libelle), ...(nom ? { lieu: dataLabel(nom) } : {}),
   }));
+  if (offre.prendLeTour) get().ordonner(compagnie ?? get().compagnieDuGroupe, OCCUPER_LE_TOUR);
   const minutes = minutesDeLOffre(get(), offre, compagnie);
   const porteur = preneur ?? (acteur ? { heroId: acteur.id } : undefined);
-  const signal = runFlow(get, set, flow, nom ?? libelle, undefined, porteur);
+  const signal = runFlow(get, set, flow, nom ?? libelle, porteur);
   // CLÔTURES (#1508) : l'horloge (« tout est horodaté ») puis celles du porteur. L'horloge tire les effets PROGRAMMÉS et
   // les ticks — jouée devant un dé de chute, elle les tirerait sur des Blessures qui n'ont pas encaissé.
   cloturer(get, set, signal, [{ verbe: 'avancerHorloge', minutes }, ...clotures]);
@@ -267,7 +271,7 @@ function decouverteDesOffres(s: JeuDExploration) {
   const { scene } = s;
   if (!scene || s.dialogue) return [];
   return scene.entities.flatMap((ent) => {
-    if (enEmbuscade(ent) || !aPorteeDe(s.partyPos, ent)) return [];
+    if (enEmbuscade(ent) || !aPorteeDe(s.scene, s.partyPos, ent)) return [];
     const offres = offresDe(s, scene, ent);
     if (!offres.length) return [];
     const connu = entiteConnue(s, ent);
@@ -346,16 +350,16 @@ export function intentionDuClicDExploration(s: JeuDExploration, tuile: Pt, entit
     // Les offres OUVERTES à l'assise (`porteDOffre`) : UNE se joue, et le verbe dit son refus ; N se servent à la pastille.
     const offres = offresDe(s, sc, ent).filter((o) => porteDOffre(sc, ent, o.origine, cat).ok);
     const seule = offres.length === 1 ? offres[0] : null;
-    if (aPorteeDe(s.partyPos, ent)) return seule ? { kind: 'jouer', id: ent.id, actionId: seule.id } : null;
+    if (aPorteeDe(s.scene, s.partyPos, ent)) return seule ? { kind: 'jouer', id: ent.id, actionId: seule.id } : null;
     return plan ? { kind: 'rejoindre', plan, pending: { id: ent.id, ...(seule ? { actionId: seule.id } : null), at: plan.dest } } : null;
   }
   if (ent?.kind === 'personnage') {
-    if (aPorteeDe(s.partyPos, ent)) return { kind: 'refus', raison: { motif: 'figurantMuet', qui: nomDe(ficheExigeeDuPnjDeScene(s, ent)) } };
+    if (aPorteeDe(s.scene, s.partyPos, ent)) return { kind: 'refus', raison: { motif: 'figurantMuet', qui: nomDe(ficheExigeeDuPnjDeScene(s, ent)) } };
     return marcherOu(sansChemin);
   }
-  // DÉCOR qui OCCUPE sa case (`entityBlockedAt`, la règle d'`isWalkable`) : on s'en approche, sinon on le dit. Un décor
+  // DÉCOR qui OCCUPE sa case (`corpsSolideEn`) : on s'en approche, sinon on le dit. Un décor
   // PASSABLE se clique comme le sol.
-  if (ent?.kind === 'prop' && entityBlockedAt(sc, ent.pos.x, ent.pos.y, ent.z ?? 0, cat)) {
+  if (ent?.kind === 'prop' && corpsSolideEn(sc, { ...ent.pos, z: ent.z }, cat)) {
     return marcherOu({ kind: 'refus', raison: { motif: 'propInerte', objet: nomAuJoueur(nomDEntite(ent, presetDe, cat)) } });
   }
   return marcherOu(sansChemin);
@@ -469,7 +473,7 @@ export function creerActionsDInteraction(get: Get, set: Set) {
       // (#1687, `placesJouables`) — le clic y reste inerte au lieu de servir une raison de refus.
       const places = placesDe(scene, entityId, catalogue);
       if (seLeverDe(get, set, entityId)) return;
-      const horsPortee = !aPorteeDe(partyPos, ent);
+      const horsPortee = !aPorteeDe(scene, partyPos, ent);
       // Trop loin ou autre étage : la portée se lit à la SOURCE UNIQUE (`exploreNav.aPorteeDe`, qui
       // compte l'étage). Ici, aucune des affordances de proximité ne s'ouvre ; le déplacement-puis-fouille
       // est armé par l'UI (poserLInteraction).

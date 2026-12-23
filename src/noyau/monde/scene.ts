@@ -7,9 +7,16 @@
  * Aucune scène n'est codée « en dur » : la campagne est de la donnée.
  */
 import type { AuthoredShipPoste, NavalTraitRef } from '../../engine/types';
-import type { ambianceSchema, EnvironnementDeScene, QualiteDeRepos, RectDeCases, RoleAmbiant } from '../../data/schemas/grammaire/valeurs';
+import type {
+  QualiteDeRepos,
+  RectDeCases,
+  RoleAmbiant,
+  ambianceSchema,
+  EnvironnementDeScene,
+} from '../../data/schemas/grammaire/valeurs';
 import type { couchagesDAubergeSchema } from '../../data/schemas/grammaire/hebergement';
 import type { EntityAppearance } from '../../engine/authoringAppearance';
+import type { MagicEnvironment } from '../../engine/magicEnvironment';
 import type { Offre } from '../../data/schemas/grammaire/offre';
 import type { Id } from '../../data/schemas/grammaire/ref';
 // Les FORMES de la scène : le schéma zod (`data/schemas/grammaire/arete.ts`) les DÉCLARE — champs,
@@ -56,6 +63,7 @@ export type EntityKind = z.infer<typeof entityKindSchema>;
  *  `LivingRef` (`engine/possession.ts`) porte la même dualité bestiaire|custom que ce type. */
 import type { CustomStatblock } from '../../engine/statblock';
 import { chebyshev } from '../../engine/grid';
+import type { PorteDuBati } from './bati/portesDuBati';
 import type { SeatAssignments } from './seating';
 
 /**
@@ -329,6 +337,8 @@ export interface Scene {
    *  cuisson (`gpToWorld`, `noyau/monde/volume/worldTris.ts`), la pente des toits (`resolveMass`,
    *  `noyau/monde/volume/toits.ts`) et la portée maximale d'un pignon (`gableSpanMaxTiles`, `noyau/sceneEdit.ts`). */
   metresPerTile?: number;
+  /** Déplacement sans cases (`echelleDe`) ; absent, la scène se joue sur sa grille. LDB 15 l.12 ; CRB 035 l.7 */
+  deplacement?: 'libre';
   /** Décor : 'interieur' (éclairé en permanence, l'horloge ne l'assombrit pas) vs 'exterieur'
    *  (jour/nuit = horloge). Absent = extérieur. */
   ambiance?: z.infer<typeof ambianceSchema>;
@@ -337,14 +347,14 @@ export interface Scene {
   zoneJouable?: RectDeCases;
   /** Le décor du dehors qu'elle sème hors de sa zone jouable (`sceneEnJeu`), id de `lisieres.json`. MyEdO/game#6459 */
   lisiere?: { id: Id<'lisiere'> };
-  /** Classification écologique de la Scène (éditable) — lue par les attributs de Domaine liés à
-   *  l'environnement (LDB 48 l.690 : la Vie/Ghyran gagne +10 à Incanter/Focaliser en zone rurale ou
-   *  sauvage). Absent = non spécifié (aucun bonus d'environnement). */
+  /** Son environnement (`environnementDeSceneSchema`) ; absent = non spécifié. */
   environment?: EnvironnementDeScene;
   /** Le temps qu'il y fait (EDOC 08 l.52-59), absent = non spécifié ; lu par `meteoDuLieu`. */
   weather?: { id: Id<'weatherCondition'> };
   /** Sa visibilité (MDG 13 l.227-243), absente = non spécifiée ; lue par `meteoDuLieu`. */
   visibilite?: { id: string };
+  /** Son état magique (VDM 14 l.7-24 ; EER 084 l.7), absent = aucun ; lu par `magieDuLieu`. */
+  magie?: MagicEnvironment;
   /** Niveau de lumière ambiante (brouillard de guerre) : `id` d'un `lightLevels` (jour/nuit/ténèbres…)
    *  ou `'auto'`/absent = suit l'horloge via `ambiance` (extérieur de nuit = sombre). Lu par `ambientScalar`. */
   ambientLight?: string;
@@ -407,6 +417,8 @@ export interface Scene {
   emprises?: Emprise[];
   /** Bâtiments habités : ce qui réunit des emprises et dit leur dedans, en mètres du relevé (`origineDuReleve`). */
   batiments?: Batiment[];
+  /** Le lit du fleuve, au plan relevé (`origineDuReleve`). */
+  fleuve?: z.output<typeof sceneSchema.shape.fleuve>;
   /** Quais et pontons libres du fleuve, au plan relevé (`origineDuReleve`). */
   quais?: z.output<typeof sceneSchema.shape.quais>;
   pontons?: z.output<typeof sceneSchema.shape.pontons>;
@@ -590,12 +602,6 @@ export function solSepare(scene: SceneDuVolume, bas: Pt, hHaut: number, cat: Cat
  */
 export function hauteurDe(scene: Scene, p: Pt): number {
   return heightAt(scene, Math.round(p.x), Math.round(p.y), p.z ?? 0);
-}
-
-/** Le GROUPE peut-il être posé en `pt`, case de SON étage ? Seule lecture de cette question : le pas du
- *  groupe (`deplacerLeGroupe`), l'atterrissage de l'Effet `fall` et la validation de ses réfs (`validateScene`). */
-export function groupePosable(scene: Scene, pt: { x: number; y: number; z?: number }, cat: Catalogue = catalogueDuProcessus()): boolean {
-  return isWalkable(scene, pt.x, pt.y, pt.z ?? 0, undefined, cat);
 }
 
 /** Le rectangle de cases où se joue la scène : sa `zoneJouable`, sinon toute la grille. Seule borne du monde jouable
@@ -934,6 +940,21 @@ export function toggleDoorIn<S extends Pick<Scene, 'walls' | 'flags'>>(scene: S,
   if (!seg) return scene;
   return setDoorOpen(scene, x, y, side, z, !doorIsOpen(scene, seg));
 }
+
+/** Clé de flag d'état d'une porte bâtie (`PorteDuBati.id`) : ce que `doorKey` est à une porte d'arête. */
+const porteBatieKey = (id: string): string => `__door_${id}`;
+
+/** La porte bâtie est-elle ouverte ? Flag runtime prioritaire, sinon son état de départ. */
+export const porteBatieOuverte = (scene: Pick<Scene, 'flags'>, porte: Pick<PorteDuBati, 'id' | 'ouverteAuDepart'>): boolean =>
+  scene.flags?.[porteBatieKey(porte.id)] ?? !!porte.ouverteAuDepart;
+
+/** Bascule une porte bâtie (ouverte ↔ fermée), comme `toggleDoorIn`. PUR (nouvelle Scène). */
+export const basculerLaPorteBatie = <S extends Pick<Scene, 'flags'>>(scene: S, porte: Pick<PorteDuBati, 'id' | 'ouverteAuDepart'>): S =>
+  ({ ...scene, flags: { ...scene.flags, [porteBatieKey(porte.id)]: !porteBatieOuverte(scene, porte) } });
+
+/** `scene`, ses `portes` bâties ouvertes. PUR (nouvelle Scène). */
+export const ouvrirLesPortesBaties = <S extends Pick<Scene, 'flags'>>(scene: S, portes: readonly Pick<PorteDuBati, 'id'>[]): S =>
+  ({ ...scene, flags: { ...scene.flags, ...Object.fromEntries(portes.map((p) => [porteBatieKey(p.id), true])) } });
 
 export const PREFIXE_STRUCTURE_ABATTUE = '__struct_down_';
 

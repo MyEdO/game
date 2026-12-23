@@ -21,11 +21,10 @@ import {
   aUnVerrouLevePar,
 } from './conditions';
 import { fractureEndDifficulty, traumaATraiter, hasTreatableTrauma, hasSurgeryTrauma, hasRecoverableTrauma, hasLimbAwaitingAid } from './trauma';
-import { applyContraction, infectionsActives, maladieATraiter, symptomeAInciser } from './disease';
+import { applyContraction, type OuvreurDeTemps, infectionsActives, maladieATraiter, symptomeAInciser } from './disease';
 import { isAstoundingFailure, isDoubleRoll } from './tests';
 import { getTestPolicy } from './testPolicy';
 import { t } from '../i18n';
-import type { RNG } from './dice';
 import { isStructure } from './structures';
 import { possesses } from './skills';
 import { objetDuTrapping, unitesDeLObjet } from './items';
@@ -115,13 +114,15 @@ export function etatDuRemede(remede: Flow, cat: Catalogue): { id: ActeDEtat; tou
 /** CRB 038 l.27, l.88 */
 const soinDesAnimauxParSoinAuxAnimaux = (cat: Catalogue): boolean => entreeDe('regles', 'guerison-des-blessures', cat)?.soinDesAnimauxParSoinAuxAnimaux === true;
 
-/** Ce que le soigneur déclare avant le jet, lu à l'identique par l'annonce et par le résolveur. */
+/** Ce que le soigneur déclare avant le jet, lu à l'identique par l'annonce et par le résolveur. CRB 021 l.534 */
 export interface ParametresDeSoin {
   test: TestDeSoin;
   bandages: boolean;
   roll?: number | null;
   /** Le Flow de l'objet engagé dans l'acte `remede`. */
   remede?: Flow;
+  /** Les Blessures de plus de qui se soigne lui-même (`guerisonEnPlus`). */
+  enPlus?: number;
 }
 
 /** `c` porte-t-il au moins une unité de Bandages ? */
@@ -479,7 +480,7 @@ export function plaieAPanser(c: Pick<Combatant, 'tookCriticalThisFight' | 'wound
  *  Blessure Critique de la rencontre est pansée (`plaieAPanser`). Soin aux animaux (LDB 09 l.527) : le succès seul.
  *  Renvoie le journal et la variation réelle de PB, y compris au plafond (CRB 038 l.17+19). */
 export function resolveWoundsHeal(
-  target: Combatant, intBonus: number, sl: number, success: boolean, rng: RNG, jour: number, p: ParametresDeSoin, cat: Catalogue = catalogueDuProcessus(), deMaladresse?: number,
+  target: Combatant, intBonus: number, sl: number, success: boolean, ouvrir: OuvreurDeTemps, jour: number, p: ParametresDeSoin, cat: Catalogue = catalogueDuProcessus(), deMaladresse?: number,
 ): { log: EntreeDuJournal[]; healed: number } {
   // « Un patient ne peut bénéficier que d'UN JET de Guérison après chaque rencontre »
   // (LDB 09 l.260) : le jet est consommé même raté — sans MJ, on relancerait gratuitement jusqu'au succès.
@@ -498,9 +499,10 @@ export function resolveWoundsHeal(
     const perte = deMaladresse === undefined ? 0 : maladresseDeSoin(target, deMaladresse, log, cat);
     return { log, healed: perte ? -perte : 0 };
   }
-  const healed = applyHealWounds(target, healWoundsDelta(intBonus, sl, success, p.test), log, {}, cat);
+  const delta = healWoundsDelta(intBonus, sl, success, p.test);
+  const healed = applyHealWounds(target, delta > 0 ? delta + (p.enPlus ?? 0) : delta, log, {}, cat);
   if (guerison && success && p.bandages && plaieAPanser(target)) target.woundDressed = true;
   // LDB 09 l.263
-  if (entreeOfferteDe('maladies', 'infection-mineure', cat) && guerison && isAstoundingFailure(success, sl, getTestPolicy(cat).paliers)) log.push(...applyContraction(target, 'infection-mineure', false, rng, jour, undefined, cat));
+  if (entreeOfferteDe('maladies', 'infection-mineure', cat) && guerison && isAstoundingFailure(success, sl, getTestPolicy(cat).paliers)) log.push(...applyContraction(target, 'infection-mineure', false, ouvrir, jour, undefined, cat));
   return { log, healed };
 }

@@ -9,7 +9,6 @@
  * M et Man du navire se lisent sur sa fiche de véhicule (`shipManeuverParams`), pas sur le Combattant-coque.
  */
 import { entreeDeRefus, type RefusNonTentable } from '../engine/journal';
-import { battleRng } from './battleRng';
 import {
   rollTest,
   evaluateTest,
@@ -22,6 +21,7 @@ import {
   cibleDe,
   cibleMesuree,
   bumpSL,
+  drCompte,
 } from '../engine/tests';
 import { rollLine, type RollLineParts } from './ligneDeJet';
 import { refusPersonneNePeutTenter } from '../engine/skills';
@@ -39,7 +39,7 @@ import { decalage } from './translationDeLaScene';
 import type { CollisionShip } from '../engine/collision';
 import { inBattleId } from './monde/combatants';
 import { dansLaZoneJouable, type Scene } from './monde/scene';
-import { sceneMetresPerTile } from '../geometry/grid';
+import { echelleDuFait, sceneMetresPerTile } from '../geometry/grid';
 import { casesDansLaPortee } from '../engine/grid';
 import { garanti } from '../lib/garanti';
 import { reparationTemporaireApresLaManoeuvre } from './seaVoyageFlow';
@@ -94,7 +94,7 @@ export function rollCrewRole(
   if (rv.refus != null) return ligneSansJet(rv.refus);
   const surCible = crewRoleTestMods(crew, role, navigation, sense, cat).reduce((s, m) => s + m.value, 0);
   const t = rollTest({ porteur: crew.id, teste: { skill: rv.used } }, rv.value, difficulteDuRole(cumul), rng, surCible);
-  const b = bumpSL(t, drDuCritiqueDeNavire(critiques, rv.used.id, cat) + (t.success ? crewTalentDR(crew, role, navigation, cat) : 0));
+  const b = bumpSL(t, drCompte(t, drDuCritiqueDeNavire(critiques, rv.used.id, cat)) + (t.success ? crewTalentDR(crew, role, navigation, cat) : 0));
   return { result: { roll: b.roll, sl: b.sl, ...cibleMesuree(b) } };
 }
 
@@ -357,7 +357,7 @@ function percuter(get: Get, set: Set, hull: Combatant, victim: Combatant, dir: D
   const vf = capEnCombat(etat, victim.id);
   const frontal = vf === opp || vf === rotateDir8(opp, 1) || vf === rotateDir8(opp, -1);
   const milieu = milieuDeLaCoque(hull, etat.travelPlan, etat.catalogue);
-  const retour = applyShipCollision(hull, victim, milieu, { ramProue: true, frontal, struck }, battleRng(), get().forgerUnId);
+  const retour = applyShipCollision(hull, victim, milieu, { ramProue: true, frontal, struck }, get().forgerUnId);
   journaliser(get, set, retour.lines, 'deplacement', { actorId: hull.id, targetId: victim.id });
 }
 
@@ -438,7 +438,7 @@ export function creerActionsDeManoeuvre(get: Get, set: Set) {
         emettreLaFormation(deplaces ?? [], hull.id);
         if (moved === 0 && voulu > 0) refuserGeste(get, set, { motif: 'formationBloquee' });
       }
-      if (moved > 0) journaliser(get, set, [], 'deplacement', { extra: [evDuGeste('deplacement', { id: hull.id, nom: nomDe(hull) }, { verbe: 'avancer', cases: moved, cap: dir })] });
+      if (moved > 0) journaliser(get, set, [], 'deplacement', { extra: [evDuGeste('deplacement', { id: hull.id, nom: nomDe(hull) }, { verbe: 'avancer', cases: moved, ...echelleDuFait(scene), cap: dir })] });
       if (victim) percuter(get, set, hull, victim, dir, struck);
       if (moved > 0 || victim) { set({ battle: { ...get().battle! } }); bus.emit(EVT.SCENE_DIRTY); }
       return moved;

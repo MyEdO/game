@@ -1,0 +1,52 @@
+/* La bataille de masse au kit (`bataille`, `bataille.ts`) : le champ et ses Scènes, la Puissance des armées, le carton du
+   Test spectaculaire ou de l'issue. MyEdO/game#7160, #4411 */
+.champ-de-bataille{position:absolute;inset:0;overflow:hidden;pointer-events:none;background:#23262a;
+  --ciel-soir-haut:#171a20;--ciel-soir-horizon:#6d7678;--ciel-soir-bas:#3a4448;--brume-soir:#7f8585;--colline:#1a1c1f;--colline-loin:#33393d;--crete:#202326;--nuage:#5d666b;--shadow-ink:#09070b}
+.champ-de-bataille>svg{position:absolute;width:100%;height:100%}
+
+/* les Scènes sur le champ : une rangée à hauteur d'homme, ou deux qui prennent la place du récit */
+.champ-des-scenes{position:absolute;left:35px;top:280px;width:870px;display:grid;grid-template-columns:repeat(3,1fr);gap:12px 0;justify-items:center;align-items:start}
+.champ-des-scenes.en-rangees{top:124px;max-height:368px;overflow-y:auto;scrollbar-width:none}
+/* le récit s'arrête avant l'aperçu de la première Scène */
+@media (min-width:900px){.bataille-de-masse #recit p{max-width:280px}}
+.champ-des-scenes .poste{position:relative;translate:none;width:230px;min-width:0}
+.champ-des-scenes .tenants{min-height:58px}
+.champ-des-scenes .poste .et{padding:8px 12px 9px}
+.champ-des-scenes .poste .et>span:not(.etat){white-space:normal}
+
+/* la Puissance, ce que le Round jouera, son facteur */
+#puissance .ligne-de-liste .rubrique{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#puissance p{margin:0;font-style:italic;font-size:13px;line-height:17px;color:#e6dabd}
+#puissance .menace{color:#e08a6a}
+#puissance .facteur{display:flex;align-items:center;gap:8px}
+#puissance .facteur .plaque{flex:1;min-width:0}
+
+/* le carton : les armées de part et d'autre de ce qui les départage */
+#epreuve .osts{display:grid;grid-template-columns:1fr 360px 1fr;padding:22px 20px 0}
+.ost{display:flex;align-items:center;gap:14px;height:108px}
+.ost.droite{flex-direction:row-reverse;text-align:right}
+.ost :is(.nom-propre,.sous-titre){white-space:nowrap}
+.ost .vaut{margin-top:5px;font-size:13px;color:var(--sang);white-space:nowrap}
+.ost .vaut.reussite{color:#2f5a26}
+.ost .vaut b{font-family:"Fell SC";font-weight:400;letter-spacing:1px}
+#epreuve .milieu{text-align:center;padding:0 14px;border-inline:1px solid rgba(60,40,20,.4);height:108px}
+#epreuve .milieu .mot{font-weight:600;font-size:24px;line-height:32px;color:var(--sepia)}
+#epreuve .milieu p{margin:3px 0 0;font-style:italic;font-size:12.5px;line-height:16px;color:var(--encre)}
+#epreuve .gestes{position:absolute;left:0;right:0;bottom:14px;display:flex;justify-content:center;gap:9px}
+#epreuve .gestes .plaque{flex:none;min-width:190px}
+
+@media (max-width:899px){
+  .bataille-de-masse .scene-fixe{display:flex;flex-direction:column;gap:12px}
+  .bataille-de-masse .scene-fixe>*{flex:none;min-width:0;max-width:100%}
+  .champ-de-bataille{position:fixed;z-index:-1}
+  .bataille-de-masse .place-cadre:has(>#titre){order:-2}
+  .bataille-de-masse :is(#recit,#puissance,#epreuve){position:relative;margin-inline:16px}
+  .champ-des-scenes,.champ-des-scenes.en-rangees{position:static;width:auto;max-height:none;margin-inline:16px;display:flex;flex-direction:column;align-items:center;gap:14px}
+  .champ-des-scenes .poste{width:100%;max-width:340px}
+  #epreuve .osts{grid-template-columns:1fr;gap:12px;padding:20px 14px 10px}
+  #epreuve .ost{height:auto}
+  #epreuve .milieu{order:-1;height:auto;border-inline:0;border-bottom:1px solid rgba(60,40,20,.4);padding-bottom:10px}
+  #epreuve .gestes{position:static;flex-wrap:wrap;padding:0 14px 14px}
+  #epreuve .gestes .plaque{flex:1 1 190px}
+  .bataille-de-masse>.ecran-plein .retour{order:9}
+}

@@ -699,7 +699,7 @@ Recevez un bonus de +10 aux lancers pour Incanter ou Focaliser dans un environne
 
 **Cible :** Vous **Durée :** Spécial
 
-En touchant la terre, vos sens circulent à travers *Ghyran* en repérant la zone avoisinante. Après avoir communié pendant 1 minute, vous percevez une carte mentale détaillée de toutes les caractéristiques naturelles – reliefs, forêts, rivières, mais pas les zones habitées – à portée. Les zones habitées peuvent être sousentendues – zones de terrain dégagées, ou tranchées creusées, par exemple. Chaque fois que vous augmentez la portée avec un DR, ajoutez +1 minute le temps de communication avec le terrain.
+En touchant la terre, vos sens circulent à travers *Ghyran* en repérant la zone avoisinante. Après avoir communié pendant 1 minute, vous percevez une carte mentale détaillée de toutes les caractéristiques naturelles – reliefs, forêts, rivières, mais pas les zones habitées – à portée. Les zones habitées peuvent être sous-entendues – zones de terrain dégagées, ou tranchées creusées, par exemple. Chaque fois que vous augmentez la portée avec un DR, ajoutez +1 minute le temps de communication avec le terrain.
 
 ### **Don de Vie**
 

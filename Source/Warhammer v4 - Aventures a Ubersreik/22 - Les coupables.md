@@ -266,15 +266,15 @@ Une autre rencontre facultative peut être utilisée si le MJ souhaite présente
 
 Quelques rencontres facultatives sont également répertoriées ci-dessous. Elles peuvent être utilisées par le MJ pour ajouter des rebondissements intéressants au voyage, qui n'ont rien à voir avec les intrigues entre les compagnies de diligences. Ces rencontres peuvent être utilisées à tout moment du voyage lorsque le MJ le juge opportun.
 
-- 0 Une vieille connaissance
-- 0 Un camp militaire
-- 0 Un fût de bière de Bugman XXXXXX
+- Une vieille connaissance
+- Un camp militaire
+- Un fût de bière de Bugman XXXXXX
 
 En outre, les trois rencontres ci-dessous doivent se produire durant le voyage avant que les Personnages n'atteignent Blutroch.
 
-- 0 Des apparences suspectes
-- 0 Un brigand ivre
-- 0 Une route endommagée
+- Des apparences suspectes
+- Un brigand ivre
+- Une route endommagée
 
 Certaines présentent des défis physiques pour les Personnages, mais elles visent principalement à provoquer chez eux un sentiment de paranoïa envers les personnes pour lesquelles ils travaillent et parce qu'ils se sont fait des ennemis à Ubersreik.
 
@@ -694,12 +694,12 @@ Espérons qu'ils seront donc très intéressés par toute chance d'entreprendre 
 
 Les Points d'Expérience suivants doivent être attribués aux Personnages :
 
-- 0 50 à 75 points chacun pour avoir passé un bon moment de jeu de rôle.
-- 0 25 points pour avoir sauvé le cocher d'un passage à tabac.
-- 0 25 points pour avoir affronté les voyous au Marché aux bestiaux.
-- 0 20 points pour l'assistance à Josef Quartjin.
-- 0 20 points pour avoir persuadé Carla de raconter son histoire à propos d'Andreas.
-- 0 15 points pour avoir survécu à un combat avec : le bandit ivre, les voyageurs nains, les ungors.
-- 0 10 points pour fournir une aide appropriée aux militaires.
-- 0 50 points pour avoir vaincu les gobelins de Gobrat.
-- 0 20 points si les Personnages ont fait un effort pour tromper ou retenir Andreas lors de leur rencontre finale.
+- 50 à 75 points chacun pour avoir passé un bon moment de jeu de rôle.
+- 25 points pour avoir sauvé le cocher d'un passage à tabac.
+- 25 points pour avoir affronté les voyous au Marché aux bestiaux.
+- 20 points pour l'assistance à Josef Quartjin.
+- 20 points pour avoir persuadé Carla de raconter son histoire à propos d'Andreas.
+- 15 points pour avoir survécu à un combat avec : le bandit ivre, les voyageurs nains, les ungors.
+- 10 points pour fournir une aide appropriée aux militaires.
+- 50 points pour avoir vaincu les gobelins de Gobrat.
+- 20 points si les Personnages ont fait un effort pour tromper ou retenir Andreas lors de leur rencontre finale.

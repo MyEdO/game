@@ -9,13 +9,14 @@ import { hasCondition, combatTestPenalty, testStatePenalty, endOfRound, poserLEt
 import { lanceDeuxFois } from './combatFeatures/dispatch';
 import { findSpellById } from '../data';
 import { spellOps } from './flowCore';
-import { deFixe, desDuTest } from './dice.testkit';
+import { desDuTest } from './dice.testkit';
 import { ciblePsy } from './psych/ciblage';
 import { contractDisease } from './disease';
 import { effectivePsychTraits, isFrenzyCapable, sourceCombattant, targetedTrigger } from './psychology';
 import { blessuresSurLeProfil, blessuresDeBase } from './combattantDeTest.testkit';
 import { faitsDe } from './faits';
 import { campOf } from './relations';
+import { issueDeMarge } from './issueDeTest';
 
 /** Ops `on:'target'` d'un sort par label (les EFFETS vivent sur `SpellData.effects`, plus sur la spec). */
 const opsOf = (id: string) => spellOps(findSpellById(id)?.effects, 'target');
@@ -159,7 +160,7 @@ describe('Baume pour un esprit blessé — « Tous les Traits Psychologiques son
     expect(lines).toEqual([]);
   });
   it('Traits psy DÉRIVÉS (Talent, maladie) : l’effet se pose, même vide, et les masque', () => {
-    const dz = contractDisease('verole-cerebrale-a-taches-vertes', deFixe(1), { incubation: 0, duration: 1 })!;
+    const dz = contractDisease('verole-cerebrale-a-taches-vertes', { incubation: 0, duration: 1 })!;
     const c = mk({ talents: [{ talentId: 'haine', spec: 'peau-verte', times: 1 }], diseases: [dz] });
     const orque = sourceCombattant(mk({ id: 'orque', groups: ['peau-verte'] }));
     expect(effectivePsychTraits(c)).toContainEqual({ type: 'haine', cible: ciblePsy.groupe('peau-verte') });
@@ -194,7 +195,7 @@ describe("N'écoutez point la Sorcière — « −20 aux Tests de Langue (Magick
     const priest = mk({ id: 'p', characteristics: { 'capacite-de-combat': 30, 'capacite-de-tir': 30, force: 30, endurance: 30, initiative: 30, agilite: 30, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 40 } as Combatant['characteristics'] });
     applyOps(priest, [
       { op: 'castWard', radius: { bonusOf: 'sociabilite' }, mod: -20, perSL: { every: 2, radiusFormula: { bonusOf: 'sociabilite' } } },
-    ], { auteurId: priest.id, idNeuf: idsDeTest, rng: desDuTest, caster: priest, label: 'N’écoutez point la Sorcière', defaultDurationRounds: 4, sl: 4 });
+    ], { auteurId: priest.id, idNeuf: idsDeTest, rng: desDuTest, caster: priest, label: 'N’écoutez point la Sorcière', defaultDurationRounds: 4, issue: issueDeMarge(4) });
     const eff = priest.activeEffects?.find((e) => e.castWard);
     expect(eff?.castWard?.radiusMeters).toBe(4 + 2 * 4); // BSoc 4 + 2 paliers (+2 DR) × BSoc
     expect(eff?.duration).toEqual({ scale: "rounds", left: 4 });
@@ -203,7 +204,7 @@ describe("N'écoutez point la Sorcière — « −20 aux Tests de Langue (Magick
     const priest = mk({ id: 'p', characteristics: { 'capacite-de-combat': 30, 'capacite-de-tir': 30, force: 30, endurance: 30, initiative: 30, agilite: 30, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 40 } as Combatant['characteristics'] });
     applyOps(priest, [
       { op: 'castWard', radius: { bonusOf: 'sociabilite' }, mod: -20, perSL: { every: 2, radiusFormula: { bonusOf: 'sociabilite' } } },
-    ], { auteurId: priest.id, idNeuf: idsDeTest, rng: desDuTest, caster: priest, label: 'N’écoutez point la Sorcière', defaultDurationRounds: 4, sl: 0 });
+    ], { auteurId: priest.id, idNeuf: idsDeTest, rng: desDuTest, caster: priest, label: 'N’écoutez point la Sorcière', defaultDurationRounds: 4, issue: issueDeMarge(0) });
     expect(priest.activeEffects?.find((e) => e.castWard)?.castWard?.radiusMeters).toBe(4);
   });
 });

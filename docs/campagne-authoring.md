@@ -110,9 +110,13 @@ persistance — chaque combat spawn une coque fraîche.
 
 ### 3bis. Régions (`worldMap.regions`, `Region`, #5490)
 
-- Une région est un nœud de la carte au-dessus des lieux : `{ id, label, parent?, tenant?, presences?, decalageMeteo?,
+- Une région est un nœud de la carte au-dessus des lieux : `{ id, label, parent?, tenant?, chefLieu?, presences?, decalageMeteo?,
   provenanceDuDecalage?, merChaude?, nouveauMonde?, milieux?, provenanceDesMilieux?, contour? }`, imbriquée par `parent` (province, domaine, fief ; EDOC 05 l.23-73). Un lieu et
   une route s'y rattachent par `region: { id }`, la plus interne ; le schéma refuse une région qui se contient.
+- Une région prend sur la carte la couleur (`Faction.couleur`) de la faction qui la tient : `tenant` la fixe ; `chefLieu: { id }`,
+  à sa place (le schéma refuse les deux), la donne à qui tient ce lieu en jeu (`factionQuiTient`, `src/noyau/carteEnVue.ts`),
+  et prendre le chef-lieu la repeint (#7563). La même couleur teint l'écu des lieux de la faction et le pion de ses
+  compagnies (`teintesDesFactions`, `src/hote/projection.ts`) ; une faction sans couleur y prend une teinte du kit, et sa région reste au trait.
 - La région où se tient le groupe se lit à sa position (`ouSeTient`, `regionDe`, `src/noyau/worldMap.ts`) : son lieu,
   ou la route de son trajet. Une sous-scène (zone, intérieur, épilogue) n'a pas de région propre : le groupe garde celle
   de son lieu. `worldMap.depart` pose le lieu du groupe à l'ouverture d'une partie sur la carte, et au lancement quand
@@ -127,6 +131,7 @@ persistance — chaque combat spawn une coque fraîche.
   les zones du décor qui le contiennent ou que la route touche, chacune par le milieu de son motif (`milieux.json`) ou
   son `milieu`, et le `milieu` du décor là où aucune zone ne couvre. `milieux` d'une région, avec `provenanceDesMilieux`,
   surcharge le dessin pour ses lieux et ses routes ; une carte sans dessin ne tient son terrain que de ses régions.
+  Une route fluviale (`river`) ou de mer (`sea`), et les lieux où elle finit, portent en plus le milieu de cette `voie`.
 - À l'éditeur de la carte, une région s'ajoute à la zone Logique, ou se trace à l'outil Région : le contour esquissé,
   fermé sur son premier sommet, la crée (`regionNeuve`). Son inspecteur écrit ses champs, sa parente parmi les régions
   qui ne la contiennent pas, retire son contour ; ses sommets se glissent à la sélection. Son renommage se propage aux
@@ -187,10 +192,10 @@ Une coque RICHE (équipage exposé `crewIds`, artillerie `postes`, amélioration
 (`isMerScene`, `src/noyau/monde/scene.ts`) bascule le combat naval en modèle NAVIRE-UNITÉ (équipage passager hors
 `order`, tour de coque, action Bordée/Manœuvre — `combatOrder`/`isPassengerInBattle`). En dessous (défaut
 2 m/case, PERSON-scale) : l'équipage combat individuellement, les héros SERVENT les pièces (`Servir <pièce>`)
-et l'abordage se joue à la case. L'Allonge, elle, est le SEUL endroit où 2 m/case est figé : `reachTiles`
-(`src/engine/engagement.ts`) traduit les mètres de LDB 62 l.163/164 en cases avec le facteur RAW
-`LDB 15 l.12`, sans lire `metresPerTile`. Tout le reste SUIT l'échelle de la scène — bandes de portée,
-géométrie des recettes de décor, ancres de place, rayons de lumière (#1507). Échelle de la Diligence : l’utilisateur a retenu le 2 m/case du livre (#1507) — rien ne bouge à l’écran, l’option « auberge deux fois plus petite » est écartée.
+et l'abordage se joue à la case. Tout SUIT l'échelle de la
+scène (`echelleDe`, LDB 15 l.12) : l'Allonge, les bandes de portée, la géométrie des recettes de décor, les ancres
+de place, les rayons de lumière (#1507). `deplacement: 'libre'` retire la grille : une distance de règle y garde ses
+mètres, sans arrondi en cases, et la scène ne porte ni mur, ni corps d'architecture, ni zone d'effet, ni étage, ni navire. Échelle de la Diligence : l’utilisateur a retenu le 2 m/case du livre (#1507) — rien ne bouge à l’écran, l’option « auberge deux fois plus petite » est écartée.
 Les grilles d'ABORDAGE restent à 2 m/case : le modèle MER exige une IA de manœuvre de coque ENNEMIE qui
 n'existe pas encore (`runEnemyAI` ne pilote aucun `bodyShape:'vehicule'` → la coque adverse ne s'avance ni ne
 vire), et la bordée (portée en mètres) tombe hors d'atteinte sans manœuvre d'approche. L'échelle mer vaut
@@ -205,11 +210,26 @@ ou quand aucun adversaire ne reste ; sans `targetId`, chaque adversaire) · `fir
 sang — la première cible neutralisée clôt le combat, `threshold?` = seuil de Blessures ; le tir est banni
 par défaut, duel). `onVictory` = un `Flow` (aplati en Effets).
 
-`EncounterDef.siege` (booléen, case « Rencontre de siège » du dock Logique) est un champ **SÉPARÉ** :
-il ouvre les structures destructibles de la scène (porte, mur) au choix de cible de l'IA ennemie.
-Défaut littéral `false` — un objectif `destroyStructure` ne l'active PAS. Résolu par `siegeActif`
+`EncounterDef.siege` (`groupe` ou `ennemis`, le camp qui donne l'assaut) est un champ **SÉPARÉ** :
+il ouvre les structures destructibles de la scène (porte, mur) au choix de cible de l'IA de ce camp, jamais à celle du
+défenseur. Absent, aucun camp ne les vise ; un objectif `destroyStructure` ne l'active PAS. Lu par `assiege`
 (`src/noyau/combatFlow.ts`), consommé par `buildAiInput` ; sans effet sur les dégâts, l'immunité
-(`structureImmune`) ni le ciblage joueur.
+(`structureImmune`) ni le ciblage joueur. `EncounterDef.depart` nomme le point d'entrée où le camp du groupe se forme
+(absent : là où se tient le groupe).
+
+Une rencontre du tour de campagne se joue sur la scène de son lieu (`MapPlace.scene`) ou de sa route (`MapRoute.ambush`),
+résolue par `plateauDeLaRencontre` (`src/noyau/tourDeCampagne.ts`). Murs, portes et chemins de ronde s'y posent comme
+dans toute scène (`structures.json`, `docs/map-authoring.md` ; exemple `src/scenes/test-scenarios/siege-enceinte.ts`) ;
+sans eux, les camps s'y battent à découvert, le lieu fût-il un château.
+
+Un lieu clos porte en plus la scène de son enceinte, `MapPlace.assaut`. Quand un seul des deux camps y a sa place, la
+rencontre s'y joue, l'autre camp devant les murs ; une visite garde `MapPlace.scene`. La scène porte deux rencontres de
+compagnies (`adversaire`), l'une `siege: "groupe"`, l'autre `siege: "ennemis"`, chacune avec son `depart` ; l'ouverture
+de la partie refuse une enceinte où l'une manque. Un défenseur y compte pour deux au rapport de forces de l'IA, et un
+profil renonce à chasser ou conquérir sous son `ordres.rapportMin` ; un profil sans ce seuil (la Waaagh) se jette sur tout.
+L'ouvrage qui sort du cadre se prolonge sur la bande hors de `Scene.zoneJouable`, où il se perd dans la pénombre : arrêté au
+bord de la zone jouable, il se lirait comme un pan de mur isolé. Exemples : `plateau-enceinte-de-ville` et
+`plateau-enceinte-de-chateau` de `projets/ubersreik/ubersreik-projet.json`.
 
 ## 9. Flags, états de campagne et gating
 
@@ -352,6 +372,26 @@ ABSENTE du document authored) disparaît au revisit — un auteur qui veut un ob
 PLACE dans le document de scène, il ne le spawne pas. Patron de recette :
 `src/scenes/test-scenarios/99-revisit.ts` (fouiller un coffre + ouvrir une porte, aller-retour de
 scène, tout reste en l'état).
+
+### 9quinquies. État magique d'une scène (`Scene.magie`)
+
+`magie` déclare ce que le lieu fait à la magie : son palier de Saturation (`saturationLevelId`), ses Vents
+dominants (`dominantWinds`, ids de `domains.json`) et ses phénomènes arcaniques (`phenomena`), paliers et
+phénomènes venant de `src/data/arcane-phenomena.json`. D'un phénomène, `dr` retient une valeur de sa fourchette
+(absent : la borne basse) et `winds` les Vents que le site réfracte. Chaque champ est facultatif ; un phénomène
+inconnu, ou posé deux fois, est refusé au parse. À l'éditeur, il se règle à l'inspecteur de la scène.
+
+```json
+"magie": {
+  "saturationLevelId": "elevee",
+  "dominantWinds": ["feu"],
+  "phenomena": [{ "id": "jonction-tellurique", "dr": 2 }]
+}
+```
+
+`magieDuLieu` (`src/noyau/magieDuLieu.ts`) rend cet état tant que le groupe se tient dans la scène : ni la route, ni
+l'écran d'un lieu, ni l'intermède ne portent la magie de la scène quittée. Un palier ou un phénomène que sa donnée
+soumet à une règle optionnelle (`gatedByRule`) ne joue que sous elle.
 
 ## 10. Objectifs courants (`setObjective` / `clearObjective`)
 

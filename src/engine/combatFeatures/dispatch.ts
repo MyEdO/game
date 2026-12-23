@@ -3,10 +3,11 @@
  * (niveau = `times` du talent) et expose des helpers typés consommés par combat.ts / combatFlow /
  * rollFlowSpecs / store. Aucune mutation. Même patron que `engine/qualities/dispatch.ts`.
  */
-import type { Combatant, EffectSource, RangeBandId, ReverseQuery, Weapon } from '../types';
+import type { Combatant, EffectSource, LigneDeDR, RangeBandId, ReverseQuery, Weapon } from '../types';
 import { isShieldItem } from '../items';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { entreeDe, type Catalogue } from '../../data/schemas/catalogue/catalogue';
+import { refLabel } from '../../data/schemas/catalogue/libelles';
 import { canStrikeFirst, coupsRestants, hasQuality, resolveQualities } from '../qualities/dispatch';
 import { weaponLoaded } from '../weaponLoad';
 import { indiceDeRecharge } from '../crewedWeapon';
@@ -16,7 +17,7 @@ import { groupeDeLArme } from '../../data/schemas/catalogue/objets';
 import type { QualityRef } from '../../data/schemas/grammaire/reference';
 import type { CombatFeature, CombatFeatureCtx, CastingKind, GenreDeDeuxJets } from './types';
 import { refCouvre } from '../../data/schemas/grammaire/ref';
-import type { ModeDeTouche } from '../../data/schemas/grammaire/valeurs';
+import type { ModeDeTouche, RoleDansLaPoursuite } from '../../data/schemas/grammaire/valeurs';
 import { effectiveTalents } from '../talentEffects';
 import { featuresOf, levelSum } from './talents';
 import { effetsAgissants } from '../suspension';
@@ -52,6 +53,11 @@ export function arcaneDomainIdOf(c: Combatant, cat: Catalogue = catalogueDuProce
 export function chaosDomainOf(c: Combatant, cat: Catalogue = catalogueDuProcessus()): string | undefined {
   for (const t of effectiveTalents(c, cat)) if (castingKindOf(t.talentId, cat) === 'chaos') return t.spec;
   return undefined;
+}
+
+/** Le sort relève-t-il de la Magie du Chaos : par sa famille, ou par son lanceur (`chaosDomainOf`). EDOC 13 l.264-266 */
+export function estMagieDuChaos(spell: { family?: CastingKind }, caster: Combatant | undefined, cat: Catalogue): boolean {
+  return spell.family === 'chaos' || (caster !== undefined && chaosDomainOf(caster, cat) !== undefined);
 }
 
 /** LDB 14 l.78. LDB 10 l.50 */
@@ -104,6 +110,11 @@ export function talentDamageBonus(c: Combatant, weapon: Weapon, du: Circonstance
 /** Tueur (LDB 10) : Bonus de Force = Bonus d'Endurance de la cible s'il est plus élevé. */
 export function isSlayer(c: Combatant, cat: Catalogue = catalogueDuProcessus()): boolean {
   return featuresOf(c, cat).some(({ def }) => def.slayer);
+}
+
+/** Blessures de plus que rend à `c` chaque Test qui en guérit. CRB 021 l.534 */
+export function guerisonEnPlus(c: Combatant, cat: Catalogue = catalogueDuProcessus()): number {
+  return featuresOf(c, cat).reduce((n, { def, ctx }) => n + (def.guerisonEnPlus ?? 0) * ctx.level, 0);
 }
 
 /** Robuste (LDB 10) : réduit tous les Dégâts subis de niveau (min 1 Blessure — plancher déjà garanti). */
@@ -212,10 +223,28 @@ export function fleeMovementBonus(c: Combatant, cat: Catalogue = catalogueDuProc
   return featuresOf(c, cat).some(({ def }) => def.fleeBonus) ? 1 : 0;
 }
 
-/** Fuite ! variante AA 13 l.68 : +1 Mouvement pour la Cible d'une Poursuite (0 sans la capacité). GÉNÉRIQUE : tout
- *  talent effectif déclarant `pursuitTargetBonus`. */
-export function pursuitTargetMovementBonus(c: Combatant, cat: Catalogue = catalogueDuProcessus()): number {
-  return featuresOf(c, cat).some(({ def }) => def.pursuitTargetBonus) ? 1 : 0;
+/** `c` ne gagne aucun Brisé quand il choisit de Fuir. CRB 021 l.278 */
+export function fuitSansBrise(c: Combatant, cat: Catalogue = catalogueDuProcessus()): boolean {
+  return featuresOf(c, cat).some(({ def }) => def.fuiteSansBrise);
+}
+
+/** Ce que les Talents de `c`, qui court par `mouvementPar` au rôle `role`, apportent à sa poursuite (`poursuite`) : les DR
+ *  de ses Tests et son Mouvement de plus ; `surTerrain` dit si l'un des milieux de la spécialisation est celui de la
+ *  course. AA 13 l.68 ; CRB 021 l.161, l.278, l.510, l.538, l.628, l.656 */
+export function apportsDePoursuite(
+  c: Combatant, course: { role: RoleDansLaPoursuite; mouvementPar: string; surTerrain: (milieux: readonly string[]) => boolean }, cat: Catalogue,
+): { drs: LigneDeDR[]; mouvement: number } {
+  const apports = effectiveTalents(c, cat).flatMap((t) => {
+    const def = entreeDe('talents', t.talentId, cat);
+    const apport = def?.combat?.poursuite;
+    if (!apport || (apport.role && apport.role !== course.role) || (apport.mouvementPar && apport.mouvementPar.id !== course.mouvementPar)) return [];
+    if (apport.surSonTerrain && !course.surTerrain(def?.specs?.find((s) => s.id === t.spec)?.milieux ?? [])) return [];
+    return [{ ...apport, ref: { category: 'talents' as const, id: t.talentId } }];
+  });
+  return {
+    drs: apports.flatMap(({ dr, ref }) => (dr ? [{ label: refLabel(ref.category, { id: ref.id }, undefined, cat), dr, famille: 'jet' as const, ref }] : [])),
+    mouvement: apports.reduce((n, a) => n + (a.mouvement ?? 0), 0),
+  };
 }
 
 /** Porte-bouclier (LDB 10 l.972). Bouclier = `isShieldItem`. */

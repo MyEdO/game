@@ -2,9 +2,10 @@ import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { emptyScene } from './monde/scene';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
+import { jouerLaFile } from './critiqueDeNavire.testkit';
 import { avecLeCalendrierDeFixture } from '../engine/profilsDeVoyageDeTest.testkit';
 import { tousLesHerosDeScenario } from '../scenes/test-scenarios/_heros';
-import { buildSeaPlan, continueSeaDayAfterExhaustion, engineerOf, runSeaDay } from './seaVoyageFlow';
+import { continueSeaDayAfterExhaustion, engineerOf, runSeaDay } from './seaVoyageFlow';
 import { STEAM_BREAKDOWNS } from '../data';
 import { seedBattleRng } from './battleRng';
 import type { WorldMap } from './worldMap';
@@ -21,6 +22,7 @@ import { avanceEtapeCascade, avanceJusquAuGenre, type PoseDe } from './cascade.t
 import { t } from '../i18n';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { avecLaPosition } from './compagnies';
+import { planEnMer } from './aubeDeVoyage.testkit';
 import { moralDeTest } from '../engine/moralDeTest.testkit';
 
 let banc: Banc;
@@ -105,7 +107,7 @@ function jusquALaPanne(id: string, kind: string, patch: { roundsDeRedemarrageMax
     pendingCascade: null, suspendedCascades: [], gameTime: 8 * 60, lastUpkeepDay: 0, journal: [],
     vessel: { uid: 'navire-1', vehicleId: 'cogue', upgrades: [{ id: 'propulsion-a-vapeur' }], jauges: moralDeTest() },
   } as never);
-  set({ travelPlan: buildSeaPlan(get, 'r1', lieuDeTest('A'), lieuDeTest('B'), seaMap.routes[0], { cadence: 'jourParJour' })! });
+  set({ travelPlan: planEnMer(get, 'r1', lieuDeTest('A'), lieuDeTest('B'), seaMap.routes[0], { cadence: 'jourParJour' })! });
   runSeaDay(get, set);
   return avanceJusquAuGenre(get, kind, (st) => (st.kind === 'equipage-progression' ? 99 : undefined));
 }
@@ -206,6 +208,7 @@ describe('Panne de Vapeur — chaque dé est une étape de la journée (MDG 12 l
     const mecano = engineerOf(get().party, get().catalogue)!;
     const avant = mecano.wounds.current;
     avanceEtapeCascade(get, () => 1);
+    expect(jouerLaFile(get)).toEqual(['critiqueDeNavire']);
     expect(get().party.find((h) => h.id === mecano.id)!.wounds.current).toBeLessThan(avant);
     expect(get().vessel!.upgrades!.some((u) => u.id === 'propulsion-a-vapeur')).toBe(false);
     expect(get().vessel!.criticals!.length).toBeGreaterThan(0);

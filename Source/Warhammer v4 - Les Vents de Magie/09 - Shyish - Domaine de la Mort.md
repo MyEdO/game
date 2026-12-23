@@ -310,8 +310,8 @@ Si vous obtenez +4 DR, vous pouvez invoquer le Soleil violet de Xereus au centre
 
 Vous exercez votre autorité sur les créatures qui possèdent à la fois les Traits *Mort-vivant* et *Éthéré*. Choisissez l'un des effets suivants :
 
-- 0 Ordonnez à toutes les cibles qui échouent à un Test opposé de **Force Mentale** de vous obéir. Vous pouvez ordonner aux esprits de fuir ou de combattre, mais seul le Sort *Libération de la mort* peut les délivrer.
-- 0 Invoquez un nombre de fantômes (**WFJDR**, page 328) égal à votre DR. Ceux-ci sont arrachés au voile de la mort, mais ne sont pas sous vos ordres sauf si vous lancez à nouveau ce Sort. L'invocation d'esprits est interdite par le Collège d'Améthyste.
+- Ordonnez à toutes les cibles qui échouent à un Test opposé de **Force Mentale** de vous obéir. Vous pouvez ordonner aux esprits de fuir ou de combattre, mais seul le Sort *Libération de la mort* peut les délivrer.
+- Invoquez un nombre de fantômes (**WFJDR**, page 328) égal à votre DR. Ceux-ci sont arrachés au voile de la mort, mais ne sont pas sous vos ordres sauf si vous lancez à nouveau ce Sort. L'invocation d'esprits est interdite par le Collège d'Améthyste.
 
 ### **Dernières paroles**
 
@@ -411,7 +411,9 @@ Vous enveloppez un esprit avec *Shyish* pour le délivrer du monde. Les créatur
 
 **Cible :** 1
 
-**Durée :** (Bonus de Force Mentale) minutes ou jours Vous choisissez l'un des membres de votre cible et l'engourdissez. Il devient inutilisable pendant (Bonus de Force Mentale) minutes. Il est considéré comme amputé (**WFJDR**, page 180).
+**Durée :** (Bonus de Force Mentale) minutes ou jours
+
+Vous choisissez l'un des membres de votre cible et l'engourdissez. Il devient inutilisable pendant (Bonus de Force Mentale) minutes. Il est considéré comme amputé (**WFJDR**, page 180).
 
 Au lieu de cela, Membre flétri peut être lancé pour protéger une sépulture. La première personne à la piller est frappée par la « malédiction du pilleur de tombe ». Déterminez au hasard le membre sur lequel l'engourdissement aura lieu. La malédiction dure pendant (Bonus de Force Mentale) jours.
 

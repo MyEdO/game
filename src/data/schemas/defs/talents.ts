@@ -29,6 +29,7 @@ import {
 } from '../grammaire/mecanique';
 import { champsDeMarqueFacultative, META_DE_LA_MARQUE } from '../grammaire/marque';
 import { ref, refs } from '../grammaire/ref';
+import { surincantationDuDomaineSchema } from '../grammaire/sort';
 import { DECLARABLE_PAR_UN_PORTEUR } from '../grammaire/sousListes';
 
 /** Les déclencheurs dont l'émetteur pose `elanEnJeu`. CRB 021 l.518 ; CRB 021 l.522 */
@@ -53,13 +54,19 @@ const testMatchSchema = nommerChamps(z.strictObject({
   specFromInstance: z.boolean().optional(),
   when: conditionSchema.optional(),
   manual: z.boolean().optional(),
+  /** CRB 021 l.514 */
+  menaceDeLInstance: z.literal(true).optional(),
+  apresLUsage: z.literal(true).optional(),
   /** CRB 024 l.50-54 ; CRB 021 l.680 ; CRB 021 l.530, l.562 ; absent : LDB 10 l.19 */
   donne: donneDuTalentSchema.optional(),
   /** CRB 021 l.530 */
   jusqua: difficultySchema.optional(),
 }).superRefine((v, ctx) => {
   const { skill } = v;
-  controlerLeTestVise(v, ctx);
+  controlerLeTestVise(v, ctx, v.menaceDeLInstance);
+  if (v.menace !== undefined && v.menaceDeLInstance) {
+    ctx.addIssue({ code: 'custom', path: ['menaceDeLInstance'], message: 'La menace nommée et celle de l’instance désignent toutes deux la menace.' });
+  }
   if (v.jusqua !== undefined && v.donne !== 'dispense') {
     ctx.addIssue({ code: 'custom', path: ['jusqua'], message: 'Une Difficulté plafond ne borne qu’une dispense.' });
   }
@@ -79,6 +86,8 @@ const testMatchSchema = nommerChamps(z.strictObject({
   specFromInstance: { label: 'Spécialisation de l’instance' },
   when: { label: 'Condition' },
   manual: { label: 'Manuel' },
+  menaceDeLInstance: { label: 'Menace de l’instance' },
+  apresLUsage: { label: 'Après l’usage de séance', hint: 'Compte une fois l’usage de séance du Talent pris' },
   donne: { label: 'Donne', hint: 'Absent : +1 DR par Niveau sur un Test réussi' },
   jusqua: { label: 'Dispense jusqu’à', hint: 'Absent : quelle que soit la Difficulté' },
 });
@@ -120,6 +129,7 @@ const doc = document(
     combat: combatFeatureSchema.optional(),
     /** CRB 021 l.720 */
     chefDeGuerre: chefDeGuerreSchema.optional(),
+    surincantation: surincantationDuDomaineSchema.optional(),
     // Contenu de RÉFÉRENCE (PNJ/campagne, RAW cité par entrée) : hors graphe d'obtenabilité (#326).
     codexOnly: z.literal(true).optional(),
     /** Exigé, nullable, d'un talent à `effects` (`affinerEntree`). */
@@ -151,6 +161,7 @@ const doc = document(
       hint: 'Capacité de combat à laquelle le Talent se rattache (parade, initiative, avantage de groupe…)',
     },
     chefDeGuerre: { label: 'Chef de guerre', hint: 'Forme `resiste` : les alliés commandés résistent à une Psychologie par le Commandement du porteur ; forme `niveauAuDR` : les alliés en vue ajoutent son Niveau au DR d’un Test de la Caractéristique nommée' },
+    surincantation: { label: 'Options de Surincantation', hint: 'Options que le Talent ouvre aux sorts d’un Domaine' },
     codexOnly: { label: 'Codex seulement', hint: 'Jamais proposé à l’achat/création (PNJ/campagne)' },
     rendu: { label: 'Rendu du geste', hint: 'Rendu dont l’impact joue sous la vignette du geste (`rendus.json`) ; vide : la vignette seule' },
     ...META_DE_LA_MARQUE,

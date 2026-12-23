@@ -127,7 +127,7 @@ describe('la mutation à l’entrée d’un Niveau de carrière (EDOC 13 l.143)'
     const naissance = (career: string) => {
       const banc = ouvrirLeBanc({ catalogue: CATALOGUE });
       const brouillon = brouillonAuxJets(withCareer(withSpecies(newDraft(1, CATALOGUE), HUMAIN), career), 'presentation', CATALOGUE);
-      banc.getState().recruterLeHeros({ brouillon, niveau: 2 });
+      banc.getState().recruterLeHeros({ brouillon: { ...brouillon, facesDeLaBourse: Array.from({ length: 10 }, () => 5) }, niveau: 2 });
       return [heros(banc).careerHistory, genres(draineEtapes(banc.getState, 50, pose(100)))];
     };
     expect(naissance(CULTE)).toEqual([{ [CULTE]: 2 }, [MUTATION_DE_CARRIERE, MUTATION_DE_CARRIERE]]);

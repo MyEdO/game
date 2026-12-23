@@ -1,3 +1,4 @@
+import { auxDes } from './maladie.testkit';
 import { expect, it } from 'vitest';
 import { composer } from '../data/schemas/catalogue/catalogue';
 import { AUX_ARMES_DE_TEST, REGLES_DES_FLUX } from '../data/schemas/catalogue/catalogueDeTest.testkit';
@@ -30,7 +31,7 @@ it('CRB 038 l.17 — un seul jet pour tous les coups, un nouveau après une chut
   const c = entreeEnRencontre(h, [], cat);
   loseWounds(c, 1, null, [], 'sans', cat);
   expect(raisonDeModeDeSoin(c, 'blessures', cat)).toBeNull();
-  resolveWoundsHeal(c, 3, -1, false, aucunDe, 0, { test: 'guerison', bandages: false, roll: 61 }, cat);
+  resolveWoundsHeal(c, 3, -1, false, auxDes(aucunDe, cat), 0, { test: 'guerison', bandages: false, roll: 61 }, cat);
   basculerHorsDeCombat(c, null, () => { c.wounds.current--; }, cat);
   expect(c.soinRencontreUtilise).toBe(true);
   const sorti = { ...h, ...carryOverState(c, [], cat) };

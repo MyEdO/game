@@ -17,7 +17,7 @@ import { bankPayout, type GenreDeDepot } from '../engine/activities';
 import { bourseOf } from '../engine/bourse';
 import { formatMoney, fromBrass, PA_PER_SC, toBrass, type Money } from '../engine/money';
 import { echoppesDInterlude, interludeCatalog, type BankDeposit } from './interludeFlow';
-import { refusDePrepaDeBataille } from './massBattleFlow';
+import { armyMight, refusDePrepaDeBataille } from './massBattleFlow';
 import {
   activiteDeLEdition, activiteDuVerbe,
   devisDeCloture,
@@ -28,16 +28,17 @@ import {
   refusDeCommande,
   refusDeRetrait,
   articlesACommander,
+  type EtatDInterlude,
 } from './verdictsDInterlude';
 import { COUTS_DE_L_INTERLUDE, reglageDuChoixDeFenetre, type CoutDeLaValeur } from './choixDeFenetre';
 import { CHOIX_DES_FENETRES, VERBE_DE_CHOIX, type AxeDe } from './choixDesFenetres';
 import { fenetreDuJeu } from './combatAuto';
 import { refusDeDecisionDeGroupe } from './netOwnership';
 import { estDetenu, herosDeLInterlude } from './compagnies';
-import { autresCarrieres, buildAdvancementView } from './monde/advancement';
+import { autresCarrieres, buildAdvancementView, changementVers } from './monde/advancement';
 import { libelleDuChoix } from './libelles';
 import { garanti } from '../lib/garanti';
-import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { collectionDuCatalogue, entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { texteDesIssues } from '../data/schemas/catalogue/enjeux';
 import { t } from '../i18n';
 import { nomEnVue } from './visionDuGroupe';
@@ -94,8 +95,6 @@ export interface InterludeEnVue {
   entretiensManques: { sorte: string; lieu: PlayerText }[]; quotas: { nom: PlayerText; sorte: string; montant: Money; paye: boolean }[];
 }
 
-type Etat = Pick<Jeu, 'interlude' | 'party' | 'detenus' | 'bank' | 'compagnies' | 'compagnieDuGroupe' | 'massBattle' | 'favors' | 'worldMap' | 'entreprises'> & Partial<CatalogueDeLaPartie>;
-
 /** Le choix `axe` de l'Activité que compose `h`, parmi ce que l'interlude lui ouvre (`OUVERTS_DU_CHOIX`). */
 function choix(s: Jeu, h: Combatant, axe: AxeDe<'interlude'>): ChoixDInterlude {
   const r = reglageDuChoixDeFenetre(s, 'interlude', axe, h.id);
@@ -125,7 +124,8 @@ function compositionDuHeros(s: Jeu, h: Combatant): Pick<HerosDInterlude, 'compos
 
 /** Le changement de carrière du détenu `h`, vers celles qui se pratiquent en geôle (`CareerData.enGeole`). DSLF 094 l.7 */
 function carrieresDeLaGeole(s: Jeu & Partial<CatalogueDeLaPartie>, h: Combatant): ActiviteEnVue {
-  const offres = autresCarrieres(s, h, buildAdvancementView(s, h)).flatMap((c) => c.offres).filter((o) => o.refus?.motif !== 'carriereHorsDeLaGeole');
+  const vue = buildAdvancementView(s, h);
+  const offres = autresCarrieres(s, h, vue).flatMap((c) => c.offres.map((o) => ({ label: o.label, ...changementVers(s, h, vue, o.id, o.niveau) }))).filter((o) => o.refus?.motif !== 'carriereHorsDeLaGeole');
   return { id: 'carriere', activite: activiteDuVerbe(h, 'changementDeCarriere', catalogueDu(s))?.id, libelle: t('interlude.carriere'), refus: null, cible: true, gestes: offres.map((o) => ({ libelle: o.label, cout: { px: o.cout }, geste: o.geste, refus: o.refus })) };
 }
 
@@ -158,7 +158,7 @@ const GENRES_DE_DEPOT: readonly GenreDeDepot[] = ['investir', 'planque', 'mecena
 
 /** Le dépôt en banque de `h` : chaque genre fermé par son devis au plus que la bourse couvre (`devisDeDepot`), le
  *  dépôt fermé par le devis d'une planque, qui ne porte que les refus communs. LDB 23 l.164-170 */
-function depotDuHeros(s: Etat, h: Combatant): DepotAFaire {
+function depotDuHeros(s: EtatDInterlude, h: Combatant): DepotAFaire {
   const max = Math.floor(toBrass(bourseOf(h)) / PA_PER_SC) * PA_PER_SC;
   return {
     geste: { verbe: 'deposerALaBanque', args: [h.id] },
@@ -195,6 +195,35 @@ export function libelleDuDepot(d: PresentationDuDepot): string {
     ? t('interlude.depot.investir', { heros, montant, rendu: formatMoney(d.investissement.rendu), indice: d.investissement.indice })
     : t(`interlude.depot.${d.genre}`, { heros, montant });
 }
+
+/** Le lieu de la ville où se mène un geste de l'interlude : son service au catalogue, son rang parmi eux, la réplique de son
+ *  hôte. */
+export interface LieuDInterlude { id: string; nom: string; icone: string; rang: number; accueil?: string }
+
+function lieuDuService(id: string, cat: Catalogue): LieuDInterlude {
+  const services = collectionDuCatalogue('lieuxServices', cat);
+  const rang = services.findIndex((s) => s.id === id);
+  const { label, icon, hostLine } = garanti(services[rang], id, 'service où se mène l’Activité');
+  return { id, nom: label, icone: garanti(icon, id, 'dessin du service'), rang, ...(hostLine ? { accueil: hostLine } : {}) };
+}
+
+/** Le lieu où le héros `heroId` mène l'Activité `id` : sa geôle s'il est détenu, sinon le service que nomme la donnée ;
+ *  `undefined` si elle n'en nomme aucun. DSLF 094 l.5-7 */
+export function lieuDeLActivite(s: Pick<Jeu, 'detenus'> & Partial<CatalogueDeLaPartie>, heroId: string, id: string): LieuDInterlude | undefined {
+  const cat = catalogueDu(s);
+  const geole = s.detenus.find((d) => d.heros.id === heroId)?.geole;
+  const service = geole ? garanti(collectionDuCatalogue('lieuxServices', cat).find((l) => l.geole === geole), geole, 'geôle du détenu').id
+    : entreeDe('activities', id, cat)?.service?.id;
+  return service ? lieuDuService(service, cat) : undefined;
+}
+
+/** La banque, où se font et se retirent les dépôts. LDB 23 l.164-176 */
+export const banqueDInterlude = (cat: Catalogue): LieuDInterlude => lieuDuService('banque', cat);
+
+/** Les armées de la bataille que l'interlude prépare, chacune à sa Puissance ; `null` sans bataille. ADE II 08 l.65 */
+export const forcesAPreparer = (s: Pick<Jeu, 'massBattle'>): { allie: ForceEnVue; ennemi: ForceEnVue } | null => (s.massBattle
+  ? { allie: { nom: s.massBattle.allie.label, puissance: armyMight(s.massBattle.allie) }, ennemi: { nom: s.massBattle.ennemi.label, puissance: armyMight(s.massBattle.ennemi) } } : null);
+interface ForceEnVue { nom: string; puissance: number }
 
 /** L'événement que tire le dé `jet` sur la table d'intermède `tableId`. LDB 22 l.5 ; CRB 046 l.5 ; CRB 047 l.5 */
 const evenementDe = (tableId: string, jet: number, cat: Catalogue): { id: string; nom: string } => {

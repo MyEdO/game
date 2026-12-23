@@ -1,7 +1,7 @@
-# Propositions : création et progression (2026-11-16, #3935 ; maquettes JSON #4411)
+# Propositions : création et fiche (2026-11-16, #3935 ; maquettes JSON #4411)
 
 Compte rendu des écrans dessinés à la suite des images proposées `creation-carriere` et `fiche-du-heros`
-(`../maquettes/`), depuis la cible écrite `../ecrites/heros.md`. Sources au dépôt : quatre écrans de
+(`../maquettes/`), depuis la cible écrite `../ecrites/heros.md`. Sources au dépôt : deux écrans de
 `sources/maquettes/`, chacun la liste de ses états au format de `sources/maquettes/maquette.ts`, dessinés par
 `sources/rendu.html` au gabarit 3 « Fiche » de `dispositions.md` (`node scripts/maquettes/rendre.mjs <écran> <sortie.png>
 --format 16:9 [--etat <état>]`) :
@@ -22,13 +22,10 @@ Compte rendu des écrans dessinés à la suite des images proposées `creation-c
   `fiche-competences`, `fiche-sept-onglets`, validés avec la disposition du 2026-12-14 ; proposés le 2026-12-16 (#7066, section
   `fiche-augmentations`) : `fiche-competences-augmentations`, `fiche-competences-augmentations-5e`,
   `fiche-competence-ouverte`, `fiche-caracteristique-ouverte`, `fiche-talent-ouvert`, `fiche-sort-ouvert`,
-  `fiche-armure-vide-ouverte`, `fiche-carriere-ouverte`, `fiche-etat-ouvert` ;
-- `depense-d-experience` : `progression-depense-d-experience`, `progression-depense-d-experience-creneaux`,
-  `progression-depense-d-experience-sorts` ;
-- `changement-de-carriere` : `progression-changement-de-carriere`, `progression-changement-de-carriere-saut`.
+  `fiche-armure-vide-ouverte`, `fiche-carriere-ouverte`, `fiche-etat-ouvert` ; `fiche-niveau-ouvert` (#7160).
 
 Les dessins de la famille (figure du héros, fonds du signe et du bagage) vivent dans
-`sources/heros/heros.js`, ses pièces dans `sources/heros/heros.css` ; la tête de l'identité, le profil en bande et la
+`sources/heros/heros.js`, son mur dans `sources/heros/heros.css` ; la tête de l'identité, le profil en bande et la
 niche de la figure sont au kit (`hotes/kit/pieces.css`) ; le groupe est au bandeau du kit
 (`bandeauDesHeros`, `hotes/kit/bandeau.ts`), que la fiche pose depuis `groupe.heros` (`herosDuGroupe`,
 `src/hote/ecran.ts`) ; le filigrane au pied d'une page et la signature sont au kit (`FILIGRANE`, `SIGNATURE`,
@@ -143,7 +140,7 @@ rangées 2 et 3 ; `corps` (352) et `pied` (53), la liste et son compte. Une plac
   (`SIGNATURE`, `hotes/kit/pieces.ts`). La Motivation porte sa rubrique : décision de Clément du 2026-12-15
   (https://github.com/MyEdO/game/issues/6916#issuecomment-7727720719).
 - Ce que les dés donnent (sexe, âge 15 + d10 : LDB 05 l.711, taille 145 + 5d10 : l.728, yeux, cheveux), le
-  physique en un seul tirage (plaque « Physique aux dés », `tirerLePhysique`, `vueDeLaCreation.ts:83`) ; le nom tiré
+  physique en un seul geste (plaque « Physique aux dés », `tirerLePhysique`, une étape par jet) ; le nom tiré
   ou écrit (LDB 05 l.590) ; un feuillet signé où se choisit la Motivation (l.432) parmi celles des livres
   (`src/data/motivations.json`), à la liste du kit (`listeAChoisir`).
 - À valider : la vue de l'hôte ne sert pas encore la saisie du nom (transition
@@ -157,40 +154,6 @@ rangées 2 et 3 ; `corps` (352) et `pied` (53), la liste et son compte. Une plac
   chaque étape : le héros se montre par son portrait en tête du choix.
 - Le héros achevé : identité, profil, Compétences, Talents, total des PX au registre, « Engager » au coin.
 - À valider : le total des PX du héros en création n'a pas encore de producteur.
-
-## progression-depense-d-experience
-- Gabarit de la fiche : PX en jeton, exigences du niveau cochées, bande de profil pressable (cases de carrière en
-  laiton, les autres en fer), Compétences et Talents de la carrière avec leur prix. Coûts LDB 07 l.51-56, hors
-  carrière doublé l.91, Talent l.105, achèvement l.124-131 ; vue `src/noyau/monde/advancement.ts:143-317`.
-- Niveau non achevé : « Niveau suivant » fermé (LDB 07 l.137 ; `src/engine/advancement.ts:243-246`), « Autre
-  carrière 200 PX » (l.118, l.144). Panneau fermé par la croix.
-- Changement voulu de l'image : le panneau de droite porte les onglets « Talents | Sorts » à la place du ruban « Talents ».
-- État `creneaux` (`progression-depense-d-experience-creneaux`) : niveau 2, l'emplacement « (Au choix) » pressé déplie
-  ses spécialisations en pastilles ; la retenue en laiton ; « Désigner » la retient sans rien acheter
-  (`designerLeCreneau(membreId, slotKey, option)`), la plaque de prix l'achète (LDB 09 l.38 ;
-  `src/noyau/monde/advancement.ts:196-249`).
-- État `sorts` (`-sorts`) : onglet « Sorts » ; un Sort à apprendre montre son prix (`acheterLeSort(membreId, spellId)` :
-  mineure 50 PX par tranche de Bonus de FM, Arcanes 100 PX par tranche de Bonus d'Int, LDB 10 l.680-696, l.714-722 ;
-  `src/engine/grimoire.ts:176-193`) ; un Sort connu offre son composant (`acheterLaComposante(membreId, spellId)`, payé de
-  la bourse du héros, NI en pistoles d'argent, LDB 46 l.107-113).
-- À valider (#4585) : la rangée des valeurs d'arrivée de « Autre carrière » garde sa hauteur, vide sans elles ; les
-  Compétences à augmenter défilent sous leur tête ; le pied de l'identité qui progresse prend toute sa place ; les
-  mesures du dossier d'une possession tiennent un bloc de deux mesures, vide en partie pour une seule.
-- À valider : onglet de la fiche ou écran à part ; Compétences hors carrière repliées ; achat immédiat sans panier ;
-  « Désigner » séparé de l'achat ; nombres d'exemple (PX, niveaux, bourse).
-
-## progression-changement-de-carriere
-- Niveau 2 achevé : le chemin des quatre niveaux en stations, le niveau inférieur et le suivant pressables à
-  100 PX, le niveau 4 hors d'atteinte (LDB 07 l.137) ; la page du niveau suivant (« Devenir Maîtresse Sorcière
-  100 PX ») ; une autre carrière par Classe avec son prix (LDB 07 l.144 ; `src/engine/advancement.ts:230-253`).
-  Panneau fermé par la croix.
-- Changement voulu de l'image : la station 4, hors d'atteinte, dit au survol « saut de niveau impossible (option MJ
-  requise) » (texte du noyau, `src/engine/advancement.ts:230-253`).
-- État `saut` (`progression-changement-de-carriere-saut`) : règle optionnelle `progression-saut-de-niveau` active
-  (`src/data/reglesOptionnelles.json:818` ; LDB 07 l.140, l.148) : toute station se presse, la page est celle du
-  niveau visé, « Autre carrière » offre le choix du niveau d'arrivée (`changerDeCarriere(membreId, newCareer, newLevel)`).
-- À valider : seules les carrières du Livre de base listées ; la restriction des Sorciers (LDB 07 l.148) n'est pas
-  vérifiée par le noyau, donc pas dessinée ; plaque de confirmation de la colonne Carrière non dessinée.
 
 ## fiche-possessions
 Section « Possessions » de la fiche jugée (`../maquettes/fiche-du-heros.jpg`), écran `fiche-du-heros` ; quatre états du
@@ -241,7 +204,9 @@ ouvert à droite, sans que la page bouge. Elle change la disposition validée le
 - Une seule forme de chose ouverte, celle de l'objet : le cartouche, les faits, le texte du livre qui défile et sa
   source, les listes à choisir, les gestes, « Ouvrir au Codex » le dernier. États `fiche-competence-ouverte`,
   `fiche-talent-ouvert`, `fiche-sort-ouvert`, `fiche-caracteristique-ouverte`, `fiche-etat-ouvert`,
-  `fiche-carriere-ouverte` (le niveau suivant et le changement de carrière se jouent là), `fiche-armure-vide-ouverte`
+  `fiche-carriere-ouverte` (ce que le niveau demande encore, ses niveaux, puis le texte du livre et les autres carrières ;
+  le niveau suivant se prend là), `fiche-niveau-ouvert` (tout niveau pressé dit ce qu'il donne avant d'y passer, le geste
+  « Devenir » à son coût ou refusé), `fiche-armure-vide-ouverte`
   (une couche vide ouvre la localisation et ce qu'elle peut porter). Trait, Atout d'arme et espèce prennent la même
   forme, sans état à eux.
 - Les Augmentations (feuille de personnage, LDB ; `CRB 007`) : une case du profil augmentée dit sous sa valeur
@@ -249,7 +214,8 @@ ouvert à droite, sans que la page bouge. Elle change la disposition validée le
   le geste qui en achète une au bout de sa ligne, son coût en PX, refusé en bulle. Les Talents et les Sorts offerts
   suivent ceux acquis, sous « À apprendre ». Les PX se lisent à côté de la bourse. États
   `fiche-competences-augmentations` et `fiche-competences-augmentations-5e` (une Augmentation y vaut +5, `CRB 015 l.7`).
-- L'onglet Progression sort : l'achat vit sur la ligne de la Compétence, du Talent ou du Sort, dans le volet de la
+- L'onglet Progression sort, et les deux écrans séparés de la dépense d'expérience et du changement de carrière (choix
+  de Clément du 2026-12-22, « Dans la fiche », #7160) : l'achat vit sur la ligne de la Compétence, du Talent ou du Sort, dans le volet de la
   Caractéristique et dans celui de la carrière.
 - Les Panoplies disent à quoi elles servent au survol de leur titre.
 - À valider : noms, coûts et refus d'exemple ; la rééducation de la main secondaire n'a pas encore de place.

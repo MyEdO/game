@@ -390,6 +390,22 @@
     "marqueVisuel": "garde"
   },
   {
+    "id": "action-de-plus",
+    "type": "actions",
+    "label": "Action de plus",
+    "icon": "action/attaque-gratuite",
+    "surface": "situation",
+    "gate": "action-de-plus-offerte",
+    "run": "prendreLActionDePlus",
+    "coutAction": "gratuit",
+    "source": {
+      "book": "archives-de-l-empire-2",
+      "page": 59,
+      "note": "ADE II 04 l.238"
+    },
+    "rendu": null
+  },
+  {
     "id": "desengagement",
     "type": "actions",
     "label": "Se désengager",
@@ -424,7 +440,7 @@
     ],
     "run": "quitterLeCombat",
     "coutAction": "mouvement",
-    "maison": "un camp met fin au combat en fuyant, sans que le livre dise où sa fuite s’achève : au bord du plateau ou à un accès, libre de tout Engagement, pour le Mouvement du Tour. Le dernier héros sorti, le combat est fui : les alliés suivent, les héros tombés sont ramenés comme après une défaite, aucune poursuite ne s’ouvre et l’adversaire garde le terrain.",
+    "maison": "un camp met fin au combat en fuyant, sans que le livre dise où sa fuite s’achève : au bord du plateau ou à un accès, libre de tout Engagement, pour le Mouvement du Tour. Le dernier héros sorti, le combat est fui : les alliés suivent, les héros tombés sont ramenés comme après une défaite, et l’adversaire garde le terrain. Un adversaire en état de courir les poursuit d’abord : rattrapés, ils reprennent le même combat.",
     "rule": {
       "id": "fuite",
       "type": "regle"
@@ -450,12 +466,34 @@
     "label": "Lancer ce sort",
     "icon": "action/incanter",
     "surface": "gestes",
-    "gate": "action-libre-hors-frenesie",
+    "gate": [
+      "action-libre-hors-frenesie",
+      "mains-pour-le-grimoire"
+    ],
     "run": "incanterLeSort",
     "armed": true,
     "mode": "incantation",
     "candidates": "sorts-du-heros",
     "coutAction": "action",
+    "rendu": null
+  },
+  {
+    "id": "lecture-de-parchemin",
+    "type": "actions",
+    "label": "Lire un parchemin",
+    "icon": "action/incanter",
+    "surface": "gestes",
+    "gate": "action-libre-hors-frenesie",
+    "run": "incanterLeSort",
+    "armed": true,
+    "mode": "incantation",
+    "candidates": "parchemins",
+    "coutAction": "action",
+    "source": {
+      "book": "archives-de-l-empire-2",
+      "page": 65,
+      "note": "ADE II 04 l.420-422"
+    },
     "rendu": null
   },
   {
@@ -469,7 +507,8 @@
     },
     "gate": [
       "action-libre-hors-frenesie",
-      "sort-focalisable"
+      "sort-focalisable",
+      "mains-pour-le-grimoire"
     ],
     "run": "focaliserLeSort",
     "candidates": "sorts-du-heros",

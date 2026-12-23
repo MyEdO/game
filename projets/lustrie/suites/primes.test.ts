@@ -1,0 +1,47 @@
+/** La prime de Skeggi (MyEdO/game#7467) : le déserteur levé au Cast Away est affiché au tableau de la tour d'Eriksson, à
+ *  côté de la chasse au butin ; la compagnie du joueur prend l'avis, le rejoint, le prend, et la Bande du sterk, à qui il
+ *  est remis, paie cinq couronnes. Lustria 22 l.17 ; DSLF 102 ; DSLF 104 l.15-29, l.83 */
+import { describe, expect, it } from 'vitest';
+import { bourseDeLaCompagnie, idDeLieuSchema, PA_PER_CO, placeDuHeros, toBrass } from '../../../src/noyau';
+import { contratsOuverts } from '../../../src/noyau/lieuFlow';
+import { mandatsOuverts } from '../../../src/noyau/mandats';
+import { poserLesDes } from '../../../src/engine/desDesTests.testkit';
+import { partie } from '../skeggi';
+import { avecLaCompagnieSauvee, deLaFaction, rechargerAvec, type Ouverte } from './skeggi.testkit';
+
+const [TOUR, CAST_AWAY] = ['tour-d-eriksson', 'cast-away'].map((l) => idDeLieuSchema.parse(l));
+
+/** La compagnie `id`, posée au lieu `lieu`, au joueur. */
+const auJoueurEn = (x: Ouverte, id: string, lieu: typeof TOUR): Ouverte =>
+  rechargerAvec(x, (data) => avecLaCompagnieSauvee(data, id, ({ pilotage: _ia, ...c }) => ({ ...c, position: { lieu } })));
+
+describe('la prime du déserteur, au tableau de la tour d’Eriksson (MyEdO/game#7467)', () => {
+  it('levé au Cast Away, affiché à la tour ; pris par le joueur, il est remis à la Bande, qui paie cinq couronnes', () => {
+    let x = partie.ouvrir(1);
+    try {
+      partie.jouerLeTour(x);
+      const [mandat] = mandatsOuverts(x.partie.etat());
+      expect(mandat, 'le déserteur de la semaine').toMatchObject({ mandat: { lieu: TOUR, vivant: 5 * PA_PER_CO, poseur: 'bande-du-sterk' } });
+      const cible = mandat.cible.id;
+      const preneur = deLaFaction(partie.sauver(x, '2026-01-01T00:00:00.000Z').data, 'defricheurs-du-cap').id;
+      x = auJoueurEn(x, preneur, TOUR);
+      expect(contratsOuverts(x.partie.etat(), TOUR, preneur).length, 'l’avis au tableau').toBe(1);
+      x.partie.envoyer({ type: 'prendreLOffre', args: ['tableau-de-la-place', `mandat-${TOUR}-${cible}`, preneur] } as never);
+      expect(x.partie.etat().objectives.filter((o) => o.mandat)).toMatchObject([{ mandat: { cible, lieu: TOUR } }]);
+      x = auJoueurEn(x, preneur, CAST_AWAY);
+      poserLesDes({ intimidation: 1, calme: 99 });
+      partie.jouerLeTour(x);
+      expect(x.partie.etat().faitsDuTour.flatMap(({ fait }) => (fait.genre === 'chasse' ? [fait] : []))).toMatchObject([{ issue: 'pris', chasseur: { id: preneur }, cible: { id: cible } }]);
+      const place = placeDuHeros(x.partie.etat(), cible)!;
+      expect(x.partie.etat().compagnies.find((c) => 'compagnie' in place && c.id === place.compagnie)?.faction, 'remis à qui paie').toBe('bande-du-sterk');
+      x = auJoueurEn(x, preneur, TOUR);
+      const avant = toBrass(bourseDeLaCompagnie(x.partie.etat(), preneur));
+      partie.jouerLeTour(x);
+      expect(x.partie.etat().objectives.filter((o) => o.montantAuSolde === 5 * PA_PER_CO && o.id.startsWith('mandat-'))).toEqual([]);
+      expect(x.partie.etat().faitsDuTour.some(({ fait }) => fait.genre === 'objectif-rempli' && fait.porteur?.id === preneur && fait.paye === 5 * PA_PER_CO), 'la prime touchée').toBe(true);
+      expect(toBrass(bourseDeLaCompagnie(x.partie.etat(), preneur))).toBeGreaterThan(avant);
+    } finally {
+      x.partie.fermer();
+    }
+  }, 180_000);
+});

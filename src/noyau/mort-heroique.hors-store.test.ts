@@ -55,7 +55,7 @@ const souvenirs = (c: Combatant, psychGroups: readonly string[], ailleurs = fals
   testValueParts(c, { skill: { id: 'calme' }, ...(ailleurs ? {} : { contexte: 'psych' }), psychGroups }, undefined, CAT).filter((l) => l.label.includes('Mort héroïque'));
 
 /** Le souvenir d'un fait, aux témoins, que sa seule donnée écrit. */
-const AUX_TEMOINS = { kind: 'effet', effet: { type: 'ops', on: 'temoins', ops: [{ op: 'testMod', amount: -20, contexte: 'psych', groupesAdverses: true }] } };
+const AUX_TEMOINS = { kind: 'effet', effet: { type: 'ops', on: 'compagnonsTemoins', ops: [{ op: 'testMod', amount: -20, contexte: 'psych', groupesAdverses: true }] } };
 /** Le catalogue du banc où la règle « Chute qui ébranle » joue `flow` à `trigger`. */
 function avecSouvenir(trigger: string, flow: object): Catalogue {
   const livre = livreDe(CAT);
@@ -180,7 +180,7 @@ describe('la mort héroïque', () => {
 
   it('la grammaire refuse les témoins et les Groupes adverses hors d’un effet déclenché que son émetteur fige', () => {
     const declenche = { trigger: 'onHit', on: 'soi', flow: AUX_TEMOINS };
-    const nomme = { trigger: 'onHit', on: 'soi', flow: { kind: 'effet', effet: { type: 'ops', on: 'temoins', ops: [{ op: 'testMod', amount: 20 }] } } };
+    const nomme = { trigger: 'onHit', on: 'soi', flow: { kind: 'effet', effet: { type: 'ops', on: 'compagnonsTemoins', ops: [{ op: 'testMod', amount: 20 }] } } };
     expect(parserSousCatalogue(triggeredEffectSchema, declenche, CAT).success).toBe(true);
     for (const effet of [declenche, nomme]) expect(parserSousCatalogue(effetDeclencheHorsSourcesSchema, effet, CAT).success).toBe(false);
     for (const trigger of DECLENCHEURS_HORS_COMBAT) {

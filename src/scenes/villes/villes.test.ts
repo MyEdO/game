@@ -6,7 +6,7 @@ import { dansLeContour, seCoupent } from '../../geometry/contour';
 import { atelierDuMonde, decorsDuBati } from '../../noyau/monde/bati/atelierDuMonde';
 import { battantDePorte, battantsOuverts, vantauxDePorte } from '../../noyau/monde/bati/charniere';
 import { maisonsVoisines, signalementsDuBatiment } from '../../noyau/monde/batiment/verifications';
-import { EYE_H } from '../../noyau/monde/iso';
+import { EYE_H } from '../../noyau/monde/relief';
 import type { Scene } from '../../noyau/monde/scene';
 import { obstaclesDesDecors } from '../../noyau/monde/volume/partsDesCases';
 import { lireVille, scenarioDeVille } from './ville';
@@ -34,6 +34,13 @@ const seTouchent = (p: Plein, q: Plein) => auMemeNiveau(p, q)
   && (cotesDe(p).some((s) => cotesDe(q).some((t) => seCoupent(s.a, s.b, t.a, t.b))) || dansLeContour(p.contour[0], q.contour) || dansLeContour(q.contour[0], p.contour));
 
 describe.each(fichiers)('%s', (fichier) => {
+  it('ne pose aucun décor d’un secteur dans une maison d’un autre', () => {
+    const { secteurs } = lireVille(JSON.parse(readFileSync(`${import.meta.dirname}/${fichier}`, 'utf8')), cat);
+    const maisons = secteurs.flatMap(({ id: secteur, emprises }) => emprises.map(({ id, contour }) => ({ secteur, id, contour })));
+    expect(secteurs.flatMap(({ id, decors }) => decors.flatMap((d) => maisons
+      .filter((m) => m.secteur !== id && dansLeContour(d.pos, m.contour)).map((m) => `${d.id} dans ${m.id}`)))).toEqual([]);
+  });
+
   it('dessert chaque étage de chaque maison, et toutes les pièces de ses bâtiments entre leurs portes ouvertes, leurs meubles et les maisons voisines, relie chaque foyer au toit, et ne pose aucun meuble dans un conduit ni devant une porte qui s’ouvre', () => {
     const ville = lireVille(JSON.parse(readFileSync(`${import.meta.dirname}/${fichier}`, 'utf8')), cat);
     const defauts = ville.secteurs.flatMap(({ id }) => {
@@ -43,7 +50,7 @@ describe.each(fichiers)('%s', (fichier) => {
       if (!maisons.length && !scene.batiments?.length) return [];
       const decors = decorsDuBati(scene, cat);
       const { escaliers, batiments, plans, sansAcces, conduits, portes } = atelierDuMonde(scene, decors);
-      const froids = decors.foyers.filter(({ sommetM }) => !conduits.some((c) => Math.abs(c.bas - sommetM) < 1e-6));
+      const froids = decors.foyers.filter(({ solM, sommetM }) => !conduits.some((c) => Math.abs(c.bas - solM - sommetM) < 1e-6));
       const desservies = new Set([...escaliers.map((s) => s.emprise), ...batiments.flatMap((b) => b.emprises)]);
       const isoles = maisons.filter((e) => !desservies.has(e.id) || sansAcces.some((s) => s.emprise === e.id && s.niveaux.some((n) => n < etagesDe(e))));
       const meubles = obstaclesDesDecors(scene, cat, EYE_H), pleins = [...battantsOuverts(portes), ...conduits, ...meubles];

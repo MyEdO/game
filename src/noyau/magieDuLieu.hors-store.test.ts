@@ -1,0 +1,94 @@
+/** La magie du lieu : celle de la scène où se tient le groupe, aucune ailleurs. VDM 14 l.7-24 ; EER 084 l.7 ; LDB 23 l.5 */
+import { beforeEach, describe, expect, it } from 'vitest';
+import { idsDeTest } from '../engine/idsDeTest.testkit';
+import { lieuDeTest } from '../engine/lieuDeTest.testkit';
+import type { MagicEnvironment } from '../engine/magicEnvironment';
+import { ouvrirLeBanc, type Banc } from './banc.testkit';
+import { draineCascade } from './cascade.testkit';
+import { herosDeScenario } from '../scenes/test-scenarios/_heros';
+import { emptyScene, type Scene } from './monde/scene';
+import type { MapRouteTrace, WorldMap } from './worldMap';
+import { magieDuLieu } from './magieDuLieu';
+import { chargerLaSave, exporterLaSauvegarde, lireSave, snapshotSave } from './persistance/save';
+
+let banc: Banc;
+beforeEach(() => { banc = ouvrirLeBanc(); });
+const get = () => banc.getState();
+
+/** Un état magique où chaque axe est posé, sur des entrées du catalogue du banc. */
+const etatMagique = (rang: number): MagicEnvironment => {
+  const { saturationLevels, phenomena } = get().catalogue['arcane-phenomena.json'];
+  return { saturationLevelId: saturationLevels[rang].id, dominantWinds: ['feu'], phenomena: [{ id: phenomena[rang].id, dr: 1, winds: ['feu'] }] };
+};
+const scene = (id: string, magie?: MagicEnvironment): Scene => ({ ...emptyScene(id, 10, 10), label: id, ...(magie && { magie }) });
+
+const carte = (route: Partial<MapRouteTrace> = {}): WorldMap => ({
+  id: 'carte-test', label: 'Carte de test',
+  places: [
+    { id: lieuDeTest('pa'), label: 'Départ', pos: { x: 20, y: 50 }, scene: { id: 'depart' } },
+    { id: lieuDeTest('pb'), label: 'Arrivée', pos: { x: 70, y: 40 }, scene: { id: 'arrivee' } },
+  ],
+  routes: [{ id: 'r1', a: { id: lieuDeTest('pa') }, b: { id: lieuDeTest('pb') }, km: 12, modes: ['pied'], perilDie: 0, ...route }],
+});
+
+/** La partie s'ouvre au départ, un sorcier pour groupe ; chaque scène déclare un état magique qui lui est propre. */
+const ouvrir = (route?: Partial<MapRouteTrace>) => {
+  const sorcier = herosDeScenario(idsDeTest, 'sorcier');
+  sorcier.spells = ['arme-aethyrique'];
+  banc.setState({ party: [sorcier] });
+  get().chargerLeProjet({ scenes: [scene('depart', etatMagique(0)), scene('arrivee', etatMagique(1)), scene('halte', etatMagique(2))], entryId: 'depart', worldMap: carte(route), projet: null });
+  return sorcier;
+};
+
+describe('magieDuLieu — l’état magique du lieu où se tient le groupe', () => {
+  it('rend celui de la scène, vide quand elle n’en déclare pas, vide sans scène', () => {
+    expect(magieDuLieu(get()), 'aucune scène ouverte').toEqual({});
+    ouvrir();
+    expect(magieDuLieu(get())).toEqual(etatMagique(0));
+    get().entrerDansLaScene(scene('nue'));
+    expect(magieDuLieu(get())).toEqual({});
+  });
+
+  it('en intermède, le groupe n’est pas dans la scène : vide', () => {
+    ouvrir();
+    get().ouvrirLInterlude(1);
+    expect(get().interlude).not.toBeNull();
+    expect(get().scene?.magie, 'la scène reste en état').toEqual(etatMagique(0));
+    expect(magieDuLieu(get())).toEqual({});
+  });
+
+  it('en route, un sort se lance et la scène quittée reste en état : sa magie n’y vaut pas', () => {
+    const sorcier = ouvrir({ km: 60 });
+    get().partirEnVoyage('r1', 'pied');
+    draineCascade(get);
+    expect([get().travelPlan?.interrupted, get().scene?.id]).toEqual([false, 'depart']);
+    get().incanterLeSort(sorcier.id, 'arme-aethyrique');
+    expect(get().pendingCast?.casterId, 'l’Incantation s’ouvre en route').toBe(sorcier.id);
+    expect(magieDuLieu(get())).toEqual({});
+  });
+
+  it('une péripétie mène à une scène : la sienne, une fois le récit acquitté ; la route reprise, aucune ; l’arrivée, celle du lieu exploré', () => {
+    ouvrir({ perils: [{ label: 'Halte forcée', chancePct: 100, effects: [{ type: 'transition', scene: { id: 'halte' } }] }] });
+    get().partirEnVoyage('r1', 'pied');
+    draineCascade(get);
+    expect([get().travelPlan?.interrupted, get().scene?.id], 'le récit attend, la scène quittée est encore en état').toEqual([true, 'depart']);
+    expect(magieDuLieu(get())).toEqual({});
+    get().fenetreFermer('recitDeVoyage');
+    expect(get().scene?.id).toBe('halte');
+    expect(magieDuLieu(get())).toEqual(etatMagique(2));
+    get().reprendreLeVoyage();
+    expect([get().travelPlan, get().scene?.id], 'arrivé, la scène de la halte est encore en état').toEqual([null, 'halte']);
+    expect(magieDuLieu(get())).toEqual({});
+    get().fenetreFermer('recitDeVoyage');
+    get().fenetreFermer('ecranDuLieu');
+    expect(get().scene?.id).toBe('arrivee');
+    expect(magieDuLieu(get())).toEqual(etatMagique(1));
+  });
+
+  it('une partie sauvegardée dans la scène la retrouve à la reprise', () => {
+    ouvrir();
+    const lue = lireSave(exporterLaSauvegarde(snapshotSave(get(), '2026-12-22T00:00:00Z')), null, get().catalogue);
+    if (typeof lue === 'string') throw new Error(`sauvegarde refusée : ${lue}`);
+    expect(magieDuLieu(chargerLaSave(lue, get().catalogue).etat)).toEqual(etatMagique(0));
+  });
+});

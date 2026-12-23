@@ -1,3 +1,4 @@
+import { auxDes } from './maladie.testkit';
 /**
  * Un symptôme octroyé sans maladie (op `grantSymptom` sans `disease`) vit le temps de son effet porteur et se lit par la
  * porte unique des symptômes actifs (`activeSymptoms`) : passifs, capacités, `blocksHealing`, aggravation, cycle quotidien.
@@ -23,6 +24,7 @@ import { activeSymptoms, diseasePassiveOps } from './passifsDeMaladie';
 import { dailyDiseaseUpkeep } from './rest';
 import type { Combatant, EffectSource } from './types';
 import { porteEntretien } from './upkeepPorte.testkit';
+import { issueDeMarge } from './issueDeTest';
 
 type Symptome = NonNullable<LivreDeTest['symptoms.json']>[number];
 type Maladie = NonNullable<LivreDeTest['maladies.json']>[number];
@@ -102,7 +104,7 @@ describe('porte des symptômes actifs : l’octroi sans maladie', () => {
     applyOps(c, [octroi(OCTROYE.id)], ctx());
     expect(c.activeEffects).toHaveLength(1);
     const juck = combattantDeTest();
-    applyOps(juck, [octroi(OCTROYE.id, { durationMinutes: { sum: [40, { times: { of: { sl: true }, factor: -10 } }] } })], ctx({ sl: -3 }));
+    applyOps(juck, [octroi(OCTROYE.id, { durationMinutes: { sum: [40, { times: { of: { sl: true }, factor: -10 } }] } })], ctx({ issue: issueDeMarge(-3) }));
     expect(juck.activeEffects?.[0].duration).toEqual({ scale: 'clock', until: 70 });
   });
 
@@ -117,7 +119,7 @@ describe('cycle quotidien d’un symptôme octroyé', () => {
   it('un héros sans maladie doit le Test du cycle au nom de l’objet qui l’octroie', () => {
     const c = empoisonne();
     const { specs, defer } = porteEntretien();
-    dailyDiseaseUpkeep(c, aucunDe, defer, false, undefined, cat);
+    dailyDiseaseUpkeep(c, auxDes(aucunDe, cat), defer, false, undefined, cat);
     expect(specs.map((s) => [s.kind, s.difficulty, s.test, s.meta])).toEqual([[
       'maladie-test-quotidien', 'accessible', { skill: { id: 'resistance' } },
       { source: POISON, symptomId: OCTROYE.id, opsEchec: [{ op: 'condition', id: { id: 'extenue' } }] },
@@ -126,7 +128,7 @@ describe('cycle quotidien d’un symptôme octroyé', () => {
 
   it('sa conséquence certaine s’applique au nom de l’objet', () => {
     const c = empoisonne(CERTAIN.id);
-    const journal = dailyDiseaseUpkeep(c, aucunDe, porteEntretien().defer, false, undefined, cat);
+    const journal = dailyDiseaseUpkeep(c, auxDes(aucunDe, cat), porteEntretien().defer, false, undefined, cat);
     expect(c.conditions.map((e) => e.id)).toEqual(['sonne']);
     expect(journal.filter((e) => e.sorte === 'fait' && e.fait.genre === 'etat').map((e) => e.sorte === 'fait' && e.source)).toEqual([{ entite: POISON, libelle: 'Poison de fixture' }]);
   });
@@ -179,8 +181,8 @@ describe('seuil de DR lu sur une Caractéristique', () => {
   const cible = buildActorView(combattantDeTest({ characteristics: { endurance: 35 } }), cat);
 
   it('DR ≤ –BE : vrai à –BE, faux à –BE + 1', () => {
-    expect(evalCondition(seuil, { flags: {}, gameTime: 0, sl: -3, target: cible }, cat)).toBe(true);
-    expect(evalCondition(seuil, { flags: {}, gameTime: 0, sl: -2, target: cible }, cat)).toBe(false);
-    expect(evalCondition(seuil, { flags: {}, gameTime: 0, sl: -3 }, cat)).toBe(false);
+    expect(evalCondition(seuil, { flags: {}, gameTime: 0, issue: issueDeMarge(-3), target: cible }, cat)).toBe(true);
+    expect(evalCondition(seuil, { flags: {}, gameTime: 0, issue: issueDeMarge(-2), target: cible }, cat)).toBe(false);
+    expect(evalCondition(seuil, { flags: {}, gameTime: 0, issue: issueDeMarge(-3) }, cat)).toBe(false);
   });
 });

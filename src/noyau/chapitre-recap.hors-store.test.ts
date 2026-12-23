@@ -204,7 +204,7 @@ describe('la clôture se CONSOMME : « Terminer la séance » ferme le chapitre 
     runFlow(get, set, { kind: 'sequence', etapes: [
       { kind: 'effet', effet: { type: 'setObjective', id: 'porte', titre: 'Porté', desc: 'Porté', quand: { kind: 'flag', expr: 'fait' } } },
       { kind: 'effet', effet: poser('fait') },
-    ] }, 'porté', undefined, { heroId: 'b1' });
+    ] }, 'porté', { heroId: 'b1' });
     const partie = ouvrirLaPartie({ campaignNarratif: narratifClos });
     jouer(partie, { type: 'setObjective', id: 'tard', titre: 'Trop tard', desc: 'Trop tard', afterMinutes: 1 }, { type: 'setObjective', id: 'obj-1', titre: 'Atteindre Altdorf', desc: 'Atteindre Altdorf' });
     partie.etat().avancerLeTemps(10);

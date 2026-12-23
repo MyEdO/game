@@ -1,10 +1,12 @@
 /** Les lieux montrés sur la carte et les établissements qui les composent. La lecture se fait sur la partie
  * courante, y compris au retour d'un tour ou d'une activité. MyEdO/game#5236, #5481, #6503 */
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
+import { refLabel } from '../data/schemas/catalogue/libelles';
 import type { RefDeLieu } from '../data/schemas/grammaire/lieu';
 import { catalogueDu } from '../engine/catalogueDu';
 import { refusDAcces } from '../engine/flowCore';
-import { niveauEnVue, ravitaillementDuLieu, structuresVacantes } from '../engine/croissances';
+import { effectifsEnPlace, marqueDeLaSorte, marquesActives, niveauEnVue, ravitaillementDuLieu, structuresVacantes } from '../engine/croissances';
+import { garanti } from '../lib/garanti';
 import { condCtx } from './bourseFlow';
 import { tenueDuNoeud } from './carteEnVue';
 import { entrepriseDe, interetDu, niveauxEffectifs, sourcesDeLEntreprise } from './entreprises';
@@ -32,11 +34,12 @@ function entreprise(s: Etat, ref: RefDeLieu) {
   return {
     associes: Object.entries(e.investi).map(([id, apport]) => ({ nom: nomEnVue(s, id), apport })),
     dette: dette && { montant: dette.montant, creancier: dette.creancier, impayes: dette.impayes, interet: interetDu(s, ref) },
+    atelier: e.competence && refLabel('skills', e.competence, undefined, catalogueDu(s)),
     revenus: sourcesDeLEntreprise(s, ref).map(({ label, statut }) => ({ nom: label, statut })),
   };
 }
 
-/** Lustria 86 l.30-40, l.64 ; ADE3 06 l.22-46, 07 l.13-29, 09 l.11 */
+/** Lustria 86 l.30-40, l.64 ; ADE3 06 l.22-46, 07 l.13-29, 09 l.11 ; DSLF 060 ; Salzenmund 65 l.57-95 */
 export function domainesEnVue(s: Etat) {
   if (!s.worldMap) return [];
   const ici = lieuDuGroupe(s);
@@ -66,6 +69,11 @@ export function domainesEnVue(s: Etat) {
         return {
           id: service.id, nom: service.label, icone: serviceIcon(service), sorte: entreeDe('lieuxServices', service.kind, cat)?.label ?? service.label,
           tenue: ref && tenue(s, ref), niveau: bati?.niveau, effectif: bati && niveauEnVue(vue, id, bati),
+          places: bati && effectifsEnPlace(bati, cat).libres,
+          marques: bati ? marquesActives(bati).map(({ id: marque, compte, reste }) => {
+            const declaree = garanti(marqueDeLaSorte(bati.kind.id, marque, cat), marque, 'marque de la sorte');
+            return { nom: declaree.label, compte, reste, borne: declaree.duree?.borne };
+          }) : [],
           vacant, refus, desc: service.desc, entreprise: ref && entreprise(s, ref),
           offres: vacant || refus ? [] : service.offres.filter((o) => !refusDAcces(o, auLieu))
             .map((o) => ({ sens: o.negoce, nom: libelleDAction(o) })),

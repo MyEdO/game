@@ -14,6 +14,7 @@ import { objetTenu, weaponFromItem } from './items';
 import type { TriggeredEffect } from './flowCore';
 import type { Combatant, ItemInstance } from './types';
 import { dataLabel } from '../data/schemas/dataLabel';
+import { issueDeMarge } from './issueDeTest';
 
 /** Un fait `effet` attendu : son op appliquée, son sens, sa durée et l'arme qu'elle vise. */
 interface EffetAttendu { op: OpAppliquee; valeur?: -1; duree?: DureeDuFait; arme?: ObjetTenu }
@@ -71,6 +72,7 @@ export const MATRICE_DES_OPS_POSEES: readonly CasDOpPosee[] = [
   { nom: 'castPenalty', ops: [{ op: 'castPenalty', mod: -10, rounds: 4 }], attendus: () => unique({ op: 'castPenalty', mod: -10 }, { rounds: 4 }) },
   { nom: 'statusMod', ops: [{ op: 'statusMod', amount: -1 }], attendus: () => unique({ op: 'statusMod', amount: -1 }) },
   { nom: 'grantReverseToken', ops: [{ op: 'grantReverseToken', skill: { id: 'calme' }, contexte: 'psych' }], attendus: () => unique({ op: 'grantReverseToken', skill: { id: 'calme' }, contexte: 'psych' }) },
+  { nom: 'indiceMod', porteur: { traits: [{ id: 'demoniaque', value: 8 }] }, ops: [{ op: 'indiceMod', trait: { id: 'demoniaque' }, amount: { dice: { n: 1, sides: 10 } }, max: 10, durationRounds: 1 }], attendus: () => unique({ op: 'indiceMod', trait: { id: 'demoniaque' }, amount: 1, max: 10 }, { rounds: 1 }) },
   { nom: 'grantTrait', ops: [{ op: 'grantTrait', trait: { id: 'peur', value: 1 }, durationRounds: 7 }], attendus: () => unique({ op: 'grantTrait', trait: { id: 'peur', value: 1 } }, { rounds: 7 }) },
   {
     nom: 'removeTrait', ops: [{ op: 'grantTrait', trait: { id: 'peur', value: 1 } }, { op: 'removeTrait', trait: { id: 'peur' } }],
@@ -90,6 +92,7 @@ export const MATRICE_DES_OPS_POSEES: readonly CasDOpPosee[] = [
   { nom: 'preventInfection', porteur: { tookCriticalThisFight: true }, ops: [{ op: 'preventInfection' }], attendus: () => unique({ op: 'preventInfection' }) },
   { nom: 'grantTalent acquis', ops: [{ op: 'grantTalent', talent: { id: 'sorcier' } }], attendus: () => unique({ op: 'grantTalent', talent: { id: 'sorcier' } }) },
   { nom: 'grantTalent temporaire', ctx: PENDANT_3_ROUNDS, ops: [{ op: 'grantTalent', talent: { id: 'sorcier' } }], attendus: () => unique({ op: 'grantTalent', talent: { id: 'sorcier' } }, { rounds: 3 }) },
+  { nom: 'grantTalent renforçant le Talent possédé', ops: [{ op: 'grantTalent', talent: { id: 'sorcier' }, enPlus: 2 }], attendus: () => unique({ op: 'grantTalent', talent: { id: 'sorcier' }, enPlus: 2 }) },
   { nom: 'suppressTalents', ops: [{ op: 'suppressTalents', talents: [{ id: 'beni' }, { id: 'invocation' }], durationDays: 3 }], attendus: () => unique({ op: 'suppressTalents', talents: [{ id: 'beni' }, { id: 'invocation' }] }, { minutes: 3 * 24 * 60 }) },
   { nom: 'prayerForAction', ops: [{ op: 'prayerForAction', durationRounds: 5 }], attendus: () => unique({ op: 'prayerForAction' }, { rounds: 5 }) },
   { nom: 'forbidFlee', ctx: PENDANT_3_ROUNDS, ops: [{ op: 'forbidFlee' }], attendus: () => unique({ op: 'forbidFlee' }, { rounds: 3 }) },
@@ -108,11 +111,13 @@ export const MATRICE_DES_OPS_POSEES: readonly CasDOpPosee[] = [
   { nom: 'testDAgir', ops: [{ op: 'testDAgir', characteristic: 'force-mentale' }], attendus: () => unique({ op: 'testDAgir', characteristic: 'force-mentale' }) },
   { nom: 'noBreath', ops: [{ op: 'noBreath' }], attendus: () => unique({ op: 'noBreath' }) },
   { nom: 'weatherWard', ops: [{ op: 'weatherWard' }], attendus: () => unique({ op: 'weatherWard' }) },
+  { nom: 'conditionWard', ctx: PENDANT_3_ROUNDS, ops: [{ op: 'conditionWard', etats: ['en-flammes'] }], attendus: () => unique({ op: 'conditionWard', etats: ['en-flammes'] }, { rounds: 3 }) },
   { nom: 'deathWard', ops: [{ op: 'deathWard' }], attendus: () => unique({ op: 'deathWard' }) },
+  { nom: 'copierCaracteristique', ops: [{ op: 'copierCaracteristique', caracteristiques: ['force-mentale'] }], attendus: () => unique({ op: 'copierCaracteristique', caracteristiques: ['force-mentale'] }) },
   { nom: 'charDamage', ops: [{ op: 'charDamage', amount: { bonusOf: 'force-mentale' }, characteristic: 'endurance' }], attendus: () => unique({ op: 'charDamage', amount: 4, characteristic: 'endurance' }) },
   { nom: 'grantNaturalWeapon', ops: [{ op: 'grantNaturalWeapon', label: 'Griffes', damage: { bonusOf: 'force-mentale' } }], attendus: () => unique({ op: 'grantNaturalWeapon', label: 'Griffes', damage: 4 }) },
-  { nom: 'castWard', ctx: { sl: 4 }, ops: [{ op: 'castWard', radius: 4, mod: -20, perSL: { every: 2, radiusFormula: 1 } }], attendus: () => unique({ op: 'castWard', radius: 6, mod: -20 }) },
-  { nom: 'attackWardFM', ops: [{ op: 'attackWardFM' }], attendus: () => unique({ op: 'attackWardFM' }) },
+  { nom: 'castWard', ctx: { issue: issueDeMarge(4) }, ops: [{ op: 'castWard', radius: 4, mod: -20, perSL: { every: 2, radiusFormula: 1 } }], attendus: () => unique({ op: 'castWard', radius: 6, mod: -20 }) },
+  { nom: 'attackWardFM', ops: [{ op: 'attackWardFM', difficulty: 'accessible' }], attendus: () => unique({ op: 'attackWardFM', difficulty: 'accessible' }) },
   {
     nom: 'transform', ops: [{ op: 'transform', tag: 'forme-de-test', ops: [{ op: 'moveMod', mod: 1 }] }],
     attendus: () => [{ op: { op: 'moveMod', mod: 1 } }, { op: { op: 'transform', tag: 'forme-de-test', ops: [] } }],
@@ -131,11 +136,12 @@ export const MATRICE_DES_OPS_POSEES: readonly CasDOpPosee[] = [
   { nom: 'crewTestMod', ops: [{ op: 'crewTestMod', mod: 10 }], attendus: () => unique({ op: 'crewTestMod', mod: 10 }) },
   { nom: 'light', ctx: { defaultUntilTime: 10 }, ops: [{ op: 'light', radiusM: 10 }], attendus: () => unique({ op: 'light', radiusM: 10 }, { minutes: 10 }) },
   { nom: 'moveScale', ops: [{ op: 'moveScale', num: 1, den: 2, durationRounds: 2 }], attendus: () => unique({ op: 'moveScale', num: 1, den: 2 }, { rounds: 2 }) },
-  { nom: 'moveMod', ctx: { sl: 2 }, ops: [{ op: 'moveMod', mod: -1, perSL: { every: 1, amount: -1 } }], attendus: () => unique({ op: 'moveMod', mod: -3 }) },
+  { nom: 'moveMod', ctx: { issue: issueDeMarge(2) }, ops: [{ op: 'moveMod', mod: -1, perSL: { every: 1, amount: -1 } }], attendus: () => unique({ op: 'moveMod', mod: -3 }) },
   { nom: 'maxWeaponHands', ops: [{ op: 'maxWeaponHands', hands: 1 }], attendus: () => unique({ op: 'maxWeaponHands', hands: 1 }) },
   { nom: 'handGate', ctx: { location: 'brasD' }, ops: [{ op: 'handGate' }], attendus: () => unique({ op: 'handGate' }) },
   { nom: 'senseLoss', ops: [{ op: 'senseLoss', sense: 'vue' }], attendus: () => unique({ op: 'senseLoss', sense: 'vue' }) },
   { nom: 'loseTurn', ops: [{ op: 'loseTurn', what: 'action' }], attendus: () => unique({ op: 'loseTurn', what: 'action' }) },
+  { nom: 'premierEvite', ctx: { now: 600 }, ops: [{ op: 'premierEvite', quoi: 'blessureCritique', periode: 'jour' }], attendus: () => unique({ op: 'premierEvite', quoi: 'blessureCritique', periode: 'jour' }, { minutes: 840 }) },
   { nom: 'incomingAttackMod', ctx: PENDANT_3_ROUNDS, ops: [{ op: 'incomingAttackMod', mode: 'melee', amount: -10 }], attendus: () => unique({ op: 'incomingAttackMod', mode: 'melee', amount: -10 }, { rounds: 3 }) },
   {
     nom: 'aura', ops: [{ op: 'aura', rangeChar: 'force-mentale', affects: 'ennemis', passive: [{ op: 'testMod', amount: -10 }] }],
@@ -150,6 +156,14 @@ export const MATRICE_DES_OPS_POSEES: readonly CasDOpPosee[] = [
   { nom: 'maladresseIgnoree', ops: [{ op: 'maladresseIgnoree' }], attendus: () => unique({ op: 'maladresseIgnoree' }) },
   { nom: 'ambitionDePlus', ops: [{ op: 'ambitionDePlus' }], attendus: () => unique({ op: 'ambitionDePlus' }) },
   { nom: 'expertTrouve', ops: [{ op: 'expertTrouve' }], attendus: () => unique({ op: 'expertTrouve' }) },
+  {
+    nom: 'poserDesQualites', porteur: { ...ARME, items: [{ ...EPEE }] }, ctx: { objet: EPEE.uid }, ops: [{ op: 'poserDesQualites', qualites: [{ id: 'solide', value: 1 }, { id: 'laid' }] }],
+    attendus: () => unique({ op: 'poserDesQualites', qualites: [{ id: 'solide', value: 1 }, { id: 'laid' }] }, undefined, objetTenu(EPEE)),
+  },
+  {
+    nom: 'taillerLObjet', porteur: { ...ARME, items: [{ ...EPEE }] }, ctx: { objet: EPEE.uid }, ops: [{ op: 'taillerLObjet', pour: 'petite' }],
+    attendus: () => unique({ op: 'taillerLObjet', pour: 'petite' }, undefined, objetTenu(EPEE)),
+  },
   {
     nom: 'augmentWeapon', porteur: ARME, ctx: PENDANT_3_ROUNDS, ops: [{ op: 'augmentWeapon', addQualities: ['magique'], damageBonus: { bonusOf: 'force-mentale' } }],
     attendus: () => unique({ op: 'augmentWeapon', addQualities: ['magique'], damageBonus: 4 }, { rounds: 3 }, objetTenu(EPEE)),

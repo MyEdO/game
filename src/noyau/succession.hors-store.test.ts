@@ -1,10 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import { createHero } from '../engine/character';
-import { idsDeTest } from '../engine/idsDeTest.testkit';
+import { idsDeTest, rosterDeTest } from '../engine/idsDeTest.testkit';
+import type { IdDeHerosDuRoster } from '../lib/idDeHerosDuRoster';
 import { testScene } from '../scenes/test-fixture';
 import { ouvrirLeBanc } from './banc.testkit';
 import { placeDuHeros } from './compagnies';
-import { engage } from './creation/engagement.testkit';
+import { brouillonComplet, engage } from './creation/engagement.testkit';
 import { initialNet } from './etat';
 import { ecrireActeur } from './monde/combatants';
 import { withActingSeat } from './netOwnership';
@@ -13,7 +14,7 @@ import { lireSave, type SaveGame } from './persistance/save';
 
 /** CRB 021 l.203 */
 describe('succession de Destinée', () => {
-  it('un recruté reçoit le point une fois et garde son Destin courant en édition', () => {
+  it('un recruté reçoit le point une fois, et son édition, refusée en partie, lui laisse son Destin courant', () => {
     const banc = ouvrirLeBanc();
     const { actions, getState } = banc;
     actions.recruterLeHeros(engage('temoin'));
@@ -28,7 +29,8 @@ describe('succession de Destinée', () => {
 
     banc.setState((s) => ecrireActeur(s, 'successeur', (h) => ({ ...h, fate: 0 })));
     actions.remplacerLeHeros('successeur', engage('successeur', 'Héros édité'));
-    expect(getState().party[1]).toMatchObject({ id: 'successeur', fate: 0, label: 'Héros édité' });
+    expect(getState().refus?.raison).toEqual({ motif: 'editionEnPartie' });
+    expect(getState().party[1]).toMatchObject({ id: 'successeur', fate: 0, label: 'Héros successeur' });
     actions.recruterLeHeros(engage('suivant'));
     expect(getState().party[2].fate).toBe(temoin.fate);
     expect(getState().succession.droits).toEqual([{ ...droit, successeurId: 'successeur' }]);
@@ -168,6 +170,66 @@ describe('succession de Destinée', () => {
     actions.recruterLeHeros(engage('defunt'));
     expect(getState().party.map(({ id }) => id)).toEqual(['vivant']);
     expect(getState().succession.retires?.defunt).toEqual({ sortie: 'decede' });
+  });
+
+  /** Le héros édité `id` : son entrée de roster a un autre id que le sien (#6079). */
+  const engageEdite = (id: string, idDeRoster: IdDeHerosDuRoster) => ({ brouillon: brouillonComplet(`Héros ${id}`), id, idDeRoster });
+
+  it('un héros édité décédé ne revient ni sous son id, ni de son entrée de roster', () => {
+    const banc = ouvrirLeBanc();
+    const { actions, getState } = banc;
+    const entree = rosterDeTest('entree')('hero');
+    actions.lancerLaScene(testScene());
+    actions.recruterLeHeros(engage('temoin'));
+    actions.recruterLeHeros(engageEdite('defunt', entree));
+    banc.setState((s) => ecrireActeur(s, 'defunt', (h) => ({ ...h, dead: true, deces: { genre: 'noyade' } })));
+    actions.renvoyerLeHeros('defunt');
+    chargerSurLeBanc(banc, sauverLeBanc(banc));
+    banc.setState({ tailleDuGroupe: 4 });
+    for (const id of ['defunt', entree]) {
+      actions.recruterLeHeros(engage(id));
+      expect([getState().refus?.raison, getState().party.map((h) => h.id)], id).toEqual([{ motif: 'herosDecede' }, ['temoin']]);
+      banc.setState({ refus: null });
+    }
+  });
+
+  it('un héros édité renvoyé reprend de son entrée de roster sa prophétie et son Destin dépensé, sans nouveau droit', () => {
+    const banc = ouvrirLeBanc();
+    const { actions, getState } = banc;
+    const entree = rosterDeTest('entree')('hero');
+    actions.lancerLaScene(testScene());
+    const droit = { don: 'destin' as const, participantId: 0, sortantId: 'defunt' };
+    banc.setState({ succession: { titulaireParHeros: { defunt: 0, autre: 0 }, droits: [droit] } });
+    actions.recruterLeHeros(engageEdite('successeur', entree));
+    expect(getState().succession.droits, 'témoin : le droit reçu').toEqual([{ ...droit, successeurId: 'successeur' }]);
+    const destinee = { nature: 'convenue', texte: 'Lors de la dernière veille.' } as const;
+    banc.setState((s) => ecrireActeur(s, 'successeur', (h) => ({ ...h, fate: 0, destinee })));
+    actions.renvoyerLeHeros('successeur');
+    const ouvert = { don: 'destin' as const, participantId: 0, sortantId: 'autre' };
+    banc.setState((s) => ({ succession: { ...s.succession, droits: [...s.succession.droits, ouvert] } }));
+
+    for (const tour of ['repris', 'renvoyé puis repris encore']) {
+      chargerSurLeBanc(banc, sauverLeBanc(banc));
+      banc.setState({ tailleDuGroupe: 4 });
+      actions.recruterLeHeros(engage(entree));
+      expect(getState().party, tour).toMatchObject([{ id: entree, fate: 0, destinee }]);
+      expect(getState().succession.droits, tour).toEqual([{ ...droit, successeurId: entree }, ouvert]);
+      actions.renvoyerLeHeros(entree);
+    }
+  });
+
+  it('un héros édité renvoyé sans droit reçu ni prophétie ne prend de son entrée de roster aucun droit ouvert', () => {
+    const banc = ouvrirLeBanc();
+    const { actions, getState } = banc;
+    const entree = rosterDeTest('entree')('hero');
+    actions.lancerLaScene(testScene());
+    actions.recruterLeHeros(engageEdite('joue', entree));
+    const { fate } = getState().party[0];
+    actions.renvoyerLeHeros('joue');
+    const ouvert = { don: 'destin' as const, participantId: 0, sortantId: 'defunt' };
+    banc.setState((s) => ({ succession: { titulaireParHeros: { ...s.succession.titulaireParHeros, defunt: 0 }, droits: [ouvert] } }));
+    actions.recruterLeHeros(engage(entree));
+    expect([getState().party.map((h) => [h.id, h.fate]), getState().succession.droits]).toEqual([[[entree, fate]], [ouvert]]);
   });
 
   it('la lecture d’une save exige un droit unique et les titulaires de la même campagne', () => {

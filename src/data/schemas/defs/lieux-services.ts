@@ -8,11 +8,13 @@
  */
 import { z } from 'zod';
 import { document } from '../grammaire/document';
-import { ref } from '../grammaire/ref';
+import { ref, refs } from '../grammaire/ref';
 import { couchagesDAubergeSchema } from '../grammaire/hebergement';
 import { offresDEtablissementSchema } from '../grammaire/offre';
-import { evenementDInterludeSchema, marquesSchema, niveauxDEtablissementSchema, siegeSchema } from '../grammaire/etablissement';
+import { evenementDInterludeSchema, marquesSchema, niveauxDEtablissementSchema, refuserLesMarquesEtrangeres, siegeSchema } from '../grammaire/etablissement';
 import { geoleSchema } from '../grammaire/justice';
+import { conditionCondCtxSchema } from '../grammaire/campagne';
+import { refusDAccesSchema, refuserLAccesMuet } from '../grammaire/acces';
 import { rangeeDuMonde } from './tables';
 
 export const file = 'lieux-services.json';
@@ -39,15 +41,18 @@ const doc = document(
     couchages: couchagesDAubergeSchema.optional(),
     /** Ce que tout établissement de ce type offre au groupe (`placeServices`). */
     offres: offresDEtablissementSchema.optional(),
+    /** Les ateliers (`trappings.json`, `outillage`) où travaille un artisan dans la ville d'un établissement de cette sorte
+     *  en fonction (`metierDeLOuvrage`). LDB 23 l.76 */
+    ateliers: refs('trapping', { min: 1 }).optional(),
     /** Les niveaux où se développe un établissement de cette sorte, le niveau k au rang k − 1 ; l'établissement part du
      *  niveau 0, sa sorte et ce qu'il écrit. */
     niveaux: niveauxDEtablissementSchema.optional(),
     /** Un établissement de cette sorte bâti en partie est le bien du héros qui le bâtit (`batir`) : il le tient, seule son
      *  Activité le développe, et il disparaît en perdant son niveau 1. DSLF 058 l.5 ; DSLF 059 l.5, l.15-21 */
     bienDeHeros: z.literal(true).optional(),
-    /** L'Activité que le héros qui tient un établissement de cette sorte doit prendre à chaque interlude, dans sa ville ;
-     *  sans elle, l'établissement perd un niveau à la clôture (`entretiensManques`). DSLF 058 l.7 */
-    entretien: ref('activity').optional(),
+    /** Les Activités dont le héros qui tient un établissement de cette sorte doit prendre l'une à chaque interlude, dans sa
+     *  ville ; sans elle, l'établissement perd un niveau à la clôture (`entretiensManques`). DSLF 058 l.7 ; DSLF 099 l.45-51 */
+    entretien: refs('activity', { min: 1 }).optional(),
     /** Les états durables qu'un Événement pose sur un établissement de cette sorte (op `marquer`, `EtatDeLEtablissement.marques`).
      *  DSLF 060 */
     marques: marquesSchema.optional(),
@@ -71,6 +76,13 @@ const doc = document(
     evenements: z.array(rangeeDuMonde).min(1).max(2).optional(),
     /** Ce qu'un établissement de cette sorte garde de prisonniers (op `emprisonner`). DSLF 085 l.11, l.15 */
     geole: geoleSchema.optional(),
+    /** Un établissement de cette sorte affiche les primes des mandats de son lieu (`offresDesMandats`, `noyau/mandats.ts`).
+     *  DSLF 102 l.9 */
+    affiche: z.literal(true).optional(),
+    /** L'accès réservé des avis placardés (`Mandat.placarde`) de la ville où un établissement de cette sorte est bâti
+     *  (`offresDesMandats`). DSLF 104 l.39 */
+    avisSous: conditionCondCtxSchema.optional(),
+    refusDesAvis: refusDAccesSchema.optional(),
   },
   {
     hostLine: { label: 'Réplique d’accueil', hint: 'Phrase dite par l’interlocuteur statique du service' },
@@ -79,9 +91,10 @@ const doc = document(
     hebergement: { label: 'Hébergement', hint: 'Le service offre le couchage du lieu, à défaut celui de la scène liée' },
     couchages: { label: 'Couchages d’auberge', hint: 'Couchages et repas vendus par défaut par un établissement de ce type' },
     offres: { label: 'Offres', hint: 'Ce que tout établissement de ce type offre au groupe' },
+    ateliers: { label: 'Ateliers', hint: 'Les ateliers qu’un artisan trouve dans la ville d’un établissement de ce type' },
     niveaux: { label: 'Niveaux', hint: 'Les niveaux où se développe un établissement de ce type, du premier au dernier' },
     bienDeHeros: { label: 'Bien d’un héros', hint: 'Le héros qui bâtit un établissement de cette sorte le tient et le développe par son Activité' },
-    entretien: { label: 'Entretien', hint: 'L’Activité que son héros prend à chaque interlude, sans quoi l’établissement perd un niveau' },
+    entretien: { label: 'Entretien', hint: 'Les Activités dont son héros prend l’une à chaque interlude, sans quoi l’établissement perd un niveau' },
     marques: { label: 'Marques', hint: 'Les états durables que ses Événements posent sur un établissement de cette sorte' },
     evenementDInterlude: { label: 'Événement d’interlude', hint: 'La table que son héros tire pour lui à chaque interlude' },
     quotaParNiveau: { label: 'Quota par niveau', hint: 'Ce que son membre lui doit chaque mois, en pièces de son Échelon, par niveau de l’établissement' },
@@ -89,11 +102,22 @@ const doc = document(
     siege: { label: 'Siège', hint: 'Qui tient un établissement de cette sorte en fonction dirige le lieu, tant que la condition y est vraie' },
     creanciers: { label: 'Créanciers', hint: 'Les créanciers au choix des héros qui empruntent sur le crédit d’un niveau', texte: { regime: 'designation' } },
     geole: { label: 'Geôle', hint: 'Les prisonniers que garde un établissement de cette sorte' },
+    affiche: { label: 'Affiche les primes', hint: 'Les mandats du lieu s’y prennent, chacun un contrat' },
+    avisSous: { label: 'Avis réservés', hint: 'La condition pour prendre les avis placardés de sa ville' },
+    refusDesAvis: { label: 'Refus des avis', hint: 'Ce que lit le joueur quand les avis placardés lui sont fermés' },
     evenements: { label: 'Événements', hint: 'Les Événements de la sorte, joués à la place des Événements alternatifs d’une Entreprise' },
   },
   {
     codex: { keys: ['lieuxServices'] },
     edit: { dataset: 'lieuxServices' },
+  },
+  {
+    affinerEntree: (entree) =>
+      entree.superRefine((v, ctx) => {
+        const { avisSous: when, refusDesAvis: refus } = v as { avisSous?: unknown; refusDesAvis?: { texte: string } };
+        refuserLesMarquesEtrangeres(v, ctx);
+        refuserLAccesMuet({ when, ...(refus ? { refus } : {}) }, ctx, 'un avis', { when: 'avisSous', refus: 'refusDesAvis' });
+      }),
   },
 );
 

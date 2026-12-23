@@ -9,7 +9,7 @@
 import { describe, it, expect } from 'vitest';
 import { activitiesFor, STAGE_OUTCOME_AGG, type ActivityContext, type ActivityDef } from '../engine/activities';
 import { walkFlow } from '../engine/flowCore';
-import { ACTIVITIES, byId, rangeesDesSites } from './index';
+import { ACTIVITIES, byId, rangeesDesSites, regles } from './index';
 
 const CONTEXTS: ActivityContext[] = ['interlude', 'voyage', 'mer', 'bataille', 'bataille-round', 'auberge'];
 
@@ -33,11 +33,12 @@ describe('catalogue d’Activités livré', () => {
     }
   });
 
-  it('ids uniques ; une Activité sans contexte d’offre est une fouille que désigne une rangée de site', () => {
+  it('ids uniques ; une Activité sans contexte d’offre est une fouille que désigne une rangée de site, ou l’issue que désigne une règle (ADE II 04 l.102-115)', () => {
     const ids = ACTIVITIES.map((a) => a.id);
     expect(new Set(ids).size).toBe(ids.length);
     const fouilles = new Set(rangeesDesSites.flatMap((r) => r.fouilles));
-    expect(ACTIVITIES.filter((a) => !a.contexts.length).map((a) => a.id).sort()).toEqual([...fouilles].sort());
+    const issues = regles.flatMap((r) => (r.creationDArtefact ? [r.creationDArtefact.produitFini.id] : []));
+    expect(ACTIVITIES.filter((a) => !a.contexts.length).map((a) => a.id).sort()).toEqual([...fouilles, ...issues].sort());
   });
 
   it('toute compétence référencée (`tests[].skill.id`) résout dans le catalogue de Compétences', () => {

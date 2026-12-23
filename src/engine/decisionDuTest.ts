@@ -19,7 +19,7 @@ import { peutLancerLeTest } from './structures';
 import { dosageDe, dosesALaTaille } from './size';
 
 /** Ce que la décision lit d'un Test : le jet et sa décision, son soutien, sa menace et ses doses. */
-type TestAResoudre = JetDecidable & Pick<FlowTest, 'noSupport' | 'menace' | 'doses' | 'psychGroups'>;
+type TestAResoudre = JetDecidable & Pick<FlowTest, 'noSupport' | 'menace' | 'doses' | 'contexte' | 'psychGroups'>;
 
 /** Ce que la décision lit hors du Test. */
 export interface ContexteDuTest {

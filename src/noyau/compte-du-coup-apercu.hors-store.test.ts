@@ -2,7 +2,6 @@ import { hitLocationByShape } from '../engine/localisationDuCoup';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
-import { battleRng } from './battleRng';
 import { applyAttackResult } from './combatFlow';
 import { fenetreDAttaque } from './fenetreDAttaque';
 import { inBattleId } from './monde/combatants';
@@ -18,11 +17,12 @@ import {
   resolveStrayRangedHit,
   coupAApplique,
   coupApplique,
+  localisationATirer,
   type AttackResult,
 } from '../engine/combat';
 import { cibleDuJetDeCombat, evaluateTest, reverseRoll } from '../engine/tests';
-import { makeRNG } from '../engine/dice';
-import { armureUtilisable, recomputeLoadout } from '../engine/items';
+import { recomputeLoadout } from '../engine/items';
+import { armureUtilisable } from '../engine/pieceDArmure';
 import { reglerLaPartie } from './reglesDeLaPartie.testkit';
 import { testScene } from '../scenes/test-fixture';
 import { locationLabel, type Combatant, type HitLocation, type ItemInstance, type Weapon } from '../engine/types';
@@ -30,11 +30,14 @@ import { blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { redigerLEntree } from '../hote/journal';
 import { texteRedige } from '../hote/journal.testkit';
 import { tirDOrigine } from '../engine/tests.testkit';
+import { deDeLaLocalisation } from '../engine/critical.testkit';
+import { bus, EVT } from './bus';
+import { t } from '../i18n';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
 
-/** Aperçu au jet = application : LDB 18 l.44, l.53, l.55 ; LDB 63 l.19, l.21, l.30, l.32, l.78 ; LDB 60 l.50 ;
+/** Aperçu au jet, compte au lieu tiré, application : LDB 18 l.44, l.53, l.55 ; LDB 63 l.19, l.21, l.30, l.32, l.78 ; LDB 60 l.50 ;
  *  AA 07 l.65 ; #1595 c.6221792068 Q3, c.6228496170 Q1. */
 
 const epee = { label: 'Épée', type: 'melee', damage: { plusBF: true, flat: 4 }, qualities: [] } as unknown as Weapon;
@@ -61,73 +64,65 @@ function auJet({ seed, roll, paTouche = 0, pieces, tenue, current = 20 }: Jet, l
   cible.armour = { ...cible.armour, corps: Math.max(cible.armour.corps, paTouche) };
   cible.wounds = blessuresDeBase(20, current, cible);
   cible.important = true;
-  const res = rederivePassiveAttack(H, cible, epee, { roll, target: 90, success: true, sl: 0, isDouble: roll % 11 === 0 } as never, 'melee', { rng: battleRng() }, 'corps');
+  const res = rederivePassiveAttack(H, cible, epee, { roll, target: 90, success: true, sl: 0, isDouble: roll % 11 === 0 } as never, 'melee', {}, 'corps');
   return { H, cible, res };
 }
 
-/** Le premier jet dont la Localisation relancée quitte le corps. */
-function jetRelanceHorsDuCorps(roll: number): { seed: number; lieu: HitLocation } {
-  for (let seed = 1; seed < 200; seed++) {
-    const lieu = auJet({ seed, roll }).res.critLocation;
-    if (lieu && lieu !== 'corps') return { seed, lieu };
-  }
-  throw new Error('aucune graine');
-}
-
-/** L'aperçu au jet, puis l'application du MÊME coup, la cascade drainée ; `offertes` : fenêtres Dévier/Subir. */
+/** Le jet, dont la nouvelle Localisation reste à tirer, puis l'application du MÊME coup, son d100 posé sur `lieu` :
+ *  l'aperçu tait les Blessures, l'application suit le compte à `lieu` ; `offertes` : fenêtres Dévier/Subir. */
 function apercuPuisApplication(jet: Jet, lieu: HitLocation) {
   const offertes: string[] = [];
   const { H, cible, res } = auJet(jet, lieu);
-  expect(res.critLocation, 'le jet rejoue la même naissance').toBe(lieu);
-  const { entree, compte } = coupAuJet(cible, res, epee, H);
-  const ligne = redigerLEntree(entree);
-  const apercu = { critiques: compte.critiques.length, blessures: compte.blessures, lieu: compteDuCoup(res, epee, H, cible, 0).lieu, ligne };
+  expect(res.critLocation).toBe('aTirer');
+  const ligne = redigerLEntree(coupAuJet(cible, res, epee, H).entree);
+  const { compte } = compteDuCoup({ ...res, critLocation: lieu }, epee, H, cible, 0);
+  const attendu = { critiques: compte.critiques.length, blessures: compte.blessures, lieu };
   const intacte = structuredClone(cible);
   const touche = { woundsLost: res.woundsLost ?? 0, location: res.location };
+  let appliquee = res;
+  const lache = bus.on(EVT.ANIM_ATTACK, (p) => { if (p.kind === 'melee' && p.to === cible.id) appliquee = p.result; });
   applyAttackResult(banc.getState, banc.setState, H, cible, epee, res);
-  draineCascade(banc.getState, 200, () => 1, (etape) => {
+  draineCascade(banc.getState, 200, (e) => (e.kind === 'localisationDuCoup' ? deDeLaLocalisation(lieu, cible.bodyShape) : 1), (etape) => {
     if (!etape.options?.some((o) => o.key === 'subir')) return undefined;
     offertes.push(etape.id);
     return 'subir';
   });
+  lache();
   const apres = banc.getState().battle!.combatants.find((c) => c.id === cible.id)!;
-  const applique = { critiques: res.critiques ?? 0, blessures: res.woundsLost ?? 0, lieu: res.location };
-  return { apercu, applique, intacte, touche, res, apres, offertes };
+  const applique = { critiques: appliquee.critiques ?? 0, blessures: appliquee.woundsLost ?? 0, lieu: appliquee.location };
+  return { ligne, attendu, applique, intacte, touche, res, apres, offertes };
 }
 
-describe('aperçu au jet = application, par `compteDuCoup`', () => {
+describe('aperçu au jet, puis application au lieu tiré, par `compteDuCoup`', () => {
   beforeEach(() => { reglerLaPartie('combat-deviation-critique', false); });
 
+  const lieu: HitLocation = 'brasD';
+
   it("T1 'ldb' : un double, PA différents à la touche et au lieu relancé", () => {
-    const { seed, lieu } = jetRelanceHorsDuCorps(44);
-    const { apercu, applique, intacte, touche, res } = apercuPuisApplication({ seed, roll: 44, paTouche: 3 }, lieu);
+    const { ligne, attendu, applique, intacte, touche, res } = apercuPuisApplication({ seed: 1, roll: 44, paTouche: 3 }, lieu);
     expect(touche.location).toBe('corps');
-    const attendu = woundsAtCritLocation(res, epee, intacte, lieu);
-    expect(attendu, 'les Blessures au lieu relancé, sans les 3 PA du corps').toBeGreaterThan(touche.woundsLost);
-    expect(apercu.blessures).toBe(attendu);
-    expect(apercu.lieu).toBe(lieu);
-    expect(apercu.critiques).toBe(1);
-    expect(apercu.ligne).toContain(locationLabel(lieu, 'humanoide'));
-    expect(applique).toEqual({ critiques: apercu.critiques, blessures: apercu.blessures, lieu: apercu.lieu });
+    expect(attendu.blessures, 'les Blessures au lieu relancé').toBe(woundsAtCritLocation(res, epee, undefined, intacte, lieu));
+    expect(attendu.blessures, 'sans les 3 PA du corps').toBeGreaterThan(touche.woundsLost);
+    expect(attendu.critiques).toBe(1);
+    expect(ligne, 'LDB 18 l.53 : le lieu, donc les Blessures, restent à tirer').toContain(t('touche.nouvelleLocalisationATirer'));
+    expect(ligne).not.toContain('Blessures');
+    expect(applique).toEqual(attendu);
   });
 
   it('T1 Impénétrable : le double impair ignore le Coup Critique au lieu relancé', () => {
-    const { seed, lieu } = jetRelanceHorsDuCorps(33);
-    const { apercu, applique, apres } = apercuPuisApplication({ seed, roll: 33, pieces: (l) => [piece(['impenetrable'], 1, [l])] }, lieu);
-    expect(apercu.critiques, 'LDB 63 l.78').toBe(0);
+    const { attendu, applique, apres } = apercuPuisApplication({ seed: 1, roll: 33, pieces: (l) => [piece(['impenetrable'], 1, [l])] }, lieu);
+    expect(attendu.critiques, 'LDB 63 l.78').toBe(0);
     expect(apres.criticalWounds ?? 0).toBe(0);
-    expect(applique).toEqual({ critiques: apercu.critiques, blessures: apercu.blessures, lieu: apercu.lieu });
+    expect(applique).toEqual(attendu);
   });
 
   it('T1 Bâclée : les Blessures se lisent pièce cassée, et la pièce casse', () => {
-    const { seed, lieu } = jetRelanceHorsDuCorps(44);
-    const { apercu, applique, intacte, res, apres } = apercuPuisApplication({ seed, roll: 44, pieces: (l) => [piece(['bacle'], 2, [l])] }, lieu);
-    const attendu = woundsAtCritLocation(res, epee, apresDeviations(intacte, lieu, 0, { casse: true }), lieu);
-    expect(attendu, 'LDB 60 l.50 : la pièce cassée ne protège plus').toBe(woundsAtCritLocation(res, epee, intacte, lieu) + 2);
-    expect(apercu.blessures).toBe(attendu);
-    expect(apercu.critiques).toBe(1);
+    const { attendu, applique, intacte, res, apres } = apercuPuisApplication({ seed: 1, roll: 44, pieces: (l) => [piece(['bacle'], 2, [l])] }, lieu);
+    expect(attendu.blessures, 'LDB 60 l.50 : la pièce cassée ne protège plus').toBe(woundsAtCritLocation(res, epee, undefined, intacte, lieu) + 2);
+    expect(attendu.blessures).toBe(woundsAtCritLocation(res, epee, undefined, apresDeviations(intacte, lieu, 0, { casse: true }), lieu));
+    expect(attendu.critiques).toBe(1);
     expect(armureUtilisable(apres.items!.find((i) => i.uid === 'p1')!)).toBe(false);
-    expect(applique).toEqual({ critiques: apercu.critiques, blessures: apercu.blessures, lieu: apercu.lieu });
+    expect(applique).toEqual(attendu);
   });
 
   for (const [nom, sansPrise] of [
@@ -141,19 +136,19 @@ describe('aperçu au jet = application, par `compteDuCoup`', () => {
       const fleche = { ...arc, organicProjectile: true } as Weapon;
       return hitModifiers().find((h) => h.id === 'arrow-ward')!.toucher({ etat: banc.getState(), attacker: H, target: c, weapon: fleche, attaque: 'distance', res: r, differe: false }).res;
     }],
-  ] as const) it(nom + ' : un coup sans prise qui porte un critLocation ne relance pas, 0 Blessure (LDB 14 l.159 ; LDB 85 l.98 ; LDB 47)', () => {
-    const { seed, lieu } = jetRelanceHorsDuCorps(44);
-    const { H, cible, res } = auJet({ seed, roll: 44 }, lieu);
+  ] as const) it(nom + ' : un coup sans prise ne relance pas et ne tire rien, 0 Blessure (LDB 14 l.159 ; LDB 85 l.98 ; LDB 47)', () => {
+    const { H, cible, res } = auJet({ seed: 1, roll: 44 }, lieu);
     const coup = sansPrise(res, cible);
     expect(coup.sansPrise).toBe(nom);
-    expect(coup.critLocation, 'le verdict de naissance voyage avec le coup').toBe(lieu);
+    expect(coup.critLocation, 'le verdict de naissance voyage avec le coup').toBe('aTirer');
+    expect(localisationATirer(coup), 'aucun d100 à la porte').toBe(false);
     const c = compteDuCoup(coup, epee, H, cible, 0);
     expect(c.compte.relance).toBe(false);
     expect(c.lieu).toBe(res.location);
     expect(c.compte.blessures).toBe(0);
     expect(c.compte.critiques).toHaveLength(0);
     expect(redigerLEntree(coupApplique(coup)), 'LDB 18 l.55 : seule une prise relancée nomme la nouvelle Localisation').not.toContain('nouvelle Localisation');
-    expect(redigerLEntree(coupApplique(res)), 'le même coup avec prise la nomme').toContain('nouvelle Localisation');
+    expect(redigerLEntree(coupApplique({ ...res, critLocation: lieu, location: lieu })), 'le même coup avec prise la nomme').toContain('nouvelle Localisation');
   });
 });
 
@@ -233,14 +228,17 @@ function devieePuisApplication(cas: 'tas' | 'melee') {
   e1.important = cas === 'tas';
   e2.important = false;
   const [cible, victime] = cas === 'tas' ? [e1, e2] : [e1, A];
-  const res = resolveStrayRangedHit(H, victime, arc, evaluateTest(44, cibleDuJetDeCombat(90)), { rng: makeRNG(3) }, tirDOrigine(44, 90));
+  const res = resolveStrayRangedHit(H, victime, arc, evaluateTest(44, cibleDuJetDeCombat(90)), {}, tirDOrigine(44, 90));
   banc.setState({ pendingAttack: { attackerId: H.id, targetId: cible.id, location: null, result: res, defenseEnv: { parade: [], esquive: [] }, victimId: victime.id, weapon: arc } });
   const apercu = fenetreDAttaque(banc.getState())?.issue;
   const debutDuJournal = banc.getState().battle!.log.length;
   const avant = structuredClone(victime);
   const visee = structuredClone(cible);
+  let appliquee = res;
+  const lache = bus.on(EVT.ANIM_ATTACK, (p) => { if (p.kind === 'distance' && p.to === victime.id) appliquee = p.result; });
   banc.getState().jetValider('attaque');
   draineCascade(banc.getState, 200, () => 1);
+  lache();
   const bataille = banc.getState().battle!;
   const victimeApres = inBattleId(bataille, victime.id)!;
   const viseeApres = inBattleId(bataille, cible.id)!;
@@ -250,7 +248,7 @@ function devieePuisApplication(cas: 'tas' | 'melee') {
   const ligneAppliquee = entreeAppliquee && redigerLEntree(entreeAppliquee);
   const applique = {
     critiques: (victimeApres.criticalWounds ?? 0) - (avant.criticalWounds ?? 0),
-    blessures: res.woundsLost ?? 0,
+    blessures: appliquee.woundsLost ?? 0,
     perdues: avant.wounds.current - victimeApres.wounds.current,
   };
   const surLaCibleVisee = {
@@ -261,13 +259,12 @@ function devieePuisApplication(cas: 'tas' | 'melee') {
 }
 
 describe('aperçu au jet = application, Déviation au défaut (LDB 63 l.30)', () => {
-  it("T1 'ldb' sur une cible TENUE : la Déviation offerte, Subir choisi, le compte est celui du jet", () => {
-    const { seed, lieu } = jetRelanceHorsDuCorps(44);
-    const { apercu, applique, offertes, apres } = apercuPuisApplication({ seed, roll: 44, tenue: true, pieces: (l) => [piece([], 2, [l])] }, lieu);
+  it("T1 'ldb' sur une cible TENUE : la Déviation offerte, Subir choisi, le compte est celui du lieu tiré", () => {
+    const { attendu, applique, offertes, apres } = apercuPuisApplication({ seed: 1, roll: 44, tenue: true, pieces: (l) => [piece([], 2, [l])] }, 'brasD');
     expect(offertes.length, 'la Déviation est un choix du porteur tenu').toBeGreaterThan(0);
-    expect(apercu.critiques).toBe(1);
+    expect(attendu.critiques).toBe(1);
     expect(apres.criticalWounds ?? 0).toBe(1);
-    expect(applique).toEqual({ critiques: apercu.critiques, blessures: apercu.blessures, lieu: apercu.lieu });
+    expect(applique).toEqual(attendu);
   });
 });
 
@@ -275,15 +272,21 @@ describe("aperçu au jet = application : la touche déviée se compte sur celui 
   beforeEach(() => { reglerLaPartie('combat-deviation-critique', false); });
 
   it.each([
-    { cas: 'tas', genre: 'degats', attendu: { blessures: 9, perdues: 9, critiques: 0 }, deFixe: undefined },
-    { cas: 'melee', genre: 'critique', attendu: { blessures: 6, perdues: 7, critiques: 1 }, deFixe: true },
-  ] as const)('$cas : la victime encaisse, la cible visée reste intacte', ({ cas, genre, attendu, deFixe }) => {
+    { cas: 'tas', genre: 'degats', attendu: { blessures: 9, perdues: 9, critiques: 0 } },
+    { cas: 'melee', genre: 'critique', attendu: { blessures: 8, perdues: 9, critiques: 1 } },
+  ] as const)('$cas : la victime encaisse, la cible visée reste intacte', ({ cas, genre, attendu }) => {
     const { apercu, ligneAppliquee, applique, surLaCibleVisee, res } = devieePuisApplication(cas);
     expect(res).toMatchObject({ attackerRoll: 44, critical: true });
     expect(applique).toEqual(attendu);
     expect(surLaCibleVisee).toEqual({ blessures: 0, critiques: 0 });
     expect(ligneAppliquee).toBeTruthy();
-    // La ligne appliquée est celle de l'aperçu, avec la provenance du dé du Critique que la cascade a posé (#939 ; #7071).
-    expect({ genre: apercu?.genre, ligne: apercu && redigerLEntree({ ...apercu.coup, ...(deFixe ? { deFixe } : {}) }) }).toEqual({ genre, ligne: ligneAppliquee });
+    expect(apercu?.genre).toBe(genre);
+    const ligne = apercu && redigerLEntree(apercu.coup);
+    // LDB 18 l.53 : seul le Coup Critique attend sa nouvelle Localisation.
+    if (cas === 'tas') expect(ligneAppliquee).toBe(ligne);
+    else {
+      expect(ligne).toContain(t('touche.nouvelleLocalisationATirer'));
+      expect(ligneAppliquee).toContain(t('touche.nouvelleLocalisation', { lieu: locationLabel(hitLocationByShape(1, 'humanoide'), 'humanoide') }));
+    }
   });
 });

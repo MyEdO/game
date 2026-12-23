@@ -24,6 +24,7 @@ import { fretDuLieu } from './etatsDesLieux';
 import { refusDOpDuMonde } from './opsDuMonde';
 import { runFlow } from './combatEffects';
 import { avanceEtapeCascade } from './cascade.testkit';
+import { attendreLEvenementDePort, tirerLEvenementDePort } from './evenementDePort.testkit';
 import { clore, confirmerLeTestDuFlow } from './interlude.testkit';
 import { idDeFixtureSousCatalogue } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { parserSousCatalogue } from '../data/schemas/catalogue/references';
@@ -195,7 +196,7 @@ function monter({ services = [], ou = ICI as typeof ICI | null, bois = 0, regle 
 const boisIci = (banc: Banc) => fretDuLieu(banc.getState(), ICI, BOIS);
 const vraie = (banc: Banc, c: Condition) => evalCondition(c, conditionCtxDe(banc.getState()), banc.getState().catalogue);
 const prerequisDe = (banc: Banc, id: string) => entreeDe('lieuxServices', id, catalogueDu(banc.getState()))!.niveaux![0].prerequis!;
-const jouer = (banc: Banc, flow: Flow) => runFlow(banc.getState, banc.setState, flow, 'Fixture', undefined, { heroId: 'colon' });
+const jouer = (banc: Banc, flow: Flow) => runFlow(banc.getState, banc.setState, flow, 'Fixture', { heroId: 'colon' });
 
 describe('le fret d’un lieu (Lustria 86 l.40)', () => {
   it('l’op apporte son Encombrement au fret du lieu où se tient le groupe ; sans position, elle ne pose rien', () => {
@@ -464,6 +465,8 @@ describe('le Port vacant n’est pas un Port en mer (Lustria 86 l.30 ; MDG 15 l.
     openPortAt(banc.getState, banc.setState, ici(banc));
     const relache = banc.getState().pendingShoreLeave?.to.id ?? null;
     if (relache) banc.getState().fenetreChoisir('relacheATerre', 'accorder', false);
+    tirerLEvenementDePort(banc.getState);
+    if (banc.getState().scheduledEffects.length) attendreLEvenementDePort(banc.getState);
     return [relache, evenementDePort(banc), banc.getState().vessel?.escale];
   };
 

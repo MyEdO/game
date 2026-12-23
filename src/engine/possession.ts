@@ -55,6 +55,7 @@ export type Possession = PossessionCommon &
         blessures?: number; // Blessures courantes, absentes = au maximum du profil (`projeterLaBete`) ; #4804
         corps?: CorpsDeLaBete; // #6143
         mountInjury?: MountInjury; // EDOC 07 Incidents de Monte
+        convalescente?: string; // la rangée qui la garde au lieu jusqu'à l'intermède suivant (`incidentDeBete.convalescence`), LSS 41 l.45
         sansCavalier?: true; // LDB 85 l.112, #4804
         learnedTraits?: string[]; // dresse-* appris (LDB 23 → LDB 85)
         valeursDesTraitsAppris?: Record<string, number>; // LDB 85 l.106 ; CRB 115 l.338
@@ -128,12 +129,21 @@ export function possessionRideable(p: Possession, cat: Catalogue = catalogueDuPr
   return !mountIncidentEffects(p.mountInjury, cat)?.preventsMount;
 }
 
+/** Les ids de Traits qui s'ajoutent aux `poses` d'une créature : ses Traits `appris`, et celui que confère chaque Trait
+ *  posé ou appris (`traits.json › confereTrait`). PUR. LDB 23 l.130 ; LDB 85 l.108 ; CRB 115 l.346 ; DSLF 126 l.59 */
+export function idsDesTraitsGagnes(poses: TraitsDesignes, appris: readonly string[], cat: Catalogue): string[] {
+  const portes = new Set(poses.map((t) => t.id));
+  const conferes = [...portes, ...appris].flatMap((id) => entreeDe('traits', id, cat)?.confereTrait?.id ?? []);
+  return [...new Set([...appris, ...conferes])].filter((id) => !portes.has(id));
+}
+
 /** Profil d'une bête-possession tel que le spawn le projette (`creatureToCombatant`, `statblockToCombatant`) : traits
- *  innés et appris, Taille du profil (`livingSize`, `tailleDuProfil`), id de la fiche du bestiaire. PUR. */
+ *  innés, appris et conférés (`idsDesTraitsGagnes`), Taille du profil (`livingSize`, `tailleDuProfil`), id de la fiche du bestiaire. PUR. */
 export function profilDeLaBete(p: Possession & { nature: 'bete' }, catalogue: Catalogue = catalogueDuProcessus()): { traits: TraitsDesignes; size: SizeCategory; creatureId?: string } {
   const profil = 'id' in p.ref ? entreeDe('creatures', p.ref.id, catalogue) : p.ref.custom;
+  const innes = profil?.traits ?? [];
   return {
-    traits: [...(profil?.traits ?? []), ...(p.learnedTraits ?? []).map((id) => ({ id }))],
+    traits: [...innes, ...idsDesTraitsGagnes(innes, p.learnedTraits ?? [], catalogue).map((id) => ({ id }))],
     size: tailleDuProfil(profil ?? {}, catalogue),
     creatureId: 'id' in p.ref ? p.ref.id : undefined,
   };

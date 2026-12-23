@@ -12,7 +12,8 @@ import { nomDe } from '../engine/nom';
 import type { BuiltCascadeStep } from './stepBrand';
 import { pousseSi, hostStep, idDansLaSequence, openSequence, participantsDuJet } from './rollSeam';
 import { progresDuRound, rangeesDuRound, roundsOuverts } from './progresEtendu';
-import { isFumble } from '../engine/oups';
+import { issueDeTest } from '../engine/issueDeTest';
+import { issueAgregee } from '../engine/tests';
 import { t } from '../i18n';
 import { poserLaVoie, poserLesParticipants, sortirDeLHote } from './cascade';
 import { tablesPosees, type FragmentDeTables } from './tablesPosees';
@@ -161,6 +162,7 @@ export function cloturesDesTestsDeScene(get: Get, set: Set) {
       const pt = get().pendingTest;
       if (!pt) return;
       const lance = garanti(pt.roll, pt.actorId, 'jet du Test');
+      const issue = issueDeTest({ ...pt, roll: lance, ...issueAgregee(pt.sl, pt.success || !!pt.sousLeDR) }, { requis: pt.requireSL }, get().catalogue);
       // Le Test EST une étape-hôte de sa séquence (rendue par CascadeModal) : la sortie d'hôte libère son slot et joue la
       // branche comme sa conséquence (ce qu'elle ouvre — combat, autre Test… — la suit), puis reprend la pile après la suite.
       sortirDeLHote(get, set, { pendingTest: null }, () => {
@@ -174,7 +176,7 @@ export function cloturesDesTestsDeScene(get: Get, set: Set) {
         const actor = get().party.find((c) => c.id === pt.actorId);
         const tool = pt.itemUid ? actor?.items?.find((i) => i.uid === pt.itemUid) : undefined;
         // LDB 60 l.50
-        if (actor && tool && pt.isDouble && !pt.success && hasQuality(tool, 'bacle') && !isUnbreakable(tool)) {
+        if (actor && tool && issue.maladresse && hasQuality(tool, 'bacle') && !isUnbreakable(tool)) {
           tool.destroyed = true;
           set({ party: [...get().party] }); // persiste la casse + re-render
           get().ecrireAuJournal(entreeDeFait(actor, faitDObjet(actor, objetTenu(tool), 'brisee')));
@@ -194,7 +196,7 @@ export function cloturesDesTestsDeScene(get: Get, set: Set) {
         // Test → fenêtre d'attribution), cuite sur ses participants (`avecLesParticipants`). La continuation du Flow parent est
         // la suite confiée à l'étape-hôte : la sortie d'hôte la joue APRÈS les clôtures ci-dessous.
         const avant = comptePorteursDeSuite(get());
-        let branch = pt.success ? pt.onSuccess : pt.onFailure;
+        let branch = issue.reussi ? pt.onSuccess : pt.onFailure;
         if (pt.escalade) {
           const etat = get();
           const grimpeur = actorIn(etat, pt.actorId);
@@ -210,16 +212,16 @@ export function cloturesDesTestsDeScene(get: Get, set: Set) {
             if (chute) branch = flowFromEffects([chute]);
           }
         }
-        const issue = pt.subi
-          ? reprendreTestSubi(get, set, pt, pt.success)
-          : runFlow(get, set, avecLesParticipants(branch ?? EMPTY_FLOW, participantsDuJet(pt)), pt.label, pt.sl, pt.porteur, isFumble(lance, pt.success) || undefined);
+        const signal = pt.subi
+          ? reprendreTestSubi(get, set, pt, issue)
+          : runFlow(get, set, avecLesParticipants(branch ?? EMPTY_FLOW, participantsDuJet(pt)), pt.label, pt.porteur, issue);
         // CLÔTURES du Test (#1508) — elles suivent la branche, et attendent son dé s'il y en a un :
         //  · l'issue du Test (chemin modal JOUEUR — convergence des Tests de scène/compétence/combat) : Crampes
         //    abdominales → Sonné/À Terre/Inconscient par paliers de DR. Elle suit l'issue même, avant ce qui suit le
         //    Test ; celle d'un sous-Test d'issue (`issueTue`) se tait. MSRC 16 l.152 ; LDB 17 l.81
         const jet: JetDeTest = { porteur: pt.actorId, teste: designeGaranti(pt.sujet, pt.label), ...contexteDuJet(pt) };
         const clotures: Cloture[] = pt.issueTue ? [] : [{ verbe: 'issueDuTest', actorId: pt.actorId, reussi: pt.success, sl: pt.sl, jet }];
-        cloturer(get, set, comptePorteursDeSuite(get()) > avant ? MAIN_RENDUE : issue, clotures);
+        cloturer(get, set, comptePorteursDeSuite(get()) > avant ? MAIN_RENDUE : signal, clotures);
       });
     },
   } satisfies Partial<CloturesDuJet>;

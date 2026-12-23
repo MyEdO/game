@@ -154,9 +154,29 @@ describe('signalementsDuBatiment', () => {
     expect(signalementsDuBatiment(b, plan, armoire(0.3))).toEqual([]);
   });
 
+  it('dit la porte qui n’ouvre qu’un recoin d’une pièce coupée en deux, même si chaque part s’atteint', () => {
+    const b = avec({ locaux: undefined, pieces: MAISON.pieces!.map(({ local: _, ...p }) => p) });
+    const plan = batir(b, undefined, [RUE, { id: 'porte-du-logis', x: 7.5, z: 8, largeur: 1, hauteur: 2.1 }]);
+    const barriere = (fin: number) => [{ bas: 0, haut: 2, contour: rectangle(0, 5, fin, 5.4) }];
+    expect(signalementsDuBatiment(b, plan, barriere(5))).toEqual([
+      expect.stringMatching(/« porte-de-rue » n’ouvre qu’un recoin de la pièce « Boutique »/),
+      expect.stringMatching(/« essai\|arriere-boutique » n’ouvre qu’un recoin de la pièce « Boutique »/),
+    ]);
+    expect(signalementsDuBatiment(b, plan, barriere(3.8))).toEqual([]);
+  });
+
   it('dit l’escalier dont le pied bute sur un mur', () => {
     const b = avec({ locaux: undefined, pieces: MAISON.pieces!.map(({ local: _, ...p }) => p), passages: [MAISON.passages![0], { type: 'volee', id: 'escalier', niveau: 0, trajet: [{ x: 9.2, z: 7.6 }, { x: 9.2, z: 3 }], largeurM: 0.9 }] });
     expect(dits(b)).toEqual([expect.stringMatching(/« Chambre » \(chambre\)/), expect.stringMatching(/L’escalier « essai\|escalier »/)]);
+  });
+
+  it('dit la porte devant laquelle une échelle est posée, et se tait quand l’échelle s’écarte', () => {
+    const dits = (z: number) => {
+      const b = avec({ locaux: undefined, pieces: MAISON.pieces!.map(({ local: _, ...p }) => p), passages: [MAISON.passages![0], { type: 'volee', id: 'echelle', niveau: 0, trajet: [{ x: 5.7, z }, { x: 5.7, z: z - 1.2 }], largeurM: 0.75, trappe: true }] });
+      return signalementsDuBatiment(b, batir(b, undefined, [RUE, { id: 'porte-du-logis', x: 7.5, z: 8, largeur: 1, hauteur: 2.1 }]));
+    };
+    expect(dits(6.8)).toEqual(['L’escalier ou l’échelle « essai|echelle » gêne le passage « essai|arriere-boutique » : écartez l’un de l’autre.']);
+    expect(dits(4)).toEqual([]);
   });
 
   it('dit le niveau sans pièce, sauf un comble et un étage encore en chantier', () => {

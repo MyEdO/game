@@ -8,7 +8,11 @@ import { describe, it, expect } from 'vitest';
 import { ouvrirLeBanc, SANS_DEROUTE, type Banc } from './banc.testkit';
 import { heroFaceAUnEnnemi } from './combatDeTest.testkit';
 import { frapper } from './coupHorsBataille.testkit';
-import { cascadeDeTest, draineCascade } from './cascade.testkit';
+import {
+  cascadeDeTest,
+  draineCascade,
+  tirerLesLocalisations,
+} from './cascade.testkit';
 import { pushStep } from './cascade';
 import { avecLesTables, cleDeFixture } from './noyau.testkit';
 import { t } from '../i18n';
@@ -35,6 +39,7 @@ function critiqueEncaisse(): { banc: Banc; H: Combatant; E: Combatant } {
   const { H, E } = heroFaceAUnEnnemi(banc, testScene());
   const g = banc.getState;
   frapper(banc, E, H, [11, 95, 50, 50, 50, 50], E.weapons[0]);
+  tirerLesLocalisations(g);
   const deviation = g().pendingCascade!.participants.find((x) => x.kind === 'deviation')!;
   g().jetImposerLeResultat('cascadeTirage', 1, deviation.id);
   if (g().pendingCascade!.participants.find((x) => x.id === deviation.id)!.options?.length) g().jetRegler('cascade', 'choix', 'subir', deviation.id);

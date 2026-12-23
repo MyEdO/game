@@ -202,8 +202,8 @@ export function scanRollSeamExclusivity(relPath, contenu, opts = {}, sourceFile)
 //   (D) le roulage DÉLÉGUÉ AU MOTEUR — `rollSeamExcluded` exempte `src/engine/**` de principe (le
 //       moteur reçoit un rng, il ne décide pas du surfaçage) ; un export d'engine dont le corps
 //       roule, appelé depuis un flux, rend le CALL-SITE invisible aux deux gardes
-//       (`rollMightTest` (`src/engine/massBattle.ts`) → `rollTest`, atteint par
-//       `resolveClash` → `jouerLeTestSpectaculaire` (`src/noyau/massBattleFlow.ts`)).
+//       (`resolveCrewTest` (`src/engine/crewMorale.ts`) → `rollTest`, atteint par
+//       `resolveCrewTestByRoles` depuis `src/noyau/monde/shipBattery.ts`).
 // Les listes (stocks + justifications) restent EN POLICY dans `rollSeamWhitelist.mjs`.
 // ===========================================================================================
 
@@ -267,13 +267,13 @@ export const AMORCE_TEST = ['rollTest', 'd100'];
 /**
  * AMORCE ÉLARGIE (#1508) — ce qui tire PHYSIQUEMENT un dé, Test ou pas : les primitives de
  * `src/engine/dice.ts` au complet. La garde d'exclusivité (#274) ne connaît que le forgeage d'un
- * Test ; elle est donc AVEUGLE à une magnitude (`rollDice`), à une dispersion (`d10`), à un
- * tirage authoré (`tirer`, `tirerSigne`) et au d100 d'environnement (`deMonde`) — 60 des 75 lignes de dé
+ * Test ; elle est donc AVEUGLE à une magnitude (`rollDice`), à une dispersion (`d10`) et à un
+ * tirage authoré (`tirer`, `tirerSigne`) — 60 des 75 lignes de dé
  * de `src/state`+`src/ui` lui étaient invisibles au 2026-09-04. « Au complet » est gardé :
  * `roll-seam-exclusivity-guard.test.ts`, « AMORCE COMPLÈTE ».
  * @type {readonly string[]}
  */
-export const AMORCE_DES = ['rollTest', 'd100', 'd10', 'roll', 'rollDice', 'tirer', 'tirerUn', 'tirerSigne', 'deMonde'];
+export const AMORCE_DES = ['rollTest', 'd100', 'd10', 'roll', 'rollDice', 'tirer', 'tirerUn', 'tirerSigne'];
 
 /** PRÉ-FILTRE lexical de la garde sœur — strictement plus large que son critère AST (un appel
  *  `nom(` cite `nom` ; un `rng.int(` cite `int`). @type {RegExp} */
@@ -294,6 +294,14 @@ function estAppelDeDe(node) {
     && node.arguments.length > 0 && !node.arguments.some(ts.isStringLiteralLikeNode);
 }
 
+/** L'appel `node` passe-t-il le RNG qui lève à tout tirage, nu ou dans son contexte ? @param {ts.CallExpression} node @returns {boolean} */
+function recoitLeRngFerme(node) {
+  return node.arguments.some((a) => {
+    if (ts.isIdentifier(a)) return a.text === 'RNG_FERME';
+    return ts.isObjectLiteralExpression(a) && a.properties.some((p) => ts.isPropertyAssignment(p) && ts.isIdentifier(p.initializer) && p.initializer.text === 'RNG_FERME');
+  });
+}
+
 /**
  * EXPORTS de `src/engine` derrière lesquels UN DÉ TOMBE (#1508) — `applyFall`,
  * `createHero`… : le dé tombe dans le moteur, le nom le masque, et c'est le CALL-SITE
@@ -302,7 +310,7 @@ function estAppelDeDe(node) {
  * LA CLÔTURE SUIT TOUT APPEL DU MOTEUR, export compris. Une fonction compte si elle appelle une
  * primitive de dé (`AMORCE_DES`) ou un `.int(` DANS SON CORPS, **ou** une fonction du moteur qui
  * compte : helper module-local (`merchantFlow.rollStock` → `fullStock` → `rollDice`) comme export
- * (`creation.tirerLesDetails` → `rollAge` → `rollDice`, `pnjDeCarriere.argentDuPnj` → `statusIncome`).
+ * (`creation.tirerLesDetails` → `rollAge` → `roll`, `pnjDeCarriere.argentDuPnj` → `statusIncome`).
  * Raison : la garde ne scanne pas le moteur (règle 3), le dé d'un export qu'un autre export compose
  * n'a donc qu'UN site visible, l'appel consommateur de l'export composé. S'arrêter à l'export appelé
  * effaçait ce dé du compte, et regrouper des tirages derrière un export faisait baisser le stock sans
@@ -317,8 +325,8 @@ function estAppelDeDe(node) {
  *
  * L'index est À PLAT (un nom, une déclaration) : un homonyme non tireur d'un tireur y entrerait.
  *
- * `applyOps` compte : il tire DANS SON CORPS (`rng.int` de ses désignations). Son canal a son propre
- * lot (#1508 T2, `OpsCtx.des`), qui le fera sortir d'ici en une ligne.
+ * UN APPEL SOUS `RNG_FERME` (`src/engine/dice.ts`) ne tire rien, tout tirage y lève : `appliquerLesOps` n'entre pas,
+ * `applyOps` compte (#7587).
  * Rend la TABLE `{ module: [noms exportés] }` de ces exports et des primitives de `AMORCE_DES`
  * (`src/engine/dice.ts`, `src/engine/tests.ts`), lue par `estAppelDeclare`.
  * @param {FichierLu[]} engineFiles @returns {Record<string, string[]>}
@@ -334,7 +342,7 @@ export function engineDiceRollers(engineFiles) {
         const calls = new Set();
         let direct = false;
         const cv = (x) => {
-          if (ts.isCallExpression(x)) {
+          if (ts.isCallExpression(x) && !recoitLeRngFerme(x)) {
             const e = x.expression;
             if (ts.isIdentifier(e)) { calls.add(e.text); if (amorce.has(e.text)) direct = true; }
             if (estAppelDeDe(x)) direct = true;
@@ -403,8 +411,8 @@ export function scanDesHorsPorte(relPath, contenu, table, sourceFile, checker) {
 /**
  * (D) partie 1 — DÉRIVE la liste des exports de `src/engine` qui roulent : corps appelant `rollTest(`/
  * `d100(` DIRECTEMENT, puis clôture TRANSITIVE (un export qui appelle un rouleur roule aussi). La
- * transitivité n'est pas un luxe : `resolveClash` ne roule qu'à travers `rollMightTest` — s'arrêter
- * au direct rate exactement le site fondateur du ticket. `rollTest`/`d100` eux-mêmes sont RETIRÉS de
+ * transitivité n'est pas un luxe : `resolveCrewTestByRoles` ne roule qu'à travers `resolveCrewTest` — s'arrêter
+ * au direct rate son site. `rollTest`/`d100` eux-mêmes sont RETIRÉS de
  * la liste : leurs call-sites de `src/state` sont déjà la population du garde d'exclusivité.
  * @param {FichierLu[]} engineFiles
  * @returns {Map<string, { file: string, line: number }>} nom exporté → site de déclaration

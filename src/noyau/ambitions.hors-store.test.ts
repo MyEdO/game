@@ -386,7 +386,7 @@ describe('la retraite, à la place des 500 PX (LDB 05 l.797-802, l.839-842)', ()
     const lue = lireSave(JSON.stringify(snapshotSave(banc.getState(), '2026-12-16T00:00:00Z')), null);
     expect(typeof lue === 'string' ? lue : lue.data.party.find((h) => h.id === 'a1')).toMatchObject({ retraite: true, xpGagnes: 301 });
     banc.getState().remplacerLeHeros('a1', engage('a1'));
-    expect(banc.getState().refus?.raison, 'il ne se rejoue pas en place').toEqual({ motif: 'herosALaRetraite' });
+    expect(banc.getState().refus?.raison, 'il ne se rejoue pas en place').toEqual({ motif: 'editionEnPartie' });
     a2([]);
     checkPartyWiped(banc.getState, banc.setState);
     expect(banc.getState().party.map((h) => h.id)).toEqual(['a2']);

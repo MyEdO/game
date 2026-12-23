@@ -46,7 +46,8 @@ import { ditParLAppel, ouvrirLeBanc } from './banc.testkit';
 import { draineCascade } from './cascade.testkit';
 import { dayIndex } from '../engine/clock';
 import { nomDe } from '../engine/nom';
-import { baseWithTalents, determinationDe, varierLaReserve } from '../engine/talentEffects';
+import { caracDeProfil } from '../engine/characteristics';
+import { determinationDe, varierLaReserve } from '../engine/talentEffects';
 import { HORS_COMBAT } from './monde/planDuNiveau';
 import { composerLeJeu } from '../hote/catalogue';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
@@ -221,7 +222,7 @@ describe('simulerAchatsDeProgression', () => {
       expect(simule.heros.xp).toBe(775);
       expect(simule.heros.wounds.max).toBeGreaterThan(initial.wounds.max);
       expect(simule.heros.wounds.max - simule.heros.wounds.current).toBe(2);
-      expect(baseWithTalents(simule.heros, 'capacite-de-combat')).toBe(baseWithTalents(initial, 'capacite-de-combat') + 5);
+      expect(caracDeProfil(simule.heros, 'capacite-de-combat')).toBe(caracDeProfil(initial, 'capacite-de-combat') + 5);
       expect(casesDuNiveau(simule.heros, 'soldat-5e', 3)).toBe(2);
       for (const geste of achats) jouer(partie, geste);
       const apres = partie.etat();
@@ -254,7 +255,7 @@ describe('simulerAchatsDeProgression', () => {
 describe('gesteDAchatDuSort — apprendre un sort désigné', () => {
   /** Un sorcier à Magie mineure, BFM 2, deux sorts mineurs déjà connus : le suivant coûte 50 PX (LDB 10 l.718). */
   const sorcier = (xp: number): Combatant => {
-    const w = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'sorcier', label: 'W', seed: 707, careerTalent: { id: 'magie-mineure' }, talentsRolled: false });
+    const w = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'sorcier', label: 'W', seed: 707, careerTalent: { id: 'magie-mineure' } });
     w.spells = ['flechette', 'choc'];
     w.characteristics['force-mentale'] = 25;
     return { ...w, xp };
@@ -281,7 +282,7 @@ describe('gesteDAchatDuSort — apprendre un sort désigné', () => {
 
   it('Magie du Chaos au Maxi : la prise payée hors de son Domaine épuise le Talent, et le sort suivant est refusé comme le verbe le refuse (LDB 10 l.704-708)', () => {
     const domaine = chaosSpellsOf('nurgle');
-    const w = { ...createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'sorcier', label: 'W', seed: 707, talentsRolled: false }), spells: [], xp: 1000 };
+    const w = { ...createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'sorcier', label: 'W', seed: 707 }), spells: [], xp: 1000 };
     w.talents = [{ talentId: 'magie-du-chaos', spec: 'nurgle', times: 1 }];
     const horsDomaine = spells.find((sp) => !domaine.includes(sp.id) && eligibleTalent(w, sp)?.kind === 'chaos')!.id;
     avecGroupe([w], (partie) => {

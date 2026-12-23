@@ -58,7 +58,7 @@ describe('Instruction de la Destinée (CRB 021 l.203)', () => {
       talents: [{ talentId: 'destinee-5e', times: 1 }], destinee: prediction,
     });
     const allie = combattantDeTest({
-      id: 'a', kind: 'heros', progression: '5e', fortune: 0, fortuneDeBase: 2, resistanceUsed: ['maladie'],
+      id: 'a', kind: 'heros', progression: '5e', fortune: 0, fortuneDeBase: 2, usagesDeSeance: { 'resistance|maladie': 1 },
     });
     poserLEtat(allie, COND.inconscient, 1, catalogueDuProcessus(), { auteur: null });
     const temoin = combattantDeTest({ id: 't', kind: 'pnj', progression: '5e', fortune: 0, fortuneDeBase: 3 });
@@ -89,7 +89,7 @@ describe('Instruction de la Destinée (CRB 021 l.203)', () => {
 
     expect(getState().dossiersDeDestinee.v.issue).toBe(choix);
     expect(getState().party[1]).toMatchObject({
-      fortune: choix === 'conforme' ? fortuneMax(allie) : 0, resistanceUsed: allie.resistanceUsed,
+      fortune: choix === 'conforme' ? fortuneMax(allie) : 0, usagesDeSeance: allie.usagesDeSeance,
     });
     expect(getState().party[2].fortune).toBe(0);
     expect(getState().succession.droits).toEqual(droit);

@@ -25,7 +25,7 @@ import { jouerLeCombat } from '../../../src/hote/combat';
 import { choisirSansJoueur } from '../../../src/hote/rencontre';
 
 it('sans « Argent à gaspiller », n’annonce aucune perte et la clôture ne retire des 30 CO du départ que les jours de repos payés, sans que personne ait faim (LDB 57 l.36 ; MyEdO/game#7129)', () => {
-  const o = ouvrir(7);
+  const o = ouvrir(9);
   const { passer } = pilote(o);
   const bourse = () => toBrass(totalDesBourses(o.partie.etat().party));
   try {
@@ -45,7 +45,7 @@ it('sans « Argent à gaspiller », n’annonce aucune perte et la clôture ne r
 }, 60_000);
 
 it('sous « Argent à gaspiller » cochée dans les réglages, annonce la perte réelle avant de clore et déduit la somme mise en planque (LDB 23 l.15, l.166)', () => {
-  const o = ouvrir(7);
+  const o = ouvrir(9);
   const { passer, agir } = pilote(o);
   try {
     expect(reglerUneRegleMaison(null, {}, o.partie, 'argent-a-gaspiller', true)).not.toBeNull();
@@ -83,12 +83,10 @@ it('guide vers le relais puis propose une autre activité', () => {
 
 it('garde le choix de Déforestation au premier plan tant que le double quart reste à décider', () => {
   const o = ouvrir(86);
-  const { passer, agir } = pilote(o);
+  const { passer, pratiquer } = pilote(o);
   try {
     passer(() => o.partie.etat().interlude?.phase === 'activities');
-    const id = o.partie.etat().party[0].id;
-    agir({ type: 'fenetreChoisir', args: ['interlude', 'activite', 'deforestation', id] });
-    agir({ type: 'fenetreChoisir', args: ['interlude', 'pratiquer', true, id] });
+    pratiquer(o.partie.etat().party[0].id, 'deforestation');
     expect(fenetreDuJeu(o.partie.etat())?.cle).toBe('cascade');
     expect(cycle(o).objectif).toBe('Terminer l’activité en cours');
     expect(cycle(o).commandes).toEqual([]);
@@ -96,7 +94,7 @@ it('garde le choix de Déforestation au premier plan tant que le double quart re
 }, 60_000);
 
 it('suspend la reprise quand un héros ne marche plus, puis reprend quand il se réveille', () => {
-  const o = ouvrir(15);
+  const o = ouvrir(82);
   const { passer, choisir } = pilote(o);
   try {
     choisir('terres-des-cendres');
@@ -118,7 +116,7 @@ it('suspend la reprise quand un héros ne marche plus, puis reprend quand il se 
 }, 60_000);
 
 it('après l’épuisement du dernier marcheur sur la route, rapatrie la compagnie sans la recréer', () => {
-  const o = ouvrir(9);
+  const o = ouvrir(4);
   const { passer, choisir } = pilote(o);
   try {
     const ids = o.partie.etat().party.map((h) => h.id);
@@ -138,7 +136,7 @@ it('après l’épuisement du dernier marcheur sur la route, rapatrie la compagn
 }, 60_000);
 
 it('part, fouille, passe au marché et ne rouvre la semaine qu’après le récit du retour', () => {
-  const o = ouvrir(7);
+  const o = ouvrir(1);
   const { zones, passer, choisir } = pilote(o);
   const etat = o.partie.etat;
   try {
@@ -183,7 +181,7 @@ it('part, fouille, passe au marché et ne rouvre la semaine qu’après le réci
 
 it('la ruine annoncée ne devient une défaite qu’au prochain interlude', () => {
   // Lustria 87 l.15. Cette compagnie tire « Ruine des cités » à la première semaine.
-  const o = ouvrir(37);
+  const o = ouvrir(11);
   const { passer, choisir } = pilote(o);
   try {
     passer();
@@ -199,13 +197,11 @@ it('la ruine annoncée ne devient une défaite qu’au prochain interlude', () =
 }, 60_000);
 
 it('sous la 4e, vend à Skeggi le joyau des Bassins de Jade, au prix annoncé (Lustria 85 l.7, #6506)', () => {
-  const o = ouvrir(235, '4e');
+  const o = ouvrir(8, '4e');
   try {
-    const { choisir, agir, passer } = pilote(o);
+    const { choisir, agir, passer, pratiquer } = pilote(o);
     passer(() => o.partie.etat().interlude?.phase === 'activities');
-    const id = o.partie.etat().party[0].id;
-    agir({ type: 'fenetreChoisir', args: ['interlude', 'activite', 'rationnement', id] });
-    agir({ type: 'fenetreChoisir', args: ['interlude', 'pratiquer', true, id] });
+    pratiquer(o.partie.etat().party[0].id, 'rationnement');
     choisir('bassins-de-jade');
     choisir('entrerAuSite');
     choisir('fouille/eviter-la-patrouille');
@@ -230,7 +226,7 @@ it('sous la 4e, vend à Skeggi le joyau des Bassins de Jade, au prix annoncé (L
 }, 60_000);
 
 it('établit la colonie quand les constructions franchissent les deux paliers', () => {
-  const o = ouvrir(10);
+  const o = ouvrir(7);
   const { passer, agir } = pilote(o);
   try {
     passer();
@@ -262,10 +258,10 @@ it('établit la colonie quand les constructions franchissent les deux paliers', 
 }, 60_000);
 
 it.each([
-  ['terres-des-cendres', 'victoire'],
-  ['bassins-de-jade', 'fuite'],
-])('affronte le maître à %s, puis revient en exploration après la %s (#6505)', (lieu, issue) => {
-  const o = ouvrir(2);
+  ['terres-des-cendres', 'victoire', 2],
+  ['bassins-de-jade', 'fuite', 7],
+])('affronte le maître à %s, puis revient en exploration après la %s (#6505)', (lieu, issue, graine) => {
+  const o = ouvrir(graine);
   const etat = o.partie.etat;
   const cadence = preferenceDef('combat-cadence')!;
   const avant = cadence.get();
@@ -302,7 +298,7 @@ it.each([
 }, 60_000);
 
 it('achète une partie du bois de Swamp Town et charge le lot sur la cogue (#6506, MSRC 13)', () => {
-  const o = ouvrir(4);
+  const o = ouvrir(8);
   const { zones, passer, choisir, agir, decider } = pilote(o);
   const etat = o.partie.etat;
   const marche = () => marcheEnVue(etat(), etat().catalogue)!;

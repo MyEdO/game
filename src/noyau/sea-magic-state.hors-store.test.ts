@@ -161,7 +161,7 @@ describe('#337 — Magie des mers, filage state (seaMagicContext)', () => {
       const cible = cibleDuTest(VALEUR, 'intermediaire');
       for (const de of [1, 10, 20]) {
         const { success, sl, isDouble } = evaluateTest(de, cible);
-        const attendu = extendedTestStep(0, { success, sl: success ? 2 * Math.max(0, sl) : sl, isDouble }, NI, getTestPolicy(CAT)).total;
+        const attendu = extendedTestStep(0, { success, sl: success ? 2 * sl : sl, isDouble }, NI, getTestPolicy(CAT)).total;
         expect([roundAuDe(de, 'naturel', { mode: 'mer' }).dr, roundAuDe(de, 'saisi', { mode: 'mer' }).dr], `dé ${de}`).toEqual([attendu, attendu]);
       }
     });

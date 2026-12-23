@@ -20,13 +20,10 @@ import { entreeDeFait, sourceDuLot } from '../engine/faits';
 import { campOf } from '../engine/relations';
 import { nomDe } from '../engine/nom';
 import { drFixe } from '../engine/tests.testkit';
-import { bonus, effectiveChar } from '../engine/characteristics';
-import { souffleDuType } from '../engine/creatureAttacks';
-import { overcastSourceOf } from '../engine/overcast';
 import { effectRef, type ActiveEffect, type Combatant } from '../engine/types';
 import { evaluateMissile, type CastResult } from '../engine/magic';
 import type { SpellData } from '../data';
-import { applyAreaAttack, useSpellComponent } from './combatFlow';
+import { useSpellComponent } from './combatFlow';
 import { applyEffects } from './combatEffects';
 import { fenetreDIncantation } from './fenetreDIncantation';
 import type { PendingCast } from './pendings';
@@ -50,6 +47,7 @@ const SP = 'sp-de-test';
 const SF = 'sf-de-test';
 const SB = 'sb-de-test';
 const P = 'p-de-test';
+const PP = 'pp-de-test';
 
 const FORCE: Sort['effects'] = { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'charMod', characteristic: 'force', mod: 30 }] } };
 const RIEN: Sort['effects'] = { kind: 'sequence', etapes: [] };
@@ -80,6 +78,10 @@ const CAT = catalogueDeTest({
   'localisation.json': LOCALISATION_DU_COMBAT,
   'etats.json': [...ETATS_DU_COMBAT, { id: 'a-terre', type: 'etats', label: 'À terre', marqueCouleur: '#6a6a90', source: SOURCE }],
   'stakes.json': [enjeu('colere-des-dieux', 'combat'), enjeu('incantation-imparfaite-table', 'combat'), enjeu('focalisation-test', 'flux')],
+  'miscast.json': (['mineure', 'majeure', 'colere'] as const).map((gravite) => ({
+    id: `miscast-${gravite}`, type: 'miscast', label: gravite, gravite, die: { n: 1, sides: 100 }, source: SOURCE,
+    entries: [{ id: `${gravite}-de-test`, label: gravite, min: 1, max: null }],
+  })),
   'talents.json': [
     talent(LANCEUR, { castingKind: 'arcane' }),
     talent(DICTION, { castNoMiscastOnDouble: true }),
@@ -104,6 +106,7 @@ const CAT = catalogueDeTest({
     sort(SF, { domainId: { id: FEU } as never }),
     projectile(SB, { breathAttack: true }),
     sort(P, { family: 'invocation', ecole: 'Invocation' }),
+    projectile(PP, { family: 'invocation', ecole: 'Invocation', damage: 4 }),
   ],
 });
 
@@ -272,6 +275,16 @@ describe('Colère des dieux (LDB 40 l.36, l.46)', () => {
   });
 });
 
+describe('Maladresse d’une Prière (LDB 40 l.46)', () => {
+  it.each([[P, false], [PP, true]] as const)('C7b : %s, Projectile magique %s : la Colère des dieux', (sort, missile) => {
+    const H = pion('h', 'heros', 0, [LANCEUR]);
+    const X = pion('e', 'ennemi', 5);
+    combat([H, X]);
+    valider(H, X, sort, jet({ cast: false, roll: 99, sl: -2, isFumble: true }), { missile });
+    expect(get().pendingCascade?.participants.flatMap((p) => (p.incantationImparfaite ? [p.incantationImparfaite.severity] : []))).toEqual(['colere']);
+  });
+});
+
 describe('Vents convergents (LDB 46 l.123-125 ; LDB 14 l.219)', () => {
   /** H puis A lancent SF sur le même ennemi au même Round : la tranche du second. */
   const secondLancer = (a: Partial<Combatant> = {}): { tranche: EntreeDuJournal[]; A: Combatant; X: Combatant } => {
@@ -365,7 +378,7 @@ describe('Surincantation en Durée (LDB 47 l.28-31)', () => {
     const H = pion('h', 'heros', 0, [LANCEUR]);
     const A = pion('a', 'heros', 1);
     combat([H, A, pion('e', 'ennemi', 8)]);
-    const t = lancer(H, A, S, jet({ sl: 4, niRequired: 2 }), { overcast: { range: 0, zone: 0, duration: 1, targets: 0, damage: 0 } } as Partial<PendingCast>);
+    const t = lancer(H, A, S, jet({ sl: 4, niRequired: 2 }), { overcast: { range: 0, zone: 0, duration: 1, targets: 0, damage: 0, option: 0 } } as Partial<PendingCast>);
     expect(t).toEqual([INC(H, S, { id: 'lance', dr: 4 }), EFF(relu(A.id), S, { rounds: 6 })]);
   });
 });
@@ -380,22 +393,16 @@ describe('Sort Souffle (LDB 47 l.509 ; LDB 51 l.17)', () => {
     expect(entrees).toEqual([INC(H, SB, { id: 'lance', dr: 4 }), { sorte: 'sansObjet', nom: dataLabel(sortDe(SB).label), raison: { motif: 'zoneSansPlace' } }]);
   });
 
-  it('C14 : l\'incantation se dit avant la manœuvre qu\'elle lance ; sans Type de Souffle, la manœuvre se joue sans Type, et le lanceur reste sans objet', () => {
-    const lanceurEtCible = (): [Combatant, Combatant] => {
-      const H = pion('h', 'heros', 0, [LANCEUR]);
-      const X = pion('e', 'ennemi', 3);
-      combat([H, X, pion('f', 'ennemi', 11)]);
-      return [H, X];
-    };
-    const [h0, x0] = lanceurEtCible();
-    const sDef = souffleDuType(entreeDe('maneuvers', 'souffle', CAT)!, undefined, undefined, CAT);
-    const indice = bonus(effectiveChar(h0, 'endurance', CAT));
-    const t = tranche(() => applyAreaAttack(get, banc.setState, h0, {
-      cle: sDef.id, kind: 'souffle', label: sDef.label, bonus: indice, indice, def: sDef, trigger: 'free', avantage: 0, aoe: true, magic: true,
-    } as never, x0, { sl: drFixe(4), niRequired: 2, zoneTalentMod: 0, cibles: [x0.id], sort: { id: SB }, overcastDamageSteps: 0, source: overcastSourceOf(sortDe(SB)) }));
-    bancNeuf();
-    const [H, X] = lanceurEtCible();
-    expect(lancer(H, X, SB, jet({ sl: 4, niRequired: 2 }))).toEqual([INC(H, SB, { id: 'lance', dr: 4 }), ...t, SO_(H, { motif: 'souffleSansType' })]);
+  it('C14 : l\'incantation se dit, et l\'absence de Type de Souffle, puis le Test de CT du lanceur s\'ouvre à l\'étape', () => {
+    const H = pion('h', 'heros', 0, [LANCEUR]);
+    const X = pion('e', 'ennemi', 3);
+    combat([H, X, pion('f', 'ennemi', 11)]);
+    expect(lancer(H, X, SB, jet({ sl: 4, niRequired: 2 }))).toEqual([INC(H, SB, { id: 'lance', dr: 4 }), SO_(H, { motif: 'souffleSansType' })]);
+    const etape = get().pendingCascade!.participants[0]!;
+    expect(etape).toMatchObject({ kind: 'souffleDeSort', actorId: H.id, meta: { souffleDeSort: { cible: X.id, projectile: { sort: { id: SB } } } } });
+    expect(etape.result ?? null, 'le dé reste à jeter').toBeNull();
+    const suite = tranche(() => { get().jetLancer('cascade', etape.id); get().jetValider('cascade'); });
+    expect(suite.some((e) => e.sorte === 'geste' && e.acteur?.id === H.id), 'la manœuvre se joue à la validation').toBe(true);
   });
 });
 
@@ -415,7 +422,7 @@ describe('aura anti-Sort (LDB 43 l.139-145)', () => {
     const capte = capterLesEntrees(banc);
     banc.setState({ pendingCast: { casterId: H.id, targetId: X.id, spellId: S, missile: false, result: null } });
     const t = tranche(() => get().jetLancer('incantation'));
-    return { mods: fenetreDIncantation(get())!.ligne.mods, entrees: [...t, ...capte] };
+    return { mods: fenetreDIncantation(get())!.ligne!.mods, entrees: [...t, ...capte] };
   }
 
   it('C15 : l’aura est un modificateur nommé du jet, jamais une ligne', () => {

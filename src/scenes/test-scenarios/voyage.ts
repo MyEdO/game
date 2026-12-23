@@ -7,7 +7,6 @@
 import type { FabriqueDId } from '../../engine/fabriqueDId';
 import { effetDArgentDuGroupe, flowFromEffects } from '../../noyau/monde/flow';
 import { createHero } from '../../engine/character';
-import { makeRNG } from '../../engine/dice';
 import { contractDisease } from '../../engine/disease';
 import { contexteDeNaissanceDObjet, itemFromTrappingById } from '../../engine/items';
 import { Combatant } from '../../engine/types';
@@ -48,7 +47,7 @@ function groupe(idNeuf: FabriqueDId, cat: Catalogue): Combatant[] {
   renforcerCompetence(greta, 'survie-en-exterieur', 0, undefined, cat);
   greta.wounds.current = Math.max(1, greta.wounds.max - 6);
   greta.nightmares = true;
-  greta.diseases = [contractDisease('verole-urticante', makeRNG(1503), { incubation: 0, duration: 5 })!];
+  greta.diseases = [contractDisease('verole-urticante', { incubation: 0, duration: 5 })!];
   greta.appearance = { species: especeDApparence('humains-reiklander'), sex: 'F' };
   bjorn.wounds.current = Math.max(1, bjorn.wounds.max - 8); // un blessé de plus → jet de Récupération de nuit
 

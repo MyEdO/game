@@ -8,13 +8,15 @@
  * dernier : le sol, les fonds des zones semées, les aplats, les zones des régions, les tracés ; les poses par-dessus.
  * MyEdO/game#5696, MyEdO/game#5490 (plan `docs/plans/2026-12-01-lieu-unique.md` § 3.8). PUR.
  */
-import { dansLeContour } from '../geometry/contour';
 import type { IdDeMotifDe } from '../data/schemas/motifs';
 import { SEMIS_DES_MOTIFS, STYLE_DU_SOL, STYLES_DES_MOTIFS, VARIANTES_PAR_MOTIF, estDeNature } from '../data/schemas/motifs';
 import type { CollectionDuDecor, DecorDeCarte, PoseDeCarte, ZoneDeCarte } from '../data/schemas/grammaire/decor';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { n } from '../data/schemas/paysages/formes';
+import type { Id } from '../data/schemas/grammaire/ref';
+import type { IdDeLieu } from '../lib/idDeLieu';
 import { cerne } from '../data/schemas/motifs/formes';
+import { croisement, dansLeContour, enveloppeConvexe } from '../geometry/contour';
 import { hash32, seedStream } from '../lib/hash';
 import { memoByRef } from './monde/sceneMemo';
 import { CADRE, RAYON_DU_LIEU, auCadre, dansLaRegion, distancesDepuis, lignee, type MapPlace, type Region, type WorldMap } from './worldMap';
@@ -47,16 +49,6 @@ export function symboleDuMotif(motif: IdDeMotifDe<'seme' | 'symbole'>, tirage: n
 }
 
 type Point = { x: number; y: number };
-
-/** Où le segment `a`–`b` croise le segment `c`–`d` : la fraction de `a` vers `b`, `undefined` sans croisement. */
-export function croisement(a: Point, b: Point, c: Point, d: Point): number | undefined {
-  if (Math.max(c.x, d.x) < Math.min(a.x, b.x) || Math.min(c.x, d.x) > Math.max(a.x, b.x) || Math.max(c.y, d.y) < Math.min(a.y, b.y) || Math.min(c.y, d.y) > Math.max(a.y, b.y)) return undefined;
-  const det = (b.x - a.x) * (d.y - c.y) - (b.y - a.y) * (d.x - c.x);
-  if (det === 0) return undefined;
-  const t = ((c.x - a.x) * (d.y - c.y) - (c.y - a.y) * (d.x - c.x)) / det;
-  const u = ((c.x - a.x) * (b.y - a.y) - (c.y - a.y) * (b.x - a.x)) / det;
-  return t >= 0 && t <= 1 && u >= 0 && u <= 1 ? t : undefined;
-}
 
 /** Où le segment `a`–`b` croise le cercle de centre `c` et de rayon `r` : les fractions de `a` vers `b`. */
 function croisementsDuCercle(a: Point, b: Point, c: Point, r: number): number[] {
@@ -246,21 +238,6 @@ const SOL = `<rect x="0" y="0" width="${CADRE.w}" height="${CADRE.h}" ${STYLE_DU
 /** Le cercle de rayon `r` autour du point `c` du cadre, en chemin SVG de deux demi-arcs. */
 const cercle = (c: Point, r: number) => `M${n(c.x - r)} ${n(c.y)}A${n(r)} ${n(r)} 0 1 0 ${n(c.x + r)} ${n(c.y)}A${n(r)} ${n(r)} 0 1 0 ${n(c.x - r)} ${n(c.y)}Z`;
 
-/** L'enveloppe convexe des points `points` (chaîne monotone), ses sommets dans le sens des angles croissants du cadre,
- *  sans sommet aligné ni doublon : un seul sommet pour des points confondus. */
-export function enveloppeConvexe(points: readonly Point[]): Point[] {
-  const tries = [...points].sort((a, b) => a.x - b.x || a.y - b.y);
-  const croix = (o: Point, a: Point, b: Point) => (a.x - o.x) * (b.y - o.y) - (a.y - o.y) * (b.x - o.x);
-  const demi = (suite: readonly Point[]) => suite.reduce<Point[]>((h, p) => {
-    while (h.length >= 2 && croix(h[h.length - 2], h[h.length - 1], p) <= 0) h.pop();
-    return [...h, p];
-  }, []);
-  const bas = demi(tries);
-  const haut = demi([...tries].reverse());
-  const tour = [...bas.slice(0, -1), ...haut.slice(0, -1)];
-  return tour.length ? tour : tries.slice(0, 1);
-}
-
 /** Le chemin SVG de l'enveloppe convexe des points `points` du cadre élargie du rayon `r` : chaque côté poussé de `r`
  *  vers l'extérieur, raccordé au suivant par un arc de rayon `r` autour de leur sommet ; un disque pour un seul point,
  *  une gélule pour deux. */
@@ -299,27 +276,31 @@ function zoneDeLaRegion(carte: Pick<WorldMap, 'regions'> & { places: readonly Pi
   return lieux.length ? enveloppeElargie(lieux.map((p) => auCadre(p.pos)), RAYON_DU_LIEU) : undefined;
 }
 
+/** La faction qui tient un lieu de la carte ; `undefined` : aucune. MyEdO/game#7563 */
+export type FactionDuLieu = (lieu: IdDeLieu) => Id<'faction'> | undefined;
+
 /** Les zones des régions de la carte `carte` (`zoneDeLaRegion`), en fragments SVG au cadre, chaque région parente
- *  avant ses sous-régions ; une région sans zone ne se dessine pas. À la couleur de la faction qui la tient au catalogue
- *  `cat` (`Faction.couleur`), sinon d'un trait seul à l'encre. */
-function zonesDesRegions(carte: Pick<WorldMap, 'regions'> & { places: readonly Pick<MapPlace, 'pos' | 'region'>[] }, cat: Catalogue): string[] {
+ *  avant ses sous-régions ; une région sans zone ne se dessine pas. À la couleur, au catalogue
+ *  `cat` (`Faction.couleur`), de la faction qui la tient, celle de son chef-lieu quand elle en a un (`factionDuLieu`),
+ *  sinon d'un trait seul à l'encre. */
+function zonesDesRegions(carte: Pick<WorldMap, 'regions'> & { places: readonly Pick<MapPlace, 'pos' | 'region'>[] }, cat: Catalogue, factionDuLieu: FactionDuLieu): string[] {
   return (carte.regions ?? [])
     .map((region) => ({ region, rang: lignee(carte, region).length }))
     .sort((a, b) => a.rang - b.rang)
     .flatMap(({ region }) => {
       const d = zoneDeLaRegion(carte, region);
       if (!d) return [];
-      const couleur = entreeDe('factions', region.tenant?.faction.id, cat)?.couleur;
+      const couleur = entreeDe('factions', region.chefLieu ? factionDuLieu(region.chefLieu.id) : region.tenant?.faction.id, cat)?.couleur;
       return [`<path d="${d}" ${couleur ? styleDeLaRegion(couleur) : STYLE_DE_LA_REGION_NEUTRE}/>`];
     });
 }
 
 /** Le décor de la carte `carte` sur son plan (`DecorDuPlan`) : son sol, le fond de ses zones semées, les aplats de ses
- *  zones, les zones de ses régions aux couleurs de leurs tenants au catalogue `cat` (`zonesDesRegions`), ses tracés, ses
+ *  zones, les zones de ses régions aux couleurs de leurs tenants au catalogue `cat` (`zonesDesRegions`, `factionDuLieu`), ses tracés, ses
  *  poses et celles que ses zones sèment (`semerLaZone`) ; sans décor, son sol et les zones de ses régions. PUR. */
-export function decorDuPlan(carte: Pick<WorldMap, 'decor' | 'regions'> & { places: readonly Pick<MapPlace, 'pos' | 'region'>[] }, cat: Catalogue): DecorDuPlan {
+export function decorDuPlan(carte: Pick<WorldMap, 'decor' | 'regions'> & { places: readonly Pick<MapPlace, 'pos' | 'region'>[] }, cat: Catalogue, factionDuLieu: FactionDuLieu): DecorDuPlan {
   const decor = carte.decor;
-  const regions = zonesDesRegions(carte, cat);
+  const regions = zonesDesRegions(carte, cat, factionDuLieu);
   if (!decor) return { fragments: [SOL, ...regions], poses: [] };
   const semees = decor.zones.filter(deNature('seme'));
   return {

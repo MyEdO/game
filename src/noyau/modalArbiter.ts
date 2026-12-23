@@ -131,9 +131,6 @@ export interface ModalDef<K extends string = string> {
 
 export const MODAL_DEFS = [
   { key: 'destin', when: (s) => !!s.pendingFateSave, owner: (s) => s.pendingFateSave?.heroId, auto: { mode: 'choice' }, covers: ['pendingFateSave'] },
-  // (La Maladresse est une étape `jet:'maladresse'` de la cascade `combat`, rendue par `cascade` ci-dessous
-  //  (CascadeModal → useFumbleJetProps). La donnée (arme/résultat) vit SUR l'étape (`step.maladresse`), source
-  //  unique lue par `jetLancer('maladresse')` ; `jetValider('maladresse')` applique les Oups ! et enchaîne le curseur.)
   // (Le Renversement (Déstabilisante) n'ouvre AUCUNE modale et ne pose aucun `pending*` : il se résout
   //  dans l'attribution d'Avantage de `applyAttackResult` (`avantageDuCoup`, `combat/advantagePool.ts`).)
   // LOT DE DÉS d'un étal (#1426) : aucun personnage n'est concerné — c'est le MONDE qui tire. Owner =
@@ -221,9 +218,6 @@ export const MODAL_DEFS = [
   //  → l'entrée `cascade` met l'owner à '*' (moment partagé en coop) ; un Sort de HÉROS
   //  sans `groupOwner` → owner = `actorId` (le lanceur). Le ciblage CARTE (pickingTargets / pose de zone)
   //  efface la modale via le `return null` du renderer `cast` dans CascadeModal.)
-  // Main ensanglantée (AA 07 l.117) : Test de Dextérité PAR ACTION — jet PROPRE de l'attaquant (`self`) ;
-  // en cadence Rapide/Auto le driver le résout (Lancer → Appliquer).
-  { key: 'mainEnsanglantee', when: (s) => !!s.pendingHandGate, owner: (s) => s.pendingHandGate?.attackerId, auto: { mode: 'self', drive: [{ verbe: 'jetLancer', flux: 'mainEnsanglantee' }, { verbe: 'jetValider', flux: 'mainEnsanglantee' }] }, covers: ['pendingHandGate'], flux: ['mainEnsanglantee'] },
   // (L'attaque est une étape `jet:'attaque'` de la cascade `combat`, rendue par `cascade` ci-dessus
   //  (CascadeModal → useAttackJetProps) — `pendingAttack` coexiste comme porteur de données. TOUS les
   //  chemins d'attaque (Charge / normale / gratuite + balayage/dual qui réutilisent) ouvrent une cascade.

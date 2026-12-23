@@ -18,6 +18,7 @@ import type { CibleMesuree } from '../engine/tests';
 import type { Scene } from './monde/scene';
 import type { Pt } from './monde/path';
 import type { CampsDeLaRencontre } from './compagnies';
+import type { VerdictDePoursuite } from '../engine/pursuit';
 import type { IdDeCombattant, IdDeHeros, IdDePossession, IdDEntiteDeScene, IdDeFouille, IdDeTireurRapide, IdDIntention } from './designations';
 import type { OpenRestOpts } from './restFlow';
 import type { ActionsDuNoyau } from './actionsDuNoyau';
@@ -91,8 +92,8 @@ export interface MachinerieDuNoyau {
   reprendreLaCadence: () => void;
   // ── Combat ──
   /** Lance le combat de la rencontre `encounterId` ; `opts.camps`, les compagnies qui en tiennent les camps (#5252,
-   *  MyEdO/game#5753). */
-  lancerLeCombat: (encounterId: string, onVictory?: Flow, opts?: { noSurprise?: boolean | 'groupe'; camps?: CampsDeLaRencontre }) => void;
+   *  MyEdO/game#5753) ; `opts.poursuite`, le verdict de la poursuite qui y mène (`entrerParLaPoursuite`). */
+  lancerLeCombat: (encounterId: string, onVictory?: Flow, opts?: { noSurprise?: boolean | 'groupe'; camps?: CampsDeLaRencontre; poursuite?: VerdictDePoursuite }) => void;
   /** La garde ou les poursuivants de l'Activité `fouille` sont franchis (Effet `franchirLaGarde`) : une poursuite répondue, ou
    *  la voie du site libre jusqu'à la vague suivante. Lustria 84 l.44-51, 85 l.27-51 ; MyEdO/game#7442 */
   franchirLaGarde: (fouille: IdDeFouille) => void;
@@ -175,9 +176,9 @@ export interface MachinerieDuNoyau {
   ensemencerLeTirage: (seed: number) => void;
   // ── Journal ──
   /** Action canonique UNIQUE composant `journal` (pousse `msg`, ou toutes les `msg[]` dans l'ordre, un texte en
-   *  entrée `ligne`, et plafonne à 40 lignes ; archive chaque fait du tour à `faitsDuTour`) — ticket #319 : tout site de
+   *  entrée `ligne`, et plafonne à 40 lignes ; archive chaque fait du tour à `faitsDuTour`), portée par `porteur`, un héros ou une compagnie — ticket #319 : tout site de
    *  `journal: [...journal.slice(-40), …]` route ICI. Rend le rang de la première entrée écrite (`lignesAuJournal`). */
-  ecrireAuJournal: (msg: EntreeDuJournal | EntreeDuJournal[]) => number;
+  ecrireAuJournal: (msg: EntreeDuJournal | EntreeDuJournal[], porteur?: string) => number;
   // ── Réseau (`reseau.ts`) ──
   /** Pose la session coop `net` ; rien si c'est déjà elle. */
   poserLeReseau: (net: NetState) => void;

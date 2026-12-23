@@ -808,9 +808,6 @@ imprévisible. `EDO 12 l.13`, `EDO 12 l.17`
 **Mois** (`EDO 12 l.36-47`), dans l'ordre : Nachhexen, Jahrdrung, Pflugzeit, Sigmarzeit, Sommerzeit,
 Vorgeheim, Nachgeheim, Erntezeit, Brauzeit, Kaldezeit, Ulriczeit, Vorhexen.
 
-> L'extraction des deux listes ouvre chaque item par `0` (`- 0 Wellentag …`) : c'est la puce imprimée
-> lue comme un jeton (site au stock `scripts/raw/source-puces-stock.json`), pas du texte.
-
 **Jours intercalés, place dans la table** (`EDO 12 l.60-203`) :
 
 | Jour | Titre imprimé | Place |
@@ -1384,7 +1381,7 @@ Deux actes : **acheter** une cargaison, la **vendre** ailleurs. Chaque port a un
 
 **Cargaisons aléatoires** (1d100 par saison) et **prix de base** par saison : Céréales, Armes, Produits de luxe, Métaux, Bois, Vin (3d10), Laine, Sel, Huile, Poisson salé, Pièces détachées de navire. Prix en CO par point d'Enc. `MDG 15 l.404-436`
 
-**Distances** entre ports (milles, ≥10 milles de la côte) et **Index des ports** (Taille, Richesse, Production, Surplus, Demande) figurent dans le chapitre. `MDG 15 l.40-47, l.439-507`
+**Distances** entre ports (milles, ≥10 milles de la côte) et **Index des ports** (Taille, Richesse, Production, Surplus, Demande) figurent dans le chapitre. `MDG 15 l.40-47, l.441-507`
 
 **Voir aussi :** [Longs voyages : résolution et vitesse (MDG)](#longs-voyages--résolution-et-vitesse-mdg), [Activités en mer (MDG)](#activités-en-mer-mdg) (Commerce d'opportunité), [`merchantFlow.ts`](../../../src/noyau/merchantFlow.ts) (Marchandage).
 

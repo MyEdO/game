@@ -49,6 +49,8 @@ import { combatStakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
 import { refLabel } from '../data/schemas/catalogue/libelles';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { applyOps } from '../engine/ops';
+import { issueDeTest, type IssueDeTest } from '../engine/issueDeTest';
+import type { EchecSansJet, JetPose } from '../engine/tests';
 import { startCascade, denouerLaRangee } from './cascade';
 import { makeBandFactory, rollStep, stepDetail, stepPsych, stepSansPeur } from './rollSeam';
 import { porteurParId } from './monde/combatants';
@@ -193,12 +195,12 @@ export function openScriptedPsych(get: Get, set: Set, kind: 'peur' | 'terreur', 
   startCascade(get, set, { title: 'Sang-froid', icon: 'drapeau/peur', purpose: 'test', steps });
 }
 
-/** Applique à `hero` les conséquences de la branche `outcome` du Test de Psychologie `stake` (`psychBranchOps`), au DR
- *  `sl` du jet, la source nommée `sourceName` ; rend ce que l'application a fait. SEUL contexte d'application des
+/** Applique à `hero` les conséquences de la branche `outcome` du Test de Psychologie `stake` (`psychBranchOps`), sous
+ *  l'issue `issue` du jet (absente sans jet), la source nommée `sourceName` ; rend ce que l'application a fait. SEUL contexte d'application des
  *  résolveurs de combat et de rencontre. LDB 21 l.9 */
-export function appliquerLaBrancheDePsychologie(get: Get, hero: Combatant, stake: PsychStake, outcome: Parameters<typeof psychBranchOps>[1], sl: number | undefined, sourceName: PlayerText): Applique {
+export function appliquerLaBrancheDePsychologie(get: Get, hero: Combatant, stake: PsychStake, outcome: Parameters<typeof psychBranchOps>[1], issue: IssueDeTest | undefined, sourceName: PlayerText): Applique {
   const { catalogue, forgerUnId } = get();
-  return applyOps(hero, psychBranchOps(stake, outcome, catalogue), { idNeuf: forgerUnId, rng: battleRng(), auteurId: null, sl, source: { kind: 'psychologie', id: stake.kind }, label: sourceName, catalogue });
+  return applyOps(hero, psychBranchOps(stake, outcome, catalogue), { idNeuf: forgerUnId, rng: battleRng(), auteurId: null, issue, source: { kind: 'psychologie', id: stake.kind }, label: sourceName, catalogue });
 }
 
 /**
@@ -208,15 +210,15 @@ export function appliquerLaBrancheDePsychologie(get: Get, hero: Combatant, stake
  * CHACUNE de ses rangées. La Terreur subie se mémorise par `subirLaTerreur`, sa cause lue parmi les sources
  * de la scène (`sceneFearSources`) ; elle peut ajouter son étape `cibleAcquise`.
  */
-function resolvePsychRow(get: Get, set: Set, hero: Combatant, ep: PsychBandDecl, r: { success: boolean; sl: number }, immune: boolean, sansPeur: boolean): Applique {
+function resolvePsychRow(get: Get, set: Set, hero: Combatant, ep: PsychBandDecl, r: JetPose | EchecSansJet, immune: boolean, sansPeur: boolean): Applique {
   // DÉTERMINATION (LDB 17 l.59) : immunité TEMPORAIRE (« Demeurer immunisé à Psychologie jusqu'à la fin
   // du prochain Round »). Pour un Test de rencontre ONE-SHOT (pas de Test étendu), « immune » ≈ « inerte »
   // = même état final qu'un succès (la source ne se re-déclenche pas) : on applique les ops de la branche
   // de RÉUSSITE ; la dépense de Détermination se journalise à son verbe. La Peur héritée d'une Terreur se
   // pose à PLEIN Indice, NON surmontée (LDB 21 l.56).
   if (immune) return appliquerLaBrancheDePsychologie(get, hero, ep, { success: true, calmeDR: ep.indice, surmontee: true }, undefined, ep.sourceName);
-  const applique = appliquerLaBrancheDePsychologie(get, hero, ep, { success: r.success, calmeDR: r.success ? ep.indice : 0, surmontee: r.success, sansPeur }, r.sl, ep.sourceName);
   const cat = get().catalogue;
+  const applique = appliquerLaBrancheDePsychologie(get, hero, ep, { success: r.success, calmeDR: r.success ? ep.indice : 0, surmontee: r.success, sansPeur }, issueDeTest(r, { requis: 0 }, cat), ep.sourceName);
   const phobie = psychResolution(ep.kind, cat).mode === 'terreur' ? subirLaTerreur(get, set, hero, applique, sceneFearSources(get()).find((n) => n.id === ep.sourceId)) : null;
   // Immunités croisées (LDB 21) : un effet psy dominant (Peur/Terreur) annule l'Animosité/Préjugé.
   return [...applique, ...(phobie ? [phobie] : []), ...psychologiesEclipsees(hero, cat)];

@@ -1946,6 +1946,13 @@ async function parcoursBataille() {
   v = await vue()
   assert.equal(element(v, scene.id).elements.find((x) => x.id === 'engager').refus, 'Cette Scène est déjà résolue.', `${scene.nom} se ferme`)
   await cliquerBouton('Test spectaculaire de Puissance')
+  for (const armee of ['alliée', 'ennemie']) {
+    assert.notEqual((await vue()).disposition, 'batailleDeMasse', `le Test de Puissance de l’armée ${armee} tient la main`)
+    await marquer()
+    await realKey(session, { key: 'Enter', code: 'Enter', windowsVirtualKeyCode: 13 })
+    await nouvelEcran()
+    await cliquerBouton('Appliquer')
+  }
   await attendreLaVue("v.zones['fenetre.corps'].some((e) => e.libelle === 'Round suivant')")
   await capturer('3328-n1-2-entre-deux-rounds')
   await cliquerBouton('Round suivant')
@@ -4613,7 +4620,7 @@ async function parcoursCompendium() {
   noter(`les talents choisis à la liste de leur famille, « ${premiere.libelle} » montré à la fiche`)
   await capturer('compendium-fiche')
   await cliquerBouton({ element: 'bouton/modifier' })
-  await waitFor(session, `(globalThis.wfrpEcran?.compendium?.zones['compendium.atelier'] ?? []).some((el) => el.id === 'valeur/label')`)
+  await waitFor(session, `((atelier) => atelier.some((el) => el.id === 'valeur/label') && !atelier.some((el) => el.texte === 'Chargement du chapitre…'))(globalThis.wfrpEcran?.compendium?.zones['compendium.atelier'] ?? [])`)
   const LIBELLE = 'Compendium'
   const champ = 'saisieTexte/valeur/label/valeur'
   const [e, saisie] = await attendreALEcran((e) => e.saisies.find((x) => x.element === champ))

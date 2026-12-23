@@ -76,11 +76,12 @@ beforeEach(() => {
 afterEach(() => resetDesFixes());
 
 describe('registre — l’option est une PRÉFÉRENCE de confort (zéro ligne d’UI)', () => {
-  it('la saisie est bornée aux faces du d100', () => {
+  it('la saisie est bornée aux faces du dé, celles du d100 à défaut', () => {
     expect(clampFixedRoll(0)).toBe(1);
     expect(clampFixedRoll(999)).toBe(FIXED_ROLL_MAX);
     expect(clampFixedRoll(33.7)).toBe(33);
-    expect(clampFixedRoll(299, 400), 'un tirage de dés, dans les siennes').toBe(299);
+    expect(clampFixedRoll(299, { min: 4, max: 400 }), 'un tirage de dés, dans les siennes').toBe(299);
+    expect(clampFixedRoll(0, { min: 0, max: 4 }), 'un lot lu dé par dé, dès zéro').toBe(0);
   });
 });
 
@@ -168,65 +169,65 @@ describe('Résilience — le choix du dé reste OFFERT sans l’option (deux aff
   it('le choix du dé n’est plus le privilège des flux à `caps.picker` : un flux à LENTILLE l’expose aussi', () => {
     // `recuperation`/`soins` ne déclarent AUCUN `caps.picker` — la fabrique le dérive de
     // leur lentille (`dieTarget` + `actorTR`), suggestion `bestForcedRoll` avant le jet.
-    for (const key of ['mainEnsanglantee', 'soins', 'chirurgie', 'chansonDeMarin'] as const) {
+    for (const key of ['soins', 'chirurgie', 'chansonDeMarin'] as const) {
       expect(typeof FLOWS[key].picker, key).toBe('function');
     }
   });
 });
 
 describe('provenance & re-dérivation — le dé courant fait foi (sonde `lens` promue)', () => {
-  /** `handGate` : flux à LENTILLE, dé raté 88 vs cible 60. */
-  function openHandGate() {
+  /** La Chirurgie : flux à LENTILLE, dé raté 88 vs cible 60. */
+  function ouvrirLaChirurgie() {
     banc.setState({
       battle: { combatants: [C({ id: 'H', label: 'Héros', resilience: 3 })], log: [] } as never,
-      pendingHandGate: { attackerId: 'H', ligne: { base: 60, mods: [], target: 60, difficulty: 'facile' }, target: 60, roll: 88, sl: -3, success: false } as never,
+      pendingSurgery: { healerId: 'H', ligne: { base: 60, mods: [], target: 60, difficulty: 'facile' }, target: 60, roll: 88, sl: -3, success: false } as never,
     });
   }
 
   it('Résilience puis DEUX changements de dé successifs : chacun re-dérive (la cible reste lisible)', () => {
-    openHandGate();
-    banc.getState().jetForcerLaReussite('mainEnsanglantee');
-    expect(banc.getState().pendingHandGate!.roll).toBe(bestForcedRoll(60));
-    banc.getState().jetImposerLeResultat('mainEnsanglantee', 11);
-    expect(banc.getState().pendingHandGate!.roll).toBe(11);
-    banc.getState().jetImposerLeResultat('mainEnsanglantee', 55);
-    const p = banc.getState().pendingHandGate!;
+    ouvrirLaChirurgie();
+    banc.getState().jetForcerLaReussite('chirurgie');
+    expect(banc.getState().pendingSurgery!.roll).toBe(bestForcedRoll(60));
+    banc.getState().jetImposerLeResultat('chirurgie', 11);
+    expect(banc.getState().pendingSurgery!.roll).toBe(11);
+    banc.getState().jetImposerLeResultat('chirurgie', 55);
+    const p = banc.getState().pendingSurgery!;
     expect(p.roll).toBe(55);
     expect(p.sl).toBe(Math.max(evaluateTest(55, cibleDuTest(60)).sl, 1));
     expect(p.success).toBe(true);
   });
 
   it('dé FIXÉ raté PUIS Résilience : la Résilience RE-TIRE le dé, la provenance « dé fixé » s’efface (LDB 17 l.68)', () => {
-    openHandGate();
+    ouvrirLaChirurgie();
     setDesFixes(true);
-    banc.getState().jetImposerLeResultat('mainEnsanglantee', 95);
-    expect(banc.getState().pendingHandGate!.fixed).toBe(true);
-    expect(banc.getState().pendingHandGate!.success, 'évalué au naturel : 95 > 60').toBe(false);
-    banc.getState().jetForcerLaReussite('mainEnsanglantee');
-    const p = banc.getState().pendingHandGate!;
+    banc.getState().jetImposerLeResultat('chirurgie', 95);
+    expect(banc.getState().pendingSurgery!.fixed).toBe(true);
+    expect(banc.getState().pendingSurgery!.success, 'évalué au naturel : 95 > 60').toBe(false);
+    banc.getState().jetForcerLaReussite('chirurgie');
+    const p = banc.getState().pendingSurgery!;
     expect([p.forcee, p.success, !!p.fixed]).toEqual([true, true, false]);
   });
 
   it('pending FERMÉ (post-Appliquer) : le verbe est inerte, aucun crash', () => {
-    openHandGate();
+    ouvrirLaChirurgie();
     setDesFixes(true);
-    banc.setState({ pendingHandGate: null });
-    expect(() => banc.getState().jetImposerLeResultat('mainEnsanglantee', 11)).not.toThrow();
-    expect(banc.getState().pendingHandGate).toBeNull();
+    banc.setState({ pendingSurgery: null });
+    expect(() => banc.getState().jetImposerLeResultat('chirurgie', 11)).not.toThrow();
+    expect(banc.getState().pendingSurgery).toBeNull();
   });
 
   it('un dé FIXÉ ne consomme ni ne marque la Résilience', () => {
-    openHandGate();
+    ouvrirLaChirurgie();
     setDesFixes(true);
-    banc.getState().jetImposerLeResultat('mainEnsanglantee', 41);
-    expect(banc.getState().pendingHandGate!.forcee).toBeFalsy();
+    banc.getState().jetImposerLeResultat('chirurgie', 41);
+    expect(banc.getState().pendingSurgery!.forcee).toBeFalsy();
     expect(banc.getState().battle!.combatants[0].resilience).toBe(3);
   });
 
   it('journal : mention NOMINATIVE de la valeur appliquée', () => {
-    openHandGate();
+    ouvrirLaChirurgie();
     setDesFixes(true);
-    banc.getState().jetImposerLeResultat('mainEnsanglantee', 41);
+    banc.getState().jetImposerLeResultat('chirurgie', 41);
     expect(entreesDeCombat()).toContainEqual({ ...dePoseDe(fixtureText('Héros'), 41), deFixe: true });
   });
 });

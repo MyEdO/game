@@ -390,7 +390,7 @@ export const ECRIT_LU = {
       'les zones de COUCHES qui survivent, hors de `racine`), puis des ' +
       'travailleurs (scripts/guards/lib/chargementDUnModule.mjs) qui chargent chaque module par le module runner de Vite ' +
       '(`configFile: false`, aucune config recompilée), avec le greffon `proseSource()` (scripts/source/prose-source-plugin.mjs), ' +
-      'qui LIT Source/ pour la prose adressée ; la sortie de chaque lot va sous un `mkdtempSync` d’os.tmpdir(), effacé ' +
+      'qui LIT Source/ pour la prose adressée ; la liste des modules et la sortie de chaque travailleur vont sous un `mkdtempSync` d’os.tmpdir(), effacé ' +
       'en finally (`spawnBorne`, scripts/guards/lib/processusBorne.mjs) ; LIT les zones chargées, son code, ' +
       '`package.json` (`engines`, scripts/node-requis.mjs) et tsconfig.json (transformation de Vite) ; aucun module des ' +
       'zones n’écrit dans l’arbre à son chargement',
@@ -681,17 +681,6 @@ export const ECRIT_LU = {
       'zones). Les captures vont sous dist/lustrie-recette/, que git ignore et qu’aucune gate ne lit. Il LIT aussi ' +
       'dist/lustrie/, absent d’un checkout propre : c’est l’`ecritFerme` de `lustrie:construire`, qui le précède dans ' +
       'le job `lustrie-recette` de ci.yml, une SÉRIE',
-  },
-  'lustrie:mesure': {
-    ecrit: [],
-    ...lectureDesZones(['lustrie'], [
-      'tsconfig.json', 'package.json', 'scripts/lancer-local.mjs', 'scripts/outillage-local.mjs',
-      'scripts/guards/lib/invocation.mjs', 'scripts/guards/lib/codesDeSortie.mjs',
-    ]),
-    raison:
-      'Le banc de la tranche (projets/lustrie/mesure.ts, #7007), lancé par scripts/lancer-local.mjs sous tsx, joue la ' +
-      'partie de Skeggi (`skeggi.ts`, qui lit les zones) sur vingt graines et dix mois et écrit son relevé sur la sortie ' +
-      'standard ; la sauvegarde qu’il mesure va dans un `Stockage` en mémoire (une `Map`), jamais sur le disque',
   },
   'chroniques:construire': {
     ecrit: [],

@@ -29,12 +29,12 @@ import { analyserCorpus } from './dialecte.mjs';
 //
 //  (R) ROULAGE. `rollTest(` / `d100(` / `TestOutcome.seal(` appelés dans le corps, OU appel d'une
 //      fonction de `src/engine/**` qui roule (clôture transitive — s'arrêter au direct raterait le
-//      délégué, exactement comme pour `resolveClash` → `rollMightTest`).
+//      délégué, exactement comme pour `resolveCrewTestByRoles` → `resolveCrewTest`).
 //
 // DEUX FAMILLES rendues, qui meurent ensemble avec le stock :
 //  - `lecteur`  : le site de roulage lui-même, dans le corps d'une fonction qui lit le nœud ;
 //  - `appelant` : le site d'appel, ailleurs dans `src/engine/**`, d'une fonction `lecteur` — c'est
-//    par là que la lecture-roulage remonte au résolveur qui l'emploie (`applyHullCritical` →
+//    par là que la lecture-roulage remonte au résolveur qui l'emploie (`appliquerCritiqueDeNavire` →
 //    `applyCrewHit`). Sans cette famille, supprimer l'appel ne serait mesuré nulle part.
 //
 // FORMES LÉGITIMES, vertes par CONSTRUCTION (le critère sépare, il ne liste pas) :
@@ -77,7 +77,7 @@ const NODE_TYPES = new Set(['FlowTest', 'FlowTestNode', 'CritTestNode', 'ShipCre
  *  nœud (critère (L)(b)). @type {Set<string>} */
 const FLOWTEST_FIELDS = new Set([
   'skill', 'characteristic', 'difficulty', 'difficultyBy', 'requireSL', 'sense', 'stake', 'gate',
-  'opposed', 'menace', 'noSupport', 'tool', 'argDifficulty', 'onlyGroups',
+  'opposed', 'menace', 'noSupport', 'tool', 'argDifficulty', 'argGroup', 'onlyGroups',
   'exceptGroups', 'vsGroups', 'vsStatus', 'begging', 'vsCapricieux', 'easierIf',
 ]);
 

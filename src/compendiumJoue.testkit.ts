@@ -86,7 +86,7 @@ import type { z } from 'zod';
  *  par son chemin et son message ; la session reste celle d'avant lui (`jouer`). */
 let pannes: string[] = [];
 
-/** La session `s` où le geste `geste` est joué, puis le chapitre qu'elle attend chargé du corpus du banc (`CORPUS`), comme
+/** La session `s` où le geste `geste` est joué, puis chaque chapitre qu'elle attend chargé du corpus du banc (`CORPUS`), comme
  *  l'hôte le sert (`GET source/<livre>/<ch>.md`, `CORPUS.texte`) ; `s` elle-même si le geste, ou l'atelier qu'il
  *  laisse (`atelierDe`), lève, sa panne consignée (`pannes`). */
 function jouer(s: SessionDuCompendium, geste: GesteDuCompendium): SessionDuCompendium {
@@ -96,8 +96,10 @@ function jouer(s: SessionDuCompendium, geste: GesteDuCompendium): SessionDuCompe
     pannes.push(`${'chemin' in geste && geste.chemin ? geste.chemin.join('/') : geste.geste} : ${(e as Error).message}`);
     return s;
   }
-  const attendu = joue.source.chapitreEnAttente;
-  return attendu ? compendium(joue, { geste: 'chapitre', book: attendu.book, ch: attendu.ch, texte: CORPUS.texte(attendu.book, attendu.ch) }) : joue;
+  for (let attendu = joue.source.chapitreEnAttente; attendu; attendu = joue.source.chapitreEnAttente) {
+    joue = compendium(joue, { geste: 'chapitre', book: attendu.book, ch: attendu.ch, texte: CORPUS.texte(attendu.book, attendu.ch) });
+  }
+  return joue;
 }
 
 /** Les zones du Compendium hors de son atelier, que le jeu de ses offres ne lit pas. */
@@ -523,7 +525,7 @@ const creditesPar = (noeud: unknown, ecritures: EcritureJouee[]): string[] =>
  *  ni saisi en JSON, une de plus par champ ; d'un dataset-objet, l'atelier de sa racine.
  *  Chaque atelier joué à toute profondeur (`jouerLInspecteur`), chacun de ses objets retiré puis posé de nouveau
  *  (`reposerLesObjets`), chacune de ses adresses de prose composée (`composerLesAdresses`), l'identité d'un élément
- *  neuf de chacune de ses listes à clé (`identifierLesElements`), puis l'identité d'une
+ *  neuf de chacune de ses listes à clé et de celles que l'inspecteur y pose (`identifierLesElements`), puis l'identité d'une
  *  entrée que rien ne désigne (`identite`) si aucune n'est renommée ; et le dé d'en-tête (`enTete`). L'identité d'un
  *  atelier qu'`identifier` refuse (`atelierIdentifiable`) sort du périmètre. */
 function mesurerLaCategorie(categorie: string): MesureDeLaCategorie {
@@ -553,9 +555,10 @@ function mesurerLaCategorie(categorie: string): MesureDeLaCategorie {
   /** L'atelier `s`, d'entrée de nœud `noeud`, joué. */
   const jouerLAtelier = (s: SessionDuCompendium, noeud: unknown): void => {
     const debut = out.length;
-    reposerLesObjets(s, jouerLInspecteur(s, out), noeud, reposes, out);
+    const rempli = jouerLInspecteur(s, out);
+    reposerLesObjets(s, rempli, noeud, reposes, out);
     composerLesAdresses(s, noeud, composees, out);
-    identifierLesElements(s, noeud, identifiees, out);
+    for (const x of [s, rempli]) identifierLesElements(x, noeud, identifiees, out);
     const renommee = identifiee ? null : identite(s);
     if (renommee) { out.push(renommee); identifiee = true; }
     consigner(noeud, out.slice(debut));

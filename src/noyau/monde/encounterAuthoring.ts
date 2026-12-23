@@ -23,6 +23,8 @@ import type { ThreatTier } from '../../engine/advantagePool';
  *  son parcours de carrière (`ParcoursDeCarriere`) s'il en a un et ses mutations choisies. */
 export type AuthoredEnemy = AuMoinsUnPorteurDeFiche & Pick<SceneEntity, 'carrieres' | 'talentsDeCarriere' | 'competencesDeCarriere' | 'dotationsDeCarriere' | 'mutations'> & {
   pos: { x: number; y: number };
+  /** Étage. */
+  z?: SceneEntity['z'];
   appearance?: EntityAppearance;
   inventaire?: SceneEntity['inventaire'];
   objetsLibres?: SceneEntity['objetsLibres'];
@@ -78,8 +80,8 @@ export interface AuthoredEncounter {
   terrain?: { camp: 'groupe' | 'ennemis'; heavy?: boolean };
   /** Objectif de victoire (#197), cf. `EncounterDef.victoryCondition`. Absent = `allEnemiesDead`. */
   victoryCondition?: VictoryCondition;
-  /** Rencontre de SIÈGE, cf. `EncounterDef.siege`. Absent = false (l'IA ne cible aucune structure). */
-  siege?: boolean;
+  /** Cf. `EncounterDef.siege`. */
+  siege?: EncounterDef['siege'];
   /** Camp adverse tenu par une compagnie de héros, cf. `EncounterDef.adversaire`. */
   adversaire?: EncounterDef['adversaire'];
   /** Cf. `EncounterDef.butinDesVaincus`. */
@@ -95,7 +97,7 @@ export interface BuiltEncounter {
 
 /** Les champs qu'un ennemi authoré partage avec son entité, recopiés tels quels. MyEdO/game#5786 */
 export const CHAMPS_DE_L_ENTITE = [
-  'creature', 'vehicule', 'engin', 'statblock', 'presetId', 'heros', 'crewIds', 'postes', 'upgrades', 'appearance', 'inventaire', 'objetsLibres',
+  'z', 'creature', 'vehicule', 'engin', 'statblock', 'presetId', 'heros', 'crewIds', 'postes', 'upgrades', 'appearance', 'inventaire', 'objetsLibres',
   'facing', 'label', 'anim', 'carrieres', 'talentsDeCarriere', 'competencesDeCarriere', 'dotationsDeCarriere', 'mutations',
 ] as const satisfies readonly (keyof AuthoredEnemy & keyof SceneEntity)[];
 

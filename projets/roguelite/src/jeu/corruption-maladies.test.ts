@@ -2,7 +2,7 @@ import { rendre } from '../../../../hotes/pions/renduDAventure';
 import { describe, expect, it } from 'vitest';
 import { contractDisease } from '../../../../src/engine/disease';
 import { HEAL_SKILL, maladieDeclaree, MINUTES_PER_DAY } from '../../../../src/noyau';
-import { aubeApresNuits, dayIndex, makeRNG, maladies, souillure, type Combatant, type Epreuve } from '../noyau';
+import { aubeApresNuits, dayIndex, maladies, souillure, type Combatant, type Epreuve } from '../noyau';
 import { jouerLEpreuve } from '../../recette/noyau.testkit';
 import { ecranDuHeros } from '../ui/fiche';
 import {
@@ -25,7 +25,7 @@ function epuisee(e: PartieDuRoguelite): void {
   expect(compagnieEpuisee(e)).toBe(true);
 }
 /** La maladie `id` contractée par le moteur, `incubation` jours d'incubation et `duree` jours de Durée. */
-const contracter = (c: Combatant, id: string, incubation: number, duree: number) => { c.diseases = [contractDisease(id, makeRNG(1), { incubation, duration: duree })!]; };
+const contracter = (c: Combatant, id: string, incubation: number, duree: number) => { c.diseases = [contractDisease(id, { incubation, duration: duree })!]; };
 const joursRestants = (h: Heros) => h.c.diseases![0].minutesLeft / MINUTES_PER_DAY;
 
 describe('l’horloge des maladies entre les expéditions', () => {

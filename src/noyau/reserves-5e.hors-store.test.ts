@@ -18,7 +18,7 @@ import type { Combatant, ConditionInstance } from '../engine/types';
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
 
-const heros = (): Combatant => createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'H', seed: 1, talentsRolled: false });
+const heros = (): Combatant => createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'H', seed: 1 });
 
 /** Un héros de `createHero` passé au modèle 5e (sans création 5e avant le lot B de #4898) : Destin 5, Fortune de base
  *  3 (CRB 008 l.71), ni Résilience ni Détermination propres. */

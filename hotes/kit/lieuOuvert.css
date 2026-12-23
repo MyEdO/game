@@ -11,7 +11,7 @@
 .lieu-ouvert .sur-place .plaque { height: auto; max-width: 100%; text-align: center; }
 .lieu-ouvert .sur-place .plaque > div { white-space: normal; min-height: 28px; }
 .lieu-ouvert .sur-place .rang > .plaque { margin-left: auto; }
-.lieu-ouvert .sur-place .modes { display: flex; flex: 1; flex-wrap: wrap; justify-content: flex-end; gap: 6px; min-width: 0; }
+.lieu-ouvert .sur-place .modes { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px; min-width: 0; }
 .lieu-ouvert .nouvelles > .cadre > .fond > * { flex: none; }
 .lieu-ouvert .nouvelles .avis { display: flex; align-items: center; gap: 10px; }
 .lieu-ouvert .nouvelles .avis > * { flex: none; }

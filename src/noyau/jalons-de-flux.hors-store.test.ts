@@ -60,6 +60,8 @@ describe('combat : le jalon garde le `kind` de son évènement (sites 1 à 6)', 
     checkBattleOver(banc.getState, banc.setState);
     const b = banc.getState().battle!;
     expect({ over: b.over, dernier: b.log[b.log.length - 1] }).toEqual({ over: 'victoire', dernier: EV('information', J({ flux: 'combat', moment: 'cloture', issue: 'victoire' })) });
+    expect(banc.getState().journal[0], 'le bilan reste au journal de la partie (MyEdO/game#7558)').toEqual(
+      J({ flux: 'combat', moment: 'bilan', issue: 'victoire', adversaires: [{ nom: 'E', nombre: 1 }], morts: [], horsDeCombat: [] }));
   });
 
   it.each([
@@ -71,6 +73,8 @@ describe('combat : le jalon garde le `kind` de son évènement (sites 1 à 6)', 
     clore(banc.getState, banc.setState);
     const b = banc.getState().battle!;
     expect({ over: b.over, dernier: b.log[b.log.length - 1] }).toEqual({ over: 'defaite', dernier: EV('information', J({ flux: 'combat', moment: 'cloture', issue: 'defaite' })) });
+    expect(banc.getState().journal[0], 'le bilan reste au journal de la partie (MyEdO/game#7558)').toMatchObject(
+      { sorte: 'jalon', jalon: { flux: 'combat', moment: 'bilan', issue: 'defaite', adversaires: [{ nom: 'E', nombre: 1 }] } });
   });
 
   it('C3 — l’issue posée pendant qu’un dé imposé est ouvert passe par le puits du journal : son jalon porte la provenance du dé fixé (#7051)', () => {

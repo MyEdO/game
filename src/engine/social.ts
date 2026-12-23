@@ -7,16 +7,17 @@ import type * as reactionAuStatut from '../data/schemas/defs/reaction-au-statut'
 import { deDeReactionAuStatut, deDuCapricieux } from '../data/schemas/catalogue/social';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { collectionDuCatalogue, entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
-import { levelsForCareer } from '../data/schemas/catalogue/porteurs';
+import { ligneDuHeros, premierNiveau, type PorteurDeNiveaux } from '../data/schemas/catalogue/porteurs';
 import type { EcartDeStatut } from '../data/schemas/grammaire/mecanique';
+import { qualitesQuiServent } from './pieceDArmure';
 import type { ActiveEffect, Combatant, EffectSource } from './types';
 import { valeurSansTirage } from './formule';
 import { groupMatch } from './groups';
 import { effetsAgissants } from './suspension';
 import { passiveMods } from './trauma';
 
-/** Ce que lit le Statut tenu d'un personnage, bâti ou non : sa carrière et son niveau. */
-export interface PorteurDeStatut {
+/** Ce que lit le Statut tenu d'un personnage, bâti ou non : sa carrière, son niveau et ses entrées de Niveau prises. */
+export interface PorteurDeStatut extends PorteurDeNiveaux {
   career?: string;
   careerLevel?: number;
 }
@@ -24,10 +25,11 @@ export interface PorteurDeStatut {
 /** Statut d'un personnage dont la carrière ou le niveau est introuvable dans la donnée. */
 const STATUT_SANS_CARRIERE: Status = { tier: 'bronze', standing: 1 };
 
-/** Statut TENU : celui du niveau de carrière atteint (`CareerLevelData.status`), brique d'`actorStatus`. LDB 08 l.9 */
+/** Statut TENU : celui de l'entrée que sa ligne (`ligneDuHeros`) porte à son niveau, au premier pour un niveau plus bas, brique d'`actorStatus`. LDB 08 l.9 */
 export function statutTenu(c: PorteurDeStatut, cat: Catalogue = catalogueDuProcessus()): Status {
-  const levels = levelsForCareer(c.career ?? '', cat);
-  const lvl = entreeDe('careers', c.career, cat) ? levels[Math.max(0, (c.careerLevel ?? 1) - 1)] : undefined;
+  const levels = entreeDe('careers', c.career, cat) ? ligneDuHeros(c, c.career!, cat) : [];
+  const rang = Math.max(levels[0]?.level ?? 1, c.careerLevel ?? 1);
+  const lvl = levels.find((l) => l.level === rang);
   return lvl ? lvl.status : STATUT_SANS_CARRIERE;
 }
 
@@ -58,6 +60,14 @@ export function actorStatus(c: Combatant, cat: Catalogue = catalogueDuProcessus(
   return mods.reduce<Status>((statut, op) => statutAuMoins(statut, op.plancher), { tier: ECHELONS_DE_STATUT[rang], standing });
 }
 
+/** Le Statut effectif de `c` à un Test social de la Compétence `competence` : `actorStatus`, relevé des Échelons que ses
+ *  effets lui comptent à ce Test (op passive `statutAuxTests`), au plus haut, devant le public `devant`. Salzenmund 65 l.90 */
+export function statutAuTest(c: Combatant, competence: string, cat: Catalogue = catalogueDuProcessus(), devant: readonly string[] = []): Status {
+  const { tier, standing } = actorStatus(c, cat, devant);
+  const releve = effetsAgissants(c).flatMap((e) => e.passive ?? []).reduce((n, o) => (o.op === 'statutAuxTests' && o.competences.some((x) => x === competence) ? n + o.echelons : n), 0);
+  return { tier: ECHELONS_DE_STATUT[Math.min(ECHELONS_DE_STATUT.length - 1, ECHELONS_DE_STATUT.indexOf(tier) + releve)], standing };
+}
+
 /** Source des Standings perdus aux devoirs du rang (`perdreUnStanding`). CRB 048 l.19 */
 export const CHARGES_DU_POUVOIR: EffectSource = { kind: 'regle', id: 'charges-du-pouvoir' };
 
@@ -67,7 +77,7 @@ const standingPerdu = (e: ActiveEffect): boolean => e.source?.kind === CHARGES_D
 export const standingsPerdus = (c: Pick<Combatant, 'activeEffects'>): number => (c.activeEffects ?? []).filter(standingPerdu).length;
 
 /** `c` perd un Standing pour de bon dans son Échelon ; le perdre jusqu'à 0 le fait redescendre d'un Niveau de sa
- *  carrière, sans PX, et la perte est soldée. Rend le Niveau d'arrivée d'une redescente, sinon `null`. Mute `c`.
+ *  carrière, jamais sous le premier, sans PX, et la perte est soldée. Rend le Niveau d'arrivée d'une redescente, sinon `null`. Mute `c`.
  *  CRB 048 l.19-25 */
 export function perdreUnStanding(c: Combatant, label: string, cat: Catalogue = catalogueDuProcessus()): number | null {
   if (statutTenu(c, cat).standing - standingsPerdus(c) - 1 > 0) {
@@ -75,7 +85,7 @@ export function perdreUnStanding(c: Combatant, label: string, cat: Catalogue = c
     return null;
   }
   c.activeEffects = (c.activeEffects ?? []).filter((e) => !standingPerdu(e));
-  c.careerLevel = Math.max(1, (c.careerLevel ?? 1) - 1);
+  c.careerLevel = Math.max(premierNiveau(c.career ?? '', cat)?.level ?? 1, (c.careerLevel ?? 1) - 1);
   return c.careerLevel;
 }
 
@@ -106,9 +116,27 @@ export function statusMeets(actual: Status, need: Status): boolean {
   return ecartDeStatut(actual, need) >= 0;
 }
 
+/** Le Statut que l'interlocuteur de Statut `sien` prête à `c` à un Test de `competence` : celui de `c` à ce Test
+ *  (`statutAuTest`, devant le public `devant`), ou un Échelon au-dessus de `sien` quand un objet qui sert `c` le lui vaut et
+ *  qu'il y gagne. ADE II 04 l.269 */
+export function statutPourLInterlocuteur(c: Combatant, competence: string, sien: Status, cat: Catalogue = catalogueDuProcessus(), devant: readonly string[] = []): Status {
+  const propre = statutAuTest(c, competence, cat, devant);
+  if (!c.items?.some((it) => qualitesQuiServent(c, it, cat).some(({ caps }) => caps?.echelonAuDessus?.some((s) => s === competence)))) return propre;
+  const rang = Math.min(ECHELONS_DE_STATUT.length - 1, ECHELONS_DE_STATUT.indexOf(sien.tier) + 1);
+  const prete = { tier: ECHELONS_DE_STATUT[rang], standing: propre.standing };
+  return statusMeets(propre, prete) ? propre : prete;
+}
+
 /** Le plus haut de `statut` et de `plancher` : le Statut auquel se comptent des gains, ou celui qu'un public reconnaît. PUR.
  *  LDB 08 l.110 ; ADE3 06 l.40 ; Lustria 88 l.52 ; DPG 19 l.101 */
 export const statutAuMoins = (statut: Status, plancher: Status | undefined): Status => (plancher && !statusMeets(statut, plancher) ? plancher : statut);
+
+/** Le Statut qu'une source de gains fait compter ; `impose`, il se compte même sous celui du héros. LSS 41 l.9 */
+export type StatutDesGains = Status & { impose?: true };
+
+/** Le Statut auquel se comptent les gains d'un héros de Statut `sien` : `statut` s'il s'impose, sinon le plus haut des
+ *  deux (`statutAuMoins`). PUR. LSS 41 l.9 */
+export const statutDesGains = (sien: Status, statut: StatutDesGains | undefined): Status => (statut?.impose ? statut : statutAuMoins(sien, statut));
 
 /** Un tirage sur la table Capricieux (MSRC 15 l.151-159) : le jet et le modificateur de DR de sa rangée. PUR. */
 export function tirerLeCapricieux(rng: RNG, cat: Catalogue = catalogueDuProcessus()): { roll: number; dr: number } {

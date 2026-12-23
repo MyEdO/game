@@ -40,6 +40,7 @@ import { inBattleId } from '../monde/combatants';
 import { routeTriggeredTest, ancreDuDeclencheur, collectRoundEndTestSteps, jouerLesFinsDEffet } from './triggeredTest';
 import { touchActors } from '../combatOrParty';
 import { surnombreSubi } from './surnombre';
+import { ouvrirLesTestsDuRound } from './turnHooks';
 import { regle, type Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { rollWindsOfMagic, hasSecondeVue } from '../../engine/windsOfMagic';
 import { groupAdvantage } from '../../engine/advantagePool';
@@ -61,8 +62,6 @@ import { type Applique, entreeDeFait } from '../../engine/faits';
 /** Test de prolongation d'un effet à Durée « + » (LDB 47 l.311) : SOURCE UNIQUE du jet PNJ inline, de
  *  l'étape héros (`sortProlongeTest`) et du libellé de son choix (`opt.tenterProlonger`). */
 const TEST_PROLONGATION = { characteristic: 'force-mentale' } as const satisfies RollRequest['test'];
-/** Point de reprise des Tests de Résistance (CRB 042 l.53-55). */
-export const ORDRE_MORTALITE = 77;
 const PERCEPTION: TestDesigne = { skill: { id: 'perception' } };
 const RESISTANCE: TestDesigne = { skill: { id: 'resistance' } };
 
@@ -76,6 +75,7 @@ const RESISTANCE: TestDesigne = { skill: { id: 'resistance' } };
 function effetsDuPorteurEnFinDeRound(get: Get, set: SetFn, c: Combatant): EntreeDuJournal[] {
   const { catalogue } = get();
   const ctx = { rng: battleRng(), set, deferInteractiveTest: true };
+  delete c.perteDeFinDeRound; // CRB 042 l.13
   if (!isOutOfAction(c, catalogue)) return fireTriggers(get, c, 'onRoundEnd', ctx);
   if (c.dead || c.outOfRencontre || c.wounds.current <= 0 || !c.conditions.some((e) => e.id === COND.inconscient)
     || regimeDesBlessures(catalogue).regime !== 'crb') return [];
@@ -335,6 +335,7 @@ export const TABLES = {
           const fin = endOfRound(c, battleRng(), forgerUnId, resolveTrapping, catalogue, get().gameTime); // machinerie : ops récurrentes + décrément des durées
           [...fin.journal, ...jouerLesFinsDEffet(get, set, c, fin.echus)].forEach((e) => sink(e, c));
           effetsDuPorteurEnFinDeRound(get, set, c).forEach((e) => sink(e, c));
+          for (const e of drainPendingLog(get, set)) sink(e.entree, inBattleId(battle, e.actorId ?? '') ?? c);
           // LDB 47 l.311 : le porteur qui a son pilote tranche à la cascade de fin de Round (`collectHeroRoundEndUpkeep`).
           if (!aSonPilote(get, c)) prolongerSansPilote(get, set, c, pendingPlusExtensions(c)).forEach((l) => sink(l, c));
         }
@@ -395,7 +396,7 @@ export const TABLES = {
     {
       id: 'bleed-death',
       phase: 'onRoundEnd',
-      order: ORDRE_MORTALITE,
+      order: 77,
       run: ({ get, battle, sink }) => {
         // LDB 16 l.105 ; AA 07 l.7 ; #1595 c.6240485441
         const { catalogue } = get();
@@ -418,6 +419,12 @@ export const TABLES = {
       },
     },
     {
+      id: 'perte-de-sang', // CRB 042 l.53-55
+      phase: 'onRoundEnd',
+      order: 76.9,
+      run: ouvrirLesTestsDuRound,
+    },
+    {
       // LDB 18 l.345-346
       id: 'suffocation-tick',
       phase: 'onRoundEnd',
@@ -433,9 +440,9 @@ export const TABLES = {
       phase: 'onRoundEnd',
       order: 79,
       run: ({ get, battle, sink }) => {
-        const { forgerUnId, campaignNarratif, catalogue } = get();
+        const { forgerUnId, campaignNarratif, catalogue, scene } = get();
         const resolveTrapping = objetDuNarratif(campaignNarratif, catalogue);
-        zonesRoundTick(battle.zones, battle.combatants, battleRng(), forgerUnId, resolveTrapping, catalogue, get().gameTime)
+        zonesRoundTick(battle.zones, battle.combatants, battleRng(), forgerUnId, resolveTrapping, catalogue, scene, get().gameTime)
           .forEach((t) => sink(t.entree, t.combatant));
       },
     },

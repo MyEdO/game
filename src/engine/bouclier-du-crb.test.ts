@@ -13,7 +13,6 @@ import { woundsFromHit } from './woundsCalc';
 import { bouclierPorte, bouclierUtilisable, equipConflicts, isOffHandEligible, isWearable, recomputeLoadout } from './items';
 import { combattantDeTest } from './combattantDeTest.testkit';
 import { paDuBouclier } from './armourBypass';
-import { makeRNG } from './dice';
 import { idsDeTest } from './idsDeTest.testkit';
 import { itemFromTrappingById, weaponFromItem } from './items';
 import { bouclierQuiCompte, canPushback, estDefensive } from './qualities/dispatch';
@@ -35,7 +34,7 @@ const fixtures = {
   'weaponGroups.json': [HAST_FX],
   'qualities.json': [
     QUALITE_SANGLE_FX,
-    qualiteDeFixture(DEFENSIVE, { bonusDOpposition: true }),
+    qualiteDeFixture(DEFENSIVE, { bonusDOpposition: 1 }),
     qualiteDeFixture(POUSSEE, { pushback: true }, { capabilities: {} }),
     qualiteDeFixture(DESEQUILIBREE, {}, { capabilities: { beats: [DEFENSIVE] } }),
   ],
@@ -60,7 +59,7 @@ const defenseur = (weapons: Weapon[], over: Partial<Combatant> = {}): Combatant 
 function coup(d: Combatant, mode: DefenseMode, cat: Catalogue, parade: Weapon = EPEE, loc: HitLocation = 'corps') {
   const atk = evaluateTest(11, cibleDuTest(90), 50);
   const def = evaluateTest(96, cibleDuTest(30), 30);
-  const res = finishMelee(attaquant, d, EPEE, atk, def, mode, { rng: makeRNG(1), catalogue: cat }, loc, [], undefined, undefined, parade, false, undefined, undefined, undefined, cat);
+  const res = finishMelee(attaquant, d, EPEE, atk, def, mode, { catalogue: cat }, loc, [], undefined, undefined, parade, false, undefined, undefined, undefined, cat);
   return { netSL: res.netSL, woundsLost: res.woundsLost!, paExterne: res.paExterne };
 }
 /** Ce que gagne `avec` sur `sans` au même coup : le DR d'opposition et les Blessures évitées. */
@@ -87,7 +86,7 @@ describe('Shield au cœur 5e (CRB 087 l.32-40)', () => {
   });
 
   it('seul le bouclier qui a frappé cesse de compter : l’autre bouclier tenu reste', () => {
-    expect(bouclierQuiCompte(defenseur([bouclier(3, { hand: 'main' }), bouclier(2)], { bouclierAFrappe: 'bouclier-3' }), undefined, CAT_5E)?.pa).toBe(2);
+    expect(bouclierQuiCompte(defenseur([bouclier(3, { hand: 'main' }), bouclier(2)], { bouclierAFrappe: 'bouclier-3' }), undefined, 'melee', CAT_5E)?.pa).toBe(2);
   });
 
   it('une défense sociale n’est ni Esquive ni Corps à corps : ni +1 DR ni PA (CRB 087 l.34)', () => {
@@ -102,7 +101,7 @@ describe('Shield au cœur 5e (CRB 087 l.32-40)', () => {
     expect({
       tenu: paDuBouclier(defenseur([bouclier(2)]), CAT_5E),
       frappe: paDuBouclier(defenseur([bouclier(2)], { bouclierAFrappe: 'bouclier-2' }), CAT_5E),
-      binome: bouclierQuiCompte(defenseur([EPEE]), bouclier(3), CAT_5E)?.pa,
+      binome: bouclierQuiCompte(defenseur([EPEE]), bouclier(3), 'melee', CAT_5E)?.pa,
       quatrieme: paDuBouclier(defenseur([bouclier(2)]), CAT_4E),
     }).toEqual({ tenu: 2, frappe: 0, binome: 3, quatrieme: 0 });
   });

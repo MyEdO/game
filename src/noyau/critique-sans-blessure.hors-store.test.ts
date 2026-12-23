@@ -1,11 +1,12 @@
 import { elanFixe } from '../engine/elan.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
+import { jouerLaFile } from './critiqueDeNavire.testkit';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { seedBattleRng } from './battleRng';
 import { applyAttackResult, jouerLesTirsDeBordee } from './combatFlow';
 import { MAIN_RENDUE } from './combatEffects';
-import { draineCascade } from './cascade.testkit';
+import { draineCascade, tirerLesLocalisations } from './cascade.testkit';
 import { resolveVolley } from '../engine/volley';
 import { rederivePassiveAttack } from '../engine/combat';
 import { createHero } from '../engine/character';
@@ -14,7 +15,6 @@ import { testScene } from '../scenes/test-fixture';
 import type { Scene } from './monde/scene';
 import type { Combatant, ShipPoste, Weapon, ArmourPoints } from '../engine/types';
 import type { AttackResult } from '../engine/combat';
-import { makeRNG } from '../engine/dice';
 import { deFixe } from '../engine/dice.testkit';
 import { combattantDeTest, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { TOUCHE_DE_TEST } from '../engine/journal.testkit';
@@ -50,6 +50,7 @@ function bordeeSur(cible: Combatant, graine: number) {
     party: [gunnerPJ()], facing: { ship: 'N' }, pendingShipBattery: null, pendingCascade: null, suspendedCascades: [], scene: mer() as never });
   const tirs = resolveVolley(ship, ship.postes!, 1, true, [gunnerPJ()], fixe(44));
   jouerLesTirsDeBordee(banc.getState, banc.setState, { targetId: 'target', actedAvant: false, tirs: tirs.map((s) => ({ tireurId: s.tireur.id, weapon: s.weapon, jet: s.jet })) });
+  jouerLaFile(banc.getState);
   return { apres: banc.getState().battle!.combatants.find((c) => c.id === 'target')! };
 }
 
@@ -75,7 +76,7 @@ describe('Critique d’une coque, à 0 Blessure comme blindée', () => {
 const gourdin: Weapon = { label: 'Gourdin', type: 'melee', damage: { plusBF: false, flat: 0 }, qualities: [{ id: 'inoffensive' }] };
 /** Double réussi, par la couture du jeu (`rederivePassiveAttack` → `applyHit`). */
 const doubleAbsorbe = (attaquant: Combatant, cible: Combatant): AttackResult =>
-  rederivePassiveAttack(attaquant, cible, gourdin, { roll: 44, target: 90, success: true, sl: 2, isDouble: true } as never, 'melee', { rng: makeRNG(1595) }, 'corps');
+  rederivePassiveAttack(attaquant, cible, gourdin, { roll: 44, target: 90, success: true, sl: 2, isDouble: true } as never, 'melee', {}, 'corps');
 
 function combat(seed = 7) {
   banc.getState().ensemencerLeTirage(seed);
@@ -99,7 +100,7 @@ describe('Critique d’un personnage ou d’une créature dont le coup est absor
     E.important = true; // LDB 18 l.44 : hors Mort subite
     const res = doubleAbsorbe(H, E);
     expect(res).toMatchObject({ hit: true, critical: true, woundsLost: 0 });
-    applyAttackResult(banc.getState, banc.setState, H, E, gourdin, res, { sousAttaque: true });
+    applyAttackResult(banc.getState, banc.setState, H, E, gourdin, res);
     draineCascade(banc.getState);
     expect(banc.getState().battle!.combatants.find((c) => c.id === E.id)!.criticalWounds).toBe(1);
   });
@@ -109,6 +110,7 @@ describe('Critique d’un personnage ou d’une créature dont le coup est absor
     const res = doubleAbsorbe(E, H);
     expect(res).toMatchObject({ hit: true, critical: true, woundsLost: 0 });
     expect(applyAttackResult(banc.getState, banc.setState, E, H, gourdin, res)).toBe(MAIN_RENDUE);
+    tirerLesLocalisations(banc.getState);
     const etape = banc.getState().pendingCascade!.participants.find((s) => s.kind === 'deviation')!;
     expect(etape.table).toBeDefined();
     banc.getState().jetLancer('cascadeTirage', etape.id);
@@ -121,7 +123,7 @@ describe('Critique d’un personnage ou d’une créature dont le coup est absor
     E.traits = [{ id: 'demoniaque', value: 9 }] as never;
     const res = doubleAbsorbe(H, E);
     expect(res).toMatchObject({ hit: true, critical: true, woundsLost: 0 });
-    applyAttackResult(banc.getState, banc.setState, H, E, gourdin, res, { sousAttaque: true });
+    applyAttackResult(banc.getState, banc.setState, H, E, gourdin, res);
     expect(banc.getState().pendingCascade?.participants.some((s) => s.kind === 'sauvegarde')).toBe(true);
   });
 });
@@ -157,7 +159,7 @@ describe('Critique d’une Structure (AA 10 l.114)', () => {
   it('double sur un Mur en pierres sèches : Critique de Structure SSI la touche retire au moins 25 % des Blessures restantes', () => {
     const issue = (blessures: number) => {
       const { S, H } = mur('mur-en-pierres-seches', 2);
-      const damage = Array.from({ length: 200 }, (_, d) => d).find((d) => woundsFromHit(fleche, S, 'corps', d, 0, 1, H.size) === blessures)!;
+      const damage = Array.from({ length: 200 }, (_, d) => d).find((d) => woundsFromHit(fleche, S, 'corps', d, 0, 1, H) === blessures)!;
       const res: AttackResult = { hit: true, attackerRoll: 44, netSL: 2, damage, woundsLost: blessures, critical: true, advantageTo: 'attaquant', defenderDefeated: false, issue: TOUCHE_DE_TEST };
       applyAttackResult(banc.getState, banc.setState, H, S, fleche, res);
       draineCascade(banc.getState);

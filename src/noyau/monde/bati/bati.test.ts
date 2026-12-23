@@ -2,8 +2,10 @@ import { describe, expect, it } from 'vitest';
 import { catalogueDuProcessus } from '../../../data/catalogueDuProcessus';
 import { sceneMetresPerTile } from '../../../geometry/grid';
 import { scenarioDeVille } from '../../../scenes/villes/ville';
-import { EYE_H } from '../iso';
+import { EYE_H } from '../relief';
 import type { Emprise } from '../scene';
+import { jugerSousCatalogue } from '../../../data/schemas/catalogue/references';
+import { empriseSchema } from '../../../data/schemas/grammaire/bati';
 import { obstaclesDesDecors } from '../volume/partsDesCases';
 import { posesDesDecors } from '../volume/volume';
 import { atelierDeBati } from './atelier';
@@ -112,6 +114,14 @@ describe('poserLesCheminees', () => {
     largeurs[1].forEach((l, i) => expect(l).toBeCloseTo(largeurs[0][i], 6));
   });
 
+  it('relie aussi un foyer posé à l’étage, depuis le plancher qui le porte', () => {
+    const e = maison('logis', rectangle(10, 10, 20, 18));
+    if (e.batisseur?.type === 'maisonMarchande') Object.assign(e.batisseur, { cheminee: true, floors: 2, story: 3, h: 6 });
+    const { conduits, cheminees } = batir(30, [e], [{ ...four('haut', 15, 13), z: 1 }]);
+    expect(cheminees).toHaveLength(1);
+    expect(Math.min(...conduits.map((c) => c.bas))).toBeCloseTo(3 + 2.8, 6);
+  });
+
   it('bâtit un âtre au pied de la cheminée d’une maison sans foyer', () => {
     expect(Math.min(...batir(30, [aCheminee()]).conduits.map((c) => c.bas))).toBe(0);
   });
@@ -140,6 +150,21 @@ describe('portesDuBati', () => {
     ]);
     const dehors = Object.fromEntries(portes.map((p) => [p.emprise, [Math.round(p.nx), Math.round(p.nz)].map((v) => v + 0)]));
     expect(dehors).toEqual({ nord: [0, -1], sud: [0, 1], ouest: [-1, 0], est: [1, 0] });
+  });
+});
+
+describe('les enseignes suspendues', () => {
+  it.each([['potence', 2], ['applique', 1]] as const)('montée en %s, l’image se lit de %d côté(s), jamais à l’envers', (montage, cotes) => {
+    const enseigne = { type: 'enseigneSuspendue', cote: 0, x: 0, y: 2.7, z: 0.3, w: 1.2, h: 1.2, image: 'enseigne40.webp', montage } as const;
+    const lot = batir(30, [maison('auberge', rectangle(10, 10, 20, 18), [enseigne])]).lots.find((l) => l.mat === 'enseigne-image:enseignes/enseigne40.webp')!;
+    // D'un triangle direct vu de sa normale, les UV tournent dans le même sens : l'image est à l'endroit.
+    const sommet = (i: number) => [...lot.positions.slice(i * 3, i * 3 + 3)], normales = new Set<string>();
+    for (let i = 0; i < lot.indices.length; i += 3) {
+      const [a, b, c] = lot.indices.slice(i, i + 3), [p, q, r] = [a, b, c].map(sommet), [u, v, w] = [a, b, c].map((k) => lot.uv.slice(k * 2, k * 2 + 2));
+      expect((v[0] - u[0]) * (w[1] - u[1]) - (w[0] - u[0]) * (v[1] - u[1])).toBeGreaterThan(0);
+      normales.add([0, 2].map((k) => Math.sign(Math.round(1e3 * ((q[(k + 1) % 3] - p[(k + 1) % 3]) * (r[(k + 2) % 3] - p[(k + 2) % 3]) - (q[(k + 2) % 3] - p[(k + 2) % 3]) * (r[(k + 1) % 3] - p[(k + 1) % 3]))))).join());
+    }
+    expect(normales.size).toBe(cotes);
   });
 });
 
@@ -176,5 +201,45 @@ describe('modifierContour', () => {
     expect(retoucher([debordante], rectangle(0, 0, 10, 6)).ajouts).toEqual([debordante]);
     expect(retoucher([debordante], rectangle(0, 0, 10.2, 8)).ajouts).toEqual([debordante]);
     expect(() => retoucher([debordante], rectangle(0, 0, 9.9, 8))).toThrow('Le mur est trop court');
+  });
+});
+
+describe('l’apparence d’une maison', () => {
+  type Maison = Extract<NonNullable<Emprise['batisseur']>, { type: 'maisonMarchande' }>;
+  const habillee = (id: string, x: number, champs: Partial<Maison>) => {
+    const e = maison(id, rectangle(x, 4, x + 9, 16), []);
+    return { ...e, batisseur: { ...(e.batisseur as Maison), h: 6.4, rise: 5.4, ...champs } };
+  };
+  const admise = (e: Emprise) => jugerSousCatalogue(cat, () => empriseSchema.safeParse(e).success);
+  const toits = (e: Emprise) => batir(40, [e]).lots.filter((l) => l.mat === 'roof').reduce((n, l) => n + l.indices.length, 0);
+  const bois = (e: Emprise) => batir(40, [e]).lots.filter((l) => l.mat === 'oak').reduce((n, l) => n + l.indices.length, 0);
+
+  it('noircit de suie le dehors de la maison qui la porte, plus haut que bas, et rien d’autre', () => {
+    const suies = (champs: Partial<Maison>) => {
+      const par = new Map<number, number>(), { lots } = batir(40, [habillee('usee', 4, champs), habillee('propre', 26, {})]);
+      for (const { positions, usures } of lots) if (usures) for (let i = 0; i < usures.length / 2; i++) {
+        if (positions[3 * i] > 20) expect([usures[2 * i], usures[2 * i + 1]]).toEqual([0, 0]);
+        else par.set(Math.round(positions[3 * i + 1]), Math.max(par.get(Math.round(positions[3 * i + 1])) ?? 0, usures[2 * i]));
+      }
+      return par;
+    };
+    const forte = suies({ suie: 'forte' }), legere = suies({ suie: 'legere' });
+    expect(forte.get(6)).toBeGreaterThan(2 * forte.get(0)!);
+    expect(forte.get(6)).toBeGreaterThan(legere.get(6)!);
+    expect(suies({}).size).toBe(0);
+  });
+
+  it('croise son ossature du motif choisi, et refuse le motif sans ossature', () => {
+    const montants = habillee('m', 4, { ossatureBois: 'mortar' }), croix = habillee('m', 4, { ossatureBois: 'mortar', motifDOssature: 'croixDeSaintAndre' });
+    expect(bois(croix)).toBeGreaterThan(bois(montants));
+    expect(admise(croix)).toBe(true);
+    expect(admise(habillee('m', 4, { motifDOssature: 'croixDeSaintAndre' }))).toBe(false);
+  });
+
+  it('porte des lucarnes hautes sur chaque pan qui s’y prête, quel que soit le tirage, et les refuse sans fenêtres', () => {
+    const e = (champs: Partial<Maison>) => ({ ...habillee('l', 4, champs), graine: 4 });
+    expect(toits(e({ lucarnes: 'hautesPointues' }))).toBeGreaterThan(toits(e({})));
+    expect(admise(e({ lucarnes: 'hautesPointues' }))).toBe(true);
+    expect(admise(e({ lucarnes: 'hautesPointues', sansFenetres: true }))).toBe(false);
   });
 });

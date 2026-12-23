@@ -13,15 +13,14 @@ import { applyHealWounds } from './healing';
 
 /**
  * COUTURE UNIQUE de « début de séance de jeu » : la Chance de `h` regagnée jusqu'à `fortuneMax` (LDB 17 l.41 ;
- * Chanceux, LDB 10 l.160), et ses compteurs PAR-SÉANCE remis (`resistanceUsed`, LDB 10 l.1016-1020). PUR : rend la
+ * Chanceux, LDB 10 l.160), et ses usages par séance remis (`usagesDeSeance`, LDB 10 l.1016-1020 ; CRB 021 l.514). PUR : rend la
  * copie et le fait de la variation RÉELLE, `null` pour un héros sans Destin ou déjà au maximum ; un non-héros rendu tel
  * quel. SOURCE UNIQUE de l'Effet de scène `restoreFortune` (combatEffects), que l'action
  * `restaurerLaFortune()` (LDB 17 l.47) et la fin de séance (`terminerLaSeance`, paieDesAmbitions) jouent.
  */
 export function restoreFortune(h: Combatant, cat: Catalogue = catalogueDuProcessus()): { heros: Combatant; fait: FaitDeReserve | null } {
-  if (h.kind !== 'heros') return { heros: h, fait: null };
-  const heros: Combatant = { ...h, resistanceUsed: undefined };
-  return { heros, fait: h.fate != null ? varierLaReserve(heros, 'fortune', fortuneMax(h, cat) - (h.fortune ?? 0)) : null };
+  const heros: Combatant = { ...h, usagesDeSeance: undefined };
+  return { heros, fait: h.kind === 'heros' && h.fate != null ? varierLaReserve(heros, 'fortune', fortuneMax(h, cat) - (h.fortune ?? 0)) : null };
 }
 
 /** Moment du Sauvetage par le Destin (`momentDuDestinSchema`). LDB 17 l.29 ; CRB 025 l.25-27 */

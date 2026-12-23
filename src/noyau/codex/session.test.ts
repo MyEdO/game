@@ -48,6 +48,8 @@ describe('consultation', () => {
     expect([s.famille, s.categorie, s.montree, s.atelier, s.refus]).toEqual([CODEX_GROUPS[0], null, null, null, null]);
     const talents = compendium(s, { geste: 'categorie', categorie: 'talents' });
     expect([talents.famille, talents.categorie]).toEqual([categoryByKey('talents')!.group, 'talents']);
+    const ailleurs = compendium(talents, { geste: 'famille', famille: 'tables' });
+    expect([ailleurs.famille, ailleurs.categorie], 'une famille ouverte à l’Index ne referme pas ce qui se lit').toEqual(['tables', 'talents']);
     expect(entreesListees(talents).length).toBe(categoryByKey('talents')!.items.length);
     expect(compendium(s, { geste: 'categorie', categorie: 'inconnue' })).toEqual({ ...s, refus: 'La catégorie « inconnue » n’existe pas au Compendium.' });
   });

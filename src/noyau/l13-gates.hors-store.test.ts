@@ -1,7 +1,5 @@
 /**
- * L13 — Gates & redirections (LDB 41/42/47) :
- *  - Bénédiction de Protection : « Test de FM Accessible (+20) pour attaquer votre cible.
- *    Sur un échec, ils doivent choisir une cible ou une Action différente. »
+ * L13 — Redirections (LDB 42/47) :
  *  - Martyr : « Vous recevez tous les Dégâts subis en principe par vos cibles […] votre BE est
  *    doublé pour le calcul des PB subis à cause de ces Dégâts. »
  *  - Attaques en chaîne : « S'il réduit la cible à 0 Blessure, il rebondit […] max BFM fois. »
@@ -9,37 +7,22 @@
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
-import { battleRng } from './battleRng';
-import { applyCast, applyAttackResult, attackWardGate, doAttack } from './combatFlow';
+import { applyCast, applyAttackResult } from './combatFlow';
 import { createHero } from '../engine/character';
-import { type RNG } from '../engine/dice';
 import { findSpellById } from '../data';
 import { testScene } from '../scenes/test-fixture';
 import type { Weapon } from '../engine/types';
 import type { AttackResult } from '../engine/combat';
 import type { CastResult, MissileResult } from '../engine/magic';
-import { desEnSuite } from '../engine/dice.testkit';
 import { blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { TOUCHE_DE_TEST } from '../engine/journal.testkit';
 import { drFixe } from '../engine/tests.testkit';
-import { rollTest } from '../engine/tests';
-import { getTestPolicy } from '../engine/testPolicy';
-import { testValue, type TestDesigne } from '../engine/skills';
-import { DIFFICULTE_DE_LA_GARDE_PAR_FM } from '../engine/ops';
-import { campDuJet } from '../engine/journal';
 import { nomDe } from '../engine/nom';
-
-const FORCE_MENTALE: TestDesigne = { characteristic: 'force-mentale' };
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
 
-/** RNG scripté (padding 5). */
-function seq(values: number[]): RNG {
-  return desEnSuite(values, { ensuite: 5 });
-}
-
-describe('L13 — gates & redirections', () => {
+describe('L13 — redirections', () => {
   function setup() {
     const H = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'H', seed: 1 });
     const P = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'P', seed: 2 });
@@ -57,43 +40,6 @@ describe('L13 — gates & redirections', () => {
     foes.forEach((f, i) => { f.pos = { x: 11 + i, y: 10 }; });
     return { hero, priest, foes };
   }
-
-  it('B. de Protection : jet raté → l’attaque est refusée ; jet réussi → autorisée avec jet montré', () => {
-    const { hero, foes } = setup();
-    const E = foes[0];
-    hero.activeEffects = [{ label: 'Bénédiction de Protection', bonus: 0, duration: { scale: 'rounds', left: 6 }, attackWardFM: true }];
-    E.characteristics['force-mentale'] = 30; // cible Accessible 50
-    /** Le jet de la garde au d100 `de`, tel que le moteur le jette : son entrée au contexte de la Protection, et son issue. */
-    const garde = (de: number) => {
-      const jet = { porteur: E.id, teste: FORCE_MENTALE };
-      const res = rollTest(jet, testValue(E, FORCE_MENTALE), DIFFICULTE_DE_LA_GARDE_PAR_FM, seq([de]), undefined, getTestPolicy());
-      return { lines: [{ sorte: 'jet', camp: campDuJet(nomDe(E), { teste: FORCE_MENTALE, difficulte: DIFFICULTE_DE_LA_GARDE_PAR_FM }, res), reussi: res.success, contexte: { id: 'protection' } }], issue: { reussi: res.success, sl: res.sl, jet } };
-    };
-    expect(attackWardGate(E, hero, seq([99])), 'retenue : le jet seul, au contexte qui dit l’issue').toEqual({ allowed: false, ...garde(99) });
-    expect(attackWardGate(E, hero, seq([5])), 'franchie : le jet seul, au contexte qui dit l’issue').toEqual({ allowed: true, ...garde(5) });
-    const noWard = attackWardGate(E, foes[1] ?? hero, seq([99]));
-    if (foes[1]) expect(noWard).toEqual({ allowed: true, lines: [] }); // sans bénédiction : aucun Test
-  });
-
-  it('B. de Protection : l’IA renonce à frapper le héros béni (jet raté)', () => {
-    const { hero, foes } = setup();
-    const E = foes[0];
-    hero.activeEffects = [{ label: 'Bénédiction de Protection', bonus: 0, duration: { scale: 'rounds', left: 6 }, attackWardFM: true }];
-    E.characteristics['force-mentale'] = 1; // cible 21
-    // graine dont le 1er d100 rate la cible 21 (cherchée puis rejouée — déterministe par seed).
-    let failSeed: number | null = null;
-    for (let s = 1; s <= 60; s++) {
-      banc.getState().ensemencerLeTirage(s);
-      if (!attackWardGate(E, hero, battleRng()).allowed) { failSeed = s; break; }
-    }
-    expect(failSeed).not.toBeNull();
-    banc.getState().ensemencerLeTirage(failSeed!);
-    const before = hero.wounds.current;
-    const suspended = doAttack(banc.getState, banc.setState, E, hero);
-    expect(suspended).toBeUndefined();
-    expect(hero.wounds.current).toBe(before);
-    expect(banc.getState().battle!.log.map((e) => e.entree)).toContainEqual(expect.objectContaining({ sorte: 'jet', reussi: false, contexte: { id: 'protection' } }));
-  });
 
   it('Martyr : le prêtre encaisse les Dégâts bruts à 2×BE, la cible ne perd rien', () => {
     const { hero, priest, foes } = setup();

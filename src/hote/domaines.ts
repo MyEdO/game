@@ -8,6 +8,14 @@ export interface DomaineEnVue { id: string; nom: string; colonie: boolean; ici: 
 
 const fait = (libelle: string, valeur: string | number): FaitDuDomaine => ({ libelle, valeur: String(valeur) });
 const somme = (n: number) => formatMoney(fromBrass(n));
+type MarqueEnVue = ReturnType<typeof domainesEnVue>[number]['etablissements'][number]['marques'][number];
+const UNITES: Record<NonNullable<MarqueEnVue['borne']>, readonly [string, string]> = {
+  cloture: ['interlude', 'interludes'], aventure: ['aventure', 'aventures'], semaine: ['semaine', 'semaines'], mois: ['mois', 'mois'],
+};
+const etatDeLaMarque = ({ nom, compte, reste, borne }: MarqueEnVue): FaitDuDomaine => fait(nom, [
+  ...(compte === undefined ? [] : [compte]),
+  ...(reste === undefined || !borne ? [] : [`encore ${reste} ${UNITES[borne][reste > 1 ? 1 : 0]}`]),
+].join(', ') || 'Oui');
 const occupation = ({ tenant, factions }: { tenant: string | null; factions: string[] }): FaitDuDomaine[] => [
   ...(tenant ? [fait('Tenu par', tenant)] : []),
   ...(factions.length ? [fait('Présences', factions.join(', '))] : []),
@@ -32,21 +40,24 @@ export function domainesDeLaPartie(etat: Jeu & { readonly catalogue?: Catalogue 
     for (const lot of lieu.fret) faits.push(fait(lot.nom, lot.enc + ' Enc.'));
     return {
       id: lieu.id, nom: lieu.nom, ici: lieu.ici, colonie: !!colonie, faits,
-      etablissements: lieu.etablissements.map(({ id, nom, sorte, icone, tenue, niveau, effectif, vacant, refus, desc, entreprise, offres }) => {
+      etablissements: lieu.etablissements.map(({ id, nom, sorte, icone, tenue, niveau, effectif, places, marques, vacant, refus, desc, entreprise, offres }) => {
         const lignes = tenue ? occupation(tenue) : [];
         if (desc) lignes.push(fait('Description', desc));
         if (refus) lignes.push(fait('Accès', humanizeRefus(refus, cat)));
         if (niveau !== undefined) lignes.push(fait('Niveau', niveau));
         if (effectif !== undefined && effectif !== niveau) lignes.push(fait('Niveau effectif', effectif));
+        if (places !== undefined) lignes.push(fait('Places libres', places));
+        lignes.push(...marques.map(etatDeLaMarque));
         if (colonie || vacant) lignes.push(fait('Structure', vacant ? 'Vacante' : 'En fonction'));
         for (const offre of offres) lignes.push(fait(offre.sens === 'achat' ? 'Importation' : offre.sens === 'vente' ? 'Exportation' : 'Prestation', offre.nom));
         if (entreprise) {
-          const { dette, associes, revenus } = entreprise;
+          const { dette, associes, atelier, revenus } = entreprise;
           for (const a of associes) lignes.push(fait(a.nom ?? 'Associé', somme(a.apport)));
           if (dette) {
             lignes.push(fait('Créancier', dette.creancier), fait('Dette', somme(dette.montant)),
               fait('Intérêts', somme(dette.interet)), fait('Impayés', dette.impayes));
           } else lignes.push(fait('Dette', 'Aucune'));
+          if (atelier) lignes.push(fait('Atelier', atelier));
           for (const r of revenus) lignes.push(fait(r.nom, libelleDuStatut(r.statut)));
         }
         if (!lignes.length) lignes.push(fait('Prestations', 'Aucune offre disponible'));

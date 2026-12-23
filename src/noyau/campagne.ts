@@ -250,6 +250,9 @@ export function documentEnVue(s: Jeu): DocumentEnVue | null {
   return { genre: 'auteur', titre: doc.title, texte: doc.text };
 }
 
+/** Le texte d'une rumeur au carnet : la prose de sa rangée, à défaut son libellé. */
+const texteDeLaRumeur = (r: NonNullable<ReturnType<typeof rangeeDeRumeur>>) => ('desc' in r ? r.desc : r.label);
+
 /**
  * Carnet d'enquête (#4411) : ses affaires (`affairesDuCarnet`), les rumeurs commerciales que la compagnie du groupe a
  * entendues (`TradeRumour.porteur`), chacune son Lieu et ses biens désignés, son texte et le jour où elle l'a entendue, et
@@ -317,7 +320,7 @@ export function carnetEnVue(s: Jeu & Partial<CatalogueDeLaPartie>) {
   const rumeurs = s.tradeRumours.filter((r) => r.porteur === s.compagnieDuGroupe).map((r) => ({
     lieu: { id: r.placeId, nom: (s.worldMap && placeById(s.worldMap, r.placeId)?.label) ?? r.placeId } satisfies Designe,
     biens: r.biens.map((id): Designe => ({ id, nom: findCargoById(id, cat)?.label ?? id })),
-    texte: garanti(rangeeDeRumeur(r.rangee, cat), r.rangee, 'rangée du Tableau des rumeurs').desc,
+    texte: texteDeLaRumeur(garanti(rangeeDeRumeur(r.rangee, r.table, cat), r.rangee, 'rangée de la table des rumeurs')),
     jour: r.heardDay,
   }));
   return { affaires: affairesDuCarnet(s), rumeurs, objectifs: [...objectifs, ...ambitions], choix };

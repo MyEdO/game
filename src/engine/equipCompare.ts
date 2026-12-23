@@ -6,7 +6,8 @@
  * Protection des boucliers via la qualité qui leur donne leurs PA). Présentation pure → testable hors UI.
  */
 import type { Combatant, HitLocation, WeaponDamageSpec } from './types';
-import { type GabaritDObjet, damageScore, paNette, isShieldItem, isUnarmed, damageString, unarmedWeapon, reachRankOf } from './items';
+import { type GabaritDObjet, damageScore, isShieldItem, isUnarmed, damageString, unarmedWeapon, reachRankOf } from './items';
+import { paNette } from './pieceDArmure';
 import { effectiveRange } from './weaponDamage';
 import { bonusDeForce } from './characteristics';
 import { qualiteACapacite, resolveQualities } from './qualities/dispatch';
@@ -85,7 +86,7 @@ export function compareEquip(
   if (item.kind === 'armor') {
     const cur = items.filter((i) => i.equipped && i.kind === 'armor');
     const paDeZone = (i: GabaritDObjet, locs: readonly HitLocation[]): number[] =>
-      locs.filter((l) => i.locs?.includes(l)).map((l) => paNette(i, l));
+      locs.filter((l) => i.locs?.includes(l)).map((l) => paNette(i, l, cat));
     const rows: CompareRow[] = [];
     for (const z of ZONES_D_ARMURE) {
       if (!z.locs.some((l) => item.locs?.includes(l))) continue;

@@ -318,6 +318,6 @@ it('rend et joue les tirages de création sous le catalogue de la même partie',
     expect(tire.speciesRoll?.ids).toEqual([espece]);
     const nom = rubriquesDeLaPage(tire, 'details', undefined, cat).find((r) => r.genre === 'geste' && r.geste.geste === 'tirerUnNom');
     if (nom?.genre !== 'geste') throw new Error('Tirage de nom absent');
-    expect(apresLeGeste(tire, nom.geste, cat).label).toBe(`${prenom} Test`);
+    expect(apresLeGeste(tire, nom.geste, cat).label, 'une banque à un seul nom se lit sans dé').toBe(`${prenom} Test`);
   }
 });

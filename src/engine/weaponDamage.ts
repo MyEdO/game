@@ -10,7 +10,8 @@ import { t } from '../i18n';
 import { sansAugmentationDuGroupe, type ManiementRetenu } from './weaponGroup';
 import type { TriggeredEffect } from './flowCore';
 import type { OpPassive } from './ops';
-import { isUnbreakable, qualityIndice } from './qualities/dispatch';
+import { groupesDe, groupMatch, type PorteurDeGroupes } from './groups';
+import { isUnbreakable, qualityIndice, resolveQualities } from './qualities/dispatch';
 import { groupeDeLArme, qualityInstance } from '../data/schemas/catalogue/objets';
 import { longerThanShort } from './engagement';
 
@@ -62,7 +63,7 @@ export function effectiveWeaponRange(weapon: { range?: WeaponRangeSpec | null },
 
 /**
  * Replie les ALTÉRATIONS d'une arme (op `augmentWeapon` / arme invoquée) dans son profil de combat :
- * Atouts ajoutés (Magique → `isMagicWeapon` → touche l'Éthéré ; Percutante…), bonus de Dégâts (ajouté
+ * Atouts ajoutés (Magique → `estMagique` → touche l'Éthéré ; Percutante…), bonus de Dégâts (ajouté
  * au `flat` de la `WeaponDamageSpec`), ignorance de PA, effets « à la touche » (→ `w.onHitEffects`, lus par
  * `effectsOf`), et — sens DÉGRADANT (VDM 05, *Défaut*) — qualités retirées (`removeQualities`/`removeType`),
  * passifs d'arme conférés (`passive`) et neutralisation des enchantements pré-existants (`suppressEnchants`).
@@ -152,6 +153,8 @@ export interface WeaponContext {
   maniement?: ManiementRetenu;
   /** AA 10 l.148 ; ZI 13 l.193 */
   sansEquipe?: boolean;
+  /** Celui que l'arme frappe, dont les Groupes ouvrent les `contre`. EER 010 l.539 ; EER 010 l.579 ; EER 093 l.33 */
+  cible?: PorteurDeGroupes;
   /** Les Atouts que le porteur donne à ses armes improvisées. CRB 021 l.640 */
   atoutsDesImprovisees?: readonly QualityRef['id'][];
   /** Les Défauts de l'arme que le porteur ignore. CRB 021 l.302 */
@@ -202,7 +205,7 @@ function sEmploieImprovisee(w: Weapon, ctx: WeaponContext | undefined, cat: Cata
 
 /** L'arme employée `arme` dans le contexte `ctx`, et ce que son porteur en change. LDB 62 l.58/135/139/147/176/184/188 ;
  *  AA 08 l.190 ; AA 08 l.212 ; AA 08 l.314 ; AA 08 l.343 ; ADE II 02 l.720 ; AA 10 l.148 ; ZI 13 l.193 ; CRB 086 l.19 ; CRB 086 l.23 ; CRB 086 l.27 ; CRB 086 l.31 ;
- *  CRB 021 l.302, l.640 */
+ *  CRB 021 l.302, l.640 ; EER 010 l.539 ; EER 010 l.579 ; EER 093 l.33 */
 export function effectiveWeapon(arme: Weapon, ctx: WeaponContext | undefined, cat: Catalogue = catalogueDuProcessus()): Weapon {
   const employee = armeEmployee(arme, ctx, cat);
   const improvisee = !!ctx?.atoutsDesImprovisees?.length && (employee.improvisee || !!entreeDe('trappings', arme.trappingId, cat)?.improvised);
@@ -214,7 +217,13 @@ export function effectiveWeapon(arme: Weapon, ctx: WeaponContext | undefined, ca
 
 function armeEmployee(arme: Weapon, ctx: WeaponContext | undefined, cat: Catalogue): { arme: Weapon; improvisee: boolean } {
   const profil = appliquerAtoutOptionnel(arme, undefined, cat);
-  const w = ctx?.sansEquipe ? armeSousLaConsequence(profil, profil.perteSansEquipe) : profil;
+  const servie = ctx?.sansEquipe ? armeSousLaConsequence(profil, profil.perteSansEquipe) : profil;
+  const cible = ctx?.cible;
+  const w = cible
+    ? [servie.contre, ...resolveQualities(servie, cat).map((q) => q.data?.contre)]
+      .filter((c) => c?.onlyGroups.some((g) => groupMatch(g, groupesDe(cible, cat), cat)))
+      .reduce<Weapon>((arme, c) => armeSousLaConsequence(arme, c), servie)
+    : servie;
   if (sEmploieImprovisee(w, ctx, cat)) return { arme: improvisedProfile(w, undefined, cat), improvisee: true };
   const enMain = (a: Weapon) => ({ arme: a, improvisee: false });
   // ADE II 02 l.720

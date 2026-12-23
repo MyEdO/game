@@ -7,6 +7,7 @@ import type { CodexTarget } from './ruleRefs';
 import { penalitesDeCarac, passiveCharLines, sommeCharModsAdditifs, passiveMods, sommeAttrMods } from './trauma';
 import type { PassiveMod } from './ops';
 import { traitCharMods, traitCapability, isSwarm } from './traits/dispatch';
+import { apportsDesTalents } from './talentsPossedes';
 import { SizeCategory, woundsForSize, tailleCourante } from './size';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
@@ -27,21 +28,19 @@ export function bonus(value: number): number {
   return Math.floor(value / 10);
 }
 
-/**
- * Caractéristique de BASE + modificateurs de PROFIL des traits `liveTraits` (Élite/Coriace/Brutal…), SANS les
- * effets volatils (mutations/traumas/maladies/buffs). Reproduit EXACTEMENT l'ancienne valeur cuite au spawn
- * (`characteristics` incluait les charMods de trait, mais pas les mutations) — pour les rares lecteurs BRUTS
- * qui lisaient `c.characteristics[key]` et attendaient « base + traits » (roll d'Initiative, capacité
- * d'Encombrement, polymorphe, affichage). Les lecteurs qui veulent l'effectif TOTAL prennent `effectiveChar`.
- */
-export function baseWithTraits(c: Combatant, key: CharKey, cat: Catalogue = catalogueDuProcessus()): number {
-  return c.characteristics[key] + (traitCharMods(c.liveTraits, cat)[key] ?? 0);
+/** La Caractéristique `key` du profil de `c`, le +5 d'un Talent compris (« de départ », LDB 10 l.36 ; CRB 021 l.584) : sa
+ *  valeur stockée, les `charMod` de ses Traits en direct (`liveTraits`) et de ses Talents acquis, au niveau borné
+ *  (`apportsDesTalents`). Mutations, séquelles, maladies et effets actifs s'y ajoutent dans `effectiveChar`. */
+export function caracDeProfil(
+  c: Pick<Combatant, 'characteristics'> & Partial<Pick<Combatant, 'liveTraits' | 'talents'>>, key: CharKey, cat: Catalogue = catalogueDuProcessus(),
+): number {
+  return c.characteristics[key] + (traitCharMods(c.liveTraits, cat)[key] ?? 0) + (apportsDesTalents(c.talents ?? [], cat).caracteristiques[key] ?? 0);
 }
 
-/** La Caractéristique initiale de `c` : sa base avec ses modificateurs de profil (`baseWithTraits`), ses Augmentations
- *  (`charAdvances`) ôtées. LDB 09 l.44 */
+/** La Caractéristique initiale de `c` : celle de son profil (`caracDeProfil`), ses Augmentations (`charAdvances`) ôtées.
+ *  LDB 10 l.36 ; CRB 021 l.584 */
 export function caracInitiale(c: Combatant, key: CharKey, cat: Catalogue = catalogueDuProcessus()): number {
-  return baseWithTraits(c, key, cat) - (c.charAdvances?.[key] ?? 0);
+  return caracDeProfil(c, key, cat) - (c.charAdvances?.[key] ?? 0);
 }
 
 /** Pool de NON-CUMUL d'une contribution, déduit de l'id STABLE de son entité source lu au catalogue :

@@ -2896,6 +2896,79 @@
     ]
   },
   {
+    "id": "configuration-du-terrain-de-bataille",
+    "type": "regles",
+    "label": "Configuration du terrain",
+    "descRef": {
+      "book": "archives-de-l-empire-2",
+      "ch": "08",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "la-configuration-du-terrain",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "5357fcdc01ce6ee1"
+        }
+      ]
+    },
+    "source": {
+      "book": "archives-de-l-empire-2",
+      "page": 85,
+      "note": "ADE II 8 l.128"
+    },
+    "maison": "Quand une bataille n’écrit pas les Scènes d’un Round et en compte plus qu’il n’en présente, un dé désigne la première ; les suivantes viennent dans l’ordre de leur liste, qui reprend à son début."
+  },
+  {
+    "id": "test-spectaculaire-de-puissance",
+    "type": "regles",
+    "label": "Test spectaculaire de Puissance",
+    "descRef": {
+      "book": "archives-de-l-empire-2",
+      "ch": "08",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "la-bataille",
+          "secOcc": 1,
+          "b0": 3,
+          "b1": 3,
+          "sum": "e8a5709ef572c887"
+        }
+      ]
+    },
+    "source": {
+      "book": "archives-de-l-empire-2",
+      "page": 85,
+      "note": "ADE II 8 l.120"
+    }
+  },
+  {
+    "id": "facteurs-environnementaux",
+    "type": "regles",
+    "label": "Facteurs environnementaux",
+    "descRef": {
+      "book": "archives-de-l-empire-2",
+      "ch": "08",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "option-facteurs-environnementaux",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "41198687627020ac"
+        }
+      ]
+    },
+    "source": {
+      "book": "archives-de-l-empire-2",
+      "page": 90,
+      "note": "ADE II 8 l.309"
+    }
+  },
+  {
     "id": "escarmouche-hors-scene",
     "type": "regles",
     "label": "Issue d’une escarmouche hors scène",
@@ -3010,6 +3083,32 @@
         "famille": "jet"
       }
     ]
+  },
+  {
+    "id": "vent-fluvial",
+    "type": "regles",
+    "label": "Vent sur le fleuve",
+    "descRef": {
+      "book": "mort-sur-le-reik-compagnon",
+      "ch": "07",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "conditions-meteorologiques",
+          "secOcc": 1,
+          "b0": 0,
+          "finSec": "tableau-des-vents",
+          "finSecOcc": 1,
+          "b1": 0,
+          "sum": "ac11352b5f25ff6e"
+        }
+      ]
+    },
+    "source": {
+      "book": "mort-sur-le-reik-compagnon",
+      "page": 28,
+      "note": "MSRC 7 l.21-33"
+    }
   },
   {
     "id": "navigation-derive",
@@ -3433,7 +3532,7 @@
           "secOcc": 1,
           "b0": 2,
           "b1": 3,
-          "sum": "0ca4e989a4979f4a"
+          "sum": "b28f3659dc46ff42"
         }
       ]
     },
@@ -4569,6 +4668,88 @@
           "difficulty": "intermediaire"
         }
       }
+    ],
+    "gains": {
+      "mineure": {
+        "echec": 1,
+        "reussite": []
+      },
+      "moderee": {
+        "echec": 2,
+        "reussite": [
+          {
+            "drMax": 1,
+            "points": 1
+          }
+        ]
+      },
+      "majeure": {
+        "echec": 3,
+        "reussite": [
+          {
+            "drMax": 1,
+            "points": 2
+          },
+          {
+            "drMax": 3,
+            "points": 1
+          }
+        ]
+      }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "043",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "gaining-corruption-points",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 3,
+              "sum": "2d14af8fbbd5117a"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 187,
+          "note": "CRB 043 l.9-40"
+        },
+        "gains": {
+          "mineure": {
+            "echec": 1,
+            "reussite": []
+          },
+          "moderee": {
+            "echec": 2,
+            "reussite": [
+              {
+                "drMax": 0,
+                "points": 1
+              }
+            ]
+          },
+          "majeure": {
+            "echec": 3,
+            "reussite": [
+              {
+                "drMax": 0,
+                "points": 2
+              },
+              {
+                "drMax": 3,
+                "points": 1
+              }
+            ]
+          }
+        }
+      }
     ]
   },
   {
@@ -4691,7 +4872,130 @@
       "book": "livre-de-base",
       "page": 166,
       "note": "LDB 15 l.90-94"
-    }
+    },
+    "tests": [
+      {
+        "id": "a-pied",
+        "label": "Courir",
+        "source": {
+          "book": "livre-de-base",
+          "page": 166,
+          "note": "LDB 15 l.92"
+        },
+        "test": {
+          "skill": {
+            "id": "athletisme"
+          },
+          "difficulty": "intermediaire"
+        }
+      },
+      {
+        "id": "en-selle",
+        "label": "Mener sa monture",
+        "source": {
+          "book": "livre-de-base",
+          "page": 166,
+          "note": "LDB 15 l.92"
+        },
+        "test": {
+          "skill": {
+            "id": "chevaucher"
+          },
+          "difficulty": "intermediaire"
+        }
+      },
+      {
+        "id": "a-l-attelage",
+        "label": "Mener son attelage",
+        "source": {
+          "book": "livre-de-base",
+          "page": 166,
+          "note": "LDB 15 l.92"
+        },
+        "test": {
+          "skill": {
+            "id": "conduite-d-attelage"
+          },
+          "difficulty": "intermediaire"
+        }
+      }
+    ],
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "032",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "pursuits",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 1,
+              "sum": "3eaf34bf9f1de2c0"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 158,
+          "note": "CRB 032 l.79-126"
+        },
+        "tests": [
+          {
+            "id": "a-pied",
+            "label": "Courir",
+            "source": {
+              "book": "core-rulebook-5e",
+              "page": 158,
+              "note": "CRB 032 l.81"
+            },
+            "test": {
+              "skill": {
+                "id": "athletisme"
+              },
+              "difficulty": "intermediaire"
+            }
+          },
+          {
+            "id": "en-selle",
+            "label": "Mener sa monture",
+            "source": {
+              "book": "core-rulebook-5e",
+              "page": 158,
+              "note": "CRB 032 l.81"
+            },
+            "test": {
+              "skill": {
+                "id": "chevaucher"
+              },
+              "difficulty": "intermediaire"
+            }
+          },
+          {
+            "id": "a-l-attelage",
+            "label": "Mener son attelage",
+            "source": {
+              "book": "core-rulebook-5e",
+              "page": 158,
+              "note": "CRB 032 l.81"
+            },
+            "test": {
+              "skill": {
+                "id": "conduite-d-attelage"
+              },
+              "difficulty": "intermediaire"
+            }
+          }
+        ],
+        "obstaclesDePoursuite": {
+          "id": "obstacles-de-poursuite"
+        }
+      }
+    ]
   },
   {
     "id": "exposition-hydrique",
@@ -4897,6 +5201,56 @@
             "id": "calme"
           },
           "difficulty": "difficile"
+        }
+      }
+    ]
+  },
+  {
+    "id": "repousser-les-vents",
+    "type": "regles",
+    "label": "Repousser les Vents",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "46",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "repousser-les-vents",
+          "secOcc": 1,
+          "b0": 1,
+          "b1": 2,
+          "sum": "2b9f4d461cf696c7"
+        }
+      ]
+    },
+    "source": {
+      "book": "livre-de-base",
+      "page": 237,
+      "note": "LDB 46 l.150-152"
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "070",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "armour-repels-the-winds",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 1,
+              "sum": "be65dfc59b1c4b3e"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 237,
+          "note": "CRB 070 l.143-145"
         }
       }
     ]
@@ -5485,6 +5839,32 @@
     }
   },
   {
+    "id": "meteo-en-mer",
+    "type": "regles",
+    "label": "Météo en mer",
+    "descRef": {
+      "book": "mer-des-griffes",
+      "ch": "13",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "meteo",
+          "secOcc": 1,
+          "b0": 0,
+          "finSec": "meteo-de-la-mer-des-griffes",
+          "finSecOcc": 1,
+          "b1": 0,
+          "sum": "25c98dcb10694d14"
+        }
+      ]
+    },
+    "source": {
+      "book": "mer-des-griffes",
+      "page": 106,
+      "note": "MDG 13 l.164-182"
+    }
+  },
+  {
     "id": "evenements-de-bord",
     "type": "regles",
     "label": "Événements de bord",
@@ -5506,6 +5886,30 @@
       "book": "mer-des-griffes",
       "page": 130,
       "note": "MDG 15 l.89"
+    }
+  },
+  {
+    "id": "evenements-de-port",
+    "type": "regles",
+    "label": "Événements de port",
+    "descRef": {
+      "book": "mer-des-griffes",
+      "ch": "15",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "evenements-pendant-les-sejours-dans-un-port",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "99de16f3511fe368"
+        }
+      ]
+    },
+    "source": {
+      "book": "mer-des-griffes",
+      "page": 130,
+      "note": "MDG 15 l.129"
     }
   },
   {
@@ -5594,7 +5998,7 @@
           "secOcc": 1,
           "b0": 0,
           "b1": 4,
-          "sum": "24b1e0111a360296"
+          "sum": "0d9a2a09c1a2a06e"
         }
       ]
     },
@@ -8532,7 +8936,85 @@
       "book": "deft-steps-light-fingers",
       "page": 100,
       "note": "DSLF 099 l.7"
-    }
+    },
+    "maison": "Au tour de campagne, la compagnie qui guette une route y attend au milieu, une route de terre hors d’une ville ; elle laisse passer qui la surpasse en nombre, et ne tend qu’une embuscade par tour. Le barrage n’attend que des voyageurs montés ou en voiture, et il y faut un bandit qui sache poser un piège : sans lui, qui a repéré l’embuscade passe, les autres sont arrêtés. (MyEdO/game#7467).",
+    "tests": [
+      {
+        "id": "reperer",
+        "label": "Repérer l’embuscade",
+        "source": {
+          "book": "deft-steps-light-fingers",
+          "page": 100,
+          "note": "DSLF 099 l.9"
+        },
+        "test": {
+          "skill": {
+            "id": "perception"
+          },
+          "difficulty": "intermediaire"
+        }
+      },
+      {
+        "id": "guetter",
+        "label": "Guetter sans être vu",
+        "source": {
+          "book": "deft-steps-light-fingers",
+          "page": 100,
+          "note": "DSLF 099 l.9"
+        },
+        "test": {
+          "skill": {
+            "id": "discretion"
+          },
+          "difficulty": "intermediaire"
+        }
+      },
+      {
+        "id": "barrer",
+        "label": "Barrer la route",
+        "source": {
+          "book": "deft-steps-light-fingers",
+          "page": 100,
+          "note": "DSLF 099 l.9"
+        },
+        "test": {
+          "skill": {
+            "id": "piegeage"
+          },
+          "difficulty": "intermediaire"
+        }
+      },
+      {
+        "id": "eviter-en-selle",
+        "label": "Éviter le barrage en selle",
+        "source": {
+          "book": "deft-steps-light-fingers",
+          "page": 100,
+          "note": "DSLF 099 l.9"
+        },
+        "test": {
+          "skill": {
+            "id": "chevaucher"
+          },
+          "difficulty": "intermediaire"
+        }
+      },
+      {
+        "id": "eviter-en-voiture",
+        "label": "Éviter le barrage en voiture",
+        "source": {
+          "book": "deft-steps-light-fingers",
+          "page": 100,
+          "note": "DSLF 099 l.9"
+        },
+        "test": {
+          "skill": {
+            "id": "conduite-d-attelage"
+          },
+          "difficulty": "intermediaire"
+        }
+      }
+    ]
   },
   {
     "id": "detroussement",
@@ -8556,7 +9038,42 @@
       "book": "deft-steps-light-fingers",
       "page": 100,
       "note": "DSLF 099 l.13"
-    }
+    },
+    "maison": "Au tour de campagne, la bourse prise est la mieux garnie des voyageurs, et non un tirage à la table des bourses ; un objet à prix de plus par DR net après le premier, le plus cher d’abord, ceux qu’ils ont sur le dos en dernier. Qui refuse se bat ; battu, il perd sa bourse seule. La compagnie d’un joueur cède sa bourse de son plein gré, ou se bat : menacée avec succès, elle a Peur au début du combat, et n’est pas détroussée une fois battue (MyEdO/game#7467).",
+    "tests": [
+      {
+        "id": "menacer",
+        "label": "La bourse ou la vie",
+        "source": {
+          "book": "deft-steps-light-fingers",
+          "page": 100,
+          "note": "DSLF 099 l.19"
+        },
+        "maison": "Le livre ne nomme pas de Difficulté : Intermédiaire (+0), défaut des Tests opposés (LDB 12 l.166).",
+        "test": {
+          "skill": {
+            "id": "intimidation"
+          },
+          "difficulty": "intermediaire"
+        }
+      },
+      {
+        "id": "tenir-bon",
+        "label": "Garder sa bourse",
+        "source": {
+          "book": "deft-steps-light-fingers",
+          "page": 100,
+          "note": "DSLF 099 l.19"
+        },
+        "maison": "Le livre ne nomme pas de Difficulté : Intermédiaire (+0), défaut des Tests opposés (LDB 12 l.166).",
+        "test": {
+          "skill": {
+            "id": "calme"
+          },
+          "difficulty": "intermediaire"
+        }
+      }
+    ]
   },
   {
     "id": "complications-des-revenus-du-hors-la-loi",
@@ -8740,7 +9257,7 @@
           "secOcc": 1,
           "b0": 0,
           "b1": 3,
-          "sum": "880ca8804f7c0583"
+          "sum": "2a797dfa3d30a789"
         }
       ]
     },
@@ -9353,6 +9870,145 @@
     "maison": "Le livre compte en séances de table d’environ quatre heures (CRB 076 l.73) ; le jeu n’en a pas. Une séance s’achève à la fin d’une quête, à la clôture d’un chapitre et à l’ouverture d’un interlude : le progrès d’une Ambition se paie, elle peut de nouveau changer, et la Chance se regagne (MyEdO/game#7315, 2026-12-20)."
   },
   {
+    "id": "creation-d-artefact",
+    "type": "regles",
+    "label": "Création d’un artefact magique",
+    "descRef": {
+      "book": "archives-de-l-empire-2",
+      "ch": "04",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "tres-bien-je-m-en-occuperai-moi-meme",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 4,
+          "sum": "087c875c58715f15"
+        },
+        {
+          "kind": "blocs",
+          "sec": "le-temps-et-l-argent",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 4,
+          "sum": "782d0efdfb9c7a26"
+        }
+      ]
+    },
+    "source": {
+      "book": "archives-de-l-empire-2",
+      "page": 54,
+      "note": "ADE II 04 l.92-104"
+    },
+    "alsoIn": [
+      {
+        "book": "zoo-imperial",
+        "page": 115,
+        "note": "ZI 13 l.878",
+        "quote": "Pour créer un objet magique, un Personnage doit posséder la Compétence Savoir (Magick) et le Talent Magie des Arcanes (Domaine)."
+      }
+    ],
+    "tests": [
+      {
+        "id": "enchanter",
+        "label": "Enchanter l’artefact",
+        "source": {
+          "book": "archives-de-l-empire-2",
+          "page": 54,
+          "note": "ADE II 04 l.94"
+        },
+        "test": {
+          "skill": {
+            "id": "savoir",
+            "spec": "magie"
+          },
+          "difficulty": "tresDifficile"
+        }
+      },
+      {
+        "id": "achever-la-magie",
+        "label": "Achever l’enchantement",
+        "source": {
+          "book": "archives-de-l-empire-2",
+          "page": 54,
+          "note": "ADE II 04 l.104"
+        },
+        "test": {
+          "skill": {
+            "id": "savoir",
+            "spec": "magie"
+          },
+          "difficulty": "intermediaire"
+        }
+      },
+      {
+        "id": "achever-l-ouvrage",
+        "label": "Achever l’ouvrage",
+        "source": {
+          "book": "archives-de-l-empire-2",
+          "page": 54,
+          "note": "ADE II 04 l.104"
+        },
+        "test": {
+          "skill": {
+            "id": "metier"
+          },
+          "difficulty": "intermediaire"
+        }
+      }
+    ],
+    "creationDArtefact": {
+      "dr": 20,
+      "talent": {
+        "id": "magie-des-arcanes"
+      },
+      "capacitesMax": 5,
+      "produitFini": {
+        "id": "produit-fini"
+      },
+      "ingredient": {
+        "rarete": "limitee",
+        "crans": 1,
+        "parSeance": 1,
+        "maison": "ADE II 04 l.98 allège la Difficulté d’un ingrédient exotique sans chiffrer ni la rareté, ni la réduction, ni le nombre ; la peau de razorgor qu’il cite est Limitée"
+      }
+    }
+  },
+  {
+    "id": "recuperation-de-munition-magique",
+    "type": "regles",
+    "label": "Récupérer une munition magique",
+    "descRef": {
+      "book": "archives-de-l-empire-2",
+      "ch": "04",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "fleches-et-carreaux-magiques",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "974ff5a524ddcaba"
+        }
+      ]
+    },
+    "source": {
+      "book": "archives-de-l-empire-2",
+      "page": 61,
+      "note": "ADE II 04 l.278"
+    },
+    "maison": "Le livre donne « 50 % ou moins » sur un terrain rocheux ou marécageux (ADE II 04 l.278) : le jeu retient 50 %, sur la roche, la boue et la tourbe, au sol de la case de la cible.",
+    "recuperationDeMunition": {
+      "chance": 90,
+      "chanceSurSolDefavorable": 50,
+      "solsDefavorables": [
+        "boue",
+        "roche",
+        "tourbe"
+      ]
+    }
+  },
+  {
     "id": "justice",
     "type": "regles",
     "label": "Le Guet, le procès et la prison",
@@ -9407,5 +10063,110 @@
       }
     },
     "maison": "Le livre laisse au MJ le nombre de Points rendus et l’acte reconnu (LDB 17 l.81) : un acte rend 1 Point, une fois par semaine, comme dans l’exemple du livre (LDB 17 l.83)."
+  },
+  {
+    "id": "chasse-a-l-homme",
+    "type": "regles",
+    "label": "La chasse à l’homme",
+    "descRef": {
+      "book": "deft-steps-light-fingers",
+      "ch": "104",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "capture",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "eb15a55aec64ced9"
+        }
+      ]
+    },
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 107,
+      "note": "DSLF 104 « Capture »"
+    },
+    "maison": "Au tour de campagne, la compagnie qui porte un mandat et se tient au lieu du recherché le somme de se rendre : Test opposé d’Intimidation contre Calme, chaque chasseur debout aidant au Test de groupe. Les termes sont favorables quand la charge est Modérée au plus, ou absente ; à ce même seuil, qui ne se rend pas fuit, à l’avance confortable du livre (Distance 4, LDB 15 l.90) : la poursuite se joue quand un joueur y court, sinon elle tient en un Test opposé d’Athlétisme ; rejoint, un joueur choisit de se rendre ou de se battre, un autre se bat ; au-delà, il se bat au tour suivant. À terre sans compagnon debout, il est pris sans jet. Un captif est remis à la geôle la plus proche, ou à la compagnie qui paie ; la prime se touche au lieu du mandat. Tuer qui était dû vivant perd la prime et vaut une accusation de meurtre. Un visage détruit n’ôte pas la prime. Le dernier héros vivant du groupe n’est jamais pris (MyEdO/game#7467).",
+    "tests": [
+      {
+        "id": "sommer",
+        "label": "Sommer de se rendre",
+        "source": {
+          "book": "deft-steps-light-fingers",
+          "page": 107,
+          "note": "DSLF 104 l.19"
+        },
+        "test": {
+          "skill": {
+            "id": "intimidation"
+          },
+          "difficulty": "tresDifficile"
+        }
+      },
+      {
+        "id": "sommer-sous-termes-favorables",
+        "label": "Sommer de se rendre, à des termes favorables",
+        "source": {
+          "book": "deft-steps-light-fingers",
+          "page": 107,
+          "note": "DSLF 104 l.19"
+        },
+        "test": {
+          "skill": {
+            "id": "intimidation"
+          },
+          "difficulty": "intermediaire"
+        }
+      },
+      {
+        "id": "refuser-de-se-rendre",
+        "label": "Refuser de se rendre",
+        "source": {
+          "book": "deft-steps-light-fingers",
+          "page": 107,
+          "note": "DSLF 104 l.19"
+        },
+        "maison": "Le livre ne donne de difficulté qu’à l’Intimidation : le Calme qui s’y oppose est Intermédiaire (+0), défaut des Tests opposés (LDB 12 l.166).",
+        "test": {
+          "skill": {
+            "id": "calme"
+          },
+          "difficulty": "intermediaire"
+        }
+      },
+      {
+        "id": "poursuivre",
+        "label": "Rattraper le fuyard",
+        "source": {
+          "book": "deft-steps-light-fingers",
+          "page": 107,
+          "note": "DSLF 104 l.17"
+        },
+        "maison": "Le livre dit la poursuite sans son Test : l’Athlétisme de la fuite devant le Guet (DSLF 084 l.45), Intermédiaire (+0) (LDB 12 l.166). À la poursuite jouée, qui porte une arme du Groupe Entraves y court à Projectiles (Entraves) quand il y vaut mieux (DSLF 104 l.19).",
+        "test": {
+          "skill": {
+            "id": "athletisme"
+          },
+          "difficulty": "intermediaire"
+        }
+      },
+      {
+        "id": "fuir",
+        "label": "Semer les chasseurs",
+        "source": {
+          "book": "deft-steps-light-fingers",
+          "page": 107,
+          "note": "DSLF 104 l.17"
+        },
+        "maison": "Le livre dit la poursuite sans son Test : l’Athlétisme de la fuite devant le Guet (DSLF 084 l.45), Intermédiaire (+0) (LDB 12 l.166).",
+        "test": {
+          "skill": {
+            "id": "athletisme"
+          },
+          "difficulty": "intermediaire"
+        }
+      }
+    ]
   }
 ]

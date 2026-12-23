@@ -53,23 +53,20 @@ const ZONES = {
   ],
   'salon.sieges': [],
   'groupe.coeur': [],
+  'groupe.avis': [],
 } satisfies Parameters<typeof monterLeGabarit<'gestion'>>[1];
 
-const poser = (zones: Parameters<typeof monterLeGabarit<'gestion'>>[1], o?: Parameters<typeof monterLeGabarit<'gestion'>>[3]) => {
-  document.body.innerHTML = monterLeGabarit('gestion', zones, DESSINS, o);
+/** Ce que la page dit d'une compagnie qu'elle fonde, et le geste qui la fonde. */
+const FONDER = { compagnie: { titre: 'Votre bande', aide: 'Engagez un chef.', raccourci: null }, geste: { id: 'fonder', libelle: 'Fonder la bande', refus: null } };
+const poser = (zones: Parameters<typeof monterLeGabarit<'gestion'>>[1], o: Parameters<typeof monterLeGabarit<'gestion'>>[3] = {}) => {
+  document.body.innerHTML = monterLeGabarit('gestion', zones, DESSINS, { ...FONDER, ...o });
   return document.body;
 };
 /** Le cadre posé au rôle `role`, `null` s'il n'est pas posé. */
 const cadreAuRole = (page: HTMLElement, role: keyof typeof CADRES) => page.querySelector(`.place-cadre[data-rect="${CADRES[role].join(' ')}"]`);
 afterEach(() => { document.body.innerHTML = ''; });
 
-describe('le gabarit de la gestion', () => {
-  it('un cadre dont toutes les zones sont vides ne se pose pas', () => {
-    const page = poser({ ...ZONES, 'groupe.candidats': [], 'groupe.pretires': [], 'groupe.roster': [], 'groupe.import': [], 'groupe.gestes': [] });
-    expect(cadreAuRole(page, 'colonne-gauche')).toBeNull();
-    expect(cadreAuRole(page, 'campagnes')).not.toBeNull();
-  });
-
+describe('la fondation d’une compagnie locale', () => {
   it('sans personne à recruter, la composition d’une compagnie ne pose que le groupe (#7525)', () => {
     const rubans = (zones: typeof ZONES) => [...poser(zones, { compagnie: { titre: 'Votre groupe', aide: '', raccourci: null }, geste: bouton('partir', 'Partir', { type: 'x', args: [] }) }).querySelectorAll('.fondation > .cadre > .ruban')].map((r) => r.textContent);
     expect(rubans(ZONES)).toEqual(['Recruter', 'Votre groupe']);
@@ -79,104 +76,61 @@ describe('le gabarit de la gestion', () => {
   it('une liste toute fermée de la même raison la dit une fois au-dessus d’elle ; une entité offerte, ou deux raisons, ne disent rien (MyEdO/game#7400)', () => {
     const pretire = (id: string, refus: string | null) => entite(`pretire/${id}`, id, [bouton(`recruter/${id}`, 'Recruter', { type: 'recruter', args: [id] }, refus), bouton(`voir/${id}`, 'Voir', { type: 'voir', args: [id] })]);
     const dites = (...refus: (string | null)[]) => {
-      const colonne = cadreAuRole(poser({ ...ZONES, 'groupe.candidats': [], 'groupe.roster': [], 'groupe.pretires': refus.map((r, i) => pretire(`h${i}`, r)) }), 'colonne-gauche')!;
-      return [...colonne.querySelectorAll('.avertissement')].map((g) => [g.textContent, g.nextElementSibling?.getAttribute('data-id')]);
+      const candidats = poser({ ...ZONES, 'groupe.candidats': [], 'groupe.roster': [], 'groupe.pretires': refus.map((r, i) => pretire(`h${i}`, r)) }).querySelector('.recrutement')!;
+      return [...candidats.querySelectorAll('.avertissement')].map((g) => [g.textContent, g.nextElementSibling?.getAttribute('data-id')]);
     };
     expect(dites('Héros de la 4e.', 'Héros de la 4e.')).toEqual([['Héros de la 4e.', 'pretire/h0']]);
     expect(dites('Héros de la 4e.', null)).toEqual([]);
     expect(dites('Héros de la 4e.', 'Le groupe est plein.')).toEqual([]);
   });
 
-  it('chaque cadre porte le ruban de la table et ses zones dans leur ordre', () => {
-    const page = poser(ZONES);
-    const colonne = cadreAuRole(page, 'colonne-gauche')!;
-    expect(colonne.querySelector('.ruban')!.textContent).toBe('Recruter');
-    expect([...colonne.querySelectorAll('[data-element="entite"]')].map((e) => e.getAttribute('data-id'))).toEqual(['candidat/kurt', 'pretire/wanda', 'roster/astrid']);
-    expect([...colonne.querySelectorAll(':scope [data-defile] > [data-element="bouton"]')].map((b) => b.getAttribute('data-id'))).toEqual(['creation', 'importer']);
-    expect(cadreAuRole(page, 'campagnes')!.querySelector('.ruban')!.textContent).toBe('Campagnes');
+  it('les candidats sous leur ruban, puis le groupe sous le sien', () => {
+    const page = poser(ZONES), recrutement = page.querySelector('.recrutement')!;
+    expect(recrutement.querySelector('.ruban')!.textContent).toBe('Recruter');
+    expect([...recrutement.querySelectorAll('[data-element="entite"]')].map((e) => e.getAttribute('data-id'))).toEqual(['candidat/kurt', 'pretire/wanda', 'roster/astrid']);
+    expect(page.querySelector('.effectif .ruban')!.textContent).toBe('Votre bande');
+    expect([...page.querySelectorAll('.effectif [data-entite] > .carte .n')].map((n) => n.textContent)).toEqual(['Bjorn', 'Mira']);
+    expect(page.querySelector('.effectif [data-id="heros/mira"] > .plaque.petite[data-id="renvoyer/mira"]')).not.toBeNull();
+    expect(jeuDuClic(page.querySelector('[data-id="heros/bjorn"] > .carte .n'))).toEqual({ fiche: { porteur: 'bjorn' } });
   });
 
-  it('le contenu d’un cadre défile et le déclare', () => {
-    const colonne = cadreAuRole(poser(ZONES), 'colonne-gauche')!;
-    expect(colonne.querySelectorAll('[data-defile="liste"] [data-element="entite"]')).toHaveLength(3);
-  });
-
-  it('dans un cadre, une entité se pose au rang du kit, tous ses boutons au bout du rang', () => {
+  it('un candidat se pose au rang du kit, tous ses boutons au bout, aucun dans un autre', () => {
     const page = poser(ZONES);
-    for (const [id, boutons] of [['pretire/wanda', ['recruter/wanda']], ['roster/astrid', ['recruter/astrid', 'retirer/astrid', 'exporter/astrid']], ['campagne/ennemi', ['lancer/ennemi']]] as const) {
+    for (const [id, boutons] of [['pretire/wanda', ['recruter/wanda']], ['roster/astrid', ['recruter/astrid', 'retirer/astrid', 'exporter/astrid']]] as const) {
       const rang = page.querySelector(`[data-entite][data-id="${id}"] > .rang`)!;
       expect(rang.querySelector('.carte')).toBeNull();
       expect([...rang.querySelectorAll(':scope > .plaque.petite[data-element="bouton"]')].map((b) => b.getAttribute('data-id'))).toEqual(boutons);
     }
     expect(page.querySelector('[data-entite][data-id="pretire/wanda"] .sous-titre')!.textContent).toBe('Humaine · Sorcière');
+    expect(page.querySelectorAll('button button')).toHaveLength(0);
+    expect(jeuDuClic(page.querySelector('[data-id="retirer/astrid"] span'))).toEqual({ roster: { retirer: 'astrid' } });
   });
 
   it('le cartouche porte le nom de la compagnie, puis deux lignes : l’aide, puis les comptes', () => {
-    const page = poser(ZONES);
-    const titre = cadreAuRole(page, 'cartouche')!;
-    expect(titre.querySelector('.cartouche .n')!.textContent).toBe('La Compagnie');
+    const titre = poser(ZONES).querySelector('.cartouche')!;
+    expect(titre.querySelector('.n')!.textContent).toBe('La Compagnie');
     expect([...titre.querySelectorAll('.sous-titre')].map((s) => s.textContent)).toEqual(['Composer le groupe', 'Places 3 sur 4 · Bourse 7 CO']);
     expect(titre.querySelector('[data-element="jauge"]')).toBeNull();
-    expect(page.querySelector('[role="dialog"]')!.getAttribute('aria-label')).toBe('La Compagnie');
   });
 
-  it('le socle montre chaque héros en carte, ses autres gestes en plaques petites hors de la carte', () => {
-    const socle = poser(ZONES).querySelector('.socle-compagnie')!;
-    expect([...socle.querySelectorAll('[data-entite] > .carte .n')].map((n) => n.textContent)).toEqual(['Bjorn', 'Mira']);
-    const mira = socle.querySelector('[data-entite][data-id="heros/mira"]')!;
-    expect(mira.querySelector(':scope > .plaque.petite[data-element="bouton"][data-id="renvoyer/mira"]')).not.toBeNull();
-  });
-
-  it('le socle pose les éléments d’une zone qui ne sont pas des entités ensemble, dans une case qui défile après ses cartes', () => {
-    const siege: Choix = { type: 'choix', id: 'emplacement/2', ton: 'neutre', libelle: 'Aventurier 3', focus: false, refus: null, valeurs: [bouton('emplacement/2/0', 'Anna', { type: 'affecterLEmplacementAuSiege', args: [2, 0] })] };
-    const rangee = poser({ ...ZONES, 'salon.sieges': [siege, { ...siege, id: 'mj', libelle: 'Pilotage du monde' }] }).querySelector('.socle-compagnie .rang-heros')!;
-    expect(rangee.children).toHaveLength(3);
-    expect(rangee.children[2].getAttribute('data-defile')).toBe('liste');
-    expect([...rangee.children[2].querySelectorAll('[data-element="choix"]')].map((c) => c.getAttribute('data-id'))).toEqual(['emplacement/2', 'mj']);
-  });
-
-  it('aucun bouton dans un bouton : chaque geste reste dans son entité', () => {
-    const page = poser(ZONES);
-    expect(page.querySelectorAll('button button')).toHaveLength(0);
-    const astrid = page.querySelector('[data-entite][data-id="roster/astrid"]')!;
-    expect([...astrid.querySelectorAll('[data-element="bouton"]')].map((b) => b.getAttribute('data-id'))).toEqual(['recruter/astrid', 'retirer/astrid', 'exporter/astrid']);
-  });
-
-  it('le bouton refusé d’un rang est fermé et porte sa raison en bulle', () => {
-    const recruter = poser(ZONES).querySelector<HTMLButtonElement>('[data-entite][data-id="pretire/wanda"] [data-id="recruter/wanda"]')!;
-    expect(recruter.disabled).toBe(true);
-    expect(recruter.dataset.bulle).toBe('Le groupe est plein.');
-    expect(jeuDuClic(recruter.querySelector('span'))).toBeNull();
-  });
-
-  it('chaque bouton d’un rang joue le sien ; au socle, un clic sur la carte joue le geste principal', () => {
-    const page = poser(ZONES);
-    expect(jeuDuClic(page.querySelector('[data-id="recruter/astrid"] span'))).toEqual({ roster: { recruter: 'astrid' } });
-    expect(jeuDuClic(page.querySelector('[data-id="retirer/astrid"] span'))).toEqual({ roster: { retirer: 'astrid' } });
-    expect(jeuDuClic(page.querySelector('[data-id="lancer/ennemi"] span'))).toEqual({ lancer: 'ennemi' });
-    expect(jeuDuClic(page.querySelector('[data-id="heros/bjorn"] > .carte .n'))).toEqual({ fiche: { porteur: 'bjorn' } });
-  });
-
-  it('un candidat se pose au rang : ses gages en puce, « Engager » à son coût, refusé en bulle ; rebranché, son clic joue l’intention', () => {
+  it('un candidat à gages : ses gages en puce, « Engager » à son coût, refusé en bulle ; rebranché, son clic joue l’intention', () => {
     const page = poser(ZONES);
     const rang = page.querySelector('[data-entite][data-id="candidat/kurt"] > .rang')!;
-    expect(rang.querySelector('.carte')).toBeNull();
     expect(rang.querySelector('[data-element="puce"][data-id="gages"]')!.textContent).toContain('1 CO');
     const engager = rang.querySelector<HTMLButtonElement>(':scope > .plaque.petite[data-element="bouton"][data-id="engager/kurt"]')!;
     expect(engager.textContent).toContain('Engager · 1 CO');
-    expect(engager.disabled).toBe(true);
-    expect(engager.dataset.bulle).toBe('Pas assez d’argent : il faut 1 CO.');
+    expect([engager.disabled, engager.dataset.bulle, jeuDuClic(engager.querySelector('span'))]).toEqual([true, 'Pas assez d’argent : il faut 1 CO.', null]);
     const [kurt] = ZONES['groupe.candidats'];
     const ouvert = poser({ ...ZONES, 'groupe.candidats': [{ ...kurt, elements: kurt.elements.map((x) => (x.type === 'bouton' ? { ...x, refus: null } : x)) }] });
     expect(jeuDuClic(ouvert.querySelector('[data-id="engager/kurt"] span'))).toEqual({ type: 'changerDeCompagnie', args: ['kurt', 'bande', { aGages: true }] });
   });
 
-  it('sans geste passé, aucune action de coin ; le kit rend le geste en action de coin', () => {
-    expect(poser(ZONES).querySelector('[data-primitive="actionDeCoin"]')).toBeNull();
-    const coin = poser(ZONES, { geste: { id: 'fonder', libelle: 'Fonder la bande', refus: null } }).querySelector('[data-primitive="actionDeCoin"]')!;
-    expect(coin.getAttribute('data-rect')).toBe(CADRES['action-de-coin'].join(' '));
-    const fonder = coin.querySelectorAll<HTMLButtonElement>('[data-primitive="plaque"]');
-    expect([...fonder].map((b) => [b.dataset.geste, b.textContent, b.disabled, b.classList.contains('armee')])).toEqual([['fonder', 'Fonder la bande', false, true]]);
+  it('le geste qui fonde se pose en action de coin, armé ; refusé, il se ferme et dit sa raison en bulle', () => {
+    const fonder = (page: HTMLElement) => page.querySelector<HTMLButtonElement>('[data-primitive="actionDeCoin"] [data-geste="fonder"]')!;
+    const offert = fonder(poser(ZONES));
+    expect([offert.textContent, offert.disabled, offert.classList.contains('armee')]).toEqual(['Fonder la bande', false, true]);
+    const refuse = fonder(poser(ZONES, { geste: { ...FONDER.geste, refus: 'Le chef manque.' } }));
+    expect([refuse.disabled, refuse.dataset.bulle]).toEqual([true, 'Le chef manque.']);
   });
 
   it('un geste local reste du texte, sans commande du noyau même si son id contient des guillemets', () => {
@@ -185,21 +139,10 @@ describe('le gabarit de la gestion', () => {
     expect([action.dataset.geste, action.dataset.jeu, action.textContent]).toEqual([geste.id, undefined, geste.libelle]);
     expect(action.querySelector('b')).toBeNull();
   });
+});
 
-  it('le refus ferme l’action de coin et donne sa raison en bulle', () => {
-    const coin = poser(ZONES, { geste: { id: 'fonder', libelle: 'Fonder la bande', refus: 'Le chef manque.' } }).querySelector('[data-primitive="actionDeCoin"]')!;
-    const fonder = coin.querySelector<HTMLButtonElement>('[data-geste="fonder"]')!;
-    expect([fonder.disabled, fonder.dataset.bulle]).toEqual([true, 'Le chef manque.']);
-  });
-
-  it('la croix ne se pose que si l’appelant a de quoi fermer l’écran', () => {
-    expect(poser(ZONES).querySelector('[data-a="fermer-panneau"]')).toBeNull();
-    expect(poser(ZONES, { fermer: true }).querySelector('[data-a="fermer-panneau"]')).not.toBeNull();
-  });
-
-  it('la table des gabarits est sérialisable', () => {
-    expect(JSON.parse(JSON.stringify(GABARITS))).toEqual(GABARITS);
-  });
+it('la table des gabarits est sérialisable', () => {
+  expect(JSON.parse(JSON.stringify(GABARITS))).toEqual(GABARITS);
 });
 
 /** Les zones d'une victoire, à la forme que `recitDeLaFenetre` leur donne (`src/hote/recit.ts`). */
