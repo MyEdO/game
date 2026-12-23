@@ -45,7 +45,7 @@ const activiteJetee = (s: EtatDeJeu, heroId: string): string | undefined =>
 export function partieDuPorteur(s: PartieLue, c: Combatant, teste: TestDesigne): PartieDuPorteur {
   const activite = activiteJetee(s, c.id);
   return {
-    monture: sourcesDeMonture(s, c, catalogueDu(s)), whenHolds: conditionsTenues(s),
+    monture: sourcesDeMonture(s.battle?.combatants, c, catalogueDu(s)), whenHolds: conditionsTenues(s),
     milieux: () => milieuxDuTest(s, c.id, teste, s.pendingTest?.porteur?.heroId === c.id ? s.pendingTest.porteur.activiteDuTest : undefined),
     interlude: { ...(s.interlude ? { horsAventure: true as const } : {}), ...(activite ? { activite } : {}) },
   };

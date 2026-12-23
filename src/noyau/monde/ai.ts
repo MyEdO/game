@@ -51,12 +51,12 @@ import { distanceEntre } from '../../engine/grid';
 import { corpsDe, distanceAuSol, distanceDeContact, rayonDuCorps } from './footprint';
 import { portesAOuvrir, sceneAuxPortesOuvertes } from './roomPortals';
 import type { IdDePorte } from '../designations';
-import { attackGeomOfList, combatGeomOfList, meleeWeaponInRangeList } from '../mount';
+import { attackGeomOfList, combatGeomOfList, meleeWeaponInRangeList, sourcesDeMonture } from '../mount';
 import { bouclierDuBinome, surnombreDeLAttaque } from '../combat/surnombre';
 import { plateauAQuitter, surUneIssue } from '../combat/sortieDuCombat';
 import { cibleDegagee, couvertDuTir, makeLosMemo, pointVise, type LosMemo } from './lineOfSight';
 import { COVER_ORDER } from '../../engine/cover';
-import { rangeBandId, canFireWhileEngaged, type AttackModOpts } from '../../engine/combat';
+import { rangeBandId, canFireWhileEngaged } from '../../engine/combat';
 import { porteeDeTir, type TrappingResolver } from '../../engine/items';
 import { weaponLoaded } from '../../engine/weaponLoad';
 import { structureImmune } from '../../engine/structures';
@@ -65,6 +65,7 @@ import {
   finite,
   expectedDamage,
   hitProbability,
+  type OptionsDeLaFrappe,
   HORIZON_DE_BENEFICE,
   isNeutralized,
   spellActionValue,
@@ -86,7 +87,7 @@ import { isFlankOrRear } from './combatGeometry';
 import type { SautDeLaScene } from './jumpMove';
 import { directionVers, type Dir8 } from '../../geometry/dir8';
 import { groupMatch, groupesDe } from '../../engine/groups';
-import { isBestial, isTerritorial, isMindless, isStupid, degatsDeLEtatIgnores } from '../../engine/traits/dispatch';
+import { hasAutoClimb, isBestial, isTerritorial, isMindless, isStupid, degatsDeLEtatIgnores } from '../../engine/traits/dispatch';
 import { reglesIgnorees } from '../../engine/combatFeatures/dispatch';
 import { areGrappling, membreDeLaPrise, voieDEmpoignade } from '../../engine/grapple';
 import { ciblesAPulsion, isFrenzied, sourceCombattant, vise } from '../../engine/psychology';
@@ -428,7 +429,8 @@ function classerLaDoctrine(enemy: Combatant, heroes: Combatant[]): DoctrineDeLaS
  * - fragilité : (1 + (PBmax − PBcourant)/PBmax) → un héros entamé est ~2× plus « intéressant » (on
  *   sécurise l'élimination, LDB tactique). PUR. NaN-garde sur les dégâts (Caractéristiques absentes).
  */
-function targetThreat(resolveTrapping: TrappingResolver, enemy: Combatant, hero: Combatant, scene: Scene): number {
+function targetThreat(resolveTrapping: TrappingResolver, enemy: Combatant, hero: Combatant, scene: Scene, combattants: readonly Combatant[]): number {
+  const monture = sourcesDeMonture(combattants, hero);
   const mpt = sceneMetresPerTile(scene), dist = distanceEntre(echelleDe(scene), enemy.pos!, hero.pos!);
   const reachability = 1 / (1 + 0.15 * dist); // 1 au contact, décroissance douce
   const maxW = Math.max(1, hero.wounds.max);
@@ -436,8 +438,8 @@ function targetThreat(resolveTrapping: TrappingResolver, enemy: Combatant, hero:
   // Danger brut du héros = meilleure espérance de SON coup contre l'ennemi (réciprocité).
   const meleeW = hero.weapons?.find((w) => w.type === 'melee');
   const rangedW = hero.weapons?.find((w) => w.type === 'distance');
-  const dmgMelee = meleeW ? finite(expectedDamage(hero, enemy, meleeW, { kind: 'melee' }), NaN) : NaN;
-  const dmgRanged = rangedW ? finite(expectedDamage(hero, enemy, rangedW, { kind: 'distance', distanceTiles: dist, metresPerTile: mpt, resolveTrapping }), NaN) : NaN;
+  const dmgMelee = meleeW ? finite(expectedDamage(hero, enemy, meleeW, { kind: 'melee', monture }), NaN) : NaN;
+  const dmgRanged = rangedW ? finite(expectedDamage(hero, enemy, rangedW, { kind: 'distance', monture, distanceTiles: dist, metresPerTile: mpt, resolveTrapping }), NaN) : NaN;
   const cand = [dmgMelee, dmgRanged].filter((d) => Number.isFinite(d)) as number[];
   const danger = cand.length ? Math.max(...cand) : 1; // pas de Caractéristiques chiffrables → danger neutre (1)
   return Math.max(1, danger) * reachability * fragility;
@@ -584,11 +586,12 @@ export interface ContexteDeLaFrappe {
 }
 
 /** Les modificateurs que lit l'estimation de la frappe de `attaquant` sur `cible` : au tir à `tir.dist` cases, sinon
- *  en mêlée, Surnombre compris (LDB 14 l.110). */
-export function optionsDeLaFrappe(ctx: ContexteDeLaFrappe, attaquant: Combatant, cible: Combatant, tir?: { dist: number }): AttackModOpts {
-  if (tir) return { kind: 'distance', distanceTiles: tir.dist, metresPerTile: sceneMetresPerTile(ctx.scene), resolveTrapping: ctx.resolveTrapping };
+ *  en mêlée, Surnombre compris (LDB 14 l.110) ; ce que sa monture donne à l'attaquant (CRB 032 l.55). */
+export function optionsDeLaFrappe(ctx: ContexteDeLaFrappe, attaquant: Combatant, cible: Combatant, tir?: { dist: number }): OptionsDeLaFrappe {
+  const monture = sourcesDeMonture(ctx.combattants, attaquant);
+  if (tir) return { kind: 'distance', monture, distanceTiles: tir.dist, metresPerTile: sceneMetresPerTile(ctx.scene), resolveTrapping: ctx.resolveTrapping };
   const mod = surnombreDeLAttaque(ctx.scene, ctx.combattants, attaquant, cible);
-  return { kind: 'melee', env: mod ? [mod] : undefined };
+  return { kind: 'melee', monture, env: mod ? [mod] : undefined };
 }
 
 /** Les Blessures espérées de la frappe d'`arme` de `attaquant` sur `cible` (`expectedDamage`, `optionsDeLaFrappe`).
@@ -618,10 +621,11 @@ export const sortDeLAction = (spells: readonly CastableSpell[], a: { spell: stri
   spells.find((s) => s.id === a.spell && s.supportUid === a.supportUid);
 
 /** Le candidat reste-t-il permis quand l'Action est due à une Prière (`prayerForActionBy`) ? L'incantation
- *  d'une Prière (`castInfoIsPrayer`), le Mouvement (l'attaque d'après est gardée à l'exécution) et la
- *  Détermination, qui ne sont pas l'Action. LDB 40 l.74 */
-function permisSousPriereImposee(a: EnemyAction, spells: readonly CastableSpell[]): boolean {
+ *  d'une Prière (`castInfoIsPrayer`), le Mouvement (l'attaque d'après est gardée à l'exécution), dont le
+ *  franchissement sans Test, et la Détermination, qui ne sont pas l'Action. LDB 40 l.74 */
+function permisSousPriereImposee(a: EnemyAction, spells: readonly CastableSpell[], sansTestDeGrimpe: boolean): boolean {
   if (a.kind === 'deplacement' || a.kind === 'saut' || a.kind === 'poussee' || a.kind === 'depenseDeRessource') return true;
+  if (a.kind === 'franchir') return a.geste === 'enjamber' || sansTestDeGrimpe;
   if (a.kind !== 'incantation' && a.kind !== 'incantationDeZone') return false;
   const sp = sortDeLAction(spells, a);
   return !!sp && castInfoIsPrayer(sp.data);
@@ -1020,7 +1024,7 @@ export function decisionNotee(input: EnemyTurnInput): { action: EnemyAction; uti
   const threatOf = (target: Combatant): number => {
     const vu = memo.menaces.get(target.id);
     if (vu !== undefined) return vu;
-    const v = finite(targetThreat(resolveTrapping, enemy, target, scene), 0);
+    const v = finite(targetThreat(resolveTrapping, enemy, target, scene, combattants), 0);
     memo.menaces.set(target.id, v);
     return v;
   };
@@ -1043,7 +1047,7 @@ export function decisionNotee(input: EnemyTurnInput): { action: EnemyAction; uti
    *  plus, puisque la pénalité s'ajoute à un score offensif moindre). Coût borné aux cases candidates ;
    *  les armes des héros sont mémoïsées hors boucle. Squad/heroes vides → 0 (neutre). */
   const heroThreatWeapons = heroes.map((h) => ({
-    h, melee: h.weapons?.find((w) => w.type === 'melee'), ranged: h.weapons?.find((w) => w.type === 'distance'),
+    h, monture: sourcesDeMonture(combattants, h), melee: h.weapons?.find((w) => w.type === 'melee'), ranged: h.weapons?.find((w) => w.type === 'distance'),
   }));
   // Mémos de position par case (`dangerAt`, `coverRank`) : ces deux grandeurs ne dépendent QUE de la case d'arrivée —
   // les héros, l'escouade et la scène ne bougent pas pendant la décision ni ses ré-énumérations (`aiApproachPlan`).
@@ -1066,11 +1070,11 @@ export function decisionNotee(input: EnemyTurnInput): { action: EnemyAction; uti
   };
   const dangerBrut = (to: Pt): number => {
     let total = 0;
-    for (const { h, melee, ranged } of heroThreatWeapons) {
+    for (const { h, monture, melee, ranged } of heroThreatWeapons) {
       if (!h.pos) continue;
       const dist = distanceEntre(echelleDe(scene), to, h.pos);
-      const dm = melee ? degatsSubis(`${h.id}|melee`, () => expectedDamage(h, enemy, melee, { kind: 'melee' })) : 0;
-      const dr = ranged ? degatsSubis(`${h.id}|distance|${dist}`, () => expectedDamage(h, enemy, ranged, { kind: 'distance', distanceTiles: dist, metresPerTile: mpt, resolveTrapping })) : 0;
+      const dm = melee ? degatsSubis(`${h.id}|melee`, () => expectedDamage(h, enemy, melee, { kind: 'melee', monture })) : 0;
+      const dr = ranged ? degatsSubis(`${h.id}|distance|${dist}`, () => expectedDamage(h, enemy, ranged, { kind: 'distance', monture, distanceTiles: dist, metresPerTile: mpt, resolveTrapping })) : 0;
       total += Math.max(dm, dr); // le héros joue SON meilleur coup contre nous depuis cette case
     }
     return total;
@@ -1108,9 +1112,8 @@ export function decisionNotee(input: EnemyTurnInput): { action: EnemyAction; uti
    *  mêlée au contact). Lot 4 : − danger-map (cases exposées) + cohésion (ne pas s'isoler de l'escouade). PUR. */
   const positionValue = (to: Pt, target: Combatant): number => {
     let v = 0;
-    // Flanc/dos (LDB 14 l.62) : frapper hors du champ de vision avant de la cible (gratuit). Nécessite
-    // l'orientation de la cible (`capEnCombat`) ; absente → 0.
-    const tFacing = capEnCombat({ scene, facing }, target.id);
+    // Flanc/dos : le coup au contact d'une cible Engagée, dont l'orientation est connue (`capEnCombat`). LDB 14 l.62
+    const tFacing = !isShooterOrCaster && withinMelee(to, target) && isEngaged(target, combattants) ? capEnCombat({ scene, facing }, target.id) : undefined;
     if (tFacing) {
       const dirToAttacker = directionVers(target.pos!, to, echelleDe(scene));
       if (isFlankOrRear(tFacing, dirToAttacker)) v += Weff.flankRear;
@@ -1426,7 +1429,7 @@ export function decisionNotee(input: EnemyTurnInput): { action: EnemyAction; uti
   if (AI_TRACE) _lastRanking = [...candidates].sort((a, b) => b.utility - a.utility).slice(0, 8).map((c) => ({ kind: c.kind, spell: (c.action as { spell?: string }).spell, targetId: c.targetId || undefined, utility: Math.round(c.utility * 100) / 100 }));
   const jouables = candidates.filter((c) => !((c.kind === 'melee' || c.kind === 'tir') && input.attaqueRetenue?.(c.targetId))
     && (!input.sansAction || SANS_L_ACTION.has(c.kind)));
-  const chosen = argmax(priereImposee ? jouables.filter((c) => permisSousPriereImposee(c.action, spells)) : jouables);
+  const chosen = argmax(priereImposee ? jouables.filter((c) => permisSousPriereImposee(c.action, spells, hasAutoClimb(enemy.traits, input.catalogue))) : jouables);
   if (chosen) return { action: chosen.action, utilite: chosen.utility };
 
   // Aucun candidat jouable : un Empêtré (Mouvement nul, LDB 16 l.64) se libère par son Action, s'il l'a encore,

@@ -2,6 +2,7 @@ import { catalogueDuProcessus } from '../../../../src/data/catalogueDuProcessus'
 import { rendre } from '../../../../hotes/pions/renduDAventure';
 import { describe, expect, it } from 'vitest';
 import { COND, poserInconscientDeSaignement, poserLEtat } from '../../../../src/engine/conditions';
+import type { Combatant } from '../../../../src/engine/types';
 import { disponible, nouvellePartie, partir, type Heros } from '../jeu';
 import { causesDEtat, texteDeLEtat } from '../noyau';
 import { carteDeHeros, causeDEtat, etats } from './pieces';
@@ -26,6 +27,15 @@ describe('la cause d’un État, telle que le noyau la donne', () => {
     h.c.wounds.current = 0;
     poserLEtat(h.c, COND.inconscient, 1, catalogueDuProcessus(), { auteur: null });
     expect(causesDEtat(h.c, inconscient(h))).toContain('À 0 Blessure.');
+  });
+
+  it('un État qui expire dit les Rounds qui lui restent ; une part de ses pions, combien', () => {
+    const h = nouvellePartie(3).roster[0];
+    poserLEtat(h.c, COND.extenue, 3, catalogueDuProcessus());
+    const extenue = h.c.conditions.find((x) => x.id === COND.extenue)!;
+    const causes = (plus: Partial<Combatant['conditions'][number]>) => causesDEtat(h.c, { ...extenue, ...plus });
+    expect(causes({ roundsLeft: 1 })).toContain('Encore 1 Round.');
+    expect(causes({ pionsLies: [{ rang: 1, roundsLeft: 2 }] })).toEqual(['1 sur 3 pour encore 2 Rounds.']);
   });
 
   it('l’Inconscient qu’un effet repose à chaque Round (Colère des Dieux, Blessures restantes) dit cet effet', () => {
