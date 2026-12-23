@@ -16,7 +16,7 @@ import { datasetArray } from '../data/overrides';
 import { fearSourceFor, isPsychImmune, parsePsychTraits, psychImmuneToFrom, sansPeurVs, sourceCombattant } from './psychology';
 import { effectiveSkillCharKey } from './skills';
 import { talentFearIndice, frenesieMaitrisee } from './combatFeatures/dispatch';
-import { avantagesPassifs, retirerLEtat } from './conditions';
+import { sourcesDAvantage, retirerLEtat } from './conditions';
 import { effectiveChar } from './characteristics';
 import { applyOps, type GameOp } from './ops';
 import { idsDeTest } from './idsDeTest.testkit';
@@ -66,9 +66,9 @@ const TALENTS = [
   {
     id: 'sans-peur', type: 'talents', label: 'Sans peur', max: 1, test: null, source: sourceDuCoeur('4e'),
     specsSource: 'groupesDAppartenance', combat: { fearImmune: true },
-    variants: [{ ...V5E, combat: { immunitePsyEnvers: ['peur'] } }],
+    variants: [{ ...V5E, combat: {}, passive: [{ op: 'immunitePsy', psych: ['peur'] }] }],
   },
-  talent('coeur-vaillant', { combat: { braveheart: true } }, { combat: { premierGainReduit: ['brise'] } }),
+  talent('coeur-vaillant', { combat: { braveheart: true } }, { combat: {}, passive: [{ op: 'premierEvite', quoi: 'etat', etat: { id: 'brise' }, periode: 'rencontre' }] }),
   talent('effrayant', { max: 3, combat: { causesFear: true } }, { combat: { peurChiffree: { indice: 1, parTaille: { grande: 2 } } } }),
   talent('controle-de-la-frenesie', {}, { combat: { frenesieMaitrisee: true } }),
   talent('flagellant', { passive: [] }, { confereTrait: { id: 'insensible' } }),
@@ -162,10 +162,13 @@ const ctx = (cat: Catalogue) => ({ catalogue: cat, auteurId: null, idNeuf: idsDe
 /** Les pions de l'État visé par `op` que porte `c` après l'avoir joué. */
 const jouer = (c: Combatant, op: Extract<GameOp, { op: 'condition' | 'removeCondition' }>, cat: Catalogue) => { applyOps(c, [op], ctx(cat)); return c.conditions.find((x) => x.id === op.id?.id)?.value ?? 0; };
 
+/** Le nombre de sources d'Avantage de `c` à un Test de la Compétence `id`. */
+const avantages = (c: Combatant, id: 'calme' | 'athletisme', cat: Catalogue) => sourcesDAvantage(c, { skill: { id } }, () => false, cat).length;
+
 describe('Cold-blooded (CRB 115 l.62)', () => {
   const froid = () => porteur({ traits: [{ id: 'a-sang-froid' }] });
   it('un Avantage aux Tests de Calme, aucun ailleurs', () => {
-    expect([avantagesPassifs(froid(), { skill: 'calme' }, CRB).length, avantagesPassifs(froid(), { skill: 'athletisme' }, CRB).length]).toEqual([1, 0]);
+    expect([avantages(froid(), 'calme', CRB), avantages(froid(), 'athletisme', CRB)]).toEqual([1, 0]);
   });
   it('Surpris n’est pas perdu la première fois qu’il devrait l’être, après chaque gain', () => {
     const c = froid();
@@ -182,7 +185,7 @@ describe('Cold-blooded (CRB 115 l.62)', () => {
   });
   it('témoin 4e : aucun Avantage, Surpris perdu au premier retrait (LDB 85 l.13)', () => {
     const c = froid();
-    expect([avantagesPassifs(c, { skill: 'calme' }, LDB).length, jouer(c, { op: 'condition', id: { id: 'surpris' } }, LDB), jouer(c, { op: 'removeCondition', id: { id: 'surpris' }, value: 1 }, LDB)]).toEqual([0, 1, 0]);
+    expect([avantages(c, 'calme', LDB), jouer(c, { op: 'condition', id: { id: 'surpris' } }, LDB), jouer(c, { op: 'removeCondition', id: { id: 'surpris' }, value: 1 }, LDB)]).toEqual([0, 1, 0]);
   });
 });
 

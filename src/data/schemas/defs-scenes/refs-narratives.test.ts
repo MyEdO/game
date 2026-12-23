@@ -15,6 +15,7 @@ const narratif = () => ({
   objets: [],
   etats: [] as { id: string; forme: { kind: 'heros' | 'enum'; valeurs?: { id: string }[] } }[],
   ambitions: [],
+  clotures: [],
 });
 
 const scene = () => ({
@@ -132,6 +133,14 @@ describe('fautes — la FK de la porte lit le MÊME visiteur', () => {
     expect(sitesDuProjet(p).filter((x) => x.cle === 'indiceId').map((x) => x.chemin.join('.')))
       .toEqual(expect.arrayContaining([`${service}.when`, `${service}.offres.0.when`, `${service}.offres.0.flow.effet`]));
     expect(renommeRef(p, { registre: 'indices', id: 'ind' }, 'ind-2', []).worldMap.places[0].services[0].offres[0].flow.effet.indiceId).toBe('ind-2');
+  });
+
+  it('ce que rapporte un lieu : son Flow, sites à leur chemin, renommés avec leur entrée (MyEdO/game#7431)', () => {
+    const rapporte = { kind: 'si', condition: { kind: 'clue', indiceId: 'ind' }, alors: { kind: 'effet', effet: { type: 'revealClue', indiceId: 'ind', stade: 's1' } } };
+    const p = { ...projet(), worldMap: { places: [{ id: 'cap', rapporte }] } };
+    expect(sitesDuProjet(p).filter((x) => x.cle === 'indiceId').map((x) => x.chemin.join('.')))
+      .toEqual(expect.arrayContaining(['worldMap.places.0.rapporte.condition', 'worldMap.places.0.rapporte.alors.effet']));
+    expect(renommeRef(p, { registre: 'indices', id: 'ind' }, 'ind-2', []).worldMap.places[0].rapporte).toMatchObject({ condition: { indiceId: 'ind-2' }, alors: { effet: { indiceId: 'ind-2' } } });
   });
 
   it('stade inconnu de son indice', () => {

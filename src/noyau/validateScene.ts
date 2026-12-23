@@ -25,7 +25,8 @@ import { termeRecopie, type VocabulaireDuTag } from './dialogueLibelle';
 import { type Condition, walkFlow, walkConditionLeaves, flowHasTest, carriedFlows, racinesDeFlow } from '../engine/flowCore';
 import { sitesDeLaScene } from '../data/schemas/defs-scenes/sites-de-paquet';
 import { individusNommes } from '../engine/psych/ciblage';
-import { PENTE_TOIT_DEG, sceneSchema } from '../data/schemas/defs-scenes/scene';
+import { PENTE_TOIT_DEG } from '../data/schemas/grammaire/bati';
+import { sceneSchema } from '../data/schemas/defs-scenes/scene';
 import { PERSONNAGES_DE_LA_SCENE } from '../data/schemas/defs-scenes/communs';
 import { idsDeLaPortee, ouvrirPortees, porteesDesignees } from '../data/schemas/grammaire/collection-cle';
 import { OBJETS_DU_PROJET } from '../data/schemas/grammaire/valeurs';
@@ -188,6 +189,7 @@ const PORTEE_DU_LIEU: Readonly<Record<string, (cles: readonly string[]) => Porte
   documents: () => ({ scope: 'narratif' }),
   etats: () => ({ scope: 'narratif' }),
   ambitions: () => ({ scope: 'narratif' }),
+  clotures: () => ({ scope: 'narratif' }),
   ecartes: () => ({ scope: 'narratif' }),
 };
 
@@ -606,6 +608,7 @@ export function validateScene(project: Scene[], worldMap: WorldMap | null | unde
         } else if (node.kind === 'test' && !enjeuParleSousCatalogue(node.test.stake, cat)) {
           add('error', scope, refId, `Jet « ${node.test.label ?? node.test.skill ?? node.test.characteristic ?? 'Test'} » sans enjeu : dites ce que ce jet met en jeu (champ Enjeu du bloc Test)`);
         }
+        if (node.kind === 'test' && node.test.interlocuteur && scope !== 'dialogue') add('error', scope, refId, `Test de l’interlocuteur hors d’une réponse de dialogue (« ${refId} ») : personne ne le jette`);
       });
     };
 

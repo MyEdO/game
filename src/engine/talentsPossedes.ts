@@ -1,14 +1,28 @@
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
-import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { entreeDe, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 import { memeSpecialisation, type RefDesignee } from '../data/schemas/grammaire/ref';
 import type { Disease } from './disease';
 import type { PassiveMod } from './ops';
 import type { TraitInstance } from './statEntry';
 import { diseasePassiveOps } from './passifsDeMaladie';
-import { resolveQualities } from './qualities/dispatch';
+import { passifsDesObjetsPortes } from './passifsDObjet';
 import { sourceSuspended } from './suspension';
-import type { ActiveEffect, CharKey, Combatant, ItemInstance, TalentInstance, Weapon } from './types';
-import { isHeld } from './weaponLoad';
+import type { SujetDuJet } from '../data/schemas/grammaire/mecanique';
+import type { Condition } from './flowCore';
+import type { MenaceId } from './menace';
+import { DIFFICULTY_LADDER } from './tests';
+import type { ActiveEffect, CharKey, Combatant, ContexteDeTest, Difficulty, ItemInstance, TalentInstance, Weapon, WeaponLoadout } from './types';
+
+/** Le Test que juge la ligne « Tests » d'un Talent. LDB 10 l.19 ; CRB 021 l.105, l.612 */
+export type SujetDeLaLigneTests = SujetDuJet & { contexte?: ContexteDeTest; menace?: MenaceId };
+
+/** Le `t.times` d'une instance de Talent, borné au Maxi numérique ou par spécialisation de son entrée ; un Maxi lu d'un
+ *  Bonus ou d'un Domaine borne l'achat (`talentMaxReached`). CRB 021 l.5, l.13 */
+function niveauBorne(t: Pick<TalentInstance, 'talentId' | 'times'>, cat: Catalogue): number {
+  const max = entreeDe('talents', t.talentId, cat)?.max;
+  if (typeof max === 'number') return Math.min(t.times, max);
+  return max != null && typeof max === 'object' && 'parSpecialisation' in max ? Math.min(t.times, max.parSpecialisation) : t.times;
+}
 
 /**
  * Valeur « base + bonus permanents de talents » pour une CharKey, SANS les modificateurs
@@ -25,8 +39,9 @@ export function baseWithTalents(
 ): number {
   let val = c.characteristics[key] ?? 0;
   for (const t of c.talents ?? []) {
+    const niveau = niveauBorne(t, cat);
     for (const op of entreeDe('talents', t.talentId, cat)?.passive ?? []) {
-      if (op.op === 'charMod' && op.characteristic === key) val += op.mod * (t.times ?? 1);
+      if (op.op === 'charMod' && op.characteristic === key) val += op.mod * niveau;
     }
   }
   return val;
@@ -40,6 +55,7 @@ export interface PorteurDeTalents<T extends Pick<TalentInstance, 'talentId' | 's
   traits?: readonly Pick<TraitInstance, 'id'>[];
   items?: readonly ItemInstance[];
   weapons?: readonly Pick<Weapon, 'uid'>[];
+  loadouts?: readonly WeaponLoadout[];
   activeEffects?: readonly ActiveEffect[];
   diseases?: readonly Disease[];
 }
@@ -51,11 +67,11 @@ function talentsSuspendusParLesMaladies(c: Pick<PorteurDeTalents, 'diseases' | '
 }
 
 /** Talents possédés par l'op passive STRUCTURELLE `grantTalent` (≠ `grantCareerTalent`) d'un Trait porté, lu DIRECT sur
- *  `c.traits`, ou d'une Qualité d'un objet porté ou tenu (`isHeld`). MDG 07 l.250 ; ADE II 04 l.228 */
-export function talentsOctroyes(c: Pick<PorteurDeTalents, 'traits' | 'items' | 'weapons'>, cat: Catalogue = catalogueDuProcessus()): RefDesignee[] {
+ *  `c.traits`, ou d'un objet porté ou tenu, par sa fiche ou ses Qualités (`passifsDesObjetsPortes`). MDG 07 l.250 ; ADE II 04 l.228 */
+export function talentsOctroyes(c: Pick<PorteurDeTalents, 'traits' | 'items' | 'weapons' | 'loadouts'>, cat: Catalogue = catalogueDuProcessus()): RefDesignee[] {
   const passifs = [
     ...(c.traits ?? []).map((tr) => entreeDe('traits', tr.id, cat)?.passive),
-    ...(c.items ?? []).flatMap((it) => (isHeld(c, it) ? resolveQualities(it, cat).map((q) => q.data?.passive) : [])),
+    ...passifsDesObjetsPortes(c, cat).map((p) => p.ops),
   ];
   return passifs.flatMap((ops) => (ops ?? []).flatMap((op) => (op.op === 'grantTalent' ? [{ id: op.talent.id, ...(op.talent.spec ? { spec: op.talent.spec } : {}) }] : [])));
 }
@@ -77,7 +93,7 @@ function effectGrantedTalents(c: Pick<PorteurDeTalents, 'activeEffects'>): RefDe
 }
 
 /** Talents EFFECTIFS d'un combattant : `c.talents` (structurel) + ceux OCTROYÉS par un Trait porté ou
- *  la Qualité d'un objet porté ou tenu (`talentsOctroyes`, MDG 07 l.250 ; ADE II 04 l.228) + ceux
+ *  un objet porté ou tenu (`talentsOctroyes`, MDG 07 l.250 ; ADE II 04 l.228) + ceux
  *  octroyés par un effet ACTIF (`effectGrantedTalents`), MOINS ceux qu'un effet actif SUSPEND (op
  *  `suppressTalents`, source `talents` suspendue : `sourceSuspended`, LDB 40 l.80, l.82) ou qu'un symptôme déclaré
  *  suspend (`suppressTalents` passif, CRB 039 l.187) —
@@ -86,7 +102,7 @@ function effectGrantedTalents(c: Pick<PorteurDeTalents, 'activeEffects'>): RefDe
  *  `c.talents` brut reste la source d'ACQUISITION (achat PX, Maxi, avancement, création) : une
  *  suspension n'y touche pas, le Talent revient sans PX à l'échéance de l'effet. Dédoublonne par
  *  `(talentId, spec)` — un porteur qui possède AUSSI le talent en propre n'est compté qu'une fois
- *  (l'entrée structurelle, `times` réel, prime sur l'octroi). */
+ *  (l'entrée structurelle prime sur l'octroi). Seul lieu où le Niveau se lit, borné (`niveauBorne`). */
 export function effectiveTalents<T extends Pick<TalentInstance, 'talentId' | 'spec'> = TalentInstance>(
   c: PorteurDeTalents<T>,
   cat: Catalogue = catalogueDuProcessus(),
@@ -100,7 +116,40 @@ export function effectiveTalents<T extends Pick<TalentInstance, 'talentId' | 'sp
   }
   const parLesMaladies = talentsSuspendusParLesMaladies(c, cat);
   return [...own, ...granted.map((g) => ({ talentId: g.id, spec: g.spec, times: 1 }))]
-    .filter((t) => !sourceSuspended(c, { category: 'talents', id: t.talentId }) && !parLesMaladies.has(t.talentId));
+    .filter((t) => !sourceSuspended(c, { category: 'talents', id: t.talentId }) && !parLesMaladies.has(t.talentId))
+    .map((t) => {
+      if (!('times' in t)) return t;
+      const times = niveauBorne(t, cat);
+      return times === t.times ? t : { ...t, times };
+    });
+}
+
+/** Le `match` de la ligne « Tests » d'un Talent porté à la spécialisation `spec` vise-t-il le Test `q` ? Seul juge :
+ *  `talentTestSLBonus`, `sourcesDAvantage` et `talentQuiDispense` le lisent. `whenHolds` évalue la Condition `when`, que le moteur ne résout
+ *  pas (règle 3 d'AGENTS.md). LDB 10 l.19 ; CRB 021 l.105, l.366, l.612 */
+export function matchApplies(
+  m: NonNullable<EntreeDuDataset<'talents'>['test']>['matches'][number], spec: string | undefined, q: SujetDeLaLigneTests, whenHolds: (cond: Condition) => boolean,
+): boolean {
+  if (m.manual) return false;
+  if (m.skill) {
+    if (m.skill.id !== q.skill?.id) return false;
+    const voulue = m.specFromInstance ? spec : m.skill.spec;
+    const meme = voulue === q.skill.spec;
+    if (m.sauf ? meme : voulue != null && !meme) return false;
+  }
+  if (m.characteristic && m.characteristic !== q.characteristic) return false;
+  if (m.menace && m.menace !== q.menace) return false;
+  if (m.contexte && m.contexte !== q.contexte) return false;
+  return m.when ? whenHolds(m.when) : true;
+}
+
+/** Le Talent de `c` qui le dispense du Test `q` de Difficulté `difficulty` (`donne: 'dispense'`, jusqu'à `jusqua`
+ *  comprise), par son id. CRB 021 l.530, l.562 */
+export function talentQuiDispense(
+  c: PorteurDeTalents, q: SujetDeLaLigneTests, difficulty: Difficulty, whenHolds: (cond: Condition) => boolean, cat: Catalogue,
+): string | undefined {
+  return effectiveTalents(c, cat).find((t) => entreeDe('talents', t.talentId, cat)?.test?.matches.some((m) => m.donne === 'dispense'
+    && (!m.jusqua || DIFFICULTY_LADDER.indexOf(difficulty) <= DIFFICULTY_LADDER.indexOf(m.jusqua)) && matchApplies(m, t.spec, q, whenHolds)))?.talentId;
 }
 
 /** Traits de créature que confèrent les Talents possédés de `c` (`TalentData.confereTrait`), la
@@ -123,7 +172,7 @@ export function talentPassiveMods(c: Combatant, cat: Catalogue = catalogueDuProc
     const ops = entreeDe('talents', t.talentId, cat)?.passive;
     // `src` = LE talent émetteur : il NOMME la composante d'un détail de jet et ouvre sa fiche
     // (patron des traits/mutations) — jamais le repli de famille (`passivePartLine`).
-    if (ops) for (let i = 0; i < (t.times ?? 1); i++) for (const op of ops) out.push({ op, kind: 'intrinseque', src: { category: 'talents', id: t.talentId } });
+    if (ops) for (let i = 0; i < t.times; i++) for (const op of ops) out.push({ op, kind: 'intrinseque', src: { category: 'talents', id: t.talentId }, ...(t.spec ? { spec: t.spec } : {}) });
   }
   return out;
 }

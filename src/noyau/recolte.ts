@@ -5,8 +5,9 @@
 import type { Jeu } from './etat';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import type { ChoiceSpec } from './rollSeam';
+import { milieuxAuSite } from './milieuxDeLaCarte';
 import { baseHoursPerDay, devisDeTrajet } from './travelFlow';
-import { arcsDesRoutes, distancesDepuis, milieuxDe, ouSeTient, regionDe, trouveDans, type MapRoute, type OuSurLaCarte } from './worldMap';
+import { arcsDesRoutes, distancesDepuis, ouSeTient, trouveDans, type MapRoute, type OuSurLaCarte } from './worldMap';
 import { catalogueDu } from '../engine/catalogueDu';
 import { currentSeason } from '../engine/travelStages';
 import type { Availability } from '../engine/types';
@@ -53,7 +54,7 @@ export function zonesDeRecolte(s: Jeu & Partial<CatalogueDeLaPartie>): OuSurLaCa
 export function herbesARecolter(s: Jeu & Partial<CatalogueDeLaPartie>, zones: readonly OuSurLaCarte[]): string[] {
   const cat = catalogueDu(s);
   const saison = currentSeason(s.gameTime, cat);
-  const milieux = zones.flatMap((z) => milieuxDe(s.worldMap, regionDe(s.worldMap, z)));
+  const milieux = zones.flatMap((z) => milieuxAuSite(s.worldMap, z, cat));
   return trappingsEnVente(cat)
     .filter((o) => o.milieux && isTradable(o.availability) && o.saisons?.includes(saison) && trouveDans(milieux, o.milieux, cat))
     .map((o) => o.id);

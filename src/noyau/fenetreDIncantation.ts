@@ -12,12 +12,29 @@ import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import type { FermeturesDuJet } from './rollFlowFactory';
 import { REGLAGE_DE_L_AXE, type ReglageDu } from './reglagesDuJet';
 import type { IdDeCapDePoussee, IdDeChoixDeCibles, IdDeFormeConjuree } from './designations';
-import { capsDePousseeEnAttente, choixDeCiblesEnAttente, choixDeCiblesRetenu, estCapDePoussee } from './reglagesDIncantation';
+import {
+  blessuresContreDREnAttente,
+  capsDePousseeEnAttente,
+  choixDeCiblesEnAttente,
+  choixDeCiblesRetenu,
+  estCapDePoussee,
+  sortARegler,
+} from './reglagesDIncantation';
 import { acteursEnJeu, actorIn } from './monde/combatants';
 import { aiDriven, influencesLocally } from './netOwnership';
 import { fermeturesDuFlux } from './verbesOuverts';
 import { fermetureDuReglage } from './rollFlowSpecs';
-import { ancreDeLaZdE, castOvercastAxes, contreSortAttendu, effectiveSpellOf, formeDuLancer, overcastTargetCandidates, previewCast } from './combatFlow';
+import {
+  ancreDeLaZdE,
+  castOvercastAxes,
+  contreSortAttendu,
+  effectiveSpellOf,
+  formeDuLancer,
+  jetNaturelDIncantation,
+  libelleDuLancement,
+  overcastTargetCandidates,
+  previewCast,
+} from './combatFlow';
 import { libelleDuReglage } from './libelles';
 import { gesteDuReglage, type ChoixNomme } from './reglages';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
@@ -26,12 +43,12 @@ import { catalogueDu } from '../engine/catalogueDu';
 import { conjureFormOptions } from '../engine/conjuredWeapons';
 import { evaluateTest, cibleBrute } from '../engine/tests';
 import {
-  castAfterCrit, castInfoIsPrayer, incantationCritique, castingNumberOf, castOvercastBudget, issueDuJetDIncantation, sortInfligeDesDegats, spellTargetCount,
+  castAfterCrit, castInfo, castInfoIsPrayer, incantationCritique, castingNumberOf, castOvercastBudget, issueDuJetDIncantation, sortInfligeDesDegats, spellTargetCount,
   type CritChoice, type SpellLike,
 } from '../engine/magic';
 import type { TestDesigne } from '../engine/skills';
 import { extraTargetCapacity, missileOvercastDamageBonus, overcastSourceOf, overcastStepCost, type OvercastAxis } from '../engine/overcast';
-import type { ModLine } from '../engine/types';
+import type { Difficulty, ModLine } from '../engine/types';
 import { t } from '../i18n';
 import type { EntreeDuCoup, RaisonDuRefus } from '../engine/journal';
 import { coupDuProjectile } from '../engine/combat';
@@ -63,6 +80,7 @@ interface LigneDIncantation {
   label: string;
   base: number;
   mods: ModLine[];
+  difficulty: Difficulty;
   target: number;
   jet: { roll: number; target: number; sl: number; success: boolean } | null;
 }
@@ -84,7 +102,8 @@ export interface FenetreDIncantation {
    *  de `largeur` cases sur `longueur` ; et s'il reste à poser. LDB 47 l.15, l.28 ; LRCC 23 l.191, l.381 */
   zone: { forme: { kind: 'disque'; cote: number } | { kind: 'ligne'; largeur: number; longueur: number }; aPoser: boolean } | null;
   jete: boolean;
-  ligne: LigneDIncantation;
+  /** Le Test du lanceur ; `null` quand le Sort part sans Test. ADE II 04 l.459, l.465 */
+  ligne: LigneDIncantation | null;
   ton: ChoixNomme<boolean> | null;
   /** L'effet retenu d'un Sort dont l'effet racine est un `choix`, nommé par son invite (`effetAuChoix`). VDM 09 l.311 */
   effet: ChoixNomme<boolean> | null;
@@ -93,6 +112,9 @@ export interface FenetreDIncantation {
   forme: ChoixNomme | null;
   cibles: ChoixNomme | null;
   critique: ChoixNomme<CritChoice> | null;
+  /** Les Blessures à perdre contre autant de DR quand le Sort échoue ; aucune n'est retenue avant le choix, qui les perd.
+   *  ADE II 04 l.452 */
+  blessures: ChoixNomme<number> | null;
   surincantation: SurincantationEnVue | null;
   /** Les pas de Surincantation de chaque axe ouvert, en choix réglés (`REGLAGE_DE_L_AXE`) : de 0 au budget, chaque pas
    *  avec la raison qui le refuse ; vide quand le jet n'ouvre aucun pas. LDB 47 l.15-17 */
@@ -120,7 +142,7 @@ export function refusDuReglage(s: EtatDIncantation, reglage: ReglageDu<'incantat
 export function refusDuChoixCritique(s: EtatDIncantation, choix: CritChoice): RaisonDuRefus | null {
   const ferme = refusDuReglage(s, 'effetCritique');
   if (ferme) return ferme;
-  const sort = s.pendingCast && entreeDe('spells', s.pendingCast.spellId, catalogueDu(s));
+  const sort = s.pendingCast && effectiveSpellOf(s.pendingCast, catalogueDu(s));
   return choix === 'critique' && sort && !sortInfligeDesDegats(sort) ? { motif: 'sortSansDegats' } : null;
 }
 
@@ -144,10 +166,16 @@ export function refusDuCapDePoussee(s: EtatDIncantation, id: IdDeCapDePoussee): 
   return refusDuReglage(s, 'directionDePoussee') ?? (estCapDePoussee(id) ? null : { motif: 'capDePousseeNonOffert' });
 }
 
+/** Refus de `n` Blessures perdues contre autant de DR, hors de la phase ou des bornes. ADE II 04 l.452 */
+export function refusDesBlessuresContreDR(s: EtatDIncantation, n: number): RaisonDuRefus | null {
+  return refusDuReglage(s, 'blessuresContreDR')
+    ?? (Number.isInteger(n) && n >= 1 && n <= (blessuresContreDREnAttente(s)?.max ?? 0) ? null : { motif: 'blessuresHorsBornes' });
+}
+
 /** Ce que permet maintenant la Surincantation du jet en attente : `null` sans jet, sans lanceur ou sans Sort. */
 function etatDeLaSurincantation(s: Jeu, cat: Catalogue) {
   const pc = s.pendingCast;
-  const sort = pc && entreeDe('spells', pc.spellId, cat);
+  const sort = pc && effectiveSpellOf(pc, cat);
   const lanceur = pc && actorIn(s, pc.casterId);
   if (!pc?.result || !sort || !lanceur) return null;
   const budget = castOvercastBudget(sort, pc.result, pc.critChoice, cat);
@@ -209,7 +237,7 @@ function surincantationEnVue(s: EtatDIncantation, cat: Catalogue): Surincantatio
     cibles: e.axes.includes('targets') && capacite > 0
       ? {
           capacite, designees: pc.extraTargetIds?.length ?? 0, surLaCarte: !!s.battle,
-          candidats: overcastTargetCandidates(s.scene, pool, lanceur, pc.targetId, sort, source, oc.range, undefined, cat).map((c) => c.id),
+          candidats: overcastTargetCandidates(s.scene, pool, lanceur, pc.targetId, sort, oc.range, undefined, cat).map((c) => c.id),
         }
       : null,
     bonusDeDegats: missileOvercastDamageBonus(source, oc.damage, cat),
@@ -230,7 +258,7 @@ export function fenetreDIncantation(s: EtatDIncantation): FenetreDIncantation | 
   const lanceur = actorIn(s, pc.casterId);
   const cible = actorIn(s, pc.targetId);
   const cat = catalogueDu(s);
-  const sort = entreeDe('spells', pc.spellId, cat);
+  const sort = effectiveSpellOf(pc, cat);
   if (!lanceur || !cible || !sort) return null;
   const res = pc.result;
   const priere = castInfoIsPrayer(sort);
@@ -238,9 +266,10 @@ export function fenetreDIncantation(s: EtatDIncantation): FenetreDIncantation | 
   const choix = <V extends string | number | boolean>(reglage: ReglageDu<'incantation'>, choisie: V | null, options: ChoixNomme<V>['options']): ChoixNomme<V> =>
     ({ geste: gesteDuReglage('incantation', reglage), libelle: libelleDuReglage('incantation', reglage, cat), choisie, options });
   const zoneNonResolue = !!pc.zone && !pc.zone.center;
-  const forme = pc.zone ? formeDuLancer(s, pc, effectiveSpellOf(pc, cat) ?? sort, lanceur, cat) : null;
+  const forme = pc.zone ? formeDuLancer(s, pc, sort, lanceur, cat) : null;
   const zoneAPoser = zoneNonResolue && ancreDeLaZdE(sort) === 'point';
-  const apercu = previewCast(lanceur, sort, { missile: pc.missile, jete: !!res, ctx: { s, target: cible, skipWard: zoneNonResolue } }, cat);
+  const apercu = castInfo(sort).sansTest ? null : previewCast(lanceur, sort, { missile: pc.missile, difficulty: jetNaturelDIncantation(s, pc, lanceur, cible, sort, cat).difficulty, jete: !!res, ctx: { s, target: cible, skipWard: zoneNonResolue } }, cat);
+  const effetsOfferts = sortARegler(pc, cat)?.effects;
   const formes = conjureFormOptions(lanceur, cat);
   const optionsDeCibles = choixDeCiblesEnAttente(s);
   const valeurDeCibles = choixDeCiblesRetenu(optionsDeCibles, pc.choixDeCibles)?.id ?? null;
@@ -248,6 +277,7 @@ export function fenetreDIncantation(s: EtatDIncantation): FenetreDIncantation | 
   const refusDeForme = refusDuReglage(s, 'formeConjuree');
   const fermetures = fermeturesDuFlux(s, 'incantation');
   const surincantation = surincantationEnVue(s, cat);
+  const ni = res?.niRequired ?? castingNumberOf(sort, {}, [], lanceur, cat);
   return {
     lanceurId: lanceur.id,
     cibleId: cible.id,
@@ -255,14 +285,15 @@ export function fenetreDIncantation(s: EtatDIncantation): FenetreDIncantation | 
     sort: sort.label,
     priere,
     intitule: t(priere ? 'incantation.titrePriere' : 'incantation.titre'),
-    ni: priere ? null : res?.niRequired ?? castingNumberOf(effectiveSpellOf(pc, cat) ?? sort, {}, [], lanceur, cat),
+    ni: castInfo(sort).requireNI ? ni : null,
     surSoi: lanceur.id === cible.id,
     zone: forme ? { forme: forme.kind === 'disque' ? { kind: 'disque', cote: forme.rayon * 2 + 1 } : forme, aPoser: zoneAPoser } : null,
     jete: !!res,
-    ligne: {
-      label: priere ? t('cf.libelleDeLaPriere') : t('cf.libelleDuSort', { ni: sort.cn ?? 0 }),
+    ligne: apercu && {
+      label: libelleDuLancement(sort, ni),
       base: apercu.base,
       mods: apercu.mods,
+      difficulty: apercu.difficulty,
       target: apercu.target,
       jet: res ? { roll: res.roll, target: res.target, sl: res.sl, success: evaluateTest(res.roll, cibleBrute(res)).success } : null,
     },
@@ -273,11 +304,11 @@ export function fenetreDIncantation(s: EtatDIncantation): FenetreDIncantation | 
           { valeur: true, libelle: t('incantation.ton.discretement'), refus: refusDuReglage(s, 'discret') },
         ])
       : null,
-    effet: montre('effetAuChoix') && sort.effects?.kind === 'choix'
+    effet: montre('effetAuChoix') && effetsOfferts?.kind === 'choix'
       ? { ...choix('effetAuChoix', pc.effetAuChoix ?? true, [
           { valeur: true, libelle: t('valeur.oui'), refus: refusDuReglage(s, 'effetAuChoix') },
           { valeur: false, libelle: t('valeur.non'), refus: refusDuReglage(s, 'effetAuChoix') },
-        ]), libelle: dataLabel(sort.effects.invite) }
+        ]), libelle: dataLabel(effetsOfferts.invite) }
       : null,
     direction: montre('directionDePoussee')
       ? choix('directionDePoussee', pc.directionDePoussee ?? 'loin', capsDePousseeEnAttente(s).map((cap) => ({
@@ -306,6 +337,11 @@ export function fenetreDIncantation(s: EtatDIncantation): FenetreDIncantation | 
           valeur: c, libelle: t(`valeur.${c}`), refus: refusDuChoixCritique(s, c),
         })))
       : null,
+    blessures: montre('blessuresContreDR')
+      ? choix<number>('blessuresContreDR', null, Array.from({ length: blessuresContreDREnAttente(s)?.max ?? 0 }, (_, i) => ({
+          valeur: i + 1, libelle: String(i + 1), refus: refusDuReglage(s, 'blessuresContreDR'),
+        })))
+      : null,
     surincantation,
     crans: (surincantation?.axes ?? []).map(({ axe, pas }) => choix(REGLAGE_DE_L_AXE[axe], pas, Array.from({ length: surincantation!.budget + 1 }, (_, n) => ({
       valeur: n, libelle: String(n), refus: refusDuPasDeSurincantation(s, axe, n),
@@ -325,14 +361,14 @@ export type IssueDuLancer =
   | { id: 'nonMaitrisee'; competence: TestDesigne }
   | { id: 'touche'; coup: EntreeDuCoup };
 
-/** Issue de l'incantation ; `null` avant le jet, et pour un Sort lancé que l'opposition peut encore annuler ou a
- *  annulé : un Contre-sort attendu (`contreSortAttendu`), la cible principale qui résiste (#1004). LDB 46 l.22-32, l.156 */
+/** Issue de l'incantation ; `null` avant le jet, et pour un Sort que l'opposition peut encore annuler ou a annulé : un
+ *  Contre-sort attendu (`contreSortAttendu`) ou réussi, la cible principale qui résiste (#1004). LDB 46 l.22-32, l.156 */
 function issueDeLIncantation(s: EtatDIncantation, sort: SpellLike): IssueDuLancer | null {
   const pc = s.pendingCast;
   const res = pc?.result;
   if (!pc || !res) return null;
   const primaire = s.pendingCastOpposition?.participants.find((p) => p.id === pc.targetId);
-  const annule = res.cast && (
+  const annule = res.dispelled || res.cast && (
     contreSortAttendu(s, pc).length > 0
     || (!!primaire && (!primaire.result || primaire.result.resisted)));
   if (annule) return null;

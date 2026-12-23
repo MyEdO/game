@@ -95,7 +95,7 @@ export function donnerLesRations(membres: readonly Combatant[], n: number, idNeu
     recevoirLObjet(h, ration, cat);
     recues.set(h, [...(recues.get(h) ?? []), ration]);
   }
-  return [...recues].map(([h, rations]) => entreeDeFait(h, faitDePossession(h, objetPossede(rations[0]), rations.reduce((u, r) => u + unitesDeLObjet(r), 0)), source));
+  return [...recues].map(([h, rations]) => entreeDeFait(h, faitDePossession(h, objetPossede(rations[0], cat), rations.reduce((u, r) => u + unitesDeLObjet(r), 0)), source));
 }
 
 /** Sans provisions depuis ≥ 1 jour → pas de récupération naturelle (PB/Exténué), LDB 18 l.338. */
@@ -183,7 +183,7 @@ function appliquerLaPrivation(
       continue;
     }
     etat.failures++;
-    const degats = etat.failures > 1 ? degatsDePrivation(be, rng) : 0;
+    const degats = etat.failures > 1 ? degatsDePrivation(be, d10(rng)) : 0;
     damage += degats;
     const consequences: Applique = [];
     reconcilierLesBlessures(c, consequences, cat);

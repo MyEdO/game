@@ -5,8 +5,8 @@
 import { describe, expect, it } from 'vitest';
 import { catalogueDuBanc, ouvrirLeBanc, type Banc } from '../banc.testkit';
 import { avanceEtapeCascade, draineCascade } from '../cascade.testkit';
-import { bourse, graineDuD100, participant, pratiquer, tirerSansEffet } from '../interlude.testkit';
-import { seedBattleRng } from '../battleRng';
+import { bourse, participant, pratiquer, tirerSansEffet } from '../interlude.testkit';
+import { lesDesA } from '../battleRng.testkit';
 import { coutDeReputation } from '../verdictsDInterlude';
 import { lancerLeScenario } from '../lancementDeScenario';
 import { validateScene } from '../validateScene';
@@ -44,8 +44,7 @@ describe('de l’offre à la phase d’Activités', () => {
     expect([avant - bourse(banc, meneur), banc.getState().pendingOrders.map((o) => o.heroId)]).toEqual([prix, [meneur]]);
     sortir(banc);
     const { left } = participant(banc, meneur);
-    seedBattleRng(graineDuD100(roll));
-    avanceEtapeCascade(banc.getState);
+    lesDesA(1, roll, () => avanceEtapeCascade(banc.getState));
     expect(banc.getState().flags[drapeau]).toBe(true);
     tirerSansEffet(banc.getState);
     expect([banc.getState().interlude?.phase, banc.getState().pendingOrders]).toEqual(['activities', []]);

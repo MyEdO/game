@@ -25,7 +25,6 @@ import { drFixe } from '../engine/tests.testkit';
 import { rollTest } from '../engine/tests';
 import { getTestPolicy } from '../engine/testPolicy';
 import { testValue, type TestDesigne } from '../engine/skills';
-import { DIFFICULTE_DE_LA_GARDE_PAR_FM } from '../engine/ops';
 import { campDuJet } from '../engine/journal';
 import { nomDe } from '../engine/nom';
 
@@ -61,12 +60,12 @@ describe('L13 — gates & redirections', () => {
   it('B. de Protection : jet raté → l’attaque est refusée ; jet réussi → autorisée avec jet montré', () => {
     const { hero, foes } = setup();
     const E = foes[0];
-    hero.activeEffects = [{ label: 'Bénédiction de Protection', bonus: 0, duration: { scale: 'rounds', left: 6 }, attackWardFM: true }];
+    hero.activeEffects = [{ label: 'Bénédiction de Protection', bonus: 0, duration: { scale: 'rounds', left: 6 }, passive: [{ op: 'attackWardFM', difficulty: 'accessible' }] }];
     E.characteristics['force-mentale'] = 30; // cible Accessible 50
     /** Le jet de la garde au d100 `de`, tel que le moteur le jette, et son entrée au contexte de la Protection. */
     const garde = (de: number) => {
-      const res = rollTest({ porteur: E.id, teste: FORCE_MENTALE }, testValue(E, FORCE_MENTALE), DIFFICULTE_DE_LA_GARDE_PAR_FM, seq([de]), undefined, getTestPolicy());
-      return { sorte: 'jet', camp: campDuJet(nomDe(E), { teste: FORCE_MENTALE, difficulte: DIFFICULTE_DE_LA_GARDE_PAR_FM }, res), reussi: res.success, contexte: { id: 'protection' } };
+      const res = rollTest({ porteur: E.id, teste: FORCE_MENTALE }, testValue(E, FORCE_MENTALE), 'accessible', seq([de]), undefined, getTestPolicy());
+      return { sorte: 'jet', camp: campDuJet(nomDe(E), { teste: FORCE_MENTALE, difficulte: 'accessible' }, res), reussi: res.success, contexte: { id: 'protection' } };
     };
     expect(attackWardGate(E, hero, seq([99])), 'retenue : le jet seul, au contexte qui dit l’issue').toEqual({ allowed: false, lines: [garde(99)] });
     expect(attackWardGate(E, hero, seq([5])), 'franchie : le jet seul, au contexte qui dit l’issue').toEqual({ allowed: true, lines: [garde(5)] });
@@ -77,7 +76,7 @@ describe('L13 — gates & redirections', () => {
   it('B. de Protection : l’IA renonce à frapper le héros béni (jet raté)', () => {
     const { hero, foes } = setup();
     const E = foes[0];
-    hero.activeEffects = [{ label: 'Bénédiction de Protection', bonus: 0, duration: { scale: 'rounds', left: 6 }, attackWardFM: true }];
+    hero.activeEffects = [{ label: 'Bénédiction de Protection', bonus: 0, duration: { scale: 'rounds', left: 6 }, passive: [{ op: 'attackWardFM', difficulty: 'accessible' }] }];
     E.characteristics['force-mentale'] = 1; // cible 21
     // graine dont le 1er d100 rate la cible 21 (cherchée puis rejouée — déterministe par seed).
     let failSeed: number | null = null;

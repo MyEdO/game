@@ -42,6 +42,8 @@ const FROZEN_SRC_DATA = [
   'src/data/siege-engines.json',
   'src/data/spells.json',
   'src/data/structureAppearance.json',
+  'src/data/tables.json',
+  'src/data/terrains.json',
   'src/data/trappings.json',
   'src/data/vehicles.json',
 ];

@@ -21,7 +21,7 @@ import { fromBrass, toBrass } from '../engine/money';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { dayIndex, joursParSemaine, MINUTES_PER_DAY } from '../engine/clock';
 import { semaineCourante } from '../engine/gages';
-import { retenueAuTravail } from './travailDesCompagnies';
+import { payerLeTravail, retenueAuTravail } from './travailDesCompagnies';
 import { testDeGain } from './verdictsDInterlude';
 import { lireSave, snapshotSave } from './persistance/save';
 import { avanceEtapeCascade, draineCascade } from './cascade.testkit';
@@ -258,6 +258,21 @@ describe.each(COEURS)('le groupe prend ses Revenus au tour par l’ordre `travai
     expect([bourse(banc, PNJ), travailDe(banc, ia), compagnieParId(banc.getState(), ia)?.position]).toEqual([500 + vus.get(PNJ)![0], undefined, null]);
   });
 
+  it.each([
+    ['le constat encore à poser', false],
+    ['le constat déjà posé', true],
+  ])('le groupe anéanti hors combat, %s, arrête la paie de la compagnie pilotée : deux semaines dues, aucune erreur, la défaite reste posée', (_, partyWiped) => {
+    const { banc, ia, groupe } = auTour(c, { brass: 500 });
+    unTour(banc, { [groupe]: TRAVAILLER, [ia]: TRAVAILLER });
+    const vus = suivreLesGains(banc);
+    banc.setState((s) => ({
+      ...ecrireActeur(s, [HEROS], (h) => ({ ...h, dead: true })), partyWiped,
+      gameTime: s.gameTime + 2 * joursParSemaine(s.catalogue) * MINUTES_PER_DAY,
+    }));
+    lesDesA(5, 1, () => payerLeTravail(banc.getState, banc.setState));
+    expect([banc.getState().partyWiped, banc.getState().pendingCascade, vus.get(PNJ)?.length ?? 0]).toEqual([true, null, partyWiped ? 0 : 1]);
+  });
+
   it('P3 : sur un tour décalé du premier jour de la semaine, la compagnie payée de sa semaine n’est plus retenue et part', () => {
     const { banc, ia, groupe } = auTour(c, { brass: 500 });
     expect(dayIndex(banc.getState().gameTime) % joursParSemaine(banc.getState().catalogue), 'témoin : le tour décalé').toBe(DECALAGE);
@@ -282,7 +297,7 @@ describe.each(COEURS)('le groupe prend ses Revenus au tour par l’ordre `travai
     interlude.actions.ouvrirLInterlude(1);
     tirerSansEffet(interlude.getState);
     lesDesA(5, 1, () => {
-      pratiquer(interlude.getState, HEROS, garanti(testDeGain(membre(banc, HEROS), banc.getState().catalogue), HEROS, 'Revenus du héros').revenus.id);
+      pratiquer(interlude.getState, HEROS, garanti(testDeGain(banc.getState(), membre(banc, HEROS)), HEROS, 'Revenus du héros').revenus.id);
       interlude.actions.jetLancer('activite');
       interlude.actions.jetValider('activite');
     });

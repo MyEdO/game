@@ -17,7 +17,7 @@ import type { CodexTarget, ModProvenance, RangeeDe } from './ruleRefs';
 import type { WallSide as WallSideCanon } from '../data/schemas/grammaire/arete';
 import type { ArmourBypass, SujetDuJet } from '../data/schemas/grammaire/mecanique';
 import type { Id, RefDesignee } from '../data/schemas/grammaire/ref';
-import type { CibleEtendue, ModeDeTouche, NatureDeMention } from '../data/schemas/grammaire/valeurs';
+import type { CibleEtendue, ModeDeTouche, NatureDeMention, PreparationId } from '../data/schemas/grammaire/valeurs';
 import type { GenreDeDeuxJets } from './combatFeatures/types';
 import type { DotationDeMention } from '../data/schemas/grammaire/reference';
 import type { StagePosting } from './activities';
@@ -659,9 +659,9 @@ export interface LigneDeDR extends Omit<ModLine, 'value'> {
 
 /** UNE source d'Avantage ou de Désavantage d'un Test, sans montant : le pendant de `ModLine` que la porte des jets
  *  compte (`avantageDuTest`). `cause` dit qui la pose, la règle et sa rangée (`regles/<règle>/<rangée>`) ou l'entrée
- *  (`<catégorie>/<id>`) : une cause ne compte qu'une source. CRB 024 l.50-54, l.144 */
+ *  (`<catégorie>/<id>`) : une cause ne compte qu'une source. CRB 024 l.50-54, l.144 ; `unites` CRB 021 l.680 */
 export interface LigneDeSource extends Omit<ModLine, 'value' | 'by'> {
-  sens: SensDuJeton;
+  sens: SensDuJeton | 'unites';
   cause: string;
 }
 
@@ -672,7 +672,7 @@ export const estLigneDeDR = (l: LigneDeModificateur): l is LigneDeDR => 'dr' in 
 
 /** Le nombre que porte une ligne, dans sa colonne ; une source n'en porte aucun, et LÈVE. */
 export function montantDe(l: LigneDeModificateur): number {
-  if ('sens' in l) throw new Error(`Ligne « ${l.label} » : une source d'${l.sens} ne porte aucun montant.`);
+  if ('sens' in l) throw new Error(`Ligne « ${l.label} » : une source (${l.sens}) ne porte aucun montant.`);
   if ('dr' in l) return l.dr;
   if ('value' in l) return l.value;
   const jamais: never = l;
@@ -732,6 +732,8 @@ export interface EffectSource {
   kind: EffectSourceKind;
   /** id STABLE de l'entité source, tel qu'il vit dans son catalogue (`src/data/*.json`). */
   id: string;
+  /** La préparation de l'objet qui l'a produit, absente pour son usage par défaut (`UsageDeConsommable`). MSRC 04 l.77-93 */
+  preparation?: PreparationId;
 }
 
 /**
@@ -1030,10 +1032,6 @@ export interface ActiveEffect {
    *  ou à distance provenant de l'EXTÉRIEUR du dôme. Le Trait et son Indice viennent de la DONNÉE du
    *  sort (op `domeWard`) — aucun seuil n'est écrit dans le code. */
   domeWard?: { radiusMeters: number; ward: import('./statEntry').TraitInstance };
-  /** Bénédiction de Protection (LDB 41 — L13) : « Les ennemis doivent effectuer un Test de FM
-   *  Accessible (+20) pour attaquer votre cible. Sur un échec, ils doivent choisir une cible ou
-   *  une Action différente. » — Test joué à la DÉCLARATION d'attaque (rien n'est consommé). */
-  attackWardFM?: boolean;
   /** Martyr (LDB 42 — L13) : « Vous recevez tous les Dégâts subis en principe par vos cibles »
    *  — id du PRÊTRE qui encaisse à la place du porteur (BE doublé pour ces Dégâts). */
   martyrGuard?: string;
@@ -1214,7 +1212,7 @@ export interface ItemInstance extends ProprietesIntrinsequesDObjet {
   /** À répétition (Indice) (LDB 62 l.229/231) : munitions restantes dans le chargeur de CETTE arme. */
   chambered?: number;
   /** `id` du trapping de catalogue dont l'objet dérive (`TrappingData.id`) — réf STABLE posée par
-   *  `itemFromTrappingById`. ABSENT = objet CUSTOM (hors-base : `customTrapping`, pièces de monstre…).
+   *  `itemFromTrappingById`. ABSENT = objet CUSTOM (hors-base : `customTrapping`).
    *  Source de re-dérivation (arme dérivée de prothèse, prix de revente, réparation) — ≠ name-match. */
   trappingId?: string;
   /** Spécialisation de CETTE possession : la précision imprimée entre parenthèses d'une dotation — `LDB 08` l.1130
@@ -1223,6 +1221,11 @@ export interface ItemInstance extends ProprietesIntrinsequesDObjet {
    *  elle vit sur l'OBJET parce que deux objets du même trapping doivent rester DISCERNABLES. Posée par la ref qui donne
    *  l'objet (`gabaritSpecialise`) ; rendue par `itemLabel` via `refLabel`. VDM 12 l.364 */
   spec?: string;
+  /** Spécialisation de Langue dans laquelle CET exemplaire est écrit ; absente : celle de sa fiche (`TrappingData.lecture`).
+   *  ADE II 04 l.420 ; VDM 12 l.63-65 */
+  langue?: string;
+  /** Écrit dont le Sort (`spec`) reste à lancer pour s’y inscrire : il ne se lit pas encore. VDM 12 l.79 */
+  ebauche?: true;
   label: string;
   kind: ItemKind;
   damage?: WeaponDamageSpec; // armes
@@ -1263,6 +1266,9 @@ export interface ItemInstance extends ProprietesIntrinsequesDObjet {
   apparence?: string;
   /** Composant d'incantation (`isSpellComponent`) : id du Sort qu'il favorise ; absent, le composant reste à lier. LDB 46 l.113 */
   sortLie?: string;
+  /** Les heures de jeu d'où court la recharge de chaque pouvoir usé de CET exemplaire (`decharger`, `engine/recharge.ts`).
+   *  ADE II 04 l.465-468, l.481 */
+  usagesDePouvoir?: Record<string, number[]>;
   /** Le grief que porte CET objet pris à un site (`GriefDeLObjet`) : posé à la fouille (`resoudreLaFouille`), effacé par le
    *  transfert qui le rend à sa puissance lésée (`patchDuTransfert`). Lustria 85 l.23-51 ; MyEdO/game#6501 */
   grief?: GriefDeLObjet;
@@ -1274,6 +1280,9 @@ export interface ItemInstance extends ProprietesIntrinsequesDObjet {
   damageTaken?: number;
   /** PA perdus par une pièce d'ARMURE, par Emplacement endommagé. LDB 63 l.19, l.21 */
   usure?: Partial<Record<HitLocation, number>>;
+  /** L'objet a déjà ignoré son premier Dégât du jour (`premierDegatDuJourIgnore`) ; effacé au jour suivant
+   *  (`purgeClockEffects`). ADE II 04 l.349 */
+  premierDegatDuJour?: true;
   /** Arme détruite (Incident de Tir) : non équipable. */
   destroyed?: boolean;
   /** Réserve de NI d'énergie magique RESTANTE sur CET objet (`VDM 02 l.165` : « garder une trace du
@@ -1382,7 +1391,7 @@ export type ZoneBarre = 'arsenal' | 'accesRapide' | 'capacites';
 
 /** UNE case posée : l'action du registre (`src/data/actions.json`) et la CLÉ DÉCLARÉE de la case,
  *  qui distingue les N alvéoles d'une même action (`sort-<spellId>`, `avantage-<skillId>`,
- *  `q-objet-<trappingId>`, `attaque-<attackId>`, `soi-<maneuverId>`).
+ *  `q-objet-<trappingId>`, `q-parchemin-<trappingId>/<spellId>`, `attaque-<attackId>`, `soi-<maneuverId>`).
  *  Cette clé est une identité de MODÈLE, déclarée au site de la case — jamais un uid d'INSTANCE
  *  (boire une potion changerait l'uid et tuerait l'adresse), jamais un libellé. */
 export interface EntreeBarre {
@@ -1464,14 +1473,30 @@ export type RaisonDuRetrait =
   | 'firstBlood'
   /** MDG 15 l.143 ; #215 */
   | 'repousse'
-  /** MSRC 14 l.163-165 ; LDB 13 l.19 */
+  /** MSRC 14 l.163-165 ; LDB 13 l.19 ; CRB 033 l.19 */
   | 'fuite'
   /** LDB 46 l.93 ; LDB 47 l.29 */
-  | 'finDInvocation';
+  | 'finDInvocation'
+  /** LDB 19 l.87-89 */
+  | 'damnation'
+  /** MDG 15 l.161-164 */
+  | 'retourABord';
+
+/** La raison d'une entrée dans une rencontre ouverte (`entreeEnPresence`). */
+export type RaisonDeLEntree =
+  /** LDB 50 l.43 */
+  | 'invocation'
+  /** Middenheim 04 p.115 */
+  | 'reconstitution'
+  /** MDG 15 l.150, l.171 */
+  | 'renfort'
+  /** MDG 15 l.161-164 */
+  | 'assailli';
 
 /** L'Entreprise de départ d'un héros, choisie à l'Étape 5 de sa création : la sorte d'établissement qu'elle fonde, l'apport
- *  payé sur sa richesse de départ, en sous de cuivre, et le créancier qui prête le reste du coût. ADE3 06 l.20, l.24 */
-export interface EntrepriseDeDepart { sorte: IdsParEspace['lieux-services.json']; apport: number; creancier?: string }
+ *  payé sur sa richesse de départ, en sous de cuivre, le créancier qui prête le reste du coût, et la Compétence que sert son
+ *  atelier. ADE3 06 l.20, l.24 ; ADE3 11 l.19 */
+export interface EntrepriseDeDepart { sorte: IdsParEspace['lieux-services.json']; apport: number; creancier?: string; competence?: RefDesignee }
 
 /** CRB 021 l.203 ; CRB 047 l.53 */
 export type Destinee = { nature: 'proposee' | 'convenue'; texte: string } | { nature: 'table'; rangee: string };
@@ -1741,10 +1766,10 @@ export interface Combatant {
   /** Artisanat en cours (« Tout travail inachevé peut être conservé », LDB 23 l.102) — DONNÉE
    *  PERSISTÉE AU HÉROS (survit à la clôture d'un interlude — `InterludeState.perHero` est
    *  reconstruit à neuf à CHAQUE ouverture, `ouvrirLInterlude`). `trappingId` = id de l'objet
-   *  fabriqué ; `atouts`/`defauts` = ids de qualité (runtime). Une invention y vit aussi : `etape` `plan` le temps du Test
+   *  fabriqué, `spec` = le Sort qu'il portera ; `atouts`/`defauts` = ids de qualité (runtime). Une invention y vit aussi : `etape` `plan` le temps du Test
    *  du Plan, `pret` du Plan réussi à l'engagement de sa Construction ; `drDuPlan`, les DR du Plan ajoutés à chaque Test
    *  d'Artisanat. CRB 048 l.163-170 */
-  craft?: { trappingId: Id<'trapping'>; tier: import('./money').StatusTier; avail: Availability; atouts: string[]; defauts: string[]; drDone: number; drTarget: number; difficulty: Difficulty; etape?: EtapeDInvention; drDuPlan?: number };
+  craft?: { trappingId: Id<'trapping'>; spec?: string; tier: import('./money').StatusTier; avail: Availability; atouts: string[]; defauts: string[]; drDone: number; drTarget: number; difficulty: Difficulty; etape?: EtapeDInvention; drDuPlan?: number };
   /** Rituel en cours de Focalisation (Activité « Accomplir un Rituel », `VDM 02 l.777`) — DONNÉE
    *  PERSISTÉE AU HÉROS (même raison que `craft` ci-dessus). DR cumulé par Round, un Round par
    *  Activité, jusqu'à `drTarget` (NI réduit de moitié, arrondi sup., l.777). Composants/Conditions/
@@ -1805,8 +1830,7 @@ export interface Combatant {
   /** Mutations subies (LDB 19, Tableaux p.184-185) — DONNÉE persistée ; les effets (caracs
    *  permanentes, Mouvement, PA naturels, mods de Tests, Traits) sont lus à la volée. */
   mutations?: import('./corruption').Mutation[];
-  /** Damné (LDB 19 l.87) : plus de mutations physiques que BE ou mentales que BFM — l'âme
-   *  appartient aux Dieux Sombres. Hors-jeu définitif (traité comme mort, affiché « Damné »). */
+  /** Damné : il sort de la rencontre (`sortirDeLaRencontre`), puis du groupe (`emporterLesDamnes`). LDB 19 l.87-89 */
   damned?: boolean;
   /** Trauma psychologique « Cauchemars » (LDB 21 l.95) : chaque nuit, Test de Calme Facile (+40) ou
    *  Exténué. Posé par l'Effet d'éditeur `inflictNightmares` (assigné par l'auteur, jamais inventé). */
@@ -1817,6 +1841,11 @@ export interface Combatant {
   infectionsDePlaie?: number;
   /** CRB 038 l.13. Blessures encore dues à chaque clôture dont le Test de récupération attend sa résolution. */
   recuperationsEnAttente?: { jour: number; manque: number }[];
+  /** Les jours (`dayIndex`) que l'Étape de voyage où il a pris soin de lui compte pour lui en repos : `du` son ouverture,
+   *  `au` son dernier jour, absent tant qu'elle dure (`journeeDeRepos`). EDOC 08 l.176 */
+  etapeDeRepos?: { du: number; au?: number };
+  /** Blessures relevées à chaque défaillance d'Exposition, par genre ; se lit borné (`blessuresDExposition`). MSRC 04 l.213 */
+  blessuresDExposition?: Partial<Record<import('./exposure').ExposureKind, number>>;
   /** Maladies et infections en cours (LDB 20) — incubation/durée décomptées au repos ; symptômes =
    *  donnée (`symptoms.json`) lus par `diseasePassiveOps` (fièvre…) / `rest.ts` (Malaise→Exténué, Blessé). */
   diseases?: import('./disease').Disease[];
@@ -1885,9 +1914,11 @@ export interface Combatant {
   /** Objets (clé de Dose, `cleDeDose`) à Dose de période `rencontre` déjà pris (`prendreLaDose`), vidé à l'entrée en combat
    *  comme `soinRencontreUtilise`. LDB 72 l.24, l.30 */
   dosesDeRencontre?: string[];
-  /** États (id) dont le premier gain de la rencontre a déjà compté un pion de moins (`premierGainReduit`), vidé à l'entrée
-   *  en combat comme `dosesDeRencontre`. CRB 021 l.624 */
-  premiersGainsDeRencontre?: string[];
+  /** Ce dont le premier de la rencontre a déjà été évité (`eviterLePremier`), vidé à l'entrée en combat comme
+   *  `dosesDeRencontre`. CRB 021 l.624 */
+  premiersDeRencontre?: string[];
+  /** Ce dont le premier du jour a déjà été évité (`eviterLePremier`), vidé au changement de jour. ADE II 04 l.485, l.503 */
+  premiersDuJour?: string[];
   /** Par objet (clé de Dose, `cleDeDose`) à Dose datée, la marque de la période où sa dernière dose fut prise : jour de jeu,
    *  ou compte des Blessures Critiques subies (`prendreLaDose`). LDB 72 l.22, l.28 */
   marquesDeDose?: Record<string, number>;
@@ -2098,8 +2129,10 @@ export function isNightTestKind(k: string): k is NightTestKind {
 export type Amateur = 'amateurDArt' | 'amateurDeTheatre';
 
 /** CONTEXTE de Test que vise une source d'inversion (LDB 12 l.42) : `psych` ADE II 09 l.33, LDB 21 l.9 ;
- *  `perilDesEaux` LDB 10 l.966 ; `bandages` LDB 10 l.899 ; amateurs ACE 12 l.60-62. */
-export type ContexteDeTest = 'psych' | 'perilDesEaux' | 'bandages' | Amateur;
+ *  `perilDesEaux` LDB 10 l.966 ; `bandages` LDB 10 l.899 ; `course`, `saut` CRB 021 l.612 ; `premierJourEnMer`,
+ *  `tempeteEnMer` CRB 021 l.562 ; amateurs ACE 12 l.60-62 ; `dissipation` ADE II 04 l.479 ;
+ *  `poison` ADE II 04 l.483 ; `contraction` ADE II 04 l.494 ; `document` ADE II 04 l.498. */
+export type ContexteDeTest = 'psych' | 'perilDesEaux' | 'bandages' | 'course' | 'saut' | 'premierJourEnMer' | 'tempeteEnMer' | 'dissipation' | 'poison' | 'contraction' | 'document' | Amateur;
 
 /** Le Test que lisent l'inversion et l'Avantage d'un jet : Compétence (`skill` absent = Test de Caractéristique
  *  `characteristic`, ou jeton « tout Test »), Caractéristique et contexte. `horsAventure` : Test joué entre deux

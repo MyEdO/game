@@ -19,7 +19,7 @@ function couchages(heros: Entite[]): string {
       for (const v of c.valeurs) {
         const nom = esc(h.nom + ' · ' + v.libelle);
         const cible = `<button type="button" class="dormeur" ${gesteDuBouton(v)} aria-label="${nom}"
-          aria-pressed="${v.presse}" title="${v.refus ? esc(v.refus) : nom}"${v.refus !== null ? ' disabled' : ''}>
+          aria-pressed="${v.presse}" data-bulle="${v.refus ? esc(v.refus) : nom}"${v.refus !== null ? ' disabled' : ''}>
           <span>${esc(h.nom)}</span></button>`;
         const chambre = v.detail ?? v.libelle;
         const ligne = lits.get(chambre) ?? [];
@@ -78,7 +78,7 @@ export function halteDeNuit(z: Halte, d: DessinsDeLHote, disposition: string | u
   const gestes = z['fenetre.gestes'];
   const fermer = gestes.find((e): e is Bouton => e.type === 'bouton' && e.id.startsWith('fenetreFermer'));
   const sortie = fermer ? retour(esc(fermer.libelle), d.icone('interface/revenir'),
-    `${place(CADRES.retour)} ${gesteDuBouton(fermer)}${fermer.refus !== null ? ' disabled title="' + esc(fermer.refus) + '"' : ''}`) : '';
+    `${place(CADRES.retour)} ${gesteDuBouton(fermer)}${fermer.refus !== null ? ' disabled data-bulle="' + esc(fermer.refus) + '"' : ''}`) : '';
   const suite = gestes.filter((g) => g !== fermer).map((g) => {
     if (g.type !== 'bouton') return elements([g]);
     const principal = g.focus || (g.id.startsWith('fenetreValider') && g.refus === null);

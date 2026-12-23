@@ -90,7 +90,6 @@ import {
   sourceRefLabel as sourceRefLabelSousCatalogue,
   choixLabel as choixLabelSousCatalogue,
   entryKey as entryKeySousCatalogue,
-  libelleDeSource,
   libelleDeSpecSource,
   libelleOuAbsence,
   qualityRefLabel as qualityRefLabelSousCatalogue,
@@ -133,6 +132,7 @@ import type * as careerLevelsDef from './schemas/defs/careerLevels';
 import type * as speciesDef from './schemas/defs/species';
 import type { TirageDeTalents } from './schemas/grammaire/avancement';
 import type * as disponibiliteDef from './schemas/defs/disponibilite';
+import type * as recolteDef from './schemas/defs/recolte';
 import type * as navalPortsDef from './schemas/defs/naval-ports';
 import type * as navalTraitsDef from './schemas/defs/naval-traits';
 import type * as lieuxServicesDef from './schemas/defs/lieux-services';
@@ -171,6 +171,7 @@ import type * as calendarIntercalaryDef from './schemas/defs/calendarIntercalary
 import type * as calendarPhasesDef from './schemas/defs/calendarPhases';
 import type * as merchantsDef from './schemas/defs/merchants';
 import type * as buildingsDef from './schemas/defs/buildings';
+import type * as modelesDeBatimentDef from './schemas/defs/modeles-de-batiment';
 import type * as structuresDef from './schemas/defs/structures';
 import type * as calendarWeekdaysDef from './schemas/defs/calendarWeekdays';
 import type * as qualitySubtypesDef from './schemas/defs/qualitySubtypes';
@@ -225,6 +226,7 @@ import type * as materialsDef from './schemas/defs/materials';
 import terrainsJson from './terrains.json';
 import type * as terrainsDef from './schemas/defs/terrains';
 import buildingsJson from './buildings.json';
+import modelesDeBatimentJson from './modeles-de-batiment.json';
 import ambianceJson from './ambiance.json';
 import localisationJson from './localisation.json';
 import type * as localisationDef from './schemas/defs/localisation';
@@ -301,6 +303,7 @@ import grappleJson from './grapple.json';
 import type * as grappleDef from './schemas/defs/grapple';
 import reglesJson from './regles.json';
 import disponibiliteJson from './disponibilite.json';
+import recolteJson from './recolte.json';
 import waterExposureJson from './water-exposure.json';
 import stakesJson from './stakes.json';
 import activitiesStakeJson from './activities.json';
@@ -725,6 +728,8 @@ export const regles = datasetDe<typeof reglesDef>(reglesJson);
 /** Tables numériques de Disponibilité & de Troc (LDB 59 « Faire son marché » p.290-291) — app-owned
  *  éditable ; consommé par `engine/disponibilite` (mêmes références). */
 export const disponibilite = datasetDe<typeof disponibiliteDef>(disponibiliteJson);
+/** Barèmes de la récolte d'une créature, lus par `engine/harvest`. ZI 13 l.276-316, l.388-405 */
+export const recolte = datasetDe<typeof recolteDef>(recolteJson);
 /** Maladie (LDB 20), son id fermé sur l'union générée (`Id<'maladie'>`) ; le cycle vit dans `engine/disease`. */
 export type DiseaseDef = EntreeDe<typeof maladiesDef>;
 export const maladies = datasetDe<typeof maladiesDef>(maladiesJson);
@@ -846,6 +851,8 @@ export type KitDeToit = NonNullable<RoofMaterialDef['kit']>;
 
 /** Les types de bâtiment (#1715), au catalogue de donnée vivante. */
 export const buildings = datasetDe<typeof buildingsDef>(buildingsJson);
+/** Le catalogue des modèles de bâtiment, au catalogue de donnée vivante. */
+export const modelesDeBatiment = datasetDe<typeof modelesDeBatimentDef>(modelesDeBatimentJson);
 
 /**
  * Les matières d'UN domaine — vue DÉRIVÉE du document, jamais un second catalogue, et jamais un
@@ -1223,8 +1230,7 @@ export function psychologyLabel(id: string): PlayerText {
   return refLabel('psychologies', { id });
 }
 /** ids d'États du catalogue, dans l'ordre du dataset — vue VIVANTE (`memoParVersion`), reconstruite
- *  après une édition au Codex. Consommée par le scan du journal (`engine/conditions.conditionIdInText`)
- *  qui itère des ids et n'obtient le libellé que pour le chercher dans un texte FRANÇAIS. */
+ *  après une édition au Codex. */
 export const conditionIds = memoParVersion('etats', () => etats.map((e) => e.id));
 const especeParId = indexParId('species', species);
 /** Résout une Espèce par son `id` STABLE (slug du libellé) — réf runtime/données (Combatant.species,
@@ -1522,7 +1528,7 @@ export const SPEC_SOURCES = tableTotale(
     const entree = resoutEnEntree(src) ? (id: string) => entreeDeRacine(fichier, id) : () => undefined;
     return {
       pool: () => poolDeSpecs({ specsSource: src }, catalogueDuProcessus()),
-      label: libelleDeSource(decl, entree),
+      label: (id) => libelleDeSpecSource(src, id, catalogueDuProcessus()),
       entree,
       admetEntree: (entree) => filtre ? retenuParFiltre(filtre, entree as Readonly<Record<string, unknown>>) : (lecturesDuProcessus().idsDeLEspace(decl.univers)?.has(entree.id) ?? false),
     };

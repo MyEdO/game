@@ -4,7 +4,8 @@
 // Lustria folio 198 (aplat argent peint sous un aplat
 // cuivre, folio en CaslonAntique), ADE II folios 35-37 (illustration détourée), Aux Armes folio 10 (aplats
 // rendus plus sombres que leur teinte de dessin) et ADE III folios 14 et 46 (fonds de rangée teints
-// comme l'argent, en-tête `Agi`). Le PDF n'est pas suivi : sans lui (CI), le test se saute en le disant.
+// comme l'argent, en-tête `Agi`). Le PDF n'est pas suivi : sans lui (CI), ou sans un paquet Python du relevé, le
+// test se saute en le disant ; toute autre erreur Python est un échec.
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { spawnSync } from 'node:child_process'
@@ -14,20 +15,29 @@ import { pdfDe } from './_lib.mjs'
 const SCRIPT = fileURLToPath(new URL('./releve-schemas-de-progression.py', import.meta.url))
 const PYTHON = process.platform === 'win32' ? 'python' : 'python3'
 
-const pdfAbsent = (id = 'livre-de-base') => {
+/** Le paquet Python qui manque à l'interpréteur parmi `paquets`, dit en clair, ou `null`. */
+const paquetAbsent = (...paquets) => {
+  const r = spawnSync(PYTHON, ['-B', '-c', `import ${paquets.join(', ')}`], { encoding: 'utf8', timeout: 60000 })
+  if (r.error?.code === 'ENOENT') return `interpréteur ${PYTHON} absent`
+  const nom = /^ModuleNotFoundError: No module named '([^']+)'/m.exec(r.stderr)?.[1]
+  return paquets.includes(nom) ? `paquet Python absent : ${nom}` : null
+}
+
+/** Ce qui manque pour relever le livre `id`, PDF ou paquet Python, ou `null`. */
+const releveImpossible = (id = 'livre-de-base') => {
   try {
-    return pdfDe(id) ? null : `${id} sans PDF déclaré`
+    return pdfDe(id) ? paquetAbsent('pdfminer', 'fitz') : `PDF absent : ${id} sans PDF déclaré`
   } catch (e) {
-    return e.message
+    return `PDF absent : ${e.message}`
   }
 }
 
 const vide = { CC: null, CT: null, F: null, E: null, I: null, Ag: null, Dex: null, Int: null, FM: null, Soc: null }
 
 test('LDB pages PDF 48-55 : la bande du folio 46, recouverte, n’est pas relevée ; bandes, titres de niveau et prose, sans échec', (t) => {
-  const absent = pdfAbsent()
+  const absent = releveImpossible()
   if (absent) {
-    t.skip(`PDF absent : ${absent}`)
+    t.skip(absent)
     return
   }
   const r = spawnSync(PYTHON, ['-B', SCRIPT, 'livre-de-base', '--pages', '48-55'], { encoding: 'utf8', timeout: 120000 })
@@ -60,9 +70,9 @@ test('LDB pages PDF 48-55 : la bande du folio 46, recouverte, n’est pas relev�
 })
 
 const releve = (t, id, pages) => {
-  const absent = pdfAbsent(id)
+  const absent = releveImpossible(id)
   if (absent) {
-    t.skip(`PDF absent : ${absent}`)
+    t.skip(absent)
     return null
   }
   const r = spawnSync(PYTHON, ['-B', SCRIPT, id, '--pages', pages], { encoding: 'utf8', timeout: 120000 })
@@ -113,4 +123,29 @@ test('ADE III : les fonds de rangée du folio 14 ne sont pas une bande ; l’en-
   const r46 = releve(t, 'archives-de-l-empire-3', '46-46')
   assert.deepEqual(r46.bandes, [{ page: 46, folio: 46, titre: 'PRIEST OF HANDRICH', colonnes: { ...vide, E: 'h', I: 3, Ag: 2, Int: 'h', FM: 4, Soc: 'h' } }])
   assert.deepEqual(r46.echecs, [])
+})
+
+// Objets de page FABRIQUÉS aux mesures des icônes du guide des Hauts Elfes et de Salzenmund (points,
+// taille, noir enrichi 0,126), sans PDF.
+const SONDE_DES_FORMES = `
+import sys, json, importlib
+from types import SimpleNamespace as O
+sys.path.insert(0, sys.argv[1])
+m = importlib.import_module("releve-schemas-de-progression")
+f = lambda n, w, h, gris=0.0: O(pts=[0] * n, width=w, height=h, fill=True, non_stroking_color=gris)
+lu = lambda *a: [m.forme_level(f(*a)), bool(m.est_forme(f(*a)))]
+print(json.dumps([[lu(*a) for a in json.loads(sys.argv[2])], m.mark_level(0.938)]))
+`
+
+test('icônes à cinq niveaux : le nombre de points classe à toute échelle imprimée, le gris 0,938 n’entre pas au nuancier', (t) => {
+  const absent = paquetAbsent('pdfminer')
+  if (absent) {
+    t.skip(absent)
+    return
+  }
+  const formes = [[40, 6.5, 9.0], [40, 5.6, 7.8], [54, 9.7, 9.8], [54, 8.1, 8.1], [46, 5.9, 9.4], [61, 9.4, 10.7], [61, 7.7, 8.8], [78, 11.0, 10.2], [78, 9.6, 8.9], [57, 9.1, 8.4], [57, 7.6, 7.0], [40, 9.0, 6.5], [33, 5.6, 7.8], [57, 9.1, 8.4, 0.126], [33, 9.1, 8.4, 0.126]]
+  const r = spawnSync(PYTHON, ['-B', '-c', SONDE_DES_FORMES, fileURLToPath(new URL('.', import.meta.url)), JSON.stringify(formes)], { encoding: 'utf8', timeout: 60000 })
+  assert.equal(r.status, 0, r.stderr)
+  const oui = (n) => [n, true]
+  assert.deepEqual(JSON.parse(r.stdout), [[oui(1), oui(1), oui(2), oui(2), oui(3), oui(4), oui(4), oui(5), oui(5), oui(2), [null, true], [null, true], [null, false], oui(2), [null, false]], null])
 })

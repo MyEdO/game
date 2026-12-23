@@ -1,0 +1,6 @@
+[
+  { "nom": "croisee-du-couloir", "regard": "immersion", "case": { "x": 6, "y": 2 }, "etage": 1, "lacet": 90, "tangage": -5 },
+  { "nom": "couloir-vers-le-nord", "regard": "immersion", "case": { "x": 7, "y": 6 }, "etage": 1, "lacet": 0, "tangage": -5 },
+  { "nom": "vers-le-bureau", "regard": "immersion", "case": { "x": 6, "y": 2 }, "etage": 1, "lacet": 270, "tangage": -5 },
+  { "nom": "porte-des-ecuries", "regard": "immersion", "case": { "x": 5, "y": 5 }, "etage": 0, "lacet": 90, "tangage": 0 }
+]

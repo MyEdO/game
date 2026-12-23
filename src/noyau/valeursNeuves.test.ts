@@ -35,6 +35,11 @@ const CAT = catalogueDeTest({
   ...LIVRE_DE_SCENE,
   ...LIVRE_DU_PERSONNAGE,
   ...LIVRE_DES_SERVICES_DE_CARTE,
+  'activities.json': [{
+    id: 'garde-de-l-atelier', type: 'activities', label: 'Garde de l’atelier', icon: 'navigation/activite', contexts: [],
+    tests: [{ skill: { id: 'athletisme' }, difficulty: 'intermediaire' }],
+    poursuite: { prises: [VIVRE] }, adversaires: [{ id: PROFIL, nombre: 1 }], source,
+  }],
   'classes.json': [CLASSE_DE_L_ATELIER],
   'careers.json': [{ id: 'carriere-de-l-atelier', type: 'careers', label: 'Carrière de l’atelier', desc: 'Carrière du banc.', class: { id: idDeFixtureSousCatalogue('classe', CLASSE_DE_L_ATELIER.id, undefined, VIDE) }, source }],
   'croissances.json': [CROISSANCE_DE_L_ATELIER],
@@ -63,6 +68,7 @@ const CAT = catalogueDeTest({
   'skills.json': [
     { id: 'athletisme', type: 'skills', label: 'Athlétisme du banc', acces: 'base', characteristic: 'agilite', source },
     { id: 'crochetage', type: 'skills', label: 'Crochetage du banc', acces: 'avancee', characteristic: 'dexterite', source },
+    { id: 'langue', type: 'skills', label: 'Langue du banc', acces: 'avancee', characteristic: 'intelligence', specs: [{ id: 'langue-du-banc', label: 'Langue du banc' }], source },
   ],
   'vehicles.json': [{
     id: 'canot-de-l-atelier', type: 'vehicles', label: 'Canot de l’atelier', source,

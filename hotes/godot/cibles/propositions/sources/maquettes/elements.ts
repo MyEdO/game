@@ -58,3 +58,14 @@ export const zonesDuTour = (zones: Partial<ZonesDuKit<'combat'>>): ZonesDuKit<'c
 export const zonesDeLaFenetre = (zones: Partial<ZonesDuKit<'fenetreDeCombat'>>): ZonesDuKit<'fenetreDeCombat'> => ({
   'fenetre.titre': [], 'fenetre.etape': [], 'fenetre.corps': [], 'fenetre.reglages': [], 'fenetre.gestes': [], ...zonesDuTour({}), ...zones,
 });
+
+/** Les zones de l'exploration : celles de `zones`, les autres vides. */
+export const zonesDeLExploration = (zones: Partial<ZonesDuKit<'exploration'>>): ZonesDuKit<'exploration'> => ({
+  'exploration.lieu': [], 'exploration.gestes': [], 'dialogue.heros': [], 'dialogue.orateur': [], 'dialogue.replique': [], 'dialogue.reponses': [],
+  'fenetre.titre': [], 'fenetre.etape': [], 'fenetre.corps': [], 'fenetre.reglages': [], 'fenetre.gestes': [], 'journal.lignes': [], 'groupe.heros': [], ...zones,
+});
+
+/** Les lignes du journal d'un lieu : le moment de sa première, en alerte, puis `phrases`. */
+export const journalDuLieu = (moment: string | null, phrases: string[]): Ligne[] => [
+  ...(moment ? [ligne('journal/jour', moment, 'alerte')] : []), ...phrases.map((t, k) => ligne(`journal/${k}`, t)),
+];

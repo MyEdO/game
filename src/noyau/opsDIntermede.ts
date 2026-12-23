@@ -9,20 +9,21 @@ import type { ActivityDef } from '../engine/activities';
 import type { InterludeHeroState, LotDeCloture } from './interludeFlow';
 import { activitesNettes, coutDeLActivite, modificateursDeLActivite, offreDe, rangeeDuModificateur } from './verdictsDInterlude';
 import { nomDe, nomOuAbsence } from '../engine/nom';
-import { nomDeSource, sourceDuLot } from '../engine/faits';
+import { entreeDeFait, faitDArgent, nomDeSource, sourceDuLot } from '../engine/faits';
 import { entreeDeDonnee, entreeDeRefus, type EntreeDuJournal, type RaisonDuRefus, type SourceDuFait } from '../engine/journal';
 import { rangeesNommees } from '../data/effectTables';
 import { contexteDeNaissanceDObjet, itemFromTrappingRef, objetLePlusPrecieux, prisesEntieres, retirerLesUnites } from '../engine/items';
 import type { ItemInstance } from '../engine/types';
 import type { CommandeDOuvrage, ObjetEnJeu } from './pendings';
 import { actorStatus } from '../engine/social';
-import { formatMoney, fromBrass, toBrass, toMoney } from '../engine/money';
+import { fromBrass, toBrass, toMoney } from '../engine/money';
 import { genreDArtefactDe } from '../engine/qualities/craftEconomy';
 import { dayIndex, joursParSemaine } from '../engine/clock';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { refLabel } from '../data/schemas/catalogue/libelles';
+import { campOf } from '../engine/relations';
 import { garanti } from '../lib/garanti';
-import { conditionCtxDe, creditBourse } from './bourseFlow';
+import { conditionCtxDe, creditBourse, faitsDuMouvement } from './bourseFlow';
 import { acquitterLaFaveur, courtiserUnMecene, refusDeCourtiserUnMecene } from './favorFlow';
 import { faveursDuesDe } from '../engine/favor';
 import { pushReveal } from './combatEffects';
@@ -100,7 +101,7 @@ export const refusDeLOpDIntermede = (s: Jeu, o: OpDIntermede): RaisonDuRefus | n
  *  est acquittée ; la dette de l'Entreprise du héros est remboursée. Rend les lignes du journal. Hors intermède, l'op n'a
  *  pas d'objet : elle crie. LDB 22 l.5, l.12, l.107, l.111 ; CRB 047 l.85 ; Lustria 86 l.38 ; Lustria 87 l.31, l.83 ;
  *  Lustria 88 l.76-78 ; ADE3 07 l.15 ; ADE II 04 l.79-83, l.111-115 */
-export function jouerLOpDIntermede(get: Get, set: Set, o: OpDIntermede, heroIds: readonly string[], source?: string, label?: string, objet?: ObjetEnJeu): (string | EntreeDuJournal)[] {
+export function jouerLOpDIntermede(get: Get, set: Set, o: OpDIntermede, heroIds: readonly string[], source?: string, label?: string, objet?: ObjetEnJeu): EntreeDuJournal[] {
   const itl = get().interlude;
   if (!itl) throw new Error(t('if.opHorsIntermede'));
   if (o.op === 'modificateurDuMarche') {
@@ -108,8 +109,8 @@ export function jouerLOpDIntermede(get: Get, set: Set, o: OpDIntermede, heroIds:
     return poserLeModificateurDuMarche(get, set, o, rangee);
   }
   if (o.op === 'planquePillee') return pillerLesPlanques(get, set, heroIds, o.objetSousLeButin, sourceDuLot({ label }));
-  if (o.op === 'argentParEchelon') return heroIds.flatMap((id) => verserSelonLEchelon(get, set, id, o));
-  if (o.op === 'activitesDuGroupe') return depenserParLeGroupe(get, set, o.n, heroIds);
+  if (o.op === 'argentParEchelon') return heroIds.flatMap((id) => verserSelonLEchelon(get, set, id, o, sourceDuLot({ label })));
+  if (o.op === 'activitesDuGroupe') return depenserParLeGroupe(get, set, o.n, heroIds, sourceDuLot({ label }));
   if (o.op === 'faveurAcquise' && o.mecene) {
     for (const id of heroIds) courtiserUnMecene(get, set, id, o.level);
     return [];
@@ -125,7 +126,10 @@ export function jouerLOpDIntermede(get: Get, set: Set, o: OpDIntermede, heroIds:
     return [];
   }
   if (o.op === 'faveurAcquittee') return heroIds.flatMap((id) => rappelerLaDette(get, set, o, id));
-  if (o.op === 'financerUneExpedition') return financerUneExpedition(get, set, o, heroIds);
+  if (o.op === 'financerUneExpedition') {
+    financerUneExpedition(get, set, o, heroIds);
+    return [];
+  }
   if (o.op === 'commanderUnOuvrage') return commanderUnOuvrage(get, set, o, heroIds);
   if (o.op === 'retarderLOuvrage' || o.op === 'recommencerLOuvrage') {
     const enJeu = garanti(objet, o.op, 'objet en jeu');
@@ -152,15 +156,14 @@ export function jouerLOpDIntermede(get: Get, set: Set, o: OpDIntermede, heroIds:
 
 /** Chaque héros `heroIds` finance l'expédition `o`, en attente jusqu'à l'ouverture de l'interlude suivant
  *  (`pendingOrders`), sa mise figée par la composition de l'Activité. Lustria 88 l.76-78 */
-function financerUneExpedition(get: Get, set: Set, o: Extract<OpDIntermede, { op: 'financerUneExpedition' }>, heroIds: readonly string[]): string[] {
+function financerUneExpedition(get: Get, set: Set, o: Extract<OpDIntermede, { op: 'financerUneExpedition' }>, heroIds: readonly string[]): void {
   const mise = garanti(o.mise, o.op, 'mise posée par la composition (`flowDeLActivite`)');
   set({ pendingOrders: [...get().pendingOrders, ...heroIds.map((heroId) => ({ genre: 'expedition' as const, heroId, table: o.table.id, mise }))] });
-  return heroIds.map((id) => t('if.expeditionFinancee', { name: nomOuAbsence(get().party.find((h) => h.id === id), 'heros', id), mise }));
 }
 
 /** Chaque héros `heroIds` commande l'ouvrage que la composition de l'Activité a figé : né à ses Qualités, il attend
  *  (`pendingOrders`) `facteurDeDelai` fois le temps de création de son genre. ADE II 04 l.79, l.83 */
-function commanderUnOuvrage(get: Get, set: Set, o: Extract<OpDIntermede, { op: 'commanderUnOuvrage' }>, heroIds: readonly string[]): string[] {
+function commanderUnOuvrage(get: Get, set: Set, o: Extract<OpDIntermede, { op: 'commanderUnOuvrage' }>, heroIds: readonly string[]): EntreeDuJournal[] {
   const { catalogue, forgerUnId } = get();
   const { id, qualites } = garanti(o.ouvrage, o.op, 'ouvrage posé par la composition (`flowDeLActivite`)');
   const semaines = semainesDeCreation(id, catalogue) * o.facteurDeDelai;
@@ -168,7 +171,7 @@ function commanderUnOuvrage(get: Get, set: Set, o: Extract<OpDIntermede, { op: '
     const h = garanti(membreParId(get(), heroId), heroId, 'héros qui commande');
     const objet = garanti(itemFromTrappingRef({ id, qualities: qualites }, forgerUnId, undefined, contexteDeNaissanceDObjet(h, catalogue), catalogue), id, 'ouvrage commandé');
     mettreAuTravail(get, set, heroId, objet, semaines, { semaines, artisans: o.artisans });
-    return t('if.ouvrageCommande', { name: nomDe(h), objet: objet.label, semaines });
+    return entreeDeDonnee({ category: 'trappings', id }, { nature: 'ouvrageAuTravail', etat: 'commande', nom: nomDe(h), semaines });
   });
 }
 
@@ -184,22 +187,23 @@ function mettreAuTravail(get: Get, set: Set, heroId: string, objet: ItemInstance
 
 /** Reprend au héros `heroId` l'objet en jeu : perdu, remis au travail par l'artisan de sa commande, ou en retard, attendu (`pendingOrders`) le pourcentage de l'op `o` du
  *  temps de création de son genre (`genreDArtefactDe`), en semaines entières. ADE II 04 l.111, l.114-115 */
-function reprendreLOuvrage(get: Get, set: Set, heroId: string, { uid, commande }: ObjetEnJeu, o: Extract<OpDIntermede, { op: 'retarderLOuvrage' | 'recommencerLOuvrage' }>, source: SourceDuFait | undefined): (string | EntreeDuJournal)[] {
+function reprendreLOuvrage(get: Get, set: Set, heroId: string, { uid, commande }: ObjetEnJeu, o: Extract<OpDIntermede, { op: 'retarderLOuvrage' | 'recommencerLOuvrage' }>, source: SourceDuFait | undefined): EntreeDuJournal[] {
   const { catalogue } = get();
   const h = structuredClone(garanti(membreParId(get(), heroId), heroId, 'héros de l’ouvrage'));
   const porte = garanti(h.items?.find((i) => i.uid === uid), uid, 'objet en jeu');
   const { inside: _, ...objet } = porte;
+  const ouvrage = { category: 'trappings', id: garanti(objet.trappingId, uid, 'Possession de l’ouvrage') } as const;
   const faits: EntreeDuJournal[] = [];
   retirerLesUnites(h, prisesEntieres(h, [porte]), faits, source, catalogue);
   set(ecrireLesPorteurs(get(), { [heroId]: () => structuredClone(h.items ?? []) }, catalogue));
   if (o.op === 'recommencerLOuvrage') {
     if (!o.auxFraisDeLArtisan || !commande) return faits;
     mettreAuTravail(get, set, heroId, objet, commande.semaines, commande);
-    return [t('if.ouvrageRecommence', { name: nomDe(h), objet: objet.label, semaines: commande.semaines })];
+    return [entreeDeDonnee(ouvrage, { nature: 'ouvrageAuTravail', etat: 'recommence', nom: nomDe(h), semaines: commande.semaines })];
   }
   const semaines = Math.ceil((semainesDeCreation(objet.trappingId, catalogue) * o.pct) / 100);
   mettreAuTravail(get, set, heroId, objet, semaines);
-  return [t('if.ouvrageEnRetard', { name: nomDe(h), objet: objet.label, semaines })];
+  return [entreeDeDonnee(ouvrage, { nature: 'ouvrageAuTravail', etat: 'enRetard', nom: nomDe(h), semaines })];
 }
 
 /** Le héros `heroId` rembourse la dette de son Entreprise (`entrepriseDuHeros`) du montant que la composition de
@@ -270,16 +274,15 @@ export function facteurDuPrixDesAliments(s: Jeu, position?: PositionDuMarche): n
 
 /** Vide les planques des héros `heroIds` ; sous `objetSousLeButin` sous de cuivre de butin (planque absente comprise),
  *  leur objet le plus précieux est pris aussi, sous `source`. LDB 22 l.107 */
-function pillerLesPlanques(get: Get, set: Set, heroIds: readonly string[], objetSousLeButin: number | undefined, source: SourceDuFait | undefined): (string | EntreeDuJournal)[] {
+function pillerLesPlanques(get: Get, set: Set, heroIds: readonly string[], objetSousLeButin: number | undefined, source: SourceDuFait | undefined): EntreeDuJournal[] {
   const bank = get().bank ?? [];
   const catalogue = get().catalogue;
-  const nom = (id: string) => nomOuAbsence(get().party.find((h) => h.id === id), 'heros', id);
-  const lignes: (string | EntreeDuJournal)[] = [];
+  const lignes: EntreeDuJournal[] = [];
   for (const id of heroIds) {
     const planques = bank.filter((b) => b.heroId === id && b.kind === 'planque');
-    if (planques.length) lignes.push(t('if.stashRaided', { name: nom(id) }));
     const butin = planques.reduce((n, b) => n + b.brass, 0);
     const h = membreParId(get(), id);
+    if (h && planques.length) lignes.push(entreeDeFait(h, { genre: 'depot', cible: h.id, camp: campOf(h), depot: 'planque', montant: butin, valeur: -1 }, source));
     const objet = objetSousLeButin !== undefined && butin < objetSousLeButin && h ? objetLePlusPrecieux(h, catalogue) : undefined;
     if (h && objet) {
       const vole = structuredClone(h);
@@ -295,7 +298,7 @@ function pillerLesPlanques(get: Get, set: Set, heroIds: readonly string[], objet
 
 /** Verse au héros `heroId` la somme de son Échelon (`o`) : dans sa bourse sur-le-champ, ou, à `aLaCloture`, avec les
  *  sommes remises après le gaspillage (`revenueBrass`). CRB 047 l.13, l.33 */
-function verserSelonLEchelon(get: Get, set: Set, heroId: string, o: Extract<OpDIntermede, { op: 'argentParEchelon' }>): string[] {
+function verserSelonLEchelon(get: Get, set: Set, heroId: string, o: Extract<OpDIntermede, { op: 'argentParEchelon' }>, source: SourceDuFait | undefined): EntreeDuJournal[] {
   const h = get().party.find((x) => x.id === heroId);
   const st = get().interlude?.perHero[heroId];
   if (!h || !st) return [];
@@ -306,26 +309,28 @@ function verserSelonLEchelon(get: Get, set: Set, heroId: string, o: Extract<OpDI
   if (o.aLaCloture) {
     const itl = garanti(get().interlude, heroId, 'interlude ouvert');
     set({ interlude: { ...itl, perHero: { ...itl.perHero, [heroId]: { ...st, revenueBrass: st.revenueBrass + brass } } } });
-    return [t('if.argentALaCloture', { name: nomDe(h), money: formatMoney(fromBrass(brass)) })];
+    return [{ sorte: 'differe', echeance: 'cloture', fait: faitDArgent(h, brass), nom: nomDe(h) }];
   }
   creditBourse(get, set, heroId, fromBrass(brass));
-  return [t('if.argentRecu', { name: nomDe(h), money: formatMoney(fromBrass(brass)) })];
+  return faitsDuMouvement(get(), { [heroId]: fromBrass(brass) }, 1, source);
 }
 
 /** Dépense `n` Activités du groupe sur les budgets nets (`activitesNettes`), celles des héros `heroIds` d'abord, puis
  *  celles des autres participants dans leur ordre ; refusée, et dite, quand le groupe n'en a pas autant. CRB 047 l.85 */
-function depenserParLeGroupe(get: Get, set: Set, n: number, heroIds: readonly string[]): (string | EntreeDuJournal)[] {
+function depenserParLeGroupe(get: Get, set: Set, n: number, heroIds: readonly string[], source: SourceDuFait | undefined): EntreeDuJournal[] {
   const perHero = get().interlude?.perHero ?? {};
-  const ordre = [...heroIds.filter((id) => perHero[id]), ...Object.keys(perHero).filter((id) => !heroIds.includes(id))];
+  const ordre = [...heroIds.filter((id) => perHero[id]), ...Object.keys(perHero).filter((id) => !heroIds.includes(id))].filter((id) => membreParId(get(), id));
   const total = ordre.reduce((k, id) => k + activitesNettes(get(), id), 0);
   if (total < n) return [entreeDeRefus({ motif: 'activitesDuGroupeManquantes', total, n })];
   let reste = n;
-  for (const id of ordre) {
+  return ordre.flatMap((id) => {
     const k = Math.min(reste, activitesNettes(get(), id));
-    if (k) depenserDesActivites(get, set, id, k);
+    if (!k) return [];
+    depenserDesActivites(get, set, id, k);
     reste -= k;
-  }
-  return [t('if.activitesDuGroupe', { n })];
+    const h = garanti(membreParId(get(), id), id, 'participant de l’interlude');
+    return [entreeDeFait(h, { genre: 'activites', cible: h.id, camp: campOf(h), valeur: -k }, source)];
+  });
 }
 
 /** Dépense ce que coûte au héros `heroId` l'Activité `cout` (`coutDeLActivite`), prise par la Source `sourceId` de son

@@ -1,0 +1,13 @@
+{
+  "model": "decor--masure-de-bois-flotte.glb",
+  "model_sha256": "6d3fd854bc2bf35a8e4b01c09ef8ebc71b57dacdd769f737d8b9e5ea5c46d4f3",
+  "importe_le": "2026-12-22",
+  "licences": {},
+  "licences_de_pack": [
+    {
+      "fichier": "LICENSE-CC0-1.0-f6089cba01cb570a.txt",
+      "licence": "Creative Commons CC0 1.0 Universal"
+    }
+  ],
+  "packs_sources": []
+}

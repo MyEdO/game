@@ -465,7 +465,8 @@ const RECOUVRES: readonly (readonly [string, string, string])[] = [
   ['CountSpec', 'fixed', 'src/data/schemas/catalogue/libelles.ts @count'],
   ['CountSpec', 'roll', 'src/data/schemas/catalogue/libelles.ts @count'],
   ['TrappingRef', 'label', 'src/engine/possessionGrants.ts @commun'],
-  ['FlowTest', 'argDifficulty', 'src/engine/flowCore.ts @visit'],
+  ['FlowTest', 'argDifficulty', 'src/engine/flowCore.ts @parDifficulte'],
+  ['FlowTest', 'argGroup', 'src/engine/flowCore.ts @parGroupe'],
   ['TraitInstance', 'hidden', 'src/engine/groups.ts @hiddenGroupsOf'],
 ];
 
@@ -502,7 +503,7 @@ const ZEROS: Readonly<Record<string, readonly string[]>> = {
   TalentData: ['codexOnly', 'editionExclusive', 'grantSpecGroups', 'specsOpen'],
   TerrainDef: ['bordDuMonde', 'coqueDeNavire'],
   TraitData: ['difficulte', 'grantSpecGroups', 'provenanceDeLaValeur', 'specsOpen'],
-  TrappingData: ['consumableDuration', 'container', 'service'],
+  TrappingData: ['container', 'service'],
   WeaponGroupData: ['lancee', 'manieLesDefensives', 'opposeSansMainSecondaire', 'poudre', 'siege', 'uneMainMonte'],
 };
 

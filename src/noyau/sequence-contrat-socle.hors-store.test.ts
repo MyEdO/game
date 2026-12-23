@@ -39,7 +39,7 @@ import { blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import type { Combatant } from '../engine/types';
 import type { CritChoice, CastResult } from '../engine/magic';
 import { objetDeTest } from '../engine/objetsDeTest.testkit';
-import { ligneDeTexte } from '../engine/journal';
+import { entreeDeNarration } from '../engine/journal';
 import { TOUCHE_DE_TEST } from '../engine/journal.testkit';
 import { texteRedige } from '../hote/journal.testkit';
 import { hoteOrphelin } from './slotsDeJet';
@@ -1054,7 +1054,7 @@ describe('#4248 — l’hôte d’incantation se clôt par la sortie d’hôte',
     });
     openCastCascade(banc.getState, banc.setState, lanceur);
     applyCounterspellOutcome(banc.getState, banc.setState, cible,
-      { dispelled: true, counter: { roll: 5, target: 60, sl: drFixe(6), success: verdictFixe(true), isDouble: false }, casterNetSL: -2, log: ligneDeTexte('Dissipé') });
+      { dispelled: true, counter: { roll: 5, target: 60, sl: drFixe(6), success: verdictFixe(true), isDouble: false }, casterNetSL: -2, log: entreeDeNarration(fixtureText('Dissipé')) });
     expect(banc.getState().pendingCast?.result).toMatchObject({ dispelled: true, cast: false, isCritical: true });
     banc.getState().jetValider('incantation');
 
@@ -1093,7 +1093,7 @@ describe('#4255 — une clôture d’hôte hors sortie d’hôte n’efface pas 
 
   /** Une étape déjà appendue DERRIÈRE l'hôte de la séquence, avant sa clôture. */
   function suiteDejaAppendue(heros: Combatant): void {
-    pushDisplay(banc.setState, { id: 'suite-appendue', kind: 'issueDuPiegeALame', actorId: heros.id, icon: 'objet/arme', label: fixtureText('suite'), outcome: [{ entree: ligneDeTexte('suite') }] });
+    pushDisplay(banc.setState, { id: 'suite-appendue', kind: 'issueDuPiegeALame', actorId: heros.id, icon: 'objet/arme', label: fixtureText('suite'), outcome: [{ entree: entreeDeNarration(fixtureText('suite')) }] });
   }
 
   /** Le Projectile de zone (ZdE) au jet figé, l'hôte ouvert comme `castZoneSpell`. */

@@ -22,7 +22,7 @@ import { pruneSeatAssignments } from '../monde/seating';
 import { rencontreEngagee } from '../monde/combatants';
 import { narratifDuPaquet } from '../monde/registreDesScenes';
 import { combattantsReecrits } from '../combattantsDeLEtat';
-import { refusDeLEntrepriseDeDepart } from '../entreprises';
+import { competencesDeLAtelier, refusDeLEntrepriseDeDepart } from '../entreprises';
 import { designeLaCompagnie, herosPlaces } from '../compagnies';
 import { elaguerLePersiste, rienDElague, type RetraitsDElagage } from './elagage';
 import { sequenceRelue } from '../tavernFlow';
@@ -49,7 +49,7 @@ import {
 import { listeCle } from '../../data/schemas/grammaire/collection-cle';
 import { cleDuNoeud, refDeLieuEtatSchema, type RefDeLieu } from '../../data/schemas/grammaire/lieu';
 import { compagnieDeDepartSchema, tenantDeFactionSchema } from '../../data/schemas/grammaire/faction';
-import { refOuSpec, refs } from '../../data/schemas/grammaire/ref';
+import { refCouvre, refOuSpec, refs } from '../../data/schemas/grammaire/ref';
 import { coeurSchema, statutSchema } from '../../data/schemas/grammaire/valeurs';
 import { champsDeSourceNeuve } from '../../data/schemas/grammaire/mecanique';
 import { marqueDeLaSorte } from '../../engine/croissances';
@@ -103,6 +103,7 @@ const HORS_SAVE = {
   reglageDuTour: 'déclaré par le jeu, posé par l’hôte à chaque ouverture de la partie (`ouvrirAuGroupe`)',
   // #767 · #766
   campaignNarratif: 'couche runtime de projet, re-dérivée de `campaignDoc` (`narratifDuPaquet`, registreDesScenes.ts)',
+  recapAjourne: 'report du récap jusqu’à la prochaine intention : une partie rouverte le repose',
   levee: 'levée d’un générateur, posée et retirée dans le même appel (`leverLeBrouillon`) : jamais en cours à la sauvegarde',
 } as const satisfies Partial<Record<keyof EtatDeJeu, string>>;
 
@@ -183,6 +184,7 @@ const prophetieDeSuccessionSchema = z.union([
 ]);
 const herosRetireSchema = z.union([
   z.strictObject({ decede: z.literal(true) }),
+  z.strictObject({ damne: z.literal(true) }),
   z.strictObject({ destinee: prophetieDeSuccessionSchema.optional(), fate: z.int().nonnegative().optional() })
     .refine(({ destinee, fate }) => destinee !== undefined || fate !== undefined),
 ]);
@@ -437,7 +439,8 @@ function etatsParLieuRefuses(data: DonneesDeSave, cat: Catalogue): boolean {
  *  majoration, son facteur, son niveau suspendu), le refus de l'intérêt ou de la dette, la Source que relève au choix
  *  chaque niveau (clé : le niveau), ce que ses Événements posent pour la période et sur le Statut de ses Sources, les
  *  Sources prises à l'interlude précédent, ses Sources inventées (leur nom, leur borne, le héros à qui elles sont
- *  ouvertes), le modificateur de ses Tests de gain et les suites de ses Événements.
+ *  ouvertes), le modificateur de ses Tests de gain, les suites de ses Événements et la Compétence de son atelier.
+ *  ADE3 11 l.19 ;
  *  ADE3 06 l.22-24, l.46 ; ADE3 07 l.13, l.23, l.27, l.29 ; ADE3 09 ; ADE3 14 l.37 ; ADE3 17 l.37 ; ADE3 18 l.27, l.31 */
 const entrepriseSchema = z.strictObject({
   investi: z.record(z.string().min(1), z.int().nonnegative()),
@@ -459,6 +462,7 @@ const entrepriseSchema = z.strictObject({
     z.strictObject({ rangee: z.string().min(1), heroId: z.string().min(1), quand: z.literal('interludeSuivant'), duTireur: z.literal(true).optional() }),
     z.strictObject({ rangee: z.string().min(1), apres: z.string().min(1) }),
   ])).min(1).optional(),
+  competence: refOuSpec('skill').optional(),
 });
 
 /** L'Entreprise `e` porte-t-elle une suite dont la rangée n'est d'aucune table du catalogue, dont la table `apres` n'y est
@@ -469,19 +473,23 @@ const suitesRefusees = (e: z.output<typeof entrepriseSchema>, cat: Catalogue): b
   || (e.sourcesInventees ?? []).some((x) => x.heroId !== undefined && !(x.heroId in e.investi));
 
 /** Les Entreprises de `data` sont-elles refusées : une clé qui ne désigne aucun établissement de la carte de l'état dont la
- *  sorte porte un crédit, ou une Entreprise refusée par sa porte (`entrepriseSchema`) ? ADE3 06 l.24 */
+ *  sorte porte un crédit, une Entreprise refusée par sa porte (`entrepriseSchema`), ou la Compétence d'un atelier qu'aucun
+ *  niveau de sa sorte n'offre (`competencesDeLAtelier`) ? ADE3 06 l.24 ; ADE3 11 l.19 */
 function entreprisesRefusees(data: DonneesDeSave, cat: Catalogue): boolean {
-  const aCredit = new Set((data.worldMap?.places ?? []).flatMap((p) => (p.services ?? [])
-    .filter((sv) => entreeDe('lieuxServices', sv.kind.id, cat)?.niveaux?.some((n) => n.credit))
-    .map((sv) => cleDuNoeud({ lieu: p.id, etablissement: sv.id }))));
+  const aCredit = new Map((data.worldMap?.places ?? []).flatMap((p) => (p.services ?? []).flatMap((sv) => {
+    const niveaux = entreeDe('lieuxServices', sv.kind.id, cat)?.niveaux;
+    return niveaux?.some((n) => n.credit) ? [[cleDuNoeud({ lieu: p.id, etablissement: sv.id }), niveaux] as const] : [];
+  })));
   return Object.entries(data.entreprises ?? {}).some(([cle, e]) => {
     const lue = parserSousCatalogue(entrepriseSchema, e, cat);
-    return !aCredit.has(cle) || !lue.success || suitesRefusees(lue.data, cat);
+    if (!aCredit.has(cle) || !lue.success || suitesRefusees(lue.data, cat)) return true;
+    const { competence } = lue.data;
+    return competence !== undefined && !(aCredit.get(cle) ?? []).some((n) => competencesDeLAtelier(n.apporte?.atelier, cat).some((x) => refCouvre(x, competence)));
   });
 }
 
 /** L'Entreprise de départ d'un combattant (`Combatant.entrepriseDeDepart`) à la frontière de la save. ADE3 06 l.20, l.24 */
-const entrepriseDeDepartSchema = z.strictObject({ sorte: z.string().min(1), apport: z.int().nonnegative(), creancier: z.string().min(1).optional() });
+const entrepriseDeDepartSchema = z.strictObject({ sorte: z.string().min(1), apport: z.int().nonnegative(), creancier: z.string().min(1).optional(), competence: refOuSpec('skill').optional() });
 
 /** Une Entreprise de départ que porte un combattant de `data` est-elle refusée : par sa porte (`entrepriseDeDepartSchema`),
  *  ou parce qu'elle ne se fonde pas sous `cat` (`refusDeLEntrepriseDeDepart`) ? ADE3 06 l.20, l.24 */
@@ -491,7 +499,7 @@ function entreprisesDeDepartRefusees(data: DonneesDeSave, cat: Catalogue): boole
     portes.push(c);
     return c;
   });
-  return portes.some(({ entrepriseDeDepart: e }) => e !== undefined && (!entrepriseDeDepartSchema.safeParse(e).success || refusDeLEntrepriseDeDepart(e, cat) !== null));
+  return portes.some(({ entrepriseDeDepart: e }) => e !== undefined && (!parserSousCatalogue(entrepriseDeDepartSchema, e, cat).success || refusDeLEntrepriseDeDepart(e, cat) !== null));
 }
 
 const bienDInterludeSchema = z.strictObject({ bienEnJeu: refDeLieuEtatSchema.optional(), biensTires: z.array(z.string()).optional() });
@@ -580,7 +588,7 @@ const tourDeCampagneSchema = z.strictObject({
 const faitsDuTourSchema = z.array(z.strictObject({
   rang: z.int().nonnegative(),
   fait: z.looseObject({
-    genre: z.enum({ ordre: 'ordre', depart: 'depart', arrivee: 'arrivee', rencontre: 'rencontre', issue: 'issue', prise: 'prise', mort: 'mort', dissolution: 'dissolution', levee: 'levee', cloture: 'cloture', 'objectif-rempli': 'objectif-rempli', 'objectif-echoue': 'objectif-echoue', 'expedition-partie': 'expedition-partie', 'expedition-rentree': 'expedition-rentree', 'expedition-perdue': 'expedition-perdue', 'grief-deplace': 'grief-deplace', 'grief-eteint': 'grief-eteint', 'contrat-offert': 'contrat-offert', oubli: 'oubli', 'reponse-rentree': 'reponse-rentree', 'bras-de-fer': 'bras-de-fer' } satisfies { [G in FaitDuTour['genre']]: G }),
+    genre: z.enum({ ordre: 'ordre', depart: 'depart', arrivee: 'arrivee', rencontre: 'rencontre', issue: 'issue', prise: 'prise', mort: 'mort', dissolution: 'dissolution', levee: 'levee', cloture: 'cloture', 'objectif-rempli': 'objectif-rempli', 'objectif-echoue': 'objectif-echoue', 'expedition-partie': 'expedition-partie', 'expedition-rentree': 'expedition-rentree', 'expedition-perdue': 'expedition-perdue', 'grief-deplace': 'grief-deplace', 'grief-eteint': 'grief-eteint', 'contrat-offert': 'contrat-offert', oubli: 'oubli', 'reponse-rentree': 'reponse-rentree', 'bras-de-fer': 'bras-de-fer', rapport: 'rapport' } satisfies { [G in FaitDuTour['genre']]: G }),
     numero: z.int().positive(),
     origine: z.int().nonnegative().optional(),
     grief: z.strictObject({ objet: z.strictObject({ id: z.string(), nom: z.string() }), poursuite: z.strictObject({ id: z.string(), nom: z.string() }) }).optional(),
@@ -693,6 +701,8 @@ function scenesRefusees(data: DonneesDeSave, cat: Catalogue): boolean {
   if (data.objectives.some((o) => o.porteur !== undefined && !('compagnie' in o.porteur ? compagnies.has(o.porteur.compagnie) : heros.has(o.porteur.heros)))) return true;
   const tenueSchema = z.strictObject({ minutes: z.number().positive(), depuis: z.number().max(data.gameTime).optional() }).optional();
   if (!data.objectives.every((o) => tenueSchema.safeParse(o.tenue).success)) return true;
+  if (!z.record(z.string(), z.number().max(data.gameTime)).safeParse(data.finsTenues).success) return true;
+  if (data.finAtteinte !== null && !paquet?.narratif.clotures.some(({ id }) => id === data.finAtteinte)) return true;
   for (const compagnie of data.compagnies ?? []) {
     if ((compagnie.position && !resolu(compagnie.position)) || !travailSchema.safeParse(compagnie.travail).success) return true;
     if (compagnie.vaincue !== undefined && (compagnie.vaincue !== true || !compagnie.position)) return true;

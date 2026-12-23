@@ -21,7 +21,8 @@ import { freeRerollOf } from '../engine/activeFlags';
 import type { Combatant } from '../engine/types';
 import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { draineEtapes, poseSansEffet, jetSansEffet } from './cascade.testkit';
-import { clore, confirmerLeTestDuFlow, offreALOp, pratiquer } from './interlude.testkit';
+import { clore, confirmerLeTestDuFlow, offreALOp, outiller, pratiquer } from './interlude.testkit';
+import { DESIGNATIONS } from './designations';
 import { walkFlow } from '../engine/flowCore';
 import { opsDeReussite, refusDeCommande, refusDEntrainement, tableDIntermede, evenementDuJet } from './verdictsDInterlude';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
@@ -211,7 +212,7 @@ describe('Commission : l’expert d’abord, un objet par Endeavour (CRB 048 l.7
     const banc = bancDe({ ...heros('soldat-5e', '5e'), expertConnu: true });
     ouvrir(banc);
     banc.actions.commanderLObjet(lui(banc).id, OBJET);
-    expect([banc.getState().pendingOrders, accordees(banc) - restantes(banc)]).toEqual([[{ genre: 'commande', heroId: lui(banc).id, trappingId: OBJET }], 1]);
+    expect([banc.getState().pendingOrders, accordees(banc) - restantes(banc)]).toEqual([[{ genre: 'commande', heroId: lui(banc).id, articleId: OBJET }], 1]);
   });
 
   it('A Useful Connection : la Commission offerte, chez l’artisan, sans expert ni Endeavour', () => {
@@ -277,7 +278,7 @@ describe('Invent! : le Plan, puis la Construction par l’Artisanat ou la Commis
   function inventeur(): Banc {
     const h = withBourseMoney({ ...heros('soldat-5e', '5e'), expertConnu: true as const }, { gold: 200, silver: 0, brass: 0 }, idsDeTest);
     h.skills.push({ id: 'metier', spec: 'ingenieur', characteristic: 'dexterite', advances: 10 });
-    const banc = bancDe(h);
+    const banc = bancDe(outiller(h));
     ouvrir(banc, () => undefined, 2);
     return banc;
   }
@@ -320,8 +321,9 @@ describe('Invent! : le Plan, puis la Construction par l’Artisanat ou la Commis
     const banc = inventeur();
     planifier(banc, true, 1);
     const avant = toBrass(bourseOf(lui(banc)));
+    expect(DESIGNATIONS.IdDArticle.lire(banc.getState()), 'la clé que l’hôte admet').toContain(RESULTAT);
     banc.actions.commanderLObjet(lui(banc).id, RESULTAT);
     expect([avant - toBrass(bourseOf(lui(banc))), banc.getState().pendingOrders, lui(banc).craft])
-      .toEqual([INVENTER.commandeDeConstruction! * composants, [{ genre: 'commande', heroId: lui(banc).id, trappingId: RESULTAT }], undefined]);
+      .toEqual([INVENTER.commandeDeConstruction! * composants, [{ genre: 'commande', heroId: lui(banc).id, articleId: RESULTAT }], undefined]);
   });
 });

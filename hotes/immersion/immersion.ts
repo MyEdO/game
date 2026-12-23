@@ -1,0 +1,668 @@
+/**
+ * LA PORTE DE L'IMMERSION : la scène d'une partie dessinée en 3D par three, vue à hauteur d'homme. Le monde du noyau
+ * (morceaux, nappes de toit, couronnes) en maillages, ses matières texturées, ses arêtes posées par les kits
+ * `arete--<famille>`, sa lumière sous le regard `immersion`, et l'œil mené sans règle. Les maisons et le mobilier
+ * de la scène se dessinent par lots de bâti et instances de modèles. La marche et le survol partagent la caméra,
+ * le ciel, l'horloge et la passe de dessin par `lens`, sauf sous la lumière de contrôle.
+ */
+import {
+  ACESFilmicToneMapping, AgXToneMapping, Box3, CineonToneMapping, Euler, Group, HemisphereLight, InstancedMesh, type Material, Matrix4, Mesh, MeshStandardMaterial, NoToneMapping, Path,
+  type Object3D, PerspectiveCamera, Quaternion, Scene, Shape, ShapeGeometry, SRGBColorSpace, TextureLoader, type ToneMapping, Vector2, Vector3, WebGLRenderer,
+} from 'three';
+import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
+import { noeudsCachesSelon, paletteSelon } from '../../src/lib/variantesDeModele';
+import {
+  aretesDeLaScene, carreDeLaDistanceAuSegment, cleDInstance, combleHabitable, contourDuNiveau, couronnesDuMonde, cransDepuisCapIdentite, currentSeason, dansLeContour, ENJAMBEE_M, espaceLibre, EYE_H, fxDuLieu, meteoDuLieu, MINUTES_PER_DAY, passageDeLOeil, oeilsSousPlafond, passageEnVille, posesDesDecors, RAYON_DE_L_OEIL_M, sceneDuVolume as sceneSansLeBati, sceneMetresPerTile, sceneSun, toitsDuMonde, volumeDuMonde,
+  type AreteDessinee, type HorsDuTrajet, type JeuDuNoyau, type PoseDeDecor, type RoleDAnimation,
+} from '../../src/noyau/index';
+import { adressesDevantLesSeuils, devantLeSeuil, type AdresseDeVille } from './adresses';
+import { noeudDeLaPiece, poseDeLaPiece, uvDeLaPiece } from './aretes';
+import { atmosphere, type InstantDuCiel } from './atmosphere';
+import { batiEnFond } from './batiEnFond';
+import { fumees } from './fumees';
+import type { EauDuPanorama } from './eau';
+import { piloterLePanorama, type Panorama } from './panorama';
+import { prechauffer } from './prechauffe';
+import { precipitations } from './precipitations';
+import { respiration } from './respiration';
+import { installerLesHabitants, type ServiceDeVisite } from './habitants';
+import { marcheEnVille } from './marcheEnVille';
+import { posesDesVehicules } from './vehicules';
+import { eclairer, ENERGIE_EN_THREE, LOIN_DE_L_OEIL, PRES_DE_L_OEIL } from './lumiere';
+import { imagesDuKit, imagesDuVolume, matiereDuKit, matiereDuVolume, texturesDEmblemes, texturesServies } from './matieres';
+import { geometrieDuMaillage, ouvrirLeSol } from './monde';
+import { maillageDuLot } from './lotDuBati';
+import { lens } from './optique';
+import { poserLesPortes, type Passant } from './portes';
+import { passageAuPiedDesVis, suivreLesEscaliers } from './escaliers';
+import { hauteurDeLOeil, menerLOeil, poseDeLaVue, type VueDeLOeil } from './oeil';
+
+export { respiration } from './respiration';
+export type { VueDeLOeil } from './oeil';
+export type { AdresseDeVille } from './adresses';
+export type { Panorama } from './panorama';
+export type { ServiceDeVisite } from './habitants';
+export type { InstantDuCiel } from './atmosphere';
+export { fxDuLieu, MINUTES_PER_DAY, type Catalogue, type MeteoDuLieu } from '../../src/noyau/index';
+
+/** Les courbes de l'écran qu'on peut juger : `aucune` garde celle de `grade` (`lens`), les autres la remplacent par la
+ *  leur ; sous la lumière de contrôle, `aucune` n'en pose aucune. */
+export const COURBES: Readonly<Record<string, ToneMapping>> = { aucune: NoToneMapping, filmic: CineonToneMapping, aces: ACESFilmicToneMapping, agx: AgXToneMapping };
+
+/** Une surface d'un kit d'arête (`Surface`, `hotes/godot/asset/surfaces.ts`) : le matériau du GLB qu'elle nomme, le rang de sa couleur dans la palette d'une arête et sa matière (`<domaine>--<id>`), si elle en a une. */
+interface SurfaceDeKit { nom: string; palette: string; matiere?: string }
+export interface ModeleServi {
+  modele: string;
+  fichier: string;
+  surfaces: readonly SurfaceDeKit[];
+  selon?: unknown;
+  clips?: Readonly<Partial<Record<RoleDAnimation, string>>>;
+}
+
+/** Ce que la page sert à côté d'elle : les textures sous `textures` et leurs fichiers, les kits d'arête sous `modeles`,
+ *  par famille et les décors rigides par type de décor. */
+export interface Servis {
+  textures: string;
+  releve?: string;
+  fichiers: ReadonlySet<string>;
+  kits: ReadonlyMap<string, ModeleServi>;
+  decors: ReadonlyMap<string, ModeleServi>;
+  vehicules: ReadonlyMap<string, ModeleServi>;
+}
+
+/** Les réglages de l'image : sa courbe (`COURBES`), sa finesse (pixels de l'écran par pixel CSS), et la lumière
+ *  neutre de contrôle (une ambiante blanche qui rend chaque albédo tel quel, sans soleil, ciel, brume ni ombre). */
+export interface Reglages { courbe: keyof typeof COURBES; finesse: (largeur: number, hauteur: number) => number; controle: boolean; apercu?: boolean }
+
+/** L'immersion montée : son rendu, sa scène et son œil three, le dessin d'une image, l'œil posé à une vue (sa place,
+ *  son regard, son champ et sa hauteur au-dessus du sol, gardée à la marche), et son démontage. */
+export interface ImmersionMontee {
+  readonly adresses: readonly AdresseDeVille[];
+  rendu: WebGLRenderer;
+  scene: Scene;
+  camera: PerspectiveCamera;
+  survoler(vue: Panorama | null): void;
+  poserAdresse(arrivee: AdresseDeVille['arrivee'], emprise?: string, vue?: VueDeLOeil): void;
+  dessiner(): void;
+  poser(vue: VueDeLOeil): void;
+  demonter(): void;
+}
+
+/** Le champ de vision vertical de l'œil, en degrés (`Monde.tscn`, nœud `Oeil`), sous une vue qui n'en porte pas. */
+const CHAMP_DE_L_OEIL = 75;
+
+interface Ville {
+  base: string;
+  adresses: readonly AdresseDeVille[];
+  signal: AbortSignal;
+  climat: () => InstantDuCiel;
+  service?: ServiceDeVisite;
+}
+
+async function chargerLaVille({ base, signal }: Ville, cat: JeuDuNoyau['catalogue'], servis: Servis) {
+  const lire = texturesServies(new TextureLoader(), servis.textures);
+  const adresseDeLEau = `${base}/eau.json`;
+  const [eau, vehicules] = await Promise.all([
+    fetch(adresseDeLEau, { signal, cache: 'no-cache' }).then(async (r): Promise<EauDuPanorama | undefined> => {
+      if (r.status === 404) return undefined;
+      if (!r.ok) throw new Error(`Relevé inaccessible (${r.status}) : ${adresseDeLEau}`);
+      return r.json();
+    }),
+    posesDesVehicules(base, signal, cat, servis),
+  ]);
+  const flotte = new Group();
+  await instancier(flotte, vehicules, servis.fichiers, lire);
+  flotte.traverse((o) => {
+    if (o instanceof Mesh) o.castShadow = o.receiveShadow = true;
+  });
+  return { eau: eau?.river.length ? eau : undefined, flotte };
+}
+
+/** Monte dans `racine` l'immersion de la scène de `etat`, ses textures et ses kits lus de `servis`, sous `reglages` ;
+ *  rendue une fois tout chargé, l'ombre calculée sur le monde entier. */
+export async function monterLImmersion(racine: HTMLElement, etat: JeuDuNoyau, servis: Servis, reglages: Reglages, ville?: Ville, avancer: (part: number) => void = () => {}): Promise<ImmersionMontee> {
+  ville?.signal.throwIfAborted();
+  const scene3d = etat.scene!;
+  const cat = etat.catalogue;
+  const meteo = meteoDuLieu(etat);
+  const instantFixe = ville ? undefined : { minute: etat.gameTime % MINUTES_PER_DAY, fx: fxDuLieu(meteo, cat) };
+  const sceneDuVolume = sceneSansLeBati(scene3d);
+  const bati = batiEnFond(scene3d, cat, (part) => avancer(0.7 * part), ville?.signal);
+  const respirer = respiration(ville?.signal);
+  const mpc = sceneMetresPerTile(scene3d);
+  const plateau = { oeilM: EYE_H, oeilsSousPlafond: oeilsSousPlafond(sceneDuVolume, cat) };
+  const scene = new Scene();
+  const camera = new PerspectiveCamera(CHAMP_DE_L_OEIL, 1, PRES_DE_L_OEIL, LOIN_DE_L_OEIL);
+  const chargeur = new TextureLoader();
+  const lire = texturesServies(chargeur, servis.textures);
+  const releve = ville?.base ?? servis.releve;
+  const rez = (scene3d.emprises ?? []).map(({ contour, batisseur: b }) =>
+    b?.type === 'maisonMarchande' && b.retraitsDeNiveau?.length ? contourDuNiveau(contour, b.retraitsDeNiveau, 0, mpc) : contour);
+
+  const cadres = rez.map((contour) => {
+    const xs = contour.map((p) => p.x), ys = contour.map((p) => p.y);
+    return { x0: Math.min(...xs), y0: Math.min(...ys), x1: Math.max(...xs), y1: Math.max(...ys) };
+  });
+
+  const milieu = {
+    atmosphere: atmosphere(),
+    lireReleve: releve ? texturesServies(chargeur, releve) : undefined,
+    emblemes: texturesDEmblemes(chargeur, cat),
+    origine: scene3d.origineDuReleve ?? { x: 0, z: 0 },
+    contours: rez.map((contour) => contour.map((p) => ({ x: p.x * mpc, z: p.y * mpc }))),
+  };
+  const matieres = new Map<string, Promise<Material>>();
+  const matiere = (nom: string) => matieres.get(nom) ?? matieres.set(nom, matiereDuVolume(nom, imagesDuVolume(nom, servis.fichiers), lire, milieu)).get(nom)!;
+  const monde = new Group();
+  const [{ lots, cheminees, portes, escaliers, conduits, solsFluviaux, courtines, plans }, aretes, { decors, decorsServis }, fond, panorama] = await Promise.all([
+    bati,
+    aretesPosees(aretesDeLaScene(sceneDuVolume, cat), mpc, servis),
+    decorsPoses(posesDesDecors(sceneDuVolume, cat), currentSeason(etat.gameTime, cat), mpc, servis),
+    ville && chargerLaVille(ville, cat, servis),
+    reglages.controle ? undefined : chargeur.loadAsync(`${servis.textures}/sky.png`),
+  ]);
+  await respirer();
+  const { origine } = milieu;
+  const surLesCaves = plans.filter((p) => p.planchers.some((c) => c.niveau < 0)).flatMap((p) => p.planchers.filter((c) => c.niveau === 0)
+    .flatMap((c) => c.trous.map((trou) => trou.map(({ x, y }) => ({ x: x - origine.x, y: y - origine.z })))));
+  const ensemble = new Group();
+  scene.add(ensemble);
+  if (fond) {
+    fond.flotte.position.set(-origine.x, 0, -origine.z);
+    ensemble.add(fond.flotte);
+  }
+  // L'étendue de la ville, emprise des tracés et des arrivées de ses adresses élargie de 80 m, borne la marche ; le sol
+  // plat hors du bâti la couvre et s'étend au plan d'eau d'une ville à rivière, percé de son lit.
+  const etendue = new Box3();
+  for (const anneau of milieu.contours) for (const p of anneau) etendue.expandByPoint(new Vector3(p.x, 0, p.z));
+  for (const { arrivee: { x, z } } of ville?.adresses ?? []) etendue.expandByPoint(new Vector3(x - origine.x, 0, z - origine.z));
+  etendue.expandByScalar(80);
+  const limites = etendue.clone();
+  if (fond?.eau) {
+    const { centre: [x, , z], dimensions: [largeur, profondeur] } = fond.eau.plan;
+    const centre = new Vector3(x - origine.x, 0, z - origine.z);
+    limites.union(new Box3().setFromCenterAndSize(centre, new Vector3(largeur, 0, profondeur)));
+  }
+  if ((reglages.apercu || fond) && !limites.isEmpty()) {
+    const { min, max } = limites;
+    const plan = (x: number, z: number) => new Vector2(x, -z);
+    const contour = new Shape([plan(min.x, min.z), plan(max.x, min.z), plan(max.x, max.z), plan(min.x, max.z)]);
+    if (fond?.eau) {
+      const { river } = fond.eau;
+      contour.holes.push(new Path([...river.map(([x, nord]) => plan(x - origine.x, nord - origine.z)),
+        ...river.map(([x, , sud]) => plan(x - origine.x, sud - origine.z)).reverse()]));
+    }
+    const sol = new Mesh(ouvrirLeSol(new ShapeGeometry(contour).rotateX(-Math.PI / 2).translate(0, -0.02, 0), surLesCaves), new MeshStandardMaterial({ color: 0x867a68 }));
+    sol.receiveShadow = true;
+    ensemble.add(sol);
+  }
+  const marche = fond && marcheEnVille([etendue.min.x + origine.x, etendue.min.z + origine.z, etendue.max.x + origine.x, etendue.max.z + origine.z],
+    fond.eau ?? { river: [] }, origine, mpc, solsFluviaux, courtines);
+  await respirer();
+  const volume = volumeDuMonde(sceneDuVolume, decorsServis, cat);
+  await respirer();
+  await Promise.all([...volume.morceaux, ...toitsDuMonde(sceneDuVolume, decorsServis, cat), ...couronnesDuMonde(sceneDuVolume, cat)].map(async (g) => {
+    const { geometrie, matieres: noms } = geometrieDuMaillage(g);
+    monde.add(new Mesh(ouvrirLeSol(geometrie, surLesCaves), await Promise.all(noms.map(matiere))));
+  }));
+  const refletantes = await instancier(monde, [...aretes, ...decors], servis.fichiers, lire);
+  monde.traverse((o) => {
+    if (o instanceof Mesh) o.castShadow = o.receiveShadow = true;
+  });
+  for (const lot of lots) {
+    monde.add(await maillageDuLot(lot, matiere));
+    await respirer();
+  }
+  ensemble.add(monde);
+  const fumer = fumees(scene, cheminees, milieu.origine);
+
+  ville?.signal.throwIfAborted();
+  const toile = racine.ownerDocument.createElement('canvas');
+  const rendu = new WebGLRenderer({ canvas: toile, antialias: true });
+  const vie = new AbortController();
+  const indications = racine.ownerDocument.createElement('div');
+  let demonte = false, discussions = 0, aDessiner = true;
+  let derniere: number | undefined;
+  let ciel: ReturnType<typeof eclairer> | undefined;
+  let averses: ReturnType<typeof precipitations> | undefined;
+  let survol: {
+    pilote: ReturnType<typeof piloterLePanorama>;
+    position: Vector3; rotation: Euler; fov: number; near: number;
+  } | undefined;
+  let habitants: Awaited<ReturnType<typeof installerLesHabitants>> | undefined;
+  let oeil: ReturnType<typeof menerLOeil> | null = null;
+  let etages: ReturnType<typeof suivreLesEscaliers> | undefined;
+  let battants: Awaited<ReturnType<typeof poserLesPortes>> = null;
+  const visible = () => !demonte && racine.isConnected && racine.clientWidth > 0 && racine.clientHeight > 0;
+  const taille = new ResizeObserver(ajuster);
+  const demonter = () => {
+    if (demonte) return;
+    demonte = true;
+    ville?.signal.removeEventListener('abort', demonter);
+    vie.abort();
+    habitants?.demonter();
+    rendu.setAnimationLoop(null);
+    survol?.pilote.demonter();
+    averses?.demonter();
+    ciel?.demonter();
+    fond?.flotte.traverse((o) => {
+      if (!(o instanceof InstancedMesh)) return;
+      o.dispose();
+      o.geometry.dispose();
+      for (const m of [o.material].flat()) m.dispose();
+    });
+    taille.disconnect();
+    oeil?.demonter();
+    battants?.demonter();
+    indications.remove();
+    rendu.dispose();
+    rendu.forceContextLoss();
+    toile.remove();
+  };
+  function ajuster() {
+    if (!visible()) return;
+    const { clientWidth: l, clientHeight: h } = racine;
+    rendu.setPixelRatio(reglages.finesse(l, h));
+    rendu.setSize(l, h);
+    camera.aspect = l / h;
+    if (survol) survol.pilote.cadrer();
+    else camera.updateProjectionMatrix();
+    rendu.shadowMap.needsUpdate = true;
+    aDessiner = true;
+  }
+  const instantDuCiel = () => ville ? ville.climat() : instantFixe!;
+  function dessiner() {
+    if (!visible() || !peindre || !oeil) return;
+    aDessiner = false;
+    if (ciel) {
+      camera.updateMatrixWorld();
+      const instant = instantDuCiel();
+      ciel.actualiser(camera, instant);
+      averses?.actualiser(camera, instant);
+    }
+    peindre();
+  }
+  let peindre: (() => void) | undefined;
+  try {
+    const passant: Passant = (zone) => habitants?.occupe(zone) ?? false;
+    battants = await poserLesPortes(racine, monde, camera, portes, milieu, matiere, passant);
+    ville?.signal.throwIfAborted();
+    ville?.signal.addEventListener('abort', demonter, { once: true });
+    racine.append(toile, indications);
+    rendu.outputColorSpace = SRGBColorSpace;
+    rendu.toneMapping = COURBES[reglages.courbe];
+    peindre = reglages.controle ? () => rendu.render(scene, camera) : lens(rendu, scene, camera, milieu.atmosphere, origine);
+    const soleilA = (minute: number) => sceneSun(scene3d, minute, cat);
+    if (!panorama) scene.add(new HemisphereLight(0xffffff, 0xffffff, ENERGIE_EN_THREE));
+    else {
+      ciel = eclairer(scene, rendu, milieu.atmosphere, panorama, origine, fond?.eau, soleilA);
+      averses = precipitations(scene, rendu, ensemble, milieu.atmosphere);
+      for (const m of refletantes) m.envMap = ciel.reflets;
+    }
+    const hauteurSous = (oeilM: number) => (x: number, y: number, z: number, depuis?: number) => {
+      const locale = hauteurDeLOeil(volume.hauteurs, { oeilM, oeilsSousPlafond: plateau.oeilsSousPlafond }, x, y, z);
+      if (reglages.apercu && !z) return oeilM > plateau.oeilM ? oeilM : locale ?? oeilM;
+      if (locale !== null || !marche || z !== 0) return locale;
+      const niveau = marche.sol(origine.x + x * mpc, origine.z + y * mpc, depuis);
+      return niveau === null ? null : niveau + oeilM;
+    };
+    await respirer();
+    const portesDuRez = portes.filter((p) => p.baseM === undefined);
+    const passageDuRegard = passageDeLOeil(scene3d, cat, 0, plateau.oeilM, portesDuRez, (p) => battants!.estOuverte(p), marche?.voisins, conduits, escaliers);
+    const passageAuRez = passageAuPiedDesVis(escaliers, origine, mpc, plateau.oeilM, passageDuRegard);
+    const avecBattants = (passage: typeof passageDuRegard) => (de: VueDeLOeil['case'], vers: VueDeLOeil['case'], hors?: HorsDuTrajet, hauteurDeVueM?: number) =>
+      passage(de, vers, hors, hauteurDeVueM) && (battants?.passageLibre(vers.x * mpc, vers.y * mpc) ?? true);
+    const libreAuRez = avecBattants(passageAuRez);
+    const auSol = hauteurSous(plateau.oeilM);
+    const placeLibre = (p: VueDeLOeil['case']) => auSol(p.x, p.y, 0) !== null && libreAuRez(p, p);
+    const pauseDuDialogue = (pause: boolean) => {
+      discussions = Math.max(0, discussions + (pause ? 1 : -1));
+      oeil?.suspendre(!!survol || discussions > 0);
+    };
+    let t = 0;
+    const image = (maintenant: number) => {
+      if (!visible()) { derniere = undefined; return; }
+      const dt = derniere === undefined ? 0 : Math.min(0.1, (maintenant - derniere) / 1000);
+      derniere = maintenant;
+      t += dt;
+      milieu.atmosphere.clock.value = t;
+      if (survol) {
+        survol.pilote.avancer(dt);
+        survol.pilote.cadrer();
+      }
+      const mouvement = oeil?.avancer(dt), rotation = battants?.avancer(dt);
+      habitants?.avancer(dt);
+      if (rotation) rendu.shadowMap.needsUpdate = true;
+      if (!survol && (mouvement || rotation)) {
+        etages?.indiquer();
+        battants?.indiquer(etages?.auRez());
+      }
+      if (!aDessiner && !mouvement && !rotation && !fumer && !survol && !ville && !(averses && instantFixe?.fx.temps?.precip)) return;
+      fumer?.(t, camera.position.x, camera.position.z);
+      dessiner();
+    };
+    function survoler(vue: Panorama | null) {
+      if (demonte) return;
+      if (vue) {
+        if (survol) survol.pilote.poser(vue);
+        else {
+          const { position, rotation, fov, near } = camera;
+          survol = {
+            pilote: piloterLePanorama(camera, toile, vue, origine),
+            position: position.clone(), rotation: rotation.clone(), fov, near,
+          };
+          oeil?.suspendre(true);
+          habitants?.suspendre(true);
+          indications.hidden = true;
+          battants?.indiquer(false);
+        }
+        survol.pilote.cadrer();
+      } else {
+        if (!survol) return;
+        survol.pilote.demonter();
+        camera.position.copy(survol.position);
+        camera.rotation.copy(survol.rotation);
+        camera.fov = survol.fov;
+        camera.near = survol.near;
+        camera.updateProjectionMatrix();
+        camera.updateMatrixWorld();
+        survol = undefined;
+        habitants?.suspendre(false);
+        oeil?.suspendre(discussions > 0);
+        indications.hidden = false;
+        etages?.indiquer();
+        battants?.indiquer(etages?.auRez());
+      }
+      rendu.shadowMap.needsUpdate = true;
+      aDessiner = true;
+      derniere = undefined;
+    }
+    function poser(vue: VueDeLOeil) {
+      if (demonte) return;
+      if (survol) survoler(null);
+      const z = vue.etage ?? 0;
+      const oeilM = vue.oeilM ?? plateau.oeilM;
+      const hauteur = hauteurSous(oeilM);
+      const { position, rotation } = poseDeLaVue(vue, mpc, hauteur(vue.case.x, vue.case.y, z) ?? oeilM);
+      camera.position.copy(position);
+      camera.rotation.copy(rotation);
+      camera.fov = vue.champDeg ?? CHAMP_DE_L_OEIL;
+      camera.updateProjectionMatrix();
+      oeil?.demonter();
+      const passage = !z && oeilM === plateau.oeilM ? passageAuRez :
+        oeilM > plateau.oeilM ? () => true : passageDeLOeil(scene3d, cat, z, oeilM, portesDuRez, (p) => battants!.estOuverte(p), marche?.voisins, conduits, escaliers);
+      const batiLibre = avecBattants(!z && oeilM < plateau.oeilM ? passageAuPiedDesVis(escaliers, origine, mpc, oeilM, passage) : passage);
+      const auReleve = (p: VueDeLOeil['case']) => ({ x: origine.x + p.x * mpc, y: origine.z + p.y * mpc });
+      const libre: typeof passageAuRez = !z && oeilM <= plateau.oeilM
+        ? (de, vers, hors) => batiLibre(de, vers, hors)
+          && (habitants?.passageLibre(auReleve(de), auReleve(vers), camera.position.y - oeilM) ?? true)
+        : batiLibre;
+      etages = escaliers.length && !z && oeilM <= plateau.oeilM
+        ? suivreLesEscaliers(indications, camera, scene3d, mpc, oeilM, escaliers, libre, conduits) : undefined;
+      const interieur = plans.length && !z && oeilM <= plateau.oeilM ? marcheDansLesBatiments(libre, (x, y, depuis) => hauteur(x, y, 0, depuis), oeilM) : undefined;
+      oeil = menerLOeil(camera, toile, mpc, z, (x, y, niveau) => hauteur(x, y, niveau, camera.position.y - oeilM), libre,
+        (clic) => (etages?.auRez() ?? true) && !!battants?.actionner(clic), etages, interieur);
+      oeil.suspendre(discussions > 0);
+      battants?.indiquer();
+      derniere = undefined;
+      aDessiner = true;
+      rendu.shadowMap.needsUpdate = true;
+    }
+    /** La marche libre où un bâtiment porte un plan : la place de l'œil au bout du pas (repère de la scène), `null` arrêté, `undefined` hors des plans. */
+    function marcheDansLesBatiments(libre: typeof passageAuRez, hauteur: (x: number, y: number, depuis: number) => number | null, oeilM: number) {
+      const vers = (p: { x: number; y: number }) => ({ x: (p.x - origine.x) / mpc, y: (p.y - origine.z) / mpc });
+      const combles = new Map<string, ReturnType<typeof combleHabitable>>();
+      const combleDe = (id: string) => combles.has(id) ? combles.get(id) : combles.set(id, combleHabitable(scene3d.emprises!.find((e) => e.id === id)!, scene3d)).get(id);
+      const parId = new Map(portes.map((p) => [p.id, p]));
+      const vis = escaliers.filter((e) => e.baseM !== undefined).map(({ x, z, rayon, baseM = 0, story }) => ({ bas: baseM, haut: baseM + story,
+        contour: Array.from({ length: 12 }, (_, i) => ({ x: x + rayon * Math.cos(i * Math.PI / 6), y: z + rayon * Math.sin(i * Math.PI / 6) })) }));
+      const auPlan = new Set(plans.flatMap((p) => p.planchers.flatMap((c) => c.emprise ?? [])));
+      const espace = espaceLibre(plans, {
+        ouverte: (id) => battants?.estOuverte(parId.get(id)!) ?? true, obstacles: [...conduits, ...vis],
+        comble: ({ emprise }) => combleDe(emprise!),
+        dehors(p, y) {
+          const { x, y: rang } = vers(p), h = hauteur(x, rang, y);
+          return h === null ? null : h - oeilM;
+        },
+      });
+      return (u: number, v: number) => {
+        if (etages && !etages.auRez()) return undefined;
+        const de = { x: camera.position.x + origine.x, y: camera.position.z + origine.z }, a = { x: u + origine.x, y: v + origine.z };
+        if (!espace.touche(de) && !espace.touche(a)) return undefined;
+        const y = camera.position.y - oeilM, pas = espace.avancer(de, a, y);
+        if (!pas) return null;
+        const place = { x: pas.p.x - origine.x, y: pas.y + oeilM, z: pas.p.y - origine.z };
+        if (!(battants?.passageLibre(place.x, place.z) ?? true)) return null;
+        return Math.abs(y) < ENJAMBEE_M && Math.abs(pas.y) < ENJAMBEE_M && !libre(vers(de), vers(pas.p), { murs: auPlan }) ? null : place;
+      };
+    }
+    const enCases = marche?.cases ?? ((x: number, z: number) => ({ x: (x - origine.x) / mpc, y: (z - origine.z) / mpc }));
+    const libreEnMetres = (x: number, z: number) => placeLibre(enCases(x, z));
+    function libreDansLaRue(x: number, z: number) {
+      const p = enCases(x, z);
+      return placeLibre(p) && !cadres.some((c, i) => p.x >= c.x0 && p.x <= c.x1 && p.y >= c.y0 && p.y <= c.y1 && dansLeContour(p, rez[i]));
+    }
+    /** Le point libre selon `libre` le plus proche de `x`, `z` (mètres du relevé), à 12 m au plus, cherché d'abord vers `lacet`. */
+    function arriveeLibre(x: number, z: number, lacet?: number, libre = libreDansLaRue) {
+      if (libre(x, z)) return { x, z };
+      const direction = lacet === undefined ? 0 : (lacet - 90) * Math.PI / 180;
+      const pas = 0.25;
+      for (let r = pas; r <= 12; r += pas) {
+        const n = Math.ceil(2 * Math.PI * r / pas);
+        for (let i = 0; i < n; i++) {
+          const ecart = lacet === undefined ? i : (i % 2 ? -1 : 1) * Math.ceil(i / 2);
+          const a = direction + ecart * 2 * Math.PI / n;
+          const u = x + r * Math.cos(a), v = z + r * Math.sin(a);
+          if (libre(u, v)) return { x: u, z: v };
+        }
+      }
+      console.warn(`Arrivée sans point libre à 12 m : ${x}, ${z}.`);
+      return { x, z };
+    }
+    await respirer();
+    const { adresses, acces } = adressesDevantLesSeuils(ville?.adresses ?? [], portesDuRez, libreDansLaRue);
+    function poserAdresse({ x, z, lacet, tangage }: AdresseDeVille['arrivee'], emprise?: string, vue?: VueDeLOeil) {
+      if (demonte) return;
+      const seuil = emprise ? devantLeSeuil(portesDuRez, emprise, undefined, 3, libreDansLaRue) : undefined;
+      const arrivee = seuil ?? arriveeLibre(x, z, lacet, (u, v) =>
+        libreDansLaRue(u, v) && !habitants?.occupe((p) => Math.hypot(p.x - u, p.z - v) < 4 * RAYON_DE_L_OEIL_M));
+      poser({
+        nom: '', regard: 'immersion', case: enCases(arrivee.x, arrivee.z), lacet: seuil?.lacet ?? lacet, tangage,
+        champDeg: vue?.champDeg, oeilM: vue?.oeilM,
+      });
+    }
+    function accueillirLesHabitants() {
+      if (!ville || !marche) return;
+      const seuils = new Set(acces.map(({ id }) => id));
+      const horsDuVisiteur = (x: number, z: number) =>
+        Math.hypot(camera.position.x + origine.x - x, camera.position.z + origine.z - z) >= 2 * RAYON_DE_L_OEIL_M;
+      function hauteur(x: number, z: number, depuis?: number) {
+        const p = enCases(x, z);
+        const niveau = auSol(p.x, p.y, 0, depuis);
+        return niveau === null ? null : niveau - plateau.oeilM;
+      }
+      const foule = new Group();
+      scene.add(foule);
+      const vueAuRez = avecBattants(passageDuRegard);
+      const trajet = (libre: typeof libreAuRez, hauteurDeVueM?: number) =>
+        passageEnVille(hauteur, (de, vers) => libre(enCases(de.x, de.z), enCases(vers.x, vers.z), undefined, hauteurDeVueM));
+      void installerLesHabitants(racine, camera, foule, ville.base, vie.signal, {
+        cat, origine, adresses, minute: () => ville.climat().minute, service: ville.service,
+        libre: (x, z) => horsDuVisiteur(x, z) && libreEnMetres(x, z), arriveeLibre, seuils,
+        stationnement: (x, z) => {
+          const point = { x, y: z };
+          return horsDuVisiteur(x, z) && acces.every(({ de, vers }) => carreDeLaDistanceAuSegment(point, de, vers) >= 0.95 ** 2)
+            && libreDansLaRue(x, z) && (battants?.horsDebattement(x, z) ?? true);
+        },
+        sol: (x, z) => hauteur(x, z) ?? 0,
+        passe: trajet(libreAuRez),
+        vueDegagee: (de, vers, hauteurM) => trajet(vueAuRez, hauteurM)(de, vers),
+        suspendre: pauseDuDialogue,
+      }).then((population) => {
+        if (demonte) { population.demonter(); return; }
+        habitants = population;
+        habitants.suspendre(!!survol);
+      }).catch((erreur: unknown) => {
+        if (!demonte) console.warn('Habitants indisponibles.', erreur);
+      });
+    }
+    await respirer();
+    ciel?.actualiser(camera, instantDuCiel());
+    await prechauffer(rendu, scene, ensemble, respirer, (part) => avancer(0.7 + 0.3 * part));
+    taille.observe(racine);
+    ajuster();
+    accueillirLesHabitants();
+    rendu.setAnimationLoop(image);
+    return { rendu, scene, camera, adresses, dessiner, poser, poserAdresse, survoler, demonter };
+  } catch (erreur) {
+    demonter();
+    throw erreur;
+  }
+}
+
+export interface GroupeDePoses {
+  racine: Object3D;
+  surfaces: readonly SurfaceDeKit[];
+  noeud: string;
+  poses: Matrix4[];
+  palette: Record<string, string>;
+  arete?: { garde: ReadonlySet<string> | null; echelle: Vector3 };
+  caches?: readonly string[];
+  luminaire?: boolean;
+  vehicules?: { id: string; definition: string }[];
+}
+
+/** Un décor rigide garde le repère du GLB. Son origine est l'ancre de sa recette au pied du décor. */
+async function decorsPoses(posesDuMonde: readonly PoseDeDecor[], saison: ReturnType<typeof currentSeason>, mpc: number, servis: Servis) {
+  const parProp = new Map<string, Map<boolean, Matrix4[]>>();
+  for (const { prop, ancre, piedM, cap, luminaire } of posesDuMonde) {
+    if (!servis.decors.has(prop)) continue;
+    const etats = parProp.get(prop) ?? parProp.set(prop, new Map()).get(prop)!;
+    const allume = luminaire === true;
+    const poses = etats.get(allume) ?? etats.set(allume, []).get(allume)!;
+    poses.push(new Matrix4().makeRotationY(-cransDepuisCapIdentite(cap) * Math.PI / 4).setPosition(ancre.x * mpc, piedM, ancre.y * mpc));
+  }
+  const chargeur = new GLTFLoader();
+  const decors: GroupeDePoses[] = [], decorsServis = new Set<string>();
+  await Promise.all([...parProp].map(async ([prop, etats]) => {
+    const manifeste = servis.decors.get(prop)!;
+    const { modele, surfaces } = manifeste;
+    const caches = noeudsCachesSelon([manifeste], [saison]);
+    const palette = paletteSelon(manifeste, saison);
+    try {
+      const { scene } = await chargeur.loadAsync(manifeste.fichier);
+      for (const [luminaire, poses] of etats) decors.push({ racine: scene, surfaces, noeud: modele, poses, palette, caches, luminaire });
+      decorsServis.add(prop);
+    } catch (erreur) {
+      console.warn(`Décor ${modele} indisponible, conservation du volume.`, erreur);
+    }
+  }));
+  return { decors, decorsServis };
+}
+
+/** Les pièces des kits posées sur `aretes`, d'une scène de `mpc` mètres par case, en groupes d'instances : les pièces
+ *  de même clé d'instanciation (`cleDInstance`, catalogue `aretes` à plat comme `VolumeDeScene._poses_de`) peintes une
+ *  fois, de la palette de leur arête et texturées à l'étirement de la première (`peindre`), une `InstancedMesh` par
+ *  maillage de la pièce, chaque instance à sa place, son lacet et son étirement exact (`poseDeLaPiece`) ; une arête
+ *  sans kit servi qui porte sa pièce n'en pose aucune. La pièce d'une arête posée sur la masse (`surLaMasse`) ne garde
+ *  que les maillages de ses emplacements, reculée du parement de son kit (le plus grand z des maillages `corps` de son
+ *  nœud `mur`) pour que ce parement tombe sur la face de masse. */
+async function aretesPosees(aretes: readonly AreteDessinee[], mpc: number, servis: Servis) {
+  const chargeur = new GLTFLoader();
+  const familles = [...new Set(aretes.flatMap((a) => (a.famille && servis.kits.has(a.famille) ? [a.famille] : [])))];
+  const modeles = new Map(await Promise.all(familles.map(async (f) => {
+    const kit = servis.kits.get(f)!;
+    const lu = await chargeur.loadAsync(kit.fichier);
+    const taille = new Box3().setFromObject(lu.scene).getSize(new Vector3());
+    const corps = new Set(kit.surfaces.filter((s) => s.palette === 'corps').map((s) => s.nom));
+    const parement = new Box3();
+    lu.scene.getObjectByName('mur')?.traverse((o) => {
+      if (o instanceof Mesh && [o.material].flat().some((m) => corps.has(m.name))) parement.expandByObject(o, true);
+    });
+    return [f, { kit, racines: new Map(lu.scene.children.map((n) => [n.name, n])), taille, parement: parement.max.z }] as const;
+  })));
+  const groupes = new Map<string, GroupeDePoses>();
+  for (const a of aretes) {
+    const lu = a.famille ? modeles.get(a.famille) : undefined;
+    const noeud = lu && noeudDeLaPiece(new Set(lu.racines.keys()), a.piece, a.position);
+    if (!lu || !noeud) continue;
+    const pose = poseDeLaPiece(a, mpc, lu.taille);
+    const cle = cleDInstance({ ...a, catalogue: 'aretes', ecart: 0 }, mpc);
+    const garde = a.surLaMasse ? new Set<string>(a.surLaMasse.emplacements) : null;
+    const instances = groupes.get(cle) ?? groupes.set(cle, {
+      racine: lu.racines.get(noeud)!, surfaces: lu.kit.surfaces, noeud, palette: a.palette, arete: { garde, echelle: pose.echelle }, poses: [],
+    }).get(cle)!;
+    const place = new Matrix4().compose(pose.position, new Quaternion().setFromEuler(new Euler(0, pose.lacet, 0)), pose.echelle);
+    instances.poses.push(a.surLaMasse ? place.multiply(new Matrix4().makeTranslation(0, 0, -lu.parement)) : place);
+  }
+  return groupes.values();
+}
+
+/** Un maillage instancié par primitive du GLB. Seul un nœud extrait d'un kit perd sa pose d'auteur. */
+export async function instancier(monde: Group, groupes: GroupeDePoses[], fichiers: ReadonlySet<string>, lire: ReturnType<typeof texturesServies>) {
+  const produit = new Matrix4();
+  const refletantes: MeshStandardMaterial[] = [];
+  await Promise.all(groupes.map(async (g) => {
+    const { piece, refletantes: siennes } = await peindre(g, fichiers, lire);
+    refletantes.push(...siennes);
+    if (g.arete) {
+      piece.matrix.identity();
+      piece.matrixAutoUpdate = false;
+    }
+    piece.updateMatrixWorld(true);
+    piece.traverseVisible((o) => {
+      if (!(o instanceof Mesh)) return;
+      const maillage = new InstancedMesh(o.geometry, o.material, g.poses.length);
+      maillage.name = g.noeud;
+      if (g.vehicules) maillage.userData.vehicules = g.vehicules;
+      g.poses.forEach((m, i) => maillage.setMatrixAt(i, produit.multiplyMatrices(m, o.matrixWorld)));
+      monde.add(maillage);
+    });
+  }));
+  return refletantes;
+}
+
+/** Les matières du manifeste, recolorées par arête ou par saison. Les décors gardent leurs UV ou reçoivent un motif métrique. */
+async function peindre({ racine, surfaces, arete, palette, caches, luminaire }: GroupeDePoses, fichiers: ReadonlySet<string>, lire: ReturnType<typeof texturesServies>) {
+  const piece = racine.clone();
+  const garde = arete?.garde;
+  const parNom = new Map(surfaces.map((s) => [s.nom, s]));
+  const maillages: Mesh[] = [];
+  const retires: Mesh[] = [];
+  const emissifs = new Set<Object3D>();
+  if (!arete) piece.traverse((o) => {
+    const nom = o.userData.name ?? o.name;
+    if (caches?.includes(nom)) o.visible = false;
+    if (nom === 'emet' || (o.parent && emissifs.has(o.parent))) emissifs.add(o);
+  });
+  piece.traverseVisible((o) => {
+    if (!(o instanceof Mesh)) return;
+    const gardee = !garde || [o.material].flat().some((m) => garde.has(parNom.get(m.name)?.palette ?? ''));
+    (gardee ? maillages : retires).push(o);
+  });
+  for (const m of retires) m.removeFromParent();
+  const refletantes: MeshStandardMaterial[] = [];
+  await Promise.all(maillages.map(async (m) => {
+    if (arete || !m.geometry.hasAttribute('uv')) {
+      m.geometry = m.geometry.clone();
+      m.geometry.setAttribute('uv', uvDeLaPiece(m.geometry, arete?.echelle ?? m.getWorldScale(new Vector3())));
+    }
+    // Le glTF ne porte que des matières PBR, que `GLTFLoader` lit en `MeshStandardMaterial`.
+    const bases = (Array.isArray(m.material) ? m.material : [m.material]) as MeshStandardMaterial[];
+    const peintes = bases.map(async (base) => {
+      const surface = parNom.get(base.name);
+      const couleur = surface && palette[surface.palette];
+      const peinte = surface ? await matiereDuKit(base, couleur, imagesDuKit(surface.matiere, couleur !== undefined, fichiers), lire) : base.clone();
+      if (surface?.palette === 'vitre' || surface?.palette === 'metal') refletantes.push(peinte);
+      if (emissifs.has(m)) {
+        peinte.emissive.copy(peinte.color);
+        peinte.emissiveMap = peinte.map;
+        peinte.emissiveIntensity = luminaire ? 1 : 0;
+      }
+      return peinte;
+    });
+    const faites = await Promise.all(peintes);
+    m.material = Array.isArray(m.material) ? faites : faites[0];
+  }));
+  return { piece, refletantes };
+}

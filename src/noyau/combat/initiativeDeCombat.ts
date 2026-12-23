@@ -5,6 +5,7 @@
  * CRB 086 l.224
  */
 import { choiceStep, dieStep, gardeDeDeuxJets, monoStep, openSequence, pousseSi, type DieStepSpec } from '../rollSeam';
+import { conditionsTenues } from '../soldeDuJet';
 import type { BuiltCascadeStep } from '../stepBrand';
 import type { CascadeStepMeta, PendingCascade } from '../pendings';
 import type { FragmentDeTables, PartDeTable } from '../tablesPosees';
@@ -12,9 +13,9 @@ import type { Get, Set as SetFn } from '../flowTypes';
 import { inBattleId } from '../monde/combatants';
 import { touchActors } from '../combatOrParty';
 import { comparerEn5e } from '../combatSetup';
-import { baseWithTraits, bonus } from '../../engine/characteristics';
+import { bonus } from '../../engine/characteristics';
 import { lanceDeuxFois } from '../../engine/combatFeatures/dispatch';
-import { bonusDInitiativeDeLArme } from '../../engine/combat';
+import { bonusDInitiativeDeLArme, initiativeEnCombat } from '../../engine/combat';
 import { estJete } from '../../engine/tests';
 import { DIFFICULTE_PAR_DEFAUT, type Combatant } from '../../engine/types';
 import type { TestDesigne } from '../../engine/skills';
@@ -45,7 +46,7 @@ function etapeDuDe(get: Get, c: Combatant): BuiltCascadeStep | undefined {
   const cat = get().catalogue;
   const spec: DieStepSpec = {
     id: `${DE_D_INITIATIVE}-${c.id}`, kind: DE_D_INITIATIVE, label: t('step.initiativeDeCombat'), icon: 'navigation/des',
-    spec: { n: 1, sides: 10 }, actorId: c.id, mod: bonus(baseWithTraits(c, 'initiative')) + bonusDInitiativeDeLArme(c, cat),
+    spec: { n: 1, sides: 10 }, actorId: c.id, mod: bonus(initiativeEnCombat(c, cat)) + bonusDInitiativeDeLArme(c, cat),
   };
   return lanceDeuxFois(c, 'initiative', cat) ? gardeDeDeuxJets(get, spec, c.id) : dieStep(spec);
 }
@@ -95,7 +96,7 @@ function etapeOpposee(get: Get, d: Departage): BuiltCascadeStep | undefined {
   const cat = get().catalogue;
   const entrant = garanti(inBattleId(battle, d.attente[0]), d.attente[0], 'entrant du départage d’Initiative');
   const membre = garanti(inBattleId(battle, d.places[d.membre]), d.places[d.membre], 'membre du départage d’Initiative');
-  const aT = rollFrozenOpposedAttacker(membre, INITIATIVE, DIFFICULTE_PAR_DEFAUT, 0, cat);
+  const aT = rollFrozenOpposedAttacker(membre, INITIATIVE, DIFFICULTE_PAR_DEFAUT, conditionsTenues(get()), 0, cat);
   return monoStep({
     id: `${TEST_D_INITIATIVE}-${entrant.id}-${d.rang}`, kind: TEST_D_INITIATIVE, icon: 'navigation/des', label: t('step.initiativeOpposee'),
     actor: entrant, ligne: { test: INITIATIVE }, difficulty: DIFFICULTE_PAR_DEFAUT,

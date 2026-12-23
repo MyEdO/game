@@ -26,11 +26,15 @@ import type { Combatant, Weapon } from '../engine/types';
 
 const AU_CHOIX = 'talent-critique-au-choix-de-fixture';
 const AU_PLUS_BAS = 'qualite-critique-au-plus-bas-de-fixture';
+const INVERSIBLE = 'qualite-critique-inversible-de-fixture';
 const livre = {
   'talents.json': [{ id: AU_CHOIX, type: 'talents', label: AU_CHOIX, max: null, test: null, specs: [], desc: 'Talent de fixture.', source: sourceDuCoeur('5e'), combat: { deuxJets: ['critique'] } }],
   'qualities.json': [{
     id: AU_PLUS_BAS, type: 'qualities', label: AU_PLUS_BAS, polarite: 'defaut', subType: 'arme', desc: 'Qualité de fixture.', source: sourceDuCoeur('4e'),
     variants: [{ when: { coeur: '5e' }, source: sourceDuCoeur('5e'), capabilities: { critiqueAuPlusBas: true } }],
+  }, {
+    id: INVERSIBLE, type: 'qualities', label: INVERSIBLE, polarite: 'atout', subType: 'arme', desc: 'Qualité de fixture.', source: { book: 'archives-de-l-empire-2', page: 1 },
+    capabilities: { critiqueInversible: true },
   }],
 } as never; // ids de fixture hors de l'index des ids (`catalogueAvec`)
 const CAT_5E = catalogueAvec(livre, { regles: SANS_DEROUTE, coeur: '5e' });
@@ -49,17 +53,17 @@ const coupCritique: AttackResult = {
   critical: true, advantageTo: 'attaquant', defenderDefeated: false, issue: TOUCHE_DE_TEST,
 };
 
-/** L'attaquant `a` (ses `talents`) frappe la cible sans armure `c` de l'arme `qualites`, sous les d100 `faces` puis 50. */
+/** Le héros `a` (ses `talents`) frappe la cible sans armure `c` de l'arme `qualites`, sous les d100 `faces` puis 50. */
 function frapper(cat: Catalogue, opts: { talents?: string[]; qualites?: string[]; benit?: boolean }, faces: readonly number[]): Banc {
   const banc = ouvrirLeBanc({ catalogue: cat });
-  const a = combattantDeTest({ id: 'a', kind: 'ennemi', pos: { x: 1, y: 1 }, talents: (opts.talents ?? []).map((talentId) => ({ talentId, times: 1 })) });
+  const a = combattantDeTest({ id: 'a', kind: 'heros', pos: { x: 1, y: 1 }, talents: (opts.talents ?? []).map((talentId) => ({ talentId, times: 1 })) });
   const c = combattantDeTest({ id: 'c', kind: 'ennemi', pos: { x: 2, y: 1 } });
   if (opts.benit) applyOps(a, [{ op: 'critTwice' }], { auteurId: a.id, idNeuf: idsDeTest, rng: battleRng(), caster: a, label: 'Bénédiction', defaultDurationRounds: 6, catalogue: cat });
   const battle = {
     combatants: [a, c], order: ['a', 'c'], baseOrder: ['a', 'c'], turn: 0, round: 1, action: null, selectedSpellId: null, reachable: new Map(),
     movementUsed: 0, movedPreAction: false, acted: false, log: [], over: null,
   } as unknown as BattleState;
-  banc.setState({ battle, mode: 'battle', scene: emptyScene('scene-test', 20, 15, cat), party: [], pendingCascade: null, suspendedCascades: [] });
+  banc.setState({ battle, mode: 'battle', scene: emptyScene('scene-test', 20, 15, cat), party: [a], pendingCascade: null, suspendedCascades: [] });
   poserBattleRng(deDeLaPartie(desEnSuite(faces, { ensuite: 50 })));
   applyAttackResult(banc.getState, banc.setState, a as Combatant, c as Combatant, arme(opts.qualites ?? []), coupCritique);
   return banc;
@@ -113,11 +117,22 @@ describe('Sévérité imposée au plus bas : Inoffensive sous le cœur 5e (CRB 0
 });
 
 describe('Sous les Blessures d’Aux Armes, la sévérité doublée passe aussi par la porte (AA 06 l.556 ; LDB 41 l.170)', () => {
-  it('le porteur au choix : l’étape de garde double la table du cœur ; sans lui, le Critique AA se résout sans étape', () => {
+  it('le porteur au choix : l’étape de garde double la table du cœur ; sans lui, le Critique AA se révèle sans étape de garde', () => {
     const [garde] = etapes(frapper(CAT_AA, { talents: [AU_CHOIX] }, [30, 70]));
     const [duCoeur] = etapes(frapper(CAT_5E, { talents: [AU_CHOIX] }, [30, 70]));
     expect({ genre: garde.kind, table: (garde.deuxJets?.etape as TableSpec | undefined)?.table.tableId, jets: garde.deuxJets?.jets.map((j) => j.roll) })
       .toEqual({ genre: DEUX_JETS, table: (duCoeur.deuxJets?.etape as TableSpec | undefined)?.table.tableId, jets: [30, 70] });
-    expect(genres(frapper(CAT_AA, {}, [30, 70]))).toEqual([]);
+    expect(genres(frapper(CAT_AA, {}, [30, 70]))).toEqual(['critique']);
+  });
+});
+
+describe('Sévérité inversible : le jet ou ses chiffres inversés, au choix du porteur (ADE II 04 l.248)', () => {
+  it.each([['4e', CAT_4E, [28, 82], '1'], ['5e', CAT_5E, [28, 82], '1'], ['4e', CAT_4E, [71, 17], '0']] as const)('cœur %s : un seul dé, le plus haut par défaut', (_coeur, cat, jets, defaut) => {
+    const [garde] = etapes(frapper(cat, { qualites: [INVERSIBLE] }, [jets[0], 50]));
+    expect({ genre: garde.kind, porteur: garde.actorId, jets: garde.deuxJets?.jets.map((j) => j.roll), defaut: garde.defaultChoice, tranche: garde.chosen })
+      .toEqual({ genre: DEUX_JETS, porteur: 'a', jets: [...jets], defaut, tranche: undefined });
+  });
+  it('avec une arme au plus bas, les deux s’annulent : un seul jet (CRB 024 l.54)', () => {
+    expect(genres(frapper(CAT_5E, { qualites: [INVERSIBLE, AU_PLUS_BAS] }, [28]))).not.toContain(DEUX_JETS);
   });
 });

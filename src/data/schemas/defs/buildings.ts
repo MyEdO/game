@@ -13,7 +13,8 @@ import { nommerNoeud } from '../grammaire/meta';
 import { z } from 'zod';
 import { document } from '../grammaire/document';
 import { enumNomme } from '../grammaire/valeurs';
-import { ref } from '../grammaire/ref';
+import { ref, refs } from '../grammaire/ref';
+import { etagesDEmpriseSchema, penteDEmpriseSchema } from '../grammaire/bati';
 
 export const file = 'buildings.json';
 export const famille = 'entite';
@@ -32,6 +33,11 @@ const doc = document(
     roofMaterial: ref('material', undefined, 'roof').optional(),
     features: z.array(ref('prop', { anchor: nommerNoeud(buildingAnchorSchema, { nom: 'ancrage' }) })).optional(),
     hauteurLibreM: z.number().positive().optional(),
+    etages: etagesDEmpriseSchema.optional(),
+    hauteurDEtageM: z.number().positive().optional(),
+    apparenceDuRez: ref('structureAppearance').optional(),
+    apparencesDesEtages: refs('structureAppearance', { min: 1 }).optional(),
+    pitchDeg: penteDEmpriseSchema.optional(),
   },
   {
     roofMaterial: {
@@ -45,6 +51,26 @@ const doc = document(
     hauteurLibreM: {
       label: 'Hauteur libre sous voûte',
       hint: 'En mètres : la hauteur du passage qu’une voûte d’un corps de ce type couvre ; absente, un étage',
+    },
+    etages: {
+      label: 'Étages d’une emprise',
+      hint: 'La plage du nombre de niveaux, rez compris, qu’une emprise de ce type tire de sa graine',
+    },
+    hauteurDEtageM: {
+      label: 'Hauteur d’étage',
+      hint: 'En mètres : la hauteur d’un niveau d’une emprise de ce type ; absente, celle de l’apparence de son mur, sinon un niveau du monde',
+    },
+    apparenceDuRez: {
+      label: 'Apparence du rez',
+      hint: 'L’apparence de mur du rez d’une emprise de ce type',
+    },
+    apparencesDesEtages: {
+      label: 'Apparences des étages',
+      hint: 'Les apparences de mur des étages d’une emprise de ce type, dont la graine de l’emprise tire une',
+    },
+    pitchDeg: {
+      label: 'Pente du toit',
+      hint: 'En degrés : la plage de la pente du toit qu’une emprise de ce type tire de sa graine',
     },
   },
   {

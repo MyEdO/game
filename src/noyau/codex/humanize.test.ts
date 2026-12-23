@@ -3,6 +3,7 @@ import {
   humanizeFlowSentence, humanizeCondition, humanizeOp, humanizeFormula,
 } from './humanize';
 import { catalogueDeTest } from '../../data/schemas/catalogue/catalogueDeTest.testkit';
+import { catalogueDesFactions, GUILDE } from '../../engine/factionsDeTest.testkit';
 import type { EtatDeclare } from '../../data/schemas/defs-scenes/formes-d-etat';
 import type { NarratifBlock } from '../../data/schemas/defs-scenes/narratif';
 import type { Flow } from '../../data/schemas/defs-scenes/effets';
@@ -189,6 +190,16 @@ describe('humanizeCondition — états de campagne (#2539) : libellés des état
   });
 });
 
+describe('humanizeCondition — le compte d’une faction (MyEdO/game#7430)', () => {
+  it('les lieux tenus, la tête et les membres vivants, affirmés et niés', () => {
+    const cat = catalogueDesFactions();
+    const dites = (c: Condition) => [c, { kind: 'not', of: c } as const].map((x) => humanizeCondition(x, AUCUN_ETAT, false, cat));
+    expect(dites({ kind: 'lieuxTenus', faction: { id: GUILDE }, min: 3 })).toEqual(['le nombre de lieux que tient La guilde est d’au moins 3', 'le nombre de lieux que tient La guilde est inférieur à 3']);
+    expect(dites({ kind: 'lieuxTenus', faction: { id: GUILDE }, enTete: true })).toEqual(['La guilde est en tête des factions par les lieux tenus', 'La guilde n’est pas en tête des factions par les lieux tenus']);
+    expect(dites({ kind: 'membresVivants', faction: { id: GUILDE }, min: 3 })).toEqual(['le nombre de membres vivants de La guilde est d’au moins 3', 'le nombre de membres vivants de La guilde est inférieur à 3']);
+  });
+});
+
 describe('humanizeOp — la rédaction d’une op posée, que le journal et la puce reprennent (#4574)', () => {
   const CAT_DES_OPS = catalogueDeTest({
     'skills.json': [
@@ -262,7 +273,7 @@ describe('humanizeOp — la rédaction d’une op posée, que le journal et la p
     expect(dit({ op: 'castPenalty', mod: -10 })).toBe('subit −10 aux Tests de magie');
     expect(dit({ op: 'castPenalty', skill: { id: 'athletisme' }, blocked: true })).toBe('ne peut plus effectuer de Tests d’Athlétisme');
     expect(dit({ op: 'castWard', radius: 4, mod: -20 })).toBe('protège un rayon de 4 m : les Sorts qui y ciblent quelque chose ou quelqu’un subissent −20 aux Tests de Langue (Magick)');
-    expect(dit({ op: 'attackWardFM' })).toBe(`ne peut être attaqué qu'après un Test de Force Mentale ${libelleDeDifficulte('accessible', '4e')} réussi`);
+    expect(dit({ op: 'attackWardFM', difficulty: 'accessible' })).toBe(`ne peut être attaqué qu'après un Test de Force Mentale ${libelleDeDifficulte('accessible', '4e')} réussi`);
     expect(dit({ op: 'senseLoss', sense: 'vue' })).toBe('perd un œil');
     expect(dit({ op: 'senseLoss', sense: 'ouie' })).toBe('perd une oreille');
   });

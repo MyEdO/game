@@ -8,7 +8,6 @@
  * contrôlent la valeur contre sa forme (`REGLAGES`, `src/hote/verbes.generated.ts`). Le corps de chaque réglage vit
  * chez son flux (`CorpsDesReglages`, `fabriquesDuNoyau.ts`).
  */
-import { unitesOffertes } from './drDuSoin';
 import type { HitLocation } from '../engine/types';
 import type { NatureDInfluence } from '../data/schemas/grammaire/valeurs';
 import type { TestDeSoin } from '../engine/healing';
@@ -89,6 +88,8 @@ export interface ReglagesDuJet {
     directionDePoussee: IdDeCapDePoussee;
     /** LDB 40 l.42 */
     discret: boolean;
+    /** Les Blessures que le lanceur d'un Sort échoué perd, une par DR ajouté (op `blessuresContreDR`). ADE II 04 l.452 */
+    blessuresContreDR: number;
     /** EDOC 13 l.276 */
     jetsDeTable: number;
     /** Les pas alloués à chaque axe de la Surincantation (`REGLAGE_DE_L_AXE`). LDB 47 l.15-17 ; LDB 41 l.21-27 ; VDM 02 l.201-215 */
@@ -127,13 +128,7 @@ export interface ReglagesDuJet {
     /** Représentation (Acrobaties) au lieu de l'Esquive. CRB 035 l.49 */
     acrobaties: boolean;
   };
-  chirurgie: {
-    /** CRB 021 l.680 */
-    unites: boolean;
-  };
   soins: {
-    /** CRB 021 l.680 */
-    unites: boolean;
     mode: IdDActeDeSoin;
     /** LDB 74 l.41 */
     test: TestDeSoin;
@@ -248,6 +243,7 @@ export const REGLAGES_DU_JET = {
     choixDeCibles: offertDuSort(avant, 'choixDeCibles'), effetAuChoix: offertDuSort(avant, 'effetAuChoix'),
     directionDePoussee: offertDuSort(avant, 'directionDePoussee'),
     discret: offertDuSort(avant, 'discret'), jetsDeTable: offertDuSort(apres, 'jetsDeTable'),
+    blessuresContreDR: offertDuSort(apres, 'blessuresContreDR'),
     surincantationPortee: apres, surincantationZone: apres, surincantationDuree: apres, surincantationCibles: apres, surincantationDegats: apres,
     ciblesSupplementaires: apres,
     carte: horsDuJet,
@@ -266,11 +262,7 @@ export const REGLAGES_DU_JET = {
     fuir: { ...horsDuJet, effet: 'clot', offre: (s) => (s.pendingDisengage?.phase === 'choix' && s.pendingDisengage.canFuir !== false ? null : 'nonOffert') },
     acrobaties: { ...avant, offre: (s) => (s.pendingDisengage?.phase === 'choix' && s.pendingDisengage.acrobaties ? null : 'nonOffert') },
   },
-  chirurgie: {
-    unites: { ...apres, offre: (s) => unitesOffertes(s, s.pendingSurgery) == null ? 'nonOffert' : null },
-  },
   soins: {
-    unites: { ...apres, offre: (s) => unitesOffertes(s, s.pendingHeal) == null ? 'nonOffert' : null },
     mode: avant, test: avant,
     // LDB 74 l.41 ; `user-arbitrage-coop-inventaire-par-proprietaire-bg3`
     bandages: { ...avant, porteurDeLaValeur: (s, valeur) => (typeof valeur === 'string' ? valeur : s.pendingHeal?.bandagesDe ?? undefined) },

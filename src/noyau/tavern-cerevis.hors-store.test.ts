@@ -575,7 +575,7 @@ describe('C20 — un joueur SOUS LA TABLE arrête la partie avant terme : l’ar
     const n = get().journal.length;
     poserLeDe('cascade', etapeCourante().id, 99);
     get().jetValider('cascade');
-    expect(get().journal.slice(n).filter((e) => e.sorte !== 'ligne')).toEqual([
+    expect(get().journal.slice(n).filter((e) => e.sorte !== 'dePose')).toEqual([
       { sorte: 'fait', fait: { genre: 'etat', cible: 'a', camp: 'groupe', id: ARRET, valeur: 1 }, nom: 'A (fixture)', source: { entite: { kind: 'jeuDeTaverne', id: JEU_SANCTION } }, deFixe: true },
       entreeDeJalon({ flux: 'jeuDeTaverne', moment: 'arret', cause: 'sousLaTable', joueur: { id: 'a', nom: 'A (fixture)' } }),
       entreeDeJalon({

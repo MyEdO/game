@@ -355,7 +355,7 @@
       "page": 298
     },
     "capabilities": {
-      "bonusDOpposition": true
+      "bonusDOpposition": 1
     },
     "variants": [
       {
@@ -2046,6 +2046,9 @@
       "book": "livre-de-base",
       "page": 300
     },
+    "capabilities": {
+      "critiquesIgnores": "jetImpair"
+    },
     "variants": [
       {
         "when": {
@@ -2593,6 +2596,1372 @@
     ]
   },
   {
+    "id": "dissimulee-dans-l-ombre",
+    "type": "qualities",
+    "label": "Dissimulée dans l'ombre",
+    "polarite": "atout",
+    "subType": "arme",
+    "descRef": {
+      "book": "archives-de-l-empire-2",
+      "ch": "04",
+      "parts": [
+        {
+          "kind": "cellule",
+          "sec": "atouts-d-armes-magiques",
+          "secOcc": 1,
+          "row": "20–23",
+          "col": "Capacité",
+          "sum": "f106fc757a0d05de"
+        }
+      ]
+    },
+    "source": {
+      "book": "archives-de-l-empire-2",
+      "page": 59,
+      "note": "ADE II 04 l.221"
+    },
+    "passive": [
+      {
+        "op": "armourPierce",
+        "amount": 0,
+        "bypass": "nonMagic"
+      }
+    ],
+    "capabilities": {
+      "objetMagique": true
+    },
+    "artefacts": [
+      "arme"
+    ]
+  },
+  {
+    "id": "embrasee",
+    "type": "qualities",
+    "label": "Embrasée",
+    "polarite": "atout",
+    "subType": "arme",
+    "descRef": {
+      "book": "archives-de-l-empire-2",
+      "ch": "04",
+      "parts": [
+        {
+          "kind": "cellule",
+          "sec": "atouts-d-armes-magiques",
+          "secOcc": 1,
+          "row": "24–27",
+          "col": "Capacité",
+          "sum": "3b3472cfe1b9f6a2"
+        }
+      ]
+    },
+    "source": {
+      "book": "archives-de-l-empire-2",
+      "page": 59,
+      "note": "ADE II 04 l.222"
+    },
+    "effects": [
+      {
+        "trigger": "onHit",
+        "on": "victime",
+        "flow": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "target",
+            "ops": [
+              {
+                "op": "condition",
+                "id": {
+                  "id": "en-flammes"
+                }
+              }
+            ]
+          }
+        }
+      }
+    ],
+    "capabilities": {
+      "objetMagique": true
+    },
+    "artefacts": [
+      "arme"
+    ]
+  },
+  {
+    "id": "funeste",
+    "type": "qualities",
+    "label": "Funeste",
+    "polarite": "atout",
+    "subType": "arme",
+    "descRef": {
+      "book": "archives-de-l-empire-2",
+      "ch": "04",
+      "parts": [
+        {
+          "kind": "cellule",
+          "sec": "atouts-d-armes-magiques",
+          "secOcc": 1,
+          "row": "28–31",
+          "col": "Capacité",
+          "sum": "ea3def2c1eb1b8f3"
+        }
+      ]
+    },
+    "source": {
+      "book": "archives-de-l-empire-2",
+      "page": 59,
+      "note": "ADE II 04 l.223"
+    },
+    "passive": [
+      {
+        "op": "grantTalent",
+        "talent": {
+          "id": "effrayant"
+        }
+      }
+    ],
+    "capabilities": {
+      "objetMagique": true
+    },
+    "artefacts": [
+      "arme"
+    ]
+  },
+  {
+    "id": "d-argent-vif",
+    "type": "qualities",
+    "label": "D'argent vif",
+    "polarite": "atout",
+    "subType": "arme",
+    "descRef": {
+      "book": "archives-de-l-empire-2",
+      "ch": "04",
+      "parts": [
+        {
+          "kind": "cellule",
+          "sec": "atouts-d-armes-magiques",
+          "secOcc": 1,
+          "row": "32–35",
+          "col": "Capacité",
+          "sum": "3645a7c4e4264ed1"
+        }
+      ]
+    },
+    "source": {
+      "book": "archives-de-l-empire-2",
+      "page": 59,
+      "note": "ADE II 04 l.224"
+    },
+    "selonLObjet": [
+      {
+        "type": "melee",
+        "confere": [
+          {
+            "id": "rapide"
+          }
+        ]
+      },
+      {
+        "type": "distance",
+        "passive": [
+          {
+            "op": "weaponRollMod",
+            "phase": "caracteristiqueDInitiative",
+            "flatMod": 10
+          }
+        ]
+      }
+    ],
+    "capabilities": {
+      "objetMagique": true
+    },
+    "artefacts": [
+      "arme"
+    ]
+  },
+  {
+    "id": "taillee-dans-la-rage",
+    "type": "qualities",
+    "label": "Taillée dans la rage",
+    "polarite": "atout",
+    "subType": "arme",
+    "descRef": {
+      "book": "archives-de-l-empire-2",
+      "ch": "04",
+      "parts": [
+        {
+          "kind": "cellule",
+          "sec": "atouts-d-armes-magiques",
+          "secOcc": 1,
+          "row": "36–39",
+          "col": "Capacité",
+          "sum": "3cc0c3680a89fe5f"
+        }
+      ]
+    },
+    "source": {
+      "book": "archives-de-l-empire-2",
+      "page": 59,
+      "note": "ADE II 04 l.225"
+    },
+    "effects": [
+      {
+        "trigger": "onCombatStart",
+        "on": "soi",
+        "flow": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "target",
+            "ops": [
+              {
+                "op": "beginPsych",
+                "type": {
+                  "id": "frenesie"
+                }
+              }
+            ]
+          }
+        }
+      },
+      {
+        "trigger": "onDegaine",
+        "on": "soi",
+        "flow": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "target",
+            "ops": [
+              {
+                "op": "beginPsych",
+                "type": {
+                  "id": "frenesie"
+                }
+              }
+            ]
+          }
+        }
+      }
+    ],
+    "capabilities": {
+      "objetMagique": true
+    },
+    "artefacts": [
+      "arme"
+    ]
+  },
+  {
+    "id": "robuste-de-ghyran",
+    "type": "qualities",
+    "label": "Robuste",
+    "polarite": "atout",
+    "subType": "arme",
+    "descRef": {
+      "book": "archives-de-l-empire-2",
+      "ch": "04",
+      "parts": [
+        {
+          "kind": "cellule",
+          "sec": "atouts-d-armes-magiques",
+          "secOcc": 1,
+          "row": "40–43",
+          "col": "Capacité",
+          "sum": "43b94b293a121a36"
+        }
+      ]
+    },
+    "source": {
+      "book": "archives-de-l-empire-2",
+      "page": 59,
+      "note": "ADE II 04 l.226"
+    },
+    "passive": [
+      {
+        "op": "ignoreStatePenalties",
+        "etats": [
+          "extenue"
+        ],
+        "enCombat": true
+      }
+    ],
+    "confere": [
+      {
+        "id": "incassable"
+      }
+    ],
+    "capabilities": {
+      "objetMagique": true
+    },
+    "artefacts": [
+      "arme"
+    ]
+  },
+  {
+    "id": "liee-au-destin",
+    "type": "qualities",
+    "label": "Liée au destin",
+    "polarite": "atout",
+    "subType": "arme",
+    "descRef": {
+      "book": "archives-de-l-empire-2",
+      "ch": "04",
+      "parts": [
+        {
+          "kind": "cellule",
+          "sec": "atouts-d-armes-magiques",
+          "secOcc": 1,
+          "row": "44–47",
+          "col": "Capacité",
+          "sum": "593be1c45591a43d"
+        }
+      ]
+    },
+    "source": {
+      "book": "archives-de-l-empire-2",
+      "page": 59,
+      "note": "ADE II 04 l.227"
+    },
+    "effects": [
+      {
+        "trigger": "onRoundStart",
+        "on": "soi",
+        "flow": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "caster",
+            "ops": [
+              {
+                "op": "gainAdvantage",
+                "amount": 1
+              }
+            ]
+          }
+        }
+      }
+    ],
+    "capabilities": {
+      "objetMagique": true
+    },
+    "artefacts": [
+      "arme"
+    ]
+  },
+  {
+    "id": "de-colere-implacable",
+    "type": "qualities",
+    "label": "De colère implacable",
+    "polarite": "atout",
+    "subType": "arme",
+    "descRef": {
+      "book": "archives-de-l-empire-2",
+      "ch": "04",
+      "parts": [
+        {
+          "kind": "cellule",
+          "sec": "atouts-d-armes-magiques",
+          "secOcc": 1,
+          "row": "48–51",
+          "col": "Capacité",
+          "sum": "7d05a14216dc4215"
+        }
+      ]
+    },
+    "source": {
+      "book": "archives-de-l-empire-2",
+      "page": 59,
+      "note": "ADE II 04 l.228"
+    },
+    "selonLObjet": [
+      {
+        "type": "melee",
+        "passive": [
+          {
+            "op": "grantTalent",
+            "talent": {
+              "id": "coup-puissant"
+            }
+          },
+          {
+            "op": "grantTalent",
+            "talent": {
+              "id": "frappe-assommante"
+            }
+          },
+          {
+            "op": "grantTalent",
+            "talent": {
+              "id": "frappe-blessante"
+            }
+          }
+        ]
+      },
+      {
+        "type": "distance",
+        "passive": [
+          {
+            "op": "grantTalent",
+            "talent": {
+              "id": "tireur-d-elite"
+            }
+          },
+          {
+            "op": "grantTalent",
+            "talent": {
+              "id": "tireur-embusque"
+            }
+          },
+          {
+            "op": "grantTalent",
+            "talent": {
+              "id": "tir-rapide"
+            }
+          }
+        ]
+      }
+    ],
+    "capabilities": {
+      "objetMagique": true
+    },
+    "artefacts": [
+      "arme"
+    ]
+  },
+  {
+    "id": "de-sorcellerie-inflexible",
+    "type": "qualities",
+    "label": "De sorcellerie inflexible",
+    "polarite": "atout",
+    "subType": "arme",
+    "descRef": {
+      "book": "archives-de-l-empire-2",
+      "ch": "04",
+      "parts": [
+        {
+          "kind": "cellule",
+          "sec": "atouts-d-armes-magiques",
+          "secOcc": 1,
+          "row": "52–54",
+          "col": "Capacité",
+          "sum": "e99c4222e21c9de3"
+        }
+      ]
+    },
+    "source": {
+      "book": "archives-de-l-empire-2",
+      "page": 59,
+      "note": "ADE II 04 l.229"
+    },
+    "confere": [
+      {
+        "id": "precise"
+      }
+    ],
+    "capabilities": {
+      "objetMagique": true
+    },
+    "artefacts": [
+      "arme"
+    ]
+  },
+  {
+    "id": "d-aplomb",
+    "type": "qualities",
+    "label": "D'aplomb",
+    "polarite": "atout",
+    "subType": "arme",
+    "descRef": {
+      "book": "archives-de-l-empire-2",
+      "ch": "04",
+      "parts": [
+        {
+          "kind": "cellule",
+          "sec": "atouts-d-armes-magiques",
+          "secOcc": 1,
+          "row": "58–60",
+          "col": "Capacité",
+          "sum": "6d6e914fb6c0a4c0"
+        }
+      ]
+    },
+    "source": {
+      "book": "archives-de-l-empire-2",
+      "page": 59,
+      "note": "ADE II 04 l.231"
+    },
+    "passive": [
+      {
+        "op": "immunitePsy",
+        "psych": [
+          "peur"
+        ]
+      },
+      {
+        "op": "testMod",
+        "unite": "dr",
+        "contexte": "psych",
+        "psych": [
+          "terreur"
+        ],
+        "amount": 2
+      }
+    ],
+    "auFourreau": true,
+    "capabilities": {
+      "objetMagique": true
+    },
+    "artefacts": [
+      "arme"
+    ]
+  },
+  {
+    "id": "de-l-immense-gueule-du-loup",
+    "type": "qualities",
+    "label": "De l'immense gueule du loup",
+    "polarite": "atout",
+    "subType": "arme",
+    "descRef": {
+      "book": "archives-de-l-empire-2",
+      "ch": "04",
+      "parts": [
+        {
+          "kind": "cellule",
+          "sec": "atouts-d-armes-magiques",
+          "secOcc": 1,
+          "row": "61–63",
+          "col": "Capacité",
+          "sum": "3e5285b640b05919"
+        }
+      ]
+    },
+    "source": {
+      "book": "archives-de-l-empire-2",
+      "page": 59,
+      "note": "ADE II 04 l.232"
+    },
+    "confere": [
+      {
+        "id": "devastatrice"
+      }
+    ],
+    "capabilities": {
+      "objetMagique": true
+    },
+    "artefacts": [
+      "arme"
+    ]
+  },
+  {
+    "id": "d-habilite-et-de-ruse",
+    "type": "qualities",
+    "label": "D'habilité et de ruse",
+    "polarite": "atout",
+    "subType": "arme",
+    "descRef": {
+      "book": "archives-de-l-empire-2",
+      "ch": "04",
+      "parts": [
+        {
+          "kind": "cellule",
+          "sec": "atouts-d-armes-magiques",
+          "secOcc": 1,
+          "row": "64–66",
+          "col": "Capacité",
+          "sum": "901d6259d72b31bc"
+        }
+      ]
+    },
+    "source": {
+      "book": "archives-de-l-empire-2",
+      "page": 59,
+      "note": "ADE II 04 l.233"
+    },
+    "selonLObjet": [
+      {
+        "type": "melee",
+        "passive": [
+          {
+            "op": "charMod",
+            "characteristic": "capacite-de-combat",
+            "mod": 20
+          }
+        ]
+      },
+      {
+        "type": "distance",
+        "passive": [
+          {
+            "op": "charMod",
+            "characteristic": "capacite-de-tir",
+            "mod": 20
+          }
+        ]
+      }
+    ],
+    "capabilities": {
+      "objetMagique": true
+    },
+    "artefacts": [
+      "arme"
+    ]
+  },
+  {
+    "id": "de-sel-et-de-saumure",
+    "type": "qualities",
+    "label": "De sel et de saumure",
+    "polarite": "atout",
+    "subType": "arme",
+    "descRef": {
+      "book": "archives-de-l-empire-2",
+      "ch": "04",
+      "parts": [
+        {
+          "kind": "cellule",
+          "sec": "atouts-d-armes-magiques",
+          "secOcc": 1,
+          "row": "67–69",
+          "col": "Capacité",
+          "sum": "dc99ae5928ef032c"
+        }
+      ]
+    },
+    "source": {
+      "book": "archives-de-l-empire-2",
+      "page": 59,
+      "note": "ADE II 04 l.238"
+    },
+    "passive": [
+      {
+        "op": "actionSupplementaire",
+        "round": 1
+      }
+    ],
+    "auFourreau": true,
+    "confere": [
+      {
+        "id": "rapide"
+      }
+    ],
+    "capabilities": {
+      "objetMagique": true
+    },
+    "artefacts": [
+      "arme"
+    ]
+  },
+  {
+    "id": "de-crocs-et-de-griffes",
+    "type": "qualities",
+    "label": "De crocs et de griffes",
+    "polarite": "atout",
+    "subType": "arme",
+    "descRef": {
+      "book": "archives-de-l-empire-2",
+      "ch": "04",
+      "parts": [
+        {
+          "kind": "cellule",
+          "sec": "atouts-d-armes-magiques",
+          "secOcc": 1,
+          "row": "73–75",
+          "col": "Capacité",
+          "sum": "f44309973e4c5d58"
+        }
+      ]
+    },
+    "source": {
+      "book": "archives-de-l-empire-2",
+      "page": 59,
+      "note": "ADE II 04 l.240"
+    },
+    "passive": [
+      {
+        "op": "attackWardFM",
+        "difficulty": "complexe",
+        "trait": {
+          "id": "bestial"
+        }
+      }
+    ],
+    "capabilities": {
+      "objetMagique": true
+    },
+    "artefacts": [
+      "arme"
+    ]
+  },
+  {
+    "id": "du-bannissement-le-plus-profond",
+    "type": "qualities",
+    "label": "Du bannissement le plus profond",
+    "polarite": "atout",
+    "subType": "arme",
+    "descRef": {
+      "book": "archives-de-l-empire-2",
+      "ch": "04",
+      "parts": [
+        {
+          "kind": "cellule",
+          "sec": "atouts-d-armes-magiques",
+          "secOcc": 1,
+          "row": "76–78",
+          "col": "Capacité",
+          "sum": "2ce74ec4f9c6abfd"
+        }
+      ]
+    },
+    "source": {
+      "book": "archives-de-l-empire-2",
+      "page": 59,
+      "note": "ADE II 04 l.241"
+    },
+    "passive": [
+      {
+        "op": "avantageCompte",
+        "amount": 3
+      }
+    ],
+    "capabilities": {
+      "objetMagique": true
+    },
+    "artefacts": [
+      "arme"
+    ]
+  },
+  {
+    "id": "de-matiere-excessive",
+    "type": "qualities",
+    "label": "De matière excessive",
+    "polarite": "atout",
+    "subType": "arme",
+    "descRef": {
+      "book": "archives-de-l-empire-2",
+      "ch": "04",
+      "parts": [
+        {
+          "kind": "cellule",
+          "sec": "atouts-d-armes-magiques",
+          "secOcc": 1,
+          "row": "79–81",
+          "col": "Capacité",
+          "sum": "7f9f0daaa0d8612d"
+        }
+      ]
+    },
+    "source": {
+      "book": "archives-de-l-empire-2",
+      "page": 59,
+      "note": "ADE II 04 l.242"
+    },
+    "confere": [
+      {
+        "id": "assommante"
+      },
+      {
+        "id": "taille"
+      }
+    ],
+    "capabilities": {
+      "objetMagique": true
+    },
+    "artefacts": [
+      "arme"
+    ]
+  },
+  {
+    "id": "de-mort-languissante",
+    "type": "qualities",
+    "label": "De mort languissante",
+    "polarite": "atout",
+    "subType": "arme",
+    "descRef": {
+      "book": "archives-de-l-empire-2",
+      "ch": "04",
+      "parts": [
+        {
+          "kind": "cellule",
+          "sec": "atouts-d-armes-magiques",
+          "secOcc": 1,
+          "row": "82–84",
+          "col": "Capacité",
+          "sum": "9a15004192c163a6"
+        }
+      ]
+    },
+    "source": {
+      "book": "archives-de-l-empire-2",
+      "page": 59,
+      "note": "ADE II 04 l.243"
+    },
+    "effects": [
+      {
+        "trigger": "onHit",
+        "on": "victime",
+        "flow": {
+          "kind": "si",
+          "condition": {
+            "kind": "woundsDealt",
+            "op": ">",
+            "value": 0
+          },
+          "alors": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "target",
+              "ops": [
+                {
+                  "op": "contractDisease",
+                  "disease": {
+                    "id": "blessure-purulente"
+                  }
+                }
+              ]
+            }
+          }
+        }
+      }
+    ],
+    "capabilities": {
+      "objetMagique": true
+    },
+    "artefacts": [
+      "arme"
+    ]
+  },
+  {
+    "id": "du-bord-le-plus-tranchant",
+    "type": "qualities",
+    "label": "Du bord le plus tranchant",
+    "polarite": "atout",
+    "subType": "arme",
+    "descRef": {
+      "book": "archives-de-l-empire-2",
+      "ch": "04",
+      "parts": [
+        {
+          "kind": "cellule",
+          "sec": "atouts-d-armes-magiques",
+          "secOcc": 1,
+          "row": "85–87",
+          "col": "Capacité",
+          "sum": "4a51b67386638412"
+        }
+      ]
+    },
+    "source": {
+      "book": "archives-de-l-empire-2",
+      "page": 59,
+      "note": "ADE II 04 l.244"
+    },
+    "confere": [
+      {
+        "id": "empaleuse"
+      },
+      {
+        "id": "perforante"
+      },
+      {
+        "id": "taille"
+      }
+    ],
+    "capabilities": {
+      "objetMagique": true
+    },
+    "artefacts": [
+      "arme"
+    ]
+  },
+  {
+    "id": "de-fleau",
+    "type": "qualities",
+    "label": "De fléau",
+    "polarite": "atout",
+    "subType": "arme",
+    "descRef": {
+      "book": "archives-de-l-empire-2",
+      "ch": "04",
+      "parts": [
+        {
+          "kind": "cellule",
+          "sec": "atouts-d-armes-magiques",
+          "secOcc": 1,
+          "row": "88–90",
+          "col": "Capacité",
+          "sum": "5ec9b572bc5b0f69"
+        }
+      ]
+    },
+    "source": {
+      "book": "archives-de-l-empire-2",
+      "page": 59,
+      "note": "ADE II 04 l.245"
+    },
+    "passive": [
+      {
+        "op": "multiplieLesBlessures",
+        "facteur": 2,
+        "envers": {
+          "id": "$arg"
+        }
+      }
+    ],
+    "specsSource": "groupesDAppartenance",
+    "capabilities": {
+      "objetMagique": true
+    },
+    "artefacts": [
+      "arme"
+    ]
+  },
+  {
+    "id": "de-coupure-infinie",
+    "type": "qualities",
+    "label": "De coupure infinie",
+    "polarite": "atout",
+    "subType": "arme",
+    "descRef": {
+      "book": "archives-de-l-empire-2",
+      "ch": "04",
+      "parts": [
+        {
+          "kind": "cellule",
+          "sec": "atouts-d-armes-magiques",
+          "secOcc": 1,
+          "row": "91–92",
+          "col": "Capacité",
+          "sum": "aa9d2f4621445e63"
+        }
+      ]
+    },
+    "source": {
+      "book": "archives-de-l-empire-2",
+      "page": 59,
+      "note": "ADE II 04 l.246"
+    },
+    "effects": [
+      {
+        "trigger": "onHit",
+        "on": "victime",
+        "flow": {
+          "kind": "si",
+          "condition": {
+            "kind": "woundsDealt",
+            "op": ">",
+            "value": 0
+          },
+          "alors": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "target",
+              "ops": [
+                {
+                  "op": "wounds",
+                  "amount": 2,
+                  "ignoreTB": true,
+                  "ignoreAP": true
+                }
+              ]
+            }
+          }
+        }
+      }
+    ],
+    "capabilities": {
+      "objetMagique": true
+    },
+    "artefacts": [
+      "arme"
+    ]
+  },
+  {
+    "id": "d-or-vif",
+    "type": "qualities",
+    "label": "D'or vif",
+    "polarite": "atout",
+    "subType": "arme",
+    "descRef": {
+      "book": "archives-de-l-empire-2",
+      "ch": "04",
+      "parts": [
+        {
+          "kind": "cellule",
+          "sec": "atouts-d-armes-magiques",
+          "secOcc": 1,
+          "row": "93–94",
+          "col": "Capacité",
+          "sum": "336be0dd33d58c30"
+        }
+      ]
+    },
+    "source": {
+      "book": "archives-de-l-empire-2",
+      "page": 59,
+      "note": "ADE II 04 l.247"
+    },
+    "confere": [
+      {
+        "id": "perforante"
+      },
+      {
+        "id": "precise"
+      },
+      {
+        "id": "rapide"
+      }
+    ],
+    "capabilities": {
+      "objetMagique": true
+    },
+    "artefacts": [
+      "arme"
+    ]
+  },
+  {
+    "id": "de-blessure-grave",
+    "type": "qualities",
+    "label": "De blessure grave",
+    "polarite": "atout",
+    "subType": "arme",
+    "descRef": {
+      "book": "archives-de-l-empire-2",
+      "ch": "04",
+      "parts": [
+        {
+          "kind": "cellule",
+          "sec": "atouts-d-armes-magiques",
+          "secOcc": 1,
+          "row": "95–96",
+          "col": "Capacité",
+          "sum": "db23b032b0fc9fa1"
+        }
+      ]
+    },
+    "source": {
+      "book": "archives-de-l-empire-2",
+      "page": 59,
+      "note": "ADE II 04 l.248"
+    },
+    "capabilities": {
+      "objetMagique": true,
+      "critiqueInversible": true
+    },
+    "artefacts": [
+      "arme"
+    ]
+  },
+  {
+    "id": "d-apparence-evolutive",
+    "type": "qualities",
+    "label": "D'apparence évolutive",
+    "polarite": "atout",
+    "subType": "arme",
+    "descRef": {
+      "book": "archives-de-l-empire-2",
+      "ch": "04",
+      "parts": [
+        {
+          "kind": "cellule",
+          "sec": "atouts-d-armes-magiques",
+          "secOcc": 1,
+          "row": "97–98",
+          "col": "Capacité",
+          "sum": "ce224278e0f47e4d"
+        }
+      ]
+    },
+    "source": {
+      "book": "archives-de-l-empire-2",
+      "page": 59,
+      "note": "ADE II 04 l.249"
+    },
+    "effects": [
+      {
+        "trigger": "onRoundStart",
+        "on": "soi",
+        "flow": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "target",
+            "ops": [
+              {
+                "op": "augmentWeapon",
+                "auChoix": [
+                  "empaleuse",
+                  "perforante",
+                  "precise",
+                  "rapide",
+                  "taille"
+                ],
+                "durationRounds": 1
+              }
+            ]
+          }
+        }
+      }
+    ],
+    "capabilities": {
+      "objetMagique": true
+    },
+    "artefacts": [
+      "arme"
+    ]
+  },
+  {
+    "id": "lame-du-givre",
+    "type": "qualities",
+    "label": "Lame du givre",
+    "polarite": "atout",
+    "subType": "arme",
+    "descRef": {
+      "book": "archives-de-l-empire-2",
+      "ch": "04",
+      "parts": [
+        {
+          "kind": "cellule",
+          "sec": "atouts-d-armes-magiques",
+          "secOcc": 1,
+          "row": "99",
+          "col": "Capacité",
+          "sum": "075a08f0cfc7af2d"
+        }
+      ]
+    },
+    "source": {
+      "book": "archives-de-l-empire-2",
+      "page": 59,
+      "note": "ADE II 04 l.250"
+    },
+    "effects": [
+      {
+        "trigger": "onHit",
+        "on": "victime",
+        "flow": {
+          "kind": "si",
+          "condition": {
+            "kind": "woundsDealt",
+            "op": ">",
+            "value": 0
+          },
+          "alors": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "target",
+              "ops": [
+                {
+                  "op": "wounds",
+                  "amount": {
+                    "sum": [
+                      {
+                        "woundsDealt": true
+                      },
+                      4
+                    ]
+                  },
+                  "ignoreTB": true,
+                  "ignoreAP": true
+                }
+              ]
+            }
+          }
+        }
+      }
+    ],
+    "capabilities": {
+      "objetMagique": true
+    },
+    "artefacts": [
+      "arme",
+      "fleche"
+    ]
+  },
+  {
+    "id": "fleche-magique",
+    "type": "qualities",
+    "label": "Flèche magique",
+    "polarite": "atout",
+    "subType": "arme",
+    "descRef": {
+      "book": "archives-de-l-empire-2",
+      "ch": "04",
+      "parts": [
+        {
+          "kind": "cellule",
+          "sec": "atouts-des-munitions-magiques",
+          "secOcc": 1,
+          "row": "01–54",
+          "col": "Capacité",
+          "sum": "6d9daf161cfedbdd"
+        }
+      ]
+    },
+    "source": {
+      "book": "archives-de-l-empire-2",
+      "page": 61,
+      "note": "ADE II 04 l.284"
+    },
+    "passive": [
+      {
+        "op": "weaponDamageMod",
+        "flat": 1
+      }
+    ],
+    "capabilities": {
+      "objetMagique": true
+    },
+    "artefacts": [
+      "fleche"
+    ]
+  },
+  {
+    "id": "fleche-de-puissance",
+    "type": "qualities",
+    "label": "Flèche de puissance",
+    "polarite": "atout",
+    "subType": "arme",
+    "descRef": {
+      "book": "archives-de-l-empire-2",
+      "ch": "04",
+      "parts": [
+        {
+          "kind": "cellule",
+          "sec": "atouts-des-munitions-magiques",
+          "secOcc": 1,
+          "row": "55–74",
+          "col": "Capacité",
+          "sum": "61f8c9ddc7888c46"
+        }
+      ]
+    },
+    "source": {
+      "book": "archives-de-l-empire-2",
+      "page": 61,
+      "note": "ADE II 04 l.285"
+    },
+    "effects": [
+      {
+        "trigger": "onHit",
+        "on": "victime",
+        "flow": {
+          "kind": "si",
+          "condition": {
+            "kind": "woundsDealt",
+            "op": ">",
+            "value": 0
+          },
+          "alors": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "target",
+              "ops": [
+                {
+                  "op": "wounds",
+                  "amount": {
+                    "dice": {
+                      "n": 1,
+                      "sides": 10
+                    }
+                  },
+                  "ignoreTB": true,
+                  "ignoreAP": true
+                }
+              ]
+            }
+          }
+        }
+      }
+    ],
+    "capabilities": {
+      "objetMagique": true
+    },
+    "artefacts": [
+      "fleche"
+    ]
+  },
+  {
+    "id": "fleche-de-vol-infaillible",
+    "type": "qualities",
+    "label": "Flèche de vol infaillible",
+    "polarite": "atout",
+    "subType": "arme",
+    "descRef": {
+      "book": "archives-de-l-empire-2",
+      "ch": "04",
+      "parts": [
+        {
+          "kind": "cellule",
+          "sec": "atouts-des-munitions-magiques",
+          "secOcc": 1,
+          "row": "75–91",
+          "col": "Capacité",
+          "sum": "84bf83c4610ed029"
+        }
+      ]
+    },
+    "source": {
+      "book": "archives-de-l-empire-2",
+      "page": 61,
+      "note": "ADE II 04 l.286"
+    },
+    "passive": [
+      {
+        "op": "weaponRollMod",
+        "phase": "attaque",
+        "flatMod": 30
+      }
+    ],
+    "capabilities": {
+      "objetMagique": true
+    },
+    "artefacts": [
+      "fleche"
+    ]
+  },
+  {
+    "id": "fleches-de-grele-funeste",
+    "type": "qualities",
+    "label": "Flèches de grêle funeste",
+    "polarite": "atout",
+    "subType": "arme",
+    "descRef": {
+      "book": "archives-de-l-empire-2",
+      "ch": "04",
+      "parts": [
+        {
+          "kind": "cellule",
+          "sec": "atouts-des-munitions-magiques",
+          "secOcc": 1,
+          "row": "92–00",
+          "col": "Capacité",
+          "sum": "6fbe68bfd2ed6d3a"
+        }
+      ]
+    },
+    "source": {
+      "book": "archives-de-l-empire-2",
+      "page": 61,
+      "note": "ADE II 04 l.287"
+    },
+    "capabilities": {
+      "objetMagique": true,
+      "volee": {
+        "nombre": {
+          "n": 1,
+          "sides": 10
+        },
+        "rayonMeters": 1.5
+      }
+    },
+    "artefacts": [
+      "fleche"
+    ]
+  },
+  {
     "id": "infecte",
     "type": "qualities",
     "label": "Infecté",
@@ -2934,6 +4303,100 @@
       "book": "lustria",
       "page": 89,
       "note": "Lustria 38 l.31"
+    }
+  },
+  {
+    "id": "rune-de-tuegobelin",
+    "type": "qualities",
+    "label": "Rune de Tuegobelin",
+    "polarite": "atout",
+    "subType": "arme",
+    "desc": "ajoutez l'Atout d'arme *Percutante* à l'arme si la cible est un orc, un gobelin, un snotling ou un hobgobelin.",
+    "source": {
+      "book": "empire-en-ruine",
+      "page": 27
+    },
+    "alsoIn": [
+      {
+        "book": "empire-en-ruine",
+        "page": 160
+      }
+    ]
+  },
+  {
+    "id": "rune-de-feu",
+    "type": "qualities",
+    "label": "Rune de Feu",
+    "polarite": "atout",
+    "subType": "arme",
+    "desc": "les cibles touchées reçoivent un État *En flammes*.",
+    "source": {
+      "book": "empire-en-ruine",
+      "page": 27
+    },
+    "alsoIn": [
+      {
+        "book": "empire-en-ruine",
+        "page": 160
+      }
+    ],
+    "effects": [
+      {
+        "trigger": "onHit",
+        "on": "victime",
+        "flow": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "target",
+            "ops": [
+              {
+                "op": "condition",
+                "id": {
+                  "id": "en-flammes"
+                },
+                "value": 1
+              }
+            ]
+          }
+        }
+      }
+    ]
+  },
+  {
+    "id": "rune-maitresse-de-bris-de-cranes",
+    "type": "qualities",
+    "label": "Rune maîtresse de Bris de crânes de Smednir",
+    "polarite": "atout",
+    "subType": "arme",
+    "desc": "ajoutez 40 au score de tout Coup Critique que vous portez à la tête.",
+    "source": {
+      "book": "empire-en-ruine",
+      "page": 160
+    }
+  },
+  {
+    "id": "rune-de-courage",
+    "type": "qualities",
+    "label": "Rune de Courage",
+    "polarite": "atout",
+    "subType": "arme",
+    "desc": "le porteur de l'arme ajoute +2 DR à ses Tests de Calme pour résister à *Peur* et à *Terreur*.",
+    "source": {
+      "book": "empire-en-ruine",
+      "page": 160
+    }
+  },
+  {
+    "id": "rune-de-brise-sort",
+    "type": "qualities",
+    "label": "Rune de Brise-Sort",
+    "polarite": "atout",
+    "subType": "arme",
+    "desc": "tout sort nuisible qui prend pour cible le porteur de Ghal-Maraz ou l'inclut dans sa Zone d'Effet subit une pénalité de –2 DR sur son Test d'Incantation.",
+    "source": {
+      "book": "empire-en-ruine",
+      "page": 160
     }
   },
   {
@@ -3378,6 +4841,1181 @@
       "book": "archives-de-l-empire-2",
       "page": 57,
       "note": "ADE II 04 l.183"
+    }
+  },
+  {
+    "id": "armure-magique",
+    "type": "qualities",
+    "label": "Armure magique",
+    "polarite": "atout",
+    "subType": "armure",
+    "descRef": {
+      "book": "archives-de-l-empire-2",
+      "ch": "04",
+      "parts": [
+        {
+          "kind": "cellule",
+          "sec": "atouts-d-armure-magique",
+          "secOcc": 1,
+          "row": "01–32",
+          "col": "Capacité",
+          "sum": "bae92dd71373a6ac"
+        }
+      ]
+    },
+    "source": {
+      "book": "archives-de-l-empire-2",
+      "page": 63,
+      "note": "ADE II 04 l.360, l.349 (pp.62-63)"
+    },
+    "capabilities": {
+      "objetMagique": true,
+      "premierDegatDuJourIgnore": true
+    },
+    "artefacts": [
+      "armure"
+    ]
+  },
+  {
+    "id": "armure-en-gromril",
+    "type": "qualities",
+    "label": "Armure en gromril",
+    "polarite": "atout",
+    "subType": "armure",
+    "descRef": {
+      "book": "archives-de-l-empire-2",
+      "ch": "04",
+      "parts": [
+        {
+          "kind": "cellule",
+          "sec": "atouts-d-armure-magique",
+          "secOcc": 1,
+          "row": "33–38",
+          "col": "Capacité",
+          "sum": "30cd58186444f2c5"
+        }
+      ]
+    },
+    "source": {
+      "book": "archives-de-l-empire-2",
+      "page": 63,
+      "note": "ADE II 04 l.361, l.343 (pp.62-63)"
+    },
+    "capabilities": {
+      "objetMagique": true
+    },
+    "artefacts": [
+      "armure"
+    ],
+    "confere": [
+      {
+        "id": "armure-magique"
+      }
+    ],
+    "selonLObjet": [
+      {
+        "groupes": [
+          "plate"
+        ],
+        "capabilities": {
+          "paDelta": 1,
+          "critiquesIgnores": "avantZeroBlessure"
+        }
+      }
+    ],
+    "groupesExclus": [
+      "cuir-souple",
+      "cuir-bouilli"
+    ],
+    "exclut": [
+      "armure-en-ithilmar"
+    ]
+  },
+  {
+    "id": "armure-en-ithilmar",
+    "type": "qualities",
+    "label": "Armure en ithilmar",
+    "polarite": "atout",
+    "subType": "armure",
+    "descRef": {
+      "book": "archives-de-l-empire-2",
+      "ch": "04",
+      "parts": [
+        {
+          "kind": "cellule",
+          "sec": "atouts-d-armure-magique",
+          "secOcc": 1,
+          "row": "39–42",
+          "col": "Capacité",
+          "sum": "3925b25d41ea369e"
+        }
+      ]
+    },
+    "source": {
+      "book": "archives-de-l-empire-2",
+      "page": 63,
+      "note": "ADE II 04 l.362, l.347 (pp.62-63)"
+    },
+    "capabilities": {
+      "objetMagique": true,
+      "encDelta": -2
+    },
+    "artefacts": [
+      "armure"
+    ],
+    "confere": [
+      {
+        "id": "armure-magique"
+      }
+    ],
+    "groupesExclus": [
+      "cuir-souple",
+      "cuir-bouilli"
+    ],
+    "exclut": [
+      "armure-en-gromril"
+    ]
+  },
+  {
+    "id": "armure-offerte",
+    "type": "qualities",
+    "label": "Armure offerte",
+    "polarite": "atout",
+    "subType": "objet",
+    "descRef": {
+      "book": "archives-de-l-empire-2",
+      "ch": "04",
+      "parts": [
+        {
+          "kind": "cellule",
+          "sec": "atouts-d-armure-magique",
+          "secOcc": 1,
+          "row": "43–44",
+          "col": "Capacité",
+          "sum": "4a36d3b293f1d0bb"
+        }
+      ]
+    },
+    "source": {
+      "book": "archives-de-l-empire-2",
+      "page": 63,
+      "note": "ADE II 04 l.363"
+    }
+  },
+  {
+    "id": "armure-de-soulagement",
+    "type": "qualities",
+    "label": "Armure de soulagement",
+    "polarite": "atout",
+    "subType": "armure",
+    "descRef": {
+      "book": "archives-de-l-empire-2",
+      "ch": "04",
+      "parts": [
+        {
+          "kind": "cellule",
+          "sec": "atouts-d-armure-magique",
+          "secOcc": 1,
+          "row": "45–51",
+          "col": "Capacité",
+          "sum": "7b23a9a0cee5a52f"
+        }
+      ]
+    },
+    "source": {
+      "book": "archives-de-l-empire-2",
+      "page": 63,
+      "note": "ADE II 04 l.364"
+    },
+    "capabilities": {
+      "objetMagique": true,
+      "critiqueAuPlusBas": true
+    },
+    "artefacts": [
+      "armure"
+    ],
+    "confere": [
+      {
+        "id": "armure-magique"
+      }
+    ]
+  },
+  {
+    "id": "armure-sans-faille",
+    "type": "qualities",
+    "label": "Armure sans faille",
+    "polarite": "atout",
+    "subType": "armure",
+    "descRef": {
+      "book": "archives-de-l-empire-2",
+      "ch": "04",
+      "parts": [
+        {
+          "kind": "cellule",
+          "sec": "atouts-d-armure-magique",
+          "secOcc": 1,
+          "row": "52–58",
+          "col": "Capacité",
+          "sum": "ff0fd8e6a486b31f"
+        }
+      ]
+    },
+    "source": {
+      "book": "archives-de-l-empire-2",
+      "page": 63,
+      "note": "ADE II 04 l.365"
+    },
+    "capabilities": {
+      "objetMagique": true,
+      "armureComplete": true
+    },
+    "artefacts": [
+      "armure"
+    ],
+    "confere": [
+      {
+        "id": "armure-magique"
+      }
+    ],
+    "selonLObjet": [
+      {
+        "groupes": [
+          "mailles"
+        ],
+        "confere": [
+          {
+            "id": "impenetrable"
+          }
+        ]
+      },
+      {
+        "groupes": [
+          "plate"
+        ],
+        "retire": [
+          "points-faibles"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "armure-en-ecailles-de-dragon",
+    "type": "qualities",
+    "label": "Armure en écailles de dragon",
+    "polarite": "atout",
+    "subType": "armure",
+    "descRef": {
+      "book": "archives-de-l-empire-2",
+      "ch": "04",
+      "parts": [
+        {
+          "kind": "cellule",
+          "sec": "atouts-d-armure-magique",
+          "secOcc": 1,
+          "row": "59–65",
+          "col": "Capacité",
+          "sum": "fb49000b934772c2"
+        }
+      ]
+    },
+    "source": {
+      "book": "archives-de-l-empire-2",
+      "page": 63,
+      "note": "ADE II 04 l.366"
+    },
+    "capabilities": {
+      "objetMagique": true,
+      "attenue": [
+        "feu",
+        "magie-flamboyante"
+      ]
+    },
+    "artefacts": [
+      "armure"
+    ],
+    "confere": [
+      {
+        "id": "armure-magique"
+      }
+    ]
+  },
+  {
+    "id": "armure-argentee-scintillante",
+    "type": "qualities",
+    "label": "Armure argentée scintillante",
+    "polarite": "atout",
+    "subType": "armure",
+    "descRef": {
+      "book": "archives-de-l-empire-2",
+      "ch": "04",
+      "parts": [
+        {
+          "kind": "cellule",
+          "sec": "atouts-d-armure-magique",
+          "secOcc": 1,
+          "row": "66–76",
+          "col": "Capacité",
+          "sum": "9fb44c7a72112645"
+        }
+      ]
+    },
+    "source": {
+      "book": "archives-de-l-empire-2",
+      "page": 63,
+      "note": "ADE II 04 l.367"
+    },
+    "effects": [
+      {
+        "trigger": "onRoundStart",
+        "on": "engages",
+        "flow": {
+          "kind": "si",
+          "condition": {
+            "kind": "enPleineLumiere"
+          },
+          "alors": {
+            "kind": "test",
+            "test": {
+              "characteristic": "agilite",
+              "difficulty": "accessible",
+              "label": "Armure argentée scintillante"
+            },
+            "reussite": {
+              "kind": "sequence",
+              "etapes": []
+            },
+            "echec": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "target",
+                "ops": [
+                  {
+                    "op": "condition",
+                    "id": {
+                      "id": "aveugle"
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    ],
+    "capabilities": {
+      "objetMagique": true,
+      "armureComplete": true
+    },
+    "artefacts": [
+      "armure"
+    ],
+    "confere": [
+      {
+        "id": "armure-magique"
+      }
+    ]
+  },
+  {
+    "id": "armure-du-farceur",
+    "type": "qualities",
+    "label": "Armure du farceur",
+    "polarite": "atout",
+    "subType": "armure",
+    "descRef": {
+      "book": "archives-de-l-empire-2",
+      "ch": "04",
+      "parts": [
+        {
+          "kind": "cellule",
+          "sec": "atouts-d-armure-magique",
+          "secOcc": 1,
+          "row": "77–88",
+          "col": "Capacité",
+          "sum": "3de2e79351747984"
+        }
+      ]
+    },
+    "source": {
+      "book": "archives-de-l-empire-2",
+      "page": 63,
+      "note": "ADE II 04 l.368"
+    },
+    "capabilities": {
+      "objetMagique": true,
+      "sauvegarde": {
+        "faces": 10,
+        "sens": "auMoins",
+        "indice": 10
+      }
+    },
+    "artefacts": [
+      "armure"
+    ],
+    "confere": [
+      {
+        "id": "armure-magique"
+      }
+    ]
+  },
+  {
+    "id": "armure-de-resilience",
+    "type": "qualities",
+    "label": "Armure de résilience",
+    "polarite": "atout",
+    "subType": "armure",
+    "descRef": {
+      "book": "archives-de-l-empire-2",
+      "ch": "04",
+      "parts": [
+        {
+          "kind": "cellule",
+          "sec": "atouts-d-armure-magique",
+          "secOcc": 1,
+          "row": "89–96",
+          "col": "Capacité",
+          "sum": "1c5a93e53b0009e4"
+        }
+      ]
+    },
+    "source": {
+      "book": "archives-de-l-empire-2",
+      "page": 63,
+      "note": "ADE II 04 l.369"
+    },
+    "passive": [
+      {
+        "op": "charMod",
+        "characteristic": "endurance",
+        "mod": 5
+      }
+    ],
+    "capabilities": {
+      "objetMagique": true,
+      "armureComplete": true
+    },
+    "artefacts": [
+      "armure"
+    ],
+    "confere": [
+      {
+        "id": "armure-magique"
+      }
+    ]
+  },
+  {
+    "id": "armure-de-chance",
+    "type": "qualities",
+    "label": "Armure de chance",
+    "polarite": "atout",
+    "subType": "armure",
+    "descRef": {
+      "book": "archives-de-l-empire-2",
+      "ch": "04",
+      "parts": [
+        {
+          "kind": "cellule",
+          "sec": "atouts-d-armure-magique",
+          "secOcc": 1,
+          "row": "97–99",
+          "col": "Capacité",
+          "sum": "5b173738de267f3f"
+        }
+      ]
+    },
+    "source": {
+      "book": "archives-de-l-empire-2",
+      "page": 63,
+      "note": "ADE II 04 l.370"
+    },
+    "capabilities": {
+      "objetMagique": true,
+      "sauvegarde": {
+        "faces": 10,
+        "sens": "auMoins",
+        "indice": 9
+      }
+    },
+    "artefacts": [
+      "armure"
+    ],
+    "confere": [
+      {
+        "id": "armure-magique"
+      }
+    ]
+  },
+  {
+    "id": "bouclier-magique",
+    "type": "qualities",
+    "label": "Bouclier magique",
+    "polarite": "atout",
+    "subType": "arme",
+    "descRef": {
+      "book": "archives-de-l-empire-2",
+      "ch": "04",
+      "parts": [
+        {
+          "kind": "cellule",
+          "sec": "tableau-d-atouts-de-bouclier",
+          "secOcc": 1,
+          "row": "01–45",
+          "col": "Capacité",
+          "sum": "d0cc3978a683dde9"
+        }
+      ]
+    },
+    "source": {
+      "book": "archives-de-l-empire-2",
+      "page": 64,
+      "note": "ADE II 04 l.376, l.385, l.391"
+    },
+    "capabilities": {
+      "objetMagique": true,
+      "premierDegatDuJourIgnore": true
+    },
+    "artefacts": [
+      "bouclier"
+    ]
+  },
+  {
+    "id": "bouclier-en-ithilmar",
+    "type": "qualities",
+    "label": "Bouclier en ithilmar",
+    "polarite": "atout",
+    "subType": "arme",
+    "descRef": {
+      "book": "archives-de-l-empire-2",
+      "ch": "04",
+      "parts": [
+        {
+          "kind": "cellule",
+          "sec": "tableau-d-atouts-de-bouclier",
+          "secOcc": 1,
+          "row": "46–56",
+          "col": "Capacité",
+          "sum": "2e22b4bec1f6a987"
+        }
+      ]
+    },
+    "source": {
+      "book": "archives-de-l-empire-2",
+      "page": 64,
+      "note": "ADE II 04 l.392"
+    },
+    "capabilities": {
+      "objetMagique": true,
+      "encDelta": -1
+    },
+    "artefacts": [
+      "bouclier"
+    ],
+    "confere": [
+      {
+        "id": "bouclier-magique"
+      }
+    ]
+  },
+  {
+    "id": "bouclier-en-gromril",
+    "type": "qualities",
+    "label": "Bouclier en gromril",
+    "polarite": "atout",
+    "subType": "arme",
+    "descRef": {
+      "book": "archives-de-l-empire-2",
+      "ch": "04",
+      "parts": [
+        {
+          "kind": "cellule",
+          "sec": "tableau-d-atouts-de-bouclier",
+          "secOcc": 1,
+          "row": "57–68",
+          "col": "Capacité",
+          "sum": "ac370cdf2c96be40"
+        }
+      ]
+    },
+    "source": {
+      "book": "archives-de-l-empire-2",
+      "page": 64,
+      "note": "ADE II 04 l.393"
+    },
+    "capabilities": {
+      "objetMagique": true,
+      "protectriceMajoree": {
+        "valeur": 1
+      }
+    },
+    "artefacts": [
+      "bouclier"
+    ],
+    "confere": [
+      {
+        "id": "bouclier-magique"
+      }
+    ]
+  },
+  {
+    "id": "bouclier-de-ptolos",
+    "type": "qualities",
+    "label": "Bouclier de Ptolos",
+    "polarite": "atout",
+    "subType": "arme",
+    "descRef": {
+      "book": "archives-de-l-empire-2",
+      "ch": "04",
+      "parts": [
+        {
+          "kind": "cellule",
+          "sec": "tableau-d-atouts-de-bouclier",
+          "secOcc": 1,
+          "row": "69–75",
+          "col": "Capacité",
+          "sum": "70339a04f177e447"
+        }
+      ]
+    },
+    "source": {
+      "book": "archives-de-l-empire-2",
+      "page": 64,
+      "note": "ADE II 04 l.394"
+    },
+    "capabilities": {
+      "objetMagique": true,
+      "protectriceMajoree": {
+        "valeur": 2,
+        "contre": "distance"
+      }
+    },
+    "artefacts": [
+      "bouclier"
+    ],
+    "confere": [
+      {
+        "id": "bouclier-magique"
+      }
+    ]
+  },
+  {
+    "id": "bouclier-de-sort",
+    "type": "qualities",
+    "label": "Bouclier de sort",
+    "polarite": "atout",
+    "subType": "arme",
+    "descRef": {
+      "book": "archives-de-l-empire-2",
+      "ch": "04",
+      "parts": [
+        {
+          "kind": "cellule",
+          "sec": "tableau-d-atouts-de-bouclier",
+          "secOcc": 1,
+          "row": "76–88",
+          "col": "Capacité",
+          "sum": "a47a6938f996271d"
+        }
+      ]
+    },
+    "source": {
+      "book": "archives-de-l-empire-2",
+      "page": 64,
+      "note": "ADE II 04 l.395"
+    },
+    "capabilities": {
+      "objetMagique": true,
+      "sauvegarde": {
+        "faces": 100,
+        "sens": "auPlus",
+        "indice": 30,
+        "contre": "projectileMagique"
+      },
+      "drContreLesProjectilesMagiques": 3
+    },
+    "artefacts": [
+      "bouclier"
+    ],
+    "confere": [
+      {
+        "id": "bouclier-magique"
+      }
+    ]
+  },
+  {
+    "id": "bouclier-enchante",
+    "type": "qualities",
+    "label": "Bouclier enchanté",
+    "polarite": "atout",
+    "subType": "arme",
+    "descRef": {
+      "book": "archives-de-l-empire-2",
+      "ch": "04",
+      "parts": [
+        {
+          "kind": "cellule",
+          "sec": "tableau-d-atouts-de-bouclier",
+          "secOcc": 1,
+          "row": "89–00",
+          "col": "Capacité",
+          "sum": "9a687f2488b777a9"
+        }
+      ]
+    },
+    "source": {
+      "book": "archives-de-l-empire-2",
+      "page": 64,
+      "note": "ADE II 04 l.396"
+    },
+    "capabilities": {
+      "objetMagique": true,
+      "bonusDOpposition": 3
+    },
+    "artefacts": [
+      "bouclier"
+    ],
+    "confere": [
+      {
+        "id": "bouclier-magique"
+      }
+    ]
+  },
+  {
+    "id": "armure-trop-grande",
+    "type": "qualities",
+    "label": "Armure trop grande",
+    "polarite": "defaut",
+    "subType": "armure",
+    "descRef": {
+      "book": "archives-de-l-empire-2",
+      "ch": "04",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "armures-m-agiques",
+          "secOcc": 1,
+          "b0": 1,
+          "b1": 1,
+          "sum": "1aea574ae2495f43"
+        }
+      ]
+    },
+    "source": {
+      "book": "archives-de-l-empire-2",
+      "page": 62,
+      "note": "ADE II 04 l.306"
+    },
+    "capabilities": {
+      "encDelta": 1
+    }
+  },
+  {
+    "id": "brandie-par-un-tyran",
+    "type": "qualities",
+    "label": "Brandie par un tyran",
+    "polarite": "defaut",
+    "subType": "particularite",
+    "descRef": {
+      "book": "archives-de-l-empire-2",
+      "ch": "04",
+      "parts": [
+        {
+          "kind": "cellule",
+          "sec": "l-histoire-des-armes-magiques",
+          "secOcc": 1,
+          "row": "38–44",
+          "col": "Historique de l'arme",
+          "sum": "3142ce9067f5c617"
+        }
+      ]
+    },
+    "source": {
+      "book": "archives-de-l-empire-2",
+      "page": 60,
+      "note": "ADE II 04 l.266"
+    },
+    "maison": "Le livre laisse au MJ qui reconnaît l’arme (ADE II 04 l.256-258) : à l’ouverture d’un combat, chaque adversaire qui voit le porteur tente le Test de Savoir (Histoire) Difficile (–20) que le livre donne au possesseur, sur son Intelligence s’il n’a pas la Compétence.",
+    "effects": [
+      {
+        "trigger": "onCombatStart",
+        "on": "temoins",
+        "flow": {
+          "kind": "test",
+          "test": {
+            "skill": {
+              "id": "savoir",
+              "spec": "histoire"
+            },
+            "difficulty": "difficile",
+            "label": "Reconnaître l’arme",
+            "onlyGroups": [
+              "champions-du-peuple"
+            ]
+          },
+          "reussite": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "target",
+              "ops": [
+                {
+                  "op": "grantPsychTrait",
+                  "psychType": {
+                    "id": "prejuge"
+                  },
+                  "envers": "porteur"
+                }
+              ]
+            }
+          },
+          "echec": {
+            "kind": "sequence",
+            "etapes": []
+          }
+        }
+      }
+    ],
+    "auFourreau": true
+  },
+  {
+    "id": "heretique",
+    "type": "qualities",
+    "label": "Hérétique",
+    "polarite": "defaut",
+    "subType": "particularite",
+    "descRef": {
+      "book": "archives-de-l-empire-2",
+      "ch": "04",
+      "parts": [
+        {
+          "kind": "cellule",
+          "sec": "l-histoire-des-armes-magiques",
+          "secOcc": 1,
+          "row": "45–51",
+          "col": "Historique de l'arme",
+          "sum": "6b333f39a552eabe"
+        }
+      ]
+    },
+    "source": {
+      "book": "archives-de-l-empire-2",
+      "page": 60,
+      "note": "ADE II 04 l.267"
+    },
+    "maison": "Le livre laisse au MJ qui reconnaît l’arme (ADE II 04 l.256-258) : à l’ouverture d’un combat, chaque adversaire qui voit le porteur tente le Test de Savoir (Histoire) Difficile (–20) que le livre donne au possesseur, sur son Intelligence s’il n’a pas la Compétence.",
+    "effects": [
+      {
+        "trigger": "onCombatStart",
+        "on": "temoins",
+        "flow": {
+          "kind": "test",
+          "test": {
+            "skill": {
+              "id": "savoir",
+              "spec": "histoire"
+            },
+            "difficulty": "difficile",
+            "label": "Reconnaître l’arme",
+            "argGroup": true,
+            "exceptGroups": [
+              "sans-raison"
+            ]
+          },
+          "reussite": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "target",
+              "ops": [
+                {
+                  "op": "grantPsychTrait",
+                  "psychType": {
+                    "id": "animosite"
+                  },
+                  "envers": "porteur"
+                }
+              ]
+            }
+          },
+          "echec": {
+            "kind": "sequence",
+            "etapes": []
+          }
+        }
+      }
+    ],
+    "specsSource": "groupesDAppartenance",
+    "auFourreau": true
+  },
+  {
+    "id": "ensorcelee",
+    "type": "qualities",
+    "label": "Ensorcelée",
+    "polarite": "defaut",
+    "subType": "particularite",
+    "descRef": {
+      "book": "archives-de-l-empire-2",
+      "ch": "04",
+      "parts": [
+        {
+          "kind": "cellule",
+          "sec": "l-histoire-des-armes-magiques",
+          "secOcc": 1,
+          "row": "52–56",
+          "col": "Historique de l'arme",
+          "sum": "55cb2a87804da488"
+        }
+      ]
+    },
+    "source": {
+      "book": "archives-de-l-empire-2",
+      "page": 60,
+      "note": "ADE II 04 l.268"
+    },
+    "maison": "Le livre laisse au MJ qui reconnaît l’arme (ADE II 04 l.256-258) : à l’ouverture d’un combat, chaque adversaire qui voit le porteur tente le Test de Savoir (Histoire) Difficile (–20) que le livre donne au possesseur, sur son Intelligence s’il n’a pas la Compétence.",
+    "effects": [
+      {
+        "trigger": "onCombatStart",
+        "on": "temoins",
+        "flow": {
+          "kind": "test",
+          "test": {
+            "skill": {
+              "id": "savoir",
+              "spec": "histoire"
+            },
+            "difficulty": "difficile",
+            "label": "Reconnaître l’arme",
+            "exceptGroups": [
+              "sans-raison"
+            ]
+          },
+          "reussite": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "target",
+              "ops": [
+                {
+                  "op": "grantPsychTrait",
+                  "psychType": {
+                    "id": "animosite"
+                  },
+                  "envers": "porteur"
+                }
+              ]
+            }
+          },
+          "echec": {
+            "kind": "sequence",
+            "etapes": []
+          }
+        }
+      }
+    ],
+    "auFourreau": true
+  },
+  {
+    "id": "source-de-corruption-mineure",
+    "type": "qualities",
+    "label": "Source de Corruption mineure",
+    "polarite": "defaut",
+    "subType": "particularite",
+    "descRef": {
+      "book": "archives-de-l-empire-2",
+      "ch": "04",
+      "parts": [
+        {
+          "kind": "cellule",
+          "sec": "l-histoire-des-armes-magiques",
+          "secOcc": 1,
+          "row": "52–56",
+          "col": "Historique de l'arme",
+          "sum": "55cb2a87804da488"
+        }
+      ]
+    },
+    "source": {
+      "book": "archives-de-l-empire-2",
+      "page": 60,
+      "note": "ADE II 04 l.268"
+    },
+    "maison": "Le livre ne dit pas à quelle fréquence la source expose son porteur (ADE II 04 l.268) : une fois par jour.",
+    "effects": [
+      {
+        "trigger": "onDayStart",
+        "on": "soi",
+        "flow": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "target",
+            "ops": [
+              {
+                "op": "corruptionExposure",
+                "level": "mineure"
+              }
+            ]
+          }
+        }
+      }
+    ],
+    "auFourreau": true
+  },
+  {
+    "id": "prete-au-combat",
+    "type": "qualities",
+    "label": "Prête au combat",
+    "polarite": "atout",
+    "subType": "particularite",
+    "descRef": {
+      "book": "archives-de-l-empire-2",
+      "ch": "04",
+      "parts": [
+        {
+          "kind": "cellule",
+          "sec": "l-histoire-des-armes-magiques",
+          "secOcc": 1,
+          "row": "57–73",
+          "col": "Historique de l'arme",
+          "sum": "ca30c1e67d1fff25"
+        }
+      ]
+    },
+    "source": {
+      "book": "archives-de-l-empire-2",
+      "page": 60,
+      "note": "ADE II 04 l.269"
+    },
+    "maison": "Le livre réserve l’effet à ceux qui reconnaissent et respectent l’arme (ADE II 04 l.269) : l’interlocuteur d’un Test de scène est de ceux-là.",
+    "capabilities": {
+      "echelonAuDessus": [
+        "intimidation",
+        "commandement",
+        "charme"
+      ]
+    },
+    "auFourreau": true
+  },
+  {
+    "id": "tristement-celebre",
+    "type": "qualities",
+    "label": "Tristement célèbre",
+    "polarite": "defaut",
+    "subType": "particularite",
+    "descRef": {
+      "book": "archives-de-l-empire-2",
+      "ch": "04",
+      "parts": [
+        {
+          "kind": "cellule",
+          "sec": "l-histoire-des-armes-magiques",
+          "secOcc": 1,
+          "row": "74–80",
+          "col": "Historique de l'arme",
+          "sum": "5f8620869f34b7a7"
+        }
+      ]
+    },
+    "source": {
+      "book": "archives-de-l-empire-2",
+      "page": 60,
+      "note": "ADE II 04 l.270"
+    },
+    "maison": "Le livre laisse au MJ qui reconnaît l’arme (ADE II 04 l.256-258) : à l’ouverture d’un combat, chaque adversaire qui voit le porteur tente le Test de Savoir (Histoire) Difficile (–20) que le livre donne au possesseur, sur son Intelligence s’il n’a pas la Compétence.",
+    "effects": [
+      {
+        "trigger": "onCombatStart",
+        "on": "temoins",
+        "flow": {
+          "kind": "test",
+          "test": {
+            "skill": {
+              "id": "savoir",
+              "spec": "histoire"
+            },
+            "difficulty": "difficile",
+            "label": "Reconnaître l’arme",
+            "argGroup": true,
+            "exceptGroups": [
+              "sans-raison"
+            ]
+          },
+          "reussite": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "target",
+              "ops": [
+                {
+                  "op": "grantPsychTrait",
+                  "psychType": {
+                    "id": "haine"
+                  },
+                  "envers": "porteur"
+                }
+              ]
+            }
+          },
+          "echec": {
+            "kind": "sequence",
+            "etapes": []
+          }
+        }
+      }
+    ],
+    "specsSource": "groupesDAppartenance",
+    "auFourreau": true
+  },
+  {
+    "id": "heritage",
+    "type": "qualities",
+    "label": "Héritage",
+    "polarite": "defaut",
+    "subType": "particularite",
+    "descRef": {
+      "book": "archives-de-l-empire-2",
+      "ch": "04",
+      "parts": [
+        {
+          "kind": "cellule",
+          "sec": "l-histoire-des-armes-magiques",
+          "secOcc": 1,
+          "row": "81–89",
+          "col": "Historique de l'arme",
+          "sum": "24850a87345f78ce"
+        }
+      ]
+    },
+    "source": {
+      "book": "archives-de-l-empire-2",
+      "page": 60,
+      "note": "ADE II 04 l.271"
+    }
+  },
+  {
+    "id": "recherchee",
+    "type": "qualities",
+    "label": "Recherchée",
+    "polarite": "defaut",
+    "subType": "particularite",
+    "descRef": {
+      "book": "archives-de-l-empire-2",
+      "ch": "04",
+      "parts": [
+        {
+          "kind": "cellule",
+          "sec": "l-histoire-des-armes-magiques",
+          "secOcc": 1,
+          "row": "90–96",
+          "col": "Historique de l'arme",
+          "sum": "6cab1c6c33c6008f"
+        }
+      ]
+    },
+    "source": {
+      "book": "archives-de-l-empire-2",
+      "page": 60,
+      "note": "ADE II 04 l.272"
     }
   }
 ]

@@ -22,7 +22,8 @@ import {
 } from '../engine/combat';
 import { cibleDuJetDeCombat, evaluateTest, reverseRoll } from '../engine/tests';
 import { makeRNG } from '../engine/dice';
-import { armureUtilisable, recomputeLoadout } from '../engine/items';
+import { recomputeLoadout } from '../engine/items';
+import { armureUtilisable } from '../engine/pieceDArmure';
 import { reglerLaPartie } from './reglesDeLaPartie.testkit';
 import { testScene } from '../scenes/test-fixture';
 import { locationLabel, type Combatant, type HitLocation, type ItemInstance, type Weapon } from '../engine/types';
@@ -102,7 +103,7 @@ describe('aperçu au jet = application, par `compteDuCoup`', () => {
     const { seed, lieu } = jetRelanceHorsDuCorps(44);
     const { apercu, applique, intacte, touche, res } = apercuPuisApplication({ seed, roll: 44, paTouche: 3 }, lieu);
     expect(touche.location).toBe('corps');
-    const attendu = woundsAtCritLocation(res, epee, intacte, lieu);
+    const attendu = woundsAtCritLocation(res, epee, undefined, intacte, lieu);
     expect(attendu, 'les Blessures au lieu relancé, sans les 3 PA du corps').toBeGreaterThan(touche.woundsLost);
     expect(apercu.blessures).toBe(attendu);
     expect(apercu.lieu).toBe(lieu);
@@ -122,8 +123,8 @@ describe('aperçu au jet = application, par `compteDuCoup`', () => {
   it('T1 Bâclée : les Blessures se lisent pièce cassée, et la pièce casse', () => {
     const { seed, lieu } = jetRelanceHorsDuCorps(44);
     const { apercu, applique, intacte, res, apres } = apercuPuisApplication({ seed, roll: 44, pieces: (l) => [piece(['bacle'], 2, [l])] }, lieu);
-    const attendu = woundsAtCritLocation(res, epee, apresDeviations(intacte, lieu, 0, { casse: true }), lieu);
-    expect(attendu, 'LDB 60 l.50 : la pièce cassée ne protège plus').toBe(woundsAtCritLocation(res, epee, intacte, lieu) + 2);
+    const attendu = woundsAtCritLocation(res, epee, undefined, apresDeviations(intacte, lieu, 0, { casse: true }), lieu);
+    expect(attendu, 'LDB 60 l.50 : la pièce cassée ne protège plus').toBe(woundsAtCritLocation(res, epee, undefined, intacte, lieu) + 2);
     expect(apercu.blessures).toBe(attendu);
     expect(apercu.critiques).toBe(1);
     expect(armureUtilisable(apres.items!.find((i) => i.uid === 'p1')!)).toBe(false);
@@ -210,7 +211,7 @@ describe('le verdict de relance naît sur la cible au compte', () => {
 
   it('Projectile sauvé sur une cible déjà à 0 Blessure : le journal nomme la Localisation de touche (LDB 85 l.98, l.278 ; LDB 18 l.53)', () => {
     const { journal, touche } = projectile(0, true);
-    expect(journal).toMatch(new RegExp(`Fléchette sur [^(]+\\(${touche}\\)\\.`));
+    expect(journal).toMatch(new RegExp(`Fléchette sur [^(]+\\(${touche}\\), mais la sauvegarde ignore le coup\\.`));
   });
 });
 

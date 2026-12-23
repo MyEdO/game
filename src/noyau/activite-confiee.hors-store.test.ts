@@ -6,9 +6,9 @@
 import { describe, expect, it } from 'vitest';
 import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { avanceEtapeCascade, draineCascade, poseSansEffet } from './cascade.testkit';
-import { seedBattleRng } from './battleRng';
+import { lesDesA } from './battleRng.testkit';
 import type { CascadeStep } from './pendings';
-import { BOURSE, PRIX, auMercenaire, bourse, differe, drapeau, graineDuD100, jouer, journal, participant, tirerSansEffet } from './interlude.testkit';
+import { BOURSE, PRIX, auMercenaire, bourse, differe, drapeau, jouer, journal, participant, tirerSansEffet } from './interlude.testkit';
 import { chargerSurLeBanc, sauverLeBanc } from './persistance/save.testkit';
 import { validateScene } from './validateScene';
 import { emptyScene } from './monde/scene';
@@ -44,8 +44,7 @@ function engager(e: ConfierUneActivite, coeur: '4e' | '5e' = '4e', apres?: FlowD
 /** Joue l'étape de l'effet différé : l'exécutant, qu'aucun siège ne tient, jette `roll` et sa conséquence suit. Rend son
  *  étape. */
 function jeter(banc: Banc, roll: number): CascadeStep {
-  seedBattleRng(graineDuD100(roll));
-  avanceEtapeCascade(banc.getState);
+  lesDesA(1, roll, () => avanceEtapeCascade(banc.getState));
   const etape = garanti([banc.getState().pendingCascade, ...banc.getState().suspendedCascades].flatMap((c) => c?.participants ?? []).find((e) => e.kind === 'activiteConfiee'), roll, 'étape de l’exécutant');
   expect(etape.result?.roll, 'témoin : le d100 posé').toBe(roll);
   return etape;

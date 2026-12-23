@@ -61,6 +61,7 @@ import {
   materials,
   terrains,
   buildings,
+  modelesDeBatiment,
   apparences,
   gabarits,
   gardeRobe,
@@ -107,6 +108,7 @@ import {
   seaWeather,
   shipConstruction,
   disponibilite,
+  recolte,
   riverNavigation,
   seaCargo,
   landCargo,
@@ -239,6 +241,8 @@ const ARRAYS = {
   // `src/noyau/monde/buildings` reconstruit son index au témoin de VERSION du dataset, si bien
   // qu'une entrée éditée au Codex se voit dans l'éditeur et au rendu sans rechargement.
   buildings,
+  // Modèles de bâtiment, que l'onglet Codex « Modèles de bâtiment » édite.
+  modelesDeBatiment,
   // Sortes d'établissement de lieu, et leurs niveaux, que l'onglet Codex « Établissements » édite (MyEdO/game#5479).
   lieuxServices,
   // Actions de combat : le geste joué nomme son action (`EffectSource` `action`), fiche Codex de sa catégorie.
@@ -353,6 +357,8 @@ const OBJECTS = {
   seaNavigation, seaPerils, seaWeather,
   // #422 (suite) : Disponibilité & Troc (LDB 59) — fiche de règle UNIQUE, même patron.
   disponibilite,
+  // #738 : récolte d'une créature (ZI 13) — fiche de règle UNIQUE, même patron.
+  recolte,
   // #422 : Navigation fluviale (MSRC 7) — fiche de règle UNIQUE, même patron.
   riverNavigation,
   // #3433 : règles de négoce maritime (MDG 15) et terrestre (MSRC 13) — fiches de règle UNIQUES, même patron.
