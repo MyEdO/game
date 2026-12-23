@@ -5,7 +5,6 @@ import {
   bourseDe,
   DESTINATIONS,
   herosDuGroupe,
-  nouvellePartie,
   partir,
   PX_PAR_SALLE,
   recruter,
@@ -14,6 +13,7 @@ import {
   type Heros,
   type Salle,
 } from './index';
+import { partieNeuve } from './salles.testkit';
 import { charger, sauver } from '../sauvegarde';
 import { installerLeStockageDuBanc } from '../../recette/noyau.testkit';
 import { auComptoir } from './outils';
@@ -29,7 +29,7 @@ const SNOTLING: Salle = { type: 'combat', ennemis: ['snotling'], faite: false };
 /** Une partie à la graine `graine`, sous le cœur `coeur` (absent : celui du jeu) : deux recrues du relais restées au
  *  hameau avec 10 CO chacune, les quatre héros de départ partis au Reikwald, leur première salle remplacée par `salle`. */
 function enRoute(salle: Salle, graine = 1, coeur?: Coeur) {
-  const e = nouvellePartie(graine, coeur);
+  const e = partieNeuve(graine, coeur);
   const idsDuGroupe = idsDesHeros(e.roster);
   expect([recruter(e, 0), recruter(e, 0)]).toEqual([null, null]);
   const idsDesRestes = idsDesHeros(e.roster).filter((id) => !idsDuGroupe.includes(id));
@@ -48,7 +48,7 @@ const sous = (hs: readonly Heros[]) => toBrass(bourseDe(hs));
 
 describe('le butin de l’expédition va aux bourses de son groupe (#5219)', () => {
   it('rend au retour le nombre de flèches manquantes aux seuls héros vivants', () => {
-    const e = nouvellePartie(9);
+    const e = partieNeuve(9);
     const ids = idsDesHeros(e.roster).slice(0, 2);
     const [revenant, mort] = ids;
     const fleches = (id: string) => unitesDuTrapping([e.heros(id)!.c], 'fleche');
@@ -192,7 +192,7 @@ describe('le butin de l’expédition va aux bourses de son groupe (#5219)', () 
   });
 
   it('réunit les bourses des morts du groupe et de la réserve avant de diviser leur montant', () => {
-    const e = nouvellePartie(1);
+    const e = partieNeuve(1);
     const [sortant, premier, second, reserve] = idsDesHeros(e.roster);
     try {
       for (const id of [sortant, reserve]) poserLaBourse(e, 1 / PA_PER_CO, [e.heros(id)!]);

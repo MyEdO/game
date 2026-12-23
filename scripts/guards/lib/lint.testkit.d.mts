@@ -20,7 +20,7 @@ export function blocsDeRegle(regle: string): { files: string[]; excludeFiles: st
 export function lintFixtures(fixtures: FixtureLint[], configuration?: object): ResultatLint[]
 export function selectionnerMessages(resultat: ResultatLint, predicate: (message: MessageLint) => boolean): MessageLint[]
 export function creerBancLint(): {
-  lintText(code: string, options: {filePath: string}): ResultatLint[]
-  lintFiles(fichiers: string[]): ResultatLint[]
+  lintText(code: string, options: {filePath: string}): Promise<[ResultatLint]>
+  lintFiles(fichiers: string[]): Promise<ResultatLint[]>
   calculateConfigForFile: typeof configPourFichier
 }
