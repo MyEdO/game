@@ -233,9 +233,6 @@ export interface HeroDetails {
   height?: number;
   eyes?: CouleursDesYeux;
   hair?: CouleurDePersonnage;
-  /** Ambitions à court / long terme (LDB 05 l.730-736). */
-  ambitionShort?: string;
-  ambitionLong?: string;
   /** L'`id` de la rangée imprimée de l'ascendant et celle de chaque demeure céleste (`house`, id de `celestialHouses`) ;
    *  le signe astral vit sur `Combatant.star`. ADE II 03 l.490-514 */
   ascendant?: string;

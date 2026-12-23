@@ -18,21 +18,22 @@ import { intentAllowedFor, seatSlotsRemaining, siegesRequis } from './netOwnersh
 import { chargerLaSave, lireSave, snapshotSave, type SaveGame } from './persistance/save';
 import { initialNet } from './etat';
 import { t } from '../i18n';
-import { applyEffects, effectTargets, messageOpHorsDeSaCible, refusDOuvrirLeFlow, runFlow } from './combatEffects';
+import { applyEffects, effectTargets, messageOpHorsDeSaCible, refusDOuvrirLeFlow, relireLesConditionsDEtat, runFlow } from './combatEffects';
 import { corruptionTarget } from './corruptionFlow';
 import { refusPersonneNePeutTenter } from '../engine/skills';
 import { checkBattleOver } from './combatFlow';
 import { membreParId } from './compagnies';
-import { reglageDuChoixDeFenetre } from './choixDeFenetre';
 import { flowFromEffects, testFlow } from './monde/flow';
 import { lesDesA } from './battleRng.testkit';
 import { testScene } from '../scenes/test-fixture';
 import { EMPTY_FLOW } from '../engine/flowCore';
 import type { Effect } from '../data/schemas/defs-scenes/effets';
+import type { Ambition } from '../data/schemas/defs-scenes/narratif';
+import { emptyNarratif } from './monde/campaignNarratif';
 import type { EffectOp } from '../engine/flowCore';
 import type { Formula, GameOp } from '../engine/ops';
 import type { EntreeDuJournal, RaisonDuRefus } from '../engine/journal';
-import { modeleDe, type AxeDuHerosDeLaSeance } from '../engine/modeleDeProgression';
+import { modeleDe } from '../engine/modeleDeProgression';
 import { tableTotale } from '../lib/tableTotale';
 import { createHero } from '../engine/character';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
@@ -226,6 +227,20 @@ const pxA = (amount: Formula, cible: Pick<EffectOp, 'on' | 'heroId'> = { on: 'gr
 const gagner = (banc: Banc, ...effets: Effect[]) => applyEffects(banc.getState, banc.setState, effets);
 /** Les faits `px` des entrées `e` : cible, valeur, nom, source. */
 const faitsDePx = (e: readonly EntreeDuJournal[]) => e.flatMap((x) => (x.sorte === 'fait' && x.fait.genre === 'px' ? [[x.fait.cible, x.fait.valeur, x.nom, x.source]] : []));
+/** L'Ambition `id` de la sorte `sorte` : une étape `<id>-faite`, au drapeau `id`, et `apres`. */
+const ambition = (id: string, sorte: Ambition['sorte']['id'], apres: Ambition['etapes'] = []): Ambition =>
+  ({ id, titre: id, desc: id, sorte: { id: sorte }, etapes: [{ id: `${id}-faite`, desc: id, quand: { kind: 'flag', expr: id } }, ...apres] });
+/** Le banc `banc` au narratif de trois Ambitions : `affaire`, du groupe, et `dette`, personnelle, à court terme ;
+ *  `voyage`, à long terme, dont la seconde étape ne se solde pas. */
+const avecDesAmbitions = (banc: Banc): void => banc.setState({ campaignNarratif: { ...emptyNarratif(), ambitions: [
+  ambition('affaire', 'ambition-de-groupe-courte'), ambition('dette', 'ambition-courte'),
+  ambition('voyage', 'ambition-longue', [{ id: 'voyage-fini', desc: 'voyage', quand: { kind: 'flag', expr: 'jamais' } }]),
+] } });
+/** Pose l'Ambition `id` au héros `heroId`, ou au groupe, et solde sa première étape. */
+function accomplir(banc: Banc, id: string, heroId?: string): void {
+  gagner(banc, { type: 'poserAmbition', ambitionId: id, ...(heroId ? { heroId } : {}) }, { type: 'setFlag', flag: id });
+  relireLesConditionsDEtat(banc.getState, banc.setState);
+}
 
 /** Un combat réel sur la scène de test, ses ennemis posés morts : `checkBattleOver` le gagne. */
 function enCombat(banc: Banc, onVictory?: Effect[]): void {
@@ -305,37 +320,28 @@ describe('la moitié des PX du patron (lot C)', () => {
     expect(banc.getState().pendingVictory?.xp).toEqual({ a: 30, b: 15, c: 30 });
   });
 
-  it('fin de séance : Ambitions au patron, la moitié à l’Homme de main, ses cases d’Ambition fermées', () => {
+  it('l’Ambition accomplie, du groupe puis du patron : la moitié à l’Homme de main, un crédit nommé par héros payé', () => {
     const banc = lie();
-    banc.setState((s) => ({ net: { ...s.net, gmSeat: 0 }, finDeSeance: { heros: { a: { ambitionPersonnelleCourte: true } }, groupe: { ambitionCourte: true } } }));
-    const refus = (axe: AxeDuHerosDeLaSeance, id: string) =>
-      reglageDuChoixDeFenetre(banc.getState(), 'finDeSeance', axe, id).valeurs?.map((v) => v.refus);
-    expect(refus('ambitionPersonnelleCourte', 'b')).toEqual([{ motif: 'hommeDeMainMoitieDesPx' }, { motif: 'hommeDeMainMoitieDesPx' }]);
-    expect(refus('ambitionPersonnelleLongue', 'b')).toEqual([{ motif: 'hommeDeMainMoitieDesPx' }, { motif: 'hommeDeMainMoitieDesPx' }]);
-    expect(refus('ambitionPersonnelleCourte', 'a')).toEqual([null, null]);
+    avecDesAmbitions(banc);
     const entrees = capterLesEntrees(banc);
-    expect(gains(banc, () => banc.getState().fenetreValider('finDeSeance'))).toEqual({ a: 100, b: 50, c: 50, r: 0 });
-    const groupe = { libelle: t('verbe.finDeSeance.ambitionCourte') };
-    const perso = { libelle: t('verbe.finDeSeance.ambitionPersonnelleCourte') };
-    expect(faitsDePx(entrees).map(([cible, n, , source]) => [cible, n, source]), 'un crédit et une ligne par case').toEqual([
-      ['a', 50, groupe], ['b', 25, groupe], ['c', 50, groupe], ['a', 50, perso], ['b', 25, perso],
-    ]);
+    expect(gains(banc, () => { accomplir(banc, 'affaire'); accomplir(banc, 'dette', 'a'); })).toEqual({ a: 100, b: 50, c: 50, r: 0 });
+    const [groupe, perso] = ['affaire', 'dette'].map((titre) => ({ libelle: t('ambition.auSolde', { titre }) }));
+    expect(faitsDePx(entrees).map(([cible, n, , source]) => [cible, n, source])).toEqual([['a', 50, groupe], ['b', 25, groupe], ['c', 50, groupe], ['a', 50, perso], ['b', 25, perso]]);
   });
 
-  it('fin de séance 5e : le progrès du patron rapporte la moitié à son Homme de main, dont la case est fermée (CRB 017 l.23 ; CRB 101 l.17)', () => {
+  it('5e : le progrès du patron, payé à la fin de la séance, rapporte la moitié à son Homme de main (CRB 017 l.23 ; CRB 101 l.17)', () => {
     const banc = lie();
-    banc.setState((s) => ({ ...ecrireActeur(s, ['a', 'b', 'c'], (h) => ({ ...h, progression: '5e' })), net: { ...s.net, gmSeat: 0 } }));
-    banc.setState({ finDeSeance: { heros: { a: { ambitionPersonnelleProgres: true } }, groupe: {} } });
-    const refus = (axe: AxeDuHerosDeLaSeance, id: string) =>
-      reglageDuChoixDeFenetre(banc.getState(), 'finDeSeance', axe, id).valeurs?.map((v) => v.refus);
-    expect(refus('ambitionPersonnelleProgres', 'b')).toEqual([{ motif: 'hommeDeMainMoitieDesPx' }, { motif: 'hommeDeMainMoitieDesPx' }]);
-    expect(gains(banc, () => banc.getState().fenetreValider('finDeSeance'))).toEqual({ a: 50, b: 25, c: 0, r: 0 });
+    avecDesAmbitions(banc);
+    banc.setState((s) => ecrireActeur(s, ['a', 'b', 'c'], (h) => ({ ...h, progression: '5e' })));
+    accomplir(banc, 'voyage', 'a');
+    expect(gains(banc, () => gagner(banc, { type: 'sessionEnd' }))).toEqual({ a: 50, b: 25, c: 0, r: 0 });
   });
 
-  it('fin de séance : un patron mort ne reçoit rien de l’Ambition du groupe, ni son Homme de main', () => {
+  it('un patron mort ne reçoit rien de l’Ambition du groupe, ni son Homme de main', () => {
     const banc = lie();
-    banc.setState((s) => ({ ...ecrireActeur(s, 'a', (h) => ({ ...h, dead: true })), finDeSeance: { heros: {}, groupe: { ambitionCourte: true } } }));
-    expect(gains(banc, () => banc.getState().fenetreValider('finDeSeance'))).toEqual({ a: 0, b: 0, c: 50, r: 0 });
+    avecDesAmbitions(banc);
+    banc.setState((s) => ecrireActeur(s, 'a', (h) => ({ ...h, dead: true })));
+    expect(gains(banc, () => accomplir(banc, 'affaire'))).toEqual({ a: 0, b: 0, c: 50, r: 0 });
   });
 
   it('intermède : la rangée à PX du patron rapporte la moitié à son Homme de main, la sienne ne lui rapporte rien', () => {

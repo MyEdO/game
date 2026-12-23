@@ -538,7 +538,7 @@ export function rendreLeCarnet(etat: Jeu, depuis?: number): string[] {
     ...objectifs.flatMap((o) => o.nature === 'objectif'
       ? [`objectif ${o.objectif.nom} (${o.objectif.id})${o.poseur ? ` · poseur ${o.poseur.nom}` : ''}${o.echeance === undefined ? '' : ` · échéance jour ${o.echeance}`}${o.montantAuSolde === undefined ? '' : ` · ${formatMoney(fromBrass(o.montantAuSolde))}`} · ${o.etat}`]
       : [`ambition ${o.ambition.nom} (${o.ambition.id})${o.porteur ? ` · ${o.porteur.nom}` : ''}${o.accomplie ? ' · accomplie' : ''}`, ...o.etapes.map((e) => `  étape ${e.etape.nom} (${e.etape.id}) · ${e.franchie ? 'franchie' : 'à faire'}`)]),
-    ...choix.flatMap((c) => [`choix d’Ambition · ${c.heros?.nom ?? 'groupe'}${c.refus ? ` · ${c.refus}` : ''}`,
+    ...choix.flatMap((c) => [`choix d’Ambition · ${c.heros?.nom ?? 'groupe'} · ${c.place.nom}${c.refus ? ` · ${c.refus}` : ''}`,
       ...c.offertes.map((o) => `  ${o.ambition.nom} : ${o.etapes.map((e) => e.nom).join(' ')} · ${o.choisir.verbe}(${o.choisir.args.join(', ')})`)]),
   ].flatMap((ligne) => ligne.length > BORNES.largeur ? replier(ligne) : [ligne]);
   if (!lignes.length) return ['carnet vide'];

@@ -1,12 +1,13 @@
 /**
  * L'Ambition en étapes que le jeu constate (MyEdO/game#7019) : l'Effet `poserAmbition` pose toutes les étapes d'une
  * Ambition personnelle du narratif au héros désigné, chacune un objectif de la pile porté par lui (`{ heros }`), soldé
- * quand son `quand`, jugé sur lui seul, devient vrai, échoué s'il meurt ; la fin de séance lit son progrès au solde
- * (`casesConstatees`) au lieu de la coche. CRB 017 l.23, l.25. Une Ambition de groupe va au porteur du Flow du héros
- * désigné, la partie pour le groupe (MyEdO/game#7020). LDB 05 l.816, l.837, l.841 ; CRB 017 l.68, l.70. Sous le modèle 5e,
- * l'Ambition accomplie se paie au solde de sa dernière étape, une fois ; une partie du cœur 5e passe ses séances sans
- * fenêtre, à l'Effet `sessionEnd` et à l'ouverture d'un interlude ; le carnet fixe l'Ambition d'un emplacement
- * (`fixerLAmbition`). CRB 017 l.13, l.25, l.70 ; CRB 076 l.73 ; CRB 101 l.17 ; MyEdO/game#7315
+ * quand son `quand`, jugé sur lui seul, devient vrai, échoué s'il meurt ; la fin de séance paie son progrès.
+ * CRB 017 l.23, l.25. Une Ambition de groupe va au porteur du Flow du héros
+ * désigné, la partie pour le groupe (MyEdO/game#7020). CRB 017 l.68. L'Ambition
+ * accomplie se paie au solde de sa dernière étape, une fois, à chaque héros sous son édition ; la séance s'achève à l'Effet
+ * `sessionEnd` et à l'ouverture d'un interlude ; le carnet fixe l'Ambition d'un emplacement (`fixerLAmbition`), un par place
+ * des sortes d'Ambition sous le cœur de la partie (`sortesDAmbition.json`). LDB 05 l.732, l.795-841 ; CRB 017 l.13, l.25,
+ * l.70 ; CRB 076 l.73 ; CRB 101 l.17 ; MyEdO/game#7315 ; MyEdO/game#7318
  */
 import { describe, expect, it } from 'vitest';
 import { capterLesEntrees, catalogueDuBanc, catalogueDuJeu5e, ouvrirLeBanc, type Banc } from './banc.testkit';
@@ -23,7 +24,6 @@ import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { applyEffects, relireLesConditionsDEtat } from './combatEffects';
 import { premierTour } from './tourDeCampagne';
 import { lireSave, snapshotSave } from './persistance/save';
-import { reglageDuChoixDeFenetre } from './choixDeFenetre';
 import { carnetEnVue } from './campagne';
 import { intentAllowedFor } from './netOwnership';
 import { initialNet, type Objective } from './etat';
@@ -38,7 +38,7 @@ const CARTE = { id: 'carte', label: 'Carte', routes: [], places: [{ id: BOURG, l
 /** L'Ambition `vengeance` : l'étape `premier`, une bourse d'au moins 150 sous de cuivre, puis l'étape `second`, au
  *  drapeau `second`. */
 const VENGEANCE: Ambition = {
-  id: 'vengeance', titre: 'Venger les siens.', desc: 'Le récit.',
+  id: 'vengeance', titre: 'Venger les siens.', desc: 'Le récit.', sorte: { id: 'ambition-longue' },
   etapes: [
     { id: 'premier', desc: 'Réunir la prime.', quand: { kind: 'money', atLeast: { brass: 150 } } },
     { id: 'second', desc: 'Abattre le dernier.', quand: { kind: 'flag', expr: 'second' } },
@@ -47,16 +47,21 @@ const VENGEANCE: Ambition = {
 
 /** L'Ambition de groupe `huatl`, à court terme : l'étape `carte`, au drapeau `carte` de son porteur. */
 const HUATL: Ambition = {
-  id: 'huatl', titre: 'Trouver une carte de Huatl.', desc: 'Le récit.', groupe: 'ambitionCourte',
+  id: 'huatl', titre: 'Trouver une carte de Huatl.', desc: 'Le récit.', sorte: { id: 'ambition-de-groupe-courte' },
   etapes: [{ id: 'carte', desc: 'Tenir la carte.', quand: { kind: 'flag', expr: 'carte' } }],
 };
 /** L'Ambition de groupe `tlaxtlan`, à long terme : l'étape `monuments`, au drapeau `monuments` de son porteur. */
 const TLAXTLAN: Ambition = {
-  id: 'tlaxtlan', titre: 'Abattre les monuments.', desc: 'Le récit.', groupe: 'ambitionLongue',
+  id: 'tlaxtlan', titre: 'Abattre les monuments.', desc: 'Le récit.', sorte: { id: 'ambition-de-groupe-longue' },
   etapes: [{ id: 'monuments', desc: 'Abattre les monuments.', quand: { kind: 'flag', expr: 'monuments' } }],
 };
+/** L'Ambition personnelle `dette`, à court terme : l'étape `dette-payee`, au drapeau `dette` de son héros. */
+const DETTE: Ambition = {
+  id: 'dette', titre: 'Payer sa dette.', desc: 'Le récit.', sorte: { id: 'ambition-courte' },
+  etapes: [{ id: 'dette-payee', desc: 'Payer.', quand: { kind: 'flag', expr: 'dette' } }],
+};
 
-/** Le banc au Bourg, le paquet portant `VENGEANCE`, `HUATL` et `TLAXTLAN`, au cœur 4e, ou 5e sous `coeur5e` : les
+/** Le banc au Bourg, le paquet portant `VENGEANCE`, `DETTE`, `HUATL` et `TLAXTLAN`, au cœur 4e, ou 5e sous `coeur5e` : les
  *  héros 5e `a1` et `a2`, chacun à 100 sous de cuivre. */
 function ouvrir(coeur5e = false): Banc {
   resetSceneRegistry();
@@ -65,7 +70,7 @@ function ouvrir(coeur5e = false): Banc {
   const g = banc.getState;
   const scene = emptyScene('scene-bourg', 6, 6);
   scene.entities.push({ id: 'hs', kind: 'heroStart', pos: { x: 0, y: 0 } });
-  g().chargerLeProjet({ scenes: [scene], entryId: 'scene-bourg', worldMap: CARTE, narratif: { ...emptyNarratif(), ambitions: [VENGEANCE, HUATL, TLAXTLAN] }, projet: null });
+  g().chargerLeProjet({ scenes: [scene], entryId: 'scene-bourg', worldMap: CARTE, narratif: { ...emptyNarratif(), ambitions: [VENGEANCE, DETTE, HUATL, TLAXTLAN] }, projet: null });
   for (const id of ['a1', 'a2']) g().recruterLeHeros(engage(id, undefined, catalogue));
   banc.setState((s) => ecrireActeur(s, ['a1', 'a2'], (h) => ({ ...withBourseMoney(h, fromBrass(100), idsDeTest), progression: '5e' as const, xp: 0 })));
   return banc;
@@ -78,11 +83,8 @@ const pile = (banc: Banc) => banc.getState().objectives.map(vue);
 const archive = (banc: Banc) => banc.getState().objectifsSoldes.map(vue);
 const enBourse = (banc: Banc, id: string, brass: number) => banc.setState((s) => ecrireActeur(s, id, (h) => withBourseMoney(h, fromBrass(brass), idsDeTest)));
 const px = (banc: Banc, id: string) => garanti(placeDuHeros(banc.getState(), id), id, 'héros placé').heros.xp ?? 0;
-/** La fin de séance ouverte par le scénario (`sessionEnd`), puis terminée. */
-const finDeSeance = (banc: Banc) => {
-  applyEffects(banc.getState, banc.setState, [{ type: 'sessionEnd' }]);
-  banc.getState().fenetreValider('finDeSeance');
-};
+/** La séance que le scénario termine (`sessionEnd`). */
+const finDeSeance = (banc: Banc) => applyEffects(banc.getState, banc.setState, [{ type: 'sessionEnd' }]);
 
 describe('la clé (porteur, id) distingue deux héros à la même étape', () => {
   it('deux entrées ; chacun la solde à son tour ; les deux soldes lus à la fin de séance', () => {
@@ -142,7 +144,7 @@ describe('la frontière de sauvegarde', () => {
   });
 });
 
-describe('la fin de séance constate les cases d’un héros à étapes (CRB 017 l.23, l.25)', () => {
+describe('la fin de séance paie le progrès d’un héros 5e à étapes (CRB 017 l.23, l.25)', () => {
   it('une étape soldée : progrès réel, 50 PX une fois ; la dernière : 250 au solde, 50 à la séance ; la suivante sans solde : rien', () => {
     const banc = ouvrir();
     poser(banc, 'a1');
@@ -159,19 +161,16 @@ describe('la fin de séance constate les cases d’un héros à étapes (CRB 017
     expect(px(banc, 'a1')).toBe(350);
   });
 
-  it('un héros à étapes ne coche pas : la case vaut le constat ; un héros sans étape coche toujours', () => {
-    const banc = ouvrir();
-    poser(banc, 'a1');
+  it('une Ambition accomplie puis une autre avancée dans la même séance : le progrès ne se paie qu’une fois (CRB 017 l.23)', () => {
+    const banc = ouvrir(true);
+    banc.getState().fixerLAmbition('dette', 'a1');
+    drapeau(banc, 'dette');
+    banc.getState().fixerLAmbition('vengeance', 'a1');
     enBourse(banc, 'a1', 200);
     relire(banc);
-    banc.setState({ net: { ...initialNet(), gmSeat: 0 } });
-    applyEffects(banc.getState, banc.setState, [{ type: 'sessionEnd' }]);
-    const reglage = (pid: string) => reglageDuChoixDeFenetre(banc.getState(), 'finDeSeance', 'ambitionPersonnelleProgres', pid);
-    expect([reglage('a1').courant, (reglage('a1').valeurs ?? []).map((v) => v.refus)]).toEqual([true, [{ motif: 'caseConstateeParLeScenario' }, { motif: 'caseConstateeParLeScenario' }]]);
-    expect([reglage('a2').courant, (reglage('a2').valeurs ?? []).map((v) => v.refus)]).toEqual([false, [null, null]]);
-    banc.getState().fenetreChoisir('finDeSeance', 'ambitionPersonnelleProgres', true, 'a2');
-    banc.getState().fenetreValider('finDeSeance');
-    expect([px(banc, 'a1'), px(banc, 'a2')]).toEqual([50, 50]);
+    expect(px(banc, 'a1')).toBe(250);
+    finDeSeance(banc);
+    expect([px(banc, 'a1'), archive(banc)]).toEqual([300, []]);
   });
 });
 
@@ -210,6 +209,7 @@ describe('une Ambition de groupe va au porteur du Flow (MyEdO/game#7020)', () =>
   });
 });
 
+const drapeau = (banc: Banc, flag: string) => { applyEffects(banc.getState, banc.setState, [{ type: 'setFlag', flag }]); relire(banc); };
 /** Le Destin de chaque héros de `ids`. */
 const destins = (banc: Banc, ids: readonly string[]) => ids.map((id) => garanti(placeDuHeros(banc.getState(), id), id, 'héros placé').heros.fate);
 /** Les héros `a1` et `a2` rendus au modèle 4e, celui d'un héros sans `progression`. */
@@ -231,25 +231,61 @@ describe('une Ambition de groupe de la partie, accomplie (LDB 05 l.837, l.841 ; 
     expect(archive(banc)).toEqual([['autre', 'libre', 'atteint']]);
   });
 
-  it('4e : la courte remplit la case courte, la longue la case longue, à chaque héros', () => {
+  it('4e : 50 PX pour la courte, 500 pour la longue, à chaque héros, au solde ; rien de plus à la séance', () => {
     const banc = ouvrir();
     au4e(banc);
     poserAuFlowDe(banc, 'huatl', 'a1');
     applyEffects(banc.getState, banc.setState, [{ type: 'setFlag', flag: 'carte' }]);
     relire(banc);
-    finDeSeance(banc);
     expect([px(banc, 'a1'), px(banc, 'a2')]).toEqual([50, 50]);
+    finDeSeance(banc);
     poserAuFlowDe(banc, 'tlaxtlan', 'a1');
     applyEffects(banc.getState, banc.setState, [{ type: 'setFlag', flag: 'monuments' }]);
     relire(banc);
     finDeSeance(banc);
     expect([px(banc, 'a1'), px(banc, 'a2'), archive(banc)]).toEqual([550, 550, []]);
   });
+
+  it('un groupe des deux éditions : chaque héros payé sous la sienne, 500 PX ou 1 Destin', () => {
+    const banc = ouvrir();
+    banc.setState((s) => ecrireActeur(s, 'a1', ({ progression: _progression, ...h }) => h));
+    const [destinDeA1, destinDeA2] = destins(banc, ['a1', 'a2']);
+    poserAuFlowDe(banc, 'tlaxtlan', 'a1');
+    drapeau(banc, 'monuments');
+    finDeSeance(banc);
+    expect([px(banc, 'a1'), px(banc, 'a2'), ...destins(banc, ['a1', 'a2'])]).toEqual([500, 0, destinDeA1, (destinDeA2 ?? 0) + 1]);
+  });
+
+  it('un héros mort ne reçoit rien', () => {
+    const banc = ouvrir();
+    au4e(banc);
+    poserAuFlowDe(banc, 'huatl', 'a1');
+    banc.setState((s) => ecrireActeur(s, 'a2', (h) => ({ ...h, dead: true })));
+    drapeau(banc, 'carte');
+    expect([px(banc, 'a1'), px(banc, 'a2')]).toEqual([50, 0]);
+  });
 });
 
-/** Le carnet : ses emplacements d'Ambition, chacun à son id, l'Ambition qu'il tient et celles qu'il offre. */
-const choix = (banc: Banc) => carnetEnVue(banc.getState()).choix.map((c) => [c.id, c.tenue, c.offertes.map((o) => o.ambition.id)]);
-const drapeau = (banc: Banc, flag: string) => { applyEffects(banc.getState, banc.setState, [{ type: 'setFlag', flag }]); relire(banc); };
+describe('l’Ambition personnelle d’un héros 4e, accomplie (LDB 05 l.795-799)', () => {
+  it('la courte : 50 PX, la longue : 500 PX, au solde de la dernière étape ; le progrès d’une étape ne rapporte rien', () => {
+    const banc = ouvrir();
+    au4e(banc);
+    banc.getState().fixerLAmbition('dette', 'a1');
+    banc.getState().fixerLAmbition('vengeance', 'a1');
+    drapeau(banc, 'dette');
+    expect(px(banc, 'a1')).toBe(50);
+    enBourse(banc, 'a1', 200);
+    relire(banc);
+    finDeSeance(banc);
+    expect(px(banc, 'a1')).toBe(50);
+    drapeau(banc, 'second');
+    expect(px(banc, 'a1')).toBe(550);
+  });
+});
+
+/** Le carnet : ses emplacements d'Ambition, chacun à son porteur (`groupe` pour le groupe) et à sa place, l'Ambition qu'il
+ *  tient et celles qu'il offre. */
+const choix = (banc: Banc) => carnetEnVue(banc.getState()).choix.map((c) => [c.heros?.id ?? 'groupe', c.place.id, c.tenue, c.offertes.map((o) => o.ambition.id)]);
 
 describe('une étape franchie se consigne et ne se repaie jamais (MyEdO/game#7315)', () => {
   it('l’Ambition accomplie, reposée, ne pose ni ne rapporte plus rien ; le carnet la dit accomplie', () => {
@@ -285,12 +321,12 @@ describe('une étape franchie se consigne et ne se repaie jamais (MyEdO/game#731
     applyEffects(banc.getState, banc.setState, [{ type: 'setObjective', id: 'contrat', titre: 'Le contrat', desc: 'Le contrat.', quand: { kind: 'flag', expr: 'second' }, auSolde: { kind: 'effet', effet: { type: 'sessionEnd' } } }]);
     enBourse(banc, 'a1', 200);
     drapeau(banc, 'second');
-    expect([px(banc, 'a1'), banc.getState().finDeSeance]).toEqual([300, null]);
+    expect(px(banc, 'a1')).toBe(300);
   });
 });
 
-describe('une partie du cœur 5e passe ses séances sans fenêtre (CRB 076 l.73)', () => {
-  it('l’Effet `sessionEnd` : le progrès payé et la Chance rendue, sans fenêtre', () => {
+describe('la séance s’achève (LDB 17 l.41 ; CRB 076 l.73)', () => {
+  it('l’Effet `sessionEnd` : le progrès payé et la Chance rendue', () => {
     const banc = ouvrir(true);
     poser(banc, 'a1');
     enBourse(banc, 'a1', 200);
@@ -298,7 +334,7 @@ describe('une partie du cœur 5e passe ses séances sans fenêtre (CRB 076 l.73)
     banc.setState((s) => ecrireActeur(s, 'a1', (h) => ({ ...h, fortune: 0, fortuneDeBase: 2 })));
     applyEffects(banc.getState, banc.setState, [{ type: 'sessionEnd' }]);
     const a1 = garanti(placeDuHeros(banc.getState(), 'a1'), 'a1', 'héros placé').heros;
-    expect([a1.xp, (a1.fortune ?? 0) > 0, banc.getState().finDeSeance]).toEqual([50, true, null]);
+    expect([a1.xp, (a1.fortune ?? 0) > 0]).toEqual([50, true]);
   });
 
   it('la réserve de la compagnie du groupe regagne aussi sa Chance', () => {
@@ -309,31 +345,70 @@ describe('une partie du cœur 5e passe ses séances sans fenêtre (CRB 076 l.73)
     expect(garanti(placeDuHeros(banc.getState(), 'a2'), 'a2', 'héros placé').heros.fortune).toBeGreaterThan(0);
   });
 
-  it('l’ouverture d’un interlude passe la séance ; sous une partie du cœur 4e, non', () => {
-    for (const [coeur5e, attendu] of [[true, 50], [false, 0]] as const) {
-      const banc = ouvrir(coeur5e);
-      poser(banc, 'a1');
-      enBourse(banc, 'a1', 200);
-      relire(banc);
-      banc.actions.ouvrirLInterlude(1);
-      expect(banc.getState().interlude).not.toBeNull();
-      expect(px(banc, 'a1')).toBe(attendu);
-    }
+  it('portée par un membre d’une autre compagnie, l’Effet `sessionEnd` n’achève rien (MyEdO/game#7093)', () => {
+    const banc = ouvrir();
+    bande(banc);
+    poser(banc, 'a1');
+    enBourse(banc, 'a1', 200);
+    relire(banc);
+    applyEffects(banc.getState, banc.setState, [{ type: 'sessionEnd' }], undefined, undefined, { heroId: 'm1' });
+    expect(px(banc, 'a1')).toBe(0);
+    applyEffects(banc.getState, banc.setState, [{ type: 'sessionEnd' }], undefined, undefined, { heroId: 'a1' });
+    expect(px(banc, 'a1')).toBe(50);
+  });
+
+  it.each([['5e', true], ['4e', false]] as const)('l’ouverture d’un interlude passe la séance, au cœur %s', (_coeur, coeur5e) => {
+    const banc = ouvrir(coeur5e);
+    poser(banc, 'a1');
+    enBourse(banc, 'a1', 200);
+    relire(banc);
+    banc.actions.ouvrirLInterlude(1);
+    expect(banc.getState().interlude).not.toBeNull();
+    expect(px(banc, 'a1')).toBe(50);
   });
 });
 
-describe('l’Ambition d’un emplacement se fixe au carnet (CRB 017 l.13, l.68)', () => {
-  it('un emplacement par héros, réserve comprise, et un du groupe sous le cœur 5e, deux sous le cœur 4e', () => {
+describe('l’Ambition d’un emplacement se fixe au carnet (LDB 05 l.732, l.812 ; CRB 017 l.13, l.68)', () => {
+  it('sous le cœur 5e, un emplacement par héros, réserve comprise, et un du groupe ; sous le cœur 4e, un à court et un à long terme pour chacun', () => {
     const banc = ouvrir(true);
     banc.getState().mettreEnReserve('a2');
-    expect(choix(banc)).toEqual([['a1', null, ['vengeance']], ['a2', null, ['vengeance']], ['ambitionLongue', null, ['huatl', 'tlaxtlan']]]);
-    expect(choix(ouvrir())).toEqual([['a1', null, ['vengeance']], ['a2', null, ['vengeance']], ['ambitionCourte', null, ['huatl']], ['ambitionLongue', null, ['tlaxtlan']]]);
+    expect(choix(banc)).toEqual([
+      ['a1', 'ambition-longue', null, ['vengeance', 'dette']], ['a2', 'ambition-longue', null, ['vengeance', 'dette']], ['groupe', 'ambition-de-groupe-longue', null, ['huatl', 'tlaxtlan']],
+    ]);
+    expect(choix(ouvrir())).toEqual([
+      ...['a1', 'a2'].flatMap((id) => [[id, 'ambition-courte', null, ['dette']], [id, 'ambition-longue', null, ['vengeance']]]),
+      ['groupe', 'ambition-de-groupe-courte', null, ['huatl']], ['groupe', 'ambition-de-groupe-longue', null, ['tlaxtlan']],
+    ]);
+  });
+
+  it('4e : une Ambition accomplie garde sa place jusqu’à la fin de la séance, puis la rend (LDB 05 l.795, l.837)', () => {
+    const banc = ouvrir();
+    au4e(banc);
+    banc.getState().fixerLAmbition('dette', 'a1');
+    banc.getState().fixerLAmbition('huatl');
+    drapeau(banc, 'dette');
+    drapeau(banc, 'carte');
+    const tenue = (qui: string, place: string) => carnetEnVue(banc.getState()).choix.filter((c) => (c.heros?.id ?? 'groupe') === qui && c.place.id === place).map((c) => [c.tenue, c.refus]);
+    expect([tenue('a1', 'ambition-courte'), tenue('groupe', 'ambition-de-groupe-courte')]).toEqual([[['dette', { motif: 'ambitionEntamee' }]], [['huatl', { motif: 'ambitionEntamee' }]]]);
+    finDeSeance(banc);
+    expect([tenue('a1', 'ambition-courte'), tenue('groupe', 'ambition-de-groupe-courte')], 'rendue, sans autre Ambition à offrir').toEqual([[], []]);
+  });
+
+  it('ce que rapporte une Ambition offerte se lit sur sa sorte, sous l’édition du héros (MyEdO/game#7318)', () => {
+    const banc = ouvrir(true);
+    banc.setState((s) => ecrireActeur(s, 'a1', ({ progression: _progression, ...h }) => h));
+    const offertes = (id: string) => carnetEnVue(banc.getState()).choix.find((c) => c.heros?.id === id)!.offertes.map((o) => [o.ambition.id, o.recompenses]);
+    expect(offertes('a1')).toEqual([['vengeance', { progres: [], accomplissement: [{ px: 500 }] }], ['dette', { progres: [], accomplissement: [{ px: 50 }] }]]);
+    expect(offertes('a2')).toEqual(['vengeance', 'dette'].map((id) => [id, { progres: [{ px: 50 }], accomplissement: [{ px: 250 }] }]));
+    banc.getState().fixerLAmbition('dette', 'a1');
+    drapeau(banc, 'dette');
+    expect(px(banc, 'a1')).toBe(50);
   });
 
   it('un Homme de main n’a pas d’emplacement, et se voit refuser (CRB 101 l.17)', () => {
     const banc = ouvrir(true);
     banc.getState().affecterAuPatron('a2', 'a1');
-    expect(choix(banc).map(([id]) => id)).toEqual(['a1', 'ambitionLongue']);
+    expect(choix(banc).map(([qui]) => qui)).toEqual(['a1', 'groupe']);
     banc.getState().fixerLAmbition('vengeance', 'a2');
     expect([pile(banc), banc.getState().refus?.raison]).toEqual([[], { motif: 'ambitionNonOfferte' }]);
     const avant = destins(banc, ['a1', 'a2']);
@@ -345,22 +420,22 @@ describe('l’Ambition d’un emplacement se fixe au carnet (CRB 017 l.13, l.68)
   it('une Ambition dont une étape est déjà vraie n’est pas offerte (CRB 017 l.23)', () => {
     const banc = ouvrir(true);
     enBourse(banc, 'a1', 200);
-    expect(choix(banc)[0]).toEqual(['a2', null, ['vengeance']]);
+    expect(choix(banc)[0]).toEqual(['a1', 'ambition-longue', null, ['dette']]);
   });
 
   it('fixée, elle pose ses étapes et quitte la liste ; changée, l’ancienne quitte la pile ; avancée, elle attend la séance suivante', () => {
     const banc = ouvrir(true);
     banc.getState().fixerLAmbition('huatl');
-    expect([posees(banc), choix(banc)[2]]).toEqual([[['partie', 'carte']], ['ambitionLongue', 'huatl', ['tlaxtlan']]]);
+    expect([posees(banc), choix(banc)[2]]).toEqual([[['partie', 'carte']], ['groupe', 'ambition-de-groupe-longue', 'huatl', ['tlaxtlan']]]);
     banc.getState().fixerLAmbition('tlaxtlan');
     expect(posees(banc)).toEqual([['partie', 'monuments']]);
     drapeau(banc, 'monuments');
-    expect(choix(banc)[2], 'accomplie, elle libère son emplacement').toEqual(['ambitionLongue', null, ['huatl']]);
+    expect(choix(banc)[2], 'accomplie, elle libère son emplacement').toEqual(['groupe', 'ambition-de-groupe-longue', null, ['huatl']]);
 
     banc.getState().fixerLAmbition('vengeance', 'a1');
     enBourse(banc, 'a1', 200);
     relire(banc);
-    const refus = () => carnetEnVue(banc.getState()).choix.find((c) => c.id === 'a1')?.refus ?? null;
+    const refus = () => carnetEnVue(banc.getState()).choix.find((c) => c.heros?.id === 'a1')?.refus ?? null;
     expect(refus()).toEqual({ motif: 'ambitionEntamee' });
     applyEffects(banc.getState, banc.setState, [{ type: 'sessionEnd' }]);
     expect(refus()).toBeNull();
@@ -370,9 +445,9 @@ describe('l’Ambition d’un emplacement se fixe au carnet (CRB 017 l.13, l.68)
     const banc = ouvrir(true);
     const narratif = garanti(banc.getState().campaignNarratif, 'narratif', 'campagne');
     banc.setState({ campaignNarratif: { ...narratif, affaires: [{ id: 'cite', titre: 'La cité' }], indices: [{ id: 'rumeur', affaireId: 'cite', kind: 'rumeur', titre: 'La rumeur', ambitionId: 'huatl', stades: [{ id: 's1', prose: 'On en parle.' }] }] } });
-    expect(choix(banc)[2]).toEqual(['ambitionLongue', null, ['tlaxtlan']]);
+    expect(choix(banc)[2]).toEqual(['groupe', 'ambition-de-groupe-longue', null, ['tlaxtlan']]);
     applyEffects(banc.getState, banc.setState, [{ type: 'revealClue', indiceId: 'rumeur' }]);
-    expect(choix(banc)[2]).toEqual(['ambitionLongue', null, ['huatl', 'tlaxtlan']]);
+    expect(choix(banc)[2]).toEqual(['groupe', 'ambition-de-groupe-longue', null, ['huatl', 'tlaxtlan']]);
   });
 
   it('en combat, le geste se refuse', () => {

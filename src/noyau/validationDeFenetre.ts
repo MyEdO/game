@@ -12,7 +12,7 @@ import type { ActionsDuNoyau } from './actionsDuNoyau';
 import type { Jeu } from './etat';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import type { Get, Set } from './flowTypes';
-import { estFenetreAValider, seanceDuChapitre, validationDeLaFenetre, type FenetreAValider } from './modalArbiter';
+import { estFenetreAValider, validationDeLaFenetre, type FenetreAValider } from './modalArbiter';
 import { refuserGesteDuSiege } from './refusVisible';
 import type { FermetureDuJet, RaisonDuRefus } from '../engine/journal';
 import { fermetureDuQuorum, jouerOuMarquer } from './sortieDeFenetre';
@@ -33,8 +33,7 @@ type JeuAValider = Jeu & Partial<CatalogueDeLaPartie>;
 
 /** Ce qui ferme maintenant la validation d'une fenêtre ouverte, au-delà de son quorum : la note de la halte que les
  *  bourses du groupe ne couvrent pas (LDB 66), les Événements de la période encore à tirer (LDB 22 l.5), une échoppe sans
- *  achat à répartir, les Revenus qu'un héros doit et peut encore prendre (`obligationDeRevenus`, ADE3 09 l.31, l.55), la
- *  fin de séance que le récap de chapitre termine, la semaine en mer dont un choix n'est plus ouvert
+ *  achat à répartir, les Revenus qu'un héros doit et peut encore prendre (`obligationDeRevenus`, ADE3 09 l.31, l.55), la semaine en mer dont un choix n'est plus ouvert
  *  (`semaineAReprendre`), le Round de bataille dont le Test spectaculaire reste à jouer (`fermetureDuRoundSuivant`). */
 export const FERMETURES_DE_LA_VALIDATION: { readonly [F in FenetreAValider]?: (s: JeuAValider) => FermetureDuJet | null } = {
   repos: (s) => (noteDAubergeCouverte(s, catalogueDu(s)) ? null : 'noteNonCouverte'),
@@ -46,7 +45,6 @@ export const FERMETURES_DE_LA_VALIDATION: { readonly [F in FenetreAValider]?: (s
       ? 'actionEngagee' : null;
   },
   marchand: (s) => (s.merchant?.pendingDistribution?.length ? null : 'rienARepartir'),
-  finDeSeance: seanceDuChapitre,
   activitesEnMer: (s) => {
     if (activitesDuNavireEnResolution(s.pendingSeaActivities)) return 'actionEngagee';
     return semaineAReprendre(s) ? 'choixAReprendre' : null;

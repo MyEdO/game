@@ -307,7 +307,7 @@ export type FermetureDuJet =
   | 'deNonFixable' | 'desFixesInactifs' | 'sansVoieDInversion' | 'sansMenace' | 'sansResistance'
   | 'oppositionsDues' | 'choixCritiqueDu' | 'actionEngagee'
   | 'choixDu' | 'etapeHoteEnAttente' | 'horsSiege' | 'etapesDues' | 'etapesJouees' | 'soinEnCours' | 'acteAChanger' | 'paieDue' | 'halteDeVoyage' | 'herosADesigner'
-  | 'quorumAttendu' | 'noteNonCouverte' | 'evenementsATirer' | 'revenusObliges' | 'rienARepartir' | 'seanceDuChapitre' | 'choixAReprendre'
+  | 'quorumAttendu' | 'noteNonCouverte' | 'evenementsATirer' | 'revenusObliges' | 'rienARepartir' | 'choixAReprendre'
   | 'preparationDeBataille' | 'batailleTerminee' | 'testSpectaculaireDu';
 
 /** Ce que nomme un refus de tentative : le Test d'une Compétence ou d'une Caractéristique, ou une action. */
@@ -619,8 +619,8 @@ export type RaisonDuRefus =
   | { motif: 'aucuneSequence' | 'sequenceAuBilan' | 'reglageAbsent' | 'gesteAbsent' | 'gesteHorsDeSaRangee' | 'secondCoupImpose' | 'chargeEngagee' }
   | { motif: 'pasAidant' | 'aidantPlusFort'; qui: NomDeDonnee; jeteur: NomDeDonnee }
   | { motif: 'tropDAidants'; jeteur: NomDeDonnee; n: number }
-  | { motif: 'choixNonDeclare' | 'fenetreFermee' | 'choixHorsDeSaRangee' | 'choixFerme' | 'choixHorsBornes' | 'seanceSansMJ'
-      | 'caseConstateeParLeScenario' | 'hommeDeMainMoitieDesPx' | 'fenetreSansSortie' | 'fenetreSansValidation' }
+  | { motif: 'choixNonDeclare' | 'fenetreFermee' | 'choixHorsDeSaRangee' | 'choixFerme' | 'choixHorsBornes'
+      | 'fenetreSansSortie' | 'fenetreSansValidation' }
   | { motif: 'abandonDemande' | 'abandonChoixEnCours' | 'abandonEntreDeuxTests' | 'armeDEnfoncementIndisponible' }
   | { motif: 'reglesALHote' | 'reglesVerrouilleesEnCombat' }
   | { motif: 'sansScene' | 'dialogueEnCours' | 'personneNePeutAgir' | 'niExplorationNiCombat' | 'combatTermine' | 'actionArmee'

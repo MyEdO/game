@@ -1687,6 +1687,23 @@ const CODEX_SPECS = {
       }, cat));
     },
   },
+  sortesDAmbition: {
+    label: 'codex.fiche.sortesDAmbition', genre: 'codex.genre.sortesDAmbition', group: 'personnage',
+    // Sa place et ce qu'elle rapporte sous le cœur de la partie. LDB 05 l.793-841 ; CRB 017 l.13-25, l.68-70
+    build: (bibliotheque, cat) => collectionDuCatalogue('sortesDAmbition', cat).map((s) => {
+      const { aLaPlaceDe, auProgres, auSolde } = s.coeurs[coeurDeLaPartie(cat)];
+      return depuisEnveloppe(s, {
+        sections: sections({
+          title: tr('codex.fiche.rapporte'),
+          rows: [
+            ...(auProgres ? [{ t: 'sub' as const, label: tr('carnet.progres') }, ...opRows(auProgres, undefined, cat)] : []),
+            { t: 'sub' as const, label: tr('carnet.accomplissement') }, ...opRows(auSolde, undefined, cat),
+            ...(aLaPlaceDe ? [{ t: 'sub' as const, label: tr('codex.fiche.aLaPlaceDe') }, idRefRow('sortesDAmbition', aLaPlaceDe.id, undefined, undefined, cat)] : []),
+          ],
+        }, ...reverseSections('sortesDAmbition', s.id, bibliotheque, cat)),
+      }, cat);
+    }),
+  },
   skills: {
     label: 'codex.fiche.competences', genre: 'codex.genre.competences', group: 'competences',
     build: (bibliotheque, cat) => collectionDuCatalogue('skills', cat).map((s) => depuisEnveloppe(s, {

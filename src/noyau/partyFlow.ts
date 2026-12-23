@@ -4,11 +4,11 @@
  * (caractéristiques/compétences/talents/carrière, prothèses), consommables de fiche, butin.
  */
 import { entreeDeGeste, type Designe, type EntreeDuJournal, type RaisonDuRefus, type SourceDuFait } from '../engine/journal';
-import { Combatant, CharKey, ItemInstance, MAINS, type EffectSource, type Main } from '../engine/types';
+import { Combatant, CharKey, ItemInstance, MAINS, type Main } from '../engine/types';
 import { actorStatus, statutTenu } from '../engine/social';
 import { catalogueDu } from '../engine/catalogueDu';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
-import { coeurDeLaPartie, entreeDe, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
+import { entreeDe, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 import type { Ambition } from '../data/schemas/defs-scenes/narratif';
 import {
   avecObjet,
@@ -88,20 +88,11 @@ import {
   competenceEnCarriere,
   talentEnCarriere,
   maximaDesReserves,
-  varierLaReserve,
   reporterLaHausseDesMaxima,
 } from '../engine/talentEffects';
-import { champDHistoriqueOuvert, recompenseDeLaSeance } from '../engine/session';
 import {
-  CASE_DU_CHAMP_D_HISTORIQUE,
-  MODELES_DE_PROGRESSION,
+  cleDeProgression,
   modeleDe,
-  pxDuBareme,
-  type AxeDuGroupe,
-  type AxeDuHerosDeLaSeance,
-  type ChampDHistorique,
-  type ModeleDeProgression,
-  type RecompenseDeSeance,
 } from '../engine/modeleDeProgression';
 import { skillCharacteristicById } from '../engine/character';
 import { partieDuBrasInutilisable } from '../engine/bras';
@@ -157,12 +148,9 @@ import { depenserDesActivites } from './opsDIntermede';
 import { memeSpecialisation, type RefDesignee } from '../data/schemas/grammaire/ref';
 import { gainCorruption, ouvrirLaMutationDEntreeDeNiveau, type MutationDEntreeDeNiveau } from './corruptionFlow';
 import { touchActors } from './combatOrParty';
-import { nePeutPasDifferer, applyEffects } from './combatEffects';
+import { nePeutPasDifferer, applyEffects, jouerFlowEntier } from './combatEffects';
 import type { CatalogueDeLaPartie, FabriqueDuNoyau } from './machinerieDuNoyau';
-import type { SortiesDeFenetre } from './sortieDeFenetre';
-import type { ValidationsDeFenetre } from './validationDeFenetre';
-import type { CorpsDesChoix } from './choixDesFenetres';
-import type { IdDeCompagnie, IdDeHeros, IdDeProfil } from './designations';
+import type { IdDeCompagnie, IdDeProfil } from './designations';
 import {
   avecLaCompagnie,
   avecLaReserve,
@@ -933,14 +921,11 @@ export function ecrireLHistorique(get: Get, set: Set, heroId: string, patch: Par
     }
   }
   const membre = membreParId(get(), heroId);
-  const ferme = membre && (Object.keys(CASE_DU_CHAMP_D_HISTORIQUE) as ChampDHistorique[])
-    .find((champ) => patch[champ] !== undefined && !champDHistoriqueOuvert(membre, champ));
   const motivation = patch.motivation === undefined || (membre && !modeleDe(membre).motivation) ? undefined : entreeDe('motivations', patch.motivation, catalogueDu(get()))?.id;
-  if (ferme || (patch.motivation !== undefined && !motivation)) return void refuserGeste(get, set, { motif: 'champFerme' });
+  if (patch.motivation !== undefined && !motivation) return void refuserGeste(get, set, { motif: 'champFerme' });
   set((s) => ecrireActeur(s, heroId, (h) => ({
     ...h,
     motivation: motivation ?? h.motivation,
-    details: { ...h.details, ambitionShort: patch.ambitionShort ?? h.details?.ambitionShort, ambitionLong: patch.ambitionLong ?? h.details?.ambitionLong },
     ...(texte === undefined ? {} : { destinee: { nature: 'proposee', texte } }),
   })));
   const hero = membreParId(get(), heroId);
@@ -964,20 +949,6 @@ function fixerLaDestinee(get: Get, set: Set, heroId: string, texteAttendu: strin
   const hero = membreParId(get(), heroId);
   if (hero) persisterLeHeros(hero, catalogueDu(get()));
 }
-
-/** La fin de séance ouverte (LDB 05 l.793-841 ; LDB 17 l.81 ; CRB 017 l.23-25, l.70) : les cases cochées de chaque héros et du groupe,
- *  que choisit `fenetreChoisir('finDeSeance', …)` et qu'applique `fenetreValider('finDeSeance')`. */
-export interface FinDeSeance {
-  heros: Record<IdDeHeros, Partial<Record<AxeDuHerosDeLaSeance, boolean>>>;
-  groupe: Partial<Record<AxeDuGroupe, boolean>>;
-}
-
-/** Les héros dont la fin de séance coche les cases. */
-export const herosDeLaSeance = (s: Pick<Jeu, 'party'>): Combatant[] => s.party.filter((h) => h.kind === 'heros');
-
-/** La lecture qui fait constater au jeu les cases d'Ambition d'un porteur à étapes (`casesConstatees`), `maison`.
- *  CRB 017 l.23, l.25 ; MyEdO/game#7019 */
-const AMBITION_EN_ETAPES: EffectSource = { kind: 'regle', id: 'ambition-en-etapes' };
 
 type LectureDesAmbitions = Pick<Jeu, 'objectives' | 'objectifsSoldes' | 'etapesFranchies' | 'campaignNarratif'>;
 
@@ -1017,140 +988,50 @@ export function objectifsEnCours(s: LectureDesAmbitions, porteur: PorteurDObject
   });
 }
 
-/** Les cases de la fin de séance que le jeu constate au porteur `porteur` (`AMBITION_EN_ETAPES`) : d'une Ambition
- *  personnelle, le progrès, une de ses étapes soldée depuis la dernière fin de séance, et l'accomplissement,
- *  `ambitionPersonnelleLongue` ; d'une Ambition de groupe, l'accomplissement seul, à la case du groupe que son terme remplit
- *  sous le modèle `modele` (`caseDuTermeDeGroupe`). Accomplie : une étape soldée, aucune à la pile. `undefined` sans
- *  Ambition à la pile ni soldée depuis (`ambitionsDuPorteur`) : ses cases se cochent. SOURCE UNIQUE des cases constatées, lue par la valeur et
- *  le refus de la case (`OUVERTS_DU_CHOIX.finDeSeance`) et par `terminerLaSeance`.
- *  CRB 017 l.23, l.25, l.68, l.70 ; LDB 05 l.837, l.841 ; MyEdO/game#7019 ; MyEdO/game#7020 */
-export function casesConstatees(
-  s: LectureDesAmbitions, porteur: PorteurDObjectif | undefined, modele: Pick<ModeleDeProgression, 'caseDuTermeDeGroupe'>,
-): Partial<Record<AxeDuGroupe | AxeDuHerosDeLaSeance, boolean>> | undefined {
-  const portees = ambitionsDuPorteur(s, porteur).filter(({ enPile, soldees }) => enPile.length > 0 || soldees.length > 0);
-  if (!portees.length) return undefined;
-  const cases: Partial<Record<AxeDuGroupe | AxeDuHerosDeLaSeance, boolean>> = {};
-  const cocher = (axe: AxeDuGroupe | AxeDuHerosDeLaSeance, oui: boolean) => { cases[axe] = (cases[axe] ?? false) || oui; };
-  for (const { ambition, enPile, soldees } of portees) {
-    const accomplie = soldees.length > 0 && enPile.length === 0;
-    if (ambition.groupe !== undefined) cocher(modele.caseDuTermeDeGroupe[ambition.groupe], accomplie);
-    else {
-      cocher('ambitionPersonnelleProgres', soldees.length > 0);
-      cocher('ambitionPersonnelleLongue', accomplie);
-    }
+/** La sorte de l'Ambition `ambition` (`sortesDAmbition.json`). */
+export const sorteDe = (ambition: Pick<Ambition, 'id' | 'sorte'>, cat: Catalogue): EntreeDuDataset<'sortesDAmbition'> =>
+  garanti(entreeDe('sortesDAmbition', ambition.sorte.id, cat), ambition.id, 'sorte de l’Ambition');
+
+/** Paie l'Ambition `ambition` de `porteur` (absent : la partie), au moment `moment` : chaque héros payé reçoit ce que la
+ *  sorte lui rapporte sous son édition, le héros porteur, où qu'il soit placé, ou, quand la partie la porte, chaque héros de
+ *  la compagnie du groupe, réserve comprise ; ses Hommes de main ont leur part de ses PX (`crediterLesPx`).
+ *  LDB 05 l.795-841 ; CRB 017 l.23-25, l.70 ; LDB 75 l.11 ; CRB 101 l.17 ; MyEdO/game#7318 */
+function payerLAmbition(get: Get, set: Set, ambition: Ambition, porteur: PorteurDObjectif | undefined, moment: 'auProgres' | 'auSolde'): void {
+  const s = get();
+  const { coeurs } = sorteDe(ambition, catalogueDu(s));
+  const payes = porteur ? ('heros' in porteur ? [membreParId(s, porteur.heros)] : []) : membresDeLaCompagnieDuGroupe(s);
+  for (const h of payes) {
+    if (!h || h.kind !== 'heros' || !recoitEnPropre(h)) continue;
+    const ops = coeurs[cleDeProgression(h)][moment];
+    if (ops) jouerFlowEntier(applyEffects(get, set, [{ type: 'ops', on: 'heros', heroId: h.id, ops, label: t(`ambition.${moment}`, { titre: ambition.titre }) }], undefined, undefined, { heroId: h.id }));
   }
-  return cases;
-}
-
-/** La partie joue-t-elle ses fins de séance à une fenêtre : son édition n'a pas d'accomplissement payé au solde
- *  (`ModeleDeProgression.accomplissement`). MyEdO/game#7315 */
-export const seanceEnFenetre = (s: CatalogueDeLaPartie): boolean =>
-  MODELES_DE_PROGRESSION[coeurDeLaPartie(s.catalogue)].accomplissement === undefined;
-
-/** Ouvre la fin de séance, aucune case cochée : l'Effet `sessionEnd` (#83), le récap de chapitre (#5295). */
-export function ouvrirLaFinDeSeance(set: Set): void {
-  set({ finDeSeance: { heros: {}, groupe: {} } });
-}
-
-/** Une séance s'achève : à sa fenêtre (`ouvrirLaFinDeSeance`), ou aussitôt (`terminerLaSeance`), selon l'édition de la
- *  partie (`seanceEnFenetre`). CRB 076 l.73 (maison, `moment-de-seance`) ; MyEdO/game#7315 */
-export function passerLaSeance(get: Get, set: Set): void {
-  if (seanceEnFenetre(get())) ouvrirLaFinDeSeance(set);
-  else terminerLaSeance(get, set);
-}
-
-/** Les PX que la récompense `r` rapporte au héros `h`. */
-const pxDeLaRecompense = (h: Combatant, r: RecompenseDeSeance | null): number => (r && 'bareme' in r ? pxDuBareme(h, r) : 0);
-
-/** Les Points de Destin que `r` rapporte à `h`, s'il reçoit en propre (`recoitEnPropre`). */
-const destinDeLaRecompense = (h: Combatant, r: RecompenseDeSeance | null): number => (r && 'destin' in r && recoitEnPropre(h) ? r.destin : 0);
-
-/** Donne à chaque héros `ids` la récompense `recompense` lue sur lui : des PX par `crediterLesPx`, un Point de Destin à qui
- *  reçoit en propre (`recoitEnPropre`) ; une ligne au journal par héros, sous `source`. LDB 05 l.793-841 ; LDB 17 l.41 ; CRB 017 l.23-25, l.70 ; LDB 75 l.11 ; CRB 101 l.17 */
-function recompenser(get: Get, set: Set, ids: readonly string[], recompense: (h: Combatant) => RecompenseDeSeance | null, source: SourceDuFait): void {
-  const lignes = crediterLesPx(get, set, ids, (h) => pxDeLaRecompense(h, recompense(h)), source);
-  set((s) => ecrireActeur(s, [...ids], (h) => {
-    const destin = destinDeLaRecompense(h, recompense(h));
-    if (!destin) return h;
-    const clone: Combatant = structuredClone(h);
-    const fait = varierLaReserve(clone, 'fate', destin);
-    if (fait) lignes.push(entreeDeFait(clone, fait, source));
-    return clone;
-  }));
-  for (const l of lignes) get().ecrireAuJournal(l);
 }
 
 /** Consigne l'objectif atteint `o`, s'il est l'étape d'une Ambition que son porteur n'a pas franchie
- *  (`Jeu.etapesFranchies`) ; la dernière accomplit l'Ambition (`ambitionAccomplie`), payée aussitôt, chaque héros sous son
- *  modèle (`accomplissement`) : au héros porteur, où qu'il soit placé, ou, quand la partie la porte, à chaque héros de la
- *  compagnie du groupe, réserve comprise. CRB 017 l.25, l.70 ; MyEdO/game#7315 */
+ *  (`Jeu.etapesFranchies`) ; la dernière accomplit l'Ambition (`ambitionAccomplie`), payée aussitôt (`payerLAmbition`).
+ *  LDB 05 l.795, l.799, l.837, l.841 ; CRB 017 l.25, l.70 ; MyEdO/game#7315 */
 export function franchirLEtape(get: Get, set: Set, { id, porteur }: Pick<Objective, 'id' | 'porteur'>): void {
   const s = get();
   const ambition = s.campaignNarratif?.ambitions.find((a) => a.etapes.some((e) => e.id === id));
   if (!ambition || s.etapesFranchies.some((f) => memeCleDObjectif(f, { id, porteur }))) return;
   set({ etapesFranchies: [...s.etapesFranchies, { id, ...(porteur ? { porteur } : {}) }] });
-  if (!ambitionAccomplie(get(), ambition, porteur)) return;
-  const duGroupe = porteur ? [] : membresDeLaCompagnieDuGroupe(get()).filter((h) => h.kind === 'heros').map((h) => h.id);
-  const payes = porteur && 'heros' in porteur ? [porteur.heros] : duGroupe;
-  const groupe = ambition.groupe !== undefined;
-  recompenser(get, set, payes, (h) => modeleDe(h).accomplissement?.[groupe ? 'groupe' : 'personnelle'] ?? null,
-    { entite: AMBITION_EN_ETAPES, libelle: t(groupe ? 'verbe.finDeSeance.ambitionLongue' : 'verbe.finDeSeance.ambitionPersonnelleLongue') });
+  if (ambitionAccomplie(get(), ambition, porteur)) payerLAmbition(get, set, ambition, porteur, 'auSolde');
 }
 
-/** Une case de la fin de séance, du groupe ou d'un héros. */
-type CaseDeLaSeance = AxeDuGroupe | AxeDuHerosDeLaSeance;
-
-/** Les héros pour qui la séance s'achève : ceux de sa fenêtre (`herosDeLaSeance`), sans elle toute la compagnie du groupe,
- *  réserve comprise. MyEdO/game#7315 */
-const herosDeLaCloture = (s: Jeu): Combatant[] => (s.finDeSeance ? herosDeLaSeance(s) : membresDeLaCompagnieDuGroupe(s).filter((h) => h.kind === 'heros'));
-
-/** Les cases tenues de la séance qui s'achève, cochées ou constatées par le jeu, à la partie ou chez le héros, sous son
- *  modèle (`casesConstatees`), chacune avec les héros qui la portent. */
-function casesDeLaSeance(s: Jeu): { axe: CaseDeLaSeance; constatee: boolean; qui: string[] }[] {
-  const { heros, groupe } = s.finDeSeance ?? { heros: {}, groupe: {} };
-  const porteurs: { axe: CaseDeLaSeance; constatee: boolean; qui: string[] }[] = [];
-  for (const h of herosDeLaCloture(s)) {
-    const constatees = { ...casesConstatees(s, undefined, modeleDe(h)), ...casesConstatees(s, { heros: h.id }, modeleDe(h)) };
-    for (const [axe, oui] of Object.entries({ ...groupe, ...heros[h.id], ...constatees }) as [CaseDeLaSeance, boolean][]) {
-      if (!oui) continue;
-      const deja = porteurs.find((p) => p.axe === axe && p.constatee === axe in constatees);
-      if (deja) deja.qui.push(h.id);
-      else porteurs.push({ axe, constatee: axe in constatees, qui: [h.id] });
-    }
-  }
-  return porteurs;
-}
-
-/** Ce que la fin de séance ouverte vaut au héros `pid`, ses cases tenues lues comme `terminerLaSeance` les solde. */
-export function gainsDeLaSeance(s: Jeu, pid: string): { px: number; destin: number } {
-  const gains = { px: 0, destin: 0 };
-  for (const { axe, qui } of casesDeLaSeance(s)) {
-    gains.px += gainsDePx(s, qui, (h) => pxDeLaRecompense(h, recompenseDeLaSeance(h, axe))).get(pid)?.n ?? 0;
-    const h = qui.includes(pid) ? membreParId(s, pid) : undefined;
-    if (h) gains.destin += destinDeLaRecompense(h, recompenseDeLaSeance(h, axe));
-  }
-  return gains;
-}
-
-/**
- * Fin de séance de jeu : chaque case cochée à la fenêtre (`Jeu.finDeSeance`), du héros ou du groupe, ou constatée par le
- * jeu, à la partie ou chez le héros, sous son modèle (`casesConstatees`), rapporte à chaque héros qui la porte ce que son
- * modèle lui donne (`recompenseDeLaSeance`, `recompenser`), une case constatée sous sa règle (`AMBITION_EN_ETAPES`) ;
- * consomme les étapes soldées que ces cases ont lues, ferme la fenêtre, puis restaure la Chance de la
- * compagnie du groupe (`restaurerLaFortune`). La fenêtre porte les héros du groupe (`herosDeLaSeance`) ; sans elle, la
- * séance passe pour la compagnie du groupe entière, réserve comprise. SOURCE UNIQUE de la validation de la fin de séance et du récap de
- * chapitre, et du moment de séance. LDB 05 l.793-841 ; LDB 17 l.41 ; CRB 017 l.23-25, l.70 ; CRB 076 l.73 ;
- * MyEdO/game#7019 ; MyEdO/game#7020 ; MyEdO/game#7315
- */
+/** Une séance s'achève (Effet `sessionEnd`, récap de chapitre, ouverture d'un interlude) : la partie et chaque
+ *  héros de la compagnie du groupe, réserve comprise, dont une Ambition a avancé depuis la dernière touchent son progrès
+ *  (`payerLAmbition`), une fois quand plusieurs ont avancé ; leurs étapes soldées se consomment, puis la Chance de la compagnie se restaure
+ *  (`restaurerLaFortune`). LDB 05 l.793-841 ; LDB 17 l.41 ; CRB 017 l.23 ; CRB 076 l.73 ; MyEdO/game#7019 ;
+ *  MyEdO/game#7020 ; MyEdO/game#7315 */
 export function terminerLaSeance(get: Get, set: Set): void {
-  const ids = herosDeLaCloture(get()).map((h) => h.id);
-  for (const { axe, constatee, qui } of casesDeLaSeance(get())) {
-    const libelle = t(`verbe.finDeSeance.${axe}`);
-    recompenser(get, set, qui, (h) => recompenseDeLaSeance(h, axe), constatee ? { entite: AMBITION_EN_ETAPES, libelle } : { libelle });
+  const porteurs = [undefined, ...membresDeLaCompagnieDuGroupe(get()).filter((h) => h.kind === 'heros').map((h) => ({ heros: h.id }))];
+  for (const porteur of porteurs) {
+    const avancees = ambitionsDuPorteur(get(), porteur).filter(({ soldees }) => soldees.length > 0);
+    if (!avancees.length) continue;
+    payerLAmbition(get, set, avancees[0].ambition, porteur, 'auProgres');
+    const soldees = avancees.flatMap((a) => a.soldees);
+    set((s) => ({ objectifsSoldes: s.objectifsSoldes.filter((o) => !(o.issue === undefined && soldees.some((e) => memeCleDObjectif(o, { id: e.id, porteur })))) }));
   }
-  const consommes = [undefined, ...ids.map((id) => ({ heros: id }))].flatMap((porteur) =>
-    ambitionsDuPorteur(get(), porteur).flatMap(({ soldees }) => soldees.map(({ id }) => ({ id, porteur }))));
-  set((s) => ({ finDeSeance: null, objectifsSoldes: s.objectifsSoldes.filter((o) => !(o.issue === undefined && consommes.some((c) => memeCleDObjectif(o, c)))) }));
   get().restaurerLaFortune();
 }
 
@@ -1811,36 +1692,6 @@ export function affecterAuPatron(get: Get, set: Set, heroId: string, patronId: s
     ...ecrireActeur(s, heroId, ({ patron: _ancien, ...h }) => (patronId === null ? h : { ...h, patron: patronId })),
     net: { ...s.net, ownership },
   });
-}
-
-/** Les cases de la fin de séance (`CorpsDesChoix`), cochées ou décochées par le siège du monde, parmi celles que l'état ouvre
- *  (`OUVERTS_DU_CHOIX`). */
-export function choixDeLaFinDeSeance(get: Get, set: Set) {
-  const ouverte = () => garanti(get().finDeSeance, 'finDeSeance', 'fin de séance ouverte');
-  const duGroupe = (axe: AxeDuGroupe) => (valeur: boolean) => set({ finDeSeance: { ...ouverte(), groupe: { ...ouverte().groupe, [axe]: valeur } } });
-  const duHeros = (axe: AxeDuHerosDeLaSeance) => (valeur: boolean, pid: IdDeHeros) => {
-    const f = ouverte();
-    set({ finDeSeance: { ...f, heros: { ...f.heros, [pid]: { ...f.heros[pid], [axe]: valeur } } } });
-  };
-  return {
-    finDeSeance: {
-      ambitionCourte: duGroupe('ambitionCourte'),
-      ambitionLongue: duGroupe('ambitionLongue'),
-      ambitionPersonnelleCourte: duHeros('ambitionPersonnelleCourte'),
-      ambitionPersonnelleProgres: duHeros('ambitionPersonnelleProgres'),
-      ambitionPersonnelleLongue: duHeros('ambitionPersonnelleLongue'),
-    },
-  } satisfies Partial<CorpsDesChoix>;
-}
-
-/** « Terminer la séance » (`ValidationsDeFenetre`, le siège du monde) : `terminerLaSeance`. */
-export function validationsDuGroupe(get: Get, set: Set) {
-  return { finDeSeance: () => terminerLaSeance(get, set) } satisfies Partial<ValidationsDeFenetre>;
-}
-
-/** « Annuler » : la fin de séance se ferme sans rien appliquer. */
-export function sortiesDuGroupe(_get: Get, set: Set) {
-  return { finDeSeance: () => set({ finDeSeance: null }) } satisfies Partial<SortiesDeFenetre>;
 }
 
 export function creerActionsDuGroupe(get: Get, set: Set) {

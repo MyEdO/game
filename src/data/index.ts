@@ -156,6 +156,7 @@ import type * as croissancesDef from './schemas/defs/croissances';
 import type * as jaugesDef from './schemas/defs/jauges';
 import type * as contactsDef from './schemas/defs/contacts';
 import type * as motivationsDef from './schemas/defs/motivations';
+import type * as sortesDAmbitionDef from './schemas/defs/sortesDAmbition';
 import type * as plansDeCarriereDef from './schemas/defs/plans-de-carriere';
 import type * as creatureTemplatesDef from './schemas/defs/creatureTemplates';
 import type * as doctrinesDef from './schemas/defs/doctrines';
@@ -277,6 +278,7 @@ import croissancesJson from './croissances.json';
 import jaugesJson from './jauges.json';
 import contactsJson from './contacts.json';
 import motivationsJson from './motivations.json';
+import sortesDAmbitionJson from './sortesDAmbition.json';
 import plansDeCarriereJson from './plans-de-carriere.json';
 import creatureTemplatesJson from './creatureTemplates.json';
 import doctrinesJson from './doctrines.json';
@@ -1135,6 +1137,8 @@ export const contacts = datasetDe<typeof contactsDef>(contactsJson);
 
 /** Les Motivations (`motivations.json`). LDB 05 l.431-443 */
 export const motivations = datasetDe<typeof motivationsDef>(motivationsJson);
+/** Les sortes d'Ambition (`sortesDAmbition.json`). LDB 05 l.793-841 ; CRB 017 l.13-25, l.68-70 */
+export const sortesDAmbition = datasetDe<typeof sortesDAmbitionDef>(sortesDAmbitionJson);
 /** Un plan de carrière d'archétype (`plans-de-carriere.json`, #5600). */
 export type PlanDeCarriere = EntreeDe<typeof plansDeCarriereDef>;
 /** Les plans de carrière d'archétype (`plans-de-carriere.json`, #5600). */

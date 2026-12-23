@@ -54,9 +54,9 @@ export const CADRES = {
   /* la gestion et l'ouverture */
   fermer: [1214, 18, 44, 44], 'colonne-gestion': [24, 136, 372, 560], registre: [420, 60, 674, 636], 'avis-du-registre': [420, 12, 674, 42], signets: [1096, 66, 176, 626],
   affaire: [420, 76, 836, 620], emplacements: [24, 196, 1232, 286], avis: [28, 520, 371, 28],
-  'feuillets-de-seance': [24, 136, 1232, 348], 'groupe-de-seance': [24, 604, 1072, 92], campagnes: [956, 76, 300, 468],
+  campagnes: [956, 76, 300, 468],
   tablee: [412, 136, 428, 560], 'volet-droit': [856, 76, 400, 620],
-  'titre-libre': [84, 32, 980, 182], entrees: [88, 236, 330, 460], outils: [772, 623, 484, 75], 'seance-du-chapitre': [24, 509, 1072, 203],
+  'titre-libre': [84, 32, 980, 182], entrees: [88, 236, 330, 460], outils: [772, 623, 484, 75],
   /* la consultation : la barre, la liste, la fiche ; l'Index posé par-dessus la liste et la fiche */
   'barre-du-compendium': [16, 8, 1248, 44], 'liste-du-compendium': [16, 60, 300, 644], 'fiche-du-compendium': [328, 60, 936, 644], 'index-du-compendium': [16, 60, 1248, 644],
   /* l'outil d'édition */

@@ -964,11 +964,10 @@
   };
   GABARITS['lieu-et-voyage'] = etat.kit === 'exploration' ? EXPLORER : DECORS[etat.decor];
   /* le jeu en cours, flouté et assombri sous l'écran posé dessus (`accueil-et-systeme/systeme.css`) */
-  const JEU = { feuilles: [...LIEU.feuilles, 'accueil-et-systeme/systeme.css'], scripts: [...LIEU.scripts, 'accueil-et-systeme/systeme.js'] };
-  if (['menu', 'seance'].includes(etat.kit)) ecran.dataset.fond = 'jeu';
+  if (etat.kit === 'menu') ecran.dataset.fond = 'jeu';
   /* 1. Ouverture : l'écran titre sur le couchant, le menu de la partie sur le jeu, le chapitre sur son décor */
   const OUVERTURE = { feuilles: [...LIEU.feuilles, 'accueil-et-systeme/systeme.css', '../../../../kit/ouverture.css'], scripts: [...LIEU.scripts, 'accueil-et-systeme/systeme.js'] };
-  const CHAPITRE = { ...OUVERTURE, feuilles: [...OUVERTURE.feuilles, '../../../../kit/chapitre.css', '../../../../kit/seance.css'], scripts: [...OUVERTURE.scripts, 'accueil-et-systeme/chapitre.js'], poser: (e) => poserAuKit(e, { coins: false }) };
+  const CHAPITRE = { ...OUVERTURE, feuilles: [...OUVERTURE.feuilles, '../../../../kit/chapitre.css'], scripts: [...OUVERTURE.scripts, 'accueil-et-systeme/chapitre.js'], poser: (e) => poserAuKit(e, { coins: false }) };
   GABARITS.ouverture = {
     couchant: { ...OUVERTURE, scripts: [...OUVERTURE.scripts, 'accueil-et-systeme/accueil.js'], poser: (e) => poserAuKit(e, { coins: false }) },
     jeu: { ...OUVERTURE, poser: (e) => poserAuKit(e, { coins: false }), tracer: () => assombrirLeJeu({ gauche: true }) },
@@ -976,17 +975,16 @@
     altdorf: { ...CHAPITRE, tracer: () => peindreLaCloture() },
   }[{ accueil: 'couchant', menu: 'jeu' }[etat.kit] ?? etat.decor];
   /* 2. Gestion : sur la table, les options, les sauvegardes ou la coop ; le carnet posé sur la salle ; la
-     nouvelle partie dans la salle commune ; la fin de séance sur le jeu */
+     nouvelle partie dans la salle commune */
   const SUR_LA_TABLE = { feuilles: [`../../../../kit/${etat.kit}.css`], scripts: [], poser: (e) => [fondDeTable(), ...poserAuKit(e, { coins: false })] };
   const GESTIONS = {
     table: { feuilles: [...LIEU.feuilles, 'accueil-et-systeme/systeme.css', ...SUR_LA_TABLE.feuilles], scripts: [...LIEU.scripts, 'accueil-et-systeme/systeme.js', ...SUR_LA_TABLE.scripts], poser: SUR_LA_TABLE.poser },
     salle: { feuilles: [...LIEU.feuilles, 'exploration-et-recit/recit.css', '../../../../kit/carnet.css'], scripts: [...LIEU.scripts, 'exploration-et-recit/scene.js'], poser: (e) => poserAuKit(e, { coins: false }), tracer: () => sceneAuberge({ sombre: 0.62 }) },
     compagnie: { feuilles: [...LIEU.feuilles, 'accueil-et-systeme/nouvelle-partie.css'], scripts: [...LIEU.scripts, 'accueil-et-systeme/nouvelle-partie.js'], poser: nouvellePartie,
       tracer: (n) => peindreLaSalleCommune(n.salle.voyageurs.map((v, k) => [placesDesVoyageurs(n.salle.voyageurs.length)[k][0], v.id, !!v.vise])) },
-    jeu: { ...JEU, feuilles: [...JEU.feuilles, '../../../../kit/seance.css'], poser: (e) => poserAuKit(e, { coins: false }), tracer: () => assombrirLeJeu({ voile: 0.38 }) },
   };
   /* un état du kit se pose sur le décor de son gabarit : le carnet sur la salle, les sauvegardes sur la table */
-  GABARITS.gestion = GESTIONS[{ carnet: 'salle', sauvegardes: 'table', options: 'table', salon: 'table', seance: 'jeu' }[etat.kit] ?? etat.decor];
+  GABARITS.gestion = GESTIONS[{ carnet: 'salle', sauvegardes: 'table', options: 'table', salon: 'table' }[etat.kit] ?? etat.decor];
   /* 9. Consultation : le Compendium, sur la table */
   GABARITS.consultation = { feuilles: [...LIEU.feuilles, 'accueil-et-systeme/systeme.css', '../../../../kit/compendium.css', 'outils/outils.css'], scripts: [...LIEU.scripts, 'accueil-et-systeme/systeme.js'], poser: compendium };
   /* 8. Outil d'édition : le plan de travail du kit (`Kit.monterLeGabarit('edition')`) sur l'illustration du document

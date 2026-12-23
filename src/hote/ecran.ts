@@ -177,7 +177,6 @@ import { apercuDuRenvoyable } from './ficheDePnj';
 import { boutonDeFiche, etatsEnPuces, ICONE_DE_SORT, nombre, reservesDuPorteur, voletDuTerme, zonesDeLaFiche, type ZonesDeLaFiche } from './fiche';
 import type { ContenuDUnJeu } from './contenu';
 import { zonesDeLaPartie, type ZonesDeLaPartie } from './groupe';
-import { zonesDeLaSeance, type ZonesDeLaSeance } from './seance';
 import type { RosterMontre } from './roster';
 import {
   avecCout,
@@ -246,7 +245,7 @@ import { fermetureDuCompendium, zonesDeConsultation, type ZonesDuCompendium } fr
  * porte d'abord ce refus, celui que son clic dit (`refusDuSiege`), et un choix dont le siège refuse toutes les valeurs
  * le porte aussi.
  */
-export interface ZonesDeLEcran extends ZonesDeLaFiche, ZonesDeLaCreation, ZonesDeLaPartie, Partial<ZonesDeLaSeance>, Partial<ZonesDuChapitre>, Partial<ZonesDuCompendium> {
+export interface ZonesDeLEcran extends ZonesDeLaFiche, ZonesDeLaCreation, ZonesDeLaPartie, Partial<ZonesDuChapitre>, Partial<ZonesDuCompendium> {
   /** le titre de la fenêtre qui tient la main. */
   'fenetre.titre': Ligne[];
   /** l'étape de séquence quand elle n'est pas le titre, et le nom de qui tient la main quand aucun jet du corps ne
@@ -2035,31 +2034,41 @@ export function refaireLesZones<Z extends { [K in keyof Z]: Element[] }>(zones: 
  * nommé par son titre : son récit, son poseur, son montant, son échéance au jour impérial et les jours qui restent avant
  * elle, son état, puis le lieu que vise sa condition de solde) et chaque Ambition (`ambition/<id>/<porteur>`, son porteur, ce
  * qu'elle rapporte, ses étapes `etape/<id>`, franchies dites) du groupe ; puis le choix d'une Ambition à chaque
- * emplacement libre (`choix/<emplacement>`, ce qu'elle rapporte, chaque offerte avec son récit, ses étapes et le geste
+ * emplacement libre (`choix/<héros>/<place>`, `choix/<place>` pour le groupe, ce que toutes les offertes rapportent, ou chacune le sien s'il diffère, chaque offerte avec son récit, ses étapes et le geste
  * `choisir`), celui d'un emplacement tenu dans l'Ambition qu'il tient, ou la raison qui la garde (`refus`) ; le carnet a
  * un titre dès qu'il a l'un ou l'autre. MyEdO/game#4411 ; MyEdO/game#7024 ; MyEdO/game#7315 */
 function zonesDuCarnet(etat: Jeu & { readonly catalogue?: Catalogue }): Pick<ZonesDeLEcran, 'carnet.titre' | 'carnet.affaires' | 'carnet.documents'> {
   const { affaires, objectifs, choix } = carnetEnVue(etat);
   const cat = catalogueDu(etat);
   const gain = (g: GainDAmbition) => ('px' in g ? t('carnet.gain.px', { n: g.px }) : t('carnet.gain.destin', { n: g.destin, s: pluriel(g.destin) }));
+  const gains = (id: string, libelle: string, tous: readonly GainDAmbition[]) => (tous.length ? [puce(id, libelle, tous.map(gain).join(' · '))] : []);
+  const nomDuChoix = ({ heros, place, seule }: (typeof choix)[number]): string => {
+    const deNom = heros && deElide(heros.nom.split(' ')[0]);
+    if (seule) return deNom === undefined ? t('carnet.choix.groupe') : t('carnet.choix.heros', { deNom });
+    return deNom === undefined ? place.nom : t('carnet.choix.heros.place', { place: place.nom, deNom });
+  };
   /** Deux héros tiennent la même Ambition, chacun sous son id. */
   const idDAmbition = (id: string, porteur: string | undefined) => ['ambition', id, ...(porteur ? [porteur] : [])].join('/');
-  const choixEnElement = (c: (typeof choix)[number]): Entite => ({
-    type: 'entite', id: `choix/${c.id}`, ton: 'neutre',
-    nom: c.heros ? t('carnet.choix.heros', { deNom: deElide(c.heros.nom.split(' ')[0]) }) : t('carnet.choix.groupe'),
-    elements: [
-      ...(c.recompenses.progres ? [puce('progres', t('carnet.progres'), gain(c.recompenses.progres))] : []),
-      ...(c.recompenses.accomplissement ? [puce('accomplissement', t('carnet.accomplissement'), gain(c.recompenses.accomplissement))] : []),
-      ...c.offertes.map((o): Entite => ({
-        type: 'entite', id: idDAmbition(o.ambition.id, c.heros?.id), nom: o.ambition.nom, ton: 'neutre',
-        elements: [
-          ligne('recit', o.recit),
-          boutonDeGeste('choisir', t('carnet.choisir'), o.choisir, null),
-          ...o.etapes.map((e): Entite => ({ type: 'entite', id: `etape/${e.id}`, nom: e.nom, ton: 'neutre', elements: [] })),
-        ],
-      })),
-    ],
-  });
+  const choixEnElement = (c: (typeof choix)[number]): Entite => {
+    const rapports = c.offertes.map(({ recompenses }) => [...gains('progres', t('carnet.progres'), recompenses.progres), ...gains('accomplissement', t('carnet.accomplissement'), recompenses.accomplissement)]);
+    const commun = rapports.every((r) => JSON.stringify(r) === JSON.stringify(rapports[0]));
+    return {
+      type: 'entite', id: ['choix', ...(c.heros ? [c.heros.id] : []), c.place.id].join('/'), ton: 'neutre',
+      nom: nomDuChoix(c),
+      elements: [
+        ...(commun ? rapports[0] : []),
+        ...c.offertes.map((o, k): Entite => ({
+          type: 'entite', id: idDAmbition(o.ambition.id, c.heros?.id), nom: o.ambition.nom, ton: 'neutre',
+          elements: [
+            ...(commun ? [] : rapports[k]),
+            ligne('recit', o.recit),
+            boutonDeGeste('choisir', t('carnet.choisir'), o.choisir, null),
+            ...o.etapes.map((e): Entite => ({ type: 'entite', id: `etape/${e.id}`, nom: e.nom, ton: 'neutre', elements: [] })),
+          ],
+        })),
+      ],
+    };
+  };
   /** Ce que l'emplacement de l'Ambition tenue `id` par `porteur` lui ajoute : la raison qui la garde, ou de quoi changer. */
   const changer = (id: string, porteur: string | undefined): Element[] => {
     const c = choix.find((x) => x.tenue === id && x.heros?.id === porteur);
@@ -2085,7 +2094,7 @@ function zonesDuCarnet(etat: Jeu & { readonly catalogue?: Catalogue }): Pick<Zon
       type: 'entite', id: idDAmbition(o.ambition.id, o.porteur?.id), nom: o.ambition.nom, ton: 'neutre',
       elements: [
         ...(o.porteur ? [puce('porteur', t('carnet.porteur'), o.porteur.nom)] : []),
-        ...(o.recompenses.accomplissement ? [puce('accomplissement', t(o.accomplie && o.recompenses.auSolde ? 'carnet.recompenseRecue' : 'carnet.accomplissement'), gain(o.recompenses.accomplissement))] : []),
+        ...gains('accomplissement', t(o.accomplie ? 'carnet.recompenseRecue' : 'carnet.accomplissement'), o.recompenses.accomplissement),
         ...(o.accomplie ? [puce('accomplie', t('carnet.accomplie'), null)] : []),
         ...changer(o.ambition.id, o.porteur?.id),
         ...o.etapes.map(({ etape, franchie }): Entite => ({
@@ -2165,7 +2174,6 @@ function zonesSansLeSiege(etat: Jeu & { readonly catalogue?: Catalogue }, p: Pro
     })),
     ...zonesDuDialogue(p, fenetre !== null, cat),
     ...zonesDuCarnet(etat),
-    ...zonesDeLaSeance(etat),
     ...zonesDuChapitre(etat, fenetreDuJeu(etat)?.cle),
     'groupe.heros': c ? [] : herosDuGroupe(etat, fiche, gestesSurLesCartes, jetsSurLesCartes),
     ...zonesDeLaFiche(etat, fiche),

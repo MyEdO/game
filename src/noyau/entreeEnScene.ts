@@ -114,7 +114,7 @@ export function creerActionsDEntreeEnScene(get: Get, set: SetDesClesReservees) {
       // résolvent leurs intérieurs), puis démarre la scène d'entrée.
       const entry = scenes.find((s) => s.id === entryId);
       if (!entry) throw new Error(`chargerLeProjet : scène d’entrée « ${entryId} » absente (${scenes.map((s) => s.id).join(', ')})`);
-      const refusDesCompagnies = worldMap ? refusDesCompagniesDeDepart(worldMap, get().profilsDeCompagnie, narratif?.ambitions ?? []) : null;
+      const refusDesCompagnies = worldMap ? refusDesCompagniesDeDepart(worldMap, get().profilsDeCompagnie, narratif?.ambitions ?? [], get().catalogue) : null;
       if (refusDesCompagnies) throw new Error(`chargerLeProjet : ${JSON.stringify(refusDesCompagnies)}`);
       for (const [id, profil] of Object.entries(get().profilsDeCompagnie)) {
         const refus = refusDuProfil(profil, get().catalogue, worldMap ?? null);

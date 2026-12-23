@@ -72,7 +72,7 @@ describe('la procédure du roster sur un stockage', () => {
     const edite = { ...hero('h1'), motivation: 'sigmar' } as unknown as Combatant;
     mettreAJourLeRoster(r(s), CAT, edite);
     mettreAJourLeRoster(r(s), CAT, hero('absent'));
-    expect(chargerLeRoster(r(s), CAT)).toEqual([{ ...entry('h1'), hero: edite, draft: { ...brouillonComplet(), motivation: 'sigmar', ambitionShort: '', ambitionLong: '' } }]);
+    expect(chargerLeRoster(r(s), CAT)).toEqual([{ ...entry('h1'), hero: edite, draft: { ...brouillonComplet(), motivation: 'sigmar' } }]);
   });
 
   it('un roster d’un autre format, ou illisible : RETIRÉ du stockage, témoin `retire` posé, pris une fois', () => {

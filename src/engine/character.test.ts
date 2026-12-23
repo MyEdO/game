@@ -314,12 +314,10 @@ describe('createHero — applique compétences et talents raciaux', () => {
       xpBonus: 95,
       details: {
         age: 22, height: 178, eyes: [{ id: 'bleu', colonne: 'humain' }], hair: { id: 'brun-clair', colonne: 'humain' },
-        ambitionShort: 'X', ambitionLong: 'Y',
       },
     }, cat);
     expect(hero.xp).toBe(95);
     expect(hero.details?.age).toBe(22);
-    expect(hero.details?.ambitionLong).toBe('Y');
   });
 
   it('Halfling Herboriste : Sens aiguisé (Goût) d\'espèce reprenable en talent de carrière (times 2)', () => {

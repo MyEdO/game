@@ -229,19 +229,6 @@ describe('un argument qui désigne une ligne se choisit parmi les lignes que sa 
       expect(fenetre.gestes.find((g) => g.cle === 'fenetreValider@activitesEnMer')!.rendu).toBe('bouton');
     });
   });
-
-  it('Fin de séance : les cases du groupe, celles de chaque héros (`pid`), sa validation et sa sortie', { timeout: 120_000 }, () => {
-    auDebutDuRound((etat) => {
-      const seance: Jeu = { ...etat, battle: null, pendingRoundStart: null, finDeSeance: { heros: {}, groupe: {} } };
-      const fenetre = fenetreADessiner(seance)!;
-      expect(fenetre.gestes.map((g) => g.cle)).toEqual([
-        'fenetreChoisir@finDeSeance#ambitionCourte', 'fenetreChoisir@finDeSeance#ambitionLongue', 'fenetreChoisir@finDeSeance#ambitionPersonnelleCourte',
-        'fenetreChoisir@finDeSeance#ambitionPersonnelleProgres', 'fenetreChoisir@finDeSeance#ambitionPersonnelleLongue',
-        'fenetreValider@finDeSeance', 'fenetreFermer@finDeSeance',
-      ]);
-      expect(lignes(argumentDe(seance, 'fenetreChoisir@finDeSeance#ambitionPersonnelleCourte', 'pid')), 'chaque héros du groupe').toEqual(['choix', seance.party.map((h) => [h.id, h.label])]);
-    });
-  });
 });
 
 describe('qui tient la main se dit par son genre, nommé sans id', () => {

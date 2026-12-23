@@ -260,18 +260,6 @@ export interface ChoixDesFenetres {
     /** Nom libre du héros. LDB 05 l.701-768 */
     renommer: TexteLibre;
   };
-  finDeSeance: {
-    /** LDB 05 l.837 */
-    ambitionCourte: boolean;
-    /** LDB 05 l.841 ; CRB 017 l.70 */
-    ambitionLongue: boolean;
-    /** LDB 05 l.795 */
-    ambitionPersonnelleCourte: boolean;
-    /** CRB 017 l.23 */
-    ambitionPersonnelleProgres: boolean;
-    /** LDB 05 l.799 ; CRB 017 l.25 */
-    ambitionPersonnelleLongue: boolean;
-  };
 }
 
 /** Les choix d'un marché de cargaison (MDG 15 l.319-399, MSRC 13 l.129-160) : l'achat en composition (`cargaison.ts`),
@@ -365,7 +353,6 @@ export const CHOIX_DES_FENETRES = {
   marcheDeTerre: marche,
   ecranDuLieu: { entrer: clotParLeMonde, jouer: reprenableParLeMonde, rejoindre: reprenableParLeMonde, quitter: reprenableParLeMonde },
   creation: { jouer: reprenable, renommer: reprenable },
-  finDeSeance: { ambitionCourte: reprenableParLeMonde, ambitionLongue: reprenableParLeMonde, ambitionPersonnelleCourte: duHerosParLeMonde, ambitionPersonnelleProgres: duHerosParLeMonde, ambitionPersonnelleLongue: duHerosParLeMonde },
 } as const satisfies { [F in FenetreAChoix]: { [A in AxeDe<F>]: DeclarationDuChoix } };
 
 /** La fenêtre `fenetre` (une donnée de frontière) a-t-elle des choix ? */

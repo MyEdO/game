@@ -284,7 +284,7 @@
     "label": "crediterLesPx",
     "fichier": "src/noyau/partyFlow.ts",
     "concept": "crédit de PX : chaque héros visé, vivant et sans patron, reçoit son montant lu sur lui, et chacun de ses Hommes de main vivants la moitié arrondie à l'inférieur de chaque gain ; écriture par id, un fait `px` par héros crédité",
-    "perimetre": "op du monde `px` (feuille de scène, `onVictory`, rangée de table, roguelite), Ambitions de fin de séance (#4907)",
+    "perimetre": "op du monde `px` (feuille de scène, `onVictory`, rangée de table, roguelite), Ambitions (#4907)",
     "verrou": "hommes-de-main.hors-store.test.ts ; couture-de-retour.hors-store.test.ts"
   },
   {

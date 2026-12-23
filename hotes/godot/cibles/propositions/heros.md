@@ -140,14 +140,13 @@ rangées 2 et 3 ; `corps` (352) et `pied` (53), la liste et son compte. Une plac
 - L'état monte le gabarit `parcours` du kit à `CREATION.details` : le sexe et le nom (pièce `nom`), le physique à ses
   sceaux (pièce `physique`, le dé de chaque trait et son jet : `jetsDuPhysique`, `src/noyau/creation/brouillon.ts`) ; au
   détail, le héros, son espèce et son Niveau (`etatCivilDuBrouillon`), ses traits, ses lignes écrites, le paraphe
-  (`SIGNATURE`, `hotes/kit/pieces.ts`). Les trois lignes portent leur rubrique (Motivation, Ambition à court
-  terme, Ambition à long terme) : décision de Clément du 2026-12-15
+  (`SIGNATURE`, `hotes/kit/pieces.ts`). La Motivation porte sa rubrique : décision de Clément du 2026-12-15
   (https://github.com/MyEdO/game/issues/6916#issuecomment-7727720719).
 - Ce que les dés donnent (sexe, âge 15 + d10 : LDB 05 l.711, taille 145 + 5d10 : l.728, yeux, cheveux), le
   physique en un seul tirage (plaque « Physique aux dés », `tirerLePhysique`, `vueDeLaCreation.ts:83`) ; le nom tiré
   ou écrit (LDB 05 l.590) ; un feuillet signé où se choisit la Motivation (l.432) parmi celles des livres
-  (`src/data/motivations.json`), à la liste du kit (`listeAChoisir`), et où s'écrivent les Ambitions (l.732), champs à plume.
-- À valider : la vue de l'hôte ne sert pas encore la saisie du nom et des Ambitions (transition
+  (`src/data/motivations.json`), à la liste du kit (`listeAChoisir`).
+- À valider : la vue de l'hôte ne sert pas encore la saisie du nom (transition
   `withEtatCivil`, `brouillon.ts:808` ; #3009).
 
 ## creation-presentation (10/10)

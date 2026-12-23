@@ -1,0 +1,238 @@
+[
+  {
+    "id": "ambition-courte",
+    "type": "sortesDAmbition",
+    "label": "Ambition à court terme",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "05",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "ambitions-a-court-terme",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 2,
+          "sum": "0a994188c7616c8d"
+        },
+        {
+          "kind": "blocs",
+          "sec": "realiser-vos-ambitions",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "3158cc39a7235d30"
+        }
+      ]
+    },
+    "source": {
+      "book": "livre-de-base",
+      "page": 39,
+      "note": "LDB 05 l.738-740, l.773-777, l.795"
+    },
+    "portee": "heros",
+    "coeurs": {
+      "4e": {
+        "auSolde": [
+          {
+            "op": "px",
+            "amount": {
+              "bareme": "ambition/courte"
+            }
+          }
+        ],
+        "suivanteALaSeance": true
+      },
+      "5e": {
+        "aLaPlaceDe": {
+          "id": "ambition-longue"
+        },
+        "auProgres": [
+          {
+            "op": "px",
+            "amount": {
+              "bareme": "ambition/progres"
+            }
+          }
+        ],
+        "auSolde": [
+          {
+            "op": "px",
+            "amount": {
+              "bareme": "ambition/accomplie"
+            }
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "ambition-longue",
+    "type": "sortesDAmbition",
+    "label": "Ambition à long terme",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "05",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "ambitions-a-long-terme",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 2,
+          "sum": "5aab5015542097e6"
+        }
+      ]
+    },
+    "source": {
+      "book": "livre-de-base",
+      "page": 41,
+      "note": "LDB 05 l.779-787, l.797-799"
+    },
+    "alsoIn": [
+      {
+        "book": "core-rulebook-5e",
+        "page": 41,
+        "note": "CRB 017 l.9-25",
+        "quote": "An Ambition is your Character's goal in life"
+      }
+    ],
+    "portee": "heros",
+    "coeurs": {
+      "4e": {
+        "auSolde": [
+          {
+            "op": "px",
+            "amount": {
+              "bareme": "ambition/longue"
+            }
+          }
+        ],
+        "suivanteALaSeance": true
+      },
+      "5e": {
+        "auProgres": [
+          {
+            "op": "px",
+            "amount": {
+              "bareme": "ambition/progres"
+            }
+          }
+        ],
+        "auSolde": [
+          {
+            "op": "px",
+            "amount": {
+              "bareme": "ambition/accomplie"
+            }
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "ambition-de-groupe-courte",
+    "type": "sortesDAmbition",
+    "label": "Ambition de groupe à court terme",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "05",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "ambitions-de-groupe-a-court-terme",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 2,
+          "sum": "c74e6856cc36f56b"
+        }
+      ]
+    },
+    "source": {
+      "book": "livre-de-base",
+      "page": 41,
+      "note": "LDB 05 l.814-823, l.837"
+    },
+    "portee": "groupe",
+    "coeurs": {
+      "4e": {
+        "auSolde": [
+          {
+            "op": "px",
+            "amount": {
+              "bareme": "ambition/courte"
+            }
+          }
+        ],
+        "suivanteALaSeance": true
+      },
+      "5e": {
+        "aLaPlaceDe": {
+          "id": "ambition-de-groupe-longue"
+        },
+        "auSolde": [
+          {
+            "op": "gainResource",
+            "resource": "fate",
+            "amount": 1
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "ambition-de-groupe-longue",
+    "type": "sortesDAmbition",
+    "label": "Ambition de groupe à long terme",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "05",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "ambitions-de-groupe-a-long-terme",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 2,
+          "sum": "3fe6d9f59f0865b2"
+        }
+      ]
+    },
+    "source": {
+      "book": "livre-de-base",
+      "page": 42,
+      "note": "LDB 05 l.825-833, l.839-841"
+    },
+    "alsoIn": [
+      {
+        "book": "core-rulebook-5e",
+        "page": 42,
+        "note": "CRB 017 l.66-70",
+        "quote": "A Party Ambition is a long-term goal shared by the whole group"
+      }
+    ],
+    "portee": "groupe",
+    "coeurs": {
+      "4e": {
+        "auSolde": [
+          {
+            "op": "px",
+            "amount": {
+              "bareme": "ambition/longue"
+            }
+          }
+        ],
+        "suivanteALaSeance": true
+      },
+      "5e": {
+        "auSolde": [
+          {
+            "op": "gainResource",
+            "resource": "fate",
+            "amount": 1
+          }
+        ]
+      }
+    }
+  }
+]

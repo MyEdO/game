@@ -179,13 +179,11 @@ describe('composition d’équipe (partyFlow + net.slots)', () => {
     expect(banc.getState().refus?.raison).toEqual({ motif: 'partyDuplicate', qui: 'Héros b' });
   });
 
-  it('ecrireLHistorique : édite Motivation + Ambitions sur le héros du groupe (hors combat)', () => {
+  it('ecrireLHistorique : écrit la Motivation sur le héros du groupe (hors combat)', () => {
     banc.getState().recruterLeHeros(engage('a'));
-    banc.getState().ecrireLHistorique('a', { motivation: 'sigmar', ambitionShort: 'Survivre', ambitionLong: 'Régner' });
+    banc.getState().ecrireLHistorique('a', { motivation: 'sigmar' });
     const h = banc.getState().party.find((x) => x.id === 'a')!;
     expect(h.motivation).toBe('sigmar');
-    expect(h.details?.ambitionShort).toBe('Survivre');
-    expect(h.details?.ambitionLong).toBe('Régner');
   });
 });
 

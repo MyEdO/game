@@ -102,8 +102,8 @@ Les rects sont ceux de `CADRES` ; cette table dit qui occupe chaque rôle.
 | `round`, `ordre`, `systeme`, `fin-du-tour`, `journal-entier` | la borne du round, l'ordre d'initiative (l'actif en bas), le système en combat, la fin du tour, le journal entier ouvert |
 | `identite`, `profil`, `figure`, `sections`, `progression-gauche`, `progression-droite` | la fiche et les dossiers : identité, bande du profil (ou chemin de carrière), silhouette, sections ; les deux panneaux de la progression |
 | `etapes`, `choix`, `detail`, `registre-des-etapes`, `pas-du-parcours`, `groupe-en-bande` | le parcours par étapes (`parcoursParEtapes`, la création d'un héros) : frise des étapes, choix de l'étape ouverte, détail, registre de ce que chaque étape a retenu, gestes de pas au coin, groupe en bande (absent quand la création se dit hors du groupe, `creation.horsGroupe`, #7426) |
-| `fermer`, `colonne-gestion`, `registre`, `avis-du-registre`, `signets`, `affaire`, `emplacements`, `avis`, `feuillets-de-seance`, `groupe-de-seance`, `campagnes`, `tablee`, `volet-droit` | les écrans de gestion : croix, panneau de commande, registre et ses signets, affaire du carnet, sauvegardes, fin de séance, nouvelle partie, coop |
-| `titre-libre`, `entrees`, `outils`, `seance-du-chapitre` | l'ouverture : grand titre, colonne des entrées, outils de l'accueil, fin de séance d'un chapitre |
+| `fermer`, `colonne-gestion`, `registre`, `avis-du-registre`, `signets`, `affaire`, `emplacements`, `avis`, `campagnes`, `tablee`, `volet-droit` | les écrans de gestion : croix, panneau de commande, registre et ses signets, affaire du carnet, sauvegardes, nouvelle partie, coop |
+| `titre-libre`, `entrees`, `outils` | l'ouverture : grand titre, colonne des entrées, outils de l'accueil |
 | `barre-d-outils`, `volets`, `plan`, `pied`, `inspecteur` | l'outil d'édition |
 | `barre-du-compendium`, `liste-du-compendium`, `fiche-du-compendium`, `index-du-compendium` | la consultation : barre (16, 8, 1248 × 44), liste (16, 60, 300 × 644), fiche (328, 60, 936 × 644) ; l'Index posé par-dessus la liste et la fiche, sur leur rect commun (16, 60, 1248 × 644) |
 
@@ -166,7 +166,7 @@ L'élément survolé est en vue : ce qui le fait défiler l'y amène.
 principale en tête) ; aux chapitres « Continuer » au-dessus de « Plus tard » en `action-de-coin` ; le groupe au
 `socle` ; à l'accueil les `outils`, « Options » au bout ; au menu le système dans `coins`.
 
-**2. Écran de gestion** (options, sauvegardes, nouvelle partie, fin de séance, salon en ligne, carnet) :
+**2. Écran de gestion** (options, sauvegardes, nouvelle partie, salon en ligne, carnet) :
 `cartouche`, `fermer`, pas de retour ni de pastille du système ; le panneau de commande en `colonne-gestion` ; le
 registre et ses `signets`, ses lignes défilent ; l'action principale au pied de l'objet qu'elle concerne, ou en
 `action-de-coin` si elle concerne tout l'écran. Le détail d'une sauvegarde choisie se pose par-dessus le registre.
@@ -263,7 +263,7 @@ signets.
    compétence (la colonne du groupe à gauche disparaît). Bataille de masse (issue, test de puissance) : inchangées,
    rangées parmi les cartons. *Raison :* la colonne à gauche est le signe du combat.
 5. **« Continuer » sur un écran de passage.** Action de coin : pile de plaques larges de 136 à 24 / 28 du coin
-   bas-droit, « Continuer » au-dessus, « Plus tard » dessous (une rangée ne tient pas à droite du bandeau de 960). *Changent :* fin de chapitre et fin de séance (de bas-gauche à bas-droite).
+   bas-droit, « Continuer » au-dessus, « Plus tard » dessous (une rangée ne tient pas à droite du bandeau de 960). *Changent :* fin de chapitre (de bas-gauche à bas-droite).
    *Raison :* le bas-gauche est le retour ; on avance vers la droite, comme la fin du tour.
 6. **Action sous des cartes de choix.** Centrée, 22 px du bas du cadre. *Changent :* relâche en mer, conseil de bord,
    péril fluvial (plaque recentrée) ; document lu et relu (« Replier » centré au pied du bandeau). *Raison :* 60 pages
@@ -427,7 +427,6 @@ Choix d'ingénierie, révisable : un champ `role` au premier niveau, du même no
 | `Sauvegardes` :1870 | `'sauvegardes'` | **forme** : ni l'un ni l'autre (`R:1784-1786`) |
 | `Carnet` :1355 | `'carnet'` | `decor` `salle` de `gestion` |
 | `NouvellePartie` :1897 | `'nouvelle-partie'` | `decor` `compagnie` |
-| `EtatDuKit<'seance'>` | `'fin-de-seance'` | **forme** : `'kit' in e`, le gabarit `seance` du kit (`hotes/kit/seance.ts`) |
 | `Accueil` :1786 | `'accueil'` | `decor` `couchant` |
 | `MenuDeLaPartie` :1798 | `'menu'` | `decor` `jeu` d'`ouverture` |
 | `ChapitreAuKit` | `'chapitre'` | **forme** : `'kit' in e`, le gabarit `chapitre` du kit (`hotes/kit/chapitre.ts`) devant son `decor` |

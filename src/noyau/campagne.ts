@@ -2,22 +2,23 @@
 import { affichageDe, estNouveauPour, poserLEpingle, marquerVus } from './monde/clues';
 import { ambitionDuNarratif, documentDuNarratif } from './monde/resolveursDuNarratif';
 import type { GesteDuNoyau } from './actionsDuNoyau';
-import type { IdDeHeros } from './designations';
 import { decidingSeat } from './netOwnership';
 import { coupleDIdentite } from './monde/identites';
 import { contexteDuPorteur, designeLePorteur, jouerLesClotures, poserLesEtapes, refuserUnSecondGeste } from './combatEffects';
 import { fenetreDuJeu, type FenetreDuJeu } from './combatAuto';
 import type { Get, Set } from './flowTypes';
 import { memeCleDObjectif, objectifsDeLaPartie, type Jeu, type Objective, type PorteurDObjectif } from './etat';
-import { ambitionsDuPorteur } from './partyFlow';
+import { ambitionsDuPorteur, sorteDe } from './partyFlow';
 import { compagnieTenante, designeLaCompagnie, membresDeLaCompagnieDuGroupe } from './compagnies';
 import { refusDuBackground, refuseSi } from './verrousDeFiche';
 import { dayIndex } from '../engine/clock';
 import { evalCondition } from '../engine/flowCore';
-import { MODELES_DE_PROGRESSION, modeleDe, pxDuBareme, type AxeDuGroupe, type RecompenseDeSeance } from '../engine/modeleDeProgression';
+import { estOpDePx } from '../engine/faitsDOp';
+import { cleDeProgression, pxDuBareme, type Coeur } from '../engine/modeleDeProgression';
+import type { GameOp } from '../engine/ops';
 import type { Combatant } from '../engine/types';
 import type { Ambition } from '../data/schemas/defs-scenes/narratif';
-import { coeurDeLaPartie } from '../data/schemas/catalogue/catalogue';
+import { coeurDeLaPartie, collectionDuCatalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 import { nomDe } from '../engine/nom';
 import type { FabriqueDuNoyau } from './machinerieDuNoyau';
 import type { CorpsDesChoix } from './choixDesFenetres';
@@ -43,11 +44,12 @@ export type DocumentRemis = DocumentDAuteur | DocumentDeNaufrage;
 /** Pourquoi la désignation d'un héros (`ouvrirLaDesignation`) ne s'ouvre pas : aucun héros vivant ; `null` sinon. PUR. */
 export const refusDeLaDesignation = (s: Pick<Jeu, 'party'>): RaisonDuRefus | null => (s.party.some((h) => !h.dead) ? null : { motif: 'sansHerosVivant' });
 
-/** Un emplacement d'Ambition de la compagnie du groupe : celui d'un héros, à son id, ou celui du groupe à une case de son
- *  modèle (`caseDuTermeDeGroupe`) ; les Ambitions qu'il tient, si l'une a avancé depuis la dernière séance (`entamee`), et
- *  celles qu'il offre. MyEdO/game#7315 */
+/** Un emplacement d'Ambition de la compagnie du groupe, d'un héros ou du groupe : la sorte dont il est la place
+ *  (`placeDe`) et si son porteur n'en a pas d'autre (`seule`), les Ambitions qu'il tient, si l'une a avancé depuis la dernière séance (`entamee`), et celles qu'il offre.
+ *  MyEdO/game#7315 ; MyEdO/game#7318 */
 interface EmplacementDAmbition {
-  id: IdDeHeros | AxeDuGroupe;
+  place: EntreeDuDataset<'sortesDAmbition'>;
+  seule: boolean;
   heros?: Combatant;
   porteur: PorteurDObjectif | undefined;
   tenues: ReturnType<typeof ambitionsDuPorteur>;
@@ -55,11 +57,16 @@ interface EmplacementDAmbition {
   offertes: Ambition[];
 }
 
-/** Les emplacements d'Ambition de la compagnie du groupe : un par héros vivant, réserve comprise, hors Homme de main et
- *  hors membre que tient l'IA (`compagnieTenante`), et, si le siège mène la compagnie, un du groupe par case de l'édition de la partie. Chacun offre les Ambitions de son genre qu'il n'a ni portées ni
- *  accomplies, qu'un indice révélé fait connaître si un indice les révèle (`indiceSchema.ambitionId`), et dont aucune étape
- *  à franchir n'est déjà vraie à son porteur (`contexteDuPorteur`). PUR.
- *  CRB 017 l.13, l.23, l.68 ; CRB 101 l.17 ; MyEdO/game#7312 ; MyEdO/game#7315 */
+/** L'id de la sorte dont la sorte `sorte` prend la place sous le cœur `coeur` : la sienne, ou celle qu'elle remplace. */
+const placeDe = (sorte: EntreeDuDataset<'sortesDAmbition'>, coeur: Coeur): string => sorte.coeurs[coeur].aLaPlaceDe?.id ?? sorte.id;
+
+/** Les emplacements d'Ambition de la compagnie du groupe, un par place des sortes de sa portée sous le cœur de la partie
+ *  (`placeDe`) : ceux de chaque héros vivant, réserve comprise, hors Homme de main et hors membre que tient l'IA
+ *  (`compagnieTenante`), et, si le siège mène la compagnie, ceux du groupe. Chacun offre les Ambitions de sa place qu'il n'a
+ *  ni portées ni accomplies, qu'un indice révélé fait connaître si un indice les révèle (`indiceSchema.ambitionId`), et dont
+ *  aucune étape à franchir n'est déjà vraie à son porteur (`contexteDuPorteur`). Accomplie, une Ambition garde sa place
+ *  jusqu'à la fin de la séance si son cœur le veut (`suivanteALaSeance`). PUR.
+ *  LDB 05 l.732, l.795-799, l.812, l.837-841 ; CRB 017 l.13, l.23, l.68 ; CRB 101 l.17 ; MyEdO/game#7312 ; MyEdO/game#7315 */
 export function emplacementsDAmbition(s: Jeu & Partial<CatalogueDeLaPartie>): EmplacementDAmbition[] {
   const cat = catalogueDu(s);
   const { ambitions = [], indices = [] } = s.campaignNarratif ?? {};
@@ -68,22 +75,25 @@ export function emplacementsDAmbition(s: Jeu & Partial<CatalogueDeLaPartie>): Em
     const revelateurs = indices.filter((i) => i.ambitionId === a.id);
     return !revelateurs.length || revelateurs.some((i) => s.clues[i.id]);
   };
-  const emplacement = (id: EmplacementDAmbition['id'], porteur: PorteurDObjectif | undefined, duGenre: (a: Ambition) => boolean, heros?: Combatant): EmplacementDAmbition => {
-    const portees = ambitionsDuPorteur(s, porteur).filter(({ ambition }) => duGenre(ambition));
-    const tenues = portees.filter(({ enPile }) => enPile.length > 0);
+  const coeur = coeurDeLaPartie(cat);
+  const sortes = collectionDuCatalogue('sortesDAmbition', cat);
+  const places = (portee: 'heros' | 'groupe') => sortes.filter((p) => sortes.some((x) => x.portee === portee && placeDe(x, coeur) === p.id));
+  const emplacement = (place: EmplacementDAmbition['place'], porteur: PorteurDObjectif | undefined, heros?: Combatant): EmplacementDAmbition => {
+    const deLaPlace = (a: Ambition) => placeDe(sorteDe(a, cat), coeur) === place.id;
+    const portees = ambitionsDuPorteur(s, porteur).filter(({ ambition }) => deLaPlace(ambition));
+    const tenues = portees.filter(({ ambition, enPile, soldees }) => enPile.length > 0 || (soldees.length > 0 && sorteDe(ambition, cat).coeurs[coeur].suivanteALaSeance));
     const cc = contexteDuPorteur(s, porteur);
     const franchie = (e: Ambition['etapes'][number]) => s.etapesFranchies.some((f) => memeCleDObjectif(f, { id: e.id, porteur }));
     return {
-      id, porteur, tenues, entamee: tenues.some(({ soldees }) => soldees.length > 0), ...(heros ? { heros } : {}),
-      offertes: ambitions.filter((a) => duGenre(a) && connue(a) && !portees.some(({ ambition }) => ambition.id === a.id)
+      place, seule: places(place.portee).length === 1, porteur, tenues, entamee: tenues.some(({ soldees }) => soldees.length > 0), ...(heros ? { heros } : {}),
+      offertes: ambitions.filter((a) => deLaPlace(a) && connue(a) && !portees.some(({ ambition }) => ambition.id === a.id)
         && a.etapes.every((e) => franchie(e) || !(cc && evalCondition(e.quand, cc, cat)))),
     };
   };
-  const { caseDuTermeDeGroupe } = MODELES_DE_PROGRESSION[coeurDeLaPartie(cat)];
   return [
     ...membresDeLaCompagnieDuGroupe(s).filter((h) => h.kind === 'heros' && !h.dead && h.patron === undefined && !compagnieTenante(s, h.id))
-      .map((h) => emplacement(h.id, { heros: h.id }, (a) => a.groupe === undefined, h)),
-    ...(compagnieTenante(s, s.compagnieDuGroupe) ? [] : [...new Set(Object.values(caseDuTermeDeGroupe))]).map((axe) => emplacement(axe, undefined, (a) => a.groupe !== undefined && caseDuTermeDeGroupe[a.groupe] === axe)),
+      .flatMap((h) => places('heros').map((p) => emplacement(p, { heros: h.id }, h))),
+    ...(compagnieTenante(s, s.compagnieDuGroupe) ? [] : places('groupe').map((p) => emplacement(p, undefined))),
   ];
 }
 
@@ -102,18 +112,15 @@ function refusDeChoisirLAmbition(s: Jeu & Partial<CatalogueDeLaPartie>, ambition
 /** Un gain d'Ambition : des PX, ou des Points de Destin. */
 export type GainDAmbition = { px: number } | { destin: number };
 
-/** Ce que rapporte une Ambition à son porteur, sous le modèle de `h` : à chaque séance où elle avance (`progres`, personnelle),
- *  puis accomplie (`accomplissement`), payée au solde (`auSolde`) ou à la fenêtre de fin de séance.
- *  CRB 017 l.23, l.25, l.70 ; LDB 05 l.799, l.837, l.841 */
-function recompensesDeLAmbition(h: Pick<Combatant, 'progression'>, groupe: AxeDuGroupe | undefined) {
-  const m = modeleDe(h);
-  const gain = (r: RecompenseDeSeance | undefined): GainDAmbition | undefined => (r === undefined ? undefined : 'bareme' in r ? { px: pxDuBareme(h, r) } : 'destin' in r ? { destin: r.destin } : undefined);
-  return {
-    progres: groupe === undefined ? gain(m.finDeSeance.ambitionPersonnelleProgres) : undefined,
-    accomplissement: gain(m.accomplissement?.[groupe === undefined ? 'personnelle' : 'groupe']
-      ?? m.finDeSeance[groupe === undefined ? 'ambitionPersonnelleLongue' : m.caseDuTermeDeGroupe[groupe]]),
-    auSolde: m.accomplissement !== undefined,
-  };
+/** Ce que rapporte une Ambition de la sorte `sorte` à un héros de l'édition de `h` : à la séance où elle avance
+ *  (`progres`), puis accomplie (`accomplissement`). CRB 017 l.23, l.25, l.70 ; LDB 05 l.795-799, l.837-841 */
+function recompensesDeLAmbition(h: Pick<Combatant, 'progression'>, sorte: EntreeDuDataset<'sortesDAmbition'>) {
+  const gains = (ops: readonly GameOp[] = []): GainDAmbition[] => ops.flatMap((o): GainDAmbition[] => {
+    if (estOpDePx(o) && typeof o.amount === 'object' && 'bareme' in o.amount) return [{ px: pxDuBareme(h, o.amount) }];
+    return o.op === 'gainResource' && o.resource === 'fate' ? [{ destin: o.amount }] : [];
+  });
+  const { auProgres, auSolde } = sorte.coeurs[cleDeProgression(h)];
+  return { progres: gains(auProgres), accomplissement: gains(auSolde) };
 }
 
 export function creerActionsDeCampagne(get: Get, set: Set) {
@@ -211,8 +218,8 @@ export function documentEnVue(s: Jeu): DocumentEnVue | null {
  * elle (`restant`), son montant au solde, et le lieu que sa condition de solde vise (`position`). Une Ambition de la partie ou d'un membre de la compagnie du groupe (`ambitionsDuPorteur`), son porteur
  * désigné (`designeLePorteur`), accomplie ou non, ce qu'elle rapporte (`recompensesDeLAmbition`), chaque étape franchie
  * hors de la pile, toutes posées d'un coup (`poserLesEtapes`). Les emplacements d'Ambition (`choix`,
- * `emplacementsDAmbition`) qui en tiennent ou en offrent : l'Ambition tenue, la raison qui la garde (`refus`), et chaque
- * offerte avec son récit, ses étapes et le geste qui la choisit.
+ * `emplacementsDAmbition`) qui en tiennent ou en offrent, chacun à sa place, `seule` pour son porteur ou non : l'Ambition tenue, la raison qui la garde (`refus`), et chaque
+ * offerte avec ce qu'elle rapporte, son récit, ses étapes et le geste qui la choisit.
  * MSRC 13 l.180 ; MyEdO/game#7023 ; MyEdO/game#7231 ; MyEdO/game#7315
  */
 export function carnetEnVue(s: Jeu & Partial<CatalogueDeLaPartie>) {
@@ -241,17 +248,18 @@ export function carnetEnVue(s: Jeu & Partial<CatalogueDeLaPartie>) {
     ambition: { id: ambition.id, nom: ambition.titre } satisfies Designe,
     ...(porteur ? { porteur: designeLePorteur(s, porteur) } : {}),
     accomplie,
-    recompenses: recompensesDeLAmbition(porteur && 'heros' in porteur ? garanti(membres.find((h) => h.id === porteur.heros), porteur.heros, 'membre du groupe') : duGroupe, ambition.groupe),
+    recompenses: recompensesDeLAmbition(porteur && 'heros' in porteur ? garanti(membres.find((h) => h.id === porteur.heros), porteur.heros, 'membre du groupe') : duGroupe, sorteDe(ambition, cat)),
     etapes: ambition.etapes.map((e) => ({ etape: { id: e.id, nom: e.desc ?? e.id } satisfies Designe, franchie: !enPile.includes(e) })),
   })));
-  const choix = emplacementsDAmbition(s).filter((e) => e.tenues.length || e.offertes.length).map(({ id, heros, tenues, entamee, offertes }) => ({
-    id,
+  const choix = emplacementsDAmbition(s).filter((e) => e.tenues.length || e.offertes.length).map(({ place, seule, heros, tenues, entamee, offertes }) => ({
+    place: { id: place.id, nom: place.label } satisfies Designe,
+    seule,
     ...(heros ? { heros: { id: heros.id, nom: nomDe(heros) } satisfies Designe } : {}),
     tenue: tenues[0]?.ambition.id ?? null,
     refus: entamee ? { motif: 'ambitionEntamee' } satisfies RaisonDuRefus : null,
-    recompenses: recompensesDeLAmbition(heros ?? duGroupe, heros ? undefined : id as AxeDuGroupe),
     offertes: offertes.map((a) => ({
       ambition: { id: a.id, nom: a.titre } satisfies Designe,
+      recompenses: recompensesDeLAmbition(heros ?? duGroupe, sorteDe(a, cat)),
       recit: garanti(a.desc, a.id, 'récit de l’Ambition matérialisé'),
       etapes: a.etapes.map((e): Designe => ({ id: e.id, nom: e.desc ?? e.id })),
       choisir: { verbe: 'fixerLAmbition', args: heros ? [a.id, heros.id] : [a.id] } satisfies GesteDuNoyau,

@@ -343,7 +343,7 @@ describe('la création d’un héros au gabarit du kit', () => {
     const z = zones('details', [
       { ...choix('sexe', [bouton('sexe/0', 'Masculin'), bouton('sexe/1', 'Féminin', { presse: true })]), libelle: 'Sexe' },
       bouton('nom', 'Tirer un nom'), ecrit('nomDuHeros', 'Nom', 'Astrid <A>'), trait('age', 'Âge', '23', '1d10+15', '8'), trait('yeux', 'Yeux', 'Marron', '2d10', '16'),
-      { ...choix('motivation', [bouton('motivation/0', 'Curieux'), bouton('motivation/1', 'Rebelle', { presse: true })]), type: 'liste', libelle: 'Motivation' }, ecrit('ambition/courte', 'Ambition à court terme', 'Peindre', true),
+      { ...choix('motivation', [bouton('motivation/0', 'Curieux'), bouton('motivation/1', 'Rebelle', { presse: true })]), type: 'liste', libelle: 'Motivation' },
       { ...choix('choixYeux', [couleur('choixYeux/0', 'Bleu', '05–07', true), couleur('choixYeux/1', 'Marron', '15–17')]), libelle: 'Choisir la couleur des yeux' },
       { ...choix('choixSecondeCouleur', [bouton('choixSecondeCouleur/0', 'Une seule couleur', { presse: true }), couleur('choixSecondeCouleur/1', 'Bleu', '05–07')]), libelle: 'Seconde couleur des yeux' },
     ]);
@@ -369,8 +369,6 @@ describe('la création d’un héros au gabarit du kit', () => {
     expect([...detail.querySelectorAll('.faits.quatre>.libelle-valeur')].map((f) => f.textContent)).toEqual(['Âge23', 'YeuxMarron']);
     const motivation = detail.querySelector<HTMLElement>('.ligne-ecrite[data-id="motivation"]')!;
     expect([motivation.querySelector('.rub')!.textContent, motivation.querySelector('input')!.value, JSON.parse(motivation.querySelector<HTMLElement>('.liste-a-choisir')!.dataset.arbre!).entrees.map((e: { nom: string }) => e.nom)]).toEqual(['Motivation', 'Rebelle', ['Curieux', 'Rebelle']]);
-    expect([...detail.querySelectorAll('form.ligne-ecrite')].map((l) => [l.className, l.querySelector('.rub')!.textContent, l.querySelector('input')!.value, l.querySelector('.champ')!.className, l.querySelector('.valeur-saisie')!.textContent]))
-      .toEqual([['ligne-ecrite saisi', 'Ambition à court terme', 'Peindre', 'champ en-saisie', 'Peindre']]);
     expect([...detail.querySelector('.signature')!.children].map((e) => e.tagName === 'svg' ? 'svg' : e.className.split(' ')[0])).toEqual(['svg', 'sceau']);
   });
 
