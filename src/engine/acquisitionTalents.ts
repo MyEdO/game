@@ -2,12 +2,11 @@ import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { entreeDe, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 import { fermeeALaRace } from '../data/schemas/catalogue/carrieresAleatoires';
 import { memeSpecialisation, type RefDesignee } from '../data/schemas/grammaire/ref';
-import { bonus } from './characteristics';
-import { baseWithTalents } from './talentsPossedes';
+import { bonus, caracDeProfil } from './characteristics';
 import type { CharKey, Combatant, TalentInstance } from './types';
 
 const sommeDesBonus = (hero: PorteurDeTalents, termes: readonly { bonusOf: CharKey }[], cat: Catalogue): number =>
-  termes.reduce((n, { bonusOf }) => n + bonus(baseWithTalents(hero, bonusOf, cat)), 0);
+  termes.reduce((n, { bonusOf }) => n + bonus(caracDeProfil(hero, bonusOf, cat)), 0);
 
 /** Le nombre de prises que permet le Maxi : du Talent, ou de sa spécialisation `spec` quand il se prend une fois par
  *  spécialisation, celles des autres déduites de la somme qui les borne. LDB 05 l.406 ; LDB 07 l.47 ; LDB 10 l.17-18, l.704 ; AA 13 l.55, l.72 ;
@@ -51,8 +50,8 @@ export function talentAcquisitions(
   return prises(hero, talentId, (t) => !parSpec || memeSpecialisation(t.spec, spec));
 }
 
-/** Ce qui ferme au porteur l'offre et l'achat du Talent, ou `null` : sa race (`races`), puis le Maxi atteint
- *  (`talentMaxById`). Ce qu'il tient déjà lui reste. LDB 10 l.18 ; DPG 21 l.37 */
+/** Ce qui ferme au porteur l'offre et l'achat du Talent, ou `null` : sa race (`races`), l'identité d'emprunt `spec` déjà prise, que
+ *  chaque Niveau désigne autre (`TalentData.identite`), puis le Maxi atteint (`talentMaxById`). Ce qu'il tient déjà lui reste. LDB 10 l.18, l.570 ; DPG 21 l.37 */
 export function talentFerme(
   hero: PorteurDeTalents,
   talentId: string,
@@ -61,6 +60,7 @@ export function talentFerme(
 ): 'raceFermee' | 'talentMax' | null {
   const entree = entreeDe('talents', talentId, cat);
   if (fermeeALaRace(entree, hero.species, cat)) return 'raceFermee';
+  if (entree?.identite && hero.talents?.some(estLInstanceDe({ id: talentId, spec }))) return 'talentMax';
   const max = talentMaxById(hero, talentId, spec, cat);
   const tenues = parSpecialisation(entree?.max) && spec !== undefined
     ? prises(hero, talentId, (t) => memeSpecialisation(t.spec, spec))

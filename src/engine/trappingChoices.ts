@@ -255,28 +255,30 @@ export function libelleDeLaValeur(e: EmplacementDeDotation, v: number | string, 
 
 /** La liste `dotations` aux emplacements résolus par `choices`. Un emplacement non tranché (`{pick, of}`
  *  sans branche, `{wildcard}` sans objet) reste tel quel, ignoré par le matérialiseur ; un emplacement `atout` reçoit
- *  les Atouts de sa combinaison choisie (`atoutChoisi`). Un lot choisi rend ses membres, à sa place. */
-export function resolveTrappingChoices(dotations: readonly TrappingRef[], choices: ChoixDeDotation, cat: Catalogue = catalogueDuProcessus()): TrappingRef[] {
+ *  les Atouts de sa combinaison choisie (`atoutChoisi`). Un lot choisi rend ses membres, à sa place. Chaque dotation
+ *  résolue porte son `adresse` : la position de sa liste, puis la branche retenue et le rang dans un lot. */
+export function resolveTrappingChoices(dotations: readonly TrappingRef[], choices: ChoixDeDotation, cat: Catalogue = catalogueDuProcessus()): { adresse: AdresseDeCreation; ref: TrappingRef }[] {
   return dotations.flatMap((ref, i) => resoudre(ref, [i], choices, cat));
 }
 
-function resoudre(ref: BrancheDeDotation, chemin: readonly number[], choices: ChoixDeDotation, cat: Catalogue): TrappingRef[] {
-  if ('lot' in ref) return ref.lot;
+function resoudre(ref: BrancheDeDotation, chemin: readonly number[], choices: ChoixDeDotation, cat: Catalogue): { adresse: AdresseDeCreation; ref: TrappingRef }[] {
+  if ('lot' in ref) return ref.lot.map((membre, k) => ({ adresse: adresseDeCreation.dotation([...chemin, k]), ref: membre }));
   const e = emplacement(ref, chemin);
-  if (!e) return [ref];
+  const adresse = adresseDeCreation.dotation(chemin);
+  if (!e) return [{ adresse, ref }];
   if (e.sorte === 'branches') {
     const j = brancheChoisie(e, choices);
-    return j === undefined ? [ref] : resoudre(e.ref.of[j], [...chemin, j], choices, cat);
+    return j === undefined ? [{ adresse, ref }] : resoudre(e.ref.of[j], [...chemin, j], choices, cat);
   }
   if (e.sorte === 'specialisation') {
     const spec = idChoisi(e, choices);
     const { choix: _choix, ...objet } = e.ref;
-    return [spec ? { ...objet, spec } : ref];
+    return [{ adresse, ref: spec ? { ...objet, spec } : ref }];
   }
   if (e.sorte === 'joker') {
     const id = idDObjet(idChoisi(e, choices), cat);
     const atout = sousEmplacementActif(e, choices);
-    return [id ? { id, ...(atout?.sorte === 'atout' ? { qualities: combinaisonChoisie(atout, choices, cat).qualities } : {}) } : ref];
+    return [{ adresse, ref: id ? { id, ...(atout?.sorte === 'atout' ? { qualities: combinaisonChoisie(atout, choices, cat).qualities } : {}) } : ref }];
   }
-  return [{ id: e.ref.id, spec: e.ref.spec, count: e.ref.count, ...(e.ref.valeur ? { valeur: e.ref.valeur } : {}), ...(e.ref.apparence ? { apparence: e.ref.apparence } : {}), qualities: combinaisonChoisie(e, choices, cat).qualities }];
+  return [{ adresse, ref: { id: e.ref.id, spec: e.ref.spec, count: e.ref.count, ...(e.ref.valeur ? { valeur: e.ref.valeur } : {}), ...(e.ref.apparence ? { apparence: e.ref.apparence } : {}), qualities: combinaisonChoisie(e, choices, cat).qualities } }];
 }

@@ -5,7 +5,8 @@ import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { customTrapping, itemFromTrappingById } from '../engine/items';
 import type { ItemInstance } from '../engine/types';
 import { armurierDuRelais } from './marchand.testkit';
-import { marchandEnVue } from './marchandEnVue';
+import { marchandEnVue, renvoiDeLArticle } from './marchandEnVue';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 
 /** L'armurier `artisan` d'un relais, trois dagues en stock, ouvert par le héros `h` (bourse : 960 sous de cuivre),
  *  qui porte une dague et un bibelot hors catalogue (`customTrapping`). */
@@ -18,6 +19,15 @@ function echoppe(deTrop: ItemInstance[] = []) {
 }
 
 describe('l’échoppe en vue, en données (#4574)', () => {
+  it.each([
+    ['dague', 'trappings', 'dague'],
+    ['chat-doue|jeune', 'creatures', 'chat-doue'],
+    ['charrette', 'vehicles', 'charrette'],
+    ['belier-ade2', 'siegeEngines', 'belier-ade2'],
+  ])('l’article %s se lit au Compendium sous %s (#7632)', (article, categorie, id) => {
+    expect(renvoiDeLArticle(article, 'nom', catalogueDuProcessus()).renvoi).toMatchObject({ categorie, id });
+  });
+
   it('le marchand par son id, la bourse, le prix, l’unitaire, le sous-total et les totaux en Money ; l’objet d’une possession par son id, `null` hors catalogue', () => {
     const { get, dague, bibelot } = echoppe();
     get().fenetreChoisir('marchand', 'ajouterAuPanier', 'dague');

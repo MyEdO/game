@@ -1,7 +1,6 @@
 /**
  * LE HÉROS D'UNE FICHE IMPRIMÉE (prétiré officiel) : Caractéristiques, Compétences, Talents, possessions, sorts et
- * parcours de carrière tels que la fiche les imprime, assemblés par `assemblerLeHeros` ; seule la pose de la mutation
- * d'une variante d'espèce prend un flux, déterministe, nommé par l'id de la fiche (#6003).
+ * parcours de carrière tels que la fiche les imprime, assemblés sans tirage par `assemblerLeHeros`.
  */
 import type { Combatant, Characteristics, CharKey, HeroDetails, ItemInstance, SkillInstance, TalentInstance } from './types';
 import { CHAR_KEYS } from './types';
@@ -14,18 +13,17 @@ import { acquerirTalent, talentFerme, freeSlotFor, refKey, skillSlots, talentSlo
 import {
   assemblerLeHeros,
   augmenterLaCompetence,
-  fluxDeCreation,
   poseDeLaVariante,
   tailleDuHeros,
   type CreateHeroOptions,
   type ReferenceDeVariante,
 } from './character';
-import { hashSeed } from './dice';
 import { garanti } from '../lib/garanti';
 import { texteDeLaFaute, type FauteDeDonnee } from './fauteDeDonnee';
 import { carriereActuelle, designationsDeCarriere, refusDuParcours, talentsDuParcours, type ParcoursDeCarriere } from './pnjDeCarriere';
 import { contexteDeNaissanceDObjet, customTrapping, inventaireDesDotations, type DotationResolue } from './items';
-import { baseWithTalents, talentCharBonusById } from './talentEffects';
+import { talentCharBonusById } from './talentEffects';
+import { apportsDesTalents } from './talentsPossedes';
 import type { FabriqueDId } from './fabriqueDId';
 import { tableTotale } from '../lib/tableTotale';
 import { porteurDeLEspece } from './trappingChoices';
@@ -53,14 +51,14 @@ export interface FicheDeHeros {
   resilience: number;
   /** Absente : un PNJ créé façon PJ, qui n'en gagne ni n'en dépense. */
   xp?: number;
-  motivation?: string;
+  motivation?: Combatant['motivation'];
   details?: HeroDetails;
   apparence?: CreateHeroOptions['apparence'];
   /** La variante d'espèce (`poseDeLaVariante`), seule source de ce qu'elle apporte. #6003 */
   variante?: ReferenceDeVariante;
 }
 
-/** Les désignations des emplacements « (Au choix) » de chaque carrière du parcours de `fiche`, Niveaux 1 à N : ses
+/** Les désignations des emplacements « (Au choix) » de chaque carrière du parcours de `fiche`, aux Niveaux atteints : ses
  *  Compétences (`designationsDeCarriere`), et ses Talents au premier Niveau qui les offre (`talentsDuParcours`). */
 function designationsDeLaFiche(fiche: FicheDeHeros, cat: Catalogue): Combatant['careerSlotChoices'] {
   const { carrieres } = fiche.parcours;
@@ -71,9 +69,9 @@ function designationsDeLaFiche(fiche: FicheDeHeros, cat: Catalogue): Combatant['
     const levels = levelsForCareer(carriere, cat);
     const { designations } = designationsDeCarriere(carriere, niveau, fiche.skills, cat);
     const tous = [...skillSlots(levels, niveau, cat), ...talentSlotsUpTo(levels, niveau, cat)];
-    niveaux[carriere].forEach(({ choisis }, i) => {
+    niveaux[carriere].forEach(({ niveau: n, choisis }) => {
       for (const r of choisis) {
-        const slot = freeSlotFor(talentSlots(levels, i + 1, cat), designations, r.id, r.spec, tous, cat);
+        const slot = freeSlotFor(talentSlots(levels, n, cat), designations, r.id, r.spec, tous, cat);
         if (slot) designations[slot.key] = refKey(r.id, r.spec);
       }
     });
@@ -114,11 +112,11 @@ function acquisDeLaFiche(fiche: FicheJugee, cat: Catalogue): { characteristics: 
   if (refus) return { refus };
 
   // Les Initiales imprimées comptent déjà les `charMod` des Talents (EDOC 16 l.494) : retirés AVANT l'acquisition, dont le
-  // Maxi (LDB 10 l.17) les relit par `baseWithTalents`.
+  // Maxi (LDB 10 l.17) les relit par `caracDeProfil`.
   const characteristics = { ...fiche.initiales };
   for (const k of CHAR_KEYS) characteristics[k] += fiche.charAdvances[k] ?? 0;
-  const imprimes = { characteristics: { ...characteristics }, talents: fiche.talents.map((t) => ({ talentId: t.id, ...(t.spec ? { spec: t.spec } : {}), times: t.times })) };
-  for (const k of CHAR_KEYS) characteristics[k] -= baseWithTalents(imprimes, k, cat) - imprimes.characteristics[k];
+  const { caracteristiques: apports } = apportsDesTalents(fiche.talents.map((t) => ({ talentId: t.id, times: t.times })), cat);
+  for (const k of CHAR_KEYS) characteristics[k] -= apports[k] ?? 0;
   const porteur: PorteurDeTalents = { characteristics, species: fiche.speciesId, talents: [] };
   const charModEnTete = [...fiche.talents].sort((a, b) => Number(talentCharBonusById(b.id, cat) !== null) - Number(talentCharBonusById(a.id, cat) !== null));
   const rang = (id: string, spec?: string): number => fiche.talents.findIndex((t) => refKey(t.id, t.spec) === refKey(id, spec));
@@ -139,7 +137,7 @@ export function refusDeLaFiche(fiche: FicheJugee, cat: Catalogue = catalogueDuPr
 }
 
 /** Le héros de la fiche imprimée `fiche`, sans aucun tirage ; `idNeuf` forge les uids de ses objets. Les
- *  Caractéristiques stockées sont les Initiales sans les `charMod` des Talents (`baseWithTalents`), Augmentations
+ *  Caractéristiques stockées sont les Initiales sans les `charMod` des Talents (`apportsDesTalents`), Augmentations
  *  comprises (LDB 05 l.463) ; lève sur la faute de `refusDeLaFiche`. */
 export function heroDeFiche(fiche: FicheDeHeros, idNeuf: FabriqueDId, cat: Catalogue = catalogueDuProcessus()): Combatant {
   const acquis = acquisDeLaFiche(fiche, cat);
@@ -172,11 +170,6 @@ export function heroDeFiche(fiche: FicheDeHeros, idNeuf: FabriqueDId, cat: Catal
     details: fiche.details,
     motivation: fiche.motivation,
     apparence: fiche.apparence,
-    ...(variante ? {
-      variante: {
-        pose: variante,
-        flux: fluxDeCreation(hashSeed(fiche.id), 'variante', 'mutation', 'pose'),
-      },
-    } : {}),
+    variante,
   }, cat);
 }

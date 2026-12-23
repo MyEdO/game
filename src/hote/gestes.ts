@@ -12,7 +12,7 @@
 import {
   DESIGNATIONS,
   FERMETURES_DITES,
-  REGLAGE_DE_L_AXE,
+  reglagesDuFlux,
   VERBE_DE_CHOIX,
   VERBE_DE_REGLAGE,
   argumentsPosesDuGeste,
@@ -166,9 +166,9 @@ const fluxNommes = (lecture: object) => {
 const LECTEURS: readonly { lire: (s: Jeu) => object | null; regle?: (g: GesteDuJeu) => boolean }[] = [
   { lire: fenetreDAttaque, regle: duFlux('attaque') },
   { lire: fenetreDeDefense, regle: duFlux('defense') },
-  // La fenêtre d'incantation nomme ses choix et les pas de Surincantation de chaque axe ; les cibles supplémentaires se
-  // désignent sur la carte, que la carte tient (`carte`) ; les jets sur le Tableau sont un réglage qu'elle ne nomme pas.
-  { lire: fenetreDIncantation, regle: duFlux('incantation', ['discret', 'formeConjuree', 'choixDeCibles', 'effetAuChoix', 'directionDePoussee', 'effetCritique', 'blessuresContreDR', 'ciblesSupplementaires', 'carte', ...Object.values(REGLAGE_DE_L_AXE)]) },
+  // La fenêtre d'incantation règle tout son flux (`reglagesDuFlux`), les cibles supplémentaires se désignant sur la carte,
+  // que la carte tient (`carte`), sauf les jets sur le Tableau, un réglage qu'elle ne nomme pas.
+  { lire: fenetreDIncantation, regle: duFlux('incantation', reglagesDuFlux('incantation').filter((r) => r !== 'jetsDeTable')) },
   { lire: fenetreDuSoin },
   // Les participants d'un Test de groupe se retiennent parmi les membres qui peuvent y participer (#6561), sur la voie
   // retenue parmi celles du Test (LDB 12 l.195).

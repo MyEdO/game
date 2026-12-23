@@ -98,19 +98,20 @@ export function aspectAToutesLocalisations(aspect: string): boolean {
 }
 
 /** La pièce d'armure nommée, lue au catalogue des armures (`{ label, loc, pa, subType }`) : le nom de la pièce,
- *  ou son début quand le profil sous-entend la matière (« Calotte et Veste de cuir », EDO 03 l.303). Sa matière
+ *  ou son début quand le profil sous-entend la matière (« Calotte et Veste de cuir », EDO 03 l.303), qui ne désigne pas
+ *  une pièce propre à une règle optionnelle (`gatedByRule`, « Veste de brigandine »). Sa matière
  *  est celle de son Groupe (`subType`), que `matiereDuGroupe` lit à chaque lecture. Un nom que le catalogue ne
  *  nomme pas, ou dont les pièces candidates divergent par leurs Emplacements, rend `undefined`. LDB 63 l.13 ;
  *  LDB 63 l.39-58. */
 export function emplacementsDesPieces(
-  catalogue: readonly { label: string; loc?: string | null; pa?: number | null; subType?: { id: string } | null }[],
+  catalogue: readonly { label: string; loc?: string | null; pa?: number | null; subType?: { id: string } | null; gatedByRule?: { id: string } }[],
   matiereDuGroupe: (groupe: string) => MatiereDArmure | undefined = () => undefined,
 ): PiecesDArmure {
-  const pieces = catalogue.flatMap((p) => (p.loc ? [{ nom: nomDePiece(p.label), locs: localisationsDeLoc(p.loc), pa: p.pa ?? undefined, groupe: p.subType?.id }] : []));
+  const pieces = catalogue.flatMap((p) => (p.loc ? [{ nom: nomDePiece(p.label), locs: localisationsDeLoc(p.loc), pa: p.pa ?? undefined, groupe: p.subType?.id, propreAUneRegle: p.gatedByRule !== undefined }] : []));
   return (nom) => {
     const cle = PIECES_HORS_TABLE[nomDePiece(nom)] ?? nomDePiece(nom);
     const exactes = pieces.filter((p) => p.nom === cle);
-    const candidates = exactes.length ? exactes : pieces.filter((p) => [' de ', " d'", ' d’'].some((lien) => p.nom.startsWith(cle + lien)));
+    const candidates = exactes.length ? exactes : pieces.filter((p) => !p.propreAUneRegle && [' de ', " d'", ' d’'].some((lien) => p.nom.startsWith(cle + lien)));
     const [premiere, ...autres] = candidates;
     if (!premiere || autres.some((p) => p.locs.join() !== premiere.locs.join())) return undefined;
     const matiere = premiere.groupe === undefined ? undefined : matiereDuGroupe(premiere.groupe);
@@ -172,7 +173,7 @@ export function lireAspectIndice(texte: string): { aspect: string; indice: numbe
   return m ? { aspect: m[1], indice: Number(m[2]) } : undefined;
 }
 
-/** Indice relatif imprimé (« BF +4 », Middenheim 04 l.29 ; « BF +3 », VDM 02 l.479) : « B » suivi du sigle
+/** Indice relatif imprimé (« BF +4 », Middenheim 04 l.40 ; « BF +3 », VDM 02 l.479) : « B » suivi du sigle
  *  d'une Caractéristique, puis un nombre signé facultatif ; `undefined` sinon. */
 export function lireIndiceRelatif(texte: string, caracs: CaracDuSigle): IndiceRelatif | undefined {
   const m = /^B(\S+?)\s*(?:([+\-–−])\s*(\d+))?$/.exec(texte.trim());

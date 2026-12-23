@@ -1,0 +1,49 @@
+/* La carte du monde au kit (`carteDuMonde`, `carteDuMonde.ts`) : les lieux où aller en étiquettes sur la carte, la route du
+   lieu choisi, ses moyens et ce qu'ils coûtent. MyEdO/game#7160, #4411 */
+/* la table où la carte est posée, sous tout l'écran */
+.carte-ouverte::before{content:"";position:fixed;inset:0;background:color-mix(in srgb,var(--chene-nuit),black 26%)}
+#monde>.fond{padding:0;overflow:hidden}
+.feuille-de-la-carte{position:absolute;inset:0}
+.feuille-de-la-carte>:not(.lieu-de-la-carte){position:absolute;inset:0;width:100%;height:100%}
+.lieu-de-la-carte{position:absolute;display:flex;align-items:center;gap:8px;padding:4px 12px 4px 5px;border:0;border-radius:3px;font:inherit;color:inherit;text-align:left;white-space:nowrap;cursor:pointer;transform:translate(0,-100%);margin-top:-14px;box-shadow:0 4px 9px var(--ombre),0 0 0 1px var(--contour),inset 0 0 0 1px var(--filet-or)}
+.lieu-de-la-carte.centre{transform:translate(-50%,-100%);--pointe:50%}
+.lieu-de-la-carte::after{content:"";position:absolute;left:var(--pointe);bottom:-6px;width:10px;height:10px;margin-left:-5px;transform:rotate(45deg);background:var(--bois);box-shadow:1px 1px 0 var(--contour)}
+.lieu-de-la-carte.dessous{transform:none;margin-top:14px}
+.lieu-de-la-carte.dessous.centre{transform:translate(-50%,0)}
+.lieu-de-la-carte.dessous::after{bottom:auto;top:-6px;box-shadow:-1px -1px 0 var(--contour)}
+.lieu-de-la-carte .rubrique{display:block;font-size:10.5px;line-height:12px;color:var(--creme-2)}
+.lieu-de-la-carte:hover{box-shadow:0 4px 9px var(--ombre),0 0 0 1px var(--contour),inset 0 0 0 1px var(--filet-or-vif)}
+.lieu-de-la-carte[aria-pressed=true]{z-index:1;box-shadow:0 4px 9px var(--ombre),0 0 0 1px var(--contour),inset 0 0 0 1px var(--filet-or-vif),0 0 18px var(--halo-vif)}
+.lieu-de-la-carte .visages{display:flex;gap:3px;margin-left:4px}
+
+/* la route d'ici au lieu choisi, ses deux bouts et sa longueur */
+.route-choisie{display:flex;align-items:flex-start;padding:14px 2px 0}
+.route-choisie .bout{flex:none;width:100px;text-align:center}
+.route-choisie i{display:block;width:11px;height:11px;margin:0 auto 5px;border-radius:50%;background:radial-gradient(circle at 35% 30%,var(--dorure-eclat),var(--dorure) 70%);box-shadow:0 0 0 1px var(--contour),0 1px 2px var(--noir)}
+.route-choisie .ici i{background:radial-gradient(circle at 38% 30%,var(--cire-clair),var(--cire) 60%)}
+.route-choisie .rubrique{display:block;font-size:10.5px;line-height:12.5px;color:var(--creme)}
+.route-choisie .troncon{flex:1;text-align:center;margin-top:-10px}
+.route-choisie .troncon>span{display:block;font-size:10.5px;line-height:13px;color:var(--creme-2);white-space:nowrap}
+.route-choisie u{display:block;height:2px;margin:1px -43px 0;background:linear-gradient(180deg,var(--cire-clair),var(--sang));box-shadow:0 0 0 1px var(--ombre)}
+
+/* un moyen : ce qui le prend à gauche, ce qu'il coûte à droite, une classe de place par ligne */
+.moyen-de-voyage{display:flex;gap:8px;align-items:center;margin-top:9px;padding:0 11px 0 0;border-radius:3px;background:var(--lit);box-shadow:inset 0 0 0 1px var(--filet-creme)}
+.moyen-de-voyage:hover{box-shadow:inset 0 0 0 1px var(--filet-or)}
+.moyen-de-voyage.pris{box-shadow:inset 0 0 0 1px var(--filet-or-vif),0 0 12px var(--halo)}
+.moyen-de-voyage button{border:0;background:none;font:inherit;color:inherit;text-align:left;cursor:pointer}
+.moyen-de-voyage .prendre{flex:1;min-width:0;display:flex;gap:11px;align-items:center;padding:8px 0 8px 11px}
+.prix-du-moyen{flex:none;padding:8px 0;display:flex;flex-direction:column;align-items:flex-end;font-size:12.5px;line-height:17px;color:var(--ivoire);white-space:nowrap}
+.prix-du-moyen button{padding:0;opacity:.72}
+.prix-du-moyen button:hover{opacity:1}
+.prix-du-moyen button[aria-pressed=true]{opacity:1;color:var(--or-eclat)}
+.prix-du-moyen small{font-family:"Fell SC";font-size:10.5px;letter-spacing:.8px;color:var(--creme-2)}
+/* la fenêtre du départ refusé : sa phrase sous son ruban */
+.carte-ouverte #jet .place>.glose.consigne{margin-top:16px}
+#destination .glose.avertissement{display:block;margin-top:9px}
+
+/* sur une colonne : la carte garde ses mesures et se parcourt au doigt */
+@media (max-width:899px){
+  #monde{height:364px!important}
+  #monde>.fond{overflow:auto;height:100%}
+  .feuille-de-la-carte{position:relative;width:var(--largeur);height:var(--hauteur)}
+}

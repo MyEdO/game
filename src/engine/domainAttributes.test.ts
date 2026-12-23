@@ -362,10 +362,10 @@ describe('Magie des mers (MDG 02 l.178-186) — 4 Domaines, seaModifier (DomainD
     expect(domainSeaIncantationDR(cieuxSpell, true, 'calme-plat', CATALOGUE)).toBe(-1);
     expect(domainSeaIncantationDR(cieuxSpell, true, 'legere-brise', CATALOGUE)).toBe(0); // vent neutre : silence RAW
     const w = caster('cieux');
-    const off = resolveCasting(w, cieuxSpell, seq([21]), 'intermediaire', 0, {}, undefined, undefined, undefined, CATALOGUE);
-    const storm = resolveCasting(w, cieuxSpell, seq([21]), 'intermediaire', 0, { atSea: true, wind: 'violente-tempete' }, undefined, undefined, undefined, CATALOGUE);
+    const off = resolveCasting(w, cieuxSpell, seq([21]), 'intermediaire', 0, {}, undefined, {}, undefined, CATALOGUE);
+    const storm = resolveCasting(w, cieuxSpell, seq([21]), 'intermediaire', 0, { atSea: true, wind: 'violente-tempete' }, undefined, {}, undefined, CATALOGUE);
     expect(storm.sl).toBe(off.sl + 1);
-    const calm = resolveCasting(w, cieuxSpell, seq([21]), 'intermediaire', 0, { atSea: true, wind: 'calme-plat' }, undefined, undefined, undefined, CATALOGUE);
+    const calm = resolveCasting(w, cieuxSpell, seq([21]), 'intermediaire', 0, { atSea: true, wind: 'calme-plat' }, undefined, {}, undefined, CATALOGUE);
     expect(calm.sl).toBe(off.sl - 1);
   });
 
@@ -373,9 +373,9 @@ describe('Magie des mers (MDG 02 l.178-186) — 4 Domaines, seaModifier (DomainD
     expect(domainSeaWidensCritFumble(beteSpell, true, CATALOGUE)).toBe(true);
     const w = caster('bete');
     // 40 (succès, pas un double) : Critique seulement si widen (Bête + mer).
-    const off = resolveCasting(w, beteSpell, seq([40]), 'intermediaire', 0, {}, undefined, undefined, undefined, CATALOGUE);
+    const off = resolveCasting(w, beteSpell, seq([40]), 'intermediaire', 0, {}, undefined, {}, undefined, CATALOGUE);
     expect(off.isCritical).toBe(false);
-    const sea = resolveCasting(w, beteSpell, seq([40]), 'intermediaire', 0, { atSea: true }, undefined, undefined, undefined, CATALOGUE);
+    const sea = resolveCasting(w, beteSpell, seq([40]), 'intermediaire', 0, { atSea: true }, undefined, {}, undefined, CATALOGUE);
     expect(sea.isCritical).toBe(true);
   });
 });
@@ -436,10 +436,10 @@ describe('Rubrique de VENT du Domaine (VDM 04 l.48-56, folio 55) — windModifie
 
   it("CÂBLAGE — resolveCasting : le lanceur de Hysh perd 1 DR par rapport au MÊME jet d'un autre Domaine, et le récupère quand l'assistant chante", () => {
     const w = wizard('lumiere');
-    const temoin = resolveCasting(w, metalSpell, seq([21]), 'intermediaire', 0, {}, undefined, undefined, undefined, CATALOGUE);
-    const hysh = resolveCasting(w, hyshSpell, seq([21]), 'intermediaire', 0, {}, undefined, undefined, undefined, CATALOGUE);
+    const temoin = resolveCasting(w, metalSpell, seq([21]), 'intermediaire', 0, {}, undefined, {}, undefined, CATALOGUE);
+    const hysh = resolveCasting(w, hyshSpell, seq([21]), 'intermediaire', 0, {}, undefined, {}, undefined, CATALOGUE);
     expect(hysh.sl).toBe(temoin.sl - 1);
-    const assiste = resolveCasting(w, hyshSpell, seq([21]), 'intermediaire', 0, {}, { circumstances: ['assistance-chantee'] }, undefined, undefined, CATALOGUE);
+    const assiste = resolveCasting(w, hyshSpell, seq([21]), 'intermediaire', 0, {}, { circumstances: ['assistance-chantee'] }, {}, undefined, CATALOGUE);
     expect(assiste.sl).toBe(temoin.sl);
   });
 
@@ -457,10 +457,10 @@ describe('Rubrique de VENT du Domaine (VDM 04 l.48-56, folio 55) — windModifie
   it("CÂBLAGE — castLandProbability suit le même DR (un Sort de NI 2 ne passe plus au jet qui le passait)", () => {
     const w = wizard('lumiere');
     const ni2 = { ...hyshSpell, cn: 2 };
-    const temoin = castLandProbability(w, { ...metalSpell, cn: 2 }, undefined, CATALOGUE);
-    const hysh = castLandProbability(w, ni2, undefined, CATALOGUE);
+    const temoin = castLandProbability(w, { ...metalSpell, cn: 2 }, { env: {} }, CATALOGUE);
+    const hysh = castLandProbability(w, ni2, { env: {} }, CATALOGUE);
     expect(hysh).toBeLessThan(temoin);
-    expect(castLandProbability(w, ni2, { wind: { circumstances: ['assistance-chantee'] } }, CATALOGUE)).toBe(temoin);
+    expect(castLandProbability(w, ni2, { env: {}, wind: { circumstances: ['assistance-chantee'] } }, CATALOGUE)).toBe(temoin);
   });
 
   it("l'annulation est de la DONNÉE : la rubrique déclare la Compétence exigée et le Test de l'assistant", () => {

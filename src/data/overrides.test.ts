@@ -7,8 +7,8 @@ import { describe, it, expect, afterEach } from 'vitest';
 import { etats, seaEvents, weatherPhysicalTestChars, structureCriticalsLabel } from './index';
 import { setDataset, resetData, datasetArray, ancetreDuDe, champDEnTete, deDeLaTable, setEnTete, type DatasetKey } from './overrides';
 import { SHIP_CRIT_SET, RIVER_CRIT_SET, findFallTable, shipCritSetIds } from './shipCriticals';
-import { moraleBase } from '../engine/crewMorale';
-import { rollPortEvent } from '../engine/seaVoyage';
+import { modDeLEvenementDePort } from '../engine/seaVoyage';
+import { catalogueDuProcessus } from './catalogueDuProcessus';
 import { versionDuDataset } from './versionDataset';
 import { critiqueDie } from './criticals';
 
@@ -121,8 +121,7 @@ describe('overrides — tout lecteur d’un champ d’en-tête le lit à l’app
 
   const chute = { id: 'chute-ecrite', label: 'Chute écrite', bandes: [] };
   const lecteurs: { fichier: string; cle: DatasetKey; ancetre: string; champ: string; valeur: unknown; lire: () => unknown; attendu: unknown }[] = [
-    { fichier: 'crew-morale', cle: 'crewMoraleFactors', ancetre: '', champ: 'base', valeur: 40, lire: moraleBase, attendu: 40 },
-    { fichier: 'sea-events', cle: 'seaPortEvents', ancetre: '', champ: 'humeur', valeur: { ...seaEvents.humeur, modDePort: 3 }, lire: () => rollPortEvent(1, { int: () => 1 }).roll, attendu: 5 },
+    { fichier: 'sea-events', cle: 'seaPortEvents', ancetre: '', champ: 'humeur', valeur: { ...seaEvents.humeur, modDePort: 3 }, lire: () => modDeLEvenementDePort(1, catalogueDuProcessus()), attendu: 3 },
     { fichier: 'ship-criticals', cle: 'shipCriticalsCoque', ancetre: '', champ: 'shrapnelHit', valeur: [], lire: () => SHIP_CRIT_SET.shrapnelHit, attendu: [] },
     { fichier: 'ship-criticals', cle: 'shipCriticalsCoque', ancetre: '', champ: 'replisSansExpose', valeur: { cible: 'greement' }, lire: () => SHIP_CRIT_SET.replisSansExpose, attendu: { cible: 'greement' } },
     { fichier: 'river-criticals', cle: 'riverCriticalsCoque', ancetre: '', champ: 'replisSansExpose', valeur: { cible: 'greement' }, lire: () => RIVER_CRIT_SET.replisSansExpose, attendu: { cible: 'greement' } },

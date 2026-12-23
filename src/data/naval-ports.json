@@ -19,7 +19,20 @@
     },
     "signal": "phare",
     "dirigeant": "Duc Taubert de L'Anguille",
-    "desc": "Capitale d'un duché de Bretonnie ; phare spectaculaire",
+    "descRef": {
+      "book": "mer-des-griffes",
+      "ch": "15",
+      "parts": [
+        {
+          "kind": "cellule",
+          "sec": "generer-les-cargaisons-disponibles",
+          "secOcc": 1,
+          "row": "L'Anguille",
+          "col": "Notes",
+          "sum": "78529515874221ea"
+        }
+      ]
+    },
     "source": {
       "book": "mer-des-griffes",
       "page": 138
@@ -56,7 +69,20 @@
     },
     "cosmopolite": true,
     "dirigeant": "Le Directorat",
-    "desc": "Plus grande cité et plus grand port du Vieux Monde",
+    "descRef": {
+      "book": "mer-des-griffes",
+      "ch": "15",
+      "parts": [
+        {
+          "kind": "cellule",
+          "sec": "generer-les-cargaisons-disponibles",
+          "secOcc": 1,
+          "row": "Marienburg",
+          "col": "Notes",
+          "sum": "9b1473fd83be4f66"
+        }
+      ]
+    },
     "source": {
       "book": "mer-des-griffes",
       "page": 138
@@ -136,7 +162,20 @@
       "cereales": 1
     },
     "dirigeant": "Comte Électeur Theodoric Gausser",
-    "desc": "Capitale du Nordland, Grand Temple d'Ulric et temple de Manann Resplendissant",
+    "descRef": {
+      "book": "mer-des-griffes",
+      "ch": "15",
+      "parts": [
+        {
+          "kind": "cellule",
+          "sec": "generer-les-cargaisons-disponibles",
+          "secOcc": 1,
+          "row": "Salzenmund",
+          "col": "Notes",
+          "sum": "7cf8fd42346d90bf"
+        }
+      ]
+    },
     "source": {
       "book": "mer-des-griffes",
       "page": 138
@@ -161,7 +200,20 @@
       "page": 24,
       "note": "MDG 03 l.196"
     },
-    "desc": "Mouillage de la Seconde Flotte de la Marine impériale",
+    "descRef": {
+      "book": "mer-des-griffes",
+      "ch": "15",
+      "parts": [
+        {
+          "kind": "cellule",
+          "sec": "generer-les-cargaisons-disponibles",
+          "secOcc": 1,
+          "row": "Dietershafen",
+          "col": "Notes",
+          "sum": "393dd548ccd9fdd1"
+        }
+      ]
+    },
     "source": {
       "book": "mer-des-griffes",
       "page": 138
@@ -185,7 +237,20 @@
       "produits-de-luxe-mer": 1
     },
     "dirigeant": "Baron Gunther von Hargenfels",
-    "desc": "Centre du plus gros réseau de contrebande du Nordland",
+    "descRef": {
+      "book": "mer-des-griffes",
+      "ch": "15",
+      "parts": [
+        {
+          "kind": "cellule",
+          "sec": "generer-les-cargaisons-disponibles",
+          "secOcc": 1,
+          "row": "Hargendorf",
+          "col": "Notes",
+          "sum": "3d67a13115bb2f48"
+        }
+      ]
+    },
     "source": {
       "book": "mer-des-griffes",
       "page": 138
@@ -205,7 +270,20 @@
       "poisson-sale": 2
     },
     "dirigeant": "Comte Électeur Gausser",
-    "desc": "A été fondé en 2460 CI pour tenter de détourner le commerce de Marienburg, mais a lamentablement échoué",
+    "descRef": {
+      "book": "mer-des-griffes",
+      "ch": "15",
+      "parts": [
+        {
+          "kind": "cellule",
+          "sec": "generer-les-cargaisons-disponibles",
+          "secOcc": 1,
+          "row": "Neues Emskrank",
+          "col": "Notes",
+          "sum": "c26f08afbc83dcea"
+        }
+      ]
+    },
     "source": {
       "book": "mer-des-griffes",
       "page": 138
@@ -232,7 +310,20 @@
       "pieces-detachees-de-navire": 1
     },
     "dirigeant": "Baron Ottmar von Neurath",
-    "desc": "Port dans la baie de Drosselspule, secrètement développé comme base d'opérations pour l'exploration et la conquête de la Lustrie",
+    "descRef": {
+      "book": "mer-des-griffes",
+      "ch": "15",
+      "parts": [
+        {
+          "kind": "cellule",
+          "sec": "generer-les-cargaisons-disponibles",
+          "secOcc": 1,
+          "row": "Norden",
+          "col": "Notes",
+          "sum": "47b821af7ef3aad0"
+        }
+      ]
+    },
     "source": {
       "book": "mer-des-griffes",
       "page": 138
@@ -257,7 +348,20 @@
       "pieces-detachees-de-navire": 1
     },
     "dirigeant": "Baron Gustav von Wolder",
-    "desc": "Port fondé en 2462 CI pour tenter de détourner le commerce de Marienburg, mais le plan a échoué",
+    "descRef": {
+      "book": "mer-des-griffes",
+      "ch": "15",
+      "parts": [
+        {
+          "kind": "cellule",
+          "sec": "generer-les-cargaisons-disponibles",
+          "secOcc": 1,
+          "row": "Salkalten",
+          "col": "Notes",
+          "sum": "381028f87d30ffa5"
+        }
+      ]
+    },
     "source": {
       "book": "mer-des-griffes",
       "page": 138
@@ -315,7 +419,20 @@
       "armes": 1
     },
     "dirigeant": "Runa Hrossháfurm",
-    "desc": "Forteresse sarle partagée avec les Skaelings",
+    "descRef": {
+      "book": "mer-des-griffes",
+      "ch": "15",
+      "parts": [
+        {
+          "kind": "cellule",
+          "sec": "generer-les-cargaisons-disponibles",
+          "secOcc": 1,
+          "row": "Autel de la Moisson écarlate",
+          "col": "Notes",
+          "sum": "ce43162a9224e9ad"
+        }
+      ]
+    },
     "source": {
       "book": "mer-des-griffes",
       "page": 138
@@ -361,7 +478,20 @@
       "produits-de-luxe-mer"
     ],
     "dirigeant": "Öskra et Signe",
-    "desc": "Respect envers le dieu du sang nécessaire pour faire du commerce ici",
+    "descRef": {
+      "book": "mer-des-griffes",
+      "ch": "15",
+      "parts": [
+        {
+          "kind": "cellule",
+          "sec": "generer-les-cargaisons-disponibles",
+          "secOcc": 1,
+          "row": "Kirkjugarður Langskipa",
+          "col": "Notes",
+          "sum": "0907c0919f8bcdba"
+        }
+      ]
+    },
     "source": {
       "book": "mer-des-griffes",
       "page": 138
@@ -401,7 +531,20 @@
       "armes": 1
     },
     "dirigeant": "Eyri Doigt-d'or",
-    "desc": "Une série de hameaux et non un seul et même lieu",
+    "descRef": {
+      "book": "mer-des-griffes",
+      "ch": "15",
+      "parts": [
+        {
+          "kind": "cellule",
+          "sec": "generer-les-cargaisons-disponibles",
+          "secOcc": 1,
+          "row": "Eyristaad",
+          "col": "Notes",
+          "sum": "64ccff77fb704958"
+        }
+      ]
+    },
     "source": {
       "book": "mer-des-griffes",
       "page": 138
@@ -422,7 +565,20 @@
       "cereales": 1
     },
     "dirigeant": "Culte de Myrmidia",
-    "desc": "Île abritant la commanderie des Chevaliers du Soleil Flamboyant",
+    "descRef": {
+      "book": "mer-des-griffes",
+      "ch": "15",
+      "parts": [
+        {
+          "kind": "cellule",
+          "sec": "generer-les-cargaisons-disponibles",
+          "secOcc": 1,
+          "row": "Svunum",
+          "col": "Notes",
+          "sum": "c83513cd247e8944"
+        }
+      ]
+    },
     "source": {
       "book": "mer-des-griffes",
       "page": 138
@@ -470,7 +626,20 @@
       "page": 85,
       "note": "ACE 05 l.882"
     },
-    "desc": "Capitale impériale ; Grande Cathédrale de Sigmar",
+    "descRef": {
+      "book": "mer-des-griffes",
+      "ch": "15",
+      "parts": [
+        {
+          "kind": "cellule",
+          "sec": "generer-les-cargaisons-disponibles",
+          "secOcc": 1,
+          "row": "Altdorf",
+          "col": "Notes",
+          "sum": "1d79a3f2018560e5"
+        }
+      ]
+    },
     "source": {
       "book": "mer-des-griffes",
       "page": 139
@@ -494,7 +663,20 @@
       "metaux": 1
     },
     "dirigeant": "Duc Alberic de Bordeleaux",
-    "desc": "Énorme navire-temple de Manann amarré dans le port, la Première Chapelle",
+    "descRef": {
+      "book": "mer-des-griffes",
+      "ch": "15",
+      "parts": [
+        {
+          "kind": "cellule",
+          "sec": "generer-les-cargaisons-disponibles",
+          "secOcc": 1,
+          "row": "Bordeleaux",
+          "col": "Notes",
+          "sum": "73f31734f640809b"
+        }
+      ]
+    },
     "source": {
       "book": "mer-des-griffes",
       "page": 139
@@ -518,7 +700,20 @@
       "vin": 1
     },
     "dirigeant": "Duc Theodoric de Brionne",
-    "desc": "Halle des Ménestrels",
+    "descRef": {
+      "book": "mer-des-griffes",
+      "ch": "15",
+      "parts": [
+        {
+          "kind": "cellule",
+          "sec": "generer-les-cargaisons-disponibles",
+          "secOcc": 1,
+          "row": "Brionne",
+          "col": "Notes",
+          "sum": "a10c75247ff335b7"
+        }
+      ]
+    },
     "source": {
       "book": "mer-des-griffes",
       "page": 139
@@ -539,7 +734,20 @@
       "cereales": 1
     },
     "dirigeant": "Duc Adélard de Lyonesse",
-    "desc": "Île-forteresse et siège du duché ; les petits bateaux peuvent entrer dans la cour du château par la mer",
+    "descRef": {
+      "book": "mer-des-griffes",
+      "ch": "15",
+      "parts": [
+        {
+          "kind": "cellule",
+          "sec": "generer-les-cargaisons-disponibles",
+          "secOcc": 1,
+          "row": "Lyonesse",
+          "col": "Notes",
+          "sum": "2dfa67c93a9ddad8"
+        }
+      ]
+    },
     "source": {
       "book": "mer-des-griffes",
       "page": 139
@@ -556,7 +764,20 @@
       "minimum-vital"
     ],
     "dirigeant": "Incertain",
-    "desc": "Un endroit réputé misérable et abandonné par les dieux",
+    "descRef": {
+      "book": "mer-des-griffes",
+      "ch": "15",
+      "parts": [
+        {
+          "kind": "cellule",
+          "sec": "generer-les-cargaisons-disponibles",
+          "secOcc": 1,
+          "row": "Mousillon",
+          "col": "Notes",
+          "sum": "b49e63b86f62ecb7"
+        }
+      ]
+    },
     "source": {
       "book": "mer-des-griffes",
       "page": 139
@@ -608,7 +829,20 @@
       "bois-mer": 1
     },
     "dirigeant": "Prince Tibaldus Marsarius de Vela",
-    "desc": "Rendue quasi inaccessible par la mer à cause des Rochers du Fol",
+    "descRef": {
+      "book": "mer-des-griffes",
+      "ch": "15",
+      "parts": [
+        {
+          "kind": "cellule",
+          "sec": "generer-les-cargaisons-disponibles",
+          "secOcc": 1,
+          "row": "Tobaro",
+          "col": "Notes",
+          "sum": "3ab2d5aafe2fd057"
+        }
+      ]
+    },
     "source": {
       "book": "mer-des-griffes",
       "page": 139
@@ -630,7 +864,20 @@
       "pieces-detachees-de-navire": 1
     },
     "dirigeant": "La Princesse des Pirates",
-    "desc": "Repaire de pirates ne répondant à personne sauf peut-être parfois au code de la piraterie.",
+    "descRef": {
+      "book": "mer-des-griffes",
+      "ch": "15",
+      "parts": [
+        {
+          "kind": "cellule",
+          "sec": "generer-les-cargaisons-disponibles",
+          "secOcc": 1,
+          "row": "Sartosa",
+          "col": "Notes",
+          "sum": "0b0b06c615acbf11"
+        }
+      ]
+    },
     "source": {
       "book": "mer-des-griffes",
       "page": 139
@@ -655,7 +902,20 @@
       "sel": 1
     },
     "dirigeant": "Prince Lorenzo Lupo",
-    "desc": "Plus ancienne cité de Tilée",
+    "descRef": {
+      "book": "mer-des-griffes",
+      "ch": "15",
+      "parts": [
+        {
+          "kind": "cellule",
+          "sec": "generer-les-cargaisons-disponibles",
+          "secOcc": 1,
+          "row": "Luccini",
+          "col": "Notes",
+          "sum": "a696b8ae4d665a8b"
+        }
+      ]
+    },
     "source": {
       "book": "mer-des-griffes",
       "page": 139
@@ -701,7 +961,20 @@
       "pieces-detachees-de-navire": 1
     },
     "dirigeant": "Roi Carlos IX",
-    "desc": "Port grouillant d'activité qui hait la piraterie",
+    "descRef": {
+      "book": "mer-des-griffes",
+      "ch": "15",
+      "parts": [
+        {
+          "kind": "cellule",
+          "sec": "generer-les-cargaisons-disponibles",
+          "secOcc": 1,
+          "row": "Magritta",
+          "col": "Notes",
+          "sum": "979e06a5508558aa"
+        }
+      ]
+    },
     "source": {
       "book": "mer-des-griffes",
       "page": 139
@@ -725,7 +998,20 @@
     },
     "signal": "clocher",
     "dirigeant": "Reine Juana la Roja",
-    "desc": "Produit le célèbre vin de Bilbali",
+    "descRef": {
+      "book": "mer-des-griffes",
+      "ch": "15",
+      "parts": [
+        {
+          "kind": "cellule",
+          "sec": "generer-les-cargaisons-disponibles",
+          "secOcc": 1,
+          "row": "Bilbali",
+          "col": "Notes",
+          "sum": "630b87cac364461b"
+        }
+      ]
+    },
     "source": {
       "book": "mer-des-griffes",
       "page": 139
@@ -870,7 +1156,20 @@
     },
     "cosmopolite": true,
     "dirigeant": "Roi phénix Finubar",
-    "desc": "Tous les bateaux doivent être guidés jusqu'à la ville par un pilote elfe",
+    "descRef": {
+      "book": "mer-des-griffes",
+      "ch": "15",
+      "parts": [
+        {
+          "kind": "cellule",
+          "sec": "generer-les-cargaisons-disponibles",
+          "secOcc": 1,
+          "row": "Lothern",
+          "col": "Notes",
+          "sum": "a7c5a1c3e813d8bc"
+        }
+      ]
+    },
     "source": {
       "book": "mer-des-griffes",
       "page": 139
@@ -893,7 +1192,20 @@
       "bois-mer": 1
     },
     "dirigeant": "Conseil des princes",
-    "desc": "Immense cité taillée dans une falaise et s'étendant loin sous terre",
+    "descRef": {
+      "book": "mer-des-griffes",
+      "ch": "15",
+      "parts": [
+        {
+          "kind": "cellule",
+          "sec": "generer-les-cargaisons-disponibles",
+          "secOcc": 1,
+          "row": "Tor Koruali",
+          "col": "Notes",
+          "sum": "5d8f268a3326241b"
+        }
+      ]
+    },
     "source": {
       "book": "mer-des-griffes",
       "page": 139
@@ -913,7 +1225,20 @@
       "cereales": 1
     },
     "dirigeant": "Prince Eltharion le Sinistre",
-    "desc": "Immense cité aux hautes tours construite sur neuf collines",
+    "descRef": {
+      "book": "mer-des-griffes",
+      "ch": "15",
+      "parts": [
+        {
+          "kind": "cellule",
+          "sec": "generer-les-cargaisons-disponibles",
+          "secOcc": 1,
+          "row": "Tor Yvresse",
+          "col": "Notes",
+          "sum": "cfa59e453b28d43a"
+        }
+      ]
+    },
     "source": {
       "book": "mer-des-griffes",
       "page": 139
@@ -930,7 +1255,20 @@
       "commerce-mer"
     ],
     "dirigeant": "Sultan de Lashiek",
-    "desc": "Beaucoup de pirates rôdent sur les mers autour de ce port",
+    "descRef": {
+      "book": "mer-des-griffes",
+      "ch": "15",
+      "parts": [
+        {
+          "kind": "cellule",
+          "sec": "generer-les-cargaisons-disponibles",
+          "secOcc": 1,
+          "row": "Lashiek",
+          "col": "Notes",
+          "sum": "7ddfd685db95d5a8"
+        }
+      ]
+    },
     "source": {
       "book": "mer-des-griffes",
       "page": 139

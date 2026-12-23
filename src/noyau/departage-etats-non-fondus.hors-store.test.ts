@@ -14,6 +14,7 @@ import { testValue, skillBaseValue } from '../engine/skills';
 import { COND, poserLEtat } from '../engine/conditions';
 import type { Possession } from '../engine/possession';
 import type { Combatant, SkillInstance } from '../engine/types';
+import { moralDeTest } from '../engine/moralDeTest.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -56,7 +57,7 @@ function setupPort(party: Combatant[]): void {
     party, scene,
     battle: null,
     worldMap: { id: 'm', nom: 'x', places: [{ id: 'P', label: 'Port', pos: { x: 0, y: 0 }, scene: { id: 'scene-P' }, port: PORT }], routes: [] },
-    vessel: { uid: 'navire-1', vehicleId: 'cogue', morale: { score: 75, lastMoraleWeek: 0, factors: [] }, cargo: [], lastVoyageMilles: 0 },
+    vessel: { uid: 'navire-1', vehicleId: 'cogue', jauges: moralDeTest(), cargo: [], lastVoyageMilles: 0 },
     port: { placeId: 'P', label: 'Port', port: structuredClone(PORT), offers: [{ cargoId: 'bois-mer', label: 'Bois', enc: LOT_ENC, basePrice: 10, surplus: false }] },
     journal: [],
     pendingCascade: null,
@@ -117,7 +118,7 @@ function setupLand(): Combatant {
     worldMap: null, possessions: [convoiPossession(leader.id)],
     landMarket: {
       placeId: 'L', label: 'Grünburg', market: { taille: 10, richesse: 4, produits: [] },
-      offers: [{ cargoId: 'vin-eau-de-vie', label: 'Vin', enc: LOT_ENC, basePrice: 10, wine: false }],
+      offers: [{ id: 'vin-eau-de-vie', cargoId: 'vin-eau-de-vie', label: 'Vin', enc: LOT_ENC, basePrice: 10, wine: false }],
     },
     journal: [],
     pendingCascade: null,

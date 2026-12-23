@@ -211,7 +211,7 @@ describe('Incident de tir : le jet de la Maladresse décide, sans Tableau des Ou
     const maladresseDe = (allies: Combatant[]) => {
       const tireur = mk('heros', 'bretteur', { weapons: [arme] });
       setBattle([tireur, ...allies], [tireur, ...allies]);
-      applyOups(banc.getState, banc.setState, tireur, arme, 'oups');
+      applyOups(banc.getState, banc.setState, tireur, arme, { tableau: 'oups', jetDuTest: 33 });
       poser(95);
     };
     const blessesDe = (allies: Combatant[]) => allies.filter((c) => c.wounds.current < c.wounds.max).map((c) => c.id);
@@ -384,7 +384,7 @@ describe('Bâclé — le joueur applique sa Maladresse par le STORE (étape à t
   const monteHote = (arme: Weapon): Combatant => {
     const hero = mk('heros', 'bretteur', { weapons: [arme] });
     setBattle([hero], [hero]);
-    applyOups(banc.getState, banc.setState, hero, arme, 'oups');
+    applyOups(banc.getState, banc.setState, hero, arme, { tableau: 'oups', jetDuTest: 33 });
     return hero;
   };
   const etapesDeCasse = (): CascadeStep[] =>
@@ -797,19 +797,20 @@ describe('la SUITE du coup ne se joue qu’APRÈS le dé', () => {
 });
 
 describe('Piège-lame — le désarmement ne dépend pas du dé, la destruction si', () => {
+  /** Le DR net d'un Succès Stupéfiant. LDB 62 l.280 */
+  const STUPEFIANT = 6;
   const monte = (): { defenseur: Combatant; attaquant: Combatant; bt: BladeTrapFreeze } => {
     const lame = { uid: 'w1', label: 'Rapière', type: 'melee', damage: { plusBF: true, flat: 4 }, qualities: [{ id: 'solide', value: 1 }] } as unknown as Weapon;
     const attaquant = mk('ennemi', 'mercenaire', { weapons: [lame] });
     const defenseur = mk('heros', 'piegeur', {});
     setBattle([attaquant, defenseur], [defenseur]);
-    // marge nette = defenderSL + defSL − attackerSL = 6 → Succès Stupéfiant (LDB 62 l.280).
-    return { defenseur, attaquant, bt: { attackerId: 'mercenaire', weaponUid: 'w1', defSL: 6, attackerSL: 0, mode: { regime: 'opposeDeForce' } } };
+    return { defenseur, attaquant, bt: { attackerId: 'mercenaire', weaponUid: 'w1', mode: { regime: 'opposeDeForce' } } };
   };
   const tientEncore = (): boolean => banc.getState().battle!.combatants.find((c) => c.id === 'mercenaire')!.weapons.some((w) => w.uid === 'w1');
 
   it('le dé part à la porte avant toute mutation, puis un 9 laisse la lame INTACTE — mais désarmée', () => {
     const { defenseur, attaquant, bt } = monte();
-    const issue = applyBladeTrap(banc.getState, banc.setState, defenseur, bt, 0);
+    const issue = applyBladeTrap(banc.getState, banc.setState, defenseur, bt, STUPEFIANT);
     expect(issue).toBe(MAIN_RENDUE);
     expect(tientEncore(), 'rien n’est joué avant le dé').toBe(true);
     expect(etapeCourante()!.actorId, 'le dé appartient au porteur de la lame').toBe(attaquant.id);
@@ -825,7 +826,7 @@ describe('Piège-lame — le désarmement ne dépend pas du dé, la destruction 
     const attaquant = mk('ennemi', 'mercenaire', { weapons: [lame], items: [{ uid: 'w1', id: 'rapiere', label: 'Rapière', kind: 'weapon', weapon: { label: 'Rapière', type: 'melee', damage: { plusBF: true, flat: 4 }, qualities: [{ id: 'solide', value: 1 }] } }] as never });
     const defenseur = mk('heros', 'piegeur', {});
     setBattle([attaquant, defenseur], [defenseur]);
-    applyBladeTrap(banc.getState, banc.setState, defenseur, { attackerId: 'mercenaire', weaponUid: 'w1', defSL: 6, attackerSL: 0, mode: { regime: 'opposeDeForce' } }, 0);
+    applyBladeTrap(banc.getState, banc.setState, defenseur, { attackerId: 'mercenaire', weaponUid: 'w1', mode: { regime: 'opposeDeForce' } }, STUPEFIANT);
     poser(8); // < 9+ : la sauvegarde a manqué
     const objets = faitsDe(banc.getState().battle!.log.map((l) => l.entree)).flatMap((f) => (f.genre === 'objet' ? [f.issue] : []));
     expect(objets, 'le journal dit la lame brisée, puis tombée').toEqual(['brisee', 'lachee']);
@@ -834,7 +835,7 @@ describe('Piège-lame — le désarmement ne dépend pas du dé, la destruction 
   it('un 8 (< 9+) : la lame est BRISÉE', () => {
     const { defenseur, bt } = monte();
     const lame = banc.getState().battle!.combatants.find((c) => c.id === 'mercenaire')!.weapons[0];
-    applyBladeTrap(banc.getState, banc.setState, defenseur, bt, 0);
+    applyBladeTrap(banc.getState, banc.setState, defenseur, bt, STUPEFIANT);
     poser(8);
     expect(brisee(lame), 'la sauvegarde a manqué : la lame casse').toBe(true);
     expect(tientEncore()).toBe(false);
@@ -910,7 +911,7 @@ describe('désarmé de sa SEULE arme : l’ennemi frappe ensuite aux Mains nues'
     const brute = mk('ennemi', 'brute', { weapons: [lame], pos: { x: 1, y: 0 } });
     const cible = mk('heros', 'cible', { pos: { x: 0, y: 0 } });
     setBattle([brute, cible], [cible]);
-    applyBladeTrap(banc.getState, banc.setState, cible, { attackerId: 'brute', weaponUid: 'lame-e', defSL: 0, attackerSL: 0, mode: { regime: 'opposeDeForce' } }, 2);
+    applyBladeTrap(banc.getState, banc.setState, cible, { attackerId: 'brute', weaponUid: 'lame-e', mode: { regime: 'opposeDeForce' } }, 2);
     expect(faitsDe(entreesLues()).filter((f) => f.genre === 'objet').map((f) => f.issue), 'l’étape et le journal disent la lame lâchée').toEqual(['lachee', 'lachee']);
     expect(brisee(lame), 'la lame a quitté les mains').toBe(true);
     const coup = resolveAttack(banc.getState, brute, cible, firedWeapon(findTrappingById, banc.getState().scene, brute, cible, undefined, banc.getState().battle?.combatants));
@@ -947,7 +948,7 @@ describe('héros désarmé par Piège-lame : la lame quitte tous les sets et tom
     recomputeLoadout(heros);
     const piegeur = mk('ennemi', 'piegeur', { pos: { x: 0, y: 0 } });
     setBattle([heros, piegeur], [heros]);
-    applyBladeTrap(banc.getState, banc.setState, piegeur, { attackerId: 'bretteur', weaponUid: 'lame-h', defSL: 0, attackerSL: 0, mode: { regime: 'opposeDeForce' } }, 2);
+    applyBladeTrap(banc.getState, banc.setState, piegeur, { attackerId: 'bretteur', weaponUid: 'lame-h', mode: { regime: 'opposeDeForce' } }, 2);
     expect(faitsDe(entreesLues()).filter((f) => f.genre === 'objet').map((f) => f.issue), 'l’étape et le journal disent la lame lâchée').toEqual(['lachee', 'lachee']);
     expect(heros.loadouts!.map((lo) => lo.main)).toEqual([undefined, undefined]);
     heros.activeLoadoutId = 'l2';
@@ -978,7 +979,7 @@ describe('Maladresse poussée sous le pilote immédiat : jamais validée sans so
       ...tablesDuJeu().appliers,
       coup: (get, set, st) => {
         applied.push(st.id);
-        applyOups(get, set, hero, arme, 'oups');
+        applyOups(get, set, hero, arme, { tableau: 'oups', jetDuTest: 33 });
         return undefined;
       },
       suite: spyApplier(applied, (st) => st.id),

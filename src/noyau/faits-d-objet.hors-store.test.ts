@@ -103,7 +103,7 @@ describe('le Piège-lame (LDB 62 l.280 ; LDB 60 l.30 ; AA 08 l.236)', () => {
     const ulrich = mk('ennemi', 'ulrich', { weapons: [{ ...arme }], pos: { x: 1, y: 0 }, ...over });
     const hilda = mk('heros', 'hilda');
     setBattle([ulrich, hilda]);
-    applyBladeTrap(g, banc.setState, hilda, { attackerId: 'ulrich', weaponUid: 'ep-ulrich', defSL: 0, attackerSL: 0, mode: { regime: 'opposeDeForce' } }, marge);
+    applyBladeTrap(g, banc.setState, hilda, { attackerId: 'ulrich', weaponUid: 'ep-ulrich', mode: { regime: 'opposeDeForce' } }, marge);
     return etapes().find((s) => s.kind === 'issueDuPiegeALame');
   }
   const sur = { cible: 'ulrich', camp: 'hostile' } as const;
@@ -130,7 +130,7 @@ describe('le Piège-lame (LDB 62 l.280 ; LDB 60 l.30 ; AA 08 l.236)', () => {
     advanceCascade(g, banc.setState);
     const ulrich = g().battle!.combatants.find((c) => c.id === 'ulrich')!;
     const [fin] = faitsDe([finDEffet(ulrich, ulrich.activeEffects!.find((e) => e.testModHand === 'main')!)]);
-    applyBladeTrap(g, banc.setState, mk('heros', 'hilda'), { attackerId: 'ulrich', weaponUid: 'ep-ulrich', defSL: 0, attackerSL: 0, mode: { regime: 'opposeDeForce' } }, 5);
+    applyBladeTrap(g, banc.setState, mk('heros', 'hilda'), { attackerId: 'ulrich', weaponUid: 'ep-ulrich', mode: { regime: 'opposeDeForce' } }, 5);
     expect(etapes().find((s) => s.kind === 'issueDuPiegeALame')?.faits).toEqual([fin, lachee]);
     expect(faitsDe(g().battle!.log.map((l) => l.entree))).toEqual([retenue, fin, lachee]);
     expect(g().battle!.log[0].entree).toMatchObject({ source: { entite: { kind: 'objet', id: 'gantelet-verrouille' } } });
@@ -160,7 +160,7 @@ describe('le Piège-lame (LDB 62 l.280 ; LDB 60 l.30 ; AA 08 l.236)', () => {
 
 describe('la Maladresse tirée (LDB 14 l.21-30)', () => {
   /** Hilda a tiré `die` sur `tableau` avec `arme` : l'étape attend sa validation, une garde derrière elle. */
-  function tirer(arme: Weapon, die: number, over: Partial<Combatant> = {}, autres: Combatant[] = [], maladresse: Maladresse = 'oups'): void {
+  function tirer(arme: Weapon, die: number, over: Partial<Combatant> = {}, autres: Combatant[] = [], maladresse: Maladresse = { tableau: 'oups', jetDuTest: 33 }): void {
     setBattle([mk('heros', 'hilda', { weapons: [arme], ...over }), ...autres]);
     const [hilda] = g().battle!.combatants;
     applyOups(g, banc.setState, hilda, hilda.weapons[0], maladresse);

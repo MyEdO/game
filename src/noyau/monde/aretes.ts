@@ -14,8 +14,8 @@ import type { RectDeCases } from '../../data/schemas/grammaire/valeurs';
 import { apparenceDArete, edgeKey, facadeEdges } from './facades';
 import { walkNeighbors, type Pt } from './path';
 import { inMapBounds } from './zones';
-import { EYE_H, hauteurDeLOeil } from './iso';
-import { METRES_PER_LEVEL } from './relief';
+import { hauteurDeLOeil } from './iso';
+import { METRES_PER_LEVEL, EYE_H } from './relief';
 import {
   casesDeFace,
   edgeOf,

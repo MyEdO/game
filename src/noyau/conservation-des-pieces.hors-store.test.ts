@@ -170,6 +170,17 @@ describe('une pièce fraîche se prend telle quelle (l.459-462)', () => {
     expect(banc.getState().pendingTest).toMatchObject({ actorId: 'A', difficulty: 'difficile' });
     expect(JSON.stringify(banc.getState().pendingTest)).toContain('"id":"boursoufleur","preparation":"cru"');
   });
+  it('utile à deux objets, elle offre l’un et l’autre, chacun aux unités de sa fiche', () => {
+    const { id: _id, ...fiche } = entreeDe('trappings', 'boursoufleur', cat)!;
+    const objet = (id: string, label: string, unites: number) => ({ ...fiche, id, label, fabrication: { composant: { creatures: ['griffon'], unites } } });
+    const catalogue = catalogueAvec({ 'trappings.json': [objet('plume-de-fixture', 'Plume', 2), objet('poudre-de-fixture', 'Poudre', 1)] } as never, catalogueDuProcessus().composition); // ids de fixture hors de l'index des ids
+    const banc = porter(lot('p', 'griffon', 1, 10, 'frais'), catalogue);
+    const u = gestesDeLObjet(banc.getState(), 'A', 'p')!.utiliser!;
+    expect('choix' in u && u.choix.map((c) => [c.cible, c.libelle, c.refus?.motif])).toEqual([['plume-de-fixture', 'Plume', 'composantManquant'], ['poudre-de-fixture', 'Poudre', undefined]]);
+    banc.actions.utiliserLObjet('p', 'poudre-de-fixture');
+    expect(banc.getState().party[0].items).toEqual([]);
+    expect(JSON.stringify(banc.getState().pendingTest)).toContain('"id":"poudre-de-fixture","preparation":"cru"');
+  });
   it('un objet de fixture fait de griffon la donne aussi, aux unités de sa fiche', () => {
     const fiche = entreeDe('trappings', 'boursoufleur', cat) as object;
     const catalogue = catalogueAvec({ 'trappings.json': [{ ...fiche, id: 'plume-de-fixture', label: 'Plume', fabrication: { composant: { creatures: ['griffon'], unites: 2 } } }] } as never, catalogueDuProcessus().composition); // id de fixture hors de l'index des ids

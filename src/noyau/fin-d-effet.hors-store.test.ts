@@ -52,7 +52,7 @@ describe('l’ouverture de l’interlude dit la fin des effets et des contrecoup
   it('C7 : l’effet puis le contrecoup, chacun par sa fin', () => {
     const banc = ouvrirLeBanc();
     const h = heros();
-    h.activeEffects = [{ label: 'Réputation (fixture)', statusMod: 1, bonus: 0, duration: { scale: 'adventure' } }];
+    h.activeEffects = [{ label: 'Réputation (fixture)', passive: [{ op: 'statusMod', amount: 1 }], bonus: 0, duration: { scale: 'adventure' } }];
     h.castPenalties = [{ label: 'Contrecoup (fixture)', skill: ALL_MAGIC, mod: -10, aventure: true }];
     banc.setState({ party: [h] });
     expect(purgeAdventureEffects(banc.getState, banc.setState)).toEqual([FIN(h, 'Réputation (fixture)'), FIN(h, 'Contrecoup (fixture)')]);
@@ -69,7 +69,7 @@ describe('l’ouverture de l’interlude dit la fin des effets et des contrecoup
 
   it('un héros en réserve du groupe la connaît aussi', () => {
     const banc = ouvrirLeBanc();
-    const garde = combattantDeTest({ id: 'garde', label: 'Garde', kind: 'heros', activeEffects: [{ label: 'Réputation (fixture)', statusMod: 1, bonus: 0, duration: { scale: 'adventure' } }] });
+    const garde = combattantDeTest({ id: 'garde', label: 'Garde', kind: 'heros', activeEffects: [{ label: 'Réputation (fixture)', passive: [{ op: 'statusMod', amount: 1 }], bonus: 0, duration: { scale: 'adventure' } }] });
     banc.setState((s) => ({ party: [heros()], compagnies: s.compagnies.map((c) => (c.id === s.compagnieDuGroupe ? { ...c, reserve: [{ heros: garde, lieu: null }] } : c)) }));
     expect(purgeAdventureEffects(banc.getState, banc.setState)).toEqual([FIN(garde, 'Réputation (fixture)')]);
     expect(reserveDuGroupe(banc.getState()).map(({ heros: h }) => h.activeEffects ?? [])).toEqual([[]]);

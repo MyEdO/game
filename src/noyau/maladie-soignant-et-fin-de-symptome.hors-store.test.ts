@@ -1,3 +1,4 @@
+import { maladieAuxDes } from '../engine/maladie.testkit';
 /**
  * Le soignant et la fin d'un symptôme sur le chemin réel de l'horloge (`avancerLeTemps`) : l'entretien du jour veillé
  * diffère le Test du soignant, dont la réussite protège ce jour-là ; la guérison naturelle d'une maladie dont un
@@ -15,7 +16,7 @@ import {
   type LivreDeTest,
 } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
-import { contractDisease, protegerDeLaMaladie } from '../engine/disease';
+import { protegerDeLaMaladie } from '../engine/disease';
 import { applyOps } from '../engine/ops';
 import { cureDiseases } from '../engine/rest';
 import { calculerLesTestsDExposition } from './expositionAMaladie';
@@ -27,7 +28,7 @@ import type { SceneEntity } from './monde/scene';
 import { entreeDeSansObjet } from '../engine/journal';
 import { nomDe } from '../engine/nom';
 import { openSequence } from './rollSeam';
-import { bandesDeContagion } from './contagion';
+import { etapesDeContagion } from './contagion';
 import { desDuTest } from '../engine/dice.testkit';
 import { MINUTES_PER_DAY, dayIndex } from '../engine/clock';
 import { faitsDe } from '../engine/faits';
@@ -48,9 +49,16 @@ const fin = (competence: string): NoeudDeFin => ({
   reussite: { kind: 'sequence', etapes: [] },
   echec: { kind: 'si', condition: { kind: 'location', is: 'tete' }, alors: { kind: 'effet', effet: { type: 'ops', ops: [{ op: 'charDamage', characteristic: 'sociabilite', amount: 1 }], on: 'target' } } },
 });
+/** La fin d'un symptôme qui lit l'issue de son Test : l'Agilité sur Maladresse, la Dextérité dès −3 DR. */
+const perdre = (characteristic: 'agilite' | 'dexterite') => ({ kind: 'effet' as const, effet: { type: 'ops' as const, ops: [{ op: 'charDamage' as const, characteristic, amount: 1 }], on: 'target' as const } });
+const finQuiLitLIssue: NoeudDeFin = { ...fin('calme'), echec: { kind: 'sequence', etapes: [
+  { kind: 'si', condition: { kind: 'maladresse' }, alors: perdre('agilite') },
+  { kind: 'si', condition: { kind: 'slThreshold', op: '<=', value: -3 }, alors: perdre('dexterite') },
+] } };
 const refs = catalogueDeTest({});
 const QUINTE = idDeFixtureSousCatalogue('symptome', 'quinte-du-banc', undefined, refs);
 const PUSTULES = idDeFixtureSousCatalogue('symptome', 'pustules-du-banc', undefined, refs);
+const SPASMES = idDeFixtureSousCatalogue('symptome', 'spasmes-du-banc', undefined, refs);
 const CRACHATS = idDeFixtureSousCatalogue('symptome', 'crachats-du-banc', undefined, refs);
 const maladie = (id: string, symptome: typeof QUINTE, duration: MaladieDuBanc['duration'] = dixJours, plus: Partial<MaladieDuBanc> = {}): MaladieDuBanc => ({
   type: 'maladies', id, label: id, source, contractDifficulty: 'intermediaire', incubation: { dice: { n: 0, sides: 0, plus: 0 }, unit: 'days' }, duration,
@@ -64,6 +72,7 @@ const livre: Livre = {
   'regles.json': [...(bibliotheque['regles.json'] ?? []).filter((r) => r.id !== 'traitement-des-maladies'), ...REGLES_DU_TRAITEMENT],
   'symptoms.json': [
     ...(bibliotheque['symptoms.json'] ?? []),
+    { type: 'symptoms', id: SPASMES, label: 'Spasmes du banc', source, aLaFin: finQuiLitLIssue },
     { type: 'symptoms', id: QUINTE, label: 'Quinte du banc', source },
     { type: 'symptoms', id: CRACHATS, label: 'Crachats du banc', source, capabilities: { contagious: true } },
     {
@@ -72,7 +81,7 @@ const livre: Livre = {
     },
   ],
   'maladies.json': [
-    ...(bibliotheque['maladies.json'] ?? []), maladie('toux-du-banc', QUINTE), maladie('verole-du-banc', PUSTULES, unJour),
+    ...(bibliotheque['maladies.json'] ?? []), maladie('toux-du-banc', QUINTE), maladie('verole-du-banc', PUSTULES, unJour), maladie('danse-du-banc', SPASMES, unJour),
     maladie('fievre-du-banc', CRACHATS), maladie('peste-du-banc', QUINTE, dixJours, { apresGuerison: 'testQuotidienAvecAvantage' }),
   ],
   'localisation.json': {
@@ -93,7 +102,7 @@ const soignant = (id: string) => heros(id, 60, [{ id: 'guerison', advances: 10, 
 
 function bancDe(coeur: Coeur, party: Combatant[], malade: { id: string; maladie: string }): Banc {
   const catalogue = sous(coeur);
-  garanti(party.find((h) => h.id === malade.id), malade.id, 'malade du banc').diseases = [contractDisease(malade.maladie, desDuTest, { incubation: 0 }, catalogue)!];
+  garanti(party.find((h) => h.id === malade.id), malade.id, 'malade du banc').diseases = [maladieAuxDes(malade.maladie, desDuTest, { incubation: 0 }, catalogue)!];
   return ouvrirLeBanc({ catalogue, desFixes: true, etat: { party } });
 }
 
@@ -138,7 +147,7 @@ describe('le jour veillé et ceux qui sont auprès du patient (LDB 09 l.265 ; CR
     const exposition = calculerLesTestsDExposition(banc.getState, banc.setState, 60, groupe());
     banc.getState().avancerLHorloge(MINUTES_PER_DAY);
     const { steps } = preparerLEntretienQuotidien(banc.getState, banc.setState, MINUTES_PER_DAY);
-    openSequence(banc.getState, banc.setState, { title: 'Nuit', purpose: 'upkeep', steps: [...steps, ...bandesDeContagion(banc.getState, banc.setState, exposition)] });
+    openSequence(banc.getState, banc.setState, { title: 'Nuit', purpose: 'upkeep', steps: [...steps, ...etapesDeContagion(banc.getState, banc.setState, exposition)] });
     etapeOuverte(banc, 'protection-du-soignant');
     avanceEtapeCascade(banc.getState, () => 70);
     etapeOuverte(banc, 'contagion');
@@ -202,7 +211,7 @@ describe('rangée de contagion bâtie avant la protection du même jour (CRB 039
   it('protégé après la construction de sa rangée, B la rate sans contracter : sans objet `protege`', () => {
     const banc = bancDe('4e', [heros('a'), heros('b')], { id: 'a', maladie: 'toux-du-banc' });
     const jour = dayIndex(banc.getState().gameTime);
-    openSequence(banc.getState, banc.setState, { title: 'Contagion', purpose: 'upkeep', steps: bandesDeContagion(banc.getState, banc.setState, [
+    openSequence(banc.getState, banc.setState, { title: 'Contagion', purpose: 'upkeep', steps: etapesDeContagion(banc.getState, banc.setState, [
       { porteurId: 'b', diseaseName: 'toux-du-banc', difficulty: 'intermediaire', nombre: 1, jour },
     ]) });
     protegerDeLaMaladie(vif(banc, 'b'), ['toux-du-banc'], jour);
@@ -216,7 +225,7 @@ describe('rangée de contagion bâtie avant la protection du même jour (CRB 039
 describe('Test à la fin d’un symptôme (LDB 20 l.163 ; CRB 039 l.197)', () => {
   it('une Vérole guérie pendant son incubation ne doit aucun Test de fin : ses Pustules n’ont jamais paru', () => {
     const h = heros('h');
-    h.diseases = [contractDisease('verole-du-banc', desDuTest, { incubation: 1 }, sous('4e'))!];
+    h.diseases = [maladieAuxDes('verole-du-banc', desDuTest, { incubation: 1 }, sous('4e'))!];
     cureDiseases(h, 1, undefined, undefined, sous('4e'));
     expect([h.diseases, h.finsDeSymptome]).toEqual([[], undefined]);
   });
@@ -239,5 +248,20 @@ describe('Test à la fin d’un symptôme (LDB 20 l.163 ; CRB 039 l.197)', () =>
     const journal = capterLesEntrees(banc);
     avanceEtapeCascade(banc.getState, () => d100);
     expect([faitsDe(journal).find((f) => f.genre === 'localisation')?.valeur, vif(banc, 'h').characteristics.sociabilite]).toEqual([lieu, sociabilite]);
+  });
+  it.each([
+    [22, 'Maladresse à −1 DR', [29, 30]],
+    [45, '−3 DR, sans double', [30, 29]],
+    [44, 'Maladresse à −3 DR', [29, 29]],
+    [21, '−1 DR, sans double', [30, 30]],
+  ] as const)('raté à %i, la fin lit l’issue du jet : %s (LDB 12 l.127)', (d100, _nom, attendu) => {
+    const h = heros('h');
+    Object.assign(h.characteristics, { agilite: 30, dexterite: 30 });
+    const banc = bancDe('4e', [h], { id: 'h', maladie: 'danse-du-banc' });
+    banc.getState().avancerLeTemps(MINUTES_PER_DAY);
+    etapeOuverte(banc, 'maladie-fin-de-symptome');
+    avanceEtapeCascade(banc.getState, () => d100);
+    const { agilite, dexterite } = vif(banc, 'h').characteristics;
+    expect([agilite, dexterite]).toEqual(attendu);
   });
 });

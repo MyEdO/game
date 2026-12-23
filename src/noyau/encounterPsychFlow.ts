@@ -25,6 +25,8 @@ import { encounterPsych } from '../engine/encounterPsych';
 import { estCibleType, identiteDeCiblage, libelleDePsy } from '../engine/psych/ciblage';
 import {
   cibleLabel,
+  groupesDeSource,
+  groupesDesVises,
   idDeSource,
   libelleDeSource,
   sourceCombattant,
@@ -47,6 +49,8 @@ import { combatStakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
 import { refLabel } from '../data/schemas/catalogue/libelles';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { applyOps } from '../engine/ops';
+import { issueDeTest, type IssueDeTest } from '../engine/issueDeTest';
+import type { EchecSansJet, JetPose } from '../engine/tests';
 import { startCascade, denouerLaRangee } from './cascade';
 import { makeBandFactory, rollStep, stepDetail, stepPsych, stepSansPeur } from './rollSeam';
 import { porteurParId } from './monde/combatants';
@@ -68,19 +72,19 @@ export function sceneFearSources(s: EtatDesFichesDePnj): Combatant[] {
 type PsychBandDecl = NonNullable<CascadeStep['psychologieDeRencontre']>;
 
 /** Un Test DÛ par un héros, avant regroupement : le héros, la déclaration de règle qui l'appelle, la
- *  présentation qui en découle (icône/libellé — communes à toute la bande), et Sans Peur (Ennemi), qui
- *  diverge par héros (`sansPeurFace`). */
-interface PsychDue { hero: Combatant; decl: PsychBandDecl; icon: IconId; label: PlayerText; sansPeur?: boolean }
+ *  présentation qui en découle (icône/libellé — communes à toute la bande), les Groupes de sa source, et Sans Peur
+ *  (Ennemi), qui diverge par héros (`sansPeurFace`). */
+interface PsychDue { hero: Combatant; decl: PsychBandDecl; groupes: readonly string[]; icon: IconId; label: PlayerText; sansPeur?: boolean }
 
 /** RANGÉE d'une bande : le Test de CE héros, `psychTest` (mêmes données que le combat), monté par le
  *  monteur canonique (`rollStep`) : base nue, pénalité d'États nommée (LDB 16 l.90, l.125), cible bornée. */
-function psychRow(hero: Combatant, kind: string, sansPeur: boolean, cat: Catalogue): BatchParticipant {
+function psychRow({ hero, decl: { kind }, groupes, sansPeur = false }: PsychDue, cat: Catalogue): BatchParticipant {
   const { skill, difficulty } = psychTest(kind, sansPeur, cat);
   const label = refLabel('skills', skill, undefined, cat);
   return {
     id: hero.id, interactive: true, result: null,
     label: sansPeur ? stepSansPeur(label, cat) : label, teste: { skill: structuredClone(skill) }, difficulty, // #2097
-    ...rollStep({ actor: hero, test: { skill, contexte: 'psych', psych: kind }, difficulty }, cat), // LDB 21 l.9 ; CRB 028 l.218
+    ...rollStep({ actor: hero, test: { skill, contexte: 'psych', psych: kind, psychGroups: groupes }, difficulty }, cat), // LDB 21 l.9 ; CRB 028 l.218
     ...(sansPeur ? { meta: { sansPeur: true } } : {}),
   };
 }
@@ -98,7 +102,7 @@ function psychRow(hero: Combatant, kind: string, sansPeur: boolean, cat: Catalog
  */
 const psychBands = (cat: Catalogue) => makeBandFactory<PsychDue>({
   cle: ({ decl: d }) => `${d.sourceId}|${identiteDeCiblage(d.kind, d.cible)}|${d.indice}`,
-  rangee: (due) => psychRow(due.hero, due.decl.kind, !!due.sansPeur, cat),
+  rangee: (due) => psychRow(due, cat),
   situation: ({ decl: d, icon, label }, { index }) => ({
     id: `psych-${d.kind}-${index}`, kind: 'psychologieDeRencontre', icon, label,
     psychologieDeRencontre: d,
@@ -150,7 +154,7 @@ export function openEncounterPsych(get: Get, set: Set): void {
     if (!src) throw new Error(`[psychologie] la source « ${trig.sourceId} » du Test de ${hero.label} n'est pas une source présente`);
     const cl = estCibleType(trig.kind, cat) ? cibleLabel(trig.kind, cat) : null;
     dues.push({
-      hero, sansPeur: sansPeurFace(hero, trig.kind, src, cat),
+      hero, sansPeur: sansPeurFace(hero, trig.kind, src, cat), groupes: trig.cible ? groupesDesVises(trig.cible, sources, hero, cat) : groupesDeSource(src, cat),
       decl: { kind: trig.kind, sourceId: trig.sourceId, sourceName: libelleDeSource(src), indice: trig.indice, cible: trig.cible },
       icon: cl?.icon ?? (trig.kind === PSY.terreur ? 'creature/hurlement' : 'drapeau/peur'),
       label: cl
@@ -181,7 +185,7 @@ export function openScriptedPsych(get: Get, set: Set, kind: 'peur' | 'terreur', 
   const dues: PsychDue[] = [];
   for (const hero of exposesALaPsychologie(heroes, s.catalogue)) {
     dues.push({
-      hero, decl,
+      hero, decl, groupes: [],
       icon: kind === PSY.terreur ? 'creature/hurlement' : 'drapeau/peur',
       label: stepDetail(stepPsych(kind, indice), dataLabel(label)),
     });
@@ -191,12 +195,12 @@ export function openScriptedPsych(get: Get, set: Set, kind: 'peur' | 'terreur', 
   startCascade(get, set, { title: 'Sang-froid', icon: 'drapeau/peur', purpose: 'test', steps });
 }
 
-/** Applique à `hero` les conséquences de la branche `outcome` du Test de Psychologie `stake` (`psychBranchOps`), au DR
- *  `sl` du jet, la source nommée `sourceName` ; rend ce que l'application a fait. SEUL contexte d'application des
+/** Applique à `hero` les conséquences de la branche `outcome` du Test de Psychologie `stake` (`psychBranchOps`), sous
+ *  l'issue `issue` du jet (absente sans jet), la source nommée `sourceName` ; rend ce que l'application a fait. SEUL contexte d'application des
  *  résolveurs de combat et de rencontre. LDB 21 l.9 */
-export function appliquerLaBrancheDePsychologie(get: Get, hero: Combatant, stake: PsychStake, outcome: Parameters<typeof psychBranchOps>[1], sl: number | undefined, sourceName: PlayerText): Applique {
+export function appliquerLaBrancheDePsychologie(get: Get, hero: Combatant, stake: PsychStake, outcome: Parameters<typeof psychBranchOps>[1], issue: IssueDeTest | undefined, sourceName: PlayerText): Applique {
   const { catalogue, forgerUnId } = get();
-  return applyOps(hero, psychBranchOps(stake, outcome, catalogue), { idNeuf: forgerUnId, rng: battleRng(), auteurId: null, sl, source: { kind: 'psychologie', id: stake.kind }, label: sourceName, catalogue });
+  return applyOps(hero, psychBranchOps(stake, outcome, catalogue), { idNeuf: forgerUnId, rng: battleRng(), auteurId: null, issue, source: { kind: 'psychologie', id: stake.kind }, label: sourceName, catalogue });
 }
 
 /**
@@ -206,15 +210,15 @@ export function appliquerLaBrancheDePsychologie(get: Get, hero: Combatant, stake
  * CHACUNE de ses rangées. La Terreur subie se mémorise par `subirLaTerreur`, sa cause lue parmi les sources
  * de la scène (`sceneFearSources`) ; elle peut ajouter son étape `cibleAcquise`.
  */
-function resolvePsychRow(get: Get, set: Set, hero: Combatant, ep: PsychBandDecl, r: { success: boolean; sl: number }, immune: boolean, sansPeur: boolean): Applique {
+function resolvePsychRow(get: Get, set: Set, hero: Combatant, ep: PsychBandDecl, r: JetPose | EchecSansJet, immune: boolean, sansPeur: boolean): Applique {
   // DÉTERMINATION (LDB 17 l.59) : immunité TEMPORAIRE (« Demeurer immunisé à Psychologie jusqu'à la fin
   // du prochain Round »). Pour un Test de rencontre ONE-SHOT (pas de Test étendu), « immune » ≈ « inerte »
   // = même état final qu'un succès (la source ne se re-déclenche pas) : on applique les ops de la branche
   // de RÉUSSITE ; la dépense de Détermination se journalise à son verbe. La Peur héritée d'une Terreur se
   // pose à PLEIN Indice, NON surmontée (LDB 21 l.56).
   if (immune) return appliquerLaBrancheDePsychologie(get, hero, ep, { success: true, calmeDR: ep.indice, surmontee: true }, undefined, ep.sourceName);
-  const applique = appliquerLaBrancheDePsychologie(get, hero, ep, { success: r.success, calmeDR: r.success ? ep.indice : 0, surmontee: r.success, sansPeur }, r.sl, ep.sourceName);
   const cat = get().catalogue;
+  const applique = appliquerLaBrancheDePsychologie(get, hero, ep, { success: r.success, calmeDR: r.success ? ep.indice : 0, surmontee: r.success, sansPeur }, issueDeTest(r, { requis: 0 }, cat), ep.sourceName);
   const phobie = psychResolution(ep.kind, cat).mode === 'terreur' ? subirLaTerreur(get, set, hero, applique, sceneFearSources(get()).find((n) => n.id === ep.sourceId)) : null;
   // Immunités croisées (LDB 21) : un effet psy dominant (Peur/Terreur) annule l'Animosité/Préjugé.
   return [...applique, ...(phobie ? [phobie] : []), ...psychologiesEclipsees(hero, cat)];

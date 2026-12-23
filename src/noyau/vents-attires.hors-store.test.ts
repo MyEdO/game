@@ -89,7 +89,7 @@ describe('le lancement près du porteur', () => {
     expect(etapes()).toEqual(['incantation']);
   });
   it('les Vents déjà tirés pour le combat valent seuls', () => {
-    combat({ roll: 8, mod: 10, revealed: true }, lanceur({ items: [venteux()] }));
+    combat({ roll: 8, mod: 10, connusDe: ['groupe', 'hostile'] }, lanceur({ items: [venteux()] }));
     lancer();
     expect(etapes()).toEqual(['incantation']);
     expect(incanterAuDe(1)).toEqual([NU + 10, NU + 10]);

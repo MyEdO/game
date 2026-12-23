@@ -56,7 +56,7 @@ describe('donnée — 18 Sorts révisés par VDM, gatés par la RÈGLE (jamais p
     ]);
     for (const id of CARRIERS) {
       const v = findSpellById(id)!.variants!;
-      expect(v.map((x) => x.when.rule), id).toEqual([RULE]);
+      expect(v.flatMap((x) => x.when.rule ?? []), id).toEqual([RULE]);
       expect(v[0].source?.book, id).toBe('vents-de-la-magie');
     }
   });
@@ -66,7 +66,7 @@ describe('donnée — 18 Sorts révisés par VDM, gatés par la RÈGLE (jamais p
     const porteur = JSON.parse(JSON.stringify(spells.find((s) => s.id === 'caresse-de-laniph')));
     porteur.variants[0].missile = false; // `missile` n'est pas résolu → le schéma le rejette
     expect(parserSousCatalogue(spellsSchema, [porteur], catalogueDuProcessus()).success).toBe(false);
-    expect(VARIANT_RESOLVED_FIELDS).toEqual(['desc', 'source', 'cn', 'duration', 'effects']);
+    expect(VARIANT_RESOLVED_FIELDS).toEqual(['desc', 'source', 'cn', 'duration', 'effects', 'contactALaMain']);
   });
 
   it('chaque variante ne déclare que des champs de la liste blanche', () => {
@@ -119,9 +119,9 @@ describe('NI — Caresse de Laniph passe de 7 (LDB 251) à 4 (VDM folio 122), ju
 
   it('CÂBLAGE moteur — `castLandProbability` (engine/magic) aboutit plus souvent sous VDM', () => {
     const w = sorcier();
-    const ldb = castLandProbability(w, spell());
+    const ldb = castLandProbability(w, spell(), { env: {} });
     setRule(RULE, true);
-    const vdm = castLandProbability(w, spell());
+    const vdm = castLandProbability(w, spell(), { env: {} });
     expect(ldb).toBeGreaterThan(0);
     expect(vdm).toBeGreaterThan(ldb);
   });

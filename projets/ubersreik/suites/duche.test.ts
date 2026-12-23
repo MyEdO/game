@@ -1,8 +1,8 @@
 // @vitest-environment jsdom
 /** Le duché d'Ubersreik (MyEdO/game#7553) : sa page passe de la ville au duché et du duché à la ville ; chaque fief a son
- *  seigneur, qui tient ses lieux ; un colporteur y achète et y revend une cargaison d'un bourg à l'autre, dans
+ *  seigneur, qui tient ses lieux, et la couleur de qui tient son chef-lieu ; un colporteur y achète et y revend une cargaison d'un bourg à l'autre, dans
  *  une charrette du foirail ; un hors-la-loi rejoint la bande des Buttes de Vongal ; un noble fonde son domaine ; des brigands y
- *  tendent une embuscade. BI, « La province d'Ubersreik » ; Guide de Roche Noire, « Configuration du terrain » ; MSRC 13 l.127-131 ; ADE3 17 l.5-31 ; DSLF 098 l.5-7 */
+ *  tendent une embuscade ; une tour s'y prend devant son enceinte. BI, « La province d'Ubersreik » ; Guide de Roche Noire, « Configuration du terrain » ; MSRC 13 l.127-131 ; ADE3 17 l.5-31 ; DSLF 098 l.5-7 */
 import { describe, expect, it } from 'vitest';
 import { poserLEcranDeJsdom } from '../../../hotes/pions/ecranDeJsdom.testkit';
 import { stockageEnMemoire } from '../../../src/lib/stockage.testkit';
@@ -15,18 +15,23 @@ import { bulkCargoRefs } from '../../../src/noyau/carriers';
 import { draineCascade, draineCascadeDifferee } from '../../../src/noyau/cascade.testkit';
 import { refusDuChoix } from '../../../src/noyau/choixDeFenetre';
 import { avecLaPosition } from '../../../src/noyau/compagnies';
-import { confirmerLeTestDuFlow, pratiquer, tirerSansEffet } from '../../../src/noyau/interlude.testkit';
+import { confirmerLeTestDuFlow, interludeAuLieu, pratiquer } from '../../../src/noyau/interlude.testkit';
 import { refusDeVenteALaHalle } from '../../../src/noyau/landMarketFlow';
 import { idsDeTest } from '../../../src/noyau/moteur.testkit';
+import { mondeEnVue } from '../../../src/noyau/carteEnVue';
 import { cadreDe } from '../../../src/noyau/worldMap';
 import { bourseOf, withBourseMoney } from '../../../src/engine/bourse';
+import { catalogueDu } from '../../../src/engine/catalogueDu';
 import { createHero } from '../../../src/engine/character';
 import { minCargoEnc } from '../../../src/engine/landCargo';
 import { lieuDeTest } from '../../../src/engine/lieuDeTest.testkit';
 import { toBrass } from '../../../src/engine/money';
+import { entreeDe } from '../../../src/data/schemas/catalogue/catalogue';
+import { cleDuNoeud } from '../../../src/data/schemas/grammaire/lieu';
 import { contenu, ubersreik } from '../contenu';
 import { demarrer } from '../page';
-import { jouerLeTour, ouvrir as ouvrirLaPartie, recharger, sauver } from '../partie';
+import { jouerLeTour, ouvrir as ouvrirLaPartie, partie, recharger, sauver } from '../partie';
+import { jouerUnAssaut } from '../../../src/hote/assaut.testkit';
 
 const CARTE = paquetDuJeu(ubersreik).worldMap!;
 const VILLE = CARTE.regions!.find((r) => r.plan)!;
@@ -44,15 +49,6 @@ function ouvrir(carriere: string): Banc {
 const lui = (banc: Banc) => banc.getState().party[0];
 const seRendre = (banc: Banc, lieu: string) => banc.setState((s) => avecLaPosition(s, { lieu: lieuDeTest(lieu) }));
 const etablissement = (banc: Banc, lieu: string, sorte: string) => banc.getState().worldMap!.places.find((p) => p.id === lieu)!.services?.find((s) => s.kind.id === sorte);
-
-/** Un interlude de trois semaines au lieu `lieu`, ses Événements tirés sans effet. */
-function interlude(banc: Banc, lieu: string): void {
-  seRendre(banc, lieu);
-  banc.setState({ screen: 'interlude' });
-  banc.actions.ouvrirLInterlude(3);
-  tirerSansEffet(banc.getState);
-  if (banc.getState().interlude!.phase === 'achats') banc.actions.fenetreValider('interlude');
-}
 
 describe('la carte du duché', () => {
   poserLEcranDeJsdom();
@@ -80,8 +76,32 @@ describe('la carte du duché', () => {
     expect(fiefs.length).toBe(9);
     for (const fief of fiefs) {
       const tenants = DU_DUCHE.filter((p) => p.region?.id === fief.id && p.tenant).map((p) => p.tenant!.faction!.id);
-      expect(new Set(tenants), fief.label).toEqual(new Set([fief.tenant!.faction!.id]));
+      const chefLieu = CARTE.places.find((p) => p.id === fief.chefLieu?.id)!;
+      expect(new Set(tenants), fief.label).toEqual(new Set([chefLieu.tenant!.faction!.id]));
     }
+  });
+
+  it('prendre Karstadt repeint son duché, et lui seul, à la couleur du preneur ; prendre un autre de ses bourgs n’y change rien (MyEdO/game#7563)', () => {
+    const banc = ouvrir('noble');
+    banc.setState({ cadreDeLaCarte: { duGroupe: VILLE.id, cadre: null } });
+    const tenantDAuteur = (lieu: string) => CARTE.places.find((p) => p.id === lieu)!.tenant!;
+    const couleurDe = (lieu: string) => entreeDe('factions', tenantDAuteur(lieu).faction.id, catalogueDu(banc.getState()))!.couleur!;
+    const zonesTeintees = (couleur: string) => mondeEnVue(banc.getState())!.decor.fragments.filter((f) => f.includes(`fill="${couleur}"`)).length;
+    const [bruner, jungfreud] = [couleurDe('karstadt'), couleurDe('neufaljung')];
+    expect([zonesTeintees(bruner), zonesTeintees(jungfreud)], 'Karstadt et Grauwerk ; Roche Noire et Graustadt').toEqual([2, 2]);
+    const prendre = (lieu: string) => banc.setState((s) => ({ tenants: { ...s.tenants, [cleDuNoeud({ lieu: lieuDeTest(lieu) })]: tenantDAuteur('neufaljung') } }));
+    prendre('ranzig');
+    expect([zonesTeintees(bruner), zonesTeintees(jungfreud)]).toEqual([2, 2]);
+    prendre('karstadt');
+    expect([zonesTeintees(bruner), zonesTeintees(jungfreud)]).toEqual([1, 3]);
+  });
+
+  it('chaque faction du projet a sa couleur, et deux n’ont jamais la même (MyEdO/game#7563)', () => {
+    const ids = new Set([...CARTE.places.flatMap((p) => [...(p.tenant?.faction ? [p.tenant.faction.id] : []), ...(p.compagnies ?? []).map((c) => c.faction.id)])]);
+    const cat = catalogueDu(ouvrir('noble').getState());
+    const couleurs = [...ids].map((id) => entreeDe('factions', id, cat)!.couleur);
+    expect(couleurs).not.toContain(undefined);
+    expect(new Set(couleurs).size).toBe(ids.size);
   });
 });
 
@@ -95,7 +115,7 @@ describe('les vies du duché', () => {
     banc.actions.fenetreChoisir('marchand', 'payer', true);
     banc.actions.fenetreValider('marchand');
     banc.actions.fenetreFermer('marchand');
-    const [porteur] = banc.getState().possessions;
+    const porteur = banc.getState().possessions.find((p) => p.nature === 'vehicule')!;
     expect(porteur, 'la charrette du colporteur').toMatchObject({ ownerId: lui(banc).id });
 
     const offreDuJour = () => banc.getState().landMarket?.offers.find((o) => o.enc >= minCargoEnc());
@@ -114,7 +134,7 @@ describe('les vies du duché', () => {
     seRendre(banc, 'graustadt');
     banc.actions.ouvrirLeMarche();
     draineCascade(banc.getState);
-    expect(refusDeVenteALaHalle(banc.getState(), offre.cargoId)).toBeNull();
+    expect(refusDeVenteALaHalle(banc.getState(), ref.lot)).toBeNull();
     const avant = toBrass(bourseOf(lui(banc)));
     banc.actions.fenetreChoisir('marcheDeTerre', 'vendre', ref.lot.uid);
     trouverLAcheteur(banc.getState, () => banc.reprendreLesEnAttente(), 1, 10, 100);
@@ -125,7 +145,7 @@ describe('les vies du duché', () => {
 
   it('le hors-la-loi rejoint la bande des Buttes de Vongal', () => {
     const banc = ouvrir('hors-la-loi');
-    interlude(banc, 'buttes-de-vongal');
+    interludeAuLieu(banc, lieuDeTest('buttes-de-vongal'), 3);
     pratiquer(banc.getState, lui(banc).id, 'rejoindre-une-bande');
     confirmerLeTestDuFlow(banc, true, 3);
     draineCascade(banc.getState);
@@ -134,7 +154,7 @@ describe('les vies du duché', () => {
 
   it('le noble fonde son domaine à Grunwächt', () => {
     const banc = ouvrir('noble');
-    interlude(banc, 'grunwacht');
+    interludeAuLieu(banc, lieuDeTest('grunwacht'), 3);
     expect(refusDuChoix(banc.getState(), 'interlude', 'activite', 'fonder-une-entreprise', lui(banc).id)).toBeNull();
     pratiquer(banc.getState, lui(banc).id, 'fonder-une-entreprise', { batiment: 'entreprise-domaine', apports: [[lui(banc).id, 1200]] });
     draineCascade(banc.getState);
@@ -161,4 +181,21 @@ describe('les vies du duché', () => {
       o.partie.fermer();
     }
   }, 120_000);
+
+  /** La compagnie de la faction `assaillante` devant la tour de Hohewacht, à la graine 23 757, avec ses machines ou sans. */
+  const assautDeLaTour = (assaillante: string, avecSesMachines = true) => jouerUnAssaut(partie, {
+    lieu: lieuDeTest('tour-hohewacht'),
+    graine: 23_757,
+    camps: ({ data }) => {
+      if (!avecSesMachines) data.possessions = data.possessions!.filter((p) => p.nature !== 'engin');
+      return [[data.compagnies!.find((c) => c.faction === assaillante)!], [data.compagnies!.find((c) => c.position?.lieu === 'tour-hohewacht')!]];
+    },
+  });
+
+  it('la tour de Hohewacht se prend devant son enceinte : six gobelins y sont repoussés, douze soldats en forcent la porte, que leur bélier vide de ses Blessures en quelques rounds (MyEdO/game#7566 ; MyEdO/game#7632)', () => {
+    expect(assautDeLaTour('gobelins-des-forets')).toMatchObject({ scene: 'plateau-enceinte-de-chateau', effectifs: [6, 6], issue: 'fuite' });
+    const [avec, sans] = [true, false].map((machines) => assautDeLaTour('maison-jungfreud', machines));
+    for (const assaut of [avec, sans]) expect(assaut).toMatchObject({ scene: 'plateau-enceinte-de-chateau', effectifs: [12, 6], issue: 'porteForcee' });
+    expect(avec.porteAZero! + 5, 'le bélier gagne plus de cinq rounds sur la porte').toBeLessThan(sans.porteAZero!);
+  }, 240_000);
 });

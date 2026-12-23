@@ -7,7 +7,7 @@ import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { refKey } from './careerSlots';
 import type { OpPassive } from './ops';
-import { donsRetenus, qualitesQuiServent, type PorteurDObjets } from './pieceDArmure';
+import { donsRetenus, lecteurDeQualites, qualitesQuiServent, type PorteurDObjets } from './pieceDArmure';
 import {
   passifsDeLaFiche,
   passifsDeLInstance,
@@ -37,14 +37,21 @@ export const passifsDeFicheDesObjets = (c: PorteurDObjets): PassifsDObjet[] =>
       ? [{ objet, src: { kind: 'objet' as const, id: objet.trappingId }, ops: objet.spec === undefined ? ops : passifsDeLInstance(ops, { arg: objet.spec }) }] : [];
   });
 
+/** Les ops passives que l'arme garde pour elle (`weaponPassiveOps`) : leur porteur n'en reçoit rien. */
+const OPS_DE_L_ARME: ReadonlySet<OpPassive['op']> = new Set(['weaponRollMod', 'weaponDamageMod', 'armourPierce', 'critOnRoll', 'multiplieLesBlessures']);
+const duPorteur = (op: OpPassive): boolean => !OPS_DE_L_ARME.has(op.op);
+
+/** L'objet a-t-il une Qualité qui donne une op passive à son porteur ? */
+const sertSonPorteur = lecteurDeQualites((q) => [...(q.passive ?? []), ...(q.selonLObjet ?? []).flatMap((c) => c.passive ?? [])].some(duPorteur));
+
 /** Ce qui fait d'un don `don` de la Qualité `q` le même don qu'un autre : son écriture en donnée, et l'argument de l'instance. */
 export const cleDuDonDeQualite = <D extends object>({ id, instance: { arg } }: ResolvedQuality, don: D): D | string =>
   (arg === undefined ? don : `${refKey(id, arg)}|${JSON.stringify(don)}`);
 
-/** Les passifs des Qualités qui servent `c` par ses objets (`qualitesQuiServent`), chaque op d'une Qualité une fois par
+/** Les ops de PORTEUR des Qualités qui servent `c` par ses objets (`qualitesQuiServent`), chaque op d'une Qualité une fois par
  *  exemplaire de l'objet qui en porte le plus (`donsRetenus`). LDB 60 l.54 ; CRB 084 l.47 ; ADE II 04 l.212, l.216 ; DPG 33 l.19 */
 export function passifsDesQualitesPortees(c: PorteurDObjets, cat: Catalogue = catalogueDuProcessus()): PassifsDObjet[] {
-  const dons = (c.items ?? []).map((objet) => qualitesQuiServent(c, objet, cat).flatMap((q) => q.passive.map((op) => ({ objet, q, op }))));
+  const dons = (c.items ?? []).filter((objet) => sertSonPorteur(objet, cat)).map((objet) => qualitesQuiServent(c, objet, cat).flatMap((q) => q.passive.filter(duPorteur).map((op) => ({ objet, q, op }))));
   return donsRetenus(dons, ({ q, op }) => cleDuDonDeQualite(q, op)).flat()
     .map(({ objet, q, op }) => ({ objet, src: { kind: 'qualite', id: q.id }, ops: [op] }));
 }

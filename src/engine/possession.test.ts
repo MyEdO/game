@@ -11,8 +11,7 @@ import {
 } from './possession';
 import { accepteUnCavalier } from './traits/dispatch';
 import { combattantDeTest } from './combattantDeTest.testkit';
-import { randomizeChars } from './statblock';
-import { CHAR_KEYS, type Characteristics, type SkillInstance } from './types';
+import type { SkillInstance } from './types';
 import {
   sizeShipboardEnc,
   type SizeCategory,
@@ -21,6 +20,7 @@ import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import type { CustomStatblock } from './statblock';
 import { lieuDeTest } from './lieuDeTest.testkit';
 import { catalogueDeTest, idDeFixtureSousCatalogue, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import { moralDeTest } from './moralDeTest.testkit';
 
 const source = { book: 'ennemi-dans-l-ombre-compagnon', page: 24 };
 type CreatureDeTest = NonNullable<LivreDeTest['creatures.json']>[number];
@@ -72,12 +72,6 @@ const cat = catalogueDeTest({
   },
 });
 
-function baseChars(v = 30): Characteristics {
-  const out = {} as Characteristics;
-  for (const k of CHAR_KEYS) out[k] = v;
-  return out;
-}
-
 function bete(overrides: Partial<Possession & { nature: 'bete' }> = {}): Possession {
   return {
     uid: 'pos-1',
@@ -118,7 +112,7 @@ describe('possessionCapacity — source par nature (§4.2/§5)', () => {
   it('navire : Contenance de la coque (MDG 12)', () => {
     const p: Possession = {
       uid: 'pos-3', ownerId: 'hero-1', location: { kind: 'avec-son-proprietaire' }, items: [], nature: 'navire',
-      vehicleId: BARGE, naval: { morale: { score: 0, lastMoraleWeek: 0, factors: [] } },
+      vehicleId: BARGE, jauges: moralDeTest({ score: 0 }),
     };
     expect(possessionCapacity(p, cat)).toBe(300);
   });
@@ -268,7 +262,7 @@ describe('possessionLoadEnc — charge PORTÉE, EXCLUT le poids propre (#620 Lot
   it('embarquée sur un navire : le corps compte TOUJOURS dans la cale (embarkedEnc/possessionTotalEnc, INCHANGÉS)', () => {
     const navire: Possession = {
       uid: 'pos-navire', ownerId: 'h1', location: { kind: 'avec-son-proprietaire' }, items: [],
-      nature: 'navire', vehicleId: BARGE, naval: { morale: { score: 0, lastMoraleWeek: 0, factors: [] } },
+      nature: 'navire', vehicleId: BARGE, jauges: moralDeTest({ score: 0 }),
     };
     const muleVideEmbarquee: Possession = { ...bete(), location: { kind: 'embarquee', hostUid: 'pos-navire' } };
     const fleetRegistry = [navire, muleVideEmbarquee];
@@ -280,7 +274,7 @@ describe('possessionLoadEnc — charge PORTÉE, EXCLUT le poids propre (#620 Lot
 describe('canEmbark — bornes de chaîne par nature (§5)', () => {
   const navire: Possession = {
     uid: 'pos-navire', ownerId: 'h1', location: { kind: 'avec-son-proprietaire' }, items: [],
-    nature: 'navire', vehicleId: BARGE, naval: { morale: { score: 0, lastMoraleWeek: 0, factors: [] } },
+    nature: 'navire', vehicleId: BARGE, jauges: moralDeTest({ score: 0 }),
   };
   const vehicule: Possession = {
     uid: 'pos-vehicule', ownerId: 'h1', location: { kind: 'avec-son-proprietaire' }, items: [], nature: 'vehicule', vehicleId: CHARRETTE,
@@ -305,34 +299,6 @@ describe('canEmbark — bornes de chaîne par nature (§5)', () => {
 
   it('une possession ne s’embarque jamais sur elle-même', () => {
     expect(canEmbark(navire, navire)).toBe(false);
-  });
-});
-
-describe('randomizeChars (engine/statblock) — tirage LDB 77 l.108, seedé sur l’uid de possession', () => {
-  it('3 mules d’un même lot (uids distincts) → 3 tirages DISTINCTS', () => {
-    const chars = baseChars(30);
-    const a = randomizeChars(chars, 'pos-11');
-    const b = randomizeChars(chars, 'pos-12');
-    const c = randomizeChars(chars, 'pos-13');
-    expect(a).not.toEqual(b);
-    expect(b).not.toEqual(c);
-    expect(a).not.toEqual(c);
-  });
-
-  it('même uid → même tirage (déterministe, rejouable)', () => {
-    const chars = baseChars(30);
-    expect(randomizeChars(chars, 'pos-11')).toEqual(randomizeChars(chars, 'pos-11'));
-  });
-
-  it('figé dans charsRolled : une 2e « projection » ne relance rien (simple recopie)', () => {
-    const chars = baseChars(30);
-    const rolled = randomizeChars(chars, 'pos-11');
-    // Une possession fige son tirage une fois pour toutes (Possession.charsRolled) : toute projection
-    // ultérieure RECOPIE cette valeur, elle ne rappelle jamais randomizeChars.
-    const projection1 = { ...rolled };
-    const projection2 = { ...rolled };
-    expect(projection1).toEqual(projection2);
-    expect(projection1).toEqual(rolled);
   });
 });
 

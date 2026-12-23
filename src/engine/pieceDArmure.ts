@@ -1,9 +1,10 @@
 /** LDB 63 l.19-21 ; ADE II 04 l.343-371 ; DPG 33 l.19, 34 l.119 */
 import type { HitLocation, ItemInstance, Main, WeaponLoadout } from './types';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
-import { collectionDuCatalogue, type Catalogue } from '../data/schemas/catalogue/catalogue';
-import type { QualityCapabilities } from '../data/schemas/defs/qualities';
+import { collectionDuCatalogue, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
+import { groupeDeLArme } from '../data/schemas/catalogue/objets';
 import { memoParIdentite } from '../lib/memoParIdentite';
+import type { QualityCapabilities } from '../data/schemas/defs/qualities';
 import { refKey } from './careerSlots';
 import { LOCALISATIONS_DE_COUP } from './localisations';
 import { resolveQualities, type QualityCarrier, type ResolvedQuality } from './qualities/dispatch';
@@ -86,10 +87,34 @@ export function qualitesEnVigueur(c: Porteur, it: ItemInstance, cat: Catalogue =
 /** Ce que porte un porteur : ses objets, ses sets, et les armes du set actif, qui disent lesquels il tient (`isHeld`). */
 export type PorteurDObjets = Porteur & { loadouts?: readonly WeaponLoadout[] };
 
+type QualiteDuCatalogue = EntreeDuDataset<'qualities'>;
+
+/** Lit si un objet a, en propre ou de famille, une Qualité que `retient` garde, ou qui en confère une (`confere`).
+ *  ADE II 04 l.171, l.212, l.216 */
+export function lecteurDeQualites(retient: (q: QualiteDuCatalogue) => boolean): (it: QualityCarrier, cat: Catalogue) => boolean {
+  const retenues = memoParIdentite((cat: Catalogue): { ids: ReadonlySet<string>; groupes: ReadonlySet<string> } => {
+    const qualites = collectionDuCatalogue('qualities', cat);
+    const directes = new Set(qualites.filter(retient).map((q) => q.id));
+    const conferees = (q: QualiteDuCatalogue) => [...(q.confere ?? []), ...(q.selonLObjet ?? []).flatMap((c) => c.confere ?? [])];
+    const ids = new Set([...directes, ...qualites.filter((q) => conferees(q).some((x) => directes.has(x.id))).map((q) => q.id)]);
+    return { ids, groupes: new Set(collectionDuCatalogue('weaponGroups', cat).filter((g) => g.qualities?.some((q) => ids.has(q.id))).map((g) => g.id)) };
+  });
+  return (it, cat) => {
+    const { ids, groupes } = retenues(cat);
+    if (it.qualities?.some((q) => ids.has(q.id))) return true;
+    const groupe = groupes.size ? groupeDeLArme(it, cat) : undefined;
+    return !!groupe && groupes.has(groupe);
+  };
+}
+
+/** L'objet agit-il au fourreau ou au sac par une Qualité à portée (`agit`) ? ADE II 04 l.171, l.212 */
+const agitHorsDuPort = lecteurDeQualites((q) => q.agit !== undefined);
+
 /** Les Qualités de l'objet `it` qui agissent sur `c` : toutes celles en vigueur s'il le porte ou le tient (`isHeld`), sinon
  *  celles que leur portée (`agit`) sert encore, au fourreau ou au sac. ADE II 04 l.171, l.212 */
 export function qualitesQuiServent(c: PorteurDObjets, it: ItemInstance, cat: Catalogue = catalogueDuProcessus()): ResolvedQuality[] {
   if (isHeld(c, it)) return qualitesEnVigueur(c, it, cat);
+  if (!agitHorsDuPort(it, cat)) return [];
   const rangee = estAuFourreau(c, it.uid);
   return resolveQualities(it, cat).filter(({ data }) => data?.agit === 'sac' || (rangee && data?.agit === 'fourreau'));
 }
@@ -101,9 +126,12 @@ export const capacitesDeLArmureA = (c: Porteur, loc: HitLocation, cat: Catalogue
 /** Les objets que `c` tient ou porte en service (`isHeld`), hors les pièces d'armure. */
 const objetsTenus = (c: Porteur): ItemInstance[] => (c.items ?? []).filter((i) => isHeld(c, i) && !i.destroyed && i.kind !== 'armor');
 
-/** Le DR que `c` gagne à dissiper un Projectile magique : le meilleur des objets qu'il tient. ADE II 04 l.395 */
-export const drContreLesProjectilesMagiques = (c: Porteur, cat: Catalogue = catalogueDuProcessus()): number =>
-  Math.max(0, ...objetsTenus(c).flatMap((i) => qualitesEnVigueur(c, i, cat).map((q) => q.caps?.drContreLesProjectilesMagiques ?? 0)));
+/** Le DR que `c` gagne à dissiper un Projectile magique : celui du meilleur des objets qu'il tient, et la Qualité qui le donne. ADE II 04 l.395 */
+export const drContreLesProjectilesMagiques = (c: Porteur, cat: Catalogue = catalogueDuProcessus()): { objet: ItemInstance; qualite: string; dr: number } | undefined =>
+  objetsTenus(c)
+    .flatMap((objet) => qualitesEnVigueur(c, objet, cat).flatMap((q) => (q.caps?.drContreLesProjectilesMagiques
+      ? [{ objet, qualite: q.id, dr: q.caps.drContreLesProjectilesMagiques }] : [])))
+    .sort((a, b) => b.dr - a.dr)[0];
 
 /** Les sauvegardes qu'offrent à `c` les objets qu'il porte contre un coup à `loc` : une pièce d'armure là où elle est
  *  portée, un autre objet partout ; chacune une fois par Qualité. ADE II 04 l.353, l.368, l.370, l.395 */

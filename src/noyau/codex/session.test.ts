@@ -48,6 +48,8 @@ describe('consultation', () => {
     expect([s.famille, s.categorie, s.montree, s.atelier, s.refus]).toEqual([CODEX_GROUPS[0], null, null, null, null]);
     const talents = compendium(s, { geste: 'categorie', categorie: 'talents' });
     expect([talents.famille, talents.categorie]).toEqual([categoryByKey('talents')!.group, 'talents']);
+    const ailleurs = compendium(talents, { geste: 'famille', famille: 'tables' });
+    expect([ailleurs.famille, ailleurs.categorie], 'une famille ouverte à l’Index ne referme pas ce qui se lit').toEqual(['tables', 'talents']);
     expect(entreesListees(talents).length).toBe(categoryByKey('talents')!.items.length);
     expect(compendium(s, { geste: 'categorie', categorie: 'inconnue' })).toEqual({ ...s, refus: 'La catégorie « inconnue » n’existe pas au Compendium.' });
   });
@@ -98,8 +100,8 @@ describe('atelier', () => {
   });
 
   it('refuse une catégorie en lecture, une modification sans entrée montrée, une configuration à créer', () => {
-    const regle = categoryByKey('regles')!.items[0].id;
-    expect(jouer(ouvert('regles', regle), { geste: 'modifier' }).refus).toBe('La catégorie « regles » se lit, elle ne s’édite pas.');
+    const action = categoryByKey('actions')!.items[0].id;
+    expect(jouer(ouvert('actions', action), { geste: 'modifier' }).refus).toBe('La catégorie « actions » se lit, elle ne s’édite pas.');
     expect(jouer(ouvert(), { geste: 'categorie', categorie: 'talents' }, { geste: 'modifier' }).refus).toBe('Montrez d’abord l’entrée à modifier.');
     expect(jouer(ouvert(), { geste: 'categorie', categorie: 'details' }, { geste: 'creer' }).refus).toBe('Cette catégorie est une configuration unique : modifiez-la, elle ne reçoit pas d’entrée neuve.');
     expect(jouer(ouvert(), { geste: 'valeur', chemin: ['label'], valeur: 'x' }).refus).toBe('Aucune entrée n’est ouverte à l’atelier.');

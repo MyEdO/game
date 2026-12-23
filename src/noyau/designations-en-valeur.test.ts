@@ -16,6 +16,7 @@ import { seaActivitiesCatalog, validationsDeLaSemaineEnMer } from './seaActiviti
 import { brouillonDe, refusDeConfirmerLActivite } from './verdictsDInterlude';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
+import { moralDeTest } from '../engine/moralDeTest.testkit';
 
 const { compagnies, compagnieDuGroupe, detenus } = etatInitialDuJeu();
 
@@ -109,7 +110,7 @@ it('valide la semaine avec l’activité ouverte dans le catalogue de la partie'
   const jour = { kmFrom: 0, kmTo: 40, hours: 24, lines: [] };
   banc.setState({
     party: [heros],
-    vessel: { uid: 'navire-1', vehicleId: 'cogue', morale: { score: 75, lastMoraleWeek: 0, factors: [] } },
+    vessel: { uid: 'navire-1', vehicleId: 'cogue', jauges: moralDeTest() },
     travelPlan: {
       routeId: 'traversee', fromPlaceId: lieuDeTest('port-depart'), toPlaceId: lieuDeTest('port-arrivee'), mode: 'mer',
       km: 80, kmDone: jour.kmTo, hoursPerDay: jour.hours, interrupted: false,
@@ -385,7 +386,7 @@ it('nomme le lot en cale selon la fiche de marchandise du catalogue de la partie
   const lot = { uid: 'lot-en-cale', cargoId: 'marchandise-du-temoin', enc: 1, basePriceGold: 1 };
   const vessel = {
     uid: 'navire-1', vehicleId: 'barge-fluviale', label: 'La Mouette', cargo: [lot],
-    morale: { score: 75, lastMoraleWeek: 0, factors: [] },
+    jauges: moralDeTest(),
   } satisfies NonNullable<Jeu['vessel']>;
   const etat = { ...ouvrirLeBanc().getState(), vessel };
   const livre = (label: string) => catalogueDeTest({

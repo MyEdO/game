@@ -35,8 +35,7 @@ beforeEach(() => {
 
 describe('acheterLeSort', () => {
   it('mémorise contre PX (Magie mineure) ; refuse sans PX suffisants', () => {
-    // Sans Talent aléatoire (`talentsRolled: false`) : aucun tirage ne touche la FM.
-    const w = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'sorcier', label: 'W', seed: 707, careerTalent: { id: 'magie-mineure' }, talentsRolled: false }, banc.getState().catalogue);
+    const w = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'sorcier', label: 'W', seed: 707, careerTalent: { id: 'magie-mineure' } }, banc.getState().catalogue);
     // Prémisse CONTRÔLÉE (indépendante du BFM réel du pré-tiré, #421 — les pré-tirés suivent
     // les règles de création, leur quota de sorts mineurs varie avec leur seed) : BFM 2,
     // et 2 sorts mineurs déjà connus (Fléchette, Choc) = ses BFM inclus au Talent. Le suivant est
@@ -201,8 +200,8 @@ describe('lecture au grimoire — NI doublé dans le flux', () => {
 
   it('effectiveSpellOf double le NI quand le Sort est lu au grimoire', () => {
     const cat = banc.getState().catalogue;
-    const base = effectiveSpellOf({ spellId: 'arme-aethyrique' }, cat);
-    const doubled = effectiveSpellOf({ spellId: 'arme-aethyrique', support: { uid: 'g1', grimoire: true } }, cat);
+    const base = effectiveSpellOf({ spellId: 'arme-aethyrique' }, undefined, cat);
+    const doubled = effectiveSpellOf({ spellId: 'arme-aethyrique', support: { uid: 'g1', grimoire: true } }, undefined, cat);
     expect(doubled!.cn).toBe((base!.cn ?? 0) * 2);
   });
 
@@ -212,9 +211,9 @@ describe('lecture au grimoire — NI doublé dans le flux', () => {
     const w = herosDeScenario(idsDeTest, 'sorcier');
     w.talents.push({ talentId: 'magie-des-arcanes', spec: 'necromancie', times: 1 });
     w.items = [...(w.items ?? []), GRIMOIRE];
-    const lu = effectiveSpellOf({ spellId: rituel.id, support: { uid: 'g1', grimoire: true } }, cat)!;
+    const lu = effectiveSpellOf({ spellId: rituel.id, support: { uid: 'g1', grimoire: true } }, w, cat)!;
     expect(castingNumberOf(lu, {}, [], w, cat)).toBe(100);
-    expect(niSansFocalisation(rituel, w, cat)).toBe(100);
+    expect(niSansFocalisation(rituel, w, {}, cat)).toBe(100);
   });
 
   it('incanterLeSort refuse un Sort d’Arcane non mémorisé sans grimoire porté (LDB 46 l.20)', () => {

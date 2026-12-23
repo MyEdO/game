@@ -590,6 +590,9 @@ NADJ utilise également les **Points de Chance pour relancer** dans les jeux de 
 - **Spécial lié à un Talent** : à l'Arène, « si vous avez le Talent Tireur d'élite, vous pouvez compter tous ces Tests comme étant un cran plus faciles » (`NADJ 16 l.82`). Le cran ne vaut que pour le joueur qui a le Talent, jamais pour son adversaire.
 - **Cérévis** : « Pour chaque 3 Tests d'Initiative auxquels vous échouez et pour chaque 2 chouettes que vous effacez, faites un Test de **Résistance à l'alcool Intermédiaire (+0)**. » (`NADJ 16 l.90`). Le [Test de Résistance à l’alcool](competences.md#résistance-à-lalcool-e--base) applique les conséquences de l’échec (`LDB 09 l.475`).
 - **Départage propre au jeu** : aux Dominos, « chaque joueur effectue un Test opposé de **Pari Accessible (+20)**. En cas d'égalité, les joueurs comparent le résultat de leur dé d'unités pour ce Test. Celui qui a le nombre le plus bas gagne » (`NADJ 16 l.105`). La clause remplace le départage par la Compétence (LDB 12 l.160) : arbitrage #1921 : DR puis dé d’unités.
+- **Égalité remisée** : à l'Impératrice écarlate, « En cas d'égalité, tous les joueurs ajoutent une autre mise ou abandonnent la partie. Cela continue jusqu'à ce qu'on ait un gagnant incontesté, qui empoche alors tout le pot » (`NADJ 16 l.137`). Le Test de **Pari Accessible (+20)** « devient **Facile (+40)** » pour qui a le Talent Tour des souvenirs (`NADJ 16 l.139`).
+
+**Mise d'une partie** : « Most games are played for stakes determined by the status of the venue. » (`TAV 24 l.7`). Tout jeu se joue pour une mise, ou pour le plaisir ; l'Al-zahr et l'Impératrice écarlate en exigent une (`NADJ 16 l.17`, `NADJ 16 l.137`). Nul ne mise plus que sa bourse. Le perdant paie le gagnant, et qui abandonne perd ce qu'il a engagé. Montants par rang : [Taverne engendrée](economie.md#taverne-engendrée-tav).
 
 Ces mécaniques constituent des extensions légitimes du système de DR dans des contextes hors combat, autorisées par les livres de la liste VF.
 
@@ -604,6 +607,8 @@ Ces mécaniques constituent des extensions légitimes du système de DR dans des
 - `NADJ 16 l.88-90` — Cérévis : Test combiné, chouettes et échéances de Résistance à l’alcool
 - `NADJ 16 l.97` — Fléchettes : choisir unités/dizaines/×10 sur réussite
 - `NADJ 16 l.105` — Dominos : Pari Accessible (+20) ; égalité de DR départagée par le dé d'unités le plus bas
+- `NADJ 16 l.137-139` — L'Impératrice écarlate : égalité remisée, Spécial du Talent Tour des souvenirs
+- `TAV 24 l.7` — mise d'une partie
 - `LDB 12 l.124-127` (rappel) — règle optionnelle Critiques/Maladresses sur tous tests
 
 **Voir aussi** : [Doubles — Critique et Maladresse](#doubles--critique-et-maladresse), [Influencer un test — Chance, Résilience, Talents](#influencer-un-test--chance-résilience-talents), [Tests étendus](#tests-étendus)

@@ -17,6 +17,7 @@ import type { Tenant } from '../data/schemas/grammaire/faction';
 import { isOutOfAction } from '../engine/conditions';
 import { refusDeRecuperation } from '../engine/rest';
 import { catalogueDu } from '../engine/catalogueDu';
+import { dayIndex } from '../engine/clock';
 import { actorIn } from './monde/combatants';
 import { caracDuCombattant, nombreDeMisHorsDeCombat, type Referent } from '../engine/formule';
 import { dataLabel } from '../data/schemas/dataLabel';
@@ -133,6 +134,10 @@ export const reserveDuGroupe = (s: Pick<Jeu, 'compagnies' | 'compagnieDuGroupe'>
 export const positionDuGroupe = (s: Pick<Jeu, 'compagnies' | 'compagnieDuGroupe'>): RefDeLieu | null =>
   compagnieParId(s, s.compagnieDuGroupe)?.position ?? null;
 
+/** Le navire de campagne est à quai (`vessel.escale`) à un lieu où le groupe n'est pas. MSRC 07 l.109-111 */
+export const navireAmarreAilleurs = (s: Pick<Jeu, 'compagnies' | 'compagnieDuGroupe'> & { vessel?: Jeu['vessel'] }): boolean =>
+  s.vessel?.escale !== undefined && s.vessel.escale !== positionDuGroupe(s)?.lieu;
+
 /** Le refus d'un geste sur la position ou la composition de la compagnie du groupe tant qu'elle est en route
  *  (`travelPlan`), ou `null`. MyEdO/game#5474 */
 export const refusEnRoute = (s: Pick<Jeu, 'travelPlan'>): RaisonDuRefus | null => (s.travelPlan ? { motif: 'enRoute' } : null);
@@ -158,6 +163,15 @@ export const avecLaReserve = (compagnies: readonly Compagnie[], id: IdDeCompagni
  *  (`quitterLeTravail`). MyEdO/game#5474 ; MyEdO/game#5753 ; MyEdO/game#5906 ; MyEdO/game#7147 */
 export const avecLaPosition = (s: Pick<Jeu, 'compagnies' | 'compagnieDuGroupe'>, position: RefDeLieu | null, compagnie: IdDeCompagnie = s.compagnieDuGroupe): Pick<Jeu, 'compagnies'> =>
   ({ compagnies: avecLaCompagnie(s.compagnies, compagnie, ({ vaincue: _vaincue, cachee: _cachee, ...c }) => ({ ...c, position })) });
+
+/** Le patch où la compagnie `compagnie` garde la route `route` qu'elle vient de finir à la minute `fin`
+ *  (`Compagnie.routesFinies`), et au tour ses heures à pied du jour, sans celles dont l'entretien a jugé le jour
+ *  (`EtatDeJeu.lastUpkeepDay`) : l'écriture unique des routes finies, que passent l'arrivée du groupe et celle d'une
+ *  compagnie du tour. LDB 10 l.864 */
+export const avecLaRouteFinie = (s: Pick<Jeu, 'compagnies' | 'lastUpkeepDay'>, compagnie: IdDeCompagnie, route: string, fin: number, heures?: number): Pick<Jeu, 'compagnies'> =>
+  ({ compagnies: avecLaCompagnie(s.compagnies, compagnie, (c) => ({
+    ...c, routesFinies: [...(c.routesFinies ?? []).filter(({ jour }) => jour >= s.lastUpkeepDay), { route, jour: dayIndex(fin - 1), ...(heures === undefined ? {} : { heures }) }],
+  })) });
 
 /** La compagnie que désigne une op du monde (`deplacerCompagnie`, `changerDeFaction`) : la sienne, ou celle du groupe.
  *  MyEdO/game#5753 */
@@ -207,12 +221,12 @@ export const membresDeLaCompagnieDuGroupe = (s: EtatDesCompagnies): Combatant[] 
 /** Ce que lit un interlude de ses participants. */
 export type EtatDesParticipants = Pick<Jeu, 'party' | 'detenus' | 'compagnieDuGroupe'>;
 
-/** Les détenus de la compagnie du groupe. */
-const detenusDuGroupe = (s: Pick<Jeu, 'detenus' | 'compagnieDuGroupe'>): Combatant[] =>
-  s.detenus.flatMap((d) => (d.compagnie === s.compagnieDuGroupe ? [d.heros] : []));
+/** Les détenus de la compagnie du groupe, ceux qu'elle a détachés compris (`gages.detacheDe`). */
+export const detenusDuGroupe = (s: Pick<Jeu, 'detenus' | 'compagnieDuGroupe'>): Jeu['detenus'] =>
+  s.detenus.filter(({ heros, compagnie }) => compagnie === s.compagnieDuGroupe || heros.gages?.detacheDe === s.compagnieDuGroupe);
 
 /** Les héros de l'interlude du groupe : le groupe engagé, puis les détenus de sa compagnie. DSLF 093 l.5 ; DSLF 094 l.5 */
-export const herosDeLInterlude = (s: EtatDesParticipants): Combatant[] => [...s.party, ...detenusDuGroupe(s)];
+export const herosDeLInterlude = (s: EtatDesParticipants): Combatant[] => [...s.party, ...detenusDuGroupe(s).map((d) => d.heros)];
 
 /** Le héros `heroId` est-il détenu ? */
 export const estDetenu = (s: Pick<Jeu, 'detenus'>, heroId: string): boolean => s.detenus.some((d) => d.heros.id === heroId);
@@ -220,7 +234,7 @@ export const estDetenu = (s: Pick<Jeu, 'detenus'>, heroId: string): boolean => s
 /** Ce que désigne `IdDeMembre`, l'argument des verbes hors scène : les membres de la compagnie du groupe, puis ses
  *  détenus. */
 export const membresEtDetenusDuGroupe = (s: EtatDesCompagnies & Pick<Jeu, 'detenus'>): Combatant[] =>
-  [...membresDeLaCompagnieDuGroupe(s), ...detenusDuGroupe(s)];
+  [...membresDeLaCompagnieDuGroupe(s), ...detenusDuGroupe(s).map((d) => d.heros)];
 
 /** Les héros qu'un verbe hors scène désigne : le groupe engagé en combat, hors combat les membres de la compagnie du
  *  groupe (`membresDeLaCompagnieDuGroupe`). MyEdO/game#5251 */

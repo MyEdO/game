@@ -9,6 +9,13 @@ export interface RNG {
   int(min: number, max: number): number;
 }
 
+/** Le RNG d'une application qui ne tire aucun dé : tout tirage lève. #7587 */
+export const RNG_FERME: RNG = {
+  int(min, max) {
+    throw new Error(`#7587 — dé (${min} à ${max}) tiré hors de la porte des jets : son appelant doit l'ouvrir (ouvrirDesDOps).`);
+  },
+};
+
 /** Hash FNV-1a 32 bits → graine entière stable pour un id (variation déterministe rejouable :
  *  mutations/caractéristiques aléatoires au spawn LDB 77/85). PUR. */
 export function hashSeed(s: string): number {
@@ -44,6 +51,9 @@ export function makeRNG(seed: number): RNGAGraine {
   };
 }
 
+/** Chaque tirage rend la borne haute de sa plage. */
+export const deMax: RNG = { int: (_min, max) => max };
+
 export const d10 = (rng: RNG) => rng.int(1, 10);
 export const d100 = (rng: RNG) => rng.int(1, 100);
 export const roll = (n: number, sides: number, rng: RNG) => {
@@ -58,28 +68,6 @@ export function fluxDerive(graine: number, ...segments: readonly (string | numbe
   return makeRNG(hashSeed([graine, ...segments].join(':')));
 }
 
-/**
- * LE d100 DE L'ENVIRONNEMENT — le dé que le MONDE lance (chance d'occurrence d'un péril, contenu
- * narratif d'une conséquence, descente de sous-table). PRIMITIVE de moteur, pas une porte : elle
- * roule, elle ne décide de rien (règle 3 du dépôt — le moteur reçoit un rng, il ne surface pas).
- *
- * ELLE NE CLASSE PAS SON DÉ. Aucune catégorie de dé n'échappe à la porte — doctrine utilisateur du
- * 2026-09-04 : « L'outil peut etre utilisé comme Foundry […] Donc tous les jets de dés sont exposables
- * si on configure le jeu pour » et « Vu que tous les jets passé par le même point d'entrée, il est
- * inutile de se demander si le jeu est configuré pour ». Un site n'a donc AUCUNE question à se poser :
- * il envoie son dé à la porte (`noyau/rollSeam` — `openWorldTest`, `worldStep`, `tableStep`,
- * `dieStep`), et c'est elle SEULE qui sait si ce dé s'affiche, se lance ou se fixe (siège qui tient le
- * monde, option « Dés fixés »).
- *
- * Un `deMonde(` appelé depuis un flux est donc une DETTE vers zéro (#1508), jamais une classe
- * exemptée : les sites restants sont comptés nominativement par `DES_HORS_PORTE_STOCK` et
- * `ENGINE_DELEGATED_ROLL_STOCK` (`scripts/guards/lib/rollSeamWhitelist.mjs`).
- *
- * Elle vit ICI, dans le moteur PUR (rng injecté), et pas dans le seam : `src/data` en dépend, et une
- * donnée ne peut pas importer le store.
- */
-export const deMonde = (rng: RNG): number => d100(rng);
-
 /** Descripteur de jet de dés en DONNÉE (forme canonique partagée : « NdM(×F)(+P) » — `n`d`sides`,
  *  multiplié par `fois`, plus `plus`). Source UNIQUE réutilisée par la Formula `{dice}` (ops), les
  *  maladies (incubation/durée), les Imparfaites (miscast) et les détails de création (Âge, Taille). */
@@ -90,6 +78,12 @@ export interface DiceSpec {
   fois?: number;
   plus?: number;
 }
+
+/** La plage des dés NATURELS que `spec` peut sortir, `n` dés de `sides` faces totalisés. PURE. */
+export function plageNaturelle(spec: DiceSpec): { min: number; max: number } {
+  return { min: spec.n, max: spec.n * spec.sides };
+}
+
 /** Le résultat d'un `DiceSpec` pour un total NATUREL de ses dés : `naturel × fois + plus`. PUR. */
 export const totalDuDe = (dc: DiceSpec, naturel: number): number => naturel * (dc.fois ?? 1) + (dc.plus ?? 0);
 /** Roule un `DiceSpec` (n dés à `sides` faces, × `fois`, + `plus`). PUR (RNG injecté). */

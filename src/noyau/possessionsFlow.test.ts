@@ -32,6 +32,7 @@ import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTes
 import { creerFabriqueDIds } from './idsDuMonde';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { avecLaPosition } from './compagnies';
+import { moralDeTest } from '../engine/moralDeTest.testkit';
 
 const initial = etatInitialDuJeu();
 
@@ -46,7 +47,7 @@ function makeHarness(party: Combatant[], possessions: Possession[] = []): { get:
     gameTime: 0,
     ecrireAuJournal: () => {},
     net: initialNet(),
-    successionDeDestinee: etatInitialDuJeu().successionDeDestinee,
+    succession: etatInitialDuJeu().succession,
     prochainId: 1,
   } as unknown as JeuDuNoyau;
   const get: Get = () => state;
@@ -65,7 +66,7 @@ const barge = (ownerId: string): Omit<NavirePossession, 'uid'> => ({
   location: { kind: 'avec-son-proprietaire' },
   items: [],
   vehicleId: 'barge-fluviale',
-  naval: { morale: { score: 0, lastMoraleWeek: 0, factors: [] } },
+  jauges: moralDeTest({ score: 0 }),
 });
 
 type VehiculePossession = Extract<Possession, { nature: 'vehicule' }>;
@@ -178,7 +179,7 @@ describe('possessionsFlow — registre (#615 SOCLE POSSESSIONS T1-c1)', () => {
     const { get, set } = makeHarness([makeHero('h1')]);
     // barge → capacité 300 Enc (MDG 12) ; une charrette (véhicule) pèse 10 (own) + son cargo.
     const hostUid = ajouterLaPossession(get, set, barge('h1'));
-    const idA = ajouterLaPossession(get, set, vehicule('h1', 'charrette', [{ uid: 'lot-1', cargoId: 'grain', enc: 280, basePriceGold: 1 }]));
+    const idA = ajouterLaPossession(get, set, vehicule('h1', 'charrette', [{ uid: 'lot-1', cargoId: 'cereales', enc: 280, basePriceGold: 1 }]));
     embarquer(get, set, idA, hostUid);
     expect(get().possessions.find((p) => p.uid === idA)?.location).toEqual({ kind: 'embarquee', hostUid });
     const idB = ajouterLaPossession(get, set, vehicule('h1', 'chariot-leger'));

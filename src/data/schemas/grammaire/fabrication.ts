@@ -5,7 +5,7 @@
 import { z } from 'zod';
 import { structureDuDomaine } from './interne/domaine';
 import { nommerChamps } from './meta';
-import { recordDIds, ref, refs, specDe } from './ref';
+import { ref, refs, specDe } from './ref';
 import { conservationSchema, genreDArmeSchema, matiereDArmureSchema, moneySchema, preparationSchema } from './valeurs';
 
 /** Le composant essentiel : des unités de pièces d'une des créatures, ou d'une créature de leur genre. ZI 13 l.761 */
@@ -72,16 +72,17 @@ export const formeRuniqueSchema = structureDuDomaine(nommerChamps(z.strictObject
   voisins: supportsRuniquesSchema.optional(),
   malusDesVoisins: z.number().int().negative().multipleOf(10).optional(),
   rayonMeters: z.number().positive().optional(),
-  rayonParSupport: recordDIds('trapping', z.number().positive()).optional(),
+  /** DPG 25 l.114 */
+  supportsAuRayonDouble: refs('trapping', { min: 1 }).optional(),
   /** DPG 34 l.119 */
   etendueA: refs('trapping', { min: 1 }).optional(),
 }).refine((r) => (r.voisins === undefined) === (r.malusDesVoisins === undefined), { path: ['malusDesVoisins'], message: 'Des supports voisins et leur malus se déclarent ensemble.' })
-  .refine((r) => r.rayonParSupport === undefined || r.rayonMeters !== undefined, { path: ['rayonMeters'], message: 'Un rayon par support s’écarte du rayon de la forme : il est absent.' }), {
+  .refine((r) => r.supportsAuRayonDouble === undefined || r.rayonMeters !== undefined, { path: ['rayonMeters'], message: 'Un rayon double celui de la forme : il est absent.' }), {
   supports: { label: 'Supports', hint: 'Les objets sur lesquels la rune se grave' },
   voisins: { label: 'Supports voisins', hint: 'Les objets sur lesquels la rune se grave avec un malus' },
   malusDesVoisins: { label: 'Malus des voisins', hint: 'Le modificateur du Test de gravure sur un support voisin' },
   rayonMeters: { label: 'Rayon (mètres)', hint: 'Absent, la rune n’agit que sur le porteur' },
-  rayonParSupport: { label: 'Rayon par support (mètres)', hint: 'Le rayon d’un support qui s’écarte de celui de la forme' },
+  supportsAuRayonDouble: { label: 'Supports au rayon doublé', hint: 'Les supports sur lesquels la rune porte deux fois plus loin' },
   etendueA: { label: 'Étendue aux pièces', inverseCodex: true, hint: 'Portées avec un support gravé, ces pièces ont aussi le bienfait de la rune' },
 }), admissionRunique('la forme d’une rune naine : seul `artefacts.json` la déclare'));
 
@@ -90,10 +91,13 @@ export const fabricationSchema = nommerChamps(z.strictObject({
   /** ZI 13 l.884 */
   dr: z.number().int().positive().optional(),
   modele: ref('trapping').optional(),
+  /** ADE II 04 l.497 */
+  unites: z.number().int().min(2).optional(),
 }), {
   composant: { label: 'Composant essentiel', hint: 'Les pièces de créature que l’ouvrage exige en plus de ses matériaux' },
   dr: { label: 'DR nécessaires', hint: 'Les DR du Test étendu de l’artefact, à la place de ceux de la règle' },
   modele: { label: 'Objet ordinaire', hint: 'L’objet dont le prix et la disponibilité cotent l’ouvrage quand sa fiche n’en imprime pas' },
+  unites: { label: 'Unités', hint: 'Les unités que produit une création ; absent, celles de son genre' },
 });
 
 /** Un Métier qui prépare une forme, et le modificateur de son Test. ZI 13 l.447, l.457, l.468 */

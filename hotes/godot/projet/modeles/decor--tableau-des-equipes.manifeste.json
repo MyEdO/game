@@ -1,0 +1,31 @@
+{
+  "schema": 3,
+  "categorie": "decor",
+  "cle": {
+    "prop": "tableau-des-equipes"
+  },
+  "liaison": {
+    "mode": "rigide"
+  },
+  "surfaces": [
+    {
+      "nom": "bois",
+      "palette": "bois",
+      "matiere": "prop--bois-chene"
+    },
+    {
+      "nom": "ardoise",
+      "palette": "corps",
+      "matiere": "prop--prop-ardoise"
+    },
+    {
+      "nom": "craie",
+      "palette": "accent",
+      "matiere": "prop--cire"
+    }
+  ],
+  "glb": {
+    "sha256": "653344fcab19ecd84476c6fcd5212bc3b08d709ddbd3b06384ed89903de87f2a",
+    "octets": 55760
+  }
+}

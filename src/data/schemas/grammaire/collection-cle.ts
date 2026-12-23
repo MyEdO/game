@@ -268,7 +268,7 @@ type JugementSousPortee =
   | { readonly chemin: readonly (string | number)[]; readonly message: string };
 
 /** Un objet construit par `ouvrirPortees` : la marque de la collection de chaque portée qu'il ouvre (`'vide'` pour une portée
- *  déclarée vide), et sa co-descente, qui rend les jugements de sa valeur ; `acceptee` y rend l'entrée de la collection que
+ *  déclarée vide), celles de l'ouvreur dont il est construit comprises, et sa co-descente, qui rend les jugements de sa valeur ; `acceptee` y rend l'entrée de la collection que
  *  son propre nœud accepte, `undefined` sinon. */
 interface Ouvreur {
   readonly marques: ReadonlyMap<PorteeLocale, MarqueDeCollection | 'vide'>;
@@ -508,7 +508,10 @@ export function ouvrirPortees<N extends z.ZodType>(objet: N, portees: readonly P
       if ('message' in j) ctx.addIssue({ code: 'custom', path: [...j.chemin], message: j.message });
       else if (!j.ouverte) jugerRefLocale(ctx, j.chemin, j.portee, j.id, j.refus, j.parCle);
   }, { when: () => true });
-  OUVREURS.set(ouvreur, { marques, juger });
+  const deja = OUVREURS.get(objet);
+  OUVREURS.set(ouvreur, deja
+    ? { marques: new Map([...deja.marques, ...marques]), juger: (valeur, acceptee) => [...deja.juger(valeur, acceptee), ...juger(valeur, acceptee)] }
+    : { marques, juger });
   return ouvreur;
 }
 

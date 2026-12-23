@@ -721,7 +721,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 58,
-      "note": "LDB 08 l.490"
+      "note": "LDB 08 l.486"
     }
   },
   {
@@ -1165,7 +1165,7 @@
       "page": 54,
       "note": "ADE II 04 l.118-133"
     },
-    "maison": "Porté par les morts-vivants que leur nom dit squelette ou zombie. Lecture révisable."
+    "maison": "Porté par les morts-vivants que leur nom dit squelette ou zombie, leurs espèces comprises. Lecture révisable."
   },
   {
     "id": "morts-vivants-etheres",
@@ -1266,7 +1266,7 @@
       "page": 54,
       "note": "ADE II 04 l.118-133"
     },
-    "maison": "Porté par les araignées que leur nom dit géantes. Lecture révisable."
+    "maison": "Porté par l’araignée géante, ses espèces comprises. Lecture révisable."
   },
   {
     "id": "manticores-et-chimeres",
@@ -1454,5 +1454,33 @@
       "page": 60,
       "note": "ADE II 04 l.271"
     }
+  },
+  {
+    "id": "agresseurs-des-routes",
+    "type": "groups",
+    "label": "Agresseurs des routes",
+    "inclut": [
+      "hors-la-loi",
+      "criminel",
+      "naufrageurs",
+      "homme-bete",
+      "peau-verte",
+      "skaven",
+      "cultiste",
+      "mutants",
+      "demon",
+      "mort-vivant",
+      "predateur",
+      "monstres"
+    ],
+    "exceptGroups": [
+      "animaux-domestiques"
+    ],
+    "source": {
+      "book": "livre-de-base",
+      "page": 263,
+      "note": "LDB 51 l.221"
+    },
+    "maison": "Groupe composite (#7502) : les bandits, les monstres et pire que la route abrite (EDOC 08 l.227), qu’une embuscade sans participants nommés oppose au groupe. Lecture révisable."
   }
 ]

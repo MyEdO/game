@@ -19,23 +19,49 @@
  * PUR : ne mute rien, ne roule rien — les jets se tiennent chez l'appelant (`noyau/pursuitFlow`), qui les
  * surface. Ce module est LA source des jugements de poursuite.
  */
-import type { PlayerText } from '../i18n/playerText';
+
+import type { Combatant } from './types';
 
 /** Seuil d'évasion terrestre RAW : « Si la Distance atteint 10+, les poursuivants ont perdu leur proie » (l.94). */
 export const PURSUIT_ESCAPE_DISTANCE = 10;
 
-/** Les rôles du groupe dans une poursuite. LDB 15 l.90 */
-export const ROLES_DANS_LA_POURSUITE = ['fleeing', 'pursuing'] as const;
-/** Un rôle du groupe dans une poursuite (`ROLES_DANS_LA_POURSUITE`). */
-export type RoleDansLaPoursuite = (typeof ROLES_DANS_LA_POURSUITE)[number];
 /** LDB 15 l.94 ; MDG 13 l.362, l.420 */
 export type IssueDePoursuite = 'caught' | 'escaped' | 'abandon';
+
+/** Comment un combattant a rompu le combat : l'Avantage qu'il y a dépensé, son Esquive, ou sa Fuite, `sansCoup` quand son
+ *  adversaire renonce à le frapper pour le poursuivre. AA 10 l.422-434 */
+export type RuptureDeCombat = { voie: 'avantage'; depense: number } | { voie: 'esquive' } | { voie: 'fuite'; sansCoup: boolean };
+
+/** La Distance d'avance que vaut une rupture à la poursuite simple. AA 10 l.427-434 */
+export const avanceDeRupture = (r: RuptureDeCombat): number =>
+  (r.voie === 'avantage' ? r.depense : r.voie === 'fuite' && !r.sansCoup ? 3 : 1);
+/** Les Distances de départ d'une poursuite, de la proie presque à portée à la proie presque hors de portée. LDB 15 l.90 */
+export const DISTANCES_DE_DEPART = { min: 1, max: 8 } as const;
 
 /** Issue d'un Round de poursuite selon la Distance courante — SOURCE UNIQUE partagée terrestre/navale. */
 export function pursuitOutcome(distance: number, escapeAt: number = PURSUIT_ESCAPE_DISTANCE): Exclude<IssueDePoursuite, 'abandon'> | 'ongoing' {
   if (distance <= 0) return 'caught';
   if (distance >= escapeAt) return 'escaped';
   return 'ongoing';
+}
+
+/** Les Facteurs d'une poursuite, favorables au camp des personnages. CRB 032 l.89-95 */
+export const FACTEURS_DE_POURSUITE = ['oppose', 'terrain', 'allure'] as const;
+export type FacteurDePoursuite = (typeof FACTEURS_DE_POURSUITE)[number];
+
+/** Le nombre de personnages, sur `coureurs`, qui doivent franchir leur Obstacle sous `facteurs` favorables. CRB 032 l.101-106 */
+export function obstaclesAFranchir(facteurs: number, coureurs: number): number {
+  return facteurs === 0 ? coureurs : facteurs < FACTEURS_DE_POURSUITE.length ? Math.ceil(coureurs / 2) : 1;
+}
+
+/** Les DR qui concluent le Test opposé d'une poursuite, et ceux de la réussite qui laisse du temps à un autre. CRB 032 l.83, l.112 */
+export const DR_DECISIFS = 6;
+
+/** L'issue que donne d'office la vitesse, aux Mouvements des `poursuivis` et des `poursuivants` : le plus lent d'un camp
+ *  va au moins deux fois plus vite que le plus rapide de l'autre. CRB 032 l.83 */
+export function issueParLaVitesse(poursuivis: readonly number[], poursuivants: readonly number[]): Exclude<IssueDePoursuite, 'abandon'> | undefined {
+  const double = (a: readonly number[], b: readonly number[]) => Math.min(...a) >= 2 * Math.max(...b);
+  return double(poursuivis, poursuivants) ? 'escaped' : double(poursuivants, poursuivis) ? 'caught' : undefined;
 }
 
 /** Bonus de DR de vitesse (l.104-108) : différence de Mouvement avec le plus lent de la course. */
@@ -52,15 +78,31 @@ export interface PursuitRunner {
   total: number;
 }
 
-/** Un adversaire de la poursuite (côté opposé au groupe) — Mouvement (bonus de DR de vitesse, l.105-108)
- *  et valeur de Test de Mouvement. `label` = affichage (aucune logique keyée dessus) ; `id` est posé à
- *  l'ouverture (`resolvePursuitFoe`, `noyau/pursuitFlow.ts`), jamais par l'auteur. */
-export interface PursuitFoe {
-  id?: string;
-  /** Nommé par `nomDe` sur sa fiche (#4017). */
-  label: PlayerText;
-  movement: number;
-  skill: number;
+/** « le Personnage qui a obtenu le DR le plus haut » : le coureur au plus haut DR de la manche ; à égalité, le plus rapide.
+ *  LDB 15 l.117 */
+export const meneurDeLaManche = (runners: readonly PursuitRunner[]): PursuitRunner | undefined =>
+  [...runners].sort((a, b) => b.total - a.total || b.movement - a.movement)[0];
+
+/** L'adversaire qu'un coureur sans siège gêne : celui dont le DR décide la manche de son camp, le plus haut des poursuivants
+ *  ou le plus bas des poursuivis (valeur maison, #451). LDB 15 l.93, l.117 */
+export const adversaireAGener = (camp: 'poursuivants' | 'poursuivis', runners: readonly PursuitRunner[]): PursuitRunner | undefined =>
+  [...runners].sort((a, b) => (camp === 'poursuivants' ? b.total - a.total : a.total - b.total))[0];
+
+/** Ce que l'Obstacle d'un adversaire ôte au DR de la manche suivante. LDB 15 l.117 */
+export const DR_DE_LA_GENE = -1;
+
+/** Ce qu'une course laisse d'un adversaire qu'elle hébergeait : son id de coureur, et les champs qui en sortent. */
+export type CoureurSorti = Partial<Combatant> & Pick<Combatant, 'id' | 'movement' | 'wounds'>;
+
+/** Le verdict d'une poursuite, pour qui l'a ouverte : les poursuivis encore en course (`fuyards`) sont-ils rejoints par les
+ *  `poursuivants`, et les poursuivis abandonnés, chacun face au poursuivant qui s'est arrêté pour lui. LDB 15 l.94 */
+export interface VerdictDePoursuite {
+  /** Les adversaires que la course hébergeait, sous ce qui sort d'elle (`carryOverState`). */
+  fiches?: CoureurSorti[];
+  rejoints: boolean;
+  fuyards: string[];
+  poursuivants: string[];
+  abandonnes: { id: string; face?: string }[];
 }
 
 /** « le plus lent d'entre eux » (l.94) : le coureur au plus petit Mouvement du camp ; à Mouvement égal,

@@ -66,6 +66,7 @@ export function texteOuNomDe(e: EntreeDuJournal): string {
   switch (e.sorte) {
     case 'narration': return e.texte;
     case 'fait': return e.nom;
+    case 'usageDeSeance': return e.nom;
     case 'donnee': return e.cible.id;
     case 'jet': return campEnClair(e.camp);
     case 'opposition': return `${campEnClair(e.attaquant)} ${campEnClair(e.defenseur)}`;
@@ -87,6 +88,7 @@ export function texteOuNomDe(e: EntreeDuJournal): string {
     case 'etendu': return 'porteur' in e ? `${e.porteur} ${e.objet}` : e.objet;
     case 'mefiance': return e.marchand;
     case 'recolteVide': return e.preneur;
+    case 'repasDuTalent': return [e.porteur, ...e.siens].join(' ');
     case 'sansObjet': case 'differe': return e.nom;
     case 'refus': return e.raison.motif === 'pose' ? e.raison.navire : 'qui' in e.raison ? [e.raison.qui ?? ''].flat().join(', ') : '';
     case 'consequencePerdue': return sourceEnClair(e.source);
@@ -130,7 +132,7 @@ export function texteOuNomDe(e: EntreeDuJournal): string {
         default: { const jamais: never = c; return jamais; }
       }
     }
-    case 'piste': return e.piste.genre === 'indice' ? e.piste.indice.nom : e.piste.genre === 'objectif' ? e.piste.objectif.nom : e.piste.lieu.nom;
+    case 'piste': return e.piste.genre === 'indice' ? e.piste.indice.nom : e.piste.genre === 'objectif' ? e.piste.objectif.nom : e.piste.genre === 'succession' ? e.piste.heros.nom : e.piste.lieu.nom;
   }
 }
 

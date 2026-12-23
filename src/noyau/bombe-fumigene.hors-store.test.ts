@@ -44,7 +44,7 @@ const catalogue = catalogueAvec({
     qualiteDeFixture(EXPLOSION, { explosion: 'radius' }),
     { ...qualiteDeFixture(ENTRAVE, {}), effects: [
       { trigger: 'onHit', on: 'victime', flow: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [
-        { op: 'condition', id: { id: 'empetre' }, value: 1, unlessCondition: { id: 'empetre' }, escapeStrength: { charOf: 'force' } },
+        { op: 'condition', id: { id: 'empetre' }, value: 1, escapeStrength: { charOf: 'force' } },
       ] } } },
     ] },
   ],
@@ -112,7 +112,7 @@ function lancer(w: Weapon, touche: boolean): { zones: ChargeDeZone[]; avant: num
   const avant = e.wounds.current;
   const res: AttackResult = touche
     ? resolveRanged(
-      (id) => entreeDe('trappings', id, cat()), h, e, w, deMin, 6, undefined, [], undefined, 1, false, undefined, undefined, cat(),
+      (id) => entreeDe('trappings', id, cat()), h, e, w, deMin, 6, undefined, [], undefined, 1, false, undefined, undefined, false, cat(),
     )
     : { hit: false, attackerRoll: 88, netSL: -3, critical: false, advantageTo: null, defenderDefeated: false, issue: MANQUE_DE_TEST };
   if (touche) expect(res.hit).toBe(true);

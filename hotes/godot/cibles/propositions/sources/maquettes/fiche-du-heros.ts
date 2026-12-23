@@ -286,6 +286,15 @@ export const BERTA_AU_TOUR: ZonesDuKit<'fiche'> = { ...zones(porteur('berta', 'B
   ]),
 }), null), 'groupe.heros': [] };
 
+/** Les niveaux du Soldat, chacun à son Statut ; celui de Berta, pressé. */
+const PARCOURS_DU_SOLDAT = choix('parcours', 'Les niveaux de la carrière', [['Recrue', 'Argent 1'], ['Soldate', 'Argent 3'], ['Sergente', 'Argent 5'], ['Officière', 'Or 1']]
+  .map(([nom, statut], k) => ({ ...geste(`niveau/soldat/${k + 1}`, nom, null, k === 0), detail: statut })), 'liste');
+/** La fiche de Berta, `volet` ouvert à droite de ses Attaques. */
+const carriereDeBerta = (nom: string, volet: Entite) => ({
+  nom, gabarit: 'fiche' as const, kit: 'fiche' as const, tenue: { pressee: 'section/attaques' },
+  zones: zones(porteur('berta', 'Berta', 'Humains (Reiklander)', 'Soldate', [9, 12], [2, 2, 2, 2], [...SUITE_DE_BERTA, PX(140)]), PROFIL_DE_BERTA, sections(SECTIONS_DE_BERTA, possessionsDeBerta(), { attaques: ARMES_DE_BERTA }), volet),
+});
+
 export default {
   etats: [
     ilyanwe('fiche-possessions', 'dague', ouverte('dague', 'objet/dague', 'Dague', 'Arme de mêlée · Base', [
@@ -366,13 +375,24 @@ export default {
             { ...geste('porter/camail', 'Camail de mailles', 'Rangé dans le Sac à dos d’Ilyanwe.'), detail: 'Flexible · PA 2' },
           ])])),
     },
-    {
-      nom: 'fiche-carriere-ouverte', gabarit: 'fiche', kit: 'fiche', tenue: { pressee: 'section/attaques' },
-      zones: zones({ ...porteur('berta', 'Berta', 'Humains (Reiklander)', 'Soldate', [9, 12], [2, 2, 2, 2], [...SUITE_DE_BERTA, PX(140)]) }, PROFIL_DE_BERTA, sections(SECTIONS_DE_BERTA, possessionsDeBerta(), { attaques: ARMES_DE_BERTA }),
-        chose('carriere', 'melee/poing', 'Soldate', 'Guerriers · niveau 1 : Recrue', [['Statut', 'Argent 1'], ['Cases cochées', '6 / 8']],
-          'Vous êtes payé pour vous entraîner, être discipliné et, quand c\'est nécessaire, partir en guerre.',
-          'Livre de base, p. 110', [geste('niveau', 'Passer Soldat · 100 PX', 'Il reste 2 cases de carrière à cocher à ce niveau.'), vers('changer', 'Changer de carrière', 'Guerriers')])),
-    },
+    carriereDeBerta('fiche-carriere-ouverte', chose('carriere', 'melee/poing', 'Soldate', 'Guerriers', [['Niveau', 'Recrue'], ['Statut', 'Argent 1']],
+      'Vous êtes payé pour vous entraîner, être discipliné et, quand c\'est nécessaire, partir en guerre.',
+      'Livre de base, p. 110', [geste('niveau', 'Passer Soldate · 100 PX', 'Niveau actuel non complété.')], [
+        entite('passage', 'Pour achever Recrue', [
+          puce('condition/caracteristiques', 'CC, E, FM : +5 chacune', '2 / 3'), puce('condition/competences', '8 Compétences à +5', '6 / 8'), { ...puce('condition/talent', 'Un Talent de ce niveau', '1 / 1'), ton: 'reussite' },
+        ]),
+        PARCOURS_DU_SOLDAT,
+        choix('classe/guerriers', 'Changer de carrière : Guerriers', [['Cavalier', 100], ['Garde', 100], ['Prêtre guerrier', 100], ['Spadassin', 100]].map(([nom, px]) => ({ ...geste(`carriere/${nom}`, String(nom)), detail: `${px} PX` })), 'liste'),
+      ])),
+    carriereDeBerta('fiche-niveau-ouvert', chose('niveau/soldat/3', 'interface/etoile', 'Sergente', 'Soldat · niveau 3 · Argent 5', [], '', '', [
+      geste('devenir', 'Devenir Sergente · 200 PX', 'Niveau actuel non complété.'), geste('carriere', 'Sa carrière'),
+    ], [
+      entite('apport/0', 'Caractéristiques avancées', [puce('attribut/0/0', 'Initiative', null)]),
+      entite('apport/1', 'Compétences', ['Commandement', 'Guérison', 'Intuition', 'Perception'].map((n, k) => puce(`competence/1/${k}`, n, null))),
+      entite('apport/2', 'Talents', ['Combattant en espace clos', 'Inébranlable', 'Seigneur de guerre', 'Vigilance'].map((n, k) => puce(`talent/2/${k}`, n, null))),
+      entite('apport/3', 'Possessions', ['Unité de recrues (Compagnie)', 'Symbole de grade'].map((n, k) => puce(`objet/3/${k}`, n, null))),
+      PARCOURS_DU_SOLDAT,
+    ])),
     {
       nom: 'fiche-etat-ouvert', gabarit: 'fiche', kit: 'fiche', tenue: { pressee: 'section/attaques' },
       zones: zones(porteur('berta', 'Berta', 'Humains (Reiklander)', 'Soldate', [9, 12], [2, 2, 2, 2], SUITE_DE_BERTA.map((p) => (p.id === 'etat/hemorragique' ? ouvrable(p, p.id) : p))), PROFIL_DE_BERTA, sections(SECTIONS_DE_BERTA, possessionsDeBerta(), { attaques: ARMES_DE_BERTA }),

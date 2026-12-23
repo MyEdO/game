@@ -8,7 +8,7 @@ import { modeleDe } from './modeleDeProgression';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { armesChoisissables, bandesDe, type BrancheDeDotation } from '../data/schemas/catalogue/objets';
-import { levelsForCareer } from '../data/schemas/catalogue/porteurs';
+import { ligneDuHeros } from '../data/schemas/catalogue/porteurs';
 import type { DotationDePossession, ObjetDeCatalogue, TrappingRef } from '../data/schemas/grammaire/reference';
 
 /** Les cases du niveau `niveau` de la carrière `careerId` de `hero` : achats et dotations acquises. */
@@ -49,7 +49,7 @@ export function couvre(ref: TrappingRef | BrancheDeDotation | ObjetDeCatalogue |
 
 /** Les dotations du niveau SUIVANT de la carrière courante de `hero`. */
 const dotationsDuNiveauSuivant = (hero: Combatant, cat: Catalogue): readonly TrappingRef[] =>
-  levelsForCareer(hero.career ?? '', cat).find((l) => l.level === (hero.careerLevel ?? 1) + 1)?.trappings ?? [];
+  ligneDuHeros(hero, hero.career ?? '', cat).find((l) => l.level === (hero.careerLevel ?? 1) + 1)?.trappings ?? [];
 
 /** Coche, une seule fois par dotation, la case de la dotation du niveau SUIVANT de la carrière courante qui couvre
  *  l'objet ou la possession `id` (`couvre`) ; celles de toutes les dotations qu'elle couvre pour une armure d'une
@@ -59,6 +59,14 @@ export function cocherLaDotation(hero: Combatant, id: string | undefined, cat: C
   const dotations = dotationsDuNiveauSuivant(hero, cat);
   if (!entreeDe('trappings', id, cat)?.remplace) return cocherLaDotationDeRang(hero, dotations.findIndex((r) => couvre(r, id, cat)), cat);
   return dotations.reduce((cochee, r, i) => (couvre(r, id, cat) && cocherLaDotationDeRang(hero, i, cat)) || cochee, false);
+}
+
+/** Coche la case de la dotation du niveau SUIVANT qui nomme des Contacts de la sorte `sorte`, quand `hero` en a au moins le
+ *  nombre qu'elle fixe. Rend vrai si une case est cochée. Mute `hero`. CRB 018 l.25 ; MyEdO/game#7628 */
+export function cocherLesContacts(hero: Combatant, sorte: string, cat: Catalogue): boolean {
+  const siens = (hero.contacts ?? []).filter((c) => c.sorte === sorte).length;
+  return cocherLaDotationDeRang(hero, dotationsDuNiveauSuivant(hero, cat).findIndex((r) =>
+    'contact' in r && r.contact?.id === sorte && siens >= (r.count && 'fixed' in r.count ? r.count.fixed : 1)), cat);
 }
 
 /** Coche, une seule fois, la case de la dotation de rang `i` du niveau SUIVANT de la carrière courante ; la clé d'une

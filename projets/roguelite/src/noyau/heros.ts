@@ -61,7 +61,16 @@ export function brouillonDeLaRecrue(partie: Pick<Partie, 'leverLeTirage' | 'etat
   const carriere = carriereSousLEdition(profil, cat);
   if (!carriere) throw new Error(`${profil} : aucune carrière sous l'édition ${coeurDeLaPartie(cat)}.`);
   let d = brouillonDeLaPartie(graine, 0, cat);
-  const rubriques = (page: PageDeCreation) => rubriquesDeLaPage(d, page, { choixComplets: true, graineDuNom: graine });
+  /** Les pages lues du brouillon `d`, relues dès qu'un geste le remplace. */
+  let lues = { d, pages: new Map<PageDeCreation, RubriqueDeCreation[]>() };
+  const rubriques = (page: PageDeCreation): RubriqueDeCreation[] => {
+    if (lues.d !== d) lues = { d, pages: new Map() };
+    const connues = lues.pages.get(page);
+    if (connues) return connues;
+    const relues = rubriquesDeLaPage(d, page, { choixComplets: true });
+    lues.pages.set(page, relues);
+    return relues;
+  };
   const choix = (page: PageDeCreation) => rubriques(page).filter((r): r is ChoixDeCreation => r.genre === 'choix');
   const options = (page: PageDeCreation, id: string) => choix(page).find((r) => r.id === id)?.options ?? [];
   const offre = (page: PageDeCreation, id: string) =>
@@ -135,7 +144,7 @@ export function brouillonDeLaRecrue(partie: Pick<Partie, 'leverLeTirage' | 'etat
   choisir('skills.talents', 'talentDeCarriere', ({ geste }) =>
     geste.geste === 'talentDeCarriere' && geste.args[0].id === talent.id && memeSpecialisation(geste.args[0].spec, talent.spec), `Talent ${talent.id}`);
   const tirage = offre('skills.talents', 'tirage');
-  if (tirage) jouer(tirage, 'tirage des Talents');
+  if (tirage) lever(tirage, 'tirage des Talents');
   for (const id of identite.sortsMineurs ?? []) {
     const sort = options('skills.talents', 'sorts').find(({ geste }) => geste.geste === 'sortMineur' && geste.args[0] === id);
     if (sort?.refus) continue;
@@ -145,14 +154,13 @@ export function brouillonDeLaRecrue(partie: Pick<Partie, 'leverLeTirage' | 'etat
   for (let libres = sortsMineursLibres(); libres.length && refusDeLaPage(d, 'skills.talents'); libres = sortsMineursLibres()) {
     jouer(libres[rng.int(0, libres.length - 1)], 'Sort mineur au hasard');
   }
-  jouer(offre('trappings', 'bourse'), 'tirage de la bourse');
   const sexe = rng.int(0, 1) ? 'M' : 'F';
   choisir('details', 'sexe', ({ geste }) => geste.geste === 'sexe' && geste.args[0] === sexe, 'sexe');
-  jouer(offre('details', 'nom'), 'tirage du nom');
+  lever(offre('details', 'nom'), 'tirage du nom');
   for (let page = pagesDeCreation(d).find((p) => refusDeLaPage(d, p)); page; page = pagesDeCreation(d).find((p) => refusDeLaPage(d, p))) {
-    const nouveauTirage = page === 'skills.talents' ? offre(page, 'tirage') : undefined;
+    const nouveauTirage = page === 'skills.talents' ? offre(page, 'tirage') : page === 'trappings' ? offre(page, 'bourse') : undefined;
     if (nouveauTirage) {
-      jouer(nouveauTirage, 'tirage des Talents');
+      lever(nouveauTirage, `tirage de la page ${page}`);
       continue;
     }
     const offertes = rubriquesDeLaPage(d, page).flatMap((r) => (r.genre === 'choix' && !r.options.some((o) => o.choisie && !o.refus)

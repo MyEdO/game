@@ -67,6 +67,8 @@ export interface Ligne {
   tour?: ChampDuKit<{ round: number; tour: number | null; tours: number }>;
   /** Le gain que le texte dit dans sa phrase, signé. */
   gain?: ChampDuKit<string>;
+  /** L'événement raconté que son texte dit : son titre, le dé qui l'a tiré. */
+  evenement?: ChampDuKit<{ titre: string; de: string | null }>;
   /** Le code d'une partie en ligne, que le texte dit dans sa phrase. */
   code?: ChampDuKit<string>;
   /** Le joueur d'un siège de la table en ligne, que le texte nomme avec son état. */
@@ -86,9 +88,15 @@ export const TOUCHES_RAPIDES = ['rapide_1', 'rapide_2', 'rapide_3', 'rapide_4', 
 export type Touche = (typeof TOUCHES_RAPIDES)[number] | 'fin_de_tour';
 
 /** Ce qu'une chose du catalogue montre au survol : son nom, ce qu'elle est, ses faits en ligne (ses chiffres, ses
- *  qualités), le premier paragraphe de son texte au livre (Markdown) et sa source au pied (`apercuDuTerme`,
+ *  qualités) ou en table, chacun son nom et sa valeur (`lignes`), le premier paragraphe de son texte au livre (Markdown) et sa source au pied (`apercuDuTerme`,
  *  `src/hote/ficheDePnj.ts`). */
-export interface Apercu { nom: string; nature?: string; faits?: string; texte?: string; pied?: string }
+export interface Apercu { nom: string; nature?: string; faits?: string; lignes?: readonly { nom: string; valeur: string }[]; texte?: string; pied?: string }
+
+/** Le lieu de la ville où se joue un geste de l'interlude (`Activité`, dépôt, commande), par son id : son nom, son dessin au
+ *  registre des icônes, son `rang` parmi les lieux, du haut au bas de la carte, ce qu'on y fait (`quoi` ; absent : le nom de ce qui
+ *  s'y joue), son `quartier`, ce qui s'y voit sous son nom (`sous`), l'hôte qui y parle, et l'appel du héros qui s'y rend
+ *  (`attend`). */
+export interface LieuDuGeste { id: string; nom: string; icone: string; rang: number; quoi?: string; quartier?: string; sous?: string; hote?: { nom?: string; portrait?: string; dit: string }; attend?: string }
 
 /** Une puce : un libellé et sa valeur (un État et son nombre, un modificateur et son signe). `detail` : ce qu'elle
  *  change, montré à la demande ; `jeu` : ce qu'elle joue, pressée (le terme d'une fiche ouvre le Compendium sur
@@ -101,10 +109,24 @@ export interface Puce {
   page?: Entite;
   /** l'entrée du catalogue qu'elle nomme, montrée au survol ; absent : elle n'en nomme aucune. */
   apercu?: ChampDuKit<Apercu>;
+  /** ce que `valeur` change, avant et après (le prix marchandé). */
+  prix?: ChampDuKit<{ de: string; vers: string }>;
+  /** l'offre qu'elle dit est prise. */
+  prise?: ChampDuKit<boolean>;
+  /** le dessin de l'offre qu'elle dit. */
+  dessin?: ChampDuKit<string>;
+  /** ce que sa valeur tient de son plein, de 0 à 1 ; absent : elle ne se mesure pas. */
+  part?: ChampDuKit<number>;
 }
 
 /** Une jauge : sa valeur courante sur son maximum, et ce qu'elle dit. */
-export interface Jauge { type: 'jauge'; id: string; ton: Ton; libelle: string; courant: number; max: number; texte: string }
+export interface Jauge {
+  type: 'jauge'; id: string; ton: Ton; libelle: string; courant: number; max: number; texte: string;
+  /** la charge d'une cale ou d'un porteur : ce que l'achat ou l'avitaillement en composition y ajoute. */
+  ajout?: ChampDuKit<number>;
+  /** la Distance d'une poursuite : ce que l'autre camp y est (`role`) et qui il est, ce qui la clôt à zéro et au maximum. */
+  course?: ChampDuKit<{ role: string; nom: string; issues: readonly [aZero: string, auMax: string] }>;
+}
 
 /** Un champ que le kit rend et que Godot ne rend pas : sa recette n'en exige aucun texte (`Noyau.CHAMPS_DU_KIT`,
  *  `scripts/gen-noyau-godot.mjs`). */
@@ -162,6 +184,8 @@ export interface Jet {
  *  champs, Godot non (`ChampDuKit`). */
 export interface Entite {
   type: 'entite'; id: string; ton: Ton; nom: string; elements: Element[]; page?: Entite;
+  /** sa bourse et ce qu'elle contient ; absente : l'écran ne la montre pas, ou elle est à ses éléments. */
+  bourse?: ChampDuKit<Puce>;
   /** les armes qu'il tient, une puce par main ; absent : il n'en tient aucune. */
   arme?: ChampDuKit<Puce[]>;
   /** les réserves qu'il peut dépenser sur un Test (`Jet.reserves`). */
@@ -172,8 +196,15 @@ export interface Entite {
   charge?: ChampDuKit<Jauge>;
   /** les contenances nommées d'une chose : ce qu'elle compte, avec son nom ; absent : elle n'en a pas. */
   compteurs?: ChampDuKit<Puce[]>;
+  /** le Test spectaculaire d'une armée ce Round, et la Puissance qu'il ôte à l'autre ; absent : à jouer. */
+  choc?: ChampDuKit<{ jet: Jet; ote: string }>;
   /** l'id de son dessin au registre des icônes (`src/data/schemas/icons`), absent sans dessin. */
   icone?: ChampDuKit<string>;
+  /** le lieu de la ville où elle se joue (`LieuDuGeste`) ; absent : aucun en particulier. */
+  lieu?: ChampDuKit<LieuDuGeste>;
+  /** les Tests que la journée jouera à bord, une puce chacun : ce qu'il décide, qui le tient et sa Compétence, son
+   *  dessin ; absent hors d'un navire en route. */
+  jouera?: ChampDuKit<Puce[]>;
 }
 
 /** Un verbe de la partie et ses arguments. */
@@ -197,9 +228,9 @@ export interface CompendiumOuvert { session: SessionDuCompendium; fiche: FicheOu
  *  création d'un héros ou le Compendium ; `null` sans panneau. */
 export type PanneauDeLHote = { fiche: FicheOuverte } | { creation: CreationOuverte } | { compendium: CompendiumOuvert } | null;
 
-/** Un geste de la création : l'ouvrir sur un brouillon neuf, jouer un geste de son brouillon, aller à une page,
- *  engager le héros dans le groupe. */
-export type GesteDeLaCreation = { geste: 'ouvrir'; args: [] } | { geste: 'engager'; args: [] } | { geste: 'page'; args: [PageDeCreation] } | GesteDuBrouillon;
+/** Un geste de la création : l'ouvrir sur un brouillon neuf, ou sur celui du héros du groupe `heroId` à éditer, jouer
+ *  un geste de son brouillon, aller à une page, engager le héros dans le groupe. */
+export type GesteDeLaCreation = { geste: 'ouvrir'; args: [heroId?: string] } | { geste: 'engager'; args: [] } | { geste: 'page'; args: [PageDeCreation] } | GesteDuBrouillon;
 
 /** Un geste sur le roster de l'hôte : recruter au groupe le héros d'une entrée, retirer l'entrée du roster, ou
  *  l'exporter en fichier, chacune par l'id de son héros ; demander le choix d'un fichier d'export à importer
@@ -253,14 +284,29 @@ export interface Bouton {
   page?: Entite;
   /** l'entrée du catalogue qu'il nomme, montrée au survol, son refus au pied (`Puce.apercu`). */
   apercu?: ChampDuKit<Apercu>;
+  /** la rubrique et la valeur que son libellé dit ensemble, que le kit dessine à part (un fait de la fiche du
+   *  Compendium dont la valeur se suit). */
+  couple?: ChampDuKit<{ rubrique: string; valeur: string }>;
   /** la place de la barre de l'actif où se dessine l'offre qu'il joue : l'un de ses trois onglets, ses outils, une
    *  pastille posée sur le champ, un État de l'actif, la fin du tour ; à l'accueil, `outils` range l'entrée parmi les
    *  outils ; à l'exploration, une chose de la scène (`champ`), un geste du groupe (`gestes`), un écran à ouvrir
    *  (`ecrans`) ou le retour au lieu (`retour`). Le kit le rend, Godot non (`ChampDuKit`). */
   place?: ChampDuKit<'action' | 'situation' | 'gestes' | 'outils' | 'champ' | 'etat' | 'fin' | 'ecrans' | 'retour'>;
   /** l'id de ce où s'ancre l'offre qu'il joue : l'entité du champ de sa pastille (`place` `champ`), l'État de l'actif
-   *  (`place` `etat`). Le kit le rend, Godot non (`ChampDuKit`). */
+   *  (`place` `etat`), le lieu de la carte où mène un départ, le héros qu'il poste ou qui le joue à la bataille. Le kit le rend, Godot non (`ChampDuKit`). */
   sur?: ChampDuKit<string>;
+  /** le lieu de la ville où l'interlude le joue (`LieuDuGeste`). */
+  lieu?: ChampDuKit<LieuDuGeste>;
+  /** le dessin de l'Activité ou de l'acte de soin qu'il joue. */
+  dessin?: ChampDuKit<string>;
+  /** le Test ou le Talent que demande l'acte ou la voie qu'il choisit. */
+  exige?: ChampDuKit<string>;
+  /** le prix de ce qu'il choisit. */
+  prix?: ChampDuKit<string>;
+  /** les classes de place d'un départ payant, un départ chacune, son `prix` par tête, de la moins chère à la plus chère. */
+  classes?: ChampDuKit<Bouton[]>;
+  /** la charge du porteur qu'il choisit, sa place libre en texte. */
+  jauge?: ChampDuKit<Jauge>;
 }
 
 /**
@@ -288,8 +334,12 @@ export interface Choix {
   page?: Entite;
   /** l'entrée du catalogue qu'il règle, montrée au survol (`Puce.apercu`) ; absent : il n'en règle aucune. */
   apercu?: ChampDuKit<Apercu>;
+  /** la famille de la catégorie dont il liste les entrées, qui la précède au fil du Compendium. */
+  famille?: ChampDuKit<string>;
   /** la place de la barre de l'actif où se dessine l'offre qu'il choisit (`Bouton.place`). */
   place?: ChampDuKit<NonNullable<Bouton['place']>>;
+  /** le lieu de la ville où l'interlude le joue (`LieuDuGeste`). */
+  lieu?: ChampDuKit<LieuDuGeste>;
 }
 
 /** Une valeur d'une saisie à choix : ce qu'elle dit, ce qu'elle vaut, si elle est la valeur courante, pourquoi elle
@@ -313,6 +363,10 @@ export interface Formulaire {
   type: 'formulaire'; id: string; libelle: string; verbe: string; focus: boolean; principal?: boolean; refus: string | null; champs: Saisie[];
   /** ce qu'il vise, ouvert (`Bouton.page`). */
   page?: Entite;
+  /** le lieu de la ville où l'interlude le joue (`LieuDuGeste`). */
+  lieu?: ChampDuKit<LieuDuGeste>;
+  /** ce qui borne la quantité qu'il règle, une puce chacun. */
+  limites?: ChampDuKit<Puce[]>;
 }
 
 /**
@@ -345,6 +399,10 @@ export interface Curseur {
   arguments: unknown[];
   /** pourquoi il ne se règle pas, `null` s'il se règle. */
   refus: string | null;
+  /** sa valeur dite avec son unité ; absent : un nombre nu. */
+  texte?: ChampDuKit<string>;
+  /** ce que son libellé tait, montré au survol. */
+  aide?: ChampDuKit<string>;
 }
 
 /** Un point du plan : son nom, sa position dans le cadre du plan (0..1 sur chaque axe), son ton, et les éléments
@@ -358,20 +416,24 @@ export interface PointDuPlan {
   /** L'id de l'emblème du lieu (`LieuDuPlan.embleme`, une entrée `embleme` de la garde-robe), en pastille au coin de sa
    *  marque ; absent : aucun. MyEdO/game#5638 */
   embleme?: string;
-  /** La teinte de l'écu de sa marque (`teinteDeLEcu`), un jeton `carte-*` du kit, au coin de sa marque ; absente :
+  /** La teinte de l'écu de sa marque (`teinteDeLEcu`), une couleur `#rrggbb` ou un jeton `carte-*` du kit, au coin de sa marque ; absente :
    *  aucun écu. MyEdO/game#5985, MyEdO/game#7024 */
   tenant?: string;
   /** La direction unitaire où sort le bout d'une route posé au bord du plan (`LieuDuPlan.sortie`), en flèche à la
    *  place d'un symbole ; absente : un lieu. MyEdO/game#7024 */
   sortie?: LieuDuPlan['sortie'];
+  /** Le dessin du lieu au registre des icônes, celui de son premier établissement. */
+  dessin?: ChampDuKit<string>;
+  /** Ce qu'est le lieu : le libellé de sa Taille, sinon son premier établissement ; vide sans l'un ni l'autre. */
+  nature?: ChampDuKit<string>;
 }
 
 /** Ce qu'un point du plan montre à un niveau de zoom : l'échelle de son symbole, en largeurs de `Plan.symbole`
  *  (`marqueAuNiveau`, 1 sans symbole), et son nom posé (`etiquetteAuNiveau` : `null`, masqué). */
 export interface PointAuNiveau { echelle: number; etiquette: Etiquette | null }
 
-/** Le pion d'une compagnie sur le plan (`PlanMisEnPage.compagnies`) : son id et son nom, la teinte de sa faction (jeton
- *  `carte-*` du kit, `teintesDesFactions`), son effectif, l'id de l'emblème de sa faction (absent sans lui), la largeur
+/** Le pion d'une compagnie sur le plan (`PlanMisEnPage.compagnies`) : son id et son nom, la teinte de sa faction (sa
+ *  couleur `#rrggbb` ou un jeton `carte-*` du kit, `teintesDesFactions`), son effectif, l'id de l'emblème de sa faction (absent sans lui), la largeur
  *  de son écu au premier niveau en fraction de la largeur du cadre (`LARGEUR_DU_PION` symboles ; au niveau de zoom `z`,
  *  divisée par `z` comme un symbole), où se plante la pointe de son écu à chaque niveau de `Plan.niveaux`
  *  (`piedsDesPions`, en fractions du cadre), et le lieu qu'elle vise en marche (`vers`, son point en fractions du
@@ -395,6 +457,8 @@ export interface TraitDuPlan { id: string; de: string; vers: string; trace: Rout
 export interface Plan {
   type: 'plan';
   id: string;
+  /** Le nom de la carte. */
+  nom?: ChampDuKit<string>;
   points: PointDuPlan[];
   traits: TraitDuPlan[];
   unites?: number;
@@ -554,6 +618,11 @@ const seuleConsentie = (g: GesteDeLaFenetre): boolean => {
 
 /** Ce qui ferme un formulaire tant que sa saisie à choix requise `libelle` attend sa valeur. MyEdO/game#5742 */
 export const attenteDuChoix = (libelle: string): string => t('ecran.formulaire.aChoisir', { libelle });
+
+/** Une saisie d'une valeur à choisir parmi des valeurs nommées, chacune fermée par sa raison et pressée si elle est
+ *  saisie d'avance. */
+export const saisieDeValeurs = (nom: string, libelle: string, valeurs: readonly { libelle: string; valeur: string; refus: string | null; presse?: boolean }[]): Saisie =>
+  ({ type: 'saisieChoix', id: nom, ton: 'neutre', nom, optionnel: false, libelle, attente: attenteDuChoix(libelle), valeurs: valeurs.map((v) => ({ presse: false, ...v })) });
 
 /** La saisie de l'argument `a`, sous l'id `id`. */
 function saisie(id: string, a: ArgumentDuGeste): Saisie {

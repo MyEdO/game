@@ -31,7 +31,7 @@ import { levelsForCareer } from '../../data/schemas/catalogue/porteurs';
  *  Ragot (dénicher une rumeur commerciale au marché, l.180) et Évaluation + Résistance à l'alcool
  *  (jauger la qualité secrète d'une cargaison de vin, l.95). Les trois autres sont l'équipage de barge. */
 function traders(idNeuf: FabriqueDId, cat: Catalogue): Combatant[] {
-  const berta = createHero({ idNeuf, speciesId: 'humains-reiklander', careerId: 'marchand', label: 'Berta Kaufmann', motivation: 'Test', seed: 1501, id: 'com-berta' });
+  const berta = createHero({ idNeuf, speciesId: 'humains-reiklander', careerId: 'marchand', label: 'Berta Kaufmann', seed: 1501, id: 'com-berta' });
   renforcerCompetence(berta, 'marchandage', 65, undefined, cat);
   renforcerCompetence(berta, 'ragot', 55, undefined, cat);
   renforcerCompetence(berta, 'evaluation', 50, undefined, cat);
@@ -43,18 +43,18 @@ function traders(idNeuf: FabriqueDId, cat: Catalogue): Combatant[] {
 
   // Spécialisation Chaland de la Voile (Au choix) du Batelier : valeur d'ADAPTATION du scénario. LDB 09 l.40
   const voileDeCarriere = adresseDeCreation.carriereCompetence(levelsForCareer('batelier', cat)[0]!.skills.findIndex((r) => 'id' in r && r.id === 'voile'));
-  const gunnar = createHero({ idNeuf, speciesId: 'humains-reiklander', careerId: 'batelier', label: 'Gunnar le Batelier', motivation: 'Test', seed: 1502, id: 'com-gunnar', specChoices: { [voileDeCarriere]: 'chaland' } });
+  const gunnar = createHero({ idNeuf, speciesId: 'humains-reiklander', careerId: 'batelier', label: 'Gunnar le Batelier', seed: 1502, id: 'com-gunnar', specChoices: { [voileDeCarriere]: 'chaland' } });
   renforcerCompetence(gunnar, 'ramer', 50, undefined, cat);
   renforcerCompetence(gunnar, 'voile', 40, 'chaland', cat);
   // Adaptation du scénario. Gunnar a 40 Avancements de Charpentier. MSRC 7 l.109
   renforcerCompetence(gunnar, 'metier', 40, 'charpentier', cat);
   gunnar.appearance = { species: especeDApparence('humains-reiklander'), sex: 'M' };
 
-  const otto = createHero({ idNeuf, speciesId: 'humains-reiklander', careerId: 'garde', label: 'Otto le Garde', motivation: 'Test', seed: 1503, id: 'com-otto' });
+  const otto = createHero({ idNeuf, speciesId: 'humains-reiklander', careerId: 'garde', label: 'Otto le Garde', seed: 1503, id: 'com-otto' });
   renforcerCompetence(otto, 'intimidation', 40, undefined, cat);
   otto.appearance = { species: especeDApparence('humains-reiklander'), sex: 'M' };
 
-  const lise = createHero({ idNeuf, speciesId: 'humains-reiklander', careerId: 'erudit', label: 'Lise la Scribe', motivation: 'Test', seed: 1504, id: 'com-lise' });
+  const lise = createHero({ idNeuf, speciesId: 'humains-reiklander', careerId: 'erudit', label: 'Lise la Scribe', seed: 1504, id: 'com-lise' });
   renforcerCompetence(lise, 'metier', 40, 'cartographe', cat);
   lise.appearance = { species: especeDApparence('humains-reiklander'), sex: 'F' };
 
@@ -209,7 +209,7 @@ export const scenario: TestScenario = {
       extraScenes: scenes.filter((s) => s.id !== `quai-${START_ID}`),
       worldMap: carte,
       // Adaptation du scénario. La barge commence avec 8 Dégâts et un Moral de 75.
-      vessel: { vehicleId: barge.id, morale: { score: 75, lastMoraleWeek: 0, factors: [] }, wounds: { current: max - 8, max } },
+      vessel: { vehicleId: barge.id, wounds: { current: max - 8, max } },
     };
   },
   money: { gold: 5000, silver: 0, brass: 0 }, // de quoi acheter une cargaison entière (lot plein = pas de surcoût, l.131)

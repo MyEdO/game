@@ -19,6 +19,7 @@
   - [Camaraderie](#camaraderie)
   - [Phobie](#phobie)
   - [Trauma](#trauma)
+  - [Yenlui](#yenlui)
 - [Traits de créature psychologiques](#traits-de-créature-psychologiques)
   - [Animosité (Cible) — créature](#animosité-cible--créature)
   - [Belliqueux](#belliqueux)
@@ -79,6 +80,26 @@ La mécanique exacte (Test simple ou étendu, Indice à surmonter) varie selon l
 - `LDB 21 l.7-11` — principe général + exemple Animosité d'un nain face à des elfes
 
 **Implémente :** [État calculé](../implemente.generated.md#4epsychologietest-de-psychologie-principe-general)
+
+---
+
+## Mort héroïque (option)
+
+Qui assiste à une mort héroïque en garde le souvenir : dans une situation semblable, il gagne **+20** à ses Tests de Psychologie.
+
+> « *When a Character encounters a situation similar to the heroic death, they gain a +20 bonus to Psychology Tests as they recall the heroic deed.* » — `GMB 23 l.23`
+
+Règle optionnelle `mort-heroique`, inactive par défaut. Le livre laisse au meneur ce qu'est une mort héroïque et une situation semblable. Valeurs maison, révisables (#7488) :
+- Mort héroïque : le joueur du mort la déclare, à sa mort en combat ; un siège sans joueur la déclare toujours. Sans témoin, ou face à des adversaires sans Groupe, la question ne se pose pas.
+- Témoin : un personnage joueur du même camp, en action, qui a le mort en Ligne de Vue. Un Homme de main n'en est pas un.
+- Situation semblable : un Test de Psychologie contre une source de l'un des Groupes perçus des adversaires présents à la mort. L'exemple du livre le fait des Peaux-Vertes (`GMB 23 l.25`).
+- Le souvenir dure toujours, et deux souvenirs face au même ennemi ne s'ajoutent pas.
+
+**Sources RAW** :
+- `GMB 23 l.23-25` — option et exemple
+
+**Voir aussi** : Destin (`destin.md`)
+**Implémente :** [État calculé](../implemente.generated.md#4epsychologiemort-heroique-option)
 
 ---
 
@@ -350,6 +371,52 @@ Conséquence d'une expérience traumatisante. Peut se manifester de diverses fa�
 
 ---
 
+### Yenlui
+
+Équilibre spirituel des elfes entre l'ombre et la lumière (règle optionnelle `yenlui`, aux deux éditions). Trois états : Sombre, Équilibré, Clair.
+
+> « Yenlui is tracked as a Psychology Trait. If an Elf behaves with moderation or balances the light and dark sides of their nature, there is no need to note Yenlui. » — `HEPG 16 l.13`
+
+> « The GM may decide that Yenlui is altered as the result of a dramatic act. They may also review an Elf 's general behaviour at the end of each month or at the commencement of any downtime period and adjust Yenlui accordingly. » — `HEPG 16 l.15`
+
+**Ce qui déplace l'état** (`HEPG 16 l.17-26`) :
+
+| Vers le Sombre | Vers le Clair |
+|---|---|
+| Acte de cruauté | Acte de bonté exceptionnelle |
+| Excès de plaisirs | S'abstenir des plaisirs |
+| Gain d'un Point de Corruption | Méditation profonde avec un éclat de pierre gardienne, ou au sanctuaire d'un dieu Cadai |
+
+**Effets, en DR, selon l'âge** (`HEPG 16 l.42-46`, `l.56-64`, `l.66-74`) ; l'état Équilibré ne change rien. Le modificateur d'Incantation et celui des autres Tests sont deux colonnes : le second ne touche pas l'Incantation.
+
+| État | Âge | Incantation | Autres Tests |
+|---|---|---|---|
+| Sombre | jusqu'à 350 ans | Haute Magie −2 | Endurance et Force Mentale −1 |
+| Sombre | plus de 350 ans | Haute Magie −3 | Endurance et Force Mentale −2 ; Sociabilité −1 |
+| Sombre | plus de 870 ans | Haute Magie −4 | Endurance, Force Mentale et Sociabilité −3 ; Agilité, Dextérité et Intelligence −2 |
+| Clair | jusqu'à 350 ans | Magie noire −2 | Endurance et Initiative −1 |
+| Clair | plus de 350 ans | Magie noire −3 | Endurance et Initiative −2 ; Sociabilité −1 |
+| Clair | plus de 870 ans | Magie noire −4 | Endurance, Initiative et Sociabilité −3 ; Capacité de Combat, Capacité de Tir et Force −2 |
+
+**Éclat de pierre gardienne** (700 CO, Enc 0, Rare, `HEPG 09 l.174`) :
+
+> « A bearer of a wayshard may use it to aid in Yenlui meditation (page 46) and may make a **Challenging (+0) Pray** Test in order to sense the direction of the nearest waystone. » — `HEPG 09 l.188`
+
+**Jeu sans meneur** (valeurs maison, `src/data/jauges.json`) : chaque conduite se note et toutes jouent ensemble, d'un pas chacune, à la fin du mois ou à l'ouverture de l'interlude. Le joueur choisit l'excès, l'abstinence et la méditation comme des Activités ; une scène note la cruauté, la bonté et le sanctuaire. « Dark Magic » couvre le Dhar, la Nécromancie et la Démonologie.
+
+**Voir aussi** : l'Activité que doit un elfe hors de cette règle, [`../5e/activites.md`](../5e/activites.md#duties--responsibilities--burdens-of-power-elves-and-yenlui)
+
+**Sources RAW** :
+- `HEPG 16 l.5-9` — origine et sens
+- `HEPG 16 l.11-26` — suivi et facteurs
+- `HEPG 16 l.28-46` — états et effets
+- `HEPG 16 l.48-52` — interprétation, sans règle
+- `HEPG 16 l.54-74` — elfes âgés
+
+**Implémente :** [État calculé](../implemente.generated.md#4epsychologieyenlui)
+
+---
+
 ## Traits de créature psychologiques
 
 ### Animosité (Cible) — créature
@@ -602,7 +669,7 @@ Talent qui confère le Trait psychologique *Vice* ; sa Cible est un vice (alcool
 
 **L'Ennemi est un Groupe**, lecture recommandée, révisable (Q13 A, #3045) : la spécialisation de Sans Peur est un id de `groups.json` hors des Groupes relatifs (source `groupesDAppartenance`, la sous-liste `CIBLE_D_APPARTENANCE`), lue par `sansPeurVs` comme une Cible de Groupe.
 - Pluriel ramené au Groupe existant : Criminels → `criminel`, Gardes → `garde`, Hommes-bêtes → `homme-bete`, Morts-vivants → `mort-vivant`, Peaux-vertes → `peau-verte`.
-- Groupes de spécialisation : Animaux (`LDB 08 l.3518`), Hors-la-loi (`LDB 08 l.1854`, `LDB 10 l.1051`), Hérétiques (`LDB 08 l.1732`), Intrus (`LDB 08 l.1203`), Miliciens (`LDB 08 l.490`), Naufrageurs (`LDB 08 l.2930`), Patrouilleurs fluviaux (`LDB 08 l.2584`), Patrouilleurs routiers (`LDB 08 l.3127`), Primes (`LDB 08 l.1559`), Rats (`LDB 08 l.596`), Sorciers dissidents et Vampires (`LDB 10 l.1051`), Sorcières (`LDB 08 l.1909`), Chaos (`AA 03 l.420`), Cavalerie (`AA 04 l.204`), Grandes bêtes (`ADE II 02 l.970`).
+- Groupes de spécialisation : Animaux (`LDB 08 l.3518`), Hors-la-loi (`LDB 08 l.1854`, `LDB 10 l.1051`), Hérétiques (`LDB 08 l.1732`), Intrus (`LDB 08 l.1203`), Miliciens (`LDB 08 l.486`), Naufrageurs (`LDB 08 l.2930`), Patrouilleurs fluviaux (`LDB 08 l.2584`), Patrouilleurs routiers (`LDB 08 l.3127`), Primes (`LDB 08 l.1559`), Rats (`LDB 08 l.596`), Sorciers dissidents et Vampires (`LDB 10 l.1051`), Sorcières (`LDB 08 l.1909`), Chaos (`AA 03 l.420`), Cavalerie (`AA 04 l.204`), Grandes bêtes (`ADE II 02 l.970`).
 - Composites (`inclut`) : Animaux = bêtes et animaux domestiques ; Animaux sauvages = bêtes, hormis les animaux domestiques et les monstres (`LDB 78 l.5`, `LDB 79 l.5`), donc hormis toute bête Dressée ; Chaos = démons, cultistes et mutants. Tout Groupe-cible, joker ou composite, retranche les porteurs de ses Groupes exclus (`exceptGroups`). Lecture contraire : les hommes-bêtes dans Chaos (« les véritables enfants du Chaos », `LDB 83 l.11`).
 - Cavalerie : tout combattant monté (`mountId`), dérivée comme Mutants. Lecture contraire : un Groupe déclaré par les seules troupes montées du bestiaire.
 - Choix du joueur, lecture révisable (#3045) : le pool propose toute cette sous-liste, étiquettes du Tableau des Obsessions comprises (feu, eau, pauvreté, bonheur, richesse, objets inanimés, `EDOC 12 l.170`), qui ne sont pas des ennemis au sens de « l'ennemi spécifié quand vous le rencontrez » (`LDB 10 l.1051`). Lecture contraire : un pool restreint aux Groupes de personnes et de créatures.

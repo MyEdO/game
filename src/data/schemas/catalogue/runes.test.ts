@@ -28,7 +28,7 @@ const cat = catalogueDeTest({
       runique: { supports: { groupes: ['base'], ...enMetal, objets: ['hache-longue'] }, voisins: { groupes: ['armes-d-hast'], ...enMetal }, malusDesVoisins: -20 },
     }),
     genre('rune-de-plates', { runique: { supports: { objets: ['plastron-nain'] } } }),
-    genre('rune-de-peuple', { runique: { supports: { objets: ['banniere'] }, rayonMeters: 6, rayonParSupport: { banniere: 12 } } }),
+    genre('rune-de-peuple', { runique: { supports: { objets: ['banniere'] }, rayonMeters: 6, supportsAuRayonDouble: ['banniere'] } }),
     genre('rune-de-machine', { runique: { supports: { engins: ['baliste'] }, voisins: { engins: ['cracheur'] }, malusDesVoisins: -20 } }),
   ],
   'trappings.json': [
@@ -89,7 +89,7 @@ describe('artefacts.json — le bloc `runique`', () => {
     ['des voisins et leur malus', { runique: { supports, voisins: { objets: ['hache'] }, malusDesVoisins: -20 } }, []],
     ['des voisins sans malus', { runique: { supports, voisins: { objets: ['hache'] } } }, ['0.runique.malusDesVoisins']],
     ['un malus sans voisins', { runique: { supports, malusDesVoisins: -20 } }, ['0.runique.malusDesVoisins']],
-    ['un rayon par support sans rayon', { runique: { supports, rayonParSupport: { banniere: 12 } } }, ['0.runique.rayonMeters']],
+    ['un rayon doublé sans rayon', { runique: { supports, supportsAuRayonDouble: ['banniere'] } }, ['0.runique.rayonMeters']],
     ['des supports vides', { runique: { supports: {} } }, ['0.runique.supports']],
     ['une matière sans Groupes', { runique: { supports: { ...supports, matiere: 'metal' } } }, ['0.runique.supports']],
     ['un genre runique qui couvre des catégories', { runique: { supports }, categories: ['melee'], cout: { base: 'prix', facteur: 50 }, semaines: 8 }, ['0.cout', '0.semaines', '0.categories']],

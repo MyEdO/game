@@ -86,13 +86,12 @@ Aucune cible écrite. Le contenu vient de `src/hote/accueil.ts`, `groupe.ts`, `s
 | `options-verrou` | état : règles fermées pendant un combat, raison au survol | aucun |
 | `options-chance` | état : signet « Destin & Résistance », « Regagner la Chance maintenant » | l'action de règle à servir par `zonesDesReglages` ; libellés `off / manual / auto` |
 | `ouverture-de-chapitre` | carton plein écran du chapitre, « Commencer » | compagnie affichée ; texte sur l'image |
-| `fin-de-seance` | par-dessus le jeu assombri : un feuillet par héros (ce qu'il a écrit, ses trois cases, son gain), les cases du groupe, « Terminer la séance » | croix plutôt que « Continuer » ; gain par héros à servir ; Ambition de groupe sans verbe d'écriture |
-| `fin-de-chapitre` | pendant de l'ouverture : la clôture, les objectifs soldés et les PX, les lieux, les tombés, puis les cases de la séance ; « Clore le chapitre », « Plus tard » | un écran au lieu de deux volets ; Ambitions écrites absentes des colonnes |
+| `fin-de-chapitre` | pendant de l'ouverture : la clôture, les objectifs soldés et les PX, les lieux, les tombés, la compagnie au bandeau ; « Clore le chapitre », « Plus tard » | un écran au lieu de deux volets |
 
-## Héros : création et progression (2026-11-16)
+## Héros : création et fiche (2026-11-16)
 
 Suite des pages de `ecrites/heros.md` (dix étapes, `src/noyau/creation/vueDeLaCreation.ts`) ; la progression
-n'a pas de cible écrite (`src/noyau/monde/advancement.ts`, LDB 07).
+tient dans la fiche du héros (`propositions/heros.md`, section `fiche-augmentations`).
 
 | État | Intention | Choix à valider |
 |---|---|---|
@@ -106,18 +105,13 @@ n'a pas de cible écrite (`src/noyau/monde/advancement.ts`, LDB 07).
 | `creation-talents-doublon` | état : Talent tiré déjà possédé, « Relancer » | aucun |
 | `creation-talents-sorts-mineurs` | état : les Sorts de Magie mineure en pastilles, quota du Bonus de FM | liste servie par le noyau |
 | `creation-possessions` | la bourse au dé, le bagage en vignettes | pictogrammes d'objets neufs |
-| `creation-identite` | ce que les dés donnent, nom, Motivation et Ambitions à la plume | saisies non servies par la vue de l'hôte (#3009) |
+| `creation-identite` | ce que les dés donnent, nom à la plume, Motivation en liste | saisies non servies par la vue de l'hôte (#3009) |
 | `creation-caracteristiques-pressee` | état proposé (#6916) : une Caractéristique pressée autre que la première, sa page au centre | aucun |
 | `creation-talents-utilisation` | état proposé (#6916) : le Talent tiré pressé, ses utilisations en pastilles au centre, « Suivant » refusé tant qu'aucune n'est prise | l'utilisation au centre, comme les Sorts de Magie mineure |
 | `creation-identite-nom-en-saisie` | état proposé (#6916) : le nom en cours de saisie au champ du kit | aucun |
 | `creation-race-refus` | état proposé (#6916) : le refus du jeu en bulle sur « Suivant » | aucun |
 | `creation-race-au-de` | état proposé (#6916) : la fenêtre du dé de la race devant le parcours | aucun |
 | `creation-presentation` | le héros achevé, « Engager » | la vue ne sert pas tout ce qui est dessiné |
-| `progression-depense-d-experience` | la fiche dont profil, Compétences et Talents deviennent pressables, avec leur prix ; onglets « Talents, Sorts » | onglet de la fiche ou écran à part ; achat immédiat |
-| `progression-depense-d-experience-creneaux` | état : un emplacement « (Au choix) » déplié, « Désigner » ou acheter | « Désigner » séparé de l'achat |
-| `progression-depense-d-experience-sorts` | état : Sorts à apprendre et composants des Sorts connus | aucun |
-| `progression-changement-de-carriere` | le chemin des quatre niveaux, inférieur et suivant pressables, une autre carrière par Classe ; refus du saut au survol | carrières listées par livre |
-| `progression-changement-de-carriere-saut` | état : règle du saut de niveau active, toute station pressable | restriction des Sorciers non vérifiée par le noyau |
 | `fiche-possessions` | section « Possessions » de la fiche : sets d'armes, objets, cartouche de la ligne pressée | « Sets d'armes » ou « Panoplies » |
 | `fiche-possessions-composant` | état : lier un composant à un Sort connu | aucun |
 | `fiche-possessions-prothese` | état : paliers d'entraînement d'une prothèse | aucun |
@@ -261,7 +255,7 @@ kit commun `hotes/kit/polices/` (OFL). Une image se rend depuis sa source, jamai
 développement du dépôt, dans le Chromium épinglé des planches (`EPINGLE`, `lancerLeNavigateurEpingle` de `scripts/recette/navigateur.mjs`),
 que pose `npx playwright install chromium` (vue du format choisi, `FORMATS` de `rendre.mjs`, rapport des pièces qui débordent ou se chevauchent). Rien ne se copie d'une famille à l'autre : `rendu.js` charge le socle
 que la famille d'un écran prolonge, et une pièce neuve s'ajoute à ce socle plutôt qu'à un écran. Deux socles : le commun
-(`lieux-et-nuit/commun.css`, `commun.js`, `bustes.js`), que lient `heros`, `exploration-et-recit`, `voyage`,
+(`lieux-et-nuit/commun.css`, `commun.js`), que lient `heros`, `exploration-et-recit`, `voyage`,
 `commerce`, `accueil-et-systeme` et les écrans hors champ de `combat-suite` ; celui du combat (`combat/combat.css`, `socle.js`), que lient
 `combat-suite` et le combat naval de `voyage`. `accueil-et-systeme`, que prolonge `outils`, garde sa propre feuille
 commune. Deux socles de gestes se posent sur les trois, et aucune famille n'en recopie une pièce. Le kit

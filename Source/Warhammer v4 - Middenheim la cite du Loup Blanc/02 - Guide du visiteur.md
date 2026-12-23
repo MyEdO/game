@@ -129,8 +129,8 @@ Bien que ses méthodes d'entraînement soient strictes, et même un peu sévère
 
 ### LÂCHEZ LES CHIENS
 
-- 0 Bertha est une Middenheimer honnête qui refuse de payer pour la protection d'Edam Gouda. Le fait qu'elle soit capable et prête à lancer des dizaines de chiens de guerre entraînés sur les rançonneurs a découragé ces derniers d'insister. Mais la Grosse Meule a échafaudé des plans pour lui donner une leçon d'humilité. Gouda pourrait chercher à recruter des Personnages criminels qui manient bien l'épée pour forcer Bertha à lui témoigner plus de respect (et à le payer pour sa protection).
-- 0 Allavandrel Fanmaris, Grand veneur de Middenheim, fait parfois affaire avec Bertha. Elle garde généralement une petite meute de chiens de chasse de côté pour lui, au cas où il lui rendrait visite à l'improviste. Les Personnages reconnus par Bertha comme des experts de la chasse ou de l'archerie peuvent se faire des amis haut placés si elle les apprécie suffisamment pour les recommander comme guides de chasse à Allavandrel.
+- Bertha est une Middenheimer honnête qui refuse de payer pour la protection d'Edam Gouda. Le fait qu'elle soit capable et prête à lancer des dizaines de chiens de guerre entraînés sur les rançonneurs a découragé ces derniers d'insister. Mais la Grosse Meule a échafaudé des plans pour lui donner une leçon d'humilité. Gouda pourrait chercher à recruter des Personnages criminels qui manient bien l'épée pour forcer Bertha à lui témoigner plus de respect (et à le payer pour sa protection).
+- Allavandrel Fanmaris, Grand veneur de Middenheim, fait parfois affaire avec Bertha. Elle garde généralement une petite meute de chiens de chasse de côté pour lui, au cas où il lui rendrait visite à l'improviste. Les Personnages reconnus par Bertha comme des experts de la chasse ou de l'archerie peuvent se faire des amis haut placés si elle les apprécie suffisamment pour les recommander comme guides de chasse à Allavandrel.
 
 
 <span id="page-36-0" data-folio="34"></span>### **Abattoir de Fleischer**
@@ -139,8 +139,8 @@ Il s'agit du principal abattoir desservant les marchés, et d'un lieu animé tou
 
 ### S'EN PAYER UNE TRANCHE
 
-- 0 La rumeur veut que Bruno et ses employés travaillent comme intimidateurs pour le racket de protection d'Edam Gouda, mais étant donné que les paiements sont toujours collectés par des coupe-jarrets masqués une fois la nuit tombée, ces allégations sont difficiles à prouver. Des rumeurs plus sombres suggèrent que l'abattoir ferait également office de chambre de torture, et pire encore. Les Personnages peuvent envisager de se pencher sur ces rumeurs, ou d'être recrutés par des tiers pour mener l'enquête.
-- 0 Thoggthagg vient d'arriver à Middenheim. Les aspects les plus spécifiques de la culture humaine lui échappent, et elle ne comprend pas pourquoi la viande est abattue à un endroit, mais vendue à un autre. Elle commence à se montrer frustrée et turbulente, et si des Personnages apportaient leur aide pour la calmer, cela pourrait leur valoir la gratitude des employés de l'abattoir.
+- La rumeur veut que Bruno et ses employés travaillent comme intimidateurs pour le racket de protection d'Edam Gouda, mais étant donné que les paiements sont toujours collectés par des coupe-jarrets masqués une fois la nuit tombée, ces allégations sont difficiles à prouver. Des rumeurs plus sombres suggèrent que l'abattoir ferait également office de chambre de torture, et pire encore. Les Personnages peuvent envisager de se pencher sur ces rumeurs, ou d'être recrutés par des tiers pour mener l'enquête.
+- Thoggthagg vient d'arriver à Middenheim. Les aspects les plus spécifiques de la culture humaine lui échappent, et elle ne comprend pas pourquoi la viande est abattue à un endroit, mais vendue à un autre. Elle commence à se montrer frustrée et turbulente, et si des Personnages apportaient leur aide pour la calmer, cela pourrait leur valoir la gratitude des employés de l'abattoir.
 
 ### **Gewürzwagen**
 
@@ -148,7 +148,7 @@ Tôt chaque matin, Prajit Brahm installe son chariot aux couleurs flamboyantes, 
 
 ### CHANTAGE ET HÉRÉSIE
 
-0 Bien que Prajit soit une personne aimable, ses croyances religieuses, qui incluent la croyance en la réincarnation, sont assez différentes de celles que l'on trouve dans l'Empire. Prajit a appris à pratiquer sa spiritualité en privé, mais il s'oppose aussi fermement au fait de renier sa foi. Cela le rend vulnérable face aux rançonneurs, qui le menacent actuellement d'appeler à ce qu'il soit jugé pour hérésie. Prajit soupçonne qu'il s'agit d'une escroquerie, mais il préfère perdre un peu de ses revenus que de renoncer à sa foi. Il se montre prudent lorsqu'il s'adresse à des Personnages ouvertement religieux.
+- Bien que Prajit soit une personne aimable, ses croyances religieuses, qui incluent la croyance en la réincarnation, sont assez différentes de celles que l'on trouve dans l'Empire. Prajit a appris à pratiquer sa spiritualité en privé, mais il s'oppose aussi fermement au fait de renier sa foi. Cela le rend vulnérable face aux rançonneurs, qui le menacent actuellement d'appeler à ce qu'il soit jugé pour hérésie. Prajit soupçonne qu'il s'agit d'une escroquerie, mais il préfère perdre un peu de ses revenus que de renoncer à sa foi. Il se montre prudent lorsqu'il s'adresse à des Personnages ouvertement religieux.
 
 
 <span id="page-37-0" data-folio="35"></span>### **Le Cheval et Palefrenier**
@@ -159,7 +159,7 @@ Le Cheval et Palefrenier sert principalement aux marchands qui arrivent à Midde
 
 Bien que de nombreux petits criminels pourraient considérer le Cheval et Palefrenier comme une cible alléchante, aucun voleur sensé ne se risquerait à cambrioler l'endroit. Les Petits Rois savent qu'au bout du compte, leurs profits dépendent des riches marchands itinérants, et ils font donc leur possible pour que ceux-ci se sentent les bienvenus à l'Altmarkt.
 
-0 Les Petits Rois savent que l'argent perdu en s'abstenant de dérober les riches marchands sera plus que compensé par celui qu'ils extorqueront aux vendeurs sur les marchés. Tout Personnage travaillant comme voleur à la tire à proximité du Cheval et Palefrenier se retrouvera lui-même pris pour cible.
+- Les Petits Rois savent que l'argent perdu en s'abstenant de dérober les riches marchands sera plus que compensé par celui qu'ils extorqueront aux vendeurs sur les marchés. Tout Personnage travaillant comme voleur à la tire à proximité du Cheval et Palefrenier se retrouvera lui-même pris pour cible.
 
 ### **La Glacière**
 
@@ -190,9 +190,9 @@ Erno Horvathy, un sorcier de Jade de la Guilde des Sorciers de Middenheim, consu
 
 ### AMÈRE RÉCOLTE
 
-- 0 Selon la légende, Taal aurait promis à Ulric que le Fauschlag lui appartiendrait entièrement. Bien que des temples dédiés à d'autres dieux existent dans la cité, et que l'autel dédié à Taal soit plutôt discret, certains ulricains fervents s'indignent de sa présence et voudraient bien le voir retiré, ou même profané.
-- 0 En réaction à des récoltes médiocres, un pamphlet circule accusant les fermiers d'essayer d'affamer la cité. Il affirme que les fermiers ne récoltent qu'une fraction des cultures, afin de s'épargner du travail et de faire monter les prix. Le pamphlet est associé au mouvement des Nouveaux Millénaristes de Middenheim, bien que cela ne leur ressemble guère de cibler des gens du peuple, et qu'une rhétorique affirmant que « pour obtenir son blé, vous devez cogner un fermier en pleine figure et menacer sa famille avec une arme à feu » soit indigne d'un fidèle de Verena. La campagne pourrait être le signe d'un militantisme croissant au sein du groupe, ou avoir été instiguée par des agents provocateurs cherchant à les discréditer et à susciter des dissensions internes.
-- 0 Le sorcier Erno Horvathy pratique son art avec quelques fermiers volontaires dans les champs situés à l'est de Middenheim. Il a ainsi obtenu une récolte précoce et substantielle de céréales. Malheureusement, certains Middenheimers, s'ils tolèrent les pratiques magiques approuvées, se montrent extrêmement réticents à l'idée de consommer des aliments obtenus avec ne serait-ce qu'un petit coup de pouce magique. Ils protestent contre cette avoine mûrie avec Ghyran en manifestant devant l'Association des fermiers, et Hoffman commence rapidement à s'impatienter. Quelqu'un pourrait-il convaincre les foules qu'elle peut être consommée en toute sécurité, si toutefois c'est bien le cas ?
+- Selon la légende, Taal aurait promis à Ulric que le Fauschlag lui appartiendrait entièrement. Bien que des temples dédiés à d'autres dieux existent dans la cité, et que l'autel dédié à Taal soit plutôt discret, certains ulricains fervents s'indignent de sa présence et voudraient bien le voir retiré, ou même profané.
+- En réaction à des récoltes médiocres, un pamphlet circule accusant les fermiers d'essayer d'affamer la cité. Il affirme que les fermiers ne récoltent qu'une fraction des cultures, afin de s'épargner du travail et de faire monter les prix. Le pamphlet est associé au mouvement des Nouveaux Millénaristes de Middenheim, bien que cela ne leur ressemble guère de cibler des gens du peuple, et qu'une rhétorique affirmant que « pour obtenir son blé, vous devez cogner un fermier en pleine figure et menacer sa famille avec une arme à feu » soit indigne d'un fidèle de Verena. La campagne pourrait être le signe d'un militantisme croissant au sein du groupe, ou avoir été instiguée par des agents provocateurs cherchant à les discréditer et à susciter des dissensions internes.
+- Le sorcier Erno Horvathy pratique son art avec quelques fermiers volontaires dans les champs situés à l'est de Middenheim. Il a ainsi obtenu une récolte précoce et substantielle de céréales. Malheureusement, certains Middenheimers, s'ils tolèrent les pratiques magiques approuvées, se montrent extrêmement réticents à l'idée de consommer des aliments obtenus avec ne serait-ce qu'un petit coup de pouce magique. Ils protestent contre cette avoine mûrie avec Ghyran en manifestant devant l'Association des fermiers, et Hoffman commence rapidement à s'impatienter. Quelqu'un pourrait-il convaincre les foules qu'elle peut être consommée en toute sécurité, si toutefois c'est bien le cas ?
 
 ### **Au Traînard**
 
@@ -204,8 +204,8 @@ L'événement ne donne pas lieu à un comptage officiel du score. Cependant, cel
 
 ### MIEUX VAUT TENIR SA LANGUE
 
-- 0 La joute verbale est principalement associée aux classes les plus modestes de Middenheim. Aucune personne d'importance ne risquerait sa réputation à y participer. Cependant, certaines personnes de haut rang s'intéressent à ces événements. Rallane Lafarel apprécie les joutes et s'en inspire pour ses spectacles comiques. Il visite la taverne incognito quelques fois par an en compagnie d'amis tels que Dieter Schmeidehammer. Si ces personnes venaient à être reconnues, elles apprécieraient grandement que l'on traite leur présence avec discrétion. Les Personnages qui font preuve de diplomatie à leur égard pourraient bien se faire des amis puissants.
-- 0 Un jouteur humilié pourrait faire appel à un Personnage réputé pour sa vivacité d'esprit. Si les mauvais perdants ne sont guère respectés par la communauté des jouteurs, il arrive parfois qu'un participant peu doué embauche secrètement quelqu'un pour se venger. C'est une entreprise risquée, étant donné que les amateurs de joutes verbales condamnent sévèrement ce genre de manque d'esprit sportif.
+- La joute verbale est principalement associée aux classes les plus modestes de Middenheim. Aucune personne d'importance ne risquerait sa réputation à y participer. Cependant, certaines personnes de haut rang s'intéressent à ces événements. Rallane Lafarel apprécie les joutes et s'en inspire pour ses spectacles comiques. Il visite la taverne incognito quelques fois par an en compagnie d'amis tels que Dieter Schmeidehammer. Si ces personnes venaient à être reconnues, elles apprécieraient grandement que l'on traite leur présence avec discrétion. Les Personnages qui font preuve de diplomatie à leur égard pourraient bien se faire des amis puissants.
+- Un jouteur humilié pourrait faire appel à un Personnage réputé pour sa vivacité d'esprit. Si les mauvais perdants ne sont guère respectés par la communauté des jouteurs, il arrive parfois qu'un participant peu doué embauche secrètement quelqu'un pour se venger. C'est une entreprise risquée, étant donné que les amateurs de joutes verbales condamnent sévèrement ce genre de manque d'esprit sportif.
 
 
 ### <span id="page-39-0" data-folio="37"></span>**L'HonorableGuildedes Législateurs**
@@ -241,9 +241,9 @@ Le lieu porte bien son nom, puisqu'il s'agit de l'un des sites les plus populair
 
 ### APPÂTÉ
 
-- 0 De temps à autre, la Fosse reçoit un animal plus exotique, comme un ours, un sanglier mutant ou un jeune demi griffon jugé trop farouche pour être dompté. Les rumeurs sur ces créatures fantastiques vont vite : les soirs où elles se battent, les gradins sont pleins à craquer malgré la hausse du prix d'entrée. Si les Personnages venaient à procurer un animal exotique aux organisateurs, Bleyden, l'un des Petits Rois, leur verserait une partie des recettes de la soirée en récompense.
-- 0 Tout le monde dans l'Altquartier sait que Kled ne possède pas la Fosse, mais qu'il ne fait que s'en occuper pour le compte de son maître, Bleyden. Malgré sa position de Petit Roi, Bleyden reste prêt à discuter avec des aventuriers s'ils ont une proposition intéressante à lui soumettre. Même s'il ne supporte pas les imbéciles, il accepte généralement d'écouter quiconque tente de le contacter par l'intermédiaire de Kled.
-- 0 Kled a récemment reçu une livraison de mangeuses d'hommes de la Drakwald (une variété d'araignée géante, **WFJDR** p. 314), et avait l'intention de les exhiber lors d'un combat dans l'arène. Cependant, horreur, l'une d'entre elles a disparu ! D'après les rumeurs, Hilberry Stilburg serait derrière le vol. Mais bien entendu, les criminels de l'Altquartier ont toutes les raisons du Vieux Monde de diffamer le halfling.
+- De temps à autre, la Fosse reçoit un animal plus exotique, comme un ours, un sanglier mutant ou un jeune demi griffon jugé trop farouche pour être dompté. Les rumeurs sur ces créatures fantastiques vont vite : les soirs où elles se battent, les gradins sont pleins à craquer malgré la hausse du prix d'entrée. Si les Personnages venaient à procurer un animal exotique aux organisateurs, Bleyden, l'un des Petits Rois, leur verserait une partie des recettes de la soirée en récompense.
+- Tout le monde dans l'Altquartier sait que Kled ne possède pas la Fosse, mais qu'il ne fait que s'en occuper pour le compte de son maître, Bleyden. Malgré sa position de Petit Roi, Bleyden reste prêt à discuter avec des aventuriers s'ils ont une proposition intéressante à lui soumettre. Même s'il ne supporte pas les imbéciles, il accepte généralement d'écouter quiconque tente de le contacter par l'intermédiaire de Kled.
+- Kled a récemment reçu une livraison de mangeuses d'hommes de la Drakwald (une variété d'araignée géante, **WFJDR** p. 314), et avait l'intention de les exhiber lors d'un combat dans l'arène. Cependant, horreur, l'une d'entre elles a disparu ! D'après les rumeurs, Hilberry Stilburg serait derrière le vol. Mais bien entendu, les criminels de l'Altquartier ont toutes les raisons du Vieux Monde de diffamer le halfling.
 
 ### **Le temple de Heinrich le Béni**
 
@@ -260,7 +260,7 @@ Le dirigeant du culte se faisait appeler Frae-Ulric, et ce titre est toujours d�
 
 ### LE RÉSEAU D'UN CRIMINEL
 
-0 Alfric Brisenclume, dit Demi-nez, est un informateur installé tellement confortablement à la Maison bretonnienne qu'il semble y être un résident permanent. Il recherche activement la compagnie des aventuriers, qui sont, d'après lui, d'excellentes sources de ragots.
+- Alfric Brisenclume, dit Demi-nez, est un informateur installé tellement confortablement à la Maison bretonnienne qu'il semble y être un résident permanent. Il recherche activement la compagnie des aventuriers, qui sont, d'après lui, d'excellentes sources de ragots.
 
 ### **Le Coupe-bourse**
 
@@ -311,7 +311,7 @@ Le propriétaire n'est connu que sous le nom de Sargant. C'est un homme grand et
 
 Chaque année, juste avant le Carnaval de Middenheim, Sargant ferme l'asile de nuit pour quelques jours. Pendant cette période, il change les matelas de paille, se débarrasse de quelques rats, et fait un brin de ménage inégal dans son établissement. Puis, pendant la semaine du Carnaval, il fait payer plus cher pour l'hébergement, avant de revenir à son standard, bas de gamme et dégoûtant.
 
-0 Le Carnaval approche à grands pas, et Sargant veut mettre de l'ordre dans son asile de nuit avant l'arrivée des clients plus fortunés. Malheureusement, une troupe de cracheurs de feu de Carnaval s'est installée dans l'une de ses chambres et refuse de partir, dans l'espoir d'être hébergée pour une somme modique. Sargant veut se débarrasser d'eux, mais ses gros bras habituels refusent de s'en mêler depuis que l'un d'eux a péri brûlé. De plus, Sargant a plusieurs bonnes raisons de ne pas vouloir que la Garde vienne fouiner chez lui. Les Personnages peuvent-ils faire partir les cracheurs de feu sans réduire l'asile de nuit en cendres ?
+- Le Carnaval approche à grands pas, et Sargant veut mettre de l'ordre dans son asile de nuit avant l'arrivée des clients plus fortunés. Malheureusement, une troupe de cracheurs de feu de Carnaval s'est installée dans l'une de ses chambres et refuse de partir, dans l'espoir d'être hébergée pour une somme modique. Sargant veut se débarrasser d'eux, mais ses gros bras habituels refusent de s'en mêler depuis que l'un d'eux a péri brûlé. De plus, Sargant a plusieurs bonnes raisons de ne pas vouloir que la Garde vienne fouiner chez lui. Les Personnages peuvent-ils faire partir les cracheurs de feu sans réduire l'asile de nuit en cendres ?
 
 ### **BROTKOPFS**
 
@@ -347,7 +347,7 @@ Le cabaret comporte une petite salle dédiée aux jeux d'argent réputée pour s
 
 ### DEHORS LES DEMI-PORTIONS
 
-0 Les nains sont strictement interdits d'entrée dans le bar. Pour l'instant, cette règle n'a pas encore posé de problème, mais si un nain venait à se plaindre auprès d'une institution comme la KIENH (kommission pour les Intérêts des Elfes, Nains et Halflings), elle pourrait mener à des protestations. Même si d'autres bars interdisent l'entrée aux nains, ceux-ci sont généralement tenus par des elfes, donc il n'est pas étonnant que la compagnie des nains ne soit pas la bienvenue. Les nains ont, eux aussi, leurs propres zones interdites aux elfes, aussi ne pas pouvoir entrer dans les établissements elfiques ne les dérange pas trop. Cependant, Martina est humaine, et n'a donc pas cette excuse. Pour l'instant, elle a eu la chance d'éviter des plaintes trop importantes.
+- Les nains sont strictement interdits d'entrée dans le bar. Pour l'instant, cette règle n'a pas encore posé de problème, mais si un nain venait à se plaindre auprès d'une institution comme la KIENH (kommission pour les Intérêts des Elfes, Nains et Halflings), elle pourrait mener à des protestations. Même si d'autres bars interdisent l'entrée aux nains, ceux-ci sont généralement tenus par des elfes, donc il n'est pas étonnant que la compagnie des nains ne soit pas la bienvenue. Les nains ont, eux aussi, leurs propres zones interdites aux elfes, aussi ne pas pouvoir entrer dans les établissements elfiques ne les dérange pas trop. Cependant, Martina est humaine, et n'a donc pas cette excuse. Pour l'instant, elle a eu la chance d'éviter des plaintes trop importantes.
 
 # **La Komission pour le Commerce, les Métiers et les Impôts**
 
@@ -374,7 +374,7 @@ La sélection éclectique de bières de Jurgen est uniformément de bonne qualit
 Chaque année, Jurgen ferme son établissement pendant les deux semaines qui précèdent le Carnaval de Middenheim. Durant ce temps, il fait des réserves de bières en affinage pour les présenter au Festival des Bières de qualité tenu au Grand Parc. Jurgen s'entend relativement bien avec Dieter Schmeidehammer (le Champion du Graf ), Petra Liebkosen (l'une des dames de la Cour) et Rallane Lafarel (le ménestrel de la Cour), qui profitent toujours du Carnaval pour goûter ses breuvages.
 
 
-<span id="page-45-0" data-folio="43"></span>0 Hettie Vertebutte essaie de recruter Jurgen depuis un moment. À son avis, une sélection de bières variées, mais de qualité, ajouterait une touche de classe aux plats sinon prétentieux de L'Oiseau Insolite. Cependant, Jurgen est très heureux de la manière dont il s'organise chez lui. Hettie s'est donc mis en tête que si elle lui mettait suffisamment la pression, Jurgen pourrait changer d'avis. Elle est peut-être même prête à employer des Personnages violents pour le convaincre.
+- <span id="page-45-0" data-folio="43"></span>Hettie Vertebutte essaie de recruter Jurgen depuis un moment. À son avis, une sélection de bières variées, mais de qualité, ajouterait une touche de classe aux plats sinon prétentieux de L'Oiseau Insolite. Cependant, Jurgen est très heureux de la manière dont il s'organise chez lui. Hettie s'est donc mis en tête que si elle lui mettait suffisamment la pression, Jurgen pourrait changer d'avis. Elle est peut-être même prête à employer des Personnages violents pour le convaincre.
 
 ### **Les Diligences du Loup coureur**
 
@@ -413,9 +413,9 @@ L'imprimerie est un petit bâtiment de plain-pied à proximité du Collège de T
 
 Les prix de l'impression chez Drucker sont les suivants :
 
-- 0 1 pistole par ligne pour 50 copies sur du papier de basse qualité.
-- 0 1 pistole plus pour la même chose mais sur du parchemin.
-- 0 1 pistole de plus pour chaque centaine de copies sur du papier de plus de 91 centimètres par 61 centimètres.
+- 1 pistole par ligne pour 50 copies sur du papier de basse qualité.
+- 1 pistole plus pour la même chose mais sur du parchemin.
+- 1 pistole de plus pour chaque centaine de copies sur du papier de plus de 91 centimètres par 61 centimètres.
 
 Il peut également fabriquer des livres reliés en collaboration avec un tanneur. Ce service coûte entre 5 pistoles et 5 CO selon la qualité de la reliure et le degré d'ornementation demandé.
 
@@ -442,7 +442,7 @@ Le Temple de Sigmar dispose d'une grande annexe consacrée à l'établissement s
 
 ### UN COMPLOT GROTESQUE
 
-<span id="page-47-0" data-folio="45"></span>0 Bruno est un jeune voleur qui a récemment été engagé pour accomplir une tâche étrange. Les Personnages peuvent l'apercevoir grimper les murs du Grand Temple de Sigmar en pleine nuit. S'ils le prennent en chasse et l'attrapent, ils découvrent qu'il s'affaire à remplacer les plus petites grotesques qui ornent le temple. Les nouvelles statues qu'on lui a données sont des représentations satiriques et laides des Ar-Ulric actuels et passés. Le client mystérieux de Bruno plante sans aucun doute le décor pour une dispute entre les cultes, mais de qui peut-il bien s'agir ?
+- <span id="page-47-0" data-folio="45"></span>Bruno est un jeune voleur qui a récemment été engagé pour accomplir une tâche étrange. Les Personnages peuvent l'apercevoir grimper les murs du Grand Temple de Sigmar en pleine nuit. S'ils le prennent en chasse et l'attrapent, ils découvrent qu'il s'affaire à remplacer les plus petites grotesques qui ornent le temple. Les nouvelles statues qu'on lui a données sont des représentations satiriques et laides des Ar-Ulric actuels et passés. Le client mystérieux de Bruno plante sans aucun doute le décor pour une dispute entre les cultes, mais de qui peut-il bien s'agir ?
 
 ### **Le théâtre de Königsgarten**
 
@@ -551,15 +551,15 @@ Les composants pour des sorts peuvent être achetés ici, à l'instar de la Gran
 
 ### LES CASSEURS DE PIONS
 
-0 Hugo organise un tournoi d'Alvatafl rapide pendant la semaine du Carnaval. N'importe quel individu avec une réputation de bon joueur peut participer, et le gagnant obtient une certaine notoriété au sein du Freiburg (même si la compétition de haut niveau peut se révéler plus mortelle qu'on ne le pense).
+- Hugo organise un tournoi d'Alvatafl rapide pendant la semaine du Carnaval. N'importe quel individu avec une réputation de bon joueur peut participer, et le gagnant obtient une certaine notoriété au sein du Freiburg (même si la compétition de haut niveau peut se révéler plus mortelle qu'on ne le pense).
 
 ### LES SORCIERS DISSIDENTS ET LES ACHATS
 
 Les pratiquants de la magie noire pourraient acheter des composants pour leurs sorts chez Stiefel, bien qu'ils devraient les adapter de composants pour d'autres sorts. Un sorcier de village, un Personnage avec le Talent Sorcier ! ou tout autre pratiquant clandestin de la magie qui achète des composants ici serait pénalisé à plusieurs égards :
 
-- 0 Leur probabilité de trouver des composants est réduite de moitié.
-- 0 Le coût des composants est doublé.
-- 0 Le personnel connaît suffisamment les composants pour savoir lesquels adapter à la sorcellerie et la magie noire. Un Personnage qui vient acheter de tels composants ici doit réussir un Test de **Charme Intermédiaire (+0)**. S'il rate le Test, le membre du personnel le suspecte de pratiquer la magie noire et fait part de ses observations à la Grande Guilde des Sorciers ou aux Frères du Livre au Grand Temple d'Ulric.
+- Leur probabilité de trouver des composants est réduite de moitié.
+- Le coût des composants est doublé.
+- Le personnel connaît suffisamment les composants pour savoir lesquels adapter à la sorcellerie et la magie noire. Un Personnage qui vient acheter de tels composants ici doit réussir un Test de **Charme Intermédiaire (+0)**. S'il rate le Test, le membre du personnel le suspecte de pratiquer la magie noire et fait part de ses observations à la Grande Guilde des Sorciers ou aux Frères du Livre au Grand Temple d'Ulric.
 
 
 <span id="page-51-0" data-folio="49"></span>
@@ -580,7 +580,7 @@ Les rares fois où un article n'est pas à la hauteur de la qualité attendue, L
 
 ### UN CHOIX IMPRUDENT
 
-0 Walpurgis von Helstein a fait une grave réaction allergique à un parfum bretonnien en flacon vendu par Arbenard : des pustules violacées sont apparues au niveau de son cou. Même si tout le monde est satisfait de la généreuse compensation offerte par Arbernard, celui-ci est malgré tout à la recherche d'un médecin compétent et discret capable de traiter la jeune noble.
+- Walpurgis von Helstein a fait une grave réaction allergique à un parfum bretonnien en flacon vendu par Arbenard : des pustules violacées sont apparues au niveau de son cou. Même si tout le monde est satisfait de la généreuse compensation offerte par Arbernard, celui-ci est malgré tout à la recherche d'un médecin compétent et discret capable de traiter la jeune noble.
 
 ### **Le manoir des Seiter**
 
@@ -609,11 +609,11 @@ Staller garde une petite réserve de chevaux pour son utilisation personnelle. I
 
 ### LE MORS AUX TROUSSES
 
-0 Norberdt Bauer doit beaucoup d'argent à l'Homme. Il est venu à Middenheim avec trois de ses fermiers les moins scrupuleux pour s'introduire dans les écuries en pleine nuit, voler les chevaux et les vendre à un abattoir de Warrenburg. Si les Personnages aident à empêcher ce crime d'être commis, ils pourraient obtenir le respect et la reconnaissance de Staller.
+- Norberdt Bauer doit beaucoup d'argent à l'Homme. Il est venu à Middenheim avec trois de ses fermiers les moins scrupuleux pour s'introduire dans les écuries en pleine nuit, voler les chevaux et les vendre à un abattoir de Warrenburg. Si les Personnages aident à empêcher ce crime d'être commis, ils pourraient obtenir le respect et la reconnaissance de Staller.
 
 ### UN ACCUEIL GLACIAL
 
-0 Les sorcières de glace sont fascinées par la Flamme éternelle. *Ghur* est un composant important de leur propre magie et elles pensent qu'une source aussi puissante pourrait leur permettre de réaliser plus facilement des rituels expérimentaux. Toute tentative d'utiliser la Flamme pour une telle raison serait considérée par le culte d'Ulric comme un sacrilège. De fait, pour l'instant, les sorcières de glace ne peuvent que l'observer subrepticement et à distance et conserver leurs ambitions secrètes. Cela ne signifie pas qu'elles ne paieraient pas généreusement pour des informations supplémentaires, peu importe la méthode employée pour
+- Les sorcières de glace sont fascinées par la Flamme éternelle. *Ghur* est un composant important de leur propre magie et elles pensent qu'une source aussi puissante pourrait leur permettre de réaliser plus facilement des rituels expérimentaux. Toute tentative d'utiliser la Flamme pour une telle raison serait considérée par le culte d'Ulric comme un sacrilège. De fait, pour l'instant, les sorcières de glace ne peuvent que l'observer subrepticement et à distance et conserver leurs ambitions secrètes. Cela ne signifie pas qu'elles ne paieraient pas généreusement pour des informations supplémentaires, peu importe la méthode employée pour
 
 ### **Les Armes du Templier**
 
@@ -638,7 +638,7 @@ Le Man O'War propose également des divertissements de soirée improvisés. Cap'
 
 ### UN COCKTAIL EXPLOSIF
 
-0 Cap'tain Jan est un fier Middenheimer, malgré la nostalgie qu'il éprouve pour sa vie passée sur les flots. Une bande de nordlanders séparatistes a essayé de le contraindre à soutenir leur cause, mais il a vite fait de les mettre à la porte. Ils préparent leur vengeance et prévoient de réduire le Man O'War en cendres.
+- Cap'tain Jan est un fier Middenheimer, malgré la nostalgie qu'il éprouve pour sa vie passée sur les flots. Une bande de nordlanders séparatistes a essayé de le contraindre à soutenir leur cause, mais il a vite fait de les mettre à la porte. Ils préparent leur vengeance et prévoient de réduire le Man O'War en cendres.
 
 ### **Le Palais des Tore**
 
@@ -650,7 +650,7 @@ Un détail les empêche d'être anoblis : le Graf refuse d'octroyer un titre à 
 
 ### LOYAUTÉ HORS TAXE
 
-0 Wilhelm Tore soutient la nomination de Gotthard Wallenstein (voir p. 41). Même si l'anoblissement est refusé aux Tore, Wilhelm accueille quiconque l'aide à se protéger. Un porte-parole marchand susceptible de l'exonérer d'impôts, même au détriment de Middenheim, est exactement le genre de personne qui convient. Comme militer contre l'imposition semble être le seul talent de Gotthard, il a obtenu la loyauté de Wilhelm.
+- Wilhelm Tore soutient la nomination de Gotthard Wallenstein (voir p. 41). Même si l'anoblissement est refusé aux Tore, Wilhelm accueille quiconque l'aide à se protéger. Un porte-parole marchand susceptible de l'exonérer d'impôts, même au détriment de Middenheim, est exactement le genre de personne qui convient. Comme militer contre l'imposition semble être le seul talent de Gotthard, il a obtenu la loyauté de Wilhelm.
 
 ### **Le presbytère des Valgeir**
 
@@ -716,8 +716,8 @@ Bien que des diplomates issus de onze provinces disposent de bureaux ici, ils s'
 
 ### L'ART DE LA DIPLOMATIE
 
-- 0 Luitwin est obnubilé par l'idée de découvrir ce que le graf Boris a en tête, et les deux hommes ne se sont pas entretenus de manière significative depuis plus d'un an à présent. Tous les Personnages qui s'adressent à l'ambassade pour se plaindre de la gestion de Middenheim pourraient être surpris de se voir rapidement accorder une audience auprès de l'ambassadeur suspicieux.
-- 0 La rhétorique sécessionniste de la Presse Sentinelle suscite des manifestations dont les participants entraînent régulièrement les passants dans leur sillage. Si les Personnages passent à proximité, on leur demandera bien vite d'où ils viennent et ce qu'ils pensent de l'idée d'une Middenheim indépendante.
+- Luitwin est obnubilé par l'idée de découvrir ce que le graf Boris a en tête, et les deux hommes ne se sont pas entretenus de manière significative depuis plus d'un an à présent. Tous les Personnages qui s'adressent à l'ambassade pour se plaindre de la gestion de Middenheim pourraient être surpris de se voir rapidement accorder une audience auprès de l'ambassadeur suspicieux.
+- La rhétorique sécessionniste de la Presse Sentinelle suscite des manifestations dont les participants entraînent régulièrement les passants dans leur sillage. Si les Personnages passent à proximité, on leur demandera bien vite d'où ils viennent et ce qu'ils pensent de l'idée d'une Middenheim indépendante.
 
 ### **Place des parades**
 
@@ -771,12 +771,12 @@ Les Eisenhal sont l'une des plus anciennes et des plus influentes familles noble
 
 ### UNE TERRE ANCIENNE
 
-- 0 Un jeune membre de la famille Eisenhal a découvert un étrange livre rédigé dans un code complexe. Si celui-ci est traduit, il s'avèrera qu'il s'agit des Sept Shillers du Schisme, le journal d'un chevalier Eisenhal et de sa suite qui ont rejoint les campagnes contre l'Arabie. Il affirme qu'un terrible secret est dissimulé dans une catacombe sous l'Odenhaus près du palais et que son existence menace Middenheim et tous ceux qui y vivent.
-- 0 La famille noble passe une grande partie de son temps dans son fief ancestral de Lindenschloss. Lors de leurs allers et retours au château, ils embauchent souvent des dizaines de personnes pour les aider au déménagement, et cela peut être une occasion, pour les Personnages dans le besoin, de gagner un peu d'argent.
+- Un jeune membre de la famille Eisenhal a découvert un étrange livre rédigé dans un code complexe. Si celui-ci est traduit, il s'avèrera qu'il s'agit des Sept Shillers du Schisme, le journal d'un chevalier Eisenhal et de sa suite qui ont rejoint les campagnes contre l'Arabie. Il affirme qu'un terrible secret est dissimulé dans une catacombe sous l'Odenhaus près du palais et que son existence menace Middenheim et tous ceux qui y vivent.
+- La famille noble passe une grande partie de son temps dans son fief ancestral de Lindenschloss. Lors de leurs allers et retours au château, ils embauchent souvent des dizaines de personnes pour les aider au déménagement, et cela peut être une occasion, pour les Personnages dans le besoin, de gagner un peu d'argent.
 
 ### UNE STATUE CONTROVERSÉE
 
-0 Le pavillon a été à l'origine d'une controverse, ses membres ayant récemment payé pour l'érection d'une statue massive du graf Rudolf von Kärzburdger sur son terrain. Cela a suscité des commentaires, le graf Rudolf étant célèbre pour un discours datant de 1987 CI au cours duquel il a promis de rabaisser les marchands de Middenheim. La riche famille Tore du Geldmund voit dans la statue un pur affront et cherche secrètement à recruter des Personnages louches pour la profaner.
+- Le pavillon a été à l'origine d'une controverse, ses membres ayant récemment payé pour l'érection d'une statue massive du graf Rudolf von Kärzburdger sur son terrain. Cela a suscité des commentaires, le graf Rudolf étant célèbre pour un discours datant de 1987 CI au cours duquel il a promis de rabaisser les marchands de Middenheim. La riche famille Tore du Geldmund voit dans la statue un pur affront et cherche secrètement à recruter des Personnages louches pour la profaner.
 
 
 <span id="page-58-0" data-folio="56"></span>### **L'Oie des Moissons**
@@ -801,7 +801,7 @@ Les Kärzburdger sont maintenant affaiblis, ayant été contraints de vendre de 
 
 ### POLITIQUE ET CONVOITISE
 
-0 Bien que la famille n'ait pas pu concurrencer la puissance ou la popularité des Todbringer, elle les considère comme des usurpateurs de ce qui leur revient de droit. Les Kärzburdger ne complotent pas pour renverser le Graf, mais ils observent avec une certaine satisfaction le déclin de Boris et de sa famille. Il serait sans doute possible de les manipuler et de les pousser à tenter de reconquérir leur gloire d'antan.
+- Bien que la famille n'ait pas pu concurrencer la puissance ou la popularité des Todbringer, elle les considère comme des usurpateurs de ce qui leur revient de droit. Les Kärzburdger ne complotent pas pour renverser le Graf, mais ils observent avec une certaine satisfaction le déclin de Boris et de sa famille. Il serait sans doute possible de les manipuler et de les pousser à tenter de reconquérir leur gloire d'antan.
 
 ### **Manoir Helstein**
 
@@ -809,7 +809,7 @@ Le Manoir Helstein est l'une des plus grandes maisons nobles de Middenheim. Sa c
 
 Récemment, le graf Boris a semblé se lasser quelque peu de l'activité stressante consistant à mettre au pas les nobles de moindre envergure, et le comte Wolfgang a saisi l'occasion en étendant sa suite. Bien que le Graf ne l'ait pas exactement autorisé à entretenir une armée personnelle, il ne l'en a pas encore empêché. Si de nombreux membres de la cour du Graf se sont montrés critiques à l'égard du comte Wolfgang, rien n'a été fait pour le dépouiller de ses biens ou le punir… pour le moment.
 
-0 Les terres des Helstein bordent la Drakwald, et si le comte Wolfgang venait à concrétiser son ambition de disposer d'une force de soldats plus importante, il entrerait immédiatement en guerre avec les hordes d'hommes-bêtes qui habitent ici, déclenchant une série de conflits d'ampleur croissante. Le comte aurait certainement besoin de recruter des mercenaires brutaux comme les Personnages pour soutenir son effort de guerre.
+- Les terres des Helstein bordent la Drakwald, et si le comte Wolfgang venait à concrétiser son ambition de disposer d'une force de soldats plus importante, il entrerait immédiatement en guerre avec les hordes d'hommes-bêtes qui habitent ici, déclenchant une série de conflits d'ampleur croissante. Le comte aurait certainement besoin de recruter des mercenaires brutaux comme les Personnages pour soutenir son effort de guerre.
 
 
 ### <span id="page-59-0" data-folio="57"></span>**Le Haut Bollwerk**
@@ -851,7 +851,7 @@ Des vendeurs halflings proposent des tourtes chaudes et de la bière lors des é
 
 ### DES COMBATTANTS PRISÉS
 
-0 Le stade requiert un approvisionnement constant d'hommes-bêtes capturés, et les Personnages peuvent gagner une prime de 2 CO par tête. Aleksandr peut fournir aux chasseurs de confiance un document qui peut être présenté aux gardes aux portes de la cité, expliquant pourquoi les ravisseurs sont en possession d'un homme-bête vivant. Les prisonniers doivent être solidement ligotés et réduits à 1 à 3 Blessures. Ils peuvent souffrir de Blessures critiques, mais rien d'aussi grave qu'une Fracture. Si un homme-bête captif venait à s'échapper avant d'atteindre le stade, ses ravisseurs seraient tenus entièrement responsables des dégâts qu'il pourrait causer.
+- Le stade requiert un approvisionnement constant d'hommes-bêtes capturés, et les Personnages peuvent gagner une prime de 2 CO par tête. Aleksandr peut fournir aux chasseurs de confiance un document qui peut être présenté aux gardes aux portes de la cité, expliquant pourquoi les ravisseurs sont en possession d'un homme-bête vivant. Les prisonniers doivent être solidement ligotés et réduits à 1 à 3 Blessures. Ils peuvent souffrir de Blessures critiques, mais rien d'aussi grave qu'une Fracture. Si un homme-bête captif venait à s'échapper avant d'atteindre le stade, ses ravisseurs seraient tenus entièrement responsables des dégâts qu'il pourrait causer.
 
 
 <span id="page-61-0" data-folio="59"></span>### **Le Sombre Bassin**
@@ -862,7 +862,7 @@ Le Sombre Bassin demeure un mystère pour beaucoup au sein de l'Empire. Par sa f
 
 ### DANS LES PROFONDEURS
 
-0 De nombreux érudits et sorciers ont émis des hypothèses pour tenter d'expliquer les propriétés mystérieuses du bassin. Quiconque est doté d'une Seconde vue et réussit un Test de **Perception Très Difficile (–30)** pourrait discerner des traces presque imperceptibles d'étranges énergies magiques. Si un Personnage venait à trouver un moyen de marcher sous l'eau et de réussir une série de Tests similaires, il pourrait découvrir un bloc de glace enfoui dans la boue au fond du bassin. À l'intérieur de la glace se trouvent plusieurs éclats de la lame de givre magique du Roi Artur, l'Épée Dragon de Caledfwlch. Même si la découverte de ces artefacts peut apporter la gloire à celui qui les trouve, de nombreuses familles de nobles puissantes, anciennes et vindicatives les unes envers les autres feraient valoir des droits sur cette découverte.
+- De nombreux érudits et sorciers ont émis des hypothèses pour tenter d'expliquer les propriétés mystérieuses du bassin. Quiconque est doté d'une Seconde vue et réussit un Test de **Perception Très Difficile (–30)** pourrait discerner des traces presque imperceptibles d'étranges énergies magiques. Si un Personnage venait à trouver un moyen de marcher sous l'eau et de réussir une série de Tests similaires, il pourrait découvrir un bloc de glace enfoui dans la boue au fond du bassin. À l'intérieur de la glace se trouvent plusieurs éclats de la lame de givre magique du Roi Artur, l'Épée Dragon de Caledfwlch. Même si la découverte de ces artefacts peut apporter la gloire à celui qui les trouve, de nombreuses familles de nobles puissantes, anciennes et vindicatives les unes envers les autres feraient valoir des droits sur cette découverte.
 
 ### **Le Bassin aux Monuments**
 
@@ -886,7 +886,7 @@ La Tête du Gladiateur est une petite taverne privée située sous la tribune pr
 
 ### UNE DETTE EMBARRASSANTE
 
-0 La taverne est sponsorisée par un consortium de guildes qui ont chargé Bernhardt Gotheimer de gérer l'endroit. Bernhardt a commis l'imprudence de s'endetter auprès du Petit Roi Bleyden, et se retrouve donc tenu d'informer le chef criminel de tout pari assuré à venir ou de toute possibilité d'arranger des matches. Honnête mais imprudent, Bernhardt apprécierait grandement qu'on l'aide à se tirer de ce mauvais pas.
+- La taverne est sponsorisée par un consortium de guildes qui ont chargé Bernhardt Gotheimer de gérer l'endroit. Bernhardt a commis l'imprudence de s'endetter auprès du Petit Roi Bleyden, et se retrouve donc tenu d'informer le chef criminel de tout pari assuré à venir ou de toute possibilité d'arranger des matches. Honnête mais imprudent, Bernhardt apprécierait grandement qu'on l'aide à se tirer de ce mauvais pas.
 
 
 ### <span id="page-62-0" data-folio="60"></span>**Le Bateau-théâtre**
@@ -928,9 +928,9 @@ Il est déjà arrivé à Brunhilde d'entreposer de la contrebande dans son hanga
 
 ### LE PROBLÈME GNOBLAR
 
-0 Pour l'instant, Brunhilde a eu la chance de ne pas attirer l'attention de « l'Homme », qui cherche à ajouter un nouvel entrepôt à son réseau pour étendre son territoire. Mais si l'un des nombreux criminels qui travaillent pour « l'Homme » venait à apprendre qu'elle cache occasionnellement des peaux-vertes dans son hangar, cela conférerait au Petit Roi un moyen de faire pression sur Brunhilde afin de s'emparer de l'entrepôt.
+- Pour l'instant, Brunhilde a eu la chance de ne pas attirer l'attention de « l'Homme », qui cherche à ajouter un nouvel entrepôt à son réseau pour étendre son territoire. Mais si l'un des nombreux criminels qui travaillent pour « l'Homme » venait à apprendre qu'elle cache occasionnellement des peaux-vertes dans son hangar, cela conférerait au Petit Roi un moyen de faire pression sur Brunhilde afin de s'emparer de l'entrepôt.
 
-0 Aucun gnoblar n'a jamais réussi à s'échapper, mais rester enfermés ici ne les ravit pas le moins du monde. Ils seraient prêts à tout pour retrouver leur liberté.
+- Aucun gnoblar n'a jamais réussi à s'échapper, mais rester enfermés ici ne les ravit pas le moins du monde. Ils seraient prêts à tout pour retrouver leur liberté.
 
 ### **La Guilde des Restaurateurs**
 
@@ -946,12 +946,12 @@ La lutherie est un grand atelier situé sur la Sudetenweg. C'est un beau bâtime
 
 Cerithadell travaille dans sa lutherie avec deux apprentis humains. Ils fabriquent surtout des luths de styles variés, mais ils seraient parfaitement capables de produire des violes ou des vielles à roue si on le leur demandait. Ils vendent aussi de nombreux accessoires pour instruments, comme des boîtiers ou des sangles en cuir et des cordes en boyau de mouton fileté. Mais bien entendu, la fabrication de ce genre d'objets est un travail indigne qu'ils se gardent bien d'effectuer eux-mêmes. Rallane Lafarel, le ménestrel de la cour, est l'un de leurs clients réguliers. La lutherie est toujours d'une propreté impeccable, et tout outil non utilisé sur le moment est soigneusement rangé sur l'une de ses étagères murales. Cerithadell est l'un des ébénistes les plus accomplis de Middenheim, mais seule la fabrication d'instruments merveilleux est digne de retenir son attention.
 
-- 0 Cerithadell s'interroge souvent sur les propriétés sonores que pourraient avoir certains bois rares, cornes d'animaux et boyaux inhabituels si l'on s'en servait pour créer un instrument. Cette curiosité relève désormais de l'obsession, et étrangement, la compagnie d'autres elfes de la Laurelorn ne le met plus aussi à l'aise qu'auparavant. Mais pour les aventuriers, c'est une tout autre histoire. La lutherie de la Laurelorn est maintenant réputée acheter toutes sortes de matériaux inhabituels, comme des corps d'animaux ou du bois exotique.
-- 0 L'elfe pourrait être un contact utile pour les saltimbanques à la recherche d'un travail dans la cité ou lors du Carnaval. Cerithadell connaît le ménestrel de la cour, l'officier des festivités, et beaucoup des propriétaires de cabarets et de lieux de vie nocturne de la cité. Si un client de la lutherie venait à convaincre Cerithadell de son talent, celui-ci pourrait l'introduire, voire le recommander, auprès de cercles plus privés.
+- Cerithadell s'interroge souvent sur les propriétés sonores que pourraient avoir certains bois rares, cornes d'animaux et boyaux inhabituels si l'on s'en servait pour créer un instrument. Cette curiosité relève désormais de l'obsession, et étrangement, la compagnie d'autres elfes de la Laurelorn ne le met plus aussi à l'aise qu'auparavant. Mais pour les aventuriers, c'est une tout autre histoire. La lutherie de la Laurelorn est maintenant réputée acheter toutes sortes de matériaux inhabituels, comme des corps d'animaux ou du bois exotique.
+- L'elfe pourrait être un contact utile pour les saltimbanques à la recherche d'un travail dans la cité ou lors du Carnaval. Cerithadell connaît le ménestrel de la cour, l'officier des festivités, et beaucoup des propriétaires de cabarets et de lieux de vie nocturne de la cité. Si un client de la lutherie venait à convaincre Cerithadell de son talent, celui-ci pourrait l'introduire, voire le recommander, auprès de cercles plus privés.
 
 ### ATTENTION, ÇA VA COUPER
 
-0 La Coupe des Mets a disparu. Ce n'est pas un artefact particulièrement précieux, mais sa valeur sentimentale est considérable pour la guilde. Celle-ci a offert une récompense de 20 CO à quiconque trouvera les coupables. Malheureusement, le trophée est entre les mains des Mangeurs du Monde (voir p. 139), persuadés que le lien de la Coupe avec Middenheim est l'une des clés du retour du monstre mort-vivant Babrakkos.
+- La Coupe des Mets a disparu. Ce n'est pas un artefact particulièrement précieux, mais sa valeur sentimentale est considérable pour la guilde. Celle-ci a offert une récompense de 20 CO à quiconque trouvera les coupables. Malheureusement, le trophée est entre les mains des Mangeurs du Monde (voir p. 139), persuadés que le lien de la Coupe avec Middenheim est l'une des clés du retour du monstre mort-vivant Babrakkos.
 
 
 <span id="page-64-0" data-folio="62"></span>### **La Guilde des Drapiers**
@@ -962,8 +962,8 @@ Le siège de la Guilde des Drapiers, situé sur Grimmhagen Strasse, expose bien 
 
 DES BOURGEOIS EN COLÈRE
 
-- 0 Les drapiers financent de nombreuses unités militaires de Middenheim, dont plusieurs officielles ainsi que les Bretteurs de Grimmhagen. Beaucoup de nobles ont exprimé leur frustration : la loi leur interdit de s'entourer d'une suite militaire conséquente, mais les guildes n'ont aucune restriction de ce genre. La dispute menace de causer des conflits entre les marchands et les aristocrates.
-- 0 Les légendes parlent d'araignées géantes de la Drakwald capables d'atteindre la taille d'un dragon. Seigfried Unternehmer, le vice-président de la Guilde des Drapiers, offre une récompense permanente de 50 Couronnes d'or pour la capture d'une telle créature. Dans l'espoir d'élever ce genre de monstruosités et de récolter leur soie, Seigfried a acheté une énorme grange pour l'instant vide aux abords de Warrenburg.
+- Les drapiers financent de nombreuses unités militaires de Middenheim, dont plusieurs officielles ainsi que les Bretteurs de Grimmhagen. Beaucoup de nobles ont exprimé leur frustration : la loi leur interdit de s'entourer d'une suite militaire conséquente, mais les guildes n'ont aucune restriction de ce genre. La dispute menace de causer des conflits entre les marchands et les aristocrates.
+- Les légendes parlent d'araignées géantes de la Drakwald capables d'atteindre la taille d'un dragon. Seigfried Unternehmer, le vice-président de la Guilde des Drapiers, offre une récompense permanente de 50 Couronnes d'or pour la capture d'une telle créature. Dans l'espoir d'élever ce genre de monstruosités et de récolter leur soie, Seigfried a acheté une énorme grange pour l'instant vide aux abords de Warrenburg.
 
 ### **Recrutement chez Pâtebrisée**
 
@@ -987,8 +987,8 @@ Depuis le règne de Magnus, la Mission de la Miséricorde a perdu en puissance e
 
 ### UN SYSTÈME VÉNAL
 
-- 0 « Si vous tuez tout le monde à la première offense, qui restera pour payer vos impôts ? » a demandé la sœur Hildegarde au graf Erich en 2319 CI. Aujourd'hui, la sœur Hildegarde est diffamée par un cercle inattendu. Les Nouveaux Millénaristes voient le système pénal comme un moyen de faire taire les voix dissidentes tout en s'enrichissant grâce à la réinsertion des criminels dans la société. Leurs tracts citent Hildegarde pour démontrer que l'administration pénitentiaire remplit davantage les coffres de ceux qui sont déjà nantis. Quelques prêtres de Verena ont sous-entendu que les agitateurs ont raison, ce qui a tendu les relations entre leur clergé et celui de Shallya.
-- 0 Des filous sous les ordres de « l'Homme » collectent régulièrement de l'argent soi-disant pour la Mission, et prédisent des conséquences malheureuses à quiconque ne fait pas preuve de générosité. Ils se donnent un faux air d'honnêteté en donnant réellement leurs recettes à la Mission de temps en temps, mais la plupart des fonds récoltés partent financer leurs entreprises criminelles.
+- « Si vous tuez tout le monde à la première offense, qui restera pour payer vos impôts ? » a demandé la sœur Hildegarde au graf Erich en 2319 CI. Aujourd'hui, la sœur Hildegarde est diffamée par un cercle inattendu. Les Nouveaux Millénaristes voient le système pénal comme un moyen de faire taire les voix dissidentes tout en s'enrichissant grâce à la réinsertion des criminels dans la société. Leurs tracts citent Hildegarde pour démontrer que l'administration pénitentiaire remplit davantage les coffres de ceux qui sont déjà nantis. Quelques prêtres de Verena ont sous-entendu que les agitateurs ont raison, ce qui a tendu les relations entre leur clergé et celui de Shallya.
+- Des filous sous les ordres de « l'Homme » collectent régulièrement de l'argent soi-disant pour la Mission, et prédisent des conséquences malheureuses à quiconque ne fait pas preuve de générosité. Ils se donnent un faux air d'honnêteté en donnant réellement leurs recettes à la Mission de temps en temps, mais la plupart des fonds récoltés partent financer leurs entreprises criminelles.
 
 
 <span id="page-65-0" data-folio="63"></span>
@@ -1030,9 +1030,9 @@ Malgré tous ses excès, Hettie n'a toujours pas réussi à rendre ses plats mei
 
 ### LE PRIX DE LA BONNE CHÈRE
 
-- 0 Les Personnages de passage peuvent trouver que Hettie est une bonne source de travail, puisqu'elle est prête à payer cher pour tout ce qui pourrait avoir l'air comestible. Elle apprécie grandement toutes sortes de viandes, même les plus néfastes, et surtout celles de monstres exotiques.
-- 0 Depuis quelque temps, un petit plaisantin s'introduit discrètement à L'Oiseau Insolite pour cacher le visage de la statuette d'Esméralda de Hettie, comme pour indiquer la honte que ses plats inspirent à la déesse. Hettie ne s'en vante pas, mais offre une récompense à quiconque pourra identifier le mécréant.
-- 0 La réputation de Hettie, connue comme une grande amoureuse de viandes exotiques, a attiré l'attention du Sceptre de Jade, un culte de Slaanesh dédié à toutes sortes d'excès. Les membres du culte trouvent que l'idée d'inclure une halfling parmi eux est à la fois inhabituelle et séduisante. De plus, ils sont persuadés que Hettie saurait apprécier le goût de certaines viandes encore plus rares, si seulement quelqu'un pouvait les lui faire découvrir. Ils ont même découpé un homme-bête dans ce but. Pour sa part, Hettie aimerait simplement que quelqu'un l'aide à découvrir pourquoi elle est suivie par des gens louches qui lui proposent sans cesse de goûter leurs morceaux de viande de préparation douteuse.
+- Les Personnages de passage peuvent trouver que Hettie est une bonne source de travail, puisqu'elle est prête à payer cher pour tout ce qui pourrait avoir l'air comestible. Elle apprécie grandement toutes sortes de viandes, même les plus néfastes, et surtout celles de monstres exotiques.
+- Depuis quelque temps, un petit plaisantin s'introduit discrètement à L'Oiseau Insolite pour cacher le visage de la statuette d'Esméralda de Hettie, comme pour indiquer la honte que ses plats inspirent à la déesse. Hettie ne s'en vante pas, mais offre une récompense à quiconque pourra identifier le mécréant.
+- La réputation de Hettie, connue comme une grande amoureuse de viandes exotiques, a attiré l'attention du Sceptre de Jade, un culte de Slaanesh dédié à toutes sortes d'excès. Les membres du culte trouvent que l'idée d'inclure une halfling parmi eux est à la fois inhabituelle et séduisante. De plus, ils sont persuadés que Hettie saurait apprécier le goût de certaines viandes encore plus rares, si seulement quelqu'un pouvait les lui faire découvrir. Ils ont même découpé un homme-bête dans ce but. Pour sa part, Hettie aimerait simplement que quelqu'un l'aide à découvrir pourquoi elle est suivie par des gens louches qui lui proposent sans cesse de goûter leurs morceaux de viande de préparation douteuse.
 
 ### **Les Objets Trouvés de Hob**
 
@@ -1044,7 +1044,7 @@ Le prix des services de Hob s'élève à 15 % de la valeur de l'objet, s'il réu
 
 ### UN DISCRET ASSASSINAT
 
-0 Le clan halfling des Stilburg est entièrement composé de criminels, et trouve en Hob un obstacle particulièrement gênant. Cependant, les Stilburg sont trop prudents pour tenter quoi que ce soit qui risquerait d'attirer l'attention de la famille Gazouillis, qui compte de nombreux enquêteurs de talent. Si un Personnage est réputé pour ses compétences d'assassin, les Stilburg pourraient essayer de le contacter pour s'assurer qu'il arrive quelque chose à Hob.
+- Le clan halfling des Stilburg est entièrement composé de criminels, et trouve en Hob un obstacle particulièrement gênant. Cependant, les Stilburg sont trop prudents pour tenter quoi que ce soit qui risquerait d'attirer l'attention de la famille Gazouillis, qui compte de nombreux enquêteurs de talent. Si un Personnage est réputé pour ses compétences d'assassin, les Stilburg pourraient essayer de le contacter pour s'assurer qu'il arrive quelque chose à Hob.
 
 
 <span id="page-67-0" data-folio="65"></span>
@@ -1069,7 +1069,7 @@ Les Abréviateurs Consciencieux de Tarradasch l'Émerveilleur (ou « l'ACTE », 
 
 ### TOUS EN SCÈNE
 
-0 Lorsque les Taradaschiens n'occupent pas la scène du kiosque, des groupes de musique s'y produisent souvent en concert. Même lors d'un autre événement, il n'est pas rare de voir un ou deux musiciens de rue rôder dans les environs, prêts à se ruer sur scène dès que la moindre occasion se présente. Un Personnage doué en représentation peut tenter sa chance dans ces circonstances, mais il a intérêt à en valoir la peine : s'il est décevant, la foule risque de le huer et de le chasser afin de laisser la place à un meilleur spectacle.
+- Lorsque les Taradaschiens n'occupent pas la scène du kiosque, des groupes de musique s'y produisent souvent en concert. Même lors d'un autre événement, il n'est pas rare de voir un ou deux musiciens de rue rôder dans les environs, prêts à se ruer sur scène dès que la moindre occasion se présente. Un Personnage doué en représentation peut tenter sa chance dans ces circonstances, mais il a intérêt à en valoir la peine : s'il est décevant, la foule risque de le huer et de le chasser afin de laisser la place à un meilleur spectacle.
 
 ### **La Folie du graf Berholdt**
 
@@ -1077,7 +1077,7 @@ Cette étrange structure a été construite sur les ordres du graf Berholdt Todb
 
 La Folie a gagné son nom parce que le Graf l'avait commandée pour rendre hommage aux bonnes relations que les Todbringer entretenaient avec les Chevaliers Panthères de Middenheim. Apparemment, il avait commandé une statue de grand félin rampant qui couronnerait la colonne, et avait payé une petite fortune à un orfèvre nain pour sa réalisation. Malgré cette dépense, la statue était tellement petite que très peu de ceux qui voyaient la colonne pouvaient apercevoir la bête qui la surmontait. D'ailleurs, la statue a même été volée pendant le règne du graf Dieter sans que personne ne s'en rende compte.
 
-0 En réalité, la Folie a été fabriquée dans un but secret : la colonne est creuse, et comporte une porte secrète au niveau du socle. Les Todbringer en gardent l'unique clé connue, et peuvent accéder à la Folie depuis un passage secret qui part de l'intérieur du Middenpalaz.
+- En réalité, la Folie a été fabriquée dans un but secret : la colonne est creuse, et comporte une porte secrète au niveau du socle. Les Todbringer en gardent l'unique clé connue, et peuvent accéder à la Folie depuis un passage secret qui part de l'intérieur du Middenpalaz.
 
 
 <span id="page-68-0" data-folio="66"></span>### **Le Hohain**
@@ -1092,7 +1092,7 @@ Leur longue proximité avec la flamme les a imprégnées de grandes quantités d
 
 ### COUP DE *GHUR*
 
-0 Un Personnage qui a le Talent Magie des Arcanes *(Bête)* bénéficie d'un surplus de *Ghur* encore plus phénoménal ici que dans le reste de la cité. Tant qu'il se trouve dans cette zone, il considère que les Vents tourbillonnants (voir **WFJDR**, p. 238) lui confèrent toujours un bonus de +30 à tous ses tests d'Incantation et de Focalisation.
+- Un Personnage qui a le Talent Magie des Arcanes *(Bête)* bénéficie d'un surplus de *Ghur* encore plus phénoménal ici que dans le reste de la cité. Tant qu'il se trouve dans cette zone, il considère que les Vents tourbillonnants (voir **WFJDR**, p. 238) lui confèrent toujours un bonus de +30 à tous ses tests d'Incantation et de Focalisation.
 
 ### **La Clairière aux Songes**
 
@@ -1106,8 +1106,8 @@ Les elfes n'ont pas encore pu confirmer leurs suspicions, mais ils se rendent so
 
 ### LES CHARMES DE LA CLAIRIÈRE
 
-- 0 Les cultistes du Sceptre de Jade sont généralement trop dévoués à la recherche du plaisir pour explorer les recoins obscurs de la cité. Cependant, si l'un d'entre eux venait à s'intéresser à la démonologie, et s'il en arrivait à prendre conscience des liens des mythes slaaneshi avec la clairière, il pourrait se rendre compte que lors des nuits où Morrslieb est pleine, une horde de démons peut être appelée depuis les cimes hantées de la Clairière aux Songes.
-- 0 Les Personnages qui ont le Talent Sixième sens ont un inquiétant pressentiment dès qu'ils s'approchent de la clairière. Mais pour en découvrir la raison, ils devront se lancer dans des recherches appropriées. Même si certains des sorciers de la cité ont entendu parler de la clairière, seuls les elfes, ou les cultistes du Sceptre de Jade, peuvent réellement apporter des réponses.
+- Les cultistes du Sceptre de Jade sont généralement trop dévoués à la recherche du plaisir pour explorer les recoins obscurs de la cité. Cependant, si l'un d'entre eux venait à s'intéresser à la démonologie, et s'il en arrivait à prendre conscience des liens des mythes slaaneshi avec la clairière, il pourrait se rendre compte que lors des nuits où Morrslieb est pleine, une horde de démons peut être appelée depuis les cimes hantées de la Clairière aux Songes.
+- Les Personnages qui ont le Talent Sixième sens ont un inquiétant pressentiment dès qu'ils s'approchent de la clairière. Mais pour en découvrir la raison, ils devront se lancer dans des recherches appropriées. Même si certains des sorciers de la cité ont entendu parler de la clairière, seuls les elfes, ou les cultistes du Sceptre de Jade, peuvent réellement apporter des réponses.
 
 
 <span id="page-69-0" data-folio="67"></span>### **Yanni Weber**
@@ -1158,7 +1158,7 @@ Middenheim est l'une des rares cités de l'Empire à ne pas enjamber une rivièr
 
 Ces coursiers ont la vie dure, et se reconnaissent à leur dos voûté et leur respiration sifflante prononcées. Le siège de leur guilde est une petite structure en bois située à l'orée d'une petite place de marché, au centre de laquelle se trouve le puits principal du Neumarkt.
 
-0 À Middenheim, tout le monde sait que les porteurs d'eau connaissent bien la ville. Si une personne se perd et demande de l'aide à l'un d'eux au passage, la bienséance veut qu'on lui offre un sou en échange de ses indications. Les porteurs offensés sont prompts à faire circuler les descriptions des Personnages radins, et ceux qui leur refusent un paiement ne tardent pas à se découvrir une réputation déplaisante dans toute la ville.
+- À Middenheim, tout le monde sait que les porteurs d'eau connaissent bien la ville. Si une personne se perd et demande de l'aide à l'un d'eux au passage, la bienséance veut qu'on lui offre un sou en échange de ses indications. Les porteurs offensés sont prompts à faire circuler les descriptions des Personnages radins, et ceux qui leur refusent un paiement ne tardent pas à se découvrir une réputation déplaisante dans toute la ville.
 
 ### **Diligences de la Tour du Roc**
 
@@ -1205,7 +1205,7 @@ Rustung demande généralement 3 pistoles par heure de travail, donc l'un de ses
 
 ### POUDRIÈRE
 
-0 Malgré le nombre d'armuriers à Middenheim, aucun fabricant d'armes à feu n'est installé en ville. Même si techniquement, les armes à feu ne sont pas illégales à Middenheim, l'aversion d'Ulric à leur égard est connue de tous. Un Personnage qui cherche à profiter de cette lacune du marché retrouve son commerce envahi d'une manifestation de zélotes ulricains en colère.
+- Malgré le nombre d'armuriers à Middenheim, aucun fabricant d'armes à feu n'est installé en ville. Même si techniquement, les armes à feu ne sont pas illégales à Middenheim, l'aversion d'Ulric à leur égard est connue de tous. Un Personnage qui cherche à profiter de cette lacune du marché retrouve son commerce envahi d'une manifestation de zélotes ulricains en colère.
 
 ### **Les ciriers de Klaus Kerzer**
 
@@ -1238,7 +1238,7 @@ Pour Eva Dietrich de la Lune Rouge, la taverne est un lieu de chasse qu'elle aff
 
 ### RELATIONS MANQUÉES
 
-0 Un culte secret et un gang du crime organisé ont beau se réunir ici, ces derniers seraient furieux d'apprendre l'existence des premiers. Informer une organisation de la présence de l'autre pourrait déclencher une guerre secrète peu conventionnelle.
+- Un culte secret et un gang du crime organisé ont beau se réunir ici, ces derniers seraient furieux d'apprendre l'existence des premiers. Informer une organisation de la présence de l'autre pourrait déclencher une guerre secrète peu conventionnelle.
 
 ### **Les Céramiques de Topfer**
 
@@ -1250,7 +1250,7 @@ Plusieurs séchoirs sont disposés le long des murs à côté du four à cérami
 
 ### EN DIRECT DES MARAIS
 
-0 Topfer a récemment passé un accord commercial avec un mineur qui récolte une argile de très bonne qualité aux frontières du Nordland. Tout ce que cet homme demande en échange des livraisons fréquentes de matériaux bruts, ce sont quelques créations de poterie chaque mois. Cependant, il s'agit de tasses et de pots plus adaptés aux mains d'un ogre que d'un humain. Topfer commence à se demander à quoi peuvent bien servir ses marchandises, et qui est le destinataire final de son travail. Si ses soupçons s'avèrent fondés, il pourrait s'attirer des ennuis. Commercer avec des créatures comme les fimirs est interdit à Middenheim, et puni d'un long séjour en prison ainsi que d'au moins trois formes des plus douces tortures.
+- Topfer a récemment passé un accord commercial avec un mineur qui récolte une argile de très bonne qualité aux frontières du Nordland. Tout ce que cet homme demande en échange des livraisons fréquentes de matériaux bruts, ce sont quelques créations de poterie chaque mois. Cependant, il s'agit de tasses et de pots plus adaptés aux mains d'un ogre que d'un humain. Topfer commence à se demander à quoi peuvent bien servir ses marchandises, et qui est le destinataire final de son travail. Si ses soupçons s'avèrent fondés, il pourrait s'attirer des ennuis. Commercer avec des créatures comme les fimirs est interdit à Middenheim, et puni d'un long séjour en prison ainsi que d'au moins trois formes des plus douces tortures.
 
 ### **Le Pion Vermillon**
 
@@ -1267,8 +1267,8 @@ Lorsque le client revient, Lukas lui révèle les capacités et l'histoire de l'
 
 ### LE DÉMON DE L'ARMOIRE
 
-- 0 Le véritable nom de Lukas est Duri Drumnisson, autrefois un membre loyal du clan de Karak Hirn. Il est parti à l'aventure et a découvert l'Armoire démoniaque dans le repaire d'un démoniste de Tzeentch du nom de Vexx l'Instable. Vexx, toujours en vie, essaie de découvrir ce qu'il est advenu de son précieux bien. S'il venait à contacter la Couronne Rouge ou la Main Pourpre, Lukas y gagnerait des ennemis puissants.
-- 0 Les gardes du corps le protègent avec loyauté, car il les paie suffisamment. Cependant, ils ne sont pas complètement à l'aise à l'idée de travailler pour ce genre de commerce : il est jugé inapproprié pour un nain de s'intéresser aux artefacts magiques. Lukas pâtit d'une rotation importante de personnel et cherche constamment de nouveaux gardes du corps. Un Personnage nain avec une expérience militaire recevrait une proposition d'embauche de la part de Lukas, qui soutient que la chambre forte ne contient rien de spécial.
+- Le véritable nom de Lukas est Duri Drumnisson, autrefois un membre loyal du clan de Karak Hirn. Il est parti à l'aventure et a découvert l'Armoire démoniaque dans le repaire d'un démoniste de Tzeentch du nom de Vexx l'Instable. Vexx, toujours en vie, essaie de découvrir ce qu'il est advenu de son précieux bien. S'il venait à contacter la Couronne Rouge ou la Main Pourpre, Lukas y gagnerait des ennemis puissants.
+- Les gardes du corps le protègent avec loyauté, car il les paie suffisamment. Cependant, ils ne sont pas complètement à l'aise à l'idée de travailler pour ce genre de commerce : il est jugé inapproprié pour un nain de s'intéresser aux artefacts magiques. Lukas pâtit d'une rotation importante de personnel et cherche constamment de nouveaux gardes du corps. Un Personnage nain avec une expérience militaire recevrait une proposition d'embauche de la part de Lukas, qui soutient que la chambre forte ne contient rien de spécial.
 
 ### OBJET MAGIQUES À VENDRE
 
@@ -1358,7 +1358,7 @@ Même si de tels événements sont rares, ils peuvent constituer une source de t
 
 Toujours à l'affût d'une opportunité d'engendrer des bénéfices, Heidi Klump n'a pas perdu de temps à se lamenter de la tournure des événements, et a eu l'idée de parrainer des expéditions de chasse durant lesquelles l'élite de Middenheim peut apprendre à pister, tuer et dépecer son propre loup.
 
-0 Heidi a le flair pour savoir qui fait parler d'elle en ville, et si un Personnage se fait connaître pour ses exploits héroïques, elle peut lui proposer de l'habiller avec ses toutes dernières créations. Cela pourrait causer des soucis entre les Personnages et les zélotes Frères Loups si ces créations venaient à comporter de la fourrure de loup.
+- Heidi a le flair pour savoir qui fait parler d'elle en ville, et si un Personnage se fait connaître pour ses exploits héroïques, elle peut lui proposer de l'habiller avec ses toutes dernières créations. Cela pourrait causer des soucis entre les Personnages et les zélotes Frères Loups si ces créations venaient à comporter de la fourrure de loup.
 
 
 <span id="page-76-0" data-folio="74"></span>### **Luigi et Salvatore**
@@ -1369,7 +1369,7 @@ Le secret du succès de la boutique est qu'elle propose une vaste sélection de 
 
 ### LE MARCHÉ NOIR DE LUXE
 
-0 Les Personnages qui connaissent les boutiques Luigi et Salvatore en d'autres endroits de l'Empire se doutent que la boutique est une façade qui cache une activité de contrebande complexe. Dans le cas de la branche de Middenheim, la menace des Petits Rois a jusqu'à maintenant réfréné le côté criminel des activités de la boutique. Gilbertus a été chargé de passer un accord avec les barons du crime de Middenheim, mais ces derniers méprisent Luigi et Salvatore pour leur dévouement envers Ranald, et il n'a pour l'instant fait aucun progrès.
+- Les Personnages qui connaissent les boutiques Luigi et Salvatore en d'autres endroits de l'Empire se doutent que la boutique est une façade qui cache une activité de contrebande complexe. Dans le cas de la branche de Middenheim, la menace des Petits Rois a jusqu'à maintenant réfréné le côté criminel des activités de la boutique. Gilbertus a été chargé de passer un accord avec les barons du crime de Middenheim, mais ces derniers méprisent Luigi et Salvatore pour leur dévouement envers Ranald, et il n'a pour l'instant fait aucun progrès.
 
 
 <span id="page-77-0" data-folio="75"></span>### **Bureaux de l'École impériale d'ingénierie**
@@ -1388,8 +1388,8 @@ L'auberge est également un point de départ favori des jeunes gaillards qui sor
 
 ### VIRÉE NOCTURNE
 
-- 0 Rudolf et Sigrid comptent parmi les quelques criminels professionnels de la ville à prendre le culte de Ranald très au sérieux. En de rares occasions, on peut les apercevoir présenter leurs hommages au sanctuaire du Cinquième Doigt, à Westor. Ils sont ambitieux et vindicatifs, et n'apprécient pas qu'on essaie de les faire chanter. Toutefois, ni l'un ni l'autre ne sont sanguinaires, et leurs revanches consistent généralement à priver les autres de leurs précieux biens.
-- 0 Le couple est offensé par les excès violents des Petits Rois, et si on leur proposait une méthode pour voler les barons du crime de Middenheim, ils n'hésiteraient probablement pas longtemps.
+- Rudolf et Sigrid comptent parmi les quelques criminels professionnels de la ville à prendre le culte de Ranald très au sérieux. En de rares occasions, on peut les apercevoir présenter leurs hommages au sanctuaire du Cinquième Doigt, à Westor. Ils sont ambitieux et vindicatifs, et n'apprécient pas qu'on essaie de les faire chanter. Toutefois, ni l'un ni l'autre ne sont sanguinaires, et leurs revanches consistent généralement à priver les autres de leurs précieux biens.
+- Le couple est offensé par les excès violents des Petits Rois, et si on leur proposait une méthode pour voler les barons du crime de Middenheim, ils n'hésiteraient probablement pas longtemps.
 
 ### **Sanctuaire d'Handrich**
 
@@ -1399,7 +1399,7 @@ Au cours de la journée, les marchands qui passent à côté du sanctuaire jette
 
 ### AIDE-TOI, TOI-MÊME
 
-0 Quelques fois, un mendiant ou un gamin des rues particulièrement culotté entre dans le quartier et tente de voler quelques pistoles lorsque tout le monde a le dos tourné. Tant qu'il n'y a pas de témoin, ces crimes ne sont pas pris au sérieux. La Garde est trop occupée pour s'intéresser à des pièces qu'on a laissées traîner en public, et les marchands sont plus que ravis de suggérer que ces chapardages comptent comme les dons charitables qu'ils sont censés faire. Toutefois, si un voleur était pris à piller le sanctuaire en flagrant délit, la Garde n'hésiterait pas à lui imposer un châtiment exemplaire sévère.
+- Quelques fois, un mendiant ou un gamin des rues particulièrement culotté entre dans le quartier et tente de voler quelques pistoles lorsque tout le monde a le dos tourné. Tant qu'il n'y a pas de témoin, ces crimes ne sont pas pris au sérieux. La Garde est trop occupée pour s'intéresser à des pièces qu'on a laissées traîner en public, et les marchands sont plus que ravis de suggérer que ces chapardages comptent comme les dons charitables qu'ils sont censés faire. Toutefois, si un voleur était pris à piller le sanctuaire en flagrant délit, la Garde n'hésiterait pas à lui imposer un châtiment exemplaire sévère.
 
 
 <span id="page-78-0" data-folio="76"></span>considèrent généralement que les habitants du nord de la cité sont plutôt aisés. Il y a moins d'un siècle, le Nordtor était l'un des quartiers les plus prisés. Aujourd'hui, il tombe en ruine et semble négligé ; les rangées de maisons mitoyennes jadis si fières ont été découpées en appartements plus petits qui hébergent de nombreuses familles. Si l'endroit ne donne pas une impression de zone de nondroit et de pauvreté comme l'Altquartier ou Ostwald, certainement pas respectable pour autant. D'année en année, son délabrement s'accroît et sa réputation s'effondre.
@@ -1424,7 +1424,7 @@ Les prix des billets varient selon l'événement et la qualité des sièges. Pou
 
 ### MAUVAIS ESPRIT
 
-0 Le culte de Morr s'est montré étrangement réticent à enquêter sur la Geist Haus ou à y effectuer un exorcisme. Si les Personnages tentaient de comprendre pourquoi personne ne semble s'être attaqué au caractère hanté de la maison, ils pourraient découvrir de la corruption au sein du culte, un de ses membres recevant des pots-de-vin pour garantir la continuité de la production de Poudre hilarante.
+- Le culte de Morr s'est montré étrangement réticent à enquêter sur la Geist Haus ou à y effectuer un exorcisme. Si les Personnages tentaient de comprendre pourquoi personne ne semble s'être attaqué au caractère hanté de la maison, ils pourraient découvrir de la corruption au sein du culte, un de ses membres recevant des pots-de-vin pour garantir la continuité de la production de Poudre hilarante.
 
 
 <span id="page-79-0" data-folio="77"></span>### **Presse Sentinelle**
@@ -1451,8 +1451,8 @@ Gerhard aime également jouer un tour aux visiteurs qui s'écroulent dans la tav
 
 # À SE DÉFONCER LE CRÂNE
 
-- 0 Gerhard a récemment été recruté par le culte du Crâne Écarlate. Ces fidèles de Khorne connaissent depuis longtemps l'existence d'une chambre secrète accessible depuis la cave de la taverne, et maintenant que son propriétaire a rejoint leurs rangs, ils l'utilisent pour des sacrifices rituels. Gerhard a conscience de l'importance du secret, et s'assure qu'aucun de ses clients réguliers n'entre en contact avec les cultistes.
-- 0 Gerhard fait affaire avec Hubert Stilburg, des Bières du Dragon. Gerhard soupçonne Hubert de produire des poisons pour « l'Homme », et espère obtenir son appui. Un culte de Khorne et une bande organisée de criminels pourraient bien se rendre mutuellement quelques services malfaisants s'ils venaient à coopérer.
+- Gerhard a récemment été recruté par le culte du Crâne Écarlate. Ces fidèles de Khorne connaissent depuis longtemps l'existence d'une chambre secrète accessible depuis la cave de la taverne, et maintenant que son propriétaire a rejoint leurs rangs, ils l'utilisent pour des sacrifices rituels. Gerhard a conscience de l'importance du secret, et s'assure qu'aucun de ses clients réguliers n'entre en contact avec les cultistes.
+- Gerhard fait affaire avec Hubert Stilburg, des Bières du Dragon. Gerhard soupçonne Hubert de produire des poisons pour « l'Homme », et espère obtenir son appui. Un culte de Khorne et une bande organisée de criminels pourraient bien se rendre mutuellement quelques services malfaisants s'ils venaient à coopérer.
 
 ### **Orphelinat du Refuge de l'Hiver**
 
@@ -1522,7 +1522,7 @@ Le parchemin manuscrit coûte 6 pistoles par feuille, tandis que le papier véli
 
 ### AVERTISSEMENT
 
-0 Les scriptoriums exercent une influence considérable et utilisent actuellement tout leur pouvoir pour résister à la concurrence des presses d'imprimerie. Jusqu'à présent, ils sont parvenus à bloquer les tentatives des imprimeurs d'établir une guilde dans la cité, et espèrent parvenir à les empêcher de se développer. Si les Personnages ont pris connaissance d'informations sensibles politiquement parlant au sujet des imprimeurs, par exemple les opinions radicales du vieil Otto, le scriptorium serait prêt à payer pour en savoir plus.
+- Les scriptoriums exercent une influence considérable et utilisent actuellement tout leur pouvoir pour résister à la concurrence des presses d'imprimerie. Jusqu'à présent, ils sont parvenus à bloquer les tentatives des imprimeurs d'établir une guilde dans la cité, et espèrent parvenir à les empêcher de se développer. Si les Personnages ont pris connaissance d'informations sensibles politiquement parlant au sujet des imprimeurs, par exemple les opinions radicales du vieil Otto, le scriptorium serait prêt à payer pour en savoir plus.
 
 ### **La coutellerie d'Irinka**
 
@@ -1534,7 +1534,7 @@ Peu de Strigany résident à Middenheim, et Irinka se retrouve souvent interpell
 
 ### À COUTEAUX TIRÉS
 
-0 Karl, de la Presse Sentinelle, veut empoisonner un peu plus encore la vie d'Irinka, en imprimant un pamphlet accusant les immigrés comme elle d'être la cause des malheurs de Middenheim. Lorsqu'il sera publié, la foule de ses soutiens qui manifeste actuellement devant l'ambassade impériale pourrait bien se lasser du manque d'attention que leur accordent les diplomates et se regrouper devant la boutique d'Irinka.
+- Karl, de la Presse Sentinelle, veut empoisonner un peu plus encore la vie d'Irinka, en imprimant un pamphlet accusant les immigrés comme elle d'être la cause des malheurs de Middenheim. Lorsqu'il sera publié, la foule de ses soutiens qui manifeste actuellement devant l'ambassade impériale pourrait bien se lasser du manque d'attention que leur accordent les diplomates et se regrouper devant la boutique d'Irinka.
 
 
 <span id="page-82-0" data-folio="80"></span>### **Apothicairerie de Karbunkel**
@@ -1545,7 +1545,7 @@ Le chantage commença peu après. Dans un premier temps, Gluckstein a seulement 
 
 ### GARDE RAPPROCHÉE
 
-0 Velma pourrait approcher les Personnages appropriés pour leur demander de lui servir de gardes du corps. Ceux-ci pourraient également simplement être de passage devant l'atelier de la halfling au moment où les tueurs passent à l'attaque. Il appartient au MJ de déterminer les nombres et les profils de ces cultistes mineurs, mais ils portent tous un tatouage d'une main pourpre, qui devrait sembler familier aux Personnages.
+- Velma pourrait approcher les Personnages appropriés pour leur demander de lui servir de gardes du corps. Ceux-ci pourraient également simplement être de passage devant l'atelier de la halfling au moment où les tueurs passent à l'attaque. Il appartient au MJ de déterminer les nombres et les profils de ces cultistes mineurs, mais ils portent tous un tatouage d'une main pourpre, qui devrait sembler familier aux Personnages.
 
 # **Komission pour la Santé, l'Éducation et le Bien-être**
 
@@ -1563,7 +1563,7 @@ L'entrée est réservée aux membres. L'adhésion coûte 2 CO par an, et les non
 
 Le ménestrel de la cour Rallane Lafarel visite régulièrement la Lune Chantante, y donnant parfois un récital impromptu et, si l'humeur lui en dit, se joignant aux musiciens de la maison. Allavandrel Fanmaris, le Grand veneur, est également un client régulier, et les elfes font parfois venir Dieter Schmiedehammer dans le club dans l'espoir qu'il se cultive un peu. Dans certains quartiers, la rumeur voudrait que Rallane et Allavandrel se disputent amicalement l'affection de Kirista. La vérité est cependant qu'ils apprécient simplement leur compagnie mutuelle et aiment discuter, plaisanter et flirter.
 
-0 La Lune Chantante est réputée être un cabaret inhabituel. Des cracheurs de feu, des contorsionnistes, des virtuoses de l'évasion et d'autres artistes du genre se produisent souvent ici, et leurs spectacles sont de meilleure qualité que ce que l'on peut voir dans les rues. La Lune Chantante se targue également d'accueillir sur scène les meilleurs musiciens en dehors du Collège royal de Musique ; les Personnages ayant un talent pour la représentation pourraient y trouver des mécènes.
+- La Lune Chantante est réputée être un cabaret inhabituel. Des cracheurs de feu, des contorsionnistes, des virtuoses de l'évasion et d'autres artistes du genre se produisent souvent ici, et leurs spectacles sont de meilleure qualité que ce que l'on peut voir dans les rues. La Lune Chantante se targue également d'accueillir sur scène les meilleurs musiciens en dehors du Collège royal de Musique ; les Personnages ayant un talent pour la représentation pourraient y trouver des mécènes.
 
 ### **La Chute du Templier**
 
@@ -1574,8 +1574,8 @@ Les cocktails de La Chute du Templier sont extraordinaires. Vendu à 4 sous de c
 
 ### LUTTES D'INTÉRÊTS
 
-- 0 Les nobles Helstein ont ajouté plus de soldats armés à leur suite que ce que la loi ne les y autorise, et risquent à présent de se voir condamner par le Graf. Aussi longtemps qu'Astrid s'efforce d'apaiser les prêtres d'Ulric, ceux-ci acceptent de fermer les yeux. Cependant, si la Komission continue à autoriser l'École Gragh Mar à décider de son propre programme, un prêtre d'Ulric un peu politicien pourrait envisager de forcer la situation en se servant des activités privées et professionnelles d'Astrid. Bien entendu, ce prêtre ne souhaiterait pas proférer ces menaces en personne, mais pourrait se tourner vers les Personnages pour leur demander d'agir en son nom.
-- 0 L'aide peut parfois venir d'où on l'attend le moins. La Communauté Tinéenne verse régulièrement des donations à la Komission et n'apprécierait guère de voir celle-ci confrontée à des difficultés inacceptables. Après tout, sans leur bonne réputation, le fait que leurs dirigeants vénèrent Nurgle pourrait finir par se savoir. Si un Personnage semble menacer la Komission, il se retrouvera visé par ce culte inhabituel.
+- Les nobles Helstein ont ajouté plus de soldats armés à leur suite que ce que la loi ne les y autorise, et risquent à présent de se voir condamner par le Graf. Aussi longtemps qu'Astrid s'efforce d'apaiser les prêtres d'Ulric, ceux-ci acceptent de fermer les yeux. Cependant, si la Komission continue à autoriser l'École Gragh Mar à décider de son propre programme, un prêtre d'Ulric un peu politicien pourrait envisager de forcer la situation en se servant des activités privées et professionnelles d'Astrid. Bien entendu, ce prêtre ne souhaiterait pas proférer ces menaces en personne, mais pourrait se tourner vers les Personnages pour leur demander d'agir en son nom.
+- L'aide peut parfois venir d'où on l'attend le moins. La Communauté Tinéenne verse régulièrement des donations à la Komission et n'apprécierait guère de voir celle-ci confrontée à des difficultés inacceptables. Après tout, sans leur bonne réputation, le fait que leurs dirigeants vénèrent Nurgle pourrait finir par se savoir. Si un Personnage semble menacer la Komission, il se retrouvera visé par ce culte inhabituel.
 
 <span id="page-83-0" data-folio="81"></span>incalculable d'alcools infusés dans l'estomac d'un petit chien autrefois féroce mais à présent éviscéré. Si les cocktails sont clairement l'attraction principale en termes de boissons, et si l'on récompense même d'une boisson offerte quiconque invente une nouvelle recette, La Chute du Templier possède également une petite réserve de vins mal entretenue. Quiconque ose demander de la bière ou de l'hydromel ici est immédiatement ostracisé.
 
@@ -1600,8 +1600,8 @@ Johann Stallart, un ruffian imposant et barbu ayant de nombreuses relations dans
 
 ### BONJOUR AUX HABITUÉS
 
-- 0 La clientèle du Rat Noyé est issue de la lie de la société de la cité. Dès qu'un étranger entre dans le bar principal, toutes les conversations cessent. De nombreuses paires d'yeux injectés de sang suivront ses moindres mouvement, et deux brutes iront se poster devant la porte pour bloquer la sortie.
-- 0 Les Personnages qui paraissent riches seront certainement volés, dans la taverne elle-même ou à l'extérieur au moment de sortir. Johann ferme les yeux sur ces agissements, estimant que quiconque se rend ici sans s'y être préparé mérite son sort. Qui plus est, il reçoit généralement sa part des profits.
+- La clientèle du Rat Noyé est issue de la lie de la société de la cité. Dès qu'un étranger entre dans le bar principal, toutes les conversations cessent. De nombreuses paires d'yeux injectés de sang suivront ses moindres mouvement, et deux brutes iront se poster devant la porte pour bloquer la sortie.
+- Les Personnages qui paraissent riches seront certainement volés, dans la taverne elle-même ou à l'extérieur au moment de sortir. Johann ferme les yeux sur ces agissements, estimant que quiconque se rend ici sans s'y être préparé mérite son sort. Qui plus est, il reçoit généralement sa part des profits.
 
 ### **Clinique d'Erich**
 
@@ -1618,7 +1618,7 @@ Les Personnages pourraient bien bénéficier d'un traitement au sein de la clini
 
 ### MÉDECINE CLANDESTINE
 
-<span id="page-85-0" data-folio="83"></span>0 Erich travaille sans l'approbation de la Guilde des Médecins de Middenheim, qu'il considère comme corrompue. Si quelqu'un venait à les en informer, il se ferait des amis au sein de la guilde, mais aussi de nombreux ennemis parmi les citoyens pauvres de Middenheim.
+- <span id="page-85-0" data-folio="83"></span>Erich travaille sans l'approbation de la Guilde des Médecins de Middenheim, qu'il considère comme corrompue. Si quelqu'un venait à les en informer, il se ferait des amis au sein de la guilde, mais aussi de nombreux ennemis parmi les citoyens pauvres de Middenheim.
 
 ### **Guilde des Apothicaires**
 
@@ -1654,7 +1654,7 @@ La boutique est tenue par Josef Pfandleiher, un homme maigre et hirsute qui para
 
 ### PION D'UN PETIT ROI
 
-0 Josef est également l'un des principaux receleurs d'Ostwald et un dépositaire de « l'Homme ». Il mène ses affaires sous l'apparence d'un prêteur sur gages ordinaire et dispose de contacts, directs ou indirects, dans tout Middenheim, qui lui permettent de se débarrasser facilement des marchandises.
+- Josef est également l'un des principaux receleurs d'Ostwald et un dépositaire de « l'Homme ». Il mène ses affaires sous l'apparence d'un prêteur sur gages ordinaire et dispose de contacts, directs ou indirects, dans tout Middenheim, qui lui permettent de se débarrasser facilement des marchandises.
 
 
 <span id="page-86-0" data-folio="84"></span>### **La Guilde des Ratiers**
@@ -1665,8 +1665,8 @@ La Guilde des Ratiers est basée à l'étage supérieur de la taverne *La Maison
 
 ### DIFFICULTÉS QUOTIDIENNES
 
-- 0 La guilde n'a aucun caractère particulièrement officiel, et n'a pas le réel pouvoir de traduire en justice un ratier indépendant qui s'établirait dans la cité. Elle protège plutôt les intérêts de ses membres par l'intimidation et, lorsque cela échoue, par des tabassages en règle dans ce qu'elle appelle « La Fosse aux rats ».
-- 0 Dans les faits, la guilde est également contrôlée par « l'Homme », qui en tolère l'existence. On lui épargne généreusement la nécessité de payer pour sa protection, à condition que ses membres informent les agents de « l'Homme » des proies faciles qu'ils ont pu observer pendant leur travail.
+- La guilde n'a aucun caractère particulièrement officiel, et n'a pas le réel pouvoir de traduire en justice un ratier indépendant qui s'établirait dans la cité. Elle protège plutôt les intérêts de ses membres par l'intimidation et, lorsque cela échoue, par des tabassages en règle dans ce qu'elle appelle « La Fosse aux rats ».
+- Dans les faits, la guilde est également contrôlée par « l'Homme », qui en tolère l'existence. On lui épargne généreusement la nécessité de payer pour sa protection, à condition que ses membres informent les agents de « l'Homme » des proies faciles qu'ils ont pu observer pendant leur travail.
 
 ### **La Maison du Régent**
 
@@ -1678,7 +1678,7 @@ Un Personnage désireux de payer Wolf pour le gîte et le couvert peut le faire,
 
 ### UN VERNIS DE COURTOISIE
 
-0 La taverne est également devenue le terrain de jeu de l'équipe de Middenball d'Ostwald, les Griffes Sanglantes, et de leurs voyous déchaînés. L'équipe est parrainée par plusieurs criminels locaux, et ses membres travaillent comme intimidateurs et malfrats au service de « l'Homme ». Cependant, à l'approche du Carnaval et de son tournoi de Middenball, elle prend soin de renvoyer une image plus plaisante, et peut même se comporter de manière courtoise.
+- La taverne est également devenue le terrain de jeu de l'équipe de Middenball d'Ostwald, les Griffes Sanglantes, et de leurs voyous déchaînés. L'équipe est parrainée par plusieurs criminels locaux, et ses membres travaillent comme intimidateurs et malfrats au service de « l'Homme ». Cependant, à l'approche du Carnaval et de son tournoi de Middenball, elle prend soin de renvoyer une image plus plaisante, et peut même se comporter de manière courtoise.
 
 ### **Hospice de Shallya**
 
@@ -1688,8 +1688,8 @@ L'hospice offre également un lieu où dormir aux sans-abri de Middenheim, bien 
 
 ### UN VOISINAGE IMPITOYABLE
 
-- 0 « L'Homme » envoie ses malfrats blessés se faire soigner à l'hospice. Ce dernier n'a pas pour but de servir à cela, mais les aides-soignantes qui travaillent ici sont formées aux premiers soins et les institutions de Shallya n'ont pas pour habitude de refuser les soins. Toujours prompt à se servir de la moindre faiblesse, « l'Homme » prévoit d'exploiter l'hospice en s'assurant de saisir toute opportunité de tirer profit de ses ressources. Une espionne au service de « l'Homme » est infiltrée au sein du personnel de l'hospice, et elle informe le Petit Roi des évolutions intéressantes.
-- 0 La Communauté Tinéenne prend toujours soin de montrer ostensiblement ses efforts pour soutenir l'hospice. Il y a là une certaine ironie puisque, en tant qu'adeptes de Nurgle, ils seraient heureux de saper les efforts des fidèles de Shallya dès qu'ils en ont l'occasion. Pour l'heure, ils acceptent volontiers d'apporter leur soutien aux volontaires, mais il ne s'agit là que d'une ruse temporaire, d'une tentative d'établir la confiance avant d'accomplir leurs buts réels.
+- « L'Homme » envoie ses malfrats blessés se faire soigner à l'hospice. Ce dernier n'a pas pour but de servir à cela, mais les aides-soignantes qui travaillent ici sont formées aux premiers soins et les institutions de Shallya n'ont pas pour habitude de refuser les soins. Toujours prompt à se servir de la moindre faiblesse, « l'Homme » prévoit d'exploiter l'hospice en s'assurant de saisir toute opportunité de tirer profit de ses ressources. Une espionne au service de « l'Homme » est infiltrée au sein du personnel de l'hospice, et elle informe le Petit Roi des évolutions intéressantes.
+- La Communauté Tinéenne prend toujours soin de montrer ostensiblement ses efforts pour soutenir l'hospice. Il y a là une certaine ironie puisque, en tant qu'adeptes de Nurgle, ils seraient heureux de saper les efforts des fidèles de Shallya dès qu'ils en ont l'occasion. Pour l'heure, ils acceptent volontiers d'apporter leur soutien aux volontaires, mais il ne s'agit là que d'une ruse temporaire, d'une tentative d'établir la confiance avant d'accomplir leurs buts réels.
 
 
 <span id="page-87-0" data-folio="85"></span>### **La place**
@@ -1720,8 +1720,8 @@ Elle escroque régulièrement les nouveaux arrivants dans la cité avec la même
 
 **Possessions et particularités :** larmes à la demande, nécessaire de déguisement, 3d10 pistoles dérobées
 
-
-<span id="page-88-0" data-folio="86"></span>plus les maisons qui le composent sont étincelantes, si elles n'ont pas laissé la place à d'opulents manoirs et propriétés. Et c'est au point le plus nord et à l'ouest de la cité que se trouve Palast. Le secteur ne comporte que quelques bâtiments, et tous font partie du Middenpalaz. Ils sont tous somptueux et bien entretenus, conformément à ce que l'on pourrait attendre du palais d'une cité impériale imposante et florissante.
+# <span id="page-88-0" data-folio="86"></span>**PALAST**
+Plus un secteur est loin au nord et à l'ouest de Middenheim, plus les maisons qui le composent sont étincelantes, si elles n'ont pas laissé la place à d'opulents manoirs et propriétés. Et c'est au point le plus nord et à l'ouest de la cité que se trouve Palast. Le secteur ne comporte que quelques bâtiments, et tous font partie du Middenpalaz. Ils sont tous somptueux et bien entretenus, conformément à ce que l'on pourrait attendre du palais d'une cité impériale imposante et florissante.
 
 Le Middenpalaz lui-même siège au milieu d'un domaine vaste et extravagant, même selon les standards des Middenheimers. Le palais extérieur comprend plusieurs bâtiments différents, dont la Haute Cour (ou Cour martiale), les appartements de divers membres de la cour, officiers de la garde et consultants, et les bureaux des bureaucrates choisis par le Graf pour l'aider à gouverner efficacement son territoire.
 
@@ -1870,8 +1870,8 @@ Outre son bar à cocktails particulièrement bien fourni, l'Âne Rieur est aussi
 
 ### VICTIMES DE LA MODE
 
-- 0 Les jeunes femmes de Middenheim ont commencé à porter un nouvel accessoire à la mode : des pendentifs avec monture en étain et incrustation en verre en forme de griffe crochue. Un Personnage avec le Talent *Seconde vue* peut effectuer un Test de **Perception Très Difficile (-30)**. En cas de réussite, il remarque une légère aura de magie noire. Ces pendentifs sont en fait fabriqués et vendus par les Mangeurs du Monde dans le cadre de leur plan alambiqué pour faire revenir la liche Babrakkos à la vie.
-- 0 L'une des satires jouées au cabaret de l'Âne Rieur sousentend que le Petit Roi connu comme « l'Homme » est en réalité le baron Heinrich en personne. Ceci n'a, bien entendu, aucun sens, mais un Baron étranger s'est récemment rendu incognito à Middenheim, et y a agi en secret dans l'espoir de s'y constituer un réseau d'espionnage. Si les Personnages se penchent sur cette rumeur, ils finiront par découvrir bien plus que ce à quoi ils s'attendaient.
+- Les jeunes femmes de Middenheim ont commencé à porter un nouvel accessoire à la mode : des pendentifs avec monture en étain et incrustation en verre en forme de griffe crochue. Un Personnage avec le Talent *Seconde vue* peut effectuer un Test de **Perception Très Difficile (-30)**. En cas de réussite, il remarque une légère aura de magie noire. Ces pendentifs sont en fait fabriqués et vendus par les Mangeurs du Monde dans le cadre de leur plan alambiqué pour faire revenir la liche Babrakkos à la vie.
+- L'une des satires jouées au cabaret de l'Âne Rieur sousentend que le Petit Roi connu comme « l'Homme » est en réalité le baron Heinrich en personne. Ceci n'a, bien entendu, aucun sens, mais un Baron étranger s'est récemment rendu incognito à Middenheim, et y a agi en secret dans l'espoir de s'y constituer un réseau d'espionnage. Si les Personnages se penchent sur cette rumeur, ils finiront par découvrir bien plus que ce à quoi ils s'attendaient.
 
 
 <span id="page-93-0" data-folio="91"></span>### **Le Morrspark**
@@ -1896,8 +1896,8 @@ Les pilleurs de tombes voyagent habituellement par deux. Pour les rencontrer, il
 
 ### UNE FUNESTE AFFAIRE
 
-- 0 Une meute de goules s'est récemment installée dans les catacombes en dessous du cimetière. Elles sont affamées, car les rares cadavres qui y sont enterrés sont généralement enfermés dans de lourds sarcophages scellés par les bénédictions de Morr. La nuit, l'une des goules se glisse dans le Morrspark pour essayer d'attirer l'attention de Personnages de passage. En s'enfuyant, elle espère mener le Personnage tout droit dans une embuscade de ses congénères, et ainsi profiter d'un vrai repas.
-- 0 Pas moins de deux cultes du Chaos sont impliqués dans le trafic de cadavres à Middenheim. La Main Pourpre cherche à mettre la main sur des cadavres pour ses expériences de Nécromancie, tandis que la Communauté Tinéenne s'en sert pour ses recherches médicales peu scrupuleuses. Par conséquent, les pilleurs de tombes du secteur ont plus de travail qu'à l'accoutumée.
+- Une meute de goules s'est récemment installée dans les catacombes en dessous du cimetière. Elles sont affamées, car les rares cadavres qui y sont enterrés sont généralement enfermés dans de lourds sarcophages scellés par les bénédictions de Morr. La nuit, l'une des goules se glisse dans le Morrspark pour essayer d'attirer l'attention de Personnages de passage. En s'enfuyant, elle espère mener le Personnage tout droit dans une embuscade de ses congénères, et ainsi profiter d'un vrai repas.
+- Pas moins de deux cultes du Chaos sont impliqués dans le trafic de cadavres à Middenheim. La Main Pourpre cherche à mettre la main sur des cadavres pour ses expériences de Nécromancie, tandis que la Communauté Tinéenne s'en sert pour ses recherches médicales peu scrupuleuses. Par conséquent, les pilleurs de tombes du secteur ont plus de travail qu'à l'accoutumée.
 
 
 ### MORT SUR LE FAUSCHLAG
@@ -1929,7 +1929,7 @@ La partie basse de la tour est accessible par une petite porte en bois renforcé
 
 ### HORLOGE MÉCANIQUE
 
-0 Horst Klepper de l'École Impériale d'Ingénierie n'a qu'un rêve : observer les mécanismes qui font fonctionner l'horloge de ses propres yeux. Malheureusement, la Guilde des Ingénieurs nains n'accepterait jamais de lui révéler ses secrets. Il est assez désespéré pour en venir à payer des Personnages criminels pour s'infiltrer dans la tour et lui remettre des croquis. Les compétences essentielles à tout candidat potentiel sont une discrétion à toute épreuve et une capacité à déjouer d'éventuels pièges démoniaques.
+- Horst Klepper de l'École Impériale d'Ingénierie n'a qu'un rêve : observer les mécanismes qui font fonctionner l'horloge de ses propres yeux. Malheureusement, la Guilde des Ingénieurs nains n'accepterait jamais de lui révéler ses secrets. Il est assez désespéré pour en venir à payer des Personnages criminels pour s'infiltrer dans la tour et lui remettre des croquis. Les compétences essentielles à tout candidat potentiel sont une discrétion à toute épreuve et une capacité à déjouer d'éventuels pièges démoniaques.
 
 ### **La place de la Miséricorde**
 
@@ -1939,7 +1939,7 @@ Comme la plupart des puits de Middenheim, l'eau qui y est tirée est claire et p
 
 ### UN COUP DE MAIN SECRET
 
-0 Un Personnage capable de lire les signes secrets des Voleurs peut en apprendre beaucoup grâce au panneau d'affichage. Il pourra y lire des messages codés qui expliquent la répartition des territoires des Petits Rois, et qui indiquent qu'Alfric Demi-nez vend et achète des informations à la Maison Bretonnienne, que Bleyden peut être contacté par le biais de Kled à la Fosse à Appâts, que le Cinquième Doigt est l'un des rares endroits où les ranaldiens de la cité peuvent se rencontrer en sécurité, et que les tavernes telles que le Crâne Brisé et le Rat Noyé sont à éviter comme la peste pour quiconque n'est pas un criminel particulièrement endurci.
+- Un Personnage capable de lire les signes secrets des Voleurs peut en apprendre beaucoup grâce au panneau d'affichage. Il pourra y lire des messages codés qui expliquent la répartition des territoires des Petits Rois, et qui indiquent qu'Alfric Demi-nez vend et achète des informations à la Maison Bretonnienne, que Bleyden peut être contacté par le biais de Kled à la Fosse à Appâts, que le Cinquième Doigt est l'un des rares endroits où les ranaldiens de la cité peuvent se rencontrer en sécurité, et que les tavernes telles que le Crâne Brisé et le Rat Noyé sont à éviter comme la peste pour quiconque n'est pas un criminel particulièrement endurci.
 
 ### **SUDTOR**
 
@@ -1955,7 +1955,7 @@ Les Terriers forment une petite allée de maisons mitoyennes qui tombent presque
 
 En effet, les caves des bâtiments en ruines abritent plusieurs entrées vers les tunnels supérieurs de la cité Souterraine de Middenheim. C'est à partir de là que l'empire du crime de « l'Homme » s'étend sous Middenheim jusqu'à des repaires souterrains, des cellules du poste de Garde du Sudtor et des refuges dans d'autres secteurs.
 
-0 « L'Homme » a fait creuser un très long tunnel entre les Terriers et la Geist Haus du Nordtor (voir page 76) pour transporter des paquets de Poudre hilarante à travers la cité. La séparation de ce tunnel du reste de la Cité souterraine sans alerter les nains a coûté énormément de ressources à « l'Homme ». Des sbires lourdement armés se tiennent prêts à réduire au silence quiconque risquerait de révéler ce secret.
+- « L'Homme » a fait creuser un très long tunnel entre les Terriers et la Geist Haus du Nordtor (voir page 76) pour transporter des paquets de Poudre hilarante à travers la cité. La séparation de ce tunnel du reste de la Cité souterraine sans alerter les nains a coûté énormément de ressources à « l'Homme ». Des sbires lourdement armés se tiennent prêts à réduire au silence quiconque risquerait de révéler ce secret.
 
 
 <span id="page-96-0" data-folio="94"></span>### **Aux Sous Rutilants**
@@ -1982,7 +1982,7 @@ Ce grand bâtiment à un étage était autrefois un entrepôt. Aujourd'hui, un p
 
 L'hospice est tenu par la Guilde des Manouvriers au profit de ses membres, mais la plupart de ses frais sont financés par les dons d'un certain Wolfgang Bandpater, dont le buste trône sur un socle dans le hall du bâtiment. Bandpater est en réalité un associé de « l'Homme », et l'un des pires rançonneurs de la cité. L'hospice est utilisé par ses hommes de différentes manières : comme un refuge, un entrepôt pour la contrebande, un lieu de rendez-vous et un point de recrutement.
 
-0 En tant que membre éminent de la Guilde des Marchands, Bandpater veille à ce qu'il ne soit associé à l'hospice que pour son rôle de philanthrope. Les Personnages qui s'intéressent à la vie criminelle de la cité découvriront que Bandpater est particulièrement déterminé à préserver son image de citoyen respectable, et que les personnes susceptibles de révéler sa véritable nature finissent par être jetées du haut de la Falaise des Soupirs.
+- En tant que membre éminent de la Guilde des Marchands, Bandpater veille à ce qu'il ne soit associé à l'hospice que pour son rôle de philanthrope. Les Personnages qui s'intéressent à la vie criminelle de la cité découvriront que Bandpater est particulièrement déterminé à préserver son image de citoyen respectable, et que les personnes susceptibles de révéler sa véritable nature finissent par être jetées du haut de la Falaise des Soupirs.
 
 ### **Le poste de Garde du Sudtor**
 
@@ -1994,7 +1994,7 @@ Le poste de Sudtor est géré par le capitaine Houschäng Hackett. Il prend les 
 
 ### UN TANTINET DANGEREUX
 
-0 Hilberry est l'un des deux alchimistes expérimentés qui travaillent pour « l'Homme », l'autre étant Waldtraud Gerber, qui travaille à la Geist Haus du Nordtor. Waldtraud et Hilberry savent tous les deux qu'ils ont un concurrent, mais ils ne se connaissent pas. « L'Homme » se satisfait de cette situation, car il peut pousser ses alchimistes à se dépasser mutuellement sans craindre qu'ils ne finissent par s'entretuer. Hilberry joue le jeu, mais il envisage de recruter des enquêteurs pour en apprendre plus sur son rival.
+- Hilberry est l'un des deux alchimistes expérimentés qui travaillent pour « l'Homme », l'autre étant Waldtraud Gerber, qui travaille à la Geist Haus du Nordtor. Waldtraud et Hilberry savent tous les deux qu'ils ont un concurrent, mais ils ne se connaissent pas. « L'Homme » se satisfait de cette situation, car il peut pousser ses alchimistes à se dépasser mutuellement sans craindre qu'ils ne finissent par s'entretuer. Hilberry joue le jeu, mais il envisage de recruter des enquêteurs pour en apprendre plus sur son rival.
 
 
 <span id="page-97-0" data-folio="95"></span>### **Agna Lottrisdottir**
@@ -2050,7 +2050,7 @@ Les eaux ont la réputation de réduire les risques de mutation, et ils sont don
 
 ### ÉPICENTRE ÉPIDÉMIQUE
 
-0 Selon les Doktors corrompus de la Communauté Tinéenne, s'ils arrivaient à introduire une infection dans les eaux thermales, ils pourraient étudier les effets d'une épidémie chez de nombreuses personnes à la fois. Cependant, les échantillons de maladie qu'ils ont réussi à infiltrer dans les bains n'ont eu aucun effet. Ils supposent qu'une bénédiction de Shallya élimine toute trace de contamination dans l'eau, et que seul un grand affront à la déesse permettrait d'exposer les bains à leurs expériences.
+- Selon les Doktors corrompus de la Communauté Tinéenne, s'ils arrivaient à introduire une infection dans les eaux thermales, ils pourraient étudier les effets d'une épidémie chez de nombreuses personnes à la fois. Cependant, les échantillons de maladie qu'ils ont réussi à infiltrer dans les bains n'ont eu aucun effet. Ils supposent qu'une bénédiction de Shallya élimine toute trace de contamination dans l'eau, et que seul un grand affront à la déesse permettrait d'exposer les bains à leurs expériences.
 
 ### **Le Mémorial de la Peste noire**
 
@@ -2060,7 +2060,7 @@ Une plaque aux pieds de la statue explique qu'il s'agit du graf Gunthar, qui ré
 
 ### SERMENTS D'HYPOCRITES
 
-0 La statue accuse son âge, et beaucoup de détails sont perdus sous une épaisse couche de vert-de-gris. La Communauté Tinéenne a récemment proposé de financer la restauration de la statue, à condition qu'une petite plaque commémorative commémorant ses propres succès et contributions pour la santé publique de l'Empire soit ajoutée au socle. Il ne s'agit que d'une cynique opération de communication de la part de la Communauté, dont nombre de ses membres vénèrent Nurgle, le Dieu de la Peste.
+- La statue accuse son âge, et beaucoup de détails sont perdus sous une épaisse couche de vert-de-gris. La Communauté Tinéenne a récemment proposé de financer la restauration de la statue, à condition qu'une petite plaque commémorative commémorant ses propres succès et contributions pour la santé publique de l'Empire soit ajoutée au socle. Il ne s'agit que d'une cynique opération de communication de la part de la Communauté, dont nombre de ses membres vénèrent Nurgle, le Dieu de la Peste.
 
 ### **La Guilde des Médecins**
 
@@ -2083,7 +2083,7 @@ Estelle Celadell s'occupe de la population elfique, mais elle ramène souvent la
 
 Himbo Wobbulbeli est un historien halfling joyeux et serviable qui se fera toujours un plaisir de discuter avec ses congénères qui visitent la cité. Comme la plupart des historiens halflings, il se spécialise dans la généalogie, et il parvient toujours à trouver les proches de ceux affiliés aux clans de Middenheim.
 
-0 Estelle n'a pas été exilée de la Laurelorn ; c'est en réalité un agent envoyé par la Reine. Pour les Éonirs, son histoire de bandits peut être interprétée comme une invitation à parler discrètement des affaires courantes. Il est possible de l'encourager à en dire davantage en réussissant un Test de **Ragot Très Difficile (–30)**. Dans ce cas, elle révélera aux autres elfes des bois l'existence de la Clairière aux Songes dans le Königsgarten (voir page 66).
+- Estelle n'a pas été exilée de la Laurelorn ; c'est en réalité un agent envoyé par la Reine. Pour les Éonirs, son histoire de bandits peut être interprétée comme une invitation à parler discrètement des affaires courantes. Il est possible de l'encourager à en dire davantage en réussissant un Test de **Ragot Très Difficile (–30)**. Dans ce cas, elle révélera aux autres elfes des bois l'existence de la Clairière aux Songes dans le Königsgarten (voir page 66).
 
 ### **Le Grand Temple d'Ulric**
 
@@ -2131,8 +2131,8 @@ La fondation de ce pénitencier dans les Monts du Milieu était autrefois consid
 
 ### DÉSASTRE MINIER
 
-- 0 Yarrick est un nain avide qui vit dans la crainte d'une révolte des prisonniers placés sous sa responsabilité. Il possède des contacts parmi les esclavagistes bretonniens, et il leur revend les prisonniers qu'il considère trop grands, forts ou insoumis. Ces prisonniers sont alors officiellement portés disparus et présumés morts suite à un éboulement ou à une bagarre générale. Ils se font ensuite arracher la langue, puis ils sont transportés jusqu'à la taverne Le Renard et la Couronne, à Salzenmund, où des esclavagistes paient généreusement pour cette marchandise particulière.
-- 0 Quant aux mines, elles se trouvent sur un petit territoire des Monts du Milieu qui constitue tout ce qu'il reste des terres de la famille von Kärzdburger. Ces derniers ne sont pas au courant du commerce d'esclaves commis par Yarrick, et s'ils venaient à en prendre connaissance, ils le sermonneraient publiquement. En privé, ils maudiraient leur propre stupidité de ne pas y avoir pensé eux-mêmes, et ils solliciteraient à nouveau Yarrick pour travailler secrètement pour eux.
+- Yarrick est un nain avide qui vit dans la crainte d'une révolte des prisonniers placés sous sa responsabilité. Il possède des contacts parmi les esclavagistes bretonniens, et il leur revend les prisonniers qu'il considère trop grands, forts ou insoumis. Ces prisonniers sont alors officiellement portés disparus et présumés morts suite à un éboulement ou à une bagarre générale. Ils se font ensuite arracher la langue, puis ils sont transportés jusqu'à la taverne Le Renard et la Couronne, à Salzenmund, où des esclavagistes paient généreusement pour cette marchandise particulière.
+- Quant aux mines, elles se trouvent sur un petit territoire des Monts du Milieu qui constitue tout ce qu'il reste des terres de la famille von Kärzdburger. Ces derniers ne sont pas au courant du commerce d'esclaves commis par Yarrick, et s'ils venaient à en prendre connaissance, ils le sermonneraient publiquement. En privé, ils maudiraient leur propre stupidité de ne pas y avoir pensé eux-mêmes, et ils solliciteraient à nouveau Yarrick pour travailler secrètement pour eux.
 
 ### **L'Aigle Déployé**
 
@@ -2144,7 +2144,7 @@ Pendant la journée, L'Aigle Déployé est plus calme, et les citoyens normaux p
 
 # DES SOIRÉES SOMBRES ET PÉRILLEUSES
 
-0 Les chevaliers n'ont pas un mauvais fond, mais ils considèrent la taverne comme leur territoire, et ils ont tendance à taquiner les autres clients une fois la nuit tombée. Ils ont l'habitude de qualifier de « sigmarite » quiconque n'est pas clairement ulricain, et ils sont particulièrement acerbes avec les personnes associées à d'autres ordres de chevaliers. Lorsqu'une dispute éclate, ce sont de joyeux bagarreurs qui s'attendent à ce que chacun respecte un code de l'honneur bien particulier : quelle que soit la violence de la confrontation, tous les participants doivent ensuite oublier les injures et blessures qu'ils ont subies. Si une plainte est déposée contre les chevaliers, les autorités locales prendront leur défense.
+- Les chevaliers n'ont pas un mauvais fond, mais ils considèrent la taverne comme leur territoire, et ils ont tendance à taquiner les autres clients une fois la nuit tombée. Ils ont l'habitude de qualifier de « sigmarite » quiconque n'est pas clairement ulricain, et ils sont particulièrement acerbes avec les personnes associées à d'autres ordres de chevaliers. Lorsqu'une dispute éclate, ce sont de joyeux bagarreurs qui s'attendent à ce que chacun respecte un code de l'honneur bien particulier : quelle que soit la violence de la confrontation, tous les participants doivent ensuite oublier les injures et blessures qu'ils ont subies. Si une plainte est déposée contre les chevaliers, les autorités locales prendront leur défense.
 
 ### **Le temple de Verena**
 
@@ -2214,7 +2214,7 @@ Plusieurs salles privatives sont proposées au premier étage, et depuis peu, ce
 
 ### DE L'IMPORTANCE DE BIEN CHOISIR SES MOTS
 
-0 Les Personnages, qui passent beaucoup de temps à la taverne de la Cloche et du Seau, seront tôt ou tard interrogés sur leur position quant à l'idée d'un Nordland indépendant. Ils feraient bien de faire très attention à leur réponse, car les von Gausser (qui soutiennent la sécession) et les von Nikse (qui souhaitent rester avec Middenheim) ont tous deux des espions parmi la clientèle.
+- Les Personnages, qui passent beaucoup de temps à la taverne de la Cloche et du Seau, seront tôt ou tard interrogés sur leur position quant à l'idée d'un Nordland indépendant. Ils feraient bien de faire très attention à leur réponse, car les von Gausser (qui soutiennent la sécession) et les von Nikse (qui souhaitent rester avec Middenheim) ont tous deux des espions parmi la clientèle.
 
 ### **Le Cinquième Doigt**
 
@@ -2237,7 +2237,7 @@ Outre son travail au bénéfice des malades et des pauvres, le temple de Shallya
 
 ### UNE ABSENCE REMARQUÉE
 
-<span id="page-104-0" data-folio="102"></span>0 Luigi Pavarotti, le médecin de la cour, ne se rend jamais au temple pour rendre hommage à Shallya. Isolde hésite à considérer cela comme une forme de snobisme, mais elle est curieuse de savoir pourquoi il n'est jamais venu pour la moindre visite de courtoisie. Si les Personnages la lancent sur ce sujet, cette prêtresse normalement très diplomate pourra leur faire part de ses doutes au sujet de Luigi.
+- <span id="page-104-0" data-folio="102"></span>Luigi Pavarotti, le médecin de la cour, ne se rend jamais au temple pour rendre hommage à Shallya. Isolde hésite à considérer cela comme une forme de snobisme, mais elle est curieuse de savoir pourquoi il n'est jamais venu pour la moindre visite de courtoisie. Si les Personnages la lancent sur ce sujet, cette prêtresse normalement très diplomate pourra leur faire part de ses doutes au sujet de Luigi.
 
 ### **La résidence Nikse**
 
@@ -2253,7 +2253,7 @@ La famille Nikse est dirigée par le baron Werner von Nikse, un homme aussi corp
 
 ### LAQUAIS DU GRAF
 
-0 En raison de son opinion, le baron est devenu l'un des hommes les plus détestés du Nordland. De scabreuses théories du complot qui associent la mort de sa fille à des ordres émis par le baron en collusion avec le Graf sont répandues par des agents rebelles qui soutiennent la sécession de la province.
+- En raison de son opinion, le baron est devenu l'un des hommes les plus détestés du Nordland. De scabreuses théories du complot qui associent la mort de sa fille à des ordres émis par le baron en collusion avec le Graf sont répandues par des agents rebelles qui soutiennent la sécession de la province.
 
 ### **Le sanctuaire de Manann**
 
@@ -2362,7 +2362,7 @@ Le culte l'approvisionne en sujets pour ses expériences. Cette opération est m
 
 ### MAIN D'ŒUVRE MORTE
 
-0 Les charretiers et les muletiers (qui sont tous des cultistes) travaillent dans la cour pendant la journée, mais la Main Pourpre utilise des zombies pour faire la majorité du travail la nuit. Si quelqu'un venait à jeter un œil derrière les portes de 2,5 mètres de haut, il verrait des morts-vivants balayer la cour et charger des chariots.
+- Les charretiers et les muletiers (qui sont tous des cultistes) travaillent dans la cour pendant la journée, mais la Main Pourpre utilise des zombies pour faire la majorité du travail la nuit. Si quelqu'un venait à jeter un œil derrière les portes de 2,5 mètres de haut, il verrait des morts-vivants balayer la cour et charger des chariots.
 
 ### **Le Compagnon**
 
@@ -2382,7 +2382,7 @@ Une pièce secrète se trouve à l'arrière de l'imprimerie et abrite une presse
 
 ### ERREUR DE DESTINATAIRE
 
-0 Récemment, Otto a accepté une commande d'impression pour Blurph Vertebutte consistant à produire des menus pour le Compagnon. Ces derniers ont une mise en page magnifique, avec des gravures sur bois de chaque plat, et ont coûté les yeux de la tête. Cependant, suite à une malencontreuse méprise, le paquet contenant les menus a été échangé avec un paquet de tracts réclamant la démission du Graf en faveur d'une Diète populaire. Otto risque la pendaison pour avoir imprimé un tel message, et a besoin d'un groupe d'individus discrets pour récupérer les tracts auprès de Blurph avant l'ouverture du Compagnon le jour suivant.
+- Récemment, Otto a accepté une commande d'impression pour Blurph Vertebutte consistant à produire des menus pour le Compagnon. Ces derniers ont une mise en page magnifique, avec des gravures sur bois de chaque plat, et ont coûté les yeux de la tête. Cependant, suite à une malencontreuse méprise, le paquet contenant les menus a été échangé avec un paquet de tracts réclamant la démission du Graf en faveur d'une Diète populaire. Otto risque la pendaison pour avoir imprimé un tel message, et a besoin d'un groupe d'individus discrets pour récupérer les tracts auprès de Blurph avant l'ouverture du Compagnon le jour suivant.
 
 
 <span id="page-108-0" data-folio="106"></span>### **Andrea Bruhn**
@@ -2479,7 +2479,7 @@ Les Fils d'Ulric (un nom que même les membres féminins du groupe vaguement rat
 
 protéger leur secret.
 
-0 Même si le culte d'Ulric de Middenheim a conscience de son existence, il est en mesure de le nier de façon plausible. Cette situation lui convient, car il préfère éviter tout risque de transformer les Fils d'Ulric en martyrs. Si l'existence de cet endroit venait à être rendue publique, le culte devrait agir de manière décisive sous peine d'être accusé d'hypocrisie, et un conflit ouvert avec les Porteurs du Sang et leurs adeptes
+- Même si le culte d'Ulric de Middenheim a conscience de son existence, il est en mesure de le nier de façon plausible. Cette situation lui convient, car il préfère éviter tout risque de transformer les Fils d'Ulric en martyrs. Si l'existence de cet endroit venait à être rendue publique, le culte devrait agir de manière décisive sous peine d'être accusé d'hypocrisie, et un conflit ouvert avec les Porteurs du Sang et leurs adeptes
 
 ### **Source de** *Ghur*
 

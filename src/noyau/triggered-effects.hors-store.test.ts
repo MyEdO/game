@@ -8,7 +8,7 @@ import { poserLElan } from '../engine/elan';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import {
-  applyTriggeredEffects, ciblesDeLEffet, effectSourcesOf, fireConditionEffects, fireOwnTestFailed, fireTriggers,
+  applyTriggeredEffects, ciblesDeLEffet, effectSourcesOf, fireConditionEffects, fireTriggers, jouerLIssueDuTest,
 } from './triggeredEffects';
 import { AUX_ARMES_DE_TEST, catalogueDeTest, livreDe, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
@@ -38,8 +38,9 @@ const opsVers = <O extends GameOp>(on: 'target' | 'caster', op: O) => ({
   kind: 'effet' as const, effet: { type: 'ops' as const, on, ops: [op] },
 });
 const poser = (id: string) => opsVers('target', { op: 'condition', id: { id } });
-const entraver = opsVers('target', { op: 'condition', id: { id: 'empetre' }, value: 1,
-  unlessCondition: { id: 'empetre' }, escapeStrength: { charOf: 'force' } });
+/** L'Empêtré posé à la touche, sous la Force d'évasion `escapeStrength`. */
+const entraver = (escapeStrength: number | '$indice' | { charOf: 'force' }) =>
+  opsVers('target', { op: 'condition', id: { id: 'empetre' }, value: 1, escapeStrength });
 const immunite = { ...trait, id: 'immunite', label: 'Immunité', specsSource: 'damageTypes', capabilities: { damageImmunityByArg: true } } as const;
 const cat = catalogueDeTest({
   'reglesOptionnelles.json': [...REGLES_DU_COMBAT,
@@ -72,7 +73,7 @@ const cat = catalogueDeTest({
     },
   ],
   'traits.json': [
-    { ...trait, id: 'toile', label: 'Toile', effects: [{ trigger: 'onHit', on: 'victime', flow: entraver }] },
+    { ...trait, id: 'toile', label: 'Toile', effects: [{ trigger: 'onHit', on: 'victime', flow: entraver('$indice') }] },
     { ...trait, id: 'nerveux', label: 'Nerveux', effects: [{ trigger: 'onStartled', on: 'soi',
       flow: opsVers('target', { op: 'condition', id: { id: 'brise' }, value: 3 }),
     }] },
@@ -96,7 +97,7 @@ const cat = catalogueDeTest({
   ],
   'qualities.json': QUALITES_D_ARME.flatMap((qualite): (typeof QUALITES_D_ARME)[number][] => {
     switch (qualite.id) {
-      case 'immobilisante': return [{ ...qualite, effects: [{ trigger: 'onHit', on: 'victime', flow: entraver }] }];
+      case 'immobilisante': return [{ ...qualite, effects: [{ trigger: 'onHit', on: 'victime', flow: entraver({ charOf: 'force' }) }] }];
       case 'taillade': return [{ ...qualite, effects: [{ trigger: 'onCrit', on: 'victime', flow: poser('hemorragique') }] }];
       case 'empaleuse': return [{ ...qualite, effects: [{ trigger: 'onCrit', on: 'victime', attackType: 'distance', coupCritique: true, flow: poser('munition-logee') }] }];
       default: return [];
@@ -224,12 +225,12 @@ it('évalue les vues de la cible et du porteur avec le catalogue de l’effet', 
 });
 
 describe('fireTriggers — Traits et Atouts sur le même système flow+déclencheur', () => {
-  it('TRAIT Toile : à la touche, la victime gagne Empêtré (Force d’évasion = Force de l’attaquant)', () => {
-    const spider = mk({ id: 'sp', traits: [{ id: 'toile', value: 40 }] }); // l'Indice est descriptif ; l'effet est en donnée
+  it('TRAIT Toile : à la touche, la victime gagne Empêtré, d’une Force d’évasion égale à l’Indice (LDB 85 l.417 ; CRB 115 l.386)', () => {
+    const spider = mk({ id: 'sp', traits: [{ id: 'toile', value: 40 }] });
     const prey = mk({ id: 'pr' });
     fireTriggers(noBattle(), spider, 'onHit', { rng: desDuTest, victim: prey });
     expect(empetre(prey)?.value).toBe(1);
-    expect(empetre(prey)?.escapeStrength).toBe(spider.characteristics.force); // {charOf:'force'} résolu vs l’attaquant
+    expect(empetre(prey)?.escapeStrength).toBe(40);
   });
 
   it('ATOUT Immobilisante : l’arme qui touche pose Empêtré — MÊME chemin que le trait', () => {
@@ -238,6 +239,7 @@ describe('fireTriggers — Traits et Atouts sur le même système flow+déclench
     const weapon: Weapon = { label: 'Fléau à chaîne', type: 'melee', damage: { plusBF: true, flat: 4 }, qualities: [{ id: 'immobilisante' }] } as Weapon;
     fireTriggers(noBattle(), knight, 'onHit', { rng: desDuTest, victim: foe, weapon });
     expect(empetre(foe)?.value).toBe(1);
+    expect(empetre(foe)?.escapeStrength).toBe(knight.characteristics.force);
   });
 
   it('ATOUT Taillade : effet sur CRITIQUE (déclencheur onCrit générique) → Hémorragique ; PAS à la touche simple', () => {
@@ -335,11 +337,11 @@ describe('fireTriggers — Traits et Atouts sur le même système flow+déclench
     expect(etats()).toEqual(['hemorragique', 'munition-logee']);
   });
 
-  it('déjà Empêtré → pas de re-application (unlessCondition)', () => {
-    const spider = mk({ traits: [{ id: 'toile' }] });
+  it('déjà Empêtré → la touche ajoute un État (LDB 85 l.417 ; LDB 16 l.11)', () => {
+    const spider = mk({ traits: [{ id: 'toile', value: 40 }] });
     const prey = mk({ conditions: [{ id: 'empetre', value: 2 }] });
     fireTriggers(noBattle(), spider, 'onHit', { rng: desDuTest, victim: prey });
-    expect(empetre(prey)?.value).toBe(2); // inchangé
+    expect(empetre(prey)?.value).toBe(3);
   });
 
   it('TRAIT Nerveux : déclencheur onStartled (magie/bruit) → +3 Brisé sur soi', () => {
@@ -348,15 +350,6 @@ describe('fireTriggers — Traits et Atouts sur le même système flow+déclench
     expect(skittish.conditions.find((c) => c.id === 'brise')?.value).toBe(3);
   });
 
-  it('TRAIT Sang corrosif : onWoundLoss → les Engagés subissent 1d10 (BE+PA, min 1)', () => {
-    const acid = mk({ id: 'ac', traits: [{ id: 'sang-corrosif' }], engagedWith: ['fo'] });
-    const foe = mk({ id: 'fo', engagedWith: ['ac'], characteristics: { ...mk().characteristics, endurance: 80 } }); // BE élevé → mitigation forte
-    const get = () => ({ catalogue: cat, battle: { combatants: [acid, foe] } }) as never;
-    const before = foe.wounds.current;
-    fireTriggers(get, acid, 'onWoundLoss', { rng: makeRNG(1) });
-    expect(foe.wounds.current).toBeLessThan(before); // au moins 1 (min) malgré BE 80
-    expect(before - foe.wounds.current).toBeGreaterThanOrEqual(1);
-  });
 
   // NB : Affamé porte un nœud Flow `test` (Lot 4a) → routé cadence-aware. Testé sur une VRAIE bataille
   // dans le describe « Affamé — Test de trigger routé » ci-dessous.
@@ -369,10 +362,10 @@ describe('fireTriggers — Traits et Atouts sur le même système flow+déclench
     const { battle, H, E } = ouvrirLeCombatDeTest();
     E.wounds.current = 0;
     engage(H, E);
-    const cibles = (catalogue: typeof cat) => ciblesDeLEffet(
+    const cibles = (catalogue: typeof cat) => (ciblesDeLEffet(
       () => ({ ...banc.getState(), battle, catalogue }), H,
       { trigger: 'onWoundLoss', on: 'engages', flow: EMPTY_FLOW }, 'onWoundLoss', {},
-    ).map((c) => c.id);
+    ) as { cibles: Combatant[] }).cibles.map((c) => c.id);
     expect([cibles(sansMortSubite), cibles(avecMortSubite), cibles(sansMortSubite)]).toEqual([[E.id], [], [E.id]]);
   });
 
@@ -446,14 +439,26 @@ describe('fireTriggers — Traits et Atouts sur le même système flow+déclench
     expect(reluDans(banc.getState, troll).wounds.current).toBe(5 + des[0].de!.result!.total); // branche PB>0 → heal {rolled}
   });
 
-  it('Atout authorable « à la touche : 1d10 Dégâts + Empêtré » — le Flow applique les DEUX ops', () => {
+  it('TRAIT Sang corrosif : onWoundLoss → les Engagés subissent 1d10 (BE+PA, min 1)', () => {
+    const { battle: b, E, H } = ouvrirLeCombatDeTest();
+    E.traits = [...(E.traits ?? []), { id: 'sang-corrosif' }];
+    E.engagedWith = [H.id]; H.engagedWith = [E.id];
+    H.characteristics.endurance = 80;
+    banc.setState({ battle: { ...b }, pendingCascade: null, pendingLogQueue: [] });
+    const avant = reluDans(banc.getState, H).wounds.current;
+    fireTriggers(banc.getState, reluDans(banc.getState, E), 'onWoundLoss', { rng: makeRNG(1), set: banc.setState });
+    expect(draineEtapes(banc.getState, 50, () => 2).map((e) => e.de?.spec)).toEqual([{ n: 1, sides: 10 }]);
+    expect(reluDans(banc.getState, H).wounds.current).toBe(avant - 1);
+  });
+
+  it('Atout authorable « à la touche : 9 Dégâts + Empêtré » — le Flow applique les DEUX ops', () => {
     // L'exemple exact demandé : un Flow de feuille EffectOp porté par un Atout (édité au Codex).
     const flow: Flow = {
       kind: 'sequence',
       etapes: [{
         kind: 'effet',
         effet: { type: 'ops', on: 'target', ops: [
-          { op: 'wounds', amount: { dice: { n: 1, sides: 10 } } },
+          { op: 'wounds', amount: 9 },
           { op: 'condition', id: { id: 'empetre' }, value: 1 },
         ] },
       }],
@@ -462,9 +467,9 @@ describe('fireTriggers — Traits et Atouts sur le même système flow+déclench
     const victim = mk({ id: 'v', wounds: blessuresDeBase(15) });
     const contexte: OpsCtx = { catalogue: cat, auteurId: attacker.id, idNeuf: idsDeTest, rng: makeRNG(3), caster: attacker };
     runPureFlowLines(victim, attacker, flow, contexte);
-    expect(victim.wounds.current).toBeLessThan(15); // 1d10 Dégâts appliqués (ignore BE/PA par défaut)
+    expect(victim.wounds.current).toBe(6); // BE et PA ignorés par défaut
     expect(empetre(victim)?.value).toBe(1);
-    expect(contexte.woundsDealt).toBe(15 - victim.wounds.current);
+    expect(contexte.woundsDealt).toBe(9);
     expect(contexte.blessuresRecues).toBe(contexte.woundsDealt);
   });
 });
@@ -545,6 +550,10 @@ const withCrampes = (over: Partial<Combatant> = {}): Combatant => mk({
 } as Partial<Combatant>);
 const cond = (c: Combatant, name: string) => c.conditions.find((x) => x.id === name);
 
+/** L'issue d'un Test de Résistance raté de `c`. */
+const testRate = (get: Banc['getState'], c: Combatant, o: Pick<Parameters<typeof jouerLIssueDuTest>[2], 'sl' | 'rng' | 'set'>) =>
+  jouerLIssueDuTest(get, c, { reussi: false, jet: { porteur: c.id, teste: { skill: { id: 'resistance' } } }, ...o });
+
 describe('onOwnTestFailed — Crampes abdominales (MSRC 16 l.152-158)', () => {
   it('symptôme ACTIF = SOURCE du dispatcher (effectSourcesOf) : 3 effets, tous onOwnTestFailed', () => {
     const c = withCrampes();
@@ -556,13 +565,13 @@ describe('onOwnTestFailed — Crampes abdominales (MSRC 16 l.152-158)', () => {
 
   it('EARLY-OUT : un combattant sans source onOwnTestFailed → aucun effet, aucune ligne', () => {
     const c = mk({ id: 'sain' });
-    expect(fireOwnTestFailed(noBattle(), c, { sl: -6, rng: makeRNG(1) })).toEqual([]);
+    expect(testRate(noBattle(), c, { sl: -6, rng: makeRNG(1) })).toEqual([]);
     expect(c.conditions).toEqual([]);
   });
 
   it('palier « échec normal » (DR ≤ −2) → Sonné seul (ctx.margin lu par slThreshold)', () => {
     const c = withCrampes();
-    fireOwnTestFailed(noBattle(), c, { sl: drFixe(-2), rng: makeRNG(1) });
+    testRate(noBattle(), c, { sl: drFixe(-2), rng: makeRNG(1) });
     expect(cond(c, 'sonne')?.value).toBe(1);
     expect(cond(c, 'a-terre')).toBeUndefined();
     expect(cond(c, 'inconscient')).toBeUndefined();
@@ -571,21 +580,21 @@ describe('onOwnTestFailed — Crampes abdominales (MSRC 16 l.152-158)', () => {
   it('palier « Impressionnant » (DR ≤ −4) → Sonné + Test de FM raté → À Terre (résolu INLINE)', () => {
     const c = withCrampes();
     // rng FM raté (jet haut) : le sous-Test se résout inline, sa branche fail pose À Terre.
-    fireOwnTestFailed(noBattle(), c, { sl: drFixe(-4), rng: deFixe(98) });
+    testRate(noBattle(), c, { sl: drFixe(-4), rng: deFixe(98) });
     expect(cond(c, 'sonne')?.value).toBe(1);
     expect(cond(c, 'a-terre')?.value).toBe(1);
   });
 
   it('palier « Impressionnant » — Test de FM RÉUSSI → pas d’À Terre (branche success vide)', () => {
     const c = withCrampes();
-    fireOwnTestFailed(noBattle(), c, { sl: drFixe(-4), rng: deFixe(1) }); // jet bas → réussite
+    testRate(noBattle(), c, { sl: drFixe(-4), rng: deFixe(1) }); // jet bas → réussite
     expect(cond(c, 'sonne')?.value).toBe(1);
     expect(cond(c, 'a-terre')).toBeUndefined();
   });
 
   it('palier « Stupéfiant » (DR ≤ −6) : les trois paliers tirent cumulativement (« ou pire »)', () => {
     const c = withCrampes();
-    fireOwnTestFailed(noBattle(), c, { sl: drFixe(-6), rng: deFixe(98) }); // FM raté
+    testRate(noBattle(), c, { sl: drFixe(-6), rng: deFixe(98) }); // FM raté
     expect(cond(c, 'sonne')?.value).toBe(1);
     expect(cond(c, 'a-terre')?.value).toBe(1);
     expect(cond(c, 'inconscient')?.value).toBe(1);
@@ -595,7 +604,7 @@ describe('onOwnTestFailed — Crampes abdominales (MSRC 16 l.152-158)', () => {
     const c = withCrampes();
     // Le FM raté a un DR très négatif (cible basse ≈ FM−20) : sans garde, il ré-émettrait onOwnTestFailed
     // et empilerait un 2ᵉ Sonné. La garde de ré-entrance le bloque → Sonné reste à 1 pion.
-    fireOwnTestFailed(noBattle(), c, { sl: drFixe(-4), rng: deFixe(99) });
+    testRate(noBattle(), c, { sl: drFixe(-4), rng: deFixe(99) });
     expect(cond(c, 'sonne')?.value).toBe(1);
   });
 });
@@ -607,16 +616,16 @@ const addCrampes = (c: Combatant) => { c.diseases = [{ id: 'colique', phase: 'ac
 
 describe('onOwnTestFailed — cadence-aware + seam central de cascade (corrections coordinateur)', () => {
 
-  it('HÉROS en combat : le FM de palier 2 (DR ≤ −4) devient une ÉTAPE de cascade (influençable, tamponnée noOwnTestFailed)', () => {
+  it('HÉROS en combat : le FM de palier 2 (DR ≤ −4) devient une ÉTAPE de cascade (influençable, tamponnée issueTue)', () => {
     seedBattleRng(1);
     const { H } = ouvrirLeCombatDeTest();
     addCrampes(H);
-    fireOwnTestFailed(banc.getState, H, { rng: desDuTest, sl: drFixe(-4), set: banc.setState });
+    testRate(banc.getState, H, { rng: desDuTest, sl: drFixe(-4), set: banc.setState });
     expect(hasCondition(H, 'sonne', cat)).toBe(true);   // palier 1 inline
     expect(hasCondition(H, 'a-terre', cat)).toBe(false); // palier 2 DIFFÉRÉ en cascade (pas résolu inline)
     const step = banc.getState().pendingCascade?.participants.find((s) => s.kind === 'testDeclenche');
     expect(step).toBeTruthy();
-    expect(step?.meta?.noOwnTestFailed).toBe(true); // garde de ré-entrance portée par l'étape
+    expect(step?.meta?.issueTue).toBe(true); // garde de ré-entrance portée par l'étape
   });
 
   it('RÉ-ENTRANCE en cascade : résoudre le FM raté n’empile PAS un 2ᵉ Sonné (le sous-Test ne ré-émet pas)', () => {
@@ -624,7 +633,7 @@ describe('onOwnTestFailed — cadence-aware + seam central de cascade (correctio
     const { H } = ouvrirLeCombatDeTest();
     H.characteristics['force-mentale'] = 1; // FM minimale → le Test de FM échoue à coup sûr
     addCrampes(H);
-    fireOwnTestFailed(banc.getState, H, { rng: desDuTest, sl: drFixe(-4), set: banc.setState });
+    testRate(banc.getState, H, { rng: desDuTest, sl: drFixe(-4), set: banc.setState });
     const before = cond(H, 'sonne')?.value ?? 0;
     banc.getState().jetLancer('cascade'); // résout le FM (échec) → À Terre, PAS un 2ᵉ Sonné
     const H2 = banc.getState().battle!.combatants.find((c) => c.id === H.id)!;
@@ -637,7 +646,7 @@ describe('onOwnTestFailed — cadence-aware + seam central de cascade (correctio
     const { E } = ouvrirLeCombatDeTest();
     E.characteristics['force-mentale'] = 1; // FM minimale → échec inline → À Terre
     addCrampes(E);
-    fireOwnTestFailed(banc.getState, E, { rng: desDuTest, sl: drFixe(-4), set: banc.setState });
+    testRate(banc.getState, E, { rng: desDuTest, sl: drFixe(-4), set: banc.setState });
     expect(banc.getState().pendingCascade?.participants.some((s) => s.kind === 'testDeclenche')).toBeFalsy();
     expect(hasCondition(E, 'a-terre', cat)).toBe(true); // résolu inline (PNJ)
   });

@@ -109,6 +109,29 @@
     "marqueVisuel": "mire"
   },
   {
+    "id": "visiere",
+    "type": "actions",
+    "label": "Ouvrir ou fermer la visière",
+    "icon": "objet/armure",
+    "surface": "situation",
+    "gate": [
+      "casque-a-visiere",
+      "action-libre-hors-frenesie"
+    ],
+    "run": "basculerLaVisiere",
+    "coutAction": "action",
+    "rule": {
+      "id": "visiere",
+      "type": "quality"
+    },
+    "source": {
+      "book": "archives-de-l-empire-3",
+      "page": 36,
+      "note": "ADE3 25 l.34"
+    },
+    "rendu": null
+  },
+  {
     "id": "rechargement",
     "type": "actions",
     "label": "Recharger",
@@ -440,7 +463,7 @@
     ],
     "run": "quitterLeCombat",
     "coutAction": "mouvement",
-    "maison": "un camp met fin au combat en fuyant, sans que le livre dise où sa fuite s’achève : au bord du plateau ou à un accès, libre de tout Engagement, pour le Mouvement du Tour. Le dernier héros sorti, le combat est fui : les alliés suivent, les héros tombés sont ramenés comme après une défaite, aucune poursuite ne s’ouvre et l’adversaire garde le terrain.",
+    "maison": "un camp met fin au combat en fuyant, sans que le livre dise où sa fuite s’achève : au bord du plateau ou à un accès, libre de tout Engagement, pour le Mouvement du Tour. Le dernier héros sorti, le combat est fui : les alliés suivent, les héros tombés sont ramenés comme après une défaite, et l’adversaire garde le terrain. Un adversaire en état de courir les poursuit d’abord : rattrapés, ils reprennent le même combat.",
     "rule": {
       "id": "fuite",
       "type": "regle"

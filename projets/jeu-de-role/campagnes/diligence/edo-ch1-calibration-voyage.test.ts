@@ -10,6 +10,9 @@ import {
   type Characteristics,
 } from '../../../../src/noyau/moteur.testkit';
 import { baseHoursPerDay } from '../../../../src/noyau/travelFlow';
+import { dangersDeLaRoute, EFFECTIF_MAX, placeDeLAdversaire, tirerUneBande } from '../../../../src/noyau/bandeDeRencontre';
+import { makeRNG } from '../../../../src/engine/dice';
+import { catalogueDuProcessus } from '../../../../src/data/catalogueDuProcessus';
 import { parseProject, ProjetRefuse, type ProjectDoc } from '../../../../src/noyau/worldMap';
 
 /**
@@ -95,6 +98,17 @@ describe('Chapitre 1 de jeu (EDO) — la chaîne La Diligence → Altdorf tient 
     expect(jours('pied')).toBeCloseTo(7.92, 2);
     expect(jours('pied')).toBeGreaterThanOrEqual(6);
     expect(jours('pied')).toBeLessThanOrEqual(8);
+  });
+});
+
+describe('chaque tronçon a son embuscade, et sa région la peuple (MyEdO/game#7502)', () => {
+  it.each(troncons.map((r) => [r.id, r] as const))('%s : un plateau où des agresseurs tiennent sous la valeur du Reikland', (_, r) => {
+    const { scenes } = paquetDuJeu(diligenceCampaign);
+    const plateau = scenes.find((s) => s.id === r.ambush?.scene.id)!;
+    expect(placeDeLAdversaire(plateau, plateau.encounters.find((e) => e.id === r.ambush!.encounter)!)).toBeDefined();
+    const { valeur, candidats } = dangersDeLaRoute(map, r, catalogueDuProcessus())!;
+    expect(candidats.length).toBeGreaterThan(20);
+    for (let graine = 1; graine <= 20; graine++) expect(tirerUneBande(makeRNG(graine), candidats, { valeur, effectifMax: EFFECTIF_MAX }).length, `graine ${graine}`).toBeGreaterThan(0);
   });
 });
 

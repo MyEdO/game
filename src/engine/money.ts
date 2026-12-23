@@ -27,6 +27,10 @@ export function fromBrass(pa: number): Money {
 export function fromBrassParCle(montants: Readonly<Record<string, number>>): Record<string, Money> {
   return Object.fromEntries(Object.entries(montants).map(([cle, brass]) => [cle, fromBrass(brass)]));
 }
+/** Le montant `brass`, en sous de cuivre, à la variation signée `pct` pour cent, arrondi au sou et jamais négatif. */
+export function montantAuPct(brass: number, pct: number): number {
+  return Math.max(0, Math.round(brass * (1 + pct / 100)));
+}
 export function add(a: Money, b: Money): Money {
   return fromBrass(toBrass(a) + toBrass(b));
 }

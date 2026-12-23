@@ -40,7 +40,7 @@ function resolveTraitArg(def: TraitData | undefined, arg: string, cat: Catalogue
   return dieu?.chaosSpells?.length ? dieu.label : libelleDeSpecSource(source, cle, cat);
 }
 
-/** LDB 85 l.7, l.94, l.235 ; Middenheim 04 l.29 ; ZI 03 l.77 ; MDG 16 l.226 */
+/** LDB 85 l.7, l.94, l.235 ; Middenheim 04 l.40 ; ZI 03 l.77 ; MDG 16 l.226 */
 export function formatTrait(t: TraitPose, cat: Catalogue = catalogueDuProcessus()): string {
   return formaterTrait(t, (_id, def, arg) => resolveTraitArg(def, arg, cat), cat);
 }
@@ -96,6 +96,7 @@ const SPEC_SOURCE_KEY: Record<SpecsSource, MsgKey> = {
   cultMiracles: 'specSrc.cult',
   cultChaos: 'specSrc.cult',
   seaShanties: 'specSrc.shanty',
+  careers: 'specSrc.career',
   ciblesPsy: 'specSrc.target',
   groupesDAppartenance: 'specSrc.group',
   diseases: 'specSrc.disease',
@@ -166,7 +167,7 @@ export function traitPassiveMods(traits: TraitsDesignes | undefined, cat: Catalo
   return out;
 }
 
-/** Somme des `charMod` du passif (Élite/Coriace/Brutal…) — pour la base de `effectiveChar` (`baseWithTraits`)
+/** Somme des `charMod` du passif (Élite/Coriace/Brutal…) — pour le profil d'un combattant (`caracDeProfil`)
  *  et le profil du spawn (`withTraitChars`). Extrait du vocab d'ops unifié. */
 export function traitCharMods(traits: TraitsDesignes | undefined, cat: Catalogue = catalogueDuProcessus()): Partial<Record<CharKey, number>> {
   const out: Partial<Record<CharKey, number>> = {};

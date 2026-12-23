@@ -1,13 +1,22 @@
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import { catalogueAvec, sourceDuCoeur } from '../data/catalogueAvec.testkit';
 import { elanFixe } from '../engine/elan.testkit';
 import { findTrappingById } from '../data';
 import { describe, it, expect } from 'vitest';
 import { fireTriggers, freeAttackSourcesOf, effectSourcesOf } from './triggeredEffects';
 import { flowHasFreeAttack } from '../engine/flowCore';
 import { hasCondition, stacks, COND, poserLEtat } from '../engine/conditions';
+import { effectiveChar } from '../engine/characteristics';
+import { creatureToCombatant } from './monde/spawn';
+import type { CreatureData } from '../data/schemas/creatures.types';
 import type { Combatant } from '../engine/types';
-import { type RNG } from '../engine/dice';
-import { deSelonLaPlage, desDuTest } from '../engine/dice.testkit';
+import { ouvrirLeBanc } from './banc.testkit';
+import { battleRng } from './battleRng';
+import { deDeCombat } from './ouvertureDuTour.testkit';
+import { draineEtapes } from './cascade.testkit';
+import { reluDans } from './combatDeTest.testkit';
+import { etatDeTourNeuf } from './combatFlow';
+import { desDuTest } from '../engine/dice.testkit';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 
 /**
@@ -28,19 +37,22 @@ const mk = (over: Partial<Combatant> = {}): Combatant => (blessuresSurLeProfil({
 })) as unknown as Combatant;
 
 const get = ((c: Combatant) => () => ({ battle: { combatants: [c] } })) as never;
-const fire = (c: Combatant, rng: RNG = desDuTest) =>
-  fireTriggers((get as (c: Combatant) => unknown)(c) as never, c, 'onRoundEnd', { rng });
-// rng DÉTERMINISTE : d10 bas (dégâts d'En Flammes contrôlés) MAIS d100 = 100 → le Test de Calme de
-// récupération du Brisé (joué au MÊME onRoundEnd dès qu'un Brisé est présent) ÉCHOUE — on n'observe ainsi
-// QUE l'effet testé (Bestial), sans le bruit de la récupération du Brisé.
-const noRecover = (d10 = 1) => deSelonLaPlage((_min, max) => (max <= 10 ? d10 : max));
+const fire = (c: Combatant) => fireTriggers((get as (c: Combatant) => unknown)(c) as never, c, 'onRoundEnd', { rng: desDuTest });
+/** La fin de Round de `c` au combat, tout d100 à 100 (le Brisé n'est pas récupéré), le dé d'En Flammes à `d10`. */
+function finirLeRound(c: Combatant, d10 = 1): Combatant {
+  const banc = ouvrirLeBanc();
+  banc.setState({ battle: { ...etatDeTourNeuf(), combatants: [c], order: [c.id], baseOrder: [c.id], turn: 0, round: 1, log: [], over: null } });
+  deDeCombat(100);
+  fireTriggers(banc.getState, reluDans(banc.getState, c), 'onRoundEnd', { rng: battleRng(), set: banc.setState });
+  draineEtapes(banc.getState, 10, () => d10);
+  return reluDans(banc.getState, c);
+}
 
 describe('Dispatcher unique — Traits ET États réagissent au même Trigger, sans chemin par-kind', () => {
   it('TRAIT Bestial (LDB 85) : En Flammes en fin de Round → gagne Brisé (effet de DONNÉE, plus de hook)', () => {
     const c = mk({ traits: [{ id: 'bestial' }] as never });
     poserLEtat(c, COND.enFlammes, 1, catalogueDuProcessus(), { auteur: null });
-    fire(c, noRecover());
-    expect(hasCondition(c, COND.brise)).toBe(true);
+    expect(hasCondition(finirLeRound(c), COND.brise)).toBe(true);
   });
 
   it('Bestial sans En Flammes → aucun Brisé (la Condition Flow `if` filtre)', () => {
@@ -53,17 +65,16 @@ describe('Dispatcher unique — Traits ET États réagissent au même Trigger, s
     const c = mk({ traits: [{ id: 'bestial' }] as never });
     poserLEtat(c, COND.enFlammes, 1, catalogueDuProcessus(), { auteur: null });
     poserLEtat(c, COND.brise, 1, catalogueDuProcessus()); // déjà Brisé d'une autre source
-    fire(c, noRecover()); // récupération du Brisé neutralisée → on n'observe QUE le non-restack de Bestial
-    expect(stacks(c, COND.brise)).toBe(1); // la Condition `brise == 0` empêche le re-stack
+    expect(stacks(finirLeRound(c), COND.brise)).toBe(1); // la Condition `brise == 0` empêche le re-stack
   });
 
   it('UN SEUL appel `fireTriggers(onRoundEnd)` joue à la fois l’effet de TRAIT et l’effet d’ÉTAT', () => {
     const c = mk({ traits: [{ id: 'bestial' }] as never }); // BE=4, PAmin=0
     poserLEtat(c, COND.enFlammes, 1, catalogueDuProcessus(), { auteur: null }); // déclenche le TRAIT Bestial (→ Brisé) ET l'ÉTAT En Flammes (→ dégâts)
     const before = c.wounds.current;
-    fire(c, noRecover(8)); // d10=8 → En Flammes : max(1, 8 − 4 − 0) = 4 PB ; d100=100 → pas de récupération du Brisé
-    expect(hasCondition(c, COND.brise)).toBe(true); // effet de TRAIT (donnée)
-    expect(before - c.wounds.current).toBe(4);      // effet d'ÉTAT (donnée) — MÊME appel
+    const apres = finirLeRound(c, 8);
+    expect(hasCondition(apres, COND.brise)).toBe(true); // effet de TRAIT (donnée)
+    expect(before - apres.wounds.current).toBe(4);  // effet d'ÉTAT (donnée), MÊME appel : max(1, 8 − 4 − 0)
   });
 });
 
@@ -146,5 +157,57 @@ describe('Exposition aux Maladies — op générique exposeDisease (onHit, plus 
     const vic = mk();
     onHit(atk, vic, 0);
     expect(vic.diseaseExposure ?? []).toEqual([]);
+  });
+});
+
+describe.each(['4e', '5e'] as const)('Une infection à la touche, au cœur %s (LDB 85 l.187 ; CRB 115 l.146)', (coeur) => {
+  const INFECTION = 'infection-de-test';
+  const MORT = 'mort-de-test';
+  const catalogue = catalogueAvec({ 'traits.json': [
+    { id: MORT, type: 'traits', label: MORT, source: sourceDuCoeur('4e') },
+    { id: INFECTION, type: 'traits', label: INFECTION, source: sourceDuCoeur('4e'), variants: [{ when: { coeur: '5e' }, source: sourceDuCoeur('5e') }],
+      effects: [{ trigger: 'onHit', on: 'victime', flow: {
+        kind: 'si', condition: { kind: 'all', of: [{ kind: 'woundsDealt', op: '>', value: 0 }, { kind: 'not', of: { kind: 'has', who: 'target', what: 'trait', ref: { id: MORT } } }] },
+        alors: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'exposeDisease', disease: { id: 'blessure-purulente' } }] } },
+      } }] },
+  ] as never }, { regles: {}, coeur });
+  const contracte = (victime: Partial<Combatant>, woundsDealt: number) => {
+    const vic = mk(victime);
+    fireTriggers((() => ({ catalogue, battle: { combatants: [] } })) as never, mk({ traits: [{ id: INFECTION }] as never }), 'onHit', { victim: vic, woundsDealt } as never);
+    return (vic.diseaseExposure ?? []).map((e) => e.disease);
+  };
+
+  it('le vivant blessé contracte une Blessure purulente ; le Mort-vivant blessé et le vivant indemne, rien', () => {
+    expect({ vivant: contracte({}, 3), mortVivant: contracte({ traits: [{ id: MORT }] as never }, 3), indemne: contracte({}, 0) })
+      .toEqual({ vivant: ['blessure-purulente'], mortVivant: [], indemne: [] });
+  });
+});
+
+describe('Un Trait vidé au 5e par sa variante : sans effet au 5e, le sien en 4e (CRB 116 l.11)', () => {
+  const VIDE = 'vide-de-test';
+  const effet = [{ trigger: 'onStartled', on: 'soi', flow: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'condition', id: { id: 'sonne' } }] } } }];
+  const ajouts = {
+    'traits.json': [{ id: VIDE, type: 'traits', label: VIDE, source: sourceDuCoeur('4e'), effects: effet, passive: [{ op: 'charMod', characteristic: 'force', mod: 10 }],
+      variants: [{ when: { coeur: '5e' }, source: sourceDuCoeur('5e'), effects: [], passive: [] }] }],
+  } as never;
+  const FICHE: CreatureData = {
+    id: 'profil-vide-de-test', type: 'creatures', label: 'Profil de test', source: sourceDuCoeur('4e'), optionals: [], skills: [], talents: [], trappings: [], spells: [], traits: [],
+    char: { M: 4, B: 12, 'capacite-de-combat': 30, 'capacite-de-tir': 30, force: 30, endurance: 40, initiative: 30, agilite: 30, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30 },
+  } as never;
+  const joue = (coeur: '4e' | '5e', porte: 'profil' | 'auteur') => {
+    const cat = catalogueAvec(ajouts, { regles: {}, coeur });
+    const trait = [{ id: VIDE }];
+    const c = porte === 'profil'
+      ? creatureToCombatant({ ...FICHE, traits: trait } as never, 'e1', undefined, undefined, cat)
+      : creatureToCombatant(FICHE, 'e1', undefined, { optionals: trait } as never, cat);
+    fireTriggers((() => ({ catalogue: cat, battle: { combatants: [c] } })) as never, c, 'onStartled', { rng: desDuTest });
+    return { porte: (c.traits ?? []).some((t) => t.id === VIDE), sonne: stacks(c, 'sonne'), force: effectiveChar(c, 'force', cat) };
+  };
+
+  /** La Force jouée en 4e, selon qui pose le Trait. EDO 11 l.15 */
+  it.each([['profil', 30], ['auteur', 40]] as const)('posé par : %s', (porte, force) => {
+    expect({ '4e': joue('4e', porte), '5e': joue('5e', porte) }).toEqual({
+      '4e': { porte: true, sonne: 1, force }, '5e': { porte: true, sonne: 0, force: 30 },
+    });
   });
 });

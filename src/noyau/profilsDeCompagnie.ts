@@ -44,13 +44,17 @@ export interface ProfilDeCompagnie<out L extends Livre = LivreVide> {
   recrues: readonly RecrueDuProfil<L>[];
   periode: number;
   recompense: TermeDeBareme;
+  /** Les engins de siège avec lesquels la compagnie est posée ou levée (`poserUneCompagnie`, `noyau/tourDeCampagne.ts`) ;
+   *  absent : aucun. MyEdO/game#7632 */
+  engins?: readonly IdDuJeu<'engin', L>[];
   /** Absent : la compagnie tient à chaque tour de campagne. Les ordres que l'IA lui donne (`ordreDeLIA`,
    *  `noyau/tourDeCampagne.ts`) : le poids de chacun de ses buts hors `replier`, sa portée en km, l'allure de ses marches,
    *  en heures de route par jour (absente : la base de la carte), et la fraction de son effectif sous laquelle ses vivants
    *  la font se replier (`seuilDeRepli`, absente : jamais), et le solde, en sous de cuivre, sous lequel elle laisse un
-   *  contrat (`contratMin`, absent : elle les prend tous). MyEdO/game#5695, MyEdO/game#5803, MyEdO/game#5956,
-   *  MyEdO/game#5959, MyEdO/game#7467 */
-  ordres?: { buts: Partial<Record<Exclude<ButDeCampagne, 'replier'>, number>>; portee: number; heuresParJour?: number; seuilDeRepli?: number; contratMin?: number };
+   *  contrat (`contratMin`, absent : elle les prend tous), et le rapport de forces sous lequel elle ne chasse ni ne conquiert
+   *  un lieu (`rapportMin`, absent : jamais elle ne renonce). MyEdO/game#5695, MyEdO/game#5803, MyEdO/game#5956,
+   *  MyEdO/game#5959, MyEdO/game#7467, MyEdO/game#7566 */
+  ordres?: { buts: Partial<Record<Exclude<ButDeCampagne, 'replier'>, number>>; portee: number; heuresParJour?: number; seuilDeRepli?: number; contratMin?: number; rapportMin?: number };
 }
 
 /** Les profils de compagnie que le jeu déclare, par id, sous la base et son livre `L`. */
@@ -83,11 +87,12 @@ function refusDeLaRecrue(r: RecrueDuProfil<Livre>, cat: Catalogue): RaisonDuRefu
 const refusDesRecrues = memoParIdentiteEtDeps<ProfilDeCompagnie<Livre>, RaisonDuRefus | null>();
 
 /** Ce qui refuse les ordres `o` d'un profil : une portée non finie ou non positive, un seuil de repli hors de [0, 1], un
- *  contrat minimal non fini ou non positif, un poids du but `replier`, un poids de but négatif ou non fini ; `null` s'ils sont admis. MyEdO/game#5956, MyEdO/game#5959 */
+ *  contrat minimal non fini ou non positif, un rapport de forces minimal hors de [0, 1], un poids du but `replier`, un poids de but négatif ou non fini ; `null` s'ils sont admis. MyEdO/game#5956, MyEdO/game#5959 */
 function refusDesOrdres(o: NonNullable<ProfilDeCompagnie<Livre>['ordres']>): RaisonDuRefus | null {
   if (!Number.isFinite(o.portee) || o.portee <= 0) return { motif: 'ordresPortee', portee: o.portee };
   const seuil = o.seuilDeRepli;
   if (seuil !== undefined && !(seuil >= 0 && seuil <= 1)) return { motif: 'ordresSeuilDeRepli', seuil };
+  if (o.rapportMin !== undefined && !(o.rapportMin >= 0 && o.rapportMin <= 1)) return { motif: 'ordresRapportMin', rapport: o.rapportMin };
   if (o.contratMin !== undefined && !(Number.isFinite(o.contratMin) && o.contratMin > 0)) return { motif: 'ordresContratMin', montant: o.contratMin };
   if ('replier' in o.buts) return { motif: 'ordresPesentReplier' };
   const [but, poids] = Object.entries(o.buts).find(([, w]) => !Number.isFinite(w) || w! < 0) ?? [];
@@ -96,13 +101,15 @@ function refusDesOrdres(o: NonNullable<ProfilDeCompagnie<Livre>['ordres']>): Rai
 
 /** Ce qui refuse le profil `p` sous `cat` sur la carte `carte` : une recrue refusée (`refusDeLaRecrue`), un effectif non
  *  entier, nul ou au-delà de ses recrues, chacune une place, une période non entière ou non positive, un terme de récompense
- *  refusé (`refusDuTermeDeBareme`), des ordres refusés (`refusDesOrdres`), ou, la carte connue, une allure qu'elle refuse
+ *  refusé (`refusDuTermeDeBareme`), un engin inconnu, des ordres refusés (`refusDesOrdres`), ou, la carte connue, une allure qu'elle refuse
  *  (`allureRefusee`) ; `null` s'il est admis. */
 export function refusDuProfil(p: ProfilDeCompagnie<Livre>, cat: Catalogue, carte: WorldMap | null): RaisonDuRefus | null {
   const allure = p.ordres?.heuresParJour;
+  const enginInconnu = p.engins?.find((id) => !entreeDe('siegeEngines', id, cat));
   return refusDesRecrues(p, [cat, versionDesDatasets()], () => p.recrues.map((r) => refusDeLaRecrue(r, cat)).find((refus) => refus !== null) ?? null)
     ?? (Number.isInteger(p.effectif) && p.effectif >= 1 && p.effectif <= p.recrues.length ? null : { motif: 'profilEffectif', recrues: p.recrues.length, effectif: p.effectif })
     ?? (Number.isInteger(p.periode) && p.periode > 0 ? null : { motif: 'profilPeriode', periode: p.periode })
+    ?? (enginInconnu === undefined ? null : { motif: 'enginInconnu' as const, id: enginInconnu })
     ?? refusDuTermeDeBareme(p.recompense)
     ?? (p.ordres ? refusDesOrdres(p.ordres) : null)
     ?? (allure !== undefined && carte !== null && allureRefusee(allure, carte) ? { motif: 'ordresAllure', heures: allure } : null);

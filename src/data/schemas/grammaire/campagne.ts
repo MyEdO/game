@@ -8,15 +8,16 @@ import { nommerChamps } from './meta';
 import { z } from 'zod';
 import { alternationDe } from '../../../lib/regex';
 import { enumNomme, sexeSchema, sourceRefSchema } from './valeurs';
-import { idDe, ref, refs } from './ref';
+import { idDe, ref } from './ref';
 import { LIEUX_DU_PROJET } from './route';
 import { structureDuDomaine } from './interne/domaine';
-import { conditionSchema } from './mecanique';
+import { marquerProduit } from './interne/produits';
+import { ciblePsyExecutee, conditionSchema } from './mecanique';
 import { listeCle } from './collection-cle';
 import { champAdapteDe, proseNommee, refineAdapteDe, META_ADAPTE_DE } from './prose';
 import type { Condition } from '../../../engine/flowCore';
+import type { MiscastSeverity } from '../../../engine/miscast';
 import type { ButDeCampagne } from '../../../engine/journal';
-import type { AxeDuGroupe } from '../../../engine/modeleDeProgression';
 
 /**
  * Kinds de `Condition` réellement ÉVALUABLES avec le contexte de la CARTE (`condCtx`,
@@ -30,8 +31,8 @@ import type { AxeDuGroupe } from '../../../engine/modeleDeProgression';
  */
 export const CONDITION_KINDS_CARTE: ReadonlySet<Condition['kind']> = new Set<Condition['kind']>([
   'always', 'flag', 'etat', 'time', 'hasItem', 'money', 'partyDead',
-  'skill', 'talent', 'career', 'species', 'status', 'effetDurable', 'casier', 'contact', 'soutien',
-  'tenant', 'dirigeant', 'presente', 'attitude', 'position', 'etablissements', 'croissance', 'ravitaillement', 'contenanceAFlot', 'interlude', 'mecene', 'blocus', 'jungle', 'presenceDuGuet', 'grief', 'lieuxTenus', 'membresVivants', 'faveurDue', 'gereUneEntreprise', 'regle',
+  'skill', 'talent', 'sorts', 'career', 'classeDeCarriere', 'species', 'race', 'motivation', 'status', 'effetDurable', 'casier', 'contact', 'soutien',
+  'tenant', 'dirigeant', 'presente', 'attitude', 'position', 'etablissements', 'croissance', 'ravitaillement', 'contenanceAFlot', 'interlude', 'mecene', 'blocus', 'jungle', 'presenceDuGuet', 'agglomeration', 'lotsIllicites', 'grief', 'lieuxTenus', 'membresVivants', 'faveurDue', 'gereUneEntreprise', 'regle',
   'all', 'any', 'not',
 ]);
 
@@ -65,13 +66,32 @@ export const conditionCondCtxSchema = conditionAuxKinds(CONDITION_KINDS_CARTE, (
 /** La Condition hors combat, telle qu'un document la porte. */
 export type ConditionCondCtx = z.output<typeof conditionCondCtxSchema>;
 
-/** Les tables qu'une table remplace pour un héros (`tables`), quand sa Condition est vraie au lieu du groupe (`quand`).
- *  Lustria 87 l.7 ; Lustria 86 l.5 */
-export const remplacementDeTableSchema = structureDuDomaine(nommerChamps(z.strictObject({
-  tables: refs('table', { min: 1, sousListe: 'tiree' }),
-  quand: conditionCondCtxSchema,
-}), { tables: { label: 'tables remplacées' }, quand: { label: 'quand' } }), {
-  raison: 'le remplacement d’une table d’intermède, que seul le document des tables compose', ticket: 5480,
+/** Les tables de son document qu'une table remplace (`tables`), quand sa Condition est vraie (`quand`), lu par
+ *  `tableQuiRemplace` (`src/engine/flowCore.ts`) : chaque document pose sa liste et les Conditions que son lecteur nourrit.
+ *  Lustria 87 l.7 ; Lustria 86 l.5 ; VDM 02 l.218, l.243 */
+export const remplacementDeTableSchema = <T extends z.ZodType<readonly string[]>, C extends z.ZodType<Condition>>(tables: T, quand: C) =>
+  structureDuDomaine(marquerProduit(nommerChamps(z.strictObject({ tables, quand }), { tables: { label: 'tables remplacées' }, quand: { label: 'quand' } }), 'remplacementDeTableSchema', 'remplacement', { tables, quand }), {
+    raison: 'le remplacement d’une table par une autre, que seul le document des deux tables compose', ticket: 5480,
+  });
+
+/** La gravité d'un tirage. LDB 46 l.34, l.58 ; LDB 40 l.54 */
+export const graviteSchema = enumNomme({ mineure: 'mineure', majeure: 'majeure', colere: 'Colère des dieux' } satisfies Record<MiscastSeverity, string>);
+
+/** La relance qu'une rangée prescrit : `fois` jets (1) sur la table de `gravite` (celle en cours), dont chaque dé effectif
+ *  d'au moins `relancerDes` se relance ; `sansRemplacement`, la table qui relance n'en remplace plus aucune pour ces jets ni
+ *  pour ceux qu'ils prescrivent. LDB 46 l.54-55 ; VDM 02 l.238-240 ; EERC 022 l.48-60 */
+export const relanceSchema = structureDuDomaine(nommerChamps(z.strictObject({
+  gravite: graviteSchema.optional(),
+  fois: z.int().positive().optional(),
+  relancerDes: z.int().positive().optional(),
+  sansRemplacement: z.literal(true).optional(),
+}), {
+  gravite: { label: 'gravité' },
+  fois: { label: 'nombre de jets' },
+  relancerDes: { label: 'relancer dès' },
+  sansRemplacement: { label: 'sans remplacement' },
+}), {
+  raison: 'la relance d’une rangée d’Incantation Imparfaite, que seul le document de ces tables compose', ticket: 7422,
 });
 
 /** Ce qu'un acteur conduit fait d'une étape : le but de campagne qu'il y poursuit (`but`, `BUTS_DE_CAMPAGNE` hors `replier`)
@@ -97,17 +117,18 @@ export const etapeDAmbitionSchema = structureDuDomaine(proseNommee(nommerChamps(
   raison: 'l’étape d’une Ambition, que seul le narratif du paquet compose', ticket: 7019,
 });
 
-/** Une Ambition du paquet : son titre, sa prose, la suite de ses étapes, que l'Effet `poserAmbition` pose toutes à son porteur, et,
- *  pour une Ambition de groupe, son terme (`groupe`, la case du groupe qu'elle remplit sous la 4e) ; absent, elle est
- *  personnelle. Le jeu en constate le progrès à la fin de séance (`casesConstatees`), l'accomplissement au solde de sa
- *  dernière étape (`franchirLEtape`). CRB 017 l.23, l.25, l.68 ; LDB 05 l.816 ; MyEdO/game#7019 ; MyEdO/game#7020 ;
- *  MyEdO/game#7315 */
+/** Une Ambition du paquet : son titre, sa prose, sa sorte (`sortesDAmbition.json`), qui dit qui la porte et ce qu'elle
+ *  rapporte, la Cible envers qui sa sorte fait tenir un Trait tant qu'elle court, s'il la connaît (`raffineNarratif`), et la suite de ses étapes,
+ *  que l'Effet `poserAmbition` pose toutes à son porteur. Le jeu en constate le progrès à la fin de séance (`terminerLaSeance`), l'accomplissement au solde de sa dernière étape (`franchirLesEtapes`).
+ *  CRB 017 l.23, l.25, l.68 ; LDB 05 l.795-841 ; MyEdO/game#7019 ; MyEdO/game#7020 ; MyEdO/game#7315 ;
+ *  MyEdO/game#7318 ; DPG 22 l.13, l.49 */
 export const ambitionSchema = structureDuDomaine(proseNommee(nommerChamps(z.strictObject({
   id: z.string().min(1, 'id vide.'),
   titre: z.string().min(1, 'titre vide.'),
+  sorte: ref('sorteDAmbition'),
+  cible: ciblePsyExecutee.optional(),
   etapes: listeCle(etapeDAmbitionSchema, 'id'),
-  groupe: enumNomme({ ambitionCourte: 'de groupe, à court terme', ambitionLongue: 'de groupe, à long terme' } satisfies Record<AxeDuGroupe, string>).optional(),
-}), { id: { label: "identifiant" , texte: { regime: "technique"} }, titre: { label: "titre" , texte: { regime: "designation"} }, etapes: { label: "étapes" }, groupe: { label: 'Ambition de groupe' } }), 'narratif.ambitions[].desc'), {
+}), { id: { label: "identifiant" , texte: { regime: "technique"} }, titre: { label: "titre" , texte: { regime: "designation"} }, sorte: { label: 'sorte' }, cible: { label: 'Cible', hint: 'Envers qui sa sorte fait tenir un Trait tant qu’elle court ; absente, un inconnu ou une chose, et aucun Trait' }, etapes: { label: "étapes" } }), 'narratif.ambitions[].desc'), {
   raison: 'l’Ambition en étapes, personnelle ou de groupe, que seul le narratif du paquet compose', ticket: 7019,
 });
 

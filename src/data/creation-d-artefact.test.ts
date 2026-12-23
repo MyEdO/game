@@ -51,13 +51,13 @@ describe('le produit fini (ADE II 04 l.102-115)', () => {
 });
 
 describe('les genres d’artefact (ADE II 04 l.25-36)', () => {
-  it('les coûts, délais en semaines et unités du livre', () => {
+  it('les coûts, délais en semaines et unités du livre, ceux du talisman et de l’objet insolite en valeur maison (l.71)', () => {
     expect(artefacts.filter((a) => !a.runique).map((a) => [a.id, a.cout?.base, a.cout?.facteur, a.cout?.parCapacite, a.semaines, a.unites])).toEqual([
       ['arme', 'prix', 50, true, 8, undefined], ['fleche', 'prix', 30, undefined, 2, 6],
       ['armure', 'prix', 50, true, 16, undefined], ['bouclier', 'prix', 50, true, 16, undefined],
       ['parchemin', 'ni', 10, undefined, 1, undefined], ['baguette', 'ni', 50, undefined, 3, undefined],
       ['baton', undefined, undefined, undefined, 4, undefined], ['anneau', 'ni', 200, undefined, 4, undefined],
-      ['talisman', undefined, undefined, undefined, 8, undefined], ['objet-insolite', undefined, undefined, undefined, undefined, undefined],
+      ['talisman', 'ni', 200, undefined, 8, undefined], ['objet-insolite', 'ni', 200, undefined, 8, undefined],
     ]);
   });
 });
@@ -75,7 +75,8 @@ describe('Tableau de créature aléatoire (ADE II 04 l.118-133)', () => {
     ['horreur-rose', ['demon', 'demons-de-tzeentch'], ['demons-de-khorne']],
     ['tzaangors', ['tzeentch'], ['demons-de-tzeentch']],
     ['araignee-geante', ['araignees', 'araignees-geantes', 'sans-raison'], []],
-    ['nuee-d-araignees-infantiles', ['araignees'], ['araignees-geantes']],
+    ['nuee-d-araignees-infantiles', ['araignees', 'araignees-geantes'], ['dragons']],
+    ['chevalier-des-tombes', ['mort-vivant', 'squelettes-et-zombies'], ['morts-vivants-etheres']],
     ['banshee', ['morts-vivants-etheres'], ['squelettes-et-zombies']],
     ['demigriffon-adulte', ['griffons-hippogriffes-et-demigriffons'], ['dragons']],
   ])('%s porte %j, pas %j', (id, portes, absents) => {

@@ -382,7 +382,7 @@ export function surfaceOf(get: Get<Jeu>, porteurId: string | undefined): boolean
 
 /**
  * CONSTRUCTEUR de rangée surfacée ou TÉMOIN (#1262) — patron possédé par le socle (calque
- * `pursuitFlow.pursuitRow`) : une rangée qu'aucun siège ne tient NAÎT roulée (`interactive:false` +
+ * `coureurs.rangeeDeCourse`) : une rangée qu'aucun siège ne tient NAÎT roulée (`interactive:false` +
  * son `result`), sinon elle naît à jouer (`interactive:true`, `result` encore nul). Un témoin né sans
  * résultat suspendrait sa bande (`stepReady` n'attend jamais un témoin, mais l'agrégat le compte).
  *
@@ -644,7 +644,8 @@ export interface LigneDuGroupe {
   contexte?: ContexteDeTest;
   menace?: MenaceId;
   monde?: SujetContextualise['monde'];
-  groupes?: SujetContextualise['groupes'];
+  vsGroups?: SujetContextualise['vsGroups'];
+  vsStatus?: SujetContextualise['vsStatus'];
   surLaCible?: ModLine[];
   pont?: string;
   whenHolds?: RollLineSpec['whenHolds'];
@@ -692,11 +693,11 @@ export function candidatsDuTest(
   const monter = ({ actor, voie, valeur, chance, eligibles, support }: (typeof resultat.candidats)[number]): CandidatDuTest => {
     const declaree = voie.difficulty ?? ligne.difficulty;
     const difficulty = typeof declaree === 'function' ? declaree(actor) : declaree;
-    const sources = ligne.sources?.(actor) ?? [];
+    const sources = [...(ligne.sources?.(actor) ?? []), ...(voie.sources ?? [])];
     const surLeDR = ligne.surLeDR?.(actor) ?? [];
     const fondues = lignes(actor);
     const { test } = voie;
-    const sujet = { skill: test.skill, characteristic: test.characteristic, sense: ligne.sense, modificateurs: ligne.modificateurs, contexte: ligne.contexte, menace: ligne.menace, groupes: ligne.groupes, monde: ligne.monde };
+    const sujet = { skill: test.skill, characteristic: test.characteristic, sense: ligne.sense, modificateurs: ligne.modificateurs, contexte: ligne.contexte, menace: ligne.menace, vsGroups: ligne.vsGroups, vsStatus: ligne.vsStatus, monde: ligne.monde };
     const surLaCible = [...(ligne.surLaCible ?? []), ...(voie.surLaCible ?? [])];
     const teste = designeDuSujet(test);
     const auCran = (s: SupportDetail | undefined): LigneDuCran => {
@@ -759,6 +760,7 @@ export function composerLeJet(
 ): JetDuGroupe | { refus: RaisonDuRefus } {
   const nom = (id: string) => nomOuAbsence(porteur(id), 'heros', id);
   const retenus = new Set(participants);
+  if (!retenus.size) return { refus: { motif: 'sansParticipant' } };
   const jeteur = maxBy(candidats.filter((c) => retenus.has(c.id)), (c) => c.chance)?.item;
   if (!jeteur) return { refus: { motif: 'sansJeteur' } };
   const autre = [...retenus].find((id) => id !== jeteur.id && !jeteur.eligibles.some((a) => a.id === id));
@@ -959,7 +961,7 @@ export function openPartyTest(
 
 /**
  * FORME STÉRÉOTYPÉE 2/2 (#352 extension) : dé du siège MONDE — recherche d'acheteur, chance d'un péril
- * d'auteur, désertion : aucune compétence, un NOMBRE VISÉ posé par l'appelant. L'étape est celle de
+ * d'auteur : aucune compétence, un NOMBRE VISÉ posé par l'appelant. L'étape est celle de
  * `worldStep` (possession `worldOwner`, même lecture `'seuil'`, même verdict exigé) ; sa SURFACE
  * est celle de son porteur, dérivé de l'étape (`ouvrirLEtape`). SOURCE UNIQUE, cf.
  * `openPartyTest`.
@@ -1095,7 +1097,7 @@ export type BandOpenSpec = BandRowsSpec & { title: string; purpose: PendingCasca
 
 /**
  * ÉTAT d'une rangée DÉJÀ montée. L'entrée `rows` sert des rangées NEUVES (dé non tombé) ou
- * FIGÉES par leur producteur (témoin roulé à la construction, `pursuitFlow.pursuitRow`) — JAMAIS une
+ * FIGÉES par leur producteur (témoin roulé à la construction, `coureurs.rangeeDeCourse`) — JAMAIS une
  * rangée MI-JOUÉE : une reprise (`resumeSuspendedCascade`, restauration de sauvegarde) réinstalle son
  * `pendingCascade` en direct, elle ne repasse pas par la porte. C'est cette borne qui rend la règle
  * « `result` ⇒ close » exacte : ailleurs dans le cycle, un dé tombé reste influençable pour son
@@ -1195,6 +1197,8 @@ export interface ChoiceSpec {
   meta?: CascadeStepMeta;
   /** L'étape s'annule sans choix (`annulerLEtapeCourante`), ses étapes de `remplacement` posées derrière elle. */
   annulable?: CascadeStep['annulable'];
+  /** L'étape reste due quand on quitte le combat (`CascadeStep.survitAuCombat`). */
+  survitAuCombat?: true;
 }
 
 /** Les réponses « Oui » et « Non » d'une étape de choix dont le libellé porte la question : le « Oui » dit ses `couts`. */
@@ -1245,6 +1249,7 @@ export function choiceStep(spec: ChoiceSpec): BuiltCascadeStep | undefined {
     ...(spec.incantationImparfaite ? { incantationImparfaite: spec.incantationImparfaite } : {}),
     ...(spec.meta ? { meta: spec.meta } : {}),
     ...(spec.annulable ? { annulable: spec.annulable } : {}),
+    ...(spec.survitAuCombat ? { survitAuCombat: true } : {}),
   // eslint-disable-next-line murs/marques -- #1262 : porte `choiceStep` du seam — forger `BuiltCascadeStep` depuis sa spec est son corps de métier.
   } as BuiltCascadeStep;
 }
@@ -1888,6 +1893,8 @@ export interface DieStepSpec {
   /** LECTURE EN SEUIL du tirage (#1508, `seuilAtteint`) : l'Indice contre lequel le total se lit.
    *  Déclaré à l'étape — c'est lui que la rangée MONTRE (« 1d10 : 8 ≥ Protection (6+) »). */
   seuil?: SeuilDeSauvegarde;
+  /** LECTURE DÉ PAR DÉ d'un lot (`CascadeDeDecl.chacunSous`). MDG 14 l.187-202 */
+  chacunSous?: number;
   /** CHARGE de l'étape de sauvegarde (#1508) : les seuils restants + la suite du coup suspendu, que
    *  l'applier ré-entre : la donnée vit SUR l'étape. */
   wardSave?: PendingWardSave;
@@ -1928,6 +1935,7 @@ export function dieStep(spec: DieStepSpec): BuiltCascadeStep | undefined {
       ...(spec.forcedRoll != null ? { forcedRoll: spec.forcedRoll } : {}),
       ...(spec.unite ? { unite: spec.unite } : {}),
       ...(spec.seuil ? { seuil: spec.seuil } : {}),
+      ...(spec.chacunSous !== undefined ? { chacunSous: spec.chacunSous } : {}),
     },
     ...(spec.wardSave ? { wardSave: spec.wardSave } : {}),
     ...(spec.absorption ? { absorption: spec.absorption } : {}),
@@ -2060,9 +2068,9 @@ export function openSequence(get: Get, set: Set, opts: {
   icon?: IconId;
   purpose: PendingCascade['purpose'];
   steps: readonly BuiltCascadeStep[];
-  borne?: 'turnBoundary' | 'roundBoundary' | 'combatEndBoundary' | { mortaliteDuRound: NonNullable<PendingCascade['mortaliteDuRound']> }
+  borne?: 'turnBoundary' | 'roundBoundary' | 'combatEndBoundary'
     | { ouvertureDuCombat: NonNullable<PendingCascade['ouvertureDuCombat']> };
-  mortaliteDuRound?: never;
+  repriseDuRound?: never;
   ouvertureDuCombat?: never;
   travelHalt?: never;
   restNights?: never;

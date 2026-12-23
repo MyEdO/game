@@ -91,6 +91,15 @@ describe('Catalogue par édition (CRB 116 l.3-35)', () => {
   });
 });
 
+it('une Activité sous une règle optionnelle ne se propose ni ne s’ouvre sans elle (HEPG 16 l.15)', () => {
+  const SOUS_REGLE = auLivre('dernieres-nouvelles', 'fx-sous-regle', 'aux-armes', { gatedByRule: { id: 'argent-a-gaspiller' } });
+  const lue = (active: boolean) => avecActivite(SOUS_REGLE, () => {
+    const s = apresLeTirage(heros('soldat', 1), [], 1, composerLeJeu({ regles: { 'argent-a-gaspiller': active } })).getState();
+    return [interludeCatalog(s, s.party[0]).some((d) => d.id === SOUS_REGLE.id), refusDeLActivite(s, s.party[0].id, SOUS_REGLE)?.motif];
+  });
+  expect([lue(false), lue(true)]).toEqual([[false, 'activiteFermee'], [true, undefined]]);
+});
+
 describe('Income : un échec rend la moitié (CRB 048 l.153), là où le LDB tombe à zéro sur un Échec Stupéfiant (LDB 08 l.110)', () => {
   /** Les bandes de chaque livre, telles que leur texte les donne. */
   const INCOME = auLivre('revenus', 'fx-income', 'core-rulebook-5e', {
@@ -257,7 +266,7 @@ describe('Raise Reputation, sans Test : la dépense dite par son fait d’argent
       pratiquer(banc.getState, lui(banc).id, 'fx-reputation');
       expect(journal).toEqual([
         entreeDeFait(lui(banc), faitDArgent(lui(banc), -40), { entite: { kind: 'activite', id: 'fx-reputation' } }),
-        { sorte: 'differe', echeance: 'cloture', fait: { genre: 'effet', cible: lui(banc).id, camp: 'groupe', op: { op: 'statusMod', amount: 1 }, valeur: 1 }, nom: nomDe(lui(banc)) },
+        { sorte: 'differe', echeance: 'cloture', fait: { genre: 'effet', cible: lui(banc).id, camp: 'groupe', op: { op: 'statusMod', amount: 1, pourLaProchaineAventure: 'pendant' }, valeur: 1 }, nom: nomDe(lui(banc)) },
       ]);
     });
   });

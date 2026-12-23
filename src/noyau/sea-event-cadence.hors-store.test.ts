@@ -11,6 +11,7 @@ import type { WorldMap } from './worldMap';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { etatInitialDuJeu } from './etat';
 import { avecLaPosition, positionDuGroupe } from './compagnies';
+import { moralDeTest } from '../engine/moralDeTest.testkit';
 
 const mer: WorldMap = {
   id: 'mer',
@@ -36,13 +37,16 @@ function monter(graine: number): Banc {
       ...avecLaPosition(etatInitialDuJeu(), { lieu: lieuDeTest('A') }),
       gameTime: 160 * MINUTES_PER_DAY + 8 * 60,
       lastUpkeepDay: 160,
-      vessel: { uid: 'navire-1', vehicleId: 'cogue', morale: { score: 75, lastMoraleWeek: 0, factors: [] } },
+      vessel: { uid: 'navire-1', vehicleId: 'cogue', jauges: moralDeTest() },
     },
   });
 }
 
+/** Un temps navigable qui dure, le délai de l'événement de bord à sept jours, l'événement à la « Navigation ordinaire ». */
+const POSES: Record<string, number> = { 'mer-meteo': 3, 'vent-variable': 0, 'mer-evenement-prochain': 7, 'mer-evenement-de-bord': 60 };
+
 function jouerLesTests(banc: Banc) {
-  return draineCascade(banc.getState, 200, (etape) => etape.kind === 'mer-evenement-de-bord' ? 60 : 1);
+  return draineCascade(banc.getState, 200, (etape) => POSES[etape.kind] ?? 1);
 }
 
 function reprendreApresLaNuit(banc: Banc): void {
@@ -55,7 +59,7 @@ it.each([
   { cas: 'avec rechargement en mer', recharger: true },
   { cas: 'sans rechargement', recharger: false },
 ])('épuiser le d10 à travers une semaine au port ($cas)', ({ recharger }) => {
-  const banc = monter(57);
+  const banc = monter(2);
   const get = banc.getState;
   get().partirEnVoyage('ab', 'mer', { cadence: 'jourParJour' });
   const compteursAvantEscale = [];
@@ -77,6 +81,7 @@ it.each([
   expect(get().pendingShoreLeave?.to.id).toBe('B');
   get().ensemencerLeTirage(3);
   get().fenetreChoisir('relacheATerre', 'accorder', false);
+  jouerLesTests(banc);
   expect(positionDuGroupe(get())?.lieu).toBe('B');
   expect(get().vessel?.escale).toBe('B');
   expect(get().vessel?.daysToEvent).toBe(3);
@@ -102,8 +107,7 @@ it.each([
 
   expect(get().travelPlan?.log?.map((jour) => jour.events?.length ?? 0)).toEqual([0, 0, 1]);
   expect(compteursApresEscale).toEqual([2, 1]);
-  expect(get().vessel?.daysToEvent).toBeGreaterThanOrEqual(1);
-  expect(get().vessel?.daysToEvent).toBeLessThanOrEqual(10);
+  expect(get().vessel?.daysToEvent, 'le délai suivant se tire au jour suivant').toBeUndefined();
 });
 
 it('refuse le format qui persistait le compteur sur le plan de voyage (#2404)', () => {

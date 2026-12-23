@@ -58,7 +58,7 @@ function admisMorts(schema: z.ZodType, document: unknown, reperes: readonly Repe
 const formeDu = (r: RepereDeMesure): string => `${String(r.type)}|${r.parCle}|${r.path.map((s) => (typeof s === 'number' ? '*' : String(s))).join('.')}`;
 
 describe('une référence morte — chaque forme de repère de chaque document', () => {
-  it('est refusée', { timeout: 120_000 }, () => {
+  it('est refusée', { timeout: 60_000 }, () => {
     const cat = catalogueDuProcessus();
     const documents = [
       ...SCHEMA_DEFS.map(({ file, schema }) => ({ file, schema: schema as z.ZodType, document: disqueDu(file) })),

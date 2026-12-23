@@ -44,6 +44,7 @@ import {
 } from '../engine/flowCore';
 import { testDeSoinDe } from '../engine/healing';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
+import { issueDeMarge } from '../engine/issueDeTest';
 
 /** Le banc du balayage, ouvert à la collecte du `describe` (`surUnBancHorsTest`) : les tests ne lisent que ses relevés. */
 let banc: Banc;
@@ -103,7 +104,7 @@ function brancheInerteIci(n: Noeud, issue: boolean): boolean {
   let leve: unknown;
   try {
     runCombatFlow({ get, set, target: sujet, caster: sujet, label: n.entryId,
-      opsCtx: { ...opsCtx, sl: drFixe(slDe(issue)) } },
+      opsCtx: { ...opsCtx, issue: issueDeMarge(drFixe(slDe(issue))) } },
     (issue ? n.node.reussite : n.node.echec) ?? EMPTY_FLOW);
   } catch (e) { leve = e; }
   if (leve !== undefined) throw new Error(`ORACLE — ${String(leve)}`);
@@ -169,7 +170,8 @@ function* descenteVers(n: Noeud): Generator<{ o: unknown; cle: string }> {
 }
 
 /** Le nœud d'un consommable, variante comprise, tel que sa prise le produit : ses effets datés de la durée lue à côté du
- *  `consumable` qui le porte (`bakeConsumableFlow`) ; tout autre nœud, tel quel. */
+ *  `consumable` qui le porte (`bakeConsumableFlow`) ; celui d'une identité d'emprunt, au Statut que la composition de
+ *  l'Activité y écrit (`flowDeLActivite`) ; tout autre nœud, tel quel. */
 function noeudDeLaPrise(n: Noeud): Noeud {
   for (const { o, cle } of descenteVers(n)) {
     if (cle === 'consumable') {
@@ -177,7 +179,10 @@ function noeudDeLaPrise(n: Noeud): Noeud {
       return { ...n, node: bakeConsumableFlow(n.node as Parameters<typeof bakeConsumableFlow>[0], 'h3', echeance, n.entryId) as Noeud['node'] };
     }
   }
-  return n;
+  if (!opsDesBranches(n.node).some((o) => o.op === 'identiteDEmprunt')) return n;
+  const node = structuredClone(n.node);
+  for (const o of opsDesBranches(node)) if (o.op === 'identiteDEmprunt') o.statut = { tier: 'or', standing: 1 };
+  return { ...n, node };
 }
 /** Le nœud vit-il dans la branche d'un `choix` ? */
 const sousUnChoix = (n: Noeud): boolean => /\.(oui|non)\b/.test(n.chemin);
@@ -215,7 +220,7 @@ type Jouee = { jouee: boolean; poses: readonly string[] };
 function preparerPorte(n: Noeud): { opsCtx: OpsCtx; poses: readonly string[] } {
   // Le relevé d'arène du Round que le dispatcher pose (`releveDeRound`), ici hors combat ; le nœud d'un sort reçoit le DR
   // du Test d'Incantation que son producteur pose (`ctxDuLancer`, #5363).
-  const opsCtx: OpsCtx = { rng: battleRng(), idNeuf: idsDeTest, auteurId: null, label: n.entryId, sl: drFixe(-10), ...releveDeRound(get, get().party[2]), ...(n.source ? { source: n.source } : {}), ...(n.source?.kind === 'sort' ? { drDIncantation: 2, drDOption: 2 } : {}) };
+  const opsCtx: OpsCtx = { rng: battleRng(), idNeuf: idsDeTest, auteurId: null, label: n.entryId, issue: issueDeMarge(drFixe(-10)), ...releveDeRound(get, get().party[2]), ...(n.source ? { source: n.source } : {}), ...(n.source?.kind === 'sort' ? { drDIncantation: 2, drDOption: 2 } : {}) };
   const ops = [...opsDesBranches(n.node.reussite), ...opsDesBranches(n.node.echec)];
   const groupes = [...(n.node.test.onlyGroups ?? []), ...ops.flatMap((o) => (o as { onlyGroups?: string[] }).onlyGroups ?? [])];
   if (ops.some(estOpDIntermede)) set({ interlude: { weeks: 1, phase: 'activities', perHero: {} } });
@@ -245,6 +250,8 @@ function preparerPorte(n: Noeud): { opsCtx: OpsCtx; poses: readonly string[] } {
  *  neutralise les branches du nœud joué (témoin). */
 function jouerParSaPorte(n: Noeud, sujet: Combatant, issue: boolean, branchesVides: boolean): Jouee {
   const { opsCtx, poses } = preparerPorte(n);
+  // Un Test d'équipage se jette par les marins, jamais par le sujet : hors de la classe (`ouvrirLeTestDEquipage`, `reparation-temporaire.hors-store.test.ts`).
+  if (n.node.test.crewTestType) return { jouee: false, poses };
   switch (porteDe(n)) {
     case 'maladie': {
       // L'ENTRETIEN réel de la nuit : l'étape `maladie-test-quotidien` reçoit l'issue imposée par un dé POSÉ. Le témoin

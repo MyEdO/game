@@ -1,4 +1,4 @@
-import { nommerChamps } from '../grammaire/meta';
+import { nommerChamps, nommerNoeud } from '../grammaire/meta';
 /**
  * Schéma de `activities.json` — catalogue UNIQUE des Activités (LDB 23, EDOC 8, MDG 15,
  * ADE II 8 Bataille de masse), miroir strict de `ActivityDef` (`src/engine/activities.ts`)
@@ -7,7 +7,7 @@ import { nommerChamps } from '../grammaire/meta';
  *
  * Une entrée est l'UNION d'une entrée À RÉSOLVEUR (Tests, bandes d'issues, résolveur) et d'une entrée D'OFFRE (`flow`,
  * `temps.activites`, `prix` : la forme de l'offre, `grammaire/offre.ts`), qui ne partagent que l'identité,
- * l'affichage, `contexts`, `blocked`, `consultationLibre`, l'enjeu et sa règle, et l'accès (`when`/`refus`). `docs/plans/2026-12-01-lieu-unique.md`
+ * l'affichage, `contexts`, `service`, `blocked`, `consultationLibre`, l'enjeu et sa règle, et l'accès (`when`/`refus`). `docs/plans/2026-12-01-lieu-unique.md`
  * § 7.4-7.5
  */
 import { z } from 'zod';
@@ -15,6 +15,7 @@ import { adversairesDuSiteSchema, poursuiteDuPillageSchema } from '../grammaire/
 import { CLES_ENVELOPPE, document } from '../grammaire/document';
 import {
   blocageDeLivraison,
+  coeurSchema,
   difficultySchema,
   enumNomme,
   equipeSchema,
@@ -23,16 +24,26 @@ import {
   moneyPartialSchema,
   enjeuParIssueSchema,
   stakeFormSchema,
-  statutSchema,
+  statutDesGainsSchema,
 } from '../grammaire/valeurs';
-import { REGIMES_DU_MONDE, executeesDe, mecaniqueDe, prixDActiviteSchema, stageOutcomeSchema, testFixeSchema } from '../grammaire/mecanique';
+import {
+  REGIMES_DU_MONDE,
+  executeesDe,
+  mecaniqueDe,
+  prixDActiviteSchema,
+  REGIMES_DES_HEROS_VISES,
+  stageOutcomeSchema,
+  testFixeSchema,
+} from '../grammaire/mecanique';
 import { activiteEnGeoleSchema, evasionSchema } from '../grammaire/geole';
 import { refuserLAccesMuet } from '../grammaire/acces';
 import { champsDuPrixEtDeLAcces, tempsDActiviteSchema } from '../grammaire/offre';
 import { testEtenduDActiviteSchema } from '../grammaire/ouvrage';
 import { sceneFlowSchema } from '../defs-scenes/effets';
+import { estOpDuMonde } from '../../../engine/faitsDOp';
 import { walkConditionLeaves } from '../../../engine/flowCore';
-import { recordDIds, refOuSpec, refs } from '../grammaire/ref';
+import type { GameOp } from '../../../engine/ops';
+import { recordDIds, ref, refOuSpec, refs } from '../grammaire/ref';
 import { voieDeGroupeSchema } from '../grammaire/dressage';
 import type { SLTier } from '../../../engine/tests';
 import type { ConditionCondCtx } from '../grammaire/campagne';
@@ -46,9 +57,9 @@ export type TestDOption = TestFixe & (
 const designeSaVoie = (t: TestFixe): t is TestDOption => (t.skill === undefined) !== (t.characteristic === undefined);
 
 /** Les champs propres à l'entrée d'offre. */
-const CHAMPS_D_OFFRE = ['flow', 'temps', 'prix'] as const;
+const CHAMPS_D_OFFRE = ['flow', 'temps', 'prix', 'armeAuChoix'] as const;
 /** Les champs que l'entrée d'offre partage avec l'entrée à résolveur, hors enveloppe. */
-const CHAMPS_PARTAGES = ['contexts', 'blocked', 'consultationLibre', 'expert', 'rule', 'stake', 'stakeForm', 'when', 'refus', 'enGeole'] as const;
+const CHAMPS_PARTAGES = ['contexts', 'gatedByRule', 'service', 'blocked', 'consultationLibre', 'expert', 'rule', 'stake', 'stakeForm', 'when', 'refus', 'enGeole', 'pasApresLaBanque', 'where'] as const;
 const ADMIS_A_L_OFFRE: ReadonlySet<string> = new Set([...CLES_ENVELOPPE, 'variants', ...CHAMPS_PARTAGES, ...CHAMPS_D_OFFRE]);
 
 /** L'entrée à résolveur : ni Flow ni temps d'offre ; le refine refuse ses autres champs d'offre. */
@@ -109,7 +120,7 @@ const activityResolverSchema = z.enum([
   // Interlude — bespoke
   'masterWeapon', 'identifyByResearch', 'memorizeDiscount', 'combatTraining',
   'punchausen', 'knowledgeResearch', 'reputation', 'wrathOfTheGods', 'dissensionScout',
-  'dissensionEmeute', 'invention', 'dressageAnimal',
+  'dissensionEmeute', 'invention', 'dressageAnimal', 'reparationDArmure',
   // Interlude — Activités que joue un verbe hors du catalogue (CRB 048)
   'passageDeNiveau', 'changementDeCarriere', 'commande', 'rachatDeFaveur',
   // Interlude — Test étendu ouvert à part (DSLF 095)
@@ -141,7 +152,9 @@ const outcomeBandSchema = nommerChamps(z.strictObject({
   maxSL: z.number().optional(),
   palier: palierDeBandeSchema.optional(),
   jet: z.number().int().min(1).max(100).optional(),
-  ops: executeesDe().optional(),
+  /** Les ops du monde y sont jouées sur le héros qui pratique (`appliquerLActivite`, `noyau/interludeFlow.ts`), en
+   *  interlude seul. LSS 41 l.33 */
+  ops: executeesDe(mecaniqueDe(REGIMES_DES_HEROS_VISES).gameOp).optional(),
   /** Ce que la bande joue par `runFlow`, porté par le destinataire, après son constat. ADE II 04 l.104-115 */
   consequence: mecaniqueDe(REGIMES_DU_MONDE).flow.optional(),
   resolver: activityResolverSchema.optional(),
@@ -157,6 +170,10 @@ const doc = document(
   famille,
   {
     contexts: z.array(activityContextSchema),
+    /** HEPG 16 l.21 */
+    gatedByRule: ref('regleOptionnelle').optional(),
+    /** Le service de la ville où l'interlude la mène ; absent : aucun en particulier. */
+    service: ref('serviceDeLieu').optional(),
     /** Tests AU CHOIX (LDB 23 l.209 ; AA 12 l.49), chacun avec sa Difficulté. */
     tests: z.array(testFixeSchema).min(1).optional(),
     /** Difficulté du Test dont la donnée ne nomme pas le sujet (`freeSkill`, résolveur qui le dérive
@@ -180,10 +197,12 @@ const doc = document(
     minInvest: moneyPartialSchema.optional(),
     /** Activités que coûte cette Activité d'interlude ; absent : une. CRB 048 l.131 */
     endeavours: z.number().int().min(0).optional(),
-    /** Carrières pour qui cette Activité compte comme les Revenus (gain et devoirs du rang). CRB 048 l.131 */
-    compteCommeRevenus: refs('career', { min: 1 }).optional(),
-    /** Le Statut que le héros peut compter pour cette Activité à `income`, quand il passe le sien. Lustria 88 l.52 */
-    statut: statutSchema.optional(),
+    /** Carrières pour qui cette Activité compte comme les Revenus (gain et devoirs du rang), ou toutes. CRB 048 l.131 ;
+     *  LSS 41 l.9, l.53 */
+    compteCommeRevenus: z.union([nommerNoeud(z.literal('toutes'), { label: 'Toutes les carrières' }), nommerNoeud(refs('career', { min: 1 }), { label: 'Carrières nommées' })]).optional(),
+    /** Le Statut que le héros compte pour cette Activité à `income`, quand il passe le sien, ou toujours s'il s'impose
+     *  (`impose`). Lustria 88 l.52 ; LSS 41 l.9 */
+    statut: statutDesGainsSchema.optional(),
     /** L'expert que l'Activité d'interlude exige de connaître (`Combatant.expertConnu`) : `requis`, toujours ;
      *  `pourAvancee`, pour une Compétence avancée. CRB 048 l.80, l.216 ; CRB 046 l.21 */
     expert: enumNomme({ requis: 'l’exige', pourAvancee: 'l’exige pour une Compétence avancée' }).optional(),
@@ -214,6 +233,8 @@ const doc = document(
     }), { gap: { label: "écart" }, roundTo: { label: "arrondi" } }).optional(),
     sceneKind: sceneKindSchema.optional(),
     rounds: z.number().optional(),
+    /** ADE3 24 l.26-30 */
+    coeur: coeurSchema.optional(),
     /** Lustria 84 l.44 */
     defense: z.number().int().positive().optional(),
     poursuite: poursuiteDuPillageSchema.optional(),
@@ -244,7 +265,11 @@ const doc = document(
      *  l'Activité elle-même (sa `desc` verbatim, catégorie Codex `activities`). */
     rule: foyerDeRegleSchema.optional(),
     enGeole: activiteEnGeoleSchema.optional(),
+    /** Refusée à qui a fait une Opération bancaire pendant l'interlude. DSLF 040 l.17 */
+    pasApresLaBanque: z.literal(true).optional(),
     evasion: evasionSchema.optional(),
+    /** Le héros choisit une arme de son sac, l'objet en jeu du Flow de l'entrée d'offre (`OpsCtx.objet`). ADE II 04 l.291 */
+    armeAuChoix: z.literal(true).optional(),
     // ── OFFRE (`grammaire/offre.ts`) — l'entrée d'offre est jouée par son Flow, porté par le héros qui la prend.
     flow: sceneFlowSchema.optional(),
     temps: tempsDActiviteSchema.optional(),
@@ -252,10 +277,12 @@ const doc = document(
     prix: prixDActiviteSchema.optional(),
   },
   {
+    gatedByRule: { label: 'Règle optionnelle requise', hint: 'Présente : l’Activité n’est proposée que si cette règle optionnelle est active' },
     contexts: {
       label: 'Contextes d’offre',
       hint: 'Situations (interlude, voyage, mer, bataille…) où l’Activité est proposée',
     },
+    service: { label: 'Service où elle se mène', hint: 'Lieu de la ville où l’interlude montre l’Activité ; absent = aucun en particulier' },
     tests: { label: 'Tests au choix', hint: 'Le Test que tente l’acteur, au choix parmi ceux-ci, chacun avec sa Difficulté' },
     difficulty: { label: 'Difficulté', hint: 'Difficulté du Test dont la Compétence est libre ou dérivée du héros' },
     combined: {
@@ -284,7 +311,7 @@ const doc = document(
     minInvest: { label: 'Mise minimale', hint: 'Montant minimal engagé (dépôt bancaire…)' },
     endeavours: { label: 'Coût en Activités', hint: 'Activités d’interlude que coûte cette Activité ; absent, une' },
     compteCommeRevenus: { label: 'Compte comme les Revenus', hint: 'Carrières pour qui cette Activité vaut les Revenus' },
-    statut: { label: 'Statut compté', hint: 'Le Statut que le héros compte pour ses gains, quand il passe le sien' },
+    statut: { label: 'Statut compté', hint: 'Le Statut que le héros compte pour ses gains, quand il passe le sien ou s’impose' },
     expert: { label: 'Expert', hint: 'L’expert que le héros doit connaître pour pratiquer l’Activité' },
     consultationLibre: { label: 'Consultation libre', hint: 'L’expert connu se consulte sans dépenser d’Activité' },
     recettes: { label: 'Recettes d’invention', hint: 'Par Trapping produite, ses composants' },
@@ -312,6 +339,7 @@ const doc = document(
       hint: 'Nature de la Scène de Round (test/combat/menace/tenue de position/rassemblement)',
     },
     rounds: { label: 'Durée en Rounds', hint: 'Durée indicative de la Scène' },
+    coeur: { label: 'Cœur de règles', hint: 'Le cœur de règles sous lequel l’Activité est offerte, quand son livre ne le dit pas ; vide = celui de son livre' },
     defense: { label: 'Vague de défense du site', hint: 'À franchir avant la fouille. Les options de même rang sont des alternatives.' },
     poursuite: { label: 'Poursuite après un pillage' },
     adversaires: { label: 'Adversaires', hint: 'La garde ou les poursuivants que le groupe peut combattre au lieu de tenter le Test' },
@@ -339,8 +367,10 @@ const doc = document(
       label: 'Règle associée',
       hint: 'Entité qui porte la règle derrière le jet ; absent, c’est l’Activité elle-même',
     },
+    pasApresLaBanque: { label: 'Pas après la banque', hint: 'Présente : refusée à qui a fait une Opération bancaire pendant l’interlude' },
     enGeole: { label: 'En prison', hint: 'Présente : un détenu peut entreprendre l’Activité' },
     evasion: { label: 'Évasion', hint: 'Le Test étendu qui sort un détenu de sa geôle, et ses issues' },
+    armeAuChoix: { label: 'Arme au choix', hint: 'Présent : le héros choisit une arme de son sac, que vise l’enchaînement' },
     flow: { label: 'Enchaînement', hint: 'Ce que joue l’Activité, portée par le héros qui la pratique' },
     temps: { label: 'Temps', hint: 'Les Activités d’interlude que coûte l’Activité' },
     prix: { label: 'Prix', hint: 'Ce que coûte l’Activité en bourse' },
@@ -357,7 +387,7 @@ const doc = document(
     variantes: ['tests', 'stake', 'descRef', 'source'],
     affinerEntree: (entree) =>
       entree.superRefine((v, ctx) => {
-        const a = v as { id: string; resolver?: string; fourrage?: string; contexts: string[]; sceneKind?: string; tests?: TestFixe[]; variants?: { tests?: TestFixe[]; stake?: unknown }[]; difficulty?: string; freeSkill?: unknown[]; failExtenue?: boolean; stake?: string | readonly unknown[]; stakeForm?: string; extended?: object };
+        const a = v as { id: string; resolver?: string; fourrage?: string; contexts: string[]; sceneKind?: string; tests?: TestFixe[]; variants?: { tests?: TestFixe[]; stake?: unknown }[]; difficulty?: string; freeSkill?: unknown[]; failExtenue?: boolean; stake?: string | readonly unknown[]; stakeForm?: string; extended?: object; outcomes?: { ops?: GameOp[] }[] };
         if (a.contexts.includes('bataille-round') !== (a.sceneKind !== undefined)) {
           ctx.addIssue({ code: 'custom', path: ['sceneKind'], message: `${a.id} : une nature de scène est requise pour le contexte bataille-round et lui est réservée.` });
         }
@@ -385,6 +415,9 @@ const doc = document(
         [{ tests: a.tests, chemin: [] as (string | number)[] }, ...variantes.map((x, k) => ({ tests: x.tests, chemin: ['variants', k] }))].forEach(({ tests, chemin }) => (tests ?? []).forEach((o, i) => {
           if (o.skill && o.characteristic)
             ctx.addIssue({ code: 'custom', path: [...chemin, 'tests', i, 'characteristic'], message: `${a.id} : un Test au choix nomme une Compétence OU une Caractéristique, pas les deux` });
+        }));
+        if (a.contexts.some((c) => c !== 'interlude')) (a.outcomes ?? []).forEach((b, i) => (b.ops ?? []).forEach((o, j) => {
+          if (estOpDuMonde(o)) ctx.addIssue({ code: 'custom', path: ['outcomes', i, 'ops', j, 'op'], message: `${a.id} : « ${o.op} » est une op du monde : seule une Activité d’interlude la joue.` });
         }));
         if (a.freeSkill && a.contexts.includes('mer')) {
           ctx.addIssue({ code: 'custom', path: ['freeSkill'], message: `${a.id} : une Activité de contexte mer ne déclare pas de Compétence libre — le choix d’Activité en mer ne nomme aucune Compétence (MDG 15 l.266-300)` });

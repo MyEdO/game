@@ -265,6 +265,7 @@ describe('une Qualité posée pour un temps', () => {
     const b = partie(heros([instance('lame', 'o', [{ id: 'ardente' }], { equipped: true })]));
     poserBattleRng(deDeLaPartie(desEnSuite([7], { ensuite: 50 })));
     applyEffects(b.getState, b.setState, [{ type: 'ops', on: 'heros', heroId: 'h', ops: [{ op: 'poserDesQualites', qualites: [{ id: 'ephemere' }], jours: { dice: { n: 1, sides: 100 } } }] }] as never, undefined, 'Particularité', { heroId: 'h', objet: { uid: 'o' } });
+    draineCascade(b.getState);
     expect(porte(b).qualities[1]).toEqual({ id: 'ephemere', jusquA: MIDI + 7 * JOUR });
     b.setState({ gameTime: MIDI + 7 * JOUR });
     expect(dort(b)).toBe('ephemere');
@@ -320,6 +321,19 @@ it('`agit: sac` agit au sac, son absence attend que l’objet soit porté', () =
   expect([soc('pesante', false) - nu, soc('pesante', true) - nu, soc('discrete', false) - nu, soc('discrete', true) - nu]).toEqual([-10, -10, 0, -10]);
   const tire = (id: string, equipped: boolean) => effectSourcesOf(porteur(partie(heros([instance('anneau-du-banc', 'o', [{ id }], { equipped })]))), () => undefined, undefined, cat).some((s) => s.label === id);
   expect([tire('pesante', false), tire('discrete', false), tire('discrete', true)]).toEqual([true, false, true]);
+});
+
+it('posé au sol puis ramassé, l’objet compte ses jours de tenue à neuf (l.159)', () => {
+  const b = partie(heros([instance('lame', 'o', [{ id: 'ardente' }, { id: 'devote', arg: 'sigmar' }], { equipped: true })]));
+  b.setState({ partyPos: { x: 1, y: 1 } });
+  avancer(b, 40 * JOUR);
+  const tenu = () => { const i = porte(b); return [Math.floor(b.getState().gameTime / JOUR) - i.tenuDepuis!.jour, i.magieEndormie]; };
+  expect(tenu()).toEqual([40, undefined]);
+  b.actions.poserLObjet('o');
+  avancer(b, 2 * JOUR);
+  const [decor] = Object.keys(b.getState().objetsAuSol);
+  b.actions.ramasserLObjet(decor, 'o', 'h');
+  expect(tenu()).toEqual([0, 'devote']);
 });
 
 it('une partie sauvée et rechargée garde le sommeil, l’échéance, l’entretien et le compte des jours', () => {

@@ -1,6 +1,6 @@
 /**
  * Les figures du kit (#5220), une image et ses mots : le cartouche, le choix des règles à son bout, la carte illustrée, le rang d'un personnage, la carte
- * de choix, la bourse et la rangée des bourses. Chaînes HTML que dessine `kit.css`.
+ * de choix, la pièce de monnaie, la bourse et la rangée des bourses. Chaînes HTML que dessine `kit.css`.
  */
 import { apercuDe, cadre, medaillon, moinsPlus, plaque, type Apercu, type DessinDIcone, type Reglage } from './kit';
 import { disque } from './marques';
@@ -60,15 +60,18 @@ export interface Carte {
 export const carte = ({ nom: nomme, sous, attrs, portrait = '', corps = '', marque = '', titre = '', bulle = '', apercu, armee = false, fermee = false, choisie = false, hors = false, retrait = false, courte = false, funeste = false }: Carte) =>
   `<button type="button" class="plaque ${fermee ? 'fer fermee' : 'laiton'} carte${armee ? ' armee' : ''}${choisie ? ' choisie' : ''}${hors ? ' hors' : ''}${retrait ? ' retrait' : ''}${courte ? ' courte' : ''}${funeste ? ' funeste' : ''}${corps ? ' a-corps' : ''}" ${attrs} aria-pressed="${choisie}"${fermee ? ' disabled' : ''}${titre ? ` data-bulle="${titre}"` : ''}${apercuDe(apercu)} data-primitive="carte"><div>${portrait}<div class="qui"><div class="n gothique">${nomme}</div><div class="c" data-secondaire>${sous}</div>${corps ? `<div class="corps-de-carte">${corps}</div>` : ''}</div>${marque ? `<div class="marque-de-carte">${etiquette({ texte: marque })}</div>` : ''}${bulle}</div></button>`;
 
+/** Une pièce de monnaie : un disque teint de son métal, qui porte `texte` (un nombre, une abréviation). */
+export const monnaie = (metal: 'or' | 'argent' | 'cuivre', texte: string | number) => `<span class="monnaie ${metal}" data-primitive="monnaie">${texte}</span>`;
+
 /** La part d'un héros dans un paiement commun : son nom, sa part, son avoir ; `reglage`, son −/+ si qui regarde la règle. */
 export interface Part { nom: string; part: string; avoir: string; reglage?: Reglage }
 const chiffres = (texte: string) => `<b class="chiffres">${texte}</b>`;
-/** Qui paie (`icone`, le dessin de la bourse) : la bourse de celui qui agit (`heros`, `avoir`), ou, pour une entreprise
+/** Qui paie (`icone`, le dessin de la bourse) : la bourse de celui qui agit (`heros`, ou le `libelle` qui la nomme, et son `avoir`), ou, pour une entreprise
  *  commune, la part de chacun (`parts`), réglable avant validation, et le `total`. */
-export const bourse = (o: { icone: DessinDIcone } & ({ heros: string; avoir: string } | { parts: Part[]; total: string })) =>
+export const bourse = (o: { icone: DessinDIcone } & (({ heros: string } | { libelle: string }) & { avoir: string } | { parts: Part[]; total: string })) =>
   `<div class="qui-paie${'parts' in o ? ' parts' : ''}" data-primitive="bourse">${medaillon(o.icone)}<div class="q">${'parts' in o
     ? `<span class="rubrique">Bourses du groupe</span>${o.parts.map(({ nom: n, part, avoir, reglage }) => `<div class="part"><span>${n}</span>${reglage ? moinsPlus(chiffres(part), reglage) : chiffres(part)}<i>sur ${avoir}</i></div>`).join('')}<div class="total"><span class="rubrique">Total</span>${chiffres(o.total)}</div>`
-    : `<span class="rubrique">Bourse ${de(o.heros)}</span>${chiffres(o.avoir)}`}</div></div>`;
+    : `<span class="rubrique">${'heros' in o ? `Bourse ${de(o.heros)}` : o.libelle}</span>${chiffres(o.avoir)}`}</div></div>`;
 
 /** Les bourses du groupe au pied d'une page : une case fixe par héros, son portrait (rendu, taille `menu`) et sa part,
  *  le −/+ de la part réglée autour du portrait, ce que la bourse contient dans la bulle du survol ; puis le total. */

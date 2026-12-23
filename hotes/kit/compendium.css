@@ -10,8 +10,8 @@
 #barre-du-compendium .champ{font-size:15px}
 #barre-du-compendium .champ>input{height:32px}
 #barre-du-compendium .fil{flex:1;min-width:0;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;padding-block:2px;font-size:13.5px;color:var(--creme-2)}
-#barre-du-compendium .fil .renvoi-du-codex{color:#f0d48a;border-bottom:1px solid rgba(240,212,138,.5)}
-#barre-du-compendium .fil b{font-weight:400;color:#f4e8ca}
+#barre-du-compendium .fil .renvoi-du-codex{color:var(--or-clair);border-bottom:1px solid rgba(240,212,138,.5)}
+#barre-du-compendium .fil b{font-weight:400;color:var(--creme-5)}
 #barre-du-compendium .plaque{flex:none;width:110px}
 #barre-du-compendium .croix{position:static}
 /* la liste : sa tête et son compte, le filtre de livre, les rangées de 23 px qui défilent, le rail de lettres */
@@ -38,13 +38,13 @@
 #fiche-du-compendium .fond{box-sizing:border-box}
 #fiche-du-compendium>.fond>.tete{position:absolute;left:22px;right:22px;top:14px;display:flex;align-items:baseline;gap:14px;white-space:nowrap}
 #fiche-du-compendium>.fond>.tete .source{font-size:13px;padding:1px 8px 2px;border:1px solid rgba(60,40,20,.55);border-radius:2px;color:var(--encre)}
-#fiche-du-compendium>.fond>.tete .epingle{margin-left:auto;display:flex;align-items:center;gap:5px;font-size:13px;color:var(--cire-sombre)}
+#fiche-du-compendium>.fond>.tete .epingle{margin-left:auto;display:flex;align-items:center;gap:5px;font-size:13px;color:var(--encre-rouge-3)}
 #fiche-du-compendium>.fond>.filet{position:absolute;left:22px;right:22px;top:56px}
 :where(#fiche-du-compendium) .corps-de-fiche>.gauche{position:absolute;left:22px;top:78px;width:572px;bottom:14px;display:flex;flex-direction:column}
 :where(#fiche-du-compendium) .corps-de-fiche.atelier>.gauche{bottom:58px}
 /* sans renvois, le corps prend la largeur de la fiche ; il défile, ses sections sous leur intertitre */
 :where(#fiche-du-compendium) .corps-de-fiche.sans-renvois>.gauche{width:auto;right:22px}
-:where(#fiche-du-compendium) .corps-de-fiche>.gauche>.defile{flex:1;min-height:0}
+:where(#fiche-du-compendium) .corps-de-fiche>.gauche>.defile{flex:1;min-height:0;margin:-1px;padding:1px}
 :where(#fiche-du-compendium) .corps-de-fiche>.gauche>.defile>.rub{margin:10px 0 4px}
 :where(#fiche-du-compendium) .corps-de-fiche>.gauche>.defile>.noms{margin-bottom:10px}
 :where(#fiche-du-compendium) .corps-de-fiche .puces{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}
@@ -53,22 +53,33 @@
 :where(#fiche-du-compendium) .corps-de-fiche p{margin:0 0 10px;font-size:16px;line-height:22px;color:var(--encre)}
 :where(#fiche-du-compendium) .renvois{position:absolute;right:22px;top:78px;width:300px;bottom:14px;padding-left:16px;box-sizing:border-box;border-left:1px solid rgba(60,40,20,.3);display:flex;flex-direction:column}
 :where(#fiche-du-compendium) .onglets-comptes{display:flex;flex-wrap:wrap;gap:5px}
-:where(#fiche-du-compendium) .onglets-comptes b{display:flex;align-items:baseline;gap:5px;height:26px;line-height:26px;padding:0 8px;font-family:"Fell SC";font-weight:400;font-size:13px;letter-spacing:.4px;color:#3a2a18;border-radius:2px;box-shadow:0 0 0 1px rgba(60,40,20,.55);white-space:nowrap}
+:where(#fiche-du-compendium) .onglets-comptes b{display:flex;align-items:baseline;gap:5px;height:26px;line-height:26px;padding:0 8px;font-family:"Fell SC";font-weight:400;font-size:13px;letter-spacing:.4px;color:var(--encre-5);border-radius:2px;box-shadow:0 0 0 1px rgba(60,40,20,.55);white-space:nowrap}
 :where(#fiche-du-compendium) .onglets-comptes b em{font-family:"Chiffres";font-style:normal;font-size:11px}
 :where(#fiche-du-compendium) .onglets-comptes b.la{color:var(--ivoire);background:linear-gradient(180deg,var(--lie),var(--lie-sombre))}
 :where(#fiche-du-compendium) .renvois>.rub{margin:10px 0 0;white-space:normal}
 :where(#fiche-du-compendium) .renvois>.defile{flex:1;min-height:0;margin-top:8px}
 :where(#fiche-du-compendium) .noms .renvoi-du-codex{border-bottom:none}
-:where(#fiche-du-compendium) .noms .renvoi-du-codex:is(.survol,:hover){color:#8a1c0b;font-weight:600}
-/* l'aperçu du renvoi survolé : à gauche de la colonne, sa pointe sur la ligne (rangées de 28 px depuis le haut de la
-   colonne qui défile) */
-#fiche-du-compendium .apercu{right:334px;top:calc(101px + var(--rang) * 28px);--pointe:42px;z-index:3}
-#fiche-du-compendium .apercu p{margin:6px 0 0}
-#fiche-du-compendium .apercu .source-du-renvoi{margin-top:6px;font-size:12px;color:var(--cire-encre)}
+:where(#fiche-du-compendium) .noms .renvoi-du-codex:is(.survol,:hover){color:var(--encre-rouge-2);font-weight:600}
+/* l'atelier : les champs par paires, la description sur la hauteur qui reste, les champs absents ; le pied */
+:where(#fiche-du-compendium) .formulaire{flex:1;min-height:0;display:flex;flex-direction:column;gap:10px}
+:where(#fiche-du-compendium) .formulaire .deux{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+:where(#fiche-du-compendium) .formulaire .un.long{flex:1;min-height:0;display:flex;flex-direction:column}
+:where(#fiche-du-compendium) .formulaire :is(.un.long>.long,.long>[data-saisie=saisieMultiligne],.long .champ){flex:1;min-height:0;display:flex;flex-direction:column}
+:where(#fiche-du-compendium) .formulaire .champ{font-size:15.5px}
+:where(#fiche-du-compendium) .formulaire .champ>input{height:34px}
+:where(#fiche-du-compendium) .formulaire .long .champ{font-size:15px}
+:where(#fiche-du-compendium) .formulaire .champ>textarea{flex:1;min-height:0;scrollbar-width:none;padding:8px 12px 0;line-height:21px}
+:where(#fiche-du-compendium) .formulaire .glose{margin-top:3px}
+:where(#fiche-du-compendium) .formulaire .glose .renvoi-du-codex{font-style:normal}
+:where(#fiche-du-compendium) .formulaire>.rub{margin:0 0 -6px}
+#fiche-du-compendium>.fond>.pied{position:absolute;left:22px;bottom:14px;width:572px;display:flex;gap:10px}
+#fiche-du-compendium>.fond>.pied .plaque{flex:1 1 0;position:relative;z-index:2}
+#fiche-du-compendium>.fond>.pied .bulle-refus{left:auto;right:0;transform:none}
 /* l'Index, par-dessus la liste et la fiche : sa tête, les familles, les catégories de l'ouverte sur trois colonnes */
 #index-du-compendium{z-index:4}
 #index-du-compendium .fond{box-sizing:border-box}
 :where(#index-du-compendium) .tete-d-index{position:absolute;left:18px;right:18px;top:12px;display:flex;align-items:center;gap:18px}
+#index-du-compendium .tete-d-index>.fond{background:none}
 :where(#index-du-compendium) .tete-d-index .champ{width:380px;font-size:15px}
 :where(#index-du-compendium) .tete-d-index .champ>input{height:34px}
 :where(#index-du-compendium) .tete-d-index>.rubrique{font-size:12.5px;color:var(--creme-2);white-space:nowrap}
@@ -104,7 +115,8 @@
   :where(#fiche-du-compendium) .corps-de-fiche .puce{white-space:normal}
   :where(#index-du-compendium) .tete-d-index,#index-du-compendium :is(.familles,.categories){position:static;width:auto}
   :where(#index-du-compendium) .tete-d-index{flex-wrap:wrap;gap:8px 18px}
-  :where(#index-du-compendium) .tete-d-index .champ{width:100%}
+  #index-du-compendium .tete-d-index>.fond{background:none}
+:where(#index-du-compendium) .tete-d-index .champ{width:100%}
   #index-du-compendium .familles{margin:12px 0}
   #index-du-compendium .categories{columns:1}
 }

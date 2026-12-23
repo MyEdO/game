@@ -3528,7 +3528,8 @@
     ],
     "talents": [
       {
-        "id": "identite-secrete"
+        "id": "identite-secrete",
+        "choix": "toutes"
       },
       {
         "id": "lire-sur-les-levres"
@@ -15759,7 +15760,8 @@
         "id": "criminel"
       },
       {
-        "id": "identite-secrete"
+        "id": "identite-secrete",
+        "choix": "toutes"
       },
       {
         "id": "mains-agiles"
@@ -30835,7 +30837,8 @@
         "id": "discret"
       },
       {
-        "id": "identite-secrete"
+        "id": "identite-secrete",
+        "choix": "toutes"
       },
       {
         "id": "mage-de-guerre"
@@ -33855,7 +33858,8 @@
         "id": "imitation"
       },
       {
-        "id": "identite-secrete"
+        "id": "identite-secrete",
+        "choix": "toutes"
       }
     ],
     "trappings": [
@@ -42673,7 +42677,8 @@
         "id": "imitation"
       },
       {
-        "id": "identite-secrete"
+        "id": "identite-secrete",
+        "choix": "toutes"
       }
     ],
     "trappings": [
@@ -46356,7 +46361,8 @@
         "id": "imitation"
       },
       {
-        "id": "identite-secrete"
+        "id": "identite-secrete",
+        "choix": "toutes"
       },
       {
         "id": "discret"
@@ -46922,7 +46928,10 @@
     "trappings": [
       {
         "label": "Contact chez un receleur",
-        "nature": "personne"
+        "nature": "personne",
+        "contact": {
+          "id": "receleur"
+        }
       },
       {
         "id": "corde"
@@ -46974,7 +46983,8 @@
         "id": "lire-sur-les-levres"
       },
       {
-        "id": "identite-secrete"
+        "id": "identite-secrete",
+        "choix": "toutes"
       },
       {
         "id": "pas-de-cote"
@@ -46998,7 +47008,13 @@
       },
       {
         "label": "Plusieurs contacts chez des receleurs",
-        "nature": "personne"
+        "nature": "personne",
+        "contact": {
+          "id": "receleur"
+        },
+        "count": {
+          "fixed": 2
+        }
       }
     ],
     "characteristics": [
@@ -48678,7 +48694,8 @@
         "id": "criminel"
       },
       {
-        "id": "identite-secrete"
+        "id": "identite-secrete",
+        "choix": "toutes"
       },
       {
         "id": "sorcier"
@@ -50160,7 +50177,8 @@
     ],
     "talents": [
       {
-        "id": "identite-secrete"
+        "id": "identite-secrete",
+        "choix": "toutes"
       },
       {
         "id": "savoir-vivre",
@@ -50576,7 +50594,8 @@
         "id": "intrigant"
       },
       {
-        "id": "identite-secrete"
+        "id": "identite-secrete",
+        "choix": "toutes"
       }
     ],
     "trappings": [
@@ -50736,7 +50755,8 @@
         "spec": "ranald-le-trompeur"
       },
       {
-        "id": "identite-secrete"
+        "id": "identite-secrete",
+        "choix": "toutes"
       }
     ],
     "trappings": [
@@ -51079,7 +51099,8 @@
         "id": "intrigant"
       },
       {
-        "id": "identite-secrete"
+        "id": "identite-secrete",
+        "choix": "toutes"
       }
     ],
     "trappings": [
@@ -51375,7 +51396,10 @@
       },
       {
         "label": "Contact charlatan",
-        "nature": "personne"
+        "nature": "personne",
+        "contact": {
+          "id": "charlatan"
+        }
       }
     ],
     "characteristics": [
@@ -54645,7 +54669,8 @@
         "id": "insignifiant"
       },
       {
-        "id": "identite-secrete"
+        "id": "identite-secrete",
+        "choix": "toutes"
       },
       {
         "id": "benediction-de-tzeentch"

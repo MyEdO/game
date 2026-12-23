@@ -19,6 +19,7 @@ import { lierLaCoqueDeCampagne } from './monde/coqueDeCampagne';
 import { jete, drFixe, verdictFixe } from '../engine/tests.testkit';
 import { blessuresSurLeProfil, blessuresDeBase, FICHE_DE_TEST } from '../engine/combattantDeTest.testkit';
 import { critiquesDeNavireDe } from '../engine/journal.testkit';
+import { moralDeTest } from '../engine/moralDeTest.testkit';
 
 /**
  * Branchement combat ↔ naval : `applyCriticalToTarget` ouvre, sur une COQUE (`bodyShape:'vehicule'`), la file des
@@ -51,7 +52,7 @@ const enJeu = (banc: Banc, id: string): Combatant => garanti(banc.getState().bat
 const critiquesDits = (banc: Banc) => critiquesDeNavireDe(banc.getState().battle!.log.map((l) => l.entree));
 /** Un Critique porté sur `cible` par le corps du jeu, ses dés posés à `des`. */
 const critiquer = (banc: Banc, cible: Combatant, des: DesDuCritiqueDeNavire, auteur?: Combatant): string[] => {
-  const coup = auteur && { mode: 'melee' as const, weapon: hache, res: toucheAuJetPose(auteur, cible, hache, jet, 2, {}) };
+  const coup = auteur && { mode: 'melee' as const, weapon: hache, res: toucheAuJetPose(auteur, cible, hache, jet, 2, { deFace: false }) };
   applyCriticalToTarget(cible, 'corps', 0, [], banc.setState, {
     get: banc.getState, origine: 'coup-critique', ...(auteur ? { ctx: { attackerId: auteur.id, attackerKind: auteur.kind, weapon: hache.label, coup } } : {}),
   });
@@ -80,7 +81,7 @@ describe('applyCriticalToTarget — coque/navire (MDG 13) au lieu de Trauma huma
     const autre: Combatant = { ...ship(), id: 'autre' };
     const vessel = {
       uid: 'cogue-de-campagne', vehicleId: 'cogue', criticals: ['Ancienne note'],
-      morale: { score: 75, lastMoraleWeek: 0, factors: [] },
+      jauges: moralDeTest(),
     };
     expect(lierLaCoqueDeCampagne(s, vessel)).toBe(true);
     expect(lierLaCoqueDeCampagne(autre, { ...vessel, uid: 'autre-cogue' })).toBe(true);
@@ -146,7 +147,7 @@ describe('applyCriticalToTarget — coque/navire (MDG 13) au lieu de Trauma huma
       const p = get().pendingShipManeuver!;
       const voile = jete(p.participants.find((r) => r.id === timonier.id)?.result);
       const commandement = jete(p.participants.find((r) => r.id === capitaine.id)?.result);
-      const total = maneuverCrewTotal(p.participants, p.essentialRoleId, p.moraleScore, p.undercrew, p.extraDR);
+      const total = maneuverCrewTotal(p.participants, p.essentialRoleId, p.undercrew, p.extraDR);
       get().jetValider('manoeuvreDuNavire');
       expect(get().pendingShipManeuver).toBeNull();
       expect(get().battle!.acted).toBe(true);

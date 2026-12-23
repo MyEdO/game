@@ -60,6 +60,14 @@ describe('emplacementsDesPieces', () => {
     expect(pieces('Calotte')?.locs).toEqual(['tete']);
     expect(pieces('Casque')?.locs).toEqual(['tete']);
   });
+  it('un nom abrégé ne désigne pas une pièce propre à une règle optionnelle, que son nom entier désigne', () => {
+    const table = emplacementsDesPieces([
+      { label: 'Veste de cuir', loc: 'Bras, Corps', pa: 1, subType: { id: 'cuir' } },
+      { label: 'Veste de brigandine', loc: 'Bras, Corps', pa: 2, subType: { id: 'metal' }, gatedByRule: { id: 'regle' } },
+    ], (groupe) => (groupe === 'cuir' ? 'leather' : 'metal'));
+    expect(table('Veste')).toEqual({ locs: ['brasG', 'brasD', 'corps'], pa: 1, matiere: 'leather' });
+    expect(table('Veste de brigandine')).toEqual({ locs: ['brasG', 'brasD', 'corps'], pa: 2, matiere: 'metal' });
+  });
   it('rend `undefined` pour un nom hors de la table', () => {
     expect(pieces('Plates')).toBeUndefined();
     expect(pieces('Cuir')).toBeUndefined();

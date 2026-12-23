@@ -146,8 +146,8 @@ describe('RÉSISTANCE (Menace) par rangée (LDB 10 l.1016-1020)', () => {
     const st = banc.getState().pendingCascade!.participants[0];
     expect(st.participants![0].result).toEqual({ roll: 1, target: 50, sl: bonus(43), success: true, forcee: true });
     expect(st.participants![1].result).toBeNull();
-    expect(banc.getState().party.find((c) => c.id === h1.id)!.resistanceUsed).toContain('maladie');
-    expect(banc.getState().party.find((c) => c.id === h2.id)!.resistanceUsed ?? []).toEqual([]);
+    expect(banc.getState().party.find((c) => c.id === h1.id)!.usagesDeSeance).toEqual({ 'resistance|maladie': 1 });
+    expect(banc.getState().party.find((c) => c.id === h2.id)!.usagesDeSeance).toBeUndefined();
   });
 
   it('rangée NON taguée → no-op (la spec du talent n’est pas consommée)', () => {
@@ -157,7 +157,7 @@ describe('RÉSISTANCE (Menace) par rangée (LDB 10 l.1016-1020)', () => {
     startCascade(banc.getState, banc.setState, { title: 'X', purpose: 'test', steps: [band('bande-nue2', [row(h1.id)])] });
     banc.getState().jetResister('cascadeEnBande', h1.id);
     expect(banc.getState().pendingCascade!.participants[0].participants![0].result).toBeNull();
-    expect(banc.getState().party[0].resistanceUsed ?? []).toEqual([]);
+    expect(banc.getState().party[0].usagesDeSeance).toBeUndefined();
   });
 });
 
@@ -217,7 +217,7 @@ describe('SEAM `onOwnTestFailed` PAR RANGÉE — toute bande, pas seulement la P
     expect(b.conditions.some((c) => c.id === 'extenue')).toBe(false);
   });
 
-  it('étampe `noOwnTestFailed` : au niveau de la BANDE elle coupe tout, au niveau d’une RANGÉE elle ne coupe QUE la sienne', () => {
+  it('étampe `issueTue` : au niveau de la BANDE elle coupe tout, au niveau d’une RANGÉE elle ne coupe QUE la sienne', () => {
     const h1 = bandHero('h1', { diseases: [{ ...COLIQUE }] });
     const h2 = bandHero('h2', { diseases: [{ ...COLIQUE }] });
     banc.setState({ party: [h1, h2] });
@@ -225,8 +225,8 @@ describe('SEAM `onOwnTestFailed` PAR RANGÉE — toute bande, pas seulement la P
     startCascade(banc.getState, banc.setState, {
       title: 'X', purpose: 'test',
       steps: [
-        band('bande-seam', [row(h1.id), row(h2.id)], { meta: { noOwnTestFailed: true } }),
-        band('bande-seam', [row(h1.id, { meta: { noOwnTestFailed: true } }), row(h2.id)], { id: 'bande-2' }),
+        band('bande-seam', [row(h1.id), row(h2.id)], { meta: { issueTue: true } }),
+        band('bande-seam', [row(h1.id, { meta: { issueTue: true } }), row(h2.id)], { id: 'bande-2' }),
       ],
     });
     commitRows([LOSE(50), LOSE(50)]); // bande ENTIÈREMENT étampée → personne n'est Sonné

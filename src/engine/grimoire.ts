@@ -71,13 +71,14 @@ export function knownCount(c: Combatant, family: CasterTalent['kind'], cat: Cata
   return n;
 }
 
-/** Nombre de Sorts connus d'un Domaine PRÉCIS : de son `domainId`, ou que le Domaine liste (`extraSpells`) —
- *  `VDM 02 l.190` (« appris au moins 8 Sorts s'y rapportant »/« du Domaine précédent »), LRCC 23 l.105. */
+/** Nombre de Sorts connus d'un Domaine PRÉCIS : de son `domainId`, que le Domaine liste (`extraSpells`), ou commun et
+ *  lancé dans ce Domaine (`domaineDuLancement`) — LDB 46 l.177 ; VDM 02 l.190 ; LRCC 23 l.105 ; LDB 47 l.309. */
 export function domainSpellsKnown(c: Combatant, domainId: string, cat: Catalogue = catalogueDuProcessus()): number {
   const listes = entreeDe('domains', domainId, cat)?.extraSpells ?? [];
   let n = 0;
   for (const x of c.spells ?? []) {
-    if (listes.some((id) => id === x) || entreeDe('spells', x, cat)?.domainId?.id === domainId) n++;
+    const sp = entreeDe('spells', x, cat);
+    if (listes.some((id) => id === x) || sp?.domainId?.id === domainId || (sp?.commun && domaineDuLancement(c, sp, cat) === domainId)) n++;
   }
   return n;
 }
@@ -143,14 +144,15 @@ export function magieMineureOuverte(c: Combatant, cat: Catalogue = catalogueDuPr
 
 /**
  * Le Domaine où `c` lance `spell` : un Sort qu'un Domaine du lanceur liste (`arcaneDomainsOf`) est un sort de CE
- * Domaine à tous égards (LRCC 23 l.105, VDM 15 l.404), son `domainId` d'abord ; à défaut, son `domainId`.
+ * Domaine à tous égards (LRCC 23 l.105, VDM 15 l.404), son `domainId` d'abord ; un Sort d'Arcane commun est du
+ * premier Domaine que pratique le lanceur (LDB 47 l.309) ; à défaut, son `domainId`. Un Rituel garde le sien.
  * MyEdO/game#5888
  */
 export function domaineDuLancement(c: Combatant, spell: SortAuDomaine, cat: Catalogue = catalogueDuProcessus()): string | undefined {
   const sp = entreeDe('spells', spell.id, cat);
-  const admis = sp?.family === 'arcane' && !sp.ritual ? arcaneDomainsOf(sp, cat) : null;
+  const admis = sp?.family === 'arcane' && !sp.ritual ? arcaneDomainsOf(sp, cat) : [];
   const pratiques = casterTalents(c, cat).flatMap((t) => (t.kind === 'arcane' && t.spec ? [t.spec] : []));
-  return admis?.find((d) => pratiques.includes(d)) ?? spell.domainId?.id;
+  return (admis === null ? pratiques[0] : admis.find((d) => pratiques.includes(d))) ?? spell.domainId?.id;
 }
 
 /** Ce que `domaineDuLancement` lit d'un sort : son id au catalogue et son Domaine. */

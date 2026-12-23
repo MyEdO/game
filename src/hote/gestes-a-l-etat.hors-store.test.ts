@@ -30,12 +30,14 @@ import { nouvelEntete, ouvrirLaPartie } from './partieDeTest';
 import { projeter, rendreLaVue } from '../../hotes/texte/vue';
 import { choixDePaieOuverts } from '../noyau/shipCrew';
 import { dayIndex, joursParSemaine } from '../engine/clock';
-import { findMoraleFactor, payChoices } from '../engine/crewMorale';
+import { jaugeDuMoral, payChoices } from '../engine/crewMorale';
+import { facteurDeLaJauge } from '../engine/jauges';
 import { locationLabel, type Trauma } from '../engine/types';
 import { flowStakeRef } from '../data';
 import { catalogueDeLaPartie } from './contenu';
 import { contenu as contenuDuCommun } from '../scenes/fixtures/contenuDuCommun';
 import { composerLeJeu } from './catalogue';
+import { moralDeTest } from '../engine/moralDeTest.testkit';
 
 const CATALOGUE = catalogueDeLaPartie([]);
 
@@ -204,11 +206,11 @@ describe('un argument qui désigne une ligne se choisit parmi les lignes que sa 
 
   it('Conseil de bord : la paie se choisit parmi les choix ouverts, chacun nommé par son facteur', { timeout: 120_000 }, () => {
     auDebutDuRound((etat) => {
-      const conseil = (wageBrass: number): Jeu => ({ ...etat, battle: null, pendingRoundStart: null, vessel: { uid: 'navire-1', vehicleId: 'cogue', morale: { score: 75, lastMoraleWeek: 0, factors: [] } } as never, pendingCouncil: { phase: 'choix', wageBrass, today: joursParSemaine() } as never });
+      const conseil = (wageBrass: number): Jeu => ({ ...etat, battle: null, pendingRoundStart: null, vessel: { uid: 'navire-1', vehicleId: 'cogue', jauges: moralDeTest() } as never, pendingCouncil: { phase: 'choix', wageBrass, today: joursParSemaine() } as never });
       for (const c of [conseil(0), conseil(1_000_000)]) {
         const paie = argumentDe(c, 'fenetreChoisir', 'valeur');
         expect(paie.saisie).toBe('choix');
-        expect(paie.valeurs!.map((v) => [v.valeur, v.libelle])).toEqual(payChoices().map(({ factorId }) => [factorId, findMoraleFactor(factorId)!.label]));
+        expect(paie.valeurs!.map((v) => [v.valeur, v.libelle])).toEqual(payChoices().map(({ factorId }) => [factorId, facteurDeLaJauge(jaugeDuMoral(etat.catalogue), factorId).label]));
         expect(paie.valeurs!.filter((v) => v.refus === null).map((v) => v.valeur), 'les choix ouverts, les autres disent leur refus').toEqual(choixDePaieOuverts(c));
       }
       expect(choixDePaieOuverts(conseil(0)).length, 'témoin : sans gages, chaque choix est ouvert').toBeGreaterThan(choixDePaieOuverts(conseil(1_000_000)).length);
@@ -218,26 +220,13 @@ describe('un argument qui désigne une ligne se choisit parmi les lignes que sa 
   it('Semaine en mer : chaque choix vise le héros de sa rangée (`pid`), saisi parmi ceux auxquels il ouvre une valeur ; l’hôte valide', { timeout: 120_000 }, () => {
     auDebutDuRound((etat) => {
       const [a, ...autres] = etat.party;
-      const semaine: Jeu = { ...etat, battle: null, pendingRoundStart: null, party: [a, ...autres.map((h) => ({ ...h, dead: true }))], vessel: { uid: 'navire-1', vehicleId: 'cogue', morale: { score: 75, lastMoraleWeek: 0, factors: [] }, cargo: [] } as never, pendingSeaActivities: { picks: { [a.id]: { activityId: 'commerce-opportunite' } }, day: { kmFrom: 0, kmTo: 40, hours: 24, lines: [] } } };
+      const semaine: Jeu = { ...etat, battle: null, pendingRoundStart: null, party: [a, ...autres.map((h) => ({ ...h, dead: true }))], vessel: { uid: 'navire-1', vehicleId: 'cogue', jauges: moralDeTest(), cargo: [] } as never, pendingSeaActivities: { picks: { [a.id]: { activityId: 'commerce-opportunite' } }, day: { kmFrom: 0, kmTo: 40, hours: 24, lines: [] } } };
       const fenetre = fenetreADessiner(semaine)!;
       expect(fenetre.gestes.map((g) => g.cle)).toEqual(['fenetreChoisir@activitesEnMer#activite', 'fenetreChoisir@activitesEnMer#investir', 'fenetreChoisir@activitesEnMer#cacher', 'fenetreValider@activitesEnMer']);
       expect(lignes(argumentDe(semaine, 'fenetreChoisir@activitesEnMer#activite', 'pid')), 'le seul héros vivant').toEqual(['choix', [[a.id, a.label]]]);
       expect(lignes(argumentDe(semaine, 'fenetreChoisir@activitesEnMer#investir', 'pid')), 'la mise ne s’ouvre qu’au Commerce d’opportunité').toEqual(['choix', [[a.id, a.label]]]);
       expect(argumentDe(semaine, 'fenetreChoisir@activitesEnMer#cacher', 'pid').valeurs, 'aucune Cartographie : aucune planque').toEqual([]);
       expect(fenetre.gestes.find((g) => g.cle === 'fenetreValider@activitesEnMer')!.rendu).toBe('bouton');
-    });
-  });
-
-  it('Fin de séance : les cases du groupe, celles de chaque héros (`pid`), sa validation et sa sortie', { timeout: 120_000 }, () => {
-    auDebutDuRound((etat) => {
-      const seance: Jeu = { ...etat, battle: null, pendingRoundStart: null, finDeSeance: { heros: {}, groupe: {} } };
-      const fenetre = fenetreADessiner(seance)!;
-      expect(fenetre.gestes.map((g) => g.cle)).toEqual([
-        'fenetreChoisir@finDeSeance#ambitionCourte', 'fenetreChoisir@finDeSeance#ambitionLongue', 'fenetreChoisir@finDeSeance#ambitionPersonnelleCourte',
-        'fenetreChoisir@finDeSeance#ambitionPersonnelleProgres', 'fenetreChoisir@finDeSeance#ambitionPersonnelleLongue', 'fenetreChoisir@finDeSeance#motivation',
-        'fenetreValider@finDeSeance', 'fenetreFermer@finDeSeance',
-      ]);
-      expect(lignes(argumentDe(seance, 'fenetreChoisir@finDeSeance#motivation', 'pid')), 'chaque héros du groupe').toEqual(['choix', seance.party.map((h) => [h.id, h.label])]);
     });
   });
 });

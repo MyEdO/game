@@ -26,6 +26,7 @@ import { lireSave } from './persistance/save';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { coutDUnJour } from '../engine/trainDeVie';
 import { avecLaPosition } from './compagnies';
+import { pointsDesEffets } from '../engine/auStatut.testkit';
 
 const prediction = { nature: 'convenue', texte: 'La cloche sonnera pour toi.' } as const;
 
@@ -41,14 +42,14 @@ function etatDuDernierCoup(): EtatDeJeu {
   };
   return {
     ...etatInitialDuJeu(), screen: 'campaign', mode: 'battle', scene: testScene(), party: [victime], battle,
-    successionDeDestinee: { titulaireParHeros: { v: 0 }, droits: [] },
+    succession: { titulaireParHeros: { v: 0 }, droits: [] },
     pendingFateSave: { heroId: 'v', source: 'hit', avantLeCoup: structuredClone(victime), cause: { genre: 'coup', assaillantId: 'e' } },
   };
 }
 
 describe('Instruction de la Destinée (CRB 021 l.203)', () => {
   it.each([
-    { choix: 'conforme', participantId: 0, droit: [{ defuntId: 'v', participantId: 0 }] },
+    { choix: 'conforme', participantId: 0, droit: [{ sortantId: 'v', participantId: 0, don: 'destin' }] },
     { choix: 'ecartee', participantId: 0, droit: [] },
     { choix: 'conforme', participantId: undefined, droit: [] },
   ])('une mort réelle, sauvegarde et verdict $choix pour le participant $participantId', ({ choix, participantId, droit }) => {
@@ -57,13 +58,13 @@ describe('Instruction de la Destinée (CRB 021 l.203)', () => {
       talents: [{ talentId: 'destinee-5e', times: 1 }], destinee: prediction,
     });
     const allie = combattantDeTest({
-      id: 'a', kind: 'heros', progression: '5e', fortune: 0, fortuneDeBase: 2, resistanceUsed: ['maladie'],
+      id: 'a', kind: 'heros', progression: '5e', fortune: 0, fortuneDeBase: 2, usagesDeSeance: { 'resistance|maladie': 1 },
     });
     poserLEtat(allie, COND.inconscient, 1, catalogueDuProcessus(), { auteur: null });
     const temoin = combattantDeTest({ id: 't', kind: 'pnj', progression: '5e', fortune: 0, fortuneDeBase: 3 });
     const banc = ouvrirLeBanc({ etat: {
       party: [victime, allie, temoin],
-      successionDeDestinee: { titulaireParHeros: participantId === undefined ? {} : { v: participantId }, droits: [] },
+      succession: { titulaireParHeros: participantId === undefined ? {} : { v: participantId }, droits: [] },
     } });
     const { getState, setState } = banc;
     applyEffects(getState, setState, [
@@ -88,14 +89,14 @@ describe('Instruction de la Destinée (CRB 021 l.203)', () => {
 
     expect(getState().dossiersDeDestinee.v.issue).toBe(choix);
     expect(getState().party[1]).toMatchObject({
-      fortune: choix === 'conforme' ? fortuneMax(allie) : 0, resistanceUsed: allie.resistanceUsed,
+      fortune: choix === 'conforme' ? fortuneMax(allie) : 0, usagesDeSeance: allie.usagesDeSeance,
     });
     expect(getState().party[2].fortune).toBe(0);
-    expect(getState().successionDeDestinee.droits).toEqual(droit);
+    expect(getState().succession.droits).toEqual(droit);
     expect(getState().flags['apres-instruction']).toBe(true);
     setState({});
     expect(getState().pendingCascade?.participants.filter((e) => !e.committed && e.kind === 'choixDeDestinee') ?? []).toHaveLength(0);
-    expect(getState().successionDeDestinee.droits).toEqual(droit);
+    expect(getState().succession.droits).toEqual(droit);
   });
 
   it('le pilote immédiat conserve l’action suivante derrière le verdict apposé par la première', () => {
@@ -146,7 +147,7 @@ describe('Instruction de la Destinée (CRB 021 l.203)', () => {
         v: { left: 0, granted: 0, revenueBrass: 0 },
         [allie.id]: {
           left: 0, granted: 0, revenueBrass: revenus,
-          closeOps: [{ ops: [{ op: 'statusMod', amount: 1 }], ctx: { auteurId: null } }],
+          closeOps: [{ ops: [{ op: 'statusMod', amount: 1, pourLaProchaineAventure: 'pendant' }], ctx: { auteurId: null } }],
         },
       } },
       scheduledEffects: [{
@@ -157,7 +158,7 @@ describe('Instruction de la Destinée (CRB 021 l.203)', () => {
     const { getState, setState } = banc;
     amorcerLaBataille(getState, setState, { puissanceAlliee: 60, puissanceEnnemie: 40 });
     const survivant = () => getState().party.find((h) => h.id === allie.id)!;
-    const lotsPoses = () => survivant().activeEffects?.filter((e) => e.statusMod === 1).length ?? 0;
+    const lotsPoses = () => pointsDesEffets(survivant()).filter((n) => n === 1).length;
     const etape = () => fenetreDuJeu(getState())?.etape;
     /** La bourse sans la règle `argent-a-gaspiller` : la sienne et ses Revenus, moins chaque jour de repos de clôture déjà
      *  entretenu, payé par sa compagnie au coût d'un jour de son Statut d'avant les lots. LDB 57 l.36 ; MyEdO/game#7129 */
@@ -275,7 +276,7 @@ describe('Instruction de la Destinée (CRB 021 l.203)', () => {
       expect(partie.envoyer({ type: 'jetRegler', args: ['cascade', 'choix', 'conforme', id] }).issue).toBe('appliquee');
       expect(partie.envoyer({ type: 'jetValider', args: ['cascade'] }).issue).toBe('appliquee');
       expect(partie.etat().dossiersDeDestinee.v.issue).toBe('conforme');
-      expect(partie.etat().successionDeDestinee.droits).toEqual([{ defuntId: 'v', participantId: 0 }]);
+      expect(partie.etat().succession.droits).toEqual([{ sortantId: 'v', participantId: 0, don: 'destin' }]);
       if (fenetreDuJeu(partie.etat())?.cle === 'cascade') {
         expect(partie.envoyer({ type: 'fenetreFermer', args: ['cascade'] }).issue).toBe('appliquee');
       }
@@ -301,7 +302,7 @@ describe('Instruction de la Destinée (CRB 021 l.203)', () => {
       expect(partie.etat().party[0].dead).toBe(false);
       expect(partie.etat().party[0].deces).toBeUndefined();
       expect(partie.etat().dossiersDeDestinee).toEqual({});
-      expect(partie.etat().successionDeDestinee.droits).toEqual([]);
+      expect(partie.etat().succession.droits).toEqual([]);
     } finally {
       partie.fermer();
     }
@@ -315,7 +316,7 @@ describe('Instruction de la Destinée (CRB 021 l.203)', () => {
     const banc = ouvrirLeBanc({ etat: {
       party: [victime, combattantDeTest({ id: 'a', kind: 'heros' })],
       participantsDeCampagne: [{ id: 1, nom: 'Autre participant' }],
-      successionDeDestinee: { titulaireParHeros: { v: 0 }, droits: [] },
+      succession: { titulaireParHeros: { v: 0 }, droits: [] },
     } });
     applyEffects(banc.getState, banc.setState, [{ type: 'ops', on: 'heros', heroId: 'v', ops: [{ op: 'kill' }] }]);
     const texte = sauverLeBanc(banc);

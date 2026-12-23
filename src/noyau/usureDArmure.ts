@@ -1,0 +1,165 @@
+/** Le dé qui menace un PA d'une pièce d'armure dont le modèle le tire, son mécanisme bloqué, et ce qui le libère. ADE3 27 l.21-28 */
+import { refusDAcces } from '../engine/flowCore';
+import { catalogueDu } from '../engine/catalogueDu';
+import { armureUtilisableA, pieceEtendue } from '../engine/pieceDArmure';
+import { avantagesDuModele, briserLaPiece, deblocageDuModele, itemLabel, objetTenu, refusDuMecanisme, userLaPieceA } from '../engine/items';
+import { entreeDeFait, faitDObjet, type FaitDObjet } from '../engine/faits';
+import type { RaisonDuRefus } from '../engine/journal';
+import { refusPersonneNePeutTenter } from '../engine/skills';
+import type { Combatant, ItemInstance } from '../engine/types';
+import { collectionDuCatalogue, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { stakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
+import { dataLabel } from '../data/schemas/dataLabel';
+import { hitLocationSchema, issueDUsureSchema } from '../data/schemas/grammaire/valeurs';
+import { garanti } from '../lib/garanti';
+import { t } from '../i18n';
+import { conditionCtxDe } from './bourseFlow';
+import { pushStep, type TableStepDef } from './cascade';
+import { cloreLaReprise, recompterLeCoupDevie, reprendreLeCritiqueSuspendu, suspendreLeCritique, type CoupDevie } from './combatFlow';
+import { cloturer, comptePorteursDeSuite, MAIN_RENDUE, revealPurpose } from './combatEffects';
+import { touchActors } from './combatOrParty';
+import type { IdDObjet } from './designations';
+import type { Jeu } from './etat';
+import type { Get, Set } from './flowTypes';
+import type { CatalogueDeLaPartie, FabriqueDuNoyau } from './machinerieDuNoyau';
+import { ecrireLesPorteurs } from './monde/carrier';
+import { porteurParId } from './monde/combatants';
+import { tablesTirees } from './partyFlow';
+import { refuserGeste } from './refusVisible';
+import { MINUTES_PAR_TEST, objetATravailler, objetPorte } from './reparationFlow';
+import { candidatsDuTest, openPartyTest, tableStep } from './rollSeam';
+import type { FragmentDeTables, PartDeTable } from './tablesPosees';
+import { refusDInventaire } from './verrousDeFiche';
+
+type EtatDuMecanisme = Jeu & Partial<CatalogueDeLaPartie>;
+
+/** Les genres d'étape que ce module déclare (table `appliers`). */
+export const GENRES_D_ETAPE = ['usureDArmure', 'deblocageDuMecanisme'] as const;
+
+/** Le dé de la pièce de `cible` que `fait` menace, dans la séquence en vol ou la sienne ; `coup` : celui qui la menace.
+ *  ADE3 27 l.21 */
+export function ouvrirLUsure(get: Get, set: Set, cible: Combatant, fait: FaitDObjet, coup?: Partial<CoupDevie> & Pick<CoupDevie, 'avantLeCoup'>): void {
+  if (fait.issue !== 'menacee') return;
+  const cat = get().catalogue;
+  const { objet, lieu } = fait;
+  const it = garanti(cible.items?.find((i) => i.uid === objet.uid), objet.uid, 'pièce menacée');
+  const { table } = garanti(avantagesDuModele(it, cat)?.usure, objet.uid, 'usure du modèle');
+  let etapeId = '';
+  pushStep(set, (index) => tableStep({
+    id: (etapeId = `usureDArmure-${objet.uid}-${index}`), kind: 'usureDArmure', label: t('usure.titre', { objet: itemLabel(it, cat) }), icon: 'navigation/des',
+    actorId: cible.id, table: { tableId: table.id }, stake: stakeRef('flux', 'usure-d-armure', undefined, cat), meta: { itemUid: objet.uid, localisation: lieu },
+  }), revealPurpose('sequence', false));
+  if (coup) suspendreLeCritique(set, etapeId, cible.id, coup.avantLeCoup, coup.ctx);
+}
+
+/** Pourquoi le mécanisme de la pièce `uid` ne se répare pas maintenant : l'objet hors de portée du travail
+ *  (`objetATravailler`), un mécanisme qui n'est pas bloqué, personne qui en ait le Métier, puis ses outils ; `null` : il se
+ *  répare. Verdict UNIQUE du verbe et de son offre. ADE3 27 l.28 ; PUR. */
+export function refusDeReparerLeMecanisme(s: EtatDuMecanisme, uid: string): RaisonDuRefus | null {
+  const cat = catalogueDu(s);
+  const porte = objetATravailler(s, uid);
+  if ('refus' in porte) return porte.refus;
+  if (!refusDuMecanisme(porte.item, cat)) return mecanismeLibre(porte.item, cat);
+  const { metier, difficulte, ...acces } = deblocageDe(porte.item, cat);
+  if (!candidatsDuTest({ membres: s.party }, { skill: metier }, { difficulty: difficulte }, cat)) return refusPersonneNePeutTenter({ skill: metier });
+  return refusDAcces(acces, conditionCtxDe(s));
+}
+
+/** Pourquoi le mécanisme de la pièce `uid` ne se force pas : l'inventaire fermé, personne qui la porte, un mécanisme qui
+ *  n'est pas bloqué ; `null` : il se force. Verdict UNIQUE du verbe et de son offre. ADE3 27 l.28 ; PUR. */
+export function refusDeForcerLeMecanisme(s: EtatDuMecanisme, uid: string): RaisonDuRefus | null {
+  const verrou = refusDInventaire(s);
+  if (verrou) return verrou;
+  const item = objetPorte(s, uid)?.item;
+  if (!item) return { motif: 'objetSansPorteur' };
+  return refusDuMecanisme(item, catalogueDu(s)) ? null : mecanismeLibre(item, catalogueDu(s));
+}
+
+const mecanismeLibre = (item: ItemInstance, cat: Catalogue): RaisonDuRefus => ({ motif: 'mecanismeLibre', objet: dataLabel(itemLabel(item, cat)) });
+
+const deblocageDe = (item: ItemInstance, cat: Catalogue) => garanti(deblocageDuModele(item, cat), item.uid, 'déblocage du modèle');
+
+/** Écrit la pièce `uid` chez son porteur `porteurId` par `ecrire`, dont le rendu est rendu. */
+function ecrireLaPiece<T>(get: Get, set: Set, porteurId: string, uid: string, ecrire: (it: ItemInstance) => T): T {
+  const s = get();
+  let rendu: T;
+  set(ecrireLesPorteurs(s, { [porteurId]: (items) => {
+    rendu = ecrire(garanti(items.find((i) => i.uid === uid), uid, 'pièce écrite'));
+    return items;
+  } }, s.catalogue));
+  return rendu!;
+}
+
+export function creerActionsDuMecanisme(get: Get, set: Set) {
+  return {
+    reparerLeMecanisme: (uid: IdDObjet) => {
+      const s = get();
+      const refus = refusDeReparerLeMecanisme(s, uid);
+      if (refus) return void refuserGeste(get, set, refus);
+      const cat = s.catalogue;
+      const { item } = garanti(objetPorte(s, uid), uid, 'pièce bloquée');
+      const { metier, difficulte } = deblocageDe(item, cat);
+      const avant = comptePorteursDeSuite(s);
+      openPartyTest(get, set, {
+        skill: metier, actionLabel: t('mecanisme.titre', { objet: itemLabel(item, cat) }), difficulty: difficulte,
+        stake: stakeRef('flux', 'deblocage-du-mecanisme', undefined, cat),
+      }, 'deblocageDuMecanisme', { itemUid: uid, differeLaSuite: true });
+      cloturer(get, set, comptePorteursDeSuite(get()) > avant ? MAIN_RENDUE : undefined, [{ verbe: 'avancerHorloge', minutes: MINUTES_PAR_TEST }]);
+    },
+    forcerLeMecanisme: (uid: IdDObjet) => {
+      const s = get();
+      const refus = refusDeForcerLeMecanisme(s, uid);
+      if (refus) return void refuserGeste(get, set, refus);
+      const { porteurId, item } = garanti(objetPorte(s, uid), uid, 'pièce bloquée');
+      const porteur = garanti(porteurParId(s, porteurId), porteurId, 'porteur de la pièce');
+      ecrireLaPiece(get, set, porteurId, uid, (it) => briserLaPiece(porteur.items, it, s.catalogue));
+      get().ecrireAuJournal(entreeDeFait(porteur, faitDObjet(porteur, objetTenu(item), 'brisee')));
+    },
+  } satisfies FabriqueDuNoyau;
+}
+
+/** Les tables que ce module déclare au jeu (`noyau/tablesDuJeu.ts`). */
+export const TABLES = {
+  appliers: {
+    /** Une pièce que le dé d'avant a brisée n'a plus de PA à perdre ; usée, elle fait recompter le coup qu'elle dévie ; sans
+     *  dé, l'étape sautée (`laisserTomberLeCoup`) n'use rien.
+     *  ADE3 27 l.21-28 ; LDB 63 l.32 */
+    usureDArmure: (get, set, step) => {
+      const devie = get().critiquesSuspendus.find((c) => c.etapeId === step.id);
+      if (devie) reprendreLeCritiqueSuspendu(get, set, step.id);
+      const tire = step.table?.result;
+      if (!tire) return;
+      const uid = String(step.meta?.itemUid);
+      const porteur = porteurParId(get(), garanti(step.actorId, step.id, 'porteur de la pièce'));
+      const it = porteur?.items?.find((i) => i.uid === uid);
+      const lieu = hitLocationSchema.parse(step.meta?.localisation);
+      if (!porteur || !it || !armureUtilisableA(pieceEtendue(porteur.items, it, get().catalogue), lieu, get().catalogue)) return;
+      const issue = issueDUsureSchema.parse(tire.id);
+      if (issue === 'intacte') return { applique: [entreeDeFait(porteur, faitDObjet(porteur, objetTenu(it), issue))] };
+      const fait = ecrireLaPiece(get, set, porteur.id, uid, (piece) => {
+        if (issue === 'usee') return userLaPieceA(porteur, piece, lieu, get().catalogue);
+        piece.mecanismeBloque = true;
+        return faitDObjet(porteur, objetTenu(piece), issue);
+      });
+      const applique = [entreeDeFait(porteur, fait)];
+      if (issue !== 'usee' || !devie?.ctx) return { applique };
+      const use = garanti(porteurParId(get(), porteur.id), porteur.id, 'porteur de la pièce');
+      recompterLeCoupDevie(get, set, use, lieu, { avantLeCoup: devie.avantLeCoup, ctx: devie.ctx }, applique);
+      cloreLaReprise(get, set, use, applique, garanti(devie.ctx.attackerId, step.id, 'auteur du coup dévié'));
+      set(touchActors(get()));
+      return { applique, dejaDites: true };
+    },
+    /** ADE3 27 l.28 */
+    deblocageDuMecanisme: (get, set, step, hero) => {
+      const uid = String(step.meta?.itemUid);
+      const porte = objetPorte(get(), uid);
+      if (!step.result?.success || !hero || !porte) return;
+      ecrireLaPiece(get, set, porte.porteurId, uid, (it) => { delete it.mecanismeBloque; });
+      return { applique: [entreeDeFait(hero, faitDObjet(hero, objetTenu(porte.item), 'debloquee'))] };
+    },
+  } satisfies PartDeTable<'appliers', typeof GENRES_D_ETAPE>,
+  famillesTirables: [
+    (cat: Catalogue): ReadonlyMap<string, TableStepDef> =>
+      tablesTirees(collectionDuCatalogue('trappings', cat).flatMap((f) => (f.avantagesDuModele?.usure ? [f.avantagesDuModele.usure.table.id] : [])), cat),
+  ],
+} satisfies FragmentDeTables;

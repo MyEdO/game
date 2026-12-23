@@ -8,10 +8,12 @@ import {
   conditionDeMagieSchema,
 } from '../grammaire/mecanique';
 import { ARG_TEMPLATE, litLArgumentDeLInstance } from '../../../engine/flowCore';
+import { contreSchema } from '../grammaire/reference';
 import {
+  coucheDArmureSchema,
   enumNomme,
-  polariteSchema,
   sangleDeBouclierSchema,
+  polariteSchema,
   specsSourceSchema,
 } from '../grammaire/valeurs';
 import { listeSansCle } from '../grammaire/liste-sans-cle';
@@ -29,6 +31,7 @@ import {
 } from '../grammaire/objetMagique';
 import { runeSchema } from '../grammaire/fabrication';
 import { affinerAvecCatalogues, ref, refs } from '../grammaire/ref';
+import { visiereSchema } from '../grammaire/casque';
 import { entreeDe } from '../catalogue/catalogue';
 
 
@@ -60,6 +63,10 @@ export const qualityCapabilitiesSchema = nommerChamps(z.strictObject({
   canFireWhileEngaged: z.boolean().optional(),
   /** CRB 086 l.254 */
   sansModificateurDePorteeAuContact: z.boolean().optional(),
+  /** LSS 32 l.43 */
+  sansPenaliteDePortee: z.boolean().optional(),
+  /** DPG 27 l.58 */
+  incidentSurDoublePair: z.boolean().optional(),
   /** Portée par une arme, ce qu'elle inflige ; par une armure, ce qui frappe où elle est portée. CRB 086 l.304 ; ADE II 04 l.364 */
   critiqueAuPlusBas: z.boolean().optional(),
   /** ADE II 04 l.248 */
@@ -122,6 +129,14 @@ export const qualityCapabilitiesSchema = nommerChamps(z.strictObject({
   fatigueDuVoyageDoublee: z.boolean().optional(),
   /** Flexible : superposition sous une couche non Flexible. LDB 63 */
   layerable: z.boolean().optional(),
+  /** ADE3 25 l.26 */
+  pardessus: z.boolean().optional(),
+  /** ADE3 25 l.46 */
+  dessousRequis: coucheDArmureSchema.optional(),
+  /** ADE3 25 l.30 */
+  combleLesPointsFaibles: refs('weaponGroup').optional(),
+  /** ADE3 25 l.34 */
+  visiere: visiereSchema.optional(),
   /** LDB 63 l.86 */
   apIgnoredOnEven: z.boolean().optional(),
   /** CRB 087 l.48 ; CRB 036 l.19 */
@@ -158,6 +173,8 @@ export const qualityCapabilitiesSchema = nommerChamps(z.strictObject({
   firearm: { label: 'Arme à feu' },
   canFireWhileEngaged: { label: 'Tir au contact' },
   sansModificateurDePorteeAuContact: { label: 'Sans modificateur de portée au contact', hint: 'Au contact de la cible, le tir n’emploie pas le modificateur de sa bande de portée' },
+  sansPenaliteDePortee: { label: 'Sans pénalité de portée', hint: 'Le tir ne subit pas la pénalité de sa bande de portée' },
+  incidentSurDoublePair: { label: 'Incident de Tir sur double pair', hint: 'Seul un jet raté sur un double pair cause un Incident de Tir' },
   critiqueAuPlusBas: { label: 'Critique au plus bas', hint: 'La Blessure critique infligée par l’arme, ou subie où l’armure est portée, se tire deux fois, le résultat le plus bas gardé' },
   critiqueInversible: { label: 'Critique inversible', hint: 'Le porteur peut inverser les chiffres du jet de Blessure critique et garder l’un des deux résultats' },
   volee: { label: 'Volée', hint: 'Le projectile tiré se divise en vol ; chacun a son jet d’attaque et de dégâts' },
@@ -189,6 +206,10 @@ export const qualityCapabilitiesSchema = nommerChamps(z.strictObject({
   encPorteeUn: { label: 'Encombrement 1 même portée' },
   fatigueDuVoyageDoublee: { label: 'Fatigue du voyage doublée', hint: 'Portée, la pièce double les États Exténué de la Fatigue du voyage due à l’Encombrement' },
   layerable: { label: 'Superposable' },
+  pardessus: { label: 'Se porte par-dessus', hint: 'La pièce se porte sur toute couche inférieure, malgré les couches admises de son type' },
+  dessousRequis: { label: 'Couche exigée dessous', hint: 'La pièce ne se porte que sur une armure de cette couche, à chacune de ses Localisations' },
+  combleLesPointsFaibles: { label: 'Comble les points faibles', hint: 'Types d’armure qui, portés sur la pièce à la même Localisation, gardent leurs PA contre un critique d’empalement' },
+  visiere: { label: 'Visière', hint: 'La pièce s’ouvre et se ferme' },
   apIgnoredOnEven: { label: 'Armure ignorée sur un résultat pair' },
   apIgnoredOnEvenLocation: { label: 'Armure ignorée sur une Localisation paire', hint: 'Le numéro de Localisation, jet pour toucher inversé, est pair' },
   apIgnoredOnCrit: { label: 'Armure ignorée sur un Coup Critique' },
@@ -222,6 +243,8 @@ const doc = document(
      *  `resolveQualities`. ADE II 04 l.224, l.228, l.233, l.343, l.365 ; DPG 33 l.19 */
     selonLObjet: listeSansCle(z.array(clauseDObjetDe(qualityCapabilitiesSchema)).min(1)).optional(),
     capabilities: qualityCapabilitiesSchema.optional(),
+    /** EER 010 l.539 */
+    contre: contreSchema.optional(),
     /** LDB 60 l.28 ; AA 08 l.87 ; LDB 62 l.66 */
     indice: nommerChamps(z.strictObject({ label: z.string(), unite: z.string().optional() }), { label: { label: 'Libellé' }, unite: { label: 'Unité' } }).optional(),
     /** ADE II 04 l.118-133, l.159, l.167 */
@@ -242,6 +265,8 @@ const doc = document(
     entretien: entretienDObjetSchema.optional(),
     /** Lu par `griefsDeLObjet`. ADE II 04 l.160, l.361 */
     grief: griefDeQualiteSchema.optional(),
+    /** Lu par `libererLOccupant`. ADE II 04 l.179 */
+    liberation: ref('table', undefined, 'tiree').optional(),
     matiere: matiereDOuvrageSchema.optional(),
     /** DPG 33, 34 */
     rune: runeSchema.optional(),
@@ -252,6 +277,7 @@ const doc = document(
     ...LIBELLES_DES_DONS,
     selonLObjet: { label: 'Selon l’objet', inverseCodex: { type: 'quality', detail: 'Selon l’objet' }, hint: 'Ce que la Qualité ajoute ou retire à un objet de ce type, de ces Groupes ou de ce nombre d’exemplaires' },
     capabilities: { label: 'Capacités mécaniques (liste fermée)' },
+    contre: { label: 'Contre un Groupe', hint: 'Atouts et Dégâts de l’arme quand sa cible appartient à l’un des Groupes visés' },
     indice: {
       label: 'Qualité indicée',
       hint: 'Descripteur : la Qualité est notée (valeur sur l’instance), avec son libellé affiché',
@@ -265,6 +291,7 @@ const doc = document(
     magieSi: { label: 'Magie éveillée si', hint: 'Sans elle, la magie de l’objet dort' },
     entretien: { label: 'Entretien', hint: 'Ce que l’objet prend chaque matin pour que sa magie persiste' },
     grief: { label: 'Grief', hint: 'Le peuple qui tient le porteur de l’objet pour un voleur, et sa visite' },
+    liberation: { label: 'Libération', hint: 'La table tirée quand le porteur libère ce que l’objet retient ; la Qualité quitte l’objet' },
     matiere: { label: 'Matière d’ouvrage', hint: 'L’artisan peut l’employer à l’objet qu’il engage : elle ne compte pas parmi ses Atouts' },
     rune: { label: 'Rune naine', hint: 'La capacité se grave sur un support de sa forme' },
   },

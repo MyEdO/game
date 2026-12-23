@@ -1,72 +1,103 @@
-/* L'interlude au bourg, les enseignes du plan et les membres de la compagnie. MyEdO/game#5742 */
-.interlude .ecran-plein.lieu { pointer-events: auto; background: radial-gradient(ellipse at center, var(--chene-nuit), #090705); }
-.interlude .ville .fond { position: relative; flex: 1; padding: 0; }
-.interlude .ville svg[data-primitive="planDeVille"] { position: absolute; inset: 0; width: 100%; height: 100%; }
+/* L'interlude au kit (`lieu`, `lieu.ts`) : les Activités restantes, le plan de la ville et ses enseignes, le lieu ouvert,
+   l'Activité prise. MyEdO/game#7160, #5742 */
+.interlude .ecran-plein.lieu { pointer-events: auto; background: #140c07; }
+.interlude #carte > .fond { position: relative; flex: 1; padding: 0; overflow: hidden; }
+.interlude #carte > .fond > svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.interlude .epingles circle { fill: var(--encre); stroke: var(--parchemin-clair); stroke-width: 1.6; }
+.interlude .epingles .choisie { fill: var(--cire-clair); }
+
+/* une enseigne plantée à son épingle ; près d'un bord du plan, elle s'ouvre vers l'intérieur */
+.interlude .enseignes { display: contents; }
 .interlude .enseigne {
-  position: absolute; transform: translate(-50%, -100%); display: flex; align-items: center; gap: 8px; white-space: nowrap; text-align: left;
-  padding: 4px 11px 4px 5px; font: inherit; color: var(--ivoire); border: 0; border-radius: 3px; cursor: pointer;
-  box-shadow: 0 4px 9px var(--ombre-forte), 0 0 0 1px var(--chene-nuit), inset 0 0 0 1px var(--filet-or-vif);
+  position: absolute; display: flex; align-items: center; gap: 8px; margin-top: -12px; padding: 4px 11px 4px 5px; transform: translate(-50%, -100%);
+  font: inherit; color: inherit; text-align: left; white-space: nowrap; border: 0; border-radius: 3px; cursor: pointer;
+  box-shadow: 0 4px 9px rgba(0,0,0,.6), 0 0 0 1px #0c0705, inset 0 0 0 1px rgba(226,192,106,.3);
 }
-.interlude .enseigne::after { content: ''; position: absolute; left: 50%; bottom: -6px; width: 10px; height: 10px; margin-left: -5px; transform: rotate(45deg); background: var(--chene-nuit); }
+.interlude .enseigne::after { content: ""; position: absolute; left: 50%; bottom: -6px; width: 10px; height: 10px; margin-left: -5px; transform: rotate(45deg); background: #1f130b; box-shadow: 1px 1px 0 #0c0705; }
+.interlude .enseigne > div:nth-child(2) { min-width: 0; }
+.interlude .enseigne :is(.nom-propre, .rubrique) { overflow: clip; overflow-clip-margin: 8px; text-overflow: ellipsis; }
 .interlude .enseigne .rubrique { display: block; font-size: 10.5px; line-height: 12px; color: var(--creme-2); }
-.interlude .enseigne .qui { display: flex; gap: 2px; align-items: center; }
-.interlude .enseigne .qui .portrait { width: 22px; height: 26px; }
-.interlude .enseigne .fantome { opacity: .55; outline: 1px dashed var(--or); outline-offset: 1px; }
-.interlude .enseigne:is(:hover, [aria-pressed=true]) { box-shadow: 0 4px 9px var(--ombre-forte), 0 0 0 1px var(--chene-nuit), inset 0 0 0 1px var(--laiton), 0 0 18px #ffd68cbf; }
-.interlude .visiteur { display: flex; align-items: center; gap: 8px; padding: 2px; }
-.interlude .visiteur .portrait { flex: none; width: 30px; height: 38px; }
-.interlude .visiteur > span { flex: 1; line-height: 1.15; }
-.interlude small { display: block; font-size: 13px; }
-.interlude .habitants > .fond { overflow-y: auto; }
-.interlude .rangs { display: flex; flex-direction: column; gap: 2px; margin-top: 6px; }
-.interlude .habitant { display: block; width: 100%; padding: 2px; background: transparent; color: inherit; font: inherit; border: 1px solid transparent; text-align: left; }
-.interlude .habitant:is(:hover, [aria-pressed=true]) { border-color: var(--filet-or-vif); background: #e6b96818; }
-.interlude .habitant .rang .portrait { flex: none; width: 30px; height: 38px; }
-.interlude .habitant .r { margin-left: auto; padding-left: 8px; }
-.interlude .activite { display: flex; gap: 11px; align-items: center; padding: 8px 11px; border-radius: 3px; background: #e2c06a1a; box-shadow: inset 0 0 0 1px #e2c06ad9, 0 0 12px #ffd68c33; }
-.interlude .activite i { display: block; font-size: 12.5px; line-height: 16px; color: var(--creme-2); margin-top: 1px; white-space: pre-line; }
-.interlude .en-cours { display: flex; gap: 6px; align-items: center; min-width: 0; font-size: 12px; line-height: 14px; }
-.interlude .en-cours .medaillon { flex: none; width: 20px; height: 20px; }
-.interlude .en-cours i { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-/* l'étiquette d'une carte finit par une ellipse quand la carte est étroite : en bloc, son texte peut l'écrire */
-.interlude .carte .etiquette { display: block; max-width: 100%; overflow: hidden; text-overflow: ellipsis; line-height: 17px; font-size: 10px; }
-.interlude .avis { display: flex; align-items: flex-start; gap: 10px; font-style: italic; margin-bottom: 5px; }
-.interlude .avis > :first-child { flex: none; }
-.interlude .services .titre { font-size: 24px; }
-.interlude :is(.services,.habitants) > .fond > * { flex: none; }
-.interlude .services > .fond { gap: 8px; }
-.interlude .services .defile { display: grid; grid-template-columns: minmax(0, 1fr); gap: 5px; }
-/* Un nom de créancier, une prestation ou une description peuvent prendre plusieurs lignes. */
-.interlude .services [data-id^="domaine/"] .etiquette {
-  max-width: 100%; height: auto; min-height: 19px; flex-wrap: wrap; row-gap: 1px; white-space: normal; overflow-wrap: anywhere;
+/* la place du héros qui s'y rend, tenue vide : l'enseigne garde sa largeur qu'un héros y aille ou non */
+.interlude .enseigne .qui { display: flex; flex: none; min-width: 25px; height: 26px; align-items: center; }
+.interlude .enseigne .portrait { margin: -3px -4px -3px 3px; flex: none; }
+.interlude .enseigne .fantome .portrait { opacity: .55; outline: 1px dashed var(--or-eclat); outline-offset: 1px; }
+.interlude .enseigne.gauche { transform: translate(-26px, -100%); }
+.interlude .enseigne.gauche::after { left: 26px; }
+.interlude .enseigne.droite { transform: translate(calc(-100% + 26px), -100%); }
+.interlude .enseigne.droite::after { left: auto; right: 21px; }
+.interlude .enseigne:is(:hover, [aria-pressed=true]) { box-shadow: 0 4px 9px rgba(0,0,0,.6), 0 0 0 1px #0c0705, inset 0 0 0 1px rgba(226,192,106,.9); }
+.interlude .enseigne[aria-pressed=true] { box-shadow: 0 4px 9px rgba(0,0,0,.6), 0 0 0 1px #0c0705, inset 0 0 0 1px rgba(226,192,106,.9), 0 0 18px rgba(255,214,140,.75); }
+.interlude .serrees .enseigne { max-width: 46%; }
+
+/* un héros et ses Activités restantes */
+.interlude .habitant { display: block; width: 100%; padding: 0; background: none; color: inherit; font: inherit; text-align: left; border: 0; border-radius: 3px; cursor: pointer; }
+.interlude .habitant:hover { background: rgba(255,214,140,.09); }
+.interlude .habitant .r { margin-left: auto; padding: 0 6px 0 3px; }
+.interlude .habitant .pas { gap: 7px; }
+.interlude .habitant .pas > i { background: linear-gradient(135deg, #f0e4c6, #b9a57b); box-shadow: 0 0 0 1px #1a1005, 0 1px 2px rgba(0,0,0,.8); }
+.interlude .habitant .pas > i.vide { background: #120b07; box-shadow: 0 0 0 1px rgba(201,185,149,.4), inset 0 1px 2px var(--noir); }
+
+/* le lieu ouvert : les forces en présence, son hôte, l'Activité prise, les autres */
+#lieu .forces { font-size: 11.5px; line-height: 14px; color: var(--creme-2); }
+#lieu .pnj { display: flex; gap: 12px; align-items: center; }
+#lieu .pnj b { font-family: "Fell SC"; font-weight: 400; font-size: 13px; letter-spacing: 1px; color: var(--or); }
+#lieu .pnj p { margin: 2px 0 0; font-style: italic; font-size: 13.5px; line-height: 18px; color: var(--creme-3); }
+.interlude .activite {
+  position: relative; display: flex; gap: 9px; align-items: center; box-sizing: border-box; width: 100%; padding: 5px 10px; font: inherit; color: inherit; text-align: left;
+  border: 0; border-radius: 3px; background: rgba(0,0,0,.28); box-shadow: inset 0 0 0 1px rgba(201,185,149,.22);
 }
-.interlude .services [data-id^="etablissement/"] { margin-top: 7px; }
-.interlude .services summary { color: var(--or); padding: 10px; border: 1px solid var(--filet-or-vif); }
-.interlude .services summary span { color: var(--ivoire); font-size: 18px; }
-.interlude .services [data-id="pratiquer"] { margin-top: auto; }
-.interlude .services .plaque { height: auto; min-width: 0; max-width: 100%; }
-.interlude .services .plaque > div { white-space: normal; min-height: 24px; padding: 3px 6px; }
-.interlude .nouvelles { display: block; font-size: 14px; overflow: auto; }
-.interlude .enseigne[aria-pressed=true] { color: var(--or-eclat); }
+.interlude .activite.prise { background: rgba(226,192,106,.1); box-shadow: inset 0 0 0 1px rgba(226,192,106,.85), 0 0 12px rgba(255,214,140,.2); }
+.interlude .activite > div:last-child { min-width: 0; }
+.interlude .activite i { display: block; margin-top: 1px; font-size: 11.5px; line-height: 15px; color: var(--creme-7); white-space: pre-line; }
+.interlude button.activite:not(:disabled) { cursor: pointer; }
+.interlude button.activite:not(:disabled):hover { box-shadow: inset 0 0 0 1px rgba(226,192,106,.85); }
+.interlude button.activite:disabled { opacity: .6; }
+.interlude .activites-breves { display: flex; flex-wrap: wrap; gap: 10px; }
+.interlude .activite-breve { position: relative; }
+.interlude .activite-breve > button { display: block; padding: 0; font: inherit; color: inherit; background: none; border: 0; border-radius: 50%; }
+.interlude .activite-breve > button:not(:disabled) { cursor: pointer; }
+.interlude .activite-breve > button:not(:disabled):hover { filter: brightness(1.2); }
+#lieu summary { display: flex; align-items: baseline; gap: 5px; padding: 6px 10px; color: var(--or); border-radius: 3px; box-shadow: inset 0 0 0 1px var(--filet-or-vif); cursor: pointer; }
+#lieu summary span { color: var(--ivoire); font-size: 17px; }
+#lieu details[open] > summary { margin-bottom: 7px; }
+/* un nom de créancier, une prestation ou une description peuvent prendre plusieurs lignes */
+#lieu [data-id^="domaine/"] .etiquette { max-width: 100%; height: auto; min-height: 19px; flex-wrap: wrap; row-gap: 1px; white-space: normal; overflow-wrap: anywhere; }
+#lieu .defile .plaque { height: auto; min-width: 0; max-width: 100%; }
+#lieu .defile .plaque > div { white-space: normal; min-height: 24px; padding: 3px 6px; }
+
+/* les avis de la reprise, chacun à son sceau */
+.interlude .nouvelles { position: absolute; box-sizing: border-box; display: flex; flex-direction: column; gap: 6px; padding: 8px 12px 0; font-style: italic; font-size: 12.5px; line-height: 16.5px; color: var(--creme-3); }
+.interlude .nouvelles > * { flex: none; }
+.interlude .nouvelles:has(> :nth-child(2)) { overflow: auto; }
+.interlude .avis { display: flex; align-items: flex-start; gap: 10px; }
+
+/* la colonie peinte au large : ses enseignes sous elle, qui défilent avec elle */
+.interlude #carte > .fond:has(> .en-colonie) { overflow: auto; background: var(--chene-nuit); }
+.interlude #carte > .fond:has(> .en-colonie) > svg, .interlude .vue-cotiere { position: relative; flex: none; height: auto; }
+.interlude .en-colonie { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; padding: 12px 4px; }
+.interlude .en-colonie .enseigne { position: static; margin: 0; transform: none; }
+.interlude .en-colonie .enseigne::after { display: none; }
+
 @media (max-width: 899px) {
   .interlude .scene-fixe { display: flex; flex-direction: column; }
-  .interlude .ville { height: 280px !important; }
-  .interlude .enseigne { font-size: 13px; }
-  .interlude .services > .fond { max-height: 340px; }
+  .interlude #carte > .fond { flex-direction: column; }
+  .interlude #carte > .fond > [data-primitive="planDeVille"] { flex: none; height: 200px; }
+  .interlude .epingles { display: none; }
+  .interlude #carte > .fond:not(:has(> .en-colonie)) { padding-top: 200px; }
+  .interlude .enseignes:not(.en-colonie) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; padding: 8px; }
+  .interlude .enseignes .enseigne { position: static; max-width: none; min-width: 0; margin: 0; transform: none; white-space: normal; }
+  .interlude .enseignes .enseigne .nom-propre { font-size: 15px; }
+  .interlude .enseignes .enseigne .qui:empty { display: none; }
+  .interlude .enseignes .enseigne::after { display: none; }
+  .interlude .enseignes .enseigne > div:nth-child(2) { flex: 1; }
+  .interlude .nouvelles { position: static; }
   .interlude .retour { position: static; margin: 0 16px; }
   .interlude [data-zone="fenetre.gestes"] { order: 1; }
-  .interlude .de-titre .n { font-size: clamp(18px, 6vw, 26px); }
 }
-.interlude .ville .fond:has(.enseignes-colonie) { overflow:auto; background:var(--chene-nuit); }
-.interlude .ville .vue-cotiere { flex:none; }
-.enseignes-colonie { display:flex; flex-wrap:wrap; gap:8px; justify-content:center; padding:12px 4px; }
-.interlude .enseignes-colonie .enseigne { position:static; transform:none; }
-.interlude .enseignes-colonie .enseigne::after { display:none; }
-.interlude .ville:has(.enseignes-colonie) { height:auto !important; max-height:calc(100% - 200px); }
 
 /* Sur le terrain les pions portent une ombre, le halo de sélection reste au plateau. */
-:is(.route-voyage,.halte-de-nuit,.commerce,.silhouette) .figurine .halo { fill:var(--ombre); transform:scale(.7,.32); }
-:is(.route-voyage,.halte-de-nuit,.commerce,.silhouette) .figurine .socle { display:none; }
+.silhouette .figurine .halo { fill:var(--ombre); transform:scale(.7,.32); }
+.silhouette .figurine .socle { display:none; }
 
 /* Le dossier reste lisible pendant le choix. Les boutons de validation viennent en dernier. */
 .decision-du-groupe > .fond { display:grid; gap:14px; align-items:start; overflow-wrap:anywhere; }
@@ -77,9 +108,14 @@
 .decision-du-groupe .plaque > div { min-height:32px; white-space:normal; }
 .decision-du-groupe.consequence .faits { border-left:3px solid var(--cire); padding-left:12px; }
 @media (min-width:900px) {
-  .decision-du-groupe:is(.soins,.butin) > .fond:has(.faits):has([data-zone="fenetre.reglages"]) { grid-template-columns:1fr 2fr; }
-  .decision-du-groupe:is(.soins,.butin) [data-zone="fenetre.gestes"] { grid-column:1/-1; }
+  .decision-du-groupe.butin > .fond:has(.faits):has([data-zone="fenetre.reglages"]) { grid-template-columns:1fr 2fr; }
+  .decision-du-groupe.butin [data-zone="fenetre.gestes"] { grid-column:1/-1; }
 }
+/* Une annonce hors de la partie (`annonce`), son texte et ses réponses au milieu de leur cadre, qui grandit avec eux. */
+.place-cadre:has(> .annonce-de-la-page) { height: auto !important; min-height: 150px; }
+.place-cadre > .cadre.annonce-de-la-page > .fond { padding: 30px 22px 18px; display: grid; place-content: center; justify-items: center; gap: 14px; text-align: center; }
+.annonce-de-la-page .glose { font-size: 17px; }
+.annonce-de-la-page .gestes { justify-content: center; }
 /* La décision hors de tout lieu (`decisionEnScene`) : la fenêtre au pied, qui défile quand son dossier la dépasse. */
 .fenetre-au-role.decision-en-scene { flex-direction: column; align-items: stretch; gap: 10px; }
 .fenetre-au-role.decision-en-scene > * { flex: none; }

@@ -194,7 +194,7 @@ describe('Découpe de la résolution de mêlée (split attaquant/défenseur)', (
     const d = fighter(30);
     const rate = { roll: 95, target: 80, success: verdictFixe(false), sl: drFixe(-2), isDouble: false };
     const melee = rederivePassiveAttack(a, d, a.weapons[0], rate, 'melee', {});
-    const tir = rederivePassiveAttack(a, d, { ...a.weapons[0], type: 'distance' }, rate, 'distance', {});
+    const tir = rederivePassiveAttack(a, d, { ...a.weapons[0], type: 'distance' }, rate, 'distance', { deFace: false });
     expect({ advantageTo: melee.advantageTo, netSL: melee.netSL, hit: melee.hit }).toEqual({ advantageTo: tir.advantageTo, netSL: tir.netSL, hit: tir.hit });
   });
 });
@@ -280,7 +280,7 @@ describe('Avantage en combat (LDB Déplacement l.37 : +10 par point)', () => {
   });
 });
 import { createHero } from './character';
-import { modificateurDeDifficulte, montantDe } from './types';
+import { modificateurDeDifficulte, montantDe, sommeDesModificateursDR } from './types';
 import type { ActiveEffect, Characteristics, Combatant, ItemInstance, SkillInstance, Weapon } from './types';
 import { effectiveChar } from './characteristics';
 import { endOfRound } from './conditions';
@@ -562,20 +562,20 @@ describe('Magie — résolution de l’incantation', () => {
     // Valeur 95 → réussite quasi certaine, mais DR max ~9 < NI 20.
     const c = caster({ intelligence: 95 }, [{ id: 'langue', spec: 'magick', characteristic: 'intelligence', advances: 1 }]);
     const spell: SpellLike = { ...ARCANE, cn: 20 };
-    const res = resolveCasting(c, spell, makeRNG(3));
+    const res = resolveCasting(c, spell, makeRNG(3), undefined, undefined, undefined, undefined, {});
     expect(res.cast).toBe(false);
   });
   it('cohérence : lancé ⇔ réussite et DR ≥ NI', () => {
     const c = caster({ intelligence: 60 }, [{ id: 'langue', spec: 'magick', characteristic: 'intelligence', advances: 1 }]);
     for (let seed = 0; seed < 20; seed++) {
-      const res = resolveCasting(c, FLECHETTE, makeRNG(seed));
+      const res = resolveCasting(c, FLECHETTE, makeRNG(seed), undefined, undefined, undefined, undefined, {});
       const success = evaluateTest(res.roll, cibleDuTest(res.target)).success;
       expect(res.cast).toBe(success && res.sl >= 0);
     }
   });
   it('une Prière réussie est lancée sans seuil de NI', () => {
     const c = caster({ sociabilite: 99 }, [{ id: 'priere', characteristic: 'sociabilite', advances: 1 }]);
-    const res = resolveCasting(c, PRIERE, makeRNG(2));
+    const res = resolveCasting(c, PRIERE, makeRNG(2), undefined, undefined, undefined, undefined, {});
     expect(res.cast).toBe(evaluateTest(res.roll, cibleDuTest(res.target)).success);
   });
 });
@@ -585,7 +585,7 @@ describe('Magie — Projectile magique', () => {
     const c = caster({ intelligence: 80, 'force-mentale': 40 }, [{ id: 'langue', spec: 'magick', characteristic: 'intelligence', advances: 1 }]);
     const target = caster({ endurance: 30 }, [], 15);
     const spell: SortNomme = { ...FLECHETTE, id: 'flechette', damage: 4 };
-    const res = resolveMagicMissile(c, target, spell, makeRNG(5));
+    const res = resolveMagicMissile(c, target, spell, makeRNG(5), undefined, undefined, undefined, {});
     if (res.hit) {
       expect(res.location).toBe(hitLocation(reverseRoll(res.roll)));
       expect(res.damage).toBe(4 + Math.max(0, res.sl) + 4); // +4 sort, DR, BFM 4
@@ -657,7 +657,7 @@ describe('Magie — correctifs de fidélité (audit)', () => {
       ignorePA: true,
       ignoreBE: true,
     };
-    const res = resolveMagicMissile(c, target, spell, makeRNG(5));
+    const res = resolveMagicMissile(c, target, spell, makeRNG(5), undefined, undefined, undefined, {});
     if (res.hit) {
       // mitigation BE+PA = 0 → toutes les Blessures passent.
       expect(res.woundsLost).toBe(res.damage);
@@ -703,7 +703,7 @@ describe('Magie — compétences Avancées (gating)', () => {
   });
   it('un Sort est refusé sans la compétence Avancée (pas de repli sur la Caractéristique)', () => {
     const c = caster({ intelligence: 95 }); // aucune compétence Langue
-    const res = resolveCasting(c, FLECHETTE, makeRNG(1));
+    const res = resolveCasting(c, FLECHETTE, makeRNG(1), undefined, undefined, undefined, undefined, {});
     expect(res.cast).toBe(false);
     expect(issueDuJetDIncantation(FLECHETTE, res)).toEqual({ id: 'nonMaitrisee', competence: { skill: { id: 'langue', spec: 'magick' } } });
   });
@@ -712,12 +712,12 @@ describe('Magie — compétences Avancées (gating)', () => {
     const sans = caster({ intelligence: 80 }, skills);
     const avec = caster({ intelligence: 80 }, skills);
     avec.talents = [{ talentId: 'diction-instinctive', times: 2 }];
-    expect(castTestTalentDR(avec, { id: 'langue', spec: 'magick' })).toBe(2);
-    expect(castTestTalentDR(sans, { id: 'langue', spec: 'magick' })).toBe(0);
+    expect(sommeDesModificateursDR(castTestTalentDR(avec, { id: 'langue', spec: 'magick' }))).toBe(2);
+    expect(sommeDesModificateursDR(castTestTalentDR(sans, { id: 'langue', spec: 'magick' }))).toBe(0);
     // même graine = même d100 : sur un jet RÉUSSI, le DR final diffère exactement du niveau du Talent
     for (let seed = 1; seed <= 6; seed++) {
-      const a = resolveCasting(sans, FLECHETTE, makeRNG(seed));
-      const b = resolveCasting(avec, FLECHETTE, makeRNG(seed));
+      const a = resolveCasting(sans, FLECHETTE, makeRNG(seed), undefined, undefined, undefined, undefined, {});
+      const b = resolveCasting(avec, FLECHETTE, makeRNG(seed), undefined, undefined, undefined, undefined, {});
       expect(b.sl).toBe(a.sl + (evaluateTest(a.roll, cibleDuTest(a.target)).success ? 2 : 0));
     }
   });
@@ -725,7 +725,7 @@ describe('Magie — compétences Avancées (gating)', () => {
   it('un Talent lié à une AUTRE Langue ne booste pas l’incantation (Langue (Magick) exigé)', () => {
     const c = caster({ intelligence: 80 });
     c.talents = [{ talentId: 'linguistique', times: 3 }]; // test data : « Langue (Toutes) » ? — ne doit pas matcher Magick
-    expect(castTestTalentDR(c, { id: 'langue', spec: 'magick' })).toBe(0);
+    expect(sommeDesModificateursDR(castTestTalentDR(c, { id: 'langue', spec: 'magick' }))).toBe(0);
   });
 
   it('Harmonisation aethyrique ×N : +N DR aux Tests de Focalisation réussis (LDB 10 l.19)', () => {
@@ -757,7 +757,7 @@ describe('Magie — compétences Avancées (gating)', () => {
     const c = caster({ intelligence: 95 }); // statbloc de bestiaire : aucune Compétence
     c.traits = [{ id: 'lanceur-de-sorts', arg: 'Sorcellerie' }];
     expect(knowsCastingSkill(c, { id: 'langue', spec: 'magick' })).toBe(true);
-    const res = resolveCasting(c, FLECHETTE, makeRNG(1));
+    const res = resolveCasting(c, FLECHETTE, makeRNG(1), undefined, undefined, undefined, undefined, {});
     expect(['echec', 'sousLeNi', 'lance']).toContain(issueDuJetDIncantation(FLECHETTE, res).id); // le Test se fait sur Int seule
   });
 });

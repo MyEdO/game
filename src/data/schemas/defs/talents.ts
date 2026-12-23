@@ -1,4 +1,4 @@
-import { metaDesChamps, nommerChamps, nommerNoeud } from '../grammaire/meta';
+import { nommerChamps, nommerNoeud } from '../grammaire/meta';
 /** LDB 05 l.484 */
 import { z } from 'zod';
 import {
@@ -7,7 +7,6 @@ import {
   specsSchema,
   specsSourceSchema,
   termeBonusDe,
-  contexteDeTestSchema,
   difficultySchema,
   enumNomme,
   maxiParSpecialisation,
@@ -16,19 +15,21 @@ import {
 import type { ContexteDeTest } from '../../../engine/types';
 import { document } from '../grammaire/document';
 import {
+  champsDuTestVise,
   chefDeGuerreSchema,
   conditionSchema,
+  controlerLeTestVise,
   exigerLeRenduDuGeste,
   mecaniqueDe,
-  menaceSchema,
+  META_DU_TEST_VISE,
   passifsDe,
   porteLaCondition,
   REGIMES_DES_EFFETS_DECLENCHES,
-  sujetDuJetSchema,
   type EntreeAGeste,
 } from '../grammaire/mecanique';
 import { champsDeMarqueFacultative, META_DE_LA_MARQUE } from '../grammaire/marque';
 import { ref, refs } from '../grammaire/ref';
+import { surincantationDuDomaineSchema } from '../grammaire/sort';
 import { DECLARABLE_PAR_UN_PORTEUR } from '../grammaire/sousListes';
 
 /** Les déclencheurs dont l'émetteur pose `elanEnJeu`. CRB 021 l.518 ; CRB 021 l.522 */
@@ -49,36 +50,28 @@ const CONTEXTES_DISPENSABLES = ['perilDesEaux', 'premierJourEnMer'] as const sat
 
 /** LDB 10 l.636-644 */
 const testMatchSchema = nommerChamps(z.strictObject({
-  ...sujetDuJetSchema.shape,
+  ...champsDuTestVise,
   specFromInstance: z.boolean().optional(),
-  sauf: z.literal(true).optional(),
   when: conditionSchema.optional(),
   manual: z.boolean().optional(),
-  /** CRB 021 l.612 */
-  contexte: contexteDeTestSchema.optional(),
-  /** CRB 021 l.105, l.366 */
-  menace: menaceSchema.optional(),
+  /** CRB 021 l.514 */
+  menaceDeLInstance: z.literal(true).optional(),
+  apresLUsage: z.literal(true).optional(),
   /** CRB 024 l.50-54 ; CRB 021 l.680 ; CRB 021 l.530, l.562 ; absent : LDB 10 l.19 */
   donne: donneDuTalentSchema.optional(),
   /** CRB 021 l.530 */
   jusqua: difficultySchema.optional(),
 }).superRefine((v, ctx) => {
-  const skill = v.skill;
-  if (skill === undefined && v.characteristic === undefined && v.menace === undefined) {
-    ctx.addIssue({ code: 'custom', path: [], message: 'Nommer le Test : sa Compétence, sa Caractéristique ou sa menace.' });
+  const { skill } = v;
+  controlerLeTestVise(v, ctx, v.menaceDeLInstance);
+  if (v.menace !== undefined && v.menaceDeLInstance) {
+    ctx.addIssue({ code: 'custom', path: ['menaceDeLInstance'], message: 'La menace nommée et celle de l’instance désignent toutes deux la menace.' });
   }
   if (v.jusqua !== undefined && v.donne !== 'dispense') {
     ctx.addIssue({ code: 'custom', path: ['jusqua'], message: 'Une Difficulté plafond ne borne qu’une dispense.' });
   }
   if (v.donne === 'dispense' && !CONTEXTES_DISPENSABLES.some((c) => c === v.contexte)) {
     ctx.addIssue({ code: 'custom', path: ['contexte'], message: `Choisir le contexte du Test dispensé : ${CONTEXTES_DISPENSABLES.join(', ')}.` });
-  }
-  if (v.sauf && skill?.spec === undefined) {
-    ctx.addIssue({
-      code: 'custom',
-      path: ['sauf'],
-      message: 'Choisir la spécialisation à exclure.',
-    });
   }
   if (skill?.spec !== undefined && v.specFromInstance) {
     ctx.addIssue({
@@ -88,14 +81,13 @@ const testMatchSchema = nommerChamps(z.strictObject({
     });
   }
 }), {
-  ...metaDesChamps(sujetDuJetSchema, { exigees: true }),
+  ...META_DU_TEST_VISE,
   characteristic: { label: 'Caractéristique' },
   specFromInstance: { label: 'Spécialisation de l’instance' },
-  sauf: { label: 'Exclure la spécialisation' },
   when: { label: 'Condition' },
   manual: { label: 'Manuel' },
-  contexte: { label: 'Contexte' },
-  menace: { label: 'Menace' },
+  menaceDeLInstance: { label: 'Menace de l’instance' },
+  apresLUsage: { label: 'Après l’usage de séance', hint: 'Compte une fois l’usage de séance du Talent pris' },
   donne: { label: 'Donne', hint: 'Absent : +1 DR par Niveau sur un Test réussi' },
   jusqua: { label: 'Dispense jusqu’à', hint: 'Absent : quelle que soit la Difficulté' },
 });
@@ -110,7 +102,7 @@ const talentTestSchema = nommerChamps(z.strictObject({
 
 /** Champs qu'une variante de `talents.json` peut republier (`variantOf`), lus sur l'entrée effective du catalogue composé
  *  (`entreeDe`, `collectionDuCatalogue`). #563 #1816 */
-export const VARIANT_RESOLVED_FIELDS = ['desc', 'descRef', 'source', 'maison', 'test', 'max', 'combat', 'chefDeGuerre', 'effects', 'passive', 'confereTrait'] as const;
+export const VARIANT_RESOLVED_FIELDS = ['desc', 'descRef', 'source', 'maison', 'test', 'max', 'combat', 'chefDeGuerre', 'effects', 'passive', 'confereTrait', 'identite'] as const;
 
 const doc = document(
   'talents',
@@ -132,6 +124,8 @@ const doc = document(
     specsOpen: z.boolean().optional(),
     /** LDB 10 l.506, l.548 */
     confereTrait: ref('trait').optional(),
+    /** LDB 10 l.570 ; CRB 021 l.574-576 */
+    identite: enumNomme({ testsSociaux: 'aux Tests sociaux', interlude: 'aux Tests sociaux, à la banque et aux Revenus' }).optional(),
     /** `elanEnJeu` n'y est admise qu'aux déclencheurs qui la posent (`DECLENCHEURS_DE_L_ELAN_EN_JEU`, `affinerEntree`). */
     effects: z.array(mecaniqueDe({ 'condition.elanEnJeu': 'admis', ...REGIMES_DES_EFFETS_DECLENCHES }).triggeredEffect).optional(),
     /** Désignateur : `careerSkillAdditions` (`engine/talentEffects.ts`), la spec du Talent porteur. */
@@ -139,6 +133,7 @@ const doc = document(
     combat: combatFeatureSchema.optional(),
     /** CRB 021 l.720 */
     chefDeGuerre: chefDeGuerreSchema.optional(),
+    surincantation: surincantationDuDomaineSchema.optional(),
     // Contenu de RÉFÉRENCE (PNJ/campagne, RAW cité par entrée) : hors graphe d'obtenabilité (#326).
     codexOnly: z.literal(true).optional(),
     /** Exigé, nullable, d'un talent à `effects` (`affinerEntree`). */
@@ -161,6 +156,7 @@ const doc = document(
     grantsArcaneDomain: { label: 'Ouvre un Domaine arcanique' },
     specsOpen: { label: 'Spécialisation ouverte' },
     confereTrait: { label: 'Trait conféré', hint: 'Trait de créature que le Talent confère, sa spécialisation en argument' },
+    identite: { label: 'Identité d’emprunt', hint: 'Sa spécialisation est une Carrière dont le porteur prend le Statut ; chaque Niveau en désigne une autre' },
     effects: { label: 'Effets déclenchés' },
     passive: {
       label: 'Effets passifs',
@@ -171,6 +167,7 @@ const doc = document(
       hint: 'Capacité de combat à laquelle le Talent se rattache (parade, initiative, avantage de groupe…)',
     },
     chefDeGuerre: { label: 'Chef de guerre', hint: 'Forme `resiste` : les alliés commandés résistent à une Psychologie par le Commandement du porteur ; forme `niveauAuDR` : les alliés en vue ajoutent son Niveau au DR d’un Test de la Caractéristique nommée' },
+    surincantation: { label: 'Options de Surincantation', hint: 'Options que le Talent ouvre aux sorts d’un Domaine' },
     codexOnly: { label: 'Codex seulement', hint: 'Jamais proposé à l’achat/création (PNJ/campagne)' },
     rendu: { label: 'Rendu du geste', hint: 'Rendu dont l’impact joue sous la vignette du geste (`rendus.json`) ; vide : la vignette seule' },
     ...META_DE_LA_MARQUE,

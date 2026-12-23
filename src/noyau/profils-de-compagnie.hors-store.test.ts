@@ -96,6 +96,7 @@ describe('la frontière du profil de compagnie', () => {
     ['effectif négatif', { ...PROFIL, effectif: -3 }, { motif: 'profilEffectif', recrues: 1, effectif: -3 }],
     ['effectif infini', { ...PROFIL, effectif: Infinity }, { motif: 'profilEffectif', recrues: 1, effectif: Infinity }],
     ['effectif au-delà des recrues', { ...PROFIL, effectif: 2 }, { motif: 'profilEffectif', recrues: 1, effectif: 2 }],
+    ['engin de siège inconnu', { ...PROFIL, engins: ['tour-de-siege' as never] }, { motif: 'enginInconnu', id: 'tour-de-siege' }],
     ['période nulle', { ...PROFIL, periode: 0 }, { motif: 'profilPeriode', periode: 0 }],
     ['période non entière', { ...PROFIL, periode: 0.5 }, { motif: 'profilPeriode', periode: 0.5 }],
     ['période infinie', { ...PROFIL, periode: Infinity }, { motif: 'profilPeriode', periode: Infinity }],
@@ -132,13 +133,15 @@ describe('la frontière du profil de compagnie', () => {
     ['une portée négative', { buts: { conquerir: 1 }, portee: -5 }, { motif: 'ordresPortee', portee: -5 }],
     ['une portée infinie', { buts: { conquerir: 1 }, portee: Infinity }, { motif: 'ordresPortee', portee: Infinity }],
     ['un poids négatif', { buts: { conquerir: 1, chasser: -0.5 }, portee: 10 }, { motif: 'ordresPoids', but: 'chasser', poids: -0.5 }],
+    ['un rapport de forces minimal au-dessus de 1', { buts: { conquerir: 1 }, portee: 10, rapportMin: 1.5 }, { motif: 'ordresRapportMin', rapport: 1.5 }],
+    ['un rapport de forces minimal négatif', { buts: { conquerir: 1 }, portee: 10, rapportMin: -0.1 }, { motif: 'ordresRapportMin', rapport: -0.1 }],
     ['un poids non fini', { buts: { defendre: NaN }, portee: 10 }, { motif: 'ordresPoids', but: 'defendre', poids: NaN }],
   ] as const)('refuse des ordres à %s (MyEdO/game#5956)', (_cas, ordres, refus) => {
     expect(refusDuProfil(ordonne(ordres), CATALOGUE, null)).toEqual(refus);
   });
 
   it('admet des ordres à poids nuls ou positifs et à portée positive (MyEdO/game#5956)', () => {
-    expect(refusDuProfil(ordonne({ buts: { conquerir: 0, defendre: 1, chasser: 0.3 }, portee: 0.5 }), CATALOGUE, null)).toBeNull();
+    expect(refusDuProfil(ordonne({ buts: { conquerir: 0, defendre: 1, chasser: 0.3 }, portee: 0.5, rapportMin: 1 }), CATALOGUE, null)).toBeNull();
   });
 
   it('le schéma du terme de barème refuse une valeur non entière par le refus du barème', () => {

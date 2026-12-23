@@ -97,12 +97,12 @@ describe('fabriquer un objet magique du Zoo impérial (ZI 13 l.864-884)', () => 
     expect(chargerLaSave(lue, banc.getState().catalogue).etat.party[0].ouvrages).toEqual(ouvrages);
   });
 
-  it.each([['silence', 'sirene', 'arme-simple', 50], ['gants-de-l-etrangleur', 'geant', 'gants', 1]])(
-    '%s : ses matériaux se paient au prix de son objet ordinaire, cinquante fois pour une arme (ADE II 04 l.27, l.36)', (ouvrage, creature, modele, fois) => {
+  it.each([['silence', 'sirene', prixDe('arme-simple') * 50], ['gants-de-l-etrangleur', 'geant', toBrass(priceToMoney({ gold: 1000, silver: 0, brass: 0 }))]])(
+    '%s : ses matériaux se paient cinquante fois le prix de son arme ordinaire, ou le coût maison de l’objet insolite (ADE II 04 l.27, l.36, l.71)', (ouvrage, creature, cout) => {
       const banc = interludeApres([artisan('A', ['forgeron'])], [[creature, 'A']]);
       const avant = bourse(banc);
       engager(banc, ouvrage);
-      expect(avant - bourse(banc)).toBe((prixDe(modele) * fois) / 4);
+      expect(avant - bourse(banc)).toBe(cout / 4);
     });
 
   it('les pièces qui restent allègent encore ses séances', () => {

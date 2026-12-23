@@ -13,6 +13,10 @@
 
 - [Cadre général « Entre deux aventures »](#cadre-général--entre-deux-aventures-)
 - [Tableau des Événements (d100)](#tableau-des-événements-d100)
+  - [Trahison, L'Étreinte de Morr](#trahison-létreinte-de-morr)
+  - [Météo radieuse](#météo-radieuse)
+  - [Paix et sérénité](#paix-et-sérénité)
+  - [Eh ! Tu as renversé ma pinte, Rien à signaler](#eh--tu-as-renversé-ma-pinte-rien-à-signaler)
   - [Allié inculpé](#allié-inculpé)
   - [Enchères ésotériques](#enchères-ésotériques)
   - [Imprévu](#imprévu)
@@ -131,6 +135,46 @@ Lancer **1d100** par Personnage. Certains événements n'affectent que le Person
 
 **Implémente :** [État calculé](../implemente.generated.md#4eactivitestableau-des-evenements-d100)
 
+### Trahison, L'Étreinte de Morr
+
+**Source :** LDB 22 l.18-20, l.77-79.
+
+> « Un ami, un parent ou un allié se retourne contre vous, et les répercussions auront une influence sur votre prochaine aventure. Si vous n'avez pas d'amis, de famille ou d'alliés, votre temps libre est alors merveilleusement calme […]. »
+
+> « L'un des parents, amis ou alliés du Personnage meurt. […] »
+
+Valeur maison (MyEdO/game#7618) : le proche est l'un des Contacts du héros ([Contacts](contacts.md)), tiré au hasard. La Trahison fait tomber leur relation à Froide ; l'Étreinte de Morr le tue. Un héros sans Contact n'y perd rien.
+
+**Implémente :** [État calculé](../implemente.generated.md#4eactivitestrahison-l-etreinte-de-morr)
+
+### Météo radieuse
+
+**Source :** LDB 22 l.58-60.
+
+> « Vous pouvez ajouter une nouvelle Ambition. »
+
+Valeur maison (MyEdO/game#7618) : le héros qui la tire ajoute, quand il veut, une Ambition à celle qu'il a en cours, à court ou à long terme. Tant qu'il en tient deux, chacune se change séparément ; une fois l'une d'elles accomplie, la place n'en tient de nouveau qu'une.
+
+**Implémente :** [État calculé](../implemente.generated.md#4eactivitesmeteo-radieuse)
+
+### Paix et sérénité
+
+**Source :** LDB 22 l.93-95.
+
+> « Vous serez en pleine forme au début de votre prochaine aventure. »
+
+Valeur maison (MyEdO/game#7618) : en pleine forme, toutes ses Blessures guéries et plus aucun Exténué.
+
+**Implémente :** [État calculé](../implemente.generated.md#4eactivitespaix-et-serenite)
+
+### Eh ! Tu as renversé ma pinte, Rien à signaler
+
+**Source :** LDB 22 l.26-28, l.125-127.
+
+L'offensé que le meneur désigne et sa vengeance appartiennent à la campagne ; l'Événement tient en une ligne de journal, comme la némésis de *Soupçonné d'hérésie* (MyEdO/game#7618). *Rien à signaler* ne donne aucune règle.
+
+**Implémente :** [État calculé](../implemente.generated.md#4eactiviteseh-tu-as-renverse-ma-pinte-rien-a-signaler)
+
 ### Allié inculpé
 
 **Source :** LDB 22 l.10-12.
@@ -160,6 +204,8 @@ Lancer **1d100** par Personnage. Certains événements n'affectent que le Person
 **Source :** LDB 22 l.54-56.
 
 > « Pour la prochaine aventure, tous les Tests de Compétences sociales subissent une pénalité de -10 […] et le prix des aliments augmente de 20 % […]. »
+
+Valeur maison (MyEdO/game#7618) : un Test de Compétence sociale est un Test de Sociabilité ; la pénalité suit chaque héros qui vit l'intermède, une seule fois même si deux d'entre eux tirent l'Événement ; un héros de réserve ou détenu, absent de l'intermède, n'y est pas soumis.
 
 **Implémente :** [État calculé](../implemente.generated.md#4eactivitesmeteo-defavorable)
 

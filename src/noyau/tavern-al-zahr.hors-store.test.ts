@@ -182,8 +182,8 @@ describe('Al-zahr — les effets de pot (famille 5, socle)', () => {
     expect(jeu.pot!.rows.map((r) => r.potEffectId)).toEqual([
       'quitte-la-manche', 'remise-ou-abandon', 'cible-ou-passe', 'reprend-mise', 'rafle-le-pot',
     ]);
-    // La règle est recopiée SANS coupe : la dernière phrase du RAW (l.17) est là.
-    expect(jeu.desc?.startsWith('chaque joueur ajoute une mise égale au pot.')).toBe(true);
+    // La règle est rendue SANS coupe : la dernière phrase du RAW (l.17) est là.
+    expect(jeu.desc?.startsWith('**Jeu :** chaque joueur ajoute une mise égale au pot.')).toBe(true);
     expect(jeu.desc?.endsWith('la possibilité de lancer les dés en premier.')).toBe(true);
   });
 });
@@ -372,33 +372,33 @@ describe('Al-zahr — la partie au store', () => {
     expect(apres).toBe(avant + attendu);
   });
 
-  it('D1 — manche impossible à ouvrir : AUCUNE mise n’est prise (quorum avant débit)', async () => {
+  /** À deux : `a` rafle la première manche (20), où son compagnon `b` mise son dernier sou ; la seconde ne peut pas s'ouvrir. */
+  async function compagnonRuineEnUneManche() {
     const [a, b] = tousLesHerosDeScenario(idsDeTest) as Combatant[];
     banc.setState({ party: [a, b] });
     creditBourse(get, banc.setState, a.id, { gold: 0, silver: 0, brass: 5000 });
+    creditBourse(get, banc.setState, b.id, { gold: 0, silver: 0, brass: 100 - toBrass(bourseOf(get().party[1])) });
     const avant = toBrass(bourseOf(get().party[0]));
-    // Le vis-à-vis est un COMPAGNON sans le sou : la table ne peut pas s'ouvrir à deux.
     get().jouerALaTaverne(a.id, { gameId: 'al-zahr', opponent: { kind: 'heros', id: b.id }, stakeBrass: 100, tablePlayers: 2 });
-    const { entrees } = await drain();
-    expect(toBrass(bourseOf(get().party[0])), 'la mise du solvable n’est pas partie en fumée').toBe(avant);
-    expect(verseALaCloture(entrees, a.id)).toBe(0);
+    return { a, b, avant, entrees: (await drain({ des: [20] })).entrees };
+  }
+
+  it('D1 — manche impossible à ouvrir : AUCUNE mise n’est prise (quorum avant débit)', async () => {
+    const { a, b, avant, entrees } = await compagnonRuineEnUneManche();
+    expect(toBrass(bourseOf(get().party[0])), 'la mise du solvable à la seconde manche n’est pas partie en fumée').toBe(avant + 100);
+    expect(verseALaCloture(entrees, a.id)).toBe(100);
     expect(entrees.map(compteDe).filter((c) => c?.quoi === 'sansMise'), 'le journal nomme le fauché').toEqual([{ flux: 'jeuDeTaverne', quoi: 'sansMise', joueur: { id: b.id, nom: nomDe(b) } }]);
     expect(entrees).toContainEqual(entreeDeJalon({ flux: 'jeuDeTaverne', moment: 'arret', cause: 'plusDeMiseur' }));
   });
 
   it('D1 — manche impossible à ouvrir : une ligne par fauché, une d’arrêt, une de dénouement, écrites UNE fois', async () => {
-    const [a, b] = tousLesHerosDeScenario(idsDeTest) as Combatant[];
-    banc.setState({ party: [a, b] });
-    creditBourse(get, banc.setState, a.id, { gold: 0, silver: 0, brass: 5000 });
-    const fauches = 1; // le compagnon `b`, sans le sou, est le seul siège insolvable de la table à deux
-    const avant = get().lignesAuJournal;
-    get().jouerALaTaverne(a.id, { gameId: 'al-zahr', opponent: { kind: 'heros', id: b.id }, stakeBrass: 100, tablePlayers: 2 });
-    await drain();
-    expect(get().lignesAuJournal - avant, 'fauchés + arrêt de la manche + dénouement de la partie').toBe(fauches + 1 + 1);
+    const { a, entrees } = await compagnonRuineEnUneManche();
+    const lignes = entrees.map((e) => compteDe(e)?.quoi ?? (e.sorte === 'jalon' && e.jalon.flux === 'jeuDeTaverne' ? e.jalon.moment : undefined));
+    expect(lignes.filter((l) => l === 'sansMise' || l === 'arret' || l === 'cloture'), 'le fauché, l’arrêt de la manche, le dénouement de la partie').toEqual(['sansMise', 'arret', 'cloture']);
     expect(get().sequence, 'la séquence est close').toBeNull();
     expect(get().pendingCascade, 'aucune étape ne reste en attente').toBeNull();
-    expect(get().tavernGames!.result!.resultat, 'la partie se dénoue à égalité').toEqual({ winner: 'egalite', dr: { joueur: 0, adversaire: 0 }, rounds: 1 });
-    expect(verseALaCloture(get().journal, a.id), 'sans mouvement').toBe(0);
+    expect(get().tavernGames!.result!.resultat, 'la partie se dénoue sur la manche jouée').toEqual({ winner: 'joueur', dr: { joueur: 1, adversaire: 0 }, rounds: 1 });
+    expect(verseALaCloture(entrees, a.id), 'le gain de la seule manche jouée').toBe(100);
   });
 
   it('D2 — 6 joueurs, 10 graines : aucune borne, aucun pot évaporé, solde exact', async () => {

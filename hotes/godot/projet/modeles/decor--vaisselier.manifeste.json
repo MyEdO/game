@@ -1,0 +1,31 @@
+{
+  "schema": 3,
+  "categorie": "decor",
+  "cle": {
+    "prop": "vaisselier"
+  },
+  "liaison": {
+    "mode": "rigide"
+  },
+  "surfaces": [
+    {
+      "nom": "bois",
+      "palette": "bois",
+      "matiere": "prop--bois-chene"
+    },
+    {
+      "nom": "etain",
+      "palette": "metal2",
+      "matiere": "prop--acier-battu"
+    },
+    {
+      "nom": "gres",
+      "palette": "corps",
+      "matiere": "prop--terre-cuite"
+    }
+  ],
+  "glb": {
+    "sha256": "a28ae1b724878420e8a5dce99461e003639cdff5ec62994bfbf4fe59a8cf6ac7",
+    "octets": 209600
+  }
+}

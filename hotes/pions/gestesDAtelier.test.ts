@@ -10,9 +10,9 @@ it('Entrée ou Espace sur un terme à renvoi le consulte au catalogue, une fois'
   document.body.append(racine);
   const consultes: string[][] = [];
   const rien = () => undefined;
-  brancherLesGestesDAtelier(racine, document.createElement('div'), {
+  brancherLesGestesDAtelier(racine, {
     saisir: rien, fiche: rien, consulter: (categorie, id) => consultes.push([categorie, id]), dialogueOuvert: () => false,
-    options: rien, reserve: rien, poser: rien, importer: rien, convertir: rien, erreur: rien,
+    options: rien, reserve: rien, importer: rien, convertir: rien, erreur: rien,
   });
   const terme = racine.querySelector('[data-renvoi]')!;
   for (const key of ['Enter', ' ']) terme.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true }));

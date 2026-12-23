@@ -5,6 +5,7 @@
  * l'éditeur de carte (`formulaireDe`, `noyau/sceneEditLecture.ts`) y lisent aussi les variantes d'une
  * union (`unionDuNoeud`) et l'élément d'une liste (`elementDuNoeud`).
  */
+import type { z } from 'zod';
 import { LIBELLES_ENVELOPPE, type CleEnveloppe } from '../../data/schemas/grammaire/document';
 import { derouleEnum, libellesDesCles, metaDesChamps, nomDeNoeud, valeursSous, type MetaChamp } from '../../data/schemas/grammaire/meta';
 import { declarationDEnfants, defDe, enfantsDe, ouverts, pasDeDonnee, valeursAdmises, type DeclarationDEnfants } from '../../data/schemas/grammaire/descente';
@@ -21,7 +22,8 @@ import {
   type TypeEntite,
 } from '../../data/schemas/grammaire/ref';
 import { declarationProseNommee } from '../../data/schemas/grammaire/prose';
-import { declarationDeTestFixe, facteurDeLaJaugeSchema } from '../../data/schemas/grammaire/mecanique';
+import { declarationDeTestFixe } from '../../data/schemas/grammaire/mecanique';
+import { facteurDeLaJaugeSchema } from '../../data/schemas/grammaire/jauge';
 import { choixDeLaFeuilleDId, choixDeLaSpec } from '../../data/schemas/catalogue/choix';
 import { estSpecialisable } from '../../data/schemas/catalogue/ids';
 import { entreeOuverte } from '../../data/schemas/catalogue/marqueurs';
@@ -304,12 +306,15 @@ export function champDeLElement(liste: FieldDesc, rang: number): FieldDesc {
   return { key: String(rang), label, kind, nullable: false, noeud, ...(bornes ? { bornes } : {}), ...(liste.contexte ? { contexte: liste.contexte } : {}) };
 }
 
-/** Le nœud de la clé et celui de la valeur du nœud quand sa seule forme est un record ; `undefined` sinon. */
-export function recordDuNoeud(noeud: unknown): { cle: unknown; valeur: unknown } | undefined {
+/** Le nœud de la clé et celui de la valeur du nœud quand sa seule forme est un record, et les clés que zod y exige
+ *  (clés finies, hors `z.partialRecord`) ; `undefined` sinon. */
+export function recordDuNoeud(noeud: unknown): { cle: unknown; valeur: unknown; exigees: readonly string[] } | undefined {
   const n = seuleForme(noeud);
-  if (defDe(n)?.type !== 'record') return undefined;
+  const def = defDe(n);
+  if (def?.type !== 'record') return undefined;
   const enfant = (segment: string) => enfantsDe(n).find((e) => e.segment === segment)?.noeud;
-  return { cle: enfant('{clé}'), valeur: enfant('{}') };
+  const cle = enfant('{clé}');
+  return { cle, valeur: enfant('{}'), exigees: def.partial ? [] : [...(cle as z.ZodType<string>)._zod.values ?? []].map(String) };
 }
 
 /** Les champs du record du champ `record` (`recordDuNoeud`), de donnée `donnee`, au chemin `ici` : une entrée par clé
@@ -447,12 +452,21 @@ function lireUnion(noeud: object, cat: Catalogue): UnionDuNoeud | undefined {
   return nommees.length === variantes.length ? { noeud: n, discriminant, variantes: nommees } : undefined;
 }
 
+/** La seule variante de l'union `u` qui déclare chaque clé de l'objet `valeur` ; `undefined` sans elle, ou à plusieurs. */
+function varianteDesCles(u: UnionDuNoeud, valeur: unknown): VarianteDuNoeud | undefined {
+  if (typeof valeur !== 'object' || valeur === null || Array.isArray(valeur)) return undefined;
+  const cles = Object.keys(valeur);
+  const admises = u.variantes.filter((v) => { const declarees = champsDeclares(v.noeud)?.map(([cle]) => cle); return declarees && cles.every((c) => declarees.includes(c)); });
+  return admises.length === 1 ? admises[0] : undefined;
+}
+
 /** La variante de l'union `u` où se lit la valeur `valeur` : celle de son discriminant (absent : la variante de clé
  *  vide), que sa co-descente ouvre (`ouverts`) ; d'une union sans discriminant, la première, dans l'ordre du parse,
- *  dont la valeur a la forme (`aLaFormeDe`) ; `undefined` sans elle. */
+ *  dont la valeur a la forme (`aLaFormeDe`), ou, d'une saisie inachevée, celle de ses clés (`varianteDesCles`) ;
+ *  `undefined` sans elle. */
 export function varianteCourante(u: UnionDuNoeud, valeur: unknown): VarianteDuNoeud | undefined {
   if (valeur === null || valeur === undefined) return undefined;
-  if (u.discriminant === '') return u.variantes.find((v) => aLaFormeDe(v.noeud, valeur));
+  if (u.discriminant === '') return u.variantes.find((v) => aLaFormeDe(v.noeud, valeur)) ?? varianteDesCles(u, valeur);
   if (typeof valeur !== 'object') return undefined;
   const lu = (valeur as Record<string, unknown>)[u.discriminant] ?? '';
   const ouvertes = ouverts([u.noeud], valeur);

@@ -6089,8 +6089,10 @@
               "on": "target",
               "ops": [
                 {
-                  "op": "narrative",
-                  "text": "En Terrain Dangereux : Tant que le Miracle est actif, vos alliés ne reçoivent pas d'État Brisé."
+                  "op": "conditionWard",
+                  "etats": [
+                    "brise"
+                  ]
                 }
               ]
             }
@@ -10268,60 +10270,79 @@
         "kind": "sequence",
         "etapes": [
           {
-            "kind": "effet",
-            "effet": {
-              "type": "ops",
-              "on": "target",
-              "ops": [
+            "kind": "si",
+            "condition": {
+              "kind": "not",
+              "of": {
+                "kind": "has",
+                "who": "target",
+                "what": "immunity",
+                "ref": {
+                  "id": "froid"
+                }
+              }
+            },
+            "alors": {
+              "kind": "sequence",
+              "etapes": [
                 {
-                  "op": "wounds",
-                  "amount": 12,
-                  "ignoreTB": false,
-                  "ignoreAP": true
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "target",
+                    "ops": [
+                      {
+                        "op": "wounds",
+                        "amount": 12,
+                        "ignoreTB": false,
+                        "ignoreAP": true
+                      }
+                    ]
+                  }
+                },
+                {
+                  "kind": "test",
+                  "test": {
+                    "skill": {
+                      "id": "resistance"
+                    },
+                    "difficulty": "difficile",
+                    "label": "Mistral de la stratosphère",
+                    "menace": "magie"
+                  },
+                  "reussite": {
+                    "kind": "sequence",
+                    "etapes": []
+                  },
+                  "echec": {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "target",
+                      "ops": [
+                        {
+                          "op": "charMod",
+                          "characteristic": "capacite-de-tir",
+                          "mod": -10,
+                          "durationHours": 1
+                        },
+                        {
+                          "op": "charMod",
+                          "characteristic": "agilite",
+                          "mod": -10,
+                          "durationHours": 1
+                        },
+                        {
+                          "op": "charMod",
+                          "characteristic": "dexterite",
+                          "mod": -10,
+                          "durationHours": 1
+                        }
+                      ]
+                    }
+                  }
                 }
               ]
-            }
-          },
-          {
-            "kind": "test",
-            "test": {
-              "skill": {
-                "id": "resistance"
-              },
-              "difficulty": "difficile",
-              "label": "Mistral de la stratosphère",
-              "menace": "magie"
-            },
-            "reussite": {
-              "kind": "sequence",
-              "etapes": []
-            },
-            "echec": {
-              "kind": "effet",
-              "effet": {
-                "type": "ops",
-                "on": "target",
-                "ops": [
-                  {
-                    "op": "charMod",
-                    "characteristic": "capacite-de-tir",
-                    "mod": -10,
-                    "durationHours": 1
-                  },
-                  {
-                    "op": "charMod",
-                    "characteristic": "agilite",
-                    "mod": -10,
-                    "durationHours": 1
-                  },
-                  {
-                    "op": "charMod",
-                    "characteristic": "dexterite",
-                    "mod": -10,
-                    "durationHours": 1
-                  }
-                ]
-              }
             }
           },
           {

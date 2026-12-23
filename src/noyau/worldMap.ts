@@ -57,6 +57,7 @@ import { isTradeHubEntry } from '../engine/cargo';
 import type { RestPlaces } from './restFlow';
 import { catalogueDu } from '../engine/catalogueDu';
 import { evalCondition, objetsQuiCouvrent, refusDAcces, type ConditionCtx } from '../engine/flowCore';
+import { trouveDans } from '../engine/milieux';
 import { libelleOuAbsence } from '../data/schemas/catalogue/libelles';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { colonneDeLaTaille } from '../engine/disponibilite';
@@ -93,7 +94,7 @@ export interface MapPlace extends ChampsDAmarrage {
   motif?: IdDeMotifDe<'seme' | 'symbole'>;
   /** Les armoiries du lieu (`emblemeSchema`), montrées près de son symbole. MyEdO/game#5638 */
   embleme?: z.output<typeof mapPlaceSchema>['embleme'];
-  /** Profil COMMERCIAL de port (Index des ports, MDG 15 l.439-506) — présent = ce lieu est un port
+  /** Profil COMMERCIAL de port (Index des ports, MDG 15 l.441-506) — présent = ce lieu est un port
    *  maritime (commerce, événements d'escale, chantier). `ref` (#217) : id de
    *  `naval-ports.json` — les champs `PortProfile` ci-dessous sont alors des SURCHARGES locales
    *  par-dessus le catalogue (sparse en authoring JSON, résolues/complétées au chargement du projet
@@ -121,6 +122,8 @@ export interface MapPlace extends ChampsDAmarrage {
   /** Bande d'ambiance du hub de ce lieu (id du registre des fonds de l'hôte) — surcharge le défaut
    *  éventuel porté par le service (`lieux-services.json`, ex. auberge). Éditable dans `WorldMapEditor`. */
   backdrop?: z.output<typeof mapPlaceSchema>['backdrop'];
+  /** L'enceinte du lieu : la scène de son assaut. MyEdO/game#7566 */
+  assaut?: z.output<typeof mapPlaceSchema>['assaut'];
   /** Ce que le groupe voit et sait du lieu en y arrivant, lu à l'écran du lieu. */
   prose?: string;
   source?: SourceRef;
@@ -146,6 +149,8 @@ export interface MapPlace extends ChampsDAmarrage {
   site?: z.output<typeof mapPlaceSchema>['site'];
   /** Ce que le lieu ajoute à la présence du Guet. DSLF 084 l.13-22 */
   presenceDuGuet?: number;
+  /** La table du contrôle des cargaisons à l'entrée du lieu (`controleDeCargaison.ts`). Salzenmund 69 l.31 */
+  controle?: z.output<typeof mapPlaceSchema>['controle'];
   /** Ce que le lieu rapporte à la bande qui le tient, à chaque clôture du tour (`rapporterLeLieu`). MyEdO/game#7431 */
   rapporte?: z.output<typeof mapPlaceSchema>['rapporte'];
 }
@@ -340,6 +345,10 @@ export function lieuDeLaScene(map: WorldMap | null | undefined, sceneId: string 
     || p.services?.some((sv) => sv.scene?.id === sceneId));
 }
 
+/** L'établissement dont `sceneId` est la scène (`PlaceService.scene`). */
+export const etablissementDeLaScene = (map: WorldMap | null | undefined, sceneId: string | undefined): PlaceService | undefined =>
+  sceneId === undefined ? undefined : map?.places.flatMap((p) => p.services ?? []).find((sv) => sv.scene?.id === sceneId);
+
 /** Écrit la carte de l'état par `ecrire`, et dans la même écriture les états qu'elle entraîne (`entraine`) : seul
  *  écrivain de la carte et des Entreprises, que ses nœuds portent ; sans carte, rien. */
 export const ecrireLaCarte = (get: Get, set: Set, ecrire: (carte: WorldMap) => WorldMap, entraine: Partial<Pick<EtatDeJeu, 'tenants' | 'compagnies' | 'entreprises'>> = {}): void => {
@@ -469,14 +478,13 @@ export function lieuDuHeros(s: EtatDuLieuDuGroupe & Pick<EtatDeJeu, 'party' | 'd
 export type OuSurLaCarte = { lieu: IdDeLieu } | { route: string };
 
 /** Où se tient la compagnie `compagnie`, par défaut celle du groupe : son lieu (`Compagnie.position`), sinon la route de
- *  son trajet, celui du groupe (`travelPlan`) ou celui d'une autre compagnie au tour de campagne
- *  (`TourDeCampagne.trajets`). MyEdO/game#5490, MyEdO/game#6501 */
+ *  son trajet, au tour de campagne (`TourDeCampagne.trajets`) ou celui du groupe hors tour (`travelPlan`). MyEdO/game#5490, MyEdO/game#6501 */
 export function ouSeTient(
   s: Pick<EtatDeJeu, 'compagnies' | 'compagnieDuGroupe' | 'travelPlan' | 'tourDeCampagne'>, compagnie: IdDeCompagnie = s.compagnieDuGroupe,
 ): OuSurLaCarte | undefined {
   const lieu = compagnieParId(s, compagnie)?.position?.lieu;
   if (lieu) return { lieu };
-  const route = compagnie === s.compagnieDuGroupe ? s.travelPlan?.routeId : s.tourDeCampagne?.trajets[compagnie]?.route;
+  const route = s.tourDeCampagne?.trajets[compagnie]?.route ?? (compagnie === s.compagnieDuGroupe ? s.travelPlan?.routeId : undefined);
   return route === undefined ? undefined : { route };
 }
 
@@ -489,7 +497,8 @@ export function regionDe(carte: WorldMap | null | undefined, ou: OuSurLaCarte | 
   return id === undefined ? undefined : carte.regions?.find((r) => r.id === id);
 }
 
-/** L'id de la ville du lieu `lieu` sur la carte `carte` (`villeDe`) ; `undefined` : il n'est dans aucune ville. */
+/** La région à plan la plus proche du lieu `lieu` sur la carte `carte` (`villeDe`) ; `undefined` : il n'est dans aucune
+ *  ville. DSLF 059 l.5 */
 export const villeDuLieu = (carte: WorldMap | null | undefined, lieu: IdDeLieu): IdDeRegion | undefined =>
   villeDe(carte?.regions ?? [], regionDe(carte, { lieu }))?.id;
 
@@ -590,12 +599,10 @@ export function milieuxDe(carte: Pick<WorldMap, 'regions'> | null | undefined, r
   return lignee(carte, region).find((r) => r.milieux !== undefined)?.milieux ?? [];
 }
 
-/** Un des milieux `demandes` se trouve-t-il dans les milieux `presents` : un milieu présent l'est, ou l'un de ses
- *  parents (`milieux.json`). VDM 12 l.147 ; MSRC 04 l.17 */
-export function trouveDans(presents: readonly string[], demandes: readonly string[], cat: Catalogue = catalogueDuProcessus()): boolean {
-  const englobes = (id: string | undefined): string[] => (id === undefined ? [] : [id, ...englobes(entreeDe('milieux', id, cat)?.parent?.id)]);
-  const trouves = new Set(presents.flatMap((m) => englobes(m)));
-  return demandes.some((m) => trouves.has(m));
+/** La valeur des rencontres de la région `region` : celle de la région la plus interne de sa lignée qui en déclare,
+ *  `undefined` sans. MyEdO/game#7502 */
+export function valeurDesRencontresDe(carte: Pick<WorldMap, 'regions'> | null | undefined, region: Region | undefined): number | undefined {
+  return lignee(carte, region).find((r) => r.valeurDesRencontres !== undefined)?.valeurDesRencontres;
 }
 
 /** `ou` est-il en ville sur la carte `carte` : les milieux de sa région (`regionDe`, `milieuxDe`) sont tous la ville ou

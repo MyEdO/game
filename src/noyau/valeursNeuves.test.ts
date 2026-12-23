@@ -1,10 +1,12 @@
 import { describe, it, expect } from 'vitest';
+import { z } from 'zod';
 import { OP_DEFS, conditionSchema, flowSchema, gameOpSchema, mecaniqueDe } from '../data/schemas/grammaire/mecanique';
 import { TOUTES_LES_OPS } from '../data/schemas/grammaire/toutesLesOps.testkit';
 import { formulaSinSchema } from '../data/schemas/grammaire/valeurs';
 import { effectSchema, sceneFlowSchema } from '../data/schemas/defs-scenes/effets';
 import { mapPlaceSchema, routePerilSchema, worldMapSchema } from '../data/schemas/defs-scenes/worldmap';
 import { catalogueDeTest, idDeFixtureSousCatalogue, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import { AFFAIRE, LIVRE_DU_GENERATEUR } from '../data/schemas/defs/generateurDeTest.testkit';
 import { navigationDeTest } from '../data/schemas/catalogue/navigationDeTest.testkit';
 import { CONDITION_TOUJOURS, emptyStatblock, recastSousCatalogue } from '../data/schemas/catalogue/valeursNeuves';
 import { CLASSE_DE_L_ATELIER, CROISSANCE_DE_L_ATELIER, OBJET_DE_L_ATELIER, refusHorsSentinelle } from '../data/schemas/catalogue/valeursNeuves.testkit';
@@ -44,6 +46,8 @@ const CAT = catalogueDeTest({
     tests: [{ skill: { id: 'athletisme' }, difficulty: 'intermediaire' }], resolver: 'forage', fourrage: 'chasse', source,
   }],
   'classes.json': [CLASSE_DE_L_ATELIER],
+  'generateurs.json': [AFFAIRE],
+  'careers.json': [{ id: 'carriere-de-l-atelier', type: 'careers', label: 'Carrière de l’atelier', desc: 'Carrière du banc.', class: { id: idDeFixtureSousCatalogue('classe', CLASSE_DE_L_ATELIER.id, undefined, VIDE) }, source }],
   'croissances.json': [CROISSANCE_DE_L_ATELIER],
   'terrains.json': [...LIVRE_DE_SCENE['terrains.json'], TERRAIN],
   'traumas.json': [{ id: 'sequelle-de-l-atelier', type: 'traumas', label: 'Séquelle de l’atelier', desc: 'Séquelle de test.', source }],
@@ -61,6 +65,7 @@ const CAT = catalogueDeTest({
   }],
   'regles.json': [{ id: 'regle-de-l-atelier', type: 'regles', label: 'Règle de l’atelier', desc: 'Règle de test.', source }],
   'etats.json': [{ id: 'etat-de-l-atelier', type: 'etats', label: 'État de l’atelier', marqueCouleur: '#775533', source }],
+  'groups.json': [{ id: 'groupe-de-l-atelier', type: 'groups', label: 'Groupe de l’atelier' }],
   'factions.json': [{ id: 'faction-de-l-atelier', type: 'factions', label: 'Faction de l’atelier', source }],
   'talents.json': [{
     id: TALENT, type: 'talents', label: 'Talent de l’atelier', max: 1, test: null,
@@ -85,8 +90,7 @@ const CAT = catalogueDeTest({
     types: [{ id: 'test-du-banc', label: 'Test du banc', roles: [ROLE], essential: { id: ROLE }, source }],
   },
   'crew-morale.json': {
-    id: 'moral-de-l-atelier', type: 'crew-morale', label: 'Moral de l’atelier', base: 42, factors: [], source,
-    bands: [{ id: 'equipage-de-l-atelier', label: 'Équipage de l’atelier', desc: 'Bande du banc.', min: null, max: null, captainCmdDR: 0, crewTestDR: 0, source }],
+    id: 'moral-de-l-atelier', type: 'crew-morale', label: 'Moral de l’atelier', jauge: { id: 'moral-d-equipage' }, paies: [], circonstances: [],
   },
   'stakes.json': [{
     id: 'test-etendu', type: 'stakes', label: 'Test étendu du banc', cascade: 'flux', form: 'descripteur', template: 'Achever le travail.', source,
@@ -120,6 +124,11 @@ const CAT = catalogueDeTest({
   'jauges.json': [{
     id: 'humeur-de-manann', type: 'jauges', label: 'Jauge de l’atelier', porteur: 'navire', base: 0,
     facteurs: [{ id: 'facteur-de-l-atelier', label: 'Facteur du banc', effect: { sign: 1, dice: DE }, source }], source,
+  }, {
+    id: 'moral-d-equipage', type: 'jauges', label: 'Moral de l’atelier', porteur: 'navire', base: 42, cadence: { semaines: 1 }, facteurs: [], source,
+  }, {
+    id: 'ferveur-de-l-atelier', type: 'jauges', label: 'Ferveur de l’atelier', porteur: 'personnage', base: 0,
+    facteurs: [{ id: 'office-de-l-atelier', label: 'Office de l’atelier', effect: { sign: 1, dice: DE }, source }], source,
   }],
   'sea-events.json': {
     id: 'evenements-de-l-atelier', type: 'sea-events', label: 'Événements de l’atelier',
@@ -134,7 +143,7 @@ const CAT = catalogueDeTest({
     tablesDeChute: [{ id: 'chutes-du-banc', label: 'Chutes du banc', bandes: [{ tailles: ['petite'], hauteurs: {} }] }],
     tables: { avirons: [], cargaison: [], coque: [], equipements: [], greement: [] },
   },
-  'tables.json': [{
+  'tables.json': [...LIVRE_DU_GENERATEUR['tables.json']!, {
     id: 'table-de-l-atelier', type: 'tables', label: 'Table de l’atelier', kind: 'tiree', die: DE,
     entries: [{ id: 'rangee-de-l-atelier', min: 1, max: 1, ops: [] }], source,
   }],
@@ -237,6 +246,14 @@ describe('valeurs neuves de l’atelier au noyau (#3059) : toute valeur neuve pa
       ]);
       for (const v of variantes) expect(refusHorsSentinelle(schema, v.valeur, CAT), v.cle).toEqual([]);
     }
+  });
+
+  it('un record neuf porte les clés que son schéma exige, et elles seules', () => {
+    const cle = z.enum(['a', 'b']);
+    const [exigees, libres] = [z.record(cle, z.number().min(1)), z.partialRecord(cle, z.number())];
+    expect(valeurNeuveDe(exigees, CAT)).toEqual({ a: 1, b: 1 });
+    expect(exigees.safeParse(valeurNeuveDe(exigees, CAT)).success).toBe(true);
+    expect([valeurNeuveDe(libres, CAT), valeurNeuveDe(z.record(z.string(), z.number()), CAT)]).toEqual([{}, {}]);
   });
 
   it('carte du monde : carte, péripétie, port et marché neufs sont conformes à leurs schémas ; le libellé de la carte vient de la semence', () => {

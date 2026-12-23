@@ -9,6 +9,7 @@ import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import type { FermetureDuJet } from '../engine/journal';
 import type { ReglageDu } from './reglagesDuJet';
 import type { PendingCast, SortJoue } from './pendings';
+import { effectiveSpellOf } from './combatFlow';
 import { actorIn } from './monde/combatants';
 import { aiDriven, influencesLocally } from './netOwnership';
 import { entreeDe, regle, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
@@ -18,6 +19,7 @@ import { objetChargeDe } from '../engine/consumables';
 import { objetDuNarratif } from './monde/resolveursDuNarratif';
 import { spellEffectOps, type Condition } from '../engine/flowCore';
 import { conjureFormOptions } from '../engine/conjuredWeapons';
+import { optionsDuLancement, type GroupeDuLancement } from '../engine/optionsDuLancement';
 import { spellHasOvercastTableRoll } from '../engine/overcast';
 import { getTestPolicy } from '../engine/testPolicy';
 import { t } from '../i18n';
@@ -29,7 +31,7 @@ const SUR_SOI = { kind: 'self' } as const;
 
 /** Le Sort `spell` qui s'inscrit sur l'écrit `uid` : son Test et ses contrecoups, sans cible, durée ni effet. VDM 12 l.79 */
 export const sortInscrit = (spell: SpellData, uid: string): SortJoue => ({
-  ...spell, inscription: uid, effects: undefined, missile: undefined, breathAttack: undefined, range: SUR_SOI, target: SUR_SOI, duration: null,
+  ...spell, inscription: uid, effects: undefined, missile: undefined, breathAttack: undefined, range: SUR_SOI, target: SUR_SOI, duration: null, surincantation: undefined,
 });
 
 /** Le Sort de l'incantation `pc` avant les choix de son lanceur : son entrée, ou elle qui s'inscrit (`sortInscrit`). */
@@ -107,6 +109,15 @@ export function blessuresContreDREnAttente(s: Jeu & Partial<CatalogueDeLaPartie>
   return max > 0 ? { ...charge, max } : undefined;
 }
 
+/** Les groupes d'options de Surincantation offerts au sort en attente (`optionsDuLancement`), aucun à celui qui
+ *  s'inscrit. LDB 47 l.17 ; VDM 12 l.79 */
+export function optionsDeSurincantationEnAttente(s: Jeu & Partial<CatalogueDeLaPartie>): GroupeDuLancement[] {
+  const cat = catalogueDu(s);
+  const sort = sortARegler(s.pendingCast, cat);
+  const lanceur = s.pendingCast && actorIn(s, s.pendingCast.casterId);
+  return sort && sort.inscription === undefined && lanceur ? optionsDuLancement(lanceur, sort, cat) : [];
+}
+
 /** Les réglages de l'incantation qu'une offre ferme. */
 export type ReglageOffertDeLIncantation = Extract<
   ReglageDu<'incantation'>, 'effetCritique' | 'formeConjuree' | 'choixDeCibles' | 'effetAuChoix' | 'directionDePoussee' | 'discret' | 'jetsDeTable' | 'blessuresContreDR'
@@ -125,7 +136,7 @@ export function offreDeLIncantation(s: Jeu & Partial<CatalogueDeLaPartie>, regla
   // Le moteur règle seul le lanceur qu'il conduit (`aiDriven`) ; le réglage offert se refuse au siège qui ne pilote pas
   // le lanceur (`influencesLocally`) : la possession tranche, jamais le genre du lanceur.
   const ici = (offert: boolean): FermetureDuJet | null => (!offert || aiDriven(s, lanceur) ? 'nonOffert' : influencesLocally(s, lanceur.id) ? null : 'rangeeTemoin');
-  const ops = spellEffectOps(sort.effects);
+  const ops = spellEffectOps(effectiveSpellOf(pc, lanceur, cat)?.effects);
   const offert = {
     // LDB 46 l.26-32
     effetCritique: () => !!jet && incantationCritique(jet, sort),

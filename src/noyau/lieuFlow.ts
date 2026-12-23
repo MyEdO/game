@@ -27,6 +27,7 @@ import {
 } from './compagnies';
 import type { IdDeCompagnie } from './designations';
 import type { RaisonDuRefus } from '../engine/journal';
+import { controlerALEntree } from './controleDeCargaison';
 import { quitterLeTravail } from './travailDesCompagnies';
 import { jouerLaCompagnie, refusDEntretienDu } from './partyFlow';
 import { quitterLaCompagnie, rejoindreLaCompagnie } from './compagnieRejointe';
@@ -51,7 +52,7 @@ import { refusDeDecisionDeGroupe } from './netOwnership';
 import { fenetreDuJeu } from './combatAuto';
 import type { CorpsDesChoix } from './choixDesFenetres';
 import { garanti } from '../lib/garanti';
-import { reecrireFlow, refusDAcces, walkFlow } from '../engine/flowCore';
+import { poserEnjeu, reecrireFlow, refusDAcces, walkFlow } from '../engine/flowCore';
 import type { OffreDEtablissement } from '../data/schemas/grammaire/offre';
 import { exigeLInterlude } from '../data/schemas/grammaire/mecanique';
 import type { Flow } from '../data/schemas/defs-scenes/effets';
@@ -88,7 +89,7 @@ import type { FragmentDeTables, PartDeTable } from './tablesPosees';
 import { libelleDAction } from './monde/usable';
 import { catalogueDu } from '../engine/catalogueDu';
 import { memoParIdentite } from '../lib/memoParIdentite';
-import type { Catalogue } from '../data/schemas/catalogue/catalogue';
+import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { t } from '../i18n';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { nomDuSiege, siegeDeLaCompagnie, worldSeat } from './sieges';
@@ -98,9 +99,10 @@ import { niveauxEffectifs } from './entreprises';
 import { lieuxDesMandats, offresDesMandats, type EtatDesMandats } from './mandats';
 
 /** Le groupe arrive au lieu `to` au bout d'un trajet ou d'un naufrage : l'état après l'op `deplacerCompagnie` qui l'y
- *  pose (`apresLeDeplacement`), et son écran tient la main. */
+ *  pose (`apresLeDeplacement`), son écran tient la main, et sa cargaison y entre (`controlerALEntree`). */
 export function arriverAuLieu(get: Get, set: Set, to: MapPlace): void {
   set({ ...apresLeDeplacement({ op: 'deplacerCompagnie', vers: { lieu: { id: to.id } } }, get()), lieuOuvert: true });
+  controlerALEntree(get, set);
 }
 
 /** Le patch du groupe qui quitte son lieu et sa scène pour la route : l'état après l'op `deplacerCompagnie` qui le sort
@@ -136,10 +138,16 @@ function apresLeDeplacement(o: OpDeDeplacement, s: EtatDuDeplacement): Pick<Jeu,
   return { ...apres, lieuOuvert: positionDuGroupe(s) === null || lieuOuvert, enSceneDepuis };
 }
 
-/** Joue l'op `o` sur l'état de la partie. */
+/** Joue l'op `o` sur l'état de la partie ; le groupe qui y gagne un lieu, par elle ou emmené par sa compagnie employeur, y
+ *  entre avec sa cargaison (`controlerALEntree`). */
 export function jouerLeDeplacement(get: Get, set: Set, o: OpDeDeplacement): [] {
-  if (refusDuDeplacement(o, get()) === null) quitterLeTravail(get, set, compagnieDeLOp(o, get()));
+  if (refusDuDeplacement(o, get()) !== null) return [];
+  const compagnie = compagnieDeLOp(o, get());
+  quitterLeTravail(get, set, compagnie);
   set(apresLeDeplacement(o, get()));
+  const s = get();
+  const emmeneLeGroupe = compagnie === s.compagnieDuGroupe || compagnie === employeurDuGroupe(s)?.id;
+  if (o.vers !== null && emmeneLeGroupe && positionDuGroupe(s)?.lieu === refDeLieuDe(o.vers).lieu) controlerALEntree(get, set);
   return [];
 }
 
@@ -258,26 +266,33 @@ export function offresDInterlude(s: EtatDesServices, compagnie?: IdDeCompagnie):
     etablissement.offres.filter((offre) => offre.when && exigeLInterlude(offre.when)).map((offre) => ({ etablissement, offre })));
 }
 
-/** Le Flow `flow` de l'offre d'un établissement, chaque effet `ouvrirLEtablissement` tourné vers l'établissement
- *  `etablissement` qui la porte, et vers la compagnie `compagnie` qui la prend quand elle est donnée. Immuable.
+/** Le Flow `flow` de l'offre de l'établissement `etablissement`, chaque effet `ouvrirLEtablissement` tourné vers lui, et vers
+ *  la compagnie `compagnie` qui la prend quand elle est donnée ; chaque Test enjeué à la sorte de l'établissement. Immuable.
  *  `docs/plans/2026-12-01-lieu-unique.md` § 7.4 ; #5477 */
-export function avecLEtablissement(flow: Flow, etablissement: string, compagnie?: IdDeCompagnie): Flow {
-  return reecrireFlow(flow, (n) => (n.kind === 'effet' && n.effet.type === 'ouvrirLEtablissement'
-    ? { ...n, effet: { ...n.effet, etablissement: { id: idDEtablissementSchema.parse(etablissement) }, ...(compagnie === undefined ? {} : { compagnie: { id: compagnie } }) } }
-    : n));
+export function avecLEtablissement(flow: Flow, etablissement: { id: string; kind: string }, cat: Catalogue, compagnie?: IdDeCompagnie): Flow {
+  const enjeu = combatStakeRef('offre-test', { entryId: etablissement.kind }, cat);
+  return reecrireFlow(flow, (n) => {
+    if (n.kind === 'test') return { ...n, test: poserEnjeu(n.test, enjeu) };
+    if (n.kind !== 'effet' || n.effet.type !== 'ouvrirLEtablissement') return n;
+    return { ...n, effet: { ...n.effet, etablissement: { id: idDEtablissementSchema.parse(etablissement.id) }, ...(compagnie === undefined ? {} : { compagnie: { id: compagnie } }) } };
+  });
 }
 
-/** Les ids des objectifs que pose le Flow de l'offre `offre` (Effet `setObjective`) : une offre qui en pose est un
+/** Les ids des objectifs que pose le Flow de l'offre `offre` (Effet `setObjective`, ou `engendrer` à sortie « affaire ») : une offre qui en pose est un
  *  contrat. Lu par le refus d'une offre tenue (`refusDeLOffreDuService`) et par les contrats ouverts (`contratsOuverts`).
  *  PUR. MyEdO/game#7017 ; MyEdO/game#7018 */
-export function objectifsDeLOffre(offre: Pick<OffreDEtablissement, 'flow'>): ReadonlySet<string> {
+export function objectifsDeLOffre(offre: Pick<OffreDEtablissement, 'flow'>, cat: Catalogue): ReadonlySet<string> {
   const ids = new Set<string>();
-  walkFlow(offre.flow, (n) => void (n.kind === 'effet' && n.effet.type === 'setObjective' && ids.add(n.effet.id)));
+  walkFlow(offre.flow, (n) => {
+    if (n.kind !== 'effet') return;
+    if (n.effet.type === 'setObjective') ids.add(n.effet.id);
+    if (n.effet.type === 'engendrer' && entreeDe('generateurs', n.effet.generateur.id, cat)?.sortie.genre === 'affaire') ids.add(n.effet.generateur.id);
+  });
   return ids;
 }
 
 /** L'offre `offre` est-elle un contrat : à `when`, son Flow pose un objectif (`objectifsDeLOffre`). MyEdO/game#7018 */
-const estUnContrat = (offre: OffreDEtablissement): boolean => offre.when !== undefined && objectifsDeLOffre(offre).size > 0;
+const estUnContrat = (offre: OffreDEtablissement, cat: Catalogue): boolean => offre.when !== undefined && objectifsDeLOffre(offre, cat).size > 0;
 
 /** Les ids des objets que donne le Flow de l'offre `offre` (Effet `giveTrapping`) sans Test à passer : aucun d'un Flow
  *  qui en porte un. PUR. MyEdO/game#7312 */
@@ -298,7 +313,7 @@ const lieuxDesOffres = memoParIdentite((carte: WorldMap) => memoParIdentite((cat
   const objets = new Map<string, IdDeLieu[]>();
   for (const p of carte.places) {
     const offres = placeServices(p, undefined, cat).flatMap((e) => e.offres);
-    if (offres.some(estUnContrat)) contrats.push(p.id);
+    if (offres.some((o) => estUnContrat(o, cat))) contrats.push(p.id);
     for (const id of new Set(offres.flatMap((o) => [...objetsDeLOffre(o)]))) objets.set(id, [...objets.get(id) ?? [], p.id]);
   }
   return { contrats, objets };
@@ -330,7 +345,7 @@ function offresOuvertes(s: Jeu, lieu: IdDeLieu, compagnie: IdDeCompagnie | undef
 
 /** Les contrats (`estUnContrat`) ouverts au lieu `lieu` à la compagnie `compagnie` (`offresOuvertes`). Lu par le fait
  *  `contrat-offert`, le but `servir` et sa prise. PUR. MyEdO/game#7018 */
-export const contratsOuverts = (s: Jeu, lieu: IdDeLieu, compagnie?: IdDeCompagnie): OffreOuverte[] => offresOuvertes(s, lieu, compagnie, estUnContrat);
+export const contratsOuverts = (s: Jeu & Partial<CatalogueDeLaPartie>, lieu: IdDeLieu, compagnie?: IdDeCompagnie): OffreOuverte[] => offresOuvertes(s, lieu, compagnie, (offre) => estUnContrat(offre, catalogueDu(s)));
 
 /** Les offres ouvertes au lieu `lieu` à la compagnie `compagnie` (`offresOuvertes`) qui donnent un des objets `objets`
  *  (`objetsDeLOffre`). Lu par le but `servir` et sa prise. PUR. MyEdO/game#7312 */
@@ -340,29 +355,44 @@ export const offresDesObjets = (s: Jeu, lieu: IdDeLieu, compagnie: IdDeCompagnie
 /** L'offre `offre` est-elle tenue : un objectif que pose son Flow (`objectifsDeLOffre`) est dans la pile, à tout porteur
  *  pour l'offre `exclusif`, sinon au porteur de la prise par `preneur` (`porteurDuFlow`), par défaut le groupe. PUR.
  *  MyEdO/game#7017 ; MyEdO/game#7025 */
-export function offreTenue(s: Jeu, offre: OffreDEtablissement, preneur?: Combatant): boolean {
-  const ids = objectifsDeLOffre(offre);
+export function offreTenue(s: Jeu & Partial<CatalogueDeLaPartie>, offre: OffreDEtablissement, preneur?: Combatant): boolean {
+  const ids = objectifsDeLOffre(offre, catalogueDu(s));
   const porteur = porteurDuFlow(s, preneur?.id);
   return s.objectives.some((o) => ids.has(o.id) && (offre.exclusif || memeCleDObjectif(o, { id: o.id, ...(porteur ? { porteur } : {}) })));
+}
+
+/** Le tenant de l'établissement `svc` du lieu où se tient la compagnie `compagnie` quand sa sorte est le bien d'un héros :
+ *  lui seul en prend les offres. PUR. Salzenmund 65 l.70-95 */
+function tenantDuBien(s: Jeu & Partial<CatalogueDeLaPartie>, svc: ResolvedPlaceService, compagnie?: IdDeCompagnie): string | undefined {
+  const ici = lieuDuGroupe(s, compagnie);
+  const etablissement = ici?.services?.find((e) => e.id === svc.id);
+  if (!ici || !etablissement || !entreeDe('lieuxServices', svc.kind, catalogueDu(s))?.bienDeHeros) return undefined;
+  const tenant = tenantDe(s, { lieu: ici.id, etablissement: etablissement.id });
+  return tenant && 'heros' in tenant ? tenant.heros.id : undefined;
 }
 
 /** Pourquoi l'offre `offreId` de l'établissement `etablissement` du lieu où se tient la compagnie `compagnie` (par défaut
  *  celle du groupe) ne se prend pas, quelle que soit la fenêtre, à la variation `pct` de son Marchandage
  *  (`offreAuNegoce`), dans l'ordre : l'établissement absent du lieu (`servicesDuLieu`) ou fermé (`refusDuService`),
- *  l'offre absente de ses offres ou tenue (`offreTenue`, prise par son premier membre vivant, le référent de
- *  `conclureLaPrise`), puis, quand elle prend le tour de la compagnie, le refus de l'y occuper (`refusDOrdonner`, `OCCUPER_LE_TOUR`), et le
- *  refus de l'offre (`refusDeLOffre`) ; `null` : elle se prend. MyEdO/game#7017 ; MyEdO/game#7467. Le refus de
+ *  le tenant du bien d'un héros absent de la compagnie (`tenantDuBien`),
+ *  l'offre absente de ses offres ou tenue (`offreTenue`, prise par ce tenant, sinon par son premier membre vivant, le
+ *  référent de `conclureLaPrise`), puis, quand elle prend le tour de la compagnie, le refus de l'y occuper
+ *  (`refusDOrdonner`, `OCCUPER_LE_TOUR`), et le refus de l'offre (`refusDeLOffre`) ; `null` : elle se prend.
+ *  MyEdO/game#7017 ; MyEdO/game#7467. Le refus de
  *  l'offre que le verbe (`refusDePrendreLOffre`), les achats d'interlude, la délégation et la conclusion de son
  *  Marchandage lisent, chacun sous sa fenêtre. PUR. #5477 */
-export function refusDeLOffreDuService(s: Jeu, etablissement: string, offreId: string, compagnie?: IdDeCompagnie, pct = 0): RaisonDuRefus | null {
+export function refusDeLOffreDuService(s: Jeu & Partial<CatalogueDeLaPartie>, etablissement: string, offreId: string, compagnie?: IdDeCompagnie, pct = 0): RaisonDuRefus | null {
   const svc = servicesDuLieu(s, compagnie).find((x) => x.id === etablissement);
   if (!svc) return { motif: 'etablissementInconnu', id: etablissement };
   const ferme = refusDuService(s, svc, compagnie);
   if (ferme) return ferme;
   const offre = svc.offres.find((o) => o.id === offreId);
-  const preneur = compagnie === undefined ? undefined : porteursDeLaCotisation(s, { compagnie }).find((h) => !h.dead);
+  const vivants = porteursDeLaCotisation(s, compagnie === undefined ? undefined : { compagnie }).filter((h) => !h.dead);
+  const tenant = tenantDuBien(s, svc, compagnie);
+  if (tenant !== undefined && !vivants.some((h) => h.id === tenant)) return { motif: 'tenantAbsent', qui: dataLabel(svc.label) };
+  const preneur = tenant !== undefined ? vivants.find((h) => h.id === tenant) : compagnie === undefined ? undefined : vivants[0];
   if (!offre || offreTenue(s, offre, preneur)) return { motif: 'offreAbsente', action: nomDeLOffreVisee(svc.offres, offreId) };
-  const prise = offreAuNegoce(offre, avecLEtablissement(offre.flow, svc.id, compagnie), pct);
+  const prise = offreAuNegoce(offre, avecLEtablissement(offre.flow, svc, catalogueDu(s), compagnie), pct);
   return (offre.prendLeTour ? refusDOrdonner(s, compagnie ?? s.compagnieDuGroupe, OCCUPER_LE_TOUR) : null) ?? refusDeLOffre(s, prise.offre, prise.flow, preneur);
 }
 
@@ -393,13 +423,14 @@ interface IdentiteDeLaPrise { etablissement: string; offre: string; compagnie?: 
 
 /** La prise de l'offre `id.offre` de l'établissement `id.etablissement` pour la compagnie `id.compagnie`, résolue sur
  *  l'état `s`, que `refusDeLOffreDuService` a laissée passer : l'offre, son Flow tourné vers l'établissement
- *  (`avecLEtablissement`), le nom de l'établissement et le libellé de l'offre. */
-function priseDuService(s: Jeu, id: IdentiteDeLaPrise): PriseDOffre & { offre: OffreDEtablissement } {
+ *  (`avecLEtablissement`), le nom de l'établissement, le libellé de l'offre et, au bien d'un héros, son tenant qui la prend. */
+function priseDuService(s: Jeu & Partial<CatalogueDeLaPartie>, id: IdentiteDeLaPrise): PriseDOffre & { offre: OffreDEtablissement } {
   const svc = garanti(servicesDuLieu(s, id.compagnie).find((x) => x.id === id.etablissement), id.etablissement, 'établissement du lieu');
   const offre = garanti(svc.offres.find((o) => o.id === id.offre), id.offre, 'offre de l’établissement');
+  const tenant = tenantDuBien(s, svc, id.compagnie);
   return {
-    offre, flow: avecLEtablissement(offre.flow, svc.id, id.compagnie), nom: svc.label, libelle: libelleDAction(offre), clotures: [],
-    ...(id.compagnie === undefined ? {} : { compagnie: id.compagnie }),
+    offre, flow: avecLEtablissement(offre.flow, svc, catalogueDu(s), id.compagnie), nom: svc.label, libelle: libelleDAction(offre), clotures: [],
+    ...(id.compagnie === undefined ? {} : { compagnie: id.compagnie }), ...(tenant === undefined ? {} : { preneur: { heroId: tenant } }),
   };
 }
 

@@ -94,6 +94,7 @@
   - [Appuis arcaniques](#appuis-arcaniques) — `VDM 14 l.252-272`
   - [Grand Vortex](#grand-vortex) — `VDM 14 l.206-212`
   - [Corruption des Nexus et Appuis arcaniques (Morrslieb)](#corruption-des-nexus-et-appuis-arcaniques-morrslieb) — `VDM 14 l.274-279`
+  - [Lieux magiques de *L'Empire en Ruine* (EER)](#lieux-magiques-de-lempire-en-ruine-eer) — `EER 040 l.15`, `EER 084 l.7-423`
   - [Résumé des phénomènes arcaniques (table verbatim)](#résumé-des-phénomènes-arcaniques-table-verbatim) — `VDM 14 l.282-305`
 
 ---
@@ -582,6 +583,8 @@ Pour les sorts nécessitant de **toucher la cible** en combat (ou si la cible ne
 1. Effectuer le Test d'Incantation.
 2. Puis effectuer un **Test opposé de Corps à corps (Bagarre)** (vs Corps à corps ou Esquive de la cible).
 3. Si le sort est un *Projectile magique*, le Test de Corps à corps (Bagarre) est utilisé pour déterminer la **Localisation** (à la place du Test de Langue Magick inversé).
+
+Le livre ne dit pas ce que devient l'allié consentant, la cible sans défense ni le contact manqué : lectures maison, au champ `maison` de la règle `sort-de-contact` (`src/data/regles.json`).
 
 **Implémente :** [État calculé](../implemente.generated.md#4emagiesorts-de-contact-en-combat)
 
@@ -1696,6 +1699,30 @@ Le Grand Vortex (sur Ulthuan) draine les Vents de Magie du monde via le réseau 
 
 ---
 
+## Lieux magiques de *L'Empire en Ruine* (EER)
+
+**Sources RAW :** `EER 040 l.15`, `EER 084 l.7`, `EER 084 l.47`, `EER 084 l.98`, `EER 084 l.196`, `EER 084 l.222`, `EER 084 l.269`, `EER 084 l.323`, `EER 084 l.385`, `EER 084 l.423`
+
+**Lieu empreint d'un Vent** : toute tentative réussie de lancer un sort du Domaine de ce Vent y gagne **+1 DR**, une seule fois, même si le Personnage ou un objet de la zone est empreint du même Vent (`EER 084 l.7`) :
+
+| Lieu | Vent | Sorts | Réf |
+|---|---|---|---|
+| 1 | *Ghur* | Domaine de la Bête | `EER 084 l.7` |
+| 2 | *Ulgu* | Domaine des Ombres | `EER 084 l.47` |
+| 3 | *Chamon* | Domaine du Métal | `EER 084 l.98` |
+| 4 | *Azyr* | Domaine des Cieux | `EER 084 l.196` |
+| 5 | *Shyish* | Domaine de la Mort | `EER 084 l.222` |
+| 6 | *Aqshy* | Domaine du Feu | `EER 084 l.269` |
+| 7 | *Hysh* | Domaine de la Lumière | `EER 084 l.323` |
+| 8 | *Ghyran* | Domaine de la Vie | `EER 084 l.385` |
+| 9 | *Dhar* | Magie noire ou Magie du Chaos | `EER 084 l.423` |
+
+**Château Reiksguard** (`EER 040 l.15`) : **−3 DR** aux Tests de Langue (Magick) et de Focalisation ; **−6 DR** pour lancer un sort des Domaines de la Sorcellerie, de la Nécromancie, de la Démonologie, et toute forme de Magie du Chaos.
+
+> « Entre les murs du château Reiksguard, tous les Tests de **Langue (Magick)** et de **Focalisation** subissent une pénalité de –3 DR. » — `EER 040 l.15`
+
+---
+
 ## Résumé des phénomènes arcaniques (table verbatim)
 
 **Sources RAW :** `VDM 14 l.282-305`
@@ -1758,7 +1785,7 @@ Table de synthèse des modificateurs (Incantation / Focalisation / Saturation) e
 | Projectile magique (localisation inversée, dégâts) | LDB 46 l.99-101 | OK |
 | Composants (Majeure→Mineure, Mineure→annulée) | LDB 46 l.107-114 | OK |
 | Restrictions (parole, unicité, non-cumul, LoS) | LDB 46 l.116-121 | OK |
-| Sort de Contact en combat (Corps à corps Bagarre) | LDB 46 l.103-105 | Dette #2669 « Sort de contact (LDB 46 l.105) : Bagarre du lanceur absente, opposition inversée, Projectile localisé par l'Incantation » |
+| Sort de Contact en combat (Corps à corps Bagarre, Localisation du Projectile, bâton enchanté) | LDB 46 l.103-105 ; VDM 02 l.99-103 | OK — `engine/sortDeContact.ts`, `noyau/contactDuSort.ts` |
 | Attributs de Domaine — Bête (Peur 1 post-incantation) | LDB 48 l.7 | OK — `domainAfterCast` |
 | Attributs de Domaine — Cieux (bypass PA métal + AoE 2 m) | LDB 48 l.104-106 | OK — `domainMissileMods` / `domainOnHitEffects` |
 | Attributs de Domaine — Lumière (Aveuglé + frappe BInt vs Démons/Mort-vivants) | LDB 48 l.302 | OK — `domainOnHitEffects` |

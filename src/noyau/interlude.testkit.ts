@@ -3,8 +3,11 @@
  * valeur, héros)` — l'Activité, puis ses cibles, son option d'Entraînement, son ouvrage, sa structure, les apports de ses
  * associés et son créancier, et ses qualités —, puis la
  * pratiquer. Le premier choix refusé se dit, et rien ne se joue après lui ; le dé du prix d'un tuteur se pose
- * (`Composee.tuteur`). Puis le banc d'un interlude ouvert (`bancDeLInterlude`).
+ * (`Composee.tuteur`). Puis le banc d'un interlude ouvert
+ * (`bancDeLInterlude`) et celui d'un mercenaire de scène qui sert l'interlude suivant (`auMercenaire`).
  */
+import type { IdDeLieu } from '../lib/idDeLieu';
+import { avecLaPosition } from './compagnies';
 import type { Jeu } from './etat';
 import type { ActionsDuNoyau } from './actionsDuNoyau';
 import type { ArgumentsDuChoix } from './choixDesFenetres';
@@ -22,6 +25,7 @@ import type {
 } from './designations';
 import { refusDuChoix } from './choixDeFenetre';
 import type { CiblesChoisies } from './verdictsDInterlude';
+import type { SensDuStatut } from '../engine/social';
 import type { InterludeState } from './interludeFlow';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { createHero } from '../engine/character';
@@ -32,20 +36,29 @@ import { trappingsInstanciables } from '../data/schemas/catalogue/trappingsInsta
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { garanti } from '../lib/garanti';
 import { withBourseMoney } from '../engine/bourse';
-import { ouvrirLeBanc, type Banc } from './banc.testkit';
+import { catalogueDuJeu5e, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { walkFlow } from '../engine/flowCore';
 import type { ActivityDef } from '../engine/activities';
 import type { GameOp } from '../engine/ops';
 import { avanceEtapeCascade, draineCascade, poseSansEffet, poseSurDeNonTombe, type ChoisitCle } from './cascade.testkit';
 import { desFixes, setDesFixes } from '../engine/fixedDie';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
+import { engage } from './creation/engagement.testkit';
+import { placeDuHeros } from './compagnies';
+import { ecrireActeur } from './monde/combatants';
+import { emptyScene } from './monde/scene';
+import { runFlow } from './combatEffects';
+import { texteOuNomDe } from '../engine/journal.testkit';
+import { bourseOf } from '../engine/bourse';
+import { fromBrass, toBrass } from '../engine/money';
+import type { FlowDeScene } from '../data/schemas/defs-scenes/effets';
 
 /** Ce que compose l'Activité : ses cibles, l'option d'Entraînement (`cleDEntrainement`), l'ouvrage à engager et ses
  *  Atouts, Défauts et capacités magiques, l'associé de l'artefact (`associe`) et l'ingrédient de sa séance (`ingredient`), la structure à bâtir et sa Bénédiction, l'établissement visé, le bateau et le montant, l'apport de
  *  chaque associé à l'Entreprise financée (héros, sous de cuivre), son créancier, la Compétence de son atelier et sa Source de revenu ; `tuteur`, la valeur posée sur chaque
  *  dé du prix de son tuteur qui s'ouvre à la porte. */
 export type Composee = Omit<CiblesChoisies, 'depotId'> & {
-  entrainement?: string; ouvrage?: string; batiment?: IdDeSorteDEtablissement; contact?: IdDeSorteDeContact; dieu?: IdDeDieu; benediction?: IdDeSort; etablissement?: CleDEtablissement; possession?: IdDePossessionDuCatalogue; montant?: number;
+  entrainement?: string; ouvrage?: string; batiment?: IdDeSorteDEtablissement; contact?: IdDeSorteDeContact; vise?: IdDeHeros; sens?: SensDuStatut; dieu?: IdDeDieu; benediction?: IdDeSort; etablissement?: CleDEtablissement; possession?: IdDePossessionDuCatalogue; montant?: number;
   apports?: readonly (readonly [IdDeHeros, number])[]; creancier?: IdDeCreancier; competence?: IdDeCompetenceDAtelier; qualites?: readonly string[]; associe?: IdDeHeros; ingredient?: IdDObjet; tuteur?: number;
 };
 
@@ -62,6 +75,9 @@ export function pratiquer(get: () => Jeu & Pick<ActionsDuNoyau, 'fenetreChoisir'
     ...(c.ouvrage === undefined ? [] : [['interlude', 'ouvrage', c.ouvrage, heroId]] satisfies ArgumentsDuChoix[]),
     ...(c.batiment === undefined ? [] : [['interlude', 'batiment', c.batiment, heroId]] satisfies ArgumentsDuChoix[]),
     ...(c.contact === undefined ? [] : [['interlude', 'contact', c.contact, heroId]] satisfies ArgumentsDuChoix[]),
+    ...(c.vise === undefined ? [] : [['interlude', 'vise', c.vise, heroId]] satisfies ArgumentsDuChoix[]),
+    ...(c.sens === undefined ? [] : [['interlude', 'sens', c.sens, heroId]] satisfies ArgumentsDuChoix[]),
+    ...(c.identite === undefined ? [] : [['interlude', 'identite', c.identite, heroId]] satisfies ArgumentsDuChoix[]),
     ...(c.dieu === undefined ? [] : [['interlude', 'dieu', c.dieu, heroId]] satisfies ArgumentsDuChoix[]),
     ...(c.benediction === undefined ? [] : [['interlude', 'benediction', c.benediction, heroId]] satisfies ArgumentsDuChoix[]),
     ...(c.etablissement === undefined ? [] : [['interlude', 'etablissement', c.etablissement, heroId]] satisfies ArgumentsDuChoix[]),
@@ -126,6 +142,14 @@ export function tirerSansEffet(get: () => Jeu): void {
   sousDesFixes(() => draineCascade(get, 200, poseSansEffet));
 }
 
+/** Un interlude de `semaines` semaines au lieu `ici`, ses Événements tirés sans effet, ses achats clos. */
+export function interludeAuLieu(banc: Banc, ici: IdDeLieu, semaines: number): void {
+  banc.setState((s) => ({ ...avecLaPosition(s, { lieu: ici }), screen: 'interlude' }));
+  banc.actions.ouvrirLInterlude(semaines);
+  tirerSansEffet(banc.getState);
+  if (banc.getState().interlude!.phase === 'achats') banc.actions.fenetreValider('interlude');
+}
+
 /** Joue `geste` l'option « Dés fixés » allumée, puis la rend à son état. */
 function sousDesFixes(geste: () => void): void {
   const avant = desFixes();
@@ -173,3 +197,39 @@ export function depecer(banc: Banc, creature: string, pour: string): void {
   banc.actions.fenetreChoisir('butin', 'ligne', ligne.uid, pour);
   banc.setState({ pendingVictory: null, pendingLoot: null });
 }
+
+/** Le mercenaire de scène de `auMercenaire`, son prix et la bourse de chaque héros, en sous. */
+export const MERCENAIRE = 'Espion de louage';
+export const PRIX = 12;
+export const BOURSE = 100_000;
+
+export const drapeau = (flag: string): FlowDeScene => ({ kind: 'effet', effet: { type: 'setFlag', flag } });
+export const ops = (...o: GameOp[]): FlowDeScene => ({ kind: 'effet', effet: { type: 'ops', on: 'heros', ops: o } }) as FlowDeScene;
+export const differe = (flow: FlowDeScene, cancelFlag?: string): FlowDeScene =>
+  ({ kind: 'effet', effet: { type: 'delayedEffect', auProchainInterlude: true, flow, ...(cancelFlag ? { cancelFlag } : {}) } });
+
+/** `a`, puis `b`, meneur désigné, riches, d'édition `coeur`, devant le mercenaire qui vend `flow` au prix de `PRIX` sous. */
+export function auMercenaire(flow: FlowDeScene, coeur: '4e' | '5e' = '4e'): Banc {
+  const catalogue = coeur === '5e' ? catalogueDuJeu5e() : undefined;
+  const banc = ouvrirLeBanc({ graine: 7489, desFixes: false, ...(catalogue ? { catalogue } : {}), etat: { tailleDuGroupe: 2, tientUneReserve: true } });
+  const g = banc.getState;
+  g().creerLaCompagnie('Candidats');
+  g().recruterLeHeros(engage('a', undefined, catalogue));
+  g().recruterLeHeros(engage('b', undefined, catalogue));
+  const scene = emptyScene('taverne', 6, 6);
+  scene.entities.push({ id: 'hs', kind: 'heroStart', pos: { x: 2, y: 2 } });
+  scene.entities.push({
+    id: 'mercenaire', kind: 'personnage', creature: { id: 'humain' }, pos: { x: 3, y: 2 }, label: MERCENAIRE,
+    usable: { actions: [{ id: 'engager', label: 'Engager', flow, prix: { montant: { brass: PRIX }, payeur: 'heros' } }] },
+  });
+  g().chargerLeProjet({ scenes: [scene], entryId: 'taverne', projet: null });
+  banc.setState((s) => ({ meneurChoisi: 'b', ...ecrireActeur(s, ['a', 'b'], (h) => withBourseMoney(h, fromBrass(BOURSE), idsDeTest)) }));
+  return banc;
+}
+/** La bourse du héros placé `id`, en sous. */
+export const bourse = (banc: Banc, id: string): number => toBrass(bourseOf(garanti(placeDuHeros(banc.getState(), id), id, 'héros placé').heros));
+/** L'intermède du héros `id`. */
+export const participant = (banc: Banc, id: string) => garanti(banc.getState().interlude, id, 'interlude ouvert').perHero[id];
+export const journal = (banc: Banc): string => banc.getState().journal.map((e) => texteOuNomDe(e)).join('\n');
+/** Joue `flow` sous le héros `heroId`, au libellé du mercenaire. */
+export const jouer = (banc: Banc, flow: FlowDeScene, heroId: string) => runFlow(banc.getState, banc.setState, flow, MERCENAIRE, { heroId });

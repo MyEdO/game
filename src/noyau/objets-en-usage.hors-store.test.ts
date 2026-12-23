@@ -5,7 +5,7 @@
 import { describe, expect, it } from 'vitest';
 import { catalogueAvec } from '../data/catalogueAvec.testkit';
 import type { LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
-import type { Environnement } from '../data/schemas/grammaire/valeurs';
+import type { EnvironnementDeScene } from '../data/schemas/grammaire/valeurs';
 import { setCadence } from '../engine/cadence';
 import { applyCriticalToTarget, applySurprise, attackEnv, constaterLesMisesHorsDeCombat, resolveCritSeverity } from './combatFlow';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
@@ -15,7 +15,10 @@ import { itemFromTrappingById, recomputeLoadout } from '../engine/items';
 import type { EntreeDuJournal } from '../engine/journal';
 import { CHAR_KEYS, montantDe, type Combatant, type Weapon } from '../engine/types';
 import { tableTotale } from '../lib/tableTotale';
+import { lancementDuScenario } from '../scenes/test-scenarios/_shared';
+import { scenario as magieDesObjets } from '../scenes/test-scenarios/magie-des-objets';
 import { ditParLeGeste, ouvrirLeBanc, type Banc } from './banc.testkit';
+import { lancerLeScenario } from './lancementDeScenario';
 import { draineCascade } from './cascade.testkit';
 import type { BattleState } from './etat';
 import { emptyScene } from './monde/scene';
@@ -64,7 +67,7 @@ const heros = (over: Partial<Combatant> = {}): Combatant =>
 const ennemi = (over: Partial<Combatant> = {}): Combatant =>
   combattantDeTest({ id: 'e', label: 'Rôdeur', kind: 'ennemi', fate: 0, pos: { x: 6, y: 0 }, groups: ['humain'], characteristics: CARACTERISTIQUES, ...over });
 
-function combat(h: Combatant, e: Combatant, environment?: Environnement, autres: Combatant[] = []): Banc {
+function combat(h: Combatant, e: Combatant, environment?: EnvironnementDeScene, autres: Combatant[] = []): Banc {
   const order = ['h', 'e', ...autres.map((c) => c.id)];
   const banc = ouvrirLeBanc({ catalogue });
   banc.setState({
@@ -98,7 +101,7 @@ describe('la sentinelle (ADE II 04 l.500)', () => {
 
 describe('le manteau, selon le milieu de la Scène (ADE II 04 l.504)', () => {
   it('le guetteur que le porteur embusque perd 20 à sa Perception en milieu rural seulement', () => {
-    const cible = (milieu: Environnement) => {
+    const cible = (milieu: EnvironnementDeScene) => {
       const banc = combat(heros(), equiper(ennemi(), 'manteau'), milieu);
       applySurprise(banc.getState, banc.setState, 'groupe');
       return banc.getState().pendingCascade!.participants[0].participants![0].target!;
@@ -107,7 +110,7 @@ describe('le manteau, selon le milieu de la Scène (ADE II 04 l.504)', () => {
   });
   it('le tireur perd 20 en milieu rural seulement', () => {
     const arc = { label: 'Arc', type: 'distance', range: 50, damage: { plusBF: true, flat: 0 }, qualities: [] } as unknown as Weapon;
-    const total = (milieu: Environnement) => {
+    const total = (milieu: EnvironnementDeScene) => {
       const banc = combat(equiper(heros(), 'manteau'), ennemi(), milieu);
       return attackEnv(banc.getState, lu(banc, 'e'), lu(banc), arc).env.reduce((n, l) => n + montantDe(l), 0);
     };
@@ -192,6 +195,23 @@ describe('le document présenté à l’interlocuteur, qui en fait le Test (ADE 
   ])('%s, et son jet va au journal', (_, objets, de, drapeau, mod) => {
     expect(presenter(objets, de)).toEqual({ drapeaux: [drapeau], jets: [['Garde', perception + mod]] });
   });
+});
+
+it('au scénario de test, le décret du chasseur retire 30 au Test du péager, et rien une fois hors d’usage (ADE II 04 l.498)', () => {
+  const cible = (enUsage: boolean): number => {
+    setCadence('rapide');
+    const banc = ouvrirLeBanc();
+    lancerLeScenario(banc.getState, banc.setState, lancementDuScenario(magieDesObjets, idsDeTest, banc.getState().catalogue));
+    draineCascade(banc.getState);
+    const decret = banc.getState().party.flatMap((h) => h.items ?? []).find((i) => i.trappingId === 'decret-du-cinquieme-domaine')!;
+    if (!enUsage) banc.actions.equiperLObjet(decret.uid, false);
+    const { dialogues } = banc.getState().scene!;
+    banc.setState({ dialogue: { nodeId: 'papiers', session: 1, speakerId: 'peager', dialogue: structuredClone(dialogues!.find((d) => d.id === 'dlg-peager')!) } });
+    imposerLesD100(50);
+    banc.getState().fenetreChoisir('dialogue', 'reponse', 'presenter');
+    return banc.getState().journal.flatMap((e) => (e.sorte === 'jet' ? [e.camp.cible!] : []))[0];
+  };
+  expect(cible(false) - cible(true)).toBe(30);
 });
 
 it('un objet à passif sans emplacement se met en usage et le quitte par le geste', () => {

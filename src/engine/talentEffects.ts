@@ -40,7 +40,6 @@ import { memeSpecialisation } from '../data/schemas/grammaire/ref';
 import { effetsAgissants } from './suspension';
 
 export {
-  baseWithTalents,
   effectiveTalents,
   talentPassiveMods,
   talentsOctroyes,
@@ -140,12 +139,13 @@ const champVarie = (hero: Combatant, reserve: ReserveVariee): ChampDeReserve =>
 /** Ce que porte la réserve `reserve` de `hero`, lu sur le champ que `varierLaReserve` fait varier. CRB 116 l.35 ; #6017 */
 export const valeurDeLaReserve = (hero: Combatant, reserve: ReserveVariee): number => hero[champVarie(hero, reserve)] ?? 0;
 
-/** Variation `delta` de la réserve `reserve` de `hero`, plancher 0 ; le fait de la variation RÉELLE, `null` sans
- *  variation. LDB 17 ; CRB 116 l.35 */
-export function varierLaReserve(hero: Combatant, reserve: ReserveVariee, delta: number): FaitDeReserve | null {
+/** Variation `delta` de la réserve `reserve` de `hero`, plancher 0, la Détermination regagnée au plus à son maximum
+ *  (`resolveMax`) ; le fait de la variation RÉELLE, `null` sans variation. LDB 17 l.81 ; CRB 116 l.35 */
+export function varierLaReserve(hero: Combatant, reserve: ReserveVariee, delta: number, cat: Catalogue = catalogueDuProcessus()): FaitDeReserve | null {
   const champ = champVarie(hero, reserve);
   const avant = hero[champ] ?? 0;
-  const total = Math.max(0, avant + delta);
+  const plafond = reserve === 'determination' && delta > 0 ? Math.max(avant, resolveMax(hero, cat)) : Infinity;
+  const total = Math.min(plafond, Math.max(0, avant + delta));
   if (total === avant) return null;
   hero[champ] = total;
   return { genre: 'reserve', cible: hero.id, camp: campOf(hero), champ, valeur: total - avant, total };
@@ -196,10 +196,17 @@ export function competencesAjouteesPar(t: Pick<TalentInstance, 'talentId' | 'spe
   return out;
 }
 
-/** Compétences ajoutées aux listes de carrière par les talents possédés (`competencesAjouteesPar`). */
+/** Compétences ajoutées aux listes de carrière par les talents possédés (`competencesAjouteesPar`) et les effets portés
+ *  (`ActiveEffect.passive`). Salzenmund 65 l.90 */
 export function careerSkillAdditions(hero: Combatant, cat: Catalogue = catalogueDuProcessus()): RefASpecialisation[] {
-  return hero.talents.flatMap((t) => competencesAjouteesPar(t, cat));
+  return [
+    ...hero.talents.flatMap((t) => competencesAjouteesPar(t, cat)),
+    ...passifsDesEffets(hero).flatMap((op): RefASpecialisation[] => (op.op === 'grantCareerSkill' ? [op.skill] : [])),
+  ];
 }
+
+/** Les ops passives des effets que porte `hero`. */
+const passifsDesEffets = (hero: Combatant) => (hero.activeEffects ?? []).flatMap((e) => e.passive ?? []);
 
 /** Talents que le Talent `talentId` ajoute aux listes de carrière (« Le Talent X est ajouté à la liste des Talents
  *  de n'importe laquelle de vos Carrière », LDB 10 l.467 — Flagellant → Frénésie). */
@@ -212,13 +219,14 @@ export function talentsAjoutesPar(talentId: string, cat: Catalogue = catalogueDu
 /**
  * Talents ajoutés aux listes de carrière par les talents possédés (`talentsAjoutesPar`) OU par un Trait porté
  * (« peut acheter les Talents suivants comme s'ils étaient des Augmentations de Carrière au coût en PX normal »,
- * MDG 07 l.252 — Marque de Khorne) : l'op `grantCareerTalent` (data-driven, par id) sur les deux sources.
+ * MDG 07 l.252 — Marque de Khorne) OU par un effet porté (Salzenmund 65 l.90) : l'op `grantCareerTalent` (data-driven, par id).
  */
 export function careerTalentAdditions(hero: Combatant, cat: Catalogue = catalogueDuProcessus()): RefASpecialisation[] {
   const out = hero.talents.flatMap((t) => talentsAjoutesPar(t.talentId, cat));
   for (const tr of hero.traits ?? []) {
     for (const op of entreeDe('traits', tr.id, cat)?.passive ?? []) if (op.op === 'grantCareerTalent') out.push(op.talent);
   }
+  for (const op of passifsDesEffets(hero)) if (op.op === 'grantCareerTalent') out.push(op.talent);
   return out;
 }
 

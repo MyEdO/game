@@ -14,9 +14,9 @@ import {
   REQUETE_DE_FILE, corpsDuRuleset, ciALaRef, entreesDeFile, executer, refDe, refusDeFile, refusDeFileOccupee, refusDeRefLocale, refusGh,
 } from './ruleset-main.mjs'
 import {
-  JOB_DE_BRANCHE, SI_DE_COURSE, TIMEOUT_JOB_MINUTES, courseDuJob, blocsDeJobs, contextesDuJob, contextesRequis, jobsCi, jobsRequis, matriceDe,
+  JOB_DE_BRANCHE, JOB_DE_LA_SUITE, SI_DE_COURSE, TIMEOUT_JOB_MINUTES, courseDuJob, blocsDeJobs, contextesDuJob, contextesRequis, jobsCi, jobsRequis, matriceDe,
 } from '../gates/gatesDeCi.mjs'
-import { declencheursDe, stepsDu } from '../gates/workflowsDuDepot.mjs'
+import { DOSSIER, SUITE, declencheursDe, stepsDu } from '../gates/workflowsDuDepot.mjs'
 import { gabaritDeDepot } from '../guards/lib/depotGabarit.mjs'
 
 /** Le refus RÉEL de `gh` : execFileSync lève une erreur qui porte le corps sur `stderr`. */
@@ -213,14 +213,15 @@ const JOBS = blocsDeJobs({ cwd: RACINE })
 // #3412, #5041 : un job est sauté hors de sa course par l'`if:` de niveau job de `SI_DE_COURSE`. Une condition
 // fausse rend des checks requis VERTS SANS JEU, sur la file ou sur la branche ; une condition d'événement sur
 // le checkout ou le prologue d'un job joué fait de même pour ses gates.
-// Un job matrice sauté au niveau job ne déplie pas sa matrice : ses checks requis, nommés par partie, manquent.
+// Un job matrice sauté au niveau job ne déplie pas sa matrice : ses checks requis, nommés par partie, manquent à la
+// tête d'une PR, où `suite.yml` pose ceux de `JOB_DE_LA_SUITE`, et d'aucun autre (#5041).
 const ecartsDeCourse = (jobs) => jobs.flatMap((bloc) => {
   const { job, cles, texte } = bloc
   const attendue = SI_DE_COURSE[courseDuJob(job)]
   const [checkout, prologue] = stepsDu(texte)
   return [
     ...((cles.if ?? null) === attendue ? [] : [`${job} : \`if: ${cles.if ?? '(absent)'}\``]),
-    ...(matriceDe(bloc) && 'if' in cles ? [`${job} : job matrice à \`if:\` de niveau job`] : []),
+    ...(matriceDe(bloc) && job !== JOB_DE_LA_SUITE ? [`${job} : job matrice sans course de tête`] : []),
     ...[['checkout', checkout], ['prologue', prologue]]
       .filter(([, step]) => !step || step.si !== null)
       .map(([nom, step]) => `${job} / ${nom} : ${step ? `\`if: ${step.si}\`` : 'absent'}`),
@@ -232,7 +233,7 @@ test('chaque job de `ci.yml` porte au niveau JOB EXACTEMENT la condition de sa c
   assert.deepEqual(ecartsDeCourse(JOBS), [])
 })
 
-test('une course INVERSÉE sur un job de file, une condition absente, ou une course restreinte sur un job des deux courses, est un écart nommé', () => {
+test('une course INVERSÉE sur un job de file, ou une condition absente, est un écart nommé', () => {
   const texte = readFileSync(join(RACINE, '.github/workflows/ci.yml'), 'utf8')
   const variante = (motif, remplacement) => {
     const rendu = texte.replace(motif, remplacement)
@@ -242,16 +243,30 @@ test('une course INVERSÉE sur un job de file, une condition absente, ou une cou
   assert.deepEqual(variante(/(\n {2}docs:\n[\s\S]*?)merge_group/, '$1push'), [`docs : \`if: ${SI_DE_COURSE.branche}\``])
   assert.deepEqual(variante(`\n  ${JOB_DE_BRANCHE}:\n    runs-on: ubuntu-latest\n    if: ${SI_DE_COURSE.branche}\n`, `\n  ${JOB_DE_BRANCHE}:\n    runs-on: ubuntu-latest\n`),
     [`${JOB_DE_BRANCHE} : \`if: (absent)\``])
-  assert.deepEqual(variante('\n  suite:\n', `\n  suite:\n    if: ${SI_DE_COURSE.file}\n`),
-    [`suite : \`if: ${SI_DE_COURSE.file}\``, 'suite : job matrice à `if:` de niveau job'])
+  assert.deepEqual(variante(/(\n {2}suite:\n[\s\S]*?) {4}if: [^\n]*\n/, '$1'), ['suite : `if: (absent)`'])
   assert.deepEqual(variante(/(\n {2}suite:\n[\s\S]*?) {6}- uses: actions\/checkout@v7\n/, `$1      - if: ${SI_DE_COURSE.file}\n        uses: actions/checkout@v7\n`),
     [`suite / checkout : \`if: ${SI_DE_COURSE.file}\``])
 })
 
-test('un job matrice de la course de FILE à `if:` de niveau job est un écart nommé', () => {
+test('un job matrice de `ci.yml` que `suite.yml` ne joue pas est un écart nommé : ses checks manqueraient à la tête de la PR', () => {
   const texte = `on:\n  merge_group:\njobs:\n  lot:\n    runs-on: x\n    if: ${SI_DE_COURSE.file}\n${MATRICE}    steps:\n` +
     '      - uses: actions/checkout@v7\n      - id: prologue\n        uses: ./.github/actions/prologue\n'
-  assert.deepEqual(ecartsDeCourse(blocsDeJobs({ texte })), ['lot : job matrice à `if:` de niveau job'])
+  assert.deepEqual(ecartsDeCourse(blocsDeJobs({ texte })), ['lot : job matrice sans course de tête'])
+})
+
+test('`suite.yml` joue le job `suite` de `ci.yml` sur la tête d’une PR hors brouillon : mêmes checks, mêmes steps (#5041)', () => {
+  const texte = readFileSync(join(RACINE, DOSSIER, SUITE), 'utf8')
+  assert.deepEqual(declencheursDe(texte, SUITE), ['pull_request'])
+  assert.match(texte, /^ {4}types: \[opened, reopened, synchronize, ready_for_review\]$/m)
+  const [enFile, enTete] = [JOBS, blocsDeJobs({ texte })].map((jobs) => jobs.find((b) => b.job === JOB_DE_LA_SUITE))
+  assert.equal(enTete.cles.if, '${{ !github.event.pull_request.draft }}')
+  assert.deepEqual(contextesDuJob(enTete), contextesDuJob(enFile))
+  /** Le job hors de ce qui distingue sa course : commentaires, `if:` et plafond du job, `ref:` du checkout, ligne
+   *  vide finale. */
+  const commun = (bloc) => bloc.texte.split('\n').filter((l) => l.trim() && !/^\s*#/.test(l) && !/^ {4}(?:if|timeout-minutes): /.test(l) && !/^ {10}ref: /.test(l))
+  assert.deepEqual(commun(enTete), commun(enFile))
+  assert.ok(Number(enTete.cles['timeout-minutes']) > TIMEOUT_JOB_MINUTES, 'hors file, aucune entrée n’attend cette course : son plafond couvre une machine lente')
+  assert.match(enTete.texte, /^ {10}ref: \$\{\{ github\.event\.pull_request\.head\.sha \}\}$/m, 'la tête de la PR, jamais sa fusion d’essai')
 })
 
 test(`chaque job de ci.yml porte \`timeout-minutes: ${TIMEOUT_JOB_MINUTES}\` au niveau JOB`, () => {

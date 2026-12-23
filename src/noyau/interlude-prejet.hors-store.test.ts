@@ -12,7 +12,7 @@ import { ditParLeGeste, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { emptyScene } from './monde/scene';
 import { createHero, skillCharacteristicById, speciesSkillDefaults } from '../engine/character';
 import { withBourseMoney } from '../engine/bourse';
-import { activityById, craftCatalog, learnableTalents } from '../engine/activities';
+import { activityById, cleDuTalentAApprendre, craftCatalog, learnableTalents } from '../engine/activities';
 import { learnableSpells } from '../engine/grimoire';
 import { soutienMod, testValue } from '../engine/skills';
 import { careers, findSpeciesById, spells, testSkillLabel } from '../data';
@@ -66,7 +66,7 @@ const héros = (b: Banc, id: string): Combatant => b.getState().party.find((h) =
 /** Les cibles que chaque Activité lit, et ce qu'elle exige d'engager avant (ouvrage, dépôt). */
 const CIBLES: Record<string, (b: Banc, heroId: string) => CiblesChoisies> = {
   craft: (b, id) => { pratiquer(b.getState, id, 'craft', { ouvrage: craftCatalog(activityById('craft')!)[0].id }); return {}; },
-  learn: (b, id) => ({ talentId: learnableTalents(héros(b, id))[0].id }),
+  learn: (b, id) => ({ talentId: cleDuTalentAApprendre(learnableTalents(héros(b, id))[0]) }),
   identify: () => ({ itemUid: 'art-1' }),
   'tester-objets-magiques': () => ({ itemUid: 'art-1' }),
   'entrainement-arme-inhabituelle': () => ({ itemUid: 'arme-1' }),
@@ -231,7 +231,7 @@ describe('Pré-jet d’Apprentissage — l’acharnement est un modificateur du 
     b.actions.jetLancer('activite');
     b.setState((s) => ({ pendingActivity: { ...s.pendingActivity!, roll: 99, success: verdictFixe(false), sl: drFixe(-2) } }));
     b.actions.jetValider('activite');
-    const talentId = learnableTalents(h)[0].id;
+    const talentId = cleDuTalentAApprendre(learnableTalents(h)[0]);
     expect(b.getState().interlude!.perHero[h.id].learnFails?.[talentId], 'témoin : une tentative ratée').toBe(1);
     const preJet = preJetDActivite(b.getState(), h.id, activityById('learn')!, { talentId })!;
     pratiquer(b.getState, h.id, 'learn', { talentId, tuteur: 2 });

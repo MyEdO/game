@@ -25,6 +25,7 @@ import type { Possession } from '../engine/possession';
 import type { Combatant, SkillInstance } from '../engine/types';
 import { cleDeBillet } from './worldMap';
 import { refDeRegle } from '../engine/reglesChiffrees';
+import { moralDeTest } from '../engine/moralDeTest.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -64,7 +65,7 @@ function setupPort(party: Combatant[]): void {
     party, scene,
     battle: null,
     worldMap: { id: 'm', nom: 'x', places: [{ id: 'P', label: 'Port', pos: { x: 0, y: 0 }, scene: { id: 'scene-P' }, port: PORT }], routes: [] },
-    vessel: { uid: 'navire-1', vehicleId: 'cogue', morale: { score: 75, lastMoraleWeek: 0, factors: [] }, cargo: [{ uid: 'lot-1', cargoId: 'bois-mer', enc: 40, basePriceGold: 10 }], lastVoyageMilles: 0 },
+    vessel: { uid: 'navire-1', vehicleId: 'cogue', jauges: moralDeTest(), cargo: [{ uid: 'lot-1', cargoId: 'bois-mer', enc: 40, basePriceGold: 10 }], lastVoyageMilles: 0 },
     port: { placeId: 'P', label: 'Port', port: structuredClone(PORT), offers: [{ cargoId: 'bois-mer', label: 'Bois', enc: 40, basePrice: 10, surplus: false }] },
     journal: [],
     pendingCascade: null,
@@ -129,7 +130,7 @@ const convoiPossession = (ownerId: string): Possession =>
 /** Marché terrestre ouvert, un convoi porteur, un meneur à `nue` en Marchandage + 2 soutiens éligibles. */
 function setupLand(nue: number): Combatant {
   const mk = (id: string, fel: number): Combatant => {
-    const h = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'marchand', label: id, motivation: 'x', seed: 11, id });
+    const h = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'marchand', label: id, seed: 11, id });
     h.characteristics = { ...h.characteristics, Fel: fel } as Combatant['characteristics'];
     return h;
   };
@@ -142,7 +143,7 @@ function setupLand(nue: number): Combatant {
     worldMap: null, possessions: [convoiPossession(leader.id)],
     landMarket: {
       placeId: 'L', label: 'Grünburg', market: { taille: 10, richesse: 4, produits: [] },
-      offers: [{ cargoId: 'vin-eau-de-vie', label: 'Vin', enc: 40, basePrice: 10, wine: false }],
+      offers: [{ id: 'vin-eau-de-vie', cargoId: 'vin-eau-de-vie', label: 'Vin', enc: 40, basePrice: 10, wine: false }],
     },
     journal: [],
     pendingCascade: null,

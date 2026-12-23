@@ -21,21 +21,21 @@ import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
  *  (Progression), Timonier/Mousse (Manœuvre/Affaler/Entretien), Navigateur (Orientation), Vigie
  *  (Perception au phare). `shipRole` ÉPINGLE le rôle de chacun pour un défaut d'équipage lisible. */
 function crew(idNeuf: FabriqueDId, cat: Catalogue): Combatant[] {
-  const cap = createHero({ idNeuf, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'Capitaine Brenner', motivation: 'Test', seed: 4801, id: 'mar-cap' });
+  const cap = createHero({ idNeuf, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'Capitaine Brenner', seed: 4801, id: 'mar-cap' });
   cap.shipRole = 'capitaine';
   renforcerCompetence(cap, 'commandement', 50, undefined, cat);
   renforcerCompetence(cap, 'voile', 40, 'cogue', cat);
   cap.items = [...(cap.items ?? []), itemFromTrappingById('ration', idNeuf, undefined, contexteDeNaissanceDObjet(cap))!, itemFromTrappingById('ration', idNeuf, undefined, contexteDeNaissanceDObjet(cap))!];
   cap.appearance = { species: especeDApparence('humains-reiklander'), sex: 'M' };
 
-  const timo = createHero({ idNeuf, speciesId: 'humains-reiklander', careerId: 'chasseur', label: 'Timonière Hilda', motivation: 'Test', seed: 4802, id: 'mar-timo' });
+  const timo = createHero({ idNeuf, speciesId: 'humains-reiklander', careerId: 'chasseur', label: 'Timonière Hilda', seed: 4802, id: 'mar-timo' });
   timo.shipRole = 'timonier';
   renforcerCompetence(timo, 'voile', 55, 'cogue', cat);
   renforcerCompetence(timo, 'ramer', 45, undefined, cat);
   renforcerCompetence(timo, 'metier', 40, 'charpentier', cat); // entretien de la coque au soir
   timo.appearance = { species: especeDApparence('humains-reiklander'), sex: 'F' };
 
-  const navi = createHero({ idNeuf, speciesId: 'humains-reiklander', careerId: 'erudit', label: 'Navigateur Ansmann', motivation: 'Test', seed: 4803, id: 'mar-navi' });
+  const navi = createHero({ idNeuf, speciesId: 'humains-reiklander', careerId: 'erudit', label: 'Navigateur Ansmann', seed: 4803, id: 'mar-navi' });
   navi.shipRole = 'navigateur';
   renforcerCompetence(navi, 'orientation', 55, undefined, cat);
   renforcerCompetence(navi, 'savoir', 40, 'oceans', cat); // bonus d'Orientation au phare (MDG 13 l.335)
@@ -46,7 +46,7 @@ function crew(idNeuf: FabriqueDId, cat: Catalogue): Combatant[] {
   navi.spells = ['bienfait-de-bel-shanaar'];
   navi.appearance = { species: especeDApparence('humains-reiklander'), sex: 'M' };
 
-  const vigie = createHero({ idNeuf, speciesId: 'humains-reiklander', careerId: 'eclaireur', label: 'Vigie Perla', motivation: 'Test', seed: 4804, id: 'mar-vigie' });
+  const vigie = createHero({ idNeuf, speciesId: 'humains-reiklander', careerId: 'eclaireur', label: 'Vigie Perla', seed: 4804, id: 'mar-vigie' });
   vigie.shipRole = 'vigie';
   renforcerCompetence(vigie, 'perception', 55, undefined, cat);
   renforcerCompetence(vigie, 'voile', 35, 'cogue', cat);
@@ -143,7 +143,6 @@ export const scenario: TestScenario = {
     // Cogue de campagne : coque ENDOMMAGÉE (déclenche l'entretien du soir), tonneaux d'eau suivis, Moral neuf.
     vessel: {
       vehicleId: 'cogue',
-      morale: { score: 75, lastMoraleWeek: 0, factors: [] },
       wounds: { current: 15, max: 50 }, // coque mal en point : entretien chaque nuit, encore à réparer à l'arrivée
       waterLitres: 2900, // 20 tonneaux de 145 L (MDG 14 l.242) — 19 hommes à 3 L/jour, soit ~50 jours d'eau
       // Valeur d'adaptation (#2853) : quinze inscrits et leurs rôles. MDG 14 l.287, l.293-302

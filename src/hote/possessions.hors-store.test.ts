@@ -2,7 +2,11 @@
 import { avanceEtapeCascade } from '../noyau/cascade.testkit';
 import { expect, it } from 'vitest';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
-import { ouvrirLeBanc } from '../noyau/banc.testkit';
+import { combattantDeTest } from '../engine/combattantDeTest.testkit';
+import { itemFromTrappingById } from '../engine/items';
+import { garanti } from '../lib/garanti';
+import { catalogueDuBanc, ouvrirLeBanc } from '../noyau/banc.testkit';
+import { emptyScene } from '../noyau/monde/scene';
 import { lancerLeScenario } from '../noyau/lancementDeScenario';
 import { lancementDuScenario } from '../scenes/test-scenarios/_shared';
 import { scenario } from '../scenes/test-scenarios/14-voyage-maritime';
@@ -10,6 +14,7 @@ import { zonesDeLEcran } from './ecran';
 import { fenetreADessiner } from './gestes';
 import { projeter } from './projection';
 import type { Entite } from './elements';
+import { moralDeTest } from '../engine/moralDeTest.testkit';
 
 it('les deux membres retrouvent la cogue commune, seul le propriétaire voit ses bêtes, véhicules et navires privés', () => {
   const { getState, setState, actions } = ouvrirLeBanc();
@@ -19,7 +24,7 @@ it('les deux membres retrouvent la cogue commune, seul le propriétaire voit ses
   actions.ajouterLaPossession({ ...bien, nature: 'bete', ref: { id: 'chien' }, label: 'Pistache' });
   actions.ajouterLaPossession({ ...bien, nature: 'vehicule', vehicleId: 'charrette' });
   actions.ajouterLaPossession({ ...bien, nature: 'navire', vehicleId: 'barque-fluviale', label: 'Bise',
-    naval: { morale: { score: 60, lastMoraleWeek: 0, factors: [] } } });
+    jauges: moralDeTest({ score: 60 }) });
   const biensDe = (porteur: string) => {
     const s = getState();
     const p = projeter(s, 0, 0, { autres: 0, offres: 0, cibles: 0, gestes: 0, entites: 0 });
@@ -88,7 +93,7 @@ it('renomme la bête du propriétaire et la débarque par le dossier du navire q
   const bien = { ownerId: porteur, location: { kind: 'avec-son-proprietaire' } as const, items: [] };
   const bete = actions.ajouterLaPossession({ ...bien, nature: 'bete', ref: { id: 'mule' } });
   const navire = actions.ajouterLaPossession({ ...bien, nature: 'navire', vehicleId: 'cogue',
-    naval: { morale: { score: 60, lastMoraleWeek: 0, factors: [] } } });
+    jauges: moralDeTest({ score: 60 }) });
   const ouvrir = (uid: string) => {
     const s = getState();
     const p = projeter(s, 0, 0, { autres: 0, offres: 0, cibles: 0, gestes: 0, entites: 0 });
@@ -118,7 +123,7 @@ it('le dossier dit ce que la maquette dessine : compteurs nommés, mesures, titr
   const mule = actions.ajouterLaPossession({ ...bien, nature: 'bete', ref: { id: 'mule' } });
   const diligence = actions.ajouterLaPossession({ ...bien, nature: 'vehicule', vehicleId: 'diligence' });
   actions.ajouterLaPossession({ ...bien, nature: 'navire', vehicleId: 'cogue', label: 'La Sterne',
-    naval: { morale: { score: 60, lastMoraleWeek: 0, factors: [] } } });
+    jauges: moralDeTest({ score: 60 }) });
   setState({ vessel: { ...getState().vessel!, cargo: [{ uid: 'sel', cargoId: 'laine-mer', enc: 40, basePriceGold: 1 }] } });
   const part = (objet: string, id: string) => {
     const s = getState();
@@ -209,4 +214,21 @@ it.each([
   const equipage = zonesDeLEcran(s, p, fenetreADessiner(s), { fiche: { porteur: capitaine.id, objet: `bien/${s.vessel!.uid}/equipage` } }, null, [])['fiche.objet'][0]
     .elements.find((e): e is Entite => e.type === 'entite' && e.id === 'contenu')!.elements;
   expect(equipage).toContainEqual(expect.objectContaining({ id: 'equipage', valeur: attendu }));
+});
+
+it('dit ce qui s’ôte avec la doublure, et offre d’ouvrir puis de fermer la visière du casque', () => {
+  const catalogue = catalogueDuBanc({ 'armures-ade3': true });
+  const { getState, setState } = ouvrirLeBanc({ catalogue });
+  const porte = (id: string) => ({ ...garanti(itemFromTrappingById(id, idsDeTest, undefined, undefined, catalogue), id, 'objet de test'), uid: id, equipped: true });
+  setState({ party: [combattantDeTest({ id: 'h', kind: 'heros', items: ['doublure', 'brassards', 'armet'].map(porte) })], scene: emptyScene('place', 4, 4), partyPos: { x: 1, y: 1 } });
+  const dossier = (objet: string) => {
+    const s = getState();
+    const p = projeter(s, 0, 0, { autres: 0, offres: 0, cibles: 0, gestes: 0, entites: 0 });
+    return zonesDeLEcran(s, p, fenetreADessiner(s), { fiche: { porteur: 'h', objet } }, null, [])['fiche.objet'][0].elements;
+  };
+  expect(dossier('doublure')).toContainEqual(expect.objectContaining({ id: 'emporte', texte: 'S’ôte avec : Brassards' }));
+  expect(dossier('brassards').some((e) => e.id === 'emporte' || e.id === 'visiere')).toBe(false);
+  expect(dossier('armet')).toContainEqual(expect.objectContaining({ id: 'visiere', libelle: 'Ouvrir la visière' }));
+  getState().basculerLaVisiere('armet');
+  expect(dossier('armet')).toContainEqual(expect.objectContaining({ id: 'visiere', libelle: 'Fermer la visière' }));
 });

@@ -1,7 +1,7 @@
 /**
  * « Objets magiques qui dorment » (MyEdO/game#738) : quatre lames et une armure dont la magie dépend d'un astre, d'un mot
- * de commande, d'un sang à verser chaque matin, d'un dieu ou d'une échéance ; un coffre tire un objet magique au hasard.
- * ADE II 04 l.23-41, l.159-172, l.289-297
+ * de commande, d'un sang à verser chaque matin, d'un dieu ou d'une échéance ; un coffre tire un objet magique au hasard ;
+ * un péager lit le document qu'on lui présente. ADE II 04 l.23-41, l.159-172, l.289-297, l.498
  */
 import type { FabriqueDId } from '../../engine/fabriqueDId';
 import { campaignStart, MINUTES_PER_DAY } from '../../engine/clock';
@@ -30,10 +30,12 @@ const construireLaCour = (cat: Catalogue): Scene => buildScene({
     texte: 'Ouvrez la fiche de chaque héros : la puce « Sa magie dort » dit quel objet dort, et pourquoi. L’arme de l’astre s’éveille la nuit, '
       + 'en plein air. L’arme au mot de commande s’éveille quand on l’identifie. L’arme vampirique s’éveille au matin si « Nourrir chaque matin » est '
       + 'enfoncé. L’armure enchantée perd sa magie au bout de deux jours. Dormez chez l’aubergiste pour voir passer la nuit et les jours. Le coffre '
-      + 'donne un objet magique au hasard à chaque fouille.',
+      + 'donne un objet magique au hasard à chaque fouille. Le chasseur porte le Décret du cinquième domaine : présentez une licence au péager, '
+      + 'il la lit à –30 ; décret hors d’usage, il la lit sans malus.',
   },
   entities: [
     { id: 'aubergiste', kind: 'personnage', creature: { id: 'humain' }, label: 'Aubergiste', pos: { x: 8, y: 3 }, appearance: { species: 'humains-reiklander' }, dialogueId: { id: 'dlg-magie-des-objets' } },
+    { id: 'peager', kind: 'personnage', creature: { id: 'humain' }, label: 'Péager', pos: { x: 8, y: 6 }, appearance: { species: 'humains-reiklander' }, dialogueId: { id: 'dlg-peager' } },
     {
       id: 'coffre', kind: 'prop', decor: { id: 'coffre' }, pos: { x: 5, y: 3 }, label: 'Coffre aux trouvailles',
       usable: { actions: [{ id: 'fouiller', flow: flowFromEffects([{ type: 'ops', on: 'heros', ops: [{ op: 'rollTable', table: { id: 'artefacts-magiques' } }] }]) }] },
@@ -49,6 +51,24 @@ const construireLaCour = (cat: Catalogue): Scene => buildScene({
         { id: 'dormir', label: 'Dormir jusqu’au lendemain.', flow: flowFromEffects([{ type: 'rest', lodging: 'auberge', days: 1 }]) },
         { id: 'veiller', label: 'Attendre la nuit dehors.', flow: flowFromEffects([{ type: 'setTime', hour: 23 }]) },
         { id: 'plus-tard', label: 'Plus tard.' },
+      ],
+    }],
+  }, {
+    id: 'dlg-peager',
+    start: { id: 'papiers' },
+    nodes: [{
+      id: 'papiers',
+      desc: 'Votre licence de commerce, je vous prie.',
+      choices: [
+        {
+          id: 'presenter', label: 'Présenter un parchemin : « La voici. »',
+          flow: {
+            kind: 'test', test: { skill: { id: 'perception' }, difficulty: 'accessible', interlocuteur: true, contexte: 'document', stake: { authored: 'Tromper le péager sur ce que vaut le parchemin : sinon il vous le rend.' } },
+            reussite: flowFromEffects([{ type: 'journal', desc: 'Le péager rend le parchemin : ce n’est pas une licence.' }]),
+            echec: flowFromEffects([{ type: 'journal', desc: 'Le péager salue : votre licence est en règle.' }]),
+          },
+        },
+        { id: 'plus-tard', label: 'Je l’ai laissée à l’auberge.' },
       ],
     }],
   }],
@@ -79,6 +99,7 @@ function construireLeGroupe(idNeuf: FabriqueDId, cat: Catalogue): Combatant[] {
   armer(mot, [{ id: 'mot-de-commande' }], idNeuf, cat).identified = false;
   armer(sang, [{ id: 'objet-vampirique' }], idNeuf, cat).aNourrir = true;
   armer(dieu, [{ id: 'rites-miraculeux', arg: 'sigmar' }], idNeuf, cat);
+  doter(dieu, 'decret-du-cinquieme-domaine', [], idNeuf, cat);
   doter(astre, 'plastron', [{ id: 'armure-en-ithilmar', jusquA: campaignStart(cat) + JOURS_DE_L_ENCHANTEMENT * MINUTES_PER_DAY }], idNeuf, cat);
   recomputeLoadout(astre, cat);
   return [astre, mot, sang, dieu];
@@ -92,7 +113,7 @@ export const scenario: TestScenario = {
   title: 'Objets magiques qui dorment',
   tests: 'Éveil et sommeil de la magie d’un objet selon l’astre, le mot de commande, l’entretien du matin et les exigences d’un dieu ; '
     + 'enchantement temporaire et son échéance ; « Nourrir chaque matin » ; « Sa magie dort » sur la fiche ; '
-    + 'objet magique tiré au hasard dans un coffre.',
+    + 'objet magique tiré au hasard dans un coffre ; document présenté à un interlocuteur, qui en fait le Test.',
   partyNote: 'Soldat · Tueur nain · Sorcier · Chasseur',
   construire: (idNeuf, cat) => ({ party: construireLeGroupe(idNeuf, cat), scene: construireLaCour(cat) }),
   money: { gold: 2, silver: 0, brass: 0 },

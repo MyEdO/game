@@ -24,6 +24,7 @@ import { blessuresSurLeProfil, blessuresDeBase } from './combattantDeTest.testki
 import { entreeDeFait, faitsDe } from './faits';
 import { campOf } from './relations';
 import type { EntreeDuJournal } from './journal';
+import { issueDeMarge } from './issueDeTest';
 
 // Blessures critiques par Localisation — UN lecteur, DEUX jeux (#1657 B2a, #1682) : le Livre de base
 // (« Traumatisme », LDB 18) et l'approche ALTERNATIVE d'Aux Armes (AA 07). Le corps de ce fichier est
@@ -315,7 +316,7 @@ describe('Livre de base (LDB 18 « Traumatisme ») — lignes nommées', () => {
     const r = resolveCritique('ldb', cible(30), 'jambeD', seq(5)); // 5 = crit « Orteil contusionné »
     const n = r.testFlow as Extract<typeof r.testFlow, { kind: 'test' }>;
     expect(n.kind).toBe('test');
-    expect(n.test.skill).toEqual({ id: 'resistance' }); // LDB 18 l.164 : « Test de Résistance » (la COMPÉTENCE)
+    expect(n.test.skill).toEqual({ id: 'resistance' }); // LDB 18 l.167 : « Test de Résistance » (la COMPÉTENCE)
     expect(spellOps(n.echec, 'target')).toContainEqual({ op: 'charMod', characteristic: 'agilite', mod: -10, durationRounds: 2 });
     expect(spellOps(n.reussite, 'target')).toEqual([]); // Test réussi : aucune pénalité
     expect(r.ops.some((o) => o.op === 'charMod')).toBe(false); // l'issue vient de la porte, pas du moteur
@@ -354,7 +355,7 @@ describe('Livre de base (LDB 18 « Traumatisme ») — lignes nommées', () => {
     const [perte] = flowEtapes(n.echec);
     const c = cible(30);
     c.traumas = avecSequelles(c.traumas, r.traumas);
-    applyOps(c, opsDe(perte), { auteurId: null, idNeuf: idsDeTest, rng: desDuTest, sl: -2 });
+    applyOps(c, opsDe(perte), { auteurId: null, idNeuf: idsDeTest, rng: desDuTest, issue: issueDeMarge(-2) });
     const orteil = c.traumas!.find((t) => t.traumaId === 'orteil-ampute')!;
     expect(orteil.count).toBe(3); // 1 + 2 DR
     expect(orteil.ops).toContainEqual({ op: 'charMod', characteristic: 'agilite', mod: -3 });

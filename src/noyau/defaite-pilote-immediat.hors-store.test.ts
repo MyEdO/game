@@ -9,12 +9,12 @@ import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, beforeEach, expect } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { tousLesHerosDeScenario } from '../scenes/test-scenarios/_heros';
-import { buildSeaPlan, runSeaDay, continueSeaDayAfterCascade } from './seaVoyageFlow';
+import { runSeaDay, continueSeaDayAfterCascade } from './seaVoyageFlow';
 import { runCascadeImmediate } from './cascade';
 import { checkPartyWiped } from './partyWipe';
 import { setCadence } from '../engine/cadence';
 import type { VoyageCadence } from './voyageCadence';
-import { buildRiverPlan, runRiverDays } from './riverVoyageFlow';
+import { runRiverDays } from './riverVoyageFlow';
 import { creditBourse } from './bourseFlow';
 import { seedBattleRng } from './battleRng';
 import { emptyScene } from './monde/scene';
@@ -29,6 +29,8 @@ import { avecLesTables, cleDeFixture } from './noyau.testkit';
 import { tablesDuJeu } from './tablesDuJeu';
 import { texteRedige } from '../hote/journal.testkit';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
+import { planEnMer, planDeDescente } from './aubeDeVoyage.testkit';
+import { moralDeTest } from '../engine/moralDeTest.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -56,9 +58,9 @@ function journeeDeMer(cadence: VoyageCadence): void {
     scene: { ...emptyScene('port-a', 2, 2), label: 'Port', layers: [{ z: 0, tiles: ['sol', 'sol', 'sol', 'sol'] }] },
     battle: null, worldMap: seaMap, travelPlan: null, travelRecap: null, pendingRest: null,
     pendingCascade: null, suspendedCascades: [], gameTime: 8 * 60, lastUpkeepDay: 0,
-    vessel: { uid: 'navire-1', vehicleId: 'cogue', morale: { score: 75, lastMoraleWeek: 0, factors: [] } }, journal: [], partyWiped: false,
+    vessel: { uid: 'navire-1', vehicleId: 'cogue', jauges: moralDeTest() }, journal: [], partyWiped: false,
   } as never);
-  const plan = buildSeaPlan(get, 'r1', lieuDeTest('A'), lieuDeTest('B'), seaMap.routes[0] as never, { cadence })!;
+  const plan = planEnMer(get, 'r1', lieuDeTest('A'), lieuDeTest('B'), seaMap.routes[0] as never, { cadence })!;
   set({ travelPlan: plan, party: aTerre(get().party) });
   runSeaDay(get, set);
   draineCascade(get, 80);
@@ -66,9 +68,9 @@ function journeeDeMer(cadence: VoyageCadence): void {
 
 function journeeDeFleuve(cadence: VoyageCadence): void {
   seedBattleRng(7);
-  const g = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'batelier', label: 'Gunnar', motivation: 'x', seed: 11, id: 'r-gunnar' });
+  const g = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'batelier', label: 'Gunnar', seed: 11, id: 'r-gunnar' });
   for (const [id, adv] of [['ramer', 50], ['voile', 45]] as const) g.skills.push({ id, characteristic: skillCharacteristicById(id), advances: adv } as never);
-  const o = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'garde', label: 'Otto', motivation: 'x', seed: 12, id: 'r-otto' });
+  const o = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'garde', label: 'Otto', seed: 12, id: 'r-otto' });
   get().fixerLeGroupe([g, o]);
   const quai = (id: string, label: string) => buildScene({ id, label, desc: '.', size: [8, 6], terrain: 'planches', heroStart: [2, 3] } as never);
   get().chargerLeProjet({ scenes: [quai('quai-a', 'A'), quai('quai-b', 'B')], entryId: 'quai-a', worldMap: {
@@ -78,7 +80,7 @@ function journeeDeFleuve(cadence: VoyageCadence): void {
   } as never, projet: null });
   set({ travelPlan: null, pendingRest: null, pendingCascade: null, travelRecap: null, journal: [], partyWiped: false } as never);
   creditBourse(get, set, get().party[0].id, { gold: 500, silver: 0, brass: 0 });
-  const plan = buildRiverPlan(get, 'r-reik', lieuDeTest('A'), lieuDeTest('B'), get().worldMap!.routes[0], 'barge-fluviale', { cadence })!;
+  const plan = planDeDescente(get, 'r-reik', lieuDeTest('A'), lieuDeTest('B'), get().worldMap!.routes[0], 'barge-fluviale', { cadence })!;
   set({ travelPlan: plan, party: aTerre(get().party) });
   runRiverDays(get, set);
   draineCascade(get, 80);
@@ -122,9 +124,9 @@ describe('#1595 — relâche à terre résolue sur place : un groupe à terre n�
       scene: { ...emptyScene('port-a', 2, 2), label: 'Port', layers: [{ z: 0, tiles: ['sol', 'sol', 'sol', 'sol'] }] },
       battle: null, worldMap: seaMap, travelPlan: null, travelRecap: null, pendingRest: null, pendingShoreLeave: null,
       pendingCascade: null, suspendedCascades: [], gameTime: 8 * 60, lastUpkeepDay: 0,
-      vessel: { uid: 'navire-1', vehicleId: 'cogue', morale: { score: 30, lastMoraleWeek: 0, factors: [] } }, journal: [], partyWiped: false,
+      vessel: { uid: 'navire-1', vehicleId: 'cogue', jauges: moralDeTest({ score: 30 }), crew: [{ roleId: 'mousse', count: 15 }] }, journal: [], partyWiped: false,
     } as never);
-    const plan = buildSeaPlan(get, 'r1', lieuDeTest('A'), lieuDeTest('B'), seaMap.routes[0] as never)!;
+    const plan = planEnMer(get, 'r1', lieuDeTest('A'), lieuDeTest('B'), seaMap.routes[0] as never)!;
     set({ travelPlan: { ...plan, kmDone: plan.km - 5, sea: { ...plan.sea!, daysAtSea: 5, milesToday: 5, weather: { ...plan.sea!.weather, vent: 'calme-plat' } } } });
     continueSeaDayAfterCascade(get, set);
     draineCascade(get, 80);

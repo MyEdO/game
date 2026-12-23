@@ -162,7 +162,8 @@ describe('un pouvoir à recharge qui se dépense hors du sac', () => {
 
 describe('une arme et une protection, une fois par combat', () => {
   /** Le geste `geste` joué deux fois : les tables que chacun ouvre. */
-  const deuxFois = (geste: () => void) => [1, 2].map(() => { geste(); const t = tables(); fermer(); return t; });
+  const deuxFois = (geste: () => void) => [1, 2].map(() => { geste(); return fermerEtLire(); });
+  const fermerEtLire = () => { const t = tables(); fermer(); return t; };
   const arme = (champs?: Partial<ItemInstance>) => porte('epee', 'o', A_PEINE, champs);
 
   it('l’arme : à sa première attaque, touchée ou non, et de nouveau au combat suivant', () => {
@@ -176,6 +177,13 @@ describe('une arme et une protection, une fois par combat', () => {
     attaquer();
     fermer();
     expect(deuxFois(encaisser)).toEqual([['miscast-mineure'], []]);
+  });
+  it('la munition : à chaque tir, touché ou non, une par exemplaire tiré', () => {
+    const arc = porte('arc', 'arc', 'solide');
+    const c = heros([arc, porte('fleche', 'f', A_PEINE, { qty: 3 })], { loadouts: [{ main: 'arc' }] as unknown as Combatant['loadouts'] });
+    enCombat(c);
+    expect([attaquer(), fermerEtLire(), attaquer(TOUCHE), fermerEtLire()].filter(Array.isArray)).toEqual([['miscast-mineure'], ['miscast-mineure']]);
+    expect(acteur('h').items!.find((i) => i.uid === 'f')?.qty).toBe(1);
   });
   it('l’armure : au premier coup encaissé à la Localisation qu’elle couvre', () => {
     enCombat(heros([porte('plastron', 'o', A_PEINE)]));

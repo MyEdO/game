@@ -63,6 +63,7 @@ import { t as tr } from '../i18n'; // alias : `t` est un identifiant local très
 import type { EntreeDuJournal } from './journal';
 import { passifsDeFicheDesObjets, passifsDesQualitesPortees } from './passifsDObjet';
 import { entreeDeFait, type Applique, type EtapeDeConvalescence, type FicheDeSequelle, type PoseDeSequelle } from './faits';
+import { passifsDesJaugesDuPersonnage } from './jauges';
 import { campOf } from './relations';
 import { garanti } from '../lib/garanti';
 import { isPsychAfflictionActive } from './psychology';
@@ -741,7 +742,7 @@ export function stampCriticalEscalation(
     });
   }
   if (esc.bleedOnReinjury) {
-    // Plaie « réouverte » (LDB 18 l.101/118/143/145/148/175 ; AA 07 l.119/147/149/152/175) : séquelle
+    // Plaie « réouverte » (LDB 18 l.114/118/143/145/148/175 ; AA 07 l.119/147/149/152/175) : séquelle
     // chirurgicale portant `bleedOnReinjury` à `location` — la Chirurgie la retire (`needsSurgery`), le
     // déclencheur `reinjuryBleed` la lit au point d'application des Dégâts localisés.
     const { label, amount, sur } = esc.bleedOnReinjury;
@@ -1108,15 +1109,10 @@ export function aPassifVisible(c: Combatant, cat: Catalogue = catalogueDuProcess
   return passiveMods(c, cat).some((m) => m.visible === true);
 }
 
-/** Les ops passives de l'ARME, lues par `weaponPassiveOps`. */
-const OPS_DE_L_ARME: ReadonlySet<OpPassive['op']> = new Set(['weaponRollMod', 'weaponDamageMod', 'armourPierce', 'critOnRoll', 'multiplieLesBlessures']);
-
 /** Les ops de PORTEUR des Qualités des objets portés ou tenus (`passifsDesQualitesPortees`). LDB 60 l.54 ;
  *  CRB 084 l.47 ; ADE II 04 l.216 */
 function qualitesPorteesMods(c: Combatant, cat: Catalogue): PassiveMod[] {
-  return passifsDesQualitesPortees(c, cat).flatMap(({ src, ops }) => ops
-    .filter((op) => !OPS_DE_L_ARME.has(op.op))
-    .map((op): PassiveMod => ({ op, kind: 'intrinseque', src: { category: 'qualities', id: src.id } })));
+  return passifsDesQualitesPortees(c, cat).flatMap(({ src, ops }) => ops.map((op): PassiveMod => ({ op, kind: 'intrinseque', src: { category: 'qualities', id: src.id } })));
 }
 
 /**
@@ -1190,6 +1186,7 @@ export function passiveMods(c: Combatant, cat: Catalogue = catalogueDuProcessus(
   // Talents POSSÉDÉS (LDB 10) : leur `passive: OpPassive[]` (Coup puissant, Dur à cuire… ou Frénésie →
   // grantFreeAttack) émis kind `intrinseque`, par niveau — comme les traits. Disjoint → zéro double-compte.
   out.push(...talentPassiveMods(c, cat));
+  out.push(...passifsDesJaugesDuPersonnage(c, cat));
   for (const e of c.activeEffects ?? []) {
     // `src`/`label` = L'EFFET émetteur : un `skillMod` de SORT doit s'annoncer au nom de son sort, pas
     // au repli de famille de son seau (`kind:'magique'` tombe côté volatil, donc « Séquelle » —

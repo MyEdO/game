@@ -56,7 +56,7 @@ const effetPortant = (op: unknown) => [{ trigger: 'onHorloge', tousLes: { jours:
 
 describe('champ RÉSERVÉ au porteur — `charMod.min`, plancher de mutation (EDO 11 l.190 ; #1853)', () => {
   it('les champs réservés sont DÉRIVÉS des déclarations d’op ; `charMod` est typé', () => {
-    expect([...CHAMPS_RESERVES].sort()).toEqual(['charMod.min', 'endPsych.cause', 'endPsych.instance', 'endPsych.sourceId', 'grantPsychTrait.durationHours', 'grantPsychTrait.durationWeeks', 'grantPsychTrait.envers', 'grantPsychTrait.resistanceSiAmis', 'grantTalent.sAjoute', 'grantTrait.choix', 'grantTrait.sAjoute', 'money.groupe']);
+    expect([...CHAMPS_RESERVES].sort()).toEqual(['charMod.min', 'ecouler.objet', 'endPsych.cause', 'endPsych.instance', 'endPsych.sourceId', 'grantPsychTrait.durationHours', 'grantPsychTrait.durationWeeks', 'grantPsychTrait.envers', 'grantPsychTrait.resistanceSiAmis', 'grantTalent.sAjoute', 'grantTrait.choix', 'grantTrait.sAjoute', 'identiteDEmprunt.region', 'identiteDEmprunt.statut', 'money.groupe', 'testMod.groupesAdverses']);
     expect(OPS_NON_TYPEES).not.toContain('charMod');
     expect(gameOpSchema.safeParse({ ...sansPlancher, champInvente: 1 }).success).toBe(false);
   });
@@ -71,8 +71,8 @@ describe('champ RÉSERVÉ au porteur — `charMod.min`, plancher de mutation (ED
     expect(noeud('talents.json', 'passive').safeParse([plancher]).success).toBe(false);
     expect(noeud('traits.json', 'passive').safeParse([plancher]).success).toBe(false);
     expect(signeAstrologique.shape.ops.safeParse([plancher]).success).toBe(false);
-    expect(noeud('mutations.json', 'effects').safeParse(effetPortant(sansPlancher)).success).toBe(true);
-    expect(noeud('mutations.json', 'effects').safeParse(effetPortant(plancher)).success).toBe(false);
+    expect(parserSousCatalogue(noeud('mutations.json', 'effects'), effetPortant(sansPlancher), catalogueDuProcessus()).success).toBe(true);
+    expect(parserSousCatalogue(noeud('mutations.json', 'effects'), effetPortant(plancher), catalogueDuProcessus()).success).toBe(false);
   });
 
   it('un régime inconnu est nommé', () => {
@@ -116,7 +116,7 @@ describe('fin d’une affliction ciblée — `endPsych.instance` et Condition `c
 
   it('contrat positif : ADMISES dans les `effects` d’un Trait psychologique', () => {
     const effets = noeud('psychology.json', 'effects');
-    expect(effets.safeParse(siPlusEnVue({ kind: 'cibleEnVue' }, finDInstance)).success).toBe(true);
+    expect(parserSousCatalogue(effets, siPlusEnVue({ kind: 'cibleEnVue' }, finDInstance), catalogueDuProcessus()).success).toBe(true);
     expect(parserSousCatalogue(effets, siPlusEnVue({ kind: 'cibleEnVue', hostiles: true }), catalogueDuProcessus()).success).toBe(true);
   });
 

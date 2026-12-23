@@ -53,11 +53,11 @@ const FORCE: Sort['effects'] = { kind: 'effet', effet: { type: 'ops', on: 'targe
 const RIEN: Sort['effects'] = { kind: 'sequence', etapes: [] };
 const sort = (id: string, champs: Partial<Sort> = {}): Sort => ({
   id, type: 'spells', label: id, family: 'arcane', ecole: 'Magie des Arcanes', subType: null, cn: 2,
-  range: { kind: 'touch' }, target: { kind: 'count', n: 1 }, duration: { kind: 'rounds', value: 3 },
+  range: { kind: 'distance', value: 20, unit: 'm' }, target: { kind: 'count', n: 1 }, duration: { kind: 'rounds', value: 3 },
   desc: 'Sort de test.', source: SOURCE, effects: FORCE, ...champs,
 });
 const projectile = (id: string, champs: Partial<Sort>): Sort =>
-  sort(id, { range: { kind: 'distance', value: 20, unit: 'm' }, duration: { kind: 'instant' }, missile: true, effects: RIEN, ...champs });
+  sort(id, { duration: { kind: 'instant' }, missile: true, effects: RIEN, ...champs });
 const talent = (id: string, combat: object) => ({ id, type: 'talents', label: id, max: 1, test: null, source: SOURCE, combat }) as never;
 const drapeau = (id: string, ref: string) => ({ type: 'reglesOptionnelles', id, label: id, ref, group: 'Magie', kind: 'flag', default: false }) as never;
 const enjeu = (id: string, cascade: 'combat' | 'flux') => ({ id, type: 'stakes', label: id, cascade, template: 'Enjeu de test.', form: 'descripteur', source: SOURCE }) as never;
@@ -78,6 +78,10 @@ const CAT = catalogueDeTest({
   'localisation.json': LOCALISATION_DU_COMBAT,
   'etats.json': [...ETATS_DU_COMBAT, { id: 'a-terre', type: 'etats', label: 'À terre', marqueCouleur: '#6a6a90', source: SOURCE }],
   'stakes.json': [enjeu('colere-des-dieux', 'combat'), enjeu('incantation-imparfaite-table', 'combat'), enjeu('focalisation-test', 'flux')],
+  'miscast.json': (['mineure', 'majeure', 'colere'] as const).map((gravite) => ({
+    id: `miscast-${gravite}`, type: 'miscast', label: gravite, gravite, die: { n: 1, sides: 100 }, source: SOURCE,
+    entries: [{ id: `${gravite}-de-test`, label: gravite, min: 1, max: null }],
+  })),
   'talents.json': [
     talent(LANCEUR, { castingKind: 'arcane' }),
     talent(DICTION, { castNoMiscastOnDouble: true }),
@@ -93,7 +97,7 @@ const CAT = catalogueDeTest({
   'spells.json': [
     sort(S),
     sort(S4, { cn: 4 }),
-    sort(SO, { opposed: { kind: 'resist', characteristic: 'force-mentale' } }),
+    sort(SO, { opposed: { characteristic: 'force-mentale' } }),
     projectile(SC, {
       damage: 4,
       effects: { kind: 'sequence', etapes: [{ kind: 'effet', effet: { type: 'ops', on: 'caster', ops: [{ op: 'chain', maxBounces: { bonusOf: 'force-mentale' }, hopMeters: { bonusOf: 'force-mentale' } }] } }] },

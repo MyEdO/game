@@ -1,7 +1,11 @@
 import { idsDeTest } from './idsDeTest.testkit';
 import { describe, it, expect } from 'vitest';
-import { ligneDeStatut, decalerLeStatut, tirerLaReactionAuStatut } from './social';
+import { decalerLeStatut, tirerLaReactionAuStatut } from './social';
+import { modificateursDeStatut } from './skills';
+import { auStatut } from './auStatut.testkit';
+import { montantAffiche, type Combatant } from './types';
 import type { Status } from './money';
+import type { MondeEnLecture } from './factions';
 import { createHero } from './character';
 import { applyOps } from './ops';
 import { desDuTest, deSelonLaPlage, desEnSuite } from './dice.testkit';
@@ -15,11 +19,11 @@ const intra = catalogueDeTest({ ...documents, regles: { 'social-statut-meme-eche
 const mendicite = catalogueDeTest({ ...documents, regles: { 'social-mendicite-statut': true } });
 
 const S = (tier: Status['tier'], standing: number): Status => ({ tier, standing });
-const statusCharmMod = (actor: Status, target: Status, options?: Parameters<typeof ligneDeStatut>[3], cat = sansOption) =>
-  ligneDeStatut('charme', actor, target, options, cat)?.value ?? 0;
-const statusCharmLabel = (actor: Status, target: Status, options?: Parameters<typeof ligneDeStatut>[3], cat = sansOption) =>
-  ligneDeStatut('charme', actor, target, options, cat)?.label;
-
+type FaceAuStatut = Omit<Parameters<typeof modificateursDeStatut>[1], 'skill' | 'vsStatus'>;
+const duStatut = (competence: string, actor: Status | Combatant, target: Status, options: Partial<FaceAuStatut> = {}, cat = sansOption) =>
+  modificateursDeStatut('tier' in actor ? auStatut(actor, cat) : actor, { skill: { id: competence as 'charme' }, vsStatus: target, roundDeCombat: false, reaction: undefined, ...options }, cat);
+const statusCharmMod = (actor: Status, target: Status, options?: Partial<FaceAuStatut>, cat = sansOption) => duStatut('charme', actor, target, options, cat).mods[0]?.value ?? 0;
+const statusCharmLabel = (actor: Status, target: Status, options?: Partial<FaceAuStatut>, cat = sansOption) => duStatut('charme', actor, target, options, cat).mods[0]?.label;
 
 describe('statusCharmMod — inter-Échelon (RAW de base, LDB 08 l.57)', () => {
   it('actor d’un Échelon SUPÉRIEUR → +10', () => {
@@ -58,7 +62,8 @@ describe('statusCharmMod — mendicité (option social-mendicite-statut, l.63)',
   it('sans begging (option active mais flag faux) : reste −10', () => {
     expect(statusCharmMod(S('bronze', 2), S('argent', 1), undefined, mendicite)).toBe(-10);
   });
-  it('uniquement Bronze → Argent (pas Bronze → Or)', () => {
+  it('« juste au-dessus » : Argent → Or gagne +10, Bronze → Or reste −10', () => {
+    expect(statusCharmMod(S('argent', 2), S('or', 1), { begging: true }, mendicite)).toBe(10);
     expect(statusCharmMod(S('bronze', 2), S('or', 1), { begging: true }, mendicite)).toBe(-10);
   });
   it('option off : begging ignoré → −10', () => {
@@ -115,13 +120,48 @@ describe('Statut par Compétence (LDB 08 l.73/77/83)', () => {
     ['intimidation', S('argent', 1), S('argent', 1), 0],
     ['intimidation', S('bronze', 2), S('argent', 1), 0],
   ] as const)('%s, acteur %j, interlocuteur %j : %i', (competence, actor, target, attendu) => {
-    expect(ligneDeStatut(competence, actor, target, undefined, sansOption)?.value ?? 0).toBe(attendu);
+    expect(duStatut(competence, actor, target).mods[0]?.value ?? 0).toBe(attendu);
   });
 
   it('Charme suit l’inversion du Standing et ignore l’avis explicite', () => {
     const options = { reaction: 'opinions-extremes', avisSurLeStatut: 'favorable' } as const;
-    expect(ligneDeStatut('charme', S('argent', 3), S('argent', 2), options, intra)?.value).toBe(-10);
-    expect(ligneDeStatut('charme', S('argent', 1), S('argent', 2), options, intra)?.value).toBe(10);
+    expect(statusCharmMod(S('argent', 3), S('argent', 2), options, intra)).toBe(-10);
+    expect(statusCharmMod(S('argent', 1), S('argent', 2), options, intra)).toBe(10);
+  });
+});
+
+describe('Statut et Tests sociaux en 5e (CRB 028 l.74-82)', () => {
+  const crb = catalogueDeTest({ ...documents, coeur: '5e' });
+  const sauvage = { cat: crb, environnement: 'sauvage' } as MondeEnLecture;
+  const montants = (competence: string, actor: Status | Combatant, target: Status, options?: Partial<FaceAuStatut>) => {
+    const { mods, modsDR, sources } = duStatut(competence, actor, target, options, crb);
+    return [...mods, ...modsDR, ...sources].map(montantAffiche);
+  };
+
+  it.each([
+    ['charme', S('argent', 3), S('bronze', 1), ['−1 DR']],
+    ['charme', S('bronze', 1), S('or', 1), ['−2 DR']],
+    ['ragot', S('or', 1), S('bronze', 1), ['−2 DR']],
+    ['charme', S('argent', 1), S('argent', 5), []],
+    ['divertissement', S('bronze', 1), S('or', 1), []],
+    ['commandement', S('argent', 1), S('bronze', 5), ['Avantage']],
+    ['commandement', S('bronze', 1), S('argent', 1), []],
+    ['intimidation', S('or', 1), S('bronze', 1), ['Avantage']],
+    ['intimidation', S('argent', 1), S('bronze', 1), []],
+  ])('%s, %o face à %o : %j', (competence, actor, target, attendu) => {
+    expect(montants(competence, actor, target)).toEqual(attendu);
+  });
+
+  it('l’Intimidation d’un Or perd son Avantage pendant un Round de combat et dans une scène sauvage', () => {
+    expect(montants('intimidation', S('or', 1), S('bronze', 1), { roundDeCombat: true })).toEqual([]);
+    expect(montants('intimidation', S('or', 1), S('bronze', 1), { monde: sauvage })).toEqual([]);
+    expect(montants('intimidation', S('or', 1), S('bronze', 1), { monde: { ...sauvage, environnement: 'rural' } })).toEqual(['Avantage']);
+  });
+
+  it('les pénalités de Statut ignorées annulent aussi le DR négatif (ADE3 17 l.33)', () => {
+    const noble = auStatut(S('or', 1), crb);
+    const charitable = { ...noble, activeEffects: [...noble.activeEffects!, { label: 'banc', bonus: 0, duration: { scale: 'adventure' as const }, penalitesDeStatutIgnorees: true as const }] };
+    expect(duStatut('charme', charitable, S('bronze', 1), {}, crb).modsDR.map((l) => l.dr)).toEqual([0]);
   });
 });
 
@@ -136,17 +176,17 @@ describe('statusCharmMod — défaut (toutes règles off)', () => {
 
 describe('statusCharmLabel', () => {
   it('inter-Échelon : libellé orienté', () => {
-    expect(statusCharmLabel(S('argent', 3), S('bronze', 2))).toBe('Statut (Argent>Bronze) +10');
-    expect(statusCharmLabel(S('bronze', 2), S('or', 1))).toBe('Statut (Bronze<Or) −10');
+    expect(statusCharmLabel(S('argent', 3), S('bronze', 2))).toBe('Échelon supérieur (Argent>Bronze)');
+    expect(statusCharmLabel(S('bronze', 2), S('or', 1))).toBe('Échelon inférieur (Bronze<Or)');
   });
   it('même Échelon sans mod → undefined', () => {
     expect(statusCharmLabel(S('argent', 3), S('argent', 1))).toBeUndefined();
   });
   it('intra-Échelon (option) compare le Standing', () => {
-    expect(statusCharmLabel(S('argent', 5), S('argent', 1), undefined, intra)).toBe('Statut (Argent 5>1) +10');
+    expect(statusCharmLabel(S('argent', 5), S('argent', 1), undefined, intra)).toBe('Standing supérieur (Argent 5>1)');
   });
-  it('mendicité : mentionne le mode', () => {
-    expect(statusCharmLabel(S('bronze', 2), S('argent', 1), { begging: true }, mendicite)).toBe('Statut (mendicité Bronze>Argent) +10');
+  it('mendicité : la rangée nomme le mode', () => {
+    expect(statusCharmLabel(S('bronze', 2), S('argent', 1), { begging: true }, mendicite)).toBe('Mendicité auprès de l’Échelon supérieur (Bronze<Argent)');
   });
 });
 
@@ -156,7 +196,7 @@ describe('Statut EFFECTIF — le Standing temporaire de Réputation compte penda
     const cond = { kind: 'status' as const, atLeast: { tier: 'argent' as const, standing: 2 } };
     const ctx = () => conditionCtx({ flags: {}, gameTime: 0, party: [h] });
     expect(evalCondition(cond, ctx(), sansOption), 'témoin : Argent 1 de carrière').toBe(false);
-    applyOps(h, [{ op: 'statusMod', amount: 1 }], { auteurId: null, idNeuf: idsDeTest, rng: desDuTest, label: 'Réputation', catalogue: sansOption });
+    applyOps(h, [{ op: 'statusMod', amount: 1, pourLaProchaineAventure: 'pendant' }], { auteurId: null, idNeuf: idsDeTest, rng: desDuTest, label: 'Réputation', catalogue: sansOption });
     expect(evalCondition(cond, ctx(), sansOption)).toBe(true);
   });
 });
@@ -172,5 +212,26 @@ describe('decalerLeStatut — le Standing qui atteint 0 fait descendre l’Éche
     [S('or', 5), 2, S('or', 7)],
   ])('%o décalé de %i → %o', (statut, delta, attendu) => {
     expect(decalerLeStatut(statut, delta)).toEqual(attendu);
+  });
+});
+
+describe('une identité d’emprunt au Test social : la ligne la plus favorable (LDB 10 l.570)', () => {
+  const crb = catalogueDeTest({ ...documents, coeur: '5e' });
+  const sous = (competence: string, sien: Status, emprunts: Status[], face: Status, cat = sansOption) => {
+    const { mods, modsDR, sources } = modificateursDeStatut(auStatut(sien, cat), { skill: { id: competence as 'charme' }, vsStatus: face, roundDeCombat: false, reaction: undefined }, cat, emprunts);
+    return [...mods, ...modsDR, ...sources].map(montantAffiche);
+  };
+  it.each([
+    ['charme', S('bronze', 1), [S('or', 1)], S('argent', 1), ['+10']],
+    ['charme', S('bronze', 1), [S('argent', 1)], S('argent', 1), []],
+    ['charme', S('or', 1), [S('bronze', 1)], S('argent', 1), ['+10']],
+    ['ragot', S('bronze', 1), [S('or', 1), S('argent', 1)], S('argent', 1), []],
+  ] as const)('4e, %s : %o sous %o face à %o', (competence, sien, emprunts, face, attendu) => {
+    expect(sous(competence, sien, [...emprunts], face)).toEqual(attendu);
+  });
+  it('5e : le DR perdu à un ou deux Échelons disparaît sous une identité du même', () => {
+    const face = S('or', 1);
+    expect([[], [S('argent', 1)], [S('or', 1)]].map((emprunts) => sous('charme', S('bronze', 1), emprunts, face, crb).length)).toEqual([1, 1, 0]);
+    expect(modificateursDeStatut(auStatut(S('bronze', 1), crb), { skill: { id: 'charme' }, vsStatus: face, roundDeCombat: false, reaction: undefined }, crb, [S('argent', 1)]).modsDR.map((l) => l.dr)).toEqual([-1]);
   });
 });

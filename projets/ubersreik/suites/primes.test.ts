@@ -25,7 +25,7 @@ const issues = (o: PartieAuGroupe) => o.partie.etat().faitsDuTour.flatMap(({ fai
 const tenueParLeJoueur = ({ pilotage: _ia, ...c }: Compagnie): Compagnie => ({ ...c, reserve: c.reserve.map((m) => ({ ...m, lieu: null })) });
 
 /** La partie où un voyou du Baron, au poste pour un délit Grave, s'en échappe au premier jour : hors la loi, il est affiché
- *  à la Marktplatz (`evasion`) ; les chasseurs de primes sont au joueur, si `parLeJoueur`. */
+ *  à la Marktplatz (`evasion`) ; les chasseurs de primes sont au joueur, si `parLeJoueur`, sinon seuls en jeu avec sa bande. */
 function unRecherche(parLeJoueur: boolean): { o: PartieAuGroupe; cible: string; chasseurs: string } {
   const neuve = ouvrir(1);
   const chasseurs = compagnieDe(neuve, 'chasseurs-de-primes').id;
@@ -34,7 +34,8 @@ function unRecherche(parLeJoueur: boolean): { o: PartieAuGroupe; cible: string; 
   const { gameTime, scheduledEffects } = save.data;
   const bande = save.data.compagnies!.find((c) => c.faction === 'gangs-du-baron')!;
   const [{ heros }, ...reserve] = bande.reserve;
-  save.data.compagnies = save.data.compagnies!.map((c) => {
+  const enScene = new Set([save.data.compagnieDuGroupe, chasseurs, bande.id]);
+  save.data.compagnies = save.data.compagnies!.filter((c) => parLeJoueur || enScene.has(c.id)).map((c) => {
     const sienne = c.id === bande.id ? { ...c, reserve } : c;
     return parLeJoueur && (c.id === chasseurs || c.id === bande.id) ? tenueParLeJoueur(sienne) : sienne;
   });
@@ -64,9 +65,9 @@ function marcher(o: PartieAuGroupe, id: string, vers: string): void {
   }
 }
 
-/** La partie `save` où les chasseurs de primes sont au joueur. */
+/** La partie réduite à la ville (`enVille`) où les chasseurs de primes sont au joueur. */
 function auJoueur(): { o: PartieAuGroupe; chasseurs: string } {
-  const neuve = ouvrir(1);
+  const neuve = enVille();
   const chasseurs = compagnieDe(neuve, 'chasseurs-de-primes').id;
   const save = JSON.parse(exporterLaSauvegarde(sauver(neuve, DATE))) as SaveGame;
   neuve.partie.fermer();
@@ -163,7 +164,7 @@ describe('les primes d’Ubersreik (MyEdO/game#7467)', () => {
       expect(o.partie.etat().objectives.filter((x) => x.mandat)).toMatchObject([{ mandat: { cible, lieu: 'marktplatz' } }]);
       jouerLeTour(o);
       marcher(o, chasseurs, recherche.position!.lieu);
-      for (let jour = 0; jour < 4 && !issues(o).some((i) => i.issue === 'pris'); jour++) jouerLeTour(o);
+      for (let jour = 0; jour < 12 && !issues(o).some((i) => i.issue === 'pris'); jour++) jouerLeTour(o);
       expect(issues(o).map((i) => i.issue).filter((i) => i !== 'refus'), 'sommé, il se rend ou se bat').toEqual(['piste', 'debusque', 'pris']);
       jouerLeTour(o);
       expect([o.partie.etat().compagnies.some((c) => c.id === recherche.id), placeDuHeros(o.partie.etat(), cible)]).toEqual([false, undefined]);

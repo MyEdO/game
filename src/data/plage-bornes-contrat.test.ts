@@ -43,6 +43,12 @@ import { deDuTableauDeCouleur } from './schemas/catalogue/creation';
 import { catalogueDeTest, livreDe } from './schemas/catalogue/catalogueDeTest.testkit';
 import { auChemin, estObjet } from '../lib/objet.mjs';
 import { catalogueDuProcessus } from './catalogueDuProcessus';
+import { versDisque } from './schemas/grammaire/prose';
+import {
+  crewMorale,
+  jauges,
+  celestialHouses,
+} from './index';
 
 /** Les DEUX racines de donnée du projet, comme le scan des structures (`scripts/docs/lib/structures-scan.mts`) :
  *  une graphie de bornes qui n'apparaîtrait que dans un document de SCÈNE échapperait sinon à la mesure.
@@ -67,7 +73,7 @@ type Site = { doc: string; chemin: string; cles: string[] };
 type BandeOuverte = { doc: string; chemin: string; adresse: readonly (string | number)[]; min: number | null };
 
 const POSITIONS_OUVERTES = [
-  'advancementCosts.json::[]', 'crew-morale.json::.bands[]', 'criticals.json::[].entries[]', 'lieux-services.json::[].evenements[]',
+  'advancementCosts.json::[]', 'criticals.json::[].entries[]', 'jauges.json::[].paliers[]', 'jauges.json::[].paliers[].parAge[]', 'lieux-services.json::[].evenements[]',
   'miscast.json::[].entries[]',
   'naval-progression.json::.entries[]', 'sea-cargo.json::.vente.prixDOffre[]', 'sea-events.json::.boardEvents.entries[]',
   'sea-events.json::.fastVoyage.entries[]', 'sea-navigation.json::.orientation.changementDeCap.entries[]',
@@ -76,7 +82,9 @@ const POSITIONS_OUVERTES = [
   'ship-construction.json::.standard[].lengthM', 'sites.json::.entries[]', 'structure-criticals.json::.entries[]', 'tables.json::[].entries[]',
   'tavernGames.json::[].table[]', 'weather.json::.seasons[].entries[]',
 ];
-const FICHIERS_OUVERTS = new Set(POSITIONS_OUVERTES.map((p) => p.split('::')[0]));
+/** Les paliers d'une jauge n'ont pas de domaine déclaré : un bout chiffré y arrête le score, `null` le laisse libre. */
+const SANS_DOMAINE = 'jauges.json';
+const FICHIERS_OUVERTS = new Set(POSITIONS_OUVERTES.map((p) => p.split('::')[0]).filter((f) => f !== SANS_DOMAINE));
 const PLAFOND_HISTORIQUE = 100000;
 const REFUS_DU_PLAFOND = /borne haute.*`max: null`/u;
 
@@ -262,6 +270,12 @@ describe('deux bornes : une seule graphie, et rien d’emboîté (#1463 L4, vagu
     }
   });
 
+  // MDG 14 l.188, l.199
+  it('E — le Moral d’équipage garde ses deux bouts ouverts', () => {
+    const paliers = jauges.find((j) => j.id === crewMorale.jauge.id)?.paliers ?? [];
+    expect([paliers.filter((p) => p.min === null).length, paliers.filter((p) => p.max === null).length]).toEqual([1, 1]);
+  });
+
   it('E — les Critiques du Livre de base refusent aussi le chevauchement du 100 fermé', () => {
     const fichier = 'criticals.json';
     const chemin = M.fichiers.get(fichier);
@@ -339,7 +353,7 @@ describe('Couverture des tables de création', () => {
   const source = { book: 'livre-de-base', page: 40 };
   const repere = (id: string, min: number, max: number) => ({ id, label: id, min, max });
   const demeure = (id: string, min: number, max: number) => ({
-    ...repere(id, min, max), type: 'astrology', desc: 'Une demeure.', source,
+    ...versDisque(celestialHouses[0]), ...repere(id, min, max),
   });
 
   it('les repères des demeures couvrent 1 à 10 dans tout ordre (ADE II 03 l.504-512)', () => {

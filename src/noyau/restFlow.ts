@@ -26,7 +26,6 @@ import type { z } from 'zod';
 import type { IconId } from '../data/schemas/icons';
 import type { restPlacesSchema } from '../data/schemas/defs-scenes/scene';
 import type { Combatant, EffectSource } from '../engine/types';
-import type { RNG } from '../engine/dice';
 import { cibleMesuree, estJete, reverseRoll } from '../engine/tests';
 import { type RollBreakdown } from '../engine/combat';
 import { hitLocationByShape } from '../engine/localisationDuCoup';
@@ -60,12 +59,13 @@ import {
   differerLeTestDeFin,
   difficulteDeContraction,
   localiserLaMaladie,
-  tirageDeDureeDeLInfection,
+  tempsALEntretien,
   infectionsActives,
   issueDeLaPlaie,
   issueDeLInfection,
 } from '../engine/disease';
 import { applyOps, type OpsCtx } from '../engine/ops';
+import { issueDeTest } from '../engine/issueDeTest';
 import { flattenFlow } from '../engine/flowCore';
 import { applyFractureEnd } from '../engine/trauma';
 import type { CouvertDuJour, DeferredUpkeepTest } from './upkeep';
@@ -80,16 +80,17 @@ import {
 } from '../engine/exposure';
 import { applyForcedMarch } from '../engine/travel';
 import { testDeRegle } from '../engine/reglesChiffrees';
-import { startCascade, runCascadeImmediate, confierLaHalte } from './cascade';
+import { startCascade, runCascadeImmediate, confierLaBorne } from './cascade';
 import { nightBands, bandeDeNuit, type NightRowApplier, nextExposureWave, exposureWaveBand } from './nightBands';
 import { EXPOSURE_BAND_KINDS } from './bandesDExposition';
-import { idDansLaSequence, monoStep, dieStep, choiceStep, displayStep, pousseSi, tableStep, testeurDOffice } from './rollSeam';
+import { idDansLaSequence, monoStep, choiceStep, displayStep, pousseSi, tableStep, testeurDOffice } from './rollSeam';
 import { jouerLaRangee } from './rangeesDeTable';
 import { enjeuDuTirage } from './verdictsDInterlude';
 import { findEffectTableById } from '../data/schemas/catalogue/effectTables';
 import { porteursABord, porteursDeMaladies, porteursDesBetes, type PorteurABord } from './shipCrew';
 import { slBonus } from '../engine/formule';
-import { appliquerContagion, bandesDeContagion, type ContagionSpec } from './contagion';
+import { appliquerContagion, appliquerLeRisqueDeContagion, etapesDeContagion, type ContagionSpec } from './contagion';
+import { etapeDeLEpreuve, etapeDuTemps } from './maladiesALaPorte';
 import { calculerLesTestsDExposition, incubationPendantLeVoyage } from './expositionAMaladie';
 import { WORLD_STEP_OWNER } from './pendings';
 import { type BuiltCascadeStep } from './stepBrand';
@@ -131,7 +132,7 @@ type SceneRestPlaces = z.output<typeof restPlacesSchema>;
 
 export type RestKind = keyof SceneRestPlaces;
 /** Un couchage en chambre d'auberge. */
-export type CouchageEnChambre = 'chambre' | 'grande';
+export type CouchageEnChambre = 'chambre' | 'grande' | 'belle';
 /** Une chambre d'auberge de la nuit, `<couchage>-<numéro>` (`lireLaChambre`). */
 export type IdDeChambre = string;
 /** Un couchage sans chambre. */
@@ -361,7 +362,7 @@ function reprendreLeRepos(get: Get, set: Set, reprise: RepriseDuRepos): NightEnt
         });
       }
       const s = get();
-      phase = { genre: 'tests', pas: phase.pas, etapes: [...nightBands(deferredUpkeepSteps(s, deferred, 0, s.catalogue)), ...bandesDeContagion(get, set, contagion)] };
+      phase = { genre: 'tests', pas: phase.pas, etapes: [...nightBands(deferredUpkeepSteps(s, deferred, 0, s.catalogue)), ...etapesDeContagion(get, set, contagion)] };
       if (comptePorteursDeSuite(get()) > avant) {
         confierLeRepos(rang, phase);
         return entries;
@@ -476,6 +477,7 @@ const appliquerLExposition = bandeDeNuit((get, set, band, row, hero) => {
   const kind = band.meta?.kind as ExposureKind;
   fixerLEcheanceDExposition(hero, get().gameTime, get().catalogue);
   if (row.result!.success) return { applique: [] };
+  const issue = issueDeTest(row.result!, { requis: 0 }, get().catalogue);
   // LDB 18 l.332
   const heavy = kind === 'chaleur' && entreeOfferteDe('stakes', 'exposition-delestage', get().catalogue) ? heaviestPossession(hero, get().catalogue) : undefined;
   const drop = heavy ? choiceStep({
@@ -483,7 +485,7 @@ const appliquerLExposition = bandeDeNuit((get, set, band, row, hero) => {
     label: t('step.possessionLourde'),
     options: [{ key: 'jeter', label: t('opt.jeter', { quoi: heavy.label }) }, { key: 'garder', label: t('opt.garderPaquetage') }],
     defaultChoice: 'garder', // consommé par `runCascadeImmediate` (repos multi-jours)
-    ...(band.meta?.temperature ? { meta: { temperature: band.meta.temperature } } : {}),
+    meta: { issue, ...(band.meta?.temperature ? { temperature: band.meta.temperature } : {}) },
   }) : undefined;
   if (heavy && drop) {
     return { applique: [], insert: [drop] };
@@ -492,7 +494,7 @@ const appliquerLExposition = bandeDeNuit((get, set, band, row, hero) => {
   const vagues = Number(band.meta?.waves ?? 1);
   const restantes = vagues - Number(band.meta?.wave ?? 0) - 1;
   const ecoulees = band.kind === 'exposition-nocturne' && vagues > 1 ? Math.round(8 * 60 * restantes / vagues) : 0;
-  return appliquerLEchecDExposition(get, set, hero, kind, band.meta?.temperature, ecoulees);
+  return appliquerLEchecDExposition(get, set, hero, kind, band.meta?.temperature, issue, ecoulees);
 }, (get, _set, band, _ctx, suites) => suitesPuisVague(get, band, suites));
 
 /** L'applier de la bande de Faim ou de Soif : le Test réussi, ou l'échec et son dé (`appliquerLEchecDePrivation`). LDB 18 l.338-342 */
@@ -516,18 +518,18 @@ function suitesPuisVague(get: Get, band: CascadeStep | undefined, suites: readon
 const appliquerLaFinDeDuree = bandeDeNuit((get, set, band, row, hero, ctx) => {
   const cat = get().catalogue;
   const diseaseName = String(row.meta?.diseaseName ?? '');
-  const applique = applyDiseaseEnd(hero, diseaseName, row.result!.success, row.result!.sl, battleRng(), cat);
-  const dz = hero.diseases?.find((d) => d.id === diseaseName && d.endTestPending);
-  if (!dz) return { applique };
   const suivant: DeferredUpkeepTest[] = [];
-  differerLeTestDeFin(hero, dz, battleRng(), differe(get, set, hero, Number(band.meta?.day), (test) => { suivant.push(test); }, cat), cat);
+  const defer = differe(get, set, hero, Number(band.meta?.day), (test) => { suivant.push(test); }, cat);
+  const applique = applyDiseaseEnd(hero, diseaseName, row.result!.success, row.result!.sl, tempsALEntretien(defer, cat), cat);
+  const dz = hero.diseases?.find((d) => d.id === diseaseName && d.endTestPending);
+  if (dz) differerLeTestDeFin(hero, dz, defer, cat);
   return { applique, insert: deferredUpkeepSteps(get(), suivant, ctx.steps.length, cat) };
 });
 
 /** Les ops `ops` de `source` (une maladie, ou l'origine d'un symptôme octroyé), jouées à son porteur `hero` : elle est l'entité
  *  SOURCE de ce qu'elles infligent. */
 function opsDeLaSource(get: Get, set: Set, hero: Combatant, ops: Parameters<typeof applyOps>[1], source: EffectSource | undefined,
-  ctx: Pick<OpsCtx, 'location' | 'sl'>): EntreeDuJournal[] {
+  ctx: Pick<OpsCtx, 'location' | 'issue'>): EntreeDuJournal[] {
   const { forgerUnId, catalogue } = get();
   return applyOps(hero, ops, { idNeuf: forgerUnId, rng: battleRng(), auteurId: null, ...(source ? { source } : {}), catalogue, ...ctx, ...crochetsDeBlessure(get, set) });
 }
@@ -538,7 +540,7 @@ const UPKEEP_STEP_ICON: Record<string, IconId> = {
   faim: 'repos/repas-fait-maison', 'maladie-test-quotidien': 'medical/infection', 'maladie-perte-localisee': 'medical/infection',
   'localisation-de-maladie': 'medical/infection', 'maladie-persistance': 'medical/infection',
   'maladie-fin-de-duree': 'medical/infection', 'maladie-epreuve-tiree': 'medical/infection', 'maladie-fin-de-symptome': 'medical/infection', 'protection-du-soignant': 'medical/infection',
-  'convalescence-fracture': 'medical/bequille', contagion: 'medical/infection', recuperation: 'repos/lit', cauchemar: 'creature/hurlement',
+  'convalescence-fracture': 'medical/bequille', contagion: 'medical/infection', 'risque-de-contagion': 'medical/infection', recuperation: 'repos/lit', cauchemar: 'creature/hurlement',
   'animal-neglige': 'voyage/en-selle', 'soin-des-animaux': 'voyage/en-selle',
 };
 
@@ -555,25 +557,17 @@ export function etapeDeMarcheForcee(h: Combatant, cat: Catalogue): BuiltCascadeS
 /** CRB 038 l.31, CRB 039 l.173-175. Les avances sans repos peuvent franchir plusieurs
  *  minuits. Recalculer le jet du lendemain après l'issue validée du jour, y compris
  *  à la reprise de la cascade. Une Infection résorbée n'appelle plus de jet. */
-const denouerLaPlaie: NightRowApplier = (get, _set, band, row, hero) => {
+const denouerLaPlaie: NightRowApplier = (get, set, band, row, hero, ctx) => {
   const cat = get().catalogue;
   const jour = Number(row.meta?.day ?? band.meta?.day);
   const fin = Number(row.meta?.dernierJour);
   const echec = band.kind === 'infection-plaie' && !row.result!.success;
-  const de = echec && tirageDeDureeDeLInfection(hero, cat);
-  if (de) {
-    const id = `duree-infection-${hero.id}-j${jour}`;
-    const etape = dieStep({
-      id, kind: 'duree-infection', actorId: hero.id, icon: 'medical/infection',
-      label: de.label, spec: de.spec, unite: de.unite,
-      meta: { diseaseName: de.id, day: jour, dernierJour: fin },
-    });
-    return { insert: [garanti(etape, id, 'durée de l’Infection')] };
-  }
+  const temps: DeferredUpkeepTest[] = [];
+  const ouvrir = tempsALEntretien(differe(get, set, hero, jour, (test) => { temps.push(test); }, cat), cat);
   const applique = band.kind === 'plaie-ouverte'
     ? issueDeLaPlaie(hero, row.result!.success)
-    : echec ? issueDeLInfection(hero, cat) : [];
-  return { applique, insert: lendemainDeLInfection(hero, jour, fin, cat) };
+    : echec ? issueDeLInfection(hero, ouvrir, cat) : [];
+  return { applique, insert: [...deferredUpkeepSteps(get(), temps, ctx.steps.length, cat), ...lendemainDeLInfection(hero, jour, fin, cat)] };
 };
 
 function lendemainDeLInfection(hero: Combatant, jour: number, fin: number, cat: Catalogue): BuiltCascadeStep[] {
@@ -637,13 +631,22 @@ export function deferredUpkeepSteps(
   for (const t of tests) {
     const h = porteurParId(s, t.heroId);
     if (!h || h.dead) continue;
+    const id = `${t.kind}-${t.heroId}-${startIndex + steps.length}`;
+    if (t.kind === 'temps-de-maladie') {
+      pousseSi(steps, etapeDuTemps(id, h.id, t, { day: t.day }));
+      continue;
+    }
+    if (t.kind === 'epreuve-de-maladie') {
+      pousseSi(steps, etapeDeLEpreuve(id, h.id, t.tirage.epreuve, dataLabel(t.label), { day: t.day }, cat));
+      continue;
+    }
     // MSRC 16 l.140 ; LDB 20 l.176
     if (t.tirage) {
-      pousseSi(steps, tableStep({ id: `${t.kind}-${t.heroId}-${startIndex + steps.length}`, kind: t.kind, label: dataLabel(t.label), icon: UPKEEP_STEP_ICON[t.kind],
+      pousseSi(steps, tableStep({ id, kind: t.kind, label: dataLabel(t.label), icon: UPKEEP_STEP_ICON[t.kind],
         actorId: h.id, table: { tableId: tableDeLocalisation(t.tirage.forme, cat) }, stake: stakeRef('nuit', t.kind, undefined, cat), meta: { ...t.meta, day: t.day } as CascadeStepMeta }));
       continue;
     }
-    const st = monoStep({ id: `${t.kind}-${t.heroId}-${startIndex + steps.length}`, kind: t.kind, actor: h, label: dataLabel(t.label),
+    const st = monoStep({ id, kind: t.kind, actor: h, label: dataLabel(t.label),
       // La compétence se DÉRIVE des ids quand le producteur les porte (Dessoûlage = Résistance à
       // l'alcool, LDB 09 l.485) ; sans ids, le repli reste la Résistance de l'entretien (LDB 18 l.338).
       icon: UPKEEP_STEP_ICON[t.kind] ?? 'navigation/des', rollLabel: testSkillLabel(t.test ?? {}, cat) ?? SKILL_RESISTANCE(cat),
@@ -728,7 +731,7 @@ function effectuerLEntretienDeLaNuitReglee(
   // Tests d'entretien DIFFÉRÉS (faim, soif, maladie, convalescence, dessoûlage) → étapes influençables.
   steps.push(...deferredUpkeepSteps(s, deferred, steps.length, catalogue));
   // LDB 20 l.206 ; MDG 14 l.208 ; LDB 66 l.5
-  steps.push(...bandesDeContagion(get, set, [...contagion, ...extraContagion]));
+  steps.push(...etapesDeContagion(get, set, [...contagion, ...extraContagion]));
   return steps;
 }
 
@@ -802,14 +805,15 @@ const QUALITE_DU_REPOS = {
   grande: { prix: 2, courante: 0 },
 } as const satisfies Record<QualiteDeRepos, { prix: number; courante: number }>;
 
-/** Les lits et le prix (en chambres privées) de chaque couchage en chambre. LDB 66 l.28 */
-const CHAMBRES = { chambre: { lits: 2, prix: 1 }, grande: { lits: 4, prix: 2 } } as const satisfies Record<CouchageEnChambre, { lits: number; prix: number }>;
+/** Les lits et le prix (en chambres privées) de chaque couchage en chambre. LDB 66 l.28 ; TAV 18 l.29-31 */
+const CHAMBRES = { chambre: { lits: 2, prix: 1 }, grande: { lits: 4, prix: 2 }, belle: { lits: 2, prix: 2 } } as const satisfies Record<CouchageEnChambre, { lits: number; prix: number }>;
 
 /** LDB 66 l.12-16, l.28 */
 const SERVICES_DU_REPOS: Record<CouchageDuRepos['id'], { id: string; multiplicateur: number; lits?: number; risqueDuRepas?: boolean }> = {
   commune: { id: 'chambre-commune-nuit', multiplicateur: 1 },
   chambre: { id: 'chambre-privee-nuit', multiplicateur: CHAMBRES.chambre.prix, lits: CHAMBRES.chambre.lits },
   grande: { id: 'chambre-privee-nuit', multiplicateur: CHAMBRES.grande.prix, lits: CHAMBRES.grande.lits },
+  belle: { id: 'chambre-privee-nuit', multiplicateur: CHAMBRES.belle.prix, lits: CHAMBRES.belle.lits },
   repas: { id: 'repas-auberge', multiplicateur: 1, risqueDuRepas: true },
 };
 
@@ -824,14 +828,15 @@ export function prixDuCouchage(couchage: CouchageDuRepos, qualite: QualiteDeRepo
 /** Le couchage `id` de la nuit `p`, `undefined` s'il n'y est pas offert. */
 const couchageDuRepos = (p: Pick<PendingRest, 'couchages'>, id: CouchageDuRepos['id']): CouchageDuRepos | undefined => p.couchages.find((o) => o.id === id);
 
-/** Le couchage en chambre de l'appariement de troupe (`appariementEnChambres`) : la chambre, sinon la grande chambre, si la
- *  nuit l'offre. */
+/** Le couchage en chambre de l'appariement de troupe (`appariementEnChambres`) : le premier de `CHAMBRES` que la nuit
+ *  offre. */
 const chambreDeTroupe = (p: Pick<PendingRest, 'couchages'>): CouchageEnChambre | undefined => COUCHAGES_EN_CHAMBRE.find((o) => couchageDuRepos(p, o));
 const COUCHAGES_EN_CHAMBRE = Object.keys(CHAMBRES) as CouchageEnChambre[];
 /** Le libellé d'une chambre prise et d'une chambre neuve, par couchage. */
-const LIBELLES_DE_CHAMBRE = {
+export const LIBELLES_DE_CHAMBRE = {
   chambre: { prise: 'rf.chambre', neuve: 'rf.chambreNeuve' },
   grande: { prise: 'rf.grandeChambre', neuve: 'rf.grandeChambreNeuve' },
+  belle: { prise: 'rf.belleChambre', neuve: 'rf.belleChambreNeuve' },
 } as const satisfies Record<CouchageEnChambre, { prise: MsgKey; neuve: MsgKey }>;
 const ID_DE_CHAMBRE = new RegExp(`^(${COUCHAGES_EN_CHAMBRE.join('|')})-([1-9]\\d*)$`);
 
@@ -1009,12 +1014,16 @@ export const refusDuReposClos = (s: Pick<Jeu, 'battle' | 'pendingRest'>): Raison
   (s.battle ? { motif: 'enCombat', effet: 'rest' } : s.pendingRest ? { motif: 'nuitARegler' } : null);
 
 /** Refus du verbe `ouvrirLeRepos` : le repos clos (`refusDuReposClos`), l'hébergement `hebergementId` fermé
- *  (`refusDuServiceFerme`) ou inconnu au lieu de la carte, ou, hors lieu, aucun repos là où se tient le groupe
- *  (`restPlacesHere`) ; `null` : il s'ouvre. Verdict UNIQUE du verbe et de son offre (`gesteDuRepos`). PUR. */
+ *  (`refusDuServiceFerme`) ou inconnu au lieu de la carte, ou aucun repos : un hébergement qui ne vend aucun lit,
+ *  ou, hors lieu, aucun là où se tient le groupe (`restPlacesHere`) ; `null` : il s'ouvre. Verdict UNIQUE du verbe et de son offre (`gesteDuRepos`). PUR. */
 export function refusDuRepos(s: Jeu, hebergementId?: string): RaisonDuRefus | null {
   const ferme = refusDuReposClos(s) ?? refusDuServiceFerme(s, hebergementId);
   if (ferme) return ferme;
-  if (lieuDuGroupe(s)) return hebergementsDuLieu(s).some((svc) => svc.id === hebergementId) ? null : { motif: 'etablissementInconnu', id: hebergementId ?? '' };
+  if (lieuDuGroupe(s)) {
+    const hebergement = hebergementsDuLieu(s).find((svc) => svc.id === hebergementId);
+    if (!hebergement) return { motif: 'etablissementInconnu', id: hebergementId ?? '' };
+    return hebergement.rest.couchages.some((c) => !SERVICES_DU_REPOS[c.id].risqueDuRepas) ? null : { motif: 'sansRepos' };
+  }
   return restPlacesHere(s) ? null : { motif: 'sansRepos' };
 }
 
@@ -1026,7 +1035,7 @@ export function gesteDuRepos(s: Jeu): GesteFermable {
 
 /** Le réglage que la nuit propose à chaque héros vivant de `party`, le premier dont les bourses couvrent la note : sous un
  *  toit d'abord, la chambre de troupe puis les couchages sans chambre, dehors en dernier ; sous chacun, la première
- *  pitance offerte, puis la suivante. LDB 66 l.12-16, l.28 */
+ *  pitance offerte, puis la suivante, aucune à qui a déjà pris le repas de la seule journée. LDB 66 l.12-16, l.28 */
 function nuitParDefaut(nuit: Omit<PartsDeLaNuit, 'perHero'> & Pick<PendingRest, 'places'>, party: Combatant[], cat?: Catalogue): PendingRest['perHero'] {
   const vivants = party.filter((h) => !h.dead);
   const chambre = chambreDeTroupe(nuit);
@@ -1035,7 +1044,7 @@ function nuitParDefaut(nuit: Omit<PartsDeLaNuit, 'perHero'> & Pick<PendingRest, 
   const toits: ((h: Combatant) => RestLodging)[] = [
     ...(chambres ? [(h: Combatant) => chambres[h.id]] : []), ...sansChambre.filter((c) => c !== 'dehors').map((c) => () => c),
   ];
-  const pitances = vivants.map((h) => foodOptions(nuit, h));
+  const pitances = vivants.map((h): RestFood[] => (nuit.days === 1 && h.hunger?.coveredDay === true ? ['rien'] : foodOptions(nuit, h)));
   const rangs = [...Array(Math.max(1, ...pitances.map((p) => p.length))).keys()];
   const nuits = [toits, sansChambre.filter((c) => c === 'dehors').map((c) => () => c)].flatMap((couchages) => rangs.flatMap((k) => couchages.map((couchage) =>
     Object.fromEntries(vivants.map((h, i) => [h.id, { lodging: couchage(h), food: pitances[i][Math.min(k, pitances[i].length - 1)] }])))));
@@ -1122,13 +1131,13 @@ export function offresDeLaNuit(p: Pick<PendingRest, 'couchages' | 'quality'>, ca
 }
 
 /** Les Contractions qu'une pitance et un couchage réglés `cfg` font devoir au héros `h` le jour `jour` : chaque risque de
- *  ses couchages (`risquesDesCouchages`) tiré au d100, si la maladie lui est due. LDB 66 l.5 ; ACE 04 l.247 */
+ *  ses couchages (`risquesDesCouchages`) dont la maladie lui est due. LDB 66 l.5 ; ACE 04 l.247 */
 export function contagionsDesCouchages(
-  p: Pick<PendingRest, 'couchages' | 'quality'>, cfg: PendingRest['perHero'][string], h: Combatant, rng: RNG, jour: number,
+  p: Pick<PendingRest, 'couchages' | 'quality'>, cfg: PendingRest['perHero'][string], h: Combatant, jour: number,
   cat: Catalogue = catalogueDuProcessus(),
 ): ContagionSpec[] {
-  return risquesDesCouchages(p, cfg).flatMap(({ maladie, pourcent }) => (rng.int(1, 100) <= pourcent && expositionDue(h, maladie, jour, cat)
-    ? [{ porteurId: h.id, diseaseName: maladie, difficulty: difficulteDeContraction(maladie, cat), nombre: 1, jour }]
+  return risquesDesCouchages(p, cfg).flatMap(({ maladie, pourcent }) => (expositionDue(h, maladie, jour, cat)
+    ? [{ porteurId: h.id, diseaseName: maladie, difficulty: difficulteDeContraction(maladie, cat), nombre: 1, jour, pourcent }]
     : []));
 }
 
@@ -1142,7 +1151,6 @@ function servirLaPitance(h: Combatant, food: RestFood): Applique {
 function dormir(get: Get, set: Set): void {
   const s = get();
   const p = s.pendingRest!;
-  const rng = battleRng();
 
   // 1. La note d'auberge (LDB 66) — dépense de BANDE tirée gloutonnement des bourses, au profit de chaque dormeur
   //    pour sa part (`partsDuRepos`), couverte par la validation (`FERMETURES_DE_LA_VALIDATION.rest`) ; la part de
@@ -1164,7 +1172,7 @@ function dormir(get: Get, set: Set): void {
     if (!cfg || h.dead) continue;
     repas.push(...servirLaPitance(h, cfg.food));
     // 'ration' : consommée par l'entretien quotidien (#T3) ; 'rien' : la Faim suivra son cours.
-    extraContagion.push(...contagionsDesCouchages(p, cfg, h, rng, dayIndex(get().gameTime), s.catalogue));
+    extraContagion.push(...contagionsDesCouchages(p, cfg, h, dayIndex(get().gameTime), s.catalogue));
   }
   if (repas.length) get().ecrireAuJournal(repas);
 
@@ -1218,7 +1226,7 @@ export function openRestNight(
     protegerAuCoucher(get, p);
     const { party, catalogue } = get();
     // Les repas de chaque nuit ont été payés à l'ouverture (partsDuRepos). Le premier est déjà servi.
-    if (nightsLeft < p.days && momentDeLaRecuperation(catalogue) === 'finDuJour') {
+    if (nightsLeft < p.days) {
       const repas = party.flatMap((h) => (!h.dead && p.perHero[h.id] ? servirLaPitance(h, p.perHero[h.id].food) : []));
       if (repas.length) get().ecrireAuJournal(repas);
     }
@@ -1277,7 +1285,7 @@ export function openRestNight(
     // `buildNightCascade` a DÉJÀ journalisé le titre + tout ce qui suit l'entretien (#216) — rien à
     // influencer cette nuit-ci (PB pleins, pas de campement) → enchaîne directement la suivante.
     openRestNight(get, set, prochainRepos, remaining, []);
-  } else if (p.travelHalt && !confierLaHalte(get, set)) {
+  } else if (p.travelHalt && !confierLaBorne(get, set, { travelHalt: true })) {
     continueTravelAfterNight(get, set);
   }
 }
@@ -1354,9 +1362,9 @@ const ANIMAL_NEGLIGE_SUITE = 'animal-neglige-suite';
 /** Les genres d'étape que ce module déclare (table `appliers`). */
 export const GENRES_D_ETAPE = [
   ...EXPOSURE_BAND_KINDS, 'recuperation', 'cauchemar', 'abri-de-fortune', 'exposition-delestage', 'expositionDe', 'marche-forcee', 'faim', 'privationDe',
-  'plaie-ouverte', 'infection-plaie', 'duree-infection',
+  'plaie-ouverte', 'infection-plaie',
   'soif', 'dessoulage', 'convalescence-fracture', 'maladie-test-quotidien', 'maladie-perte-localisee', 'localisation-de-maladie',
-  'maladie-persistance', 'maladie-fin-de-duree', 'maladie-epreuve-tiree', 'maladie-fin-de-symptome', 'protection-du-soignant', 'contagion', 'campement', 'campement-resistance', 'animal-neglige', ANIMAL_NEGLIGE_SUITE, 'soin-des-animaux', 'suiteDuRepos',
+  'maladie-persistance', 'maladie-fin-de-duree', 'maladie-epreuve-tiree', 'maladie-fin-de-symptome', 'protection-du-soignant', 'contagion', 'risque-de-contagion', 'campement', 'campement-resistance', 'animal-neglige', ANIMAL_NEGLIGE_SUITE, 'soin-des-animaux', 'suiteDuRepos',
 ] as const;
 
 /** Les tables que ce module déclare au jeu (`noyau/tablesDuJeu.ts`). */
@@ -1411,7 +1419,7 @@ export const TABLES = {
       const band = ctx.steps.find((s) => s.id === step.meta?.nextWaveOf);
       const applique: Applique = [];
       if (step.chosen === 'jeter') dropHeaviestPossession(hero, applique, { libelle: t('step.possessionLourde') }, get().catalogue); // LDB 18 l.332
-      const sortie = step.chosen === 'jeter' ? { applique } : appliquerLEchecDExposition(get, set, hero, 'chaleur', step.meta?.temperature);
+      const sortie = step.chosen === 'jeter' ? { applique } : appliquerLEchecDExposition(get, set, hero, 'chaleur', step.meta?.temperature, step.meta?.issue);
       return { ...sortie, insert: suitesPuisVague(get, band, 'insert' in sortie ? sortie.insert ?? [] : []) };
     },
     expositionDe: (get, set, step, hero, ctx) => {
@@ -1504,13 +1512,6 @@ export const TABLES = {
     })),
     'plaie-ouverte': bandeDeNuit(denouerLaPlaie),
     'infection-plaie': bandeDeNuit(denouerLaPlaie),
-    'duree-infection': (get, _set, step, hero, ctx) => {
-      if (!hero || !step.de?.result) return;
-      const cat = get().catalogue;
-      const applique = issueDeLInfection(hero, cat, { id: String(step.meta?.diseaseName), total: step.de.result.total });
-      const suite = lendemainDeLInfection(hero, Number(step.meta?.day), Number(step.meta?.dernierJour), cat);
-      return { applique, insert: nightBands(suite, get().pendingCascade?.participants === ctx.steps ? get : undefined) };
-    },
     'maladie-test-quotidien': bandeDeNuit((get, set, _band, row, hero) => {
       // Échec d'un Test de cycle quotidien → applique ses ops d'échec (`meta.opsEchec`), via applyOps. Couvre
       // les DEUX porteurs de ce canal : le Test d'un SYMPTÔME (`onTick` — Blessé → contractDisease
@@ -1518,17 +1519,18 @@ export const TABLES = {
       // pneumonie, EDOC 08 l.104-108). Donnée-driven : aucun id n'est nommé ici.
       if (row.result!.success) return {};
       const opsEchec = row.meta?.opsEchec ?? [];
-      // `sl` (DR négatif de l'échec) → alimente `rollTable{addNegativeSL}` (Vers de carie : « ajoutez le
+      // L'issue du Test (DR négatif de l'échec) → alimente `rollTable{addNegativeSL}` (Vers de carie : « ajoutez le
       // nombre de DR négatifs », MSRC 16 l.90) et les échelles `perSL` de ces ops.
       // L'ORIGINE du symptôme (sa maladie, ou l'objet qui l'octroie) est l'entité SOURCE de ce qu'il inflige : tout effet
       // actif posé par ces ops (Trait octroyé, État durable) porte son ancrage de règle, donc sa fiche à l'écran.
-      return { applique: opsDeLaSource(get, set, hero, opsEchec, row.meta?.source, { sl: row.result!.sl }) };
+      return { applique: opsDeLaSource(get, set, hero, opsEchec, row.meta?.source, { issue: issueDeTest(row.result!, { requis: 0 }, get().catalogue) }) };
     }),
     // LDB 20 l.176 ; CRB 039 l.181
     'maladie-perte-localisee': bandeDeNuit((get, set, _band, row, hero) => {
       const source = { kind: 'maladie' as const, id: String(row.meta?.diseaseName ?? '') };
-      const { applique, perte } = compterLaPerteLocalisee(hero, source.id, row.result!.success, Number(row.meta?.be ?? 0), get().catalogue);
-      return { applique: perte ? [...applique, ...opsDeLaSource(get, set, hero, perte.ops, source, { location: perte.localisation })] : applique };
+      const issue = issueDeTest(row.result!, { requis: 0 }, get().catalogue);
+      const { applique, perte } = compterLaPerteLocalisee(hero, source.id, issue, Number(row.meta?.be ?? 0), get().catalogue);
+      return { applique: perte ? [...applique, ...opsDeLaSource(get, set, hero, perte.ops, source, { location: perte.localisation, issue })] : applique };
     }),
     // MSRC 16 l.140 ; LDB 20 l.176 ; CRB 039 l.179
     'localisation-de-maladie': (get, set, step, hero) => {
@@ -1560,7 +1562,7 @@ export const TABLES = {
         .filter((p) => presents.includes(p.id) && p.id !== hero.id && p.id !== row.meta?.patientId)
         .sort((a, b) => Number(exposes.has(b.id)) - Number(exposes.has(a.id)));
       protegerDeLaMaladie(hero, maladies, jour);
-      for (const p of autres.slice(0, aLaReussite + slBonus({ sl: row.result!.sl }, perSL) - 1)) {
+      for (const p of autres.slice(0, aLaReussite + slBonus({ issue: issueDeTest(row.result!, { requis: 0 }, cat) }, perSL) - 1)) {
         protegerDeLaMaladie(p.porteur, maladies, jour);
         p.ecrire();
       }
@@ -1573,15 +1575,17 @@ export const TABLES = {
       const noeud = garanti(entreeDe('symptoms', symptome, catalogue)?.aLaFin, symptome, 'Test à la fin du symptôme');
       const jet = garanti(estJete(row.result) ? row.result : undefined, row.id, 'jet de fin du symptôme');
       if (jet.success) return {};
+      const issue = issueDeTest(jet, { requis: 0 }, catalogue);
       const lieu = hitLocationByShape(reverseRoll(jet.roll), hero.bodyShape, catalogue);
-      const ops = flattenFlow(noeud.echec, { ...condCtx(get), location: lieu }, catalogue).flatMap((e) => (e.type === 'ops' ? e.ops : []));
+      const ops = flattenFlow(noeud.echec, { ...condCtx(get), location: lieu, issue }, catalogue).flatMap((e) => (e.type === 'ops' ? e.ops : []));
       const source = garanti(row.meta?.source, symptome, 'origine de la fin du symptôme');
       return { applique: [
         entreeDeFait(hero, { genre: 'localisation', cible: hero.id, camp: campOf(hero), valeur: lieu }, { entite: source }),
-        ...opsDeLaSource(get, set, hero, ops, source, { location: lieu }),
+        ...opsDeLaSource(get, set, hero, ops, source, { location: lieu, issue }),
       ] };
     }),
     contagion: appliquerContagion,
+    'risque-de-contagion': appliquerLeRisqueDeContagion,
   } satisfies PartDeTable<'appliers', typeof GENRES_D_ETAPE>,
   famillesTirables: [tablesDeLocalisation],
 } satisfies FragmentDeTables;

@@ -38,6 +38,7 @@ import { createHero } from '../engine/character';
 import { herosDeScenario } from '../scenes/test-scenarios/_heros';
 import { chaosSpellsOf, spells } from '../data';
 import { eligibleTalent } from '../engine/grimoire';
+import { itemFromTrappingById } from '../engine/items';
 import type { Combatant } from '../engine/types';
 import { blessuresReconciliees } from '../engine/characteristics';
 import type { SceneEntity } from './monde/scene';
@@ -46,11 +47,13 @@ import { ditParLAppel, ouvrirLeBanc } from './banc.testkit';
 import { draineCascade } from './cascade.testkit';
 import { dayIndex } from '../engine/clock';
 import { nomDe } from '../engine/nom';
-import { baseWithTalents, determinationDe, varierLaReserve } from '../engine/talentEffects';
+import { caracDeProfil } from '../engine/characteristics';
+import { determinationDe, varierLaReserve } from '../engine/talentEffects';
 import { HORS_COMBAT } from './monde/planDuNiveau';
 import { composerLeJeu } from '../hote/catalogue';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { avecLaPosition } from './compagnies';
+import { moralDeTest } from '../engine/moralDeTest.testkit';
 
 const ENTREES: EntreesDeLaPartie = { graine: 7, get catalogue() { return composerLeJeu({ regles: {} }); }, cadence: 'manuel', desFixes: true, persisterLeHeros: () => {} };
 
@@ -220,7 +223,7 @@ describe('simulerAchatsDeProgression', () => {
       expect(simule.heros.xp).toBe(775);
       expect(simule.heros.wounds.max).toBeGreaterThan(initial.wounds.max);
       expect(simule.heros.wounds.max - simule.heros.wounds.current).toBe(2);
-      expect(baseWithTalents(simule.heros, 'capacite-de-combat')).toBe(baseWithTalents(initial, 'capacite-de-combat') + 5);
+      expect(caracDeProfil(simule.heros, 'capacite-de-combat')).toBe(caracDeProfil(initial, 'capacite-de-combat') + 5);
       expect(casesDuNiveau(simule.heros, 'soldat-5e', 3)).toBe(2);
       for (const geste of achats) jouer(partie, geste);
       const apres = partie.etat();
@@ -253,7 +256,7 @@ describe('simulerAchatsDeProgression', () => {
 describe('gesteDAchatDuSort — apprendre un sort désigné', () => {
   /** Un sorcier à Magie mineure, BFM 2, deux sorts mineurs déjà connus : le suivant coûte 50 PX (LDB 10 l.718). */
   const sorcier = (xp: number): Combatant => {
-    const w = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'sorcier', label: 'W', seed: 707, careerTalent: { id: 'magie-mineure' }, talentsRolled: false });
+    const w = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'sorcier', label: 'W', seed: 707, careerTalent: { id: 'magie-mineure' } });
     w.spells = ['flechette', 'choc'];
     w.characteristics['force-mentale'] = 25;
     return { ...w, xp };
@@ -280,7 +283,7 @@ describe('gesteDAchatDuSort — apprendre un sort désigné', () => {
 
   it('Magie du Chaos au Maxi : la prise payée hors de son Domaine épuise le Talent, et le sort suivant est refusé comme le verbe le refuse (LDB 10 l.704-708)', () => {
     const domaine = chaosSpellsOf('nurgle');
-    const w = { ...createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'sorcier', label: 'W', seed: 707, talentsRolled: false }), spells: [], xp: 1000 };
+    const w = { ...createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'sorcier', label: 'W', seed: 707 }), spells: [], xp: 1000 };
     w.talents = [{ talentId: 'magie-du-chaos', spec: 'nurgle', times: 1 }];
     const horsDomaine = spells.find((sp) => !domaine.includes(sp.id) && eligibleTalent(w, sp)?.kind === 'chaos')!.id;
     avecGroupe([w], (partie) => {
@@ -380,6 +383,41 @@ describe('gesteDIncantation — incanter hors combat sur une cible désignée', 
       expect(gesteDIncantation(partie.etat(), 'p', SORT, 'inconnu')!.refus).toEqual({ motif: 'cibleAbsente', id: 'inconnu' });
       refuseCommeLeVerbe(partie, gesteDIncantation(partie.etat(), 'p', SORT, 'inconnu'));
       expect(partie.etat().pendingCast).toBeFalsy();
+    });
+  });
+});
+
+describe('un héros hors d’état d’agir n’accomplit aucun geste hors combat (LDB 16 l.113, l.125 ; #7580)', () => {
+  const SORT = 'benediction-de-puissance', ARCANE = 'carreau';
+  const refusDuVerbe = (partie: Partie, verbe: string, ...args: unknown[]) => ditParLAppel(partie, partie.envoyer({ type: verbe, args } as unknown as Intention)).refus;
+  const groupeDe = (etat: Partial<Combatant>): Combatant[] => {
+    const p = { ...herosDeScenario(idsDeTest, 'pretre'), id: 'p' };
+    p.talents = [...p.talents.filter((x) => x.talentId !== 'beni'), { talentId: 'beni', spec: 'sigmar', times: 1 }];
+    const objet = (id: string, uid: string) => ({ ...itemFromTrappingById(id, idsDeTest)!, uid });
+    p.items = [objet('potion-de-guerison', 'potion'), { ...objet('dague', 'hantee'), qualities: [{ id: 'farfadet-captif' }] }];
+    return [{ ...p, spells: [SORT, ARCANE], wounds: { ...p.wounds, current: 1 }, focus: { spell: ARCANE, dr: 2 }, ...etat }, { ...heros('soldat'), id: 'c' }];
+  };
+  it.each<[string, Partial<Combatant>]>([['mort', { dead: true }], ['Inconscient', { conditions: [{ id: 'inconscient', value: 1 }] }]])('%s', (_etat, hors) => {
+    avecGroupe(groupeDe(hors), (partie) => {
+      const motif = { motif: 'unableToAct' };
+      const gestes = gestesDeLObjet(partie.etat(), 'p', 'potion')!;
+      const hantee = gestesDeLObjet(partie.etat(), 'p', 'hantee')!;
+      for (const offre of [gesteDIncantation(partie.etat(), 'p', SORT, 'c')!, gestes.utiliser as GesteFermable, hantee.liberer!]) {
+        expect(offre.refus).toEqual(motif);
+        refuseCommeLeVerbe(partie, offre);
+      }
+      expect(refusDuVerbe(partie, 'focaliserLeSort', 'p', ARCANE)).toEqual(motif);
+      expect(refusDuVerbe(partie, 'quitterLaFocalisation', 'p')).toEqual(motif);
+      expect(refusDuVerbe(partie, 'dissiperLeSort', 'p', ARCANE, 'c')).toEqual(motif);
+      expect(refusDuVerbe(partie, 'jouerALaTaverne', 'p', { gameId: 'dominos', opponent: { kind: 'heros', id: 'c' } })).toMatchObject({ motif: 'nonTentable', qui: nomDe(partie.etat().party[0]) });
+      expect(gestes.donner!.refus, 'sa potion se prend encore dans son sac').toBeNull();
+      jouer(partie, gestes.donner!.choix[0].geste);
+      expect(partie.etat().party[1].items!.map((x) => x.uid)).toContain('potion');
+    });
+  });
+  it('en état d’agir, il use de sa potion et libère l’occupant', () => {
+    avecGroupe(groupeDe({}), (partie) => {
+      expect([(gestesDeLObjet(partie.etat(), 'p', 'potion')!.utiliser as GesteFermable).refus, gestesDeLObjet(partie.etat(), 'p', 'hantee')!.liberer!.refus]).toEqual([null, null]);
     });
   });
 });
@@ -547,7 +585,7 @@ describe('gesteDuRepos et gesteDeLaisserPasserLeTemps — la nuit et le jour qui
     };
     banc.setState({ party });
     banc.getState().chargerLeProjet({ scenes: [place, { ...hospice, entities: [...hospice.entities, soeur(true)] }], entryId: entree, worldMap: carte, projet: null });
-    if (mode === 'mer') banc.setState({ vessel: { uid: 'navire-1', vehicleId: 'cogue', morale: { score: 75, lastMoraleWeek: 0, factors: [] }, waterLitres: 1000 } });
+    if (mode === 'mer') banc.setState({ vessel: { uid: 'navire-1', vehicleId: 'cogue', jauges: moralDeTest(), waterLitres: 1000 } });
     const duree = () => banc.getState().party.find((h) => h.id === 'malade')!.diseases![0].minutesLeft;
     const unJour = () => { banc.getState().laisserPasserLeTemps(MINUTES_PER_DAY); draineCascade(banc.getState); };
     return { banc, duree, unJour };

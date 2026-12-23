@@ -4,5 +4,5 @@
  */
 import type { SpellData } from '../data';
 
-/** Durée d'un sort (`spellDurationSchema`, `data/schemas/defs/spells.ts`) ; LDB 47 l.311. */
+/** Durée d'un sort (`spellDurationSchema`, `data/schemas/grammaire/sort.ts`) ; LDB 47 l.311. */
 export type SpellDuration = NonNullable<SpellData['duration']>;

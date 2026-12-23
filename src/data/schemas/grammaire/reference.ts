@@ -55,7 +55,7 @@ import {
 } from './ref';
 import { entreeDe, type Catalogue } from '../catalogue/catalogue';
 
-import { RACINE_D_APPARENCE } from './sousListes';
+import { CIBLE_D_APPARTENANCE, RACINE_D_APPARENCE } from './sousListes';
 import { porteLeMarqueur, type FormeDeMarqueur } from '../catalogue/marqueurs';
 import { cibleDeLArg, estCibleType, individusNommes, varianteAdmise, varianteDe } from '../../../engine/psych/ciblage';
 
@@ -173,15 +173,19 @@ export const qualityRefSchema = affinerAvecCatalogues(ref('quality', { value: ma
 });
 export type QualityRef = z.infer<typeof qualityRefSchema>;
 
-/** L'animal qu'un chasseur vise et dépèce. DSLF 124 l.7-22, l.30-39 */
+/** L'animal qu'un chasseur vise et dépèce. DSLF 122 l.11 ; DSLF 124 l.7-22, l.30-39 ; MSRC 09 l.110 */
 export const gibierSchema = nommerChamps(z.strictObject({
   jours: z.int().min(1),
   difficulty: difficultySchema,
   depouille: ref('trapping').optional(),
+  peche: z.literal(true).optional(),
+  noble: z.literal(true).optional(),
 }), {
   jours: { label: 'Jours de nourriture', hint: 'Les rations d’un jour que rend l’animal dépecé' },
   difficulty: { label: 'Difficulté de chasse', hint: 'La Difficulté du Test de Survie en extérieur qui le vise' },
   depouille: { label: 'Dépouille', hint: 'Ce que le dépeçage laisse à garder ou à vendre, en plus de la viande' },
+  peche: { label: 'Se pêche', hint: 'Les bêtes de chasse n’aident pas à le prendre' },
+  noble: { label: 'Gibier noble', hint: 'Réservé aux seigneurs, il peuple leurs terres gardées' },
 });
 
 /** Une pénalité de port d'armure à une Compétence, d'une pièce ou de son type d'armure : en pourcentage (`valeur`) ou
@@ -323,7 +327,7 @@ export type TraitPose = z.infer<z.ZodObject<typeof champsDuTraitPose>> & { confe
 
 /**
  * Le Trait posé. Son Indice (`value`) est une formule sans tirage, lue sur le profil du porteur au statbloc
- * (« Arme (BF +4) », Middenheim 04 l.29) ou sur le lanceur à l'octroi (LDB 47 l.441).
+ * (« Arme (BF +4) », Middenheim 04 l.40) ou sur le lanceur à l'octroi (LDB 47 l.441).
  */
 const poseDeTrait = (regime: RegimeDeCible): z.ZodType<TraitPose> => {
   const pose: z.ZodType<TraitPose> = marquerProduit(nommerChamps(z.strictObject({
@@ -430,6 +434,17 @@ export const manieAussiSchema = recordDIds('weaponGroup', nommerChamps(z.strictO
   mains: { label: 'Tenue à une main', hint: 'L’arme y est tenue à une main' },
 }), 'weapon');
 
+/** Ce que gagne une arme contre une cible de l'un des Groupes `onlyGroups` : `TrappingData.contre`, `QualityData.contre`,
+ *  repliés par `effectiveWeapon`. EER 010 l.539 ; EER 010 l.579 ; EER 093 l.33 */
+export const contreSchema = nommerChamps(z.strictObject({
+  onlyGroups: refs('groupe', { sousListe: CIBLE_D_APPARTENANCE, min: 1 }),
+  ...consequenceDeManiementSchema.pick({ qualites: true, damageBonus: true }).shape,
+}), {
+  onlyGroups: { label: 'Groupes visés', hint: 'La cible appartient à l’un d’eux' },
+  qualites: { label: 'Atouts et Défauts', hint: 'Remplacent ceux de même id de l’arme' },
+  damageBonus: { label: 'Dégâts', hint: 'Ajoutés aux Dégâts de l’arme, ôtés s’ils sont négatifs' },
+});
+
 /** LDB 73 */
 export const weaponSchema = nommerChamps(z.strictObject({
   label: z.string(),
@@ -530,16 +545,19 @@ function dotationDObjet<S extends typeof objetDeCatalogueSansApparence.shape>(
 export const dotationDeCatalogueSchema = dotationDObjet(objetDeCatalogueSchema, undefined, avecApparenceDeDotation);
 
 /** Dotation d'une MENTION : un bien imprimé que la fiche porte sous sa nature ; un immeuble désigne la sorte
- *  d'établissement dont il remplit la fonction (`sorte`), que le héros tient sur la carte (`poserLesBiensDuHeros`).
- *  #4053 ; MyEdO/game#5484 */
+ *  d'établissement dont il remplit la fonction (`sorte`), que le héros tient sur la carte (`poserLesBiensDuHeros`) ; une
+ *  personne, la sorte de Contact qu'elle est (`contact`), que le héros a dès l'entrée en jeu (`poserLesContactsDeDepart`).
+ *  #4053 ; MyEdO/game#5484 ; MyEdO/game#7628 */
 export const dotationDeMentionSchema = nommerNoeud(nommerChamps(z.strictObject({
   label: z.string().min(1),
   nature: natureDeMentionSchema,
   sorte: ref('serviceDeLieu').optional(),
+  contact: ref('contact').optional(),
   count: countSpecSchema.optional(),
 }).superRefine((mention, ctx) => {
+  if (mention.contact && mention.nature !== 'personne') ctx.addIssue({ code: 'custom', path: ['contact'], message: 'seule une mention de personne (nature « personne ») désigne une sorte de Contact.' });
   if (mention.sorte && mention.nature !== 'immeuble') ctx.addIssue({ code: 'custom', path: ['sorte'], message: 'seule une mention de lieu (nature « immeuble ») désigne une sorte d’établissement.' });
-}), { label: { label: 'libellé' }, nature: { label: 'nature' }, sorte: { label: 'sorte d’établissement' }, count: { label: 'nombre' } }), { label: 'mention' });
+}), { label: { label: 'libellé' }, nature: { label: 'nature' }, sorte: { label: 'sorte d’établissement' }, contact: { label: 'sorte de Contact' }, count: { label: 'nombre' } }), { label: 'mention' });
 export type DotationDeMention = z.infer<typeof dotationDeMentionSchema>;
 
 /** Dotation d'une ligne hors catalogue : son texte imprimé et sa quantité. */

@@ -11,7 +11,16 @@ import type { Jeu } from './etat';
 import type { Get, Set } from './flowTypes';
 import type { IdDeCargaison, IdDePorteurDeCargaison, IdDOffreDeCargaison } from './designations';
 import type { CorpsDesChoix } from './choixDesFenetres';
-import { acheterAuPort, devisDAchatEnPort, devisDeVenteAuPort, jeterAuPort, refusDeBradageEnPort, refusDeVenteAuPort, vendreAuPort } from './portFlow';
+import {
+  acheterAuPort,
+  devisDAchatEnPort,
+  devisDeVenteAuPort,
+  jeterAuPort,
+  refusDeBradageEnPort,
+  refusDeVenteAuPort,
+  vendreAuPort,
+  type PortOffer,
+} from './portFlow';
 import {
   acheterALaHalle,
   devisDAchatDeCargaison,
@@ -23,39 +32,56 @@ import {
   type LandOffer,
 } from './landMarketFlow';
 import { bulkCarriers, primaryCargoCarrier } from './carriers';
+import { prixDeCargaisonLocale } from './negoceDeCargaison';
+import { partialSurchargePct } from '../engine/landCargo';
+import { buySellerDR } from '../engine/seaVoyage';
+import type { IdDeLieu } from '../lib/idDeLieu';
 import type { CargoCarrier, CargoLot } from '../engine/cargo';
 import type { Money } from '../engine/money';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { garanti } from '../lib/garanti';
 
-/** Le devis d'achat d'une offre, avant Marchandage : l'Enc retenu et sa borne, l'estimation en CO, l'entrée en surcharge
- *  (MDG 12 l.70-75), le refus. */
-export interface DevisDeCargaison { enc: number; max: number; estimationGold: number; surcharge: boolean; refus: RaisonDuRefus | null }
+/** Ce qui fait varier le prix de base d'un achat : le prix régional des aliments, le lot partagé (MSRC 13 l.131), la remise de
+ *  l'offre, le Marchandage déjà consigné. */
+export type VariationDeLAchat = { genre: 'region' | 'partage' | 'remise' | 'consigne'; pourcent: number };
+
+/** Le devis d'achat d'une offre, avant Marchandage : l'Enc retenu et sa borne, l'estimation en CO et ce qui la fait varier du
+ *  prix de base, dans leur ordre, l'entrée en surcharge (MDG 12 l.70-75), le refus, les DR que le vendeur ajoute à son
+ *  Marchandage (MDG 15 l.335-341). */
+export interface DevisDeCargaison { enc: number; max: number; estimationGold: number; variations: VariationDeLAchat[]; surcharge: boolean; refus: RaisonDuRefus | null; drDuVendeur?: number }
 
 /** L'achat en composition au marché ouvert : l'offre, le porteur qui la charge, l'Enc acheté. */
 export interface BrouillonDAchat { offre: IdDOffreDeCargaison; porteur: IdDePorteurDeCargaison; enc: number }
 
-/** Estimation pour le lot entier. L'acheteur et les variations du Marchandage restent à jouer. */
-export interface DevisDeVente { cible: number; ragot: boolean; estimation: Money; braderie: Money | null }
+/** Estimation pour le lot entier. L'acheteur, à la cible `cible` (`null` : connu d'une rumeur), et les variations du
+ *  Marchandage restent à jouer. */
+export interface DevisDeVente { cible: number | null; ragot: boolean; estimation: Money; braderie: Money | null }
+
+/** Les variations non nulles parmi `pourcents`. */
+const variationsDe = (pourcents: [genre: VariationDeLAchat['genre'], pourcent: number | undefined][]): VariationDeLAchat[] =>
+  pourcents.flatMap(([genre, pourcent]) => (pourcent ? [{ genre, pourcent }] : []));
+/** La variation du prix d'un aliment au lieu `lieu`, en pourcents. */
+const pourcentRegional = (s: Jeu, lieu: IdDeLieu | undefined, cargoId: string | undefined, cat: Catalogue): number =>
+  (cargoId === undefined ? 0 : Math.round((prixDeCargaisonLocale(s, lieu, cargoId, cat).facteur - 1) * 100));
 
 /** Les offres, les porteurs, le brouillon d'achat et les corps d'une formule de marché. */
 export interface FormuleDeMarche {
-  offres: (s: Pick<Jeu, 'port' | 'landMarket'>) => readonly ({ cargoId: string; label: string; enc: number; basePrice: number } & Partial<Pick<LandOffer, 'wine' | 'qualiteSecreteDuVin' | 'vinEvalue'>>)[];
+  offres: (s: Pick<Jeu, 'port' | 'landMarket'>) => readonly ({ id: IdDOffreDeCargaison; cargoId: string; label: string; enc: number; basePrice: number } & Partial<Pick<LandOffer, 'nature' | 'wine' | 'qualiteSecreteDuVin' | 'vinEvalue'> & Pick<PortOffer, 'surplus'>>)[];
   /** Les porteurs qui chargent un achat et dont les lots se vendent ici. */
   porteurs: (s: Jeu, cat: Catalogue) => CargoCarrier[];
   devisDeVente: (s: Jeu, lot: CargoLot, cat: Catalogue) => DevisDeVente;
-  devis: (s: Jeu, porteurId: IdDePorteurDeCargaison, cargoId: IdDOffreDeCargaison, enc: number | undefined, cat: Catalogue) => DevisDeCargaison;
+  devis: (s: Jeu, porteurId: IdDePorteurDeCargaison, offreId: IdDOffreDeCargaison, enc: number | undefined, cat: Catalogue) => DevisDeCargaison;
   /** Pourquoi le porteur `porteurId` ne charge pas d'achat ici, et pourquoi ses lots ne s'y vendent ni ne s'y bradent
    *  (`null` : il charge et vend). */
   refusDuPorteur: (s: Jeu, porteurId: string) => RaisonDuRefus | null;
-  refusDeVente: (s: Jeu, cargoId: string, cat: Catalogue) => RaisonDuRefus | null;
-  refusDeBradage: (s: Jeu, cargoId: string, cat: Catalogue) => RaisonDuRefus | null;
+  refusDeVente: (s: Jeu, lot: CargoLot, cat: Catalogue) => RaisonDuRefus | null;
+  refusDeBradage: (s: Jeu, lot: CargoLot, cat: Catalogue) => RaisonDuRefus | null;
   /** L'achat en composition ; `undefined` : aucun. */
   brouillon: (s: Pick<Jeu, 'port' | 'landMarket'>) => BrouillonDAchat | undefined;
   /** Pose (ou retire, `undefined`) l'achat en composition. */
   poser: (get: Get, set: Set, achat: BrouillonDAchat | undefined) => void;
-  acheter: (get: Get, set: Set, porteurId: IdDePorteurDeCargaison, cargoId: IdDOffreDeCargaison, enc: number) => void;
+  acheter: (get: Get, set: Set, porteurId: IdDePorteurDeCargaison, offreId: IdDOffreDeCargaison, enc: number) => void;
   vendre: (get: Get, set: Set, lotId: IdDeCargaison) => void;
   jeter: (get: Get, set: Set, lotId: IdDeCargaison) => void;
 }
@@ -68,9 +94,12 @@ const avecLAchat = <E extends { achat?: BrouillonDAchat }>(etat: E, achat: Broui
 
 /** MDG 15 l.319, l.325 */
 const PORT: FormuleDeMarche = {
-  offres: (s) => s.port?.offers ?? [],
+  offres: (s) => (s.port?.offers ?? []).map((o) => ({ ...o, id: o.cargoId })),
   porteurs: (s, cat) => bulkCarriers(s, cat).filter((c) => c.id === s.vessel?.uid),
-  devis: (s, porteurId, cargoId, enc) => devisDAchatEnPort(s, porteurId, cargoId, enc),
+  devis: (s, porteurId, cargoId, enc, cat) => {
+    const { offre, ...d } = devisDAchatEnPort(s, porteurId, cargoId, enc);
+    return { ...d, drDuVendeur: offre ? buySellerDR(d.enc < offre.enc, offre.surplus, cat) : 0, variations: variationsDe([['region', pourcentRegional(s, s.port?.placeId, cargoId, cat)], ['remise', -(offre?.remisePct ?? 0)], ['consigne', offre?.marchandage?.pct]]) };
+  },
   refusDuPorteur: (s, porteurId) => (porteurId === s.vessel?.uid ? null : { motif: 'horsDuNavire' }),
   devisDeVente: devisDeVenteAuPort,
   refusDeVente: refusDeVenteAuPort,
@@ -82,9 +111,11 @@ const PORT: FormuleDeMarche = {
 const HALLE: FormuleDeMarche = {
   offres: (s) => s.landMarket?.offers ?? [],
   porteurs: bulkCarriers,
-  devis: (s, porteurId, cargoId, enc, cat) => {
-    const d = devisDAchatDeCargaison(s, porteurId, cargoId, enc, cat);
-    return { enc: d.enc, max: d.offre?.enc ?? 0, estimationGold: d.estimationGold, surcharge: false, refus: d.refus };
+  devis: (s, porteurId, offreId, enc, cat) => {
+    const d = devisDAchatDeCargaison(s, porteurId, offreId, enc, cat);
+    return { enc: d.enc, max: d.offre?.enc ?? 0, estimationGold: d.estimationGold, surcharge: false,
+      variations: variationsDe([['region', pourcentRegional(s, s.landMarket?.placeId, d.offre?.cargoId, cat)], ['partage', d.partiel ? partialSurchargePct(cat) : 0], ['consigne', d.offre?.marchandage?.pct]]),
+      refus: d.refus };
   },
   refusDuPorteur: () => null,
   devisDeVente: devisDeVenteALaHalle,
@@ -104,7 +135,7 @@ export type FenetreDuMarche = keyof typeof FORMULES_DES_MARCHES;
 const formuleOuverte = (s: Pick<Jeu, 'port' | 'landMarket'>): FormuleDeMarche | null => (s.port ? PORT : s.landMarket ? HALLE : null);
 
 /** Les offres du marché ouvert. */
-export const offresDeCargaison = (s: Pick<Jeu, 'port' | 'landMarket'>): readonly { cargoId: string; label: string }[] =>
+export const offresDeCargaison = (s: Pick<Jeu, 'port' | 'landMarket'>): readonly { id: IdDOffreDeCargaison; label: string }[] =>
   formuleOuverte(s)?.offres(s) ?? [];
 
 /** Les porteurs qui chargent un achat au marché `formule`, le porteur de défaut d'abord (`primaryCargoCarrier`). */
@@ -114,16 +145,16 @@ export function porteursDeLAchat(s: Jeu, formule: FormuleDeMarche, cat: Catalogu
   return [...chargeurs.filter((c) => c.id === defaut?.id), ...chargeurs.filter((c) => c.id !== defaut?.id)];
 }
 
-/** L'achat de l'offre `cargoId` au marché `formule` : le brouillon s'il la compose, sinon son achat de défaut, sur le
+/** L'achat de l'offre `offreId` au marché `formule` : le brouillon s'il la compose, sinon son achat de défaut, sur le
  *  premier porteur qui la charge (`porteursDeLAchat`, à défaut le premier) et l'Enc que son devis retient. */
 export function achatDeLOffre(
-  s: Jeu, formule: FormuleDeMarche, cargoId: IdDOffreDeCargaison, cat: Catalogue = catalogueDuProcessus(),
+  s: Jeu, formule: FormuleDeMarche, offreId: IdDOffreDeCargaison, cat: Catalogue = catalogueDuProcessus(),
 ): BrouillonDAchat {
   const brouillon = formule.brouillon(s);
-  if (brouillon?.offre === cargoId) return brouillon;
+  if (brouillon?.offre === offreId) return brouillon;
   const porteurs = porteursDeLAchat(s, formule, cat);
-  const porteur = (porteurs.find((p) => formule.devis(s, p.id, cargoId, undefined, cat).refus === null) ?? porteurs[0])?.id ?? '';
-  return { offre: cargoId, porteur, enc: formule.devis(s, porteur, cargoId, undefined, cat).enc };
+  const porteur = (porteurs.find((p) => formule.devis(s, p.id, offreId, undefined, cat).refus === null) ?? porteurs[0])?.id ?? '';
+  return { offre: offreId, porteur, enc: formule.devis(s, porteur, offreId, undefined, cat).enc };
 }
 
 /** Le devis de l'achat `achat` au marché `formule`. */
@@ -138,9 +169,9 @@ export function choixDesMarches(get: Get, set: Set) {
     const f = FORMULES_DES_MARCHES[fenetre];
     const brouillon = (s: Jeu) => garanti(f.brouillon(s), fenetre, 'achat en composition');
     return {
-      offre: (cargoId: IdDOffreDeCargaison) => {
+      offre: (offreId: IdDOffreDeCargaison) => {
         const s = get();
-        f.poser(get, set, achatDeLOffre(s, f, cargoId, s.catalogue));
+        f.poser(get, set, achatDeLOffre(s, f, offreId, s.catalogue));
       },
       porteur: (porteur: IdDePorteurDeCargaison) => {
         const s = get();

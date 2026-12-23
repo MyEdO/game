@@ -254,7 +254,7 @@ export function spec(cat: Catalogue): MapSpec {
         id: 'assaut',
         // Rencontre de SIÈGE déclarée (`EncounterDef.siege`) : sans elle, la batterie assaillante ne verrait
         // AUCUNE structure et ne pilonnerait jamais la herse.
-        siege: true,
+        siege: 'ennemis',
         members: [
           { entityId: { id: 'crew-baliste' }, side: 'allie', ai: true },
           { entityId: { id: 'crew-canon' }, side: 'allie', ai: true },

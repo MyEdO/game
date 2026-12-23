@@ -36,10 +36,10 @@ import { createHero } from '../engine/character';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { shipSizeOfLength } from '../engine/shipBuild';
 import {
-  tickRiverWind, riverWindEffect, navBaseDifficulty, tackDifficulty, driftPctOfSpeed, navPenaltyMods,
+  riverForces, riverWindEffect, navBaseDifficulty, tackDifficulty, driftPctOfSpeed, navPenaltyMods,
   capsizeRightDifficulty, capsizeRightCumulative,
 } from '../engine/riverNavigation';
-import { tickWindForce, tickWindForceDay, windEffect } from '../engine/seaWeather';
+import { meteoDeMer, windEffect, windForces } from '../engine/seaWeather';
 import { schema as seaWeatherSchema } from '../data/schemas/defs/sea-weather';
 import { overloadMaxEnc, offerPricePct } from '../engine/seaVoyage';
 import { minCargoEnc, partialSurchargePct, rollMerchantSkill, rollWineQuality } from '../engine/landCargo';
@@ -61,7 +61,7 @@ const SAISONS_LIVREES = [...weather];
 const VEHICULES_LIVRES = [...vehicles];
 const TRAUMAS_LIVRES = [...datasetArray('traumas')];
 const TABLES_MUTATION_LIVREES = [...datasetArray('mutationTables')];
-const MISCAST_MINEURE_LIVREE = [...datasetArray('imparfaiteMineure')];
+const IMPARFAITES_LIVREES = [...datasetArray('imparfaites')];
 /** Les datasets des vues dérivées migrées (#1692) : restaurés par le seam, comme les autres. */
 const LISTES_LIVREES = tableTotale(
   ['cargoes', 'cargaisonsAleatoires', 'advancementCosts', 'shipHullSizes', 'calendarPhases', 'calendarMonths', 'calendarIntercalary', 'stakes', 'seaBoardEvents'] as const,
@@ -79,7 +79,7 @@ afterEach(() => {
   for (const k of Object.keys(LISTES_LIVREES) as (keyof typeof LISTES_LIVREES)[]) setDataset(k, structuredClone(LISTES_LIVREES[k]) as never);
   for (const k of Object.keys(OBJETS_LIVRES) as (keyof typeof OBJETS_LIVRES & ObjectDatasetKey)[]) setObjectDataset(k, structuredClone(OBJETS_LIVRES[k]) as never);
   setDataset('mutationTables', TABLES_MUTATION_LIVREES);
-  setDataset('imparfaiteMineure', MISCAST_MINEURE_LIVREE);
+  setDataset('imparfaites', IMPARFAITES_LIVREES);
   setDataset('weather', SAISONS_LIVREES);
   setDataset('vehicles', VEHICULES_LIVRES);
   setDataset('traumas', TRAUMAS_LIVRES);
@@ -171,7 +171,8 @@ describe('#1692 — une édition au seam est SERVIE aux lecteurs', () => {
   it('une rangée d’Incantation Imparfaite ÉDITÉE : `rollMiscast` joue la NOUVELLE, comme `miscastRowAt`', () => {
     // `RUNTIME_ROWS` dépliait les rangées (ops closées, Tests) une fois à l'import : `rollMiscast`
     // servait les ops d'AVANT pendant que `miscastRowAt` servait déjà les nouvelles.
-    const rangees = datasetArray('imparfaiteMineure');
+    const tables = datasetArray('imparfaites');
+    const rangees = tables.find((t) => t.id === 'miscast-mineure')!.entries;
     const premiere = rangees[0];
     const de = premiere.min;
     if (de === null) throw new Error('miscast-mineure : la première rangée a une borne basse ouverte');
@@ -179,7 +180,7 @@ describe('#1692 — une édition au seam est SERVIE aux lecteurs', () => {
     if (!ops) throw new Error('miscast-mineure : aucune rangée à ops');
     expect(tirerAuDe('mineure', de).ops).toEqual([]);
 
-    setDataset('imparfaiteMineure', rangees.map((r) => (r.id === premiere.id ? { ...r, ops } : r)));
+    setDataset('imparfaites', tables.map((t) => ({ ...t, entries: t.entries.map((r) => (r.id === premiere.id ? { ...r, ops } : r)) })));
     banc.recomposerSurLaBase();
 
     const cat = banc.getState().catalogue;
@@ -295,7 +296,7 @@ describe('#1692 — les vues DÉRIVÉES d’un dataset suivent son édition', ()
     expect(riverWindEffect('calme', 'arriere', avantEdition)).toEqual({ derive: true });
     expect(riverWindEffect('tres-fort', 'cote', avantEdition)).toEqual({ risqueDeChavirage: true });
     expect(riverWindEffect('tres-fort', 'contraire', avantEdition)).toEqual({ pourcentage: -25, risqueDeGreement: true });
-    expect(tickRiverWind(calme.id, deFixe(1), avantEdition)).toBe(second.id);
+    expect(riverForces(avantEdition).slice(0, 2)).toEqual([calme.id, second.id]);
     setObjectDataset('riverNavigation', {
       ...fiche,
       windForces: { ...fiche.windForces, entries: fiche.windForces.entries.map((f, i) => (i === 1 ? { ...f, id: 'brise-qc' } : f)) },
@@ -304,7 +305,7 @@ describe('#1692 — les vues DÉRIVÉES d’un dataset suivent son édition', ()
     });
     banc.recomposerSurLaBase();
     const cat = catalogueDuProcessus();
-    expect(tickRiverWind(calme.id, deFixe(1), cat)).toBe('brise-qc');
+    expect(riverForces(cat).slice(0, 2)).toEqual([calme.id, 'brise-qc']);
     expect(riverWindEffect('brise-qc', 'arriere', cat)).toEqual(second.effet.arriere);
     expect(navBaseDifficulty(cat)).toBe('difficile');
     expect(tackDifficulty(cat)).toBe('difficile');
@@ -314,13 +315,13 @@ describe('#1692 — les vues DÉRIVÉES d’un dataset suivent son édition', ()
     expect(capsizeRightCumulative(cat)).toBe(-15);
   });
 
-  it('les vents de mer ÉDITÉS : `tickWindForce` passe au cran NEUF, `windEffect` lit sa rangée', () => {
+  it('les vents de mer ÉDITÉS : `windForces` sert l’échelle NEUVE, `windEffect` lit sa rangée', () => {
     const fiche = structuredClone(datasetObject('seaWeather'));
     const [calme, second] = fiche.vents;
-    expect(tickWindForce(calme.id, deFixe(1), catalogueDuProcessus())).toBe(second.id);
+    expect(windForces(catalogueDuProcessus()).slice(0, 2)).toEqual([calme.id, second.id]);
     setObjectDataset('seaWeather', { ...fiche, vents: fiche.vents.map((v, i) => (i === 1 ? { ...v, id: 'brise-mer-qc' } : v)) });
     banc.recomposerSurLaBase();
-    expect(tickWindForce(calme.id, deFixe(1), catalogueDuProcessus())).toBe('brise-mer-qc');
+    expect(windForces(catalogueDuProcessus()).slice(0, 2)).toEqual([calme.id, 'brise-mer-qc']);
     expect(windEffect('brise-mer-qc', 'arriere', 'none', catalogueDuProcessus())).toEqual(second.effet.arriere);
     expect(windEffect('brise-mer-qc', 'arriere', 'clinfoc', catalogueDuProcessus()).pctSail).toBe(second.effetClinfoc.arriere.pctSail);
   });
@@ -335,17 +336,16 @@ describe('#1692 — les vues DÉRIVÉES d’un dataset suivent son édition', ()
     expect(parserSousCatalogue(seaWeatherSchema, { ...fiche, vents }, catalogueDuProcessus()).success).toBe(true);
     setObjectDataset('seaWeather', { ...fiche, vents });
     banc.recomposerSurLaBase();
-    expect(tickWindForce(calme.id, deFixe(1), catalogueDuProcessus())).toBe('risee-qc');
+    expect(windForces(catalogueDuProcessus()).slice(0, 2)).toEqual([calme.id, 'risee-qc']);
     expect(windEffect('risee-qc', 'face', 'none', catalogueDuProcessus())).toEqual(second.effet.face);
   });
 
-  it('la mise à jour du vent de mer ÉDITÉE : `tickWindForceDay` lit le seuil et le nombre de tirages NEUFS', () => {
+  it('la mise à jour du vent de mer ÉDITÉE : `meteoDeMer` sert le seuil et le nombre de tirages NEUFS', () => {
     const fiche = structuredClone(datasetObject('seaWeather'));
-    const [calme, second] = fiche.vents;
-    expect(tickWindForceDay(calme.id, deFixe(2), catalogueDuProcessus())).toBe(calme.id);
+    expect(meteoDeMer(catalogueDuProcessus())).toMatchObject({ windTickThreshold: 1, windTicksPerDay: 4 });
     setObjectDataset('seaWeather', { ...fiche, windTickThreshold: 2, windTicksPerDay: 1 });
     banc.recomposerSurLaBase();
-    expect(tickWindForceDay(calme.id, deFixe(2), catalogueDuProcessus())).toBe(second.id);
+    expect(meteoDeMer(catalogueDuProcessus())).toMatchObject({ windTickThreshold: 2, windTicksPerDay: 1 });
   });
 
   it('la fiche Disponibilité & Troc ÉDITÉE : `rollAvailability`, `barterRatio` et `colonneDeLaTaille` la lisent', () => {

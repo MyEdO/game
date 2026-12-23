@@ -3,6 +3,7 @@
  * espèces et listes du CRB, gains des premiers tirages, méthodes de Caractéristiques, Augmentations de +5 et leur
  * plafond, héros construit. CRB 005-016
  */
+import { adresseDeCreation } from '../../engine/adresseDeCreation';
 import { describe, it, expect } from 'vitest';
 import { idsDeTest } from '../../engine/idsDeTest.testkit';
 import { fortuneMax } from '../../engine/talentEffects';
@@ -14,12 +15,13 @@ import { catalogueDeTest, livreDe } from '../../data/schemas/catalogue/catalogue
 import { catalogueDuBanc } from '../banc.testkit';
 import type { CharKey, Combatant } from '../../engine/types';
 import {
-  newDraft, stepIds, especesOffertes, draftSpecies, avecLeJetDEspece, avecLeJetDeCarriere, rerollDraftChars, withSpecies, withCareer,
-  withCharMode, withCompteur, withDotationDuNiveauSuivant, withSpeciesSkillTier, gainDEspece, gainDeCarriere, gainDeLaMethode, ohFickleFate,
+  newDraft, stepIds, especesOffertes, draftSpecies, avecLeJetDEspece, avecLeJetDeCarriere, caracteristiquesARelancer, withSpecies, withCareer,
+  desDesDotations, dotationsDuBrouillon, withCharMode, withCompteur, withDotationDuNiveauSuivant, withSpeciesSkillTier, gainDEspece, gainDeCarriere, gainDeLaMethode, ohFickleFate,
   bornesDuCompteur, repartition, careerSkillEntries, careerCharKeys, validateStep, buildHero, draftWealth, draftChars, speciesSkillRefs, historiqueDuHeros,
   type CreatorDraft,
 } from './brouillon';
 import { avecLesFaces, avecLesJets, brouillonAuxJets } from './remplir.testkit';
+import { apresLeGeste, rubriquesDeLaPage } from './vueDeLaCreation';
 
 const livre = livreDe(catalogueDuBanc());
 const catDeBase = catalogueDeTest(livre);
@@ -90,12 +92,29 @@ describe('premiers tirages gardés', () => {
     const d = avecLesFaces(tire(7, GARDE));
     expect(ohFickleFate(d, cat)).toBe(1);
     expect(ohFickleFate(withCharMode(d, 'reassigne'), cat)).toBe(0);
-    expect(ohFickleFate(rerollDraftChars(d), cat)).toBe(0);
+    expect(ohFickleFate(caracteristiquesARelancer(d), cat)).toBe(0);
     expect(ohFickleFate(withSpecies(d, 'nains'), cat)).toBe(0);
     const h = buildHero(brouillonAuxJets(d, 'presentation', cat), idsDeTest, 'garde', cat);
     const humain = especesCrb.find((e) => e.id === 'humains-reiklander')!;
     expect(h.fate).toBe(humain.fate + 1);
     expect(h.fortuneDeBase).toBe(humain.fortune + 1);
+  });
+});
+
+describe('les dotations du niveau 2 retenues se rendent (CRB 013 l.11-15)', () => {
+  const catCrb = catalogueDeTest({ ...livre, regles: { 'creation-5e': true, 'carrieres-crb': true } });
+
+  it('le quota tombé à 0 par un changement d’espèce ou un quatrième jet, le choix reste offert pour les rendre, sans en offrir de neuve', () => {
+    const jet = { roll: 1, id: 'colporteur-5e' };
+    const d = [0, 1].reduce((b, i) => withDotationDuNiveauSuivant(b, i, catCrb), { ...withCareer(withSpecies(newDraft(3, catCrb), 'humains-reiklander'), jet.id), careerRolls: [jet] });
+    for (const sansGain of [withSpecies(d, 'halflings'), { ...d, careerRolls: [jet, jet, jet, jet] }]) {
+      let cur: CreatorDraft = sansGain;
+      const options = () => rubriquesDeLaPage(cur, 'career', {}, catCrb).flatMap((r) => (r.genre === 'choix' && r.id === 'dotationsDuNiveauSuivant' ? r.options : []));
+      expect(validateStep(cur, 'career', catCrb)).toEqual({ motif: 'dotationsDuNiveauSuivant', n: 0, actuel: 2 });
+      expect(options().map((o) => [o.choisie, o.refus === null])).toEqual(options().map((_, i) => (i < 2 ? [true, true] : [false, false])));
+      for (let o = options().find((x) => x.choisie); o; o = options().find((x) => x.choisie)) cur = apresLeGeste(cur, o.geste, catCrb);
+      expect([cur.dotationsDuNiveauSuivant, validateStep(cur, 'career', catCrb), options()]).toEqual([[], null, []]);
+    }
   });
 });
 
@@ -105,7 +124,7 @@ describe('caractéristiques (CRB 014 l.5-21)', () => {
     expect(gainDeLaMethode(d, 'tire', cat)).toEqual({ bonusDeCarriere: 6 });
     expect(gainDeLaMethode(d, 'reassigne', cat)).toEqual({ bonusDeCarriere: 3 });
     expect(gainDeLaMethode(d, 'repartition', cat)).toEqual({});
-    expect(gainDeLaMethode(rerollDraftChars(d), 'tire', cat)).toEqual({});
+    expect(gainDeLaMethode(caracteristiquesARelancer(d), 'tire', cat)).toEqual({});
     expect(repartition(d, 'augmentation', cat)).toEqual({ total: 0, quota: 6 });
     const [k] = careerCharKeys(d, cat) as CharKey[];
     const alloue = withCompteur(d, { genre: 'augmentation', k }, 6, cat);
@@ -166,10 +185,33 @@ describe('héros construit', () => {
   });
 
   it('richesse : terme fixe plus les dés du Standing (CRB 016 l.15-21)', () => {
-    const d = humainGarde();
-    const { faces, montant } = draftWealth(d, undefined, cat);
-    expect(faces).toHaveLength(1);
-    expect(montant.silver).toBe(10 + faces[0]);
+    const d = { ...humainGarde(), facesDeLaBourse: [7, 9] };
+    expect(draftWealth(d, undefined, cat)).toEqual({ faces: [7], montant: { gold: 0, silver: 17, brass: 0 } });
+  });
+});
+
+describe('dotations du niveau 2 rendues (CRB 013 l.11-15)', () => {
+  const dot = adresseDeCreation.dotation;
+  const colporteur = (retenues: number[]): CreatorDraft => ({ ...withCareer(withSpecies(brouillon5e(1), 'humains-reiklander'), 'colporteur-5e'), careerRolls: [{ roll: 1, id: 'colporteur-5e' }], dotationsDuNiveauSuivant: retenues });
+  const rang = dotationsDuBrouillon(colporteur([]), cat).length;
+  /** Au niveau 2 : 0, un emplacement « ou » ; 2, une dotation à dés. */
+  const adresses = (d: CreatorDraft) => desDesDotations(d, cat).map((x) => x.adresse);
+
+  it('témoin : la dotation à dés retenue après l’emplacement « ou » change d’adresse quand il se rend', () => {
+    expect(adresses(colporteur([0, 2]))).toContain(dot([rang + 1]));
+    expect(adresses(colporteur([2]))).toContain(dot([rang]));
+  });
+
+  it('rendue, une dotation emporte ses choix et ses totaux ; ceux des dotations retenues après elle passent à leur nouvelle adresse, les autres restent', () => {
+    const [commune] = adresses(colporteur([]));
+    const d = { ...colporteur([0, 2]), trappingChoices: { [dot([rang])]: 1 }, jetsDesDotations: { [commune]: 12, [dot([rang + 1])]: 88 } };
+    const sansOu = withDotationDuNiveauSuivant(d, 0, cat);
+    expect([sansOu.dotationsDuNiveauSuivant, sansOu.trappingChoices, sansOu.jetsDesDotations]).toEqual([[2], {}, { [commune]: 12, [dot([rang])]: 88 }]);
+    const inverse = { ...colporteur([2, 0]), trappingChoices: { [dot([rang + 1])]: 1, [dot([rang + 1, 1])]: 'imbrique' }, jetsDesDotations: { [commune]: 12, [dot([rang])]: 88 } };
+    const sansDes = withDotationDuNiveauSuivant(inverse, 2, cat);
+    expect([sansDes.dotationsDuNiveauSuivant, sansDes.trappingChoices, sansDes.jetsDesDotations]).toEqual([[0], { [dot([rang])]: 1, [dot([rang, 1])]: 'imbrique' }, { [commune]: 12 }]);
+    const derniere = withDotationDuNiveauSuivant(d, 2, cat);
+    expect([derniere.trappingChoices, derniere.jetsDesDotations], 'la dernière rendue ne déplace rien').toEqual([{ [dot([rang])]: 1 }, { [commune]: 12 }]);
   });
 });
 
@@ -204,13 +246,11 @@ const TEMOINS: Record<string, () => CreatorDraft> = {
 };
 
 describe('historique du héros 5e', () => {
-  it('ni Motivation ni Ambition en texte libre, sur le héros bâti comme au brouillon rouvert (CRB 116 l.35 ; MyEdO/game#7315)', () => {
-    const d = { ...brouillonAuxJets(humainGarde(), 'presentation', cat), motivation: 'Foi', ambitionShort: 'Survivre', ambitionLong: 'Régner' };
+  it('aucune Motivation sur le héros bâti comme au brouillon rouvert (CRB 116 l.35 ; MyEdO/game#7315)', () => {
+    const d = { ...brouillonAuxJets(humainGarde(), 'presentation', cat), motivation: 'sigmar' };
     const h = buildHero(d, idsDeTest, 'x', cat);
-    expect({ motivation: h.motivation, ambitionShort: h.details?.ambitionShort, ambitionLong: h.details?.ambitionLong })
-      .toEqual({ motivation: undefined, ambitionShort: undefined, ambitionLong: undefined });
-    expect(historiqueDuHeros({ ...h, motivation: 'Foi', details: { ...h.details, ambitionShort: 'Survivre', ambitionLong: 'Régner' } }))
-      .toEqual({ motivation: '', ambitionShort: '', ambitionLong: '' });
+    expect(h.motivation).toBeUndefined();
+    expect(historiqueDuHeros({ ...h, motivation: 'sigmar' })).toEqual({ motivation: '' });
   });
 });
 

@@ -310,11 +310,11 @@ En plus du danger que représentent ces démons, les Personnages sont également
 
 Il vous est possible d'introduire quelques rencontres et évènements de façon à ajouter un peu de piquant à la fuite des Personnages. Leur nature vous appartient entièrement, mais voici quelques suggestions :
 
-- 0 Des cavaliers paniqués foncent vers les Personnages en renversant tout le monde sur leur passage.
-- 0 Un régiment de soldats et de gardes, fort de près de 40 hommes, se fraye un chemin à travers la foule en direction de l'Ostendamm pour combattre cette menace du mieux qu'il le peut. Ils appellent tous les citoyens valides à prendre les armes et à les suivre.
-- 0 La main massive du démon majeur s'abat à quelques mètres des Personnages et ramasse une vingtaine de personnes pour les enfourner dans l'une de ses immenses gueules béantes.
-- 0 Une plaque d'égout s'ouvre et des gens s'y réfugient pour échapper à l'attaque du Chaos. Il se peut que les égouts soient plus sûrs que les rues, à moins qu'ils ne soient déjà pleins de ces démons engendrés par le feu rose.
-- 0 Un sorcier lumineux se dresse sur un toit. Un rayon crépitant d'énergie blanche se dirige vers la forme qui se tient au-dessus de la porte, mais se dissipe avant de l'atteindre. Le démon majeur interrompt un instant son repas et se tourne vers le sorcier, qui se transforme soudainement en boule de feu rose vif et s'écrase au milieu de la foule.
+- Des cavaliers paniqués foncent vers les Personnages en renversant tout le monde sur leur passage.
+- Un régiment de soldats et de gardes, fort de près de 40 hommes, se fraye un chemin à travers la foule en direction de l'Ostendamm pour combattre cette menace du mieux qu'il le peut. Ils appellent tous les citoyens valides à prendre les armes et à les suivre.
+- La main massive du démon majeur s'abat à quelques mètres des Personnages et ramasse une vingtaine de personnes pour les enfourner dans l'une de ses immenses gueules béantes.
+- Une plaque d'égout s'ouvre et des gens s'y réfugient pour échapper à l'attaque du Chaos. Il se peut que les égouts soient plus sûrs que les rues, à moins qu'ils ne soient déjà pleins de ces démons engendrés par le feu rose.
+- Un sorcier lumineux se dresse sur un toit. Un rayon crépitant d'énergie blanche se dirige vers la forme qui se tient au-dessus de la porte, mais se dissipe avant de l'atteindre. Le démon majeur interrompt un instant son repas et se tourne vers le sorcier, qui se transforme soudainement en boule de feu rose vif et s'écrase au milieu de la foule.
 
 108
 
@@ -323,7 +323,7 @@ Il vous est possible d'introduire quelques rencontres et évènements de façon 
 
 **L'Ennemi dans l'Ombre** peut très mal se terminer, et le traumatisme d'avoir été confronté au pire de ce que les Royaumes du Chaos ont à offrir est durable. Notez le nombre de Tests de Terreur auquel échoue chaque Personnage au cours du final, et faites-en le total. Après la fin de l'aventure, demandez à chaque Personnage d'effectuer un Test de **Calme Intermédiaire (+0)**. Une réussite diminue le total de 1. Chaque DR supplémentaire obtenu le diminue d'1 de plus. Les Personnages dont le total est supérieur à 0 après ce Test développent un Trauma personnalisé, comme il est indiqué dans **WFJDR**, page 191.
 
-0 Plusieurs bâtiments ont pris feu, et l'un d'eux s'effondre sur la foule à quelques dizaines de centimètres du groupe. Chaque Personnage doit effectuer un Test d'**Esquive Intermédiaire (+0)** ou perdre 1d10 + 5 Points de Blessure, modifiés par le Bonus d'Endurance et les PA comme d'habitude. Si un 9 est obtenu au dé, le Personnage concerné gagne également 1 Point de Corruption.
+- Plusieurs bâtiments ont pris feu, et l'un d'eux s'effondre sur la foule à quelques dizaines de centimètres du groupe. Chaque Personnage doit effectuer un Test d'**Esquive Intermédiaire (+0)** ou perdre 1d10 + 5 Points de Blessure, modifiés par le Bonus d'Endurance et les PA comme d'habitude. Si un 9 est obtenu au dé, le Personnage concerné gagne également 1 Point de Corruption.
 
 Même si vous ne devriez pas faciliter la tâche des Personnages, gardez à l'esprit qu'ils doivent pouvoir s'échapper à condition de ne pas faire de bêtises, et qu'il est préférable d'éviter d'anéantir le groupe. Néanmoins, leur faire dépenser des points de Destin et de Résilience n'est pas seulement approprié, c'est inévitable.
 
@@ -333,8 +333,8 @@ Même si vous ne devriez pas faciliter la tâche des Personnages, gardez à l'es
 
 En plus des PX accordés pour une bonne interprétation, vous devriez octroyer les PX suivants :
 
-- 0 200 points + 1 Point de Destin pour avoir interrompu le rituel.
-- 0 50 points pour avoir survécu à la destruction de Bögenhafen si le rituel a été accompli jusqu'au bout.
+- 200 points + 1 Point de Destin pour avoir interrompu le rituel.
+- 50 points pour avoir survécu à la destruction de Bögenhafen si le rituel a été accompli jusqu'au bout.
 
 ## **Répercussions**
 
@@ -406,11 +406,11 @@ Si le rituel va à son terme, Gideon n'entre plus dans la fosse avec jubilation.
 Si vous décidez que Gideon est en vérité le Changelin, les retombées de cette option seront abordées dans le **Compagnon de L'Empire en Ruines**, où l'impact du Changelin sur la fin de la campagne est examiné plus en détail.
 
 <span id="page-110-0" data-folio="111"></span>
-- 0 Les Personnages disposent de la lettre envoyée par Etelka Herzen (voir page 153) qui peut les amener à se diriger vers Nuln et les Crêtes Noires.
-- 0 Le chasseur de primes Adolphus Kuftsos était actif en deux endroits et les aventuriers pourraient chercher à savoir ce sur quoi il travaillait. Ce qui peut les amener à Weissbruck pour retrouver ses hommes de main Bengt, Gurt et Willi, ou tenter de savoir qui se cache derrière les mystérieuses initiales Q.F.
-- 0 Des Personnages téméraires peuvent choisir de retourner à Altdorf, bien qu'ils y soient toujours recherchés pour le meurtre d'un jeune noble (voir page 101), en pensant qu'ils ont de bonnes chances d'éviter d'être retrouvés dans la métropole surpeuplée. C'est toujours la capitale de l'Empire, dont on dit que les rues sont pavées, sinon d'or, du moins d'occasions en or.
-- 0 Si les Personnages sont toujours en bons termes avec Josef Quartjin, ils peuvent décider de continuer à travailler à bord du *Bérébeli* en attendant de décider de l'endroit où se rendre ensuite. Ayant vendu sa cargaison à Bögenhafen, Josef s'en retourne vers Weissbruck avec une nouvelle cargaison de vins de la région, ou, si le pire est arrivé, un chargement de réfugiés terrifiés.
-- 0 Après avoir démantelé, avec de la chance, un culte du Chaos à Bögenhafen, les Personnages ont peut-être décidé d'assumer leur rôle dans la lutte contre **L'Ennemi Intérieur**, et se lancent sur les traces de la secte de la Main Pourpre en vue de la détruire. Ses agents ayant été vus pour la dernière fois à Altdorf, il s'agit donc de l'endroit le plus logique pour reprendre la piste.
+- Les Personnages disposent de la lettre envoyée par Etelka Herzen (voir page 153) qui peut les amener à se diriger vers Nuln et les Crêtes Noires.
+- Le chasseur de primes Adolphus Kuftsos était actif en deux endroits et les aventuriers pourraient chercher à savoir ce sur quoi il travaillait. Ce qui peut les amener à Weissbruck pour retrouver ses hommes de main Bengt, Gurt et Willi, ou tenter de savoir qui se cache derrière les mystérieuses initiales Q.F.
+- Des Personnages téméraires peuvent choisir de retourner à Altdorf, bien qu'ils y soient toujours recherchés pour le meurtre d'un jeune noble (voir page 101), en pensant qu'ils ont de bonnes chances d'éviter d'être retrouvés dans la métropole surpeuplée. C'est toujours la capitale de l'Empire, dont on dit que les rues sont pavées, sinon d'or, du moins d'occasions en or.
+- Si les Personnages sont toujours en bons termes avec Josef Quartjin, ils peuvent décider de continuer à travailler à bord du *Bérébeli* en attendant de décider de l'endroit où se rendre ensuite. Ayant vendu sa cargaison à Bögenhafen, Josef s'en retourne vers Weissbruck avec une nouvelle cargaison de vins de la région, ou, si le pire est arrivé, un chargement de réfugiés terrifiés.
+- Après avoir démantelé, avec de la chance, un culte du Chaos à Bögenhafen, les Personnages ont peut-être décidé d'assumer leur rôle dans la lutte contre **L'Ennemi Intérieur**, et se lancent sur les traces de la secte de la Main Pourpre en vue de la détruire. Ses agents ayant été vus pour la dernière fois à Altdorf, il s'agit donc de l'endroit le plus logique pour reprendre la piste.
 
 Bien sûr, les joueurs sont surprenants, et le groupe peut décider de partir dans une toute autre direction. Une rumeur sur une épidémie de peste noire, appuyée par une rencontre avec des réfugiés malades, devrait les remettre sur le droit chemin
 

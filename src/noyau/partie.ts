@@ -35,6 +35,8 @@ import { verbeDeJetDe, type RollVerb } from './flowVerbs';
 import type { Cadence } from '../engine/cadence';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { parserSousCatalogue } from '../data/schemas/catalogue/references';
+import { poserLeGroupe } from './marcheDuGroupe';
+import type { Pt } from './monde/path';
 import { patchDeLEquipement } from './monde/carrier';
 import { detientLAutoriteDuJeu } from './netOwnership';
 import { testJeteEnVue, testsJetesMasques } from './jetsEnVue';
@@ -146,6 +148,8 @@ export interface Partie {
   /** Fait entrer le groupe dans la scène construite par l'hôte, le monde gardé (`entrerDansLaSceneConstruite`), comme
    *  tout appel. */
   entrer: (entree: EntreeEnScene) => ResultatDeLAppel;
+  /** Pose le groupe là où l'hôte le mène hors du pas à pas (`poserLeGroupe`) : le visiteur d'une ville. */
+  poserLeGroupe: (lieu: Pt) => ResultatDeLAppel;
   /** Joue un Flow fourni par l'hôte dans la scène d'exploration courante ; son `prix` s'encaisse avant lui, refusé quand les
    *  bourses ne le couvrent pas (`refusDuMontant`). */
   jouerLeFlowDeScene: (entree: { flow: FlowDeScene; label?: string; minutes?: number; prix?: Prix }) => ResultatDeLAppel;
@@ -249,7 +253,7 @@ export function creerPartie(etatInitial: EtatDeJeu, entrees: EntreesDeLaPartie):
     const etat = get();
     const cat = catalogueDu(etat);
     const ids = new Set([...(etat.battle?.combatants ?? []), ...etat.party].map((c) => c.id));
-    return new Map([...ids].map((id) => [id, new Map(marquesDuCombattant(garanti(porteurParId(etat, id), id, 'porteur des marques'), etat.battle, cat).map((m) => [
+    return new Map([...ids].map((id) => [id, new Map(marquesDuCombattant(garanti(porteurParId(etat, id), id, 'porteur des marques'), etat.battle, (autre) => porteurParId(etat, autre), cat).map((m) => [
       cleDeLaMarque(m),
       { type: 'marqueGagnee' as const, porteur: id, marque: m.id, perte: m.perte },
     ]))]));
@@ -391,6 +395,10 @@ export function creerPartie(etatInitial: EtatDeJeu, entrees: EntreesDeLaPartie):
     }),
     entrer: (entree) => appeler('entrer', () => {
       entrerDansLaSceneConstruite(get, entree);
+      return 'appliquee';
+    }),
+    poserLeGroupe: (lieu) => appeler('poserLeGroupe', () => {
+      poserLeGroupe(get, set, lieu);
       return 'appliquee';
     }),
     jouerLeFlowDeScene: ({ flow, label, minutes, prix }) => {

@@ -1996,7 +1996,20 @@
     "talents": [],
     "trappings": [],
     "spells": [],
-    "desc": "Ces créatures reptiliennes à huit pattes sont solitaires et insaisissables. Considérées comme étant l’une des plus anciennes créatures du Chaos, on les dit emplies de tant de malveillance et de venin que même le sol sur lequel elles marchent est empoisonné. Leur morsure est également venimeuse, mais c’est leur regard pétrifiant qui est le plus à craindre.\n\nRarement rencontrés aujourd’hui, les basilics sont des ennemis des plus dangereux. Leurs glandes et leurs organes sont très prisés des Sorciers et Alchimistes. Des chasseurs opportunistes écoutent donc souvent les rumeurs sur la présence de basilics dans les espaces sauvages du Vorbergland, et bien peu en reviennent.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "79",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "basilic",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "ff4b4f589aaaa697"
+        }
+      ]
+    },
     "source": {
       "book": "livre-de-base",
       "page": 317
@@ -2099,7 +2112,20 @@
     "talents": [],
     "trappings": [],
     "spells": [],
-    "desc": "Animées par des lanceurs de Sorts à partir d’immondices des marais et des tourbières, les Bêtes des marais ne sont que des automates parfaitement stupides créés par magie. Vaguement humanoïdes, ils sont constitués de boue, d’os, de branches et de mucus, et nécessitent d’importantes quantités de magie pour conserver leur intégrité. Parfois, ils sont animés par des Sorciers spécialisés dans la Magie de Jade pour servir de gardes du corps ou pour accomplir une tâche spécifique nécessitant de la force brute ou un meurtre aveugle. Ils s’animent parfois de façon autonome, engendrés dans des bassins d’eau stagnante où le flux de Magie a été corrompu. Le Collège de Jade d’Altdorf conserve une vingtaine de ces créatures comme bêtes de somme, qui effectuent des corvées pour les Magisters supérieurs, maintenues par la focalisation incessante de douzaines d’apprentis.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "79",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "bete-des-marais",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "9ce662ef0360f8e8"
+        }
+      ]
+    },
     "appearance": {
       "species": "bete-des-marais"
     },
@@ -2201,7 +2227,20 @@
     "talents": [],
     "trappings": [],
     "spells": [],
-    "desc": "Avec leur tête d’aigle et leur corps de lion, les demigriffons sont de puissantes créatures au port altier. Ils arpentent les forêts et les prairies de l’Empire, généralement loin des habitations humaines, chassant seuls. Des demigriffons captifs sont utilisés par les ordres de chevaliers les plus indomptables de l’Empire comme destriers de guerre. Contrairement aux plus grandes montures monstrueuses, généralement capturées jeunes et élevées en captivité, la capture d’un demigriffon adulte est un rite de passage dans certains ordres.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "79",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "demigriffon",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "352aeaa1e9c46448"
+        }
+      ]
+    },
     "specialisationDeDressage": "demigriffon",
     "source": {
       "book": "livre-de-base",
@@ -2338,7 +2377,20 @@
     "talents": [],
     "trappings": [],
     "spells": [],
-    "desc": "Les dragons régnaient sur les cieux bien avant que les anciennes races n’arpentent le monde connu. Même si les dragons d’aujourd’hui ne sont plus que l’ombre de leurs frères, ils demeurent parmi les créatures connues les plus puissantes de l’Empire.\n\nLes quelques anciens dragons survivants sont immenses et sortent rarement de leur léthargie. S’ils prennent ombrage de la présence d’un petit groupe d’aventuriers, ces derniers ne pourront pas faire grand-chose pour lui résister.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "79",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "dragon",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "914f38c31708c30a"
+        }
+      ]
+    },
     "source": {
       "book": "livre-de-base",
       "page": 319
@@ -2422,7 +2474,20 @@
     "talents": [],
     "trappings": [],
     "spells": [],
-    "desc": "Les Fimirs sont des créatures reptiliennes discrètes, pourvues d’un seul oeil. Ils chassent dans les recoins sombres des marais et des tourbières de l’ouest du Reikland, mais fuient la lumière du soleil. Les Fimirs n’apparaissent habituellement qu’à l’aube ou au crépuscule, ou sous le couvert de la brume et du brouillard pour traquer des victimes à des fins mystérieuses. Des sorcières humaines inconscientes ou suffisamment désespérées pour se mêler des affaires des démons ont été appelées pour rechercher un Fimir dans le but de mettre au jour ses pernicieux mystères, car on prétend qu’elles invoquent et contrôlent ces entités. Et quant à savoir s’il est plus risqué de traiter avec les Puissances de la Ruine ou avec le Fimir, à chacun de le décider. Les Fimirs forment une société matriarcale. Le chef de chaque clan est une puissante sorcière appelée meargh, aidée par un groupe de lanceurs de Sorts inférieurs appelés dirach. La majorité des membres du clan sont d’humbles sheals, qui sont protégés par une caste de guerriers, les fimms, aux queues garnies de pointes et de boules osseuses, utilisées pour briser les membres des adversaires imprudents.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "79",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "fimir",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "fa1a23c8b355ba87"
+        }
+      ]
+    },
     "source": {
       "book": "livre-de-base",
       "page": 319
@@ -2526,7 +2591,20 @@
     "talents": [],
     "trappings": [],
     "spells": [],
-    "desc": "Les géants sont des créatures solitaires qui évitent généralement la civilisation. La plupart chassent dans les endroits éloignés et montagneux entourant l’Empire ou se cachent dans des grottes et des ruines oubliées, loin des peuples plus petits, bien qu’ils migrent parfois dans les contreforts à la recherche de nourriture. Ils ont la réputation d’être belliqueux et féroces, à cause de leur taille impressionnante, de leur régime alimentaire à base de bétail et de leur association avec des armées peaux-vertes en maraude qui les asservissent. En réalité, beaucoup de géants ont un bon fond, sont en proie à des crises de colère et défendent farouchement leur vie privée, mais ne sont pas nécessairement hostiles aux autres.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "79",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "geant",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "92bf605a49ec684d"
+        }
+      ]
+    },
     "source": {
       "book": "livre-de-base",
       "page": 320
@@ -2628,7 +2706,20 @@
     "talents": [],
     "trappings": [],
     "spells": [],
-    "desc": "Avec les pattes avant et les ailes d’un aigle et l’arrière-train d’un grand chat, les griffons sont des bêtes élégantes au port naturellement altier et majestueux. Ils nichent haut dans les montagnes qui entourent l’Empire et sont des tueurs rapides et efficaces, peu enclins à la destruction aveugle de créatures, contrairement aux manticores ou aux hippogriffes. Peut-être à cause de cette apparente noblesse, l’image du Griffon est extrêmement populaire au sein de l’Empire, utilisée sur les blasons, dans l’iconographie religieuse et comme symbole de l’Empire lui-même.\n\nLes griffons sont aussi l’une des bêtes les plus intelligentes. S’ils sont capturés relativement jeunes et soumis à un entraînement approprié, ils peuvent être extrêmement loyaux, capables d’anticiper et d’obéir à une grande variété d’ordres. Ils sont tellement prisés que des chasseurs meurent régulièrement en essayant de se procurer un oeuf de griffon pour le revendre.\n\nLe griffon le plus célèbre du Reikland est sans doute Griffe-de-Mort. Installé dans le Zoo impérial d’Altdorf, il appartenait au Prince héritier du Reikland et aurait paraît-il éclos dans les mains de l’Empereur Karl Franz en personne – ce qui a provoqué l’impression de toutes sortes de dessins humoristiques dans des pamphlets séditieux.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "79",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "griffon",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 2,
+          "sum": "61b35d3d59625928"
+        }
+      ]
+    },
     "source": {
       "book": "livre-de-base",
       "page": 320
@@ -2742,7 +2833,20 @@
     "talents": [],
     "trappings": [],
     "spells": [],
-    "desc": "Particulièrement féroces et territoriaux, les hippogriffes possèdent une tête et des ailes d’aigle, le buste d’un lion et l’arrière-train d’un cheval. Issus le plus souvent des Montagnes Grises, ils attaquent sans provocation, presque imprudents dans leur fureur, déchirant la chair en lambeaux pour la dévorer plus tard. Leur rage est telle que des troupeaux entiers de bétails peuvent être anéantis par un seul hippogriffe, qui s’enfuit ensuite avec ses proies préférées, abandonnant les restes aux charognards.\n\nN’étant pas foncièrement intelligents, lors de la chasse, les hippogriffes ont tendance à tuer tout ce qu’ils voient. Supposant que tout ce qu’ils ne voient plus disparaît à jamais, les victimes réelles des hippogriffes sont relativement peu nombreuses, puisqu’il suffit de trouver une bonne cachette pour leur échapper.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "79",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "hippogriffe",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "543d79aff016f4a4"
+        }
+      ]
+    },
     "source": {
       "book": "livre-de-base",
       "page": 321
@@ -2850,7 +2954,20 @@
     "talents": [],
     "trappings": [],
     "spells": [],
-    "desc": "L’hydre possède plusieurs têtes semblables à celle d’un lézard et un corps massif qui supporte un entrelacs de cous et de têtes qui soufflent une fumée incandescente et mordent férocement. Créatures étrangement tenaces et furtives, les hydres traquent leurs proies sur des kilomètres, mais elles perdent trop souvent patience et chargent, en rugissant de toutes leurs têtes.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "79",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "hydre",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "1caf3f885e4acafb"
+        }
+      ]
+    },
     "source": {
       "book": "livre-de-base",
       "page": 321
@@ -2955,7 +3072,20 @@
     "talents": [],
     "trappings": [],
     "spells": [],
-    "desc": "Le Jabberslythe est une ancienne créature du Chaos qui se cache dans les profondeurs des forêts les plus sombres. Créature démente, le Jabberslythe est un ignoble mélange de crapaud, de dragon de vase et d’insecte, le tout irrigué par un sang noir corrosif qui jaillit à la moindre blessure. Pire encore, tous ceux qui regardent cette horreur perdent l’esprit, baragouinant, se griffant les yeux et riant hystériquement, faisant d’eux des proies faciles pour le Jabberslythe. De plus, il dispose d’une langue collante capable de fouetter et de ramener son prochain repas dans sa gueule béante. En accord avec son apparence, la créature se déplace de façon gauche et balourde, et possède même des ailes, bien trop petites pour réussir à soulever son impressionnant gabarit.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "79",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "jabberslythe",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "242e7d6557dfb742"
+        }
+      ]
+    },
     "source": {
       "book": "livre-de-base",
       "page": 322
@@ -3061,7 +3191,28 @@
     "talents": [],
     "trappings": [],
     "spells": [],
-    "desc": "Heureusement assez rares, les manticores sont féroces à l’extrême, animées par la volonté de débarrasser leur territoire, avec une extraordinaire brutalité, des prédateurs rivaux. Cela signifie que se trouver sur le territoire d’une manticore ne passe pas inaperçu, car des corps d’autres monstres jonchent le sol. La créature possède la tête et le corps déformé d’un grand chat (bien que parfois son visage apparaisse un peu trop humain), les ailes d’une chauve-souris et une queue semblable à un fouet hérissé de barbelés.\n\n*« Quand je voyageais avec les elfes d’Ulthuan, j’ai vu beaucoup de choses qui sidéreraient la plupart des gens. Une fois, j’ai aperçu une manticore, avec au beau milieu de sa crinière de lion un visage de haut elfe ! Je suppose que c’était moins une manticore qu’une elfticore. »*\n\n– Adhemar Fitztancred, Gardien Gris, conteur et menteur",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "79",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "manticore",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "a6656b66c705e5a1"
+        },
+        {
+          "kind": "blocs",
+          "sec": "manticore",
+          "secOcc": 1,
+          "b0": 5,
+          "b1": 6,
+          "sum": "a17871fe4ba7f24b"
+        }
+      ]
+    },
     "source": {
       "book": "livre-de-base",
       "page": 322
@@ -3145,7 +3296,28 @@
     "talents": [],
     "trappings": [],
     "spells": [],
-    "desc": "Les pégases sont de magnifiques chevaux blancs pourvus d’ailes de cygne. Ce sont des voltigeurs acharnés et inépuisables qui se déplacent en grandes hordes dans les hautes montagnes, semblant prendre beaucoup de plaisir à virevolter dans les courants d’air chaud tourbillonnants. Les pégases font de parfaits destriers et beaucoup de guerriers ou d’éclaireurs ont tenté d’en capturer un. Ils sont très intelligents, et certains pensent qu’ils ne se laissent capturer que s’ils le veulent bien, ce qui a fait naître toutes sortes de légendes romantiques fantaisistes insistant sur le fait que seuls les plus dignes ou les plus vertueux pouvaient être choisis.\n\n*« Ouais, les champs sont verdoyants par ici. Ce sont les pégases, vous voyez. Pas besoin d’acheter de l’engrais pour fertiliser, il tombe du paradis, comme un cadeau des dieux. Attention, faut pas rester sous la horde quand elle passe au-dessus. C’est salissant. Très salissant. »*\n\n– Berthold Bruner, fermier et garde-pégase",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "79",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "pegase",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "30eb95d6d4af07bd"
+        },
+        {
+          "kind": "blocs",
+          "sec": "pegase",
+          "secOcc": 1,
+          "b0": 4,
+          "b1": 5,
+          "sum": "669a64175927320a"
+        }
+      ]
+    },
     "specialisationDeDressage": "pegase",
     "source": {
       "book": "livre-de-base",
@@ -3238,7 +3410,20 @@
     "talents": [],
     "trappings": [],
     "spells": [],
-    "desc": "Les pieuvres des tourbières se cachent dans les eaux peu profondes, généralement dans les marécages. Elles y attendent leurs proies dans une immobilité parfaite, capables de sentir les vibrations des créatures en approche, puis surgissent de l’eau boueuse, cherchant à agripper et à noyer en utilisant leurs robustes tentacules. Généralement marbrées de vert et de brun, les pieuvres des tourbières bénéficient d’un camouflage parfaitement adapté aux environnements marécageux, leurs immenses yeux limpides étant souvent le seul indice trahissant leur présence. Beaucoup possèdent des tentacules de six mètres ou plus et un corps de plus d’un mètre quatre-vingt de long, mais des histoires prétendent qu’elles atteignent plusieurs fois cette taille, en particulier si elles ont un apport régulier supplémentaire en viande.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "79",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "pieuvre-des-tourbieres",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "536b91f4d578d827"
+        }
+      ]
+    },
     "source": {
       "book": "livre-de-base",
       "page": 323
@@ -3496,7 +3681,28 @@
     "talents": [],
     "trappings": [],
     "spells": [],
-    "desc": "Les trolls sont des créatures sales et immondes qui infestent tous les coins du Vieux Monde. Prompts à s’adapter à leur environnement, quel que soit leur type, ils sont tous énormes et imposants. Sombres et mus par leurs pulsions alimentaires, ils aiment tout de même amasser des biens et leur repaire peut renfermer des trésors composés d’objets utiles et de valeur… et des restes macabres de leurs repas.\n\nBien qu’il existe beaucoup d’espèces de trolls, ils partagent tous des traits communs : ils sont généralement extrêmement stupides, ce qui signifie que tout ennemi vif d’esprit peut avoir un avantage sur eux ; ils peuvent régénérer, ce qui les rend extrêmement difficiles à tuer ; et ils sont capables de régurgiter leur dernier repas à volonté, vomissant de la bile âcre sur des distances particulièrement impressionnantes – bien qu’ils répugnent à le faire, car la faim les tenaille alors.\n\n*« Je vous assure, monsieur, que nous avons mené de nombreuses études sur le sujet, et nous avons perdu certains de nos plus braves taxonomistes dans cette entreprise. Il y a précisément vingt-trois espèces de trolls dans l’Empire en ce moment – y compris dix-sept sous-espèces et deux observations non vérifiées, pas encore classifiées. Ce niveau de détail est exactement ce pourquoi la Société impériale a été créée : nous savons que nos chiffres sont exacts. »*\n\n– Ignatius de Nuln, homme de lettres",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "79",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "troll",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "346b1f3addf747ad"
+        },
+        {
+          "kind": "blocs",
+          "sec": "troll",
+          "secOcc": 1,
+          "b0": 7,
+          "b1": 8,
+          "sum": "0429d467d0c1969a"
+        }
+      ]
+    },
     "source": {
       "book": "livre-de-base",
       "page": 324
@@ -3605,7 +3811,20 @@
     "talents": [],
     "trappings": [],
     "spells": [],
-    "desc": "Bien que les incultes les confondent souvent à tort avec des dragons, au-delà de quelques similitudes superficielles, les vouivres nauséabondes n’ont rien de commun avec ces dignes créatures. Charognards lâches et malvoyants, elles ont tendance à assouvir leur énorme appétit en choisissant des créatures sans défense – principalement des moutons et des chèvres –, évitant autant que possible le combat direct. Contrairement aux autres monstres des Montagnes, les vouivres ne sont pas particulièrement territoriales, et se déplacent généralement lorsque leurs zone de chasse sont envahis.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "81",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "vouivre",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "88d53ee486f78a13"
+        }
+      ]
+    },
     "source": {
       "book": "livre-de-base",
       "page": 325
@@ -3703,7 +3922,28 @@
     "talents": [],
     "trappings": [],
     "spells": [],
-    "desc": "Les orcs sont mauvais, brutaux, belliqueux et presque immunisés contre la douleur. Ils possèdent un corps massif et de larges épaules puissantes et ils ne laisseront pas une chose aussi insignifiante que la perte d’un bras faire obstacle à une bonne bagarre. Ils sont taillés pour le combat et n’aiment rien de plus au monde. Quand ils n’ont pas d’ennemis à combattre, ils s’en prennent à des groupes rivaux de peaux-vertes. S’il n’y a pas de groupe rival, ils se battront entre eux. Bien que moins nombreux que les gobelins, ils sont plus grands et plus robustes, et toutes les occasions sont bonnes pour le faire savoir. Les orcs peuvent atteindre des tailles prodigieuses, et les plus grands, les plus forts, les plus robustes et les plus agressifs d’entre eux se voient par conséquent accorder plus de prestige : la force entraîne le pouvoir dans leur société guerrière. Certains orcs chevauchent d’énormes sangliers pendant les batailles, un spectacle assez terrifiant.Nous être les meilleurs.\n\n*« Nous être les meilleurs. Nous pas être foutus gobbos ou stoupides trollz, nous être plus forts ! Et si quoiqu’un dit que nous pas forts, nous taper dur sur foutue tête. »*\n\n– Gurkk Chop’crâne, Chef orc",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "80",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "orc",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "96b8c9f15d7e0086"
+        },
+        {
+          "kind": "blocs",
+          "sec": "orc",
+          "secOcc": 1,
+          "b0": 4,
+          "b1": 5,
+          "sum": "39a0d4878fd5873e"
+        }
+      ]
+    },
     "source": {
       "book": "livre-de-base",
       "page": 325
@@ -3797,7 +4037,28 @@
     "talents": [],
     "trappings": [],
     "spells": [],
-    "desc": "L’instinct de conservation d’un gobelin, rachitique, malveillant, mais également agile et intelligent, ne doit jamais être sous-estimé. Ces créatures sont néanmoins lâches, et se regroupent donc facilement si le nombre leur procure un avantage écrasant. Les gobelins rejoignent souvent les armées d’orcs – pas toujours par choix – s’appropriant opportunément une partie du butin de guerre pendant que les autres prennent part au plus gros du combat.\n\n*« Des gobelins, sire ! Par milliers ! »*\n\n– Lieutenant Bromkopf, 24e Régiment de Fantassins reiklander",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "80",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "gobelin",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "f5a2879c9c69d5f1"
+        },
+        {
+          "kind": "blocs",
+          "sec": "gobelin",
+          "secOcc": 1,
+          "b0": 4,
+          "b1": 4,
+          "sum": "937a3123cee61b58"
+        }
+      ]
+    },
     "source": {
       "book": "livre-de-base",
       "page": 326
@@ -3883,7 +4144,20 @@
     "talents": [],
     "trappings": [],
     "spells": [],
-    "desc": "Créatures écervelées s’apparentant à des chiots excités et incontrôlables, les snotlings sont des charognards et des imitateurs-nés, ramassant des os et des choses brillantes partout où ils passent, ou copiant les actions de tout ce qu’ils voient. Si les gobelins ou les orcs les poussent au conflit, ils se battent en nuées nauséabondes, essayant de submerger leurs ennemis par le poids de leur nombre. Pour cela, ils trouvent toutes sortes de substances répugnantes et toxiques, comme des champignons vénéneux ou des déjections, à lancer sur leurs ennemis.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "80",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "snotling",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "d5577ddf81598294"
+        }
+      ]
+    },
     "source": {
       "book": "livre-de-base",
       "page": 326
@@ -4182,7 +4456,20 @@
     "talents": [],
     "trappings": [],
     "spells": [],
-    "desc": "Les Banshees sont les vestiges spectraux de sorcières autrefois puissantes dont les esprits sont imprégnés de l’énergie fétide de Dhar. Leur après-vie sans repos est tourmentée par le chagrin et l’amertume, un vide béant dans leurs âmes qui les pousse à émettre des hurlements déchirants, assez terrifiants et puissants pour plonger dans la folie ceux qui l’entendent, ou même arrêter leur coeur.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "82",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "banshee",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "6a8d339c30127461"
+        }
+      ]
+    },
     "source": {
       "book": "livre-de-base",
       "page": 327
@@ -4296,7 +4583,20 @@
     "talents": [],
     "trappings": [],
     "spells": [],
-    "desc": "La plupart des vampires dissimulent leur besoin de sang sous une apparence de civilité et de savoir-vivre, se définissant eux-mêmes comme les aristocrates des morts-vivants. Cependant, certains fuient leur côté humain et embrassent la bête qui les habite. Ces chauve-souris vampires, les Varghulfs, sont des créatures cruelles et sauvages, abandonnées à l’autosatisfaction animale. Elles se manifestent sous la forme de grandes bêtes aux allures de chauve-souris, se délectant de leur besoin primaire de sang.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "82",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "chauve-souris-vampire-varghulf",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "894c7972bcecf3bf"
+        }
+      ]
+    },
     "source": {
       "book": "livre-de-base",
       "page": 327
@@ -4382,7 +4682,20 @@
     "talents": [],
     "trappings": [],
     "spells": [],
-    "desc": "Les fantômes sont les esprits d’âmes tourmentées, mortes alors que leurs affaires terrestres n’étaient pas réglées. Tout comme les squelettes et les zombies, les fantômes peuvent être invoqués par des vampires ou des nécromanciens, ou peuvent hanter des régions imprégnées de Dhar. Dans des cas exceptionnels, des esprits particulièrement déterminés peuvent se frayer un chemin depuis le Royaume de Morr pour poursuivre leurs propres affaires, bien que de tels événements attirent rapidement l’attention du Culte de Morr ou des Magisters de l’Ordre d’Améthyste. Lorsqu’ils sont invoqués grâce aux arts nécromantiques, les fantômes se regroupent, formant de grandes armées d’esprits qui fondent sur leurs ennemis. Ils répandent la peur et la désolation sur leur passage.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "82",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "fantome",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "60f76442dca7d777"
+        }
+      ]
+    },
     "source": {
       "book": "livre-de-base",
       "page": 328
@@ -4456,7 +4769,20 @@
     "talents": [],
     "trappings": [],
     "spells": [],
-    "desc": "Parmi les êtres les plus pitoyables du Vieux Monde, les goules de crypte sont des créatures voûtées et hideuses, à la peau cireuse et sale, et dont les dents jaunes bien aiguisées sont capables de déchirer la chair de leurs victimes. Les goules sont attirées par les énergies magiques de Shyish et Dhar, ce qui signifie dans les faits qu’elles tournent autour des cimetières, des cryptes et des champs de bataille.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "82",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "goule-de-crypte",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "abb6b5bc13ba967b"
+        }
+      ]
+    },
     "source": {
       "book": "livre-de-base",
       "page": 328
@@ -4562,7 +4888,20 @@
     "talents": [],
     "trappings": [],
     "spells": [],
-    "desc": "Quand la terre restitue les morts, il n’y a pas que les humains qui se relèvent : parodies macabres de loups géants aux yeux rougeoyants, aux lambeaux de chairs tombant de leurs carcasses putréfiées, les loups funestes rôdent la nuit pour le compte de leurs maîtres nécromanciens. Dans le Reikland, on dit qu’ils parcourent les forêts hantées des Hägercrybs quand Morrslieb est pleine, à la recherche d’une proie pour assouvir leur insatiable faim, rongés par un appétit de chair fraîche et un instinct accru pour l’odeur du sang.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "82",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "loup-funeste",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "a17c9902cee3e3cd"
+        }
+      ]
+    },
     "source": {
       "book": "livre-de-base",
       "page": 328
@@ -4656,7 +4995,20 @@
     "talents": [],
     "trappings": [],
     "spells": [],
-    "desc": "Les spectres de cairn sont des esprits particulièrement puissants, les restes spectraux d’aspirants nécromanciens qui ont cherché à prolonger leur existence grâce à la magie sombre. De leur vivant, ils étaient obstinés ; dans la mort, leur volonté malveillante les pousse à exercer une terrible vengeance sur les âmes ardentes des vivants. Beaucoup de ces spectres hantent les cairns couverts de brume qui parsèment le paysage de l’Empire, tels que les Hägercrybs déchues.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "82",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "spectre-de-cairn",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "a5f9b80cf99ca657"
+        }
+      ]
+    },
     "source": {
       "book": "livre-de-base",
       "page": 329
@@ -4750,7 +5102,28 @@
     "talents": [],
     "trappings": [],
     "spells": [],
-    "desc": "Les squelettes sont les restes décharnés de ceux qui sont morts depuis longtemps, réanimés, parodies de vivants, par une magie sombre pour arpenter la terre. Ceux qui sont morts sans recevoir le repos accordé par les rituels de Morr, le dieu de la Mort, peuvent être ressuscités sous cette forme par un nécromancien suffisamment puissant. Totalement dépourvus d’intelligence, les squelettes combattent jusqu’à ce que leurs os soient réduits en miettes. Leur ténacité n’a rien à voir avec du courage, ils n’ont tout simplement peur de rien, et ne peuvent pas être tués puisqu’ils ne sont vivants.\n\n*« J’ai soulevé le lourd couvercle, m’attendant à découvrir le sublime masque mortuaire en or de Khetanken. Mais on nous avait mal renseignés. Une main osseuse a jailli et m’a saisi par le cou. Surpris, j’ai lâché le couvercle, et la main et l’avant-bras ont été sectionnés, piégeant la créature dans le sarcophage. Mais la main persistait à m’étrangler, serrant si fort mon pauvre cou que je pouvais à peine respirer ! J’ai pensé que ma dernière heure était arrivée. C’est alors que soeur Célestine a jeté de l’eau bénite sur la chose qui est redevenue inerte. Je m’en sers pour me gratter le dos à présent. »*\n\n– Hubert Karter, Pilleur de tombes",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "82",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "squelette",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "1d10ddc6f51ea233"
+        },
+        {
+          "kind": "blocs",
+          "sec": "il-est-vivant-vivant",
+          "secOcc": 1,
+          "b0": 3,
+          "b1": 4,
+          "sum": "9c96e9fb4e99d472"
+        }
+      ]
+    },
     "source": {
       "book": "livre-de-base",
       "page": 329
@@ -4881,7 +5254,20 @@
     "talents": [],
     "trappings": [],
     "spells": [],
-    "desc": "Les vampires se considèrent comme les rois de la nuit. Beaucoup peuvent passer pour des humains, certains opérant même durant de longues périodes parmi les vivants. Malgré leur apparence extérieure humaine, aucun coeur ne bat sous leur peau pâle, et au lieu des faims de mortels, ils souffrent d’une soif incessante de sang. Les vampires du Vieux Monde sont en fin de compte tous issus de lignées anciennes, apparues il y a des millénaires dans le Sud. Beaucoup sont extrêmement fiers de leur héritage, des traits et traditions qui les différencient des autres. Les vampires de lignées différentes sont souvent de grands rivaux, mais ils sont assez intelligents pour se rassembler quand cela devient nécessaire pour faire face aux ennemis les plus importants.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "82",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "vampire",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "fddb07da39f9ec01"
+        }
+      ]
+    },
     "source": {
       "book": "livre-de-base",
       "page": 330
@@ -4985,7 +5371,20 @@
     "talents": [],
     "trappings": [],
     "spells": [],
-    "desc": "Comme les squelettes, les zombies sont des créatures mortes-vivantes réanimées et maintenues « en vie » par d’ignobles magies. Contrairement aux squelettes, ils sont morts si récemment qu’une grande partie de leur corps subsiste encore, la chair malade et pourrissante s’affaissant sur leurs organes boursouflés et envahis par les vers. Quand ils combattent, leur chair et leurs organes se détachent de leurs os, libérant des effluves nauséabondes et toxiques, suffisamment puissantes pour retourner l’estomac de quiconque, à part, peut-être, celui des soldats les plus endurcis.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "82",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "zombie",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "3b49900ba9b43d0a"
+        }
+      ]
+    },
     "source": {
       "book": "livre-de-base",
       "page": 330
@@ -5083,7 +5482,20 @@
     "talents": [],
     "trappings": [],
     "spells": [],
-    "desc": "Les chamanes-brays sont nés avec la capacité de manier les pouvoirs du Chaos, qu’ils utilisent avec un talent terrifiant. Ils n’ont jamais besoin de se défendre eux-mêmes contre les autres membres de la horde, ce qui est exceptionnel chez les hommes-bêtes. Personne n’oserait les attaquer puisqu’ils représentent la volonté des Dieux Sombres en personne.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "83",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "chamane-bray",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "9cd53569c8631f8e"
+        }
+      ]
+    },
     "source": {
       "book": "livre-de-base",
       "page": 331
@@ -5188,7 +5600,20 @@
     "talents": [],
     "trappings": [],
     "spells": [],
-    "desc": "Les gors, les hommes-bêtes les plus courants, hantent presque chaque forêt du Vieux Monde. Leur apparence varie considérablement, mais tous allient des traits bestiaux et humains, souvent avec la tête et les jambes d’un bouc et le torse et les bras d’un humain. La seule caractéristique commune à tous les Gors est une grande paire de cornes – les plus grandes sont les meilleures, car elles indiquent le statut parmi les hommes-bêtes –, un trait qui les différencie des ungors et des changepeaux.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "83",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "gor",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "d7dd9a41ccc52ea8"
+        }
+      ]
+    },
     "source": {
       "book": "livre-de-base",
       "page": 332
@@ -5288,7 +5713,20 @@
     "talents": [],
     "trappings": [],
     "spells": [],
-    "desc": "Les minotaures semblables à des taureaux, énormes et massifs, dominent même les plus grands bestigors. Les hordes possédant un grand contingent de minotaures se considèrent comme particulièrement bénies par les Dieux Sombres. Les hommes-bêtes se rassemblent autour des minotaures car leur présence imposante insuffle du courage même aux plus petits d’entre eux.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "83",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "minotaure",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "148bf8cba7895cbe"
+        }
+      ]
+    },
     "source": {
       "book": "livre-de-base",
       "page": 332
@@ -5384,7 +5822,20 @@
     "talents": [],
     "trappings": [],
     "spells": [],
-    "desc": "Les ungors possèdent des cornes vestigiales ou très courtes, et ils sont donc à peine considérés comme des « gors » par le reste de la horde. Certains possèdent même des visages semblables à ceux des humains, faisant d’eux des infiltrés efficaces, mais aussi des cibles faciles aux moqueries. En effet, les ungors sont durement traités par les gors, et sont souvent chétifs et mal nourris par rapport à leurs frères aux plus grandes cornes, ce qui en fait des créatures aigries, enclines à reporter leur jalousie sur les autres.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "83",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "ungor",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "f7a351e947755bae"
+        }
+      ]
+    },
     "source": {
       "book": "livre-de-base",
       "page": 332
@@ -5459,7 +5910,20 @@
     "talents": [],
     "trappings": [],
     "spells": [],
-    "desc": "Pour ceux qui ne sont pas atteints par le fléau du Chaos, il ne représente qu’une abomination contre nature, mais pour ceux qu’il affecte, chaque pas vers la damnation, chaque idée les rapprochant du Chaos semble non seulement logique mais indispensable. Certains adeptes particulièrement dévoués des cultes proscrits reçoivent des « dons » de leurs dieux : d’immondes mutations qui les condamneront à mort si les Répurgateurs découvrent leur secret.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "83",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "cultiste",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "46b48bf4272a6a0f"
+        }
+      ]
+    },
     "source": {
       "book": "livre-de-base",
       "page": 333
@@ -5529,7 +5993,20 @@
     "talents": [],
     "trappings": [],
     "spells": [],
-    "desc": "L’un des destins les plus tragiques pour un humain est de succomber à l’influence mutagène du Chaos. Cela peut se produire sans raison aucune, et même des bébés peuvent naître mutants. Lorsque cela se produit, beaucoup de parents ne trouvent pas la force d’assassiner leurs enfants, mais les abandonnent plutôt dans les bois, pour qu’ils meurent ou soient recueillis par d’autres mutants ou hommes bêtes. Peu importe qu’ils soient innocents, tous les mutants sont source de terreur pour le commun des mortels, et la plupart se tournent vers les Dieux Sombres, abandonnés et aigris, ou en finissent avant qu’il ne soit trop tard.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "83",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "mutant",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "77e84461f9b4191e"
+        }
+      ]
+    },
     "source": {
       "book": "livre-de-base",
       "page": 333
@@ -5630,7 +6107,20 @@
     "talents": [],
     "trappings": [],
     "spells": [],
-    "desc": "Énormes brutes lourdement cuirassées, affublées de pointes et d’impressionnants symboles de leurs dieux, les guerriers du Chaos ne sont clairement plus des humains. Plus rien ne subsiste de leur existence passée, et ils n’existent que pour servir leur sombre maître, et rien d’autre.\n\nAlors que la plupart des guerriers du Chaos sont des maraudeurs couverts de gloire venant des régions loin au nord, quelques cultistes privilégiés peuvent se voir attribuer une armure du Chaos par les Dieux Sombres, leur conférant une grande puissance, avec obligation de ne jamais l’ôter du reste de leur vie. Comme peu de guerriers les surpassent, et qu’aucun chevalier n’est mieux protégé, leur espérance de vie demeure très longue.\n\n*« Dans le Nord redouté se trouve le plus grand danger. Il est le fruit d’un autre lieu, d’un autre temps, nous attaquant à cause des erreurs et de la malchance de dieux morts depuis longtemps. Il agrippe avidement notre monde, frémissant d’impatience, envoyant des hordes parmi les plus belliqueuses et envieuses : nos propres parents, les tribus de l’Homme. »*\n\n— Phitzer, Sorcière wissenlander",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "84",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "guerrier-du-chaos",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 3,
+          "sum": "87d2a013e548787a"
+        }
+      ]
+    },
     "source": {
       "book": "livre-de-base",
       "page": 334
@@ -5721,7 +6211,20 @@
     "talents": [],
     "trappings": [],
     "spells": [],
-    "desc": "Élus de Khorne, les sanguinaires règnent sur les champs de bataille du Vieux Monde, arrachant crânes et vies en l’honneur du dieu du Sang. Des dents pointues et acérées dépassent de leur monstrueux visage cornu. Leur peau rouge-sang est dure comme l’airain, forgée sur l’enclume de guerres incessantes. Chaque sanguinaire porte une Lame des Enfers, diaboliquement tranchante et trempée dans le sang versé, qu’il manie avec témérité, se délectant du doux plaisir de la tuerie aveugle.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "84",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "sanguinaire-de-khorne",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "9cafa3796ec1f2d4"
+        }
+      ]
+    },
     "source": {
       "book": "livre-de-base",
       "page": 335
@@ -5804,7 +6307,20 @@
     "talents": [],
     "trappings": [],
     "spells": [],
-    "desc": "Comme toutes les créatures du Prince de la Souffrance et du Plaisir, les démonettes de Slaanesh sont aussi belles qu’horribles. Leur allure surnaturelle défiant tout sens et toute rationalité, elles rendent leurs ennemis incapables de résister, tant ils sont charmés par la sensualité de leurs formes monstrueuses. Elles arborent une peau crémeuse et pâle et de grands yeux noir de jais, ainsi qu’une épaisse chevelure flottant au vent et de couleur contre nature. Au lieu de mains, leurs bras sveltes se terminent par des griffes recourbées aux allures de pinces de crabe.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "84",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "demonette-de-slaanesh",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "1aaaa5d68df62503"
+        }
+      ]
+    },
     "source": {
       "book": "livre-de-base",
       "page": 335
@@ -5927,7 +6443,20 @@
     "talents": [],
     "trappings": [],
     "spells": [],
-    "desc": "À bien des égards, les furies du Chaos sont considérées comme des démons sans importance. Elles ne servent aucun dieu en particulier, et ne sont que des manifestations ataviques du Chaos dans sa forme indivisible, primitive et sans personnalité distincte. Leur faiblesse relative, ainsi que le fait qu’aucune puissance du Chaos ne chercherait à se venger si elles étaient maltraitées, font qu’elles sont souvent invoquées par des démonologues novices à la recherche d’un serviteur malléable et utile.\n\nMalgré leur manque de puissance, les furies restent toujours plus fortes que la plupart des humains mortels, et capables de voler rapidement grâce à leurs ailes en cuir. Leur apparence est changeante, comme celle de tous les serviteurs du Chaos, mais elles ont généralement une silhouette grossière qui n’est pas sans évoquer celle d’un homme-bête ailé. Les furies sont souvent caractérisées par un long museau canin, des cornes courtes et pointues, des yeux jaunes brûlants et une peau parsemée de fourrure sombre et d’écailles reptiliennes rouges.\n\nLes furies sont faibles et lâches par nature. Un démonologue peut facilement en lier une afin de délivrer de simples messages ou de s’attaquer à des cibles isolées. Cependant, si on leur confie des tâches trop pénibles, complexes ou dangereuses, elles peuvent devenir rancunières et refuser de coopérer.",
+    "descRef": {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "ch": "13",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "furies-du-chaos",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 2,
+          "sum": "39c211a9febb1392"
+        }
+      ]
+    },
     "source": {
       "book": "ennemi-dans-l-ombre-compagnon",
       "page": 84
@@ -6031,7 +6560,20 @@
     "talents": [],
     "trappings": [],
     "spells": [],
-    "desc": "Les horreurs de Tzeentch sont les rejetons mutants et baragouinant du Changeur de Voies. Monstruosités aux membres multiples, leur forme semble se tordre et se modifier selon les bras, les jambes et les tentacules qui surgissent, serpentant dans l’air à la recherche de proies à emporter dans leurs gueules béantes. Créatures de pure magie, l’air qui les entoure crépite et se déforme avec des énergies arcaniques impies.\n\nLes horreurs roses se délectent du changement et de la magie. Lorsqu’elles sont invoquées, elles rient et gambadent à travers le monde, folâtrant et effectuant des cabrioles enthousiastes. Leur caractère joyeusement anticonformiste leur a souvent valu le surnom de « Couineurs » ou de « Destructeurs tourbillonnants ». Créatures du Chaos brut, elles sont attirées les unes par les autres, amplifiant leur pouvoir mutuel, et conjurant de redoutables éclairs de flammes magiques pour détruire ceux qui sont assez fous pour s’en approcher.\n\nSi une horreur rose reçoit un coup suffisant pour détruire sa manifestation matérielle, elle se divise de manière explosive en deux horreurs bleues, au lieu d’être bannie dans les Royaumes du Chaos. Contrairement à leur homologues roses et rieuses, les horreurs bleues sont maussades et malveillantes, leurs visages déformées par des grimaces et des rictus. Au lieu de rire, leurs gorges surnaturelles grommellent ou marmonnent des malédictions.\n\nSi un groupe de neuf créatures, ou un multiple de neuf, possède le Trait Feu de Tzeentch, alors toutes les créatures mettent leurs ressources en commun et lancent le sort Tempête de feu de Tzeentch. Neuf, bien sûr, est le nombre sacré de Tzeentch.",
+    "descRef": {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "ch": "13",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "horreurs-de-tzeentch",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 3,
+          "sum": "a8e13b5d3f094068"
+        }
+      ]
+    },
     "source": {
       "book": "ennemi-dans-l-ombre-compagnon",
       "page": 85
@@ -6133,7 +6675,20 @@
     "talents": [],
     "trappings": [],
     "spells": [],
-    "desc": "Les horreurs de Tzeentch sont les rejetons mutants et baragouinant du Changeur de Voies. Monstruosités aux membres multiples, leur forme semble se tordre et se modifier selon les bras, les jambes et les tentacules qui surgissent, serpentant dans l’air à la recherche de proies à emporter dans leurs gueules béantes. Créatures de pure magie, l’air qui les entoure crépite et se déforme avec des énergies arcaniques impies.\n\nLes horreurs roses se délectent du changement et de la magie. Lorsqu’elles sont invoquées, elles rient et gambadent à travers le monde, folâtrant et effectuant des cabrioles enthousiastes. Leur caractère joyeusement anticonformiste leur a souvent valu le surnom de « Couineurs » ou de « Destructeurs tourbillonnants ». Créatures du Chaos brut, elles sont attirées les unes par les autres, amplifiant leur pouvoir mutuel, et conjurant de redoutables éclairs de flammes magiques pour détruire ceux qui sont assez fous pour s’en approcher.\n\nSi une horreur rose reçoit un coup suffisant pour détruire sa manifestation matérielle, elle se divise de manière explosive en deux horreurs bleues, au lieu d’être bannie dans les Royaumes du Chaos. Contrairement à leur homologues roses et rieuses, les horreurs bleues sont maussades et malveillantes, leurs visages déformées par des grimaces et des rictus. Au lieu de rire, leurs gorges surnaturelles grommellent ou marmonnent des malédictions.\n\nSi un groupe de neuf créatures, ou un multiple de neuf, possède le Trait Feu de Tzeentch, alors toutes les créatures mettent leurs ressources en commun et lancent le sort Tempête de feu de Tzeentch. Neuf, bien sûr, est le nombre sacré de Tzeentch.",
+    "descRef": {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "ch": "13",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "horreurs-de-tzeentch",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 3,
+          "sum": "a8e13b5d3f094068"
+        }
+      ]
+    },
     "source": {
       "book": "ennemi-dans-l-ombre-compagnon",
       "page": 85
@@ -6414,7 +6969,20 @@
     "talents": [],
     "trappings": [],
     "spells": [],
-    "desc": "La plupart des skavens sont originaires de l’un de leurs nombreux et obscurs clans qui se chamaillent constamment pour des raisons diplomatiques, se poignardent dans le dos, ou encore déclarent la guerre aux autres. Ils agissent généralement sous les ordres de skavens de statuts supérieurs, mais cherchent toujours un moyen d’obtenir une meilleure position, le plus souvent par trahison. Ils revêtent habituellement du cuir moisi ou des vêtements sales, avec des bouts de métal rouillé et terni leur servant d’armure. Les guerriers des clans sont souvent envoyés comme éclaireurs ou pillards pour récupérer des denrées, chercher des malepierres ou rafler des esclaves.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "84",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "guerrier-des-clans",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "27cb956a2a05a643"
+        }
+      ]
+    },
     "source": {
       "book": "livre-de-base",
       "page": 337
@@ -6526,7 +7094,20 @@
     "talents": [],
     "trappings": [],
     "spells": [],
-    "desc": "Les rats ogres sont des brutes imposantes, élevées dans les cavernes sombres de l’Empire souterrain par les Maîtres corrupteurs du clan Molder. Ils sont stupides, mais intrépides et implacables au combat lorsqu’ils sont dirigés par leurs maîtres skavens. Rarement rencontrés seuls, ils ont tendance à accompagner et servir de garde du corps à des prophètes gris, ou autres skavens de renom.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "84",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "rat-ogre",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "73b2f898079aec77"
+        }
+      ]
+    },
     "source": {
       "book": "livre-de-base",
       "page": 337
@@ -6605,7 +7186,20 @@
     "talents": [],
     "trappings": [],
     "spells": [],
-    "desc": "Les combattants d’élite des skavens sont les vermines de choc : plus grands, plus forts, plus endurcis et plus disciplinés que les guerriers des clans. Ils servent de base à tout assaut majeur et constituent les gardes du corps de skavens importants. Les vermines de choc sont généralement lourdement armées et cuirassées, arborant les combinaisons d’armes favorites de leur clan.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "84",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "vermine-de-choc",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "339eec331c694e70"
+        }
+      ]
+    },
     "source": {
       "book": "livre-de-base",
       "page": 337
@@ -13627,7 +14221,28 @@
     "talents": [],
     "trappings": [],
     "spells": [],
-    "desc": "Les technomages qui mènent le clan Skryre au combat mêlent la sorcellerie à la technologie skaven. Ils sont capables de créer des dispositifs pratiques et mortels, quoique hautement instables.\n\nC'est moi que je l'ai fait-fait : le pistolet à malepierre du technomage n'a pas le Défaut Dangereuse.",
+    "descRef": {
+      "book": "zoo-imperial",
+      "ch": "13",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "technomage-du-clan-skryre",
+          "secOcc": 1,
+          "b0": 5,
+          "b1": 5,
+          "sum": "56b84ad006ae9ce7"
+        },
+        {
+          "kind": "blocs",
+          "sec": "technomage-du-clan-skryre",
+          "secOcc": 1,
+          "b0": 3,
+          "b1": 3,
+          "sum": "c8f2df15fe55594e"
+        }
+      ]
+    },
     "source": {
       "book": "zoo-imperial",
       "page": 95
@@ -13815,7 +14430,20 @@
     "talents": [],
     "trappings": [],
     "spells": [],
-    "desc": "En temps normal, la création d'un élémentaire incarné de _Ghur_ nécessite un rituel puissant et complexe mené à bien par un praticien de la magie d'Ambre. Ce rituel a pour composants des crânes monstrueux et des fourrures fraîchement dépecées, ce qui vaut aux créatures qu'il produit le surnom de « Prédateurs sanglants » auprès des sorciers. Il arrive néanmoins qu'un élémentaire se forme spontanément aux alentours de la Source de _Ghur_ à cause de l'extrême concentration de Vent d'Ambre qui y règne.\n\nLe dernier élémentaire ainsi formé est une créature humanoïde gigantesque, couverte de muscles saillants et bariolée de tendons aussi épais que des fouets. Sa tête est un crâne décharné doté de défenses acérées et de bois démesurés. Ses pattes avant sont des serres d'aigle, et ses pattes arrière ressemblent à celles d'un lion. Cette créature représente à la perfection la férocité des prédateurs naturels les plus sauvages. Elle n'a qu'un but : traquer toute créature qui empiète sur son territoire, la mettre en pièces jusqu'à ce qu'elle ne se débatte plus, puis se repaître de sa chair.",
+    "descRef": {
+      "book": "middenheim",
+      "ch": "04",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "predateur-sanglant",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "756e7c6f61e6ac60"
+        }
+      ]
+    },
     "source": {
       "book": "middenheim",
       "page": 115
@@ -13981,7 +14609,7 @@
       "source": {
         "book": "middenheim",
         "page": 116,
-        "note": "MCLB 04 l.20"
+        "note": "MCLB 04 l.31"
       }
     }
   },
@@ -14048,7 +14676,7 @@
       "source": {
         "book": "middenheim",
         "page": 116,
-        "note": "MCLB 04 l.20"
+        "note": "MCLB 04 l.31"
       }
     }
   },
@@ -14098,7 +14726,20 @@
     "talents": [],
     "trappings": [],
     "spells": [],
-    "desc": "Pour quiconque ignore tout du domaine de la nécromancie, rien ne différencie un spectre d'un fantôme. Après tout, il s'agit de deux entités mortes-vivantes éthérées et incorporelles d'apparence et de nature similaires. Leur création aussi est semblable : les deux ont besoin de rites nécromantiques, de fortes concentrations de _Dhar_, et de preuves de volonté inhabituelles de la part d'une âme défunte.\n\nPour certains spécialistes de la nécromancie, un esprit peut prendre la forme d'un spectre s'il essaie d'honorer dans la mort un serment inachevé de son vivant. Mais ce qui différencie réellement les spectres des autres esprits morts-vivants est leur capacité à paralyser leurs victimes.",
+    "descRef": {
+      "book": "middenheim",
+      "ch": "04",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "spectre",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "f56a000ecaa8e949"
+        }
+      ]
+    },
     "source": {
       "book": "middenheim",
       "page": 117
@@ -14600,7 +15241,20 @@
       }
     ],
     "spells": [],
-    "desc": "Ogresse tout à fait quelconque, Ugrik s'est fait connaître après avoir attaqué une caravane de l'Empire qui s'approchait de son camp dans le sud de l'Ostermark. Le convoi essayait en fait d'engager les ogres pour l'aider à faire face aux invasions de goules qui ravageaient alors le Stirland, mais ces derniers, qui n'avaient pas mangé depuis plusieurs heures, n'étaient pas d'humeur à discuter. Pendant cette escarmouche, Ugrik reçut un boulet de canon sur le côté de la tête, ce qui faillit la tuer, mais heureusement pour elle, les ogres ont la tête dure. Pour plaisanter, les canonniers avaient inscrit sur leurs munitions diverses prières et insultes, une pratique très répandue, bien que peu avisée. Le boulet ayant atteint Ugrik indiquait « Retour à l'envoyeur ». L'ogresse, très affectée par le fait d'avoir frôlé la mort, lut cette demande à haute voix et décida de lui donner une suite favorable. Elle transforma le projectile difforme en une lourde massue et depuis, elle voyage vers Nuln dans l'espoir de « _retrouver les canons_ ».",
+    "descRef": {
+      "book": "archives-de-l-empire-2",
+      "ch": "01",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "ugrik-l-egaree",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "f4186e1e78f221c9"
+        }
+      ]
+    },
     "source": {
       "book": "archives-de-l-empire-2",
       "page": 14
@@ -14914,7 +15568,20 @@
       }
     ],
     "spells": [],
-    "desc": "En général, les nains et les ogres ne s'entendent pas très bien. Les nains sont petits et attachent beaucoup d'importance à la tradition et à l'artisanat, tandis que les ogres... Eh bien, les ogres ne se soucient pas de ce genre de choses. Sauf Artur. Artur Piedmarteau s'intéresse vivement à l'histoire des ogres et il aime marteler le métal pour lui donner une forme esthétique. Cependant, tout ce qu'il sait faire, ce sont des pansières marquées de la forme de son pied.\n\nArtur rêve secrètement de renverser les nains de Karak Azgaraz et de dévorer tous ces « _jambons ambulants_ », comme il les appelle. Étant donné qu'il ne se montre pas particulièrement discret à ce sujet, les nains savent ce qu'il mijote. Heureusement qu'il fabrique ces pansières pour une armée inexistante, sinon ils feraient de la vie des Altdorfers un véritable enfer.\n\nPourtant, de nombreux nobles commencent à s'intéresser à ce « savoir-faire » rudimentaire, et quelques clients ont acheté des pansières à Artur pour les accrocher aux murs à l'occasion de grands festins. Ses créations deviennent à la mode parmi les aristocrates les plus éclectiques de la ville. Ce n'est pas la clientèle qu'Artur recherchait, mais l'afflux d'argent attire l'attention des quelques ogres entreprenants de la ville. Peut-être que cette armée n'est pas aussi imaginaire que les gens le pensent.",
+    "descRef": {
+      "book": "archives-de-l-empire-2",
+      "ch": "02",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "artur-piedmarteau",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 2,
+          "sum": "6d7d916aab27b767"
+        }
+      ]
+    },
     "source": {
       "book": "archives-de-l-empire-2",
       "page": 26
@@ -19303,7 +19970,20 @@
     ],
     "trappings": [],
     "spells": [],
-    "desc": "Étoile montante des Nouveaux Millénaristes, Brigitte est une porte-parole éloquente, passionnée et acharnée pour l'extension des droits de l'ensemble des citoyens et pour l'abolition de lois qui défavorisent les pauvres et marginalisés de Middenheim. Sa silhouette est caractéristique : grande et blafarde, avec des touffes sèches de cheveux roux clairsemés. On la reconnaît à ses chemisiers à motifs très voyants. Elle adore débattre de sujets brûlants et de questions sociales, mais n'hésitera pas à persécuter son interlocuteur de façon moralisatrice si elle rencontre trop d'objections injustifiées.\n\nMalheureusement, Brigitte est stimulée par une consommation copieuse de Poudre hilarante. Elle en est complètement dépendante et souffre de manque si elle n'a pas sa dose quotidienne. Cette habitude est coûteuse et elle accumule les dettes envers plusieurs trafiquants et créanciers. Si son addiction venait à se savoir, cela pourrait la discréditer et nuire au mouvement qu'elle défend.\n\nLes Nouveaux Millénaristes ont récemment lancé une campagne de financement afin de parrainer une nuit au théâtre pour les familles démunies de Middenheim. Brigitte était responsable de ces fonds. Elle a pensé pouvoir se servir dedans et replacer l'argent plus tard. Mais elle s'est emballée et s'est acheté une nouvelle tenue, de nouvelles chaussures, un bon repas et une tournée à la taverne pour ses nombreux amis pendant le festival de Festag. Elle cherche désespérément un moyen de se sortir de cette situation de plus en plus délicate.",
+    "descRef": {
+      "book": "middenheim",
+      "ch": "07",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "brigitte-schleigel",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 2,
+          "sum": "6319568158b4a346"
+        }
+      ]
+    },
     "source": {
       "book": "middenheim",
       "page": 142,
@@ -20387,7 +21067,28 @@
     "talents": [],
     "trappings": [],
     "spells": [],
-    "desc": "Les anguilles mâcheprises sont des créatures serpentines pouvant mesurer jusqu'à un mètre vingt de long. Leur corps arbore une teinte aigue-marine profonde et est doté d'une puissante mâchoire faite pour agripper. Elles se nourrissent en s'accrochant à leurs victimes, en se tordant de manière à faire un nœud avec leur propre corps pour pouvoir produire un effet de levier et en l'utilisant pour déchirer des morceaux de chair de leur proie. Les anguilles mâcheprises adultes sont connues pour avoir la force d'arracher des morceaux d'armure. Elles peuvent aussi sécréter une gelée visqueuse qui les rend impossibles à empoigner. La projection de cette gelée collante peut obstruer le nez (ou les branchies) d'une victime pour la faire suffoquer. Une anguille mère est souvent accompagnée par une nuée de petits de trente centimètres de long.\n\n**Visqueuse :** les anguilles mâcheprises peuvent produire une quantité surprenante de gelée visqueuse, que ce soit dans ou hors de l'eau. Si une anguille mâcheprise est *Empoignée* par un adversaire, elle peut effectuer un Test d'Endurance. En cas de succès, elle produit un amas de gelée et bénéficie alors de +4 DR sur les Tests ultérieurs pour se libérer. L'adversaire doit effectuer un Test d'**Athlétisme Intermédiaire (+0)**. En cas d'échec, la gelée lui a recouvert le visage et il doit soit relâcher l'anguille mâcheprise, soit commencer à suffoquer (voir page 181 de **WFJDR**).",
+    "descRef": {
+      "book": "mer-des-griffes",
+      "ch": "16",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "anguille-macheprise",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "6e4b30abad1365a2"
+        },
+        {
+          "kind": "blocs",
+          "sec": "anguille-macheprise",
+          "secOcc": 1,
+          "b0": 5,
+          "b1": 5,
+          "sum": "77e2d8b1f04eaf42"
+        }
+      ]
+    },
     "source": {
       "book": "mer-des-griffes",
       "page": 141
@@ -20477,7 +21178,28 @@
     "talents": [],
     "trappings": [],
     "spells": [],
-    "desc": "Le stylet est une espèce de poisson volant. Les adultes font environ trente centimètres de longueur et leurs ailerons de « vol » environ quarante-cinq centimètres d'envergure. Le nom de ce poisson vient des épines tranchantes comme des rasoirs saillant des extrémités de ses ailerons. Sa capacité à sauter hors de l'eau jusqu'à une hauteur d'un mètre vingt, souvent en grands bancs, le rend physiquement dangereux, car ses épines sont assez aiguisées pour couper le tissu et la chair. Même s'ils ne représentent généralement une menace que pour les radeaux, les chaloupes et les autres vaisseaux de faible hauteur, des stylets d'une taille inhabituellement imposante peuvent parfois sauter assez haut pour atterrir sur le pont d'un grand bateau.\n\nMême si les stylets préfèrent les eaux chaudes, ils fréquentent la Mer des Griffes pendant l'été. Ils sont comestibles et ont bon goût, et peuvent être pris dans des filets quand ils sautent hors de l'eau. Ils sont attirés par les lumières vives, c'est pourquoi les pêcheurs les attrapent souvent lors des nuits sans lune en prenant des bateaux à faible tirant d'eau et en apportant des lanternes. Ceux qui ne savent pas que les stylets sont appâtés par la lumière risquent de se mettre en danger s'ils sont près d'une source lumineuse, car dans ce cas, un grand banc n'hésite pas à sauter hors de l'eau plusieurs fois.\n\n**Vers la lumière :** les stylets sont attirés par la lumière. Si quelqu'un tente d'utiliser le feu pour leur faire peur, cela ne fait que les encourager. Ils possèdent le Trait *Bestial*, mais ils ne reculent pas devant le feu et ne subissent pas d'État *Brisé* parce qu'ils sont touchés par des attaques enflammées.",
+    "descRef": {
+      "book": "mer-des-griffes",
+      "ch": "16",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "stylet",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "964bd27f809712a6"
+        },
+        {
+          "kind": "blocs",
+          "sec": "stylet",
+          "secOcc": 1,
+          "b0": 6,
+          "b1": 6,
+          "sum": "9cb892d851e565a1"
+        }
+      ]
+    },
     "source": {
       "book": "mer-des-griffes",
       "page": 141
@@ -20574,7 +21296,28 @@
       "bourbier-vivant",
       "tourbillon"
     ],
-    "desc": "D'après ceux qui étudient les arcanes de la magie, le Vent de Jade de *Ghyran* comporte une certaine ressemblance avec l'eau. Ceux qui possèdent la Seconde vue peuvent le regarder tomber sur la terre comme de la pluie, s'écouler le long des fleuves et des rivières et s'accumuler en mares. Il n'est donc pas très surprenant que les océans du monde contiennent de grandes quantités de *Ghyran*.\n\n*Ghyran* ne se disperse pas dans les eaux des mers. Le Vent de magie bouge peut-être comme de l'eau, mais sur les grands océans, il se concentre dans certaines zones locales et dérive sous forme de « bancs ». Cette intensité de *Ghyran* peut faire proliférer la vie et se développer de gros tapis d'algues ou des nuées de méduses ondulantes.\n\nLà où *Ghyran* est le plus concentré, les eaux qui le portent peuvent s'animer et dessiner la silhouette grossière d'une gigantesque forme humanoïde. Les histoires parlant de ces élémentaires de mer suscitent beaucoup de débats parmi les magisters du Collège de Jade. Certains soutiennent que ces créatures sont les cousines des naïades, car ce sont des esprits de la nature qui se manifestent sous forme d'eau vivante. D'autres supposent que ce sont des élémentaires incarnant directement *Ghyran*. Pour l'heure, aucun rite permettant à un sorcier d'invoquer un élémentaire de mer n'a encore été développé, bien que certains mages affirment en avoir déjà soumis un à leur volonté pendant une courte période de temps.\n\nUn élémentaire de mer sauvage est une perspective effrayante. Il est peut-être imprégné du Vent de la Vie, mais cela ne veut pas dire que son tempérament est nourricier et doux. C'est une créature tapageuse et violente, exubérante de force et de vitalité au détriment de ceux qui se trouvent sur sa route. L'élémentaire semble adorer détruire, par exemple en broyant des navires ou en invoquant des tourbillons. Il s'abat sur les marins dans une frénésie vorace pour les prendre dans les eaux tumultueuses de son propre corps et les y noyer.\n\n**Immersion :** l'élémentaire de mer peut tenter d'immerger ses adversaires en effectuant une Empoignade. S'il inflige un État *Empêtré* à son opposant, il l'engloutit dans les eaux de son propre corps.\n\nLe personnage immergé suffoque comme détaillé en page 181 de **WFJDR**. Il peut essayer de s'échapper en se libérant de l'État *Empêtré* comme s'il était Empoigné par l'élémentaire de mer, en effectuant des Tests opposés de **Force** pour se dégager. Cependant, l'élémentaire de mer n'a pas besoin de maintenir activement l'Empoignade, il peut agir comme si le personnage immergé n'était pas là et n'est pas considéré comme Engagé.\n\n**Résistant au feu :** les élémentaires de mer ne subissent jamais l'État *En flammes*.\n\n**Lanceur de sorts instinctif :** les élémentaires de mer peuvent utiliser leur Caractéristique Force pour le lancement de sorts et la focalisation.",
+    "descRef": {
+      "book": "mer-des-griffes",
+      "ch": "16",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "elementaire-de-mer",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 3,
+          "sum": "5db59f79d9305b9e"
+        },
+        {
+          "kind": "blocs",
+          "sec": "elementaire-de-mer",
+          "secOcc": 1,
+          "b0": 7,
+          "b1": 10,
+          "sum": "3b3be880efebead9"
+        }
+      ]
+    },
     "source": {
       "book": "mer-des-griffes",
       "page": 142
@@ -20661,7 +21404,28 @@
     "talents": [],
     "trappings": [],
     "spells": [],
-    "desc": "Le Gargantuan est une bête serpentine d'au moins une centaine de mètres de long. Son corps est musculeux et incroyablement puissant, atteignant jusqu'à dix mètres de diamètre. Selon les elfes d'Ulthuan, il n'existe qu'un seul Gargantuan, qui vit dans les profondeurs depuis l'aube du monde.\n\nParfois, des voyageurs jurent avoir aperçu l'énorme serpent nager derrière des bancs de poisson et en prendre des dizaines dans sa gueule pour satisfaire son appétit.\n\nMais ces histoires sont rares. Peut-être parce que, comme le suggèrent les elfes, le Gargantuan est réellement le seul survivant d'une espèce qui proliférait autrefois, avant l'Avènement du Chaos. Mais peut-être que l'explication est plus sinistre et que le Gargantuan est simplement une créature belliqueuse et cruelle qui aime autant broyer un navire et dévorer son équipage qu'avaler un banc de krills. La méthode d'attaque favorite de cette créature consiste à approcher sa proie par en dessous, à enrouler ses anneaux sinueux autour de la victime et à l'écraser pour la tuer. Si la cible se révèle trop récalcitrante, le monstre a recours à une autre forme d'assaut : son vaste corps musclé peut administrer une forte décharge électrique à tout ce qui est pris dans ses anneaux.\n\n**Broyeur de bateaux :** le Gargantuan peut tenter d'écraser un vaisseau de Taille Grande ou moins. Pour ce faire, il doit passer un Tour à s'enrouler autour du navire par tranche de 10 points de Taille que le vaisseau possède. Une fois le bateau pris dans ses anneaux, le Gargantuan commence à les serrer et effectue un Test opposé étendu de **Force / Endurance** du bateau. Quand le DR est égal aux Blessures du vaisseau, le bateau se brise et n'est plus qu'une masse de débris flottants.\n\nPendant ce temps, l'équipage du navire peut attaquer le Gargantuan ou essayer de le décrocher du bateau. Les attaques qui lui infligent plus de 7 Blessures peuvent forcer le Gargantuan à lâcher s'il rate ensuite un Test de **Calme Accessible (+20)**. Pour décrocher le Gargantuan, il faut être au moins de Taille (Enorme) et effectuer un Test opposé de **Force** contre la créature. Un résultat de 0 à 4 DR l'empêche de serrer ses anneaux autour du bateau ce Tour-ci et un résultat de 5 DR ou plus le force à relâcher le vaisseau.\n\n**Décharge électrique :** si la créature réussit à Empoigner un adversaire, au début de chacun de ses Tours suivants, elle peut dépenser 1 Avantage pour administrer un choc électrique au personnage Empoigné. La décharge électrique inflige un coup de 10 Dégâts qui ignore les armures en métal non magiques. Si un Personnage subit des Blessures à cause de l'attaque électrique, il doit aussi réussir un Test de **Résistance Complexe (–10)** sous peine de subir un État *Sonné*.\n\nMais ces attaques coûtent de l'énergie au Gargantuan. Chaque fois qu'il utilise l'électricité, il doit effectuer un Test de **Résistance Accessible (+20)**. En cas d'échec, il subit un État *Exténué*.\n\nTant que le Gargantuan est sous l'effet d'un État *Exténué*, ses attaques de décharge électrique n'infligent que des coups de 6 Dégâts qui ignorent les armures en métal non magiques.\n\nLe Gargantuan peut aussi transmettre des décharges électriques quand il a *Empoigné* un navire. Cela n'inflige pas de Dégâts au vaisseau, mais les membres de l'équipage reçoivent tous un choc et subissent un coup de 6 Dégâts (3 Dégâts seulement si le Gargantuan subit un État *Exténué*).",
+    "descRef": {
+      "book": "mer-des-griffes",
+      "ch": "16",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "gargantuan",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 2,
+          "sum": "692c9ce0aff6d725"
+        },
+        {
+          "kind": "blocs",
+          "sec": "gargantuan",
+          "secOcc": 1,
+          "b0": 6,
+          "b1": 11,
+          "sum": "5b518a4abff0d9d3"
+        }
+      ]
+    },
     "source": {
       "book": "mer-des-griffes",
       "page": 143
@@ -20768,7 +21532,36 @@
     "talents": [],
     "trappings": [],
     "spells": [],
-    "desc": "Le kharibde ne fait pas partie de la faune naturelle de la Mer des Griffes. Ces bêtes hantent les profondeurs froides et obscures autour des rives de Naggaroth, loin à l'ouest. Ce sont d'horribles créatures, stupides, mais puissantes. De leur corps trapu et immense jaillit une couronne de cinq tentacules fouettant l'air. Quatre se terminent par une tête rudimentaire, atavique au point d'être quasiment un vestige. À peine plus qu'une bouche dotée d'un goût et d'un odorat basiques, elle est spécialisée dans la tâche de rechercher et dévorer des proies. La cinquième tête, la centrale, est plus large et plus complexe et abrite le minuscule cerveau de la créature. Elle est pourvue d'une longue et sinueuse mâchoire inférieure bordée de centaines de crocs acérés. Le kharibde utilise cette bouche en torsade pour déchirer les grosses proies, faisant ainsi gicler des morceaux de chair et d'organes que les petites têtes dévorent. Ce monstre a un appétit vorace et des enzymes digestifs férocement efficaces capables de dissoudre la chair, le métal et les os en quelques minutes seulement.\n\nLes elfes noirs de Naggaroth ont appris diverses techniques leur permettant de diriger un kharibde et sont connus pour en utiliser certains comme bêtes de guerre en les poussant à attaquer. Depuis la destruction de l'arche noire Hachoir d'âmes, de nombreuses attaques de monstres marins visqueux à plusieurs têtes contre les communautés insulaires d'Odner et de Lugern ont été signalées. Maître Stefan Ellendan, professeur de sciences à l'université de Salzenmund, a émis l'hypothèse que plusieurs de ces monstres ont été démembrés pendant la destruction du vaisseau des elfes noirs et que chaque morceau est devenu un adulte distinct à part entière. Cela a entraîné chez les érudits du Nordland une fausse croyance selon laquelle la créature posséderait de puissantes capacités de régénération, et la vérité plus prosaïque, à savoir qu'une paire de reproducteurs s'est échappée du bateau et a fait des petits, a été totalement ignorée.\n\nMalheureusement, ceux qui vivent près de la mer ne savent pas que la terre ferme n'est pas un refuge contre le kharibde, car même si la créature vit naturellement dans l'océan, elle fait des ravages partout où sa faim la mène. Son corps visqueux, adapté pour résister à l'énorme pression des fonds marins, est incroyablement fort et résistant. Le kharibde n'est certes pas agile hors de l'eau, mais ses pieds palmés peuvent tout de même le propulser vers l'avant à une pointe de vitesse surprenante. La créature est également connue pour les hurlements qu'elle pousse lorsqu'elle est excitée. Ceux qui ont survécu à ses attaques affirment souvent que le plus perturbant chez le kharibde est que ses cris sont étrangement plaintifs, presque comme ceux d'un humain désespéré.\n\n**Gigue d'os :** un kharibde bouge dans tous les sens et semble être partout quand il se bat, car ses nombreuses têtes mordent, agrippent et enchevêtrent tour à tour ses adversaires. Si le kharibde gagne 1 point d'Avantage alors qu'il est Engagé pendant un combat, son Indice *Redoutable 2* monte à *Redoutable 4* et y reste tant que le kharibde reste Engagé contre un adversaire.",
+    "descRef": {
+      "book": "mer-des-griffes",
+      "ch": "16",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "kharibde",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "70ab64d3dbe79b04"
+        },
+        {
+          "kind": "blocs",
+          "sec": "kharibde",
+          "secOcc": 1,
+          "b0": 3,
+          "b1": 4,
+          "sum": "4fba70a12e788250"
+        },
+        {
+          "kind": "blocs",
+          "sec": "kharibde",
+          "secOcc": 1,
+          "b0": 2,
+          "b1": 2,
+          "sum": "052a4367e7ed195c"
+        }
+      ]
+    },
     "source": {
       "book": "mer-des-griffes",
       "page": 144
@@ -20853,7 +21646,28 @@
     "talents": [],
     "trappings": [],
     "spells": [],
-    "desc": "Les légendes parlent des syrènes bleues dont le chant mène les marins à la mort sur les récifs rocheux. Elles seraient une forme de banshee hantant les mers. Quand une sorcière est noyée, les histoires racontent que son âme reste dans ce monde sous la forme d'une ombre tourmentée. Les essences spirituelles des sorcières se changent très souvent en spectres, car elles craignent les punitions qui les attendent dans le royaume de Morr, ou peut-être qu'elles sont si imprégnées de *Dhar* qu'elles reviennent en tant que fantômes.\n\nLes autres peuples soupçonnent les Sarls de jeter des utilisateurs de magie mineure dans les flots pour créer volontairement des zones côtières hantées par des syrènes bleues. De l'autre côté du Grand Océan, l'archigrand commodore vampire Luthor Harkon connaît également les rites nécessaires pour créer une syrène bleue et cherche des sorcières pour les noyer et les lier à sa marine de morts.\n\n**Chant de la syrène bleue :** au prix d'une action, la syrène bleue peut entonner son chant hypnotique. Les Personnages situés à (Initiative de la syrène) mètres ou moins du monstre doivent réussir un Test de **Calme Complexe (–10)** sous peine d'être envoûtés par la mélodie et incapables d'entreprendre la moindre action à part se déplacer vers la syrène bleue, ce qui en pratique revient à subir l'État *Inconscient*.",
+    "descRef": {
+      "book": "mer-des-griffes",
+      "ch": "16",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "syrene-bleue",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "a7cc28ec00688fbf"
+        },
+        {
+          "kind": "blocs",
+          "sec": "syrene-bleue",
+          "secOcc": 1,
+          "b0": 4,
+          "b1": 4,
+          "sum": "24bfe3951efe80c4"
+        }
+      ]
+    },
     "source": {
       "book": "mer-des-griffes",
       "page": 145
@@ -21174,7 +21988,28 @@
     "talents": [],
     "trappings": [],
     "spells": [],
-    "desc": "Il existe plusieurs espèces de léviathans dans les océans du monde. Elles ont toutes en commun d'être des poissons osseux dont la tête et le dos sont protégés par de lourdes écailles. Ce sont toutes des prédateurs voraces.\n\nLe léviathan-phare est de couleur pâle et enveloppé d'une couche de graisse ressemblant à celle d'un phoque. C'est une petite espèce, car les adultes atteignent à peine 45 mètres de longueur. Cette créature est gauche et dotée d'un métabolisme lent, adapté à la vie dans les profondeurs des océans les plus froids. Pendant les hivers glacials, elle est parfois aperçue dans la Mer des Griffes. La bête n'est pas armée pour mener une chasse active et porte un appât lumineux oscillant d'avant en arrière sur un filament devant sa gueule béante s'ouvrant en forme de sourire. Maître Stefan Ellendan, professeur de sciences à l'université de Salzenmund, a émis l'hypothèse que le léviathan-phare soit la véritable forme adulte de la baudroye, mais même si leurs appâts fonctionnent de manière similaire, ces monstres sont deux espèces totalement distinctes.\n\n**Appât du léviathan :** le premier signe de l'attaque imminente d'un léviathan-phare est une lumière jaune chatoyante dérivant lentement sous l'eau. Si un Personnage réussit un Test de **Savoir (Océans) Difficile (–20)**, il a entendu parler de l'appât de cette bête et peut détourner le regard avant que la lueur fasse effet. Ceux qui ratent le Test de Savoir doivent réussir un Test de **Calme Facile (+40)** sous peine de subir l'État *Sonné*.\n\n**Résistant au froid :** toute arme, Sort ou effet infligeant des Dégâts ou des altérations négatives à cause du froid aura probablement un impact réduit sur un léviathan-phare. Le monstre peut effectuer un Test de **Résistance Intermédiaire (+0)** pour ignorer tout effet négatif venant du froid et de la glace.",
+    "descRef": {
+      "book": "mer-des-griffes",
+      "ch": "16",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "leviathan-phare-et-leviathan-noir",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "17b9f4c12319bcac"
+        },
+        {
+          "kind": "blocs",
+          "sec": "leviathan-phare-et-leviathan-noir",
+          "secOcc": 1,
+          "b0": 6,
+          "b1": 7,
+          "sum": "df90f5560cb5dc31"
+        }
+      ]
+    },
     "source": {
       "book": "mer-des-griffes",
       "page": 147
@@ -21267,7 +22102,28 @@
     "talents": [],
     "trappings": [],
     "spells": [],
-    "desc": "Le plus grand des léviathans est le léviathan noir, un énorme poisson des abysses carnivore à la gueule caverneuse remplie de crocs dentelés et aux écailles plus épaisses que la coque d'un croiseur. Le léviathan noir a sa tanière dans les profondeurs de la mer, mais il chasse en surface. Il a pour habitude d'approcher les proies convenables en restant très profondément sous l'eau. Quand il est assez près, il s'élève brutalement de sous les vagues, son immense mâchoire grande ouverte, et engloutit sa victime tout rond. La taille exacte du léviathan noir est un grand sujet de débat parmi les savants. Maître Ellendan affirme avoir mené une recherche sur des rapports signalant des apparitions de ce monstre et suppose que le spécimen moyen fait *« huit cent quarante-cinq mètres du premier croc avant à l'extrémité de la queue »*.\n\n**Assaut dévastateur :** quand un léviathan noir charge un navire, il cause une collision avec un IC de 50 (voir p. 111).\n\n**Différence d'échelle :** le léviathan noir possède le Trait *Bestial* et peut être effrayé par le feu. Cependant, les torches vacillantes sont trop petites pour attirer son regard, sans même parler de l'intimider. Pour bénéficier des propriétés terrifiantes du feu, il doit avoir la taille et l'intensité d'un grand feu de joie ; le léviathan noir ne se préoccupera de rien de moins.\n\nPour considérer l'impact psychologique des autres sources de Peur et de Terreur, le MJ doit prendre en compte le fait que, si une source n'est pas quelque chose que le léviathan noir devrait respecter en termes de taille, elle ne va probablement pas le troubler. Même si les démonettes, les zombies et les sorciers à la tête enflammée sont clairement surnaturels, aux yeux du léviathan noir, ils sont surtout de la nourriture pour poisson.",
+    "descRef": {
+      "book": "mer-des-griffes",
+      "ch": "16",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "leviathan-phare-et-leviathan-noir",
+          "secOcc": 1,
+          "b0": 2,
+          "b1": 2,
+          "sum": "8e1a62f3f5fce670"
+        },
+        {
+          "kind": "blocs",
+          "sec": "leviathan-phare-et-leviathan-noir",
+          "secOcc": 1,
+          "b0": 10,
+          "b1": 12,
+          "sum": "3b7ef4752835b9fc"
+        }
+      ]
+    },
     "source": {
       "book": "mer-des-griffes",
       "page": 147
@@ -22196,7 +23052,28 @@
       }
     ],
     "spells": [],
-    "desc": "*« J'te tirerai dessus d'puis les halles de Grimnir, salopard ! »*\n\n– Long Drong Silver\n\nLong Drong Silver, chef des Pirates Tueurs, est l'un des capitaines les plus respectés de Sartosa, même si ce respect se rapproche sans doute davantage de celui accordé à un baril de poudre noire. Aucun autre marin ne se rendrait volontairement là où Long Drong s'aventure, poursuivant les monstres les plus terrifiants de l'océan dans son voyage en mer vers une mort glorieuse.\n\nLong Drong (appelé ainsi, car pour un nain, il est très grand) était autrefois un marin de Barak Varr. Il n'a jamais recherché une vie d'aventure. Il était capitaine du *Tonneau de bière* et transportait les meilleures cuvées jusqu'aux nains assoiffés partout où il accostait. « *Lentement, mais sûrement* » était sa devise et il avait acquis une réputation de fiabilité. Jusqu'à ce qu'une tempête écrase le *Tonneau* contre les falaises de Sartosa. L'équipage n'a dû sa survie qu'à l'esprit vif de Long Drong et a tout de même été forcé d'abandonner son navire bien-aimé empalé sur les rochers, sa précieuse cargaison de bière teintant les vagues d'or. Pour Long Drong, c'était une honte insupportable. Ses camarades et lui ont prêté le Serment du Tueur et sont partis rencontrer leur destin sinistre à Sartosa.\n\nSa première action a été de prendre d'assaut la forteresse du seigneur pirate, le capitaine Sissico. En entendant les histoires qui parlaient de ce tyran cruel, Drong a cru voir en lui sa chance de recevoir une mort glorieuse. Malheureusement, les choses ne se sont pas passées ainsi. Ce qu'il a en réalité reçu, c'est une forteresse où s'installer, le perroquet de Sissico (qu'il a appelé Gelty, car l'animal répète souvent « Pièces d'or »), le navire de Sissico et assez de butin pillé pour acheter quelque chose qu'un nain pourrait être fier de faire voguer sur les flots. La *Belle Fregar* est à présent une merveille d'ingénierie naine, instantanément reconnaissable à sa figure de proue, forgée à l'image d'une jeune fille naine d'une grande beauté. Cette figure sert aussi de bélier.\n\nLes Pirates Tueurs ont acquis une réputation de guerriers talentueux et ont rejoint les rangs de compagnies de mercenaires allant de la Tilée à l'Empire. Ils sont passés maîtres dans l'art de s'emparer des coffres de paie utilisés pour rémunérer les armées de mercenaires rivales en brisant la ligne de soldats d'élite qui les garde par un barrage frénétique de tirs de pistolet et d'insultes. Et ils sont bien payés pour ce qu'ils font, car Long Drong n'a pas perdu son sens des affaires. Mais en vérité, leur travail de mercenaires leur permet juste de s'approvisionner en rhum et en poudre noire. Leur objectif réel, celui qui envoie la *Belle Fregar* charger aux quatre coins du monde, est de combattre les monstres marins.\n\nLong Drong n'a pas encore rencontré de créature qu'il n'est pas parvenu à vaincre. Les flancs de la *Belle Fregar* portent des entailles venant des batailles contre un léviathan, tandis que des lambeaux de cuir écailleux de wyrm des mers battent au vent sous la bannière personnelle de Drong, une cruche et deux pistolets croisés. Ces victoires ont coûté cher : Drong a perdu une main à cause d'une baudroye, une jambe à cause d'un dragon des mers et un œil à cause d'un pari (c'est une longue histoire). Sa destinée fatale ne cesse de lui échapper, même s'il est satisfait de savoir que beaucoup des membres de son équipage ont regagné leur honneur à son service, puis ont été remplacés par d'autres recherchant la mort en mer.\n\nLes capitaines pirates de Sartosa qui se joignent parfois à Long Drong pour un verre décrivent quelque chose de sombre qui le dévore petit à petit. Drong continue de boire de la bière, de chanter des chansons de marins et de raconter ses dernières victoires en parlant très fort pour récolter des rugissements d'approbation. Mais au fur et à mesure que la nuit avance, la mélancolie s'empare de lui. Il reste assis à sa table à frotter la courbe de son crochet et à regarder fixement la mer. Drong sait qu'il ne pourra pas poursuivre sa chasse éternellement, à cause du grand âge. Combien de temps lui reste-t-il avant d'être privé d'une mort glorieuse ?\n\nAvec ses prothèses, Long Drong ne subit pas de pénalité parce qu'il lui manque des membres (voir page 308 de **WFJDR** pour plus de détails).\n\n**Rhum tord-boyaux :** un mélange de rhum, de Poudre noire et de copeaux de fer. Considéré comme deux verres et celui qui le boit doit effectuer un Test de Résistance à l'alcool. En cas d'échec, il est pris de maux de ventre et de flatulences. Le Personnage subit alors une pénalité de –20 sur ses Tests de Charme et reçoit le Trait *Perturbant* jusqu'à ce qu'il redevienne sobre.",
+    "descRef": {
+      "book": "mer-des-griffes",
+      "ch": "16",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "long-drong-silver-capitaine-des-pirates-tueurs",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 7,
+          "sum": "b97d7c6370065ad4"
+        },
+        {
+          "kind": "blocs",
+          "sec": "long-drong-silver-capitaine-des-pirates-tueurs-m-cc-ct-f-e-i-ag-dex-int-fm-soc-b-3-72-62-56-69-40-29-32-40-71-52-30",
+          "secOcc": 1,
+          "b0": 4,
+          "b1": 5,
+          "sum": "019542142e77910d"
+        }
+      ]
+    },
     "source": {
       "book": "mer-des-griffes",
       "page": 152
@@ -22509,7 +23386,28 @@
       }
     ],
     "spells": [],
-    "desc": "Tous les langskips norses éveillent la terreur dans les cœurs de ceux qui vivent le long de la côte, mais il en existe un que même les plus braves ont appris à redouter. Sa voile arbore la roue sans cesse en mouvement des Puissances de la Ruine, barbouillée de sang séché. Des têtes, venant uniquement d'adversaires vaincus en combat singulier, bordent sa proue. Ses avirons brassent les vagues à l'unisson, faisant avancer le vaisseau en rythme au son des chanteurs skalds entonnant un seul nom : Wulfrik.\n\nCe géant par la taille est le champion le plus craint et le plus révéré des Sarls. Il vogue sur la Mer des Griffes et au-delà, pillant et massacrant pour apporter toujours davantage de gloire à son nom, et aux dieux évidemment. Il porte leur marque sur sa chair, ce qui indique à quiconque croise sa route qu'il est une personne digne de l'attention des divinités. Et selon Wulfrik, les divinités ont bien raison.\n\nMême s'il est encore jeune, Wulfrik a mené ses pillards à d'innombrables victoires le long des côtes du sud, rapportant du butin pour remplir les coffres du roi des Sarls et ne laissant que des survivants au regard hanté et des ruines calcinées derrière lui. De la Bretonnie à Kislev, des têtes de paysans comme de guerriers sont venues rejoindre la décoration de son navire. À chaque nouveau succès, un couplet se rajoute à sa saga. Les récits de ses exploits sont connus dans toute la Norsca à présent, même si personne ne les raconte avec autant d'enthousiasme que Wulfrik lui-même.\n\nL'une des histoires décrit comment ses camarades et lui ont croisé un galion bretonnien encalminé dans la mer déserte. Les dieux ont observé leur champion tandis que Wulfrik faisait progresser son bateau, Kotfotr (la *Griffe du chasseur*), sous la pluie de boulets de canon en hurlant un défi au noble qui commandait le grand vaisseau. Mais le noble a refusé ; il s'est terré dans les entrailles du galion et a laissé son propre équipage mourir. Wulfrik l'a traqué dans ces recoins sombres pendant près d'une heure, et quand il a enfin fini par traîner ce lâche dans la lumière, il a refusé de lui accorder une mort honorable. Au lieu de cela, il l'a attaché à la proue de son langskip pour qu'il serve de sinistre figure de proue. L'homme a hurlé pendant trois jours avant de finir par mourir.\n\nRien ne fait plus plaisir à Wulfrik que vaincre d'autres champions en combat singulier. C'est un sentiment merveilleux, dit-il tandis que l'hydromel coule à flots chaque nuit, de faire mordre la poussière aux combattants les plus talentueux et les plus courageux de votre ennemi et de voir leurs compagnons fléchir quand ils se rendent compte, vraiment compte, qu'ils sont promis à une mort certaine. Ses vantardises et son ascension rapide ont donné à Wulfrik d'innombrables occasions de se livrer à ce passetemps. Chaque fois qu'il jette l'ancre à Kirkjugarður Langskipa, des champions venus de toutes les terres norses, et même de plus loin pour certains, viennent défier ce jeune arriviste. Ceux qui livrent un combat que Wulfrik juge suffisamment correct sont parfois autorisés à rejoindre son équipage. Les autres servent à bord du Kotfotr comme décorations.\n\nCependant, l'arrogance de Wulfrik grandit en même temps que sa réputation. Selon lui, il ne trouve plus de vrai défi à présent. Tant des plus grands champions des dieux sont déjà tombés sous ses lames qu'il est contraint d'en chercher d'autres plus loin. Il traque les rumeurs parlant de grands guerriers avec presque autant d'avidité que le butin, car il sait que plus sa célébrité augmente, plus son pouvoir sera grand un jour. Wulfrik est ambitieux. Il ne compte pas passer toute sa vie à rechercher vainement la faveur d'un dieu frivole ou d'un autre. Les divinités savent qu'elles ont bien choisi leur champion avec lui, et il leur apportera davantage de gloire encore si elles le laissent obtenir ce qu'il veut.\n\nLes chefs et les rois des peuples norses deviennent faibles et sont trop occupés à se disputer le pouvoir entre eux. Le temps est venu de mettre en place un nouveau commandant, que tous les hommes considéreront indubitablement comme un champion de valeur. Pour Wulfrik, son plus grand trésor est sa saga. Plus sa légende s'enrichit, plus les guerriers se ralliant à sa bannière sont nombreux et plus les chefs apprennent à craindre son nom. Un jour, Wulfrik prouvera qu'il a davantage de valeur qu'eux tous réunis. Telle est la destinée que les dieux lui ont présentée. Que pouvaient-ils vouloir d'autre pour quelqu'un d'aussi puissant que Wulfrik ?\n\n**Champion élu du Chaos :** pour les autres norses, le succès de Wulfrik indique qu'il a la faveur des dieux. Tous les Tests de Charme, de Commandement ou d'Intimidation effectués par ce personnage pour tenter d'influencer un suivant du Chaos reçoit un +10 supplémentaire.\n\n**Chasseur de têtes :** quand Wulfrik inflige une Blessure Critique, il peut décider de lancer les dés dans le tableau Blessures Critiques à la Tête au lieu de celui de la localisation normale.\n\n**Tueur de champions :** Wulfrik gagne un point d'Avantage quand il affronte un chef ou un champion ennemi en combat singulier.",
+    "descRef": {
+      "book": "mer-des-griffes",
+      "ch": "16",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "wulfrik-champion-des-sarls",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 6,
+          "sum": "d486c0c2b5db8b55"
+        },
+        {
+          "kind": "blocs",
+          "sec": "kotfotr-nom-du-navire-equipage-voile-m-e-avirons-m-e-man-taille-e-b-contenance-traits-et-ameliorations-kotfotr-45-6-5-8-35-1-25-55-80-1-000-belier",
+          "secOcc": 1,
+          "b0": 5,
+          "b1": 7,
+          "sum": "8befa084bd377e9b"
+        }
+      ]
+    },
     "source": {
       "book": "mer-des-griffes",
       "page": 154,
@@ -25979,7 +26877,36 @@
     "spells": [
       "armure-aethyrique"
     ],
-    "desc": "*Aqshy* est le Vent de Magie le plus destructeur, affamé et insatiable, dévorant tout sans raison apparente. On raconte que les élémentaires incarnés du Feu qui en sont issus possèdent un courroux et une fureur qui n'est égalée que par celle des démons.\n\nConnus dans la tradition magique sous le nom de Calcinés, Faucheurs noirs et Jack des Cendres, ils dominent largement les champs de bataille. De leur apparence maigre mais terrible, comme des braises noires parsemées de cendre, émane une chaleur phénoménale. Peu de personnes peuvent endurer leur colère : une tempête de feu qui transforme les armures en scories fondues et fait exploser l'artillerie, projetant des éclats brûlants de métal dans les airs et dans la peau de ceux qui se trouvent à proximité.\n\n**Descendre en cendres :** l'intense chaleur qui émane de l'élémentaire incarné du Feu fait grimacer et fléchir ses ennemis en combat rapproché. Au corps à corps, ils doivent réussir un Test de **Calme Accessible (+20)** ou bien subir –20 à leur Compétence de Corps à corps.\n\n**Don du feu :** l'élémentaire irradie de chaleur et libère des braises brûlantes pendant qu'il se déplace. Au début de chaque Round, lancez 1d10. Sur un 10 et à la discrétion du MJ, un objet inflammable situé dans un rayon de 20 mètres de l'élémentaire reçoit +1 État *En flammes*. Si cet objet est porté par un Personnage, il dispose d'un tour pour s'en débarrasser sans quoi il reçoit lui aussi +1 État *En flammes*.\n\n**Lanceur de sorts décérébré :** les élémentaires incarnés du Feu peuvent utiliser leur Caractéristique de Force pour lancer des sorts.",
+    "descRef": {
+      "book": "vents-de-la-magie",
+      "ch": "13",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "elementaire-incarne-du-feu",
+          "secOcc": 2,
+          "b0": 0,
+          "b1": 1,
+          "sum": "ca6afbf65525c03b"
+        },
+        {
+          "kind": "blocs",
+          "sec": "elementaire-incarne-du-feu",
+          "secOcc": 1,
+          "b0": 4,
+          "b1": 5,
+          "sum": "cf98271fbbeeb3c4"
+        },
+        {
+          "kind": "blocs",
+          "sec": "elementaire-incarne-du-feu",
+          "secOcc": 1,
+          "b0": 7,
+          "b1": 7,
+          "sum": "7dc115be313168a7"
+        }
+      ]
+    },
     "source": {
       "book": "vents-de-la-magie",
       "page": 174
@@ -26068,7 +26995,28 @@
     "talents": [],
     "trappings": [],
     "spells": [],
-    "desc": "Ceux qui souhaitent invoquer un élémentaire incarné de la Mort risquent leur propre anéantissement, car en le faisant venir, c'est la Mort elle-même que l'on invite dans ce monde. Cette entité est une vision terrifiante : son énorme corps serpentin se contorsionne et se termine de chaque côté par de maigres têtes de dragons affamés.\n\nMême si ses proportions sont monstrueuses, il ne produit aucun bruit à l'exception d'un léger susurrement, inquiétants murmures sépulcraux qui le suivent dans son sillage. Contrairement aux autres élémentaires incarnés, on ne lui connaît pas d'autre nom. Il est rarement invoqué et ceux qui savent comment faire, les Spirites de l'Ordre d'Améthyste, le respectent bien trop pour se référer à lui autrement que par ce qu'il est.\n\n**Dévoreur de vie :** À chaque fois que l'élémentaire incarné de la Mort tue un adversaire, il en absorbe les Blessures. Il gagne 1d10 Points de Blessure pour chaque tranche de 10 Points de Blessures de la victime, ce qui peut l'amener au-delà de son maximum de base.\n\n**Brouillard d'Améthyste :** Au lieu de faire une attaque normale, l'élémentaire incarné de la Mort peut dégager des vapeurs malodorantes qui empestent la mort. Quiconque se trouve au corps à corps avec lui doit effectuer un Test de **Résistance Difficile (–20)** et en cas d'échec subir un État *Empoisonné* pour chaque DR négatif. Cette attaque est magique et blesse les créatures normalement immunisées au poison.\n\n**Sablier de** *Shyish* **:** Par dépit ou désespoir, l'élémentaire peut briser le sablier utilisé pour l'invoquer, laissant s'échapper des volutes d'énergie de *Shyish*. Cette action remplace une attaque normale et étend le rayon du Brouillard d'Améthyste jusqu'à 30 mètres.\n\nAprès avoir résolu le Brouillard d'Améthyste, l'élémentaire incarné subit 6d10 Blessures. Les Dégâts sont réduits par son Bonus d'Endurance, mais ne peuvent pas être évités avec le Trait *Protection*.\n\n**Silencieux :** L'élémentaire incarné de la Mort ne produit aucun bruit et a un bonus de +2 DR à tout Test de Discrétion qu'il effectue.",
+    "descRef": {
+      "book": "vents-de-la-magie",
+      "ch": "13",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "elementaire-incarne-de-la-mort",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "3ac11dd0c3a18eff"
+        },
+        {
+          "kind": "blocs",
+          "sec": "elementaire-incarne-de-la-mort",
+          "secOcc": 2,
+          "b0": 2,
+          "b1": 6,
+          "sum": "3e9a63fc59282fa1"
+        }
+      ]
+    },
     "source": {
       "book": "vents-de-la-magie",
       "page": 175
@@ -26602,7 +27550,20 @@
       }
     ],
     "spells": [],
-    "desc": "Selon le Niveau de Carrière de son maître, un familier de sorts peut connaître jusqu'à quatre Sorts et le sorcier qui les lui enseigne doit déjà les maîtriser. Le familier peut en apprendre un nouveau à chaque fois que son maître gagne un Niveau de Carrière.",
+    "descRef": {
+      "book": "vents-de-la-magie",
+      "ch": "13",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "familier-de-sorts",
+          "secOcc": 1,
+          "b0": 4,
+          "b1": 4,
+          "sum": "d525c77068252bbb"
+        }
+      ]
+    },
     "source": {
       "book": "vents-de-la-magie",
       "page": 182
@@ -50971,6 +51932,9 @@
     "label": "Nuée d’Araignées Infantiles",
     "title": null,
     "folder": "Araignées Géantes",
+    "genre": {
+      "id": "araignee-geante"
+    },
     "char": {
       "M": 4,
       "capacite-de-combat": 30,
@@ -50999,7 +51963,9 @@
         "id": "grimpant"
       },
       {
-        "id": "toile"
+        "id": "toile",
+        "value": 40,
+        "maison": "Le profil n'imprime pas l'Indice de sa Toile : celui de l'Araignée géante (LDB 78 l.15), MyEdO/game#7378."
       },
       {
         "id": "vision-nocturne"
@@ -51026,21 +51992,12 @@
     "appearance": {
       "species": "araignee-geante"
     },
-    "grantGroups": [
-      "bete",
-      "predateur",
-      "araignees"
-    ],
     "milieux": [
       "foret",
       "souterrain"
     ],
     "provenanceDesMilieux": {
       "maison": "Il suit l’araignée géante du LDB (LDB 78 l.9)."
-    },
-    "harvest": {
-      "rarity": "limitee",
-      "maison": "Araignée géante des bois, comme la Mangeuse d’hommes de la Drakwald (ZI 13 l.360)."
     }
   },
   {
@@ -51084,7 +52041,9 @@
         "arg": "petite"
       },
       {
-        "id": "toile"
+        "id": "toile",
+        "value": 40,
+        "maison": "Le profil n'imprime pas l'Indice de sa Toile : celui de l'Araignée géante (LDB 78 l.15), MyEdO/game#7378."
       },
       {
         "id": "vision-nocturne"
@@ -51232,7 +52191,9 @@
         "id": "grimpant"
       },
       {
-        "id": "toile"
+        "id": "toile",
+        "value": 40,
+        "maison": "Le profil n'imprime pas l'Indice de sa Toile : celui de l'Araignée géante (LDB 78 l.15), MyEdO/game#7378."
       },
       {
         "id": "vision-nocturne"
@@ -51394,7 +52355,9 @@
         "arg": "grande"
       },
       {
-        "id": "toile"
+        "id": "toile",
+        "value": 40,
+        "maison": "Le profil n'imprime pas l'Indice de sa Toile : celui de l'Araignée géante (LDB 78 l.15), MyEdO/game#7378."
       },
       {
         "id": "vision-nocturne"
@@ -51537,6 +52500,9 @@
     "label": "Chasseresse des Ombres",
     "title": "Niveau 4",
     "folder": "Araignées Géantes",
+    "genre": {
+      "id": "araignee-geante"
+    },
     "char": {
       "M": 5,
       "capacite-de-combat": 65,
@@ -51576,7 +52542,9 @@
         "arg": "enorme"
       },
       {
-        "id": "toile"
+        "id": "toile",
+        "value": 40,
+        "maison": "Le profil n'imprime pas l'Indice de sa Toile : celui de l'Araignée géante (LDB 78 l.15), MyEdO/game#7378."
       },
       {
         "id": "vision-nocturne"
@@ -51721,20 +52689,12 @@
     "appearance": {
       "species": "araignee-geante"
     },
-    "grantGroups": [
-      "bete",
-      "predateur"
-    ],
     "milieux": [
       "foret",
       "souterrain"
     ],
     "provenanceDesMilieux": {
       "maison": "Il suit l’araignée géante du LDB (LDB 78 l.9)."
-    },
-    "harvest": {
-      "rarity": "limitee",
-      "maison": "Araignée géante des bois, comme la Mangeuse d’hommes de la Drakwald (ZI 13 l.360)."
     }
   },
   {
@@ -54601,6 +55561,7 @@
     },
     "followsCharacterRules": true,
     "grantGroups": [
+      "cultiste",
       "humain"
     ],
     "milieux": [
@@ -54806,6 +55767,7 @@
     },
     "followsCharacterRules": true,
     "grantGroups": [
+      "cultiste",
       "humain"
     ],
     "milieux": [
@@ -55035,6 +55997,7 @@
     },
     "followsCharacterRules": true,
     "grantGroups": [
+      "cultiste",
       "humain"
     ],
     "milieux": [
@@ -76706,6 +77669,9 @@
     "label": "Chevalier des Tombes",
     "title": "Niveau 4",
     "folder": "Squelettes",
+    "genre": {
+      "id": "squelette"
+    },
     "char": {
       "M": 4,
       "capacite-de-combat": 80,
@@ -76896,19 +77862,12 @@
     "appearance": {
       "species": "squelette"
     },
-    "grantGroups": [
-      "mort-vivant"
-    ],
     "milieux": [
       "cimetiere",
       "ruines"
     ],
     "provenanceDesMilieux": {
       "maison": "Il suit le squelette du LDB."
-    },
-    "harvest": {
-      "rarity": "limitee",
-      "maison": "Mort relevé en nombre, moins rare que le Revenant (ZI 13 l.372)."
     }
   },
   {
@@ -95374,11 +96333,7 @@
       {
         "id": "arme",
         "value": 8,
-        "shape": {
-          "id": "epee"
-        },
-        "matiere": "metal",
-        "maison": "Arme manufacturée : lame, pointe ou tête de métal (LDB 48 l.134 ; LRCC 23 l.245), #6026."
+        "arg": "arme-simple"
       }
     ],
     "optionals": [],
@@ -95652,9 +96607,7 @@
       {
         "id": "arme",
         "value": 7,
-        "shape": {
-          "id": "massue"
-        }
+        "arg": "arme-simple"
       }
     ],
     "optionals": [],
@@ -96204,11 +97157,7 @@
       {
         "id": "arme",
         "value": 8,
-        "shape": {
-          "id": "epee"
-        },
-        "matiere": "metal",
-        "maison": "Arme manufacturée : lame, pointe ou tête de métal (LDB 48 l.134 ; LRCC 23 l.245), #6026."
+        "arg": "arme-simple"
       }
     ],
     "optionals": [],
@@ -96389,11 +97338,7 @@
       {
         "id": "arme",
         "value": 9,
-        "shape": {
-          "id": "epee"
-        },
-        "matiere": "metal",
-        "maison": "Arme manufacturée : lame, pointe ou tête de métal (LDB 48 l.134 ; LRCC 23 l.245), #6026."
+        "arg": "arme-simple"
       }
     ],
     "optionals": [],
@@ -96765,11 +97710,7 @@
       {
         "id": "arme",
         "value": 9,
-        "shape": {
-          "id": "epee"
-        },
-        "matiere": "metal",
-        "maison": "Arme manufacturée : lame, pointe ou tête de métal (LDB 48 l.134 ; LRCC 23 l.245), #6026."
+        "arg": "epee"
       }
     ],
     "optionals": [],
@@ -96967,11 +97908,7 @@
       {
         "id": "arme",
         "value": 8,
-        "shape": {
-          "id": "epee"
-        },
-        "matiere": "metal",
-        "maison": "Arme manufacturée : lame, pointe ou tête de métal (LDB 48 l.134 ; LRCC 23 l.245), #6026."
+        "arg": "arme-simple"
       }
     ],
     "optionals": [],
@@ -97192,11 +98129,7 @@
       {
         "id": "arme",
         "value": 8,
-        "shape": {
-          "id": "epee"
-        },
-        "matiere": "metal",
-        "maison": "Arme manufacturée : lame, pointe ou tête de métal (LDB 48 l.134 ; LRCC 23 l.245), #6026."
+        "arg": "arme-simple"
       }
     ],
     "optionals": [],
@@ -98101,11 +99034,7 @@
       {
         "id": "arme",
         "value": 7,
-        "shape": {
-          "id": "epee"
-        },
-        "matiere": "metal",
-        "maison": "Arme manufacturée : lame, pointe ou tête de métal (LDB 48 l.134 ; LRCC 23 l.245), #6026."
+        "arg": "arme-simple"
       }
     ],
     "optionals": [],
@@ -98326,11 +99255,7 @@
       {
         "id": "arme",
         "value": 9,
-        "shape": {
-          "id": "epee"
-        },
-        "matiere": "metal",
-        "maison": "Arme manufacturée : lame, pointe ou tête de métal (LDB 48 l.134 ; LRCC 23 l.245), #6026."
+        "arg": "drakesmalice"
       }
     ],
     "optionals": [],
@@ -102219,6 +103144,9 @@
     "label": "Loup géant",
     "title": null,
     "folder": "Montures de guerre",
+    "genre": {
+      "id": "grand-loup"
+    },
     "char": {
       "M": 9,
       "capacite-de-combat": 45,
@@ -102284,15 +103212,8 @@
     "appearance": {
       "species": "loup"
     },
-    "grantGroups": [
-      "bete"
-    ],
     "provenanceDesMilieux": {
       "maison": "Monture de guerre dressée, menée par son cavalier : jamais rencontrée au hasard."
-    },
-    "harvest": {
-      "rarity": "limitee",
-      "maison": "Loup géant, à la cote du livre (ZI 13 l.356)."
     }
   },
   {
@@ -102301,6 +103222,9 @@
     "label": "Araignée géante",
     "title": null,
     "folder": "Montures de guerre",
+    "genre": {
+      "id": "araignee-geante"
+    },
     "char": {
       "M": 7,
       "capacite-de-combat": 35,
@@ -102373,17 +103297,8 @@
     "appearance": {
       "species": "araignee-geante"
     },
-    "grantGroups": [
-      "bete",
-      "araignees",
-      "araignees-geantes"
-    ],
     "provenanceDesMilieux": {
       "maison": "Monture de guerre dressée, menée par son cavalier : jamais rencontrée au hasard."
-    },
-    "harvest": {
-      "rarity": "limitee",
-      "maison": "Araignée géante des bois, comme la Mangeuse d’hommes de la Drakwald (ZI 13 l.360)."
     }
   },
   {
@@ -102392,6 +103307,9 @@
     "label": "Squig bondissant",
     "title": null,
     "folder": "Montures de guerre",
+    "genre": {
+      "id": "squig-des-cavernes"
+    },
     "char": {
       "M": 4,
       "capacite-de-combat": 45,
@@ -102446,15 +103364,8 @@
     "appearance": {
       "species": "squig-des-cavernes"
     },
-    "grantGroups": [
-      "bete"
-    ],
     "provenanceDesMilieux": {
       "maison": "Monture de guerre dressée, menée par son cavalier : jamais rencontrée au hasard."
-    },
-    "harvest": {
-      "rarity": "limitee",
-      "maison": "Squig, à la cote du livre (ZI 13 l.378)."
     }
   },
   {
@@ -102463,6 +103374,9 @@
     "label": "Squig géant",
     "title": null,
     "folder": "Montures de guerre",
+    "genre": {
+      "id": "squig-des-cavernes"
+    },
     "char": {
       "M": 4,
       "capacite-de-combat": 55,
@@ -102521,15 +103435,8 @@
     "appearance": {
       "species": "squig-des-cavernes"
     },
-    "grantGroups": [
-      "bete"
-    ],
     "provenanceDesMilieux": {
       "maison": "Monture de guerre dressée, menée par son cavalier : jamais rencontrée au hasard."
-    },
-    "harvest": {
-      "rarity": "limitee",
-      "maison": "Squig, à la cote du livre (ZI 13 l.378)."
     }
   },
   {
@@ -103026,6 +103933,10 @@
       },
       {
         "id": "furtif"
+      },
+      {
+        "id": "immunite",
+        "arg": "froid"
       },
       {
         "id": "immunite-psychologique"
@@ -104337,7 +105248,7 @@
           "sec": "molosse-du-chaos-a-trois-tetes",
           "secOcc": 1,
           "b0": 3,
-          "b1": 3,
+          "b1": 4,
           "sum": "01617ed698b231eb"
         }
       ]
@@ -107222,11 +108133,7 @@
       {
         "id": "arme",
         "value": 8,
-        "shape": {
-          "id": "epee"
-        },
-        "matiere": "metal",
-        "maison": "Arme manufacturée : lame, pointe ou tête de métal (LDB 48 l.134 ; LRCC 23 l.245), #6026."
+        "arg": "epee"
       }
     ],
     "optionals": [],
@@ -107515,11 +108422,7 @@
       {
         "id": "arme",
         "value": 7,
-        "shape": {
-          "id": "epee"
-        },
-        "matiere": "metal",
-        "maison": "Arme manufacturée : lame, pointe ou tête de métal (LDB 48 l.134 ; LRCC 23 l.245), #6026."
+        "arg": "epee"
       }
     ],
     "optionals": [],
@@ -107756,5 +108659,3175 @@
       "criminel",
       "humain"
     ]
+  },
+  {
+    "id": "aubergiste-mediocre",
+    "type": "creatures",
+    "label": "Aubergiste médiocre",
+    "title": "Argent 1",
+    "folder": "Citadins",
+    "char": {
+      "M": 4,
+      "capacite-de-combat": 30,
+      "capacite-de-tir": 30,
+      "force": 30,
+      "endurance": 30,
+      "initiative": 30,
+      "agilite": 35,
+      "dexterite": 30,
+      "intelligence": 35,
+      "force-mentale": 30,
+      "sociabilite": 40,
+      "B": 12
+    },
+    "traits": [
+      {
+        "id": "arme",
+        "value": 5,
+        "arg": "dague"
+      }
+    ],
+    "optionals": [],
+    "skills": [
+      {
+        "id": "charme",
+        "value": 45
+      },
+      {
+        "id": "escalade",
+        "value": 35
+      },
+      {
+        "id": "resistance-a-l-alcool",
+        "value": 35
+      },
+      {
+        "id": "conduite-d-attelage",
+        "value": 40
+      },
+      {
+        "id": "esquive",
+        "value": 40
+      },
+      {
+        "id": "pari",
+        "value": 40
+      },
+      {
+        "id": "ragot",
+        "value": 45
+      },
+      {
+        "id": "marchandage",
+        "value": 45
+      },
+      {
+        "id": "corps-a-corps",
+        "spec": "base",
+        "value": 35
+      }
+    ],
+    "talents": [
+      {
+        "id": "destinee"
+      },
+      {
+        "id": "costaud"
+      },
+      {
+        "id": "affable"
+      }
+    ],
+    "trappings": [
+      {
+        "id": "dague"
+      },
+      {
+        "label": "Hébergement",
+        "nature": "immeuble"
+      },
+      {
+        "id": "bourse"
+      },
+      {
+        "monnaie": "silver",
+        "count": {
+          "fixed": 5
+        }
+      },
+      {
+        "id": "bottes",
+        "spec": "solides"
+      }
+    ],
+    "spells": [],
+    "source": {
+      "book": "taverns-of-the-old-world",
+      "page": 14,
+      "note": "TAV 12 l.7"
+    },
+    "appearance": {
+      "species": "humain"
+    },
+    "followsCharacterRules": true,
+    "grantGroups": [
+      "humain"
+    ],
+    "milieux": [
+      "ville",
+      "village"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Personnel d’une taverne, tirée en ville comme à la campagne (TAV 04 l.5-21)."
+    }
+  },
+  {
+    "id": "aubergiste",
+    "type": "creatures",
+    "label": "Aubergiste",
+    "title": "Argent 1",
+    "folder": "Citadins",
+    "char": {
+      "M": 4,
+      "capacite-de-combat": 30,
+      "capacite-de-tir": 30,
+      "force": 35,
+      "endurance": 35,
+      "initiative": 30,
+      "agilite": 35,
+      "dexterite": 35,
+      "intelligence": 35,
+      "force-mentale": 30,
+      "sociabilite": 40,
+      "B": 12
+    },
+    "traits": [
+      {
+        "id": "arme",
+        "value": 5,
+        "arg": "dague"
+      }
+    ],
+    "optionals": [],
+    "skills": [
+      {
+        "id": "athletisme",
+        "value": 40
+      },
+      {
+        "id": "charme",
+        "value": 45
+      },
+      {
+        "id": "escalade",
+        "value": 35
+      },
+      {
+        "id": "resistance-a-l-alcool",
+        "value": 40
+      },
+      {
+        "id": "calme",
+        "value": 35
+      },
+      {
+        "id": "conduite-d-attelage",
+        "value": 40
+      },
+      {
+        "id": "esquive",
+        "value": 45
+      },
+      {
+        "id": "resistance",
+        "value": 40
+      },
+      {
+        "id": "evaluation",
+        "value": 40
+      },
+      {
+        "id": "pari",
+        "value": 40
+      },
+      {
+        "id": "ragot",
+        "value": 45
+      },
+      {
+        "id": "marchandage",
+        "value": 45
+      },
+      {
+        "id": "corps-a-corps",
+        "spec": "base",
+        "value": 35
+      },
+      {
+        "id": "discretion",
+        "spec": "urbaine",
+        "value": 40
+      },
+      {
+        "id": "metier",
+        "spec": "brasseur",
+        "value": 40
+      }
+    ],
+    "talents": [
+      {
+        "id": "destinee"
+      },
+      {
+        "id": "lire-ecrire"
+      },
+      {
+        "id": "infatigable"
+      },
+      {
+        "id": "costaud"
+      },
+      {
+        "id": "affable"
+      }
+    ],
+    "trappings": [
+      {
+        "id": "licence-de-guilde",
+        "spec": "Guilde des Brasseurs"
+      },
+      {
+        "id": "dague"
+      },
+      {
+        "label": "Hébergement",
+        "nature": "immeuble"
+      },
+      {
+        "id": "bourse"
+      },
+      {
+        "monnaie": "silver",
+        "count": {
+          "fixed": 5
+        }
+      },
+      {
+        "id": "bottes",
+        "spec": "solides"
+      },
+      {
+        "id": "outils-professionnels",
+        "spec": "brasseur"
+      }
+    ],
+    "spells": [],
+    "source": {
+      "book": "taverns-of-the-old-world",
+      "page": 14,
+      "note": "TAV 12 l.21"
+    },
+    "appearance": {
+      "species": "humain"
+    },
+    "followsCharacterRules": true,
+    "grantGroups": [
+      "humain"
+    ],
+    "milieux": [
+      "ville",
+      "village"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Personnel d’une taverne, tirée en ville comme à la campagne (TAV 04 l.5-21)."
+    }
+  },
+  {
+    "id": "aubergiste-de-qualite",
+    "type": "creatures",
+    "label": "Aubergiste de qualité",
+    "title": "Argent 5",
+    "folder": "Citadins",
+    "char": {
+      "M": 4,
+      "capacite-de-combat": 30,
+      "capacite-de-tir": 30,
+      "force": 40,
+      "endurance": 40,
+      "initiative": 40,
+      "agilite": 40,
+      "dexterite": 40,
+      "intelligence": 40,
+      "force-mentale": 30,
+      "sociabilite": 50,
+      "B": 15
+    },
+    "traits": [
+      {
+        "id": "arme",
+        "value": 6,
+        "arg": "coup-de-poing"
+      },
+      {
+        "id": "arme",
+        "value": 6,
+        "arg": "dague"
+      }
+    ],
+    "optionals": [],
+    "skills": [
+      {
+        "id": "athletisme",
+        "value": 50
+      },
+      {
+        "id": "subornation",
+        "value": 55
+      },
+      {
+        "id": "charme",
+        "value": 60
+      },
+      {
+        "id": "escalade",
+        "value": 50
+      },
+      {
+        "id": "resistance-a-l-alcool",
+        "value": 55
+      },
+      {
+        "id": "calme",
+        "value": 40
+      },
+      {
+        "id": "conduite-d-attelage",
+        "value": 50
+      },
+      {
+        "id": "esquive",
+        "value": 55
+      },
+      {
+        "id": "resistance",
+        "value": 50
+      },
+      {
+        "id": "evaluation",
+        "value": 50
+      },
+      {
+        "id": "pari",
+        "value": 50
+      },
+      {
+        "id": "ragot",
+        "value": 60
+      },
+      {
+        "id": "marchandage",
+        "value": 65
+      },
+      {
+        "id": "intuition",
+        "value": 50
+      },
+      {
+        "id": "langue",
+        "spec": "guilde",
+        "value": 50
+      },
+      {
+        "id": "savoir",
+        "spec": "local",
+        "value": 50
+      },
+      {
+        "id": "corps-a-corps",
+        "spec": "base",
+        "value": 35
+      },
+      {
+        "id": "corps-a-corps",
+        "spec": "bagarre",
+        "value": 40
+      },
+      {
+        "id": "perception",
+        "value": 50
+      },
+      {
+        "id": "discretion",
+        "spec": "urbaine",
+        "value": 50
+      },
+      {
+        "id": "metier",
+        "spec": "brasseur",
+        "value": 55
+      }
+    ],
+    "talents": [
+      {
+        "id": "maitre-artisan",
+        "spec": "brasseur"
+      },
+      {
+        "id": "negociateur"
+      },
+      {
+        "id": "destinee"
+      },
+      {
+        "id": "sociable"
+      },
+      {
+        "id": "lire-ecrire"
+      },
+      {
+        "id": "infatigable"
+      },
+      {
+        "id": "costaud"
+      },
+      {
+        "id": "affable"
+      }
+    ],
+    "trappings": [
+      {
+        "id": "licence-de-guilde",
+        "spec": "Guilde des Brasseurs"
+      },
+      {
+        "id": "dague"
+      },
+      {
+        "id": "coup-de-poing"
+      },
+      {
+        "label": "Maison de ville ou cottage modeste",
+        "nature": "immeuble"
+      },
+      {
+        "id": "bourse"
+      },
+      {
+        "monnaie": "silver",
+        "count": {
+          "fixed": 25
+        }
+      },
+      {
+        "id": "bottes",
+        "spec": "solides"
+      },
+      {
+        "id": "outils-professionnels",
+        "spec": "brasseur"
+      }
+    ],
+    "spells": [],
+    "source": {
+      "book": "taverns-of-the-old-world",
+      "page": 14,
+      "note": "TAV 12 l.35"
+    },
+    "appearance": {
+      "species": "humain"
+    },
+    "followsCharacterRules": true,
+    "grantGroups": [
+      "humain"
+    ],
+    "milieux": [
+      "ville",
+      "village"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Personnel d’une taverne, tirée en ville comme à la campagne (TAV 04 l.5-21)."
+    }
+  },
+  {
+    "id": "aubergiste-excellent",
+    "type": "creatures",
+    "label": "Aubergiste excellent",
+    "title": "Or 1",
+    "folder": "Citadins",
+    "char": {
+      "M": 4,
+      "capacite-de-combat": 30,
+      "capacite-de-tir": 30,
+      "force": 45,
+      "endurance": 45,
+      "initiative": 45,
+      "agilite": 45,
+      "dexterite": 45,
+      "intelligence": 45,
+      "force-mentale": 45,
+      "sociabilite": 55,
+      "B": 16
+    },
+    "traits": [
+      {
+        "id": "arme",
+        "value": 6,
+        "arg": "coup-de-poing"
+      },
+      {
+        "id": "arme",
+        "value": 6,
+        "arg": "dague"
+      }
+    ],
+    "optionals": [],
+    "skills": [
+      {
+        "id": "athletisme",
+        "value": 55
+      },
+      {
+        "id": "subornation",
+        "value": 60
+      },
+      {
+        "id": "charme",
+        "value": 65
+      },
+      {
+        "id": "escalade",
+        "value": 55
+      },
+      {
+        "id": "resistance-a-l-alcool",
+        "value": 65
+      },
+      {
+        "id": "calme",
+        "value": 55
+      },
+      {
+        "id": "conduite-d-attelage",
+        "value": 60
+      },
+      {
+        "id": "esquive",
+        "value": 65
+      },
+      {
+        "id": "resistance",
+        "value": 60
+      },
+      {
+        "id": "evaluation",
+        "value": 60
+      },
+      {
+        "id": "pari",
+        "value": 60
+      },
+      {
+        "id": "ragot",
+        "value": 70
+      },
+      {
+        "id": "marchandage",
+        "value": 75
+      },
+      {
+        "id": "intuition",
+        "value": 60
+      },
+      {
+        "id": "langue",
+        "spec": "guilde",
+        "value": 55
+      },
+      {
+        "id": "commandement",
+        "value": 65
+      },
+      {
+        "id": "savoir",
+        "spec": "loi",
+        "value": 55
+      },
+      {
+        "id": "savoir",
+        "spec": "local",
+        "value": 55
+      },
+      {
+        "id": "corps-a-corps",
+        "spec": "base",
+        "value": 35
+      },
+      {
+        "id": "corps-a-corps",
+        "spec": "bagarre",
+        "value": 40
+      },
+      {
+        "id": "perception",
+        "value": 60
+      },
+      {
+        "id": "recherche",
+        "value": 50
+      },
+      {
+        "id": "signes-secrets",
+        "spec": "guilde",
+        "value": 50
+      },
+      {
+        "id": "discretion",
+        "spec": "urbaine",
+        "value": 60
+      },
+      {
+        "id": "metier",
+        "spec": "brasseur",
+        "value": 65
+      }
+    ],
+    "talents": [
+      {
+        "id": "maitre-artisan",
+        "spec": "brasseur"
+      },
+      {
+        "id": "negociateur"
+      },
+      {
+        "id": "destinee"
+      },
+      {
+        "id": "travailleur-qualifie",
+        "spec": "brasseur"
+      },
+      {
+        "id": "sociable"
+      },
+      {
+        "id": "lire-ecrire"
+      },
+      {
+        "id": "infatigable"
+      },
+      {
+        "id": "costaud"
+      },
+      {
+        "id": "affable"
+      }
+    ],
+    "trappings": [
+      {
+        "id": "licence-de-guilde",
+        "spec": "Guilde des Brasseurs"
+      },
+      {
+        "id": "dague"
+      },
+      {
+        "id": "coup-de-poing"
+      },
+      {
+        "label": "Maison de ville ou cottage modeste",
+        "nature": "immeuble"
+      },
+      {
+        "id": "bourse"
+      },
+      {
+        "monnaie": "gold",
+        "count": {
+          "fixed": 5
+        }
+      },
+      {
+        "id": "bottes",
+        "spec": "solides"
+      },
+      {
+        "id": "outils-professionnels",
+        "spec": "brasseur"
+      }
+    ],
+    "spells": [],
+    "source": {
+      "book": "taverns-of-the-old-world",
+      "page": 14,
+      "note": "TAV 12 l.49"
+    },
+    "appearance": {
+      "species": "humain"
+    },
+    "followsCharacterRules": true,
+    "grantGroups": [
+      "humain"
+    ],
+    "milieux": [
+      "ville",
+      "village"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Personnel d’une taverne, tirée en ville comme à la campagne (TAV 04 l.5-21)."
+    }
+  },
+  {
+    "id": "domestique-de-taverne",
+    "type": "creatures",
+    "label": "Domestique de taverne",
+    "title": "Bronze 1",
+    "folder": "Citadins",
+    "char": {
+      "M": 4,
+      "capacite-de-combat": 30,
+      "capacite-de-tir": 30,
+      "force": 35,
+      "endurance": 35,
+      "initiative": 30,
+      "agilite": 35,
+      "dexterite": 30,
+      "intelligence": 30,
+      "force-mentale": 30,
+      "sociabilite": 35,
+      "B": 12
+    },
+    "traits": [
+      {
+        "id": "arme",
+        "value": 5,
+        "arg": "dague"
+      }
+    ],
+    "optionals": [],
+    "skills": [
+      {
+        "id": "athletisme",
+        "value": 40
+      },
+      {
+        "id": "escalade",
+        "value": 40
+      },
+      {
+        "id": "conduite-d-attelage",
+        "value": 40
+      },
+      {
+        "id": "esquive",
+        "value": 40
+      },
+      {
+        "id": "resistance",
+        "value": 40
+      },
+      {
+        "id": "intuition",
+        "value": 35
+      },
+      {
+        "id": "corps-a-corps",
+        "spec": "base",
+        "value": 35
+      },
+      {
+        "id": "perception",
+        "value": 35
+      },
+      {
+        "id": "discretion",
+        "spec": "urbaine",
+        "value": 40
+      }
+    ],
+    "talents": [
+      {
+        "id": "destinee"
+      },
+      {
+        "id": "costaud"
+      },
+      {
+        "id": "affable"
+      }
+    ],
+    "trappings": [
+      {
+        "id": "dague"
+      },
+      {
+        "id": "brosse-pour-le-sol"
+      },
+      {
+        "id": "bourse"
+      },
+      {
+        "monnaie": "brass",
+        "count": {
+          "fixed": 5
+        }
+      }
+    ],
+    "spells": [],
+    "source": {
+      "book": "taverns-of-the-old-world",
+      "page": 14,
+      "note": "TAV 13 l.7"
+    },
+    "appearance": {
+      "species": "humain"
+    },
+    "followsCharacterRules": true,
+    "grantGroups": [
+      "humain"
+    ],
+    "milieux": [
+      "ville",
+      "village"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Personnel d’une taverne, tirée en ville comme à la campagne (TAV 04 l.5-21)."
+    }
+  },
+  {
+    "id": "serviteur-de-taverne",
+    "type": "creatures",
+    "label": "Serviteur de taverne",
+    "title": "Bronze 3",
+    "folder": "Citadins",
+    "char": {
+      "M": 4,
+      "capacite-de-combat": 30,
+      "capacite-de-tir": 30,
+      "force": 40,
+      "endurance": 40,
+      "initiative": 35,
+      "agilite": 40,
+      "dexterite": 30,
+      "intelligence": 30,
+      "force-mentale": 30,
+      "sociabilite": 35,
+      "B": 15
+    },
+    "traits": [
+      {
+        "id": "arme",
+        "value": 6,
+        "arg": "dague"
+      }
+    ],
+    "optionals": [],
+    "skills": [
+      {
+        "id": "soin-aux-animaux",
+        "value": 35
+      },
+      {
+        "id": "athletisme",
+        "value": 50
+      },
+      {
+        "id": "escalade",
+        "value": 50
+      },
+      {
+        "id": "resistance-a-l-alcool",
+        "value": 50
+      },
+      {
+        "id": "conduite-d-attelage",
+        "value": 50
+      },
+      {
+        "id": "esquive",
+        "value": 50
+      },
+      {
+        "id": "resistance",
+        "value": 50
+      },
+      {
+        "id": "evaluation",
+        "value": 35
+      },
+      {
+        "id": "pari",
+        "value": 35
+      },
+      {
+        "id": "intuition",
+        "value": 40
+      },
+      {
+        "id": "corps-a-corps",
+        "spec": "base",
+        "value": 35
+      },
+      {
+        "id": "perception",
+        "value": 45
+      },
+      {
+        "id": "discretion",
+        "spec": "urbaine",
+        "value": 50
+      }
+    ],
+    "talents": [
+      {
+        "id": "destinee"
+      },
+      {
+        "id": "infatigable"
+      },
+      {
+        "id": "costaud"
+      },
+      {
+        "id": "affable"
+      }
+    ],
+    "trappings": [
+      {
+        "id": "dague"
+      },
+      {
+        "id": "brosse-pour-le-sol"
+      },
+      {
+        "id": "bourse"
+      },
+      {
+        "monnaie": "silver",
+        "count": {
+          "fixed": 1
+        }
+      },
+      {
+        "monnaie": "brass",
+        "count": {
+          "fixed": 5
+        }
+      }
+    ],
+    "spells": [],
+    "source": {
+      "book": "taverns-of-the-old-world",
+      "page": 14,
+      "note": "TAV 13 l.21"
+    },
+    "appearance": {
+      "species": "humain"
+    },
+    "followsCharacterRules": true,
+    "grantGroups": [
+      "humain"
+    ],
+    "milieux": [
+      "ville",
+      "village"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Personnel d’une taverne, tirée en ville comme à la campagne (TAV 04 l.5-21)."
+    }
+  },
+  {
+    "id": "cuisinier-de-taverne",
+    "type": "creatures",
+    "label": "Cuisinier de taverne",
+    "title": "Bronze 2",
+    "folder": "Citadins",
+    "char": {
+      "M": 4,
+      "capacite-de-combat": 30,
+      "capacite-de-tir": 30,
+      "force": 35,
+      "endurance": 35,
+      "initiative": 30,
+      "agilite": 30,
+      "dexterite": 35,
+      "intelligence": 30,
+      "force-mentale": 30,
+      "sociabilite": 30,
+      "B": 12
+    },
+    "traits": [
+      {
+        "id": "arme",
+        "value": 5,
+        "arg": "dague"
+      }
+    ],
+    "optionals": [],
+    "skills": [
+      {
+        "id": "athletisme",
+        "value": 35
+      },
+      {
+        "id": "calme",
+        "value": 35
+      },
+      {
+        "id": "resistance-a-l-alcool",
+        "value": 40
+      },
+      {
+        "id": "esquive",
+        "value": 35
+      },
+      {
+        "id": "resistance",
+        "value": 40
+      },
+      {
+        "id": "evaluation",
+        "value": 35
+      },
+      {
+        "id": "corps-a-corps",
+        "spec": "base",
+        "value": 35
+      },
+      {
+        "id": "discretion",
+        "spec": "urbaine",
+        "value": 35
+      },
+      {
+        "id": "metier",
+        "spec": "cuisinier",
+        "value": 40
+      }
+    ],
+    "talents": [
+      {
+        "id": "maitre-artisan",
+        "spec": "cuisinier"
+      },
+      {
+        "id": "destinee"
+      },
+      {
+        "id": "perspicace"
+      }
+    ],
+    "trappings": [
+      {
+        "id": "dague"
+      },
+      {
+        "id": "bourse"
+      },
+      {
+        "monnaie": "brass",
+        "count": {
+          "fixed": 10
+        }
+      },
+      {
+        "id": "outils-professionnels",
+        "spec": "cuisinier"
+      }
+    ],
+    "spells": [],
+    "source": {
+      "book": "taverns-of-the-old-world",
+      "page": 15,
+      "note": "TAV 14 l.7"
+    },
+    "appearance": {
+      "species": "humain"
+    },
+    "followsCharacterRules": true,
+    "grantGroups": [
+      "humain"
+    ],
+    "milieux": [
+      "ville",
+      "village"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Personnel d’une taverne, tirée en ville comme à la campagne (TAV 04 l.5-21)."
+    }
+  },
+  {
+    "id": "cuisinier-de-qualite",
+    "type": "creatures",
+    "label": "Cuisinier de qualité",
+    "title": "Argent 1",
+    "folder": "Citadins",
+    "char": {
+      "M": 4,
+      "capacite-de-combat": 30,
+      "capacite-de-tir": 30,
+      "force": 40,
+      "endurance": 40,
+      "initiative": 30,
+      "agilite": 30,
+      "dexterite": 45,
+      "intelligence": 30,
+      "force-mentale": 30,
+      "sociabilite": 40,
+      "B": 15
+    },
+    "traits": [
+      {
+        "id": "arme",
+        "value": 6,
+        "arg": "dague"
+      }
+    ],
+    "optionals": [],
+    "skills": [
+      {
+        "id": "athletisme",
+        "value": 40
+      },
+      {
+        "id": "charme",
+        "value": 45
+      },
+      {
+        "id": "calme",
+        "value": 40
+      },
+      {
+        "id": "resistance-a-l-alcool",
+        "value": 50
+      },
+      {
+        "id": "esquive",
+        "value": 40
+      },
+      {
+        "id": "resistance",
+        "value": 45
+      },
+      {
+        "id": "evaluation",
+        "value": 40
+      },
+      {
+        "id": "marchandage",
+        "value": 45
+      },
+      {
+        "id": "corps-a-corps",
+        "spec": "base",
+        "value": 35
+      },
+      {
+        "id": "perception",
+        "value": 40
+      },
+      {
+        "id": "discretion",
+        "spec": "urbaine",
+        "value": 40
+      },
+      {
+        "id": "metier",
+        "spec": "cuisinier",
+        "value": 55
+      }
+    ],
+    "talents": [
+      {
+        "id": "maitre-artisan",
+        "spec": "cuisinier"
+      },
+      {
+        "id": "destinee"
+      },
+      {
+        "id": "doigts-de-fee"
+      },
+      {
+        "id": "perspicace"
+      }
+    ],
+    "trappings": [
+      {
+        "id": "dague"
+      },
+      {
+        "id": "bourse"
+      },
+      {
+        "monnaie": "silver",
+        "count": {
+          "fixed": 5
+        }
+      },
+      {
+        "id": "outils-professionnels",
+        "spec": "cuisinier"
+      }
+    ],
+    "spells": [],
+    "source": {
+      "book": "taverns-of-the-old-world",
+      "page": 15,
+      "note": "TAV 14 l.21"
+    },
+    "appearance": {
+      "species": "humain"
+    },
+    "followsCharacterRules": true,
+    "grantGroups": [
+      "humain"
+    ],
+    "milieux": [
+      "ville",
+      "village"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Personnel d’une taverne, tirée en ville comme à la campagne (TAV 04 l.5-21)."
+    }
+  },
+  {
+    "id": "cuisinier-excellent",
+    "type": "creatures",
+    "label": "Cuisinier excellent",
+    "title": "Argent 3",
+    "folder": "Citadins",
+    "char": {
+      "M": 4,
+      "capacite-de-combat": 30,
+      "capacite-de-tir": 30,
+      "force": 45,
+      "endurance": 45,
+      "initiative": 30,
+      "agilite": 30,
+      "dexterite": 50,
+      "intelligence": 30,
+      "force-mentale": 45,
+      "sociabilite": 45,
+      "B": 16
+    },
+    "traits": [
+      {
+        "id": "arme",
+        "value": 6,
+        "arg": "dague"
+      }
+    ],
+    "optionals": [],
+    "skills": [
+      {
+        "id": "athletisme",
+        "value": 45
+      },
+      {
+        "id": "charme",
+        "value": 55
+      },
+      {
+        "id": "calme",
+        "value": 55
+      },
+      {
+        "id": "resistance-a-l-alcool",
+        "value": 60
+      },
+      {
+        "id": "esquive",
+        "value": 45
+      },
+      {
+        "id": "resistance",
+        "value": 55
+      },
+      {
+        "id": "evaluation",
+        "value": 45
+      },
+      {
+        "id": "marchandage",
+        "value": 55
+      },
+      {
+        "id": "corps-a-corps",
+        "spec": "base",
+        "value": 35
+      },
+      {
+        "id": "perception",
+        "value": 50
+      },
+      {
+        "id": "recherche",
+        "value": 40
+      },
+      {
+        "id": "discretion",
+        "spec": "urbaine",
+        "value": 45
+      },
+      {
+        "id": "metier",
+        "spec": "cuisinier",
+        "value": 65
+      }
+    ],
+    "talents": [
+      {
+        "id": "sens-aiguise",
+        "spec": "gout"
+      },
+      {
+        "id": "maitre-artisan",
+        "spec": "cuisinier"
+      },
+      {
+        "id": "destinee"
+      },
+      {
+        "id": "travailleur-qualifie",
+        "spec": "cuisinier"
+      },
+      {
+        "id": "doigts-de-fee"
+      },
+      {
+        "id": "perspicace"
+      }
+    ],
+    "trappings": [
+      {
+        "id": "dague"
+      },
+      {
+        "id": "licence-de-guilde"
+      },
+      {
+        "id": "bourse"
+      },
+      {
+        "monnaie": "silver",
+        "count": {
+          "fixed": 15
+        }
+      },
+      {
+        "id": "outils-professionnels",
+        "spec": "cuisinier"
+      }
+    ],
+    "spells": [],
+    "source": {
+      "book": "taverns-of-the-old-world",
+      "page": 15,
+      "note": "TAV 14 l.35"
+    },
+    "appearance": {
+      "species": "humain"
+    },
+    "followsCharacterRules": true,
+    "grantGroups": [
+      "humain"
+    ],
+    "milieux": [
+      "ville",
+      "village"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Personnel d’une taverne, tirée en ville comme à la campagne (TAV 04 l.5-21)."
+    }
+  },
+  {
+    "id": "videur",
+    "type": "creatures",
+    "label": "Videur",
+    "title": "Argent 1",
+    "folder": "Citadins",
+    "char": {
+      "M": 4,
+      "capacite-de-combat": 40,
+      "capacite-de-tir": 30,
+      "force": 30,
+      "endurance": 35,
+      "initiative": 30,
+      "agilite": 35,
+      "dexterite": 30,
+      "intelligence": 30,
+      "force-mentale": 30,
+      "sociabilite": 35,
+      "B": 12
+    },
+    "traits": [
+      {
+        "id": "armure",
+        "value": 1,
+        "matiere": "leather"
+      },
+      {
+        "id": "arme",
+        "value": 5,
+        "arg": "dague"
+      },
+      {
+        "id": "arme",
+        "value": 7,
+        "arg": "arme-simple"
+      }
+    ],
+    "optionals": [],
+    "skills": [
+      {
+        "id": "resistance-a-l-alcool",
+        "value": 40
+      },
+      {
+        "id": "resistance",
+        "value": 40
+      },
+      {
+        "id": "divertissement",
+        "spec": "narration",
+        "value": 40
+      },
+      {
+        "id": "pari",
+        "value": 35
+      },
+      {
+        "id": "ragot",
+        "value": 45
+      },
+      {
+        "id": "intuition",
+        "value": 35
+      },
+      {
+        "id": "corps-a-corps",
+        "spec": "base",
+        "value": 50
+      },
+      {
+        "id": "perception",
+        "value": 35
+      }
+    ],
+    "talents": [
+      {
+        "id": "destinee"
+      },
+      {
+        "id": "frappe-assommante"
+      },
+      {
+        "id": "affable"
+      },
+      {
+        "id": "guerrier-ne"
+      }
+    ],
+    "trappings": [
+      {
+        "id": "dague"
+      },
+      {
+        "id": "justaucorps-de-cuir"
+      },
+      {
+        "id": "bourse"
+      },
+      {
+        "monnaie": "silver",
+        "count": {
+          "fixed": 5
+        }
+      },
+      {
+        "id": "arme-simple"
+      }
+    ],
+    "spells": [],
+    "source": {
+      "book": "taverns-of-the-old-world",
+      "page": 15,
+      "note": "TAV 15 l.7"
+    },
+    "appearance": {
+      "species": "humain",
+      "armurePortee": true
+    },
+    "followsCharacterRules": true,
+    "grantGroups": [
+      "humain"
+    ],
+    "milieux": [
+      "ville",
+      "village"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Personnel d’une taverne, tirée en ville comme à la campagne (TAV 04 l.5-21)."
+    }
+  },
+  {
+    "id": "videur-de-qualite",
+    "type": "creatures",
+    "label": "Videur de qualité",
+    "title": "Argent 2",
+    "folder": "Citadins",
+    "char": {
+      "M": 4,
+      "capacite-de-combat": 50,
+      "capacite-de-tir": 30,
+      "force": 40,
+      "endurance": 40,
+      "initiative": 35,
+      "agilite": 40,
+      "dexterite": 30,
+      "intelligence": 30,
+      "force-mentale": 30,
+      "sociabilite": 35,
+      "B": 15
+    },
+    "traits": [
+      {
+        "id": "armure",
+        "value": 1,
+        "matiere": "leather"
+      },
+      {
+        "id": "arme",
+        "value": 6,
+        "arg": "dague"
+      },
+      {
+        "id": "arme",
+        "value": 6,
+        "arg": "coup-de-poing"
+      },
+      {
+        "id": "arme",
+        "value": 8,
+        "arg": "arme-simple"
+      }
+    ],
+    "optionals": [],
+    "skills": [
+      {
+        "id": "athletisme",
+        "value": 45
+      },
+      {
+        "id": "resistance-a-l-alcool",
+        "value": 45
+      },
+      {
+        "id": "calme",
+        "value": 35
+      },
+      {
+        "id": "esquive",
+        "value": 45
+      },
+      {
+        "id": "resistance",
+        "value": 45
+      },
+      {
+        "id": "divertissement",
+        "spec": "narration",
+        "value": 40
+      },
+      {
+        "id": "intimidation",
+        "value": 50
+      },
+      {
+        "id": "pari",
+        "value": 35
+      },
+      {
+        "id": "ragot",
+        "value": 45
+      },
+      {
+        "id": "intuition",
+        "value": 45
+      },
+      {
+        "id": "corps-a-corps",
+        "spec": "base",
+        "value": 60
+      },
+      {
+        "id": "corps-a-corps",
+        "spec": "bagarre",
+        "value": 55
+      },
+      {
+        "id": "perception",
+        "value": 45
+      }
+    ],
+    "talents": [
+      {
+        "id": "destinee"
+      },
+      {
+        "id": "combattant-au-contact"
+      },
+      {
+        "id": "frappe-assommante"
+      },
+      {
+        "id": "affable"
+      },
+      {
+        "id": "guerrier-ne"
+      }
+    ],
+    "trappings": [
+      {
+        "id": "coup-de-poing"
+      },
+      {
+        "id": "dague"
+      },
+      {
+        "id": "justaucorps-de-cuir"
+      },
+      {
+        "id": "bourse"
+      },
+      {
+        "monnaie": "silver",
+        "count": {
+          "fixed": 10
+        }
+      },
+      {
+        "id": "arme-simple"
+      }
+    ],
+    "spells": [],
+    "source": {
+      "book": "taverns-of-the-old-world",
+      "page": 15,
+      "note": "TAV 15 l.21"
+    },
+    "appearance": {
+      "species": "humain",
+      "armurePortee": true
+    },
+    "followsCharacterRules": true,
+    "grantGroups": [
+      "humain"
+    ],
+    "milieux": [
+      "ville",
+      "village"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Personnel d’une taverne, tirée en ville comme à la campagne (TAV 04 l.5-21)."
+    }
+  },
+  {
+    "id": "videur-excellent",
+    "type": "creatures",
+    "label": "Videur excellent",
+    "title": "Argent 4",
+    "folder": "Citadins",
+    "char": {
+      "M": 4,
+      "capacite-de-combat": 55,
+      "capacite-de-tir": 30,
+      "force": 45,
+      "endurance": 45,
+      "initiative": 45,
+      "agilite": 45,
+      "dexterite": 30,
+      "intelligence": 30,
+      "force-mentale": 30,
+      "sociabilite": 35,
+      "B": 15
+    },
+    "traits": [
+      {
+        "id": "armure",
+        "value": 1,
+        "matiere": "leather"
+      },
+      {
+        "id": "arme",
+        "value": 6,
+        "arg": "dague"
+      },
+      {
+        "id": "arme",
+        "value": 6,
+        "arg": "coup-de-poing"
+      },
+      {
+        "id": "arme",
+        "value": 8,
+        "arg": "arme-simple"
+      }
+    ],
+    "optionals": [],
+    "skills": [
+      {
+        "id": "athletisme",
+        "value": 55
+      },
+      {
+        "id": "resistance-a-l-alcool",
+        "value": 55
+      },
+      {
+        "id": "calme",
+        "value": 40
+      },
+      {
+        "id": "esquive",
+        "value": 60
+      },
+      {
+        "id": "resistance",
+        "value": 55
+      },
+      {
+        "id": "divertissement",
+        "spec": "narration",
+        "value": 40
+      },
+      {
+        "id": "intimidation",
+        "value": 60
+      },
+      {
+        "id": "pari",
+        "value": 40
+      },
+      {
+        "id": "ragot",
+        "value": 50
+      },
+      {
+        "id": "marchandage",
+        "value": 45
+      },
+      {
+        "id": "guerison",
+        "value": 40
+      },
+      {
+        "id": "intuition",
+        "value": 60
+      },
+      {
+        "id": "corps-a-corps",
+        "spec": "base",
+        "value": 60
+      },
+      {
+        "id": "corps-a-corps",
+        "spec": "bagarre",
+        "value": 55
+      },
+      {
+        "id": "perception",
+        "value": 60
+      }
+    ],
+    "talents": [
+      {
+        "id": "desarmer"
+      },
+      {
+        "id": "destinee"
+      },
+      {
+        "id": "combattant-au-contact"
+      },
+      {
+        "id": "menacant"
+      },
+      {
+        "id": "frappe-assommante"
+      },
+      {
+        "id": "affable"
+      },
+      {
+        "id": "guerrier-ne"
+      }
+    ],
+    "trappings": [
+      {
+        "id": "coup-de-poing"
+      },
+      {
+        "id": "dague"
+      },
+      {
+        "id": "justaucorps-de-cuir"
+      },
+      {
+        "id": "bourse"
+      },
+      {
+        "monnaie": "silver",
+        "count": {
+          "fixed": 20
+        }
+      },
+      {
+        "id": "arme-simple"
+      }
+    ],
+    "spells": [],
+    "source": {
+      "book": "taverns-of-the-old-world",
+      "page": 15,
+      "note": "TAV 15 l.35"
+    },
+    "appearance": {
+      "species": "humain",
+      "armurePortee": true
+    },
+    "followsCharacterRules": true,
+    "grantGroups": [
+      "humain"
+    ],
+    "milieux": [
+      "ville",
+      "village"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Personnel d’une taverne, tirée en ville comme à la campagne (TAV 04 l.5-21)."
+    }
+  },
+  {
+    "id": "humain-guet",
+    "type": "creatures",
+    "label": "Guet (humain)",
+    "title": null,
+    "folder": "Les peuples du Reikland",
+    "char": {
+      "M": 4,
+      "capacite-de-combat": 45,
+      "capacite-de-tir": 30,
+      "force": 40,
+      "endurance": 30,
+      "initiative": 40,
+      "agilite": 35,
+      "dexterite": 30,
+      "intelligence": 30,
+      "force-mentale": 30,
+      "sociabilite": 30,
+      "B": 13
+    },
+    "traits": [
+      {
+        "id": "arme",
+        "value": 6,
+        "arg": "dague"
+      },
+      {
+        "id": "arme",
+        "value": 8,
+        "shape": {
+          "id": "epee"
+        },
+        "matiere": "metal",
+        "maison": "Arme manufacturée : lame, pointe ou tête de métal (LDB 48 l.134 ; LRCC 23 l.245), #6026."
+      },
+      {
+        "id": "armure",
+        "parLocalisation": {
+          "tete": 0,
+          "brasG": 1,
+          "brasD": 1,
+          "corps": 1,
+          "jambeG": 0,
+          "jambeD": 0
+        },
+        "matiere": "leather"
+      }
+    ],
+    "optionals": [],
+    "skills": [
+      {
+        "id": "athletisme",
+        "value": 40
+      },
+      {
+        "id": "calme",
+        "value": 40
+      },
+      {
+        "id": "esquive",
+        "value": 40
+      },
+      {
+        "id": "ragot",
+        "value": 40
+      },
+      {
+        "id": "marchandage",
+        "value": 35
+      },
+      {
+        "id": "intimidation",
+        "value": 45
+      },
+      {
+        "id": "corps-a-corps",
+        "spec": "base",
+        "value": 55
+      },
+      {
+        "id": "perception",
+        "value": 50
+      },
+      {
+        "id": "projectiles",
+        "spec": "arc",
+        "value": 35
+      }
+    ],
+    "talents": [
+      {
+        "id": "sens-aiguise",
+        "spec": "vue"
+      },
+      {
+        "id": "flairer-les-ennuis"
+      },
+      {
+        "id": "cooperatif"
+      },
+      {
+        "id": "guerrier-ne"
+      }
+    ],
+    "trappings": [
+      {
+        "id": "cape"
+      },
+      {
+        "id": "vetements"
+      },
+      {
+        "id": "insigne",
+        "spec": "cuivre"
+      },
+      {
+        "id": "huile-de-lampe"
+      },
+      {
+        "id": "lanterne"
+      },
+      {
+        "id": "perche"
+      },
+      {
+        "id": "chapeau"
+      },
+      {
+        "id": "bourse"
+      },
+      {
+        "monnaie": "silver",
+        "count": {
+          "roll": {
+            "n": 1,
+            "sides": 10
+          }
+        }
+      },
+      {
+        "id": "besace"
+      },
+      {
+        "id": "repas-auberge"
+      },
+      {
+        "id": "uniforme"
+      },
+      {
+        "id": "dague"
+      },
+      {
+        "id": "veste-de-cuir"
+      }
+    ],
+    "spells": [],
+    "descRef": {
+      "book": "core-rulebook-5e",
+      "ch": "104",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "human-watchman",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "dcf263974856d51e"
+        }
+      ]
+    },
+    "source": {
+      "book": "core-rulebook-5e",
+      "page": 321,
+      "note": "CRB 104 l.127"
+    },
+    "appearance": {
+      "species": "humain",
+      "tenue": "garde"
+    },
+    "followsCharacterRules": true,
+    "grantGroups": [
+      "garde",
+      "humain"
+    ],
+    "milieux": [
+      "ville"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Guet des villes, à leurs portes et dans leurs tavernes (CRB 104 l.125)."
+    }
+  },
+  {
+    "id": "humain-marchand",
+    "type": "creatures",
+    "label": "Marchand (humain)",
+    "title": null,
+    "folder": "Les peuples du Reikland",
+    "char": {
+      "M": 4,
+      "capacite-de-combat": 30,
+      "capacite-de-tir": 30,
+      "force": 30,
+      "endurance": 30,
+      "initiative": 30,
+      "agilite": 40,
+      "dexterite": 30,
+      "intelligence": 40,
+      "force-mentale": 35,
+      "sociabilite": 45,
+      "B": 12
+    },
+    "traits": [
+      {
+        "id": "arme",
+        "value": 5,
+        "arg": "dague"
+      }
+    ],
+    "optionals": [],
+    "skills": [
+      {
+        "id": "soin-aux-animaux",
+        "value": 45
+      },
+      {
+        "id": "charme",
+        "value": 50
+      },
+      {
+        "id": "emprise-sur-les-animaux",
+        "value": 40
+      },
+      {
+        "id": "conduite-d-attelage",
+        "value": 45
+      },
+      {
+        "id": "evaluation",
+        "value": 50
+      },
+      {
+        "id": "ragot",
+        "value": 55
+      },
+      {
+        "id": "marchandage",
+        "value": 55
+      },
+      {
+        "id": "intuition",
+        "value": 35
+      },
+      {
+        "id": "corps-a-corps",
+        "spec": "base",
+        "value": 35
+      },
+      {
+        "id": "orientation",
+        "value": 45
+      }
+    ],
+    "talents": [
+      {
+        "id": "sociable"
+      },
+      {
+        "id": "infatigable"
+      },
+      {
+        "id": "doue-en-calcul"
+      },
+      {
+        "id": "affable"
+      }
+    ],
+    "trappings": [
+      {
+        "id": "boulier"
+      },
+      {
+        "id": "bache-de-toile"
+      },
+      {
+        "id": "cape"
+      },
+      {
+        "id": "vetements"
+      },
+      {
+        "id": "chapeau"
+      },
+      {
+        "text": "Mule et charrette de marchandises"
+      },
+      {
+        "id": "bourse"
+      },
+      {
+        "monnaie": "silver",
+        "count": {
+          "roll": {
+            "n": 3,
+            "sides": 10
+          }
+        }
+      },
+      {
+        "id": "besace"
+      },
+      {
+        "id": "repas-auberge"
+      },
+      {
+        "id": "dague"
+      }
+    ],
+    "spells": [],
+    "descRef": {
+      "book": "core-rulebook-5e",
+      "ch": "104",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "human-merchant",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "49b7f2b08144aa7b"
+        }
+      ]
+    },
+    "source": {
+      "book": "core-rulebook-5e",
+      "page": 321,
+      "note": "CRB 104 l.167"
+    },
+    "appearance": {
+      "species": "humain",
+      "tenue": "marchand"
+    },
+    "followsCharacterRules": true,
+    "grantGroups": [
+      "humain",
+      "marchands"
+    ],
+    "milieux": [
+      "ville",
+      "village"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Se rencontre où l’on achète et vend (CRB 104 l.165) : rangé aux villes et aux villages."
+    }
+  },
+  {
+    "id": "humain-malfrat",
+    "type": "creatures",
+    "label": "Malfrat (humain)",
+    "title": null,
+    "folder": "Les peuples du Reikland",
+    "char": {
+      "M": 4,
+      "capacite-de-combat": 40,
+      "capacite-de-tir": 30,
+      "force": 45,
+      "endurance": 40,
+      "initiative": 35,
+      "agilite": 30,
+      "dexterite": 30,
+      "intelligence": 30,
+      "force-mentale": 30,
+      "sociabilite": 30,
+      "B": 15
+    },
+    "traits": [
+      {
+        "id": "arme",
+        "value": 6,
+        "arg": "dague"
+      },
+      {
+        "id": "arme",
+        "value": 8,
+        "shape": {
+          "id": "epee"
+        },
+        "matiere": "metal",
+        "maison": "Arme manufacturée : lame, pointe ou tête de métal (LDB 48 l.134 ; LRCC 23 l.245), #6026."
+      },
+      {
+        "id": "arme",
+        "value": 6,
+        "arg": "coup-de-poing"
+      },
+      {
+        "id": "armure",
+        "parLocalisation": {
+          "tete": 0,
+          "brasG": 1,
+          "brasD": 1,
+          "corps": 1,
+          "jambeG": 0,
+          "jambeD": 0
+        },
+        "matiere": "leather"
+      }
+    ],
+    "optionals": [],
+    "skills": [
+      {
+        "id": "charme",
+        "value": 35
+      },
+      {
+        "id": "resistance-a-l-alcool",
+        "value": 45
+      },
+      {
+        "id": "calme",
+        "value": 40
+      },
+      {
+        "id": "esquive",
+        "value": 35
+      },
+      {
+        "id": "pari",
+        "value": 35
+      },
+      {
+        "id": "ragot",
+        "value": 35
+      },
+      {
+        "id": "marchandage",
+        "value": 35
+      },
+      {
+        "id": "intimidation",
+        "value": 55
+      },
+      {
+        "id": "corps-a-corps",
+        "spec": "base",
+        "value": 50
+      },
+      {
+        "id": "corps-a-corps",
+        "spec": "bagarre",
+        "value": 45
+      },
+      {
+        "id": "discretion",
+        "spec": "urbaine",
+        "value": 35
+      }
+    ],
+    "talents": [
+      {
+        "id": "suborneur"
+      },
+      {
+        "id": "tricheur"
+      },
+      {
+        "id": "machoires-d-acier"
+      },
+      {
+        "id": "tres-fort"
+      }
+    ],
+    "trappings": [
+      {
+        "id": "vetements"
+      },
+      {
+        "id": "capuchon"
+      },
+      {
+        "id": "bourse"
+      },
+      {
+        "monnaie": "brass",
+        "count": {
+          "roll": {
+            "n": 3,
+            "sides": 10
+          }
+        }
+      },
+      {
+        "id": "besace"
+      },
+      {
+        "id": "bougie",
+        "count": {
+          "fixed": 2
+        }
+      },
+      {
+        "id": "allumette",
+        "count": {
+          "fixed": 5
+        }
+      },
+      {
+        "id": "dague"
+      },
+      {
+        "id": "coup-de-poing"
+      },
+      {
+        "id": "veste-de-cuir"
+      }
+    ],
+    "spells": [],
+    "descRef": {
+      "book": "core-rulebook-5e",
+      "ch": "104",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "human-thug",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "60fc63c6f4fdb059"
+        }
+      ]
+    },
+    "source": {
+      "book": "core-rulebook-5e",
+      "page": 322,
+      "note": "CRB 104 l.203"
+    },
+    "appearance": {
+      "species": "humain",
+      "tenue": "ranconneur"
+    },
+    "followsCharacterRules": true,
+    "grantGroups": [
+      "criminel",
+      "humain"
+    ],
+    "milieux": [
+      "ville"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Petite pègre des cités de l’Empire (CRB 104 l.201)."
+    }
+  },
+  {
+    "id": "halfling-voleur",
+    "type": "creatures",
+    "label": "Voleur halfling",
+    "title": null,
+    "folder": "Les peuples du Reikland",
+    "char": {
+      "M": 3,
+      "capacite-de-combat": 20,
+      "capacite-de-tir": 40,
+      "force": 30,
+      "endurance": 20,
+      "initiative": 55,
+      "agilite": 40,
+      "dexterite": 50,
+      "intelligence": 30,
+      "force-mentale": 40,
+      "sociabilite": 40,
+      "B": 10
+    },
+    "traits": [
+      {
+        "id": "arme",
+        "value": 5,
+        "arg": "dague"
+      },
+      {
+        "id": "armure",
+        "parLocalisation": {
+          "tete": 0,
+          "brasG": 0,
+          "brasD": 0,
+          "corps": 1,
+          "jambeG": 0,
+          "jambeD": 0
+        },
+        "matiere": "leather"
+      }
+    ],
+    "optionals": [],
+    "skills": [
+      {
+        "id": "athletisme",
+        "value": 45
+      },
+      {
+        "id": "escalade",
+        "value": 35
+      },
+      {
+        "id": "esquive",
+        "value": 50
+      },
+      {
+        "id": "intuition",
+        "value": 60
+      },
+      {
+        "id": "corps-a-corps",
+        "spec": "base",
+        "value": 25
+      },
+      {
+        "id": "perception",
+        "value": 65
+      },
+      {
+        "id": "crochetage",
+        "value": 55
+      },
+      {
+        "id": "escamotage",
+        "value": 55
+      },
+      {
+        "id": "discretion",
+        "spec": "urbaine",
+        "value": 50
+      }
+    ],
+    "talents": [
+      {
+        "id": "sens-aiguise",
+        "spec": "gout"
+      },
+      {
+        "id": "souplesse-feline"
+      },
+      {
+        "id": "fuite"
+      },
+      {
+        "id": "vision-nocturne"
+      },
+      {
+        "id": "resistance",
+        "spec": "chaos"
+      }
+    ],
+    "trappings": [
+      {
+        "id": "vetements"
+      },
+      {
+        "id": "pied-de-biche"
+      },
+      {
+        "id": "capuchon"
+      },
+      {
+        "id": "bourse"
+      },
+      {
+        "monnaie": "brass",
+        "count": {
+          "roll": {
+            "n": 3,
+            "sides": 10
+          }
+        }
+      },
+      {
+        "id": "sac"
+      },
+      {
+        "id": "besace"
+      },
+      {
+        "id": "bougie",
+        "count": {
+          "fixed": 2
+        }
+      },
+      {
+        "id": "allumette",
+        "count": {
+          "roll": {
+            "n": 1,
+            "sides": 10
+          }
+        }
+      },
+      {
+        "id": "dague"
+      },
+      {
+        "id": "justaucorps-de-cuir"
+      }
+    ],
+    "spells": [],
+    "descRef": {
+      "book": "core-rulebook-5e",
+      "ch": "104",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "halfling-thief",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "296ddc30921ea16d"
+        }
+      ]
+    },
+    "source": {
+      "book": "core-rulebook-5e",
+      "page": 322,
+      "note": "CRB 104 l.245"
+    },
+    "appearance": {
+      "species": "halfling"
+    },
+    "grantGroups": [
+      "criminel",
+      "halfling"
+    ],
+    "milieux": [
+      "ville"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Le livre ne le place pas ; sa Discrétion (Urbaine) (CRB 104 l.263) le range aux villes."
+    }
+  },
+  {
+    "id": "gnome-crb",
+    "type": "creatures",
+    "label": "Gnome",
+    "title": null,
+    "folder": "Les peuples du Reikland",
+    "char": {
+      "M": 4,
+      "capacite-de-combat": 40,
+      "capacite-de-tir": 30,
+      "force": 30,
+      "endurance": 20,
+      "initiative": 30,
+      "agilite": 40,
+      "dexterite": 40,
+      "intelligence": 30,
+      "force-mentale": 40,
+      "sociabilite": 25,
+      "B": 11
+    },
+    "traits": [
+      {
+        "id": "arme",
+        "value": 7,
+        "shape": {
+          "id": "epee"
+        },
+        "matiere": "metal",
+        "maison": "Arme manufacturée : lame, pointe ou tête de métal (LDB 48 l.134 ; LRCC 23 l.245), #6026."
+      },
+      {
+        "id": "haine",
+        "arg": "peau-verte"
+      },
+      {
+        "id": "vision-nocturne"
+      }
+    ],
+    "optionals": [
+      {
+        "id": "armure",
+        "parLocalisation": {
+          "tete": 0,
+          "brasG": 0,
+          "brasD": 0,
+          "corps": 1,
+          "jambeG": 0,
+          "jambeD": 0
+        },
+        "matiere": "leather"
+      },
+      {
+        "id": "armure",
+        "parLocalisation": {
+          "tete": 2,
+          "brasG": 0,
+          "brasD": 0,
+          "corps": 0,
+          "jambeG": 0,
+          "jambeD": 0
+        },
+        "matiere": "metal"
+      }
+    ],
+    "skills": [
+      {
+        "id": "emprise-sur-les-animaux",
+        "value": 45
+      },
+      {
+        "id": "corps-a-corps",
+        "spec": "base",
+        "value": 45
+      },
+      {
+        "id": "discretion",
+        "spec": "rurale",
+        "value": 40
+      }
+    ],
+    "talents": [],
+    "trappings": [],
+    "spells": [],
+    "descRef": {
+      "book": "core-rulebook-5e",
+      "ch": "104",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "gnome",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "36c5f24db5a7cf4a"
+        }
+      ]
+    },
+    "source": {
+      "book": "core-rulebook-5e",
+      "page": 323,
+      "note": "CRB 104 l.287"
+    },
+    "appearance": {
+      "species": "gnome"
+    },
+    "grantGroups": [
+      "gnome"
+    ],
+    "milieux": [
+      "colline",
+      "montagne"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Terriers sous les collines et les montagnes (CRB 104 l.285)."
+    }
+  },
+  {
+    "id": "engloutisseur",
+    "type": "creatures",
+    "label": "Engloutisseur",
+    "title": null,
+    "folder": "Bestiaire des karaks",
+    "char": {
+      "M": 6,
+      "capacite-de-combat": 30,
+      "capacite-de-tir": null,
+      "force": 55,
+      "endurance": 55,
+      "initiative": 20,
+      "agilite": 35,
+      "dexterite": 15,
+      "intelligence": 15,
+      "force-mentale": 30,
+      "sociabilite": 5,
+      "B": 46
+    },
+    "traits": [
+      {
+        "id": "morsure",
+        "value": 8,
+        "confere": [
+          {
+            "id": "machoires-distensibles"
+          }
+        ]
+      },
+      {
+        "id": "infravision"
+      },
+      {
+        "id": "endurant"
+      },
+      {
+        "id": "affame"
+      },
+      {
+        "id": "immunite-psychologique"
+      },
+      {
+        "id": "infecte"
+      },
+      {
+        "id": "parasite"
+      },
+      {
+        "id": "taille",
+        "arg": "grande"
+      },
+      {
+        "id": "pisteur"
+      },
+      {
+        "id": "arme",
+        "value": 9,
+        "arg": "Griffes",
+        "natural": true,
+        "profilDArme": {
+          "qualites": [
+            {
+              "id": "empaleuse"
+            }
+          ]
+        }
+      }
+    ],
+    "optionals": [
+      {
+        "id": "rage"
+      },
+      {
+        "id": "mutation"
+      },
+      {
+        "id": "insensible-a-la-douleur"
+      },
+      {
+        "id": "territorial"
+      },
+      {
+        "id": "grimpant"
+      }
+    ],
+    "skills": [
+      {
+        "id": "athletisme",
+        "value": 50
+      },
+      {
+        "id": "escalade",
+        "value": 75
+      },
+      {
+        "id": "esquive",
+        "value": 45
+      },
+      {
+        "id": "resistance",
+        "value": 85
+      },
+      {
+        "id": "intimidation",
+        "value": 75
+      },
+      {
+        "id": "intuition",
+        "value": 40
+      },
+      {
+        "id": "corps-a-corps",
+        "value": 50,
+        "spec": "bagarre"
+      },
+      {
+        "id": "survie-en-exterieur",
+        "value": 40
+      },
+      {
+        "id": "perception",
+        "value": 45
+      },
+      {
+        "id": "discretion",
+        "value": 55,
+        "spec": "souterrains"
+      },
+      {
+        "id": "pistage",
+        "value": 50
+      }
+    ],
+    "talents": [
+      {
+        "id": "sens-aiguise",
+        "spec": "ouie"
+      },
+      {
+        "id": "sens-aiguise",
+        "spec": "odorat"
+      },
+      {
+        "id": "sens-aiguise",
+        "spec": "gout"
+      },
+      {
+        "id": "souplesse-feline"
+      },
+      {
+        "id": "contorsionniste"
+      },
+      {
+        "id": "combattant-en-espace-clos"
+      },
+      {
+        "id": "endurci",
+        "times": 2
+      },
+      {
+        "id": "discret"
+      },
+      {
+        "id": "bon-marcheur",
+        "spec": "rocailleux"
+      },
+      {
+        "id": "perseverant"
+      },
+      {
+        "id": "rat-d-egout"
+      }
+    ],
+    "trappings": [],
+    "spells": [],
+    "source": {
+      "book": "lords-of-stone-and-steel",
+      "page": 83,
+      "note": "LSS 53 l.23-37"
+    },
+    "descRef": {
+      "book": "lords-of-stone-and-steel",
+      "ch": "53",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "gorger",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 8,
+          "sum": "3311c3482f3be867"
+        },
+        {
+          "kind": "blocs",
+          "sec": "ogre-gorger",
+          "secOcc": 1,
+          "b0": 4,
+          "b1": 5,
+          "sum": "6823daa670379b33"
+        }
+      ]
+    },
+    "appearance": {
+      "species": "ogre"
+    },
+    "grantGroups": [
+      "ogre",
+      "monstres"
+    ],
+    "milieux": [
+      "souterrain",
+      "montagne"
+    ],
+    "provenanceDesMilieux": {
+      "source": {
+        "book": "lords-of-stone-and-steel",
+        "page": 82,
+        "note": "LSS 53 l.5"
+      }
+    },
+    "maison": "Dents remplaçables (LSS 53 l.37) : une dent perdue repousse en 1d10 jours ; aucune fiche de créature ne garde ses blessures d’une rencontre à l’autre, le trait reste au récit."
+  },
+  {
+    "id": "dragon-de-magma",
+    "type": "creatures",
+    "label": "Dragon de magma",
+    "title": null,
+    "folder": "Bestiaire des karaks",
+    "char": {
+      "M": 6,
+      "capacite-de-combat": 65,
+      "capacite-de-tir": 60,
+      "force": 65,
+      "endurance": 75,
+      "initiative": 60,
+      "agilite": 25,
+      "dexterite": 15,
+      "intelligence": 45,
+      "force-mentale": 85,
+      "sociabilite": 15,
+      "B": 112
+    },
+    "traits": [
+      {
+        "id": "armure",
+        "value": 6
+      },
+      {
+        "id": "morsure",
+        "value": 10
+      },
+      {
+        "id": "souffle",
+        "value": 17,
+        "arg": "soufre"
+      },
+      {
+        "id": "vol",
+        "value": 80
+      },
+      {
+        "id": "redoutable",
+        "value": 3
+      },
+      {
+        "id": "immunite",
+        "arg": "feu"
+      },
+      {
+        "id": "vision-nocturne"
+      },
+      {
+        "id": "taille",
+        "arg": "enorme"
+      },
+      {
+        "id": "attaque-caudale",
+        "value": 9
+      },
+      {
+        "id": "arme",
+        "value": 10,
+        "arg": "Griffes d’obsidienne",
+        "natural": true,
+        "profilDArme": {
+          "qualites": [
+            {
+              "id": "taille"
+            },
+            {
+              "id": "perforante"
+            }
+          ]
+        }
+      }
+    ],
+    "optionals": [
+      {
+        "id": "magique"
+      },
+      {
+        "id": "corruption-mentale"
+      },
+      {
+        "id": "taille",
+        "arg": "monstrueuse"
+      },
+      {
+        "id": "lanceur-de-sorts",
+        "arg": "feu"
+      }
+    ],
+    "skills": [],
+    "talents": [],
+    "trappings": [],
+    "spells": [],
+    "source": {
+      "book": "lords-of-stone-and-steel",
+      "page": 84,
+      "note": "LSS 54 l.13-19"
+    },
+    "descRef": {
+      "book": "lords-of-stone-and-steel",
+      "ch": "54",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "magma-dragon",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "c5335b02b58ff409"
+        }
+      ]
+    },
+    "appearance": {
+      "species": "dragon"
+    },
+    "grantGroups": [
+      "bete",
+      "monstres"
+    ],
+    "milieux": [
+      "montagne"
+    ],
+    "provenanceDesMilieux": {
+      "source": {
+        "book": "lords-of-stone-and-steel",
+        "page": 84,
+        "note": "LSS 54 l.5"
+      }
+    },
+    "maison": "Immunité (Fumée) (LSS 54 l.19) : la fumée n’est pas un Type de Dégâts, elle ne blesse pas ; seule l’Immunité (Feu) se joue.",
+    "genre": {
+      "id": "dragon"
+    }
+  },
+  {
+    "id": "idole-sauvage",
+    "type": "creatures",
+    "label": "Idole sauvage de Gork (ou Mork)",
+    "title": null,
+    "folder": "Bestiaire des karaks",
+    "char": {
+      "M": 6,
+      "capacite-de-combat": 45,
+      "capacite-de-tir": null,
+      "force": 70,
+      "endurance": 65,
+      "initiative": 20,
+      "agilite": 10,
+      "dexterite": null,
+      "intelligence": 50,
+      "force-mentale": null,
+      "sociabilite": null,
+      "B": 52
+    },
+    "traits": [
+      {
+        "id": "armure",
+        "value": 4
+      },
+      {
+        "id": "fabrique"
+      },
+      {
+        "id": "increvable"
+      },
+      {
+        "id": "infecte"
+      },
+      {
+        "id": "insensible-a-la-douleur"
+      },
+      {
+        "id": "taille",
+        "arg": "grande"
+      },
+      {
+        "id": "stupide"
+      },
+      {
+        "id": "instable"
+      },
+      {
+        "id": "arme",
+        "value": 11,
+        "arg": "Poings",
+        "natural": true,
+        "profilDArme": {
+          "qualites": [
+            {
+              "id": "assommante"
+            }
+          ]
+        }
+      }
+    ],
+    "optionals": [
+      {
+        "id": "taille",
+        "arg": "enorme"
+      },
+      {
+        "id": "taille",
+        "arg": "monstrueuse"
+      }
+    ],
+    "skills": [],
+    "talents": [],
+    "trappings": [],
+    "spells": [],
+    "source": {
+      "book": "lords-of-stone-and-steel",
+      "page": 86,
+      "note": "LSS 55 l.13-21"
+    },
+    "descRef": {
+      "book": "lords-of-stone-and-steel",
+      "ch": "55",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "rogue-idol-of-gork-or-mork",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 3,
+          "sum": "6c6ec53ea2204bc3"
+        }
+      ]
+    },
+    "appearance": {
+      "species": "elementaire"
+    },
+    "grantGroups": [
+      "monstres"
+    ],
+    "milieux": [
+      "montagne",
+      "souterrain"
+    ],
+    "provenanceDesMilieux": {
+      "source": {
+        "book": "lords-of-stone-and-steel",
+        "page": 86,
+        "note": "LSS 55 l.5"
+      }
+    },
+    "maison": "Intelligence 50 : le livre n’en imprime pas et dit de la supposer telle pour le Test de Stupide (LSS 55 l.19).",
+    "sansRecolte": "Corps de pierres et de débris animé par la magie, sans chair ni organe (LSS 55 l.7-9)."
   }
 ]

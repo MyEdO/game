@@ -21,7 +21,7 @@ tr.libelle-valeur>td.valeur{text-align:right;white-space:nowrap}
 :where(.bois) tr.libelle-valeur>td{color:var(--ivoire)}
 :where(.bois .parchemin) tr.libelle-valeur>td{color:var(--encre)}
 tr.libelle-valeur.somme>td{border-top:1px solid var(--filet-encre);font-weight:600}
-tr.libelle-valeur.tombee>td{color:var(--sang);font-weight:600}
+tr.libelle-valeur.tombee>td{color:var(--encre-rouge);font-weight:600}
 tr.libelle-valeur>td.valeur.nombre{font-family:"Chiffres",sans-serif;font-weight:600;letter-spacing:.2px;line-height:20px}
 /* la note : Spectral italique 12,5 / 16 ; sur parchemin, à l'encre brune ; la consigne 17 / 23 à l'encre, son filet à gauche ; l'avertissement en or, sur parchemin au sang */
 .glose{display:block;font-family:"Spectral",serif;font-style:italic;font-weight:400;font-size:12.5px;line-height:16px;letter-spacing:0;color:var(--creme-2)}
@@ -29,14 +29,14 @@ tr.libelle-valeur>td.valeur.nombre{font-family:"Chiffres",sans-serif;font-weight
 .parchemin :is(.bois,.plaque) .glose{color:var(--creme-2)}
 .glose.consigne{font-size:17px;line-height:23px;color:var(--encre);padding-left:24px;border-left:1px solid var(--filet-encre)}
 .glose.avertissement,.parchemin .plaque .glose.avertissement,.parchemin .bois .glose.avertissement{color:var(--or)}
-.parchemin .glose.avertissement{color:var(--sang)}
+.parchemin .glose.avertissement{color:var(--encre-rouge)}
 /* l'étiquette : rectangle, pastille ou compte (en chiffres) ; au repos, le voile de son fond : sur bois, l'ivoire sur l'ombre au liseré d'or,
    sur parchemin, l'encre sur le voile au trait d'encre ; teintes or, cire, fer ; la valeur qui suit le texte, en chiffres */
 .etiquette{display:inline-flex;align-items:center;gap:5px;flex:none;box-sizing:border-box;margin:0;white-space:nowrap;font-style:normal;text-shadow:none;text-transform:none;border:1px solid var(--filet-or-vif);color:var(--ivoire);background:var(--ombre)}
 :where(.parchemin) .etiquette{border-color:var(--trait-encre);color:var(--encre);background:var(--voile)}
 :where(.parchemin .bois) .etiquette{border-color:var(--filet-or-vif);color:var(--ivoire);background:var(--ombre)}
-.etiquette.or{border-color:var(--laiton-ombre);color:var(--encre);background:linear-gradient(180deg,var(--or-eclat),var(--or-moyen))}
-.etiquette.cire{border-color:var(--cire-sombre);color:var(--ivoire);background:linear-gradient(180deg,var(--cire-clair),var(--sang))}
+.etiquette.or{border-color:var(--laiton-ombre);color:var(--sur-dorure);background:linear-gradient(180deg,var(--dorure-eclat),var(--dorure))}
+.etiquette.cire{border-color:var(--encre-rouge-3);color:var(--ivoire);background:linear-gradient(180deg,var(--cire-clair),var(--sang))}
 .etiquette.fer{border-color:var(--noir);color:var(--eteint);background:linear-gradient(180deg,var(--fer-clair),var(--fer-sombre))}
 .etiquette.rectangle{height:19px;padding:0 9px;border-radius:2px;font-family:"Fell SC",serif;font-weight:400;font-size:12.5px;line-height:15px;letter-spacing:1px}
 .etiquette.pastille{height:21px;padding:0 10px;border-radius:11px;font-family:"Fell SC",serif;font-weight:400;font-size:10.5px;line-height:15px;letter-spacing:.8px}
@@ -50,10 +50,10 @@ tr.libelle-valeur>td.valeur.nombre{font-family:"Chiffres",sans-serif;font-weight
 /* la mention d'une chose de règle (`mention`) : une étiquette ; son rang à la taille de son nom ; ce qui dessert au sang,
    sur le voile */
 .mention em{font-size:inherit;opacity:1}
-.mention.malus{border-color:var(--sang);color:var(--sang)}
+.mention.malus{border-color:var(--encre-rouge);color:var(--encre-rouge)}
 /* le renvoi vers une entrée (`renvoi`), sur parchemin ; la fiche du Compendium le tient devant ses propres textes
    (`compendium.css`) */
-.renvoi-du-codex,#fiche-du-compendium .renvoi-du-codex{color:var(--cire-sombre);border-bottom:1px solid rgba(107,28,16,.55);cursor:pointer}
+.renvoi-du-codex,#fiche-du-compendium .renvoi-du-codex{color:var(--encre-rouge-3);border-bottom:1px solid rgba(107,28,16,.55);cursor:pointer}
 /* la mesure des Blessures ne fait pas de boîte : sa ligne se pose dans le flux de son hôte */
 .mesure-des-blessures{display:contents}
 /* le filet : deux traits, un losange au milieu s'il en porte un ; teinte du fond ; sans marge, son écart est du placement */
@@ -78,27 +78,40 @@ tr.libelle-valeur>td.valeur.nombre{font-family:"Chiffres",sans-serif;font-weight
 .ligne-de-liste:has(>.plaque):not(.a-precision,.a-deux-lignes){height:34px}
 /* une ligne dont l'image distingue (un médaillon, un portrait) : 44, plaque ou non */
 .ligne-de-liste:has(>:is(.medaillon,.portrait,.champ,.liste-a-choisir)):not(.a-precision,.a-deux-lignes){height:44px}
+/* une ligne dont le bout se saisit : le champ étroit, la liste à choisir à côté du nom ; un chiffre au-delà de son maximum, au sang */
+.ligne-de-liste>.champ{flex:none;width:64px}
+.ligne-de-liste>.liste-a-choisir{flex:0 1 220px;min-width:0}
+.ligne-de-liste:has(>.liste-a-choisir)>.n{flex:1 0 auto}
 .ligne-de-liste.a-deux-lignes>.n{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;white-space:normal;line-height:19px}
 .ligne-de-liste>.n{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis}
 .ligne-de-liste.a-precision>.n{display:flex;flex-direction:column;line-height:19px}
 .ligne-de-liste>.n small{font-size:13px;color:var(--encre-2)}
+/* à l'étroit, la précision d'une ligne qui règle un nombre se lit entière, sur deux lignes au besoin */
+@media (max-width:899px){
+  .ligne-de-liste.a-precision:has(>.moins-plus){height:auto;min-height:44px;padding-block:4px}
+  .ligne-de-liste.a-precision:has(>.moins-plus)>.n{white-space:normal}
+}
 :where(.bois) .ligne-de-liste>.n small{color:var(--creme-2)}
 :where(.bois .parchemin) .ligne-de-liste>.n small{color:var(--encre-2)}
 .ligne-de-liste>.n>.precision{font-family:"Spectral",serif;font-style:italic;font-size:12.5px;line-height:16px;overflow:hidden;text-overflow:ellipsis}
 .ligne-de-liste>.losange{margin:0 4px}
 .ligne-de-liste>svg{flex:none}
 .ligne-de-liste>em.chiffres{flex:none;font-style:normal;font-size:11.5px;color:var(--encre-2)}
+.ligne-de-liste:has(>.champ)>em.chiffres{font-size:14px}
 :where(.bois) .ligne-de-liste>em.chiffres{color:var(--creme-2)}
 :where(.bois .parchemin) .ligne-de-liste>em.chiffres{color:var(--encre-2)}
 .ligne-de-liste.choisie>em.chiffres{color:var(--encre-2)}
+.ligne-de-liste>em.chiffres.depasse{color:var(--encre-rouge)}
 .ligne-de-liste.choisie{border:2px solid var(--laiton);border-radius:3px;background:var(--choisi);box-shadow:0 0 0 1px var(--contour),0 2px 5px var(--brou);color:var(--encre)}
 .ligne-de-liste.choisie>.n small{color:var(--encre-2)}
 /* une ligne ou une étiquette qui se presse s'éclaire au survol */
 .ligne-de-liste:is([data-jeu],[data-a]):hover:not(.choisie,.refusee){background:var(--reflet)}
 :where(.parchemin) .ligne-de-liste:is([data-jeu],[data-a]):hover:not(.choisie,.refusee){background:var(--voile)}
 .etiquette:is([data-jeu],[data-a]):hover{filter:brightness(1.25)}
-.ligne-de-liste.refusee{color:rgba(42,29,18,.42)}
-:where(.bois) .ligne-de-liste.refusee{color:rgba(243,230,198,.42)}
+.ligne-de-liste.refusee{color:var(--encre-voile)}
+:where(.bois) .ligne-de-liste.refusee{color:var(--creme-voile)}
+:where(.bois .parchemin) .ligne-de-liste.refusee{color:var(--encre-voile)}
+.ligne-de-liste.refusee .nom-propre{color:inherit}
 .ligne-de-liste.refusee :is(.etiquette,svg){opacity:.45}
 /* les options au bout d'une ligne de la fenêtre du bas (`fenetreDuBas`) : leurs plaques en rangée centrée, à 8, chacune
    à 104 au moins */

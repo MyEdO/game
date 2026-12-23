@@ -1,3 +1,4 @@
+import { auxDes, maladieAuxDes } from '../engine/maladie.testkit';
 /**
  * TOUS les nœuds Flow `kind:'test'` de la base app-owned (`src/data/*.json`), scannés sur la DONNÉE
  * RÉELLE — jamais une liste recopiée, jamais un cardinal écrit à la main.
@@ -24,10 +25,10 @@ import { fileURLToPath } from 'node:url';
 import { listerDossier } from '../../scripts/guards/lib/lister.mjs';
 import { createHero } from '../engine/character';
 import type { Combatant, EffectSource, EffectSourceKind } from '../engine/types';
-import { contractDisease, tickDisease } from '../engine/disease';
+import { tickDisease } from '../engine/disease';
 import { dayIndex, dureeEnJours, MINUTES_PER_DAY } from '../engine/clock';
 import type { Flow } from '../data/schemas/defs-scenes/effets';
-import { lierLesTirages, tiragesDuFlow, type FlowTest } from '../engine/flowCore';
+import { isFlowNode, lierLesTirages, tiragesDuFlow, type FlowTest } from '../engine/flowCore';
 import type { Get } from './flowTypes';
 import type { Jeu } from './etat';
 import type { CascadeStep } from './pendings';
@@ -80,9 +81,6 @@ export interface Noeud {
   source?: EffectSource;
 }
 
-/** Les racines de Flow, au milieu des autres objets à `kind` des datasets (une table, un prix). */
-const KINDS_DE_FLOW: Record<Flow['kind'], true> = { sequence: true, si: true, test: true, choix: true, effet: true };
-
 /** Ce que la composition d'une Activité reçoit du kit : l'objet à composer, l'établissement à rejoindre. */
 const COMPOSITION: ChoixDuFlow = { objet: { id: 'arme-simple', atouts: [], prix: 1 }, rejoint: { lieu: lieuDeTest('lieu-du-kit'), etablissement: etablissementDeTest('etablissement-du-kit') } };
 
@@ -109,8 +107,8 @@ export function noeudsDeTest(): Noeud[] {
         if (Array.isArray(n)) { n.forEach((v, i) => walk(v, `${chemin}[${i}]`)); return; }
         if (!n || typeof n !== 'object') return;
         const brut = n as Record<string, unknown>;
-        const o = typeof brut.kind === 'string' && brut.kind in KINDS_DE_FLOW && tiragesDuFlow(brut).definitions.size
-          ? lierLesTirages(brut as unknown as Flow, () => 1) as unknown as Record<string, unknown>
+        const o = isFlowNode(brut) && tiragesDuFlow(brut).definitions.size
+          ? lierLesTirages(brut, () => 1) as unknown as Record<string, unknown>
           : brut;
         if (o.kind === 'test' && o.test) {
           const kind = KIND_PAR_FICHIER[fichier];
@@ -129,7 +127,7 @@ export function noeudsDeTest(): Noeud[] {
  *  (proposé de la porte du Test de groupe) : une conséquence qui tombe sur h3 y est tombée par ROUTAGE. */
 export function groupeDeQuatre(): Combatant[] {
   return [1, 2, 3, 4].map((i) => createHero({ idNeuf: idsDeTest,
-    speciesId: 'humains-reiklander', careerId: 'soldat', label: `H${i}`, motivation: 'Sonde', seed: i, id: `h${i}`,
+    speciesId: 'humains-reiklander', careerId: 'soldat', label: `H${i}`, seed: i, id: `h${i}`,
   }));
 }
 
@@ -176,10 +174,10 @@ export function porteDeMaladie(n: Noeud): { maladie: string; symptomId: string; 
 export function rendreMalade(c: Combatant, n: Noeud): Combatant {
   const porte = porteDeMaladie(n);
   if (!porte) throw new Error(`${n.fichier} ${n.entryId}${n.chemin} : pas un nœud de maladie`);
-  const dz = contractDisease(porte.maladie, battleRng(), { incubation: 0 });
+  const dz = maladieAuxDes(porte.maladie, battleRng(), { incubation: 0 });
   if (!dz) throw new Error(`maladie « ${porte.maladie} » inconnue de la base`);
   const h: Combatant = { ...structuredClone(c), diseases: [...(c.diseases ?? []), dz] };
-  for (let j = 0; j < porte.jours; j++) tickDisease(h, MINUTES_PER_DAY, battleRng(), () => {});
+  for (let j = 0; j < porte.jours; j++) tickDisease(h, MINUTES_PER_DAY, auxDes(battleRng()), () => {});
   return h;
 }
 

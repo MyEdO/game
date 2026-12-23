@@ -1,7 +1,7 @@
 /**
  * L'USAGE d'une arme et d'une protection EN COMBAT (MyEdO/game#738) : la première attaque portée avec l'arme, le premier
- * coup encaissé sous l'armure ou le bouclier, une fois par combat et par exemplaire (`BattleState.objetsUtilises`).
- * ADE II 04 l.212
+ * coup encaissé sous l'armure ou le bouclier, une fois par combat et par exemplaire (`BattleState.objetsUtilises`) ;
+ * chaque munition tirée est un exemplaire. ADE II 04 l.212
  */
 import type { Combatant, ItemInstance } from '../../engine/types';
 import { piecesPorteesA } from '../../engine/pieceDArmure';
@@ -24,7 +24,10 @@ const lArmeAttaque: CombatHook = {
   id: 'usage-de-l-arme',
   phase: 'onAttackResolved',
   run: (ctx) => {
-    if (ctx.self && ctx.objet) utiliserEnCombat(ctx, ctx.self, [ctx.objet]);
+    const { self, objet, munition, get, set, sink } = ctx;
+    if (!self) return;
+    if (objet) utiliserEnCombat(ctx, self, [objet]);
+    if (munition) for (const entree of utiliserLObjetPorte(get, set, self, munition)) sink(entree, self);
   },
 };
 

@@ -13,12 +13,6 @@
     "ticket": "#5349"
   },
   {
-    "id": "4e/combat#conversion-combat-poursuite",
-    "type": "raw.manifest",
-    "label": "Conversion Combat → Poursuite",
-    "ticket": "#511"
-  },
-  {
     "id": "4e/combat#detail-mecanique-de-chaque-miracle",
     "type": "raw.manifest",
     "label": "Détail mécanique de chaque Miracle",
@@ -72,12 +66,6 @@
     "type": "raw.manifest",
     "label": "Dissipation / Contre-sort",
     "ticket": "#1033"
-  },
-  {
-    "id": "4e/magie#sorts-de-contact-en-combat",
-    "type": "raw.manifest",
-    "label": "Sorts de Contact en Combat",
-    "ticket": "#2669"
   },
   {
     "id": "4e/combat#tableau-des-incidents-de-tir-d-artillerie-par-salve",
@@ -142,12 +130,6 @@
     "label": "Maladie (Type)",
     "ticket": "#3040",
     "bloque": "Maladie (Pourriture de Nurgle) du Tableau des effets de l'Allure démoniaque (EDOC 13 l.239) posée sans Type : la Pourriture de Nurgle (LRCC 65 l.55-84) n'entre pas dans `maladies.json`, dont le schéma n'exprime ni une Difficulté de Contraction par source d'infection (`contractDifficulty` unique), ni une Durée « jusqu'à la mort » (`duration` en dés), ni des symptômes acquis par paliers à un Test de Résistance hebdomadaire (`dailyTest` quotidien, symptômes fixes)"
-  },
-  {
-    "id": "4e/activites#meteo-defavorable",
-    "type": "raw.manifest",
-    "label": "Météo défavorable",
-    "bloque": "Météo défavorable (LDB 22 l.56) : le −10 aux Tests de Compétences sociales pour la prochaine aventure attend un `GameOp` de Test filtré par groupe de Compétences. Le marché applique le +20 % au prix des aliments."
   },
   {
     "id": "4e/activites#semer-la-dissension-citadins-ruraux",
@@ -297,36 +279,19 @@
     "id": "4e/chasse#chasser-comme-activite-hunting-as-endeavour",
     "type": "raw.manifest",
     "label": "Chasser comme Activité (Hunting as Endeavour)",
-    "ticket": "#7466",
-    "bloque": "Les Talents Œil du chasseur et Pêcheur ne donnent rien au Test de chasse (DSLF 118 l.17). Le rendement suit LDB 09 l.563 par EDOC 08 l.145, pas le rendement de DSLF 118 l.15."
-  },
-  {
-    "id": "4e/chasse#tenue-de-chasseur-et-prix-des-betes-animals-and-equipment",
-    "type": "raw.manifest",
-    "label": "Tenue de chasseur et prix des bêtes (Animals and Equipment)",
-    "ticket": "#7466",
-    "bloque": "`tenue-de-chasseur` ne porte pas son +2 DR de Discrétion en terrain approprié (DSLF 125 l.16)."
+    "bloque": "Le rendement suit LDB 09 l.563 par EDOC 08 l.145 : la VF prime sur DSLF 118 l.15."
   },
   {
     "id": "4e/chasse#chiens-de-chasse-et-leurs-dressages-hounds",
     "type": "raw.manifest",
     "label": "Chiens de chasse et leurs dressages (Hounds)",
-    "ticket": "#7466",
-    "bloque": "Profils et Traits au catalogue : l'apprentissage (DSLF 126 l.45), l'effet des six dressages (l.49-59) et l'aide au Test de chasse (l.61) ne se jouent pas."
+    "bloque": "Dressage, poursuite, pistage et aide se jouent (DSLF 126 l.45, l.53, l.59, l.61) ; Dig, Halt, Point et Round n'ont aucun effet chiffré au livre (l.49, l.51, l.55, l.57), et le joueur conduit la bête lui-même."
   },
   {
     "id": "4e/chasse#faucons-de-chasse-et-leurs-dressages-hawks",
     "type": "raw.manifest",
     "label": "Faucons de chasse et leurs dressages (Hawks)",
-    "ticket": "#7466",
-    "bloque": "Profils et Traits au catalogue : l'apprentissage (DSLF 127 l.33), l'effet des trois dressages (l.37-41) et l'aide au Test de chasse (l.43) ne se jouent pas."
-  },
-  {
-    "id": "4e/chasse#braconnage-tolerance-gangs-et-peines",
-    "type": "raw.manifest",
-    "label": "Braconnage : tolérance, gangs et peines",
-    "ticket": "#7466",
-    "bloque": "La peine du braconnier (DSLF 132 l.87) n'est lue nulle part ; elle attend les crimes et l'arrestation de #7420."
+    "bloque": "Dressage, poursuite et aide se jouent (DSLF 127 l.33, l.37, l.43) ; Circle et Return n'ont aucun effet chiffré au livre (l.39, l.41), et le joueur conduit la bête lui-même."
   },
   {
     "id": "4e/contacts#contacts-en-exemple-example-contacts",
@@ -345,13 +310,6 @@
     "type": "raw.manifest",
     "label": "Contacts en aventure (Contacts and the GM)",
     "bloque": "topic documentaire (conseils au MJ, sans Test ni valeur), aucune règle à implémenter"
-  },
-  {
-    "id": "4e/contacts#avantages-de-gang-et-autres-emplois-des-contacts",
-    "type": "raw.manifest",
-    "label": "Avantages de gang et autres emplois des Contacts",
-    "ticket": "#5966",
-    "bloque": "Le Marché noir n’a pas d’issue en jeu (DSLF 040 l.11), et le Contact charlatan du Contrefacteur n’est pas donné par sa carrière (DSLF 041 l.51-57)."
   },
   {
     "id": "4e/justice#qui-fait-la-loi-who-makes-the-law",

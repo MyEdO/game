@@ -11,7 +11,8 @@
 import { describe, it, expect } from 'vitest';
 import { catalogueDeTest } from '../../data/schemas/catalogue/catalogueDeTest.testkit';
 import { gatingDeStatutSchema } from '../../data/schemas/grammaire/valeurs';
-import { inferFields, unionDuNoeud } from './editFields';
+import { testEtenduDActiviteSchema } from '../../data/schemas/grammaire/ouvrage';
+import { inferFields, unionDuNoeud, varianteCourante } from './editFields';
 
 const CAT = catalogueDeTest({});
 
@@ -48,4 +49,12 @@ describe('inferFields — un champ-tableau se classe sur l’UNION de ses élém
 
 it('`gating.cannotDefend` s’édite sous ses deux formes nommées : toute défense, ou celles de certaines Compétences (LDB 16 l.125)', () => {
   expect(unionDuNoeud(gatingDeStatutSchema.shape.cannotDefend, CAT)?.variantes.map((v) => v.libelle)).toEqual(['toute défense', 'défense par ces Compétences']);
+});
+
+it('une saisie inachevée garde la variante de ses clés, et n’en a aucune quand plusieurs les déclarent', () => {
+  const u = unionDuNoeud(testEtenduDActiviteSchema, CAT)!;
+  const inacheve = { acheve: [] };
+  expect(varianteCourante(u, inacheve)?.cle).toBe(varianteCourante(u, { drPerStage: 2 })!.cle);
+  expect(varianteCourante(u, { ouvrage: {} })?.cle).not.toBe(varianteCourante(u, inacheve)?.cle);
+  expect(varianteCourante(u, {})).toBeUndefined();
 });

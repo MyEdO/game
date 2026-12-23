@@ -29,6 +29,7 @@ import { faitsDe } from './faits';
 import { finDEffet } from './conditions';
 import { nomDe } from './nom';
 import { LIVRE_DE_LA_PSYCHOLOGIE } from './psychologieDeTest.testkit';
+import { issueDeMarge } from './issueDeTest';
 import { fixtureText } from '../i18n/fixtureText';
 
 const source = { book: 'livre-de-base', page: 1 };
@@ -231,7 +232,7 @@ describe('resolveFormula', () => {
   });
 });
 
-describe('`{minimum, of}` — la borne basse est un terme de la formule (AA 07 l.113, LDB 18 l.88)', () => {
+describe('`{minimum, of}` — la borne basse est un terme de la formule (AA 07 l.113, LDB 18 l.110)', () => {
   /** « inutilisable pour 1d10 – (Bonus d'Endurance) Rounds (minimum de 1) ». */
   const CHOC_AU_BRAS: Formula = { minimum: 1, of: { sum: [{ dice: { n: 1, sides: 10 } }, { times: { of: { bonusOf: 'endurance' }, factor: -1 } }] } };
   const de = deFixe;
@@ -440,14 +441,20 @@ describe('applyOps — opérations unitaires', () => {
   it('giveTrapping : crée l’objet du catalogue dans l’inventaire, échelle au DR', () => {
     const c = hero({ items: [] });
     // Générosité de Manann : 1 Ration + 1 par +2 DR → à DR 4, 1 + floor(4/2) = 3 Rations.
-    applyOps(c, [{ op: 'giveTrapping', objet: { id: provision }, perSL: { every: 2, amount: 1 } }], { catalogue: cat, auteurId: null, idNeuf: idsDeTest, rng: desDuTest, sl: 4 });
+    applyOps(c, [{ op: 'giveTrapping', objet: { id: provision }, perSL: { every: 2, amount: 1 } }], { catalogue: cat, auteurId: null, idNeuf: idsDeTest, rng: desDuTest, issue: issueDeMarge(4) });
     const rations = (c.items ?? []).filter((it) => it.trappingId === provision);
     expect(rations.length).toBe(3);
   });
 
+  it('giveTrapping `aLUnite` : le nombre compte les unités d’une munition vendue par lot, une seule pile (LSS 42 l.79)', () => {
+    const c = hero({ items: [] });
+    applyOps(c, [{ op: 'giveTrapping', objet: { id: 'fleche' }, count: 12, perSL: { every: 1, amount: 1 }, aLUnite: true }], { catalogue: cat, auteurId: null, idNeuf: idsDeTest, rng: desDuTest, issue: issueDeMarge(3) });
+    expect((c.items ?? []).map((it) => it.qty)).toEqual([15]);
+  });
+
   it.each([[0, 1], [1, 1], [2, 2], [3, 2], [4, 3]])('giveTrapping `parTranche` : à %i DR, 2 et 2 par DR font %i objets par tranche de 3, un au moins', (sl, objets) => {
     const c = hero({ items: [] });
-    applyOps(c, [{ op: 'giveTrapping', objet: { id: provision }, count: 2, perSL: { every: 1, amount: 2 }, parTranche: 3 }], { catalogue: cat, auteurId: null, idNeuf: idsDeTest, rng: desDuTest, sl });
+    applyOps(c, [{ op: 'giveTrapping', objet: { id: provision }, count: 2, perSL: { every: 1, amount: 2 }, parTranche: 3 }], { catalogue: cat, auteurId: null, idNeuf: idsDeTest, rng: desDuTest, issue: issueDeMarge(sl) });
     expect((c.items ?? []).filter((it) => it.trappingId === provision).length).toBe(objets);
   });
 
@@ -670,9 +677,9 @@ describe('applyOps — opérations unitaires', () => {
       expect(lines).toEqual([{ sorte: 'sansObjet', nom: 'Cobaye', raison: { op: 'disarm' } }]);
     });
 
-    it("localisation 'corps' (« au hasard l'un de vos deux bras ») → tirage aléatoire via ctx.rng", () => {
+    it("localisation 'corps' (« au hasard l'un de vos deux bras ») → la main du dé tiré", () => {
       const c = withWeapon();
-      const rngMain: RNG = deFixe(0); // pioche 'main'
+      const rngMain: RNG = deFixe(1);
       applyOps(c, [{ op: 'disarm' }], { catalogue: cat, auteurId: null, idNeuf: idsDeTest, location: 'corps', rng: rngMain });
       expect(c.loadouts![0].main).toBeUndefined();
     });
@@ -1011,7 +1018,7 @@ describe("op:'rollTable' — tirage sur table par fourchette (findTableEntry, so
     const c = hero();
     // d10=5, sl=-4 → 5+4=9 → rangée 9 (grantTrait nerveux).
     const rng: RNG = deFixe(5);
-    applyOps(c, [table({ addNegativeSL: true })], { catalogue: cat, auteurId: null, idNeuf: idsDeTest, rng, sl: -4 });
+    applyOps(c, [table({ addNegativeSL: true })], { catalogue: cat, auteurId: null, idNeuf: idsDeTest, rng, issue: issueDeMarge(-4) });
     expect((c.traits ?? []).some((tr) => tr.id === 'nerveux')).toBe(true);
   });
 
@@ -1028,7 +1035,7 @@ describe("op:'rollTable' — tirage sur table par fourchette (findTableEntry, so
     const c = hero();
     // d10=5, mod=3, sl=-2 → 5+3+2=10 → rangée 10-99 (kill), au-delà de la rangée 9 que mod SEUL atteindrait.
     const rng: RNG = deFixe(5);
-    applyOps(c, [table({ mod: 3, addNegativeSL: true })], { catalogue: cat, auteurId: null, idNeuf: idsDeTest, rng, sl: -2 });
+    applyOps(c, [table({ mod: 3, addNegativeSL: true })], { catalogue: cat, auteurId: null, idNeuf: idsDeTest, rng, issue: issueDeMarge(-2) });
     expect(c.dead).toBe(true);
   });
 
@@ -1143,5 +1150,25 @@ describe('op `narrative` : une entrée `narration`, la prose de la donnée telle
       const { nombre } = e as { nombre: number };
       expect(Number.isInteger(nombre) && nombre >= 1 && nombre <= 10, String(nombre)).toBe(true);
     }
+  });
+});
+
+describe('op `wounds` à une jambe au hasard, `testMod` en jours (AA 10 l.392 ; DSLF 030 l.38)', () => {
+  it('les PA déduits sont ceux de la jambe tirée', () => {
+    const c = combattantDeTest();
+    const pertes = [...Array(12).keys()].map((graine) => {
+      const cible = combattantDeTest({ armour: { ...c.armour, corps: 9, jambeG: 2, jambeD: 5 } });
+      const avant = cible.wounds.current;
+      applyOps(cible, [{ op: 'wounds', amount: 8, ignoreTB: true, ignoreAP: false, apFrom: 'jambe' }], { auteurId: null, idNeuf: idsDeTest, rng: makeRNG(graine + 1) });
+      return avant - cible.wounds.current;
+    });
+    expect([...new Set(pertes)].sort()).toEqual([3, 6]);
+  });
+
+  it('le modificateur dure ses jours et ne garde pas sa durée en passif', () => {
+    const c = combattantDeTest();
+    applyOps(c, [{ op: 'testMod', amount: -2, unite: 'dr', characteristic: 'sociabilite', durationDays: 3 }], { auteurId: null, idNeuf: idsDeTest, rng: desDuTest, now: 0 });
+    expect(c.activeEffects![0].duration).toEqual({ scale: 'clock', until: 3 * 24 * 60 });
+    expect(JSON.stringify(c.activeEffects![0])).not.toContain('durationDays');
   });
 });

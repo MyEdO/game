@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { trappings, type TrappingData } from './index';
-import { violationsDesLivres } from '../../scripts/source/porteDuSource.mjs';
+import type { DescRef } from './schemas/source/decoupe';
 
 /**
  * Objets maudits (VDM 12 l.790-926) — chacun porte un Bienfait, un Méfait et un Déclencheur.
@@ -73,10 +73,10 @@ describe('armures — le PA annoncé dans la desc concorde avec le champ `pa` d�
 
   // NON-VACUITÉ : les `it()` ci-dessous ne naissent que des armures dont la desc ANNONCE un PA — sans
   // ce gel, un filtre qui ne sélectionne plus rien (renommage de champ, valeur déplacée) rendrait la
-  // garde VERTE et MUETTE. Population mesurée le 2026-12-23 : 10 armures pourvues d'un `pa` numérique et
+  // garde VERTE et MUETTE. Population mesurée le 2026-12-23 : 13 armures pourvues d'un `pa` numérique et
   // d'une `desc`, dont 2 annoncent un PA en toutes lettres. Égalité STRICTE : tout retrait se motive ici.
-  it('la population sous garde est celle mesurée (10 armures ; le filtre ne s’est pas vidé)', () => {
-    expect(armures.length).toBe(10);
+  it('la population sous garde est celle mesurée (13 armures ; le filtre ne s’est pas vidé)', () => {
+    expect(armures.length).toBe(13);
     expect(armures.filter((t) => [...t.desc.matchAll(new RegExp(PA_MENTION.source, 'gi'))].length > 0).map((t) => t.id))
       .toEqual(['cotte-de-mailles-de-bravoure-usurpee', 'plateloup']);
   });
@@ -144,18 +144,9 @@ describe('pierres de pouvoir — desc VERBATIM et bonus non posé (VDM 12 l.729-
     ['vitaellum', 'Ghyran', 'Jade'],
   ];
 
-  /** Les pierres dont la `desc` n'est le segment CONTIGU d'aucun chapitre du livre que cite leur `source.book`, lues
-   *  par la porte du Source (`violationsDesLivres`, #5573) ; la porte attache le livre. */
-  const pierres = PIERRES.map(([id]) => ({ id, desc: byId(id).desc ?? '', book: byId(id).source.book }));
-  const nonContigues = (): string[] =>
-    violationsDesLivres(
-      (chapitres, deLivre) =>
-        deLivre.filter((p) => !chapitres.some((c) => c.texte.includes(p.desc))).map((p) => p.id),
-      { cites: pierres },
-    ).map(({ violation }) => violation);
-
-  it('chaque desc de pierre est un segment CONTIGU du livre cité (règle 5 : copié/collé verbatim)', () => {
-    expect(nonContigues()).toEqual([]);
+  it('chaque pierre adresse UN passage du livre cité (règle 5 : la prose vit au livre)', () => {
+    const pierres = PIERRES.map(([id]) => byId(id) as TrappingData & { descRef?: DescRef });
+    expect(pierres.filter((p) => p.descRef?.book !== p.source.book || p.descRef.parts.length !== 1).map((p) => p.id)).toEqual([]);
   });
 
   for (const [id, vent, college] of PIERRES) {

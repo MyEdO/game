@@ -44,7 +44,9 @@ export const LIBELLE_AU_LABEL = { champs: ['label'] } as const satisfies Libelle
  *  Corruption : `LDB 85 l.85`, `LDB 19 l.33-56` ; Venin : `LDB 85 l.423`, `LDB 12 l.143-151` ;
  *  Cibles psy : `LDB 21 l.19`, `l.75` ; Groupes d'appartenance (`CIBLE_D_APPARTENANCE`) : `LDB 10 l.1051`, #3045 ; Potions : `VDM 12 l.364` ; Remèdes : `CRB 097 l.37`, `CRB 039 l.211-215` ;
  *  Poisons : `ZI 13 l.548` ; Métiers : `LDB 69 l.5-30`, `LDB 08 l.1130` ; Créatures à dépecer : `ZI 13 l.319-385` ; Astres : `ADE II 04 l.167` ; Sorts : `VDM 12 l.57` ;
- *  Runes : `DPG 33 l.41`, `34 l.5-15`, `l.77` ; Lieux de la carte : `EDOC 08 l.161`, `l.163`, `MDG 15 l.290`. */
+ *  Runes : `DPG 33 l.41`, `34 l.5-15`, `l.77` ;
+ *  Carrières : `LDB 10 l.570` ;
+ *  Lieux de la carte : `EDOC 08 l.161`, `l.163`, `MDG 15 l.290`. */
 export const SOURCES_DE_SPECS = {
   weaponGroupsMelee: { univers: 'weaponGroups.json?combat=melee', libelle: LIBELLE_AU_LABEL },
   weaponGroupsRanged: { univers: 'weaponGroups.json?combat=distance', libelle: LIBELLE_AU_LABEL },
@@ -53,6 +55,7 @@ export const SOURCES_DE_SPECS = {
   cultMiracles: { univers: 'gods.json', pool: 'gods.json?miracles', libelle: LIBELLE_AU_LABEL },
   cultChaos: { univers: 'gods.json', pool: 'gods.json?chaosSpells', libelle: LIBELLE_AU_LABEL },
   seaShanties: { univers: 'sea-shanties.json', libelle: LIBELLE_AU_LABEL },
+  careers: { univers: 'careers.json', libelle: LIBELLE_AU_LABEL },
   ciblesPsy: { univers: 'groups.json', libelle: LIBELLE_AU_LABEL },
   diseases: { univers: 'maladies.json', libelle: LIBELLE_AU_LABEL },
   sizes: { univers: 'sizes.json#cranCRB', libelle: { vocabulaire: 'tailles' } },

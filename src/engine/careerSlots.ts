@@ -18,9 +18,9 @@
  * les désignations sont keyées par `refKey(id, spec)`, jamais par un libellé.
  */
 import { CHAR_LABELS, type CharKey, type Combatant } from './types';
-import { bonus } from './characteristics';
+import { bonus, caracDeProfil } from './characteristics';
 import { advancementLabel, refLabel, type AdvancementRef } from '../data/schemas/catalogue/libelles';
-import { levelsForCareer } from '../data/schemas/catalogue/porteurs';
+import { entreesDeNiveau, niveauxProlonges, premierNiveau, type NiveauDeCarriere } from '../data/schemas/catalogue/porteurs';
 import { memeSpecialisation } from '../data/schemas/grammaire/ref';
 import { rangDeLEmplacement } from '../data/schemas/grammaire/avancement';
 import { entreeOuverte } from '../data/schemas/catalogue/marqueurs';
@@ -61,8 +61,8 @@ export interface SlotOption {
 }
 
 export interface CareerSlot {
-  /** Clé stable de désignation : `${level}:${kind}:${index}:${résumé}`, le résumé fait des ids des
-   *  options (`resumeDesOptions`). */
+  /** Clé stable de désignation : `${niveau}:${kind}:${index}:${résumé}`, le niveau dit par son rang, un alternatif par son
+   *  id, le résumé fait des ids des options (`resumeDesOptions`). */
   key: string;
   level: number;
   kind: 'skill' | 'talent';
@@ -113,10 +113,8 @@ export function slotOptionsFromRef(category: 'skills' | 'talents', a: Advancemen
   return [{ label: advancementLabel(category, a, cat), wildcard: false }]; // tirage aléatoire (« N Talent aléatoire »)
 }
 
-/** Ce que les emplacements d'un Niveau de Carrière lisent : son rang, ses Compétences et ses Talents. */
-type CareerLevelData = EntreeDuDataset<'careerLevels'>;
-
-export type EmplacementsDuNiveau = Pick<CareerLevelData, 'level' | 'skills' | 'talents'>;
+/** Ce que les emplacements d'un Niveau de Carrière lisent : son rang, ses Compétences, ses Talents, et l'id d'un alternatif. */
+export type EmplacementsDuNiveau = Pick<NiveauDeCarriere, 'level' | 'skills' | 'talents'> & Partial<Pick<NiveauDeCarriere, 'id' | 'alternatifA'>>;
 
 function slotsOfLevel(level: EmplacementsDuNiveau, kind: 'skill' | 'talent', cat: Catalogue): CareerSlot[] {
   const refs = kind === 'skill' ? level.skills : level.talents;
@@ -125,13 +123,13 @@ function slotsOfLevel(level: EmplacementsDuNiveau, kind: 'skill' | 'talent', cat
     const options = slotOptionsFromRef(category, ref, cat); // DIRECT depuis la structure (zéro re-parse)
     const entry = advancementLabel(category, ref, cat); // libellé d'AFFICHAGE seulement (formateur)
     const needsChoice = options.length > 1 || options.some((o) => o.wildcard && !o.toutes);
-    return { key: `${positionDeSlot(level.level, kind, i)}:${resumeDesOptions(options)}`, level: level.level, kind, entry, options, needsChoice };
+    return { key: `${positionDeSlot(level, kind, i)}:${resumeDesOptions(options)}`, level: level.level, kind, entry, options, needsChoice };
   });
 }
 
 /** Position d'un emplacement dans les listes de carrière — le préfixe de sa clé. */
-function positionDeSlot(level: number, kind: 'skill' | 'talent', i: number): string {
-  return `${level}:${kind}:${i}`;
+function positionDeSlot(niveau: EmplacementsDuNiveau, kind: 'skill' | 'talent', i: number): string {
+  return `${niveau.alternatifA ? niveau.id : niveau.level}:${kind}:${i}`;
 }
 
 /** Résumé d'un emplacement en ids : `refKey` de chaque option, un joker marqué `*`. */
@@ -147,9 +145,9 @@ export function skillSlots(levels: readonly EmplacementsDuNiveau[], level: numbe
   return slots.filter((s, i) => s.needsChoice || slots.findIndex((x, j) => !x.needsChoice && resumes[j] === resumes[i]) === i);
 }
 
-/** L'emplacement de la Compétence de gain du héros : celui que désigne le `gain` du Niveau 1 de sa carrière. LDB 07 l.82 ; CRB 018 l.65 */
+/** L'emplacement de la Compétence de gain du héros : celui que désigne le `gain` du premier Niveau de sa carrière. LDB 07 l.82 ; CRB 018 l.65 */
 export function competenceDeGain(hero: Pick<Combatant, 'career'>, cat: Catalogue = catalogueDuProcessus()): CareerSlot | undefined {
-  const niveau = hero.career ? levelsForCareer(hero.career, cat).find((l) => l.level === 1) : undefined;
+  const niveau = hero.career ? premierNiveau(hero.career, cat) : undefined;
   return niveau?.gain ? slotsOfLevel(niveau, 'skill', cat)[rangDeLEmplacement(niveau.skills, niveau.gain)] : undefined;
 }
 
@@ -165,7 +163,7 @@ export function talentSlotsUpTo(levels: readonly EmplacementsDuNiveau[], level: 
 }
 
 /** Caractéristiques de carrière disponibles : cumul des niveaux ≤ courant (LDB 07 l.43). */
-export function availableChars(levels: readonly Pick<CareerLevelData, 'level' | 'characteristics'>[], level: number): CharKey[] {
+export function availableChars(levels: readonly Pick<NiveauDeCarriere, 'level' | 'characteristics'>[], level: number): CharKey[] {
   return levels.filter((l) => l.level <= level).flatMap((l) => l.characteristics);
 }
 
@@ -197,14 +195,22 @@ export function talentTire(porteur: PorteurDeTalents, slots: CareerSlot[], ajout
 }
 
 /** Désignations d'un héros pour une carrière : slotKey → clé d'identité `refKey(id, spec)`
- *  (OPAQUE — jamais un libellé concret ; l'affichage se fait via `refLabel`/`specLabel`). Une
- *  désignation persistée que son emplacement ne couvre pas (`slotCovers`) n'est pas lue : l'emplacement
- *  redevient à désigner. */
+ *  (OPAQUE — jamais un libellé concret ; l'affichage se fait via `refLabel`/`specLabel`) : les siennes
+ *  (`designationsPropres`), et celles des Compétences que la carrière prolongée lui laisse (`niveauxProlonges`). */
 export function designationsFor(hero: Combatant, career: string, cat: Catalogue = catalogueDuProcessus()): Record<string, string> {
+  const propres = designationsPropres(hero, career, cat);
+  const prolonge = entreeDe('careers', career, cat)?.prolonge?.id;
+  if (!prolonge) return propres;
+  const prolonges = new Set(skillSlots(niveauxProlonges(hero, career, cat), Infinity, cat).map((s) => s.key));
+  return { ...Object.fromEntries(Object.entries(designationsFor(hero, prolonge, cat)).filter(([slotKey]) => prolonges.has(slotKey))), ...propres };
+}
+
+/** Les désignations persistées sous la carrière `career` elle-même. Celle que son emplacement ne couvre pas (`slotCovers`)
+ *  n'est pas lue : l'emplacement redevient à désigner. */
+function designationsPropres(hero: Combatant, career: string, cat: Catalogue): Record<string, string> {
   const stored = hero.careerSlotChoices?.[career] ?? {};
-  const levels = levelsForCareer(career, cat);
-  const top = Math.max(0, ...levels.map((l) => l.level));
-  const slots = new Map([...skillSlots(levels, top, cat), ...talentSlotsUpTo(levels, top, cat)].map((s) => [s.key, s]));
+  const levels = entreesDeNiveau(career, cat);
+  const slots = new Map([...skillSlots([...niveauxProlonges(hero, career, cat), ...levels], Infinity, cat), ...talentSlotsUpTo(levels, Infinity, cat)].map((s) => [s.key, s]));
   return Object.fromEntries(Object.entries(stored).filter(([slotKey, key]) => {
     const slot = slots.get(slotKey);
     if (!slot) return true;
@@ -324,7 +330,7 @@ export function designateSlot(
   }
   hero.careerSlotChoices = {
     ...(hero.careerSlotChoices ?? {}),
-    [career]: { ...designations, [slot.key]: key },
+    [career]: { ...designationsPropres(hero, career, cat), [slot.key]: key },
   };
   return { ok: true };
 }
@@ -360,7 +366,7 @@ export function heldArcaneDomains(hero: Combatant, cat: Catalogue = catalogueDuP
  *  `SpeciesData.arcaneDomainsBonusOf`, 1 pour les autres espèces (`LDB 46 l.177`, repris `VDM 02 l.190`). */
 export function arcaneDomainCap(hero: Combatant, cat: Catalogue = catalogueDuProcessus()): number {
   const bonusOf = entreeDe('species', hero.species, cat)?.arcaneDomainsBonusOf;
-  return bonusOf ? Math.max(1, bonus(hero.characteristics[bonusOf])) : 1;
+  return bonusOf ? Math.max(1, bonus(caracDeProfil(hero, bonusOf, cat))) : 1;
 }
 
 /** Achat d'un NOUVEAU Domaine (spec d'un Talent `grantsArcaneDomain`) : autorisé/refusé avec raison

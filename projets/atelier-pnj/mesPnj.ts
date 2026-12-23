@@ -1,21 +1,21 @@
-/** Le document de l'Atelier des PNJ (version 4) : les PNJ gardés, chacun une entité personnage du schéma de Scène dans
- *  son enveloppe (notes, rencontre, apparence et description), et les rencontres où ils se rangent, chacune sa scène du
+/** Le document de l'Atelier des PNJ (version 5) : les PNJ gardés, chacun une entité personnage du schéma de Scène dans
+ *  son enveloppe (notes, apparence et description), et les rencontres, chacune sa scène du
  *  schéma de Scène et la rencontre du noyau qu'on y lance ; gardé au stockage du navigateur, exporté et importé en
  *  fichier. Validé à sa frontière : l'enveloppe par son schéma, chaque entité par celui du noyau (`fautesDuPersonnage`),
  *  chaque scène par la porte du noyau (`parseSceneDeProjet`), un PNJ ou une rencontre fautif écarté avec sa faute ; un
- *  document de la version 2 ou 3 converti (`conversion-v2.ts`, `conversion-v3.ts`) ; un brouillon de création illisible
+ *  document de la version 2, 3 ou 4 converti (`conversion-v2.ts`, `conversion-v3.ts`, `conversion-v4.ts`) ; un brouillon de création illisible
  *  ou refusé, dit, laisse son PNJ gardé. MyEdO/game#5705, MyEdO/game#6549, MyEdO/game#7427 */
 import { z } from 'zod';
 import { areneDuCombat, RENCONTRE_DE_L_ARENE } from '../../src/hote/combat';
 import { brouillonALaForme } from '../../src/hote/brouillonEcrit';
 import { stockageWeb } from '../../src/hote/stockageWeb';
 import { lireLeTexte, retirerLaCle } from '../../src/lib/stockage';
-import { etatCivilDuBrouillon, refusDeLEdition, humanizeRefus, refusDuBrouillon, toBrass } from '../../src/noyau';
+import { entreeDe, etatCivilDuBrouillon, refusDeLEdition, humanizeRefus, refusDuBrouillon, toBrass } from '../../src/noyau';
 import {
   aLaBourse,
   auNomFixe,
   bourseDuPersonnage,
-  carrieresOuvertes,
+  etapeFermee,
   catalogue,
   duSexe,
   fauteLisible,
@@ -33,35 +33,36 @@ import {
 } from './atelier';
 import { CLE_DU_PNJ_EN_COURS_V2, CLE_DU_STOCKAGE_V2, convertirLeDocumentV2 } from './conversion-v2';
 import { CLE_DU_PNJ_EN_COURS_V3, CLE_DU_STOCKAGE_V3, convertirLeDocumentV3 } from './conversion-v3';
+import { CLE_DU_PNJ_EN_COURS_V4, CLE_DU_STOCKAGE_V4, convertirLeDocumentV4 } from './conversion-v4';
 import { LONGUEURS, SORTES_DE_DESCRIPTIONS, type Descriptions } from '../../src/hote/ficheDePnj';
 
 /** La marque du document de l'atelier. */
 export const FORMAT = 'atelier-des-pnj';
 /** La clé du document au stockage du navigateur. */
-export const CLE_DU_STOCKAGE = 'atelier-des-pnj-v4';
+export const CLE_DU_STOCKAGE = 'atelier-des-pnj-v5';
 /** La clé du PNJ en cours au stockage du navigateur, repris au rechargement. MyEdO/game#5817 */
-export const CLE_DU_PNJ_EN_COURS = 'atelier-des-pnj-v4-en-cours';
-/** Les champs que « PNJ au hasard » ne tire pas, figés par leur cadenas. MyEdO/game#5817 ; MyEdO/game#6622 */
+export const CLE_DU_PNJ_EN_COURS = 'atelier-des-pnj-v5-en-cours';
+/** Les champs que « Un autre » ne tire pas, figés par leur cadenas. MyEdO/game#5817 ; MyEdO/game#6622 */
 export const CADENAS = ['profil', 'carriere', 'classe', 'niveau', 'nom', 'genre', 'dieu'] as const;
 export type Cadenas = (typeof CADENAS)[number];
 
-/** Un PNJ gardé : son entité, ses notes, la rencontre qui le range, par son nom ; ce que l'encadré imprime au-dessus de
+/** Un PNJ gardé : son entité, ses notes ; ce que l'encadré imprime au-dessus de
  *  sa fiche, son sous-titre s'il l'écrit, sa description d'accroche et, si l'auteur les y met, son apparence et ses notes
  *  (MyEdO/game#5815), sa bourse s'il l'y met (MyEdO/game#5816, MyEdO/game#5817), les descriptions qu'il y imprime et les
  *  champs qu'il fige au hasard (MyEdO/game#5817) ; créé façon PJ, le brouillon que sa fiche suit et sa
  *  divinité à part (`BrouillonSuivi`). */
 export interface PnjGarde extends Partial<BrouillonSuivi> {
-  entite: SceneEntity; notes?: string; rencontre?: string; sousTitre?: string;
+  entite: SceneEntity; notes?: string; sousTitre?: string;
   apparence?: string; description?: string; apparenceDansLEncadre?: true; notesDansLEncadre?: true; bourseDansLEncadre?: true; descriptions?: Descriptions; cadenas?: Cadenas[];
 }
 
-/** Une rencontre gardée : son nom, que les PNJ qu'elle range portent ; sa scène, et l'id de la rencontre de la scène
+/** Une rencontre gardée : son nom ; sa scène, et l'id de la rencontre de la scène
  *  qu'on lance, `null` tant qu'aucun PNJ n'y est enrôlé sur un plateau. MyEdO/game#6549 */
 export interface RencontreGardee { nom: string; scene: Scene; combat: string | null }
 
 /** L'enveloppe d'un PNJ, l'entité jugée à part. */
 const enveloppeSchema = z.strictObject({
-  entite: z.unknown(), notes: z.string().optional(), rencontre: z.string().optional(), sousTitre: z.string().optional(),
+  entite: z.unknown(), notes: z.string().optional(), sousTitre: z.string().optional(),
   apparence: z.string().optional(), description: z.string().optional(), apparenceDansLEncadre: z.literal(true).optional(), notesDansLEncadre: z.literal(true).optional(),
   bourseDansLEncadre: z.literal(true).optional(), brouillon: z.unknown().optional(), divinite: z.string().optional(),
   descriptions: z.strictObject({ sortes: z.array(z.enum(SORTES_DE_DESCRIPTIONS.map(([k]) => k))), longueur: z.enum(LONGUEURS.map(([k]) => k)) }).optional(),
@@ -70,7 +71,7 @@ const enveloppeSchema = z.strictObject({
 /** Une rencontre, sa scène jugée à part. */
 const rencontreSchema = z.strictObject({ nom: z.string().min(1), scene: z.unknown(), combat: z.string().nullable() });
 /** Le document : sa marque, sa version, ses PNJ, ses rencontres. */
-const documentSchema = z.strictObject({ format: z.literal(FORMAT), version: z.literal(4), pnj: z.array(z.unknown()), rencontres: z.array(z.unknown()) });
+const documentSchema = z.strictObject({ format: z.literal(FORMAT), version: z.literal(5), pnj: z.array(z.unknown()), rencontres: z.array(z.unknown()) });
 
 /** Ce qu'une lecture du document garde, et ce qu'elle dit : chaque écarté, chaque brouillon qui ne se reprend pas. */
 export interface Lecture { pnj: PnjGarde[]; rencontres: RencontreGardee[]; refus: string[] }
@@ -85,8 +86,8 @@ export const brouillonPerdu = (ent: SceneEntity, raison: string | null): string 
 
 /** Le brouillon suivi que `ent` garde, lu de `brut` et de sa divinité `divinite`, ou la raison qui le refuse (`brouillonPerdu`) : la porte du
  *  brouillon écrit (`brouillonALaForme`), son édition et ses étapes (`refusDeLEdition`, `refusDuBrouillon`), puis
- *  l'espèce et la première carrière de `ent`, dont les carrières suivantes sont ouvertes à l'espèce
- *  (`carrieresOuvertes`). MyEdO/game#7427 */
+ *  l'espèce et la première carrière de `ent`, dont rien ne ferme les carrières suivantes
+ *  (`etapeFermee`). MyEdO/game#7427 */
 function lireLeSuivi(ent: SceneEntity, brut: unknown, divinite: string | undefined): BrouillonSuivi | { raison: string | null } {
   if (!ent.heros) return { raison: 'ce PNJ n’est pas créé façon PJ' };
   const lu = brouillonALaForme(brut, catalogue());
@@ -95,11 +96,9 @@ function lireLeSuivi(ent: SceneEntity, brut: unknown, divinite: string | undefin
   if (refus !== null) return { raison: refus };
   const { species, carrieres } = ent.heros;
   if (lu.brouillon.speciesId !== species.id) return { raison: 'son brouillon est d’une autre espèce que sa fiche' };
-  const [premiere, ...suivantes] = Object.keys(carrieres);
-  if (lu.brouillon.careerId !== premiere) return { raison: 'son brouillon est d’une autre carrière que sa fiche' };
-  const ouvertes = carrieresOuvertes(species.id, false);
-  const fermee = suivantes.find((id) => !ouvertes.some((c) => c.id === id));
-  if (fermee !== undefined) return { raison: `${libelleDe('careers', fermee)} : ${humanizeRefus({ motif: 'especeFermee' }, catalogue())}` };
+  if (lu.brouillon.careerId !== Object.keys(carrieres)[0]) return { raison: 'son brouillon est d’une autre carrière que sa fiche' };
+  const fermee = etapeFermee(species.id, carrieres);
+  if (fermee) return { raison: `${libelleDe('careers', fermee.id)} : ${fermee.raison}` };
   return suiviALaDivinite(lu.brouillon, divinite);
 }
 
@@ -124,17 +123,9 @@ function lireUnPnj(x: unknown, rang: number): { pnj: PnjGarde; dit?: string } | 
 export const rencontreNeuve = (nom: string): RencontreGardee =>
   ({ nom, scene: areneDuCombat({ effectif: 0, adversaires: [], lumiere: 'jour' }), combat: RENCONTRE_DE_L_ARENE });
 
-/** `rencontres`, et une rencontre neuve (`rencontreNeuve`) pour chaque rencontre que nomme un PNJ de `pnj` sans y être.
- *  MyEdO/game#6549 */
-export function avecLesRencontresDe(pnj: readonly Pick<PnjGarde, 'rencontre'>[], rencontres: readonly RencontreGardee[]): RencontreGardee[] {
-  const noms = new Set(rencontres.map((r) => r.nom));
-  const neuves = [...new Set(pnj.flatMap((p) => (p.rencontre && !noms.has(p.rencontre) ? [p.rencontre] : [])))];
-  return [...rencontres, ...neuves.map(rencontreNeuve)];
-}
-
 /** Les rencontres `bruts` admises, et le refus de chaque écartée : d'un nom déjà pris, d'une scène que la porte du noyau
  *  refuse sous le catalogue de l'atelier, ou dont la rencontre à lancer n'est pas dans sa scène. MyEdO/game#6549 */
-function lireLesRencontres(bruts: readonly unknown[]): { rencontres: RencontreGardee[]; refus: string[] } {
+export function lireLesRencontres(bruts: readonly unknown[]): { rencontres: RencontreGardee[]; refus: string[] } {
   const lues: { rencontres: RencontreGardee[]; refus: string[] } = { rencontres: [], refus: [] };
   bruts.forEach((x, i) => {
     const r = rencontreSchema.safeParse(x);
@@ -154,10 +145,7 @@ function lireLesRencontres(bruts: readonly unknown[]): { rencontres: RencontreGa
   return lues;
 }
 
-/** Le document lu dans `texte` : ses PNJ et ses rencontres admis, une rencontre neuve pour chaque rencontre nommée sans
- *  scène (`avecLesRencontresDe`), et ce que sa lecture dit ; un document de la version 2 ou 3 mené
- *  de version en version (`convertirLeDocumentV2`, `convertirLeDocumentV3`) ; un document illisible, d'un autre format ou
- *  de la version 1 est refusé entier. */
+/** Le document lu dans `texte` (`lireLeBrut`) ; un texte illisible est refusé. */
 export function lireLeDocument(texte: string): Lecture | { erreur: string } {
   let brut: unknown;
   try {
@@ -165,12 +153,20 @@ export function lireLeDocument(texte: string): Lecture | { erreur: string } {
   } catch {
     return { erreur: 'Ce fichier n’est pas un document de l’atelier.' };
   }
+  return lireLeBrut(brut);
+}
+
+/** Le document brut `lu` admis : ses PNJ et ses rencontres, et ce que sa lecture dit ; de la version 2, 3 ou 4, mené de
+ *  version en version (`convertirLeDocumentV2`, `convertirLeDocumentV3`, `convertirLeDocumentV4`) ; d'un autre format ou
+ *  de la version 1, refusé entier. */
+export function lireLeBrut(lu: unknown): Lecture | { erreur: string } {
+  let brut = lu;
   const tete = z.looseObject({ format: z.literal(FORMAT), version: z.number() }).safeParse(brut);
   if (!tete.success) return { erreur: 'Ce fichier n’est pas un document de l’atelier.' };
   if (tete.data.version === 1) return { erreur: REFUS_DE_LA_VERSION_1 };
   const lecture: Lecture = { pnj: [], rencontres: [], refus: [] };
   let { version } = tete.data;
-  for (const [de, convertir] of [[2, convertirLeDocumentV2], [3, convertirLeDocumentV3]] as const) {
+  for (const [de, convertir] of [[2, convertirLeDocumentV2], [3, convertirLeDocumentV3], [4, convertirLeDocumentV4]] as const) {
     if (version !== de) continue;
     const converti = convertir(brut);
     if ('erreur' in converti) return converti;
@@ -181,18 +177,18 @@ export function lireLeDocument(texte: string): Lecture | { erreur: string } {
   const doc = documentSchema.safeParse(brut);
   if (!doc.success) return { erreur: `Document de l’atelier illisible : ${doc.error.issues[0].message}` };
   doc.data.pnj.forEach((x, i) => {
-    const lu = lireUnPnj(x, i + 1);
-    if ('refus' in lu) return void lecture.refus.push(lu.refus);
-    lecture.pnj.push(lu.pnj);
-    if (lu.dit) lecture.refus.push(lu.dit);
+    const p = lireUnPnj(x, i + 1);
+    if ('refus' in p) return void lecture.refus.push(p.refus);
+    lecture.pnj.push(p.pnj);
+    if (p.dit) lecture.refus.push(p.dit);
   });
   const { rencontres, refus } = lireLesRencontres(doc.data.rencontres);
-  return { pnj: lecture.pnj, rencontres: avecLesRencontresDe(lecture.pnj, rencontres), refus: [...lecture.refus, ...refus] };
+  return { pnj: lecture.pnj, rencontres, refus: [...lecture.refus, ...refus] };
 }
 
 /** Le document des PNJ `pnj` et des rencontres `rencontres`, en texte. */
 export const ecrireLeDocument = (pnj: readonly PnjGarde[], rencontres: readonly RencontreGardee[]): string =>
-  JSON.stringify({ format: FORMAT, version: 4, pnj, rencontres }, null, 1);
+  JSON.stringify({ format: FORMAT, version: 5, pnj, rencontres }, null, 1);
 
 /** Un convertisseur d'une version du document : le document brut de la version suivante et ce que la conversion dit, ou
  *  l'erreur qui le refuse entier. */
@@ -225,21 +221,22 @@ function charger(cle: string, ...anciennes: string[]): Lecture {
 }
 
 /** Les PNJ et les rencontres gardés au stockage du navigateur, et le refus de chaque écarté. */
-export const chargerMesPnj = (): Lecture => charger(CLE_DU_STOCKAGE, CLE_DU_STOCKAGE_V3, CLE_DU_STOCKAGE_V2);
+export const chargerMesPnj = (): Lecture => charger(CLE_DU_STOCKAGE, CLE_DU_STOCKAGE_V4, CLE_DU_STOCKAGE_V3, CLE_DU_STOCKAGE_V2);
 /** Garde les PNJ `pnj` et les rencontres `rencontres` au stockage du navigateur ; faux si le stockage est absent ou
  *  refuse. */
 export const garderMesPnj = (pnj: readonly PnjGarde[], rencontres: readonly RencontreGardee[]): boolean => garder(CLE_DU_STOCKAGE, pnj, rencontres);
 /** Le PNJ en cours gardé au stockage du navigateur, absent s'il n'y en a pas, et ce que sa lecture dit.
  *  MyEdO/game#5817 */
 export function chargerLePnjEnCours(): { pnj?: PnjGarde; refus: string[] } {
-  const { pnj: [pnj], refus } = charger(CLE_DU_PNJ_EN_COURS, CLE_DU_PNJ_EN_COURS_V3, CLE_DU_PNJ_EN_COURS_V2);
+  const { pnj: [pnj], refus } = charger(CLE_DU_PNJ_EN_COURS, CLE_DU_PNJ_EN_COURS_V4, CLE_DU_PNJ_EN_COURS_V3, CLE_DU_PNJ_EN_COURS_V2);
   return { pnj, refus };
 }
-/** Garde le PNJ en cours `p` au stockage du navigateur. MyEdO/game#5817 */
-export const garderLePnjEnCours = (p: PnjGarde): boolean => garder(CLE_DU_PNJ_EN_COURS, [p], []);
+/** Garde le PNJ en cours `p`, ou qu'il n'y en a pas, au stockage du navigateur. MyEdO/game#5817 */
+export const garderLePnjEnCours = (p: PnjGarde | undefined): boolean => garder(CLE_DU_PNJ_EN_COURS, p ? [p] : [], []);
 
-/** Les textes d'historique du brouillon que ses notes tiennent, chacun au début de sa ligne. MyEdO/game#7427 */
-const LIGNES_DES_NOTES = [['motivation', 'Motivation : '], ['ambitionShort', 'Ambition à court terme : '], ['ambitionLong', 'Ambition à long terme : ']] as const;
+/** Le début de la ligne des notes qui tient la Motivation du brouillon. MyEdO/game#7427 */
+const LIGNE_DE_LA_MOTIVATION = 'Motivation : ';
+const motivationEnNote = (d: CreatorDraft): string => entreeDe('motivations', d.motivation, catalogue())?.label ?? '';
 
 /** `notes` où la ligne qui commence par `prefixe` porte `texte` : remplacée à sa place, ajoutée à la fin si elle manque,
  *  retirée si `texte` est vide. */
@@ -256,7 +253,7 @@ export const aLIdentiteDe = (d: CreatorDraft, ent: SceneEntity): CreatorDraft =>
   ({ ...d, label: ent.label ?? d.label, apparence: { ...d.apparence, sex: ent.appearance?.sex ?? d.apparence.sex } });
 
 /** Le personnage `ent`, sous l'enveloppe `enveloppe`, à l'identité du brouillon `apres` : son sexe, son nom, son physique
- *  (l'apparence de l'encadré), sa bourse tirée, sa motivation et ses ambitions (`LIGNES_DES_NOTES`). Neuf (`avant`
+ *  (l'apparence de l'encadré), sa bourse tirée, sa motivation (`LIGNE_DE_LA_MOTIVATION`). Neuf (`avant`
  *  absent), tout ce que le brouillon en porte ; repris, chaque trait changé entre `avant` et `apres`, les autres
  *  laissés : le physique d'`avant` remplacé où l'apparence le tient, sinon le neuf à la suite ; la bourse, si `ent` n'en
  *  écrit pas d'autre que celle d'`avant` ; l'encadré reçoit l'apparence ou la bourse qui naît. MyEdO/game#7427 */
@@ -266,7 +263,7 @@ export function identiteDuBrouillon(ent: SceneEntity, enveloppe: Omit<PnjGarde, 
     const v = lire(apres);
     return avant && JSON.stringify(lire(avant)) === JSON.stringify(v) ? undefined : { v };
   };
-  const bourseDe = (d: CreatorDraft) => (d.wealthRoll ? etatCivilDuBrouillon(d, catalogue()).bourse : undefined);
+  const bourseDe = (d: CreatorDraft) => etatCivilDuBrouillon(d, catalogue()).bourse ?? undefined;
   const [sexe, nom, physique, bourse] = [change((d) => d.apparence.sex), change((d) => d.label.trim()), change(physiqueEnUneLigne), change(bourseDe)];
   let entite = nomme(sexe ? duSexe(ent, sexe.v) : ent, nom?.v ?? ent.label ?? apres.label);
   const { apparence = '', apparenceDansLEncadre, bourseDansLEncadre, notes: tenues = '', ...reste } = enveloppe;
@@ -276,10 +273,8 @@ export function identiteDuBrouillon(ent: SceneEntity, enveloppe: Omit<PnjGarde, 
   const segment = avant && physiqueEnUneLigne(avant);
   const suite = (v: string) => (v && apparence ? `${apparence}${/\p{P}\s*$/u.test(apparence) ? ' ' : ', '}${v}` : v || apparence);
   const ligne = physique ? (segment && apparence.includes(segment) ? apparence.replace(segment, () => physique.v) : suite(physique.v)) : apparence;
-  const notes = LIGNES_DES_NOTES.reduce((n, [champ, prefixe]) => {
-    const texte = change((d) => d[champ].trim().replace(/\s+/g, ' '));
-    return texte ? aLaLigne(n, prefixe, texte.v) : n;
-  }, tenues);
+  const motivation = change(motivationEnNote);
+  const notes = motivation ? aLaLigne(tenues, LIGNE_DE_LA_MOTIVATION, motivation.v) : tenues;
   return {
     ...reste, entite, ...(notes ? { notes } : {}), ...(ligne ? { apparence: ligne } : {}),
     ...(apparenceDansLEncadre || (!apparence && ligne) ? { apparenceDansLEncadre: true } : {}),

@@ -193,13 +193,20 @@ describe('setTime — UNE entrée, XOR STRICT `phase` ⊕ `hour` (`minute` seule
   });
 });
 
+describe('ouvrirLEtablissement — `difficulty` est celle du Test de Ragot', () => {
+  it.each([['rumeurs', []], ['repos', ['difficulty']], ['boutique', ['difficulty']]] as const)('à l’écran « %s »', (ecran, fautes) => {
+    const lu = parserSousCatalogue(effectSchema, { type: 'ouvrirLEtablissement', ecran, difficulty: 'facile' }, catalogueDuProcessus());
+    expect(lu.error?.issues.map((i) => i.path.join('.')) ?? []).toEqual(fautes);
+  });
+});
+
 describe('sceneFlowSchema — le MÊME arbre que la grammaire, feuille `do` = `Effect` de scène', () => {
   it('accepte une feuille `do` de SCÈNE (ce que le `flowSchema` de la grammaire refuse)', () => {
     expect(sceneFlowSchema.safeParse({ kind: 'effet', effet: { type: 'startCombat', encounter: { id: 'enc-1' } } }).success).toBe(true);
   });
 
   it('accepte la feuille MÉCANIQUE `type:"ops"` — l’union `Effect` la contient', () => {
-    expect(sceneFlowSchema.safeParse({ kind: 'effet', effet: { type: 'ops', ops: [{ op: 'heal', amount: 1 }] } }).success).toBe(true);
+    expect(parserSousCatalogue(sceneFlowSchema, { kind: 'effet', effet: { type: 'ops', ops: [{ op: 'heal', amount: 1 }] } }, catalogueDuProcessus()).success).toBe(true);
   });
 
   it('une feuille `do` INCONNUE est refusée, et le refus SITUE la faute', () => {
@@ -272,5 +279,10 @@ describe('les schémas DESCENDUS au moteur SONT le type moteur nommé (identité
   it('un adversaire de poursuite saisi EST une référence de vivant : son identité de course est posée par le runtime (#4234)', () => {
     expect(startPursuitSchema.shape.foes.element).toBe(livingRefSchema);
     expect(parserSousCatalogue(startPursuitSchema, { type: 'startPursuit', distance: 4, skill: { id: 'athletisme' }, foes: [{ id: 'loup' }] }, catalogueDuProcessus()).success).toBe(true);
+  });
+
+  it.each([[{}, true], [{ partyRole: 'fleeing' }, true], [{ partyRole: 'pursuing' }, false], [{ encounter: { id: 'enc' } }, false]] as const)('une fuite sans rencontre blesse ses rattrapés, sous %j : %s', (plus, admis) => {
+    const effet = { type: 'startPursuit', distance: 4, skill: { id: 'athletisme' }, foes: [{ id: 'loup' }], rattrapes: [{ op: 'wounds', amount: 3 }], ...plus };
+    expect(parserSousCatalogue(startPursuitSchema, effet, catalogueDuProcessus()).success).toBe(admis);
   });
 });

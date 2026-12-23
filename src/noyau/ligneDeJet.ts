@@ -28,7 +28,7 @@ import {
   skillBaseValue,
   supportSplit,
   cibleSoutenue,
-  effectiveSkillCharKey,
+  porteeDuSujet,
   type SujetContextualise,
   type SupportDetail,
   type TestDesigne,
@@ -42,13 +42,19 @@ import type { RefusNonTentable } from '../engine/journal';
 import {
   cransPassifs,
   drDesEffets,
-  drDesEtats,
-  drPassifs,
   testStatePenaltyParts,
   sourcesDAvantage,
 } from '../engine/conditions';
 import type { Condition } from '../engine/flowCore';
-import { avecSource, clampTarget, cibleDuTest, cibleMesuree, DIFFICULTY_LADDER, type CibleMesuree, type JetDeTest } from '../engine/tests';
+import {
+  avecSource,
+  clampTarget,
+  cibleDuTest,
+  cibleMesuree,
+  DIFFICULTY_LADDER,
+  type CibleMesuree,
+  type MalusDuJet,
+} from '../engine/tests';
 import { getTestPolicy } from '../engine/testPolicy';
 import { RULE_REF } from '../engine/ruleRefs';
 
@@ -77,12 +83,26 @@ export function drDeLaDifficulte(difficulty: Difficulty | undefined, cat: Catalo
   return difficulty && dr ? [{ label: DIFFICULTY_NAMES[difficulty], dr, famille: 'circonstance', ref: RULE_REF['difficulte-et-modificateurs-du-personnage'] }] : [];
 }
 
-/** Les modificateurs de DR des États et des passifs du porteur `c` à son Test `jet`, hors attaque et parade
- *  (`drDesEtats`, `drPassifs`) : ce que la porte des jets compte (`modulerLeJet`) et ce que sa ligne en dit
- *  (`jetsEnVue`). CRB 042 l.13 ; CRB 024 l.58-63 */
-export function drDuPorteur(c: Combatant, { teste, contexte, psych }: Pick<JetDeTest, 'contexte' | 'psych'> & { teste: TestDesigne }, cat: Catalogue): LigneDeDR[] {
-  const ctx = { skill: teste.skill?.id, characteristic: effectiveSkillCharKey(c, teste, undefined, cat), contexte, psych };
-  return [...drDesEtats(c, ctx, cat), ...drPassifs(c, ctx, cat)];
+/** Les modificateurs négatifs que porte la cible d'une ligne, tels qu'elle les nomme : ceux de sa valeur, de son DR et de sa
+ *  Difficulté dans la colonne de son cœur ; `undefined` quand elle ne nomme ni Difficulté ni modificateur.
+ *  CRB 021 l.652 ; CRB 024 l.58-63 */
+export function malusDeLaLigne(
+  l: Partial<Pick<RollLineParts, 'mods' | 'modsDR' | 'difficulty' | 'difficultyParts' | 'difficultyCombined'>>, cat: Catalogue = catalogueDuProcessus(),
+): MalusDuJet | undefined {
+  if (!l.mods && !l.modsDR && !l.difficulty) return undefined;
+  const circonstances = (l.difficultyParts ?? []).filter((m) => m.ref?.id !== RULE_REF['combiner-les-difficultes'].id);
+  const enValeur = l.difficulty && !l.difficultyParts && getTestPolicy(cat).echelle === 'valeur' ? modificateurDeDifficulte(l.difficulty, coeurDeLaPartie(cat)) : 0;
+  return {
+    ...(l.mods ? { valeur: l.mods.reduce((n, m) => n + Math.min(0, m.value), 0) } : {}),
+    difficulte: circonstances.length ? combineMods(circonstances, cat) - combineMods(circonstances.filter((m) => m.value > 0), cat) : Math.min(0, enValeur),
+    dr: [...(l.modsDR ?? []), ...drDeLaDifficulte(l.difficulty, cat)].reduce((n, m) => n + Math.min(0, m.dr), 0),
+  };
+}
+
+/** Les malus d'une ligne de combat, dont les DR se comptent après le dé. CRB 021 l.652 ; CRB 024 l.58-75 */
+export function malusDeLaLigneDeCombat(l: Parameters<typeof malusDeLaLigne>[0], cat: Catalogue): MalusDuJet | undefined {
+  const m = malusDeLaLigne(l, cat);
+  return m && { ...m, dr: 0, apresLeDe: m.dr };
 }
 
 /** Ce que désigne un Test dont le producteur garantit le sujet : Test de DONNÉE (`nommerCeQueTesteLeJet`,
@@ -218,7 +238,7 @@ export interface RollLineParts extends Omit<CibleMesuree, 'forcee' | 'drDAvantag
  *  `testStatePenaltyParts`, `engine/skills.ts`) — un Test de COMBAT leur substitue `conditionModLines`.
  *  Le découpage positionnel est VÉRIFIÉ par l'oracle du canal (`rawCombatTestBase`), jamais supposé. */
 function partsHorsEtats(actor: Combatant, t: NonNullable<RollLineBase['test']>, cat: Catalogue): ModLine[] {
-  const etats = testStatePenaltyParts(actor, t.skill?.id, { sense: t.sense, disease: t.disease, contexte: t.contexte, psych: t.psych, characteristic: t.characteristic }, cat).filter((p) => p.value !== 0).length;
+  const etats = testStatePenaltyParts(actor, t.skill?.id, { ...porteeDuSujet(t), sense: t.sense, characteristic: t.characteristic }, cat).filter((p) => p.value !== 0).length;
   return testValueParts(actor, t, t.sense, cat).slice(etats);
 }
 
@@ -241,7 +261,7 @@ function combatValueSplit(
     ? skillBaseValue(actor, t, cat)
     : combatBaseValue(actor, canal.kind, canal.weapon, { cat }) - charLines.reduce((s, l) => s + l.value, 0);
   const parts = canal.kind === 'test'
-    ? [...partsHorsEtats(actor, t, cat), ...conditionModLines(actor, { skill: t?.skill?.id, sense: t?.sense, disease: t?.disease, contexte: t?.contexte, psych: t?.psych }, cat)]
+    ? [...partsHorsEtats(actor, t, cat), ...conditionModLines(actor, { ...porteeDuSujet(t), skill: t.skill?.id, sense: t.sense }, cat)]
     : [...charLines, ...combatValueModParts(actor, canal.kind, canal.weapon, cat)];
   const sum = parts.reduce((s, p) => s + p.value, 0);
   if (nue + sum + fused !== sup.base) return { ...sup, exact: false };
@@ -253,7 +273,7 @@ function combatChannelValue(actor: Combatant | undefined, canal: RollLineCombat,
   if (!actor) return 0;
   return canal.kind === 'test'
     ? rawCombatTestBase(actor, t, t.sense, cat)
-      + conditionModLines(actor, { skill: t?.skill?.id, sense: t?.sense, disease: t?.disease, contexte: t?.contexte, psych: t?.psych }, cat).reduce((s, m) => s + m.value, 0)
+      + conditionModLines(actor, { ...porteeDuSujet(t), skill: t.skill?.id, sense: t.sense }, cat).reduce((s, m) => s + m.value, 0)
     : combatBaseValue(actor, canal.kind, canal.weapon, { cat }) + combatValueModParts(actor, canal.kind, canal.weapon, cat).reduce((s, m) => s + m.value, 0);
 }
 

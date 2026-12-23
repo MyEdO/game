@@ -13,11 +13,13 @@ import { rangeesNommees } from '../data/schemas/catalogue/effectTables';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { bibliothequeDe, entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { mentionsParNature } from '../data/schemas/catalogue/objets';
+import { etatDeLaJauge, jaugesTenues, palierDeLaJauge, passifsDuPalier } from '../engine/jauges';
 import { catalogueDu } from '../engine/catalogueDu';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import { porteurParId } from './monde/combatants';
 import { nomDIndividu, pnjDeSceneHorsRencontre } from './monde/sceneNpc';
 import { nomDe } from '../engine/nom';
+import type { OpPassive } from '../engine/ops';
 import {
   entiteConnue,
   nomEnVue,
@@ -153,6 +155,9 @@ export interface FicheDuPorteur {
    *  pas (une créature). LDB 17 ; CRB 116 l.35 */
   reserves: Pick<Combatant, 'progression' | ChampDeReserve>;
   etats: { id: string; valeur: number }[];
+  /** Les jauges qu'il tient (`jaugesTenues`), dès leur base quand elles sont réservées à des Groupes, une fois posées sinon ;
+   *  leur palier au score, `null` sans palier, et les effets passifs qu'il lui donne (`passifsDuPalier`). */
+  jauges: { id: string; libelle: string; score: number; palier: string | null; effets: readonly OpPassive[] }[];
   /** Sa bourse (`bourseOf`). */
   bourse: Money;
   mouvement: number;
@@ -326,6 +331,11 @@ export function ficheDuCombattant(c: Combatant, nom: NomDIndividu, cat: Catalogu
   return {
     ...enTeteDuCombattant(c, nomDe(c), cat),
     espece: espece ? renvoyable('especes', espece.id, espece.label, cat) : null,
+    jauges: jaugesTenues(c, cat).filter((j) => j.onlyGroups || c.jauges?.[j.id]).map((j) => {
+      const { score } = etatDeLaJauge(c.jauges, j);
+      const palier = palierDeLaJauge(j, score);
+      return { id: j.id, libelle: j.label, score, palier: palier?.label ?? null, effets: palier ? passifsDuPalier(palier, c.details?.age) : [] };
+    }),
     reserves: { progression: c.progression, fate: c.fate, fortune: c.fortune, resilience: c.resilience, resolve: c.resolve, fortuneDeBase: c.fortuneDeBase },
     bourse: bourseOf(c),
     mouvement: effectiveMovement(c, cat),
@@ -333,8 +343,8 @@ export function ficheDuCombattant(c: Combatant, nom: NomDIndividu, cat: Catalogu
     chargeSurLeMouvement: chargeSurLeMouvement(c, cat),
     caracteristiques: CHAR_KEYS.map((cle) => {
       return { cle, abrege: charAbr(cle, cat), libelle: CHAR_LABELS[cle], valeur: effectiveChar(c, cle, cat), initiale: caracInitiale(c, cle, cat), augmentations: c.charAdvances?.[cle] ?? 0,
-        // Le profil des traits est déjà dans l'initiale (`baseWithTraits`).
-        modificateurs: charModLines(c, cle, cat).filter((l) => l.ref?.category !== 'traits').map((l) => ({ libelle: l.label, valeur: l.value })) };
+        // Les Traits et les Talents acquis sont déjà dans l'initiale (`caracDeProfil`).
+        modificateurs: charModLines(c, cle, cat).filter((l) => l.ref?.category !== 'traits' && !(l.ref?.category === 'talents' && c.talents.some((x) => x.talentId === l.ref?.id))).map((l) => ({ libelle: l.label, valeur: l.value })) };
     }),
     armes: [...armes.tenues.map((x) => x.arme), ...armes.rangees].map((w) => ({
       ...renvoyable('trappings', w.trappingId ?? w.builtinId, w.label, cat), valeur: testValue(c, attackTestOf(c, w, w.type, { cat }), undefined, cat), profil: profilDArme(w, force, cat),

@@ -9,7 +9,8 @@ import { modelesCommites, mondeDe, morceauxDe, servirLesModeles, suiteDe, table,
 import { findVehicleById } from '../../../src/data';
 import { garanti } from '../../../src/lib/garanti';
 import { casesDeLAreteDePont, grilleDesPonts, MOTS_DES_PONTS } from '../../../src/data/schemas/grammaire/carte-ascii';
-import { EYE_H, MARGE_SOUS_PLAFOND_M } from '../../../src/noyau/monde/iso';
+import { EYE_H } from '../../../src/noyau/monde/relief';
+import { MARGE_SOUS_PLAFOND_M } from '../../../src/noyau/monde/iso';
 
 const COMMITES = await modelesCommites();
 const { appel } = table();

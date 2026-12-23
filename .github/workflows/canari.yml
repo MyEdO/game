@@ -73,6 +73,11 @@ jobs:
         continue-on-error: true
         if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: npm run test:recette
+      # Chaque module dans un graphe neuf ; la file n'y rejuge que les échecs du chargement d'ensemble (#5041).
+      - id: noyau-chargement
+        continue-on-error: true
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: npm run noyau:chargement -- --tous
       - name: Idempotence des adaptateurs agents
         id: agents-idempotence
         continue-on-error: true
@@ -256,6 +261,15 @@ jobs:
         run: |
           mkdir -p "$RUNNER_TEMP/canari"
           node scripts/ops/audit-stock.mjs 2>&1 | tee "$RUNNER_TEMP/canari/audit.txt"
+      # Le banc d'équilibrage de Lustrie (`projets/lustrie/mesure.ts`, #7007) sur vingt graines : dix minutes, un relevé
+      # de parties entières sans joueur, hors de la file de fusion (#5041).
+      - name: Lustrie — mesure de la tranche
+        id: lustrie-mesure
+        continue-on-error: true
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/canari"
+          npm run lustrie:mesure 2>&1 | tee "$RUNNER_TEMP/canari/lustrie.txt"
       - name: Fermetures hors commit
         id: fermetures
         continue-on-error: true
@@ -282,6 +296,7 @@ jobs:
             test-ops=${{ steps.test-ops.outcome }}
             test-docs=${{ steps.test-docs.outcome }}
             test-recette=${{ steps.test-recette.outcome }}
+            noyau-chargement=${{ steps.noyau-chargement.outcome }}
             agents-idempotence=${{ steps.agents-idempotence.outcome }}
             typecheck=${{ steps.typecheck.outcome }}
             lint=${{ steps.lint.outcome }}
@@ -303,6 +318,7 @@ jobs:
             personnage-3d-portes=${{ steps.personnage-3d-portes.outcome }}
             arbre-inchange=${{ steps.arbre-inchange.outcome }}
             audit-stock=${{ steps.audit-stock.outcome }}
+            lustrie-mesure=${{ steps.lustrie-mesure.outcome }}
             fermetures=${{ steps.fermetures.outcome }}
         run: |
           ROUGES="$(printf '%s\n' "$RESULTATS" | grep -E '=(failure|cancelled)$' || true)"

@@ -97,6 +97,16 @@ describe('frappe passive — Riposte par l’applicateur de la touche', () => {
     expect(30 - cur('a').wounds.current).toBe(attendu);
   });
 
+  it('R3 bis — l’arme de la frappe gagne ses Dégâts contre le Groupe de celui qu’elle frappe (EER 093 l.33)', () => {
+    const sainte: Weapon = { ...RAPIERE, contre: { onlyGroups: ['mort-vivant'], damageBonus: 1 } };
+    const perte = (traitsAttaquant: { id: string }[]): number => {
+      monte({ pbAttaquant: 30, armes: [sainte], traitsAttaquant });
+      coup(defenseGagnee(sainte)); draine();
+      return 30 - cur('a').wounds.current;
+    };
+    expect(perte([{ id: 'mort-vivant' }])).toBe(perte([]) + 1);
+  });
+
   it('R4 — Niveau 1 : deux défenses gagnées dans le Round, une seule Riposte', () => {
     monte({ pbAttaquant: 30 });
     coup(defenseGagnee(RAPIERE)); draine();
@@ -264,7 +274,7 @@ describe('frappe passive — Champion (LDB 85 l.71), arbitre c.6237601266', () =
     const empaleuse = arme('estoc', 3, [{ id: 'empaleuse' }]);
     monte({ pbAttaquant: 30, champion: true, armes: [empaleuse] });
     const sociale = esquiveGagnee(30);
-    coup({ ...sociale, defenderDetail: { ...sociale.defenderDetail!, label: 'Intimidation', mode: 'social' } }); draine();
+    coup({ ...sociale, defenderDetail: { ...sociale.defenderDetail!, label: 'Intimidation', mode: 'social', substituteSkillId: 'intimidation' } }); draine();
     expect(cur('a').wounds.current).toBeLessThan(30);
     expect(cur('a').criticalWounds ?? 0).toBe(0);
   });

@@ -8,7 +8,7 @@ import { Combatant } from './types';
 import type { OpPassive, PassiveMod } from './ops';
 import type { CodexTarget } from './ruleRefs';
 import { passifsDeLaFiche, resolveQualities } from './qualities/dispatch';
-import { isWearable, type GabaritDObjet } from './items';
+import { isWearable, visiereEstOuverte, type GabaritDObjet } from './items';
 import { ligneDeRegle, refDeRegle } from './reglesChiffrees';
 import { possessionASaTaille } from './size';
 import { isHeld } from './weaponLoad';
@@ -40,6 +40,14 @@ function penalitesDuType(piece: GabaritDObjet, cat: Catalogue): readonly Penalit
   return (piece.subType && entreeDe('weaponGroups', piece.subType, cat)?.penalitesDePort) || [];
 }
 
+/** Les pénalités propres à `piece` : visière ouverte, celles que sa capacité `visiere` nomme remplacent les siennes pour les
+ *  mêmes Compétences. LDB 63 l.12 ; CRB 087 l.15 ; ADE3 25 l.34 */
+function penalitesDeLaPiece(piece: GabaritDObjet, cat: Catalogue): readonly PenaliteDePort[] {
+  const propres = piece.penalitesDePort ?? [];
+  const ouvertes = visiereEstOuverte(piece, cat) ? resolveQualities(piece, cat).flatMap((r) => r.caps?.visiere?.penalitesDePort ?? []) : [];
+  return [...propres.filter((p) => !ouvertes.some((o) => o.competence.id === p.competence.id)), ...ouvertes];
+}
+
 /** Les pénalités de port en vigueur des armures ÉQUIPÉES de `c`, sous le cœur de `cat` : celles de chaque pièce et celles
  *  de son type, modulées par l'artisanat de la pièce. SOURCE UNIQUE : le collecteur passif et l'affichage des pièces.
  *  LDB 63 l.12, l.92 ; CRB 087 l.15, l.85 ; CRB 116 l.19 */
@@ -52,7 +60,7 @@ export function penalitesEnVigueur(c: PorteurDePieces, cat: Catalogue = catalogu
     const caps = resolveQualities(piece, cat).flatMap((r) => r.caps ?? []);
     const modulations = caps.flatMap((c) => c.penalitesDePort ?? []);
     const levees = new Set<string>(caps.flatMap((c) => c.penalitesDePortLevees ?? []));
-    const comptees = [...(piece.penalitesDePort ?? []), ...penalitesDuType(piece, cat)].filter((p) => {
+    const comptees = [...penalitesDeLaPiece(piece, cat), ...penalitesDuType(piece, cat)].filter((p) => {
       if (levees.has(p.competence.id)) return false; // ADE II 04 l.143
       if (!p.parType) return true;
       const cle = `${piece.subType}|${p.competence.id}`;

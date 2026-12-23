@@ -94,6 +94,13 @@ describe('écrire sur un support vierge', () => {
     banc.actions.ecrireLeParchemin(uid, CONNU);
     expect(banc.getState().pendingExtendedTest).toBeNull();
   });
+  it('Inconscient, refusé et dit (LDB 16 l.113)', () => {
+    const { h, uid } = scribe();
+    banc.setState({ party: [{ ...h, conditions: [{ id: 'inconscient', value: 1 }] }] });
+    expect(offre(uid)!.refus).toMatchObject({ motif: 'nonTentable' });
+    banc.actions.ecrireLeParchemin(uid, CONNU);
+    expect(banc.getState().pendingExtendedTest).toBeNull();
+  });
   it('le support donné pendant le Test, rien ne s’écrit', () => {
     const { uid } = scribe();
     banc.setState({ party: [...banc.getState().party, combattantDeTest({ id: 'ami', kind: 'heros' })] });
@@ -132,7 +139,7 @@ describe('lancer le Sort sur l’écrit à achever (VDM 12 l.79)', () => {
     expect(banc.getState().party[0].wounds.current).toBe(banc.getState().party[0].wounds.max);
   });
   it('lu au grimoire, au double de son NI, sans effet ni cible', () => {
-    expect(effectiveSpellOf({ spellId: CONNU, support: { uid: 'ecrit', grimoire: true, inscription: true } }, CAT)).toMatchObject({ cn: 4, inscription: 'ecrit', effects: undefined, missile: undefined, target: { kind: 'self' } });
+    expect(effectiveSpellOf({ spellId: CONNU, support: { uid: 'ecrit', grimoire: true, inscription: true } }, undefined, CAT)).toMatchObject({ cn: 4, inscription: 'ecrit', effects: undefined, missile: undefined, target: { kind: 'self' } });
   });
   it.each([['raté', 98], ['sous une Incantation Imparfaite, même réussi', 44]])('%s, le détruit', (_cas, de) => {
     inscrire(de);

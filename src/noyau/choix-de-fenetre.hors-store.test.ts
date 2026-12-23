@@ -18,6 +18,7 @@ import { withBourseMoney } from '../engine/bourse';
 import type { Combatant } from '../engine/types';
 import { lesDesA } from './battleRng.testkit';
 import { etapeCourante } from './cargaison.testkit';
+import { moralDeTest } from '../engine/moralDeTest.testkit';
 
 /** Coop : l'hôte (siège 0) et un invité (siège 1), un héros chacun. */
 function hoteEtUnInvite(banc: Banc): { a: string; b: string } {
@@ -30,7 +31,6 @@ function hoteEtUnInvite(banc: Banc): { a: string; b: string } {
 const CHOIX_DU_MONDE: readonly (readonly [string, ArgumentsDuChoix, Record<string, unknown>])[] = [
   ['conseil', ['conseil', 'paie', 'pas-de-paie'], { pendingCouncil: { today: 7, wageBrass: 240, phase: 'choix' } }],
   ['relacheATerre', ['relacheATerre', 'accorder', true], { pendingShoreLeave: { to: { id: 'B', label: 'B' } } }],
-  ['finDeSeance', ['finDeSeance', 'ambitionCourte', true], { finDeSeance: { heros: {}, groupe: {} } }],
   ['port', ['port', 'vendre', 'lot-1'], { port: { placeId: 'P', label: 'Port', port: { taille: 4, richesse: 4, production: [] }, offers: [] } }],
   ['marcheDeTerre', ['marcheDeTerre', 'offre', 'metal'], { landMarket: { placeId: 'A', label: 'Halle', market: { taille: 4, richesse: 4, produits: [] }, offers: [] } }],
   ['ecranDuLieu', ['ecranDuLieu', 'entrer', 'poi-cave'], { lieuOuvert: true }],
@@ -131,7 +131,7 @@ describe('fenetreChoisir', () => {
       const { a, b } = hoteEtUnInvite(banc);
       banc.setState({
         party: banc.getState().party.map((h) => withBourseMoney(h.id === a ? { ...h, skills: [...h.skills, { id: 'metier', spec: 'cartographe', advances: 10 }] } as Combatant : h, { gold: bourse, silver: 0, brass: 0 }, idsDeTest)),
-        vessel: { uid: 'navire-1', vehicleId: 'cogue', morale: { score: 75, lastMoraleWeek: 0, factors: [] }, cargo: [] },
+        vessel: { uid: 'navire-1', vehicleId: 'cogue', jauges: moralDeTest(), cargo: [] },
         pendingSeaActivities: { picks: {}, day: { kmFrom: 0, kmTo: 40, hours: 24, lines: [] } },
       } as never);
       return { a, b };

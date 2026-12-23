@@ -47,6 +47,16 @@ describe('la page des plateaux de combat', () => {
     }
   });
 
+  it('chaque plateau peint ses motifs de ses propres définitions, qu’un autre plateau soit caché ou non', () => {
+    const porteurs = new Map<string, number>();
+    for (const svg of racine.querySelectorAll('svg.plateau-sol')) {
+      const ids = new Set([...svg.querySelectorAll('[id]')].map((e) => e.id));
+      for (const id of ids) porteurs.set(id, (porteurs.get(id) ?? 0) + 1);
+      expect([...svg.outerHTML.matchAll(/#(plateau-[^")]+)/g)].map((m) => m[1]).filter((id) => !ids.has(id))).toEqual([]);
+    }
+    expect([...porteurs].filter(([, n]) => n > 1)).toEqual([]);
+  });
+
   it('ne dessine un plateau que quand sa carte paraît', () => {
     const sansVue = monter(ObservateurSansVue as unknown as typeof IntersectionObserver);
     expect(sansVue.querySelectorAll('.plateau-de-projet').length).toBeGreaterThan(0);
@@ -69,9 +79,11 @@ describe('la page des plateaux de combat', () => {
     const designes: string[] = [];
     const designante = monter(ObservateurSansVue as unknown as typeof IntersectionObserver, (p) => designes.push(p.scene.id));
     const cartes = [...designante.querySelectorAll<HTMLElement>('.plateau-de-projet')];
-    expect(cartes.every((c) => c.querySelector('[data-designer]'))).toBe(true);
+    expect(cartes.every((c) => c.matches('[data-designer]') && c.querySelector('button')!.textContent === 'Choisir')).toBe(true);
+    expect(designante.textContent).not.toMatch(/Routes|Lieux/);
+    expect([designante.querySelector('code'), designante.querySelector<HTMLInputElement>('[data-recherche]')!.placeholder]).toEqual([null, 'un marché, une cave, un pont…']);
     const visee = cartes[cartes.length - 1];
-    visee.querySelector<HTMLElement>('[data-designer]')!.dispatchEvent(new window.MouseEvent('click', { bubbles: true }));
+    visee.querySelector('figcaption b')!.dispatchEvent(new window.MouseEvent('click', { bubbles: true }));
     expect(designes).toEqual([visee.dataset.scene]);
   });
 

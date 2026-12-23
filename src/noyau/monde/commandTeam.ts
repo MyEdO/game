@@ -14,10 +14,11 @@ import { combatValue, type ModLine } from '../../engine/combat';
 import { RULE_REF } from '../../engine/ruleRefs';
 import { hasCommandTeam } from '../../engine/combatFeatures/dispatch';
 import { isOutOfAction, stacks } from '../../engine/conditions';
+import { opSansObjet } from '../../engine/ops';
 import { isInanimate } from '../../engine/structures';
 import { rule } from '../../engine/policy';
 import { sansVoix } from '../../engine/voix';
-import { chebyshev } from '../../engine/grid';
+import { distanceEntre } from '../../engine/grid';
 import { evalCondition } from '../../engine/flowCore';
 import { effectiveTalents } from '../../engine/talentsPossedes';
 import { skillBaseValue, type SujetContextualise, type TestDesigne } from '../../engine/skills';
@@ -29,7 +30,7 @@ import { entreeDe, type Catalogue, type EntreeDuDataset } from '../../data/schem
 import { combatConditionCtx } from '../combat/flowEval';
 import { rollLine } from '../ligneDeJet';
 import { type Scene } from './scene';
-import { sceneMetresPerTile } from '../../geometry/grid';
+import { echelleDe, sceneMetresPerTile } from '../../geometry/grid';
 
 /** id du Défaut « Arme d'équipe » (registre de qualités) — même littéral que `engine/crewedWeapon`. */
 const ARME_D_EQUIPE = 'arme-d-equipe';
@@ -39,9 +40,9 @@ export function voiceCommandRangeM(): number {
   return rule('combat-portee-voix-m') as number;
 }
 
-/** Deux combattants sont-ils à portée de voix l'un de l'autre ? (géométrie d'aura : Chebyshev × `sceneMetresPerTile`). */
+/** Deux combattants sont-ils à portée de voix l'un de l'autre ? (géométrie d'aura : `distanceEntre` × `sceneMetresPerTile`). */
 function withinVoice(scene: Scene | null, a: Combatant, b: Combatant): boolean {
-  return !!a.pos && !!b.pos && chebyshev(a.pos, b.pos) * sceneMetresPerTile(scene) <= voiceCommandRangeM();
+  return !!a.pos && !!b.pos && distanceEntre(echelleDe(scene), a.pos, b.pos) * sceneMetresPerTile(scene) <= voiceCommandRangeM();
 }
 
 /** Le combattant SERT-il une Arme d'équipe (chef de pièce d'une arme au Défaut `arme-d-equipe`) ? On lit la
@@ -59,12 +60,12 @@ export function alliesAPorteeDeVoix(scene: Scene | null, chef: Combatant, combat
   return combatants.filter((c) => c.id !== chef.id && campOf(c) === campOf(chef) && !isInanimate(c) && !isOutOfAction(c) && withinVoice(scene, chef, c));
 }
 
-/** Les alliés à portée de voix de `chef` qui portent l'État `etat`, le plus proche en tête, que `chef` peut encourager
- *  s'il ne le porte pas : SOURCE UNIQUE du verbe et de l'IA. CRB 037 l.27. PURE. */
+/** Les alliés à portée de voix de `chef` à qui le retrait de l'État `etat` ôte un État (`opSansObjet`), le plus proche en
+ *  tête, que `chef` peut encourager s'il ne le porte pas : SOURCE UNIQUE du verbe et de l'IA. CRB 037 l.27 ; EER 084 l.77-85. PURE. */
 export function alliesAEncourager(scene: Scene | null, chef: Combatant, combatants: readonly Combatant[], etat: string, cat: Catalogue): Combatant[] {
   if (!chef.pos || stacks(chef, etat, cat)) return [];
   const depuis = chef.pos;
-  return alliesAPorteeDeVoix(scene, chef, combatants).filter((c) => stacks(c, etat, cat) > 0).sort((a, b) => chebyshev(depuis, a.pos!) - chebyshev(depuis, b.pos!));
+  return alliesAPorteeDeVoix(scene, chef, combatants).filter((c) => !opSansObjet(c, { op: 'removeCondition', id: { id: etat } }, { catalogue: cat })).sort((a, b) => distanceEntre(echelleDe(scene), depuis, a.pos!) - distanceEntre(echelleDe(scene), depuis, b.pos!));
 }
 
 /** Chefs de pièce QUE `commander` peut diriger MAINTENANT : un allié à portée de voix (`alliesAPorteeDeVoix`) servant une

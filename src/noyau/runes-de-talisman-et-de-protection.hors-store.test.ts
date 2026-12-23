@@ -3,6 +3,7 @@
 import { describe, expect, it } from 'vitest';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { bonus } from '../engine/characteristics';
+import { drDuPorteur } from '../engine/conditions';
 import { resolveMelee, resolveRanged, type AttackResult } from '../engine/combat';
 import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { deDeLaPartie, deFixe, desEnSuite } from '../engine/dice.testkit';
@@ -18,7 +19,6 @@ import { fireRoundStartTriggers } from './combat/roundHooks';
 import { emitCombatEvent } from './combatEvents';
 import { applyAttackResult } from './combatFlow';
 import type { BattleState } from './etat';
-import { drDuPorteur } from './ligneDeJet';
 import { emptyScene } from './monde/scene';
 
 const cat = catalogueDuProcessus();
@@ -53,13 +53,13 @@ const lu = (banc: Banc, id: string): Combatant => banc.getState().battle!.combat
 const enMelee = (a: Combatant, c: Combatant, jet: number, location: HitLocation = 'corps'): AttackResult =>
   resolveMelee(a, c, a.weapons[0], desEnSuite([jet], { ensuite: 50 }), { defense: 'aucune', location }, cat);
 const auTir = (a: Combatant, c: Combatant, arme: Weapon, jet: number): AttackResult =>
-  resolveRanged(() => undefined, a, c, arme, desEnSuite([jet], { ensuite: 50 }), 4, 'corps', undefined, undefined, 2, false, undefined, undefined, cat);
+  resolveRanged(() => undefined, a, c, arme, desEnSuite([jet], { ensuite: 50 }), 4, 'corps', undefined, undefined, 2, false, undefined, undefined, false, cat);
 
-/** Le coup `res` de `a` porté à `c` par `arme`, toute la suite jouée au dé 5 : les étapes tirées, et la partie. */
+/** Le coup `res` de `a` porté à `c` par `arme`, chaque dé de la suite tombé sur 5 : les étapes tirées, et la partie. */
 function frapper(a: Combatant, c: Combatant, res: AttackResult, arme = a.weapons[0]) {
   const banc = auCombat([a, c], 5);
   applyAttackResult(banc.getState, banc.setState, a, c, arme, res);
-  return { etapes: draineEtapes(banc.getState, 50, () => 5), banc };
+  return { etapes: draineEtapes(banc.getState, 50, (e) => 5 * (e.de?.spec.n ?? 1)), banc };
 }
 
 describe('talismans : le porteur seul (DPG 34 l.175-261)', () => {

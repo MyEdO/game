@@ -9,7 +9,7 @@ import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { avecLeCalendrierDeFixture } from '../engine/profilsDeVoyageDeTest.testkit';
 import { tousLesHerosDeScenario } from '../scenes/test-scenarios/_heros';
 import { seedBattleRng } from './battleRng';
-import { buildSeaPlan } from './seaVoyageFlow';
+
 import { encEmbarquable, encLibreNominale } from './carriers';
 import { cargoOverload } from '../engine/seaVoyage';
 import { seaActivityBlocked } from './seaActivities';
@@ -37,6 +37,8 @@ import { zonesDeLEcran } from '../hote/ecran';
 import { fenetreADessiner } from '../hote/gestes';
 import { projeter, PROJECTION_SANS_BORNE } from '../hote/projection';
 import type { Element, Entite } from '../hote/elements';
+import { planEnMer } from './aubeDeVoyage.testkit';
+import { moralDeTest } from '../engine/moralDeTest.testkit';
 
 let banc: Banc;
 // La saison du jour de mer se lit au calendrier de fixture : l'époque y tombe au printemps.
@@ -84,7 +86,7 @@ function freshState() {
     port: null,
     gameTime: 8 * 60,
     lastUpkeepDay: 0,
-    vessel: { uid: 'navire-1', vehicleId: 'cogue', morale: { score: 75, lastMoraleWeek: 0, factors: [] }, escale: 'A' },
+    vessel: { uid: 'navire-1', vehicleId: 'cogue', jauges: moralDeTest(), escale: 'A' },
     journal: [],
   } as never);
   creditBourse(get, set, get().party[0].id, { gold: 5000, silver: 0, brass: 0 }); // bourse du groupe (SOCLE POSSESSIONS #531)
@@ -138,10 +140,10 @@ async function runSeaActivities() {
 describe('#27 Forcer le rythme (MDG 13 l.95-107)', () => {
   beforeEach(freshState);
 
-  it('buildSeaPlan({pace}) porte le bonus de M demandé sur l’état naval', () => {
-    const plan = buildSeaPlan(get, 'r1', lieuDeTest('A'), lieuDeTest('B'), seaMap.routes[0], { pace: 1 })!;
+  it('planEnMer({pace}) porte le bonus de M demandé sur l’état naval', () => {
+    const plan = planEnMer(get, 'r1', lieuDeTest('A'), lieuDeTest('B'), seaMap.routes[0], { pace: 1 })!;
     expect(plan.sea!.forcePace).toBe(1);
-    const plain = buildSeaPlan(get, 'r1', lieuDeTest('A'), lieuDeTest('B'), seaMap.routes[0])!;
+    const plain = planEnMer(get, 'r1', lieuDeTest('A'), lieuDeTest('B'), seaMap.routes[0])!;
     expect(plain.sea!.forcePace).toBeUndefined();
   });
 
@@ -208,7 +210,7 @@ describe('#29 Activités en mer (MDG 15 l.266-306)', () => {
 
   it('la semaine de 8 jours ouvre la modale d’Activités (déclencheur hebdomadaire)', async () => {
     seedBattleRng(3);
-    const plan = buildSeaPlan(get, 'r1', lieuDeTest('A'), lieuDeTest('B'), seaMap.routes[0])!;
+    const plan = planEnMer(get, 'r1', lieuDeTest('A'), lieuDeTest('B'), seaMap.routes[0])!;
     // On amorce au 7ᵉ jour révolu : la journée suivante franchit la 8ᵉ → pendingSeaActivities.
     set({ travelPlan: { ...plan, kmDone: 40, sea: { ...plan.sea!, daysAtSea: 7 } } });
     get().reprendreLeVoyage();
@@ -224,7 +226,7 @@ describe('#29 Activités en mer (MDG 15 l.266-306)', () => {
     // Un cartographe hors pair : Métier (Cartographe) à 90.
     (heroes[0] as Combatant).skills = [{ id: 'metier', spec: 'cartographe', advances: 60 } as never];
     (heroes[0] as Combatant).characteristics = { ...heroes[0].characteristics, dexterite: 40 };
-    const plan = buildSeaPlan(get, 'r1', lieuDeTest('A'), lieuDeTest('B'), seaMap.routes[0])!;
+    const plan = planEnMer(get, 'r1', lieuDeTest('A'), lieuDeTest('B'), seaMap.routes[0])!;
     set({ party: [...heroes], travelPlan: plan, pendingSeaActivities: { picks: {}, day: { kmFrom: 0, kmTo: 40, hours: 24, lines: [] } } });
     // Seam de jet (#273 Étape 2) : Cartographie est une étape de CASCADE influençable —
     // La validation de la semaine ouvre `pendingCascade`, à dérouler (`runSeaActivities`).
@@ -256,7 +258,7 @@ describe('#29 Activités en mer (MDG 15 l.266-306)', () => {
   });
 
   it('Commerce d’opportunité sans mise : le récit du jour le dit, aucun Test étendu, aucune dépense', () => {
-    set({ travelPlan: buildSeaPlan(get, 'r1', lieuDeTest('A'), lieuDeTest('B'), seaMap.routes[0])!, pendingSeaActivities: { picks: {}, day: { kmFrom: 0, kmTo: 40, hours: 24, lines: [] } } });
+    set({ travelPlan: planEnMer(get, 'r1', lieuDeTest('A'), lieuDeTest('B'), seaMap.routes[0])!, pendingSeaActivities: { picks: {}, day: { kmFrom: 0, kmTo: 40, hours: 24, lines: [] } } });
     const [h] = get().party;
     const avant = toBrass(partyMoneyTotal(get));
     jouerLaSemaine(get, { [h.id]: { activityId: 'commerce-opportunite', investGold: 0 } });

@@ -13,6 +13,7 @@ import { fearSourceFor, psychImmuneToFrom } from '../engine/psychology';
 import { rachatsPortes } from '../engine/rachat';
 import { trancherParLaTaille } from '../engine/size';
 import { effectiveTalents } from '../engine/talentsPossedes';
+import { tableTotale } from '../lib/tableTotale';
 import type { Combatant } from '../engine/types';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { battleRng, poserBattleRng } from './battleRng';
@@ -56,7 +57,7 @@ describe('Broyeur d’os (l.886-894)', () => {
     poserBattleRng(deDeLaPartie(deFixe(jet)));
     fireTriggers(banc.getState, lu(banc, 'h'), 'onKill', { victim: lu(banc, 'victime'), rng: battleRng(), set: banc.setState });
     draineEtapes(banc.getState, 200, () => jet);
-    return Object.fromEntries(['h', 'proche', 'ami', 'squelette', 'loin'].map((id) => [id, [hasCondition(lu(banc, id), 'assourdi'), lu(banc, id).wounds.current < 20]]));
+    return tableTotale(['h', 'proche', 'ami', 'squelette', 'loin'], (id) => [hasCondition(lu(banc, id), 'assourdi'), lu(banc, id).wounds.current < 20]);
   }
   it('chaque créature vivante à 10 mètres qui rate sa Résistance est Assourdie et blessée, le porteur et le mort-vivant non', () => {
     expect(tuer(96)).toEqual({ h: [false, false], proche: [true, true], ami: [true, true], squelette: [false, false], loin: [false, false] });
@@ -172,6 +173,7 @@ describe('Pierre Assoiffée (l.964-972)', () => {
     const banc = combat(h, porteur('e', 'ennemi', 9));
     poserBattleRng(deDeLaPartie(desEnSuite([7])));
     banc.actions.utiliserLObjet('pierre-assoiffee');
+    draineEtapes(banc.getState, 200);
     const apres = lu(banc, 'h');
     const [protection] = apres.activeEffects!.filter((e) => e.source?.id === 'pierre-assoiffee');
     expect([apres.wounds.current, protection?.duration, apres.items!.length]).toEqual([19, { scale: 'rounds', left: 7 }, 1]);

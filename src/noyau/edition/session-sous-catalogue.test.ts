@@ -359,7 +359,7 @@ describe('les fiches qu’un personnage nomme se lisent sous le catalogue de la 
     const PRETIRE = 'pretire-de-la-suite';
     const pretire: NonNullable<LivreDeTest['pregens.json']>[number] = {
       ...FICHE_DE_HEROS_DE_TEST, id: PRETIRE, type: 'pregens', label: PRETIRE, desc: 'Prétiré de la suite.', source: { book: 'LDB', page: 1 },
-      xp: 0, motivation: 'Curieux', age: 29, sex: 'M', richesse: { monnaie: 'brass', count: { fixed: 1 } },
+      xp: 0, motivation: 'curieux', age: 29, sex: 'M', richesse: { monnaie: 'brass', count: { fixed: 1 } },
     };
     const cat = catalogueAvec({ 'creatures.json': [fiche(FICHE)], 'pregens.json': [pretire] });
     const s = ouverteSous(cat, bassin({ ...posee, statblock: { type: 'statblock', label: 'P', char: { B: 10 } }, combat: { randomChars: true, hiddenUntilCombat: true } }), 'f');
@@ -512,16 +512,22 @@ describe('les Caractéristiques aléatoires d’un individu nommé sont sans obj
   const NOMME = 'nomme-de-la-suite';
   const ANONYME = 'anonyme-de-la-suite';
   const CAT_NOMME = catalogueAvec({ 'creatures.json': [{ ...fiche(NOMME), named: true }, fiche(ANONYME)] });
-  /** Les valeurs de la bascule `combat.randomChars` de l'entité posée sur la fiche `id`, chacune `[valeur, refusée]`. */
-  const bascule = (id: string) => {
-    const s = ouverteSous(CAT_NOMME, bassin({ id: 'p', kind: 'personnage', creature: { id }, pos: { x: 1, y: 1 }, combat: {} }), 'p');
+  /** Les valeurs de la bascule `combat.randomChars` de l'entité posée sur la fiche `fiche`, chacune `[valeur, refusée]`. */
+  const bascule = (fiche: Pick<SceneEntity, 'creature' | 'statblock'>) => {
+    const s = ouverteSous(CAT_NOMME, bassin({ id: 'p', kind: 'personnage', ...fiche, pos: { x: 1, y: 1 }, combat: {} }), 'p');
     const el = inspecteurDeLaSession(s).find((e) => e.id === 'valeur/combat/randomChars');
     return el && 'valeurs' in el ? el.valeurs.map((b) => [(b.jeu as { args: unknown[] }).args[2], b.refus !== null]) : undefined;
   };
 
   it('sur la fiche nommée, le tirage est refusé, sa raison dite ; sur la fiche anonyme, offert', () => {
-    expect(bascule(NOMME)).toEqual([[false, false], [true, true]]);
-    expect(bascule(ANONYME)).toEqual([[false, false], [true, false]]);
+    expect(bascule({ creature: { id: NOMME } })).toEqual([[false, false], [true, true]]);
+    expect(bascule({ creature: { id: ANONYME } })).toEqual([[false, false], [true, false]]);
+  });
+
+  it('sur un statbloc d’auteur, le tirage est refusé s’il est nommé, offert sinon', () => {
+    const statblock = (named: boolean) => ({ type: 'statblock' as const, label: 'P', char: { B: 10 }, ...(named ? { named } : {}) });
+    expect(bascule({ statblock: statblock(true) })).toEqual([[false, false], [true, true]]);
+    expect(bascule({ statblock: statblock(false) })).toEqual([[false, false], [true, false]]);
   });
 });
 

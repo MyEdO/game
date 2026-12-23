@@ -1946,6 +1946,13 @@ async function parcoursBataille() {
   v = await vue()
   assert.equal(element(v, scene.id).elements.find((x) => x.id === 'engager').refus, 'Cette Scène est déjà résolue.', `${scene.nom} se ferme`)
   await cliquerBouton('Test spectaculaire de Puissance')
+  for (const armee of ['alliée', 'ennemie']) {
+    assert.notEqual((await vue()).disposition, 'batailleDeMasse', `le Test de Puissance de l’armée ${armee} tient la main`)
+    await marquer()
+    await realKey(session, { key: 'Enter', code: 'Enter', windowsVirtualKeyCode: 13 })
+    await nouvelEcran()
+    await cliquerBouton('Appliquer')
+  }
   await attendreLaVue("v.zones['fenetre.corps'].some((e) => e.libelle === 'Round suivant')")
   await capturer('3328-n1-2-entre-deux-rounds')
   await cliquerBouton('Round suivant')
@@ -2774,7 +2781,8 @@ async function parcoursEditeur() {
     /** L'expression de la page vraie quand la zone Logique liste l'objet `id`. */
     const objetALaListe = (id) => `(globalThis.wfrpEcran?.editeur?.zones['editeur.logique'].find((el) => el.id === 'logique/objets/liste')?.valeurs ?? []).some((b) => b.id === 'logique/objets/${id}')`
     /** L'expression de la page de l'objet que donne l'Effet inspecté. */
-    const donne = `globalThis.wfrpEcran?.editeur?.zones['editeur.inspecteur'].find((el) => el.id === 'valeur/flow/effet/objet/id')?.valeurs.find((b) => b.presse)?.jeu.args[2]`
+    const objetDuDon = 'valeur/flow/effet/objet/id'
+    const donne = `globalThis.wfrpEcran?.editeur?.zones['editeur.inspecteur'].find((el) => el.id === '${objetDuDon}')?.valeurs.find((b) => b.presse)?.jeu.args[2]`
     const renommer = async (de, vers) => {
       await taper('saisieTexte/nommer/nom', vers)
       await cliquerAuPanneau({ element: 'formulaire/nommer' })
@@ -2804,11 +2812,13 @@ async function parcoursEditeur() {
     await choisirAuChamp('valeur/flow/kind', (v) => v?.kind === 'effet', montre('valeur/flow/effet/type'))
     const ajoutDuDon = 'valeur/flow/effet/objet/ajouter'
     await choisirAuChamp('valeur/flow/effet/type', (v) => v?.type === 'giveTrapping', montre(ajoutDuDon))
+    await cliquerAuPanneau({ element: `bouton/${ajoutDuDon}` })
+    await waitFor(session, montre(objetDuDon))
     ed = await editeur()
-    const objetsOfferts = inspecte(ed, ajoutDuDon).valeurs
-    const offert = objetsOfferts.find((b) => b.jeu.args[2]?.id === 'lumignon')
+    const objetsOfferts = inspecte(ed, objetDuDon).valeurs
+    const offert = objetsOfferts.find((b) => b.jeu.args[2] === 'lumignon')
     assert.ok(offert, `le don de l’Effet « Donner un objet » offre l’objet de campagne : ${objetsOfferts.slice(-3).map((b) => b.libelle).join(', ')}`)
-    await choisirAuChamp(ajoutDuDon, (v) => v?.id === 'lumignon', `${donne} === 'lumignon'`)
+    await choisirAuChamp(objetDuDon, (v) => v === 'lumignon', `${donne} === 'lumignon'`)
     noter(`menu Fichier, « Scène », le déclencheur ${declencheur.libelle} choisi à la zone Logique, son flux « Effet », « ${inspecte(ed, 'valeur/flow/effet/type').valeurs.find((b) => b.presse).libelle} », l’objet « ${offert.libelle} » choisi parmi ${objetsOfferts.length} offerts`)
     await ouvrirLeNarratif()
     await choisirLObjet('lumignon')
@@ -2820,7 +2830,7 @@ async function parcoursEditeur() {
     await revenirALaSceneEditee()
     await choisirLeDeclencheur(declencheur.id)
     await waitFor(session, `${donne} === 'falot'`)
-    await choisirAuChamp('valeur/flow/kind', (v) => v?.kind === 'sequence', `!${montre('valeur/flow/effet/objet/id')}`)
+    await choisirAuChamp('valeur/flow/kind', (v) => v?.kind === 'sequence', `!${montre(objetDuDon)}`)
     noter(`menu Fichier, « Scène », le déclencheur ${declencheur.libelle} : son don désigne « falot » ; son flux rendu à « ${inspecte(await editeur(), 'valeur/flow/kind').valeurs.find((b) => b.presse).libelle} »`)
     await ouvrirLeNarratif()
     await choisirLObjet('falot')
@@ -4613,7 +4623,7 @@ async function parcoursCompendium() {
   noter(`les talents choisis à la liste de leur famille, « ${premiere.libelle} » montré à la fiche`)
   await capturer('compendium-fiche')
   await cliquerBouton({ element: 'bouton/modifier' })
-  await waitFor(session, `(globalThis.wfrpEcran?.compendium?.zones['compendium.atelier'] ?? []).some((el) => el.id === 'valeur/label')`)
+  await waitFor(session, `((atelier) => atelier.some((el) => el.id === 'valeur/label') && !atelier.some((el) => el.texte === 'Chargement du chapitre…'))(globalThis.wfrpEcran?.compendium?.zones['compendium.atelier'] ?? [])`)
   const LIBELLE = 'Compendium'
   const champ = 'saisieTexte/valeur/label/valeur'
   const [e, saisie] = await attendreALEcran((e) => e.saisies.find((x) => x.element === champ))

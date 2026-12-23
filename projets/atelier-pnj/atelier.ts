@@ -26,6 +26,7 @@ import { AIDES, type Aide, type CompetenceDAide } from './aides';
 import {
   availableChars,
   bonusDe,
+  especesDuCorps,
   candidatsDuSlot,
   careerLabelFor,
   charModLines,
@@ -35,22 +36,29 @@ import {
   careersForSpecies,
   categoryByKey,
   documentDeProjet,
+  effectTableDie,
   emptyNarratif,
   entreeDe,
   entreeOuverte,
   estSpecialisable,
   especesOffertes,
   facultatifsOfferts,
+  findEffectTableById,
+  findTableEntry,
   fautesDeLEntite,
   isOutOfAction,
   brouillonALaDivinite,
   divinitesDeLaCarriere,
   diviniteDuTalentDeCarriere,
+  diviniteDuTalentDePriere,
   ficheDeHerosDuBrouillon,
   ficheDuCombattant,
   ficheEditee,
   ficheNommee,
   levelsForCareer,
+  niveauxDeCompetence,
+  refusDuParcours,
+  texteDeLaFaute,
   libelleDuStatut,
   libelleDeCouleur,
   makeRNG,
@@ -67,6 +75,7 @@ import {
   quantiteImprimee,
   quotasDesGabarits,
   refusDesGabarits,
+  roll,
   valeursDeLEmplacement,
   valeurDuCombattant,
   type ChoixDeDotation,
@@ -92,6 +101,7 @@ import {
   type Faute,
   type FicheDuPorteur,
   type ParcoursDeCarriere,
+  type RNG,
   type ResultatDeLAppel,
   type Scene,
   type SceneEntity,
@@ -163,12 +173,9 @@ export const traitsDuCatalogue = (): Choix[] => options(entreesDe('traits'));
 /** Les espèces qu'offre la création d'un héros (`especesOffertes`). */
 export const especesDeCreation = (): Choix[] => options(especesOffertes(newDraft(0), catalogue()));
 
-/** Les espèces du catalogue que le profil du bestiaire de `ent` désigne par son apparence : celle qu'elle nomme, ou
- *  chacune de la race qu'elle nomme (`refChar`). */
+/** Les espèces du catalogue que le profil du bestiaire de `ent` désigne par son apparence (`especesDuCorps`). */
 export function especesDuProfil(ent: SceneEntity): Choix[] {
-  const cle = entreeDe('creatures', ent.creature?.id, catalogue())?.appearance?.species;
-  if (entreeDe('species', cle, catalogue())) return [{ id: cle!, label: libelleDe('species', cle!) }];
-  return entreesDe('especes').flatMap((r) => (cle !== undefined && entreeDe('species', r.id, catalogue())?.refChar === cle ? [{ id: r.id, label: r.label }] : []));
+  return especesDuCorps(entreeDe('creatures', ent.creature?.id, catalogue()), catalogue()).map(({ id }) => ({ id, label: libelleDe('species', id) }));
 }
 
 /** L'espèce du personnage `ent` : celle que son apparence nomme, sinon la première que son profil désigne. */
@@ -178,10 +185,25 @@ export const especeDuPersonnage = (ent: SceneEntity): string | undefined =>
 /** `ent` d'espèce `espece` (`appearance.species`). */
 export const dEspece = (ent: SceneEntity, espece: string): SceneEntity => ({ ...ent, appearance: { ...ent.appearance, species: espece } });
 
-/** Les carrières ouvertes à l'espèce `espece` (`careersForSpecies`), aucune sans espèce ; toutes celles qu'ouvre leur
- *  règle si `ignorer`, espèce ou non. MyEdO/game#6619 */
-export const carrieresOuvertes = (espece: string | undefined, ignorer: boolean): Choix[] =>
-  options(careersForSpecies(entreeDe('species', espece, catalogue()), ignorer, catalogue()));
+/** Les carrières ouvertes à l'espèce `espece` (`careersForSpecies`) après le parcours `avant`, aucune sans espèce ; toutes
+ *  celles qu'ouvre leur règle si `ignorer`, espèce ou non ; celle qui en prolonge une autre, seulement si `avant` porte son
+ *  rang (`refusDuParcours`). MyEdO/game#6619 ; #7492 */
+export const carrieresOuvertes = (espece: string | undefined, ignorer: boolean, avant: Parcours = {}): Choix[] =>
+  options(careersForSpecies(entreeDe('species', espece, catalogue()), ignorer, catalogue())
+    .filter((c) => !c.prolonge || refusDuParcours({ carrieres: { ...avant, [c.id]: niveauxDeLaCarriere(c.id)[0].niveau } }, {}, catalogue())?.motif !== 'parcoursCarriereAProlonger'));
+
+/** La première carrière du parcours `parcours`, après celle qui l'ouvre, que l'espèce `espece` n'a pas ou que ses précédentes
+ *  n'ouvrent pas (`refusDuParcours`), et sa raison en incise, sans majuscule ni point ; `undefined` si toutes suivent. #7492 */
+export function etapeFermee(espece: string, parcours: Parcours): { id: string; raison: string } | undefined {
+  const ouvertes = new Set<string>(careersForSpecies(entreeDe('species', espece, catalogue()), false, catalogue()).map((c) => c.id));
+  const refus = refusDuParcours({ carrieres: parcours }, {}, catalogue());
+  const faute = refus?.motif === 'parcoursCarriereAProlonger' ? refus : undefined;
+  const id = Object.keys(parcours).slice(1).find((x) => !ouvertes.has(x) || x === faute?.carriere);
+  if (id === undefined) return undefined;
+  if (!faute || !ouvertes.has(id)) return { id, raison: humanizeRefus({ motif: 'especeFermee' }, catalogue()) };
+  const texte = texteDeLaFaute({ ...faute, carriere: libelleDe('careers', id), prolongee: libelleDe('careers', faute.prolongee) });
+  return { id, raison: `${texte[0].toLowerCase()}${texte.slice(1).replace(/\.$/, '')}` };
+}
 
 /** Les Niveaux de la carrière `id`, et leur libellé. */
 export const niveauxDeLaCarriere = (id: string): { niveau: number; label: string }[] => levelsForCareer(id, catalogue()).map((l) => ({ niveau: l.level, label: l.label }));
@@ -207,16 +229,29 @@ export function prixDeLaPossession(id: string): { gold?: number; silver?: number
 /** Le personnage d'identifiant `id` du profil `profil` du bestiaire. */
 export const personnageDuProfil = (profil: string, id = 'pnj'): SceneEntity => ({ id, kind: 'personnage', pos: { x: 0, y: 0 }, creature: { id: profil } });
 
-/** Le corps d'un personnage : ce qu'il est (profil du bestiaire, parcours, fiche de héros et
+/** Le corps d'un personnage : ce qu'il est (profil du bestiaire, parcours et ses choix, fiche de héros et
  *  l'importance écrite avec elle, `selonSonImportance`) ; ses options n'en sont pas. */
-function sansCorps({ creature: _c, carrieres: _p, heros, statblock: _s, ...reste }: SceneEntity): SceneEntity {
+function sansCorps({ creature: _c, carrieres: _p, talentsDeCarriere: _t, competencesDeCarriere: _k, dotationsDeCarriere: _d, heros, statblock: _s, ...reste }: SceneEntity): SceneEntity {
   const { important: _i, ...sansImportance } = reste;
   return heros ? sansImportance : reste;
 }
 
-/** `ent` au profil `profil` du bestiaire, porté au parcours `carrieres` s'il en a un (PNJ de carrière, EDO 11 l.17-21). */
+/** Les choix de carrière de `ent` que le parcours `carrieres` tient encore : les Talents et les Compétences des carrières
+ *  qu'il nomme, la dotation si la carrière actuelle reste. EDO 11 l.17-21 */
+function choixTenus(ent: SceneEntity, carrieres: Parcours): Pick<SceneEntity, 'talentsDeCarriere' | 'competencesDeCarriere' | 'dotationsDeCarriere'> {
+  const tenus = <T>(choix: Readonly<Record<string, T>> = {}) => Object.fromEntries(Object.entries(choix).filter(([id]) => id in carrieres));
+  const [talents, competences] = [tenus(ent.talentsDeCarriere), tenus(ent.competencesDeCarriere)];
+  return {
+    ...(Object.keys(talents).length ? { talentsDeCarriere: talents } : {}),
+    ...(Object.keys(competences).length ? { competencesDeCarriere: competences } : {}),
+    ...(ent.dotationsDeCarriere && carriereActuelle({ carrieres })?.id === carriereActuelle({ carrieres: ent.carrieres ?? {} })?.id ? { dotationsDeCarriere: ent.dotationsDeCarriere } : {}),
+  };
+}
+
+/** `ent` au profil `profil` du bestiaire, porté au parcours `carrieres` s'il en a un, avec les choix qu'il tient encore
+ *  (`choixTenus` ; PNJ de carrière, EDO 11 l.17-21). */
 export const auProfil = (ent: SceneEntity, profil: string, carrieres?: Parcours): SceneEntity =>
-  ({ ...sansCorps(ent), creature: { id: profil }, ...(carrieres && Object.keys(carrieres).length ? { carrieres } : {}) });
+  ({ ...sansCorps(ent), creature: { id: profil }, ...(carrieres && Object.keys(carrieres).length ? { carrieres, ...choixTenus(ent, carrieres) } : {}) });
 
 /** Le brouillon `depart` levé jusqu'à l'étape `jusqua`, chaque tirage par la porte des jets, dans une partie jetable de
  *  l'atelier à sa graine, fermée ensuite (`Partie.leverLeBrouillon`). #6118 */
@@ -244,13 +279,18 @@ export function brouillonDuPJ(espece: string, carriere: string, graine: number, 
   return leve(withCareer({ ...withSpecies(newDraft(graine), espece), ignoreRestrictions, ...(pnj ? { pnj } : {}) }, carriere), 'presentation');
 }
 
-/** Les Niveaux que tire « PNJ au hasard », un par chance : valeur d'adaptation de l'atelier d'origine (`randomNpc`),
- *  MyEdO/game#5817. */
-const NIVEAUX_DU_HASARD = [1, 1, 2, 2, 3, 4] as const;
+/** Le Niveau que `rng` tire à l'étape du Niveau du générateur `pnj-de-l-empire`. MyEdO/game#5817 ; MyEdO/game#7489 */
+function niveauDuHasard(rng: RNG): number {
+  const cat = catalogue();
+  const generateur = entreeDe('generateurs', 'pnj-de-l-empire', cat);
+  if (generateur?.sortie.genre !== 'pnj') throw new Error('le générateur « pnj-de-l-empire » ne rend pas un PNJ');
+  const de = effectTableDie('niveau-de-pnj', cat);
+  return generateur.sortie.niveau.parRangee[findTableEntry(findEffectTableById('niveau-de-pnj', cat).entries, roll(de.n, de.sides, rng)).id ?? ''];
+}
 /** Ce que l'auteur fige au tirage d'un PNJ au hasard : son espèce, sa carrière, ou la classe de sa carrière, sa divinité. */
 export interface Figes { espece?: string; carriere?: string; classe?: string; divinite?: string }
-/** Le PNJ que tire « PNJ au hasard » sur la graine `graine`, hors ce que l'auteur fige (`figes`) : l'espèce et la
- *  carrière comme à la création d'un héros, levées par la porte (`leve`, LDB 04 l.91, LDB 05 l.204), une carrière de la classe figée parmi celles ouvertes à l'espèce, le Niveau (`NIVEAUX_DU_HASARD`),
+/** Le PNJ que tire « Au hasard » sur la graine `graine`, hors ce que l'auteur fige (`figes`) : l'espèce et la
+ *  carrière comme à la création d'un héros, levées par la porte (`leve`, LDB 04 l.91, LDB 05 l.204), une carrière de la classe figée parmi celles ouvertes à l'espèce, le Niveau (`niveauDuHasard`),
  *  le sexe, et une divinité de la carrière (`divinitesOffertes`), la figée si la carrière l'offre. MyEdO/game#5817 ;
  *  MyEdO/game#6622 */
 export function tirageDuHasard(graine: number, figes: Figes): { espece: string; carriere: string; niveau: number; sexe: 'M' | 'F'; divinite?: string } {
@@ -259,7 +299,7 @@ export function tirageDuHasard(graine: number, figes: Figes): { espece: string; 
   const d = leve(figes.espece ? withSpecies(neuf, figes.espece) : neuf, 'career');
   const deLaClasse = figes.classe ? carrieresOuvertes(d.speciesId, false).filter((c) => entreeDe('careers', c.id, catalogue())?.class.id === figes.classe) : [];
   const carriere = figes.carriere ?? (deLaClasse.length ? deLaClasse[rng.int(0, deLaClasse.length - 1)].id : d.careerId);
-  const tire = { espece: d.speciesId, carriere, niveau: NIVEAUX_DU_HASARD[rng.int(0, NIVEAUX_DU_HASARD.length - 1)], sexe: rng.int(0, 1) ? 'F' as const : 'M' as const };
+  const tire = { espece: d.speciesId, carriere, niveau: niveauDuHasard(rng), sexe: rng.int(0, 1) ? 'F' as const : 'M' as const };
   const dieux = divinitesDeLaCarriere(carriere, catalogue());
   const divinite = figes.divinite && dieux.includes(figes.divinite) ? figes.divinite : dieux.length ? dieux[rng.int(0, dieux.length - 1)] : undefined;
   return { ...tire, ...(divinite ? { divinite } : {}) };
@@ -274,13 +314,13 @@ export const profilDeLEspece = (espece: string): string | undefined =>
   profilsDuBestiaire().find((p) => especesDuProfil(personnageDuProfil(p.id)).some((x) => x.id === espece))?.id;
 
 /** Un personnage créé façon PJ : le brouillon entier de sa création, que sa fiche suit, et sa divinité quand son Talent
- *  de carrière ne la porte pas (`brouillonALaDivinite`). MyEdO/game#7427 ; MyEdO/game#6622 */
+ *  de carrière ne la nomme pas elle-même (`brouillonALaDivinite`). MyEdO/game#7427 ; MyEdO/game#6622 */
 export interface BrouillonSuivi { brouillon: CreatorDraft; divinite?: string }
 
 /** La fiche de héros du brouillon `d` au parcours `carrieres` (`ficheDeHerosDuBrouillon`), sous la divinité `divinite`
- *  si son Talent de carrière n'en porte pas (`selectionDeLaDivinite`). MyEdO/game#6622 */
+ *  donnée à part (`selectionDeLaDivinite`). MyEdO/game#6622 */
 export const ficheALaDivinite = (d: CreatorDraft, carrieres: Parcours, divinite: string | undefined) =>
-  ficheDeHerosDuBrouillon(d, carrieres, catalogue(), divinite === undefined || diviniteDuTalentDeCarriere(d, catalogue()) !== undefined ? undefined : selectionDeLaDivinite(divinite, catalogue()));
+  ficheDeHerosDuBrouillon(d, carrieres, catalogue(), divinite === undefined ? undefined : selectionDeLaDivinite(divinite, catalogue()));
 
 /** `ent` à l'importance du personnage que crée `d` : important, un Personnage Joueur ou un PNJ important ; sans
  *  importance, un PNJ ordinaire. LDB 18 l.46 ; LDB 17 l.9 */
@@ -322,16 +362,16 @@ function decalees<T>(tenus: readonly T[], de: readonly T[], vers: readonly T[], 
  *  valeur que le brouillon décide changée de l'écart des deux fiches (`ficheALaDivinite`), ce que l'auteur y a écrit
  *  gardé, chaque Talent au plus à son Maxi (`auRangDuTalent`, LDB 10 l.18) ; d'une autre espèce ou d'une autre première
  *  carrière, sa fiche refaite (`faconPJ`) : la carrière neuve au Niveau que son parcours lui tenait, sinon au Niveau 1,
- *  puis les suivantes ouvertes à l'espèce (`carrieresOuvertes`). Son importance suit `apres` (`selonSonImportance`). Lève
+ *  puis les suivantes que rien ne ferme (`etapeFermee`). Son importance suit `apres` (`selonSonImportance`). Lève
  *  si une fiche se refuse. MyEdO/game#5815 ; MyEdO/game#7427 */
 export function selonLeBrouillon(ent: SceneEntity, avant: BrouillonSuivi, apres: BrouillonSuivi): SceneEntity {
   const heros = ent.heros!;
   const { speciesId, careerId } = apres.brouillon;
   if (avant.brouillon.speciesId !== speciesId || avant.brouillon.careerId !== careerId) {
     const [premiere, ...suivantes] = Object.entries(heros.carrieres);
-    const ouvertes = carrieresOuvertes(speciesId, false);
-    const gardees = suivantes.filter(([id]) => id === careerId || ouvertes.some((c) => c.id === id));
-    return faconPJ(ent, apres, Object.fromEntries([premiere[0] === careerId ? premiere : [careerId, 1], ...gardees]));
+    const parcours = Object.fromEntries([premiere[0] === careerId ? premiere : [careerId, 1], ...suivantes]);
+    for (let fermee = etapeFermee(speciesId, parcours); fermee; fermee = etapeFermee(speciesId, parcours)) delete parcours[fermee.id];
+    return faconPJ(ent, apres, parcours);
   }
   const [a, b] = [avant, apres].map((s) => ficheALaDivinite(s.brouillon, heros.carrieres, s.divinite));
   const designation = (x: { id: string; spec?: string }) => refKey(x.id, x.spec);
@@ -355,8 +395,13 @@ export function selonLeBrouillon(ent: SceneEntity, avant: BrouillonSuivi, apres:
   return talents.reduce((x, { times, ...ref }) => auRangDuTalent(x, ref, times ?? 1), sansTalent);
 }
 
-/** La divinité du brouillon suivi `s` : celle de son Talent de carrière (`diviniteDuTalentDeCarriere`), ou la sienne. */
-export const diviniteDuSuivi = (s: BrouillonSuivi): string | undefined => diviniteDuTalentDeCarriere(s.brouillon, catalogue()) ?? s.divinite;
+/** La divinité du brouillon suivi `s` : la sienne, sauf si son Talent de carrière en nomme une autre
+ *  (`diviniteDuTalentDeCarriere`, `diviniteDuTalentDePriere`) ; alors celle de ce Talent. MyEdO/game#7519 */
+export function diviniteDuSuivi({ brouillon, divinite }: BrouillonSuivi): string | undefined {
+  const nommee = diviniteDuTalentDeCarriere(brouillon, catalogue());
+  if (nommee === undefined) return divinite;
+  return divinite !== undefined && diviniteDuTalentDePriere(brouillon.careerTalent!.id, divinite, catalogue()) === nommee ? divinite : nommee;
+}
 
 /** Le brouillon suivi du brouillon `d` à une divinité de sa carrière (`divinitesDeLaCarriere`, `brouillonALaDivinite`) :
  *  `divinite`, sinon celle de son Talent de carrière, chacune si sa carrière l'offre, sinon une tirée sur la graine du
@@ -679,7 +724,7 @@ export function nomTire(ent: SceneEntity, graine: number): string {
   return nomDEntite(reste, () => undefined, catalogue()) ?? ent.id;
 }
 
-/** `ent` au nom fixé : le sien, sinon celui que le noyau lui donne (`nomDEntite`), qui le suit dans Mes PNJ et au
+/** `ent` au nom fixé : le sien, sinon celui que le noyau lui donne (`nomDEntite`), qui le suit dans Mes personnages et au
  *  combat. MyEdO/game#5815 */
 export const auNomFixe = (ent: SceneEntity): SceneEntity => (ent.label ? ent : nomme(ent, nomDEntite(ent, () => undefined, catalogue()) ?? ''));
 
@@ -735,13 +780,14 @@ export function valeurDuPersonnage(ent: SceneEntity): number | undefined {
 /** Le parcours de `ent` : celui de sa fiche de héros, ou le sien. */
 export const parcoursDuPersonnage = (ent: SceneEntity): Parcours => ent.heros?.carrieres ?? ent.carrieres ?? {};
 
-/** Les Niveaux de la carrière actuelle de `ent` : ses Niveaux du catalogue et le Niveau atteint, `undefined` sans carrière. */
+/** Les Niveaux de la carrière actuelle de `ent` : ses Niveaux du catalogue, ceux dont les Compétences sont de carrière
+ *  (`niveauxDeCompetence`) et le Niveau atteint, `undefined` sans carrière. */
 function niveauActuel(ent: SceneEntity) {
   const actuelle = carriereActuelle({ carrieres: parcoursDuPersonnage(ent) });
-  return actuelle && { levels: levelsForCareer(actuelle.id, catalogue()), niveau: actuelle.niveau };
+  return actuelle && { levels: levelsForCareer(actuelle.id, catalogue()), deCompetence: niveauxDeCompetence({}, actuelle.id, catalogue()), niveau: actuelle.niveau };
 }
 
-/** Une Caractéristique de la grille de `ent` : son profil (avant ses carrières, ou ses initiales de héros), ses
+/** Une Caractéristique de la grille de `ent` : son profil (avant ses carrières ; d'un héros, sa valeur stockée sans ses Augmentations), ses
  *  augmentations, ses modificateurs (Talents, Traits, mutations : la valeur effective moins le profil augmenté), son
  *  total (`effectiveChar`), et si sa carrière actuelle la fait progresser. MyEdO/game#5815 */
 export interface CaracteristiqueDeLaGrille { cle: CharKey; abrege: string; libelle: string; profil: number; augm: number; modif: number; total: number; deCarriere: boolean }
@@ -753,7 +799,7 @@ export function grilleDuPersonnage(ent: SceneEntity): { caracteristiques: Caract
   if (!c) return undefined;
   const f = ficheDuCombattant(c, () => undefined)!;
   const { carrieres: _c, talentsDeCarriere: _t, competencesDeCarriere: _k, dotationsDeCarriere: _d, ...sansParcours } = ent;
-  const base = ent.heros ? ent.heros.initiales : ficheEditee(auCombat(sansParcours, 'charAdvances', undefined), NARRATIF, catalogue())?.characteristics ?? c.characteristics;
+  const base = ent.heros ? tableTotale(CHAR_KEYS, (k) => c.characteristics[k] - (c.charAdvances?.[k] ?? 0)) : ficheEditee(auCombat(sansParcours, 'charAdvances', undefined), NARRATIF, catalogue())?.characteristics ?? c.characteristics;
   const actuel = niveauActuel(ent);
   const deCarriere = new Set(actuel ? availableChars(actuel.levels, actuel.niveau) : []);
   return {
@@ -815,7 +861,7 @@ export function competencesDuPersonnage(ent: SceneEntity): CompetenceDuPersonnag
   const c = ficheEditee(ent, NARRATIF, catalogue());
   if (!c) return [];
   const actuel = niveauActuel(ent);
-  const deCarriere = new Set(actuel ? skillSlots(actuel.levels, actuel.niveau, catalogue()).flatMap((s) => candidatsDuSlot(s, catalogue())) : []);
+  const deCarriere = new Set(actuel ? skillSlots(actuel.deCompetence, actuel.niveau, catalogue()).flatMap((s) => candidatsDuSlot(s, catalogue())) : []);
   const ecrites = competencesEcrites(ent);
   return ficheDuCombattant(c, () => undefined)!.competences.map((x) => ({
     id: x.id, ...(x.spec ? { spec: x.spec } : {}), libelle: x.libelle, caracteristique: x.caracteristique, augm: x.avances, valeur: x.valeur,
@@ -928,8 +974,8 @@ export function talentsDeCarriereNonPris(ent: SceneEntity): { carriere: string; 
   const { niveaux } = talentsDuParcours({ carrieres: parcoursDuPersonnage(ent), talentsDeCarriere: ent.talentsDeCarriere }, catalogue());
   return Object.entries(niveaux).flatMap(([carriere, parNiveau]) => {
     const levels = levelsForCareer(carriere, catalogue());
-    return parNiveau.map(({ offerts }, i) => ({
-      carriere, niveau: i + 1, libelle: levels[i]?.label ?? String(i + 1),
+    return parNiveau.map(({ niveau, offerts }) => ({
+      carriere, niveau, libelle: levels.find((l) => l.level === niveau)!.label,
       talents: offerts.filter((k) => !tenus.has(k)).map((k) => {
         const r = parseRefKey(k);
         return { cle: k, libelle: `${libelleDe('talents', r.id)}${r.spec ? ` (${r.spec})` : ''}`, max: talentMaxById(c, r.id, r.spec, catalogue()) ?? null };
@@ -1275,21 +1321,23 @@ export function ouvrirLaRencontre(scene: Scene, combat: string, graine: number, 
 /** Le bilan de N combats d'une rencontre (`BilanDesCombats`), ses issues lues pour le camp allié, ses pertes par camp. */
 export type MesureDeLaRencontre = Omit<BilanDesCombats, 'parCamp'> & { parCamp: Record<Equipe, PertesDuCamp> };
 
-/** Le bilan (`bilanDesCombats`) de la rencontre `combat` de la scène `scene` (`lancer`) jouée `combats` fois en
- *  cadence automatique, aux graines `graine`, `graine + 1`…, chaque camp tenu par l'IA (`jouerLeCombat`) ; les alliés
- *  sont le camp du groupe. MyEdO/game#6546, MyEdO/game#6549 */
-export function mesurerLaRencontre(scene: Scene, combat: string, graine: number, combats: number): MesureDeLaRencontre {
-  const issues = Array.from({ length: combats }, (_, i) => {
-    const o = lancer(scene, combat, nouvellesEntrees({ graine: graine + i, regles: JEU_DE_L_ATELIER.composition.regles, cadence: 'auto', desFixes: false }));
+/** Le bilan (`bilanDesCombats`) de la rencontre `combat` de la scène `scene` (`lancer`) après chacun des `combats`
+ *  combats, joués un à un à la demande de l'appelant, en cadence automatique, aux graines `graine`, `graine + 1`…, chaque
+ *  camp tenu par l'IA (`jouerLeCombat`) ; les alliés sont le camp du groupe. MyEdO/game#6546, MyEdO/game#6549,
+ *  MyEdO/game#7507 */
+export function* mesurerLaRencontre(scene: Scene, combat: string, graine: number, combats: number): Generator<MesureDeLaRencontre, void> {
+  const issues: IssueDuCombat[] = [];
+  const aucune: PertesDuCamp = { engages: 0, horsDeCombat: 0, morts: 0 };
+  while (issues.length < combats) {
+    const o = lancer(scene, combat, nouvellesEntrees({ graine: graine + issues.length, regles: JEU_DE_L_ATELIER.composition.regles, cadence: 'auto', desFixes: false }));
     try {
-      return jouerLeCombat(o, [o.lancement]);
+      issues.push(jouerLeCombat(o, [o.lancement]));
     } finally {
       o.partie.fermer();
     }
-  });
-  const { parCamp, ...issuesComptees } = bilanDesCombats(issues, catalogue());
-  const aucune: PertesDuCamp = { engages: 0, horsDeCombat: 0, morts: 0 };
-  return { ...issuesComptees, parCamp: { allie: parCamp.heros ?? aucune, ennemi: parCamp.ennemi ?? aucune } };
+    const { parCamp, ...issuesComptees } = bilanDesCombats(issues, catalogue());
+    yield { ...issuesComptees, parCamp: { allie: parCamp.heros ?? aucune, ennemi: parCamp.ennemi ?? aucune } };
+  }
 }
 
 /** Un combattant debout à l'issue d'une rencontre : son nom, ses Blessures restantes sur leur maximum, ses États. */

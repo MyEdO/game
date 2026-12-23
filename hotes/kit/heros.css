@@ -29,8 +29,8 @@
 .panneau-de-pieces .set>.main+.main{border-left:1px solid var(--filet-encre)}
 .panneau-de-pieces .set>.main i{grid-column:1 / -1;font-family:"Fell SC";font-style:normal;font-size:10px;line-height:13px;letter-spacing:.9px;color:var(--rouille);white-space:nowrap}
 .panneau-de-pieces .set>.main b{font-family:"Fell";font-weight:400;font-size:14px;line-height:18px;white-space:nowrap;overflow:hidden}
-.panneau-de-pieces .set>.main.vide b{grid-column:1 / -1;font-style:italic;color:rgba(42,29,18,.5)}
-.panneau-de-pieces .set>.main.refusee i{color:rgba(90,58,28,.55)}
+.panneau-de-pieces .set>.main.vide b{grid-column:1 / -1;font-style:italic;color:var(--encre-voile-2)}
+.panneau-de-pieces .set>.main.refusee i{color:var(--rouille-voile)}
 .panneau-de-pieces .set .oter{position:absolute;right:-8px;top:-9px}
 .panneau-de-pieces .set .oter .bulle-refus{left:auto;right:-50px;bottom:calc(100% + 5px);transform:none}
 .panneau-de-pieces .set .oter .bulle-refus::before{left:auto;right:55px}
@@ -55,7 +55,7 @@
 .panneau-de-pieces .armure .table>i{height:17px;line-height:17px;font-family:"Fell SC";font-style:normal;font-size:10px;letter-spacing:.9px;color:var(--rouille)}
 .panneau-de-pieces .armure .table>b{font-family:"Fell SC";font-weight:400;font-size:11px;letter-spacing:.5px;color:var(--rouille)}
 .panneau-de-pieces .armure .couche{font-family:"Fell";font-size:12.5px;color:var(--encre)}
-.panneau-de-pieces .armure .couche.sans{color:rgba(42,29,18,.4)}
+.panneau-de-pieces .armure .couche.sans{color:var(--encre-voile-3)}
 .panneau-de-pieces .armure .couche.large{grid-column:span 3}
 .panneau-de-pieces .armure .couche.choisie{background:var(--choisi);box-shadow:inset 0 0 0 2px var(--laiton)}
 .panneau-de-pieces .armure .pa{text-align:center;padding:0;min-width:0}
@@ -66,6 +66,8 @@
 .panneau-de-pieces .chose-ouverte.sans{align-items:center;justify-content:center;text-align:center;border-style:dashed;border-color:var(--trait-encre);background:none;box-shadow:none}
 .panneau-de-pieces .chose-ouverte>.livre{flex:1;min-height:40px;padding-right:6px}
 .panneau-de-pieces .chose-ouverte>.livre>.glose{display:block;margin-top:6px}
+.chose-ouverte .mentions{display:flex;flex-wrap:wrap;gap:4px;margin:2px 0 7px}
+.chose-ouverte .passage{margin-bottom:6px}
 /* les gestes de la chose ouverte : deux par rang, à parts égales ; celui qui porte un prix, ou que son libellé ne laisse
    pas tenir à côté d'un autre, seul sur son rang */
 .panneau-de-pieces .gestes-o{margin-top:auto;display:flex;flex-wrap:wrap;gap:6px}

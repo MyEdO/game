@@ -29,7 +29,14 @@ import type { Get, PatchDeFlux } from './flowTypes';
 import { currentTargetingMode, type OptionsDuClic } from './targetingModes';
 import { hoverTargeting } from './targeting';
 import { isOutOfAction } from '../engine/conditions';
-import { acteursEnJeu, apresLeReport, ecrireActeur, inBattleId, possessionsDesBetesTouchees } from './monde/combatants';
+import {
+  apresLeReport,
+  ecrireActeur,
+  fichesDeLaCourse,
+  inBattleId,
+  possessionsDesBetesTouchees,
+  acteursEnJeu,
+} from './monde/combatants';
 import { combatantAtTile } from './monde/combatGeometry';
 import { distanceDeCombat } from './monde/footprint';
 import { pointDeCase, type Pt } from './monde/path';
@@ -39,7 +46,7 @@ import { estLeNavireDeCampagne } from './monde/coqueDeCampagne';
 /** SEULE couture de re-rendu après mutation EN PLACE d'un acteur : notifie les ensembles que lit le jeu
  *  (`acteursEnJeu`) — la file de combat (`battle.combatants`) en combat, et après le report (`apresLeReport`, #4860) le
  *  groupe, les réserves des compagnies (#5252) et les détenus ; hors combat les mêmes (`ecrireActeur`,
- *  MyEdO/game#5251), la série d'attaques subies, l'hôte de ses combattants, les PNJ de scène hébergés (`pnjsHeberges`),
+ *  MyEdO/game#5251), la série d'attaques subies et la poursuite, hôtes de leurs combattants, les PNJ de scène hébergés (`pnjsHeberges`),
  *  et les bêtes qui suivent le groupe, dont la projection écrit son état de corps (`possessionsDesBetesTouchees`, #4804, #6143). */
 export function touchActors(state: Jeu): PatchDeFlux {
   if (state.battle && !apresLeReport(state)) {
@@ -49,7 +56,7 @@ export function touchActors(state: Jeu): PatchDeFlux {
   const horsDuGroupe = [...state.compagnies.flatMap((c) => c.reserve.map((m) => m.heros.id)), ...state.detenus.map((d) => d.heros.id)];
   if (state.battle) return ecrireActeur(state, horsDuGroupe, (h) => h);
   const possessions = possessionsDesBetesTouchees(state);
-  return { ...ecrireActeur(state, horsDuGroupe, (h) => h), ...(state.serieSubie ? { serieSubie: { ...state.serieSubie } } : {}), ...(state.pnjsHeberges.length ? { pnjsHeberges: state.pnjsHeberges.map((h) => ({ ...h })) } : {}), ...(possessions !== state.possessions ? { possessions } : {}) };
+  return { ...ecrireActeur(state, horsDuGroupe, (h) => h), ...(state.serieSubie ? { serieSubie: { ...state.serieSubie } } : {}), ...(state.sequence && fichesDeLaCourse(state).length ? { sequence: { ...state.sequence } } : {}), ...(state.pnjsHeberges.length ? { pnjsHeberges: state.pnjsHeberges.map((h) => ({ ...h })) } : {}), ...(possessions !== state.possessions ? { possessions } : {}) };
 }
 
 /**
@@ -65,7 +72,7 @@ export function seaMagicContext(state: Jeu): { atSea: boolean; wind: string | un
   const vessel = state.vessel;
   const boarding = !!state.battle?.combatants.some((c) => estLeNavireDeCampagne(c, vessel));
   const atSea = state.travelPlan?.mode === 'mer' || boarding;
-  return { atSea, wind: atSea ? state.travelPlan?.sea?.weather.vent : undefined };
+  return { atSea, wind: atSea ? state.travelPlan?.sea?.weather?.vent : undefined };
 }
 
 /** Des Vents tirés : ceux du combat (`BattleState.windsOfMagic`), ou d'un lancement (`ventsDuLancement`). */
@@ -74,7 +81,7 @@ type Vents = BattleState['windsOfMagic'];
 /** Les Vents où `pc` se lance : ceux du combat, sinon ceux que ce lancement a tirés, lus de tous.
  *  LDB 46 l.179-190 ; ADE II 04 l.181 */
 export function ventsDuLancement(s: Pick<Jeu, 'battle'>, pc: Pick<PendingCast, 'vents'> | null): Vents {
-  return s.battle?.windsOfMagic ?? (pc?.vents && { ...pc.vents, revealed: true });
+  return s.battle?.windsOfMagic ?? (pc?.vents && { ...pc.vents, connusDe: ['groupe', 'neutre', 'hostile'] });
 }
 
 /** `lanceur` est-il à portée d'un porteur dont l'objet attire les Vents (op `ventsSurLesSorts`), lui-même compris ; hors
@@ -97,11 +104,11 @@ function ventsSubis(vents: Vents, lanceur: Combatant, sort: SpellLike) {
   return !vents || castInfoIsPrayer(sort) || (vents.mod < 0 && ignoreLesVentsDefavorables(lanceur)) ? undefined : vents;
 }
 
-/** La ligne de `vents` qu'annonce un jet d'Incantation ou de Focalisation : avant le dé, seulement révélés
+/** La ligne de `vents` qu'annonce un jet d'Incantation ou de Focalisation : avant le dé, seulement connus de son camp
  *  (Seconde vue) ; une fois le dé tombé, toujours. `null` sans Vents actifs. LDB 46 l.179-190 */
 export function ventsAnnonces(vents: Vents, lanceur: Combatant, sort: SpellLike, jete: boolean): ModLine | null {
   const subis = ventsSubis(vents, lanceur, sort);
-  return subis && (jete || subis.revealed) ? windsModLine(subis) : null;
+  return subis && (jete || subis.connusDe.includes(campOf(lanceur))) ? windsModLine(subis) : null;
 }
 
 /**
@@ -175,7 +182,7 @@ export function intentionDuClicDeCase(get: Get, tuile: Pt): IntentionDuClicDeCas
   if (!battle || battle.over) return null;
   const { x, y } = tuile;
   const z = tuile.z ?? 0;
-  const occupant = combatantAtTile(battle.combatants, x, y, z);
+  const occupant = combatantAtTile(get().scene, battle.combatants, x, y, z);
   if (occupant) return combatantClickActs(get, occupant) ? { kind: 'combattant', id: occupant.id } : null;
   return { kind: 'case', pt: pointDeCase(x, y, z) };
 }

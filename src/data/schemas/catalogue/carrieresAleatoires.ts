@@ -41,19 +41,19 @@ export function tableDeCarrieres(
 
 /** La carrière `c` est-elle offerte sous `cat` : ouverte par sa règle (`ouvertParSaRegle`), et de l'édition de la
  *  partie (`entreeDeLEdition`) ou sous la règle `carrieres-crb`. #1816 ; #4898 ; #7066 */
-const offerte = (c: CareerData, cat: Catalogue): boolean =>
+export const carriereOfferte = (c: CareerData, cat: Catalogue): boolean =>
   ouvertParSaRegle(c, cat)
   && (entreeDeLEdition(c, collectionDuCatalogue('careers', cat), coeurDeLaPartie(cat), cat) || !!regleActive('carrieres-crb', cat));
 
-/** La carrière `id` sous l'édition de `cat` : elle-même si elle est offerte (`offerte`), sinon la carrière offerte qui se
+/** La carrière `id` sous l'édition de `cat` : elle-même si elle est offerte (`carriereOfferte`), sinon la carrière offerte qui se
  *  prend à sa place (`aLaPlaceDe`) et dont l'édition (`coeurDeLEntree`) est le cœur de la partie, sinon aucune.
  *  CRB 013 l.9-13 ; #1816 */
 function sousLEdition(id: string, cat: Catalogue): string[] {
   const c = entreeDe('careers', id, cat);
-  if (c && offerte(c, cat)) return [id];
+  if (c && carriereOfferte(c, cat)) return [id];
   const coeur = coeurDeLaPartie(cat);
   const jumelle = collectionDuCatalogue('careers', cat)
-    .find((x) => x.aLaPlaceDe?.id === id && offerte(x, cat) && coeurDeLEntree(x, cat) === coeur);
+    .find((x) => x.aLaPlaceDe?.id === id && carriereOfferte(x, cat) && coeurDeLEntree(x, cat) === coeur);
   return jumelle ? [jumelle.id] : [];
 }
 
@@ -127,17 +127,17 @@ function surLaTable(sp: SpeciesData, cat: Catalogue): ReadonlySet<string> {
 }
 
 const ouverteSelon = (c: CareerData, sp: SpeciesData, table: ReadonlySet<string>, cat: Catalogue): boolean =>
-  offerte(c, cat) && (nommeLaRace(c, sp) || table.has(c.id));
+  carriereOfferte(c, cat) && (nommeLaRace(c, sp) || table.has(c.id));
 
-/** La carrière `c` est-elle ouverte au choix de l'espèce `sp` : offerte (`offerte`), et sa race dans ses `races`, ou
+/** La carrière `c` est-elle ouverte au choix de l'espèce `sp` : offerte (`carriereOfferte`), et sa race dans ses `races`, ou
  *  sur la table de l'espèce (`surLaTable`). LDB 05 l.208, l.310-312 ; CRB 013 l.7 ; CRB 048 l.72 ; CRB 102 l.19 */
 export const carriereOuverteA = (c: CareerData, sp: SpeciesData, cat: Catalogue): boolean => ouverteSelon(c, sp, surLaTable(sp, cat), cat);
 
 /** Les carrières ouvertes au choix de `sp` (`carriereOuverteA`), aucune sans espèce ; toutes les carrières offertes
- *  (`offerte`) si `ignoreRestrictions`, espèce ou non. LDB 05 l.208, l.310-316 ; CRB 013 l.7 */
+ *  (`carriereOfferte`) si `ignoreRestrictions`, espèce ou non. LDB 05 l.208, l.310-316 ; CRB 013 l.7 */
 export function careersForSpecies(sp: SpeciesData | undefined, ignoreRestrictions: boolean, cat: Catalogue): CareerData[] {
   const careers = collectionDuCatalogue('careers', cat);
-  if (ignoreRestrictions) return careers.filter((c) => offerte(c, cat));
+  if (ignoreRestrictions) return careers.filter((c) => carriereOfferte(c, cat));
   if (!sp) return [];
   const table = surLaTable(sp, cat);
   return careers.filter((c) => ouverteSelon(c, sp, table, cat));

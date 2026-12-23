@@ -86,7 +86,7 @@ Un État porté en combat (le rang de l'actif, la fiche d'un combattant) est sa 
 
 #### Puce et liste : `ligneDeListe`, `puce`, `separateur`
 
-Signature : `ligneDeListe({ marque, nom, precision, fin, choisie, refus, apercu, cle })`, `ligneDeListe` de `hotes/kit/listes.ts`, `.ligne-de-liste` de `hotes/kit/lignes.css` ; les maquettes la lisent sous `Kit`. La ligne a 28 de haut, 34 quand elle porte une plaque, 44 quand elle porte un champ ou une liste à choisir, en Fell 15, marge 0 8, filet dessous (`--filet-creme` sur bois). `marque` et `fin` sont des emplacements (une `puce(coche)` de `hotes/kit/listes.ts` : le losange, ou la coche au dessin `interface/fait` passé ; pictogramme, portrait, sceau avant le nom ; prix, plaque, étiquette, compte en chiffres après). `precision` passe dessous en Spectral italique 12,5 / 16, et la ligne prend 44. Un nom qui ne tient pas sur une ligne passe sur deux, à 44 aussi (`plier` de `S/gestes.js`) : aucun nom ne se coupe. `choisie` : bordure de laiton de 2 px sur un fond clair ; `refus` : pâlie, et sa raison en bulle au survol. Dans la fenêtre du bas, les plaques du bout se rangent dans `.options`, centrées à 8 l'une de l'autre, chacune de 104 au moins (`#jet .options` de `hotes/kit/lignes.css`). La classe émise est `.ligne-de-liste`.
+Signature : `ligneDeListe({ marque, nom, precision, fin, choisie, refus, apercu, cle })`, `ligneDeListe` de `hotes/kit/listes.ts`, `.ligne-de-liste` de `hotes/kit/lignes.css` ; les maquettes la lisent sous `Kit`. La ligne a 28 de haut, 34 quand elle porte une plaque, 44 quand elle porte un champ (64 de large, sa valeur centrée) ou une liste à choisir, en Fell 15, marge 0 8, filet dessous (`--filet-creme` sur bois). `marque` et `fin` sont des emplacements (une `puce(coche)` de `hotes/kit/listes.ts` : le losange, ou la coche au dessin `interface/fait` passé ; pictogramme, portrait, sceau avant le nom ; prix, plaque, étiquette, compte en chiffres après). `precision` passe dessous en Spectral italique 12,5 / 16, et la ligne prend 44. Un nom qui ne tient pas sur une ligne passe sur deux, à 44 aussi (`plier` de `S/gestes.js`) : aucun nom ne se coupe. `choisie` : bordure de laiton de 2 px sur un fond clair ; `refus` : pâlie, et sa raison en bulle au survol. Dans la fenêtre du bas, les plaques du bout se rangent dans `.options`, centrées à 8 l'une de l'autre, chacune de 104 au moins (`#jet .options` de `hotes/kit/lignes.css`). La classe émise est `.ligne-de-liste`.
 
 | Variante | Forme | Portée |
 |---|---|---|
@@ -132,7 +132,7 @@ Variantes : **2**, celles du kit. Toute infobulle native (`title`) est devenue u
 
 #### Plaques et boutons : `plaque`, `rond`, `outil`, `medaillon`
 
-Signature : `plaque(libelle, attrs, { taille, armee, fermee, survol, gauche, icone, numero, prix, titre, bulle })`, `plaque` de `hotes/kit/kit.ts`, `.plaque` de `hotes/kit/plaques.css` ; les maquettes la lisent sous `Kit`. Ni `classe` ni `style` : son placement est celui de son conteneur dans la feuille de l'écran ; `bulle` : sa bulle de refus montrée ouverte (`raison`). Libellé du kit à quatre tailles : `petite` 13, `moyenne` 15, `appel` 18, `geste` (la rangée des gestes de la fenêtre du bas, au centre, trois lignes au plus, 13 / 12) ; un nombre seul va dans `prix` (Chiffres 12,5, `.prix.seul` sans marge). Le médaillon (`medaillon` de `hotes/kit/kit.ts`, `.medaillon` de `hotes/kit/ronds.css`) a l'état `vise`, à la place des halos écrits à la main. L'action de coin (`actionDeCoin(plaques, attrs)` de `hotes/kit/kit.ts`, `.action-de-coin` de `hotes/kit/plaques.css`) empile ses plaques moyennes au coin bas-droit, la principale au-dessus.
+Signature : `plaque(libelle, attrs, { taille, armee, fermee, survol, gauche, aLaLigne, icone, numero, prix, titre, bulle })`, `plaque` de `hotes/kit/kit.ts`, `.plaque` de `hotes/kit/plaques.css` ; les maquettes la lisent sous `Kit`. Ni `classe` ni `style` : son placement est celui de son conteneur dans la feuille de l'écran ; `bulle` : sa bulle de refus montrée ouverte (`raison`) ; `aLaLigne` : son libellé trop long passe à la ligne, la plaque à sa hauteur. Libellé du kit à quatre tailles : `petite` 13, `moyenne` 15, `appel` 18, `geste` (la rangée des gestes de la fenêtre du bas, au centre, trois lignes au plus, 13 / 12) ; un nombre seul va dans `prix` (Chiffres 12,5, `.prix.seul` sans marge). Le médaillon (`medaillon` de `hotes/kit/kit.ts`, `.medaillon` de `hotes/kit/ronds.css`) a l'état `vise`, à la place des halos écrits à la main. L'action de coin (`actionDeCoin(plaques, attrs)` de `hotes/kit/kit.ts`, `.action-de-coin` de `hotes/kit/plaques.css`) empile ses plaques moyennes au coin bas-droit, la principale au-dessus.
 
 | Variante | Écrans, source | Portée |
 |---|---|---|
@@ -152,11 +152,9 @@ Signature : `carte({ nom, sous, attrs, portrait, corps, marque, titre, bulle, ap
 | `carte` 92 px | fenêtre du bas ; `hotes/kit/plaques.css` | C |
 | `courte` 26 px | réglage d'un jet, lots en cale ; `hotes/kit/plaques.css` | C |
 | `liste` | choix en liste ; `hotes/kit/plaques.css` | C |
-| `evenement` 76 px | arrêt du voyage ; `S/voyage/voyage.css:31` | P |
-| `paie` | arrêt à parts ; `S/voyage/voyage.css:36` | P |
 | `navale` 70 px | dossier ; `S/voyage/navale.css:24` | P |
 
-Variantes : **6 aujourd'hui** (3 propres). **Cible : 3.**
+Variantes : **4 aujourd'hui** (1 propre). **Cible : 3.**
 
 #### Jauges, pas, réglette et segments : `jauge`, `rangDePas`, `reglette`, `segments`
 
@@ -189,7 +187,7 @@ Signatures : `defile(contenu, { classe, liste, cle })`, `colonne({ tete, corps, 
 `issue(texte, { suite, geste, cle, attrs })` de `hotes/kit/pages.ts` ; `place` (type `Place`) rend les attributs de la
 place d'une part, de son nom (`data-place="<nom>"` sans elle). Leurs règles : `.defile`, `.colonne-de-panneau` et
 `.issue-du-combat` de `hotes/kit/pages.css`. Les maquettes les lisent sous `Kit` ; `colonneAuxPlaces(cadre, parts)`
-(`S/gestes.js`) pose chaque part au rect de sa place (`aLaPlace` : `cadre/<part>`, `cadre/plein` sans tête) ;
+(`hotes/kit/ecran.ts`) pose chaque part au rect de sa place (`aLaPlace` : `cadre/<part>`, `cadre/plein` sans tête) ;
 `issueAuxPlaces(texte, { suite, geste })` et `fenetreDuBas(ruban, places, plaques, { classe, reserve })` de
 `hotes/kit/ecran.ts` posent chacune ses parts à leur rect de `PLACES` : l'issue l'une sous l'autre (`issue/suite`,
 `issue/geste`), chacune au moins de sa hauteur, une suite sur deux lignes descendant la sortie d'autant ; la fenêtre
@@ -201,8 +199,7 @@ en style relatif (`fenetre/<place>`), sa rangée de gestes posée seulement quan
 Signatures : `onglets(noms, actif, { place })` (`noms` en `[id, nom]`, l'actif par son id, ruban ; les autres des
 plaques `data-a="onglet" data-k`) et `signets(sections, ouverte, { attrs })` (des `<button>` par `id`, l'ouverte
 pressée) de `hotes/kit/kit.ts`. Leurs règles : `.onglets`, `.signets` et `.signet` de `hotes/kit/onglets.css`. Les
-maquettes les lisent sous `Kit` ; `ongletsAuxPlaces(noms, active, cadre)` (`S/gestes.js`) pose chaque onglet au rect
-de sa place `cadre/onglet-k`, une section `null` laissant la sienne vide.
+maquettes les lisent sous `Kit`.
 
 #### Les autres primitives
 
@@ -215,7 +212,7 @@ de sa place `cadre/onglet-k`, une section `null` laissant la sienne vide.
 
 Variantes : **22 aujourd'hui** (1 propre). **Cible : 19.**
 
-Les primitives hors kit entrent au kit avec le lot qui les migre : `S/lieux-et-nuit/commun.js` (bandeau, hôte, rail) ; le poste et la marque d’une chose de la scène y sont (`poste`, `marqueDeScene` de `hotes/kit/scene.ts`).
+Le bandeau des héros (`bandeauDesHeros`, `hotes/kit/bandeau.ts`), l’hôte, le poste et la marque d’une chose de la scène (`hote`, `poste`, `marqueDeScene`, `hotes/kit/scene.ts`) et le rail des services (`railDesServices`, `hotes/kit/commerce.ts`) sont au kit.
 
 ### Natures que les tables d'essai ajoutent
 
@@ -519,16 +516,15 @@ pictogramme tant que la classe n'est pas renommée `.compteur`.
 - **`lieux-et-nuit/commun.js`** : retirer `flou` et ses appels (l.6-7), `vignette`, `bas`, `haut` (l.10-12), `BUSTES`,
   `portrait`, `BUSTES_PNJ`, `picto`, `PICTOS` (l.58-112), `rond`, `plaque`, `medaillon`, `pastille`, `sceau`
   (l.113-117), `titre` (l.119), `segments`, `ouiNon` (l.137-138), le grain de `monter` (l.141-146). Restent : `radial`,
-  `lueur`, `coeur`, `rims`, `sapin`, `perso`, `flammes`, `fermer`, `bandeau`, `rail`, `coins`, `poste`.
-- **`lieux-et-nuit/bustes.js`** : retirer `BASE` et `COMPAGNIE` ; reste `HEROS`.
+  `lueur`, `coeur`, `rims`, `sapin`, `perso`, `flammes`, `toile`, `fermer`.
 - **`lieux-et-nuit/commun.css`** : retirer `#grain` (l.2), `.cadre>.fond.bois` (l.4), `.lin` (l.5), `.ruban` (l.6-7),
   `.portrait.pnj`, `.portrait.choisi` (l.16-17), `.sceau` (l.19), `.pst` (l.20-21), `.plaque` et ses états (l.24-31),
   `#titre` et `.medaillon` (l.34-41), les tailles contextuelles de portrait, de médaillon et de rond (`.heros`,
   `#coins`, `.poste`, `.onglet`, `.jouera .pst`), `.page .filet` (l.111), `.jauge` (l.139-141), `.oui-non`,
   `.reglette`, `.segments` (l.144-164). Restent `#recit`, `#bandeau`, `.heros`, `#coins` (placement), `.poste`,
   `.apercu`, `.hote`, `.pointe`, `#rail`, `.page`, `.onglets`, `.soin`, `.compte`, `.jouera`.
-- **Feuilles et scripts de page** : le `.filet` en dégradé de `voyage.css:21-22`, `#feuille .filet` (`recit.css:103-105`), `.filet-l`
-  (`systeme.css:18-20`), `.losange` (`heros.css:45`), `.jauge` de `commerce.css:21-23` et `voyage.css:18-20`, `jauge()`
+- **Feuilles et scripts de page** : `#feuille .filet` (`recit.css:103-105`), `.filet-l`
+  (`systeme.css:18-20`), `.losange` (`heros.css:45`), `.jauge` de `commerce.css:21-23`, `jauge()`
   de `commerce.js:32` et `voyage.js:211`, `cadre()` de `heros.js:46`, toutes les tailles locales de `.sceau`,
   `.portrait`, `.medaillon`, `.bouton-rond`, `.pst`.
 - **`gestes.css`** : la classe `.vie` (l.40-42) disparaît avec la dernière page migrée ; d'ici là elle partage la
@@ -549,8 +545,8 @@ pictogramme tant que la classe n'est pas renommée `.compteur`.
    proposition, à juger sur la planche.
 6. **Doublons 7 et 8 de l'inventaire, tranchés au second passage** : un `cartouche({ icone, nom, sous, marque })` au
    kit, à sa taille `ligne` (§ 2 : la taille `titre` est l'ancien `titre()`), que
-   portent l'hôte posé dans la scène (`hote()` de `commun.js`, avec sa pointe), la ligne ouverte de la fiche et l'objet
+   portent l'hôte posé dans la scène (`hote` de `hotes/kit/scene.ts`, avec sa pointe), la ligne ouverte de la fiche et l'objet
    pris de la création ; un `rang(genre, { nom, gothique, sous, corps, fin })` au kit (nom rubrique 13.5 px, `gothique`
    19 px pour celui qui agit), que portent l'ordre du combat (`combattant()`), l'attribution du salon et les activités
-   de l'interlude ; un seul `bandeau(dits, { groupe })` de `commun.js` pour toute rangée de héros (création, fiche,
-   compagnie), une place sans `id` y étant libre ; `onglets(noms, actif)` au kit, à `top:-9px` comme un ruban.
+   de l'interlude ; un seul `bandeauDesHeros` au kit pour toute rangée de héros (création, fiche,
+   compagnie), ses places libres après eux ; `onglets(noms, actif)` au kit, à `top:-9px` comme un ruban.

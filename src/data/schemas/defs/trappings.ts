@@ -8,6 +8,8 @@ import { tableTotale } from '../../../lib/tableTotale';
  * engine) et d'un inventaire EXHAUSTIF par script (histogramme de TOUTES les entrées du dataset).
  */
 import { z } from 'zod';
+import { avantagesDuModeleSchema } from '../grammaire/casque';
+import { entreeDe } from '../catalogue/catalogue';
 import { document } from '../grammaire/document';
 import { listeCle, restreindreSousPortee } from '../grammaire/collection-cle';
 import { listeSansCle } from '../grammaire/liste-sans-cle';
@@ -20,6 +22,7 @@ import {
   contenantSchema,
   entrainementDeProtheseSchema,
   enumNomme,
+  issueDUsureSchema,
   itemCapabilitiesSchema,
   matiereDArmureSchema,
   moneySchema,
@@ -56,12 +59,13 @@ import {
 } from '../grammaire/mecanique';
 import {
   consequenceDeManiementSchema,
-  gibierSchema,
+  contreSchema,
   manieAussiSchema,
   penaliteDePortSchema,
   qualiteDObjetRefSchema,
   weaponSchema,
   type QualiteDObjetRef,
+  gibierSchema,
 } from '../grammaire/reference';
 import {
   affinerAvecCatalogues,
@@ -208,6 +212,7 @@ type EntreeDePossessionAAffiner = QualitesDuProfil & {
   subType: { id: string } | null;
   shape?: { id: string };
   gatedByRule?: { id: string };
+  avantagesDuModele?: { usure?: { table: { id: string } } };
   specsSource?: string;
   remplace?: readonly string[];
   gibier?: unknown;
@@ -289,6 +294,8 @@ const doc = document(
     requiresMastery: z.boolean().optional(),
     /** AA 08 l.188 ; AA 08 l.190 ; AA 08 l.314 ; AA 08 l.343 */
     manieAussi: manieAussiSchema.optional(),
+    /** EER 010 l.579 ; EER 093 l.33 */
+    contre: contreSchema.optional(),
     /** LDB 62 l.101 ; CRB 086 l.198 */
     reglesIgnorees: refs('regle', { min: 1 }).optional(),
     editionExclusive: z.literal(true).optional(),
@@ -342,6 +349,8 @@ const doc = document(
     artefact: ref('artefact').optional(),
     /** LDB 63 l.95-103 ; #4208 */
     gatedByRule: ref('regleOptionnelle').optional(),
+    /** ADE3 27 l.5-34 */
+    avantagesDuModele: avantagesDuModeleSchema.optional(),
     /** LDB 63 l.97 ; #4208 */
     remplace: refs('weaponGroup', { sousListe: 'armour' }).optional(),
     /** Lustria 85 l.7, l.15-21 */
@@ -407,6 +416,7 @@ const doc = document(
       label: 'Aussi maniée en',
       hint: 'Par Groupe d’arme dont la Spécialisation manie aussi l’arme : ses Atouts et Défauts, son DR, ses Dégâts, ses mains, à pied seulement',
     },
+    contre: { label: 'Contre un Groupe', hint: 'Atouts et Dégâts de l’arme quand sa cible appartient à l’un des Groupes visés' },
     reglesIgnorees: { label: 'Règles ignorées', hint: 'Règles chiffrées dont les lignes ne s’appliquent pas à l’arme' },
     editionExclusive: { label: 'Propre à son édition', hint: 'Seule l’édition du livre source offre cet objet.' },
     prosthesisTraining: {
@@ -474,6 +484,7 @@ const doc = document(
     saisons: { label: 'Saisons', hint: 'Les saisons où l’herbe se récolte ; hors saison, sa Disponibilité baisse d’un cran' },
     difficulteDesIngredients: { label: 'Difficulté des ingrédients', hint: 'Le modificateur du Test de Savoir (Herbes) qui réunit les ingrédients d’une cuvée' },
     specsSource: { label: 'Registre de spécialisations', hint: 'Les entrées que désigne la spécialisation de l’objet' },
+    avantagesDuModele: { label: 'Avantages du modèle', hint: 'Ce que ce modèle de casque apporte à qui le porte, visière fermée' },
     lecture: { label: 'Lecture du Sort', hint: 'Le Test qui lance le Sort que l’objet porte, ou aucun ; le Sort lancé détruit l’objet, ou dépense sa recharge' },
     ecriture: { label: 'Écriture en cours de partie', hint: 'Le Test étendu qui prépare l’objet ; lancer ensuite son Sort l’y inscrit' },
     outillage: { label: 'Outillage', hint: 'Les outils ou l’atelier qu’exige la fabrication d’un ouvrage, et les Métiers qu’ils servent' },
@@ -503,6 +514,7 @@ const doc = document(
       affinerAvecCatalogues(entree, (lire) => {
         const estGroupeDeSiege = lireLesGroupesDeSiege(lire);
         const { refusDeLEntree } = lire.catalogue('weaponGroup');
+        const cat = lire.catalogueLu('table');
         return (v, ctx) => {
           const e = v as EntreeDePossessionAAffiner;
           const formes = [{ categorie: e.categorie, subType: e.subType, chemin: [] as (string | number)[] }, ...(e.variants ?? []).flatMap((variante, i) =>
@@ -533,6 +545,10 @@ const doc = document(
             qualities: variante.qualities ?? e.qualities,
             qualitesAuChoix: variante.qualitesAuChoix ?? e.qualitesAuChoix,
           }, ctx, ['variants', i]));
+          // ADE3 27 l.21-28
+          const usure = entreeDe('effectTables', e.avantagesDuModele?.usure?.table.id, cat());
+          if (usure?.entries.some((r) => !issueDUsureSchema.safeParse(r.id).success))
+            ctx.addIssue({ code: 'custom', path: ['avantagesDuModele', 'usure'], message: `${e.id} : une rangée de « ${usure.id} » n’est pas une issue d’usure (${issueDUsureSchema.options.join(', ')})` });
           if (e.gibier && (!e.milieux || e.consumable))
             ctx.addIssue({ code: 'custom', path: ['gibier'], message: `${e.id} : un gibier vit dans un milieu (\`milieux\`), et son seul usage est son dépeçage (sans \`consumable\`)` });
           // #6723

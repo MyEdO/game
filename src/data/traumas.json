@@ -19,7 +19,20 @@
         "mod": -10
       }
     ],
-    "desc": "Un de vos muscles est déchiré, ce qui vous handicape grandement en plus d’être très douloureux. Vous subissez une pénalité de -10 à tous les Tests concernant cette Localisation. Si c’est une Jambe qui est touchée, votre Mouvement est réduit de moitié.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "18",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "mineure",
+          "secOcc": 2,
+          "b0": 0,
+          "b1": 0,
+          "sum": "b7a2f28c978fb029"
+        }
+      ]
+    },
     "source": {
       "book": "livre-de-base",
       "page": 179,
@@ -46,7 +59,20 @@
         "mod": -20
       }
     ],
-    "desc": "L’un de vos muscles, ou un tendon important, a été gravement endommagé, causant une douleur extrême et une sérieuse perte de potentiel du membre en question. Subissez les mêmes effets que pour Déchirure musculaire (Mineure), mais les pénalités passent à -20 pour tous les Tests.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "18",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "majeure",
+          "secOcc": 2,
+          "b0": 0,
+          "b1": 1,
+          "sum": "d93fd30d1d5f2922"
+        }
+      ]
+    },
     "source": {
       "book": "livre-de-base",
       "page": 180,
@@ -59,7 +85,20 @@
     "label": "Déchirure musculaire",
     "kind": "dechirure",
     "severity": "mineur",
-    "desc": "Un de vos muscles est déchiré, ce qui vous handicape grandement en plus d’être très douloureux. Vous subissez une pénalité de -10 à tous les Tests concernant cette Localisation.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "18",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "mineure",
+          "secOcc": 2,
+          "b0": 0,
+          "b1": 0,
+          "sum": "b7a2f28c978fb029"
+        }
+      ]
+    },
     "source": {
       "book": "livre-de-base",
       "page": 179,
@@ -72,7 +111,20 @@
     "label": "Déchirure musculaire",
     "kind": "dechirure",
     "severity": "majeur",
-    "desc": "L’un de vos muscles, ou un tendon important, a été gravement endommagé, causant une douleur extrême et une sérieuse perte de potentiel du membre en question. Subissez les mêmes effets que pour Déchirure musculaire (Mineure), mais les pénalités passent à -20 pour tous les Tests.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "18",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "majeure",
+          "secOcc": 2,
+          "b0": 0,
+          "b1": 1,
+          "sum": "d93fd30d1d5f2922"
+        }
+      ]
+    },
     "source": {
       "book": "livre-de-base",
       "page": 180,
@@ -102,7 +154,20 @@
         "mod": -30
       }
     ],
-    "desc": "Pour les blessures au Torse, votre force et votre mobilité seront sérieusement diminuées : subissez une perte de -30 à vos caractéristiques de Force et d’Agilité et votre Mouvement est divisé par deux.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "18",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "mineure",
+          "secOcc": 1,
+          "b0": 1,
+          "b1": 1,
+          "sum": "412e30292dfb380e"
+        }
+      ]
+    },
     "source": {
       "book": "livre-de-base",
       "page": 179,
@@ -132,7 +197,20 @@
         "mod": -30
       }
     ],
-    "desc": "Pour les blessures au Torse, votre force et votre mobilité seront sérieusement diminuées : subissez une perte de -30 à vos caractéristiques de Force et d’Agilité et votre Mouvement est divisé par deux.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "18",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "mineure",
+          "secOcc": 1,
+          "b0": 1,
+          "b1": 1,
+          "sum": "412e30292dfb380e"
+        }
+      ]
+    },
     "source": {
       "book": "livre-de-base",
       "page": 179,
@@ -159,7 +237,20 @@
         "mod": -20
       }
     ],
-    "desc": "Vous ne pouvez pas utiliser cette Localisation tant que la fracture n’est pas soignée. En ce qui concerne les Bras et les Jambes, vous êtes contraint de ne plus vous servir que d’un de vos deux membres car l’autre est devenu trop douloureux et devra sans doute être bandé. Utilisez la règle de Bras ou Jambe Sectionnés.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "18",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "mineure",
+          "secOcc": 1,
+          "b0": 1,
+          "b1": 1,
+          "sum": "412e30292dfb380e"
+        }
+      ]
+    },
     "source": {
       "book": "livre-de-base",
       "page": 179,
@@ -186,7 +277,20 @@
         "mod": -20
       }
     ],
-    "desc": "Vous ne pouvez pas utiliser cette Localisation tant que la fracture n’est pas soignée. En ce qui concerne les Bras et les Jambes, vous êtes contraint de ne plus vous servir que d’un de vos deux membres car l’autre est devenu trop douloureux et devra sans doute être bandé. Utilisez la règle de Bras ou Jambe Sectionnés.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "18",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "mineure",
+          "secOcc": 1,
+          "b0": 1,
+          "b1": 1,
+          "sum": "412e30292dfb380e"
+        }
+      ]
+    },
     "source": {
       "book": "livre-de-base",
       "page": 179,
@@ -199,7 +303,20 @@
     "label": "Fracture",
     "kind": "fracture",
     "severity": "mineur",
-    "desc": "Pour les coups à la Tête, vous serez contraint de suivre un régime liquide et subirez une pénalité de -30 à tous vos Tests de Langue.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "18",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "mineure",
+          "secOcc": 1,
+          "b0": 1,
+          "b1": 1,
+          "sum": "412e30292dfb380e"
+        }
+      ]
+    },
     "source": {
       "book": "livre-de-base",
       "page": 179,
@@ -212,7 +329,20 @@
     "label": "Fracture",
     "kind": "fracture",
     "severity": "majeur",
-    "desc": "Pour les coups à la Tête, vous serez contraint de suivre un régime liquide et subirez une pénalité de -30 à tous vos Tests de Langue.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "18",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "mineure",
+          "secOcc": 1,
+          "b0": 1,
+          "b1": 1,
+          "sum": "412e30292dfb380e"
+        }
+      ]
+    },
     "source": {
       "book": "livre-de-base",
       "page": 179,
@@ -225,7 +355,20 @@
     "label": "Fracture",
     "kind": "fracture",
     "severity": "mineur",
-    "desc": "Vous ne pouvez pas utiliser cette Localisation tant que la fracture n’est pas soignée. En ce qui concerne les Bras et les Jambes, vous êtes contraint de ne plus vous servir que d’un de vos deux membres car l’autre est devenu trop douloureux et devra sans doute être bandé. Utilisez la règle de Bras ou Jambe Sectionnés.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "18",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "mineure",
+          "secOcc": 1,
+          "b0": 1,
+          "b1": 1,
+          "sum": "412e30292dfb380e"
+        }
+      ]
+    },
     "source": {
       "book": "livre-de-base",
       "page": 179,
@@ -238,7 +381,20 @@
     "label": "Fracture",
     "kind": "fracture",
     "severity": "majeur",
-    "desc": "Vous ne pouvez pas utiliser cette Localisation tant que la fracture n’est pas soignée. En ce qui concerne les Bras et les Jambes, vous êtes contraint de ne plus vous servir que d’un de vos deux membres car l’autre est devenu trop douloureux et devra sans doute être bandé. Utilisez la règle de Bras ou Jambe Sectionnés.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "18",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "mineure",
+          "secOcc": 1,
+          "b0": 1,
+          "b1": 1,
+          "sum": "412e30292dfb380e"
+        }
+      ]
+    },
     "source": {
       "book": "livre-de-base",
       "page": 179,
@@ -305,7 +461,20 @@
         ]
       }
     },
-    "desc": "La perte d’orteils a un effet sur votre équilibre. Pour chaque orteil perdu, vous subissez une perte définitive de -1 à votre Agilité et à votre Capacité de Combat.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "18",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "orteils",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "1e3273103eaa6c6f"
+        }
+      ]
+    },
     "source": {
       "book": "livre-de-base",
       "page": 180,
@@ -454,7 +623,20 @@
         "blocked": true
       }
     ],
-    "desc": "Dépourvu de langue, vous ne pouvez plus que marmonner et grommeler, ou vous servir d’un système de signes maison pour communiquer. Tous les Tests de Langue qui impliquent la parole se soldent automatiquement par un échec.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "18",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "langue",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "87debb5eb970ffcf"
+        }
+      ]
+    },
     "source": {
       "book": "livre-de-base",
       "page": 180,
@@ -482,7 +664,20 @@
         "cancels": "all"
       }
     ],
-    "desc": "La perte d’un nez rend le visage plutôt effrayant. Votre Sociabilité est réduite de -20 de façon permanente et vous subissez une pénalité de -30 à tous les Tests qui impliquent l’odorat.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "18",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "nez",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "96e5dac78cdcb4e4"
+        }
+      ]
+    },
     "source": {
       "book": "livre-de-base",
       "page": 180,
@@ -531,7 +726,20 @@
         "cancels": "all"
       }
     ],
-    "desc": "Même s’il est horrible de perdre un œil, vous apprendrez très vite à compenser. Si vous avez la malchance de perdre vos deux yeux, subissez une pénalité de -30 à tous les Tests en rapport avec la vue, comme les Tests d’Arme, les Tests d’Esquive, les Tests de Chevaucher, et autres. De plus, vous subissez une pénalité de -5 à tous vos Tests de Sociabilité par orbite vide que les autres peuvent voir.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "18",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "il",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "9f188c617d2b5476"
+        }
+      ]
+    },
     "source": {
       "book": "livre-de-base",
       "page": 180,
@@ -576,7 +784,20 @@
         "cancels": "all"
       }
     ],
-    "desc": "Perdre une oreille est douloureux, mais on apprend à vivre sans assez vite. Si vous avez la malchance de perdre vos deux oreilles, subissez une pénalité permanente de -20 à tous les Tests de Perception basés sur l’ouïe. De plus, vous subissez une pénalité de -5 à tous vos Tests de Sociabilité par oreille perdue lorsque les autres voient votre visage.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "18",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "oreille",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "b1592e73fbc459a8"
+        }
+      ]
+    },
     "source": {
       "book": "livre-de-base",
       "page": 180,
@@ -610,7 +831,20 @@
         "cancels": "all"
       }
     ],
-    "desc": "La perte de dents peut être disgracieuse et rend la mastication difficile. Pour chaque paire de dents manquante, vous perdez également 1 Point de votre caractéristique de Sociabilité.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "18",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "dents",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "708255e4c0b73f97"
+        }
+      ]
+    },
     "source": {
       "book": "livre-de-base",
       "page": 180,
@@ -701,7 +935,20 @@
         "sense": "ouie"
       }
     ],
-    "desc": "Le coup endommage votre oreille, causant une perte auditive permanente. Vous\nsubissez une pénalité de -20 à tout Test ayant un rapport avec l'audition.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "18",
+      "parts": [
+        {
+          "kind": "cellule",
+          "sec": "blessures-critiques-a-la-tete",
+          "secOcc": 1,
+          "row": "Blessure majeure à l'oreille",
+          "col": "Effets supplémentaires",
+          "sum": "1da6d5da465025ad"
+        }
+      ]
+    },
     "source": {
       "book": "livre-de-base",
       "page": 174,
@@ -727,7 +974,20 @@
       }
     ],
     "maison": "RAW verbatim (LDB 18 l.61) : « Une fois que la blessure est guérie, l'impressionnante cicatrice vous permet d'obtenir DR +1 à certains Tests sociaux. » Le RAW laisse « certains » au contexte ; arbitrage maison sur le seul PÉRIMÈTRE : Intimidation. Éditable au Compendium.",
-    "desc": "Une fois que la blessure est guérie, l'impressionnante cicatrice vous permet d'obtenir DR +1 à certains Tests sociaux.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "18",
+      "parts": [
+        {
+          "kind": "cellule",
+          "sec": "blessures-critiques-a-la-tete",
+          "secOcc": 1,
+          "row": "Blessure spectaculaire",
+          "col": "Effets supplémentaires",
+          "sum": "9c4afb2b05a767f2"
+        }
+      ]
+    },
     "source": {
       "book": "livre-de-base",
       "page": 174,
@@ -758,7 +1018,20 @@
       }
     ],
     "maison": "RAW verbatim (LDB 18 l.72) : « Une fois cette blessure guérie, gagnez DR +1/-1 aux Tests sociaux, en fonction du contexte, jusqu'à ce que Chirurgie soit utilisée sur le nez pour le réparer. » Le RAW dit « en fonction du contexte » ; arbitrage maison : périmètre ET affectation du signe par compétence — DR +1 en Intimidation, DR -1 en Charme. Retirée par Chirurgie sur le nez (needsSurgery). Éditable au Compendium.",
-    "desc": "Une fois cette blessure guérie, gagnez DR +1/-1 aux Tests sociaux, en fonction du contexte, jusqu'à ce que Chirurgie soit utilisée sur le nez pour le réparer.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "18",
+      "parts": [
+        {
+          "kind": "cellule",
+          "sec": "blessures-critiques-a-la-tete",
+          "secOcc": 1,
+          "row": "Nez cassé",
+          "col": "Effets supplémentaires",
+          "sum": "684cd407b44ea816"
+        }
+      ]
+    },
     "source": {
       "book": "livre-de-base",
       "page": 174,

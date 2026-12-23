@@ -45,7 +45,7 @@ const catalogueDIncantation = (regles: LivreDeTest['regles'] = {}) => catalogueD
   })),
   'qualities.json': [{ id: 'flexible', type: 'qualities', label: 'Flexible', polarite: 'atout', subType: 'armure', source: SOURCE, capabilities: { layerable: true } }],
   'weaponGroups.json': [
-    { id: 'cuir-souple', label: 'Cuir souple', type: 'weaponGroups', kind: 'armour', matiere: 'leather', couche: 0, sousToute: true },
+    { id: 'cuir-souple', label: 'Cuir souple', type: 'weaponGroups', kind: 'armour', matiere: 'leather', couche: 0, rangDePort: 'souple' },
     { id: 'cuir-bouilli', label: 'Cuir bouilli', type: 'weaponGroups', kind: 'armour', matiere: 'leather', couche: 1 },
     { id: 'mailles', label: 'Mailles', type: 'weaponGroups', kind: 'armour', matiere: 'metal', couche: 2 },
     { id: 'armure-du-chaos', label: 'Armure du Chaos', type: 'weaponGroups', kind: 'armour', matiere: 'chaos', couche: 4 },
@@ -152,7 +152,7 @@ describe('« Repousser les Vents » — armure portée (LDB 46 l.150-152)', () =
     // Valeur 60 (Int 50 + 10) ; jet 10 → DR +5 ; armure 2 PA → DR +3.
     const c = wiz({ items: [mailles] });
     const rngFor = (roll: number) => deSelonLaPlage((lo, hi) => (hi === 100 ? roll : lo));
-    const res = resolveCasting(c, SORT_COMMUN, rngFor(10), undefined, undefined, undefined, undefined, undefined, undefined, CATALOGUE);
+    const res = resolveCasting(c, SORT_COMMUN, rngFor(10), undefined, undefined, undefined, undefined, {}, undefined, CATALOGUE);
     expect(res.sl).toBe(3);
     expect(res.cast).toBe(true); // DR 3 ≥ NI 2
   });

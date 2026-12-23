@@ -55,11 +55,11 @@ export const cadre = (contenu: string, { ruban: titre = '', fond = '', classe = 
 
 /** La plaque du kit en bouton : repos laiton, `armee` (l'appel principal), `fermee` (désactivée), `survol` (l'allure du
  *  survol, que la planche montre) ; `taille` `geste` : la rangée des gestes de la fenêtre du bas, sur trois lignes au
- *  plus ; `gauche` : son contenu à gauche ; `icone`, son pictogramme (`picto`) ; `numero`, sa touche, en tête ; `prix`,
+ *  plus ; `gauche` : son contenu à gauche ; `aLaLigne` : son libellé trop long passe à la ligne, la plaque à sa hauteur ; `icone`, son pictogramme (`picto`) ; `numero`, sa touche, en tête ; `prix`,
  *  un nombre à droite du libellé, seul au centre sans libellé ; `titre`, sa bulle ; `bulle` : la bulle de son survol,
  *  montrée ouverte (HTML de l'hôte). */
-export const plaque = (libelle: string, attrs: string, { armee = false, fermee = false, survol = false, gauche = false, icone = undefined as DessinDIcone | undefined, numero = '', prix = '', taille = 'moyenne' as 'petite' | 'moyenne' | 'appel' | 'geste', titre = '', bulle = '' } = {}): string =>
-  `<button type="button" class="plaque ${fermee ? 'fer fermee' : 'laiton'} ${taille}${armee ? ' armee' : ''}${survol ? ' survol' : ''}${gauche ? ' gauche' : ''}" ${attrs}${fermee ? ' disabled' : ''}${titre ? ` data-bulle="${titre}"` : ''} data-primitive="plaque"><div>${numero ? `<b class="numero">${numero}</b>` : ''}${icone ? picto(icone, 19, '', 1.7) : ''}${libelle ? `<span>${libelle}</span>` : ''}${prix ? `<span class="prix chiffres${libelle ? '' : ' seul'}">${prix}</span>` : ''}${bulle}</div></button>`;
+export const plaque = (libelle: string, attrs: string, { armee = false, fermee = false, survol = false, gauche = false, aLaLigne = false, icone = undefined as DessinDIcone | undefined, numero = '', prix = '', taille = 'moyenne' as 'petite' | 'moyenne' | 'appel' | 'geste', titre = '', bulle = '' } = {}): string =>
+  `<button type="button" class="plaque ${fermee ? 'fer fermee' : 'laiton'} ${taille}${armee ? ' armee' : ''}${survol ? ' survol' : ''}${gauche ? ' gauche' : ''}${aLaLigne ? ' a-la-ligne' : ''}" ${attrs}${fermee ? ' disabled' : ''}${titre ? ` data-bulle="${titre}"` : ''} data-primitive="plaque"><div>${numero ? `<b class="numero">${numero}</b>` : ''}${icone ? picto(icone, 19, '', 1.7) : ''}${libelle ? `<span>${libelle}</span>` : ''}${prix ? `<span class="prix chiffres${libelle ? '' : ' seul'}">${prix}</span>` : ''}${bulle}</div></button>`;
 
 /** Le médaillon du kit : un rond à pictogramme (`picto`), à sa `taille` ; `ferme` : ce qu'il désigne est fermé ;
  *  `inerte` : un titre, qui ne se presse pas ; `vise` : ce qu'il désigne est visé. */
@@ -120,11 +120,11 @@ export const ouvrir = (libelle: string, dessin: DessinDIcone, attrs: string): st
   `<button type="button" class="ouvrir" ${attrs} data-primitive="ouvrir"><span class="rubrique ombre">${libelle}</span>${rondDuGeste(dessin, 'moyen')}</button>`;
 
 /** Le réglage d'une quantité : les dessins de − et de + (`picto`), ce qui fait chacun, et chaque bord atteint (`moins` ou
- *  `plus` faux), qui ferme le sien. */
-export interface Reglage { dessins: { moins: DessinDIcone; plus: DessinDIcone }; attrsMoins: string; attrsPlus: string; moins?: boolean; plus?: boolean }
+ *  `plus` faux), qui ferme le sien ; `taille` de ses ronds, `menu` sans elle. */
+export interface Reglage { taille?: TailleDeRond; dessins: { moins: DessinDIcone; plus: DessinDIcone }; attrsMoins: string; attrsPlus: string; moins?: boolean; plus?: boolean }
 /** Régler une quantité : − et +, la valeur réglée (`entre`) entre les deux. */
-export const moinsPlus = (entre: string, { dessins, attrsMoins, attrsPlus, moins = true, plus = true }: Reglage): string =>
-  `<div class="moins-plus" data-primitive="moinsPlus">${rond(dessins.moins, 'Moins', attrsMoins, 'menu', { ferme: !moins })}${entre}${rond(dessins.plus, 'Plus', attrsPlus, 'menu', { ferme: !plus })}</div>`;
+export const moinsPlus = (entre: string, { dessins, attrsMoins, attrsPlus, moins = true, plus = true, taille = 'menu' }: Reglage): string =>
+  `<div class="moins-plus" data-primitive="moinsPlus">${rond(dessins.moins, 'Moins', attrsMoins, taille, { ferme: !moins })}${entre}${rond(dessins.plus, 'Plus', attrsPlus, taille, { ferme: !plus })}</div>`;
 
 /** Les ronds du zoom, Rapprocher au-dessus d'Éloigner (`data-zoom` : 1, -1), leurs dessins (`interface/zoom-avant`,
  *  `interface/zoom-arriere`), chacun fermé à sa borne (`rapprocher` ou `eloigner` faux) ; `attrs`, ceux de leur pile. */
@@ -144,14 +144,14 @@ export function reposerLesRondsDuZoom(pile: Element, ronds: string): void {
 export const esc = (s: unknown) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]!));
 
 /** Ce qu'un aperçu montre (`Apercu` des éléments de la vue) ; ou, à la place du texte, une `planche` que l'interface
- *  compose elle-même (HTML déjà échappé), sur bois sombre. */
-export interface Apercu extends ApercuDeLaVue { planche?: string }
+ *  compose elle-même (HTML déjà échappé), sur bois sombre ; ou un `corps` déjà composé (HTML déjà échappé), sur parchemin. */
+export interface Apercu extends ApercuDeLaVue { planche?: string; corps?: string }
 /** Les attributs qui font porter l'aperçu `a` (aucun sans lui), que `./survols` pose au survol. */
 export const apercuDe = (a: Apercu | undefined) => (a ? ` data-apercu="${esc(JSON.stringify(a))}"` : '');
 /** L'aperçu d'une chose, en HTML : son nom, ce qu'elle est, son `corps` (un emplacement, que l'interface remplit), sa
  *  `planche` sur bois sombre, son pied ; `vers` : le bord dont la pointe montre ce qu'il qualifie ; `attrs`,
  *  ceux de sa racine. Ses textes sont du HTML (`esc` d'un texte brut). `./survols` le pose au survol. */
-export const apercu = ({ nom: nomme, nature = '', corps = '', planche = '', pied = '' }: Omit<Apercu, 'texte' | 'faits'> & { corps?: string }, { vers = 'gauche' as 'gauche' | 'droite' | 'haut' | 'bas', attrs = '' } = {}): string =>
+export const apercu = ({ nom: nomme, nature = '', corps = '', planche = '', pied = '' }: Omit<Apercu, 'texte' | 'faits'>, { vers = 'gauche' as 'gauche' | 'droite' | 'haut' | 'bas', attrs = '' } = {}): string =>
   `<div class="apercu ${planche ? 'bois' : 'parchemin'} vers-${vers}"${attrs ? ` ${attrs}` : ''} data-primitive="apercu"><div class="tete">${nom({ texte: nomme, taille: 'grand' })}${nature ? sousTitre({ texte: nature }) : ''}</div>${corps}${planche ? `<div class="planche-apercu">${planche}</div>` : ''}${pied ? `<div class="pied glose avertissement">${pied}</div>` : ''}</div>`;
 
 /** La bulle sur parchemin : la raison d'un refus, ou le détail de ce qu'elle qualifie (HTML) ; `attrs`, ceux de sa racine.
@@ -170,10 +170,12 @@ export function caseObjet(o: { icone?: DessinDIcone; nom: string; apercu?: Aperc
   return `<div class="case-objet ${o.taille ?? 'petite'}${vide ? ' vide' : ''}" data-primitive="caseObjet">${boite}<span class="nom-objet">${esc(o.nom)}</span></div>`;
 }
 
-/** Les onglets du kit sur le bord haut d'un cadre : l'actif est le ruban, les autres des plaques ; `place`, chacun dans
- *  sa place, nommée par son id. */
-export const onglets = (noms: [string, string][], actif: string, { place }: { place?: Place } = {}) => `<div class="onglets" data-primitive="onglets">${noms.map(([id, nomme]) => {
-  const onglet = id === actif ? ruban(nomme) : plaque(nomme, `data-a="onglet" data-k="${id}"`, { taille: 'petite' });
+/** Les onglets du kit sur le bord haut d'un cadre, chacun son id, son nom et son compte s'il en a un : l'actif est le
+ *  ruban, les autres des plaques ; `place`, chacun dans sa place, nommée par son id ; `geste`, celui que leurs plaques
+ *  jouent (`data-a`). */
+export const onglets = (noms: [id: string, nom: string, compte?: number][], actif: string, { place, geste = 'onglet' }: { place?: Place; geste?: string } = {}) => `<div class="onglets" data-primitive="onglets">${noms.map(([id, nomme, compte]) => {
+  const libelle = compte == null ? nomme : `${nomme} <em class="chiffres">${compte}</em>`;
+  const onglet = id === actif ? ruban(libelle) : plaque(libelle, `data-a="${geste}" data-k="${id}"`, { taille: 'petite' });
   return place ? `<div class="place" ${place(id)}>${onglet}</div>` : onglet;
 }).join('')}</div>`;
 

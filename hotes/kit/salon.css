@@ -1,8 +1,8 @@
 .feuillet-du-salon .fond{padding:34px 24px 22px;display:flex;flex-direction:column;gap:16px}
-.feuillet-du-salon p{margin:0;font-size:14.5px;line-height:20px;color:#3a2a18}
-.feuillet-du-salon .indice{font-style:italic;font-size:13.5px;color:#4a3420;margin-top:-9px}
+.feuillet-du-salon p{margin:0;font-size:14.5px;line-height:20px;color:var(--encre-5)}
+.feuillet-du-salon .indice{font-style:italic;font-size:13.5px;color:var(--encre-3);margin-top:-9px}
 .feuillet-du-salon .plaque{flex:none}
-.feuillet-du-salon .refus{flex:none;display:flex;align-items:center;gap:9px;font-style:italic;font-size:14px;color:#6b1c10}
+.feuillet-du-salon .refus{flex:none;display:flex;align-items:center;gap:9px;font-style:italic;font-size:14px;color:var(--cire-encre)}
 [data-piece="tablee"]{position:absolute;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:auto 1fr auto auto;column-gap:16px}
 [data-piece="tablee"]>svg{position:absolute;left:0;top:0;width:100%;height:100%}
 [data-piece="tablee"] .legende{grid-column:span 2;height:36px;margin-top:10px;text-align:center;font-size:14px;line-height:18px;color:var(--creme-2)}
@@ -14,13 +14,13 @@
 [data-piece="tablee"] .siege .tient{display:flex;align-items:center;gap:7px;margin-top:9px;min-height:50px}
 [data-piece="tablee"] .siege .tient i{font-size:12.5px;color:var(--creme-2)}
 [data-piece="tablee"] .siege.vous{box-shadow:0 6px 14px rgba(0,0,0,.7),0 0 0 1px #0c0705,inset 0 0 0 1px rgba(226,192,106,.75),0 0 22px rgba(255,214,140,.4)}
-[data-piece="tablee"] .siege.absent .q .nom-propre{color:#f0c8b4}
-[data-piece="tablee"] .siege.absent .q span{color:#f0a890}
+[data-piece="tablee"] .siege.absent .q .nom-propre{color:var(--braise-4)}
+[data-piece="tablee"] .siege.absent .q span{color:var(--braise-5)}
 [data-piece="tablee"] .siege.absent .tient .portrait{opacity:.55}
 [data-piece="tablee"] .siege.vide{background:rgba(20,12,7,.7);box-shadow:0 0 0 1px rgba(226,192,106,.3);border:1px dashed rgba(226,192,106,.35)}
 [data-piece="tablee"] .siege.vide .q b{display:block;font-weight:400;font-size:17px;line-height:34px;margin:-7px 0 -6px;color:var(--creme-2);font-family:"Fell";font-style:italic;letter-spacing:0;white-space:nowrap}
 [data-piece="colonne-gestion"].invitation .fond{padding:30px 18px 18px;display:flex;flex-direction:column;gap:14px}
-[data-piece="colonne-gestion"].invitation .code{height:84px;display:grid;place-items:center;font-size:44px;line-height:84px;letter-spacing:7px;color:#3a1a10;border-radius:2px;box-shadow:0 0 0 1px #1a1005,0 0 0 3px #8a6a26,0 0 0 4px #1a1005,0 3px 8px rgba(0,0,0,.5)}
+[data-piece="colonne-gestion"].invitation .code{height:84px;display:grid;place-items:center;font-size:44px;line-height:84px;letter-spacing:7px;color:var(--sepia);border-radius:2px;box-shadow:0 0 0 1px #1a1005,0 0 0 3px var(--or-sombre),0 0 0 4px #1a1005,0 3px 8px rgba(0,0,0,.5)}
 [data-piece="colonne-gestion"].invitation .rub{margin-top:4px}
 [data-piece="colonne-gestion"].invitation .plaque{flex:none}
 [data-piece="volet-droit"].attribution .fond{padding:34px 20px 18px}
@@ -29,7 +29,7 @@
 [data-piece="volet-droit"].attribution .rang .nom-propre{white-space:normal}
 [data-piece="volet-droit"].attribution .mj{padding:14px 0 4px}
 [data-piece="volet-droit"].attribution .mj .r{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px}
-[data-piece="volet-droit"].attribution .mj i{font-size:13px;color:#4a3420}
+[data-piece="volet-droit"].attribution .mj i{font-size:13px;color:var(--encre-3)}
 [data-piece="volet-droit"].attribution .segments>button{padding:4px 9px 5px;font-size:13px}
 
 /* les sièges de la tablée : deux en tête, deux au pied, ceux de droite contre le bord droit */

@@ -17,7 +17,7 @@ function fenetre(changements: Partial<Jeu>) {
     const etat: Jeu = { ...partie.etat(), battle: null, pendingRoundStart: null, ...changements };
     const projection = projeter(etat, 0, 0, { autres: 0, offres: 0, cibles: 0, gestes: 0, entites: 0 });
     const zones = zonesDeLEcran(etat, projection, fenetreADessiner(etat), null, null, []);
-    return { lignes: zones['fenetre.corps'].filter((e) => e.type === 'ligne'), gestes: zones['fenetre.gestes'], campagne: zones['chapitre.campagne'], heros: zones['seance.heros'] };
+    return { lignes: zones['fenetre.corps'].filter((e) => e.type === 'ligne'), gestes: zones['fenetre.gestes'], campagne: zones['chapitre.campagne'] };
   } finally {
     partie.fermer();
   }
@@ -61,11 +61,10 @@ it('explicite les sections vides du bilan', () => {
   expect(lignes.map((l) => l.texte)).toEqual(['Fin', t('ecran.px', { px: 0 }), t('chap.chronique'), t('chap.chroniqueVide'), t('chap.tombes'), t('chap.tombesVide'), t('chap.lieux'), t('chap.lieuxVide')]);
 });
 
-it('le chapitre qui se clôt nomme sa campagne quand elle s’est ouverte sur un titre, et porte la fin de séance ouverte', () => {
+it('le chapitre qui se clôt nomme sa campagne quand elle s’est ouverte sur un titre', () => {
   const pendingChapterRecap = { titre: 'Fin', px: 0, lieux: [], tombes: [], objectifs: [] };
   expect(fenetre({ pendingChapterRecap }).campagne).toBeUndefined();
-  const v = fenetre({ pendingChapterRecap, finDeSeance: { heros: {}, groupe: {} }, campaignNarratif: { ...emptyNarratif(), ouverture: pendingOuverture } });
+  const v = fenetre({ pendingChapterRecap, campaignNarratif: { ...emptyNarratif(), ouverture: pendingOuverture } });
   expect(v.campagne).toEqual([entite('campagne', 'La traversée', [ligne('tome', 'En aval')])]);
-  expect(v.heros!.length).toBeGreaterThan(0);
   expect(fenetre({ pendingOuverture, campaignNarratif: { ...emptyNarratif(), ouverture: pendingOuverture } }).campagne).toBeUndefined();
 });
