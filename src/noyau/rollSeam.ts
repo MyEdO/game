@@ -90,6 +90,7 @@ import { memeSource } from '../engine/suspension';
 import type { SujetDuJet } from '../data/schemas/grammaire/mecanique';
 import type { RefDesignee } from '../data/schemas/grammaire/ref';
 import { tenuParUnHumain, seatOwns, conduitParLeSiegeDuMonde } from './sieges';
+import { tirageVisible } from './netOwnership';
 import { porteurParId } from './monde/combatants';
 import { WORLD_STEP_OWNER } from './pendings';
 import { cadenceAuto } from '../engine/cadence';
@@ -115,6 +116,7 @@ import {
 } from '../engine/tests';
 import { getTestPolicy } from '../engine/testPolicy';
 import type { DiceSpec } from '../engine/dice';
+import { rollDice } from '../engine/dice';
 import { battleRng } from './battleRng';
 import { PSY, sansPeurLabel } from '../engine/psychology';
 import type { MenaceId } from '../engine/menace';
@@ -1897,6 +1899,8 @@ export interface DieStepSpec {
   seuil?: SeuilDeSauvegarde;
   /** LECTURE DÉ PAR DÉ d'un lot (`CascadeDeDecl.chacunSous`). MDG 14 l.187-202 */
   chacunSous?: number;
+  /** Tirage que seul le siège MJ lit (`CascadeDeDecl.auMJ`). MyEdO/game#7472 */
+  auMJ?: true;
   /** CHARGE de l'étape de sauvegarde (#1508) : les seuils restants + la suite du coup suspendu, que
    *  l'applier ré-entre : la donnée vit SUR l'étape. */
   wardSave?: PendingWardSave;
@@ -1938,6 +1942,7 @@ export function dieStep(spec: DieStepSpec): BuiltCascadeStep | undefined {
       ...(spec.unite ? { unite: spec.unite } : {}),
       ...(spec.seuil ? { seuil: spec.seuil } : {}),
       ...(spec.chacunSous !== undefined ? { chacunSous: spec.chacunSous } : {}),
+      ...(spec.auMJ ? { auMJ: spec.auMJ } : {}),
     },
     ...(spec.wardSave ? { wardSave: spec.wardSave } : {}),
     ...(spec.absorption ? { absorption: spec.absorption } : {}),
@@ -1947,6 +1952,9 @@ export function dieStep(spec: DieStepSpec): BuiltCascadeStep | undefined {
   // eslint-disable-next-line murs/marques -- #1262 : porte `dieStep` du seam — forger `BuiltCascadeStep` depuis sa spec est son corps de métier.
   } as BuiltCascadeStep;
 }
+
+/** Le total du dé du monde `spec` tombé en silence, sans étape ; `undefined` quand le siège MJ doit le voir (`tirageVisible`). MyEdO/game#7472 */
+export const deEnSilence = (get: Get, spec: DiceSpec): number | undefined => (tirageVisible(get()) ? undefined : rollDice(spec, battleRng()));
 
 /**
  * APPEND d'une étape à DÉ NU dans la séquence en cours (#1508) — patron de `pushReveal` : une

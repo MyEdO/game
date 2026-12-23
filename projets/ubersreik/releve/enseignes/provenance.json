@@ -232,5 +232,35 @@
     "licence": "dessin fait pour l'utilisateur (#7264)",
     "traitement": "aucun : SVG écrit à la main",
     "sha256": "bfe723af7b734b1bffbe7dbaebede4a3ff876ba26f7eb9dd8bfa83e3ec3626dd"
+  },
+  "maison-couronne.svg": {
+    "source": "dessin vectoriel original écrit par Claude pour l'utilisateur, 2026-12-23 ; enseigne de maison de la Marktplatz",
+    "licence": "dessin fait pour l'utilisateur (#7264)",
+    "traitement": "aucun : SVG écrit à la main",
+    "sha256": "64d5bb2f0f00004a2533c7346f6c0adff7cc6f20622f833a254dd12ce2d86914"
+  },
+  "maison-ecu.svg": {
+    "source": "dessin vectoriel original écrit par Claude pour l'utilisateur, 2026-12-23 ; enseigne de maison de la Marktplatz",
+    "licence": "dessin fait pour l'utilisateur (#7264)",
+    "traitement": "aucun : SVG écrit à la main",
+    "sha256": "18a61807d5a20b5b174b89e17e52193dca87090b82a0b26b438f8aadffb65039"
+  },
+  "maison-coq.svg": {
+    "source": "dessin vectoriel original écrit par Claude pour l'utilisateur, 2026-12-23 ; enseigne de maison de la Marktplatz",
+    "licence": "dessin fait pour l'utilisateur (#7264)",
+    "traitement": "aucun : SVG écrit à la main",
+    "sha256": "586634f9f5f37b6792c5e434263ada5d76583fd409bbce15041f1bd17b45b774"
+  },
+  "maison-etoile.svg": {
+    "source": "dessin vectoriel original écrit par Claude pour l'utilisateur, 2026-12-23 ; enseigne de maison de la Marktplatz",
+    "licence": "dessin fait pour l'utilisateur (#7264)",
+    "traitement": "aucun : SVG écrit à la main",
+    "sha256": "5441e8aad869cdc0e0faed88463c71c929f2ca0e05e9cc596dd65ceef320045c"
+  },
+  "maison-soleil.svg": {
+    "source": "dessin vectoriel original écrit par Claude pour l'utilisateur, 2026-12-23 ; enseigne de maison de la Marktplatz",
+    "licence": "dessin fait pour l'utilisateur (#7264)",
+    "traitement": "aucun : SVG écrit à la main",
+    "sha256": "335c0b7336e3e893e2deced84fd7b202961c35a8f5719669c31c139d12b45fe6"
   }
 }
