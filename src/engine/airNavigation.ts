@@ -1,4 +1,4 @@
-/** EER p.37-38 ; DPG p.80, p.109-110 */
+/** EER 014 l.7-45 ; DPG 21 l.31-33 ; DPG 29 l.21-66 */
 import type { RiverWindDirId } from '../data/schemas/defs/river-navigation';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
@@ -19,54 +19,54 @@ import type { Combatant, LigneDeDR } from './types';
 type AirNavigationData = Catalogue['air-navigation.json'];
 type Carburant = PropulsionDuNavire['carburant'];
 
-/** Une cellule du tableau des vents en vol. EER p.37 */
+/** Une cellule du tableau des vents en vol. EER 014 l.17-23 */
 export type EffetDuVentEnVol = AirNavigationData['effets'][string][RiverWindDirId];
 
 export const navigationAerienne = (cat: Catalogue): AirNavigationData => garanti(cat['air-navigation.json'], 'air-navigation.json', 'document air-navigation.json');
 
-/** `vehicleId` prend-il l'air : sa première voie est de procédure `air`. DPG p.107-110. PUR. */
+/** `vehicleId` prend-il l'air : sa première voie est de procédure `air`. DPG 29 l.29-36. PUR. */
 export const estUnAeronef = (vehicleId: string | undefined, cat: Catalogue): boolean => procedureDeLaVoie(premiereVoie(vehicleId, cat), cat) === 'air';
 
 // ── Vent ─────────────────────────────────────────────────────────────────────────────────────────
 
-/** L'effet en vol du vent de force `force` venu de `dir`. EER p.37. PUR. */
+/** L'effet en vol du vent de force `force` venu de `dir`. EER 014 l.17-23. PUR. */
 export const effetDuVentEnVol = (force: string, dir: RiverWindDirId, cat: Catalogue): EffetDuVentEnVol =>
   garanti(navigationAerienne(cat).effets[force], force, 'force de vent en vol')[dir];
 
 const MIDI = MINUTES_PER_DAY / 2;
 const MINUIT = 0;
 
-/** L'heure de la revue du vent qui suit `minute` : aube, midi, crépuscule ou minuit. EER p.37. PUR. */
+/** L'heure de la revue du vent qui suit `minute` : aube, midi, crépuscule ou minuit. EER 014 l.13. PUR. */
 export const prochaineRevueDuVent = (minute: number, cat: Catalogue = catalogueDuProcessus()): number =>
   minute + Math.min(...[dawnMinute(cat), MIDI, duskMinute(cat), MINUIT].map((heure) => minutesUntilNext(minute, heure) || MINUTES_PER_DAY));
 
-/** La force du vent qui change d'un cran, `forcit` ou non. EER p.37 ; MSRC 07 l.21. PUR. */
+/** La force du vent qui change d'un cran, `forcit` ou non. EER 014 l.13 ; MSRC 07 l.21. PUR. */
 export const forceApresLaBascule = (force: string, forcit: boolean, cat: Catalogue): string => cranVoisin(riverForces(cat), force, forcit);
 
 /** Le vent de force `force` peut-il aller dans les deux sens ? MSRC 07 l.21. PUR. */
 export const deuxSensPossibles = (force: string, cat: Catalogue): boolean =>
   forceApresLaBascule(force, true, cat) !== forceApresLaBascule(force, false, cat);
 
-/** Un cran de plus ferait-il du vent une tempête ? EER p.37. PUR. */
+/** Un cran de plus ferait-il du vent une tempête ? EER 014 l.13, l.23. PUR. */
 export const tempeteEnVue = (force: string, dir: RiverWindDirId, cat: Catalogue): boolean =>
   !effetDuVentEnVol(force, dir, cat).tempete && !!effetDuVentEnVol(forceApresLaBascule(force, true, cat), dir, cat).tempete;
 
 // ── Tranche ──────────────────────────────────────────────────────────────────────────────────────
 
-/** Les km d'une tranche de `heures` au Mouvement `m`, le vent y mettant son `pourcentage`, 0 au moins. EER p.37. PUR. */
+/** Les km d'une tranche de `heures` au Mouvement `m`, le vent y mettant son `pourcentage`, 0 au moins. EER 014 l.17-23. PUR. */
 export const kmDeLaTranche = (m: number, heures: number, pourcentage = 0): number => Math.max(0, m * heures * (1 + pourcentage / 100));
 
-/** L'Enc brûlé depuis le plein après `minutes` de marche, toute unité entamée comptée. EER p.38 */
+/** L'Enc brûlé depuis le plein après `minutes` de marche, toute unité entamée comptée. EER 014 l.43 */
 const brule = (cargaison: NonNullable<NonNullable<Carburant>['cargaison']>, heures: number, minutes: number): number =>
   Math.ceil((cargaison.enc * minutes) / (heures * 60));
 
 /** L'Enc que brûlent `minutes` de marche après `deja` minutes : le total de la marche ne dépend pas de son découpage ; 0
- *  sans cargaison à brûler. EER p.38. PUR. */
+ *  sans cargaison à brûler. EER 014 l.43. PUR. */
 export const carburantBrule = (carburant: Carburant, deja: number, minutes: number): number =>
   (carburant?.cargaison ? brule(carburant.cargaison, carburant.heures, deja + minutes) - brule(carburant.cargaison, carburant.heures, deja) : 0);
 
 /** Les minutes de marche qui restent après `deja`, `soute` Enc de carburant en cale, ou le réservoir ; sans borne pour une
- *  propulsion sans carburant. EER p.38 ; DPG p.109-110. PUR. */
+ *  propulsion sans carburant. EER 014 l.43 ; DPG 29 l.52, l.66. PUR. */
 export function autonomie(carburant: Carburant, deja: number, soute: number): number {
   if (!carburant) return Infinity;
   const { heures, cargaison } = carburant;
@@ -76,7 +76,7 @@ export function autonomie(carburant: Carburant, deja: number, soute: number): nu
 
 // ── Pilotage ─────────────────────────────────────────────────────────────────────────────────────
 
-/** Les lignes de DR du pilote `pilote` de l'aéronef `vehicleId` sous la `surcharge` de sa cale. EER p.37 ; DPG p.105. PUR. */
+/** Les lignes de DR du pilote `pilote` de l'aéronef `vehicleId` sous la `surcharge` de sa cale. EER 014 l.7, l.37 ; DPG 28 l.19. PUR. */
 export function lignesDeDRDuPilote(pilote: Combatant, vehicleId: string, surcharge: CargoOverload, cat: Catalogue): LigneDeDR[] {
   const savoir = entreeDe('vehicles', vehicleId, cat)?.ship?.savoirDuPilote;
   const lignes: LigneDeDR[] = [];
@@ -88,7 +88,7 @@ export function lignesDeDRDuPilote(pilote: Combatant, vehicleId: string, surchar
 }
 
 /** Ce que coûte un décollage ou un atterrissage raté : les heures perdues, et à l'Échec stupéfiant le dé des Dégâts de
- *  coque ; `roll`, le dé raté, `null` sans lui. DPG p.80. PUR. */
+ *  coque ; `roll`, le dé raté, `null` sans lui. DPG 29 l.21. PUR. */
 export function issueDuVolRate(echec: { sl: number; roll: number | null }, cat: Catalogue): { heures: number; degatsDeCoque?: DiceSpec } {
   const { heuresParDR, heuresAuMoins, degatsDeCoque } = navigationAerienne(cat).rate;
   return {

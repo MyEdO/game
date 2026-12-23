@@ -607,7 +607,7 @@ export function estBateauFluvial(vessel: Pick<CampaignVessel, 'vehicleId'>, cat:
   return procedureDeLaVoie(premiereVoie(vessel.vehicleId, cat), cat) === 'fleuve';
 }
 
-/** Le navire s'arrête-t-il en tout lieu, sans Port : un bateau fluvial ou un aéronef. MSRC 7 l.109-111 ; DPG p.80 */
+/** Le navire s'arrête-t-il en tout lieu, sans Port : un bateau fluvial ou un aéronef. MSRC 7 l.109-111 ; DPG 29 l.21 */
 export const accosteEnToutLieu = (vessel: Pick<CampaignVessel, 'vehicleId'>, cat: Catalogue): boolean =>
   ['fleuve', 'air'].includes(procedureDeLaVoie(premiereVoie(vessel.vehicleId, cat), cat));
 

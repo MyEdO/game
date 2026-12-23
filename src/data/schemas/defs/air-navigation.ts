@@ -1,8 +1,8 @@
-/** EER p.37-38 ; DPG p.80, p.105 */
+/** EER 014 l.7-45 ; DPG 29 l.21 ; DPG 28 l.19 */
 import { z } from 'zod';
 import { document } from '../grammaire/document';
 import {
-  baremeDeSurchargeSchema, effetDuVentEnVolSchema, heuresParPiloteSchema, remorquageSchema, tempeteEnVolSchema, testDuPiloteSchema, volRateSchema,
+  baremeDeSurchargeSchema, effetDuVentEnVolSchema, heuresParPiloteSchema, remorquageSchema, reussiteDuPiloteSchema, tempeteEnVolSchema, testDuPiloteSchema, volRateSchema,
 } from '../grammaire/deplacement';
 import { affinerAvecCatalogues } from '../grammaire/ref';
 import { riverWindDirId } from './river-navigation';
@@ -27,6 +27,7 @@ const doc = document(
   famille,
   {
     effets: effetsParForce,
+    pilotage: reussiteDuPiloteSchema,
     louvoyage: testDuPiloteSchema,
     decollageEtAtterrissage: testDuPiloteSchema,
     tenirLAir: testDuPiloteSchema,
@@ -40,6 +41,7 @@ const doc = document(
   },
   {
     effets: { label: 'Effets du vent', hint: 'Par force de vent du fleuve et vent relatif : % de vitesse, louvoyage, tempête' },
+    pilotage: { label: 'Réussite du pilote', hint: 'Les DR sous lesquels un Test réussi au dé compte pour un échec' },
     louvoyage: { label: 'Louvoyage', hint: 'Le Test qui gagne le bonus d’un vent de côté' },
     decollageEtAtterrissage: { label: 'Décollage et atterrissage', hint: 'Le Test de chaque décollage et de chaque atterrissage' },
     tenirLAir: { label: 'Tenir l’air', hint: 'Le Test de qui reste en vol dans la tempête' },

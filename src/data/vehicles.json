@@ -4940,7 +4940,7 @@
         "page": 109
       }
     ],
-    "maison": "DPG p.108 n’imprime aucune manœuvrabilité : 0. #7421",
+    "maison": "DPG 29 l.29-36 n’imprime aucune manœuvrabilité : 0. #7421",
     "purchase": {
       "price": {
         "gold": 250,
@@ -5002,7 +5002,7 @@
       "book": "guide-des-nains",
       "page": 108
     },
-    "maison": "DPG p.108 n’imprime aucune manœuvrabilité : 0. Son autonomie est celle du gyrocoptère, DPG p.109. #7421",
+    "maison": "DPG 29 l.29-36 n’imprime aucune manœuvrabilité : 0. Son autonomie est celle du gyrocoptère, DPG 29 l.52. #7421",
     "purchase": {
       "price": {
         "gold": 350,
@@ -5070,7 +5070,7 @@
         "page": 110
       }
     ],
-    "maison": "DPG p.108 n’imprime aucune manœuvrabilité : 0. Aux ailettes seules, il avance à 1. #7421",
+    "maison": "DPG 29 l.29-36 n’imprime aucune manœuvrabilité : 0. Aux ailettes seules, il avance à 1. #7421",
     "purchase": {
       "price": {
         "gold": 800,
@@ -5138,7 +5138,7 @@
       "book": "guide-des-nains",
       "page": 108
     },
-    "maison": "DPG p.108 n’imprime aucune manœuvrabilité : 0. Mouvement aux ailettes : celui du dirigeable moyen, EER p.37. Charbon : 7 Enc par 6 heures, réduits de sa taille. Le −3 DR sans Savoir (Ingénierie) est celui du dirigeable moyen, EER p.37. #7421",
+    "maison": "DPG 29 l.29-36 n’imprime aucune manœuvrabilité : 0. Mouvement aux ailettes : celui du dirigeable moyen, EER 014 l.41. Charbon : 7 Enc par 6 heures, réduits de sa taille. Le −3 DR sans Savoir (Ingénierie) est celui du dirigeable moyen, EER 014 l.7. #7421",
     "purchase": {
       "price": {
         "gold": 1000,
@@ -5223,10 +5223,10 @@
       {
         "book": "empire-en-ruine",
         "page": 37,
-        "quote": "Medium Dwarf Dirigible"
+        "quote": "Dirigeable nain moyen"
       }
     ],
-    "maison": "DPG p.108 n’imprime aucune manœuvrabilité : 0. #7421",
+    "maison": "DPG 29 l.29-36 n’imprime aucune manœuvrabilité : 0. #7421",
     "purchase": {
       "price": {
         "gold": 2000,
@@ -5307,7 +5307,7 @@
       "book": "guide-des-nains",
       "page": 108
     },
-    "maison": "DPG p.108 n’imprime aucune manœuvrabilité : 0. Mouvement aux ailettes : celui du dirigeable moyen, EER p.37. Charbon : 14 Enc par 6 heures, accrus de sa taille. Le −3 DR sans Savoir (Ingénierie) est celui du dirigeable moyen, EER p.37. #7421",
+    "maison": "DPG 29 l.29-36 n’imprime aucune manœuvrabilité : 0. Mouvement aux ailettes : celui du dirigeable moyen, EER 014 l.41. Charbon : 14 Enc par 6 heures, accrus de sa taille. Le −3 DR sans Savoir (Ingénierie) est celui du dirigeable moyen, EER 014 l.7. #7421",
     "purchase": {
       "price": {
         "gold": 5000,

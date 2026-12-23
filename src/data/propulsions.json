@@ -89,7 +89,7 @@
         "quote": "Steam Engine"
       }
     ],
-    "maison": "Colonne Avirons, celle d’un bateau sans gréement, pour tout aéronef : DPG p.108 n’en imprime aucune, et celle du dirigeable, EER p.38, attend la visée d’une partie du véhicule (#7491). #7421",
+    "maison": "Colonne Avirons, celle d’un bateau sans gréement, pour tout aéronef : DPG 29 l.29-36 n’en imprime aucune, et celle du dirigeable, EER 014 l.53-58, attend la visée d’une partie du véhicule (#7491). #7421",
     "competence": {
       "id": "voile",
       "spec": "aeronef"
@@ -114,7 +114,7 @@
         "quote": "Wind"
       }
     ],
-    "maison": "Colonne Avirons, celle d’un bateau sans gréement, pour tout aéronef : DPG p.108 n’en imprime aucune, et celle du dirigeable, EER p.38, attend la visée d’une partie du véhicule (#7491). #7421",
+    "maison": "Colonne Avirons, celle d’un bateau sans gréement, pour tout aéronef : DPG 29 l.29-36 n’en imprime aucune, et celle du dirigeable, EER 014 l.53-58, attend la visée d’une partie du véhicule (#7491). #7421",
     "competence": {
       "id": "voile",
       "spec": "aeronef"

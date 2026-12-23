@@ -17,7 +17,7 @@ export interface CompositionAQuai { embauche?: { role: string; recrues: number }
 
 /** L'avitaillement du navire de campagne `vessel` au lieu du groupe (`devisDAvitaillement`) : les vivres et l'eau là où
  *  le quai les vend, le carburant qu'il brûle, son Enc en cale et ce qu'elle en prend encore, et le devis de ce que
- *  `compose` y prépare. PUR. MDG 14 l.238-252 ; EER p.38 */
+ *  `compose` y prépare. PUR. MDG 14 l.238-252 ; EER 014 l.43 */
 export function avitaillementEnVue(s: Jeu & Partial<CatalogueDeLaPartie>, vessel: CampaignVessel, { vivres: quantites = {}, tonneaux = 0, carburants: pleins = {} }: Omit<CompositionAQuai, 'embauche'> = {}) {
   const cat = catalogueDu(s);
   const refus = refusDeGesteAQuai(s);

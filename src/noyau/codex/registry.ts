@@ -1554,7 +1554,7 @@ const CODEX_SPECS = {
   },
 
   airNavigation: {
-    label: 'codex.fiche.navigationAerienne', group: 'tables', cluster: 'codex.fiche.merRiviere', sourceRef: 'EER p.37',
+    label: 'codex.fiche.navigationAerienne', group: 'tables', cluster: 'codex.fiche.merRiviere', sourceRef: 'EER 014',
     build: (_bibliotheque, cat) => {
       const n = cat[fichierNavigationAerienne];
       const fleuve = cat[fichierNavigationFluviale];
@@ -2621,12 +2621,12 @@ const CODEX_SPECS = {
         fact(tr('codex.fiche.prix'), priceLabel(v.purchase?.price)), fact(tr('codex.fiche.disponibilite'), v.purchase?.availability ? libelleDeValeur(availabilitySchema, v.purchase.availability) : null),
         fact(tr('codex.fiche.enc2'), v.enc), fact(tr('codex.fiche.mouvementVoyage'), v.travel?.movement),
         fact(tr('codex.fiche.endurance'), v.hull?.char.endurance), fact(tr('codex.fiche.blessures'), v.hull?.char.B),
-        // EER p.37
+        // EER 014 l.7
         fact(tr('codex.vehicule.savoirDuPilote'), v.ship?.savoirDuPilote && tr('codex.vehicule.sansSavoir', {
           dr: avecSigne(v.ship.savoirDuPilote.dr), competence: refLabelAuCatalogue('skills', v.ship.savoirDuPilote.competence, undefined, cat),
         })),
       ),
-      // EER p.38 ; DPG p.109-110
+      // EER 014 l.43 ; DPG 29 l.52, l.66
       sections: sections({
         title: tr('codex.vehicule.carburant'), layout: 'list',
         rows: (v.propulsions ?? []).flatMap(({ propulsion, carburant }) => (carburant ? [{

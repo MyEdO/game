@@ -553,7 +553,7 @@ describe('le récit du voyage à l’écran (`Projection.recit`, #4574)', () => 
     ['Charbon : 10 Enc brûlés, 25 Enc en cale.', 'neutre'], ['Altitude : 100 pieds.', 'neutre'],
   ];
 
-  it('le jour de vol dit chaque tranche, son vent, sa tempête, le carburant et l’altitude, à l’arrivée aussi (EER p.37-38)', () => {
+  it('le jour de vol dit chaque tranche, son vent, sa tempête, le carburant et l’altitude, à l’arrivée aussi (EER 014 l.7-45)', () => {
     expect(recit({ ...base, status: 'arrived', km: 66, kmDone: 66, days: [{ ...jour, air: air(), lines: [] }] }).slice(-1)).toEqual([['recit/jour/0', expect.any(String), deLAir]]);
     const [, , pose] = recit({ ...base, status: 'arrived', km: 66, kmDone: 66, days: [{ ...jour, air: { tranches: [], altitude: 0 }, lines: [] }] }).find(([id]) => id === 'recit/jour/0')!;
     expect(pose).toEqual([['L’appareil est posé.', 'neutre']]);

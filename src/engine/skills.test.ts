@@ -207,7 +207,7 @@ describe('Spécialisation de Voile du navire (LDB 09 l.30, l.571 ; MDG 13 l.18)'
     expect(possesses(sansAugmentation, { id: 'voile', spec: 'chaland' }, cat)).toBe(false);
   });
 
-  it('une Spécialisation isolée n’ouvre pas ses sœurs, qui ne l’ouvrent pas (DPG p.80)', () => {
+  it('une Spécialisation isolée n’ouvre pas ses sœurs, qui ne l’ouvrent pas (DPG 21 l.31-33)', () => {
     const AERONEF = { id: 'voile', spec: 'aeronef' };
     const CHALAND = { id: 'voile', spec: 'chaland' };
     const aeronaute = marin([{ ...AERONEF, advances: 20 }]);
@@ -219,7 +219,7 @@ describe('Spécialisation de Voile du navire (LDB 09 l.30, l.571 ; MDG 13 l.18)'
     expect(tenues(deBase)).toEqual([false, true, true]);
   });
 
-  it('une référence sans Spécialisation ne lit ni les Augmentations ni la présence d’une isolée (DPG p.80)', () => {
+  it('une référence sans Spécialisation ne lit ni les Augmentations ni la présence d’une isolée (DPG 21 l.31-33)', () => {
     const aeronaute = marin([{ id: 'voile', spec: 'aeronef', advances: 20 }]);
     const VOILE = { id: 'voile' };
     expect([skillBaseValue(aeronaute, { skill: VOILE }, cat), testValue(aeronaute, { skill: VOILE }, undefined, cat)]).toEqual([40, 40]);

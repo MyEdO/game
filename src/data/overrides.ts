@@ -355,7 +355,7 @@ const OBJECTS = {
   disponibilite,
   // #422 : Navigation fluviale (MSRC 7) — fiche de règle UNIQUE, même patron.
   riverNavigation,
-  // EER p.37 : fiche de règle UNIQUE, même patron.
+  // EER 014 l.7-45 : fiche de règle UNIQUE, même patron.
   airNavigation,
   // #3433 : règles de négoce maritime (MDG 15) et terrestre (MSRC 13) — fiches de règle UNIQUES, même patron.
   seaCargo, landCargo,

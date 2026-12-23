@@ -1,4 +1,4 @@
-/** Qui mène une barge et qui mène un aéronef : LDB 09 l.571 ; DPG p.80 */
+/** Qui mène une barge et qui mène un aéronef : LDB 09 l.571 ; DPG 21 l.31-33 */
 import { describe, expect, it } from 'vitest';
 import { hasBatelier } from './riverVoyageFlow';
 import { catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';

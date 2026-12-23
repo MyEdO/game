@@ -12,7 +12,7 @@ import { positionDuGroupe } from '../compagnies';
 import { lancerLeScenario } from '../lancementDeScenario';
 import { refusDeDepart } from '../travelFlow';
 
-/** « Le Loup du Ciel » : le vol de Karak Skygg à Middenheim, le plein à l'escale, puis le retour. EER p.37-38 */
+/** « Le Loup du Ciel » : le vol de Karak Skygg à Middenheim, le plein à l'escale, puis le retour. EER 014 l.7-45 */
 const scen = testScenarios.find((s) => s.id === 'loup-du-ciel')!;
 const ROUTE = 'karak-skygg-middenheim';
 const NAVIRE = 'dirigeable-moyen';

@@ -125,7 +125,7 @@ const doc = document(
       lengthM: z.number().int().min(1),
       capacity: z.number(),
       traits: z.array(navalTraitRefSchema),
-      /** EER p.37 */
+      /** EER 014 l.7 */
       savoirDuPilote: savoirDuPiloteSchema.optional(),
     }), { crew: { label: "équipage" }, manoeuvre: { label: "manœuvre" }, lengthM: { label: "longueur en mètres" }, capacity: { label: "capacité" }, traits: { label: "Traits" }, savoirDuPilote: { label: 'Savoir du pilote' } }).optional(),
     /** PONTS d'un navire qu'on visite (#3686), une paire : une carte box-drawing par pont, du plus bas au plus haut, en cases du

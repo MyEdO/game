@@ -258,7 +258,7 @@ export interface TravelPlan {
   /** État FLUVIAL du trajet (voie de procédure `fleuve` — MSRC 7) : vent, dérive/chavirage, jours à flot.
    *  Présent = la résolution du jour est déléguée à `riverVoyageFlow.runRiverDays`. */
   river?: RiverVoyageState;
-  /** État AÉRIEN du trajet (voie de procédure `air`). EER p.37-38 */
+  /** État AÉRIEN du trajet (voie de procédure `air`). EER 014 l.7-45 */
   air?: import('./airVoyageFlow').AirVoyageState;
   /** L'Étape EDOC en cours (météo/saison/postes accumulés) — posée par `buildStageSteps` à son ouverture, lue par les
    *  appliers de poste/exposition et par chaque jour de l'Étape, remplacée par l'Étape suivante. EDOC 08 l.9, l.90 */
@@ -435,7 +435,7 @@ export interface DevisDeTrajet {
   kmh: number;
   /** Coque de la descente jouée (MSRC 07 l.11-17). */
   coqueFluviale: Combatant | null;
-  /** Coque du vol joué (EER p.37). */
+  /** Coque du vol joué (EER 014 l.35). */
   coqueAerienne: Combatant | null;
   /** Budget d'heures qu'il reste aujourd'hui (LDB 51 l.195), et sa route déjà faite. */
   premierJour: number;
@@ -631,7 +631,7 @@ export function partirEnVoyage(get: Get, set: Set, routeId: string, mode: Travel
   // Route FLUVIALE JOUÉE (MSRC 7 « Navigation fluviale ») : sur une embarcation (barge…), la descente
   // se JOUE jour par jour (Test de Navigation, table des vents, périls, chavirage) au lieu d'un transport
   // payant. Repli sur le transport payant (« on paie un passeur ») si aucun batelier/embarcation.
-  // EER p.37-38 : un vol part de même, sans passage à payer.
+  // EER 014 l.7-45 : un vol part de même, sans passage à payer.
   if (devis.coqueFluviale || devis.coqueAerienne) {
     const eaux = devis.coqueAerienne ? 'air' : 'fleuve';
     const navirePlan = garanti((eaux === 'air' ? buildAirPlan : buildRiverPlan)(get, routeId, from.id, to.id, route, mode, { cadence: opts.cadence }),

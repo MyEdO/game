@@ -940,7 +940,7 @@ export const STEAM_BREAKDOWNS: SteamBreakdownEntry[] = rangeesDe<typeof steamBre
 
 /** MSRC 07 */
 export const riverNavigation = datasetDe<typeof riverNavigationDef>(riverNavigationJson);
-/** EER p.37-38 */
+/** EER 014 l.7-45 */
 export const airNavigation = datasetDe<typeof airNavigationDef>(airNavigationJson);
 
 /** Règles de négoce (#3433) : MDG 15 maritime, MSRC 13 terrestre — lues par `engine/seaVoyage.ts`,

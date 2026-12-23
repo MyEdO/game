@@ -550,6 +550,8 @@ const NOMMES = [
   // Capacité `penalitesDePort` d'une qualité (#6816) : l'artisanat qui module les pénalités de port, LDB 60 l.22, l.58 ; CRB 084 l.27, l.51.
   'reduitesDUnNiveau|doublees',
   // `ecartDeStatutSchema` : ce que mesure un écart de Statut. LDB 08 l.9-11
+  // `effetDuVentEnVolSchema` : où la fuite mène l'appareil. EER 014 l.29
+  'ecart|retour',
   'echelon|statut',
   // `environnementDeSceneSchema` : la classification écologique d'une scène. LDB 48 l.690 ; CRB 028 l.80
   'rural|urbain|sauvage',

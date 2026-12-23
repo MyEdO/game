@@ -1197,7 +1197,7 @@ function detailsDeLaJournee(j: Recit['journees'][number]): Ligne[] {
   return [...navigationDuJour(j), ...evenementsDeRoute(j.evenements), ...lignes];
 }
 
-/** La tranche de vol `tr` : son vent, ce que la propulsion y a parcouru ou son temps au sol, la tempête tenue ou fuie. EER p.37 */
+/** La tranche de vol `tr` : son vent, ce que la propulsion y a parcouru ou son temps au sol, la tempête tenue ou fuie. EER 014 l.11-29 */
 function ligneDeLaTranche(tr: NonNullable<Recit['journees'][number]['air']>['tranches'][number], id: string): Ligne[] {
   const duree = garanti(clockLabel(tr.minutes, { exact: true }), id, 'durée de la tranche de vol');
   const vol = tr.propulsion === undefined ? tr.km > 0 ? t('recap.air.remorque', { km: Math.round(tr.km), duree }) : t('recap.air.auSol', { duree })

@@ -365,7 +365,7 @@ export interface LotDeVivres { vivre: Id<'trapping'>; entre: number; rations: nu
 /** Quantités de vivres demandées, en jours-homme par vivre (commande d'avitaillement). MDG 14 l.248-252 */
 export type QuantitesDeVivres = Partial<Record<Id<'trapping'>, number>>;
 
-/** Quantités de carburant demandées, en Enc par marchandise (commande d'avitaillement). EER p.38 */
+/** Quantités de carburant demandées, en Enc par marchandise (commande d'avitaillement). EER 014 l.43 */
 export type QuantitesDeCarburant = Partial<Record<Id<'cargo'>, number>>;
 
 /** Total des rations (jours-homme) de la cale, tous vivres et lots confondus. */

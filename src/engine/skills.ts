@@ -267,7 +267,7 @@ export function actorHasSkill(c: Pick<Combatant, 'skills'>, ref: RefDesignee, ca
  *  LDB 09 l.25, LDB 09 l.30. `spec` cible une spécialisation précise (sinon la première instance de l'id,
  *  comme `skillBaseValue`). Une Compétence `specsSoeursDeBase` dont le porteur a augmenté UNE
  *  Spécialisation est de Base dans toutes les autres : LDB 09 l.571 ; une Spécialisation isolée (`specIsolee`) ne s'ouvre
- *  que par ses propres Augmentations et n'ouvre aucune sœur : DPG p.80. Un effet `competenceDeBase` la rend de Base au
+ *  que par ses propres Augmentations et n'ouvre aucune sœur : DPG 21 l.31-33. Un effet `competenceDeBase` la rend de Base au
  *  porteur : Lustria 86 l.82. */
 export function possesses(c: Combatant, ref: RefDesignee, cat: Catalogue = catalogueDuProcessus()): boolean {
   const sd = entreeDe('skills', ref.id, cat);

@@ -18,7 +18,7 @@ import { chargerLaSave, exporterLaSauvegarde, lireSave, snapshotSave } from './p
 import { devisDeTrajet, refusDeDepart, refusDuTrajet } from './travelFlow';
 import type { MapRoute, MapRouteTrace, WorldMap } from './worldMap';
 
-/** LE VOL (EER p.37-38 ; DPG p.80, p.107-110), joué par les verbes de la partie, dés posés à la fenêtre. */
+/** LE VOL (EER 014 l.7-45 ; DPG 21 l.31-33 ; DPG 29 l.21-66), joué par les verbes de la partie, dés posés à la fenêtre. */
 let banc: Banc;
 const get = () => banc.getState();
 const set: Banc['setState'] = (e) => banc.setState(e);
@@ -300,7 +300,7 @@ describe('la tempête', () => {
     enTempete([TIENT, BASCULE]);
     const genres = joueLeJour({}, { volTempeteAvant: 'continuer', volTempete: 'fuir' });
     const [avant, fuite, encore, repris] = tranches();
-    expect(genres.filter((k) => k === 'volTempete'), 'la fuite ne se rejoue pas').toHaveLength(1);
+    expect(genres.filter((k) => k === 'volTempete'), 'se poser se retente à chaque revue').toHaveLength(2);
     expect(avant.km).toBeCloseTo(42 * 0.8);
     expect([fuite.tempete, encore.tempete, repris.tempete]).toEqual(['fuir', 'fuir', undefined]);
     expect(fuite.km + encore.km).toBeCloseTo(-avant.km);
@@ -315,9 +315,28 @@ describe('la tempête, au bord des tranches', () => {
     aQuai({ km: 500, heure: 11 * HEURE });
     decolle(['fort', 'contraire']);
     revues = [FORCIT];
-    joueLeJour({ volDecollage: RATE });
+    const genres = joueLeJour({ volDecollage: RATE });
+    expect(genres.filter((k) => /^vol(Decollage|Guet|Tempete|Atterrissage)/.test(k))).toEqual(['volDecollage']);
     expect(tranches().every((tr) => !tr.propulsion && tr.km === 0)).toBe(true);
     expect(get().travelPlan?.air?.altitude).toBe(0);
+  });
+
+  it('retardé jusqu’à midi pile, il attend au sol que la tempête levée à midi tombe, puis s’envole sans nouveau Test', () => {
+    aQuai({ km: 500, heure: 11 * HEURE });
+    decolle(['fort', 'contraire']);
+    const de = jusquA('volDecollage').target! + 1;
+    revues = [FORCIT, BASCULE];
+    const genres = joueLeJour({ volDecollage: de });
+    expect(genres.filter((k) => /^vol(Decollage|Tempete|Atterrissage)/.test(k))).toEqual(['volDecollage']);
+    expect(tranches().map((tr) => [tr.minutes / HEURE, tr.km > 0])).toEqual([[1, false], [6, false], [6, true], [5, true]]);
+  });
+
+  it('retardé jusqu’au soir d’un seul pilote, il reste au sol : ni vol, ni atterrissage à rater', () => {
+    aQuai({ km: 500, heure: 17 * HEURE, pilotes: 1 });
+    decolle();
+    expect(joueLeJour({ volDecollage: RATE, volAtterrissage: RATE })).not.toContain('volAtterrissage');
+    expect(get().travelPlan).toMatchObject({ kmDone: 0, air: { altitude: 0 } });
+    expect(get().vessel?.wounds).toBeUndefined();
   });
 
   it('fuir par vent de côté allonge la route, sans rien reprendre du chemin fait', () => {

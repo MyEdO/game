@@ -73,7 +73,7 @@ export type SeaEventDef = SeaEventsData['boardEvents']['entries'][number];
 /** Palier du VOYAGE RAPIDE (MDG 15 l.33-37), joué par `runFlow` (`consequence`). */
 export type FastVoyagePalier = SeaEventsData['fastVoyage']['entries'][number];
 
-/** Palier de SURCHARGE de la cale (MDG 12 l.70-75 ; EER p.37) : `pctDepuis` = seuil en % de la Contenance, strict sauf `seuilInclus`,
+/** Palier de SURCHARGE de la cale (MDG 12 l.70-75 ; EER 014 l.37) : `pctDepuis` = seuil en % de la Contenance, strict sauf `seuilInclus`,
  *  `mMod`/`drDeManoeuvre` = −M et −DR Manœuvre appliqués au navire. */
 type BaremeDeSurcharge = SeaCargoData['surcharge'];
 type OverloadPalier = BaremeDeSurcharge['paliers'][number];
@@ -107,11 +107,11 @@ export const commerceDOpportunite = (cat: Catalogue): SeaCargoData['opportunite'
  *  dernière bande est OUVERTE, MDG 15 l.383 « 4 ou plus »). */
 const bandesDuPrixDOffre = memoParIdentite((cat: Catalogue) => tableOuverte(cargaisonsMaritimes(cat).vente.prixDOffre));
 
-// ── Surcharge de la cale (MDG 12 l.70-75 ; EER p.37) ───────────────────────────────────────────
+// ── Surcharge de la cale (MDG 12 l.70-75 ; EER 014 l.37) ───────────────────────────────────────────
 
 const surchargeDesBateaux = (cat: Catalogue): BaremeDeSurcharge => cargaisonsMaritimes(cat).surcharge;
 
-/** Le barème de surcharge de chaque procédure de voie. MDG 12 l.70-75 ; EER p.37 */
+/** Le barème de surcharge de chaque procédure de voie. MDG 12 l.70-75 ; EER 014 l.37 */
 const BAREMES_DE_SURCHARGE: Record<ProcedureDeVoie, (cat: Catalogue) => BaremeDeSurcharge> = {
   route: surchargeDesBateaux,
   fleuve: surchargeDesBateaux,
@@ -139,7 +139,7 @@ export interface CargoOverload {
 
 /** Palier de surcharge d'une cale chargée à `enc` Enc pour une Contenance `capacity`, au barème de la `procedure` de sa
  *  voie. Seuils STRICTS, ou inclus où le barème le dit (fraction non arrondie pour éviter le faux palier aux bornes).
- *  MDG 12 l.70-75 ; EER p.37. PUR. */
+ *  MDG 12 l.70-75 ; EER 014 l.37. PUR. */
 export function cargoOverload(enc: number, capacity: number, procedure: ProcedureDeVoie, cat: Catalogue = catalogueDuProcessus()): CargoOverload {
   const ratio = capacity > 0 ? enc / capacity : 0;
   const { paliers, seuilInclus, pctPlafond } = BAREMES_DE_SURCHARGE[procedure](cat);
@@ -156,7 +156,7 @@ export function cargoOverload(enc: number, capacity: number, procedure: Procedur
 }
 
 /** Enc entier maximum SANS surcharge : sous le premier palier du barème de la `procedure` (`cargoOverload`), au plus le
- *  plafond dur. MDG 12 l.70-75 ; EER p.37. PUR. */
+ *  plafond dur. MDG 12 l.70-75 ; EER 014 l.37. PUR. */
 export function overloadNominalMaxEnc(capacity: number, procedure: ProcedureDeVoie, cat: Catalogue = catalogueDuProcessus()): number {
   const { pctPlafond, paliers, seuilInclus } = BAREMES_DE_SURCHARGE[procedure](cat);
   const seuil = Math.min(pctPlafond, ...paliers.map((p) => p.pctDepuis));

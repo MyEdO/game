@@ -16,7 +16,7 @@ const source = { book: 'livre-aerien-de-test', page: 1 };
 const de = { n: 1, sides: 10 };
 const fleuve = { dice: de };
 
-/** Le tableau des vents. EER p.37 */
+/** Le tableau des vents. EER 014 l.17-23 */
 const EFFETS: Record<string, Record<'arriere' | 'cote' | 'contraire', EffetDuVentEnVol>> = {
   calme: { arriere: {}, cote: {}, contraire: {} },
   leger: { arriere: { pourcentage: 5 }, cote: {}, contraire: { pourcentage: -5 } },
@@ -31,9 +31,10 @@ const AIR = {
   louvoyage: { difficulty: 'accessible' as const, source }, decollageEtAtterrissage: { difficulty: 'accessible' as const, source },
   tenirLAir: { difficulty: 'complexe' as const, source }, guet: { difficulty: 'intermediaire' as const, source },
   altitudeDeCroisiere: 100, tempete: { altitudePerdue: { dice: { n: 2, sides: 10 } }, facteurDeCarburant: 2, source, maison: 'test' },
-  surcharge: { pctPlafond: 150, seuilInclus: true as const, paliers: [1, 2, 3, 4, 5].map(palier), source },
+  surcharge: { pctPlafond: 150, seuilInclus: true, paliers: [1, 2, 3, 4, 5].map(palier), source },
   rate: { heuresParDR: 1, heuresAuMoins: 1, degatsDeCoque: { dice: de }, source, maison: 'Raté du témoin' },
   heuresParPilote: { heures: 12, maison: 'Quart du témoin' },
+  pilotage: { drAuMoins: 0, maison: 'Pilotage du témoin' },
   remorquage: { kmh: 2, heuresParJour: 6, maison: 'Halage du témoin' },
 };
 
@@ -104,7 +105,7 @@ const cat = catalogueDeTest({
   },
 });
 
-describe('le tableau des vents en vol (EER p.37)', () => {
+describe('le tableau des vents en vol (EER 014 l.17-23)', () => {
   const cellules = Object.entries(EFFETS).flatMap(([force, rangee]) => Object.entries(rangee).map(([dir, effet]) => ({ force, dir: dir as 'arriere' | 'cote' | 'contraire', effet })));
 
   it.each(cellules)('$force, $dir', ({ force, dir, effet }) => {
@@ -140,7 +141,7 @@ describe('le tableau des vents en vol (EER p.37)', () => {
   });
 });
 
-describe('le carburant (EER p.38 ; DPG p.109-110)', () => {
+describe('le carburant (EER 014 l.43 ; DPG 29 l.52, l.66)', () => {
   const CHARBON = { heures: 6, cargaison: { cargaison: { id: TOURBE }, enc: 10 } };
 
   it('une journée de vapeur brûle 40 Enc, d’un trait ou en tranches', () => {
@@ -167,7 +168,7 @@ describe('le carburant (EER p.38 ; DPG p.109-110)', () => {
   });
 });
 
-describe('la surcharge d’un aéronef (EER p.37)', () => {
+describe('la surcharge d’un aéronef (EER 014 l.37)', () => {
   const dr = (enc: number) => cargoOverload(enc, 120, 'air', cat).drDeManoeuvre;
 
   it('−1 DR par tranche pleine de 10 % d’excédent, sans perte de Mouvement', () => {
@@ -191,7 +192,7 @@ describe('le pilote', () => {
     expect([drs(pilote(VOILE_D_AERONEF), ZEPPELIN, 125), drs(pilote(VOILE_D_AERONEF, FORGE), ZEPPELIN, 125)]).toEqual([[-2, -2], [-2]]);
   });
 
-  it('raté, il perd une heure par DR d’échec, une au moins, et la coque souffre à l’Échec stupéfiant (DPG p.80)', () => {
+  it('raté, il perd une heure par DR d’échec, une au moins, et la coque souffre à l’Échec stupéfiant (DPG 29 l.21)', () => {
     expect([issueDuVolRate({ sl: 0, roll: null }, cat), issueDuVolRate({ sl: -3, roll: 87 }, cat), issueDuVolRate({ sl: -6, roll: 97 }, cat)])
       .toEqual([{ heures: 1 }, { heures: 3 }, { heures: 6, degatsDeCoque: de }]);
   });

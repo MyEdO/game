@@ -703,7 +703,7 @@ export function vivresAchetables(vessel: CampaignVessel, facteurAliments = 1, ca
 }
 
 /** Les marchandises que brûlent les propulsions du navire, leur prix de la saison en CO par point d'Enc ; celle dont le
- *  prix se tire aux dés n'a de prix qu'à l'étal. EER p.38 ; MSRC 13 l.80-91 */
+ *  prix se tire aux dés n'a de prix qu'à l'étal. EER 014 l.43 ; MSRC 13 l.80-91 */
 function carburantsAchetables(s: Jeu, vessel: CampaignVessel, cat: Catalogue): { id: Id<'cargo'>; prixGold: number }[] {
   const saison = currentSeason(s.gameTime, cat);
   const brulees = propulsionsDuNavire(vessel.vehicleId, vessel.upgrades, premiereVoie(vessel.vehicleId, cat), cat)
@@ -718,7 +718,7 @@ function carburantsAchetables(s: Jeu, vessel: CampaignVessel, cat: Catalogue): {
  *  tonneaux d'eau douce au prix du catalogue et `carburants` (`carburantsAchetables`), dans un lieu qui commerce
  *  (`commerceDuLieu`) ; `refus` est `null` quand l'achat passe, `refusDuCarburant` avant toute quantité.
  *  SOURCE UNIQUE d'`avitaillerLeNavire` et de l'écran d'escale. PUR.
- *  LDB 22 l.64 ; CRB 046 l.89 ; MDG 14 l.238, l.248-252 ; MDG 15 l.262 ; EER p.38 */
+ *  LDB 22 l.64 ; CRB 046 l.89 ; MDG 14 l.238, l.248-252 ; MDG 15 l.262 ; EER 014 l.43 */
 export interface DevisDAvitaillement {
   vivres: { id: Id<'trapping'>; prix: Money }[]; tonneau: Money; carburants: { id: Id<'cargo'>; prixGold: number }[]; total: Money;
   refus: RaisonDuRefus | null; refusDuCarburant: RaisonDuRefus | null;
@@ -758,7 +758,7 @@ export function devisDAvitaillement(s: Jeu & Partial<CatalogueDeLaPartie>, quant
 
 /** AVITAILLEMENT de la cale à quai : le groupe paie le devis (`devisDAvitaillement`), chaque vivre va à sa part des
  *  vivres de la cale, les tonneaux à son eau douce, chaque carburant à sa cargaison. Renvoie le journal.
- *  MDG 14 l.238-252 ; MDG 15 l.262 ; EER p.38 */
+ *  MDG 14 l.238-252 ; MDG 15 l.262 ; EER 014 l.43 */
 export function avitaillerLeNavire(get: Get, set: Set, quantites: QuantitesDeVivres, tonneaux: number, carburants: QuantitesDeCarburant = {}): EntreeDuJournal[] {
   const devis = devisDAvitaillement(get(), quantites, tonneaux, carburants);
   if (devis.refus) { refuserGeste(get, set, devis.refus); return []; }

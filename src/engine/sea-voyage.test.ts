@@ -51,7 +51,7 @@ const cat = catalogueDeTest({
       ragotSiSurplus: { difficulty: 'tresDifficile', cibleParTaille: 5 },
       drDuVendeur: { sansProduction: 1, demande: 1, production: -2, surplus: -3 }, pctDeBradage: 25, source,
     },
-    surcharge: { pctPlafond: 150, paliers: [], source },
+    surcharge: { pctPlafond: 150, seuilInclus: false, paliers: [], source },
     opportunite: {
       encInvestiMax: true, test: { skill: { id: 'marchandage' }, difficulty: 'complexe' }, drCible: 10, tentativesMax: 3,
       outcomes: [
@@ -125,7 +125,7 @@ it('la disponibilité, le Marchandage, le seuil de surcharge et le plafond de la
         ragotSiSurplus: { difficulty: 'intermediaire', cibleParTaille: 10 },
         drDuVendeur: { sansProduction: 0, demande: 0, production: 0, surplus: 0 }, pctDeBradage: 0, source,
       },
-      surcharge: { pctPlafond: plafond, paliers: [{ id: 'surcharge-de-test', pctDepuis: seuil, label: 'Surcharge de test', mMod: -1, drDeManoeuvre: -1 }], source },
+      surcharge: { pctPlafond: plafond, seuilInclus: false, paliers: [{ id: 'surcharge-de-test', pctDepuis: seuil, label: 'Surcharge de test', mMod: -1, drDeManoeuvre: -1 }], source },
       opportunite: {
         encInvestiMax: false, test: { skill: { id: 'marchandage' }, difficulty: 'intermediaire' },
         drCible: 10, tentativesMax: 1, outcomes: [], source,

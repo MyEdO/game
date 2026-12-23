@@ -1,5 +1,5 @@
 /**
- * « Le Loup du Ciel » : un dirigeable nain mène le groupe de Karak Skygg à Middenheim. EER p.37-38 ; DPG p.107-110
+ * « Le Loup du Ciel » : un dirigeable nain mène le groupe de Karak Skygg à Middenheim. EER 014 l.5-45 ; DPG 29 l.21-40
  * La distance, les Compétences ajoutées, les marchés et l'or sont des valeurs d'ADAPTATION du scénario.
  */
 import type { FabriqueDId } from '../../engine/fabriqueDId';
@@ -76,8 +76,7 @@ export const scenario: TestScenario = {
     }),
     vessel: {
       vehicleId: 'dirigeable-moyen', label: 'Le Loup du Ciel',
-      morale: { score: 75, lastMoraleWeek: 0, factors: [] },
-      // EER p.38
+      // EER 014 l.43
       cargo: [{ uid: idNeuf('it'), cargoId: 'charbon', enc: 90, basePriceGold: 0.4 }],
     },
   }),

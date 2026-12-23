@@ -28,7 +28,7 @@ export const propulsionApporteeSchema = structureDuDomaine(nommerChamps(z.strict
 }), { propulsion: { label: 'Propulsion' }, m: { label: 'Mouvement par voie' } }), { raison: 'la propulsion qu’une Amélioration de navire ajoute', ticket: 7491 });
 
 /** Ce que brûle une propulsion : `cargaison.enc` de cette marchandise de la cale par `heures`, ou, sans cargaison, un
- *  réservoir qui tient `heures`. EER p.38 ; DPG p.109-110 */
+ *  réservoir qui tient `heures`. EER 014 l.43 ; DPG 29 l.52, l.66 */
 const carburantSchema = nommerChamps(z.strictObject({
   heures: z.number().positive(),
   cargaison: nommerChamps(z.strictObject({ cargaison: ref('cargo'), enc: z.number().positive() }), {
@@ -62,10 +62,10 @@ export const profilDePropulsionSchema = nommerChamps(affinerAvecCatalogues(
 });
 
 /** Le barème de surcharge des navires d'une procédure de voie, lu par `cargoOverload` : ses paliers en % de la Contenance,
- *  franchis au-delà de leur seuil, ou dès lui sous `seuilInclus`. MDG 12 l.68-77 ; EER p.37 */
+ *  franchis au-delà de leur seuil, ou dès lui sous `seuilInclus`. MDG 12 l.68-77 ; EER 014 l.37 */
 export const baremeDeSurchargeSchema = nommerChamps(z.strictObject({
   pctPlafond: z.number(),
-  seuilInclus: z.literal(true).optional(),
+  seuilInclus: z.boolean(),
   paliers: z.array(
     nommerChamps(z.strictObject({ id: z.string(), pctDepuis: z.number(), label: z.string(), mMod: z.number(), drDeManoeuvre: z.number() }), {
       id: { label: 'Identifiant' },
@@ -85,12 +85,12 @@ export const baremeDeSurchargeSchema = nommerChamps(z.strictObject({
   maison: { label: 'Arbitrage maison' },
 });
 
-/** La Compétence sans laquelle le pilote d'un véhicule subit `dr`. EER p.37 */
+/** La Compétence sans laquelle le pilote d'un véhicule subit `dr`. EER 014 l.7 */
 export const savoirDuPiloteSchema = structureDuDomaine(nommerChamps(z.strictObject({ competence: refOuSpec('skill'), dr: z.number().int().negative() }), {
   competence: { label: 'Compétence' }, dr: { label: 'DR sans elle' },
 }), { raison: 'le savoir qu’un véhicule demande à son pilote', ticket: 7421 });
 
-/** Une cellule du tableau des vents en vol. EER p.37 */
+/** Une cellule du tableau des vents en vol. EER 014 l.17-23 */
 export const effetDuVentEnVolSchema = structureDuDomaine(nommerChamps(z.strictObject({
   pourcentage: z.number().optional(),
   louvoyage: z.literal(true).optional(),
@@ -101,12 +101,17 @@ export const effetDuVentEnVolSchema = structureDuDomaine(nommerChamps(z.strictOb
   tempete: { label: 'Tempête' },
 }), { raison: 'une cellule du tableau des vents en vol', ticket: 7421 });
 
-/** Un Test du vol et sa Difficulté. EER p.37 ; DPG p.80 */
+/** Un Test du vol et sa Difficulté. EER 014 l.13, l.28-29 ; DPG 29 l.21 */
 export const testDuPiloteSchema = structureDuDomaine(nommerChamps(z.strictObject({ difficulty: difficultySchema, source: sourceRefSchema, maison: maisonSchema.optional() }), {
   difficulty: { label: 'Difficulté' }, source: { label: 'Source' }, maison: { label: 'Arbitrage maison' },
 }), { raison: 'un Test de la navigation aérienne', ticket: 7421 });
 
-/** Ce que coûte de tenir l'air : l'altitude perdue au Test raté, le carburant brûlé dans tous les cas. EER p.37-38 */
+/** Les DR qu'un Test du pilote réussi doit tenir. */
+export const reussiteDuPiloteSchema = structureDuDomaine(nommerChamps(z.strictObject({ drAuMoins: z.number().int(), maison: maisonSchema }), {
+  drAuMoins: { label: 'DR au moins' }, maison: { label: 'Arbitrage maison' },
+}), { raison: 'la réussite d’un Test de pilotage pénalisé', ticket: 7421 });
+
+/** Ce que coûte de tenir l'air : l'altitude perdue au Test raté, le carburant brûlé dans tous les cas. EER 014 l.29, l.43 */
 export const tempeteEnVolSchema = structureDuDomaine(nommerChamps(z.strictObject({
   altitudePerdue: tirageSchema, facteurDeCarburant: z.number().min(1), source: sourceRefSchema, maison: maisonSchema,
 }), {
@@ -116,7 +121,7 @@ export const tempeteEnVolSchema = structureDuDomaine(nommerChamps(z.strictObject
   maison: { label: 'Arbitrage maison' },
 }), { raison: 'la tempête en vol', ticket: 7421 });
 
-/** Ce que coûte un décollage ou un atterrissage raté. DPG p.80 */
+/** Ce que coûte un décollage ou un atterrissage raté. DPG 29 l.21 */
 export const volRateSchema = structureDuDomaine(nommerChamps(z.strictObject({
   heuresParDR: z.number().positive(), heuresAuMoins: z.number().positive(), degatsDeCoque: tirageSchema, source: sourceRefSchema, maison: maisonSchema,
 }), {

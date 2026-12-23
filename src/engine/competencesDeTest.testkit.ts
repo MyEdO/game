@@ -1,7 +1,7 @@
 /**
  * Les Compétences que déclarent les suites du Test de compétence (`skills.ts`) : le minimum que lisent la
  * Caractéristique d'un Test, son accès, ses Spécialisations sœurs, le déplacement, la Caractéristique alternative
- * sous règle optionnelle, l'Avantage cumulé et la substitution sociale. LDB 09 l.17-30, l.294, l.305-308, l.358, l.571 ; DPG p.80
+ * sous règle optionnelle, l'Avantage cumulé et la substitution sociale. LDB 09 l.17-30, l.294, l.305-308, l.358, l.571 ; DPG 21 l.31-33
  */
 import { REGLES_DES_FLUX, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 

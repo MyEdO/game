@@ -58,7 +58,7 @@ export interface PropulsionDuNavire {
   rig: ShipRig;
   /** MDG 12 l.41 ; apportée par un Trait : celui de la première de conception (#2853, lecture 2). */
   crew: number;
-  /** EER p.38 ; DPG p.109-110 */
+  /** EER 014 l.43 ; DPG 29 l.52, l.66 */
   carburant?: NonNullable<VehicleData['propulsions']>[number]['carburant'];
 }
 

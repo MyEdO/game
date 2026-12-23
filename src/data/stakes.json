@@ -2327,7 +2327,7 @@
     "type": "stakes",
     "label": "Décollage",
     "cascade": "voyage",
-    "template": "Échec : une heure perdue par DR d’échec ; Échec stupéfiant : la coque est abîmée.",
+    "template": "Échec ou DR négatif : une heure perdue par DR d’échec ; Échec stupéfiant : la coque est abîmée.",
     "form": "descripteur",
     "source": {
       "book": "guide-des-nains",
@@ -2343,7 +2343,7 @@
     "type": "stakes",
     "label": "Atterrissage",
     "cascade": "voyage",
-    "template": "Échec : une heure perdue par DR d’échec ; Échec stupéfiant : la coque est abîmée.",
+    "template": "Échec ou DR négatif : une heure perdue par DR d’échec ; Échec stupéfiant : la coque est abîmée.",
     "form": "descripteur",
     "source": {
       "book": "guide-des-nains",
@@ -2359,7 +2359,7 @@
     "type": "stakes",
     "label": "Atterrissage dans la tempête",
     "cascade": "voyage",
-    "template": "Échec : l’appareil reste en vol et doit tenir l’air.",
+    "template": "Échec ou DR négatif : l’appareil reste en vol et doit tenir l’air.",
     "form": "descripteur",
     "source": {
       "book": "empire-en-ruine",
@@ -2375,7 +2375,7 @@
     "type": "stakes",
     "label": "Louvoyage en vol",
     "cascade": "voyage",
-    "template": "Réussi : +{pourcentageDuVent} % de vitesse ; échec : +0 %.",
+    "template": "Réussi : +{pourcentageDuVent} % de vitesse ; échec ou DR négatif : +0 %.",
     "form": "descripteur",
     "source": {
       "book": "empire-en-ruine",
@@ -2391,7 +2391,7 @@
     "type": "stakes",
     "label": "Tenir l’air",
     "cascade": "voyage",
-    "template": "Échec : l’appareil perd de l’altitude.",
+    "template": "Échec ou DR négatif : l’appareil perd de l’altitude.",
     "form": "descripteur",
     "source": {
       "book": "empire-en-ruine",

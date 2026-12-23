@@ -826,7 +826,7 @@ describe('Codex — Demeures célestes', () => {
   });
 });
 
-describe('la fiche d’un véhicule dit ce qu’il brûle et le savoir de son pilote (EER p.37-38 ; DPG p.109-110)', () => {
+describe('la fiche d’un véhicule dit ce qu’il brûle et le savoir de son pilote (EER 014 l.7, l.43 ; DPG 29 l.52, l.66)', () => {
   it.each([
     ['dirigeable-petit', ['7 Enc de Charbon par 6 h'], '−3 DR sans Savoir (Ingénierie)'],
     ['gyrocoptere', ['Réservoir de 8 h'], undefined],

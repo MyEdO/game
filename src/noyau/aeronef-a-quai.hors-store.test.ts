@@ -1,4 +1,4 @@
-/** Un aéronef posé en un lieu, et le carburant que tout navire y embarque : EER p.38 ; DPG p.80 ; MSRC 07 l.109-111 */
+/** Un aéronef posé en un lieu, et le carburant que tout navire y embarque : EER 014 l.43 ; DPG 29 l.21 ; MSRC 07 l.109-111 */
 import { describe, expect, it } from 'vitest';
 import { catalogueAvec } from '../data/catalogueAvec.testkit';
 import type { LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
