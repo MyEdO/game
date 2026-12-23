@@ -322,13 +322,6 @@
     "bloque": "L'ordre donné à la bête et ses Tests (DSLF 127 l.37-41) ne se jouent pas."
   },
   {
-    "id": "4e/chasse#braconnage-tolerance-gangs-et-peines",
-    "type": "raw.manifest",
-    "label": "Braconnage : tolérance, gangs et peines",
-    "ticket": "#7466",
-    "bloque": "La peine du braconnier (DSLF 132 l.87) n'est lue nulle part ; elle attend les crimes et l'arrestation de #7420."
-  },
-  {
     "id": "4e/contacts#contacts-en-exemple-example-contacts",
     "type": "raw.manifest",
     "label": "Contacts en exemple (Example Contacts)",

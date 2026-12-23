@@ -53,6 +53,7 @@ import {
 import { designerHerosSchema, documentSchema, poserEtatSchema, revealClueSchema } from '../grammaire/campagne';
 import { affinerAvecCatalogues, idDActeur, idDe, recordDIds, ref, refs, refOuSpec, refTypee } from '../grammaire/ref';
 import { typeDePossessionSchema } from '../grammaire/reference';
+import { graviteSchema } from '../grammaire/justice';
 import { LIEUX_DU_PROJET } from '../grammaire/route';
 import {
   customStatblockSchema,
@@ -356,10 +357,18 @@ export const recolterSchema = nommerChamps(z.strictObject({
 }), { type: { label: "type"  }, coutEnDR: { label: "coût en DR par Disponibilité" } });
 
 /** Le porteur du Flow enchaîne jusqu'à `tests` Tests de l'Activité `activite`, chacun sur le gibier qu'il choisit avant lui,
- *  et leurs prises s'ajoutent. DSLF 121 l.13-17 ; MyEdO/game#7466 */
+ *  et leurs prises s'ajoutent. `domaine` : la chasse se fait sur les terres gardées d'un seigneur ; elle n'offre que le petit
+ *  gibier et le gibier noble (`gibier.noble`), celui-ci plus facile de `crans`, chaque prise est un délit, et sa `ronde` se
+ *  tire après chaque Test tant que le chasseur en répond. DSLF 121 l.13-17 ; DSLF 132 l.87 ; MyEdO/game#7466 */
 export const chasserSchema = nommerChamps(z.strictObject({
   type: z.literal('chasser'), activite: ref('activity'), tests: z.int().min(1),
-}), { type: { label: "type" }, activite: { label: "Activité de chasse" }, tests: { label: "Tests au plus" } });
+  domaine: nommerChamps(z.strictObject({
+    crans: z.int().min(1), delit: graviteSchema, delitNoble: graviteSchema, ronde: ref('table', undefined, 'tiree'),
+  }), {
+    crans: { label: "crans de facilité du gibier noble" }, delit: { label: "délit au petit gibier" }, delitNoble: { label: "délit au gibier noble" },
+    ronde: { label: "table de la ronde", hint: "Elle solde le délit quand le chasseur est pris" },
+  }).optional(),
+}), { type: { label: "type" }, activite: { label: "Activité de chasse" }, tests: { label: "Tests au plus" }, domaine: { label: "terres gardées" } });
 
 /** Ouvre le PORT d'un lieu de la carte du monde — SCRIPTÉ (arrivée mise en scène, cinématique
  *  de quête) sur le MÊME chemin que l'accostage en mer (`openPortAt`, noyau/seaVoyageFlow) : avec profil

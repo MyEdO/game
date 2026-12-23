@@ -438,7 +438,7 @@ Le texte ne dit pas laquelle ni avec quels dressages.
 
 > « In estates by the Reikwald it is seen as sporting to turn a poacher loose at night without weapons, if they can make it back to civilisation without being caught by Forest Goblins or Beastmen they are considered to have earned their reprieve. » — DSLF 132 l.87
 
-La durée du service au culte n'est pas chiffrée. Aucun Test ne règle le risque d'être pris.
+La durée du service au culte n'est pas chiffrée. Aucun Test du livre ne règle le risque d'être pris.
 
 **La proie change le risque** (DSLF 122 l.9-11) :
 
@@ -459,5 +459,7 @@ La durée du service au culte n'est pas chiffrée. Aucun Test ne règle le risqu
 « L'amputation de deux doigts est l'une des peines les plus répandues appliquée à un chasseur surpris en train de braconner. » (LDB 08 l.3488)
 
 *Mort sur le Reik Compagnon* évoque le braconnage du faisan, du cerf ou du sanglier sur les domaines protégés, sans peine chiffrée (MSRC 09 l.110). Le chapitre des lois de DSLF ne nomme pas le braconnage (motif cherché dans DSLF 081-100 : poach) ; ses peines par type de crime sont dans [`catalogue-divers.md`](catalogue-divers.md) § [DSLF 90].
+
+**Lecture du jeu**, maison et révisable (#7466). « Braconner » est une Activité entre deux aventures, là où un Guet veille (`braconner`, `src/data/activities.json`) : trois Tests de chasse au plus, sur des terres gardées qui offrent partout le petit gibier et le gibier noble, petit cerf, grand cerf et sanglier (`gibier.noble`, `src/data/trappings.json`), celui-ci plus facile d'un cran. Une prise est un délit, Mineur au petit gibier, Grave au gibier noble ; un garde-chasse peut passer après chaque Test (`ronde-du-garde-chasse`, `src/data/tables.json`), et le chasseur peut rentrer avant le suivant. Pris pour un délit Grave, il subit une des quatre peines de DSLF 132 l.87 (`peine-du-braconnier`), le service au culte durant trente jours ; pour un délit Mineur, il est seulement chassé des terres (DSLF 122 l.9). Un noble est relâché. Rentré sans avoir été vu, il n'en répond plus. La prise n'est pas confisquée. Les deux doigts de LDB 08 l.3488 ne se jouent pas : la peine est celle de DSLF, chapitre de la chasse.
 
 **Implémente :** [État calculé](../implemente.generated.md#4echassebraconnage-tolerance-gangs-et-peines)

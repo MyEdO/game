@@ -154,6 +154,7 @@ import {
   choixDeRecolte,
   activiteDuChoix,
   flowDeLaChasse,
+  flowDuRetour,
   herbesARecolter,
   RECOLTE,
   RENTRER,
@@ -3447,9 +3448,11 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
     make: (cat) => ({ type: 'chasser', activite: { id: chasseSemee(cat) }, tests: 1 }),
     refusDOuverture: (e, s, porteurId) => {
       const cat = catalogueDu(s);
-      const chasseur = choisirHeros(s, porteurId, undefined);
+      const chasseur = choisirHeros(s, porteurId, porteurId);
       const def = activityById(e.activite.id, cat);
-      return chasseur && def ? refusCandidatActivite(chasseur, def, cat) ?? null : { motif: 'aucuneCible' };
+      if (!chasseur || !def) return { motif: 'aucuneCible' };
+      if (e.domaine && chasseur.casier?.gravite) return { motif: 'repondDUnDelit', qui: nomDe(chasseur) };
+      return refusCandidatActivite(chasseur, def, cat) ?? null;
     },
     apply: (e, env) => {
       const chasseur = env.hero(env.porteurId);
@@ -4001,11 +4004,15 @@ export const TABLES = {
       return { applique: [] };
     },
     /** Le choix d'une chasse : le Flow de son Test et de ce qui reste (`flowDeLaChasse`), sous l'enjeu et la période de
-     *  l'Activité d'interlude qui la porte (`flowDeLActivite`) ; « Rentrer » la clôt. DSLF 121 l.17 */
+     *  l'Activité d'interlude qui la porte (`flowDeLActivite`) ; « Rentrer » la clôt (`flowDuRetour`). DSLF 121 l.17 */
     [CHASSE]: (get, set, step, chasseur) => {
       const { chasse, flowPorteur: porteur } = step.meta ?? {};
-      if (!chasse || !porteur || !chasseur || !step.chosen || step.chosen === RENTRER) return;
+      if (!chasse || !porteur || !chasseur || !step.chosen) return;
       const cat = get().catalogue;
+      if (step.chosen === RENTRER) {
+        jouerFlowEntier(runFlow(get, set, flowDuRetour(chasse), undefined, undefined, porteur));
+        return { applique: [] };
+      }
       const flow = flowDeLaChasse(chasseur, chasse, step.chosen, cat);
       const activite = porteur.activite === undefined ? undefined : activityById(porteur.activite, cat);
       jouerFlowEntier(runFlow(get, set, activite

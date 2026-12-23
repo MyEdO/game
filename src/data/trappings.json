@@ -29259,7 +29259,8 @@
       "difficulty": "complexe",
       "depouille": {
         "id": "depouille-sanglier"
-      }
+      },
+      "noble": true
     },
     "maison": "Encombrement posé sur le repère du passager de taille humaine, Enc 10 (LDB 61 l.17). Valeur maison révisable.",
     "source": {
@@ -29407,7 +29408,8 @@
       "difficulty": "difficile",
       "depouille": {
         "id": "depouille-petit-cerf"
-      }
+      },
+      "noble": true
     },
     "maison": "Encombrement posé sur le repère du passager de taille humaine, Enc 10 (LDB 61 l.17). Valeur maison révisable.",
     "source": {
@@ -29455,7 +29457,8 @@
       "difficulty": "tresDifficile",
       "depouille": {
         "id": "depouille-grand-cerf"
-      }
+      },
+      "noble": true
     },
     "maison": "Encombrement posé sur le repère du passager de taille humaine, Enc 10 (LDB 61 l.17). Valeur maison révisable.",
     "source": {

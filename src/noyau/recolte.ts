@@ -1,8 +1,9 @@
 /**
  * RÉCOLTER ET CHASSER (MyEdO/game#5491, MyEdO/game#7466) : les sites à une journée de marche du groupe, le gibier et les
  * herbes de saison qu'un de leurs milieux abrite, et l'étape de choix qui dépense le DR du Test, une dose de chaque herbe
- * au plus ; l'étape qui choisit le gibier de chaque Test d'une chasse entre deux aventures.
- * MSRC 04 l.57-70 ; DSLF 121 l.13-17 ; DSLF 124 l.30-39
+ * au plus ; l'étape qui choisit le gibier de chaque Test d'une chasse entre deux aventures, et les délits et rondes de celle
+ * qui se fait sur des terres gardées.
+ * MSRC 04 l.57-70 ; DSLF 121 l.13-17 ; DSLF 124 l.30-39 ; DSLF 132 l.87
  */
 import type { Jeu } from './etat';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
@@ -12,11 +13,12 @@ import { betesHorsRencontre } from './monde/combatants';
 import { milieuxAuSite } from './milieuxDeLaCarte';
 import { baseHoursPerDay, devisDeTrajet } from './travelFlow';
 import { arcsDesRoutes, auNouveauMonde, distancesDepuis, ouSeTient, regionDe, type MapRoute, type OuSurLaCarte } from './worldMap';
+import type { GameOp } from '../engine/ops';
 import { trouveDans } from '../engine/milieux';
 import { catalogueDu } from '../engine/catalogueDu';
 import { activityById, travelActivitySpec, voiesDuGibier } from '../engine/activities';
 import { peutTenter } from '../engine/skills';
-import type { ActiviteDuTest } from '../engine/flowCore';
+import { EMPTY_FLOW, type ActiviteDuTest, type Condition } from '../engine/flowCore';
 import { currentSeason, priseDeChasse } from '../engine/travelStages';
 import { libelleDeDifficulte, type Availability, type Combatant } from '../engine/types';
 import type { Effect, Flow } from '../data/schemas/defs-scenes/effets';
@@ -25,7 +27,10 @@ import { garanti } from '../lib/garanti';
 import { isTradable } from '../engine/disponibilite';
 import { coeurDeLaPartie, entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { trappingsEnVente } from '../data/schemas/catalogue/objets';
+import { graviteSchema, type Gravite } from '../data/schemas/grammaire/justice';
+import { libelleDeValeur } from '../data/schemas/grammaire/meta';
 import { t } from '../i18n';
+import type { PlayerText } from '../i18n/playerText';
 
 /** La dépense en cours d'une récolte : le DR qui reste, les herbes encore offertes, le coût en DR de chaque
  *  Disponibilité. */
@@ -129,18 +134,25 @@ export const RENTRER = 'rentrer';
 /** L'option qui chasse le petit gibier. DSLF 121 l.13 */
 export const PETIT_GIBIER = 'petitGibier';
 
-/** Le Test que joue `chasseur` pour la chasse `c` au `gibier`, le petit gibier sans lui (`travelActivitySpec`). */
+/** Le Test que joue `chasseur` pour la chasse `c` au `gibier`, le petit gibier sans lui (`travelActivitySpec`) ; plus facile
+ *  des crans du domaine au gibier visé. */
 function testDeChasse(chasseur: Combatant, c: Chasse, gibier: string | undefined, cat: Catalogue) {
   const def = garanti(activityById(c.activite.id, cat), c.activite.id, 'Activité de chasse');
-  const spec = travelActivitySpec(chasseur, def, { voies: voiesDuGibier(def, gibier, cat) }, cat);
+  const spec = travelActivitySpec(chasseur, def, { voies: voiesDuGibier(def, gibier, cat, c.domaine?.crans) }, cat);
   return { def, spec: garanti(spec?.target == null ? undefined : spec, c.activite.id, 'Test de l’Activité de chasse') };
 }
 
 /** Le choix que fait `chasseur`, porteur du Flow `porteur`, avant un Test de la chasse `c`, sous l'id `id` : le petit gibier,
- *  chaque bête des sites à une journée (`gibierAuxSites`) à sa Difficulté, ou rentrer. DSLF 121 l.13-17 */
+ *  chaque bête des sites à une journée (`gibierAuxSites`), ou le gibier noble sur un domaine, à sa Difficulté et au délit
+ *  qu'il coûte, ou rentrer. DSLF 121 l.13-17 ; DSLF 122 l.11 */
 export function choixDeChasse(s: Jeu & Partial<CatalogueDeLaPartie>, id: string, chasseur: Combatant, porteur: PorteurDuFlow, c: Chasse): ChoiceSpec {
   const cat = catalogueDu(s);
   const difficulte = (gibier?: string) => libelleDeDifficulte(testDeChasse(chasseur, c, gibier, cat).spec.difficulty, coeurDeLaPartie(cat));
+  const gibiers = c.domaine ? trappingsEnVente(cat).filter((o) => o.gibier?.noble).map((o) => o.id) : gibierAuxSites(s, sitesAUneJournee(s));
+  const auDelit = (prise: PlayerText, gibier?: string) => {
+    const delit = delitDeLaPrise(c, gibier);
+    return delit ? t('chasse.delit', { prise, gravite: libelleDeValeur(graviteSchema, delit).toLowerCase() }) : prise;
+  };
   return {
     id,
     kind: CHASSE,
@@ -148,8 +160,8 @@ export function choixDeChasse(s: Jeu & Partial<CatalogueDeLaPartie>, id: string,
     icon: 'action/tirer',
     actorId: chasseur.id,
     options: [
-      { key: PETIT_GIBIER, label: t('chasse.petitGibier', { difficulte: difficulte() }) },
-      ...gibierAuxSites(s, sitesAUneJournee(s)).map((g) => ({ key: g, label: t('chasse.gibier', { gibier: entreeDe('trappings', g, cat)?.label ?? g, difficulte: difficulte(g) }) })),
+      { key: PETIT_GIBIER, label: auDelit(t('chasse.petitGibier', { difficulte: difficulte() })) },
+      ...gibiers.map((g) => ({ key: g, label: auDelit(t('chasse.gibier', { gibier: entreeDe('trappings', g, cat)?.label ?? g, difficulte: difficulte(g) }), g) })),
       { key: RENTRER, label: t('chasse.rentrer') },
     ],
     defaultChoice: PETIT_GIBIER,
@@ -165,18 +177,40 @@ export const activiteDuChoix = (s: Jeu & Partial<CatalogueDeLaPartie>, c: Chasse
 /** Le gibier de l'option `choix` ; aucun au petit gibier. DSLF 121 l.13-15 */
 const gibierDuChoix = (choix: string): string | undefined => (choix === PETIT_GIBIER ? undefined : choix);
 
+/** La gravité du délit que commet la prise de `gibier`, petit gibier sans, à la chasse `c` ; aucun hors d'un domaine.
+ *  DSLF 122 l.9-11 */
+const delitDeLaPrise = (c: Chasse, gibier: string | undefined): Gravite | undefined => (gibier === undefined ? c.domaine?.delit : c.domaine?.delitNoble);
+
+const surLeChasseur = (op: GameOp): Flow => ({ kind: 'effet', effet: { type: 'ops', on: 'heros', ops: [op] } });
+/** Le chasseur répond d'un délit. */
+const REPOND_D_UN_DELIT: Condition = { kind: 'casier', gravite: 'mineur' };
+
+/** Le Flow du retour de la chasse `c` : sur un domaine, le délit resté inconnu s'éteint. DSLF 122 l.9 */
+export const flowDuRetour = (c: Chasse): Flow => (c.domaine ? surLeChasseur({ op: 'delitSolde', issue: 'ignore' }) : EMPTY_FLOW);
+
 /** Le Flow d'un Test de la chasse `c` que joue `chasseur` sur l'option `choix` : la prise à la réussite (`priseDeChasse`),
- *  rien à l'échec, puis la chasse aux Tests qui restent. DSLF 121 l.17 */
+ *  rien à l'échec, puis la chasse aux Tests qui restent, ou le retour (`flowDuRetour`). Sur un domaine, la prise est un délit,
+ *  et la ronde se tire tant que le chasseur en répond ; pris, la ronde a soldé son délit et il ne chasse plus.
+ *  DSLF 121 l.17 ; DSLF 131 l.85 ; DSLF 132 l.87 */
 export function flowDeLaChasse(chasseur: Combatant, c: Chasse, choix: string, cat: Catalogue): Flow {
   const gibier = gibierDuChoix(choix);
   const { def, spec } = testDeChasse(chasseur, c, gibier, cat);
-  const prise = priseDeChasse(garanti(def.fourrage, def.id, 'méthode de fourrage'), gibier, cat);
+  const prise = surLeChasseur(priseDeChasse(garanti(def.fourrage, def.id, 'méthode de fourrage'), gibier, cat));
+  const delit = delitDeLaPrise(c, gibier);
+  const suite: Flow = c.tests > 1 ? { kind: 'effet', effet: { ...c, tests: c.tests - 1 } } : flowDuRetour(c);
   return { kind: 'sequence', etapes: [
     {
       kind: 'test', test: { ...spec.test, difficulty: spec.difficulty },
-      reussite: { kind: 'effet', effet: { type: 'ops', on: 'heros', ops: [prise] } },
-      echec: { kind: 'sequence', etapes: [] },
+      reussite: delit ? { kind: 'sequence', etapes: [prise, surLeChasseur({ op: 'delit', gravite: delit })] } : prise,
+      echec: EMPTY_FLOW,
     },
-    ...(c.tests > 1 ? [{ kind: 'effet' as const, effet: { ...c, tests: c.tests - 1 } }] : []),
+    c.domaine ? {
+      kind: 'si', condition: REPOND_D_UN_DELIT,
+      alors: { kind: 'sequence', etapes: [
+        surLeChasseur({ op: 'tirageCommun', table: c.domaine.ronde, cible: 'heros' }),
+        { kind: 'si', condition: REPOND_D_UN_DELIT, alors: suite, sinon: EMPTY_FLOW },
+      ] },
+      sinon: suite,
+    } : suite,
   ] };
 }
