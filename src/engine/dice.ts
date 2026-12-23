@@ -90,6 +90,12 @@ export interface DiceSpec {
   fois?: number;
   plus?: number;
 }
+
+/** La plage des dés NATURELS que `spec` peut sortir, `n` dés de `sides` faces totalisés. PURE. */
+export function plageNaturelle(spec: DiceSpec): { min: number; max: number } {
+  return { min: spec.n, max: spec.n * spec.sides };
+}
+
 /** Le résultat d'un `DiceSpec` pour un total NATUREL de ses dés : `naturel × fois + plus`. PUR. */
 export const totalDuDe = (dc: DiceSpec, naturel: number): number => naturel * (dc.fois ?? 1) + (dc.plus ?? 0);
 /** Roule un `DiceSpec` (n dés à `sides` faces, × `fois`, + `plus`). PUR (RNG injecté). */

@@ -31,7 +31,7 @@ import { garderLesFichesDesPnj } from './combatPlacement';
 import { testeDeLaCle } from '../engine/skills';
 import type { IdDeVoie } from './designations';
 import { sommeDesModificateursDR, type Combatant, type Difficulty } from '../engine/types';
-import { roll, d100, totalDuDe, type RNG, type DiceSpec } from '../engine/dice';
+import { roll, d100, plageNaturelle, totalDuDe, type RNG, type DiceSpec } from '../engine/dice';
 import { findTableEntry, type DeDeTable } from '../engine/tables';
 import type {
   CascadeStep,
@@ -375,13 +375,6 @@ function tableDuTirage(decl: CascadeTableDecl, cat: Catalogue): TableStepDef {
  *  de saisie. */
 export function tableSpec(decl: CascadeTableDecl, cat: Catalogue = catalogueDuProcessus()): DeDeTable {
   return tableDuTirage(decl, cat).die;
-}
-
-/** PLAGE des dés NATURELS que ce `DiceSpec` peut sortir : `n` dés de `sides` faces, totalisés — de `n`
- *  à `n × sides`. C'est elle qui borne toute SAISIE de dé posé : les faces seules mentiraient dès
- *  qu'un tirage en compte plusieurs (un 2d10 sort 17, aucun d10 ne le fait). PURE. */
-export function plageNaturelle(spec: DiceSpec): { min: number; max: number } {
-  return { min: spec.n, max: spec.n * spec.sides };
 }
 
 /**

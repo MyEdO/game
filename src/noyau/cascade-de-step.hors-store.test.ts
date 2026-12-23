@@ -1,9 +1,9 @@
 import { fixtureText } from '../i18n/fixtureText';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
-import { makeRNG, roll as rollDes, type DiceSpec } from '../engine/dice';
+import { makeRNG, plageNaturelle, roll as rollDes, type DiceSpec } from '../engine/dice';
 import {
-  startCascade, runCascadeImmediate, stepInteraction, stepReady, roulerDe, lireEnTable, plageNaturelle,
+  startCascade, runCascadeImmediate, stepInteraction, stepReady, roulerDe, lireEnTable,
   tableSpec, rollTableStep, tableStepNaturalRange,
 } from './cascade';
 import { dieStep, pushDie } from './rollSeam';

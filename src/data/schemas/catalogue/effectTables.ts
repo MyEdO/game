@@ -1,4 +1,4 @@
-import type { DiceSpec } from '../../../engine/dice';
+import { plageNaturelle, type DiceSpec } from '../../../engine/dice';
 import { tableOuverte, type DeDeTable } from '../../../engine/tables';
 import { garanti } from '../../../lib/garanti';
 import { memoParIdentite } from '../../../lib/memoParIdentite';
@@ -39,7 +39,7 @@ type TableTirable = Extract<Etapes[number]['tirage'], { sur: 'table' }>['table']
 
 /** Le dé et les rangées de la table que tire une étape de générateur ; `undefined` : absente de `cat`, ou non tirable
  *  (`issueDeTable`). LDB 04 l.93-101 */
-export function tableTiree({ type, id }: TableTirable, cat: Catalogue): { die: DiceSpec; entries: readonly { id: string }[] } | undefined {
+export function tableDeLEtape({ type, id }: TableTirable, cat: Catalogue): { die: DiceSpec; entries: readonly { id: string }[] } | undefined {
   if (type === 'especesAleatoires') return entreeDe('especesAleatoires', id, cat);
   const table = entreeDe('effectTables', id, cat);
   const issue = table && issueDeTable(table);
@@ -52,7 +52,7 @@ export function deDeLEtape(etapes: Etapes, id: string, cat: Catalogue): DiceSpec
   const tableDe = (etape: string) => {
     const tirage = etapes.find((e) => e.id === etape)?.tirage;
     const table = tirage && tirage.sur !== 'carrieres' ? (tirage.sur === 'table' ? tirage.table : Object.values(tirage.tables)[0]) : undefined;
-    return table && tableTiree(table, cat);
+    return table && tableDeLEtape(table, cat);
   };
   const tirage = etapes.find((e) => e.id === id)?.tirage;
   if (tirage?.sur !== 'carrieres') return tableDe(id)?.die;
@@ -68,7 +68,7 @@ export function fautesDesDesImposes(gen: EntreeDuDataset<'generateurs'>, des: Re
     if (!etape) return [{ chemin: [id], message: `« ${gen.label} » n’a pas d’étape « ${id} »` }];
     const die = deDeLEtape(gen.etapes, id, cat);
     if (!die) return [];
-    const [min, max] = [die.n, die.n * die.sides];
+    const { min, max } = plageNaturelle(die);
     return de < min || de > max ? [{ chemin: [id], message: `étape « ${etape.label} » : dé ${de} hors de sa table (${min} à ${max})` }] : [];
   });
 }

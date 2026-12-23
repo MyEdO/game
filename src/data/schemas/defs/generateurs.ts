@@ -6,7 +6,7 @@ import { document } from '../grammaire/document';
 import { ouvrirPortees } from '../grammaire/collection-cle';
 import { etapesDuGenerateurSchema, ETAPES_DU_GENERATEUR, sortieDuGenerateurSchema } from '../grammaire/generateur';
 import { affinerAvecCatalogues } from '../grammaire/ref';
-import { tableTiree } from '../catalogue/effectTables';
+import { tableDeLEtape } from '../catalogue/effectTables';
 import { entreeDe, type Catalogue } from '../catalogue/catalogue';
 import { formatDice, type DiceSpec } from '../../../engine/dice';
 import type { z } from 'zod';
@@ -24,7 +24,7 @@ type Dire = (chemin: Chemin, message: string) => void;
 
 /** Le dé et les ids des rangées d'une table, `undefined` si elle ne se tire pas ; une table absente, sa `ref` la refuse. */
 function rangeesDeLaTable({ type, id }: TableTirable, chemin: Chemin, dire: Dire, cat: Catalogue): { die: DiceSpec; ids: string[] } | undefined {
-  const lue = tableTiree({ type, id }, cat);
+  const lue = tableDeLEtape({ type, id }, cat);
   if (!lue && type === 'table' && entreeDe('effectTables', id, cat)) dire(chemin, `table « ${id} » non tirable : une étape tire une table à dé, à enjeu, dont chaque rangée a un id`);
   return lue && { die: lue.die, ids: lue.entries.map((r) => r.id) };
 }
