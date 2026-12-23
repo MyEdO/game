@@ -238,6 +238,8 @@ describe('décor volumique — chaque recette du catalogue et son corps monde', 
       'table-de-pierre', 'banc-de-pierre', 'chaise-de-pierre', 'comptoir-de-pierre', 'fut-en-perce',
       // #7260 — l'auberge de la Lune Rouge.
       'rideau-de-box',
+      // #7260 — les forges des guildes d'Ubersreik.
+      'bac-de-trempe', 'meule-de-remouleur', 'outils-muraux', 'presentoir-de-lames', 'bas-fourneau',
       // #7460 — la jungle et les cités-temples de Lustrie.
       'fromager', 'fougere-arborescente', 'palmier', 'bananier', 'fougeres', 'blocs-moussus', 'stele-glyphee',
       'serpent-de-pierre', 'pilier-glyphe', 'poteau-sculpte', 'pierre-runique', 'recif-de-corail', 'recif-d-ossements',
