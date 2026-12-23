@@ -264,11 +264,11 @@ export interface ActionsDuNoyau extends VerbesDeJet, VerbeDeReglage, VerbeDeChoi
    *  gages (`options.aGages`), sa première semaine se paie d'avance par la compagnie qu'il rejoint, refusé sinon.
    *  LDB 75 l.5 */
   recruterLeHeros: (heros: HerosEngage, compagnie?: IdDeCompagnie, options?: OptionsDeRecrutement) => void;
-  /** Ouvre la création en cours (`Jeu.creation`, #6048) sur le prochain brouillon de la partie, ou sur `brouillon`, au
-   *  siège qui décide, à engager par `entree` (`intentionDEngagement`), ou hors du groupe ; refusée et dite quand une
-   *  autre est en cours, que l'entrée se refuse (`refusDOuvrirLaCreation`) ou l'édition de `brouillon`. Ses gestes sont ceux de sa fenêtre (`fenetreChoisir`, `fenetreValider`,
+  /** Ouvre la création en cours (`Jeu.creation`, #6048) sur le brouillon `depart`, sinon sur le prochain de la partie, au
+   *  siège qui décide, à engager par `entree` (`intentionDEngagement`), ou hors du groupe ; refusée et dite quand une autre
+   *  est en cours, que l'entrée ou l'édition de `depart` se refuse (`refusDOuvrirLaCreation`). Ses gestes sont ceux de sa fenêtre (`fenetreChoisir`, `fenetreValider`,
    *  `fenetreFermer`). */
-  ouvrirLaCreation: (entree: EntreeDeLEngagement, brouillon?: HorsDesignation<CreatorDraft>) => void;
+  ouvrirLaCreation: (entree: EntreeDeLEngagement, depart?: HorsDesignation<CreatorDraft>) => void;
   /** Renvoie un héros du groupe ou de la réserve d'une compagnie (propriétaire seul). */
   renvoyerLeHeros: (herosPlaceId: IdDeHerosPlace) => void;
   /** Compagnies (#5251) : crée une compagnie, la première tenant le groupe, pilotée par un profil du jeu (#5214) ; engage au groupe un héros de la réserve
@@ -287,8 +287,8 @@ export interface ActionsDuNoyau extends VerbesDeJet, VerbeDeReglage, VerbeDeChoi
    *  joue entretien, repas, veille et nuit ; sans logement, il est à la position de sa compagnie (#5302, #5474). */
   installerLeMembre: (membreId: IdDeMembre, logement?: RefDeLieu) => void;
   /** Remplace EN PLACE le héros `heroId` par celui que le noyau bâtit de `heros` (substitution atomique, possession
-   *  transférée au siège qui possédait `heroId` ; ne touche pas la bourse) — créateur (édition) et bouton « Remplacer »
-   *  du slot. */
+   *  transférée au siège qui possédait `heroId`) : un autre héros porte la bourse du remplacé ; le même, édité avant la
+   *  partie seulement, porte celle de son brouillon. */
   remplacerLeHeros: (heroId: IdDeHeros, heros: HerosEngage) => void;
   /** Coop : attribue le héros `heroId` au siège `siege` (`attribuerLeHeros`) ; refusé, et dit, par
    *  `refusDAttribuerLeHeros` (`noyau/sieges.ts`). */
@@ -364,7 +364,7 @@ export interface ActionsDuNoyau extends VerbesDeJet, VerbeDeReglage, VerbeDeChoi
    *  (`marcherLeChemin`), et s'arrête au premier pas qui ne se joue plus. */
   cliquerLaCase: (pt: Pt, entite?: IdDuClic, opts?: OptionsDuClic) => void;
   /** Ouvre ou ferme la porte d'un accès que le mobile du monde emprunte (`portesDuMobile`) : en combat toute porte,
-   *  en exploration une porte fermée. Rend `true` si la porte a bougé. */
+   *  en exploration une porte fermée, ou toute porte du bâti d'une scène au déplacement libre. Rend `true` si la porte a bougé. */
   actionnerLaPorte: (porte: IdDePorte) => boolean;
   /** FRANCHIT l'arête de la case du mobile vers `vers` (case cardinale d'en face) par le `geste` que le joueur choisit
    *  parmi ceux qu'elle offre (`capacitesDuPas`, `aretes.ts`) : du haut d'une escalade, l'escalade ou la chute.
@@ -525,11 +525,14 @@ export interface ActionsDuNoyau extends VerbesDeJet, VerbeDeReglage, VerbeDeChoi
   /** Ouvre l'écran Marché si le groupe est à un Lieu de commerce terrestre de la carte (`MapPlace.market`) ; ses
    *  achats, ventes et bradages sont ses choix (`fenetreChoisir('marcheDeTerre', …)`, comme au port, `cargaison.ts`). */
   ouvrirLeMarche: () => void;
+  /** Cherche une cargaison de contrebande à la halle ouverte (Test de Ragot, Salzenmund 71 l.13), une fois par lieu et par
+   *  jour ; le refus est dit (`refusDeChercherLaContrebande`, `landMarketFlow.ts`). */
+  chercherLaContrebande: () => void;
   /** Transfère `enc` du lot `lotId` vers le porteur CO-LOCALISÉ `toId` (bête/véhicule/navire, #327). */
   deplacerLaCargaison: (lotId: IdDeCargaison, toId: IdDePorteurDeCargaison, enc: number) => void;
   /** Évalue la qualité secrète d'un lot de Vin proposé (Test d'Évaluation, MSRC 13 l.95) ; chaque refus est dit
    *  (`refusDEvaluerLeVin`, `landMarketFlow.ts`). */
-  evaluerLeVin: (cargoId: IdDOffreDeCargaison) => void;
+  evaluerLeVin: (offreId: IdDOffreDeCargaison) => void;
 }
 
 /** Un geste écrit en verbe du noyau et ses arguments, tel qu'un hôte le joue. */

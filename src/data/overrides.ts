@@ -115,6 +115,7 @@ import {
   seaCargo,
   crewMorale,
   landCargo,
+  contrebande,
   GRAPPLE,
   STAKES,
   ACTIONS,
@@ -360,6 +361,8 @@ const OBJECTS = {
   riverNavigation,
   // #3433 : règles de négoce maritime (MDG 15) et terrestre (MSRC 13) — fiches de règle UNIQUES, même patron.
   seaCargo, landCargo,
+  // #7473 : règles de la contrebande (Salzenmund 69, 71) — fiche de règle UNIQUE, même patron.
+  contrebande,
   // Paies et constats du Moral d'équipage (MDG 14) — fiche de règle UNIQUE, même patron.
   crewMorale,
   // #422 (FINAL) : Empoignade (LDB 14) — fiche de règle UNIQUE, même patron.

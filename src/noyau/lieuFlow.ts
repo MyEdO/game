@@ -27,6 +27,7 @@ import {
 } from './compagnies';
 import type { IdDeCompagnie } from './designations';
 import type { RaisonDuRefus } from '../engine/journal';
+import { controlerALEntree } from './controleDeCargaison';
 import { quitterLeTravail } from './travailDesCompagnies';
 import { jouerLaCompagnie, refusDEntretienDu } from './partyFlow';
 import { quitterLaCompagnie, rejoindreLaCompagnie } from './compagnieRejointe';
@@ -98,9 +99,10 @@ import { niveauxEffectifs } from './entreprises';
 import { lieuxDesMandats, offresDesMandats, type EtatDesMandats } from './mandats';
 
 /** Le groupe arrive au lieu `to` au bout d'un trajet ou d'un naufrage : l'état après l'op `deplacerCompagnie` qui l'y
- *  pose (`apresLeDeplacement`), et son écran tient la main. */
+ *  pose (`apresLeDeplacement`), son écran tient la main, et sa cargaison y entre (`controlerALEntree`). */
 export function arriverAuLieu(get: Get, set: Set, to: MapPlace): void {
   set({ ...apresLeDeplacement({ op: 'deplacerCompagnie', vers: { lieu: { id: to.id } } }, get()), lieuOuvert: true });
+  controlerALEntree(get, set);
 }
 
 /** Le patch du groupe qui quitte son lieu et sa scène pour la route : l'état après l'op `deplacerCompagnie` qui le sort
@@ -136,10 +138,16 @@ function apresLeDeplacement(o: OpDeDeplacement, s: EtatDuDeplacement): Pick<Jeu,
   return { ...apres, lieuOuvert: positionDuGroupe(s) === null || lieuOuvert, enSceneDepuis };
 }
 
-/** Joue l'op `o` sur l'état de la partie. */
+/** Joue l'op `o` sur l'état de la partie ; le groupe qui y gagne un lieu, par elle ou emmené par sa compagnie employeur, y
+ *  entre avec sa cargaison (`controlerALEntree`). */
 export function jouerLeDeplacement(get: Get, set: Set, o: OpDeDeplacement): [] {
-  if (refusDuDeplacement(o, get()) === null) quitterLeTravail(get, set, compagnieDeLOp(o, get()));
+  if (refusDuDeplacement(o, get()) !== null) return [];
+  const compagnie = compagnieDeLOp(o, get());
+  quitterLeTravail(get, set, compagnie);
   set(apresLeDeplacement(o, get()));
+  const s = get();
+  const emmeneLeGroupe = compagnie === s.compagnieDuGroupe || compagnie === employeurDuGroupe(s)?.id;
+  if (o.vers !== null && emmeneLeGroupe && positionDuGroupe(s)?.lieu === refDeLieuDe(o.vers).lieu) controlerALEntree(get, set);
   return [];
 }
 

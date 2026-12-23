@@ -31,6 +31,7 @@ export {
   gesteDeDetermination,
   makeRNG,
   idDObjet,
+  ilManqueUnDe,
   isConditionLocked,
   isOutOfAction,
   refusDeDetermination,
@@ -49,7 +50,7 @@ export {
   previsualiserLeTest,
   priestCult,
   testSkillLabel,
-  voiesDuTestDeFlux,
+  tirerLaBourse,
   formatMoney,
   fromBrass,
   prixDAchat,
@@ -63,6 +64,7 @@ export {
   PA_PER_CO,
   type Money,
   type Prix,
+  voiesDuTestDeFlux,
 } from '../../../../src/noyau';
 export { deElide, t } from '../../../../src/i18n';
 export * from './heros';

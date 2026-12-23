@@ -58,7 +58,7 @@ import { distanceDeCombat } from '../monde/footprint';
 import { casesDansLaPorteeSansPlancher, porteeEnCases } from '../../engine/grid';
 import { reculPerturbant, poserLeRecul } from '../combatPlacement';
 import { type Scene } from '../monde/scene';
-import { sceneMetresPerTile } from '../../geometry/grid';
+import { echelleDe } from '../../geometry/grid';
 import { actorIn } from '../monde/combatants';
 import type { FragmentDeTables } from '../tablesPosees';
 import { nomDe } from '../../engine/nom';
@@ -94,7 +94,7 @@ function aurasCouvrant<T extends { radiusMeters: number }>(
     for (const e of effetsAgissants(w)) {
       const aura = lire(e);
       if (!aura) continue;
-      const r = porteeEnCases(aura.radiusMeters, sceneMetresPerTile(scene));
+      const r = porteeEnCases(aura.radiusMeters, echelleDe(scene));
       if (distanceDeCombat(scene, w, target) <= r && distanceDeCombat(scene, w, attacker) > r) out.push(aura);
     }
   }
@@ -250,7 +250,7 @@ function modeDeLaTouche(l: LectureDeTouche): EffetDuMode | null {
  *  LDB 15 l.12 */
 function repoussePerturbante({ etat, attacker, target, res }: LectureDeTouche): ReturnType<EffetDuMode> {
   const meters = Math.max(0, res.netSL);
-  const wanted = casesDansLaPorteeSansPlancher(meters, sceneMetresPerTile(etat.scene));
+  const wanted = casesDansLaPorteeSansPlancher(meters, echelleDe(etat.scene));
   const recul = reculPerturbant(etat, attacker, target, wanted, catalogueDu(etat));
   return {
     issue: { id: 'repoussement', attaquant: nomDe(attacker), cible: nomDe(target), metres: meters, bloque: (recul?.moved ?? 0) < wanted },

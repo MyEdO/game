@@ -13,7 +13,15 @@ import { fenetreADessiner } from '../../src/hote/gestes';
 import { projeter } from '../../src/hote/projection';
 import { ouvrirLeBanc } from '../../src/noyau/banc.testkit';
 import { lesDesA } from '../../src/noyau/battleRng.testkit';
-import { acheterAuMarche, aLaHalleDeTest, auPortDeTest, CONVOI_DE_TEST, marchander, poserLeDeDuMarchandeur } from '../../src/noyau/cargaison.testkit';
+import {
+  acheterAuMarche,
+  aLaHalleDeTest,
+  auPortDeTest,
+  CONVOI_DE_TEST,
+  etapeCourante,
+  marchander,
+  poserLeDeDuMarchandeur,
+} from '../../src/noyau/cargaison.testkit';
 import { avecLaPosition } from '../../src/noyau/compagnies';
 import { emptyScene } from '../../src/noyau/monde/scene';
 import { tousLesHerosDeScenario } from '../../src/scenes/test-scenarios/_heros';
@@ -108,6 +116,16 @@ it('au Marchandage, chaque héros du groupe s’offre à le mener ; le dé posé
   expect(testeurs()).toEqual(heros.map((x) => x.id));
   poserLeDeDuMarchandeur(getState, 1);
   expect(testeurs()).toEqual([]);
+});
+
+it('à la halle, la contrebande se cherche par un geste du milieu, un Test de Ragot du groupe ; le port n’en offre pas', () => {
+  const { getState, page } = ouvrir('halle');
+  const duMilieu = () => [...page().querySelectorAll('#scene-du-commerce [data-jeu]')].filter((e) => (jeuDuClic(e) as Appel | null)?.type === 'chercherLaContrebande');
+  expect(duMilieu()).toHaveLength(1);
+  expect(duMilieu()[0].getAttribute('aria-disabled')).toBeNull();
+  getState().chercherLaContrebande();
+  expect(etapeCourante(getState)).toMatchObject({ kind: 'contrebande-recherche' });
+  expect(ouvrir('port').page().querySelector('[data-jeu*="chercherLaContrebande"]')).toBeNull();
 });
 
 it('le port ouvre ses quatre services ; ce qui se prépare à quai se chiffre avant de se jouer', () => {

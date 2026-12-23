@@ -8,11 +8,17 @@ import { OPTIONAL_RULES } from '../engine/policy';
 import { etatIdsConnus } from '../engine/conditions';
 import { hash32 } from '../lib/hash';
 import { tableTotale } from '../lib/tableTotale';
-import { etatInitialDuJeu, type EtatDeJeu } from './etat';
+import { etatInitialDuJeu, type BattleState, type EtatDeJeu } from './etat';
+import { activeCombatant, teleportationEnTete } from './combatFlow';
+import { mountOf } from './mount';
+import { preparerPoussee } from './pousseeDeCombat';
+import { moveEnv } from './monde/combatGeometry';
+import { moveReachFor } from './monde/path';
+import type { Scene } from './monde/scene';
 import { reposerPaquetDeCampagne } from './monde/registreDesScenes';
 import { catalogueDu } from '../engine/catalogueDu';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
-import { coeurDeLaPartie } from '../data/schemas/catalogue/catalogue';
+import { coeurDeLaPartie, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { snapshotSave, packHouseRules, unpackHouseRules } from './persistance/save';
 import { FORMAT_SAVE } from './persistance/formats.generated';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
@@ -42,7 +48,19 @@ export function instantaneDeLaCoop(etat: EtatDeJeu & CatalogueDeLaPartie): Recor
     : null;
   data.pendingCampaign = stub;
   for (const k of LOCALES_AU_CLIENT) delete data[k];
+  if (etat.battle) data.battle = { ...data.battle as object, reachable: [...etat.battle.reachable] };
   return packHouseRules({ ...data, cadenceHote: cadence() }, etat.catalogue.composition.regles, coeurDeLaPartie(etat.catalogue));
+}
+
+/** La portée posée (`BattleState.reachable`) d'un invité, depuis les entrées `recue` de celle de l'hôte : celle de la
+ *  téléportation ou de la poussée en cours, relue à son état ; au déplacement libre, tout point d'une marche aussi longue. */
+function porteeRecue(battle: BattleState, recue: readonly [string, number][], scene: Scene | null, cat: Catalogue): BattleState['reachable'] {
+  const actif = activeCombatant(battle);
+  if (!recue.length || !scene || scene.deplacement !== 'libre' || !actif?.pos) return new Map(recue);
+  if (battle.action === 'teleportation') return teleportationEnTete(scene, battle, cat).reachable;
+  if (battle.action === 'poussee') return preparerPoussee(battle, scene, actif)?.reachable ?? new Map();
+  const corps = mountOf(battle, actif) ?? actif;
+  return moveReachFor(corps, scene, actif.pos, Math.max(...recue.map(([, cout]) => cout)), moveEnv(scene, battle, corps, cat), cat);
 }
 
 /** Un instantané appliqué : l'état de jeu de l'invité, et ce que sa couture en tire pour son interface. */
@@ -67,6 +85,7 @@ export function appliquerLInstantane(data: Record<string, unknown>, mien: EtatDe
   const etat: EtatDeJeu = {
     ...etatInitialDuJeu(entrant.gameTime ?? mien.gameTime),
     ...entrant,
+    battle: entrant.battle ? { ...entrant.battle, reachable: porteeRecue(entrant.battle, entrant.battle.reachable as unknown as [string, number][], entrant.scene ?? null, catalogueDu(mien)) } : null,
     cadenceHote: CADENCE_MODES.find((mode) => mode === cadenceHote) ?? CADENCE_DEFAULT,
     ...reposerPaquetDeCampagne(entrant.campaignDoc, catalogueDu(mien)),
     ...locales,

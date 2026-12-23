@@ -132,7 +132,7 @@ describe('#1882 — un ennemi authoré NOMME sa fiche', () => {
 describe('MyEdO/game#5786 — `buildEncounter` recopie chaque champ partagé de l’ennemi authoré sur son entité', () => {
   /** Un ennemi authoré qui porte chaque champ qu'il partage avec son entité, rôle de combat compris. */
   const ENNEMI: AuthoredEnemy = {
-    pos: { x: 4, y: 7 },
+    pos: { x: 4, y: 7 }, z: 1,
     creature: { id: 'creature-de-la-fixture' }, vehicule: { id: 'coque-de-la-fixture' }, engin: { id: 'engin-de-la-fixture' },
     statblock: { type: 'statblock', label: 'Statbloc de la fixture', char: { B: 9 } }, presetId: 'preset-de-la-fixture',
     heros: FICHE_DE_HEROS_DE_TEST, crewIds: ['equipage-de-la-fixture'], postes: [{ engin: { id: 'piece-de-la-fixture' }, crewIds: ['equipage-de-la-fixture'] }],

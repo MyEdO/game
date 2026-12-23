@@ -44,8 +44,8 @@ export type TableDesClasses<S = ActionsDuNoyau> = { [A in ActionManuscrite<S>]: 
 export const CLASSE_DES_ACTIONS_DU_NOYAU = {
   // ═══ invité : COMBAT (le clic du champ, les verbes de la barre, les OUVREURS de flux) ═══
   // Le clic du champ (`cliquerLaCase`) : en combat, routé par ce qu'il désigne ; hors combat, le geste du siège du monde
-  // (`netOwnership.ROUTES`).
-  cliquerLaCase: 'invité', effacerLApercu: 'invité',
+  // (`netOwnership.ROUTES`), comme la porte (`actionnerLaPorte`), en combat au siège de l'actif.
+  cliquerLaCase: 'invité', actionnerLaPorte: 'invité', effacerLApercu: 'invité',
   // Les verbes de la barre de l'actif (`VerbesDeLaBarre`), jugés chez l'hôte par l'offre qui les déclare : le siège de
   // l'actif (repli universel). L'armement d'une intention (`armerLIntention`) reste à l'émetteur, plus bas.
   armerLeMode: 'invité', armerLAttaque: 'invité', lancerLAttaqueDeZone: 'invité', prendreLaVisee: 'invité',
@@ -117,10 +117,10 @@ export const CLASSE_DES_ACTIONS_DU_NOYAU = {
   ordonner: 'invité',
   // ═══ monde : la décision de GROUPE hors de tout combattant, au siège du monde (`worldSeat`, #4530, #4813) ═══
   // Exploration : la carte, le lieu, le voyage, la fouille, l'offre d'une entité (pastille), le Test que le monde fixe
-  // (LDB 12 l.137), la porte, le pas, le pivot du regard et le meneur commun.
+  // (LDB 12 l.137), le pas, le pivot du regard et le meneur commun.
   ouvrirLaCarte: 'monde', changerDeCadre: 'monde', ouvrirLeLieu: 'monde', prendreLOffre: 'monde', partirEnVoyage: 'monde', marchanderLeBillet: 'monde',
   reprendreLeVoyage: 'monde', fixerLaCadence: 'monde', fouillerLaPiece: 'monde', jouerAction: 'monde',
-  tenterLeTest: 'monde', actionnerLaPorte: 'monde', avancerDUnPas: 'monde', pivoterLeGroupe: 'monde',
+  tenterLeTest: 'monde', avancerDUnPas: 'monde', pivoterLeGroupe: 'monde',
   designerLeMeneur: 'monde', fixerLaDestinee: 'monde',
   // L'entrée du groupe sur un site, sa sortie (Lustria 84 l.9-11) et son combat contre la garde (Lustria 84 l.44-51).
   entrerAuSite: 'monde', quitterLeSite: 'monde', affronterLaGarde: 'monde',
@@ -128,7 +128,7 @@ export const CLASSE_DES_ACTIONS_DU_NOYAU = {
   // de la réserve (MyEdO/game#5302) : des décisions de groupe, celles du siège du monde.
   creerLaCompagnie: 'monde', changerDeCompagnie: 'monde', installerLeMembre: 'monde',
   // Lieu et bourse du groupe : médecin, échoppe, marché terrestre, cale, port, navire.
-  ouvrirLaBoutique: 'monde', ouvrirLeMarche: 'monde', evaluerLeVin: 'monde',
+  ouvrirLaBoutique: 'monde', ouvrirLeMarche: 'monde', chercherLaContrebande: 'monde', evaluerLeVin: 'monde',
   deplacerLaCargaison: 'monde', ouvrirLePort: 'monde', ouvrirEntretienDuNavire: 'monde', reparerLeNavire: 'monde',
   reparerParLeGroupe: 'monde', carenerLeNavire: 'monde', installerLAmelioration: 'monde', recruterLEquipage: 'monde',
   renvoyerLEquipage: 'monde', avitaillerLeNavire: 'monde',

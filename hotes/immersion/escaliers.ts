@@ -93,41 +93,6 @@ function parcourir(points: Pas[]) {
   return { longueur, position };
 }
 
-export function passageAuPiedDesVis(escaliers: readonly EscalierDuBati[], origine: { x: number; z: number }, mpc: number,
-  oeilM: number, passage: PassageAuRez): PassageAuRez {
-  const marches: [Point, Point][] = [];
-  for (const { visExterieure: vis } of escaliers) {
-    if (!vis) continue;
-    const { trajet, demiLargeur } = vis;
-    let precedente: [Point, Point] | undefined;
-    for (let i = 1; i + 1 < trajet.length && trajet[i][1] <= trajet[0][1] + oeilM + MARGE_SOUS_TOIT_M; i++) {
-      const [x, , z] = trajet[i], dx = trajet[i + 1][0] - x, dz = trajet[i + 1][2] - z;
-      const k = demiLargeur / Math.hypot(dx, dz);
-      const bord = (s: number) => ({ x: (x - origine.x - s * dz) / mpc, y: (z - origine.z + s * dx) / mpc });
-      const marche: [Point, Point] = [bord(k), bord(-k)];
-      if (precedente) marches.push([precedente[0], marche[0]], [precedente[1], marche[1]]);
-      marches.push(marche);
-      precedente = marche;
-    }
-  }
-  if (!marches.length) return passage;
-  const rayon = RAYON_DE_L_OEIL_M / mpc, rayon2 = rayon ** 2;
-  const xs = marches.flat().map((p) => p.x), ys = marches.flat().map((p) => p.y);
-  const gauche = Math.min(...xs) - rayon, droite = Math.max(...xs) + rayon;
-  const haut = Math.min(...ys) - rayon, bas = Math.max(...ys) + rayon;
-  return (de, vers, hors) => {
-    if (!passage(de, vers, hors)) return false;
-    if (Math.max(de.x, vers.x) < gauche || Math.min(de.x, vers.x) > droite
-      || Math.max(de.y, vers.y) < haut || Math.min(de.y, vers.y) > bas) return true;
-    return !marches.some(([a, b]) => {
-      const avant = carreDeLaDistanceAuSegment(de, a, b), apres = carreDeLaDistanceAuSegment(vers, a, b);
-      if (avant < rayon2 && apres > avant && (!avant || !seCoupent(de, vers, a, b))) return false;
-      return apres < rayon2 || seCoupent(de, vers, a, b)
-        || carreDeLaDistanceAuSegment(a, de, vers) < rayon2 || carreDeLaDistanceAuSegment(b, de, vers) < rayon2;
-    });
-  };
-}
-
 /** Une volée suit le secteur des marches entre les deux portions planes du palier. */
 export function suivreLesEscaliers(racine: HTMLElement, camera: PerspectiveCamera, scene: Scene, mpc: number, oeilM: number,
   escaliers: readonly EscalierDuBati[], libreAuRez: PassageAuRez, conduits: readonly Conduit[] = []) {

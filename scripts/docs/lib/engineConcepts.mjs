@@ -110,6 +110,7 @@ export const FILE_CONCEPTS = new Map([
   ['src/engine/inanimate.ts', 'Entités inanimées (véhicules, structures)'],
   ['src/engine/items.ts', 'Objets, possessions'],
   ['src/engine/fauteDeDonnee.ts', "Faute d'une donnée d'auteur, en données, et sa phrase"],
+  ['src/engine/contrebande.ts', "Contrebande : la nature dont un lot répond là où il est, ses papiers déduits"],
   ['src/engine/contacts.ts', "Contacts d'un héros : leurs deux qualités, leur présence, leur évolution"],
   ['src/engine/justice.ts', 'Casier : le délit qui pend, sa gravité, les condamnations, les lieux qui mettent hors la loi'],
   ['src/engine/journal.ts', 'Journal du noyau : ses entrées, que chaque hôte rédige'],
