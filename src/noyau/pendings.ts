@@ -1767,12 +1767,56 @@ export interface DesarmementEnSuspens {
  *  deux Flows OPTIONNELS pour l'étape GÉNÉRIQUE `testDeclenche` (la conséquence `onSuccess`/`onFail`
  *  voyage dans le `meta`, exécutée par l'applier — un Flow est pur-donnée, donc sérialisable). */
 export interface CascadeStepMeta {
-  [key: string]: number | string | boolean | string[] | ModLine[] | LigneDeDR[] | Flow | GameOp[] | OpsCtxPorte | Cloture[]
-    | OpposedFreeze | FreeAttackFreeze | BladeTrapFreeze | ManeuverDefenseFreeze | IdentitesDuChoix | EffectSource
-    | PendingHeal | PendingSurgery
-    | import('./verdictsDInterlude').CibleDeDressage | import('./restFlow').RepriseDuRepos | import('../engine/rest').JourneeVecue | import('./recolte').EtatDeRecolte | import('./recolte').Chasse | Pick<import('./sites').EtatDuSite, 'closes' | 'vague' | 'voieLibre' | 'jour'> | ColonnesDeMutation
-    | readonly import('./bourseFlow').ObjetsDuPrix[] | readonly import('./etatsDesLieux').FretDuPrix[]
-    | IssueDeTest | [import('../engine/flowCore').TriggeredEffect] | DispersionDifferee | DesarmementEnSuspens | QueueDuCoup | MunitionPerdue | CoupALocaliser | CritiqueSansTouche | import('./critiqueDeNavire').FileDeCritiques | SouffleDeSort | CoupRetenu | TraumaInflige | readonly DeclarationDeContreSort[] | ChuteVolontaire | PorteurDuFlow | import('../data/schemas/grammaire/lieu').RefDeLieu | import('./chasse').ActeDeTraque | import('./embuscade').ActeDEmbuscade | import('../engine/contacts').RefDeContact | Readonly<Record<string, number>> | undefined;
+  /** Un type par ligne, triés au nom. #5041 */
+  [key: string]:
+    | import('./embuscade').ActeDEmbuscade
+    | import('./chasse').ActeDeTraque
+    | BladeTrapFreeze
+    | boolean
+    | import('./recolte').Chasse
+    | ChuteVolontaire
+    | import('./verdictsDInterlude').CibleDeDressage
+    | Cloture[]
+    | ColonnesDeMutation
+    | CoupALocaliser
+    | CoupRetenu
+    | CritiqueSansTouche
+    | readonly DeclarationDeContreSort[]
+    | DesarmementEnSuspens
+    | DispersionDifferee
+    | EffectSource
+    | import('./recolte').EtatDeRecolte
+    | Pick<import('./sites').EtatDuSite, 'closes' | 'vague' | 'voieLibre' | 'jour'>
+    | import('./critiqueDeNavire').FileDeCritiques
+    | Flow
+    | FreeAttackFreeze
+    | readonly import('./etatsDesLieux').FretDuPrix[]
+    | GameOp[]
+    | IdentitesDuChoix
+    | IssueDeTest
+    | import('../engine/rest').JourneeVecue
+    | LigneDeDR[]
+    | ManeuverDefenseFreeze
+    | ModLine[]
+    | MunitionPerdue
+    | number
+    | readonly import('./bourseFlow').ObjetsDuPrix[]
+    | OpposedFreeze
+    | OpsCtxPorte
+    | PendingHeal
+    | PendingSurgery
+    | PorteurDuFlow
+    | QueueDuCoup
+    | Readonly<Record<string, number>>
+    | import('../engine/contacts').RefDeContact
+    | import('../data/schemas/grammaire/lieu').RefDeLieu
+    | import('./restFlow').RepriseDuRepos
+    | SouffleDeSort
+    | string
+    | string[]
+    | TraumaInflige
+    | [import('../engine/flowCore').TriggeredEffect]
+    | undefined;
   /** Ce que la règle qui impose la Blessure critique ajoute au jet de son tableau. AA 12 l.57 */
   severite?: number;
   /** La mise de chaque payeur du Commerce d'opportunité, sous de cuivre. MDG 15 l.276 */
