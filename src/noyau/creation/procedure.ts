@@ -50,6 +50,8 @@ export interface ProcedureDeCreation {
   /** Gain du signe astral tiré et gardé ; `null` : l'étape du signe n'existe pas (elle existe sous sa règle
    *  `creation-signes-astraux`). */
   signeAstral: Gain | null;
+  /** Un Talent d'espèce tiré que le héros possède déjà : sa relance s'offre au joueur, ou s'impose. */
+  talentEnDoublon: 'relanceOfferte' | 'relanceImposee';
   competencesDEspece: QuotasDEspece;
   /** Barème des Augmentations de carrière ; `plafondAvecLEspece` : le plafond se lit sur le total espèce + carrière. */
   competencesDeCarriere: BaremeDeCarriere & { plafondAvecLEspece: boolean };
@@ -77,6 +79,7 @@ export const PROCEDURES_DE_CREATION: Readonly<Record<CleDeProgression, Procedure
       points: BORNES_DES_POINTS_LDB,
     },
     signeAstral: { px: XP_STAR_ROLLED }, // ADE II 03 l.30, l.36
+    talentEnDoublon: 'relanceOfferte', // LDB 05 l.484
     competencesDEspece: QUOTAS_D_ESPECE_LDB,
     competencesDeCarriere: { ...BAREME_DE_CARRIERE_LDB, plafondAvecLEspece: false }, // LDB 05 l.535
     reservesDeLEspece: true, // LDB 05 l.426
@@ -95,6 +98,7 @@ export const PROCEDURES_DE_CREATION: Readonly<Record<CleDeProgression, Procedure
       points: { min: 4, max: 16 }, // CRB 014 l.17
     },
     signeAstral: null, // CRB 005 l.11-18
+    talentEnDoublon: 'relanceImposee', // CRB 006 l.29
     competencesDEspece: { plus5: 5, plus3: 0 }, // CRB 008 l.59
     competencesDeCarriere: { quota: 40, plafond: 15, pas: 5, plafondAvecLEspece: true }, // CRB 015 l.7, l.12, l.29
     reservesDeLEspece: true, // CRB 006 l.27

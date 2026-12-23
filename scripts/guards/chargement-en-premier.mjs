@@ -14,12 +14,14 @@
 // composante à 46, et seule la sortie de `gainCorruption` (la Corruption entière : mutation, cascade, seuil) la ramène
 // à 45, sans en sortir `rollFlowSpecs`. Aucun découpage local ne rend le cycle incompilable.
 //
-// Absolue : aucun module n'en est exempté ; les modules de test (`*.test.*`, `*.testkit.*`) sont hors de son champ par
+// Absolue : aucun module n'en est exempté. Tous se chargent d'abord dans un graphe commun, chaque cycle par
+// chacun de ses membres (`modulesSeuls`, #5041) ; ceux qui y échouent, et sous `--tous`, joué par le canari, tous, se
+// chargent chacun dans un graphe neuf, qui fait foi. Les modules de test (`*.test.*`, `*.testkit.*`) sont hors de son champ par
 // leur nature de fichier. Des travailleurs en parallèle chargent chacun un LOT de modules
 // (`scripts/guards/lib/chargementDUnModule.mjs`), chaque lot BORNÉ (`spawnBorne`) : un module qui pend est nommé, le
 // reste de son lot repart. Rend 1 dès qu'un module échoue.
 import '../node-requis.mjs'
-import { mkdtempSync, rmSync } from 'node:fs'
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { availableParallelism, tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -27,7 +29,7 @@ import { COUCHES, dossierDe } from './lib/couches.mjs'
 import { TRAVAIL, depotDe, listerImage } from './lib/gitPorte.mjs'
 import { porteDeTousLesProjets } from './lib/porteDesProjets.mjs'
 import { spawnBorne } from './lib/processusBorne.mjs'
-import { MARQUE_DE_VERDICT } from './lib/chargementDUnModule.mjs'
+import { MARQUE_DES_SEULS, MARQUE_DE_VERDICT } from './lib/chargementDUnModule.mjs'
 import { estFichierVitest, estKitDeTest } from './lib/fichierVitest.mjs'
 import { estModule } from './lib/importGraph.mjs'
 
@@ -40,6 +42,9 @@ const TAILLE_DE_LOT = 40
 
 /** Borne d'un lot : son démarrage (serveur Vite, premier graphe transformé), puis chaque module. */
 const bornesDuLot = (n) => 90_000 + 20_000 * n
+
+/** Borne du chargement d'ensemble (`modulesSeuls`) : démarrage, puis chaque module dans un graphe commun. */
+const borneDEnsemble = (n) => 90_000 + 250 * n
 
 const TRAVAILLEUR = fileURLToPath(new URL('./lib/chargementDUnModule.mjs', import.meta.url))
 
@@ -105,15 +110,31 @@ export async function chargerEnPremier(racine, modules, { parallele = availableP
   return modules.filter((m) => echecs.has(m)).map((module) => ({ module, ...echecs.get(module) }))
 }
 
+/** Les modules qui échouent au chargement d'ensemble de `modules` (`aChargerSeuls`), à rejuger seuls. Un ensemble qui
+ *  pend ou tombe ne dit pas quel module en répond : tous se rejugent. */
+export async function modulesSeuls(racine, modules, { borne = borneDEnsemble } = {}) {
+  const dossier = mkdtempSync(join(tmpdir(), 'chargement-d-ensemble-'))
+  try {
+    const liste = join(dossier, 'modules.json')
+    writeFileSync(liste, JSON.stringify(modules))
+    const r = await spawnBorne({ argv: [TRAVAILLEUR, '--ensemble', racine, liste], fichier: join(dossier, 'sortie.txt'), limiteMs: borne(modules.length), cwd: racine })
+    const ligne = r.code === 0 && r.sortie.split(/\r?\n/).find((l) => l.startsWith(MARQUE_DES_SEULS))
+    return ligne ? JSON.parse(ligne.slice(MARQUE_DES_SEULS.length)) : modules
+  } finally {
+    rmSync(dossier, { recursive: true, force: true })
+  }
+}
+
 /** Le rapport d'un module en échec : son erreur, puis ses lignes de pile. */
 export const rapportDe = ({ module, erreur, pile }) => `  ${module} : ${erreur}\n${pile.map((l) => `      ${l}\n`).join('')}`
 
 if (import.meta.main) {
   const racine = process.cwd()
-  const modules = ZONES.flatMap((z) => modulesDeZone(racine, z))
+  const modules = [...new Set(ZONES.flatMap((z) => modulesDeZone(racine, z)))]
   const t0 = Date.now()
-  const echecs = await chargerEnPremier(racine, modules)
-  const bilan = `${modules.length} modules (${ZONES.map(dossierDe).join(', ')}) chargés en premier, ${echecs.length} échec(s), ${((Date.now() - t0) / 1000).toFixed(1)} s`
+  const seuls = process.argv.includes('--tous') ? modules : await modulesSeuls(racine, modules)
+  const echecs = await chargerEnPremier(racine, seuls)
+  const bilan = `${modules.length} modules (${ZONES.map(dossierDe).join(', ')}), ${seuls.length} rejugé(s) seul(s), ${echecs.length} échec(s), ${((Date.now() - t0) / 1000).toFixed(1)} s`
   if (echecs.length === 0) {
     process.stdout.write(`[noyau:chargement] ${bilan}\n`)
   } else {

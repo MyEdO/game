@@ -196,6 +196,8 @@ export const TYPES = {
   profilDeVoyage: { espace: 'profils-de-voyage.json', catalogue: 'profils de voyage' },
   // MyEdO/game#6459
   lisiere: { espace: 'lisieres.json', catalogue: 'lisières' },
+  // ADE II 04 l.25-36 ; MyEdO/game#738
+  artefact: { espace: 'artefacts.json', catalogue: 'genres d’artefact' },
   // #5599
   doctrine: { espace: 'doctrines.json', catalogue: 'doctrines de combat' },
   serviceDeLieu: { espace: 'lieux-services.json', catalogue: 'services de lieu' },

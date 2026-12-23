@@ -83668,6 +83668,12 @@
        "id": "temple"
       },
       "label": "La chapelle"
+     },
+     {
+      "id": "gisement",
+      "kind": {
+       "id": "gisement"
+      }
      }
     ],
     "tenant": {
@@ -83938,6 +83944,18 @@
        "id": "entrepot"
       },
       "label": "L’entrepôt de la mine"
+     },
+     {
+      "id": "gisement",
+      "kind": {
+       "id": "gisement"
+      }
+     },
+     {
+      "id": "gisement-sous-licence",
+      "kind": {
+       "id": "gisement-sous-licence"
+      }
      }
     ],
     "tenant": {
@@ -84612,6 +84630,18 @@
        "id": "forgeron"
       },
       "label": "La forge"
+     },
+     {
+      "id": "gisement",
+      "kind": {
+       "id": "gisement"
+      }
+     },
+     {
+      "id": "gisement-sous-licence",
+      "kind": {
+       "id": "gisement-sous-licence"
+      }
      }
     ],
     "tenant": {
@@ -84893,6 +84923,18 @@
        "id": "poste-du-guet"
       },
       "label": "Le poste de garde"
+     },
+     {
+      "id": "gisement",
+      "kind": {
+       "id": "gisement"
+      }
+     },
+     {
+      "id": "gisement-sous-licence",
+      "kind": {
+       "id": "gisement-sous-licence"
+      }
      }
     ],
     "tenant": {

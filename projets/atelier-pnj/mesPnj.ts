@@ -264,7 +264,7 @@ export function identiteDuBrouillon(ent: SceneEntity, enveloppe: Omit<PnjGarde, 
     const v = lire(apres);
     return avant && JSON.stringify(lire(avant)) === JSON.stringify(v) ? undefined : { v };
   };
-  const bourseDe = (d: CreatorDraft) => (d.wealthRoll ? etatCivilDuBrouillon(d, catalogue()).bourse : undefined);
+  const bourseDe = (d: CreatorDraft) => etatCivilDuBrouillon(d, catalogue()).bourse ?? undefined;
   const [sexe, nom, physique, bourse] = [change((d) => d.apparence.sex), change((d) => d.label.trim()), change(physiqueEnUneLigne), change(bourseDe)];
   let entite = nomme(sexe ? duSexe(ent, sexe.v) : ent, nom?.v ?? ent.label ?? apres.label);
   const { apparence = '', apparenceDansLEncadre, bourseDansLEncadre, notes: tenues = '', ...reste } = enveloppe;

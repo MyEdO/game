@@ -1,9 +1,9 @@
 import { describe, it, expect } from 'vitest';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
-import { attachMutation } from '../engine/corruption';
+import { attacherLaMutation } from '../engine/items';
 import { desEnSuite } from '../engine/dice.testkit';
 import { ciblePsy } from '../engine/psych/ciblage';
-import { catalogueDeTest } from './schemas/catalogue/catalogueDeTest.testkit';
+import { catalogueDeTest, MAINS_NUES_DE_TEST } from './schemas/catalogue/catalogueDeTest.testkit';
 import { mutationById } from './schemas/catalogue/mutations';
 import { obsessionsDie, tirerUneCible } from './schemas/catalogue/obsessions';
 import { parserSousCatalogue } from './schemas/catalogue/references';
@@ -12,6 +12,7 @@ import { gameOpSchema } from './schemas/grammaire/mecanique';
 const tirage = { pick: 1, table: { id: 'obsessions' } } as const;
 const source = { book: 'livre-de-base', page: 1 } as const;
 const cat = catalogueDeTest({
+  'trappings.json': [MAINS_NUES_DE_TEST],
   'obsessions.json': {
     id: 'obsessions', type: 'obsessions', label: 'Cibles de test', die: { n: 2, sides: 6 },
     entries: [{ id: 'nain', min: 2, max: 2 }, { id: 'humain', min: 3, max: 12 }],
@@ -44,14 +45,14 @@ describe('Tableau des Obsessions (EDOC 12 l.170)', () => {
 describe('Cible d’une mutation tirée sur les Obsessions', () => {
   it('la Haine reçoit la cible du catalogue (EDOC 12 l.217)', () => {
     const c = combattantDeTest();
-    attachMutation(c, mutationById('haine-du-test', cat)!, desEnSuite([1, 1]), cat);
+    attacherLaMutation(c, mutationById('haine-du-test', cat)!, desEnSuite([1, 1]), [], cat);
     expect(c.traits).toContainEqual(expect.objectContaining({ id: 'haine', arg: 'nain' }));
     expect(c.psychTraits).toContainEqual(expect.objectContaining({ type: 'haine', cible: ciblePsy.groupe('nain') }));
   });
 
   it('la Phobie reçoit la cible du catalogue (EDOC 12 l.241)', () => {
     const c = combattantDeTest();
-    attachMutation(c, mutationById('phobie-du-test', cat)!, desEnSuite([6, 6]), cat);
+    attacherLaMutation(c, mutationById('phobie-du-test', cat)!, desEnSuite([6, 6]), [], cat);
     expect(c.traits).toContainEqual(expect.objectContaining({ id: 'effraye', arg: 'humain' }));
     expect(c.psychTraits).toContainEqual(expect.objectContaining({ type: 'phobie', cible: ciblePsy.groupe('humain'), indice: 0 }));
   });

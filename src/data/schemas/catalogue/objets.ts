@@ -21,6 +21,7 @@ export function qualityInstance(q: QualiteDObjetRef): QualityInstance {
   return {
     id: q.id,
     ...(q.value != null ? { value: q.value } : {}),
+    ...(q.arg !== undefined ? { arg: q.arg } : {}),
   };
 }
 
@@ -33,6 +34,19 @@ export const fabricationAtouts = memoParIdentite((cat: Catalogue): QualityData['
     .filter((q) => q.polarite === 'atout' && q.subType === 'objet' && !estQualiteMagique(q))
     .map((q) => q.id),
 );
+
+/** Atouts et Défauts qu'un ouvrage d'Artisanat peut viser : les Atouts de Fabrication (`fabricationAtouts`) et
+ *  les Défauts d'Objet de la donnée (`qualities.json`). LDB 60 l.9-62, LDB 23 l.78 */
+export const qualitesDArtisanat = memoParIdentite((cat: Catalogue) => ({
+  atouts: fabricationAtouts(cat),
+  defauts: collectionDuCatalogue('qualities', cat).filter((q) => q.polarite === 'defaut' && q.subType === 'objet').map((q) => q.id),
+}));
+
+/** Les capacités magiques qu'un artefact peut recevoir (`artefacts`), toutes ou celles du genre `genre`. ADE II 04 l.25-36 */
+export const capacitesMagiques = (cat: Catalogue, genre?: Id<'artefact'>): QualityData['id'][] =>
+  collectionDuCatalogue('qualities', cat)
+    .filter((q) => estQualiteMagique(q) && q.artefacts && (genre === undefined || q.artefacts.some((a) => a === genre)))
+    .map((q) => q.id);
 
 /** LDB 60 l.11, l.26 */
 export const DEFAULT_FABRICATION_ATOUT = 'raffine';
@@ -144,10 +158,10 @@ export function trappingDesObjetsPuisDuCatalogue(
   return objets.get(id) ?? entreeDe('trappings', id, typeof cat === 'function' ? cat() : cat);
 }
 
-/** ZI 13 l.862 ; VDM 12 l.3 */
+/** ZI 13 l.862 ; VDM 12 l.3 ; ADE II 04 l.490 */
 export const armesChoisissables = memoParIdentite((cat: Catalogue) => trappingsEnVente(cat)
   .filter((t) => (t.categorie === 'melee' || t.categorie === 'distance') && t.damage != null && !t.unarmed)
-  .filter((t) => !t.qualities.some((r) => estQualiteMagique(entreeDe('qualities', r.id, cat))))
+  .filter((t) => !t.artefact && !t.qualities.some((r) => estQualiteMagique(entreeDe('qualities', r.id, cat))))
   .map((t: TrappingData) => ({ id: t.id, label: t.label, groupe: groupeDeLArme(t, cat), sizeFor: t.sizeFor, reserveeA: t.reserveeA?.id }))
   .sort((a, b) => parLibelle(a.label, b.label)));
 

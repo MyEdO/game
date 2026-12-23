@@ -73,6 +73,11 @@ jobs:
         continue-on-error: true
         if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: npm run test:recette
+      # Chaque module dans un graphe neuf ; la file n'y rejuge que les échecs du chargement d'ensemble (#5041).
+      - id: noyau-chargement
+        continue-on-error: true
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: npm run noyau:chargement -- --tous
       - name: Idempotence des adaptateurs agents
         id: agents-idempotence
         continue-on-error: true
@@ -291,6 +296,7 @@ jobs:
             test-ops=${{ steps.test-ops.outcome }}
             test-docs=${{ steps.test-docs.outcome }}
             test-recette=${{ steps.test-recette.outcome }}
+            noyau-chargement=${{ steps.noyau-chargement.outcome }}
             agents-idempotence=${{ steps.agents-idempotence.outcome }}
             typecheck=${{ steps.typecheck.outcome }}
             lint=${{ steps.lint.outcome }}

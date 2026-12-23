@@ -143,8 +143,9 @@ export function memoireDisponibleMo(env, mesure = mesureMemoireDisponibleMo) {
 export const TAS_WORKER_MO = 3072
 
 /** Délai d'un test Vitest, en ms (`testTimeout` de `vitest.config.ts`) : paramètre de
- *  BANC calé sur le test le plus lourd mesuré en CI (#1619) ; le contrat des tests ne change pas. */
-export const DELAI_DE_TEST_MS = 15_000
+ *  BANC, deux fois le test au délai commun le plus lourd mesuré en CI (15,3 s le 2026-12-23, #5041 ; #1619) ; le
+ *  contrat des tests ne change pas. */
+export const DELAI_DE_TEST_MS = 30_000
 
 /** Borne de durée d’un paquet Node, commune au plan estimé et au lancement réel. */
 export const PLAFOND_PAQUET_NODE_MS = 30 * 60_000

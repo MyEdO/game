@@ -72,7 +72,7 @@ const livre: LivreDeTest = {
   'qualities.json': [
     { id: 'flexible', type: 'qualities', label: 'Flexible', polarite: 'atout', subType: 'armure', source: LDB, capabilities: { layerable: true } },
     { id: 'partielle', type: 'qualities', label: 'Partielle', polarite: 'defaut', subType: 'armure', source: LDB },
-    { id: 'impenetrable', type: 'qualities', label: 'Impénétrable', polarite: 'atout', subType: 'armure', source: LDB },
+    { id: 'impenetrable', type: 'qualities', label: 'Impénétrable', polarite: 'atout', subType: 'armure', source: LDB, capabilities: { critiquesIgnores: 'jetImpair' } },
     { id: 'maudit', type: 'qualities', label: 'Maudit', polarite: 'atout', subType: 'objet', source: LDB },
   ],
   'trappings.json': [

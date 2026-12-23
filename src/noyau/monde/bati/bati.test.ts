@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { catalogueDuProcessus } from '../../../data/catalogueDuProcessus';
 import { sceneMetresPerTile } from '../../../geometry/grid';
 import { scenarioDeVille } from '../../../scenes/villes/ville';
-import { EYE_H } from '../iso';
+import { EYE_H } from '../relief';
 import type { Emprise } from '../scene';
 import { jugerSousCatalogue } from '../../../data/schemas/catalogue/references';
 import { empriseSchema } from '../../../data/schemas/grammaire/bati';
@@ -112,6 +112,14 @@ describe('poserLesCheminees', () => {
       return pied.map((p, i) => Math.hypot(pied[(i + 1) % 4].x - p.x, pied[(i + 1) % 4].y - p.y)).sort((a, b) => a - b);
     });
     largeurs[1].forEach((l, i) => expect(l).toBeCloseTo(largeurs[0][i], 6));
+  });
+
+  it('relie aussi un foyer posé à l’étage, depuis le plancher qui le porte', () => {
+    const e = maison('logis', rectangle(10, 10, 20, 18));
+    if (e.batisseur?.type === 'maisonMarchande') Object.assign(e.batisseur, { cheminee: true, floors: 2, story: 3, h: 6 });
+    const { conduits, cheminees } = batir(30, [e], [{ ...four('haut', 15, 13), z: 1 }]);
+    expect(cheminees).toHaveLength(1);
+    expect(Math.min(...conduits.map((c) => c.bas))).toBeCloseTo(3 + 2.8, 6);
   });
 
   it('bâtit un âtre au pied de la cheminée d’une maison sans foyer', () => {

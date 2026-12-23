@@ -18,7 +18,7 @@ function sauvegarde(o: PartieDeLHote): Record<string, string> {
 }
 
 function halle() {
-  const o = ouvrir(8);
+  const o = ouvrir(1);
   const etat = o.partie.etat;
   const { passer, choisir, agir, decider } = pilote(o);
   const jusqua = (cle: string) => () => fenetreDuJeu(etat())?.cle === cle;
@@ -44,9 +44,10 @@ function halle() {
   } finally { o.partie.fermer(); }
 }
 
-/** L'échoppe de Swamp Town ouverte à une compagnie qui rapporte les ornements d'une pyramide, le lot à 7 CO. Lustria 84 l.45 */
+/** L'échoppe de Swamp Town ouverte à une compagnie qui rapporte les ornements d'une pyramide, le lot à 7 CO, au
+ *  premier héros, que l'échoppe montre d'abord. Lustria 84 l.45 */
 function butin() {
-  const o = ouvrir(8);
+  const o = ouvrir(1);
   const { passer, choisir, agir } = pilote(o);
   try {
     choisir('swamp-town');

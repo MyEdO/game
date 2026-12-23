@@ -6,7 +6,8 @@ import { hullShipSize, postesDeLaFamille } from './coque';
 import { findFallTable } from '../data/schemas/catalogue/shipCriticals';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
-import { effectTableDie, issueDeTable } from '../data/schemas/catalogue/effectTables';
+import { findTableEntry } from './tables';
+import { effectTableDie, findEffectTableById, issueDeTable } from '../data/schemas/catalogue/effectTables';
 import type { CatalogStake } from '../data/schemas/catalogue/enjeuDeCascade';
 import { t } from '../i18n';
 import type { PlayerText } from '../i18n/playerText';
@@ -70,7 +71,7 @@ export function differeesDeRangeeInertes(ops: readonly OpParcourue[], auNavire: 
 
 /** Les ops d'INTERMÈDE jouées sur chaque héros visé, ou posées une fois par rangée source (`jouerLOpDIntermede`,
  *  `noyau/opsDIntermede.ts`). */
-const OPS_D_INTERMEDE_DES_HEROS = ['perteDeBourse', 'revenusDIntermede', 'revenusInterdits', 'depotsDIntermede', 'activitesDIntermede', 'planquePillee', 'failliteBancaire', 'coutDActivite', 'activiteOfferte', 'modificateurDActivite', 'depotsRestreints', 'argentParEchelon', 'reparerUnObjet', 'faveurAcquise', 'faveurAcquittee', 'inversionDuJet', 'devoirsDuPouvoirLeves', 'financerUneExpedition', 'rembourser', 'modificateurDuMarche', 'revenusObliges', 'financementInterdit', 'niveauProvisoire', 'interetOffert'] as const satisfies readonly GameOp['op'][];
+const OPS_D_INTERMEDE_DES_HEROS = ['perteDeBourse', 'revenusDIntermede', 'revenusInterdits', 'depotsDIntermede', 'activitesDIntermede', 'planquePillee', 'failliteBancaire', 'coutDActivite', 'activiteOfferte', 'modificateurDActivite', 'depotsRestreints', 'argentParEchelon', 'reparerUnObjet', 'faveurAcquise', 'faveurAcquittee', 'inversionDuJet', 'devoirsDuPouvoirLeves', 'financerUneExpedition', 'retarderLOuvrage', 'recommencerLOuvrage', 'commanderUnOuvrage', 'rembourser', 'modificateurDuMarche', 'revenusObliges', 'financementInterdit', 'niveauProvisoire', 'interetOffert'] as const satisfies readonly GameOp['op'][];
 /** Les ops d'INTERMÈDE : jouées sur l'état de l'intermède en cours (`noyau/opsDuMonde.ts`), inertes dans `applyOps` ;
  *  `activitesDuGroupe` dépense le budget du groupe à chaque jeu. LDB 22 */
 const OPS_D_INTERMEDE = [...OPS_D_INTERMEDE_DES_HEROS, 'activitesDuGroupe'] as const satisfies readonly GameOp['op'][];
@@ -281,7 +282,7 @@ interface ChampsDOp {
   fall: 'hauteur' | 'degats';
   zone: 'duree';
   scheduleRespawn: 'delai' | 'nombre';
-  rollTable: `tirage${number}`;
+  rollTable: `${'tirage' | 'relance'}${number}`;
   rollThreshold: 'jet';
   intoxicate: 'ivresse';
   heal: 'soin';
@@ -309,6 +310,8 @@ export interface DeDeclare<C extends string = string> {
   unite?: string;
   table?: TableDeLOp;
   posee?: true;
+  /** Le dé ne se demande que si ceux déjà tombés de la même op, lus par leur champ, l'appellent. ADE II 04 l.112 */
+  siTombe?: (lire: (champ: C) => number | undefined) => boolean;
 }
 
 /**
@@ -357,6 +360,12 @@ export const modificateurDeTirage = (o: OpDeTirage, ctx: ContexteDuTirage): numb
 /** Clé partagée par la déclaration et la lecture du dé à l’indice `i`. */
 export const champDuTirage = (i: number): ChampsDOp['rollTable'] => `tirage${i}`;
 
+/** La clé du dé qui rejoue le tirage à l’indice `i` (`relance`). ADE II 04 l.112 */
+export const champDeLaRelance = (i: number): ChampsDOp['rollTable'] => `relance${i}`;
+
+/** Le tirage tombé sur la rangée `rangee` se rejoue-t-il (`relance`) ? ADE II 04 l.112 */
+export const seRelance = (o: OpDeTirage, rangee: string | undefined): boolean =>
+  !!o.table && rangee !== undefined && !!o.relance?.rangees.includes(rangee);
 /** La formule `f` est-elle un lancer de dés ? */
 const enDes = (f: Formula | undefined): f is { dice: DiceSpec } => typeof f === 'object' && 'dice' in f;
 
@@ -427,9 +436,17 @@ const DES_DUNE_OP: { [K in keyof ChampsDOp]: (o: Extract<GameOp, { op: K }>, tar
     if (!table) return [];
     const spec = effectTableDie(table.id, cat);
     const mod = modificateurDeTirage(o, ctx);
-    return Array.from({ length: nombreDeTirages(o, ctx) }, (_, i) => ({
-      champ: champDuTirage(i), spec, libelle: dataLabel(table.label), table: { tableId: table.id, mod, enjeu: table.enjeu },
-    }));
+    const de = (champ: ChampsDOp['rollTable'], ajoute = 0) => ({
+      champ, spec, libelle: dataLabel(table.label), table: { tableId: table.id, mod: mod + ajoute, enjeu: table.enjeu },
+    });
+    const { relance } = 'relance' in o ? o : { relance: undefined };
+    return Array.from({ length: nombreDeTirages(o, ctx) }, (_, i): DeDeclare<ChampsDOp['rollTable']>[] => [de(champDuTirage(i)), ...(relance ? [{
+      ...de(champDeLaRelance(i), relance.mod),
+      siTombe: (lire: (champ: ChampsDOp['rollTable']) => number | undefined) => {
+        const tombe = lire(champDuTirage(i));
+        return tombe !== undefined && seRelance(o, findTableEntry(findEffectTableById(table.id, cat).entries, tombe + mod).id);
+      },
+    }] : [])]).flat();
   },
 };
 
@@ -506,5 +523,6 @@ export function desDeclaresDe(o: GameOp, target: Combatant, ctx: OpsCtx, avant: 
  */
 export function demandesDeDes(ops: readonly GameOp[], target: Combatant, ctx: OpsCtx): DemandeDe[] {
   return ops.flatMap((o, rang) => desDeclaresDe(o, target, ctx, ops.slice(0, rang))
+    .filter((d) => !d.siTombe || d.siTombe((champ) => ctx.des?.get(cleDeDe(rang, champ))))
     .map((d) => ({ cle: cleDeDe(rang, d.champ), spec: d.spec, libelle: d.libelle, ...(d.unite ? { unite: d.unite } : {}), ...(d.table ? { table: d.table } : {}), ...(d.posee ? { posee: d.posee } : {}) })));
 }

@@ -8,7 +8,7 @@ import * as objets from './items';
 import { shieldAdvantageLevel } from './combatFeatures/dispatch';
 import { applyOps, skillDRBonus } from './ops';
 import { desDuTest } from './dice.testkit';
-import { isMagicWeapon } from './qualities/dispatch';
+import { estMagique } from './qualities/dispatch';
 import { itemCapability } from './capabilities';
 import { effectiveWeapon } from './weaponDamage';
 import { combatantLights } from '../noyau/monde/vision';
@@ -69,7 +69,7 @@ describe('propriétés intrinsèques de l’objet (#2967)', () => {
     applyOps(hero, [{ op: 'augmentWeapon', requiresWeapon: ['epee'], addQualities: ['magique'] }], { auteurId: null, idNeuf: idsDeTest,
       rng: desDuTest, label: 'Épée de justice', defaultDurationRounds: 4,
     });
-    expect(isMagicWeapon(hero.weapons[0])).toBe(admise);
+    expect(estMagique(hero.weapons[0])).toBe(admise);
     expect(item.enchants?.length ?? 0).toBe(admise ? 1 : 0);
   });
 
