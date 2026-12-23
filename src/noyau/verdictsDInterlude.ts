@@ -232,6 +232,7 @@ import { aubeApresNuits, joursParSemaine } from '../engine/clock';
 import { garanti } from '../lib/garanti';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { nomDe, nomOuAbsence } from '../engine/nom';
+import { isOutOfAction } from '../engine/conditions';
 import { libelleDeLEvenement } from './codex/humanize';
 import type { NomDeDonnee, PlayerText } from '../i18n/playerText';
 import { conditionsTenues } from './soldeDuJet';
@@ -278,7 +279,8 @@ function refusDAccueil(s: Pick<Jeu, 'interlude'> & EtatDesParticipants, heroId: 
  *  CRB 048 l.131 ; ADE3 09 l.31, l.55 */
 export function refusDActivite(s: EtatDInterlude, heroId: string, activiteId?: string, n = 1, pourLesRevenus = false): RaisonDuRefus | null {
   const left = s.interlude?.perHero[heroId]?.left ?? 0;
-  const refus = refusAvantLesActivites(s, heroId) ?? refusDAccueil(s, heroId, activiteId) ?? (left < n ? { motif: 'noActivityLeft', qui: nomDuHeros(s, heroId) } : null);
+  const h = herosDe(s, heroId);
+  const refus = refusAvantLesActivites(s, heroId) ?? (h && isOutOfAction(h, catalogueDu(s)) ? { motif: 'unableToAct' } : null) ?? refusDAccueil(s, heroId, activiteId) ?? (left < n ? { motif: 'noActivityLeft', qui: nomDuHeros(s, heroId) } : null);
   if (refus || pourLesRevenus) return refus;
   const obligees = obligationDeRevenus(s, heroId);
   return obligees !== undefined && left - n < obligees ? { motif: 'revenusObliges', qui: nomDuHeros(s, heroId) } : null;
@@ -292,7 +294,7 @@ export function obligationDeRevenus(s: EtatDInterlude, heroId: string): number |
   const st = s.interlude?.perHero[heroId];
   const h = herosDe(s, heroId);
   const obliges = h ? modificateursDuGenre(s, heroId, 'revenusObliges').filter((m) => viseLaClasse(m, h, catalogueDu(s))) : [];
-  if (!st || !h || h.dead || !obliges.length) return undefined;
+  if (!st || !h || isOutOfAction(h, catalogueDu(s)) || !obliges.length) return undefined;
   const def = activiteDeLEdition(h, 'income', catalogueDu(s));
   if (refusDAccesDuPreneur(s, def, h)) return undefined;
   const parSource = obliges.some((m) => m.parLEntreprise);

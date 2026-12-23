@@ -46,6 +46,7 @@ import { nomDuPorteur, refusDePoser } from './objetsAuSol';
 import { actorIn } from './monde/combatants';
 import { herosHorsScene } from './compagnies';
 import { gesteDIncantation, refusDePrendreLaPanoplie } from './combatSlice';
+import { refusHorsDEtatDAgir } from './refusDuTour';
 import type { SansMarqueNonAffichable } from '../i18n/playerText';
 import type { RaisonDuRefus } from '../engine/journal';
 
@@ -142,7 +143,7 @@ export function gestesDeLObjet(
     ranger: contenants.length ? { refus: verrou, choix: contenants.map((c) => ({ cible: c, libelle: itemLabel(c, cat), geste: { verbe: 'rangerLObjet', args: [uid, c.uid] } })) } : null,
     verser: hero && attendUnPoison(it, resoudre) ? { refus: verrou ?? refusDeVerser(hero, it, undefined, resoudre), choix: dosesAVerser(hero, it, resoudre).map((d) => ({ cible: d, libelle: itemLabel(d, cat), geste: { verbe: 'verserLaDose', args: [uid, d.uid] } })) } : null,
     nourrir: hero && it.identified !== false && entretienDeLObjet(it, cat) ? { ...sur('nourrirLObjet', [uid, !it.aNourrir]), nourri: it.aNourrir === true } : null,
-    liberer: hero && it.identified !== false && occupantDeLObjet(it, cat) ? sur('libererLOccupant', [uid]) : null,
+    liberer: hero && it.identified !== false && occupantDeLObjet(it, cat) ? sur('libererLOccupant', [uid], refusHorsDEtatDAgir(hero, cat)) : null,
     sortir: it.inside ? sur('rangerLObjet', [uid, null]) : null,
     donner: porteurs.length ? { refus: verrou, choix: porteurs.map((c) => ({ cible: c, libelle: nomDuPorteur(c, cat), geste: { verbe: 'transmettreLObjet', args: [uid, c.kind === 'heros' ? c.hero.id : c.possession.uid] } })) } : null,
     poser: { geste: { verbe: 'poserLObjet', args: [uid] }, refus: refusDePoser(s, uid) },

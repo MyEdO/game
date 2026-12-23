@@ -7563,7 +7563,20 @@
         }
       ]
     },
-    "desc": "Quand vous êtes équipé de deux armes, vous pouvez attaquer avec les deux pour votre Action. Effectuez un lancer pour toucher avec l'arme tenue par votre main principale. Si vous touchez, déterminez les Dégâts normalement, mais rappelez-vous de conserver votre lancer de dés, car vous l'utiliserez de nouveau. Si la première frappe est réussie, une fois résolue, l'arme dans votre main secondaire peut ensuite viser un adversaire disponible de votre choix en utilisant le même lancer de dés que celui de la première frappe, mais inversé. Donc, si vous avez obtenu 34 pour toucher avec la première arme, vous obtenez 43 pour toucher avec la seconde. Rappelez-vous de modifier ce second lancer avec la pénalité de votre mauvaise main (-20 à moins que vous ne possédiez le Talent Ambidextre). Cette seconde attaque est opposée à un nouveau lancer de défense et les Dégâts pour cette seconde frappe sont calculés normalement. Une exception à cela : si vous obtenez un Critique pour votre première frappe. Si cela se produit, utilisez le lancer du tableau des Critiques pour servir de lancer à la seconde attaque. Donc, si vous infligez un Critique à la tête et lancez un 56 sur le tableau des Critiques et obtenez une Blessure majeure à l'œil, votre seconde attaque aurait donc une valeur de 56. Si vous choisissez d'attaquer avec les deux armes, tous vos lancers défensifs subissent une pénalité de -10 jusqu'au début de votre prochain Tour. Vous ne gagnez pas d'Avantage quand vous réussissez à frapper ou à infliger une Blessure à un adversaire avec le Maniement de deux armes sauf si les deux attaques touchent.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "10",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "maniement-de-deux-armes",
+          "secOcc": 1,
+          "b0": 2,
+          "b1": 2,
+          "sum": "6d230f45a0784e3a"
+        }
+      ]
+    },
     "specs": [],
     "source": {
       "book": "livre-de-base",
@@ -11241,7 +11254,20 @@
         }
       ]
     },
-    "desc": "L'un de vos cinq sens principaux est particulièrement développé, vous permettant de repérer ce qui échappe à d'autres. Vous pouvez effectuer des Tests de Perception pour détecter des détails normalement imperceptibles grâce au sens associé, déterminés par le MJ. Cela peut être : voir un aigle au-delà du champ visuel de tout le monde, sentir un poison presque inodore, entendre la respiration d'une souris immobile dans un mur, percevoir une lettre effacée dans une gravure, ou déceler que deux bières d'un même brasseur ont été tirées de deux tonneaux différents.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "10",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "sens-aiguise-sens",
+          "secOcc": 1,
+          "b0": 1,
+          "b1": 1,
+          "sum": "cd75b4c97617800c"
+        }
+      ]
+    },
     "specs": [
       {
         "id": "ouie",

@@ -6,7 +6,7 @@ import { usagesDeSeancePris, type PorteurDUsages } from './usagesDeSeance';
 import type { PassiveMod } from './ops';
 import type { TraitInstance } from './statEntry';
 import { diseasePassiveOps } from './passifsDeMaladie';
-import { passifsDesObjetsPortes } from './passifsDObjet';
+import { passifsDesObjetsPortes, type PassifsDObjet } from './passifsDObjet';
 import { sourceSuspended, effetsAgissants } from './suspension';
 import type { SujetDuJet } from '../data/schemas/grammaire/mecanique';
 import type { Condition } from './flowCore';
@@ -58,20 +58,20 @@ export interface PorteurDeTalents<T extends Pick<TalentInstance, 'talentId' | 's
   diseases?: readonly Disease[];
 }
 
-/** Talents qu'un symptôme déclaré suspend tant qu'il dure (`diseasePassiveOps`), ou qu'un objet porté ou tenu suspend
- *  (`passifsDesObjetsPortes`), par `suppressTalents` passif : lecture ciblée d'un passif STRUCTUREL, comme
+/** Talents qu'un symptôme déclaré suspend tant qu'il dure (`diseasePassiveOps`), ou qu'un des passifs `desObjets` portés ou
+ *  tenus suspend, par `suppressTalents` passif : lecture ciblée d'un passif STRUCTUREL, comme
  *  `talentsOctroyes`. CRB 039 l.187 ; ZI 13 l.907 */
-function talentsSuspendusParUnPassif(c: Omit<PorteurDeTalents, 'talents' | 'traits'>, cat: Catalogue): Set<string> {
-  const ops = [...diseasePassiveOps(c, cat).map(({ op }) => op), ...passifsDesObjetsPortes(c, cat).flatMap((p) => p.ops)];
+function talentsSuspendusParUnPassif(c: Pick<PorteurDeTalents, 'diseases' | 'activeEffects'>, desObjets: readonly PassifsDObjet[], cat: Catalogue): Set<string> {
+  const ops = [...diseasePassiveOps(c, cat).map(({ op }) => op), ...desObjets.flatMap((p) => p.ops)];
   return new Set(ops.flatMap((op) => (op.op === 'suppressTalents' ? op.talents.map((t) => t.id) : [])));
 }
 
 /** Talents possédés par l'op passive STRUCTURELLE `grantTalent` (≠ `grantCareerTalent`) d'un Trait porté, lu DIRECT sur
  *  `c.traits`, ou d'un objet porté ou tenu, par sa fiche ou ses Qualités (`passifsDesObjetsPortes`). MDG 07 l.250 ; ADE II 04 l.228 */
-export function talentsOctroyes(c: Pick<PorteurDeTalents, 'traits' | 'items' | 'weapons' | 'loadouts'>, cat: Catalogue = catalogueDuProcessus()): Octroi[] {
+export function talentsOctroyes(c: Pick<PorteurDeTalents, 'traits' | 'items' | 'weapons' | 'loadouts'>, cat: Catalogue = catalogueDuProcessus(), desObjets = passifsDesObjetsPortes(c, cat)): Octroi[] {
   const passifs = [
     ...(c.traits ?? []).map((tr) => entreeDe('traits', tr.id, cat)?.passive),
-    ...passifsDesObjetsPortes(c, cat).map((p) => p.ops),
+    ...desObjets.map((p) => p.ops),
   ];
   return passifs.flatMap((ops) => (ops ?? []).flatMap((op) => (op.op === 'grantTalent'
     ? [{ id: op.talent.id, ...(op.talent.spec ? { spec: op.talent.spec } : {}), ...(op.enPlus ? { enPlus: op.enPlus } : {}) }] : [])));
@@ -112,14 +112,15 @@ export function effectiveTalents<T extends Pick<TalentInstance, 'talentId' | 'sp
 ): (T | TalentInstance)[] {
   const own = c.talents ?? [];
   const granted: Octroi[] = [];
-  const octrois = [...talentsOctroyes(c, cat), ...effectGrantedTalents(c)];
+  const desObjets = passifsDesObjetsPortes(c, cat);
+  const octrois = [...talentsOctroyes(c, cat, desObjets), ...effectGrantedTalents(c)];
   for (const g of octrois) {
     if (g.enPlus) continue;
     const already = own.some((t) => t.talentId === g.id && memeSpecialisation(t.spec, g.spec))
       || granted.some((k) => k.id === g.id && memeSpecialisation(k.spec, g.spec));
     if (!already) granted.push(g);
   }
-  const parUnPassif = talentsSuspendusParUnPassif(c, cat);
+  const parUnPassif = talentsSuspendusParUnPassif(c, desObjets, cat);
   const enPlus = octrois.filter((o) => o.enPlus);
   return [...own, ...granted.map((g) => ({ talentId: g.id, spec: g.spec, times: 1 }))]
     .filter((t) => !sourceSuspended(c, { category: 'talents', id: t.talentId }) && !parUnPassif.has(t.talentId))

@@ -16,7 +16,12 @@ import { libelleDeValeur } from '../../data/schemas/grammaire/meta';
 import { acteDeDeverrouillageSchema, availabilitySchema, preparationSchema } from '../../data/schemas/grammaire/valeurs';
 import { deElide, pluriel, t, type MsgKey, type Trous } from '../../i18n';
 import type { NomDeDonnee, PlayerText } from '../../i18n/playerText';
-import { humanizeCondition, humanizeSansObjet, libelleDeLEvenement } from './humanize';
+import {
+  distanceEnMots,
+  humanizeSansObjet,
+  libelleDeLEvenement,
+  humanizeCondition,
+} from './humanize';
 
 /** Le refus de chaque motif. */
 type RefusParMotif = { [R in RaisonDuRefus as R['motif']]: R };
@@ -159,7 +164,7 @@ function trousDuRefus(r: RaisonDuRefus, cat: Catalogue): Parameters<typeof t>[1]
     case 'noFocusSkill': return { qui: r.qui, vent: ventRefuse(r, cat) ?? '' };
     case 'offreAbsente': return r.action === null ? {} : { action: typeof r.action === 'string' ? r.action : refLabel('actions', r.action, undefined, cat) };
     case 'piedATerreRequis': return { action: refLabel('actions', r.action, undefined, cat) };
-    case 'mouvementInsuffisant': return { qui: r.qui, cout: r.cout };
+    case 'mouvementInsuffisant': return { qui: r.qui, cout: distanceEnMots(r.cout, r.echelle) };
     case 'testSansAction': return { qui: r.qui };
     case 'aucunChemin': return { x: r.x, y: r.y, ...(r.etage !== null && { etage: r.etage }) };
     case 'propInerte': return { objet: r.objet ?? t('store.propInerteFallback') };
@@ -177,7 +182,7 @@ function trousDuRefus(r: RaisonDuRefus, cat: Catalogue): Parameters<typeof t>[1]
     case 'quota': return { sort: refLabel('spells', r.sort, undefined, cat), liste: r.liste, n: r.n };
     case 'sortDejaConnu': case 'sortInapprenable': case 'grimoireRefuse': case 'grimoireMainsPrises': case 'supportSansCeSort': case 'spellUnknown': case 'rituelAlreadyStarted':
       return { qui: r.qui, sort: refLabel('spells', r.sort, undefined, cat) };
-    case 'sortHorsDePortee': case 'zoneHorsDePortee': return { sort: refLabel('spells', r.sort, undefined, cat), portee: r.portee };
+    case 'sortHorsDePortee': case 'zoneHorsDePortee': return { sort: refLabel('spells', r.sort, undefined, cat), portee: distanceEnMots(r.portee, r.echelle) };
     case 'magieEndormie': return { objet: r.objet, ...(r.raison !== null && { raison: refLabel('qualities', r.raison, undefined, cat) }) };
     case 'enCombat': return { effet: libelleEffet(r.effet) };
     case 'regleEteinte': return { regle: refLabel('reglesOptionnelles', r.regle, undefined, cat) };

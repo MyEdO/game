@@ -1,0 +1,68 @@
+/** La page d'une immersion sous jsdom : WebGL, la toile, les images et les fichiers servis sont doublés, tout le reste est le
+ *  code du jeu. */
+import { afterEach, beforeEach, vi } from 'vitest';
+import * as immersion from '../immersion/immersion';
+
+/** Un contexte WebGL 2 qui accepte tout et ne dessine rien : chaque constante y vaut son nom. */
+const gl: object = new Proxy({
+  getParameter: (nom: string) => nom === 'VERSION' ? 'WebGL 2.0' : /BOX|VIEWPORT/.test(nom) ? [0, 0, 1, 1] : 4096,
+  getContextAttributes: () => ({}),
+  getShaderPrecisionFormat: () => ({ precision: 23, rangeMin: 127, rangeMax: 127 }),
+  getProgramParameter: (_: object, nom: string) => nom === 'LINK_STATUS' || 0,
+  getProgramInfoLog: () => '',
+  getShaderInfoLog: () => '',
+  checkFramebufferStatus: () => 'FRAMEBUFFER_COMPLETE',
+} as Record<string | symbol, unknown>, {
+  get: (connus, nom) => connus[nom] ?? (/^[A-Z0-9_]+$/.test(String(nom)) ? nom : /^create|^getUniformLocation/.test(String(nom)) ? () => ({}) : () => null),
+});
+const toile: object = new Proxy({}, {
+  get: (_, geste) => (...a: number[]) => geste === 'getImageData' ? { data: new Uint8ClampedArray(a[2] * a[3] * 4) } : toile,
+  set: () => true,
+});
+
+/** Pose cette page autour de chaque test de la suite qui l'appelle ; `servir` donne ses fichiers, tout autre absent, `image`
+ *  joue l'image suivante de la boucle. */
+export function poserLaPageDeLImmersion() {
+  let suivante: FrameRequestCallback = () => {};
+  beforeEach(() => {
+    vi.stubGlobal('ResizeObserver', class { observe() {} disconnect() {} });
+    vi.stubGlobal('Request', class { constructor(readonly url: string) {} });
+    vi.stubGlobal('requestAnimationFrame', (suite: FrameRequestCallback) => { suivante = suite; return 1; });
+    vi.stubGlobal('cancelAnimationFrame', () => {});
+    Object.assign(document, { fonts: { load: async () => [] } });
+    vi.spyOn(HTMLImageElement.prototype, 'src', 'set').mockImplementation(function (this: HTMLImageElement) {
+      queueMicrotask(() => this.dispatchEvent(new Event('load')));
+    });
+    vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockImplementation(((genre: string) => genre === '2d' ? toile : gl) as never);
+    vi.spyOn(console, 'warn').mockImplementation(() => {});
+  });
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    document.body.replaceChildren();
+  });
+  return {
+    servir(fichiers: Record<string, string>) {
+      const servis: Record<string, string> = { 'textures/provenance.json': '{}', 'modeles/listage.json': '{"manifestes":{}}', ...fichiers };
+      vi.stubGlobal('fetch', async (demande: string | { url: string }) => {
+        const chemin = typeof demande === 'string' ? demande : demande.url;
+        return new Response(servis[chemin], { status: chemin in servis ? 200 : 404 });
+      });
+    },
+    image: (instant: number) => suivante(instant),
+  };
+}
+
+/** Les immersions montées depuis le début de chaque test de la suite qui l'appelle, dans l'ordre. */
+export function suivreLesMontees() {
+  const montees: immersion.ImmersionMontee[] = [];
+  beforeEach(() => {
+    montees.length = 0;
+    const { monterLImmersion } = immersion;
+    vi.spyOn(immersion, 'monterLImmersion').mockImplementation(async (...a) => {
+      const montee = await monterLImmersion(...a);
+      montees.push(montee);
+      return montee;
+    });
+  });
+  return montees;
+}

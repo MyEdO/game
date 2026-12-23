@@ -16,14 +16,14 @@ describe('combatantsWithinRadius — défaut Z-AWARE (#798)', () => {
   it('un combattant au même (x,y) mais à un autre étage que le centre est HORS rayon', () => {
     const upper = mk('u', 5, 5, 1);
     const sameFloor = mk('s', 5, 5);
-    const found = combatantsWithinRadius({ x: 5, y: 5 }, 3, [upper, sameFloor]);
+    const found = combatantsWithinRadius(null, { x: 5, y: 5 }, 3, [upper, sameFloor]);
     expect(found.map((c) => c.id)).toEqual(['s']);
   });
 
   it('un centre lui-même posé en étage (z fourni) ne compte que son étage', () => {
     const upper = mk('u', 5, 5, 1);
     const ground = mk('g', 5, 5);
-    const found = combatantsWithinRadius({ x: 5, y: 5, z: 1 }, 3, [upper, ground]);
+    const found = combatantsWithinRadius(null, { x: 5, y: 5, z: 1 }, 3, [upper, ground]);
     expect(found.map((c) => c.id)).toEqual(['u']);
   });
 });
@@ -32,7 +32,7 @@ describe('occupied — bloqueurs ET barrières séparés par étage (#799)', () 
   it('un bloqueur z=1 est invisible au sol, visible à son étage', () => {
     const mover = mk('m', 0, 0);
     const upper = mk('u', 5, 5, 1);
-    const blocked = occupied(battle([mover, upper]), mover, catalogueDuProcessus());
+    const blocked = occupied(null, battle([mover, upper]), mover, catalogueDuProcessus());
     expect(blocked.has('5,5')).toBe(false);
     expect(blocked.has('5,5,1')).toBe(true);
   });
@@ -40,7 +40,7 @@ describe('occupied — bloqueurs ET barrières séparés par étage (#799)', () 
   it('une barrière posée à z=1 ne bloque plus le sol (z=0), seulement son étage', () => {
     const mover = mk('m', 0, 0);
     const b = battle([mover], [{ label: 'mur-arcane', tiles: [{ x: 5, y: 5, z: 1 }], rounds: 1, permanent: true, barrier: {} }] as BattleState['zones']);
-    const blocked = occupied(b, mover, catalogueDuProcessus());
+    const blocked = occupied(null, b, mover, catalogueDuProcessus());
     expect(blocked.has('5,5')).toBe(false);
     expect(blocked.has('5,5,1')).toBe(true);
   });
@@ -48,7 +48,7 @@ describe('occupied — bloqueurs ET barrières séparés par étage (#799)', () 
   it('une barrière au sol (z omis) bloque comme avant', () => {
     const mover = mk('m', 0, 0);
     const b = battle([mover], [{ label: 'mur-arcane', tiles: [{ x: 5, y: 5 }], rounds: 1, permanent: true, barrier: {} }] as BattleState['zones']);
-    expect(occupied(b, mover, catalogueDuProcessus()).has('5,5')).toBe(true);
+    expect(occupied(null, b, mover, catalogueDuProcessus()).has('5,5')).toBe(true);
   });
 });
 

@@ -10,8 +10,8 @@ import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { BattleState } from './etat';
 import { type Scene } from './monde/scene';
-import { sceneMetresPerTile } from '../geometry/grid';
-import { canTakeAction, conditionGating, isActionLocked } from '../engine/conditions';
+import { echelleDe } from '../geometry/grid';
+import { canTakeAction, conditionGating, isActionLocked, isOutOfAction } from '../engine/conditions';
 import { effetsAgissants } from '../engine/suspension';
 import { hasNoRun } from '../engine/traits/dispatch';
 import { adversairesEngages, bouclierDuBinome } from './combat/surnombre';
@@ -33,9 +33,10 @@ export function refusSetDejaChange(battle: Pick<BattleState, 'loadoutSwapped'>):
   return battle.loadoutSwapped ? { motif: 'loadoutSwapped' } : null;
 }
 
-/** Le porteur ne peut pas effectuer d'Action (`canTakeAction`, LDB 16 l.125). */
+/** Le porteur ne peut pas agir : hors de combat (`isOutOfAction`), ou privé de son Action (`canTakeAction`). La porte de tout
+ *  geste qu'un héros accomplit lui-même sans Test ; un Test a la sienne (`peutTenter`). LDB 16 l.113, l.125 */
 export function refusHorsDEtatDAgir(c: Combatant, cat: Catalogue = catalogueDuProcessus()): RaisonDuRefus | null {
-  return canTakeAction(c, cat) ? null : { motif: 'unableToAct' };
+  return !isOutOfAction(c, cat) && canTakeAction(c, cat) ? null : { motif: 'unableToAct' };
 }
 
 /** Les sources DONNÉE d'une attaque d'Arme gratuite « DISPONIBLE » (`grantFreeAttack when:'available'`) sur SON tour,
@@ -87,7 +88,7 @@ export function refusEngage(roster: readonly Combatant[], c: Combatant): RaisonD
 /** Aucun Mouvement à dépenser ce Tour (`mountMovement`, celui de la monture si cavalier), ou la monture l'emporte
  *  (`refusDeLaMontureEmportee`). */
 export function refusSansMouvement(scene: Scene | null, battle: BattleState, c: Combatant): RaisonDuRefus | null {
-  return mountMovement(battle, c, sceneMetresPerTile(scene)) <= 0 ? { motif: 'cannotMove' } : refusDeLaMontureEmportee(battle, c);
+  return mountMovement(battle, c, echelleDe(scene)) <= 0 ? { motif: 'cannotMove' } : refusDeLaMontureEmportee(battle, c);
 }
 
 /** La monture du cavalier `c`, qui joue son propre tour (`isControlledMount`), est sous un État qui lui impose de fuir

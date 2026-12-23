@@ -232,7 +232,7 @@ describe('l’identité du brouillon', () => {
 
   it('repris : la bourse tirée suit le brouillon, celle de l’auteur reste, une qui naît va à l’encadré', () => {
     const [avant, apres] = [NEUF, brouillonDuPJ(ESPECE, CARRIERE, GRAINE_TENUE + 1, IMPORTANT)];
-    const [tiree, neuve] = [avant, apres].map((d) => etatCivilDuBrouillon(d, cat).bourse);
+    const [tiree, neuve] = [avant, apres].map((d) => etatCivilDuBrouillon(d, cat).bourse!);
     expect(toBrass(neuve)).not.toBe(toBrass(tiree));
     const deLAuteur = { gold: 50, silver: 0, brass: 0 };
     const reprise = (somme: typeof tiree | undefined) => {
