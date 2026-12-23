@@ -60,7 +60,7 @@ export const COLERE = { vision: 'Vision de fixture', avertissement: 'Avertisseme
  */
 export function poserLaPrierePnj(sorts: readonly EntreeVivante<SpellData>[] = []): void {
   poserLeDataset('spells', (livre) => [...livre, PRIERE, BENEDICTION, ...sorts]);
-  poserLeDataset('colereDesDieux', () => [
+  poserLeDataset('imparfaites', (livre) => livre.map((t) => t.id !== 'miscast-colere' ? t : { ...t, entries: [
     {
       id: 'colere-vision-de-fixture', min: 1, max: 10, label: COLERE.vision, source: SOURCE,
       test: { test: { skill: { id: 'resistance' }, difficulty: 'accessible' }, onFail: [{ op: 'condition', id: { id: 'sonne' }, value: 1 }] },
@@ -74,7 +74,7 @@ export function poserLaPrierePnj(sorts: readonly EntreeVivante<SpellData>[] = []
         onFailHard: { dr: -4, ops: [{ op: 'condition', id: { id: 'inconscient' }, value: 1, carried: true, durationRounds: { dice: { n: 1, sides: 10 } } }] },
       },
     },
-  ]);
+  ] }));
   declarerLesSorties({ sonne: [{ op: 'condition', id: { id: 'extenue' } }] });
 }
 

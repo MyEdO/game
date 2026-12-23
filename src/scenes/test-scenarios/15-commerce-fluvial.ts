@@ -209,7 +209,7 @@ export const scenario: TestScenario = {
       extraScenes: scenes.filter((s) => s.id !== `quai-${START_ID}`),
       worldMap: carte,
       // Adaptation du scénario. La barge commence avec 8 Dégâts et un Moral de 75.
-      vessel: { vehicleId: barge.id, morale: { score: 75, lastMoraleWeek: 0, factors: [] }, wounds: { current: max - 8, max } },
+      vessel: { vehicleId: barge.id, wounds: { current: max - 8, max } },
     };
   },
   money: { gold: 5000, silver: 0, brass: 0 }, // de quoi acheter une cargaison entière (lot plein = pas de surcoût, l.131)

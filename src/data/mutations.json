@@ -2847,7 +2847,20 @@
     "id": "bosse-d-os",
     "type": "mutations",
     "label": "La bosse d'os",
-    "desc": "des os à la fois souples et durs comme le fer se sont propagés depuis la bosse du Vieux Dos-de-pus sur tout son corps. Ceci l'a rendu plus lent, mais aussi incroyablement coriace.",
+    "descRef": {
+      "book": "zoo-imperial",
+      "ch": "01",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "le-vieux-dos-de-pus",
+          "secOcc": 1,
+          "b0": 4,
+          "b1": 4,
+          "sum": "5ef3ead3ae89d5fe"
+        }
+      ]
+    },
     "kind": "physique",
     "source": {
       "book": "zoo-imperial",
@@ -2902,6 +2915,14 @@
       "book": "empire-en-ruine-compagnon",
       "page": 20,
       "note": "EERC 024 l.21"
-    }
+    },
+    "passive": [
+      {
+        "op": "grantTrait",
+        "trait": {
+          "id": "declencheur-de-frenesie"
+        }
+      }
+    ]
   }
 ]

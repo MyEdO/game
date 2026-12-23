@@ -108,23 +108,25 @@ function hero(p: Partial<Combatant> = {}): Combatant {
   }) as Combatant;
 }
 
-describe('corruptionGain (LDB 19 l.35/48/58)', () => {
-  it('mineure : échec → 1 ; succès → 0', () => {
-    expect(corruptionGain('mineure', false, -2)).toBe(1);
-    expect(corruptionGain('mineure', true, 0)).toBe(0);
-    expect(corruptionGain('mineure', true, 5)).toBe(0);
+describe('corruptionGain : la table de la règle, aux deux cœurs (LDB 19 l.35, l.48, l.58 ; CRB 043 l.26, l.33, l.40)', () => {
+  const gains = (minime: number) => ({
+    mineure: { echec: 1, reussite: [] },
+    moderee: { echec: 2, reussite: [{ drMax: minime, points: 1 }] },
+    majeure: { echec: 3, reussite: [{ drMax: minime, points: 2 }, { drMax: 3, points: 1 }] },
   });
-  it('modérée : échec → 2 ; Succès Minime (0-1 DR) → 1 ; Succès (2+) → 0', () => {
-    expect(corruptionGain('moderee', false, -1)).toBe(2);
-    expect(corruptionGain('moderee', true, 0)).toBe(1);
-    expect(corruptionGain('moderee', true, 1)).toBe(1);
-    expect(corruptionGain('moderee', true, 2)).toBe(0);
+  const auCoeur = (coeur: '4e' | '5e') => catalogueDeTest({ coeur, 'regles.json': [{
+    id: 'influences-corruptrices', type: 'regles', label: 'Exposition', desc: '', source, gains: gains(1),
+    variants: [{ when: { coeur: '5e' }, source: { book: 'core-rulebook-5e', page: 187 }, gains: gains(0) }],
+  }] });
+  it.each([
+    ['4e', 'mineure', [1, 0, 0, 0, 0]], ['4e', 'moderee', [2, 1, 1, 0, 0]], ['4e', 'majeure', [3, 2, 2, 1, 0]],
+    ['5e', 'mineure', [1, 0, 0, 0, 0]], ['5e', 'moderee', [2, 1, 0, 0, 0]], ['5e', 'majeure', [3, 2, 1, 1, 0]],
+  ] as const)('%s, exposition %s : échec, +0, +1, +3, +4 → %j', (coeur, niveau, attendu) => {
+    const sous = auCoeur(coeur);
+    expect([corruptionGain(niveau, false, 0, sous), ...[0, 1, 3, 4].map((dr) => corruptionGain(niveau, true, dr, sous))]).toEqual(attendu);
   });
-  it('majeure : échec → 3 ; 0-1 DR → 2 ; 2-3 DR → 1 ; Impressionnant (4+) → 0', () => {
-    expect(corruptionGain('majeure', false, -3)).toBe(3);
-    expect(corruptionGain('majeure', true, 1)).toBe(2);
-    expect(corruptionGain('majeure', true, 3)).toBe(1);
-    expect(corruptionGain('majeure', true, 4)).toBe(0);
+  it('un échec ignore son DR', () => {
+    expect(corruptionGain('majeure', false, 4, auCoeur('5e'))).toBe(3);
   });
 });
 

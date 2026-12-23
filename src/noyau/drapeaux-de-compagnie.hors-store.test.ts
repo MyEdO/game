@@ -43,7 +43,7 @@ function bancADeuxCompagnies(): { banc: Banc; bande: IdDeCompagnie; candidats: I
 
 /** Joue l'Effet `setFlag` du drapeau `flag` par la couture des Flows (`runFlow`), porté par le héros `heroId`. */
 const poserLeDrapeau = (banc: Banc, flag: string, heroId?: string) =>
-  runFlow(banc.getState, banc.setState, { kind: 'effet', effet: { type: 'setFlag', flag, value: true } }, 'drapeau', undefined, heroId === undefined ? undefined : { heroId });
+  runFlow(banc.getState, banc.setState, { kind: 'effet', effet: { type: 'setFlag', flag, value: true } }, 'drapeau', heroId === undefined ? undefined : { heroId });
 
 const lit = (banc: Banc, flag: string, compagnie?: IdDeCompagnie): boolean =>
   evalCondition({ kind: 'flag', expr: flag }, conditionCtxDe(banc.getState(), compagnie), banc.getState().catalogue);
@@ -73,10 +73,10 @@ describe('les drapeaux d’une compagnie', () => {
     const { banc, candidats } = bancADeuxCompagnies();
     const drapeau = (flag: string): Flow => ({ kind: 'effet', effet: { type: 'setFlag', flag, value: true } });
     const flow: Flow = { kind: 'sequence', etapes: [drapeau(SECRET), { kind: 'si', condition: { kind: 'flag', expr: SECRET }, alors: drapeau('alors'), sinon: drapeau('sinon') }] };
-    runFlow(banc.getState, banc.setState, flow, 'drapeau', undefined, { heroId: 'c1' });
+    runFlow(banc.getState, banc.setState, flow, 'drapeau', { heroId: 'c1' });
     expect(compagnieParId(banc.getState(), candidats)?.flags, 'porté par la compagnie des candidats').toEqual({ [SECRET]: true, alors: true });
     expect(banc.getState().flags).not.toHaveProperty(SECRET);
-    runFlow(banc.getState, banc.setState, flow, 'drapeau', undefined, { heroId: 'b1' });
+    runFlow(banc.getState, banc.setState, flow, 'drapeau', { heroId: 'b1' });
     expect(banc.getState().flags, 'porté par le groupe').toMatchObject({ [SECRET]: true, alors: true });
     expect(banc.getState().flags).not.toHaveProperty('sinon');
   });
@@ -114,7 +114,7 @@ describe('les drapeaux d’une compagnie', () => {
 describe('l’Effet d’un porteur sur son héros (MyEdO/game#7060)', () => {
   it('le membre d’une autre compagnie qui porte le Flow le reçoit à sa place, le groupe n’en reçoit rien', () => {
     const { banc } = bancADeuxCompagnies();
-    runFlow(banc.getState, banc.setState, { kind: 'effet', effet: { type: 'inflictNightmares', heroId: 'c1' } }, 'cauchemars', undefined, { heroId: 'c1' });
+    runFlow(banc.getState, banc.setState, { kind: 'effet', effet: { type: 'inflictNightmares', heroId: 'c1' } }, 'cauchemars', { heroId: 'c1' });
     const s = banc.getState();
     expect([placeDuHeros(s, 'c1')?.ou, placeDuHeros(s, 'c1')?.heros.nightmares, placeDuHeros(s, 'b1')?.heros.nightmares ?? false]).toEqual(['reserve', true, false]);
   });

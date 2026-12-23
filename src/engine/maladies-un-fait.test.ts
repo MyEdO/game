@@ -15,6 +15,7 @@ import { desDuTest, desEnSuite } from './dice.testkit';
 import { faitsDe, type Applique } from './faits';
 import type { Combatant } from './types';
 import type { GameOp } from './ops';
+import { issueDeMarge } from './issueDeTest';
 
 const source = { book: 'livre-de-base', page: 188 };
 const unDixJours = { dice: { n: 1, sides: 10 }, unit: 'days' } as const;
@@ -104,7 +105,7 @@ describe('Durée de maladie : allongée ou raccourcie de ses jours réels (`dure
 
   it('3 jours par DR sur 2 jours restants : −1, au plancher d’un jour (MSRC 04 l.186)', () => {
     const c = heros({ diseases: [portee('fievre-du-banc', 2)] });
-    const a = applyOps(c, [{ op: 'reduceDiseaseDays', days: 0, daysPerSL: { every: 1, amount: 1 } }], { ...contexte, sl: 3 });
+    const a = applyOps(c, [{ op: 'reduceDiseaseDays', days: 0, daysPerSL: { every: 1, amount: 1 } }], { ...contexte, issue: issueDeMarge(3) });
     expect(seulFait(a)).toEqual({ genre: 'dureeDeMaladie', cible: 'h', camp: 'groupe', id: 'fievre-du-banc', valeur: -1 });
     expect(c.diseases![0].minutesLeft).toBe(MINUTES_PER_DAY);
   });

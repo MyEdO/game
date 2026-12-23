@@ -10,6 +10,7 @@ import { buildActorView } from '../engine/actorView';
 import { findSpellById } from '../data';
 import { deFixe } from '../engine/dice.testkit';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
+import { issueDeMarge } from '../engine/issueDeTest';
 
 /**
  * Dé-stub d'« Allure démoniaque » (EDOC 13 l.270-280) : le Flow du sort sélectionne la colonne du Tableau
@@ -91,7 +92,7 @@ describe('Allure démoniaque — Flow end-to-end (RNG figé)', () => {
     // Un DR ≠ NI positif (ici SL=4) ne suffit PAS à multiplier les jets : le RAW couple « refaire un
     // jet » au pas de Surincantation ALLOUÉ à la Durée (choix du joueur), jamais au DR brut du Test.
     const c = caster('nurgle');
-    runPureFlowLines(c, c, spellFlow(), { auteurId: c.id, idNeuf: idsDeTest, rng: fixed(3), caster: c, sl: 4, defaultDurationRounds: 3, label: 'Allure démoniaque' });
+    runPureFlowLines(c, c, spellFlow(), { auteurId: c.id, idNeuf: idsDeTest, rng: fixed(3), caster: c, issue: issueDeMarge(4), defaultDurationRounds: 3, label: 'Allure démoniaque' });
     expect((c.activeEffects ?? []).filter((e) => e.grantedTrait)).toHaveLength(1);
   });
 

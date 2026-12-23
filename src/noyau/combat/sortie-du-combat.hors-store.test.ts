@@ -42,6 +42,11 @@ function aSonTour(banc: Banc, id: string, pos?: Combatant['pos']): void {
   banc.setState({ pendingCascade: null, suspendedCascades: [], pendingRoundStart: false } as never);
 }
 
+/** Des adversaires debout mais Brisés : aucun ne poursuit les fuyards. */
+function sansPoursuivants(banc: Banc): void {
+  for (const e of ennemis(banc)) poserLEtat(e, COND.brise, 3, banc.getState().catalogue);
+}
+
 /** L'offre de quitter le combat à l'actif. */
 const offre = (banc: Banc, id: string) => {
   const { battle, scene, catalogue, party } = banc.getState();
@@ -105,6 +110,7 @@ describe('quitter le combat', () => {
     const banc = rencontre(['h1', 'h2']);
     const allie = { ...structuredClone(combattant(banc, 'h2')), id: 'allie', label: 'Allié', pos: { x: 12, y: 3 } } as Combatant;
     banc.getState().battle!.combatants.push(allie);
+    sansPoursuivants(banc);
     for (const id of ['h1', 'h2']) {
       aSonTour(banc, id, BORD);
       banc.getState().quitterLeCombat();
@@ -132,6 +138,7 @@ describe('quitter le combat', () => {
   it('un héros tombé et l’autre sorti : le groupe a fui ; aucun sorti : il est défait', () => {
     const fuite = rencontre(['h1', 'h2']);
     combattant(fuite, 'h1').dead = true;
+    sansPoursuivants(fuite);
     aSonTour(fuite, 'h2', BORD);
     fuite.getState().quitterLeCombat();
     draineCascade(fuite.getState);
@@ -158,6 +165,7 @@ describe('quitter le combat', () => {
     const banc = rencontre(['h1', 'h2']);
     combattant(banc, 'h1').dead = true;
     combattant(banc, 'h2').wounds.current = 1;
+    sansPoursuivants(banc);
     aSonTour(banc, 'h2', BORD);
     banc.getState().quitterLeCombat();
     draineCascade(banc.getState);
@@ -170,6 +178,7 @@ describe('quitter le combat', () => {
   it('le fuyard jette lui-même ses Tests de fin de rencontre, avant l’écran de fuite', () => {
     const banc = rencontre(['h1']);
     for (const e of ennemis(banc)) e.traits = [{ id: 'corruption', arg: 'mineure' }] as Combatant['traits'];
+    sansPoursuivants(banc);
     aSonTour(banc, 'h1', BORD);
     banc.getState().quitterLeCombat();
     const { pendingCascade, battle } = banc.getState();

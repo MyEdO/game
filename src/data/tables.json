@@ -24422,6 +24422,267 @@
     ]
   },
   {
+    "id": "obstacles-de-poursuite",
+    "type": "tables",
+    "kind": "tiree",
+    "label": "Obstacles d’une poursuite",
+    "maison": "Le livre donne ces Obstacles en exemples, sans Difficulté : chaque Test est Intermédiaire (+0). Chaque personnage du camp qu’un joueur tient tire le sien, dans l’ordre du groupe ; l’Avantage qu’offre une réussite Stupéfiante va au suivant. Une corde donne l’Avantage à l’Escalade, seul objet que le livre nomme. Le terrain compte au facteur du camp quand un milieu du lieu est dense pour des poursuivis, ou découvert, sans rien de dense, pour des poursuivants ; un lieu sans milieu connu ne compte pas. Quand un joueur tient un coureur de chaque camp, le seul Test opposé tranche.",
+    "source": {
+      "book": "core-rulebook-5e",
+      "page": 159,
+      "note": "CRB 032 l.108-114, l.128-141"
+    },
+    "die": {
+      "n": 1,
+      "sides": 10
+    },
+    "enjeu": {
+      "key": {
+        "dataset": "combat",
+        "kind": "poursuite-obstacle"
+      }
+    },
+    "entries": [
+      {
+        "id": "chariot-renverse",
+        "min": 1,
+        "max": 1,
+        "label": "Un chariot se renverse",
+        "ops": [],
+        "obstacle": {
+          "voies": [
+            {
+              "skill": {
+                "id": "athletisme"
+              }
+            },
+            {
+              "skill": {
+                "id": "esquive"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "garde-curieux",
+        "min": 2,
+        "max": 2,
+        "label": "Un garde trop curieux",
+        "ops": [],
+        "obstacle": {
+          "voies": [
+            {
+              "skill": {
+                "id": "charme"
+              }
+            },
+            {
+              "skill": {
+                "id": "intimidation"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "eau-profonde",
+        "min": 3,
+        "max": 3,
+        "label": "Une eau profonde",
+        "ops": [],
+        "obstacle": {
+          "voies": [
+            {
+              "skill": {
+                "id": "natation"
+              }
+            },
+            {
+              "skill": {
+                "id": "athletisme"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "sur-le-passage",
+        "min": 4,
+        "max": 4,
+        "label": "Un importun ou une bête affolée",
+        "ops": [],
+        "obstacle": {
+          "voies": [
+            {
+              "skill": {
+                "id": "esquive"
+              }
+            },
+            {
+              "skill": {
+                "id": "corps-a-corps"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "bourbier-ou-foule",
+        "min": 5,
+        "max": 5,
+        "label": "Un bourbier ou une foule",
+        "ops": [],
+        "obstacle": {
+          "voies": [
+            {
+              "skill": {
+                "id": "athletisme"
+              }
+            },
+            {
+              "skill": {
+                "id": "resistance"
+              }
+            },
+            {
+              "skill": {
+                "id": "intimidation"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "terrain-decouvert",
+        "min": 6,
+        "max": 6,
+        "label": "Un terrain découvert",
+        "ops": [],
+        "obstacle": {
+          "voies": [
+            {
+              "skill": {
+                "id": "athletisme"
+              },
+              "mouvementPar": {
+                "id": "athletisme"
+              }
+            },
+            {
+              "skill": {
+                "id": "conduite-d-attelage"
+              },
+              "mouvementPar": {
+                "id": "conduite-d-attelage"
+              }
+            },
+            {
+              "skill": {
+                "id": "chevaucher"
+              },
+              "mouvementPar": {
+                "id": "chevaucher"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "sombre-couvert",
+        "min": 7,
+        "max": 7,
+        "label": "Une ruelle sombre ou un fourré",
+        "ops": [],
+        "obstacle": {
+          "voies": [
+            {
+              "skill": {
+                "id": "discretion"
+              },
+              "role": "fleeing"
+            },
+            {
+              "skill": {
+                "id": "pistage"
+              },
+              "role": "pursuing"
+            }
+          ]
+        }
+      },
+      {
+        "id": "mauvais-pas",
+        "min": 8,
+        "max": 8,
+        "label": "Un mauvais pas",
+        "ops": [],
+        "obstacle": {
+          "voies": [
+            {
+              "skill": {
+                "id": "resistance"
+              }
+            },
+            {
+              "skill": {
+                "id": "emprise-sur-les-animaux"
+              },
+              "mouvementPar": {
+                "id": "chevaucher"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "denivele",
+        "min": 9,
+        "max": 9,
+        "label": "Un brusque dénivelé",
+        "ops": [],
+        "obstacle": {
+          "voies": [
+            {
+              "skill": {
+                "id": "athletisme"
+              }
+            },
+            {
+              "skill": {
+                "id": "escalade"
+              },
+              "objet": {
+                "id": "corde"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "dedale",
+        "min": 10,
+        "max": 10,
+        "label": "Un dédale",
+        "ops": [],
+        "obstacle": {
+          "voies": [
+            {
+              "skill": {
+                "id": "perception"
+              }
+            },
+            {
+              "skill": {
+                "id": "orientation"
+              }
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
     "id": "evenements-de-karak",
     "type": "tables",
     "kind": "tiree",

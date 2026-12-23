@@ -7,7 +7,8 @@
       "book": "mort-sur-le-reik-compagnon",
       "page": 9,
       "note": "MSRC 04 l.32"
-    }
+    },
+    "couvert": "ouvert"
   },
   {
     "id": "prairie-temperee",
@@ -30,7 +31,8 @@
       "book": "mort-sur-le-reik-compagnon",
       "page": 9,
       "note": "MSRC 04 l.34"
-    }
+    },
+    "couvert": "dense"
   },
   {
     "id": "foret-temperee",
@@ -82,7 +84,8 @@
       "book": "mort-sur-le-reik-compagnon",
       "page": 9,
       "note": "MSRC 04 l.44"
-    }
+    },
+    "couvert": "ouvert"
   },
   {
     "id": "cimetiere",
@@ -92,7 +95,8 @@
       "book": "mort-sur-le-reik-compagnon",
       "page": 9,
       "note": "MSRC 04 l.44"
-    }
+    },
+    "couvert": "dense"
   },
   {
     "id": "marais",
@@ -102,7 +106,8 @@
       "book": "mort-sur-le-reik-compagnon",
       "page": 9,
       "note": "MSRC 04 l.36"
-    }
+    },
+    "couvert": "dense"
   },
   {
     "id": "marais-tempere",
@@ -146,7 +151,30 @@
       "page": 9,
       "note": "MSRC 04 l.39"
     },
-    "motif": "relief/colline"
+    "motif": "relief/colline",
+    "couvert": "ouvert"
+  },
+  {
+    "id": "desert",
+    "type": "milieux",
+    "label": "Déserts",
+    "source": {
+      "book": "vents-de-la-magie",
+      "page": 190,
+      "note": "VDM 14 l.34"
+    },
+    "couvert": "ouvert"
+  },
+  {
+    "id": "toundra",
+    "type": "milieux",
+    "label": "Toundra",
+    "source": {
+      "book": "vents-de-la-magie",
+      "page": 190,
+      "note": "VDM 14 l.34"
+    },
+    "couvert": "ouvert"
   },
   {
     "id": "regions-cotieres",
@@ -156,7 +184,8 @@
       "book": "vents-de-la-magie",
       "page": 162,
       "note": "VDM 12 l.458"
-    }
+    },
+    "couvert": "ouvert"
   },
   {
     "id": "village",
@@ -166,7 +195,8 @@
       "book": "mort-sur-le-reik-compagnon",
       "page": 71,
       "note": "MSRC 13 l.48"
-    }
+    },
+    "couvert": "dense"
   },
   {
     "id": "ville",
@@ -176,7 +206,8 @@
       "book": "mort-sur-le-reik-compagnon",
       "page": 71,
       "note": "MSRC 13 l.49"
-    }
+    },
+    "couvert": "dense"
   },
   {
     "id": "route",
@@ -186,7 +217,8 @@
       "book": "ennemi-dans-l-ombre-compagnon",
       "page": 32,
       "note": "EDOC 08 l.44"
-    }
+    },
+    "couvert": "ouvert"
   },
   {
     "id": "riviere",
@@ -197,6 +229,7 @@
       "page": 88,
       "note": "MSRC 15 l.70"
     },
+    "couvert": "ouvert",
     "voie": "fluvial"
   },
   {
@@ -209,6 +242,7 @@
       "note": "MDG 16 l.7"
     },
     "motif": "eau/mer",
+    "couvert": "ouvert",
     "voie": "maritime"
   },
   {
@@ -219,7 +253,8 @@
       "book": "livre-de-base",
       "page": 323,
       "note": "LDB 79 l.199"
-    }
+    },
+    "couvert": "dense"
   },
   {
     "id": "egouts",
@@ -229,7 +264,8 @@
       "book": "livre-de-base",
       "page": 336,
       "note": "LDB 84 l.63"
-    }
+    },
+    "couvert": "dense"
   },
   {
     "id": "ruines",
@@ -239,7 +275,8 @@
       "book": "livre-de-base",
       "page": 320,
       "note": "LDB 79 l.76"
-    }
+    },
+    "couvert": "dense"
   },
   {
     "id": "jungle",
@@ -250,6 +287,7 @@
       "page": 191,
       "note": "Lustria 82 l.5"
     },
-    "motif": "vegetation/jungle"
+    "motif": "vegetation/jungle",
+    "couvert": "dense"
   }
 ]

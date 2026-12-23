@@ -2013,7 +2013,20 @@
     "id": "vers-du-reik",
     "type": "symptoms",
     "label": "Vers du Reik",
-    "desc": "Pour chaque période complète de 30 jours d'infection, le Personnage subit une pénalité de –5 à tous les Tests de **Résistance** permettant de résister aux maladies. Cette pénalité est réduite de 1 point par jour après la mort du ver.\n\nPour déterminer où le ver fait surface, effectuez un lancer de Localisation comme lors d'un combat normal. Lorsque l'ampoule se forme, le patient subit une pénalité de –5 % à tous les Tests d'Agilité en raison de l'irritation constante. De plus, si l'ampoule se trouve à un endroit visible, le Personnage subit également une pénalité de –10 aux Tests de Sociabilité.\n\nLe septième jour suivant l'apparition de la cloque, la personne atteinte doit effectuer un Test de Résistance toutes les heures. Au premier échec, ou à la dernière heure du jour si tous les Tests sont réussis, la cloque éclate, infligeant 1 Blessure et provoquant un État *Sonné* en raison de la sensation de brûlure presque insupportable qui en résulte.",
+    "descRef": {
+      "book": "mort-sur-le-reik-compagnon",
+      "ch": "16",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "effets-des-vers-du-reik",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 2,
+          "sum": "baf354c97612a85e"
+        }
+      ]
+    },
     "passive": [
       {
         "op": "testMod",

@@ -233,10 +233,22 @@ describe('sort listé par un Domaine (`extraSpells`) : un sort de ce Domaine (LR
     expect(domainSpellsKnown(c, 'feu', CAT)).toBe(2);
     expect(domainSpellsKnown(c, 'ombres', CAT)).toBe(0);
   });
+  it('un Sort d’Arcane commun compte dans le Domaine de son lanceur (LDB 46 l.177, LDB 47 l.309)', () => {
+    const c = hero({ spells: ['arme-aethyrique', 'cauteriser'], talents: [{ talentId: 'magie-des-arcanes', spec: 'feu', times: 1 }] });
+    expect([domainSpellsKnown(c, 'feu', CAT), domainSpellsKnown(c, 'ombres', CAT)]).toEqual([2, 0]);
+  });
   it('se lance dans le Domaine du lanceur qui le liste', () => {
     const feu = hero({ talents: [{ talentId: 'magie-des-arcanes', spec: 'feu', times: 1 }] });
     expect(domaineDuLancement(feu, sp(SORT_LISTE_PAR_LE_FEU), CAT)).toBe('feu');
     expect(domaineDuLancement(feu, sp('destrier-d-ombre'), CAT)).toBe('ombres');
     expect(domaineDuLancement(hero(), sp(SORT_LISTE_PAR_LE_FEU), CAT)).toBeUndefined();
+  });
+  it('un Sort d’Arcane commun se lance dans le premier Domaine du lanceur (LDB 47 l.309)', () => {
+    const arcanes = (...specs: string[]) => hero({ talents: specs.map((spec) => ({ talentId: 'magie-des-arcanes', spec, times: 1 })) });
+    expect(domaineDuLancement(arcanes('ombres'), sp('arme-aethyrique'), CAT)).toBe('ombres');
+    expect(domaineDuLancement(arcanes('ombres', 'feu'), sp('arme-aethyrique'), CAT)).toBe('ombres');
+    expect(domaineDuLancement(hero(), sp('arme-aethyrique'), CAT)).toBeUndefined();
+    expect(domaineDuLancement(arcanes('ombres'), sp(SORT_SANS_DOMAINE), CAT)).toBeUndefined();
+    expect(domaineDuLancement(arcanes('ombres'), sp('alerte'), CAT)).toBeUndefined();
   });
 });

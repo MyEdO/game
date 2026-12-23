@@ -6,6 +6,7 @@
 import type { EntreeDuJournal, RaisonDuRefus } from '../engine/journal';
 import { entreeDeFait } from '../engine/faits';
 import { campOf } from '../engine/relations';
+import { premierNiveau } from '../data/schemas/catalogue/porteurs';
 import { dataLabel } from '../data/schemas/dataLabel';
 import type { Get, Set } from './flowTypes';
 import { rule } from '../engine/policy';
@@ -126,7 +127,7 @@ export function breakFavor(get: Get, set: Set, heroId: string, favorId: string):
     return void get().ecrireAuJournal({ ...rompue, statut: actorStatus(h, get().catalogue) });
   }
   const avant = h.careerLevel ?? 1;
-  if (rule('faveur-rumeur-se-repand')) h.careerLevel = Math.max(0, avant - 1);
+  if (rule('faveur-rumeur-se-repand')) h.careerLevel = Math.max((premierNiveau(h.career ?? '', get().catalogue)?.level ?? 1) - 1, avant - 1);
   set(touchActors(get()));
   get().ecrireAuJournal(rompue);
   const niveau = h.careerLevel ?? 1;
