@@ -28,7 +28,7 @@ beforeEach(() => { banc = ouvrirLeBanc(); });
 const mk = (id: string, { ag = 30, dex = 30, skills = [] }: { ag?: number; dex?: number; skills?: Combatant['skills'] } = {}) => (blessuresSurLeProfil({
   id, name: id, label: id, kind: 'heros',
   characteristics: { 'capacite-de-combat': 30, 'capacite-de-tir': 30, force: 30, endurance: 30, initiative: 30, agilite: ag, dexterite: dex, intelligence: 30, 'force-mentale': 30, sociabilite: 30 },
-  wounds: blessuresDeBase(10), advantage: elanFixe(0), conditions: [], movement: 4, skills, talents: [],
+  wounds: blessuresDeBase(10), advantage: elanFixe(0), conditions: [], movement: 4, skills, talents: [], weapons: [],
   armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 }, items: [],
 }) as unknown as Combatant);
 /** Un grimpeur d'Agilité `ag`, 5 Augmentations d'Athlétisme (LDB 12 l.195). */
