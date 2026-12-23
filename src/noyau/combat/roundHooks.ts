@@ -41,6 +41,7 @@ import { inBattleId } from '../monde/combatants';
 import { routeTriggeredTest, ancreDuDeclencheur, collectRoundEndTestSteps, jouerLesFinsDEffet } from './triggeredTest';
 import { touchActors } from '../combatOrParty';
 import { surnombreSubi } from './surnombre';
+import { crochetsDeBlessure } from './perteHorsCoup';
 import { ouvrirLesTestsDuRound } from './turnHooks';
 import { regle, type Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { rollWindsOfMagic, hasSecondeVue } from '../../engine/windsOfMagic';
@@ -333,7 +334,7 @@ export const TABLES = {
         const { forgerUnId, campaignNarratif, catalogue } = get();
         const resolveTrapping = objetDuNarratif(campaignNarratif, catalogue);
         for (const c of battle.combatants) {
-          const fin = endOfRound(c, battleRng(), forgerUnId, resolveTrapping, catalogue, get().gameTime); // machinerie : ops récurrentes + décrément des durées
+          const fin = endOfRound(c, battleRng(), forgerUnId, resolveTrapping, catalogue, get().gameTime, crochetsDeBlessure(get, set)); // machinerie : ops récurrentes + décrément des durées
           [...fin.journal, ...jouerLesFinsDEffet(get, set, c, fin.echus)].forEach((e) => sink(e, c));
           effetsDuPorteurEnFinDeRound(get, set, c).forEach((e) => sink(e, c));
           for (const e of drainPendingLog(get, set)) sink(e.entree, inBattleId(battle, e.actorId ?? '') ?? c);
@@ -440,10 +441,10 @@ export const TABLES = {
       id: 'zones-round-tick', // zones perRound (Grands feux d'U'Zhul, LDB 47 : « au début d'un Round »)
       phase: 'onRoundEnd',
       order: 79,
-      run: ({ get, battle, sink }) => {
+      run: ({ get, set, battle, sink }) => {
         const { forgerUnId, campaignNarratif, catalogue, scene } = get();
         const resolveTrapping = objetDuNarratif(campaignNarratif, catalogue);
-        zonesRoundTick(battle.zones, battle.combatants, battleRng(), forgerUnId, resolveTrapping, catalogue, scene, get().gameTime)
+        zonesRoundTick(battle.zones, battle.combatants, battleRng(), forgerUnId, resolveTrapping, catalogue, scene, get().gameTime, crochetsDeBlessure(get, set))
           .forEach((t) => sink(t.entree, t.combatant));
       },
     },

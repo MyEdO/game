@@ -64,7 +64,7 @@ import { easeDifficulty } from './tests';
 import { POLITIQUES_DU_COEUR } from './politiqueDuCoeur';
 import { eviterLePremier } from './premierEvite';
 import { featuresOf } from './combatFeatures/talents';
-import type { GameOp, PairedSense, PerSL, ResolveWindow } from './ops';
+import type { GameOp, OpsCtx, PairedSense, PerSL, ResolveWindow } from './ops';
 import { slBonus } from './formule';
 import type { CodexTarget } from './ruleRefs';
 import type { IdsParEspace } from '../data/schemas/_ids.generated';
@@ -1481,11 +1481,11 @@ export function isActionLocked(c: Combatant, cat: Catalogue): boolean {
 
 /**
  * Fin de Round : ops récurrentes des effets actifs, puis décrément des durées (`tickDurations`). Rend son journal
- * et les effets échus (`RetraitDEffets`).
+ * et les effets échus (`RetraitDEffets`). `crochets` : ce que le noyau branche sur ces ops (`crochetsDeBlessure`).
  */
 export function endOfRound(
   c: Combatant, rng: RNG, idNeuf: FabriqueDId, resolveTrapping: TrappingResolver | undefined = undefined,
-  cat: Catalogue = catalogueDuProcessus(), now?: number,
+  cat: Catalogue = catalogueDuProcessus(), now?: number, crochets: Pick<OpsCtx, 'onPerteHorsCoup'> = {},
 ): RetraitDEffets {
   const log: EntreeDuJournal[] = [];
   // CRB 038 l.92. Les effets de cette fin de Round peuvent ouvrir un nouveau délai.
@@ -1513,7 +1513,7 @@ export function endOfRound(
     // L'ancrage du re-jeu est celui MEMORISE sur l'effet a sa pose (`applyOps` l'y stampe) : il se relaie,
     // il ne se reconstruit pas.
     applyOps(c, e.opsPerRound, {
-      auteurId: null, label: e.label, rng, idNeuf, resolveTrapping, catalogue: cat, now, source: e.source, sourceSpellId: e.sourceSpellId, effectId: e.effectId, origineDuCoup: e.origineDuCoup, drDIncantation: e.drDIncantation, critiqueId: e.critiqueId,
+      auteurId: null, label: e.label, rng, idNeuf, resolveTrapping, catalogue: cat, now, source: e.source, sourceSpellId: e.sourceSpellId, effectId: e.effectId, origineDuCoup: e.origineDuCoup, drDIncantation: e.drDIncantation, critiqueId: e.critiqueId, ...crochets,
     }).forEach((l) => log.push(l));
   }
   // CRB 037 l.51 ; CRB 038 l.154. Le dernier Round de suffocation se joue avant la fin de l'effet.
@@ -1982,6 +1982,11 @@ export function loseWounds(
   if (c.wounds.current <= 0 && !c.dead) applyZeroWounds(c, auteur, a, cat);
   return perdues;
 }
+
+/** La perte hors coup qui ne compte aucune Blessure critique : une prévision, une coque, une armée, les ops propres d'une
+ *  Blessure critique (LDB 18 l.53), une chute à 0 sans Coup critique (CRB 037 l.57-59, l.65-67). */
+export const perteSansCritique = (cat: Catalogue): NonNullable<OpsCtx['onPerteHorsCoup']> =>
+  (cible, { blessures, auteur, mitigation, source }, sortie) => loseWounds(cible, blessures, auteur, sortie, mitigation, cat, undefined, source);
 
 /** Recale les Blessures de `c` sur leur maximum dérivé (`blessuresReconciliees`), SEULE porte d'un écrivain en jeu :
  *  les Points courants qu'une baisse du maximum emporte sont une perte, dite et réglée par `loseWounds` dans `a`.

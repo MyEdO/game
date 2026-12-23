@@ -50,13 +50,13 @@ import { getTestPolicy } from './testPolicy';
 import { collectionDuCatalogue, entreeDe, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 import { refLabel } from '../data/schemas/catalogue/libelles';
 import { dataLabel } from '../data/schemas/dataLabel';
-import type { GameOp, RaisonSansObjet } from './ops';
+import type { GameOp, OpsCtx, RaisonSansObjet } from './ops';
 import type { PsychTrait } from './psychology';
 import { traitOctroye } from './psych/opsPsy';
 import { t, type MsgKey } from '../i18n';
 import type { PlayerText } from '../i18n/playerText';
 import { causeDuDecesDe, fateSaveOrDie } from './fortune';
-import { loseWounds, poserLEtat } from './conditions';
+import { perteSansCritique, poserLEtat } from './conditions';
 import { campOf } from './relations';
 import { suspendSource, effetsAgissants } from './suspension';
 import { traitCapability } from './traits/dispatch';
@@ -426,18 +426,19 @@ const sourceDeLOrigine = (origine: OrigineDeSymptome): SourceDuFait =>
 /** La conséquence certaine `onFail` du cycle de l'instance d'origine `origine`, appliquée sans jet ni `applyOps` (en-tête du
  *  module). MSRC 16 l.101, l.142 ; LDB 20 l.159 ; `OpDuCycleCertain` (engine/opsDuCycleCertain) */
 function applyOnFailInline(
-  c: Combatant, origine: OrigineDeSymptome, onFail: readonly OpDuCycleCertain[], contractOnce: (name: string) => boolean, sortie: Applique, cat: Catalogue,
+  c: Combatant, origine: OrigineDeSymptome, onFail: readonly OpDuCycleCertain[], contractOnce: (name: string) => boolean, sortie: Applique, cat: Catalogue, perdre: NonNullable<OpsCtx['onPerteHorsCoup']>,
 ): void {
   const source = sourceDeLOrigine(origine);
   for (const op of opsDeLOrigine(onFail, origine)) {
+    if (c.dead) return;
     switch (op.op) {
       case 'aggravateSymptom':
-        if (aggravateDiseaseSymptom(c, op, source, sortie) === 'deja' && op.otherwise?.length) applyOnFailInline(c, origine, op.otherwise, contractOnce, sortie, cat);
+        if (aggravateDiseaseSymptom(c, op, source, sortie) === 'deja' && op.otherwise?.length) applyOnFailInline(c, origine, op.otherwise, contractOnce, sortie, cat, perdre);
         break;
       case 'grantSymptom': sortie.push(...grantDiseaseSymptom(c, op, source)); break;
       case 'contractDisease': contractOnce(op.disease.id); break;
       case 'kill': fateSaveOrDie(c, causeDuDecesDe(source.entite), null, false, sortie, cat); break;
-      case 'wounds': loseWounds(c, op.amount, null, sortie, 'sans', cat); break;
+      case 'wounds': perdre(c, { blessures: op.amount, lieu: 'corps', auteur: null, mitigation: 'sans', source }, sortie); break;
       // LDB 16 l.115, l.7
       case 'condition': sortie.push(...poserLEtat(c, op.id.id, op.value ?? 1, cat, { auteur: null, source })); break;
     }
@@ -1038,18 +1039,19 @@ export function tickDisease(
   c: Combatant, minutes: number, ouvrir: OuvreurDeTemps, defer: UpkeepDeferTest, bonusDEndurance = 0,
   peutDeclarer: CycleDeFiche['peutDeclarer'] = undefined,
   cat: Catalogue = catalogueDuProcessus(),
-  soigne = false,
+  soigne = false, perdre: NonNullable<OpsCtx['onPerteHorsCoup']> = perteSansCritique(cat),
 ): EntreeDuJournal[] {
   if (minutes <= 0) return [];
   // MSRC 16 l.138
   const fullDaysAll = Math.floor(minutes / MINUTES_PER_DAY);
   if (c.residualDiseaseTestMod && fullDaysAll > 0) c.residualDiseaseTestMod = Math.max(0, c.residualDiseaseTestMod - fullDaysAll) || undefined;
-  return avancerLesMaladies(c, minutes, ouvrir, cycleDeFiche(c, defer, bonusDEndurance, peutDeclarer, cat, soigne), cat);
+  return avancerLesMaladies(c, minutes, ouvrir, cycleDeFiche(c, defer, bonusDEndurance, peutDeclarer, cat, perdre, soigne), cat);
 }
 
 /** Le cycle des maladies d'une fiche (`tickDisease`). */
 export function cycleDeFiche(
-  c: Combatant, defer: UpkeepDeferTest, bonusDEndurance: number, peutDeclarer: CycleDeFiche['peutDeclarer'], cat: Catalogue, soigne = false,
+  c: Combatant, defer: UpkeepDeferTest, bonusDEndurance: number, peutDeclarer: CycleDeFiche['peutDeclarer'], cat: Catalogue,
+  perdre: NonNullable<OpsCtx['onPerteHorsCoup']>, soigne = false,
 ): CycleDeFiche {
   return {
     peutDeclarer,
@@ -1059,11 +1061,11 @@ export function cycleDeFiche(
       const activeDay = dz.activeDaysElapsed ?? 0;
       // MSRC 16 l.140 ; LDB 20 l.176 ; Lustria 79 l.105
       const imposee = dz.symptoms.find((s) => s.localisation)?.localisation;
-      if (activeDay === 1 && imposee) applyOnFailInline(c, { maladie: dz }, enOpsCertaines(localiserLaMaladie(c, dz.id, localisationDeLaZone(imposee), cat), dz.id), contractOnce, log, cat);
+      if (activeDay === 1 && imposee) applyOnFailInline(c, { maladie: dz }, enOpsCertaines(localiserLaMaladie(c, dz.id, localisationDeLaZone(imposee), cat), dz.id), contractOnce, log, cat, perdre);
       else if (activeDay === 1 && localisationDue(dz, cat)) {
         defer({ kind: 'localisation-de-maladie', label: diseaseLabel(dz.id, cat), tirage: { forme: c.bodyShape ?? 'humanoide' }, meta: { diseaseName: dz.id } });
       }
-      for (const s of activeSymptoms(c)) if ('maladie' in s.origine && s.origine.maladie === dz) cycleDuSymptome(c, s, contractOnce, log, defer, cat);
+      for (const s of activeSymptoms(c)) if ('maladie' in s.origine && s.origine.maladie === dz) cycleDuSymptome(c, s, contractOnce, log, defer, cat, perdre);
       // CRB 039 l.153
       for (const { symptomId, incise } of dz.symptoms) {
         const test = incise && structuredClone(entreeDe('symptoms', symptomId, cat)?.incision?.test); // #2097
@@ -1121,6 +1123,7 @@ export function cycleDeFiche(
  *  CRB 039 l.195 */
 export function cycleDuSymptome(
   c: Combatant, s: SymptomeActif, contractOnce: (name: string) => boolean, log: EntreeDuJournal[], defer: UpkeepDeferTest, cat: Catalogue,
+  perdre: NonNullable<OpsCtx['onPerteHorsCoup']>,
 ): void {
   const tick = symptomOnTick({ ...s.inst, severity: severiteDuSymptome(c, s) }, cat);
   if (!tick) return;
@@ -1132,7 +1135,7 @@ export function cycleDuSymptome(
   }
   if (tick.difficulty == null) {
     const sortie: Applique = [];
-    applyOnFailInline(c, origine, tick.onFail, contractOnce, sortie, cat);
+    applyOnFailInline(c, origine, tick.onFail, contractOnce, sortie, cat, perdre);
     log.push(...sortie);
     return;
   }

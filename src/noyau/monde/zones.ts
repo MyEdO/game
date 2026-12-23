@@ -20,7 +20,7 @@ import { spellSLFor, zoneTalentSpellDRMod, type FormeDeZdE } from '../../engine/
 import { chebyshev, porteeEnCases } from '../../engine/grid';
 import type { Combatant, EffectSource } from '../../engine/types';
 import type { RNG } from '../../engine/dice';
-import { Formula, GameOp, resolveFormula, applyOps, type PerSL, type RaisonSansObjet } from '../../engine/ops';
+import { Formula, GameOp, resolveFormula, applyOps, type OpsCtx, type PerSL, type RaisonSansObjet } from '../../engine/ops';
 import { slBonus, type DrsDuCtx } from '../../engine/formule';
 import type { FlowTest } from '../../engine/flowCore';
 import type { TrappingResolver } from '../../engine/items';
@@ -347,6 +347,7 @@ export function crossZones(
   cat: Catalogue = catalogueDuProcessus(),
   scene: Scene | null = null,
   now?: number,
+  crochets: Pick<OpsCtx, 'onPerteHorsCoup'> = {},
 ): EntreeDuJournal[] {
   const lines: EntreeDuJournal[] = [];
   if (mover.dead || isOutOfAction(mover)) return lines;
@@ -355,7 +356,7 @@ export function crossZones(
     if (!zoneTraversee(z, path, scene, cat)) continue;
     const sansEffet = zoneSansEffetSur(z, mover, cat);
     if (sansEffet) { lines.push(entreeDeSansObjet(nomDe(mover), sansEffet)); continue; }
-    lines.push(...applyOps(mover, z.onCross, { idNeuf, caster: resolveCaster(z.casterId), auteurId: z.casterId ?? null, rng, label: z.label, source: z.source, resolveTrapping, catalogue: cat, now }));
+    lines.push(...applyOps(mover, z.onCross, { idNeuf, caster: resolveCaster(z.casterId), auteurId: z.casterId ?? null, rng, label: z.label, source: z.source, resolveTrapping, catalogue: cat, now, ...crochets }));
   }
   return lines;
 }
@@ -373,6 +374,7 @@ export function zonesRoundTick(
   cat: Catalogue = catalogueDuProcessus(),
   scene: Scene | null = null,
   now?: number,
+  crochets: Pick<OpsCtx, 'onPerteHorsCoup'> = {},
 ): { entree: EntreeDuJournal; combatant: Combatant }[] {
   const out: { entree: EntreeDuJournal; combatant: Combatant }[] = [];
   for (const z of zones ?? []) {
@@ -383,7 +385,7 @@ export function zonesRoundTick(
     const zoneTalentMod = zoneTalentSpellDRMod(occupants, cat);
     for (const c of occupants) {
       const drDIncantation = z.drDIncantation === undefined ? undefined : spellSLFor(z.drDIncantation, c, zoneTalentMod, cat);
-      for (const entree of applyOps(c, z.perRound, { idNeuf, caster, auteurId: z.casterId ?? null, drDIncantation, rng, label: z.label, source: z.source, resolveTrapping, catalogue: cat, now })) out.push({ entree, combatant: c });
+      for (const entree of applyOps(c, z.perRound, { idNeuf, caster, auteurId: z.casterId ?? null, drDIncantation, rng, label: z.label, source: z.source, resolveTrapping, catalogue: cat, now, ...crochets })) out.push({ entree, combatant: c });
     }
   }
   return out;

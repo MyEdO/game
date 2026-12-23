@@ -1614,7 +1614,8 @@
                   "stacks": "self"
                 },
                 "ignoreTB": true,
-                "ignoreAP": true
+                "ignoreAP": true,
+                "jusquAZero": true
               }
             ]
           }
@@ -1752,7 +1753,8 @@
                       "stacks": "self"
                     },
                     "ignoreTB": true,
-                    "ignoreAP": true
+                    "ignoreAP": true,
+                    "jusquAZero": true
                   }
                 ]
               }

@@ -177,7 +177,7 @@ describe('Pratiquer une Compétence (EDOC 8 l.172)', () => {
     banc.setState({ party: [h] });
     const def = activityById('pratiquer-competence')!;
     const spec = travelActivitySpec(h, def, { freeSkill: { id: 'athletisme' } })!;
-    appliquerIssueActivite(banc.getState, h, def, spec, { roll: 10, target: 40, sl: drFixe(3), success: verdictFixe(true) });
+    appliquerIssueActivite(banc.getState, banc.setState, h, def, spec, { roll: 10, target: 40, sl: drFixe(3), success: verdictFixe(true) });
     expect(h.activeEffects!.map((e) => [e.reverseToken, e.duration])).toEqual([[{ skill: { id: 'athletisme' } }, { scale: 'adventure' }]]);
     banc.setState({ party: [h], pendingTest: { actorId: 'H', label: 'Athlétisme', sujet: { skill: { id: 'athletisme' } }, skillValue: 40, difficulty: 'intermediaire', requireSL: 0, target: 40, roll: 82, success: false, sl: -4 } as never });
     banc.getState().jetInverser('test');
@@ -189,7 +189,7 @@ describe('Pratiquer une Compétence (EDOC 8 l.172)', () => {
     const banc = ouvrirLeBanc();
     const h = heros('H', { skills: [{ skillId: 'athletisme', advances: 0 }] as never });
     const def = activityById('pratiquer-competence')!;
-    appliquerIssueActivite(banc.getState, h, def, travelActivitySpec(h, def, { freeSkill: { id: 'athletisme' } })!, { roll: 90, target: 40, sl: drFixe(-5), success: verdictFixe(false) });
+    appliquerIssueActivite(banc.getState, banc.setState, h, def, travelActivitySpec(h, def, { freeSkill: { id: 'athletisme' } })!, { roll: 90, target: 40, sl: drFixe(-5), success: verdictFixe(false) });
     expect((h.activeEffects ?? []).filter((e) => e.reverseToken)).toEqual([]);
   });
 });

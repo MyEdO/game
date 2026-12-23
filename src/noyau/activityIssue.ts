@@ -13,7 +13,8 @@ import { issueDeTest, type IssueDeTest } from '../engine/issueDeTest';
 import type { EchecSansJet, JetPose } from '../engine/tests';
 import type { Combatant } from '../engine/types';
 import { battleRng } from './battleRng';
-import type { Get } from './flowTypes';
+import { crochetsDeBlessure } from './combat/perteHorsCoup';
+import type { Get, Set } from './flowTypes';
 import { trajetDEtape, voyageursDuHeros } from './voyageursDuTrajet';
 
 /** Applique à `hero` l'issue de l'Activité `def` dont la spec et le jet (déjà résolu, sans jet, ou `null`
@@ -26,6 +27,7 @@ import { trajetDEtape, voyageursDuHeros } from './voyageursDuTrajet';
  *     2026-11-03, #3059). */
 export function appliquerIssueActivite(
   get: Get,
+  set: Set,
   hero: Combatant,
   def: ActivityDef,
   spec: TravelActivitySpec,
@@ -38,7 +40,7 @@ export function appliquerIssueActivite(
     ? [{ op: 'grantReverseToken', skill: spec.test.skill }]
     : [];
   const extenue: GameOp[] = r.extenue ? [{ op: 'condition', id: { id: 'extenue' }, value: 1 }] : [];
-  applique.push(...appliquerLesOpsDeLActivite(get, hero, def, [...r.ops, ...jetonDePratique, ...extenue], roll ? issueDeTest(roll, { requis: 0 }, get().catalogue) : undefined));
+  applique.push(...appliquerLesOpsDeLActivite(get, set, hero, def, [...r.ops, ...jetonDePratique, ...extenue], roll ? issueDeTest(roll, { requis: 0 }, get().catalogue) : undefined));
   return { result: r, applique };
 }
 
@@ -46,12 +48,13 @@ export function appliquerIssueActivite(
  *  libellé, l'horloge, et le trajet en cours de ses voyageurs (`voyageursDuHeros`, `trajetDEtape`), sa route et le jour de
  *  cette horloge (`dayIndex`), où naissent les objets qu'elle donne (`OpsCtx.trajet`). EDOC 08 l.161 ; MyEdO/game#7023 ;
  *  MyEdO/game#7127 */
-export function appliquerLesOpsDeLActivite(get: Get, hero: Combatant, def: ActivityDef, ops: readonly GameOp[], issue: IssueDeTest | undefined): Applique {
+export function appliquerLesOpsDeLActivite(get: Get, set: Set, hero: Combatant, def: ActivityDef, ops: readonly GameOp[], issue: IssueDeTest | undefined): Applique {
   if (!ops.length) return [];
   const { catalogue, forgerUnId, gameTime } = get();
   const route = trajetDEtape(get(), voyageursDuHeros(get(), hero.id))?.routeId;
   return applyOps(hero, [...ops], {
     catalogue, idNeuf: forgerUnId, auteurId: null, label: def.label, rng: battleRng(), now: gameTime, issue,
     source: { kind: 'activite', id: def.id }, ...(route === undefined ? {} : { trajet: { route, jour: dayIndex(gameTime) } }),
+    ...crochetsDeBlessure(get, set),
   });
 }
