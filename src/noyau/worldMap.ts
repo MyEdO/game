@@ -121,6 +121,8 @@ export interface MapPlace extends ChampsDAmarrage {
   /** Bande d'ambiance du hub de ce lieu (id du registre des fonds de l'hôte) — surcharge le défaut
    *  éventuel porté par le service (`lieux-services.json`, ex. auberge). Éditable dans `WorldMapEditor`. */
   backdrop?: z.output<typeof mapPlaceSchema>['backdrop'];
+  /** L'enceinte du lieu : la scène de son assaut. MyEdO/game#7566 */
+  assaut?: z.output<typeof mapPlaceSchema>['assaut'];
   /** Ce que le groupe voit et sait du lieu en y arrivant, lu à l'écran du lieu. */
   prose?: string;
   source?: SourceRef;

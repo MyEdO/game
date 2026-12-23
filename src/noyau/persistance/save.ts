@@ -709,7 +709,7 @@ function detenusRefuses(data: DonneesDeSave, resolu: (ref: RefDeLieu) => boolean
  *  tenant posé ou d'une attitude posée que le catalogue ne porte pas (`factions`), la tenue d'un lieu, d'un établissement ou
  *  d'une région de la carte de l'état par la porte de sa tenue (`tenueDuLieuSchema`, `tenueDuNoeudSchema`), une région
  *  parente, d'un lieu ou d'une route que la carte ne porte pas, des régions qui se contiennent (`fautesDImbrication`), le
- *  décalage de météo d'une région par sa porte (`decalageMeteoSchema`), un lieu de départ que la carte ne porte pas, le tour de campagne
+ *  décalage de météo d'une région par sa porte (`decalageMeteoSchema`), un chef-lieu de région ou un lieu de départ que la carte ne porte pas, le tour de campagne
  *  (`tourRefuse`), les détenus (`detenusRefuses`), les Contacts d'un héros (`contactsRefuses`), les états d'Étape (`etatsDEtapeRefuses`), les états tenus par lieu (`etatsParLieuRefuses`), l'événement tiré d'un héros d'intermède
  *  (`evenementsDInterludeRefuses`), les Entreprises (`entreprisesRefusees`), l'Entreprise de départ d'un combattant
  *  (`entreprisesDeDepartRefusees`), un objectif de la pile dont le porteur nomme une compagnie absente de la save
@@ -744,12 +744,12 @@ function scenesRefusees(data: DonneesDeSave, cat: Catalogue): boolean {
     || !lieux.every((p) => parserSousCatalogue(tenueDuLieuSchema, p, cat).success)) return true;
   const regions = data.worldMap?.regions ?? [];
   const regionResolue = (region: { id: string } | undefined) => region === undefined || regions.some((r) => r.id === region.id);
-  const regionRefusee = (r: Region) => !parserSousCatalogue(tenueDuNoeudSchema, r, cat).success || !regionResolue(r.parent)
+  const lieuResolu = (lieu: { id: string } | undefined) => lieu === undefined || lieux.some((p) => p.id === lieu.id);
+  const regionRefusee = (r: Region) => !parserSousCatalogue(tenueDuNoeudSchema, r, cat).success || !regionResolue(r.parent) || !lieuResolu(r.chefLieu)
     || !decalageMeteoSchema.optional().safeParse(r.decalageMeteo).success;
-  const depart = data.worldMap?.depart;
   if (regions.some(regionRefusee) || fautesDImbrication(regions).length > 0
     || ![...lieux, ...(data.worldMap?.routes ?? [])].every((noeud) => regionResolue(noeud.region))
-    || (depart && !lieux.some((p) => p.id === depart.id))) return true;
+    || !lieuResolu(data.worldMap?.depart)) return true;
   const compagnies = new Set((data.compagnies ?? []).map((c) => c.id));
   const heros = new Set(herosPlaces({ party: data.party ?? [], compagnies: data.compagnies ?? [], detenus: data.detenus }).map((h) => h.id));
   if (data.objectives.some((o) => o.porteur !== undefined && !('compagnie' in o.porteur ? compagnies.has(o.porteur.compagnie) : heros.has(o.porteur.heros)))) return true;

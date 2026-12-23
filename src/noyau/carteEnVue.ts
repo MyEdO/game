@@ -42,7 +42,7 @@ import {
 import { CADRE_DES_MOTIFS, type IdDeMotif, type IdDeMotifDe } from '../data/schemas/motifs';
 import { LIBELLES_DE_TAILLE } from '../data/schemas/defs-scenes/worldmap';
 import { villeDe, villesParentesDe } from '../data/schemas/grammaire/region';
-import { PAS_DE_LA_MER, decorDuPlan, merDuDecor, symboleDuMotif, traceDansLaMer, type DecorDuPlan, type MerDuDecor } from './decorDeCarte';
+import { PAS_DE_LA_MER, decorDuPlan, merDuDecor, symboleDuMotif, traceDansLaMer, type DecorDuPlan, type FactionDuLieu, type MerDuDecor } from './decorDeCarte';
 import { hash32 } from '../lib/hash';
 import { devisDeTrajet, refusDeDepart, type DevisDeTrajet } from './travelFlow';
 import { gesteDeGuetter, gesteDeMarcher } from './tourDeCampagne';
@@ -173,13 +173,13 @@ export interface MarcheDuPlan { route: IdDeRoute; de: string; vers: string; depa
 /** Un membre d'une compagnie : son id, son nom et le nom de sa carrière (`null` sans carrière). */
 export interface MembreDuPlan { id: string; nom: string; carriere: string | null }
 
-/** Une compagnie sur le plan : son id, son nom, sa faction (son nom au catalogue, `null` s'il n'y est pas, et l'id de
- *  son emblème au catalogue, absent sans lui ; `null` sans faction), ses membres vivants (`effectifDeLaCompagnie`), et où elle se tient : à un lieu du plan (l'id d'un lieu ou du
+/** Une compagnie sur le plan : son id, son nom, sa faction (son nom au catalogue, `null` s'il n'y est pas, l'id de
+ *  son emblème et sa couleur au catalogue, absents sans eux ; `null` sans faction), ses membres vivants (`effectifDeLaCompagnie`), et où elle se tient : à un lieu du plan (l'id d'un lieu ou du
  *  symbole de sa ville), ou en marche entre deux. */
 export interface CompagnieDuPlan {
   id: IdDeCompagnie;
   nom: string;
-  faction: { id: Id<'faction'>; nom: string | null; embleme?: string } | null;
+  faction: { id: Id<'faction'>; nom: string | null; embleme?: string; couleur?: string } | null;
   membres: MembreDuPlan[];
   ou: { lieu: string } | { marche: MarcheDuPlan };
 }
@@ -196,7 +196,7 @@ export function compagniesDuPlan(s: Jeu & Partial<CatalogueDeLaPartie>, { auPlan
     if (c.cachee || (c.id === s.compagnieDuGroupe ? !s.party.length : videeParLaMort(s, c.id))) return [];
     const membres = effectifDeLaCompagnie(s, c.id).filter((h) => !h.dead).map((h) => ({ id: h.id, nom: h.label, carriere: h.career ? careerLabelFor(h, cat) : null }));
     const entree = entreeDe('factions', c.faction, cat);
-    const faction = c.faction ? { id: c.faction, nom: entree?.label ?? null, ...(entree?.embleme && { embleme: entree.embleme.id }) } : null;
+    const faction = c.faction ? { id: c.faction, nom: entree?.label ?? null, ...(entree?.embleme && { embleme: entree.embleme.id }), ...(entree?.couleur && { couleur: entree.couleur }) } : null;
     const t = s.tourDeCampagne?.trajets[c.id];
     const [de, vers] = t ? [auPlan(t.depuis.lieu, t.route), auPlan(t.vers.lieu, t.route)] : [];
     const poseAuBord = (n: string) => !carte.places.some((x) => x.id === n);
@@ -237,9 +237,10 @@ export function lieuDuPlan(p: MapPlace, ici: boolean, taille: number | undefined
   };
 }
 
-/** Le tenant d'un lieu en vue : sa sorte, son id et, d'une faction, son libellé au catalogue de la partie, d'une compagnie, le
+/** Le tenant d'un lieu en vue : sa sorte, son id et, d'une faction, son libellé et sa couleur
+ *  (absente sans elle) au catalogue de la partie, d'une compagnie, le
  *  libellé de la compagnie (`compagnieParId`) ; `null` : une compagnie hors de l'état. */
-export interface TenantEnVue { genre: 'faction' | 'compagnie' | 'pnj' | 'heros'; id: string; nom: string | null }
+export interface TenantEnVue { genre: 'faction' | 'compagnie' | 'pnj' | 'heros'; id: string; nom: string | null; couleur?: string }
 
 /** La tenue d'un lieu : son tenant, et les factions qui y sont présentes (`factionsPresentes`). */
 export interface TenueEnVue { tenant: TenantEnVue | null; presentes: { id: Id<'faction'>; nom: string | null }[] }
@@ -653,9 +654,11 @@ const idDeSortie = (lieu: string, sea: boolean | undefined) => (sea ? `${lieu}/m
  *  bouts ; le nœud qui montre un lieu de la carte (`auPlan`), le sien ou lui-même posé au bord, par la route `route`
  *  quand elle est dite, sinon à la sortie de sa piste avant celle de sa route de mer, `undefined` hors du plan ; la carte du cadre (`carte`) : son
  *  décor (`WorldMap.decor`, `Region.plan.decor`), les régions dont le cadre est ce plan et ses nœuds, symboles de ville
- *  compris ; ce décor composé au catalogue `cat` (`decorDuPlan`) ; la ville montrée et sa sortie (`PlanMisEnPage.ville`).
+ *  compris ; ce décor composé au catalogue `cat` (`decorDuPlan`), chaque chef-lieu à la faction que lui donne
+ *  `factionDuLieu`, absente : celle de son tenant d'auteur ; la ville montrée et sa sortie (`PlanMisEnPage.ville`).
  *  MyEdO/game#4277 PUR. */
-export function planDuCadre(map: WorldMap, cadre: IdDeRegion | null, montres: Pick<WorldMap, 'places' | 'routes'>, taille: (p: MapPlace) => number | undefined, cat: Catalogue) {
+export function planDuCadre(map: WorldMap, cadre: IdDeRegion | null, montres: Pick<WorldMap, 'places' | 'routes'>, taille: (p: MapPlace) => number | undefined, cat: Catalogue,
+  factionDuLieu: FactionDuLieu = (lieu) => map.places.find((p) => p.id === lieu)?.tenant?.faction.id) {
   const ville = cadre === null ? undefined : garanti(map.regions?.find((r) => r.id === cadre), cadre, 'ville du cadre');
   const duCadre = noeudsDuCadre(map, cadre);
   const noeuds = new Map<string, MapPlace | Region>();
@@ -750,7 +753,7 @@ export function planDuCadre(map: WorldMap, cadre: IdDeRegion | null, montres: Pi
     auPlan: (id: string, route?: IdDeRoute) =>
       auxNoeuds(id) ?? (route === undefined ? [id, idDeSortie(id, true)] : [idDeSortie(id, map.routes.find((x) => x.id === route)?.sea)]).filter((k) => dehors.has(k)).map(idAuPlan)[0],
     carte,
-    decor: decorDuPlan(carte, cat),
+    decor: decorDuPlan(carte, cat, factionDuLieu),
     ville: montree,
   };
 }
@@ -780,7 +783,7 @@ export function planDepuis(s: Jeu & Partial<CatalogueDeLaPartie>, map: WorldMap,
   const projete = planDuCadre(map, cadre, {
     places: montres ? visibles.filter((p) => montres.includes(p.id)) : visibles,
     routes: map.routes.filter((r) => !r.horsPiste),
-  }, (p) => tailleDuLieu(p, ctx), cat);
+  }, (p) => tailleDuLieu(p, ctx), cat, (lieu) => factionQuiTient(s, lieu));
   const { routes, auPlan, decor } = projete;
   const iciAuPlan = ici ? auPlan(ici.id) : undefined;
   const lieux = projete.noeuds.map(({ porteur, ...n }): NoeudDuPlan => ({
@@ -826,13 +829,24 @@ export function tenueDuLieu(s: Pick<Jeu, 'worldMap' | 'tenants' | 'compagnies'> 
   return tenueDuNoeud(s, { lieu });
 }
 
+/** La faction qui tient le lieu `lieu` en jeu (`tenantDe`) : son tenant, ou celle de la compagnie qui le tient ;
+ *  `undefined` : aucune. PUR. MyEdO/game#7563 */
+export function factionQuiTient(s: Pick<Jeu, 'worldMap' | 'tenants' | 'compagnies'>, lieu: IdDeLieu): Id<'faction'> | undefined {
+  const tenant = tenantDe(s, { lieu });
+  if (tenant && 'faction' in tenant) return tenant.faction.id;
+  return tenant && 'compagnie' in tenant ? compagnieParId(s, tenant.compagnie.id)?.faction : undefined;
+}
+
 /** Le détenteur et les présences, sur le lieu ou directement sur son établissement. */
 export function tenueDuNoeud(s: Parameters<typeof tenueDuLieu>[0], ref: RefDeLieu): TenueEnVue {
   const nomDeLaFaction = (id: Id<'faction'>): string | null => entreeDe('factions', id, catalogueDu(s))?.label ?? null;
   const tenant = tenantDe(s, ref);
   const enVue = (): TenantEnVue | null => {
     if (!tenant) return null;
-    if ('faction' in tenant) return { genre: 'faction', id: tenant.faction.id, nom: nomDeLaFaction(tenant.faction.id) };
+    if ('faction' in tenant) {
+      const couleur = entreeDe('factions', tenant.faction.id, catalogueDu(s))?.couleur;
+      return { genre: 'faction', id: tenant.faction.id, nom: nomDeLaFaction(tenant.faction.id), ...(couleur && { couleur }) };
+    }
     if ('compagnie' in tenant) return { genre: 'compagnie', id: tenant.compagnie.id, nom: compagnieParId(s, tenant.compagnie.id)?.label ?? null };
     if ('pnj' in tenant) return { genre: 'pnj', id: tenant.pnj.id, nom: null };
     return { genre: 'heros', id: tenant.heros.id, nom: null };

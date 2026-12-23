@@ -710,7 +710,6 @@ import {
   heightAt,
   surfaceDAtterrissage,
   structureIsDown,
-  structureDownKey,
   climbEdgeBetween,
   tileAt,
   type VictoryCondition,
@@ -776,7 +775,7 @@ import { bearingPostes, mostArmedSide } from './monde/shipBattery';
 import { manoeuvrerParLeBarreur, viragesAdmis } from './shipManeuver';
 import { crewedFireWeapon } from '../engine/crewedWeapon';
 import { warMachineFireWeapon, warMachineCrewRequired } from '../engine/warMachineCrew';
-import { meleeWarMachineHullOf, pushCrewOk } from './siegePush';
+import { pushCrewOk } from './siegePush';
 import { executerPoussee, preparerPoussee } from './pousseeDeCombat';
 import {
   fearSourceFor,
@@ -1203,14 +1202,13 @@ export function banRangedActive(battle: BattleState | null | undefined): boolean
   return battle?.banRanged ?? (battle?.victoryCondition?.type === 'firstBlood');
 }
 
-/** Rencontre de SIÈGE effective (`EncounterDef.siege` — #1680, commentaire 5546039260 du 2026-09-04, verbatims
- *  au foyer unique : JSDoc de `siege`, `data/schemas/defs-scenes/scene.ts`) — SEUL point
- *  de résolution, consommé par `buildAiInput` pour offrir (ou non) les structures destructibles au
- *  choix de cible de l'IA. Défaut LITTÉRAL `false` : contrairement à `banRangedActive`, rien n'est
- *  dérivé d'un autre champ — ni de `victoryCondition`, ni de la présence d'une structure dans la
- *  scène. L'auteur déclare le siège, ou il n'y en a pas. */
-export function siegeActif(battle: BattleState | null | undefined): boolean {
-  return battle?.siege === true;
+/** Le combattant `c` est-il du camp ASSAILLANT d'une rencontre de siège (`EncounterDef.siege` — #1680, commentaire
+ *  5546039260 du 2026-09-04, verbatims au foyer unique : JSDoc de `siege`, `data/schemas/defs-scenes/scene.ts`) — SEUL
+ *  point de résolution, consommé par `buildAiInput` pour offrir (ou non) les structures destructibles au choix de cible
+ *  de l'IA. Rien n'est dérivé d'un autre champ, ni de `victoryCondition`, ni de la présence d'une structure dans la
+ *  scène. MyEdO/game#7566 */
+export function assiege(battle: BattleState, c: Combatant): boolean {
+  return battle.siege !== undefined && campOf(c) === (battle.siege === 'ennemis' ? 'hostile' : 'groupe');
 }
 
 function effectifDeLArmeSuffisant(active: Combatant, arme: Weapon, combatants: Combatant[], cat: Catalogue): boolean {
@@ -7310,19 +7308,7 @@ function isSpellActive(spell: SpellData, caster: Combatant, battle: BattleState 
  * d'enfourcher » (Mouvement consommé) — l'appelant le force à 0 le cas échéant.
  */
 function ciblesDeStructureIA(battle: BattleState, acteur: Combatant, cat: Catalogue): Combatant[] {
-  if (!siegeActif(battle)) return [];
-  const assaillant = campOf(acteur) === 'hostile';
-  const condition = battle.victoryCondition;
-  const chef = acteur.mannedPoste?.crewIds?.[0] === acteur.id;
-  const objectif = campOf(acteur) === 'groupe' && chef && condition?.type === 'destroyStructure'
-    && meleeWarMachineHullOf(acteur, battle.combatants, cat) ? condition.edge : null;
-  if (!assaillant && !objectif) return [];
-  const cleObjectif = objectif && structureDownKey(objectif.x, objectif.y, objectif.side, objectif.z);
-  return battle.combatants.filter((cible) => {
-    if (!isStructure(cible) || isOutOfAction(cible, cat) || !cible.pos) return false;
-    const arete = cible.structureEdge;
-    return assaillant || (!!arete && structureDownKey(arete.x, arete.y, arete.side, arete.z) === cleObjectif);
-  });
+  return assiege(battle, acteur) ? battle.combatants.filter((cible) => isStructure(cible) && !isOutOfAction(cible, cat) && !!cible.pos) : [];
 }
 
 export function buildAiInput(enemy: Combatant, get: Get): EnemyTurnInput & { resolveTrapping: TrappingResolver } {
@@ -7423,7 +7409,7 @@ export function buildAiInput(enemy: Combatant, get: Get): EnemyTurnInput & { res
       ? offresDeLActif({ active: enemy, battle, scene, netMode: get().net.mode, gameTime: get().gameTime, state: get() })
         .flatMap((o) => (o.gate.ok && o.args.maneuverId ? [o.args.maneuverId] : []))
       : [],
-    structures: campOf(enemy) === 'hostile' && siegeActif(battle) ? cibles : undefined,
+    structures: assiege(battle, enemy) ? cibles : undefined,
     ...(cibles.length ? {
       meleeDeStructure: {
         cibles, combattants: battle.combatants,
