@@ -1,6 +1,6 @@
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { catalogueDu } from '../engine/catalogueDu';
-import { activeDRDuBras, drDesTestsBruts, sourcesDAvantage } from '../engine/conditions';
+import { activeDRDuBras, drDesTestsBruts, drDuPorteur, sourcesDAvantage } from '../engine/conditions';
 import { evalCondition, type ActiviteDuTest, type Condition } from '../engine/flowCore';
 import { soldeDuTest } from '../engine/reverseToken';
 import { sequellesDuTest } from '../engine/sequellesDuTest';
@@ -18,7 +18,6 @@ import {
 import { type Combatant, type ReverseQuery } from '../engine/types';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import type { EtatDeJeu } from './etat';
-import { drDuPorteur } from './ligneDeJet';
 import { porteurParId } from './monde/combatants';
 import { sourcesDeMonture } from './mount';
 
@@ -49,7 +48,7 @@ const activiteJetee = (s: EtatDeJeu, heroId: string): string | undefined =>
 export function apportsDuPorteur(s: PartieLue, jet: JetDUneFiche, c: Combatant | null, cible: Cible): { cible: Cible; q: ReverseQuery; dr: number; malus: number; echec: boolean } {
   const cat = catalogueDu(s);
   if (!c) return { cible, q: { ...jet.teste }, dr: 0, malus: 0, echec: false };
-  const { teste, contexte, psych, menace } = jet;
+  const { teste, contexte, psych, domaine, menace } = jet;
   const carac = effectiveSkillCharKey(c, teste, undefined, cat);
   const atteintes = c.traumas?.some((t) => t.crb) || effetsAgissants(c).some((e) => e.testModHand && e.testModDR);
   const effets = atteintes ? sequellesDuTest(c, entreeDe('skills', teste.skill?.id, cat), carac, cible.combat) : undefined;
@@ -59,7 +58,7 @@ export function apportsDuPorteur(s: PartieLue, jet: JetDUneFiche, c: Combatant |
   const bras = effets?.prise;
   const drs = [drDesTestsBruts(c, q), effets?.dr ?? 0,
     bras?.weaponHand || bras?.deuxMains ? activeDRDuBras(c, bras) : 0,
-    ...(cible.combat ? [] : drDuPorteur(c, { teste, contexte, psych }, cat).map((l) => l.dr))];
+    ...(cible.combat ? [] : drDuPorteur(c, { teste, contexte, psych, domaine }, cat).map((l) => l.dr))];
   return {
     cible: sources.reduce(avecSource, cible), q, echec: !!effets?.echec,
     dr: drs.reduce((n, dr) => n + drCompte(cible, dr), 0), malus: drs.reduce((n, dr) => n + Math.min(0, dr), 0),

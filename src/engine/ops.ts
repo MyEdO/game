@@ -121,7 +121,7 @@ import { tirerUneCible } from '../data/schemas/catalogue/obsessions';
 import { rollMutation } from '../data/schemas/catalogue/mutations';
 import { easeExposure, corruptionEaseSteps, recoitLaCorruption } from './corruption';
 import { jouerLOpDeJauge } from './faitsDeJauge';
-import { passifsDesJaugesDuPersonnage } from './jauges';
+import { dejaCompte, etatDeLaJauge, jaugeDuCatalogue, passifsDesJaugesDuPersonnage, tientLaJauge } from './jauges';
 import { catalogueDu } from './catalogueDu';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { garanti } from '../lib/garanti';
@@ -1455,6 +1455,8 @@ export type RaisonSansObjet =
   | { op: 'equipage'; role?: string }
   /** Le facteur `facteur` de la jauge `jauge` ne la déplace pas (`compterLeFacteur`). MDG 15 l.85 */
   | { op: 'jauge'; jauge: string; facteur: string; cause: 'dejaCompte' | 'depasse' }
+  /** La cible ne tient pas la jauge `jauge` (`tientLaJauge`). */
+  | { op: 'jauge'; jauge: string; cause: 'nonTenue' }
   /** La route n'a aucune rencontre d'embuscade. */
   | { op: 'embuscadeDeRoute' }
   /** Le navire n'est à quai dans aucun port, ou la carte n'en montre aucun autre. MDG 15 l.253-263 */
@@ -1591,7 +1593,7 @@ const armuresARajuster = (c: Combatant, o: OpDeTaille): ItemInstance[] =>
 /** La raison pour laquelle l'op de RETRAIT ou de SOIN `o` n'a rien à ôter ni à rendre à `c` sous `ctx` (État, Trait
  *  accordé, état ou Trait psychologique, maladie, Blessure critique, Péché, Blessures, Aide Médicale, pansement), ni
  *  l'op de POSE rien à poser (État auquel `c` est immunisé, état psychologique déjà subi, forme déjà prise ou déjà
- *  quittée), ni l'op qui vise une part de la fiche rien à viser (arme tenue à enchanter, cuir à user, Trait psychologique à suspendre, Indice à changer, Compétence de
+ *  quittée), ni l'op qui vise une part de la fiche rien à viser (arme tenue à enchanter, cuir à user, Trait psychologique à suspendre, Indice à changer, jauge tenue où le facteur ne compte pas déjà, Compétence de
  *  la divinité), ni l'op qui nourrit aucune faim à couvrir, ou `null` : l'op changerait la fiche. Prédicat UNIQUE : `applyOps` saute sans un mot l'op sans objet, les gestes délibérés disent sa
  *  raison (`entreeSansObjet`) ; les ops dont seule l'application révèle l'absence la disent elles-mêmes. */
 export function opSansObjet(c: Combatant, o: GameOp, ctx: ContexteDeRetrait): RaisonSansObjet | FaitDeDureeDeMaladie | null {
@@ -1659,6 +1661,11 @@ export function opSansObjet(c: Combatant, o: GameOp, ctx: ContexteDeRetrait): Ra
     case 'suppressPsych':
       return c.psychTraits?.length || effectivePsychTraits(c, cat).length || isFrenzyCapable(c, cat) ? null : { op: 'suppressPsych' };
     case 'deitySkillMod': return deitySkills(ctx.divinite ?? priestCult(c, cat), cat).length ? null : { op: 'deitySkillMod' };
+    case 'jauge': {
+      const jauge = jaugeDuCatalogue(o.jauge.id, cat);
+      if (!tientLaJauge(c, jauge, cat)) return { op: 'jauge', jauge: jauge.id, cause: 'nonTenue' };
+      return o.facteur && dejaCompte(etatDeLaJauge(c.jauges, jauge), jauge, o.facteur.id) ? { op: 'jauge', jauge: jauge.id, facteur: o.facteur.id, cause: 'dejaCompte' } : null;
+    }
     default: return null;
   }
 }
@@ -2641,6 +2648,8 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
           ...(o.contexte ? { testModContexte: o.contexte } : {}),
           ...(o.psych ? { testModPsych: o.psych } : {}),
           ...(o.groupes ? { testModGroupes: o.groupes } : {}),
+          ...(o.domains ? { testModDomains: o.domains } : {}),
+          ...(o.saufContexte ? { testModSaufContexte: o.saufContexte } : {}),
         });
         const { durationRounds: _rounds, durationDays: _jours, jusquALaFinDuProchainTour: _tour, ...charge } = o;
         appliquer(charge, duree);

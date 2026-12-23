@@ -53,6 +53,7 @@ import {
   rangeSpecLabel,
   refKey,
   refusDeSupprimerSet,
+  humanizeOp,
   humanizeRefus,
   ligneDuHeros,
   setADeuxMains,
@@ -430,7 +431,7 @@ function teteDeLaFiche(etat: Jeu & Partial<CatalogueDeLaPartie>, f: FicheDuPorte
       ...etatsEnPuces(f.etats, cat).map((p, i) => ouvrir(p, () => voletDuTerme(p.id, renvoyable('etats', f.etats[i].id, p.libelle, cat), ICONE_DE_REGLE, cat))),
       ...f.jauges.map((j) => {
         const r = renvoyable('jauges', j.id, j.libelle, cat);
-        return ouvrir(terme(puce(`jauge/${j.id}`, j.libelle, String(j.score), j.palier), r, cat), () => voletDuTerme(`jauge/${j.id}`, r, ICONE_DE_REGLE, cat));
+        return ouvrir(terme(puce(`jauge/${j.id}`, j.libelle, String(j.score), j.palier), r, cat), () => voletDuTerme(`jauge/${j.id}`, r, ICONE_DE_REGLE, cat, { parts: j.effets.map((op, k) => ligne(`effet/${k}`, humanizeOp(op, cat))) }));
       }),
       ...gestesDeRachat(etat, f.id).map((r) => {
         const objet = renvoyable(r.ref.category, r.ref.id, r.libelle, cat);

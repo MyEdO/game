@@ -276,6 +276,14 @@ describe('humanizeOp — la rédaction d’une op posée, que le journal et la p
     expect(opRow(op, undefined, CAT_DES_OPS)).toMatchObject({ t: 'ref', category: 'skills', id: 'calme', badge: '+2 DR (terrains : Forêt ou Prairie)' });
   });
 
+  it('testMod : le contexte du Test, ses Domaines, et le contexte excepté', () => {
+    const cat = catalogueDeTest({ 'domains.json': [{ id: 'feu', type: 'domains', label: 'Feu', desc: '', source }, { id: 'ombres', type: 'domains', label: 'Ombres', desc: '', source }] });
+    const portee = (champs: object) => humanizeOp({ op: 'testMod', amount: -1, unite: 'dr', ...champs } as GameOp, cat).replace(/^.*?aux Tests/, 'aux Tests');
+    expect(portee({ contexte: 'incantation', domains: ['feu', 'ombres'] })).toBe('aux Tests pour incanter un Sort (Feu ou Ombres)');
+    expect(portee({ contexte: 'incantation' })).toBe('aux Tests pour incanter un Sort');
+    expect(portee({ saufContexte: 'incantation' })).toBe('aux Tests, sauf pour incanter un Sort');
+  });
+
   it('un compte s’accorde, jamais le pluriel-code « (s) »', () => {
     expect(dit({ op: 'ignoreStatePenalties', count: 1 })).toBe('ignore les pénalités de son pire État');
     expect(dit({ op: 'ignoreStatePenalties', count: 2 })).toBe('ignore les pénalités de ses 2 pires États');

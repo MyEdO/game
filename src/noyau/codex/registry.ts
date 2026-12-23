@@ -1028,7 +1028,7 @@ function seaEventItem(e: EntreeDuDataset<'seaBoardEvents'>, faces: number | unde
 }
 
 /** La fiche d'une jauge : sa base, chacun de ses facteurs, son effet et ceux avec qui il ne se cumule pas, puis chacun de ses
- *  paliers et ses effets passifs. MDG 14 l.141-202 ; MDG 15 l.85 */
+ *  paliers et ses effets passifs, par tranche d'âge s'il en a, et ses effets déclenchés. MDG 14 l.141-202 ; MDG 15 l.85 */
 function jaugeItem(j: EntreeDuDataset<'jauges'>, bibliotheque: BibliothequeDuCodex, cat: Catalogue): CodexItem {
   return depuisEnveloppe(j, {
     meta: facts(
@@ -1041,10 +1041,11 @@ function jaugeItem(j: EntreeDuDataset<'jauges'>, bibliotheque: BibliothequeDuCod
     }, ...(j.paliers ?? []).map((p): CodexSection => ({
       title: tr('codex.fiche.jaugePalier', { bande: fourchette(p.min, p.max), palier: p.label }), layout: 'list',
       rows: [
-        { t: 'text', text: p.desc }, ...opRows(p.passive ?? [], undefined, cat),
+        ...(p.desc ? [{ t: 'text' as const, text: p.desc }] : []), ...opRows(p.passive ?? [], undefined, cat),
+        ...(p.parAge ?? []).flatMap((a): CodexRow[] => [{ t: 'sub', label: tr('codex.fiche.jaugeAge', { bande: fourchette(a.min, a.max) }) }, ...opRows(a.passive, undefined, cat)]),
         ...(p.parRole ?? []).flatMap((r): CodexRow[] => [{ t: 'sub', label: refLabelAuCatalogue('crewRoles', r.role, undefined, cat) }, ...opRows(r.passive, undefined, cat)]),
       ],
-    })), ...reverseSections('jauges', j.id, bibliotheque, cat)),
+    })), effectsSection(j.effects, ETATS_DU_CODEX, tr('codex.fiche.effetsDeclenches'), cat), ...reverseSections('jauges', j.id, bibliotheque, cat)),
   }, cat);
 }
 

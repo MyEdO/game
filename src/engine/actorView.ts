@@ -15,7 +15,7 @@ import { collectionDuCatalogue, type Catalogue } from '../data/schemas/catalogue
 import { tableTotale } from '../lib/tableTotale';
 import { type Combatant, CHAR_KEYS } from './types';
 import { effectiveChar } from './characteristics';
-import { etatDeLaJauge, jaugesDuPorteur } from './jauges';
+import { etatDeLaJauge, jaugesTenues } from './jauges';
 import { SIZE_ORDER, cranDeTaille, effectiveSize } from './size';
 import { campOf, estUnHeros } from './relations';
 import { aggregateCapabilities, chaosDomainOf } from './combatFeatures/dispatch';
@@ -75,7 +75,7 @@ export function buildActorView(c: Combatant | undefined, cat: Catalogue = catalo
   paresseux(vue, 'armureDuCorps', () => sourcesDArmureA(c, 'corps', cat).filter((a) => a.portee).reduce((n, a) => n + a.pa, 0));
   paresseux(vue, 'meilleureArme', () => Math.max(0, ...c.weapons.map((w) => effectiveWeaponDamage(w, { bf: 0, passif: 0 }, cat))));
   paresseux(vue, 'armesAPoudre', () => c.weapons.filter((w) => armeAPoudre(w, cat)).length);
-  paresseux(vue, 'jauges', () => Object.fromEntries(jaugesDuPorteur('personnage', cat).map((j) => [j.id, etatDeLaJauge(c.jauges, j).score])));
+  paresseux(vue, 'jauges', () => Object.fromEntries(jaugesTenues(c, cat).map((j) => [j.id, etatDeLaJauge(c.jauges, j).score])));
   paresseux(vue, 'joursSansManger', () => c.hunger?.days ?? 0);
   if (c.details?.age !== undefined) vue.age = c.details.age;
   if (c.career) vue.statut = (devant) => actorStatus(c, cat, devant);

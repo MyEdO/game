@@ -62,6 +62,7 @@ import { type Applique, type FaitDeCorruption, entreeDeFait } from '../engine/fa
 import { campOf } from '../engine/relations';
 import { nomDe } from '../engine/nom';
 import { pushReveal } from './combatEffects';
+import { jouerLeGainDeCorruption } from './triggeredEffects';
 import { checkPartyWiped } from './partyWipe';
 import { journaliser } from './combatLog';
 import { membreParId } from './compagnies';
@@ -217,6 +218,7 @@ export function gainCorruption(get: Get, set: Set, hero: Combatant, n: number, a
   sortie.push(entreeDeFait(hero, fait));
   if ('contre' in fait) return sortie;
   hero.corruption = fait.total;
+  sortie.push(...jouerLeGainDeCorruption(get, set, hero, rng));
 
   // Seuil « Corrompu » (LDB 19 l.70) : à CHAQUE gain au-delà de BFM+BE (+ Âme pure), le Test de la fiche
   // `corrompu` ; succès = contenu « pour cette fois », échec = mutation.

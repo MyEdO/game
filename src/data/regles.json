@@ -11325,5 +11325,29 @@
         }
       }
     ]
+  },
+  {
+    "id": "devoir-de-yenlui-5e",
+    "type": "regles",
+    "label": "Les elfes et le yenlui",
+    "descRef": {
+      "book": "core-rulebook-5e",
+      "ch": "048",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "elves-and-yenlui",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 4,
+          "sum": "23abc8eb381b786e"
+        }
+      ]
+    },
+    "source": {
+      "book": "core-rulebook-5e",
+      "page": 196,
+      "note": "CRB 048 l.33-37"
+    }
   }
 ]
