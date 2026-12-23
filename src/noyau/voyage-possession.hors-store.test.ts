@@ -25,7 +25,7 @@ import { avecLeCalendrierDeFixture } from '../engine/profilsDeVoyageDeTest.testk
 import { etatInitialDuJeu } from './etat';
 import { tousLesHerosDeScenario } from '../scenes/test-scenarios/_heros';
 import { buildSeaPlan, runSeaDay } from './seaVoyageFlow';
-import { buildStageSteps, buildWeatherResistanceSteps } from './travelPostes';
+import { buildStageSteps, etapeDeLEpreuve } from './travelPostes';
 import { startCascade } from './cascade';
 import { COND, poserLEtat } from '../engine/conditions';
 import { creditBourse } from './bourseFlow';
@@ -286,17 +286,19 @@ describe('#1262 V2 lot 3 — les BANDES de l’Étape se possèdent (classe #126
 
     // Résistance de traversée (Neige, l.86) : même bande, même possession.
     set({ pendingCascade: null });
-    const trav = buildWeatherResistanceSteps(get, 'groupe', 'neige', 0)[0];
-    expect(trav.groupOwner).toBe(true);
-    startCascade(get, set, { title: 'Traversée', purpose: 'travelDay', steps: [trav] });
+    const epreuve = () => {
+      startCascade(get, set, { title: 'Traversée', purpose: 'travelDay', steps: etapeDeLEpreuve(get(), 'groupe', 'neige', 0) });
+      if (!get().pendingCascade?.participants.some((s) => s.kind === 'testDeChacun')) get().jetValider('cascade');
+      return get().pendingCascade!.participants.find((s) => s.kind === 'testDeChacun')!;
+    };
+    expect(epreuve().groupOwner).toBe(true);
     expect(modalOwnerOf(get())).toBe('*');
 
     // UN SEUL voyageur : la bande EST la sienne (le porteur, jamais l'hôte par défaut).
     set({ party: [b], pendingCascade: null });
-    const seul = buildWeatherResistanceSteps(get, 'groupe', 'neige', 0)[0];
+    const seul = epreuve();
     expect(seul.groupOwner).toBeUndefined();
     expect(seul.actorId).toBe(b.id);
-    startCascade(get, set, { title: 'Traversée', purpose: 'travelDay', steps: [seul] });
     expect(seatOwns(get(), 1, modalOwnerOf(get()) as string), 'la fenêtre suit le siège du seul porteur').toBe(true);
     expect(seatOwns(get(), 0, modalOwnerOf(get()) as string), 'et pas l’hôte').toBe(false);
   });

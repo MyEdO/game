@@ -27,14 +27,19 @@ export type SaisonDeMeteo = EntreeDuDataset<'weather'>;
 /** La saison du calendrier à la minute `gameTime` : celle des saisons de `saisonSchema` dont le début (`weather.json`)
  *  est le plus récent (`periodeALaDate`). EDOC 08 l.52-59 */
 export function currentSeason(gameTime: number, cat: Catalogue = catalogueDuProcessus()): Season {
-  const saisons = saisonSchema.options.map((id) => ({ id, debut: garanti(entreeDe('weather', id, cat), id, 'saison du calendrier').debut }));
+  const saisons = saisonSchema.options.map((id) => ({ id, debut: garanti(entreeDe('weather', id, cat)?.debut, id, 'début de la saison du calendrier') }));
   return periodeALaDate(gameTime, saisons, cat).id;
 }
 
-/** La saison d'Étape à la minute `gameTime` sous le profil `profil` : celle de ses `saisons` dont le début est le plus
- *  récent (`periodeALaDate`). EDOC 08 l.50 ; Lustria 83 l.21 */
-export function saisonDuProfil(gameTime: number, profil: ProfilDeVoyage, cat: Catalogue = catalogueDuProcessus()): SaisonDeMeteo {
-  return periodeALaDate(gameTime, profil.saisons.map((id) => garanti(entreeDe('weather', id, cat), id, 'saison du profil de voyage')), cat);
+/** La saison d'Étape à la minute `gameTime` sous le profil `profil` : parmi ses `saisons`, celles d'un lieu où passe la
+ *  route, que juge `auLieu`, sinon celles qui n'en nomment aucun ; des datées, celle dont le début est le plus récent
+ *  (`periodeALaDate`). EDOC 08 l.50 ; Lustria 83 l.21 ; LSS 35 l.13 */
+export function saisonDuProfil(gameTime: number, profil: ProfilDeVoyage, auLieu: (milieu: string) => boolean, cat: Catalogue = catalogueDuProcessus()): SaisonDeMeteo {
+  const saisons = profil.saisons.map((id) => garanti(entreeDe('weather', id, cat), id, 'saison du profil de voyage'));
+  const duLieu = saisons.filter((s) => s.lieu && auLieu(s.lieu.id));
+  const candidates = duLieu.length ? duLieu : saisons.filter((s) => !s.lieu);
+  const datees = candidates.flatMap(({ debut, ...s }) => (debut ? [{ ...s, debut }] : []));
+  return datees.length ? periodeALaDate(gameTime, datees, cat) : garanti(candidates[0], profil.id, 'saison sans lieu du profil de voyage');
 }
 
 /** EDOC 08 l.50-59 */
@@ -138,11 +143,6 @@ export function weatherVisibiliteM(w: Weather, cat: Catalogue): number | undefin
 /** EDOC 08 l.86, l.127 */
 export function weatherMovementWalkOnly(w: Weather, cat: Catalogue): boolean {
   return !!weatherCondition(w, cat).movementWalkOnly;
-}
-
-/** EDOC 08 l.86, l.127 */
-export function weatherResistanceTest(w: Weather, cat: Catalogue = catalogueDuProcessus()): WeatherCondition['resistanceTest'] {
-  return weatherCondition(w, cat).resistanceTest;
 }
 
 /** La ligne de la règle d'attaque du temps `w` pour une attaque de portée `canal`. LDB 14 l.76 ; EDOC 08 l.76, l.82 ;

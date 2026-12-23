@@ -309,10 +309,10 @@ describe('l’enjeu d’un dataset (`catalogStakeSchema`) se lit dans le catalog
   const enjeu = (key: Record<string, string>) => messages(catalogStakeSchema, { key }, CAT_DES_ENJEUX);
   /** La même condition de météo se déclare avec enjeu dans un catalogue et sans enjeu dans l'autre. */
   const METEO = 'sec';
-  const catAvecLaMeteo = (resistanceTest?: { difficulty: 'accessible'; onFail: 'extenue'; enjeu: string }) => catalogueDeTest({
+  const catAvecLaMeteo = (enjeu?: string) => catalogueDeTest({
     'weather.json': {
       id: 'weather', type: 'weather', label: 'Météo du livre', seasons: [], physicalTestChars: [],
-      conditions: [{ id: METEO, label: 'Météo du livre', ...(resistanceTest ? { resistanceTest } : {}) }],
+      conditions: [{ id: METEO, label: 'Météo du livre', ...(enjeu ? { enjeu } : {}) }],
       temperatures: [],
     },
   });
@@ -347,7 +347,7 @@ describe('l’enjeu d’un dataset (`catalogStakeSchema`) se lit dans le catalog
 
   it('l’enjeu d’une condition météo se lit dans le catalogue passé : admis s’il l’y porte, refusé sinon', () => {
     const cle = { key: { dataset: 'meteo', kind: METEO } };
-    expect(messages(catalogStakeSchema, cle, catAvecLaMeteo({ difficulty: 'accessible', onFail: 'extenue', enjeu: 'Ce que la météo met en jeu.' }))).toEqual([]);
+    expect(messages(catalogStakeSchema, cle, catAvecLaMeteo('Ce que la météo met en jeu.'))).toEqual([]);
     expect(messages(catalogStakeSchema, cle, catAvecLaMeteo())).toContain(`aucune entrée d’enjeu « meteo/${METEO} »`);
   });
 

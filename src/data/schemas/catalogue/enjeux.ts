@@ -123,7 +123,7 @@ export function texteDesIssues(enjeu: EnjeuParIssue): string {
  *  clé ne nomme aucune entrée d'enjeu. */
 export function texteDeLEnjeu(key: StakeKey, cat: Catalogue): { texte?: string; foyer?: FoyerDeclare } | undefined {
   if (key.dataset === 'meteo') {
-    const enjeu = entreeDe('weatherConditions', key.kind, cat)?.resistanceTest?.enjeu;
+    const enjeu = entreeDe('weatherConditions', key.kind, cat)?.enjeu;
     return enjeu ? { texte: enjeu } : undefined;
   }
   if (key.dataset === 'etat') {

@@ -38,7 +38,8 @@ import type { RefDesignee } from '../data/schemas/grammaire/ref';
 import { refLabel, testSkillLabel } from '../data/schemas/catalogue/libelles';
 import { stakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
 import { stageEncounterCategory } from '../engine/travelEncounter';
-import { applyOps, type GameOp } from '../engine/ops';
+import type { GameOp } from '../engine/ops';
+import type { Flow } from '../engine/flowCore';
 import { panserLaPlaie, plaiesOuvertesActives } from '../engine/plaiesOuvertes';
 import { applyHealWounds, cappedHealAmount } from '../engine/healing';
 import { bonusDe } from '../engine/characteristics';
@@ -61,7 +62,7 @@ import { gibierAuxSites, sitesAUneJournee } from './recolte';
 import { t } from '../i18n';
 import type { PlayerText } from '../i18n/playerText';
 import {
-  stageCount, forageYield, priseDeChasse, weatherResistanceTest, severiteDExposition,
+  stageCount, forageYield, priseDeChasse, severiteDExposition,
   weatherCondition, temperatureDef, type Weather, type SaisonDeMeteo, type GroupeEnRoute,
 } from '../engine/travelStages';
 import { weatherTestMods } from '../engine/weatherTestMod';
@@ -483,33 +484,22 @@ function applyPoste(
   return applique;
 }
 
-/** Le Test de Résistance de traversée. EDOC 8 l.86, l.127 */
-const SUJET_RESISTANCE = { skill: { id: 'resistance' }, characteristic: 'endurance' } as const;
+/** L'épreuve de traversée du temps `weather` (`WeatherCondition.epreuve`) à l'ouverture de l'Étape de rang `index`,
+ *  distincte de l'Exposition de fin d'Étape ; aucune sans. EDOC 08 l.86, l.127 ; LSS 35 l.65, l.75-77 */
+export function etapeDeLEpreuve({ catalogue: cat }: { catalogue: Catalogue }, voyageurs: VoyageursDuTrajet, weather: Weather, index: number): BuiltCascadeStep[] {
+  const { epreuve, label } = weatherCondition(weather, cat);
+  return epreuve
+    ? [displayStep({ id: `etape-epreuve${suffixeDEtape(index)}`, kind: 'etapeEpreuve', icon: 'repos/froid', label: stepDetail(t('step.traversee'), dataLabel(label)), worldOwner: true, meta: { temps: weather, ...metaDesVoyageurs(voyageurs) } })]
+    : [];
+}
 
-/** Test de RÉSISTANCE de traversée (Neige l.86 / Blizzard l.127) à l'ouverture de l'Étape de rang `index` : UNE
- *  BANDE (une rangée par héros voyageant, jets INDÉPENDANTS influençables) — DISTINCTE de l'Exposition
- *  de fin d'Étape. L'ENJEU verbatim (donnée `resistanceTest.enjeu`) est porté sur la bande ; l'échec
- *  octroie un Exténué (applier `resistanceALaMeteo`). La POSSESSION est posée par le mint (`bandStep`) :
- *  plusieurs voyageurs → fenêtre de GROUPE, un seul → SON `actorId`. Renvoie `[]` si la météo du jour
- *  n'impose aucun Test de traversée. */
-export function buildWeatherResistanceSteps(get: Get, voyageurs: VoyageursDuTrajet, weather: Weather, index: number): BuiltCascadeStep[] {
-  const { catalogue: cat } = get();
-  const rt = weatherResistanceTest(weather, cat);
-  if (!rt) return [];
-  const parts: BatchParticipant[] = [];
-  for (const hero of voyageursEnRoute(get(), voyageurs)) {
-    parts.push({
-      id: hero.id, label: refLabel('skills', SUJET_RESISTANCE.skill, undefined, cat), teste: { skill: structuredClone(SUJET_RESISTANCE.skill) }, interactive: true, // #2097
-      difficulty: rt.difficulty,
-      ...rollStep({ actor: hero, test: SUJET_RESISTANCE, difficulty: rt.difficulty }, cat),
-      result: null,
-    });
-  }
-  const stake = rt.enjeu ? stakeRef('meteo', weather, undefined, cat) : undefined; // ENJEU = la RÉFÉRENCE de la condition (#1117), résolue au rendu
-  const out: BuiltCascadeStep[] = [];
-  pousseSi(out, bandStep({ id: `weather-resistance${suffixeDEtape(index)}`, kind: 'resistanceALaMeteo', icon: 'repos/froid',
-    label: stepDetail(t('step.traversee'), dataLabel(weatherCondition(weather, cat).label)), ...(stake ? { stake } : {}), meta: metaDesVoyageurs(voyageurs) }, parts));
-  return out;
+/** Joue le Flow `flow` du trajet sous le héros référent des `voyageurs`, pour toute sa compagnie, dans la séquence en
+ *  cours ; le refus d'ouvrir s'écrit à l'étape. EDOC 08 l.27, l.86 */
+function jouerLeFlowDuTrajet(get: Get, set: Set, voyageurs: VoyageursDuTrajet, flow: Flow, etape: string, label: string): { applique: Applique } {
+  const porteur = { heroId: garanti(referentDesVoyageurs(get(), voyageurs), etape, 'héros référent des voyageurs').id, pourSaCompagnie: true } as const;
+  const refus = refusDOuvrirLeFlow(get(), flow, porteur.heroId);
+  if (!refus) jouerFlowEntier(runFlow(get, set, flow, label, undefined, porteur));
+  return { applique: refus ? [entreeDeRefus(refus)] : [] };
 }
 
 /** Le Test d'EXPOSITION des `heros` sous la température de la Météo de l'Étape `stage`, à l'adresse `id`, l'abri du
@@ -566,7 +556,7 @@ export function creerActionsDesPostesDeVoyage(get: Get, set: Set) {
 
 /** Les genres d'étape que ce module déclare (table `appliers`). */
 export const GENRES_D_ETAPE = [
-  'etapePoste', 'etapePosteEnBande', 'resistanceALaMeteo', 'etapeBilan', 'etapePosteCamp', 'etapeOrientation',
+  'etapePoste', 'etapePosteEnBande', 'etapeEpreuve', 'etapeBilan', 'etapePosteCamp', 'etapeOrientation',
   'choixDActiviteSupplementaire', 'etapeBilanSupplementaire',
 ] as const;
 
@@ -767,20 +757,11 @@ export const TABLES = {
       set(touchActors(get()));
       return {};
     },
-    /** Test de RÉSISTANCE de traversée (l.86/127) : échec → Exténué (op `condition`, patron #338/#340), son fait
-     *  et sa ligne SUR SA rangée (le portrait attribue). Succès → aucune note (la rangée ✓ ±DR porte le verdict). */
-    resistanceALaMeteo: (get, set, step) => {
-      if (!step.participants) return;
-      for (const part of step.participants) {
-        const hero = porteurParId(get(), part.id);
-        const res = part.result;
-        if (!hero || !res || res.success) { part.outcome = []; continue; }
-        const op: GameOp = { op: 'condition', id: { id: 'extenue' }, value: 1 }; // EDOC 8 l.86/127
-        const applique = applyOps(hero, [op], { idNeuf: get().forgerUnId, rng: battleRng(), auteurId: null, catalogue: get().catalogue });
-        for (const l of denouerLaRangee(part, applique)) get().ecrireAuJournal(l.entree);
-      }
-      set(touchActors(get()));
-      return {};
+    /** EDOC 08 l.86, l.127 ; LSS 35 l.65, l.75-77 */
+    etapeEpreuve: (get, set, step) => {
+      const temps = garanti(step.meta?.temps, step.id, 'temps de l’Étape') as Weather;
+      const { epreuve, label } = weatherCondition(temps, get().catalogue);
+      return jouerLeFlowDuTrajet(get, set, voyageursDuMeta(step.meta), garanti(epreuve, temps, 'épreuve de traversée'), step.id, label);
     },
     /** EDOC 08 l.161, l.182-233 ; EDOC 09 l.5 */
     etapeBilan: (get, set, step) => {
@@ -848,11 +829,7 @@ export const TABLES = {
       const voyageurs = voyageursDuMeta(step.meta);
       const plan = garanti(trajetDEtape(get(), voyageurs), 'etapeOrientation', 'trajet en cours');
       const { orientation } = profilDeVoyageDeLaRoute(get().worldMap, plan.routeId, get().catalogue);
-      const flow = garanti(orientation, plan.routeId, 'Test au départ du profil de voyage');
-      const porteur = { heroId: garanti(referentDesVoyageurs(get(), voyageurs), step.id, 'héros référent des voyageurs').id, pourSaCompagnie: true } as const;
-      const refus = refusDOuvrirLeFlow(get(), flow, porteur.heroId);
-      if (!refus) jouerFlowEntier(runFlow(get, set, flow, t('step.stageOrientation'), undefined, porteur));
-      return { applique: refus ? [entreeDeRefus(refus)] : [] };
+      return jouerLeFlowDuTrajet(get, set, voyageurs, garanti(orientation, plan.routeId, 'Test au départ du profil de voyage'), step.id, t('step.stageOrientation'));
     },
   } satisfies PartDeTable<'appliers', typeof GENRES_D_ETAPE>,
 } satisfies FragmentDeTables;

@@ -52,6 +52,9 @@ import {
   type WorldMap,
   decalageMeteoDeLaRoute,
   profilDeVoyageDeLaRoute,
+  milieuxDe,
+  regionDe,
+  trouveDans,
   designeLeLieu,
   nomDuLieu,
 } from './worldMap';
@@ -90,7 +93,7 @@ import { isTravelDaylight, dawnMinute, minutesUntilNext, dayIndex, dureeEnJours,
 import { saisonDuProfil, weatherDie, weatherFromRoll, weatherCondition, weatherRef, type SaisonDeMeteo, type Weather } from '../engine/travelStages';
 import { type StagePosting } from '../engine/activities';
 import {
-  buildExposureSteps, buildStageSteps, buildWeatherResistanceSteps, dispenseParLePleinAir, epreuvesDeFaimDeLEtape, etapesDuTrajet, groupeAuxAguets,
+  buildExposureSteps, buildStageSteps, etapeDeLEpreuve, dispenseParLePleinAir, epreuvesDeFaimDeLEtape, etapesDuTrajet, groupeAuxAguets,
   suffixeDEtape, type StageContext,
 } from './travelPostes';
 import { rangerLesEvenements } from './evenementDuJour';
@@ -929,7 +932,8 @@ const finDEtapeAtteinte = (plan: TrajetDEtape, index: number, kmFin: number): bo
 function etapeDeMeteo(get: Get, voyageurs: VoyageursDuTrajet, index: number, kmFin: number): BuiltCascadeStep[] {
   const { catalogue, travelPlan, worldMap } = get();
   const { routeId } = garanti(trajetDEtape(get(), voyageurs), 'etape-meteo', 'trajet en cours');
-  const saison = saisonDuProfil(get().gameTime, profilDeVoyageDeLaRoute(worldMap, routeId, catalogue), catalogue);
+  const milieux = milieuxDe(worldMap, regionDe(worldMap, { route: routeId }));
+  const saison = saisonDuProfil(get().gameTime, profilDeVoyageDeLaRoute(worldMap, routeId, catalogue), (m) => trouveDans(milieux, [m], catalogue), catalogue);
   const steps: BuiltCascadeStep[] = [];
   pousseSi(steps, tableStep({
     id: `${STAGE_WEATHER_STEP_ID}${suffixeDEtape(index)}`, kind: STAGE_WEATHER_KIND, worldOwner: true, icon: 'voyage/vague',
@@ -1008,7 +1012,7 @@ function buildTravelDayCascade(
 }
 
 /** Lignes STRUCTURÉES d'une étape de cascade DÉJÀ committée, phase-taguée (#349, dette 3) — un pas
- *  BATCH déplie ses PARTICIPANTS (chacun porte SA conséquence, `etapePosteEnBande`/`resistanceALaMeteo`) ;
+ *  BATCH déplie ses PARTICIPANTS (chacun porte SA conséquence, `etapePosteEnBande`) ;
  *  un pas MONO lit `step.outcome`. `phaseOfKind` (`noyau/recapLine.ts`) rattache la ligne à sa phase — `undefined`
  *  pour un `kind` hors catalogue (silencieux). */
 export function stepRecapLines(step: CascadeStep): RecapLine[] {
@@ -1428,7 +1432,7 @@ export const TABLES = {
       return {
         applique: [entreeDeDonnee(weatherRef(w))],
         insert: [
-          ...buildWeatherResistanceSteps(get, voyageurs, w, index), ...buildStageSteps(get, set, voyageurs, w, season, index),
+          ...etapeDeLEpreuve(get(), voyageurs, w, index), ...buildStageSteps(get, set, voyageurs, w, season, index),
           ...(finDEtapeAtteinte(garanti(trajetDEtape(get(), voyageurs), step.id, 'trajet en cours'), index, kmFin) ? [etapeDeFinDEtape(voyageurs, index, kmFin)] : []),
         ],
       };

@@ -313,11 +313,6 @@
       "desc": "La neige réduit la visibilité à 45 mètres, et rend impossible tout mouvement plus rapide que la marche. Les Personnages qui se déplacent dans la neige doivent faire un Test de **Résistance Accessible (+20)** ou subir un État *Exténué*.",
       "visibiliteM": 45,
       "movementWalkOnly": true,
-      "resistanceTest": {
-        "difficulty": "accessible",
-        "onFail": "extenue",
-        "enjeu": "Les Personnages qui se déplacent dans la neige doivent faire un Test de **Résistance Accessible (+20)** ou subir un État *Exténué*."
-      },
       "temperature": {
         "id": "intemperies"
       },
@@ -325,7 +320,44 @@
         "book": "ennemi-dans-l-ombre-compagnon",
         "page": 33,
         "note": "EDOC 8 « Neige » l.86"
-      }
+      },
+      "epreuve": {
+        "kind": "test",
+        "test": {
+          "skill": {
+            "id": "resistance"
+          },
+          "difficulty": "accessible",
+          "chacun": "pourSoi",
+          "stake": {
+            "key": {
+              "dataset": "meteo",
+              "kind": "neige"
+            }
+          }
+        },
+        "reussite": {
+          "kind": "sequence",
+          "etapes": []
+        },
+        "echec": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "heros",
+            "ops": [
+              {
+                "op": "condition",
+                "id": {
+                  "id": "extenue"
+                },
+                "value": 1
+              }
+            ]
+          }
+        }
+      },
+      "enjeu": "Les Personnages qui se déplacent dans la neige doivent faire un Test de **Résistance Accessible (+20)** ou subir un État *Exténué*."
     },
     {
       "id": "blizzard",
@@ -334,11 +366,6 @@
       "visibiliteM": 0,
       "movementWalkOnly": true,
       "rangedUseless": true,
-      "resistanceTest": {
-        "difficulty": "intermediaire",
-        "onFail": "extenue",
-        "enjeu": "Les Personnages voyageant dans un blizzard doivent faire un Test de **Résistance Intermédiaire (+0)** gagner un État *Exténué.*"
-      },
       "temperature": {
         "id": "intemperies-violentes"
       },
@@ -349,7 +376,44 @@
         "book": "ennemi-dans-l-ombre-compagnon",
         "page": 34,
         "note": "EDOC 8 « Blizzard » l.127"
-      }
+      },
+      "epreuve": {
+        "kind": "test",
+        "test": {
+          "skill": {
+            "id": "resistance"
+          },
+          "difficulty": "intermediaire",
+          "chacun": "pourSoi",
+          "stake": {
+            "key": {
+              "dataset": "meteo",
+              "kind": "blizzard"
+            }
+          }
+        },
+        "reussite": {
+          "kind": "sequence",
+          "etapes": []
+        },
+        "echec": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "heros",
+            "ops": [
+              {
+                "op": "condition",
+                "id": {
+                  "id": "extenue"
+                },
+                "value": 1
+              }
+            ]
+          }
+        }
+      },
+      "enjeu": "Les Personnages voyageant dans un blizzard doivent faire un Test de **Résistance Intermédiaire (+0)** gagner un État *Exténué.*"
     }
   ],
   "temperatures": [
