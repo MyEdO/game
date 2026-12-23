@@ -193,10 +193,12 @@ describe('Vents Tourbillonnants : le jet de Seconde vue de chaque héros, un seu
   it('à l’ouverture : EXACTEMENT un jet par héros, réussi ou raté, et la force révélée ; le crochet de Round rend la même suite', () => {
     des();
     const [a, b] = [voyant('a', 50), voyant('b', 10)];
-    const ouverture = ctx([a, b], catalogueDeRound({ 'vents-tourbillonnants': 'scene' }));
-    windsOfMagicAtCombatStart(ouverture.get, ouverture.set);
+    const catalogue = catalogueDeRound({ 'vents-tourbillonnants': 'scene' });
+    banc.setState({ battle: ctx([a, b]).battle });
+    windsOfMagicAtCombatStart(() => ({ ...banc.getState(), catalogue }), banc.setState);
     const attendus = [jet(a, 10, 90, 8), jet(b, 90, 50, -4)];
-    expect([ouverture.battle.log.map((l) => l.entree), ouverture.battle.windsOfMagic?.revealed]).toEqual([attendus, true]);
+    const ouvert = banc.getState().battle!;
+    expect([ouvert.log.map((l) => l.entree), ouvert.windsOfMagic?.revealed]).toEqual([attendus, true]);
 
     des();
     const dits: EntreeDuJournal[] = [];

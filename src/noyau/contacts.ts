@@ -15,6 +15,7 @@ import { memeVille, type MondeEnLecture } from '../engine/factions';
 import { entreeDeDonnee, type EntreeDuJournal } from '../engine/journal';
 import { valeurAuxDes } from '../engine/formule';
 import { MINUTES_PER_DAY } from '../engine/clock';
+import { cocherLesContacts } from '../engine/casesDeCarriere';
 import { nomDe } from '../engine/nom';
 import type { Combatant } from '../engine/types';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
@@ -79,28 +80,69 @@ function etablir(get: Get, set: SetFn, heroId: string, sortes: readonly string[]
     neufs.push({ sorte, lieu, service: serviceDuJet(jets[0]), relation: relationDuJet(jets[1]), suiviJusqua: get().gameTime });
   }
   ecrireLesContacts(get, set, heroId, (contacts) => [...contacts.filter((c) => !neufs.some((n) => memeContact(n, c))), ...neufs]);
+  set(ecrireActeur(get(), heroId, (h) => {
+    const coche = structuredClone(h);
+    for (const sorte of sortes) cocherLesContacts(coche, sorte, catalogueDu(get()));
+    return coche;
+  }));
   return neufs.map((c) => entreeDuContact(get(), hero, c, 'etabli'));
 }
 
 /** Le lieu où s'établit le Contact `c` de `hero` qui quitte sa ville : le plus proche par les routes où le Guet veille
  *  (`MapPlace.presenceDuGuet`), hors de sa ville et de celles où `hero` en a un de sa sorte ; `undefined` : aucun.
  *  DSLF 053 l.27 */
-const autreVille = (s: Jeu, monde: MondeEnLecture, hero: Combatant, c: Contact): IdDeLieu | undefined =>
+const autreVille = (s: Jeu, monde: MondeEnLecture, hero: Pick<Combatant, 'contacts'>, c: RefDeContact): IdDeLieu | undefined =>
   s.worldMap ? lieuxParDistance(s.worldMap, c.lieu).find((id) => s.worldMap?.places.some((p) => p.id === id && p.presenceDuGuet !== undefined) && !contactsEnVille(monde, hero, [c.sorte], id).length) : undefined;
 
-/** L'op `contactEvolue` `o` sur le Contact de `heroId` dont l'évolution se joue (`InterludeState.contactEnJeu`) ; rien sans
- *  lui. Rend ses entrées du journal, ou le dé qui manque à son absence. DSLF 053 l.11-29 */
+/** Donne au héros `heroId` les Contacts que ses mentions nomment (`MentionDuPorteur.contact`), chacun une fois : le premier
+ *  d'une sorte là où il se tient, chaque autre dans la ville gardée la plus proche où il n'en a pas (`autreVille`), ou leur
+ *  relation resserrée d'un cran faute de ville ; service et relation au rang du milieu. Hors de tout lieu, ils
+ *  attendent la pose suivante. CRB 018 l.77 ; DSLF 041 l.57 ; DSLF 052 l.7-16 ; valeur maison */
+export function poserLesContactsDeDepart(get: Get, set: SetFn, heroId: string): void {
+  const s = get();
+  const ou = situation(s, heroId);
+  const sortes = (ou?.hero.mentions ?? []).flatMap((m) => (m.contact ? Array<string>(m.nombre).fill(m.contact.id) : []));
+  if (!ou?.lieu || !sortes.length) return;
+  const { hero, monde, lieu } = ou;
+  const contacts = [...(hero.contacts ?? [])];
+  for (const sorte of sortes) {
+    const neuf = (la: IdDeLieu): Contact => ({ sorte, lieu: la, service: 'correct', relation: 'moyenne', suiviJusqua: s.gameTime });
+    const i = contacts.findIndex((c) => c.sorte === sorte && memeVille(monde, c.lieu, lieu));
+    const ailleurs = i < 0 ? lieu : autreVille(s, monde, { contacts }, { sorte, lieu });
+    if (ailleurs === undefined) contacts[i] = contactAuxCrans(contacts[i], { relation: 1 });
+    else contacts.push(neuf(ailleurs));
+  }
+  set(ecrireActeur(s, heroId, (h) => ({ ...h, contacts, mentions: h.mentions?.map(({ contact: _, ...m }) => m) })));
+}
+
+/** Le Contact de `hero` que vise l'op `contactEvolue` `o` : celui dont l'évolution se joue (`InterludeState.contactEnJeu`),
+ *  ou, à `auHasard`, l'un des siens, au dé qui les départage ; ce dé s'il manque, `undefined` sans Contact.
+ *  DSLF 053 l.9 ; LDB 22 l.20, l.79 */
+function contactVise(s: Jeu, hero: Combatant, o: Extract<OpDesContacts, { op: 'contactEvolue' }>, des: ContexteDuMonde['des']): Contact | DemandeDe | undefined {
+  const contacts = hero.contacts ?? [];
+  if (!o.auHasard) {
+    const ref = s.interlude?.contactEnJeu;
+    return ref && contacts.find((c) => memeContact(c, ref));
+  }
+  if (contacts.length < 2) return contacts[0];
+  const cle = cleDeDe(0, 'lequel');
+  const jet = des?.get(cle);
+  return jet === undefined ? { cle, spec: { n: 1, sides: contacts.length }, libelle: t('op.contactEvolue.lequel') } : contacts[jet - 1];
+}
+
+/** L'op `contactEvolue` `o` sur le Contact de `heroId` qu'elle vise (`contactVise`) ; rien sans lui. Rend ses entrées du
+ *  journal, ou le dé qui manque. DSLF 053 l.11-29 */
 function evoluer(get: Get, set: SetFn, heroId: string, o: Extract<OpDesContacts, { op: 'contactEvolue' }>, des: ContexteDuMonde['des']): EntreeDuJournal[] | DemandeDe {
   const s = get();
   const ou = situation(s, heroId);
-  const ref = s.interlude?.contactEnJeu;
-  const contact = ref && ou?.hero.contacts?.find((c) => memeContact(c, ref));
+  const contact = ou && contactVise(s, ou.hero, o, des);
   if (!ou || !contact) return [];
+  if ('cle' in contact) return contact;
   const { hero, monde } = ou;
   const lieu = o.depart === 'ailleurs' ? autreVille(s, monde, hero, contact) : undefined;
   if (o.depart && lieu === undefined) {
     ecrireLesContacts(get, set, heroId, (contacts) => contacts.filter((c) => !memeContact(c, contact)));
-    return [entreeDuContact(s, hero, contact, 'perdu')];
+    return [entreeDuContact(s, hero, contact, o.depart === 'mort' ? 'mort' : 'perdu')];
   }
   let manque: DemandeDe | undefined;
   const jours = o.absence === undefined ? undefined : valeurAuxDes(o.absence, hero, (spec, rang) => {
@@ -115,7 +157,7 @@ function evoluer(get: Get, set: SetFn, heroId: string, o: Extract<OpDesContacts,
     ...contactAuxCrans(contact, o), ...(lieu === undefined ? {} : { lieu }), ...(retour === undefined ? {} : { absentJusqua: retour, suiviJusqua: retour }),
   };
   ecrireLeContact(get, set, heroId, contact, () => change);
-  if (lieu !== undefined && s.interlude) {
+  if (lieu !== undefined && s.interlude?.contactEnJeu && memeContact(contact, s.interlude.contactEnJeu)) {
     set({ interlude: { ...s.interlude, contactEnJeu: { sorte: change.sorte, lieu }, contactsTires: [...s.interlude.contactsTires ?? [], cleDuContact(heroId, change)] } });
   }
   return [entreeDuContact(s, hero, change, lieu !== undefined ? 'parti' : retour !== undefined ? 'absent' : 'change')];

@@ -89,6 +89,7 @@ import { file as fichierPerilsMaritimes } from '../../data/schemas/defs/sea-peri
 import { file as fichierMeteoMaritime } from '../../data/schemas/defs/sea-weather';
 import { file as fichierExposition, waterTableSchema } from '../../data/schemas/defs/water-exposure';
 import { file as fichierCommerceTerrestre } from '../../data/schemas/defs/land-cargo';
+import { file as fichierContrebande } from '../../data/schemas/defs/contrebande';
 import { file as fichierMoral } from '../../data/schemas/defs/crew-morale';
 import { constatDuBordSchema } from '../../data/schemas/grammaire/moralDuBord';
 import { file as fichierCommerceMaritime, issueDuTestSchema } from '../../data/schemas/defs/sea-cargo';
@@ -1721,6 +1722,54 @@ const CODEX_SPECS = {
       }, cat);
     }),
   },
+  motivations: {
+    label: 'codex.fiche.motivations', genre: 'codex.genre.motivations', group: 'personnage',
+    // Les actes où le jeu la reconnaît et ce que chacun rend (la règle `motivation`), puis ce qui la nomme. LDB 17 l.79-83
+    build: (bibliotheque, cat) => {
+      const regle = entreeDe('regles', 'motivation', cat)?.acteReconnu;
+      return collectionDuCatalogue('motivations', cat).map((m) => depuisEnveloppe(m, {
+        sections: sections({
+          title: tr('codex.fiche.actesReconnus'),
+          rows: regle ? [
+            ...m.reconnue.map((acte) => ({ t: 'kv' as const, k: acte.label, v: tr(acte.parLieu ? 'codex.fiche.acteReconnuParLieu' : 'codex.fiche.acteReconnu', { n: regle.determination }) })),
+            idRefRow('regles', 'motivation', undefined, undefined, cat),
+          ] : [],
+        }, ...reverseSections('motivations', m.id, bibliotheque, cat)),
+      }, cat));
+    },
+  },
+  sortesDAmbition: {
+    label: 'codex.fiche.sortesDAmbition', genre: 'codex.genre.sortesDAmbition', group: 'personnage',
+    // Qui la porte, sa place, son Trait et ce qu'elle rapporte sous le cœur de la partie. LDB 05 l.793-841 ;
+    // CRB 017 l.13-25, l.68-70 ; DPG 22 l.7-67
+    build: (bibliotheque, cat) => collectionDuCatalogue('sortesDAmbition', cat).map((s) => {
+      const c = s.coeurs[coeurDeLaPartie(cat)];
+      return depuisEnveloppe(s, {
+        meta: facts(
+          fact(tr('codex.fiche.ambition.porteur'), c?.when && humanizeCondition(c.when, ETATS_DU_CODEX, false, cat)),
+          fact(tr('codex.fiche.ambition.auDepart'), c?.places?.auDepart),
+          fact(tr('codex.fiche.ambition.parSeance'), c?.places?.parSeance),
+          fact(tr('codex.fiche.ambition.auDela'), c?.places?.auDela === undefined ? undefined : tr('carnet.cout.chance', { n: c.places.auDela, s: pluriel(c.places.auDela) })),
+          fact(tr('codex.fiche.ambition.retraite'), c?.retraite && tr('codex.fiche.ambition.retraite.valeur')),
+          fact(tr('codex.fiche.ambition.retenueAuDeces'), c?.retenueAuDeces === undefined ? undefined : tr('codex.fiche.ambition.retenueAuDeces.valeur', { px: c.retenueAuDeces })),
+        ),
+        sections: sections({
+          title: tr('codex.fiche.rapporte'),
+          rows: c ? [
+            ...(c.auProgres ? [{ t: 'sub' as const, label: tr('carnet.progres') }, ...opRows(c.auProgres, undefined, cat)] : []),
+            { t: 'sub' as const, label: tr('carnet.accomplissement') }, ...opRows(c.auSolde, undefined, cat),
+          ] : [],
+        }, {
+          title: tr('codex.fiche.ambition.tantQuElleCourt'),
+          rows: c ? [
+            ...(c.tantQuElleCourt ? [idRefRow('psychologies', c.tantQuElleCourt.trait.id, undefined, undefined, cat)] : []),
+            ...(c.aLaPlaceDe ? [{ t: 'sub' as const, label: tr('codex.fiche.aLaPlaceDe') }, idRefRow('sortesDAmbition', c.aLaPlaceDe.id, undefined, undefined, cat)] : []),
+            ...(c.exclusiveDe ? [{ t: 'sub' as const, label: tr('codex.fiche.ambition.jamaisAvec') }, ...c.exclusiveDe.map((id) => idRefRow('sortesDAmbition', id, undefined, undefined, cat))] : []),
+          ] : [],
+        }, ...reverseSections('sortesDAmbition', s.id, bibliotheque, cat)),
+      }, cat);
+    }),
+  },
   skills: {
     label: 'codex.fiche.competences', genre: 'codex.genre.competences', group: 'competences',
     build: (bibliotheque, cat) => collectionDuCatalogue('skills', cat).map((s) => depuisEnveloppe(s, {
@@ -2168,6 +2217,11 @@ const CODEX_SPECS = {
     // Ce qui nomme le profil, en références inverses. MyEdO/game#6498
     build: (bibliotheque, cat) => collectionDuCatalogue('profilsDeVoyage', cat).map((p) => depuisEnveloppe(p, { sections: sections(...reverseSections('profilsDeVoyage', p.id, bibliotheque, cat)) }, cat)),
   },
+  generateurs: {
+    label: 'codex.fiche.generateurs', genre: 'codex.genre.generateurs', group: 'tables',
+    // Ce qui nomme le générateur, en références inverses. MyEdO/game#7489
+    build: (bibliotheque, cat) => collectionDuCatalogue('generateurs', cat).map((g) => depuisEnveloppe(g, { sections: sections(...reverseSections('generateurs', g.id, bibliotheque, cat)) }, cat)),
+  },
   lisieres: {
     label: 'codex.fiche.lisieres', genre: 'codex.genre.lisieres', group: 'monde',
     // Ce qui nomme la lisière, en références inverses. MyEdO/game#6459
@@ -2318,7 +2372,7 @@ const CODEX_SPECS = {
       const actuelle = garanti(carriereActuelle({ carrieres: p.carrieres }), p.id, 'carrière actuelle du pré-tiré');
       return depuisEnveloppe(p, {
         sub: join(entreeDe('species', p.species.id, cat)?.label ?? p.species.id, careerLabelFor({ career: actuelle.id, appearance: { sex: p.sex } }, cat), tr('codex.fiche.niveau2', { level: actuelle.niveau })),
-        meta: facts(fact(tr('codex.fiche.motivation'), p.motivation)),
+        meta: facts(fact(tr('codex.fiche.motivation'), refLabelAuCatalogue('motivations', { id: p.motivation }, undefined, cat))),
       }, cat);
     }),
   },
@@ -3155,6 +3209,68 @@ const CODEX_SPECS = {
       }];
     },
   },
+  contrebande: {
+    label: 'codex.fiche.contrebande', group: 'tables', cluster: 'codex.fiche.voyageTerrestre', sourceRef: 'Salzenmund 71',
+    build: (_bibliotheque, cat) => {
+      const c = cat[fichierContrebande];
+      if (!c) return [];
+      const { recherche, generateur, marchandage, charme, rumeurs } = c;
+      const coeur = coeurDeLaPartie(cat);
+      const competence = (id: 'ragot' | 'charme') => refLabelAuCatalogue('skills', { id }, undefined, cat);
+      const cargaisons = (biens: (typeof generateur.entries)[number]['cargaisons']): CodexRow[] => biens.map(({ cargaison, nature }) => ({
+        ...cargoRow(cargaison.id, undefined, cat),
+        badge: garanti(c.natures.find((n) => n.id === nature.id), nature.id, 'nature de contrebande').label,
+      }));
+      const variation = ({ pct, pctNegociateur }: typeof marchandage.vente.gagne): string => pctNegociateur === undefined
+        ? `${avecSigne(pct)} %`
+        : tr('codex.fiche.variationDuNegociateur', { pct: avecSigne(pct), pctNegociateur: avecSigne(pctNegociateur), talent: refLabelAuCatalogue('talents', { id: 'negociateur' }, undefined, cat) });
+      return [depuisEnveloppe(c, {
+        sections: sections(
+          {
+            title: tr('codex.fiche.naturesDeContrebande'), layout: 'list',
+            rows: c.natures.map((n) => ({ t: 'kv', k: n.label, v: libelleDeDifficulte(n.difficulty, coeur) })),
+          },
+          {
+            title: tr('codex.fiche.rechercheDeContrebande'), layout: 'list',
+            rows: [
+              { t: 'kv', k: competence('ragot'), v: libelleDeDifficulte(recherche.ragot, coeur) },
+              { t: 'kv', k: tr('codex.fiche.multiplicateurDeDisponibilite'), v: `×${recherche.multiplicateur}` },
+              { t: 'kv', k: tr('codex.fiche.bonusDeCommerce'), v: avecSigne(recherche.bonusDeCommerce) },
+            ],
+          },
+          {
+            title: tr('codex.fiche.statutsDeContrebande', { die: formatDice(deDeLaTableTiree(generateur)) }), layout: 'list',
+            rows: generateur.entries.flatMap((r): CodexRow[] => [
+              { t: 'sub', label: `${fourchette(r.min, r.max, facesDuDe(deDeLaTableTiree(generateur)))} · ${r.label}` },
+              { t: 'kv', k: tr('codex.fiche.cout2'), v: tr(r.sansMarchandage ? 'codex.fiche.pctSansMarchandage' : 'codex.fiche.pctDuPrixDeBase', { pct: r.coutPct }) },
+              ...cargaisons(r.cargaisons),
+            ]),
+          },
+          {
+            title: tr('codex.fiche.marchandageDeContrebande'), layout: 'list',
+            rows: [
+              { t: 'kv', k: tr('codex.fiche.achatGagne'), v: variation(marchandage.achat.gagne) },
+              { t: 'kv', k: tr('codex.fiche.achatPerdu'), v: variation(marchandage.achat.perdu) },
+              { t: 'kv', k: tr('codex.fiche.venteGagnee'), v: variation(marchandage.vente.gagne) },
+              { t: 'kv', k: tr('codex.fiche.ventePerdue'), v: variation(marchandage.vente.perdu) },
+              { t: 'kv', k: competence('charme'), v: tr('codex.fiche.charmeDeContrebande', { v: libelleDeDifficulte(charme.difficulty, coeur), dr: charme.dr }) },
+            ],
+          },
+          {
+            title: tr('codex.fiche.rumeursDeContrebande', { die: formatDice(deDeLaTableTiree(rumeurs)) }), layout: 'list',
+            rows: [
+              { t: 'kv', k: competence('ragot'), v: libelleDeDifficulte(rumeurs.ragot, coeur) },
+              ...rumeurs.entries.flatMap((r): CodexRow[] => [
+                { t: 'sub', label: `${fourchette(r.min, r.max, facesDuDe(deDeLaTableTiree(rumeurs)))} · ${r.label}` },
+                ...(r.demande ? [{ t: 'chip', label: tr('codex.fiche.demande') } as const, ...r.demande.map((id) => cargoRow(id, undefined, cat))] : []),
+                ...(r.offre ? [{ t: 'kv', k: tr('codex.fiche.offreDeContrebande'), v: garanti(generateur.entries.find((s) => s.id === r.offre?.statut.id), r.offre.statut.id, 'statut de contrebande').label } as const, ...cargaisons(r.offre.cargaisons)] : []),
+              ]),
+            ],
+          },
+        ),
+      }, cat)];
+    },
+  },
   montures: {
     label: 'codex.fiche.monturesProfilsDeVoyage', genre: 'codex.genre.monturesProfilsDeVoyage', group: 'monde',
     build: (_bibliotheque, cat) => collectionDuCatalogue('montures', cat).map((p) => depuisEnveloppe(p, {
@@ -3232,6 +3348,7 @@ const CODEX_SPECS = {
         fact(tr('codex.fiche.bornes'), r.kind === 'param' ? tr('codex.fiche.deA', { min: r.min, max: r.max, v: r.step ? tr('codex.fiche.pasDe', { step: r.step }) : '' }) : null),
         fact(tr('codex.fiche.actionAttachee'), r.action ? tr('codex.fiche.si', { label: r.action.label, v: ruleValueLabel(r.action.when) }) : null),
       ),
+      sections: sections(effectsSection(r.effects, ETATS_DU_CODEX, tr('codex.fiche.effetsDeclenches'), cat)),
     }, cat)),
   },
   surincantation: {

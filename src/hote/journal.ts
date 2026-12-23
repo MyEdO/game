@@ -276,7 +276,7 @@ function texteDuGeste(acteur: Designe | null, g: GesteJoue): string {
     case 'accepterLOffre': return g.lieu
       ? t('journal.geste.accepterLOffre.lieu', { name, offre: g.offre, lieu: g.lieu })
       : t('journal.geste.accepterLOffre', { name, offre: g.offre });
-    case 'sAsseoir': case 'seLever': case 'fouiller': case 'monterLaTente': case 'seMenager': case 'continuerAPied': case 'repasserAuPas': case 'refuserLeTribut': case 'abandonnerLaManche': case 'effacerUneChouette': case 'refuserLeMarche': case 'renierLeMarche': case 'prendreUnRepas':
+    case 'sAsseoir': case 'seLever': case 'fouiller': case 'monterLaTente': case 'seMenager': case 'continuerAPied': case 'repasserAuPas': case 'refuserLeTribut': case 'abandonnerLaManche': case 'effacerUneChouette': case 'refuserLeMarche': case 'renierLeMarche':
       return t(`journal.geste.${g.verbe}`, { name });
     case 'prendreLeNavire': return t('journal.geste.prendreLeNavire', { name, navire: g.navire.nom });
     case 'troquer': return t('journal.geste.troquer', { name, objet: g.objet.nom, contre: listeEt(g.contre.map((o) => o.nom)) });
@@ -295,6 +295,7 @@ function texteDuGeste(acteur: Designe | null, g: GesteJoue): string {
     case 'deblayer': return t('journal.geste.deblayer', { name, obstacle: refLabel(g.obstacle.category, { id: g.obstacle.id }) });
     case 'reparerLeCritique': return t('journal.geste.reparerLeCritique', { critique: g.critique, pieces: g.pieces, bois: g.bois });
     case 'poursuite': return t(`journal.geste.poursuite.${g.choix}.${g.camp}`, { name, retardataire: g.retardataire.nom });
+    case 'gener': return t('journal.geste.gener', { name, cible: g.cible.nom, dr: avecSigne(g.dr) });
     case 'laisserLesSiens': return t('journal.geste.laisserLesSiens', { name });
     case 'continuerSansLesSiens': return t('journal.geste.continuerSansLesSiens', { name });
     case 'annoncerLeNombre': return t('journal.geste.annoncerLeNombre', { name, nombre: g.nombre });
@@ -464,7 +465,8 @@ export function texteDeLaPiste(p: Piste): string {
       if (p.issue !== 'pose') return t(p.issue === 'accompli' ? 'eff.objectifAccompli' : 'eff.objectifEchoue', { text });
       return p.porteur ? t('eff.objectifPoseAuPorteur', { porteur: p.porteur.nom, text }) : t('eff.objectifPose', { text });
     }
-    case 'rumeur': return t('lm.rumeur', { biens: p.biens.map((b) => refLabel(b.category, { id: b.id })).join(', '), lieu: p.lieu.nom });
+    case 'succession': return t(p.sortie === 'retraite' ? 'retraite.depart' : 'retraite.legs', { nom: p.heros.nom, px: p.px });
+    case 'rumeur': return t(p.milieu ? `lm.rumeurDuMilieu.${p.milieu}` : 'lm.rumeur', { biens: p.biens.map((b) => refLabel(b.category, { id: b.id })).join(', '), lieu: p.lieu.nom });
     default: { const jamais: never = p; return jamais; }
   }
 }
@@ -499,6 +501,8 @@ export function texteDuCompte(c: CompteDeFlux): string {
         facteurs: c.facteurs.map((f) => t(`pursuit.facteur.${f}`)).join(', '), requis: c.requis, coureurs: c.coureurs,
       });
       if (c.quoi === 'obstacles') return t('journal.compte.poursuite.obstacles', { franchis: c.franchis, requis: c.requis, coureurs: c.coureurs });
+      if (c.quoi === 'distances') return t('journal.compte.poursuite.distances', { n: c.round, evasion: c.evasion, distances: c.distances.map((d) => t('journal.compte.poursuite.distance', { nom: d.qui.nom, distance: d.distance })).join(', ') });
+      if (c.quoi === 'casse') return t('journal.compte.poursuite.casse', { n: c.unites });
       const ecart = avecSigne(c.ecart);
       if ('enMer' in c) return t(c.ecart >= 0 ? 'journal.compte.poursuite.mer.gain' : 'journal.compte.poursuite.mer.perte', { ecart });
       const params = { ecart, distance: c.distance, evasion: c.evasion };
@@ -1064,6 +1068,7 @@ function texteDeDonnee(e: Extract<EntreeDuJournal, { sorte: 'donnee' }>): string
     case 'aleaDeBataille': return t('mbf.hazard', { label: libelle() });
     case 'modDeLaPeriode': {
       const event = libelleDeLEvenement(detail.rangee);
+      if (detail.meilleurDeDeux) return t('if.eventRevenueMeilleur', { event });
       return detail.sur === 'revenus' ? t('if.eventRevenue', { event, pct: avecSigne(detail.pct) }) : t('if.eventBankPct', { event, pct: detail.pct });
     }
     case 'rencontreDuJour': return t(detail.survenue ? 'tf.rencontreSurvenue' : 'tf.sansRencontre');

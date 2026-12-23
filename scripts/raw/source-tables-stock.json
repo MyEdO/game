@@ -91,14 +91,6 @@
     },
     {
       "famille": "banniere-suspecte",
-      "fichier": "Source/WH - V4 - La Mer de Griffe/15 - Longs voyages.md",
-      "ref": "generer-les-cargaisons-disponibles#1 :: index des ports sur le pourtour de la mer des griffes lieu taill dirigeant r production surpl demande notes e us bretonnie duc taubert de armes +1, produits capitale d'un duché de bretonnie ; phare l'anguille 4 3 commerce, vin poisson salé +1 l'anguille de luxe +1 spectaculaire wasteland armes +1, bois +1, commerce, poisson pièces détachées de marienburg 4 le directorat 5 métaux +1, produits plus grande cité et plus grand port du vieux monde salé, vin navire +1 de luxe +1 baron martinus van aarnau 3 3 céréales, poisson salé - armes +1 - buuren pièces détachées de pièces détachées de navire souvent récupérées sur||||||||||",
-      "occurrence": 1,
-      "lot": "#1384 B1",
-      "date": "2026-09-14"
-    },
-    {
-      "famille": "banniere-suspecte",
       "fichier": "Source/WH - V4 - La Mer de Griffe/16 - Bestiaire.md",
       "ref": "archiseigneur-des-mers-vrisk-gratte-le-fer#1 :: ||les crocs de port de l'échine",
       "occurrence": 1,
@@ -1779,14 +1771,6 @@
       "famille": "br-litteral",
       "fichier": "Source/WH - V4 - La Mer de Griffe/15 - Longs voyages.md",
       "ref": "effet-sur-l-humeur-de-manann#1 :: situation|effet",
-      "occurrence": 1,
-      "lot": "#1384 B1",
-      "date": "2026-09-14"
-    },
-    {
-      "famille": "br-litteral",
-      "fichier": "Source/WH - V4 - La Mer de Griffe/15 - Longs voyages.md",
-      "ref": "generer-les-cargaisons-disponibles#1 :: index des ports sur le pourtour de la mer des griffes lieu taill dirigeant r production surpl demande notes e us bretonnie duc taubert de armes +1, produits capitale d'un duché de bretonnie ; phare l'anguille 4 3 commerce, vin poisson salé +1 l'anguille de luxe +1 spectaculaire wasteland armes +1, bois +1, commerce, poisson pièces détachées de marienburg 4 le directorat 5 métaux +1, produits plus grande cité et plus grand port du vieux monde salé, vin navire +1 de luxe +1 baron martinus van aarnau 3 3 céréales, poisson salé - armes +1 - buuren pièces détachées de pièces détachées de navire souvent récupérées sur||||||||||",
       "occurrence": 1,
       "lot": "#1384 B1",
       "date": "2026-09-14"
@@ -6842,86 +6826,6 @@
       "fichier": "Source/WH - V4 - La Mer de Griffe/15 - Longs voyages.md",
       "ref": "commerce-d-opportunite#1 :: résultat du test étendu|conséquences|",
       "occurrence": 1,
-      "lot": "#1820 T1",
-      "date": "2026-11-30"
-    },
-    {
-      "famille": "colonne-vide",
-      "fichier": "Source/WH - V4 - La Mer de Griffe/15 - Longs voyages.md",
-      "ref": "generer-les-cargaisons-disponibles#1 :: index des ports sur le pourtour de la mer des griffes lieu taill dirigeant r production surpl demande notes e us bretonnie duc taubert de armes +1, produits capitale d'un duché de bretonnie ; phare l'anguille 4 3 commerce, vin poisson salé +1 l'anguille de luxe +1 spectaculaire wasteland armes +1, bois +1, commerce, poisson pièces détachées de marienburg 4 le directorat 5 métaux +1, produits plus grande cité et plus grand port du vieux monde salé, vin navire +1 de luxe +1 baron martinus van aarnau 3 3 céréales, poisson salé - armes +1 - buuren pièces détachées de pièces détachées de navire souvent récupérées sur||||||||||",
-      "occurrence": 1,
-      "lot": "#1820 T1",
-      "date": "2026-11-30"
-    },
-    {
-      "famille": "colonne-vide",
-      "fichier": "Source/WH - V4 - La Mer de Griffe/15 - Longs voyages.md",
-      "ref": "generer-les-cargaisons-disponibles#1 :: index des ports sur le pourtour de la mer des griffes lieu taill dirigeant r production surpl demande notes e us bretonnie duc taubert de armes +1, produits capitale d'un duché de bretonnie ; phare l'anguille 4 3 commerce, vin poisson salé +1 l'anguille de luxe +1 spectaculaire wasteland armes +1, bois +1, commerce, poisson pièces détachées de marienburg 4 le directorat 5 métaux +1, produits plus grande cité et plus grand port du vieux monde salé, vin navire +1 de luxe +1 baron martinus van aarnau 3 3 céréales, poisson salé - armes +1 - buuren pièces détachées de pièces détachées de navire souvent récupérées sur||||||||||",
-      "occurrence": 2,
-      "lot": "#1820 T1",
-      "date": "2026-11-30"
-    },
-    {
-      "famille": "colonne-vide",
-      "fichier": "Source/WH - V4 - La Mer de Griffe/15 - Longs voyages.md",
-      "ref": "generer-les-cargaisons-disponibles#1 :: index des ports sur le pourtour de la mer des griffes lieu taill dirigeant r production surpl demande notes e us bretonnie duc taubert de armes +1, produits capitale d'un duché de bretonnie ; phare l'anguille 4 3 commerce, vin poisson salé +1 l'anguille de luxe +1 spectaculaire wasteland armes +1, bois +1, commerce, poisson pièces détachées de marienburg 4 le directorat 5 métaux +1, produits plus grande cité et plus grand port du vieux monde salé, vin navire +1 de luxe +1 baron martinus van aarnau 3 3 céréales, poisson salé - armes +1 - buuren pièces détachées de pièces détachées de navire souvent récupérées sur||||||||||",
-      "occurrence": 3,
-      "lot": "#1820 T1",
-      "date": "2026-11-30"
-    },
-    {
-      "famille": "colonne-vide",
-      "fichier": "Source/WH - V4 - La Mer de Griffe/15 - Longs voyages.md",
-      "ref": "generer-les-cargaisons-disponibles#1 :: index des ports sur le pourtour de la mer des griffes lieu taill dirigeant r production surpl demande notes e us bretonnie duc taubert de armes +1, produits capitale d'un duché de bretonnie ; phare l'anguille 4 3 commerce, vin poisson salé +1 l'anguille de luxe +1 spectaculaire wasteland armes +1, bois +1, commerce, poisson pièces détachées de marienburg 4 le directorat 5 métaux +1, produits plus grande cité et plus grand port du vieux monde salé, vin navire +1 de luxe +1 baron martinus van aarnau 3 3 céréales, poisson salé - armes +1 - buuren pièces détachées de pièces détachées de navire souvent récupérées sur||||||||||",
-      "occurrence": 4,
-      "lot": "#1820 T1",
-      "date": "2026-11-30"
-    },
-    {
-      "famille": "colonne-vide",
-      "fichier": "Source/WH - V4 - La Mer de Griffe/15 - Longs voyages.md",
-      "ref": "generer-les-cargaisons-disponibles#1 :: index des ports sur le pourtour de la mer des griffes lieu taill dirigeant r production surpl demande notes e us bretonnie duc taubert de armes +1, produits capitale d'un duché de bretonnie ; phare l'anguille 4 3 commerce, vin poisson salé +1 l'anguille de luxe +1 spectaculaire wasteland armes +1, bois +1, commerce, poisson pièces détachées de marienburg 4 le directorat 5 métaux +1, produits plus grande cité et plus grand port du vieux monde salé, vin navire +1 de luxe +1 baron martinus van aarnau 3 3 céréales, poisson salé - armes +1 - buuren pièces détachées de pièces détachées de navire souvent récupérées sur||||||||||",
-      "occurrence": 5,
-      "lot": "#1820 T1",
-      "date": "2026-11-30"
-    },
-    {
-      "famille": "colonne-vide",
-      "fichier": "Source/WH - V4 - La Mer de Griffe/15 - Longs voyages.md",
-      "ref": "generer-les-cargaisons-disponibles#1 :: index des ports sur le pourtour de la mer des griffes lieu taill dirigeant r production surpl demande notes e us bretonnie duc taubert de armes +1, produits capitale d'un duché de bretonnie ; phare l'anguille 4 3 commerce, vin poisson salé +1 l'anguille de luxe +1 spectaculaire wasteland armes +1, bois +1, commerce, poisson pièces détachées de marienburg 4 le directorat 5 métaux +1, produits plus grande cité et plus grand port du vieux monde salé, vin navire +1 de luxe +1 baron martinus van aarnau 3 3 céréales, poisson salé - armes +1 - buuren pièces détachées de pièces détachées de navire souvent récupérées sur||||||||||",
-      "occurrence": 6,
-      "lot": "#1820 T1",
-      "date": "2026-11-30"
-    },
-    {
-      "famille": "colonne-vide",
-      "fichier": "Source/WH - V4 - La Mer de Griffe/15 - Longs voyages.md",
-      "ref": "generer-les-cargaisons-disponibles#1 :: index des ports sur le pourtour de la mer des griffes lieu taill dirigeant r production surpl demande notes e us bretonnie duc taubert de armes +1, produits capitale d'un duché de bretonnie ; phare l'anguille 4 3 commerce, vin poisson salé +1 l'anguille de luxe +1 spectaculaire wasteland armes +1, bois +1, commerce, poisson pièces détachées de marienburg 4 le directorat 5 métaux +1, produits plus grande cité et plus grand port du vieux monde salé, vin navire +1 de luxe +1 baron martinus van aarnau 3 3 céréales, poisson salé - armes +1 - buuren pièces détachées de pièces détachées de navire souvent récupérées sur||||||||||",
-      "occurrence": 7,
-      "lot": "#1820 T1",
-      "date": "2026-11-30"
-    },
-    {
-      "famille": "colonne-vide",
-      "fichier": "Source/WH - V4 - La Mer de Griffe/15 - Longs voyages.md",
-      "ref": "generer-les-cargaisons-disponibles#1 :: index des ports sur le pourtour de la mer des griffes lieu taill dirigeant r production surpl demande notes e us bretonnie duc taubert de armes +1, produits capitale d'un duché de bretonnie ; phare l'anguille 4 3 commerce, vin poisson salé +1 l'anguille de luxe +1 spectaculaire wasteland armes +1, bois +1, commerce, poisson pièces détachées de marienburg 4 le directorat 5 métaux +1, produits plus grande cité et plus grand port du vieux monde salé, vin navire +1 de luxe +1 baron martinus van aarnau 3 3 céréales, poisson salé - armes +1 - buuren pièces détachées de pièces détachées de navire souvent récupérées sur||||||||||",
-      "occurrence": 8,
-      "lot": "#1820 T1",
-      "date": "2026-11-30"
-    },
-    {
-      "famille": "colonne-vide",
-      "fichier": "Source/WH - V4 - La Mer de Griffe/15 - Longs voyages.md",
-      "ref": "generer-les-cargaisons-disponibles#1 :: index des ports sur le pourtour de la mer des griffes lieu taill dirigeant r production surpl demande notes e us bretonnie duc taubert de armes +1, produits capitale d'un duché de bretonnie ; phare l'anguille 4 3 commerce, vin poisson salé +1 l'anguille de luxe +1 spectaculaire wasteland armes +1, bois +1, commerce, poisson pièces détachées de marienburg 4 le directorat 5 métaux +1, produits plus grande cité et plus grand port du vieux monde salé, vin navire +1 de luxe +1 baron martinus van aarnau 3 3 céréales, poisson salé - armes +1 - buuren pièces détachées de pièces détachées de navire souvent récupérées sur||||||||||",
-      "occurrence": 9,
-      "lot": "#1820 T1",
-      "date": "2026-11-30"
-    },
-    {
-      "famille": "colonne-vide",
-      "fichier": "Source/WH - V4 - La Mer de Griffe/15 - Longs voyages.md",
-      "ref": "generer-les-cargaisons-disponibles#1 :: index des ports sur le pourtour de la mer des griffes lieu taill dirigeant r production surpl demande notes e us bretonnie duc taubert de armes +1, produits capitale d'un duché de bretonnie ; phare l'anguille 4 3 commerce, vin poisson salé +1 l'anguille de luxe +1 spectaculaire wasteland armes +1, bois +1, commerce, poisson pièces détachées de marienburg 4 le directorat 5 métaux +1, produits plus grande cité et plus grand port du vieux monde salé, vin navire +1 de luxe +1 baron martinus van aarnau 3 3 céréales, poisson salé - armes +1 - buuren pièces détachées de pièces détachées de navire souvent récupérées sur||||||||||",
-      "occurrence": 10,
       "lot": "#1820 T1",
       "date": "2026-11-30"
     },
@@ -15395,70 +15299,6 @@
       "fichier": "Source/WH - V4 - La Mer de Griffe/15 - Longs voyages.md",
       "ref": "effet-sur-l-humeur-de-manann#1 :: situation|effet",
       "occurrence": 1,
-      "lot": "#1820 T1",
-      "date": "2026-11-30"
-    },
-    {
-      "famille": "rangee-vide",
-      "fichier": "Source/WH - V4 - La Mer de Griffe/15 - Longs voyages.md",
-      "ref": "generer-les-cargaisons-disponibles#1 :: index des ports sur le pourtour de la mer des griffes lieu taill dirigeant r production surpl demande notes e us bretonnie duc taubert de armes +1, produits capitale d'un duché de bretonnie ; phare l'anguille 4 3 commerce, vin poisson salé +1 l'anguille de luxe +1 spectaculaire wasteland armes +1, bois +1, commerce, poisson pièces détachées de marienburg 4 le directorat 5 métaux +1, produits plus grande cité et plus grand port du vieux monde salé, vin navire +1 de luxe +1 baron martinus van aarnau 3 3 céréales, poisson salé - armes +1 - buuren pièces détachées de pièces détachées de navire souvent récupérées sur||||||||||",
-      "occurrence": 1,
-      "lot": "#1820 T1",
-      "date": "2026-11-30"
-    },
-    {
-      "famille": "rangee-vide",
-      "fichier": "Source/WH - V4 - La Mer de Griffe/15 - Longs voyages.md",
-      "ref": "generer-les-cargaisons-disponibles#1 :: index des ports sur le pourtour de la mer des griffes lieu taill dirigeant r production surpl demande notes e us bretonnie duc taubert de armes +1, produits capitale d'un duché de bretonnie ; phare l'anguille 4 3 commerce, vin poisson salé +1 l'anguille de luxe +1 spectaculaire wasteland armes +1, bois +1, commerce, poisson pièces détachées de marienburg 4 le directorat 5 métaux +1, produits plus grande cité et plus grand port du vieux monde salé, vin navire +1 de luxe +1 baron martinus van aarnau 3 3 céréales, poisson salé - armes +1 - buuren pièces détachées de pièces détachées de navire souvent récupérées sur||||||||||",
-      "occurrence": 2,
-      "lot": "#1820 T1",
-      "date": "2026-11-30"
-    },
-    {
-      "famille": "rangee-vide",
-      "fichier": "Source/WH - V4 - La Mer de Griffe/15 - Longs voyages.md",
-      "ref": "generer-les-cargaisons-disponibles#1 :: index des ports sur le pourtour de la mer des griffes lieu taill dirigeant r production surpl demande notes e us bretonnie duc taubert de armes +1, produits capitale d'un duché de bretonnie ; phare l'anguille 4 3 commerce, vin poisson salé +1 l'anguille de luxe +1 spectaculaire wasteland armes +1, bois +1, commerce, poisson pièces détachées de marienburg 4 le directorat 5 métaux +1, produits plus grande cité et plus grand port du vieux monde salé, vin navire +1 de luxe +1 baron martinus van aarnau 3 3 céréales, poisson salé - armes +1 - buuren pièces détachées de pièces détachées de navire souvent récupérées sur||||||||||",
-      "occurrence": 3,
-      "lot": "#1820 T1",
-      "date": "2026-11-30"
-    },
-    {
-      "famille": "rangee-vide",
-      "fichier": "Source/WH - V4 - La Mer de Griffe/15 - Longs voyages.md",
-      "ref": "generer-les-cargaisons-disponibles#1 :: index des ports sur le pourtour de la mer des griffes lieu taill dirigeant r production surpl demande notes e us bretonnie duc taubert de armes +1, produits capitale d'un duché de bretonnie ; phare l'anguille 4 3 commerce, vin poisson salé +1 l'anguille de luxe +1 spectaculaire wasteland armes +1, bois +1, commerce, poisson pièces détachées de marienburg 4 le directorat 5 métaux +1, produits plus grande cité et plus grand port du vieux monde salé, vin navire +1 de luxe +1 baron martinus van aarnau 3 3 céréales, poisson salé - armes +1 - buuren pièces détachées de pièces détachées de navire souvent récupérées sur||||||||||",
-      "occurrence": 4,
-      "lot": "#1820 T1",
-      "date": "2026-11-30"
-    },
-    {
-      "famille": "rangee-vide",
-      "fichier": "Source/WH - V4 - La Mer de Griffe/15 - Longs voyages.md",
-      "ref": "generer-les-cargaisons-disponibles#1 :: index des ports sur le pourtour de la mer des griffes lieu taill dirigeant r production surpl demande notes e us bretonnie duc taubert de armes +1, produits capitale d'un duché de bretonnie ; phare l'anguille 4 3 commerce, vin poisson salé +1 l'anguille de luxe +1 spectaculaire wasteland armes +1, bois +1, commerce, poisson pièces détachées de marienburg 4 le directorat 5 métaux +1, produits plus grande cité et plus grand port du vieux monde salé, vin navire +1 de luxe +1 baron martinus van aarnau 3 3 céréales, poisson salé - armes +1 - buuren pièces détachées de pièces détachées de navire souvent récupérées sur||||||||||",
-      "occurrence": 5,
-      "lot": "#1820 T1",
-      "date": "2026-11-30"
-    },
-    {
-      "famille": "rangee-vide",
-      "fichier": "Source/WH - V4 - La Mer de Griffe/15 - Longs voyages.md",
-      "ref": "generer-les-cargaisons-disponibles#1 :: index des ports sur le pourtour de la mer des griffes lieu taill dirigeant r production surpl demande notes e us bretonnie duc taubert de armes +1, produits capitale d'un duché de bretonnie ; phare l'anguille 4 3 commerce, vin poisson salé +1 l'anguille de luxe +1 spectaculaire wasteland armes +1, bois +1, commerce, poisson pièces détachées de marienburg 4 le directorat 5 métaux +1, produits plus grande cité et plus grand port du vieux monde salé, vin navire +1 de luxe +1 baron martinus van aarnau 3 3 céréales, poisson salé - armes +1 - buuren pièces détachées de pièces détachées de navire souvent récupérées sur||||||||||",
-      "occurrence": 6,
-      "lot": "#1820 T1",
-      "date": "2026-11-30"
-    },
-    {
-      "famille": "rangee-vide",
-      "fichier": "Source/WH - V4 - La Mer de Griffe/15 - Longs voyages.md",
-      "ref": "generer-les-cargaisons-disponibles#1 :: index des ports sur le pourtour de la mer des griffes lieu taill dirigeant r production surpl demande notes e us bretonnie duc taubert de armes +1, produits capitale d'un duché de bretonnie ; phare l'anguille 4 3 commerce, vin poisson salé +1 l'anguille de luxe +1 spectaculaire wasteland armes +1, bois +1, commerce, poisson pièces détachées de marienburg 4 le directorat 5 métaux +1, produits plus grande cité et plus grand port du vieux monde salé, vin navire +1 de luxe +1 baron martinus van aarnau 3 3 céréales, poisson salé - armes +1 - buuren pièces détachées de pièces détachées de navire souvent récupérées sur||||||||||",
-      "occurrence": 7,
-      "lot": "#1820 T1",
-      "date": "2026-11-30"
-    },
-    {
-      "famille": "rangee-vide",
-      "fichier": "Source/WH - V4 - La Mer de Griffe/15 - Longs voyages.md",
-      "ref": "generer-les-cargaisons-disponibles#1 :: index des ports sur le pourtour de la mer des griffes lieu taill dirigeant r production surpl demande notes e us bretonnie duc taubert de armes +1, produits capitale d'un duché de bretonnie ; phare l'anguille 4 3 commerce, vin poisson salé +1 l'anguille de luxe +1 spectaculaire wasteland armes +1, bois +1, commerce, poisson pièces détachées de marienburg 4 le directorat 5 métaux +1, produits plus grande cité et plus grand port du vieux monde salé, vin navire +1 de luxe +1 baron martinus van aarnau 3 3 céréales, poisson salé - armes +1 - buuren pièces détachées de pièces détachées de navire souvent récupérées sur||||||||||",
-      "occurrence": 8,
       "lot": "#1820 T1",
       "date": "2026-11-30"
     },

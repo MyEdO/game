@@ -5,6 +5,7 @@
 import { describe, expect, it } from 'vitest';
 import { dansLeContour, tileKey, porteesDuTour, etatInitialDuJeu, type Jeu } from '../noyau/index';
 import { appliquerLInstantane, instantaneDeLaCoop } from '../noyau/coop';
+import { casesDeLaFuite } from '../noyau/combatFlow';
 import { computeStateVisible } from '../noyau/visionState';
 import { effetsDeLAppel } from '../noyau/effetsDeLAppel';
 import type { PartDeZone } from '../noyau/monde/zones';
@@ -168,6 +169,15 @@ describe('une portée posée chez un invité', () => {
     const points = autour(actif(e).pos!, 5, 0.7).map((p) => tileKey(p.x, p.y, 0));
     expect(points.filter((k) => marche.has(k)).length).toBeGreaterThan(50);
     expect(points.filter((k) => marche.has(k) !== chezLInvite.has(k))).toEqual([]);
+  });
+  it('d’une Fuite, refuse comme chez l’hôte tout point qui rapproche de l’adversaire fui (#7607)', () => {
+    const e = auTourDe('chasseur'), moi = actif(e), foe = e.battle!.combatants.find((c) => c.kind === 'ennemi')!;
+    const { marche } = porteesDuTour(() => e, true), fuite = casesDeLaFuite(e.scene!, e.battle!, moi, foe, e.catalogue);
+    const chezLInvite = recu({ ...e, battle: { ...e.battle!, reachable: fuite } });
+    const points = autour(moi.pos!, 5, 0.7).map((p) => tileKey(p.x, p.y, 0));
+    expect(points.filter((k) => fuite.has(k)).length).toBeGreaterThan(20);
+    expect(points.filter((k) => marche.has(k) && !fuite.has(k)).length).toBeGreaterThan(20);
+    expect(points.filter((k) => fuite.has(k) !== chezLInvite.has(k))).toEqual([]);
   });
   it('sur une grille, garde ses cases et leurs coûts', () => {
     const e = auTourDe('chasseur'), cases = new Map([['3,4,0', 2], ['3,5,0', 3]]);

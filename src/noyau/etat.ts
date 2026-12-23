@@ -3,6 +3,7 @@ import type { DocumentRemis } from './campagne';
 import type { IdDeLieu } from '../lib/idDeLieu';
 import type { RefDeLieu } from '../data/schemas/grammaire/lieu';
 import type { Id } from '../data/schemas/grammaire/ref';
+import type { TirageDuGenerateur } from '../data/schemas/grammaire/generateur';
 import type { Geole, Gravite } from '../data/schemas/grammaire/justice';
 import type { GameOp } from '../engine/ops';
 import type { PlayerText } from '../i18n/playerText';
@@ -40,7 +41,6 @@ import { ID_DE_LA_COMPAGNIE_DU_GROUPE } from './compagnies';
 import type { Possession } from '../engine/possession';
 import type { MerchantState, MerchantStocks } from './merchantFlow';
 import type { ModificateurDuMarcheDIntermede } from './opsDIntermede';
-import type { FinDeSeance } from './partyFlow';
 import type { PendingShoreLeave } from './seaVoyageFlow';
 import type * as tavernFlow from './tavernFlow';
 import type {
@@ -280,8 +280,8 @@ export interface BattleState {
   /** L'occasion unique des poursuivants lancés sans les leurs : ceux dont le Tour est encore à venir (`chasseurs`) contre
    *  leur `proie`, qui s'échappe après le dernier ; `aVenir`, posée au cours d'un Tour qui n'en est pas un. CRB 032 l.126 */
   occasion?: { proie: string; chasseurs: string[]; aVenir?: true };
-  /** La Distance d'avance que vaut à l'actif sa rupture du combat à ce tour (`AVANCE_DE_RUPTURE`). AA 10 l.422-434 */
-  avance?: number;
+  /** La rupture du combat de l'actif à ce tour, dont sa poursuite tire son avance. AA 10 l.422-434 */
+  rupture?: import('../engine/pursuit').RuptureDeCombat;
   /** La morale de la rencontre (`EncounterDef.deroute`), copiée au démarrage du combat. MSRC 14 l.163-165 */
   deroute?: import('./monde/scene').EncounterDef['deroute'];
   /** Les coques liées par des lignes de grappin, posées au démarrage du combat (`noyau/grappins.ts`). MSRC 14 l.159-161 */
@@ -364,6 +364,8 @@ export interface Objective {
    *  minute de la première relecture vraie, effacée à une relecture fausse ; seul écrivain de `depuis`,
    *  `solderLesObjectifsAtteints`. Forme de la pose datée de `DureeDeLaPose`. MyEdO/game#7216 */
   tenue?: { minutes: number; depuis?: number };
+  /** Le tirage du générateur dont l'affaire est née (Effet `engendrer`). MyEdO/game#7489 */
+  tirage?: TirageDuGenerateur;
   /** La chasse à un recherché : le héros `cible` et le lieu `lieu` de son mandat (`Casier.mandats`), figés par l'Effet
    *  `setObjective` ; `piste`, le porteur sait où il se cache (`Compagnie.cachee`) ; `refus`, il ne s'est pas rendu et se
    *  bat (`noyau/chasse.ts`). Le mandat clos, l'objectif échoue. MyEdO/game#7467 */
@@ -672,7 +674,7 @@ export interface EtatDeJeu {
    *  (`ouvrirAuGroupe`) ; `null` : un jeu sans contenu de projet. MyEdO/game#5300 */
   formatDuContenu: string | null;
   /** CRB 021 l.203 */
-  successionDeDestinee: import('./successionDeDestinee').EtatDeSuccessionDeDestinee;
+  succession: import('./succession').EtatDeSuccession;
   /** CRB 021 l.203 */
   dossiersDeDestinee: Record<string, import('./instructionDeDestinee').DossierDeDestinee>;
   /** Le critère de succession d'un patron mort que le jeu déclare, posé par l'hôte à chaque ouverture de la partie
@@ -777,6 +779,11 @@ export interface EtatDeJeu {
    *  (`solderLesObjectifs`), jamais reposées ni repayées (`poserLesEtapes`) ; toutes consignées, l'Ambition est accomplie
    *  (`ambitionsDuPorteur`). Vidées en nouvelle partie. MyEdO/game#7315 */
   etapesFranchies: Pick<Objective, 'id' | 'porteur'>[];
+  /** Les Ambitions prises au carnet dans une place qui en tient plusieurs (`places`, `sortesDAmbition.json`), à leur
+   *  porteur, chacune avec ses Points de Chance (`chance`) si elle est au-delà de ce qu'il en prend, que la fin de séance lui
+   *  retire (`terminerLaSeance`), et la minute de cette fin (`fin` ; absente : prise depuis). DPG 22 l.33-45 ;
+   *  MyEdO/game#7318 */
+  ambitionsPrises: { ambition: string; porteur?: PorteurDObjectif; chance?: number; fin?: number }[];
   /** Les contrats ouverts au groupe à la dernière relecture (`relireLesConditionsDEtat`, `contratsOuverts`), à leur clé
    *  (lieu, établissement, offre) : un contrat qui y entre sous un tour de campagne ouvert se dit en fait du tour
    *  (`contrat-offert`), un contrat refermé en sort. MyEdO/game#7018 */
@@ -1022,8 +1029,9 @@ export interface EtatDeJeu {
   bank: BankDeposit[];
   /** Ce qui attend un interlude à venir : l'article commandé (`articleACommander`, LDB 23 l.182 ; ADE3 69 l.13), l'expédition financée et sa mise en CO
    *  (Lustria 88 l.76-78), l'ouvrage et le jour où il est prêt : achevé en retard (ADE II 04 l.111), ou commandé, son
-   *  produit fini encore à jeter (`commande`, ADE II 04 l.83, l.102). */
-  pendingOrders: ({ genre: 'commande'; heroId: string; articleId: string } | { genre: 'expedition'; heroId: string; table: string; mise: number } | { genre: 'ouvrage'; heroId: string; objet: ItemInstance; pretLe: number; commande?: CommandeDOuvrage })[];
+   *  produit fini encore à jeter (`commande`, ADE II 04 l.83, l.102) ; l'effet différé que porte le héros, sous le libellé
+   *  de son lot, sauf si `cancelFlag` est posé (MyEdO/game#7489). */
+  pendingOrders: ({ genre: 'commande'; heroId: string; articleId: string } | { genre: 'expedition'; heroId: string; table: string; mise: number } | { genre: 'ouvrage'; heroId: string; objet: ItemInstance; pretLe: number; commande?: CommandeDOuvrage } | { genre: 'differe'; heroId: string; flow: Flow; label: string; cancelFlag?: string })[];
   /** Système de Faveurs (LDB 23 l.139-151, #509) — contrepartie future acceptée en échange d'une
    *  aide immédiate ; persistée SOURCE UNIQUE, même patron que `bank`/`pendingOrders`. */
   favors: Favor[];
@@ -1037,9 +1045,6 @@ export interface EtatDeJeu {
   net: NetState;
   /** Cadence de table reçue par le miroir coop. */
   cadenceHote?: Cadence;
-  /** La fin de séance ouverte (`ouvrirLaFinDeSeance` : l'Effet `sessionEnd` #83, le récap de chapitre, #5295)
-   *  et ses cases cochées ; `null` : fermée. */
-  finDeSeance: FinDeSeance | null;
   /** Combat monté (AA 9 l.36) : clic sur un couple cavalier+monture (deux ennemis) → choisir lequel
    *  frapper (le cavalier −10 si l'on est plus petit que la monture ; abattre la monture désarçonne).
    *  `intentionId` = l'intention du clic qui a ouvert ce choix (cf. `OptionsDuClic`). */
@@ -1080,6 +1085,9 @@ export interface EtatDeJeu {
   /** Les lieux dont le Guet est renforcé, posés par l'op `renforcerLeGuet`, lus au tirage de sa présence dans toute la ville
    *  (`auTraitDuLieu`) ; purgés à l'ouverture de l'interlude suivant (`purgeAdventureEffects`). DSLF 084 l.18 */
   guetRenforce: Record<import('../lib/idDeLieu').IdDeLieu, true>;
+  /** Le dernier jour de campagne (`dayIndex`) où le groupe a cherché la contrebande, par id de lieu
+   *  (`chercherLaContrebande`). MyEdO/game#7473 */
+  recherchesDuMilieu: Record<import('../lib/idDeLieu').IdDeLieu, number>;
   /** La jungle qui avance sur les colonies, par id de lieu : les Déforestations encore dues avant toute Construction,
    *  posées par l'op `jungleQuiAvance`, décomptées par l'op `defricher`, lues par la Condition `jungle`. Lustria 87 l.91 ;
    *  MyEdO/game#5480 */
@@ -1183,6 +1191,7 @@ export function etatInitialDuJeu(debut = campaignStart()): EtatDeJeu {
     ruinesAnnoncees: {},
     blocus: {},
     guetRenforce: {},
+    recherchesDuMilieu: {},
     jungle: {},
     worldMapOpen: false,
     cadreDeLaCarte: null,
@@ -1197,7 +1206,7 @@ export function etatInitialDuJeu(debut = campaignStart()): EtatDeJeu {
     tailleDuGroupe: 0,
     formatDuContenu: null,
     successionDuPatron: null,
-    successionDeDestinee: { titulaireParHeros: {}, droits: [] },
+    succession: { titulaireParHeros: {}, droits: [] },
     dossiersDeDestinee: {},
     contenuDuProjet: null,
     compagnies: [{ id: ID_DE_LA_COMPAGNIE_DU_GROUPE, label: t('compagnie.duGroupe'), reserve: [], position: null }],
@@ -1231,6 +1240,7 @@ export function etatInitialDuJeu(debut = campaignStart()): EtatDeJeu {
     objectives: [],
     objectifsSoldes: [],
     etapesFranchies: [],
+    ambitionsPrises: [],
     contratsOffertsAuGroupe: [],
     chapitreDepuis: null,
     clotureConsommee: false,

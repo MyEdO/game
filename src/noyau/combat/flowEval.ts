@@ -71,6 +71,7 @@ export function runPureFlowLines(target: Combatant, caster: Combatant | undefine
     conditions: () => combatConditionCtx(target, { ...contexte, caster }, monde),
     feuille: (f) => {
       if (f.effet.type === 'ops') {
+        if (f.effet.heroId !== undefined) throw new Error('runPureFlowLines: un témoin désigné se relit par son id, utiliser runCombatFlow.');
         const unit = f.effet.on === 'caster' ? caster : target;
         // Contexte de FEUILLE (`leafOpsCtx`) : untilTime/label bakés (consommable) priment sur le ctx
         // appelant. Les ops IMPURES (`delayed`…) sont routées en amont vers runCombatFlow (flowHasImpureOp).

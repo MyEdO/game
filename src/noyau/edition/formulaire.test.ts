@@ -880,7 +880,7 @@ const PORTEURS: { readonly [S in SorteDePorteur]: readonly DonneeDuPorteur[S][] 
   documents: [{ id: 'doc', titre: 'L’affiche', prose: 'VOYAGEURS' }],
   etats: [{ id: 'humeur', label: 'Humeur', maison: 'fixture', forme: { kind: 'enum', valeurs: [{ id: 'calme', label: 'Calme' }] } }],
   objets: [objetDeCampagne({}, CAT)],
-  ambitions: [{ id: 'vengeance', titre: 'Se venger.', desc: 'Le récit.', etapes: [{ id: 'premier', desc: 'Le premier.', quand: { kind: 'flag', expr: 'premier' } }] }],
+  ambitions: [{ id: 'vengeance', titre: 'Se venger.', desc: 'Le récit.', sorte: { id: 'ambition-longue' }, etapes: [{ id: 'premier', desc: 'Le premier.', quand: { kind: 'flag', expr: 'premier' } }] }],
   clotures: [{ id: 'fin', when: { kind: 'flag', expr: 'fini' }, titre: 'Fin' }],
   ecart: [{ entree: 'EDO-01#x', motif: 'm' }],
   narratif: [NARRATIF_VIDE],
@@ -1055,7 +1055,7 @@ describe('les porteurs de la carte du monde : lieu, route et carte (#3606 M5)', 
     const lieuDeLaCarte = CARTE.places[0];
     const champsDuLieu = (lieu: MapPlace) => cles(formulaireDe('lieu', lieu, cadre));
     const champsDeBase = champsDuLieu(lieuDeLaCarte);
-    expect(champsDeBase).toEqual(['label', 'scene', 'entry', 'assaut', 'motif', 'embleme', 'taille', 'richesse', 'port', 'amarrage', 'market', 'backdrop', 'when', 'couvre', 'tenant', 'presences', 'compagnies', 'region', 'croissance', 'site', 'presenceDuGuet', 'rapporte', 'prose', 'source', 'adapteDe', 'poi']);
+    expect(champsDeBase).toEqual(['label', 'scene', 'entry', 'assaut', 'motif', 'embleme', 'taille', 'richesse', 'port', 'amarrage', 'market', 'backdrop', 'when', 'couvre', 'tenant', 'presences', 'compagnies', 'region', 'croissance', 'site', 'presenceDuGuet', 'controle', 'rapporte', 'prose', 'source', 'adapteDe', 'poi']);
     expect(champsDuLieu({ ...lieuDeLaCarte, amarrage: 'simple' })).toEqual(champsDeBase);
     const avecSite = { ...lieuDeLaCarte, site: {} };
     expect(avecLaValeurDuPorteur('lieu', lieuDeLaCarte, ['site'], {}, cadre)).toEqual({ ok: true, valeur: avecSite });

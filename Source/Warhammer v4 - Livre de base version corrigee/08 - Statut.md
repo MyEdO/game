@@ -467,13 +467,9 @@ Les Mendiants, pour la plupart orphelins, échouent dans les rues après avoir e
 
 #### ② **Mendiant – Bronze 2**
 
-**Compétences :** Divertissement (Interprétation), Divertissement (au choix), Escamotage, Marchandage,
+**Compétences :** Divertissement (Interprétation), Divertissement (au choix), Escamotage, Marchandage, Perception, Ragot
 
-Perception, Ragot
-
-**Talents :** Chat de gouttière, Criminel, Insignifiant, Savoir-
-
-vivre (Criminels)
+**Talents :** Chat de gouttière, Criminel, Insignifiant, Savoir-vivre (Criminels)
 
 **Possessions :** béquille, bol
 
@@ -487,7 +483,11 @@ vivre (Criminels)
 
 **Compétences :** Intimidation, Subornation
 
-**Talents :** Affable, Caïd, Menteur, Sans peur (Miliciens) **Possessions :** antre, groupe important de disciples Mendiants *« S'il-vous-plaît, madame, je vous en supplie, donnez-moi juste quelques pièces de cuivre pour ce soir. Même un simple sou fera l'affaire – Gutbäcker vend du pain rassis. »*
+**Talents :** Affable, Caïd, Menteur, Sans peur (Miliciens)
+
+**Possessions :** antre, groupe important de disciples Mendiants
+
+*« S'il-vous-plaît, madame, je vous en supplie, donnez-moi juste quelques pièces de cuivre pour ce soir. Même un simple sou fera l'affaire – Gutbäcker vend du pain rassis. »*
 
 – Elsie, Clocharde halfling
 

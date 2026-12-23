@@ -30,7 +30,7 @@ import { clearPsychOf, refreshAllDefendedPsych } from '../../engine/psychology';
 import { prisesDuRound } from '../monde/zones';
 import { objetDuNarratif } from '../monde/resolveursDuNarratif';
 import { purgeExpiredSummons } from '../summonFlow';
-import { applyTriggeredEffects, fireTriggers, sourcesDEtats } from '../triggeredEffects';
+import { applyTriggeredEffects, fireTriggers, jouerLIssueDuTest, sourcesDEtats, type IssueDuTest } from '../triggeredEffects';
 import { flowHasTest, flowPorteUneOp, reecrireLesOps } from '../../engine/flowCore';
 import { regimeDesBlessures } from '../../engine/regimeDesBlessures';
 import { drainPendingLog } from '../combatEffects';
@@ -102,16 +102,17 @@ export function fireRoundStartTriggers(get: Get, set: SetFn, battle: BattleState
 }
 
 /** Tire la force des Vents Tourbillonnants de `battle`, puis le Test de Perception Facile de chaque héros en action à
- *  Seconde vue, dont une réussite la révèle ; rend le jet de chacun. LDB 46 l.179-190 */
-export function tirerLesVents(battle: BattleState, catalogue: Catalogue): { entree: EntreeDuJournal; porteur: Combatant }[] {
+ *  Seconde vue, dont une réussite la révèle ; rend le jet de chacun et son issue. LDB 46 l.179-190 */
+export function tirerLesVents(battle: BattleState, catalogue: Catalogue): { entree: EntreeDuJournal; porteur: Combatant; issue: IssueDuTest }[] {
   const { roll, mod } = rollWindsOfMagic(battleRng(), catalogue);
-  const jets: { entree: EntreeDuJournal; porteur: Combatant }[] = [];
+  const jets: ReturnType<typeof tirerLesVents> = [];
   let revealed = false;
   for (const c of battle.combatants) {
     if (c.kind !== 'heros' || isOutOfAction(c, catalogue) || !hasSecondeVue(c, catalogue)) continue;
-    const res = rollTest({ porteur: c.id, teste: PERCEPTION }, testValue(c, PERCEPTION, undefined, catalogue), 'facile', battleRng(), 0, getTestPolicy(catalogue), catalogue);
+    const jet = { porteur: c.id, teste: PERCEPTION };
+    const res = rollTest(jet, testValue(c, PERCEPTION, undefined, catalogue), 'facile', battleRng(), 0, getTestPolicy(catalogue), catalogue);
     revealed ||= res.success;
-    jets.push({ entree: { sorte: 'jet', camp: campDuJet(nomDe(c), { teste: PERCEPTION, difficulte: 'facile' }, res), reussi: res.success, contexte: { id: 'secondeVue' } }, porteur: c });
+    jets.push({ entree: { sorte: 'jet', camp: campDuJet(nomDe(c), { teste: PERCEPTION, difficulte: 'facile' }, res), reussi: res.success, contexte: { id: 'secondeVue' } }, porteur: c, issue: { reussi: res.success, sl: res.sl, jet } });
   }
   battle.windsOfMagic = { roll, mod, revealed };
   return jets;
@@ -345,10 +346,13 @@ export const TABLES = {
       id: 'winds-of-magic-round',
       phase: 'onRoundEnd',
       order: 21,
-      run: ({ get, battle, sink }) => {
+      run: ({ get, set, battle, sink }) => {
         const { catalogue } = get();
         if (regle('vents-tourbillonnants', catalogue) !== 'round') return;
-        for (const { entree, porteur } of tirerLesVents(battle, catalogue)) sink(entree, porteur);
+        for (const { entree, porteur, issue } of tirerLesVents(battle, catalogue)) {
+          sink(entree, porteur);
+          for (const e of jouerLIssueDuTest(get, porteur, { ...issue, rng: battleRng(), set })) sink(e, porteur);
+        }
       },
     },
     {
@@ -428,7 +432,7 @@ export const TABLES = {
       run: ({ get, battle, sink }) => {
         const { catalogue } = get();
         if (regimeDesBlessures(catalogue).regime === 'crb') return; // CRB 038 l.154, joué dans endOfRound
-        for (const c of battle.combatants) suffocationTick(c, catalogue).forEach((e) => sink(e, c));
+        for (const c of battle.combatants.filter((x) => !x.outOfRencontre)) suffocationTick(c, catalogue).forEach((e) => sink(e, c));
       },
     },
     {

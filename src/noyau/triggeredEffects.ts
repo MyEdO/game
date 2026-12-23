@@ -9,25 +9,35 @@
  * place et renvoie le journal. Le référent des formules « (X) » est le PORTEUR (`caster` = la créature
  * qui frappe) — donc « Force de la source » = sa Force.
  */
-import { campOf } from '../engine/relations';
+import { campOf, effectivelyHostile, estPersonnageJoueur } from '../engine/relations';
+import { groupesPercus } from '../engine/groups';
+import { nomDe } from '../engine/nom';
+import { t as tr } from '../i18n';
 import { elanDe } from '../engine/elan';
 import { catalogueDu } from '../engine/catalogueDu';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
-import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { collectionDuCatalogue, entreeDe, regleActive, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { groupeDeLArme } from '../data/schemas/catalogue/objets';
-import { qualityRefLabel, testSkillLabel } from '../data/schemas/catalogue/libelles';
+import { qualityRefLabel, refLabel, testSkillLabel } from '../data/schemas/catalogue/libelles';
 import { refKey } from '../engine/careerSlots';
 import { getTestPolicy } from '../engine/testPolicy';
-import { sommeDesModificateursDR, type Combatant, type Weapon, type HitLocation, type EffectSource, type Main, type ActiveEffect } from '../engine/types';
+import {
+  CATEGORY_BY_SOURCE_KIND,
+  sommeDesModificateursDR,
+  type Combatant,
+  type Weapon,
+  type HitLocation,
+  type EffectSource,
+  type Main,
+  type ActiveEffect,
+} from '../engine/types';
 import type { MatiereDArmure } from '../data/schemas/grammaire/valeurs';
 import type { Get, Set as SetFn } from './flowTypes';
-import type { BattleState } from './etat';
+import type { BattleState, Jeu } from './etat';
 import type { Flow } from '../data/schemas/defs-scenes/effets';
 import { auteurDeLEffet, cleDeDe, type DemandeDe, type OpsCtx } from '../engine/ops';
 import { nomDeSource } from '../engine/faits';
-import { nomDe } from '../engine/nom';
 import { garanti } from '../lib/garanti';
-import { t as tr } from '../i18n';
 import { libelleDeLEntite } from './codex/humanize';
 import { onLabel } from './codex/triggerLabels';
 import type { EntreeDuJournal } from '../engine/journal';
@@ -38,13 +48,15 @@ import {
   type EffectTrigger,
   flowHasTest,
   flowHasFreeAttack,
-  flowHasImpureOp,
-  flowHasOpADe,
-  flowOffreUnChoixDOp,
   flowPorteUneOp,
   EMPTY_FLOW,
+  flowFromEffects,
+  type ActeReconnu,
   type TriggeredEffect,
   type ActorView,
+  type EffectOp,
+  reecrireFlow,
+  walkFlow,
   flowLitLaCondition,
   evalCondition,
 } from '../engine/flowCore';
@@ -60,7 +72,10 @@ import type { CombatFeature } from '../engine/combatFeatures/types';
 import { isOutOfAction, combatTestPenalty, pionsRetirables } from '../engine/conditions';
 import { passiveMods } from '../engine/trauma';
 import { valeurAuxDes, valeurSansTirage } from '../engine/formule';
-import { estPeriodeDHorloge } from '../engine/clock';
+import { echeancesFranchies, estPeriodeDHorloge } from '../engine/clock';
+import { modeleDe } from '../engine/modeleDeProgression';
+import { viseLeTest } from '../engine/talentsPossedes';
+import { lieuDuGroupe } from './worldMap';
 import { pushDie, surfaceOf } from './rollSeam';
 import { porterOpsCtx } from './combatEffects';
 import { porteurParId, tientLeTour } from './monde/combatants';
@@ -76,12 +91,8 @@ import { isHeld } from '../engine/capabilities';
 import { attaqueNaturelle } from '../engine/creatureAttacks';
 import { activeSymptoms } from '../engine/disease';
 import type { TraitInstance } from '../engine/statEntry';
-import {
-  difficulteDeLArg,
-  rollTest,
-  contexteDuJet,
-} from '../engine/tests';
-import { rawCombatTestBase } from '../engine/skills';
+import { contexteDuJet, difficulteDeLArg, rollTest, type JetDeTest } from '../engine/tests';
+import { porteeDuSujet, rawCombatTestBase } from '../engine/skills';
 import { designeGaranti } from './ligneDeJet';
 import { combatConditionCtx, runPureFlowLines } from './combat/flowEval';
 import { cibleEnVue, isAfflictionActive, type CibleEnVue, type PsychAffliction } from '../engine/psychology';
@@ -89,7 +100,7 @@ import { estCibleType } from '../engine/psych/ciblage';
 import { sourcesEnVue, sourcesPsyEnVue } from './monde/porteurs';
 import type { RNG } from '../engine/dice';
 import { issueDeMarge, issueDeTest } from '../engine/issueDeTest';
-import { effectiveTalents } from '../engine/talentEffects';
+import { determinationDe, effectiveTalents, resolveMax } from '../engine/talentEffects';
 import { conditionCtxDe } from './bourseFlow';
 import { campAdvantageHooks } from './combat/advantagePool';
 import { alliesAuContactParmi } from './combat/surnombre';
@@ -135,7 +146,7 @@ const sourceDeQualite = ({ id, indice, instance: { arg }, def }: ResolvedQuality
 /**
  * SOURCE UNIQUE d'énumération des sources d'effet DÉCLENCHÉ d'un combattant — TOUS les KINDS en UN endroit :
  * Atouts d'arme (`weapon.onHitEffects`), objets portés ou tenus (`TrappingData.effects`) et leurs Qualités, Traits, Qualités de l'arme du coup, Talents, symptômes, MUTATIONS,
- * effets actifs (`ActiveEffect.effects`), ÉTATS,
+ * effets actifs (`ActiveEffect.effects`), règles optionnelles actives, Motivation, ÉTATS,
  * états PSY. Chaque source
  * est taguée `key`/`cap`/`label` (+ `stacks` pour les statuts, pions réduits d'une capacité de la cible).
  * TOUT le reste en DÉRIVE (zéro énumérateur parallèle) : `fireTriggers` (via `effectsOf` non-statut +
@@ -143,7 +154,7 @@ const sourceDeQualite = ({ id, indice, instance: { arg }, def }: ResolvedQuality
  * COLLECTEUR jumeau de fin de Round (`collectRoundEndTestSteps`, combat/triggeredTest — les Tests d'un
  * héros MANUEL deviennent des étapes de cascade au lieu d'être joués inline). AJOUTER UN
  * KIND = ICI seulement. Ordre FIGÉ (enchant → objets portés et leurs Qualités → traits → atouts → talents → symptômes → mutations →
- * effets actifs → États → psy) = déroulé RNG déterministe. */
+ * effets actifs → règles optionnelles → Motivation → États → psy) = déroulé RNG déterministe. */
 export function effectSourcesOf(
   actor: Combatant, resolveTrapping: TrappingResolver, weapon: Weapon | undefined = undefined,
   cat: Catalogue = catalogueDuProcessus(),
@@ -185,8 +196,50 @@ export function effectSourcesOf(
   for (const m of actor.mutations ?? []) { const d = entreeDe('mutations', m.id, cat); if (d?.effects?.length) out.push({ effects: withSource(d.effects, { kind: 'mutation', id: m.id }), cap: 1, key: `mutation:${m.id}`, label: d.label ?? m.id }); }
   // Effets actifs qu'une op `effetsDeclenches` a posés pour la durée d'un sort, leur provenance tamponnée à la pose. LRCC 23 l.245
   for (const [i, e] of (actor.activeEffects ?? []).entries()) if (e.effects?.length && effetsAgissants(actor).includes(e)) out.push({ effects: structuredClone(e.effects), cap: 1, key: `actif:${i}`, label: e.label, actif: e });
-  out.push(...sourcesDEtats(actor, cat), ...sourcesPsychologiques(actor, cat));
+  out.push(...sourcesDesRegles(actor, cat), ...sourceDeLaMotivation(actor, cat), ...sourcesDEtats(actor, cat), ...sourcesPsychologiques(actor, cat));
   return out;
+}
+
+/** Les règles optionnelles actives à effets déclenchés : chaque personnage joueur les porte. GMB 23 l.23 */
+function sourcesDesRegles(actor: Combatant, cat: Catalogue): TriggerSource[] {
+  if (!estPersonnageJoueur(actor)) return [];
+  return collectionDuCatalogue('reglesOptionnelles', cat).flatMap((r) => (r.kind === 'flag' && r.effects?.length && regleActive(r.id, cat) === true
+    ? [{ effects: withSource(r.effects, { kind: 'regleOptionnelle', id: r.id }), cap: 1, key: `regle:${r.id}`, label: r.label }] : []));
+}
+
+/** La Motivation de `actor` : chaque acte où le jeu la reconnaît lui rend la Détermination de la règle `motivation`.
+ *  LDB 17 l.81-83 */
+function sourceDeLaMotivation(actor: Combatant, cat: Catalogue): TriggerSource[] {
+  const m = actor.motivation && modeleDe(actor).motivation ? entreeDe('motivations', actor.motivation, cat) : undefined;
+  if (!m) return [];
+  const { determination, uneFoisPar } = garanti(entreeDe('regles', 'motivation', cat)?.acteReconnu, 'motivation', 'Détermination d’un acte reconnu');
+  const flow = flowFromEffects<EffectOp>([{ type: 'ops', ops: [{ op: 'gainResource', resource: 'determination', amount: determination }] }]);
+  return [{
+    key: `motivation:${m.id}`, cap: 1, label: m.label,
+    effects: withSource(m.reconnue.map(({ id, trigger, test, parLieu }) => ({ trigger, on: 'soi', flow, acte: { cle: `${m.id}/${id}`, uneFoisPar, test, parLieu } })), { kind: 'motivation', id: m.id }),
+  }];
+}
+
+/** La clé de l'acte `acte` à la scène, ou hors scène au lieu du groupe, quand il compte par lieu. LDB 17 l.83 */
+const cleDeLActe = (s: Jeu, { cle, parLieu }: ActeReconnu): string => (parLieu ? `${cle}@${s.scene?.id ?? lieuDuGroupe(s)?.id ?? ''}` : cle);
+
+/** La période `uneFoisPar` a-t-elle tourné depuis la minute `depuis` ? */
+const periodeEcoulee = (depuis: number, now: number, uneFoisPar: ActeReconnu['uneFoisPar'], cat: Catalogue): boolean =>
+  echeancesFranchies(depuis, now, uneFoisPar, depuis, cat).length > 0;
+
+/** L'acte `acte` de `c` paie-t-il : le Test joué est celui qu'il exige, et il n'a pas payé de la période. LDB 17 l.81-83 */
+function acteAPayer(s: Jeu, c: Combatant, acte: ActeReconnu, jet: JetDeTest | undefined, cat: Catalogue): boolean {
+  if (acte.test && !(jet && viseLeTest(acte.test, { ...jet, ...jet.teste }))) return false;
+  const paye = c.actesReconnus?.[cleDeLActe(s, acte)];
+  return determinationDe(c) < resolveMax(c, cat) && (paye === undefined || periodeEcoulee(paye, s.gameTime, acte.uneFoisPar, cat));
+}
+
+/** Note sur `c` que l'acte `acte` vient de payer, et oublie ceux dont la période a tourné. LDB 17 l.83 */
+function payerLActe(s: Jeu, c: Combatant, acte: ActeReconnu, cat: Catalogue): void {
+  c.actesReconnus = {
+    ...Object.fromEntries(Object.entries(c.actesReconnus ?? {}).filter(([, paye]) => !periodeEcoulee(paye, s.gameTime, acte.uneFoisPar, cat))),
+    [cleDeLActe(s, acte)]: s.gameTime,
+  };
 }
 
 /** Les sources d'effet déclenché des Traits `traits`, portés ou conférés par une attaque : les effets de chaque
@@ -383,6 +436,8 @@ export interface TriggerCtx { victim?: Combatant; weapon?: Weapon; rng: RNG; mar
   /** Compte des effets EXERCÉS (passés par l'enveloppe `ciblesDeLEffet`), tenu par l'émetteur qui le fournit
    *  (`emitCombatEvent`). */
   exercices?: { n: number };
+  /** Le Test dont l'issue se joue (`jouerLIssueDuTest`). */
+  test?: JetDeTest;
   /** Pose le drapeau `deferInteractiveTest` sur la résolution d'un Test routé : un porteur SURFACÉ
    *  (`surfaceOf` — un siège humain QUELCONQUE le tient, cadence manuelle) ne pousse PAS son étape ICI
    *  (la cascade n'est pas ouverte au moment où le hook `end-of-round` diffuse) — elle est COLLECTÉE par
@@ -447,7 +502,8 @@ function resolveInlineFlowTest(c: Combatant, porteur: Combatant, flow: Flow, ctx
   const skillLabel = testSkillLabel(ft, cat) ?? 'Test';
   const rng = ctx.rng;
   const teste = designeGaranti(ft, skillLabel);
-  const res = rollTest({ porteur: c.id, teste, ...contexteDuJet(ft) }, base, difficulty, rng, combatTestPenalty(c, { skill: ft.skill?.id, characteristic: ft.characteristic, contexte: ft.contexte }, cat), getTestPolicy(cat), cat, [], sommeDesModificateursDR(surLeDRDuJeteur(ft).surLeDR));
+  const jet: JetDeTest = { porteur: c.id, teste, ...contexteDuJet(ft) };
+  const res = rollTest(jet, base, difficulty, rng, combatTestPenalty(c, { ...porteeDuSujet(ft), skill: ft.skill?.id, characteristic: ft.characteristic }, cat), getTestPolicy(cat), cat, [], sommeDesModificateursDR(surLeDRDuJeteur(ft).surLeDR));
   // La branche suit le verdict au DR exigé (`issueDeTest`). LDB 12 l.92-94
   const issue = issueDeTest(res, { requis: ft.requireSL ?? 0 }, cat);
   const branch = issue.reussi ? flow.reussite : flow.echec;
@@ -455,10 +511,8 @@ function resolveInlineFlowTest(c: Combatant, porteur: Combatant, flow: Flow, ctx
   const lines = [entreeDuTestDeclenche(c, teste, ft, difficulty, res, ctx.source), ...(get && set && brancheDuWalkerDeCombat(branch)
     ? applyTriggeredTestBranch(c, issue, { onSuccess: flow.reussite, onFail: flow.echec }, { get, set, opsCtx: { ...ctx, caster: porteur } })
     : runPureFlowLines(c, porteur, branch, { ...ctx, rng, caster: porteur, issue }, get && (() => conditionCtxDe(get()).monde)))];
-  // SEAM `onOwnTestFailed` (voie inline) : un Test déclenché RATÉ par le porteur émet le trigger (Crampes
-  // abdominales, MSRC 16 l.152). La garde de RÉ-ENTRANCE de `fireOwnTestFailed` empêche un sous-Test résolu
-  // ICI pendant le traitement (FM de palier 2) de ré-émettre. `get` absent (appelant sans store) ⇒ inerte.
-  if (!res.success && get) lines.push(...fireOwnTestFailed(get, c, { sl: res.sl, rng }));
+  // `get` absent (appelant sans store) ⇒ inerte. MSRC 16 l.152 ; LDB 17 l.81
+  if (get) lines.push(...jouerLIssueDuTest(get, c, { reussi: res.success, sl: res.sl, jet, rng }));
   return lines;
 }
 
@@ -558,6 +612,7 @@ export function ciblesDeLEffet(
   if (eff.coupCritique && !estUnCoupCritique(ctx.origine)) return { cibles: [] };
   if (ctx.sansBlessureCritique && !eff.coupCritique) return { cibles: [] };
   const cat = catalogueDu(get());
+  if (eff.acte && !acteAPayer(get(), actor, eff.acte, ctx.test, cat)) return { cibles: [] };
   const ciblage = targetsFor(get, actor, eff, ctx, cat);
   if ('demande' in ciblage) return ciblage;
   return { cibles: ciblage.cibles.filter((t) =>
@@ -577,6 +632,42 @@ export function ciblesDeLEffet(
     // psychology.json). MÊME prédicat que la porte du choix (`resolveFlowChoice`) et que celle du Test
     // (`resolveFlowTest`) : décider, dépenser et rouler appartiennent au MÊME siège.
     && !(eff.optional && !surfaceOf(get, t.id))) };
+}
+
+/** Les personnages joueurs du camp de `porteur`, conscients, qui l'ont en Ligne de Vue : les témoins de ce qui lui arrive.
+ *  GMB 23 l.23 */
+function temoinsDe({ battle, scene, catalogue: cat }: ReturnType<Get>, porteur: Combatant): Combatant[] {
+  if (!battle || !scene) return [];
+  return battle.combatants.filter((c) => c.id !== porteur.id && estPersonnageJoueur(c) && campOf(c) === campOf(porteur) && !isOutOfAction(c, cat)
+    && !sourcesEnVue(battle, scene, c, (s) => s.id === porteur.id, cat).next().done);
+}
+
+/** L'effet `eff` de `porteur`, ce que son Flow lit de l'événement FIGÉ, au moment où chaque émetteur le joue (le bus, le
+ *  collecteur de fin de Round `collectRoundEndTestSteps`, `resolveFreeAttacks`) : chaque feuille `on:'compagnonsTemoins'` en une
+ *  `sequence` d'une feuille par témoin (`temoinsDe`), son libellé au nom du porteur, et `testMod.groupesAdverses` en les
+ *  Groupes perçus des adversaires en présence. Ce que l'événement n'a pas tombe ; `undefined` : il n'en reste aucune
+ *  feuille. Immuable. GMB 23 l.23 */
+export function figerLEvenement(s: ReturnType<Get>, porteur: Combatant, eff: TriggeredEffect): TriggeredEffect | undefined {
+  const { flow, source } = eff;
+  const auxTemoins = !walkFlow(flow, (n) => (n.kind === 'effet' && n.effet.type === 'ops' && n.effet.on === 'compagnonsTemoins' ? 'stop' : undefined));
+  if (!auxTemoins && !flowPorteUneOp(flow, (o) => o.op === 'testMod' && !!o.groupesAdverses)) return eff;
+  const temoins = temoinsDe(s, porteur);
+  const adverses = new Set((s.battle?.combatants ?? []).filter((c) => effectivelyHostile(c, porteur)).flatMap((c) => groupesPercus(c, s.catalogue)));
+  const groupes = collectionDuCatalogue('groups', s.catalogue).map((g) => g.id).filter((id) => adverses.has(id));
+  const label = tr('op.souvenir', { evenement: source ? refLabel(CATEGORY_BY_SOURCE_KIND[source.kind], source, undefined, s.catalogue) : nomDeSource(undefined), nom: nomDe(porteur) });
+  const fige = reecrireFlow(flow, (n) => {
+    if (n.kind !== 'effet' || n.effet.type !== 'ops') return n;
+    const effet = { ...n.effet, ops: n.effet.ops.flatMap((o) => {
+      if (o.op !== 'testMod' || !o.groupesAdverses) return [o];
+      const { groupesAdverses: _lus, ...op } = o;
+      return groupes.length ? [{ ...op, groupes }] : [];
+    }) };
+    if (!effet.ops.length) return EMPTY_FLOW;
+    return effet.on === 'compagnonsTemoins'
+      ? { kind: 'sequence', etapes: temoins.map(({ id }) => ({ kind: 'effet', effet: { ...effet, on: 'heros', heroId: id, label } })) }
+      : { ...n, effet };
+  });
+  return walkFlow(fige, (n) => (n.kind === 'effet' ? 'stop' : undefined)) ? undefined : { ...eff, flow: fige };
 }
 
 /** Le Flow qu'un porteur SURFACÉ joue pour `eff` : un effet OPT-IN est emballé dans un nœud `choix`
@@ -621,8 +712,8 @@ export function ouvrirLeDeDuCiblage(
 }
 
 /** CŒUR d'application : applique une LISTE d'effets `TriggeredEffect` de `actor` correspondant à
- *  `trigger`, chacun via `runPureFlowLines` aux cibles résolues (`on`) — via `runCombatFlow` s'il porte une op
- *  IMPURE (`flowHasImpureOp`), à dé (`flowHasOpADe`) ou à choix (`flowOffreUnChoixDOp`) et que le contexte porte `set`. Source UNIQUE : utilisé par
+ *  `trigger`, chacun via `runPureFlowLines` aux cibles résolues (`on`) — via `runCombatFlow` si
+ *  `brancheDuWalkerDeCombat` l'exige et que le contexte porte `set`. Source UNIQUE : utilisé par
  *  `fireTriggers` (effets de traits/atouts) ET par les manœuvres (effets du profil de manœuvre).
  *  Un effet dont le Flow est un nœud `test` ET pour lequel `ctx.set` est fourni (hook
  *  `onGainCondition`) est ROUTÉ vers la voie cadence-aware (jamais la branche succès silencieuse).
@@ -650,8 +741,10 @@ export function applyTriggeredEffects(
   // Verdict de l'instance sur sa Cible en vue (Condition `cibleEnVue`), mesuré au premier effet qui joue.
   let verdict: { v: CibleEnVue | undefined } | undefined;
   const cibleEnVueDeLInstance = (): CibleEnVue | undefined => (verdict ??= { v: mesurerCibleEnVue(get, actor, ctx.affliction) }).v;
-  for (const eff of effects) {
-    if (flowHasFreeAttack(eff.flow)) continue;
+  for (const declare of effects) {
+    if (declare.trigger !== trigger || flowHasFreeAttack(declare.flow)) continue;
+    const eff = figerLEvenement(get(), actor, declare);
+    if (!eff) continue;
     // Le contexte de la touche (`woundsDealt`/`margin→sl`/`location`/`attackKind`) voyage dans l'opsCtx pour les Conditions `si`.
     const contexte = (): OpsCtx => {
       const auteurId = auteurDeLEffet(actor, eff.source);
@@ -663,9 +756,9 @@ export function applyTriggeredEffects(
         origineDuCoup: trigger === 'onCrit' ? 'critique'
           : ctx.attackType || trigger === 'onHit' || trigger === 'onHitTaken' || trigger === 'onToucheMalgreLaDefense' ? 'attaque' : undefined,
         ...(ctx.set ? { ...crochetsDeCorruption(get, ctx.set), ...crochetsDeBlessure(get, ctx.set) } : {}),
-        // Tampon de ré-entrance : un sous-Test (FM de palier 2 des Crampes) routé en cascade ne ré-émettra
-        // pas `onOwnTestFailed` (son étape porte `meta.noOwnTestFailed`, cf. resolveFlowTest/commitStep).
-        ...(trigger === 'onOwnTestFailed' ? { noReentryOwnTestFailed: true } : {}) };
+        // Tampon de ré-entrance : l'issue d'un sous-Test (FM de palier 2 des Crampes, MSRC 16 l.156) routé en cascade
+        // ne se joue pas (son étape porte `meta.issueTue`, cf. resolveFlowTest/commitStep).
+        ...(ctx.test ? { issueTue: true } : {}) };
     };
     const ciblage = ciblesDeLEffet(get, actor, eff, trigger, { ...ctx, engagedAdvantageGap: gap });
     if ('demande' in ciblage) {
@@ -675,6 +768,7 @@ export function applyTriggeredEffects(
     }
     for (const t of ciblage.cibles) {
       if (ctx.exercices) ctx.exercices.n++;
+      if (eff.acte) payerLActe(etat, actor, eff.acte, cat);
       lines.push(...exercerSurLaCible(get, ctx.set, t, actor, eff, contexte(), ctx.deferInteractiveTest));
     }
   }
@@ -708,9 +802,10 @@ export function exercerSurLaCible(
     }
     return eff.optional ? designee : [...designee, ...resoudreSansRouteur(t, actor, eff.flow, flowCtx, get, set)];
   }
-  // Op IMPURE (`zone`…) ou op à DÉ (`rollThreshold`…) : le walker de COMBAT la résout par son crochet ou ouvre son dé à
-  // la porte, le chemin pur l'avalerait. Son journal part dans la file différée (`enfilerAuJournal`), drainée par l'émetteur.
-  if (set && (flowHasImpureOp(eff.flow) || flowHasOpADe(eff.flow) || flowOffreUnChoixDOp(eff.flow))) {
+  // Témoin figé (`figerLEvenement`), op IMPURE (`zone`…), à DÉ (`rollThreshold`…) ou à CHOIX : le walker de COMBAT relit le
+  // témoin par son id, résout l'op par son crochet ou ouvre son dé à la porte, le chemin pur l'avalerait. Son journal
+  // part dans la file différée (`enfilerAuJournal`), drainée par l'émetteur.
+  if (set && brancheDuWalkerDeCombat(eff.flow)) {
     runCombatFlow({ get, set, target: t, caster: actor, label: nomDeSource(flowCtx), opsCtx: flowCtx }, eff.flow);
     return designee;
   }
@@ -736,40 +831,42 @@ export function fireTriggers(get: Get, actor: Combatant, trigger: EffectTrigger,
   return lines;
 }
 
-/** Garde de RÉ-ENTRANCE du trigger `onOwnTestFailed` : un Test résolu PENDANT le traitement (le FM de
- *  palier 2 des Crampes, MSRC 16 l.156) ne DOIT jamais ré-émettre le trigger (sinon boucle). Drapeau MODULE
- *  (le traitement est synchrone : pose→fireTriggers→dépose). */
-let firingOwnTestFailed = false;
+/** Garde de RÉ-ENTRANCE de `jouerLIssueDuTest` : un Test résolu PENDANT le traitement (le FM de palier 2 des Crampes,
+ *  MSRC 16 l.156) ne joue pas la sienne. Drapeau MODULE (le traitement est synchrone : pose→fireTriggers→dépose). */
+let issueEnCours = false;
 
-/** Reset du drapeau de re-entrance `onOwnTestFailed` pour le point de reset CANONIQUE des singletons de test
- *  (`src/test-setup.ts`, `isolate:false`). Le drapeau s'auto-reinitialise (try/finally) ; ce reset est un FILET
- *  explicite conforme a la doctrine « tout nouveau singleton module-level se remet a zero entre tests ». */
-export function resetOwnTestFailedGuard(): void { firingOwnTestFailed = false; }
+/** Reset du drapeau de ré-entrance `issueEnCours` pour le point de reset CANONIQUE des singletons de test
+ *  (`src/test-setup.ts`, `isolate:false`). */
+export function resetIssueDuTest(): void { issueEnCours = false; }
+
+/** L'issue d'un Test joué : réussi ou non, son DR, le Test. */
+export interface IssueDuTest { reussi: boolean; sl: number; jet: JetDeTest }
 
 /**
- * ÉMETTEUR UNIQUE du trigger `onOwnTestFailed` (le porteur vient d'ÉCHOUER un Test — `sl` = DR négatif de
- * l'échec, alimente `ctx.margin`→`ctx.issue` des paliers `slThreshold`). Câblé à TOUS les points de
- * convergence de résolution d'un Test d'un combattant (chemin modal joueur, jets inline déclenchés, tests
- * différés d'entretien). Garde-fous : (a) EARLY-OUT si l'acteur ne porte aucune source `onOwnTestFailed`
- * (zéro coût pour la quasi-totalité des combattants) ; (b) RÉ-ENTRANCE : inerte si déjà en cours d'émission.
- * `actor` : le Combatant ou son id (résolu combat-ou-groupe). CADENCE-AWARE : `set` fourni (seam combat à
- * cascade — chemin modal joueur) ⇒ un sous-Test (FM de palier 2) est routé (héros → modale influençable ;
- * PNJ → inline) ; `set` absent (hors combat, inline) ⇒ sous-Test inline. La ré-entrance tient dans les deux
- * cadences (drapeau module pour l'inline synchrone + tampon `noOwnTestFailed` sur l'étape de cascade).
+ * ÉMETTEUR UNIQUE de l'issue d'un Test du porteur (`DECLENCHEURS_DE_L_ISSUE_D_UN_TEST`) : `onOwnTestPassed` s'il est
+ * réussi, `onOwnTestFailed` sinon ; un statu quo n'est ni l'un ni l'autre, et n'appelle pas. `sl`, le DR du Test, alimente
+ * `ctx.margin`→`ctx.issue` des paliers `slThreshold` ; `jet`, le Test joué. Les jets que `rollSansPilote` ou le moteur pur
+ * (repos, marche forcée) résolvent sans fenêtre ne l'appellent pas : MyEdO/game#7606. Garde-fous : (a) EARLY-OUT si
+ * l'acteur ne porte aucune source de ce déclencheur ; (b) RÉ-ENTRANCE : inerte si déjà en cours d'émission. `actor` : le Combatant ou son id. CADENCE-AWARE : `set` fourni ⇒ un
+ * sous-Test est routé (héros → modale influençable ; PNJ → inline) ; absent ⇒ inline. La ré-entrance tient dans les deux
+ * cadences (drapeau module pour l'inline synchrone, tampon `issueTue` sur l'étape de cascade).
  */
-export function fireOwnTestFailed(get: Get, actor: Combatant | string, opts: { sl: number; rng: RNG; set?: SetFn }): EntreeDuJournal[] {
-  if (firingOwnTestFailed) return []; // ré-entrance SYNCHRONE (sous-Test inline du palier 2) → jamais de ré-émission
+export function jouerLIssueDuTest(
+  get: Get, actor: Combatant | string, opts: IssueDuTest & { rng: RNG; set?: SetFn },
+): EntreeDuJournal[] {
+  if (issueEnCours) return [];
   const a = typeof actor === 'string' ? porteurParId(get(), actor) : actor;
   if (!a) return [];
-  // EARLY-OUT : aucune source (symptôme/trait/état…) ne porte ce trigger → rien à faire (coût quasi nul).
   const etat = get();
   const cat = catalogueDu(etat);
-  if (!effectSourcesOf(a, objetDuNarratif(etat.campaignNarratif, cat), undefined, cat).some((s) => s.effects.some((e) => e.trigger === 'onOwnTestFailed'))) return [];
-  firingOwnTestFailed = true;
+  const trigger = opts.reussi ? 'onOwnTestPassed' : 'onOwnTestFailed';
+  if (!effectSourcesOf(a, objetDuNarratif(etat.campaignNarratif, cat), undefined, cat).some((s) => s.effects.some((e) => e.trigger === trigger))) return [];
+  issueEnCours = true;
   try {
-    return fireTriggers(get, a, 'onOwnTestFailed', { margin: opts.sl, rng: opts.rng, set: opts.set });
+    const ctx = { margin: opts.sl, test: opts.jet, rng: opts.rng, set: opts.set };
+    return opts.reussi ? fireTriggers(get, a, 'onOwnTestPassed', ctx) : fireTriggers(get, a, 'onOwnTestFailed', ctx);
   } finally {
-    firingOwnTestFailed = false;
+    issueEnCours = false;
   }
 }
 

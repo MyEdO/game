@@ -245,7 +245,7 @@ export interface CompetenceDeCarriere {
 }
 
 /** Les Compétences de carrière de départ (LDB 05 l.535) : un emplacement par entrée du Niveau 1, puis les
- *  ajouts des Talents (LDB 10 l.70, l.745, l.891 ; LDB 11 l.204) qu'aucune entrée ne tient déjà (`cle`). */
+ *  ajouts des Talents (LDB 10 l.70, l.745, l.891 ; LDB 11 l.206) qu'aucune entrée ne tient déjà (`cle`). */
 export function competencesDeCarriere(level: NiveauDeCarriere | undefined, hero: Combatant, specChoices: Record<AdresseDeCreation, string> = {}, cat: Catalogue = catalogueDuProcessus()): CompetenceDeCarriere[] {
   const out: CompetenceDeCarriere[] = [];
   const refs = level?.skills ?? [];
@@ -425,7 +425,7 @@ export interface CreateHeroOptions extends ChoixDeCreation {
   /** PX bonus gagnés pendant la création (choix aléatoires acceptés, LDB 04/05). */
   xpBonus?: number;
   details?: HeroDetails;
-  motivation?: string;
+  motivation?: Combatant['motivation'];
   /** Apparence du héros sans son espèce de rendu, dérivée ici de `speciesId` (`especeDApparence`). Absente = aucune. */
   apparence?: Omit<NonNullable<Combatant['appearance']>, 'species'>;
   /** Niveau de carrière de la recrue : chaque Niveau en dessous est achevé par achats (`acheverLeNiveau`). Absent : 1. */
@@ -782,7 +782,7 @@ export interface HerosResolu {
   spells: readonly string[];
   xp: number;
   details?: HeroDetails;
-  motivation?: string;
+  motivation?: Combatant['motivation'];
   apparence?: CreateHeroOptions['apparence'];
   /** Le Facultatif d'espèce du héros, déjà tiré (une Mutation porte son id). #6003 */
   variante?: TraitPose;

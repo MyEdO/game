@@ -27,6 +27,7 @@ import {
   estOpDuMonde,
   estOpDuPaiementEnObjets,
   estOpDuFretDuLieu,
+  estOpDesLotsIllicites,
   estOpDuRavitaillementDuLieu,
   estOpDuTrajet,
   estOpDesLieux,
@@ -56,6 +57,7 @@ import type { PlayerText } from '../i18n/playerText';
 import { detruireLaPossession } from './possessionsFlow';
 import { fromBrass } from '../engine/money';
 import { bienDuHeros, conditionCtxDe, creditBourse, faitsDuMouvement, mouvementDeLaBourseDuGroupe, payerEnObjets, type Cotisation } from './bourseFlow';
+import { statuerSurLesLotsIllicites } from './carriers';
 import { jouerLOpDesContacts } from './contacts';
 import { jouerLOpDeLaJustice, lieuDuHeros, patrouilleAuLieu } from './justiceFlow';
 import { placeById } from './worldMap';
@@ -312,6 +314,7 @@ function jouerLOpDuMonde(get: Get, set: Set, o: GameOp, ctx: ContexteDuMonde, re
   if (estOpDuPaiementEnObjets(o)) return payerEnObjets(get, set, o.objet.id, o.count, sourceDuLot({ label: ctx.label }), ctx.cotisation ?? o.portee);
   if (estOpDuFretDuLieu(o)) return apporterDuFret(get, set, o.cargo.id, Math.round(valeurSansTirage(o.enc, ref, catalogueDu(get()))));
   if (estOpDuRavitaillementDuLieu(o)) return echangerDuRavitaillement(get, set, o.n);
+  if (estOpDesLotsIllicites(o)) return statuerSurLesLotsIllicites(get, set, o, sourceDuLot({ label: ctx.label }));
   if (estOpDesLieux(o)) return jouerLOpDesLieux(get, set, o, ctx);
   if (estOpDeTirageCommun(o)) return jouerLeTirageCommun(get, set, o, ctx);
   if (estOpDeLaJustice(o)) return ctx.heros().flatMap((id) => jouerLOpDeLaJustice(get, set, o, id, ctx));
@@ -626,15 +629,17 @@ function jouerLOpDesLieux(get: Get, set: Set, o: Extract<GameOp, { op: OpDesLieu
 
 /** Le dé `jet` d'une table qui ajoute le trait `modDuLieu` du lieu où se tient le héros `heroId` (`lieuDuHeros`), et un de plus
  *  là où le Guet de sa ville est renforcé (`EtatDeJeu.guetRenforce`), borné à ses rangées, la dernière quand une patrouille s'y
- *  tient (`patrouilleAuLieu`). DSLF 084 l.13-33 */
+ *  tient (`patrouilleAuLieu`), la première à un lieu sans ce trait. DSLF 084 l.13-33 */
 function auTraitDuLieu(s: Jeu & CatalogueDeLaPartie, table: ReturnType<typeof findEffectTableById>, heroId: string, jet: number): number {
   const lieu = lieuDuHeros(s, heroId)?.lieu;
   const { max } = table.entries[table.entries.length - 1];
   if (lieu === undefined || !table.modDuLieu || !s.worldMap) return jet;
   if (patrouilleAuLieu(s, lieu)) return max;
+  const trait = placeById(s.worldMap, lieu)?.[table.modDuLieu];
+  if (trait === undefined) return table.entries[0].min;
   const { monde } = conditionCtxDe(s);
   const renforce = !!monde && s.worldMap.places.some(({ id }) => s.guetRenforce[id] && memeVille(monde, id, lieu));
-  return Math.max(table.entries[0].min, Math.min(jet + (placeById(s.worldMap, lieu)?.[table.modDuLieu] ?? 0) + (renforce ? 1 : 0), max));
+  return Math.max(table.entries[0].min, Math.min(jet + trait + (renforce ? 1 : 0), max));
 }
 
 /** UN tirage sur la table de l'op (son dé à la porte, son total au trait du lieu, `auTraitDuLieu`, clé `cleDeDe(0, 'tirage')`), puis les ops de la rangée tirée sur

@@ -14,11 +14,11 @@ import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
  * marchande, de Statut Argent, peut investir.
  */
 function groupe(idNeuf: FabriqueDId, cat: Catalogue): Combatant[] {
-  const forgeron = createHero({ idNeuf, speciesId: 'nains', careerId: 'artisan', label: 'Durin (forgeron)', motivation: 'Test', seed: 1602, id: 'durin' });
+  const forgeron = createHero({ idNeuf, speciesId: 'nains', careerId: 'artisan', label: 'Durin (forgeron)', seed: 1602, id: 'durin' });
   renforcerCompetence(forgeron, 'metier', 10, 'forgeron', cat);
   forgeron.items = [...(forgeron.items ?? []), itemFromTrappingById('outils-professionnels-forgeron', idNeuf, undefined, contexteDeNaissanceDObjet(forgeron, cat), cat)!];
   forgeron.appearance = { species: especeDApparence('nains'), sex: 'M' };
-  const marchande = createHero({ idNeuf, speciesId: 'humains-reiklander', careerId: 'marchand', label: 'Hilde (marchande)', motivation: 'Test', seed: 1603, id: 'hilde' });
+  const marchande = createHero({ idNeuf, speciesId: 'humains-reiklander', careerId: 'marchand', label: 'Hilde (marchande)', seed: 1603, id: 'hilde' });
   marchande.appearance = { species: especeDApparence('humains-reiklander'), sex: 'F' };
   return [forgeron, marchande];
 }

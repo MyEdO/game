@@ -215,7 +215,7 @@ function commettre(get: Get, set: SetFn, o: Extract<OpDeLaJustice, { op: 'delit'
   const s = get();
   const gravite = o.gravite ?? s.detenus.find((d) => d.heros.id === place.heros.id)?.gravite;
   if (!gravite) return [];
-  ecrireLeCasier(get, set, place.heros, (c) => avecLeDelit(c, gravite, o.flagrant));
+  ecrireLeCasier(get, set, place.heros, (c) => avecLeDelit(c, { ...o, gravite }));
   if (!o.gravite) return [];
   const lieu = lieuDeLaPlace(s, place);
   const compagnie = compagnieDeLaPlace(s, place);

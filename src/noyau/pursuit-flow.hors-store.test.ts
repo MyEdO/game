@@ -14,9 +14,9 @@ import { describe, it, expect, beforeEach } from 'vitest';
 import { catalogueDuBanc, ouvrirLeBanc, refusAuSiegeDuMonde, type Banc } from './banc.testkit';
 import type { Jeu } from './etat';
 import { EFFECT_HANDLERS, applyEffects } from './combatEffects';
-import { roleDansLaPoursuite } from './coureurs';
+import { denouerLaPoursuite, roleDansLaPoursuite } from './coureurs';
 import { startGroundPursuit, pursuitBands, pursuitOf, type PursuitSpec } from './pursuitFlow';
-import { figurantsDe, poursuiteEnCours } from './pursuit.testkit';
+import { REGLE_DE_LA_POURSUITE, REGLES_DE_LA_POURSUITE, adversaireDeCourse, fichesDe, mancheCourue, poursuiteEnCours } from './pursuit.testkit';
 import type { IssueDePoursuite } from '../engine/pursuit';
 import type { RoleDansLaPoursuite } from '../data/schemas/grammaire/valeurs';
 import { closeSequenceRound, sequenceAbandonOf } from './sequenceCore';
@@ -24,17 +24,16 @@ import { type EtatDeFamille, type MancheClose } from './sequenceContract';
 import { startCascade } from './cascade';
 import { monoStep, displayStep } from './rollSeam';
 import { type BuiltCascadeStep } from './stepBrand';
+import { effectiveMovement } from '../engine/encumbrance';
 import { skillBaseValue, testValue } from '../engine/skills';
 import { intentAllowedFor } from './netOwnership';
 import { modalOwnerOf } from './modalArbiter';
 import type { Combatant } from '../engine/types';
-import type { CascadeStep } from './pendings';
 import { avanceEtapeCascade, TESTE_DE_TEST } from './cascade.testkit';
 import { setCadence } from '../engine/cadence';
 import { cleDeFixture } from './noyau.testkit';
 import { entreeDeJalon, type EntreeDuJournal } from '../engine/journal';
 import { isDeepStrictEqual } from 'node:util';
-import { verdictFixe, drFixe } from '../engine/tests.testkit';
 import { LIVRE_DU_PERSONNAGE, PERSONNAGE_DE_SCENE } from './monde/sceneCatalogue.testkit';
 import { LIVRE_DES_ASSISES } from './monde/seatingCatalogue.testkit';
 
@@ -44,7 +43,8 @@ const LENTEUR = 'lenteur-du-banc';
 const catalogue = catalogueDeTest({
   ...LIVRE_DU_PERSONNAGE,
   'trappings.json': LIVRE_DES_ASSISES['trappings.json'],
-  'reglesOptionnelles.json': REGLES_DES_FLUX,
+  'regles.json': [REGLE_DE_LA_POURSUITE],
+  'reglesOptionnelles.json': [...REGLES_DES_FLUX, ...REGLES_DE_LA_POURSUITE],
   'skills.json': [
     { type: 'skills', id: 'athletisme', label: 'Athlétisme', acces: 'base', characteristic: 'agilite', source },
     { type: 'skills', id: PARCOURS, label: 'Parcours d’agilité', acces: 'base', characteristic: 'agilite', source },
@@ -73,18 +73,9 @@ function heroes() {
   return [a, b];
 }
 
-/** Cascade FIGÉE de manche : la BANDE de la manche, une rangée par coureur ayant roulé son Test de
- *  Mouvement (`sl` imposé) — sert à tester la clôture de manche (`closeSequenceRound`) sans UI. */
-function doneRound(party: { id: string }[], sl: number): MancheClose {
-  const participants: CascadeStep[] = [{
-    id: 'pursuit-1', kind: 'mouvementDePoursuite', label: fixtureText('Manche 1 — Athlétisme'), aggregate: 'none',
-    participants: party.map((h) => ({
-      id: h.id, label: 'Athlétisme', difficulty: 'intermediaire', teste: { skill: { id: 'athletisme' } }, base: 40, target: 40, interactive: true,
-      result: { roll: 40, target: 40, sl: drFixe(sl), success: verdictFixe(sl >= 0) },
-    })),
-  }];
-  return { participants };
-}
+/** La manche close : chaque héros à `dr`, l'adversaire à `adverse`. */
+const doneRound = (party: { id: string }[], dr: number, adverse: number): MancheClose =>
+  mancheCourue({ ...Object.fromEntries(party.map((h) => [h.id, dr])), 'foe-1': adverse });
 
 describe('Poursuite terrestre (#95)', () => {
   beforeEach(() => banc.setState({ battle: null, party: [], journal: [], pendingCascade: null, sequence: null }));
@@ -108,9 +99,8 @@ describe('Poursuite terrestre (#95)', () => {
       banc.setState({ journal: [] });
       banc.getState().jetRegler('cascade', 'abandon', true);
     } else {
-      banc.setState({ sequence: poursuiteEnCours(banc.getState(), { role: role, distance: 2, suite: { verbe: 'ouvrirLaRencontre', encounter: 'enc-poursuite' }, foes: [{ label: fixtureText('Cavalier'), movement: 4, skill: 95 }] }) });
-      banc.getState().ensemencerLeTirage(4);
-      closeSequenceRound(banc.getState, banc.setState, doneRound(party, -6));
+      banc.setState({ sequence: poursuiteEnCours(banc.getState(), { role: role, distance: 2, suite: { verbe: 'ouvrirLaRencontre', encounter: 'enc-poursuite' }, foes: [{ label: 'Cavalier' }] }) });
+      closeSequenceRound(banc.getState, banc.setState, doneRound(party, -6, 5));
       const choix = banc.getState().pendingCascade!.participants[0];
       banc.getState().jetRegler('cascade', 'choix', 'affronter', choix.id);
       banc.getState().jetValider('cascade');
@@ -118,13 +108,26 @@ describe('Poursuite terrestre (#95)', () => {
     expect({ jalons: jalonsDe(banc.getState().journal), combats: lances }).toEqual({ jalons: [cloture(role, issue)], combats });
   });
 
+  it.each([
+    ['escaped', [], []], ['caught', [], ['a', 'b']], ['escaped', [{ id: 'b', face: 'foe-1' }], ['b']], ['escaped', [{ id: 'b' }], []],
+  ] as const)('issue %s, laissés %j : %j subissent le rattrapage de la fuite sans rencontre (LDB 15 l.94 ; Salzenmund 65 l.66)', (issue, laisses, blesses) => {
+    const heros = ['a', 'b'].map((id) => combattantDeTest({ id, label: id, kind: 'heros' }));
+    const avant = heros.map((h) => h.wounds.current);
+    banc.setState({ party: heros });
+    const { chargeUtile } = poursuiteEnCours(banc.getState(), { foes: [{ label: fixtureText('Cavalier') }] });
+    denouerLaPoursuite(banc.getState, banc.setState, {
+      ...chargeUtile, fuyards: chargeUtile.fuyards.filter((f) => !laisses.some((l) => l.id === f.id)), abandonnes: [...laisses],
+      suite: { verbe: 'subirLeRattrapage', ops: [{ op: 'wounds', amount: 3, ignoreTB: true, ignoreAP: true }] },
+    }, issue);
+    expect(banc.getState().party.filter((h, i) => h.wounds.current < avant[i]).map((h) => h.id)).toEqual(blesses);
+  });
+
   it('C14b — la poursuite bornée à une manche : son ouverture, la borne du socle, puis les poursuivis semés (#7051, #511)', () => {
     const party = heroes();
     startGroundPursuit(banc.getState, banc.setState, { partyRole: 'fleeing', distance: 5, skill: 'athletisme', foes: [{ id: PERSONNAGE_DE_SCENE }] });
     const seq = banc.getState().sequence as EtatDeFamille<'pursuit'>;
-    banc.setState({ sequence: { ...seq, parametres: { ...seq.parametres, maxRounds: 1 }, chargeUtile: { ...seq.chargeUtile, poursuivants: [{ id: 'foe-1', figurant: { label: fixtureText('Bandit'), movement: 4, skill: 40 } }] } } });
-    banc.getState().ensemencerLeTirage(5);
-    closeSequenceRound(banc.getState, banc.setState, doneRound(party, 0));
+    banc.setState({ sequence: { ...seq, parametres: { ...seq.parametres, maxRounds: 1 }, chargeUtile: { ...seq.chargeUtile, poursuivants: [{ id: 'foe-1' }], fiches: [adversaireDeCourse('foe-1', 'Bandit')] } } });
+    closeSequenceRound(banc.getState, banc.setState, doneRound(party, 0, 0));
     expect(jalonsDe(banc.getState().journal)).toEqual([ouverture('fleeing'), entreeDeJalon({ flux: 'sequence', moment: 'borne', tours: 1 }), cloture('fleeing', 'escaped')]);
   });
 
@@ -140,9 +143,8 @@ describe('Poursuite terrestre (#95)', () => {
     // Rien n'est authoré sur l'Effet : chaque coureur EST sa fiche — nom, `char.M` et Athlétisme, et
     // deux fiches différentes donnent deux coureurs différents (`creatures.json` : Brute M 4 /
     // Athlétisme 45, Middenheim 08 l.13 ; Athlète M 5 / Athlétisme 65, Middenheim 08 l.23).
-    expect(p.poursuivants).toEqual([
-      { id: 'foe-1', figurant: { label: 'Brute', movement: 4, skill: 45 } },
-      { id: 'foe-2', figurant: { label: 'Athlète', movement: 5, skill: 65 } },
+    expect(fichesDe(p, p.poursuivants).map((f) => [f.id, f.label, f.movement, testValue(f, { skill: { id: 'athletisme' } }, undefined, bestiaire)])).toEqual([
+      ['foe-1', 'Brute', 4, 45], ['foe-2', 'Athlète', 5, 65],
     ]);
     for (const [id, m, v] of [['brute', 4, 45], ['athlete', 5, 65]] as const) {
       const fiche = entreeDe('creatures', id, bestiaire)!; // la SOURCE, au bestiaire
@@ -164,7 +166,7 @@ describe('Poursuite terrestre (#95)', () => {
     // Middenheim 02 l.692-698 ; LDB 61 l.5, l.21, l.38
     const malusEncombrement = -10;
     expect(fiche.skills.find((s) => s.id === skill)?.value).toBe(valeurImprimee);
-    expect(figurantsDe(pursuitOf(banc.getState())!.fuyards)[0].skill).toBe(valeurImprimee + malusEncombrement);
+    expect(testValue(pursuitOf(banc.getState())!.fiches![0], { skill: { id: skill } }, undefined, bestiaire)).toBe(valeurImprimee + malusEncombrement);
   });
 
   it('l’ouverture lit le Trait du PNJ et la Compétence de la rangée dans la partie sous une même ambiance', () => {
@@ -190,7 +192,7 @@ describe('Poursuite terrestre (#95)', () => {
         const bande = banc.getState().pendingCascade?.participants[0];
         const rang = bande?.participants?.[0];
         expect(rang).toMatchObject({ interactive: true, result: null });
-        return [figurantsDe(pursuitOf(banc.getState())!.poursuivants)[0].movement, rang?.base, rang?.label];
+        return [effectiveMovement(pursuitOf(banc.getState())!.fiches![0], cat), rang?.base, rang?.label];
       })).toEqual([[3, 43, 'Parcours d’agilité'], [2, 62, 'Parcours de force'], [3, 43, 'Parcours d’agilité']]);
 
       const sansEnjeu = catalogueDeTest({ ...livreDe(autre), 'stakes.json': [] });
@@ -230,8 +232,7 @@ describe('Poursuite terrestre (#95)', () => {
     expect(casc?.participants).toHaveLength(1); // UNE fenêtre pour la manche entière
     const bande = casc!.participants[0];
     expect(bande.aggregate).toBe('none'); // jets INDÉPENDANTS
-    expect(bande.participants?.map((r) => r.id).sort()).toEqual([a.id, b.id].sort());
-    expect(bande.participants?.every((r) => r.interactive && !r.result)).toBe(true);
+    expect(bande.participants?.map((r) => [r.id, r.interactive, !!r.result])).toEqual([[a.id, true, false], [b.id, true, false], ['foe-1', false, true]]);
   });
 
   it('la ligne de chaque rangée est montée par le MONTEUR : base NUE + mods NOMMÉS, jamais une valeur fondue (#1246)', () => {
@@ -285,19 +286,17 @@ describe('Poursuite terrestre (#95)', () => {
   });
 
   it('manche gagnée par les poursuivis (poursuivants médiocres) → Distance grimpe jusqu’à l’évasion', () => {
-    banc.getState().ensemencerLeTirage(3);
     const party = heroes();
-    banc.setState({ sequence: poursuiteEnCours(banc.getState(), { role: 'fleeing', distance: 8, foes: [{ label: fixtureText('Bandit'), movement: 4, skill: 1 }] }) });
-    closeSequenceRound(banc.getState, banc.setState, doneRound(party, 6));
+    banc.setState({ sequence: poursuiteEnCours(banc.getState(), { role: 'fleeing', distance: 8, foes: [{ label: 'Bandit' }] }) });
+    closeSequenceRound(banc.getState, banc.setState, doneRound(party, 6, -4));
     expect(pursuitOf(banc.getState())).toBeNull(); // dénoué
     expect(jalonsDe(banc.getState().journal), 'C14 (#7051)').toEqual([cloture('fleeing', 'escaped')]);
   });
 
   it('manche gagnée par les poursuivants (proie lente) → Distance ≤ 0 : le camp poursuivi DÉCIDE (l.94)', () => {
-    banc.getState().ensemencerLeTirage(4);
     const party = heroes();
-    banc.setState({ sequence: poursuiteEnCours(banc.getState(), { role: 'fleeing', distance: 2, foes: [{ label: fixtureText('Cavalier'), movement: 4, skill: 95 }] }) });
-    closeSequenceRound(banc.getState, banc.setState, doneRound(party, -6));
+    banc.setState({ sequence: poursuiteEnCours(banc.getState(), { role: 'fleeing', distance: 2, foes: [{ label: 'Cavalier' }] }) });
+    closeSequenceRound(banc.getState, banc.setState, doneRound(party, -6, 5));
     // La poursuite n'est PAS dénouée d'office : « Les poursuivis ont alors la possibilité, pour ce Round,
     // de sacrifier le plus lent d'entre eux […], ou ils peuvent s'arrêter et les affronter » (l.94).
     const p = pursuitOf(banc.getState());
@@ -312,10 +311,9 @@ describe('Poursuite terrestre (#95)', () => {
   });
 
   it('manche indécise → une nouvelle manche s’ouvre (la poursuite continue)', () => {
-    banc.getState().ensemencerLeTirage(5);
     const party = heroes();
-    banc.setState({ sequence: poursuiteEnCours(banc.getState(), { role: 'fleeing', distance: 5, foes: [{ label: fixtureText('Bandit'), movement: 4, skill: 40 }] }) });
-    closeSequenceRound(banc.getState, banc.setState, doneRound(party, 0));
+    banc.setState({ sequence: poursuiteEnCours(banc.getState(), { role: 'fleeing', distance: 5, foes: [{ label: 'Bandit' }] }) });
+    closeSequenceRound(banc.getState, banc.setState, doneRound(party, 0, 0));
     // Distance reste dans ]0, escapeAt[ → la poursuite n’est pas dénouée, une manche rouvre.
     expect(pursuitOf(banc.getState())).not.toBeNull();
     expect(banc.getState().pendingCascade?.purpose).toBe('sequence');
@@ -431,14 +429,12 @@ describe('Poursuite terrestre (#95)', () => {
   });
 
   it('MANCHE SUIVANTE : une manche indécise rouvre UNE bande neuve, jamais la précédente rejouée', () => {
-    banc.getState().ensemencerLeTirage(5);
     const party = heroes();
-    banc.setState({ sequence: poursuiteEnCours(banc.getState(), { role: 'fleeing', distance: 5, foes: [{ label: fixtureText('Bandit'), movement: 4, skill: 40 }] }) });
-    closeSequenceRound(banc.getState, banc.setState, doneRound(party, 0));
+    banc.setState({ sequence: poursuiteEnCours(banc.getState(), { role: 'fleeing', distance: 5, foes: [{ label: 'Bandit' }] }) });
+    closeSequenceRound(banc.getState, banc.setState, doneRound(party, 0, 0));
     const casc = banc.getState().pendingCascade!;
     expect(casc.participants).toHaveLength(1);
-    expect(casc.participants[0].participants?.map((r) => r.id).sort()).toEqual(party.map((h) => h.id).sort());
-    expect(casc.participants[0].participants?.every((r) => !r.result)).toBe(true);
+    expect(casc.participants[0].participants?.map((r) => [r.id, !!r.result])).toEqual([...party.map((h) => [h.id, false]), ['foe-1', true]]);
   });
 });
 

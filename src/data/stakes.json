@@ -2888,7 +2888,7 @@
     "type": "stakes",
     "label": "Manche de poursuite",
     "cascade": "combat",
-    "template": "Test de Mouvement de la manche : les DR des deux camps se comparent et l’écart bouge la Distance ({distance}/{evasion}). À 0 ou moins, les poursuivants rattrapent ; à {evasion}, la proie est perdue.",
+    "template": "Test de la manche : les DR des deux camps se comparent et l’écart bouge la Distance ({distance}/{evasion}). À 0 ou moins, les poursuivants rattrapent ; à {evasion}, la proie est perdue.",
     "form": "descripteur",
     "rule": {
       "id": "poursuite",
@@ -2898,6 +2898,40 @@
       "book": "livre-de-base",
       "page": 166,
       "note": "LDB 15 l.90-94"
+    }
+  },
+  {
+    "id": "poursuite-course",
+    "type": "stakes",
+    "label": "Round de poursuite",
+    "cascade": "combat",
+    "template": "Le DR dit les points de Distance que chacun parcourt ce Round. À {evasion} points de tout poursuivant, un poursuivi échappe ; le plus proche en est à {distance}.",
+    "form": "descripteur",
+    "rule": {
+      "id": "poursuite",
+      "type": "regle"
+    },
+    "source": {
+      "book": "aux-armes",
+      "page": 128,
+      "note": "AA 10 l.310-346"
+    }
+  },
+  {
+    "id": "poursuite-negocier",
+    "type": "stakes",
+    "label": "Négocier un Obstacle",
+    "cascade": "combat",
+    "template": "{obstacle} barre la route : réussi, le coureur passe ; raté, il en subit les suites.",
+    "form": "descripteur",
+    "rule": {
+      "id": "poursuite",
+      "type": "regle"
+    },
+    "source": {
+      "book": "aux-armes",
+      "page": 130,
+      "note": "AA 10 l.359-363"
     }
   },
   {
@@ -3889,6 +3923,91 @@
     }
   },
   {
+    "id": "contrebande-recherche",
+    "type": "stakes",
+    "label": "Recherche de contrebande à la halle",
+    "cascade": "combat",
+    "template": "Réussite : le groupe approche le milieu, qui peut avoir une cargaison à vendre sous le manteau. Échec : personne ne parle. Le groupe ne cherche qu’une fois par jour en un lieu.",
+    "form": "descripteur",
+    "rule": {
+      "id": "ragot",
+      "type": "skill"
+    },
+    "source": {
+      "book": "salzenmund",
+      "page": 138,
+      "note": "Salzenmund 71 l.13, l.43"
+    }
+  },
+  {
+    "id": "contrebande-rumeur",
+    "type": "stakes",
+    "label": "Rumeur du milieu",
+    "cascade": "combat",
+    "template": "Réussite : une rumeur du milieu, qui désigne un acheteur ou une cargaison en un autre lieu. Échec : aucune rumeur.",
+    "form": "descripteur",
+    "rule": {
+      "id": "ragot",
+      "type": "skill"
+    },
+    "source": {
+      "book": "salzenmund",
+      "page": 140,
+      "note": "Salzenmund 71 l.98"
+    }
+  },
+  {
+    "id": "contrebande-achat-marchandage",
+    "type": "stakes",
+    "label": "Marchandage d’achat de contrebande",
+    "cascade": "combat",
+    "template": "Test opposé de Marchandage contre le vendeur. Vous l’emportez : {gagne} % sur le prix demandé. Il l’emporte : {perdu} %.",
+    "form": "descripteur",
+    "rule": {
+      "id": "marchandage",
+      "type": "skill"
+    },
+    "source": {
+      "book": "salzenmund",
+      "page": 139,
+      "note": "Salzenmund 71 l.81"
+    }
+  },
+  {
+    "id": "contrebande-vente-marchandage",
+    "type": "stakes",
+    "label": "Marchandage de vente de contrebande",
+    "cascade": "combat",
+    "template": "Test opposé de Marchandage contre l’acheteur. Vous l’emportez : {gagne} % sur l’offre, {gagneNegociateur} % avec le Talent Négociateur. Il l’emporte : {perdu} %, {perduNegociateur} % avec ce Talent.",
+    "form": "descripteur",
+    "rule": {
+      "id": "marchandage",
+      "type": "skill"
+    },
+    "source": {
+      "book": "salzenmund",
+      "page": 139,
+      "note": "Salzenmund 71 l.59"
+    }
+  },
+  {
+    "id": "contrebande-charme",
+    "type": "stakes",
+    "label": "Charmer l’acheteur de contrebande",
+    "cascade": "combat",
+    "template": "Réussite : +{dr} DR au Marchandage qui suit. Échec : −{dr} DR.",
+    "form": "descripteur",
+    "rule": {
+      "id": "charme",
+      "type": "skill"
+    },
+    "source": {
+      "book": "salzenmund",
+      "page": 139,
+      "note": "Salzenmund 71 l.59"
+    }
+  },
+  {
     "id": "port-vente-ragot",
     "type": "stakes",
     "label": "Recherche d’un acheteur au port",
@@ -3965,6 +4084,20 @@
       "book": "livre-de-base",
       "page": 30,
       "note": "LDB 05 l.208-214"
+    }
+  },
+  {
+    "id": "tirage-de-generateur",
+    "type": "stakes",
+    "label": "Tirage d’un générateur",
+    "cascade": "flux",
+    "template": "Un jet sur la table d’une étape : la rangée atteinte dit ce que le tirage retient.",
+    "form": "descripteur",
+    "entryCategory": "effectTableRows",
+    "source": {
+      "book": "ennemi-dans-l-ombre",
+      "page": 144,
+      "note": "EDO 11 l.17-21"
     }
   },
   {

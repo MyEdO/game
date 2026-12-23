@@ -1,0 +1,46 @@
+{
+  "schema": 3,
+  "categorie": "decor",
+  "cle": {
+    "prop": "table-de-cuisine"
+  },
+  "liaison": {
+    "mode": "rigide"
+  },
+  "surfaces": [
+    {
+      "nom": "bois",
+      "palette": "bois",
+      "matiere": "prop--bois-chene"
+    },
+    {
+      "nom": "etain",
+      "palette": "metal2",
+      "matiere": "prop--acier-battu"
+    },
+    {
+      "nom": "gres",
+      "palette": "corps",
+      "matiere": "prop--terre-cuite"
+    },
+    {
+      "nom": "fer",
+      "palette": "metal",
+      "matiere": "prop--fer-noirci"
+    },
+    {
+      "nom": "osier",
+      "palette": "bois",
+      "matiere": "prop--osier"
+    },
+    {
+      "nom": "chou",
+      "palette": "accent",
+      "matiere": "prop--feuillage"
+    }
+  ],
+  "glb": {
+    "sha256": "20ae99e15ed40a7fe5da33ec8ac62978906236ca78f2eb91f567812ae25f5910",
+    "octets": 96116
+  }
+}

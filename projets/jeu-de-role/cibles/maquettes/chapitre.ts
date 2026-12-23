@@ -1,7 +1,7 @@
 /**
- * Le chapitre (#4411), sur son carton : `ouverture`, l'auberge-relais à la nuit tombante, le texte du chapitre et la
- * compagnie ; `fin`, Altdorf au petit matin, ce que le chapitre laisse (`deriveChapterRecap`, `src/noyau/chapitreRecap.ts`) et la fin de
- * séance qu'il ouvre. Titres, texte, objectifs et lieux : `projets/jeu-de-role/campagnes/diligence/diligence-projet.json`
+ * Le chapitre (#4411), sur son carton : la compagnie au bandeau : `ouverture`, l'auberge-relais à la nuit tombante, le
+ * texte du chapitre ; `fin`, Altdorf au petit matin, ce que le chapitre laisse (`deriveChapterRecap`,
+ * `src/noyau/chapitreRecap.ts`). Titres, texte, objectifs et lieux : `projets/jeu-de-role/campagnes/diligence/diligence-projet.json`
  * (`narratif`, `setObjective`, `worldMap.places`) (`hotes/godot/cibles/propositions/accueil-et-systeme.md`, sections `ouverture-de-chapitre` et
  * `fin-de-chapitre`).
  */
@@ -9,7 +9,6 @@ import { groupeAuBandeau } from '../../../../hotes/godot/cibles/propositions/sou
 import { fermer, valider } from '../../../../hotes/godot/cibles/propositions/sources/maquettes/dome.ts';
 import { entite, ligne } from '../../../../hotes/godot/cibles/propositions/sources/maquettes/elements.ts';
 import type { Ecran } from '../../../../hotes/godot/cibles/propositions/sources/maquettes/maquette.ts';
-import { SEANCE } from '../../../../hotes/godot/cibles/propositions/sources/maquettes/systeme.ts';
 
 /** Les lignes `chapitre/<cle>/<rang>` de `textes` (`textesDuChapitre`, `src/hote/chapitre.ts`). */
 const lignes = (cle: string, textes: string[]) => textes.map((texte, k) => ligne(`chapitre/${cle}/${k}`, texte));
@@ -27,7 +26,7 @@ export default {
 
 Certains Personnages se connaissent peut-être déjà ; les autres se rencontreront pour la première fois lorsqu’ils approcheront de l’auberge-relais la plus proche, nommée La Diligence.`),
         ],
-        'chapitre.campagne': [], 'seance.heros': [], 'seance.groupe': [],
+        'chapitre.campagne': [],
         'groupe.heros': groupeAuBandeau(true),
         'fenetre.gestes': [valider('ouverture', 'Commencer')],
       },
@@ -44,7 +43,6 @@ Certains Personnages se connaissent peut-être déjà ; les autres se rencontrer
           ligne('chapitre/lieux', 'Lieux révélés'), ...lignes('lieu', ['Auberge La Diligence', 'La route principale', 'Auberge des Sept Rayons', 'Altdorf']),
         ],
         'chapitre.campagne': [entite('campagne', 'L’Ennemi Intérieur', [ligne('tome', 'Tome 1 — L’Ennemi dans l’Ombre')])],
-        ...SEANCE,
         'groupe.heros': groupeAuBandeau(true),
         'fenetre.gestes': [valider('finDeChapitre', 'Clore le chapitre'), fermer('finDeChapitre', 'Plus tard')],
       },

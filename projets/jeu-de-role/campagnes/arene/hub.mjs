@@ -211,7 +211,7 @@ const dlgTaverne = {
           icon: 'repos/ragout',
           prix: { montant: { brass: 48 }, payeur: 'groupe' },
           aliment: true,
-          flow: flowOf([{ type: 'mealParty' }, { type: 'journal', desc: 'Ragoût, pain noir et bière : le groupe est nourri pour la journée.' }]),
+          flow: flowOf([{ type: 'ops', on: 'groupe', ops: [{ op: 'nourrir' }, { op: 'nourrir' }] }, { type: 'journal', desc: 'Ragoût, pain noir et bière : le groupe est nourri pour la journée.' }]),
         },
         {
           id: 'prendre-chambres',

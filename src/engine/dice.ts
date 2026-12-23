@@ -75,12 +75,12 @@ export interface DiceSpec {
   fois?: number;
   plus?: number;
 }
-/** PLAGE des dés NATURELS que ce `DiceSpec` peut sortir : `n` dés de `sides` faces, totalisés — de `n`
- *  à `n × sides`. C'est elle qui borne toute SAISIE de dé posé : les faces seules mentiraient dès
- *  qu'un tirage en compte plusieurs (un 2d10 sort 17, aucun d10 ne le fait). PURE. */
+
+/** La plage des dés NATURELS que `spec` peut sortir, `n` dés de `sides` faces totalisés. PURE. */
 export function plageNaturelle(spec: DiceSpec): { min: number; max: number } {
   return { min: spec.n, max: spec.n * spec.sides };
 }
+
 /** Le résultat d'un `DiceSpec` pour un total NATUREL de ses dés : `naturel × fois + plus`. PUR. */
 export const totalDuDe = (dc: DiceSpec, naturel: number): number => naturel * (dc.fois ?? 1) + (dc.plus ?? 0);
 /** Roule un `DiceSpec` (n dés à `sides` faces, × `fois`, + `plus`). PUR (RNG injecté). */

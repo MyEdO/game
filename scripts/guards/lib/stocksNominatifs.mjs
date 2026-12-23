@@ -125,6 +125,7 @@
 //   · les DIALECTES des porteurs de test ne sont pas énumérés ici : ils viennent du fragment
 //     `SUFFIXE_SUITE` (`fichierVitest.mjs`), qui les porte tous — une suite née en `.mts` ou en
 //     `.mjs` sous `src/` entre dans le périmètre sans qu'on revienne sur cette liste.
+import { createHash } from 'node:crypto'
 import { estSuiteVitest, SUFFIXE_SUITE } from './fichierVitest.mjs'
 import { parUnitesDeCode } from './lister.mjs'
 import { analyserCorpus, ast, typescript } from './dialecte.mjs'
@@ -468,6 +469,17 @@ const FOYERS_DE_FIXTURE = [FOYER_DEPOT_JETABLE, ...Object.keys(FABRIQUES_DE_CATA
  * @returns {{ ligne: number, nomme: number, fin: number, cle: string }[] | null}
  */
 export function entreesNominatives(source, chemin) {
+  const cle = `${chemin}\0${createHash('sha256').update(String(source ?? '')).digest('hex')}`;
+  if (!entreesLues.has(cle)) entreesLues.set(cle, entreesAnalysees(source, chemin));
+  return entreesLues.get(cle);
+}
+
+/** Les entrées des images déjà analysées par ce processus, par chemin et contenu : une plage relit la même image à chaque
+ *  commit (#5041). Les entrées rendues ne se modifient pas. @type {Map<string, ReturnType<typeof entreesAnalysees>>} */
+const entreesLues = new Map();
+
+/** @returns {{ ligne: number, nomme: number, fin: number, cle: string }[] | null} */
+function entreesAnalysees(source, chemin) {
   const img = imageParsee(source, chemin);
   if (!img) return null;
   const candidat = estSuiteVitest(chemin) && img.sf.statements.some(st => img.ts.isImportDeclaration(st)

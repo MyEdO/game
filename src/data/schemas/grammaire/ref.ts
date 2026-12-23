@@ -180,6 +180,9 @@ export const TYPES = {
   son: { espace: 'vocabulaire:sons', catalogue: 'sons' },
   // Catalogue des cargaisons (#1684) : sous-listes `mer`/`terre` par le discriminant `voie` de son def.
   cargo: { espace: 'cargoes.json', catalogue: 'cargaisons' },
+  // Salzenmund 69 l.37-42, 71 l.73-79 ; MyEdO/game#7473
+  natureDeContrebande: { espace: 'contrebande.json#natures', catalogue: 'natures de contrebande' },
+  statutDeContrebande: { espace: 'contrebande.json#generateur.entries', catalogue: 'statuts de contrebande' },
   merchant: { espace: 'merchants.json', catalogue: 'archétypes de marchand' },
   action: { espace: 'actions.json', catalogue: 'actions' },
   activity: { espace: 'activities.json', catalogue: 'activités' },
@@ -191,6 +194,9 @@ export const TYPES = {
   milieu: { espace: 'milieux.json', catalogue: 'milieux' },
   // EDOC 08 l.25 ; MyEdO/game#6498
   profilDeVoyage: { espace: 'profils-de-voyage.json', catalogue: 'profils de voyage' },
+  // MyEdO/game#7489
+  generateur: { espace: 'generateurs.json', catalogue: 'générateurs' },
+  especesAleatoires: { espace: 'especes-aleatoires.json', catalogue: 'Tableaux des Races aléatoires' },
   // MyEdO/game#6459
   lisiere: { espace: 'lisieres.json', catalogue: 'lisières' },
   // ADE II 04 l.25-36 ; MyEdO/game#738
@@ -200,6 +206,10 @@ export const TYPES = {
   serviceDeLieu: { espace: 'lieux-services.json', catalogue: 'services de lieu' },
   // DSLF 043-053
   contact: { espace: 'contacts.json', catalogue: 'contacts' },
+  // LDB 05 l.431-443
+  motivation: { espace: 'motivations.json', catalogue: 'motivations' },
+  // LDB 05 l.793-841
+  sorteDAmbition: { espace: 'sortesDAmbition.json', catalogue: 'sortes d’Ambition' },
   // Lustria 86 l.64 ; MyEdO/game#5480
   croissance: { espace: 'croissances.json', catalogue: 'croissances' },
   jauge: { espace: 'jauges.json', catalogue: 'jauges' },

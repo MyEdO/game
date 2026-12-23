@@ -24,7 +24,7 @@ import { cartouche } from './figures';
 import { bascule } from './jet';
 import { apercuDe, esc, medaillon, moinsPlus, picto, plaque, rond, type Reglage } from './kit';
 import { filet, ligneDeListe, mention, puce as puceDeListe, separateur, type GenreDeChose } from './listes';
-import { champ } from './saisies';
+import { champ, listeAChoisir } from './saisies';
 import { d10, disque, rangDePas, reserves, sceau } from './marques';
 import { defile, prose } from './pages';
 import { de, etiquette, glose, ligne, nom as nomme, rubrique, sousTitre, titre } from './textes';
@@ -85,6 +85,11 @@ const ligneEcrite = (f: Formulaire, tete: string, d: DessinsDeLHote) =>
   `<form class="ligne-ecrite${f.focus ? ' saisi' : ''}" ${designe('formulaire', f.id)} data-verbe="${esc(f.verbe)}" data-a="ecrit">${tete}${f.champs.map((c) => (c.type === 'saisieTexte'
     ? saisieALaPlace(c, `${champ('', `aria-label="${esc(f.libelle)}" data-texte="${esc(f.libelle)}"`, { valeur: c.valeur, enSaisie: f.focus })}${picto(d.icone('interface/editer'), 16, '', 1.5)}`)
     : saisie(c))).join('')}</form>`;
+/** Un choix à la place d'une ligne écrite : sous `tete`, la valeur pressée, puis la liste à choisir (`listeAChoisir`). */
+const ligneAChoisir = (c: Choix, tete: string, d: DessinsDeLHote) =>
+  `<div class="ligne-ecrite" ${designe(c.type, c.id)}>${tete}${listeAChoisir(
+    { entrees: c.valeurs.map((v) => ({ cle: v.id, nom: v.libelle, attrs: gesteDuBouton(v) })) }, c.valeurs.find((v) => v.presse)?.id ?? '', '', { coche: d.icone('interface/fait') },
+  )}</div>`;
 /** Les dés d'un tirage : un dé par nombre de `valeur`, son chiffre dessus ; sans nombre, le dé d'avant le jet ; `grand`,
  *  jusqu'à deux dés. */
 const desDe = (valeur: string | null | undefined, taille?: 'grand') => {
@@ -441,7 +446,7 @@ export const DETAILS = {
     const [espece, carriere] = ['espece', 'carriere'].map((id) => parId(porteur?.elements, 'puce', id));
     return `${titre({ texte: esc(porteur?.nom ?? ''), cle: 'titre de page' })}${sousTitre({ texte: [espece, carriere].flatMap((x) => (x ? [esc(x.libelle)] : [])).join(separateur()) })}${filet({ fondu: true, losange: true })}
         <div class="faits quatre">${els.filter((e): e is Puce => e.type === 'puce').map((f) => ligne({ libelle: esc(f.libelle), valeur: esc(f.valeur ?? ''), variante: 'empilee', cle: esc(f.libelle) })).join('')}</div>
-        ${els.filter((e): e is Formulaire => e.type === 'formulaire').map((f) => ligneEcrite(f, rubrique({ texte: esc(f.libelle) }), d)).join('')}<div class="signature">${SIGNATURE}${carriere?.icone ? sceau(d.icone(carriere.icone), 'moyen') : ''}</div>`;
+        ${els.filter((e): e is Choix => e.type === 'choix' || e.type === 'liste').map((c) => ligneAChoisir(c, rubrique({ texte: esc(c.libelle) }), d)).join('')}${els.filter((e): e is Formulaire => e.type === 'formulaire').map((f) => ligneEcrite(f, rubrique({ texte: esc(f.libelle) }), d)).join('')}<div class="signature">${SIGNATURE}${carriere?.icone ? sceau(d.icone(carriere.icone), 'moyen') : ''}</div>`;
   },
   /** Le profil : chaque élément en case, qui se presse, la pressée cernée ; son nom et ce dont elle se compose ; les jets qu'il échange
    *  quand ses valeurs en ont, sinon sa prose ; ses faits au pied. */

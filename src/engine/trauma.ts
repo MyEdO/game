@@ -180,7 +180,7 @@ function convalescenceDe(kind: TraumaKind, sev: TraumaSeverity, be: number): Pic
 
 /** Écrit sur `t` l'échéance que son dé `joursDus`, tombé à `jours`, lui donne. LDB 18 l.180, l.202 */
 export function echeanceTombee(t: SequelleNeuve, jours: number): void {
-  const { echeance } = garanti(t.joursDus, t.label, 'dé de jours dû à la séquelle');
+  const { echeance } = garanti(t.joursDus, t.location, 'dé de jours dû à la séquelle');
   delete t.joursDus;
   if (echeance === 'convalescence') t.recoveryDays = t.recoveryTotal = jours;
   else t.amputateAfterDays = jours;
@@ -1096,15 +1096,10 @@ export function aPassifVisible(c: Combatant, cat: Catalogue = catalogueDuProcess
   return passiveMods(c, cat).some((m) => m.visible === true);
 }
 
-/** Les ops passives de l'ARME, lues par `weaponPassiveOps`. */
-const OPS_DE_L_ARME: ReadonlySet<OpPassive['op']> = new Set(['weaponRollMod', 'weaponDamageMod', 'armourPierce', 'critOnRoll', 'multiplieLesBlessures']);
-
 /** Les ops de PORTEUR des Qualités des objets portés ou tenus (`passifsDesQualitesPortees`). LDB 60 l.54 ;
  *  CRB 084 l.47 ; ADE II 04 l.216 */
 function qualitesPorteesMods(c: Combatant, cat: Catalogue): PassiveMod[] {
-  return passifsDesQualitesPortees(c, cat).flatMap(({ src, ops }) => ops
-    .filter((op) => !OPS_DE_L_ARME.has(op.op))
-    .map((op): PassiveMod => ({ op, kind: 'intrinseque', src: { category: 'qualities', id: src.id } })));
+  return passifsDesQualitesPortees(c, cat).flatMap(({ src, ops }) => ops.map((op): PassiveMod => ({ op, kind: 'intrinseque', src: { category: 'qualities', id: src.id } })));
 }
 
 /**
