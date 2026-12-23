@@ -4,7 +4,7 @@ qui en sortirait. Chaque pièce est une coque close : un rondin, son écorce sur
 contour d'une face à l'autre (`lame`) ; un massif de pierres taillées en assises harpées, une pierre taillée, un semis
 de charbons, une pièce équarrie, une planche, une pièce profilée, une pièce tournée, une pièce ronde courbée, une
 cheville, un clou et un cercle, ceux de `geometrie` ; une poutre et une révolution, celles de `maille` (`poutre`,
-`tour`). Chaque matériau du décor est un nœud à son nom, les braises celui qui luit (`gabarit.NOEUD_EMISSIF`). L'aléa
+`tour`). Chaque matériau du décor est un nœud à son nom, les braises celui qui luit (`gabarit.NOEUD_EMISSIF`), hors de la forge froide. L'aléa
 est semé des codes de caractères de l'id du décor : deux constructions rendent les mêmes octets."""
 import math
 
@@ -18,7 +18,7 @@ from gabarit import NOEUD_EMISSIF, VERSANTS
 from maille import poutre, tour
 
 DECORS = ("enclume", "foyer-de-forge", "cuve-brasserie", "marmite", "roue-dentee", "scie-chevalet", "rack-armes",
-          "rack-lances")
+          "rack-lances", "forge-froide")
 
 
 def rondin(pieces, p0, p1, rayon, R):
@@ -92,9 +92,28 @@ def enclume(D, G, pieces, a):
 
 
 def foyer(D, G, pieces, a):
-    """Un foyer de forge d'après `FOYER` : massif, contrecœur, linteau de hotte et souche en assises de pierres
-    taillées harpées aux angles, sur leur blocage ; hotte en tronc de pyramide ; piliers ; lit de braises et charbons ;
-    soufflet à deux flasques, son cuir, sa buse dans les braises."""
+    """Un foyer de forge allumé : son ouvrage (`ouvrage`), son lit de braises (`lit`), un soufflet à deux flasques, son
+    cuir, sa buse dans les braises."""
+    ouvrage(D, G, pieces, a)
+    dessus = lit(D, G, pieces[NOEUD_EMISSIF], BRAISES, pieces[NOEUD_EMISSIF], a)
+    soufflet(G, pieces, D["FOYER"], dessus)
+
+
+def forge_froide(D, G, pieces, a):
+    """Une forge froide : l'ouvrage du foyer (`ouvrage`), un lit de cendre et ses charbons (`lit`), des fers laissés
+    au foyer d'après `FERS`."""
+    ouvrage(D, G, pieces, a)
+    lit(D, G, pieces["cendre"], "cendre", pieces[BRAISES], a)
+    T = D["FERS"]
+    c, (lx, ly, lz) = pave(G.primitives[D["FOYER"]["massif"]])
+    for bouts_du_fer in T["tiges"]:
+        pied, tete = (c + X * (lx / 2 * x) - Y * (ly / 2 * y) + HAUT * (lz * (z - 1 / 2)) for x, y, z in bouts_du_fer)
+        geometrie.fil(pieces["fer"], pied, tete, T["rayon"], T["cotes"], "fer")
+
+
+def ouvrage(D, G, pieces, a):
+    """L'ouvrage d'un foyer de forge d'après `FOYER` : massif, contrecœur, linteau de hotte et souche en assises de
+    pierres taillées harpées aux angles, sur leur blocage ; hotte en tronc de pyramide ; piliers."""
     F, m, K = D["FOYER"], pieces["pierre"], D["TAILLE"]
     for nom, P in F["parements"]:
         c, cotes = pave(G.primitives[F[nom]])
@@ -113,13 +132,21 @@ def foyer(D, G, pieces, a):
         profilee(m, c - HAUT * (pz / 2 + pz * F["ancrage"]), c + HAUT * (pz / 2 + pz * F["ancrage"]), (px / 2, py / 2),
                  F["pilier"], "pierre")
 
+
+def lit(D, G, m, mat, maille_des_charbons, a):
+    """Le lit d'un foyer d'après `FOYER`, de la matière `mat`, et ses charbons. Rend le milieu de son dessus."""
+    F = D["FOYER"]
     L = F["lit"]
     braises, (bx, by, bz) = pave(G.primitives[F["braises"]])
     fond = braises - HAUT * (bz / 2)
     dessus = fond + HAUT * (bz * L["hauteur"])
-    profilee(pieces[NOEUD_EMISSIF], fond - HAUT * (bz * L["ancrage"]), dessus, (bx / 2, by / 2), L["profil"], BRAISES)
-    charbons(pieces[NOEUD_EMISSIF], dessus, bx / 2 * L["semis"], by / 2 * L["semis"], L, a)
+    profilee(m, fond - HAUT * (bz * L["ancrage"]), dessus, (bx / 2, by / 2), L["profil"], mat)
+    charbons(maille_des_charbons, dessus, bx / 2 * L["semis"], by / 2 * L["semis"], L, a)
+    return dessus
 
+
+def soufflet(G, pieces, F, dessus):
+    """Le soufflet de `F` (`FOYER`), couché sur le massif, sa buse dans le lit de dessus `dessus`."""
     S = F["soufflet"]
     massif, (mx, my, mz) = pave(G.primitives[F["massif"]])
     demi_l, e = mx / 2 * S["largeur"], mz * S["flasque"]
@@ -464,11 +491,11 @@ def presentoir(D, G, pieces, a):
 
 
 BATIR = {"enclume": enclume, "foyer-de-forge": foyer, "cuve-brasserie": cuve, "marmite": marmite, "roue-dentee": roue,
-         "scie-chevalet": scie, "rack-armes": ratelier, "rack-lances": presentoir}
+         "scie-chevalet": scie, "rack-armes": ratelier, "rack-lances": presentoir, "forge-froide": forge_froide}
 
 
 def construire(D, id_):
-    return geometrie.par_noeuds(D, id_, geometrie.par_materiau(D["MATERIAUX"][id_], BRAISES), BATIR[id_])
+    return geometrie.par_noeuds(D, id_, geometrie.par_materiau(D["MATERIAUX"][id_], None if id_ == "forge-froide" else BRAISES), BATIR[id_])
 
 
 def elements(D):

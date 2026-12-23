@@ -1,0 +1,26 @@
+{
+  "schema": 3,
+  "categorie": "decor",
+  "cle": {
+    "prop": "bloc-de-malepierre"
+  },
+  "liaison": {
+    "mode": "rigide"
+  },
+  "surfaces": [
+    {
+      "nom": "pierre",
+      "palette": "corps",
+      "matiere": "prop--pierre-chaos"
+    },
+    {
+      "nom": "malepierre",
+      "palette": "accent",
+      "matiere": "prop--malepierre"
+    }
+  ],
+  "glb": {
+    "sha256": "413fa13d944e021f915f44c4b27482e99f9b4131a4fc4c32ca4e280af3e305d0",
+    "octets": 29564
+  }
+}

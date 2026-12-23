@@ -1,6 +1,7 @@
 """Données des éléments de bâtiment (#4335) : un GLB par décor `cheminee`, `cheminee-interieure`, `clocheton`,
-`arche-ruine`, `escalier-bois`, `stalle-ecurie`, `grille` et `paravent` de `src/data/props.json`, bâti dans l'enveloppe
-convexe des primitives de sa recette (`gabarit.py`). Aucune illustration au corpus : proportions d'adaptation, chacune
+`arche-ruine`, `escalier-bois`, `stalle-ecurie`, `grille`, `paravent`, `portique-a-fronton`, `beffroi` et `estrade` de
+`src/data/props.json`, bâti dans l'enveloppe convexe des primitives de sa recette (`gabarit.py`). Le portique, le
+beffroi et l'estrade suivent le dessin `svg` de leur fiche ; pour les autres, aucune illustration au corpus : proportions d'adaptation, chacune
 en fraction de la primitive qui la porte (son rang dans la recette), dans le repère de `gabarit.py` (x à l'est, le
 front de la recette vers -y, z vers le haut).
 
@@ -26,6 +27,12 @@ front de la recette vers -y, z vers le haut).
 - `grille` : une fosse d'ombre ; un cadre de fers plats rivés ; trois barreaux à trous renflés que traversent trois
   barreaux ronds.
 - `paravent` : trois feuilles à deux montants, trois traverses et une toile tendue, liées par des gonds de bois.
+- `portique-a-fronton` : trois degrés, quatre colonnes, un entablement, un fronton à tympan et son écu, un toit
+  d'ardoises ; le passage libre dessous.
+- `beffroi` : une tour en assises harpées, une meurtrière par face, un cadran sur deux ; une chambre à jour, ses arcs,
+  deux cloches pendues à une poutre ; une flèche d'ardoises qui en a perdu, un épi.
+- `estrade` : un plancher sur poteaux, trois degrés pris dans lui, un garde-corps, une bannière déchirée à l'écu entre
+  deux mâts, un avis cloué.
 
 Écarts aux recettes, tenus dans leur enveloppe. `cheminee` : le chapeau de la mitre déborde sa boîte, sous l'enveloppe
 du couronnement. `cheminee-interieure` : le linteau en plate-bande occupe le haut de l'ouverture, que la recette laisse
@@ -37,7 +44,8 @@ la boîte de la recette. `escalier-bois` : les marches portent sur deux limons e
 du haut descend jusqu'à la lisse basse, que la recette laisse en l'air ; lisse rampante et balustres ajoutés.
 `stalle-ecurie` : la mangeoire est une auge à devant incliné sur deux pieds, non le coin plein de la recette ; son foin
 bombe au-dessus de sa boîte et déborde les rives. `paravent` : les deux feuilles de côté s'ouvrent en biais depuis les
-montants de celle du milieu, quand la recette les pose parallèles à elle.
+montants de celle du milieu, quand la recette les pose parallèles à elle. `estrade` : les degrés sont pris dans le
+plancher, l'enveloppe s'arrêtant à son front. Portique et estrade : l'écu est nu, un emblème ne se modèle pas.
 
 Matières : celles des recettes, sans ajout. Les bûches de l'âtre sont de `braises`, la recette n'ayant pas de bois ;
 faute de fer dans leur recette, l'escalier, la stalle et le paravent sont chevillés ou sans ferrure."""
@@ -46,6 +54,8 @@ faute de fer dans leur recette, l'escalier, la stalle et le paravent sont chevil
 PIERRE = {"pierre": ("corps", "pierre-atre")}
 FER = {"fer": ("metal", "fer-noirci")}
 BOIS = {"bois": ("bois", "bois-chene")}
+OR = {"or": ("metal2", "laiton-dore")}
+ARDOISE = {"ardoise": ("corps", "prop-ardoise")}
 MATERIAUX = {
     "cheminee": {**PIERRE, **FER},
     "cheminee-interieure": {**PIERRE, **FER, "braises": ("accent", "braises")},
@@ -55,13 +65,18 @@ MATERIAUX = {
     "stalle-ecurie": {**BOIS, "paille": ("vegetal", "paille")},
     "grille": {**FER, "ombre": ("accent", "ombre")},
     "paravent": {**BOIS, "toile": ("vet1", "toile-ecrue")},
+    "portique-a-fronton": {**PIERRE, **OR, **ARDOISE, "toile": ("vet1", "toile-rouge")},
+    "beffroi": {**PIERRE, **BOIS, **OR, **ARDOISE, "bronze": ("metal2", "bronze-patine"), "email": ("corps", "cire"), "ombre": ("accent", "ombre")},
+    "estrade": {**BOIS, **OR, "toile": ("vet1", "toile-rouge"), "fond": ("vet2", "emaille"), "papier": ("corps", "papier"),
+                "ombre": ("accent", "ombre")},
 }
 
 BUDGET_TRIANGLES = {"cheminee": 2600, "cheminee-interieure": 5200, "clocheton": 5500, "arche-ruine": 3200,
-                    "escalier-bois": 2800, "stalle-ecurie": 3600, "grille": 1400, "paravent": 2000}
+                    "escalier-bois": 2800, "stalle-ecurie": 3600, "grille": 1400, "paravent": 2000,
+                    "portique-a-fronton": 3800, "beffroi": 10000, "estrade": 3800}
 
 ANGLE_LISSE = {"pierre": 40, "fer": 40, "laiton": 40, "ardoise": 30, "bois": 40, "paille": 50, "toile": 30,
-               "ombre": 30, "emet": 40}
+               "ombre": 30, "emet": 40, "or": 40, "bronze": 40, "email": 30, "fond": 30, "papier": 30}
 """Angle (degrés) sous lequel deux faces voisines se lissent (`maille.objet`), par nœud : un chanfrein garde ses
 arêtes, une pièce tournée est ronde."""
 
@@ -320,4 +335,64 @@ PARAVENT = {
     "traverses": ((0.0, 0.05), (0.48, 0.52), (0.95, 1.0)), "traverse": 0.8, "toile": 0.3,
     "gond": (0.45, 1.6, 6), "gonds": (0.14, 0.5, 0.86),
     "broche": ((0.0, 0.7), (0.15, 1.0), (0.85, 1.0), (1.0, 0.7)),
+}
+
+ECU = {"orle": 0.2, "contour": ((-1, 1), (1, 1), (1, -0.1), (0.62, -0.75), (0, -1.2), (-0.62, -0.75), (-1, -0.1))}
+"""Écu nu (`modele.ecu`) : son contour en demi-largeurs, ce dont sa bordure le déborde."""
+
+# Portique : rangs des degrés, des colonnes, de l'entablement, des deux corps du fronton et de l'écu dans la recette.
+# `fut` : profil d'une colonne, base et chapiteau compris ; `plinthes`, ses deux dés, de demi-côté `carre` (part du rayon).
+# `gable`, le fronton : retrait et tête du massif, plan du tympan, épaisseur des rampants (part de sa hauteur), où
+# commence la corniche de face (parts de la demi-profondeur), recul d'un rampant sur l'autre à la croisée (`onglet`), demi-largeur de l'écu (part de sa boîte) et ce dont il monte.
+PORTIQUE = {
+    "degres": (0, 1, 2), "colonnes": (3, 4, 5, 6), "entablement": 7, "fronton": (8, 9), "ecu": 10,
+    "degre": ((0.0, 0.998, 0.996, 0.01), (0.7, 0.998, 0.996, 0.01), (0.8, 1.0, 1.0, 0.02), (1.0, 1.0, 1.0, 0.02)),
+    "cotes": 16, "carre": 1.0, "plinthes": ((0.0, 0.035), (0.965, 1.0)),
+    "fut": ((0.03, 1.0), (0.05, 1.0), (0.06, 0.82), (0.075, 0.82), (0.085, 0.9), (0.1, 0.78), (0.9, 0.64), (0.905, 0.74), (0.92, 0.74),
+            (0.925, 0.66), (0.945, 0.7), (0.968, 1.0)),
+    "corniche": ((0.0, 0.93, 0.88, 0.01), (0.3, 0.93, 0.88, 0.01), (0.34, 0.95, 0.91, 0.01), (0.66, 0.95, 0.91, 0.01), (0.78, 0.985, 0.965, 0.02),
+                 (1.0, 0.985, 0.965, 0.02)),
+    "gable": {"retrait": 0.94, "tete": 0.93, "tympan": 0.86, "rampant": 0.13, "corniche": 0.84, "onglet": 0.008, "ecu": (0.8, 0.0)},
+    "ardoises": {"rangs": 7, "nombre": (6, 6), "ecart": 0.2, "epaisseur": 0.022, "jeu": 0.0, "recouvrement": 0.3, "jour": 0.004, "bascule": 0.8},
+}
+
+# Cadran d'horloge d'un beffroi (`modele.horloge`), en fractions de son rayon : `disques` (rayon, saillie, matériau) ;
+# `heures` : bornes, largeur, épaisseur d'un trait ; `aiguilles` : longueur, angle depuis midi, largeur, épaisseur.
+HORLOGE = {"disques": ((1.0, 0.05, "or"), (0.88, 0.07, "email"), (0.5, 0.09, "or")), "heures": (0.58, 0.8, 0.07, 0.02),
+           "aiguilles": ((0.62, 68, 0.09, 0.05), (0.46, -22, 0.13, 0.035))}
+
+# Beffroi : rangs du socle, de la tour, de la corniche, des piles, des cloches, des trois corps de la
+# flèche et des cadrans (rang, sens de leur droite, normale) dans la recette.
+# `meurtriere` (m) : demi-largeur, bas depuis le lit de la tour, hauteur, contour. `arc` : `contour` d'un demi-arc (part
+# du demi-vide, part de la hauteur des piles), épaisseur (part de celle d'une pile), `garde` : hauteur et demi-hauteur du
+# garde-corps. `joug` : hauteur (part de celle des piles), portée (part de l'écart des cloches), demi-côté (m).
+# `fleche` : hauteur de la `sabliere` (m), son `debord` et la base du comble (`dessous`) en parts de la demi-largeur ;
+# `lits` d'ardoises, `nombre` au premier, `recouvrement`, `jour`, épaisseur d'une `ardoise` (m) ; `manque` : trous
+# (abscisse, demi-largeur, du lit au lit) ; `epi` : rayon et hauteur (m), `profil`.
+BEFFROI = {
+    "socle": 0, "tour": 1, "corniche": 2, "piles": (3, 4, 5, 6), "cloches": (7, 8),
+    "cadrans": ((13, (1, 0, 0), (0, -1, 0)), (14, (0, 1, 0), (1, 0, 0))),
+    "plinthe": ((0.0, 1.0, 1.0, 0.01), (0.7, 1.0, 1.0, 0.01), (1.0, 0.94, 0.94, 0.01)),
+    "parement": {"assises": 9, "pierres": (3, 3), "queue": 0.24, "ecart": 0.2, "retrait": 0.08},
+    "moulure": ((0.0, 0.92, 0.92, 0.01), (0.4, 1.0, 1.0, 0.01), (1.0, 1.0, 1.0, 0.01)),
+    "meurtriere": {"demi": 0.2, "bas": 0.9, "haut": 1.15, "contour": ((-1, 0), (1, 0), (1, 0.7), (0.62, 0.88), (0, 1), (-0.62, 0.88), (-1, 0.7))},
+    "pile": ((0.0, 1.0, 1.0, 0.06), (0.08, 1.0, 1.0, 0.06), (0.1, 0.9, 0.9, 0.12), (0.5, 0.9, 0.9, 0.12), (0.52, 1.0, 1.0, 0.06), (1.0, 1.0, 1.0, 0.06)),
+    "arc": {"contour": ((1.0, 1.0), (1.0, 0.55), (0.82, 0.72), (0.5, 0.86), (0.0, 0.92), (0.0, 1.0)), "epais": 0.85, "garde": (0.2, 0.05)},
+    "joug": (0.86, 1.5, 0.09),
+    "fleche": {"rangs": (10, 11, 12), "sabliere": 0.12, "debord": 0.96, "dessous": 0.9, "lits": 9, "nombre": 7, "recouvrement": 0.3, "jour": 0.012,
+               "ardoise": 0.022, "manque": ((0.35, 0.22, 1, 2), (-0.15, 0.2, 4, 4)), "epi": (0.07, 0.5),
+               "profil": ((0.0, 1.0), (0.3, 1.0), (0.35, 0.5), (0.6, 0.35), (0.68, 1.0), (0.8, 1.0), (1.0, 0.1))},
+}
+
+# Estrade : rangs du corps, des mâts, de la traverse, de la bannière et du garde-corps dans la recette. Fractions de la
+# hauteur du corps sauf mention : épaisseur du `plancher`, demi-côté d'un `poteau` ; `degres` : place (de x à x et
+# profondeur, parts de la demi-longueur) et nombre ; `rives` : bas et haut de chaque planche ; `balustres` (parts de la
+# longueur du garde-corps), `lisses` (parts de sa hauteur) ; `banniere` : pas de l'étoffe, plis et leur creux (parts de
+# l'épaisseur de sa boîte), part `dechire` au bas de chaque point, hauteur et demi-largeur de l'écu ; `avis` : abscisse,
+# hauteur, demi-côtés.
+ESTRADE = {
+    "corps": 0, "mats": (1, 2), "traverse": 3, "banniere": {"rang": 4, "pas": (12, 3), "plis": 2.5, "pli": 0.32,
+                                                       "dechire": (0.12, 0.04, 0.0, 0.06, 0.16, 0.2, 0.08, 0.02, 0.1, 0.24, 0.12, 0.0, 0.05), "ecu": (0.42, 0.24)},
+    "garde": 5, "plancher": 0.08, "poteau": 0.07, "planches": 9, "degres": {"place": (0.24, 0.8, 0.36), "nombre": 3},
+    "rives": ((0.06, 0.32), (0.34, 0.6), (0.62, 0.9)), "balustres": (0.04, 0.5, 0.96), "lisses": (0.45, 0.95), "avis": (-0.73, 0.55, 0.22, 0.28),
 }

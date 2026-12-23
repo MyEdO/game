@@ -3,7 +3,8 @@
 où `Gabarit.rentrer` ramène le sommet qui en sortirait. Chaque pièce est une coque close : un volume modelé, ses
 anneaux horizontaux gonflés ou creusés par des reliefs (`modelee`) ; un membre, ses sections ovales le long d'un chemin
 lissé (`membre`) ; un corps de socle mouluré, une étoffe froncée, une pièce tournée, une pièce profilée, une pièce plate
-découpée, une pièce ronde courbée, ceux de `geometrie` ; un tour, un tore et un tube de `maille`. Chaque matériau du
+découpée, une pièce ronde courbée, ceux de `geometrie` ; un membre rompu (`rompu`), une veine posée sur une surface
+(`veine`), une pierre dégrossie (`calage`), une bougie (`chandelle`) ; un tour, un tore et un tube de `maille`. Chaque matériau du
 décor est un nœud à son nom. L'aléa est semé des codes de caractères de l'id du décor : deux constructions rendent les
 mêmes octets."""
 import math
@@ -11,12 +12,14 @@ import math
 from mathutils import Vector
 
 import geometrie
-from geometrie import (AXES, COTES, CYLINDRE, FRONT, HAUT, X, Y, apotheme, bosselee, bouts, cadre, cap, coque, courbee,
-                       decoupee, froncee, lisse, pave, profile, rampant, rond, tourne, tournee)
-from gabarit import boite
+from geometrie import (AXES, COTES, CYLINDRE, FRONT, HAUT, X, Y, apotheme, bosselee, bouts, cadre, cap, cercle, coque,
+                       courbee, decoupee, froncee, lisse, onde, pave, profile, profilee, rampant, rond, tourne, tournee)
+from gabarit import NOEUD_EMISSIF, boite
 from maille import lineaire, tore, tour, tube
 
-DECORS = ("statue", "statue-d-ancetre-nain", "gargouille", "idole-chaos", "urne", "oeuf-dragon", "crane-monstre", "trophee-cranes", "ossements")
+DECORS = ("statue", "statue-d-ancetre-nain", "gargouille", "idole-chaos", "urne", "oeuf-dragon", "crane-monstre",
+          "trophee-cranes", "ossements", "cranes-aux-bougies", "trophee-de-piques", "tete-de-colosse",
+          "statue-de-sorcier", "jambes-de-colosse")
 
 
 def pose(primitive, cote, stations):
@@ -28,22 +31,28 @@ def pose(primitive, cote, stations):
     return [lieu(p) for p, _, _ in stations], [(lx / 2 * du, lx / 2 * dv) for _, du, dv in stations]
 
 
-def membre(m, points, rayons, travers, taille, mat, pointe=False, assise=None):
-    """Un membre le long de la courbe lissée par `points` (`geometrie.lisse`), ses sections ovales de `rayons` [(sur
-    `travers`, ramené dans le plan normal au fil ; en travers de lui)], lissés de même ; `taille` : côtés d'une
-    section, points par tronçon. Fermé à plat à ses deux bouts, ou, `pointe`, en cône vers son dernier point.
-    `assise` : la hauteur où repose sa première section, déplacée pour cela à la verticale."""
+def sections(points, rayons, travers, taille):
+    """Le chemin et les anneaux d'un membre le long de la courbe lissée par `points` (`geometrie.lisse`), ses sections
+    ovales de `rayons` [(sur `travers`, ramené dans le plan normal au fil ; en travers de lui)], lissés de même ;
+    `taille` : côtés d'une section, points par tronçon."""
     cotes, pas = taille
     chemin = lisse(points, pas)
-    sections = lisse([Vector((du, dv, 0)) for du, dv in rayons], pas)
+    galbe = lisse([Vector((du, dv, 0)) for du, dv in rayons], pas)
     dernier = len(chemin) - 1
     anneaux = []
-    for i, (p, s) in enumerate(zip(chemin, sections)):
+    for i, (p, s) in enumerate(zip(chemin, galbe)):
         fil = (chemin[min(i + 1, dernier)] - chemin[max(i - 1, 0)]).normalized()
         u = (travers - fil * travers.dot(fil)).normalized()
         v = fil.cross(u)
         angles = [2 * math.pi * j / cotes for j in range(cotes)]
         anneaux.append([p + u * (s.x * math.cos(t)) + v * (s.y * math.sin(t)) for t in angles])
+    return chemin, anneaux
+
+
+def membre(m, points, rayons, travers, taille, mat, pointe=False, assise=None):
+    """Un membre le long de `points` (`sections`), fermé à plat à ses deux bouts, ou, `pointe`, en cône vers son dernier
+    point. `assise` : la hauteur où repose sa première section, déplacée pour cela à la verticale."""
+    chemin, anneaux = sections(points, rayons, travers, taille)
     if assise is not None:
         anneaux[0] = [p + HAUT * (assise - min(q.z for q in anneaux[0])) for p in anneaux[0]]
     if pointe:
@@ -93,14 +102,31 @@ def corne(pieces, G, rangs, K):
            (coude - racine).cross(cime - pied).normalized(), K["taille"], "corne", True)
 
 
-def crane(pieces, G, rangs, C):
-    """Un crâne dans les primitives de rangs `rangs` (voûte, mâchoire, les deux orbites) de la recette, tourné vers le
-    front, d'après `C` (`CRANE`) : la voûte, ses orbites creusées là où la recette pose ses ombres et sa cavité
-    nasale ; au fond de chaque creux, une ombre en cône bas ; la mâchoire et ses dents."""
+def ombre_au_fond(m, surface, signe, creux, O, profondeur):
+    """L'ombre au fond du creux `creux` (relief de `modelee`) de la surface `surface`, du côté `signe`, en cône bas
+    d'après `O` : ce que son pourtour garde des demi-côtés du creux, ce dont il s'enfonce et dont son milieu remonte
+    (parts de `profondeur`), ses côtés."""
+    milieu, h, l_az, l_h, _ = creux
+    garde, enfonce, remonte, cotes = O
+    angles = [2 * math.pi * j / cotes for j in range(cotes)]
+    coque(m, [[surface(signe * milieu + l_az * garde * math.cos(t), h + l_h * garde * math.sin(t),
+                       -profondeur * enfonce) for t in angles]], "ombre",
+          surface(signe * milieu, h, profondeur * remonte))
+
+
+def boites_du_crane(G, rangs):
+    """Les boîtes (`geometrie.pave`) d'un crâne (`crane`) de la recette, de rangs `rangs` (voûte, mâchoire, les deux
+    orbites)."""
     voute, machoire, orbites = rangs
+    return pave(G.primitives[voute]), pave(G.primitives[machoire]), [pave(G.primitives[rang]) for rang in orbites]
+
+
+def crane(pieces, boites, C):
+    """Un crâne dans ses `boites` (`boites_du_crane`), tourné vers le front, d'après `C` (`CRANE`) : la voûte, ses
+    orbites creusées à la place des leurs et sa cavité nasale ; au fond de chaque creux, une ombre en cône bas ; la
+    mâchoire et ses dents, si `C` en a."""
     os, ombre = pieces["os"], pieces["ombre"]
-    centre, (lx, ly, lz) = pave(G.primitives[voute])
-    yeux = [pave(G.primitives[rang]) for rang in orbites]
+    (centre, (lx, ly, lz)), (cm, (mx, my, mz)), yeux = boites
     oeil, (ox, _, oz) = yeux[0]
     large, haute, creux = C["orbite"]
     azimut = math.degrees(math.atan2(sum(abs(o.x - centre.x) for o, _ in yeux) / len(yeux), ly / 2))
@@ -110,21 +136,83 @@ def crane(pieces, G, rangs, C):
     nez = (0, hauteur, demi_large, demi_haut, -fond)
     surface = modelee(os, centre, (lx / 2, ly / 2, lz / 2),
                       {**C["voute"], "reliefs": C["voute"]["reliefs"] + (orbite, nez)}, "os")
-    garde, enfonce, remonte, cotes = C["ombre"]
-    for signe, (milieu, h, l_az, l_h, relief) in ((-1, orbite), (1, orbite), (1, nez)):
-        prof = -relief * ly / 2
-        angles = [2 * math.pi * j / cotes for j in range(cotes)]
-        coque(ombre, [[surface(signe * milieu + l_az * garde * math.cos(t), h + l_h * garde * math.sin(t),
-                               -prof * enfonce) for t in angles]], "ombre", surface(signe * milieu, h, prof * remonte))
+    for signe, relief in ((-1, orbite), (1, orbite), (1, nez)):
+        ombre_au_fond(ombre, surface, signe, relief, C["ombre"], -relief[-1] * ly / 2)
 
-    cm, (mx, my, mz) = pave(G.primitives[machoire])
     gencive = modelee(os, cm, (mx / 2, my / 2, mz / 2), C["machoire"], "os")
+    if "dents" not in C:
+        return
     T = C["dents"]
     dedans, dehors = -my / 2 * T["enfonce"], my / 2 * T["saillie"]
     for az in T["azimuts"]:
         coque(os, [[gencive(az + s * T["demi"], T["collet"], e)
                     for s, e in ((-1, dedans), (1, dedans), (1, dehors), (-1, dehors))]], "os",
               gencive(az, T["pointe"], dehors))
+
+
+def crane_pose(D, pieces, centre, large, azimut):
+    """Un petit crâne (`PETIT_CRANE`), sa voûte large de `large` autour de `centre`, tourné vers `azimut` (degrés)."""
+    C = D["PETIT_CRANE"]
+    debuts = [len(pieces[nom].v) for nom in ("os", "ombre")]
+
+    def boite_posee(place, cotes, cote=1):
+        x, y, z = place
+        return centre + (X * (x * cote) + FRONT * y + HAUT * z) * large, tuple(e * large for e in cotes)
+    voute, machoire, orbite = (C["boites"][nom] for nom in ("voute", "machoire", "orbite"))
+    crane(pieces, (boite_posee(*voute), boite_posee(*machoire), [boite_posee(*orbite, cote) for cote in COTES]), C)
+    for nom, debut in zip(("os", "ombre"), debuts):
+        tourner(pieces[nom], debut, centre, (X, Y), azimut + 90)
+
+
+def tourner(m, debut, pivot, plan, angle):
+    """Les sommets de `m` ajoutés depuis le rang `debut`, tournés de `angle` degrés autour de `pivot` dans le plan
+    `plan` (deux axes unitaires normaux), du premier vers le second."""
+    u, v = plan
+    c, s = math.cos(math.radians(angle)), math.sin(math.radians(angle))
+    for i in range(debut, len(m.v)):
+        p = Vector(m.v[i]) - pivot
+        x, y = p.dot(u), p.dot(v)
+        m.v[i] = tuple(Vector(m.v[i]) + u * (x * (c - 1) - y * s) + v * (x * s + y * (c - 1)))
+
+
+def rompu(m, points, rayons, travers, taille, R, a, mat):
+    """Un membre (`sections`) rompu net à son dernier point, d'après `R` : les éclats de son bord (hauteurs tirées, en
+    parts de son rayon), la pente de la cassure et le fond (parts du rayon)."""
+    chemin, anneaux = sections(points, rayons, travers, taille)
+    eclats, pente, fond = R
+    bout, rayon = chemin[-1], rayons[-1][0]
+    bord = [p + HAUT * (rayon * a.uniform(*eclats) + (p - bout).dot(travers) * pente) for p in anneaux[-1]]
+    coque(m, anneaux + [bord], mat, bout - HAUT * (rayon * fond))
+
+
+def veine(m, points, demi, saillie, mat):
+    """Une veine en ligne brisée le long de `points` [(point d'une surface, sens de son dehors)], de demi-largeur `demi`,
+    effilée à ses deux bouts, sortie de `saillie` et enfoncée d'autant."""
+    dernier, tranches = len(points) - 1, []
+    for i, (p, dehors) in enumerate(points):
+        fil = (points[min(i + 1, dernier)][0] - points[max(i - 1, 0)][0]).normalized()
+        travers = fil.cross(dehors).normalized() * (demi * (0.25 if i in (0, dernier) else 1))
+        tranches.append([p + travers * s + dehors * (saillie * e) for s, e in ((-1, -1), (1, -1), (1, 1), (-1, 1))])
+    coque(m, tranches, mat)
+
+
+def calage(m, pied, rayon, haut, C, a, mat):
+    """Une pierre dégrossie posée sur `pied`, de `rayon` et haute de `haut`, d'après `C` : `cotes` et `bosse` de sa
+    section (`geometrie.bosselee`), ses `anneaux` (part de la hauteur, part du rayon)."""
+    section = bosselee(a, X, Y, C["cotes"], C["bosse"])
+    coque(m, [section(tuple(pied + HAUT * (haut * t)), rayon * part) for t, part in C["anneaux"]], mat)
+
+
+def chandelle(pieces, primitive, C):
+    """Une bougie allumée dans le cylindre `primitive` de la recette, d'après `C` : la cire et ses coulures, son profil ;
+    la flamme, posée sur elle, son profil."""
+    pied, tete, u, w, _ = bouts(primitive)
+    part, cotes = C["cire"], C["cotes"]
+    rayon = apotheme(primitive)
+    sommet = pied.lerp(tete, part)
+    tournee(pieces["cire"], pied - (tete - pied) * C["ancrage"], sommet, u, w, rayon, C["profil"], cotes, "cire")
+    haut = (tete - sommet).length
+    tour(pieces[NOEUD_EMISSIF], [(haut * t, rayon * r) for t, r in C["flamme"]], "z", tuple(sommet), C["pans"], "flamme")
 
 
 def statue(D, G, pieces, a):
@@ -366,7 +454,7 @@ def oeuf(D, G, pieces, a):
 def crane_monstre(D, G, pieces, a):
     """Un crâne de monstre d'après `CRANE_MONSTRE` : crâne (`crane`), deux cornes, deux paires de crocs."""
     K, os = D["CRANE_MONSTRE"], pieces["os"]
-    crane(pieces, G, K["crane"], D["GRAND_CRANE"])
+    crane(pieces, boites_du_crane(G, K["crane"]), D["GRAND_CRANE"])
     for rangs in K["cornes"]:
         corne(pieces, G, rangs, K["corne"])
     for cote in COTES:
@@ -378,13 +466,11 @@ def trophee(D, G, pieces, a):
     """Un trophée de crânes d'après `TROPHEE` : pierre de calage, pieu, traverse, quatre crânes (`crane`), les deux
     pendus à leur corde."""
     T, bois, corde = D["TROPHEE"], pieces["bois"], pieces["corde"]
-    pierre, Ca = G.primitives[T["pierre"]], T["calage"]
+    pierre = G.primitives[T["pierre"]]
     c, _, h = rond(pierre)
-    section = bosselee(a, X, Y, Ca["cotes"], Ca["bosse"])
-    coque(pieces["pierre"], [section(tuple(c + HAUT * (h * (t - 1 / 2))), apotheme(pierre) * part)
-                             for t, part in Ca["anneaux"]], "pierre")
+    calage(pieces["pierre"], c - HAUT * (h / 2), apotheme(pierre), h, T["calage"], a, "pierre")
     for rangs in T["cranes"]:
-        crane(pieces, G, rangs, D["CRANE"])
+        crane(pieces, boites_du_crane(G, rangs), D["CRANE"])
     voutes = [pave(G.primitives[voute]) for voute, _, _ in T["cranes"]]
     pieu = G.primitives[T["pieu"]]
     pied, tete, u, w, _ = bouts(pieu)
@@ -412,7 +498,7 @@ def ossements(D, G, pieces, a):
         p = G.primitives[rang]
         bout, autre, u, w, rayon = bouts(p)
         tournee(os, bout, autre, u, w, rayon, profil, p["sides"], "os")
-    crane(pieces, G, O["crane"], D["CRANE"])
+    crane(pieces, boites_du_crane(G, O["crane"]), D["CRANE"])
 
     c, (lx, ly, lz) = pave(G.primitives[O["cage"]])
     long, court = (X, FRONT) if lx > ly else (FRONT, X)
@@ -431,12 +517,159 @@ def ossements(D, G, pieces, a):
                    [(rayon * r, rayon * r) for _, _, r in K["stations"]], long, K["taille"], "os", assise=pied.z)
 
 
+def cranes_aux_bougies(D, G, pieces, a):
+    """Des crânes aux bougies d'après `CRANES` : un cœur d'ombre, des rangs de crânes tournés vers le dehors, un crâne au
+    faîte, les bougies de la recette."""
+    K = D["CRANES"]
+    coeur, cotes = K["coeur"]
+    tour(pieces["ombre"], [(z, r) for z, r in coeur], "z", (0, 0, 0), cotes, "ombre")
+    for rayon, hauteur, nombre, large, phase in K["rangs"]:
+        for k in range(nombre):
+            azimut = phase + 360 * k / nombre + a.uniform(-1, 1) * K["jeu"]
+            crane_pose(D, pieces, cap(azimut) * rayon + HAUT * hauteur, large, azimut + a.uniform(-1, 1) * K["jeu"])
+    for rang in K["bougies"]:
+        chandelle(pieces, G.primitives[rang], K["bougie"])
+
+
+def piques(D, G, pieces, a):
+    """Un trophée de piques d'après `PIQUES` : cinq hampes en gerbe et leurs fers, un étendard en loques, un fanion, un
+    crâne enfilé, un écu fendu, un casque."""
+    P, bois, acier = D["PIQUES"], pieces["bois"], pieces["acier"]
+    for (hampe, fer), forme in zip(P["piques"], P["fers"]):
+        pied, tete, _, _, _ = bouts(G.primitives[hampe])
+        rayon = apotheme(G.primitives[hampe])
+        pied.x *= P["serre"]
+        fil = (tete - pied).normalized()
+        n = (X - fil * X.dot(fil)).normalized()
+        tournee(bois, pied, tete, n, fil.cross(n), rayon, CYLINDRE, P["cotes"], "bois")
+        long, large = (cote * part for cote, part in zip((rond(G.primitives[fer])[2], rayon), P["fer"]))
+        douille = tete - fil * (long * P["douille"])
+        tournee(acier, douille, tete + fil * rayon, n, fil.cross(n), rayon * 1.25, CYLINDRE, P["cotes"], "acier")
+        decoupee(acier, [tete + n * (large * x) + fil * (long * z) for x, z in forme], fil.cross(n),
+                 (-rayon * P["epais"], rayon * P["epais"]), rayon * P["epais"] / 2, "acier")
+    for rang, mat, etoffe in P["etoffes"]:
+        c, (lx, ly, lz) = pave(G.primitives[rang])
+        phase = a.uniform(0, 2 * math.pi)
+        rangees = []
+        for t, g, d, creux in etoffe["rangs"]:
+            z = c.z + lz / 2 - lz * t
+            x0, x1 = c.x - lx / 2, c.x + lx / 2
+            bords = [x0 + (x1 - x0) * part for part in (g, d)]
+            rangees.append(onde(Vector((sum(bords) / 2, c.y, z)), X, Y, (bords[1] - bords[0]) / 2, ly / 3, ly * creux,
+                                etoffe["plis"], phase, etoffe["pas"], etoffe["festons"], -HAUT * (lz * etoffe["chute"] * (t == 1))))
+        coque(pieces[mat], rangees, mat)
+    c, (large, _, _) = pave(G.primitives[P["crane"]])
+    crane_pose(D, pieces, c, large, -90)
+
+    E = P["ecu"]
+    c, (lx, ly, lz) = pave(G.primitives[E["rang"]])
+    contour = [c + X * (lx / 2 * x) + HAUT * (lz / 2 * z) for x, z in E["contour"]]
+    decoupee(acier, contour, Y, (-ly / 4, ly / 2), ly * E["arete"], "acier")
+    for mat, champ in E["champs"]:
+        decoupee(pieces[mat], [c + X * (lx / 2 * x) + HAUT * (lz / 2 * z) for x, z in champ], Y, (0, -ly / 2), ly * E["arete"],
+                 mat)
+    K = P["casque"]
+    casque = G.primitives[K["rang"]]
+    c, _, h = rond(casque)
+    tournee(acier, c - HAUT * (h / 2), c + HAUT * (h / 2), X, Y, apotheme(casque), K["profil"], K["cotes"], "acier")
+    for mat, (x, y, z), (dx, dy, dz) in K["pieces"]:
+        profilee(pieces[mat], c + (X * x + FRONT * y) * apotheme(casque) + HAUT * (h / 2 * (z - dz)),
+                 c + (X * x + FRONT * y) * apotheme(casque) + HAUT * (h / 2 * (z + dz)),
+                 (apotheme(casque) * dx, apotheme(casque) * dy), ((0, 1, 1, 0.1), (1, 1, 1, 0.1)), mat)
+
+
+def tete_de_colosse(D, G, pieces, a):
+    """Une tête de colosse d'après `COLOSSE` : visage, ombres des orbites et de la bouche, nez, arcades, moustache et barbe, bandeau et fleurons
+    brisés d'une couronne, veine de malepierre, le tout penché ; pierres au pied."""
+    C, m = D["COLOSSE"], pieces["sculpture"]
+    centre, demi = Vector(C["centre"]), C["demi"]
+    surface = modelee(m, centre, demi, C["visage"], "sculpture")
+    for signe, creux in C["ombres"]:
+        ombre_au_fond(pieces["ombre"], surface, signe, creux, C["ombre"], -creux[-1] * demi[1])
+    B = C["barbe"]
+    froncee(m, [(centre + FRONT * y + HAUT * z, (dx, dy), creux) for y, z, dx, dy, creux in B["stations"]], B["plis"],
+            B["pas"], a, "sculpture")
+
+    def trait(points, cote):
+        membre(m, [surface(cote * az, h, e) for (az, h, e), _, _ in points], [(du, dv) for _, du, dv in points],
+               X if points is C["nez"] else HAUT, C["taille"], "sculpture")
+    trait(C["nez"], 1)
+    for cote in COTES:
+        for points in C["traits"]:
+            trait(points, cote)
+    bandeau = modelee(m, centre, demi, C["bandeau"], "sculpture")
+    bas, dedans, demi_az = C["fleuron"]
+    for azimut, haut in C["fleurons"]:
+        coque(m, [[bandeau(azimut + s * demi_az, bas, e) for s, e in ((-1, -dedans), (1, -dedans), (1, 0), (-1, 0))]],
+              "sculpture", bandeau(azimut, haut, -dedans / 2))
+    points, large, saillie = C["veine"]
+    veine(pieces["malepierre"], [(surface(az, h), (surface(az, h, 1.0) - surface(az, h)).normalized()) for az, h in points], large,
+          saillie, "malepierre")
+    for nom in ("sculpture", "ombre", "malepierre"):
+        tourner(pieces[nom], 0, Vector(C["pivot"]), (X, HAUT), C["penche"])
+    for rang in C["pierres"]:
+        c, (lx, ly, lz) = pave(G.primitives[rang])
+        calage(pieces["pierre"], c - HAUT * (lz / 2), min(lx, ly) / 2, lz, D["TROPHEE"]["calage"], a, "pierre")
+
+
+def sorcier(D, G, pieces, a):
+    """Un sorcier pétrifié d'après `SORCIER` : socle à deux corps, robe froncée et ceinture, capuche et son ombre, yeux ;
+    un bras levé, la main ouverte, l'autre en travers de la poitrine ; des veines de malepierre."""
+    S, m, vert = D["SORCIER"], pieces["sculpture"], pieces["malepierre"]
+    for rang, profil in S["socle"]:
+        profile(pieces["pierre"], G.primitives[rang], "h", profil, "pierre")
+    R = S["robe"]
+    stations = [(HAUT * z, (dx, dy), creux) for z, dx, dy, creux in R["stations"]]
+    robe = froncee(m, stations, R["plis"], R["pas"], a, "sculpture", HAUT * R["pointe"])
+    capuche = modelee(m, Vector(S["tete"]), S["demi_tete"], S["capuche"], "sculpture")
+    ombre_au_fond(pieces["ombre"], capuche, 1, S["face"], S["ombre"], -S["face"][-1] * S["demi_tete"][1])
+    x, y, z, rayon = S["yeux"]
+    for cote in COTES:
+        coque(vert, [[Vector((cote * x, y, z)) + X * (rayon * i) + HAUT * (rayon * k)
+                      for i, k in ((1, 0), (0, 1), (-1, 0), (0, -1))]], "malepierre", Vector((cote * x, y - rayon, z)))
+    for bras in S["bras"]:
+        for pointe, stations_du_bras in bras:
+            membre(m, [Vector(p) for p, _ in stations_du_bras], [(r, r) for _, r in stations_du_bras], FRONT, S["taille"],
+                   "sculpture", pointe)
+    large, saillie = S["veine"]
+    for points in S["veines"]:
+        chemin = []
+        for z, azimut in points:
+            i = max(i for i, (c, _, _) in enumerate(stations[:-1]) if c.z <= z)
+            part = (z - stations[i][0].z) / (stations[i + 1][0].z - stations[i][0].z)
+            p, q = (robe(stations[i], math.radians(azimut), e).lerp(robe(stations[i + 1], math.radians(azimut), e), part)
+                    for e in (0.0, 1.0))
+            chemin.append((p, (q - p).normalized()))
+        veine(vert, chemin, large, saillie, "malepierre")
+
+
+def jambes(D, G, pieces, a):
+    """Des jambes de colosse d'après `JAMBES` : socle à deux corps, deux pieds chaussés, deux jambes rompues à des
+    hauteurs inégales, leurs lanières, deux éclats tombés sur le socle."""
+    J, m = D["JAMBES"], pieces["sculpture"]
+    for rang, profil in J["socle"]:
+        profile(pieces["pierre"], G.primitives[rang], "h", profil, "pierre")
+    for rang, stations in J["jambes"]:
+        c, rayon, h = rond(G.primitives[rang])
+        pied = c - HAUT * (h / 2)
+        rompu(m, [pied + HAUT * z + FRONT * (rayon * y) for z, y, _ in stations], [(rayon * r, rayon * r) for _, _, r in stations],
+              X, J["taille"], J["cassure"], a, "sculpture")
+        membre(m, [pied + FRONT * (rayon * y) + HAUT * (rayon * z) for y, z, _, _ in J["pied"]],
+               [(rayon * du, rayon * dv) for _, _, du, dv in J["pied"]], X, J["taille"], "sculpture", assise=pied.z)
+        for z, part, epais in J["lanieres"]:
+            cercle(m, "z", tuple(pied + HAUT * z), rayon * part, epais, epais, J["taille"][0], "sculpture")
+    for pied, rayon, haut in J["eclats"]:
+        calage(m, Vector(pied), rayon, haut, D["TROPHEE"]["calage"], a, "sculpture")
+
+
 BATIR = {"statue": statue, "statue-d-ancetre-nain": ancetre, "gargouille": gargouille, "idole-chaos": idole, "urne": urne, "oeuf-dragon": oeuf,
-         "crane-monstre": crane_monstre, "trophee-cranes": trophee, "ossements": ossements}
+         "crane-monstre": crane_monstre, "trophee-cranes": trophee, "ossements": ossements, "cranes-aux-bougies": cranes_aux_bougies,
+         "trophee-de-piques": piques, "tete-de-colosse": tete_de_colosse, "statue-de-sorcier": sorcier,
+         "jambes-de-colosse": jambes}
 
 
 def construire(D, id_):
-    return geometrie.par_noeuds(D, id_, geometrie.par_materiau(D["MATERIAUX"][id_]), BATIR[id_])
+    return geometrie.par_noeuds(D, id_, geometrie.par_materiau(D["MATERIAUX"][id_], "flamme"), BATIR[id_])
 
 
 def elements(D):

@@ -1,0 +1,56 @@
+{
+  "schema": 3,
+  "categorie": "decor",
+  "cle": {
+    "prop": "pan-de-bibliotheque"
+  },
+  "liaison": {
+    "mode": "rigide"
+  },
+  "surfaces": [
+    {
+      "nom": "pierre",
+      "palette": "corps",
+      "matiere": "prop--pierre-atre"
+    },
+    {
+      "nom": "bois",
+      "palette": "bois",
+      "matiere": "prop--bois-chene"
+    },
+    {
+      "nom": "bleu",
+      "palette": "vitre",
+      "matiere": "prop--emaille"
+    },
+    {
+      "nom": "rouge",
+      "palette": "vet1",
+      "matiere": "prop--cire-a-cacheter"
+    },
+    {
+      "nom": "or",
+      "palette": "metal2",
+      "matiere": "prop--laiton-dore"
+    },
+    {
+      "nom": "violet",
+      "palette": "vet2",
+      "matiere": "prop--velours"
+    },
+    {
+      "nom": "cuir",
+      "palette": "cuir",
+      "matiere": "prop--cuir-tanne"
+    },
+    {
+      "nom": "papier",
+      "palette": "corps",
+      "matiere": "prop--papier"
+    }
+  ],
+  "glb": {
+    "sha256": "3b812b4f2d322c9d74601c7ae080a49ea94373408e48722a967686df9ef00027",
+    "octets": 436864
+  }
+}

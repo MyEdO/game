@@ -1,0 +1,13 @@
+{
+  "model": "decor--pan-de-mur-gothique-brise.glb",
+  "model_sha256": "c79afc5c35184c6825680f38ee8ba41765c876941702109acbaf7bdf2991b3c2",
+  "importe_le": "2026-12-23",
+  "licences": {},
+  "licences_de_pack": [
+    {
+      "fichier": "LICENSE-CC0-1.0-f6089cba01cb570a.txt",
+      "licence": "Creative Commons CC0 1.0 Universal"
+    }
+  ],
+  "packs_sources": []
+}

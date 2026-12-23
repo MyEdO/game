@@ -12,14 +12,14 @@ import math
 from mathutils import Vector
 
 import geometrie
-from geometrie import (ANGLES, AXES, BRAISES, COTES, CYLINDRE, HAUT, MAT, POTEAU, X, Y, appareil, autour, cap, chaine,
-                       charbons, cheville, claveau, clou, coque, decoupee, normales, pave, planche, profilee, rampant,
-                       rond, tournee)
+from geometrie import (ANGLES, AXES, BRAISES, COTES, CYLINDRE, HAUT, MAT, FRONT, POTEAU, X, Y, appareil, autour,
+                       cap, chaine, charbons, cheville, claveau, clou, coque, decoupee, normales, partage, pave, planche,
+                       profile, profilee, rampant, rond, tourne, tournee)
 from gabarit import NOEUD_EMISSIF
 from maille import poutre
 
 DECORS = ("cheminee", "cheminee-interieure", "clocheton", "arche-ruine", "escalier-bois", "stalle-ecurie", "grille",
-          "paravent")
+          "paravent", "portique-a-fronton", "beffroi", "estrade")
 
 
 def pan(m, milieu, dehors, u, du, dv, queue, assises, pierres, ecart, K, a):
@@ -539,8 +539,215 @@ def paravent(D, G, pieces, a):
                     P["broche"], cotes)
 
 
+def ecu(champ, bord, c, n, demi, epais, E):
+    """Un écu nu de centre `c`, de demi-largeur `demi`, tourné vers `n`, d'après `E` : son `contour`, son champ dans
+    `champ` (maille, matériau) devant sa bordure dans `bord`, plus grande d'`orle`."""
+    for (m, mat), part, faces in ((bord, 1 + E["orle"], (0.0, epais * 0.7)), (champ, 1.0, (0.0, epais))):
+        decoupee(m, [c + (X * x + HAUT * z) * (demi * part) for x, z in E["contour"]], n, faces, epais * 0.15, mat)
+
+
+def portique(D, G, pieces, a):
+    """Un portique à fronton d'après `PORTIQUE` : perron de trois degrés, quatre colonnes, entablement, fronton
+    et son écu nu, toit d'ardoises ; le passage libre dessous."""
+    P, m = D["PORTIQUE"], pieces["pierre"]
+    for rang in P["degres"]:
+        profile(m, G.primitives[rang], "h", P["degre"], "pierre")
+    for rang in P["colonnes"]:
+        tourne(m, G.primitives[rang], P["fut"], P["cotes"], "pierre")
+        f, r, h = rond(G.primitives[rang])
+        for z0, z1 in P["plinthes"]:
+            planche(m, Vector((f.x, f.y, f.z - h / 2 + h * z0)), Vector((f.x, f.y, f.z - h / 2 + h * z1)), X, Y, r * P["carre"], r * P["carre"], r * 0.1, "pierre")
+    profile(m, G.primitives[P["entablement"]], "h", P["corniche"], "pierre")
+    b, (bx, by, bz) = pave(G.primitives[P["entablement"]])
+    faite = max(pave(G.primitives[rang])[0].z + pave(G.primitives[rang])[1][2] / 2 for rang in P["fronton"])
+    pied, demi_b = b.z + bz / 2, bx / 2
+    monte = faite - pied
+    F = P["gable"]
+    coins = [Vector((b.x - demi_b * F["retrait"], b.y, pied - 0.02)), Vector((b.x + demi_b * F["retrait"], b.y, pied - 0.02)),
+             Vector((b.x, b.y, pied + monte * F["tete"]))]
+    decoupee(m, coins, FRONT, (-by / 2 * 0.96, by / 2 * F["tympan"]), 0.02, "pierre")
+    for s in COTES:
+        egout, crete = Vector((b.x + s * demi_b, b.y, pied)), Vector((b.x, b.y, faite))
+        fil = (egout - crete).normalized()
+        n = Y.cross(fil) if Y.cross(fil).z > 0 else -Y.cross(fil)
+        haut = monte * F["rampant"]
+        for y0, y1 in ((by / 2 * F["corniche"], by / 2 * (1 - F["onglet"] * (s > 0))), (-by / 2 * (1 - F["onglet"] * (s > 0)), -by / 2 * F["corniche"])):
+            q0, q1 = (p - n * (haut / 2) + FRONT * ((y0 + y1) / 2) for p in (crete, egout))
+            planche(m, q0, q1, Y, n, abs(y1 - y0) / 2, haut / 2, haut * 0.12, "pierre")
+        geometrie.ardoises(pieces["ardoise"], crete - n * (haut * 0.15), fil, FRONT, n,
+                           (egout - crete).length, by * F["corniche"], monte, P["ardoises"], a)
+    q, (qx, _, qz) = pave(G.primitives[P["ecu"]])
+    champ = Vector((q.x, (b + FRONT * (by / 2 * F["tympan"])).y, q.z + qz * F["ecu"][1]))
+    ecu((pieces["toile"], "toile"), (pieces["or"], "or"), champ, FRONT, qx / 2 * F["ecu"][0], by / 2 * (1 - F["tympan"]) * 0.95, D["ECU"])
+
+
+def horloge(pieces, c, u, n, rayon, H):
+    """Un cadran d'horloge de `rayon`, de centre `c` contre un mur de normale `n`, midi en haut, d'après `H` : ses
+    disques (rayon, saillie, matériau), ses `heures` et ses deux aiguilles (longueur, angle, largeur)."""
+    for part, saillie, nom in H["disques"]:
+        tournee(pieces[nom], c - n * 0.02, c + n * (rayon * saillie), u, HAUT, rayon * part, CYLINDRE, 28, nom)
+    fond = max(s for _, s, _ in H["disques"])
+
+    def trait(r0, r1, angle, large, e):
+        d = autour(HAUT, u, math.radians(angle))
+        poutre(pieces["ombre"], c + d * (rayon * r0) + n * (rayon * (fond + e / 2)), c + d * (rayon * r1) + n * (rayon * (fond + e / 2)),
+               rayon * large, rayon * e, n, "ombre")
+    r0, r1, large, e = H["heures"]
+    for k in range(12):
+        trait(r0, r1, 30 * k, large * (1.5 if k % 3 == 0 else 1), e)
+    for long, angle, large, e in H["aiguilles"]:
+        trait(-0.12, long, angle, large, e)
+
+
+def beffroi(D, G, pieces, a):
+    """Un beffroi d'après `BEFFROI` : soubassement, tour en assises harpées, ses meurtrières et ses deux cadrans,
+    corniche, chambre à jour sur quatre piles liées d'arcs, deux cloches sous leur poutre, flèche d'ardoises percée,
+    son épi et sa girouette."""
+    B, m, bois, ardoise = D["BEFFROI"], pieces["pierre"], pieces[MAT], pieces["ardoise"]
+    profile(m, G.primitives[B["socle"]], "h", B["plinthe"], "pierre")
+    c, cotes = pave(G.primitives[B["tour"]])
+    demi, lit, tete = cotes[0] / 2, c.z - cotes[2] / 2, c.z + cotes[2] / 2
+    appareil(m, c, cotes, lit, tete, B["parement"], D["TAILLE"], a, {})
+    profile(m, G.primitives[B["corniche"]], "h", B["moulure"], "pierre")
+    for rang, u, n in B["cadrans"]:
+        p, taille = pave(G.primitives[rang])
+        u, n = Vector(u), Vector(n)
+        horloge(pieces, c + n * demi + HAUT * (p.z - c.z), u, n, taille[2] / 2, D["HORLOGE"])
+    M = B["meurtriere"]
+    for u, n in ((X, FRONT), (Y, X), (X, -FRONT), (Y, -X)):
+        p = c + n * demi
+        contour = [p + u * (x * M["demi"]) + HAUT * (lit + M["bas"] + z * M["haut"] - c.z) for x, z in M["contour"]]
+        decoupee(pieces["ombre"], contour, n, (-0.02, 0.012), 0.004, "ombre")
+    piles = [pave(G.primitives[rang]) for rang in B["piles"]]
+    (_, (cote, _, haut)), sol = piles[0], piles[0][0].z - piles[0][1][2] / 2
+    for p, _ in piles:
+        profilee(m, Vector((p.x, p.y, sol - 0.02)), Vector((p.x, p.y, sol + haut)), (cote / 2, cote / 2), B["pile"], "pierre")
+    ecart, A = abs(piles[0][0].x), B["arc"]
+    vide = ecart - cote / 2
+    for u, n in ((X, Y), (Y, X)):
+        for s in COTES:
+            plan = Vector((c.x, c.y, sol)) + n * (s * ecart)
+            for cote_ in COTES:
+                courbe = [plan + u * (cote_ * vide * x) + HAUT * (haut * z) for x, z in A["contour"]]
+                decoupee(m, courbe, n, (-cote / 2 * A["epais"], cote / 2 * A["epais"]), 0.015, "pierre")
+            garde = plan + HAUT * (haut * A["garde"][0])
+            planche(m, garde - u * vide, garde + u * vide, n, HAUT, cote / 2 * 0.7, haut * A["garde"][1], 0.02, "pierre")
+    S = D["CLOCHETON"]["sonnerie"]
+    cloches = [G.primitives[rang] for rang in B["cloches"]]
+    centres = [rond(cloche)[0] for cloche in cloches]
+    fil = (centres[1] - centres[0]).normalized()
+    axe = Vector((c.x, c.y, sol + haut * B["joug"][0]))
+    portee = (centres[1] - centres[0]).length / 2 * B["joug"][1]
+    planche(bois, axe - fil * portee, axe + fil * portee, fil.cross(HAUT), HAUT, B["joug"][2], B["joug"][2], 0.02)
+    for cloche, p in zip(cloches, centres):
+        _, _, h = rond(cloche)
+        r = geometrie.apotheme(cloche)
+        tournee(pieces["bronze"], p - HAUT * (h / 2 * 0.9), p + HAUT * (h / 2), X, Y, r, S["robe"], 14, "bronze")
+        tournee(pieces["bronze"], p + HAUT * (h * 0.45), Vector((p.x, p.y, axe.z)), X, Y, r * 0.14, CYLINDRE, 6, "bronze")
+        tournee(pieces["ombre"], p - HAUT * (h / 2), p, X, Y, r * 0.2, S["poire"], 8, "ombre")
+    F = B["fleche"]
+    e0, e2 = pave(G.primitives[F["rangs"][0]]), pave(G.primitives[F["rangs"][-1]])
+    base, large = e0[0].z - e0[1][2] / 2, e0[1][0] / 2
+    pointe = Vector((c.x, c.y, e2[0].z + e2[1][2] / 2))
+    egout = base + F["sabliere"]
+    planche(m, Vector((c.x, c.y, base)), Vector((c.x, c.y, egout + 0.02)), X, Y, large * F["debord"], large * F["debord"], 0.02, "pierre")
+    creux = large * F["dessous"]
+    coque(bois, [[Vector((c.x + sx * creux, c.y + sy * creux, egout)) for sx, sy in ANGLES]], MAT, pointe - HAUT * F["ardoise"] * 4)
+    for u, n in ((X, FRONT), (Y, X), (X, -FRONT), (Y, -X)):
+        bas = Vector((c.x, c.y, egout)) + n * large
+        monte = pointe - bas
+        dehors = u.cross(monte).normalized()
+        dehors *= math.copysign(1, dehors.dot(n))
+        for rang in range(F["lits"]):
+            t0, t1 = rang / F["lits"], min(1.0, (rang + 1 + F["recouvrement"]) / F["lits"])
+            nombre = max(1, round(F["nombre"] * (1 - t0)))
+            bornes = partage(a, nombre, 0.18)
+            if rang % 2 and nombre > 1:
+                bornes = [0.0] + [(x0 + x1) / 2 for x0, x1 in zip(bornes, bornes[1:])] + [1.0]
+            for x0, x1 in zip(bornes, bornes[1:]):
+                x = (x0 + x1) - 1
+                if any(x_ - dx < x < x_ + dx and t_ <= rang <= t2 for x_, dx, t_, t2 in F["manque"]):
+                    continue
+                g0, g1 = (2 * x0 - 1) + F["jour"], (2 * x1 - 1) - F["jour"]
+                dessus = dehors * (F["ardoise"] * a.uniform(0.9, 1.2))
+                q = [bas + monte * t + u * (large * (1 - t) * g) for t, g in ((t0, g0), (t0, g1), (t1, g1), (t1, g0))]
+                leve = [dehors * 0, dehors * 0, dehors * (-F["ardoise"]), dehors * (-F["ardoise"])]
+                coque(ardoise, [[p + d - dehors * F["ardoise"] * 2 for p, d in zip(q, leve)], [p + d + dessus - dehors * F["ardoise"] * 2 for p, d in zip(q, leve)]], "ardoise")
+    r, bas_ = F["epi"]
+    tournee(pieces["or"], pointe - HAUT * bas_, pointe, X, Y, r, F["profil"], 8, "or")
+
+
+def estrade(D, G, pieces, a):
+    """Une estrade d'après `ESTRADE` : poteaux, plancher, planches de rive, degrés pris dans elle, garde-corps,
+    portique et bannière à l'écu nu, une proclamation."""
+    E, m = D["ESTRADE"], pieces[MAT]
+    c, (lx, ly, lz) = pave(G.primitives[E["corps"]])
+    sol, dessus = c.z - lz / 2, c.z + lz / 2
+    e, cote = lz * E["plancher"], lz * E["poteau"]
+    avant, arriere = ly / 2, -ly / 2
+
+    def p(x, y, z):
+        """Le point à `x` le long de l'estrade, à `y` vers son front, à `z` du sol."""
+        return Vector((c.x + x, c.y, sol + z)) + FRONT * y
+    x0, x1, fond = (part * lx / 2 for part in E["degres"]["place"])
+    n = E["degres"]["nombre"]
+    bornes = [-lx / 2 + lx * t for t in partage(a, E["planches"], 0.1)]
+    for g, d in zip(bornes, bornes[1:]):
+        bout = avant if (g + d) / 2 < x0 or (g + d) / 2 > x1 else avant - fond
+        planche(m, p((g + d) / 2, arriere, lz - e / 2), p((g + d) / 2, bout, lz - e / 2), X, HAUT, (d - g) / 2 * 0.97, e / 2, e * 0.12)
+    places = [(-lx / 2 + cote, y) for y in (avant - cote, 0, arriere + cote)] + [(lx / 2 - cote, y) for y in (avant - cote, 0, arriere + cote)]
+    places += [(x0 - cote, avant - cote), (x1 + cote, avant - cote), (x0 - cote, avant - fond), (x1 + cote, avant - fond), (0, arriere + cote),
+               (-lx / 4, avant - cote)]
+    for x, y in places:
+        planche(m, p(x, y, 0), p(x, y, lz - e), X, Y, cote, cote, cote * 0.15)
+    r = cote * 0.35
+    for z0, z1 in E["rives"]:
+        z, dv = lz * (z0 + z1) / 2, lz * (z1 - z0) / 2 * 0.96
+        for q0, q1, u in ((p(-lx / 2 + cote, avant - cote * 1.3, z), p(x0 - cote, avant - cote * 1.3, z), Y),
+                          (p(x1 + cote, avant - cote * 1.3, z), p(lx / 2 - cote, avant - cote * 1.3, z), Y),
+                          (p(-lx / 2 + cote, arriere + cote, z), p(lx / 2 - cote, arriere + cote, z), Y),
+                          (p(-lx / 2 + cote * 1.3, arriere + cote, z), p(-lx / 2 + cote * 1.3, avant - cote, z), X),
+                          (p(lx / 2 - cote * 1.3, arriere + cote, z), p(lx / 2 - cote * 1.3, avant - cote, z), X)):
+            planche(m, q0, q1, u, HAUT, r, dv, r * 0.2)
+    for k in range(n):
+        z, y0, y1 = (lz - e) * (k + 1) / (n + 1), avant - fond * k / n, avant - fond * (k + 1) / n
+        planche(m, p(x0, (y0 + y1) / 2, z), p(x1, (y0 + y1) / 2, z), Y, HAUT, (y0 - y1) / 2 * 1.08, e / 2, e * 0.12)
+        planche(m, p(x0, y1 + r, z / 2), p(x1, y1 + r, z / 2), Y, HAUT, r, z / 2 - e * 0.3, r * 0.2)
+    for rang in E["mats"]:
+        profile(m, G.primitives[rang], "h", POTEAU, MAT)
+    profile(m, G.primitives[E["traverse"]], "x", ((0.0, 1.0, 1.0, 0.2), (1.0, 1.0, 1.0, 0.2)), MAT)
+    B = E["banniere"]
+    t, (tx, ty, tz) = pave(G.primitives[B["rang"]])
+    haut, ondes = t.z + tz / 2, []
+    for z in range(B["pas"][1] + 1):
+        ligne = []
+        for k in range(B["pas"][0] + 1):
+            u = k / B["pas"][0]
+            chute = tz * (1 - B["dechire"][k]) * z / B["pas"][1]
+            ligne.append(Vector((t.x + tx * (u - 1 / 2), t.y + ty * B["pli"] * math.sin(2 * math.pi * B["plis"] * u) * (0.3 + 0.7 * z / B["pas"][1]), haut - chute)))
+        ondes.append([q + Y * (ty * 0.15) for q in ligne] + [q - Y * (ty * 0.15) for q in reversed(ligne)])
+    coque(pieces["toile"], ondes, "toile")
+    ecu((pieces["fond"], "fond"), (pieces["or"], "or"), Vector((t.x, t.y, haut - tz * B["ecu"][0])) + FRONT * (ty * 0.5), FRONT, tx / 2 * B["ecu"][1], ty * 0.9,
+        D["ECU"])
+    g, (gx, gy, gz) = pave(G.primitives[E["garde"]])
+    demi = gy / 2 * 0.8
+    for part in E["balustres"]:
+        x = g.x + gx * (part - 1 / 2)
+        planche(m, Vector((x, g.y, dessus - e)), Vector((x, g.y, g.z + gz / 2)), X, Y, demi, demi, demi * 0.2)
+    for z in E["lisses"]:
+        q = Vector((g.x, g.y, dessus + (g.z + gz / 2 - dessus) * z))
+        planche(m, q - X * (gx / 2), q + X * (gx / 2), Y, HAUT, demi * 1.1, demi, demi * 0.2)
+    x, z, du, dv = E["avis"]
+    q = p(x * lx / 2, avant - cote * 0.5, lz * z)
+    planche(pieces["papier"], q - HAUT * (lz * dv), q + HAUT * (lz * dv), X, Y, lz * du, cote * 0.52, 0.004, "papier")
+    for k in range(4):
+        w = q + HAUT * (lz * dv * (0.6 - 0.35 * k)) + FRONT * (cote * 0.52)
+        planche(pieces["ombre"], w - X * (lz * du * 0.7), w + X * (lz * du * 0.7), Y, HAUT, 0.003, 0.012, 0.001, "ombre")
+
+
 BATIR = {"cheminee": cheminee, "cheminee-interieure": atre, "clocheton": clocheton, "arche-ruine": arche,
-         "escalier-bois": escalier, "stalle-ecurie": stalle, "grille": grille, "paravent": paravent}
+         "escalier-bois": escalier, "stalle-ecurie": stalle, "grille": grille, "paravent": paravent,
+         "portique-a-fronton": portique, "beffroi": beffroi, "estrade": estrade}
 
 
 def construire(D, id_):
