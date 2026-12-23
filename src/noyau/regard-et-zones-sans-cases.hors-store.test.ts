@@ -24,7 +24,7 @@ import { moveEnv } from './monde/combatGeometry';
 import { bornesDeLaScene, espaceDeLaScene, pointDeChute } from './monde/espaceDeLaScene';
 import { corpsInterposes, couvertDuCoup, lineOfSightCover, pointVise, smokeZone, trajetSubi } from './monde/lineOfSight';
 import { baieDeLaPorte, cat, en, M, maison, villeDe } from '../scenes/fixtures/villeDEssai.testkit';
-import { basculerLaPorteBatie, type Scene, type SceneEntity } from './monde/scene';
+import { basculerLaPorteBatie, emptyScene, type Scene, type SceneEntity } from './monde/scene';
 import { positionPosee } from './monde/spawn';
 import { casesCouvrent, casesDeLaZdE, clampZoneTiles, discTiles, wallTiles, zoneTraversee, type BattleZone } from './monde/zones';
 import { connaissanceDuGroupe, corpsEnVue } from './visionDuGroupe';
@@ -202,6 +202,13 @@ describe('la Dispersion', () => {
   it('retombe à l’étage d’où l’on lançait, dans la rue au-delà de ses murs', () => {
     const scene = bati([maison('m', M_10_20)]);
     expect([en(16, 12), en(16, 5)].map((p) => pointDeChute(scene, p, en(12, 12, 1), cat).z)).toEqual([1, 0]);
+  });
+
+  it('sur une grille aussi : l’étage où il y a un plancher, la case nue du sol au-delà', () => {
+    const scene = emptyScene('grille', 6, 6), tiles = scene.layers[0].tiles.map((t, i) => (i % 6 < 3 ? t : 'vide'));
+    scene.layers.push({ ...scene.layers[0], z: 1, tiles, height: tiles.map(() => 3) });
+    const chute = (x: number, z: number) => pointDeChute(scene, { x, y: 2 }, { x: 1, y: 2, z }, cat);
+    expect([chute(2, 1), chute(4, 1), chute(2, 0)]).toEqual([{ x: 2, y: 2, z: 1 }, { x: 4, y: 2 }, { x: 2, y: 2 }]);
   });
 });
 

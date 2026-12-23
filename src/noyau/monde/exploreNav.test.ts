@@ -52,6 +52,12 @@ describe('exploreMoveDest — case d’arrivée partagée survol/clic (explorati
     expect(exploreMoveDest(sc, { x: 5, y: 6 }, { x: 5, y: 5 }), 'à portée non plus : on y va').toEqual({ x: 5, y: 5 });
   });
 
+  it('personnage à l’étage : on s’approche à son étage', () => {
+    const sc = sceneWith([{ id: 'garde', kind: 'personnage', creature: { id: 'humain' }, pos: { x: 5, y: 5 }, z: 1 }]);
+    sc.layers.push({ ...sc.layers[0], z: 1, height: sc.layers[0].tiles.map(() => 3) });
+    expect(exploreMoveDest(sc, { x: 1, y: 1, z: 1 }, { x: 5, y: 5, z: 1 })?.z).toBe(1);
+  });
+
   it('décor SOLIDE sans autre affordance : sa case est occupée, on s’en approche', () => {
     const tonneau: SceneEntity = { id: 'tonneau-1', kind: 'prop', pos: { x: 5, y: 5 }, decor: { id: 'tonneau' } };
     const sc = sceneWith([tonneau]);

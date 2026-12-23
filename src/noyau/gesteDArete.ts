@@ -19,7 +19,7 @@ import { espaceDeLaScene } from './monde/espaceDeLaScene';
 import { rayonDuCorps } from './monde/footprint';
 import { inBattleId, meneurDeboutDuMonde, estDebout, porteurParId } from './monde/combatants';
 import { garanti } from '../lib/garanti';
-import { mobileDuTour, type RefusDuTour } from './combatFlow';
+import { mobileDuTour, refusDuTour } from './combatFlow';
 import { isMount, isRider, movementRemaining } from './mount';
 import { regle } from '../data/schemas/catalogue/catalogue';
 import type { BatchParticipant, CascadeStep, ChuteVolontaire } from './pendings';
@@ -75,24 +75,6 @@ export const aretesOffertes = (aretes: readonly AreteUtilisable[], ouverts: bool
 export type VerdictGeste = { mobile: Combatant; case: Pt } | { refus: RaisonDuRefus };
 /** Geste accordé : le mobile, sa case, et le monde où il se joue — `battle` nul hors combat. */
 export type GesteOuvert = { mobile: Combatant; case: Pt; scene: Scene; battle: BattleState | null };
-
-/** Les refus du préfixe de tout déplacement de combat (`mobileDuTour`) qui nomment son mobile. */
-const REFUS_DU_MOBILE = {
-  nonControle: 'pasLaMain',
-  montureEnFuite: 'montureEmportee',
-  engage: 'doitSeDesengager',
-  mouvementEpuise: 'mouvementEpuise',
-  mouvementEntrelace: 'mouvementEntrelace',
-} as const satisfies Record<Exclude<RefusDuTour, 'combatFini' | 'designation' | 'sansActeur'>, RaisonDuRefus['motif']>;
-
-function refusDuTour({ refus, mobile }: { refus: RefusDuTour; mobile?: Combatant }): RaisonDuRefus {
-  switch (refus) {
-    case 'combatFini': return { motif: 'combatTermine' };
-    case 'designation': return { motif: 'actionArmee' };
-    case 'sansActeur': return { motif: 'aucunActif' };
-    default: return { motif: REFUS_DU_MOBILE[refus], qui: nomDe(garanti(mobile, refus, 'mobile du tour refusé')) };
-  }
-}
 
 /** Le motif d'un plan de franchissement refusé (`fallMove.ts:RefusFranchissement`). */
 const REFUS_FRANCHISSEMENT = {

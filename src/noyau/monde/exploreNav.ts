@@ -105,7 +105,7 @@ export function exploreMoveDest(sc: Scene, partyPos: Pt, tile: Pt, cat: Catalogu
   const ent = entites.find((e) => estUtilisable(sc, e, undefined, cat) || e.kind === 'personnage' || (e.kind === 'prop' && occupe));
   if (ent) {
     if (aPorteeDe(sc, partyPos, ent, cat)) return null; // déjà à portée → interaction/échange/badaud sur place
-    return adjacentWalkable(sc, sc.deplacement === 'libre' ? { ...ent.pos, z: ent.z } : ent.pos, partyPos, cat);
+    return adjacentWalkable(sc, { ...ent.pos, z: ent.z }, partyPos, cat);
   }
   // Déplacement simple : on renvoie la case cliquée telle quelle. Le franchissement vertical s'auto-dérive
   // du relief le long du chemin (`pathTo` via `surfaceLink` — rampe/falaise), sans escalier explicite.

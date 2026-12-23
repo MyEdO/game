@@ -22,7 +22,8 @@ import { portalsForParty, portesBatiesAuContact, type PorteBatie, type RoomPorta
 import { espaceDeLaScene, type CorpsEnPlace } from './monde/espaceDeLaScene';
 import { corpsEnPlace } from './monde/combatGeometry';
 import { rayonDeLEntite, rayonDuCorps } from './monde/footprint';
-import { activeCombatant } from './combatFlow';
+import { activeCombatant, actifDuTour, refusDuTour } from './combatFlow';
+import type { RaisonDuRefus } from '../engine/journal';
 import type { IdDePorte } from './designations';
 
 /** Le pas du groupe vers `pt` est-il une MARCHE : un seul pas depuis sa place (`dUnPas`, la connectivité du
@@ -130,6 +131,13 @@ export function portesDuMobile(s: Pick<Jeu, 'scene' | 'mode' | 'partyPos' | 'bat
   return s.scene && depuis ? [...portalsForParty(s.scene, depuis, catalogueDu(s)), ...portesBatiesAuContact(s.scene, depuis, catalogueDu(s))] : [];
 }
 
+/** Ce qui défend au siège d'actionner une porte : en combat, l'actif qu'il ne mène pas (`actifDuTour`) ; `null` sinon.
+ *  Sans coût : LDB 13 l.106 ; CRB 034 l.39. */
+export function refusDeLaPorte(s: Jeu): RaisonDuRefus | null {
+  const tour = s.mode === 'battle' && s.battle ? actifDuTour(s, s.battle) : null;
+  return tour && 'refus' in tour ? refusDuTour(tour) : null;
+}
+
 /** Les corps que porte une scène au déplacement libre : les combattants, hors combat le meneur, et les personnages que
  *  la bataille ne tient pas. */
 function corpsDuMonde(s: Jeu, scene: Scene, cat: Catalogue): CorpsEnPlace[] {
@@ -232,6 +240,8 @@ export function creerActionsDeMarche(get: Get, set: Set) {
     actionnerLaPorte: (porte) => {
       const { scene, mode, dialogue, catalogue } = get();
       if (dialogue || !scene) return false;
+      const refus = refusDeLaPorte(get());
+      if (refus) { refuserGeste(get, set, refus); return false; }
       const portail = portesDuMobile(get()).find((p) => p.id === porte);
       if (!portail) { refuserGeste(get, set, { motif: 'accesHorsDePortee' }); return false; }
       if (!porteActionnable(mode, portail)) {

@@ -1,8 +1,10 @@
 /**
- * Un combat entier sans cases (#7456) sur la rue du n° 48, IA contre IA, à graine : la porte du greffe s'ouvre, on monte sa
- * volée, on charge, on tire, on se replie, et tout finit à l'étage. Du premier Round au dernier, aucune lecture de la grille.
+ * Un combat entier sans cases (#7456) sur la rue du n° 48, IA contre IA, à graine : le joueur reprend la main le temps
+ * d'ouvrir la porte du greffe, on monte sa volée, on charge, on tire, on se replie, et tout finit à l'étage. Du premier
+ * Round au dernier, aucune lecture de la grille.
  */
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { resetCadence, setCadence } from '../engine/cadence';
 import * as grille from '../engine/grid';
 import { estContinue, type Echelle } from '../geometry/grid';
 import { catalogueDeLaPartie } from '../hote/contenu';
@@ -17,7 +19,7 @@ import * as chemins from './monde/path';
 import * as cases from './monde/scene';
 import * as zones from './monde/zones';
 
-afterEach(() => { vi.restoreAllMocks(); });
+afterEach(() => { vi.restoreAllMocks(); resetCadence(); });
 
 /** Chaque lecteur de cases, qui lève quand `lit` le dit de son appel. */
 function interdire<M extends object>(module: M, noms: readonly (keyof M & string)[], lit: (args: unknown[]) => boolean): void {
@@ -55,7 +57,11 @@ function jouer(graine: number) {
         chargeALEtage ||= e.evenement.kind === 'charge' && !!actif?.pos?.z;
       }
       const porte = !porteOuverte && actif?.kind === 'heros' && portesDuMobile(etat)[0];
-      if (porte) porteOuverte = envoyerLIntention(partie, { type: 'actionnerLaPorte', args: [porte.id] }).issue === 'appliquee';
+      if (!porte) return;
+      setCadence('manuel');
+      envoyerLIntention(partie, { type: 'actionnerLaPorte', args: [porte.id] });
+      setCadence('auto');
+      porteOuverte = portesDuMobile(partie.etat()).find((p) => p.id === porte.id)?.kind === 'door-open';
     },
   });
   partie.fermer();

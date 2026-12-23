@@ -31,7 +31,7 @@ import { EYE_H, RAYON_DE_L_OEIL_M } from './relief';
 import type { CheminsDepuis, Pt } from './path';
 import { regardDans, type Silhouette, type Voile, type VueDUnPoint } from './regard';
 import { reperesDuReleve } from './reperesDuReleve';
-import { heightAt, porteBatieOuverte, type Scene } from './scene';
+import { hauteurDe, heightAt, porteBatieOuverte, surfaceDAtterrissage, type Scene } from './scene';
 import { memoByRefDeps } from './sceneMemo';
 import { aUnCorpsSolide } from './sceneRules';
 import { contourAuRez, contoursDesDecors, FROLEMENT_DE_LA_VIS_M, type HorsDuTrajet, passagesDuCorps, toucheLeBati } from './volume/partsDesCases';
@@ -517,9 +517,13 @@ function espaceDuSocle(socle: Socle, portesOuvertes: ReadonlySet<string>): Espac
 /** La cote (m) où se pose un pied en `p`, sur une scène sans cases. */
 export const coteDuPied = (scene: Scene, p: PiedPose, cat: Catalogue = catalogueDuProcessus()): number => p.h ?? espaceDeLaScene(scene, cat).coteDe(p) ?? 0;
 
-/** Où tombe en `p` ce qui vole de la cote de `depuis` : au déplacement libre, l'étage de cette cote s'il va jusque-là. */
-export const pointDeChute = (scene: Scene | null, p: Point, depuis: PiedPose, cat: Catalogue = catalogueDuProcessus()): Pt =>
-  scene?.deplacement === 'libre' ? espaceDeLaScene(scene, cat).pointA(p, coteDuPied(scene, depuis, cat)) : p;
+/** Où tombe en `p` ce qui vole de la cote de `depuis` : l'étage de cette cote s'il va jusque-là, sinon le sol dessous. */
+export function pointDeChute(scene: Scene | null, p: Point, depuis: PiedPose, cat: Catalogue = catalogueDuProcessus()): Pt {
+  if (!scene) return p;
+  if (scene.deplacement === 'libre') return espaceDeLaScene(scene, cat).pointA(p, coteDuPied(scene, depuis, cat));
+  const appui = surfaceDAtterrissage(scene, p.x, p.y, hauteurDe(scene, depuis), undefined, undefined, cat);
+  return appui.kind === 'surface' && appui.to.z ? appui.to : p;
+}
 
 /** Le rectangle où tient tout ce qui se pose, au plan de la scène : la carte, ou ce que la marche couvre (`Espace.bornes`). */
 export function bornesDeLaScene(scene: Scene, cat: Catalogue = catalogueDuProcessus()): { x?: number; y?: number; w: number; h: number } {

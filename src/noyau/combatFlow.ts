@@ -2115,6 +2115,35 @@ export type MovementResolution =
 /** Les refus du PRÉFIXE commun à tout déplacement de combat (`mobileDuTour`). */
 export type RefusDuTour = Extract<MovementBlockReason, 'combatFini' | 'designation' | 'sansActeur' | 'nonControle' | 'montureEnFuite' | 'engage' | 'mouvementEpuise' | 'mouvementEntrelace'>;
 
+/** Les refus du préfixe de tout déplacement de combat (`mobileDuTour`) qui nomment son mobile. */
+const REFUS_DU_MOBILE = {
+  nonControle: 'pasLaMain',
+  montureEnFuite: 'montureEmportee',
+  engage: 'doitSeDesengager',
+  mouvementEpuise: 'mouvementEpuise',
+  mouvementEntrelace: 'mouvementEntrelace',
+} as const satisfies Record<Exclude<RefusDuTour, 'combatFini' | 'designation' | 'sansActeur'>, RaisonDuRefus['motif']>;
+
+/** Le refus du tour (`actifDuTour`, `mobileDuTour`), dit au joueur. */
+export function refusDuTour({ refus, mobile }: { refus: RefusDuTour; mobile?: Combatant }): RaisonDuRefus {
+  switch (refus) {
+    case 'combatFini': return { motif: 'combatTermine' };
+    case 'designation': return { motif: 'actionArmee' };
+    case 'sansActeur': return { motif: 'aucunActif' };
+    default: return { motif: REFUS_DU_MOBILE[refus], qui: nomDe(garanti(mobile, refus, 'mobile du tour refusé')) };
+  }
+}
+
+/** Le combattant actif, piloté à la main par ce siège : le porteur de tout geste du tour, action gratuite comprise. */
+export function actifDuTour(s: Jeu, battle: BattleState):
+  | { mobile: Combatant; case: Pt }
+  | { refus: Extract<RefusDuTour, 'combatFini' | 'sansActeur' | 'nonControle'>; mobile?: Combatant } {
+  if (battle.over) return { refus: 'combatFini' };
+  const active = activeCombatant(battle);
+  if (!active?.pos) return { refus: 'sansActeur' };
+  return controlsCombatant(s, active) ? { mobile: active, case: active.pos } : { refus: 'nonControle', mobile: active };
+}
+
 /**
  * PRÉFIXE de tout déplacement de combat : le combattant actif, piloté à la main par ce siège, peut-il
  * quitter sa case maintenant ? Partagé par le clic-sol (`resolveMovement`) et les gestes d'arête
@@ -2123,16 +2152,15 @@ export type RefusDuTour = Extract<MovementBlockReason, 'combatFini' | 'designati
 export function mobileDuTour(s: Jeu, battle: BattleState):
   | { mobile: Combatant; case: Pt }
   | { refus: RefusDuTour; mobile?: Combatant } {
-  if (battle.over) return { refus: 'combatFini' };
+  const tour = actifDuTour(s, battle);
+  if ('refus' in tour) return tour;
   if (battle.action !== null) return { refus: 'designation' };
-  const active = activeCombatant(battle);
-  if (!active?.pos) return { refus: 'sansActeur' };
-  if (!controlsCombatant(s, active)) return { refus: 'nonControle', mobile: active };
+  const { mobile: active } = tour;
   if (refusDeLaMontureEmportee(battle, active)) return { refus: 'montureEnFuite', mobile: active };
   if (adversairesEngages({ active, battle }).length) return { refus: 'engage', mobile: active };
   const mouvement = refusDuMouvement(battle, active, echelleDe(s.scene));
   if (mouvement) return { refus: mouvement, mobile: active };
-  return { mobile: active, case: active.pos };
+  return tour;
 }
 
 /**
