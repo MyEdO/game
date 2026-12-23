@@ -1,9 +1,11 @@
+import { auxDes, maladieAuxDes } from '../engine/maladie.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { seedBattleRng } from './battleRng';
 import {
-  resolveShoreLeaveDesertion,
+  desDeLaDesertion,
+  deserter,
   semainesDuConseil,
   choixDePaieOuverts,
   resolveVesselWeek,
@@ -20,14 +22,14 @@ import { WORLD_STEP_OWNER } from './pendings';
 import { creditBourse, partyMoneyTotal } from './bourseFlow';
 import { MINUTES_PER_DAY, campaignStart, dayIndex, minutesParSemaine } from '../engine/clock';
 import { applyEffects } from './combatEffects';
-import { makeRNG } from '../engine/dice';
+import { makeRNG, type RNG } from '../engine/dice';
+import { roulerLeDeNu } from './cascade';
 import { toBrass, fromBrass, type Money } from '../engine/money';
 
 import { tousLesHerosDeScenario } from '../scenes/test-scenarios/_heros';
 import { setCadence } from '../engine/cadence';
 import { fixtureText } from '../i18n/fixtureText';
 import { contractDisease, contagiousDiseases, applyContraction } from '../engine/disease';
-import { deFixe } from '../engine/dice.testkit';
 import { jaugeDuMoral } from '../engine/crewMorale';
 import { facteurDeLaJauge, palierDeLaJauge } from '../engine/jauges';
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
@@ -139,7 +141,7 @@ describe('#4058 — « La maladie fait rage au sein de l’équipage » (MDG 14 
   function uneSemaineMalade(maladie: string, incubation: number): void {
     const [pj] = banc.getState().party;
     banc.setState({
-      party: [{ ...pj, diseases: [contractDisease(maladie, deFixe(1), { incubation, duration: 30 })!] }],
+      party: [{ ...pj, diseases: [contractDisease(maladie, { incubation, duration: 30 })!] }],
       vessel: { uid: 'navire-1', vehicleId: 'barque-fluviale', jauges: moralDeTest() },
     });
     banc.getState().avancerLeTemps(8 * MINUTES_PER_DAY);
@@ -187,8 +189,8 @@ describe('#4243 — l’équipage PNJ, porteur collectif : « La maladie fait ra
   function equipageMalade(maladie: string, incubationJours?: number): void {
     banc.setState({ vessel: { uid: 'navire-1', vehicleId: 'barque-fluviale', jauges: moralDeTest(), recueillisSansSolde: [{ roleId: 'mousse', count: 15 }] } });
     const e = equipage()!;
-    if (incubationJours === undefined) applyContraction(e.porteur, maladie, false, makeRNG(1), 0);
-    else e.porteur.diseases = [contractDisease(maladie, makeRNG(1), { incubation: incubationJours })!];
+    if (incubationJours === undefined) applyContraction(e.porteur, maladie, false, auxDes(makeRNG(1)), 0);
+    else e.porteur.diseases = [maladieAuxDes(maladie, makeRNG(1), { incubation: incubationJours })!];
     e.ecrire();
     banc.getState().avancerLeTemps(8 * MINUTES_PER_DAY);
   }
@@ -213,7 +215,7 @@ describe('#4243 — l’équipage PNJ, porteur collectif : « La maladie fait ra
   it('effectif PNJ à 0 → le collectif est vidé et n’est plus énuméré', () => {
     banc.setState({ vessel: { uid: 'navire-1', vehicleId: 'barque-fluviale', jauges: moralDeTest(), recueillisSansSolde: [{ roleId: 'mousse', count: 15 }] } });
     const e = equipage()!;
-    applyContraction(e.porteur, 'scorbut', false, makeRNG(1), 0);
+    applyContraction(e.porteur, 'scorbut', false, auxDes(makeRNG(1)), 0);
     e.ecrire();
     expect(banc.getState().vessel!.porteurDeLEquipage?.diseases).toHaveLength(1);
     applyVesselCrewLoss(banc.getState, banc.setState, 1000, () => 0, 'perte');
@@ -463,22 +465,28 @@ describe('Saut d’horloge long (MDG 14 l.143, l.293-302, #1652) — chaque sema
 describe('Désertion à la relâche à terre ACCORDÉE (MDG 14 l.192-202) — seuil du palier de Moral', () => {
   const lowVessel = () => banc.setState({ vessel: { uid: 'navire-1', vehicleId: 'cogue', jauges: moralDeTest({ score: 40 }), crew: [{ roleId: 'mousse', count: 15 }] } });
 
+  /** Joue les dés de la relâche accordée sur `rng`. */
+  const relacher = (rng: RNG) => {
+    const des = desDeLaDesertion(banc.getState);
+    return des ? deserter(banc.getState, banc.setState, garanti(roulerLeDeNu(des, rng).rangs, 'desertion', 'rangs')) : [];
+  };
+
   it('bande basse (canailles, seuil 16) → désertions DÉTERMINISTES au RNG semé, des inscrits en moins + ligne visible', () => {
     lowVessel();
-    const lines = resolveShoreLeaveDesertion(banc.getState, banc.setState, makeRNG(1));
+    const lines = relacher(makeRNG(1));
     const deserters = 15 - nombreDInscrits(banc.getState().vessel!);
     expect(deserters).toBeGreaterThan(0); // 15 inscrits × d100 ≤ 16
     const coque = coqueDuNavire();
     expect(lines).toEqual([entreeDeFait(coque, { genre: 'equipage', cible: coque.id, camp: 'groupe', raison: 'desertion', valeur: -deserters, effectif: banc.getState().party.length + 15 - deserters, nominal: 15 })]); // héros et inscrits restants, sur 15 places (MDG 12 l.21-35)
     // même graine → même compte (déterminisme)
     lowVessel();
-    resolveShoreLeaveDesertion(banc.getState, banc.setState, makeRNG(1));
+    relacher(makeRNG(1));
     expect(nombreDInscrits(banc.getState().vessel!)).toBe(15 - deserters);
   });
 
   it('bande haute (excellent équipage, sans seuil au-dessus de 75) → AUCUNE désertion', () => {
     banc.setState({ vessel: { uid: 'navire-1', vehicleId: 'barque-fluviale', jauges: moralDeTest({ score: 90 }), crew: [{ roleId: 'mousse', count: 15 }] } });
-    const lines = resolveShoreLeaveDesertion(banc.getState, banc.setState, makeRNG(1));
+    const lines = relacher(makeRNG(1));
     expect(lines).toEqual([]);
     expect(nombreDInscrits(banc.getState().vessel!)).toBe(15);
   });
@@ -494,7 +502,7 @@ describe('Désertion à la relâche à terre ACCORDÉE (MDG 14 l.192-202) — se
       expect([min, max]).toEqual([1, 100]);
       return ++jets === 2 ? 1 : 100;
     } };
-    resolveShoreLeaveDesertion(banc.getState, banc.setState, rng);
+    relacher(rng);
     expect(jets).toBe(3);
     expect(banc.getState().vessel).toMatchObject({ crew: [{ roleId: 'timonier', count: 1 }],
       recueillisSansSolde: [{ roleId: 'navigateur', count: 1 }],

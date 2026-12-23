@@ -1,3 +1,4 @@
+import { auxDes } from './maladie.testkit';
 /** LDB 20 l.145, l.212-215 ; EDOC 08 l.104-108 ; #1657 B2b */
 import { describe, it, expect } from 'vitest';
 import type { z } from 'zod';
@@ -149,7 +150,7 @@ describe('le moteur diffère l’épreuve écrite dans le nœud', () => {
       minutesLeft: 3 * MINUTES_PER_DAY, durationMinutes: 3 * MINUTES_PER_DAY,
     }] });
     const { specs, defer } = porteEntretien();
-    tickDisease(c, MINUTES_PER_DAY, desEnSuite([]), defer, undefined, undefined, cat);
+    tickDisease(c, MINUTES_PER_DAY, auxDes(desEnSuite([]), cat), defer, undefined, undefined, cat);
     expect(specs).toMatchObject([{
       kind: 'maladie-test-quotidien', difficulty, test,
       meta: { source: { kind: 'maladie', id: 'toxine-aigue-du-banc' }, symptomId: toxine, opsEchec },
@@ -158,10 +159,10 @@ describe('le moteur diffère l’épreuve écrite dans le nœud', () => {
 
   it('le Test quotidien déclaré sur la maladie remonte avec le symptôme mis en jeu', () => {
     const c = combattantDeTest({ diseases: [
-      contractDisease(maladieId, desEnSuite([]), { incubation: 0, duration: 30 }, cat)!,
+      contractDisease(maladieId, { incubation: 0, duration: 30 }, cat)!,
     ] });
     const { specs, defer } = porteEntretien();
-    tickDisease(c, MINUTES_PER_DAY, desEnSuite([]), defer, undefined, undefined, cat);
+    tickDisease(c, MINUTES_PER_DAY, auxDes(desEnSuite([]), cat), defer, undefined, undefined, cat);
     expect(specs).toMatchObject([{
       kind: 'maladie-test-quotidien', difficulty: 'intermediaire', test,
       meta: { source: { kind: 'maladie', id: maladieId }, symptomId: fievre, opsEchec: [aggravation] },

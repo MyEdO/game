@@ -6,7 +6,6 @@ import { describe, expect, it } from 'vitest';
 import { catalogueDeTest, idDeFixtureSousCatalogue, livreDe, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { contractDisease } from '../engine/disease';
-import { desDuTest } from '../engine/dice.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { itemFromTrappingById } from '../engine/items';
 import { catalogueDuBanc, ditParLeGeste, ouvrirLeBanc, type Banc } from './banc.testkit';
@@ -39,7 +38,7 @@ function avecLObjet(trappingId: string, equipped = false): Banc {
 }
 /** Le héros reprend des poux et use de l'objet ; rend le motif du refus, `null` s'il s'est joué. */
 function user(banc: Banc): unknown {
-  banc.getState().party[0].diseases = [contractDisease(poux, desDuTest, { incubation: 0 }, catalogue)!];
+  banc.getState().party[0].diseases = [contractDisease(poux, { incubation: 0 }, catalogue)!];
   return ditParLeGeste(banc, () => banc.actions.utiliserLObjet('objet')).refus;
 }
 

@@ -1,3 +1,4 @@
+import { maladieAuxDes } from '../engine/maladie.testkit';
 import { projeterLesEtats } from '../engine/conditions';
 import { poserLElan } from '../engine/elan';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
@@ -15,7 +16,6 @@ import { inBattleId } from './monde/combatants';
 import { touchActors } from './combatOrParty';
 import { entrerEnCarriere } from './partyFlow';
 import { seedBattleRng, battleRng } from './battleRng';
-import { contractDisease } from '../engine/disease';
 import { d10 } from '../engine/dice';
 import { effectiveChar } from '../engine/characteristics';
 import { applyExposureFailure } from '../engine/exposure';
@@ -28,6 +28,7 @@ import { readCorpus } from '../../scripts/guards/lib/sourceCorpus.mjs';
 import { porteDeTousLesProjets } from '../../scripts/guards/lib/porteDesProjets.mjs';
 import { analyserCorpus, ast, typescript, type FichierSource } from '../../scripts/guards/lib/dialecte.mjs';
 import type * as TS from 'typescript/ast';
+import { draineEtapes } from './cascade.testkit';
 import { sansDeclarationsDeMetadonnees } from '../../scripts/guards/lib/canonUnique.mjs';
 import { join, posix } from 'node:path';
 import { buildAdvancementView } from './monde/advancement';
@@ -82,7 +83,7 @@ describe('coutures du héros en combat (#2312)', () => {
       { type: 'inflictTrauma', trauma: { id: 'fracture-bras-mineure' }, location: 'brasD', heroId: id },
       { type: 'giveSin', amount: 1, heroId: id },
       { type: 'ops', on: 'groupe', ops: [{ op: 'px', amount: 10 }] },
-      { type: 'mealParty' },
+      { type: 'ops', on: 'groupe', ops: [{ op: 'nourrir' }] },
       { type: 'restoreFortune' },
       effetDArgentDuGroupe({ gold: 1 }),
     ];
@@ -101,9 +102,10 @@ describe('coutures du héros en combat (#2312)', () => {
     const cat = catalogueDuBanc({ 'psycho-acquisition-optionnelle': true });
     banc.recomposer(cat);
     let id = combat(); seedBattleRng(4242); jouer({ type: 'inflictDisease', disease: 'vers-de-carie', heroId: id });
+    draineEtapes(banc.getState, 9);
     const nouvD = [cbt(id).diseases?.find((d) => d.id === 'vers-de-carie'), tirages()];
     combat(); seedBattleRng(4242);
-    expect(nouvD).toEqual([contractDisease('vers-de-carie', battleRng()), tirages()]);
+    expect(nouvD).toEqual([maladieAuxDes('vers-de-carie', battleRng()), tirages()]);
 
     for (const graine of [1, 2, 3, 5, 8]) {
       id = combat(); seedBattleRng(graine); jouer({ type: 'ambitionLost', heroId: id });

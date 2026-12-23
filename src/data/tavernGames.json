@@ -694,6 +694,47 @@
     }
   },
   {
+    "id": "imperatrice-ecarlate",
+    "type": "tavernGames",
+    "label": "L'Impératrice écarlate",
+    "skill": {
+      "id": "pari"
+    },
+    "mode": "oppose",
+    "difficulty": "accessible",
+    "tieBreak": "remise",
+    "descRef": {
+      "book": "nuits-agitees-et-dures-journees",
+      "ch": "16",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "l-imperatrice-ecarlate",
+          "secOcc": 1,
+          "b0": 1,
+          "b1": 1,
+          "sum": "c5cee7a0431da59f"
+        }
+      ]
+    },
+    "specials": [
+      {
+        "effet": "difficulte",
+        "hasTalent": "tour-des-souvenirs",
+        "difficulty": "facile",
+        "source": {
+          "book": "nuits-agitees-et-dures-journees",
+          "page": 95,
+          "note": "NADJ 16 l.139"
+        }
+      }
+    ],
+    "source": {
+      "book": "nuits-agitees-et-dures-journees",
+      "page": 95
+    }
+  },
+  {
     "id": "pierres",
     "type": "tavernGames",
     "label": "Les pierres",
