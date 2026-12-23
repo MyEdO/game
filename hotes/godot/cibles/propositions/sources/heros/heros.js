@@ -1,4 +1,4 @@
-/* Héros : création, fiche et progression, images d'intention (#3935, #4411). Les fonds du gabarit du kit
+/* Héros : création et fiche, images d'intention (#3935, #4411). Les fonds du gabarit du kit
    (`DessinsDeLHote.fond`), que `../rendu.js` lui passe, par l'id de leur donnée : le ciel d'un signe astral, les objets du
    bagage. Maquette hors du jeu. */
 /* le ciel du signe astral : l'archer bandant son arc, au-dessus des toits */

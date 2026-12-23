@@ -117,7 +117,7 @@ function conversation(z: Zones, d: DessinsDeLHote, survol: string | undefined): 
   const [qui] = z['dialogue.heros'] ?? [], [orateur] = z['dialogue.orateur'] ?? [], [replique] = z['dialogue.replique'] ?? [];
   return fenetreDuBas(EXPLORATION.cadres[3].ruban, {
     gauche: qui && heros(qui, d),
-    centre: `<div class="reponses">${(z['dialogue.reponses'] ?? []).map((b, k) => reponse(b, k, d, survol)).join('')}</div>`,
+    centre: `<div class="reponses defile-au-besoin">${(z['dialogue.reponses'] ?? []).map((b, k) => reponse(b, k, d, survol)).join('')}</div>`,
     droite: autre({ type: 'entite', id: 'orateur', nom: orateur?.texte ?? '', ton: 'neutre', elements: [...(orateur?.page?.elements ?? []), ...(replique ? [{ ...replique, id: 'replique' }] : [])] }, d),
   }, []);
 }
@@ -126,7 +126,7 @@ function conversation(z: Zones, d: DessinsDeLHote, survol: string | undefined): 
 function charge(e: Entite, d: DessinsDeLHote): string {
   const enc = e.elements.find((x): x is Jauge => x.type === 'jauge');
   const plein = !!enc && enc.courant >= enc.max;
-  return `<div class="col">${portraitDe(e, d, 'menu')}<div class="q">${nom({ texte: esc(e.nom), taille: 'petit' })}${enc ? `<span class="chiffres${plein ? ' plein' : ''}">${esc(`${enc.libelle} ${enc.texte}`)}</span>${jauge(enc.courant / Math.max(1, enc.max), { teinte: plein ? 'cire' : 'or' })}` : ''}</div></div>`;
+  return `<div class="col" data-bulle="${esc(e.nom)}">${portraitDe(e, d, 'menu')}<div class="q">${nom({ texte: esc(e.nom), taille: 'petit' })}${enc ? `<span class="chiffres${plein ? ' plein' : ''}">${esc(`${enc.libelle} ${enc.texte}`)}</span>${jauge(enc.courant / Math.max(1, enc.max), { teinte: plein ? 'cire' : 'or' })}` : ''}</div></div>`;
 }
 
 /** Un objet trouvé (`c`) : son dessin, son nom, son Encombrement, puis une prise par preneur, celle qui le tient cochée. */
@@ -147,8 +147,8 @@ function fouille(z: Zones, e: Entite, d: DessinsDeLHote): string {
       ${texte ? `<p data-texte="butin récit">${esc(texte.texte)}</p>` : ''}
       ${argent ? `<div class="bourse">${sceau(d.icone('marchand/pieces'))}<span><b class="chiffres">${esc(argent.libelle)}</b> ${MOTS.repartis}</span></div>` : ''}
       ${reste ? `<div class="reste">${esc(reste.texte)}</div>` : ''}</div>`,
-    large: `<div class="partage" style="--heros:${charges.length}"><div class="tete-o rubrique">${MOTS.donner}</div>${charges.map((c) => charge(c, d)).join('')}${laisser ? `<div class="col laisser">${picto(d.icone('interface/fermer'), 15)}<b>${esc(laisser.libelle)}</b></div>` : ''}
-      ${objets.map((o) => objetAPartager(o, d)).join('')}</div>`,
+    large: `<div class="partage${charges.length > 4 ? ' serre' : ''}" style="--heros:${charges.length}"><div class="tete-o rubrique">${MOTS.donner}</div>${charges.map((c) => charge(c, d)).join('')}${laisser ? `<div class="col laisser">${picto(d.icone('interface/fermer'), 15)}<b>${esc(laisser.libelle)}</b></div>` : ''}
+      <div class="objets-trouves defile-au-besoin">${objets.map((o) => objetAPartager(o, d)).join('')}</div></div>`,
   }, (z['fenetre.gestes'] ?? []).map((g) => (g.type === 'bouton' ? bouton(g, d, 'geste') : dessinerLesElements([g], d))), { classe: 'fouille' });
 }
 

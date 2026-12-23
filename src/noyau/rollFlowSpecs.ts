@@ -29,7 +29,6 @@ import type {
   PendingSurgery,
   PendingCorruption,
   PendingAttack,
-  PendingHandGate,
   PendingDefense,
   PendingCast,
   PendingDisengage,
@@ -84,7 +83,6 @@ import { TestOutcome } from '../engine/testOutcome';
 import type { RollBreakdown } from '../engine/combat';
 import { battleRng } from './battleRng';
 import { d100 } from '../engine/dice';
-import { rollOups } from '../engine/oups';
 import { touchActors } from './combatOrParty';
 import { actorIn, inBattleId, porteurParId } from './monde/combatants';
 import { garanti } from '../lib/garanti';
@@ -175,10 +173,8 @@ import { rollCrewRole, forceCrewRole } from './shipManeuver';
 import { drDuCritiqueDeNavire } from '../engine/shipCritical';
 import {
   deDEtape,
-  maladresseCourante,
   poserLeDeDEtape,
   refusDuDeDEtape,
-  refusHorsDeLEtapeCourante,
   tirerLeDeDEtape,
   refusDuJetDEtape,
   toutResoudre,
@@ -263,11 +259,11 @@ export function rederiveAttack(resolveTrapping: TrappingResolver, scene: Scene |
     const sub = dd.substituteSkillId ? { base: dd.base, label: dd.label, skillId: dd.substituteSkillId } : undefined;
     const binome = combatants ? bouclierDuBinomeEnDefense(scene, combatants, target, cat) : undefined;
     return weapon.type === 'distance'
-      ? finishRanged(resolveTrapping, attacker, target, weapon, atk2, def, mode, { rng: battleRng(), fige: r.critLocation }, p.distanceTiles, p.location ?? undefined, [], r.parryWeapon, p.defenseEnv, sceneMetresPerTile(scene), compo, p.withhold, binome, cat)
-      : finishMelee(attacker, target, weapon, atk2, def, mode, { rng: battleRng(), fige: r.critLocation }, p.location ?? undefined, [], p.defenseEnv, dmgProxy, r.parryWeapon, p.withhold, sub, compo, binome, cat);
+      ? finishRanged(resolveTrapping, attacker, target, weapon, atk2, def, mode, { fige: r.critLocation }, p.distanceTiles, p.location ?? undefined, [], r.parryWeapon, p.defenseEnv, sceneMetresPerTile(scene), compo, p.withhold, binome, cat)
+      : finishMelee(attacker, target, weapon, atk2, def, mode, { fige: r.critLocation }, p.location ?? undefined, [], p.defenseEnv, dmgProxy, r.parryWeapon, p.withhold, sub, compo, binome, cat);
   }
   return rederivePassiveAttack(attacker, target, weapon, atk2, weapon.type === 'distance' ? 'distance' : 'melee',
-    { rng: battleRng(), fige: r.critLocation, catalogue: cat }, p.location ?? undefined, p.withhold, compo, dmgProxy);
+    { fige: r.critLocation, catalogue: cat }, p.location ?? undefined, p.withhold, compo, dmgProxy);
 }
 
 /** Arme avec laquelle cette Défense pare : la DÉCLARÉE (réglage `defense.armeDeParade`), sinon la main principale (`defaultParryWeapon`). Lue par le jet et par sa fenêtre,
@@ -288,7 +284,7 @@ function finishDefenseResult(s: Pick<Jeu, 'scene' | 'battle' | 'campaignNarratif
   const parry = parryWeaponOf(defender, p, cat);
   const atk = forcedOpposedAtk(p, def);
   // LDB 18 l.53 ; AA 07 l.32
-  const tirage = { rng: battleRng(), fige: p.result?.critLocation ?? p.critLocation };
+  const tirage = { fige: p.result?.critLocation ?? p.critLocation };
   // La Difficulté de l'attaque a été FIGÉE à l'ouverture de la fenêtre (`atkCompo`) : le jet est
   // antérieur, et son contexte (flanc/dos notamment) ne voyage pas jusqu'ici.
   return p.weapon.type === 'distance'
@@ -874,9 +870,6 @@ const testeDuTestEtendu = (p: PendingExtendedTest): TestDesigne => designeGarant
 export function ligneDuTestNomme(actor: Combatant, test: TestNomme, cat: Catalogue = catalogueDuProcessus()): RollLineParts {
   return rollLine({ actor, test, difficulty: test.difficulty }, cat);
 }
-
-/** Test de Dextérité de la main ensanglantée. AA 07 l.117 */
-const TEST_DE_LA_MAIN: TestDesigne = { characteristic: 'dexterite' };
 
 /** Le d100 du battle RNG jeté pour `jet` contre la cible d'une ligne (`rollLine`) : la cible que la fenêtre annonce est
  *  celle du jet. */
@@ -1513,18 +1506,6 @@ export const FLOWS = paresseux({
     },
   }),
 
-  /** MALADRESSE (LDB 14) de l'étape COURANTE (`jet:'maladresse'`) : le tirage sur le Tableau des Oups !, sans cible ni
-   *  influence ; sa clôture applique les Oups ! (`jetValider('maladresse')`). */
-  maladresse: () => makeRollFlow<PendingCascade, CascadeStep>({
-    key: 'pendingCascade',
-    multi: { slots: (p) => { const m = maladresseCourante(p); return m ? [m] : []; }, idOf: (st) => st.id, replace: remplacerLEtape, refusDuSlot: refusHorsDeLEtapeCourante },
-    cloture: (p) => (maladresseCourante(p) ? null : 'sansJet'),
-    rolled: (st) => !!st.maladresse?.result,
-    actor: (s, st) => (st.actorId ? porteurParId(s, st.actorId) : undefined),
-    resolve: (s, st) => (st.maladresse ? { maladresse: { ...st.maladresse, result: rollOups(battleRng(), catalogueDu(s), st.maladresse.tableau) } } : null),
-    outcome: (st) => sealOutcome(true, 0, st.maladresse?.result?.roll ?? 0, 100),
-  }),
-
   /**
    * Enfoncer une porte À PLUSIEURS (EDO 11 l.89-95) — flux multi PARALLÈLE (même fabrique que le
    * Contre-sort, métier = DÉGÂTS sur objet). Test : `valeurDEnfoncement` ; bilan du Round :
@@ -1638,7 +1619,7 @@ export const FLOWS = paresseux({
         if (slot.kind === 'touche') return { jet: jetPose(tr) };
         const t = p ? actorIn(s, p.moverId) : undefined;
         return actor && t ? { result: rederivePassiveAttack(actor, t, backstabWeapon(actor, get().catalogue), tr, 'melee',
-          { rng: battleRng(), fige: slot.result?.critLocation, catalogue: get().catalogue }, undefined, false, frozenDifficulty(slot.result?.attackerDetail)) } : null;
+          { fige: slot.result?.critLocation, catalogue: get().catalogue }, undefined, false, frozenDifficulty(slot.result?.attackerDetail)) } : null;
       },
     },
     resolve: (s, slot, actor, get, forced, p) => {
@@ -1661,7 +1642,7 @@ export const FLOWS = paresseux({
         const bDie = bestForcedRoll(ad.target);
         const atk2 = forcedTR({ porteur: actor.id, teste: attackTestOf(actor, weapon, 'melee', { cat: catalogueDu(s) }) }, bDie, cibleBrute(ad), Math.max(evaluateTest(bDie, cibleBrute(ad)).sl, 1));
         return { result: rederivePassiveAttack(actor, target, weapon, atk2, 'melee',
-          { rng: battleRng(), fige: slot.result?.critLocation, catalogue: get().catalogue }, undefined, false, frozenDifficulty(ad)) };
+          { fige: slot.result?.critLocation, catalogue: get().catalogue }, undefined, false, frozenDifficulty(ad)) };
       }
       return { result: resolveBackstabAttack(actor, target, battleRng(), get().catalogue) };
     },
@@ -1677,7 +1658,7 @@ export const FLOWS = paresseux({
         if (!target) return null;
         const atk2 = bumpSL(hydrateAttackTR(slot.result!.attackerDetail!, catalogueDu(s)), 1, getTestPolicy(catalogueDu(s)));
         return { result: rederivePassiveAttack(actor, target, backstabWeapon(actor, catalogueDu(s)), atk2, 'melee',
-          { rng: battleRng(), fige: slot.result!.critLocation, catalogue: catalogueDu(s) }, undefined, false, frozenDifficulty(slot.result!.attackerDetail)) };
+          { fige: slot.result!.critLocation, catalogue: catalogueDu(s) }, undefined, false, frozenDifficulty(slot.result!.attackerDetail)) };
       },
     },
   }),
@@ -1870,20 +1851,6 @@ export const FLOWS = paresseux({
       },
     },
     touch: touchActors,
-  }),
-
-  /** Main ensanglantée (AA 07 l.117) : Test de Dextérité Accessible (+20) PAR ACTION, AVANT d'ouvrir une
-   *  attaque avec l'arme tenue dans la main gatée. Vrai Test joueur → Résilience GLOBALE (LDB 17 l.68) via
-   *  la lentille (`caps.forced` + verbe `forcerLaReussite`) ; Chance « +1 DR » par `bumpSL`.
-   *  L'issue (RÉUSSITE → ouvre l'attaque ; ÉCHEC → `disarm` + Action consommée) vit dans `jetValider('mainEnsanglantee')`. */
-  mainEnsanglantee: () => makeRollFlow<PendingHandGate>({
-    key: 'pendingHandGate',
-    rolled: (p) => p.roll != null,
-    actor: (s, p) => porteurParId(s, p.attackerId),
-    caps: { forcer: true },
-    resolve: (_s, p) => jetPose(jetDeLaLigne({ porteur: p.attackerId, teste: TEST_DE_LA_MAIN }, p.ligne)) as Partial<PendingHandGate>, // ligne FIGÉE à l'ouverture
-    outcome: (p) => rollOutcome(p),
-    lens: flatRollLens((p) => p.success ? null : cibleDe(p), () => TEST_DE_LA_MAIN),
   }),
 
   /** Test de compétence interactif (Effet de scène `test`). `requireSL` = seuil de DR exigé. */

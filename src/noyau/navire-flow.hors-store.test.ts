@@ -9,7 +9,6 @@ import { emptyScene } from './monde/scene';
 import { portDuLieu, type WorldMap } from './worldMap';
 import { applyEffects, jouerFlowEntier, runFlow } from './combatEffects';
 import {
-  applyVesselCritical,
   buildSeaPlan,
   continueSeaDayAfterCascade,
   devisDAmelioration,
@@ -19,12 +18,13 @@ import {
   reparerAuPort,
   resolvePortArrival,
   runSeaDay,
-  vesselManann,
 } from './seaVoyageFlow';
 import { quitterLeLieu } from './lieuFlow';
 import { navireVise, opsDeRetourDEquipage } from './navireOps';
 import { reparationMaritime } from '../engine/seaNavigation';
-import { rollShipCritical } from '../engine/shipCritical';
+import { jouerLaFile, subirLesCritiques } from './critiqueDeNavire.testkit';
+import { setDesFixes } from '../engine/fixedDie';
+import { lireCritiqueDeNavire } from '../engine/shipCritical';
 import { makeRNG } from '../engine/dice';
 import { imposerLesD100, lesDesA } from './battleRng.testkit';
 import { WORLD_STEP_OWNER } from './pendings';
@@ -37,7 +37,7 @@ import { acheterAuMarche } from './cargaison.testkit';
 import { applierDe } from './cascade';
 import { conditionCtxDe, creditBourse, partyMoneyTotal } from './bourseFlow';
 import { daysPerYear, MINUTES_PER_DAY } from '../engine/clock';
-import { rollPortEvent, type ModificateurDuNavire } from '../engine/seaVoyage';
+import { rollPortEvent, scoreDHumeur, type ModificateurDuNavire } from '../engine/seaVoyage';
 import type { Jeu } from './etat';
 import { fixtureText } from '../i18n/fixtureText';
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
@@ -72,6 +72,7 @@ import { parserSousCatalogue } from '../data/schemas/catalogue/references';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { entreeDe, livreAugmente, regle } from '../data/schemas/catalogue/catalogue';
 import { texteRedige } from '../hote/journal.testkit';
+import { critiquesDeNavireDe } from '../engine/journal.testkit';
 import { lieuDeTest, regionDeTest } from '../engine/lieuDeTest.testkit';
 import { avecLaPosition, positionDuGroupe } from './compagnies';
 
@@ -160,17 +161,30 @@ describe('cible `navire` d’un EffectOp (#1652 G2 — MDG 15 l.83-125, l.152-15
 
   const surLeNavire = (ops: unknown[]): Effect => ({ type: 'ops', on: 'navire', ops } as never);
 
+  it('l’op qui suit un Coup critique attend le dernier dé de sa file (#6389)', () => {
+    applyEffects(get, set, [surLeNavire([
+      { op: 'shipCritical', location: 'coque', count: 2 },
+      { op: 'shipMorale', delta: { sign: -1, dice: { n: 0, sides: 10, plus: 3 } } },
+    ])]);
+    const moral = (): number => get().vessel!.morale.score;
+    const vus = [moral()];
+    while (get().pendingCascade) { avanceEtapeCascade(get, () => 3); vus.push(moral()); }
+    expect(vus).toEqual([75, 75, 72]);
+    expect(get().vessel!.criticals).toHaveLength(2);
+  });
+
   it('à quai : Blessures, Moral et Coup critique sur le navire de campagne, persistés sur `vessel`', () => {
     applyEffects(get, set, [surLeNavire([
       { op: 'wounds', amount: 5 },
       { op: 'shipMorale', delta: { sign: -1, dice: { n: 0, sides: 10, plus: 3 } } },
-      { op: 'manann', delta: { sign: 1, dice: { n: 0, sides: 10, plus: 4 } } },
+      { op: 'jauge', jauge: { id: 'humeur-de-manann' }, delta: { sign: 1, dice: { n: 0, sides: 10, plus: 4 } } },
       { op: 'shipCritical', location: 'coque', count: 1 },
     ])]);
+    expect(jouerLaFile(get)).toEqual(['critiqueDeNavire']);
     const v = get().vessel!;
     expect(v.wounds!.max - v.wounds!.current).toBe(5);
     expect(v.morale.score).toBe(72);
-    expect(v.manann!.score).toBe(4);
+    expect(scoreDHumeur(v.jauges, get().catalogue)).toBe(4);
     expect(v.criticals).toHaveLength(1);
   });
 
@@ -183,7 +197,7 @@ describe('cible `navire` d’un EffectOp (#1652 G2 — MDG 15 l.83-125, l.152-15
   });
 
   it('une table en ligne dont une rangée ne porte qu’un `delayed` d’op de navire se tire sur le navire, qui le programme (#5663)', () => {
-    const manann = { op: 'manann', delta: { sign: 1, dice: { n: 0, sides: 10, plus: 4 } } };
+    const manann = { op: 'jauge', jauge: { id: 'humeur-de-manann' }, delta: { sign: 1, dice: { n: 0, sides: 10, plus: 4 } } };
     const avant = get().scheduledEffects.length;
     applyEffects(get, set, [surLeNavire([{ op: 'rollTable', die: { n: 1, sides: 10 }, entries: [{ min: 1, max: 10, ops: [{ op: 'delayed', afterDays: 1, ops: [manann] }] }] }])]);
     expect(get().scheduledEffects.slice(avant).map(({ flow }) => flow)).toEqual([{ kind: 'effet', effet: expect.objectContaining({ type: 'ops', on: 'navire', ops: [manann] }) }]);
@@ -208,7 +222,7 @@ describe('Présages divins : seul un Prêtre ou une Nonne de Manann prie (MDG 15
     prier([]);
     jour('presage-divin-albatros');
     expect(etapeDePriere()).toBeUndefined();
-    expect(get().vessel!.manann!.score).toBeLessThan(0);
+    expect(scoreDHumeur(get().vessel!.jauges, get().catalogue)).toBeLessThan(0);
     expect(get().vessel!.morale.score).toBeLessThan(75);
   });
 
@@ -216,7 +230,7 @@ describe('Présages divins : seul un Prêtre ou une Nonne de Manann prie (MDG 15
     prier([{ talentId: 'beni', spec: 'manann', times: 1 }]);
     jour('presage-divin-albatros');
     expect(etapeDePriere()).toBeDefined();
-    expect(get().vessel!.manann?.score ?? 0).toBe(0);
+    expect(scoreDHumeur(get().vessel!.jauges, get().catalogue)).toBe(0);
     expect(get().vessel!.morale.score).toBe(75);
   });
 
@@ -224,16 +238,16 @@ describe('Présages divins : seul un Prêtre ou une Nonne de Manann prie (MDG 15
     prier([{ talentId: 'beni', spec: 'sigmar', times: 1 }]);
     jour('presage-divin-feu-bleu');
     expect(etapeDePriere()).toBeUndefined();
-    expect(get().vessel!.manann?.score ?? 0).toBe(0);
+    expect(scoreDHumeur(get().vessel!.jauges, get().catalogue)).toBe(0);
     expect(get().vessel!.morale.score).toBe(75);
   });
 
   it('la donnée porte la RAW : albatros −2d10 / −1d10, feu bleu +2d10 / +1d10, Prière Complexe', () => {
     const ops = (id: string) => JSON.stringify(seaEvents.boardEvents.entries.find((e) => e.id === id)?.consequence);
     expect(ops('presage-divin-albatros')).toContain('"difficulty":"complexe"');
-    expect(ops('presage-divin-albatros')).toContain('{"op":"manann","delta":{"sign":-1,"dice":{"n":2,"sides":10}}}');
+    expect(ops('presage-divin-albatros')).toContain('{"op":"jauge","jauge":{"id":"humeur-de-manann"},"delta":{"sign":-1,"dice":{"n":2,"sides":10}}}');
     expect(ops('presage-divin-albatros')).toContain('{"op":"shipMorale","delta":{"sign":-1,"dice":{"n":1,"sides":10}}}');
-    expect(ops('presage-divin-feu-bleu')).toContain('{"op":"manann","delta":{"sign":1,"dice":{"n":2,"sides":10}}}');
+    expect(ops('presage-divin-feu-bleu')).toContain('{"op":"jauge","jauge":{"id":"humeur-de-manann"},"delta":{"sign":1,"dice":{"n":2,"sides":10}}}');
     expect(ops('presage-divin-feu-bleu')).toContain('{"op":"shipMorale","delta":{"sign":1,"dice":{"n":1,"sides":10}}}');
   });
 });
@@ -274,7 +288,10 @@ describe('Navire et climat en grammaire (#1652 lot 2 — MDG 15)', () => {
     jour('ouragan');
     expect(etape('testDEquipage')?.label).toBe('Affaler les voiles');
     avanceEtapeCascade(get, () => 99);
+    setDesFixes(true);
+    expect(jouerLaFile(get, { critique: 2 })).toEqual(['critiqueDeNavire', 'critiqueDeNavire', 'critiqueDeNavire']);
     expect(get().vessel!.criticals).toHaveLength(3);
+    expect(critiquesDeNavireDe(get().travelPlan!.sea!.lines), 'le relevé du jour les dit').toHaveLength(3);
   });
 
   it('Ouragan : chaque membre jette son Test individuel Difficile (–20), aucun DR plat sur le total (l.144 ; MDG 14 l.13)', () => {
@@ -1009,13 +1026,12 @@ describe('Voyage rapide en grammaire (#1652 lot 5 — MDG 15 l.33-37, l.49-51)',
 
   it('`shipCritical.equipageEpargne` : le Critique tombe sans Dégâts à l’équipage exposé (l.49-51)', () => {
     set({ travelPlan: buildSeaPlan(get, 'r1', lieuDeTest('A'), lieuDeTest('B'), carte.routes[0])!, party: get().party.map((h, i) => (i === 0 ? { ...h, shipStation: 'pont' } : h)) });
-    const crit = () => rollShipCritical('coque', makeRNG(1), 3);
-    expect(crit().crewHit, 'prémisse : « Coque dégradée » frappe le pont').toBeDefined();
-    applyVesselCritical(get, set, crit(), true);
+    expect(lireCritiqueDeNavire('coque', 3).crewHit, 'prémisse : « Coque dégradée » frappe le pont').toBeDefined();
+    subirLesCritiques({ getState: get, setState: set }, { file: ['coque'], equipageEpargne: true }, { critique: 3 });
     expect(get().pendingCascade).toBeNull();
     expect(get().vessel!.criticals).toHaveLength(1);
-    applyVesselCritical(get, set, crit());
-    expect(get().pendingCascade).not.toBeNull();
+    subirLesCritiques({ getState: get, setState: set }, { file: ['coque'] }, { critique: 3 });
+    expect(get().pendingCascade?.participants[get().pendingCascade!.cursor]?.kind, 'le pont passe son Test').toBe('testDeclencheEnBande');
   });
 });
 
@@ -1045,7 +1061,7 @@ describe('Bourse du groupe et valeurs liées (#1652 lot 6, MyEdO/game#5489 — M
   const BENEDICTION: Flow = {
     kind: 'choix', invite: 'Payer la bénédiction',
     prix: prixAuGroupe({ tire: 'benediction', de: { sum: [{ times: { of: { dice: { n: 1, sides: 10 } }, factor: 240 } }, { times: { of: { tailleDuNavire: true }, factor: 12 } }] } }),
-    oui: RIEN, non: surLeNavire([{ op: 'manann', delta: { sign: -1, dice: { n: 4, sides: 10 } } }]),
+    oui: RIEN, non: surLeNavire([{ op: 'jauge', jauge: { id: 'humeur-de-manann' }, delta: { sign: -1, dice: { n: 4, sides: 10 } } }]),
   };
   /** Des droits à 10 % de la valeur de la cargaison, sans tirage, sinon la cale saisie. */
   const DROITS: Flow = {
@@ -1120,7 +1136,7 @@ describe('Bourse du groupe et valeurs liées (#1652 lot 6, MyEdO/game#5489 — M
     valeurs(3);
     expect(choixOuvert()!.options!.map((o) => o.label)).toEqual(ouiOuNon(formatMoney(fromBrass(3 * 240 + 25 * 12))).map((o) => o.label));
     tranche('Payer la bénédiction', true);
-    expect([12 * 240 - enSous(), get().vessel!.manann?.score ?? 0]).toEqual([3 * 240 + 25 * 12, 0]);
+    expect([12 * 240 - enSous(), scoreDHumeur(get().vessel!.jauges, get().catalogue)]).toEqual([3 * 240 + 25 * 12, 0]);
   });
 
   it('refuser le prix joue la branche « non », la bourse reste', () => {
@@ -1129,8 +1145,8 @@ describe('Bourse du groupe et valeurs liées (#1652 lot 6, MyEdO/game#5489 — M
     valeurs(3);
     tranche('Payer la bénédiction', false);
     expect(enSous()).toBe(12 * 240);
-    expect(get().vessel!.manann!.score).toBeLessThanOrEqual(-4);
-    expect(get().vessel!.manann!.score).toBeGreaterThanOrEqual(-40);
+    expect(scoreDHumeur(get().vessel!.jauges, get().catalogue)).toBeLessThanOrEqual(-4);
+    expect(scoreDHumeur(get().vessel!.jauges, get().catalogue)).toBeGreaterThanOrEqual(-40);
   });
 
   it('une bourse sous le prix (2 CO < 1 CO + 25 pistoles) n’offre pas de payer : la branche « non » se joue', () => {
@@ -1139,7 +1155,7 @@ describe('Bourse du groupe et valeurs liées (#1652 lot 6, MyEdO/game#5489 — M
     valeurs(1);
     expect(choixOuvert()).toBeUndefined();
     expect(enSous()).toBe(2 * 240);
-    expect(get().vessel!.manann!.score).toBeLessThan(0);
+    expect(scoreDHumeur(get().vessel!.jauges, get().catalogue)).toBeLessThan(0);
   });
 
   it('la rançon payée ramène les MÊMES marins enlevés', () => {
@@ -1510,8 +1526,8 @@ describe('Combat en mer à issue (#1652 lot 8 — MDG 15 l.136-139, l.142-143, l
     expect(consequence('triton')).toEqual(surLeNavire([{ // l.136-139
       op: 'combatEnMer', adversaire: { id: 'triton', nombre: 1 },
       victoire: surLeNavire([{ op: 'rollTable', die: { n: 1, sides: 10 }, entries: [
-        { min: 1, max: 5, ops: [{ op: 'manann', delta: { sign: 1, ...d(2, 10) } }] },
-        { min: 6, max: 10, ops: [{ op: 'manann', delta: { sign: -1, ...d(2, 10) } }] },
+        { min: 1, max: 5, ops: [{ op: 'jauge', jauge: { id: 'humeur-de-manann' }, delta: { sign: 1, ...d(2, 10) } }] },
+        { min: 6, max: 10, ops: [{ op: 'jauge', jauge: { id: 'humeur-de-manann' }, delta: { sign: -1, ...d(2, 10) } }] },
       ] }]),
     }]));
     expect(consequence('puissant-monstre-marin')).toEqual(surLeNavire([{ op: 'rollTable', die: { n: 1, sides: 10 }, entries: [ // l.142-143
@@ -1557,28 +1573,28 @@ describe('Combat en mer à issue (#1652 lot 8 — MDG 15 l.136-139, l.142-143, l
 
   it('Triton vaincu : 1d10, l’Humeur de Manann gagne ou perd 2d10 (l.137-139)', () => {
     enMer();
-    const avant = vesselManann(get().vessel!, get().catalogue).score;
+    const avant = scoreDHumeur(get().vessel?.jauges, get().catalogue);
     jouerFlowEntier(runFlow(get, set, consequence('triton')!, 'Triton !'));
     for (const c of ennemis()) c.dead = true;
     expect(checkBattleOver(get, set)).toBe(true);
     draineCascade(get);
     expect(get().battle!.over).toBe('victoire');
-    const apres = get().vessel!.manann!.score;
+    const apres = scoreDHumeur(get().vessel!.jauges, get().catalogue);
     const ecart = Math.abs(apres - avant);
     expect(ecart).toBeGreaterThanOrEqual(2);
     expect(ecart).toBeLessThanOrEqual(20);
-    expect(faitsDe(get().journal).filter((f) => f.genre === 'jauge')).toEqual([expect.objectContaining({ jauge: 'manann', valeur: apres - avant, total: apres })]);
+    expect(faitsDe(get().journal).filter((f) => f.genre === 'jauge')).toEqual([expect.objectContaining({ jauge: { id: 'humeur-de-manann', nom: 'Humeur de Manann' }, valeur: apres - avant, total: apres })]);
   });
 
   it('Triton non vaincu (défaite) : les personnes du groupe à terre, la coque à flot, l’Humeur ne bouge pas', () => {
     enMer();
-    const avant = vesselManann(get().vessel!, get().catalogue).score;
+    const avant = scoreDHumeur(get().vessel?.jauges, get().catalogue);
     jouerFlowEntier(runFlow(get, set, consequence('triton')!, 'Triton !'));
     expect(get().battle!.combatants.some((x) => x.kind === 'heros' && isInanimate(x)), 'prémisse : la coque du groupe').toBe(true);
     for (const c of get().battle!.combatants.filter((x) => x.kind === 'heros' && !isInanimate(x))) c.dead = true;
     expect(checkBattleOver(get, set)).toBe(true);
     expect(get().battle!.over).toBe('defaite');
-    expect(vesselManann(get().vessel!, get().catalogue).score).toBe(avant);
+    expect(scoreDHumeur(get().vessel?.jauges, get().catalogue)).toBe(avant);
   });
 
   it('3 syrènes bleues : chacune est repoussée à la moitié de ses Blessures, la victoire vient quand aucune ne reste (l.166-168)', () => {
@@ -1720,7 +1736,7 @@ describe('Événements laissés au MJ et marché du port (#1652 lot 9 — MDG 15
     poserLaTableDePort(null);
     const n = get().journal.length;
     lesDesA(d10, 50, () => resolvePortArrival(get, set, portDuLieu(deuxPorts.places[1], conditionCtxDe(get())), battleRng(), true));
-    const tire = rollPortEvent(vesselManann(get().vessel, get().catalogue).score, { int: () => d10 }, get().catalogue).event.id;
+    const tire = rollPortEvent(scoreDHumeur(get().vessel?.jauges, get().catalogue), { int: () => d10 }, get().catalogue).event.id;
     expect(get().journal.slice(n)[0], 'l’escale s’ouvre sur la fiche de l’évènement tiré').toEqual({ sorte: 'donnee', cible: { category: 'seaPortEvents', id: tire }, detail: { nature: 'prose' } });
   });
 

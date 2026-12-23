@@ -28,6 +28,7 @@
 - [Influences Malfaisantes (le « 8 »)](#influences-malfaisantes-le--8-)
 - [Tableau des Incantations Imparfaites Mineures (d100 verbatim)](#tableau-des-incantations-imparfaites-mineures-d100-verbatim)
 - [Tableau des Incantations Imparfaites Majeures (d100 verbatim)](#tableau-des-incantations-imparfaites-majeures-d100-verbatim)
+- [Tableau Magie sauvage (d100 verbatim)](#tableau-magie-sauvage-d100-verbatim)
 - [Focalisation (Test étendu)](#focalisation-test-étendu)
 - [Focalisation Critique](#focalisation-critique)
 - [Maladresse de Focalisation](#maladresse-de-focalisation)
@@ -334,6 +335,34 @@ Incanter à proximité d'une **source de Corruption** (voir LDB 19) rend le cont
 **Implémente :** [État calculé](../implemente.generated.md#4emagietableau-des-incantations-imparfaites-majeures-d100-verbatim)
 
 > **Note :** La table de la **Colère des dieux** (prières, LDB 40 l.52-101) est implémentée dans `src/data/miscast.json` (table `miscast-colere`, lue par `src/engine/miscast.ts`) mais appartient au domaine **Religion** → voir `religion.md`, « Table d100 — Colère des dieux (verbatim) ».
+
+---
+
+## Tableau Magie sauvage (d100 verbatim)
+
+**Sources RAW :** `EERC 021 l.65`, `EERC 022 l.48-62`
+
+Près d'une puissante source de Chaos, ce tableau peut remplacer ceux des Incantations Imparfaites : à Altdorf, ou dans un autre des neuf lieux tombant sous l'œil de Tzeentch, après la récupération de Ghal-Maraz (`EERC 021 l.65`, « vous pouvez remplacer »).
+
+| d100 | Effet |
+|---|---|
+| 01-20 | Les Vents se calment : les Vents de Magie meurent autour de vous, cessant de nourrir les créatures démoniaques. Toutes les créatures situées à 2d10 mètres ou moins et possédant à la fois les Traits Démoniaque et Instable doivent effectuer un Test de Commandement Intermédiaire (+0). Celles qui échouent se dissolvent immédiatement et retournent dans le royaume du Chaos. |
+| 21-35 | Caprice de Tzeentch : choisissez au hasard un PNJ ou un monstre situé à 1d10 mètres ou moins du lanceur. Cette créature doit effectuer un Test de Commandement Complexe (–10). Si elle échoue, elle subit un Dégât par Degré d’Échec. En cas de Maladresse Critique, la créature reçoit 1d10 Dégâts par Degré d’Échec. Rien ne peut réduire ces Dégâts, y compris l’Armure, les Talents et les Sorts. |
+| 36-45 | Recul du Chaos : toutes les créatures situées à 2d10 mètres ou moins et possédant le Trait Démoniaque voient leur nombre d’Indice réduit d’1d10 (max. 10) pour ce Round uniquement. |
+| 46-55 | Tempête de feu rose : quiconque tente de lancer un Sort à 2d10 mètres ou moins produit automatiquement une langue de flammes roses au lieu de l’effet du Sort voulu. Il s’agit d’un Projectile magique qui inflige +6 Dégâts ignorant l’Armure. |
+| 56-65 | Équilibre précaire : les Vents de Magie sont temporairement en équilibre avec la puissance du Chaos. Faites un jet dans les tableaux des Incantations Imparfaites normalement. |
+| 66-75 | L’œil du cyclone : les Vents de Magie ne sont pas troublés et rien ne se passe… pour cette fois. |
+| 76-85 | Déferlement de Magie : les Vents de Magie connaissent une montée brutale et inattendue. Faites deux jets dans les tableaux des Incantations Imparfaites. |
+| 86-90 | Vague rose : toutes les créatures situées à 1d10 mètres ou moins et possédant le Trait Démoniaque ne peuvent effectuer ni Mouvement ni Action lors de ce Round. Au lieu de cela, leur chair bout et tremble, et une horreur rose sort de leur peau à la fin du Round, atterrissant à côté d’elles. Les créatures elles mêmes ne sont pas blessées par ce phénomène. |
+| 91-94 | Marée chaotique : toutes les créatures situées à 1d10 mètres ou moins et possédant le Trait Démoniaque diminuent leur Indice de 1 pour ce Round uniquement. |
+| 95-99 | Possession démoniaque : choisissez au hasard un lanceur de Sorts ennemi situé à 2d10 mètres ou moins. Le PNJ ou le monstre choisi doit réussir un Test de Force Mentale Complexe (–10) sous peine de passer le Round à se tordre de douleur tandis que son corps se déforme et se métamorphose. À la fin du Round, la peau du lanceur de Sorts tombe comme une mue et un démon sort des vestiges du cadavre. Si aucun lanceur de Sorts ennemi n’est à portée, considérez ce résultat comme 66-75 : L’œil du cyclone. |
+| 100 | Invoqué d’au-delà du monde : de nouveaux démons apparaissent dans le royaume des mortels aux côtés du lanceur de Sorts. 1d10 entités démoniaques appropriées surgissent. |
+
+**État du code :** la table est au catalogue (`magie-sauvage-eerc`, `src/data/tables.json`), ses rangées en texte. Dette ouverte, #7422 : `miscastTableId` (`src/engine/miscast.ts`) ne l'offre pas à la place des Incantations Imparfaites, et ses effets ne s'appliquent pas.
+
+**Voir aussi :** [Tableau des Incantations Imparfaites Mineures](#tableau-des-incantations-imparfaites-mineures-d100-verbatim), [Tableau des Incantations Imparfaites Majeures](#tableau-des-incantations-imparfaites-majeures-d100-verbatim)
+
+**Implémente :** [État calculé](../implemente.generated.md#4emagietableau-magie-sauvage-d100-verbatim)
 
 ---
 

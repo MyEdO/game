@@ -65,7 +65,8 @@ import {
   SCENES_DU_PROJET,
 } from './communs';
 import { wallSideSchema } from '../grammaire/arete';
-import { idDEtablissementSchema, refDeLieuSchema } from '../grammaire/lieu';
+import { idDeLieuSchema, idDEtablissementSchema, refDeLieuSchema } from '../grammaire/lieu';
+import type { IdDeLieu } from '../../../lib/idDeLieu';
 import { tenantDeFactionSchema } from '../grammaire/faction';
 import { waterAppliesToSchema } from '../defs/water-exposure';
 import { participantsHorsDeLeurTest, type EffectOp, type Flow as CoreFlow } from '../../../engine/flowCore';
@@ -328,22 +329,24 @@ export const developperSchema = nommerChamps(z.strictObject({
   if (v.releve && !v.cible) ctx.addIssue({ code: 'custom', message: 'developper : `releve` ne se pose qu’avec la `cible` que la prise remplit', path: ['releve'] });
 }), { type: { label: "type"  }, cible: { label: "établissement" }, sorte: { label: "sorte de l’établissement du héros" }, entreprise: { label: "Entreprise" }, releve: { label: "Source relevée" } });
 
-/** Bâtit au lieu où se tient le groupe un établissement neuf de la sorte `sorte`, au niveau 1, avec sa Bénédiction
+/** Bâtit au lieu où se tient le groupe un établissement neuf de la sorte `sorte`, au niveau `niveau` (1 sans lui), avec sa Bénédiction
  *  `benediction` et sa divinité `dieu`, sur le prérequis de ce niveau, sans rien payer : la composition de l'interlude en a payé le coût
  *  (`prixDeLaComposition`). Une Activité l'écrit sur les `sortes` que sa composition offre (`sortesABatir`), qui le réécrit
  *  sur la sorte, la Bénédiction et la divinité choisies, et les apports de l'Entreprise qu'il fonde (`entreprise`, `flowDeLActivite`) :
- *  exactement l'un des deux. Lustria 86 l.82 ; Lustria 88 l.39-41 ; ADE3 06 l.20, l.24 ; #6733 */
+ *  exactement l'un des deux. Lustria 86 l.82 ; Lustria 88 l.39-41 ; ADE3 06 l.20, l.24 ; #6733 ; Salzenmund 65 l.57-66 */
 export const batirSchema = nommerChamps(z.strictObject({
   type: z.literal('batir'),
   sortes: refs('serviceDeLieu', { min: 1 }).optional(),
   sorte: ref('serviceDeLieu').optional(),
+  niveau: z.number().int().min(1).optional(),
   benediction: ref('spell').optional(),
   dieu: ref('god').optional(),
   entreprise: entrepriseDeLEffetSchema.optional(),
 }).superRefine((v, ctx) => {
   if ((v.sortes === undefined) === (v.sorte === undefined)) ctx.addIssue({ code: 'custom', message: 'batir : exactement l’un de `sortes` ou `sorte`', path: v.sorte ? ['sortes'] : ['sorte'] });
   if (v.entreprise && !v.sorte) ctx.addIssue({ code: 'custom', message: 'batir : `entreprise` ne se pose qu’avec la `sorte` que la composition choisit', path: ['entreprise'] });
-}), { type: { label: "type"  }, sortes: { label: "sortes", texte: { regime: "technique" } }, sorte: { label: "sorte" }, benediction: { label: "Bénédiction" }, dieu: { label: "divinité" }, entreprise: { label: "Entreprise" } });
+  if (v.niveau !== undefined && !v.sorte) ctx.addIssue({ code: 'custom', message: 'batir : `niveau` ne se pose qu’avec la `sorte`', path: ['niveau'] });
+}), { type: { label: "type"  }, sortes: { label: "sortes", texte: { regime: "technique" } }, sorte: { label: "sorte" }, niveau: { label: "niveau" }, benediction: { label: "Bénédiction" }, dieu: { label: "divinité" }, entreprise: { label: "Entreprise" } });
 
 /** MSRC 04 l.57-70 */
 export const recolterSchema = nommerChamps(z.strictObject({
@@ -449,11 +452,10 @@ export const exposureNightSchema = nommerChamps(z.strictObject({
 
 export const inflictTraumaSchema = nommerChamps(z.strictObject({
   type: z.literal('inflictTrauma'),
-  kind: z.enum(['dechirure', 'fracture', 'amputation']),
-  severity: z.enum(['mineur', 'majeur']).optional(),
+  trauma: ref('trauma'),
   location: hitLocationSchema,
   heroId: z.string().optional(),
-}), { type: { label: "type"  }, kind: { label: "type"  }, severity: { label: "gravité"  }, location: { label: "localisation"  }, heroId: { label: "héros" , texte: { regime: "technique"} } });
+}), { type: { label: "type"  }, trauma: { label: "séquelle" }, location: { label: "localisation"  }, heroId: { label: "héros" , texte: { regime: "technique"} } });
 
 /** Souffle de ZONE (Lot 3) centré sur une case : tous les combattants à `radius` cases (Chebyshev)
  *  — en combat par position, hors combat le groupe (à partyPos) — subissent les `ops` (vocabulaire
@@ -704,6 +706,7 @@ export type SetObjective = {
   montantAuSolde?: z.output<typeof montantSansTirageSchema>;
   auSolde?: FlowDeScene;
   pendantJours?: number;
+  mandat?: { cible: string; lieu: IdDeLieu };
 } & ScheduleSpec & z.output<z.ZodObject<ReturnType<typeof champsProse> & ReturnType<typeof champAdapteDe>>>;
 
 /** Flow JOUABLE de la couche monde : feuille `Effect` complète, Test et coût du moteur (`FlowTest`, enjeu de
@@ -901,7 +904,10 @@ export const setObjectiveSchema = proseNommee(nommerChamps(z.strictObject({
   auSolde: sceneFlowSchema.optional(),
   /** Jours pendant lesquels `quand` doit rester vrai à chaque relecture avant le solde (`Objective.tenue`). MyEdO/game#7216 */
   pendantJours: z.number().positive().optional(),
-}).refine((v) => v.pendantJours === undefined || v.quand !== undefined, { path: ['pendantJours'], message: '« pendantJours » tient la condition de solde : sans « quand », rien à tenir.' }), { type: { label: "type"  }, id: { label: "identifiant" , texte: { regime: "technique"} }, titre: { label: "titre" , texte: { regime: "designation"} }, ...scheduleMeta, quand: { label: "condition de solde" }, poseur: { label: "poseur" }, montantAuSolde: { label: "montant au solde" }, auSolde: { label: "au solde" }, pendantJours: { label: "pendant (jours)" } }), 'setObjective.desc');
+  /** Le recherché `cible` et le lieu `lieu` de son mandat (`Objective.mandat`), que l'offre d'une prime pose
+   *  (`offresDesMandats`, `noyau/mandats.ts`). MyEdO/game#7467 */
+  mandat: nommerChamps(z.strictObject({ cible: z.string(), lieu: idDeLieuSchema }), { cible: { label: 'recherché', texte: { regime: 'technique' } }, lieu: { label: 'lieu du mandat', texte: { regime: 'technique' } } }).optional(),
+}).refine((v) => v.pendantJours === undefined || v.quand !== undefined, { path: ['pendantJours'], message: '« pendantJours » tient la condition de solde : sans « quand », rien à tenir.' }), { type: { label: "type"  }, id: { label: "identifiant" , texte: { regime: "technique"} }, titre: { label: "titre" , texte: { regime: "designation"} }, ...scheduleMeta, quand: { label: "condition de solde" }, poseur: { label: "poseur" }, montantAuSolde: { label: "montant au solde" }, auSolde: { label: "au solde" }, pendantJours: { label: "pendant (jours)" }, mandat: { label: "mandat" } }), 'setObjective.desc');
 
 /** Refuse, au champ `champ`, toute feuille d'une liste d'effets jouée hors de tout Test qui vise ses participants. */
 export function refuserLesParticipantsHorsDuTest(effets: readonly Effect[], ctx: z.RefinementCtx, champ: string): void {

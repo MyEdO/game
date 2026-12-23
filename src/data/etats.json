@@ -2190,7 +2190,20 @@
       "book": "mer-des-griffes",
       "page": 115
     },
-    "desc": "Les États *En flammes* affectent un navire à peu près de la même manière qu'un personnage. Un bateau subit 1 Blessure par tour et par État *En flammes*. Un seul et même État *En flammes* ne peut affecter qu'une seule Localisation du vaisseau à la fois.",
+    "descRef": {
+      "book": "mer-des-griffes",
+      "ch": "13",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "etats-en-flammes",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "de7025b65ebe0c05"
+        }
+      ]
+    },
     "effects": [
       {
         "trigger": "onRoundEnd",
@@ -2625,7 +2638,20 @@
       "book": "livre-de-base",
       "page": 298
     },
-    "desc": "Si l'empalement vient d'une arme à distance, la munition utilisée s'est fermement logée dans le corps de la cible. Les flèches et les carreaux nécessitent un Test de Guérison Intermédiaire pour être retirés – les balles nécessitent un chirurgien (voir le Talent Chirurgie au Chapitre 4 : Compétences et Talents). Chaque flèche ou balle non retirée vous empêche de guérir 1 de vos Blessures.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "62",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "empaleuse",
+          "secOcc": 1,
+          "b0": 1,
+          "b1": 1,
+          "sum": "24a342c5d8652bb6"
+        }
+      ]
+    },
     "maison": "Une arme de jet à Empaleuse (Javelot, LDB 62 l.88) ne loge aucune munition : LDB 62 l.250 ne nomme que flèches, carreaux et balles (lecture A54 de #6165).",
     "persistsAfterCombat": true,
     "retireParSoins": {
@@ -2736,10 +2762,24 @@
     "id": "panique",
     "type": "etats",
     "label": "Paniqué",
-    "desc": "Cet État est conçu pour être utilisé dans les cas où les Personnages sont confrontés à un phénomène perturbant, mais qui ne présente pas de menace susceptible de leur infliger l'État *Brisé*.\n\nUn Personnage reçoit cet État quand il rate un Test de **Calme** dans un environnement sinistre ou dans une situation inquiétante. Il peut aussi devenir Paniqué après avoir été intimidé. Un Personnage *Paniqué* gagne +10 sur ses Tests de Perception, car il fait davantage attention à la moindre planche qui craque ou ombre suspecte, mais tous ses autres Tests subissent une pénalité de –10, car il a du mal à se concentrer.\n\nCet État ne se cumule pas : soit vous êtes *Paniqué*, soit vous ne l'êtes pas. Il est retiré si le Personnage reçoit un État *Brisé* ou une fois que le phénomène déstabilisant est passé. Si la présence dérangeante persiste pendant longtemps, le Personnage peut effectuer un Test de **Calme Accessible (+20)** toutes les demi-heures pour retirer l'État.\n\nToute Compétence, sort ou autre effet capable de retirer l'État *Brisé* retire également l'État *Paniqué*.",
+    "descRef": {
+      "book": "empire-en-ruine",
+      "ch": "084",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "l-etat-panique",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 3,
+          "sum": "14fa20a46c2a3fdd"
+        }
+      ]
+    },
     "source": {
       "book": "empire-en-ruine",
-      "page": 151
+      "page": 151,
+      "note": "EER 084 l.79"
     },
     "maison": "La demi-heure du Test de Calme se compte en 30 Rounds depuis la pose : un Round avance l’horloge du jeu d’une minute (`TIME_COST.combatRound`), en combat comme hors combat.",
     "nonCumulable": true,

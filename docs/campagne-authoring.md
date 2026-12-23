@@ -40,10 +40,10 @@ Câblé par des **Effects** (`src/data/schemas/defs-scenes/effets.ts`), jamais e
   Manann, dégâts de coque et Moral accumulés — pour un patch, utiliser `adjustVessel`.
 - `adjustVessel` — patch INCRÉMENTAL (`name`/`morale`/`hullCurrent`/`saboteurDR`…) sans réinitialiser le
   reste (ex. `saboteurDR` remis à 0 quand un sabotage est levé, sans toucher la coque).
-- `ops` sur `on: 'navire'` — les ops de NAVIRE (`manann`, `shipMorale`, `shipCritical`, `OPS_DU_NAVIRE`,
+- `ops` sur `on: 'navire'` — les ops de NAVIRE (`jauge`, `shipMorale`, `shipCritical`, `OPS_DU_NAVIRE`,
   `src/engine/faitsDOp.ts`) et les ops de coque (`wounds`) sur le navire de campagne (`src/noyau/navireOps.ts`).
-  L'Humeur de Manann d'une campagne se décale par `{ op: 'manann', factorId }`, `factorId` RÉEL de
-  `src/data/sea-events.json` (réf. de registre `seaManannFactors`), jamais un delta brut anonyme.
+  L'Humeur de Manann d'une campagne se décale par `{ op: 'jauge', jauge: { id: 'humeur-de-manann' }, facteur: { id } }`,
+  un facteur RÉEL de cette jauge (`src/data/jauges.json`), jamais un delta brut anonyme.
 - `saboteurDR` (dans `[-5,0]`) — malus discret aux Tests d'équipage de COMBAT ; s'authore SUR le
   `setVessel`. Effet de combat SEULEMENT : le pipeline de voyage ne lit aucun `GameOp`.
 - `crew` — roster SALARIÉ (`{ roleId, count }`, barème `wage`). `roleId` ∈ ids RÉELS de
@@ -208,6 +208,11 @@ il ouvre les structures destructibles de la scène (porte, mur) au choix de cibl
 Défaut littéral `false` — un objectif `destroyStructure` ne l'active PAS. Résolu par `siegeActif`
 (`src/noyau/combatFlow.ts`), consommé par `buildAiInput` ; sans effet sur les dégâts, l'immunité
 (`structureImmune`) ni le ciblage joueur.
+
+Une rencontre du tour de campagne se joue sur la scène de son lieu (`MapPlace.scene`) ou de sa route (`MapRoute.ambush`),
+résolue par `plateauDeLaRencontre` (`src/noyau/tourDeCampagne.ts`). Murs, portes et chemins de ronde s'y posent comme
+dans toute scène (`structures.json`, `docs/map-authoring.md` ; exemple `src/scenes/test-scenarios/siege-enceinte.ts`) ;
+sans eux, les camps s'y battent à découvert, le lieu fût-il un château.
 
 ## 9. Flags, états de campagne et gating
 

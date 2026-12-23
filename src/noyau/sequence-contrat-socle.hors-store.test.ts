@@ -1027,14 +1027,14 @@ describe('#4248 — l’hôte d’incantation se clôt par la sortie d’hôte',
     expect(journal().filter((l) => /— Round 2 —/.test(l)), 'une seule reprise du tour').toHaveLength(1);
   });
 
-  it('ZdE, lanceur IA, effet critique : la sortie d’hôte enchaîne la Déviation du joueur, puis le Tableau tiré', () => {
+  it('ZdE, lanceur IA, effet critique : la sortie d’hôte enchaîne la Localisation du Critique, la Déviation du joueur, puis le Tableau tiré', () => {
     const { lanceur, cible } = duel(true, PROJECTILE_DE_ZONE.id);
     incanteZone(lanceur, cible, true, 'critique');
     const imparfaites = () => journal().filter((l) => /Incantation Imparfaite Mineure/.test(l)).length;
     expect(banc.getState().pendingCascade!.cursor).toBe(1);
-    expect(etapes(), 'la Déviation attend le joueur touché').toEqual(['incantation[C]', 'deviation', 'tableDIncantationImparfaite']);
+    expect(etapes(), 'la Localisation attend le joueur touché').toEqual(['incantation[C]', 'localisationDuCoup', 'tableDIncantationImparfaite']);
     expect(imparfaites(), 'le Tableau n’est pas tiré').toBe(0);
-    expect(draineCascade(banc.getState), 'le joueur valide sa Déviation et son Coup Critique, l’IA tire son Tableau').toEqual(['deviation', 'critique']);
+    expect(draineCascade(banc.getState), 'le joueur tire sa Localisation, valide sa Déviation et son Coup Critique, l’IA tire son Tableau').toEqual(['localisationDuCoup', 'deviation', 'critique']);
     expect(imparfaites(), 'le Tableau est tiré').toBeGreaterThan(0);
     expect(banc.getState().pendingCascade, 'la séquence se clôt').toBeNull();
   });

@@ -405,6 +405,12 @@
         },
         {
           "files": [
+            "jauges.json"
+          ],
+          "desc": "Jauges nommées (`base`, `facteurs` en dés signés, `groupe` de facteurs non cumulatifs) tenues par leur `porteur` et déplacées par l'op `jauge` ; désignées par `ref('jauge')`"
+        },
+        {
+          "files": [
             "contacts.json"
           ],
           "desc": "Sortes de Contact d'un héros (`statut` : son Statut, donc ce que coûte de l'établir ; `profil` : son profil du Bestiaire ; `evenementDInterlude` : la table de son évolution ; `recel` : ce qu'un receleur écoule par mois, par service) ; désignées par `ref('contact')` depuis l'op `etablirUnContact`, les Conditions `contact` et `soutien` et les niveaux d'un établissement"

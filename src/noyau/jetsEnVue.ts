@@ -78,10 +78,16 @@ import { refLabel, testSkillLabel } from '../data/schemas/catalogue/libelles';
 import { catalogueDu } from '../engine/catalogueDu';
 import { t } from '../i18n';
 import { MODAL_DEFS, type ModalDef } from './modalArbiter';
-import { attackWeaponOf, contreSortAttendu, effectiveSpellOf, faitsPrevusDeLaRangee, faitsPrevusDeLOups, faitsPrevusDuCritique } from './combatFlow';
+import {
+  attackWeaponOf,
+  contreSortAttendu,
+  effectiveSpellOf,
+  faitsPrevusDeLaRangee,
+  faitsPrevusDuCritique,
+} from './combatFlow';
 import { objetDuNarratif } from './monde/resolveursDuNarratif';
 import { FENETRE_DU_JET, fenetreDuJeu } from './combatAuto';
-import { faitsAnnonces, maladresseCourante, resoudreOppositionDeCascade, secondReadOf, stepOpposedFreeze, tableStepDef } from './cascade';
+import { faitsAnnonces, resoudreOppositionDeCascade, secondReadOf, stepOpposedFreeze, tableStepDef } from './cascade';
 import { tablesPosees } from './tablesPosees';
 import { opposedAttackerLabel, stepPrecision } from './rollSeam';
 import type { RefDesignee } from '../data/schemas/grammaire/ref';
@@ -462,7 +468,7 @@ export interface DetailDePresence {
  * Le détail d'une conséquence de genre `jauge`. MDG 14 l.141-143 ; MDG 15 l.83-125 ; MDG 13 l.148
  */
 export interface DetailDeJauge {
-  /** Le score du navire : `moral`, `manann` ou `salissures`. */
+  /** Le score du navire : une jauge du catalogue, id et libellé, ou `moral`, `salissures`, `sabotage`. */
   jauge: FaitDeJauge['jauge'];
   /** La jauge après le fait. */
   total: number;
@@ -737,8 +743,6 @@ const TESTS_FIXES = {
   'force-mentale': testFixeDeCaracteristique('force-mentale'),
   dexterite: testFixeDeCaracteristique('dexterite'),
   initiative: testFixeDeCaracteristique('initiative'),
-  oups: { libelle: () => 'Tableau des Oups !', reference: null },
-  incidentDeTir: { libelle: () => 'Incident de Tir', reference: null },
 } as const;
 export type TestFixe = keyof typeof TESTS_FIXES;
 
@@ -1061,13 +1065,6 @@ const LECTEURS: Record<FlowKey, (s: Jeu & Partial<CatalogueDeLaPartie>, cat: Cat
     const cur = etapeCourante(s);
     return cur && !cur.jet && (cur.table || cur.de) ? lireEtape(s, cur, true, cat)[0] ?? null : null;
   },
-  maladresse: (s, cat) => {
-    const m = maladresseCourante(s.pendingCascade);
-    if (!m) return null;
-    const r = m.maladresse.result;
-    return vue('maladresse', [{ genre: 'table', qui: m.actorId ?? null, table: libelleDeTest(m.maladresse.tableau, cat), jet: r ? { d100: r.roll, effectif: r.roll, ligne: r.label } : null,
-      ...faitsPublies(s, m, faitsDeLEtape(s, m)) }]);
-  },
   cascadeEnBande: (s, cat) => {
     const cur = etapeCourante(s);
     if (!cur?.participants) return null;
@@ -1094,10 +1091,6 @@ const LECTEURS: Record<FlowKey, (s: Jeu & Partial<CatalogueDeLaPartie>, cat: Cat
       ...(touche ? [ligne(touche.id, libelleDuTestNomme(touche.test, cat), touche.jet, cibleDuLecteur(s, touche.id, (c) => ligneDuTestNomme(c, touche.test, cat)), { reference: referenceDuSujet(touche.test) }, cat)] : []),
     ];
     return vue('fuite', lignes);
-  },
-  mainEnsanglantee: (s, cat) => {
-    const p = s.pendingHandGate;
-    return p && vue('mainEnsanglantee', [ligneFixe(p.attackerId, 'dexterite', p.roll != null ? { ...cibleMesuree(p), roll: p.roll, sl: p.sl, success: p.success } : null, p, undefined, cat)]);
   },
   soins: (s, cat) => {
     const p = s.pendingHeal;
@@ -1160,7 +1153,6 @@ function etapeCourante(s: Jeu): CascadeStep | undefined {
 export function faitsDeLEtape(s: Jeu & Partial<CatalogueDeLaPartie>, step: CascadeStep): FaitApplique[] {
   if (step.faits || step.committed) return step.faits ?? [];
   if (step.deviation && step.options) return faitsPrevusDuCritique(s, step.deviation);
-  if (step.maladresse?.result) return faitsPrevusDeLOups(s, step.actorId, step.maladresse.weapon, step.maladresse.result, catalogueDu(s));
   return faitsAnnonces(s, step, catalogueDu(s));
 }
 

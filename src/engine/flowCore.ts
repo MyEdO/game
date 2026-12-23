@@ -475,12 +475,14 @@ export function evalCondition(cond: Condition, ctx: ConditionCtx, cat: Catalogue
     case 'etablissements': {
       const monde = ctx.monde;
       const lieu = lieuDeLaCondition(cond.lieu, monde);
-      if (!lieu || !monde) return false;
+      if (!monde) return false;
       const { adhesion, sortes } = cond;
       const heros = (ctx.party ?? []).flatMap((m) => (m.id === undefined || m.dead ? [] : [m.id]));
-      const siens = (cond.duHeros ? etablissementsDesHeros(monde, heros, sortes, lieu.id)
-        : adhesion && heros.flatMap((id) => etablissementsDeLAdhesion(monde, id, sortes, lieu.id, adhesion, rangDuMois(ctx.gameTime, monde.cat))))?.map(cleDuNoeud);
-      const lieux = siens ? (monde.worldMap?.places ?? []) : [lieu];
+      const siens = (cond.partout ? etablissementsDesHeros(monde, heros, sortes)
+        : !lieu ? []
+          : cond.duHeros ? etablissementsDesHeros(monde, heros, sortes, lieu.id)
+            : adhesion && heros.flatMap((id) => etablissementsDeLAdhesion(monde, id, sortes, lieu.id, adhesion, rangDuMois(ctx.gameTime, monde.cat))))?.map(cleDuNoeud);
+      const lieux = siens || !lieu ? (monde.worldMap?.places ?? []) : [lieu];
       return lieux.flatMap((l) => {
         const vacants = cond.enFonction ? structuresVacantes(l, monde) : new Set<string>();
         return etablissementsBatis(l, cond.sortes, monde.cat).filter((s) => !vacants.has(s.id)
@@ -636,7 +638,7 @@ export function evalCondition(cond: Condition, ctx: ConditionCtx, cat: Catalogue
     }
     case 'expertConnu': return matchParty(ctx, 'any', (m) => m.expertConnu === true);
     case 'effetDurable': return matchParty(ctx, 'any', (m) => effetAgit(m, cond.id));
-    case 'talent': return matchParty(ctx, cond.who ?? 'any', (m) => (m.talents ?? []).some((t) => refCouvre({ id: cond.id, spec: cond.spec }, { id: t.talentId, spec: t.spec })));
+    case 'talent': return matchParty(cond.portee === 'compagnie' ? { ...ctx, party: ctx.compagnie?.porteurs } : ctx, cond.who ?? 'any', (m) => (m.talents ?? []).some((t) => refCouvre({ id: cond.id, spec: cond.spec }, { id: t.talentId, spec: t.spec })));
     case 'species': return matchParty(ctx, cond.who ?? 'any', (m) => m.species === cond.id);
     case 'status': return matchParty(ctx, cond.who ?? 'any', (m) => statusMeets(actorStatus(cond.carriere === 'entree' ? { career: m.career, careerLevel: 1 } : m, cat), cond.atLeast));
     case 'all': return cond.of.every((c) => evalCondition(c, ctx, cat));
@@ -724,12 +726,9 @@ export type EffectTrigger = z.output<typeof effectTriggerSchema>;
 export const DECLENCHEURS_D_ATTAQUE_GRATUITE = ['onHit', 'onCharged'] as const satisfies readonly EffectTrigger[];
 export type DeclencheurDAttaqueGratuite = (typeof DECLENCHEURS_D_ATTAQUE_GRATUITE)[number];
 
-/** Les déclencheurs de l'HORLOGE de campagne, tirés hors combat et sans store par `fireClockTriggers`
- *  (`noyau/clockHooks.ts`). */
-export const DECLENCHEURS_DE_L_HORLOGE = ['onDayStart', 'onWake'] as const satisfies readonly EffectTrigger[];
-/** Les déclencheurs qu'un chemin tire sans store : l'horloge, et l'échec d'un Test qu'elle a tiré (`fireOwnTestFailed`
- *  depuis `resolveInlineFlowTest`). Leur Flow se joue par le chemin pur, qui ne pose aucune zone. #5676 */
-export const DECLENCHEURS_SANS_STORE = [...DECLENCHEURS_DE_L_HORLOGE, 'onOwnTestFailed'] as const satisfies readonly EffectTrigger[];
+/** Les déclencheurs qui se tirent hors du combat : l'horloge (`noyau/clockHooks.ts`), et l'échec d'un Test
+ *  (`fireOwnTestFailed`). La grammaire y refuse l'op à dé et l'op à crochet. #5676 */
+export const DECLENCHEURS_HORS_COMBAT = ['onHorloge', 'onWake', 'onOwnTestFailed'] as const satisfies readonly EffectTrigger[];
 
 /** CIBLE(S) d'un effet déclenché : la sortie d'`effectTargetingSchema` (`data/schemas/grammaire/mecanique.ts`). */
 export type EffectTargeting = z.output<typeof effectTargetingSchema>;

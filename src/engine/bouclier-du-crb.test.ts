@@ -13,7 +13,6 @@ import { woundsFromHit } from './woundsCalc';
 import { bouclierPorte, bouclierUtilisable, equipConflicts, isOffHandEligible, isWearable, recomputeLoadout } from './items';
 import { combattantDeTest } from './combattantDeTest.testkit';
 import { paDuBouclier } from './armourBypass';
-import { makeRNG } from './dice';
 import { idsDeTest } from './idsDeTest.testkit';
 import { itemFromTrappingById, weaponFromItem } from './items';
 import { bouclierQuiCompte, canPushback, estDefensive } from './qualities/dispatch';
@@ -60,7 +59,7 @@ const defenseur = (weapons: Weapon[], over: Partial<Combatant> = {}): Combatant 
 function coup(d: Combatant, mode: DefenseMode, cat: Catalogue, parade: Weapon = EPEE, loc: HitLocation = 'corps') {
   const atk = evaluateTest(11, cibleDuTest(90), 50);
   const def = evaluateTest(96, cibleDuTest(30), 30);
-  const res = finishMelee(attaquant, d, EPEE, atk, def, mode, { rng: makeRNG(1), catalogue: cat }, loc, [], undefined, undefined, parade, false, undefined, undefined, undefined, cat);
+  const res = finishMelee(attaquant, d, EPEE, atk, def, mode, { catalogue: cat }, loc, [], undefined, undefined, parade, false, undefined, undefined, undefined, cat);
   return { netSL: res.netSL, woundsLost: res.woundsLost!, paExterne: res.paExterne };
 }
 /** Ce que gagne `avec` sur `sans` au même coup : le DR d'opposition et les Blessures évitées. */

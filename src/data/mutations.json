@@ -832,7 +832,20 @@
     "id": "tete-bestiale-chien",
     "type": "mutations",
     "label": "Tête bestiale (Chien)",
-    "desc": "Perdez 20 Sociabilité et 10 Intelligence. Obtenez le Talent Sens aiguisé (Odorat) et le Trait Morsure +5.",
+    "descRef": {
+      "book": "ennemi-dans-l-ombre",
+      "ch": "11",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "tete-bestiale-chien",
+          "secOcc": 1,
+          "b0": 1,
+          "b1": 1,
+          "sum": "cdbeeb422d554ab3"
+        }
+      ]
+    },
     "kind": "physique",
     "passive": [
       {
@@ -1044,7 +1057,10 @@
     ],
     "effects": [
       {
-        "trigger": "onDayStart",
+        "trigger": "onHorloge",
+        "tousLes": {
+          "jours": 1
+        },
         "on": "soi",
         "flow": {
           "kind": "effet",
@@ -2346,12 +2362,26 @@
     "id": "declencheur-de-frenesie",
     "type": "mutations",
     "label": "Déclencheur de Frénésie",
-    "desc": "Si Marsie touche quelqu'un et consacre une Action à le vouloir, la cible doit réussir un Test de **Force Mentale Difficile (–20)** sous peine d'entrer en *Frénésie* (voir page 190 de **WFJDR**). Elle peut choisir la première cible du Personnage en *Frénésie* parmi toutes les créatures situées à 4 mètres ou moins, mais elle n'a aucun autre contrôle sur le déroulement de la Frénésie. Celle-ci prend fin quand le Personnage concerné tombe à 1 Blessure ou moins.",
+    "descRef": {
+      "book": "empire-en-ruine-compagnon",
+      "ch": "024",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "declencheur-de-frenesie-mutation",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "74640455761ccd30"
+        }
+      ]
+    },
     "kind": "physique",
-    "maison": "Le livre ne dit pas si la Mutation est physique ou mentale : physique, le pouvoir passant par le toucher (EERC p.20).",
+    "maison": "Le livre ne dit pas si la Mutation est physique ou mentale : physique, le pouvoir passant par le toucher (EERC 024 l.21).",
     "source": {
       "book": "empire-en-ruine-compagnon",
-      "page": 20
+      "page": 20,
+      "note": "EERC 024 l.21"
     }
   }
 ]

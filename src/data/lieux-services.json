@@ -528,6 +528,30 @@
     "icon": "scenario/puits"
   },
   {
+    "id": "banque",
+    "type": "lieux-services",
+    "label": "Banque",
+    "icon": "marchand/pieces"
+  },
+  {
+    "id": "camp-armee",
+    "type": "lieux-services",
+    "label": "Camp de l’armée",
+    "icon": "repos/campement"
+  },
+  {
+    "id": "tableau-d-annonces",
+    "type": "lieux-services",
+    "label": "Tableau d’annonces",
+    "icon": "fichier/note",
+    "affiche": true,
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 106,
+      "note": "DSLF 102 l.9"
+    }
+  },
+  {
     "id": "ferme",
     "type": "lieux-services",
     "label": "Ferme",
@@ -3599,9 +3623,9 @@
       }
     ],
     "bienDeHeros": true,
-    "entretien": {
-      "id": "organiser-le-crime"
-    },
+    "entretien": [
+      "organiser-le-crime"
+    ],
     "evenementDInterlude": {
       "table": {
         "id": "evenements-criminels"
@@ -3809,5 +3833,2154 @@
       }
     ],
     "quotaParNiveau": 1
+  },
+  {
+    "id": "bande-de-hors-la-loi",
+    "type": "lieux-services",
+    "label": "Bande de hors-la-loi",
+    "icon": "scenario/embuscade",
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 101,
+      "note": "DSLF 099 l.43-51 ; DSLF 100 l.5-9"
+    },
+    "maison": "Une bande ne coûte rien à former ni à étendre : le livre n’en chiffre pas le prix. Son niveau 1 est la bande, son niveau 2 le fief de deux bandes. Un membre reçoit ou verse ce que vaut un gang, une pièce de son Échelon par niveau et par mois. Un interlude sans chef lui coûte un niveau, et la dissout au premier (« if a band is left without leadership they may find a new chief », DSLF 099 l.45 ; MyEdO/game#7467).",
+    "niveaux": [
+      {
+        "cout": {
+          "montant": {
+            "brass": 0
+          },
+          "payeur": "heros"
+        },
+        "source": {
+          "book": "deft-steps-light-fingers",
+          "page": 101,
+          "note": "DSLF 099 l.43"
+        }
+      },
+      {
+        "cout": {
+          "montant": {
+            "brass": 0
+          },
+          "payeur": "heros"
+        },
+        "source": {
+          "book": "deft-steps-light-fingers",
+          "page": 102,
+          "note": "DSLF 100 l.5"
+        }
+      }
+    ],
+    "bienDeHeros": true,
+    "entretien": [
+      "revenus",
+      "revenus-5e",
+      "soigner-le-camp",
+      "amenager-un-antre",
+      "batir-un-fief",
+      "lever-le-camp"
+    ],
+    "marques": [
+      {
+        "id": "homme-perdu",
+        "label": "Lieutenant perdu",
+        "duree": {
+          "borne": "cloture",
+          "n": 1
+        },
+        "desLInterludeSuivant": true,
+        "niveau": {
+          "ecart": -1
+        },
+        "interdit": [
+          "batir-un-fief"
+        ]
+      },
+      {
+        "id": "bon-camp",
+        "label": "Camp bien tenu",
+        "duree": {
+          "borne": "cloture",
+          "n": 1
+        },
+        "desLInterludeSuivant": true
+      },
+      {
+        "id": "antre",
+        "label": "Repaire"
+      }
+    ],
+    "quotaParNiveau": 1
+  },
+  {
+    "id": "guilde-de-chasseurs-de-primes",
+    "type": "lieux-services",
+    "label": "Guilde de chasseurs de primes",
+    "icon": "fichier/note",
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 108,
+      "note": "DSLF 104 l.31-41"
+    },
+    "maison": "Un membre doit ce que vaut un gang, une pièce de son Échelon par niveau et par mois : le livre ne chiffre pas l’appartenance. La guilde se réserve la prise d’un avis placardé, là où le livre réserve la prime ; un mandat non placardé reste ouvert à l’indépendant, que le livre laisse enchérir (DSLF 104 l.39 ; MyEdO/game#7467).",
+    "niveaux": [
+      {
+        "cout": {
+          "montant": {
+            "brass": 0
+          },
+          "payeur": "heros"
+        },
+        "source": {
+          "book": "deft-steps-light-fingers",
+          "page": 108,
+          "note": "DSLF 104 l.33"
+        }
+      }
+    ],
+    "quotaParNiveau": 1,
+    "avisSous": {
+      "kind": "etablissements",
+      "sortes": [
+        "guilde-de-chasseurs-de-primes"
+      ],
+      "min": 1,
+      "adhesion": "membre"
+    },
+    "refusDesAvis": {
+      "texte": "En cette ville, la guilde des chasseurs de primes réserve les avis placardés à ses membres à jour de leur quota.",
+      "adapteDe": {
+        "book": "deft-steps-light-fingers",
+        "page": 108
+      }
+    }
+  },
+  {
+    "id": "mine",
+    "type": "lieux-services",
+    "label": "Mine",
+    "icon": "objet/marteau",
+    "source": {
+      "book": "salzenmund",
+      "page": 126,
+      "note": "Salzenmund 65 l.55-151"
+    },
+    "niveaux": [
+      {
+        "cout": {
+          "montant": {
+            "brass": 0
+          },
+          "payeur": "heros"
+        },
+        "places": 2,
+        "source": {
+          "book": "salzenmund",
+          "page": 126,
+          "note": "Salzenmund 65 l.62"
+        }
+      },
+      {
+        "cout": {
+          "montant": {
+            "brass": 0
+          },
+          "payeur": "heros"
+        },
+        "places": 5,
+        "source": {
+          "book": "salzenmund",
+          "page": 126,
+          "note": "Salzenmund 65 l.61"
+        }
+      },
+      {
+        "cout": {
+          "montant": {
+            "brass": 0
+          },
+          "payeur": "heros"
+        },
+        "places": 10,
+        "source": {
+          "book": "salzenmund",
+          "page": 126,
+          "note": "Salzenmund 65 l.60"
+        }
+      },
+      {
+        "cout": {
+          "montant": {
+            "brass": 0
+          },
+          "payeur": "heros"
+        },
+        "places": 20,
+        "source": {
+          "book": "salzenmund",
+          "page": 126,
+          "note": "Salzenmund 65 l.59"
+        }
+      }
+    ],
+    "bienDeHeros": true,
+    "evenementDInterlude": {
+      "table": {
+        "id": "evenements-de-la-mine"
+      },
+      "tousLes": {
+        "mois": 1
+      },
+      "when": {
+        "kind": "not",
+        "of": {
+          "kind": "etablissements",
+          "sortes": [
+            "mine"
+          ],
+          "min": 1,
+          "duHeros": true,
+          "marque": {
+            "id": "proces"
+          }
+        }
+      }
+    },
+    "maison": "Établissement de la mine (Salzenmund 65 l.25-95) : la licence coûte 20 CO. Tout mineur embauché coûte la première semaine de 3 CO (l.76), moitié à l’embauche, moitié en salaire. Un employé dont le salaire ne peut être payé s’en va, les mineurs tous ensemble. Un Événement se tire par mois écoulé, à l’interlude (l.95) ; pendant un procès, aucun autre ne se tire.",
+    "offres": [
+      {
+        "id": "diriger",
+        "label": "Diriger la mine",
+        "flow": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "heros",
+            "ops": [
+              {
+                "op": "marquer",
+                "sorte": {
+                  "id": "mine"
+                },
+                "marque": "gestion"
+              }
+            ]
+          }
+        },
+        "temps": {
+          "minutes": 1440
+        },
+        "when": {
+          "kind": "not",
+          "of": {
+            "kind": "etablissements",
+            "sortes": [
+              "mine"
+            ],
+            "min": 1,
+            "duHeros": true,
+            "marque": {
+              "id": "gestion"
+            }
+          }
+        },
+        "refus": {
+          "texte": "Vous dirigez déjà les travaux."
+        }
+      },
+      {
+        "id": "creuser",
+        "label": "Creuser soi-même une semaine",
+        "flow": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "heros",
+            "ops": [
+              {
+                "op": "marquer",
+                "sorte": {
+                  "id": "mine"
+                },
+                "marque": "a-la-tache"
+              }
+            ]
+          }
+        },
+        "temps": {
+          "minutes": 10080
+        },
+        "when": {
+          "kind": "not",
+          "of": {
+            "kind": "any",
+            "of": [
+              {
+                "kind": "etablissements",
+                "sortes": [
+                  "mine"
+                ],
+                "min": 1,
+                "duHeros": true,
+                "niveau": 2
+              },
+              {
+                "kind": "etablissements",
+                "sortes": [
+                  "mine"
+                ],
+                "min": 1,
+                "duHeros": true,
+                "marque": {
+                  "id": "chomage"
+                }
+              },
+              {
+                "kind": "etablissements",
+                "sortes": [
+                  "mine"
+                ],
+                "min": 1,
+                "duHeros": true,
+                "marque": {
+                  "id": "deblaiement"
+                }
+              },
+              {
+                "kind": "etablissements",
+                "sortes": [
+                  "mine"
+                ],
+                "min": 1,
+                "duHeros": true,
+                "marque": {
+                  "id": "proces"
+                }
+              }
+            ]
+          }
+        },
+        "refus": {
+          "texte": "Seul un maigre filon, ouvert aux travaux, se creuse sans personnel."
+        }
+      },
+      {
+        "id": "embaucher-un-mineur",
+        "label": "Embaucher un mineur",
+        "flow": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "heros",
+            "ops": [
+              {
+                "op": "marquer",
+                "sorte": {
+                  "id": "mine"
+                },
+                "marque": "mineurs",
+                "compte": 1
+              }
+            ]
+          }
+        },
+        "temps": {
+          "minutes": 60
+        },
+        "prix": {
+          "montant": {
+            "brass": 360
+          },
+          "payeur": "heros"
+        }
+      },
+      {
+        "id": "embaucher-cinq-mineurs",
+        "label": "Embaucher cinq mineurs",
+        "flow": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "heros",
+            "ops": [
+              {
+                "op": "marquer",
+                "sorte": {
+                  "id": "mine"
+                },
+                "marque": "mineurs",
+                "compte": 5
+              }
+            ]
+          }
+        },
+        "temps": {
+          "minutes": 60
+        },
+        "prix": {
+          "montant": {
+            "brass": 1800
+          },
+          "payeur": "heros"
+        },
+        "when": {
+          "kind": "etablissements",
+          "sortes": [
+            "mine"
+          ],
+          "min": 1,
+          "duHeros": true,
+          "niveau": 2
+        },
+        "refus": {
+          "texte": "Ce filon ne fait pas travailler cinq mineurs."
+        }
+      },
+      {
+        "id": "embaucher-contremaitre",
+        "label": "Embaucher un contremaître",
+        "flow": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "heros",
+            "ops": [
+              {
+                "op": "marquer",
+                "sorte": {
+                  "id": "mine"
+                },
+                "marque": "contremaitre"
+              }
+            ]
+          }
+        },
+        "temps": {
+          "minutes": 60
+        },
+        "when": {
+          "kind": "not",
+          "of": {
+            "kind": "etablissements",
+            "sortes": [
+              "mine"
+            ],
+            "min": 1,
+            "duHeros": true,
+            "marque": {
+              "id": "contremaitre"
+            }
+          }
+        },
+        "refus": {
+          "texte": "Vous en employez déjà un."
+        }
+      },
+      {
+        "id": "embaucher-ingenieur",
+        "label": "Embaucher un ingénieur",
+        "flow": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "heros",
+            "ops": [
+              {
+                "op": "marquer",
+                "sorte": {
+                  "id": "mine"
+                },
+                "marque": "ingenieur"
+              }
+            ]
+          }
+        },
+        "temps": {
+          "minutes": 60
+        },
+        "when": {
+          "kind": "not",
+          "of": {
+            "kind": "etablissements",
+            "sortes": [
+              "mine"
+            ],
+            "min": 1,
+            "duHeros": true,
+            "marque": {
+              "id": "ingenieur"
+            }
+          }
+        },
+        "refus": {
+          "texte": "Vous en employez déjà un."
+        }
+      },
+      {
+        "id": "embaucher-alchimiste",
+        "label": "Embaucher un alchimiste",
+        "flow": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "heros",
+            "ops": [
+              {
+                "op": "marquer",
+                "sorte": {
+                  "id": "mine"
+                },
+                "marque": "alchimiste"
+              }
+            ]
+          }
+        },
+        "temps": {
+          "minutes": 60
+        },
+        "when": {
+          "kind": "not",
+          "of": {
+            "kind": "etablissements",
+            "sortes": [
+              "mine"
+            ],
+            "min": 1,
+            "duHeros": true,
+            "marque": {
+              "id": "alchimiste"
+            }
+          }
+        },
+        "refus": {
+          "texte": "Vous en employez déjà un."
+        }
+      },
+      {
+        "id": "embaucher-avocat",
+        "label": "Embaucher un avocat",
+        "flow": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "heros",
+            "ops": [
+              {
+                "op": "marquer",
+                "sorte": {
+                  "id": "mine"
+                },
+                "marque": "avocat"
+              }
+            ]
+          }
+        },
+        "temps": {
+          "minutes": 60
+        },
+        "when": {
+          "kind": "not",
+          "of": {
+            "kind": "etablissements",
+            "sortes": [
+              "mine"
+            ],
+            "min": 1,
+            "duHeros": true,
+            "marque": {
+              "id": "avocat"
+            }
+          }
+        },
+        "refus": {
+          "texte": "Vous en employez déjà un."
+        }
+      },
+      {
+        "id": "installer-soufflets",
+        "label": "Installer des soufflets",
+        "flow": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "heros",
+            "ops": [
+              {
+                "op": "marquer",
+                "sorte": {
+                  "id": "mine"
+                },
+                "marque": "soufflets"
+              }
+            ]
+          }
+        },
+        "temps": {
+          "minutes": 60
+        },
+        "prix": {
+          "montant": {
+            "brass": 4800
+          },
+          "payeur": "heros"
+        },
+        "when": {
+          "kind": "not",
+          "of": {
+            "kind": "etablissements",
+            "sortes": [
+              "mine"
+            ],
+            "min": 1,
+            "duHeros": true,
+            "marque": {
+              "id": "soufflets"
+            }
+          }
+        },
+        "refus": {
+          "texte": "La mine en est déjà équipée."
+        }
+      },
+      {
+        "id": "installer-canaris",
+        "label": "Acheter des canaris en cage",
+        "flow": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "heros",
+            "ops": [
+              {
+                "op": "marquer",
+                "sorte": {
+                  "id": "mine"
+                },
+                "marque": "canaris"
+              }
+            ]
+          }
+        },
+        "temps": {
+          "minutes": 60
+        },
+        "prix": {
+          "montant": {
+            "brass": 240
+          },
+          "payeur": "heros"
+        },
+        "when": {
+          "kind": "not",
+          "of": {
+            "kind": "etablissements",
+            "sortes": [
+              "mine"
+            ],
+            "min": 1,
+            "duHeros": true,
+            "marque": {
+              "id": "canaris"
+            }
+          }
+        },
+        "refus": {
+          "texte": "La mine en est déjà équipée."
+        }
+      },
+      {
+        "id": "installer-monte-charge",
+        "label": "Installer un monte-charge",
+        "flow": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "heros",
+            "ops": [
+              {
+                "op": "marquer",
+                "sorte": {
+                  "id": "mine"
+                },
+                "marque": "monte-charge"
+              }
+            ]
+          }
+        },
+        "temps": {
+          "minutes": 60
+        },
+        "prix": {
+          "montant": {
+            "brass": 4800
+          },
+          "payeur": "heros"
+        },
+        "when": {
+          "kind": "not",
+          "of": {
+            "kind": "etablissements",
+            "sortes": [
+              "mine"
+            ],
+            "min": 1,
+            "duHeros": true,
+            "marque": {
+              "id": "monte-charge"
+            }
+          }
+        },
+        "refus": {
+          "texte": "La mine en est déjà équipée."
+        }
+      },
+      {
+        "id": "installer-fortification",
+        "label": "Fortifier la mine",
+        "flow": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "heros",
+            "ops": [
+              {
+                "op": "marquer",
+                "sorte": {
+                  "id": "mine"
+                },
+                "marque": "fortification"
+              }
+            ]
+          }
+        },
+        "temps": {
+          "minutes": 60
+        },
+        "prix": {
+          "montant": {
+            "brass": 9600
+          },
+          "payeur": "heros"
+        },
+        "when": {
+          "kind": "not",
+          "of": {
+            "kind": "etablissements",
+            "sortes": [
+              "mine"
+            ],
+            "min": 1,
+            "duHeros": true,
+            "marque": {
+              "id": "fortification"
+            }
+          }
+        },
+        "refus": {
+          "texte": "La mine en est déjà équipée."
+        }
+      },
+      {
+        "id": "installer-pompes",
+        "label": "Installer des pompes",
+        "flow": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "heros",
+            "ops": [
+              {
+                "op": "marquer",
+                "sorte": {
+                  "id": "mine"
+                },
+                "marque": "pompes"
+              }
+            ]
+          }
+        },
+        "temps": {
+          "minutes": 60
+        },
+        "prix": {
+          "montant": {
+            "brass": 9600
+          },
+          "payeur": "heros"
+        },
+        "when": {
+          "kind": "not",
+          "of": {
+            "kind": "etablissements",
+            "sortes": [
+              "mine"
+            ],
+            "min": 1,
+            "duHeros": true,
+            "marque": {
+              "id": "pompes"
+            }
+          }
+        },
+        "refus": {
+          "texte": "La mine en est déjà équipée."
+        }
+      },
+      {
+        "id": "adherer-a-la-guilde",
+        "label": "Adhérer à la guilde",
+        "flow": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "heros",
+            "ops": [
+              {
+                "op": "marquer",
+                "sorte": {
+                  "id": "mine"
+                },
+                "marque": "guilde"
+              },
+              {
+                "op": "effetDurable",
+                "effet": "membre-de-guilde",
+                "passive": [
+                  {
+                    "op": "statutAuxTests",
+                    "competences": [
+                      "charme",
+                      "ragot"
+                    ],
+                    "echelons": 1
+                  },
+                  {
+                    "op": "grantCareerSkill",
+                    "skill": {
+                      "id": "langue",
+                      "spec": "guilde"
+                    }
+                  },
+                  {
+                    "op": "grantCareerSkill",
+                    "skill": {
+                      "id": "signes-secrets",
+                      "spec": "guilde"
+                    }
+                  },
+                  {
+                    "op": "grantCareerTalent",
+                    "talent": {
+                      "id": "savoir-vivre",
+                      "spec": "guildes"
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        "temps": {
+          "minutes": 60
+        },
+        "prix": {
+          "montant": {
+            "brass": 4800
+          },
+          "payeur": "heros"
+        },
+        "when": {
+          "kind": "not",
+          "of": {
+            "kind": "etablissements",
+            "sortes": [
+              "mine"
+            ],
+            "min": 1,
+            "duHeros": true,
+            "marque": {
+              "id": "guilde"
+            }
+          }
+        },
+        "refus": {
+          "texte": "La mine est déjà sous la protection de la guilde."
+        }
+      },
+      {
+        "id": "payer-la-licence",
+        "label": "Payer la licence d’exploitation",
+        "flow": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "heros",
+            "ops": [
+              {
+                "op": "marquer",
+                "sorte": {
+                  "id": "mine"
+                },
+                "marque": "licence"
+              }
+            ]
+          }
+        },
+        "temps": {
+          "minutes": 60
+        },
+        "prix": {
+          "montant": {
+            "brass": 4800
+          },
+          "payeur": "heros"
+        },
+        "when": {
+          "kind": "all",
+          "of": [
+            {
+              "kind": "etablissements",
+              "sortes": [
+                "gisement-sous-licence"
+              ],
+              "min": 1
+            },
+            {
+              "kind": "not",
+              "of": {
+                "kind": "etablissements",
+                "sortes": [
+                  "mine"
+                ],
+                "min": 1,
+                "duHeros": true,
+                "marque": {
+                  "id": "licence"
+                }
+              }
+            }
+          ]
+        },
+        "refus": {
+          "texte": "Aucune licence n’est à payer ici."
+        }
+      },
+      {
+        "id": "ceder-aux-mineurs",
+        "label": "Augmenter les mineurs en grève",
+        "flow": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "heros",
+            "ops": [
+              {
+                "op": "demarquer",
+                "sorte": {
+                  "id": "mine"
+                },
+                "marques": [
+                  "greve"
+                ]
+              },
+              {
+                "op": "marquer",
+                "sorte": {
+                  "id": "mine"
+                },
+                "marque": "augmentation",
+                "compte": 1
+              }
+            ]
+          }
+        },
+        "temps": {
+          "minutes": 60
+        },
+        "when": {
+          "kind": "etablissements",
+          "sortes": [
+            "mine"
+          ],
+          "min": 1,
+          "duHeros": true,
+          "marque": {
+            "id": "greve"
+          }
+        },
+        "refus": {
+          "texte": "Personne n’est en grève."
+        }
+      },
+      {
+        "id": "chercher-le-voleur",
+        "label": "Chercher qui vole le minerai",
+        "flow": {
+          "kind": "test",
+          "test": {
+            "skill": {
+              "id": "ragot"
+            },
+            "difficulty": "difficile"
+          },
+          "reussite": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "heros",
+              "ops": [
+                {
+                  "op": "demarquer",
+                  "sorte": {
+                    "id": "mine"
+                  },
+                  "marques": [
+                    "voleur"
+                  ]
+                },
+                {
+                  "op": "demarquer",
+                  "sorte": {
+                    "id": "mine"
+                  },
+                  "marques": [
+                    "mineurs",
+                    "contremaitre",
+                    "ingenieur",
+                    "alchimiste",
+                    "avocat"
+                  ],
+                  "auHasard": true
+                }
+              ]
+            }
+          },
+          "echec": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "heros",
+              "ops": [
+                {
+                  "op": "demarquer",
+                  "sorte": {
+                    "id": "mine"
+                  },
+                  "marques": [
+                    "voleur"
+                  ]
+                },
+                {
+                  "op": "demarquer",
+                  "sorte": {
+                    "id": "mine"
+                  },
+                  "marques": [
+                    "mineurs",
+                    "contremaitre",
+                    "ingenieur",
+                    "alchimiste",
+                    "avocat"
+                  ],
+                  "auHasard": true
+                },
+                {
+                  "op": "money",
+                  "montant": {
+                    "brass": {
+                      "times": {
+                        "of": {
+                          "tire": "butin",
+                          "de": {
+                            "dice": {
+                              "n": 1,
+                              "sides": 10
+                            }
+                          }
+                        },
+                        "factor": -240
+                      }
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        },
+        "temps": {
+          "minutes": 1440
+        },
+        "when": {
+          "kind": "all",
+          "of": [
+            {
+              "kind": "etablissements",
+              "sortes": [
+                "mine"
+              ],
+              "min": 1,
+              "duHeros": true,
+              "marque": {
+                "id": "voleur"
+              }
+            },
+            {
+              "kind": "not",
+              "of": {
+                "kind": "etablissements",
+                "sortes": [
+                  "mine"
+                ],
+                "min": 1,
+                "duHeros": true,
+                "marque": {
+                  "id": "vol-recent"
+                }
+              }
+            }
+          ]
+        },
+        "refus": {
+          "texte": "Rien ne permet encore de confondre un voleur."
+        }
+      },
+      {
+        "id": "congedier-les-mineurs",
+        "label": "Congédier les mineurs",
+        "flow": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "heros",
+            "ops": [
+              {
+                "op": "demarquer",
+                "sorte": {
+                  "id": "mine"
+                },
+                "marques": [
+                  "mineurs"
+                ]
+              }
+            ]
+          }
+        },
+        "temps": {
+          "minutes": 60
+        },
+        "when": {
+          "kind": "etablissements",
+          "sortes": [
+            "mine"
+          ],
+          "min": 1,
+          "duHeros": true,
+          "marque": {
+            "id": "mineurs"
+          }
+        },
+        "refus": {
+          "texte": "Vous n’employez aucun mineur."
+        }
+      },
+      {
+        "id": "congedier-les-specialistes",
+        "label": "Congédier les spécialistes",
+        "flow": {
+          "kind": "sequence",
+          "etapes": [
+            {
+              "kind": "si",
+              "condition": {
+                "kind": "etablissements",
+                "sortes": [
+                  "mine"
+                ],
+                "min": 1,
+                "duHeros": true,
+                "marque": {
+                  "id": "contremaitre"
+                }
+              },
+              "alors": {
+                "kind": "choix",
+                "invite": "Congédier le contremaître ?",
+                "oui": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "heros",
+                    "ops": [
+                      {
+                        "op": "demarquer",
+                        "sorte": {
+                          "id": "mine"
+                        },
+                        "marques": [
+                          "contremaitre"
+                        ]
+                      }
+                    ]
+                  }
+                }
+              }
+            },
+            {
+              "kind": "si",
+              "condition": {
+                "kind": "etablissements",
+                "sortes": [
+                  "mine"
+                ],
+                "min": 1,
+                "duHeros": true,
+                "marque": {
+                  "id": "ingenieur"
+                }
+              },
+              "alors": {
+                "kind": "choix",
+                "invite": "Congédier l’ingénieur ?",
+                "oui": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "heros",
+                    "ops": [
+                      {
+                        "op": "demarquer",
+                        "sorte": {
+                          "id": "mine"
+                        },
+                        "marques": [
+                          "ingenieur"
+                        ]
+                      }
+                    ]
+                  }
+                }
+              }
+            },
+            {
+              "kind": "si",
+              "condition": {
+                "kind": "etablissements",
+                "sortes": [
+                  "mine"
+                ],
+                "min": 1,
+                "duHeros": true,
+                "marque": {
+                  "id": "alchimiste"
+                }
+              },
+              "alors": {
+                "kind": "choix",
+                "invite": "Congédier l’alchimiste ?",
+                "oui": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "heros",
+                    "ops": [
+                      {
+                        "op": "demarquer",
+                        "sorte": {
+                          "id": "mine"
+                        },
+                        "marques": [
+                          "alchimiste"
+                        ]
+                      }
+                    ]
+                  }
+                }
+              }
+            },
+            {
+              "kind": "si",
+              "condition": {
+                "kind": "etablissements",
+                "sortes": [
+                  "mine"
+                ],
+                "min": 1,
+                "duHeros": true,
+                "marque": {
+                  "id": "avocat"
+                }
+              },
+              "alors": {
+                "kind": "choix",
+                "invite": "Congédier l’avocat ?",
+                "oui": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "heros",
+                    "ops": [
+                      {
+                        "op": "demarquer",
+                        "sorte": {
+                          "id": "mine"
+                        },
+                        "marques": [
+                          "avocat"
+                        ]
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          ]
+        },
+        "temps": {
+          "minutes": 60
+        },
+        "when": {
+          "kind": "any",
+          "of": [
+            {
+              "kind": "etablissements",
+              "sortes": [
+                "mine"
+              ],
+              "min": 1,
+              "duHeros": true,
+              "marque": {
+                "id": "contremaitre"
+              }
+            },
+            {
+              "kind": "etablissements",
+              "sortes": [
+                "mine"
+              ],
+              "min": 1,
+              "duHeros": true,
+              "marque": {
+                "id": "ingenieur"
+              }
+            },
+            {
+              "kind": "etablissements",
+              "sortes": [
+                "mine"
+              ],
+              "min": 1,
+              "duHeros": true,
+              "marque": {
+                "id": "alchimiste"
+              }
+            },
+            {
+              "kind": "etablissements",
+              "sortes": [
+                "mine"
+              ],
+              "min": 1,
+              "duHeros": true,
+              "marque": {
+                "id": "avocat"
+              }
+            }
+          ]
+        },
+        "refus": {
+          "texte": "Vous n’employez aucun spécialiste."
+        }
+      }
+    ],
+    "marques": [
+      {
+        "id": "mineurs",
+        "label": "Mineurs",
+        "occupe": true,
+        "exploitation": [
+          {
+            "id": "minerai",
+            "tousLes": {
+              "semaines": 1
+            },
+            "montant": {
+              "sign": 1,
+              "dice": {
+                "n": 1,
+                "sides": 10,
+                "fois": 240,
+                "plus": -240
+              }
+            },
+            "when": {
+              "kind": "not",
+              "of": {
+                "kind": "any",
+                "of": [
+                  {
+                    "kind": "etablissements",
+                    "sortes": [
+                      "mine"
+                    ],
+                    "min": 1,
+                    "duHeros": true,
+                    "marque": {
+                      "id": "chomage"
+                    }
+                  },
+                  {
+                    "kind": "etablissements",
+                    "sortes": [
+                      "mine"
+                    ],
+                    "min": 1,
+                    "duHeros": true,
+                    "marque": {
+                      "id": "deblaiement"
+                    }
+                  },
+                  {
+                    "kind": "etablissements",
+                    "sortes": [
+                      "mine"
+                    ],
+                    "min": 1,
+                    "duHeros": true,
+                    "marque": {
+                      "id": "proces"
+                    }
+                  },
+                  {
+                    "kind": "etablissements",
+                    "sortes": [
+                      "mine"
+                    ],
+                    "min": 1,
+                    "duHeros": true,
+                    "marque": {
+                      "id": "greve"
+                    }
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "id": "salaire",
+            "tousLes": {
+              "semaines": 1
+            },
+            "montant": -360,
+            "depart": true,
+            "when": {
+              "kind": "not",
+              "of": {
+                "kind": "any",
+                "of": [
+                  {
+                    "kind": "etablissements",
+                    "sortes": [
+                      "mine"
+                    ],
+                    "min": 1,
+                    "duHeros": true,
+                    "marque": {
+                      "id": "chomage"
+                    }
+                  },
+                  {
+                    "kind": "etablissements",
+                    "sortes": [
+                      "mine"
+                    ],
+                    "min": 1,
+                    "duHeros": true,
+                    "marque": {
+                      "id": "proces"
+                    }
+                  },
+                  {
+                    "kind": "etablissements",
+                    "sortes": [
+                      "mine"
+                    ],
+                    "min": 1,
+                    "duHeros": true,
+                    "marque": {
+                      "id": "greve"
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "a-la-tache",
+        "label": "Le propriétaire au fond",
+        "duree": {
+          "borne": "semaine",
+          "n": 1
+        },
+        "occupe": true,
+        "exploitation": [
+          {
+            "id": "minerai",
+            "tousLes": {
+              "semaines": 1
+            },
+            "montant": {
+              "sign": 1,
+              "dice": {
+                "n": 1,
+                "sides": 10,
+                "fois": 240,
+                "plus": -240
+              }
+            },
+            "when": {
+              "kind": "not",
+              "of": {
+                "kind": "any",
+                "of": [
+                  {
+                    "kind": "etablissements",
+                    "sortes": [
+                      "mine"
+                    ],
+                    "min": 1,
+                    "duHeros": true,
+                    "marque": {
+                      "id": "chomage"
+                    }
+                  },
+                  {
+                    "kind": "etablissements",
+                    "sortes": [
+                      "mine"
+                    ],
+                    "min": 1,
+                    "duHeros": true,
+                    "marque": {
+                      "id": "deblaiement"
+                    }
+                  },
+                  {
+                    "kind": "etablissements",
+                    "sortes": [
+                      "mine"
+                    ],
+                    "min": 1,
+                    "duHeros": true,
+                    "marque": {
+                      "id": "proces"
+                    }
+                  },
+                  {
+                    "kind": "etablissements",
+                    "sortes": [
+                      "mine"
+                    ],
+                    "min": 1,
+                    "duHeros": true,
+                    "marque": {
+                      "id": "greve"
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "contremaitre",
+        "label": "Contremaître",
+        "exploitation": [
+          {
+            "id": "salaire",
+            "tousLes": {
+              "semaines": 1
+            },
+            "montant": -2880,
+            "depart": true
+          }
+        ]
+      },
+      {
+        "id": "ingenieur",
+        "label": "Ingénieur",
+        "exploitation": [
+          {
+            "id": "salaire",
+            "tousLes": {
+              "semaines": 1
+            },
+            "montant": -1440,
+            "depart": true
+          }
+        ]
+      },
+      {
+        "id": "alchimiste",
+        "label": "Alchimiste",
+        "exploitation": [
+          {
+            "id": "surplus",
+            "tousLes": {
+              "semaines": 1
+            },
+            "montant": 120,
+            "par": [
+              "mineurs"
+            ],
+            "when": {
+              "kind": "not",
+              "of": {
+                "kind": "any",
+                "of": [
+                  {
+                    "kind": "etablissements",
+                    "sortes": [
+                      "mine"
+                    ],
+                    "min": 1,
+                    "duHeros": true,
+                    "marque": {
+                      "id": "chomage"
+                    }
+                  },
+                  {
+                    "kind": "etablissements",
+                    "sortes": [
+                      "mine"
+                    ],
+                    "min": 1,
+                    "duHeros": true,
+                    "marque": {
+                      "id": "deblaiement"
+                    }
+                  },
+                  {
+                    "kind": "etablissements",
+                    "sortes": [
+                      "mine"
+                    ],
+                    "min": 1,
+                    "duHeros": true,
+                    "marque": {
+                      "id": "proces"
+                    }
+                  },
+                  {
+                    "kind": "etablissements",
+                    "sortes": [
+                      "mine"
+                    ],
+                    "min": 1,
+                    "duHeros": true,
+                    "marque": {
+                      "id": "greve"
+                    }
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "id": "salaire",
+            "tousLes": {
+              "semaines": 1
+            },
+            "montant": -1440,
+            "depart": true
+          }
+        ]
+      },
+      {
+        "id": "avocat",
+        "label": "Avocat",
+        "exploitation": [
+          {
+            "id": "salaire",
+            "tousLes": {
+              "semaines": 1
+            },
+            "montant": -864,
+            "depart": true
+          }
+        ]
+      },
+      {
+        "id": "soufflets",
+        "label": "Soufflets",
+        "exploitation": [
+          {
+            "id": "entretien",
+            "tousLes": {
+              "mois": 1
+            },
+            "montant": -240,
+            "when": {
+              "kind": "not",
+              "of": {
+                "kind": "etablissements",
+                "sortes": [
+                  "mine"
+                ],
+                "min": 1,
+                "duHeros": true,
+                "marque": {
+                  "id": "ingenieur"
+                }
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "canaris",
+        "label": "Canaris en cage"
+      },
+      {
+        "id": "monte-charge",
+        "label": "Monte-charge",
+        "exploitation": [
+          {
+            "id": "surplus",
+            "tousLes": {
+              "semaines": 1
+            },
+            "montant": 120,
+            "par": [
+              "mineurs"
+            ],
+            "when": {
+              "kind": "not",
+              "of": {
+                "kind": "any",
+                "of": [
+                  {
+                    "kind": "etablissements",
+                    "sortes": [
+                      "mine"
+                    ],
+                    "min": 1,
+                    "duHeros": true,
+                    "marque": {
+                      "id": "chomage"
+                    }
+                  },
+                  {
+                    "kind": "etablissements",
+                    "sortes": [
+                      "mine"
+                    ],
+                    "min": 1,
+                    "duHeros": true,
+                    "marque": {
+                      "id": "deblaiement"
+                    }
+                  },
+                  {
+                    "kind": "etablissements",
+                    "sortes": [
+                      "mine"
+                    ],
+                    "min": 1,
+                    "duHeros": true,
+                    "marque": {
+                      "id": "proces"
+                    }
+                  },
+                  {
+                    "kind": "etablissements",
+                    "sortes": [
+                      "mine"
+                    ],
+                    "min": 1,
+                    "duHeros": true,
+                    "marque": {
+                      "id": "greve"
+                    }
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "id": "entretien",
+            "tousLes": {
+              "mois": 1
+            },
+            "montant": -240,
+            "when": {
+              "kind": "not",
+              "of": {
+                "kind": "etablissements",
+                "sortes": [
+                  "mine"
+                ],
+                "min": 1,
+                "duHeros": true,
+                "marque": {
+                  "id": "ingenieur"
+                }
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "fortification",
+        "label": "Fortification"
+      },
+      {
+        "id": "pompes",
+        "label": "Pompes",
+        "exploitation": [
+          {
+            "id": "entretien",
+            "tousLes": {
+              "mois": 1
+            },
+            "montant": -480,
+            "when": {
+              "kind": "not",
+              "of": {
+                "kind": "etablissements",
+                "sortes": [
+                  "mine"
+                ],
+                "min": 1,
+                "duHeros": true,
+                "marque": {
+                  "id": "ingenieur"
+                }
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "guilde",
+        "label": "Guilde",
+        "part": [
+          {
+            "pct": 10,
+            "when": {
+              "kind": "etablissements",
+              "sortes": [
+                "mine"
+              ],
+              "min": 1,
+              "duHeros": true,
+              "marque": {
+                "id": "avocat"
+              }
+            }
+          },
+          {
+            "pct": 20
+          }
+        ]
+      },
+      {
+        "id": "licence",
+        "label": "Licence"
+      },
+      {
+        "id": "veine",
+        "label": "Nouvelle veine",
+        "places": 1
+      },
+      {
+        "id": "gestion",
+        "label": "Dirigée par son propriétaire",
+        "duree": {
+          "borne": "cloture",
+          "n": 1
+        }
+      },
+      {
+        "id": "entrain",
+        "label": "Mineurs pleins d’entrain",
+        "duree": {
+          "borne": "mois",
+          "n": 1
+        },
+        "exploitation": [
+          {
+            "id": "surplus",
+            "tousLes": {
+              "mois": 1
+            },
+            "montant": 240,
+            "par": [
+              "mineurs"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "chomage",
+        "label": "Mine inondée",
+        "duree": {
+          "borne": "semaine",
+          "n": 2
+        }
+      },
+      {
+        "id": "deblaiement",
+        "label": "Déblaiement",
+        "duree": {
+          "borne": "semaine",
+          "n": 1
+        }
+      },
+      {
+        "id": "proces",
+        "label": "Procès en cours",
+        "duree": {
+          "borne": "mois",
+          "n": 1
+        }
+      },
+      {
+        "id": "titre-conteste",
+        "label": "Concession contestée",
+        "suite": "mine-jugement"
+      },
+      {
+        "id": "greve",
+        "label": "Grève",
+        "tantQue": [
+          "mineurs"
+        ]
+      },
+      {
+        "id": "augmentation",
+        "label": "Mineurs augmentés",
+        "tantQue": [
+          "mineurs"
+        ],
+        "exploitation": [
+          {
+            "id": "salaire",
+            "tousLes": {
+              "semaines": 1
+            },
+            "montant": -6,
+            "par": [
+              "mineurs"
+            ],
+            "when": {
+              "kind": "not",
+              "of": {
+                "kind": "any",
+                "of": [
+                  {
+                    "kind": "etablissements",
+                    "sortes": [
+                      "mine"
+                    ],
+                    "min": 1,
+                    "duHeros": true,
+                    "marque": {
+                      "id": "chomage"
+                    }
+                  },
+                  {
+                    "kind": "etablissements",
+                    "sortes": [
+                      "mine"
+                    ],
+                    "min": 1,
+                    "duHeros": true,
+                    "marque": {
+                      "id": "proces"
+                    }
+                  },
+                  {
+                    "kind": "etablissements",
+                    "sortes": [
+                      "mine"
+                    ],
+                    "min": 1,
+                    "duHeros": true,
+                    "marque": {
+                      "id": "greve"
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "voleur",
+        "label": "Un voleur dans le personnel",
+        "tantQue": [
+          "mineurs",
+          "contremaitre",
+          "ingenieur",
+          "alchimiste",
+          "avocat"
+        ],
+        "exploitation": [
+          {
+            "id": "vol",
+            "tousLes": {
+              "semaines": 1
+            },
+            "montant": {
+              "sign": -1,
+              "dice": {
+                "n": 2,
+                "sides": 10,
+                "fois": 12
+              }
+            },
+            "when": {
+              "kind": "not",
+              "of": {
+                "kind": "any",
+                "of": [
+                  {
+                    "kind": "etablissements",
+                    "sortes": [
+                      "mine"
+                    ],
+                    "min": 1,
+                    "duHeros": true,
+                    "marque": {
+                      "id": "chomage"
+                    }
+                  },
+                  {
+                    "kind": "etablissements",
+                    "sortes": [
+                      "mine"
+                    ],
+                    "min": 1,
+                    "duHeros": true,
+                    "marque": {
+                      "id": "deblaiement"
+                    }
+                  },
+                  {
+                    "kind": "etablissements",
+                    "sortes": [
+                      "mine"
+                    ],
+                    "min": 1,
+                    "duHeros": true,
+                    "marque": {
+                      "id": "proces"
+                    }
+                  },
+                  {
+                    "kind": "etablissements",
+                    "sortes": [
+                      "mine"
+                    ],
+                    "min": 1,
+                    "duHeros": true,
+                    "marque": {
+                      "id": "greve"
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "vol-recent",
+        "label": "Vol récent",
+        "tantQue": [
+          "mineurs",
+          "contremaitre",
+          "ingenieur",
+          "alchimiste",
+          "avocat"
+        ],
+        "duree": {
+          "borne": "mois",
+          "n": 1
+        }
+      }
+    ]
+  },
+  {
+    "id": "gisement",
+    "type": "lieux-services",
+    "label": "Terrain à prospecter",
+    "icon": "objet/marteau",
+    "source": {
+      "book": "salzenmund",
+      "page": 125,
+      "note": "Salzenmund 65 l.37"
+    }
+  },
+  {
+    "id": "gisement-convoite",
+    "type": "lieux-services",
+    "label": "Prospecteurs aux alentours",
+    "icon": "objet/marteau",
+    "source": {
+      "book": "salzenmund",
+      "page": 125,
+      "note": "Salzenmund 65 l.49"
+    }
+  },
+  {
+    "id": "gisement-ecume",
+    "type": "lieux-services",
+    "label": "Terrain déjà prospecté",
+    "icon": "objet/marteau",
+    "source": {
+      "book": "salzenmund",
+      "page": 125,
+      "note": "Salzenmund 65 l.50"
+    }
+  },
+  {
+    "id": "gisement-ecume-par-les-nains",
+    "type": "lieux-services",
+    "label": "Terrain déjà prospecté par des Nains",
+    "icon": "objet/marteau",
+    "source": {
+      "book": "salzenmund",
+      "page": 125,
+      "note": "Salzenmund 65 l.51"
+    }
+  },
+  {
+    "id": "passage-de-gnistre",
+    "type": "lieux-services",
+    "label": "Passage de Gnistre",
+    "icon": "objet/marteau",
+    "source": {
+      "book": "salzenmund",
+      "page": 125,
+      "note": "Salzenmund 65 l.47"
+    }
+  },
+  {
+    "id": "gisement-sous-licence",
+    "type": "lieux-services",
+    "label": "Terrain sous licence",
+    "icon": "objet/marteau",
+    "source": {
+      "book": "salzenmund",
+      "page": 125,
+      "note": "Salzenmund 65 l.25-27"
+    }
   }
 ]

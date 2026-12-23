@@ -12,6 +12,7 @@ import { isOutOfAction, projeterLesEtats } from '../engine/conditions';
 import { makeRNG } from '../engine/dice';
 import { seedBattleRng } from './battleRng';
 import { avanceEtapeCascade, draineCascade } from './cascade.testkit';
+import { etapeDuGenre } from './cargaison.testkit';
 import { lancerLeRoundDu } from './ouvertureDuTour.testkit';
 import { emptyScene } from './monde/scene';
 import type { Combatant, Weapon, Main } from '../engine/types';
@@ -26,7 +27,6 @@ import { ciblesDeLaDoubleFrappe, paireDesDeuxArmes } from './combatFlow';
 import type { ItemInstance } from '../engine/types';
 import { issueDuCoupDeTest, TOUCHE_DE_TEST } from '../engine/journal.testkit';
 import type { EntreeDuJournal } from '../engine/journal';
-import { drFixe, verdictFixe } from '../engine/tests.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -256,7 +256,7 @@ describe('Main ensanglantée (AA 07 l.117) — 2ᵉ frappe « des deux armes » 
     banc.setState({ pendingDualStrike: { attackerId: 'h', offWeaponUid: 'o', jet: 3 } as any });
     banc.getState().frapperDeLaSecondeArme('f2');
     const s = banc.getState();
-    expect(s.pendingHandGate?.hand).toBe('secondaire');
+    expect(etapeDuGenre(banc.getState, 'mainEnsanglantee')?.meta?.mainGatee).toBe('secondaire');
     expect(s.pendingAttack).toBeNull();
     expect(s.pendingDualStrike).not.toBeNull(); // le sous-flux dual reste ouvert pour la reprise
   });
@@ -265,11 +265,9 @@ describe('Main ensanglantée (AA 07 l.117) — 2ᵉ frappe « des deux armes » 
     setupBattle(gatedHero(['secondaire']));
     banc.setState({ pendingDualStrike: { attackerId: 'h', offWeaponUid: 'o', jet: 3 } as any });
     banc.getState().frapperDeLaSecondeArme('f2');
-    const pg = banc.getState().pendingHandGate!;
-    banc.setState({ pendingHandGate: { ...pg, roll: pg.target, success: verdictFixe(true), sl: drFixe(0) } });
-    banc.getState().jetValider('mainEnsanglantee');
+    expect(avanceEtapeCascade(banc.getState, () => 1)).toBe('mainEnsanglantee');
+    banc.jusquA((st) => !!st.pendingAttack);
     const s = banc.getState();
-    expect(s.pendingHandGate).toBeNull();
     expect(s.pendingAttack?.dualSecond).toBe(true);
     expect(s.pendingAttack?.result).not.toBeNull();
   });
@@ -278,11 +276,9 @@ describe('Main ensanglantée (AA 07 l.117) — 2ᵉ frappe « des deux armes » 
     setupBattle(gatedHero(['secondaire']));
     banc.setState({ pendingDualStrike: { attackerId: 'h', offWeaponUid: 'o', jet: 3 } as any });
     banc.getState().frapperDeLaSecondeArme('f2');
-    const pg = banc.getState().pendingHandGate!;
-    banc.setState({ pendingHandGate: { ...pg, roll: 99, success: verdictFixe(false), sl: drFixe(-3) } });
-    banc.getState().jetValider('mainEnsanglantee');
+    expect(avanceEtapeCascade(banc.getState, () => 99)).toBe('mainEnsanglantee');
+    banc.jusquA((st) => !st.pendingDualStrike);
     const s = banc.getState();
-    expect(s.pendingHandGate).toBeNull();
     expect(s.pendingAttack).toBeNull();
     expect(s.pendingDualStrike).toBeNull();
     const hero = s.battle!.combatants.find((c) => c.id === 'h')!;
@@ -295,7 +291,7 @@ describe('Main ensanglantée (AA 07 l.117) — 2ᵉ frappe « des deux armes » 
     banc.setState({ pendingDualStrike: { attackerId: 'h', offWeaponUid: 'o', jet: 3 } as any });
     banc.getState().frapperDeLaSecondeArme('f2');
     const s = banc.getState();
-    expect(s.pendingHandGate).toBeNull();           // le Test de la directrice a déjà couvert l'Action
+    expect(etapeDuGenre(banc.getState, 'mainEnsanglantee')).toBeUndefined(); // le Test de la directrice a déjà couvert l'Action
     expect(s.pendingAttack?.dualSecond).toBe(true); // la 2ᵉ frappe se résout directement
   });
 });
@@ -661,6 +657,18 @@ describe('Maniement de deux armes de la machine (LDB 10 l.767-773 ; LDB 14 l.138
     jouerLeTour('e');
     expect(coupsPortes('e').map(aTouche)).toEqual([true]);
     expect(vivant('e').loadouts![0].secondaire).toBeUndefined();
+    expect(aLaMain('e')).toBe(false);
+  });
+
+  it('Main ensanglantée de la seule main secondaire, Test réussi : la 2e frappe part, au jet de la 1re inversé (AA 07 l.117 ; LDB 10 l.773)', () => {
+    const e = ennemiAuTalent();
+    e.handGates = ['secondaire'];
+    arene(e, ...deuxPistolets(), [herosAuto('h1', { x: 5, y: 8 }), herosAuto('h2', { x: 6, y: 8 })], 1);
+    vivant('e').characteristics.dexterite = 95;
+    jouerLeTour('e');
+    expect(coupsPortes('e').map(aTouche)).toEqual([true, true]);
+    expect(charges('e')).toEqual([false, false]);
+    expect(vivant('e').advantage).toBe(1);
     expect(aLaMain('e')).toBe(false);
   });
 

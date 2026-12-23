@@ -11,7 +11,7 @@ import { aiCreatureFreeAttacks } from './combatFlow';
 import { createHero } from '../engine/character';
 import { testScene } from '../scenes/test-fixture';
 import type { Combatant, ItemInstance } from '../engine/types';
-import { avanceEtapeCascade, type ChoisitCle } from './cascade.testkit';
+import { avanceEtapeCascade, type ChoisitCle, tirerLesLocalisations } from './cascade.testkit';
 import { LOCALISATIONS_DE_COUP } from '../engine/types';
 import { blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { reluDans } from './combatDeTest.testkit';
@@ -65,7 +65,8 @@ describe('Gratuites de créature et Déviation (LDB 63 l.30, #1858)', () => {
       const { H, E } = monte();
       const tour = { round: banc.getState().battle!.round, turn: banc.getState().battle!.turn };
       expect(aiCreatureFreeAttacks(banc.getState, E), 'la Morsure, frappe pilotée du geste, suspend le tour').toBe(true);
-      banc.jusquA(() => etapesDeDeviation().length > 0);
+      banc.jusquA(() => banc.getState().pendingCascade?.participants.some((s) => s.kind === 'localisationDuCoup') ?? false);
+      tirerLesLocalisations(banc.getState);
       expect(etapesDeDeviation(), 'une étape de Blessure critique est ouverte').toHaveLength(1);
       expect(reluDans(banc.getState, E).pendingFreeAttacks, 'Piétinement reste en tête de file pendant l’étape').toEqual(['pietinement']);
       expect(reluDans(banc.getState, E).freeAttacksThisTurn?.pietinement ?? 0, 'Piétinement ne part pas par-dessus l’étape').toBe(0);

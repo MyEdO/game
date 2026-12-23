@@ -30,18 +30,21 @@ import {
   estOpDesLieux,
   estOpDeTirageCommun,
   estOpDeLaJustice,
-  estOpDesContacts,
+  estOpDePiste,
+  estOpDeLevee,
   estOpDeRangeeDeTable,
   resolveFormula,
   type DemandeDe,
+  type FormuleLiee,
   type GameOp,
   type NomDOpDuTrajet,
   type OpDeLEntreprise,
   type OpDesLieux,
   type OpDuTrajet,
+  estOpDesContacts,
 } from '../engine/ops';
 import { entreeDeFait, faitDArgent, nomDeSource, sourceDuLot } from '../engine/faits';
-import { entreeDeDonnee, type EntreeDuJournal, type RaisonDuRefus } from '../engine/journal';
+import { entreeDeDonnee, entreeDeRefus, type EntreeDuJournal, type RaisonDuRefus } from '../engine/journal';
 import { betesEnSelle } from '../engine/mountTravel';
 import { catalogueDu } from '../engine/catalogueDu';
 import { possessionLabel, type Possession } from '../engine/possession';
@@ -54,15 +57,20 @@ import { jouerLOpDesContacts } from './contacts';
 import { jouerLOpDeLaJustice, lieuDuHeros, patrouilleAuLieu } from './justiceFlow';
 import { placeById } from './worldMap';
 import { alterLeMarche } from './portFlow';
-import { demarquer, marquer } from './marques';
+import { demarquer, marquer, refusDeMarquer } from './marques';
 import { acquitterLeQuota, adherer } from './adhesions';
 import { etablissementDe, memeVille } from '../engine/factions';
 import { jouerLOpDIntermede, refusDeLOpDIntermede } from './opsDIntermede';
 import { jouerLOpDeLaBete } from './incidentsDeBetes';
-import { applyEffects, jouerFlowEntier, ouvrirLeDeDuMonde, runFlow } from './combatEffects';
+import { applyEffects, cloturer, jouerFlowEntier, ouvrirLeDeDuMonde, runFlow } from './combatEffects';
 import { priestCult } from '../engine/magic';
 import { nomDe, nomOuAbsence } from '../engine/nom';
-import { valeurSansTirage, type Referent } from '../engine/formule';
+import {
+  slBonus,
+  valeurSansTirage,
+  type Referent,
+  valeurLiee,
+} from '../engine/formule';
 import type { Jeu } from './etat';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import { jouerLOpDeLaTenue, refusDeLOpDeLaTenue } from './tenueFlow';
@@ -84,6 +92,7 @@ import { rabaisserLaFaveur } from './favorFlow';
 import { refDeLieuDe, type RefDeLieu } from '../data/schemas/grammaire/lieu';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { refLabel } from '../data/schemas/catalogue/libelles';
+import { avancerLaPiste } from './chasse';
 import { jouerLaRangee } from './rangeesDeTable';
 import { choiceStep } from './rollSeam';
 import { pushStep } from './cascade';
@@ -95,7 +104,7 @@ import { sinistrerLesCoques } from './possessionsFlow';
 import { findTableEntry } from '../engine/tables';
 import { effectTableDie, findEffectTableById } from '../data/schemas/catalogue/effectTables';
 import { crediterLesPx } from './partyFlow';
-import { membreParId, referentAuGroupe } from './compagnies';
+import { leveeAuPlafond, membreParId, referentAuGroupe } from './compagnies';
 import { jouerLeDeplacement, refusDuDeplacement } from './lieuFlow';
 import { t } from '../i18n';
 import { gaterLesVivres, ouvrirLActiviteSupplementaire, ouvrirLeTestDExposition } from './travelPostes';
@@ -235,7 +244,8 @@ export const refusDOpDuMonde = (s: EtatDuRefus, o: GameOp, porteurId?: string): 
     : estOpDeDeplacement(o) ? refusDuDeplacement(o, s)
       : estOpDuTrajet(o) ? gesteDuTrajet(o).refus(s, o, porteurId)
         : estOpDuFretDuLieu(o) || estOpDuRavitaillementDuLieu(o) || estOpDesLieux(o) ? refusDeLEtatDuLieu(s)
-          : estOpDIntermede(o) ? refusDeLOpDIntermede(s, o) : null);
+          : estOpDIntermede(o) ? refusDeLOpDIntermede(s, o)
+            : o.op === 'marquer' && porteurId !== undefined ? refusDeMarquer(s, o, porteurId) : null);
 
 /** Ce que l'appelant sait de la liste qui porte les ops : son libellé, son dé, le référent de ses quantités, les héros
  *  qu'elle vise, la cotisation du porteur du Flow qui la joue (`porteurDuFlow`), qui paie et encaisse ses ops du groupe à
@@ -290,6 +300,16 @@ function jouerLOpDuMonde(get: Get, set: Set, o: GameOp, ctx: ContexteDuMonde, re
   if (estOpDesLieux(o)) return jouerLOpDesLieux(get, set, o, ctx);
   if (estOpDeTirageCommun(o)) return jouerLeTirageCommun(get, set, o, ctx);
   if (estOpDeLaJustice(o)) return ctx.heros().flatMap((id) => jouerLOpDeLaJustice(get, set, o, id, ctx));
+  if (estOpDePiste(o)) {
+    for (const id of ctx.heros()) avancerLaPiste(get, set, id);
+    return [];
+  }
+  if (estOpDeLevee(o)) {
+    if (leveeAuPlafond(get(), o.faction.id)) return [entreeDeRefus({ motif: 'leveeAuPlafond', faction: { id: o.faction.id } })];
+    const lieu = lieuDuHeros(get(), garanti(ctx.heros()[0], o.op, 'héros de la levée'))?.lieu;
+    if (lieu !== undefined) cloturer(get, set, undefined, [{ verbe: 'leverDesCompagnies', faction: o.faction.id, nombre: o.count + slBonus(ctx, o.countPerSL), entour: lieu }]);
+    return [];
+  }
   if (estOpDesContacts(o)) return ctx.heros().flatMap((id) => lignesOuDe(get, set, o, ctx, jouerLOpDesContacts(get, set, o, id, ctx)));
   if (estOpDeRangeeDeTable(o)) {
     const rangee = findTableEntry(findEffectTableById(o.table.id, catalogueDu(get())).entries, o.valeur);
@@ -304,19 +324,20 @@ function jouerLOpDuMonde(get: Get, set: Set, o: GameOp, ctx: ContexteDuMonde, re
 /** Une op de l'Entreprise qui vise l'établissement d'une `sorte` nommée. */
 type OpDuBien = Exclude<Extract<OpDeLEntreprise, { sorte?: unknown }>, { op: 'adherer' | 'quotaAcquitte' }>;
 
-/** L'op `o` sur l'établissement `bien` que tient le héros `heroId` : une marque posée ou levée, son dernier niveau ou tous
+/** L'op `o` sur l'établissement `bien` que tient le héros `heroId` : une marque posée, levée ou réduite, son dernier niveau ou tous
  *  perdus, son rachat au double du dernier coût payé pour lui ; rend les entrées du journal qui le disent. DSLF 059 l.25 ;
  *  DSLF 060 */
-function jouerLOpDuBien(get: Get, set: Set, o: OpDuBien, heroId: string, bien: RefDeLieu, sl: number | undefined): EntreeDuJournal[] {
+function jouerLOpDuBien(get: Get, set: Set, o: OpDuBien, heroId: string, bien: RefDeLieu, ctx: ContexteDuMonde): EntreeDuJournal[] {
+  const hero = get().party.find((h) => h.id === heroId);
+  if (!hero) return [];
+  const valeurDe = (f: FormuleLiee) => Math.round(valeurLiee(f, hero, catalogueDu(get())));
   const etablissement = garanti(bien.etablissement, bien.lieu, 'établissement du héros');
   switch (o.op) {
-    case 'marquer': return marquer(get, set, bien, o, sl);
-    case 'demarquer': return demarquer(get, set, bien, o.marques);
+    case 'marquer': return marquer(get, set, bien, o, valeurDe, ctx.sl);
+    case 'demarquer': return lignesOuDe(get, set, o, ctx, demarquer(get, set, bien, o, valeurDe, ctx.des));
     case 'niveauPerdu': return o.tous ? detruireLesEtablissements(get, set, bien.lieu, [etablissement]) : dechoir(get, set, bien);
     case 'entrepriseRachetee': {
       const montant = 2 * dernierCout(get(), bien);
-      const hero = get().party.find((h) => h.id === heroId);
-      if (!hero) return [];
       const sorte = garanti(etablissementDe(get().worldMap, bien), etablissement, 'établissement racheté').kind.id;
       creditBourse(get, set, heroId, fromBrass(montant));
       detruireLesEtablissements(get, set, bien.lieu, [etablissement]);
@@ -336,7 +357,7 @@ function jouerLOpDeLEntreprise(get: Get, set: Set, o: OpDeLEntreprise, heroId: s
   if (o.op === 'quotaAcquitte') return acquitterLeQuota(get, set, heroId, o.sorte.id);
   if (o.op === 'marquer' || o.op === 'demarquer' || ('sorte' in o && o.sorte)) {
     const bien = o.sorte && bienDuHeros(get(), heroId, o.sorte.id);
-    return bien ? jouerLOpDuBien(get, set, o, heroId, bien, ctx.sl) : [];
+    return bien ? jouerLOpDuBien(get, set, o, heroId, bien, ctx) : [];
   }
   const ref = entrepriseDuHeros(get(), heroId);
   const e = ref && entrepriseDe(get(), ref);

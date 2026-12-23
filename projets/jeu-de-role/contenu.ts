@@ -21,7 +21,7 @@ export const contenu: ContenuDUnJeu = {
   tientUneReserve: false,
   richesseDeDepartDeCompagnie: null,
   profilsDeCompagnie: {}, reglageDuTour: null,
-  composition: { regles: {} },
+  composition: { regles: { 'mener-une-bande': false } },
   tailleDuGroupe: 4,
   campagnes,
   scenarios: [arene, presetsEdo, documentsEdo, ecuriesClayonnage, diligence, diligenceSallePleine],

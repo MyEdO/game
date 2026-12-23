@@ -7,10 +7,11 @@ import { validateDataset } from '../validate';
 import { catalogueDeTest, documentDeRaceDeTest, idDeFixtureSousCatalogue, livreDe } from '../catalogue/catalogueDeTest.testkit';
 import { collectionDuCatalogue } from '../catalogue/catalogue';
 import { lignesNeuves } from '../defs-scenes/ecritures-du-narratif';
+import { versDisque } from '../grammaire/prose';
 import { sexeSchema } from '../grammaire/valeurs';
 import { catalogueDuProcessus } from '../../catalogueDuProcessus';
 
-const base = livreDe(catalogueDuProcessus());
+const base = versDisque(livreDe(catalogueDuProcessus()));
 const RACE = 'race-du-livre-de-test';
 const livre = { ...base, 'races.json': [...base['races.json']!, documentDeRaceDeTest(RACE, { book: 'livre-de-base', page: 1 })] };
 const cat = catalogueDeTest(livre);
