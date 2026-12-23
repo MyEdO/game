@@ -343,6 +343,7 @@ describe('dépenses de PX refusées en combat (LDB 05 l.907)', () => {
     'src/data/schemas/defs/pregens.ts | xp: entier(0),': 'type',
     "src/data/schemas/defs/pregens.ts | xp: { label: 'Expérience actuelle' },": 'type',
     'src/engine/heroDeFiche.ts | xp: fiche.xp ?? 0,': 'creation',
+    'src/engine/naissanceDuFamilier.ts | xp: 0,': 'creation',
     'src/scenes/test-scenarios/_heros.ts | xp: 0,': 'fixture',
     'src/scenes/test-scenarios/magie.ts | sorc.xp = 300;': 'fixture',
     'src/scenes/test-scenarios/voyage.ts | aldric.xp = 300;': 'fixture',
