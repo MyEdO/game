@@ -98,7 +98,7 @@ import { profilDuPorteur } from './statblock';
 import { cibleSansVue, drDePrise } from './sequellesDuTest';
 import { perteDeLaMainPrincipale } from './bras';
 import { sansEsquive } from './jambes';
-import { traumaDodgePenaltyParts, amputationCombatPenalty, passiveTestModParts, passivePartLine } from './trauma';
+import { traumaDodgePenaltyParts, amputationCombatPenalty, passiveMods, passiveTestModParts, passivePartLine } from './trauma';
 import type { GameOp } from './ops';
 import type { CreatureAttack } from './creatureAttacks';
 import { porteHorsDeSaTaille } from './wearPenalty';
@@ -108,6 +108,9 @@ import {
   effectiveSize,
   sizeDamageMultiplier,
   sizeGrantedQualities,
+  stepSize,
+  forceOpposedOutcome,
+  type IssuesSelonLaTaille,
   type SizeCategory,
 } from './size';
 import type { MitigationDesBlessures } from './faits';
@@ -1234,13 +1237,14 @@ export function advantageModLine(c: Pick<Combatant, 'advantage'>, cat: Catalogue
  *  `weaponSkillId('melee')`), absente pour un Test de Caractéristique (Empoignade, `GRAPPLE_TEST_CTX`) —
  *  lue par les États (`conditionModLines`) ET par les Précipitations, comme `attackModifiers`/`defenseModifiers`. */
 export function baseTestModLines(c: Combatant, ck: CharKey | undefined = undefined, ctx: EtatTestCtx = {}, cat: Catalogue = catalogueDuProcessus()): ModLine[] {
-  const out: ModLine[] = [];
-  const adv = advantageModLine(c, cat);
-  if (adv) out.push(adv);
-  out.push(...conditionModLines(c, ctx, cat));
-  out.push(...weatherTestMods(c.envWeather, ck ?? null, cat));
-  out.push(...precipitationTestMods(c.envPrecipitation, ctx.skill ? { id: ctx.skill } : undefined, cat)); // MDG 13 l.185, #1936
-  return out;
+  return [...conditionModLines(c, ctx, cat), ...lignesDuRound(c, ck, ctx.skill, cat)];
+}
+
+/** Les lignes de `baseTestModLines` hors des États, qu'un canal de valeur qui les compte déjà (`RollLineCombat` `test`) ne
+ *  porte pas : Avantage, météo, Précipitations. LDB 14 l.215 ; EDOC 8 l.82 ; MDG 13 l.185 */
+export function lignesDuRound(c: Combatant, ck: CharKey | undefined, skill: string | undefined, cat: Catalogue): ModLine[] {
+  const elan = advantageModLine(c, cat);
+  return [...(elan ? [elan] : []), ...weatherTestMods(c.envWeather, ck ?? null, cat), ...precipitationTestMods(c.envPrecipitation, skill ? { id: skill } : undefined, cat)];
 }
 
 /** Somme des modificateurs de base d'un Test de combat « brut » — la VALEUR que roule le résolveur.
@@ -1394,6 +1398,14 @@ export const GRAPPLE_TEST_CTX: EtatTestCtx = { movement: true };
 export function rollGrappleForce(c: Combatant, rng: RNG, cat: Catalogue = catalogueDuProcessus()): TestResult {
   const force = effectiveChar(c, 'force', cat); // valeur NUE : `baseTestMods` voyage dans le modificateur (LDB 12 l.160)
   return { ...rollTest({ porteur: c.id, teste: { characteristic: 'force' } }, force, 'intermediaire', rng, baseTestMods(c, 'force', GRAPPLE_TEST_CTX, cat)), base: force };
+}
+
+/** Ce que la Taille impose au Test opposé de Force de `attaquant` contre `defenseur`, chacun compté de ses crans
+ *  (`tailleEnForceOpposee`) ; `undefined` à Tailles égales. LDB 85 l.378 ; CRB 115 l.242 ; ZI 13 l.943 */
+export function issuesSelonLaTaille(attaquant: Combatant, defenseur: Combatant, cat: Catalogue): IssuesSelonLaTaille | undefined {
+  const [a, d] = [attaquant, defenseur].map((c) => stepSize(c.size, passiveMods(c, cat).reduce((n, { op }) => (op.op === 'tailleEnForceOpposee' ? n + op.crans : n), 0)));
+  const issues: IssuesSelonLaTaille = { attaquant: forceOpposedOutcome(a, d, cat), defenseur: forceOpposedOutcome(d, a, cat) };
+  return issues.attaquant === 'normal' && issues.defenseur === 'normal' ? undefined : issues;
 }
 
 /** Arme du coup dans le dos d'une Fuite : c'est un **Test de Corps à corps** (LDB 15 l.63) → l'arme de

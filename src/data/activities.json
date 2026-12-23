@@ -4434,7 +4434,7 @@
       "activites": 2
     },
     "expert": "requis",
-    "maison": "CRB 048 l.123 laisse au MJ l’objet, son prix et la Faveur : la commande porte sur un artefact d’un genre au prix et au temps de création imprimés (ADE II 04 l.25-36), payé en entier à la commande, et vaut une seule Faveur, Mineure, due par le héros à l’artisan. L’artisan compte deux fois le temps de création, le minimum d’ADE II 04 l.83, et le produit fini est jeté par deux Humains de troisième Niveau, un Sorcier pour le Savoir et un Artisan pour le Métier (ADE II 04 l.58 nomme un sorcier expérimenté et un forgeron, sans profil)."
+    "maison": "CRB 048 l.123 laisse au MJ l’objet, son prix et la Faveur : la commande porte sur un artefact d’un genre au prix et au temps de création donnés par `artefacts.json` (ADE II 04 l.25-36, l.71), payé en entier à la commande, et vaut une seule Faveur, Mineure, due par le héros à l’artisan. L’artisan compte deux fois le temps de création, le minimum d’ADE II 04 l.83, et le produit fini est jeté par deux Humains de troisième Niveau, un Sorcier pour le Savoir et un Artisan pour le Métier (ADE II 04 l.58 nomme un sorcier expérimenté et un forgeron, sans profil). Le livre ne dit pas quels Sorts lie un artisan : la Magie mineure, les Arcanes et les Domaines des huit Vents, ceux d’un Sorcier des Collèges."
   },
   {
     "id": "equipement-sur-mesure",
@@ -4463,7 +4463,7 @@
       "page": 197,
       "note": "LDB 23 l.100 ; ADE II 04 l.79-85"
     },
-    "maison": "LDB 23 l.100 laisse au MJ l’objet, son prix et la Faveur : la commande porte sur un artefact d’un genre au prix et au temps de création imprimés (ADE II 04 l.25-36), payé en entier à la commande, et vaut une seule Faveur, Mineure, due par le héros à l’artisan. L’artisan compte deux fois le temps de création, le minimum d’ADE II 04 l.83, et le produit fini est jeté par deux Humains de troisième Niveau, un Sorcier pour le Savoir et un Artisan pour le Métier (ADE II 04 l.58 nomme un sorcier expérimenté et un forgeron, sans profil).",
+    "maison": "LDB 23 l.100 laisse au MJ l’objet, son prix et la Faveur : la commande porte sur un artefact d’un genre au prix et au temps de création donnés par `artefacts.json` (ADE II 04 l.25-36, l.71), payé en entier à la commande, et vaut une seule Faveur, Mineure, due par le héros à l’artisan. L’artisan compte deux fois le temps de création, le minimum d’ADE II 04 l.83, et le produit fini est jeté par deux Humains de troisième Niveau, un Sorcier pour le Savoir et un Artisan pour le Métier (ADE II 04 l.58 nomme un sorcier expérimenté et un forgeron, sans profil). Le livre ne dit pas quels Sorts lie un artisan : la Magie mineure, les Arcanes et les Domaines des huit Vents, ceux d’un Sorcier des Collèges.",
     "flow": {
       "kind": "sequence",
       "etapes": [
@@ -16018,5 +16018,127 @@
       "id": "creation-d-artefact",
       "type": "regle"
     }
+  },
+  {
+    "id": "rajuster-une-armure",
+    "type": "activities",
+    "label": "Faire rajuster son armure",
+    "icon": "objet/divers",
+    "contexts": [
+      "interlude"
+    ],
+    "descRef": {
+      "book": "archives-de-l-empire-2",
+      "ch": "04",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "armures-m-agiques",
+          "secOcc": 1,
+          "b0": 1,
+          "b1": 1,
+          "sum": "1aea574ae2495f43"
+        }
+      ]
+    },
+    "source": {
+      "book": "archives-de-l-empire-2",
+      "page": 62,
+      "note": "ADE II 04 l.306"
+    },
+    "flow": {
+      "kind": "effet",
+      "effet": {
+        "type": "ops",
+        "on": "heros",
+        "ops": [
+          {
+            "op": "taillerLObjet",
+            "armures": true,
+            "retire": [
+              "armure-trop-grande"
+            ]
+          }
+        ]
+      }
+    },
+    "temps": {
+      "activites": 1
+    },
+    "prix": {
+      "montant": {
+        "brass": 720
+      },
+      "payeur": "heros"
+    },
+    "expert": "requis",
+    "maison": "Le livre ne dit ni le prix ni la durée du rajustement (ADE II 04 l.306) : une Activité, et 3 CO, le dixième d’un harnois de plates complet (LDB 63 l.64 : une réparation se paie au dixième du prix par PA). Le forgeron compétent est l’expert que le héros a consulté, sans Test, et il reprend ensemble toutes les armures du héros."
+  },
+  {
+    "id": "passer-une-arme-a-la-flamme-eternelle",
+    "type": "activities",
+    "label": "Passer une arme à la Flamme éternelle",
+    "icon": "feu/flamme",
+    "contexts": [
+      "interlude"
+    ],
+    "where": [
+      "middenheim"
+    ],
+    "service": {
+      "id": "temple"
+    },
+    "descRef": {
+      "book": "archives-de-l-empire-2",
+      "ch": "04",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "enchantements-temporaires",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "33ffb2210febe22e"
+        }
+      ]
+    },
+    "source": {
+      "book": "archives-de-l-empire-2",
+      "page": 61,
+      "note": "ADE II 04 l.291-297"
+    },
+    "armeAuChoix": true,
+    "flow": {
+      "kind": "effet",
+      "effet": {
+        "type": "ops",
+        "on": "heros",
+        "pendantJours": {
+          "dice": {
+            "n": 1,
+            "sides": 100
+          }
+        },
+        "ops": [
+          {
+            "op": "rollTable",
+            "table": {
+              "id": "atouts-d-arme-magique"
+            },
+            "diviseur": 2
+          }
+        ]
+      }
+    },
+    "temps": {
+      "activites": 1
+    },
+    "prix": {
+      "montant": {
+        "brass": 960
+      },
+      "payeur": "heros"
+    },
+    "maison": "Le livre laisse l’occasion au MJ et ne dit ni le prix ni la durée : l’arme passe la nuit dans la Flamme éternelle du Grand Temple d’Ulric (ADE II 04 l.291, l.295), soit une Activité, et les clercs demandent 4 CO, ce que coûte une incinération à cette Flamme (Middenheim 02 l.1889)."
   }
 ]

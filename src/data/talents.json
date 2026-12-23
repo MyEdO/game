@@ -7038,7 +7038,7 @@
             "id": "corps-a-corps",
             "spec": "bagarre"
           },
-          "manual": true
+          "contexte": "contact"
         }
       ]
     },
@@ -7099,11 +7099,24 @@
                 "id": "corps-a-corps",
                 "spec": "bagarre"
               },
-              "manual": true,
+              "contexte": "contact",
               "donne": "avantage"
             }
           ]
-        }
+        },
+        "passive": []
+      }
+    ],
+    "passive": [
+      {
+        "op": "testMod",
+        "amount": 10,
+        "skills": [
+          {
+            "id": "corps-a-corps"
+          }
+        ],
+        "contexte": "contact"
       }
     ]
   },

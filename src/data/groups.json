@@ -3,37 +3,43 @@
     "id": "humain",
     "type": "groups",
     "label": "Humain",
-    "race": true
+    "race": true,
+    "sansRecolte": "Personne douée de raison : ses restes ne se vendent pas."
   },
   {
     "id": "nain",
     "type": "groups",
     "label": "Nain",
-    "race": true
+    "race": true,
+    "sansRecolte": "Personne douée de raison : ses restes ne se vendent pas."
   },
   {
     "id": "elfe",
     "type": "groups",
     "label": "Elfe",
-    "race": true
+    "race": true,
+    "sansRecolte": "Personne douée de raison : ses restes ne se vendent pas."
   },
   {
     "id": "halfling",
     "type": "groups",
     "label": "Halfling",
-    "race": true
+    "race": true,
+    "sansRecolte": "Personne douée de raison : ses restes ne se vendent pas."
   },
   {
     "id": "gnome",
     "type": "groups",
     "label": "Gnome",
-    "race": true
+    "race": true,
+    "sansRecolte": "Personne douée de raison : ses restes ne se vendent pas."
   },
   {
     "id": "ogre",
     "type": "groups",
     "label": "Ogre",
-    "race": true
+    "race": true,
+    "sansRecolte": "Personne douée de raison : ses restes ne se vendent pas."
   },
   {
     "id": "mort-vivant",
@@ -43,19 +49,22 @@
   {
     "id": "demon",
     "type": "groups",
-    "label": "Démon"
+    "label": "Démon",
+    "sansRecolte": "Son corps retourne aux Royaumes du Chaos : il n’en reste rien à vendre."
   },
   {
     "id": "peau-verte",
     "type": "groups",
     "label": "Peau-Verte",
-    "race": true
+    "race": true,
+    "sansRecolte": "Peuple doué de raison : ses restes ne trouvent aucun acheteur."
   },
   {
     "id": "homme-bete",
     "type": "groups",
     "label": "Homme-bête",
-    "race": true
+    "race": true,
+    "sansRecolte": "Peuple doué de raison : ses restes ne trouvent aucun acheteur."
   },
   {
     "id": "bete",
@@ -73,7 +82,8 @@
       "immuno-deficience",
       "faveur-du-rat-cornu",
       "marque-du-rat-cornu"
-    ]
+    ],
+    "sansRecolte": "Personne n’a le courage de s’intéresser à ses organes (ZI 13 l.280)."
   },
   {
     "id": "clan-eshin",
@@ -563,7 +573,8 @@
       "book": "ennemi-dans-l-ombre-compagnon",
       "page": 69
     },
-    "maison": "Porté par les animaux de LDB 70 et du tableau du coût de l'animal (EDOC 07 l.95), et par tout Trait Dressé (Q7 A, #3045). Lecture révisable."
+    "maison": "Porté par les animaux de LDB 70 et du tableau du coût de l'animal (EDOC 07 l.95), et par tout Trait Dressé (Q7 A, #3045). Lecture révisable.",
+    "sansRecolte": "Bête domestique : elle se vend comme viande ou comme monture, pas comme pièce de monstre."
   },
   {
     "id": "magie",
@@ -1046,7 +1057,8 @@
       "book": "archives-de-l-empire-3",
       "page": 79,
       "note": "ADE3 69 l.5"
-    }
+    },
+    "sansRecolte": "Petit animal destiné à servir de familier : aucun acheteur n’en cherche les pièces."
   },
   {
     "id": "kastor-et-ses-amis",
@@ -1153,7 +1165,7 @@
       "page": 54,
       "note": "ADE II 04 l.118-133"
     },
-    "maison": "Porté par les morts-vivants que leur nom dit squelette ou zombie. Lecture révisable."
+    "maison": "Porté par les morts-vivants que leur nom dit squelette ou zombie, leurs espèces comprises. Lecture révisable."
   },
   {
     "id": "morts-vivants-etheres",
@@ -1164,7 +1176,8 @@
       "page": 54,
       "note": "ADE II 04 l.118-133"
     },
-    "maison": "Porté par les créatures aux Traits Éthéré et Mort-vivant. Lecture révisable."
+    "maison": "Porté par les créatures aux Traits Éthéré et Mort-vivant. Lecture révisable.",
+    "sansRecolte": "Être éthéré, sans chair ni organe."
   },
   {
     "id": "hommes-lezards",
@@ -1175,7 +1188,8 @@
       "page": 54,
       "note": "ADE II 04 l.118-133"
     },
-    "maison": "Porté par les profils d’Hommes-lézards. Lecture révisable."
+    "maison": "Porté par les profils d’Hommes-lézards. Lecture révisable.",
+    "sansRecolte": "Peuple doué de raison : ses restes ne trouvent aucun acheteur."
   },
   {
     "id": "trolls",
@@ -1252,7 +1266,7 @@
       "page": 54,
       "note": "ADE II 04 l.118-133"
     },
-    "maison": "Porté par les araignées que leur nom dit géantes. Lecture révisable."
+    "maison": "Porté par l’araignée géante, ses espèces comprises. Lecture révisable."
   },
   {
     "id": "manticores-et-chimeres",

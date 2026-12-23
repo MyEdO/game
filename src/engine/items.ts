@@ -55,7 +55,8 @@ import {
   estMention,
 } from '../data/schemas/catalogue/objets';
 import { refLabel } from '../data/schemas/catalogue/libelles';
-import { coucheDArmureSchema, type CoucheDArmure, type EssaiDArmure, type MatiereDArmure } from '../data/schemas/grammaire/valeurs';
+import { coucheDArmureSchema, etatDeRecolteSchema, type CoucheDArmure, type EssaiDArmure, type MatiereDArmure } from '../data/schemas/grammaire/valeurs';
+import { libelleDeValeur } from '../data/schemas/grammaire/meta';
 import { porteLeMarqueur } from '../data/schemas/catalogue/marqueurs';
 import type { ArmeDerivee, ConsequenceDeManiement, TrappingData, TrappingResolver } from '../data/schemas/trappings.types';
 import type { TrappingRef } from '../data/schemas/grammaire/reference';
@@ -75,7 +76,7 @@ import { dansLaSousListe } from '../data/schemas/grammaire/ref';
 import type { ObjetDeCatalogue } from '../data/schemas/grammaire/reference';
 import { INSTANCIABLE_PAR_ID } from '../data/schemas/grammaire/sousListes';
 import { sourceDeLieux } from '../data/schemas/grammaire/sourcesDeSpecs';
-import { prixDeLaFiche } from './qualities/craftEconomy';
+import { matieresEmployees, prixDeLaFiche } from './qualities/craftEconomy';
 import { effectiveSize, facteurDePrixDeLObjet, possessionASaTaille, tailleALaNaissance, versionnable, type SizeCategory } from './size';
 import {
   bouclierQuiAFrappe,
@@ -88,6 +89,7 @@ import {
   isUnbreakable,
   qualityIndice,
   resolveQualities,
+  sansMagieEndormie,
   magazineSize,
   qualiteACapacite,
   type QualityCarrier,
@@ -97,6 +99,7 @@ import { rollDice, type DiceSpec, type RNG } from './dice';
 import { reverseRoll } from './tests';
 import { compteDeLaDotation, sommeTiree } from './possessionGrants';
 import { resolveTrappingChoices, type ChoixDeDotation } from './trappingChoices';
+import { estIntacte, valeurDInstance } from './harvest';
 import { fromBrass, toBrass, type Money } from './money';
 import { refKey } from './careerSlots';
 import { garanti } from '../lib/garanti';
@@ -304,6 +307,7 @@ export const CLES_INTRINSEQUES_D_OBJET = {
   consumableDuration: false,
   ammoRangeMod: false,
   penalitesDePort: false,
+  artefact: false,
 } as const satisfies Partial<Record<keyof TrappingData, boolean>>;
 
 type ClesIntrinsequesDArme = { [K in keyof typeof CLES_INTRINSEQUES_D_OBJET]: typeof CLES_INTRINSEQUES_D_OBJET[K] extends true ? K : never }[keyof typeof CLES_INTRINSEQUES_D_OBJET];
@@ -599,13 +603,14 @@ const unitesDuLot = (t: Pick<TrappingData, 'categorie' | 'packSize'>): number =>
 export const prixDeFicheDeLObjet = (i: Pick<ItemInstance, 'spec'>, t: Pick<TrappingData, 'price' | 'specsSource'>, cat: Catalogue): TrappingData['price'] =>
   sujetDeLObjet(t, i.spec, cat)?.prix ?? t.price;
 
-/** Le prix listé de l'objet `i` en sous de cuivre, pour son lot : son prix d'instance (`ItemInstance.valeurDeMarche`), sinon le prix de
- *  sa fiche `t` sous sa Fabrication et à sa Taille (`prixDeLaFiche`, `facteurDePrixDeLObjet`) ; 0 sans prix. LDB 60 l.11,
+/** Le prix listé de l'objet `i` en sous de cuivre, pour son lot : son prix d'instance (`valeurDInstance`), sinon le prix de
+ *  sa fiche `t` sous sa Fabrication et à sa Taille (`prixDeLaFiche`, `facteurDePrixDeLObjet`) et celui de ses matières ; 0 sans prix. LDB 60 l.11,
  *  l.42 ; ADE II 02 l.751 ; CRB 087 l.56 */
-export function prixListeDeLObjet(i: Pick<ItemInstance, 'valeurDeMarche' | 'qualities' | 'trappingId' | 'sizeFor' | 'spec'>, t: Pick<TrappingData, 'price' | 'specsSource'> | undefined, cat: Catalogue = catalogueDuProcessus()): number {
-  if (i.valeurDeMarche) return toBrass(i.valeurDeMarche);
+export function prixListeDeLObjet(i: Pick<ItemInstance, 'valeurDeMarche' | 'recolte' | 'qualities' | 'trappingId' | 'sizeFor' | 'spec'> & { enc?: number }, t: Pick<TrappingData, 'price' | 'specsSource'> | undefined, cat: Catalogue = catalogueDuProcessus()): number {
+  const propre = valeurDInstance(i, cat);
+  if (propre) return toBrass(propre);
   const prix = t && prixDeLaFiche({ price: prixDeFicheDeLObjet(i, t, cat), qualities: i.qualities }, facteurDePrixDeLObjet(i, cat), cat);
-  return prix ? toBrass(prix) : 0;
+  return prix ? toBrass(prix) + matieresEmployees(i, cat).reduce((n, m) => n + m.prix, 0) : 0;
 }
 
 /** Projection commune d’une fiche d’objet ou d’engin vers le gabarit du moteur. */
@@ -756,15 +761,15 @@ export function unitesDuTrapping(porteurs: readonly { items?: readonly Pick<Item
 /** Unités prises à chaque porteur, par uid d'objet. */
 export type PrisesDObjets = Record<string, Record<string, number>>;
 
-/** Jusqu'à `n` unités intactes du trapping `trappingId` tirées des inventaires de `porteurs`, dans leur ordre, chacun jusqu'à son
- *  stock. */
-export function prisesDuTrapping(porteurs: readonly Pick<Combatant, 'id' | 'items'>[], trappingId: string, n: number): PrisesDObjets {
+/** Jusqu'à `n` unités intactes des objets que retient `convient`, tirées des inventaires de `porteurs`, dans leur ordre, chacun
+ *  jusqu'à son stock. */
+export function prisesDesObjets(porteurs: readonly Pick<Combatant, 'id' | 'items'>[], convient: (i: ItemInstance) => boolean, n: number): PrisesDObjets {
   let reste = n;
   const prises: PrisesDObjets = {};
   for (const c of porteurs) {
     for (const i of c.items ?? []) {
       if (reste <= 0) return prises;
-      if (i.trappingId !== trappingId || i.destroyed) continue;
+      if (i.destroyed || !convient(i)) continue;
       const m = Math.min(reste, unitesDeLObjet(i));
       (prises[c.id] ??= {})[i.uid] = m;
       reste -= m;
@@ -819,6 +824,31 @@ export const prisesEntieres = (c: Combatant, objets: readonly ItemInstance[]): R
   return Object.fromEntries((c.items ?? []).filter((i) => uids.has(i.uid) || (i.inside !== undefined && uids.has(i.inside))).map((i) => [i.uid, unitesDeLObjet(i)]));
 };
 
+/** `n` unités du lot `i`, à leur part de sa valeur de marché. */
+const partDuLot = (i: ItemInstance, n: number): ItemInstance =>
+  ({ ...i, qty: n, ...(i.valeurDeMarche ? { valeurDeMarche: fromBrass(Math.round((toBrass(i.valeurDeMarche) * n) / unitesDeLObjet(i))) } : {}) });
+
+/** Maintient à jamais des pièces récoltées de `c` encore intactes (`estIntacte`), les plus précieuses d'abord, jusqu'à ce
+ *  qu'il en garde `enc` unités ainsi ; un lot qui les dépasse se partage. Rend les unités nouvellement maintenues ; leur état suit
+ *  (`synchroniserLesPiecesRecoltees`). ZI 13 l.407 */
+export function maintenirLesPieces(c: Combatant, enc: number, idNeuf: FabriqueDId, cat: Catalogue): number {
+  const parUnite = (i: ItemInstance): number => (i.valeurDeMarche ? toBrass(i.valeurDeMarche) / unitesDeLObjet(i) : 0);
+  const libre = enc - (c.items ?? []).filter((i) => i.recolte?.maintenue).reduce((n, i) => n + unitesDeLObjet(i), 0);
+  let reste = libre;
+  const lots = (c.items ?? []).filter((i) => i.recolte && !i.recolte.maintenue && !i.destroyed && estIntacte(i.recolte.etat, cat)).sort((a, b) => parUnite(b) - parUnite(a));
+  for (const lot of lots) {
+    if (reste <= 0) break;
+    const n = Math.min(reste, unitesDeLObjet(lot));
+    const garde = partDuLot(lot, n);
+    garde.recolte = { ...lot.recolte!, maintenue: true };
+    const laisse = unitesDeLObjet(lot) - n;
+    c.items = c.items!.flatMap((i) => (i !== lot ? [i] : laisse > 0 ? [partDuLot(lot, laisse), { ...garde, uid: idNeuf('it') }] : [garde]));
+    reste -= n;
+  }
+  recomputeLoadout(c, cat);
+  return Math.max(0, libre - reste);
+}
+
 /** Retire de `c` les unités `prises` (uid → unités) : un paquet décroît, et la valeur de marché de son lot avec lui, un objet épuisé sort, ce qu'il contenait et que
  *  `prises` laisse n'est plus rangé, l'armure qui exigeait la doublure sortie s'ôte (`armuresSansLeurDoublure`), puis l'équipement se re-dérive ; dit dans `a`, sous `source`, un fait `possession` par bien retiré (son trapping et sa spécialisation, sinon son instance), ses
  *  unités sommées. Mute `c`. */
@@ -832,9 +862,8 @@ export function retirerLesUnites(
     if (!m) return [i];
     const cle = i.trappingId ? refKey(i.trappingId, i.spec) : i.uid;
     sorties.set(cle, { it: sorties.get(cle)?.it ?? i, n: (sorties.get(cle)?.n ?? 0) + m });
-    const unites = unitesDeLObjet(i);
-    const reste = unites - m;
-    return reste > 0 ? [{ ...i, qty: reste, ...(i.valeurDeMarche ? { valeurDeMarche: fromBrass(Math.round((toBrass(i.valeurDeMarche) * reste) / unites)) } : {}) }] : [];
+    const reste = unitesDeLObjet(i) - m;
+    return reste > 0 ? [partDuLot(i, reste)] : [];
   });
   const restants = new Set(c.items.map((i) => i.uid));
   for (const i of c.items) if (i.inside !== undefined && i.inside in prises && !restants.has(i.inside)) i.inside = undefined;
@@ -922,11 +951,12 @@ export function giveTrappingLabel(
  *  catalogue via `refLabel`) — id = logique, label = affichage. Le repli est le libellé de l’instance
  *  pour les objets du narratif et les objets personnalisés. SOURCE UNIQUE de l'affichage
  *  du nom d'un objet catalogué (fiche/sac/pickers) : un objet CATALOGUÉ ne rend jamais son id brut, même si
- *  son champ `label` a dérivé (save ancienne, donnée fautive). */
-export function itemLabel(it: Pick<ItemInstance, 'trappingId' | 'label' | 'spec' | 'subType' | 'ebauche'>, cat: Catalogue = catalogueDuProcessus()): string {
+ *  son champ `label` a dérivé (save ancienne, donnée fautive). Une pièce récoltée dit son état. */
+export function itemLabel(it: Pick<ItemInstance, 'trappingId' | 'label' | 'spec' | 'subType' | 'ebauche' | 'recolte'>, cat: Catalogue = catalogueDuProcessus()): string {
   if (!it.trappingId) return it.label;
   const categorie = groupeDeSiege(it.subType, cat) ? 'siegeEngines' : 'trappings';
   const nom = refLabel(categorie, { id: it.trappingId, spec: it.spec }, it.label, cat);
+  if (it.recolte) return t('objet.recolte', { objet: nom, etat: libelleDeValeur(etatDeRecolteSchema, it.recolte.etat) });
   return it.ebauche ? t('objet.ebauche', { objet: nom }) : nom;
 }
 
@@ -1605,7 +1635,7 @@ function projeterLArmeDeLObjet(
   objet: GabaritDObjet, uid: string | undefined, hand: Main | undefined,
   ctx: ContexteDeManiement | undefined, profil: ProfilDArmePorte | undefined, cat: Catalogue,
 ): Weapon {
-  const it = objetAuProfilEffectif(objet, cat);
+  const it = sansMagieEndormie(objetAuProfilEffectif(objet, cat), cat);
   const arme = construireLeProfilDArme({
     ...copierIntrinseques(it, true),
     label: itemLabel(it, cat), trappingId: it.trappingId, type: it.kind as 'melee' | 'distance',
@@ -2005,23 +2035,27 @@ export function autoStowNewItem(c: Combatant, it: ItemInstance, cat: Catalogue =
  * SOURCE UNIQUE du « donner un objet à un combattant » : `it` rejoint son inventaire PERSONNEL, rangé
  * (`autoStowNewItem`), ses armures sous les règles en vigueur (`armuresSousLesRegles`), son équipement actif
  * re-dérivé, et la case de carrière d'une dotation du niveau suivant cochée (`cocherLesDotationsRecues`). Mute `c` ; l'appelant crée l'instance UNE fois
- * (`itemFromTrappingById`, `itemFromGive`). CRB 018 l.25 ; #4208
+ * (`itemFromTrappingById`, `itemFromGive`). Rend l'objet où `it` se trouve : lui-même, ou l'armure d'une pièce qui l'a
+ * fondu. CRB 018 l.25 ; #4208
  */
-export function recevoirLObjet(c: Combatant, it: ItemInstance, cat: Catalogue = catalogueDuProcessus()): void {
+export function recevoirLObjet(c: Combatant, it: ItemInstance, cat: Catalogue = catalogueDuProcessus()): ItemInstance {
   c.items = [...(c.items ?? []), it];
   autoStowNewItem(c, it, cat);
   c.items = armuresSousLesRegles(c.items, cat);
   recomputeLoadout(c, cat);
   cocherLesDotationsRecues(c, [it], cat);
+  const recu = c.items.find((i) => i.uid === it.uid) ?? c.items.find((i) => i.trappingId === armureQuiAFondu(c, it.trappingId, cat)?.id);
+  return garanti(recu, it.uid, 'objet reçu');
 }
+
+/** La plus grande armure d'une pièce que possède `c` et qui peut absorber la pièce `id` (`bandesDe`). #4208 */
+const armureQuiAFondu = (c: Pick<Combatant, 'items'>, id: string | undefined, cat: Catalogue): TrappingData | undefined =>
+  (id ? bandesDe(id, cat) : []).filter((b) => c.items?.some((i) => i.trappingId === b.id)).pop();
 
 /** Coche la dotation de carrière de chaque objet de `recus` (`cocherLaDotation`), lu dans la plus grande armure d'une
  *  pièce possédée qui peut l'absorber (`bandesDe`), celle où la fonte l'a rangé. CRB 018 l.25 ; #4208 */
 export function cocherLesDotationsRecues(c: Combatant, recus: readonly ItemInstance[], cat: Catalogue = catalogueDuProcessus()): void {
-  for (const it of recus) {
-    const possedees = it.trappingId ? bandesDe(it.trappingId, cat).filter((b) => c.items?.some((i) => i.trappingId === b.id)) : [];
-    cocherLaDotation(c, possedees.length ? possedees[possedees.length - 1].id : it.trappingId, cat);
-  }
+  for (const it of recus) cocherLaDotation(c, armureQuiAFondu(c, it.trappingId, cat)?.id ?? it.trappingId, cat);
 }
 
 /** La main libre du set actif de `c` qui peut tenir `it`, la principale d'abord ; `undefined` sans set ni main libre.
@@ -2841,7 +2875,7 @@ export function consumeAmmo(c: Combatant, used: ItemInstance, a: Applique, sourc
  *  l'a pas) ; à Indice, il remplace celui de l'arme ; sans Indice, ajoutée si l'arme ne l'a pas. #4346 ; #4361 ;
  *  `reload` se redérive de la Recharge fusionnée. LDB 62 l.123, l.335 ; AA 08 l.496-497 */
 export function weaponWithAmmo(weapon: Weapon, munition: ItemInstance, cat: Catalogue = catalogueDuProcessus()): Weapon {
-  const ammo = objetAuProfilEffectif(munition, cat);
+  const ammo = sansMagieEndormie(objetAuProfilEffectif(munition, cat), cat);
   const w = weapon.damage;
   const a = ammo.damage;
   const qualities: QualityInstance[] = weapon.qualities.map((q) => ({ ...q }));

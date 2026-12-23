@@ -59,6 +59,7 @@ import {
 } from '../engine/items';
 import { attendUnPoison, estUnPoison } from '../engine/consumables';
 import { bouclierSangle, maniementAvecSangle, peutSeSangler } from '../engine/qualities/dispatch';
+import { entretienDeLObjet, occupantDeLObjet } from '../engine/magieDesObjets';
 import type { Possession } from '../engine/possession';
 import { possessionLabel } from '../engine/possession';
 import {
@@ -191,7 +192,8 @@ import { depenserDesActivites } from './opsDIntermede';
 import { memeSpecialisation, type RefDesignee } from '../data/schemas/grammaire/ref';
 import { gainCorruption, ouvrirLaMutationDEntreeDeNiveau, type MutationDEntreeDeNiveau } from './corruptionFlow';
 import { touchActors } from './combatOrParty';
-import { nePeutPasDifferer, applyEffects } from './combatEffects';
+import { refLabel } from '../data/schemas/catalogue/libelles';
+import { applyEffects, jouerFlowEntier, nePeutPasDifferer, runFlow } from './combatEffects';
 import type { CatalogueDeLaPartie, FabriqueDuNoyau } from './machinerieDuNoyau';
 import type { IdDeCompagnie, IdDeProfil } from './designations';
 import {
@@ -224,6 +226,7 @@ import {
   reprendreLeHeros,
   inscrireLeRetrait,
 } from './succession';
+import { refusHorsDEtatDAgir } from './refusDuTour';
 import { garanti } from '../lib/garanti';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { campOf } from '../engine/relations';
@@ -954,6 +957,8 @@ export const dosesAVerser = (hero: Combatant, solvant: ItemInstance, resolveTrap
 /** Pourquoi `hero` ne peut pas verser une dose dans son objet `solvant`, ou, `doseUid` nommée, pourquoi pas celle-là.
  *  ZI 13 l.548-550 */
 export function refusDeVerser(hero: Combatant, solvant: ItemInstance, doseUid: string | undefined, resolveTrapping: TrappingResolver): RaisonDuRefus | null {
+  const horsDEtat = refusHorsDEtatDAgir(hero);
+  if (horsDEtat) return horsDEtat;
   const objet = dataLabel(solvant.label);
   if (!attendUnPoison(solvant, resolveTrapping)) return { motif: 'versementSansSolvant', objet };
   const doses = dosesAVerser(hero, solvant, resolveTrapping);
@@ -981,6 +986,45 @@ export function verserLaDose(get: Get, set: Set, uid: string, doseUid: string): 
   });
   get().ecrireAuJournal(entreeDeGeste({ id: hero.id, nom: nomDe(hero) }, { verbe: 'verser', objet: objetTenu(dose), dans: objetTenu(solvant) }));
 }
+
+/** Le héros qui a l'objet `uid`, à nourrir chaque matin (`entretienDeLObjet`), le nourrit ou cesse. ADE II 04 l.172 */
+export function nourrirLObjet(get: Get, set: Set, uid: string, nourrir: boolean): void {
+  if (refuseSi(get, set, refusDInventaire)) return;
+  const heroId = herosPorteur(get, set, uid);
+  if (!heroId) return;
+  const objet = membreParId(get(), heroId)!.items!.find((i) => i.uid === uid)!;
+  if (refuseSi(get, set, () => refusDeNourrir(objet, get().catalogue))) return;
+  mutLoadout(set, heroId, (c) => {
+    const it = c.items!.find((i) => i.uid === uid)!;
+    if (nourrir) it.aNourrir = true;
+    else delete it.aNourrir;
+  });
+}
+
+/** Le héros qui a l'objet `uid` libère son occupant (`occupantDeLObjet`) : la Qualité qui le retient quitte l'objet, et sa
+ *  table se tire pour lui. ADE II 04 l.179 */
+export function libererLOccupant(get: Get, set: Set, uid: string): void {
+  if (refuseSi(get, set, refusDInventaire)) return;
+  const heroId = herosPorteur(get, set, uid);
+  if (!heroId) return;
+  const cat = catalogueDu(get());
+  const hero = membreParId(get(), heroId)!;
+  const objet = hero.items!.find((i) => i.uid === uid)!;
+  if (refuseSi(get, set, () => refusHorsDEtatDAgir(hero, cat))) return;
+  const occupant = occupantDeLObjet(objet, cat);
+  if (!occupant) return void refuseSi(get, set, () => ({ motif: 'objetSansOccupant', objet: dataLabel(objet.label) }));
+  mutLoadout(set, heroId, (c) => {
+    const it = c.items!.find((i) => i.uid === uid)!;
+    it.qualities = it.qualities.filter((q) => q.id !== occupant.qualite);
+    delete it.emprise;
+  });
+  get().ecrireAuJournal(entreeDeGeste({ id: hero.id, nom: nomDe(hero) }, { verbe: 'liberer', objet: objetTenu(objet) }));
+  jouerFlowEntier(runFlow(get, set, { kind: 'effet', effet: { type: 'ops', on: 'heros', ops: [{ op: 'tirageCommun', table: occupant.table, cible: 'heros' }] } }, refLabel('qualities', { id: occupant.qualite }, undefined, cat), { heroId }));
+}
+
+/** Refus de nourrir `objet` : aucune de ses Qualités ne prend de Blessures. ADE II 04 l.172 */
+const refusDeNourrir = (objet: ItemInstance, cat: Catalogue): RaisonDuRefus | null =>
+  entretienDeLObjet(objet, cat) ? null : { motif: 'objetSansEntretien', objet: dataLabel(objet.label) };
 
 const LONGUEUR_DE_LA_DESTINEE = 300;
 const normaliserLeTexteDeLaDestinee = (texte: string): string => texte.trim().normalize('NFC');
@@ -1833,6 +1877,8 @@ export function creerActionsDuGroupe(get: Get, set: Set) {
     entrainerLaMainSecondaire: (heroId) => void jouerAchatDeProgression(get, set, { verbe: 'entrainerLaMainSecondaire', args: [heroId] }),
     acheterLeSort: (heroId, spellId) => void jouerAchatDeProgression(get, set, { verbe: 'acheterLeSort', args: [heroId, spellId] }),
     acheterLaComposante: (heroId, spellId) => acheterLaComposante(get, set, heroId, spellId),
+    nourrirLObjet: (uid, nourrir) => nourrirLObjet(get, set, uid, nourrir),
+    libererLOccupant: (uid) => libererLOccupant(get, set, uid),
     designerLeComposant: (uid, spellId) => designerLeComposant(get, set, uid, spellId),
     ecrireLHistorique: (heroId, patch) => ecrireLHistorique(get, set, heroId, patch),
     fixerLaDestinee: (heroId, texteAttendu, accord) => fixerLaDestinee(get, set, heroId, texteAttendu, accord),

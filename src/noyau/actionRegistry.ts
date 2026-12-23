@@ -30,7 +30,7 @@ import type { ActionsDuNoyau, GesteDuNoyau, VerbesDeLaBarre } from './actionsDuN
 import type { AttackKind } from '../engine/creatureAttacks';
 import type {
   IdDAttaque, IdDeCombattant, IdDeCompetence, IdDeCondition, IdDeManoeuvre, IdDEntiteDeScene, IdDeSort, IdDePanoplie, IdDObjet,
-  IdDAffliction, IdDObjetRamassable, IdDePoste, IdDePreparation,
+  IdDAffliction, IdDObjetRamassable, IdDePoste, IdDUsage,
 } from './designations';
 import { refuserGesteDuSiege } from './refusVisible';
 import { entityPickables } from './combatEffects';
@@ -52,17 +52,14 @@ import {
   casqueAVisiere,
   itemLabel,
   loadoutLabel,
-  ficheDObjetPorte,
   isUnarmed,
 } from '../engine/items';
 import { canPushback } from '../engine/qualities/dispatch';
 import { armeLeModeDeTouche, hasBattement, hasDesarmer } from '../engine/combatFeatures/dispatch';
-import { consommableDe, isConsumable, preparationsDe, usageDe } from '../engine/consumables';
+import { consommableDe, isConsumable, usageDeLObjet, usagesAuChoix, type UsageVise } from '../engine/consumables';
 import { rachatsPortes, refusDeRachat, type RachatPorte } from '../engine/rachat';
 import { subitLIvresse } from '../engine/passifsDIvresse';
-import { refusDeConsommer } from './verdictDeConsommation';
-import { preparationSchema, type PreparationId } from '../data/schemas/grammaire/valeurs';
-import { libelleDeValeur } from '../data/schemas/grammaire/meta';
+import { libelleDeLUsage, refusDeConsommer } from './verdictDeConsommation';
 import {
   adversairesADesarmer, adversairesAIntimider, animauxADresser, battementFoes, distraireFoes, meilleurTestDuDistraire, alliesDuRang, availableAttacks, attaqueImmediate, manoeuvreSurSoiJouable, type AttackOption,
 } from './combatManeuvers';
@@ -369,14 +366,14 @@ export const ACTION_GATES: Record<GateDAction, (ctx: ActionCtx) => ActionGate> =
     const refus = spell ? refusDeFocalisation(ctx.active, spell, catalogueDu(ctx)) : { motif: 'spellNotFocusable' as const };
     return refus ? no(refus) : ok;
   },
-  /** Le consommable et sa préparation viennent des ARGS de l'alvéole ; verdict de `refusDeConsommer`. LDB 72 l.22-30 ; MSRC 04 l.77-93 */
+  /** Le consommable et son usage viennent des ARGS de l'alvéole ; verdict de `refusDeConsommer`. LDB 72 l.22-30 ; MSRC 04 l.77-93 */
   'consommable-prenable': ({ active, state, args }) => {
     const objet = active.items?.find((i) => i.uid === args?.itemUid);
     if (!state || !objet) return ok;
     const resoudre = objetDuNarratif(state.campaignNarratif, catalogueDu(state));
-    const usage = usageDe(ficheDObjetPorte(objet, resoudre), args?.preparation);
-    const flow = usage && consommableDe(objet, resoudre, catalogueDu(state), usage.preparation);
-    return flow ? verdict(refusDeConsommer(state, active, objet, flow, usage.preparation)) : ok;
+    const vu = usageDeLObjet(objet, resoudre, catalogueDu(state), args?.usage);
+    const flow = vu && consommableDe(objet, resoudre, catalogueDu(state), vu.vise);
+    return flow ? verdict(refusDeConsommer(state, active, objet, flow, vu.vise)) : ok;
   },
   /** Les mains que prend le Sort de la case s'il se lit au grimoire (`refusDeLireAuGrimoire`). LDB 47 l.21 */
   'mains-pour-le-grimoire': (ctx) => {
@@ -607,9 +604,9 @@ export const ACTION_CANDIDATES: Record<SelecteurDAction, (ctx: ActionSelectorCtx
   'rachats-portes': ({ active }) => rachatsPortes(active),
   consommables: (ctx) => {
     const resolveTrapping = objetDuNarratif(ctx.state?.campaignNarratif, catalogueDuSelecteur(ctx));
-    return (ctx.active.items ?? []).filter((item) => isConsumable(item, resolveTrapping)).flatMap((objet): UsageOffert[] => {
-      const preparations = preparationsDe(ficheDObjetPorte(objet, resolveTrapping));
-      return preparations.length ? preparations.map((preparation) => ({ objet, preparation })) : [{ objet }];
+    return (ctx.active.items ?? []).filter((item) => isConsumable(item, resolveTrapping, catalogueDuSelecteur(ctx))).flatMap((objet): UsageOffert[] => {
+      const usages = usagesAuChoix(objet, resolveTrapping, catalogueDuSelecteur(ctx));
+      return usages.length ? usages.map((usage) => ({ objet, usage })) : [{ objet }];
     });
   },
   /** Les objets que l'actif porte : chacun se pose au sol (`poserLObjet`). */
@@ -652,8 +649,8 @@ export const ACTION_CANDIDATES: Record<SelecteurDAction, (ctx: ActionSelectorCtx
   },
 };
 
-/** Un consommable offert, et sa préparation quand il en a plusieurs. MSRC 04 l.77-93 */
-interface UsageOffert { objet: ItemInstance; preparation?: PreparationId }
+/** Un consommable offert, et son usage quand il en a plusieurs (`usagesAuChoix`). MSRC 04 l.77-93 ; ZI 13 l.459-462 */
+interface UsageOffert { objet: ItemInstance; usage?: UsageVise }
 
 /** L'IDENTITÉ DÉCLARÉE d'un candidat : QUI le PORTE (`porteurId` — une entité du champ pour une
  *  pastille, l'objet paramètre d'une alvéole pour un geste secondaire), les PARAMÈTRES que son
@@ -765,12 +762,12 @@ export const ACTION_PORTEURS: Partial<Record<SelecteurDAction, PorteurDeclare>> 
     const d = c as DispellableSpell;
     return { porteurId: `${d.spellId}@${d.casterId}`, args: { spellId: d.spellId, casterId: d.casterId }, label: d.label };
   }),
-  /** Un consommable du porteur, sous l'une de ses préparations s'il en a plusieurs (`utiliserLObjet`). */
-  consommables: declarerPorteur(['itemUid', 'preparation'], (c) => {
-    const { objet, preparation } = c as UsageOffert;
+  /** Un consommable du porteur, dans l'un de ses usages s'il en a plusieurs (`utiliserLObjet`). */
+  consommables: declarerPorteur(['itemUid', 'usage'], (c, cat) => {
+    const { objet, usage } = c as UsageOffert;
     return {
-      porteurId: objet.uid, args: { itemUid: objet.uid, ...(preparation ? { preparation } : {}) },
-      label: preparation ? t('offre.preparation', { objet: objet.label, preparation: libelleDeValeur(preparationSchema, preparation) }) : objet.label,
+      porteurId: objet.uid, args: { itemUid: objet.uid, ...(usage ? { usage } : {}) },
+      label: usage ? t('offre.usage', { objet: objet.label, usage: libelleDeLUsage(usage, cat) }) : objet.label,
     };
   }),
   /** Un objet du porteur à poser au sol (`poserLObjet`). */
@@ -826,7 +823,7 @@ export interface ContexteDOffre {
   casterId?: IdDeCombattant;
   skillId?: IdDeCompetence;
   itemUid?: IdDObjet;
-  preparation?: IdDePreparation;
+  usage?: IdDUsage;
   loadoutId?: IdDePanoplie;
   conditionId?: IdDeCondition;
   /** L'effet dont l'actif se remet (`seRemettre`), par sa source. */
@@ -1013,7 +1010,7 @@ const avec = <T>(valeur: T | undefined, jouer: (v: T) => GesteDuNoyau): GesteDuN
 /** Les entrées des offres qui déclarent un verbe hors de `VerbesDeLaBarre`, par leur `run` : un verbe que d'autres gestes
  *  jouent aussi, son porteur l'actif, ou la sortie d'une phase. */
 const ENTREES_HORS_DES_VERBES_DE_LA_BARRE: Readonly<Record<Exclude<RunDAction, keyof VerbesDeLaBarre>, EntreeDOffre>> = {
-  utiliserLObjet: duTour((o) => avec(o.args.itemUid, (uid) => geste('utiliserLObjet', uid, o.args.preparation))),
+  utiliserLObjet: duTour((o) => avec(o.args.itemUid, (uid) => geste('utiliserLObjet', uid, o.args.usage))),
   poserLObjet: duTour((o) => avec(o.args.itemUid, (uid) => geste('poserLObjet', uid))),
   ramasserLObjet: duTour((o) => (o.args.entityId && o.args.pickKey ? geste('ramasserLObjet', o.args.entityId, o.args.pickKey) : null)),
   /** L'alvéole d'un sort ARME le mode d'incantation sur CE sort (`armed`, son `mode`) : le re-clic le désarme (`desarmerLeMode`),

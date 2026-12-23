@@ -75,6 +75,7 @@ import {
   dansLaSousListe,
   type LecturesDuRaffinement,
 } from '../grammaire/ref';
+import { fabricationSchema } from '../grammaire/fabrication';
 import { outillageSchema } from '../grammaire/outillage';
 import { DECLARABLE_PAR_UN_PORTEUR, INSTANCIABLE_PAR_ID, RACINE_D_APPARENCE } from '../grammaire/sousListes';
 
@@ -370,6 +371,7 @@ const doc = document(
     ecriture: ecritureDeSortSchema.optional(),
     /** LDB 23 l.76 ; LDB 69 l.5-30 ; CRB 093 l.5-34 */
     outillage: outillageSchema.optional(),
+    fabrication: fabricationSchema.optional(),
   },
   {
     ...metaDesChamps(profilDArmeDeCatalogueSchema, { exigees: true }),
@@ -486,6 +488,7 @@ const doc = document(
     lecture: { label: 'Lecture du Sort', hint: 'Le Test qui lance le Sort que l’objet porte, ou aucun ; le Sort lancé détruit l’objet, ou dépense sa recharge' },
     ecriture: { label: 'Écriture en cours de partie', hint: 'Le Test étendu qui prépare l’objet ; lancer ensuite son Sort l’y inscrit' },
     outillage: { label: 'Outillage', hint: 'Les outils ou l’atelier qu’exige la fabrication d’un ouvrage, et les Métiers qu’ils servent' },
+    fabrication: { label: 'Fabrication', hint: 'Ce que l’objet demande à qui le fait : composant essentiel, Métiers, DR, objet ordinaire' },
     remplace: {
       label: 'Types d’armure remplacés',
       hint: 'Quand sa règle est active, cette armure remplace en vente les pièces de ces types',
@@ -550,10 +553,10 @@ const doc = document(
             ctx.addIssue({ code: 'custom', path: ['gibier'], message: `${e.id} : un gibier vit dans un milieu (\`milieux\`), et son seul usage est son dépeçage (sans \`consumable\`)` });
           // #6723
           for (const [forme, chemin] of [[e, []], ...(e.variants ?? []).map((variante, i) => [{ ...e, ...variante }, ['variants', i]] as const)] as const) {
-            for (const usage of [forme, ...(forme.preparations ?? [])]) if (usage.consumableDuration === undefined)
+            for (const usage of [forme, ...(forme.preparations ?? [])]) if (usage.consumable && usage.consumableDuration === undefined)
               for (const message of portesSansDuree(usage.consumable)) ctx.addIssue({ code: 'custom', path: [...chemin, 'consumable'], message: `${e.id} : ${message}` });
-            if (forme.preparations && (!forme.consumable || !forme.preparation || forme.preparations.some((p) => p.id === forme.preparation)))
-              ctx.addIssue({ code: 'custom', path: ['preparations'], message: `${e.id} : d'autres préparations exigent un usage par défaut (\`consumable\`) et sa préparation (\`preparation\`), que la liste ne répète pas` });
+            if (forme.preparations && (!forme.preparation || forme.preparations.some((p) => p.id === forme.preparation || (p.consumable && !forme.consumable))))
+              ctx.addIssue({ code: 'custom', path: ['preparations'], message: `${e.id} : d'autres préparations exigent la première (\`preparation\`), que la liste ne répète pas, et un usage par défaut (\`consumable\`) quand l’une a le sien` });
           }
           const remplaceHorsDArmure = (r: unknown, categorie: string | undefined) => r !== undefined && (e.gatedByRule === undefined || categorie !== 'armor');
           if (remplaceHorsDArmure(e.remplace, e.categorie) || e.variants?.some((v) => remplaceHorsDArmure(v.remplace, v.categorie ?? e.categorie)))

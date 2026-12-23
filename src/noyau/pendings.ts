@@ -40,6 +40,7 @@ import type { CapDePoussee } from './reglagesDIncantation';
 import type { Dialogue, Scene } from './monde/scene';
 import type { Effect, Flow } from '../data/schemas/defs-scenes/effets';
 import type { GameOp, OpsCtx, OpsCtxGele, PairedSense } from '../engine/ops';
+import type { IssuesSelonLaTaille } from '../engine/size';
 import type { TestResult, EchecSansJet, JetPose, CibleMesuree, DR, Verdict, CeQueTeste, JetDeTest } from '../engine/tests';
 import type { AttackComposition, AttackResult, DefenseMode, JetDePiece, LignesDeDefense, ModLine, NouvelleLocalisation, RollMask } from '../engine/combat';
 import type { AttackKind, ManoeuvreComposee } from '../engine/creatureAttacks';
@@ -68,6 +69,7 @@ import type { TestNomme } from '../engine/reglesChiffrees';
 import type { GenreDeCascade, IssueDeTestEtendu, RegleDeSucces } from './tablesPosees';
 import type { MenaceId } from '../engine/menace';
 import type { CampaignVessel, RegistreDuBord } from './etat';
+import type { WindsRoll } from '../engine/windsOfMagic';
 import type {
   IdDActivite,
   IdDEntrainement,
@@ -287,8 +289,8 @@ export interface PendingTest extends CibleMesuree {
   /** Outil utilisé (uid résolu sur l'acteur) : ses qualités d'artisanat entrent au DR du Test (`modsDR`) et sa casse
    *  Bâclé (LDB 60 l.22, l.50, l.58). */
   itemUid?: string;
-  /** Lignes de DR de l'outil `itemUid` entrées dans `sl` (`lignesDuTestRateALObjet`), absentes si elles ne valent rien :
-   *  la Chance repart du DR d'avant elles. LDB 60 l.22, l.58 */
+  /** Lignes de DR de l'outil `itemUid` entrées dans `sl` (`lignesDuTestALObjet`, `lignesDuTestRateALObjet`), absentes si
+   *  elles ne valent rien : la Chance repart du DR d'avant elles. LDB 60 l.22, l.58 ; ADE II 04 l.168 */
   modsDR?: LigneDeDR[];
   /** SOUTIEN (LDB 12 l.187-200) du candidat COURANT, déjà FONDU dans `skillValue`/`target` — porté
    *  pour l'AFFICHAGE (ligne de mod nommée, `engine/skills.supportSplit`), comme `PendingActivity.support`.
@@ -641,7 +643,8 @@ export interface DeviationCtx {
   /** La garde de la sévérité tirée deux fois (`combatFlow.gardeDuCritique`) : au choix du porteur, ou imposée au plus
    *  bas ; absente, un seul jet. LDB 41 l.170 ; AA 13 l.57 ; CRB 086 l.304 */
   critTwice?: 'auChoix' | 'auPlusBas' | 'inversible';
-  /** Ce que la règle qui impose la Blessure ajoute au jet du Tableau des Critiques. AA 12 l.57 */
+  /** Ce que la règle qui impose la Blessure, ou l'arme qui l'inflige, ajoute au jet du Tableau des Critiques.
+   *  AA 12 l.57 ; ADE II 04 l.147 */
   severite?: number;
   /** La Blessure que la règle nomme, sans jet. AA 10 l.397 */
   entree?: string;
@@ -766,6 +769,8 @@ export type PendingCritSeverity = CoupSuspendu & {
   decides: readonly DecisionDeCritique[];
   /** La garde de la sévérité (`DeviationCtx.critTwice`) : elle double l'étape et garde la bifurcation AA. LDB 41 l.170 */
   twice?: DeviationCtx['critTwice'];
+  /** ADE II 04 l.147 */
+  severite?: number;
 };
 /**
  * LE REBOND d'un Projectile « Attaques en chaîne » (op `chain`, `LDB 47 l.340`) en DONNÉE (#1508) : ce
@@ -816,6 +821,8 @@ export interface ToucheDeProjectile {
   /** Modificateur de DR du TALENT de la zone du lancement. Une cible touchée HORS de cette zone
    *  (rebond d'« Attaques en chaîne ») est SA propre zone : elle porte alors son propre Talent. */
   zoneTalentMod: number;
+  /** Le lanceur n'a pas touché la cible (`ContactDuSort`). LDB 46 l.105 */
+  contactManque?: true;
   /** Le REBOND qui suit CETTE touche (#1508) — absent si le Sort n'enchaîne pas. */
   rebond?: RebondDeChaine;
   /** Blessure Critique choisie par le lanceur (LDB 46 l.30) — `crit && choice === 'critique'`, tranché à l'ouverture. */
@@ -1264,6 +1271,10 @@ export function fleeToucheDu(pd: PendingDisengage): boolean {
   return !!r?.hit && (r.woundsLost ?? 0) > 0;
 }
 
+/** L'issue du contact d'un Sort sur une cible : touchée ou non, et le dé du lanceur, dont se tire la Localisation d'un
+ *  Projectile. LDB 46 l.105 ; VDM 02 l.99-101 */
+export interface ContactDuSort { touche: boolean; jet: number }
+
 /** Incantation en attente : flux par modale (sélection → « Lancer » jet figé → Chance → appliquer),
  *  comme l'attaque. Tous les jets méritent leur modale. */
 export interface PendingCast {
@@ -1330,8 +1341,12 @@ export interface PendingCast {
      *  dans le `jetValider('incantation')` UNIQUE (gardée par `aiDriven`), pas dans un chemin spécial de Contre-sort.
      *  Absent = pose joueur classique (attend le clic réel). */
     autoCenter?: { x: number; y: number } };
+  /** Les Vents tirés pour ce seul lancement, près d'un objet qui les attire (`exposeAuxVents`). ADE II 04 l.181 */
+  vents?: WindsRoll;
   /** L'objet porté où le Sort est lu (`effectiveSpellOf`) ; absent : le Sort est lancé de mémoire. */
   support?: SupportDuSort;
+  /** Les contacts déjà tranchés du Sort, par cible (`noyau/contactDuSort.ts`). LDB 46 l.105 ; CRB 070 l.35-37 */
+  contacts?: Readonly<Record<string, ContactDuSort>>;
   /** OPPOSITION de la cible RÉSOLUE (issue figée du flux `castOpposition`) : par cible, indique si
    *  le Sort a été RÉSISTÉ et la MARGE de DR (écart) pour les échelles `perSL`. Lu par `applyCast`
    *  qui saute les ops d'une cible résistante et passe la marge en `ctx.issue`. */
@@ -1524,14 +1539,17 @@ export interface OpposedFreeze {
   /** Test opposé SANS initiateur : à DR et issue égaux, ni camp ne l'emporte (`resolveOpposed`, `initiateur` nul), et le
    *  jet est un statu quo. CRB 033 l.29 ; M5 de #6968 */
   sansInitiateur?: boolean;
+  /** Ce que la Taille impose à un Test opposé de Force (`issuesSelonLaTaille`), absent à Tailles égales. LDB 85 l.378 ;
+   *  CRB 115 l.242 */
+  selonLaTaille?: IssuesSelonLaTaille;
   /** Le masque de la ligne de l'attaquant une fois révélée (`'value'` : sa cible reste cachée, son dé et son DR se
    *  montrent) ; absent : la ligne entière se montre. */
   masque?: RollMask;
 }
 
 /** Ce qu'une RANGÉE lit du freeze pour trancher son issue (`stepOpposedFreeze` → `opposedCascadeRoll`) :
- *  le jet figé et les deux paramètres de verdict. L'identité/affichage de l'attaquant n'y entre pas. */
-export type OpposedRowFreeze = Pick<OpposedFreeze, 'aT' | 'bonusSL' | 'defenderMustWin' | 'sansInitiateur'>;
+ *  le jet figé et les paramètres de verdict. L'identité/affichage de l'attaquant n'y entre pas. */
+export type OpposedRowFreeze = Pick<OpposedFreeze, 'aT' | 'bonusSL' | 'defenderMustWin' | 'sansInitiateur' | 'selonLaTaille'>;
 /** Contexte SÉRIALISABLE d'une DÉFENSE de manœuvre de ZONE (Souffle/Vomi/Regard/Étreinte/Langue, LDB 85)
  *  porté par une étape de cascade `defenseDeManoeuvre` : le héros ciblé JETTE sa réaction (Esquive/Initiative/
  *  Parade) opposée au jet d'attaquant FIGÉ (dans `meta.opposed.aT`), influençable (Chance/Résilience). À la
@@ -1623,7 +1641,7 @@ export type Cloture =
   | { verbe: 'effetsProgrammes'; restants: ScheduledEffect[] }
   /** Échéances d'effets `onHorloge` du même pas d'horloge pas encore jouées, puis la purge de ses `minutes`
    *  (`horloge.ts`, `jouerLesEcheances`). */
-  | { verbe: 'echeancesDHorloge'; restantes: import('./clockHooks').EcheanceDHorloge[]; minutes: number }
+  | { verbe: 'echeancesDHorloge'; restantes: import('./clockHooks').EcheanceDHorloge[]; minutes: number; retenues: import('./clockHooks').ExpositionRetenue[] }
   | { verbe: 'reprendreEntretienDesRounds'; reprise: import('./outOfCombatUpkeep').RepriseEntretienDesRounds }
   | { verbe: 'reprendreEntretienDeLHorloge'; minutes: number; apresLesRounds?: true; restantes?: number }
   /** CRB 037 l.55. Le Test à cette échéance suit l'entretien, puis le reste de l'attente suit le Test. */
@@ -1829,6 +1847,7 @@ export interface CascadeStepMeta {
     | readonly import('./bourseFlow').ObjetsDuPrix[]
     | OpposedFreeze
     | OpsCtxPorte
+    | PendingCast
     | PendingHeal
     | PendingSurgery
     | PorteurDuFlow
@@ -1897,6 +1916,11 @@ export interface CascadeStepMeta {
   souffleDeSort?: SouffleDeSort;
   /** Le coup que le Test de l'étape retient, et la main gatée qu'il teste. LDB 41 l.142 ; AA 07 l.117 */
   coupRetenu?: CoupRetenu;
+  /** L'incantation que retient le Test de contact, et la cible à toucher. LDB 46 l.105 */
+  lancerRetenu?: PendingCast;
+  contactDe?: string;
+  /** L'arme (`Weapon.uid`) qui prolonge ce contact ; absente : la main. VDM 02 l.103 */
+  armeDuContact?: string;
   mainGatee?: Main;
   /** La séquelle dont l'étape tire la convalescence. LDB 18 l.202 */
   traumaInflige?: TraumaInflige;
@@ -2227,6 +2251,8 @@ export type CascadeActorCounter = 'sinPoints';
  */
 export interface CascadeDeTirage {
   mod?: number;
+  /** Le dé tombé se divise par lui, arrondi au supérieur, avant `mod` (`deDivise`). ADE II 04 l.293 */
+  diviseur?: number;
   forcedRoll?: number;
   /** Modificateur VIVANT : `factor` × le COMPTEUR `counter` de l'ACTEUR de l'étape, lu à l'instant du
    *  TIRAGE et versé dans `mod` par `liveTableDecl` (le seul site qui compose une déclaration).

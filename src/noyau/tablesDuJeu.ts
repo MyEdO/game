@@ -58,6 +58,8 @@ import { TABLES as innFlow } from './innFlow';
 import { TABLES as trainDeVie } from './trainDeVie';
 import { TABLES as gages } from './gages';
 import { TABLES as travailDesCompagnies } from './travailDesCompagnies';
+import { TABLES as objetsEnCombat } from './combat/objetsEnCombat';
+import { jouerLOccupant } from './combat/occupant';
 import { TABLES as deroute } from './deroute';
 import { TABLES as grappins } from './grappins';
 import { TABLES as sequenceCore } from './sequenceCore';
@@ -72,13 +74,14 @@ import { TABLES as combatSlice } from './combatSlice';
 import { TABLES as testsDeScene } from './testsDeScene';
 import { TABLES as medicFlow } from './medicFlow';
 import { TABLES as sites } from './sites';
+import { TABLES as contactDuSort } from './contactDuSort';
 import { TABLES as engendrer } from './engendrer';
 import { TABLES as creationEnCours } from './creation/creationEnCours';
 import { TABLES as gesteDArete } from './gesteDArete';
 import { TABLES as partyFlow } from './partyFlow';
 import { TABLES as usureDArmure } from './usureDArmure';
 
-type Fusion<T extends readonly object[]> = T extends readonly [infer A, ...infer R extends readonly object[]] ? A & Fusion<R> : unknown;
+type Fusion<T extends readonly object[], Lu = unknown> = T extends readonly [infer A, ...infer R extends readonly object[]] ? Fusion<R, Lu & A> : Lu;
 
 /** Fusionne des tables à clés DISJOINTES : une entrée déclarée deux fois lève (H3, jamais deux
  *  implémentations d'une même règle). */
@@ -110,6 +113,7 @@ function assembler() {
     combatEffects.appliers,
     combatFlow.appliers,
     combatManeuvers.appliers,
+    contactDuSort.appliers,
     corruptionFlow.appliers,
     creationEnCours.appliers,
     critiqueDeNavire.appliers,
@@ -208,11 +212,12 @@ function assembler() {
       ...travelFlow.famillesTirables,
       ...usureDArmure.famillesTirables,
     ],
-    crochetsDeCombat: uniques('crochetsDeCombat', [...roundHooks.crochetsDeCombat, ...gages.crochetsDeCombat, ...deroute.crochetsDeCombat, ...grappins.crochetsDeCombat]),
+    crochetsDeCombat: uniques('crochetsDeCombat', [...roundHooks.crochetsDeCombat, ...gages.crochetsDeCombat, ...deroute.crochetsDeCombat, ...grappins.crochetsDeCombat, ...objetsEnCombat.crochetsDeCombat]),
     modificateursDeTouche: uniques('modificateursDeTouche', hitModifiers.modificateursDeTouche),
     clotures,
     lancerLeSort: combatFlow.lancerLeSort,
     lancerLeSortGaranti: combatFlow.lancerLeSortGaranti,
+    jouerLOccupant,
     projeterLaBeteHorsRencontre: laBeteHorsRencontre,
     apresToucheDeManoeuvre: combatFlow.apresToucheDeManoeuvre,
     sequences: disjointes('sequences', tavernFlow.sequences, poursuiteComplexe.sequences, poursuiteParObstacles.sequences, pursuitFlow.sequences) satisfies TablesDuJeu['sequences'],

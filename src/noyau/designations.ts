@@ -16,11 +16,10 @@ import { portesDuMobile } from './marcheDuGroupe';
 import { echoppesDuLieu, entreesDuLieu, hebergementsDuLieu, servicesDuLieu } from './lieuFlow';
 import { couchagesDeLaNuit } from './restFlow';
 import { libelleDuLitteral } from './libelles';
-import { ficheDObjetPorte, itemLabel } from '../engine/items';
-import { preparationsDe } from '../engine/consumables';
+import { itemLabel } from '../engine/items';
+import { usagesAuChoix, type UsageVise } from '../engine/consumables';
+import { libelleDeLUsage } from './verdictDeConsommation';
 import { rachatsPortes } from '../engine/rachat';
-import { preparationSchema, type PreparationId } from '../data/schemas/grammaire/valeurs';
-import { libelleDeValeur } from '../data/schemas/grammaire/meta';
 import { profilsStandardDe } from '../data/schemas/catalogue/porteurs';
 import { collectionDuCatalogue, entreeDe } from '../data/schemas/catalogue/catalogue';
 import { sourcesDuCatalogue } from '../engine/croissances';
@@ -34,7 +33,7 @@ import {
   libelleDEntrainement,
   specsAApprendre,
 } from '../engine/activities';
-import { capacitesMagiques, qualitesDArtisanat } from '../data/schemas/catalogue/objets';
+import { capacitesMagiques, matieresDOuvrage, qualitesDArtisanat } from '../data/schemas/catalogue/objets';
 import { parseRefKey, refKey } from '../engine/careerSlots';
 import { refLabel } from '../data/schemas/catalogue/libelles';
 import { cleDuTravail } from '../engine/repair';
@@ -164,7 +163,7 @@ export type IdDeDepot = string;
 /** Un sort du catalogue (`spells.json`). */
 export type IdDeSort = string;
 /** Une préparation d'un objet que le jeu connaît (`preparationSchema`). MSRC 04 l.77-93 */
-export type IdDePreparation = PreparationId;
+export type IdDUsage = UsageVise;
 /** Un set d'armes d'un combattant (`WeaponLoadout.id`). */
 export type IdDePanoplie = string;
 /** Un État du catalogue (`etats.json`). */
@@ -204,7 +203,7 @@ export type IdDeCreancier = string;
 export type IdDeCompetenceDAtelier = string;
 /** Une Source de revenu d'une sorte d'établissement (`apporte.sources`, `lieux-services.json`). ADE3 06 l.40 */
 export type IdDeSourceDeRevenu = string;
-/** Un Atout, un Défaut (`qualitesDArtisanat`) ou une capacité magique (`capacitesMagiques`) qu'un ouvrage d'Artisanat peut viser. */
+/** Un Atout, un Défaut (`qualitesDArtisanat`) une capacité magique (`capacitesMagiques`) ou une matière (`matieresDOuvrage`) qu'un ouvrage d'Artisanat peut viser. */
 export type IdDeQualiteDArtisanat = string;
 /** AA 08 l.69-77 */
 export type IdDAtoutOptionnel = string;
@@ -419,10 +418,10 @@ export const DESIGNATIONS = {
     },
   },
   IdDePossession: { mot: 'id de possession', lire: (s) => s.possessions.map((p) => p.uid), nom: nomDePossession },
-  IdDePreparation: {
-    mot: 'id de préparation',
-    lire: (s) => { const objetDe = objetDuNarratif(s.campaignNarratif, catalogueDu(s)); return sansDoublon(lesObjets(s).flatMap((i) => preparationsDe(ficheDObjetPorte(i, objetDe)))); },
-    nom: (_s) => (id) => libelleDeValeur(preparationSchema, id),
+  IdDUsage: {
+    mot: 'id d’usage',
+    lire: (s) => { const objetDe = objetDuNarratif(s.campaignNarratif, catalogueDu(s)); return sansDoublon(lesObjets(s).flatMap((i) => usagesAuChoix(i, objetDe, catalogueDu(s)))); },
+    nom: (s) => { const cat = catalogueDu(s); return (id) => libelleDeLUsage(id, cat); },
   },
   IdDObjet: { mot: 'id d’objet', lire: (s) => lesObjets(s).map((i) => i.uid), nom: (s) => indexe(lesObjets(s), (i) => i.uid, itemLabel) },
   IdDEntiteDeScene: { mot: 'id d’entité de scène', lire: (s) => ids(s.scene?.entities ?? []), nom: (s) => parLabel(s.scene?.entities ?? []) },
@@ -565,7 +564,7 @@ export const DESIGNATIONS = {
     mot: 'id de qualité d’Artisanat',
     lire: (s) => {
       const { atouts, defauts } = qualitesDArtisanat(catalogueDu(s));
-      return [...atouts, ...defauts, ...capacitesMagiques(catalogueDu(s))];
+      return [...atouts, ...defauts, ...capacitesMagiques(catalogueDu(s)), ...matieresDOuvrage(catalogueDu(s))];
     },
     nom: (_s) => sansNom,
   },

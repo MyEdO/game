@@ -1201,6 +1201,7 @@ describe('le journal rédige l’op, l’Effet, l’événement ou l’étape re
     augmentWeapon: [[{ op: 'augmentWeapon' }, t('op.sansArmeAEnchanter', { name: 'Cobaye' })]],
     grantTalent: [[{ op: 'grantTalent', talent: { id: 'affable' } }, t('op.talentAccorde.maximum', { name: 'Cobaye', talent: refLabel('talents', { id: 'affable' }) })]],
     damageArmour: [[{ op: 'damageArmour' }, t('op.sansCuirAPourrir', { name: 'Cobaye' })]],
+    taillerLObjet: [[{ op: 'taillerLObjet' }, 'Cobaye n’a aucune armure à rajuster.']],
     suppressPsych: [[{ op: 'suppressPsych' }, t('op.sansPsychologieASuspendre', { name: 'Cobaye' })]],
     deitySkillMod: [[{ op: 'deitySkillMod' }, t('op.modificateurDeCompetenceDivine.sansListe', { name: 'Cobaye' })]],
     disarm: [
@@ -1261,6 +1262,7 @@ describe('le journal rédige l’op, l’Effet, l’événement ou l’étape re
     immuniteAuDomaine: [[{ motif: 'immuniteAuDomaine', sort: 'sort-du-banc' }, t('cf.immuniteAuDomaine', { name: 'Cobaye', spell: sort('sort-du-banc') })]],
     priereInterdite: [[{ motif: 'priereInterdite', sort: 'sort-du-banc' }, t('cf.priereInterdite', { name: 'Cobaye', spell: sort('sort-du-banc') })]],
     sortDejoue: [[{ motif: 'sortDejoue', sort: 'sort-du-banc' }, `${sort('sort-du-banc')} échoue contre Cobaye.`]],
+    contactManque: [[{ motif: 'contactManque', sort: 'sort-du-banc' }, `Le contact échoue : ${sort('sort-du-banc')} reste sans effet sur Cobaye.`]],
     sortResiste: [[{ motif: 'sortResiste', sort: 'sort-du-banc' }, `Cobaye résiste à ${sort('sort-du-banc')} (Test opposé).`]],
     sortSousLeNi: [[{ motif: 'sortSousLeNi', sort: 'sort-du-banc', dr: 3, ni: 4 }, `${sort('sort-du-banc')} n’atteint plus le NI sur Cobaye : DR 3 < NI 4 — le Sort ne l’affecte pas.`]],
     souffleSansType: [[{ motif: 'souffleSansType' }, 'Cobaye : Souffle sans Type.']],

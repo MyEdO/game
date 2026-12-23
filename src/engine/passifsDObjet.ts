@@ -8,7 +8,11 @@ import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { refKey } from './careerSlots';
 import type { OpPassive } from './ops';
 import { lecteurDeQualites, qualitesQuiServent, type PorteurDObjets } from './pieceDArmure';
-import { passifsDeLInstance, type ResolvedQuality } from './qualities/dispatch';
+import {
+  passifsDeLaFiche,
+  passifsDeLInstance,
+  type ResolvedQuality,
+} from './qualities/dispatch';
 import type { EffectSource, ItemInstance } from './types';
 import { isHeld } from './weaponLoad';
 
@@ -27,8 +31,11 @@ export interface PassifsDObjet {
 /** Les passifs de fiche des objets portés ou tenus de `c`, un par objet du catalogue, leurs gabarits lus sur sa
  *  spécialisation. ADE II 04 l.468 */
 export const passifsDeFicheDesObjets = (c: PorteurDObjets): PassifsDObjet[] =>
-  (c.items ?? []).flatMap((objet) => (objet.trappingId && objet.passive?.length && objetAgissant(c, objet)
-    ? [{ objet, src: { kind: 'objet' as const, id: objet.trappingId }, ops: objet.spec === undefined ? objet.passive : passifsDeLInstance(objet.passive, { arg: objet.spec }) }] : []));
+  (c.items ?? []).flatMap((objet) => {
+    const ops = passifsDeLaFiche(objet);
+    return objet.trappingId && ops.length && objetAgissant(c, objet)
+      ? [{ objet, src: { kind: 'objet' as const, id: objet.trappingId }, ops: objet.spec === undefined ? ops : passifsDeLInstance(ops, { arg: objet.spec }) }] : [];
+  });
 
 /** Les ops passives que l'arme garde pour elle (`weaponPassiveOps`) : leur porteur n'en reçoit rien. */
 const OPS_DE_L_ARME: ReadonlySet<OpPassive['op']> = new Set(['weaponRollMod', 'weaponDamageMod', 'armourPierce', 'critOnRoll', 'multiplieLesBlessures']);

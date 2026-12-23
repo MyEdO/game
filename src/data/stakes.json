@@ -2072,6 +2072,23 @@
     }
   },
   {
+    "id": "sort-de-contact-test",
+    "type": "stakes",
+    "label": "Toucher la cible d’un Sort",
+    "cascade": "flux",
+    "template": "Test pour toucher la cible du Sort : touchée, elle le subit ; manquée, le Sort est dépensé sans l’atteindre.",
+    "form": "descripteur",
+    "rule": {
+      "id": "sort-de-contact",
+      "type": "regle"
+    },
+    "source": {
+      "book": "livre-de-base",
+      "page": 236,
+      "note": "LDB 46 l.105"
+    }
+  },
+  {
     "id": "au-contact-choix",
     "type": "stakes",
     "label": "Au contact — le choix du vainqueur",
@@ -3221,6 +3238,23 @@
       "book": "aux-armes",
       "page": 120,
       "note": "AA 10 l.114"
+    }
+  },
+  {
+    "id": "vents-tourbillonnants-table",
+    "type": "stakes",
+    "label": "Force des Vents",
+    "cascade": "combat",
+    "template": "Un d10 sur le tableau des Vents Tourbillonnants : la ligne tirée donne le modificateur du Test d’Incantation.",
+    "form": "descripteur",
+    "rule": {
+      "id": "vents-tourbillonnants",
+      "type": "quality"
+    },
+    "source": {
+      "book": "archives-de-l-empire-2",
+      "page": 57,
+      "note": "ADE II 04 l.181 ; LDB 46 l.183-190"
     }
   },
   {

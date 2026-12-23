@@ -797,7 +797,7 @@ Les prix et délais sont ceux du tableau de génération (`ADE II 04 l.25-36`).
 
 ## Fabriquer un artefact magique — ADE II 04
 
-**Source :** ADE II 04 l.90-115.
+**Source :** ADE II 04 l.90-115 ; ZI 13 l.437-468, l.761, l.864-884.
 
 > « Un Personnage avec les Compétences requises peut essayer de créer un artefact magique lui-même à l'aide de l'Activité *Artisanat*. » — `ADE II 04 l.92`
 
@@ -823,6 +823,17 @@ Les prix et délais sont ceux du tableau de génération (`ADE II 04 l.25-36`).
 | -2 à -3 | Échec | L'objet possède deux Particularités ou Malédictions. Effectuez deux lancers sur le Tableau Particularités et Malédictions, en ajoutant +40 au total pour déterminer le résultat. En outre, l'objet présente des défauts. Ajoutez un Défaut d'objet de votre choix (WFJDR, page 292). | `ADE II 04 l.113` |
 | -4 à -5 | Échec Impressionnant | Le travail est bâclé et l'artefact obtenu est inutile. Le Sorcier doit tout recommencer. | `ADE II 04 l.114` |
 | -6 ou moins | Échec Stupéfiant | La création de l'artefact tourne mal. L'objet libère une puissante explosion magique, entraînant un choc semblable à celui d'une bombe (WFJDR, page 295). | `ADE II 04 l.115` |
+
+**Les composants d'un ouvrage** (Zoo impérial) :
+
+- `ZI 13 l.437-468` : Métiers et modificateurs des potions, des onguents et des poisons ; durée de chaque préparation selon l'état de son composant (potion : un an, six mois, un mois ; onguent : un mois, un mois, une semaine ; crue : composant Frais, un jour ou deux).
+- `ZI 13 l.386-405` : degrés de conservation d'une pièce, le Test et le matériel qui la conservent, ce qu'elle devient avec les jours et ce que vaut chaque état (`recolte.json`).
+- `ZI 13 l.407` : le sort *Conservation* garde 1 à 2 points d'Encombrement de pièces à l'état Conservé sans limite de temps (`spells.json`, op `piecesMaintenues`).
+- `ZI 13 l.459-462` : une préparation crue ne demande aucune Compétence ; une pièce Fraîche se prend telle quelle (`usageBrutDe`).
+- `ZI 13 l.763-773`, `ZI 13 l.808-818`, `ZI 13 l.855` : les matières d'ouvrage, écailles de léviathan pour des plates et trempe au sang de dragon (`qualities.json`, `matiere`).
+- `ZI 13 l.278-385` : rareté et dangerosité des pièces de créature. Valeurs maison pour ce que le tableau n'imprime pas : une variante prend la rareté de son espèce, un monstre nommé est Unique, une autre espèce reçoit une rareté par comparaison (`creatures.json`), et la dangerosité se lit sur la valeur du profil (1 200, 8 000 et 16 000 PX, `recolte.json`). Ne se récoltent pas : les gens, peaux-vertes, skavens, hommes-bêtes, hommes-lézards, animaux domestiques et familiers, démons, morts-vivants éthérés et êtres sans chair.
+- `ZI 13 l.761` : composants que fournissent les Personnages.
+- `ZI 13 l.864-884` : DR et composants des objets magiques, Difficulté du Savoir (Magie).
 
 **Voir aussi** : [Commander un artefact magique](#commander-un-artefact-magique--ade-ii-04), [Particularités et Malédictions](#particularités-et-malédictions--ade-ii-04), [Artisanat](#artisanat).
 
@@ -930,6 +941,20 @@ Les prix et délais sont ceux du tableau de génération (`ADE II 04 l.25-36`).
 **Voir aussi** : [Fabriquer un artefact magique](#fabriquer-un-artefact-magique--ade-ii-04), [Tableau de créature aléatoire](#tableau-de-créature-aléatoire--ade-ii-04), [Identifier un artefact magique](#identifier-un-artefact-magique--ade-ii-04).
 
 **Implémente :** [État calculé](../implemente.generated.md#4eactivitesparticularites-et-maledictions-ade-ii-04)
+
+---
+
+## Enchantements temporaires — ADE II 04
+
+**Source :** ADE II 04 l.289-297.
+
+> « Le MJ doit choisir les situations pouvant entraîner un enchantement temporaire sur un objet. À titre indicatif, de tels enchantements ne durent généralement pas plus de 1d100 jours et sont rarement aussi puissants que leur version définitive. Pour déterminer les effets d'un enchantement temporaire, effectuez un lancer sur le tableau associé, mais divisez résultat du dé par deux. L'effet ne dure que 1d100 jours. » — `ADE II 04 l.293`
+
+> « Il obtient 82. Normalement, sa hache recevrait l'effet De mort languissante. Cependant, le résultat est divisé et tombe à 41 : une lame robuste. » — `ADE II 04 l.295`
+
+**Voir aussi** : [Trouver un artefact magique](#trouver-un-artefact-magique--ade-ii-04), [Particularités et Malédictions](#particularités-et-malédictions--ade-ii-04).
+
+**Implémente :** [État calculé](../implemente.generated.md#4eactivitesenchantements-temporaires-ade-ii-04)
 
 ---
 

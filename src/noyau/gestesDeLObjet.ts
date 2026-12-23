@@ -1,7 +1,7 @@
 /**
  * LES GESTES D'UN OBJET (#3328) — ce qu'un porteur peut faire d'un de ses objets depuis sa fiche, chaque geste écrit en
  * verbe du noyau, et ce qui le ferme maintenant : le porter (`equiperLObjet`), le tenir dans une main du set désigné ou actif
- * (`garnirLaPanoplie`), le ranger dans un contenant ou l'en sortir (`rangerLObjet`), y verser une dose de poison (`verserLaDose`), le donner à un porteur à ses côtés
+ * (`garnirLaPanoplie`), le ranger dans un contenant ou l'en sortir (`rangerLObjet`), y verser une dose de poison (`verserLaDose`), le nourrir chaque matin (`nourrirLObjet`), libérer son occupant (`libererLOccupant`), le donner à un porteur à ses côtés
  * (`transmettreLObjet`), le poser au sol (`poserLObjet`), l'utiliser (`utiliserLObjet`), lancer le Sort qu'on y lit (`incanterLeSort`), y écrire un Sort (`ecrireLeParchemin`, puis `incanterLeSort` sur l'écrit à achever), l'évaluer ou le détecter (`evaluerLObjet`), le réparer
  * soi-même ou l'ajuster à son porteur (`reparerParLeMetier`), en réparer ou en forcer le mécanisme bloqué (`reparerLeMecanisme`,
  * `forcerLeMecanisme`), en ouvrir ou fermer la visière (`basculerLaVisiere`). Chaque refus est le verdict
@@ -26,7 +26,6 @@ import {
   refusDOter,
   refusDuMecanisme,
   visiereEstOuverte,
-  ficheDObjetPorte,
   seMetEnUsage,
 } from '../engine/items';
 import { qualiteACapacite } from '../engine/qualities/dispatch';
@@ -35,8 +34,9 @@ import {
   attendUnPoison,
   consommableDe,
   seDepece,
-  preparationsDe,
-  usageDe,
+  usageDeLObjet,
+  usagesAuChoix,
+  type UsageVise,
   flowDUsage,
 } from '../engine/consumables';
 import { testDeSoinDe } from '../engine/healing';
@@ -46,7 +46,8 @@ import { carriersColocated } from '../engine/cargo';
 import { resolveCarrier, porteurLocalise, type Carrier } from './monde/carrier';
 import { refusDInventaire } from './verrousDeFiche';
 import { dosesAVerser, refusDePorter, refusDeVerser, refusEmplacementDeMain } from './partyFlow';
-import { refusDeConsommer } from './verdictDeConsommation';
+import { entretienDeLObjet, occupantDeLObjet } from '../engine/magieDesObjets';
+import { libelleDeLUsage, refusDeConsommer } from './verdictDeConsommation';
 import { refusDEvaluation } from './merchantFlow';
 import { refusDeReparerParLeMetier } from './reparationFlow';
 import { refusDeForcerLeMecanisme, refusDeReparerLeMecanisme } from './usureDArmure';
@@ -59,8 +60,7 @@ import {
   refusDePrendreLaPanoplie,
   gesteDIncantation,
 } from './combatSlice';
-import { libelleDeValeur } from '../data/schemas/grammaire/meta';
-import { preparationSchema, type PreparationId } from '../data/schemas/grammaire/valeurs';
+import { refusHorsDEtatDAgir } from './refusDuTour';
 import type { SansMarqueNonAffichable } from '../i18n/playerText';
 import type { RaisonDuRefus } from '../engine/journal';
 
@@ -81,15 +81,19 @@ export interface GestesDeLObjet {
   ranger: GesteAChoix<ItemInstance> | null;
   /** Un solvant d'un héros qui attend son poison (`attendUnPoison`) : chacune des doses qu'il porte (`dosesAVerser`). ZI 13 l.548 */
   verser: GesteAChoix<ItemInstance> | null;
+  /** Un objet d'un héros qui prend des Blessures chaque matin (`entretienDeLObjet`) : s'il est nourri. ADE II 04 l.172 */
+  nourrir: (GesteFermable & { nourri: boolean }) | null;
+  /** Un objet d'un héros qui retient un occupant (`occupantDeLObjet`). ADE II 04 l.179 */
+  liberer: GesteFermable | null;
   /** Un objet rangé dans un contenant. */
   sortir: GesteFermable | null;
   /** Chacun des autres porteurs à ses côtés (`carriersColocated`) : héros hors scène (`herosHorsScene`), possessions intactes. */
   donner: GesteAChoix<Carrier> | null;
   /** Tout objet : le poser au sol, à la case du groupe. */
   poser: GesteFermable;
-  /** Un consommable d'un héros (`consommableDe`) : l'utiliser, ou le dépecer (`depece`, `seDepece`), ou chacune de ses préparations
-   *  (`preparationsDe`) ; un objet qui s'ouvre sur un Test de soin (`testDeSoinDe`) : ouvrir l'infirmerie. MSRC 04 l.77-93 ; LDB 67 l.13 */
-  utiliser: (GesteFermable & { depece: boolean }) | GesteAChoix<PreparationId> | null;
+  /** Un consommable d'un héros (`consommableDe`) : l'utiliser, ou le dépecer (`depece`, `seDepece`), ou chacun de ses usages
+   *  (`usagesAuChoix`) ; un objet qui s'ouvre sur un Test de soin (`testDeSoinDe`) : ouvrir l'infirmerie. MSRC 04 l.77-93 ; LDB 67 l.13 */
+  utiliser: (GesteFermable & { depece: boolean }) | GesteAChoix<UsageVise> | null;
   /** Un parchemin d'un héros (`parcheminDe`) : chaque membre du groupe sur qui son Sort se lance. ADE II 04 l.420 */
   lire: GesteAChoix<Combatant> | null;
   /** Un support vierge d'un héros (`ecritureSur`) : chaque Sort qu'il peut y lier (`sortsLiables`) ; un écrit à achever :
@@ -145,12 +149,11 @@ export function gestesDeLObjet(
   };
   const retenu = refusDOter(it, cat);
   const utiliser = (h: Combatant, defaut: Flow): NonNullable<GestesDeLObjet['utiliser']> => {
-    const fiche = ficheDObjetPorte(it, resoudre);
-    const preparations = preparationsDe(fiche);
-    if (!preparations.length) return { ...sur('utiliserLObjet', [uid], refusDeConsommer(s, h, it, defaut)), depece: seDepece(it, resoudre) };
-    return { refus: verrou, choix: preparations.map((id) => {
-      const usage = usageDe(fiche, id)?.preparation;
-      return { cible: id, libelle: libelleDeValeur(preparationSchema, id), ...sur('utiliserLObjet', [uid, id], refusDeConsommer(s, h, it, garanti(consommableDe(it, resoudre, cat, usage), id, 'usage de la préparation'), usage)) };
+    const usages = usagesAuChoix(it, resoudre, cat);
+    if (!usages.length) return { ...sur('utiliserLObjet', [uid], refusDeConsommer(s, h, it, defaut)), depece: seDepece(it, resoudre) };
+    return { refus: verrou, choix: usages.map((id) => {
+      const vise = usageDeLObjet(it, resoudre, cat, id)?.vise;
+      return { cible: id, libelle: libelleDeLUsage(id, cat), ...sur('utiliserLObjet', [uid, id], refusDeConsommer(s, h, it, garanti(consommableDe(it, resoudre, cat, vise), id, 'usage de l’objet'), vise)) };
     }) };
   };
   const parchemin = hero && parcheminDe(it, resoudre);
@@ -164,6 +167,8 @@ export function gestesDeLObjet(
     mains: set ? { set: set.id, main: main('main'), secondaire: main('secondaire') } : null,
     ranger: contenants.length ? { refus: verrou ?? retenu, choix: contenants.map((c) => ({ cible: c, libelle: itemLabel(c, cat), geste: { verbe: 'rangerLObjet', args: [uid, c.uid] } })) } : null,
     verser: hero && attendUnPoison(it, resoudre) ? { refus: verrou ?? refusDeVerser(hero, it, undefined, resoudre), choix: dosesAVerser(hero, it, resoudre).map((d) => ({ cible: d, libelle: itemLabel(d, cat), geste: { verbe: 'verserLaDose', args: [uid, d.uid] } })) } : null,
+    nourrir: hero && it.identified !== false && entretienDeLObjet(it, cat) ? { ...sur('nourrirLObjet', [uid, !it.aNourrir]), nourri: it.aNourrir === true } : null,
+    liberer: hero && it.identified !== false && occupantDeLObjet(it, cat) ? sur('libererLOccupant', [uid], refusHorsDEtatDAgir(hero, cat)) : null,
     sortir: it.inside ? sur('rangerLObjet', [uid, null]) : null,
     donner: porteurs.length ? { refus: verrou ?? retenu, choix: porteurs.map((c) => ({ cible: c, libelle: nomDuPorteur(c, cat), geste: { verbe: 'transmettreLObjet', args: [uid, c.kind === 'heros' ? c.hero.id : c.possession.uid] } })) } : null,
     poser: { geste: { verbe: 'poserLObjet', args: [uid] }, refus: refusDePoser(s, uid) },
