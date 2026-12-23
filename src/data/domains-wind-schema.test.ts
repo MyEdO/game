@@ -155,7 +155,7 @@ describe('windModifiers — le champ accueille les HUIT Vents sans modification 
     const cures = SEPT_VENTS.filter((v) => findDomainById(v.id)?.windModifiers);
     expect(cures.map((v) => v.id)).toEqual(['metal', 'vie', 'cieux', 'ombres', 'mort', 'feu', 'bete']);
     for (const v of cures) {
-      expect(findDomainById(v.id)?.windModifiers).toEqual(v.windModifiers);
+      expect(findDomainById(v.id)?.windModifiers?.map(({ descRef: _adresse, ...m }) => m)).toEqual(v.windModifiers);
     }
   });
 

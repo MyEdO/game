@@ -23,14 +23,40 @@
             "book": "vents-de-la-magie",
             "page": 190
           },
-          "desc": "Dans les zones où la Saturation est Élevée, les lanceurs de sorts reçoivent +1 DR à leurs Tests d'Incantation et de Focalisation s'ils se servent du ou des Domaines de Magie prépondérants. Là où elle est Extrême, les Tests d'Incantation reçoivent un bonus de +2 DR pour le ou les Domaines prédominants et +1 DR pour tous les autres Domaines. Tous les lanceurs de sorts peuvent se servir de cette magie terrestre ambiante. Une Saturation Basse, c'est-à-dire les régions pauvres en magie, impose une pénalité de −1 DR aux Tests d'Incantation et de Focalisation de tous les Domaines."
+          "descRef": {
+            "book": "vents-de-la-magie",
+            "ch": "14",
+            "parts": [
+              {
+                "kind": "blocs",
+                "sec": "regles-d-incantation",
+                "secOcc": 1,
+                "b0": 0,
+                "b1": 0,
+                "sum": "f23c4424570f9183"
+              }
+            ]
+          }
         }
       ],
       "source": {
         "book": "vents-de-la-magie",
         "page": 189
       },
-      "desc": "La Saturation environnementale est classée selon cinq niveaux d'intensité : Basse, Normale, Élevée, Extrême et Corrompue. La magie terrestre s'équilibre rarement par couleur : selon la configuration des lieux, un à deux vents prédominent. Ils déterminent quels Effets de Saturation se manifestent sur le climat, la faune et la flore locale (voir le tableau plus bas). Des Effets de Saturation de vents différents peuvent apparaître conjointement dans des endroits où plusieurs couleurs sont majoritaires."
+      "descRef": {
+        "book": "vents-de-la-magie",
+        "ch": "14",
+        "parts": [
+          {
+            "kind": "blocs",
+            "sec": "les-niveaux-de-saturation-environnementale",
+            "secOcc": 1,
+            "b0": 0,
+            "b1": 0,
+            "sum": "ee6d9e81d0bd8f3a"
+          }
+        ]
+      }
     },
     {
       "id": "normale",
@@ -45,7 +71,20 @@
         "book": "vents-de-la-magie",
         "page": 189
       },
-      "desc": "La Saturation environnementale est classée selon cinq niveaux d'intensité : Basse, Normale, Élevée, Extrême et Corrompue. La magie terrestre s'équilibre rarement par couleur : selon la configuration des lieux, un à deux vents prédominent. Ils déterminent quels Effets de Saturation se manifestent sur le climat, la faune et la flore locale (voir le tableau plus bas). Des Effets de Saturation de vents différents peuvent apparaître conjointement dans des endroits où plusieurs couleurs sont majoritaires."
+      "descRef": {
+        "book": "vents-de-la-magie",
+        "ch": "14",
+        "parts": [
+          {
+            "kind": "blocs",
+            "sec": "les-niveaux-de-saturation-environnementale",
+            "secOcc": 1,
+            "b0": 0,
+            "b1": 0,
+            "sum": "ee6d9e81d0bd8f3a"
+          }
+        ]
+      }
     },
     {
       "id": "elevee",
@@ -70,14 +109,40 @@
             "book": "vents-de-la-magie",
             "page": 190
           },
-          "desc": "Dans les zones où la Saturation est Élevée, les lanceurs de sorts reçoivent +1 DR à leurs Tests d'Incantation et de Focalisation s'ils se servent du ou des Domaines de Magie prépondérants. Là où elle est Extrême, les Tests d'Incantation reçoivent un bonus de +2 DR pour le ou les Domaines prédominants et +1 DR pour tous les autres Domaines. Tous les lanceurs de sorts peuvent se servir de cette magie terrestre ambiante. Une Saturation Basse, c'est-à-dire les régions pauvres en magie, impose une pénalité de −1 DR aux Tests d'Incantation et de Focalisation de tous les Domaines."
+          "descRef": {
+            "book": "vents-de-la-magie",
+            "ch": "14",
+            "parts": [
+              {
+                "kind": "blocs",
+                "sec": "regles-d-incantation",
+                "secOcc": 1,
+                "b0": 0,
+                "b1": 0,
+                "sum": "f23c4424570f9183"
+              }
+            ]
+          }
         }
       ],
       "source": {
         "book": "vents-de-la-magie",
         "page": 189
       },
-      "desc": "La Saturation environnementale est classée selon cinq niveaux d'intensité : Basse, Normale, Élevée, Extrême et Corrompue. La magie terrestre s'équilibre rarement par couleur : selon la configuration des lieux, un à deux vents prédominent. Ils déterminent quels Effets de Saturation se manifestent sur le climat, la faune et la flore locale (voir le tableau plus bas). Des Effets de Saturation de vents différents peuvent apparaître conjointement dans des endroits où plusieurs couleurs sont majoritaires."
+      "descRef": {
+        "book": "vents-de-la-magie",
+        "ch": "14",
+        "parts": [
+          {
+            "kind": "blocs",
+            "sec": "les-niveaux-de-saturation-environnementale",
+            "secOcc": 1,
+            "b0": 0,
+            "b1": 0,
+            "sum": "ee6d9e81d0bd8f3a"
+          }
+        ]
+      }
     },
     {
       "id": "extreme",
@@ -101,7 +166,20 @@
             "book": "vents-de-la-magie",
             "page": 190
           },
-          "desc": "Dans les zones où la Saturation est Élevée, les lanceurs de sorts reçoivent +1 DR à leurs Tests d'Incantation et de Focalisation s'ils se servent du ou des Domaines de Magie prépondérants. Là où elle est Extrême, les Tests d'Incantation reçoivent un bonus de +2 DR pour le ou les Domaines prédominants et +1 DR pour tous les autres Domaines. Tous les lanceurs de sorts peuvent se servir de cette magie terrestre ambiante. Une Saturation Basse, c'est-à-dire les régions pauvres en magie, impose une pénalité de −1 DR aux Tests d'Incantation et de Focalisation de tous les Domaines."
+          "descRef": {
+            "book": "vents-de-la-magie",
+            "ch": "14",
+            "parts": [
+              {
+                "kind": "blocs",
+                "sec": "regles-d-incantation",
+                "secOcc": 1,
+                "b0": 0,
+                "b1": 0,
+                "sum": "f23c4424570f9183"
+              }
+            ]
+          }
         },
         {
           "tests": [
@@ -115,14 +193,40 @@
             "book": "vents-de-la-magie",
             "page": 190
           },
-          "desc": "Dans les zones où la Saturation est Élevée, les lanceurs de sorts reçoivent +1 DR à leurs Tests d'Incantation et de Focalisation s'ils se servent du ou des Domaines de Magie prépondérants. Là où elle est Extrême, les Tests d'Incantation reçoivent un bonus de +2 DR pour le ou les Domaines prédominants et +1 DR pour tous les autres Domaines. Tous les lanceurs de sorts peuvent se servir de cette magie terrestre ambiante. Une Saturation Basse, c'est-à-dire les régions pauvres en magie, impose une pénalité de −1 DR aux Tests d'Incantation et de Focalisation de tous les Domaines."
+          "descRef": {
+            "book": "vents-de-la-magie",
+            "ch": "14",
+            "parts": [
+              {
+                "kind": "blocs",
+                "sec": "regles-d-incantation",
+                "secOcc": 1,
+                "b0": 0,
+                "b1": 0,
+                "sum": "f23c4424570f9183"
+              }
+            ]
+          }
         }
       ],
       "source": {
         "book": "vents-de-la-magie",
         "page": 189
       },
-      "desc": "La Saturation environnementale est classée selon cinq niveaux d'intensité : Basse, Normale, Élevée, Extrême et Corrompue. La magie terrestre s'équilibre rarement par couleur : selon la configuration des lieux, un à deux vents prédominent. Ils déterminent quels Effets de Saturation se manifestent sur le climat, la faune et la flore locale (voir le tableau plus bas). Des Effets de Saturation de vents différents peuvent apparaître conjointement dans des endroits où plusieurs couleurs sont majoritaires."
+      "descRef": {
+        "book": "vents-de-la-magie",
+        "ch": "14",
+        "parts": [
+          {
+            "kind": "blocs",
+            "sec": "les-niveaux-de-saturation-environnementale",
+            "secOcc": 1,
+            "b0": 0,
+            "b1": 0,
+            "sum": "ee6d9e81d0bd8f3a"
+          }
+        ]
+      }
     },
     {
       "id": "corrompue",
@@ -138,7 +242,20 @@
         "book": "vents-de-la-magie",
         "page": 191
       },
-      "desc": "En stagnant, l'énergie magique a tendance à se corrompre et ce n'est qu'une question de temps avant qu'elle ne le devienne lorsqu'une région atteint un niveau de Saturation Extrême. Morrslieb, la lune sombre, est à son périgée deux fois par an et corrompt toutes les créatures et même la terre. Dans l'Empire, ces évènements sont connus sous le nom de Geheimnisnacht et Hexensnacht. Lors de ceux-ci, une zone de Saturation Extrême a 10 % de chance d'être corrompue."
+      "descRef": {
+        "book": "vents-de-la-magie",
+        "ch": "14",
+        "parts": [
+          {
+            "kind": "blocs",
+            "sec": "la-corruption-environnementale",
+            "secOcc": 1,
+            "b0": 0,
+            "b1": 0,
+            "sum": "d529d17c6c9686ed"
+          }
+        ]
+      }
     }
   ],
   "windSaturationEffects": [
@@ -1041,7 +1158,20 @@
         "book": "vents-de-la-magie",
         "page": 192
       },
-      "desc": "Pendant une Tempête de Magie, les Tests d'Incantation sont améliorés avec +2 DR (qui s'ajoutent à d'autres bonus). Lors de chaque Round, lancez un dé dans le tableau ci-dessous pour déterminer le Flux magique. Les Sorts du Domaine indiqué bénéficient automatiquement d'une Incantation Critique (page 20), sous réserve que le Test d'Incantation soit réussi. Les sorciers qui contrôlent un appui arcanique peuvent essayer un Test de **Focalisation Difficile (−20)** afin de choisir un Flux magique pour l'ensemble de la région.",
+      "descRef": {
+        "book": "vents-de-la-magie",
+        "ch": "14",
+        "parts": [
+          {
+            "kind": "blocs",
+            "sec": "regles-d-incantation",
+            "secOcc": 2,
+            "b0": 0,
+            "b1": 0,
+            "sum": "d303618c2bc65649"
+          }
+        ]
+      },
       "testMods": [
         {
           "tests": [
@@ -1052,7 +1182,20 @@
             "book": "vents-de-la-magie",
             "page": 192
           },
-          "desc": "Pendant une Tempête de Magie, les Tests d'Incantation sont améliorés avec +2 DR (qui s'ajoutent à d'autres bonus). Lors de chaque Round, lancez un dé dans le tableau ci-dessous pour déterminer le Flux magique. Les Sorts du Domaine indiqué bénéficient automatiquement d'une Incantation Critique (page 20), sous réserve que le Test d'Incantation soit réussi. Les sorciers qui contrôlent un appui arcanique peuvent essayer un Test de **Focalisation Difficile (−20)** afin de choisir un Flux magique pour l'ensemble de la région."
+          "descRef": {
+            "book": "vents-de-la-magie",
+            "ch": "14",
+            "parts": [
+              {
+                "kind": "blocs",
+                "sec": "regles-d-incantation",
+                "secOcc": 2,
+                "b0": 0,
+                "b1": 0,
+                "sum": "d303618c2bc65649"
+              }
+            ]
+          }
         }
       ],
       "fluxTableId": {
@@ -1064,7 +1207,20 @@
           "book": "vents-de-la-magie",
           "page": 192
         },
-        "desc": "Pendant une Tempête de Magie, les Tests d'Incantation sont améliorés avec +2 DR (qui s'ajoutent à d'autres bonus). Lors de chaque Round, lancez un dé dans le tableau ci-dessous pour déterminer le Flux magique. Les Sorts du Domaine indiqué bénéficient automatiquement d'une Incantation Critique (page 20), sous réserve que le Test d'Incantation soit réussi. Les sorciers qui contrôlent un appui arcanique peuvent essayer un Test de **Focalisation Difficile (−20)** afin de choisir un Flux magique pour l'ensemble de la région."
+        "descRef": {
+          "book": "vents-de-la-magie",
+          "ch": "14",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "regles-d-incantation",
+              "secOcc": 2,
+              "b0": 0,
+              "b1": 0,
+              "sum": "d303618c2bc65649"
+            }
+          ]
+        }
       },
       "saturation": {
         "levels": 1,
@@ -1072,7 +1228,20 @@
           "book": "vents-de-la-magie",
           "page": 192
         },
-        "desc": "Une Tempête de Magie augmente instantanément la Saturation environnementale de la région d'un niveau (page 189)."
+        "descRef": {
+          "book": "vents-de-la-magie",
+          "ch": "14",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "regles-environnementales",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "7cad724f5dab150c"
+            }
+          ]
+        }
       },
       "overcastPerSpell": {
         "dice": {
@@ -1083,7 +1252,20 @@
           "book": "vents-de-la-magie",
           "page": 192
         },
-        "desc": "À chaque fois qu'un Sort est lancé au cours de celle-ci, le MJ lance 2d10 et se sert du résultat pour rajouter des effets de Surincantation, décrits à la page 23. Il peut décider de la manière dont ces effets s'appliquent au Sort, mais ils ne sont pas nécessairement à l'avantage du lanceur."
+        "descRef": {
+          "book": "vents-de-la-magie",
+          "ch": "14",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "regles-environnementales",
+              "secOcc": 1,
+              "b0": 1,
+              "b1": 1,
+              "sum": "10414da6abe9b023"
+            }
+          ]
+        }
       }
     },
     {
@@ -1097,7 +1279,20 @@
         "book": "vents-de-la-magie",
         "page": 191
       },
-      "desc": "Lancez deux fois les dés dans le Tableau de Corruption chaotique lorsqu'une zone est corrompue. Les lanceurs de sorts qui se servent de la Magie du Chaos ont un bonus de +1 DR à leurs Tests d'Incantation et de Focalisation.",
+      "descRef": {
+        "book": "vents-de-la-magie",
+        "ch": "14",
+        "parts": [
+          {
+            "kind": "blocs",
+            "sec": "effets-de-la-corruption-chaotique",
+            "secOcc": 1,
+            "b0": 0,
+            "b1": 0,
+            "sum": "de2d9fb7c543aed2"
+          }
+        ]
+      },
       "tableId": {
         "id": "vdm-corruption-chaotique"
       },
@@ -1116,7 +1311,20 @@
             "book": "vents-de-la-magie",
             "page": 191
           },
-          "desc": "Lancez deux fois les dés dans le Tableau de Corruption chaotique lorsqu'une zone est corrompue. Les lanceurs de sorts qui se servent de la Magie du Chaos ont un bonus de +1 DR à leurs Tests d'Incantation et de Focalisation."
+          "descRef": {
+            "book": "vents-de-la-magie",
+            "ch": "14",
+            "parts": [
+              {
+                "kind": "blocs",
+                "sec": "effets-de-la-corruption-chaotique",
+                "secOcc": 1,
+                "b0": 0,
+                "b1": 0,
+                "sum": "de2d9fb7c543aed2"
+              }
+            ]
+          }
         }
       ]
     },
@@ -1131,7 +1339,20 @@
         "book": "vents-de-la-magie",
         "page": 191
       },
-      "desc": "Jetez deux fois les dés dans le Tableau de Corruption nécromantique quand une région est corrompue. Les lanceurs de sorts qui emploient la Magie noire reçoivent un bonus de +1 DR à leurs Tests d'Incantation et de Focalisation. Les morts qui n'ont pas été bénis par Morr se relèvent sous forme de zombies et de squelettes.",
+      "descRef": {
+        "book": "vents-de-la-magie",
+        "ch": "14",
+        "parts": [
+          {
+            "kind": "blocs",
+            "sec": "effets-de-la-corruption-necromantique",
+            "secOcc": 1,
+            "b0": 0,
+            "b1": 0,
+            "sum": "8d29d52b98eaa09a"
+          }
+        ]
+      },
       "tableId": {
         "id": "vdm-corruption-necromantique"
       },
@@ -1154,7 +1375,20 @@
             "book": "vents-de-la-magie",
             "page": 191
           },
-          "desc": "Jetez deux fois les dés dans le Tableau de Corruption nécromantique quand une région est corrompue. Les lanceurs de sorts qui emploient la Magie noire reçoivent un bonus de +1 DR à leurs Tests d'Incantation et de Focalisation. Les morts qui n'ont pas été bénis par Morr se relèvent sous forme de zombies et de squelettes."
+          "descRef": {
+            "book": "vents-de-la-magie",
+            "ch": "14",
+            "parts": [
+              {
+                "kind": "blocs",
+                "sec": "effets-de-la-corruption-necromantique",
+                "secOcc": 1,
+                "b0": 0,
+                "b1": 0,
+                "sum": "8d29d52b98eaa09a"
+              }
+            ]
+          }
         }
       ]
     },
@@ -1265,7 +1499,20 @@
         "book": "vents-de-la-magie",
         "page": 204
       },
-      "desc": "**Effets :** un sorcier obtient un bonus de +2 DR aux Tests d'Incantation et de Focalisation quand il lance des Sorts du Domaine des Ombres aux abords du Labyrinthe de l'Ombre.",
+      "descRef": {
+        "book": "vents-de-la-magie",
+        "ch": "14",
+        "parts": [
+          {
+            "kind": "blocs",
+            "sec": "les-mysteres-des-pierres",
+            "secOcc": 1,
+            "b0": 1,
+            "b1": 1,
+            "sum": "4f1a15b70da4fdc0"
+          }
+        ]
+      },
       "testMods": [
         {
           "tests": [
@@ -1282,7 +1529,20 @@
             "book": "vents-de-la-magie",
             "page": 204
           },
-          "desc": "**Effets :** un sorcier obtient un bonus de +2 DR aux Tests d'Incantation et de Focalisation quand il lance des Sorts du Domaine des Ombres aux abords du Labyrinthe de l'Ombre."
+          "descRef": {
+            "book": "vents-de-la-magie",
+            "ch": "14",
+            "parts": [
+              {
+                "kind": "blocs",
+                "sec": "les-mysteres-des-pierres",
+                "secOcc": 1,
+                "b0": 1,
+                "b1": 1,
+                "sum": "4f1a15b70da4fdc0"
+              }
+            ]
+          }
         }
       ]
     },
@@ -1297,7 +1557,20 @@
         "book": "vents-de-la-magie",
         "page": 205
       },
-      "desc": "**Effets :** les Tests d'Incantation et de Focalisation du Domaine de la Bête ont un bonus qui peut aller jusqu'à +2 DR dans la Haute Loge et la caverne avoisinante. Dans cette dernière, les Sorts du Domaine de la Bête sont plus faciles à lancer. Le NI est alors réduit de moitié, arrondi à l'inférieur, et la Durée est doublée. De même, au moment de l'Attache, les Sorts *Forme bestiale* et *Incarnation de Wyssan* peuvent y être lancés sur d'autres cibles que le lanceur de sorts.",
+      "descRef": {
+        "book": "vents-de-la-magie",
+        "ch": "14",
+        "parts": [
+          {
+            "kind": "blocs",
+            "sec": "l-attache",
+            "secOcc": 1,
+            "b0": 3,
+            "b1": 3,
+            "sum": "3fb805709f62c2b3"
+          }
+        ]
+      },
       "testMods": [
         {
           "tests": [
@@ -1316,7 +1589,20 @@
             "book": "vents-de-la-magie",
             "page": 205
           },
-          "desc": "**Effets :** les Tests d'Incantation et de Focalisation du Domaine de la Bête ont un bonus qui peut aller jusqu'à +2 DR dans la Haute Loge et la caverne avoisinante. Dans cette dernière, les Sorts du Domaine de la Bête sont plus faciles à lancer. Le NI est alors réduit de moitié, arrondi à l'inférieur, et la Durée est doublée. De même, au moment de l'Attache, les Sorts *Forme bestiale* et *Incarnation de Wyssan* peuvent y être lancés sur d'autres cibles que le lanceur de sorts."
+          "descRef": {
+            "book": "vents-de-la-magie",
+            "ch": "14",
+            "parts": [
+              {
+                "kind": "blocs",
+                "sec": "l-attache",
+                "secOcc": 1,
+                "b0": 3,
+                "b1": 3,
+                "sum": "3fb805709f62c2b3"
+              }
+            ]
+          }
         }
       ]
     },
@@ -1331,7 +1617,20 @@
         "book": "vents-de-la-magie",
         "page": 205
       },
-      "desc": "**Effets :** les Tests d'Incantation et de Focalisation du Domaine de la Bête ont un bonus qui peut aller jusqu'à +2 DR dans la Haute Loge et la caverne avoisinante. Dans cette dernière, les Sorts du Domaine de la Bête sont plus faciles à lancer. Le NI est alors réduit de moitié, arrondi à l'inférieur, et la Durée est doublée. De même, au moment de l'Attache, les Sorts *Forme bestiale* et *Incarnation de Wyssan* peuvent y être lancés sur d'autres cibles que le lanceur de sorts.",
+      "descRef": {
+        "book": "vents-de-la-magie",
+        "ch": "14",
+        "parts": [
+          {
+            "kind": "blocs",
+            "sec": "l-attache",
+            "secOcc": 1,
+            "b0": 3,
+            "b1": 3,
+            "sum": "3fb805709f62c2b3"
+          }
+        ]
+      },
       "niMods": [
         {
           "divide": 2,
@@ -1348,7 +1647,20 @@
             "book": "vents-de-la-magie",
             "page": 205
           },
-          "desc": "**Effets :** les Tests d'Incantation et de Focalisation du Domaine de la Bête ont un bonus qui peut aller jusqu'à +2 DR dans la Haute Loge et la caverne avoisinante. Dans cette dernière, les Sorts du Domaine de la Bête sont plus faciles à lancer. Le NI est alors réduit de moitié, arrondi à l'inférieur, et la Durée est doublée. De même, au moment de l'Attache, les Sorts *Forme bestiale* et *Incarnation de Wyssan* peuvent y être lancés sur d'autres cibles que le lanceur de sorts."
+          "descRef": {
+            "book": "vents-de-la-magie",
+            "ch": "14",
+            "parts": [
+              {
+                "kind": "blocs",
+                "sec": "l-attache",
+                "secOcc": 1,
+                "b0": 3,
+                "b1": 3,
+                "sum": "3fb805709f62c2b3"
+              }
+            ]
+          }
         }
       ]
     },
@@ -1363,7 +1675,20 @@
         "book": "vents-de-la-magie",
         "page": 207
       },
-      "desc": "**Effets :** les sorciers qui manipulent le Domaine de la Vie trouvent qu'il est plus facile d'accomplir des rituels dans la région. Le NI des Rituels qui utilisent *Ghyran* est réduit de moitié, arrondi à l'inférieur.",
+      "descRef": {
+        "book": "vents-de-la-magie",
+        "ch": "14",
+        "parts": [
+          {
+            "kind": "blocs",
+            "sec": "des-sites-interessants",
+            "secOcc": 1,
+            "b0": 6,
+            "b1": 6,
+            "sum": "41dbd189bd21fd2e"
+          }
+        ]
+      },
       "niMods": [
         {
           "divide": 2,
@@ -1380,7 +1705,20 @@
             "book": "vents-de-la-magie",
             "page": 207
           },
-          "desc": "**Effets :** les sorciers qui manipulent le Domaine de la Vie trouvent qu'il est plus facile d'accomplir des rituels dans la région. Le NI des Rituels qui utilisent *Ghyran* est réduit de moitié, arrondi à l'inférieur."
+          "descRef": {
+            "book": "vents-de-la-magie",
+            "ch": "14",
+            "parts": [
+              {
+                "kind": "blocs",
+                "sec": "des-sites-interessants",
+                "secOcc": 1,
+                "b0": 6,
+                "b1": 6,
+                "sum": "41dbd189bd21fd2e"
+              }
+            ]
+          }
         }
       ]
     },
@@ -2000,7 +2338,20 @@
         "book": "vents-de-la-magie",
         "page": 191
       },
-      "desc": "Lancez deux fois les dés dans le Tableau de Corruption chaotique lorsqu'une zone est corrompue. Les lanceurs de sorts qui se servent de la Magie du Chaos ont un bonus de +1 DR à leurs Tests d'Incantation et de Focalisation.",
+      "descRef": {
+        "book": "vents-de-la-magie",
+        "ch": "14",
+        "parts": [
+          {
+            "kind": "blocs",
+            "sec": "effets-de-la-corruption-chaotique",
+            "secOcc": 1,
+            "b0": 0,
+            "b1": 0,
+            "sum": "de2d9fb7c543aed2"
+          }
+        ]
+      },
       "entries": [
         {
           "min": 1,
@@ -2115,7 +2466,20 @@
         "book": "vents-de-la-magie",
         "page": 191
       },
-      "desc": "Jetez deux fois les dés dans le Tableau de Corruption nécromantique quand une région est corrompue. Les lanceurs de sorts qui emploient la Magie noire reçoivent un bonus de +1 DR à leurs Tests d'Incantation et de Focalisation. Les morts qui n'ont pas été bénis par Morr se relèvent sous forme de zombies et de squelettes.",
+      "descRef": {
+        "book": "vents-de-la-magie",
+        "ch": "14",
+        "parts": [
+          {
+            "kind": "blocs",
+            "sec": "effets-de-la-corruption-necromantique",
+            "secOcc": 1,
+            "b0": 0,
+            "b1": 0,
+            "sum": "8d29d52b98eaa09a"
+          }
+        ]
+      },
       "entries": [
         {
           "min": 1,
@@ -2230,7 +2594,20 @@
         "book": "vents-de-la-magie",
         "page": 192
       },
-      "desc": "Pendant une Tempête de Magie, les Tests d'Incantation sont améliorés avec +2 DR (qui s'ajoutent à d'autres bonus). Lors de chaque Round, lancez un dé dans le tableau ci-dessous pour déterminer le Flux magique. Les Sorts du Domaine indiqué bénéficient automatiquement d'une Incantation Critique (page 20), sous réserve que le Test d'Incantation soit réussi. Les sorciers qui contrôlent un appui arcanique peuvent essayer un Test de **Focalisation Difficile (−20)** afin de choisir un Flux magique pour l'ensemble de la région.",
+      "descRef": {
+        "book": "vents-de-la-magie",
+        "ch": "14",
+        "parts": [
+          {
+            "kind": "blocs",
+            "sec": "regles-d-incantation",
+            "secOcc": 2,
+            "b0": 0,
+            "b1": 0,
+            "sum": "d303618c2bc65649"
+          }
+        ]
+      },
       "entries": [
         {
           "min": 1,

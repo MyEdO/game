@@ -254,7 +254,9 @@ describe('Commerce terrestre MSRC 13 — dé des tables (l.97, l.283 ; #1667)', 
 
 describe('Commerce terrestre MSRC 13 — RUMEURS (l.176-303)', () => {
   it('une rangée du Tableau des rumeurs porte son id, unique, et désigne au moins un bien (l.283)', () => {
-    const rangee = document.rumeurs.entries[0];
+    const { desc: _desc, ...sansTexte } = document.rumeurs.entries[0];
+    const cellule = { kind: 'cellule', sec: 'section-de-fixture', secOcc: 1, row: '01-05', col: 'Rumeur', sum: '0123456789abcdef' };
+    const rangee = { ...sansTexte, descRef: { book: source.book, ch: '13', parts: [cellule] } };
     const { id: _id, ...sansId } = rangee;
     const avec = (entries: readonly object[]) => parserSousCatalogue(schema, { ...document, rumeurs: { ...document.rumeurs, entries } }, catalogueDuProcessus()).success;
     expect([avec([rangee]), avec([{ ...rangee, biens: [] }]), avec([sansId]), avec([rangee, { ...rangee, min: 6, max: 10 }])]).toEqual([true, false, false, false]);

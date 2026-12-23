@@ -2,14 +2,15 @@
  *  Événements d’escale (l.129, l.243), patron `structureCriticals.test.ts`. */
 import { describe, expect, it } from 'vitest';
 import { validateDataset } from '../validate';
+import { versDisque } from '../grammaire/prose';
 import { seaEvents } from '../../index';
 import { catalogueDuProcessus } from '../../catalogueDuProcessus';
 
-const clone = () => structuredClone(seaEvents);
+const clone = () => versDisque(seaEvents);
 
 describe('sea-events.json — les tables ouvertes couvrent leur jet d’un seul tenant', () => {
   it('le schéma accepte le document RÉEL', () => {
-    expect(validateDataset('sea-events.json', seaEvents, catalogueDuProcessus())).toBeNull();
+    expect(validateDataset('sea-events.json', clone(), catalogueDuProcessus())).toBeNull();
   });
 
   it('REFUSE un Événement de bord du milieu sans plafond', () => {

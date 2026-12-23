@@ -290,7 +290,20 @@
     {
       "id": "pluie-diluvienne",
       "label": "Pluie diluvienne",
-      "desc": "De terribles orages réduisent la visibilité à un niveau proche de zéro, rendant tout son inférieur à un cri impossible à entendre et imposant une pénalité de -10 à tous les Tests physiques. Tout et tous ceux qui ne sont pas à l'abri sont trempés en quelques minutes. L'eau ruisselle sur la route, creusant de profonds sillons, de sorte que la route n'est plus qu'un marécage. Les armes à distance subissent une pénalité de -20 à cause du mauvais temps, et la poudre à canon exposée est immédiatement inutilisable. Les animaux ayant le Trait Nerveux peuvent également être effrayés par des éclairs soudains pendant les orages.",
+      "descRef": {
+        "book": "ennemi-dans-l-ombre-compagnon",
+        "ch": "08",
+        "parts": [
+          {
+            "kind": "blocs",
+            "sec": "pluie-diluvienne",
+            "secOcc": 1,
+            "b0": 0,
+            "b1": 0,
+            "sum": "cebb56c5b8446a44"
+          }
+        ]
+      },
       "visibiliteM": 0,
       "physicalTestMod": -10,
       "powderUseless": true,

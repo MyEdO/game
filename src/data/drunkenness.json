@@ -13,7 +13,20 @@
       "max": 2,
       "label": "Bravoure du Marienburgher !",
       "outcome": "bravoure",
-      "desc": "« Bravoure du Marienburgher ! » : Gagnez un bonus de +20 à votre Compétence Calme.",
+      "descRef": {
+        "book": "livre-de-base",
+        "ch": "09",
+        "parts": [
+          {
+            "kind": "cellule",
+            "sec": "resistance-a-l-alcool-e-de-base",
+            "secOcc": 1,
+            "row": "1–2",
+            "col": "Ivre",
+            "sum": "c8cf363c64cebb1b"
+          }
+        ]
+      },
       "ops": [
         {
           "op": "skillMod",

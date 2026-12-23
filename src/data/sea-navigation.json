@@ -120,7 +120,20 @@
         "mMod": 0,
         "navDR": 0,
         "repairPctOfBase": 5,
-        "desc": "Des algues et des coquillages commencent à s'accrocher à la coque du bateau.",
+        "descRef": {
+          "book": "mer-des-griffes",
+          "ch": "13",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "salissures",
+              "secOcc": 1,
+              "row": "–1 DR sur les Manœuvres",
+              "col": "Description",
+              "sum": "3ae6313585c37f86"
+            }
+          ]
+        },
         "source": {
           "book": "mer-des-griffes",
           "page": 105,
@@ -133,7 +146,20 @@
         "mMod": -1,
         "navDR": 0,
         "repairPctOfBase": 10,
-        "desc": "Des tarets se mettent à faire des trous dans la coque.",
+        "descRef": {
+          "book": "mer-des-griffes",
+          "ch": "13",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "salissures",
+              "secOcc": 1,
+              "row": "–1 DR sur les Manœuvres, –1 M",
+              "col": "Description",
+              "sum": "c71b3534f7b741e3"
+            }
+          ]
+        },
         "source": {
           "book": "mer-des-griffes",
           "page": 105,
@@ -146,7 +172,20 @@
         "mMod": -1,
         "navDR": 0,
         "repairPctOfBase": 15,
-        "desc": "De gros amas d'algues et de faune marine ralentissent le vaisseau.",
+        "descRef": {
+          "book": "mer-des-griffes",
+          "ch": "13",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "salissures",
+              "secOcc": 1,
+              "row": "–2 DR sur les Manœuvres, –1 M",
+              "col": "Description",
+              "sum": "ff969c497561cd8e"
+            }
+          ]
+        },
         "source": {
           "book": "mer-des-griffes",
           "page": 105,
@@ -159,7 +198,20 @@
         "mMod": -2,
         "navDR": 0,
         "repairPctOfBase": 20,
-        "desc": "Le ventre de la coque est totalement recouvert de varech.",
+        "descRef": {
+          "book": "mer-des-griffes",
+          "ch": "13",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "salissures",
+              "secOcc": 1,
+              "row": "–2 DR sur les Manœuvres, –2 M",
+              "col": "Description",
+              "sum": "c5b7a2b0cacda025"
+            }
+          ]
+        },
         "source": {
           "book": "mer-des-griffes",
           "page": 105,
@@ -172,7 +224,20 @@
         "mMod": -2,
         "navDR": -1,
         "repairPctOfBase": 25,
-        "desc": "Sous la ligne de flottaison, le navire ressemble à un récif de corail inversé.",
+        "descRef": {
+          "book": "mer-des-griffes",
+          "ch": "13",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "salissures",
+              "secOcc": 1,
+              "row": "–3 DR sur les Manœuvres, –2 M, –1 DR sur tous les Tests de Navigation",
+              "col": "Description",
+              "sum": "1adf223b6a2af574"
+            }
+          ]
+        },
         "source": {
           "book": "mer-des-griffes",
           "page": 105,
@@ -193,7 +258,20 @@
         "min": 4,
         "max": null,
         "outcome": "exact",
-        "desc": "Le Navigateur sait dans quelle direction vogue le navire et s'il a accès aux cartes appropriées, il peut désigner l'emplacement du bateau sur une carte.",
+        "descRef": {
+          "book": "mer-des-griffes",
+          "ch": "13",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "orientation",
+              "secOcc": 1,
+              "row": "4 ou plus",
+              "col": "Effets",
+              "sum": "1ddb7d2a30b33129"
+            }
+          ]
+        },
         "source": {
           "book": "mer-des-griffes",
           "page": 108,
@@ -204,7 +282,20 @@
         "min": 0,
         "max": 3,
         "outcome": "correct",
-        "desc": "Le bateau avance dans la direction supposée par le Navigateur.",
+        "descRef": {
+          "book": "mer-des-griffes",
+          "ch": "13",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "orientation",
+              "secOcc": 1,
+              "row": "0 à 3",
+              "col": "Effets",
+              "sum": "1a181c33991f6e90"
+            }
+          ]
+        },
         "source": {
           "book": "mer-des-griffes",
           "page": 108,
@@ -215,7 +306,20 @@
         "min": -2,
         "max": -1,
         "outcome": "derive-mineure",
-        "desc": "Le vaisseau a légèrement dévié de sa trajectoire. L'écart est mineur, c'est pourquoi ce résultat n'a aucun effet la première fois, mais s'il se reproduit, lancez le dé dans le tableau Changement de cap.",
+        "descRef": {
+          "book": "mer-des-griffes",
+          "ch": "13",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "orientation",
+              "secOcc": 1,
+              "row": "–2 à –0",
+              "col": "Effets",
+              "sum": "3777f3d03b75371f"
+            }
+          ]
+        },
         "source": {
           "book": "mer-des-griffes",
           "page": 108,
@@ -226,7 +330,20 @@
         "min": -4,
         "max": -3,
         "outcome": "derive",
-        "desc": "Le bateau a dévié de sa trajectoire. Lancez le dé dans le tableau Changement de cap.",
+        "descRef": {
+          "book": "mer-des-griffes",
+          "ch": "13",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "orientation",
+              "secOcc": 1,
+              "row": "–3 à –4",
+              "col": "Effets",
+              "sum": "d237ffb718494250"
+            }
+          ]
+        },
         "source": {
           "book": "mer-des-griffes",
           "page": 108,
@@ -237,7 +354,20 @@
         "min": null,
         "max": -5,
         "outcome": "derive-majeure",
-        "desc": "Le bateau a énormément dévié de sa trajectoire. Lancez le dé dans le tableau Changement de cap et ajoutez 2 au résultat.",
+        "descRef": {
+          "book": "mer-des-griffes",
+          "ch": "13",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "orientation",
+              "secOcc": 1,
+              "row": "–5 ou moins",
+              "col": "Effets",
+              "sum": "c9c3f104062263cb"
+            }
+          ]
+        },
         "source": {
           "book": "mer-des-griffes",
           "page": 108,
@@ -259,7 +389,20 @@
           "min": 1,
           "max": 3,
           "outcome": "aucun",
-          "desc": "Le Navigateur n'arrive plus à trouver la position du bateau sur une carte. Sans conséquences.",
+          "descRef": {
+            "book": "mer-des-griffes",
+            "ch": "13",
+            "parts": [
+              {
+                "kind": "cellule",
+                "sec": "orientation",
+                "secOcc": 1,
+                "row": "1-3",
+                "col": "Conséquences",
+                "sum": "940070ef06fb9632"
+              }
+            ]
+          },
           "source": {
             "book": "mer-des-griffes",
             "page": 108,
@@ -271,7 +414,20 @@
           "max": 6,
           "outcome": "retard",
           "delayPct": 10,
-          "desc": "Le Navigateur est un peu perdu. Ajoutez 10 % au temps que prendra le bateau pour atteindre sa prochaine destination voulue.",
+          "descRef": {
+            "book": "mer-des-griffes",
+            "ch": "13",
+            "parts": [
+              {
+                "kind": "cellule",
+                "sec": "orientation",
+                "secOcc": 1,
+                "row": "4-6",
+                "col": "Conséquences",
+                "sum": "ce4b81e81054efe5"
+              }
+            ]
+          },
           "source": {
             "book": "mer-des-griffes",
             "page": 108,
@@ -283,7 +439,20 @@
           "max": 9,
           "outcome": "retard",
           "delayPct": 25,
-          "desc": "Le Navigateur a vraiment du mal à garder le cap. Ajoutez 25 % au temps que prendra le navire pour atteindre sa prochaine destination voulue.",
+          "descRef": {
+            "book": "mer-des-griffes",
+            "ch": "13",
+            "parts": [
+              {
+                "kind": "cellule",
+                "sec": "orientation",
+                "secOcc": 1,
+                "row": "7-9",
+                "col": "Conséquences",
+                "sum": "a86af1dc4136a317"
+              }
+            ]
+          },
           "source": {
             "book": "mer-des-griffes",
             "page": 108,
@@ -294,7 +463,20 @@
           "min": 10,
           "max": 11,
           "outcome": "quart-de-tour",
-          "desc": "À cause des bourdes du Navigateur, le vaisseau a dévié de 90 degrés (donc s'il voyageait vers le nord, il voyage maintenant vers l'est ou l'ouest).",
+          "descRef": {
+            "book": "mer-des-griffes",
+            "ch": "13",
+            "parts": [
+              {
+                "kind": "cellule",
+                "sec": "orientation",
+                "secOcc": 1,
+                "row": "10-11",
+                "col": "Conséquences",
+                "sum": "e7c5fb1801ab32ad"
+              }
+            ]
+          },
           "source": {
             "book": "mer-des-griffes",
             "page": 108,
@@ -305,7 +487,20 @@
           "min": 12,
           "max": 12,
           "outcome": "demi-tour",
-          "desc": "Le bateau a accidentellement fait demi-tour et se dirige vers l'endroit d'où il vient.",
+          "descRef": {
+            "book": "mer-des-griffes",
+            "ch": "13",
+            "parts": [
+              {
+                "kind": "cellule",
+                "sec": "orientation",
+                "secOcc": 1,
+                "row": "12",
+                "col": "Conséquences",
+                "sum": "53b1505e71cd94f9"
+              }
+            ]
+          },
           "source": {
             "book": "mer-des-griffes",
             "page": 108,

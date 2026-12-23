@@ -267,7 +267,20 @@
         "max": -46,
         "id": "puissant-vortex",
         "label": "Puissant vortex",
-        "desc": "Puissant vortex. Un tourbillon s'ouvre et amène le bateau à la périphérie de sa zone. Pour plus de détails, reportez-vous à la page 113.",
+        "descRef": {
+          "book": "mer-des-griffes",
+          "ch": "15",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "tableau-des-evenements-de-bord",
+              "secOcc": 1,
+              "row": "–46 à –49",
+              "col": "Événement",
+              "sum": "2547f244de5c1977"
+            }
+          ]
+        },
         "consequence": {
           "kind": "effet",
           "effet": {
@@ -1025,7 +1038,20 @@
         "max": 23,
         "id": "calme-plat",
         "label": "Calme plat",
-        "desc": "Calme plat. Les vents vous abandonnent pour les prochains 1d10 jours.",
+        "descRef": {
+          "book": "mer-des-griffes",
+          "ch": "15",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "tableau-des-evenements-de-bord",
+              "secOcc": 1,
+              "row": "19 à 23",
+              "col": "Événement",
+              "sum": "96a62cd434adb959"
+            }
+          ]
+        },
         "consequence": {
           "kind": "effet",
           "effet": {
@@ -1311,7 +1337,20 @@
         "max": 43,
         "id": "bruine",
         "label": "Bruine",
-        "desc": "Bruine. Une brume humide enveloppe la mer. Pendant les 1d10 prochains jours, la Visibilité est celle d'une Brume et les Précipitations sont Légères.",
+        "descRef": {
+          "book": "mer-des-griffes",
+          "ch": "15",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "tableau-des-evenements-de-bord",
+              "secOcc": 1,
+              "row": "38 à 43",
+              "col": "Événement",
+              "sum": "577d0966e085b4ad"
+            }
+          ]
+        },
         "consequence": {
           "kind": "effet",
           "effet": {
@@ -1349,7 +1388,20 @@
         "max": 47,
         "id": "usure",
         "label": "Usure",
-        "desc": "Usure. Le bateau subit 1d10 Blessures à cause de l'usure générale du voyage.",
+        "descRef": {
+          "book": "mer-des-griffes",
+          "ch": "15",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "tableau-des-evenements-de-bord",
+              "secOcc": 1,
+              "row": "44 à 47",
+              "col": "Événement",
+              "sum": "e91b1e30e9f31b5b"
+            }
+          ]
+        },
         "infligeUsure": true,
         "consequence": {
           "kind": "effet",
@@ -1382,7 +1434,20 @@
         "max": 80,
         "id": "navigation-ordinaire",
         "label": "Navigation ordinaire",
-        "desc": "Navigation ordinaire. Rien ne se passe, cette partie du voyage se déroule paisiblement.",
+        "descRef": {
+          "book": "mer-des-griffes",
+          "ch": "15",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "tableau-des-evenements-de-bord",
+              "secOcc": 1,
+              "row": "48 à 80",
+              "col": "Événement",
+              "sum": "af8befc1c0c623c8"
+            }
+          ]
+        },
         "source": {
           "book": "mer-des-griffes",
           "page": 132,
@@ -1682,7 +1747,20 @@
         "max": 109,
         "id": "beau-temps",
         "label": "Beau temps",
-        "desc": "Beau temps. Pendant les 1d10 prochains jours, la Température est Médiane.",
+        "descRef": {
+          "book": "mer-des-griffes",
+          "ch": "15",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "tableau-des-evenements-de-bord",
+              "secOcc": 1,
+              "row": "103 à 109",
+              "col": "Événement",
+              "sum": "70c6a0e483bc2929"
+            }
+          ]
+        },
         "consequence": {
           "kind": "effet",
           "effet": {
@@ -1717,7 +1795,20 @@
         "max": 115,
         "id": "bonne-humeur",
         "label": "Bonne humeur",
-        "desc": "Bonne humeur. Les membres de l'équipage s'entendent bien et discutent entre eux de la chance qu'ils ont de servir sur un bateau qui porte bonheur. Gagnez 2d10 Moral.",
+        "descRef": {
+          "book": "mer-des-griffes",
+          "ch": "15",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "tableau-des-evenements-de-bord",
+              "secOcc": 1,
+              "row": "110 à 115",
+              "col": "Événement",
+              "sum": "6d52454691e047df"
+            }
+          ]
+        },
         "consequence": {
           "kind": "effet",
           "effet": {
@@ -1896,7 +1987,20 @@
         "max": 134,
         "id": "vents-favorables",
         "label": "Vents favorables",
-        "desc": "Vents favorables. Les vents sont vifs et soufflent dans la bonne direction. Augmentez le Mouvement du vaisseau de 1.",
+        "descRef": {
+          "book": "mer-des-griffes",
+          "ch": "15",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "tableau-des-evenements-de-bord",
+              "secOcc": 1,
+              "row": "131 à 134",
+              "col": "Événement",
+              "sum": "99cb3f8d3242aa4a"
+            }
+          ]
+        },
         "consequence": {
           "kind": "effet",
           "effet": {
@@ -1923,7 +2027,20 @@
         "max": 140,
         "id": "marsouin-amical",
         "label": "Marsouin amical",
-        "desc": "Marsouin amical. Pendant les 1d10 prochains jours, un marsouin suit votre bateau. Il évite soigneusement tout danger comme les rochers ou les bancs de sable.",
+        "descRef": {
+          "book": "mer-des-griffes",
+          "ch": "15",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "tableau-des-evenements-de-bord",
+              "secOcc": 1,
+              "row": "135 à 140",
+              "col": "Événement",
+              "sum": "b03a7b28979cd675"
+            }
+          ]
+        },
         "consequence": {
           "kind": "effet",
           "effet": {
@@ -2132,7 +2249,20 @@
         "max": 1,
         "id": "embrigadement",
         "label": "Embrigadement",
-        "desc": "Embrigadement. Un bateau manquant de bras pour son équipage a enlevé une partie des vôtres. Vous perdez 2d10 membres d'équipage. Vous pouvez les récupérer en réussissant un Test de Ragot Intermédiaire (+0), puis en payant 2d10 CO ou en réussissant un Test de Discrétion Complexe (–10). En cas d'échec sur n'importe lequel des deux Tests, vous perdez 1d10 membres d'équipage de plus, car votre plan pour libérer vos compagnons tourne mal et l'autre navire prend la mer et quitte le port. Si vous avez refusé la permission de faire relâche à terre à votre équipage, cet événement n'a pas lieu.",
+        "descRef": {
+          "book": "mer-des-griffes",
+          "ch": "15",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "tableau-des-evenements-de-bord",
+              "secOcc": 1,
+              "row": "1",
+              "col": "Événement",
+              "sum": "2b7ad0749132a94d"
+            }
+          ]
+        },
         "relache": true,
         "liaisonEquipage": "enleves",
         "consequence": {
@@ -2318,7 +2448,20 @@
         "max": 2,
         "id": "pretre-de-manann",
         "label": "Prêtre de Manann",
-        "desc": "Prêtre de Manann. Un Prêtre de Manann s'avance vers votre vaisseau et s'exclame haut et fort que vous avez courroucé Manann par votre impiété et que votre bateau doit être purifié. Vous pouvez soit payer 1d10 CO plus la Taille du navire en pistoles pour une bénédiction, soit réduire l'Humeur de Manann de 4d10.",
+        "descRef": {
+          "book": "mer-des-griffes",
+          "ch": "15",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "tableau-des-evenements-de-bord",
+              "secOcc": 1,
+              "row": "2",
+              "col": "Événement",
+              "sum": "3486771f2e5cab02"
+            }
+          ]
+        },
         "consequence": {
           "kind": "choix",
           "invite": "Payer la bénédiction",
@@ -2392,7 +2535,20 @@
         "max": 3,
         "id": "controle-a-quai",
         "label": "Contrôle à quai",
-        "desc": "Contrôle à quai. Un superviseur des taxes et son escorte de contrôleurs subalternes lourdement armés s'approchent de votre navire. Les droits de douane sont évalués à 10 % de la valeur de toute la cargaison que vous n'avez pas cachée. Si vous ne payez pas, votre cargaison est saisie. Si vous réussissez un Test de Subornation Difficile (–20), vous vous rendez compte qu'un pot-de-vin de 2d10 CO peut faire en sorte que les formulaires administratifs soient « perdus ».",
+        "descRef": {
+          "book": "mer-des-griffes",
+          "ch": "15",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "tableau-des-evenements-de-bord",
+              "secOcc": 1,
+              "row": "3",
+              "col": "Événement",
+              "sum": "feca83c87396a103"
+            }
+          ]
+        },
         "consequence": {
           "kind": "test",
           "test": {
@@ -2513,7 +2669,20 @@
         "max": 4,
         "id": "tempete",
         "label": "Tempête",
-        "desc": "Tempête. Une tempête s'abat sur le port. Vous ne pouvez plus repartir sans risque avant 1d10 jours. Si vous partez plus tôt, le climat est considéré comme suit jusqu'à ce que les 1d10 jours soient écoulés : Précipitations : Abondantes, Vents : Vent violent, Visibilité : Brouillard. La Température n'est pas affectée. Pour chaque matin de tempête, lancez 1d10. Sur un 8 ou plus, les Vents deviennent une Violente tempête.",
+        "descRef": {
+          "book": "mer-des-griffes",
+          "ch": "15",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "tableau-des-evenements-de-bord",
+              "secOcc": 1,
+              "row": "4",
+              "col": "Événement",
+              "sum": "c509d743748331f6"
+            }
+          ]
+        },
         "consequence": {
           "kind": "effet",
           "effet": {
@@ -2568,7 +2737,20 @@
         "max": 5,
         "id": "port-desert",
         "label": "Port désert",
-        "desc": "Port désert. Si le port est un hameau ou un petit village (Taille 1 ou 2), il est mystérieusement désert. La population a totalement disparu. Elle peut être partie en exil à cause d'une famine ou d'une trop grande pauvreté, ou avoir été capturée par des pillards. La plupart des objets de valeur ont été perdus ou volés et l'équipage estime que rester ici va porter malheur. Si le capitaine insiste pour fouiller le port en quête de butin ou de provisions, il peut en trouver, mais le Moral diminue d'1d10.",
+        "descRef": {
+          "book": "mer-des-griffes",
+          "ch": "15",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "tableau-des-evenements-de-bord",
+              "secOcc": 1,
+              "row": "5",
+              "col": "Événement",
+              "sum": "1656207b8910b464"
+            }
+          ]
+        },
         "taillePortMax": 2,
         "consequence": {
           "kind": "choix",
@@ -2629,7 +2811,20 @@
         "max": 6,
         "id": "gangs-des-quais",
         "label": "Gangs des quais",
-        "desc": "Gangs des quais. Les dockers locaux font beaucoup de contrebande. Si vous avez de la cargaison à faire décharger ici, 2d10 Enc disparaissent.",
+        "descRef": {
+          "book": "mer-des-griffes",
+          "ch": "15",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "tableau-des-evenements-de-bord",
+              "secOcc": 1,
+              "row": "6",
+              "col": "Événement",
+              "sum": "4189e1b500259168"
+            }
+          ]
+        },
         "consequence": {
           "kind": "effet",
           "effet": {
@@ -2672,7 +2867,20 @@
         "max": 8,
         "id": "penuries",
         "label": "Pénuries",
-        "desc": "Pénuries. Une pénurie de marchandises inattendue sévit dans ce port. Les marchandises de la colonne Production (voir Tableau p. 138) ne sont pas disponibles et celles de la colonne Surplus perdent leur statut de Surplus et passent dans la colonne Production.",
+        "descRef": {
+          "book": "mer-des-griffes",
+          "ch": "15",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "tableau-des-evenements-de-bord",
+              "secOcc": 1,
+              "row": "8",
+              "col": "Événement",
+              "sum": "7978799ac6bdecf9"
+            }
+          ]
+        },
         "consequence": {
           "kind": "effet",
           "effet": {
@@ -2697,7 +2905,20 @@
         "max": 12,
         "id": "pas-d-evenement",
         "label": "Pas d'événement",
-        "desc": "Pas d'événement. Le port est paisible et il ne se passe rien d'inattendu pendant votre séjour.",
+        "descRef": {
+          "book": "mer-des-griffes",
+          "ch": "15",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "tableau-des-evenements-de-bord",
+              "secOcc": 1,
+              "row": "9 à 12",
+              "col": "Événement",
+              "sum": "42d0d1b72c4a00c4"
+            }
+          ]
+        },
         "source": {
           "book": "mer-des-griffes",
           "page": 133,
@@ -2709,7 +2930,20 @@
         "max": 13,
         "id": "constructeur-de-navires-itinerant",
         "label": "Constructeur de navires itinérant",
-        "desc": "Constructeur de navires itinérant. Un constructeur de navires talentueux est en ville. Si votre bateau a besoin de réparations, il possède Métier (Charpentier 72, Constructeur de navires 68, Tailleur 63). Il peut aussi ajouter des Améliorations au vaisseau. Chaque réparation ou Amélioration prend 1d10 jours.",
+        "descRef": {
+          "book": "mer-des-griffes",
+          "ch": "15",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "tableau-des-evenements-de-bord",
+              "secOcc": 1,
+              "row": "13",
+              "col": "Événement",
+              "sum": "db4d0b8a1c026caf"
+            }
+          ]
+        },
         "consequence": {
           "kind": "effet",
           "effet": {
@@ -2741,7 +2975,20 @@
         "max": 14,
         "id": "trop-beau-pour-etre-vrai",
         "label": "Trop beau pour être vrai ?",
-        "desc": "Trop beau pour être vrai ? Un client suspect vous aborde sur les quais et propose de vous vendre jusqu'à 500 points d'Encombrement d'une cargaison choisie au hasard avec une remise incroyable de 50 %. Si vous acceptez l'offre, l'absence de papiers officiels vous encourage à quitter le port rapidement.",
+        "descRef": {
+          "book": "mer-des-griffes",
+          "ch": "15",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "tableau-des-evenements-de-bord",
+              "secOcc": 1,
+              "row": "14",
+              "col": "Événement",
+              "sum": "9f0ef5756420b66a"
+            }
+          ]
+        },
         "consequence": {
           "kind": "effet",
           "effet": {
@@ -2769,7 +3016,20 @@
         "max": 15,
         "id": "beau-temps-au-port",
         "label": "Beau temps",
-        "desc": "Beau temps. Le temps est clément pendant les 1d10 prochains jours. Précipitations : Aucune, Température : Médiane, Vents : Brise fraîche, Visibilité : Dégagé.",
+        "descRef": {
+          "book": "mer-des-griffes",
+          "ch": "15",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "tableau-des-evenements-de-bord",
+              "secOcc": 1,
+              "row": "15",
+              "col": "Événement",
+              "sum": "c9a4f32fa015b0b8"
+            }
+          ]
+        },
         "consequence": {
           "kind": "effet",
           "effet": {
@@ -2813,7 +3073,20 @@
         "max": 16,
         "id": "passager-clandestin",
         "label": "Passager clandestin",
-        "desc": "Passager clandestin. Quelqu'un se faufile discrètement à bord de votre navire. Si vous réussissez un Test de Perception Complexe (–10), vous le repérez avant de repartir, sinon, vous découvrez sa présence après 1d10 jours passés à voyager. Le MJ détermine de qui il s'agit et pourquoi il cherche à se cacher à bord. Lancez 1d10 pour savoir comment il pourrait aider l'équipage (1 à 3 : Mousse ; 4 à 6 : Marin ; 7 : Mercenaire expérimenté ; 8 : Nautonier ; 9 : Médecin de bord ; 10 : Officier).",
+        "descRef": {
+          "book": "mer-des-griffes",
+          "ch": "15",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "tableau-des-evenements-de-bord",
+              "secOcc": 1,
+              "row": "16",
+              "col": "Événement",
+              "sum": "027f14019181733c"
+            }
+          ]
+        },
         "consequence": {
           "kind": "test",
           "test": {
@@ -3054,7 +3327,20 @@
         "max": 17,
         "id": "rumeurs-commerciales",
         "label": "Rumeurs commerciales",
-        "desc": "Rumeurs commerciales. En prenant un verre dans une taverne sur les quais, vous apprenez qu'une grosse pénurie d'un produit donné frappe dans un autre port. Si vous réussissez un Test de Ragot Accessible (+20), choisissez une cargaison et un port au hasard. La Demande pour cette cargaison dans ce port augmente de 2 pour les 10+2d10 prochains jours.",
+        "descRef": {
+          "book": "mer-des-griffes",
+          "ch": "15",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "tableau-des-evenements-de-bord",
+              "secOcc": 1,
+              "row": "17",
+              "col": "Événement",
+              "sum": "736864e832a5ea45"
+            }
+          ]
+        },
         "consequence": {
           "kind": "test",
           "test": {
@@ -3106,7 +3392,20 @@
         "max": 18,
         "id": "fete-de-manann",
         "label": "Fête de Manann",
-        "desc": "Fête de Manann. Le port donne actuellement un festival en l'honneur de Manann, qui célèbre son importance pour sa communauté. Si le capitaine autorise son équipage à faire relâche à terre et se joint aux festivités avec sincérité, l'Humeur de Manann augmente de 2d10.",
+        "descRef": {
+          "book": "mer-des-griffes",
+          "ch": "15",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "tableau-des-evenements-de-bord",
+              "secOcc": 1,
+              "row": "18",
+              "col": "Événement",
+              "sum": "9a618d47437deb32"
+            }
+          ]
+        },
         "relache": true,
         "consequence": {
           "kind": "effet",
@@ -3141,7 +3440,20 @@
         "max": 19,
         "id": "offre-de-mission",
         "label": "Offre de mission",
-        "desc": "Offre de mission. Une personne qui dissimule son identité vous offre 200 CO pour livrer un « colis » sans l'ouvrir dans un port choisi au hasard. Le MJ détermine la description détaillée et les dimensions du colis.",
+        "descRef": {
+          "book": "mer-des-griffes",
+          "ch": "15",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "tableau-des-evenements-de-bord",
+              "secOcc": 1,
+              "row": "19",
+              "col": "Événement",
+              "sum": "9336f5e4990ce997"
+            }
+          ]
+        },
         "consequence": {
           "kind": "choix",
           "invite": "Accepter le colis",
@@ -3173,7 +3485,20 @@
         "max": 20,
         "id": "bonne-peche",
         "label": "Bonne pêche",
-        "desc": "Bonne pêche. Récemment, les pêcheurs locaux remontent des filets grouillant de poissons ou de crabes. Vous pouvez les acheter en tant que rations pour un jour au prix réduit de 3sc.",
+        "descRef": {
+          "book": "mer-des-griffes",
+          "ch": "15",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "tableau-des-evenements-de-bord",
+              "secOcc": 1,
+              "row": "20",
+              "col": "Événement",
+              "sum": "a249f604b986caa1"
+            }
+          ]
+        },
         "consequence": {
           "kind": "effet",
           "effet": {
@@ -3200,7 +3525,20 @@
         "max": 21,
         "id": "saturation-de-produits",
         "label": "Saturation de produits",
-        "desc": "Saturation de produits. Les ballots de cargaison s'entassent dans les entrepôts du rivage. Tous les biens mentionnés dans la colonne Production passent dans la colonne Surplus et gagnent +1. Le nombre de tous les produits déjà mentionnés dans la colonne Surplus double.",
+        "descRef": {
+          "book": "mer-des-griffes",
+          "ch": "15",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "tableau-des-evenements-de-bord",
+              "secOcc": 1,
+              "row": "21",
+              "col": "Événement",
+              "sum": "6d8902b487243275"
+            }
+          ]
+        },
         "consequence": {
           "kind": "effet",
           "effet": {
@@ -3233,7 +3571,20 @@
         "max": 0,
         "id": "desastreux",
         "label": "Voyage désastreux",
-        "desc": "Voyage désastreux. 50 % des PNJ membres de l'équipage sont manquants. 75 % de la cargaison s'est gâtée ou a été volée. Le vaisseau perd 75 % de ses Blessures et subit 3 Coups Critiques.",
+        "descRef": {
+          "book": "mer-des-griffes",
+          "ch": "15",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "longs-voyages-tres-rapides",
+              "secOcc": 1,
+              "row": "0 ou moins",
+              "col": "Effet",
+              "sum": "22596944cc54f6c5"
+            }
+          ]
+        },
         "consequence": {
           "kind": "effet",
           "effet": {
@@ -3284,7 +3635,20 @@
         "max": 2,
         "id": "ereintant",
         "label": "Voyage éreintant",
-        "desc": "Voyage éreintant. 20 % des PNJ membres de l'équipage sont perdus. 50 % de la cargaison s'est gâtée ou a été volée. Le vaisseau perd 50 % de ses Blessures et subit 2 Coups Critiques.",
+        "descRef": {
+          "book": "mer-des-griffes",
+          "ch": "15",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "longs-voyages-tres-rapides",
+              "secOcc": 1,
+              "row": "1 à 2",
+              "col": "Effet",
+              "sum": "edb1320b5da18216"
+            }
+          ]
+        },
         "consequence": {
           "kind": "effet",
           "effet": {
@@ -3330,7 +3694,20 @@
         "max": 5,
         "id": "difficile",
         "label": "Voyage difficile",
-        "desc": "Voyage difficile. 10 % des PNJ membres de l'équipage sont perdus. 25 % de la cargaison s'est gâtée ou a été volée. Le vaisseau perd 25 % de ses Blessures et subit 1 Coup Critique.",
+        "descRef": {
+          "book": "mer-des-griffes",
+          "ch": "15",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "longs-voyages-tres-rapides",
+              "secOcc": 1,
+              "row": "3 à 5",
+              "col": "Effet",
+              "sum": "5cf018baa9af6883"
+            }
+          ]
+        },
         "consequence": {
           "kind": "effet",
           "effet": {
@@ -3376,7 +3753,20 @@
         "max": 9,
         "id": "sans-encombre",
         "label": "Voyage sans encombre",
-        "desc": "Voyage sans encombre. 10 % de la cargaison s'est gâtée.",
+        "descRef": {
+          "book": "mer-des-griffes",
+          "ch": "15",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "longs-voyages-tres-rapides",
+              "secOcc": 1,
+              "row": "6 à 9",
+              "col": "Effet",
+              "sum": "99f0b4cbef378bd2"
+            }
+          ]
+        },
         "consequence": {
           "kind": "effet",
           "effet": {
@@ -3401,7 +3791,20 @@
         "max": null,
         "id": "parfait",
         "label": "Voyage parfait",
-        "desc": "Voyage parfait. Pas de conséquence négative.",
+        "descRef": {
+          "book": "mer-des-griffes",
+          "ch": "15",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "longs-voyages-tres-rapides",
+              "secOcc": 1,
+              "row": "10 ou plus",
+              "col": "Effet",
+              "sum": "448cdabfe240408c"
+            }
+          ]
+        },
         "source": {
           "book": "mer-des-griffes",
           "page": 129,

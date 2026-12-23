@@ -202,8 +202,8 @@ export function documentEnVue(s: Jeu): DocumentEnVue | null {
   return { genre: 'auteur', titre: doc.title, texte: doc.text };
 }
 
-/** Le texte d'une rumeur au carnet : la prose de sa rangée, à défaut son libellé. */
-const texteDeLaRumeur = (r: NonNullable<ReturnType<typeof rangeeDeRumeur>>) => ('desc' in r ? r.desc : r.label);
+/** Le texte d'une rumeur au carnet : le libellé de sa rangée, à défaut sa prose. */
+const texteDeLaRumeur = (r: NonNullable<ReturnType<typeof rangeeDeRumeur>>) => ('label' in r ? r.label : garanti(r.desc, r.id, 'texte de la rumeur matérialisé'));
 
 /**
  * Carnet d'enquête (#4411) : ses affaires (`affairesDuCarnet`), les rumeurs commerciales que la compagnie du groupe a

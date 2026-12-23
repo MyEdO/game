@@ -3,13 +3,14 @@ import { z } from 'zod';
 import { document, sousTirage } from '../grammaire/document';
 import { executeesDe, mecaniqueDe } from '../grammaire/mecanique';
 import { metaDesChamps, nommerChamps } from '../grammaire/meta';
+import { META_PROSE, proseAdressable } from '../grammaire/prose';
 import { ecartsDuDeDeLaTable, plageDeSousTirageSchema, plageEntiereSchema, sourceRefSchema } from '../grammaire/valeurs';
 import { formatDice, type DiceSpec } from '../../../engine/dice';
 
 export const file = 'stars.json';
 export const famille = 'config';
 
-export const rangee = nommerChamps(z.strictObject({
+export const rangee = nommerChamps(proseAdressable(z.strictObject({
   id: z.string(),
   label: z.string(),
   ...plageEntiereSchema.shape,
@@ -26,9 +27,8 @@ export const rangee = nommerChamps(z.strictObject({
   ops: executeesDe(mecaniqueDe({ 'grantTalent.talent': 'specOuChoixFacultatifs' }).gameOp).optional(),
   /** ADE II 03 l.63. */
   sub: plageDeSousTirageSchema.optional(),
-  desc: z.string().min(1).optional(),
   source: sourceRefSchema,
-}), {
+}), { type: 'stars', exigeProse: false }), {
   id: { label: 'identifiant' },
   label: { label: 'libellé' },
   ...metaDesChamps(plageEntiereSchema, { exigees: true }),
@@ -43,7 +43,7 @@ export const rangee = nommerChamps(z.strictObject({
     hint: 'Ajustement de Caractéristique / Talent octroyé, appliqué une fois à la création',
   },
   sub: { label: 'Sous-tirage', hint: 'Fourchette du dé du sous-tirage (Étoile du Sorcier)' },
-  desc: { label: 'texte' },
+  ...META_PROSE,
   source: { label: 'source' },
 });
 
@@ -77,11 +77,12 @@ const doc = document(
       }
       const refuser = (message: string) => ctx.addIssue({ code: 'custom', path: ['entries'], message: `${file} : ${message}` });
       for (const r of table.entries) {
-        const portes = CHAMPS_DE_LA_RANGEE.filter((k) => r[k] !== undefined);
-        if (r.sub ? portes.length : portes.length < CHAMPS_DE_LA_RANGEE.length) {
+        const absents = CHAMPS_DE_LA_RANGEE.filter((k) => r[k] === undefined && !(k === 'desc' && r.descRef));
+        const portes = CHAMPS_DE_LA_RANGEE.filter((k) => !absents.includes(k));
+        if (r.sub ? portes.length : absents.length) {
           refuser(r.sub
             ? `la variante « ${r.id} » porte ${portes.join(', ')}, que seule sa rangée porte.`
-            : `la rangée « ${r.id} » ne porte pas ${CHAMPS_DE_LA_RANGEE.filter((k) => r[k] === undefined).join(', ')}.`);
+            : `la rangée « ${r.id} » ne porte pas ${absents.join(', ')}.`);
         }
       }
       const bandes = [...groupes.values()].map(([r]) => r);

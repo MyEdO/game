@@ -10,7 +10,7 @@ import { diceSpecSchema, difficultySchema, enumNomme, maisonSchema, plageSchema,
 export const file = 'arcane-phenomena.json';
 export const famille = 'config';
 
-/** Le texte d'un phénomène et de ses modificateurs de Test : adressé au livre, ou écrit ici. */
+/** Le texte d'un phénomène, de ses modificateurs, d'un palier de Saturation ou d'une table : adressé au livre, ou écrit ici. */
 const PROSE: ContexteProse = { type: 'arcane-phenomena', exigeProse: true };
 
 /** VDM 14. */
@@ -74,7 +74,7 @@ const testMod = nommerChamps(proseAdressable(z.strictObject({
 });
 
 
-const saturationEffect = nommerChamps(z.strictObject({
+const saturationEffect = nommerChamps(proseAdressable(z.strictObject({
 
   levelsPerYear: z.number().optional(),
 
@@ -90,8 +90,7 @@ const saturationEffect = nommerChamps(z.strictObject({
 
   whenOffLine: z.boolean().optional(),
   source: sourceRefSchema,
-  desc: z.string(),
-}), {
+}), PROSE), {
   levelsPerYear: { label: 'niveaux par an' },
   levelsPerMonth: { label: 'niveaux par mois' },
   levels: { label: 'niveaux' },
@@ -100,7 +99,7 @@ const saturationEffect = nommerChamps(z.strictObject({
   preventsJonctionSaturee: { label: 'jonction saturée empêchée' },
   whenOffLine: { label: 'hors de la ligne' },
   source: { label: 'source' },
-  desc: { label: 'texte' },
+  ...META_PROSE,
 });
 
 
@@ -122,17 +121,46 @@ export const phenomenonKindSchema = enumNomme({
   site: 'Site',
 });
 
+/** Un modificateur de NI du lieu, son passage adressé au livre ou écrit ici. */
+const niMod = nommerChamps(proseAdressable(castingNumberModSchema, { ...PROSE, exigeProse: false }), {
+  ...metaDesChamps(castingNumberModSchema, { exigees: true }),
+  ...META_PROSE,
+});
+
 /** Les tables du chapitre, que désignent `fluxTableId` et `tableId`. */
 const TABLES = { collection: 'tables', catalogue: 'tables arcaniques' } as const satisfies PorteeLocale;
 
 const attestedNote = nommerChamps(z.strictObject({ source: sourceRefSchema, desc: z.string() }), { source: { label: 'source' }, desc: { label: 'texte' } });
+
+const tableArcanique = tableTiree(
+  nommerChamps(z.strictObject({
+    ...plageSchema.shape,
+    label: z.string(),
+
+    domainIds: refs('domain', { min: 1 }).optional(),
+
+    chaosMagic: z.boolean().optional(),
+
+    maison: maisonSchema.optional(),
+  }), {
+    ...metaDesChamps(plageSchema, { exigees: true }),
+    label: { label: 'libellé' },
+    domainIds: { label: 'domaines' },
+    chaosMagic: { label: 'magie du Chaos' },
+    maison: { label: 'arbitrage maison' },
+  }),
+  {
+    champs: { id: z.string(), label: z.string(), source: sourceRefSchema },
+    meta: { id: { label: 'identifiant' }, label: { label: 'libellé' }, source: { label: 'source' } },
+  },
+);
 
 const doc = document(
   'arcane-phenomena',
   famille,
   {
   saturationLevels: listeCle(
-    nommerChamps(z.strictObject({
+    nommerChamps(proseAdressable(z.strictObject({
       id: z.string(),
       label: z.string(),
       /** Rang du palier (1 = Basse … 5 = Corrompue) — l'ORDRE est une donnée, pas l'index du tableau. */
@@ -145,8 +173,7 @@ const doc = document(
       corrupts: z.boolean().optional(),
       testMods: z.array(testMod).optional(),
       source: sourceRefSchema,
-      desc: z.string(),
-    }), {
+    }), PROSE), {
       id: { label: 'identifiant' },
       label: { label: 'libellé' },
       order: { label: 'ordre' },
@@ -156,7 +183,7 @@ const doc = document(
       corrupts: { label: 'corruption' },
       testMods: { label: 'modificateurs de Test' },
       source: { label: 'source' },
-      desc: { label: 'texte' },
+      ...META_PROSE,
     }),
     'id',
     { espace: {} },
@@ -194,7 +221,7 @@ const doc = document(
       gatedByRule: ref('regleOptionnelle').optional(),
       testMods: z.array(testMod).optional(),
       /** VDM 14 l.353. */
-      niMods: z.array(castingNumberModSchema).optional(),
+      niMods: z.array(niMod).optional(),
       saturation: saturationEffect.optional(),
       /** LDB 19 l.25-31. */
       influenceMalveillante: z.boolean().optional(),
@@ -217,16 +244,16 @@ const doc = document(
 
       fluxTableId: ref(TABLES).optional(),
 
-      controlFlux: nommerChamps(z.strictObject({ difficulty: difficultySchema, source: sourceRefSchema, desc: z.string() }), {
+      controlFlux: nommerChamps(proseAdressable(z.strictObject({ difficulty: difficultySchema, source: sourceRefSchema }), PROSE), {
         difficulty: { label: 'difficulté' },
         source: { label: 'source' },
-        desc: { label: 'texte' },
+        ...META_PROSE,
       }).optional(),
 
-      overcastPerSpell: nommerChamps(z.strictObject({ dice: diceSpecSchema, source: sourceRefSchema, desc: z.string() }), {
+      overcastPerSpell: nommerChamps(proseAdressable(z.strictObject({ dice: diceSpecSchema, source: sourceRefSchema }), PROSE), {
         dice: { label: 'dés' },
         source: { label: 'source' },
-        desc: { label: 'texte' },
+        ...META_PROSE,
       }).optional(),
 
       tableId: ref(TABLES).optional(),
@@ -259,28 +286,7 @@ const doc = document(
     { espace: {} },
   ),
   tables: listeCle(
-    tableTiree(
-      nommerChamps(z.strictObject({
-        ...plageSchema.shape,
-        label: z.string(),
-
-        domainIds: refs('domain', { min: 1 }).optional(),
-
-        chaosMagic: z.boolean().optional(),
-
-        maison: maisonSchema.optional(),
-      }), {
-        ...metaDesChamps(plageSchema, { exigees: true }),
-        label: { label: 'libellé' },
-        domainIds: { label: 'domaines' },
-        chaosMagic: { label: 'magie du Chaos' },
-        maison: { label: 'arbitrage maison' },
-      }),
-      {
-        champs: { id: z.string(), label: z.string(), source: sourceRefSchema, desc: z.string() },
-        meta: { id: { label: 'identifiant' }, label: { label: 'libellé' }, source: { label: 'source' }, desc: { label: 'texte' } },
-      },
-    ),
+    nommerChamps(proseAdressable(tableArcanique, PROSE), { ...metaDesChamps(tableArcanique, { exigees: true }), ...META_PROSE }),
     'id',
   ),
   },

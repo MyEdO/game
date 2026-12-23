@@ -140,7 +140,7 @@ export function orientationOutcome(dr: number, minorDriftBefore: boolean, cat: C
   const seaNavigation = navigationMaritime(cat);
   const row = findTableEntry(tables(seaNavigation).reperes, dr);
   const changeDeCap = row.outcome === 'derive' || row.outcome === 'derive-majeure' || (row.outcome === 'derive-mineure' && minorDriftBefore);
-  return { outcome: row.outcome, desc: row.desc, changeDeCap, courseChangeBonus: row.outcome === 'derive-majeure' ? seaNavigation.orientation.bonusDeDeriveMajeure : 0 };
+  return { outcome: row.outcome, desc: garanti(row.desc, row.outcome, 'texte du repère matérialisé'), changeDeCap, courseChangeBonus: row.outcome === 'derive-majeure' ? seaNavigation.orientation.bonusDeDeriveMajeure : 0 };
 }
 
 /** Le dé du tableau CHANGEMENT DE CAP, lu à l'appel. */

@@ -1634,22 +1634,6 @@
     {
       "famille": "br-litteral",
       "fichier": "Source/WH - V4 - La Mer de Griffe/13 - Navigation maritime.md",
-      "ref": "orientation#1 :: dr|effets||",
-      "occurrence": 1,
-      "lot": "#1384 B1",
-      "date": "2026-09-14"
-    },
-    {
-      "famille": "br-litteral",
-      "fichier": "Source/WH - V4 - La Mer de Griffe/13 - Navigation maritime.md",
-      "ref": "orientation#1 :: résultat du d10|conséquence s||",
-      "occurrence": 1,
-      "lot": "#1384 B1",
-      "date": "2026-09-14"
-    },
-    {
-      "famille": "br-litteral",
-      "fichier": "Source/WH - V4 - La Mer de Griffe/13 - Navigation maritime.md",
       "ref": "phares#1 :: |test de percep tion||",
       "occurrence": 1,
       "lot": "#1384 B1",
@@ -1778,39 +1762,7 @@
     {
       "famille": "br-litteral",
       "fichier": "Source/WH - V4 - La Mer de Griffe/15 - Longs voyages.md",
-      "ref": "longs-voyages-tres-rapides#1 :: d10|effet",
-      "occurrence": 1,
-      "lot": "#1384 B1",
-      "date": "2026-09-14"
-    },
-    {
-      "famille": "br-litteral",
-      "fichier": "Source/WH - V4 - La Mer de Griffe/15 - Longs voyages.md",
       "ref": "longs-voyages-tres-rapides#1 :: distances en milles|erengrad|marienburg|salzenmund|l'anguille|kirkjugarður langskipa|skjold",
-      "occurrence": 1,
-      "lot": "#1384 B1",
-      "date": "2026-09-14"
-    },
-    {
-      "famille": "br-litteral",
-      "fichier": "Source/WH - V4 - La Mer de Griffe/15 - Longs voyages.md",
-      "ref": "tableau-des-evenements-de-bord#1 :: 2d10|événement",
-      "occurrence": 1,
-      "lot": "#1384 B1",
-      "date": "2026-09-14"
-    },
-    {
-      "famille": "br-litteral",
-      "fichier": "Source/WH - V4 - La Mer de Griffe/15 - Longs voyages.md",
-      "ref": "tableau-des-evenements-de-bord#1 :: d100|événement",
-      "occurrence": 1,
-      "lot": "#1384 B1",
-      "date": "2026-09-14"
-    },
-    {
-      "famille": "br-litteral",
-      "fichier": "Source/WH - V4 - La Mer de Griffe/15 - Longs voyages.md",
-      "ref": "tableau-des-evenements-de-bord#1 :: d100|événement||",
       "occurrence": 1,
       "lot": "#1384 B1",
       "date": "2026-09-14"
@@ -2655,14 +2607,6 @@
       "famille": "br-litteral",
       "fichier": "Source/Warhammer v4 - 2.0 Mort sur le Reik Compagnon/13 - CHAPITRE 11 - Regles du commerce.md",
       "ref": "index-geographique-de-la-freistadt-d-auerswald-2512-ci#1 :: d100|emplacement|taille|dirigeant|pop|r|produits|garnison/ milice|commentaires",
-      "occurrence": 1,
-      "lot": "#1384 B1",
-      "date": "2026-09-14"
-    },
-    {
-      "famille": "br-litteral",
-      "fichier": "Source/Warhammer v4 - 2.0 Mort sur le Reik Compagnon/13 - CHAPITRE 11 - Regles du commerce.md",
-      "ref": "index-geographique-de-la-freistadt-d-auerswald-2512-ci#1 :: d100|rumeur|biens",
       "occurrence": 1,
       "lot": "#1384 B1",
       "date": "2026-09-14"
@@ -4230,14 +4174,6 @@
     {
       "famille": "br-litteral",
       "fichier": "Source/Warhammer v4 - Livre de base version corrigee/09 - Competences.md",
-      "ref": "conduite-d-attelage-ag-de-base#1 :: 1d10|résultat||",
-      "occurrence": 1,
-      "lot": "#1384 B1",
-      "date": "2026-09-14"
-    },
-    {
-      "famille": "br-litteral",
-      "fichier": "Source/Warhammer v4 - Livre de base version corrigee/09 - Competences.md",
       "ref": "j-ai-vu-le-signe#1 :: signes secrets|utilisés par…",
       "occurrence": 1,
       "lot": "#1384 B1",
@@ -4247,14 +4183,6 @@
       "famille": "br-litteral",
       "fichier": "Source/Warhammer v4 - Livre de base version corrigee/09 - Competences.md",
       "ref": "langues-du-vieux-monde#1 :: langue|parlée par…||||",
-      "occurrence": 1,
-      "lot": "#1384 B1",
-      "date": "2026-09-14"
-    },
-    {
-      "famille": "br-litteral",
-      "fichier": "Source/Warhammer v4 - Livre de base version corrigee/09 - Competences.md",
-      "ref": "resistance-a-l-alcool-e-de-base#1 :: 1d10|ivre",
       "occurrence": 1,
       "lot": "#1384 B1",
       "date": "2026-09-14"
@@ -6377,22 +6305,6 @@
       "famille": "colonne-vide",
       "fichier": "Source/WH - V4 - La Mer de Griffe/13 - Navigation maritime.md",
       "ref": "orientation#1 :: dr|effets||",
-      "occurrence": 2,
-      "lot": "#1820 T1",
-      "date": "2026-11-30"
-    },
-    {
-      "famille": "colonne-vide",
-      "fichier": "Source/WH - V4 - La Mer de Griffe/13 - Navigation maritime.md",
-      "ref": "orientation#1 :: résultat du d10|conséquence s||",
-      "occurrence": 1,
-      "lot": "#1820 T1",
-      "date": "2026-11-30"
-    },
-    {
-      "famille": "colonne-vide",
-      "fichier": "Source/WH - V4 - La Mer de Griffe/13 - Navigation maritime.md",
-      "ref": "orientation#1 :: résultat du d10|conséquence s||",
       "occurrence": 2,
       "lot": "#1820 T1",
       "date": "2026-11-30"
