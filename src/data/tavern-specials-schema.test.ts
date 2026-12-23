@@ -6,12 +6,15 @@ import { ELAN_NUL } from '../engine/elan';
 import { describe, expect, it } from 'vitest';
 import { schema } from './schemas/defs/tavernGames';
 import { sceneEntitySchema } from './schemas/defs-scenes/scene';
-import tavernGames from './tavernGames.json';
+import tavernGamesJson from './tavernGames.json';
+import { versDisque } from './schemas/grammaire/prose';
 import { collectionDuCatalogue } from './schemas/catalogue/catalogue';
 import { parserSousCatalogue } from './schemas/catalogue/references';
 import { catalogueDuProcessus } from './catalogueDuProcessus';
 import { avantageDeCampSansFiche } from '../engine/ops';
 import { desDuTest } from '../engine/dice.testkit';
+
+const tavernGames = versDisque(tavernGamesJson);
 
 const SOURCE = { book: 'nuits-agitees-et-dures-journees', page: 93, note: 'NADJ 16 l.82' };
 

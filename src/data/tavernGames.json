@@ -50,7 +50,20 @@
         }
       ]
     },
-    "desc": "chaque joueur ajoute une mise égale au pot. Le premier joueur choisit alors un nombre cible compris entre 7 et 15. Le jeu se déroule dans le sens des aiguilles d'une montre, en commençant par le premier joueur. Les joueurs effectuent chacun un jet à tour de rôle. À votre tour, lancez 2d10 et totalisez le résultat affiché sur les deux dés pour obtenir un nombre entre 2 et 20. Si ce total correspond au nombre cible, ou est égal à 20, vous remportez la manche, en empochant la totalité du pot. Un résultat compris entre 16 et 19 vous permet de récupérer une mise dans le pot. Si un résultat entre 7 et 15 est obtenu, et que ce n'est pas le nombre cible, alors le nombre obtenu devient le nouveau nombre cible pour le joueur suivant. Un résultat compris entre 3 et 6 vous oblige à ajouter une autre mise au pot, ou à abandonner la manche. Enfin, un résultat de 2 vous contraint à quitter la manche. La manche continue jusqu'à ce que le pot soit vide, ou jusqu'à ce qu'il n'y ait plus qu'un seul joueur en jeu, qui empoche alors toutes les mises restant dans le pot. Une partie complète dure généralement autant de manches qu'il y a de joueurs, ce qui donne à chaque joueur la possibilité de lancer les dés en premier.",
+    "descRef": {
+      "book": "nuits-agitees-et-dures-journees",
+      "ch": "16",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "l-al-zahr",
+          "secOcc": 1,
+          "b0": 1,
+          "b1": 1,
+          "sum": "9674e888dda7d875"
+        }
+      ]
+    },
     "source": {
       "book": "nuits-agitees-et-dures-journees",
       "page": 91
@@ -102,7 +115,20 @@
     ],
     "scoreUnit": "pièces prises",
     "scoreUnitSingular": "pièce prise",
-    "desc": "à chaque tour, faites un Test d'**Intelligence** ou de **Savoir (Art de la Guerre) Intermédiaire (+0)** ; ajoutez ensuite votre Bonus d'Intelligence au nombre de DR. Le total obtenu par le joueur elfe indique combien de pièces naines sont prises ce tour. Le total obtenu par le joueur nain est divisé par quatre (arrondi au supérieur) pour indiquer combien de pièces elfes sont prises ce tour. Si vous obtenez un Critique, vous remportez automatiquement la partie, pour peu qu'une des conditions suivantes soit remplie : vous êtes le joueur nain et le nombre obtenu sur le dé des unités est égal ou inférieur au nombre de pièces elfes que vous avez prises ; vous êtes le joueur elfe et le nombre obtenu sur le dé des unités, multiplié par quatre (c'est-à-dire qu'un jet réussi de 33 compterait pour 12, puisque 4 × 3 = 12) est égal ou inférieur au nombre de pièces naines que vous avez prises. Sinon, le premier camp à prendre plus de la moitié des pièces de son adversaire l'emporte. Si les deux équipes atteignent la condition gagnante dans le même tour, la partie se solde par un match nul.",
+    "descRef": {
+      "book": "nuits-agitees-et-dures-journees",
+      "ch": "16",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "l-alvatafl",
+          "secOcc": 1,
+          "b0": 1,
+          "b1": 1,
+          "sum": "f422f25d4913a4c4"
+        }
+      ]
+    },
     "source": {
       "book": "nuits-agitees-et-dures-journees",
       "page": 91
@@ -137,7 +163,20 @@
         "charBonus": "endurance"
       }
     },
-    "desc": "faites un Test opposé étendu de **Force Intermédiaire (+0)** ; à chaque tour, ajoutez votre Bonus de Force au nombre de DR que vous avez obtenus. Le gagnant de chaque tour gagne +1 Avantage, pouvant être utilisé dans le cadre de cette partie de bras de fer, en suivant les règles normales. Le premier Personnage qui atteint au moins 10 DR est le vainqueur. Pour chaque Bonus d'Endurance tours qui passent sans que personne n'ait gagné, vous gagnez + 1 État *Exténué* (que vous pourrez récupérer après 5 minutes de repos).",
+    "descRef": {
+      "book": "nuits-agitees-et-dures-journees",
+      "ch": "16",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "le-bras-de-fer",
+          "secOcc": 1,
+          "b0": 1,
+          "b1": 1,
+          "sum": "3c103591dc791430"
+        }
+      ]
+    },
     "source": {
       "book": "nuits-agitees-et-dures-journees",
       "page": 92
@@ -208,7 +247,20 @@
     },
     "scoreUnit": "quilles",
     "scoreUnitSingular": "quille",
-    "desc": "vous avez droit à trois coups pour abattre les 16 quilles. Pour chaque coup, faites un Test de **Capacité de Tir Très facile (+60)** et ajoutez votre Bonus de Capacité de Tir au nombre de DR obtenus. Le total est le nombre de quilles que vous abattez. Si vous obtenez un Critique, vous renversez toutes les quilles. La difficulté des Tests qui suivent le premier dépend du nombre de quilles à abattre, comme suit :",
+    "descRef": {
+      "book": "nuits-agitees-et-dures-journees",
+      "ch": "16",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "la-bete-parmi-les-tailleurs",
+          "secOcc": 1,
+          "b0": 2,
+          "b1": 2,
+          "sum": "7885d71660bc3741"
+        }
+      ]
+    },
     "source": {
       "book": "nuits-agitees-et-dures-journees",
       "page": 92
@@ -232,7 +284,20 @@
       "gain": "dr",
       "manches": 1
     },
-    "desc": "chaque joueur dispose de trois boules. À votre tour, effectuez un Test de **Projectile (Lancer) Intermédiaire (+0)**, et notez, pour chacune de vos boules, le nombre de DR obtenus ; Le DR maximal est de 6 DR (votre boule est en contact avec la balle ou le bâton cible) ; un échec signifie que votre boule est hors-jeu. Si vous obtenez le même nombre de DR (ou supérieur) que la boule d'un adversaire, vous pouvez réduire le nombre de DR de cette boule de –1 par DR que vous dépensez pour l'écarter, jusqu'à un minimum de 0 (auquel cas la boule adverse est complètement dégagée). Une fois que tous les joueurs ont lancé leurs trois boules, le joueur à qui appartient la boule qui a le plus de DR gagne ; en cas d'égalité, la partie se solde par un match nul. Si vous jouez pour des points, chacune de vos boules qui obtient plus de DR que la boule adverse avec le plus de DR vous permet de marquer un point. Normalement, la personne (ou l'équipe) qui a le plus de points après trois manches remporte la partie.",
+    "descRef": {
+      "book": "nuits-agitees-et-dures-journees",
+      "ch": "16",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "les-boules",
+          "secOcc": 1,
+          "b0": 1,
+          "b1": 1,
+          "sum": "6dbc08f640d0993b"
+        }
+      ]
+    },
     "source": {
       "book": "nuits-agitees-et-dures-journees",
       "page": 92
@@ -277,7 +342,20 @@
     },
     "scoreUnit": "chouettes",
     "scoreUnitSingular": "chouette",
-    "desc": "à chaque tour de Cerevis, chaque joueur effectue un Test combiné d'**Initiative** et de **Pari Accessible (+20)**. Le joueur qui a obtenu le moins de DR à son Test de **Pari** perd le tour, et doit marquer une chouette. En cas d'échec du Test d'Initiative, le joueur utilise accidentellement le nom correct d'une des cartes et doit prendre une grosse gorgée. Pour chaque 3 Tests d'Initiative auxquels vous échouez et pour chaque 2 chouettes que vous effacez, faites un Test de **Résistance à l'alcool Intermédiaire (+0)**. Les résultats de ce Test et son impact se trouvent sur le Tableau Ivre dans le Livre de Règles page 129.",
+    "descRef": {
+      "book": "nuits-agitees-et-dures-journees",
+      "ch": "16",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "le-cerevis",
+          "secOcc": 1,
+          "b0": 2,
+          "b1": 2,
+          "sum": "e5582c8453c14389"
+        }
+      ]
+    },
     "source": {
       "book": "nuits-agitees-et-dures-journees",
       "page": 93
@@ -309,7 +387,20 @@
     },
     "scoreUnit": "points",
     "scoreUnitSingular": "point",
-    "desc": "jetez une pièce de monnaie pour déterminer qui joue en premier. À votre tour, lancez 3 fléchettes. Pour chaque fléchette, faites un Test de **Projectile (Lancer) Intermédiaire (+0)**. Si vous réussissez, vous marquez un nombre de points égal à votre dé d'unités ou de dizaines, ou à dix fois la valeur obtenue sur votre dé d'unités ou de dizaines, selon votre choix : ainsi, un jet réussi de 26 peut vous donner 2, 6, 20 ou 60 points. En cas d'échec, vous marquez un nombre de points égal à votre dé des unités : ainsi, un jet raté de 73 vous donne 3 points. En cas de Critique, marquez autant de points que vous le souhaitez, entre 1 et 100 points. En cas d'Échec critique, vous ratez complètement la cible. Le but est de marquer un total d'exactement 501 points. Si vous marquez plus, votre tour est terminé, et les points marqués par votre dernière fléchette sont ignorés.",
+    "descRef": {
+      "book": "nuits-agitees-et-dures-journees",
+      "ch": "16",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "les-flechettes",
+          "secOcc": 1,
+          "b0": 1,
+          "b1": 1,
+          "sum": "bdd1a9631b869d16"
+        }
+      ]
+    },
     "source": {
       "book": "nuits-agitees-et-dures-journees",
       "page": 94
@@ -325,7 +416,20 @@
     "mode": "oppose",
     "difficulty": "accessible",
     "tieBreak": "units-lowest",
-    "desc": "pour jouer, chaque joueur effectue un Test opposé de **Pari Accessible (+20)**. En cas d'égalité, les joueurs comparent le résultat de leur dé d'unités pour ce Test. Celui qui a le nombre le plus bas gagne.",
+    "descRef": {
+      "book": "nuits-agitees-et-dures-journees",
+      "ch": "16",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "les-dominos",
+          "secOcc": 1,
+          "b0": 1,
+          "b1": 1,
+          "sum": "eaf5e8a0fa375d0f"
+        }
+      ]
+    },
     "source": {
       "book": "nuits-agitees-et-dures-journees",
       "page": 94
@@ -387,7 +491,20 @@
       ],
       "sobrietyPoints": 1
     },
-    "desc": "lorsque vous balancez le torchon, faites un Test opposé **Projectiles (Lancer) / Esquive** d'un joueur choisi aléatoirement parmi les 11 danseurs. En cas de succès, vous le touchez à la jambe pour 1 point. Avec au moins 3 DR, vous marquez à la place un coup au corps, qui vous rapporte 2 points. Si vous faites au moins 6 DR, vous marquez à la place un coup à la tête, qui vous rapporte 3 points. Si vous ratez, vous devez descendre une pinte de bière et faire un Test de **Résistance à l'alcool Intermédiaire (+0)**. En cas d'échec, vous ne parvenez pas à vider le pot avant que la serviette n'ait été passée tout au long de la ligne de vos adversaires, et votre équipe perd 1 point. Le jeu se termine lorsque tous les joueurs ont lancé la serviette. À ce stade, chaque joueur qui n'a pas encore fait de jet sur le Tableau Ivre (voir **WFJDR**, page 129) est considéré comme trop sobre et fait perdre 1 point à son équipe. C'est l'équipe qui a le plus de points qui gagne.",
+    "descRef": {
+      "book": "nuits-agitees-et-dures-journees",
+      "ch": "16",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "le-torchon-trempe",
+          "secOcc": 1,
+          "b0": 1,
+          "b1": 1,
+          "sum": "f87afa405b97d2ed"
+        }
+      ]
+    },
     "source": {
       "book": "nuits-agitees-et-dures-journees",
       "page": 94
@@ -441,7 +558,20 @@
         }
       ]
     },
-    "desc": "les règles complètes du Middenball sont décrites dans **Middenheim : la cité du Loup blanc**. En voici une variante pour le jeu rapide : chaque tour, tous les joueurs effectuent un Test de **Corps à corps (Bagarre) Accessible (+20)** ou d'**Athlétisme Intermédiaire (+0)**. On additionne le nombre de DR obtenus pour chaque équipe. L'équipe qui obtient le total le plus élevé gagne +1 Avantage pour le tour suivant (en utilisant les règles habituelles relatives à l'Avantage), et marquera un but si son total est de +25 ou plus. Une partie dure deux mi-temps de trois tours chacune (chaque tour ayant une durée de 10 minutes).",
+    "descRef": {
+      "book": "nuits-agitees-et-dures-journees",
+      "ch": "16",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "middenball",
+          "secOcc": 1,
+          "b0": 2,
+          "b1": 2,
+          "sum": "7f21d0af70cdb500"
+        }
+      ]
+    },
     "source": {
       "book": "nuits-agitees-et-dures-journees",
       "page": 94
@@ -504,7 +634,20 @@
     },
     "scoreUnit": "points",
     "scoreUnitSingular": "point",
-    "desc": "avant de lancer un anneau, choisissez une cible et tentez un Test de **Projectile (Lancer)** avec la difficulté appropriée. En cas de succès, remportez les points indiqués. Un Critique vous permet à la place d'encercler la cible suivante sur la table, ce qui vous fait gagner plus de points. Le joueur qui a obtenu le plus de points après cinq lancers remporte la partie.",
+    "descRef": {
+      "book": "nuits-agitees-et-dures-journees",
+      "ch": "16",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "l-arene",
+          "secOcc": 1,
+          "b0": 1,
+          "b1": 1,
+          "sum": "2c6a31d8fa1d67f1"
+        }
+      ]
+    },
     "specials": [
       {
         "effet": "cran",
@@ -531,7 +674,20 @@
     "difficulty": "facile",
     "target": 9,
     "drBonus": "intelligence",
-    "desc": "faites un Test opposé étendu d'**Intelligence Facile (+40)** ; à chaque tour, ajoutez votre Bonus d'Intelligence à votre nombre de DR. Le premier Personnage qui atteint au moins 9 DR est le vainqueur. Si les deux équipes obtiennent 9 DR lors du même tour, la partie se solde par un match nul.",
+    "descRef": {
+      "book": "nuits-agitees-et-dures-journees",
+      "ch": "16",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "les-moulins",
+          "secOcc": 1,
+          "b0": 1,
+          "b1": 1,
+          "sum": "804972be6f9acba5"
+        }
+      ]
+    },
     "source": {
       "book": "nuits-agitees-et-dures-journees",
       "page": 95
@@ -547,7 +703,20 @@
     "mode": "oppose",
     "difficulty": "accessible",
     "tieBreak": "remise",
-    "desc": "tous les participants placent une mise dans le pot, puis effectuent un Test de **Pari Accessible (+20)**. En cas d'égalité, tous les joueurs ajoutent une autre mise ou abandonnent la partie. Cela continue jusqu'à ce qu'on ait un gagnant incontesté, qui empoche alors tout le pot",
+    "descRef": {
+      "book": "nuits-agitees-et-dures-journees",
+      "ch": "16",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "l-imperatrice-ecarlate",
+          "secOcc": 1,
+          "b0": 1,
+          "b1": 1,
+          "sum": "c5cee7a0431da59f"
+        }
+      ]
+    },
     "specials": [
       {
         "effet": "difficulte",
@@ -577,7 +746,20 @@
       "count": 1,
       "rounds": 10
     },
-    "desc": "ce jeu nécessite un Test opposé étendu d'**Intelligence Accessible (+20)**. Le premier Personnage qui atteint au moins 10 DR est le vainqueur. Si, après 10 tours, personne n'a gagné, la partie se solde par une égalité.",
+    "descRef": {
+      "book": "nuits-agitees-et-dures-journees",
+      "ch": "16",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "les-pierres",
+          "secOcc": 1,
+          "b0": 1,
+          "b1": 1,
+          "sum": "800bba278fd35554"
+        }
+      ]
+    },
     "source": {
       "book": "nuits-agitees-et-dures-journees",
       "page": 95
