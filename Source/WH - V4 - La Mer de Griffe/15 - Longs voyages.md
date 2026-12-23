@@ -10,11 +10,11 @@ Ceux qui trouvent la perspective de voyager ainsi trop dangereuse, seraient bien
 
 Les longs voyages sont gérés comme suit :
 
-- 0 La vitesse moyenne du navire est calculée et modifiée par les vents dominants pour savoir quelle distance le bateau parcourt en un jour.
-- 0 Le MJ doit surveiller l'évolution de l'Humeur de Manann (voir page 130).
-- 0 Tous les 1d10 jours en mer, un événement de bord a lieu (voir page 131). L'Humeur de Manann doit être prise en compte quand vous générez un événement.
-- 0 Si un bateau accoste dans un port, un événement de port a lieu dans les 2d10 heures. L'Humeur de Manann a un effet modéré dans ce cas.
-- 0 Pour chaque semaine complète de voyage, une Activité à bord peut être entreprise.
+- La vitesse moyenne du navire est calculée et modifiée par les vents dominants pour savoir quelle distance le bateau parcourt en un jour.
+- Le MJ doit surveiller l'évolution de l'Humeur de Manann (voir page 130).
+- Tous les 1d10 jours en mer, un événement de bord a lieu (voir page 131). L'Humeur de Manann doit être prise en compte quand vous générez un événement.
+- Si un bateau accoste dans un port, un événement de port a lieu dans les 2d10 heures. L'Humeur de Manann a un effet modéré dans ce cas.
+- Pour chaque semaine complète de voyage, une Activité à bord peut être entreprise.
 
 Pour ce qui est de déterminer les événements, les jours en mer ne doivent pas nécessairement être consécutifs. Donc, si le MJ obtient un 7 quand il détermine combien de jours en mer s'écoulent avant le prochain événement et si le navire passe 4 jours en mer, puis une semaine au port, l'événement se produit après 3 jours une fois que le navire a repris la mer.
 
@@ -22,10 +22,10 @@ Pour ce qui est de déterminer les événements, les jours en mer ne doivent pas
 
 En tant que groupe de jeu, le MJ et les Joueurs peuvent ne pas vouloir passer de temps à déterminer les détails (même très généraux) d'un voyage en particulier. Si un MJ veut juste une solution très simple pour un trajet donné, il peut employer les règles ci-dessous pour ajouter un peu de couleur et de tension à une résolution rapide.
 
-- 0 Calculez la distance à parcourir pour le voyage et la vitesse moyenne du bateau (voir à la page suivante) pour déterminer la durée du trajet.
-- 0 Calculez l'Humeur de Manann et notez le chiffre des dizaines.
-- 0 Effectuez un Test d'équipage de Rude épreuve et notez les DR.
-- 0 Lancez le dé dans le tableau qui suit en soustrayant 1 au résultat par semaine passée en mer, puis en ajoutant ou retirant la dizaine de l'Humeur de Manann et les DR du Test d'équipage de Rude épreuve.
+- Calculez la distance à parcourir pour le voyage et la vitesse moyenne du bateau (voir à la page suivante) pour déterminer la durée du trajet.
+- Calculez l'Humeur de Manann et notez le chiffre des dizaines.
+- Effectuez un Test d'équipage de Rude épreuve et notez les DR.
+- Lancez le dé dans le tableau qui suit en soustrayant 1 au résultat par semaine passée en mer, puis en ajoutant ou retirant la dizaine de l'Humeur de Manann et les DR du Test d'équipage de Rude épreuve.
 
 |            | VOYAGE RAPIDE                                                                                                                                                                                      |
 |------------|----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
@@ -357,17 +357,17 @@ Une fois la cargaison achetée, elle peut être transportée dans un autre port 
 Pour calculer les chances de trouver un acheteur, vous devez d'abord déterminer quelle relation le port dans lequel vous tentez de vendre a avec les marchandises que vous proposez.
 
 <span id="page-139-0" data-folio="136"></span>
-0 Si le port ne produit pas la cargaison que vous vendez, ou si la mention « commerce » est présente dans la colonne Production du port, vous avez de bonnes chances de trouver un acheteur, surtout s'il existe une Demande locale pour ces biens.
+- Si le port ne produit pas la cargaison que vous vendez, ou si la mention « commerce » est présente dans la colonne Production du port, vous avez de bonnes chances de trouver un acheteur, surtout s'il existe une Demande locale pour ces biens.
 
 Additionnez la Taille du Lieu à toute Demande pour la cargaison, puis multipliez le résultat par 10, en ajoutant +30 si la mention « commerce » est présente dans la colonne Production du Lieu ; cela vous donne le nombre visé. Lancez 1d100 et si le résultat est inférieur ou égal au nombre visé, vous trouvez un acheteur. Un échec indique que personne ne s'intéresse à une cargaison de la taille de celle que les Personnages tentent de vendre. S'ils le souhaitent, ils peuvent proposer la moitié de la cargaison à la place : lancez de nouveau les dés avec le même nombre visé. Si ce deuxième essai échoue, il n'existe vraiment aucun marchand intéressé.
 
-0 Si le port produit la cargaison que vous vendez et si la mention « commerce » n'est pas présente dans la colonne Production pour lui, vous avez tout de même des chances de convaincre un acheteur potentiel de s'y intéresser.
+- Si le port produit la cargaison que vous vendez et si la mention « commerce » n'est pas présente dans la colonne Production pour lui, vous avez tout de même des chances de convaincre un acheteur potentiel de s'y intéresser.
 
 Le commerce international est un peu plus aisé que le commerce fluvial dans le sens où des articles venant de loin bénéficient souvent de l'attrait de la nouveauté, même s'ils sont équivalents à des biens locaux. Si le bateau a parcouru plus de 100 milles, vous pouvez essayer d'écouler des marchandises dans un endroit qui produit les mêmes. Le vendeur doit effectuer un Test de **Ragot Complexe (–10)**. En cas de succès, multipliez la Taille du Lieu par 10 pour déterminer le nombre visé. Lancez 1d100 et si le résultat est inférieur ou égal au nombre visé, vous trouvez un acheteur.
 
 Si vous n'avez pas voyagé sur plus de 100 milles, vendre la cargaison devient plus difficile ; considérez que vous la vendez dans un port produisant un Surplus de cette cargaison.
 
-0 Si le port produit un Surplus de la cargaison que vous voulez vendre, cette transaction va être compliquée à conclure.
+- Si le port produit un Surplus de la cargaison que vous voulez vendre, cette transaction va être compliquée à conclure.
 
 Il est très difficile de vendre une cargaison dans un endroit qui la produit en grande quantité, même si vous venez d'un pays lointain. Le vendeur doit entreprendre un Test de **Ragot Très Difficile (–30)**. En cas de succès, multipliez la Taille du Lieu par 5 pour déterminer le nombre visé. Lancez 1d100 et si le résultat est inférieur ou égal au nombre visé, vous trouvez un acheteur.
 
@@ -384,15 +384,15 @@ Si vous trouvez un acheteur, il fait une offre pour la cargaison sur la base du 
 
 Les Personnages peuvent effectuer un Test opposé de Marchandage contre l'acheteur pour augmenter le prix (voir page 291 de **WFJDR**). Une fois que les deux parties se sont mises d'accord sur un prix, la vente est conclue. Évidemment, si les Personnages ne sont pas satisfaits du prix proposé, ils peuvent toujours refuser de vendre.
 
-0 Si le port ne produit pas la cargaison que vous voulez vendre ou si la mention « commerce » est indiquée dans la colonne Production pour ce port, vous avez de bonnes chances d'obtenir un prix juteux, surtout s'il existe une Demande locale pour les biens.
+- Si le port ne produit pas la cargaison que vous voulez vendre ou si la mention « commerce » est indiquée dans la colonne Production pour ce port, vous avez de bonnes chances d'obtenir un prix juteux, surtout s'il existe une Demande locale pour les biens.
 
 Ajoutez +1 DR au Test de Marchandage pour le vendeur. S'il existe une Demande locale pour le bien, ajoutez encore +1 DR.
 
-0 Si le port produit la cargaison que vous voulez vendre et si la mention « commerce » n'est pas indiquée dans la colonne Production pour ce port, les acheteurs vont être plus durs en affaires.
+- Si le port produit la cargaison que vous voulez vendre et si la mention « commerce » n'est pas indiquée dans la colonne Production pour ce port, les acheteurs vont être plus durs en affaires.
 
 Le vendeur subit –2 DR sur tous les Tests de Marchandage qu'il effectue.
 
-0 Si le port produit un Surplus de la cargaison, les vendeurs vont quasiment devoir payer les acheteurs pour qu'ils les en débarrassent.
+- Si le port produit un Surplus de la cargaison, les vendeurs vont quasiment devoir payer les acheteurs pour qu'ils les en débarrassent.
 
 Le vendeur subit –3 DR sur tous les Tests de Marchandage qu'il effectue.
 

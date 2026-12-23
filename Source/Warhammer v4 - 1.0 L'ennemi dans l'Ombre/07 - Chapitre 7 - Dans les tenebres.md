@@ -117,8 +117,8 @@ Les Personnages dérangent une colonie de chauves-souris perchées au plafond de
 
 Une plaque de moisissures rouges ou jaunes se développe sur le mur du collecteur (chances égales de chaque type). Elle peut être identifiée avec un Test de **Savoir (Plantes) Accessible (+20)** ou de **Savoir (Herbes) Intermédiaire (+0)**. Les Personnages aperçoivent les moisissures avant de l'atteindre. Dans un collecteur principal, la seule façon pour les Personnages d'éviter de provoquer l'émission d'un nuage de spores est de passer sur le chemin de l'autre côté. Dans un collecteur secondaire, par contre, impossible de l'éviter. Dans le cas où le nuage de spores survient, celui-ci remplit le collecteur sur 5 mètres de part et d'autre du point d'émission.
 
-- 0 **Moisissure rouge** : Le nuage de spores dure 3 Rounds. Les Personnages se trouvant dans la zone affectée doivent réussir un Test de **Résistance Intermédiaire (+0)** ou gagner 1 État *Aveuglé*, +1 par DR négatif.
-- 0 **Moisissure jaune** : Le nuage de spores dure 1d10 Rounds. Les Personnages se trouvant dans l'aire d'effet doivent réussir un Test de **Résistance Accessible (+20)** ou acquérir 1 État *Aveuglé*, +1 par DR négatif. De plus, ils perdent 1 Point de Blessure par Round passé dans le nuage, sans tenir compte d'éventuels modificateurs.
+- **Moisissure rouge** : Le nuage de spores dure 3 Rounds. Les Personnages se trouvant dans la zone affectée doivent réussir un Test de **Résistance Intermédiaire (+0)** ou gagner 1 État *Aveuglé*, +1 par DR négatif.
+- **Moisissure jaune** : Le nuage de spores dure 1d10 Rounds. Les Personnages se trouvant dans l'aire d'effet doivent réussir un Test de **Résistance Accessible (+20)** ou acquérir 1 État *Aveuglé*, +1 par DR négatif. De plus, ils perdent 1 Point de Blessure par Round passé dans le nuage, sans tenir compte d'éventuels modificateurs.
 
 #### **Rats**
 
@@ -295,12 +295,12 @@ Les Personnages pourraient souhaiter retourner à bord du chaland de Josef, le *
 
 En plus de la récompense que vous accordez habituellement pour une bonne interprétation au cours de la partie, les Personnages devraient recevoir les XP suivants :
 
-- 0 5 points pour être tombé dans les égouts.
-- 0 5 points pour avoir trouvé le corps de Gottri.
-- 0 10 points pour s'être lié avec les Doigts Crochus.
-- 0 5-10 points pour s'être occupé d'un Évènement Aléatoire difficile.
-- 0 5 points pour avoir trouvé le bassin du gobelin mutant.
-- 0 5-20 points pour s'être occupé du démon dans le temple secret.
+- 5 points pour être tombé dans les égouts.
+- 5 points pour avoir trouvé le corps de Gottri.
+- 10 points pour s'être lié avec les Doigts Crochus.
+- 5-10 points pour s'être occupé d'un Évènement Aléatoire difficile.
+- 5 points pour avoir trouvé le bassin du gobelin mutant.
+- 5-20 points pour s'être occupé du démon dans le temple secret.
 
 Comme toujours, utilisez les récompenses indiquées comme référence si vous désirez donner des XP supplémentaires.
 

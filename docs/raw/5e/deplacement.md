@@ -138,6 +138,6 @@ Le rendement est le même pour la recherche, la chasse et le piégeage. Donnée 
 
 Les outils **[au MJ]** : l'arbitrage est la règle optionnelle `fourrage-outils` (`src/data/reglesOptionnelles.json`). Le piège change la Compétence, pas la Difficulté.
 
-Deux Talents nourrissent sans Test leur porteur et un nombre de personnes égal à son Bonus d'Initiative, avec l'équipement voulu : **Fisherman** (`CRB 021 l.270`), près d'une étendue d'eau, et **Hunter's Eye** (`CRB 021 l.324`), en terre giboyeuse et avec le temps voulu. Le Test ordinaire s'y ajoute. Ces deux effets ne sont pas joués : `pecheur` et `oeil-du-chasseur` (`src/data/talents.json`) n'en portent aucun (#7466).
+Deux Talents nourrissent sans Test leur porteur et un nombre de personnes égal à son Bonus d'Initiative, avec l'équipement voulu : **Fisherman** (`CRB 021 l.270`), près d'une étendue d'eau, et **Hunter's Eye** (`CRB 021 l.324`), en terre giboyeuse et avec le temps voulu. Le Test ordinaire s'y ajoute. L'op `nourrirLesSiens` les joue (`pecheur` et `oeil-du-chasseur`, `src/data/talents.json`) ; les terrains et l'équipement retenus sont des valeurs maison.
 
 **Implémente :** [État calculé](../implemente.generated.md#5edeplacementforaging-se-nourrir-en-route)

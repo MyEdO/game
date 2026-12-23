@@ -136,10 +136,10 @@ describe('Bélier — porte (#4226)', () => {
     expect(porte.wounds.current).toBeLessThan(blessuresAvant);
   });
 
-  it("laisse la porte intacte quand le groupe n'a pas d'objectif de brèche", () => {
+  it.each([undefined, 'ennemis'] as const)("laisse la porte intacte quand le groupe n'est pas l'assaillant de la rencontre (siège : %s)", (siege) => {
     const { banc, chef, porte } = ouvrirLeSiege(true);
     const battle = banc.getState().battle!;
-    banc.setState({ battle: { ...battle, victoryCondition: undefined } });
+    banc.setState({ battle: { ...battle, siege } });
     const blessuresAvant = porte.wounds.current;
 
     jouerLeTour(banc, chef.id);
@@ -147,15 +147,16 @@ describe('Bélier — porte (#4226)', () => {
     expect(porte.wounds.current).toBe(blessuresAvant);
   });
 
-  it("un servant entré en renfort ne reçoit pas l'objectif de brèche du chef", () => {
-    const { banc, chef, poste, equipage, battle } = ouvrirLeSiege(true);
+  it("un servant entré en renfort ne frappe pas la porte de la pièce, que sert le chef", () => {
+    const { banc, chef, poste, porte, equipage, battle } = ouvrirLeSiege(true);
     const renfort = equipage()[1];
     leaveChef(renfort, poste, battle.combatants);
     serveAtPoste(renfort, poste, battle.combatants);
     expect(renfort.mannedPoste?.item.uid).toBe(poste.item.uid);
     expect(poste.crewIds![0]).toBe(chef.id);
 
-    expect(buildAiInput(renfort, banc.getState).meleeDeStructure?.cibles ?? []).toEqual([]);
+    const decision = chooseEnemyAction(buildAiInput(renfort, banc.getState));
+    expect(decision).not.toMatchObject({ targetId: porte.id });
   });
 
   it.each([false, true])("en sous-effectif, ne pousse pas et n'abîme pas la porte (au contact : %s)", (auContact) => {

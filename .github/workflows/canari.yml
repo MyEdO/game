@@ -256,6 +256,15 @@ jobs:
         run: |
           mkdir -p "$RUNNER_TEMP/canari"
           node scripts/ops/audit-stock.mjs 2>&1 | tee "$RUNNER_TEMP/canari/audit.txt"
+      # Le banc d'équilibrage de Lustrie (`projets/lustrie/mesure.ts`, #7007) sur vingt graines : dix minutes, un relevé
+      # de parties entières sans joueur, hors de la file de fusion (#5041).
+      - name: Lustrie — mesure de la tranche
+        id: lustrie-mesure
+        continue-on-error: true
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/canari"
+          npm run lustrie:mesure 2>&1 | tee "$RUNNER_TEMP/canari/lustrie.txt"
       - name: Fermetures hors commit
         id: fermetures
         continue-on-error: true
@@ -303,6 +312,7 @@ jobs:
             personnage-3d-portes=${{ steps.personnage-3d-portes.outcome }}
             arbre-inchange=${{ steps.arbre-inchange.outcome }}
             audit-stock=${{ steps.audit-stock.outcome }}
+            lustrie-mesure=${{ steps.lustrie-mesure.outcome }}
             fermetures=${{ steps.fermetures.outcome }}
         run: |
           ROUGES="$(printf '%s\n' "$RESULTATS" | grep -E '=(failure|cancelled)$' || true)"

@@ -25,7 +25,7 @@ const issues = (o: PartieAuGroupe) => o.partie.etat().faitsDuTour.flatMap(({ fai
 const tenueParLeJoueur = ({ pilotage: _ia, ...c }: Compagnie): Compagnie => ({ ...c, reserve: c.reserve.map((m) => ({ ...m, lieu: null })) });
 
 /** La partie où un voyou du Baron, au poste pour un délit Grave, s'en échappe au premier jour : hors la loi, il est affiché
- *  à la Marktplatz (`evasion`) ; les chasseurs de primes sont au joueur, si `parLeJoueur`. */
+ *  à la Marktplatz (`evasion`) ; les chasseurs de primes sont au joueur, si `parLeJoueur`, sinon seuls en jeu avec sa bande. */
 function unRecherche(parLeJoueur: boolean): { o: PartieAuGroupe; cible: string; chasseurs: string } {
   const neuve = ouvrir(1);
   const chasseurs = compagnieDe(neuve, 'chasseurs-de-primes').id;
@@ -34,7 +34,8 @@ function unRecherche(parLeJoueur: boolean): { o: PartieAuGroupe; cible: string; 
   const { gameTime, scheduledEffects } = save.data;
   const bande = save.data.compagnies!.find((c) => c.faction === 'gangs-du-baron')!;
   const [{ heros }, ...reserve] = bande.reserve;
-  save.data.compagnies = save.data.compagnies!.map((c) => {
+  const enScene = new Set([save.data.compagnieDuGroupe, chasseurs, bande.id]);
+  save.data.compagnies = save.data.compagnies!.filter((c) => parLeJoueur || enScene.has(c.id)).map((c) => {
     const sienne = c.id === bande.id ? { ...c, reserve } : c;
     return parLeJoueur && (c.id === chasseurs || c.id === bande.id) ? tenueParLeJoueur(sienne) : sienne;
   });

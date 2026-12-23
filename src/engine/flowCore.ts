@@ -52,6 +52,7 @@ import { relationBetween, type Camp } from './relations';
 import { classesDeCarriere, groupMatch } from './groups';
 import { estNomDAttaqueGratuite, estNomDOpACrochet, opDemandeUnDe } from './faitsDOp';
 import { drLu, valeurNonLiee, type DrsDuCtx } from './formule';
+import { trouveDans } from './milieux';
 import type { Formula, GameOp } from './ops';
 import type { CibleEnVue } from './psychology';
 import type { GroupeEnRoute, SaisonDeMeteo } from './travelStages';
@@ -240,6 +241,10 @@ export type PartySelector = 'any' | 'all' | { etat: string };
 
 export type { Condition } from '../data/schemas/grammaire/mecanique';
 
+/** L'Activité dont un Test est celui, le gibier qu'il vise, un id d'objet, petit gibier sans, et les milieux du site où elle
+ *  se joue. DSLF 118 l.17 ; DSLF 121 l.13-15 */
+export interface ActiviteDuTest { id: string; gibier?: string; milieux: readonly string[] }
+
 /** Contexte d'évaluation d'une Condition (lecture seule) — ensemble CLOS : drapeaux, horloge, et état
  *  VIVANT du groupe (mort/inventaire/bourse). `party`/`money` absents → les conditions d'état sont false. */
 export interface ConditionCtx {
@@ -339,6 +344,8 @@ export interface ConditionCtx {
    *  (Commandant émérite : « à bord de votre bateau ou impliquant votre équipage », MDG 09 l.54). */
   crewTest?: boolean;
   actionDuTest?: string;
+  /** L'Activité dont le Test courant est celui — lue par la Condition `testDActivite`. */
+  activiteDuTest?: ActiviteDuTest;
   /** Le Test courant se joue-t-il pendant un Round de combat — lu par la Condition `roundDeCombat`. */
   roundDeCombat?: boolean;
 }
@@ -453,7 +460,8 @@ export function evalCondition(cond: Condition, ctx: ConditionCtx, cat: Catalogue
     case 'tenant': {
       if (!ctx.monde) return false;
       const designe = tenantDesigne(cond.tenant, { etats: ctx.etats, compagnieDuGroupe: ctx.monde.compagnieDuGroupe });
-      return designe !== undefined && memeTenant(tenantDe(ctx.monde, refDeLieuDe(cond.lieu)), designe);
+      const lieu = cond.lieu ? refDeLieuDe(cond.lieu) : ctx.monde.lieuEvalue && { lieu: ctx.monde.lieuEvalue };
+      return designe !== undefined && lieu !== undefined && memeTenant(tenantDe(ctx.monde, lieu), designe);
     }
     case 'dirigeant': {
       const monde = ctx.monde;
@@ -505,7 +513,7 @@ export function evalCondition(cond: Condition, ctx: ConditionCtx, cat: Catalogue
       return !!lieu && ravitaillementDuLieu(lieu, ctx.monde!) >= cond.min;
     }
     case 'contenanceAFlot': return (ctx.monde?.contenanceAFlot ?? 0) >= cond.min;
-    case 'interlude': return ctx.monde?.enInterlude === true;
+    case 'interlude': return ctx.monde?.enInterlude === true && (cond.rangee === undefined || ctx.monde.rangeesTirees.includes(cond.rangee));
     case 'mecene': {
       const lieu = lieuDeLaCondition(cond.lieu, ctx.monde);
       return !!lieu && ctx.monde!.mecenes[lieu.id] !== undefined;
@@ -582,6 +590,9 @@ export function evalCondition(cond: Condition, ctx: ConditionCtx, cat: Catalogue
       return ctx.alliesAuContact.some((allie) => evalCondition(cond.tel, { ...ctx, target: allie }, cat));
     }
     case 'testDAction': return ctx.actionDuTest === cond.action.id;
+    case 'testDActivite': return ctx.activiteDuTest?.id === cond.activite.id
+      && (cond.gibier === undefined || ctx.activiteDuTest.gibier === cond.gibier?.id)
+      && (cond.milieux === undefined || trouveDans(ctx.activiteDuTest.milieux, cond.milieux, cat));
     case 'crewTest': return !!ctx.crewTest;
     case 'roundDeCombat': return !!ctx.roundDeCombat;
     case 'nearestFoe': return applyCompareOp(ctx.nearestFoeDist ?? Infinity, cond.op, cond.value);

@@ -41,6 +41,7 @@ import { preparerLEntretienQuotidien } from './horloge';
 import { jouerLEntretienDesRoundsEcoules } from './outOfCombatUpkeep';
 import { calculerLePasDExposition } from './expositionAMaladie';
 import { bandesDeContagion } from './contagion';
+import { avecLaRouteFinie } from './compagnies';
 import { arriverAuLieu, quitterLeLieu } from './lieuFlow';
 import {
   caleSecheDuLieu,
@@ -1536,7 +1537,7 @@ function accosterApresLeVoyageRapide(get: Get, set: Set, plan: TravelPlan, jours
 /** L'accostage de la traversée `plan` à `to` : le récit du segment (`finishRecap`) porte ses journées `jours`, comme
  *  une arrivée à terre ou au fleuve, puis le port s'ouvre (`openPortAt`). */
 function accosterAuPort(get: Get, set: Set, plan: TravelPlan, to: MapPlace | undefined, jours: TravelRecapDay[], ligne: EntreeDuJournal): void {
-  set({ travelPlan: null });
+  set({ travelPlan: null, ...avecLaRouteFinie(get(), get().compagnieDuGroupe, plan.routeId, get().gameTime) });
   log(get, set, [ligne]);
   finishRecap(get, set, segmentDuVoyage(plan, jours), 'arrived');
   if (to) openPortAt(get, set, to);

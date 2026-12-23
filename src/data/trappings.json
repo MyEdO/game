@@ -449,7 +449,20 @@
       "flat": 4
     },
     "qualities": [],
-    "desc": "Le terme « Arme simple » est utilisé pour décrire un certain nombre d'armes de base qui, bien que différentes, sont considérées comme étant effectivement les mêmes pour le jeu, y compris les épées, les haches, les marteaux, les masses, les lances courtes etc. ",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "62",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "arme-simple",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "3f9168fdfd5b05ac"
+        }
+      ]
+    },
     "price": {
       "gold": 1,
       "silver": 0,
@@ -2754,7 +2767,20 @@
         "id": "filet"
       }
     ],
-    "desc": "Les filets font partie du groupe d'armes à Entraves. Si un gobelin réussit une attaque avec son filet, sa cible gagne un État Empêtré. Pour s'en débarrasser, elle doit effectuer un Test de Force Intermédiaire (+0) et obtenir un nombre de DR égal à l'Indice du filet. Les DR ne sont pas cumulatifs ; si la cible ne parvient pas à se dépêtrer, elle gagne un État Empêtré supplémentaire.",
+    "descRef": {
+      "book": "zoo-imperial",
+      "ch": "02",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "filets",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "fb7271ac26c9b0fb"
+        }
+      ]
+    },
     "price": null,
     "source": {
       "book": "zoo-imperial",
@@ -20132,7 +20158,20 @@
       "book": "zoo-imperial",
       "page": 104
     },
-    "desc": "Ce puissant poison, qui agit au contact, utilise du venin directement extrait du dard situé au bout de la queue d'une vouivre. Les personnes qui subissent une Blessure à cause d'une lame, d'une flèche ou d'un carreau recouvert de baiser de la vouivre doivent réussir un Test de **Résistance**, sous peine de recevoir immédiatement 5 Blessures supplémentaires qui ignorent l'Endurance et l'Armure. Le baiser de la vouivre se dissipe rapidement à l'air libre. Une arme traitée avec ce produit doit être utilisée dans un délai de 2+1d10 Rounds, avant que le poison ne s'évapore sans danger.",
+    "descRef": {
+      "book": "zoo-imperial",
+      "ch": "13",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "baiser-de-la-vouivre",
+          "secOcc": 1,
+          "b0": 2,
+          "b1": 2,
+          "sum": "5b7dc89a8e3ceebb"
+        }
+      ]
+    },
     "qualities": [],
     "consumable": {
       "kind": "effet",
@@ -20230,7 +20269,20 @@
       "book": "zoo-imperial",
       "page": 104
     },
-    "desc": "Contrairement à la plupart des poisons d'origine animale, qui sont concentrés par l'alchimiste pour en augmenter la puissance, les poisons dérivés du venin d'arachnarok doivent être affaiblis pour pouvoir être conservés et utilisés sans tuer l'empoisonneur. Un simple contact provoque des boursouflures et fait fondre la chair, et une seule dose suffit généralement pour donner la mort.\n\nUne arme traitée avec ce produit doit être utilisée dans l'heure, avant que le poison ne s'évapore. Les lames recouvertes de ce venin sont tachetées de vert, souvent de manière permanente. La fourberie de ceux qui emploient de telles méthodes est ainsi exposée à la vue de tous.\n\nQuand une arme recouverte de boursoufleur inflige au moins 1 Blessure, elle applique automatiquement 1d10 Blessures supplémentaires. Toute personne ayant la malchance d'ingérer du boursoufleur doit faire un Test de **Résistance Difficile (-20)** ou subir immédiatement une Blessure Critique au niveau du torse.",
+    "descRef": {
+      "book": "zoo-imperial",
+      "ch": "13",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "boursoufleur",
+          "secOcc": 1,
+          "b0": 2,
+          "b1": 4,
+          "sum": "64cf1a82ece15159"
+        }
+      ]
+    },
     "qualities": [],
     "consumable": {
       "kind": "test",
@@ -20363,7 +20415,28 @@
       "book": "zoo-imperial",
       "page": 105
     },
-    "desc": "Le venin d'une mangeuse d'hommes de la Drakwald est déjà redoutable lorsqu'il est infligé par une morsure. Toutefois, quand il est distillé correctement par un spécialiste, il devient encore plus redoutable. Ce poison est presque impossible à détecter : toute tentative dans ce sens subit une pénalité de -40. Si une dose complète est ingérée, la victime doit réussir un Test de **Résistance Difficile (-20)**. En cas de succès, il ne se passe rien. Cependant, si le Test se solde par un échec, la victime ne remarque rien d'anormal, sauf une fatigue qui arrive un peu plus rapidement que d'habitude. À ce stade, on peut encore lui sauver la vie avec un antidote puissant ou un sort. En revanche, il est presque impossible de remédier à la situation une fois qu'elle s'est endormie.\n\nLa victime doit alors faire un Test de **Résistance Difficile (-20)**. En cas d'échec, elle ne se réveillera jamais. La plupart des témoins mettront ce décès sur le compte d'un arrêt cardiaque. Nul ne sait combien de grands nobles, de généraux et d'autres dignitaires sont morts du long sommeil au fil des années, mais ce nombre est certainement plus élevé qu'on ne le pense.",
+    "descRef": {
+      "book": "zoo-imperial",
+      "ch": "13",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "long-sommeil",
+          "secOcc": 1,
+          "b0": 2,
+          "b1": 2,
+          "sum": "2fad9232abe4d6e5"
+        },
+        {
+          "kind": "blocs",
+          "sec": "apothicaire-ou-sorcier-dissident",
+          "secOcc": 1,
+          "b0": 2,
+          "b1": 2,
+          "sum": "173ffe2cf2d35a41"
+        }
+      ]
+    },
     "qualities": [],
     "consumable": {
       "kind": "test",
@@ -20456,7 +20529,20 @@
       "book": "zoo-imperial",
       "page": 105
     },
-    "desc": "La sibilance est elle aussi difficile à détecter, même si elle n'est pas populaire pour autant auprès des empoisonneurs. Pendant six heures après l'ingestion d'une dose de sibilance, la victime se fatigue très facilement. Même les activités les plus ordinaires, comme grimper à une échelle ou marcher sur une courte distance, deviennent épuisantes, quel que soit l'état physique de la personne touchée. Toute tâche impliquant la moindre stimulation physique inflige l'État *Exténué*. Les activités qui causent normalement l'État *Exténué* en appliquent deux à la place.\n\nÀ la fin de chaque heure, la victime peut tenter de faire un Test de **Résistance Intermédiaire (+0)** pour annuler cet effet. En cas de succès, elle ne subit plus d'État *Exténué* supplémentaire lié au poison. Cependant, les États *Exténué* qu'elle possède déjà persistent jusqu'à son prochain repos.",
+    "descRef": {
+      "book": "zoo-imperial",
+      "ch": "13",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "sibilance",
+          "secOcc": 1,
+          "b0": 2,
+          "b1": 3,
+          "sum": "498dcbf7f18cd142"
+        }
+      ]
+    },
     "qualities": [],
     "consumable": {
       "kind": "si",
@@ -22978,7 +23064,20 @@
     "pa": null,
     "damage": null,
     "qualities": [],
-    "desc": "Les prêtres de Manann portent souvent sur eux une bourse de sel béni. Ce sel est pris dans la mer à marée haute à Mitterfruhl (équinoxe de printemps) et sanctifié en priant pendant deux heures. Le clergé l'utilise pendant les rituels importants et le frotte sur les mains des suivants qui ont la faveur de Manann. Il peut aussi repousser les créatures marines, calmer les vagues et dissiper le brouillard.\n\nManann n'est jamais prévisible. Le sel sacré a 50 % de chances de fonctionner quand il est utilisé pour produire les effets suivants :\n\n- S'il est jeté dans des eaux agitées, il les calme (ce qui peut rendre les Tests de Navigation plus faciles dans certaines circonstances).\n- S'il est jeté dans un brouillard planant sur la mer ou sur une rivière, il en réduit l'intensité (de Purée de pois à Brouillard, de Brouillard à Brume et de Brume à Dégagé, voir page 106).\n- S'il est frotté sur les mains d'un suivant de Manann, il lui donne un bonus de +1 DR sur ses Tests de Navigation pendant 1d10 heures.\n- S'il est jeté sur une créature aquatique avec 15 en Int maximum, la bête doit réussir un Test de **Calme Complexe (–10)** sous peine de subir un État *Brisé*.\n- Il rend la nourriture gâtée comestible lors d'un voyage en bateau en haute mer.",
+    "descRef": {
+      "book": "mer-des-griffes",
+      "ch": "10",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "sel-sacre",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 2,
+          "sum": "72010269c0e25aaa"
+        }
+      ]
+    },
     "price": null,
     "source": {
       "book": "mer-des-griffes",
@@ -24189,7 +24288,20 @@
     "enc": 0,
     "availability": null,
     "qualities": [],
-    "desc": "**Temps de réaction :** 1d10 Rounds\n\n**Instabilité :** Extrême\n\n**Coût des ingrédients :** 20 CO\n\n**Emplacement des ingrédients :** Zones de Saturation environnementale Élevée ou Extrême **Difficulté des ingrédients :** −20 **Difficulté de création :** −2 DR **Temps de création :** 2 mois\n\nLa potion rend le buveur invisible et il ne peut pas être perçu avec les sens ordinaires. Ceux dotés du Talent *Seconde vue* peuvent tenter de le voir, mais ils subissent une pénalité de −2 DR à leur Test de Perception. Le buveur peut quand même être repéré si des gens l'entendent.\n\nSi le buveur attaque quelqu'un, la cible reçoit l'État *Surpris*. Au début de chaque Round suivant, elle peut faire un Test d'**Intelligence Complexe (−10)**. Si elle réussit, elle comprend qu'elle est attaquée par un adversaire invisible. Elle peut alors attaquer et se défendre normalement, mais subit un malus de −3 DR aux Tests de Capacité de Combat et de Capacité de Tir. Si elle échoue, elle reçoit un autre État *Surpris*.\n\nCet effet dure 1d10 minutes.",
+    "descRef": {
+      "book": "vents-de-la-magie",
+      "ch": "12",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "potion-d-invisibilite",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 7,
+          "sum": "2924208c22c58d9b"
+        }
+      ]
+    },
     "price": null,
     "source": {
       "book": "vents-de-la-magie",
@@ -24283,7 +24395,20 @@
     "enc": 0,
     "availability": null,
     "qualities": [],
-    "desc": "**Temps de réaction :** Aucun **Instabilité :** Majeure\n\n**Coût des ingrédients :** 20 CO\n\n**Emplacement des ingrédients :** Zones de Saturation environnementale Élevée ou Extrême **Difficulté des ingrédients :** −10 **Difficulté de création :** −2 DR **Temps de création :** 2 mois\n\nLe buveur gagne un bonus de +2 DR à tous ses Tests de Focalisation. L'effet s'estompe après 1d10 minutes.",
+    "descRef": {
+      "book": "vents-de-la-magie",
+      "ch": "12",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "potion-de-focalisation",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 4,
+          "sum": "88c4e71673233825"
+        }
+      ]
+    },
     "price": null,
     "source": {
       "book": "vents-de-la-magie",
@@ -24720,7 +24845,22 @@
         "id": "magique"
       }
     ],
-    "desc": "| Pierre de pouvoir | Vent   | Collège    |\n|-------------------|--------|------------|\n| Saphir véritable  | Azyr   | Céleste    |\n| Mortegemme        | Shyish | Améthyste  |\n| Ambrespectre      | Ghur   | Ambre      |\n| Luminante         | Hysh   | Lumière    |\n| Rubis igné        | Aqshy  | Flamboyant |\n| Pierre d'or       | Chamon | Doré       |\n| Cristal de brume  | Ulgu   | Gris       |\n| Vitaellum         | Ghyran | Jade       |\n\n# **Propriétés des pierres de pouvoir**\n\nLes pierres de pouvoir peuvent tenir dans la main. Leurs formes et couleurs varient, mais quiconque possède la Seconde Vue peut les identifier grâce à leur lueur intérieure. Celle-ci disparaît lorsque son énergie s'estompe – généralement au bout d'une année ou deux.\n\n- 0 **Lancer des Sorts :** Les pierres de pouvoir peuvent être utilisées pour améliorer de +3 DR le Test d'Incantation d'un Sort d'une couleur associée. La pierre doit être tenue dans la main du lanceur de Sorts et elle se désintègre après usage. Elle peut également être utilisée en même temps que des Composants, si le lanceur les tient dans l'autre main.\n- 0 **Lier des esprits :** Des élémentaires mineurs peuvent être liés à des pierres de pouvoir à l'aide du rituel page 33. Les élémentaires liés de cette manière conservent leur Talent *Empreint de (Vent)* (voir page 186), qui s'applique à présent aussi à la pierre.\n- 0 **Dispositifs magiques :** Une pierre de pouvoir, renfermant un élémentaire mineur lié (page 28), peut contenir un Sort de la même couleur que le vent magique utilisé pour la créer. Elle absorbe le Sort et il est gravé dans la mémoire de l'élémentaire. Pour libérer ce Sort, le lanceur doit tenir la pierre et énoncer le mot de pouvoir choisi par celui qui l'a inscrit. Ceci ne demande pas de Test d'Incantation. Le Sort fait effet comme s'il était lancé avec +0 DR et la pierre ne se désintègre pas après l'avoir libéré. Une fois lancé, l'élémentaire l'oublie.\n- 0 **Libérer des esprits liés :** Un élémentaire mineur lié à une pierre de pouvoir peut être libéré si elle est brisée. Il obéira au lanceur de Sorts qui l'a lié s'il se trouve à proximité, autrement il réagira comme l'entend le MJ. Les élémentaires mineurs ne vivent pas longtemps (voir page 28).",
+    "descRef": {
+      "book": "vents-de-la-magie",
+      "ch": "12",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "pierres-de-pouvoir",
+          "secOcc": 1,
+          "b0": 3,
+          "finSec": "proprietes-des-pierres-de-pouvoir",
+          "finSecOcc": 1,
+          "b1": 1,
+          "sum": "abdbdb00c55e9b67"
+        }
+      ]
+    },
     "price": null,
     "source": {
       "book": "vents-de-la-magie",
@@ -24743,7 +24883,22 @@
         "id": "magique"
       }
     ],
-    "desc": "| Pierre de pouvoir | Vent   | Collège    |\n|-------------------|--------|------------|\n| Saphir véritable  | Azyr   | Céleste    |\n| Mortegemme        | Shyish | Améthyste  |\n| Ambrespectre      | Ghur   | Ambre      |\n| Luminante         | Hysh   | Lumière    |\n| Rubis igné        | Aqshy  | Flamboyant |\n| Pierre d'or       | Chamon | Doré       |\n| Cristal de brume  | Ulgu   | Gris       |\n| Vitaellum         | Ghyran | Jade       |\n\n# **Propriétés des pierres de pouvoir**\n\nLes pierres de pouvoir peuvent tenir dans la main. Leurs formes et couleurs varient, mais quiconque possède la Seconde Vue peut les identifier grâce à leur lueur intérieure. Celle-ci disparaît lorsque son énergie s'estompe – généralement au bout d'une année ou deux.\n\n- 0 **Lancer des Sorts :** Les pierres de pouvoir peuvent être utilisées pour améliorer de +3 DR le Test d'Incantation d'un Sort d'une couleur associée. La pierre doit être tenue dans la main du lanceur de Sorts et elle se désintègre après usage. Elle peut également être utilisée en même temps que des Composants, si le lanceur les tient dans l'autre main.\n- 0 **Lier des esprits :** Des élémentaires mineurs peuvent être liés à des pierres de pouvoir à l'aide du rituel page 33. Les élémentaires liés de cette manière conservent leur Talent *Empreint de (Vent)* (voir page 186), qui s'applique à présent aussi à la pierre.\n- 0 **Dispositifs magiques :** Une pierre de pouvoir, renfermant un élémentaire mineur lié (page 28), peut contenir un Sort de la même couleur que le vent magique utilisé pour la créer. Elle absorbe le Sort et il est gravé dans la mémoire de l'élémentaire. Pour libérer ce Sort, le lanceur doit tenir la pierre et énoncer le mot de pouvoir choisi par celui qui l'a inscrit. Ceci ne demande pas de Test d'Incantation. Le Sort fait effet comme s'il était lancé avec +0 DR et la pierre ne se désintègre pas après l'avoir libéré. Une fois lancé, l'élémentaire l'oublie.\n- 0 **Libérer des esprits liés :** Un élémentaire mineur lié à une pierre de pouvoir peut être libéré si elle est brisée. Il obéira au lanceur de Sorts qui l'a lié s'il se trouve à proximité, autrement il réagira comme l'entend le MJ. Les élémentaires mineurs ne vivent pas longtemps (voir page 28).",
+    "descRef": {
+      "book": "vents-de-la-magie",
+      "ch": "12",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "pierres-de-pouvoir",
+          "secOcc": 1,
+          "b0": 3,
+          "finSec": "proprietes-des-pierres-de-pouvoir",
+          "finSecOcc": 1,
+          "b1": 1,
+          "sum": "abdbdb00c55e9b67"
+        }
+      ]
+    },
     "price": null,
     "source": {
       "book": "vents-de-la-magie",
@@ -24766,7 +24921,22 @@
         "id": "magique"
       }
     ],
-    "desc": "| Pierre de pouvoir | Vent   | Collège    |\n|-------------------|--------|------------|\n| Saphir véritable  | Azyr   | Céleste    |\n| Mortegemme        | Shyish | Améthyste  |\n| Ambrespectre      | Ghur   | Ambre      |\n| Luminante         | Hysh   | Lumière    |\n| Rubis igné        | Aqshy  | Flamboyant |\n| Pierre d'or       | Chamon | Doré       |\n| Cristal de brume  | Ulgu   | Gris       |\n| Vitaellum         | Ghyran | Jade       |\n\n# **Propriétés des pierres de pouvoir**\n\nLes pierres de pouvoir peuvent tenir dans la main. Leurs formes et couleurs varient, mais quiconque possède la Seconde Vue peut les identifier grâce à leur lueur intérieure. Celle-ci disparaît lorsque son énergie s'estompe – généralement au bout d'une année ou deux.\n\n- 0 **Lancer des Sorts :** Les pierres de pouvoir peuvent être utilisées pour améliorer de +3 DR le Test d'Incantation d'un Sort d'une couleur associée. La pierre doit être tenue dans la main du lanceur de Sorts et elle se désintègre après usage. Elle peut également être utilisée en même temps que des Composants, si le lanceur les tient dans l'autre main.\n- 0 **Lier des esprits :** Des élémentaires mineurs peuvent être liés à des pierres de pouvoir à l'aide du rituel page 33. Les élémentaires liés de cette manière conservent leur Talent *Empreint de (Vent)* (voir page 186), qui s'applique à présent aussi à la pierre.\n- 0 **Dispositifs magiques :** Une pierre de pouvoir, renfermant un élémentaire mineur lié (page 28), peut contenir un Sort de la même couleur que le vent magique utilisé pour la créer. Elle absorbe le Sort et il est gravé dans la mémoire de l'élémentaire. Pour libérer ce Sort, le lanceur doit tenir la pierre et énoncer le mot de pouvoir choisi par celui qui l'a inscrit. Ceci ne demande pas de Test d'Incantation. Le Sort fait effet comme s'il était lancé avec +0 DR et la pierre ne se désintègre pas après l'avoir libéré. Une fois lancé, l'élémentaire l'oublie.\n- 0 **Libérer des esprits liés :** Un élémentaire mineur lié à une pierre de pouvoir peut être libéré si elle est brisée. Il obéira au lanceur de Sorts qui l'a lié s'il se trouve à proximité, autrement il réagira comme l'entend le MJ. Les élémentaires mineurs ne vivent pas longtemps (voir page 28).",
+    "descRef": {
+      "book": "vents-de-la-magie",
+      "ch": "12",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "pierres-de-pouvoir",
+          "secOcc": 1,
+          "b0": 3,
+          "finSec": "proprietes-des-pierres-de-pouvoir",
+          "finSecOcc": 1,
+          "b1": 1,
+          "sum": "abdbdb00c55e9b67"
+        }
+      ]
+    },
     "price": null,
     "source": {
       "book": "vents-de-la-magie",
@@ -24789,7 +24959,22 @@
         "id": "magique"
       }
     ],
-    "desc": "| Pierre de pouvoir | Vent   | Collège    |\n|-------------------|--------|------------|\n| Saphir véritable  | Azyr   | Céleste    |\n| Mortegemme        | Shyish | Améthyste  |\n| Ambrespectre      | Ghur   | Ambre      |\n| Luminante         | Hysh   | Lumière    |\n| Rubis igné        | Aqshy  | Flamboyant |\n| Pierre d'or       | Chamon | Doré       |\n| Cristal de brume  | Ulgu   | Gris       |\n| Vitaellum         | Ghyran | Jade       |\n\n# **Propriétés des pierres de pouvoir**\n\nLes pierres de pouvoir peuvent tenir dans la main. Leurs formes et couleurs varient, mais quiconque possède la Seconde Vue peut les identifier grâce à leur lueur intérieure. Celle-ci disparaît lorsque son énergie s'estompe – généralement au bout d'une année ou deux.\n\n- 0 **Lancer des Sorts :** Les pierres de pouvoir peuvent être utilisées pour améliorer de +3 DR le Test d'Incantation d'un Sort d'une couleur associée. La pierre doit être tenue dans la main du lanceur de Sorts et elle se désintègre après usage. Elle peut également être utilisée en même temps que des Composants, si le lanceur les tient dans l'autre main.\n- 0 **Lier des esprits :** Des élémentaires mineurs peuvent être liés à des pierres de pouvoir à l'aide du rituel page 33. Les élémentaires liés de cette manière conservent leur Talent *Empreint de (Vent)* (voir page 186), qui s'applique à présent aussi à la pierre.\n- 0 **Dispositifs magiques :** Une pierre de pouvoir, renfermant un élémentaire mineur lié (page 28), peut contenir un Sort de la même couleur que le vent magique utilisé pour la créer. Elle absorbe le Sort et il est gravé dans la mémoire de l'élémentaire. Pour libérer ce Sort, le lanceur doit tenir la pierre et énoncer le mot de pouvoir choisi par celui qui l'a inscrit. Ceci ne demande pas de Test d'Incantation. Le Sort fait effet comme s'il était lancé avec +0 DR et la pierre ne se désintègre pas après l'avoir libéré. Une fois lancé, l'élémentaire l'oublie.\n- 0 **Libérer des esprits liés :** Un élémentaire mineur lié à une pierre de pouvoir peut être libéré si elle est brisée. Il obéira au lanceur de Sorts qui l'a lié s'il se trouve à proximité, autrement il réagira comme l'entend le MJ. Les élémentaires mineurs ne vivent pas longtemps (voir page 28).",
+    "descRef": {
+      "book": "vents-de-la-magie",
+      "ch": "12",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "pierres-de-pouvoir",
+          "secOcc": 1,
+          "b0": 3,
+          "finSec": "proprietes-des-pierres-de-pouvoir",
+          "finSecOcc": 1,
+          "b1": 1,
+          "sum": "abdbdb00c55e9b67"
+        }
+      ]
+    },
     "price": null,
     "source": {
       "book": "vents-de-la-magie",
@@ -24812,7 +24997,22 @@
         "id": "magique"
       }
     ],
-    "desc": "| Pierre de pouvoir | Vent   | Collège    |\n|-------------------|--------|------------|\n| Saphir véritable  | Azyr   | Céleste    |\n| Mortegemme        | Shyish | Améthyste  |\n| Ambrespectre      | Ghur   | Ambre      |\n| Luminante         | Hysh   | Lumière    |\n| Rubis igné        | Aqshy  | Flamboyant |\n| Pierre d'or       | Chamon | Doré       |\n| Cristal de brume  | Ulgu   | Gris       |\n| Vitaellum         | Ghyran | Jade       |\n\n# **Propriétés des pierres de pouvoir**\n\nLes pierres de pouvoir peuvent tenir dans la main. Leurs formes et couleurs varient, mais quiconque possède la Seconde Vue peut les identifier grâce à leur lueur intérieure. Celle-ci disparaît lorsque son énergie s'estompe – généralement au bout d'une année ou deux.\n\n- 0 **Lancer des Sorts :** Les pierres de pouvoir peuvent être utilisées pour améliorer de +3 DR le Test d'Incantation d'un Sort d'une couleur associée. La pierre doit être tenue dans la main du lanceur de Sorts et elle se désintègre après usage. Elle peut également être utilisée en même temps que des Composants, si le lanceur les tient dans l'autre main.\n- 0 **Lier des esprits :** Des élémentaires mineurs peuvent être liés à des pierres de pouvoir à l'aide du rituel page 33. Les élémentaires liés de cette manière conservent leur Talent *Empreint de (Vent)* (voir page 186), qui s'applique à présent aussi à la pierre.\n- 0 **Dispositifs magiques :** Une pierre de pouvoir, renfermant un élémentaire mineur lié (page 28), peut contenir un Sort de la même couleur que le vent magique utilisé pour la créer. Elle absorbe le Sort et il est gravé dans la mémoire de l'élémentaire. Pour libérer ce Sort, le lanceur doit tenir la pierre et énoncer le mot de pouvoir choisi par celui qui l'a inscrit. Ceci ne demande pas de Test d'Incantation. Le Sort fait effet comme s'il était lancé avec +0 DR et la pierre ne se désintègre pas après l'avoir libéré. Une fois lancé, l'élémentaire l'oublie.\n- 0 **Libérer des esprits liés :** Un élémentaire mineur lié à une pierre de pouvoir peut être libéré si elle est brisée. Il obéira au lanceur de Sorts qui l'a lié s'il se trouve à proximité, autrement il réagira comme l'entend le MJ. Les élémentaires mineurs ne vivent pas longtemps (voir page 28).",
+    "descRef": {
+      "book": "vents-de-la-magie",
+      "ch": "12",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "pierres-de-pouvoir",
+          "secOcc": 1,
+          "b0": 3,
+          "finSec": "proprietes-des-pierres-de-pouvoir",
+          "finSecOcc": 1,
+          "b1": 1,
+          "sum": "abdbdb00c55e9b67"
+        }
+      ]
+    },
     "price": null,
     "source": {
       "book": "vents-de-la-magie",
@@ -24835,7 +25035,22 @@
         "id": "magique"
       }
     ],
-    "desc": "| Pierre de pouvoir | Vent   | Collège    |\n|-------------------|--------|------------|\n| Saphir véritable  | Azyr   | Céleste    |\n| Mortegemme        | Shyish | Améthyste  |\n| Ambrespectre      | Ghur   | Ambre      |\n| Luminante         | Hysh   | Lumière    |\n| Rubis igné        | Aqshy  | Flamboyant |\n| Pierre d'or       | Chamon | Doré       |\n| Cristal de brume  | Ulgu   | Gris       |\n| Vitaellum         | Ghyran | Jade       |\n\n# **Propriétés des pierres de pouvoir**\n\nLes pierres de pouvoir peuvent tenir dans la main. Leurs formes et couleurs varient, mais quiconque possède la Seconde Vue peut les identifier grâce à leur lueur intérieure. Celle-ci disparaît lorsque son énergie s'estompe – généralement au bout d'une année ou deux.\n\n- 0 **Lancer des Sorts :** Les pierres de pouvoir peuvent être utilisées pour améliorer de +3 DR le Test d'Incantation d'un Sort d'une couleur associée. La pierre doit être tenue dans la main du lanceur de Sorts et elle se désintègre après usage. Elle peut également être utilisée en même temps que des Composants, si le lanceur les tient dans l'autre main.\n- 0 **Lier des esprits :** Des élémentaires mineurs peuvent être liés à des pierres de pouvoir à l'aide du rituel page 33. Les élémentaires liés de cette manière conservent leur Talent *Empreint de (Vent)* (voir page 186), qui s'applique à présent aussi à la pierre.\n- 0 **Dispositifs magiques :** Une pierre de pouvoir, renfermant un élémentaire mineur lié (page 28), peut contenir un Sort de la même couleur que le vent magique utilisé pour la créer. Elle absorbe le Sort et il est gravé dans la mémoire de l'élémentaire. Pour libérer ce Sort, le lanceur doit tenir la pierre et énoncer le mot de pouvoir choisi par celui qui l'a inscrit. Ceci ne demande pas de Test d'Incantation. Le Sort fait effet comme s'il était lancé avec +0 DR et la pierre ne se désintègre pas après l'avoir libéré. Une fois lancé, l'élémentaire l'oublie.\n- 0 **Libérer des esprits liés :** Un élémentaire mineur lié à une pierre de pouvoir peut être libéré si elle est brisée. Il obéira au lanceur de Sorts qui l'a lié s'il se trouve à proximité, autrement il réagira comme l'entend le MJ. Les élémentaires mineurs ne vivent pas longtemps (voir page 28).",
+    "descRef": {
+      "book": "vents-de-la-magie",
+      "ch": "12",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "pierres-de-pouvoir",
+          "secOcc": 1,
+          "b0": 3,
+          "finSec": "proprietes-des-pierres-de-pouvoir",
+          "finSecOcc": 1,
+          "b1": 1,
+          "sum": "abdbdb00c55e9b67"
+        }
+      ]
+    },
     "price": null,
     "source": {
       "book": "vents-de-la-magie",
@@ -24858,7 +25073,22 @@
         "id": "magique"
       }
     ],
-    "desc": "| Pierre de pouvoir | Vent   | Collège    |\n|-------------------|--------|------------|\n| Saphir véritable  | Azyr   | Céleste    |\n| Mortegemme        | Shyish | Améthyste  |\n| Ambrespectre      | Ghur   | Ambre      |\n| Luminante         | Hysh   | Lumière    |\n| Rubis igné        | Aqshy  | Flamboyant |\n| Pierre d'or       | Chamon | Doré       |\n| Cristal de brume  | Ulgu   | Gris       |\n| Vitaellum         | Ghyran | Jade       |\n\n# **Propriétés des pierres de pouvoir**\n\nLes pierres de pouvoir peuvent tenir dans la main. Leurs formes et couleurs varient, mais quiconque possède la Seconde Vue peut les identifier grâce à leur lueur intérieure. Celle-ci disparaît lorsque son énergie s'estompe – généralement au bout d'une année ou deux.\n\n- 0 **Lancer des Sorts :** Les pierres de pouvoir peuvent être utilisées pour améliorer de +3 DR le Test d'Incantation d'un Sort d'une couleur associée. La pierre doit être tenue dans la main du lanceur de Sorts et elle se désintègre après usage. Elle peut également être utilisée en même temps que des Composants, si le lanceur les tient dans l'autre main.\n- 0 **Lier des esprits :** Des élémentaires mineurs peuvent être liés à des pierres de pouvoir à l'aide du rituel page 33. Les élémentaires liés de cette manière conservent leur Talent *Empreint de (Vent)* (voir page 186), qui s'applique à présent aussi à la pierre.\n- 0 **Dispositifs magiques :** Une pierre de pouvoir, renfermant un élémentaire mineur lié (page 28), peut contenir un Sort de la même couleur que le vent magique utilisé pour la créer. Elle absorbe le Sort et il est gravé dans la mémoire de l'élémentaire. Pour libérer ce Sort, le lanceur doit tenir la pierre et énoncer le mot de pouvoir choisi par celui qui l'a inscrit. Ceci ne demande pas de Test d'Incantation. Le Sort fait effet comme s'il était lancé avec +0 DR et la pierre ne se désintègre pas après l'avoir libéré. Une fois lancé, l'élémentaire l'oublie.\n- 0 **Libérer des esprits liés :** Un élémentaire mineur lié à une pierre de pouvoir peut être libéré si elle est brisée. Il obéira au lanceur de Sorts qui l'a lié s'il se trouve à proximité, autrement il réagira comme l'entend le MJ. Les élémentaires mineurs ne vivent pas longtemps (voir page 28).",
+    "descRef": {
+      "book": "vents-de-la-magie",
+      "ch": "12",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "pierres-de-pouvoir",
+          "secOcc": 1,
+          "b0": 3,
+          "finSec": "proprietes-des-pierres-de-pouvoir",
+          "finSecOcc": 1,
+          "b1": 1,
+          "sum": "abdbdb00c55e9b67"
+        }
+      ]
+    },
     "price": null,
     "source": {
       "book": "vents-de-la-magie",
@@ -24881,7 +25111,22 @@
         "id": "magique"
       }
     ],
-    "desc": "| Pierre de pouvoir | Vent   | Collège    |\n|-------------------|--------|------------|\n| Saphir véritable  | Azyr   | Céleste    |\n| Mortegemme        | Shyish | Améthyste  |\n| Ambrespectre      | Ghur   | Ambre      |\n| Luminante         | Hysh   | Lumière    |\n| Rubis igné        | Aqshy  | Flamboyant |\n| Pierre d'or       | Chamon | Doré       |\n| Cristal de brume  | Ulgu   | Gris       |\n| Vitaellum         | Ghyran | Jade       |\n\n# **Propriétés des pierres de pouvoir**\n\nLes pierres de pouvoir peuvent tenir dans la main. Leurs formes et couleurs varient, mais quiconque possède la Seconde Vue peut les identifier grâce à leur lueur intérieure. Celle-ci disparaît lorsque son énergie s'estompe – généralement au bout d'une année ou deux.\n\n- 0 **Lancer des Sorts :** Les pierres de pouvoir peuvent être utilisées pour améliorer de +3 DR le Test d'Incantation d'un Sort d'une couleur associée. La pierre doit être tenue dans la main du lanceur de Sorts et elle se désintègre après usage. Elle peut également être utilisée en même temps que des Composants, si le lanceur les tient dans l'autre main.\n- 0 **Lier des esprits :** Des élémentaires mineurs peuvent être liés à des pierres de pouvoir à l'aide du rituel page 33. Les élémentaires liés de cette manière conservent leur Talent *Empreint de (Vent)* (voir page 186), qui s'applique à présent aussi à la pierre.\n- 0 **Dispositifs magiques :** Une pierre de pouvoir, renfermant un élémentaire mineur lié (page 28), peut contenir un Sort de la même couleur que le vent magique utilisé pour la créer. Elle absorbe le Sort et il est gravé dans la mémoire de l'élémentaire. Pour libérer ce Sort, le lanceur doit tenir la pierre et énoncer le mot de pouvoir choisi par celui qui l'a inscrit. Ceci ne demande pas de Test d'Incantation. Le Sort fait effet comme s'il était lancé avec +0 DR et la pierre ne se désintègre pas après l'avoir libéré. Une fois lancé, l'élémentaire l'oublie.\n- 0 **Libérer des esprits liés :** Un élémentaire mineur lié à une pierre de pouvoir peut être libéré si elle est brisée. Il obéira au lanceur de Sorts qui l'a lié s'il se trouve à proximité, autrement il réagira comme l'entend le MJ. Les élémentaires mineurs ne vivent pas longtemps (voir page 28).",
+    "descRef": {
+      "book": "vents-de-la-magie",
+      "ch": "12",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "pierres-de-pouvoir",
+          "secOcc": 1,
+          "b0": 3,
+          "finSec": "proprietes-des-pierres-de-pouvoir",
+          "finSecOcc": 1,
+          "b1": 1,
+          "sum": "abdbdb00c55e9b67"
+        }
+      ]
+    },
     "price": null,
     "source": {
       "book": "vents-de-la-magie",
@@ -25043,7 +25288,20 @@
         "id": "maudit"
       }
     ],
-    "desc": "**Bienfait :** 3 Points d'Armure\n\n**Méfait :** fuite forcée **Déclencheur :** un Test de Calme échoué\n\n**Description :** Cette cotte de mailles semble lustrée jusqu'à un éclat brillant presque irréel. Elle donne 3 PA de protection au corps et aux bras.\n\nChaque fois que cette cotte de mailles maudite encaisse les dégâts d'un coup, le porteur doit effectuer un Test de Calme. Au premier coup, il s'agit d'un Test de **Calme Très Facile (+60)**. La difficulté augmente d'un cran à chaque coup suivant : un Test de **Calme Facile (+40)** pour le deuxième, un Test de **Calme Accessible (+20)** pour le troisième et ainsi de suite…\n\nSi le porteur échoue à un Test de Calme, il doit mettre fin au combat et fuir jusqu'à ce qu'il réussisse un Test de **Force Mentale Intermédiaire (+0)**. Tant que ce lâche est en fuite, la cotte de mailles ne donne pas de Points d'Armure contre les dégâts, ce qui peut le conduire à sa perte.",
+    "descRef": {
+      "book": "vents-de-la-magie",
+      "ch": "12",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "cotte-de-mailles-de-bravoure-usurpee",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 5,
+          "sum": "a2ed35dc261d2c5f"
+        }
+      ]
+    },
     "price": null,
     "source": {
       "book": "vents-de-la-magie",
@@ -25299,7 +25557,20 @@
         "id": "maudit"
       }
     ],
-    "desc": "**Bienfait :** +20 à la Compétence Corps à corps (Base), l'Atout *Taille*\n\n**Méfait :** l'épée se loge dans une armure\n\n**Déclencheur :** une attaque réussie avec +2 DR ou moins **Description :** Cette épée dentelée à une main est un objet manifestement antique, à la beauté gâchée par des filets noircis d'ichor au niveau de la base de la lame et de la garde. Ses possesseurs se sont servis de l'arme jusqu'à ce que l'un d'eux frappe et tue un sanguinaire, en la coinçant dans ce corps en lambeaux. Incapable de retirer la lame, le porteur mourut d'une façon horrible aux mains des cohortes du démon. La lame est condamnée à se remémorer encore et encore ces évènements tragiques. Elle possède l'Atout *Taille*, ce qui lui accorde la capacité unique de détruire des armures, du jamais vu pour une épée de cette taille. Elle semble également avoir été forgée avec un grand savoir-faire et accorde au porteur un bonus de +20 en Corps à corps (Base).\n\nÀ chaque frappe réussie avec cette épée maudite, 1 PA est retiré de l'armure de la victime à la Localisation obtenue, à l'instar de l'Atout *Taille*. Néanmoins, si l'attaque a +2 DR ou moins, alors l'épée se coince également au même endroit. Il faut une Action pour la retirer et un Test de **Force Difficile (−20)** au cours duquel la victime de la malédiction est extrêmement vulnérable aux attaques.\n\nSi l'adversaire ne porte pas d'armure, la lame maudite continue d'accorder +20 en Corps à corps (Base), mais, au premier Coup Critique qu'elle inflige, elle s'enfonce alors dans la chair et les os de l'opposant avec les mêmes effets que ceux listés plus haut.",
+    "descRef": {
+      "book": "vents-de-la-magie",
+      "ch": "12",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "epee-de-retenue",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 5,
+          "sum": "2c12c348ab247a61"
+        }
+      ]
+    },
     "price": null,
     "source": {
       "book": "vents-de-la-magie",
@@ -25379,7 +25650,20 @@
         "id": "a-enroulement"
       }
     ],
-    "desc": "**Bienfait :** +10 à la Compétence Corps à corps (Fléau)\n\n**Méfait :** attire plusieurs ennemis\n\n**Déclencheur :** n'importe quelle attaque avec ce fléau maudit\n\n**Description :** Ce fléau sans ornement augmente la Compétence de Corps à corps (Fléau) de 10, mais pour une curieuse raison, les ennemis du porteur se liguent tous contre lui. Deux opposants ou plus l'attaquent en priorité, même si cela suppose que d'autres Personnages se retrouvent sans adversaire. La supériorité numérique accorde aux attaquants un bonus pour toucher.\n\nLe porteur perd tous ses niveaux du Talent *Maîtrise du combat* quand il manie ce fléau.",
+    "descRef": {
+      "book": "vents-de-la-magie",
+      "ch": "12",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "fleau-d-attention-non-sollicitee",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 5,
+          "sum": "aace40f70cdd36a6"
+        }
+      ]
+    },
     "price": null,
     "source": {
       "book": "vents-de-la-magie",
@@ -25416,7 +25700,20 @@
         "id": "maudit"
       }
     ],
-    "desc": "**Bienfait :** le Talent *Frénésie* (**WFJDR**, page 138)\n\n**Méfait :** la *Frénésie* continue jusqu'à ce que le porteur soit désarmé, sonné ou inconscient\n\n**Déclencheur :** un Test de Force Mentale échoué après avoir provoqué des Blessures\n\n**Description :** Cette hache scintillante semble être de facture naine, en apparence du moins, et est constamment froide au toucher. On peut lire sur une inscription en Khazalid le long de son manche : *« Fureur incessante de Grimnir »*. Mais tout nain qui l'inspecte reconnaît immédiatement qu'elle n'a pas été créée par son peuple. Elle a été conçue à la place par des humains en Bretonnie et maudite par une Damoiselle.\n\nÀ chaque fois que cette hache provoque des Blessures, le Personnage doit effectuer un Test de **Force Mentale Intermédiaire (+0)** modifié de −10 par essai réalisé lors d'un seul Combat. Si le Personnage échoue au Test, il entre en Frénésie spéciale avec tous les effets habituels du Trait, listés à la page 190 de **WFJDR**. Cependant, cet état détestable ne s'arrête pas lorsque tous les ennemis ont été tués. Si ceux-ci viennent à manquer et que le Personnage soumis à cette *Frénésie* est toujours conscient, il doit attaquer l'être conscient le plus proche, quel qu'il soit. Il n'y a que trois moyens de libérer le Personnage de cette abominable *Frénésie* : le désarmer, le sonner ou le rendre inconscient.",
+    "descRef": {
+      "book": "vents-de-la-magie",
+      "ch": "12",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "hache-de-fureur-incessante",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 6,
+          "sum": "a54789a952ecb4ec"
+        }
+      ]
+    },
     "price": null,
     "source": {
       "book": "vents-de-la-magie",
@@ -25578,7 +25875,20 @@
         }
       }
     ],
-    "desc": "**Bienfait :** Atout *Empaleuse*\n\n**Méfait :** contracte une maladie aléatoire\n\n**Déclencheur :** quand les Poings provoquent un Coup critique\n\n**Description :** Ces coups-de-poing appartenaient à l'origine à un gladiateur volubile de Tilée qui avait un penchant pour les insultes en public. Un courtisan tiléen (et démoniste à ses heures perdues) l'a maudit lorsque l'une d'elles s'avéra abusive. L'arme semble avoir été conçue à partir d'une vieille matière cuivrée décolorée avec une patine que l'on ne peut pas retirer, quels que soient les efforts entrepris. Après examen détaillé, les endroits où les doigts serrent l'arme sont déchiquetés et irréguliers.\n\nToute attaque effectuée avec ces coups-de-poing bénéficie de l'Atout *Empaleuse*. En revanche, lorsqu'ils infligent un Coup critique, leur porteur contracte automatiquement une maladie qu'aucun Test ne peut éviter (voir tableau ci-dessous) – telle est la nature de cette malédiction.\n\nL'apparition est soudaine, en 1 ou 2 jours, et le plus souvent dans un cadre public ou social où sa fulgurance est source d'embarras ou d'humiliation. Contrairement aux maladies d'origine naturelle, celles engendrées par cette malédiction se résorbent dans les 24 heures, après que le Personnage ait eu au moins une interaction sociale gênante. À chaque utilisation de l'Atout *Empaleuse* des coups-de-poing au cours d'un combat, faites un lancer dans le tableau suivant :",
+    "descRef": {
+      "book": "vents-de-la-magie",
+      "ch": "12",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "poings-d-ignominie",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 6,
+          "sum": "4bcfcbcd10e9234c"
+        }
+      ]
+    },
     "price": null,
     "source": {
       "book": "vents-de-la-magie",
@@ -25605,7 +25915,28 @@
     "pa": null,
     "damage": null,
     "qualities": [],
-    "desc": "Gideon porte une bague en or sertie d'une pierre d'obsidienne noire à facettes.\n\nL'anneau aurait été forgé il y a près de trois cents ans, plusieurs décennies avant la fondation des Collèges de Magie. Son créateur, Kurtis Krammovic, souhaitait dissimuler sa nature magique aux personnes qui ne portaient pas les sorciers dans leur cœur en ces temps sombres. La Haute Astromancienne Filonia Perls de l'Ordre bleu l'a acquis en 2498 CI, lors d'une vente aux enchères privée d'artefacts magiques à Marienburg.\n\nTout démon portant l'anneau peut ignorer le Trait de créature Instable et ne peut pas être détecté par le Talent Seconde vue. De plus, comme la magie du démon ne peut pas être détectée par Seconde vue avant d'être lancée, ses sorts ne peuvent pas être dissipés par d'autres Personnages.\n\nLes mortels portant l'anneau gagnent à la place tous les effets du sort Aura ordinaire.\n\nMalheureusement, comme l'anneau est maintenant, et depuis de nombreuses années, imprégné des énergies démoniaques de Gideon, il est dangereux. Pour chaque mois pendant lequel il est porté par un mortel, un Test de **Résistance** à une exposition mineure à la Corruption doit être effectué. Cette souillure ne peut être supprimée que par de rares rituels et sorts de du Domaine de la Lumière.",
+    "descRef": {
+      "book": "ennemi-dans-l-ombre",
+      "ch": "11",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "anneau-d-opsianon",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "c0e4c3934f41c3e6"
+        },
+        {
+          "kind": "blocs",
+          "sec": "regles",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 2,
+          "sum": "0840cae4bf2c5a83"
+        }
+      ]
+    },
     "price": null,
     "source": {
       "book": "ennemi-dans-l-ombre",
@@ -29512,7 +29843,25 @@
           "sum": "856570732d89414e"
         }
       ]
-    }
+    },
+    "passive": [
+      {
+        "op": "skillDRBonus",
+        "skill": {
+          "id": "discretion"
+        },
+        "milieux": [
+          "prairie",
+          "foret",
+          "colline",
+          "marais",
+          "clairiere",
+          "jungle"
+        ],
+        "bonus": 2
+      }
+    ],
+    "maison": "Le terrain approprié à une tenue de feuillage est la prairie, la forêt, la colline, le marais, la clairière et la jungle. Valeur maison révisable."
   },
   {
     "id": "gibier-poisson",
@@ -29555,7 +29904,8 @@
       "difficulty": "intermediaire",
       "depouille": {
         "id": "depouille-poisson"
-      }
+      },
+      "peche": true
     },
     "maison": "Encombrement posé sur le repère Poulet, Enc 1 (LDB 70 l.24). Absent de la table des terrains (DSLF 124 l.30-39) : il se pêche dans tous ces milieux, à la Difficulté Intermédiaire. Valeur maison révisable.",
     "source": {
@@ -29925,7 +30275,8 @@
       "difficulty": "complexe",
       "depouille": {
         "id": "depouille-sanglier"
-      }
+      },
+      "noble": true
     },
     "maison": "Encombrement posé sur le repère du passager de taille humaine, Enc 10 (LDB 61 l.17). Valeur maison révisable.",
     "source": {
@@ -30073,7 +30424,8 @@
       "difficulty": "difficile",
       "depouille": {
         "id": "depouille-petit-cerf"
-      }
+      },
+      "noble": true
     },
     "maison": "Encombrement posé sur le repère du passager de taille humaine, Enc 10 (LDB 61 l.17). Valeur maison révisable.",
     "source": {
@@ -30121,7 +30473,8 @@
       "difficulty": "tresDifficile",
       "depouille": {
         "id": "depouille-grand-cerf"
-      }
+      },
+      "noble": true
     },
     "maison": "Encombrement posé sur le repère du passager de taille humaine, Enc 10 (LDB 61 l.17). Valeur maison révisable.",
     "source": {
@@ -32552,5 +32905,54 @@
       "page": 31,
       "note": "EERC 033 l.15"
     }
+  },
+  {
+    "id": "feu-dragon",
+    "type": "trappings",
+    "label": "Feu-dragon",
+    "accord": "masculin",
+    "packSize": 12,
+    "categorie": "ammunition",
+    "subType": {
+      "id": "feu-dragon"
+    },
+    "enc": 0,
+    "availability": "rare",
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "descRef": {
+      "book": "lords-of-stone-and-steel",
+      "ch": "42",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "concoct-drakefire",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "ec6e351fc675e3ce"
+        }
+      ]
+    },
+    "price": {
+      "gold": 1,
+      "silver": 0,
+      "brass": 0
+    },
+    "source": {
+      "book": "lords-of-stone-and-steel",
+      "page": 66,
+      "note": "LSS 42 l.77"
+    },
+    "alsoIn": [
+      {
+        "book": "guide-des-nains",
+        "page": 93,
+        "quote": "12 shots of Drakefire can either be purchased for 1GC"
+      }
+    ]
   }
 ]

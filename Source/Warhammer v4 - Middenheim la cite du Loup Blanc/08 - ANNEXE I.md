@@ -50,18 +50,18 @@ Il existe une Ligue de Middenball, composée d'équipes issues de l'ensemble de 
 
 Le simple fait de mentionner des règles irrite les puristes, qui se souviennent encore de l'époque où les matches ne consistaient qu'en une mêlée continue, et où le fait de marquer des buts n'était qu'un objectif secondaire. Les événements qui suivent les règles CUSM doivent se jouer comme suit.
 
-- 0 *Le jeu se joue entre 2 équipes de 11 joueurs ; 2 joueurs supplémentaires peuvent remplacer des joueurs qui quittent le terrain.*
-- 0 *Le terrain mesure 60 mètres de long sur 25 mètres de large. Des buts de 3,5 mètres de large sur 2 mètres de haut sont placés à chaque extrémité.*
-- 0 *Avant le début de la partie, au début de chaque mi-temps et après qu'un but est marqué, les équipes doivent occuper leur propre moitié de terrain.*
-- 0 *La balle est placée au centre du terrain au début de la partie, et le match commence au coup de sifflet.*
-- 0 *Les balles réglementaires sont fabriquées en cuir et rembourrées de plumes. Leur circonférence ne doit pas dépasser 60 cm et elles ne doivent pas peser plus d'un demi-kilo.*
-- 0 *Les matches durent deux mi-temps de 30 minutes chacune, avec une interruption de 15 minutes à la mi-temps. En cas d'égalité à la fin du temps réglementaire, deux prolongations de 10 minutes chacune sont jouées.*
-- 0 *Les armes sont interdites et les joueurs ne sont autorisés à porter comme armure métallique qu'une coiffe de mailles.*
-- 0 *Aucun sort et aucune bénédiction ne peuvent être utilisés pour affecter le déroulement du jeu.*
-- 0 *Une zone appelée le box, qui mesure 3,5 mètres de large et 1,2 mètre de profondeur, est tracée directement devant le but. Cette zone ne peut être occupée que par un seul joueur défensif à la fois (généralement appelé le Gardien).*
-- 0 *Il est interdit de s'attaquer à un joueur déjà à terre.*
-- 0 *Si une partie de l'anatomie d'un joueur attaquant se trouve au contact de la balle au moment où elle passe la ligne de but, le but n'est pas valide.*
-- 0 S'il s'avère nécessaire d'enterrer un joueur décédé en cours de jeu, cela doit se faire sans entraver le bon déroulement de la partie.
+- *Le jeu se joue entre 2 équipes de 11 joueurs ; 2 joueurs supplémentaires peuvent remplacer des joueurs qui quittent le terrain.*
+- *Le terrain mesure 60 mètres de long sur 25 mètres de large. Des buts de 3,5 mètres de large sur 2 mètres de haut sont placés à chaque extrémité.*
+- *Avant le début de la partie, au début de chaque mi-temps et après qu'un but est marqué, les équipes doivent occuper leur propre moitié de terrain.*
+- *La balle est placée au centre du terrain au début de la partie, et le match commence au coup de sifflet.*
+- *Les balles réglementaires sont fabriquées en cuir et rembourrées de plumes. Leur circonférence ne doit pas dépasser 60 cm et elles ne doivent pas peser plus d'un demi-kilo.*
+- *Les matches durent deux mi-temps de 30 minutes chacune, avec une interruption de 15 minutes à la mi-temps. En cas d'égalité à la fin du temps réglementaire, deux prolongations de 10 minutes chacune sont jouées.*
+- *Les armes sont interdites et les joueurs ne sont autorisés à porter comme armure métallique qu'une coiffe de mailles.*
+- *Aucun sort et aucune bénédiction ne peuvent être utilisés pour affecter le déroulement du jeu.*
+- *Une zone appelée le box, qui mesure 3,5 mètres de large et 1,2 mètre de profondeur, est tracée directement devant le but. Cette zone ne peut être occupée que par un seul joueur défensif à la fois (généralement appelé le Gardien).*
+- *Il est interdit de s'attaquer à un joueur déjà à terre.*
+- *Si une partie de l'anatomie d'un joueur attaquant se trouve au contact de la balle au moment où elle passe la ligne de but, le but n'est pas valide.*
+- S'il s'avère nécessaire d'enterrer un joueur décédé en cours de jeu, cela doit se faire sans entraver le bon déroulement de la partie.
 
 
 ### <span id="page-146-0" data-folio="144"></span>**Règles de base pour les matches rapides**
@@ -89,8 +89,8 @@ La phase d'équipe détermine la performance générale de chaque équipe. Avant
 
 Chaque équipe comporte deux statistiques : A (pour Athlétisme) et B (pour Brutalité).
 
-- 0 A (Athlétisme) = 2 par Athlète et 1 par Brute ou Nain
-- 0 B (Brutalité) = 2 par Brute ou Nain et 1 par Athlète
+- A (Athlétisme) = 2 par Athlète et 1 par Brute ou Nain
+- B (Brutalité) = 2 par Brute ou Nain et 1 par Athlète
 
 Si un Personnage souhaite prendre la place d'un joueur de Middenball, il peut choisir de jouer le rôle d'une Brute si sa Compétence de Corps à corps (Bagarre) est supérieure ou égale à 50, ou d'un Athlète si sa Compétence d'Athlétisme est supérieure ou égale à 50. Il ne peut pas choisir de jouer les deux rôles, et s'il ne passe aucun des deux seuils de Compétence, il ajoute seulement 1 aux scores d'Athlétisme et de Brutalité de l'équipe.
 
@@ -164,10 +164,10 @@ Lancez un d100 et ajoutez le score B de l'équipe à domicile, puis soustrayez l
 
 Une fois que la phase d'équipe est terminée, la phase de mouvement commence. Le MJ se concentre sur les joueurs importants et détermine comment ils évoluent. Le nombre de joueurs concernés est à la discrétion du MJ, mais il est recommandé d'utiliser un nombre réduit afin de limiter la complexité. Les joueurs suivants doivent cependant être pris en compte.
 
-- 0 Tout Personnage Joueur impliqué dans le match.
-- 0 Le joueur en possession de la balle.
-- 0 Un joueur de l'équipe adverse pour chaque Personnage et/ ou le joueur en possession de la balle.
-- 0 Les Joueurs libres sont déterminés en fonction du résultat de la phase d'équipes.
+- Tout Personnage Joueur impliqué dans le match.
+- Le joueur en possession de la balle.
+- Un joueur de l'équipe adverse pour chaque Personnage et/ ou le joueur en possession de la balle.
+- Les Joueurs libres sont déterminés en fonction du résultat de la phase d'équipes.
 
 ### COUP D'ENVOI
 

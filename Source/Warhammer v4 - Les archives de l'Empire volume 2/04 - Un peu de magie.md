@@ -72,7 +72,7 @@ Notez que les objets hautement personnalisés tels que les bâtons, les talisman
 
 ## DÉSENCHANTÉ
 
-0 Hier, Manfred Blute a été arrêté pour vente de faux artefacts magiques. Les autorités cherchent son complice, un individu suspect dont personne ne peut se rappeler le moindre détail, sinon qu'il portait une longue cape. Les clients en colère de Manfred s'en prennent maintenant à sa famille, qui cherche désespérément de l'aide pour prouver son innocence. Les artefacts sont bel et bien magiques, il faut simplement les manipuler de la bonne façon. La femme de Manfred, Lotte, fait appel du groupe pour retrouver le complice et prouver aux autorités l'authenticité des marchandises et l'honnêteté de son mari. Mais le temps presse.
+- Hier, Manfred Blute a été arrêté pour vente de faux artefacts magiques. Les autorités cherchent son complice, un individu suspect dont personne ne peut se rappeler le moindre détail, sinon qu'il portait une longue cape. Les clients en colère de Manfred s'en prennent maintenant à sa famille, qui cherche désespérément de l'aide pour prouver son innocence. Les artefacts sont bel et bien magiques, il faut simplement les manipuler de la bonne façon. La femme de Manfred, Lotte, fait appel du groupe pour retrouver le complice et prouver aux autorités l'authenticité des marchandises et l'honnêteté de son mari. Mais le temps presse.
 
 #### **Le temps et l'argent**
 

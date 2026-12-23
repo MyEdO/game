@@ -172,15 +172,19 @@ export const qualityRefSchema = affinerAvecCatalogues(refIndicee('quality'), (li
 });
 export type QualityRef = z.infer<typeof qualityRefSchema>;
 
-/** L'animal qu'un chasseur vise et dépèce. DSLF 124 l.7-22, l.30-39 */
+/** L'animal qu'un chasseur vise et dépèce. DSLF 122 l.11 ; DSLF 124 l.7-22, l.30-39 ; MSRC 09 l.110 */
 export const gibierSchema = nommerChamps(z.strictObject({
   jours: z.int().min(1),
   difficulty: difficultySchema,
   depouille: ref('trapping').optional(),
+  peche: z.literal(true).optional(),
+  noble: z.literal(true).optional(),
 }), {
   jours: { label: 'Jours de nourriture', hint: 'Les rations d’un jour que rend l’animal dépecé' },
   difficulty: { label: 'Difficulté de chasse', hint: 'La Difficulté du Test de Survie en extérieur qui le vise' },
   depouille: { label: 'Dépouille', hint: 'Ce que le dépeçage laisse à garder ou à vendre, en plus de la viande' },
+  peche: { label: 'Se pêche', hint: 'Les bêtes de chasse n’aident pas à le prendre' },
+  noble: { label: 'Gibier noble', hint: 'Réservé aux seigneurs, il peuple leurs terres gardées' },
 });
 
 /** Une pénalité de port d'armure à une Compétence, d'une pièce ou de son type d'armure : en pourcentage (`valeur`) ou

@@ -27,8 +27,8 @@ Ormil Schwartzwasser en est le nouveau propriétaire. Le brochet du Stir tatoué
 
 # À FLOT
 
-- 0 D'après la rumeur, la cabine d'Ormil contient un coffre qui renferme cent couronnes ; il le garde en cas d'opportunité d'accord commercial intéressant. Les adeptes de Ranald d'Altdorf, qui ne portent pas le contrebandier dans leur cœur, peuvent tout à fait suggérer à un Personnage de le lui dérober.
-- 0 Les chefs de guerre des Poissons préfèrent se débarrasser des indésirables en les jetant dans le Reik. Il n'est pas si rare qu'Ormil doive emmener un malheureux avec lui sur son bateau sans intention de le ramener à terre. Les Personnages qui voient quelqu'un se faire jeter du pont sont traqués par les Poissons, à moins qu'ils promettent le silence absolu.
+- D'après la rumeur, la cabine d'Ormil contient un coffre qui renferme cent couronnes ; il le garde en cas d'opportunité d'accord commercial intéressant. Les adeptes de Ranald d'Altdorf, qui ne portent pas le contrebandier dans leur cœur, peuvent tout à fait suggérer à un Personnage de le lui dérober.
+- Les chefs de guerre des Poissons préfèrent se débarrasser des indésirables en les jetant dans le Reik. Il n'est pas si rare qu'Ormil doive emmener un malheureux avec lui sur son bateau sans intention de le ramener à terre. Les Personnages qui voient quelqu'un se faire jeter du pont sont traqués par les Poissons, à moins qu'ils promettent le silence absolu.
 
 
 <span id="page-132-0" data-folio="130"></span># **Kommission pour la sécurité publique**
@@ -39,12 +39,12 @@ Les lois sont basées sur les codes de conduite appliqués par les débardeurs, 
 
 # LA SANTÉ ET LA SÉCURITÉ HORS DE CONTRÔLE
 
-- 0 En réalité, l'île est contrôlée par le chef de guerre qui a le plus de bras à sa disposition à un instant t. Quand on a de l'argent, il est facile de tirer profit du libéralisme commercial prôné par la Kommission. Les querelles entre débardeurs sont souvent résolues avec une poignée de main, mais ceux qui ont le malheur d'offenser un chef se retrouvent souvent jetés dans le Reik malgré tout.
-- 0 La Kommission demande aux Personnages de mener l'enquête. À son grand embarras, des larmes s'écoulent chaque matin des yeux de la figure de proue de Verena. Les membres de la Kommission suspectent un acte de sabotage. Ils ont raison. Un sorciers de l'île utilise le sort de magie mineure Source pour protester symboliquement contre les erreurs judiciaires.
+- En réalité, l'île est contrôlée par le chef de guerre qui a le plus de bras à sa disposition à un instant t. Quand on a de l'argent, il est facile de tirer profit du libéralisme commercial prôné par la Kommission. Les querelles entre débardeurs sont souvent résolues avec une poignée de main, mais ceux qui ont le malheur d'offenser un chef se retrouvent souvent jetés dans le Reik malgré tout.
+- La Kommission demande aux Personnages de mener l'enquête. À son grand embarras, des larmes s'écoulent chaque matin des yeux de la figure de proue de Verena. Les membres de la Kommission suspectent un acte de sabotage. Ils ont raison. Un sorciers de l'île utilise le sort de magie mineure Source pour protester symboliquement contre les erreurs judiciaires.
 
 # VOUIVRE OU MOURIR, IL FAUT CHOISIR
 
-0 Le frère Belada est soumis à de fortes pressions des Poissons : ils veulent qu'il le laisse voler le crâne de vouivre du Temple de Lothar pour le revendre. Ils promettent que l'argent de la vente servira à faire avancer « la cause ». Belada est persuadé que « la cause » en question consiste à alourdir leur bourse. Il espère que les Personnages peuvent l'aider à protéger le temple de la cupidité des Poissons.
+- Le frère Belada est soumis à de fortes pressions des Poissons : ils veulent qu'il le laisse voler le crâne de vouivre du Temple de Lothar pour le revendre. Ils promettent que l'argent de la vente servira à faire avancer « la cause ». Belada est persuadé que « la cause » en question consiste à alourdir leur bourse. Il espère que les Personnages peuvent l'aider à protéger le temple de la cupidité des Poissons.
 
 # **L'Anguille affamée**
 
@@ -54,8 +54,8 @@ L'Anguille affamée est l'une d'entre elles : on y distribue des bols de ragoût
 
 ### DES ENNUIS SUR LE FEU
 
-- 0 Katya et Heidi sont des agents de la LAPIN. Elles prennent note de ce qui se dit dans leur cantine et rapportent tout ce qui paraît suspect à la Kommission pour la sécurité publique.
-- 0 Katya est une révolutionnaire pleine de principes ; elle a récemment constaté un enthousiasme anormal chez ses clients pour leur bol de ragoût matinal. Elle met cela sur le compte de la faim et des difficultés du quotidien. Elle serait très fâchée d'apprendre que Heidi ajoute du délice de Ranald dans le chaudron pour encourager la consommation.
+- Katya et Heidi sont des agents de la LAPIN. Elles prennent note de ce qui se dit dans leur cantine et rapportent tout ce qui paraît suspect à la Kommission pour la sécurité publique.
+- Katya est une révolutionnaire pleine de principes ; elle a récemment constaté un enthousiasme anormal chez ses clients pour leur bol de ragoût matinal. Elle met cela sur le compte de la faim et des difficultés du quotidien. Elle serait très fâchée d'apprendre que Heidi ajoute du délice de Ranald dans le chaudron pour encourager la consommation.
 
 # **Le Temple du vaillant Lothar**
 
@@ -80,13 +80,13 @@ Les fidèles se rassemblent dans la cave, où règne une atmosphère beaucoup pl
 
 ### LA MÉTHODE DE BORCHBACH
 
-- 0 Klove a le privilège d'être le seul prêtre de Borchbach reconnu pour ses miracles. Par bien des aspects, c'est un visionnaire et un précurseur de la foi. Il a accumulé toute une collection de savoirs et de principes provenant d'une multitude de sources. Il pourrait initier un Personnage aux mystères de son dieu, s'il parvient à gagner sa confiance.
-- 0 Klove est appelé « la Guêpe » parce que ses piques sont douloureuses et imparables. Après avoir entendu ses opinions sur les vertus de la marqueterie bretonnienne vicieusement raillées par le prêtre, Lise-Perry de l'Escalier de Quenelles est en quête de vengeance. Elle récompenserait généreusement tout Personnage qui arriverait à ridiculiser Klove dans une joute verbale en public.
+- Klove a le privilège d'être le seul prêtre de Borchbach reconnu pour ses miracles. Par bien des aspects, c'est un visionnaire et un précurseur de la foi. Il a accumulé toute une collection de savoirs et de principes provenant d'une multitude de sources. Il pourrait initier un Personnage aux mystères de son dieu, s'il parvient à gagner sa confiance.
+- Klove est appelé « la Guêpe » parce que ses piques sont douloureuses et imparables. Après avoir entendu ses opinions sur les vertus de la marqueterie bretonnienne vicieusement raillées par le prêtre, Lise-Perry de l'Escalier de Quenelles est en quête de vengeance. Elle récompenserait généreusement tout Personnage qui arriverait à ridiculiser Klove dans une joute verbale en public.
 
 ### C'EST LACHS ÇA SE COMPLIQUE.
 
-- 0 Lachs, un homme énergique mais corpulent, essaye de développer de nouveaux marchés sur l'île. Il a vendu des propriétés en bord de rive à Hartigan Fulk, un magnat du Wissenland, dans l'espoir que l'investisseur y apporte la prospérité et renforce les efforts d'indépendance de l'île. Cette association a détruit la réputation de Lachs. Fulk est un propriétaire terrien dont la tyrannie et la méchanceté n'ont rien à envier aux gangs de la ville. Lachs cherche des Personnages capables de forcer Fulk à quitter l'île.
-- 0 Stör est une femme acariâtre, qui a les lèvres fines et porte une perruque rousse d'un goût douteux. Elle en est venue à détester son partenaire, qu'elle juge grossier et ridicule. Elle a payé une horde d'insulaires pour l'accuser d'indécence publique. Bien que Lachs soit connu pour être libidineux, son comportement n'a jamais franchi le seuil de l'illégalité. Stör engage les Personnages pour trouver des ragots embarrassants sur son partenaire, ou pour en fabriquer de toute pièce s'il le faut.
+- Lachs, un homme énergique mais corpulent, essaye de développer de nouveaux marchés sur l'île. Il a vendu des propriétés en bord de rive à Hartigan Fulk, un magnat du Wissenland, dans l'espoir que l'investisseur y apporte la prospérité et renforce les efforts d'indépendance de l'île. Cette association a détruit la réputation de Lachs. Fulk est un propriétaire terrien dont la tyrannie et la méchanceté n'ont rien à envier aux gangs de la ville. Lachs cherche des Personnages capables de forcer Fulk à quitter l'île.
+- Stör est une femme acariâtre, qui a les lèvres fines et porte une perruque rousse d'un goût douteux. Elle en est venue à détester son partenaire, qu'elle juge grossier et ridicule. Elle a payé une horde d'insulaires pour l'accuser d'indécence publique. Bien que Lachs soit connu pour être libidineux, son comportement n'a jamais franchi le seuil de l'illégalité. Stör engage les Personnages pour trouver des ragots embarrassants sur son partenaire, ou pour en fabriquer de toute pièce s'il le faut.
 
 
 Fils de pêcheur dans le Quartier Est d'Altdorf, Arnold Schtimmer savait qu'il avait peu de chances de devenir riche et influent, mais ça ne l'a pas empêché de développer une obsession pour le pouvoir. Il a compris que le pouvoir du corps pouvait être déterminant, et il s'y est tenu. Il est devenu fort, vicieux, et cupide. Il est vicieux, cupide, et obsédé par les droits de pêche. Il nageait jusqu'au bateau de ses rivaux alors qu'ils pêchaient de nuit, et les faisaient tomber par-dessus bord pour les noyer. D'après la légende, il aurait développé un goût pour la chair humaine. Les bénédictions de Tzeentch ont altéré son apparence. Ses jambes ont fusionné pour former une grande nageoire, ses bras se sont atrophiés, son visage a pris la forme allongée d'une tête de brochet du Stir, et sa mâchoire s'est remplie de crocs acérés.
@@ -140,8 +140,8 @@ Les Vieux quais jouent un rôle majeur dans l'économie parallèle d'Altdorf, po
 
 ### LA PÊCHE À L'AVENTURE
 
-- 0 Les Poissons sont toujours à la recherche de gros bras pour soulever des charges lourdes. Il y a toujours des marchandises à déplacer quelque part. Le salaire est maigre, mais le travail est constant. Ce n'est pas l'aventure qui manque. Le conflit entre les Poissons et les Crochets, la contrebande, les cargaisons et les passagers mystérieux, les barges remplies de marchandises illégales, les incendies sur des bateaux dont il faut sauver le contenu…
-- 0 Le noble Jürgen Vasser a fait tomber un bijou de famille dans les eaux qui entourent les Vieux quais. Il est prêt à offrir 50 couronnes d'or pour le retrouver. Mais comment s'y prendre ? Est-ce que les Personnages peuvent utiliser leurs compétences et leur ingéniosité pour repêcher l'objet perdu, ou auront-ils la chance de tomber sur un pêcheur qui vient de trouver une amulette brillante dans l'estomac d'un brochet ?
+- Les Poissons sont toujours à la recherche de gros bras pour soulever des charges lourdes. Il y a toujours des marchandises à déplacer quelque part. Le salaire est maigre, mais le travail est constant. Ce n'est pas l'aventure qui manque. Le conflit entre les Poissons et les Crochets, la contrebande, les cargaisons et les passagers mystérieux, les barges remplies de marchandises illégales, les incendies sur des bateaux dont il faut sauver le contenu…
+- Le noble Jürgen Vasser a fait tomber un bijou de famille dans les eaux qui entourent les Vieux quais. Il est prêt à offrir 50 couronnes d'or pour le retrouver. Mais comment s'y prendre ? Est-ce que les Personnages peuvent utiliser leurs compétences et leur ingéniosité pour repêcher l'objet perdu, ou auront-ils la chance de tomber sur un pêcheur qui vient de trouver une amulette brillante dans l'estomac d'un brochet ?
 
 
 <span id="page-136-0" data-folio="134"></span># **La Place des bougies**
@@ -152,13 +152,13 @@ Des bougies et des bars de savons sont vendus en gros aux Poissons, qui les tran
 
 # L'AMBRE GRIS
 
-0 Le quartier fait face à une série de disparitions, et les indices mènent nos aventuriers à la Place des bougies. Les victimes ont-elles été capturées et forcées à travailler dans les ateliers à bougies ou les fosses de soude caustique ? Ou bien y a-t-il une raison encore plus perturbante derrière ces kidnappings ? Après tout, de nombreux cultistes sont prêts à payer de belles sommes pour un certain type de bougie utilisé dans leurs rituels blasphématoires : celles faites à partir de graisse humaine.
+- Le quartier fait face à une série de disparitions, et les indices mènent nos aventuriers à la Place des bougies. Les victimes ont-elles été capturées et forcées à travailler dans les ateliers à bougies ou les fosses de soude caustique ? Ou bien y a-t-il une raison encore plus perturbante derrière ces kidnappings ? Après tout, de nombreux cultistes sont prêts à payer de belles sommes pour un certain type de bougie utilisé dans leurs rituels blasphématoires : celles faites à partir de graisse humaine.
 
-0 Johannes Gutgeruch, un marchand qui vend des chandelles et du savon de luxe aux nobles d'Altdorf, approche les Personnages. Il a entendu parler d'une baleine à cornes monstrueuse, appelée Béhémoth, et de l'ambre gris très odorant qu'elle produit. Il est prêt à payer des centaines de couronnes d'or pour quelques kilos de cette substance. Tout ce que les Personnages ont à faire, c'est d'en trouver.
+- Johannes Gutgeruch, un marchand qui vend des chandelles et du savon de luxe aux nobles d'Altdorf, approche les Personnages. Il a entendu parler d'une baleine à cornes monstrueuse, appelée Béhémoth, et de l'ambre gris très odorant qu'elle produit. Il est prêt à payer des centaines de couronnes d'or pour quelques kilos de cette substance. Tout ce que les Personnages ont à faire, c'est d'en trouver.
 
 ### DES FLEURS POUR BLUMENTHAL
 
-0 Kristina Blumenthal est une marchande qui vend des fleurs importées de Marienburg. Ses bouquets doivent atteindre ses clients dans le meilleur état possible, mais Kristina ne peut pas payer la livraison rapide au prix exigé par Otto Pentzlerr, le magnat du transport. Les Personnages peuvent-ils trouver un bateau et l'aider à livrer ses fleurs à temps ? Et y arriveront-ils sans attirer l'attention de Pentzlerr et ses associés ?
+- Kristina Blumenthal est une marchande qui vend des fleurs importées de Marienburg. Ses bouquets doivent atteindre ses clients dans le meilleur état possible, mais Kristina ne peut pas payer la livraison rapide au prix exigé par Otto Pentzlerr, le magnat du transport. Les Personnages peuvent-ils trouver un bateau et l'aider à livrer ses fleurs à temps ? Et y arriveront-ils sans attirer l'attention de Pentzlerr et ses associés ?
 
 # **Les Prêteurs sur gages de Schuld**
 
@@ -168,7 +168,7 @@ Ceux qui ont besoin d'argent peuvent tenter leur chance chez Ralf Schuld, l'un d
 
 ### ON LE PREND OU PAS ?
 
-0 Les Personnages sont à la recherche d'un certain objet ; ils savent que Ralf Schuld l'a en sa possession. Il se trouve dans sa chambre forte. Ils doivent élaborer un plan génial pour mettre la main dessus, étant donné que Schult le réserve déjà pour quelqu'un.
+- Les Personnages sont à la recherche d'un certain objet ; ils savent que Ralf Schuld l'a en sa possession. Il se trouve dans sa chambre forte. Ils doivent élaborer un plan génial pour mettre la main dessus, étant donné que Schult le réserve déjà pour quelqu'un.
 
 # **Les Bateaux d'Otto**
 
@@ -185,7 +185,7 @@ Bosco et ses hommes s'occupent rapidement et discrètement des tricheurs et de c
 
 ## COMPTER LES CARTES
 
-0 Bosco est persuadé qu'un gang d'escrocs triche aux cartes chez lui, mais il ignore comment ils s'y prennent. Il récompensera généreusement les Personnages qui identifieront les tricheurs et révéleront leur méthode. La vérité, c'est que le parieur qui enchaîne les victoires improbables est accro à la liqueur de rêves, et reçoit des visions prophétiques qui l'aident à placer ses paris. Il oublie souvent de regarder ses cartes, et gagne quand même. Ses adversaires sont furieux.
+- Bosco est persuadé qu'un gang d'escrocs triche aux cartes chez lui, mais il ignore comment ils s'y prennent. Il récompensera généreusement les Personnages qui identifieront les tricheurs et révéleront leur méthode. La vérité, c'est que le parieur qui enchaîne les victoires improbables est accro à la liqueur de rêves, et reçoit des visions prophétiques qui l'aident à placer ses paris. Il oublie souvent de regarder ses cartes, et gagne quand même. Ses adversaires sont furieux.
 
 # LE TOURNOI D'ALTDORF
 
@@ -271,7 +271,7 @@ Le Quai des Boucher est en territoire Crochet. Les débardeurs et les dresseurs 
 
 ### LE RETOUR DE LA COURONNE
 
-0 La Couronne rouge a l'intention de faire entrer des hommes-bêtes dans la ville en les cachant dans une barge pleine de bétail. À trois kilomètres en aval sur le Talabec, ils ont tué un batelier et dissimulé 29 Gors sous sédatif parmi ses vaches. Une fois au Quai des bouchers, un sort de magie mineure suffira à éveiller les Gors et à les faire semer la terreur et le chaos dans le Quartier Est.
+- La Couronne rouge a l'intention de faire entrer des hommes-bêtes dans la ville en les cachant dans une barge pleine de bétail. À trois kilomètres en aval sur le Talabec, ils ont tué un batelier et dissimulé 29 Gors sous sédatif parmi ses vaches. Une fois au Quai des bouchers, un sort de magie mineure suffira à éveiller les Gors et à les faire semer la terreur et le chaos dans le Quartier Est.
 
 
 <span id="page-141-0" data-folio="139"></span># **Le Donjon des indigents**
@@ -286,7 +286,7 @@ Mais le Capitaine Udern cherche à établir sa réputation. Il a renforcé les p
 
 ### LA BOISSON DES BRAVES
 
-0 Les vétérans du Donjon des indigents prétendent que les criminels de Reikerbahn boivent une infusion magique qui les rend plus redoutables au combat. Un mystérieux adepte de la Foi antique habiterait dans le quartier des Vieux quais, et y concocterait sa potion. Le Captaine Udern n'est pas convaincu, mais il aimerait que quelqu'un aille mener l'enquête, et voler la recette si elle existe.
+- Les vétérans du Donjon des indigents prétendent que les criminels de Reikerbahn boivent une infusion magique qui les rend plus redoutables au combat. Un mystérieux adepte de la Foi antique habiterait dans le quartier des Vieux quais, et y concocterait sa potion. Le Captaine Udern n'est pas convaincu, mais il aimerait que quelqu'un aille mener l'enquête, et voler la recette si elle existe.
 
 # **L'Asile de nuit et cantine d'Emmanuel**
 
@@ -298,7 +298,7 @@ Le propriétaire de cette cantine, Emmanuel D'Artoigne, est un « chevalier des 
 
 ### UNE LONGUE NUIT
 
-0 Certains bols de bouillie spéciale portent bien leur nom. La semaine dernière, une mendiante a trouvé une oreille coupée dans son bol, ornée d'une boucle d'oreille en argent. Emmanuel gagne aussi de l'argent la nuit en louant le sol de sa cantine pour deux sous de cuivres. Le sol est dur, froid, humide, et les occupants doivent amener leur propre literie. Mais au moins, ils ont un toit au-dessus de la tête, et une porte verrouillée entre eux le Quartier Est. Le matin, on leur sert un bol tout frais de bouillie, mais les plus observateurs remarquent qu'il y a toujours un ou deux lits qui ont perdu leur dormeur.
+- Certains bols de bouillie spéciale portent bien leur nom. La semaine dernière, une mendiante a trouvé une oreille coupée dans son bol, ornée d'une boucle d'oreille en argent. Emmanuel gagne aussi de l'argent la nuit en louant le sol de sa cantine pour deux sous de cuivres. Le sol est dur, froid, humide, et les occupants doivent amener leur propre literie. Mais au moins, ils ont un toit au-dessus de la tête, et une porte verrouillée entre eux le Quartier Est. Le matin, on leur sert un bol tout frais de bouillie, mais les plus observateurs remarquent qu'il y a toujours un ou deux lits qui ont perdu leur dormeur.
 
 
 <span id="page-142-0" data-folio="140"></span># **Les Gardes de Gudrun**
@@ -313,7 +313,7 @@ La protection des gardes est très efficace. Chacun d'entre eux est une petite m
 
 ### BAIN DE MINUIT
 
-0 Les gardes de Gudrun aiment montrer à tout le monde qu'ils ne ressentent pas le froid. Quand le Talabec gèle, ils se déshabillent et vont nager sous la glace. Les nains de Metallschlacke n'approuvent pas cette coutume de leurs comparses du nord, et aimeraient y mettre un terme. Les autorités d'Altdorf aimeraient voir moins de fesses de nains quand il fait froid.
+- Les gardes de Gudrun aiment montrer à tout le monde qu'ils ne ressentent pas le froid. Quand le Talabec gèle, ils se déshabillent et vont nager sous la glace. Les nains de Metallschlacke n'approuvent pas cette coutume de leurs comparses du nord, et aimeraient y mettre un terme. Les autorités d'Altdorf aimeraient voir moins de fesses de nains quand il fait froid.
 
 # **Le Brochet noir**
 
@@ -327,7 +327,7 @@ Au milieu de la grande salle, une grande chape de bois recouvre un bassin grossi
 
 # PROIE VIVANTE
 
-0 Les Crochets utilisent parfois le bassin du *Brochet noir* pour faire disparaître des corps et entraîner leurs anguilles en même temps. Parfois, les corps ne sont pas tout à fait morts.
+- Les Crochets utilisent parfois le bassin du *Brochet noir* pour faire disparaître des corps et entraîner leurs anguilles en même temps. Parfois, les corps ne sont pas tout à fait morts.
 
 # **Citadelle de la Misère**
 
@@ -339,8 +339,8 @@ L'intérieur est encore pire. L'air semble saturé de désespoir, et les pièces
 
 ### REGRETS DE BAS-FONDS
 
-- 0 Ce bas-fond s'est développé en plusieurs siècles par-dessus un manoir autrefois magnifique. Le bâtiment original est toujours intact sous les couches décrépites formées par la nouvelle structure. Ce que ses pauvres habitants ignorent, c'est qu'à quelques pas de là se trouve un manoir opulent, dont l'accès est caché au monde extérieur depuis des centaines d'années, et qui contient encore des antiquités inestimables.
-- 0 Le mois dernier, un agent secret du Untersuchung à l'article de la mort s'est caché dans son grenier pour échapper aux adeptes de la Main Pourpre à sa poursuite. Il a caché son rapport derrière une poutre moisie avant de mourir. Son corps pourrit à même le sol, oublié de tous. Ses rapports contiennent des noms très intéressants. La Main Pourpre et le Untersuchung les cherchent désespérément.
+- Ce bas-fond s'est développé en plusieurs siècles par-dessus un manoir autrefois magnifique. Le bâtiment original est toujours intact sous les couches décrépites formées par la nouvelle structure. Ce que ses pauvres habitants ignorent, c'est qu'à quelques pas de là se trouve un manoir opulent, dont l'accès est caché au monde extérieur depuis des centaines d'années, et qui contient encore des antiquités inestimables.
+- Le mois dernier, un agent secret du Untersuchung à l'article de la mort s'est caché dans son grenier pour échapper aux adeptes de la Main Pourpre à sa poursuite. Il a caché son rapport derrière une poutre moisie avant de mourir. Son corps pourrit à même le sol, oublié de tous. Ses rapports contiennent des noms très intéressants. La Main Pourpre et le Untersuchung les cherchent désespérément.
 
 
 <span id="page-143-0" data-folio="141"></span>**DAMPFPLATZ**
@@ -361,8 +361,8 @@ L'école d'ingénierie est un modèle de coopération entre les commandants mili
 
 # MISSIVES MALÉFIQUES
 
-- 0 La jeune Katya Vares est passionnée de sémaphores. Malheureusement, elle a du mal à en décoder les messages ; elle a pris une annonce de récoltes abondantes dans le Vennland pour une alerte d'invasion imminente de la part de Kislev. Les ragots qu'elle répand imprudemment sont en train de nourrir une théorie du complot dans le Quartier Est, et on assiste à de plus en plus d'agressions paranoïaques envers les kislevites.
-- 0 Un homme de Cathay inconnu se tient devant l'école et clame haut et fort que ses plans de lance-fusées ont été dérobés. Il dit que les ingénieurs impériaux ont volé ses idées et s'en servent dans leurs machines de guerre. Il prévient que s'il n'est pas justement rémunéré, l'Empereur Dragon rendra une visite funeste à Altdorf.
+- La jeune Katya Vares est passionnée de sémaphores. Malheureusement, elle a du mal à en décoder les messages ; elle a pris une annonce de récoltes abondantes dans le Vennland pour une alerte d'invasion imminente de la part de Kislev. Les ragots qu'elle répand imprudemment sont en train de nourrir une théorie du complot dans le Quartier Est, et on assiste à de plus en plus d'agressions paranoïaques envers les kislevites.
+- Un homme de Cathay inconnu se tient devant l'école et clame haut et fort que ses plans de lance-fusées ont été dérobés. Il dit que les ingénieurs impériaux ont volé ses idées et s'en servent dans leurs machines de guerre. Il prévient que s'il n'est pas justement rémunéré, l'Empereur Dragon rendra une visite funeste à Altdorf.
 
 
 <span id="page-144-0" data-folio="142"></span># **L'Imprimerie de Dampfplatz**
@@ -375,7 +375,7 @@ Parmi ses clients, on trouve Detlef Sierck, qui fait imprimer ses meilleures pi�
 
 ### ARCANE ACCIDENTEL
 
-0 Hermann Gotz a récemment conduit son atelier au bord de la faillite en imprimant un énorme recueil de poésie qu'il a lui-même écrite : 90 folios de vers de mirliton sans goût. Ses employés se plaignent de ce travail inutile. Hermann est membre de la Société des Dés, et la publication de ce livre peut être mise sur le compte d'un jet de dés malheureux. Malgré tout, son pavé de poésie médiocre est étrangement populaire chez les habitants les plus ésotériques d'Altdorf ; certains prétendent qu'il contient des messages cachés dont même Hermann ignore l'existence.
+- Hermann Gotz a récemment conduit son atelier au bord de la faillite en imprimant un énorme recueil de poésie qu'il a lui-même écrite : 90 folios de vers de mirliton sans goût. Ses employés se plaignent de ce travail inutile. Hermann est membre de la Société des Dés, et la publication de ce livre peut être mise sur le compte d'un jet de dés malheureux. Malgré tout, son pavé de poésie médiocre est étrangement populaire chez les habitants les plus ésotériques d'Altdorf ; certains prétendent qu'il contient des messages cachés dont même Hermann ignore l'existence.
 
 ### **La Société impériale des colombophiles d'Altdorf**
 
@@ -385,8 +385,8 @@ Les colombophiles d'Altdorf n'ont pas une relation facile avec l'École impéria
 
 ### PIED DE PIGEON
 
-- 0 L'une des organisations qui emploient le plus de pigeons voyageurs est la Main Pourpre. De temps en temps, les membres du club des colombophiles d'Altdorf interceptent leurs oiseaux. Ce sont des messages codés à l'air suspect, mais comme ils ne savent pas quoi en faire, ils les rangent dans leur bureau. Ils disposent donc malgré eux d'informations précieuses sur les activités du culte. D'un côté, ils perturbent le bon déroulement de leurs actions et recueillent des informations. De l'autre, n'importe quel Répurgateur pourrait reconnaître les codes de la Main Pourpre et leur poser des questions dérangeantes.
-- 0 Une caisse d'oiseaux était destinée à Akendorf, au sud du col du Feu noir. Les pigeons ont disparu avant d'avoir atteint Averheim. Les responsables du club récompenseront la personne qui les retrouvera. La récompense est étrangement généreuse, et pour cause : les pigeons étaient porteurs d'informations cruciales pour les organisateurs de la LAPIN.
+- L'une des organisations qui emploient le plus de pigeons voyageurs est la Main Pourpre. De temps en temps, les membres du club des colombophiles d'Altdorf interceptent leurs oiseaux. Ce sont des messages codés à l'air suspect, mais comme ils ne savent pas quoi en faire, ils les rangent dans leur bureau. Ils disposent donc malgré eux d'informations précieuses sur les activités du culte. D'un côté, ils perturbent le bon déroulement de leurs actions et recueillent des informations. De l'autre, n'importe quel Répurgateur pourrait reconnaître les codes de la Main Pourpre et leur poser des questions dérangeantes.
+- Une caisse d'oiseaux était destinée à Akendorf, au sud du col du Feu noir. Les pigeons ont disparu avant d'avoir atteint Averheim. Les responsables du club récompenseront la personne qui les retrouvera. La récompense est étrangement généreuse, et pour cause : les pigeons étaient porteurs d'informations cruciales pour les organisateurs de la LAPIN.
 
 
 <span id="page-145-0" data-folio="143"></span>
@@ -413,8 +413,8 @@ Les Rumster ne sont pas très regardants quant à la viande qu'ils utilisent. Le
 
 # À QUOI ÇA CERF ?
 
-- 0 Quand des morceaux de venaison étrangement larges commencent à apparaître chez les bouchers du Fleischmarkt, les elfes sylvains d'Altdorf se posent des questions sur leur origine. Un champion de Hinterglade, qui chevauche un magnifique Cerf géant, devait venir rendre visite à ses compatriotes en ville. Ça fait plusieurs semaines que personne ne l'a vu. Les elfes ne s'inquiètent pas seulement pour leur champion disparu : ils informent les Personnages que les Cerfs géants ne sont que partiellement réels, et que la consommation de leur viande n'est pas bonne pour la santé.
-- 0 Les débandades ne sont pas rares au Fleischmarkt. Mais quand un troupeau de bœufs effrayés tuent le jeune fils d'un cousin du Baron Holzkrug, des questions se posent. Comment leur enclos s'est-il retrouvé ouvert pile au moment où une énorme explosion a détonné à l'école d'ingénieurs ?
+- Quand des morceaux de venaison étrangement larges commencent à apparaître chez les bouchers du Fleischmarkt, les elfes sylvains d'Altdorf se posent des questions sur leur origine. Un champion de Hinterglade, qui chevauche un magnifique Cerf géant, devait venir rendre visite à ses compatriotes en ville. Ça fait plusieurs semaines que personne ne l'a vu. Les elfes ne s'inquiètent pas seulement pour leur champion disparu : ils informent les Personnages que les Cerfs géants ne sont que partiellement réels, et que la consommation de leur viande n'est pas bonne pour la santé.
+- Les débandades ne sont pas rares au Fleischmarkt. Mais quand un troupeau de bœufs effrayés tuent le jeune fils d'un cousin du Baron Holzkrug, des questions se posent. Comment leur enclos s'est-il retrouvé ouvert pile au moment où une énorme explosion a détonné à l'école d'ingénieurs ?
 
 
 <span id="page-146-0" data-folio="144"></span># **Bureau de la guilde des bouchers**
@@ -425,8 +425,8 @@ Les citadins humains dominent la plupart des guildes d'Altdorf, mais celle des b
 
 ### NE VOUS FAITES PAS EMPLUMER
 
-- 0 Jeorgie Rumster est en contact avec un membre de la guilde des alchimistes ordinaires. Il a sponsorisé la création d'un liquide chimique dans lequel tremper des poulets. En seulement vingt secondes, les oiseaux sont morts, déplumés et aseptisés. Tout ce qu'il reste à faire, c'est les vider et les rôtir. Malgré l'influence des Rumster, beaucoup à la guilde suspectent un coup tordu, et cherchent des espions pour découvrir la composition de ce liquide. D'autres imaginent un usage différent pour un mélange aussi caustique.
-- 0 La boutique de Gorrum Tripes-Morfales représente un affront pour la guilde (voir p. 145). Beaucoup de membres de la guilde voudraient l'ignorer, en espérant qu'il soit frappé d'une soudaine envie de voyager et plie bagage. D'autres affirment qu'il est dangereux de le laisser établir un précédent en ignorant leurs régulations et en refusant de payer ses dus. Les ennemis de Gorrum envisagent même d'engager des assassins.
+- Jeorgie Rumster est en contact avec un membre de la guilde des alchimistes ordinaires. Il a sponsorisé la création d'un liquide chimique dans lequel tremper des poulets. En seulement vingt secondes, les oiseaux sont morts, déplumés et aseptisés. Tout ce qu'il reste à faire, c'est les vider et les rôtir. Malgré l'influence des Rumster, beaucoup à la guilde suspectent un coup tordu, et cherchent des espions pour découvrir la composition de ce liquide. D'autres imaginent un usage différent pour un mélange aussi caustique.
+- La boutique de Gorrum Tripes-Morfales représente un affront pour la guilde (voir p. 145). Beaucoup de membres de la guilde voudraient l'ignorer, en espérant qu'il soit frappé d'une soudaine envie de voyager et plie bagage. D'autres affirment qu'il est dangereux de le laisser établir un précédent en ignorant leurs régulations et en refusant de payer ses dus. Les ennemis de Gorrum envisagent même d'engager des assassins.
 
 # **Le Cloaque à ciel ouvert**
 
@@ -436,8 +436,8 @@ Les boucheries et les abattoirs du Fleishmark jetaient, jadis, leurs déchets da
 
 # AVENTURES À CIEL OUVERT
 
-- 0 Bien que les égouts à ciel ouvert soient un endroit pratique pour se débarrasser de tous les déchets les plus toxiques, ils permettent aussi aux ennemis d'Altdorf de se cacher et récolter des ressources. La nuit, les skavens rôdent aux abords des égouts. Ce que les Altdorfers considèrent impropre à la consommation leur paraît délicieux, ou du moins assez bien pour nourrir leurs esclaves.
-- 0 Ces dernières années, les égouts à ciel ouvert sont devenus le quartier général des membres de la Communauté Tinéenne les plus extrêmes dans leur adoration de Nurgle. Le docteur Festus a établi une base d'opérations dans un des recoins qui bordent l'entrée principale : il y fabrique toutes sortes de maladies à partir des carcasses qui y pourrissent.
+- Bien que les égouts à ciel ouvert soient un endroit pratique pour se débarrasser de tous les déchets les plus toxiques, ils permettent aussi aux ennemis d'Altdorf de se cacher et récolter des ressources. La nuit, les skavens rôdent aux abords des égouts. Ce que les Altdorfers considèrent impropre à la consommation leur paraît délicieux, ou du moins assez bien pour nourrir leurs esclaves.
+- Ces dernières années, les égouts à ciel ouvert sont devenus le quartier général des membres de la Communauté Tinéenne les plus extrêmes dans leur adoration de Nurgle. Le docteur Festus a établi une base d'opérations dans un des recoins qui bordent l'entrée principale : il y fabrique toutes sortes de maladies à partir des carcasses qui y pourrissent.
 
 # **Paeter Kohl Sellier et Armurier**
 
@@ -447,7 +447,7 @@ Tous ceux qui travaillent le cuir endurent l'odeur pestilentielle de ce quartier
 
 # INTENTIONS MASQUÉES
 
-0 Paeter fabrique aussi des masques en cuir pour des rituels de guilde ou des bals costumés. Récemment, un nouveau client lui a commandé neuf masques, dans des nuances d'or et de pourpre. Ils seront portés par le Cercle intérieur de la Main Pourpre lors de la prochaine réunion de Geheimnisnacht. Ça, Paeter ne le sait pas. Mais il a quelques suspicions l'étrange personnage qui lui a demandé avec insistance s'il était facile d'enlever des taches « de sang et de substances alchimiques » de son cuir.
+- Paeter fabrique aussi des masques en cuir pour des rituels de guilde ou des bals costumés. Récemment, un nouveau client lui a commandé neuf masques, dans des nuances d'or et de pourpre. Ils seront portés par le Cercle intérieur de la Main Pourpre lors de la prochaine réunion de Geheimnisnacht. Ça, Paeter ne le sait pas. Mais il a quelques suspicions l'étrange personnage qui lui a demandé avec insistance s'il était facile d'enlever des taches « de sang et de substances alchimiques » de son cuir.
 
 
 <span id="page-147-0" data-folio="145"></span># **L'épicerie fine de Tripes-Morfales**
@@ -458,8 +458,8 @@ Si le commerce de Gorrum est profitable, ce n'est pas seulement parce que c'est 
 
 ### LE BOUCHER DE FLEISCHMARKT
 
-- 0 Gorrum a accepté un contrat pour Willi Pick (voir p. 36) : il doit se débarrasser de restes d'humains. L'ogre accomplit ce genre de travail avec fiabilité et discrétion, mais il a décidé de répondre qu'il a « *du Poisson sur la planche* » quand on l'interroge sur les disparitions récentes. Le trait d'humour le fait trop rire pour qu'il se retienne. Willi, qui a besoin de discrétion avant tout, goûte moins à la plaisanterie.
-- 0 L'accès au plus gros abattoir à l'extérieur des royaumes ogres est ce qui pousse Gorrum à rester, mais un jour, son envie de voyager le reprendra et il partira. Avant cela, il compte bien se lancer dans une dernière expédition culinaire, qui implique une visite peu conventionnelle au Zoo d'Altdorf. Il aura peut-être besoin d'aventuriers pour l'aider dans cette entreprise.
+- Gorrum a accepté un contrat pour Willi Pick (voir p. 36) : il doit se débarrasser de restes d'humains. L'ogre accomplit ce genre de travail avec fiabilité et discrétion, mais il a décidé de répondre qu'il a « *du Poisson sur la planche* » quand on l'interroge sur les disparitions récentes. Le trait d'humour le fait trop rire pour qu'il se retienne. Willi, qui a besoin de discrétion avant tout, goûte moins à la plaisanterie.
+- L'accès au plus gros abattoir à l'extérieur des royaumes ogres est ce qui pousse Gorrum à rester, mais un jour, son envie de voyager le reprendra et il partira. Avant cela, il compte bien se lancer dans une dernière expédition culinaire, qui implique une visite peu conventionnelle au Zoo d'Altdorf. Il aura peut-être besoin d'aventuriers pour l'aider dans cette entreprise.
 
 
 <span id="page-148-0" data-folio="146"></span>
@@ -478,8 +478,8 @@ L'Hôtel de Ville où se déroulent ces réunions est une très ancienne taverne
 
 ### JUGE ET JURY
 
-- 0 Le Conseil sert de jury pour les crimes commis à Metallschlacke. Le président Rogar Trouverubis officie en tant que juge. Les procès criminels sont finalement des affaires assez sobres. Même si chacun a droit à un procès d'après la loi naine, les non-nains reconnus coupables sont remis à la Garde d'Altdorf pour qu'ils soient punis. Un plaideur humain appelé Strellan Muenchbek connaît aussi bien le droit humain que nain, et il prodigue d'excellents conseils à ceux qui peuvent se les offrir.
-- 0 Le Conseil de Khazid Urbaz peut convoquer deux régiments de soldats impériaux nains dans des délais assez courts. Quand l'Empereur déploie une armée dans les montagnes, elle comprend généralement un détachement de nains. Les nains sont d'excellents sapeurs miniers et ingénieurs. Les soldats impériaux nains travaillent souvent comme mercenaires entre leurs périodes de service pour l'Empereur.
+- Le Conseil sert de jury pour les crimes commis à Metallschlacke. Le président Rogar Trouverubis officie en tant que juge. Les procès criminels sont finalement des affaires assez sobres. Même si chacun a droit à un procès d'après la loi naine, les non-nains reconnus coupables sont remis à la Garde d'Altdorf pour qu'ils soient punis. Un plaideur humain appelé Strellan Muenchbek connaît aussi bien le droit humain que nain, et il prodigue d'excellents conseils à ceux qui peuvent se les offrir.
+- Le Conseil de Khazid Urbaz peut convoquer deux régiments de soldats impériaux nains dans des délais assez courts. Quand l'Empereur déploie une armée dans les montagnes, elle comprend généralement un détachement de nains. Les nains sont d'excellents sapeurs miniers et ingénieurs. Les soldats impériaux nains travaillent souvent comme mercenaires entre leurs périodes de service pour l'Empereur.
 
 # **DIPLOMATIE NAINE**
 
@@ -496,8 +496,8 @@ Les ateliers de la guilde s'étendent sur trois niveaux souterrains dans le dist
 
 ### ORDRES DE MARCHE
 
-- 0 Les ingénieurs impériaux ont emprunté beaucoup de leurs projets expérimentaux aux nains. Leonardo da Miragliano a adapté un modèle de moteur nain pour alimenter ses célèbres chars à vapeur. Les ingénieurs nains dissidents travaillent parfois dans des ateliers privés en dehors de la guilde, pour éviter que d'autres ne s'approprient leur travail. L'École impériale d'ingénierie paye des informateurs pour assister secrètement à leurs expériences, et soudoie même parfois des nains de la guilde pour recopier des plans.
-- 0 Les jeunes ingénieurs nains sont censés faire un pèlerinage à Zhufbar, où ils peuvent apprendre des maîtres de la toute première Guilde des ingénieurs nains. Sa branche d'Altdorf a même construit plusieurs Gyrocoptères avec l'aide de Zhufbar. Cependant, la route jusqu'à Zhufbar passe par la Sylvanie, un endroit sinistre où les morts ne dorment jamais. Les apprentis ingénieurs cherchent souvent des aventuriers pour les accompagner dans ce voyage dangereux.
+- Les ingénieurs impériaux ont emprunté beaucoup de leurs projets expérimentaux aux nains. Leonardo da Miragliano a adapté un modèle de moteur nain pour alimenter ses célèbres chars à vapeur. Les ingénieurs nains dissidents travaillent parfois dans des ateliers privés en dehors de la guilde, pour éviter que d'autres ne s'approprient leur travail. L'École impériale d'ingénierie paye des informateurs pour assister secrètement à leurs expériences, et soudoie même parfois des nains de la guilde pour recopier des plans.
+- Les jeunes ingénieurs nains sont censés faire un pèlerinage à Zhufbar, où ils peuvent apprendre des maîtres de la toute première Guilde des ingénieurs nains. Sa branche d'Altdorf a même construit plusieurs Gyrocoptères avec l'aide de Zhufbar. Cependant, la route jusqu'à Zhufbar passe par la Sylvanie, un endroit sinistre où les morts ne dorment jamais. Les apprentis ingénieurs cherchent souvent des aventuriers pour les accompagner dans ce voyage dangereux.
 
 # **La Forge de Dalbran Marteau-cruel**
 
@@ -507,8 +507,8 @@ Dalbran Marteau-cruel est arrivé à Altdorf il y a 20 ans pour un travail comma
 
 ### RETOUR À L'ENVOYEUR
 
-- 0 Sur la ligne de production toujours en mouvement, les artisans produisent des armes pour des régiments d'élite, comme des épées longues pour les chevaliers. Dalbran s'occupe lui-même des commandes sur mesure où la qualité doit être irréprochable (pour un prix particulièrement élevé). Il est satisfait de ses bons profits à Altdorf, mais quelque part, il regrette aussi d'avoir quitté son peuple. Il sponsorise des expéditions naines dans les Karaks perdues, en leur fournissant des armes, des armures, et d'autres outils en métal en échange d'informations sur les occupants actuels de la zone. On attend des aventuriers qui s'y rendent de rapporter d'importants artefacts à Altdorf.
-- 0 Faire appel aux services de Dalbran peut être une aventure en soi. Le forgeron légendaire a déjà de nombreux clients sur sa liste d'attente, et il n'hésite pas à refuser les commandes qui ne l'intéressent pas. Ses clients nobles viennent le voir quotidiennement à la forge pour lui rappeler les épées qu'ils ont commandées il y a des mois. Dabran est passionné par les armures, et donne la priorité aux projets qui comprennent des matériaux rares ou uniques.
+- Sur la ligne de production toujours en mouvement, les artisans produisent des armes pour des régiments d'élite, comme des épées longues pour les chevaliers. Dalbran s'occupe lui-même des commandes sur mesure où la qualité doit être irréprochable (pour un prix particulièrement élevé). Il est satisfait de ses bons profits à Altdorf, mais quelque part, il regrette aussi d'avoir quitté son peuple. Il sponsorise des expéditions naines dans les Karaks perdues, en leur fournissant des armes, des armures, et d'autres outils en métal en échange d'informations sur les occupants actuels de la zone. On attend des aventuriers qui s'y rendent de rapporter d'importants artefacts à Altdorf.
+- Faire appel aux services de Dalbran peut être une aventure en soi. Le forgeron légendaire a déjà de nombreux clients sur sa liste d'attente, et il n'hésite pas à refuser les commandes qui ne l'intéressent pas. Ses clients nobles viennent le voir quotidiennement à la forge pour lui rappeler les épées qu'ils ont commandées il y a des mois. Dabran est passionné par les armures, et donne la priorité aux projets qui comprennent des matériaux rares ou uniques.
 
 
 <span id="page-150-0" data-folio="148"></span># **La Brasserie de Khufer**
@@ -519,7 +519,7 @@ Les ancêtres d'Alvin habitaient à Altdorf des siècles avant sa naissance. Il 
 
 # TUNNEL À PROBLÈMES
 
-0 Les celliers sous la brasserie contiennent des barils du meilleur malt de Khufer. Des tunnels secrets s'étendent sur des kilomètres jusqu'à des locations protégées par le couvert des bois, hors de la ville. En plus de faire de la contrebande de bière et de malt, Alvin aide les nains victimes de complots ou d'erreurs judiciaires à s'échapper. Il participe aussi au marché noir d'artefacts elfiques exhumés depuis les chambres fortes perdues de Kor Vanaeth. Bien que cette entreprise ait l'air d'être motivée par la justice et la politique, Alvin y participe surtout pour l'argent.
+- Les celliers sous la brasserie contiennent des barils du meilleur malt de Khufer. Des tunnels secrets s'étendent sur des kilomètres jusqu'à des locations protégées par le couvert des bois, hors de la ville. En plus de faire de la contrebande de bière et de malt, Alvin aide les nains victimes de complots ou d'erreurs judiciaires à s'échapper. Il participe aussi au marché noir d'artefacts elfiques exhumés depuis les chambres fortes perdues de Kor Vanaeth. Bien que cette entreprise ait l'air d'être motivée par la justice et la politique, Alvin y participe surtout pour l'argent.
 
 # **Migdhal Elgidok**
 
@@ -529,7 +529,7 @@ Migdhal Elgidok a été laissée à l'abandon pendant plus 1 000 ans, jusqu'à l
 
 # UN APPEL À L'AIDE
 
-0 Migdhal Elgidok est un symbole de Karaz Ankor, le Royaume éternel. La grande salle sert de lieu de réunion entre les seigneurs nains en visite et les représentants des Principaux domaines des Comtes Électeurs. En envoyant leurs diplomates gérer les provinces impériales ici, les émissaires nains évitent de devoir traverser tout l'Empire à pied pendant des mois. Souvent, les seigneurs nains cherchent des renforts militaires pour venir à bout d'un siège orc dans leur Karak natale : peu importe qui accepte.
+- Migdhal Elgidok est un symbole de Karaz Ankor, le Royaume éternel. La grande salle sert de lieu de réunion entre les seigneurs nains en visite et les représentants des Principaux domaines des Comtes Électeurs. En envoyant leurs diplomates gérer les provinces impériales ici, les émissaires nains évitent de devoir traverser tout l'Empire à pied pendant des mois. Souvent, les seigneurs nains cherchent des renforts militaires pour venir à bout d'un siège orc dans leur Karak natale : peu importe qui accepte.
 
 # **La porte de Grombar**
 
@@ -537,7 +537,7 @@ Une grande porte et un bastion protègent le mur est d'Altdorf. De là, des nain
 
 ## L'ÉVASION
 
-0 La Porte de Grombar (ou « Porte de la défiance ») est la seule fortification de Migdhal Elgidok qui a survécu à l'épreuve du temps. Altdorf est régulièrement prise d'assaut par des morts-vivants et des peaux-vertes depuis sa création, et les nains ont toujours joué un rôle important dans sa défense. Des Maîtres des runes ont protégé la porte de Grombar tant de fois qu'elle n'est quasiment plus affectée par la magie. Le bastion contient une prison capable de retenir des nécromanciens puissants et des sorciers du Chaos. Les Collèges de Magie l'utilisent pour accueillir les magisters accusés de magie noire en attendant leur procès. Aider un mage noir à s'échapper serait dangereux, mais incroyablement lucratif.
+- La Porte de Grombar (ou « Porte de la défiance ») est la seule fortification de Migdhal Elgidok qui a survécu à l'épreuve du temps. Altdorf est régulièrement prise d'assaut par des morts-vivants et des peaux-vertes depuis sa création, et les nains ont toujours joué un rôle important dans sa défense. Des Maîtres des runes ont protégé la porte de Grombar tant de fois qu'elle n'est quasiment plus affectée par la magie. Le bastion contient une prison capable de retenir des nécromanciens puissants et des sorciers du Chaos. Les Collèges de Magie l'utilisent pour accueillir les magisters accusés de magie noire en attendant leur procès. Aider un mage noir à s'échapper serait dangereux, mais incroyablement lucratif.
 
 
 <span id="page-151-0" data-folio="149"></span>### **Lunn Yorrisson, Ingénieur**
@@ -593,8 +593,8 @@ Mais contrairement aux autres, elle cache aussi un secret. Son sous-sol petit et
 
 ### LES GUERRIERS DE POCHE
 
-- 0 Calvin Kenzig, du *Corps céleste*, déteste *La Queue du griffon*. Ce pamphlet représente tout ce qu'il méprise : les gens idéalistes, séditieux, qui ont la langue acérée… et le pire dans tout ça, c'est qu'il se vend mieux que son pamphlet à lui. Kenzig veut savoir où est imprimée *La Queue du griffon*, et est prêt à payer les Personnages pour qu'ils le découvrent.
-- 0 « Caramel Mûre » cherche un gros scandale. Une histoire qui mettra le peuple en colère, plutôt que de le faire rire. Si les Personnages lui fournissent une affaire assez juteuse, elle pourra les récompenser avec des informations, en les faisant entrer dans son cercle, et même en leur présentant le prince Kloszowski.
+- Calvin Kenzig, du *Corps céleste*, déteste *La Queue du griffon*. Ce pamphlet représente tout ce qu'il méprise : les gens idéalistes, séditieux, qui ont la langue acérée… et le pire dans tout ça, c'est qu'il se vend mieux que son pamphlet à lui. Kenzig veut savoir où est imprimée *La Queue du griffon*, et est prêt à payer les Personnages pour qu'ils le découvrent.
+- « Caramel Mûre » cherche un gros scandale. Une histoire qui mettra le peuple en colère, plutôt que de le faire rire. Si les Personnages lui fournissent une affaire assez juteuse, elle pourra les récompenser avec des informations, en les faisant entrer dans son cercle, et même en leur présentant le prince Kloszowski.
 
 
 <span id="page-153-0" data-folio="151"></span># **Le Sanatorium de la Miséricorde**
@@ -605,7 +605,7 @@ Le bâtiment principal est une ancienne caserne, réquisitionnée comme zone de 
 
 La directrice actuelle du sanatorium est la Mère Berga Hirkeit, une figure distante qu'on voit rarement hors de l'enceinte du bâtiment. Herr Doktor Kahler est son bras droit : c'est un médecin séculaire qui a des liens avec l'université. Il semblerait qu'ils soient mariés.
 
-0 Hirkeit et Kahler ont un remède miracle. En extrayant des tissus vivants d'un Jumeau maléfique en pleine transformation, ils peuvent guérir le patient imité par la créature. Ils avaient deux Jumeaux maléfiques enfermés au sous-sol, mais l'un d'eux vient de s'échapper. Les guérisseurs savent qu'il est dangereux de jouer avec des créatures du Chaos. S'ils veulent garder les Répurgateurs à distance, ils doivent retrouver la créature le plus vite possible.
+- Hirkeit et Kahler ont un remède miracle. En extrayant des tissus vivants d'un Jumeau maléfique en pleine transformation, ils peuvent guérir le patient imité par la créature. Ils avaient deux Jumeaux maléfiques enfermés au sous-sol, mais l'un d'eux vient de s'échapper. Les guérisseurs savent qu'il est dangereux de jouer avec des créatures du Chaos. S'ils veulent garder les Répurgateurs à distance, ils doivent retrouver la créature le plus vite possible.
 
 # **La Pomme de bronze**
 
@@ -617,7 +617,7 @@ Ses clients sont nombreux et variés. Des travailleurs de Sudwand et des gardes 
 
 ### PAS DE HAVRE POUR LES HAVREBAS
 
-0 Gudmilla déteste les Havrebas et leur mainmise sur le district est de Sudwand. Après la fermeture, elle se réunit avec un petit groupe de résidents du quartier qui partagent son avis pour planifier la chute de Lefra et Ambur. Malheureusement, les Havrebas connaissent un secret compromettant sur chacun des conspirateurs. Peut-être que les Personnages pourraient leur venir en aide ?
+- Gudmilla déteste les Havrebas et leur mainmise sur le district est de Sudwand. Après la fermeture, elle se réunit avec un petit groupe de résidents du quartier qui partagent son avis pour planifier la chute de Lefra et Ambur. Malheureusement, les Havrebas connaissent un secret compromettant sur chacun des conspirateurs. Peut-être que les Personnages pourraient leur venir en aide ?
 
 # **La Chapelle du feu noir**
 

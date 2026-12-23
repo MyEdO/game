@@ -441,18 +441,18 @@ Les pirates et les Naufrageurs pratiquent une activité illégale dans leur nati
 
 Le code combine des notions d'honneur et d'intégrité avec un certain respect de la loi du plus fort. Il est oral uniquement, mais ses valeurs sont suivies dans les tavernes et les lieux de débauche que fréquentent les pirates.
 
-- 0 Tous les pirates doivent obéir aux ordres de leurs officiers.
-- 0 Un membre de l'équipage est en droit de se défendre et de défendre son honneur.
-- 0 Un membre de l'équipage peut en défier un autre en duel équitable, mais la personne défiée a le choix des armes. Personne d'autre ne peut intervenir dans ce duel jusqu'à ce qu'un des participants meure ou se rende.
-- 0 Le butin est partagé comme suit : 1 part pour chaque marin, 2 parts pour le maître charpentier, le bosco et l'artilleur, 10 parts pour le capitaine.
-- 0 Quiconque ne remplit pas ses tâches de nettoyage des ponts et d'entretien des armes perdra sa part.
-- 0 Quiconque essaie de déserter sera abandonné sur une île déserte.
-- 0 Un membre de l'équipage qui en frappe un autre sans raison valable recevra 10 coups de fouet.
-- 0 Tout le monde à le droit de voter pour prendre toutes les décisions importantes.
-- 0 Tout le monde a droit à une part des victuailles récupérées avec le butin.
-- 0 Quiconque vole un autre membre de l'équipage aura les oreilles et le nez fendus et sera débarqué.
-- 0 Les membres de l'équipage jurent de servir sur le navire jusqu'à ce que chacun d'entre eux ait gagné 100 CO.
-- 0 Les membres de l'équipage ont tous interdiction de fraterniser avec ceux pratiquant la sorcellerie ou vénérant les dieux du Chaos.
+- Tous les pirates doivent obéir aux ordres de leurs officiers.
+- Un membre de l'équipage est en droit de se défendre et de défendre son honneur.
+- Un membre de l'équipage peut en défier un autre en duel équitable, mais la personne défiée a le choix des armes. Personne d'autre ne peut intervenir dans ce duel jusqu'à ce qu'un des participants meure ou se rende.
+- Le butin est partagé comme suit : 1 part pour chaque marin, 2 parts pour le maître charpentier, le bosco et l'artilleur, 10 parts pour le capitaine.
+- Quiconque ne remplit pas ses tâches de nettoyage des ponts et d'entretien des armes perdra sa part.
+- Quiconque essaie de déserter sera abandonné sur une île déserte.
+- Un membre de l'équipage qui en frappe un autre sans raison valable recevra 10 coups de fouet.
+- Tout le monde à le droit de voter pour prendre toutes les décisions importantes.
+- Tout le monde a droit à une part des victuailles récupérées avec le butin.
+- Quiconque vole un autre membre de l'équipage aura les oreilles et le nez fendus et sera débarqué.
+- Les membres de l'équipage jurent de servir sur le navire jusqu'à ce que chacun d'entre eux ait gagné 100 CO.
+- Les membres de l'équipage ont tous interdiction de fraterniser avec ceux pratiquant la sorcellerie ou vénérant les dieux du Chaos.
 
 <span id="page-75-0" data-folio="72"></span>
 # **NAUTONIER**

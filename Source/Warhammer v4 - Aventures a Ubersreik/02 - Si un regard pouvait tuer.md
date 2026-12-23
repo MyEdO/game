@@ -239,18 +239,18 @@ Contrairement à Reuter, Reiko et les Strigany s'enferment dans un silence mauss
 
 Pour engager la conversation avec n'importe lequel des Strigany, un Personnage doit poser des questions pertinentes et polies, puis réussir un Test de **Ragot Difficile (-20)**. Si le test échoue, l'interlocuteur baillera et répondra simplement : « *Écoutez, j'ai du mal à trouver le sommeil ces derniers temps. Je suis trop fatigué pour des banalités*. » Si le groupe est parvenu à sauver Mère Vadoma, ils n'ont pas besoin d'effectuer de Test, mais les membres d'équipage maintiendront qu'ils sont fatigués avant de répondre poliment à la question posée. Par contre, si le Test est réussi, la personne à qui l'aventurier s'adresse lui répondra, mais sa réponse sera courte et prudente. Ils tiennent les propos suivants, tout en faisant bien attention à ne pas dire quoi que ce soit de controversé ou de blessant vis-à-vis de leurs employeurs. Si les Personnages sont bien vus par Reiko, il offrira certaines des réponses suivantes sans requérir de Test préalable.
 
-- 0 Le Grausee est certainement hanté.
-- 0 Pour être honnête, la plupart des lieux sont hantés, mais c'est particulièrement vrai dans les alentours de Grausee.
-- 0 Si Mère Vadoma affirme qu'une bête rode dans le marais, c'était très probablement le cas il y a fort longtemps.
-- 0 L'emplacement est un bon terrain de construction, mais nous ne nous attarderons pas ici quand le travail sera terminé. Il y a trop d'esprits par ici.
+- Le Grausee est certainement hanté.
+- Pour être honnête, la plupart des lieux sont hantés, mais c'est particulièrement vrai dans les alentours de Grausee.
+- Si Mère Vadoma affirme qu'une bête rode dans le marais, c'était très probablement le cas il y a fort longtemps.
+- L'emplacement est un bon terrain de construction, mais nous ne nous attarderons pas ici quand le travail sera terminé. Il y a trop d'esprits par ici.
 
-- 0 Nous ne sommes pas des experts en construction, mais nous sommes des personnes de bon sens, capables de nous adapter à ce qu'on nous demande si l'on nous montre comment faire.
-- 0 Reuter, Johanna et Thulgrim payent bien, et à l'heure dite, mais il est parfois difficile de comprendre ce qu'ils veulent tant ils se contredisent les uns les autres.
-- 0 Les habitants de la région ne nous apprécient guère. Ils prétendent que nous sommes des voleurs. C'est tout simplement faux.
-- 0 Vénérer nos ancêtres est très important pour nous.
-- 0 Non, ces ancêtres ne sont pas des démons morts-vivants qui s'abreuvent de sang humain. Croyez-vous tout ce que l'on vous raconte ? Ces mensonges sont répandus par des chiens sans honneur qui nous exècrent, qui envient notre vie libre et qui ignorent tout de la richesse de notre culture.
-- 0 Reuter payera toujours ce qu'il promet. Il est fiable à ce niveau, au moins.
-- 0 L'accident sur le bateau n'aurait pu être évité et personne n'est à blâmer.
+- Nous ne sommes pas des experts en construction, mais nous sommes des personnes de bon sens, capables de nous adapter à ce qu'on nous demande si l'on nous montre comment faire.
+- Reuter, Johanna et Thulgrim payent bien, et à l'heure dite, mais il est parfois difficile de comprendre ce qu'ils veulent tant ils se contredisent les uns les autres.
+- Les habitants de la région ne nous apprécient guère. Ils prétendent que nous sommes des voleurs. C'est tout simplement faux.
+- Vénérer nos ancêtres est très important pour nous.
+- Non, ces ancêtres ne sont pas des démons morts-vivants qui s'abreuvent de sang humain. Croyez-vous tout ce que l'on vous raconte ? Ces mensonges sont répandus par des chiens sans honneur qui nous exècrent, qui envient notre vie libre et qui ignorent tout de la richesse de notre culture.
+- Reuter payera toujours ce qu'il promet. Il est fiable à ce niveau, au moins.
+- L'accident sur le bateau n'aurait pu être évité et personne n'est à blâmer.
 
 Toute conversation avec Reiko et les autres Strigany est fréquemment interrompue par d'étranges et inquiétants sons s'élevant des bancs de brouillard de part et d'autre de la troupe. Les travailleurs parlent à mi-voix pour rester discrets, s'attendant à être attaqués à tout moment.
 
@@ -340,9 +340,9 @@ Les Personnages doivent à présent trouver de quoi se loger alors que s'éteign
 
 Les aventuriers ont trois options évidentes pour passer la nuit :
 
-- 0 Payer les Strigany 1 pistole par tête pour qu'ils les laissent partager leur abri pour la nuit.
-- 0 Dormir gratuitement avec les Strigany s'ils sont parvenus à sauver la vie de Vadoma ou que Reiko les apprécie.
-- 0 Effectuer un Test de **Survie en extérieur Intermédiaire (+0)** pour construire un abri sommaire. Un succès permettra à un Personnage de se loger, plus un Personnage supplémentaire par +1 DR
+- Payer les Strigany 1 pistole par tête pour qu'ils les laissent partager leur abri pour la nuit.
+- Dormir gratuitement avec les Strigany s'ils sont parvenus à sauver la vie de Vadoma ou que Reiko les apprécie.
+- Effectuer un Test de **Survie en extérieur Intermédiaire (+0)** pour construire un abri sommaire. Un succès permettra à un Personnage de se loger, plus un Personnage supplémentaire par +1 DR
 
 Être obligé d'effectuer plusieurs Tests ou dormir sans un abri digne de ce nom infligera aux Personnages un État *Exténué* au réveil le lendemain matin.
 
@@ -454,9 +454,9 @@ Abattre la pierre centrale libérera les énergies noires imprégnant le site et
 
 Les Pierres noires se sont dressées depuis près de trois mille ans près du Grausee. En plus d'avoir l'air sinistre, et de marquer la tombe d'une sorcière fimir morte depuis bien longtemps, la pierre centrale cause les effets suivants tant qu'elle tient debout :
 
-- 0 Toutes les créatures sensibles se trouvant dans un rayon de 3 kilomètres autour des pierres font d'affreux cauchemars à propos de meurtre, de mort et de deuil (voir *Cauchemars* à la page 17).
-- 0 De la brume s'élève sur 3 à 5 kilomètres autour de la pierre, même lors des journées les plus chaudes de l'été.
-- 0 La Bête de l'Ortschlamm, le gardien de la pierre (bien qu'elle ait oublié son but depuis longtemps) **ne peut être tuée** (voire *La bête éternelle* à la page 24).
+- Toutes les créatures sensibles se trouvant dans un rayon de 3 kilomètres autour des pierres font d'affreux cauchemars à propos de meurtre, de mort et de deuil (voir *Cauchemars* à la page 17).
+- De la brume s'élève sur 3 à 5 kilomètres autour de la pierre, même lors des journées les plus chaudes de l'été.
+- La Bête de l'Ortschlamm, le gardien de la pierre (bien qu'elle ait oublié son but depuis longtemps) **ne peut être tuée** (voire *La bête éternelle* à la page 24).
 
 # **PARTIE 5 : LA MORT DE RUTGER REUTER**
 
@@ -635,10 +635,10 @@ Thulgrim est introuvable. Seuls deux abris demeurent dans le même état qu'au m
 
 Les quelques Strigany restants sur le campement sont occupés à préparer leur départ et ne sont pas de la meilleure des humeurs. Il sera difficile d'engager une conversation avec eux, mais si un Personnage se montre poli et patient avec eux et qu'il réussit un Test de **Ragot Complexe (-10)**, ils révéleront les informations suivantes :
 
-- 0 Thulgrim a disparu peu de temps après que les Personnages ont pris la route de l'Ortschlamm, emportant avec lui le coffre des Reuter-Stiegler contenant l'ensemble des fonds.
-- 0 De nombreux Strigany se montraient amicaux envers Thulgrim, il est donc possible qu'il partage une de leurs roulottes se dirigeant vers Ubersreik.
-- 0 Johanna était dévastée lorsqu'elle a réalisé que tout son argent avait été dérobé. Elle n'a pas quitté son chariot depuis et a été entendue sangloter et jurer.
-- 0 Les Strigany en ont eu assez de Grausee et de sa malédiction. Ils ont finalement donné raison à la vieille Vadoma. La plupart profitent de cette opportunité pour visiter Ubersreik, la ville leur apparaissant comme une source d'opportunités, maintenant que les nobles ne sont plus au pouvoir.
+- Thulgrim a disparu peu de temps après que les Personnages ont pris la route de l'Ortschlamm, emportant avec lui le coffre des Reuter-Stiegler contenant l'ensemble des fonds.
+- De nombreux Strigany se montraient amicaux envers Thulgrim, il est donc possible qu'il partage une de leurs roulottes se dirigeant vers Ubersreik.
+- Johanna était dévastée lorsqu'elle a réalisé que tout son argent avait été dérobé. Elle n'a pas quitté son chariot depuis et a été entendue sangloter et jurer.
+- Les Strigany en ont eu assez de Grausee et de sa malédiction. Ils ont finalement donné raison à la vieille Vadoma. La plupart profitent de cette opportunité pour visiter Ubersreik, la ville leur apparaissant comme une source d'opportunités, maintenant que les nobles ne sont plus au pouvoir.
 
 Si les Personnages se sont liés d'amitié avec Vadoma, ils trouveront un jeune homme attendant leur retour au camp. Il leur livrera toutes les informations ci-dessus sans qu'ils aient à le convaincre, et leur transmettra également les salutations de la vieille dame. Le garçon informe également le groupe que, s'ils rencontrent un jour d'autres Strigany, ils pourront mentionner le nom de Vadoma. Si les nomades rencontrés sont d'honnêtes gens, ils traiteront alors les aventuriers avec respect.
 
@@ -687,9 +687,9 @@ Qu'on lui permette de garder le coffre ou pas, le poids du déshonneur et de la 
 
 Les Points d'Expérience suivants devraient être octroyés à la fin de chaque session :
 
-- 0 50 75 points chacun pour une bonne interprétation.
-- 0 25 points pour avoir sauvé la vie de Vadoma.
-- 0 25 points pour avoir levé la malédiction des oghams.
-- 0 50 points pour avoir vaincu le basilic.
-- 0 25 points pour avoir négocié avec Johanna Stiegler et des brigands.
-- 0 25 points pour avoir rattrapé Thulgrim.
+- 50 75 points chacun pour une bonne interprétation.
+- 25 points pour avoir sauvé la vie de Vadoma.
+- 25 points pour avoir levé la malédiction des oghams.
+- 50 points pour avoir vaincu le basilic.
+- 25 points pour avoir négocié avec Johanna Stiegler et des brigands.
+- 25 points pour avoir rattrapé Thulgrim.

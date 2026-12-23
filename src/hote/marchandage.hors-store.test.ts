@@ -144,7 +144,7 @@ it.each(['achat', 'vente'] as const)('échoppe en %s : le pourcentage seul avant
   const etape = marchanderChezLeMarchand(get, mode, 100);
   const avant = lire(get());
   expect(etape.mods?.[0].value).toBe(10);
-  expect(avant.jets[0].modificateurs.map(m => m.libelle)).toContain(etape.mods?.[0].label);
+  expect(avant.jets[0].modificateurs.map(m => m.libelle)).toContain(`${etape.mods?.[0].label} (${aide.label})`);
   expect(avant.lignes.find(l => l.id.endsWith('/enjeu/2'))?.enjeu?.pourcent).toBe(0);
   poserLeDeDuMarchandeur(get, 1);
   const apres = lire(get());
