@@ -724,7 +724,16 @@
           "note": "CRB 115 l.374"
         },
         "activation": "action",
-        "coutEnAvantage": 0
+        "coutEnAvantage": 0,
+        "mouvement": "entier",
+        "delaiHeures": 12,
+        "ouverte": {
+          "kind": "engaged"
+        },
+        "ciblage": "toutAutour",
+        "range": {
+          "plus": 2
+        }
       }
     ]
   },

@@ -1817,7 +1817,7 @@ const refusDuBienALaisser = (f: Flow | undefined, decideur: Combatant, cat: Cata
  * au PORTEUR du Flow (le héros qui a tiré la rangée, donc le siège qui le tient, résolu par `membreParId`), sinon au MENEUR du groupe, oui / renoncer,
  * porteuse de la suite (`differeLaSuite`), dont l'applier joue la branche. Un porteur qu'aucun siège ne tient
  * (`tenuParUnHumain`) se résout d'office et prend « oui » (`defaultChoice`), comme la décision automatique d'un choix de
- * combat (`resolveFlowChoice`). `false` quand le nœud n'est pas offert : un coût d'Avantage hors combat (LDB 14 l.219), un
+ * combat (`resolveFlowChoice`). `false` quand le nœud n'est pas offert : un coût (`cout`) hors combat (LDB 14 l.219), un
  * `prix` que ses payeurs ne couvrent pas (`refusDuPrix` ; le décideur paie un prix `heros`), ou personne pour décider —
  * la branche « non » se joue alors. Un nœud `unanime` se vote (`demanderLesVolontaires`, `flowUnanime`) : la question va
  * à chaque investisseur vivant de l'Entreprise du porteur, héros placé (`herosPlaces`), qui participe à l'interlude
@@ -1835,7 +1835,7 @@ function ouvrirLeChoixDuFlow(get: Get, set: SetFn, node: Extract<Flow, { kind: '
     }, label, node.icon, sl, maladresse);
   }
   const decideur = porteur !== undefined ? membreParId(get(), porteur.heroId) : meneurDeboutDuMonde(get()) ?? meneurDuMonde(get());
-  if (node.coutEnAvantage != null || !decideur) return false;
+  if (node.cout || !decideur) return false;
   const prix = node.prix && resoudreLePrix(get(), node.prix, decideur.id);
   if (prix && refusDuPrix(get(), prix)) return false;
   openChoice(get, set, {

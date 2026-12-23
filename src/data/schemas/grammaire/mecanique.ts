@@ -180,6 +180,15 @@ export const ressourceDeDestinSchema = enumNomme(LIBELLES_DES_RESSOURCES_DE_DEST
  *  Détermination et la perte de Résilience par le modèle de l'édition. LDB 17 ; CRB 025 l.30 ; CRB 116 l.35 */
 export const reserveVarieeSchema = enumNomme({ ...LIBELLES_DES_RESSOURCES_DE_DESTIN, determination: 'Détermination', perteDeResilience: 'perte de Résilience' });
 
+const reserveDuChoixSchema = enumNomme({ avantage: 'Avantage', fortune: LIBELLES_DES_RESSOURCES_DE_DESTIN.fortune });
+const METAS_DU_COUT = { en: { label: 'en' }, points: { label: 'points' } };
+/** Coût d'un nœud `choix`, que son décideur paie de l'Avantage de son camp ou de sa Chance. LDB 14 l.219 ; LDB 17 */
+export const coutChiffreSchema = nommerChamps(z.strictObject({ en: reserveDuChoixSchema, points: z.number() }), METAS_DU_COUT);
+export type CoutChiffre = z.output<typeof coutChiffreSchema>;
+/** Le même en donnée d'auteur, ses points pouvant être l'Indice de l'instance porteuse (`avecLArgument`, `engine/flowCore.ts`). */
+export const coutDuChoixSchema = nommerChamps(z.strictObject({ en: reserveDuChoixSchema, points: ouReserve(z.number(), INDICE_TEMPLATE) }), METAS_DU_COUT);
+export type CoutDuChoix = z.output<typeof coutDuChoixSchema>;
+
 /** Moment où le Destin se dépense (`FateSaveSource`) : sous un coup mortel, à l'hémorragie mortelle, à la mort lente, ou
  *  avant les Dégâts d'une attaque qui touche. LDB 17 l.29-32 ; CRB 025 l.25-27 */
 export const momentDuDestinSchema = enumNomme({
@@ -1756,6 +1765,9 @@ const DECLARATIONS_D_OPS = {
   grantCareerSkill: declarerPayload({ op: z.literal('grantCareerSkill'), skill: aChoix('skill') }, { op: { label: "opération" }, skill: { label: "Compétence" } }),
   grantCareerTalent: declarerPayload({ op: z.literal('grantCareerTalent'), talent: aChoix('talent') }, { op: { label: "opération" }, talent: { label: 'Talent' } }),
   grantTalent: declarerPayload({ op: z.literal('grantTalent'), talent: aChoix('talent') }, { op: { label: "opération" }, talent: { label: 'Talent' } }),
+  ouvrirDesTalents: nommerChamps(z.strictObject({
+    op: z.literal('ouvrirDesTalents'), talents: listeSansCle(z.array(refOuSpec('talent')).min(1)), pxParConnu: z.number().int().positive(), inclus: z.number().int().nonnegative(),
+  }), { op: { label: "opération" }, talents: { label: 'Talents' }, pxParConnu: { label: 'PX par Talent connu' }, inclus: { label: 'Talents déjà comptés' } }),
   suppressTalents: suspensionDeTalentsExecuteeSchema,
   deityBan: nommerChamps(z.strictObject({ op: z.literal('deityBan'), durationDays: formulaSchema }), { op: { label: "opération" }, durationDays: { label: 'durée en jours', texte: { regime: "technique", usage: "formule mécanique résolue par la grammaire" } } }),
   prayerForAction: nommerChamps(z.strictObject({ op: z.literal('prayerForAction'), durationRounds: formulaSchema }), { op: { label: "opération" }, durationRounds: { label: 'durée en Rounds', texte: { regime: "technique", usage: "formule mécanique résolue par la grammaire" } } }),
@@ -2197,15 +2209,15 @@ type GameOpAuteur = Exclude<GameOpDeToutesLesCharges, ChargesDeScene | { op: Nom
 type PassifAuteur = Exclude<GameOpAuteur, ChargesAScission | { op: OpsRefusees<Record<never, never>> }> | ChargePassiveDesBlessures | ModDeMouvementPassif;
 type SchemaDeFeuilleAuteur = ReturnType<typeof effetDOperations<z.ZodType<GameOpAuteur>>>;
 type FeuilleAuteur = z.output<SchemaDeFeuilleAuteur>;
-type FlowAuteur = ArbreDeFlow<FeuilleAuteur, z.output<typeof flowTestSchema>, number | typeof INDICE_TEMPLATE, z.output<typeof conditionSchema>>;
+type FlowAuteur = ArbreDeFlow<FeuilleAuteur, z.output<typeof flowTestSchema>, CoutDuChoix, z.output<typeof conditionSchema>>;
 type OpDiffereeAuteur = Extract<GameOpDeToutesLesCharges, { op: 'delayed' }>;
 type FeuilleDeConsommableAuteur = z.output<ReturnType<typeof effetDOperations<z.ZodType<GameOpAuteur | OpDiffereeAuteur>>>>;
-type FlowDeManoeuvreAuteur = ArbreDeFlow<FeuilleAuteur, z.output<typeof flowTestAJeteurSchema>, number | typeof INDICE_TEMPLATE, z.output<typeof conditionSchema>>;
-type FlowDeConsommableAuteur = ArbreDeFlow<FeuilleDeConsommableAuteur, z.output<typeof flowTestAVoiesSchema>, number | typeof INDICE_TEMPLATE, z.output<typeof conditionSchema>>;
+type FlowDeManoeuvreAuteur = ArbreDeFlow<FeuilleAuteur, z.output<typeof flowTestAJeteurSchema>, CoutDuChoix, z.output<typeof conditionSchema>>;
+type FlowDeConsommableAuteur = ArbreDeFlow<FeuilleDeConsommableAuteur, z.output<typeof flowTestAVoiesSchema>, CoutDuChoix, z.output<typeof conditionSchema>>;
 type FeuilleDeSceneAuteur = z.output<ReturnType<typeof effetDOperations<z.ZodType<GameOpDeSceneAuteur>>>>;
 /** Le Test de flux d'une famille du monde ou de la scène, la sortie la plus large de l'arbre (`arbreDeFlow`). */
 type TestDeFluxLePlusLarge = Omit<z.output<typeof flowTestDeSceneSchema>, 'opposed'> & Pick<z.output<typeof flowTestAJeteurSchema>, 'jeteur'> & { opposed?: Opposition };
-type FlowDeSceneAuteur = ArbreDeFlow<FeuilleDeSceneAuteur, TestDeFluxLePlusLarge, number | typeof INDICE_TEMPLATE, z.output<typeof conditionSchema>>;
+type FlowDeSceneAuteur = ArbreDeFlow<FeuilleDeSceneAuteur, TestDeFluxLePlusLarge, CoutDuChoix, z.output<typeof conditionSchema>>;
 type SchemaDEffetDeclencheAuteur = ReturnType<typeof effetDeclencheSur<z.ZodType<FlowAuteur>>>;
 type EffetDeclencheAuteur = z.output<SchemaDEffetDeclencheAuteur>;
 export type EffetDeclencheMoteur = z.output<ReturnType<typeof effetDeclencheSur<z.ZodType<Flow<EffectOp>>>>>;
@@ -2368,20 +2380,21 @@ export const OPS_NON_TYPEES: readonly string[] = [];
  *  (drapeaux de scène, horloge, bourse, inventaire de groupe, contexte de résolution d'une touche) en est absent. */
 const SUJETS_DE_VERROU = new Set(['always', 'compare', 'capability', 'has', 'relation', 'casterChaosDomain', 'visiblePassive', 'navire', 'immunitePsychologique', 'horsDeSonTerrain'] as const);
 
-/** Les `kind` d'une Condition que la vue d'un acteur ne garantit pas (récursif sur `all`/`any`/`not`). */
-function sujetsNonGarantis(cond: unknown): string[] {
+/** Les `kind` d'une Condition que ni la vue d'un acteur ni `enPlus` ne garantissent (récursif sur `all`/`any`/`not`). */
+function sujetsNonGarantis(cond: unknown, enPlus: ReadonlySet<string>): string[] {
   if (!cond || typeof cond !== 'object') return [];
   const c = cond as Record<string, unknown>;
-  if (c.kind === 'all' || c.kind === 'any') return (Array.isArray(c.of) ? c.of : []).flatMap(sujetsNonGarantis);
-  if (c.kind === 'not') return sujetsNonGarantis(c.of);
-  return typeof c.kind === 'string' && !(SUJETS_DE_VERROU as ReadonlySet<string>).has(c.kind) ? [c.kind] : [];
+  if (c.kind === 'all' || c.kind === 'any') return (Array.isArray(c.of) ? c.of : []).flatMap((s) => sujetsNonGarantis(s, enPlus));
+  if (c.kind === 'not') return sujetsNonGarantis(c.of, enPlus);
+  return typeof c.kind === 'string' && !(SUJETS_DE_VERROU as ReadonlySet<string>).has(c.kind) && !enPlus.has(c.kind) ? [c.kind] : [];
 }
 
 /** Condition jugée sur la seule VUE d'un acteur (`buildActorView`, cible et lanceur à la fois, comme `conditionLockCtx`) :
- *  chaque sujet que cette vue ne porte pas est refusé au parse, nommé sous `contexte`, plutôt qu'évalué FAUX en silence. */
-export function conditionSurLaVue(contexte: string) {
+ *  chaque sujet que cette vue ne porte pas est refusé au parse, nommé sous `contexte`, plutôt qu'évalué FAUX en silence.
+ *  `enPlus` : les sujets que le lecteur de ce contexte pose lui-même. */
+export function conditionSurLaVue(contexte: string, enPlus: ReadonlySet<string> = new Set()) {
   return conditionSchema.superRefine((v, ctx) => {
-    for (const kind of sujetsNonGarantis(v)) {
+    for (const kind of sujetsNonGarantis(v, enPlus)) {
       ctx.addIssue({
         code: 'custom',
         message: `${contexte} : la Condition « ${kind} » lit un état que la vue d'un acteur ne porte pas `
@@ -3571,6 +3584,7 @@ export const OP_LABEL: Record<keyof DeclarationsDOps, string> = {
   forbidFlee: 'Interdire la Fuite',
   grantCareerSkill: 'Compétence ajoutée aux carrières',
   grantCareerTalent: 'Talent ajouté aux carrières',
+  ouvrirDesTalents: 'Talents à apprendre contre des PX',
   augmentWeapon: 'Enchanter l’arme',
   cureDisease: 'Guérir des maladies',
   reduceDiseaseDays: 'Raccourcir une maladie',
@@ -3881,7 +3895,7 @@ function refuserLaZoneIncomplete(flow: Flow<unknown>, ctx: z.RefinementCtx): voi
   });
 }
 
-function branchesDeFlow<E, T, C, D, R>(feuille: z.ZodType<E>, condition: z.ZodType<D>, coutDAvantage: z.ZodType<C>, test: z.ZodType<T>, renvoi: z.ZodType<R>) {
+function branchesDeFlow<E, T, C, D, R>(feuille: z.ZodType<E>, condition: z.ZodType<D>, cout: z.ZodType<C>, test: z.ZodType<T>, renvoi: z.ZodType<R>) {
   return z.discriminatedUnion('kind', [
     variante('Séquence', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('sequence'), etapes: z.array(renvoi) }), { kind: { label: "type"  }, etapes: { label: "étape" } }), 'arbreDeFlow', 'flow.seq')),
     variante('Effet', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('effet'), effet: feuille }), { kind: { label: "type"  }, effet: { label: "effet" } }), 'arbreDeFlow', 'flow.do')),
@@ -3889,14 +3903,14 @@ function branchesDeFlow<E, T, C, D, R>(feuille: z.ZodType<E>, condition: z.ZodTy
     variante('Test', noeudDeTest(test, renvoi, {})),
     variante('Choix', proseNommee(nommerChamps(z.strictObject({
       kind: z.literal('choix'),
-      coutEnAvantage: coutDAvantage.optional(),
+      cout: cout.optional(),
       prix: prixDuChoixSchema.optional(),
       icon: idDIconeSchema.optional(),
       // ADE3 09 l.139
       unanime: enumNomme({ investisseurs: 'tous les investisseurs de son Entreprise' }).optional(),
       oui: renvoi,
       non: renvoi.optional(),
-    }), { kind: { label: "type"  }, coutEnAvantage: { label: "coût en Avantage"  }, prix: { label: "prix" }, icon: { label: "icône" , texte: { regime: "technique"} }, unanime: { label: "à l’unanimité de" }, oui: { label: "oui" }, non: { label: "non" } }), 'flow.choice.invite')),
+    }), { kind: { label: "type"  }, cout: { label: "coût" }, prix: { label: "prix" }, icon: { label: "icône" , texte: { regime: "technique"} }, unanime: { label: "à l’unanimité de" }, oui: { label: "oui" }, non: { label: "non" } }), 'flow.choice.invite')),
   ]);
 }
 
@@ -3925,12 +3939,12 @@ export type ArbreDeFlow<E, T, C, D = Condition> = FermerFlow<FormesDeFlow, E, T,
 export function arbreDeFlow<E, T, C, D>(
   feuille: z.ZodType<E>,
   condition: z.ZodType<D>,
-  coutDAvantage: z.ZodType<C>,
+  cout: z.ZodType<C>,
   test: z.ZodType<T>,
 ): z.ZodType<ArbreDeFlow<E, T, C, D>> {
   // Les branches se bâtissent une fois : un schéma dérivé de l'arbre (`superRefine` d'une racine) partage ses nœuds.
   let branches: z.ZodType<ArbreDeFlow<E, T, C, D>> | undefined;
-  const flow: z.ZodType<ArbreDeFlow<E, T, C, D>> = z.lazy(() => (branches ??= branchesDeFlow(feuille, condition, coutDAvantage, test, flow)));
+  const flow: z.ZodType<ArbreDeFlow<E, T, C, D>> = z.lazy(() => (branches ??= branchesDeFlow(feuille, condition, cout, test, flow)));
   return flow;
 }
 
@@ -4052,7 +4066,7 @@ function construire<R extends Regimes>(regimes: R) {
     : estDeLaFamille(regimes, REGIMES_DU_MONDE) ? flowTestDuMondeSchema
       : regimes[VOIES_DU_TEST] === 'admis' ? flowTestAVoiesSchema
         : regimes[JETEUR_DU_TEST] === 'admis' ? flowTestAJeteurSchema : flowTestSchema;
-  const flow = arbreDeFlow(effectOp, condition, ouReserve(z.number(), INDICE_TEMPLATE), testDeFlux);
+  const flow = arbreDeFlow(effectOp, condition, coutDuChoixSchema, testDeFlux);
 
   const triggeredEffect = effetDeclencheSur(flow);
 

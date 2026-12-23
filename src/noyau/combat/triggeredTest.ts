@@ -35,7 +35,7 @@ import {
   type TestResult,
 } from '../../engine/tests';
 import { combatTestPenalty, type FaitsDeLaPose } from '../../engine/conditions';
-import { cleDuTeste, testValue, rawCombatTestBase, skillBaseValue, effectiveSkillCharKey, type TestDesigne } from '../../engine/skills';
+import { chanceInterdite, cleDuTeste, testValue, rawCombatTestBase, skillBaseValue, effectiveSkillCharKey, type TestDesigne } from '../../engine/skills';
 import { auteurDeLEffet, auteurDuFlow, type ContexteDOps, type OpsCtx } from '../../engine/ops';
 import { entreeDeFait, nomDeSource, sourceDuLot } from '../../engine/faits';
 import { campOf } from '../../engine/relations';
@@ -50,7 +50,7 @@ import { testSkillLabel } from '../../data/schemas/catalogue/libelles';
 import { catalogueDu } from '../../engine/catalogueDu';
 import { getTestPolicy } from '../../engine/testPolicy';
 import type { Effect, Flow } from '../../data/schemas/defs-scenes/effets';
-import type { SujetDuJet } from '../../data/schemas/grammaire/mecanique';
+import type { CoutChiffre, SujetDuJet } from '../../data/schemas/grammaire/mecanique';
 import {
   type EffectOp,
   type FlowTest,
@@ -63,6 +63,7 @@ import {
   flowHasOpADe,
   flowHasTest,
   poserEnjeu,
+  seChoisitDOffice,
   EMPTY_FLOW,
   tiragesDuFlow,
 } from '../../engine/flowCore';
@@ -116,12 +117,14 @@ import { ciblesDeTrauma, TRAITS_DE_TRAUMA } from '../../engine/psychology';
 import { touchActors } from '../combatOrParty';
 import { campSpend, spendableAdvantage } from './advantagePool';
 import { t } from '../../i18n';
-import { libelleDElan } from '../../engine/elan';
+import { libelleDuCout } from '../codex/humanize';
+import { depenserLaChance } from '../rollFlowFactory';
+import { valeurDeLaReserve } from '../../engine/talentEffects';
 import { conditionCtxDe, metaDuPrix, payerLePrix, prixDeLEtape, refusDuPrix, resoudreLePrix } from '../bourseFlow';
 import { avecLeMontant } from '../../engine/money';
 import type { FragmentDeTables, PartDeTable } from '../tablesPosees';
 import { accorderLAttaqueGratuite, applyFocusInterruption, applyBladeTrap } from '../combatFlow';
-import { campDuJet, entreeDeConsequencePerdue, entreeDeSansObjet, type EntreeDuJournal, type SujetDuCamp } from '../../engine/journal';
+import { campDuJet, entreeDeConsequencePerdue, entreeDeSansObjet, type EntreeDuJournal, type RaisonDuRefus, type SujetDuCamp } from '../../engine/journal';
 
 /** La séquence qu'une étape déclenchée rejoint : celle en cours, sinon celle de la rencontre engagée, sinon une séquence. */
 export const ancreDuDeclencheur = (s: Jeu) => ancreDeLaCascade(s) ?? (rencontreEngagee(s) ? 'combat' : 'sequence');
@@ -774,18 +777,30 @@ export function resolveFlowTest(ctx: ExecCtx, node: Extract<Flow, { kind: 'test'
   playAfter(ctx.get, ctx.set, cible, after, ctx.label, oc); // continuation APRÈS la branche (ordre du journal)
 }
 
-/** Le coût d'Avantage d'un nœud `choix` est-il payable par le décideur ? (Coût absent ⇒ gratuit ⇒ oui.)
- *  L'Avantage disponible est lu par `spendableAdvantage` — source unique des gardes d'abordabilité, qui
- *  rend la réserve du CAMP en mode Avantage de groupe (`AA 11 l.30`) et l'Avantage individuel en LDB. */
-function choiceAffordable(get: Get, decider: Combatant | undefined, advantageCost?: number): boolean {
-  return advantageCost == null || (decider ? spendableAdvantage(get().battle, decider) : 0) >= advantageCost;
+/** Pourquoi `decideur` ne peut pas payer `cout`, celui d'un nœud `choix` : la Chance qu'un effet lui ferme
+ *  (`chanceInterdite`) ou qui lui manque, l'Avantage dépensable de son camp (`spendableAdvantage`, `AA 11 l.30`) sous le
+ *  prix ; `null` payable, ou sans coût. LDB 14 l.219 ; LDB 17 */
+function refusDuCout(get: Get, decideur: Combatant, cout: CoutChiffre | undefined): RaisonDuRefus | null {
+  if (!cout) return null;
+  if (cout.en === 'fortune') {
+    if (chanceInterdite(decideur, undefined, get().catalogue)) return { motif: 'jetFerme', fermeture: 'chanceInterdite' };
+    return valeurDeLaReserve(decideur, 'fortune') < cout.points ? { motif: 'jetFerme', fermeture: 'sansChance' } : null;
+  }
+  const avantage = spendableAdvantage(get().battle, decideur);
+  return avantage < cout.points ? { motif: 'elanInsuffisant', qui: nomDe(decideur), cout: cout.points, avantage } : null;
+}
+
+/** Débite `cout`, payable (`refusDuCout`), à `decideur` : sa Chance, ou la réserve de son camp. */
+function payerLeCout(get: Get, set: SetFn, decideur: Combatant, cout: CoutChiffre): void {
+  if (cout.en === 'fortune') depenserLaChance(decideur, get, set, (depense) => depense(), cout.points);
+  else campSpend(get, decideur, cout.points);
 }
 
 /**
  * POINT DE DÉCISION d'un nœud `choix` (décision joueur opt-in) — FRÈRE de `resolveFlowTest`, en combat
  * comme hors combat. Le DÉCIDEUR est `ctx.caster` (le porteur de l'effet : Frappe réactive = le héros
  * Chargé ; un sort = son lanceur). `after` = continuation reprise APRÈS la branche choisie.
- *  - coût d'Avantage resté GABARIT, coût d'Avantage d'un décideur HORS COMBAT (`LDB 14 l.219`), ou `prix` que ses
+ *  - coût resté GABARIT, coût d'un décideur HORS COMBAT (`LDB 14 l.219`), ou `prix` que ses
  *    payeurs ne couvrent pas (`refusDuPrix`, le décideur payant un prix `heros`, MyEdO/game#5468), ou branche `oui` ouverte
  *    par un Test que sa cible ne joue pas (`resoudreFlowTest` : un objet inanimé visé par un Test de Compétence, LDB 12 l.160 ;
  *    MDG 13 l.612) : le nœud n'est pas offert, et jamais rendu gratuit ; la branche `non` puis la continuation se jouent.
@@ -793,19 +808,20 @@ function choiceAffordable(get: Get, decider: Combatant | undefined, advantageCos
  *    CHOIX `choixDeclenche` dans la cascade (`options` oui/non, `defaultChoice:'non'`, la possession posée
  *    par le mint `choiceStep`) ; les Flows `oui`/`non`, le `cost`, l'`after`, le contexte d'ops PORTÉ
  *    (`porterOpsCtx`) et le contexte `freeAttack` voyagent dans le `meta` (sérialisable).
- *  - sinon (ennemi / cadence auto) → décision AUTO inline : oui si le coût et le prix sont payables, le prix débité
+ *  - sinon (ennemi / cadence auto) → décision AUTO inline : oui si le choix se prend d'office (`seChoisitDOffice`), le coût et le prix payables, le prix débité
  *    avant la branche (`payerLePrix`) (l'IA saisit la
  *    réaction quand elle le peut ; un sort prend son plus haut palier, #3045), sinon non. La branche choisie
  *    est jouée par `runCombatFlow`, suivie de la continuation `after`.
  */
 export function resolveFlowChoice(ctx: ExecCtx, node: Extract<Flow, { kind: 'choix' }>, after: Flow): void {
   const decider = ctx.caster ?? ctx.target;
-  const cout = node.coutEnAvantage;
+  const cout = node.cout;
+  const chiffre = cout && typeof cout.points === 'number' ? { en: cout.en, points: cout.points } : undefined;
   const horsCombat = !decider || !inBattleId(ctx.get().battle, decider.id);
   const prix = node.prix && resoudreLePrix(ctx.get(), node.prix, decider?.id);
   const cat = ctx.get().catalogue;
   const testNonJoue = node.oui.kind === 'test' && !!ctx.target && !resoudreFlowTest(node.oui.test, { cc: conditionsDuFlow(ctx, cat), sujet: jeteurDuTest(node.oui.test, ctx.target, ctx.caster), catalogue: cat }).joue;
-  if (testNonJoue || typeof cout === 'string' || (cout != null && horsCombat) || (prix && refusDuPrix(ctx.get(), prix))) {
+  if (testNonJoue || (cout && (!chiffre || horsCombat)) || (prix && refusDuPrix(ctx.get(), prix))) {
     runCombatFlow({ ...ctx }, node.non ?? EMPTY_FLOW);
     if (after !== EMPTY_FLOW) runCombatFlow({ ...ctx }, after);
     return;
@@ -814,10 +830,10 @@ export function resolveFlowChoice(ctx: ExecCtx, node: Extract<Flow, { kind: 'cho
     // Décideur surfacé : étape de CHOIX influençable (rendue par le chemin CHOIX générique de CascadeModal),
     // routée au siège qui tient le décideur — l'hôte ne tranche ni ne dépense l'Avantage d'autrui.
     // Le coût (en libellé) est joint au « Oui » ; l'option est tranchée par `jetRegler('cascade', 'choix')`.
-    const yesLabel = avecLeMontant(cout != null ? t('opt.auCout', { invite: node.invite, cout: libelleDElan('cout', { cout }, ctx.get().catalogue) }) : node.invite, prix?.montant);
+    const yesLabel = avecLeMontant(chiffre ? t('opt.auCout', { invite: node.invite, cout: libelleDuCout(chiffre, 'cout', cat) }) : node.invite, prix?.montant);
     // Coût hors de portée : l'option reste PRÉSENTE et porte SA cause (rendue au survol/focus/tap par
     // `OptionChooser`, jamais inline) — l'applier refuse déjà la dépense, l'écran cesse de le taire.
-    const abordable = choiceAffordable(ctx.get, decider, cout);
+    const refus = refusDuCout(ctx.get, decider, chiffre);
     // CIBLE de la branche : quand la branche vise une AUTRE unité que le décideur (`on:'victime'` —
     // Déstabilisante : le porteur décide, le Test opposé vise la VICTIME ; un sort : sa cible), on sérialise
     // son id pour le restaurer en `ctx.target` côté applier (sinon la branche viserait le décideur).
@@ -825,11 +841,11 @@ export function resolveFlowChoice(ctx: ExecCtx, node: Extract<Flow, { kind: 'cho
     pushStep(ctx.set, (index) => choiceStep({
       id: `choixDeclenche-${decider.id}-${index}`,
       kind: 'choixDeclenche', actorId: decider.id, icon: node.icon ?? 'interface/reflexion', label: dataLabel(node.invite),
-      options: [{ key: 'oui', label: dataLabel(yesLabel), ...(abordable ? {} : { refus: { motif: 'elanInsuffisant', qui: nomDe(decider), cout: cout ?? 0, avantage: spendableAdvantage(ctx.get().battle, decider) } }) }, { key: 'non', label: t('opt.renoncer') }],
+      options: [{ key: 'oui', label: dataLabel(yesLabel), ...(refus ? { refus } : {}) }, { key: 'non', label: t('opt.renoncer') }],
       defaultChoice: 'non',
       meta: {
         choiceYes: node.oui, choiceNo: node.non ?? EMPTY_FLOW, after, differeLaSuite: true,
-        ...(cout != null ? { coutEnAvantage: cout } : {}),
+        ...(chiffre ? { cout: chiffre } : {}),
         ...(prix ? metaDuPrix(prix) : {}),
         ...(branchTargetId ? { choiceTargetId: branchTargetId } : {}),
         // CONTEXTE d'ops PORTÉ (sl, horloge, libellé, sort et ENTITÉ PORTEUSE) : la branche le retrouve
@@ -842,8 +858,8 @@ export function resolveFlowChoice(ctx: ExecCtx, node: Extract<Flow, { kind: 'cho
     return;
   }
   // Ennemi / héros rapide-auto : décision INLINE (oui si payable). Dépense le coût puis joue la branche.
-  const yes = choiceAffordable(ctx.get, decider, cout) && !(prix && payerLePrix(ctx.get, ctx.set, prix, sourceDuLot(ctx.opsCtx ?? {})));
-  if (yes && cout != null && decider) campSpend(ctx.get, decider, cout); // débite la réserve du camp (mode groupe) / le combattant (LDB)
+  const yes = (!chiffre || (!!decider && seChoisitDOffice(chiffre) && !refusDuCout(ctx.get, decider, chiffre))) && !(prix && payerLePrix(ctx.get, ctx.set, prix, sourceDuLot(ctx.opsCtx ?? {})));
+  if (yes && chiffre && decider) payerLeCout(ctx.get, ctx.set, decider, chiffre);
   runCombatFlow({ ...ctx }, yes ? node.oui : (node.non ?? EMPTY_FLOW));
   if (after !== EMPTY_FLOW) runCombatFlow({ ...ctx }, after);
 }
@@ -1119,15 +1135,15 @@ export const TABLES = {
     choixDeclenche: (get, set, step, hero) => {
       if (!hero) return;
       const yes = step.chosen === 'oui';
-      const cost = typeof step.meta?.coutEnAvantage === 'number' ? step.meta.coutEnAvantage : undefined;
+      const cout = step.meta?.cout;
       const yesFlow = step.meta?.choiceYes;
       const noFlow = step.meta?.choiceNo;
       const fa = step.meta?.freeAttack;
       const freeAttack = fa && typeof fa === 'object' && 'targetId' in fa ? fa : undefined;
       const prix = yes ? prixDeLEtape(get(), step.meta, hero.id) : undefined;
-      const prixRefuse = prix && choiceAffordable(get, hero, cost) ? payerLePrix(get, set, prix, { libelle: dataLabel(step.label) }) : null;
-      const can = yes && !prixRefuse && choiceAffordable(get, hero, cost);
-      if (yes && can && cost != null) { campSpend(get, hero, cost); set(touchActors(get())); } // débite la réserve du camp (mode groupe) / le combattant (LDB)
+      const prixRefuse = prix && !refusDuCout(get, hero, cout) ? payerLePrix(get, set, prix, { libelle: dataLabel(step.label) }) : null;
+      const can = yes && !prixRefuse && !refusDuCout(get, hero, cout);
+      if (can && cout) { payerLeCout(get, set, hero, cout); set(touchActors(get())); }
       // Le DÉCIDEUR (`hero`) est le `caster` (porteur). La branche vise `choiceTargetId` (la VICTIME, Déstabilisante ;
       // la cible d'un sort) si présent, sinon le décideur lui-même (Frappe réactive : Test sur soi).
       const tid = typeof step.meta?.choiceTargetId === 'string' ? step.meta.choiceTargetId : undefined;

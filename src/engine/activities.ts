@@ -32,7 +32,7 @@ import { memoParIdentite } from '../lib/memoParIdentite';
 import { talentSlotsUpTo, designationsFor, talentMaxReached, talentAcquisitions, skillSlots, availableChars, refKey } from './careerSlots';
 import { coutDuTalent, coutDeLAugmentation, inCareerChar, type CibleDAugmentation } from './advancement';
 import { cleDeProgression, modeleDe } from './modeleDeProgression';
-import { competenceEnCarriere, talentEnCarriere } from './talentEffects';
+import { competenceEnCarriere, talentEnCarriere, talentsVendusParListe } from './talentEffects';
 import { CHAR_KEYS, DIFFICULTE_PAR_DEFAUT } from './types';
 import { isTradable } from './disponibilite';
 import { facteurDePrixALaNaissance, type SizeCategory } from './size';
@@ -825,7 +825,7 @@ export interface LearnOption {
 }
 
 /** Talents apprenables par Apprentissage hors carrière : ni offerts par la Carrière jusqu'au Niveau atteint (eux
- *  s'achètent par l'Avancement), ni au Maxi (`talentMaxReached`), ni déjà pris quand le modèle n'enseigne que le premier
+ *  s'achètent par l'Avancement), ni vendus par une liste (`talentsVendusParListe`), ni au Maxi (`talentMaxReached`), ni déjà pris quand le modèle n'enseigne que le premier
  *  niveau, ni à spécialisation (`LearnOption` ne porte aucune spec, l'achat ne produirait pas l'identité
  *  `(talentId, spec)` que lit `arcaneDomainGate`). LDB 23 l.68 ; CRB 048 l.224 */
 export function learnableTalents(hero: Combatant, cat: Catalogue = catalogueDuProcessus()): LearnOption[] {
@@ -843,7 +843,9 @@ function learnOptionWith(hero: Combatant, cat: Catalogue): (t: EntreeDuDataset<'
   const slots = talentSlotsUpTo(levelsForCareer(hero.career ?? '', cat), hero.careerLevel ?? 1, cat);
   const desig = designationsFor(hero, hero.career ?? '', cat);
   const edition = cleDeProgression(hero);
+  const vendus = talentsVendusParListe(cat);
   return (t) => {
+    if (vendus.has(t.id)) return undefined;
     if (!entreeDeLEdition(t, collectionDuCatalogue('talents', cat), edition, cat)) return undefined;
     if (specCatalogOf(t, cat).length > 0) return undefined; // pas de sélecteur de spec dans ce catalogue
     if (talentEnCarriere(hero, slots, desig, t.id, undefined, undefined, cat) != null) return undefined; // de carrière → Avancement

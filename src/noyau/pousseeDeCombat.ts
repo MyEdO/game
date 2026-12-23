@@ -9,7 +9,7 @@ import { applyOps } from '../engine/ops';
 import { battleRng } from './battleRng';
 import type { BattleState } from './etat';
 import type { Get, Set } from './flowTypes';
-import { mountMovement } from './mount';
+import { mountMovement, mouvementDonne } from './mount';
 import { captureMoveSnapshot } from './monde/combatGeometry';
 import { inBattleId } from './monde/combatants';
 import { tileKey, type Pt } from './monde/path';
@@ -29,7 +29,7 @@ export function preparerPoussee(battle: BattleState, scene: Scene, active: Comba
   const hull = posteDeLaBataille(poste.item.uid, battle.combatants)?.porteur;
   const arme = mannedPosteWeapon(active, poste);
   if (!hull?.pos || !arme || !pushCrewOk(poste, arme, battle.combatants)) return null;
-  return { origin, poste, hull, movement, reachable: pushReachable(battle, scene, active, hull) };
+  return { origin, poste, hull, reachable: pushReachable(battle, scene, active, hull) };
 }
 
 /** L'action `poussee` (`actions.json`), cause du Mouvement que la poussée ôte aux servants de l'engin. */
@@ -56,7 +56,7 @@ export function executerPoussee(get: Get, set: Set, active: Combatant, to: Pt): 
   set({
     battle: {
       ...get().battle!,
-      moveSnapshot: snapshot, movementUsed: plan.movement, action: null, reachable: new Map(), preview: null, log,
+      moveSnapshot: snapshot, ...mouvementDonne(scene, battle, active), action: null, reachable: new Map(), preview: null, log,
     },
   });
   bus.emit(EVT.SCENE_DIRTY);

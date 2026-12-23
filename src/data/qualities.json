@@ -1541,7 +1541,10 @@
           "kind": "choix",
           "invite": "Renverser",
           "icon": "etat/a-terre",
-          "coutEnAvantage": 2,
+          "cout": {
+            "en": "avantage",
+            "points": 2
+          },
           "oui": {
             "kind": "test",
             "test": {
@@ -1625,7 +1628,10 @@
               "kind": "choix",
               "invite": "Ouvrir la plaie",
               "icon": "etat/hemorragique",
-              "coutEnAvantage": "$indice",
+              "cout": {
+                "en": "avantage",
+                "points": "$indice"
+              },
               "oui": {
                 "kind": "effet",
                 "effet": {

@@ -18,8 +18,7 @@ import { refLabel, testSkillLabel } from '../../data/schemas/catalogue/libelles'
 import { statName } from '../../engine/statEntry';
 import { enteteDEffetDeclenche } from './triggerLabels';
 import { t } from '../../i18n';
-import { libelleDElan } from '../../engine/elan';
-import { humanizeFlowSentence, humanizeOp, humanizeCondition, dureeDeLaFeuille, coutAvantageTexte, flowMuet } from './humanize';
+import { humanizeFlowSentence, humanizeOp, humanizeCondition, dureeDeLaFeuille, libelleDuCout, flowMuet } from './humanize';
 
 /** Octrois de carrière (`grantCareerSkill`/`grantCareerTalent`) — affichés à part (cross-réf cliquable),
  *  jamais comme « modificateur continu ». Filtrés ici pour ne pas doublonner avec `careerGrantSection`. */
@@ -58,9 +57,8 @@ function flowSummary(f: Flow, etats: readonly EtatDeclare[], cat: Catalogue): st
       return t(f.test.chacun ? `codex.tech.jetChacun.${f.test.chacun}` as const : 'codex.tech.jet', { oppose, sujet, ok: flowSummary(f.reussite, etats, cat), ko: flowSummary(f.echec, etats, cat) });
     }
     case 'choix': {
-      const cout = coutAvantageTexte(f.coutEnAvantage);
       return t('codex.tech.choix', {
-        cout: cout ? t('codex.tech.choix.cout', { cout: libelleDElan('cout', { cout }, cat) }) : '',
+        cout: f.cout ? t('codex.tech.choix.cout', { cout: libelleDuCout(f.cout, 'cout', cat) }) : '',
         invite: f.invite,
         oui: flowSummary(f.oui, etats, cat),
         non: flowMuet(f.non) ? '' : t('codex.tech.choix.non', { non: flowSummary(f.non!, etats, cat) }),

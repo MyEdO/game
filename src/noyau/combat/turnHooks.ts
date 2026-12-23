@@ -21,8 +21,7 @@ import { getTestPolicy } from '../../engine/testPolicy';
 import { CHAR_LABELS, CATEGORY_BY_SOURCE_KIND } from '../../engine/types';
 import { garanti } from '../../lib/garanti';
 import { reconcileAdvantageToPool, creditOpposingAdvantage } from './advantagePool';
-import { combatGeomOf, mountMovement } from '../mount';
-import { sceneMetresPerTile } from '../../geometry/grid';
+import { combatGeomOf, mouvementDonne } from '../mount';
 import { distanceDeContact } from '../monde/footprint';
 import { tientLeTour } from '../monde/combatants';
 import { materialiserLaBarre } from '../dispositionConsole';
@@ -273,7 +272,7 @@ export const TABLES = {
         set({ battle: { ...battle, acted: true, reserveTenue: true } });
         return { applique: [entreeDeFait(hero, { genre: 'effet', cible: hero.id, camp: campOf(hero), op: { op: 'loseTurn', what: 'action' }, valeur: 1 })] };
       }
-      set({ battle: { ...battle, movementUsed: mountMovement(battle, hero, sceneMetresPerTile(get().scene)) } });
+      set({ battle: { ...battle, ...mouvementDonne(get().scene, battle, hero) } });
       return { applique: [entreeDeFait(hero, { genre: 'effet', cible: hero.id, camp: campOf(hero), op: { op: 'loseTurn', what: 'movement' }, valeur: 1 })] };
     },
   } satisfies PartDeTable<'appliers', typeof GENRES_D_ETAPE>,

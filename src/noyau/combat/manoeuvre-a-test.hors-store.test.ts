@@ -53,7 +53,7 @@ const MANOEUVRES = {
   hasardeuse: technique('hasardeuse-de-test', { effects: effets(test({ characteristic: 'agilite', requireSL: 2 }, ops([{ op: 'ap', amount: 1, durationRounds: 1 }]), blessures(10)), 'soi') }),
   forte: figure('forte-de-test', test(AUTEUR, blessures(40), ops([etat('assourdi')], 'caster'))),
   faible: figure('faible-de-test', test({ ...AUTEUR, requireSL: 6 }, ops([etat('assourdi')]))),
-  auChoix: technique('au-choix-de-test', { effects: effets({ kind: 'choix', invite: 'Payer', coutEnAvantage: 1, oui: ops([{ op: 'heal', amount: 5 }]), non: ops([{ op: 'removeCondition', id: { id: 'sonne' } }]) }, 'soi') }),
+  auChoix: technique('au-choix-de-test', { effects: effets({ kind: 'choix', invite: 'Payer', cout: { en: 'avantage', points: 1 }, oui: ops([{ op: 'heal', amount: 5 }]), non: ops([{ op: 'removeCondition', id: { id: 'sonne' } }]) }, 'soi') }),
 };
 poserLeDataset('maneuvers', (livre) => [...livre, ...Object.values(MANOEUVRES)] as never);
 poserLeDataset('traits', (livre) => [...livre, ...[

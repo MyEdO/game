@@ -34,19 +34,27 @@ const maneuverMeasure = nommerChamps(z.strictObject({
 
 /** Champs qu'une variante de `maneuvers.json` peut republier (`variantOf`), lus sur l'entrée effective du catalogue
  *  composé (`entreeDe`, `collectionDuCatalogue`). CRB 115 ; #1816 */
-export const VARIANT_RESOLVED_FIELDS = ['source', 'activation', 'coutEnAvantage', 'stat', 'defense', 'damage', 'range', 'blast', 'modeDAvantage', 'effects', 'stake', 'entraine', 'cibleVivante', 'ouverte', 'difficulty'] as const;
+export const VARIANT_RESOLVED_FIELDS = ['source', 'activation', 'coutEnAvantage', 'stat', 'defense', 'damage', 'range', 'blast', 'modeDAvantage', 'effects', 'stake', 'entraine', 'cibleVivante', 'ouverte', 'difficulty', 'ciblage', 'mouvement', 'delaiHeures'] as const;
 
 /** Les ciblages qui rendent plusieurs cibles, sous lesquels l'auteur ne jette pas le Test (`jeteur`). #7491 */
 const CIBLAGES_A_PLUSIEURS: readonly unknown[] = ['zone', 'adversairesAutour', 'toutAutour'];
+
+/** Les sujets que `ouverte` lit en plus de la vue de l'acteur : l'Engagement où son Tour l'a trouvé
+ *  (`refusDeLaManoeuvre`, `noyau/combatManeuvers.ts`). CRB 115 l.374 */
+const SUJETS_DE_L_OUVERTURE: ReadonlySet<string> = new Set(['engaged']);
 
 const doc = document(
   'maneuvers',
   famille,
   {
     kind: attackKindSchema,
-    ouverte: conditionSurLaVue('Ouverture de la manœuvre').optional(),
+    ouverte: conditionSurLaVue('Ouverture de la manœuvre', SUJETS_DE_L_OUVERTURE).optional(),
     activation: enumNomme({ action: 'Action', free: 'Gratuite (coût d’Avantage)', charge: 'À la Charge' }),
     coutEnAvantage: z.number(),
+    /** CRB 115 l.374 */
+    mouvement: enumNomme({ entier: 'Tout le Mouvement du tour' }).optional(),
+    /** CRB 115 l.374 */
+    delaiHeures: z.number().int().positive().optional(),
     modeDAvantage: enumNomme({ fixe: 'Coût fixe', variable: 'Au choix (+1 DR/Av)', tout: 'Tout l’Avantage' }).optional(),
     stat: enumNomme({ 'capacite-de-combat': 'CC (mêlée)', 'capacite-de-tir': 'CT (distance)' }).optional(),
     /** LDB 85 l.445 ; CRB 115 l.374 */
@@ -75,9 +83,11 @@ const doc = document(
   },
   {
     kind: { label: 'Type d’attaque', hint: 'Anime et illustre la manœuvre, et range la file des attaques gratuites de l’IA' },
-    ouverte: { label: 'Ouverture', hint: 'Condition sur le porteur ; tant qu’elle est fausse, la manœuvre se montre fermée avec sa raison' },
+    ouverte: { label: 'Ouverture', hint: 'Condition sur le porteur, « Engagé » jugé au début de son tour ; tant qu’elle est fausse, la manœuvre se montre fermée avec sa raison' },
     activation: { label: 'Activation', hint: 'Action / gratuite / charge' },
     coutEnAvantage: { label: 'Coût en Avantage' },
+    mouvement: { label: 'Mouvement', hint: 'Le Mouvement que la manœuvre prend en plus de son activation' },
+    delaiHeures: { label: 'Délai (heures)', hint: 'Heures de jeu entre deux emplois' },
     modeDAvantage: { label: 'Mode de coût', hint: 'Fixe / variable / tout l’Avantage' },
     stat: { label: 'Caractéristique de test' },
     difficulty: { label: 'Difficulté', hint: 'Difficulté du Test de l’attaquant, à défaut Intermédiaire' },
@@ -106,7 +116,7 @@ const doc = document(
     variantes: VARIANT_RESOLVED_FIELDS,
     affinerEntree: (entree) =>
       entree.superRefine((v, ctx) => {
-        const e = v as { id: string; desc?: string; ciblage?: unknown; effects?: unknown; variants?: readonly { effects?: unknown }[] };
+        const e = v as { id: string; desc?: string; ciblage?: unknown; effects?: unknown; variants?: readonly { ciblage?: unknown; effects?: unknown }[] };
         if (e.desc !== undefined) {
           ctx.addIssue({
             code: 'custom',
@@ -114,10 +124,12 @@ const doc = document(
             message: `${e.id} : une manœuvre ne porte AUCUNE prose (#1226) — le verbatim vit sur le Trait qui la projette`,
           });
         }
-        if (!CIBLAGES_A_PLUSIEURS.includes(e.ciblage)) return;
-        for (const [path, effects] of [[['effects'], e.effects], ...(e.variants ?? []).map((x, i) => [['variants', i, 'effects'], x.effects] as const)] as const)
-          if (Array.isArray(effects) && effects.some((x: { flow?: unknown }) => isFlowNode(x.flow) && flowJeteParLAuteur(x.flow)))
-            ctx.addIssue({ code: 'custom', path: [...path], message: `${e.id} : \`jeteur\` — l’auteur jette un Test contre une seule cible, jamais sous le ciblage « ${String(e.ciblage)} ».` });
+        for (const [path, x] of [[[], e], ...(e.variants ?? []).map((v, i) => [['variants', i], v] as const)] as const) {
+          const [ciblage, effects] = [x.ciblage ?? e.ciblage, x.effects ?? e.effects];
+          if (path.length && x.ciblage === undefined && x.effects === undefined) continue;
+          if (CIBLAGES_A_PLUSIEURS.includes(ciblage) && Array.isArray(effects) && effects.some((y: { flow?: unknown }) => isFlowNode(y.flow) && flowJeteParLAuteur(y.flow)))
+            ctx.addIssue({ code: 'custom', path: [...path, x.effects === undefined ? 'ciblage' : 'effects'], message: `${e.id} : \`jeteur\` — l’auteur jette un Test contre une seule cible, jamais sous le ciblage « ${String(ciblage)} ».` });
+        }
       }),
   },
 );

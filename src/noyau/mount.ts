@@ -314,6 +314,10 @@ export function mountMovement(battle: BattleState, c: Combatant, metresPerTile: 
   return Math.max(casesDansLaPortee(2 * mouvementDeMarche(battle, c), metresPerTile), casesDansLaPortee(vol, metresPerTile));
 }
 
+/** Ce qu'écrit le Mouvement du Tour de `c`, donné ou perdu tout entier (`mountMovement`). */
+export const mouvementDonne = (scene: Scene | null, battle: BattleState, c: Combatant): Pick<BattleState, 'movementUsed'> =>
+  ({ movementUsed: mountMovement(battle, c, sceneMetresPerTile(scene)) });
+
 /** Le Mouvement qui compte pour la Course : celui de la Marche (`mouvementDeMarche`, LDB 14 l.179) + le Sprinter de
  *  celui qui agit (LDB 11 l.41-47). Lu par `budgetDuTourDeCourse`. */
 export function mouvementDeCourse(battle: BattleState, c: Combatant): number {
