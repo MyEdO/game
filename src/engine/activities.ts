@@ -38,11 +38,19 @@ import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { collectionDuCatalogue, entreeDe, entreeDeLEdition, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 import { poolDeSpecs, specCatalogOf } from '../data/schemas/catalogue/ids';
 import { testSkillLabel } from '../data/schemas/catalogue/libelles';
-import { levelsForCareer } from '../data/schemas/catalogue/porteurs';
+import { levelsForCareer, ligneDuHeros } from '../data/schemas/catalogue/porteurs';
 import { findTrappingEnVente, trappingsEnVente } from '../data/schemas/catalogue/objets';
 import { memoParIdentite } from '../lib/memoParIdentite';
-import { talentSlotsUpTo, designationsFor, talentMaxReached, talentAcquisitions, skillSlots, slotCovers, availableChars, refKey } from './careerSlots';
-import { coutDuTalent, coutDeLAugmentation, inCareerChar, type CibleDAugmentation } from './advancement';
+import {
+  talentSlotsUpTo,
+  designationsFor,
+  talentMaxReached,
+  talentAcquisitions,
+  refKey,
+  slotCovers,
+  skillSlots,
+} from './careerSlots';
+import { contexteDeCarriere, coutDuTalent, coutDeLAugmentation, inCareerChar, type CibleDAugmentation } from './advancement';
 import { cleDeProgression, modeleDe } from './modeleDeProgression';
 import { competenceEnCarriere, talentEnCarriere } from './talentEffects';
 import { CHAR_KEYS, DIFFICULTE_PAR_DEFAUT } from './types';
@@ -389,6 +397,8 @@ export interface TravelActivityResult {
   drTarget?: number;
   /** Le gibier que visait le poste (`StagePosting.gibier`). DSLF 121 l.15 */
   gibier?: string;
+  /** Les bêtes de chasse qui ont aidé le Test, par id (`betesDeChasse`). DSLF 126 l.61 */
+  betes?: string[];
 }
 
 /** VOIE d'un Test d'Activité : ce que le Test désigne (Compétence ou Caractéristique), sa Difficulté
@@ -461,12 +471,12 @@ export function travelActivitySpec(
 }
 
 /** Les voies du Test de l'Activité `def` qui vise le gibier `gibier` : les siennes, leur Difficulté décalée des crans qui
- *  séparent `DIFFICULTE_PAR_DEFAUT` de celle du gibier ; `undefined`, celles de la donnée, sans gibier. PUR.
+ *  séparent `DIFFICULTE_PAR_DEFAUT` de celle du gibier, `facilite` crans plus facile ; `undefined`, celles de la donnée, sans gibier. PUR.
  *  DSLF 121 l.15 ; DSLF 124 l.30-39 */
-export function voiesDuGibier(def: Pick<ActivityDef, 'tests'>, gibier: string | undefined, cat: Catalogue): VoieDActivite[] | undefined {
+export function voiesDuGibier(def: Pick<ActivityDef, 'tests'>, gibier: string | undefined, cat: Catalogue, facilite = 0): VoieDActivite[] | undefined {
   if (gibier === undefined) return undefined;
   const { difficulty } = garanti(entreeDe('trappings', gibier, cat)?.gibier, gibier, 'gibier');
-  const crans = DIFFICULTY_LADDER.indexOf(DIFFICULTE_PAR_DEFAUT) - DIFFICULTY_LADDER.indexOf(difficulty);
+  const crans = DIFFICULTY_LADDER.indexOf(DIFFICULTE_PAR_DEFAUT) - DIFFICULTY_LADDER.indexOf(difficulty) + facilite;
   return (def.tests ?? []).map((o: TestDOption) => ({ test: designeDe(o), difficulty: easeDifficulty(o.difficulty ?? DIFFICULTE_PAR_DEFAUT, crans) }));
 }
 
@@ -561,6 +571,11 @@ export interface StagePosting { activityId: string; freeSkill?: RefDesignee; gib
 
 /** L'Activité `def` vise-t-elle un gibier : son fourrage est une chasse. PUR. DSLF 121 l.13-15 */
 export const viseUnGibier = (def: Pick<ActivityDef, 'fourrage'>): boolean => def.fourrage === 'chasse';
+
+/** Une bête de chasse aide-t-elle au Test de l'Activité `def` qui vise le gibier `gibier`, petit gibier sans : une chasse
+ *  (`viseUnGibier`), hors d'un gibier qui se pêche. PUR. DSLF 126 l.61 ; DSLF 127 l.43 */
+export const chasseAvecDesBetes = (def: Pick<ActivityDef, 'fourrage'>, gibier: string | undefined, cat: Catalogue): boolean =>
+  viseUnGibier(def) && !entreeDe('trappings', gibier, cat)?.gibier?.peche;
 
 /** Un jet d'un Test ÉTENDU d'Étape : son auteur, son Activité et son issue. */
 export type JetDEtendu = Pick<TravelActivityResult, 'actorId' | 'activityId' | 'success' | 'sl'> & Required<Pick<TravelActivityResult, 'roll'>>;
@@ -728,12 +743,7 @@ export const libelleDEntrainement = (o: Pick<EntrainementOption, 'id' | 'spec'>,
  *  Spécialisations liste UNE option par spec ; une Augmentation au-delà de la table du modèle n'est pas offerte.
  *  LDB 09 l.42 ; LDB 23 l.132-136 ; CRB 048 l.216 */
 export function entrainementOptions(hero: Combatant, cat: Catalogue = catalogueDuProcessus()): EntrainementOption[] {
-  const career = hero.career ?? '';
-  const levels = levelsForCareer(career, cat);
-  const level = hero.careerLevel ?? 1;
-  const sSlots = skillSlots(levels, level, cat);
-  const careerChars = availableChars(levels, level);
-  const designations = designationsFor(hero, career, cat);
+  const { skillSlots: sSlots, careerChars, designations } = contexteDeCarriere(hero, hero.career ?? '', hero.careerLevel ?? 1, cat);
   /** Le chiffrage et le tuteur de l'option hors carrière `cible` déjà acquise `advances` points, ou rien au-delà de la
    *  table. */
   const chiffree = (cible: CibleDAugmentation, advanced: boolean, advances: number) => {
@@ -891,7 +901,7 @@ export function enseignementDeLaGeole(cat: Catalogue = catalogueDuProcessus()): 
 }
 
 function learnOptionWith(hero: Combatant, cat: Catalogue): (t: EntreeDuDataset<'talents'>) => LearnOption | undefined {
-  const slots = talentSlotsUpTo(levelsForCareer(hero.career ?? '', cat), hero.careerLevel ?? 1, cat);
+  const slots = talentSlotsUpTo(ligneDuHeros(hero, hero.career ?? '', cat), hero.careerLevel ?? 1, cat);
   const desig = designationsFor(hero, hero.career ?? '', cat);
   const edition = cleDeProgression(hero);
   return (t) => {

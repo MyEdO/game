@@ -560,7 +560,7 @@ function combinedSecondRead(game: TavernGame, acteur: Combatant | undefined, dif
   };
 }
 
-/** RANGÉE d'un camp HÉROS dans une bande de manche — patron `pursuitFlow.pursuitRow` : ligne montée
+/** RANGÉE d'un camp HÉROS dans une bande de manche — patron `coureurs.rangeeDeCourse` : ligne montée
  *  par le monteur canonique (`rollStep`), surfaçage SEAT-AGNOSTIQUE (`jetSurfaced`) pour que le héros
  *  d'un AUTRE siège garde son jet À JOUER. Le porteur qu'aucun siège ne tient (ou toute rangée en
  *  cadence Auto/Rapide) naît TÉMOIN, son jet déjà roulé. */
@@ -623,7 +623,7 @@ const sourcesDuCamp = (opt: TavernOption, porteur: Combatant | Elan, cat: Catalo
 };
 
 /** RANGÉE d'un FIGURANT : témoin AUTO (aucun siège ne le tient), son jet déjà roulé — patron des
- *  rangées témoins de la bande (`pursuitFlow.pursuitRow`). Aucun Combatant : sa valeur est celle que
+ *  rangées témoins de la bande (`coureurs.rangeeDeCourse`). Aucun Combatant : sa valeur est celle que
  *  la table lui donne, montée par le monteur CANONIQUE en valeur ÉTRANGÈRE (ce n'est pas un Niveau de
  *  Compétence de fiche) — la Difficulté de l'option et l'Avantage DE SON CAMP entrent dans la cible
  *  comme pour un héros (l'Avantage est gagné par l'ÉQUIPE, l.119, pas par ses seuls héros). */

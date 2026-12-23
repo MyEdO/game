@@ -19,12 +19,11 @@ import { sansEsquive } from '../engine/jambes';
 import { nomDe } from '../engine/nom';
 import { battleRng } from './battleRng';
 import { rollFrozenOpposedAttacker } from './combat/triggeredTest';
+import { drainPendingLog } from './combatEffects';
 import { conditionsTenues } from './soldeDuJet';
 import { entiteDAction, evDuGeste, journaliser } from './combatLog';
 import type { RNG } from '../engine/dice';
 import {
-  combatValue,
-  combatBaseValue,
   defenseValue,
   defenseBaseValue,
   DEFENSE_LABEL,
@@ -455,18 +454,6 @@ export function selectedAttackOption(scene: Scene | null, active: Combatant, bat
   return opts.find((o) => o.id === want) ?? opts.find((o) => o.id === 'arme'); // armée, repli sur l'Arme si périmée
 }
 
-// ---------------------------------------------------------------------------
-// JET de l'attaquant d'une manœuvre résolue sans étape (Souffle d'un Sort, `applyAreaAttack`)
-// ---------------------------------------------------------------------------
-
-/** Jet d'attaquant d'une manœuvre : CC (mêlée) ou CT (distance/zone), à la Difficulté `difficulty`
- *  (`maneuverAttackerDifficulty`). Une manœuvre sans `stat` n'en a pas. LDB 85 l.170, l.320, l.445 */
-export function rollManeuverAttacker(attacker: Combatant, stat: 'capacite-de-combat' | 'capacite-de-tir', rng: RNG, difficulty: Difficulty = DIFFICULTE_PAR_DEFAUT, cat: Catalogue = catalogueDuProcessus()): TestResult {
-  const kind = stat === 'capacite-de-combat' ? 'melee' : 'distance';
-  const jet = { porteur: attacker.id, teste: attackTestOf(attacker, undefined, kind, { cat }) };
-  return { ...rollTest(jet, combatValue(attacker, kind, undefined, cat), difficulty, rng, 0, getTestPolicy(cat)), base: combatBaseValue(attacker, kind, undefined, { cat }) }; // LDB 12 l.160
-}
-
 /** Difficulté du jet d'ATTAQUANT propre à une manœuvre. LDB 85 l.445 */
 export function maneuverAttackerDifficulty(kind: AttackKind): Difficulty {
   return kind === 'vomi' ? 'facile' : 'intermediaire';
@@ -617,7 +604,7 @@ export function resolveManeuver(
     get().orienterVers(attacker.id, from, to);
   };
   const flushLog = () => {
-    journaliser(get, set, lines, 'attaque', { actorId: attacker.id });
+    journaliser(get, set, lines, 'attaque', { actorId: attacker.id, extra: drainPendingLog(get, set) });
     bus.emit(EVT.SCENE_DIRTY);
   };
 

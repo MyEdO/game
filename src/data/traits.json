@@ -9,7 +9,20 @@
     "range": true,
     "specsSource": "weaponsRanged",
     "specsOpen": true,
-    "desc": "La créature possède une arme à distance. L'arme cause Indice Dégâts et la distance en mètres est (Portée).",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "85",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "a-distance-indice-portee",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "42c10ddf8830809c"
+        }
+      ]
+    },
     "source": {
       "book": "livre-de-base",
       "page": 338
@@ -27,13 +40,52 @@
     },
     "provenanceDeLaValeur": {
       "maison": "équivalence : Coup puissant, +1 Dégât par prise, première prise (LDB 07 l.105), par point d’Indice ; valeur maison par équivalence, MyEdO/game#6609"
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "103",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "creatures-and-equipment",
+              "secOcc": 1,
+              "b0": 1,
+              "b1": 1,
+              "sum": "df2c44a46100a6f5"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 318,
+          "note": "CRB 103 l.13"
+        }
+      }
+    ]
   },
   {
     "id": "a-sang-froid",
     "type": "traits",
     "label": "À sang-froid",
-    "desc": "La créature est à sang-froid et lente à réagir. Elle peut inverser tous ses Tests de Force Mentale échoués.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "85",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "a-sang-froid",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "e69f3e687daecfc9"
+        }
+      ]
+    },
     "source": {
       "book": "livre-de-base",
       "page": 338
@@ -95,7 +147,20 @@
     "id": "affame",
     "type": "traits",
     "label": "Affamé",
-    "desc": "La créature est toujours avide de chair fraîche. Si elle tue ou neutralise un adversaire (ou qu'elle tombe sur un cadavre récent), elle doit réussir un Test de Force Mentale Accessible (+20) ou festoyer, perdant sa prochaine Action et son prochain Mouvement.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "85",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "affame",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "a8a344862ec416d9"
+        }
+      ]
+    },
     "source": {
       "book": "livre-de-base",
       "page": 338
@@ -250,7 +315,20 @@
     "id": "amphibie",
     "type": "traits",
     "label": "Amphibie",
-    "desc": "La créature est à l'aise dans l'eau. Elle peut ajouter son bonus d'Agilité au DR de tous les Tests de Natation et se déplace à sa vitesse maximale de Mouvement dans l'eau.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "85",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "amphibie",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "29ed6a9d8659ea04"
+        }
+      ]
+    },
     "source": {
       "book": "livre-de-base",
       "page": 338
@@ -278,7 +356,20 @@
     "type": "traits",
     "label": "Animosité",
     "specsSource": "ciblesPsy",
-    "desc": "La créature n'aime pas la Cible. Voir page 190 pour les règles concernant l'Animosité.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "85",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "animosite-cible",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "1d2aaa50cf956d33"
+        }
+      ]
+    },
     "source": {
       "book": "livre-de-base",
       "page": 338
@@ -286,18 +377,85 @@
     "standard": true,
     "capabilities": {
       "psychType": "animosite"
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "115",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "animosity-target",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "1b11c388fff4337b"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 356,
+          "note": "CRB 115 l.15"
+        }
+      }
+    ]
   },
   {
     "id": "arboricole",
     "type": "traits",
     "label": "Arboricole",
-    "desc": "La créature est à l'aise dans les forêts. Dans les régions boisées, ajoutez son bonus d'Agilité au DR pour tous ses Tests d'Escalade et de Discrétion.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "85",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "arboricole",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "151aa3951453862e"
+        }
+      ]
+    },
     "source": {
       "book": "livre-de-base",
       "page": 338
     },
-    "maison": "DETTE de vocabulaire (#1024) : le bonus est CONDITIONNÉ au terrain — « Dans les régions boisées, ajoutez son bonus d'Agilité au DR pour tous ses Tests d'Escalade et de Discrétion » (verbatim ci-dessus). Aucun gate « DANS tel terrain » n'existe : `skillDRBonus` n'a pas de champ de terrain et aucune `Condition` de `src/engine/flowCore.ts` ne lit le type de tuile. Le seul canal positionnel, `offTerrainMod`, ne convient pas sur deux points : son gate est INVERSÉ — `offTerrainTestDR` rend 0 tant que le porteur est SUR son terrain (`if (!c.offTerrain) return 0`, `src/engine/ops.ts:248-251`) — et sa portée n'est pas scopée par Compétence : le `testDR` s'ajoute à TOUS les Tests (`src/engine/combat.ts:794`, `rollFlowSpecs`, `castTestTalentDR`), pas aux seules Escalade/Discrétion. Poser le `skillDRBonus` sans gate accorderait le bonus PARTOUT, hors forêt comprise."
+    "maison": "Les régions boisées sont la forêt et la jungle. Valeur maison révisable.",
+    "passive": [
+      {
+        "op": "skillDRBonus",
+        "skill": {
+          "id": "escalade"
+        },
+        "milieux": [
+          "foret",
+          "jungle"
+        ],
+        "bonus": {
+          "bonusOf": "agilite"
+        }
+      },
+      {
+        "op": "skillDRBonus",
+        "skill": {
+          "id": "discretion"
+        },
+        "milieux": [
+          "foret",
+          "jungle"
+        ],
+        "bonus": {
+          "bonusOf": "agilite"
+        }
+      }
+    ]
   },
   {
     "id": "arme",
@@ -309,7 +467,20 @@
     },
     "specsSource": "weaponsMelee",
     "specsOpen": true,
-    "desc": "La créature porte une arme de Corps à corps, ou utilise ses dents, griffes ou similaires en combat.\n\nL'arme inflige Indice Dégâts qui incluent déjà son bonus de Force. En général, le nombre de Dégâts est égal à 4 + son bonus de Force (représentant une arme simple).",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "85",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "arme-indice",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "39ab2f7666b73625"
+        }
+      ]
+    },
     "source": {
       "book": "livre-de-base",
       "page": 338
@@ -329,7 +500,33 @@
     },
     "provenanceDeLaValeur": {
       "maison": "équivalence : Coup puissant, +1 Dégât par prise, première prise (LDB 07 l.105), par point d’Indice au-delà du BF ; valeur maison par équivalence, MyEdO/game#6609"
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "103",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "creatures-and-equipment",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "bf9a140646c2dd05"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 318,
+          "note": "CRB 103 l.11"
+        }
+      }
+    ]
   },
   {
     "id": "armure",
@@ -340,7 +537,20 @@
     "indice": {
       "label": "Indice"
     },
-    "desc": "La créature est protégée par une armure ou une peau épaisse. Elle a Indice PA à toutes ses Localisations.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "85",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "armure-indice",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "6bb5bd1163de34fc"
+        }
+      ]
+    },
     "source": {
       "book": "livre-de-base",
       "page": 338
@@ -354,7 +564,33 @@
     },
     "provenanceDeLaValeur": {
       "maison": "équivalence : Robuste, −1 Dégât subi par prise, première prise (LDB 07 l.105), par point d’Armure ; valeur maison par équivalence, MyEdO/game#6609"
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "103",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "creatures-and-equipment",
+              "secOcc": 1,
+              "b0": 3,
+              "b1": 3,
+              "sum": "bb14decf7d6dce46"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 318,
+          "note": "CRB 103 l.17"
+        }
+      }
+    ]
   },
   {
     "id": "attaque-caudale",
@@ -363,7 +599,20 @@
     "indice": {
       "label": "Indice"
     },
-    "desc": "La queue de la créature est capable de balayer les ennemis. À son tour, elle peut effectuer une Attaque gratuite en dépensant 1 Avantage. La queue inflige Indice Dégâts, qui incluent déjà son bonus de Force. Les adversaires avec une plus petite Taille que la créature, qui perdent des Points de Blessure par cette attaque, subissent également l'État À Terre.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "85",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "attaque-caudale-indice",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "4ba1b6e24480d2d9"
+        }
+      ]
+    },
     "source": {
       "book": "livre-de-base",
       "page": 338
@@ -574,7 +823,20 @@
     "type": "traits",
     "label": "Brutal",
     "icon": "melee/pietinement",
-    "desc": "La créature est lourde et brutale. Elle reçoit -1 en M, -10 en Ag et +10 en F et en E.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "85",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "brutal",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "b90ad549516ac0ae"
+        }
+      ]
+    },
     "source": {
       "book": "livre-de-base",
       "page": 338
@@ -632,13 +894,52 @@
     },
     "provenanceDeLaValeur": {
       "maison": "équivalence : Talent Riposte, première prise (LDB 07 l.105) ; valeur maison par équivalence, MyEdO/game#6609"
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "115",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "champion",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "0dacfbbb982c98a0"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 357,
+          "note": "CRB 115 l.54"
+        }
+      }
+    ]
   },
   {
     "id": "constricteur",
     "type": "traits",
     "label": "Constricteur",
-    "desc": "La créature comprime et écrase sa proie. Tout lancer réussi pour toucher donne à son adversaire l'État Empêtré. Elle peut ensuite entamer une Empoignade (voir page 163).",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "85",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "constricteur",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "dc8ee0bf5c2940f6"
+        }
+      ]
+    },
     "source": {
       "book": "livre-de-base",
       "page": 338
@@ -666,9 +967,6 @@
                       },
                       "value": 1,
                       "grapple": true,
-                      "unlessCondition": {
-                        "id": "empetre"
-                      },
                       "escapeStrength": {
                         "charOf": "force"
                       }
@@ -688,9 +986,6 @@
                         "id": "empetre"
                       },
                       "value": 1,
-                      "unlessCondition": {
-                        "id": "empetre"
-                      },
                       "escapeStrength": {
                         "charOf": "force"
                       }
@@ -709,13 +1004,52 @@
     },
     "provenanceDeLaValeur": {
       "maison": "équivalence : un Talent, première prise (LDB 07 l.105) ; valeur maison par équivalence, MyEdO/game#6609"
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "115",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "constrictor",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "c8f554620eb7c523"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 357,
+          "note": "CRB 115 l.66"
+        }
+      }
+    ]
   },
   {
     "id": "coriace",
     "type": "traits",
     "label": "Coriace",
-    "desc": "La créature est plus résistante aux Dégâts que la normale, et elle est peu susceptible de reculer. Elle reçoit + 10 en E et FM.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "85",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "coriace",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "2af69678a2d53971"
+        }
+      ]
+    },
     "source": {
       "book": "livre-de-base",
       "page": 338
@@ -742,7 +1076,20 @@
       "label": "Indice"
     },
     "specsOpen": true,
-    "desc": "La créature possède des cornes ou d'autres appendices acérés. Si ses Cornes représentent un Aspect différent, il sera noté entre parenthèses. Quand la créature gagne un Avantage pour Charger, elle peut aussi gagner une Attaque gratuite de Cornes, calculée normalement, en utilisant Indice pour les Dégâts (son bonus de Force est déjà inclus).",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "85",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "cornes-aspect-indice",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "cbace29cc23dfc83"
+        }
+      ]
+    },
     "source": {
       "book": "livre-de-base",
       "page": 338
@@ -770,11 +1117,50 @@
     "type": "traits",
     "label": "Corruption",
     "specsSource": "exposureLevels",
-    "desc": "La créature est corrompue par le Chaos, ou peut-être imprégnée de Magie noire. Le Degré de Corruption est indiqué entre parenthèses. Voir page 182.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "85",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "corruption-degre",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "f2588431c5b707f4"
+        }
+      ]
+    },
     "source": {
       "book": "livre-de-base",
       "page": 338
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "115",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "corruption-strength",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "21e82587c7956b38"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 357,
+          "note": "CRB 115 l.78"
+        }
+      }
+    ]
   },
   {
     "id": "corruption-mentale",
@@ -784,14 +1170,53 @@
       "label": "Indice"
     },
     "specsSource": "mutations",
-    "desc": "Le Chaos s'est insinué dans l'esprit de la créature... Faites un lancer sur le Tableau de la Corruption Mentale qui se trouve à la p. 185.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "85",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "corruption-mentale",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "a45956dadf306b4d"
+        }
+      ]
+    },
     "source": {
       "book": "livre-de-base",
       "page": 339
     },
     "capabilities": {
       "mutationAtSpawn": "mentale"
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "115",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "mental-corruption",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "f75f3253f42cdec8"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 359,
+          "note": "CRB 115 l.178"
+        }
+      }
+    ]
   },
   {
     "id": "demoniaque",
@@ -800,7 +1225,20 @@
     "indice": {
       "label": "Indice"
     },
-    "desc": "L'essence de la créature est constituée de magie brute et de l'ichor impie coule dans ses veines. Ces créatures n'ont besoin ni d'eau, ni de nourriture, ni d'air... Toutes ses attaques sont Magiques. Lancez 1d10 après chaque coup reçu, si la créature obtient le nombre de l'Indice ou plus, le coup est ignoré, même s'il s'agit d'un critique. Si la créature tombe à 0 Point de Blessure, son âme retourne immédiatement dans les Royaumes du Chaos, ce qui la retire du jeu.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "85",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "demoniaque-indice",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "485b539423f7bdf1"
+        }
+      ]
+    },
     "source": {
       "book": "livre-de-base",
       "page": 339
@@ -895,11 +1333,89 @@
     ]
   },
   {
+    "id": "dresse-dompte",
+    "type": "traits",
+    "label": "Dressé (Dompté)",
+    "icon": "voyage/dresse",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "85",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "dresse-competences-specifiques",
+          "secOcc": 1,
+          "b0": 2,
+          "b1": 2,
+          "sum": "e0305b6ab6ec3ffd"
+        }
+      ]
+    },
+    "disciplineDeDressage": true,
+    "bonusDeCaracteristiqueAppris": {
+      "sociabilite": {
+        "n": 2,
+        "sides": 10
+      }
+    },
+    "source": {
+      "book": "livre-de-base",
+      "page": 339
+    },
+    "suppressesCapabilities": [
+      "bestial"
+    ],
+    "capabilities": {
+      "grantGroups": [
+        "animaux-domestiques"
+      ]
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "115",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "trained-trained-skills",
+              "secOcc": 1,
+              "b0": 1,
+              "b1": 1,
+              "sum": "684bc904a768be5f"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 363,
+          "note": "CRB 115 l.338"
+        }
+      }
+    ]
+  },
+  {
     "id": "dresse-guerre",
     "type": "traits",
     "label": "Dressé (Guerre)",
     "icon": "voyage/dresse",
-    "desc": "L'animal est entraîné pour la guerre, il gagne +10 en CC. Il ignore également son trait Nerveux pour les bruits forts.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "85",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "dresse-competences-specifiques",
+          "secOcc": 1,
+          "b0": 4,
+          "b1": 4,
+          "sum": "d4aae6dfbe201aba"
+        }
+      ]
+    },
     "disciplineDeDressage": true,
     "source": {
       "book": "livre-de-base",
@@ -917,13 +1433,52 @@
         "animaux-domestiques"
       ],
       "montureDeGuerre": true
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "115",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "trained-trained-skills",
+              "secOcc": 1,
+              "b0": 9,
+              "b1": 9,
+              "sum": "4a92124b28d8c5da"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 363,
+          "note": "CRB 115 l.354"
+        }
+      }
+    ]
   },
   {
     "id": "dresse-magie",
     "type": "traits",
     "label": "Dressé (Magie)",
-    "desc": "L'animal est entraîné à ignorer son trait Nerveux en présence de magie, ce qui est nécessaire à la plupart des chevaux utilisés par les Sorciers.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "85",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "dresse-competences-specifiques",
+          "secOcc": 1,
+          "b0": 4,
+          "b1": 4,
+          "sum": "d4aae6dfbe201aba"
+        }
+      ]
+    },
     "disciplineDeDressage": true,
     "harmonie": {
       "groupe": {
@@ -944,40 +1499,53 @@
       "grantGroups": [
         "animaux-domestiques"
       ]
-    }
-  },
-  {
-    "id": "dresse-dompte",
-    "type": "traits",
-    "label": "Dressé (Dompté)",
-    "icon": "voyage/dresse",
-    "desc": "L'animal est entraîné à ignorer son Trait Bestial. Il reçoit 2d10 en Sociabilité.",
-    "disciplineDeDressage": true,
-    "bonusDeCaracteristiqueAppris": {
-      "sociabilite": {
-        "n": 2,
-        "sides": 10
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "115",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "trained-trained-skills",
+              "secOcc": 1,
+              "b0": 7,
+              "b1": 7,
+              "sum": "dc91e558dcab4465"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 363,
+          "note": "CRB 115 l.350"
+        }
       }
-    },
-    "source": {
-      "book": "livre-de-base",
-      "page": 339
-    },
-    "suppressesCapabilities": [
-      "bestial"
-    ],
-    "capabilities": {
-      "grantGroups": [
-        "animaux-domestiques"
-      ]
-    }
+    ]
   },
   {
     "id": "dresse-monture",
     "type": "traits",
     "label": "Dressé (Monture)",
     "icon": "voyage/dresse",
-    "desc": "L'animal est entraîné à accepter un cavalier. Certaines créatures sont particulièrement belliqueuses, et n'accepteront jamais de cavalier sans la Compétence adaptée.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "85",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "dresse-competences-specifiques",
+          "secOcc": 1,
+          "b0": 5,
+          "b1": 5,
+          "sum": "34595f5c09de6827"
+        }
+      ]
+    },
     "disciplineDeDressage": true,
     "source": {
       "book": "livre-de-base",
@@ -988,30 +1556,97 @@
         "animaux-domestiques"
       ],
       "monture": true
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "115",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "trained-trained-skills",
+              "secOcc": 1,
+              "b0": 8,
+              "b1": 8,
+              "sum": "3c8dfb50a3c61c4d"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 363,
+          "note": "CRB 115 l.352"
+        }
+      }
+    ]
   },
   {
     "id": "dresse-garde",
     "type": "traits",
     "label": "Dressé (Garde)",
-    "desc": "L'animal est entraîné à rester à la même place ou à patrouiller autour comme un garde. Il gagne le Trait de créature Territorial.",
+    "desc": "L'animal est entraîné à rester à la même place ou à patrouiller autour comme un garde. Elle gagne le Trait Territorial.",
     "disciplineDeDressage": true,
     "source": {
       "book": "livre-de-base",
       "page": 339
     },
+    "confereTrait": {
+      "id": "territorial"
+    },
     "capabilities": {
-      "territorial": true,
       "grantGroups": [
         "animaux-domestiques"
       ]
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "115",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "trained-trained-skills",
+              "secOcc": 1,
+              "b0": 5,
+              "b1": 5,
+              "sum": "99643fea03e59f21"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 363,
+          "note": "CRB 115 l.346"
+        }
+      }
+    ]
   },
   {
     "id": "dresse-rapporteur",
     "type": "traits",
     "label": "Dressé (Rapporteur)",
-    "desc": "L'animal est entraîné à rapporter. Cette discipline est normalement réservée aux chiens et autres animaux similaires.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "85",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "dresse-competences-specifiques",
+          "secOcc": 1,
+          "b0": 6,
+          "b1": 6,
+          "sum": "765149b8b45a360d"
+        }
+      ]
+    },
     "disciplineDeDressage": true,
     "source": {
       "book": "livre-de-base",
@@ -1021,13 +1656,52 @@
       "grantGroups": [
         "animaux-domestiques"
       ]
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "115",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "trained-trained-skills",
+              "secOcc": 1,
+              "b0": 4,
+              "b1": 4,
+              "sum": "e2a75de9ccaebe62"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 363,
+          "note": "CRB 115 l.344"
+        }
+      }
+    ]
   },
   {
     "id": "dresse-revenir-a-la-maison",
     "type": "traits",
     "label": "Dressé (Revenir à la maison)",
-    "desc": "L'animal est entraîné à revenir chez lui s'il est relâché ou perdu.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "85",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "dresse-competences-specifiques",
+          "secOcc": 1,
+          "b0": 7,
+          "b1": 7,
+          "sum": "eecbe612e50f0d1f"
+        }
+      ]
+    },
     "disciplineDeDressage": true,
     "source": {
       "book": "livre-de-base",
@@ -1037,7 +1711,33 @@
       "grantGroups": [
         "animaux-domestiques"
       ]
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "115",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "trained-trained-skills",
+              "secOcc": 1,
+              "b0": 6,
+              "b1": 6,
+              "sum": "319bfa25c2322068"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 363,
+          "note": "CRB 115 l.348"
+        }
+      }
+    ]
   },
   {
     "id": "dresse-cavalerie-de-choc",
@@ -1073,7 +1773,20 @@
     "type": "traits",
     "label": "Effrayé",
     "specsSource": "ciblesPsy",
-    "desc": "La créature a Peur 0 de la Cible. Voir Psychologie dans le Chapitre 5 : Règles à la page 190 pour les règles concernant la Peur.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "85",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "effraye-cible",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "5e02ea8852cf1a97"
+        }
+      ]
+    },
     "source": {
       "book": "livre-de-base",
       "page": 339
@@ -1117,7 +1830,20 @@
     "id": "elite",
     "type": "traits",
     "label": "Élite",
-    "desc": "La créature est un féroce vétéran. Elle reçoit +20 en CC, CT et FM.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "85",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "elite",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "56901ed9ca5c6198"
+        }
+      ]
+    },
     "source": {
       "book": "livre-de-base",
       "page": 339
@@ -1287,7 +2013,20 @@
     "id": "etreinte-glaciale",
     "type": "traits",
     "label": "Étreinte glaciale",
-    "desc": "Le toucher de la créature glace l'âme de son ennemi. Au prix de 2 Avantages et de son Action, elle peut tenter un Test opposé de CC/Corps à corps ou Esquive. Sur un succès, son adversaire perd automatiquement 1d10 + DR Blessures qui ignorent le Bonus d'Endurance et les PA. Il s'agit d'une Attaque magique.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "85",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "etreinte-glaciale",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "776749e6b8507aad"
+        }
+      ]
+    },
     "source": {
       "book": "livre-de-base",
       "page": 339
@@ -1472,7 +2211,20 @@
     "id": "frenesie",
     "type": "traits",
     "label": "Frénésie",
-    "desc": "La créature peut entrer en Frénésie. Voir page 190.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "85",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "frenesie",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "945667893b128bdc"
+        }
+      ]
+    },
     "source": {
       "book": "livre-de-base",
       "page": 339
@@ -1485,7 +2237,33 @@
     },
     "provenanceDeLaValeur": {
       "maison": "équivalence : Talent Frénésie (LDB 07 l.105) ; valeur maison par équivalence, MyEdO/game#6609"
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "115",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "frenzy",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "2ee7d1725ed8de1f"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 358,
+          "note": "CRB 115 l.114"
+        }
+      }
+    ]
   },
   {
     "id": "furtif",
@@ -1525,7 +2303,20 @@
     "id": "grand",
     "type": "traits",
     "label": "Grand",
-    "desc": "La créature est un grand spécimen de son espèce. Elle reçoit +10 en F et en E et -5 en Ag.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "85",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "grand",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "e087db94401797c3"
+        }
+      ]
+    },
     "source": {
       "book": "livre-de-base",
       "page": 339
@@ -1553,7 +2344,20 @@
     "id": "grimpant",
     "type": "traits",
     "label": "Grimpant",
-    "desc": "La créature peut facilement escalader les surfaces verticales et même parcourir les plafonds, prête à fondre sur les proies imprudentes. Elle avance à sa vitesse maximale de Mouvement sur toutes les surfaces appropriées et réussit automatiquement tous ses Tests d'Escalade.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "85",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "grimpant",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "1fb255d2da25f76f"
+        }
+      ]
+    },
     "source": {
       "book": "livre-de-base",
       "page": 339
@@ -1561,14 +2365,53 @@
     "capabilities": {
       "autoClimb": true,
       "climbFullSpeed": true
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "115",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "wallcrawler",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "f9933ea8f66a9ebd"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 363,
+          "note": "CRB 115 l.382"
+        }
+      }
+    ]
   },
   {
     "id": "haine",
     "type": "traits",
     "label": "Haine",
     "specsSource": "ciblesPsy",
-    "desc": "La créature hait profondément la Cible. Voir Haine à la page 190.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "85",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "haine-cible",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "0efe9732433eb8ff"
+        }
+      ]
+    },
     "source": {
       "book": "livre-de-base",
       "page": 339
@@ -1576,7 +2419,33 @@
     "standard": true,
     "capabilities": {
       "psychType": "haine"
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "115",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "hatred-target",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "0001a9c185fc082a"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 358,
+          "note": "CRB 115 l.126"
+        }
+      }
+    ]
   },
   {
     "id": "hurlement-fantomatique",
@@ -1624,7 +2493,20 @@
     "type": "traits",
     "label": "Immunité",
     "specsSource": "damageTypes",
-    "desc": "La créature est totalement immunisée à un certain Type de Dégâts, comme ceux du poison, magiques ou électriques. Tous les Dégâts de ce Type, y compris les Dégâts Critiques, sont ignorés.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "85",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "immunite-type",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "f7e1f281049263e6"
+        }
+      ]
+    },
     "source": {
       "book": "livre-de-base",
       "page": 339
@@ -1637,7 +2519,33 @@
     },
     "provenanceDeLaValeur": {
       "maison": "équivalence : Talent Résistance, première prise (LDB 07 l.105) ; valeur maison par équivalence, MyEdO/game#6609"
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "115",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "immunity-type",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "802c2e8dcbe43dcc"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 358,
+          "note": "CRB 115 l.142"
+        }
+      }
+    ]
   },
   {
     "id": "immunite-psychologique",
@@ -1669,23 +2577,101 @@
     },
     "provenanceDeLaValeur": {
       "maison": "équivalence : Talent Sans peur, première prise (LDB 07 l.105) ; valeur maison par équivalence, MyEdO/game#6609"
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "115",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "immune-to-psychology",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "c84ed8b31544e0d6"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 358,
+          "note": "CRB 115 l.138"
+        }
+      }
+    ]
   },
   {
     "id": "increvable",
     "type": "traits",
     "label": "Increvable",
-    "desc": "Peu importe à quel point la créature est touchée, elle se relève. Toutes les Blessures Critiques n'entraînant pas la mort peuvent être soignées : attachez juste les parties du corps nécessaires aux endroits appropriés, avec des agrafes ou de grandes pointes pour les maintenir en place, et elle est prête à repartir. Même la « mort » peut être « soignée » si les parties nécessaires, comme une tête décapitée, sont rattachées à son corps. Si la mort survient et que toutes les parties sont en place, un Test de Résistance Intermédiaire (+0) nécessitant un DR de 6 peut être retenté au début de chaque Round pendant un nombre de Rounds égal à son bonus d'Endurance après la mort. Sur un succès, elle revient à la vie avec 1 Point de Blessure.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "85",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "increvable",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "70e0b2b289409813"
+        }
+      ]
+    },
     "source": {
       "book": "livre-de-base",
       "page": 340
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "116",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "creature-traits",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "06448f935f3ecf5c"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 364,
+          "note": "CRB 116 l.11"
+        }
+      }
+    ]
   },
   {
     "id": "infecte",
     "type": "traits",
     "label": "Infecté",
-    "desc": "La créature, ou ses armes, est porteuse d'une dangereuse infection. Si elle force un adversaire non Mort-vivant à perdre des Points de Blessure, il doit effectuer un Test de Résistance Facile (+40) pour éviter la Contamination d'une Blessure Purulente (page 186).",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "85",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "infecte",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "da7037047f8c88b5"
+        }
+      ]
+    },
     "source": {
       "book": "livre-de-base",
       "page": 340
@@ -1697,9 +2683,25 @@
         "flow": {
           "kind": "si",
           "condition": {
-            "kind": "woundsDealt",
-            "op": ">",
-            "value": 0
+            "kind": "all",
+            "of": [
+              {
+                "kind": "woundsDealt",
+                "op": ">",
+                "value": 0
+              },
+              {
+                "kind": "not",
+                "of": {
+                  "kind": "has",
+                  "who": "target",
+                  "what": "trait",
+                  "ref": {
+                    "id": "mort-vivant"
+                  }
+                }
+              }
+            ]
           },
           "alors": {
             "kind": "effet",
@@ -1719,7 +2721,33 @@
         }
       }
     ],
-    "rendu": null
+    "rendu": null,
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "115",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "infected",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "0398890774275c6e"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 359,
+          "note": "CRB 115 l.146"
+        }
+      }
+    ]
   },
   {
     "id": "infravision",
@@ -1751,7 +2779,33 @@
     },
     "provenanceDeLaValeur": {
       "maison": "équivalence : Talent Vision nocturne, première prise (LDB 07 l.105) ; valeur maison par équivalence, MyEdO/game#6609"
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "115",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "dark-vision",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "89eb02b28648da79"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 357,
+          "note": "CRB 115 l.82"
+        }
+      }
+    ]
   },
   {
     "id": "insensible-a-la-douleur",
@@ -1783,13 +2837,52 @@
     },
     "provenanceDeLaValeur": {
       "maison": "équivalence : un Talent, première prise (LDB 07 l.105) ; valeur maison par équivalence, MyEdO/game#6609"
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "115",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "painless",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "c0f46cec855c6475"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 360,
+          "note": "CRB 115 l.194"
+        }
+      }
+    ]
   },
   {
     "id": "instable",
     "type": "traits",
     "label": "Instable",
-    "desc": "Le corps de la créature est maintenu par d'ignobles magies, fondamentalement instables dans le plan matériel. Chaque fois qu'elle met fin à un Round Engagé avec un adversaire ayant un Avantage supérieur, la créature est repoussée et les magies la maintenant entière s'affaiblissent. Elle perd un nombre de Points de Blessure égal à la différence entre son Avantage et celui supérieur de son adversaire. Ainsi, si elle a 0 Avantage et son adversaire 2, elle perd 2 Points de Blessure. Si elle a déjà atteint 0 Point de Blessure elle « meurt ».",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "85",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "instable",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "c910dfd8f48f39d5"
+        }
+      ]
+    },
     "source": {
       "book": "livre-de-base",
       "page": 340
@@ -1948,7 +3041,20 @@
     "id": "intelligent",
     "type": "traits",
     "label": "Intelligent",
-    "desc": "La créature possède un esprit particulièrement aiguisé. Elle reçoit + 20 en Int et +10 en I.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "85",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "intelligent",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "43d3bde596c6e3b2"
+        }
+      ]
+    },
     "source": {
       "book": "livre-de-base",
       "page": 340
@@ -2013,7 +3119,20 @@
       "label": "Indice"
     },
     "range": true,
-    "desc": "La langue préhensile de la créature peut s'enrouler autour d'une proie, l'entraînant vers une fin horrible.\n\nPendant son tour, elle peut effectuer une Attaque gratuite en dépensant 1 Avantage. C'est une Attaque à distance qui inflige Indice Dégâts (la Portée est indiquée entre parenthèses, en mètres). Si l'Attaque touche, son adversaire reçoit 1 État Empêtré et, s'il a une Taille inférieure, il est entraîné vers la créature. Elle peut laisser ensuite partir la cible, effectuer une Attaque gratuite en utilisant son Trait Arme, ou conserver la cible enroulée dans sa langue, avec le démarrage d'une Empoignade (voir page 163).",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "85",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "langue-prehensile-indice-portee",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "d0ba350f5b724e9e"
+        }
+      ]
+    },
     "source": {
       "book": "livre-de-base",
       "page": 340
@@ -2023,7 +3142,33 @@
         "id": "langue-prehensile"
       }
     ],
-    "attaque": true
+    "attaque": true,
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "115",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "tongue",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "75c83a588eb6e82b"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 362,
+          "note": "CRB 115 l.328"
+        }
+      }
+    ]
   },
   {
     "id": "limicole",
@@ -2075,6 +3220,32 @@
         "op": "attackKeyword",
         "keyword": "magic"
       }
+    ],
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "115",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "magical",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "b037341e9dbc25b3"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 359,
+          "note": "CRB 115 l.170"
+        }
+      }
     ]
   },
   {
@@ -2082,7 +3253,20 @@
     "type": "traits",
     "label": "Maladie",
     "specsSource": "diseases",
-    "desc": "La créature est porteuse de la maladie Type. Les autres doivent faire un Test approprié pour éviter la Contraction de la maladie. Voir page 186.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "85",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "maladie-type",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "347c42e4f1383523"
+        }
+      ]
+    },
     "source": {
       "book": "livre-de-base",
       "page": 340
@@ -2121,13 +3305,52 @@
         "maladie"
       ]
     },
-    "rendu": null
+    "rendu": null,
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "115",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "disease-type",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "9f68428619cd79f3"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 358,
+          "note": "CRB 115 l.92"
+        }
+      }
+    ]
   },
   {
     "id": "meneur",
     "type": "traits",
     "label": "Meneur",
-    "desc": "La créature est un meneur méthodique. Recevez +10 en Soc et en FM. Remarque : ce Trait ne peut pas être pris si elle possède déjà le Trait Bestial.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "85",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "meneur",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "24b3ef49a9b8adcc"
+        }
+      ]
+    },
     "source": {
       "book": "livre-de-base",
       "page": 340
@@ -2187,7 +3410,20 @@
     "indice": {
       "label": "Indice"
     },
-    "desc": "Pendant son tour, la créature peut effectuer une Attaque gratuite en dépensant 1 Avantage. Les Dégâts de l'Attaque égalent Indice et incluent déjà son bonus de Force.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "85",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "morsure-indice",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "ff1d71a7d3cb840c"
+        }
+      ]
+    },
     "source": {
       "book": "livre-de-base",
       "page": 340
@@ -2214,7 +3450,20 @@
     "id": "mort-vivant",
     "type": "traits",
     "label": "Mort-vivant",
-    "desc": "Les morts-vivants ne sont ni vivants ni morts, ce qui signifie qu'ils ne sont pas dépendants des conditions indispensables à la vie : l'air, la nourriture, l'eau...Ce Trait est généralement utilisé lorsque des Sorts, des Miracles ou autres capacités affectent seulement les morts-vivants.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "85",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "mort-vivant",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "d0200ce586d344de"
+        }
+      ]
+    },
     "source": {
       "book": "livre-de-base",
       "page": 340
@@ -2289,7 +3538,33 @@
     },
     "capabilities": {
       "mutationAtSpawn": "physique"
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "115",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "mutation",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "a3e7602683d9852b"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 360,
+          "note": "CRB 115 l.186"
+        }
+      }
+    ]
   },
   {
     "id": "nerveux",
@@ -2384,10 +3659,7 @@
                   "id": {
                     "id": "brise"
                   },
-                  "value": 3,
-                  "unlessCondition": {
-                    "id": "brise"
-                  }
+                  "value": 3
                 }
               ]
             }
@@ -2420,7 +3692,7 @@
         "source": {
           "book": "core-rulebook-5e",
           "page": 361,
-          "note": "CRB 115 l.274"
+          "note": "CRB 115 l.276"
         },
         "capabilities": {}
       }
@@ -2430,7 +3702,20 @@
     "id": "nuee",
     "type": "traits",
     "label": "Nuée",
-    "desc": "Les nuées sont constituées d'un grand nombre de créatures identiques agissant comme une seule. Elles ignorent les règles de Psychologie (voir page 190), toutes les règles du Trait de créature Taille, et celles d'Engagement en utilisant son Mouvement. Si une nuée attaque avec succès un opposant, elle active la règle de Frappe mortelle (même si l'opposant n'est pas tué, voir page 160). Tous les opposants Engagés avec une nuée perdent automatiquement 1 Point de Blessure à la fin de chaque Round, car la nuée submerge tout ce qui se trouve à proximité. La nuée possède cinq fois plus de Points de Blessure que l'une des créatures types qui la composent et gagne +10 en Capacité de Combat. Toutes les tentatives de tirer sur la nuée obtiennent un Bonus de +40 au toucher. La nuée ignore toutes les règles du Trait de créature Taille.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "85",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "nuee",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "8af924a0d27945a9"
+        }
+      ]
+    },
     "source": {
       "book": "livre-de-base",
       "page": 340
@@ -2473,6 +3758,40 @@
         "op": "incomingAttackMod",
         "mode": "melee",
         "amount": -10
+      }
+    ],
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "115",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "infestation",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "24ce29ac43c1b945"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 359,
+          "note": "CRB 115 l.150"
+        },
+        "passive": [
+          {
+            "op": "incomingAttackMod",
+            "mode": "melee",
+            "amount": -1,
+            "unite": "dr"
+          }
+        ]
       }
     ]
   },
@@ -2523,7 +3842,20 @@
     "indice": {
       "label": "Indice"
     },
-    "desc": "La nature de la créature engendre de la Peur surnaturelle chez les autres créatures, égale à Indice. Voir page 190.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "85",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "peur-indice",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "31bfcc36ab5e98eb"
+        }
+      ]
+    },
     "source": {
       "book": "livre-de-base",
       "page": 341
@@ -2609,7 +3941,20 @@
     "type": "traits",
     "label": "Préjugé",
     "specsSource": "ciblesPsy",
-    "desc": "La créature n'apprécie pas la Cible. Voir page 190 pour les règles concernant les Préjugés.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "85",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "prejuge-cible",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "425a902e8d462beb"
+        }
+      ]
+    },
     "source": {
       "book": "livre-de-base",
       "page": 341
@@ -2617,7 +3962,34 @@
     "standard": true,
     "capabilities": {
       "psychType": "prejuge"
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "116",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "creature-traits",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "06448f935f3ecf5c"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 364,
+          "note": "CRB 116 l.11"
+        },
+        "capabilities": {}
+      }
+    ]
   },
   {
     "id": "protection",
@@ -2626,7 +3998,20 @@
     "indice": {
       "label": "Indice"
     },
-    "desc": "Parce qu'elles sont magiques, bénéficient d'un talisman particulier ou sont simplement chanceuses, certaines créatures semblent éviter les coups. Lancer 1d10 après chaque coup reçu. En cas de résultat supérieur ou égal à Indice, le coup est ignoré même s'il s'agit d'un Critique.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "85",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "protection-indice",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "30d87f9ab71e07db"
+        }
+      ]
+    },
     "source": {
       "book": "livre-de-base",
       "page": 341
@@ -2640,7 +4025,33 @@
     },
     "provenanceDeLaValeur": {
       "maison": "équivalence : un Talent, première prise (LDB 07 l.105), par chance sur 10 d’ignorer un coup ; valeur maison par équivalence, MyEdO/game#6609"
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "115",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "ward-rating",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "b49396c7a08f2e6e"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 363,
+          "note": "CRB 115 l.378"
+        }
+      }
+    ]
   },
   {
     "id": "rage",
@@ -2711,7 +4122,20 @@
     "id": "rapide",
     "type": "traits",
     "label": "Rapide",
-    "desc": "La créature se déplace de façon incroyablement rapide. Elle reçoit +1 M et +10 en Ag.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "85",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "rapide",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "f47bcd7c5da9e9a1"
+        }
+      ]
+    },
     "source": {
       "book": "livre-de-base",
       "page": 341
@@ -2733,7 +4157,20 @@
     "id": "regard-petrifiant",
     "type": "traits",
     "label": "Regard pétrifiant",
-    "desc": "Le regard de la créature peut changer la chair en pierre. Pour son Action, elle peut dépenser autant d'Avantages qu'elle désire (minimum 1) pour lancer son regard. Elle effectue un Test opposé de CT/Initiative, et ajoutez 1 DR par Avantage dépensé. Son adversaire gagne 1 État Sonné pour chaque tranche de 2 DR avec lesquels elle gagne. Si c'est de 6 DR ou plus, son adversaire est définitivement changé en pierre. Si son adversaire est un Lanceur de Sorts, le Test peut être opposé à la Langue (Magick) au lieu de l'Initiative si des contre-sorts sont lancés.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "85",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "regard-petrifiant",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "e4ace0b62455d829"
+        }
+      ]
+    },
     "source": {
       "book": "livre-de-base",
       "page": 341
@@ -2742,13 +4179,52 @@
       {
         "id": "regard-petrifiant"
       }
+    ],
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "115",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "petrifying-gaze",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "97e14914949036df"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 360,
+          "note": "CRB 115 l.198"
+        }
+      }
     ]
   },
   {
     "id": "regeneration",
     "type": "traits",
     "label": "Régénération",
-    "desc": "La créature est capable de guérir à une vitesse extraordinaire, et même de faire repousser ses membres amputés.\n\nAu début de chaque Round, s'il reste plus de 0 Point de Blessure à la créature, elle régénère 1d10 Points de Blessure. Si elle est à 0 Point de Blessure, lancez 1d10. Sur un résultat de 8+, elle régénère 1 seul Point de Blessure. Sur un résultat de 10 à l'un ou l'autre de ces jets, elle régénère également une Blessure Critique, et ne souffre plus des pénalités et les États associés.\n\nLes Blessures et Blessures Critiques infligées par le Feu ne peuvent pas être régénérées, et doivent être notées séparément.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "85",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "regeneration",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 2,
+          "sum": "755efe5eb5c29fe1"
+        }
+      ]
+    },
     "source": {
       "book": "livre-de-base",
       "page": 341
@@ -2897,7 +4373,20 @@
     "id": "ruse",
     "type": "traits",
     "label": "Rusé",
-    "desc": "La créature est rusée. Elle reçoit +10 en Soc, Int et I.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "85",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "ruse",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "434f709d563b6c72"
+        }
+      ]
+    },
     "source": {
       "book": "livre-de-base",
       "page": 341
@@ -2925,7 +4414,20 @@
     "id": "sang-corrosif",
     "type": "traits",
     "label": "Sang corrosif",
-    "desc": "Le sang de la créature est corrosif. Chaque fois qu'elle subit des Blessures dont le sang éclabousse, tous ceux qui sont Engagés avec elle reçoivent 1d10 Points de Blessure modifiés par le Bonus d'Endurance et les PA, avec un minimum de 1.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "85",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "sang-corrosif",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "7cd2f0d8f81ef651"
+        }
+      ]
+    },
     "source": {
       "book": "livre-de-base",
       "page": 341
@@ -2996,7 +4498,34 @@
     },
     "provenanceDeLaValeur": {
       "maison": "équivalence : un Talent, première prise (LDB 07 l.105) ; valeur maison par équivalence, MyEdO/game#6609"
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "116",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "creature-traits",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "06448f935f3ecf5c"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 364,
+          "note": "CRB 116 l.11"
+        },
+        "capabilities": {}
+      }
+    ]
   },
   {
     "id": "souffle",
@@ -3006,7 +4535,20 @@
       "label": "Indice"
     },
     "specsSource": "breathTypes",
-    "desc": "Le souffle de la créature est une arme puissante. Pendant son tour, au prix de 2 Avantages, elle peut activer son Souffle en tant qu'Attaque gratuite. Choisissez 1 cible qu'elle peut voir, située à une distance en mètres égale à son bonus d'Endurance +20. Tous les personnages situés à une distance en mètres égale au Bonus de Force de cette cible sont touchés, ainsi que tous les personnages entre la créature et la cible.\n\nEffectuez un Test opposé de CT/Esquive contre toutes les cibles affectées (un lancer pour chaque cible). Toutes les cibles qui échouent subissent un montant de Dégâts d'Arme égal à son Indice.\n\nDe plus, si le trait indique l'un des Types suivants entre parenthèses, appliquez également les règles correspondantes :\n\n-   **Froid:** les cibles gagnent l'État Sonné pour chaque tranche de 5 Blessures subies (minimum 1).\n-   **Corrosif:** toutes les Armures et Armes portées par les cibles subissent 1 Dégât.\n-   **Feu:** toutes les Blessures infligées ignorent les PA. Les cibles gagnent l'État Enflammé.\n-   **Électricité:** toutes les Blessures infligées ignorent les PA. Les cibles gagnent l'État Sonné.\n-   **Poison:** toutes les Blessures infligées ignorent les PA. Les cibles gagnent l'État Empoisonné.\n-   **Fumée:** la zone se remplit de fumée, bloquant les Lignes de vue pendant un nombre de Rounds égal au Bonus d'Endurance de la créature.\n\nLa créature est immunisée à son propre Souffle. Il s'agit d'une Attaque magique.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "85",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "souffle-indice-type",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 4,
+          "sum": "efeb822c7388585b"
+        }
+      ]
+    },
     "source": {
       "book": "livre-de-base",
       "page": 341
@@ -3030,7 +4572,20 @@
     "id": "stupide",
     "type": "traits",
     "label": "Stupide",
-    "desc": "Bien que n'étant pas entièrement dénuée de lucidité (et ne disposant ainsi pas du Trait Bestial), la créature est Stupide. Si elle se trouve aux côtés d'un allié n'étant, lui, pas Stupide, ce dernier la guide et rien ne se passe. Sinon, elle effectue un Test d'Intelligence Facile (+40) au début de chaque Round. Sur un échec, elle devient confuse, bave ou s'assied, se cure le nez ou toute autre action sans grande utilité, perdant à la fois son Mouvement et son Action pour ce tour.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "85",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "stupide",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "a08c43b3b288a794"
+        }
+      ]
+    },
     "source": {
       "book": "livre-de-base",
       "page": 341
@@ -3199,7 +4754,20 @@
     "indice": {
       "label": "Indice"
     },
-    "desc": "La créature possède un nombre # de tentacules. Gagnez une Action d'Attaque gratuite par tentacule. Les tentacules infligent Indice Dégâts, qui incluent déjà son bonus de Force. Si elle cause des Dégâts, elle peut aussi infliger à son adversaire l'État Empêtré, bien que cela entame une Empoignade avec ce tentacule. Si un tentacule est en Empoignade, vous pouvez utiliser une Action d'Attaque gratuite pour résoudre l'Empoignade au lieu de l'Action de la créature. Voir page 163.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "85",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "tentacules-indice",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "eb59f30dfcf06114"
+        }
+      ]
+    },
     "source": {
       "book": "livre-de-base",
       "page": 343
@@ -3242,7 +4810,20 @@
     "indice": {
       "label": "Indice"
     },
-    "desc": "La créature suscite une Terreur surnaturelle à glacer le sang des autres créatures, avec un niveau égal à Indice. Voir page 191.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "85",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "terreur-indice",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "d863922010829c9f"
+        }
+      ]
+    },
     "source": {
       "book": "livre-de-base",
       "page": 343
@@ -3256,7 +4837,33 @@
     },
     "provenanceDeLaValeur": {
       "maison": "équivalence : Effrayant, Peur 1 par prise, première prise (LDB 07 l.105), par point d’Indice, plus une prise pour la Terreur ; valeur maison par équivalence, MyEdO/game#6609"
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "115",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "terror-rating",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "84f14cd989009ffa"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 362,
+          "note": "CRB 115 l.324"
+        }
+      }
+    ]
   },
   {
     "id": "territorial",
@@ -3282,7 +4889,33 @@
     },
     "capabilities": {
       "territorial": true
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "115",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "territorial",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "5bdf640b4f886bde"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 362,
+          "note": "CRB 115 l.320"
+        }
+      }
+    ]
   },
   {
     "id": "toile",
@@ -3291,7 +4924,20 @@
     "indice": {
       "label": "Indice"
     },
-    "desc": "La créature peut créer une toile pour attraper les ennemis imprudents. Chaque fois qu'elle réussit à toucher, son adversaire gagne 1 État Empêtré, avec une Force de Indice. Voir page 168.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "85",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "toile-indice",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "54fd4eccf20ea145"
+        }
+      ]
+    },
     "source": {
       "book": "livre-de-base",
       "page": 343
@@ -3315,12 +4961,7 @@
                       "id": "empetre"
                     },
                     "value": 1,
-                    "unlessCondition": {
-                      "id": "empetre"
-                    },
-                    "escapeStrength": {
-                      "charOf": "force"
-                    }
+                    "escapeStrength": "$indice"
                   }
                 ]
               }
@@ -3335,7 +4976,33 @@
     },
     "provenanceDeLaValeur": {
       "maison": "équivalence : un Talent, première prise (LDB 07 l.105) ; valeur maison par équivalence, MyEdO/game#6609"
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "115",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "web-rating",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "22841e2d74b064e4"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 363,
+          "note": "CRB 115 l.386"
+        }
+      }
+    ]
   },
   {
     "id": "vampirique",
@@ -3404,7 +5071,20 @@
     "label": "Venin",
     "specsSource": "difficulties",
     "specsOpen": true,
-    "desc": "Les attaques de la créature impliquent du poison ou du venin. Quand elle inflige des Points de Blessure avec ses Attaques venimeuses, son adversaire subit un État Empoisonné. Si aucune Difficulté n'est indiquée pour résister au Venin, le Test est considéré comme Intermédiaire. Voir page 168.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "85",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "venin-difficulte",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "63452b4a9ef44fbd"
+        }
+      ]
+    },
     "effects": [
       {
         "trigger": "onHit",
@@ -3461,7 +5141,33 @@
     },
     "provenanceDeLaValeur": {
       "maison": "équivalence : un Talent, première prise (LDB 07 l.105) ; valeur maison par équivalence, MyEdO/game#6609"
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "115",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "venom-difficulty",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "ce7d751a32bcb07b"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 363,
+          "note": "CRB 115 l.370"
+        }
+      }
+    ]
   },
   {
     "id": "vision-nocturne",
@@ -3499,7 +5205,33 @@
     },
     "provenanceDeLaValeur": {
       "maison": "équivalence : Talent Vision nocturne, première prise (LDB 07 l.105) ; valeur maison par équivalence, MyEdO/game#6609"
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "115",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "night-vision",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "b1d77145951a8ee4"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 360,
+          "note": "CRB 115 l.190"
+        }
+      }
+    ]
   },
   {
     "id": "vol",
@@ -3509,7 +5241,20 @@
     "indice": {
       "label": "Indice"
     },
-    "desc": "Quand la créature se Déplace, elle peut voler jusqu'à Indice mètres. Elle ignore alors tous les terrains, obstacles et personnages qui s'interposent. À la fin de son Mouvement, elle décide si elle atterrit ou si elle continue de voler. Elle peut utiliser ce Mouvement pour Charger.\n\nSi elle commence son tour en volant, elle doit choisir le Vol pour son Mouvement. Si elle ne peut pas voler, le MJ décide à quelle distance elle tombe (voir 168).\n\nLorsqu'elle est une cible en vol, il faut mesurer la distance horizontale normalement, puis augmenter la distance de 1. Ainsi, une Longue Distance devient une Distance Extrême, et une créature volante à une Distance Extrême ne peut pas être touchée.\n\nQuand elle vole, elle subit une pénalité de -20 à toutes les tentatives de combat à distance, alors qu'elle virevolte dans le ciel.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "85",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "vol-indice",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 3,
+          "sum": "c232a37b08608180"
+        }
+      ]
+    },
     "source": {
       "book": "livre-de-base",
       "page": 343
@@ -3531,7 +5276,20 @@
     "indice": {
       "label": "Indice"
     },
-    "desc": "La créature peut vomir un flot de corruption corrosive, aspergeant son adversaire d'immondices à moitié digérées. Pendant son tour, au prix de 3 Avantages, elle peut activer son Vomissement comme une Attaque gratuite. Elle choisit 1 cible qu'elle peut voir, située à une distance en mètres égale à son Bonus d'Endurance, et lui vomit dessus. Toutes les cibles à moins de deux mètres sont également touchées.\n\nLa créature effectue un Test opposé de CT/Esquive contre toutes les cibles affectées (un jet opposé pour chaque cible). Le Test est généralement Facile (+40) pour elle à cause de la distance rapprochée, et Intermédiaire (+0) pour ses adversaires. Toutes les cibles qui échouent subissent une somme de Dégâts d'Arme égale à son Bonus d'Endurance +4 et reçoivent l'État Sonné.\n\nToutes les Armures et les Armes portées par les cibles affectées subissent 1 Dégât à cause de l'acidité corrosive du vomissement.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "85",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "vomissement",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 2,
+          "sum": "38db5e4c09977423"
+        }
+      ]
+    },
     "source": {
       "book": "livre-de-base",
       "page": 343
@@ -3580,7 +5338,20 @@
     "id": "marque-de-tzeentch",
     "type": "traits",
     "label": "Marque de Tzeentch",
-    "desc": "Tzeentch, le Seigneur du Changement, a marqué physiquement cette créature, indiquant ainsi son importance dans le grand jeu. Cette créature gagne 1d10/3 Mutations (arrondi à l’entier supérieur), alternant entre Mutations mentales et physiques. Utilisez la colonne Tzeentch de la page 66. Cette créature gagne le Talent Savoir-vivre (Disciples de Tzeentch), et est sujette à l’Animosité envers les disciples déclarés de Nurgle. La créature est sujette à l’Animosité des disciples de Nurgle, tant que la Marque de Tzeentch est visible. De plus, elle peut acheter les Talents suivants comme s’il s’agissait d’un avancement de Carrière : Magie des Arcanes (n’importe laquelle), Diction instinctive, Harmonisation aethyrique, Magie du Chaos (Tzeentch), Mage de guerre, Magie mineure, Mains agiles, Perception de la magie, Seconde vue et Sorcier ! pour les coûts normaux en PX.\n\nLa marque de Tzeentch est une bénédiction accordée à certains serviteurs particulièrement favorisés du Changeur de Voies. Quelqu’un qui ne sert pas encore Tzeentch, mais qui, en la portant, y viendra sûrement, peut recevoir cet honneur, mais rarement. Tzeentch favorise ceux qui rejettent la tradition et la stabilité et qui manifestent une fascination pour la magie et la manipulation. Ces personnes peuvent rêver d’un terrible corbeau, au regard retors et complice, qui leur offre le pouvoir. S’ils acceptent trois fois son offre, ils obtiennent la Marque de Tzeentch et entament ainsi un voyage qui ne peut se terminer que par la ruine.",
+    "descRef": {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "ch": "13",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "nouveau-trait-de-creature-marque-de-tzeentch",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "9f396743df43c386"
+        }
+      ]
+    },
     "source": {
       "book": "ennemi-dans-l-ombre-compagnon",
       "page": 83
@@ -3670,6 +5441,47 @@
           "id": "sorcier"
         }
       }
+    ],
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "115",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "mark-of-chaos-god",
+              "secOcc": 1,
+              "b0": 4,
+              "b1": 4,
+              "sum": "b5fc6c73120525ce"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 359,
+          "note": "CRB 115 l.166"
+        },
+        "capabilities": {
+          "psychType": "animosite",
+          "psychCible": "nurgle",
+          "psychReciproque": true,
+          "grantGroups": [
+            "tzeentch"
+          ],
+          "markMutations": {
+            "countDie": 10,
+            "countDivide": 3,
+            "first": "mentale",
+            "mentalTable": "mentale",
+            "physTable": "physique"
+          }
+        }
+      }
     ]
   },
   {
@@ -3705,7 +5517,20 @@
     "type": "traits",
     "label": "Amour",
     "specsSource": "ciblesPsy",
-    "desc": "Les poètes parlent tout le temps d'amour, et même les bardes du Reikland connaissent des dizaines de chansons qui sont autant d'odes au pouvoir de l'amour. Si votre Personnage possède le Trait Amour envers un ou plusieurs individus, ce dernier reflète une très forte relation émotionnelle entre les deux. Cela peut être l'amour romantique qu'il va éprouver envers sa femme, son mari ou son amoureux, un profond amour familial envers un frère, une sœur, un parent ou un enfant, ou encore une très forte amitié. Vous devez venir en aide à quelqu'un que vous aimez s'il se retrouve menacé, que ce soit physiquement ou verbalement. Vous êtes immunisé à la Peur et l'Intimidation tant que vous défendez les êtres aimés, et vous gagnez +1 DR à tous les Tests en rapport.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "21",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "amour",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "6fdb8bd518298f16"
+        }
+      ]
+    },
     "source": {
       "book": "livre-de-base",
       "page": 191
@@ -3719,7 +5544,20 @@
     "type": "traits",
     "label": "Camaraderie",
     "specsSource": "ciblesPsy",
-    "desc": "La Camaraderie reflète les sentiments positifs ressentis envers un groupe d'individus. Vous devez alors leur venir en aide si ce groupe est menacé (que ce soit verbalement ou physiquement), et vous gagnez +1 DR lors des Tests effectués pour défendre ce groupe.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "21",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "camaraderie",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "6656b05180a8c13e"
+        }
+      ]
+    },
     "source": {
       "book": "livre-de-base",
       "page": 191
@@ -3733,7 +5571,20 @@
     "type": "traits",
     "label": "Phobie",
     "specsSource": "ciblesPsy",
-    "desc": "Une phobie reflète une peur spécifique ; cela peut-être envers un Type de créature, ou envers un objet ou une situation particulière, tel que Phobie (Insectes), Phobie (Livres) ou Phobie (Espaces clos). Traitez l'objet de la Phobie comme causant Peur 1. Vous pouvez vouloir augmenter l'Indice de Peur si la Phobie est particulièrement forte.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "21",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "phobie",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "77127129aa1c5bd8"
+        }
+      ]
+    },
     "source": {
       "book": "livre-de-base",
       "page": 191
@@ -3747,7 +5598,20 @@
     "id": "absorption",
     "type": "traits",
     "label": "Absorption",
-    "desc": "À la fin du Round, si la créature a un Avantage plus élevé que tous les adversaires engagés, elle absorbe un adversaire de taille égale ou inférieure. Une victime absorbée gagne un nombre d’États Empêtré égal au Bonus de Force de la créature et compte comme étant Empoigné. Une victime absorbée perd le Bonus de Force de la créature en Blessures à la fin de chaque tour ; les Points d’Armure, ou le Bonus d’Endurance, ne réduisent pas cette perte. Le même nombre de Blessures est « guéri » par la créature. Si une victime absorbée est tuée, la créature se retire pour digérer le cadavre durant les jours qui suivent. Toute attaque qui touche la créature inflige une quantité égale de Dégâts à la victime absorbée.",
+    "descRef": {
+      "book": "ennemi-dans-l-ombre",
+      "ch": "11",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "absorption",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "0ff6a47df58a826c"
+        }
+      ]
+    },
     "source": {
       "book": "ennemi-dans-l-ombre",
       "page": 147
@@ -3848,7 +5712,20 @@
     "id": "amorphe",
     "type": "traits",
     "label": "Amorphe",
-    "desc": "La créature est un blob amorphe. Il divise par deux toutes les Blessures subies par des dégâts autres que le feu, le froid ou la magie. Il ignore toutes les Blessures critiques et ne peut être détruit qu’en étant réduit à 0 Blessure par le froid extrême, le feu ou la magie. S’il est réduit à 0 Blessure par d’autres moyens, il tombe en torpeur pendant 1d10 Rounds, puis régénère +1 Blessure. Les créatures amorphes évitent les sources intense de chaleur ou de froid.",
+    "descRef": {
+      "book": "ennemi-dans-l-ombre",
+      "ch": "11",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "amorphe",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "d192b1197a5f8a78"
+        }
+      ]
+    },
     "source": {
       "book": "ennemi-dans-l-ombre",
       "page": 147
@@ -3864,7 +5741,20 @@
     "type": "traits",
     "label": "Contagieux",
     "specsSource": "diseases",
-    "desc": "La créature héberge la maladie indiquée, et elle peut la transmettre au toucher. Dans ce cas, la victime doit tester s’il y a Contraction, mais le Test est de 2 niveaux plus difficile que la normale. Si la maladie est contractée, son incubation est changée en « Instantanée ».",
+    "descRef": {
+      "book": "ennemi-dans-l-ombre",
+      "ch": "11",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "contagieux-type",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "53189b53d0c39c9a"
+        }
+      ]
+    },
     "source": {
       "book": "ennemi-dans-l-ombre",
       "page": 147
@@ -3898,7 +5788,20 @@
     "id": "decerebre",
     "type": "traits",
     "label": "Décérébré",
-    "desc": "La créature est stupide, ne vivant qu’en suivant ses bas instincts ou par compulsion magique. Elle n’a pas d’Initiative, d’Intelligence, de Force Mentale ou de Sociabilité et n’a jamais besoin de les Tester. Pour le calcul des Blessures, on utilise son Bonus de Force chaque fois que le Bonus de Force Mentale est requis. Comme elle n’a pas d’Initiative, elle joue toujours en dernier dans n’importe quel tour.",
+    "descRef": {
+      "book": "ennemi-dans-l-ombre",
+      "ch": "11",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "decerebre",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "26d8afd0f0553d1b"
+        }
+      ]
+    },
     "source": {
       "book": "ennemi-dans-l-ombre",
       "page": 148
@@ -3908,7 +5811,20 @@
     "id": "voleur-de-chair",
     "type": "traits",
     "label": "Voleur de chair",
-    "desc": "La créature, qui doit avoir le Trait Démoniaque, peut se glisser dans le corps de n’importe quel humain qu’elle tue. De plus, elle peut parfaitement incarner ce Personnage, et elle est capable d’imiter les voix et les manies grâce à une capacité étrange. La préparation de la chair prend 1d10 Rounds, après quoi elle peut être portée ou retirée à volonté, ce qui prend 1 Round. Une fois préparée, la chair ne pourrit que si la créature meurt, mais elle peut être endommagée par des moyens normaux. Si la créature le souhaite, elle peut sortir d’un costume de chair porté d’une manière horrible, conférant le Trait Terreur 1 pour 1 Round, mais détruisant aussi la matière, ce qui signifie qu’il ne peut plus être utilisé. Ceux qui connaissent le Personnage imité peuvent tenter un Test d’Intuition Presque Impossible (-40) pour détecter qu’il y a quelque chose qui ne va pas, bien qu’ils ne sachent pas exactement quoi.",
+    "descRef": {
+      "book": "ennemi-dans-l-ombre",
+      "ch": "11",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "voleur-de-chair",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "fe4ef4ed4ec280de"
+        }
+      ]
+    },
     "source": {
       "book": "ennemi-dans-l-ombre",
       "page": 148
@@ -4023,7 +5939,20 @@
     "indice": {
       "label": "Indice"
     },
-    "desc": "Cette créature peut se déplacer en creusant un tunnel dans la terre ou la pierre à une vitesse inimaginable. Pour se déplacer, elle peut creuser dans le sol sur une distance en mètres égale à son Indice. Lorsqu'elle fouit, elle ignore tout obstacle, personnage ou terrain difficile sur son passage. À la fin de son déplacement, elle peut choisir de sortir de terre ou de rester enfouie. Elle peut se servir de ce mode de déplacement pour Charger. Si elle commence son tour sous terre, elle doit se déplacer par fouissement.\n\nPour attaquer une cible enfouie, calculez la distance au sol comme d'habitude, mais augmentez la Portée de 2 niveaux. Ainsi, un tir à Portée Moyenne passerait à Portée Extrême, tandis qu'un tir à Portée Longue ou Extrême serait impossible.",
+    "descRef": {
+      "book": "zoo-imperial",
+      "ch": "14",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "nouveau-trait-de-creature-fouissement",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "66d7ae77d53b06f2"
+        }
+      ]
+    },
     "source": {
       "book": "zoo-imperial",
       "page": 134
@@ -4123,7 +6052,20 @@
     "id": "metamorphose",
     "type": "traits",
     "label": "Métamorphose",
-    "desc": "un Enfant d'Ulric peut passer d'une forme à l'autre pour le prix de deux actions.",
+    "descRef": {
+      "book": "middenheim",
+      "ch": "04",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "enfant-d-ulric",
+          "secOcc": 1,
+          "b0": 7,
+          "b1": 7,
+          "sum": "6b184beb8480da00"
+        }
+      ]
+    },
     "grantsManeuvers": [
       {
         "id": "forme-hybride-ulric"
@@ -4337,6 +6279,32 @@
           "id": "vigilance"
         }
       }
+    ],
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "115",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "mark-of-chaos-god",
+              "secOcc": 1,
+              "b0": 1,
+              "b1": 1,
+              "sum": "96275aa6f534a441"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 359,
+          "note": "CRB 115 l.160"
+        }
+      }
     ]
   },
   {
@@ -4482,7 +6450,8 @@
       {
         "op": "grantTalent",
         "talent": {
-          "id": "sans-peur"
+          "id": "sans-peur",
+          "spec": "tout"
         }
       },
       {
@@ -4550,7 +6519,7 @@
       {
         "op": "grantCareerTalent",
         "talent": {
-          "id": "perspicace"
+          "id": "vivacite"
         }
       }
     ]
@@ -4670,7 +6639,20 @@
     "id": "capricieux",
     "type": "traits",
     "label": "Capricieux",
-    "desc": "Le tempérament de la créature passe d'un extrême à l'autre. Lorsqu'un Personnage effectue un Test de Sociabilité en traitant avec la créature, lancez un dé selon le Tableau suivant :\n\n| 1d10 | Résultat               |\n|------|------------------------|\n| 1    | Soustraire 2 au DR     |\n| 2-3  | Soustraire 1 au DR     |\n| 4-7  | Utiliser le DR indiqué |\n| 8-9  | Ajouter 1 au DR        |\n| 10   | Ajouter 2 au DR        |",
+    "descRef": {
+      "book": "mort-sur-le-reik-compagnon",
+      "ch": "15",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "capricieux",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "2e03aded49d54f00"
+        }
+      ]
+    },
     "source": {
       "book": "mort-sur-le-reik-compagnon",
       "page": 89
@@ -4937,7 +6919,20 @@
     "id": "destabilisant",
     "type": "traits",
     "label": "Déstabilisant",
-    "desc": "En présence d'une créature Déstabilisante, une créature Instable compte ses Avantages à la fin de chaque Round comme si elle en avait deux de moins. Ses Avantages ne sont pas perdus, seulement ignorés.",
+    "descRef": {
+      "book": "zoo-imperial",
+      "ch": "14",
+      "parts": [
+        {
+          "kind": "cellule",
+          "sec": "nouveau-trait-de-creature-fouissement",
+          "secOcc": 1,
+          "row": "Déstabilisant",
+          "col": "Description",
+          "sum": "34ba8478ad2a768d"
+        }
+      ]
+    },
     "source": {
       "book": "zoo-imperial",
       "page": 82
@@ -4947,7 +6942,20 @@
     "id": "dresse-divertir",
     "type": "traits",
     "label": "Dressé (Divertir)",
-    "desc": "L'animal est entraîné à divertir les autres. Vous ajoutez un bonus de +10 aux Tests appropriés de Divertissement, Musicien et Représentation.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "85",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "dresse-competences-specifiques",
+          "secOcc": 1,
+          "b0": 1,
+          "b1": 1,
+          "sum": "1913793e2f1ca4fd"
+        }
+      ]
+    },
     "disciplineDeDressage": true,
     "source": {
       "book": "livre-de-base",
@@ -4980,14 +6988,53 @@
       "grantGroups": [
         "animaux-domestiques"
       ]
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "115",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "trained-trained-skills",
+              "secOcc": 1,
+              "b0": 3,
+              "b1": 3,
+              "sum": "565878de3e9b9903"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 363,
+          "note": "CRB 115 l.342"
+        }
+      }
+    ]
   },
   {
     "id": "dresse-trait",
     "type": "traits",
     "label": "Dressé (Trait)",
     "icon": "voyage/dresse",
-    "desc": "L'animal est entraîné à tirer un carrosse, un chariot, une charrue, une carriole ou similaire.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "85",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "dresse-competences-specifiques",
+          "secOcc": 1,
+          "b0": 8,
+          "b1": 8,
+          "sum": "13f86e9e5fd4df05"
+        }
+      ]
+    },
     "disciplineDeDressage": true,
     "source": {
       "book": "livre-de-base",
@@ -4997,7 +7044,33 @@
       "grantGroups": [
         "animaux-domestiques"
       ]
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "115",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "trained-trained-skills",
+              "secOcc": 1,
+              "b0": 2,
+              "b1": 2,
+              "sum": "703137a06aee4a4b"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 363,
+          "note": "CRB 115 l.340"
+        }
+      }
+    ]
   },
   {
     "id": "ogre",
@@ -5167,7 +7240,20 @@
     "id": "desespoir",
     "type": "traits",
     "label": "Désespoir",
-    "desc": "Dans la semaine qui suit, les victimes du Désespoir reçoivent un État *Exténué* lorsqu'elles se réveillent le matin.",
+    "descRef": {
+      "book": "vents-de-la-magie",
+      "ch": "09",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "apercu-de-la-mort",
+          "secOcc": 1,
+          "b0": 4,
+          "b1": 4,
+          "sum": "e2066d1d69588316"
+        }
+      ]
+    },
     "effects": [
       {
         "trigger": "onWake",
@@ -5676,8 +7762,8 @@
         }
       ]
     },
-    "capabilities": {
-      "psychImmune": true
+    "confereTrait": {
+      "id": "immunite-psychologique"
     }
   },
   {
@@ -5718,6 +7804,13 @@
           "sum": "b00c2911abbef4a2"
         }
       ]
+    },
+    "disciplineDeDressage": true,
+    "disciplineDeChasse": {
+      "specialisations": [
+        "chien"
+      ],
+      "difficulty": "complexe"
     },
     "capabilities": {
       "grantGroups": [
@@ -5764,6 +7857,13 @@
         }
       ]
     },
+    "disciplineDeDressage": true,
+    "disciplineDeChasse": {
+      "specialisations": [
+        "chien"
+      ],
+      "difficulty": "complexe"
+    },
     "capabilities": {
       "grantGroups": [
         "animaux-domestiques"
@@ -5808,6 +7908,13 @@
           "sum": "b00c2911abbef4a2"
         }
       ]
+    },
+    "disciplineDeDressage": true,
+    "disciplineDeChasse": {
+      "specialisations": [
+        "chien"
+      ],
+      "difficulty": "complexe"
     },
     "capabilities": {
       "grantGroups": [
@@ -5854,6 +7961,13 @@
         }
       ]
     },
+    "disciplineDeDressage": true,
+    "disciplineDeChasse": {
+      "specialisations": [
+        "chien"
+      ],
+      "difficulty": "complexe"
+    },
     "capabilities": {
       "grantGroups": [
         "animaux-domestiques"
@@ -5899,6 +8013,13 @@
         }
       ]
     },
+    "disciplineDeDressage": true,
+    "disciplineDeChasse": {
+      "specialisations": [
+        "chien"
+      ],
+      "difficulty": "complexe"
+    },
     "capabilities": {
       "grantGroups": [
         "animaux-domestiques"
@@ -5935,6 +8056,16 @@
           "sum": "1d70926c75dda935"
         }
       ]
+    },
+    "disciplineDeDressage": true,
+    "disciplineDeChasse": {
+      "specialisations": [
+        "chien"
+      ],
+      "difficulty": "complexe"
+    },
+    "confereTrait": {
+      "id": "pisteur"
     },
     "capabilities": {
       "grantGroups": [
@@ -5981,6 +8112,13 @@
         }
       ]
     },
+    "disciplineDeDressage": true,
+    "disciplineDeChasse": {
+      "specialisations": [
+        "faucon"
+      ],
+      "difficulty": "difficile"
+    },
     "capabilities": {
       "grantGroups": [
         "animaux-domestiques"
@@ -6026,6 +8164,13 @@
         }
       ]
     },
+    "disciplineDeDressage": true,
+    "disciplineDeChasse": {
+      "specialisations": [
+        "faucon"
+      ],
+      "difficulty": "difficile"
+    },
     "capabilities": {
       "grantGroups": [
         "animaux-domestiques"
@@ -6062,6 +8207,13 @@
           "sum": "cd05c6547e7177c1"
         }
       ]
+    },
+    "disciplineDeDressage": true,
+    "disciplineDeChasse": {
+      "specialisations": [
+        "faucon"
+      ],
+      "difficulty": "difficile"
     },
     "capabilities": {
       "grantGroups": [
@@ -7080,5 +9232,103 @@
         "id": "toucher-de-frenesie"
       }
     ]
+  },
+  {
+    "id": "sinistre",
+    "type": "traits",
+    "label": "Sinistre",
+    "descRef": {
+      "book": "core-rulebook-5e",
+      "ch": "115",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "grim",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "875ef0e894611c13"
+        }
+      ]
+    },
+    "source": {
+      "book": "core-rulebook-5e",
+      "page": 358,
+      "note": "CRB 115 l.122"
+    },
+    "effects": [
+      {
+        "trigger": "onTurnEnd",
+        "on": "soi",
+        "flow": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "target",
+            "ops": [
+              {
+                "op": "gainAdvantage",
+                "amount": 1
+              }
+            ]
+          }
+        }
+      }
+    ],
+    "rendu": null
+  },
+  {
+    "id": "machoires-distensibles",
+    "type": "traits",
+    "label": "Mâchoires distensibles",
+    "descRef": {
+      "book": "lords-of-stone-and-steel",
+      "ch": "53",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "ogre-gorger",
+          "secOcc": 1,
+          "b0": 4,
+          "b1": 4,
+          "sum": "1d0551a4cc172419"
+        }
+      ]
+    },
+    "source": {
+      "book": "lords-of-stone-and-steel",
+      "page": 83,
+      "note": "LSS 53 l.35"
+    },
+    "effects": [
+      {
+        "trigger": "onHit",
+        "on": "victime",
+        "flow": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "target",
+            "ops": [
+              {
+                "op": "condition",
+                "id": {
+                  "id": "empetre"
+                },
+                "value": 1,
+                "unlessCondition": {
+                  "id": "empetre"
+                },
+                "escapeStrength": {
+                  "charOf": "force"
+                }
+              }
+            ]
+          }
+        }
+      }
+    ],
+    "maison": "« Should a Gorger wish to employ their jaws in this way » (LSS 53 l.35) : la créature, toujours affamée, le veut à chaque Morsure.",
+    "rendu": null
   }
 ]

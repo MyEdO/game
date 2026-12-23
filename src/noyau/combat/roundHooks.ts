@@ -331,7 +331,7 @@ export const TABLES = {
         const { forgerUnId, campaignNarratif, catalogue } = get();
         const resolveTrapping = objetDuNarratif(campaignNarratif, catalogue);
         for (const c of battle.combatants) {
-          const fin = endOfRound(c, battleRng(), forgerUnId, resolveTrapping, catalogue); // machinerie : ops récurrentes + décrément des durées
+          const fin = endOfRound(c, battleRng(), forgerUnId, resolveTrapping, catalogue, get().gameTime); // machinerie : ops récurrentes + décrément des durées
           [...fin.journal, ...jouerLesFinsDEffet(get, set, c, fin.echus)].forEach((e) => sink(e, c));
           effetsDuPorteurEnFinDeRound(get, set, c).forEach((e) => sink(e, c));
           // LDB 47 l.311 : le porteur qui a son pilote tranche à la cascade de fin de Round (`collectHeroRoundEndUpkeep`).
@@ -436,7 +436,7 @@ export const TABLES = {
       run: ({ get, battle, sink }) => {
         const { forgerUnId, campaignNarratif, catalogue } = get();
         const resolveTrapping = objetDuNarratif(campaignNarratif, catalogue);
-        zonesRoundTick(battle.zones, battle.combatants, battleRng(), forgerUnId, resolveTrapping, catalogue)
+        zonesRoundTick(battle.zones, battle.combatants, battleRng(), forgerUnId, resolveTrapping, catalogue, get().gameTime)
           .forEach((t) => sink(t.entree, t.combatant));
       },
     },

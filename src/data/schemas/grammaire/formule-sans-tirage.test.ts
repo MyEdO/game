@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { formuleSansTirageSchema } from './valeurs';
 import { gameOpSchema } from './mecanique';
+import { versDisque } from './prose';
 import { entree as sortSchema } from '../defs/spells';
 import { spells } from '../../index';
 import type { FormuleSansTirage } from '../../../engine/ops';
@@ -57,10 +58,11 @@ describe('les champs de requête prennent la grammaire sans tirage', () => {
     expect(messages(r)).toContain('{dice}');
   });
 
-  const sortDope = (champ: Record<string, unknown>): Record<string, unknown> => ({ ...spells[0], ...champ });
+  const sortDeBase = versDisque(spells[0]);
+  const sortDope = (champ: Record<string, unknown>): Record<string, unknown> => ({ ...sortDeBase, ...champ });
 
   it('le sort de base des fixtures passe tel quel', () => {
-    expect(parserSousCatalogue(sortSchema, spells[0], catalogueDuProcessus()).success).toBe(true);
+    expect(parserSousCatalogue(sortSchema, sortDeBase, catalogueDuProcessus()).success).toBe(true);
   });
 
   it.each([

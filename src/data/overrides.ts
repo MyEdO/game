@@ -110,6 +110,7 @@ import {
   disponibilite,
   riverNavigation,
   seaCargo,
+  crewMorale,
   landCargo,
   GRAPPLE,
   STAKES,
@@ -203,7 +204,7 @@ const crbCriticalsCorps = critiqueEntries('criticals-crb-corps');
 const crbCriticalsJambe = critiqueEntries('criticals-crb-jambe');
 
 type CleDeCollectionDeVoyage =
-  | 'cargoes' | 'montures' | 'incidentsMonture' | 'problemesVehicule' | 'riverPerils' | 'crewMoraleFactors' | 'crewMoraleBands'
+  | 'cargoes' | 'montures' | 'incidentsMonture' | 'problemesVehicule' | 'riverPerils'
   | 'seaBoardEvents' | 'seaPortEvents' | 'seaFastVoyage'
   | 'shipCriticalsCargaison' | 'shipCriticalsGreement' | 'shipCriticalsCoque' | 'shipCriticalsAvirons' | 'shipCriticalsEquipements'
   | 'riverCriticalsGreement' | 'riverCriticalsAvirons' | 'riverCriticalsGouvernail' | 'riverCriticalsCoque' | 'riverCriticalsSuperstructure';
@@ -216,8 +217,6 @@ function collectionVivanteDeVoyage<K extends CleDeCollectionDeVoyage>(cle: K): C
 const MOUNT_PROFILES = collectionVivanteDeVoyage('montures');
 const CARGO_ENTRIES = collectionVivanteDeVoyage('cargoes');
 const RIVER_PERILS = collectionVivanteDeVoyage('riverPerils');
-const MORALE_FACTORS = collectionVivanteDeVoyage('crewMoraleFactors');
-const MORALE_BANDS = collectionVivanteDeVoyage('crewMoraleBands');
 const BOARD_EVENTS = collectionVivanteDeVoyage('seaBoardEvents');
 const PORT_EVENTS = collectionVivanteDeVoyage('seaPortEvents');
 const FAST_VOYAGE_PALIERS = collectionVivanteDeVoyage('seaFastVoyage');
@@ -273,7 +272,7 @@ const ARRAYS = {
   // du dataset perdrait les marqueurs. Le Compendium, lui, n'affiche que les marchandises (filtre à la
   // VUE, `noyau/codex/registry.ts`).
   cargoes: CARGO_ENTRIES, riverPerils: RIVER_PERILS,
-  crewMoraleFactors: MORALE_FACTORS, crewMoraleBands: MORALE_BANDS, steamBreakdowns: STEAM_BREAKDOWNS,
+  steamBreakdowns: STEAM_BREAKDOWNS,
   criticalsTete, criticalsBras, criticalsCorps, criticalsJambe,
   aaCriticalsTete, aaCriticalsBras, aaCriticalsCorps, aaCriticalsJambe,
   crbCriticalsTete, crbCriticalsBras, crbCriticalsCorps, crbCriticalsJambe,
@@ -355,6 +354,8 @@ const OBJECTS = {
   riverNavigation,
   // #3433 : règles de négoce maritime (MDG 15) et terrestre (MSRC 13) — fiches de règle UNIQUES, même patron.
   seaCargo, landCargo,
+  // Paies et constats du Moral d'équipage (MDG 14) — fiche de règle UNIQUE, même patron.
+  crewMorale,
   // #422 (FINAL) : Empoignade (LDB 14) — fiche de règle UNIQUE, même patron.
   grapple: GRAPPLE,
   // Barres par catégorie de Taille (mod de tir LDB 14, Enc à bord MDG 12, empreinte de grille MAISON) —

@@ -82,8 +82,8 @@ describe('un PNJ sans importance (LDB 17 l.9)', () => {
 
   it('5e : le Talent qui donne de la Fortune lui en donne (CRB 021 l.388-390 ; CRB 038 l.98)', () => {
     const talent = { id: 'chanceux' as const };
-    const niveau = garanti(collectionDuCatalogue('careerLevels', CAT_5E).find((l) => l.level === 1 && l.talents.some((x) => 'id' in x && x.id === talent.id)), talent.id, 'Niveau 1 qui l’offre');
-    const doue = withCareerTalent({ ...recrueDeLaCarriere(newDraft(7, CAT_5E), niveau.career.id), pnj: PNJ }, talent);
+    const carriere = garanti(collectionDuCatalogue('careerLevels', CAT_5E).find((l) => l.level === 1 && l.talents.some((x) => 'id' in x && x.id === talent.id))?.career, talent.id, 'Niveau 1 qui l’offre');
+    const doue = withCareerTalent({ ...recrueDeLaCarriere(newDraft(7, CAT_5E), carriere.id), pnj: PNJ }, talent);
     const h = engage(brouillonAuxJets(doue, 'presentation', CAT_5E), CAT_5E);
     expect([h.fate, h.fortuneDeBase, h.fortune, fortuneMax(h, CAT_5E)]).toEqual([0, 0, 1, 1]);
   });

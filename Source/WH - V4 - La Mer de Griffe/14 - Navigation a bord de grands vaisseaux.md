@@ -38,9 +38,9 @@ Le but des Tests d'équipage est de faire en sorte que les Personnages aient tou
 
 Si les Personnages à bord d'un vaisseau jouent plusieurs rôles importants, alors il n'est pas utile que les PNJ contribuent au Test : la performance des Personnages représente celle de tout l'équipage. Cependant, il existe quelques cas dans lesquels les PNJ peuvent intervenir :
 
-- 0 Si un rôle n'est pas occupé par un Personnage, mais pourrait contribuer au Test d'équipage et si un PNJ est disponible pour remplir ce rôle.
-- 0 Si un PNJ important, par exemple un mécène ou une némésis, peut participer.
-- 0 Si les Personnages sont moins compétents dans un rôle donné que les PNJ ou ne veulent pas remplir ce rôle pour une raison ou pour une autre.
+- Si un rôle n'est pas occupé par un Personnage, mais pourrait contribuer au Test d'équipage et si un PNJ est disponible pour remplir ce rôle.
+- Si un PNJ important, par exemple un mécène ou une némésis, peut participer.
+- Si les Personnages sont moins compétents dans un rôle donné que les PNJ ou ne veulent pas remplir ce rôle pour une raison ou pour une autre.
 
 Si des PNJ ou des Personnages à bord souhaitent activement saboter les chances de succès d'un Test d'équipage pour une raison quelconque, ils n'effectuent pas ce Test.
 
@@ -205,8 +205,8 @@ Le prochain tableau résume les effets que le Moral d'un navire a sur les Tests 
 
 La maladie peut rapidement se répandre au sein d'un équipage à cause de la promiscuité à bord d'un navire et de la mauvaise qualité de la nourriture et de la boisson pour les marins.
 
-- 0 Si un membre d'équipage souffre d'une maladie comportant le symptôme toux et éternuements, tout le monde à bord y est exposé.
-- 0 Si un membre d'équipage souffrant de la *peste noire*, du *flux sanglant*, de la *courante galopante* ou de la vé*role urticante* boit dans un tonneau d'eau, il doit effectuer un Test de **Résistance Intermédiaire (+0)**. En cas d'échec, le tonneau devient une source de contagion pour quiconque boit dedans ensuite. La *petite bière* n'est pas soumise à cette règle.
+- Si un membre d'équipage souffre d'une maladie comportant le symptôme toux et éternuements, tout le monde à bord y est exposé.
+- Si un membre d'équipage souffrant de la *peste noire*, du *flux sanglant*, de la *courante galopante* ou de la vé*role urticante* boit dans un tonneau d'eau, il doit effectuer un Test de **Résistance Intermédiaire (+0)**. En cas d'échec, le tonneau devient une source de contagion pour quiconque boit dedans ensuite. La *petite bière* n'est pas soumise à cette règle.
 
 #### **Mal de mer**
 
@@ -214,8 +214,8 @@ La plupart des gens ont le mal de mer la première fois qu'ils naviguent, mais t
 
 **Contraction :** les Personnages elfes sont immunisés au mal de mer. Pour les autres Personnages, éviter le mal de mer nécessite de réussir:
 
-- 0 Un Test de **Résistance Complexe (-10)** s'ils entreprennent pour la première fois un voyage en mer
-- 0 Un Test de **Résistance Intermédiaire (+0)** par mauvais temps (Vent violent ou plus).
+- Un Test de **Résistance Complexe (-10)** s'ils entreprennent pour la première fois un voyage en mer
+- Un Test de **Résistance Intermédiaire (+0)** par mauvais temps (Vent violent ou plus).
 
 **Durée :** pour le mal de mer venant du manque d'expérience sur les vagues, effectuez un Test de **Résistance Intermédiaire (+0)** après chaque jour passé en mer. En cas de succès, le Personnage ne souffrira plus jamais de cette forme de mal de mer. Pour le mal de mer parce que l'océan est déchaîné ou à cause d'un autre effet temporaire, effectuez un Test de **Résistance Intermédiaire (+0)** par heure.
 

@@ -26,8 +26,9 @@ import { file as fichierDemeures } from '../../data/schemas/defs/astrology';
 import { file as fichierExposition } from '../../data/schemas/defs/water-exposure';
 import { file as fichierPhenomenes } from '../../data/schemas/defs/arcane-phenomena';
 import { idDeFixture } from '../../data/idDeFixture.testkit';
+import { t } from '../../i18n';
 import { datasetArray, datasetObject, setDataset } from '../../data/overrides';
-import { CHAR_KEYS } from '../../engine/types';
+import { CHAR_KEYS, libelleDeDifficulte } from '../../engine/types';
 import { deDeLaTableTiree, facesDuDe } from '../../engine/tables';
 import type { DiceSpec } from '../../engine/dice';
 /** Les ids ciblés par les cross-réf d'une fiche (lignes 'ref' et options référence d'un choix),
@@ -139,6 +140,17 @@ describe('Codex registry', () => {
     } finally {
       setDataset('etats', before);
     }
+  });
+});
+
+describe('Codex registry — modificateurs passifs d’un Talent (#7466)', () => {
+  it.each([
+    ['brouet', 'Modificateurs passifs'],
+    ['oeil-du-chasseur', 'Modificateurs passifs, à chaque niveau'],
+  ])('%s : « %s »', (id, titre) => {
+    const cat = catalogueDuProcessus();
+    const item = categoryByKey('talents', livreDe(cat), cat)!.items.find((i) => i.id === id)!;
+    expect((item.sections ?? []).map((s) => s.title).filter((x) => x?.startsWith('Modificateurs passifs'))).toEqual([titre]);
   });
 });
 
@@ -330,7 +342,7 @@ describe('Codex registry — #157 (audit d’exposition : datasets de contenu ma
       'aaCriticalsTete', 'aaCriticalsBras', 'aaCriticalsCorps', 'aaCriticalsJambe',
       'crbCriticalsTete', 'crbCriticalsBras', 'crbCriticalsCorps', 'crbCriticalsJambe',
       'incidentsMonture', 'problemesVehicule', 'montures', 'tavernGames', 'obsessions', 'structureCriticals',
-      'cargoes', 'riverPerils', 'crewMoraleFactors', 'crewMoraleBands', 'steamBreakdowns',
+      'cargoes', 'riverPerils', 'crewMorale', 'jauges', 'steamBreakdowns',
     ];
     for (const key of keys) {
       const cat = categoryByKey(key);
@@ -350,29 +362,12 @@ describe('Codex registry — #157 (audit d’exposition : datasets de contenu ma
     expect(traumaSec.rows.every((r) => r.t === 'ref' && r.category === 'traumas')).toBe(true);
   });
 
-  it('Moral d’équipage — Effets : le dataset PORTE ses `label` (titres de bande MDG 14) et le Codex les projette TELS QUELS — jamais l’`id`', () => {
-    const items = categoryByKey('crewMoraleBands')!.items;
-    const bandes = collectionDuCatalogue('crewMoraleBands', catalogueDuProcessus());
-    expect(items).toHaveLength(bandes.length);
-    for (const b of bandes) {
-      const it = items.find((i) => i.id === b.id)!;
-      expect(it, `bande ${b.id} exposée au Codex`).toBeTruthy();
-      expect(it.label).toBe(b.label);
-      expect(it.label).not.toBe(b.id);
-    }
-  });
-
-  it('les 4 titres de bande de Moral sont gelés nominativement (verbatim MDG 14) — non vides et distincts de l’id', () => {
-    const bandes = collectionDuCatalogue('crewMoraleBands', catalogueDuProcessus());
-    expect(bandes.map((b) => b.label)).toEqual([
-      'Mené de main de maître !',
-      'Un excellent équipage',
-      'Un équipage satisfait',
-      'Des canailles que je ne parviens pas à mater',
-    ]);
-    for (const b of bandes) {
-      expect(b.label.trim()).not.toBe('');
-      expect(b.label).not.toBe(b.id);
+  it('une jauge à paliers les montre tous sur sa fiche, chacun sous son libellé et sa prose (MDG 14 l.187-202)', () => {
+    const jauges = collectionDuCatalogue('jauges', catalogueDuProcessus()).filter((j) => j.paliers);
+    expect(jauges.length).toBeGreaterThan(0);
+    for (const j of jauges) {
+      const fiche = JSON.stringify(categoryByKey('jauges')!.items.find((i) => i.id === j.id));
+      for (const p of j.paliers!) for (const texte of [p.label, p.desc]) expect(fiche, `${j.id} › ${p.id}`).toContain(JSON.stringify(texte).slice(1, -1));
     }
   });
 });
@@ -828,5 +823,30 @@ describe('Codex — Demeures célestes', () => {
     const cat = catalogueDeTest(bibliotheque);
     expect(codexLookupById('celestialHouses', 'premiere', bibliotheque, cat)?.sub).toBe('1–3');
     expect(codexLookupById('celestialHouses', 'suivante', bibliotheque, cat)?.sub).toBe('4–10');
+  });
+});
+
+describe('Codex — disciplines de chasse (DSLF 126 l.45 ; DSLF 127 l.33)', () => {
+  it('la fiche dit les bêtes qui l’apprennent, sa Difficulté et le Trait qu’elle confère', () => {
+    const source = { book: 'livre-de-base', page: 1 } as const;
+    const FLAIR = idDeFixture('trait', 'flair-de-test');
+    const CHASSE = 'chasse-de-test';
+    const bibliotheque: LivreDeTest = {
+      'traits.json': [
+        { id: FLAIR, type: 'traits', label: 'Flair de test', desc: 'Un flair.', source },
+        { id: CHASSE, type: 'traits', label: 'Chasse de test', desc: 'Une chasse.', source, confereTrait: { id: FLAIR }, disciplineDeChasse: { specialisations: ['molosse', 'rapace'], difficulty: 'difficile' } },
+      ],
+      'skills.json': [{ id: 'dressage', type: 'skills', label: 'Dressage', desc: 'Une Compétence.', characteristic: 'intelligence', acces: 'avancee', source, specs: [{ id: 'molosse', label: 'Molosse' }, { id: 'rapace', label: 'Rapace' }] }],
+    };
+    const fiche = codexLookupById('traits', CHASSE, bibliotheque, catalogueDeTest(bibliotheque));
+    expect(fiche?.meta).toContainEqual(expect.objectContaining({ label: 'Difficulté', value: libelleDeDifficulte('difficile', '4e') }));
+    expect(fiche?.meta).toContainEqual(expect.objectContaining({ label: t('codex.fiche.aideALaChasse'), value: t('codex.fiche.aideALaChasse.texte') }));
+    expect(codexLookupById('traits', FLAIR, bibliotheque, catalogueDeTest(bibliotheque))?.meta?.some((f) => f.label === t('codex.fiche.aideALaChasse')) ?? false).toBe(false);
+    const rangees = (titre: string) => fiche?.sections?.find((x) => x.title === titre)?.rows;
+    expect(rangees('Compétence')).toEqual([
+      expect.objectContaining({ category: 'skills', id: 'dressage', label: 'Dressage (Molosse)' }),
+      expect.objectContaining({ category: 'skills', id: 'dressage', label: 'Dressage (Rapace)' }),
+    ]);
+    expect(rangees('Trait conféré')).toEqual([expect.objectContaining({ category: 'traits', id: FLAIR, label: 'Flair de test' })]);
   });
 });

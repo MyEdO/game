@@ -57,23 +57,23 @@ Ce voyage est l'occasion idéale pour présenter aux joueurs les règles de navi
 
 Vous pouvez révéler les nouvelles et les rumeurs suivantes lorsque les aventuriers discutent avec les autres voyageurs et les riverains sur le chemin entre Bögenhafen et Weissbruck. Choisissez les informations à transmettre ou lancez un d10. N'hésitez pas à réutiliser une nouvelle spécifique en modifiant ou déformant certaines informations.
 
-- 0 La route vers Altdorf est perturbée par des bandits et les diligences ne parviennent pas à passer. Un voyageur a évoqué d'horribles mutants qui ont attaqué sa diligence et les patrouilleurs routiers ont retrouvé des corps partiellement dévorés. Il est temps que l'Empereur agisse !
-- 0 Le village de Teufelfeuer, au sud d'Altdorf, a récemment été incendié par Fabergus Heinzdork, le répurgateur. Le bruit court dans la capitale que les mutations sont en hausse dans les zones rurales.
-- 0 Les forestiers signalent que les hommes-bêtes sont de plus en plus hardis. Ce phénomène a un rapport avec Morrslieb, qui se comporte étrangement depuis quelques nuits selon les érudits. Les hommes-bêtes vénèrent la lune, voyez-vous !
-- 0 L'Empereur Karl Franz a été frappé par une maladie inconnue. S'il meurt, l'enfer pourrait bien se déchaîner, car il est bien connu que son héritier, le Prince Wolfgang, est (la voix se transforme en murmure) un parfait imbécile. Il est peu probable que les autres Électeurs tolèrent son avènement.
-- 0 Le Prince héritier Wolfgang Holswig-Abenauer est retenu prisonnier dans son propre château sur ordre de l'Empereur. La raison est la suivante (vous devez choisir une explication différente chaque fois que les aventuriers entendent cette rumeur) :
-  - M Il a été souillé par le Chaos et une queue de rat lui a poussé.
-  - M Il a contracté la Putréfactose, la Variole pourpre ou une autre horrible maladie. Vous pouvez choisir une affection différente à chaque fois que ce récit intervient.
-  - M C'est pour sa propre sécurité. Ses frères, jaloux, veulent le faire assassiner !
+- La route vers Altdorf est perturbée par des bandits et les diligences ne parviennent pas à passer. Un voyageur a évoqué d'horribles mutants qui ont attaqué sa diligence et les patrouilleurs routiers ont retrouvé des corps partiellement dévorés. Il est temps que l'Empereur agisse !
+- Le village de Teufelfeuer, au sud d'Altdorf, a récemment été incendié par Fabergus Heinzdork, le répurgateur. Le bruit court dans la capitale que les mutations sont en hausse dans les zones rurales.
+- Les forestiers signalent que les hommes-bêtes sont de plus en plus hardis. Ce phénomène a un rapport avec Morrslieb, qui se comporte étrangement depuis quelques nuits selon les érudits. Les hommes-bêtes vénèrent la lune, voyez-vous !
+- L'Empereur Karl Franz a été frappé par une maladie inconnue. S'il meurt, l'enfer pourrait bien se déchaîner, car il est bien connu que son héritier, le Prince Wolfgang, est (la voix se transforme en murmure) un parfait imbécile. Il est peu probable que les autres Électeurs tolèrent son avènement.
+- Le Prince héritier Wolfgang Holswig-Abenauer est retenu prisonnier dans son propre château sur ordre de l'Empereur. La raison est la suivante (vous devez choisir une explication différente chaque fois que les aventuriers entendent cette rumeur) :
+  - Il a été souillé par le Chaos et une queue de rat lui a poussé.
+  - Il a contracté la Putréfactose, la Variole pourpre ou une autre horrible maladie. Vous pouvez choisir une affection différente à chaque fois que ce récit intervient.
+  - C'est pour sa propre sécurité. Ses frères, jaloux, veulent le faire assassiner !
 
-- 0 L'empereur Karl Franz a publié un nouvel édit déclarant qu'il n'y a aucun mutant au sein de l'Empire. Exiler ou massacrer ceux qui ont la malchance d'avoir un physique difforme uniquement en raison de leur apparence est désormais illégal et puni de mort. (Montrez aux joueurs le *Document 1*, voir page de droite).
-- 0 Le Prince héritier n'est pas prisonnier, mais il ne laisse personne le voir, sauf pour recevoir de la nourriture. La raison est la suivante (à nouveau, vous devez choisir une raison différente pour chaque récit) :
-  - M Il s'est mis à vénérer les Dieux du Chaos. Une afffaire de trahison qui ne sera transmise que par quelqu'un qui fait confiance à la discrétion des aventuriers.
-  - M Il est fou à lier. Le Prince Wolfgang a toujours été quelque peu étrange et maintenant il est devenu complètement dingue.
-  - M L'a été rendu fou par l'un d'ces démonologues et l'Empereur essaie de garder ça secret.
-- 0 Les patrouilleurs fluviaux et les collecteurs d'impôts sont tous des escrocs, vous savez. Ils confisquent votre cargaison à la moindre occasion pour la vendre eux-mêmes. C'est arrivé à mon ami/frère/connaissance/vagabond que j'ai croisé il y a à peine une semaine.
-- 0 Le Prince héritier Hergard von Tasseninck, fils unique et héritier du Grand Prince Hals von Tasseninck, souverain d'Ostland, a été tué lors d'une expédition dans les Montagnes Grises. On raconte que des hommes-bêtes rôdent par là-bas, qu'ils lancent des éclairs avec des bâtons verts. Certains disent avoir les cicatrices qui le prouvent ! Avez-vous déjà entendu de telles balivernes ?
-- 0 Des émeutes ont eu lieu dans le Middenland, au nord. Les habitants ont toujours suivi Ulric, maintenant ils se retournent contre les vrais partisans de Sigmar. Il est temps que l'Empereur les considère comme des rebelles et envoie des troupes pour leur régler leur compte !
+- L'empereur Karl Franz a publié un nouvel édit déclarant qu'il n'y a aucun mutant au sein de l'Empire. Exiler ou massacrer ceux qui ont la malchance d'avoir un physique difforme uniquement en raison de leur apparence est désormais illégal et puni de mort. (Montrez aux joueurs le *Document 1*, voir page de droite).
+- Le Prince héritier n'est pas prisonnier, mais il ne laisse personne le voir, sauf pour recevoir de la nourriture. La raison est la suivante (à nouveau, vous devez choisir une raison différente pour chaque récit) :
+  - Il s'est mis à vénérer les Dieux du Chaos. Une afffaire de trahison qui ne sera transmise que par quelqu'un qui fait confiance à la discrétion des aventuriers.
+  - Il est fou à lier. Le Prince Wolfgang a toujours été quelque peu étrange et maintenant il est devenu complètement dingue.
+  - L'a été rendu fou par l'un d'ces démonologues et l'Empereur essaie de garder ça secret.
+- Les patrouilleurs fluviaux et les collecteurs d'impôts sont tous des escrocs, vous savez. Ils confisquent votre cargaison à la moindre occasion pour la vendre eux-mêmes. C'est arrivé à mon ami/frère/connaissance/vagabond que j'ai croisé il y a à peine une semaine.
+- Le Prince héritier Hergard von Tasseninck, fils unique et héritier du Grand Prince Hals von Tasseninck, souverain d'Ostland, a été tué lors d'une expédition dans les Montagnes Grises. On raconte que des hommes-bêtes rôdent par là-bas, qu'ils lancent des éclairs avec des bâtons verts. Certains disent avoir les cicatrices qui le prouvent ! Avez-vous déjà entendu de telles balivernes ?
+- Des émeutes ont eu lieu dans le Middenland, au nord. Les habitants ont toujours suivi Ulric, maintenant ils se retournent contre les vrais partisans de Sigmar. Il est temps que l'Empereur les considère comme des rebelles et envoie des troupes pour leur régler leur compte !
 
 <span id="page-10-0" data-folio="11"></span>
 
@@ -319,25 +319,25 @@ Si les aventuriers suivent leur cible, les malfrats les entraînent dans une joy
 
 Les informations suivantes peuvent être apprises lorsque les aventuriers voyagent de Weissbruck à Altdorf et dans la capitale elle-même. Comme toujours, vous pouvez choisir les informations en fonction de la personne qui s'adresse aux aventuriers, ou effectuer un lancer aléatoire. Ne vous inquiétez pas si les aventuriers entendent une rumeur plus d'une fois. La répétition souligne le fait que de nombreuses personnes évoquent un sujet particulièrement intéressant ou important. N'hésitez pas à formuler les choses différemment ou à modifier des détails mineurs si vous le souhaitez.
 
-- 0 Deux autres diligences ont été prises en embuscade sur le chemin vers Altdorf ces deux dernières semaines ! C'est terrible ! L'Empereur n'a encore rien fait pour l'instant, mais certains jeunes nobles audacieux de la ville parlent d'une expédition pour débarrasser les routes des bandits et des mutants. Grand bien leur fasse ! Malgré ce discours encourageant, aucun recrutement n'a encore eu lieu dans la capitale.
-- 0 L'ami d'un ami (ou un cousin au troisième degré par alliance) travaille au Temple de Sigmar et affirme que le répurgateur Fabergus Heinzdork a rencontré le Grand Théogoniste au sujet de la destruction du village voisin de Teufelfeuer. Vous pouvez modifier ce qui est entendu ci-après à votre guise, mais d'après ce qui a été « entendu par l'ami du troisième frère du cousin par alliance de ma sœur », le répurgateur a prononcé ces paroles :
-  - M Les villageois ont tous d'horribles mutations et on les a vus manger de la chair humaine !
-  - M L'un des villageois arbore une tache de naissance qui ressemble à un symbole du Chaos. Vous imaginez !
-  - M La mère d'une jeune fille du village a tenté d'empêcher le répurgateur de s'en prendre à sa fille et ses voisins l'ont soutenue.
-  - M Heinzdork a entendu une chanson locale populaire avec un couplet évoquant Taal et le changement des saisons. Il est évident que Taal fait ici référence à Tzeentch (gloups), le Seigneur du Changement ! C'est clair comme de l'eau de roche, n'est-ce pas ?
-- 0 L'empereur Karl Franz n'a pas fait d'apparition publique depuis quelques semaines. Il est censé être malade, mais le palais ne donne aucune information.
-- 0 L'édit de l'Empereur sur les mutants n'est pas très populaire. Tout le monde est au courant pour les mutants ! Tout le monde ! Et chacun sait qu'ils sont une véritable menace !
+- Deux autres diligences ont été prises en embuscade sur le chemin vers Altdorf ces deux dernières semaines ! C'est terrible ! L'Empereur n'a encore rien fait pour l'instant, mais certains jeunes nobles audacieux de la ville parlent d'une expédition pour débarrasser les routes des bandits et des mutants. Grand bien leur fasse ! Malgré ce discours encourageant, aucun recrutement n'a encore eu lieu dans la capitale.
+- L'ami d'un ami (ou un cousin au troisième degré par alliance) travaille au Temple de Sigmar et affirme que le répurgateur Fabergus Heinzdork a rencontré le Grand Théogoniste au sujet de la destruction du village voisin de Teufelfeuer. Vous pouvez modifier ce qui est entendu ci-après à votre guise, mais d'après ce qui a été « entendu par l'ami du troisième frère du cousin par alliance de ma sœur », le répurgateur a prononcé ces paroles :
+  - Les villageois ont tous d'horribles mutations et on les a vus manger de la chair humaine !
+  - L'un des villageois arbore une tache de naissance qui ressemble à un symbole du Chaos. Vous imaginez !
+  - La mère d'une jeune fille du village a tenté d'empêcher le répurgateur de s'en prendre à sa fille et ses voisins l'ont soutenue.
+  - Heinzdork a entendu une chanson locale populaire avec un couplet évoquant Taal et le changement des saisons. Il est évident que Taal fait ici référence à Tzeentch (gloups), le Seigneur du Changement ! C'est clair comme de l'eau de roche, n'est-ce pas ?
+- L'empereur Karl Franz n'a pas fait d'apparition publique depuis quelques semaines. Il est censé être malade, mais le palais ne donne aucune information.
+- L'édit de l'Empereur sur les mutants n'est pas très populaire. Tout le monde est au courant pour les mutants ! Tout le monde ! Et chacun sait qu'ils sont une véritable menace !
 
-- 0 Le Prince héritier Wolfgang Holswig-Abenauer, héritier du trône impérial, demeure au château Reikguard. Tout le monde pensait qu'il se précipiterait au palais dès qu'il aurait appris la maladie de l'Empereur. Une fois encore, vous pouvez choisir une raison à cela.
-  - M C'est un mutant et il n'ose pas se montrer en public.
-  - M En attendant la mort de l'Empereur, il en profite pour corrompre les Électeurs et engager des mercenaires.
-  - M Il a peur que quelqu'un l'assassine. Il a des rivaux, vous savez...
-  - M Il est atteint de la même maladie que l'Empereur. À vrai dire, c'est lui qui l'a contaminé. Ou l'inverse. Ou ils ont tous deux été infectés par une (chuchotement) conspiration secrète. Chaque informateur donnera également une maladie différente.
-- 0 Les patrouilleurs fluviaux et les collecteurs d'impôts sont de plus en plus corrompus, ils prélèvent des taxes inexistantes et volent tout ce qui leur fait envie. Des pétitions ont été envoyées à l'Empereur, mais il n'a encore rien fait.
-- 0 Le Prince héritier Hergard von Tasseninck a été tué lors d'une expédition dans les Montagnes Grises. Il était le fils unique et l'héritier du Grand Prince Hals von Tasseninck, le souverain d'Ostland. Certaines des personnes qui l'accompagnaient sont revenues en délirant à propos d'hommes-bêtes utilisant des armes à feu ! Avez-vous déjà entendu de telles sottises !
-- 0 Le Grand Prince d'Ostland reproche au Grand-Duc Gustav von Krieglitz du Talabecland la mort de son fils. Il raconte qu'un assassin travaillant pour le compte du Grand-Duc l'a tué. Gustav a longtemps convoité les forêts d'Ostland. C'est notoire chez les personnages importants.
-- 0 Des gens ont commencé à arriver à Altdorf par le nord. Ils disent avoir été persécutés dans le Middenland en raison de leur foi envers Sigmar. Certains rapportent même que deux ordres de chevaliers ont été impliqués dans cette violence religieuse. Les Templiers ulricains de l'Ordre du Loup Blanc et les Chevaliers Panthères, la garde d'élite de l'Électeur local ! Ils se battent ! Mais où va le monde ?
-- 0 Les marchands de Marienburg requalifient l'eau-de-vie bretonnienne sous l'appellation « Produit du Sudenland » pour tenter de contourner l'embargo sur les importations imposé par les collecteurs d'impôts de l'Empereur.
+- Le Prince héritier Wolfgang Holswig-Abenauer, héritier du trône impérial, demeure au château Reikguard. Tout le monde pensait qu'il se précipiterait au palais dès qu'il aurait appris la maladie de l'Empereur. Une fois encore, vous pouvez choisir une raison à cela.
+  - C'est un mutant et il n'ose pas se montrer en public.
+  - En attendant la mort de l'Empereur, il en profite pour corrompre les Électeurs et engager des mercenaires.
+  - Il a peur que quelqu'un l'assassine. Il a des rivaux, vous savez...
+  - Il est atteint de la même maladie que l'Empereur. À vrai dire, c'est lui qui l'a contaminé. Ou l'inverse. Ou ils ont tous deux été infectés par une (chuchotement) conspiration secrète. Chaque informateur donnera également une maladie différente.
+- Les patrouilleurs fluviaux et les collecteurs d'impôts sont de plus en plus corrompus, ils prélèvent des taxes inexistantes et volent tout ce qui leur fait envie. Des pétitions ont été envoyées à l'Empereur, mais il n'a encore rien fait.
+- Le Prince héritier Hergard von Tasseninck a été tué lors d'une expédition dans les Montagnes Grises. Il était le fils unique et l'héritier du Grand Prince Hals von Tasseninck, le souverain d'Ostland. Certaines des personnes qui l'accompagnaient sont revenues en délirant à propos d'hommes-bêtes utilisant des armes à feu ! Avez-vous déjà entendu de telles sottises !
+- Le Grand Prince d'Ostland reproche au Grand-Duc Gustav von Krieglitz du Talabecland la mort de son fils. Il raconte qu'un assassin travaillant pour le compte du Grand-Duc l'a tué. Gustav a longtemps convoité les forêts d'Ostland. C'est notoire chez les personnages importants.
+- Des gens ont commencé à arriver à Altdorf par le nord. Ils disent avoir été persécutés dans le Middenland en raison de leur foi envers Sigmar. Certains rapportent même que deux ordres de chevaliers ont été impliqués dans cette violence religieuse. Les Templiers ulricains de l'Ordre du Loup Blanc et les Chevaliers Panthères, la garde d'élite de l'Électeur local ! Ils se battent ! Mais où va le monde ?
+- Les marchands de Marienburg requalifient l'eau-de-vie bretonnienne sous l'appellation « Produit du Sudenland » pour tenter de contourner l'embargo sur les importations imposé par les collecteurs d'impôts de l'Empereur.
 
 <span id="page-18-0" data-folio="19"></span>
 Si les aventuriers ont l'air de passer un mauvais quart d'heure, souvenez-vous que les voyous ont rarement beaucoup d'amis et qu'un passant leur indiquera toujours la bonne direction. Personne ne sera contrarié si Bengt, Gurt et Willi se prennent une petite raclée... ou pire.
@@ -423,10 +423,10 @@ Heidlemann est un membre du culte de la Couronne Rouge. Ses supérieurs lui ont 
 
 En plus des points que vous pouvez donner pour un bon jeu de rôle et des idées intelligentes à la fin de la session, des PX sont attribués pour les éléments suivants :
 
-- 0 40 points pour avoir sécurisé le bateau fluvial abandonné.
-- 0 50 points pour avoir sauvé Elvyra.
-- 0 15 points pour avoir calmé Liza.
-- 0 15 points pour avoir poursuivi les coupe-jarrets de Kuftsos.
+- 40 points pour avoir sécurisé le bateau fluvial abandonné.
+- 50 points pour avoir sauvé Elvyra.
+- 15 points pour avoir calmé Liza.
+- 15 points pour avoir poursuivi les coupe-jarrets de Kuftsos.
 
 ### **PNJ**
 
@@ -448,17 +448,17 @@ En plus des points que vous pouvez donner pour un bon jeu de rôle et des idées
 
 **Traits :** Arme +8, Corruption (Mineure), Mutation (voir ci-dessous)
 
-0 **Mutant ailé -** Caché dans les arbres
+- **Mutant ailé -** Caché dans les arbres
 
 **Compétence supplémentaire :** Projectiles (Arbalète) 45
 
 **Traits :** À distance (Arbalète) +9 (60), Vol 60
 
-**Possessions :** arbalète, lance 0 **Doté d'un bec -** Sur la Barge **Traits :** Morsure (Bec +7)
+**Possessions :** arbalète, lance • **Doté d'un bec -** Sur la Barge **Traits :** Morsure (Bec +7)
 
 **Possessions :** épée, 5 Blessures restantes
 
-0 **À fourrure -** Sur la barge **Traits :** Armure (Fourrure) 1
+- **À fourrure -** Sur la barge **Traits :** Armure (Fourrure) 1
 
 **Possessions :** gourdin, 6 Blessures restantes
 

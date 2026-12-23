@@ -360,5 +360,45 @@
     "rendu": {
       "id": "souffle-de-feu"
     }
+  },
+  {
+    "id": "soufre",
+    "type": "breath-types",
+    "label": "Feu de soufre",
+    "source": {
+      "book": "lords-of-stone-and-steel",
+      "page": 84,
+      "note": "LSS 54 l.29-33"
+    },
+    "ignoreAP": true,
+    "etat": "en-flammes",
+    "typeDeDegats": {
+      "id": "feu"
+    },
+    "effets": {
+      "kind": "effet",
+      "effet": {
+        "type": "ops",
+        "on": "target",
+        "ops": [
+          {
+            "op": "condition",
+            "id": {
+              "id": "aveugle"
+            }
+          },
+          {
+            "op": "condition",
+            "id": {
+              "id": "empoisonne"
+            },
+            "value": 2
+          }
+        ]
+      }
+    },
+    "rendu": {
+      "id": "souffle-de-feu"
+    }
   }
 ]

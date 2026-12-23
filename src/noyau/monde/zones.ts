@@ -258,6 +258,7 @@ export function crossZones(
   idNeuf: FabriqueDId,
   resolveTrapping: TrappingResolver | undefined = undefined,
   cat: Catalogue = catalogueDuProcessus(),
+  now?: number,
 ): EntreeDuJournal[] {
   const lines: EntreeDuJournal[] = [];
   if (mover.dead || isOutOfAction(mover)) return lines;
@@ -266,7 +267,7 @@ export function crossZones(
     if (!path.some((p) => zoneCovers(z, p))) continue;
     const sansEffet = zoneSansEffetSur(z, mover, cat);
     if (sansEffet) { lines.push(entreeDeSansObjet(nomDe(mover), sansEffet)); continue; }
-    lines.push(...applyOps(mover, z.onCross, { idNeuf, caster: resolveCaster(z.casterId), auteurId: z.casterId ?? null, rng, label: z.label, source: z.source, resolveTrapping, catalogue: cat }));
+    lines.push(...applyOps(mover, z.onCross, { idNeuf, caster: resolveCaster(z.casterId), auteurId: z.casterId ?? null, rng, label: z.label, source: z.source, resolveTrapping, catalogue: cat, now }));
   }
   return lines;
 }
@@ -282,6 +283,7 @@ export function zonesRoundTick(
   idNeuf: FabriqueDId,
   resolveTrapping: TrappingResolver | undefined = undefined,
   cat: Catalogue = catalogueDuProcessus(),
+  now?: number,
 ): { entree: EntreeDuJournal; combatant: Combatant }[] {
   const out: { entree: EntreeDuJournal; combatant: Combatant }[] = [];
   for (const z of zones ?? []) {
@@ -292,7 +294,7 @@ export function zonesRoundTick(
     const zoneTalentMod = zoneTalentSpellDRMod(occupants, cat);
     for (const c of occupants) {
       const drDIncantation = z.drDIncantation === undefined ? undefined : spellSLFor(z.drDIncantation, c, zoneTalentMod, cat);
-      for (const entree of applyOps(c, z.perRound, { idNeuf, caster, auteurId: z.casterId ?? null, drDIncantation, rng, label: z.label, source: z.source, resolveTrapping, catalogue: cat })) out.push({ entree, combatant: c });
+      for (const entree of applyOps(c, z.perRound, { idNeuf, caster, auteurId: z.casterId ?? null, drDIncantation, rng, label: z.label, source: z.source, resolveTrapping, catalogue: cat, now })) out.push({ entree, combatant: c });
     }
   }
   return out;

@@ -15,7 +15,7 @@
  * l'écran, ses pions glissés de leur ancienne position à la nouvelle quand il le demande.
  */
 import {
-  bornerLaVue, dessinerLaCarte, dessinerLeSol, viewBoxDeLaVue, VUE_D_ENSEMBLE, type DessinsDeLaCarte, type MondeAMontrer, type VueDeLaCarte,
+  bornerLaVue, dessinerLaCarte, dessinerLeSol, styleDeLaTeinte, viewBoxDeLaVue, VUE_D_ENSEMBLE, type DessinsDeLaCarte, type MondeAMontrer, type VueDeLaCarte,
 } from './carte';
 import {
   dessinerLesCompagnies, ecuDeLaCompagnie, emblemeDeLaCompagnie, pointDeLaRencontre,
@@ -129,7 +129,7 @@ function miniCarte(m: EcranDeLaCarte, vue: VueDeLaCarte, teinte: TeinteDesFactio
   const lieux = monde.lieux.map((l) => `<circle class="lieu${l.bandeau ? ` ${l.bandeau}` : ''}" cx="${l.x * L}" cy="${l.y * H}" r="${r * (l.bandeau ? 0.28 : 0.16)}"/>`).join('');
   const compagnies = monde.compagnies.map((c) => {
     const p = pointDeLaCompagnie(monde, c);
-    return `<circle class="compagnie ${teinte(c.faction)}" cx="${p.x * L}" cy="${p.y * H}" r="${r * 0.42}"/>`;
+    return `<circle class="compagnie"${styleDeLaTeinte(teinte(c.faction))} cx="${p.x * L}" cy="${p.y * H}" r="${r * 0.42}"/>`;
   }).join('');
   const rencontres = m.rencontres.map((x) => {
     const p = pointDeLaRencontre(monde, x);

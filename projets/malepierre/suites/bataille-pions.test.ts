@@ -11,7 +11,7 @@ describe('la bataille des ruines posée pas à pas sur le plateau des pions', ()
   sousLaCadence('auto');
 
   it('chaque pas montre exactement ses pions ; au dernier, chaque vaincu est dessiné gisant ou sorti selon son état', () => {
-    const { o, adversaire } = deuxBandes(1, [15, 15]);
+    const { o, adversaire } = deuxBandes(1, [6, 6]);
     const issue = (() => {
       try {
         return livrerBataille(o, adversaire);

@@ -40,10 +40,12 @@ Câblé par des **Effects** (`src/data/schemas/defs-scenes/effets.ts`), jamais e
   Manann, dégâts de coque et Moral accumulés — pour un patch, utiliser `adjustVessel`.
 - `adjustVessel` — patch INCRÉMENTAL (`name`/`morale`/`hullCurrent`/`saboteurDR`…) sans réinitialiser le
   reste (ex. `saboteurDR` remis à 0 quand un sabotage est levé, sans toucher la coque).
-- `ops` sur `on: 'navire'` — les ops de NAVIRE (`jauge`, `shipMorale`, `shipCritical`, `OPS_DU_NAVIRE`,
-  `src/engine/faitsDOp.ts`) et les ops de coque (`wounds`) sur le navire de campagne (`src/noyau/navireOps.ts`).
+- `ops` sur `on: 'navire'` — les ops de NAVIRE (`shipCritical`…, `OPS_DU_NAVIRE`,
+  `src/engine/faitsDOp.ts`), l'op `jauge` d'une jauge dont le `porteur` est `navire` et les ops de coque (`wounds`) sur le navire de campagne (`src/noyau/navireOps.ts`).
   L'Humeur de Manann d'une campagne se décale par `{ op: 'jauge', jauge: { id: 'humeur-de-manann' }, facteur: { id } }`,
-  un facteur RÉEL de cette jauge (`src/data/jauges.json`), jamais un delta brut anonyme.
+  un facteur RÉEL de cette jauge (`src/data/jauges.json`), jamais un delta brut anonyme ; celui du Moral
+  (`moral-d-equipage`, jauge à `cadence`) se note et se tire au recalcul de la semaine. Une jauge dont le `porteur` est `personnage` se
+  déplace par la même op sur un héros (`on: 'heros'`).
 - `saboteurDR` (dans `[-5,0]`) — malus discret aux Tests d'équipage de COMBAT ; s'authore SUR le
   `setVessel`. Effet de combat SEULEMENT : le pipeline de voyage ne lit aucun `GameOp`.
 - `crew` — roster SALARIÉ (`{ roleId, count }`, barème `wage`). `roleId` ∈ ids RÉELS de
@@ -108,9 +110,13 @@ persistance — chaque combat spawn une coque fraîche.
 
 ### 3bis. Régions (`worldMap.regions`, `Region`, #5490)
 
-- Une région est un nœud de la carte au-dessus des lieux : `{ id, label, parent?, tenant?, presences?, decalageMeteo?,
+- Une région est un nœud de la carte au-dessus des lieux : `{ id, label, parent?, tenant?, chefLieu?, presences?, decalageMeteo?,
   provenanceDuDecalage?, merChaude?, nouveauMonde?, milieux?, provenanceDesMilieux?, contour? }`, imbriquée par `parent` (province, domaine, fief ; EDOC 05 l.23-73). Un lieu et
   une route s'y rattachent par `region: { id }`, la plus interne ; le schéma refuse une région qui se contient.
+- Une région prend sur la carte la couleur (`Faction.couleur`) de la faction qui la tient : `tenant` la fixe ; `chefLieu: { id }`,
+  à sa place (le schéma refuse les deux), la donne à qui tient ce lieu en jeu (`factionQuiTient`, `src/noyau/carteEnVue.ts`),
+  et prendre le chef-lieu la repeint (#7563). La même couleur teint l'écu des lieux de la faction et le pion de ses
+  compagnies (`teintesDesFactions`, `src/hote/projection.ts`) ; une faction sans couleur y prend une teinte du kit, et sa région reste au trait.
 - La région où se tient le groupe se lit à sa position (`ouSeTient`, `regionDe`, `src/noyau/worldMap.ts`) : son lieu,
   ou la route de son trajet. Une sous-scène (zone, intérieur, épilogue) n'a pas de région propre : le groupe garde celle
   de son lieu. `worldMap.depart` pose le lieu du groupe à l'ouverture d'une partie sur la carte, et au lancement quand
@@ -125,6 +131,7 @@ persistance — chaque combat spawn une coque fraîche.
   les zones du décor qui le contiennent ou que la route touche, chacune par le milieu de son motif (`milieux.json`) ou
   son `milieu`, et le `milieu` du décor là où aucune zone ne couvre. `milieux` d'une région, avec `provenanceDesMilieux`,
   surcharge le dessin pour ses lieux et ses routes ; une carte sans dessin ne tient son terrain que de ses régions.
+  Une route fluviale (`river`) ou de mer (`sea`), et les lieux où elle finit, portent en plus le milieu de cette `voie`.
 - À l'éditeur de la carte, une région s'ajoute à la zone Logique, ou se trace à l'outil Région : le contour esquissé,
   fermé sur son premier sommet, la crée (`regionNeuve`). Son inspecteur écrit ses champs, sa parente parmi les régions
   qui ne la contiennent pas, retire son contour ; ses sommets se glissent à la sélection. Son renommage se propage aux
@@ -203,11 +210,26 @@ ou quand aucun adversaire ne reste ; sans `targetId`, chaque adversaire) · `fir
 sang — la première cible neutralisée clôt le combat, `threshold?` = seuil de Blessures ; le tir est banni
 par défaut, duel). `onVictory` = un `Flow` (aplati en Effets).
 
-`EncounterDef.siege` (booléen, case « Rencontre de siège » du dock Logique) est un champ **SÉPARÉ** :
-il ouvre les structures destructibles de la scène (porte, mur) au choix de cible de l'IA ennemie.
-Défaut littéral `false` — un objectif `destroyStructure` ne l'active PAS. Résolu par `siegeActif`
+`EncounterDef.siege` (`groupe` ou `ennemis`, le camp qui donne l'assaut) est un champ **SÉPARÉ** :
+il ouvre les structures destructibles de la scène (porte, mur) au choix de cible de l'IA de ce camp, jamais à celle du
+défenseur. Absent, aucun camp ne les vise ; un objectif `destroyStructure` ne l'active PAS. Lu par `assiege`
 (`src/noyau/combatFlow.ts`), consommé par `buildAiInput` ; sans effet sur les dégâts, l'immunité
-(`structureImmune`) ni le ciblage joueur.
+(`structureImmune`) ni le ciblage joueur. `EncounterDef.depart` nomme le point d'entrée où le camp du groupe se forme
+(absent : là où se tient le groupe).
+
+Une rencontre du tour de campagne se joue sur la scène de son lieu (`MapPlace.scene`) ou de sa route (`MapRoute.ambush`),
+résolue par `plateauDeLaRencontre` (`src/noyau/tourDeCampagne.ts`). Murs, portes et chemins de ronde s'y posent comme
+dans toute scène (`structures.json`, `docs/map-authoring.md` ; exemple `src/scenes/test-scenarios/siege-enceinte.ts`) ;
+sans eux, les camps s'y battent à découvert, le lieu fût-il un château.
+
+Un lieu clos porte en plus la scène de son enceinte, `MapPlace.assaut`. Quand un seul des deux camps y a sa place, la
+rencontre s'y joue, l'autre camp devant les murs ; une visite garde `MapPlace.scene`. La scène porte deux rencontres de
+compagnies (`adversaire`), l'une `siege: "groupe"`, l'autre `siege: "ennemis"`, chacune avec son `depart` ; l'ouverture
+de la partie refuse une enceinte où l'une manque. Un défenseur y compte pour deux au rapport de forces de l'IA, et un
+profil renonce à chasser ou conquérir sous son `ordres.rapportMin` ; un profil sans ce seuil (la Waaagh) se jette sur tout.
+L'ouvrage qui sort du cadre se prolonge sur la bande hors de `Scene.zoneJouable`, où il se perd dans la pénombre : arrêté au
+bord de la zone jouable, il se lirait comme un pan de mur isolé. Exemples : `plateau-enceinte-de-ville` et
+`plateau-enceinte-de-chateau` de `projets/ubersreik/ubersreik-projet.json`.
 
 ## 9. Flags, états de campagne et gating
 
@@ -311,6 +333,21 @@ héros VIVANT du groupe (`who: 'any'`, défaut) ou TOUS (`who: 'all'`) satisfont
 - `{ kind: 'species', id }` — un héros est de l'espèce `id` (`Combatant.species`, id de `species.json`).
 - `{ kind: 'status', atLeast }` — un héros a un Statut (LDB 08) au moins `atLeast`, objet d'ids
   `{ tier: 'argent', standing: 2 }` (`statutSchema`, `statusMeets` de `src/engine/social.ts`).
+
+Un Test du flux dit à qui il s'adresse par `vsStatus` et `vsGroups` ; ses `modificateurs` lisent alors l'interlocuteur
+par deux Conditions, refusées partout ailleurs :
+
+- `{ kind: 'ecartAvecLInterlocuteur', ecart, op, value }` — l'écart de Statut du testeur, positif quand il est au-dessus :
+  `echelon` va de −2 à 2, `statut` vaut 1, 0 ou −1. Un testeur sans carrière la rend fausse.
+- `{ kind: 'interlocuteur', groupes }` — l'interlocuteur est de l'un des Groupes.
+
+Un établissement de la carte (`PlaceService.echelon`) dit l'Échelon des gens qu'il sert. Dans sa scène (`PlaceService.scene`),
+`{ kind: 'compare', subject: { who: 'target', ecartAvecLeLieu: 'echelon' }, op, value }` lit l'écart d'un personnage
+avec lui : −2 pour un Bronze dans un lieu Or. Fausse dans une autre scène, ou si l'établissement n'a pas d'Échelon.
+
+`vsStatus` suffit à compter les effets du Statut du livre (règle `statut` de `regles.json`) : aucun `modificateurs` ne les
+recopie. En 5e, `{ kind: 'environnement', est: 'sauvage' }`, l'environnement que déclare la scène, retire à un Échelon Or
+son Avantage à l'Intimidation.
 
 **Convention d'affichage** — un choix gaté par un `when` de ce type se PRÉFIXE dans le `text` du
 descripteur entre crochets, pour que le joueur voie POURQUOI ce choix lui est offert :

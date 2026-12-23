@@ -7,7 +7,6 @@ import { createHero } from '../engine/character';
 import { rederivePassiveAttack } from '../engine/combat';
 import { testScene } from '../scenes/test-fixture';
 import type { ArmourPoints, Weapon } from '../engine/types';
-import { makeRNG } from '../engine/dice';
 import { blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { texteRedige } from '../hote/journal.testkit';
 
@@ -21,12 +20,11 @@ const epee = { label: 'Épée', type: 'melee', damage: { plusBF: true, flat: 4 }
 /** Arme Inoffensive (LDB 62 l.327) : aucune Blessure minimale. */
 const gourdin = { label: 'Gourdin', type: 'melee', damage: { plusBF: false, flat: 0 }, qualities: [{ id: 'inoffensive' }] } as unknown as Weapon;
 
-interface Coup { sl: number; critical: boolean; martyr?: boolean; fenetre?: boolean; arme?: Weapon; endurance?: number; endurancePretre?: number; pa?: number; pbPretre?: number; immunite?: string }
+interface Coup { sl: number; critical: boolean; martyr?: boolean; arme?: Weapon; endurance?: number; endurancePretre?: number; pa?: number; pbPretre?: number; immunite?: string }
 
 /** Une touche de `sl` DR sur la cible, gardée ou non par un prêtre sous Martyr, par la couture du jeu
- *  (`rederivePassiveAttack` → `applyHit`). `fenetre` : attaque STANDARD, dont le Critique ouvre la fenêtre
- *  de Blessure critique et RÉ-ENTRE `applyAttackResult`. */
-function touche({ sl, critical, martyr = true, fenetre = false, arme = epee, endurance, endurancePretre, pa = 0, pbPretre, immunite }: Coup) {
+ *  (`rederivePassiveAttack` → `applyHit`). */
+function touche({ sl, critical, martyr = true, arme = epee, endurance, endurancePretre, pa = 0, pbPretre, immunite }: Coup) {
   banc.getState().ensemencerLeTirage(7);
   const hero = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'H', seed: 7 });
   banc.setState({ party: [hero], battle: null, pendingCascade: null, suspendedCascades: [] });
@@ -45,8 +43,8 @@ function touche({ sl, critical, martyr = true, fenetre = false, arme = epee, end
   if (pbPretre != null) pretre.wounds.current = pbPretre;
   if (immunite) cible.traits = [...(cible.traits ?? []), { id: 'immunite', arg: immunite }];
   if (martyr) cible.activeEffects = [{ label: 'Martyr', bonus: 0, duration: { scale: 'rounds', left: 4 }, martyrGuard: pretre.id }] as never;
-  const res = rederivePassiveAttack(H, cible, arme, { roll: critical ? 44 : 45, target: 90, success: true, sl, isDouble: critical } as never, 'melee', { rng: makeRNG(1595) }, 'corps');
-  applyAttackResult(banc.getState, banc.setState, H, cible, arme, res, fenetre ? {} : { sousAttaque: true });
+  const res = rederivePassiveAttack(H, cible, arme, { roll: critical ? 44 : 45, target: 90, success: true, sl, isDouble: critical } as never, 'melee', {}, 'corps');
+  applyAttackResult(banc.getState, banc.setState, H, cible, arme, res);
   draineCascade(banc.getState);
   const apres = banc.getState().battle!.combatants;
   return { res, cible: apres.find((c) => c.id === cible.id)!, pretre: apres.find((c) => c.id === pretre.id)!, journal: banc.getState().battle!.log.map((l) => texteRedige(l.entree)), entrees: banc.getState().battle!.log.map((l) => l.entree) };
@@ -82,9 +80,9 @@ describe('Martyr : les Dégâts au prêtre, le Critique à la cible', () => {
   });
 
   it('avec Critique : le prêtre encaisse une seule fois, malgré la fenêtre du Critique', () => {
-    const fenetre = touche({ sl: 2, critical: true, fenetre: true });
-    expect(fenetre.cible.criticalWounds).toBe(1);
-    expect(fenetre.pretre.wounds.current).toBe(touche({ sl: 2, critical: false }).pretre.wounds.current);
+    const critique = touche({ sl: 2, critical: true });
+    expect(critique.cible.criticalWounds).toBe(1);
+    expect(critique.pretre.wounds.current).toBe(touche({ sl: 2, critical: false }).pretre.wounds.current);
   });
 
   it('Critique dévié (LDB 63 l.30) : la Déviation ne réinjecte aucun Dégât de la touche', () => {
@@ -109,6 +107,14 @@ describe('Martyr : les Dégâts au prêtre, le Critique à la cible', () => {
     expect(aTerre, 'le fait d’À Terre, une fois').toHaveLength(1);
     expect(aTerre[0]).toBeGreaterThan(iMartyr);
     expect(iMartyr).toBeGreaterThanOrEqual(0);
+  });
+
+  it('le prêtre tombé à 0 sur un Coup Critique : ses lignes se disent une fois, malgré le tirage de la nouvelle Localisation (LDB 18 l.53)', () => {
+    const { pretre, cible, journal, entrees } = touche({ sl: 2, critical: true, pbPretre: 1 });
+    expect(pretre.wounds.current).toBe(0);
+    expect(cible.criticalWounds).toBe(1);
+    expect(journal.filter((l) => l.includes('Martyr :'))).toHaveLength(1);
+    expect(entrees.filter((e) => e.sorte === 'fait' && e.fait.genre === 'etat' && e.fait.id === 'a-terre' && e.fait.cible === pretre.id)).toHaveLength(1);
   });
 
   it('témoin sans Martyr : la plus forte touche coûte des Blessures à la cible', () => {

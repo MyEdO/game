@@ -207,7 +207,7 @@ describe('castTestDRModsInconditionnels et castTestDRModsSurReussite — gates p
 
   it('la fenêtre d’incantation d’un sorcier en armure, porteur d’un objet et sous une aura, donne trois lignes liées', () => {
     const op = { op: 'skillDRBonus', skill: { id: 'langue', spec: 'magick' }, bonus: 1 } as const;
-    const medaille = { ...garanti(itemFromTrappingById('medaille-magique', idsDeTest), 'medaille-magique', 'objet du catalogue'), passive: [op] };
+    const medaille = { ...garanti(itemFromTrappingById('medaille-magique', idsDeTest), 'medaille-magique', 'objet du catalogue'), equipped: true, passive: [op] };
     const sorcier = mage({ talents: [], items: [...(mk('A').items ?? []), medaille] });
     const allie = { ...mk('B'), pos: { x: 1, y: 0 } } as Combatant;
     applyOps(allie, [{ op: 'aura', affects: 'allies', rangeChar: 'force-mentale', passive: [op] }],

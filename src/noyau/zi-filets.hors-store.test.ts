@@ -32,7 +32,7 @@ const qualiteALaTouche = (id: string, op: object) => ({
   ...qualiteDeFixture(id, {}),
   effects: [{ trigger: 'onHit', on: 'victime', flow: { kind: 'sequence', etapes: [{ kind: 'effet', effet: { type: 'ops', on: 'target', ops: [op] } }] } }],
 });
-const EMPETRE = { op: 'condition', id: { id: 'empetre' }, value: 1, unlessCondition: { id: 'empetre' } };
+const EMPETRE = { op: 'condition', id: { id: 'empetre' }, value: 1 };
 const QUALITES = [
   qualiteALaTouche(FILET, { ...EMPETRE, escapeThreshold: 3, entangleOnFail: true }),
   qualiteALaTouche(FILET_BARBELE, { ...EMPETRE, escapeThreshold: 3, entangleOnFail: true, struggleDamage: 1 }),
@@ -74,12 +74,12 @@ describe('Filet (Zoo Impérial p.29) — Empêtrement à la touche + libération
     expect(r.requireSL).toBe(3);
   });
 
-  it('unlessCondition : un 2ᵉ coup de filet sur une cible DÉJÀ Empêtrée ne pose pas de 2ᵉ escapeThreshold (RAW : DR non cumulatifs, la libération par Action gère l’aggravation)', () => {
+  it('un 2ᵉ coup de filet ajoute un État Empêtré, sous le même seuil d’évasion (ZI 02 l.176 ; LDB 16 l.11)', () => {
     const atk = foe('gobelin');
     const tgt = foe('cible', { conditions: [{ id: 'empetre', value: 1, escapeThreshold: 3 }] });
     const get = mountBattle([atk, tgt]);
     fireTriggers(get, atk, 'onHit', { victim: tgt, weapon: FILET_W, woundsDealt: 0, issue: issueDeMarge(1), rng: battleRng() } as never);
-    expect(empetreOf(tgt)?.value).toBe(1); // inchangé (unlessCondition)
+    expect([empetreOf(tgt)?.value, empetreOf(tgt)?.escapeThreshold]).toEqual([2, 3]);
   });
 
   it('« si la cible ne parvient pas à se dépêtrer, elle gagne un État Empêtré supplémentaire » (ZI 2 l.176) : la qualité pose entangleOnFail', () => {

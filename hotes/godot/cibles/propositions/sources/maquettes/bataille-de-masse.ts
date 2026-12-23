@@ -1,88 +1,67 @@
 /**
- * La bataille de masse (#4411) : le Round de bataille sur le champ devant les remparts. Les Scènes et leurs postés,
- * poster un héros, le Test spectaculaire de Puissance, l'issue (ADE II 08 l.17-32, l.112-124, l.137-177)
- * (`../../combat-suite.md`, sections `bataille-de-masse*`).
+ * La bataille de masse (#4411) : le Round de bataille sur le champ devant les remparts, aux formes de l'hôte
+ * (`champDeBataille`, `src/hote/ecran.ts`). Les Scènes et leurs postés, poster un héros, le Test spectaculaire de
+ * Puissance, l'issue (ADE II 08 l.17-32, l.112-124, l.137-177) (`../../combat-suite.md`, sections `bataille-de-masse*`).
  */
-import { combattants, groupe } from './compagnie.ts';
-import type { Armee, BatailleDeMasse, Ecran, SceneDeBataille } from './maquette.ts';
+import type { Apercu, Bouton, Element, Entite, Jeu, Puce } from '../../../../../../src/hote/elements.ts';
+import { groupeAuBandeau, type Id } from './compagnie.ts';
+import { bouton, choix, entite, jauge, jet, ligne, puce } from './elements.ts';
+import type { BatailleDeMasse, Ecran } from './maquette.ts';
 
-const armees = (allies: number, ennemis: number): { allies: Armee; ennemis: Armee } => ({
-  allies: { nom: 'Armée des Personnages', depart: 50, puissance: allies },
-  ennemis: { nom: 'Horde ennemie', depart: 55, puissance: ennemis },
+const choisir = (axe: string, ...valeurs: unknown[]): Jeu => ({ type: 'fenetreChoisir', args: ['batailleDeMasse', axe, ...valeurs] });
+const terminer = bouton('fenetreFermer@batailleDeMasse', 'Terminer la bataille', { type: 'fenetreFermer', args: ['batailleDeMasse'] });
+const TERRAIN = ligne('bataille/terrain', 'La plaine boueuse s’étend devant les remparts ; la horde dévale la pente en hurlant.');
+const round = ligne('bataille/round', 'Round de bataille 1 / 3');
+
+/** Une armée : sa Puissance sur 100 et de départ, le bonus de ses Tests, et son Test spectaculaire tombé. */
+const armee = (camp: 'allie' | 'ennemi', puissance: number, { bonus = 0, choc }: { bonus?: number; choc?: { seuil: number; de: string; dr: string; reussi: boolean; ote: number } } = {}): Entite => {
+  const [nom, depart] = camp === 'allie' ? ['Armée des Personnages', 50] : ['Horde ennemie', 55];
+  const enPlus = bonus ? [puce('bonus', 'Tests de Puissance ce Round', `+${bonus}`)] : [];
+  return {
+    ...entite(`armee/${camp}`, nom, [{ ...jauge('puissance', 'Puissance', puissance, 100), texte: `${puissance} · départ ${depart}` }, ...enPlus]),
+    ...(choc ? { choc: { ote: String(choc.ote), jet: jet('choc', { libelle: 'Puissance', cible: `≤ ${choc.seuil}`, resultat: choc.de, dr: `DR ${choc.dr}`, ton: choc.reussi ? 'reussite' : 'echec', verdict: choc.reussi ? 'Réussite' : 'Échec', modificateurs: enPlus }) } } : {}),
+  };
+};
+
+/** Le Test que chaque héros ferait aux postes d'une Scène. */
+type Tests = readonly (readonly [Id, string, string])[];
+const TENIR: Tests = [['bjorn', 'Bjorn', 'Corps à corps · ≤ 47'], ['mira', 'Mira', 'Athlétisme · ≤ 40'], ['aldric', 'Aldric', 'Athlétisme · ≤ 29'], ['greta', 'Greta Hartmann', 'Corps à corps · ≤ 52']];
+const MOTIVER: Tests = [['aldric', 'Aldric', 'Commandement · ≤ 38'], ['mira', 'Mira', 'Charme · ≤ 41'], ['bjorn', 'Bjorn', 'Intimidation · ≤ 33'], ['greta', 'Greta Hartmann', 'Commandement · ≤ 36']];
+/** Une Scène de la situation : son effet et son aperçu, sa position, ses postes et les `tenus`, son engagement. */
+const scene = (id: string, nom: string, icone: string, effet: string, apercu: Apercu, geste: string, { position, tests, tenus = [] }: { position?: string; tests?: Tests; tenus?: readonly Id[] } = {}): Entite => ({
+  ...entite(`scene/${id}`, nom, [
+    { ...puce('effet', effet, null), apercu } satisfies Puce,
+    ...(position ? [puce('position', position, null)] : []),
+    ...(tests ? [choix('postes', 'Postés', tests.map(([heros, l, exige], k): Bouton => ({ ...bouton(String(k), l, choisir(tenus.includes(heros) ? 'retirerDuPoste' : 'ajouterAuPoste', id, heros), tenus.includes(heros)), sur: heros, exige })))] : []),
+    bouton('engager', geste, choisir('scene', id)),
+  ]), icone,
 });
-const TERRAIN = 'La plaine boueuse s’étend devant les remparts ; la horde dévale la pente en hurlant.';
-/** Les Scènes du Round ; `visee`, celle que le joueur regarde ; `place`, le héros choisi peut s'y poster. */
-const scenes = (visee: string, place = false): SceneDeBataille[] => {
-  const offre = place ? { place: true as const } : {};
-  const toutes: SceneDeBataille[] = [
-    { id: 'pluie', nom: 'Pluie de flèches', effet: '−1/touche · −2/vaincu Puiss. ennemie', postes: [], geste: 'Engager le combat' },
-    { id: 'tenez', nom: 'Tenez votre position', effet: '−2 Puiss. ennemie', rupture: { points: 0, sur: 10 }, postes: ['greta', 'bjorn'], geste: 'Résoudre', ...offre },
-    { id: 'motivation', nom: 'Motivation', effet: '+1/DR Puiss. alliée', postes: ['aldric'], geste: 'Résoudre', ...offre },
-  ];
-  return toutes.map((s) => (s.id === visee ? { ...s, visee: true } : s));
-};
-const JOUERA = { joue: false, scenes: [
-  { scene: 'pluie', nom: 'Pluie de flèches', qui: 'groupe' as const },
-  { scene: 'tenez', nom: 'Tenez votre position', qui: ['greta', 'bjorn'] },
-  { scene: 'motivation', nom: 'Motivation', qui: ['aldric'] }] };
-const AVANT: Omit<BatailleDeMasse, 'nom'> = {
-  gabarit: 'lieu-et-voyage', decor: 'champ', round: { rang: 1, sur: 3 }, terrain: TERRAIN, armees: armees(50, 55), bonus: 10,
-  jeu: JOUERA, gestes: [{ libelle: 'Test spectaculaire de Puissance', principal: true }, { libelle: 'Tirer un facteur (1d10)' }],
-  combattants: combattants(),
-};
+const PLUIE = scene('pluie-de-fleches', 'Pluie de flèches', 'action/tirer', '−1/touche Puiss. ennemie ; −2/vaincu Puiss. ennemie', { nom: 'Pluie de flèches', nature: 'Scène de combat' }, 'Engager le combat');
+const TENEZ = scene('tenez-votre-position', 'Tenez votre position', 'objet/bouclier', '−2 Puiss. ennemie', {
+  nom: 'Tenez votre position', nature: 'Scène de bataille',
+  lignes: [{ nom: 'Test opposé', valeur: 'chaque Round' }, { nom: 'Déroute', valeur: 'à 10, ou au bout de 5 Rounds' }, { nom: 'Chaque Round tenu', valeur: '−2 de Puissance ennemie' }],
+}, 'Résoudre', { position: 'Point de rupture 0/10', tests: TENIR, tenus: ['greta', 'bjorn'] });
+const MOTIVATION = scene('motivation', 'Motivation', 'objet/couronne', '+1/DR Puiss. alliée', { nom: 'Motivation', nature: 'Scène de bataille' }, 'Résoudre', { tests: MOTIVER, tenus: ['aldric'] });
+
+const etat = (nom: string, corps: Element[], gestes: Bouton[], o: Pick<BatailleDeMasse, 'tenue' | 'survol'> = {}): BatailleDeMasse => ({
+  nom, gabarit: 'lieu-et-voyage', decor: 'champ', kit: 'bataille', ...o,
+  zones: { 'fenetre.titre': [ligne('titre', 'Bataille de masse')], 'fenetre.corps': corps, 'fenetre.gestes': gestes, 'groupe.heros': groupeAuBandeau() },
+});
+const AVANT: Element[] = [
+  round, armee('allie', 50, { bonus: 10 }), armee('ennemi', 55), TERRAIN, PLUIE, TENEZ, MOTIVATION,
+  bouton('bataille/tirerAlea', 'Tirer un facteur (1d10)', choisir('alea', null)),
+  choix('bataille/choisirAlea', 'Choisir un facteur', ['Tempête', 'Pièges', 'Armes de siège', 'Rivière'].map((l, k) => bouton(String(k), l, choisir('alea', l))), 'liste'),
+  bouton('bataille/geste/0', 'Test spectaculaire de Puissance', choisir('engager', true)),
+];
 
 export default {
   etats: [
-    {
-      ...AVANT, nom: 'bataille-de-masse', scenes: scenes('tenez'),
-      apercu: { scene: 'tenez', lignes: [{ qui: 'greta', comment: 'Corps à corps' }, { qui: 'bjorn', comment: 'en Soutien' }],
-        regles: [{ libelle: 'Test opposé', texte: 'chaque Round' }, { libelle: 'Déroute', texte: 'à 10, ou au bout de 5 Rounds' }] },
-      groupe: groupe({
-        bjorn: { id: 'tenez', texte: 'Posté : Tenez votre position' }, mira: { attend: 'Libre · à poster', sombre: true },
-        aldric: { id: 'motivation', texte: 'Posté : Motivation' }, greta: { id: 'tenez', texte: 'Postée : Tenez votre position' } }, 'greta'),
-    },
-    {
-      ...AVANT, nom: 'bataille-de-masse-poster', scenes: scenes('motivation', true),
-      fenetre: {
-        titre: 'Motivation · poster un héros',
-        centre: { role: 'choix', groupes: [{ cartes: [
-          { qui: 'aldric', detail: [{ test: 'Commandement', seuil: 38 }], marque: { nom: 'posté' } },
-          { qui: 'mira', detail: [{ test: 'Charme', seuil: 41 }], choisie: true },
-          { qui: 'bjorn', detail: [{ test: 'Intimidation', seuil: 33 }] },
-          { qui: 'greta', detail: [{ test: 'Commandement', seuil: 36 }] }] }] },
-        gestes: [{ libelle: 'Poster Mira', principal: true }, { libelle: 'Retirer Aldric du poste' }], reserves: [],
-      },
-    },
-    {
-      nom: 'bataille-de-masse-test-de-puissance', gabarit: 'lieu-et-voyage', decor: 'champ', round: { rang: 1, sur: 3 }, terrain: TERRAIN,
-      armees: armees(42, 35), bonus: 10,
-      jeu: { joue: true, scenes: [
-        { scene: 'pluie', nom: 'Pluie de flèches', qui: 'groupe', ote: 5 },
-        { scene: 'tenez', nom: 'Tenez votre position', qui: ['greta', 'bjorn'], ote: 2, rupture: { points: 3, sur: 10 } },
-        { scene: 'motivation', nom: 'Motivation', qui: ['aldric'], echec: true }] },
-      carton: {
-        titre: 'Test spectaculaire de Puissance',
-        allies: { seuil: 50, jet: 31, dr: 3, ote: 13 }, ennemis: { seuil: 48, jet: 67, dr: -2, ote: 8 },
-        gestes: [{ libelle: 'Round suivant', principal: true }, { libelle: 'Rassemblement : Bjorn' }],
-      },
-      combattants: combattants(),
-      groupe: groupe({
-        bjorn: { texte: 'a tenu la position aux côtés de Greta' }, mira: { texte: 'trois flèches au but depuis le rempart' },
-        aldric: { texte: 'n’a pas su rallier les blessés' }, greta: { texte: 'blessée en tenant la position', mal: true } }),
-    },
-    {
-      nom: 'bataille-de-masse-issue', gabarit: 'lieu-et-voyage', decor: 'champ', round: null, armees: armees(46, 21),
-      rounds: [{ allies: 42, ennemis: 35 }, { allies: 44, ennemis: 27 }, { allies: 46, ennemis: 21 }],
-      carton: {
-        titre: 'Issue de la bataille',
-        allies: { issue: 'Victoire', gagne: true }, ennemis: { issue: 'En fuite' },
-        phrase: 'À la fin des Rounds de bataille prévus, l’armée avec la Puissance la plus élevée gagne. Le côté adverse doit fuir, sous peine d’être détruit.',
-        gestes: [{ libelle: 'Quitter le champ', principal: true }],
-      },
-      combattants: combattants(),
-      groupe: groupe({
-        bjorn: { texte: 'a tenu la position trois Rounds durant' }, mira: { texte: 'a vidé son carquois depuis le rempart' },
-        aldric: { texte: 'a rallié les piquiers au dernier Round' }, greta: { texte: 'blessée, debout sur la brèche', mal: true } }),
-    },
+    etat('bataille-de-masse', AVANT, [terminer], { survol: 'scene/tenez-votre-position' }),
+    etat('bataille-de-masse-poster', AVANT, [terminer], { tenue: { ouverte: 'scene/motivation' } }),
+    etat('bataille-de-masse-test-de-puissance', [
+      round, armee('allie', 42, { bonus: 10, choc: { seuil: 50, de: '31', dr: '+3', reussi: true, ote: 13 } }), armee('ennemi', 35, { choc: { seuil: 48, de: '67', dr: '−2', reussi: false, ote: 8 } }), TERRAIN,
+      { ...bouton('bataille/geste/0', 'Rassemblement', choisir('rallier', true)), sur: 'bjorn' }, bouton('bataille/geste/1', 'Round suivant', { type: 'fenetreValider', args: ['batailleDeMasse'] }),
+    ], [terminer]),
+    etat('bataille-de-masse-issue', [armee('allie', 46), armee('ennemi', 21), ligne('bataille/issue', 'Armée des Personnages l’emporte', 'reussite', 'Rounds de bataille joués : 3')], [terminer]),
   ],
 } satisfies Ecran;

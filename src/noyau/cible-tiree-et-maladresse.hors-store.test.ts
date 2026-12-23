@@ -5,6 +5,7 @@
  */
 import { beforeEach, describe, expect, it } from 'vitest';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import { parserSousCatalogue } from '../data/schemas/catalogue/references';
 import { triggeredEffectSchema } from '../data/schemas/grammaire/mecanique';
 import { createHero } from '../engine/character';
 import { blessuresDeBase, blessuresSurLeProfil } from '../engine/combattantDeTest.testkit';
@@ -198,7 +199,7 @@ describe('porteur que personne ne tient, partie rechargée', () => {
 });
 
 describe('schéma', () => {
-  const fautes = (trigger: string, on: unknown) => (triggeredEffectSchema.safeParse({ trigger, on, flow: perte(1) }).error?.issues ?? []).map((i) => i.path.join('.'));
+  const fautes = (trigger: string, on: unknown) => (parserSousCatalogue(triggeredEffectSchema, { trigger, on, flow: perte(1) }, catalogueDuProcessus()).error?.issues ?? []).map((i) => i.path.join('.'));
 
   it('refuse un dé et `auHasard` à `onRoundEnd`, les admet ailleurs', () => {
     expect(fautes('onRoundEnd', { near: 'soi', radiusMeters: { sum: [1, D10] } })).toEqual(['on.radiusMeters']);
@@ -216,7 +217,7 @@ describe('schéma', () => {
     for (const trigger of ['onWake', 'onOwnTestFailed']) expect(fautes(trigger, aDe)).toEqual(['on.radiusMeters', 'on.auHasard']);
     expect(fautes('onHorloge', aDe)).toEqual(['tousLes', 'on.radiusMeters', 'on.auHasard']);
     expect(fautes('onOwnTestFailed', { near: 'soi', radiusMeters: { sl: true } })).toEqual([]);
-    const gratuite = (on: unknown) => (triggeredEffectSchema.safeParse({ trigger: 'onHit', on, flow: { kind: 'effet', effet: { type: 'ops', ops: [{ op: 'grantFreeAttack', weapon: 'held', when: 'immediate' }] } } }).error?.issues ?? []).map((i) => i.path.join('.'));
+    const gratuite = (on: unknown) => (parserSousCatalogue(triggeredEffectSchema, { trigger: 'onHit', on, flow: { kind: 'effet', effet: { type: 'ops', ops: [{ op: 'grantFreeAttack', weapon: 'held', when: 'immediate' }] } } }, catalogueDuProcessus()).error?.issues ?? []).map((i) => i.path.join('.'));
     expect(gratuite(aDe)).toEqual(['on.radiusMeters', 'on.auHasard']);
     expect(gratuite('soi')).toEqual([]);
   });

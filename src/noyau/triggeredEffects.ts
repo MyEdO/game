@@ -231,6 +231,9 @@ function targetsFor(get: Get, actor: Combatant, { on, source }: TriggeredEffect,
     const held = new Set(actor.grapplingWith ?? []);
     return { cibles: battle.combatants.filter((c) => held.has(c.id)) };
   }
+  if (on === 'invocation') { // LSS 55 l.49
+    return { cibles: battle.combatants.filter((c) => c.summon?.byId === actor.id && source?.kind === 'sort' && c.summon.spellId === source.id) };
+  }
   if (typeof on === 'object') {
     if ('pick' in on) {
       // SÉLECTION d'un nombre LIMITÉ d'adversaires Engagés à engloutir (Absorption : « UN adversaire de taille

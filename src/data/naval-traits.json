@@ -1194,7 +1194,28 @@
       "book": "mort-sur-le-reik-compagnon",
       "page": 65
     },
-    "desc": "Comme tout le monde le sait, les nobles les plus riches sont de fervents passionnés de concours et de paris. Dans le but de surpasser leurs pairs, certains propriétaires de bateaux nantis ont dépensé sans compter dans la recherche et l'artisanat afin de concevoir une coque de bateau parfaitement taillée pour la vitesse. Une coque de course est lisse comme le verre et possède une forme ingénieusement pensée pour réduire la traînée au strict minimum, ce qui permet au bateau de se déplacer avec une rapidité équivalente à deux fois sa vitesse de Mouvement normale.\n\nCependant, un bateau doté d'une coque de course est difficile à manier, et nécessite de faire un Test de **Navigation Complexe (–10)** toutes les heures. Si le résultat est un Échec Minime (0 ou -1 DR) ou Normal (-2 ou -3 DR), la vitesse de Mouvement n'excède pas la vitesse normale du bateau ; si c'est un Échec Impressionnant (–4 ou -5 DR), la vitesse de Mouvement normale est réduite de moitié ; si c'est un Échec Stupéfiant (–6 DR), la coque est endommagée et le bateau ne peut plus aller plus vite que la moitié de sa vitesse de Mouvement normale jusqu'à ce qu'il soit réparé pour un prix égal à la moitié du coût de la coque (mentionné précédemment).\n\nLes réparations ordinaires effectuées sur une coque de course coûtent le double du prix mentionné p. 30, et nécessitent un savoir-faire avancé : tous les Tests nécessaires pour réparer le bateau sont un degré de difficulté au-dessus de la normale."
+    "descRef": {
+      "book": "mort-sur-le-reik-compagnon",
+      "ch": "12",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "coque-de-course",
+          "secOcc": 1,
+          "b0": 2,
+          "b1": 2,
+          "sum": "e29c93ce72212389"
+        },
+        {
+          "kind": "blocs",
+          "sec": "le-bateau-le-plus-rapide-du-reik",
+          "secOcc": 1,
+          "b0": 2,
+          "b1": 3,
+          "sum": "2d5b7b7c377a7dff"
+        }
+      ]
+    }
   },
   {
     "id": "safran",

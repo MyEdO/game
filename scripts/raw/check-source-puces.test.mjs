@@ -39,6 +39,12 @@ test('MORSURE : le jeton n’est écrit nulle part — une puce lue `O`, `Q` ou 
   }
 })
 
+test('MORSURE : l’item s’ouvre aussi par une citation, une incise ou un nombre signé', () => {
+  for (const contenu of ['« Halte », dit-il.', '(Facultatif) Obey.', '+10 par niveau.']) {
+    assert.equal(refs([`- 0 ${contenu}`, `- 0 ${contenu}`]).length, 1, contenu)
+  }
+})
+
 test('CONTRE-ÉPREUVE : une liste réellement NUMÉROTÉE `0`, `1`, `2` ne mord pas', () => {
   assert.deepEqual(refs(['- 0 Act with honour.', '- 1 Obey all orders.', '- 2 Preserve the weak.']), [])
 })

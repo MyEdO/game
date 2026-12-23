@@ -39,8 +39,9 @@ const opsVers = <O extends GameOp>(on: 'target' | 'caster', op: O) => ({
   kind: 'effet' as const, effet: { type: 'ops' as const, on, ops: [op] },
 });
 const poser = (id: string) => opsVers('target', { op: 'condition', id: { id } });
-const entraver = opsVers('target', { op: 'condition', id: { id: 'empetre' }, value: 1,
-  unlessCondition: { id: 'empetre' }, escapeStrength: { charOf: 'force' } });
+/** L'Empêtré posé à la touche, sous la Force d'évasion `escapeStrength`. */
+const entraver = (escapeStrength: number | '$indice' | { charOf: 'force' }) =>
+  opsVers('target', { op: 'condition', id: { id: 'empetre' }, value: 1, escapeStrength });
 const immunite = { ...trait, id: 'immunite', label: 'Immunité', specsSource: 'damageTypes', capabilities: { damageImmunityByArg: true } } as const;
 const cat = catalogueDeTest({
   'reglesOptionnelles.json': [...REGLES_DU_COMBAT,
@@ -73,7 +74,7 @@ const cat = catalogueDeTest({
     },
   ],
   'traits.json': [
-    { ...trait, id: 'toile', label: 'Toile', effects: [{ trigger: 'onHit', on: 'victime', flow: entraver }] },
+    { ...trait, id: 'toile', label: 'Toile', effects: [{ trigger: 'onHit', on: 'victime', flow: entraver('$indice') }] },
     { ...trait, id: 'nerveux', label: 'Nerveux', effects: [{ trigger: 'onStartled', on: 'soi',
       flow: opsVers('target', { op: 'condition', id: { id: 'brise' }, value: 3 }),
     }] },
@@ -97,7 +98,7 @@ const cat = catalogueDeTest({
   ],
   'qualities.json': QUALITES_D_ARME.flatMap((qualite): (typeof QUALITES_D_ARME)[number][] => {
     switch (qualite.id) {
-      case 'immobilisante': return [{ ...qualite, effects: [{ trigger: 'onHit', on: 'victime', flow: entraver }] }];
+      case 'immobilisante': return [{ ...qualite, effects: [{ trigger: 'onHit', on: 'victime', flow: entraver({ charOf: 'force' }) }] }];
       case 'taillade': return [{ ...qualite, effects: [{ trigger: 'onCrit', on: 'victime', flow: poser('hemorragique') }] }];
       case 'empaleuse': return [{ ...qualite, effects: [{ trigger: 'onCrit', on: 'victime', attackType: 'distance', coupCritique: true, flow: poser('munition-logee') }] }];
       default: return [];
@@ -225,12 +226,12 @@ it('évalue les vues de la cible et du porteur avec le catalogue de l’effet', 
 });
 
 describe('fireTriggers — Traits et Atouts sur le même système flow+déclencheur', () => {
-  it('TRAIT Toile : à la touche, la victime gagne Empêtré (Force d’évasion = Force de l’attaquant)', () => {
-    const spider = mk({ id: 'sp', traits: [{ id: 'toile', value: 40 }] }); // l'Indice est descriptif ; l'effet est en donnée
+  it('TRAIT Toile : à la touche, la victime gagne Empêtré, d’une Force d’évasion égale à l’Indice (LDB 85 l.417 ; CRB 115 l.386)', () => {
+    const spider = mk({ id: 'sp', traits: [{ id: 'toile', value: 40 }] });
     const prey = mk({ id: 'pr' });
     fireTriggers(noBattle(), spider, 'onHit', { rng: desDuTest, victim: prey });
     expect(empetre(prey)?.value).toBe(1);
-    expect(empetre(prey)?.escapeStrength).toBe(spider.characteristics.force); // {charOf:'force'} résolu vs l’attaquant
+    expect(empetre(prey)?.escapeStrength).toBe(40);
   });
 
   it('ATOUT Immobilisante : l’arme qui touche pose Empêtré — MÊME chemin que le trait', () => {
@@ -239,6 +240,7 @@ describe('fireTriggers — Traits et Atouts sur le même système flow+déclench
     const weapon: Weapon = { label: 'Fléau à chaîne', type: 'melee', damage: { plusBF: true, flat: 4 }, qualities: [{ id: 'immobilisante' }] } as Weapon;
     fireTriggers(noBattle(), knight, 'onHit', { rng: desDuTest, victim: foe, weapon });
     expect(empetre(foe)?.value).toBe(1);
+    expect(empetre(foe)?.escapeStrength).toBe(knight.characteristics.force);
   });
 
   it('ATOUT Taillade : effet sur CRITIQUE (déclencheur onCrit générique) → Hémorragique ; PAS à la touche simple', () => {
@@ -336,11 +338,11 @@ describe('fireTriggers — Traits et Atouts sur le même système flow+déclench
     expect(etats()).toEqual(['hemorragique', 'munition-logee']);
   });
 
-  it('déjà Empêtré → pas de re-application (unlessCondition)', () => {
-    const spider = mk({ traits: [{ id: 'toile' }] });
+  it('déjà Empêtré → la touche ajoute un État (LDB 85 l.417 ; LDB 16 l.11)', () => {
+    const spider = mk({ traits: [{ id: 'toile', value: 40 }] });
     const prey = mk({ conditions: [{ id: 'empetre', value: 2 }] });
     fireTriggers(noBattle(), spider, 'onHit', { rng: desDuTest, victim: prey });
-    expect(empetre(prey)?.value).toBe(2); // inchangé
+    expect(empetre(prey)?.value).toBe(3);
   });
 
   it('TRAIT Nerveux : déclencheur onStartled (magie/bruit) → +3 Brisé sur soi', () => {
@@ -669,13 +671,13 @@ import { drFixe, verdictFixe } from '../engine/tests.testkit';
 
 describe('onOwnTestFailed — jets d’ATTAQUE (attaquant ET défenseur, MSRC 16)', () => {
   const wpn = (c: Combatant): Weapon => c.weapons?.[0] ?? ({ label: 'Poing', type: 'melee', damage: { plusBF: true, flat: 0 }, qualities: [] } as Weapon);
-  const missDetail = (sl: number) => ({ label: 'CC', base: 40, modifier: 0, target: 40, roll: 99, success: verdictFixe(false), sl: drFixe(sl), difficulty: 'intermediaire' as const });
+  const missDetail = (sl: number) => ({ label: 'CC', base: 40, modifier: 0, target: 40, roll: 98, success: verdictFixe(false), sl: drFixe(sl), difficulty: 'intermediaire' as const });
 
   it('ATTAQUANT porteur qui RATE son jet d’attaque (CC) → Crampes (Sonné)', () => {
     seedBattleRng(1);
     const { H, E } = ouvrirLeCombatDeTest();
     addCrampes(H);
-    const res: AttackResult = { hit: false, attackerRoll: 99, netSL: -2, critical: false, advantageTo: null, defenderDefeated: false, attackerDetail: missDetail(-2), issue: MANQUE_DE_TEST };
+    const res: AttackResult = { hit: false, attackerRoll: 98, netSL: -2, critical: false, advantageTo: null, defenderDefeated: false, attackerDetail: missDetail(-2), issue: MANQUE_DE_TEST };
     applyAttackResult(banc.getState, banc.setState, H, E, wpn(H), res);
     expect(hasCondition(banc.getState().battle!.combatants.find((c) => c.id === H.id)!, 'sonne', cat)).toBe(true);
   });
@@ -684,7 +686,7 @@ describe('onOwnTestFailed — jets d’ATTAQUE (attaquant ET défenseur, MSRC 16
     seedBattleRng(1);
     const { H, E } = ouvrirLeCombatDeTest();
     addCrampes(H); // H se défend
-    const res: AttackResult = { hit: true, attackerRoll: 20, defenderRoll: 99, netSL: 3, critical: false, advantageTo: 'attaquant', defenderDefeated: false, defenderDetail: { ...missDetail(-2), mode: 'parade' }, woundsLost: 0, issue: TOUCHE_DE_TEST };
+    const res: AttackResult = { hit: true, attackerRoll: 20, defenderRoll: 98, netSL: 3, critical: false, advantageTo: 'attaquant', defenderDefeated: false, defenderDetail: { ...missDetail(-2), mode: 'parade' }, woundsLost: 0, issue: TOUCHE_DE_TEST };
     applyAttackResult(banc.getState, banc.setState, E, H, wpn(E), res);
     expect(hasCondition(banc.getState().battle!.combatants.find((c) => c.id === H.id)!, 'sonne', cat)).toBe(true);
   });

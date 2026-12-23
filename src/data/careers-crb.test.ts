@@ -5,7 +5,7 @@
  * #6168
  */
 import { describe, expect, it } from 'vitest';
-import { careerLevels, careers } from '.';
+import { careers, levelsForCareer } from '.';
 import { bibliothequeDe, coeurDeLEntree, composer, entreeDe, type Catalogue } from './schemas/catalogue/catalogue';
 import { careersForSpecies, carrieresTirables, offreDuJet } from './schemas/catalogue/carrieresAleatoires';
 import { catalogueDuBanc } from '../noyau/banc.testkit';
@@ -14,7 +14,7 @@ import { procedureDe } from '../noyau/creation/procedure';
 
 const CRB = careers.filter((c) => c.id.endsWith('-5e'));
 const niveauxDe = (career: string) =>
-  careerLevels.filter((l) => l.career.id === career).sort((a, b) => a.level - b.level);
+  levelsForCareer(career);
 
 const BIBLIOTHEQUE = bibliothequeDe(catalogueDuBanc());
 const CHEVAUCHEUR = { 'creation-chevaucheur-de-blaireau': true } as const;

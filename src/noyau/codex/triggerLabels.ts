@@ -1,7 +1,7 @@
 import type { TriggeredEffect } from '../../engine/flowCore';
 import { libelleDeValeur } from '../../data/schemas/grammaire/meta';
 import { effectOnSchema, effectTriggerSchema } from '../../data/schemas/grammaire/mecanique';
-import { genreDArmeSchema } from '../../data/schemas/grammaire/valeurs';
+import { genreDArmeSchema, type PeriodeDHorloge } from '../../data/schemas/grammaire/valeurs';
 import { estPeriodeDHorloge } from '../../engine/clock';
 import { t } from '../../i18n';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
@@ -21,14 +21,16 @@ export const onLabel = (on: TriggeredEffect['on'], cat: Catalogue): string =>
         + (on.parmi ? t('codex.on.parmi', { cond: humanizeCondition(on.parmi, [], false, cat) }) : '')
     : libelleDeValeur(effectOnSchema, on);
 
-/** Le moment d'un effet déclenché : la période de l'effet d'horloge, sinon le nom de son déclencheur. */
-const momentLabel = ({ trigger, tousLes }: TriggeredEffect): string => {
-  if (!estPeriodeDHorloge(tousLes)) return libelleDeValeur(effectTriggerSchema, trigger);
+/** Une période d'horloge, telle qu'elle se lit. */
+export const libelleDePeriode = (tousLes: PeriodeDHorloge): string => {
   if ('minutes' in tousLes) return tousLes.minutes === 1 ? t('codex.periode.minute') : t('codex.periode.minutes', { n: tousLes.minutes });
   if ('jours' in tousLes) return tousLes.jours === 1 ? t('codex.periode.jour') : t('codex.periode.jours', { n: tousLes.jours });
   if ('semaines' in tousLes) return tousLes.semaines === 1 ? t('codex.periode.semaine') : t('codex.periode.semaines', { n: tousLes.semaines });
   return tousLes.mois === 1 ? t('codex.periode.unMois') : t('codex.periode.mois', { n: tousLes.mois });
 };
+
+/** Le moment d'un effet déclenché : la période de l'effet d'horloge, sinon le nom de son déclencheur. */
+const momentLabel = ({ trigger, tousLes }: TriggeredEffect): string => (estPeriodeDHorloge(tousLes) ? libelleDePeriode(tousLes) : libelleDeValeur(effectTriggerSchema, trigger));
 
 /** L'en-tête d'un effet déclenché : son moment et le type d'attaque qui le filtre, puis la cible de son effet. */
 export const enteteDEffetDeclenche = (e: TriggeredEffect, cat: Catalogue): string =>

@@ -220,7 +220,7 @@ const difficulteDePersistance = (id: string, symptoms: readonly DiseaseSymptom[]
 export function contractDisease(
   id: string,
   rng: RNG,
-  opts: { incubation?: number; duration?: number } | undefined = undefined,
+  opts: { incubation?: number; duration?: number; porteur?: PorteurDeMaladies } | undefined = undefined,
   cat: Catalogue = catalogueDuProcessus(),
 ): Disease | null {
   const def = entreeDe('maladies', id, cat);
@@ -228,14 +228,16 @@ export function contractDisease(
   const incub = Math.max(0, opts?.incubation != null ? opts.incubation * MINUTES_PER_DAY : rollDiseaseTime(def.incubation, rng, cat));
   const dur = opts?.duration != null ? opts.duration * MINUTES_PER_DAY
     : def.duration === 'jusquAuTraitement' ? 0 : rollDiseaseTime(def.duration, rng, cat);
-  return maladieAuxTempsConnus(def, incub, dur, cat);
+  return maladieAuxTempsConnus(def, incub, dur, cat, opts?.porteur);
 }
 
-function maladieAuxTempsConnus(def: EntreeDuDataset<'maladies'>, incub: number, dur: number, cat: Catalogue): Disease {
-  const persist = difficulteDePersistance(def.id, def.symptoms, cat);
+/** `porteur` : les symptômes dont la Condition `epargne` lui répond ne se posent pas. LSS 61 l.109 */
+function maladieAuxTempsConnus(def: EntreeDuDataset<'maladies'>, incub: number, dur: number, cat: Catalogue, porteur: PorteurDeMaladies | undefined): Disease {
+  const symptoms = def.symptoms.flatMap(({ epargne, ...s }) => (epargne && porteur && repond(porteur, epargne, cat) ? [] : [s]));
+  const persist = difficulteDePersistance(def.id, symptoms, cat);
   return {
     id: def.id,
-    symptoms: def.symptoms.map((s) => ({ ...s })),
+    symptoms,
     phase: incub > 0 ? 'incubation' : 'active',
     minutesLeft: incub > 0 ? incub : dur,
     durationMinutes: dur,
@@ -481,9 +483,13 @@ export function contractionSansObjet(c: PorteurDeMaladies, diseaseName: string, 
   if (survecue(c, diseaseName) && (suite === 'immunite' || suite === 'accoutumance')) return sans('immunise');
   const { neToucheQue, epargne } = entreeDe('maladies', diseaseName, cat) ?? {};
   if (!neToucheQue && !epargne) return null;
+  return (neToucheQue && !repond(c, neToucheQue, cat)) || (epargne && repond(c, epargne, cat)) ? sans('horsDeSaCible') : null;
+}
+
+/** `c` répond-il à la Condition `condition` d'une maladie ? Un porteur sans fiche, jamais. */
+function repond(c: PorteurDeMaladies, condition: Condition, cat: Catalogue): boolean {
   const porteur = 'characteristics' in c ? buildActorView(c as Combatant, cat) : undefined;
-  const repond = (condition: Condition): boolean => evalCondition(condition, { flags: {}, gameTime: 0, target: porteur, caster: porteur }, cat);
-  return (neToucheQue && !repond(neToucheQue)) || (epargne && repond(epargne)) ? sans('horsDeSaCible') : null;
+  return evalCondition(condition, { flags: {}, gameTime: 0, target: porteur, caster: porteur }, cat);
 }
 
 /** Un Test de Contraction de `diseaseName` tomberait-il pour `c` (`contractionSansObjet`) ? */
@@ -528,7 +534,7 @@ export const entreeDeDureeDeMaladie = (p: PorteurDeMaladies, id: string, jours: 
  *  (`contractionDue`), à l'incubation tirée, ou instantanée (`incubation` 0). LDB 20 l.10-14, l.27, l.127-129 */
 function contracter(p: PorteurDeMaladies, id: string, rng: RNG, incubation: 0 | undefined, cat: Catalogue): Applique {
   if (!contractionDue(p, id, cat)) return [];
-  const dz = contractDisease(id, rng, incubation === 0 ? { incubation } : undefined, cat);
+  const dz = contractDisease(id, rng, { porteur: p, ...(incubation === 0 ? { incubation } : {}) }, cat);
   return dz ? poserLaMaladie(p, dz) : [];
 }
 
@@ -830,7 +836,7 @@ export function avancerLesMaladies(
   const contracted: Disease[] = [];
   const contractOnce = (name: string) => {
     if (!contractionDue(p, name, cat) || contracted.some((d) => d.id === name)) return false;
-    const dz = contractDisease(name, rng, { incubation: 0 }, cat); // LDB 20 l.27, l.127-129
+    const dz = contractDisease(name, rng, { incubation: 0, porteur: p }, cat); // LDB 20 l.27, l.127-129
     if (dz) {
       contracted.push(dz);
       log.push(entreeDeMaladie(p, name, { issue: 'contractee', valeur: 1 }));
@@ -1114,7 +1120,7 @@ export function issueDeLInfection(c: Combatant, cat: Catalogue, de?: { id: strin
     if (dice.n && dice.sides && !de) return [];
     duree = dureeEnMinutes(def.duration, de?.total ?? dice.plus ?? 0, cat);
   }
-  const sortie = poserLaMaladie(c, maladieAuxTempsConnus(def, 0, duree, cat));
+  const sortie = poserLaMaladie(c, maladieAuxTempsConnus(def, 0, duree, cat, c));
   if (resorbeUneInfection && c.infectionsDePlaie) c.infectionsDePlaie--;
   return sortie;
 }

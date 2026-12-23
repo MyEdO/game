@@ -458,13 +458,13 @@ Une cible volontaire peut entrer dans une période d'hibernation étendue qui du
 
 Vous vous transformez en une bête monstrueuse. La Taille de la créature doit être Grande ou Énorme et son type est déterminé par le MJ. Par exemple :
 
-- 0 **Sorcier d'Ambre ou elfique :** Demigriffon, Dragon, Hippogriffe, Grand aigle, Griffon
-- 0 **Chamane-bray, Sorcier dissident, Sorcier du Chaos :** Manticore, Hydre, Jabberslythe, Vouivre
+- **Sorcier d'Ambre ou elfique :** Demigriffon, Dragon, Hippogriffe, Grand aigle, Griffon
+- **Chamane-bray, Sorcier dissident, Sorcier du Chaos :** Manticore, Hydre, Jabberslythe, Vouivre
 
 Vous conservez vos scores d'Intelligence et de Force Mentale, mais toutes les autres Caractéristiques sont remplacées par celles du monstre. Vous ne pouvez pas lancer de Sorts sous cette forme et tous vos Talents et Compétences sont remplacés par les Traits de créature et Compétences du monstre. Lors de votre Test d'Incantation, pour chaque +4 DR ou plus, vous pouvez :
 
-- 0 Choisir 1 Trait de créature optionnel ;
-- 0 Lancer la transformation sur quelqu'un d'autre à l'instar d'un Sort de Contact. Les cibles réticentes peuvent y résister avec un Test opposé de **Force Mentale**.
+- Choisir 1 Trait de créature optionnel ;
+- Lancer la transformation sur quelqu'un d'autre à l'instar d'un Sort de Contact. Les cibles réticentes peuvent y résister avec un Test opposé de **Force Mentale**.
 
 #### **Traversée rapide**
 
@@ -486,8 +486,8 @@ Un musc nauséabond se diffuse depuis vos mains.
 
 Choisissez l'un des effets suivants :
 
-- 0 Aspergez un personnage ou un objet d'une odeur facilement identifiable. Les Tests effectués pour localiser la cible ont un bonus de +2 DR.
-- 0 Marquez une zone égale au maximum à votre Bonus de Force Mentale en mètres comme étant votre territoire. Les animaux sauvages ne peuvent entrer dans cette zone que s'ils sont affamés ou menacés et s'ils ont réussi un Test de **Calme Accessible (+20)**. Ceci ne décourage pas les monstres d'y pénétrer.
+- Aspergez un personnage ou un objet d'une odeur facilement identifiable. Les Tests effectués pour localiser la cible ont un bonus de +2 DR.
+- Marquez une zone égale au maximum à votre Bonus de Force Mentale en mètres comme étant votre territoire. Les animaux sauvages ne peuvent entrer dans cette zone que s'ils sont affamés ou menacés et s'ils ont réussi un Test de **Calme Accessible (+20)**. Ceci ne décourage pas les monstres d'y pénétrer.
 
 Le musc subsiste pendant 1 journée plus 1 jour supplémentaire par tranche de +2 DR, rien ne permet de s'en débarrasser.
 
@@ -503,8 +503,8 @@ Le musc subsiste pendant 1 journée plus 1 jour supplémentaire par tranche de +
 
 Vous invoquez un immense ver brun qui se tortille rapidement en direction de votre cible. Celle-ci est automatiquement *Empoignée* et reçoit +1 État *Empêtré* (**WFJDR**, page 163). Pour l'Empoignade, le ver a une Force de 50. S'il remporte le Test opposé de Force, il peut effectuer l'une des deux actions suivantes :
 
-- 0 Ajouter +1 État *Empêtré* supplémentaire.
-- 0 Sécréter une enzyme gluante qui retire 1 Point d'Armure à toutes les localisations. Elle ne s'attaque qu'aux armures en cuir ou du même type. Les objets en cuir comme les bourses ou les sacs à dos sont également dissous.
+- Ajouter +1 État *Empêtré* supplémentaire.
+- Sécréter une enzyme gluante qui retire 1 Point d'Armure à toutes les localisations. Elle ne s'attaque qu'aux armures en cuir ou du même type. Les objets en cuir comme les bourses ou les sacs à dos sont également dissous.
 
 Le ver ne peut pas infliger de Dégâts avec l'Empoignade, pas plus qu'il ne peut être blessé. Le Sort prend fin si la cible se libère.
 

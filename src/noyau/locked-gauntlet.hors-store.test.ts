@@ -1,7 +1,7 @@
 /** AA 08 l.234-238 */
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
-import { aiHandGate, applyBladeTrap, applyCriticalToTarget, openAttackCascade } from './combatFlow';
+import { applyBladeTrap, applyCriticalToTarget, openAttackCascade } from './combatFlow';
 import { resolveCritique } from '../engine/critical';
 import { desDuTest, desEnSuite } from '../engine/dice.testkit';
 import { seedBattleRng } from './battleRng';
@@ -16,7 +16,8 @@ import { activeCharTestMod, finDEffet, tickDurations } from '../engine/condition
 import type { Combatant, Main } from '../engine/types';
 import type { GesteDuNoyau } from './actionsDuNoyau';
 import type { BladeTrapFreeze } from './pendings';
-import { drFixe, verdictFixe } from '../engine/tests.testkit';
+import { avanceEtapeCascade } from './cascade.testkit';
+import { deDeCombat } from './ouvertureDuTour.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -151,9 +152,8 @@ describe('Main ensanglantée : le gantelet porté retient l’arme et l’Action
   it('joueur : Test raté, l’arme reste en main et l’attaque déclarée s’ouvre, à −20', () => {
     const { H, E, arme } = gate();
     openAttackCascade(banc.getState, banc.setState, { attackerId: H().id, targetId: E.id, location: null, result: null, weaponUid: arme }, 'Attaque', 'action/attaquer');
-    const pg = banc.getState().pendingHandGate!;
-    banc.setState({ pendingHandGate: { ...pg, roll: 99, success: verdictFixe(false), sl: drFixe(-3) } });
-    banc.getState().jetValider('mainEnsanglantee');
+    expect(avanceEtapeCascade(banc.getState, () => 99)).toBe('mainEnsanglantee');
+    banc.jusquA((st) => !!st.pendingAttack);
     expect(tient(H(), arme)).toBe(true);
     expect(banc.getState().pendingAttack?.weaponUid).toBe(arme);
     expect(malusCC(H(), 'main')).toBe(-20);
@@ -161,20 +161,16 @@ describe('Main ensanglantée : le gantelet porté retient l’arme et l’Action
 
   it('IA : Test raté, l’arme reste en main et le coup se poursuit', () => {
     auGroupe(0);
-    const { E } = auCombat();
+    const { H, E } = auCombat();
     const ennemi = (): Combatant => reluDans(banc.getState, E);
     ennemi().items = [...(ennemi().items ?? []), { ...itemFromTrappingById('gantelet-verrouille', idsDeTest)!, uid: 'g1', equipped: true }];
     ennemi().handGates = ['main'];
     const armes = ennemi().weapons.map((w) => w.uid);
-    for (let graine = 1; ; graine++) {
-      expect(graine, 'une graine d’échec').toBeLessThan(50);
-      seedBattleRng(graine);
-      const poursuit = aiHandGate(banc.getState, banc.setState, ennemi());
-      if (!banc.getState().battle!.log.some((e) => e.entree.sorte === 'jet' && e.entree.contexte?.id === 'mainEnsanglantee' && !e.entree.reussi)) continue;
-      expect(poursuit).toBe(true);
-      expect(ennemi().weapons.map((w) => w.uid)).toEqual(armes);
-      return;
-    }
+    deDeCombat(99);
+    openAttackCascade(banc.getState, banc.setState, { attackerId: E.id, targetId: H().id, location: null, result: null }, 'Attaque', 'action/attaquer');
+    expect(banc.getState().battle!.log.map((e) => e.entree)).toContainEqual(expect.objectContaining({ sorte: 'jet', reussi: false }));
+    expect(ennemi().weapons.map((w) => w.uid)).toEqual(armes);
+    expect(banc.getState().pendingDefense).toMatchObject({ attackerId: E.id, defenderId: H().id });
   });
 });
 
@@ -318,9 +314,7 @@ describe('La retenue dure tant que dure la circonstance du lâcher, un Round au 
     H().handGates = ['main'];
     const arme = armeEn(H(), 'main').uid!;
     openAttackCascade(banc.getState, banc.setState, { attackerId: H().id, targetId: E.id, location: null, result: null, weaponUid: arme }, 'Attaque', 'action/attaquer');
-    const pg = banc.getState().pendingHandGate!;
-    banc.setState({ pendingHandGate: { ...pg, roll: 99, success: verdictFixe(false), sl: drFixe(-3) } });
-    banc.getState().jetValider('mainEnsanglantee');
+    expect(avanceEtapeCascade(banc.getState, () => 99)).toBe('mainEnsanglantee');
     for (let i = 0; i < 5; i++) tickDurations(H());
     expect(malusCC(H(), 'main')).toBe(-20);
     delete H().handGates;

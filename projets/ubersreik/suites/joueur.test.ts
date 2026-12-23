@@ -19,7 +19,7 @@ describe('La ville en guerre ouverte', () => {
   let paix: () => void;
   beforeAll(() => { paix = guerreOuverte(); });
   afterAll(() => paix());
-  verifierLeVoyage(demarrer, 'Roche Noire', 'Le Bastion');
+  verifierLeVoyage(demarrer, 'Le Bastion', 'Wurfel');
 });
 
 describe('La fenêtre d’une compagnie de l’IA à la partie joueur', () => {

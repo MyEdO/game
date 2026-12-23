@@ -9,6 +9,7 @@ import { campagneDuJeu, paquetDuJeu } from '../../../src/noyau/campagneLivree';
 import { creditBourse } from '../../../src/noyau/bourseFlow';
 import { ouvrirDialogue } from '../../../src/noyau/dialogue';
 import { texteRedige } from '../../../src/hote/journal.testkit';
+import { moralDeTest } from '../../../src/engine/moralDeTest.testkit';
 
 const LOUP = campagnes.find((c) => c.id === 'loup-et-saumure')!;
 const quai = paquetDuJeu(LOUP).scenes.find((s) => s.dialogues.some((d) => d.id === 'dlg-aldo'))!;
@@ -29,7 +30,7 @@ const score = () => get().vessel!.jauges?.['humeur-de-manann']?.score ?? 0;
 
 it('une offrande déplace l’Humeur ; la même une seconde fois ne change rien, et le journal le dit', () => {
   creditBourse(get, banc.setState, get().party[0].id, { gold: 200, silver: 0, brass: 0 });
-  banc.setState({ vessel: { uid: 'navire-1', vehicleId: 'cogue', label: 'Le Grimm', morale: { score: 75, lastMoraleWeek: 0, factors: [] } } });
+  banc.setState({ vessel: { uid: 'navire-1', vehicleId: 'cogue', label: 'Le Grimm', jauges: moralDeTest() } });
   offrir('faire-sacrifice-moyen');
   const apres = score();
   expect(apres).toBeGreaterThanOrEqual(6);

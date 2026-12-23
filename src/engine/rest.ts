@@ -53,6 +53,7 @@ import { isDeprived } from './provisions';
 import { momentDeLaRecuperation, regimeDesBlessures } from './regimeDesBlessures';
 import { applyHealWounds, cappedHealAmount, soinBloqueAZero } from './healing';
 import { campOf } from './relations';
+import { guerisonEnPlus } from './combatFeatures/dispatch';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { refLabel } from '../data/schemas/catalogue/libelles';
@@ -252,10 +253,12 @@ interface JourDeRecuperation {
   blessuresARecuperer?: number;
 }
 
-/** CRB 038 l.13 et LDB 18 l.296. Le BE de repos est indépendant du succès. */
+/** CRB 038 l.13 et LDB 18 l.296 ; `guerisonEnPlus` quand un Test a eu lieu et qu'une Blessure guérit, CRB 021 l.534. Le BE de repos est
+ *  indépendant du succès. */
 function rendreLesBlessures(c: Combatant, roll: { sl: number; success: boolean } | null, be: number, a: Applique, cat: Catalogue, jour: JourDeRecuperation): void {
   if (refusDeRecuperation(c, cat) !== null || c.wounds.current >= c.wounds.max) return;
-  const gain = (roll?.success ? Math.max(0, roll.sl) + be : 0) + (jour.journeeDeRepos ? be : 0);
+  const rendues = (roll?.success ? Math.max(0, roll.sl) + be : 0) + (jour.journeeDeRepos ? be : 0);
+  const gain = roll && rendues > 0 ? rendues + guerisonEnPlus(c, cat) : rendues;
   const montant = cappedHealAmount(c, Math.min(gain, jour.blessuresARecuperer ?? gain), cat) - diseaseBlesseCount(c, cat);
   if (montant > 0) applyHealWounds(c, montant, a, { wake: jour.blessuresARecuperer !== undefined }, cat);
 }

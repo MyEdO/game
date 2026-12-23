@@ -4,8 +4,8 @@ import { sommeDesModificateursDR, type Combatant } from './types';
 
 /**
  * Versant cast↔aura : `TraitData.aura.passive` accepte toute `GameOp` ; `aurasDuCombat` en
- * projette les ops dans `auraMods` des cibles, et le LANCEMENT lit un `skillDRBonus` projeté via
- * `castTestTalentDR` (une ligne à côté de celles des Talents). Un caster dont `auraMods` porte le bonus voit son DR
+ * projette les ops dans `passifsProjetes` des cibles, et le LANCEMENT lit un `skillDRBonus` projeté via
+ * `castTestTalentDR` (une ligne à côté de celles des Talents). Un caster dont `passifsProjetes` porte le bonus voit son DR
  * d'incantation augmenté.
  */
 const mk = (over: Partial<Combatant> = {}): Combatant => ({
@@ -19,16 +19,16 @@ const mk = (over: Partial<Combatant> = {}): Combatant => ({
  *  trait émetteur en `src`. */
 const aura = (op: unknown) => ({ op, src: { category: 'traits', id: 'aura-fixture' } });
 
-describe('aura — +1 DR au lancement lu depuis auraMods (cast↔aura)', () => {
+describe('aura — +1 DR au lancement lu depuis passifsProjetes (cast↔aura)', () => {
   it('castTestTalentDR somme le skillDRBonus d’aura (Langue (Magick) ET Focalisation)', () => {
-    const c = mk({ auraMods: [aura({ op: 'skillDRBonus', skill: { id: 'langue', spec: 'magick' }, bonus: 1 }), aura({ op: 'skillDRBonus', skill: { id: 'focalisation' }, bonus: 1 })] as never });
+    const c = mk({ passifsProjetes: [aura({ op: 'skillDRBonus', skill: { id: 'langue', spec: 'magick' }, bonus: 1 }), aura({ op: 'skillDRBonus', skill: { id: 'focalisation' }, bonus: 1 })] as never });
     expect(sommeDesModificateursDR(castTestTalentDR(c, { id: 'langue', spec: 'magick' }))).toBe(1);
     expect(sommeDesModificateursDR(castTestTalentDR(c, { id: 'focalisation' }))).toBe(1);
     expect(sommeDesModificateursDR(castTestTalentDR(c, { id: 'priere' }))).toBe(0); // l’aura ne porte pas de DR de Prière
   });
 
   it('la spec est respectée : Langue (Magick) boostée, mais PAS Langue (Bretonnien)', () => {
-    const c = mk({ auraMods: [aura({ op: 'skillDRBonus', skill: { id: 'langue', spec: 'magick' }, bonus: 1 })] as never });
+    const c = mk({ passifsProjetes: [aura({ op: 'skillDRBonus', skill: { id: 'langue', spec: 'magick' }, bonus: 1 })] as never });
     expect(sommeDesModificateursDR(castTestTalentDR(c, { id: 'langue', spec: 'magick' }))).toBe(1);
     expect(sommeDesModificateursDR(castTestTalentDR(c, { id: 'langue', spec: 'bretonnien' }))).toBe(0); // spec ≠ → aucun bonus (le sort seul est boosté)
   });
@@ -38,7 +38,7 @@ describe('aura — +1 DR au lancement lu depuis auraMods (cast↔aura)', () => {
   });
 
   it('cumule avec un second exemplaire d’aura (sources distinctes — DR additif)', () => {
-    const c = mk({ auraMods: [aura({ op: 'skillDRBonus', skill: { id: 'langue', spec: 'magick' }, bonus: 1 }), aura({ op: 'skillDRBonus', skill: { id: 'langue', spec: 'magick' }, bonus: 1 })] as never });
+    const c = mk({ passifsProjetes: [aura({ op: 'skillDRBonus', skill: { id: 'langue', spec: 'magick' }, bonus: 1 }), aura({ op: 'skillDRBonus', skill: { id: 'langue', spec: 'magick' }, bonus: 1 })] as never });
     expect(sommeDesModificateursDR(castTestTalentDR(c, { id: 'langue', spec: 'magick' }))).toBe(2);
   });
 });

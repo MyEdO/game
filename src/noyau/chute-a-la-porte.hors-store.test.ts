@@ -38,7 +38,7 @@ import { setDesFixes } from '../engine/fixedDie';
 import { demandesDeDes, applyOps, cleDeDe, gelerOpsCtx,
   OPS_CTX_GELES, OPS_CTX_PAR_REFERENCE, OPS_CTX_REBATIS,
   type GameOp, type OpsCtx } from '../engine/ops';
-import { rollShipCritical } from '../engine/shipCritical';
+import { lireCritiqueDeNavire } from '../engine/shipCritical';
 import { SHIP_CRIT_SET } from '../data/shipCriticals';
 import { makeRNG, roll as rollDes } from '../engine/dice';
 import { hasCondition } from '../engine/conditions';
@@ -82,7 +82,7 @@ const coque = (): Combatant => combattantDeTest({ id: 'hull', bodyShape: 'vehicu
 
 /** Les ops de la branche d'ÉCHEC de « Mât brisé » (d10 = 10), telles qu'AUTHORÉES. */
 const opsDeChute = (): GameOp[] => {
-  const fail = rollShipCritical('greement', makeRNG(1), 10, SHIP_CRIT_SET).crewHit!.test!.echec as { effet: { ops: GameOp[] } };
+  const fail = lireCritiqueDeNavire('greement', 10, SHIP_CRIT_SET).crewHit!.test!.echec as { effet: { ops: GameOp[] } };
   return fail.effet.ops;
 };
 const feuille = (ops: GameOp[]): EffectOp => ({ type: 'ops', on: 'target', ops } as unknown as EffectOp);
@@ -1014,13 +1014,13 @@ describe('(xii) ROUTE RÉELLE : la chute d’un Test RATÉ passe par la porte, d
 
   /** Le nœud `test` du coup à l'ÉQUIPAGE, tel que `ship-criticals.json` l'AUTHORE (« Mât brisé »). */
   const noeudCrewHit = () => {
-    const crit = rollShipCritical('greement', makeRNG(1), 10, SHIP_CRIT_SET);
+    const crit = lireCritiqueDeNavire('greement', 10, SHIP_CRIT_SET);
     return { test: crit.crewHit!.test as unknown as Extract<Flow, { kind: 'test' }>, label: crit.label };
   };
 
   /** Monte la bande d'Athlétisme du `crewHit` — le geste EXACT des deux routes du jeu :
-   *  combat `combatFlow.applyHullCriticalToTarget` (`pushCombatStep`) et voyage
-   *  `seaVoyageFlow.applyVesselCritical` (`pushStep(…, revealPurpose('travelDay', false))`). */
+   *  combat et voyage
+   *  (`critiqueDeNavire.ts`). */
   const ouvrirLaBande = (victimes: Combatant[], purpose: 'combat' | 'travelDay'): void => {
     const { test, label } = noeudCrewHit();
     const bande = (index: number) => bandeTriggeredTest(

@@ -324,7 +324,7 @@ const corpsDeLaFenetre = (): string => {
 const JET = { roll: 21, target: 90, success: true, sl: 6, isDouble: false } as never;
 /** Le coup de `w` sur `cible`, jet réussi de 21, par la couture du jeu. */
 const coup = (w: Weapon, cible: Combatant, cat: CatalogueDeCoup): AttackResult =>
-  rederivePassiveAttack(attaquant(), cible, w, JET, w.type === 'distance' ? 'distance' : 'melee', { rng: makeRNG(1), catalogue: cat }, 'corps');
+  rederivePassiveAttack(attaquant(), cible, w, JET, w.type === 'distance' ? 'distance' : 'melee', { catalogue: cat }, 'corps');
 
 describe.each(COEURS)('Immunité à une classe de coups, %s (EERC 030 l.17 ; LDB 85 l.174 ; CRB 115 l.142)', (coeur) => {
   /** L'Arme simple de forme `forme`, de la fenêtre d'attaque au journal. */
@@ -410,7 +410,7 @@ describe.each(COEURS)('Immunité à une classe de coups, %s (EERC 030 l.17 ; LDB
     banc.setState({ battle: { ...b, combatants: [H, E, visee, prise], order: [H.id, E.id, 'visee', 'prise'], turn: 0 } });
     const canon = arme('canon-ratling', cat);
     const ratling: Weapon = { ...canon, qualities: [...canon.qualities.filter((q) => q.id !== 'a-explosion'), { id: 'a-explosion', value: 8 }] };
-    const res = rederivePassiveAttack(H, visee, ratling, JET, 'distance', { rng: makeRNG(1), catalogue: cat }, 'corps');
+    const res = rederivePassiveAttack(H, visee, ratling, JET, 'distance', { catalogue: cat }, 'corps');
     const avant = [visee, prise, E].map((c) => c.wounds.current);
     applyAttackResult(banc.getState, banc.setState, H, visee, ratling, res);
     const lignes = draineEtLit(banc.getState, texteRedige);
@@ -436,7 +436,7 @@ describe.each(COEURS)('Immunité à une classe de coups, %s (EERC 030 l.17 ; LDB
 describe('Immunité à une classe de coups : retenue et mise à mort d’office', () => {
   it.each([['crb', '5e', {}], ['aa', '4e', { 'combat-aa-blessures': 'aa' }]] as const)('la lance retenue, régime %s, n’ôte rien à la carcasse (CRB 038 l.57-59 ; AA 07 l.59, l.61)', (_regime, coeur, regles) => {
     const cat = jeu(coeur, regles);
-    const res = resolveMeleePassive(attaquant(), carcasse(cat), arme('lance', cat), JET, { rng: makeRNG(1), catalogue: cat }, 'corps', [], undefined, true);
+    const res = resolveMeleePassive(attaquant(), carcasse(cat), arme('lance', cat), JET, { catalogue: cat }, 'corps', [], undefined, true);
     expect(res).toMatchObject({ retenu: true, woundsLost: 0, sansPrise: 'immunite', issue: { immunite: 'empaleuse' } });
   });
 
@@ -477,7 +477,7 @@ const DOUBLE = { roll: 44, target: 90, success: true, sl: 6, isDouble: true } as
 const epeeSimple = (cat: CatalogueDeCoup) => arme('arme-simple', cat, 'epee');
 /** Le double réussi à l'épée, par la couture du jeu, la cascade jouée. */
 function doubleALEpee({ cat, H, v }: ReturnType<typeof ouvrirSur>, jet = DOUBLE) {
-  const res = rederivePassiveAttack(H, v, epeeSimple(cat), jet, 'melee', { rng: makeRNG(3), catalogue: cat });
+  const res = rederivePassiveAttack(H, v, epeeSimple(cat), jet, 'melee', { catalogue: cat });
   const lieu = res.location;
   applyAttackResult(banc.getState, banc.setState, H, v, epeeSimple(cat), res);
   draineCascade(banc.getState);
@@ -530,10 +530,10 @@ describe.each(COEURS)('Immunité aux Critiques, %s (EERC 030 l.17 ; LDB 85 l.174
 
   it.each([[[CRITIQUES], 0, 1], [[], 1, 0]])('op « Blessure critique » (%j) : %i subie, %i écartée au journal (CRB 037 l.45)', (traits, subies, lignes) => {
     const { cat, v } = ouvrirSur(coeur, 'orc', { traits });
-    const log = applyOps(v, [{ op: 'blessureCritique', lieu: 'jambe' }], { idNeuf: idsDeTest, rng: makeRNG(1), auteurId: null, catalogue: cat, ...crochetsDeBlessure(banc.getState, banc.setState) });
+    applyOps(v, [{ op: 'blessureCritique', lieu: 'jambe' }], { idNeuf: idsDeTest, rng: makeRNG(1), auteurId: null, catalogue: cat, ...crochetsDeBlessure(banc.getState, banc.setState) });
     draineCascade(banc.getState);
     expect(vivant(v.id).criticalWounds ?? 0).toBe(subies);
-    expect(ecartees(log)).toHaveLength(lignes);
+    expect(ecartees(auJournal())).toHaveLength(lignes);
   });
 
   it.each([[[CRITIQUES], 0, 1], [[], 1, 0]])('Incantation Critique d’un Projectile (%j) : %i subie, %i écartée (LDB 46 l.28)', (traits, subies, lignes) => {

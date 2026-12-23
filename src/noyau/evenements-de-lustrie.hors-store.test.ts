@@ -15,6 +15,7 @@
  */
 import { describe, expect, it } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
+import { lignesDeTest } from '../data/carriereDeTest.testkit';
 import { catalogueAvec } from '../data/catalogueAvec.testkit';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { idDeFixtureSousCatalogue } from '../data/schemas/catalogue/catalogueDeTest.testkit';
@@ -81,6 +82,7 @@ const REPUTATION = 'reputation-de-fixture';
 const LIVRE = {
   ...LIVRE_DE_LA_BETE,
   'traits.json': [{ id: SANG_FROID, type: 'traits', label: 'Sang-froid de fixture', desc: 'Fixture.', source }],
+  ...lignesDeTest().livre,
   'factions.json': [
     { type: 'factions', id: PIRATES, label: 'Pirates de fixture', source },
     { type: 'factions', id: DU_GROUPE, label: 'Faction du groupe de fixture', source },
@@ -484,7 +486,7 @@ describe('le Capitole que tient la compagnie du groupe (Lustria 86 l.13, l.98, l
 
   it('le séjour sous le Capitole lève la rétrogradation de chaque participant ; sans Réputation, elle reste (Lustria 86 l.100)', () => {
     const retrogrades = [false, true].map((sansReputation) => {
-      const banc = monter({ party: [combattantDeTest({ id: 'colon', label: 'Colon', kind: 'heros', careerLevel: 3 })] });
+      const banc = monter({ party: [combattantDeTest({ id: 'colon', label: 'Colon', kind: 'heros', career: lignesDeTest().autre, careerLevel: 3 })] });
       batir(banc);
       if (sansReputation) banc.setState({ jungle: { [ICI]: 1 } });
       draineCascade(ouvrir(banc).getState, 50, poser());

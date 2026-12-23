@@ -11,11 +11,16 @@ import { bonus, effectiveChar } from './characteristics';
 import type { Combatant } from './types';
 import { refLabel } from '../data/schemas/catalogue/libelles';
 import { catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import { CONIFERES, FORET, LIVRE_DES_MILIEUX, PRAIRIE } from './milieuxDeTest.testkit';
+import { desDuTest } from './dice.testkit';
 import { blessuresSurLeProfil, blessuresDeBase } from './combattantDeTest.testkit';
 
 const source = { book: 'livre-de-base', page: 339 } as const;
+const enForet = (bonus: number | { bonusOf: 'agilite' }) => ({ op: 'skillDRBonus' as const, skill: { id: 'discretion' }, milieux: [FORET], bonus });
 const cat = catalogueDeTest({
+  ...LIVRE_DES_MILIEUX,
   'traits.json': [
+    { id: 'des-bois', type: 'traits', label: 'Des bois', source, passive: [enForet({ bonusOf: 'agilite' })] },
     { id: 'furtif', type: 'traits', label: 'Furtif', source, passive: [{ op: 'skillDRBonus', skill: { id: 'discretion' }, bonus: { bonusOf: 'agilite' } }] },
     { id: 'pisteur', type: 'traits', label: 'Pisteur', source, passive: [{ op: 'skillDRBonus', skill: { id: 'pistage' }, bonus: { bonusOf: 'initiative' } }] },
     { id: 'parasite', type: 'traits', label: 'Parasité', source, passive: [{ op: 'incomingAttackMod', mode: 'melee', amount: -10 }] },
@@ -101,7 +106,7 @@ describe('skillDRBonusLines — une ligne par porteur, à son nom, que somme ski
   });
   it('aura : au nom de son émetteur, ou de sa famille quand l’effet qui la projette n’a pas de source', () => {
     const op = { op: 'skillDRBonus', skill: { id: 'calme' }, bonus: 1 } as const;
-    expect(lignes(mk({ auraMods: [{ op, src: { category: 'traits', id: 'perturbant' } }, { op }] }), 'calme')).toEqual([
+    expect(lignes(mk({ passifsProjetes: [{ op, src: { category: 'traits', id: 'perturbant' } }, { op }] }), 'calme')).toEqual([
       ['Perturbant', 1, 'jet', { category: 'traits', id: 'perturbant' }],
       ['Aura', 1, 'jet', undefined],
     ]);
@@ -142,5 +147,32 @@ describe('attackKeyword / mitigateIncoming — Magique & Éthéré (LDB 85)', ()
     expect(incomingDamageNullified(ethere, mk({ traits: [{ id: 'magique' }] }), false, cat)).toBe(false);
     expect(incomingDamageNullified(ethere, mk(), true, cat)).toBe(false);
     expect(incomingDamageNullified(mk(), mk(), false, cat)).toBe(false);
+  });
+});
+
+describe('skillDRBonus — bonus borné à un terrain (LDB 85 l.29 ; DSLF 125 l.16)', () => {
+  const dr = (c: Combatant, milieux?: readonly string[]) => skillDRBonus(c, { id: 'discretion' }, { milieux }, cat);
+  const objet = (trappingId: string, over: object = {}) => ({ uid: `${trappingId}-${JSON.stringify(over)}`, trappingId, label: trappingId, kind: 'misc', passive: [enForet(2)], ...over });
+  const avec = (...items: object[]) => mk({ items: items as never });
+
+  it('vaut dans un milieu demandé ou dans un milieu qu’il contient, jamais ailleurs ni sans milieu connu', () => {
+    const c = mk({ traits: [{ id: 'des-bois' }] });
+    expect([[FORET], [CONIFERES], [PRAIRIE, CONIFERES], [PRAIRIE], [], undefined].map((m) => dr(c, m))).toEqual([4, 4, 4, 0, 0, 0]);
+  });
+
+  it('se lit de même sur un objet, une aura et un effet actif', () => {
+    const effet = mk();
+    applyOps(effet, [enForet(3)], { auteurId: null, idNeuf: idsDeTest, catalogue: cat, rng: desDuTest });
+    const porteurs = [avec(objet('outil')), mk({ passifsProjetes: [{ op: enForet(1) }] as never }), effet];
+    expect(porteurs.map((c) => [dr(c, [CONIFERES]), dr(c, [PRAIRIE])])).toEqual([[2, 0], [1, 0], [3, 0]]);
+  });
+
+  it('deux exemplaires d’un objet comptent une fois, deux objets différents s’ajoutent', () => {
+    expect([avec(objet('outil'), objet('outil', { inside: 'sac' })), avec(objet('outil'), objet('autre'))].map((c) => dr(c, [FORET]))).toEqual([2, 4]);
+  });
+
+  it('un vêtement ne vaut que porté, même doublé d’un exemplaire au sac', () => {
+    const tenue = (over: object = {}) => objet('tenue', { subType: 'vetements-et-accessoires', ...over });
+    expect([avec(tenue()), avec(tenue({ equipped: true })), avec(tenue(), tenue({ equipped: true }))].map((c) => dr(c, [FORET]))).toEqual([0, 2, 2]);
   });
 });

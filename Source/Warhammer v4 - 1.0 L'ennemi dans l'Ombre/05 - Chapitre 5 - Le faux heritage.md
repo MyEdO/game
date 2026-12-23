@@ -110,7 +110,7 @@ Gideon n'a aucune idée de qui sont les Personnages, ni de ce que leur voulait l
 
 En plus des PX habituels que vous accordez pour une bonne interprétation, ou toute autre raison, les PX suivants devraient être donnés :
 
-- 0 5-10 points chacun pour avoir évité à l'attaque d'Adolphus Kuftsos ou y avoir survécu.
-- 0 20 points chacun pour avoir vaincu Adolphus Kuftsos.
+- 5-10 points chacun pour avoir évité à l'attaque d'Adolphus Kuftsos ou y avoir survécu.
+- 20 points chacun pour avoir vaincu Adolphus Kuftsos.
 
 <span id="page-54-0" data-folio="55"></span>

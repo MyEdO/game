@@ -3,7 +3,20 @@
     "id": "pattes-d-animaux",
     "type": "mutations",
     "label": "Pattes d’animaux",
-    "desc": "+1 Mouvement",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "19",
+      "parts": [
+        {
+          "kind": "cellule",
+          "sec": "tableau-de-corruption-physique",
+          "secOcc": 1,
+          "row": "Pattes d'animaux",
+          "col": "Effet",
+          "sum": "15893b50075e823f"
+        }
+      ]
+    },
     "kind": "physique",
     "passive": [
       {
@@ -20,7 +33,20 @@
     "id": "corpulent",
     "type": "mutations",
     "label": "Corpulent",
-    "desc": "-1 Mouvement, +5 Force, +5 Endurance",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "19",
+      "parts": [
+        {
+          "kind": "cellule",
+          "sec": "tableau-de-corruption-physique",
+          "secOcc": 1,
+          "row": "Corpulent",
+          "col": "Effet",
+          "sum": "893cf72c28587aa3"
+        }
+      ]
+    },
     "kind": "physique",
     "passive": [
       {
@@ -47,7 +73,20 @@
     "id": "doigts-distendus",
     "type": "mutations",
     "label": "Doigts distendus",
-    "desc": "+10 Dextérité",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "19",
+      "parts": [
+        {
+          "kind": "cellule",
+          "sec": "tableau-de-corruption-physique",
+          "secOcc": 1,
+          "row": "Doigts distendus",
+          "col": "Effet",
+          "sum": "4eac66f6f0ef367b"
+        }
+      ]
+    },
     "kind": "physique",
     "passive": [
       {
@@ -65,7 +104,20 @@
     "id": "emacie",
     "type": "mutations",
     "label": "Émacié",
-    "desc": "-10 Force, +5 Agilité",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "19",
+      "parts": [
+        {
+          "kind": "cellule",
+          "sec": "tableau-de-corruption-physique",
+          "secOcc": 1,
+          "row": "Émacié",
+          "col": "Effet",
+          "sum": "1776089cb13aeee9"
+        }
+      ]
+    },
     "kind": "physique",
     "passive": [
       {
@@ -88,7 +140,20 @@
     "id": "oeil-enorme",
     "type": "mutations",
     "label": "Œil énorme",
-    "desc": "+10 aux Tests de Perception impliquant la vue",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "19",
+      "parts": [
+        {
+          "kind": "cellule",
+          "sec": "tableau-de-corruption-physique",
+          "secOcc": 1,
+          "row": "Œil énorme",
+          "col": "Effet",
+          "sum": "f241797c503faac9"
+        }
+      ]
+    },
     "kind": "physique",
     "note": "+10 aux Tests de Perception impliquant la vue.",
     "source": {
@@ -118,7 +183,20 @@
     "id": "bouche-supplementaire",
     "type": "mutations",
     "label": "Bouche supplémentaire",
-    "desc": "Effectuer un lancer sur le Tableau des Localisations afin de déterminer où cette bouche apparaît.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "19",
+      "parts": [
+        {
+          "kind": "cellule",
+          "sec": "tableau-de-corruption-physique",
+          "secOcc": 1,
+          "row": "Bouche supplémentaire",
+          "col": "Effet",
+          "sum": "b5bd7321c3e18534"
+        }
+      ]
+    },
     "kind": "physique",
     "note": "Lancer sur le Tableau des Localisations pour déterminer où cette bouche apparaît.",
     "source": {
@@ -130,7 +208,20 @@
     "id": "tentacule-epais",
     "type": "mutations",
     "label": "Tentacule épais",
-    "desc": "Vous gagnez le Trait de Créature Tentacule. Voir page 343",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "19",
+      "parts": [
+        {
+          "kind": "cellule",
+          "sec": "tableau-de-corruption-physique",
+          "secOcc": 1,
+          "row": "Tentacule épais",
+          "col": "Effet",
+          "sum": "95c937187b4de219"
+        }
+      ]
+    },
     "kind": "physique",
     "note": "Trait de créature Tentacule.",
     "passive": [
@@ -150,7 +241,20 @@
     "id": "peau-brillante",
     "type": "mutations",
     "label": "Peau brillante",
-    "desc": "Produit une lumière équivalente à celle d’une bougie.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "19",
+      "parts": [
+        {
+          "kind": "cellule",
+          "sec": "tableau-de-corruption-physique",
+          "secOcc": 1,
+          "row": "Peau brillante",
+          "col": "Effet",
+          "sum": "66d9f90f5ada4d6a"
+        }
+      ]
+    },
     "kind": "physique",
     "note": "Produit une lumière équivalente à celle d’une bougie.",
     "source": {
@@ -162,7 +266,20 @@
     "id": "beaute-surnaturelle",
     "type": "mutations",
     "label": "Beauté surnaturelle",
-    "desc": "+10 Sociabilité. Vous ne gardez jamais de cicatrice.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "19",
+      "parts": [
+        {
+          "kind": "cellule",
+          "sec": "tableau-de-corruption-physique",
+          "secOcc": 1,
+          "row": "Beauté surnaturelle",
+          "col": "Effet",
+          "sum": "683297a8e8c36b4f"
+        }
+      ]
+    },
     "kind": "physique",
     "note": "Ne garde jamais de cicatrice.",
     "passive": [
@@ -181,7 +298,20 @@
     "id": "visage-inverse",
     "type": "mutations",
     "label": "Visage inversé",
-    "desc": "-20 aux Tests de Sociabilité",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "19",
+      "parts": [
+        {
+          "kind": "cellule",
+          "sec": "tableau-de-corruption-physique",
+          "secOcc": 1,
+          "row": "Visage inversé",
+          "col": "Effet",
+          "sum": "26f59ac746fea57c"
+        }
+      ]
+    },
     "kind": "physique",
     "passive": [
       {
@@ -202,7 +332,20 @@
     "id": "peau-d-acier",
     "type": "mutations",
     "label": "Peau d’acier",
-    "desc": "+2 PA à toutes les Localisations, -10 Agilité",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "19",
+      "parts": [
+        {
+          "kind": "cellule",
+          "sec": "tableau-de-corruption-physique",
+          "secOcc": 1,
+          "row": "Peau d'acier",
+          "col": "Effet",
+          "sum": "4e98d7a044e8eb39"
+        }
+      ]
+    },
     "kind": "physique",
     "passive": [
       {
@@ -256,7 +399,20 @@
     "id": "court-sur-pattes",
     "type": "mutations",
     "label": "Court sur pattes",
-    "desc": "-1 Mouvement",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "19",
+      "parts": [
+        {
+          "kind": "cellule",
+          "sec": "tableau-de-corruption-physique",
+          "secOcc": 1,
+          "row": "Court sur pattes",
+          "col": "Effet",
+          "sum": "3adff142370dc7b5"
+        }
+      ]
+    },
     "kind": "physique",
     "passive": [
       {
@@ -273,7 +429,20 @@
     "id": "ecailles-epineuses",
     "type": "mutations",
     "label": "Écailles épineuses",
-    "desc": "+1 PA à toutes les Localisations",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "19",
+      "parts": [
+        {
+          "kind": "cellule",
+          "sec": "tableau-de-corruption-physique",
+          "secOcc": 1,
+          "row": "Écailles épineuses",
+          "col": "Effet",
+          "sum": "a7c56e3ecafdf8b5"
+        }
+      ]
+    },
     "kind": "physique",
     "passive": [
       {
@@ -291,7 +460,20 @@
     "id": "cornes-asymetriques",
     "type": "mutations",
     "label": "Cornes asymétriques",
-    "desc": "+1 PA à la Tête. Compte comme une Arme de Créature dont le nombre de Dégâts est égal à votre Bonus de Force (voir page 338)",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "19",
+      "parts": [
+        {
+          "kind": "cellule",
+          "sec": "tableau-de-corruption-physique",
+          "secOcc": 1,
+          "row": "Cornes asymétriques",
+          "col": "Effet",
+          "sum": "90971196ea323657"
+        }
+      ]
+    },
     "kind": "physique",
     "note": "Compte comme une Arme de Créature (Dégâts = Bonus de Force).",
     "passive": [
@@ -318,7 +500,20 @@
     "id": "suintement-de-pus",
     "type": "mutations",
     "label": "Suintement de pus",
-    "desc": "Effectuez un lancer sur le Tableau des Localisations pour déterminer l’origine du suintement",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "19",
+      "parts": [
+        {
+          "kind": "cellule",
+          "sec": "tableau-de-corruption-physique",
+          "secOcc": 1,
+          "row": "Suintement de pus",
+          "col": "Effet",
+          "sum": "122ad2f7277687fc"
+        }
+      ]
+    },
     "kind": "physique",
     "note": "Lancer de Localisation pour déterminer l’origine du suintement.",
     "source": {
@@ -330,7 +525,20 @@
     "id": "groin-poilu",
     "type": "mutations",
     "label": "Groin poilu",
-    "desc": "+10 Pistage",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "19",
+      "parts": [
+        {
+          "kind": "cellule",
+          "sec": "tableau-de-corruption-physique",
+          "secOcc": 1,
+          "row": "Groin poilu",
+          "col": "Effet",
+          "sum": "91dc2ed5fbbbd9cc"
+        }
+      ]
+    },
     "kind": "physique",
     "passive": [
       {
@@ -350,7 +558,20 @@
     "id": "choix-du-mj",
     "type": "mutations",
     "label": "Choix du MJ",
-    "desc": "Le MJ choisit une mutation ou un Trait de Créature. Voir page 340.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "19",
+      "parts": [
+        {
+          "kind": "cellule",
+          "sec": "tableau-de-corruption-physique",
+          "secOcc": 1,
+          "row": "Choix du MJ",
+          "col": "Effet",
+          "sum": "1680367beab9a178"
+        }
+      ]
+    },
     "kind": "physique",
     "note": "Le MJ choisit une mutation ou un Trait de Créature.",
     "source": {
@@ -362,7 +583,20 @@
     "id": "atroces-desirs",
     "type": "mutations",
     "label": "Atroces désirs",
-    "desc": "-5 Sociabilité, -5 Force Mentale",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "19",
+      "parts": [
+        {
+          "kind": "cellule",
+          "sec": "tableau-de-corruption-mentale",
+          "secOcc": 1,
+          "row": "Atroces désirs",
+          "col": "Effet",
+          "sum": "28501549b503c50a"
+        }
+      ]
+    },
     "kind": "mentale",
     "passive": [
       {
@@ -385,7 +619,20 @@
     "id": "bete-interieure",
     "type": "mutations",
     "label": "Bête intérieure",
-    "desc": "+10 Force Mentale, -5 Sociabilité, –5 Intelligence",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "19",
+      "parts": [
+        {
+          "kind": "cellule",
+          "sec": "tableau-de-corruption-mentale",
+          "secOcc": 1,
+          "row": "Bête intérieure",
+          "col": "Effet",
+          "sum": "ae56c5cc7a8bc217"
+        }
+      ]
+    },
     "kind": "mentale",
     "passive": [
       {
@@ -413,7 +660,20 @@
     "id": "reves-chaotiques",
     "type": "mutations",
     "label": "Rêves chaotiques",
-    "desc": "Gagnez l’État Exténué pendant les deux premières heures de chaque journée.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "19",
+      "parts": [
+        {
+          "kind": "cellule",
+          "sec": "tableau-de-corruption-mentale",
+          "secOcc": 1,
+          "row": "Rêves chaotiques",
+          "col": "Effet",
+          "sum": "c78e2be4e9cc03d7"
+        }
+      ]
+    },
     "kind": "mentale",
     "note": "État Exténué pendant les deux premières heures de chaque journée.",
     "source": {
@@ -425,7 +685,20 @@
     "id": "formication",
     "type": "mutations",
     "label": "Formication",
-    "desc": "-5 Initiative, -5 Dextérité",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "19",
+      "parts": [
+        {
+          "kind": "cellule",
+          "sec": "tableau-de-corruption-mentale",
+          "secOcc": 1,
+          "row": "Formication",
+          "col": "Effet",
+          "sum": "287312e4dbeb9f59"
+        }
+      ]
+    },
     "kind": "mentale",
     "passive": [
       {
@@ -448,7 +721,20 @@
     "id": "imprevisible-fantaisiste",
     "type": "mutations",
     "label": "Imprévisible fantaisiste",
-    "desc": "-5 Intelligence, -5 Force Mentale",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "19",
+      "parts": [
+        {
+          "kind": "cellule",
+          "sec": "tableau-de-corruption-mentale",
+          "secOcc": 1,
+          "row": "Imprévisible fantaisiste",
+          "col": "Effet",
+          "sum": "99fcc95e4234692b"
+        }
+      ]
+    },
     "kind": "mentale",
     "passive": [
       {
@@ -471,7 +757,20 @@
     "id": "terrible-inquietude",
     "type": "mutations",
     "label": "Terrible inquiétude",
-    "desc": "-10 Force Mentale",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "19",
+      "parts": [
+        {
+          "kind": "cellule",
+          "sec": "tableau-de-corruption-mentale",
+          "secOcc": 1,
+          "row": "Terrible inquiétude",
+          "col": "Effet",
+          "sum": "48571773cb963eea"
+        }
+      ]
+    },
     "kind": "mentale",
     "passive": [
       {
@@ -489,7 +788,20 @@
     "id": "pulsions-de-haine",
     "type": "mutations",
     "label": "Pulsions de haine",
-    "desc": "Sujet à l’Hostilité (voir Psychologie ) envers tous ceux qui ne sont pas de votre race.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "19",
+      "parts": [
+        {
+          "kind": "cellule",
+          "sec": "tableau-de-corruption-mentale",
+          "secOcc": 1,
+          "row": "Pulsions de haine",
+          "col": "Effet",
+          "sum": "e21df9cffaaaebb8"
+        }
+      ]
+    },
     "kind": "mentale",
     "note": "Sujet à l’Hostilité envers tous ceux qui ne sont pas de votre race.",
     "passive": [
@@ -512,7 +824,20 @@
     "id": "coeur-desseche",
     "type": "mutations",
     "label": "Cœur desséché",
-    "desc": "+10 Force Mentale, -10 Sociabilité",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "19",
+      "parts": [
+        {
+          "kind": "cellule",
+          "sec": "tableau-de-corruption-mentale",
+          "secOcc": 1,
+          "row": "Cœur desséché",
+          "col": "Effet",
+          "sum": "5bac3db1f773c42e"
+        }
+      ]
+    },
     "kind": "mentale",
     "passive": [
       {
@@ -535,7 +860,20 @@
     "id": "pensees-envieuses",
     "type": "mutations",
     "label": "Pensées envieuses",
-    "desc": "-10 Sociabilité",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "19",
+      "parts": [
+        {
+          "kind": "cellule",
+          "sec": "tableau-de-corruption-mentale",
+          "secOcc": 1,
+          "row": "Pensées envieuses",
+          "col": "Effet",
+          "sum": "de15050c23b705a1"
+        }
+      ]
+    },
     "kind": "mentale",
     "passive": [
       {
@@ -553,7 +891,20 @@
     "id": "esprit-solitaire",
     "type": "mutations",
     "label": "Esprit solitaire",
-    "desc": "-10 aux Tests lorsque vous êtes seul",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "19",
+      "parts": [
+        {
+          "kind": "cellule",
+          "sec": "tableau-de-corruption-mentale",
+          "secOcc": 1,
+          "row": "Esprit solitaire",
+          "col": "Effet",
+          "sum": "891f4d60cf4256a3"
+        }
+      ]
+    },
     "kind": "mentale",
     "note": "-10 aux Tests lorsque vous êtes seul.",
     "source": {
@@ -565,7 +916,20 @@
     "id": "blocage-mental",
     "type": "mutations",
     "label": "Blocage mental",
-    "desc": "-10 Intelligence",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "19",
+      "parts": [
+        {
+          "kind": "cellule",
+          "sec": "tableau-de-corruption-mentale",
+          "secOcc": 1,
+          "row": "Blocage mental",
+          "col": "Effet",
+          "sum": "c4ddb66f39fe027c"
+        }
+      ]
+    },
     "kind": "mentale",
     "passive": [
       {
@@ -583,7 +947,20 @@
     "id": "urgence-profanatoire",
     "type": "mutations",
     "label": "Urgence profanatoire",
-    "desc": "-10 Force Mentale, +10 Agilité",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "19",
+      "parts": [
+        {
+          "kind": "cellule",
+          "sec": "tableau-de-corruption-mentale",
+          "secOcc": 1,
+          "row": "Urgence profanatoire",
+          "col": "Effet",
+          "sum": "3a69326acea34c31"
+        }
+      ]
+    },
     "kind": "mentale",
     "passive": [
       {
@@ -606,7 +983,20 @@
     "id": "morale-douteuse",
     "type": "mutations",
     "label": "Morale douteuse",
-    "desc": "Gagnez 1 État Brisé si vous échouez à un Test dérivé de la Force Mentale.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "19",
+      "parts": [
+        {
+          "kind": "cellule",
+          "sec": "tableau-de-corruption-mentale",
+          "secOcc": 1,
+          "row": "Morale douteuse",
+          "col": "Effet",
+          "sum": "bb9cfa67f0906e86"
+        }
+      ]
+    },
     "kind": "mentale",
     "note": "1 État Brisé sur tout échec à un Test dérivé de la Force Mentale.",
     "source": {
@@ -618,7 +1008,20 @@
     "id": "esprit-suspicieux",
     "type": "mutations",
     "label": "Esprit suspicieux",
-    "desc": "-5 Initiative, -5 Intelligence",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "19",
+      "parts": [
+        {
+          "kind": "cellule",
+          "sec": "tableau-de-corruption-mentale",
+          "secOcc": 1,
+          "row": "Esprit suspicieux",
+          "col": "Effet",
+          "sum": "b39fc45fdf66f368"
+        }
+      ]
+    },
     "kind": "mentale",
     "passive": [
       {
@@ -641,7 +1044,20 @@
     "id": "accro-a-l-adrenaline",
     "type": "mutations",
     "label": "Accro à l’adrénaline",
-    "desc": "+10 Force Mentale, -10 Initiative",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "19",
+      "parts": [
+        {
+          "kind": "cellule",
+          "sec": "tableau-de-corruption-mentale",
+          "secOcc": 1,
+          "row": "Accro à l'adrénaline",
+          "col": "Effet",
+          "sum": "1f7407b158736ac0"
+        }
+      ]
+    },
     "kind": "mentale",
     "passive": [
       {
@@ -664,7 +1080,20 @@
     "id": "visions-torturees",
     "type": "mutations",
     "label": "Visions torturées",
-    "desc": "-10 Initiative",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "19",
+      "parts": [
+        {
+          "kind": "cellule",
+          "sec": "tableau-de-corruption-mentale",
+          "secOcc": 1,
+          "row": "Visions torturées",
+          "col": "Effet",
+          "sum": "f74077fa18015461"
+        }
+      ]
+    },
     "kind": "mentale",
     "passive": [
       {
@@ -717,7 +1146,20 @@
     "id": "colere-impie",
     "type": "mutations",
     "label": "Colère impie",
-    "desc": "Sujet à Frénésie (voir Psychologie), +10 à la Capacité de Combat",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "19",
+      "parts": [
+        {
+          "kind": "cellule",
+          "sec": "tableau-de-corruption-mentale",
+          "secOcc": 1,
+          "row": "Colère impie",
+          "col": "Effet",
+          "sum": "9f89f97be38a1350"
+        }
+      ]
+    },
     "kind": "mentale",
     "note": "Sujet à Frénésie.",
     "passive": [
@@ -742,7 +1184,20 @@
     "id": "affreusement-nerveux",
     "type": "mutations",
     "label": "Affreusement nerveux",
-    "desc": "+5 Agilité, -5 Sociabilité",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "19",
+      "parts": [
+        {
+          "kind": "cellule",
+          "sec": "tableau-de-corruption-mentale",
+          "secOcc": 1,
+          "row": "Affreusement nerveux",
+          "col": "Effet",
+          "sum": "8efeafe36a79a71c"
+        }
+      ]
+    },
     "kind": "mentale",
     "passive": [
       {
@@ -765,7 +1220,20 @@
     "id": "chair-necrosee",
     "type": "mutations",
     "label": "Chair nécrosée",
-    "desc": "Gagnez le Trait Peur 3, et -20 Sociabilité.",
+    "descRef": {
+      "book": "ennemi-dans-l-ombre",
+      "ch": "11",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "chair-necrosee",
+          "secOcc": 1,
+          "b0": 2,
+          "b1": 2,
+          "sum": "cf8182aa87d2b1d9"
+        }
+      ]
+    },
     "kind": "physique",
     "passive": [
       {
@@ -790,7 +1258,20 @@
     "id": "cretin",
     "type": "mutations",
     "label": "Crétin",
-    "desc": "Perdez 40 Intelligence, jusqu’à un minimum de 10. Gagnez le Trait de créature Stupide.",
+    "descRef": {
+      "book": "ennemi-dans-l-ombre",
+      "ch": "11",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "cretin",
+          "secOcc": 1,
+          "b0": 1,
+          "b1": 1,
+          "sum": "24d9733ce3ddec5f"
+        }
+      ]
+    },
     "kind": "physique",
     "passive": [
       {
@@ -815,7 +1296,20 @@
     "id": "pattes-chevre",
     "type": "mutations",
     "label": "Pattes (Chèvre)",
-    "desc": "Vos jambes ressemblent maintenant aux pattes postérieures d’une chèvre, avec le genou articulé vers l’arrière. Bien que vous puissiez le cacher avec des vêtements suffisamment amples, votre démarche n’est visiblement pas naturelle. Gagnez +1 Mouvement.",
+    "descRef": {
+      "book": "ennemi-dans-l-ombre",
+      "ch": "11",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "pattes-chevre",
+          "secOcc": 1,
+          "b0": 2,
+          "b1": 2,
+          "sum": "2a019d8c49007edb"
+        }
+      ]
+    },
     "kind": "physique",
     "passive": [
       {
@@ -882,7 +1376,20 @@
     "id": "tete-pointue",
     "type": "mutations",
     "label": "Tête pointue",
-    "desc": "Perdez 5 Intelligence et 10 Sociabilité. Gagnez +1 Point d’Armure à la localisation : Tête. Les couvre-chefs ne conviennent que s’ils sont spécialement conçus pour vous, bien que vous portiez avec aisance les chapeaux en forme de cône.",
+    "descRef": {
+      "book": "ennemi-dans-l-ombre",
+      "ch": "11",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "tete-pointue",
+          "secOcc": 1,
+          "b0": 1,
+          "b1": 1,
+          "sum": "ae2d61b4428e3b79"
+        }
+      ]
+    },
     "kind": "physique",
     "passive": [
       {
@@ -2316,7 +2823,20 @@
     "id": "buveur-de-saumure",
     "type": "mutations",
     "label": "Buveur de saumure",
-    "desc": "Quelqu'un qui possède cette mutation peut boire l'eau salée sans que cela soit nocif pour lui. En plus de son avantage sur le plan de la survie en mer, cela permet au mutant de cracher un torrent de vomi corrosif, piquant et salé. C'est une attaque de Vomissement, mais au lieu de subir des Dégâts, la cible doit réussir un Test de **Résistance Complexe (–10)** sous peine de subir un État *Aveuglé*, et toute pièce d'armure en métal qu'elle porte voit ses Points d'Armure réduits de moitié (arrondi au supérieur), car le métal se met tout de suite à rouiller. La peau du mutant est constamment recouverte d'une croûte salée et humide et il doit boire une pinte d'eau de mer salée (et pas seulement d'eau douce à laquelle du sel a été ajouté) par jour, sous peine de subir un État *Exténué*.",
+    "descRef": {
+      "book": "mer-des-griffes",
+      "ch": "07",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "mutation-du-chaos-buveur-de-saumure",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "0845ba4110f89c0c"
+        }
+      ]
+    },
     "kind": "physique",
     "source": {
       "book": "mer-des-griffes",
@@ -2327,7 +2847,20 @@
     "id": "bosse-d-os",
     "type": "mutations",
     "label": "La bosse d'os",
-    "desc": "des os à la fois souples et durs comme le fer se sont propagés depuis la bosse du Vieux Dos-de-pus sur tout son corps. Ceci l'a rendu plus lent, mais aussi incroyablement coriace.",
+    "descRef": {
+      "book": "zoo-imperial",
+      "ch": "01",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "le-vieux-dos-de-pus",
+          "secOcc": 1,
+          "b0": 4,
+          "b1": 4,
+          "sum": "5ef3ead3ae89d5fe"
+        }
+      ]
+    },
     "kind": "physique",
     "source": {
       "book": "zoo-imperial",

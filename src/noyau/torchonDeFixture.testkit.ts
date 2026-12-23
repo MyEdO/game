@@ -1,16 +1,17 @@
 /**
  * Le jeu à lanceurs de fixture et le catalogue de taverne qui le porte : la forme du Torchon trempé (NADJ 16 l.109-111),
- * ses rangées et sa sanction nommées en fixture.
+ * à sa prose, ses rangées et sa sanction nommées en fixture.
  */
 import { catalogueDeTest, livreDe, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import type { Catalogue, Composition } from '../data/schemas/catalogue/catalogue';
+import { TAVERN_GAMES } from '../data/index';
 import { catalogueDuBanc } from './banc.testkit';
 
 type JeuDeTaverneDeTest = NonNullable<LivreDeTest['tavernGames.json']>[number];
 
 /** Le jeu à lanceurs de fixture : 12 lanceurs par camp, 11 danseurs, trois rangées de barème, la pinte du raté. */
 export const TORCHON_DE_FIXTURE = {
-  id: 'torchon-fixture', type: 'tavernGames', label: 'Torchon (fixture)', desc: 'Jeu à lanceurs de fixture.', source: { book: 'nuits-agitees-et-dures-journees', page: 94 },
+  id: 'torchon-fixture', type: 'tavernGames', label: 'Torchon (fixture)', descRef: TAVERN_GAMES.find((g) => g.id === 'torchon')!.descRef, source: { book: 'nuits-agitees-et-dures-journees', page: 94 },
   roundShape: 'thrower', skill: { id: 'projectiles', spec: 'lancer' }, mode: 'oppose', team: { size: 12 }, dancers: 11, campScore: 'sum',
   table: [
     { min: 0, max: 2, points: 1, label: 'Bas (fixture)' },
