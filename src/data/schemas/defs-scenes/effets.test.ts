@@ -280,4 +280,9 @@ describe('les schémas DESCENDUS au moteur SONT le type moteur nommé (identité
     expect(startPursuitSchema.shape.foes.element).toBe(livingRefSchema);
     expect(parserSousCatalogue(startPursuitSchema, { type: 'startPursuit', distance: 4, skill: { id: 'athletisme' }, foes: [{ id: 'loup' }] }, catalogueDuProcessus()).success).toBe(true);
   });
+
+  it.each([[{}, true], [{ partyRole: 'fleeing' }, true], [{ partyRole: 'pursuing' }, false], [{ encounter: { id: 'enc' } }, false]] as const)('une fuite sans rencontre blesse ses rattrapés, sous %j : %s', (plus, admis) => {
+    const effet = { type: 'startPursuit', distance: 4, skill: { id: 'athletisme' }, foes: [{ id: 'loup' }], rattrapes: [{ op: 'wounds', amount: 3 }], ...plus };
+    expect(parserSousCatalogue(startPursuitSchema, effet, catalogueDuProcessus()).success).toBe(admis);
+  });
 });

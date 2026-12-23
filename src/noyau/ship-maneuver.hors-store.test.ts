@@ -24,7 +24,6 @@ import { entreeDeRefus } from '../engine/journal';
 import { humanizeRefus } from './codex/refus';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { progressionMovement } from '../engine/shipNavigation';
-import { rollSeaWeather } from '../engine/seaWeather';
 import type { TravelPlan } from './travelFlow';
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import type { Combatant, NavalTraitRef, ShipPoste } from '../engine/types';
@@ -184,8 +183,8 @@ describe('Test de Manœuvre du barreur seul (MDG 13 l.115-119)', () => {
       routeId: 'traversee', fromPlaceId: lieuDeTest('a'), toPlaceId: lieuDeTest('b'), mode: 'mer',
       km: 25, kmDone: 0, hoursPerDay: 6, interrupted: true, vehicle: barge(),
       sea: {
-        heading: 'ouest', weather: rollSeaWeather('ete', makeRNG(1), false, banc.getState().catalogue), windFrom: 'est',
-        daysAtSea: 1, lines: [], milesToday: 0, hullAtDayStart: barge().wounds.current,
+        heading: 'ouest', weather: { precipitations: 'aucune', temperature: 'mediane', visibilite: 'degage', vent: 'brise-fraiche' }, windFrom: 'est',
+        debutDuJour: 0, daysAtSea: 1, lines: [], milesToday: 0, hullAtDayStart: barge().wounds.current,
       },
     };
     banc.setState({ travelPlan: mer });

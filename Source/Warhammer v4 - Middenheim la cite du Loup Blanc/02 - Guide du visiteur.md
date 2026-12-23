@@ -1720,8 +1720,8 @@ Elle escroque régulièrement les nouveaux arrivants dans la cité avec la même
 
 **Possessions et particularités :** larmes à la demande, nécessaire de déguisement, 3d10 pistoles dérobées
 
-
-<span id="page-88-0" data-folio="86"></span>plus les maisons qui le composent sont étincelantes, si elles n'ont pas laissé la place à d'opulents manoirs et propriétés. Et c'est au point le plus nord et à l'ouest de la cité que se trouve Palast. Le secteur ne comporte que quelques bâtiments, et tous font partie du Middenpalaz. Ils sont tous somptueux et bien entretenus, conformément à ce que l'on pourrait attendre du palais d'une cité impériale imposante et florissante.
+# <span id="page-88-0" data-folio="86"></span>**PALAST**
+Plus un secteur est loin au nord et à l'ouest de Middenheim, plus les maisons qui le composent sont étincelantes, si elles n'ont pas laissé la place à d'opulents manoirs et propriétés. Et c'est au point le plus nord et à l'ouest de la cité que se trouve Palast. Le secteur ne comporte que quelques bâtiments, et tous font partie du Middenpalaz. Ils sont tous somptueux et bien entretenus, conformément à ce que l'on pourrait attendre du palais d'une cité impériale imposante et florissante.
 
 Le Middenpalaz lui-même siège au milieu d'un domaine vaste et extravagant, même selon les standards des Middenheimers. Le palais extérieur comprend plusieurs bâtiments différents, dont la Haute Cour (ou Cour martiale), les appartements de divers membres de la cour, officiers de la garde et consultants, et les bureaux des bureaucrates choisis par le Graf pour l'aider à gouverner efficacement son territoire.
 

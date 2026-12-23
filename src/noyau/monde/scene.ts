@@ -956,6 +956,10 @@ export const porteBatieOuverte = (scene: Pick<Scene, 'flags'>, porte: Pick<Porte
 export const basculerLaPorteBatie = <S extends Pick<Scene, 'flags'>>(scene: S, porte: Pick<PorteDuBati, 'id' | 'ouverteAuDepart'>): S =>
   ({ ...scene, flags: { ...scene.flags, [porteBatieKey(porte.id)]: !porteBatieOuverte(scene, porte) } });
 
+/** `scene`, ses `portes` bâties ouvertes. PUR (nouvelle Scène). */
+export const ouvrirLesPortesBaties = <S extends Pick<Scene, 'flags'>>(scene: S, portes: readonly Pick<PorteDuBati, 'id'>[]): S =>
+  ({ ...scene, flags: { ...scene.flags, ...Object.fromEntries(portes.map((p) => [porteBatieKey(p.id), true])) } });
+
 export const PREFIXE_STRUCTURE_ABATTUE = '__struct_down_';
 
 /** Clé de flag d'état d'une structure d'arête (`scene.flags`) — présent & `true` = ABATTUE (brèche).

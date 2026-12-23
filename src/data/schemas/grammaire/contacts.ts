@@ -13,5 +13,6 @@ export type ServiceDuContact = z.output<typeof serviceDuContactSchema>;
 export const relationDuContactSchema = enumNomme({ froide: 'Froide', incertaine: 'Incertaine', moyenne: 'Moyenne', bonne: 'Bonne', solide: 'Solide' });
 export type RelationDuContact = z.output<typeof relationDuContactSchema>;
 
-/** Où part un Contact qui quitte sa ville : une autre ville où il se retrouve, ou hors de portée. DSLF 053 l.27-29 */
-export const departDuContactSchema = enumNomme({ ailleurs: 'Établi dans une autre ville', perdu: 'Perdu de vue' });
+/** Où part un Contact qui quitte sa ville : une autre ville où il se retrouve, hors de portée, ou la mort.
+ *  DSLF 053 l.27-29 ; LDB 22 l.79 */
+export const departDuContactSchema = enumNomme({ ailleurs: 'Établi dans une autre ville', perdu: 'Perdu de vue', mort: 'Mort' });

@@ -49,6 +49,7 @@ import { estUnHeros } from '../engine/relations';
 import type { Get, PatchDeFlux, Set } from './flowTypes';
 import { PORTEURS_D_ETAPE, hoteHorsDuCurseur } from './slotsDeJet';
 import { sortirDeLHote } from './cascade';
+import type { Cloture } from './pendings';
 import {
   bumpSL,
   evaluateTest,
@@ -278,8 +279,9 @@ export interface ForcedPick {
   base?: number;
   /** Le double (11) a un effet (Coup/Incantation Critique) → bouton « 11 · Critique ». */
   critable?: boolean;
-  /** Les dés du jet ; absent : un d100. */
-  des?: Pick<DiceSpec, 'n' | 'sides'>;
+  /** Les dés du jet, la plage de ce qu'ils sortent, et le nombre d'un lot lu dé par dé (`CascadeDeDecl.chacunSous`) ;
+   *  absent : un d100. */
+  tirage?: { des: Pick<DiceSpec, 'n' | 'sides'>; plage: { min: number; max: number }; chacunSous?: number };
 }
 
 /** Dé LU sur un jet posé (`TestResult`, `RollBreakdown`, ou sa projection stockée) : la cible d'un dé qui le remplace
@@ -474,6 +476,9 @@ export interface RollFlowSpec<P extends PendingBase, Slot extends PendingBase = 
   sansJet?: (p: P, s: Jeu & Partial<CatalogueDeLaPartie>) => boolean;
   /** Test OPPOSÉ : le slot PERD l'opposition, jet propre réussi compris (`RollInfluenceView.lost`, LDB 17 l.68). */
   perdu?: (slot: Slot) => boolean;
+  /** Les slots dont l'issue du Test (`jouerLIssueDuTest`) se joue ailleurs qu'à la clôture de la fenêtre : au corps de
+   *  cette clôture, ou à une clôture passée. Absent : aucun. */
+  issueDejaJouee?: (slot: Slot, p: P) => boolean;
 }
 
 export interface RollFlowHandlers {
@@ -530,6 +535,9 @@ export interface RollFlowHandlers {
    *  peut avoir de ligne à la fois VRAIE et alignée sur le seam — d'où la garde
    *  `rollflow-outcome-invariant`. `null` si le pending est fermé ou le `pid` inconnu. */
   outcomeOf: (get: Get, pid?: string) => TestOutcome | null;
+  /** L'issue de chaque Test lancé de la fenêtre que sa clôture ne joue pas (`issueDejaJouee`) : un dé qui n'est pas un
+   *  Test n'en a pas. MSRC 16 l.152 ; LDB 17 l.81 */
+  issuesDesTests: (get: Get) => Extract<Cloture, { verbe: 'issueDuTest' }>[];
   annuler: (get: Get, set: Set) => void;
   /** Sombre Pacte (LDB 19 l.17) : +1 Point de Corruption pour RELANCER un Test déjà jeté, répétable
    *  (chaque usage corrompt). Héros only. */
@@ -668,10 +676,10 @@ function opResist<P extends PendingBase>(
  */
 function opSetForcedRoll<P extends PendingBase>(
   roll: number, resolveChosen: (roll: number) => Partial<P> | null, commit: Commit<P>,
-  fixed = false, des?: ForcedPick['des'],
+  fixed = false, plage?: { min: number; max: number },
 ): boolean {
-  const chosen = fixed ? clampFixedRoll(roll, des && des.n * des.sides) : Math.floor(roll);
-  if (chosen < 1) return false;
+  const chosen = fixed ? clampFixedRoll(roll, plage) : Math.floor(roll);
+  if (!fixed && chosen < 1) return false;
   const patch = resolveChosen(chosen);
   if (!patch) return false;
   return commit(patch, fixed ? { fixed: true } : undefined);
@@ -1016,6 +1024,17 @@ export function makeRollFlow<P extends PendingBase, Slot extends PendingBase = P
       const slot = handlers.slotOf(get, pid);
       return slot ? spec.outcome(slot as unknown as Slot, get()) : null;
     },
+    issuesDesTests(get) {
+      const s = get(); const p = pendingOf(s);
+      if (!p) return [];
+      return (spec.multi ? spec.multi.slots(p, s) : [p as unknown as Slot]).flatMap((slot) => {
+        const acteur = spec.rolled(slot, s) && !spec.issueDejaJouee?.(slot, p) ? spec.actor(s, slot, p) : undefined;
+        const jet = acteur && jetDuDe(s, slot, acteur, p);
+        if (!acteur || !jet) return [];
+        const { won, sl } = spec.outcome(slot, s);
+        return [{ verbe: 'issueDuTest' as const, actorId: acteur.id, reussi: won, sl, jet }];
+      });
+    },
     // OÙ vit le dé de ce slot (LDB 17 l.68 : « vous choisissez le résultat ») : l'ACCESSEUR, point.
     picker: ((slot: Slot, actor: Combatant | undefined, st?: Jeu) =>
       dieRead?.(slot, actor, st ? pendingOf(st) ?? undefined : undefined, st) ?? null) as RollFlowHandlers['picker'],
@@ -1109,12 +1128,13 @@ export function makeRollFlow<P extends PendingBase, Slot extends PendingBase = P
         const tr = jet ? reussiteForcee(r, cur.cible, Math.max(nat.sl, floor), cur.base, policy) : nat;
         return (spec.die?.resilience ?? dieWrite)(s, loc.slot, actor, get, tr, p);
       };
-      if (!opSetForcedRoll(roll, resolveChosen, loc.commit, fixed, dieRead?.(loc.slot, actor, p, s)?.des) || !fixed) return;
+      if (!opSetForcedRoll(roll, resolveChosen, loc.commit, fixed, dieRead?.(loc.slot, actor, p, s)?.tirage?.plage) || !fixed) return;
       // Journal : la valeur RÉELLEMENT APPLIQUÉE, relue sur le slot FRAIS par le même `picker` qui dit où
       // vit le dé — jamais la valeur saisie (le résolveur peut en appliquer une autre).
       const fresh = handlers.slotOf(get, pid);
       const pose = fresh ? handlers.picker?.(fresh, actor, get()) : null;
-      if (pose) journaliser(get, set, [{ sorte: 'dePose', nom: actor ? nomDe(actor) : null, des: pose.des ?? { n: 1, sides: 100 }, roll: pose.roll }], 'information', { actorId: actor?.id });
+      const { des = { n: 1, sides: 100 }, chacunSous } = pose?.tirage ?? {};
+      if (pose) journaliser(get, set, [{ sorte: 'dePose', nom: actor ? nomDe(actor) : null, des, ...(chacunSous === undefined ? {} : { chacunSous }), roll: pose.roll }], 'information', { actorId: actor?.id });
     },
     resister(get, set, pid) {
       if (!spec.caps?.resister) return;

@@ -9,21 +9,11 @@ from mathutils import Vector
 
 import geometrie
 from geometrie import (BRAISES, COTES, CYLINDRE, FRONT, HAUT, MAT, PIERRE, POTEAU, X, Y, appareil, cercle, charbons,
-                       cheville, clou, coque, decoupee, fil, pave, planche, profilee, rond, tourne, tournee)
+                       cheville, clou, coque, decoupee, fil, pave, piece, planche, profilee, rond, tourne,
+                       tournee)
 from gabarit import NOEUD_EMISSIF
 
 DECORS = ("bac-de-trempe", "meule-de-remouleur", "outils-muraux", "presentoir-de-lames", "bas-fourneau")
-
-
-def piece(m, primitive, arete, mat):
-    """La pièce équarrie dans la boîte `primitive`, le long de son plus grand côté, ses arêtes abattues d'`arete` (m)."""
-    c, cotes = pave(primitive)
-    demi = [cote / 2 for cote in cotes]
-    long = max(range(3), key=lambda i: demi[i])
-    axes = (X, Y, HAUT)
-    u, v = (axes[i] for i in range(3) if i != long)
-    du, dv = (demi[i] for i in range(3) if i != long)
-    planche(m, c - axes[long] * demi[long], c + axes[long] * demi[long], u, v, du, dv, min(arete, du * 0.4, dv * 0.4), mat)
 
 
 def pince(m, a, b, travers, rayon, ecart, rivet):

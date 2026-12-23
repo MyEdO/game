@@ -7,7 +7,6 @@
 import type { FabriqueDId } from '../../engine/fabriqueDId';
 import { effetDArgentDuGroupe, flowFromEffects } from '../../noyau/monde/flow';
 import { createHero } from '../../engine/character';
-import { makeRNG } from '../../engine/dice';
 import { contractDisease } from '../../engine/disease';
 import { contexteDeNaissanceDObjet, itemFromTrappingById } from '../../engine/items';
 import { Combatant } from '../../engine/types';
@@ -22,20 +21,20 @@ import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
  *  parler le bilan de nuit (blessée, sans rations, Vérole contagieuse, cauchemars). */
 function groupe(idNeuf: FabriqueDId, cat: Catalogue): Combatant[] {
   // Chasseur — Plein air (Survie) : sa réussite dispense le groupe d'Exposition. Porte les rations du groupe.
-  const bjorn = createHero({ idNeuf, speciesId: 'humains-reiklander', careerId: 'chasseur', label: 'Bjorn (test)', motivation: 'Test', seed: 2401, id: 'bjorn' });
+  const bjorn = createHero({ idNeuf, speciesId: 'humains-reiklander', careerId: 'chasseur', label: 'Bjorn (test)', seed: 2401, id: 'bjorn' });
   bjorn.travelRole = { activityId: 'plein-air' };
   renforcerCompetence(bjorn, 'survie-en-exterieur', 60, undefined, cat);
   bjorn.items = [...(bjorn.items ?? []), itemFromTrappingById('ration', idNeuf, undefined, contexteDeNaissanceDObjet(bjorn))!, itemFromTrappingById('ration', idNeuf, undefined, contexteDeNaissanceDObjet(bjorn))!, itemFromTrappingById('ration', idNeuf, undefined, contexteDeNaissanceDObjet(bjorn))!];
   bjorn.appearance = { species: especeDApparence('humains-reiklander'), sex: 'M' };
 
   // Éclaireuse — Rester aux aguets (Perception) : le groupe ne peut être surpris cette Étape.
-  const mira = createHero({ idNeuf, speciesId: 'humains-reiklander', careerId: 'eclaireur', label: 'Mira (test)', motivation: 'Test', seed: 2402, id: 'mira' });
+  const mira = createHero({ idNeuf, speciesId: 'humains-reiklander', careerId: 'eclaireur', label: 'Mira (test)', seed: 2402, id: 'mira' });
   mira.travelRole = { activityId: 'rester-aux-aguets' };
   renforcerCompetence(mira, 'perception', 50, undefined, cat);
   mira.appearance = { species: especeDApparence('humains-reiklander'), sex: 'F' };
 
   // Érudit — Établir des cartes (Métier Cartographe) : Test étendu cumulé ; PX pour l'Apprentissage (interlude).
-  const aldric = createHero({ idNeuf, speciesId: 'humains-reiklander', careerId: 'erudit', label: 'Aldric (test)', motivation: 'Test', seed: 2403, id: 'aldric' });
+  const aldric = createHero({ idNeuf, speciesId: 'humains-reiklander', careerId: 'erudit', label: 'Aldric (test)', seed: 2403, id: 'aldric' });
   aldric.travelRole = { activityId: 'etablir-cartes' };
   renforcerCompetence(aldric, 'metier', 70, 'cartographe', cat);
   aldric.xp = 300;
@@ -43,12 +42,12 @@ function groupe(idNeuf: FabriqueDId, cat: Catalogue): Combatant[] {
 
   // Soldate — Approvisionnement (Survie FAIBLE → Rencontres dangereuses) ET « mauvais état » : blessée,
   // SANS rations (faim RAW), Vérole Urticante contagieuse (LDB 20), cauchemars (Test de Calme/nuit).
-  const greta = createHero({ idNeuf, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'Greta Hartmann', motivation: 'Ramener sa compagnie vivante — quel qu’en soit le prix.', seed: 1502, id: 'greta' });
+  const greta = createHero({ idNeuf, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'Greta Hartmann', motivation: 'proteger-les-faibles', seed: 1502, id: 'greta' });
   greta.travelRole = { activityId: 'approvisionnement' };
   renforcerCompetence(greta, 'survie-en-exterieur', 0, undefined, cat);
   greta.wounds.current = Math.max(1, greta.wounds.max - 6);
   greta.nightmares = true;
-  greta.diseases = [contractDisease('verole-urticante', makeRNG(1503), { incubation: 0, duration: 5 })!];
+  greta.diseases = [contractDisease('verole-urticante', { incubation: 0, duration: 5 })!];
   greta.appearance = { species: especeDApparence('humains-reiklander'), sex: 'F' };
   bjorn.wounds.current = Math.max(1, bjorn.wounds.max - 8); // un blessé de plus → jet de Récupération de nuit
 

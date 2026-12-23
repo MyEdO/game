@@ -5,7 +5,7 @@ import { bourseBrass } from '../../../src/engine/bourse';
 import { actorStatus } from '../../../src/engine/social';
 import { jouerLeJeu, jouerLeResultat } from '../../../src/hote/jouerLeJeu';
 import { entreesDuJeu, ouvrirAuGroupe } from '../../../src/hote/partie';
-import { interludeEnVue, lancementDuProjet, paquetDuJeu } from '../../../src/noyau';
+import { lancementDuProjet, paquetDuJeu } from '../../../src/noyau';
 import { colons } from '../colons';
 import { COTE } from '../cote';
 import { JEU, ouvrirLInterlude } from '../partie';
@@ -35,10 +35,10 @@ function auLieu(lieu: string) {
 }
 
 describe('mercenaires de la Côte', () => {
-  it('Port Reaver : l’espion elfe payé 3 CO jette son Test à l’interlude, sans dépenser d’Activité', () => {
+  it('Port Reaver : l’espion elfe payé 3 CO jette son Test à l’interlude', () => {
     const { o, etat, prendre, passer } = auLieu('port-reaver');
     expect(prendre('espion-observe')).toBe(720);
-    const [{ heroId }] = etat().pendingOrders;
+    expect(etat().pendingOrders).toHaveLength(1);
     jouerLeResultat(o, ouvrirLInterlude(o), null);
     let jete = false;
     passer(() => {
@@ -47,7 +47,6 @@ describe('mercenaires de la Côte', () => {
     });
     expect(jete).toBe(true);
     expect(etat().pendingOrders).toEqual([]);
-    expect(interludeEnVue(etat())!.heros.find((h) => h.id === heroId)?.restantes).toBe(1);
   }, 60_000);
 
   it('Port Reaver : l’espion elfe payé 9 pistoles aide à l’interlude suivant', () => {

@@ -1,0 +1,196 @@
+/**
+ * LES DÉS D'UNE MALADIE À LA PORTE : l'incubation, la Durée et ce qui l'allonge, une étape par temps dû
+ * (`engine/disease.TempsDu`), et l'épreuve que certaines maladies tirent avant leur Test. LDB 20 l.10-14, l.200 ;
+ * EDOC 08 l.92 ; Lustria 79 l.111-126 ; #6539
+ */
+import { combatStakeRef, stakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
+import { collectionDuCatalogue, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { refLabel, testSkillLabel } from '../data/schemas/catalogue/libelles';
+import { dataLabel } from '../data/schemas/dataLabel';
+import { dayIndex } from '../engine/clock';
+import {
+  differerLeTestDeFinTire, epreuveAuDe, poserLeTemps, tempsALEntretien, type OuvreurDeTemps,
+} from '../engine/disease';
+import type { Applique } from '../engine/faits';
+import type { OpsCtx } from '../engine/ops';
+import { poserLeTempsDeLaFiche } from '../engine/rest';
+import type { SujetContextualise } from '../engine/skills';
+import { deDeLaTableTiree } from '../engine/tables';
+import { easeDifficulty } from '../engine/tests';
+import { DIFFICULTY_NAMES, type Combatant, type Difficulty, type UpkeepDeferTest } from '../engine/types';
+import { t } from '../i18n';
+import type { PlayerText } from '../i18n/playerText';
+import { garanti } from '../lib/garanti';
+import { memoParIdentite } from '../lib/memoParIdentite';
+import { accueilDuMonde, compteurDeSequence, ouvrirAuSlotLibre, pushStep, type TableStepDef } from './cascade';
+import type { ContractionEntry } from './combatFlow';
+import { touchActors } from './combatOrParty';
+import { ligneDeContraction } from './contraction';
+import { incubationPendantLeVoyage } from './expositionAMaladie';
+import type { Get, Set } from './flowTypes';
+import { nightBands } from './nightBands';
+import { WORLD_STEP_OWNER, type CascadeStep } from './pendings';
+import { deferredUpkeepSteps } from './restFlow';
+import { buildBand, dieStep, openSequence, stepPrecision, tableStep, type BandPorteur, type BandRowsSpec } from './rollSeam';
+import { porteursABord, type PorteurABord } from './shipCrew';
+import type { BuiltCascadeStep } from './stepBrand';
+import type { FragmentDeTables, PartDeTable } from './tablesPosees';
+import { differe, type DeferredUpkeepTest } from './upkeep';
+
+/** Les genres d'étape que ce module déclare (table `appliers`). */
+export const GENRES_D_ETAPE = ['temps-de-maladie', 'epreuve-de-maladie'] as const;
+
+type DeDuTemps = Extract<Parameters<UpkeepDeferTest>[0], { kind: 'temps-de-maladie' }>;
+
+const porteurDeLEtape = (porteurId: string) => (porteurId === WORLD_STEP_OWNER ? { worldOwner: true } : { actorId: porteurId });
+
+/** L'étape du dé `temps` d'une maladie du porteur `porteurId`. */
+export const etapeDuTemps = (id: string, porteurId: string, temps: Pick<DeDuTemps, 'label' | 'de' | 'meta'>, meta: { day?: number; differeLaSuite?: true }): BuiltCascadeStep | undefined =>
+  dieStep({
+    id, kind: 'temps-de-maladie', ...porteurDeLEtape(porteurId), icon: 'medical/infection', label: dataLabel(temps.label),
+    spec: temps.de.spec, unite: temps.de.unite, meta: { ...temps.meta, ...meta },
+  });
+
+/** Joue `geste`, puis ouvre à la porte, dans l'ordre, chaque temps de maladie qu'il s'est mis à devoir : l'état du porteur
+ *  est écrit avant que son dé ne tombe. La suite de l'appelant attend ces dés. */
+export function avecLesTemps<T>(get: Get, set: Set, geste: (ouvrir: OuvreurDeTemps) => T): T {
+  const { catalogue } = get();
+  const dus: { porteurId: string; temps: DeDuTemps }[] = [];
+  const rendu = geste((p, maladieId, du) => tempsALEntretien((spec) => dus.push({ porteurId: p.id, temps: spec as DeDuTemps }), catalogue)(p, maladieId, du));
+  if (dus.length) {
+    ouvrirAuSlotLibre(get, set, () => {
+      for (const { porteurId, temps } of dus) {
+        pushStep(set, (index) => etapeDuTemps(`temps-de-maladie-${porteurId}-${index}`, porteurId, temps, { differeLaSuite: true }), accueilDuMonde);
+      }
+    });
+  }
+  return rendu;
+}
+
+/** L'ouvreur que les ops d'une maladie reçoivent (`OpsCtx.onTempsDeMaladie`) : chaque temps dû s'ouvre à la porte. */
+export const crochetDeMaladie = (get: Get, set: Set): Required<Pick<OpsCtx, 'onTempsDeMaladie'>> => ({
+  onTempsDeMaladie: (porteur, maladieId, du) => avecLesTemps(get, set, (ouvrir) => ouvrir(porteur, maladieId, du)),
+});
+
+/** L'équipage collectif du navire de campagne, s'il est à bord. */
+const equipageCollectif = (get: Get, set: Set): PorteurABord | undefined => porteursABord(get, set).find((p) => p.id === WORLD_STEP_OWNER);
+
+/** L'id de la table de l'épreuve que tire la maladie `maladieId`. */
+const tableDeLEpreuve = (maladieId: string): string => `epreuve-de-maladie:${maladieId}`;
+
+/** Les tables des épreuves tirées, une par maladie qui en déclare une. Lustria 79 l.111-126 */
+const tablesDesEpreuves = memoParIdentite((cat: Catalogue) => new Map<string, TableStepDef>(
+  collectionDuCatalogue('maladies', cat).flatMap(({ id, epreuveTiree }): [string, TableStepDef][] => {
+    if (!epreuveTiree) return [];
+    const rows = epreuveTiree.entries.map(({ min, max, test: { skill, difficulty } }) => ({
+      min, max, id: `${min}-${max}`, label: stepPrecision(garanti(testSkillLabel({ skill }, cat), id, 'Compétence de l’épreuve'), dataLabel(DIFFICULTY_NAMES[difficulty])),
+    }));
+    return [[tableDeLEpreuve(id), {
+      label: refLabel('maladies', { id }, undefined, cat), die: deDeLaTableTiree(epreuveTiree), rows,
+      lines: (de) => rows.filter((r) => de >= r.min && de <= r.max).map((r) => r.label),
+    }]];
+  }),
+));
+
+/** Une exposition à une maladie qui tire son épreuve : ses crans de Difficulté, son incubation « Instantanée ». EDO App.2 l.228-230 */
+export interface EpreuveATirer { maladieId: string; crans: number; instant?: true }
+
+/** L'étape de l'épreuve que tire la maladie `maladieId` pour `porteurId`. Lustria 79 l.111-126 */
+export const etapeDeLEpreuve = (id: string, porteurId: string, maladieId: string, label: PlayerText, meta: { day?: number; contraction?: true; crans?: number; instant?: true }, cat: Catalogue): BuiltCascadeStep | undefined =>
+  tableStep({
+    id, kind: 'epreuve-de-maladie', ...porteurDeLEtape(porteurId), icon: 'medical/infection', label,
+    table: { tableId: tableDeLEpreuve(maladieId) }, stake: stakeRef('nuit', 'maladie-epreuve-tiree', undefined, cat), meta: { ...meta, diseaseName: maladieId },
+  });
+
+/** Les étapes des épreuves `aTirer` avant leur Test de Contraction, pour `porteurId`. Lustria 79 l.111-126 */
+export const etapesDesEpreuves = (porteurId: string, aTirer: readonly EpreuveATirer[], rang: number, cat: Catalogue): BuiltCascadeStep[] =>
+  aTirer.flatMap(({ maladieId, crans, instant }, i) => etapeDeLEpreuve(
+    `epreuve-de-maladie-${porteurId}-${maladieId}-${rang + i}`, porteurId, maladieId,
+    stepPrecision(t('step.contagion'), refLabel('maladies', { id: maladieId }, undefined, cat)),
+    { contraction: true, crans, ...(instant ? { instant } : {}) }, cat,
+  ) ?? []);
+
+/** Ouvre hors combat les épreuves `aTirer` de `porteurId`. Lustria 79 l.111-126 */
+export function ouvrirLesEpreuves(get: Get, set: Set, porteurId: string, aTirer: readonly EpreuveATirer[]): void {
+  const steps = etapesDesEpreuves(porteurId, aTirer, compteurDeSequence(get(), 'test'), get().catalogue);
+  if (steps.length) openSequence(get, set, { title: t('step.contagion'), icon: 'medical/infection', purpose: 'test', steps });
+}
+
+/** La bande du Test de Contraction `test` que doivent `porteurs`. LDB 20 l.25/51 ; EDO App.2 l.228-230 */
+export const bandeDeContraction = (
+  id: string, kind: 'maladieDeFinDeCombat' | 'maladieDeLEquipage', label: PlayerText,
+  { disease, difficulty, entry, instant }: { disease: string; difficulty: Difficulty; entry?: ContractionEntry; instant?: boolean },
+  porteurs: BandPorteur[], cat: Catalogue,
+): BandRowsSpec & { porteurs: BandPorteur[] } => ({
+  id, kind, label, icon: 'medical/infection', menace: 'maladie', difficulty, porteurs,
+  meta: { ...(entry ? { entry } : {}), disease, ...(instant ? { instant: true } : {}) },
+  stake: combatStakeRef('combat-fin-maladie', { entryId: disease }, cat),
+});
+
+/** Le porteur `h` d'une rangée de Contraction de `disease`, à son `sujet`. */
+export const porteurDeContraction = (h: Combatant, disease: string, sujet: SujetContextualise, cat: Catalogue): BandPorteur =>
+  ({ actor: h, ligne: ligneDeContraction(h, disease, cat, sujet), menace: 'maladie' });
+
+/** Le Test de Contraction qu'impose l'épreuve de `step`, tombée à `total`. Lustria 79 l.111-126 */
+function contractionTiree(get: Get, set: Set, step: CascadeStep, maladieId: string, total: number, hero: Combatant | undefined): BuiltCascadeStep | undefined {
+  const { catalogue: cat } = get();
+  const { sujet, difficulty } = epreuveAuDe(maladieId, total, cat);
+  const porteur = step.worldOwner ? equipageCollectif(get, set)?.contraction(maladieId, sujet) : hero && porteurDeContraction(hero, maladieId, sujet, cat);
+  return porteur && buildBand(get, bandeDeContraction(
+    `contraction-${step.id}`, step.worldOwner ? 'maladieDeLEquipage' : 'maladieDeFinDeCombat', garanti(step.label, step.id, 'libellé de l’épreuve'),
+    { disease: maladieId, difficulty: easeDifficulty(difficulty, Number(step.meta?.crans ?? 0)), entry: 'contagion', instant: !!step.meta?.instant }, [porteur], cat,
+  ));
+}
+
+/** Les Tests que la fiche `hero` se met à devoir pendant `geste`, en étapes à insérer : au jour de l'étape `step`, plus ceux
+ *  que la maladie qu'elle nomme attendait (`Disease.attente`) et que `geste` lui a fait vivre. */
+function testsDus(get: Get, set: Set, step: CascadeStep, hero: Combatant, rang: number, geste: (defer: UpkeepDeferTest) => void): BuiltCascadeStep[] {
+  const { catalogue: cat } = get();
+  const joursEnAttente = () => hero.diseases?.find((d) => d.id === step.meta?.diseaseName)?.attente?.length ?? 0;
+  const dernierJour = Number(step.meta?.day ?? dayIndex(get().gameTime)) + joursEnAttente();
+  const dus: DeferredUpkeepTest[] = [];
+  geste((spec) => differe(get, set, hero, dernierJour - joursEnAttente(), (test) => { dus.push(test); }, cat)(spec));
+  return nightBands(deferredUpkeepSteps(get(), dus, rang, cat), get);
+}
+
+/** Les tables que ce module déclare au jeu (`noyau/tablesDuJeu.ts`). */
+export const TABLES = {
+  appliers: {
+    // LDB 20 l.10-14, l.200 ; EDOC 09 l.21
+    'temps-de-maladie': (get, set, step, hero, ctx) => {
+      const total = step.de?.result?.total;
+      if (total === undefined) return;
+      const { catalogue: cat } = get();
+      const maladieId = String(step.meta?.diseaseName);
+      const sur = garanti(step.meta?.tempsDe, step.id, 'temps de la maladie');
+      if (step.worldOwner) {
+        const equipage = equipageCollectif(get, set);
+        return equipage && { applique: avecLesTemps(get, set, (ouvrir) => {
+          const lignes = poserLeTemps(equipage.porteur, maladieId, sur, total, ouvrir, undefined, cat);
+          equipage.ecrire();
+          return lignes;
+        }) };
+      }
+      if (!hero || hero.dead) return;
+      const incubation = incubationPendantLeVoyage(get);
+      let applique: Applique = [];
+      const insert = testsDus(get, set, step, hero, ctx.steps.length, (defer) => {
+        applique = poserLeTempsDeLaFiche(hero, maladieId, sur, total, tempsALEntretien(defer, cat), defer, incubation && ((id) => incubation(hero.id, id)), cat);
+      });
+      set(touchActors(get()));
+      return { applique, insert };
+    },
+    // Lustria 79 l.111-126
+    'epreuve-de-maladie': (get, set, step, hero, ctx) => {
+      const total = step.table?.result?.die;
+      if (total === undefined || (hero ? hero.dead : !step.worldOwner)) return;
+      const maladieId = String(step.meta?.diseaseName);
+      if (step.meta?.contraction) {
+        const bande = contractionTiree(get, set, step, maladieId, total, hero);
+        return { insert: bande ? [bande] : [] };
+      }
+      return hero && { insert: testsDus(get, set, step, hero, ctx.steps.length, (defer) => differerLeTestDeFinTire(hero, maladieId, total, defer, get().catalogue)) };
+    },
+  } satisfies PartDeTable<'appliers', typeof GENRES_D_ETAPE>,
+  famillesTirables: [tablesDesEpreuves],
+} satisfies FragmentDeTables;

@@ -1286,6 +1286,10 @@ export function estUneVraieArme(w: Weapon): boolean {
   return !w.natural && !isUnarmed(w);
 }
 
+/** La vraie arme que `c` tient de la main `main`, une arme à deux mains comprise. */
+export const armeDeLaMain = (c: Pick<Combatant, 'weapons'>, main: Main): Weapon | undefined =>
+  (c.weapons ?? []).find((w) => estUneVraieArme(w) && w.derivedFromItem == null && (w.hands === 2 || (w.hand === 'secondaire') === (main === 'secondaire')));
+
 /** Le combattant tient-il une VRAIE arme (`estUneVraieArme`) ? */
 export function tientUneArme(weapons: Weapon[]): boolean {
   return weapons.some(estUneVraieArme);
@@ -2283,7 +2287,7 @@ export function resoudreLesDotations(refs: readonly TrappingRef[], jet: (de: Dic
     ...(valeur === undefined ? {} : { valeur: sommeTiree(valeur, jet) }),
   }));
   const sommes = refs.filter(estDotationDArgent).map((s) => sommeTiree(s, jet));
-  const mentions = refs.filter(estMention).map((m): MentionDuPorteur => ({ nature: m.nature, label: m.label, ...(m.sorte ? { sorte: { id: m.sorte.id } } : {}), nombre: compteDeLaDotation(m, jet) }));
+  const mentions = refs.filter(estMention).map((m): MentionDuPorteur => ({ nature: m.nature, label: m.label, ...(m.sorte ? { sorte: { id: m.sorte.id } } : {}), ...(m.contact ? { contact: { id: m.contact.id } } : {}), nombre: compteDeLaDotation(m, jet) }));
   return { objets, sommes, mentions };
 }
 

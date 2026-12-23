@@ -13,7 +13,7 @@ import type { Jeu } from './etat';
 import type { GesteDuNoyau, GesteFermable } from './actionsDuNoyau';
 import { bourseOf } from '../engine/bourse';
 import { fromBrass, PA_PER_CO, toBrass, type Money } from '../engine/money';
-import { carrierFreeEnc, findCargoById, type CargoCarrier } from '../engine/cargo';
+import { carrierFreeEnc, findCargoById, type CargoCarrier, type CargoLot } from '../engine/cargo';
 import { nomDe } from '../engine/nom';
 import { marchandeurDuGroupe } from './negoceDeCargaison';
 import { availabilityPct } from '../engine/landCargo';
@@ -22,7 +22,7 @@ import { placeById } from './worldMap';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { IconId } from '../data/schemas/icons';
-import { bulkCarriers, planDeTransfert } from './carriers';
+import { bulkCarriers, couvertureDe, estCouverte, planDeTransfert } from './carriers';
 import {
   FORMULES_DES_MARCHES,
   achatDeLOffre,
@@ -61,9 +61,9 @@ export interface OffreEnVue {
 export interface TransfertEnVue extends GesteFermable { vers: PorteurEnVue[]; enc: number; max: number }
 
 /** Un lot de vrac : son uid, l'id de sa cargaison, son nom, ce qui le rend illicite ici (`null` : licite) et si ses papiers le
- *  couvrent (`enRegle`), son Enc, son prix de base par Enc et en tout, sa vente, son bradage,
+ *  couvrent (`enRegle`), ce que son porteur, s'il est illicite, a d'illicite et de licite et si ceci cache cela (`couverture`), son Enc, son prix de base par Enc et en tout, sa vente, son bradage,
  *  son transfert. */
-export interface LotEnVue { uid: string; cargo: string; nom: string; nature: string | null; enRegle: boolean; icone?: IconId; enc: number; prixParEnc: Money; prixDeBase: Money; devis: DevisDeVente | null; vendre: GesteFermable; brader: GesteFermable; deplacer: TransfertEnVue }
+export interface LotEnVue { uid: string; cargo: string; nom: string; nature: string | null; enRegle: boolean; couverture: { illicite: number; licite: number; cachee: boolean } | null; icone?: IconId; enc: number; prixParEnc: Money; prixDeBase: Money; devis: DevisDeVente | null; vendre: GesteFermable; brader: GesteFermable; deplacer: TransfertEnVue }
 
 /** La part d'un héros du groupe à une dépense, et ce que tient sa bourse. */
 export interface PartDuGroupe { heros: string; nom: string; part: Money; bourse: Money }
@@ -179,6 +179,7 @@ function marcheOuvert(s: Jeu, cle: FenetreDuMarche, cat: Catalogue): MarcheEnVue
     return cargo ? [cargo.label] : [];
   });
   const trafic = 'market' in local ? local.market.trafic : s.worldMap ? placeById(s.worldMap, local.placeId)?.market?.trafic : undefined;
+  const natureDuLot = (l: CargoLot) => natureIllicite(l, trafic, cat);
   const nature = (id: string | undefined) => (id === undefined ? null
     : garanti(cat['contrebande.json'].natures.find((n) => n.id === id), id, 'nature de contrebande').label);
   const achat = (id: string): AchatEnVue => {
@@ -208,11 +209,13 @@ function marcheOuvert(s: Jeu, cle: FenetreDuMarche, cat: Catalogue): MarcheEnVue
     cargaison: tous.filter((c) => c.cargo.length > 0).map((c) => ({
       ...enVue(c),
       lots: c.cargo.map((l): LotEnVue => {
+        const illicite = natureDuLot(l) !== undefined;
+        const couverture = couvertureDe(c.cargo, natureDuLot);
         const vente = formule.refusDuPorteur(s, c.id);
         const plan = planDeTransfert(tous, { fromId: c.id, lotId: l.uid });
         return {
           uid: l.uid, cargo: l.cargoId, nom: findCargoById(l.cargoId, cat)?.label ?? l.cargoId, nature: nature(natureAuLieu(l, trafic, cat)),
-          enRegle: natureAuLieu(l, trafic, cat) !== undefined && natureIllicite(l, trafic, cat) === undefined, ...iconeDe(l.cargoId), enc: l.enc, prixParEnc: enCo(l.basePriceGold), prixDeBase: enCo(l.basePriceGold * l.enc),
+          enRegle: natureAuLieu(l, trafic, cat) !== undefined && !illicite, couverture: illicite ? { ...couverture, cachee: estCouverte(couverture) } : null, ...iconeDe(l.cargoId), enc: l.enc, prixParEnc: enCo(l.basePriceGold), prixDeBase: enCo(l.basePriceGold * l.enc),
           devis: vente ? null : formule.devisDeVente(s, l, cat),
           vendre: { geste: choix(cle, 'vendre', l.uid), refus: vente ?? formule.refusDeVente(s, l, cat) },
           brader: { geste: choix(cle, 'jeter', l.uid), refus: vente ?? formule.refusDeBradage(s, l, cat) },

@@ -7944,7 +7944,7 @@
   {
     "id": "marche-noir",
     "type": "activities",
-    "label": "Marché noir",
+    "label": "Marché noir : acheter",
     "descRef": {
       "book": "deft-steps-light-fingers",
       "ch": "040",
@@ -7980,8 +7980,19 @@
         "difficulty": "intermediaire"
       },
       "reussite": {
-        "kind": "sequence",
-        "etapes": []
+        "kind": "effet",
+        "effet": {
+          "type": "ops",
+          "on": "heros",
+          "ops": [
+            {
+              "op": "giveTrapping",
+              "aComposer": {
+                "foisSonPrix": 3
+              }
+            }
+          ]
+        }
       },
       "echec": {
         "kind": "sequence",
@@ -7995,13 +8006,130 @@
       {
         "genre": "reussite",
         "titre": "Réussite",
-        "effet": "l’objet recherché est trouvé, à son prix augmenté du double de sa valeur ; vendu par un receleur ou un entremetteur, l’objet illicite part à la moitié de sa valeur, +10 % tous les 2 DR supplémentaires."
+        "effet": "l’objet cherché est trouvé et payé à la remise, trois fois son prix."
+      },
+      {
+        "genre": "echec",
+        "titre": "Échec",
+        "effet": "l’objet reste introuvable, et rien n’est dépensé."
+      }
+    ],
+    "stakeForm": "descripteur"
+  },
+  {
+    "id": "marche-noir-vente",
+    "type": "activities",
+    "label": "Marché noir : vendre",
+    "descRef": {
+      "book": "deft-steps-light-fingers",
+      "ch": "040",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "black-market",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "a65525c20c7f86a3"
+        }
+      ]
+    },
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 43,
+      "note": "DSLF 040 l.9"
+    },
+    "icon": "marchand/marchander",
+    "contexts": [
+      "interlude"
+    ],
+    "service": {
+      "id": "marche"
+    },
+    "flow": {
+      "kind": "test",
+      "test": {
+        "skill": {
+          "id": "marchandage"
+        },
+        "difficulty": "intermediaire"
+      },
+      "reussite": {
+        "kind": "effet",
+        "effet": {
+          "type": "ops",
+          "on": "heros",
+          "ops": [
+            {
+              "op": "ecouler",
+              "pourcent": {
+                "sum": [
+                  50,
+                  {
+                    "times": {
+                      "of": {
+                        "parTranche": 2,
+                        "of": {
+                          "sl": true
+                        }
+                      },
+                      "factor": 10
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      },
+      "echec": {
+        "kind": "sequence",
+        "etapes": []
+      }
+    },
+    "temps": {
+      "activites": 1
+    },
+    "stake": [
+      {
+        "genre": "reussite",
+        "titre": "Réussite",
+        "effet": "l’objet part à la moitié de sa valeur, et 10 % de sa valeur de plus tous les 2 DR."
+      },
+      {
+        "genre": "echec",
+        "titre": "Échec",
+        "effet": "l’objet ne trouve pas preneur."
       }
     ],
     "stakeForm": "descripteur",
-    "blocked": {
-      "ticket": "#5966",
-      "raison": "Aucun résolveur ne porte l’issue : objet introuvable ailleurs acheté au double de son prix ou vendu à moitié prix (Marché noir), mise et dette par DR (Tripot), Statut d’une cible modifié une semaine (Campagne de rumeurs), identité d’emprunt et Talent Identité secrète pour l’aventure suivante. Ces issues manquent au moteur."
+    "when": {
+      "kind": "any",
+      "of": [
+        {
+          "kind": "career",
+          "id": "receleur"
+        },
+        {
+          "kind": "career",
+          "id": "receleur-5e"
+        },
+        {
+          "kind": "career",
+          "id": "entremetteur"
+        },
+        {
+          "kind": "career",
+          "id": "entremetteur-5e"
+        }
+      ]
+    },
+    "refus": {
+      "texte": "Seuls un receleur et un entremetteur écoulent au marché noir.",
+      "adapteDe": {
+        "book": "deft-steps-light-fingers",
+        "page": 43
+      }
     }
   },
   {
@@ -8043,12 +8171,63 @@
         "difficulty": "difficile"
       },
       "reussite": {
-        "kind": "sequence",
-        "etapes": []
+        "kind": "effet",
+        "effet": {
+          "type": "ops",
+          "on": "heros",
+          "ops": [
+            {
+              "op": "money",
+              "montant": {
+                "brass": {
+                  "times": {
+                    "of": {
+                      "mise": true
+                    },
+                    "factor": {
+                      "sum": [
+                        1,
+                        {
+                          "sl": true
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          ]
+        }
       },
       "echec": {
-        "kind": "sequence",
-        "etapes": []
+        "kind": "effet",
+        "effet": {
+          "type": "ops",
+          "on": "heros",
+          "ops": [
+            {
+              "op": "dette",
+              "montant": {
+                "times": {
+                  "of": {
+                    "mise": true
+                  },
+                  "factor": {
+                    "minimum": 0,
+                    "of": {
+                      "times": {
+                        "of": {
+                          "sl": true
+                        },
+                        "factor": -1
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          ]
+        }
       }
     },
     "temps": {
@@ -8058,19 +8237,16 @@
       {
         "genre": "reussite",
         "titre": "Réussite",
-        "effet": "la mise est rendue, plus une mise par DR."
+        "effet": "la mise est rendue, et une fois la mise de plus par DR."
       },
       {
         "genre": "echec",
         "titre": "Échec",
-        "effet": "la mise est perdue, et une dette envers la maison égale à la mise par DR négatif."
+        "effet": "la mise est perdue, et la maison réclame une fois la mise par DR négatif ; ce que la bourse ne couvre pas reste une dette, réclamée à la fin de chaque interlude."
       }
     ],
     "stakeForm": "descripteur",
-    "blocked": {
-      "ticket": "#5966",
-      "raison": "Aucun résolveur ne porte l’issue : objet introuvable ailleurs acheté au double de son prix ou vendu à moitié prix (Marché noir), mise et dette par DR (Tripot), Statut d’une cible modifié une semaine (Campagne de rumeurs), identité d’emprunt et Talent Identité secrète pour l’aventure suivante. Ces issues manquent au moteur."
-    }
+    "pasApresLaBanque": true
   },
   {
     "id": "identite-d-emprunt",
@@ -8112,8 +8288,33 @@
         "difficulty": "complexe"
       },
       "reussite": {
-        "kind": "sequence",
-        "etapes": []
+        "kind": "effet",
+        "effet": {
+          "type": "ops",
+          "on": "heros",
+          "ops": [
+            {
+              "op": "identiteDEmprunt",
+              "pourLaProchaineAventure": "pendant"
+            },
+            {
+              "op": "skillDRBonus",
+              "skill": {
+                "id": "charme"
+              },
+              "bonus": 2,
+              "pourLaProchaineAventure": "pendant"
+            },
+            {
+              "op": "skillDRBonus",
+              "skill": {
+                "id": "representation"
+              },
+              "bonus": 2,
+              "pourLaProchaineAventure": "pendant"
+            }
+          ]
+        }
       },
       "echec": {
         "kind": "sequence",
@@ -8127,14 +8328,15 @@
       {
         "genre": "reussite",
         "titre": "Réussite",
-        "effet": "+2 DR aux Tests de Charme et de Représentation sous cette identité à l’aventure suivante, et le Talent Identité secrète dans la même région."
+        "effet": "à la prochaine aventure, +2 DR en Charme et en Représentation, et, dans la même région, l’Identité secrète : aux Tests sociaux compte le Statut de l’identité quand il vaut mieux que le tien."
+      },
+      {
+        "genre": "echec",
+        "titre": "Échec",
+        "effet": "personne ne croit à ce personnage."
       }
     ],
-    "stakeForm": "descripteur",
-    "blocked": {
-      "ticket": "#5966",
-      "raison": "Aucun résolveur ne porte l’issue : objet introuvable ailleurs acheté au double de son prix ou vendu à moitié prix (Marché noir), mise et dette par DR (Tripot), Statut d’une cible modifié une semaine (Campagne de rumeurs), identité d’emprunt et Talent Identité secrète pour l’aventure suivante. Ces issues manquent au moteur."
-    }
+    "stakeForm": "descripteur"
   },
   {
     "id": "campagne-de-rumeurs",
@@ -8175,12 +8377,79 @@
         "difficulty": "difficile"
       },
       "reussite": {
-        "kind": "sequence",
-        "etapes": []
+        "kind": "effet",
+        "effet": {
+          "type": "ops",
+          "on": "heros",
+          "ops": [
+            {
+              "op": "statusMod",
+              "amount": 1,
+              "durationDays": 7,
+              "pourLaProchaineAventure": "pendant",
+              "aComposer": true
+            }
+          ]
+        }
       },
       "echec": {
         "kind": "sequence",
-        "etapes": []
+        "etapes": [
+          {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "heros",
+              "ops": [
+                {
+                  "op": "statusMod",
+                  "amount": 0,
+                  "perSL": {
+                    "every": 2,
+                    "amount": -1,
+                    "onFailure": true
+                  },
+                  "durationDays": 7,
+                  "pourLaProchaineAventure": "pendant",
+                  "aComposer": true
+                }
+              ]
+            }
+          },
+          {
+            "kind": "si",
+            "condition": {
+              "kind": "slThreshold",
+              "op": "<=",
+              "value": -4
+            },
+            "alors": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "heros",
+                "ops": [
+                  {
+                    "op": "skillMod",
+                    "skill": {
+                      "id": "charme"
+                    },
+                    "mod": -10,
+                    "pourLaProchaineAventure": "pendant"
+                  },
+                  {
+                    "op": "skillMod",
+                    "skill": {
+                      "id": "ragot"
+                    },
+                    "mod": -10,
+                    "pourLaProchaineAventure": "pendant"
+                  }
+                ]
+              }
+            }
+          }
+        ]
       }
     },
     "temps": {
@@ -8190,19 +8459,15 @@
       {
         "genre": "reussite",
         "titre": "Réussite",
-        "effet": "le Statut de la cible monte ou baisse d’un niveau pendant une semaine, un détail de plus tous les 2 DR."
+        "effet": "le Statut du héros visé monte ou baisse d’un Standing pendant la première semaine de la prochaine aventure."
       },
       {
         "genre": "echec",
         "titre": "Échec",
-        "effet": "tous les 2 DR négatifs, la rumeur produit l’effet inverse."
+        "effet": "la rumeur produit l’effet inverse, d’un Standing tous les 2 DR négatifs ; à −4 DR ou pire, ta réputation de colporteur te vaut −10 en Charme et en Ragot à la prochaine aventure."
       }
     ],
-    "stakeForm": "descripteur",
-    "blocked": {
-      "ticket": "#5966",
-      "raison": "Aucun résolveur ne porte l’issue : objet introuvable ailleurs acheté au double de son prix ou vendu à moitié prix (Marché noir), mise et dette par DR (Tripot), Statut d’une cible modifié une semaine (Campagne de rumeurs), identité d’emprunt et Talent Identité secrète pour l’aventure suivante. Ces issues manquent au moteur."
-    }
+    "stakeForm": "descripteur"
   },
   {
     "id": "etablir-un-contact",
@@ -8536,12 +8801,20 @@
     ],
     "stakeForm": "descripteur",
     "when": {
-      "kind": "presenceDuGuet"
+      "kind": "any",
+      "of": [
+        {
+          "kind": "agglomeration"
+        },
+        {
+          "kind": "presenceDuGuet"
+        }
+      ]
     },
     "refus": {
-      "texte": "Aucun Guet ne veille en ce lieu : personne n’y est à voler."
+      "texte": "Personne n’habite ce lieu : il n’y a rien à y voler."
     },
-    "maison": "Le livre classe le délit et sa gravité sans en faire une Activité : le Test, le butin et le coût d’une Activité sont des valeurs maison, le butin celui d’une semaine de larcins. Manqué, le délit se commet au grand jour ; le Guet se cherche ensuite à sa table (DSLF 084 l.9-33). Chaque larcin, d’une pistole au plus, est Mineur (DSLF 085 l.7)."
+    "maison": "Le livre classe le délit et sa gravité sans en faire une Activité : le Test, le butin et le coût d’une Activité sont des valeurs maison, le butin celui d’une semaine de larcins. Manqué, le délit se commet au grand jour ; le Guet se cherche ensuite à sa table (DSLF 084 l.9-33), où un lieu sans Guet vaut la rangée la plus basse. Chaque larcin, d’une pistole au plus, est Mineur (DSLF 085 l.7)."
   },
   {
     "id": "extorsion",
@@ -8745,12 +9018,20 @@
     ],
     "stakeForm": "descripteur",
     "when": {
-      "kind": "presenceDuGuet"
+      "kind": "any",
+      "of": [
+        {
+          "kind": "agglomeration"
+        },
+        {
+          "kind": "presenceDuGuet"
+        }
+      ]
     },
     "refus": {
-      "texte": "Aucun Guet ne veille en ce lieu : personne n’y est à voler."
+      "texte": "Personne n’habite ce lieu : il n’y a rien à y voler."
     },
-    "maison": "Le livre classe le délit et sa gravité sans en faire une Activité : le Test, le butin et le coût d’une Activité sont des valeurs maison, le butin celui des délits d’un gang au tour de campagne. Manqué, le délit se commet au grand jour ; le Guet se cherche ensuite à sa table (DSLF 084 l.9-33). L’extorsion, absente de la liste, vaut les délits Modérés du racketteur ; le sergent n’y reconnaît un crime qu’à son Savoir (Loi), 40. Des Gros bras facilitent le Test d’un cran au service Correct, de deux au-delà (DSLF 046 l.19-25)."
+    "maison": "Le livre classe le délit et sa gravité sans en faire une Activité : le Test, le butin et le coût d’une Activité sont des valeurs maison, le butin celui des délits d’un gang au tour de campagne. Manqué, le délit se commet au grand jour ; le Guet se cherche ensuite à sa table (DSLF 084 l.9-33), où un lieu sans Guet vaut la rangée la plus basse. L’extorsion, absente de la liste, vaut les délits Modérés du racketteur ; le sergent n’y reconnaît un crime qu’à son Savoir (Loi), 40. Des Gros bras facilitent le Test d’un cran au service Correct, de deux au-delà (DSLF 046 l.19-25)."
   },
   {
     "id": "cambriolage",
@@ -8902,12 +9183,20 @@
     ],
     "stakeForm": "descripteur",
     "when": {
-      "kind": "presenceDuGuet"
+      "kind": "any",
+      "of": [
+        {
+          "kind": "agglomeration"
+        },
+        {
+          "kind": "presenceDuGuet"
+        }
+      ]
     },
     "refus": {
-      "texte": "Aucun Guet ne veille en ce lieu : personne n’y est à voler."
+      "texte": "Personne n’habite ce lieu : il n’y a rien à y voler."
     },
-    "maison": "Le livre classe le délit et sa gravité sans en faire une Activité : le Test, le butin et le coût d’une Activité sont des valeurs maison, le butin celui des délits d’un gang au tour de campagne. Manqué, le délit se commet au grand jour ; le Guet se cherche ensuite à sa table (DSLF 084 l.9-33)."
+    "maison": "Le livre classe le délit et sa gravité sans en faire une Activité : le Test, le butin et le coût d’une Activité sont des valeurs maison, le butin celui des délits d’un gang au tour de campagne. Manqué, le délit se commet au grand jour ; le Guet se cherche ensuite à sa table (DSLF 084 l.9-33), où un lieu sans Guet vaut la rangée la plus basse."
   },
   {
     "id": "grand-larcin",
@@ -9059,12 +9348,20 @@
     ],
     "stakeForm": "descripteur",
     "when": {
-      "kind": "presenceDuGuet"
+      "kind": "any",
+      "of": [
+        {
+          "kind": "agglomeration"
+        },
+        {
+          "kind": "presenceDuGuet"
+        }
+      ]
     },
     "refus": {
-      "texte": "Aucun Guet ne veille en ce lieu : personne n’y est à voler."
+      "texte": "Personne n’habite ce lieu : il n’y a rien à y voler."
     },
-    "maison": "Le livre classe le délit et sa gravité sans en faire une Activité : le Test, le butin et le coût d’une Activité sont des valeurs maison, le butin celui des délits d’un gang au tour de campagne. Manqué, le délit se commet au grand jour ; le Guet se cherche ensuite à sa table (DSLF 084 l.9-33)."
+    "maison": "Le livre classe le délit et sa gravité sans en faire une Activité : le Test, le butin et le coût d’une Activité sont des valeurs maison, le butin celui des délits d’un gang au tour de campagne. Manqué, le délit se commet au grand jour ; le Guet se cherche ensuite à sa table (DSLF 084 l.9-33), où un lieu sans Guet vaut la rangée la plus basse."
   },
   {
     "id": "payer-l-amende",
@@ -15150,6 +15447,35 @@
             "kind": "sequence",
             "etapes": [
               {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "heros",
+                  "ops": [
+                    {
+                      "op": "leverLEffetDurable",
+                      "effet": "indice-geologie"
+                    },
+                    {
+                      "op": "leverLEffetDurable",
+                      "effet": "indice-savoir-local"
+                    },
+                    {
+                      "op": "leverLEffetDurable",
+                      "effet": "indice-ragot"
+                    },
+                    {
+                      "op": "leverLEffetDurable",
+                      "effet": "indice-seconde-vue"
+                    },
+                    {
+                      "op": "leverLEffetDurable",
+                      "effet": "indice-temps"
+                    }
+                  ]
+                }
+              },
+              {
                 "kind": "si",
                 "condition": {
                   "kind": "slThreshold",
@@ -15157,23 +15483,36 @@
                   "value": -6
                 },
                 "alors": {
-                  "kind": "test",
-                  "test": {
-                    "skill": {
-                      "id": "athletisme"
-                    },
-                    "difficulty": "intermediaire"
+                  "kind": "si",
+                  "condition": {
+                    "kind": "slThreshold",
+                    "op": "<=",
+                    "value": -8
                   },
-                  "reussite": {
-                    "kind": "sequence",
-                    "etapes": []
-                  },
-                  "echec": {
+                  "alors": {
                     "kind": "effet",
                     "effet": {
-                      "type": "ops",
-                      "on": "heros",
-                      "ops": [
+                      "type": "startPursuit",
+                      "partyRole": "fleeing",
+                      "distance": 4,
+                      "skill": {
+                        "id": "athletisme"
+                      },
+                      "foes": [
+                        {
+                          "id": "nain"
+                        },
+                        {
+                          "id": "nain"
+                        },
+                        {
+                          "id": "nain"
+                        },
+                        {
+                          "id": "nain"
+                        }
+                      ],
+                      "rattrapes": [
                         {
                           "op": "wounds",
                           "amount": {
@@ -15186,6 +15525,90 @@
                           "ignoreAP": true
                         }
                       ]
+                    }
+                  },
+                  "sinon": {
+                    "kind": "si",
+                    "condition": {
+                      "kind": "slThreshold",
+                      "op": "<=",
+                      "value": -7
+                    },
+                    "alors": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "startPursuit",
+                        "partyRole": "fleeing",
+                        "distance": 4,
+                        "skill": {
+                          "id": "athletisme"
+                        },
+                        "foes": [
+                          {
+                            "id": "gobelin"
+                          },
+                          {
+                            "id": "gobelin"
+                          },
+                          {
+                            "id": "gobelin"
+                          },
+                          {
+                            "id": "gobelin"
+                          }
+                        ],
+                        "rattrapes": [
+                          {
+                            "op": "wounds",
+                            "amount": {
+                              "dice": {
+                                "n": 1,
+                                "sides": 10
+                              }
+                            },
+                            "ignoreTB": true,
+                            "ignoreAP": true
+                          }
+                        ]
+                      }
+                    },
+                    "sinon": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "startPursuit",
+                        "partyRole": "fleeing",
+                        "distance": 4,
+                        "skill": {
+                          "id": "athletisme"
+                        },
+                        "foes": [
+                          {
+                            "id": "ungor"
+                          },
+                          {
+                            "id": "gor"
+                          },
+                          {
+                            "id": "ungor"
+                          },
+                          {
+                            "id": "gor"
+                          }
+                        ],
+                        "rattrapes": [
+                          {
+                            "op": "wounds",
+                            "amount": {
+                              "dice": {
+                                "n": 1,
+                                "sides": 10
+                              }
+                            },
+                            "ignoreTB": true,
+                            "ignoreAP": true
+                          }
+                        ]
+                      }
                     }
                   }
                 },
@@ -15255,35 +15678,6 @@
                     ]
                   }
                 }
-              },
-              {
-                "kind": "effet",
-                "effet": {
-                  "type": "ops",
-                  "on": "heros",
-                  "ops": [
-                    {
-                      "op": "leverLEffetDurable",
-                      "effet": "indice-geologie"
-                    },
-                    {
-                      "op": "leverLEffetDurable",
-                      "effet": "indice-savoir-local"
-                    },
-                    {
-                      "op": "leverLEffetDurable",
-                      "effet": "indice-ragot"
-                    },
-                    {
-                      "op": "leverLEffetDurable",
-                      "effet": "indice-seconde-vue"
-                    },
-                    {
-                      "op": "leverLEffetDurable",
-                      "effet": "indice-temps"
-                    }
-                  ]
-                }
               }
             ]
           }
@@ -15319,7 +15713,7 @@
     "refus": {
       "texte": "Rien à prospecter ici, ou vous y tenez déjà une mine."
     },
-    "maison": "How Large a Strike? (Salzenmund 65 l.35-66) : chaque +1 DR de la table vaut +10 à la Perception ; les Tests d’indice sont ceux du groupe, un seul suffit. Le Ragot est « Challenging (–20) » : la valeur vaut, donc Difficile (l.46). La seconde vue d’un membre du groupe vaut l’indice sans autre Test (l.44). Les deux semaines de plus coûtent une Activité au groupe (l.48). Un DR de −6 ou moins fait croiser une bande hostile : Athlétisme pour la semer, sinon 1d10 Blessures ; la chute est de 1d10 mètres.",
+    "maison": "How Large a Strike? (Salzenmund 65 l.35-66) : chaque +1 DR de la table vaut +10 à la Perception ; les Tests d’indice sont ceux du groupe, un seul suffit. Le Ragot est « Challenging (–20) » : la valeur vaut, donc Difficile (l.46). La seconde vue d’un membre du groupe vaut l’indice sans autre Test (l.44). Les deux semaines de plus coûtent une Activité au groupe (l.48). À −6 DR ou moins (l.66), le groupe fuit quatre poursuivants (LDB 15 l.88-108 ; CRB 032 l.79-126) : Hommes-bêtes à −6 DR, Gobelins à −7, Nains à −8 et moins ; Distance de départ 4, 1d10 Blessures à qui est rejoint. La chute est de 1d10 mètres.",
     "stake": [
       {
         "genre": "reussite",

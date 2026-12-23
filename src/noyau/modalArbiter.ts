@@ -357,9 +357,6 @@ export interface SurfaceHorsPendingDef<K extends string = string> {
   drive?: IssueDeFenetre;
 }
 
-/** La fin de séance du récap de chapitre se joue par lui (`fenetreValider('finDeChapitre')`, `fenetreFermer('finDeChapitre')`). */
-export const seanceDuChapitre = (s: ArbiterState): FermetureDuJet | null => (s.pendingChapterRecap ? 'seanceDuChapitre' : null);
-
 /** Un combat fini en `issue` tient l'écran. */
 const combatFini = (s: ArbiterState, ...issues: IssueDuGroupe[]): boolean => s.mode === 'battle' && !!s.battle?.over && issues.includes(s.battle.over);
 
@@ -374,10 +371,8 @@ export const SURFACES_HORS_PENDING = [
   { key: 'carteDuMonde', tientLaMain: (s) => !!s.worldMapOpen && s.mode === 'exploration', sortie: 'monde' },
   { key: 'port', tientLaMain: (s) => !!s.port && s.mode === 'exploration', sortie: 'monde' },
   { key: 'marcheDeTerre', tientLaMain: (s) => !!s.landMarket && s.mode === 'exploration', sortie: 'monde' },
-  // Le récit de voyage attend la conversation et la carte (`ui/CampaignView`) ; la fin de séance, la conversation, et
-  // celle du récap de chapitre se termine avec lui (`seanceDuChapitre`).
+  // Le récit de voyage attend la conversation et la carte (`ui/CampaignView`).
   { key: 'recitDeVoyage', tientLaMain: (s) => !!s.travelRecap && s.mode === 'exploration' && !s.dialogue && !s.worldMapOpen, sortie: 'monde' },
-  { key: 'finDeSeance', tientLaMain: (s) => !!s.finDeSeance && !s.dialogue, validation: 'monde', sortie: 'monde', sortieFermee: seanceDuChapitre },
   // L'écran du lieu où se tient le groupe, sous les écrans de ses services, la carte et le récit de l'arrivée ; sa
   // sortie, « Explorer », entre dans la scène du lieu.
   { key: 'ecranDuLieu', tientLaMain: (s) => !!s.lieuOuvert && s.mode === 'exploration' && !s.travelPlan && !s.dialogue && !s.interlude, sortie: 'monde' },

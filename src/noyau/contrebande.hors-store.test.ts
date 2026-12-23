@@ -38,7 +38,7 @@ const set: Banc['setState'] = (e) => banc.setState(e);
 const reprendre = () => banc.reprendreLesEnAttente();
 
 function marchand(): Combatant {
-  const h = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'marchand', label: 'Artur', motivation: 'x', seed: 11, id: 't-artur' });
+  const h = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'marchand', label: 'Artur', seed: 11, id: 't-artur' });
   const skills = ['ragot', 'marchandage', 'charme'].map((id) => ({ id, characteristic: skillCharacteristicById(id), advances: 40 }));
   return { ...h, talents: [], skills: [...h.skills.filter((x) => !skills.some((y) => y.id === x.id)), ...skills] as Combatant['skills'] };
 }
@@ -116,7 +116,7 @@ describe('chercher sous le manteau, acheter, vendre ailleurs (Salzenmund 71 l.43
 
     ouvrirLaHalle(B);
     const enVue = marcheEnVue(get())!.cargaison[0].lots[0];
-    expect([enVue.nature, enVue.enRegle, enVue.devis?.cible, enVue.devis?.braderie, enVue.brader.refus]).toEqual(['Taxée, courante', false, 100, null, { motif: 'cargaisonIllicite', cargaison: { id: 'metal' } }]);
+    expect([enVue.nature, enVue.enRegle, enVue.couverture, enVue.devis?.cible, enVue.devis?.braderie, enVue.brader.refus]).toEqual(['Taxée, courante', false, { illicite: 80, licite: 0, cachee: false }, 100, null, { motif: 'cargaisonIllicite', cargaison: { id: 'metal' } }]);
     const avant = bourse();
     vendre(lot.uid);
     expect(etapeCourante(get)).toMatchObject({ kind: 'acheteurATerre', target: 100 });

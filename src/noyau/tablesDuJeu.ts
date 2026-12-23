@@ -1,9 +1,8 @@
 /**
  * LES TABLES DU JEU (#2889) — chaque table du jeu rassemblée depuis les modules qui en déclarent les
  * entrées (`TABLES` de chaque module), dans l'ordre d'évaluation des modules : c'est l'ordre de lecture
- * des tables où l'ordre compte (hooks de combat et modificateurs de touche à `order` égal, familles de
- * tables tirables). Le propriétaire de l'état la pose par `brancherLeJeu` ; le socle ne lit jamais ce
- * module.
+ * des tables où l'ordre compte (hooks de combat et modificateurs de touche à `order` égal).
+ * Le propriétaire de l'état la pose par `brancherLeJeu` ; le socle ne lit jamais ce module.
  *
  * Rassemblées au PREMIER APPEL de `tablesDuJeu()`, jamais au chargement : aucun code de premier niveau
  * ne lit une table, ce qui évite la zone morte des `const` en cycle. Ce qui est mémorisé est le
@@ -31,6 +30,7 @@ import { TABLES as encounterPsychFlow } from './encounterPsychFlow';
 import { TABLES as tavernFlow } from './tavernFlow';
 import { TABLES as pursuitFlow } from './pursuitFlow';
 import { TABLES as poursuiteDuCombat } from './poursuiteDuCombat';
+import { TABLES as poursuiteComplexe } from './poursuiteComplexe';
 import { TABLES as poursuiteParObstacles } from './poursuiteParObstacles';
 import { TABLES as combatEffects } from './combatEffects';
 import { TABLES as corruptionFlow } from './corruptionFlow';
@@ -44,10 +44,13 @@ import { TABLES as hitModifiers } from './combat/hitModifiers';
 import { TABLES as combatFlow } from './combatFlow';
 import { TABLES as ecritureDeParchemin } from './ecritureDeParchemin';
 import { TABLES as critiqueDeNavire } from './critiqueDeNavire';
+import { TABLES as ventVariable } from './ventVariable';
+import { TABLES as maladiesALaPorte } from './maladiesALaPorte';
 import { TABLES as evasionFlow } from './evasionFlow';
 import { TABLES as seaActivities } from './seaActivities';
 import { TABLES as interludeFlow } from './interludeFlow';
 import { TABLES as instructionDeDestinee } from './instructionDeDestinee';
+import { TABLES as paieDesAmbitions } from './paieDesAmbitions';
 import { TABLES as portFlow } from './portFlow';
 import { TABLES as landMarketFlow } from './landMarketFlow';
 import { TABLES as innFlow } from './innFlow';
@@ -100,14 +103,78 @@ function uniques<T extends CombatHook | HitModifier>(table: string, liste: reado
 }
 
 function assembler() {
-  const appliers = disjointes('appliers', authorPerils.appliers, merchantFlow.appliers, massBattleFlow.appliers, travelPostes.appliers, rencontresDeVoyage.appliers, triggeredTest.appliers,
-    riverVoyageFlow.appliers, travelFlow.appliers, journeeEnSelle.appliers, restFlow.appliers, seaVoyageFlow.appliers,
-    combatManeuvers.appliers, encounterPsychFlow.appliers, tavernFlow.appliers, poursuiteDuCombat.appliers, poursuiteParObstacles.appliers, pursuitFlow.appliers, combatEffects.appliers,
-    corruptionFlow.appliers, shipManeuver.appliers, shipwreck.appliers, roundHooks.appliers, initiativeDeCombat.appliers, turnHooks.appliers, combatFlow.appliers, critiqueDeNavire.appliers, medicFlow.appliers,
-    seaActivities.appliers, interludeFlow.appliers, portFlow.appliers, landMarketFlow.appliers, lieuFlow.appliers,
-    innFlow.appliers, trainDeVie.appliers, gages.appliers, travailDesCompagnies.appliers, deroute.appliers, sites.appliers, engendrer.appliers, intrigueFlow.appliers, instructionDeDestinee.appliers, creationEnCours.appliers, rollSeam.appliers, gesteDArete.appliers, tourDeCampagne.appliers);
-  const clotures = disjointes('clotures', combatEffects.clotures, combatFlow.clotures, controleDeCargaison.clotures, conversation.clotures, horloge.clotures,
-    interactionsDExploration.clotures, interludeFlow.clotures, issueDeCombat.clotures, landMarketFlow.clotures, combatSlice.clotures, medicFlow.clotures, poursuiteDuCombat.clotures, pursuitFlow.clotures, restFlow.clotures, seaVoyageFlow.clotures, testsDeScene.clotures, tourDeCampagne.clotures, travailDesCompagnies.clotures) satisfies { readonly [K in Cloture['verbe']]: ClotureApplier<K> };
+  const appliers = disjointes('appliers',
+    authorPerils.appliers,
+    combatEffects.appliers,
+    combatFlow.appliers,
+    combatManeuvers.appliers,
+    corruptionFlow.appliers,
+    creationEnCours.appliers,
+    critiqueDeNavire.appliers,
+    deroute.appliers,
+    encounterPsychFlow.appliers,
+    engendrer.appliers,
+    gages.appliers,
+    gesteDArete.appliers,
+    initiativeDeCombat.appliers,
+    innFlow.appliers,
+    instructionDeDestinee.appliers,
+    interludeFlow.appliers,
+    intrigueFlow.appliers,
+    journeeEnSelle.appliers,
+    landMarketFlow.appliers,
+    lieuFlow.appliers,
+    maladiesALaPorte.appliers,
+    massBattleFlow.appliers,
+    medicFlow.appliers,
+    merchantFlow.appliers,
+    paieDesAmbitions.appliers,
+    portFlow.appliers,
+    poursuiteComplexe.appliers,
+    poursuiteDuCombat.appliers,
+    poursuiteParObstacles.appliers,
+    pursuitFlow.appliers,
+    rencontresDeVoyage.appliers,
+    restFlow.appliers,
+    riverVoyageFlow.appliers,
+    rollSeam.appliers,
+    roundHooks.appliers,
+    seaActivities.appliers,
+    seaVoyageFlow.appliers,
+    shipManeuver.appliers,
+    shipwreck.appliers,
+    sites.appliers,
+    tavernFlow.appliers,
+    tourDeCampagne.appliers,
+    trainDeVie.appliers,
+    travailDesCompagnies.appliers,
+    travelFlow.appliers,
+    travelPostes.appliers,
+    triggeredTest.appliers,
+    turnHooks.appliers,
+    ventVariable.appliers,
+  );
+  const clotures = disjointes('clotures',
+    combatEffects.clotures,
+    combatFlow.clotures,
+    combatManeuvers.clotures,
+    combatSlice.clotures,
+    controleDeCargaison.clotures,
+    conversation.clotures,
+    horloge.clotures,
+    interactionsDExploration.clotures,
+    interludeFlow.clotures,
+    issueDeCombat.clotures,
+    landMarketFlow.clotures,
+    medicFlow.clotures,
+    poursuiteDuCombat.clotures,
+    pursuitFlow.clotures,
+    restFlow.clotures,
+    seaVoyageFlow.clotures,
+    testsDeScene.clotures,
+    tourDeCampagne.clotures,
+    travailDesCompagnies.clotures,
+  ) satisfies { readonly [K in Cloture['verbe']]: ClotureApplier<K> };
   const generateursDEtal = disjointes('generateursDEtal', portFlow.generateursDEtal, landMarketFlow.generateursDEtal) satisfies TablesDuJeu['generateursDEtal'];
   return {
     appliers,
@@ -118,8 +185,25 @@ function assembler() {
     reglesDeSucces: disjointes('reglesDeSucces', seaVoyageFlow.reglesDeSucces),
     issuesDeTestEtendu: disjointes('issuesDeTestEtendu', seaActivities.issuesDeTestEtendu, ecritureDeParchemin.issuesDeTestEtendu, evasionFlow.issuesDeTestEtendu),
     tablesTirables: disjointes('tablesTirables', combatFlow.tablesTirables),
-    famillesTirables: [...rencontresDeVoyage.famillesTirables, ...travelFlow.famillesTirables, ...journeeEnSelle.famillesTirables, ...seaVoyageFlow.famillesTirables, ...tavernFlow.famillesTirables,
-      ...corruptionFlow.famillesTirables, ...combatFlow.famillesTirables, ...critiqueDeNavire.famillesTirables, ...sites.famillesTirables, ...interludeFlow.famillesTirables, ...combatEffects.famillesTirables, ...creationEnCours.famillesTirables, ...restFlow.famillesTirables, ...intrigueFlow.famillesTirables],
+    famillesTirables: [
+      ...combatEffects.famillesTirables,
+      ...combatFlow.famillesTirables,
+      ...corruptionFlow.famillesTirables,
+      ...creationEnCours.famillesTirables,
+      ...critiqueDeNavire.famillesTirables,
+      ...interludeFlow.famillesTirables,
+      ...intrigueFlow.famillesTirables,
+      ...journeeEnSelle.famillesTirables,
+      ...maladiesALaPorte.famillesTirables,
+      ...massBattleFlow.famillesTirables,
+      ...rencontresDeVoyage.famillesTirables,
+      ...restFlow.famillesTirables,
+      ...riverVoyageFlow.famillesTirables,
+      ...seaVoyageFlow.famillesTirables,
+      ...sites.famillesTirables,
+      ...tavernFlow.famillesTirables,
+      ...travelFlow.famillesTirables,
+    ],
     crochetsDeCombat: uniques('crochetsDeCombat', [...roundHooks.crochetsDeCombat, ...gages.crochetsDeCombat, ...deroute.crochetsDeCombat, ...grappins.crochetsDeCombat]),
     modificateursDeTouche: uniques('modificateursDeTouche', hitModifiers.modificateursDeTouche),
     clotures,
@@ -127,7 +211,7 @@ function assembler() {
     lancerLeSortGaranti: combatFlow.lancerLeSortGaranti,
     projeterLaBeteHorsRencontre: laBeteHorsRencontre,
     apresToucheDeManoeuvre: combatFlow.apresToucheDeManoeuvre,
-    sequences: disjointes('sequences', tavernFlow.sequences, poursuiteParObstacles.sequences, pursuitFlow.sequences) satisfies TablesDuJeu['sequences'],
+    sequences: disjointes('sequences', tavernFlow.sequences, poursuiteComplexe.sequences, poursuiteParObstacles.sequences, pursuitFlow.sequences) satisfies TablesDuJeu['sequences'],
     scoresDeSequence: sequenceCore.scoresDeSequence,
     departages: sequenceCore.departages,
     effetsDePot: sequenceCore.effetsDePot,

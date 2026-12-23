@@ -94,6 +94,8 @@ export function recastSousCatalogue(cond: Condition, kind: Condition['kind'], ca
     }
     case 'career': return cond.kind === 'career' ? cond : { kind: 'career', id: '', who: HEROS };
     case 'species': return cond.kind === 'species' ? cond : { kind: 'species', id: '', who: HEROS };
+    case 'race': return cond.kind === 'race' ? cond : { kind: 'race', id: '', who: HEROS };
+    case 'motivation': return cond.kind === 'motivation' ? cond : { kind: 'motivation', id: '', who: HEROS };
     case 'classeDeCarriere': {
       if (cond.kind === kind) return cond;
       const id = classeSemee(cat);
@@ -150,6 +152,7 @@ export function recastSousCatalogue(cond: Condition, kind: Condition['kind'], ca
     case 'jungle': return cond.kind === kind ? cond : { kind };
     case 'presenceDuGuet': return cond.kind === kind ? cond : { kind };
     case 'lotsIllicites': return cond.kind === kind ? cond : { kind };
+    case 'agglomeration': return cond.kind === kind ? cond : { kind };
     case 'grief': {
       if (cond.kind === kind) return cond;
       const id = factionSemee(cat);

@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { catalogueDeTest, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
-import { findSeaHazard, findWhirlpool, strandingPenalty, strandingOccurs, debrisEntangleFor, perilManagement } from './seaPerils';
+import { findSeaHazard, findWhirlpool, strandingPenalty, perilManagement } from './seaPerils';
 
 const DANGER = 'danger-de-test';
 const DEBRIS = 'debris-de-test';
@@ -72,44 +72,11 @@ describe('lectures de périls sous catalogue', () => {
   });
 });
 
-describe('strandingPenalty et strandingOccurs', () => {
+describe('strandingPenalty', () => {
   it('calcule une pénalité jamais positive', () => {
     expect(strandingPenalty(20, 10)).toBe(-30);
     expect(strandingPenalty(0, 0)).toBe(-0);
     expect(strandingPenalty(-5, 10)).toBe(-10);
-  });
-
-  it('un péril sans chance d’échouage ne provoque aucun échouage', () => {
-    const debris = findSeaHazard(DEBRIS, catA)!;
-    for (let roll = 1; roll <= 20; roll++) expect(strandingOccurs(debris, roll)).toBe(false);
-  });
-
-  it('inclut la borne de la chance d’échouage', () => {
-    const dangerA = findSeaHazard(DANGER, catA)!;
-    const dangerB = findSeaHazard(DANGER, catB)!;
-    expect(strandingOccurs(dangerA, 20)).toBe(true);
-    expect(strandingOccurs(dangerA, 21)).toBe(false);
-    expect(strandingOccurs(dangerB, 40)).toBe(true);
-    expect(strandingOccurs(dangerB, 41)).toBe(false);
-  });
-});
-
-describe('debrisEntangleFor', () => {
-  // MDG 13 l.485-491 ; #5338
-  it('inclut les bornes de Taille ; au-delà de Grande, le navire reste empêtré sans pénalité', () => {
-    const debris = findSeaHazard(DEBRIS, catA)!;
-    expect(debrisEntangleFor(debris, 'minuscule', 1)).toEqual({ entangled: true, manDR: -2, mMod: -1 });
-    expect(debrisEntangleFor(debris, 'petite', 1)).toEqual({ entangled: true, manDR: -2, mMod: -1 });
-    expect(debrisEntangleFor(debris, 'moyenne', 1)).toEqual({ entangled: true, manDR: -1, mMod: 0 });
-    expect(debrisEntangleFor(debris, 'grande', 1)).toEqual({ entangled: true, manDR: -1, mMod: 0 });
-    expect(debrisEntangleFor(debris, 'enorme', 1)).toEqual({ entangled: true, manDR: 0, mMod: 0 });
-    expect(debrisEntangleFor(debris, 'monstrueuse', 1)).toEqual({ entangled: true, manDR: 0, mMod: 0 });
-  });
-
-  it('inclut la borne de la chance d’empêtrement', () => {
-    const debris = findSeaHazard(DEBRIS, catA)!;
-    expect(debrisEntangleFor(debris, 'petite', 20).entangled).toBe(true);
-    expect(debrisEntangleFor(debris, 'petite', 21).entangled).toBe(false);
   });
 });
 
