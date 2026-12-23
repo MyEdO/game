@@ -200,7 +200,7 @@ const CHAMP = `<svg aria-hidden="true" class="champ" viewBox="0 0 1280 720" pres
   <path d="M784 394v-40a14 14 0 0 1 28 0v40z" fill="#07070a"/>${banniere(800, 194, '#a8842f')}
   <g fill="#07060a">${troupe(26, [600, 404], [990, 416], 0.62)}</g>
   <path d="M0 720V640q160-22 320 0t330 0 320 0 310 0v80z" fill="#080604"/></svg>`;
-const decorDeLaBataille = (d: DessinsDeLHote): string => `<div class="champ-de-bataille">${calque(d.paysage(['ciel-soir', 'relief-collines-ombre', 'voile-coins']))}${CHAMP}</div>`;
+const decorDeLaBataille = (d: DessinsDeLHote): string => `<div class="paysage-de-la-bataille">${calque(d.paysage(['ciel-soir', 'relief-collines-ombre', 'voile-coins']))}${CHAMP}</div>`;
 
 /** La bataille que tient le panneau `disposition` de l'hôte ; vide pour tout autre. */
 export function batailleDuPanneau(z: Zones, d: DessinsDeLHote, disposition: string, avis: string, tenue: TenueDeLaBataille = {}): string {
