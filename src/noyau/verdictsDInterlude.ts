@@ -1774,7 +1774,7 @@ function refusDeReussiteSansObjet(h: Combatant, def: ActivityDef, opts: CiblesCh
 function refusDeCibleDActivite(s: EtatDInterlude, h: Combatant, def: ActivityDef, opts: CiblesChoisies, choisie: boolean): RaisonDuRefus | null {
   const cibles = ciblesDActivite(s, h, def);
   if (opsDeReussite(def)?.some((o) => o.op === 'activiteOfferte' && o.auFamilier)) {
-    return refusDeCible(animauxDuHeros(s, h, { auFamilier: true }).map((p) => p.uid), opts.animalUid, { motif: 'aucunFamilierAAmeliorer', qui: nomDe(h) }, { motif: 'choixAFaire', choix: 'animal' }, choisie);
+    return refusDeCible(animauxDuHeros(s, h, { auFamilier: true }).map((p) => p.uid), opts.animalUid, { motif: 'aucunFamilierAAmeliorer', qui: nomDe(h) }, { motif: 'choixAFaire', choix: 'familier' }, choisie);
   }
   return refusDeCibleDuResolveur(s, h, def, cibles, opts, choisie)
     ?? (retireUnTraitAuChoix(def) ? refusDeCible(cibles.traitsPsy.map((x) => x.cle), opts.traitPsy, { motif: 'noPsychTrait', qui: nomDe(h) }, { motif: 'psychTraitNotTarget', qui: nomDe(h) }, choisie) : null);

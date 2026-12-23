@@ -32,7 +32,7 @@ import type { Combatant } from '../engine/types';
 import { t } from '../i18n';
 import { garanti } from '../lib/garanti';
 import { battleRng } from './battleRng';
-import { pushStep, type CascadeApplier } from './cascade';
+import type { CascadeApplier } from './cascade';
 import { revealPurpose } from './combatEffects';
 import { devoirLaSemaine } from './dressageDInterlude';
 import type { Jeu } from './etat';
@@ -41,7 +41,7 @@ import { membreParId } from './compagnies';
 import { ecrireActeur } from './monde/combatants';
 import type { CascadeStep, NaissanceEnCours } from './pendings';
 import { ajouterLaPossession, apprendreLeTrait, desapprendreLeTrait } from './possessionsFlow';
-import { choiceStep, type ChoiceSpec } from './rollSeam';
+import { choiceStep, idDansLaSequence, openSequence, type ChoiceSpec } from './rollSeam';
 import { tenuParUnHumain } from './sieges';
 import type { FragmentDeTables, PartDeTable } from './tablesPosees';
 
@@ -74,21 +74,24 @@ function naitre(get: Get, set: Set, bete: Bete, { trait, creation, recus }: Nais
 const regleDe = (bete: Bete, { trait }: NaissanceEnCours): { category: string; id: string } =>
   (trait !== undefined ? { category: 'traits', id: trait } : { category: 'creatures', id: ficheDe(bete) });
 
-/** Pose au maître de `bete` un choix de sa naissance. */
-function poserLeChoix(set: Set, bete: Bete, naissance: NaissanceEnCours, spec: Pick<ChoiceSpec, 'kind' | 'label' | 'options' | 'defaultChoice'>): void {
-  pushStep(set, (i) => choiceStep({
-    ...spec, id: `${spec.kind}-${bete.uid}-${i}`, actorId: bete.ownerId, icon: 'mecanique/invocation',
+/** Pose au maître de `bete` un choix de sa naissance, à la suite de la séquence en vol (`revealPurpose`), sinon dans la sienne. */
+function poserLeChoix(get: Get, set: Set, bete: Bete, naissance: NaissanceEnCours, spec: Pick<ChoiceSpec, 'kind' | 'label' | 'options' | 'defaultChoice'>): void {
+  const purpose = revealPurpose('sequence', false)(get());
+  const step = choiceStep({
+    ...spec, id: idDansLaSequence(get, `${spec.kind}-${bete.uid}`, purpose), actorId: bete.ownerId, icon: 'mecanique/invocation',
     stakeRule: regleDe(bete, naissance), meta: { naissance, differeLaSuite: true },
-  }), revealPurpose('sequence', false));
+  });
+  if (step) openSequence(get, set, { title: t('step.naissanceDuFamilier', { animal: dataLabel(possessionLabel(bete, get().catalogue)) }), icon: 'mecanique/invocation', purpose, steps: [step] });
 }
 
 const nommer = (categorie: 'skills' | 'talents', refs: readonly RefDesignee[], cat: Catalogue): string =>
   refs.map((r) => refLabel(categorie, r, undefined, cat)).join(', ');
 
 /** Le premier choix : garder ce que propose `choixProposes`, ou choisir. ADE3 68 l.41 ; VDM 13 l.424, l.497 */
-function proposerLaNaissance(set: Set, bete: Bete, naissance: NaissanceEnCours, cat: Catalogue): void {
+function proposerLaNaissance(get: Get, set: Set, bete: Bete, naissance: NaissanceEnCours): void {
+  const cat = get().catalogue;
   const { plus5, plus3, talents, armes } = choixProposes(bete, cat, naissance.creation);
-  poserLeChoix(set, bete, naissance, {
+  poserLeChoix(get, set, bete, naissance, {
     kind: 'naissanceDuFamilier', label: t('step.naissanceDuFamilier', { animal: dataLabel(possessionLabel(bete, cat)) }), defaultChoice: 'garder',
     options: [
       {
@@ -122,7 +125,7 @@ function choisirOuNaitre(get: Get, set: Set, bete: Bete, naissance: NaissanceEnC
   const { emplacement, options, defaut } = suivant;
   const libelle = (cle: string): string => (emplacement === 'taille' ? SIZE_LABEL[cle as SizeCategory]
     : refLabel(emplacement === 'talents' ? 'talents' : 'skills', parseRefKey(cle), undefined, cat));
-  poserLeChoix(set, bete, naissance, {
+  poserLeChoix(get, set, bete, naissance, {
     kind: 'choixDeNaissance', label: t(`step.choixDeNaissance.${emplacement}`, { animal: dataLabel(possessionLabel(bete, cat)) }),
     options: options.map((key) => (emplacement === 'armes' ? optionDArme(key, cat) : { key, label: dataLabel(libelle(key)) })), defaultChoice: defaut,
   });
@@ -136,7 +139,7 @@ const DONS = RESERVES_CEDEES.flatMap((de) => RESERVES_CEDEES.map((vers) => ({ cl
  *  manqué n'en coûte aucun (maison). VDM 13 l.420 */
 function proposerUnPoint(get: Get, set: Set, bete: Bete, naissance: NaissanceEnCours): void {
   const maitre = maitreDe(get(), bete);
-  poserLeChoix(set, bete, naissance, {
+  poserLeChoix(get, set, bete, naissance, {
     kind: 'cederAuFamilier', label: t('step.cederAuFamilier', { animal: dataLabel(possessionLabel(bete, get().catalogue)) }), defaultChoice: 'rien',
     options: [{ key: 'rien', label: t('opt.cederAuFamilier.rien') }, ...DONS.map(({ cle, de, vers }) => {
       const stock = valeurDeLaReserve(maitre, de);
@@ -154,7 +157,7 @@ function cederUnPoint(get: Get, set: Set, bete: Bete, naissance: NaissanceEnCour
   const { catalogue, forgerUnId } = get();
   const don = DONS.find((d) => d.cle === cle);
   if (!don) {
-    proposerLaNaissance(set, bete, naissance, catalogue);
+    proposerLaNaissance(get, set, bete, naissance);
     return [];
   }
   const maitre = structuredClone(maitreDe(get(), bete));
@@ -204,7 +207,7 @@ export function crochetDuLien(get: Get, set: Set): Required<Pick<OpsCtx, 'onBete
       }
       const naissance: NaissanceEnCours = { bete: bete.uid, pris: [], trait: op.trait.id };
       if (!tenuParUnHumain(get(), bete.ownerId)) return naitre(get, set, bete, naissance, choixProposes(bete, catalogue));
-      proposerLaNaissance(set, bete, naissance, catalogue);
+      proposerLaNaissance(get, set, bete, naissance);
       return [];
     },
   };

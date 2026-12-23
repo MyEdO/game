@@ -305,10 +305,10 @@ function jouerPuis(get: Get, set: Set, lanceur: Combatant, sort: SpellData, flow
   cloturer(get, set, comptePorteursDeSuite(get()) > avant ? MAIN_RENDUE : undefined, suite);
 }
 
-/** Ouvre le choix `spec` du lanceur du Rituel `rituel`, dans la séquence de son Incantation. */
+/** Ouvre le choix `spec` du lanceur du Rituel `rituel`, dans la séquence du Rituel. */
 function ouvrirLeChoix(get: Get, set: Set, rituel: RituelEnCours, spec: Pick<ChoiceSpec, 'kind' | 'label' | 'options' | 'defaultChoice'>): void {
   const step = choiceStep({ ...spec, id: idDansLaSequence(get, spec.kind, 'combat'), actorId: rituel.lanceurId, icon: 'mecanique/invocation', meta: { rituel, differeLaSuite: true } });
-  if (step) openSequence(get, set, { title: t('step.incantation'), icon: 'mecanique/invocation', purpose: 'combat', steps: [step] });
+  if (step) openSequence(get, set, { title: t('step.rituel'), icon: 'mecanique/invocation', purpose: 'combat', steps: [step] });
 }
 
 /** Un tour de la boucle du Rituel `sort`, `lu` à son NI : focaliser, incanter, ou renoncer. Sans joueur, focaliser tant qu'il
@@ -351,7 +351,7 @@ function poursuivreLeRituel(get: Get, set: Set, c: Extract<Cloture, { verbe: 'po
   const lu = garanti(effectiveSpellOf({ spellId: sort.id, ...(rituel.grimoire ? { support: { uid: carriedGrimoire(lanceur)?.uid ?? '', grimoire: true as const } } : {}) }, lanceur, cat), sort.id, 'Rituel');
   if (c.etape === 'tour' || refusDeFocalisation(lanceur, lu, cat)) return ouvrirLeTour(get, set, lanceur, cible, sort, lu, rituel);
   const step = etapeDeFocalisation(get, lanceur, lu, rituel);
-  if (step) openSequence(get, set, { title: t('fenetre.focalisation'), purpose: 'combat', steps: [step] });
+  if (step) openSequence(get, set, { title: t('step.rituel'), icon: 'mecanique/invocation', purpose: 'combat', steps: [step] });
 }
 
 /** Joue un choix d'avant paiement (`choisirAvantDePayer`) : `renoncer` clôt sans rien coûter ; sinon `suite` rend le Rituel

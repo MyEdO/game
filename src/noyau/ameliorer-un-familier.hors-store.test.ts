@@ -146,6 +146,9 @@ describe('le familier visé (VDM 02 l.783)', () => {
     const maitre = poser([SORTS], [], animauxOrdinaires);
     banc.actions.fenetreChoisir('interlude', 'activite', AMELIORER(), maitre.id);
     expect(animaux(maitre.id)).toEqual([betes()[0].uid]);
+    const { composition, pratiquer: geste } = interludeEnVue(g())!.heros.find((h) => h.id === maitre.id)!;
+    expect(composition.find((c) => c.axe === 'animal')!.libelle).toBe('Familier');
+    expect(humanizeRefus(geste!.refus, cat())).toBe('Choisissez un familier.');
     pratiquer(g, maitre.id, AMELIORER(), { animalUid: 'lie' });
     expect(g().pendingTest).toBeNull();
     expect(refusDeLActivite(g(), 'lie', activityById('learn', cat())!)).toMatchObject({ motif: 'activiteHorsDuFamilier' });

@@ -7596,7 +7596,7 @@ export function openCastCascade(get: Get, set: SetFn, caster: Combatant): boolea
   if (pc && groupe) set({ pendingCast: { ...pc, soutien: groupe.propose.support } });
   const step = hostStep(get, { ...hoteDIncantation(get, caster, idDansLaSequence(get, `incantation-${caster.id}`, 'combat')), ...(groupe ? { candidats: groupe.candidats } : {}) });
   if (!step) return false;
-  openSequence(get, set, { title: tr('step.incantation'), icon: 'action/incanter', purpose: 'combat', steps: [step] });
+  openSequence(get, set, { title: tr(pc?.rituel ? 'step.rituel' : 'step.incantation'), icon: 'action/incanter', purpose: 'combat', steps: [step] });
   return true;
 }
 

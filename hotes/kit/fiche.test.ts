@@ -69,7 +69,7 @@ const localisation = (id: string, nom: string, [souple, flexible, rigide]: (read
   puce('couche/rigide', 'Rigide', rigide?.[1] ?? null, rigide?.[0] ?? `localisation/${id}/rigide`), puce('pa', 'PA', String(pa)),
 ]);
 
-function afficher(objet?: Entite) {
+function afficher(objet?: Entite, reste: Element[] = []) {
   const veste = ['veste', 'Veste de cuir'] as const;
   const possessions = entite('possessions', 'Possessions', [
     entite('armure', 'Armure portée', [
@@ -81,7 +81,7 @@ function afficher(objet?: Entite) {
   ]);
   const page = document.createElement('main');
   page.innerHTML = ficheDuHeros({
-    'fiche.porteur': [entite('berta', 'Berta', [])], 'fiche.sections': [{ ...entite('section/possessions', 'Possessions', []), page: possessions }],
+    'fiche.porteur': [entite('berta', 'Berta', [])], 'fiche.sections': [{ ...entite('section/possessions', 'Possessions', [ligne('sac', 'Sac à dos'), ligne('dague', 'Dague'), ...reste]), page: possessions }],
     'fiche.objet': objet ? [objet] : [],
   }, dessins);
   return page;
@@ -121,6 +121,27 @@ describe('les possessions de la fiche du héros (#6916)', () => {
       ['attaques', 'sections-du-heros/onglet-1'], ['competences', 'sections-du-heros/onglet-2'], ['talents', 'sections-du-heros/onglet-3'], ['possessions', 'sections-du-heros/onglet-4']]);
   });
 
+  it('chaque bien se dessine en ligne : sa presse ouvre son dossier, sa plaque sa fiche ; chaque mention sous son titre (#7465)', () => {
+    const bouton = (id: string, libelle: string, fiche: { porteur: string; objet?: string }): Bouton => ({ ...ligne(id, libelle), id, jeu: { fiche } });
+    const dossier = (uid: string) => bouton(`dossier/${uid}`, 'Ouvrir le dossier', { porteur: 'berta', objet: `bien/${uid}` });
+    const page = afficher(undefined, [
+      entite('bien/rex', 'Rex', [puce('nature', 'Bête', null), dossier('rex'), bouton('fiche/rex', 'Fiche', { porteur: 'rex' }), puce('lieu', 'Lieu', 'Bögenhafen'), puce('charge', 'Charge', '0 / 20'), puce('blessures', 'Blessures', '4 / 5'), puce('moral', 'Moral', '3')]),
+      entite('bien/charrette', 'Charrette', [puce('nature', 'Véhicule', null), dossier('charrette')]),
+      puce('mention/personne', 'Personnes', 'Deux domestiques, Un cocher'),
+    ]);
+    const groupes = [...page.querySelectorAll<HTMLElement>('.inventaire > .liste [data-groupe]')];
+    expect(groupes.map((g) => [g.dataset.groupe, g.querySelector('.rub')!.textContent])).toEqual([
+      ['porte', 'Porté'], ['vrac', 'En vrac et rangé'], ['biens', 'Animaux et autres biens'], ['mention/personne', 'Personnes'],
+    ]);
+    expect(groupes[3].querySelector('.lignes')!.textContent).toBe('Deux domestiques, Un cocher');
+    const lignes = [...groupes[2].querySelectorAll<HTMLElement>('.ligne-de-liste')];
+    expect(lignes.map((l) => [l.querySelector('.n > span')!.textContent, l.querySelector('.precision')!.textContent, l.querySelector('.raison')?.textContent, l.dataset.apercu && JSON.parse(l.dataset.apercu).faits])).toEqual([
+      ['Rex', 'Bête · Bögenhafen', 'Blessures 4 / 5', 'Charge 0 / 20 · Moral 3'], ['Charrette', 'Véhicule', undefined, undefined],
+    ]);
+    expect(lignes.map((l) => jeuDuClic(l))).toEqual([{ fiche: { porteur: 'berta', objet: 'bien/rex' } }, { fiche: { porteur: 'berta', objet: 'bien/charrette' } }]);
+    expect(lignes.map((l) => { const fiche = l.querySelector<HTMLElement>('.plaque'); return fiche && jeuDuClic(fiche); })).toEqual([{ fiche: { porteur: 'rex' } }, null]);
+  });
+
   it('la liste tient ce qui est porté d’autre et le vrac ; le volet tient sa place à droite, ouvert comme fermé', () => {
     expect([...afficher().querySelectorAll('.inventaire > .liste [data-groupe]')].map((g) => (g as HTMLElement).dataset.groupe)).toEqual(['porte', 'vrac']);
     expect(afficher().querySelector('.page-a-volet > .colonne-du-volet > .chose-ouverte')?.classList.contains('sans')).toBe(true);
@@ -138,6 +159,17 @@ describe('les Augmentations et le volet de la fiche du héros (#7066)', () => {
       { ...puce('carriere', 'Soldat', null, 'carriere'), ton: 'reussite' }, puce('espece', 'Humain', null, 'espece'), { ...puce('etat/sonne', 'Sonné', '1', 'etat/sonne'), ton: 'reussite' },
     ])] }, dessins));
     expect(['carriere', 'espece', 'etat/sonne'].map((id) => page.querySelector(`[data-id="${id}"]`)!.classList.contains('choisie'))).toEqual([true, false, true]);
+  });
+
+  it('le don de PX du propriétaire tient en tête de la colonne du volet, hors de l’identité ; le renvoi au Compendium sur le rang des PX (#7465)', () => {
+    const page = fiche({ 'fiche.porteur': [entite('rex', 'Rex', [
+      puce('experience', 'PX', '20'), bouton('renvoi', 'Compendium', null), { ...puce('proprietaire', 'Propriétaire', 'Berta'), jeu: { fiche: { porteur: 'berta' } } }, puce('proprietaire/px', 'PX du propriétaire', '300'),
+      { type: 'formulaire', id: 'donner-des-px', libelle: 'Donner des PX', verbe: 'donnerDesPx', champs: [], refus: null, focus: false },
+    ])] });
+    const ids = (sel: string) => [...page.querySelectorAll<HTMLElement>(`${sel} [data-id]`)].map((e) => e.dataset.id);
+    expect(ids('.colonne-du-volet > .tenue')).toEqual(['proprietaire', 'proprietaire/px', 'donner-des-px']);
+    expect(ids('.identite-du-heros .avoirs')).toEqual(['experience', 'renvoi']);
+    expect(ids('.identite-du-heros')).not.toContain('donner-des-px');
   });
 
   it('un État du porteur et un Atout d’une arme sont des mentions : l’État à la cire et son niveau, l’ouvert choisi, chacun son geste et son aperçu', () => {

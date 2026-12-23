@@ -354,7 +354,7 @@ const ECHANTILLON: { [M in MotifRedige]: readonly [Omit<RefusDuMotif<M>, 'motif'
   ambitionSansOrdres: [{ lieu: MULE, compagnie: HILDA, ambition: 'absente', profil: 'absent' }],
   choixAFaire: [
     { choix: 'ouvrage' }, { choix: 'capacite' }, { choix: 'batiment' }, { choix: 'contact' }, { choix: 'dieu' }, { choix: 'benediction' }, { choix: 'etablissement' }, { choix: 'possession' },
-    { choix: 'creancier' }, { choix: 'competence' }, { choix: 'sourceARelever' }, { choix: 'depot' }, { choix: 'talent' }, { choix: 'entrainement' }, { choix: 'animal' },
+    { choix: 'creancier' }, { choix: 'competence' }, { choix: 'sourceARelever' }, { choix: 'depot' }, { choix: 'talent' }, { choix: 'entrainement' }, { choix: 'animal' }, { choix: 'familier' },
     { choix: 'discipline' },
   ],
   creationInachevee: [

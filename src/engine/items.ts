@@ -1822,7 +1822,7 @@ export function hydratePoste(a: AuthoredShipPoste, uidDeLaPlace: string, cat: Ca
  *  un slot (`objetDeSlot`, seul filtre) : le 1er = meilleure arme de mêlée, et sous une arme à 1 main un
  *  bouclier en secondaire, sinon une 2e arme éligible (`isOffHandEligible`) ; le 2nd = 1re arme à distance
  *  (sinon vide) et, sous elle éligible à la paire et tenue à 1 main, une autre arme à distance éligible en
- *  secondaire (LDB 14 l.138).
+ *  secondaire (LDB 14 l.138). Sans aucune arme, un seul set, vide.
  *  Chaque arme restante nommée par le profil reçoit son propre set. Idempotent.
  *  Le libellé d'un set est DÉRIVÉ de son contenu à l'affichage (`loadoutLabel`). */
 export function ensureDefaultLoadout(c: Combatant, cat: Catalogue = catalogueDuProcessus()): void {
@@ -1848,7 +1848,7 @@ export function ensureDefaultLoadout(c: Combatant, cat: Catalogue = catalogueDuP
     const secondaire = ranged.find((i) => i.uid !== tir.uid && isOffHandEligible(i, cat, sangle));
     if (secondaire) set2.secondaire = secondaire.uid;
   }
-  c.loadouts = [set1, set2];
+  c.loadouts = set1.main || set2.main ? [set1, set2] : [set1];
   c.activeLoadoutId = (set1.main ? set1 : set2.main ? set2 : set1).id;
 
   const armesDeFiche = new Set(c.traits?.map(uidDeLArmeDuTrait));

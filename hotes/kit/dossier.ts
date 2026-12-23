@@ -76,20 +76,26 @@ const enSaisie = (f: Formulaire) => {
   return `<form ${designe('formulaire', f.id)} data-verbe="${esc(f.verbe)}" data-a="ecrit">${f.champs.map((c) => (c === s ? saisieALaPlace(s, champ('', '', { valeur: s.valeur, enSaisie: true })) : saisie(c))).join('')}</form>`;
 };
 
-/** L'identité du bien : son buste, son nom (en saisie quand son formulaire `renommer` est pressé ou tient le focus), son
- *  modèle, sa nature et son propriétaire, sa longueur et son prix, le rond qui le renomme ; ses deux premières jauges en
- *  mesures ; ses compteurs nommés (`Entite.compteurs`) sous le filet. */
-function identite(bien: Entite, infos: Entite, renommer: Formulaire | undefined, pressee: string, d: DessinsDeLHote): string {
+/** Le porteur dont les gestes `gestes` du bien ouvrent la fiche (`fiche/<uid>`), que l'hôte sait dessiner (`d.portrait`,
+ *  `d.figurine`) ; aucun pour un véhicule, un navire ou une bête hors de vue. MyEdO/game#7465 */
+const porteurDe = (gestes: readonly Element[]) => gestes.find((g) => g.type === 'bouton' && g.id.startsWith('fiche/'))?.id.slice('fiche/'.length);
+
+/** L'identité du bien : le portrait de son porteur `porteur`, sinon son buste, son nom (en saisie quand son formulaire
+ *  `renommer` est pressé ou tient le focus), son modèle, sauf celui d'un porteur qui répète ce nom, sa nature et son
+ *  propriétaire, sa longueur et son prix, le rond qui le renomme ; ses deux premières jauges en mesures ; ses compteurs
+ *  nommés (`Entite.compteurs`) sous le filet. */
+function identite(bien: Entite, infos: Entite, renommer: Formulaire | undefined, porteur: string | undefined, pressee: string, d: DessinsDeLHote): string {
   const els = infos.elements;
   const saisie = !!renommer && (renommer.focus || pressee === renommer.id);
   const proprietaire = puceDe(els, 'proprietaire');
+  const modele = puceDe(els, 'modele')?.valeur ?? '';
   const lignes = [
-    esc(puceDe(els, 'modele')?.valeur ?? ''),
+    ...(porteur && modele === bien.nom ? [] : [esc(modele)]),
     `${esc(puceDe(els, 'nature')?.libelle ?? '')}${proprietaire?.valeur ? ` ${de(esc(proprietaire.valeur))}` : ''}`,
     [puceDe(els, 'longueur')?.libelle, puceDe(els, 'prix')?.valeur].filter(Boolean).map(esc).join(separateur()),
     ...(renommer ? [`<div class="renommer${saisie ? ' en-saisie' : ''}">${rond(d.icone('interface/editer'), esc(renommer.libelle), `${designe('formulaire', renommer.id)} data-a="presse" aria-pressed="${saisie}"`, 'menu', { arme: saisie })}<span class="rubrique">${esc(renommer.libelle)}</span></div>`] : []),
   ];
-  const tete = `<div class="tete">${busteDe(formeDe(els), d, 'affiche')}<div class="q">${nom({ texte: saisie && renommer ? enSaisie(renommer) : esc(bien.nom), taille: 'grand', cle: 'nom' })}${lignes.map((l) => `<div class="l">${l}</div>`).join('')}</div></div>`;
+  const tete = `<div class="tete">${porteur ? d.portrait(porteur, 'affiche') : busteDe(formeDe(els), d, 'affiche')}<div class="q">${nom({ texte: saisie && renommer ? enSaisie(renommer) : esc(bien.nom), taille: 'grand', cle: 'nom' })}${lignes.map((l) => `<div class="l">${l}</div>`).join('')}</div></div>`;
   const compteurs = (infos.compteurs ?? []).map((c) => `<div class="reserve">${disque(Number(c.valeur), { taille: 'grand' })}${rubrique({ texte: esc(c.libelle) })}</div>`).join('');
   return cadreA(CADRES.identite, auxPlaces('identite', {
     tete, mesures: els.filter((e): e is Jauge => e.type === 'jauge').slice(0, 2).map(mesureDe).join(''),
@@ -102,10 +108,12 @@ const profil = (p: Entite) => auRect(CADRES.profil, cadre(p.elements.filter((e):
   `<div class="c"${apercuDe(c.apercu ?? (c.detail ? { nom: esc(c.detail) } : undefined))}><span class="ab">${esc(c.libelle)}</span><span class="v">${esc(c.valeur ?? '–')}</span></div>`).join(''),
 { fond: 'parchemin', ruban: esc(p.nom), classe: 'bande', attrs: 'id="bande" data-piece="profil"' }));
 
-/** La figure dans sa niche : la silhouette de la forme, un serviteur en pied, ou le dessin du modèle. */
-function figure(icone: Icone | undefined, d: DessinsDeLHote): string {
+/** La figure dans sa niche : le porteur `porteur` en pied, un serviteur en pied, sinon la silhouette de la forme
+ *  ou le dessin du modèle. */
+function figure(icone: Icone | undefined, porteur: string | undefined, d: DessinsDeLHote): string {
   const cle = icone && DESSIN_DE_LA_FORME[icone.id.slice('figure/'.length)];
-  const dessin = cle ? figures[cle] : icone?.id === 'figure/serviteur' ? `<svg viewBox="0 0 240 520">${pionDuDecor(d, 120, 420, 290, 'artisan')}</svg>` : picto(d.icone(icone?.icone ?? 'ressource/bourse'), 96);
+  const pion = porteur || icone?.id === 'figure/serviteur' ? pionDuDecor(d, 120, 420, 290, 'artisan', porteur) : '';
+  const dessin = pion ? `<svg viewBox="0 0 240 520">${pion}</svg>` : cle ? figures[cle] : picto(d.icone(icone?.icone ?? 'ressource/bourse'), 96);
   return cadreA(CADRES.figure, `<div class="niche laiton"><div>${dessin}</div></div>`, { fond: 'bois', classe: 'figure', attrs: 'id="figure" data-piece="figure"' });
 }
 
@@ -242,12 +250,13 @@ export function dossier(z: Partial<ZonesDeLEcran>, d: DessinsDeLHote, o: { press
     + (abandonne ? abandon(abandonne, volets.find((v) => v.id === 'volet/etat')) : '');
   const tetes = onglets(volets.map((v, k) => [`onglet-${k + 1}`, esc(v.libelle)]), `onglet-${volets.indexOf(ouvert!) + 1}`,
     { place: (id) => `${aLaPlace('sections', id, 'dossier')} ${joue(volets[Number(id.slice('onglet-'.length)) - 1]!.jeu)}` });
+  const porteur = porteurDe(gestes);
   const retour = elementDe<Bouton>(bien.elements, 'bouton', 'retour');
   const heros = z['groupe.heros'] ?? [];
   const cadres = [
-    identite(bien, infos, gestes.find((g): g is Formulaire => g.type === 'formulaire' && g.id === 'renommer'), pressee, d),
+    identite(bien, infos, gestes.find((g): g is Formulaire => g.type === 'formulaire' && g.id === 'renommer'), porteur, pressee, d),
     profil(partie('profil') ?? { ...infos, elements: [] }),
-    figure(formeDe(infos.elements), d),
+    figure(formeDe(infos.elements), porteur, d),
     auRect(CADRES.sections, cadre(defile(blocs, { liste: true }), { fond: 'parchemin', classe: 'dossier', tete: tetes, attrs: 'id="f-sections" data-piece="sections"' })),
     heros.length ? bandeauDesHeros(heros.map((e) => ({ ...e, elements: e.elements.map((x) => (x.type === 'bouton' ? { ...x, presse: false } : x)) })), d) : '',
     retour ? croix(d.icone('interface/fermer'), `data-piece="fermer" ${gesteDuBouton(retour)}`) : '',

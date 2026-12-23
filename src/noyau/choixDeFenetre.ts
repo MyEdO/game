@@ -715,21 +715,24 @@ export const OUVERTS_DU_CHOIX = {
       valeur: (x) => x.cle, libelle: (x, cat) => libelleDePsy(x.trait.type, x.trait.cible, undefined, cat),
     }),
     // LDB 23 l.130 ; ADE3 70 l.17 ; VDM 02 l.783
-    animal: reglage('interlude', 'animal', valeursDeLaCible('animal', {
-      lue: duCatalogue, valeur: (bete) => bete.uid, libelle: possessionLabel,
-      liste: (h, def, s, c, cat) => {
-        if (def.resolver === 'dressageAnimal') return ciblesDeDressage(s, h, def).map((x) => x.bete);
-        if (opsDeReussite(def)?.some((o) => o.op === 'activiteOfferte' && o.auFamilier)) return animauxDuHeros({ ...s, catalogue: cat }, h, { auFamilier: true });
-        const rituel = rituelCompose(def, c, cat);
-        return rituel ? betesDuRituel({ ...s, catalogue: cat }, h, rituel).map((x) => x.bete) : [];
-      },
-    }), (s, pid, cat) => {
+    animal: (s, pid, cat) => {
       const lu = composee(s, pid, duCatalogue, cat);
       const rituel = lu && rituelCompose(lu.def, lu.c, cat);
-      if (!lu || !rituel?.ritual?.beteEnHarmonie || lu.c.cibles.animalUid) return lu?.c.cibles.animalUid ?? null;
-      const visee = cibleDuRituel({ ...s, catalogue: cat }, lu.h, rituel);
-      return 'cible' in visee ? visee.cible.id : null;
-    }),
+      const auFamilier = lu && opsDeReussite(lu.def)?.some((o) => o.op === 'activiteOfferte' && o.auFamilier);
+      const lue = reglage('interlude', 'animal', valeursDeLaCible('animal', {
+        lue: duCatalogue, valeur: (bete) => bete.uid, libelle: possessionLabel,
+        liste: (h, def) => {
+          if (def.resolver === 'dressageAnimal') return ciblesDeDressage(s, h, def).map((x) => x.bete);
+          if (auFamilier) return animauxDuHeros({ ...s, catalogue: cat }, h, { auFamilier: true });
+          return rituel ? betesDuRituel({ ...s, catalogue: cat }, h, rituel).map((x) => x.bete) : [];
+        },
+      }), () => {
+        if (!lu || !rituel?.ritual?.beteEnHarmonie || lu.c.cibles.animalUid) return lu?.c.cibles.animalUid ?? null;
+        const visee = cibleDuRituel({ ...s, catalogue: cat }, lu.h, rituel);
+        return 'cible' in visee ? visee.cible.id : null;
+      })(s, pid, cat);
+      return auFamilier ? { ...lue, libelle: t('verbe.interlude.animal.familier') } : lue;
+    },
     discipline: cibleDuCatalogue('discipline', 'disciplineId', {
       liste: (h, def, s, c) => (def.resolver === 'dressageAnimal'
         ? ciblesDeDressage(s, h, def).find((x) => x.bete.uid === c.cibles.animalUid)?.disciplines ?? [] : []),
