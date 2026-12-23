@@ -30,6 +30,7 @@ import type { SignalDuPort } from '../data/schemas/defs/naval-ports';
 import type { SequencePotOutcome } from './sequenceVocab';
 import type { ExposureLevel } from './corruption';
 import type { Dir8 } from '../geometry/dir8';
+import type { Echelle } from '../geometry/grid';
 import type { Effect } from '../data/schemas/defs-scenes/effets';
 import type { RegleOptionnelleId } from './policy';
 import type { HealMode } from './healing';
@@ -531,7 +532,7 @@ export type RaisonDuRefus =
   | { motif: 'marqueQuiInterdit'; marque: NomDeDonnee }
   | { motif: 'adversaireTropNombreux'; engages: number; max: number }
   | { motif: 'projectileSansCible' | 'sansLigneDeVue'; sort: { id: string } }
-  | { motif: 'sortHorsDePortee' | 'zoneHorsDePortee'; sort: { id: string }; portee: number }
+  | { motif: 'sortHorsDePortee' | 'zoneHorsDePortee'; sort: { id: string }; portee: number; echelle?: Echelle }
   | { motif: 'incantationBloquee' | 'priereBloquee'; qui: NomDeDonnee; par: NomDeDonnee }
   | { motif: 'talentDePriereManquant'; qui: NomDeDonnee; talent: 'beni' | 'invocation' }
   | { motif: 'talentRetireParLePeche'; qui: NomDeDonnee; talent: 'beni' | 'invocation'; culte: { id: string }; peche: number; seuil: number }
@@ -601,7 +602,7 @@ export type RaisonDuRefus =
   | { motif: 'pasLaMain' | 'doitSeDesengager' | 'paroiTropDifficile' | 'sommetInaccessible' | 'arriveeOccupee' | 'sauteurPasDebout'
       | 'meneurPasDebout'; qui: NomDeDonnee }
   | { motif: 'piedATerreRequis'; action: { id: string } }
-  | { motif: 'mouvementInsuffisant'; qui: NomDeDonnee; cout: number; geste: 'grimper' | 'enjamber' | 'sauter' | 'seSuspendre' }
+  | { motif: 'mouvementInsuffisant'; qui: NomDeDonnee; cout: number; echelle?: Echelle; geste: 'grimper' | 'enjamber' | 'sauter' | 'seSuspendre' }
   | { motif: 'testSansAction'; qui: NomDeDonnee; test: 'escalade' | 'chute' }
   | { motif: 'horsDePas' | 'formationAvantLeCombat' | 'herosVivantAttendu' | 'meneurEnCombat' | 'sautHorsDeLaCaseDuGroupe'
       | 'aucunSautVersLaCase' | 'accesHorsDePortee' | 'accesDejaOuvert' | 'corpsDansLaPorte' }
@@ -866,7 +867,7 @@ export type GesteJoue =
   | { verbe: 'utiliser'; objet: ObjetTenu }
   | { verbe: 'degainer'; armes: readonly ObjetTenu[] }
   | { verbe: 'servirLaPiece' | 'quitterLaPiece'; piece: ObjetTenu }
-  | { verbe: 'courir'; cases: number; court?: true }
+  | { verbe: 'courir'; cases: number; echelle?: Echelle; court?: true }
   | { verbe: 'seDesengager'; voie: 'plusPetits' | 'couvert' }
   | { verbe: 'seDesengager'; voie: 'fuite'; cible: Designe }
   | { verbe: 'seDesengager'; voie: 'esquive'; cible: Designe; reussi: boolean }
@@ -877,7 +878,7 @@ export type GesteJoue =
   | { verbe: 'agirEnPremier'; rapide?: true }
   | { verbe: 'franchir'; passage: 'escalade' | 'rebord' }
   | { verbe: 'virerDeBord'; cap: Dir8 }
-  | { verbe: 'avancer'; cases: number; cap: Dir8 }
+  | { verbe: 'avancer'; cases: number; echelle?: Echelle; cap: Dir8 }
   | { verbe: 'accepterLOffre'; offre: PlayerText; lieu?: PlayerText }
   | { verbe: 'sAsseoir' | 'seLever' | 'fouiller' | 'monterLaTente' | 'continuerAPied' | 'refuserLeTribut' | 'abandonnerLaManche' | 'effacerUneChouette' }
   | { verbe: 'troquer'; objet: ObjetTenu; contre: readonly [ObjetTenu, ...ObjetTenu[]] }

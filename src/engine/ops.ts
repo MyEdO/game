@@ -216,6 +216,7 @@ import { applyActiveEffect, EFFET_DU_RABAIS_D_INTERMEDE } from './effetsActifs';
 import { champDuTirage, cleDeDe, desDeclaresDe, hauteurDeChute, modificateurDeTirage, nombreDeTirages, type DeDeclare } from './faitsDOp';
 import { nomDe } from './nom';
 import { varierLaReserve } from './talentEffects';
+import type { Echelle } from '../geometry/grid';
 
 export { applyActiveEffect } from './effetsActifs';
 export { resolveFormula } from './formule';
@@ -1325,7 +1326,7 @@ export type RaisonSansObjet =
   /** La zone persistante n'a nulle part où se poser. */
   | { motif: 'zoneSansPlace' }
   /** Aucune case libre pour l'invocation. */
-  | { motif: 'invocationSansCase' }
+  | { motif: 'invocationSansCase'; echelle?: Echelle }
   /** L'invocation de `invoque` dont le nombre tombe à zéro. DSLF 060 l.23 */
   | { motif: 'invocationSansRenfort'; invoque: string }
   /** Aucune personne à désigner. */

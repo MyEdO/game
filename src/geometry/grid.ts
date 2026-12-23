@@ -32,6 +32,13 @@ export function echelleDe(scene: { metresPerTile?: number; deplacement?: 'libre'
   return scene?.deplacement === 'libre' ? { metresParUnite: metres } : metres;
 }
 
+/** L'échelle que porte un fait chiffré dans l'unité du plan de `scene` : la sienne quand elle est continue, rien sur des
+ *  cases. */
+export function echelleDuFait(scene: Parameters<typeof echelleDe>[0]): { echelle?: Echelle } {
+  const echelle = echelleDe(scene);
+  return estContinue(echelle) ? { echelle } : {};
+}
+
 /** Un trait de grille, en coordonnées de PROJECTION (le repère du viewBox qui l'affiche). */
 export interface GridLine {
   x1: number;

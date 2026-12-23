@@ -49,6 +49,9 @@ import {
   vehiculeDuCombattant,
   gestesDExploration,
   gestesDuMobileDuTour,
+  portesDuMobile,
+  rayonDuCorps,
+  reperesDuReleve,
   apercuDuPreview,
   couvertDeLApercu,
   jetsEnVue,
@@ -323,6 +326,8 @@ export interface CombattantProjete {
   vue: (VueDuVehicule & { sommet: number }) | null;
   /** Le côté de l'empreinte de son corps, en cases (`footprintN` : 2 pour un Grand). */
   empreinte: number;
+  /** Le rayon (m) de son corps (`rayonDuCorps`), sur une scène au déplacement libre. */
+  rayonM?: number;
   /** La créature du Bestiaire qu'il est (`creatureId`) ; `null` : un personnage ou un statbloc. */
   creature: string | null;
   /** Monture, le combattant qui la chevauche (`riderId`) ; `null` : personne. */
@@ -476,6 +481,8 @@ export interface TerrainEnVue {
   /** L'état dont la scène est au déplacement libre (`Scene.deplacement`), que l'hôte bâtit en 3D : ce terrain n'a alors
    *  aucune case. MyEdO/game#7456 */
   libre?: Jeu & { readonly catalogue: Catalogue };
+  /** Les drapeaux de cette scène, l'état de ses portes (`porteBatieOuverte`). */
+  drapeaux?: Scene['flags'];
 }
 
 /** Une offre de la vue : l'action, ses candidats ouverts comptés, son coût en mots, la part de l'économie du tour
@@ -735,6 +742,7 @@ function combattant(etat: EtatPourLaProjection, c: Combatant, actif: Combatant |
     vehicule,
     vue: vehicule && vueDuVehicule(vehicule, cat),
     empreinte: footprintN(c, cat),
+    ...(etat.scene?.deplacement === 'libre' && { rayonM: rayonDuCorps(c, sceneMetresPerTile(etat.scene), cat) }),
     creature: c.creatureId ?? null,
     cavalier: c.riderId ?? null,
     lanceur: (etat.battle && lanceurDeLaCorde(etat.battle, c.id)) ?? null,
@@ -896,15 +904,18 @@ const formesDeLaScene = (scene: Scene, cat: Catalogue) => formesRetenues(scene, 
 const terrainRetenu = memoParIdentiteEtDeps<Scene, TerrainEnVue>(memoByRef);
 
 const terrainLibreRetenu = memoParIdentiteEtDeps<object, TerrainEnVue>(memoByRef);
+const terrainAuxPortesRetenu = memoParIdentiteEtDeps<TerrainEnVue, TerrainEnVue>();
 
-/** Le terrain sans case de la scène libre `scene` (`TerrainEnVue.libre`), le même objet tant que son bâti et ses décors ne
- *  changent pas. */
-const terrainLibre = (etat: EtatPourLaProjection, scene: Scene, cat: Catalogue): TerrainEnVue =>
-  terrainLibreRetenu(scene.emprises ?? scene.layers, [scene.batiments, scene.quais, scene.pontons, scene.fleuve, scene.layers, cat, ...scene.entities.filter((e) => e.kind === 'prop')], () => ({
+/** Le terrain sans case de la scène libre `scene`, son `libre` le même objet tant que son bâti et ses décors ne changent
+ *  pas, sous les drapeaux de la scène. */
+function terrainLibre(etat: EtatPourLaProjection, scene: Scene, cat: Catalogue): TerrainEnVue {
+  const terrain = terrainLibreRetenu(scene.emprises ?? scene.layers, [scene.batiments, scene.quais, scene.pontons, scene.fleuve, scene.layers, cat, ...scene.entities.filter((e) => e.kind === 'prop')], () => ({
     w: 0, h: 0, metresParCase: sceneMetresPerTile(scene), cases: [], appareils: {}, cretes: [], hauteursParCouche: {}, coques: [], parLeMonde: [],
     aretes: [], motifs: {}, decors: [], toits: [], palier: ambientScalar(scene, etat.gameTime, etat.lightLevel, cat), lueurs: [],
     horsCarte: horsCarteEnVue(null, cat), zoneJouable: { x: 0, y: 0, w: 0, h: 0 }, libre: { ...etat, catalogue: cat },
   }));
+  return terrainAuxPortesRetenu(terrain, [scene.flags], () => ({ ...terrain, drapeaux: scene.flags }));
+}
 
 /** Les cases des pions que l'écran pose sur le plateau : le groupe (`casesDuGroupe`), et les autres, chaque combattant
  *  posé en vue (`combattantEnVue`) et chaque entité connue qui n'est pas un décor (`entitesConnues`).
@@ -1104,6 +1115,18 @@ export function casesAtteignables(etat: Jeu, monTour = etatDeLaBarre(etat).forme
   return (Object.entries(portees) as [string, Map<string, number>][]).flatMap(([zone, cases]) =>
     [...cases].map(([cle, cout]) => ({ zone, case: tileFromKey(cle), cout })).sort((a, b) => a.cout - b.cout || a.case.y - b.case.y || a.case.x - b.case.x));
 }
+
+/** Une porte du bâti que le mobile du tour touche : son geste (`gestesDuMobileDuTour`), le milieu de sa baie au repère de la
+ *  scène, sa largeur, et l'angle de son mur au plan (radians). */
+export interface PorteDuTour { libelle: string; geste: GesteDuNoyau; x: number; y: number; largeurM: number; angle: number }
+
+export const portesDuTour = (etat: EtatPourLaProjection): PorteDuTour[] =>
+  gestesDuMobileDuTour(etat).flatMap(({ libelle, gestes: [geste] }) => {
+    const portail = geste.verbe === 'actionnerLaPorte' && portesDuMobile(etat).find((p) => p.id === geste.args[0]);
+    if (!portail || 'edge' in portail) return [];
+    const { x, z, nx, nz, largeur: largeurM } = portail.porte;
+    return [{ libelle, geste, ...reperesDuReleve(etat.scene!).enScene({ x, y: z }), largeurM, angle: Math.atan2(-nx, nz) }];
+  });
 
 export type EtatPourLaProjection = Jeu & { readonly catalogue?: Catalogue };
 

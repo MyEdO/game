@@ -202,10 +202,11 @@ function valeursDeLActif(actif: Entite, rapides: boolean, adverse: boolean, d: D
   const pas = actif.elements.find((e): e is Entite => e.type === 'entite' && e.id === 'mouvement');
   const jetons = pas?.elements.filter((e) => e.type === 'puce') ?? [];
   const pleins = jetons.filter((e) => e.ton === 'reussite').length;
-  const rang = pas ? rangDePas({ pleins, total: jetons.length }) : '';
+  const reste = pas?.elements.find((e) => e.type === 'ligne' && e.id === 'reste') as Ligne | undefined;
+  const rang = jetons.length ? rangDePas({ pleins, total: jetons.length }) : '';
   const charge = actif.charge;
   const mouvement = (dessous: boolean) => (charge ? mesure(charge.libelle, charge.courant, charge.max, 'or')
-    : regle({ libelle: esc(pas?.nom ?? ''), valeur: `${pleins} / ${jetons.length}`, variante: 'mesure', format: 'nombre', ...(dessous ? { dessous: rang } : {}) }));
+    : regle({ libelle: esc(pas?.nom ?? ''), valeur: jetons.length ? `${pleins} / ${jetons.length}` : esc(reste ? `${reste.texte}` : ''), variante: 'mesure', format: 'nombre', ...(dessous ? { dessous: rang } : {}) }));
   const puce = (id: string) => actif.elements.find((e): e is Puce => e.type === 'puce' && e.id === id);
   const action = puce('action'), avantage = puce('avantage');
   const jetonDeLAction = action ? `<div class="jeton">${sceau(d.icone(DESSIN_DE_L_ACTION))}<div class="v"><span class="rubrique">${esc(action.libelle)}</span> <em>${esc(action.valeur ?? '')}</em></div></div>` : '';

@@ -8,14 +8,14 @@
  * (`ouvrirLeLieu`), puis les dénivelés qu'il borderait ailleurs à son étage (`gesteDeDenivele`), le plus proche de chaque libellé, du
  * plus proche au plus lointain. Ce qui ne se joue pas depuis sa case se rejoint par le chemin du groupe (`exploreMovePlan`), joué par
  * le clic de sa case (`cliquerLaCase`), comme un saut. En combat, le mobile du tour joue les dénivelés que borde sa case
- * (`gestesDuMobileDuTour`).
+ * (`gestesDuMobileDuTour`), et les portes du bâti qu'il touche.
  */
 import type { RaisonDuRefus } from '../engine/journal';
 import { positionDuGroupe } from './compagnies';
 import { refusDOuvrirLaCarte } from './travelFlow';
 import { aretesUtilisables, casesADenivele, GESTES_DEPLACANTS, type ContexteAretes } from './aretes';
 import { aretesOffertes, gesteDArete, gesteDeDenivele, gesteDeLArete, gestesDeplacantsOuverts } from './gesteDArete';
-import { cheminMarchable, marcheOuverte } from './marcheDuGroupe';
+import { cheminMarchable, marcheOuverte, portesDuMobile } from './marcheDuGroupe';
 import { offresDExploration } from './interactionsDExploration';
 import { estDebout, meneurDuMonde } from './monde/combatants';
 import { cheminsDuGroupe, exploreMovePlan, optionsDeCheminDuGroupe } from './monde/exploreNav';
@@ -54,14 +54,19 @@ const denivelesBordes = (ctx: ContexteAretes) =>
     return geste ? [{ arete, geste }] : [];
   });
 
-/** Les gestes d'arête du mobile du tour (`gesteDArete`) : les dénivelés que borde sa case, à son étage ; aucun hors
+/** Les gestes d'arête du mobile du tour (`gesteDArete`) : les dénivelés que borde sa case, à son étage, et les portes du
+ *  bâti à son contact (`portesDuMobile`) ; aucun hors
  *  combat ou le geste refusé. */
 export function gestesDuMobileDuTour(s: Jeu & Partial<CatalogueDeLaPartie>): GesteDExploration[] {
   if (s.mode !== 'battle') return [];
   const v = gesteDArete(s);
   if ('refus' in v) return [];
   const ctx = { scene: v.scene, visible: computeStateVisible(s), controleur: v.case, activeZ: v.case.z ?? 0, catalogue: catalogueDu(s) };
-  return denivelesBordes(ctx).map(({ arete, geste }) => ({ libelle: arete.libelle, gestes: [geste] }));
+  return [
+    ...denivelesBordes(ctx).map(({ arete, geste }): GesteDExploration => ({ libelle: arete.libelle, gestes: [geste] })),
+    ...portesDuMobile(s).flatMap((p): GesteDExploration[] => ('edge' in p ? []
+      : [{ libelle: t(p.kind === 'door-open' ? 'arete.porteOuverte' : 'arete.porteFermee'), gestes: [{ verbe: 'actionnerLaPorte', args: [p.id] }] }])),
+  ];
 }
 
 const estTransition = (e: Effect): e is Extract<Effect, { type: 'transition' }> => e.type === 'transition';
