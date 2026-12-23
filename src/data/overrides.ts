@@ -99,7 +99,7 @@ import {
   seaShanties,
   crewRoles,
   crewTestTypes,
-  shipStations,
+  stations,
   NAVAL_TRAITS,
   WATER_EXPOSURE,
   navalPorts,
@@ -262,7 +262,7 @@ const ARRAYS = {
   // Codex (splice en place) reste visible en jeu. Fichier `activities.json` (défaut), racine = le tableau.
   activities: ACTIVITIES,
   // #157 : catalogues de CONTENU app-owned (façade `index.ts` ou module dédié), exposés au Codex.
-  vehicles, celestialHouses, groups, psychologies, seaShanties, crewRoles, crewTestTypes, shipStations, navalTraits: NAVAL_TRAITS,
+  vehicles, celestialHouses, groups, psychologies, seaShanties, crewRoles, crewTestTypes, stations, navalTraits: NAVAL_TRAITS,
   montures: MOUNT_PROFILES, incidentsMonture: collectionVivanteDeVoyage('incidentsMonture'), problemesVehicule: collectionVivanteDeVoyage('problemesVehicule'),
   tavernGames: TAVERN_GAMES, obsessions: OBSESSIONS, merchants: MERCHANT_ARCHETYPES,
   structureCriticals: STRUCTURE_CRITICALS, traumas: datasetDe<typeof traumasDef>(RACINES_VIVANTES['traumas.json'] as object),

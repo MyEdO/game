@@ -682,7 +682,7 @@ describe('le journal rédige un Critique de coque (#4574)', () => {
     expect(redigerLEntree({ sorte: 'critiqueDeNavire', critique: { localisation: 'equipage', marin: fixtureText('Marin') } })).toBe('Équipage touché : Marin encaisse le coup.');
     expect(redigerLEntree(critique({ repliSansExpose: true }))).toBe(`Coup à l'Équipage, aucun marin exposé : le coup porte sur coque. ${tete}`);
     expect(redigerLEntree(critique({ stationsFermees: ['cale'] })))
-      .toBe(`${tete} Coup à l'Équipage sur ${refLabel('shipStations', { id: 'cale' })}, que ce bateau n'a pas : personne n'est touché.`);
+      .toBe(`${tete} Coup à l'Équipage sur ${refLabel('stations', { id: 'cale' })}, que ce bateau n'a pas : personne n'est touché.`);
   });
 
   it('la forme refuse une rangée sans sa table et une phrase à la place du Critique', () => {

@@ -1,6 +1,6 @@
 /**
- * Une manœuvre est octroyée par un Trait, quel que soit ce qui le donne (la créature, un Talent, un objet tenu, le véhicule
- * à bord duquel on est), s'ouvre par sa Condition, et se compte à son id. Fixtures déclarées au seam des datasets. #7491
+ * Une manœuvre est octroyée par un Trait, quel que soit ce qui le donne (la créature, un Talent, un objet tenu, la station
+ * tenue à bord d'un véhicule), s'ouvre par sa Condition, et se compte à son id. Fixtures déclarées au seam des datasets. #7491
  */
 import { beforeEach, describe, expect, it } from 'vitest';
 import { poserLeDataset } from '../../data/datasetDeTest.testkit';
@@ -57,7 +57,8 @@ poserLeDataset('trappings', (livre) => {
   const lame = (id: string, label: string, traits: string[]) => ({ ...modele, id, label, passive: traits.map((t) => ({ op: 'grantTrait', trait: { id: t } })) });
   return [...livre, lame(ARME, 'Lame', ['figure-de-test', 'fureur-de-test']), lame('baton-de-test', 'Bâton', [])] as never;
 });
-poserLeDataset('vehicles', (livre) => livre.map((v) => (v.id === 'diligence' ? { ...v, confereTrait: { id: 'figure-de-test' } } : v)) as never);
+poserLeDataset('stations', (livre) => [...livre, { id: 'banc-de-test', type: 'stations', label: 'Banc', desc: 'Fixture.', passive: [{ op: 'grantTrait', trait: { id: 'figure-de-test' } }], source: SOURCE }] as never);
+poserLeDataset('vehicles', (livre) => livre.map((v) => (v.id === 'diligence' ? { ...v, stations: [{ station: { id: 'banc-de-test' } }] } : v)) as never);
 
 let banc: Banc;
 let H: Combatant;
@@ -78,9 +79,11 @@ function armer(c: Combatant): void {
   c.activeLoadoutId = 'lame';
   recomputeLoadout(c);
 }
-/** Fait monter `c` à bord du char de fixture. */
+/** Fait prendre à `c`, l'actif, la station du char de fixture. */
 const embarquer = (c: Combatant): void => {
-  g().battle!.combatants.push(combattantDeTest({ id: 'char', kind: 'heros', creatureId: 'diligence', crewIds: [c.id] }));
+  g().battle!.combatants.push(combattantDeTest({ id: 'char', kind: 'heros', creatureId: 'diligence', bodyShape: 'vehicule', pos: { ...c.pos! } }));
+  poser();
+  g().prendreLaStation('char', 'banc-de-test');
 };
 const poser = () => banc.setState({ battle: { ...g().battle! } });
 /** Les cases de l'offre `id` de la barre, `[nom, refus]`. */
@@ -95,7 +98,7 @@ describe('la même manœuvre, d’où que vienne son Trait', () => {
     ['un Trait', () => { H.traits = [{ id: 'figure-de-test' }]; }],
     ['un Talent', () => { H.talents = [...H.talents, { talentId: 'ecole-de-test', times: 1 }]; }],
     ['une arme tenue', () => armer(H)],
-    ['un véhicule', () => embarquer(H)],
+    ['une station à bord', () => embarquer(H)],
   ];
   it.each(SOURCES)('%s : la technique se joue et se compte, l’attaque s’offre', (_nom, donner) => {
     expect([surSoi(), attaques()], 'témoin').toEqual([[], []]);
@@ -185,7 +188,7 @@ describe('la Condition d’ouverture', () => {
   it('l’IA ne met pas à sa file une attaque fermée', () => {
     E.traits = [{ id: 'escrime-de-test' }, { id: 'seconde-figure-de-test' }];
     poserLElan(E, 5);
-    const file = () => fileDesGratuites(g().battle!.combatants, E, g().catalogue).melee;
+    const file = () => fileDesGratuites(E, g().catalogue).melee;
     expect(file()).not.toContain('taille-de-test');
     expect(file()).toContain('griffe-de-test');
     armer(E);

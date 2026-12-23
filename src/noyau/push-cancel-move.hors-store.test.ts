@@ -91,6 +91,18 @@ describe('#199 — annulerLeDeplacement défait une poussée d’engin de siège
     expect(effetsDuJournal(), 'un Mouvement perdu par servant libre').toEqual([mouvementDe(s1, 1), mouvementDe(s2, 1)]);
   });
 
+  it('un occupant qui ne sert pas l’engin part avec lui, sans y perdre son Mouvement', () => {
+    const { chef, hull } = pushSetup();
+    hull.crewIds = ['passager'];
+    banc.getState().battle!.combatants.push(mkServant('passager', { ...hull.pos! }));
+    banc.getState().pousserLEngin();
+    banc.getState().cliquerLaCase(reachDest(chef.pos!));
+    const find = (id: string) => banc.getState().battle!.combatants.find((c) => c.id === id)!;
+    expect(find(hull.id).pos).not.toMatchObject({ x: 5, y: 5 });
+    expect(find('passager').pos).toEqual(find(hull.id).pos);
+    expect(find('passager').loseNextMovement).toBeUndefined();
+  });
+
   it('un servant déjà privé de son Mouvement ne le perd pas une seconde fois, et l’annulation ne lui rend que ce que la poussée lui a pris', () => {
     const { chef, s1, s2 } = pushSetup();
     const oups = { kind: 'regle', id: 'maladresse-tableau-des-oups' } as const;

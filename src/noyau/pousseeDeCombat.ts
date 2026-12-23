@@ -43,7 +43,7 @@ export function executerPoussee(get: Get, set: Set, active: Combatant, to: Pt): 
   if (!plan || !plan.reachable.has(tileKey(to.x, to.y, to.z))) return false;
   const snapshot = (battle.movementUsed ?? 0) === 0 ? captureMoveSnapshot(battle, get().facing) : battle.moveSnapshot ?? null;
   const delta = { x: to.x - plan.origin.x, y: to.y - plan.origin.y };
-  const deplaces = translaterFormation(battle.combatants, scene, [plan.hull.id, ...plan.poste.crewIds ?? []], decalage(delta.x, delta.y));
+  const deplaces = translaterFormation(battle.combatants, scene, [plan.hull.id, ...plan.hull.crewIds ?? [], ...plan.poste.crewIds ?? []], decalage(delta.x, delta.y));
   if (!deplaces) return false;
   emettreLaFormation(deplaces, plan.hull.id);
   const servants = (plan.poste.crewIds ?? []).flatMap((id) => {

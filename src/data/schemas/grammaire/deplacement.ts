@@ -14,6 +14,12 @@ export const voieDuVehiculeSchema = structureDuDomaine(nommerChamps(z.strictObje
   lengthM: z.number().int().positive().optional(),
 }), { voie: { label: 'voie' }, m: { label: 'Mouvement' }, lengthM: { label: 'longueur en mètres' } }), { raison: 'les voies que parcourt un véhicule du catalogue', ticket: 7491 });
 
+/** Une station à bord d'un véhicule, et combien s'y tiennent. */
+export const stationDuVehiculeSchema = structureDuDomaine(nommerChamps(z.strictObject({
+  station: ref('station'),
+  nombre: z.number().int().positive().optional(),
+}), { station: { label: 'station' }, nombre: { label: 'nombre de places' } }), { raison: 'les stations à bord d’un véhicule du catalogue', ticket: 7491 });
+
 /** La propulsion qu'une Amélioration ajoute au bateau. MDG 12 l.311 ; MSRC 12 l.255 */
 export const propulsionApporteeSchema = structureDuDomaine(nommerChamps(z.strictObject({
   propulsion: ref('propulsion'),

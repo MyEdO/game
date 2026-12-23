@@ -9,6 +9,7 @@
  * chez son flux (`CorpsDesReglages`, `fabriquesDuNoyau.ts`).
  */
 import { unitesOffertes } from './drDuSoin';
+import { traitsPortes } from '../engine/talentsPossedes';
 import type { HitLocation } from '../engine/types';
 import type { NatureDInfluence } from '../data/schemas/grammaire/valeurs';
 import type { TestDeSoin } from '../engine/healing';
@@ -38,7 +39,6 @@ import { sequenceAbandonOf } from './sequenceCore';
 import { feinteDuCoupEnAttente } from './combatFlow';
 import { candidatsDeLEtape, plusieursParticipants } from './rollSeam';
 import { inBattleId } from './monde/combatants';
-import { traitsEnJeu } from './monde/shipPostes';
 import { attaqueDeCle } from '../engine/creatureAttacks';
 import { catalogueDu } from '../engine/catalogueDu';
 
@@ -230,7 +230,7 @@ const offreDeLAvantage = (s: Jeu & Partial<CatalogueDeLaPartie>): FermetureDuJet
   const pc = s.pendingCascade;
   const e = pc?.participants[pc.cursor];
   const attaquant = e?.kind === 'manoeuvre' ? inBattleId(s.battle, e.actorId) : undefined;
-  return attaquant && attaqueDeCle(traitsEnJeu(s.battle?.combatants ?? [], attaquant, catalogueDu(s)), String(e?.meta?.attaque), catalogueDu(s))?.modeDAvantage === 'variable' ? null : 'nonOffert';
+  return attaquant && attaqueDeCle(traitsPortes(attaquant, catalogueDu(s)), String(e?.meta?.attaque), catalogueDu(s))?.modeDAvantage === 'variable' ? null : 'nonOffert';
 };
 
 /** Une issue ne se retient que sur l'étape courante jetée qui en porte une hors de son défaut (`MonoSpec.issues`). */

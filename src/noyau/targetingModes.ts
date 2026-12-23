@@ -12,6 +12,8 @@
  * que seuls des appels de fonction traversent, jamais une valeur lue au chargement. Consommé par
  * targeting.ts, combatSlice.ts, combatCursor.ts, combatOrParty.ts.
  */
+import { emporterHorsDuBord } from './stationABord';
+import { traitsPortes } from '../engine/talentsPossedes';
 import { elanDe, poserLElan } from '../engine/elan';
 import { objetDuNarratif } from './monde/resolveursDuNarratif';
 import type { IdDeModeDeCiblage } from '../data/schemas/defs/actions';
@@ -46,16 +48,16 @@ import { distanceDeCombat, distanceDeContact } from './monde/footprint';
 import { targetArc } from './monde/fireArc';
 import { capEnCombat } from './planDeNavire';
 import { bearingPostes } from './monde/shipBattery';
-import { serveTargetPoste, isPosteManned, traitsEnJeu } from './monde/shipPostes';
+import { serveTargetPoste, isPosteManned } from './monde/shipPostes';
 import { executerPoussee } from './pousseeDeCombat';
 import { spellOps, spellOpsVisees, walkFlow } from '../engine/flowCore';
 import { opIsBeneficial, opIsDamage, opIsHostileControl } from '../engine/polariteDesOps';
 import { campOf, type Relation } from '../engine/relations';
-import { mountOf, mountMovement, attackGeomOf, combatGeomOf, pickAttackWeapon } from './mount';
+import { corpsQuiPorte, mountOf, mountMovement, attackGeomOf, combatGeomOf, pickAttackWeapon } from './mount';
 import { pilotedByHuman } from './netOwnership';
 import { acteursEnJeu, actorIn, corpsDuCouple, inBattleId } from './monde/combatants';
 import { detenteurDuCiblage } from './targetingHolder';
-import { entiteDAction } from './combatLog';
+import { entiteDAction, journaliser } from './combatLog';
 import { idDansLaSequence, monoStep, ouvrirLEtape } from './rollSeam';
 import { derivedStake, stakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
 import { dataLabel } from '../data/schemas/dataLabel';
@@ -366,7 +368,7 @@ export function gesteAuTestDArme(get: Get<Jeu & Partial<CatalogueDeLaPartie>>, a
  * passent tous deux par ici — sinon ils annoncent deux armes, donc deux Difficultés, pour un seul clic.
  */
 export function apercuDuGeste(get: Get<Jeu & Partial<CatalogueDeLaPartie>>, active: Combatant, target: Combatant, option: AttackOption, dest?: Pt): AttackPreview {
-  const weapon = (option.freeManeuverId ? armeDeLaGratuite(get().battle!.combatants, active, option.freeManeuverId, option.weaponUid, catalogueDu(get())) : null) ?? undefined;
+  const weapon = (option.freeManeuverId ? armeDeLaGratuite(active, option.freeManeuverId, option.weaponUid, catalogueDu(get())) : null) ?? undefined;
   const attaquant = { ...active, ...(dest ? { pos: dest } : {}) };
   poserLElan(attaquant, avantageApresDepense(get, active, option.cost.advantage ?? 0));
   return previewAttack(get, attaquant, target, undefined, { weaponUid: option.weaponUid, weapon });
@@ -607,7 +609,7 @@ function dualAffordance(get: Get, _active: Combatant, target: Combatant): HoverT
  *  `cible`, `avantage` dépensé. LDB 85 l.290, l.318, l.445 */
 function etapeDeManoeuvre(get: Get, attacker: Combatant, option: AttackOption, cible: Combatant, avantage: number): BuiltCascadeStep | undefined {
   const cat = get().catalogue;
-  const a = garanti(attaqueDeCle(traitsEnJeu(get().battle!.combatants, attacker, cat), option.id, cat), attacker.id, 'manœuvre armée');
+  const a = garanti(attaqueDeCle(traitsPortes(attacker, cat), option.id, cat), attacker.id, 'manœuvre armée');
   const kind = a.stat === 'capacite-de-combat' ? 'melee' : 'distance';
   const source = { kind: 'manoeuvre', id: a.def.id } as const;
   return monoStep({
@@ -667,13 +669,14 @@ function attackClickCommit(get: Get, set: Set, active: Combatant, id: string, op
     bus.emit(EVT.SCENE_DIRTY);
     return;
   }
-  // Tap 2 : COMMIT. Choix cavalier/monture (LDB 14 l.181) AVANT toute résolution — on n'ouvre la
+  // Tap 2 : COMMIT. Choix parmi les corps de la case (LDB 14 l.181) AVANT toute résolution — on n'ouvre la
   // modale qu'une fois (skipMountChoice évite la ré-entrée après le choix).
   if (!opts?.skipMountChoice) {
-    const rider = target.mountId ? target : inBattleId(battle, target.riderId);
-    const mount = target.riderId ? target : inBattleId(battle, target.mountId);
-    if (rider && mount && rider.kind !== 'heros' && mount.kind !== 'heros' && !isOutOfAction(rider, cat) && !isOutOfAction(mount, cat)) {
-      set({ pendingMountTarget: { riderId: rider.id, mountId: mount.id, intentionId: opts?.intentionId } });
+    const porteur = corpsQuiPorte(battle.combatants, target);
+    const ids = [...battle.combatants.filter((c) => c !== porteur && corpsQuiPorte(battle.combatants, c) === porteur), porteur]
+      .filter((c) => c.kind !== 'heros' && !isOutOfAction(c, cat)).map((c) => c.id);
+    if (ids.length > 1) {
+      set({ pendingMountTarget: { ids, intentionId: opts?.intentionId } });
       return;
     }
   }
@@ -813,12 +816,14 @@ function teleportCommitTile(get: Get, set: Set, _active: Combatant, pt: Pt): voi
   const k = tileKey(pt.x, pt.y, pt.z);
   if (!battle.reachable.has(k)) return;
   const from = { ...teleporte.pos };
+  const bord = emporterHorsDuBord(battle.combatants, teleporte, { idNeuf: get().forgerUnId, catalogue: cat });
   placerLeCouple(battle, scene, teleporte, pt, cat);
   displaceSmaller(get, mountOf(battle, teleporte) ?? teleporte); // LDB 85 l.373-374
   get().orienterSelonLeChemin(teleporte.id, [from, pt]);
   for (const c of corpsDuCouple(battle, teleporte)) bus.emit(EVT.ANIM_MOVE, { id: c.id, path: [{ ...pt }] });
   const suite = teleportationEnTete(scene, { ...battle, teleportes: battle.teleportes?.slice(1) }, cat);
   set({ battle: { ...battle, ...suite, preview: null } });
+  journaliser(get, set, bord, 'etat', { actorId: teleporte.id });
   bus.emit(EVT.SCENE_DIRTY);
 }
 
@@ -1035,8 +1040,8 @@ export function intentEluLocalement(get: Get, action: string, args: readonly unk
   return INTENT_ELECTION_LOCALE[action]?.(get, args) ?? false;
 }
 
-/** Le cavalier et la monture du couple désigné en attente (`pendingMountTarget`, LDB 14 l.181) : les ids que
+/** Les corps de la case désignée en attente (`pendingMountTarget`, LDB 14 l.181) : les ids que
  *  le choix `cibleDeMonture.cible` accepte. */
 export function idsDuCoupleMonte(s: Jeu): string[] {
-  return s.pendingMountTarget ? [s.pendingMountTarget.riderId, s.pendingMountTarget.mountId] : [];
+  return s.pendingMountTarget?.ids ?? [];
 }

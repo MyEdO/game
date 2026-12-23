@@ -21,7 +21,7 @@ export type CrewTarget = ShipCrewHit['crewTarget'];
 export type ShipCritKey = Exclude<ShipLocation, 'equipage'>;
 
 /** Table de hauteur de chute (« Tomber du gréement », `MDG 13 l.684-688`) — la cible de l'op `fall`
- *  (`{ hauteur: { table } }`) ; ses bandes lisent la hauteur PAR CLÉ de station (`ship-stations.json`). */
+ *  (`{ hauteur: { table } }`) ; ses bandes lisent la hauteur PAR CLÉ de station (`stations.json`). */
 type FallHeightTable = CritiquesMaritimes['tablesDeChute'][number];
 
 export interface ShipCritSet {

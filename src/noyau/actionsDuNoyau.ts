@@ -102,7 +102,13 @@ export interface VerbesDeLaBarre {
    *  Chevaucher sans Test : LDB 09 l.112. `mountId` = la monture DÉSIGNÉE (sa pastille sur le champ) ; absent = la
    *  plus proche. */
   monterEnSelle: (mountId?: IdDeCombattant) => void;
+  /** Descend de sa monture, ou du véhicule sans ponts où l'on tient une station : on quitte alors l'équipage, la pièce
+   *  servie et l'effet de la station. */
   mettrePiedATerre: () => void;
+  /** L'actif, à bord ou au contact du véhicule `vehiculeId` de son camp, y prend la station `station` (`stationsAPrendre`) ;
+   *  en changer est le même geste. Refusée quand elle est pleine (`vehicles.json › stations[].nombre`). Même coût que
+   *  `monterEnSelle` : le Mouvement, sans jet ni Action. */
+  prendreLaStation: (vehiculeId: IdDeCombattant, station: IdDeStation) => void;
   /** « Servir cette pièce » (MDG 12) : le héros actif sert le poste servable `posteUid` (chef s'il est libre, renfort
    *  sinon) ; omis, le 1ᵉʳ servable. Action gratuite (LDB 13 l.106, #3595). KIND-AGNOSTIQUE. */
   servirLePoste: (posteUid?: IdDePoste) => void;
@@ -415,8 +421,8 @@ export interface ActionsDuNoyau extends VerbesDeJet, VerbeDeReglage, VerbeDeChoi
   /** MDG 14 l.11. Épingle (`roleId`) ou détache (`null`) le rôle d'ÉQUIPAGE naval d'un marin (`shipRole`) —
    *  interface de gestion du navire. Patche `party` ET `battle.combatants` (l'équipage vit dans la bataille en mer). */
   affecterAuRoleABord: (crewId: IdDeCombattant, roleId: IdDeRoleABord | null) => void;
-  /** Épingle (`station`) ou détache (`null`) la STATION à bord d'un marin (`shipStation`, id de
-   *  `ship-stations.json`) — où il se TROUVE quand un Critique frappe une présence (`MDG 13 l.680`,
+  /** Épingle (`station`) ou détache (`null`) la STATION à bord d'un marin (`station`, id de
+   *  `stations.json`) — où il se TROUVE quand un Critique frappe une présence (`MDG 13 l.680`,
    *  `MSRC 07 l.78/l.82/l.94`). Aucun défaut : détaché, il n'est visé par aucune présence. Même patron
    *  qu'`affecterAuRoleABord`. */
   affecterALaStation: (crewId: IdDeCombattant, station: IdDeStation | null) => void;

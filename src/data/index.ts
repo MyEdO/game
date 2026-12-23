@@ -136,7 +136,7 @@ import type * as disponibiliteDef from './schemas/defs/disponibilite';
 import type * as navalPortsDef from './schemas/defs/naval-ports';
 import type * as navalTraitsDef from './schemas/defs/naval-traits';
 import type * as lieuxServicesDef from './schemas/defs/lieux-services';
-import type * as shipStationsDef from './schemas/defs/ship-stations';
+import type * as stationsDef from './schemas/defs/stations';
 import type * as crewRolesDef from './schemas/defs/crew-roles';
 import type * as groupsDef from './schemas/defs/groups';
 import type * as weaponGroupsDef from './schemas/defs/weaponGroups';
@@ -236,7 +236,7 @@ import lieuxServicesJson from './lieux-services.json';
 import seaShantiesJson from './sea-shanties.json';
 import crewRolesJson from './crew-roles.json';
 import crewTestTypesJson from './crew-test-types.json';
-import shipStationsJson from './ship-stations.json';
+import stationsJson from './stations.json';
 import weaponGroupsJson from './weaponGroups.json';
 import qualitySubtypesJson from './qualitySubtypes.json';
 import qualityTypesJson from './qualityTypes.json';
@@ -450,6 +450,7 @@ const STAKE_ENTRY_POOLS = {
   profilsDeVoyage: (id) => profilsDeVoyage.some((p) => p.id === id),
   // La règle optionnelle qui inflige l'effet (source `regleOptionnelle`) : sa fiche porte la règle.
   reglesOptionnelles: (id) => OPTIONAL_RULES.some((r) => r.id === id),
+  stations: (id) => !!findStation(id),
 } satisfies Record<CategorieNommeeAPool, PoolDEntrees>;
 
 /** Le pool de la catégorie `categorie`, `undefined` quand elle n'en a pas (`categorieAPool`). */
@@ -952,13 +953,12 @@ export type CrewRoleData = EntreeDe<typeof crewRolesDef>;
 /** Type de Test d'équipage — MDG 14. Sa `rule` ADRESSE le passage MDG 14 (`cibleCodex`) ; l'ENJEU AFFICHÉ
  *  est le descripteur d'EFFET du `kind` joué (`stakes.json`, cascade `voyage`, `voyageStakeRef`). */
 export type CrewTestTypeData = DatasetDe<typeof crewTestTypesDef>['types'][number];
-/** PRÉSENCE à bord que les livres NOMMENT (`ship-stations.json`) — seule cible de
- *  `ShipCrewHit.crewTarget.stations` et de l'épinglage `Combatant.shipStation`. `requiresTrait` gate
- *  la station sur un Trait naval de la coque (`cale` — MSRC 07 l.94 ; `nid-de-pie` — MDG 12 l.299). */
-export type ShipStationData = EntreeDe<typeof shipStationsDef>;
-export const shipStations = datasetDe<typeof shipStationsDef>(shipStationsJson);
-const stationParId = indexParId('shipStations', shipStations);
-export const findShipStation: (id: string) => ShipStationData | undefined = stationParId;
+/** Station à bord d'un véhicule (`stations.json`) : cible de `ShipCrewHit.crewTarget.stations`, de
+ *  `vehicles.json › stations` et de `Combatant.station`. */
+export type StationData = EntreeDe<typeof stationsDef>;
+export const stations = datasetDe<typeof stationsDef>(stationsJson);
+const stationParId = indexParId('stations', stations);
+export const findStation: (id: string) => StationData | undefined = stationParId;
 export const crewRoles = datasetDe<typeof crewRolesDef>(crewRolesJson);
 const roleEquipageParId = indexParId('crewRoles', crewRoles);
 export const findCrewRoleById: (id: string) => CrewRoleData | undefined = roleEquipageParId;

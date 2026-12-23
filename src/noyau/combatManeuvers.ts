@@ -10,6 +10,7 @@
  * d'un défenseur tenu par un humain est l'étape `defenseDeManoeuvre`, celui d'un autre est jeté dans le résolveur.
  * `resolveManeuver` n'appelle pas `checkBattleOver` : son appelant le fait.
  */
+import { traitsPortes } from '../engine/talentsPossedes';
 import { campOf, type Camp } from '../engine/relations';
 import type { Get, Set as SetFn } from './flowTypes';
 import type { BattleState, Jeu } from './etat';
@@ -68,7 +69,6 @@ import { designeGaranti } from './ligneDeJet';
 import { defenseSurfaced } from './netOwnership';
 import { inBattleId } from './monde/combatants';
 import { sourcesEnVue } from './monde/porteurs';
-import { traitsEnJeu } from './monde/shipPostes';
 import { chefDe, membresDe } from './deroute';
 import { touchActors } from './combatOrParty';
 import type { CascadeStep, PendingDefense, ToucheDeManoeuvre } from './pendings';
@@ -222,7 +222,7 @@ export function cibleDEcartDeTaille(scene: Scene | null, battle: BattleState, c:
 /** PRIX d'une attaque gratuite `def` pour `c` — SOURCE UNIQUE lue par `availableAttacks` (option du héros,
  *  débitée au commit) et par l'IA (`aiCreatureFreeAttacks`). LDB 85 l.387 ; LDB 85 l.314 */
 export function freeAttackCost(battle: BattleState, c: Combatant, def: ManeuverDef, cat: Catalogue = catalogueDuProcessus()): { advantage: number; movement: boolean } {
-  return maneuverPaidByMovement(traitsEnJeu(battle.combatants, c, cat), def.id, cat) && battle.movementUsed === 0 ? { advantage: 0, movement: true } : { advantage: def.coutEnAvantage, movement: false };
+  return maneuverPaidByMovement(traitsPortes(c, cat), def.id, cat) && battle.movementUsed === 0 ? { advantage: 0, movement: true } : { advantage: def.coutEnAvantage, movement: false };
 }
 
 /** L'Avantage que débite `def` jouée par `c` dans `battle` : tout l'Avantage dépensable en mode `tout`, son prix sinon ;
@@ -273,7 +273,7 @@ export const gratuitesRestantes = (c: Combatant, a: Pick<CreatureAttack, 'def' |
  *  elle résout l'Empoignade au lieu de l'Action. LDB 85 l.405 */
 export function gratuiteDeLaPrise(battle: BattleState, c: Combatant, foe: Combatant, cat: Catalogue = catalogueDuProcessus()): CreatureAttack | undefined {
   if (membreDeLaPrise(c, foe) !== 'tentacules') return undefined;
-  const a = attaquesNaturelles(traitsEnJeu(battle.combatants, c, cat), cat).find((x) => x.kind === 'tentacules');
+  const a = attaquesNaturelles(traitsPortes(c, cat), cat).find((x) => x.kind === 'tentacules');
   if (!a || refusDeLaManoeuvre(c, a.def, cat) || gratuitesRestantes(c, a) === 0) return undefined;
   const prix = freeAttackCost(battle, c, a.def, cat).advantage;
   return attaquePayable(battle, c, prix, cat) ? a : undefined;
@@ -306,7 +306,7 @@ export function payerLaGratuiteDeLaPrise(get: Get, c: Combatant, a: CreatureAtta
 /** `target` est-elle une cible VALIDE de l'attaque gratuite `maneuverId` de `c` ? SOURCE UNIQUE du survol, du
  *  clic et de l'IA. LDB 85 l.387 */
 export function freeAttackTargetOk(scene: Scene | null, battle: BattleState, c: Combatant, maneuverId: string, target: Combatant, cat: Catalogue = catalogueDuProcessus()): boolean {
-  const ecart = attaqueNaturelle(traitsEnJeu(battle.combatants, c, cat), maneuverId, cat)?.def.ecartDeTailleMin;
+  const ecart = attaqueNaturelle(traitsPortes(c, cat), maneuverId, cat)?.def.ecartDeTailleMin;
   return ecart == null || !!cibleDEcartDeTaille(scene, battle, c, ecart, target.id, cat);
 }
 
@@ -404,7 +404,7 @@ export function availableAttacks(scene: Scene | null, active: Combatant, battle:
   // (1) Attaques naturelles (`attaquesNaturelles`) : gratuites de MÊLÉE ou SPÉCIALES de zone. 'arme'
   //     (ci-dessus) exclue ; celle de Charge (Cornes) seulement quand sa Charge a gagné l'Avantage (LDB 85 l.83). Mêmes prédicats d'abordabilité (Avantage RAW ou 1 si
   //     variable ; Action si trigger='action') ; une manœuvre d'écart de Taille exige sa cible au contact.
-  for (const a of attaquesNaturelles(traitsEnJeu(battle.combatants, active, cat), cat)) {
+  for (const a of attaquesNaturelles(traitsPortes(active, cat), cat)) {
     if (a.kind === 'arme' || (a.trigger === 'charge' && !active.chargeAvecAvantage)) continue;
     if (a.def.ecartDeTailleMin != null && !cibleDEcartDeTaille(scene, battle, active, a.def.ecartDeTailleMin, undefined, cat)) continue; // LDB 85 l.387
     const cout = freeAttackCost(battle, active, a.def, cat); // LDB 85 l.387 ; LDB 85 l.314

@@ -11,7 +11,7 @@
 import type { IconId } from '../data/schemas/icons';
 import type { ActivityDef } from '../engine/activities';
 import type { Combatant } from '../engine/types';
-import type { CrewRoleData, ShipStationData } from '../data';
+import type { CrewRoleData, StationData } from '../data';
 import { BENCHED } from './shipCrew';
 
 /** Identité assignable commune : ce qu'il faut pour NOMMER une ligne et l'ouvrir au Codex. L'`icon` est
@@ -30,9 +30,9 @@ export function activityAsPoste(def: ActivityDef): Poste {
   return { id: def.id, label: def.label, icon: def.icon };
 }
 
-/** Station à bord (`shipStations` — `MDG 13 l.680/l.714/l.730/l.751`, `MSRC 07 l.78/l.82/l.94`) →
+/** Station à bord (`stations` — `MDG 13 l.680/l.714/l.730/l.751`, `MSRC 07 l.78/l.82/l.94`) →
  *  Poste. */
-export function stationAsPoste(s: ShipStationData): Poste {
+export function stationAsPoste(s: StationData): Poste {
   return { id: s.id, label: s.label };
 }
 

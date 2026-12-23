@@ -5,6 +5,7 @@
  * `mount.ts` (`mountMovement`, `isControlledMount`), `monde/combatants.ts` (`inBattleId`), `combat/surnombre.ts`
  * (`bouclierDuBinome`).
  */
+import { vehiculeDeBord } from './monde/shipPostes';
 import type { Combatant, EffectSource } from '../engine/types';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
@@ -83,6 +84,11 @@ export function refusEngage(roster: readonly Combatant[], c: Combatant): RaisonD
   return adversairesEngages({ active: c, battle: { combatants: roster } }).length ? { motif: 'alreadyEngaged' } : null;
 }
 
+/** Le porteur tient une station à bord d'un véhicule sans ponts (`vehiculeDeBord`) : il n'y marche pas. #7491 */
+export function refusABord(roster: readonly Combatant[], c: Combatant, cat: Catalogue = catalogueDuProcessus()): RaisonDuRefus | null {
+  return vehiculeDeBord(roster, c, cat) ? { motif: 'piedATerreRequis', action: { id: 'pied-a-terre' } } : null;
+}
+
 /** Aucun Mouvement à dépenser ce Tour (`mountMovement`, celui de la monture si cavalier), ou la monture l'emporte
  *  (`refusDeLaMontureEmportee`). */
 export function refusSansMouvement(scene: Scene | null, battle: BattleState, c: Combatant): RaisonDuRefus | null {
@@ -121,7 +127,7 @@ export function refusDuBinome(scene: Scene | null, battle: Pick<BattleState, 'co
 
 /** Ce que la Course exige du PORTEUR (LDB 15 l.41 ; Brisé : LDB 16 l.52), hors de l'économie du Tour. */
 function refusDeCourseDuPorteur(roster: readonly Combatant[], c: Combatant, cat: Catalogue): RaisonDuRefus | null {
-  return refusCoque(c) ?? refusHorsDEtatDAgir(c, cat) ?? refusPriereImposee(c) ?? refusEngage(roster, c) ?? refusRampe(c, cat) ?? refusSansCourse(c, cat);
+  return refusCoque(c) ?? refusHorsDEtatDAgir(c, cat) ?? refusPriereImposee(c) ?? refusABord(roster, c, cat) ?? refusEngage(roster, c) ?? refusRampe(c, cat) ?? refusSansCourse(c, cat);
 }
 
 /** Verdict de la Course (LDB 15 l.41), lu par le gate `course-possible`, `ouvrirLaCourse` et `computeRunReach`. */
@@ -131,7 +137,7 @@ export function refusDeCourse(scene: Scene | null, battle: BattleState, c: Comba
 
 /** Verdict de la Charge (LDB 15 l.35-37), lu par le gate `charge-possible`, `computeChargeReach` et `attackPlan`. */
 export function refusDeCharge(scene: Scene | null, battle: BattleState, c: Combatant, cat: Catalogue = catalogueDuProcessus()): RaisonDuRefus | null {
-  return refusEngage(battle.combatants, c) ?? refusRampe(c, cat) ?? refusHorsDEtatDAgir(c, cat) ?? refusSansFrappeDArme(battle, c, cat) ?? refusPriereImposee(c) ?? refusSansMouvement(scene, battle, c) ?? refusMouvementEntame(battle);
+  return refusABord(battle.combatants, c, cat) ?? refusEngage(battle.combatants, c) ?? refusRampe(c, cat) ?? refusHorsDEtatDAgir(c, cat) ?? refusSansFrappeDArme(battle, c, cat) ?? refusPriereImposee(c) ?? refusSansMouvement(scene, battle, c) ?? refusMouvementEntame(battle);
 }
 
 /** Les budgets d'allure `budgets` que la porte du joueur laisse à `c` : la Charge et la Course, `null` quand elle les

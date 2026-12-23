@@ -594,7 +594,7 @@ export interface CastPenalty {
 export type EffectSourceKind =
   | 'sort' | 'priere' | 'talent' | 'trait' | 'objet' | 'qualite' | 'maladie' | 'symptome'
   | 'mutation' | 'etat' | 'psychologie' | 'manoeuvre' | 'creature' | 'activite' | 'regle' | 'regleOptionnelle'
-  | 'jeuDeTaverne' | 'action' | 'domaine'
+  | 'jeuDeTaverne' | 'action' | 'domaine' | 'station'
   // Une RANGÉE tirée d'un tableau d'Incantation Imparfaite / de Colère des dieux (`LDB 46`, `LDB 40`) :
   // l'entité source des effets d'un contrecoup est la LIGNE, dont la fiche Codex vit dans la catégorie
   // de SA table (`categorieDeLaNiche`, `src/data`). Le `kind` porte donc le NOM de cette
@@ -609,7 +609,7 @@ export const CATEGORY_BY_SOURCE_KIND = {
   sort: 'spells', priere: 'spells', talent: 'talents', trait: 'traits', objet: 'trappings',
   qualite: 'qualities', maladie: 'maladies', symptome: 'symptoms', mutation: 'mutations',
   etat: 'etats', psychologie: 'psychologies', manoeuvre: 'maneuvers', creature: 'creatures',
-  activite: 'activities', regle: 'regles', regleOptionnelle: 'reglesOptionnelles', jeuDeTaverne: 'tavernGames', action: 'actions', domaine: 'domains',
+  activite: 'activities', regle: 'regles', regleOptionnelle: 'reglesOptionnelles', jeuDeTaverne: 'tavernGames', action: 'actions', domaine: 'domains', station: 'stations',
   imparfaiteMineure: 'imparfaiteMineure', imparfaiteMajeure: 'imparfaiteMajeure', imparfaiteMineureVdm: 'imparfaiteMineureVdm', imparfaiteMajeureVdm: 'imparfaiteMajeureVdm',
   colereDesDieux: 'colereDesDieux',
 } as const satisfies Record<EffectSourceKind, string>;
@@ -1645,12 +1645,11 @@ export interface Combatant {
    *  n'affiche d'affectation devinée ; le joueur l'épingle/le change au roster (`ShipRolesPanel`, dont
    *  la ligne « Repos » pose la valeur `BENCHED`). Distinct de `travelRole` (voyage). */
   shipRole?: string;
-  /** STATION à bord ÉPINGLÉE (`id` de `ship-stations.json` : pont/gréement/nid-de-pie/avirons/cale) — où
-   *  ce membre se TROUVE quand un Critique de coque frappe une présence (`MDG 13 l.680/l.714/l.730/
-   *  l.751`, `MSRC 07 l.78/l.82/l.94`). AUCUN défaut : sans épinglage, ce membre n'est visé par aucune
-   *  présence. Jamais inféré d'un rôle ni d'une Compétence ; le joueur l'épingle (`affecterALaStation`).
-   *  Jumeau de `shipRole`, orthogonal à lui. */
-  shipStation?: string;
+  /** STATION tenue à bord d'un véhicule (`id` de `stations.json`) : la présence qu'un Critique de coque frappe
+   *  (`MDG 13 l.680/l.714/l.730/l.751`, `MSRC 07 l.78/l.82/l.94`), et ce qu'elle donne en combat (`stationTenue`,
+   *  `noyau/monde/shipPostes.ts`). AUCUN défaut, jamais inférée d'un rôle ni d'une Compétence : la scène la déclare,
+   *  le joueur l'épingle (`affecterALaStation`) ou la prend (`prendreLaStation`). Orthogonale à `shipRole`. */
+  station?: string;
   /** File transitoire d'attaques gratuites de créature restant à résoudre ce tour (ids de
    *  manœuvre) — pilotée par aiCreatureFreeAttacks à travers la modale de défense. */
   pendingFreeAttacks?: string[];

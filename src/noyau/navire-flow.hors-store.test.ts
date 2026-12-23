@@ -1003,7 +1003,7 @@ describe('Voyage rapide en grammaire (#1652 lot 5 — MDG 15 l.33-37, l.49-51)',
   });
 
   it('`shipCritical.equipageEpargne` : le Critique tombe sans Dégâts à l’équipage exposé (l.49-51)', () => {
-    set({ travelPlan: buildSeaPlan(get, 'r1', lieuDeTest('A'), lieuDeTest('B'), carte.routes[0])!, party: get().party.map((h, i) => (i === 0 ? { ...h, shipStation: 'pont' } : h)) });
+    set({ travelPlan: buildSeaPlan(get, 'r1', lieuDeTest('A'), lieuDeTest('B'), carte.routes[0])!, party: get().party.map((h, i) => (i === 0 ? { ...h, station: 'pont' } : h)) });
     const crit = () => rollShipCritical('coque', makeRNG(1), 3);
     expect(crit().crewHit, 'prémisse : « Coque dégradée » frappe le pont').toBeDefined();
     applyVesselCritical(get, set, crit(), true);

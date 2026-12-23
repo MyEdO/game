@@ -1016,7 +1016,7 @@ describe('Boucle de jeu (store)', () => {
     cliquerSurLeCombattant(banc.getState, mount.id, { confirm: true, intentionId: 'charge' });
     st = banc.getState();
     // L'intention du clic voyage DANS le pending : le choix `cibleDeMonture.cible` relance le clic, l'intention est déjà dissoute.
-    expect(st.pendingMountTarget).toEqual({ riderId: rider.id, mountId: mount.id, intentionId: 'charge' });
+    expect(st.pendingMountTarget).toEqual({ ids: [rider.id, mount.id], intentionId: 'charge' });
     expect(st.pendingAttack).toBeNull();
     // Choisir la monture → modale fermée + attaque ciblée sur la monture.
     banc.getState().fenetreChoisir('cibleDeMonture', 'cible', mount.id);

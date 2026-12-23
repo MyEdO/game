@@ -168,7 +168,7 @@ describe('coup à l’équipage — le moteur DÉSIGNE et REND, il ne roule plus
         const cible = hit.crewTarget;
         const epingle = (c: Combatant): Combatant => Object.assign(c, 'poste' in cible ? {}
           : 'role' in cible ? { shipRole: cible.role.id }
-            : { shipStation: cible.stations[0] });
+            : { station: cible.stations[0] });
         const equipage = ids.map((i) => epingle(sailor(i)));
         const temoins = ids.map((i) => epingle(sailor(i)));
         const rng = rngCompteur(seed);
@@ -179,7 +179,7 @@ describe('coup à l’équipage — le moteur DÉSIGNE et REND, il ne roule plus
           ? posteCrewAttendu(coqueAvecPostes(ids), temoins, rngTemoin)
           : exposedCrew(temoins).filter((c) => ('role' in cible
             ? c.shipRole === cible.role.id
-            : cible.stations.some((s) => s === c.shipStation)));
+            : cible.stations.some((s) => s === c.station)));
 
         expect(out.victims, `${fichier}/${id} seed ${seed} : victimes`).toEqual(attendues.map((c) => c.id));
         expect(rng.tirages, `${fichier}/${id} seed ${seed} : un dé d’ISSUE est encore tiré`).toEqual(rngTemoin.tirages);

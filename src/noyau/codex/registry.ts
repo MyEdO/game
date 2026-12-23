@@ -134,7 +134,8 @@ import { damageString } from '../../engine/items';
 import { rangeSpecLabel, ammoRangeModLabel, conditionalDamageNote } from '../../engine/weaponStats';
 import { formatSpellRange, formatSpellTarget, formatSpellDuration } from '../../engine/spellRangeFormat';
 import { talentMaxLabel } from '../../engine/careerSlots';
-import { AVAILABILITIES, montantAffiche, type Difficulty } from '../../engine/types';
+import { couvertDepuisDifficulte } from '../../engine/cover';
+import { AVAILABILITIES, COUVERT_DIFFICULTES, montantAffiche, type Difficulty } from '../../engine/types';
 import type { SujetDuJet } from '../../data/schemas/grammaire/mecanique';
 import { weatherAttackLine, type Weather } from '../../engine/travelStages';
 import { rangeesEnVigueur } from '../../engine/reglesChiffrees';
@@ -923,7 +924,7 @@ type CibleDeLEquipage = NonNullable<CritiqueDeNavire['crewHit']>['crewTarget'];
 function crewTargetLabel(cible: CibleDeLEquipage, cat: Catalogue): string {
   if ('poste' in cible) return tr('codex.crewTarget.poste');
   if ('role' in cible) return refLabelAuCatalogue('crewRoles', cible.role, undefined, cat);
-  return cible.stations.map((id) => refLabelAuCatalogue('shipStations', { id }, undefined, cat)).join(' · ');
+  return cible.stations.map((id) => refLabelAuCatalogue('stations', { id }, undefined, cat)).join(' · ');
 }
 
 function shipCritEntryItem(e: CritiqueDeNavire, de: DeDeTable | null, cat: Catalogue): CodexItem {
@@ -2498,10 +2499,14 @@ const CODEX_SPECS = {
       sections: sections(passiveSection(s.crewOps, tr('codex.fiche.effetEquipage'), cat), passiveSection(s.captainOps, tr('codex.fiche.effetCapitaine'), cat)),
     }, cat)),
   },
-  shipStations: {
+  stations: {
     label: 'codex.fiche.stationsABord', genre: 'codex.genre.stationsABord', group: 'monde',
-    build: (_bibliotheque, cat) => collectionDuCatalogue('shipStations', cat).map((st) => depuisEnveloppe(st, {
-      meta: facts(fact(tr('codex.fiche.traitNavalRequis'), st.requiresTrait ? refLabelAuCatalogue('navalTraits', st.requiresTrait, undefined, cat) : null)),
+    build: (bibliotheque, cat) => collectionDuCatalogue('stations', cat).map((st) => depuisEnveloppe(st, {
+      meta: facts(
+        fact(tr('codex.fiche.traitNavalRequis'), st.requiresTrait ? refLabelAuCatalogue('navalTraits', st.requiresTrait, undefined, cat) : null),
+        fact(tr('codex.fiche.penaliteDeCouvert'), COUVERT_DIFFICULTES.filter((d) => couvertDepuisDifficulte(d) === st.cover).map((d) => libelleDeDifficulte(d, coeurDeLaPartie(cat)))[0]),
+      ),
+      sections: sections(passiveSection(st.passive, undefined, cat), ...reverseSections('stations', st.id, bibliotheque, cat)),
     }, cat)),
   },
   crewRoles: {

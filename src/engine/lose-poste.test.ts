@@ -167,8 +167,8 @@ describe('applyCrewHit — Canon détaché (data-driven, MDG 13 l.763-764)', () 
   });
 
   it('coup CERTAIN (`ops`, MSRC 07 l.82) : appliqué sur place au rameur ÉPINGLÉ, aucun nœud à ouvrir', () => {
-    const m1 = sailor('m1', { shipStation: 'avirons' });
-    const out = applyCrewHit({ id: 'hull' } as unknown as Combatant, [m1], echardes, rngPoste, idsDeTest, null);
+    const m1 = sailor('m1', { station: 'avirons' });
+    const out = applyCrewHit({ id: 'hull', creatureId: 'barque-fluviale' } as unknown as Combatant, [m1], echardes, rngPoste, idsDeTest, null);
     expect(out.testFlow).toBeUndefined();
     expect(out.hits).toEqual([{ crewId: 'm1' }]);
     expect(m1.wounds.current).toBe(13 - (5 - 3)); // 5 − BE(3) − PA(0) = 2 PB perdus

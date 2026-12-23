@@ -7,8 +7,8 @@ import { nommerChamps } from '../grammaire/meta';
 import { z } from 'zod';
 import { availabilitySchema, couvertDifficultySchema, enumNomme, moneySchema, profilDePropulsionSchema } from '../grammaire/valeurs';
 import { document } from '../grammaire/document';
-import { voieDuVehiculeSchema } from '../grammaire/deplacement';
-import { affinerAvecCatalogues, ref } from '../grammaire/ref';
+import { stationDuVehiculeSchema, voieDuVehiculeSchema } from '../grammaire/deplacement';
+import { affinerAvecCatalogues } from '../grammaire/ref';
 import { entreeDe } from '../catalogue/catalogue';
 import { navalTraitRefSchema } from '../grammaire/reference';
 import { coqueDesPonts, defautsDesPonts, grilleDesPonts } from '../grammaire/carte-ascii';
@@ -103,7 +103,7 @@ const doc = document(
     voies: z.array(voieDuVehiculeSchema).min(1),
     /** Les propulsions de conception, de la préférée à la dernière. MDG 12 l.131-133 ; MDG 13 l.17-19 */
     propulsions: z.array(profilDePropulsionSchema).min(1).optional(),
-    confereTrait: ref('trait').optional(),
+    stations: z.array(stationDuVehiculeSchema).min(1).optional(),
     /** Facette COQUE (entité à PV, `bodyShape` toujours `'vehicule'` dans les 22 entrées observées). */
     hull: nommerChamps(z.strictObject({
       char: nommerChamps(z.strictObject({ endurance: z.number(), B: z.number() }), { endurance: { label: "Endurance" }, B: { label: "Blessures" } }),
@@ -151,11 +151,11 @@ const doc = document(
       label: 'Chargement',
       hint: 'Points d’Encombrement que la section bagages contient (véhicules terrestres)',
     },
-    confereTrait: { label: 'Trait conféré', hint: 'Trait de créature que le véhicule confère à qui est à son bord' },
     purchase: { label: 'Facette Achat', hint: 'Prix, et Disponibilité quand le livre en imprime une' },
     travel: { label: 'Facette Voyage', hint: 'Passage payant : vitesse du trajet, classes de passage' },
     voies: { label: 'Voies', hint: 'Ce que le véhicule parcourt, la première hors d’un trajet et pour son quai ; Mouvement et longueur là où le livre les fixe', inverseCodex: true },
     propulsions: { label: 'Propulsions', hint: 'Ce qui le meut, de la préférée à la dernière : Mouvement, équipage minimum, Spécialisation', inverseCodex: true },
+    stations: { label: 'Stations', hint: 'Où l’on se tient à son bord, et combien y tiennent ; vide : sans limite', inverseCodex: true },
     hull: {
       label: 'Facette Coque',
       hint: 'Profil à PV de la coque : Endurance et Blessures, emprise et couvert',
@@ -181,7 +181,7 @@ const doc = document(
     /** MDG 12 l.131, l.195-199, l.311 */
     affinerEntree: (entree) =>
       affinerAvecCatalogues(entree.superRefine((v, ctx) => {
-        const { id, ship: navire, propulsions, voies, ponts, dessins, vues, sommetDesVues, hull, amenagement } = v as { id: string; ship?: unknown; propulsions?: unknown; voies: { voie: { id: string } }[]; ponts?: [string[], Record<string, number>]; dessins?: Partial<Record<'S' | 'N', string>>; vues?: Partial<Record<'S' | 'N', string>>; sommetDesVues?: number; hull?: { footprint?: number }; amenagement?: Amenagement };
+        const { id, ship: navire, propulsions, voies, stations, ponts, dessins, vues, sommetDesVues, hull, amenagement } = v as { id: string; ship?: unknown; propulsions?: unknown; voies: { voie: { id: string } }[]; stations?: { station: { id: string } }[]; ponts?: [string[], Record<string, number>]; dessins?: Partial<Record<'S' | 'N', string>>; vues?: Partial<Record<'S' | 'N', string>>; sommetDesVues?: number; hull?: { footprint?: number }; amenagement?: Amenagement };
         if (amenagement && !ponts) ctx.addIssue({ code: 'custom', path: ['amenagement'], message: `${id} : un aménagement sans ponts` });
         else if (amenagement && ponts)
           for (const { chemin, message } of fautesDeLAmenagement(amenagement, ponts)) ctx.addIssue({ code: 'custom', path: ['amenagement', ...chemin], message: `${id} : ${message}` });
@@ -198,6 +198,9 @@ const doc = document(
         if (navire && !propulsions) ctx.addIssue({ code: 'custom', path: ['propulsions'], message: `${id} : navire sans propulsion` });
         voies.forEach(({ voie }, i) => {
           if (voies.findIndex((w) => w.voie.id === voie.id) !== i) ctx.addIssue({ code: 'custom', path: ['voies', i, 'voie'], message: `${id} : la voie « ${voie.id} » est répétée` });
+        });
+        stations?.forEach(({ station }, i) => {
+          if (stations.findIndex((w) => w.station.id === station.id) !== i) ctx.addIssue({ code: 'custom', path: ['stations', i, 'station'], message: `${id} : la station « ${station.id} » est répétée` });
         });
       }), (lire) => {
         const cat = lire.catalogueLu('propulsion');

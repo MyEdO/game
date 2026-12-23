@@ -543,7 +543,7 @@ function humanizeFall(tableId: string, cat: Catalogue): string {
       const hauteur = Object.entries(b.hauteurs).find(([station]) => station === id)?.[1];
       return hauteur === undefined ? '—' : humanizeFormula(hauteur, cat);
     });
-    return `${refLabel('shipStations', { id }, undefined, cat)} ${parBande.join('/')} m`;
+    return `${refLabel('stations', { id }, undefined, cat)} ${parBande.join('/')} m`;
   });
   return t('codex.chute', { table: table.label, colonnes: colonnes.join(', ') });
 }

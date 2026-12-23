@@ -106,7 +106,7 @@ describe('une fenêtre de combat ne désigne que les combattants que son verbe a
   it('le combat monté vise le cavalier ou sa monture, rien d’autre', { timeout: 120_000 }, () => {
     const { E, etat } = leDuel();
     const monture = etat.battle!.combatants.find((c) => c.kind === 'ennemi' && c.id !== E.id)!;
-    const couple: Jeu = { ...etat, pendingMountTarget: { riderId: E.id, mountId: monture.id } };
+    const couple: Jeu = { ...etat, pendingMountTarget: { ids: [E.id, monture.id] } };
     expect(valeurs(argumentDe(couple, 'fenetreChoisir', 'valeur'))).toEqual(['choix', [[E.id, E.label], [monture.id, monture.label]]]);
   });
 });

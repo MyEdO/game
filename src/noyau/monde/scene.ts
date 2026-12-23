@@ -94,6 +94,9 @@ export interface SceneEntity {
   veilleLesMalades?: true;
   /** PERSONNAGE : la faction dont il est membre (`factions.json`), recopiée sur son combattant (`Combatant.faction`). */
   faction?: { id: Id<'faction'> };
+  /** PERSONNAGE : la station qu'il tient à bord du véhicule qui l'a dans ses `crewIds`, posée sur son combattant
+   *  (`Combatant.station`). #7491 */
+  station?: { id: Id<'station'> };
   /** Profil personnalisé (sinon on utilise le corps). */
   statblock?: CustomStatblock;
   /** PERSONNAGE créé façon PJ : sa fiche de héros (`ficheDeHerosSchema`), exclusive du corps, du statbloc et du preset ;

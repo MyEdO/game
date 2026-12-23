@@ -86,7 +86,7 @@ describe('Attaque gratuite de Tentacule (store)', () => {
     const before = E.wounds.current;
     expect(availableAttacks(banc.getState().scene, H, banc.getState().battle!)
       .filter((o) => o.kind === 'tentacules').map((o) => o.id)).toEqual(['tentacule']);
-    const armeImplicite = armeDeLaGratuite([H], H, 'tentacules')!;
+    const armeImplicite = armeDeLaGratuite(H, 'tentacules')!;
     expect(effectiveWeaponDamage(armeImplicite, forceDuPorteur(H))).toBe(4);
     H.characteristics.force = 55;
     expect(effectiveWeaponDamage(armeImplicite, forceDuPorteur(H))).toBe(5);
@@ -125,7 +125,7 @@ describe('Attaque gratuite de Tentacule (store)', () => {
     const offres = options();
     expect(offres).toMatchObject([{ id: 'tentacules', freeManeuverId: 'tentacules', cost: { action: false, advantage: 0 } }]);
     const [offre] = offres;
-    expect(armeDeLaGratuite([pieuvre], pieuvre, offre.freeManeuverId!, offre.weaponUid)).toBeNull();
+    expect(armeDeLaGratuite(pieuvre, offre.freeManeuverId!, offre.weaponUid)).toBeNull();
     const arme = attackWeaponOf(findTrappingById, scene, rencontre, pieuvre, H, {
       attackerId: pieuvre.id, targetId: H.id, location: null, result: null, freeManeuverId: offre.freeManeuverId, weaponUid: offre.weaponUid,
     });

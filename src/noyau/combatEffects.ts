@@ -10,6 +10,7 @@ import { libelleDeValeur } from '../data/schemas/grammaire/meta';
 import { memeCleDObjectif, type EtatDeJeu, type Jeu, type Objective, type PorteurDObjectif } from './etat';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import { crochetDuSol } from './objetsAuSol';
+import { emporterHorsDuBord } from './stationABord';
 import type { Get, PatchDeFlux, Set as SetFn } from './flowTypes';
 import { armChapterRecapIfDue } from './chapitreRecap';
 import { franchirLEtape, passerLaSeance } from './partyFlow';
@@ -2873,7 +2874,11 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
       if (refus) return void refuserGeste(env.get, env.set, refus);
       const sc = env.get().scene;
       const surLaFile = !!env.get().battle && !apresLeReport(env.get());
-      if (e.to && surLaFile && sc) for (const c of targets) placerLeCouple(env.get().battle, sc, c, e.to, env.get().catalogue);
+      if (e.to && surLaFile && sc) for (const c of targets) {
+        const { battle, forgerUnId, catalogue } = env.get();
+        journaliser(env.get, env.set, emporterHorsDuBord(battle!.combatants, c, { idNeuf: forgerUnId, catalogue }), 'etat', { actorId: c.id });
+        placerLeCouple(battle, sc, c, e.to, catalogue);
+      }
       if (e.to && !surLaFile) poserLeGroupe(env.get, env.set, e.to);
       if (targets.length) {
         env.set(touchActors(env.get()));

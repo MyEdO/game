@@ -824,6 +824,31 @@
     "rendu": null
   },
   {
+    "id": "prise-de-station",
+    "type": "actions",
+    "label": "Prendre une station",
+    "icon": "nautique/equipage",
+    "surface": "pastille-entite",
+    "gate": [
+      "mouvement-intact",
+      "hors-verrou-d-etat"
+    ],
+    "run": "prendreLaStation",
+    "candidates": "stations-a-prendre",
+    "coutAction": "mouvement",
+    "maison": "prendre une station n’exige aucun Test : l’imputation au Mouvement est notre arbitrage, celui de « Monter ».",
+    "rule": {
+      "id": "combat-monte",
+      "type": "regle"
+    },
+    "source": {
+      "book": "mer-des-griffes",
+      "page": 118,
+      "note": "MDG 13 l.714"
+    },
+    "rendu": null
+  },
+  {
     "id": "service-poste",
     "type": "actions",
     "label": "Servir cette pièce",

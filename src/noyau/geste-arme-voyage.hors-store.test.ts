@@ -88,7 +88,7 @@ describe('(A) RÉ-ENTRÉE — un geste ARMÉ puis DIFFÉRÉ par un gate se comme
 
   it('MONTURE : le choix cavalier/monture relance AVEC l’intention — la Charge armée approche', () => {
     const { H, E } = setup();
-    banc.setState({ pendingMountTarget: { riderId: H.id, mountId: E.id, intentionId: 'charge' } });
+    banc.setState({ pendingMountTarget: { ids: [H.id, E.id], intentionId: 'charge' } });
     get().fenetreChoisir('cibleDeMonture', 'cible', E.id);
     banc.reprendreLesEnAttente();
     const h = get().battle!.combatants.find((c) => c.id === H.id)!;
@@ -98,7 +98,7 @@ describe('(A) RÉ-ENTRÉE — un geste ARMÉ puis DIFFÉRÉ par un gate se comme
 
   it('MONTURE : sans intention, la relance REFUSE et le héros reste immobile (la modale ne fabrique rien)', () => {
     const { H, E } = setup();
-    banc.setState({ pendingMountTarget: { riderId: H.id, mountId: E.id } });
+    banc.setState({ pendingMountTarget: { ids: [H.id, E.id] } });
     get().fenetreChoisir('cibleDeMonture', 'cible', E.id);
     banc.reprendreLesEnAttente();
     expect(get().refus?.raison, 'le refus n’a pas été dit').toEqual({ motif: 'approcheNonArmee', qui: nomDe(E) });

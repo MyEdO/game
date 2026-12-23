@@ -341,26 +341,21 @@ export interface CrewHitOutcome {
   hits: { crewId: string }[];
   /** Ce que la conséquence CERTAINE a fait, marin par marin (sorties d'`applyOps`) : l'appelant le journalise. */
   applique: Applique;
-  /** Stations VISÉES que cette coque n'a pas (`requiresTrait` non tenu — `MSRC 07 l.94` « Si le bateau
-   *  dispose d'une cale ») : personne n'y est touché, et l'entrée du Critique les porte (`appliquerCritiqueDeNavire`). */
+  /** Stations VISÉES que cette coque n'a pas (`stationOuverte` ; MSRC 07 l.94) : personne n'y est touché, et l'entrée du Critique les porte (`appliquerCritiqueDeNavire`). */
   stationsFermees: string[];
 }
 
 /**
- * La station `id` existe-t-elle À BORD ? La DONNÉE porte le gate (`requiresTrait` de
- * `ship-stations.json`) : `cale` exige le Trait naval `cale` (`MSRC 07 l.94` « Si le bateau dispose
- * d'une cale »), `nid-de-pie` l'Amélioration du même nom (`MDG 12 l.299`). Aucun branchement par id
- * de station ne vit ici. Station inconnue = anomalie NOMMÉE (l'authoring l'a écrite hors catalogue).
- *
- * Prend les RÉFS NAVALES, pas un porteur — même forme que `shipHasNavalTrait`, et les deux porteurs
- * du dépôt (coque en jeu `hullNavalTraits`, navire de campagne `vesselNavalTraits`) y entrent par
- * leur propre adaptateur : l'écran d'appareillage gate ses stations avec CE gate, pas une copie. PUR.
+ * La station `id` est-elle ouverte à bord du véhicule `vehicleId` aux Traits navals `traits` : il la
+ * déclare (`vehicles.json › stations`), ou un de ses Traits la donne (`requiresTrait`, MSRC 07 l.94 ;
+ * MDG 12 l.299). Une station inconnue lève. La coque en jeu (`hullNavalTraits`) et le navire de
+ * campagne (`vesselNavalTraits`) y entrent chacun par leur adaptateur. PUR.
  */
-export function shipStationOuverte(traits: NavalTraitRef[] | undefined, id: string, cat: Catalogue = catalogueDuProcessus()): boolean {
-  const station = entreeDe('shipStations', id, cat);
-  if (!station) throw new Error(`shipStationOuverte : station inconnue « ${id} » (catalogue ship-stations.json).`);
-  if (!station.requiresTrait) return true;
-  return shipHasNavalTrait(traits, station.requiresTrait.id);
+export function stationOuverte(vehicleId: string | undefined, traits: NavalTraitRef[] | undefined, id: string, cat: Catalogue = catalogueDuProcessus()): boolean {
+  const station = entreeDe('stations', id, cat);
+  if (!station) throw new Error(`stationOuverte : station inconnue « ${id} » (catalogue stations.json).`);
+  if (entreeDe('vehicles', vehicleId, cat)?.stations?.some((s) => s.station.id === id)) return true;
+  return !!station.requiresTrait && shipHasNavalTrait(traits, station.requiresTrait.id);
 }
 
 /**
@@ -368,7 +363,7 @@ export function shipStationOuverte(traits: NavalTraitRef[] | undefined, id: stri
  * sur une inférence par Compétence (le livre demande qui « se trouve » à un poste, pas qui SAIT y
  * servir) :
  *  - `{poste:true}` : l'équipage d'un poste tiré au sort (`MDG 13 l.763`) ;
- *  - `{stations}` : `Combatant.shipStation` STRICTEMENT égal à l'une des stations OUVERTES à bord
+ *  - `{stations}` : `Combatant.station` STRICTEMENT égal à l'une des stations OUVERTES à bord
  *    (`MDG 13 l.680/l.714/l.730/l.751`, `MSRC 07 l.78/l.82/l.94`) ;
  *  - `{role}` : `Combatant.shipRole` STRICTEMENT égal (`MSRC 07 l.86` « au timonier », singulier) — une
  *    affectation déduite des Compétences en désignerait autant que de marins à Voile, là où le livre
@@ -378,9 +373,9 @@ export function shipStationOuverte(traits: NavalTraitRef[] | undefined, id: stri
 function crewHitVictims(hull: Combatant, crew: Combatant[], crewTarget: CrewTarget, rng: RNG, cat: Catalogue): { victims: Combatant[]; fermees: string[] } {
   if ('poste' in crewTarget) return { victims: posteCrew(hull, crew, rng), fermees: [] };
   if ('role' in crewTarget) return { victims: marinsDuRole(exposedCrew(crew), crewTarget.role.id), fermees: [] };
-  const ouvertes: string[] = crewTarget.stations.filter((id) => shipStationOuverte(hullNavalTraits(hull, cat), id, cat));
+  const ouvertes: string[] = crewTarget.stations.filter((id) => stationOuverte(hull.creatureId, hullNavalTraits(hull, cat), id, cat));
   return {
-    victims: exposedCrew(crew).filter((c) => c.shipStation !== undefined && ouvertes.includes(c.shipStation)),
+    victims: exposedCrew(crew).filter((c) => c.station !== undefined && ouvertes.includes(c.station)),
     fermees: crewTarget.stations.filter((id) => !ouvertes.includes(id)),
   };
 }

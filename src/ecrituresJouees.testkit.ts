@@ -365,6 +365,17 @@ const personnageDuDialogue = (): SessionDEdition => poserPersonnage(ajouter(pres
 /** La `COQUE`, sélectionnée. */
 const coqueChoisie = (): SessionDEdition => cliquer(presser(presser(projetDeTest(), `scenes/${COQUE.scene}`), 'outil/select'), COQUE.case.x, COQUE.case.y);
 
+/** Les branches du premier personnage que l'équipage de la `COQUE` offre, membre de celui-ci. */
+const BRANCHES_DU_BORD = ['valeur/station'] as const;
+/** Ce personnage, à bord et sélectionné. */
+function membreDeLaCoque(): SessionDEdition {
+  const coque = coqueChoisie();
+  const bouton = premierBouton(coque, 'equipage/');
+  const id = bouton.slice('equipage/'.length);
+  const aBord = sceneEditee(coque).entities.some((e) => e.id === selectionne(coque) && e.crewIds?.includes(id)) ? coque : presser(coque, bouton);
+  return jouer(aBord, { geste: 'selectionner', porteur: { sorte: 'entite', id } });
+}
+
 /** L'ancre de la caraque à un cap qui tient dans la scène neuve de 20 × 15 cases. */
 const NAVIRE_NEUF = { x: 8, y: 6 } as const;
 
@@ -403,7 +414,7 @@ function tracerLaZoneJouable(s: SessionDEdition, out: EcritureJouee[]): void {
  *  branche `effet` (`EFFET_DU_DECOR`), puis sur l'adresse de prose de l'un d'eux et sa cellule (`PROSE_DU_DECOR`),
  *  sur un personnage de
  *  la première des `FICHES` posé dans la scène `A_DIALOGUE`, et sur la coque
- *  `COQUE`, sélectionnée, sur chacun des `GABARITS` qu'elle reçoit, et sur un personnage de la première des `FICHES`
+ *  `COQUE`, sélectionnée, sur un membre de son équipage (`membreDeLaCoque`), sur chacun des `GABARITS` qu'elle reçoit, et sur un personnage de la première des `FICHES`
  *  posé dans une scène neuve du projet de test ouvert sous le catalogue de la variante (`catalogueAVariantes`), créé
  *  façon PJ (`A_VARIANTES`) ; chacun joué à son inspecteur (`jouerLInspecteur`), aux seules branches que donne sa
  *  constante (`FICHES`, `ENROLE`, `BRANCHES_DU_PRESET`, `A_DIALOGUE`, `COQUE`, `GABARITS`, `A_VARIANTES`), une écriture
@@ -458,6 +469,7 @@ export function ecrituresJouees(): EcritureJouee[] {
   out.push(...ecrituresDesReferencesDeScene());
   jouerLInspecteur(personnageDuDialogue(), out, A_DIALOGUE.branches);
   jouerLInspecteur(coqueChoisie(), out, COQUE.branches);
+  jouerLInspecteur(membreDeLaCoque(), out, BRANCHES_DU_BORD);
   const posee = poserPersonnage(presser(ouvrir(paquetDuJeu(campagneDeTest), catalogueAVariantes(true)), 'scenes/ajouter'), FICHES[0][0], 5, 5);
   const heros = jouer(posee, gesteDuChoix(posee, A_VARIANTES.heros, (v) => estObjet(v) && estObjet(v.species) && v.species.id === ESPECE));
   const variante = ecrire(heros, gesteDuChoix(heros, A_VARIANTES.ajout, (v) => estObjet(v) && 'mutation' in v), 'saisieChoix', out);
@@ -477,6 +489,7 @@ export function ecrituresDesPorteursSeuls(): EcritureJouee[] {
     [poserPersonnage(sceneNeuve(), FICHES[0][0], 5, 5), BRANCHES_DU_PRESET],
     [personnageDuDialogue(), A_DIALOGUE.branches],
     [coqueChoisie(), COQUE.branches],
+    [membreDeLaCoque(), BRANCHES_DU_BORD],
   ];
   return avecModele('scene', seuls.flatMap(([s, branches]) => {
     const out: EcritureJouee[] = [];

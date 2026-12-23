@@ -5,7 +5,7 @@ import { refLabel } from '../data/schemas/catalogue/libelles';
 import { catalogueDu } from '../engine/catalogueDu';
 import { vesselNavalTraits } from '../engine/navalTraits';
 import { rationsDeCale } from '../engine/provisions';
-import { shipStationOuverte } from '../engine/shipCritical';
+import { stationOuverte } from '../engine/shipCritical';
 import { nomDuNavire } from './carriers';
 import { reglageDuChoixDeFenetre } from './choixDeFenetre';
 import type { Jeu } from './etat';
@@ -20,7 +20,7 @@ export function bordEnVue(s: Jeu & Partial<CatalogueDeLaPartie>, semaine: boolea
   const v = s.vessel;
   if (!v) return null;
   const traits = vesselNavalTraits(v, cat);
-  const stations = collectionDuCatalogue('shipStations', cat).filter((x) => shipStationOuverte(traits, x.id, cat));
+  const stations = collectionDuCatalogue('stations', cat).filter((x) => stationOuverte(v.vehicleId, traits, x.id, cat));
   const roles = collectionDuCatalogue('crewRoles', cat).map((r) => ({
     id: r.id, label: r.label, desc: r.desc, competence: r.skills.map((c) => refLabel('skills', c, undefined, cat)).join(' / '),
   }));
@@ -34,7 +34,7 @@ export function bordEnVue(s: Jeu & Partial<CatalogueDeLaPartie>, semaine: boolea
       const regler = (axe: 'activite' | 'investir' | 'cacher') => reglageDuChoixDeFenetre(s, 'activitesEnMer', axe, h.id, cat);
       const choix = semaine ? regler('activite') : null;
       return {
-        id: h.id, nom: h.label, role: h.shipRole, station: h.shipStation,
+        id: h.id, nom: h.label, role: h.shipRole, station: h.station,
         activites: (choix?.valeurs ?? []).map((a) => {
           const def = activites.find((x) => x.id === a.valeur);
           return { ...a, presse: choix?.courant === a.valeur, desc: def?.stake ? texteDesIssues(def.stake) : def?.desc };

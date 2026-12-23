@@ -3,8 +3,10 @@
  * combat (`cliquerLeCombattant`, `cliquerLaCaseDuCombat`), attaque, défense et cascade, désengagement, monture, fin de tour, pause de
  * Round, Destin, magie de combat. Le propriétaire de l'état l'étale parmi ses actions.
  */
+import { accorderLaStation, descendreDuBord, prendreStation, stationLibre, stationsAPrendre } from './stationABord';
 import type { IdDIntimidation } from './designations';
 import { avecSigne } from '../lib/avecSigne';
+import { traitsPortes } from '../engine/talentsPossedes';
 import { dayIndex } from '../engine/clock';
 import { elanDe, libelleDElan, regleDElanJoue, testDeCorpsACorpsRate } from '../engine/elan';
 import { nomDe, nomOuAbsence } from '../engine/nom';
@@ -291,7 +293,7 @@ import {
   applyShipPostes,
   autoFormCrews,
   shipOfCrew,
-  traitsEnJeu,
+  vehiculeDeBord,
   servablePostes,
   serveAtPoste,
   leaveChef,
@@ -688,6 +690,7 @@ const REFUS_DEPLACEMENT: Partial<Record<MovementBlockReason, (get: Get, active: 
   montureEnFuite: (_get, active) => ({ motif: 'montureEmportee', qui: nomDe(active) }),
   mouvementEpuise: (_get, active) => ({ motif: 'mouvementEpuise', qui: nomDe(active) }),
   mouvementEntrelace: (_get, active) => ({ motif: 'mouvementEntrelace', qui: nomDe(active) }),
+  piedATerreRequis: () => ({ motif: 'piedATerreRequis', action: { id: 'pied-a-terre' } }),
   sansChemin: () => ({ motif: 'caseSansChemin' }),
   courseNonArmee: () => ({ motif: 'courseNonArmee' }),
   frenesieEloigne: (get, active) => ({ motif: 'frenesieDoitCharger', qui: nomDe(active), cible: nomDe(garanti(frenzyTarget(get, active), active.id, 'cible de Frénésie')) }),
@@ -1131,7 +1134,16 @@ export function createCombatSlice(get: Get, set: Set) {
       const { battle, scene } = get();
       if (!battle || !scene || battle.over || battle.movementUsed > 0) return;
       const active = activeCombatant(battle);
-      if (!active || !active.mountId) return;
+      if (!active) return;
+      const parti = { movementUsed: mountMovement(battle, active, sceneMetresPerTile(scene)), action: null, reachable: new Map() };
+      if (vehiculeDeBord(battle.combatants, active, get().catalogue)) {
+        const bord = descendreDuBord(battle, scene, active, { idNeuf: get().forgerUnId, catalogue: get().catalogue });
+        if (!bord) return void refuserGesteDuSiege(get, set, { motif: 'caseHorsDAtteinte' });
+        const descente = evDuGeste('deplacement', { id: active.id, nom: nomDe(active) }, { verbe: 'joue', entite: { kind: 'action', id: 'pied-a-terre' } });
+        set({ battle: { ...battle, ...parti, log: prolonger(get(), battle.log, [descente, ...evLines(bord, 'etat', active.id)]) } });
+        return void bus.emit(EVT.SCENE_DIRTY);
+      }
+      if (!active.mountId) return;
       const mount = mountOf(battle, active);
       const wasControlled = !!mount && isControlledMount(mount, get().catalogue);
       const lien: Applique = [];
@@ -1144,6 +1156,20 @@ export function createCombatSlice(get: Get, set: Set) {
         Object.assign(orderPatch, pointeurDeplace(battle, active.id, orderPatch.order.indexOf(active.id))); // garder le pointeur sur le cavalier qui descend
       }
       set({ battle: { ...battle, ...orderPatch, movementUsed: mountMovement(battle, active, sceneMetresPerTile(get().scene)), action: null, reachable: new Map(), log: prolonger(get(), battle.log, lien.map((e) => evDAction('deplacement', 'pied-a-terre', e, active.id))) } });
+      bus.emit(EVT.SCENE_DIRTY);
+    },
+
+    prendreLaStation: (vehiculeId: string, station: string) => {
+      const { battle, scene, catalogue } = get();
+      if (!battle || battle.over || battle.movementUsed > 0) return;
+      const active = activeCombatant(battle);
+      const choisie = active && stationsAPrendre(battle, scene, active, catalogue).find((s) => s.vehicule.id === vehiculeId && s.station.id === station);
+      if (!choisie) return;
+      if (!stationLibre(battle.combatants, choisie, catalogue)) return void refuserGesteDuSiege(get, set, { motif: 'sansPlaceLibre' });
+      const faits = prendreStation(battle, scene, active, choisie, { idNeuf: get().forgerUnId, catalogue });
+      const prise = evDuGeste('deplacement', { id: active.id, nom: nomDe(active) },
+        { verbe: 'joue', entite: { kind: 'station', id: choisie.station.id }, cible: { id: vehiculeId, nom: nomDe(choisie.vehicule) } });
+      set({ battle: { ...battle, movementUsed: mountMovement(battle, active, sceneMetresPerTile(scene)), action: null, reachable: new Map(), log: prolonger(get(), battle.log, [prise, ...evLines(faits, 'etat', active.id)]) } });
       bus.emit(EVT.SCENE_DIRTY);
     },
 
@@ -1364,7 +1390,7 @@ export function createCombatSlice(get: Get, set: Set) {
     manoeuvrerSurSoi: (maneuverId: string) => {
       const battle = get().battle!;
       const active = activeCombatant(battle)!;
-      const def = garanti(selfManeuversOf(traitsEnJeu(battle.combatants, active, get().catalogue), get().catalogue).find((m) => m.id === maneuverId), maneuverId, 'manœuvre sur soi admise');
+      const def = garanti(selfManeuversOf(traitsPortes(active, get().catalogue), get().catalogue).find((m) => m.id === maneuverId), maneuverId, 'manœuvre sur soi admise');
       set({ battle: { ...battle, action: null } }); // referme le menu
       jouerLaManoeuvre(get, set, active, { def, indice: 0 }, null, garanti(avantageDebite(battle, active, def), maneuverId, 'prix de la manœuvre admise'), active);
     },
@@ -1425,7 +1451,7 @@ export function createCombatSlice(get: Get, set: Set) {
       if (!active || active.id !== id || !canTakeAction(active, get().catalogue)) return;
       // À l'échelle MER, le NAVIRE est l'acteur (`id` = la coque, barreur = meilleur de l'équipage) ; au person-scale,
       // un héros-équipage prend la barre (`id` = le héros, navire dérivé via `shipOfCrew`).
-      const ship = estNavire(active, get().catalogue) ? active : shipOfCrew(battle.combatants, id);
+      const ship = [active, shipOfCrew(battle.combatants, id)].find((c) => c && estNavire(c, get().catalogue));
       if (!ship) return;
       if (estAmarree(battle, ship.id)) return void refuserGesteDuSiege(get, set, { motif: 'navireAmarre', navire: nomDe(ship) }); // MSRC 14 l.161
       const opened = openCrewTestPending(get, ship, 'manoeuvre');
@@ -2170,6 +2196,11 @@ export function createCombatSlice(get: Get, set: Set) {
       // Postes d'artillerie (MDG 12-13) : sert chaque poste de coque à son chef de pièce (mannedPoste +
       // octroi du canon dérivé). Après le spawn, sur TOUS les combattants (héros/allié/ennemi indifférent).
       applyShipPostes(all, get().catalogue);
+      // Qui tient une station d'un véhicule sans ponts y partage sa case. #7491
+      for (const c of all) {
+        const bord = vehiculeDeBord(all, c, cat);
+        if (bord?.pos) c.pos = { ...bord.pos };
+      }
       // Formation runtime des servants d'un poste TERRESTRE crewé (#210 résidu) : un servant sans position
       // PROPRE authorée (pos == celle de la coque) est réparti en anneau autour de l'empreinte — AVANT le
       // stampage de hauteur ci-dessous, pour que sa `pos.h` finale soit celle de sa case de formation.
@@ -2178,6 +2209,7 @@ export function createCombatSlice(get: Get, set: Set) {
       // héros, ennemis, structures et montures — pour que la distance verticale et le −10 « en contrebas »
       // partent justes (RAFRAÎCHIE ensuite à chaque déplacement via `placeCombatant`).
       for (const c of all) if (c.pos) placeCombatant(c, scene, c.pos, cat);
+      for (const c of all) sortieALEntree.push(...accorderLaStation(all, c, { idNeuf: get().forgerUnId, catalogue: cat }));
       // Surprise (LDB 13) : si l'encounter le déclare, le camp embusqué teste Perception vs Discrétion.
       // EDOC 08 l.157.
       const groupeProtege = enc.surprise === 'groupe'
@@ -2565,7 +2597,7 @@ export function choixDuCombat(get: Get, set: Set): Pick<CorpsDesChoix, 'destin' 
     // LDB 14 l.181 : l'attaque ou la charge se relance sur l'id choisi, la modale court-circuitée (`skipMountChoice`).
     cibleDeMonture: {
       cible: (id) => {
-        const pm = garanti(get().pendingMountTarget, id, 'cible du couple monté');
+        const pm = garanti(get().pendingMountTarget, id, 'cible de la case partagée');
         set({ pendingMountTarget: null });
         // L'intention du clic d'origine revient avec la relance (même raison que le gate de Peur).
         get().cliquerLeCombattant(id, { skipMountChoice: true, intentionId: pm.intentionId });

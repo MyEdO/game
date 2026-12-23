@@ -1,7 +1,7 @@
 [
   {
     "id": "pont",
-    "type": "ship-stations",
+    "type": "stations",
     "label": "Pont",
     "source": {
       "book": "mer-des-griffes",
@@ -12,7 +12,7 @@
   },
   {
     "id": "greement",
-    "type": "ship-stations",
+    "type": "stations",
     "label": "Gréement",
     "source": {
       "book": "mer-des-griffes",
@@ -23,7 +23,7 @@
   },
   {
     "id": "nid-de-pie",
-    "type": "ship-stations",
+    "type": "stations",
     "label": "Nid-de-pie",
     "requiresTrait": {
       "id": "nid-de-pie"
@@ -37,7 +37,7 @@
   },
   {
     "id": "avirons",
-    "type": "ship-stations",
+    "type": "stations",
     "label": "Avirons",
     "source": {
       "book": "mer-des-griffes",
@@ -48,7 +48,7 @@
   },
   {
     "id": "cale",
-    "type": "ship-stations",
+    "type": "stations",
     "label": "Cale",
     "requiresTrait": {
       "id": "cale"

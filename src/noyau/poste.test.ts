@@ -3,7 +3,7 @@ import { activityAsPoste, crewRoleAsPoste, stationAsPoste, reposAsPoste, postesO
 import { BENCHED } from './shipCrew';
 import type { Combatant } from '../engine/types';
 import { activitiesFor } from '../engine/activities';
-import { crewRoles, findCrewRoleById, findShipStation, shipStations } from '../data';
+import { crewRoles, findCrewRoleById, findStation, stations } from '../data';
 
 describe('poste — adaptateurs de projection (donnée-vue commune)', () => {
   it('activityAsPoste projette une Activité de voyage en Poste', () => {
@@ -25,7 +25,7 @@ describe('poste — adaptateurs de projection (donnée-vue commune)', () => {
   });
 
   it('stationAsPoste projette une STATION à bord en Poste', () => {
-    const st = findShipStation('avirons')!;
+    const st = findStation('avirons')!;
     expect(st).toBeTruthy();
     const p = stationAsPoste(st);
     expect(p.id).toBe('avirons');
@@ -34,8 +34,8 @@ describe('poste — adaptateurs de projection (donnée-vue commune)', () => {
   });
 
   it('les stations se projettent sans exception', () => {
-    const postes: Poste[] = shipStations.map(stationAsPoste);
-    expect(postes.map((p) => p.id)).toEqual(shipStations.map((s) => s.id));
+    const postes: Poste[] = stations.map(stationAsPoste);
+    expect(postes.map((p) => p.id)).toEqual(stations.map((s) => s.id));
     for (const p of postes) {
       expect(p.label, p.id).toBeTruthy();
     }

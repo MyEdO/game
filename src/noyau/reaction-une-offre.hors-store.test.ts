@@ -145,7 +145,7 @@ describe('#3159 — une réaction n’est offerte qu’une fois par déclencheur
     const b = banc.getState().battle!;
     banc.setState({ battle: { ...b, order: [E.id, H.id], baseOrder: [E.id, H.id], turn: 0, acted: false, movementUsed: 0 } });
     let file: string[] | undefined;
-    const fin = banc.subscribe((st) => { const e = st.battle?.combatants.find((c) => c.id === E.id); if (e?.chargedThisTurn && !file) file = fileDesGratuites(st.battle!.combatants, e).melee; });
+    const fin = banc.subscribe((st) => { const e = st.battle?.combatants.find((c) => c.id === E.id); if (e?.chargedThisTurn && !file) file = fileDesGratuites(e).melee; });
     runEnemyAI(banc.getState, banc.setState, E.id);
     for (let i = 0; i < 6 && banc.enAttente() && !file; i++) banc.reprendreLesEnAttente();
     fin();

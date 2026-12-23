@@ -559,7 +559,7 @@
             "crew-roles.json",
             "crew-morale.json",
             "crew-test-types.json",
-            "ship-stations.json"
+            "stations.json"
           ],
           "desc": "Rôles d'équipage · moral · types de Test d'équipage · stations à bord"
         },

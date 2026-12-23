@@ -264,6 +264,23 @@
         "crew": 4
       }
     ],
+    "stations": [
+      {
+        "station": {
+          "id": "pont"
+        }
+      },
+      {
+        "station": {
+          "id": "greement"
+        }
+      },
+      {
+        "station": {
+          "id": "avirons"
+        }
+      }
+    ],
     "hull": {
       "char": {
         "endurance": 45,
@@ -573,6 +590,18 @@
         },
         "m": 3,
         "crew": 1
+      }
+    ],
+    "stations": [
+      {
+        "station": {
+          "id": "pont"
+        }
+      },
+      {
+        "station": {
+          "id": "avirons"
+        }
       }
     ],
     "hull": {
@@ -895,6 +924,18 @@
         "crew": 1
       }
     ],
+    "stations": [
+      {
+        "station": {
+          "id": "pont"
+        }
+      },
+      {
+        "station": {
+          "id": "avirons"
+        }
+      }
+    ],
     "hull": {
       "char": {
         "endurance": 25,
@@ -984,6 +1025,23 @@
         },
         "m": 3,
         "crew": 2
+      }
+    ],
+    "stations": [
+      {
+        "station": {
+          "id": "pont"
+        }
+      },
+      {
+        "station": {
+          "id": "greement"
+        }
+      },
+      {
+        "station": {
+          "id": "avirons"
+        }
       }
     ],
     "hull": {
@@ -1118,6 +1176,23 @@
         },
         "m": 3,
         "crew": 4
+      }
+    ],
+    "stations": [
+      {
+        "station": {
+          "id": "pont"
+        }
+      },
+      {
+        "station": {
+          "id": "greement"
+        }
+      },
+      {
+        "station": {
+          "id": "avirons"
+        }
       }
     ],
     "hull": {
@@ -1286,6 +1361,23 @@
         },
         "m": 4,
         "crew": 12
+      }
+    ],
+    "stations": [
+      {
+        "station": {
+          "id": "pont"
+        }
+      },
+      {
+        "station": {
+          "id": "greement"
+        }
+      },
+      {
+        "station": {
+          "id": "avirons"
+        }
       }
     ],
     "hull": {
@@ -1467,6 +1559,23 @@
         "crew": 4
       }
     ],
+    "stations": [
+      {
+        "station": {
+          "id": "pont"
+        }
+      },
+      {
+        "station": {
+          "id": "greement"
+        }
+      },
+      {
+        "station": {
+          "id": "avirons"
+        }
+      }
+    ],
     "hull": {
       "char": {
         "endurance": 40,
@@ -1618,6 +1727,23 @@
         "crew": 30
       }
     ],
+    "stations": [
+      {
+        "station": {
+          "id": "pont"
+        }
+      },
+      {
+        "station": {
+          "id": "greement"
+        }
+      },
+      {
+        "station": {
+          "id": "avirons"
+        }
+      }
+    ],
     "hull": {
       "char": {
         "endurance": 50,
@@ -1758,6 +1884,18 @@
         "spec": "cogue"
       }
     ],
+    "stations": [
+      {
+        "station": {
+          "id": "pont"
+        }
+      },
+      {
+        "station": {
+          "id": "greement"
+        }
+      }
+    ],
     "hull": {
       "char": {
         "endurance": 45,
@@ -1886,6 +2024,18 @@
         "m": 5,
         "crew": 10,
         "spec": "caraque"
+      }
+    ],
+    "stations": [
+      {
+        "station": {
+          "id": "pont"
+        }
+      },
+      {
+        "station": {
+          "id": "greement"
+        }
       }
     ],
     "hull": {
@@ -2951,6 +3101,23 @@
         "crew": 30
       }
     ],
+    "stations": [
+      {
+        "station": {
+          "id": "pont"
+        }
+      },
+      {
+        "station": {
+          "id": "greement"
+        }
+      },
+      {
+        "station": {
+          "id": "avirons"
+        }
+      }
+    ],
     "hull": {
       "char": {
         "endurance": 65,
@@ -3155,6 +3322,23 @@
         "crew": 40
       }
     ],
+    "stations": [
+      {
+        "station": {
+          "id": "pont"
+        }
+      },
+      {
+        "station": {
+          "id": "greement"
+        }
+      },
+      {
+        "station": {
+          "id": "avirons"
+        }
+      }
+    ],
     "hull": {
       "char": {
         "endurance": 75,
@@ -3316,6 +3500,18 @@
         "spec": "croiseur"
       }
     ],
+    "stations": [
+      {
+        "station": {
+          "id": "pont"
+        }
+      },
+      {
+        "station": {
+          "id": "greement"
+        }
+      }
+    ],
     "hull": {
       "char": {
         "endurance": 75,
@@ -3472,6 +3668,18 @@
         "m": 8,
         "crew": 60,
         "spec": "galion-bretonnien"
+      }
+    ],
+    "stations": [
+      {
+        "station": {
+          "id": "pont"
+        }
+      },
+      {
+        "station": {
+          "id": "greement"
+        }
       }
     ],
     "hull": {
@@ -3647,6 +3855,18 @@
         "spec": "caravelle"
       }
     ],
+    "stations": [
+      {
+        "station": {
+          "id": "pont"
+        }
+      },
+      {
+        "station": {
+          "id": "greement"
+        }
+      }
+    ],
     "hull": {
       "char": {
         "endurance": 55,
@@ -3807,6 +4027,23 @@
         },
         "m": 4,
         "crew": 30
+      }
+    ],
+    "stations": [
+      {
+        "station": {
+          "id": "pont"
+        }
+      },
+      {
+        "station": {
+          "id": "greement"
+        }
+      },
+      {
+        "station": {
+          "id": "avirons"
+        }
       }
     ],
     "hull": {
@@ -4080,6 +4317,18 @@
         "spec": "boutre-d-inja"
       }
     ],
+    "stations": [
+      {
+        "station": {
+          "id": "pont"
+        }
+      },
+      {
+        "station": {
+          "id": "greement"
+        }
+      }
+    ],
     "hull": {
       "char": {
         "endurance": 45,
@@ -4187,6 +4436,18 @@
         "m": 9,
         "crew": 200,
         "spec": "bateau-tresor-cathayen"
+      }
+    ],
+    "stations": [
+      {
+        "station": {
+          "id": "pont"
+        }
+      },
+      {
+        "station": {
+          "id": "greement"
+        }
       }
     ],
     "hull": {

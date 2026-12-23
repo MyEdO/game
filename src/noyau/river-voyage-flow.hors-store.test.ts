@@ -969,8 +969,8 @@ describe('#270 / #1657 B3-2 — Critique au gréement : le coup à l’équipage
   }
 
   /** MSRC 07 l.78 : « Toute personne présente sur le pont » — la rangée vise la STATION, et personne
-   *  n'y est sans épinglage joueur (`Combatant.shipStation`, aucun défaut inféré). */
-  const surLePont = () => set({ party: get().party.map((x) => ({ ...x, shipStation: 'pont' })) });
+   *  n'y est sans épinglage joueur (`Combatant.station`, aucun défaut inféré). */
+  const surLePont = () => set({ party: get().party.map((x) => ({ ...x, station: 'pont' })) });
 
   it('personnes PILOTÉES PAR UN HUMAIN → UNE bande influençable (une rangée par siège), rien de résolu d’office', () => {
     launch();
@@ -995,7 +995,7 @@ describe('#270 / #1657 B3-2 — Critique au gréement : le coup à l’équipage
     const plan = buildRiverPlan(get, 'r-reik', lieuDeTest('A'), lieuDeTest('B'), get().worldMap!.routes[0], 'barge-fluviale')!;
     set({ travelPlan: plan, journal: [] });
     seedBattleRng(1);
-    set({ party: get().party.map((x) => ({ ...x, aiControlled: true, shipStation: 'pont' })) });
+    set({ party: get().party.map((x) => ({ ...x, aiControlled: true, station: 'pont' })) });
     const h = get().party[0];
     set({ pendingCascade: riggingFailStep(h.id) as never });
     get().jetValider('cascade');

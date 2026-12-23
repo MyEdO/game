@@ -13,6 +13,8 @@ import {
   type RaisonDuRefus,
   type SourceDuFait,
 } from '../engine/journal';
+import { accorderLaStation } from './stationABord';
+import { journaliser } from './combatLog';
 import type { Combatant } from '../engine/types';
 import { collectionDuCatalogue, entreeDe, regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
@@ -936,7 +938,14 @@ export function sortiesDeLEquipage(_get: Get, set: SetFn) {
 export function creerActionsDeLEquipage(get: Get, set: SetFn) {
   return {
     affecterAuRoleABord: (crewId, role) => set((s) => ecrireActeur(s, crewId, (c) => ({ ...c, shipRole: role || undefined }))),
-    affecterALaStation: (crewId, station) => set((s) => ecrireActeur(s, crewId, (c) => ({ ...c, shipStation: station || undefined }))),
+    affecterALaStation: (crewId, station) => {
+      set((s) => ecrireActeur(s, crewId, (c) => ({ ...c, station: station || undefined })));
+      const { battle, forgerUnId, catalogue } = get();
+      const c = inBattleId(battle, crewId);
+      if (!battle || !c) return;
+      const a = accorderLaStation(battle.combatants, c, { idNeuf: forgerUnId, catalogue });
+      if (a.length) journaliser(get, set, a, 'etat', { actorId: crewId });
+    },
     approvisionnerLaPiece: (posteUid, ammoUid) => {
       const { battle: b, catalogue } = get();
       const poste = b && posteDeLaBataille(posteUid, b.combatants)?.poste;
