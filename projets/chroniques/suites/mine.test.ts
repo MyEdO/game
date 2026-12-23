@@ -23,9 +23,13 @@ describe('le filon', () => {
   });
 
   it('un DR de −4 fait tomber le prospecteur', () => {
-    const coute = (dr: number) => terrain().prospecter(dr, 8);
+    const coute = (dr: number) => terrain().prospecter(dr, 8).blessures;
     expect(coute(-1)).toBe(0);
     expect(coute(-4)).toBeGreaterThan(0);
+  });
+
+  it('les deux semaines de plus coûtent une Activité, proposées s’il en reste', () => {
+    expect([1, 3].map((semaines) => terrain().prospecter(6, 1, semaines).activites)).toEqual([1, 2]);
   });
 });
 
@@ -103,7 +107,14 @@ describe('les Événements du mois', () => {
     const apres = evenements();
     expect(apres(79, { mineurs: 2 }, { dr: 1 }).marques).toEqual({ mineurs: 2 });
     expect(apres(79, { mineurs: 2 }, { dr: -1 }).marques).toEqual({ mineurs: 2, augmentation: 1 });
+    expect(apres(79, { mineurs: 2, augmentation: 1 }, { dr: -1 }).marques).toEqual({ mineurs: 2, augmentation: 2 });
     expect(apres(79, { mineurs: 2, guilde: 1 }, { dr: -1 }).marques).toEqual({ mineurs: 2, guilde: 1 });
+  });
+
+  it('la grève et le voleur partent avec le dernier employé', () => {
+    const apres = evenements();
+    expect(apres(91, { mineurs: 1, greve: 1, voleur: 1, 'vol-recent': 1 }).marques).toEqual({});
+    expect(apres(91, { mineurs: 1, greve: 1, voleur: 1, avocat: 1 }).marques).toEqual({ voleur: 1, avocat: 1 });
   });
 
   it('l’éboulement ferme la mine une semaine et ensevelit des mineurs quand l’étayage échoue', () => {

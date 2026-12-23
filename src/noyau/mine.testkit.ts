@@ -23,10 +23,10 @@ export const CO = 240;
 export interface DesDeLaMine { evenement?: number; dr?: number; de?: number }
 
 /** La partie d'un héros à `lieu` dans le monde `worldMap`, sa Perception assez haute pour un filon sûr. */
-export function mineDuMonde(worldMap: WorldMap | null, catalogue: Catalogue, lieu: string) {
+export function mineDuMonde(worldMap: WorldMap | undefined, catalogue: Catalogue, lieu: string) {
   const heros = withBourseMoney(combattantDeTest({ id: MINEUR, label: MINEUR, kind: 'heros', characteristics: { initiative: 95 } as never }), fromBrass(400 * CO), idsDeTest);
   const banc: Banc = ouvrirLeBanc({ catalogue, graine: 3, desFixes: true, etat: { gameTime: 0, lastUpkeepDay: 0, party: [heros] } });
-  banc.setState((s) => ({ worldMap, ...avecLaPosition(s, { lieu: lieu as never }) }));
+  banc.setState((s) => ({ worldMap: worldMap ?? null, ...avecLaPosition(s, { lieu: lieu as never }) }));
   const service = () => banc.getState().worldMap!.places.find((p) => p.id === lieu)!.services?.find((x) => x.id === MINE);
   /** Joue les étapes ouvertes, l'Événement de la mine sur `evenement`, tout Test seul au DR `dr`, tout autre dé sur `de`. */
   const drainer = ({ evenement = 1, de = 1, dr }: DesDeLaMine = {}): void => {
@@ -35,9 +35,9 @@ export function mineDuMonde(worldMap: WorldMap | null, catalogue: Catalogue, lie
       else avanceEtapeCascade(banc.getState, (e) => (e.table && !e.table.result ? (e.table.tableId === 'evenements-de-la-mine' ? evenement : jetSansEffet(e.table.tableId)) : de));
     }
   };
-  const interlude = (des?: DesDeLaMine): void => {
+  const interlude = (des?: DesDeLaMine, semaines = 1): void => {
     banc.setState({ screen: 'interlude' });
-    banc.actions.ouvrirLInterlude(1);
+    banc.actions.ouvrirLInterlude(semaines);
     drainer(des);
     if (banc.getState().interlude?.phase === 'achats') banc.actions.fenetreValider('interlude');
   };
@@ -54,15 +54,18 @@ export function mineDuMonde(worldMap: WorldMap | null, catalogue: Catalogue, lie
         drainer();
       }
     },
-    /** Ouvre un interlude, y prospecte au DR `dr`, puis le clôt ; rend les Blessures que la prospection a coûtées. */
-    prospecter(dr = 6, de = 1): number {
-      interlude();
+    /** Ouvre un interlude de `semaines`, y prospecte au DR `dr`, tout choix accepté, puis le clôt ; rend les Blessures que la
+     *  prospection a coûtées et les Activités qu'elle a prises. */
+    prospecter(dr = 6, de = 1, semaines = 1): { blessures: number; activites: number } {
+      interlude(undefined, semaines);
+      const reste = () => banc.getState().interlude!.perHero[MINEUR].left;
+      const budget = reste();
       const avant = banc.getState().party[0].wounds.current;
       pratiquer(banc.getState, MINEUR, 'prospecter');
       drainer({ dr, de });
-      const perdues = avant - banc.getState().party[0].wounds.current;
+      const rendu = { blessures: avant - banc.getState().party[0].wounds.current, activites: budget - reste() };
       clore(banc);
-      return perdues;
+      return rendu;
     },
     refus: (offre: string) => refusDePrendreLOffre(banc.getState(), MINE, offre as never),
     prendre(...offres: string[]) {

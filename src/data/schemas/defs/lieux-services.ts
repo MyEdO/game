@@ -11,7 +11,7 @@ import { document } from '../grammaire/document';
 import { ref } from '../grammaire/ref';
 import { couchagesDAubergeSchema } from '../grammaire/hebergement';
 import { offresDEtablissementSchema } from '../grammaire/offre';
-import { evenementDInterludeSchema, marquesSchema, niveauxDEtablissementSchema, siegeSchema } from '../grammaire/etablissement';
+import { evenementDInterludeSchema, marquesSchema, niveauxDEtablissementSchema, refuserLesMarquesEtrangeres, siegeSchema } from '../grammaire/etablissement';
 import { rangeeDuMonde } from './tables';
 
 export const file = 'lieux-services.json';
@@ -91,6 +91,7 @@ const doc = document(
     codex: { keys: ['lieuxServices'] },
     edit: { dataset: 'lieuxServices' },
   },
+  { affinerEntree: (entree) => entree.superRefine(refuserLesMarquesEtrangeres) },
 );
 
 export const schema = doc.schema;

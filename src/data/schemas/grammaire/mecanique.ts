@@ -2552,6 +2552,7 @@ const conditionDeCompetenceSchema = refOuSpec('skill', {
 const conditionDeTalentSchema = refOuSpec('talent', {
   kind: nommerNoeud(z.literal('talent'), { nom: 'type' }),
   who: nommerNoeud(partySelectorSchema.optional(), { nom: 'acteur' }),
+  portee: nommerNoeud(porteeDeCotisationSchema.optional(), { nom: 'Cotisation de la compagnie' }),
 });
 
 /** Conditions de groupe dont l'atelier peut construire un brouillon avant le choix d'une entrée. */

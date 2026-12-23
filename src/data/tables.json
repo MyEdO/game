@@ -16976,7 +16976,7 @@
             ]
           }
         },
-        "maison": "Attack! (Salzenmund 65 l.117-119) : les pertes frappent les mineurs d’abord, puis les spécialistes. La guilde reprend la mine sans délai."
+        "maison": "Attack! (Salzenmund 65 l.117-119) : les pertes frappent les mineurs d’abord, puis les spécialistes. Une mine déjà sans employé tombe de même. La guilde reprend la mine sans délai."
       },
       {
         "id": "mine-proces",
@@ -17305,7 +17305,8 @@
                           "sorte": {
                             "id": "mine"
                           },
-                          "marque": "augmentation"
+                          "marque": "augmentation",
+                          "compte": 1
                         }
                       ]
                     }
@@ -17315,7 +17316,7 @@
             ]
           }
         },
-        "maison": "Labour Strike (Salzenmund 65 l.125-127) : le contremaître réussit à 70 (l.77), le d100 lu en échec. Une grève refusée dure jusqu’à l’augmentation ou au renvoi des mineurs, sans travail ni salaire."
+        "maison": "Labour Strike (Salzenmund 65 l.125-127) : le contremaître réussit à 70 (l.77), le d100 lu en échec. Une grève refusée dure jusqu’à l’augmentation ou au renvoi des mineurs, sans travail ni salaire. Chaque augmentation s’ajoute aux précédentes."
       },
       {
         "id": "mine-vol",

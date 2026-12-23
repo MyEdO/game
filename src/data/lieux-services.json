@@ -3826,8 +3826,23 @@
       },
       "tousLes": {
         "mois": 1
+      },
+      "when": {
+        "kind": "not",
+        "of": {
+          "kind": "etablissements",
+          "sortes": [
+            "mine"
+          ],
+          "min": 1,
+          "duHeros": true,
+          "marque": {
+            "id": "proces"
+          }
+        }
       }
     },
+    "maison": "Établissement de la mine (Salzenmund 65 l.25-95) : la licence coûte 20 CO. Tout mineur embauché coûte la première semaine de 3 CO (l.76), moitié à l’embauche, moitié en salaire. Un employé dont le salaire ne peut être payé s’en va, les mineurs tous ensemble. Un Événement se tire par mois écoulé, à l’interlude (l.95) ; pendant un procès, aucun autre ne se tire.",
     "offres": [
       {
         "id": "diriger",
@@ -4569,7 +4584,8 @@
                 "sorte": {
                   "id": "mine"
                 },
-                "marque": "augmentation"
+                "marque": "augmentation",
+                "compte": 1
               }
             ]
           }
@@ -4739,9 +4755,7 @@
                   "id": "mine"
                 },
                 "marques": [
-                  "mineurs",
-                  "greve",
-                  "augmentation"
+                  "mineurs"
                 ]
               }
             ]
@@ -5536,11 +5550,17 @@
       },
       {
         "id": "greve",
-        "label": "Grève"
+        "label": "Grève",
+        "tantQue": [
+          "mineurs"
+        ]
       },
       {
         "id": "augmentation",
         "label": "Mineurs augmentés",
+        "tantQue": [
+          "mineurs"
+        ],
         "exploitation": [
           {
             "id": "salaire",
@@ -5598,6 +5618,13 @@
       {
         "id": "voleur",
         "label": "Un voleur dans le personnel",
+        "tantQue": [
+          "mineurs",
+          "contremaitre",
+          "ingenieur",
+          "alchimiste",
+          "avocat"
+        ],
         "exploitation": [
           {
             "id": "vol",
@@ -5670,6 +5697,13 @@
       {
         "id": "vol-recent",
         "label": "Vol récent",
+        "tantQue": [
+          "mineurs",
+          "contremaitre",
+          "ingenieur",
+          "alchimiste",
+          "avocat"
+        ],
         "duree": {
           "borne": "mois",
           "n": 1

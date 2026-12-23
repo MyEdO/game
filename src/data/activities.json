@@ -10853,23 +10853,51 @@
           }
         },
         {
-          "kind": "choix",
-          "invite": "Consacrer une Activité de plus à deux semaines de recherches ?",
-          "oui": {
+          "kind": "si",
+          "condition": {
+            "kind": "talent",
+            "id": "seconde-vue",
+            "portee": "compagnie"
+          },
+          "alors": {
             "kind": "effet",
             "effet": {
               "type": "ops",
               "on": "heros",
               "ops": [
                 {
-                  "op": "activitesDIntermede",
-                  "delta": -1
-                },
-                {
                   "op": "effetDurable",
-                  "effet": "indice-temps"
+                  "effet": "indice-seconde-vue"
                 }
               ]
+            }
+          }
+        },
+        {
+          "kind": "si",
+          "condition": {
+            "kind": "activitesDuGroupe",
+            "atLeast": 1
+          },
+          "alors": {
+            "kind": "choix",
+            "invite": "Le groupe consacre-t-il une Activité de plus à deux semaines de recherches ?",
+            "oui": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "heros",
+                "ops": [
+                  {
+                    "op": "activitesDuGroupe",
+                    "n": 1
+                  },
+                  {
+                    "op": "effetDurable",
+                    "effet": "indice-temps"
+                  }
+                ]
+              }
             }
           }
         },
@@ -10891,8 +10919,8 @@
               },
               {
                 "when": {
-                  "kind": "talent",
-                  "id": "seconde-vue"
+                  "kind": "effetDurable",
+                  "id": "indice-seconde-vue"
                 },
                 "mod": 10,
                 "label": "Seconde vue"
@@ -11054,6 +11082,10 @@
                     },
                     {
                       "op": "leverLEffetDurable",
+                      "effet": "indice-seconde-vue"
+                    },
+                    {
+                      "op": "leverLEffetDurable",
                       "effet": "indice-temps"
                     }
                   ]
@@ -11096,7 +11128,9 @@
                               "n": 1,
                               "sides": 10
                             }
-                          }
+                          },
+                          "ignoreTB": true,
+                          "ignoreAP": true
                         }
                       ]
                     }
@@ -11189,6 +11223,10 @@
                     },
                     {
                       "op": "leverLEffetDurable",
+                      "effet": "indice-seconde-vue"
+                    },
+                    {
+                      "op": "leverLEffetDurable",
                       "effet": "indice-temps"
                     }
                   ]
@@ -11228,7 +11266,7 @@
     "refus": {
       "texte": "Rien à prospecter ici, ou vous y tenez déjà une mine."
     },
-    "maison": "How Large a Strike? (Salzenmund 65 l.35-66) : chaque +1 DR de la table vaut +10 à la Perception ; les Tests d’indice sont ceux du groupe, un seul suffit. Le Ragot est « Challenging (–20) » : la valeur vaut, donc Difficile (l.46). La seconde vue vaut l’indice sans autre Test (l.44). Un DR de −6 ou moins fait croiser une bande hostile : Athlétisme pour la semer, sinon 1d10 Blessures ; la chute est de 1d10 mètres.",
+    "maison": "How Large a Strike? (Salzenmund 65 l.35-66) : chaque +1 DR de la table vaut +10 à la Perception ; les Tests d’indice sont ceux du groupe, un seul suffit. Le Ragot est « Challenging (–20) » : la valeur vaut, donc Difficile (l.46). La seconde vue d’un membre du groupe vaut l’indice sans autre Test (l.44). Les deux semaines de plus coûtent une Activité au groupe (l.48). Un DR de −6 ou moins fait croiser une bande hostile : Athlétisme pour la semer, sinon 1d10 Blessures ; la chute est de 1d10 mètres.",
     "stake": [
       {
         "genre": "reussite",

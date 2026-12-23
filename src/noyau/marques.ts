@@ -28,10 +28,13 @@ export function ecrireLEtablissement(get: Get, set: Set, ref: RefDeLieu, f: (ser
   ecrireLaCarte(get, set, (carte) => carteAvecLeNoeud(carte, ref, (noeud) => f(noeud as PlaceService) as typeof noeud));
 }
 
-/** Écrit les marques de l'établissement `ref` par `f` ; une liste vide ne s'écrit pas. SEUL écrivain des marques. */
+/** Écrit les marques de l'établissement `ref` par `f`, sans celles qui n'ont plus une des marques de leur `tantQue` ; une liste
+ *  vide ne s'écrit pas. SEUL écrivain des marques. */
 function ecrireLesMarques(get: Get, set: Set, ref: RefDeLieu, f: (marques: readonly MarquePosee[]) => MarquePosee[]): void {
+  const s = get();
   ecrireLEtablissement(get, set, ref, ({ marques, ...sans }) => {
-    const neuves = f(marques ?? []);
+    const ecrites = f(marques ?? []);
+    const neuves = ecrites.filter((m) => declaree(s, sans, m).tantQue?.some((id) => ecrites.some((x) => x.id === id)) !== false);
     return neuves.length ? { ...sans, marques: neuves } : sans;
   });
 }
@@ -49,7 +52,7 @@ export function marquer(get: Get, set: Set, ref: RefDeLieu, o: Extract<GameOp, {
   const ajout = libres === undefined ? voulu : Math.min(voulu ?? 1, libres);
   if (ajout === 0) return [];
   const posee = service.marques?.find((m) => m.id === marque.id);
-  const compte = ajout === undefined ? undefined : (posee?.compte ?? 0) + ajout;
+  const compte = ajout === undefined ? undefined : (posee ? posee.compte ?? 1 : 0) + ajout;
   const reste = marque.duree && Math.max(posee?.reste ?? 0, o.reste === undefined ? marque.duree.n : valeurDe(o.reste));
   const neuve: MarquePosee = { id: marque.id, ...(compte === undefined ? {} : { compte }), ...(reste ? { reste } : {}), ...(marque.desLInterludeSuivant ? { attente: true } : {}) };
   ecrireLesMarques(get, set, ref, (marques) => [...marques.filter((m) => m.id !== marque.id), neuve]);
@@ -75,16 +78,18 @@ export function leverDeLEtablissement(get: Get, set: Set, ref: RefDeLieu, ids: r
 }
 
 /** Retire de l'établissement `ref` les unités `pertes` de ses marques, une marque sans compte en valant une : à zéro, la
- *  marque est levée ; rend les entrées du journal qui le disent. */
+ *  marque est levée, et avec elle celles qui n'en dépendent que d'elle (`tantQue`) ; rend les entrées du journal qui le disent. */
 function retirerDesUnites(get: Get, set: Set, ref: RefDeLieu, pertes: ReadonlyMap<string, number>): EntreeDuJournal[] {
   const service = etablissementDe(get().worldMap, ref);
-  const touchees = (service?.marques ?? []).filter((m) => (pertes.get(m.id) ?? 0) > 0);
-  if (!service || !touchees.length) return [];
+  if (!service?.marques?.some((m) => (pertes.get(m.id) ?? 0) > 0)) return [];
   const resteDe = (m: MarquePosee) => Math.max(0, (m.compte ?? 1) - (pertes.get(m.id) ?? 0));
   ecrireLesMarques(get, set, ref, (marques) => marques.flatMap((m) => (pertes.has(m.id) ? (resteDe(m) ? [{ ...m, compte: resteDe(m) }] : []) : [m])));
-  return touchees.map((m) => entreeDeDonnee({ category: 'lieuxServices', id: service.kind.id }, {
-    nature: 'marqueLevee', marque: dataLabel(declaree(get(), service, m).label), ...(resteDe(m) ? { perdus: garanti(pertes.get(m.id), m.id, 'unités perdues'), reste: resteDe(m) } : {}),
-  }));
+  const restent = new Map(etablissementDe(get().worldMap, ref)?.marques?.map((m) => [m.id, m.compte ?? 1]));
+  return service.marques.flatMap((m) => {
+    const reste = restent.get(m.id) ?? 0;
+    const perdus = (m.compte ?? 1) - reste;
+    return perdus ? [entreeDeDonnee({ category: 'lieuxServices', id: service.kind.id }, { nature: 'marqueLevee', marque: dataLabel(declaree(get(), service, m).label), ...(reste ? { perdus, reste } : {}) })] : [];
+  });
 }
 
 /** Joue l'op `o` sur l'établissement `ref` : lève ses marques, `n` de leurs unités, ou une seule tirée au dé du monde
