@@ -375,9 +375,9 @@ export const porteurDuProfil = (id: string, char: Partial<Record<string, number 
 };
 
 /** Profil de l'individu au spawn : le tirage FIGÉ d'une Possession (`charsRolled`, seedé sur l'uid, jamais
- *  relancé) PRIME sur les Caractéristiques aléatoires demandées. LDB 77 l.108. */
-const profilDeLIndividu = (chars: Characteristics, id: string, charsRolled: Characteristics | undefined, aleatoire: boolean | undefined): Characteristics =>
-  charsRolled ? { ...charsRolled } : aleatoire ? randomizeChars(chars, id) : chars;
+ *  relancé) PRIME sur les Caractéristiques aléatoires demandées. LDB 77 l.108 ; CRB 102 l.19 */
+const profilDeLIndividu = (chars: Characteristics, id: string, charsRolled: Characteristics | undefined, aleatoire: boolean | undefined, cat: Catalogue): Characteristics =>
+  charsRolled ? { ...charsRolled } : aleatoire ? randomizeChars(chars, id, cat) : chars;
 
 /** Profil + modificateurs de PROFIL des traits `live` (Élite/Coriace/Brutal…) — pour les Indices formulés
  *  lus au spawn, qui doivent refléter les traits, alors que `characteristics` ne stocke que la base. */
@@ -460,7 +460,7 @@ function profilDAuteur(base: Characteristics, imprimes: Partial<Record<CharKey, 
   const swapGrants = swaps.flatMap((s) => s.grant);
   const surLImprime = (profil: Characteristics) => ajoute(profil, imprimes);
   const competencesDAuteur = skillsFromBook(extras?.skills, surLImprime(avantTirage), `spec:auteur:${id}`, cat);
-  let chars = profilDeLIndividu(avantTirage, extras?.graineDuTirage === undefined ? id : `${id}#${extras.graineDuTirage}`, extras?.charsRolled, extras?.randomChars);
+  let chars = profilDeLIndividu(avantTirage, extras?.graineDuTirage === undefined ? id : `${id}#${extras.graineDuTirage}`, extras?.charsRolled, extras?.randomChars, cat);
   const optSize = sizeFromTraits(optPoses) ?? swaps.map((s) => s.size).find((x): x is SizeCategory => !!x) ?? null;
   const resize = optSize != null && optSize !== tailleDeBase;
   if (resize) chars = resizeBySteps(chars, SIZE_ORDER[optSize] - SIZE_ORDER[tailleDeBase]);
