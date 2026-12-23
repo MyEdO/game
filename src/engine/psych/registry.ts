@@ -55,9 +55,9 @@ export function parsePsychTraits(traits: TraitList, cat: Catalogue = catalogueDu
     // CRB 115 l.104
     const indice = x.value ?? caps.psychIndice;
     if (pt === PSY.peur) {
-      if (indice != null) out.causesPeur = indice;
+      if (indice != null && !x.sAjoute) out.causesPeur = Math.max(out.causesPeur ?? 0, indice);
     } else if (pt === PSY.terreur) {
-      if (indice != null) out.causesTerreur = indice;
+      if (indice != null) out.causesTerreur = Math.max(out.causesTerreur ?? 0, indice);
     } else if (pt && estCibleType(pt, cat)) {
       for (const cible of ciblesDeLInstance(x, caps.psychCible, cat)) {
         const trait: PsychTrait = { type: pt, cible };

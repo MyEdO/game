@@ -10,7 +10,7 @@ import type { ObjetDeCatalogue } from '../data/schemas/grammaire/reference';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { levelsForCareer } from '../data/schemas/catalogue/porteurs';
-import { acquerirTalent, freeSlotFor, refKey, skillSlots, talentSlots, talentSlotsUpTo, type PorteurDeTalents } from './careerSlots';
+import { acquerirTalent, talentFerme, freeSlotFor, refKey, skillSlots, talentSlots, talentSlotsUpTo, type PorteurDeTalents } from './careerSlots';
 import {
   assemblerLeHeros,
   augmenterLaCompetence,
@@ -102,7 +102,7 @@ function inventaireDeLaFiche(fiche: FicheDeHeros, porteur: Parameters<typeof con
 export const especeDeLaFiche = (fiche: Pick<FicheDeHeros, 'speciesId'>, cat: Catalogue) => especeDuModele(cleDeProgression({}), fiche.speciesId, cat);
 
 /** Ce que `heroDeFiche` juge de la fiche : son espèce, sa variante offerte (`poseDeLaVariante`) et son parcours
- *  (`refusDuParcours`), puis ses Talents, chacun sous son Maxi (`acquerirTalent`). */
+ *  (`refusDuParcours`), puis ses Talents, chacun ouvert à sa race et sous son Maxi (`talentFerme`). */
 type FicheJugee = Pick<FicheDeHeros, 'speciesId' | 'parcours' | 'initiales' | 'charAdvances' | 'talents' | 'variante'>;
 
 /** Les Caractéristiques stockées et les Talents acquis de `fiche`, ou la faute qui la refuse. */
@@ -119,11 +119,15 @@ function acquisDeLaFiche(fiche: FicheJugee, cat: Catalogue): { characteristics: 
   for (const k of CHAR_KEYS) characteristics[k] += fiche.charAdvances[k] ?? 0;
   const imprimes = { characteristics: { ...characteristics }, talents: fiche.talents.map((t) => ({ talentId: t.id, ...(t.spec ? { spec: t.spec } : {}), times: t.times })) };
   for (const k of CHAR_KEYS) characteristics[k] -= baseWithTalents(imprimes, k, cat) - imprimes.characteristics[k];
-  const porteur: PorteurDeTalents = { characteristics, talents: [] };
+  const porteur: PorteurDeTalents = { characteristics, species: fiche.speciesId, talents: [] };
   const charModEnTete = [...fiche.talents].sort((a, b) => Number(talentCharBonusById(b.id, cat) !== null) - Number(talentCharBonusById(a.id, cat) !== null));
   const rang = (id: string, spec?: string): number => fiche.talents.findIndex((t) => refKey(t.id, t.spec) === refKey(id, spec));
   for (const t of charModEnTete) {
-    for (let i = 0; i < t.times; i++) if (!acquerirTalent(porteur, t, cat)) return { refus: { motif: 'ficheTalentAuDelaDuMaxi', ref: refKey(t.id, t.spec) } }; // LDB 10 l.18
+    for (let i = 0; i < t.times; i++) {
+      const ferme = talentFerme(porteur, t.id, t.spec, cat);
+      if (ferme) return { refus: { motif: ferme === 'raceFermee' ? 'ficheTalentFermeALaRace' : 'ficheTalentAuDelaDuMaxi', ref: refKey(t.id, t.spec) } }; // LDB 10 l.18
+      acquerirTalent(porteur, t, cat);
+    }
   }
   return { characteristics, talents: [...(porteur.talents ?? [])].sort((a, b) => rang(a.talentId, a.spec) - rang(b.talentId, b.spec)) };
 }

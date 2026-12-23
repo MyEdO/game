@@ -12,7 +12,7 @@ const typesDesFlux = (flux: readonly (Flow<EffectOp> | undefined)[], cat: Catalo
 
 /** Les Types des Dégâts de l'arme `arme` : ceux des États qu'elle pose à la touche. */
 export function typesDeLArme(arme: Weapon, cat: Catalogue = catalogueDuProcessus()): string[] {
-  const deSesQualites = resolveQualities(arme, cat).flatMap((q) => (entreeDe('qualities', q.id, cat)?.effects ?? []).filter((e) => e.trigger === 'onHit').map((e) => e.flow));
+  const deSesQualites = resolveQualities(arme, cat).flatMap((q) => q.effects.filter((e) => e.trigger === 'onHit').map((e) => e.flow));
   return typesDesFlux([...(arme.onHitEffects ?? []).map((e) => e.flow), ...deSesQualites], cat);
 }
 

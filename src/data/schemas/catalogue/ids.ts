@@ -7,7 +7,7 @@
 import { entreeDe, fichierDuDataset, type Catalogue } from './catalogue';
 import { groupeLuSous } from './objets';
 import { lecteurDe } from './references';
-import { lecturesDesIds, memeSpecialisation, type RefASpecialisation, type RefusDeSpec, type SousListe, type TypeEntite } from '../grammaire/ref';
+import { lecturesDesIds, memeSpecialisation, type Id, type RefASpecialisation, type RefusDeSpec, type SousListe, type TypeEntite } from '../grammaire/ref';
 import type { SkillRef } from './refFormatLivre';
 import { lireCleDEspace } from '../grammaire/cle-d-espace';
 import { sourceAuCatalogue, SOURCES_DE_SPECS } from '../grammaire/sourcesDeSpecs';
@@ -55,6 +55,10 @@ export function poolDeSpecs(def: { readonly specsSource?: SpecsSource; readonly 
   const pool = [...(idsDeLEspaceSous(source.pool ?? source.univers, cat) ?? [])];
   return sourceDeGroupes(def.specsSource) ? pool.filter((id) => groupeLuSous(id, cat) === id) : pool;
 }
+
+/** Les runes de la source `source` qui se gravent sur la forme `genre`. DPG 33 l.27-29 */
+export const runesDuGenre = (source: 'runes' | 'runesMajeures', genre: Id<'artefact'>, cat: Catalogue): string[] =>
+  poolDeSpecs({ specsSource: source }, cat).filter((id) => entreeDe('qualities', id, cat)?.artefacts?.some((a) => a === genre));
 
 /** Les spécialisations `specs` de l'entrée `def` désignées sous `cat`, sans doublon : pour une source de Groupes
  *  d'armes, chacune sous le Groupe où elle se lit (`groupeLuSous`), les autres telles quelles. Q8 (#6163, 2026-12-07) ;

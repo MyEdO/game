@@ -236,6 +236,7 @@ const ECHANTILLON: { [M in MotifRedige]: readonly [Omit<RefusDuMotif<M>, 'motif'
   ficheEspeceInconnue: [{ espece: 'absente' }],
   ficheVarianteNonOfferte: [{ variante: 'absente' }],
   ficheTalentAuDelaDuMaxi: [{ ref: 'petit' }],
+  ficheTalentFermeALaRace: [{ ref: 'petit' }],
   baremePosteFixe: [{ poste: 'survie', px: 50 }],
   baremeHorsFourchette: [{ poste: 'bonus', min: 25, max: 50 }],
   carriereInconnue: [{ id: 'absente' }],

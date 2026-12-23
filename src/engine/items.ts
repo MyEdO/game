@@ -84,7 +84,7 @@ import {
   qualiteACapacite,
   type QualityCarrier,
 } from './qualities/dispatch';
-import { armureUtilisableA, paDeLaPiece, paNette, piecesPorteesA, qualitesEnVigueur } from './pieceDArmure';
+import { armureUtilisableA, paDeLaPiece, paNette, pieceEtendue, piecesPorteesA, qualitesEnVigueur } from './pieceDArmure';
 import { rollDice, type RNG } from './dice';
 import { reverseRoll } from './tests';
 import { compteDeLaDotation, sommeTiree } from './possessionGrants';
@@ -2035,11 +2035,11 @@ function ignorerLePremierDegat(it: ItemInstance, cat: Catalogue): boolean {
   return true;
 }
 
-/** 1 Dégât à la pièce d'armure `it`, à l'Emplacement `loc`. L'appelant re-dérive. LDB 63 l.19 */
-function endommagerLaPieceA(it: ItemInstance, loc: HitLocation, cat: Catalogue): 'epargnee' | 'usee' | 'brisee' {
+/** 1 Dégât à la pièce d'armure `it` des `items` de son porteur, à l'Emplacement `loc`. L'appelant re-dérive. LDB 63 l.19 */
+function endommagerLaPieceA(items: Combatant['items'], it: ItemInstance, loc: HitLocation, cat: Catalogue): 'epargnee' | 'usee' | 'brisee' {
   if (ignorerLePremierDegat(it, cat)) return 'epargnee';
   it.usure = { ...it.usure, [loc]: (it.usure?.[loc] ?? 0) + 1 };
-  return armureUtilisableA(it, loc, cat) ? 'usee' : 'brisee';
+  return armureUtilisableA(pieceEtendue(items, it, cat), loc, cat) ? 'usee' : 'brisee';
 }
 
 /** Un emplacement de la fiche : la pièce qui l'occupe, et celles qui peuvent l'occuper. */
@@ -2068,7 +2068,7 @@ export function emplacementDeCape(items: ItemInstance[]): EmplacementPorte {
 }
 
 /** Les PA portés par `items`, ceux que `retenus` garde de chaque pièce à chaque Localisation (`paNette` par défaut).
- *  LDB 63 l.60, l.74 ; #4820 */
+ *  LDB 63 l.60, l.74 ; DPG 34 l.119 ; #4820 */
 export function wornArmourPoints<I extends GabaritDObjet>(
   items: readonly I[],
   retenus: ((it: I, loc: HitLocation) => number) | undefined = undefined,
@@ -2079,7 +2079,8 @@ export function wornArmourPoints<I extends GabaritDObjet>(
   for (const it of items) {
     if (!it.equipped || it.kind !== 'armor' || !it.pa || !it.locs || it.destroyed) continue;
     const couche = couches[armourLayer(it, cat)];
-    for (const l of it.locs) couche[l] = Math.max(couche[l], pa(it, l));
+    const piece = pieceEtendue(items, it, cat);
+    for (const l of it.locs) couche[l] = Math.max(couche[l], pa(piece, l));
   }
   const armour = emptyArmour();
   for (const l of Object.keys(armour) as HitLocation[]) armour[l] = COUCHES_D_ARMURE.reduce((n, c) => n + couches[c][l], 0);
@@ -2124,7 +2125,7 @@ function subirLeDommage(c: Combatant, piece: ItemInstance, loc: HitLocation, end
 export function casserLaPieceBaclee(c: Combatant, loc: HitLocation, cat: Catalogue = catalogueDuProcessus()): FaitDObjet | null {
   const piece = piecesPorteesA(c, loc, cat).find((i) => hasQuality(i, 'bacle', cat));
   if (!piece) return null;
-  const fait = subirLeDommage(c, piece, loc, () => { piece.usure = tableTotale(piece.locs ?? [], () => paDeLaPiece(piece, cat) + 1); return 'brisee'; }, cat);
+  const fait = subirLeDommage(c, piece, loc, () => { piece.usure = tableTotale(piece.locs ?? [], () => paDeLaPiece(pieceEtendue(c.items, piece, cat), cat) + 1); return 'brisee'; }, cat);
   recomputeLoadout(c, cat);
   return fait;
 }
@@ -2138,8 +2139,9 @@ export function deviatableArmourAt(c: Combatant, loc: HitLocation, cat: Catalogu
 export function damageArmour(c: Combatant, loc: HitLocation, cat: Catalogue = catalogueDuProcessus()): FaitDObjet | null {
   const pieces = piecesPorteesA(c, loc, cat);
   if (pieces.length) {
-    const piece = pieces.sort((a, b) => paNette(b, loc, cat) - paNette(a, loc, cat))[0];
-    const fait = subirLeDommage(c, piece, loc, () => endommagerLaPieceA(piece, loc, cat), cat);
+    const pa = (i: ItemInstance): number => paNette(pieceEtendue(c.items, i, cat), loc, cat);
+    const piece = pieces.sort((a, b) => pa(b) - pa(a))[0];
+    const fait = subirLeDommage(c, piece, loc, () => endommagerLaPieceA(c.items, piece, loc, cat), cat);
     recomputeLoadout(c, cat);
     return fait;
   }
@@ -2180,7 +2182,7 @@ export function endommagerLEquipementPorte(c: Combatant, cat: Catalogue = catalo
   const portees = locs.map((loc) => ({ loc, pieces: piecesPorteesA(c, loc, cat) }));
   for (const { loc, pieces } of portees) {
     for (const piece of pieces) {
-      faits.push(subirLeDommage(c, piece, loc, () => endommagerLaPieceA(piece, loc, cat), cat));
+      faits.push(subirLeDommage(c, piece, loc, () => endommagerLaPieceA(c.items, piece, loc, cat), cat));
     }
   }
   const pieces = new Set(portees.flatMap((x) => x.pieces));
@@ -2264,7 +2266,7 @@ export function damageLeatherArmour(c: Combatant, cat: Catalogue = catalogueDuPr
     userLePADuTrait(c, loc, cat);
     return faitDObjet(c, { armure: loc }, 'usee');
   }
-  const fait = subirLeDommage(c, piece, loc, () => endommagerLaPieceA(piece, loc, cat), cat);
+  const fait = subirLeDommage(c, piece, loc, () => endommagerLaPieceA(c.items, piece, loc, cat), cat);
   recomputeLoadout(c, cat);
   return fait;
 }

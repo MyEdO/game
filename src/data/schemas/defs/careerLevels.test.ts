@@ -95,12 +95,12 @@ describe('careerLevels — `gain` : une Compétence du Niveau 1 (LDB 07 l.82 ; C
 
 type NiveauCite = { id: string; level: number; skills: RefASpecialisation[]; gain?: RefASpecialisation; source: { book: string; note?: string } };
 
-/** Les entrées de la ligne des Compétences (`**Skills:**`, `**Compétences :**`) qui suit la ligne `ligne` (1-based) :
+/** Les entrées de la ligne des Compétences (`**Skills:**`, `**Skills**:`, `**Compétences :**`) qui suit la ligne `ligne` (1-based) :
  *  la ligne se recolle par-dessus ses coupures (fin en `,` ou `**or**`, suite qui s'ouvre sur une parenthèse) jusqu'au
  *  bloc des Talents ; une virgule happée par l'emphase (`*X,*`) se rend à la liste ; la liste se coupe aux virgules
  *  hors parenthèses ; `null` si aucune ligne des Compétences ne suit `ligne` dans le chapitre. */
 function competencesDuSource(lignes: readonly string[], ligne: number): string[] | null {
-  const ENTETE = /^\s*\*\*(Compétences|Skills)\s*:\s*\*\*/;
+  const ENTETE = /^\s*\*\*(Compétences|Skills)\s*(:\s*\*\*|\*\*\s*:)/;
   const i = lignes.findIndex((l, k) => k >= ligne - 1 && ENTETE.test(l));
   if (i === -1) return null;
   const [tete, ...talents] = lignes[i].replace(ENTETE, '').split('**Talents');

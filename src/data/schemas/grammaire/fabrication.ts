@@ -5,7 +5,7 @@
 import { z } from 'zod';
 import { structureDuDomaine } from './interne/domaine';
 import { nommerChamps } from './meta';
-import { ref, refs, specDe } from './ref';
+import { recordDIds, ref, refs, specDe } from './ref';
 import { conservationSchema, genreDArmeSchema, matiereDArmureSchema, moneySchema, preparationSchema } from './valeurs';
 
 /** Le composant essentiel : des unités de pièces d'une des créatures, ou d'une créature de leur genre. ZI 13 l.761 */
@@ -19,21 +19,71 @@ const composantSchema = nommerChamps(z.strictObject({
   prisDeForce: { label: 'Pris de force', hint: 'Les Qualités de l’ouvrage dont une pièce au moins a été récoltée sur une dépouille' },
 });
 
+/** L'objet que vise une matière d'ouvrage ou un genre runique : ses Groupes et sa matière, lus par `repondAuFiltreDObjet`
+ *  (`catalogue/objets.ts`). ZI 13 l.763-773 ; DPG 33 l.31, 34 l.7 */
+const CHAMPS_DE_L_OBJET_VISE = {
+  groupes: refs('weaponGroup', { min: 1 }).optional(),
+  matiere: matiereDArmureSchema.optional(),
+};
+const LIBELLES_DE_L_OBJET_VISE = { groupes: { label: 'Groupes de l’objet' }, matiere: { label: 'Matière de l’arme', hint: 'Seule une arme de cette matière la reçoit' } };
+
 /** Une matière que l'artisan emploie à l'ouvrage : elle se paie en pièces d'une des créatures, une unité par point
  *  d'Encombrement de l'objet à créer. ZI 13 l.763-773, l.808-818, l.855 */
 export const matiereDOuvrageSchema = structureDuDomaine(nommerChamps(z.strictObject({
   type: genreDArmeSchema.optional(),
-  groupes: refs('weaponGroup', { min: 1 }).optional(),
-  matiere: matiereDArmureSchema.optional(),
+  ...CHAMPS_DE_L_OBJET_VISE,
   creatures: refs('creature', { min: 1 }),
   prixParEnc: moneySchema.optional(),
 }).refine((m) => m.type !== undefined || m.groupes !== undefined, { message: 'Une matière nomme le type ou les Groupes de l’objet qu’elle fait.' }), {
   type: { label: 'Type d’arme' },
-  groupes: { label: 'Groupes de l’objet' },
-  matiere: { label: 'Matière de l’arme', hint: 'Seule une arme de cette matière la reçoit' },
+  ...LIBELLES_DE_L_OBJET_VISE,
   creatures: { label: 'Créatures', inverseCodex: true, hint: 'La pièce d’une seule d’entre elles, ou d’une créature de leur genre, suffit' },
   prixParEnc: { label: 'Prix par point d’Encombrement', hint: 'S’ajoute au prix de l’objet' },
 }), { raison: 'la matière qu’un artisan emploie à un ouvrage : seule une Qualité la déclare', ticket: 738 });
+
+const admissionRunique = (raison: string) => ({ raison, ticket: 7464 });
+
+/** Des objets qu'admet un genre runique. DPG 33 l.29-33, 34 l.7, l.119, l.177, l.265, l.365 */
+const supportsRuniquesSchema = structureDuDomaine(nommerChamps(z.strictObject({
+  ...CHAMPS_DE_L_OBJET_VISE,
+  objets: refs('trapping', { min: 1 }).optional(),
+  engins: refs('engin', { min: 1 }).optional(),
+}).refine((s) => s.groupes || s.objets || s.engins, { message: 'Des supports nomment des Groupes, des objets ou des engins.' })
+  .refine((s) => s.matiere === undefined || s.groupes, { message: 'La matière d’un support restreint ses Groupes : ils sont absents.' }), {
+  ...LIBELLES_DE_L_OBJET_VISE,
+  objets: { label: 'Objets nommés', inverseCodex: true, hint: 'Admis quels que soient leurs Groupes et leur matière' },
+  engins: { label: 'Engins nommés', inverseCodex: true },
+}), admissionRunique('les supports d’une forme de rune : seul le bloc `runique` d’`artefacts.json` les déclare'));
+
+/** La rune naine : `dr` absent, elle ne s'apprend ni ne se grave. DPG 33 l.19, l.37, l.43, 34 l.13, l.155 */
+export const runeSchema = structureDuDomaine(nommerChamps(z.strictObject({
+  dr: z.number().int().positive().optional(),
+  majeure: z.literal(true).optional(),
+  exempteDOrgueil: z.literal(true).optional(),
+}), {
+  dr: { label: 'DR nécessaires', hint: 'Les DR du Test étendu de gravure ; absent, la rune ne se trouve que sur un objet' },
+  majeure: { label: 'Rune maîtresse' },
+  exempteDOrgueil: { label: 'Exempte de la Règle de l’Orgueil' },
+}), admissionRunique('la rune naine : seule une Qualité la déclare'));
+
+/** Une forme de rune naine : ses supports, et la portée de son bienfait. DPG 33 l.29-33, 34 l.265 */
+export const formeRuniqueSchema = structureDuDomaine(nommerChamps(z.strictObject({
+  supports: supportsRuniquesSchema,
+  voisins: supportsRuniquesSchema.optional(),
+  malusDesVoisins: z.number().int().negative().multipleOf(10).optional(),
+  rayonMeters: z.number().positive().optional(),
+  rayonParSupport: recordDIds('trapping', z.number().positive()).optional(),
+  /** DPG 34 l.119 */
+  etendueA: refs('trapping', { min: 1 }).optional(),
+}).refine((r) => (r.voisins === undefined) === (r.malusDesVoisins === undefined), { path: ['malusDesVoisins'], message: 'Des supports voisins et leur malus se déclarent ensemble.' })
+  .refine((r) => r.rayonParSupport === undefined || r.rayonMeters !== undefined, { path: ['rayonMeters'], message: 'Un rayon par support s’écarte du rayon de la forme : il est absent.' }), {
+  supports: { label: 'Supports', hint: 'Les objets sur lesquels la rune se grave' },
+  voisins: { label: 'Supports voisins', hint: 'Les objets sur lesquels la rune se grave avec un malus' },
+  malusDesVoisins: { label: 'Malus des voisins', hint: 'Le modificateur du Test de gravure sur un support voisin' },
+  rayonMeters: { label: 'Rayon (mètres)', hint: 'Absent, la rune n’agit que sur le porteur' },
+  rayonParSupport: { label: 'Rayon par support (mètres)', hint: 'Le rayon d’un support qui s’écarte de celui de la forme' },
+  etendueA: { label: 'Étendue aux pièces', inverseCodex: true, hint: 'Portées avec un support gravé, ces pièces ont aussi le bienfait de la rune' },
+}), admissionRunique('la forme d’une rune naine : seul `artefacts.json` la déclare'));
 
 export const fabricationSchema = nommerChamps(z.strictObject({
   composant: composantSchema.optional(),

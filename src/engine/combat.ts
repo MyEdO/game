@@ -131,8 +131,7 @@ import {
 import { incomingAttackLines, incomingDamageNullified, skillDRBonus, offTerrainTestDR } from './ops';
 import { isPsychImmune, PSY, psychImmuneToFrom, sourceCombattant, sousPeur, traitsToujoursEnvers, vise } from './psychology';
 import {
-  qualitySum,
-  attackModQualityIds,
+  lignesDAttaqueDeLObjet,
   qualityCritTriggered,
   parryDRAdjust,
   qualityDamageStep,
@@ -1012,13 +1011,7 @@ export function attackModifiers(
   }
   // Le plus petit, mêlée ET tir (LDB 85 l.366). Une Nuée ignore TOUTES les règles de Taille (l.253).
   if (target && !attacker.swarm && !target.swarm && sizeGap(attacker.size, target.size, cat) < 0) verser(out, ligneDeRegle('taille-modificateurs-en-combat', 'plus-petit', undefined, cat));
-  const precise = qualitySum(weapon, 'attackMod', cat);
-  if (precise) {
-    // La qualité PORTEUSE est la référence de la ligne quand elle est SEULE à contribuer ; à
-    // plusieurs contributrices, aucune ne peut prétendre expliquer le total à elle seule.
-    const q = attackModQualityIds(weapon, cat);
-    out.mods.push({ label: 'Précise', value: precise, famille: 'jet', ref: q.length === 1 ? { category: 'qualities', id: q[0] } : undefined });
-  }
+  out.mods.push(...lignesDAttaqueDeLObjet(weapon, { attaquant: attacker, cible: target }, cat).map((l) => ({ ...l, famille: 'jet' as const })));
   // Arme d'équipe en sous-effectif re-recevant un Défaut déjà porté (MDG 12 l.460), baké sur l'arme tirée
   // par `crewedFireWeapon` (≠ le −1 DR d'Imprécise, qui reste sur la qualité).
   if (weapon.crewedTohitPenalty) out.mods.push({ label: 'Sous-effectif (Défaut redoublé)', value: weapon.crewedTohitPenalty, famille: 'jet', ref: { category: 'qualities', id: 'arme-d-equipe' } });
@@ -2214,7 +2207,7 @@ function applyHit(
   // Une Nuée ignore toutes les règles de Taille (LDB 85 l.253) : ni Atout ni multiplicateur de Taille.
   // Épuisante (LDB 62 l.319) : Percutante/Dévastatrice de l'arme inertes hors Charge (`charged`).
   const noSize = !!attacker.swarm || !!defender.swarm || retenue === 'aa' || !!hullAdj; // AA 07 l.61 ; MDG 13 l.616
-  const { dmgDR, bonus: dmgBonus } = qualityDamageStep(weapon, { effDR: dr, units, charged: !!attacker.chargedThisTurn }, noSize || retenue === 'crb' ? [] : sizeGrantedQualities(dmgSize, defender.size, cat), cat);
+  const { dmgDR, bonus: dmgBonus } = qualityDamageStep(weapon, { effDR: dr, units, charged: !!attacker.chargedThisTurn, coup: { attaquant: attacker, cible: defender } }, noSize || retenue === 'crb' ? [] : sizeGrantedQualities(dmgSize, defender.size, cat), cat);
   let damage = weaponDmg + Math.max(0, dmgDR) + dmgBonus;
   damage += talentDamageBonus(attacker, weapon, circonstancesDe(attacker, atkBd.soldeDAvantage), cat);
   // LDB 85 l.361 ; ordre vis-à-vis de l'encaisse : séquence LDB 13 l.149-163 (étape 3 Dégâts, étape 4 encaisse).

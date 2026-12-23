@@ -48,7 +48,7 @@ import {
   trappingsEnVente,
   findTrappingEnVente,
 } from '../data/schemas/catalogue/objets';
-import { talentSlotsUpTo, designationsFor, talentMaxReached, talentAcquisitions, skillSlots, slotCovers, availableChars, refKey } from './careerSlots';
+import { talentSlotsUpTo, designationsFor, talentFerme, talentAcquisitions, skillSlots, slotCovers, availableChars, refKey } from './careerSlots';
 import { coutDuTalent, coutDeLAugmentation, inCareerChar, type CibleDAugmentation } from './advancement';
 import { cleDeProgression, modeleDe } from './modeleDeProgression';
 import { competenceEnCarriere, talentEnCarriere } from './talentEffects';
@@ -1035,7 +1035,7 @@ export interface LearnOption {
 }
 
 /** Talents apprenables par Apprentissage hors carrière : ni offerts par la Carrière jusqu'au Niveau atteint (eux
- *  s'achètent par l'Avancement), ni au Maxi (`talentMaxReached`), ni déjà pris quand le modèle n'enseigne que le premier
+ *  s'achètent par l'Avancement), ni au Maxi (`talentFerme`), ni déjà pris quand le modèle n'enseigne que le premier
  *  niveau, ni à spécialisation (`LearnOption` ne porte aucune spec, l'achat ne produirait pas l'identité
  *  `(talentId, spec)` que lit `arcaneDomainGate`). LDB 23 l.68 ; CRB 048 l.224 */
 export function learnableTalents(hero: Combatant, cat: Catalogue = catalogueDuProcessus()): LearnOption[] {
@@ -1068,7 +1068,7 @@ function learnOptionWith(hero: Combatant, cat: Catalogue): (t: EntreeDuDataset<'
     if (!entreeDeLEdition(t, collectionDuCatalogue('talents', cat), edition, cat)) return undefined;
     if (specCatalogOf(t, cat).length > 0) return undefined; // pas de sélecteur de spec dans ce catalogue
     if (talentEnCarriere(hero, slots, desig, t.id, undefined, undefined, cat) != null) return undefined; // de carrière → Avancement
-    if (talentMaxReached(hero, t.id, undefined, cat)) return undefined;
+    if (talentFerme(hero, t.id, undefined, cat)) return undefined;
     if (modeleDe(hero).apprentissage.premierNiveauSeul && talentAcquisitions(hero, t.id, undefined, cat) > 0) return undefined;
     const xpCost = coutDuTalent(hero, t.id, undefined, cat);
     return { id: t.id, label: t.label, xpCost, tuteur: prixDuTuteur(hero, { talent: xpCost }) };

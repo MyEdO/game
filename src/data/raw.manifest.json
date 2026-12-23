@@ -403,14 +403,14 @@
     "type": "raw.manifest",
     "label": "Compétences et Talents du graveur de runes",
     "ticket": "#7464",
-    "bloque": "Runesmithing et les cinq Talents (DPG 21 l.19-25, l.87-91, l.129-173) sont absents des catalogues."
+    "bloque": "Sans mécanique : `feu-de-la-forge` (l.91, aura qui prête Perforante), `defi-a-la-magie` (l.145, inversion des Tests qu’un sort impose et de la dissipation par Force Mentale), les trois Doom Runes de la première prise de `magie-des-runes-maitresses` (l.155), `rancune-ancestrale` (l.45-49 : la rancune de sang vit au chantier des Rancunes, #7490, socle PR #7613), `inlassable` (l.187, États Exténué ignorés par Niveau). La réserve aux nains (l.5) ne ferme pas la spécialisation Savoir (Runes)."
   },
   {
     "id": "4e/runes-naines#carriere-de-maitre-des-runes-runesmith",
     "type": "raw.manifest",
     "label": "Carrière de maître des runes (Runesmith)",
     "ticket": "#7464",
-    "bloque": "La Carrière (DPG 20 l.741-769) et sa ligne de tirage (DPG 19 l.118) sont absentes des catalogues."
+    "bloque": "La Carrière se choisit sans se tirer : sa ligne (DPG 19 l.118) appartient au tableau nain par karak (l.109-174), dont les autres Carrières neuves manquent. Son appartenance à un clan de maîtres des runes (DPG 10 l.15) n’est pas demandée. Ses Possessions runiques (l.759, l.763, l.769) attendent une dotation d’Objet runique."
   },
   {
     "id": "4e/runes-naines#maitres-des-runes-propriete-des-objets-et-runes-temporaires",
@@ -423,35 +423,35 @@
     "type": "raw.manifest",
     "label": "Runes d'armes (Weapon Runes)",
     "ticket": "#7464",
-    "bloque": "Les dix-sept runes (DPG 34 l.11-115) sont absentes de `qualities.json`."
+    "bloque": "Sans effet dans `qualities.json` : `rune-maitresse-du-tueur` (inversion selon la cible, A9), `rune-maitresse-de-celerite` (Rapide à -30, A13), `rune-maitresse-de-snorri-spangelhelm` (0 DR au Test raté, A13), `rune-maitresse-de-bris` et `rune-maitresse-de-vol` (A14). En partie : l’arme de `rune-de-fureur` ne compte pas pour deux (A14), `rune-de-feu` n’éclaire ni ne tire (A14), `rune-maitresse-d-alaric-le-fou` laisse le Bonus d’Endurance (A14)."
   },
   {
     "id": "4e/runes-naines#runes-d-armures-armour-runes",
     "type": "raw.manifest",
     "label": "Runes d'armures (Armour Runes)",
     "ticket": "#7464",
-    "bloque": "Les neuf runes (DPG 34 l.121-173) sont absentes de `qualities.json`."
+    "bloque": "Sans effet : `rune-de-force`, `rune-de-resistance`, `rune-de-rempart` et `rune-maitresse-d-acier` (A13). En partie : `rune-maitresse-de-gromril` n’ôte que Points faibles, la pièce s’endommage et ses PA se percent (A13)."
   },
   {
     "id": "4e/runes-naines#talismans-runiques-runic-talismans",
     "type": "raw.manifest",
     "label": "Talismans runiques (Runic Talismans)",
     "ticket": "#7464",
-    "bloque": "Les quatorze runes (DPG 34 l.179-261) sont absentes de `qualities.json`."
+    "bloque": "Sans effet dans `qualities.json` : `rune-de-clairvoyance` (obscurité à plusieurs exemplaires, A7 ; brouillard, A15), `rune-de-verite` (A16), `rune-de-vision-lointaine` et `rune-maitresse-de-passage` (A17), `rune-de-la-fournaise` (Dégâts du feu et En flammes, A13), `rune-de-rupture-des-sorts` et `rune-de-devoration-des-sorts` (dissipation et usages, A10), `rune-maitresse-d-equilibre` et `rune-maitresse-de-royaute` (inversion, A9), `rune-maitresse-d-industrie` (A15). En partie : `rune-de-chance`, `rune-de-retablissement` et `rune-de-garde` ne comptent qu’un exemplaire (A7) ; la Chance de `rune-de-chance` ne se gagne ni ne se perd au port (A15) ; `rune-de-garde` ne gêne pas l’incantation (A14)."
   },
   {
     "id": "4e/runes-naines#runes-de-protection-protection-runes",
     "type": "raw.manifest",
     "label": "Runes de protection (Protection Runes)",
     "ticket": "#7464",
-    "bloque": "Les seize runes (DPG 34 l.267-361) et leur zone de 6 yards (l.265) sont absentes de `qualities.json`."
+    "bloque": "Sans effet dans `qualities.json` : `rune-de-bravoure`, `rune-de-purification` et `rune-de-sanctuaire` (aura, A8 ; toxines, A15 ; dissipation, A10), `rune-d-alarme`, `rune-de-decouverte` et `rune-de-detection-des-ennemis` (veille, A11), `rune-de-verrouillage` (A16), `rune-de-chatiment` et `rune-de-lenteur` (A17), `rune-maitresse-de-bannissement-du-chaos` (A8, A9), `rune-maitresse-de-grimnir` et `rune-maitresse-de-grungni` (A9), `rune-maitresse-de-valaya` (A8 à A10). En partie : `rune-de-bataille` et `rune-de-tuevermine` ne comptent qu’un exemplaire (A7) ; leur rayon et celui de `rune-maitresse-de-stromni-barbe-rousse` ne doublent pas sur un étendard, et deux porteurs se cumulent (A8) ; `rune-de-tuevermine` frappe au début du Round, pas à l’entrée dans sa zone (A11). L’objet planté ou posé n’a pas de zone (A8)."
   },
   {
     "id": "4e/runes-naines#runes-d-ingenierie-engineering-runes",
     "type": "raw.manifest",
     "label": "Runes d'ingénierie (Engineering Runes)",
     "ticket": "#7464",
-    "bloque": "Les douze runes (DPG 34 l.367-437) sont absentes de `qualities.json`."
+    "bloque": "Sans effet dans `qualities.json` : `rune-de-traque` (cible qui vole, A7), `rune-de-forge` et `rune-maitresse-d-embrochement` (usages, A10), `rune-de-l-inebranlable`, `rune-du-vaillant` et `rune-maitresse-de-defense` (équipage, A12), `rune-de-rechargement` et `rune-maitresse-d-immolation` (A14), `rune-maitresse-de-dissimulation` (A17)."
   },
   {
     "id": "4e/runes-naines#enclume-du-destin-et-ses-trois-runes-anvil-of-doom",
@@ -465,14 +465,14 @@
     "type": "raw.manifest",
     "label": "Runes de Lords of Stone and Steel",
     "ticket": "#7464",
-    "bloque": "Les sept runes d’objets nommés (LSS 05 l.49-61, LSS 09 l.45-59, LSS 10 l.55-57, LSS 25 l.37) sont absentes de `qualities.json`."
+    "bloque": "Sans effet dans `qualities.json` : `rune-maitresse-de-skaldour` et `rune-maitresse-d-ecrasement` (A7), `rune-maitresse-de-tuegeant`, `rune-maitresse-du-tueur-de-gobelins` et `rune-de-parade` (inversion, A9), `rune-maitresse-d-epouvante` (une fois par jour, A10)."
   },
   {
     "id": "4e/runes-naines#runes-nommees-par-les-livres-vf",
     "type": "raw.manifest",
     "label": "Runes nommées par les livres VF",
     "ticket": "#7464",
-    "bloque": "Seules les cinq runes de Ghal-Maraz et de son imitation sont au catalogue (EER 010 l.539-541, EER 084 l.449-453) ; celles de MDG 06 l.249-263, ACE 05 l.708 et LRCC 71 l.27-31 n’y sont pas."
+    "bloque": "Sans effet dans `qualities.json` : `rune-de-tuegobelin` (Percutante selon la cible, A7 ; sa Peur 1 aux gobelins, EER 084 l.450, manque aux deux fiches de Ghal-Maraz, l’imitation ne l’a pas, EER 010 l.539), `rune-de-brise-sort` (DR d’un Sort nuisible, A14), `rune-de-distance` (parole à 100 milles, A17). `rune-de-courage` ne compte qu’un exemplaire (A7). La Rune de Lumière n’est pas au catalogue : ses seuls porteurs sont les cristaux qui éclairent un lieu (ADE I 05 l.347, ACE 08 l.30)."
   },
   {
     "id": "4e/runes-naines#lectures-maison",

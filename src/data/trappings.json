@@ -16643,19 +16643,29 @@
       "id": "possessions-diverses"
     },
     "enc": 3,
-    "availability": null,
+    "availability": "limitee",
     "reach": null,
     "loc": null,
     "pa": null,
     "damage": null,
     "qualities": [],
-    "price": null,
-    "maison": "Aucune table d'équipement ne liste cet objet (AA 04 l.222) : Encombrement posé sur le repère Perche (3 mètres), Enc 3 (LDB 67 l.48).",
+    "price": {
+      "gold": 8,
+      "silver": 0,
+      "brass": 0
+    },
     "source": {
-      "book": "aux-armes",
-      "page": 46,
-      "note": "AA 04 l.222"
-    }
+      "book": "guide-des-nains",
+      "page": 96,
+      "note": "DPG 25 l.107"
+    },
+    "alsoIn": [
+      {
+        "book": "aux-armes",
+        "page": 46,
+        "note": "AA 04 l.222"
+      }
+    ]
   },
   {
     "id": "trophee",
@@ -36150,5 +36160,381 @@
         "penalitesDePort": []
       }
     ]
+  },
+  {
+    "id": "plastron-en-gromril",
+    "type": "trappings",
+    "label": "Plastron en gromril",
+    "accord": "masculin",
+    "categorie": "armor",
+    "subType": {
+      "id": "plate"
+    },
+    "enc": 3,
+    "reach": null,
+    "loc": "Corps",
+    "damage": null,
+    "shape": {
+      "id": "plastron"
+    },
+    "availability": null,
+    "pa": 3,
+    "qualities": [
+      {
+        "id": "solide",
+        "value": 4
+      },
+      {
+        "id": "raffine"
+      },
+      {
+        "id": "impenetrable"
+      },
+      {
+        "id": "points-faibles"
+      }
+    ],
+    "price": {
+      "gold": 40,
+      "silver": 0,
+      "brass": 0
+    },
+    "maison": "Le livre ne donne le prix qu’en repère, l’objet n’étant jamais à vendre (DPG 25 l.68) : 1280 CO tout compris. Solide 4 et Raffiné doublent chacun le prix par prise (LDB 60 l.9-32) : le prix de base est de 40 CO.",
+    "source": {
+      "book": "guide-des-nains",
+      "page": 95,
+      "note": "DPG 25 l.73"
+    }
+  },
+  {
+    "id": "heaume-ouvert-en-gromril",
+    "type": "trappings",
+    "label": "Heaume ouvert en gromril",
+    "accord": "masculin",
+    "categorie": "armor",
+    "subType": {
+      "id": "plate"
+    },
+    "enc": 1,
+    "reach": null,
+    "loc": "Tête",
+    "penalitesDePort": [
+      {
+        "competence": {
+          "id": "perception"
+        },
+        "valeur": -10
+      }
+    ],
+    "damage": null,
+    "shape": {
+      "id": "heaume-ouvert"
+    },
+    "availability": null,
+    "pa": 3,
+    "qualities": [
+      {
+        "id": "solide",
+        "value": 4
+      },
+      {
+        "id": "raffine"
+      },
+      {
+        "id": "partielle"
+      }
+    ],
+    "price": {
+      "gold": 8,
+      "silver": 0,
+      "brass": 0
+    },
+    "maison": "Le livre ne donne le prix qu’en repère, l’objet n’étant jamais à vendre (DPG 25 l.68) : 256 CO tout compris. Solide 4 et Raffiné doublent chacun le prix par prise (LDB 60 l.9-32) : le prix de base est de 8 CO.",
+    "source": {
+      "book": "guide-des-nains",
+      "page": 95,
+      "note": "DPG 25 l.74"
+    }
+  },
+  {
+    "id": "brassards-en-gromril",
+    "type": "trappings",
+    "label": "Brassards en gromril",
+    "accord": "masculinPluriel",
+    "categorie": "armor",
+    "subType": {
+      "id": "plate"
+    },
+    "enc": 3,
+    "reach": null,
+    "loc": "Bras",
+    "damage": null,
+    "shape": {
+      "id": "brassards"
+    },
+    "availability": null,
+    "pa": 3,
+    "qualities": [
+      {
+        "id": "solide",
+        "value": 4
+      },
+      {
+        "id": "raffine"
+      },
+      {
+        "id": "impenetrable"
+      },
+      {
+        "id": "points-faibles"
+      }
+    ],
+    "price": {
+      "gold": 32,
+      "silver": 0,
+      "brass": 0
+    },
+    "maison": "Le livre ne donne le prix qu’en repère, l’objet n’étant jamais à vendre (DPG 25 l.68) : 1024 CO tout compris. Solide 4 et Raffiné doublent chacun le prix par prise (LDB 60 l.9-32) : le prix de base est de 32 CO.",
+    "source": {
+      "book": "guide-des-nains",
+      "page": 95,
+      "note": "DPG 25 l.75"
+    }
+  },
+  {
+    "id": "jambieres-en-gromril",
+    "type": "trappings",
+    "label": "Jambières en gromril",
+    "accord": "femininPluriel",
+    "categorie": "armor",
+    "subType": {
+      "id": "plate"
+    },
+    "enc": 3,
+    "reach": null,
+    "loc": "Jambes",
+    "penalitesDePort": [
+      {
+        "competence": {
+          "id": "discretion"
+        },
+        "valeur": -10
+      }
+    ],
+    "damage": null,
+    "shape": {
+      "id": "jambieres"
+    },
+    "availability": null,
+    "pa": 3,
+    "qualities": [
+      {
+        "id": "solide",
+        "value": 4
+      },
+      {
+        "id": "raffine"
+      },
+      {
+        "id": "impenetrable"
+      },
+      {
+        "id": "points-faibles"
+      }
+    ],
+    "price": {
+      "gold": 40,
+      "silver": 0,
+      "brass": 0
+    },
+    "maison": "Le livre ne donne le prix qu’en repère, l’objet n’étant jamais à vendre (DPG 25 l.68) : 1280 CO tout compris. Solide 4 et Raffiné doublent chacun le prix par prise (LDB 60 l.9-32) : le prix de base est de 40 CO.",
+    "source": {
+      "book": "guide-des-nains",
+      "page": 95,
+      "note": "DPG 25 l.76"
+    }
+  },
+  {
+    "id": "heaume-en-gromril",
+    "type": "trappings",
+    "label": "Heaume en gromril",
+    "accord": "masculin",
+    "categorie": "armor",
+    "subType": {
+      "id": "plate"
+    },
+    "enc": 2,
+    "reach": null,
+    "loc": "Tête",
+    "penalitesDePort": [
+      {
+        "competence": {
+          "id": "perception"
+        },
+        "valeur": -20
+      }
+    ],
+    "damage": null,
+    "shape": {
+      "id": "heaume"
+    },
+    "availability": null,
+    "pa": 3,
+    "qualities": [
+      {
+        "id": "solide",
+        "value": 4
+      },
+      {
+        "id": "raffine"
+      },
+      {
+        "id": "impenetrable"
+      },
+      {
+        "id": "points-faibles"
+      }
+    ],
+    "price": {
+      "gold": 12,
+      "silver": 0,
+      "brass": 0
+    },
+    "maison": "Le livre ne donne le prix qu’en repère, l’objet n’étant jamais à vendre (DPG 25 l.68) : 384 CO tout compris. Solide 4 et Raffiné doublent chacun le prix par prise (LDB 60 l.9-32) : le prix de base est de 12 CO.",
+    "source": {
+      "book": "guide-des-nains",
+      "page": 95,
+      "note": "DPG 25 l.77"
+    }
+  },
+  {
+    "id": "marteau-nain",
+    "type": "trappings",
+    "label": "Marteau nain",
+    "accord": "masculin",
+    "categorie": "melee",
+    "subType": {
+      "id": "base"
+    },
+    "enc": 1,
+    "availability": "commune",
+    "reach": "Moyenne",
+    "loc": null,
+    "pa": null,
+    "damage": {
+      "plusBF": true,
+      "flat": 4
+    },
+    "qualities": [
+      {
+        "id": "assommante"
+      }
+    ],
+    "price": {
+      "gold": 1,
+      "silver": 0,
+      "brass": 0
+    },
+    "source": {
+      "book": "guide-des-nains",
+      "page": 93,
+      "note": "DPG 25 l.21"
+    },
+    "alsoIn": [
+      {
+        "book": "archives-de-l-empire-1",
+        "page": 92,
+        "note": "ADE I 08 l.24"
+      }
+    ],
+    "shape": {
+      "id": "marteau_guerre"
+    },
+    "rangement": {
+      "id": "ceinture_g"
+    },
+    "matiere": "metal"
+  },
+  {
+    "id": "grand-marteau-nain",
+    "type": "trappings",
+    "label": "Grand marteau nain",
+    "accord": "masculin",
+    "hands": 2,
+    "categorie": "melee",
+    "subType": {
+      "id": "deux-mains"
+    },
+    "enc": 3,
+    "availability": "commune",
+    "reach": "Moyenne",
+    "loc": null,
+    "pa": null,
+    "damage": {
+      "plusBF": true,
+      "flat": 7
+    },
+    "qualities": [
+      {
+        "id": "devastatrice"
+      },
+      {
+        "id": "assommante"
+      }
+    ],
+    "price": {
+      "gold": 4,
+      "silver": 0,
+      "brass": 0
+    },
+    "source": {
+      "book": "guide-des-nains",
+      "page": 93,
+      "note": "DPG 25 l.26"
+    },
+    "shape": {
+      "id": "marteau_guerre"
+    },
+    "rangement": {
+      "id": "dos"
+    },
+    "matiere": "metal"
+  },
+  {
+    "id": "jupe-de-mailles",
+    "type": "trappings",
+    "label": "Jupe de mailles",
+    "accord": "feminin",
+    "categorie": "armor",
+    "subType": {
+      "id": "mailles"
+    },
+    "enc": 2,
+    "availability": "limitee",
+    "reach": null,
+    "loc": "Jambes",
+    "pa": 2,
+    "damage": null,
+    "qualities": [
+      {
+        "id": "flexible"
+      },
+      {
+        "id": "partielle"
+      }
+    ],
+    "price": {
+      "gold": 1,
+      "silver": 0,
+      "brass": 0
+    },
+    "source": {
+      "book": "guide-des-nains",
+      "page": 95,
+      "note": "DPG 25 l.79"
+    },
+    "shape": {
+      "id": "jambieres"
+    }
   }
 ]

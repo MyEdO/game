@@ -8,12 +8,13 @@ import {
   dangerousNine,
   hasQuality,
   isUnbreakable,
+  lignesDAttaqueDeLObjet,
   lignesDuTestRateALObjet,
   magazineSize,
   parryDRAdjust,
   qualityArmourBypasses,
   qualityCritTriggered,
-  qualitySum,
+  reductionDArmure,
   reloadDRTarget,
   resolveQualities,
 } from './dispatch';
@@ -79,6 +80,7 @@ const cat = catalogueDeTest({
   ],
 });
 
+const SANS_CIBLE = { attaquant: undefined, cible: null };
 const w = (qualities: QualityInstance[]): Weapon => ({
   label: 'Arme de la fixture', type: 'melee', damage: { plusBF: true, flat: 0, bare: true }, qualities,
 });
@@ -114,18 +116,18 @@ describe('dispatch des qualités par id', () => {
     const porteur = { label: 'Objet incomplet' } as Weapon;
     expect(resolveQualities(porteur, cat)).toEqual([]);
     expect(hasQuality(porteur, 'precise', cat)).toBe(false);
-    expect(qualitySum(porteur, 'attackMod', cat)).toBe(0);
+    expect(lignesDAttaqueDeLObjet(porteur, SANS_CIBLE, cat)).toEqual([]);
     expect(craftEncDelta(porteur, cat)).toBe(0);
   });
 
   it('Précise ajoute +10 au Test d’attaque (LDB 62 l.292)', () => {
-    expect(qualitySum(w([{ id: 'precise' }]), 'attackMod', cat)).toBe(10);
-    expect(qualitySum(w([]), 'attackMod', cat)).toBe(0);
+    expect(lignesDAttaqueDeLObjet(w([{ id: 'precise' }]), SANS_CIBLE, cat)).toEqual([{ label: 'Précise', value: 10, ref: { category: 'qualities', id: 'precise' } }]);
+    expect(lignesDAttaqueDeLObjet(w([]), SANS_CIBLE, cat)).toEqual([]);
   });
 
   it('Perforante réduit les PA et ignore le non-métal (LDB 62 l.270)', () => {
     const perforante = w([{ id: 'perforante' }]);
-    expect(qualitySum(perforante, 'armourReduction', cat)).toBe(1);
+    expect(reductionDArmure(perforante, cat)).toBe(1);
     expect(qualityArmourBypasses(perforante, cat)).toEqual(['nonMetal']);
     expect(qualityArmourBypasses(w([{ id: 'precise' }]), cat)).toEqual([]);
   });

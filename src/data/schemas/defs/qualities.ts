@@ -6,8 +6,6 @@ import { z } from 'zod';
 import { document } from '../grammaire/document';
 import {
   conditionDeMagieSchema,
-  mecaniqueDe,
-  REGIMES_DES_EFFETS_DECLENCHES,
 } from '../grammaire/mecanique';
 import { ARG_TEMPLATE, litLArgumentDeLInstance } from '../../../engine/flowCore';
 import {
@@ -29,6 +27,7 @@ import {
   severiteDesCritiquesSchema,
   voleeSchema,
 } from '../grammaire/objetMagique';
+import { runeSchema } from '../grammaire/fabrication';
 import { affinerAvecCatalogues, ref, refs } from '../grammaire/ref';
 import { entreeDe } from '../catalogue/catalogue';
 
@@ -207,7 +206,7 @@ export const qualityCapabilitiesSchema = nommerChamps(z.strictObject({
 export type QualityCapabilities = z.output<typeof qualityCapabilitiesSchema>;
 
 type Conferees = readonly { id: string }[];
-type DonsLus = { confere?: Conferees; selonLObjet?: readonly { confere?: Conferees }[] };
+type DonsLus = { confere?: Conferees; selonLObjet?: readonly { confere?: Conferees; exemplaires?: number }[] };
 
 const doc = document(
   'qualities',
@@ -217,12 +216,10 @@ const doc = document(
     polarite: polariteSchema,
     /** Id de `qualitySubtypes.json` ; `null` = aucun sous-type. */
     subType: z.enum(['arme', 'armure', 'objet', 'particularite']).nullable(),
-    /** ADE II 04 l.266-270 */
-    effects: z.array(mecaniqueDe({ 'grantPsychTrait.envers': 'admis', ...REGIMES_DES_EFFETS_DECLENCHES }).triggeredEffect).optional(),
-    /** ADE II 04 l.216, l.239 */
+    /** ADE II 04 l.216, l.239, l.266-270 */
     ...donsDeLaQualite(),
-    /** Ce que la Qualité ajoute à un objet de ce type ou de ces Groupes, déplié par `resolveQualities`. ADE II 04 l.224,
-     *  l.228, l.233, l.343, l.365 */
+    /** Ce que la Qualité ajoute à un objet de ce type, de ces Groupes ou de ce nombre d'exemplaires, déplié par
+     *  `resolveQualities`. ADE II 04 l.224, l.228, l.233, l.343, l.365 ; DPG 33 l.19 */
     selonLObjet: listeSansCle(z.array(clauseDObjetDe(qualityCapabilitiesSchema)).min(1)).optional(),
     capabilities: qualityCapabilitiesSchema.optional(),
     /** LDB 60 l.28 ; AA 08 l.87 ; LDB 62 l.66 */
@@ -246,13 +243,14 @@ const doc = document(
     /** Lu par `griefsDeLObjet`. ADE II 04 l.160, l.361 */
     grief: griefDeQualiteSchema.optional(),
     matiere: matiereDOuvrageSchema.optional(),
+    /** DPG 33, 34 */
+    rune: runeSchema.optional(),
   },
   {
     polarite: { label: 'Polarité', hint: 'Atout ou Défaut' },
     subType: { label: 'Sous-type', hint: 'Arme, armure, objet, ou Particularité, Malédiction et histoire d’un artefact' },
-    effects: { label: 'Effets déclenchés' },
     ...LIBELLES_DES_DONS,
-    selonLObjet: { label: 'Selon l’objet', inverseCodex: { type: 'quality', detail: 'Selon l’objet' }, hint: 'Ce que la Qualité ajoute ou retire à un objet de ce type ou de ces Groupes' },
+    selonLObjet: { label: 'Selon l’objet', inverseCodex: { type: 'quality', detail: 'Selon l’objet' }, hint: 'Ce que la Qualité ajoute ou retire à un objet de ce type, de ces Groupes ou de ce nombre d’exemplaires' },
     capabilities: { label: 'Capacités mécaniques (liste fermée)' },
     indice: {
       label: 'Qualité indicée',
@@ -268,26 +266,43 @@ const doc = document(
     entretien: { label: 'Entretien', hint: 'Ce que l’objet prend chaque matin pour que sa magie persiste' },
     grief: { label: 'Grief', hint: 'Le peuple qui tient le porteur de l’objet pour un voleur, et sa visite' },
     matiere: { label: 'Matière d’ouvrage', hint: 'L’artisan peut l’employer à l’objet qu’il engage : elle ne compte pas parmi ses Atouts' },
+    rune: { label: 'Rune naine', hint: 'La capacité se grave sur un support de sa forme' },
   },
   {
     codex: { keys: ['qualities'] },
     edit: { dataset: 'qualities' },
   },
   {
-    exiges: ['desc', 'source'], variantes: VARIANT_RESOLVED_FIELDS, espace: { marqueurs: ['aspect'] },
+    exiges: ['desc', 'source'], variantes: VARIANT_RESOLVED_FIELDS, espace: { marqueurs: ['aspect', 'rune.dr', 'rune.majeure'] },
     // MyEdO/game#6968
     affinerEntree: (entree) =>
       affinerAvecCatalogues(entree, (lire) => {
         const cat = lire.catalogueLu('book');
         const qualites = lire.catalogueLu('quality');
+        const genres = lire.catalogueLu('artefact');
         return (v, ctx) => {
           const { variants, capabilities, confere, selonLObjet } = v as DonsLus & { variants?: readonly { when?: { coeur?: string } }[]; capabilities?: QualityCapabilities };
-          if (!v.indice && litLIndiceDeLInstance([v.effects, variants]))
+          if (!v.indice && litLIndiceDeLInstance([v.effects, selonLObjet, variants]))
             ctx.addIssue({ code: 'custom', path: ['indice'], message: `Qualité « ${v.id} » : un effet lit l’Indice de l’instance (${INDICE_TEMPLATE}) ; la Qualité déclare son « indice ».` });
-          if (!v.specsSource && litLArgumentDeLInstance([v.effects, v.passive, v.magieSi, variants]))
+          if (!v.specsSource && litLArgumentDeLInstance([v.effects, v.passive, selonLObjet, v.magieSi, variants]))
             ctx.addIssue({ code: 'custom', path: ['specsSource'], message: `Qualité « ${v.id} » : un effet lit l’argument de l’instance (${ARG_TEMPLATE}) ; la Qualité déclare sa « specsSource ».` });
+          (selonLObjet ?? []).forEach((c, i) => {
+            if ((c.exemplaires ?? 1) > 1 && !capabilities?.repetable)
+              ctx.addIssue({ code: 'custom', path: ['selonLObjet', i, 'exemplaires'], message: `Qualité « ${v.id} » : seule une Qualité répétable a plusieurs exemplaires.` });
+          });
           if (v.artefacts && !capabilities?.objetMagique)
             ctx.addIssue({ code: 'custom', path: ['artefacts'], message: `Qualité « ${v.id} » : seule une capacité magique (« objetMagique ») nomme des genres d’artefact.` });
+          const rune = v.rune as z.output<typeof runeSchema> | undefined;
+          const artefacts = v.artefacts as readonly string[] | undefined;
+          if (rune && !(capabilities?.objetMagique && artefacts))
+            ctx.addIssue({ code: 'custom', path: ['rune'], message: `Qualité « ${v.id} » : une rune est une capacité magique (« objetMagique ») et nomme ses genres d’artefact.` });
+          artefacts?.forEach((id, i) => {
+            const genre = entreeDe('artefacts', id, genres());
+            if (genre && !genre.runique === !!rune)
+              ctx.addIssue({ code: 'custom', path: ['artefacts', i], message: `Qualité « ${v.id} » : ${rune ? `« ${id} » n’est pas un genre runique` : `seule une rune se grave sur le genre runique « ${id} »`}.` });
+          });
+          if (rune?.majeure && capabilities?.repetable)
+            ctx.addIssue({ code: 'custom', path: ['capabilities', 'repetable'], message: `Qualité « ${v.id} » : une rune maîtresse ne se répète pas sur un objet.` });
           const conferees = [
             { path: ['confere'], refs: confere }, ...(selonLObjet ?? []).map((c, i) => ({ path: ['selonLObjet', i, 'confere'], refs: c.confere })),
           ];

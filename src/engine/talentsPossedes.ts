@@ -17,7 +17,7 @@ import type { ActiveEffect, CharKey, Combatant, ContexteDeTest, Difficulty, Item
 export type SujetDeLaLigneTests = SujetDuJet & { contexte?: ContexteDeTest; menace?: MenaceId };
 
 /** Le `t.times` d'une instance de Talent, borné au Maxi numérique ou par spécialisation de son entrée ; un Maxi lu d'un
- *  Bonus ou d'un Domaine borne l'achat (`talentMaxReached`). CRB 021 l.5, l.13 */
+ *  Bonus ou d'un Domaine borne l'achat (`talentFerme`). CRB 021 l.5, l.13 */
 function niveauBorne(t: Pick<TalentInstance, 'talentId' | 'times'>, cat: Catalogue): number {
   const max = entreeDe('talents', t.talentId, cat)?.max;
   if (typeof max === 'number') return Math.min(t.times, max);
@@ -68,14 +68,18 @@ function talentsSuspendusParUnPassif(c: Omit<PorteurDeTalents, 'talents' | 'trai
   return new Set(ops.flatMap((op) => (op.op === 'suppressTalents' ? op.talents.map((t) => t.id) : [])));
 }
 
+/** Un Talent octroyé ; `sAjoute`, un niveau en plus de celui que le porteur a, au-delà du Maxi. DPG 34 l.45 */
+type TalentOctroye = RefDesignee & { sAjoute?: true };
+
 /** Talents possédés par l'op passive STRUCTURELLE `grantTalent` (≠ `grantCareerTalent`) d'un Trait porté, lu DIRECT sur
- *  `c.traits`, ou d'un objet porté ou tenu, par sa fiche ou ses Qualités (`passifsDesObjetsPortes`). MDG 07 l.250 ; ADE II 04 l.228 */
-export function talentsOctroyes(c: Pick<PorteurDeTalents, 'traits' | 'items' | 'weapons' | 'loadouts'>, cat: Catalogue = catalogueDuProcessus()): RefDesignee[] {
+ *  `c.traits`, ou d'un objet porté ou tenu, par sa fiche ou ses Qualités (`passifsDesObjetsPortes`) ; `sAjoute`, un niveau de
+ *  plus à qui l'a déjà. MDG 07 l.250 ; ADE II 04 l.228 ; DPG 34 l.45 */
+export function talentsOctroyes(c: Pick<PorteurDeTalents, 'traits' | 'items' | 'weapons' | 'loadouts'>, cat: Catalogue = catalogueDuProcessus()): TalentOctroye[] {
   const passifs = [
     ...(c.traits ?? []).map((tr) => entreeDe('traits', tr.id, cat)?.passive),
     ...passifsDesObjetsPortes(c, cat).map((p) => p.ops),
   ];
-  return passifs.flatMap((ops) => (ops ?? []).flatMap((op) => (op.op === 'grantTalent' ? [{ id: op.talent.id, ...(op.talent.spec ? { spec: op.talent.spec } : {}) }] : [])));
+  return passifs.flatMap((ops) => (ops ?? []).flatMap((op) => (op.op === 'grantTalent' ? [{ id: op.talent.id, ...(op.talent.spec ? { spec: op.talent.spec } : {}), ...('sAjoute' in op && op.sAjoute ? { sAjoute: true as const } : {}) }] : [])));
 }
 
 /** Talents octroyés par un effet ACTIF porté (`ActiveEffect.grantedTalent`, op `grantTalent` à durée —
@@ -104,24 +108,28 @@ function effectGrantedTalents(c: Pick<PorteurDeTalents, 'activeEffects'>): RefDe
  *  `c.talents` brut reste la source d'ACQUISITION (achat PX, Maxi, avancement, création) : une
  *  suspension n'y touche pas, le Talent revient sans PX à l'échéance de l'effet. Dédoublonne par
  *  `(talentId, spec)` — un porteur qui possède AUSSI le talent en propre n'est compté qu'une fois
- *  (l'entrée structurelle prime sur l'octroi). Seul lieu où le Niveau se lit, borné (`niveauBorne`). */
+ *  (l'entrée structurelle prime sur l'octroi), sauf un octroi qui s'ajoute (`TalentOctroye.sAjoute`).
+ *  Seul lieu où le Niveau se lit, borné (`niveauBorne`), les octrois qui s'ajoutent en sus. */
 export function effectiveTalents<T extends Pick<TalentInstance, 'talentId' | 'spec'> = TalentInstance>(
   c: PorteurDeTalents<T>,
   cat: Catalogue = catalogueDuProcessus(),
 ): (T | TalentInstance)[] {
   const own = c.talents ?? [];
-  const granted: RefDesignee[] = [];
-  for (const g of [...talentsOctroyes(c, cat), ...effectGrantedTalents(c)]) {
+  const granted: TalentOctroye[] = [];
+  const enSus: TalentOctroye[] = [];
+  const octroyes: TalentOctroye[] = [...talentsOctroyes(c, cat), ...effectGrantedTalents(c)];
+  for (const g of [...octroyes.filter((o) => !o.sAjoute), ...octroyes.filter((o) => o.sAjoute)]) {
     const already = own.some((t) => t.talentId === g.id && memeSpecialisation(t.spec, g.spec))
       || granted.some((k) => k.id === g.id && memeSpecialisation(k.spec, g.spec));
     if (!already) granted.push(g);
+    else if (g.sAjoute) enSus.push(g);
   }
   const parUnPassif = talentsSuspendusParUnPassif(c, cat);
   return [...own, ...granted.map((g) => ({ talentId: g.id, spec: g.spec, times: 1 }))]
     .filter((t) => !sourceSuspended(c, { category: 'talents', id: t.talentId }) && !parUnPassif.has(t.talentId))
     .map((t) => {
       if (!('times' in t)) return t;
-      const times = niveauBorne(t, cat);
+      const times = niveauBorne(t, cat) + enSus.filter((g) => g.id === t.talentId && memeSpecialisation(t.spec, g.spec)).length;
       return times === t.times ? t : { ...t, times };
     });
 }
