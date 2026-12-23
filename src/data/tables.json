@@ -19816,7 +19816,7 @@
               },
               "alors": {
                 "kind": "choix",
-                "invite": "Plaider votre cause ? Sinon, vous tentez de soudoyer le garde.",
+                "invite": "Le garde a trouvé la contrebande. Plaider votre cause ? Sinon, vous tentez de le soudoyer.",
                 "oui": {
                   "kind": "effet",
                   "effet": {

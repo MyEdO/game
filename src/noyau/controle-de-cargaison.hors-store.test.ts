@@ -84,7 +84,7 @@ function mener(banc: Banc, o: Issues = {}): Joue {
       if (cur?.kind === 'testOppose') vu.qui = cur.actorId;
       avanceEtapeCascade(banc.getState,
         (e) => (e.de && !e.de.result ? (des++ ? o.de ?? 5 : o.controle ?? 6) : e.kind === 'testOppose' ? (o.cache ? 1 : 100) : undefined),
-        (e) => (e.kind !== 'choixDeFlux' ? undefined : (/^Plaider/.test(e.label ?? '') ? o.plaider !== false : o.payer !== false) ? 'oui' : 'non'));
+        (e) => (e.kind !== 'choixDeFlux' ? undefined : (/Plaider/.test(e.label ?? '') ? o.plaider !== false : o.payer !== false) ? 'oui' : 'non'));
     } else return vu;
   }
   throw new Error('le contrôle ne finit pas');

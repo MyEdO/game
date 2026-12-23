@@ -322,7 +322,7 @@ function genererLeMilieu(get: Get, set: Set, rng: RNG, phase: (label: string) =>
   if (tire) {
     const { statut, cargaisons } = tire;
     phase(t('lm.de.cargaison', { statut: statut.label }));
-    const { cargaison, nature } = cargaisons[cargaisons.length > 1 ? rng.int(0, cargaisons.length - 1) : 0];
+    const { cargaison, nature } = cargaisons[cargaisons.length > 1 ? rng.int(1, cargaisons.length) - 1 : 0];
     const cargo = garanti(findCargoById(cargaison.id, cat), cargaison.id, 'cargaison de contrebande');
     const offre = tirerLOffre(`${statut.id}:${cargo.id}`, cargo, currentSeason(s.gameTime, cat), st.market, rng, phase, cat);
     if (offre) offers.push({ ...offre, statut: statut.id, nature: nature.id });
